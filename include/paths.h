@@ -107,7 +107,9 @@ public:
     static wxString GetStockEDALibraryPath();
 
     /**
-     * Gets the default path for PCM packages
+     * Gets the default path for PCM packages: on macOS under Application Support
+     * (~/Library/Application Support/<config dir>/<version>/3rdparty), which needs no permission to read; elsewhere
+     * under the user's documents (#550).  A 3RD_PARTY variable, from the environment or the path settings, wins.
      */
     static wxString GetDefault3rdPartyPath();
 

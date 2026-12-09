@@ -127,7 +127,19 @@ wxString PATHS::GetDefaultUser3DModelsPath()
 wxString PATHS::GetDefault3rdPartyPath()
 {
     wxFileName tmp;
+
+#ifdef __WXMAC__
+    // The 3rd-party tree is data the program manages (the PCM's packages), not the user's documents.  On macOS it lives
+    // in Application Support, where reading it asks nothing: under Documents, the PCM's start-up library scan and its
+    // update check asked each program for access to Documents before the user had done anything there (#550).
+    tmp.AssignDir( wxGetHomeDir() );
+    tmp.AppendDir( wxT( "Library" ) );
+    tmp.AppendDir( wxT( "Application Support" ) );
+    tmp.AppendDir( GetConfigDirectoryName() );
+    tmp.AppendDir( GetMajorMinorVersion().ToStdString() );
+#else
     getUserDocumentPath( tmp );
+#endif
 
     tmp.AppendDir( wxT( "3rdparty" ) );
 
