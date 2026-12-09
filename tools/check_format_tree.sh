@@ -70,14 +70,26 @@ check_file() {
         cmp -s <(clang-format --style=file "${path}") "${path}"
     fi
 }
-export -f check_file
+
+# One clang-format for a whole batch of files in the tree (a process per file costs minutes under Git for Windows'
+# bash); only a batch it fails, whether on a file it would change or one it cannot read, is checked file by file
+check_batch() {
+    if [[ "${is_staged}" == false ]] && clang-format --style=file --dry-run --Werror "$@" > /dev/null 2>&1; then
+        return
+    fi
+    local path
+    for path; do
+        check_file "${path}" || echo "${path}"
+    done
+}
+export -f check_file check_batch
 export is_staged
 
 unformatted=()
 while IFS= read -r path; do
     unformatted+=( "${path}" )
 done < <(list_files |
-             xargs -0 -r -n 50 -P "$(nproc)" bash -c 'for path; do check_file "${path}" || echo "${path}"; done' check |
+             xargs -0 -r -n 50 -P "$(nproc)" bash -c 'check_batch "$@"' check |
              sort)
 
 if (( ${#unformatted[@]} == 0 )); then
