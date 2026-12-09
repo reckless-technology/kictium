@@ -45,6 +45,9 @@ REQUIRED_SOURCE_NOTICES = {
     'AltiumSharp': 'Original Circuit Limited',
 }
 
+# The bitmap font compiled into the OpenGL canvas: one of these, by KICAD_HOUSE_FONTS.
+GAL_BITMAP_FONTS = ( 'Monaspace Xenon, as the bitmap font', 'Ubuntu Mono, as the bitmap font' )
+
 # What a Linux build always links besides (libs/kiplatform, libwmf, libemf2svg, 3d-viewer), found after the notices file
 # is read or inside a subdirectory, so listed by a call deferred to the end of the configure (#568).
 REQUIRED_LINUX_COMPONENTS = ( 'GTK', 'libsecret', 'Poppler', 'libspnav', 'libpng', 'libjpeg', 'iconv' )
@@ -126,6 +129,9 @@ def check_source_notices( text ):
             failures.append( 'THIRD-PARTY-LICENSES.txt has no entry for %s' % heading )
         elif '    Copyright: ' not in blocks[0] or copyright_holder not in blocks[0]:
             failures.append( 'the entry for %s does not give the copyright of %s' % ( heading, copyright_holder ) )
+
+    if sum( 1 for heading, _, _ in entries( text ) if heading.startswith( GAL_BITMAP_FONTS ) ) != 1:
+        failures.append( 'THIRD-PARTY-LICENSES.txt does not name the one bitmap font of the OpenGL canvas' )
 
     return failures
 
