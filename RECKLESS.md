@@ -54,10 +54,10 @@ draw and plot in Noto Serif; the preference set back to "KiCad Font" restores th
 PCB text has a default font face too (#49), set per layer class in Board Setup > Text & Graphics Defaults beside size,
 thickness and italic, stored in `BOARD_DESIGN_SETTINGS` (`defaults.silk_text_font`, `copper`, `fab` and `other`, in the
 `.kicad_pro`). It has three states: **not set**, the empty string, which is the default and what an absent key reads as
-(shown as "(not set)" in the grid); an explicit "KiCad Font", the stroke font; or a face. Not set leaves everything as it
-was: `StyleFromSettings()` keeps the face an existing item has, so restyling a footprint's fields, the netlist update and
-the global edit dialog never strip a face, and the drawing tools give new items no font. An explicit "KiCad Font" or a
-face is applied by `StyleFromSettings()` and by the text, text box and dimension tools. A board with "Embed fonts" on
+(shown as "(not set)" in the grid); an explicit "KiCad Font", the stroke font; or a face. Not set leaves everything as
+it was: `StyleFromSettings()` keeps the face an existing item has, so restyling a footprint's fields, the netlist update
+and the global edit dialog never strip a face, and the drawing tools give new items no font. An explicit "KiCad Font" or
+a face is applied by `StyleFromSettings()` and by the text, text box and dimension tools. A board with "Embed fonts" on
 embeds the fonts its items use, and `BOARD::GetFonts()` now includes footprint fields and text as well as board
 drawings.
 
@@ -97,63 +97,62 @@ dims the rest, so they are not amber there.
 The icons have a third set, "Reckless" (#65, piece 3), beside Light and Dark in Preferences > Common > Icon theme
 (`appearance.icon_theme`, `ICON_THEME::RECKLESS`, `BITMAP_INFO::THEME::RECKLESS`). It is KiCad's own dark set recolored
 by `tools/reckless/reckless_icon_recolor.py`, never by hand: the script writes `resources/bitmaps_png/sources/reckless/`
-(709 SVGs, 6.2 MB, one for each dark one) and CMake's `THEMES` list makes the PNGs from them the way it does for Light and Dark
-(`MAINTAIN_PNGS`, Inkscape, zopflipng), named `*_reckless_<size>.png` (2725 files, 2.6 MiB, one for each dark PNG the icon table names). The rule changes color values only: a gray
-becomes cream's hue at a monotonic luminance map (the dark set's glyph color `#ded3dd` becomes the look's cream
-`#e8dcc8`), the blue accent becomes amber at the same luminance, a yellow highlight becomes amber, and green and gold
-keep their hue and luminance. The pink red that means delete or error is moved darker, `#f2647e` becoming `#cb3f5e`,
-so that it is at least 2.1:1 below amber by luminance and 3.1:1 above the panel (3.64:1 on `#1b1a1d`), because
-luminance, not hue, is how these icons are told apart. Where a rule would merge two colors that stood apart in one
-icon, the script tries the variants named in `VARIANTS` for that icon, and `generate --check` (the
-`reckless_icon_set_is_current` test) fails when a file is not what the script makes. KiCad's own application icons
-(`icon_*.svg`) are copied unchanged: they are its branding and carry no Reckless mark. The set is the default for a new
-configuration under `KICAD_HOUSE_THEME`; Light, Dark and Automatic keep their meaning and an existing configuration
-keeps the choice it names. An upstream build keeps the Reckless PNGs out of `images.tar.gz`, hides the Reckless
-choice, and is otherwise unchanged; the committed Light and Dark SVGs and PNGs are untouched.
+(709 SVGs, 6.2 MB, one for each dark one) and CMake's `THEMES` list makes the PNGs from them the way it does for Light
+and Dark (`MAINTAIN_PNGS`, Inkscape, zopflipng), named `*_reckless_<size>.png` (2725 files, 2.6 MiB, one for each dark
+PNG the icon table names). The rule changes color values only: a gray becomes cream's hue at a monotonic luminance map
+(the dark set's glyph color `#ded3dd` becomes the look's cream `#e8dcc8`), the blue accent becomes amber at the same
+luminance, a yellow highlight becomes amber, and green and gold keep their hue and luminance. The pink red that means
+delete or error is moved darker, `#f2647e` becoming `#cb3f5e`, so that it is at least 2.1:1 below amber by luminance and
+3.1:1 above the panel (3.64:1 on `#1b1a1d`), because luminance, not hue, is how these icons are told apart. Where a rule
+would merge two colors that stood apart in one icon, the script tries the variants named in `VARIANTS` for that icon,
+and `generate --check` (the `reckless_icon_set_is_current` test) fails when a file is not what the script makes. KiCad's
+own application icons (`icon_*.svg`) are copied unchanged: they are its branding and carry no Reckless mark. The set is
+the default for a new configuration under `KICAD_HOUSE_THEME`; Light, Dark and Automatic keep their meaning and an
+existing configuration keeps the choice it names. An upstream build keeps the Reckless PNGs out of `images.tar.gz`,
+hides the Reckless choice, and is otherwise unchanged; the committed Light and Dark SVGs and PNGs are untouched.
 
-Kictium is Altium-style only (#133, #208): there is no switch between ways of working, and the KiCad-style branches
-are gone. The settings that once followed a choice (a -1) default to their Altium-style value, and the Altium mouse
-preset is the default of a new configuration (an existing one that has not had it gets it once at startup, with an info
-bar). The design is `docs/reckless/altium-style.md`. Hotkeys resolve in layers: compiled default, then the legacy file,
-then the table, then the user's file. The table is `common/interaction/altium.hotkeys`, in the `user.hotkeys` format and
+Kictium is Altium-style only (#133, #208): there is no switch between ways of working, and the KiCad-style branches are
+gone. The settings that once followed a choice (a -1) default to their Altium-style value, and the Altium mouse preset
+is the default of a new configuration (an existing one that has not had it gets it once at startup, with an info bar).
+The design is `docs/reckless/altium-style.md`. Hotkeys resolve in layers: compiled default, then the legacy file, then
+the table, then the user's file. The table is `common/interaction/altium.hotkeys`, in the `user.hotkeys` format and
 embedded at build time like the color theme, and a key it binds is taken from every action it does not name, so a
 single-letter default never fights a table key. There is one user file, `user.altium.hotkeys`, and "Reset to defaults"
-in the hotkey editor means the table's defaults. The code is `include/hotkey_defaults.h` and `common/hotkey_defaults.cpp`
-(the layer), `include/view_presets.h` (the 2D view presets and the dimming step), `include/slow_click.h` and
-`include/camera_drag_mode.h`. The Altium-style table holds the roots of the key sequences and the direct keys of tables 6.2 and 6.4 for the actions that
-exist (step 3, #136; what is left out is listed at the top of the file). A key is taken in the scope of the action that
-binds it: a `common.` action takes it in every editor, an `eeschema.` or `pcbnew.` one in its editor only, so the two
-editors can give a key different meanings. Menus are data (step 2, #135): `MENU_DEF`
-(`include/menu_def.h`, `common/interaction/menu_def.cpp`) is a declarative tree of labels with `&` mnemonics, actions,
-submenus, separators and named slots, with no wx widgets in it, so the key-sequence engine of step 3 can read the
-same tree. `BuildMenuBar()` and `BuildActionMenu()` turn a tree into menus, and `BuildConditionalMenu()` into one
-whose entries follow the selection (for step 14's right-click menus). The schematic's and the PCB editor's trees are
-`SchMenuBar()` (`sch/interaction/sch_menus.cpp`) and `PcbAltiumMenuBar()`
+in the hotkey editor means the table's defaults. The code is `include/hotkey_defaults.h` and
+`common/hotkey_defaults.cpp` (the layer), `include/view_presets.h` (the 2D view presets and the dimming step),
+`include/slow_click.h` and `include/camera_drag_mode.h`. The Altium-style table holds the roots of the key sequences and
+the direct keys of tables 6.2 and 6.4 for the actions that exist (step 3, #136; what is left out is listed at the top of
+the file). A key is taken in the scope of the action that binds it: a `common.` action takes it in every editor, an
+`eeschema.` or `pcbnew.` one in its editor only, so the two editors can give a key different meanings. Menus are data
+(step 2, #135): `MENU_DEF` (`include/menu_def.h`, `common/interaction/menu_def.cpp`) is a declarative tree of labels
+with `&` mnemonics, actions, submenus, separators and named slots, with no wx widgets in it, so the key-sequence engine
+of step 3 can read the same tree. `BuildMenuBar()` and `BuildActionMenu()` turn a tree into menus, and
+`BuildConditionalMenu()` into one whose entries follow the selection (for step 14's right-click menus). The schematic's
+and the PCB editor's trees are `SchMenuBar()` (`sch/interaction/sch_menus.cpp`) and `PcbAltiumMenuBar()`
 (`pcb/interaction/pcb_menus_altium.cpp`), from tables 6.1 and 6.3 of the note, each with a short list of deliberate
 omissions that the tests use. Each editor's `doReCreateMenuBar()` builds its bar from its tree (`createMenuBar()`).
 
 Key sequences (step 3, #136; `include/key_sequence.h`, `common/interaction/key_sequence.cpp`,
-`common/tool/key_sequence_controller.cpp`). A sequence is a path of mnemonics through the same trees, so the menu bar and
-the keys cannot drift: `P` `V` `N` is Place, Directives, No Connect Flag. `KEY_SEQUENCE` is the state machine (no wx
-widgets, no timer; it is tested without a GUI) and `KEY_SEQUENCE_CONTROLLER`, which the tool manager makes when the first
-root runs, owns the hint timer, the status bar and the popup. The roots are real `AS_GLOBAL` actions that the default
-table binds to their letters: `common.Sequence.place`, `.edit`, `.move`, `.select`, `.deselect`, `.align`, `.jump`,
-`.view`, `.project`, `.design`, `.tools`, `.reports`, `.options` and `.file` in both editors, `sch.Sequence.zoom`
-(`Z`) and `pcb.Sequence.route` (`U`) and `.nets` (`N`). A root runs `TOOL_MANAGER::BeginKeySequence()`; a pending
-sequence reads the next key at the top of `TOOL_MANAGER::DispatchHotKey()` before any hotkey does (`Esc` arrives there
-as a cancel event, and a mouse button abandons the sequence), so a root with no key never creates the
-controller. An action of the active tool keeps its letter inside a command
-through the ordinary rule that a context action beats a global one. `MENU_DEF` has two additions for the engine: an
-entry can be `KeyOnly()` (the menu builders skip it: the second way to type an action, or a popup such as `Z`) and a leaf
-can `ByKey()` run another action than its menu entry (View > Zoom In zooms about the window center, `V` `I` about the
-cursor). After `input.key_sequence_hint_delay_ms` (300, 0 for at once; set in Preferences > Common > Editing, "Key
-sequence popup delay", 0 to 2000 ms in steps of 50, and read at each key, so a change applies in every open editor
-without a restart; the file accepts up to 5000)
-without the next key the popup of the pending menu is shown at the cursor, built by the menu bar's own builder, and its
-native mnemonics take over (the engine has consumed the keys typed so far, so none is lost while it maps); a sequence
-completed before the delay shows nothing. The keys typed so far show in the status bar's tool field (`P ›`). On macOS
-the popup carries the letters as accelerator text (`MENU_DEF::WithLetterHints()`, compiled for `__WXMAC__` only and
-not run there).
+`common/tool/key_sequence_controller.cpp`). A sequence is a path of mnemonics through the same trees, so the menu bar
+and the keys cannot drift: `P` `V` `N` is Place, Directives, No Connect Flag. `KEY_SEQUENCE` is the state machine (no wx
+widgets, no timer; it is tested without a GUI) and `KEY_SEQUENCE_CONTROLLER`, which the tool manager makes when the
+first root runs, owns the hint timer, the status bar and the popup. The roots are real `AS_GLOBAL` actions that the
+default table binds to their letters: `common.Sequence.place`, `.edit`, `.move`, `.select`, `.deselect`, `.align`,
+`.jump`, `.view`, `.project`, `.design`, `.tools`, `.reports`, `.options` and `.file` in both editors,
+`sch.Sequence.zoom` (`Z`) and `pcb.Sequence.route` (`U`) and `.nets` (`N`). A root runs
+`TOOL_MANAGER::BeginKeySequence()`; a pending sequence reads the next key at the top of `TOOL_MANAGER::DispatchHotKey()`
+before any hotkey does (`Esc` arrives there as a cancel event, and a mouse button abandons the sequence), so a root with
+no key never creates the controller. An action of the active tool keeps its letter inside a command through the ordinary
+rule that a context action beats a global one. `MENU_DEF` has two additions for the engine: an entry can be `KeyOnly()`
+(the menu builders skip it: the second way to type an action, or a popup such as `Z`) and a leaf can `ByKey()` run
+another action than its menu entry (View > Zoom In zooms about the window center, `V` `I` about the cursor). After
+`input.key_sequence_hint_delay_ms` (300, 0 for at once; set in Preferences > Common > Editing, "Key sequence popup
+delay", 0 to 2000 ms in steps of 50, and read at each key, so a change applies in every open editor without a restart;
+the file accepts up to 5000) without the next key the popup of the pending menu is shown at the cursor, built by the
+menu bar's own builder, and its native mnemonics take over (the engine has consumed the keys typed so far, so none is
+lost while it maps); a sequence completed before the delay shows nothing. The keys typed so far show in the status bar's
+tool field (`P ›`). On macOS the popup carries the letters as accelerator text (`MENU_DEF::WithLetterHints()`, compiled
+for `__WXMAC__` only and not run there).
 
 Polygon pours (#298; `pcb/zone_pour_state.{h,cpp}`, `pcb/tools/zone_filler_tool.cpp`, `pcb/tools/drawing_tool.cpp`).
 KiCad's zone filler stays underneath; a polygon pour is a copper zone that is not a rule area, a teardrop area or a
@@ -164,52 +163,53 @@ Pour_1") and the highlighted or selected net. The heads-up display names the cor
 a right-click with no shape under way ends it, and one Ctrl+Z removes the whole pour (one commit). `T` `G` is Tools >
 Polygon Pours with live counts in its captions (`MENU_DEF::WithCaption`, re-evaluated each time the menu is built or
 opened, `ACTION_MENU::SetDynamicItem`): Repour All (`A`), Repour Selected (`R`), Repour Modified (`O`), Polygon Manager
-(`M`), Shelve (`H`) and Restore (`E`), each greyed when it has nothing to act on. **Modified** is the zone's own needs-refill
-flag (set by any change of outline or settings, cleared by a fill) or a pour that has no fill at all; **Shelve** unfills
-every pour and hides it, outline included (the painter and the selection tool skip a shelved zone, and the filler never
-fills one), **Restore** shows them again unfilled, so they are modified until repoured; both are one undo step. The
-shelved state is saved in the board file, as the custom property `kictium_shelved` of each shelved pour (the
-`(custom_property ...)` entry every KiCad version reads, keeps and writes back, so a board saved here opens in stock
-KiCad and keeps the state through its own save; the board-level `(property ...)` list was rejected because every load and
-save replaces it with the project's text variables). A shelved pour is saved unfilled, and one that another program
-refilled is unfilled on load. A board saved before this has its shelved pours in the project's local settings
+(`M`), Shelve (`H`) and Restore (`E`), each greyed when it has nothing to act on. **Modified** is the zone's own
+needs-refill flag (set by any change of outline or settings, cleared by a fill) or a pour that has no fill at all;
+**Shelve** unfills every pour and hides it, outline included (the painter and the selection tool skip a shelved zone,
+and the filler never fills one), **Restore** shows them again unfilled, so they are modified until repoured; both are
+one undo step. The shelved state is saved in the board file, as the custom property `kictium_shelved` of each shelved
+pour (the `(custom_property ...)` entry every KiCad version reads, keeps and writes back, so a board saved here opens in
+stock KiCad and keeps the state through its own save; the board-level `(property ...)` list was rejected because every
+load and save replaces it with the project's text variables). A shelved pour is saved unfilled, and one that another
+program refilled is unfilled on load. A board saved before this has its shelved pours in the project's local settings
 (`board.shelved_pours` in the `.kicad_prl`): they are taken into the board once, when it has none of its own, and the
-list is dropped from the `.kicad_prl` when the board is saved. A modified pour is drawn as a light diagonal pattern over a faint tint in its layer color, so it
-differs from a poured one by pattern and luminance, never by hue alone. The Polygon Manager (`DIALOG_ZONE_MANAGER`)
-lists Area, Shelved and Modified beside Name, Net and Layers, and has Shelve and Restore buttons. Keys taken: none (the
-roots `T` and `G` already existed; `O` and `E` are new second-level mnemonics inside Tools > Polygon Pours).
+list is dropped from the `.kicad_prl` when the board is saved. A modified pour is drawn as a light diagonal pattern over
+a faint tint in its layer color, so it differs from a poured one by pattern and luminance, never by hue alone. The
+Polygon Manager (`DIALOG_ZONE_MANAGER`) lists Area, Shelved and Modified beside Name, Net and Layers, and has Shelve and
+Restore buttons. Keys taken: none (the roots `T` and `G` already existed; `O` and `E` are new second-level mnemonics
+inside Tools > Polygon Pours).
 
 Edit > Select and DeSelect (#237) have Altium's items and letters, each on the selection tool
 (`PCB_SELECTION_TOOL::selectByScope`). The commands that pick by rule (All on Layer, Free Objects, All Locked, Off Grid
-Pads, Outside Area) get their items from `pcb/tools/pcb_select_scopes.cpp`, which touches no display and is
-unit-tested on a constructed board; the tool then applies the selection filter and layer visibility, so a hidden layer or
-a filtered kind is never selected. The area, line and lasso commands run a small modal loop in the same tool: two
-clicks or one drag pick a rectangle or a line, a drag draws a lasso, a right click or Esc ends with nothing changed, and
-the objects covered are taken by the same `CollectMultiple()` a drag uses. Connected Copper (`S` `P`, `Ctrl+H`)
-clears the selection, then selects the copper connected to each object clicked until a right click or Esc.
-Edit > DeSelect is reached by `X` and, as in Altium, by `E` `E` (a keys-only copy of the submenu). Select > Inside Area
-and Lasso Select stay the stock mode-setters for the next drag. Left out because KiCad cannot do them (they are in
-`PcbMenuOmissions()`, which the menu tests read): Select next (`Tab` in Altium) and Select overlapped (`Shift+Tab`), Physical
-Connection Single Layer, and Component Connections, Component Nets and Room Connections.
-Live net highlighting (#222; `pcb/tools/live_highlight.*`, `live_highlight_ramp.*`, `live_net_outline.*`) is Altium's
-Board Insight Live Highlighting. With the pointer over a copper object and Shift held (the default; "only when Shift is
-down" is a setting) the net is outlined in the outline color (pale yellow by default, with a black or white casing under
-it chosen by `LiveHighlightCasingColor()`, so it reads by luminance on a light or a dark board) and everything else dims
-to the same 60 % the net highlight keeps. It eases in over 250 ms and out over 850 ms: `LIVE_HIGHLIGHT_RAMP` is the
-timing, with no window and no clock of its own (tests in `test_live_highlight_ramp.cpp`), and a change of aim part way
-turns from where the level is. It is off while a tool has a command running and while a mouse button is down
-(Altium's "Apply Highlight During Interactive Editing" is off), and its settings (`aui.live_highlight_on`,
-`.live_highlight_shift_only`, `.live_highlight_outline_color`) are in Preferences > PCB Editor > Display Options. The
-`LIVE_HIGHLIGHT` controller listens to the canvas, runs a timer only while a ramp does, and changes nothing but the
-outline's alpha and the dim: a retained scene composites its layers with the dim (`VIEW::InvalidateSceneLayerDims()`),
-and the default OpenGL canvas recolors its cached groups in place, which costs in proportion to the board (one
-Ctrl+click highlight's worth per frame), so a tick that arrives late ends the ramp at once. The trace mask
-`KICAD_LIVE_HIGHLIGHT` (with `KICAD_ENABLE_WXTRACE=1`) logs frames, paint time and processor time of each ramp.
-**It ships switched off** (`aui.live_highlight_on` false, unlike Altium): measured on real Windows hardware, holding
-Shift over GND on the 25k-item demo board stalled the window about 2.4 s on the press and again on the release, and
-Shift is held for every Shift+click selection. It goes on by default once the dim is done in a shader, per item free. The UI
-suite turns it off by default, as it does Board Insight's hover, because Shift-clicks would otherwise leave a ramp
-running under the next picture.
+Pads, Outside Area) get their items from `pcb/tools/pcb_select_scopes.cpp`, which touches no display and is unit-tested
+on a constructed board; the tool then applies the selection filter and layer visibility, so a hidden layer or a filtered
+kind is never selected. The area, line and lasso commands run a small modal loop in the same tool: two clicks or one
+drag pick a rectangle or a line, a drag draws a lasso, a right click or Esc ends with nothing changed, and the objects
+covered are taken by the same `CollectMultiple()` a drag uses. Connected Copper (`S` `P`, `Ctrl+H`) clears the
+selection, then selects the copper connected to each object clicked until a right click or Esc. Edit > DeSelect is
+reached by `X` and, as in Altium, by `E` `E` (a keys-only copy of the submenu). Select > Inside Area and Lasso Select
+stay the stock mode-setters for the next drag. Left out because KiCad cannot do them (they are in `PcbMenuOmissions()`,
+which the menu tests read): Select next (`Tab` in Altium) and Select overlapped (`Shift+Tab`), Physical Connection
+Single Layer, and Component Connections, Component Nets and Room Connections. Live net highlighting (#222;
+`pcb/tools/live_highlight.*`, `live_highlight_ramp.*`, `live_net_outline.*`) is Altium's Board Insight Live
+Highlighting. With the pointer over a copper object and Shift held (the default; "only when Shift is down" is a setting)
+the net is outlined in the outline color (pale yellow by default, with a black or white casing under it chosen by
+`LiveHighlightCasingColor()`, so it reads by luminance on a light or a dark board) and everything else dims to the same
+60 % the net highlight keeps. It eases in over 250 ms and out over 850 ms: `LIVE_HIGHLIGHT_RAMP` is the timing, with no
+window and no clock of its own (tests in `test_live_highlight_ramp.cpp`), and a change of aim part way turns from where
+the level is. It is off while a tool has a command running and while a mouse button is down (Altium's "Apply Highlight
+During Interactive Editing" is off), and its settings (`aui.live_highlight_on`, `.live_highlight_shift_only`,
+`.live_highlight_outline_color`) are in Preferences > PCB Editor > Display Options. The `LIVE_HIGHLIGHT` controller
+listens to the canvas, runs a timer only while a ramp does, and changes nothing but the outline's alpha and the dim: a
+retained scene composites its layers with the dim (`VIEW::InvalidateSceneLayerDims()`), and the default OpenGL canvas
+recolors its cached groups in place, which costs in proportion to the board (one Ctrl+click highlight's worth per
+frame), so a tick that arrives late ends the ramp at once. The trace mask `KICAD_LIVE_HIGHLIGHT` (with
+`KICAD_ENABLE_WXTRACE=1`) logs frames, paint time and processor time of each ramp. **It ships switched off**
+(`aui.live_highlight_on` false, unlike Altium): measured on real Windows hardware, holding Shift over GND on the
+25k-item demo board stalled the window about 2.4 s on the press and again on the release, and Shift is held for every
+Shift+click selection. It goes on by default once the dim is done in a shader, per item free. The UI suite turns it off
+by default, as it does Board Insight's hover, because Shift-clicks would otherwise leave a ramp running under the next
+picture.
 
 ## Keeping up with upstream
 
@@ -225,7 +225,8 @@ lands in the middle of fixes in progress (#24). When it is:
    warning count with the previous build.
 5. `git push --force-with-lease=reckless/main:<old head> origin rebase/YYYY-MM-DD:reckless/main`, then rebase any
    open `fix/*` branches onto the new `reckless/main`.
-6. Install. Comment on the rebase's issue with the old and new upstream base, the number of our commits and the test results.
+6. Install. Comment on the rebase's issue with the old and new upstream base, the number of our commits and the test
+   results.
 
 ## Building
 
@@ -371,7 +372,10 @@ once per clone with `git config core.hooksPath .githooks`. Two drop-ins check th
 cherry-pick, since those run no pre-commit hook. Commits already on a remote-tracking branch, upstream KiCad's among
 them, are not checked.
 
-Export to Altium Designer (#273): `File > Export > Altium Designer Project...` in the project manager and both editors, and `Library as Altium...` in the symbol and footprint editors; `kictium-cli {sch,pcb,project} export altium`. What is written, the known losses and the tests are in `docs/reckless/altium-export.md`; nothing has yet been opened in Altium Designer.
+Export to Altium Designer (#273): `File > Export > Altium Designer Project...` in the project manager and both editors,
+and `Library as Altium...` in the symbol and footprint editors; `kictium-cli {sch,pcb,project} export altium`. What is
+written, the known losses and the tests are in `docs/reckless/altium-export.md`; nothing has yet been opened in Altium
+Designer.
 
 ## Program names (#450)
 

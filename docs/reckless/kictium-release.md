@@ -10,7 +10,8 @@ Kictium is the name this fork will be released under: a variant of KiCad for eng
 Altium-style behavior, the Altium importer fixes and the house look in `RECKLESS.md` and `docs/reckless/`), distributed
 under the GNU GPL version 3 only as a derived work of KiCad. The owner decided on 2026-11-28 that the fork will be
 released as Kictium; the name is public. It is not being released yet, and nothing is renamed, tagged or released until
-the owner says so. The repository was renamed from `reckless-technology/kicad` to `reckless-technology/kictium` on 2026-11-29; GitHub redirects the old name.
+the owner says so. The repository was renamed from `reckless-technology/kicad` to `reckless-technology/kictium` on
+2026-11-29; GitHub redirects the old name.
 
 ## 2. Inventory
 
@@ -364,8 +365,8 @@ rebranding had landed (issue #209): Kictium is always branded, and there is one 
 - **Step 2.** A product-name layer: `GetProductName()` and a token for the 275 strings (7.1); window titles and About
   box; "Based on KiCad" and `NOTICE`; `--version`.
 - **Step 3** (built, 9.5). Settings isolation (section 4): `KICAD_CONFIG_DIR`, `KICAD_PATH_STR`, the macOS directory,
-  the socket, the credential schema, the optional import of KiCad's settings. Tested by launching with a scratch home and checking
-  nothing outside it is read or written.
+  the socket, the credential schema, the optional import of KiCad's settings. Tested by launching with a scratch home
+  and checking nothing outside it is read or written.
 - **Step 4.** Package identity: program and package names, desktop entries, AppStream, MIME file name, `Info.plist`
   identifiers, `.rc` strings, the registry keys and class id, install directories. Co-install test: KiCad and Kictium
   packages installed together.
@@ -415,8 +416,8 @@ contains a literal product name.
 6. **The GPL is what is required, and it is respected.** Kictium is a derived work of KiCad, published under the same
    license with its source public; no other permission is sought. The repository stays public, the downloads are on
    the Reckless website, and the update check reads the Reckless releases feed, as the other Reckless programs do.
-7. **Exported files name Kictium as their generator**, in the form "Kictium <version> (based on KiCad <base version>)", so a
-   downstream tool that looks for "KiCad" still finds it and a bug report from a file can name the Kictium version
+7. **Exported files name Kictium as their generator**, in the form "Kictium <version> (based on KiCad <base version>)",
+   so a downstream tool that looks for "KiCad" still finds it and a bug report from a file can name the Kictium version
    (owner, 2026-11-29).
 8. **The Help menu's donate link is removed**, and "Report a Bug" goes to this repository's issues.
 9. **The packages bundle KiCad's stock symbol, footprint and 3D-model libraries**, with the credit their CC-BY-SA 4.0
@@ -448,9 +449,10 @@ build does; where it says what a "stock" build did, that is KiCad's behavior for
 - **The base version is separate.** `CreateGitVersionHeader.cmake` now runs `git describe --dirty --match '[0-9]*'
   --exclude 'v*'`, so only upstream's numeric tags make it; a `v1.0` mark cannot replace it. Checked: the base
   `KICAD_VERSION` is the same string before and after the mark (`10.99.0-7160-g22ff1eb900`).
-- **C++** (`include/build_version.h`): `GetProductName()`, `GetKictiumVersion()`,
-  `GetKictiumMajorMinorVersion()`, `GetKictiumVersionFull()`, `GetProductMajorMinorVersion()` (Kictium's `1.0`),
-  `GetProductBuildVersion()`, `GetBasedOnKiCadNotice()` and `GetSourceCodeUrl()`. Every use in 5.2 under "takes the base version" still calls the old functions, untouched.
+- **C++** (`include/build_version.h`): `GetProductName()`, `GetKictiumVersion()`, `GetKictiumMajorMinorVersion()`,
+  `GetKictiumVersionFull()`, `GetProductMajorMinorVersion()` (Kictium's `1.0`), `GetProductBuildVersion()`,
+  `GetBasedOnKiCadNotice()` and `GetSourceCodeUrl()`. Every use in 5.2 under "takes the base version" still calls the
+  old functions, untouched.
 - **Tests.** `tools/reckless/test_kictium_version.py` (ctest `reckless_kictium_version`) builds a scratch repository
   with an upstream-style tag, runs the real header step, and checks: untagged gives `0.0.N-untagged`; after `v1.0` and
   two commits `1.0.2`, with the base version unmoved; a three-component `v1.0.9` is not a mark; `v1.1` replaces `v1.0`;
@@ -494,17 +496,17 @@ The plan's option (b), with a token that is looked up before it is replaced:
 
 ### 9.2a Donate and bug links (decision 8)
 
-Issue #194. The Help menu has no donate item (`EDA_BASE_FRAME::AddStandardHelpMenu()`) and the
-About box's Donate button is hidden (`DIALOG_ABOUT`; hidden, not destroyed, because the generated base class
-disconnects it in its destructor). Report Bug (the About box button and Help > Report Bug, one action),
-and the About box's "Bug tracker" link, go through `GetBugTrackerUrl()` and `GetBugReportUrl()` in `build_version.cpp`,
-the one place the address is written: `https://github.com/reckless-technology/kictium/issues`, and the prefilled report is
+Issue #194. The Help menu has no donate item (`EDA_BASE_FRAME::AddStandardHelpMenu()`) and the About box's Donate button
+is hidden (`DIALOG_ABOUT`; hidden, not destroyed, because the generated base class disconnects it in its destructor).
+Report Bug (the About box button and Help > Report Bug, one action), and the About box's "Bug tracker" link, go through
+`GetBugTrackerUrl()` and `GetBugReportUrl()` in `build_version.cpp`, the one place the address is written:
+`https://github.com/reckless-technology/kictium/issues`, and the prefilled report is
 `.../issues/new?body=<escaped text>`. The text is `GetVersionInfoData()`, whose Version line is the full Kictium string
-and so carries the KiCad base version too. "KiCad on the web" stays as credit, and the About box's description thanks KiCad in a paragraph after the "Based on
-KiCad" notice ("Kictium is derived from KiCad. Many thanks to the KiCad developers and community, whose work makes
-Kictium possible."): a courtesy, not a license requirement. That text is built inside `buildKicadAboutBanner()`, which
-needs a frame, so no unit test reaches it. Step 7's rename changes that line and
-`GetSourceCodeUrl()`. The `ACTIONS::donate` action itself stays defined (nothing triggers it).
+and so carries the KiCad base version too. "KiCad on the web" stays as credit, and the About box's description thanks
+KiCad in a paragraph after the "Based on KiCad" notice ("Kictium is derived from KiCad. Many thanks to the KiCad
+developers and community, whose work makes Kictium possible."): a courtesy, not a license requirement. That text is
+built inside `buildKicadAboutBanner()`, which needs a frame, so no unit test reaches it. Step 7's rename changes that
+line and `GetSourceCodeUrl()`. The `ACTIONS::donate` action itself stays defined (nothing triggers it).
 
 ### 9.3 What is not done
 
@@ -603,9 +605,10 @@ build before #201 made Kictium the default. A wizard killed before it finished s
   exports `KICAD_CONFIG_HOME` for KiCad would otherwise have Kictium share that directory, which is the collision this
   step removes; the KICTIUM name lets one program be moved alone, and the KICAD one is still honored when it is the only
   one, for scripts and portable setups. `KICAD_STOCK_DATA_HOME` is treated alike.
-- *Library and program variables are untouched:* `KICAD10_SYMBOL_DIR` and the rest of the versioned set, `KICAD_USER_TEMPLATE_DIR`,
-  `KICAD`, `KIPRJMOD`, `KICAD_API_SOCKET` (plug-ins and the Python API read it by that name) and the behavior switches
-  (`KICAD_SOFTWARE_RENDERING`, ...) keep their names; KiCad's libraries and files stay compatible.
+- *Library and program variables are untouched:* `KICAD10_SYMBOL_DIR` and the rest of the versioned set,
+  `KICAD_USER_TEMPLATE_DIR`, `KICAD`, `KIPRJMOD`, `KICAD_API_SOCKET` (plug-ins and the Python API read it by that name)
+  and the behavior switches (`KICAD_SOFTWARE_RENDERING`, ...) keep their names; KiCad's libraries and files stay
+  compatible.
 - *Project lock files stay KiCad's* (`LOCKFILE`, the `.~lock.<name>.lck` beside a project's files): they exist so two
   programs do not edit one project at once, which should include a KiCad and a Kictium.
 - *No single-instance checker exists in this tree* (`wxSingleInstanceChecker` is not used); the only per-user lock and
@@ -626,26 +629,26 @@ build before #201 made Kictium the default. A wizard killed before it finished s
 **Tests.** `qa/tests/common/test_kictium_paths.cpp` (`KictiumPaths` suite): the configuration, cache, documents and
 socket paths and the override order in both builds, the import list over a scratch tree (older and equal versions
 listed, newer refused, our own version skipped, the same directory once), the copy from a scratch KiCad settings
-directory with checksums of that directory before and after, and the variable removal. `qa/tests/ui/case_kictium_isolation.py`
-(`ctest -L ui`, `ui_kictium_isolation`): `kicad-cli version`, and pcbnew started and quit, under strace in a scratch home
-and XDG directories with no `KICAD_*_HOME`, then the file listing; every path touched under the scratch tree is checked
-against the program's own directories.
+directory with checksums of that directory before and after, and the variable removal.
+`qa/tests/ui/case_kictium_isolation.py` (`ctest -L ui`, `ui_kictium_isolation`): `kicad-cli version`, and pcbnew started
+and quit, under strace in a scratch home and XDG directories with no `KICAD_*_HOME`, then the file listing; every path
+touched under the scratch tree is checked against the program's own directories.
 
 ### 9.6 As built (GPL notices, #228)
 
-Three files are in every package, from one place each. **`SOURCE-OFFER.txt`** is the written offer under GPLv3
-section 6(d), made from `resources/reckless/SOURCE-OFFER.txt.in` by `cmake/KictiumSourceReference.cmake`: a build exactly on a
+Three files are in every package, from one place each. **`SOURCE-OFFER.txt`** is the written offer under GPLv3 section
+6(d), made from `resources/reckless/SOURCE-OFFER.txt.in` by `cmake/KictiumSourceReference.cmake`: a build exactly on a
 release tag (`vX.Y.Z`) names that tag, any other build names its full commit, with the source archive and tree on
 `github.com/reckless-technology/kictium`; no URL carries the build's version, for no tag of it exists.
 **`THIRD-PARTY-LICENSES.txt`** is written by `cmake/KictiumNotices.cmake` at configure time, from the versions the
-configure found (wxWidgets, OpenCascade, Boost, Python, ngspice, nng, libgit2, curl, Protobuf and the rest) and from
-the license files found under `thirdparty/`, each classified from its own text and installed under `third-party/`;
-on Windows it adds every vcpkg port's `share/<port>/copyright`, and on macOS the install appends the bundle's
-frameworks. **`LIBRARIES-NOTICE.txt`** is the CC-BY-SA 4.0 credit to the KiCad library team with the exception for
-designs. Linux installs them with `NOTICE` and the `LICENSE*` files in `share/doc/kictium/`, and the library notice and
+configure found (wxWidgets, OpenCascade, Boost, Python, ngspice, nng, libgit2, curl, Protobuf and the rest) and from the
+license files found under `thirdparty/`, each classified from its own text and installed under `third-party/`; on
+Windows it adds every vcpkg port's `share/<port>/copyright`, and on macOS the install appends the bundle's frameworks.
+**`LIBRARIES-NOTICE.txt`** is the CC-BY-SA 4.0 credit to the KiCad library team with the exception for designs. Linux
+installs them with `NOTICE` and the `LICENSE*` files in `share/doc/kictium/`, and the library notice and
 `LICENSE.CC-BY-SA-4.0` beside the stock libraries (`share/kictium/`); macOS installs them into the bundle's
 `Contents/Resources/notices` and the offer and `NOTICE` at the root of the disk image; both the Windows installer's
 license page and the macOS image read `KICTIUM_INSTALLER_LICENSE_FILE` (also `CPACK_RESOURCE_FILE_LICENSE`), the offer
 followed by `NOTICE`. The Help > About "Source code" link (`GetSourceCodeUrl()`) gives the same repository.
-`reckless_kictium_notices` checks the generated files, and `check_kictium_install.py` that an install holds them.
-Not verified: the macOS and Windows hooks (no installer or disk-image packaging is in this tree).
+`reckless_kictium_notices` checks the generated files, and `check_kictium_install.py` that an install holds them. Not
+verified: the macOS and Windows hooks (no installer or disk-image packaging is in this tree).
