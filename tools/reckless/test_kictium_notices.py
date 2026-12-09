@@ -32,6 +32,10 @@ import sys
 
 REQUIRED_COMPONENTS = ( 'wxWidgets', 'Boost', 'OpenCascade' )
 
+# What a Linux build always links besides (libs/kiplatform, libwmf, libemf2svg, 3d-viewer), found after the notices file
+# is read or inside a subdirectory, so listed by a call deferred to the end of the configure (#568).
+REQUIRED_LINUX_COMPONENTS = ( 'GTK', 'libsecret', 'Poppler', 'libspnav', 'libpng', 'libjpeg', 'iconv' )
+
 # License files under thirdparty/ whose names the generator once got wrong (#568), and what each must read: a GPLv2
 # text quotes the LGPL's name and the MPL 2.0 text names the GPL and "version 3", so a phrase test misreads them.
 EXPECTED_LICENSE_NAMES = {
@@ -101,7 +105,12 @@ def check_third_party( text, source ):
     failures = []
     names = set( re.findall( r'^(\S.*?)(?: [0-9][^\n]*)?$', text, re.MULTILINE ) )
 
-    for component in REQUIRED_COMPONENTS:
+    required = REQUIRED_COMPONENTS
+
+    if 'from what it found, on Linux.' in text:
+        required += REQUIRED_LINUX_COMPONENTS
+
+    for component in required:
         if not any( name.startswith( component ) for name in names ):
             failures.append( 'THIRD-PARTY-LICENSES.txt does not name %s' % component )
 

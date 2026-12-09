@@ -293,16 +293,66 @@ string( CONCAT _kictium_bundled
     "-----------------------------------------------------------------------------------\n\n"
     "These are compiled in where the feature they belong to is enabled in the build.\n\n" )
 
-file( WRITE ${KICTIUM_NOTICES_DIRECTORY}/THIRD-PARTY-LICENSES.txt
-      "${_kictium_header}${_kictium_report}" )
+# The libraries found after this file is read (libs/kiplatform finds GTK, libsecret, Poppler and Wayland) or inside a
+# subdirectory (libwmf and libemf2svg find libpng, libjpeg and iconv; api finds Abseil) are known here only from the
+# cache, and only once the whole configure has run, so the list is written by a call deferred to its end.  Each is
+# listed only where this configure found or uses it.
+function( kictium_report_late_components )
+    if( UNIX AND NOT APPLE )
+        if( GTK3_FOUND )
+            kictium_report_component( "GTK" "${GTK3_VERSION}" "LGPL-2.0 or later" "" )
+        endif()
 
-if( _kictium_vcpkg_report )
+        if( secret_FOUND )
+            kictium_report_component( "libsecret" "${secret_VERSION}" "LGPL-2.1 or later" "" )
+        endif()
+
+        if( Poppler_Glib_LIBRARY )
+            kictium_report_component( "Poppler (poppler-glib)" "${PKG_Poppler_Glib_VERSION}" "GPL-2.0 or GPL-3.0" "" )
+        endif()
+
+        if( KICAD_WAYLAND AND WAYLAND_CLIENT_LIBRARIES )
+            kictium_report_component( "Wayland (client library)" "${PKG_WAYLAND_wayland-client_VERSION}" "MIT" "" )
+        endif()
+
+        if( SPNAV_LIBRARY )
+            kictium_report_component( "libspnav" "" "BSD-3-Clause" "" )
+        endif()
+    endif()
+
+    if( PNG_LIBRARY_RELEASE OR PNG_LIBRARY )
+        kictium_report_component( "libpng" "" "PNG Reference Library License (libpng)" "" )
+    endif()
+
+    if( JPEG_LIBRARY_RELEASE OR JPEG_LIBRARY )
+        kictium_report_component( "libjpeg" ""
+            "IJG License (libjpeg-turbo adds parts under BSD-3-Clause and zlib)" "" )
+    endif()
+
+    if( Iconv_IS_BUILT_IN AND UNIX AND NOT APPLE )
+        kictium_report_component( "iconv, part of the C library" ""
+            "the C library's (the GNU C Library: LGPL-2.1 or later)" "" )
+    elseif( NOT Iconv_IS_BUILT_IN AND Iconv_LIBRARY )
+        kictium_report_component( "libiconv" "" "LGPL-2.1 or later (the library)" "" )
+    endif()
+
+    if( absl_DIR )
+        kictium_report_component( "Abseil" "" "Apache-2.0" "" )
+    endif()
+
+    file( WRITE ${KICTIUM_NOTICES_DIRECTORY}/THIRD-PARTY-LICENSES.txt
+          "${_kictium_header}${_kictium_report}" )
+
+    if( _kictium_vcpkg_report )
+        file( APPEND ${KICTIUM_NOTICES_DIRECTORY}/THIRD-PARTY-LICENSES.txt
+              "Ports installed by vcpkg\n------------------------\n\n${_kictium_vcpkg_report}" )
+    endif()
+
     file( APPEND ${KICTIUM_NOTICES_DIRECTORY}/THIRD-PARTY-LICENSES.txt
-          "Ports installed by vcpkg\n------------------------\n\n${_kictium_vcpkg_report}" )
-endif()
+          "${_kictium_bundled}${_kictium_thirdparty_report}" )
+endfunction()
 
-file( APPEND ${KICTIUM_NOTICES_DIRECTORY}/THIRD-PARTY-LICENSES.txt
-      "${_kictium_bundled}${_kictium_thirdparty_report}" )
+cmake_language( DEFER DIRECTORY ${PROJECT_SOURCE_DIR} CALL kictium_report_late_components )
 
 # -- what each platform shows --------------------------------------------------------------------------------------
 
