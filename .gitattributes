@@ -16,8 +16,6 @@
 *.cpp       kicad-cpp-source
 *.h         kicad-cpp-source
 *.hpp       kicad-cpp-source
-*.m         kicad-cpp-source
-*.mm        kicad-cpp-source
 
 *.cmake     kicad-cmake-source
 *.txt       kicad-cmake-source
