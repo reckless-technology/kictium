@@ -308,7 +308,7 @@ them apart, and it must be applied in both directions (5.3).
 ## 6. GPL compliance (GPLv3 sections 4 to 6)
 
 **Section 4, verbatim copies:** keep every file's license and copyright header (about 5,475 files carry
-`Copyright The KiCad Developers`), `LICENSE`, `LICENSE.GPLv3` and the other nine `LICENSE*` files, `LICENSE.README`
+`Copyright The KiCad Developers`), `LICENSE`, `LICENSE.GPLv3` and the other `LICENSE*` files, `LICENSE.README`
 and `AUTHORS.txt`. The renaming work never edits them. A script that touches strings must exclude headers.
 
 **Section 5, modified versions:** "prominent notices stating that you modified it, and giving a relevant date."
@@ -341,15 +341,24 @@ attaches a source archive of that tag. The build scripts and the third-party ver
 tag. The source must remain available for three years after the last release; a repository rename keeps old URLs
 working by redirect, but the offer states the new URL and the tag, not a branch.
 
-**Third-party licenses in the tree** (`LICENSE.README`, `git ls-files thirdparty` finds 59 license files, and 10
-`LICENSE*` files at the top level): Apache-2.0 (a part of `libs/kimath/include/math/util.h`), BSL-1.0 (clipper2,
-libcontext, pegtl, picosha2, turtle), ISC, MIT (argparse, fmt, glad, nlohmann_json, sentry-native and 12 more),
-BSD-2 (gzip-hpp, libpopcnt, nanoflann), BSD-3 (rapidcsv, the `kibis` files), GPLv2 or later (dxflib, potrace,
-`other_math`), LGPLv2 or later (libwmf), LGPLv2.1 or later (planegcs), MPL-2.0 (eigen), zlib (nanosvg), CC0 (expected),
-public domain (lemon), CC-BY-SA-4.0 (`demos/*`), and GPLv3 or later (3dxware_sdk, zint, the rest). All are compatible
-with a GPLv3 whole. **Binary packages bundle more than the tree**: wxWidgets (wxWindows License), OpenCascade (LGPL-2.1
-with exception), Boost, Python, Protobuf, and the system libraries a Windows or macOS package carries. Each package's
-license screen and `NOTICE` list those with their licenses; the exact set is taken from the build, not from this file.
+**Third-party licenses in the tree** (`LICENSE.README`, taken from each library's own license file or file headers;
+the license files are those under `thirdparty/`, the `LICENSE*` files at the top level and those of the demos):
+Apache-2.0 (a part of `libs/kimath/include/math/util.h`, Khronos's EGL header in glad), (WTFPL OR CC0-1.0) AND
+Apache-2.0 (the glad loader), BSL-1.0 (clipper2, libcontext, pegtl, turtle), ISC (earcut in
+`polygon_triangulation.h`, markdown2html's Sundown parser and Houdini renderer), MIT (argparse, fmt, nlohmann_json,
+picosha2, the Vulkan Memory Allocator, the AltiumSharp-derived parts of the Altium writers, sentry-native when it is
+built, and more), BSD-2 (gzip-hpp, libpopcnt, nanoflann), BSD-3 (rapidcsv, the `kibis` files), GPLv2 or later
+(dxflib), GPLv2 (potrace; libemf2svg and its libuemf, whose source files state no version), LGPLv2 or later (libwmf,
+planegcs), MPL-2.0 (eigen), zlib (nanosvg), CC0 (expected), public domain (lemon), GPLv3 or later (3dxware_sdk,
+rtree, zint, the rest), the SIL Open Font License 1.1 (the house fonts, the Xenon bitmap font, most of the fonts libwmf
+installs) and the Ubuntu Font Licence (the default bitmap font). The demos are each under their own license (CC BY-SA
+4.0 for most; CERN-OHL-S, CERN-OHL-P, Apache-2.0, and CC BY-NC-SA 4.0 with an exemption for stickhub), as are the
+test files in `qa/data`, which are not installed. The code's licenses are compatible with a GPLv3 whole except where
+that is not settled: libemf2svg is under the GPL version 2 with no version stated, and whether that is "version 2
+only" or "or later" is the owner's question (#568). **Binary packages bundle more than the tree**: wxWidgets (wxWindows
+License), OpenCascade (LGPL-2.1 with exception), Boost, Python, Protobuf, and the system libraries a Windows or macOS
+package carries. Each package's `THIRD-PARTY-LICENSES.txt` lists those with their licenses, generated from what the
+build found, not from this file; `NOTICE` says only that the program is a modified KiCad and where its source is.
 KiCad's libraries (symbols, footprints, 3D models) are distributed separately under CC-BY-SA 4.0 with an exception;
 if Kictium bundles them, their license text is in the package and they are named as KiCad's.
 
@@ -640,10 +649,15 @@ Three files are in every package, from one place each. **`SOURCE-OFFER.txt`** is
 6(d), made from `resources/reckless/SOURCE-OFFER.txt.in` by `cmake/KictiumSourceReference.cmake`: a build exactly on a
 release tag (`vX.Y.Z`) names that tag, any other build names its full commit, with the source archive and tree on
 `github.com/reckless-technology/kictium`; no URL carries the build's version, for no tag of it exists.
-**`THIRD-PARTY-LICENSES.txt`** is written by `cmake/KictiumNotices.cmake` at configure time, from the versions the
-configure found (wxWidgets, OpenCascade, Boost, Python, ngspice, nng, libgit2, curl, Protobuf and the rest) and from the
-license files found under `thirdparty/`, each classified from its own text and installed under `third-party/`; on
-Windows it adds every vcpkg port's `share/<port>/copyright`, and on macOS the install appends the bundle's frameworks.
+**`THIRD-PARTY-LICENSES.txt`** is written by `cmake/KictiumNotices.cmake` at the end of the configure (a deferred
+call, so libraries found later or inside a subdirectory are known), from the libraries the configure found
+(wxWidgets, OpenCascade, Boost, Python, ngspice, nng, libgit2, curl, Protobuf and the rest, and on Linux GTK,
+libsecret, Poppler, Wayland, libspnav, libpng, libjpeg and iconv), from the license files found under `thirdparty/`,
+each named by its title line and installed under `third-party/` (sentry-native's only with `KICAD_USE_SENTRY`), and
+from entries with a copyright line for the code whose license is only in its source files (3dxware_sdk, glad, lemon,
+Sundown, planegcs, the Vulkan Memory Allocator, the AltiumSharp-derived Altium writers and the canvas's bitmap font,
+whose license text is installed too; #568). On Windows it adds every vcpkg port's `share/<port>/copyright`, and on
+macOS the install appends the bundle's frameworks.
 **`LIBRARIES-NOTICE.txt`** is the CC-BY-SA 4.0 credit to the KiCad library team with the exception for designs. Linux
 installs them with `NOTICE` and the `LICENSE*` files in `share/doc/kictium/`, and the library notice and
 `LICENSE.CC-BY-SA-4.0` beside the stock libraries (`share/kictium/`); macOS installs them into the bundle's
