@@ -49,6 +49,13 @@ common/libeval/grammar.h    generated
 common/gal/opengl/bitmap_font_desc.c    generated
 common/gal/opengl/bitmap_font_img.c     generated
 
+# Headers CMake writes from the .md files beside them (cmake/BuildSteps/markdown2C.cmake); the
+# build rewrites them as the generator lays them out, so formatting them would dirty every tree
+calc/**/*_help.h                     generated
+calc/**/*_formula.h                  generated
+**/*_help_md.h                       generated
+pcb/dialogs/panel_setup_*_help_*.h   generated
+
 # Vendored code keeps its own formatting: the house format applies to none of thirdparty/
 thirdparty/**    -format.clang-format-kicad
 
