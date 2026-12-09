@@ -20,6 +20,7 @@
  */
 
 #include <cstdio>
+#include <limits>
 #include <memory>
 #include <vector>
 
@@ -86,6 +87,14 @@ ROUTER::ROUTER()
 ROUTER* ROUTER::GetInstance()
 {
     return theRouter;
+}
+
+
+MOVE_DEADLINE::SCOPE ROUTER::startStep()
+{
+    int budget = m_settings ? m_settings->MoveTimeLimit() : std::numeric_limits<int>::max();
+
+    return MOVE_DEADLINE::SCOPE( m_stepDeadline, budget );
 }
 
 
@@ -257,6 +266,8 @@ bool ROUTER::hasDiffPairMembers( const ITEM_SET& aItems ) const
 
 bool ROUTER::StartDragging( const VECTOR2I& aP, ITEM_SET aStartItems, int aDragMode )
 {
+    MOVE_DEADLINE::SCOPE step = startStep();
+
     m_leaderSegments.clear();
     SetFailureReason( wxEmptyString );
     DEBUG_DECORATOR* dbg = GetInterface()->GetDebugDecorator();
@@ -475,6 +486,8 @@ bool ROUTER::isStartingPointRoutable( const VECTOR2I& aWhere, ITEM* aStartItem, 
 
 bool ROUTER::StartRouting( const VECTOR2I& aP, ITEM* aStartItem, int aLayer, const ITEM_SET& aAuxItems )
 {
+    MOVE_DEADLINE::SCOPE step = startStep();
+
     GetRuleResolver()->ClearCaches();
     m_targetSubnetShift = 0;
 
@@ -561,6 +574,8 @@ bool ROUTER::StartRouting( const VECTOR2I& aP, ITEM* aStartItem, int aLayer, con
 
 bool ROUTER::Move( const VECTOR2I& aP, ITEM* endItem )
 {
+    MOVE_DEADLINE::SCOPE step = startStep();
+
     if( m_logger )
         m_logger->Log( LOGGER::EVT_MOVE, aP, endItem );
 
@@ -853,6 +868,8 @@ void ROUTER::updateView( NODE* aNode, ITEM_SET& aCurrent, bool aDragging )
 
 void ROUTER::UpdateSizes( const SIZES_SETTINGS& aSizes )
 {
+    MOVE_DEADLINE::SCOPE step = startStep();
+
     m_sizes = aSizes;
 
     // Change track/via size settings
@@ -989,6 +1006,8 @@ void ROUTER::CommitRouting( NODE* aNode )
 
 bool ROUTER::FixRoute( const VECTOR2I& aP, ITEM* aEndItem, bool aForceFinish, bool aForceCommit )
 {
+    MOVE_DEADLINE::SCOPE step = startStep();
+
     bool rv = false;
 
     if( m_logger )
@@ -1020,6 +1039,8 @@ std::vector<PNS::ITEM*> ROUTER::GetLastCommittedLeaderSegments()
 
 std::optional<VECTOR2I> ROUTER::UndoLastSegment()
 {
+    MOVE_DEADLINE::SCOPE step = startStep();
+
     if( !RoutingInProgress() )
         return std::nullopt;
 
@@ -1075,6 +1096,8 @@ void ROUTER::ClearViewDecorations()
 
 void ROUTER::FlipPosture()
 {
+    MOVE_DEADLINE::SCOPE step = startStep();
+
     if( m_state == ROUTE_TRACK )
     {
         m_placer->FlipPosture();
@@ -1084,6 +1107,8 @@ void ROUTER::FlipPosture()
 
 bool ROUTER::SwitchLayer( int aLayer )
 {
+    MOVE_DEADLINE::SCOPE step = startStep();
+
     if( m_state == ROUTE_TRACK )
         return m_placer->SetLayer( aLayer );
 
@@ -1093,6 +1118,8 @@ bool ROUTER::SwitchLayer( int aLayer )
 
 void ROUTER::ToggleViaPlacement()
 {
+    MOVE_DEADLINE::SCOPE step = startStep();
+
     if( m_state == ROUTE_TRACK )
     {
         bool toggle = !m_placer->IsPlacingVia();

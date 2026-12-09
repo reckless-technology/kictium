@@ -33,6 +33,7 @@
 #include "pns_arc.h"
 #include "pns_node.h"
 #include "pns_joint.h"
+#include "pns_move_deadline.h"
 #include "pns_solid.h"
 #include "pns_router.h"
 #include "pns_utils.h"
@@ -1243,6 +1244,10 @@ const TOPOLOGY::CLUSTER TOPOLOGY::AssembleCluster( ITEM* aStart, int aLayer, dou
 
     while( !pending.empty() )
     {
+        // Out of time for the router step: the cluster as far as it has grown. The walk around it stops too.
+        if( MOVE_DEADLINE::IsCurrentExpired() )
+            break;
+
         NODE::OBSTACLES obstacles;
         ITEM* top = pending.front();
 

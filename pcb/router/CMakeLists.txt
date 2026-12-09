@@ -20,7 +20,6 @@ include_directories(
 )
 
 set( PCBNEW_PNS_SRCS
-    time_limit.cpp
     pns_kicad_iface.cpp
     pns_algo_base.cpp
     pns_arc.cpp
@@ -43,6 +42,7 @@ set( PCBNEW_PNS_SRCS
     pns_meander_placer_base.cpp
     pns_meander_skew_placer.cpp
     pns_mouse_trail_tracer.cpp
+    pns_move_deadline.cpp
     pns_node.cpp
     pns_optimizer.cpp
     pns_router.cpp
@@ -64,7 +64,6 @@ set( PCBNEW_PNS_SRCS
 
 
 set( PCBNEW_PNS_QA_SRCS
-    time_limit.cpp
     pns_kicad_iface.cpp
     pns_algo_base.cpp
     pns_arc.cpp
@@ -86,6 +85,7 @@ set( PCBNEW_PNS_QA_SRCS
     pns_meander_placer_base.cpp
     pns_meander_skew_placer.cpp
     pns_mouse_trail_tracer.cpp
+    pns_move_deadline.cpp
     pns_node.cpp
     pns_optimizer.cpp
     pns_router.cpp
