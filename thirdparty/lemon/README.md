@@ -13,3 +13,8 @@ Local changes, to keep when updating from upstream:
 * lemon.c - The %extra_argument and %extra_context fetch macros cast the fetched
   local to void, so a parser routine that never reads it raises no unused
   variable warning (MSVC C4189 in yy_destructor).
+* lempar.c - The yypminor parameter of yy_destructor and the yymajor and yyminor
+  parameters of yy_syntax_error are marked [[maybe_unused]] (each with a
+  "Reckless:" comment), so a grammar with no destructors or no %syntax_error
+  action generates a parser that builds clean under -Wall -Wextra -Wpedantic
+  with warnings as errors.
