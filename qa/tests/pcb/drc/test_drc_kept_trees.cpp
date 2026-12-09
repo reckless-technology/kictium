@@ -47,6 +47,7 @@
 #include <pcb_marker.h>
 #include <pcb_text.h>
 #include <pcb_track.h>
+#include <progress_reporter.h>
 #include <settings/settings_manager.h>
 #include <tool/tool_manager.h>
 #include <zone.h>
@@ -54,6 +55,33 @@
 
 namespace
 {
+
+/// Calls a run off as soon as it has listed the board's copper zones, which the copper tree's build then sees
+class CANCEL_AFTER_ZONE_LISTS : public PROGRESS_REPORTER
+{
+public:
+    explicit CANCEL_AFTER_ZONE_LISTS( const BOARD& aBoard ) :
+            m_board( aBoard )
+    {
+    }
+
+    void SetNumPhases( int ) override {}
+    void AddPhases( int ) override {}
+    void BeginPhase( int ) override {}
+    void AdvancePhase() override {}
+    void AdvancePhase( const wxString& ) override {}
+    void Report( const wxString& ) override {}
+    void SetCurrentProgress( double ) override {}
+    void SetMaxProgress( int ) override {}
+    void AdvanceProgress() override {}
+    bool KeepRefreshing( bool ) override { return true; }
+    void SetTitle( const wxString& ) override {}
+    bool IsCancelled() const override { return !m_board.m_DRCCopperZones.empty(); }
+
+private:
+    const BOARD& m_board;
+};
+
 
 /// One entry of a tree, as a query meets it: the item and the box of its shape
 struct TREE_ENTRY
@@ -697,6 +725,51 @@ BOOST_FIXTURE_TEST_CASE( CoveredHolesAreKeptWithTheTreeAndFollowEdits, KEPT_TREE
         ringed = m_board->FindFootprintByReference( wxS( "H1" ) );
         bottomOnly = m_board->FindFootprintByReference( wxS( "H4" ) );
     }
+}
+
+
+// A run called off while it builds the copper tree has listed the zones and filled no cache.  The next change to the
+// board must still empty those lists, or the edit frees a zone they hold and the next run reads it.
+BOOST_FIXTURE_TEST_CASE( ACanceledRunLeavesNoZoneListsBehind, KEPT_TREES_FIXTURE )
+{
+    load( "../../../demos/pic_programmer/pic_programmer" );
+    buildTrees();
+
+    // A larger clearance than the kept tree was built with, so the next run builds the tree again
+    {
+        BOARD::DRC_TREES_EDIT  edit( m_board.get() );
+        BOARD_DESIGN_SETTINGS& settings = m_board->GetDesignSettings();
+
+        settings.m_MinClearance = m_board->m_CopperItemRTreeCache->GetLargestClearance() + pcbIUScale.mmToIU( 0.1 );
+        m_board->IncrementTimeStamp();
+    }
+
+    CANCEL_AFTER_ZONE_LISTS reporter( *m_board );
+    engine().SetProgressReporter( &reporter );
+    engine().RunScopedTests( EDA_UNITS::MM, { m_board->Footprints().front() }, true );
+    engine().SetProgressReporter( nullptr );
+
+    BOOST_REQUIRE( !m_board->m_DRCCopperZones.empty() );
+    BOOST_REQUIRE( !m_board->m_CopperItemRTreeCache );
+
+    ZONE* listed = m_board->m_DRCCopperZones.front();
+
+    // The change, as the on-line check board's copy of a commit begins it
+    {
+        BOARD::DRC_TREES_EDIT edit( m_board.get() );
+        m_board->IncrementTimeStamp();
+    }
+
+    BOOST_CHECK( m_board->m_DRCZones.empty() );
+    BOOST_CHECK( m_board->m_DRCCopperZones.empty() );
+    BOOST_CHECK( m_board->m_DRCCopperZonesByLayer.empty() );
+    BOOST_CHECK_EQUAL( m_board->m_DRCMaxClearance, 0 );
+
+    // Freeing a zone the canceled run listed leaves the next run nothing stale to read
+    BOOST_REQUIRE( m_board->m_DRCCopperZones.empty() );
+    deleteAndFree( listed );
+    buildTrees();
+    checkScopedEqualsBatch( { m_board->Footprints().front() }, true, "after a canceled run and a freed zone" );
 }
 
 
