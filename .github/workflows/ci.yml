@@ -9,6 +9,7 @@
 # Pull requests run the linux job only. windows and macos run on a push to reckless/main and by hand
 # (workflow_dispatch), not on pull requests: the owner's decision of 2026-11-30, Linux-first while the macOS runner's concurrency
 # is the bottleneck. A push run on reckless/main is never cancelled, so it always finishes and saves the shared caches.
+# A change of documentation or whitespace alone builds nothing: the changes job classifies it first (#563).
 # Caches (RECKLESS.md, "CI"): the repository's Actions cache is capped at 10 GB, and a cache saved on a pull request is
 # visible to that branch only. So pull requests restore the caches a push to reckless/main saved and never save their
 # own, and the push run prunes the entries it supersedes. The Linux and macOS objects are compiled with -g1: line
@@ -36,6 +37,42 @@ permissions:
   actions: write
 
 jobs:
+  # Documentation or whitespace alone needs no build (#563): .github/scripts/classify-changes.py says which, and linux,
+  # windows and macos skip when it says build=false. A skipped job counts as passed for a required check. checks still
+  # runs every time; a workflow_dispatch, or a run with no base to compare against, builds everything.
+  changes:
+    name: changes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      build: ${{ steps.classify.outputs.build }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Test the classifier
+        run: python3 .github/scripts/test_classify_changes.py
+
+      - name: Classify the change
+        id: classify
+        run: |
+          if [ "${{ github.event_name }}" = pull_request ]; then
+            base=$(git merge-base "${{ github.event.pull_request.base.sha }}" HEAD)
+          elif [ "${{ github.event_name }}" = push ]; then
+            base="${{ github.event.before }}"
+          else
+            base=""
+          fi
+          if [ -z "${base//0/}" ] || ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
+            echo "No base to compare against, or a run by hand: everything builds"
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          else
+            python3 .github/scripts/classify-changes.py "$base" HEAD
+          fi
+
   # Cheap source checks, ported from upstream's GitLab pipeline: no build, one light job. A failure here is the change's.
   checks:
     name: checks
@@ -96,6 +133,8 @@ jobs:
 
   linux:
     name: linux
+    needs: changes
+    if: needs.changes.outputs.build == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 360
     env:
@@ -184,7 +223,8 @@ jobs:
 
   windows:
     name: windows
-    if: github.event_name != 'pull_request'
+    needs: changes
+    if: github.event_name != 'pull_request' && needs.changes.outputs.build == 'true'
     runs-on: windows-2025
     timeout-minutes: 360
     env:
@@ -346,7 +386,8 @@ jobs:
 
   macos:
     name: macos
-    if: github.event_name != 'pull_request'
+    needs: changes
+    if: github.event_name != 'pull_request' && needs.changes.outputs.build == 'true'
     runs-on: macos-15
     timeout-minutes: 360
     env:
