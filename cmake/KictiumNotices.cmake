@@ -18,7 +18,7 @@
 
 # The notices every Kictium package carries (docs/reckless/kictium-release.md, section 6; GPLv3 sections 4 to 6):
 #
-#   SOURCE-OFFER.txt         the written offer of the Corresponding Source, from resources/reckless/SOURCE-OFFER.txt.in
+#   SOURCE-OFFER.txt         where to get the Corresponding Source (GPLv3 section 6(d)), from SOURCE-OFFER.txt.in
 #   THIRD-PARTY-LICENSES.txt generated here, at configure time, from what the configure found, never hand-kept
 #   LIBRARIES-NOTICE.txt     the CC-BY-SA 4.0 credit and exception for KiCad's stock libraries
 #   NOTICE, LICENSE*         the tree's own, verbatim

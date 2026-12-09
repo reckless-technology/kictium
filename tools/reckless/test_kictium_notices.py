@@ -245,7 +245,7 @@ def main():
             failures.append( 'SOURCE-OFFER.txt has "untagged" in a URL' )
 
         if 'section 6' not in offer:
-            failures.append( 'SOURCE-OFFER.txt does not say it is the GPLv3 section 6 offer' )
+            failures.append( 'SOURCE-OFFER.txt does not name GPLv3 section 6, under which it gives the source' )
 
     failures += check_source_reference( arguments.cmake, arguments.source )
 
