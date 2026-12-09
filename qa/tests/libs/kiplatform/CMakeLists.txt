@@ -1,19 +1,20 @@
-# This program source code file is part of KiCad, a free EDA CAD application.
 #
-# Copyright The KiCad Developers, see AUTHORS.txt for contributors.
+#  This program source code file is part of Kictium, a free EDA CAD application derived from KiCad.
 #
-# This program is free software; you can redistribute it and/or
-# modify it under the terms of the GNU General Public License
-# as published by the Free Software Foundation; either version 2
-# of the License, or (at your option) any later version.
+#  Copyright Reckless Technology.
 #
-# This program is distributed in the hope that it will be useful,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-# GNU General Public License for more details.
+#  This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public
+#  License as published by the Free Software Foundation, version 3 of the License.
 #
-# You should have received a copy of the GNU General Public License
-# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+#  This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied
+#  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+#  details.
+#
+#  You should have received a copy of the GNU General Public License along with this program.  If not, see
+#  <https://www.gnu.org/licenses/>.
+#
+#  SPDX-License-Identifier: GPL-3.0-only
+#
 
 # The window chrome code of the platform layer: it needs a display, and it changes the process's GTK theme, so it has
 # an executable of its own rather than sharing qa_common's process.
