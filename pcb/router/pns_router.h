@@ -27,6 +27,7 @@
 #include <optional>
 #include <math/box2.h>
 
+#include "pns_move_deadline.h"
 #include "pns_routing_settings.h"
 #include "pns_sizes_settings.h"
 #include "pns_node.h"
@@ -302,6 +303,14 @@ public:
     /// 0 when the target is the nearest unconnected item
     int TargetSubnetRank() const { return m_isSubnetSwappingEnabled ? m_targetSubnetShift : 0; }
 
+    /**
+     * The deadline of the router's last step: a step is a call of Move(), FixRoute(), StartRouting(),
+     * StartDragging(), SwitchLayer(), ToggleViaPlacement(), UpdateSizes(), FlipPosture() or UndoLastSegment(), and
+     * every stage of it shares the time budget of the routing settings (ROUTING_SETTINGS::MoveTimeLimit()). Finish()
+     * and ContinueFromEnd() are made of such steps, each with its own budget.
+     */
+    const MOVE_DEADLINE& StepDeadline() const { return m_stepDeadline; }
+
 
 private:
 
@@ -309,6 +318,9 @@ private:
     {
         return GetInterface()->GetDebugDecorator();
     }
+
+    /// Start a step of the router: its stages share one deadline, the routing settings' time budget from now
+    MOVE_DEADLINE::SCOPE startStep();
 
     bool areWeLengthTuning() const;
     bool hasDiffPairMembers( const ITEM_SET& aItems ) const;
@@ -350,6 +362,8 @@ private:
 
     wxString          m_toolStatusbarName;
     wxString          m_failureReason;
+
+    MOVE_DEADLINE m_stepDeadline;
 };
 
 }

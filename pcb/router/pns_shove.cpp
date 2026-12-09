@@ -41,7 +41,7 @@
 #include "pns_router.h"
 #include "pns_topology.h"
 
-#include "time_limit.h"
+#include "pns_move_deadline.h"
 
 // fixme - move all logger calls to debug decorator
 
@@ -1906,8 +1906,8 @@ SHOVE::SHOVE_STATUS SHOVE::shoveIteration( int aIter )
 /*
  * Resolve collisions.
  * Each iteration pushes the next colliding object out of the way.  Iterations are continued as
- * long as they propagate further collisions, or until the iteration timeout or max iteration
- * count is reached.
+ * long as they propagate further collisions, or until the router step runs out of time (see
+ * MOVE_DEADLINE) or the max iteration count is reached.
  */
 SHOVE::SHOVE_STATUS SHOVE::shoveMainLoop()
 {
@@ -1920,11 +1920,8 @@ SHOVE::SHOVE_STATUS SHOVE::shoveMainLoop()
                                                m_currentNode->JointCount() ) );
 
     int iterLimit = Settings().ShoveIterationLimit();
-    TIME_LIMIT timeLimit = Settings().ShoveTimeLimit();
 
     m_iter = 0;
-
-    timeLimit.Restart();
 
     if( m_lineStack.empty() && m_draggedVia )
     {
@@ -1935,6 +1932,15 @@ SHOVE::SHOVE_STATUS SHOVE::shoveMainLoop()
 
     while( !m_lineStack.empty() )
     {
+        // The step's time is shared with the stages before and after the shove: out of it, fail as when out of
+        // iterations, before starting another iteration rather than after it
+        if( MOVE_DEADLINE::IsCurrentExpired() )
+        {
+            PNS_DBG( Dbg(), Message, wxString::Format( "Fail [out of time, iter %d]", m_iter ) );
+            st = SH_INCOMPLETE;
+            break;
+        }
+
         PNS_DBG( Dbg(), Message, wxString::Format( "iter %d: node %p stack %d ", m_iter,
                                                    m_currentNode, (int) m_lineStack.size() ) );
 
@@ -1942,10 +1948,9 @@ SHOVE::SHOVE_STATUS SHOVE::shoveMainLoop()
 
         m_iter++;
 
-        if( st == SH_INCOMPLETE || timeLimit.Expired() || m_iter >= iterLimit )
+        if( st == SH_INCOMPLETE || m_iter >= iterLimit )
         {
-            PNS_DBG( Dbg(), Message, wxString::Format( "Fail [time limit expired: %d iter %d iter limit %d",
-                                               timeLimit.Expired()?1:0, m_iter, iterLimit ) );
+            PNS_DBG( Dbg(), Message, wxString::Format( "Fail [iter %d iter limit %d", m_iter, iterLimit ) );
             st = SH_INCOMPLETE;
             break;
         }

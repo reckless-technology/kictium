@@ -29,7 +29,6 @@
 #include <settings/nested_settings.h>
 #include <geometry/direction45.h>
 
-#include "time_limit.h"
 
 class DIRECTION_45;
 class TOOL_SETTINGS;
@@ -140,10 +139,15 @@ public:
     const DIRECTION_45 InitialDirection() const;
 
     int ShoveIterationLimit() const;
-    TIME_LIMIT ShoveTimeLimit() const;
+
+    /**
+     * The time budget of one step of the router (a mouse move, or a click or key that routes again), in milliseconds.
+     * Every stage of the step shares it (see MOVE_DEADLINE). The settings file keeps the name it had when it bounded
+     * only the shove, "shove_time_limit".
+     */
+    int MoveTimeLimit() const { return m_moveTimeLimit; }
 
     int WalkaroundIterationLimit() const { return m_walkaroundIterationLimit; };
-    TIME_LIMIT WalkaroundTimeLimit() const;
 
     void SetSnapToTracks( bool aSnap ) { m_snapToTracks = aSnap; }
     void SetSnapToPads( bool aSnap ) { m_snapToPads = aSnap; }
@@ -234,8 +238,7 @@ private:
     double m_walkaroundHugLengthThreshold;
     double m_diffPairWidthToMiterRatio;
 
-    TIME_LIMIT m_shoveTimeLimit;
-    TIME_LIMIT m_walkaroundTimeLimit;
+    int m_moveTimeLimit; ///< milliseconds for a whole step of the router
 };
 
 }
