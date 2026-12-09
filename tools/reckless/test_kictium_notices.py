@@ -32,6 +32,19 @@ import sys
 
 REQUIRED_COMPONENTS = ( 'wxWidgets', 'Boost', 'OpenCascade' )
 
+# Code with no license file of its own, named by the generator with its copyright line (#568): a phrase each entry's
+# heading starts with, and one its copyright line must carry.
+REQUIRED_SOURCE_NOTICES = {
+    '3dxware_sdk': '3Dconnexion',
+    'glad (': '',
+    'glad: EGL platform header': 'The Khronos Group Inc.',
+    'glad: Khronos platform header': 'The Khronos Group Inc.',
+    'lemon': '',
+    'Sundown': 'Natacha Port',
+    'planegcs': 'Konstantinos Poulios',
+    'AltiumSharp': 'Original Circuit Limited',
+}
+
 # What a Linux build always links besides (libs/kiplatform, libwmf, libemf2svg, 3d-viewer), found after the notices file
 # is read or inside a subdirectory, so listed by a call deferred to the end of the configure (#568).
 REQUIRED_LINUX_COMPONENTS = ( 'GTK', 'libsecret', 'Poppler', 'libspnav', 'libpng', 'libjpeg', 'iconv' )
@@ -71,15 +84,17 @@ def read( directory, name, failures ):
 
 
 def entries( text ):
-    """Each entry of the list as ( heading, license, license text ), from its three lines."""
+    """Each entry of the list as ( heading, license, license text ): a heading line, then indented lines that include
+    "License:" and "License text:" (and "Copyright:" where the entry gives one)."""
     found = []
 
     for block in re.split( r'\n\s*\n', text ):
         lines = block.strip( '\n' ).split( '\n' )
+        fields = { line.strip().split( ': ', 1 )[0]: line.strip().split( ': ', 1 )[1]
+                   for line in lines[1:] if line.startswith( '    ' ) and ': ' in line }
 
-        if len( lines ) >= 3 and lines[1].startswith( '    License: ' ) \
-                and lines[2].startswith( '    License text: ' ):
-            found.append( ( lines[0], lines[1][len( '    License: ' ):], lines[2][len( '    License text: ' ):] ) )
+        if 'License' in fields and 'License text' in fields:
+            found.append( ( lines[0], fields['License'], fields['License text'] ) )
 
     return found
 
@@ -101,7 +116,21 @@ def check_license_names( text ):
     return failures
 
 
-def check_third_party( text, source ):
+def check_source_notices( text ):
+    failures = []
+
+    for heading, copyright_holder in REQUIRED_SOURCE_NOTICES.items():
+        blocks = [ block for block in re.split( r'\n\s*\n', text ) if block.strip( '\n' ).startswith( heading ) ]
+
+        if not blocks:
+            failures.append( 'THIRD-PARTY-LICENSES.txt has no entry for %s' % heading )
+        elif '    Copyright: ' not in blocks[0] or copyright_holder not in blocks[0]:
+            failures.append( 'the entry for %s does not give the copyright of %s' % ( heading, copyright_holder ) )
+
+    return failures
+
+
+def check_third_party( text, source, has_sentry ):
     failures = []
     names = set( re.findall( r'^(\S.*?)(?: [0-9][^\n]*)?$', text, re.MULTILINE ) )
 
@@ -121,8 +150,16 @@ def check_third_party( text, source ):
     if entries == 0 or texts < entries:
         failures.append( 'the list has %d licenses and %d license text places' % ( entries, texts ) )
 
+    # sentry-native is listed exactly when it is built
+    if has_sentry != ( 'third-party/sentry-native/' in text ):
+        failures.append( 'sentry-native is %s, but KICAD_USE_SENTRY is %s'
+                         % ( 'listed' if not has_sentry else 'not listed', 'ON' if has_sentry else 'OFF' ) )
+
     # the thirdparty/ directory's own licenses are all in it
     for directory, _, files in os.walk( os.path.join( source, 'thirdparty' ) ):
+        if not has_sentry and os.path.join( 'thirdparty', 'sentry-native' ) in directory:
+            continue
+
         for name in files:
             if re.match( r'(LICENSE|COPYING|COPYRIGHT)', name ) and not name.endswith( ( '.c', '.h', '.cpp' ) ):
                 relative = os.path.relpath( os.path.join( directory, name ),
@@ -175,6 +212,7 @@ def main():
     parser.add_argument( '--notices', required = True )
     parser.add_argument( '--source', required = True )
     parser.add_argument( '--cmake', default = 'cmake' )
+    parser.add_argument( '--sentry', default = 'OFF', help = 'the value of KICAD_USE_SENTRY' )
     arguments = parser.parse_args()
     failures = []
 
@@ -183,8 +221,10 @@ def main():
     libraries = read( arguments.notices, 'LIBRARIES-NOTICE.txt', failures )
 
     if third_party:
-        failures += check_third_party( third_party, arguments.source )
+        has_sentry = arguments.sentry.upper() in ( 'ON', 'TRUE', 'YES', '1' )
+        failures += check_third_party( third_party, arguments.source, has_sentry )
         failures += check_license_names( third_party )
+        failures += check_source_notices( third_party )
 
     if offer:
         if '@' in offer:
