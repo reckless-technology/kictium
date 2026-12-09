@@ -296,10 +296,6 @@ public:
         return g_orphanedItem;
     }
 
-#if defined(DEBUG)
-    void Show() const;
-#endif
-
     /// Wrapper class, so you can iterate through NETINFO_ITEM*s, not
     /// std::pair<int/wxString, NETINFO_ITEM*>
     class iterator

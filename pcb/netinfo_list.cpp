@@ -288,22 +288,6 @@ void NETINFO_LIST::RebuildDisplayNetnames() const
 }
 
 
-#if defined(DEBUG)
-void NETINFO_LIST::Show() const
-{
-    int i = 0;
-    NETNAMES_MAP::const_iterator it, itEnd;
-
-    for( it = m_netNames.begin(), itEnd = m_netNames.end(); it != itEnd; ++it )
-    {
-        wxLogDebug( wxT( "[%d]: netcode:%d  netname:<%s>\n" ),
-                    i++,
-                    it->second->GetNetCode(),
-                    TO_UTF8( it->second->GetNetname() ) );
-    }
-}
-#endif
-
 
 int NETINFO_LIST::getFreeNetCode()
 {
