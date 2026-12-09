@@ -100,6 +100,9 @@ Fonts, licensed under the SIL Open Font License 1.1 unless said otherwise:
   KICAD_HOUSE_FONTS)
 - the bitmap font in common/gal/opengl/bitmap_font_xenon_desc.c and bitmap_font_xenon_img.c, generated from Monaspace
   Xenon Regular, with its license text in common/gal/opengl/monaspace-xenon-ofl.txt
+- the bitmap font in common/gal/opengl/bitmap_font_desc.c and bitmap_font_img.c, of Ubuntu Mono, under the Ubuntu Font
+  Licence 1.0 in common/gal/opengl/ubuntu-font-licence-1.0.txt (compiled in instead of the Xenon one in a build
+  without KICAD_HOUSE_FONTS)
 - the fonts libwmf installs, from thirdparty/libwmf/fonts: Carlito, Source Sans Pro and Source Sans 3, and KiCad
   OrCAD Elephant Black (a renamed Noto Serif Display Black); and, under the GNU General Public License as the notice
   in thirdparty/libwmf/fonts/LICENSE states, the URW++ fonts Nimbus Sans, Nimbus Roman, Nimbus Mono PS and Standard
