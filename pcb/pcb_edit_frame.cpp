@@ -115,6 +115,7 @@
 #include <tool/selection.h>
 #include <tool/zoom_tool.h>
 #include <tools/array_tool.h>
+#include <tools/pcb_tool_base.h>
 #include <tools/live_highlight.h>
 #include <tools/pcb_grid_helper.h>
 #include <tools/pcb_selection_tool.h>
@@ -2243,7 +2244,7 @@ void PCB_EDIT_FRAME::ShowRulesEditorDialog( const wxString& aSettingsPage, wxWin
 }
 
 
-void PCB_EDIT_FRAME::RefreshProjectSettings()
+void PCB_EDIT_FRAME::RefreshProjectSettings( bool aIsRulesOnlyChange )
 {
     // Note: We must synchronise time domain properties before nets and classes, otherwise the updates
     // called by the board listener events are using stale data
@@ -2346,7 +2347,23 @@ void PCB_EDIT_FRAME::RefreshProjectSettings()
 
     UpdateUserInterface( hasNetListChanged );
     ReCreateAuxiliaryToolbar();
+
+    // After a change to the rules alone, a tool that keeps its own copy of the board may keep it and take just the
+    // new rules (#491)
+    for( TOOL_BASE* tool : m_toolManager->Tools() )
+    {
+        if( PCB_TOOL_BASE* pcbTool = dynamic_cast<PCB_TOOL_BASE*>( tool ) )
+            pcbTool->SetRulesOnlyReload( aIsRulesOnlyChange );
+    }
+
     m_toolManager->ResetTools( TOOL_BASE::MODEL_RELOAD );
+
+    // A tool that does not keep a copy of the board never takes the mark: none may outlive this reset
+    for( TOOL_BASE* tool : m_toolManager->Tools() )
+    {
+        if( PCB_TOOL_BASE* pcbTool = dynamic_cast<PCB_TOOL_BASE*>( tool ) )
+            pcbTool->SetRulesOnlyReload( false );
+    }
 
     //this event causes the routing tool to reload its design rules information
     TOOL_EVENT toolEvent( TC_COMMAND, TA_MODEL_CHANGE, AS_ACTIVE );

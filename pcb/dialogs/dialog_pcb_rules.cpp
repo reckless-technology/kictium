@@ -1884,7 +1884,7 @@ bool DIALOG_PCB_RULES::TransferDataFromWindow()
     {
         // The rules editor changes rules and the settings it shows, never a board item; the refresh compiles the
         // rules once, before the view and the router read them, so it comes before anything OnModify() updates (#491)
-        m_frame->RefreshProjectSettings();
+        m_frame->RefreshProjectSettings( true );
         m_frame->OnModify();
         m_settingsChanged = false;
     }

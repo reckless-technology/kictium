@@ -68,6 +68,13 @@ public:
     void EraseView() override {};
     void SetBoard( BOARD* aBoard );
     void SyncWorld( PNS::NODE* aWorld ) override;
+
+    /**
+     * Give @a aWorld the board's current design rules and keep its items: a new rule resolver, so no clearance or hull
+     * cached under the old rules survives, and the worst clearance the rules now allow. The world holds nothing else
+     * that the rules decide, so after a change to the rules alone this stands in for SyncWorld() (#491).
+     */
+    void SyncRules( PNS::NODE* aWorld );
     bool IsAnyLayerVisible( const PNS_LAYER_RANGE& aLayer [[maybe_unused]] ) const override { return true; };
     bool IsFlashedOnLayer( const PNS::ITEM* aItem, int aLayer ) const override;
     bool IsFlashedOnLayer( const PNS::ITEM* aItem, const PNS_LAYER_RANGE& aLayer ) const override;
@@ -143,6 +150,9 @@ protected:
     bool syncGraphicalItem( PNS::NODE* aWorld, PCB_SHAPE* aItem );
     bool syncZone( PNS::NODE* aWorld, ZONE* aZone, SHAPE_POLY_SET* aBoardOutline );
     bool syncBarcode( PNS::NODE* aWorld, PCB_BARCODE* aBarcode );
+
+    /// Give @a aWorld a new rule resolver and the worst clearance @a aWorstClearance (before the resolver's epsilon).
+    void setRules( PNS::NODE* aWorld, int aWorstClearance );
     bool inheritTrackWidthAndDpGap( PNS::ITEM* aItem, const VECTOR2I& aStartPosition, int* aInheritedWidth, int *aInheritedGap );
     std::vector<LENGTH_DELAY_CALCULATION_ITEM> getLengthDelayCalculationItems( const PNS::ITEM_SET& aLine,
                                                                                const NETCLASS*      aNetClass ) const;

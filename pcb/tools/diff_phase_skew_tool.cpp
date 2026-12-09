@@ -76,6 +76,17 @@ bool DIFF_PHASE_SKEW_TOOL::Init()
 
 void DIFF_PHASE_SKEW_TOOL::Reset( const RESET_REASON aReason )
 {
+    // A change to the rules alone leaves every board item as it was: the router keeps its world and takes the new
+    // rules, as the DRC engine they come from is the same object (#491)
+    if( takeRulesOnlyReload( aReason ) && m_router && m_router->GetWorld() && m_iface
+        && m_iface->GetBoard() == getModel<BOARD>() )
+    {
+        m_viewOverlay.reset();
+        m_iface->SyncRules( m_router->GetWorld() );
+        resetStateVariables();
+        return;
+    }
+
     delete m_router;
     delete m_iface; // Delete after m_router because PNS::NODE dtor needs m_ruleResolver
 

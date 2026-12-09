@@ -2534,11 +2534,24 @@ void PNS_KICAD_IFACE_BASE::SyncWorld( PNS::NODE *aWorld )
 
     // NB: if this were ever to become a long-lived object we would need to dirty its
     // clearance cache here....
+    setRules( aWorld, worstClearance );
+}
+
+
+void PNS_KICAD_IFACE_BASE::SyncRules( PNS::NODE* aWorld )
+{
+    // The board's worst clearance already counts every pad's clearance override, as SyncWorld() does
+    setRules( aWorld, m_board->GetMaxClearanceValue() );
+}
+
+
+void PNS_KICAD_IFACE_BASE::setRules( PNS::NODE* aWorld, int aWorstClearance )
+{
     delete m_ruleResolver;
     m_ruleResolver = new PNS_PCBNEW_RULE_RESOLVER( m_board, this );
 
     aWorld->SetRuleResolver( m_ruleResolver );
-    aWorld->SetMaxClearance( worstClearance + m_ruleResolver->ClearanceEpsilon() );
+    aWorld->SetMaxClearance( aWorstClearance + m_ruleResolver->ClearanceEpsilon() );
 }
 
 
