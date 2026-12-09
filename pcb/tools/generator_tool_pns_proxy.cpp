@@ -188,6 +188,15 @@ GENERATOR_TOOL_PNS_PROXY::~GENERATOR_TOOL_PNS_PROXY()
 
 void GENERATOR_TOOL_PNS_PROXY::Reset( RESET_REASON aReason )
 {
+    // A change to the rules alone leaves every board item as it was: the router keeps its world and takes the new
+    // rules, and the grid helper, which no rule decides, stays (#491)
+    if( takeRulesOnlyReload( aReason ) && m_router && m_router->GetWorld() && m_iface
+        && m_iface->GetBoard() == board() )
+    {
+        m_iface->SyncRules( m_router->GetWorld() );
+        return;
+    }
+
     delete m_gridHelper;
     delete m_router;
     delete m_iface; // Delete after m_router because PNS::NODE dtor needs m_ruleResolver

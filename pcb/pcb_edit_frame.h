@@ -268,8 +268,13 @@ public:
      */
     void ReloadProjectFileSettings();
 
-    /// Update what depends on the board's project settings after they changed in memory.
-    void RefreshProjectSettings();
+    /**
+     * Update what depends on the board's project settings after they changed in memory.
+     *
+     * @param aIsRulesOnlyChange is true when only the design rules and the settings the rules editor holds changed, and
+     *                           no board item: the router's tools keep their world (#491).
+     */
+    void RefreshProjectSettings( bool aIsRulesOnlyChange = false );
 
     void LoadSettings( APP_SETTINGS_BASE* aCfg ) override;
 
