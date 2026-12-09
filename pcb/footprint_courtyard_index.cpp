@@ -63,8 +63,8 @@ FOOTPRINT_COURTYARD_INDEX::FOOTPRINT_COURTYARD_INDEX( const BOARD* aBoard )
 }
 
 
-void FOOTPRINT_COURTYARD_INDEX::QueryOverlapping( const BOX2I& aBox,
-        const std::function<bool( FOOTPRINT* )>& aVisitor ) const
+void FOOTPRINT_COURTYARD_INDEX::QueryOverlapping( const BOX2I&                             aBox,
+                                                  const std::function<bool( FOOTPRINT* )>& aVisitor ) const
 {
     const int min[2] = { aBox.GetLeft(), aBox.GetTop() };
     const int max[2] = { aBox.GetRight(), aBox.GetBottom() };

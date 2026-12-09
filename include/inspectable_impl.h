@@ -72,7 +72,7 @@ template <typename T>
 T INSPECTABLE::Get( PROPERTY_BASE* aProperty ) const
 {
     PROPERTY_MANAGER& propMgr = PROPERTY_MANAGER::Instance();
-    const void* object = propMgr.TypeCast( this, TYPE_HASH( *this ), aProperty->OwnerHash() );
+    const void*       object = propMgr.TypeCast( this, TYPE_HASH( *this ), aProperty->OwnerHash() );
 
     if( !object )
         throw std::runtime_error( "Could not cast INSPECTABLE to the requested type" );

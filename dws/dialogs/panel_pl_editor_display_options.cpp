@@ -25,21 +25,20 @@
 #include <wx/sizer.h>
 
 
-PANEL_PL_EDITOR_DISPLAY_OPTIONS::PANEL_PL_EDITOR_DISPLAY_OPTIONS( wxWindow* aParent,
-                                                                  APP_SETTINGS_BASE* aAppSettings ) :
+PANEL_PL_EDITOR_DISPLAY_OPTIONS::PANEL_PL_EDITOR_DISPLAY_OPTIONS( wxWindow* aParent, APP_SETTINGS_BASE* aAppSettings ) :
         RESETTABLE_PANEL( aParent )
 {
     wxBoxSizer* bPanelSizer = new wxBoxSizer( wxHORIZONTAL );
     wxBoxSizer* bLeftCol = new wxBoxSizer( wxVERTICAL );
 
     m_galOptsPanel = new PANEL_GAL_OPTIONS( this, aAppSettings );
-    bLeftCol->Add( m_galOptsPanel, 1, wxEXPAND|wxRIGHT, 15 );
+    bLeftCol->Add( m_galOptsPanel, 1, wxEXPAND | wxRIGHT, 15 );
 
     bPanelSizer->Add( bLeftCol, 0, wxEXPAND, 0 );
 
-   	this->SetSizer( bPanelSizer );
-   	this->Layout();
-   	bPanelSizer->Fit( this );
+    this->SetSizer( bPanelSizer );
+    this->Layout();
+    bPanelSizer->Fit( this );
 }
 
 
@@ -62,9 +61,7 @@ bool PANEL_PL_EDITOR_DISPLAY_OPTIONS::TransferDataFromWindow()
 void PANEL_PL_EDITOR_DISPLAY_OPTIONS::ResetPanel()
 {
     PL_EDITOR_SETTINGS cfg;
-    cfg.Load();               // Loading without a file will init to defaults
+    cfg.Load(); // Loading without a file will init to defaults
 
     m_galOptsPanel->ResetPanel( &cfg );
 }
-
-

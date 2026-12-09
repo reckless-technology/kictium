@@ -75,8 +75,7 @@ public:
      * @return Number of labels created.
      */
     int CreateNetLabels( const std::vector<SCH_SIGNAL>& aSignals, SCH_SCREEN* aScreen,
-                         const std::set<std::string>& aSignalOpcIds,
-                         const std::set<std::string>& aSkipSignals = {},
+                         const std::set<std::string>& aSignalOpcIds, const std::set<std::string>& aSkipSignals = {},
                          const std::map<std::string, NETNAME_LABEL>& aNetNameLabels = {} );
 
     /**
@@ -124,8 +123,7 @@ public:
      * Create a sub-sheet positioned on its parent and backed by its own screen. Caller takes
      * ownership.
      */
-    SCH_SHEET* CreateHierarchicalSheet( int aSheetNumber, int aTotalSheets,
-                                        SCH_SHEET* aParentSheet,
+    SCH_SHEET* CreateHierarchicalSheet( int aSheetNumber, int aTotalSheets, SCH_SHEET* aParentSheet,
                                         const wxString& aBaseFilename );
 
     VECTOR2I GetDefaultSheetSize() const;
@@ -139,27 +137,23 @@ public:
      * Create a sheet pin that connects to a hierarchical label in the sub-schematic.
      * Ownership transfers to the sheet.
      */
-    SCH_SHEET_PIN* CreateSheetPin( SCH_SHEET* aSheet, const std::string& aSignalName,
-                                   int aPinIndex );
+    SCH_SHEET_PIN* CreateSheetPin( SCH_SHEET* aSheet, const std::string& aSignalName, int aPinIndex );
 
     /**
      * Create a hierarchical label that connects to a sheet pin on the parent. Caller takes
      * ownership.
      */
-    SCH_HIERLABEL* CreateHierLabel( const std::string& aSignalName, const VECTOR2I& aPosition,
-                                    SCH_SCREEN* aScreen );
+    SCH_HIERLABEL* CreateHierLabel( const std::string& aSignalName, const VECTOR2I& aPosition, SCH_SCREEN* aScreen );
 
     /**
      * A signal is global when it spans multiple sheets or is a common power net.
      */
-    static bool IsGlobalSignal( const std::string& aSignalName,
-                                const std::set<int>& aSheetNumbers );
+    static bool IsGlobalSignal( const std::string& aSignalName, const std::set<int>& aSheetNumbers );
 
     /**
      * Orient a label opposite to the wire direction at its position so it clears the wire.
      */
-    static SPIN_STYLE computeLabelOrientation( const VECTOR2I& aLabelPos,
-                                               const VECTOR2I& aAdjacentPos );
+    static SPIN_STYLE computeLabelOrientation( const VECTOR2I& aLabelPos, const VECTOR2I& aAdjacentPos );
 
 private:
     int toKiCadUnits( double aPadsValue ) const;

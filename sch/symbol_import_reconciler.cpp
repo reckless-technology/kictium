@@ -45,9 +45,8 @@
 #include <libraries/library_table.h>
 
 
-SYMBOL_IMPORT_RECONCILER::SYMBOL_IMPORT_RECONCILER( SYMBOL_LIBRARY_ADAPTER& aAdapter,
-                                                    const wxString&         aProjectPath,
-                                                    REPORTER&               aReporter ) :
+SYMBOL_IMPORT_RECONCILER::SYMBOL_IMPORT_RECONCILER( SYMBOL_LIBRARY_ADAPTER& aAdapter, const wxString& aProjectPath,
+                                                    REPORTER& aReporter ) :
         m_adapter( aAdapter ),
         m_projectPath( aProjectPath ),
         m_reporter( aReporter )
@@ -86,8 +85,7 @@ wxString placedSignature( const SCH_SYMBOL* aSymbol )
 
 
 // lookup that tolerates an unreadable or absent library
-LIB_SYMBOL* loadSymbol( SYMBOL_LIBRARY_ADAPTER& aAdapter, const wxString& aNickname,
-                        const wxString& aName )
+LIB_SYMBOL* loadSymbol( SYMBOL_LIBRARY_ADAPTER& aAdapter, const wxString& aNickname, const wxString& aName )
 {
     try
     {
@@ -123,14 +121,12 @@ bool isManagedCache( const LIBRARY_TABLE_ROW* aRow )
 {
     return aRow && aRow->GetOptionsMap().count( IMPORT_PROJ_PROPS::MANAGED_CACHE_KEY ) > 0;
 }
-}
+} // namespace
 
 
 SYMBOL_IMPORT_RECONCILE_RESULT
-SYMBOL_IMPORT_RECONCILER::Reconcile( SCHEMATIC*                               aSchematic,
-                                     std::vector<std::unique_ptr<LIB_SYMBOL>> aDefinitions,
-                                     const wxString&                          aCacheNickname,
-                                     const std::vector<wxString>& aSourceLibNicknames )
+SYMBOL_IMPORT_RECONCILER::Reconcile( SCHEMATIC* aSchematic, std::vector<std::unique_ptr<LIB_SYMBOL>> aDefinitions,
+                                     const wxString& aCacheNickname, const std::vector<wxString>& aSourceLibNicknames )
 {
     SYMBOL_IMPORT_RECONCILE_RESULT result;
 
@@ -302,14 +298,14 @@ SYMBOL_IMPORT_RECONCILER::Reconcile( SCHEMATIC*                               aS
                 {
                     m_reporter.Report( wxString::Format( _( "Imported symbol '%s' has conflicting "
                                                             "placed definitions; keeping the "
-                                                            "first." ), name ),
+                                                            "first." ),
+                                                         name ),
                                        RPT_SEVERITY_WARNING );
                     break;
                 }
             }
 
-            placedDefs.push_back(
-                    std::make_unique<LIB_SYMBOL>( *instances.front()->GetLibSymbolRef() ) );
+            placedDefs.push_back( std::make_unique<LIB_SYMBOL>( *instances.front()->GetLibSymbolRef() ) );
             def = placedDefs.back().get();
         }
 
@@ -331,9 +327,9 @@ SYMBOL_IMPORT_RECONCILER::Reconcile( SCHEMATIC*                               aS
 
         if( cacheName != name )
         {
-            renameReports.push_back(
-                    wxString::Format( _( "Imported symbol '%s' from '%s' was renamed to '%s' "
-                                         "in the import cache." ), name, key.first, cacheName ) );
+            renameReports.push_back( wxString::Format( _( "Imported symbol '%s' from '%s' was renamed to '%s' "
+                                                          "in the import cache." ),
+                                                       name, key.first, cacheName ) );
         }
     }
 
@@ -418,9 +414,9 @@ SYMBOL_IMPORT_RECONCILER::Reconcile( SCHEMATIC*                               aS
 }
 
 
-void SYMBOL_IMPORT_RECONCILER::writeAndRegisterCache(
-        const wxString& aCacheNickname, const std::map<wxString, LIB_SYMBOL*>& aCacheDefs,
-        SYMBOL_IMPORT_RECONCILE_RESULT& aResult )
+void SYMBOL_IMPORT_RECONCILER::writeAndRegisterCache( const wxString&                        aCacheNickname,
+                                                      const std::map<wxString, LIB_SYMBOL*>& aCacheDefs,
+                                                      SYMBOL_IMPORT_RECONCILE_RESULT&        aResult )
 {
     wxFileName finalFn( m_projectPath, aCacheNickname, FILEEXT::KiCadSymbolLibFileExtension );
     wxString   finalPath = finalFn.GetFullPath();
@@ -433,7 +429,8 @@ void SYMBOL_IMPORT_RECONCILER::writeAndRegisterCache(
     {
         m_reporter.Report( wxString::Format( _( "A symbol library named '%s' is already "
                                                 "registered; leaving imported symbols "
-                                                "unresolved." ), aCacheNickname ),
+                                                "unresolved." ),
+                                             aCacheNickname ),
                            RPT_SEVERITY_ERROR );
         return;
     }
@@ -442,8 +439,7 @@ void SYMBOL_IMPORT_RECONCILER::writeAndRegisterCache(
 
     if( !pi )
     {
-        m_reporter.Report( _( "Cannot reconcile imported symbols: no KiCad symbol writer." ),
-                           RPT_SEVERITY_ERROR );
+        m_reporter.Report( _( "Cannot reconcile imported symbols: no KiCad symbol writer." ), RPT_SEVERITY_ERROR );
         return;
     }
 
@@ -491,9 +487,9 @@ void SYMBOL_IMPORT_RECONCILER::writeAndRegisterCache(
     }
     catch( const IO_ERROR& ioe )
     {
-        m_reporter.Report( wxString::Format( _( "Error writing imported symbol cache '%s': %s" ),
-                                            aCacheNickname, ioe.What() ),
-                           RPT_SEVERITY_ERROR );
+        m_reporter.Report(
+                wxString::Format( _( "Error writing imported symbol cache '%s': %s" ), aCacheNickname, ioe.What() ),
+                RPT_SEVERITY_ERROR );
     }
 
     if( !wrote )
@@ -514,7 +510,8 @@ void SYMBOL_IMPORT_RECONCILER::writeAndRegisterCache(
         else
         {
             m_reporter.Report( wxString::Format( _( "A library already exists at '%s'; leaving "
-                                                    "imported symbols unresolved." ), finalPath ),
+                                                    "imported symbols unresolved." ),
+                                                 finalPath ),
                                RPT_SEVERITY_ERROR );
             safeDelete( tempPath );
             return;
@@ -524,7 +521,8 @@ void SYMBOL_IMPORT_RECONCILER::writeAndRegisterCache(
     if( !wxRenameFile( tempPath, finalPath, false ) )
     {
         m_reporter.Report( wxString::Format( _( "Could not publish imported symbol cache to "
-                                                "'%s'." ), finalPath ),
+                                                "'%s'." ),
+                                             finalPath ),
                            RPT_SEVERITY_ERROR );
         safeDelete( tempPath );
         return;
@@ -546,17 +544,16 @@ bool SYMBOL_IMPORT_RECONCILER::registerCacheRow( const wxString& aCacheNickname 
     if( !tableOpt || !*tableOpt )
     {
         m_reporter.Report( _( "Cannot register imported symbol cache: no project library "
-                              "table." ), RPT_SEVERITY_ERROR );
+                              "table." ),
+                           RPT_SEVERITY_ERROR );
         return false;
     }
 
     LIBRARY_TABLE*     table = *tableOpt;
-    wxString           cacheFile = aCacheNickname + wxS( "." )
-                                   + wxString( FILEEXT::KiCadSymbolLibFileExtension );
+    wxString           cacheFile = aCacheNickname + wxS( "." ) + wxString( FILEEXT::KiCadSymbolLibFileExtension );
     wxString           uri = wxS( "${KIPRJMOD}/" ) + cacheFile;
-    LIBRARY_TABLE_ROW* row = table->HasRow( aCacheNickname )
-                                     ? table->Row( aCacheNickname ).value_or( nullptr )
-                                     : &table->InsertRow();
+    LIBRARY_TABLE_ROW* row =
+            table->HasRow( aCacheNickname ) ? table->Row( aCacheNickname ).value_or( nullptr ) : &table->InsertRow();
 
     if( !row )
         return false;
@@ -571,7 +568,8 @@ bool SYMBOL_IMPORT_RECONCILER::registerCacheRow( const wxString& aCacheNickname 
     if( !table->Save() )
     {
         m_reporter.Report( _( "Error saving project symbol library table; imported symbols left "
-                              "unresolved." ), RPT_SEVERITY_ERROR );
+                              "unresolved." ),
+                           RPT_SEVERITY_ERROR );
         return false;
     }
 
@@ -582,8 +580,7 @@ bool SYMBOL_IMPORT_RECONCILER::registerCacheRow( const wxString& aCacheNickname 
 
 
 SYMBOL_IMPORT_RECONCILE_RESULT
-ReconcileImportedSymbols( SCH_IO& aPlugin, SCHEMATIC& aSchematic, PROJECT& aProject,
-                          const wxString& aSchematicPath,
+ReconcileImportedSymbols( SCH_IO& aPlugin, SCHEMATIC& aSchematic, PROJECT& aProject, const wxString& aSchematicPath,
                           const std::map<std::string, UTF8>* aProperties, REPORTER& aReporter )
 {
     SYMBOL_IMPORT_RECONCILE_RESULT           result;
@@ -611,8 +608,7 @@ ReconcileImportedSymbols( SCH_IO& aPlugin, SCHEMATIC& aSchematic, PROJECT& aProj
 
     if( cacheNick.IsEmpty() )
     {
-        cacheNick = IMPORT_PROJ_PROPS::MakeSymbolCacheNickname(
-                wxFileName( aSchematicPath ).GetName() );
+        cacheNick = IMPORT_PROJ_PROPS::MakeSymbolCacheNickname( wxFileName( aSchematicPath ).GetName() );
     }
 
     SYMBOL_IMPORT_RECONCILER reconciler( *adapter, aProject.GetProjectPath(), aReporter );
@@ -620,13 +616,14 @@ ReconcileImportedSymbols( SCH_IO& aPlugin, SCHEMATIC& aSchematic, PROJECT& aProj
     // reconciliation failure must not abort the import
     try
     {
-        result = reconciler.Reconcile( &aSchematic, std::move( definitions ), cacheNick,
-                                       sourceLibs );
+        result = reconciler.Reconcile( &aSchematic, std::move( definitions ), cacheNick, sourceLibs );
     }
     catch( const IO_ERROR& ioe )
     {
         aReporter.Report( wxString::Format( _( "Could not reconcile imported symbol libraries: "
-                                               "%s" ), ioe.What() ), RPT_SEVERITY_ERROR );
+                                               "%s" ),
+                                            ioe.What() ),
+                          RPT_SEVERITY_ERROR );
     }
 
     return result;

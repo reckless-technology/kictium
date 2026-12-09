@@ -52,8 +52,8 @@ struct ISSUE25112_FIXTURE
 {
     ISSUE25112_FIXTURE()
     {
-        wxString schPath = wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() )
-                           + wxS( "issue25112/issue25112.kicad_sch" );
+        wxString schPath =
+                wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() ) + wxS( "issue25112/issue25112.kicad_sch" );
 
         m_schematic.reset( EESCHEMA_HELPERS::LoadSchematic( schPath, true, false ) );
         BOOST_REQUIRE( m_schematic != nullptr );
@@ -67,9 +67,8 @@ struct ISSUE25112_FIXTURE
      * ApplyData follows the model's reference list, so scoping to that first path guarantees a
      * stale entry follows the edited one.
      */
-    std::unique_ptr<SYMBOL_FIELDS_EDITOR_GRID_DATA_MODEL> MakeScopedModel( const wxString& aVariantName,
-                                                                           const wxString& aFieldName,
-                                                                           bool aAddedByUser = false )
+    std::unique_ptr<SYMBOL_FIELDS_EDITOR_GRID_DATA_MODEL>
+    MakeScopedModel( const wxString& aVariantName, const wxString& aFieldName, bool aAddedByUser = false )
     {
         auto model = std::make_unique<SYMBOL_FIELDS_EDITOR_GRID_DATA_MODEL>( m_refs );
 
@@ -346,8 +345,7 @@ BOOST_FIXTURE_TEST_CASE( UntouchedMissingPresetFieldRemainsAbsent, ISSUE25112_FI
 {
     const wxString fieldName = wxS( "UninstantiatedPresetField" );
 
-    std::unique_ptr<SYMBOL_FIELDS_EDITOR_GRID_DATA_MODEL> model =
-            MakeScopedModel( wxEmptyString, fieldName );
+    std::unique_ptr<SYMBOL_FIELDS_EDITOR_GRID_DATA_MODEL> model = MakeScopedModel( wxEmptyString, fieldName );
 
     BOOST_REQUIRE( model->IsCellClear( m_row, m_col ) );
 
@@ -361,8 +359,7 @@ BOOST_FIXTURE_TEST_CASE( ExplicitEmptyValueCreatesField, ISSUE25112_FIXTURE )
 {
     const wxString fieldName = wxS( "ExplicitlyEmptyField" );
 
-    std::unique_ptr<SYMBOL_FIELDS_EDITOR_GRID_DATA_MODEL> model =
-            MakeScopedModel( wxEmptyString, fieldName );
+    std::unique_ptr<SYMBOL_FIELDS_EDITOR_GRID_DATA_MODEL> model = MakeScopedModel( wxEmptyString, fieldName );
 
     BOOST_REQUIRE( model->IsCellClear( m_row, m_col ) );
 
@@ -383,8 +380,7 @@ BOOST_FIXTURE_TEST_CASE( ExistingEmptyFieldCanBeCleared, ISSUE25112_FIXTURE )
 {
     const wxString fieldName = wxS( "ExistingEmptyField" );
 
-    std::unique_ptr<SYMBOL_FIELDS_EDITOR_GRID_DATA_MODEL> model =
-            MakeScopedModel( wxEmptyString, fieldName );
+    std::unique_ptr<SYMBOL_FIELDS_EDITOR_GRID_DATA_MODEL> model = MakeScopedModel( wxEmptyString, fieldName );
 
     m_symbol->AddField( SCH_FIELD( m_symbol, FIELD_T::USER, fieldName ) );
     model->UpdateReferences( m_refs );
@@ -407,8 +403,7 @@ BOOST_FIXTURE_TEST_CASE( UserAddedColumnCreatesEmptyField, ISSUE25112_FIXTURE )
 {
     const wxString fieldName = wxS( "UserAddedEmptyField" );
 
-    std::unique_ptr<SYMBOL_FIELDS_EDITOR_GRID_DATA_MODEL> model =
-            MakeScopedModel( wxEmptyString, fieldName, true );
+    std::unique_ptr<SYMBOL_FIELDS_EDITOR_GRID_DATA_MODEL> model = MakeScopedModel( wxEmptyString, fieldName, true );
 
     BOOST_REQUIRE( !model->IsCellClear( m_row, m_col ) );
     BOOST_REQUIRE( model->IsCellEdited( m_row, m_col ) );
@@ -425,8 +420,7 @@ BOOST_FIXTURE_TEST_CASE( RevertingVariantFieldCreationRestoresAbsence, ISSUE2511
 {
     const wxString fieldName = wxS( "RevertedVariantField" );
 
-    std::unique_ptr<SYMBOL_FIELDS_EDITOR_GRID_DATA_MODEL> model =
-            MakeScopedModel( wxS( "Assembly" ), fieldName );
+    std::unique_ptr<SYMBOL_FIELDS_EDITOR_GRID_DATA_MODEL> model = MakeScopedModel( wxS( "Assembly" ), fieldName );
 
     model->SetValue( m_row, m_col, wxEmptyString );
     BOOST_REQUIRE( !model->IsCellClear( m_row, m_col ) );
@@ -713,7 +707,11 @@ BOOST_AUTO_TEST_CASE( DerivedFieldsDisplayPendingInheritanceWithoutCreatingOverr
     BOOST_CHECK_EQUAL( model.GetResolvedValue( grandchildRow, 1 ), wxS( "original keywords" ) );
 
     int modified = 0;
-    model.ApplyData( [&]( LIB_SYMBOL* ) { ++modified; } );
+    model.ApplyData(
+            [&]( LIB_SYMBOL* )
+            {
+                ++modified;
+            } );
     BOOST_CHECK_EQUAL( modified, 0 );
     BOOST_CHECK( child.GetRawKeyWords().IsEmpty() );
     BOOST_CHECK( grandchild.GetRawKeyWords().IsEmpty() );
@@ -746,7 +744,11 @@ BOOST_AUTO_TEST_CASE( DerivedFieldsDisplayPendingInheritanceWithoutCreatingOverr
     BOOST_CHECK( model.Export( BOM_FMT_PRESET() ).Contains( wxS( "Package_DIP:DIP-16" ) ) );
     BOOST_CHECK( model.Export( BOM_FMT_PRESET() ).Contains( wxS( "new parent keywords" ) ) );
 
-    model.ApplyData( [&]( LIB_SYMBOL* ) { ++modified; } );
+    model.ApplyData(
+            [&]( LIB_SYMBOL* )
+            {
+                ++modified;
+            } );
     BOOST_CHECK_EQUAL( modified, 2 ); // Parent edits and the child's description override
     BOOST_CHECK( child.GetFootprintField().GetText().IsEmpty() );
     BOOST_CHECK( grandchild.GetFootprintField().GetText().IsEmpty() );

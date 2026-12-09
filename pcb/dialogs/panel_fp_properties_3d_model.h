@@ -43,11 +43,9 @@ enum class MODEL_VALIDATE_ERRORS
 
 class PANEL_FP_PROPERTIES_3D_MODEL : public PANEL_FP_PROPERTIES_3D_MODEL_BASE
 {
-
 public:
-    PANEL_FP_PROPERTIES_3D_MODEL( PCB_BASE_EDIT_FRAME* aFrame, FOOTPRINT* aFootprint,
-                                  DIALOG_SHIM* aDialogParent, PANEL_EMBEDDED_FILES* aFilesPanel,
-                                  wxWindow* aParent );
+    PANEL_FP_PROPERTIES_3D_MODEL( PCB_BASE_EDIT_FRAME* aFrame, FOOTPRINT* aFootprint, DIALOG_SHIM* aDialogParent,
+                                  PANEL_EMBEDDED_FILES* aFilesPanel, wxWindow* aParent );
 
     ~PANEL_FP_PROPERTIES_3D_MODEL() override;
 
@@ -64,7 +62,7 @@ public:
 
 private:
     // virtual event functions
-    void On3DModelSelected( wxGridEvent&  ) override;
+    void On3DModelSelected( wxGridEvent& ) override;
     void on3DModelCellChanging( wxGridEvent& aEvent );
     void On3DModelCellChanged( wxGridEvent& aEvent ) override;
     void OnRemove3DModel( wxCommandEvent& event ) override;
@@ -96,8 +94,8 @@ private:
 
     virtual void onDialogActivateEvent( wxActivateEvent& aEvent );
     virtual void onShowEvent( wxShowEvent& aEvent );
-    void onSize( wxSizeEvent& aEvent );
-    void onSashPositionChanging( wxSplitterEvent& aEvent );
+    void         onSize( wxSizeEvent& aEvent );
+    void         onSashPositionChanging( wxSplitterEvent& aEvent );
 
     /**
      * Split the page so the model list shows its rows, never fewer than three and never
@@ -112,14 +110,14 @@ private:
     void postCustomPanelShownEventWithPredicate( bool predicate );
 
 private:
-    DIALOG_SHIM*              m_parentDialog;
-    PCB_BASE_EDIT_FRAME*      m_frame;
-    FOOTPRINT*                m_footprint;
+    DIALOG_SHIM*         m_parentDialog;
+    PCB_BASE_EDIT_FRAME* m_frame;
+    FOOTPRINT*           m_footprint;
 
-    std::vector<FP_3DMODEL>   m_shapes3D_list;
-    bool                      m_userSetSashPosition = false;
-    PANEL_PREVIEW_3D_MODEL*   m_previewPane;
-    PANEL_EMBEDDED_FILES*     m_filesPanel;
+    std::vector<FP_3DMODEL> m_shapes3D_list;
+    bool                    m_userSetSashPosition = false;
+    PANEL_PREVIEW_3D_MODEL* m_previewPane;
+    PANEL_EMBEDDED_FILES*   m_filesPanel;
 
     bool                      m_inSelect;
     bool                      m_userSetExtrusionColor;

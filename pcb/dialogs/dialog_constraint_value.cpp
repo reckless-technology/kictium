@@ -28,8 +28,8 @@
 #include <widgets/unit_binder.h>
 
 
-DIALOG_CONSTRAINT_VALUE::DIALOG_CONSTRAINT_VALUE( PCB_BASE_FRAME* aParent, PCB_CONSTRAINT_TYPE aType,
-                                                  double aValue, bool aDriving ) :
+DIALOG_CONSTRAINT_VALUE::DIALOG_CONSTRAINT_VALUE( PCB_BASE_FRAME* aParent, PCB_CONSTRAINT_TYPE aType, double aValue,
+                                                  bool aDriving ) :
         DIALOG_CONSTRAINT_VALUE_BASE( aParent ),
         m_type( aType ),
         m_isAngle( !ConstraintValueIsLength( aType ) )
@@ -51,7 +51,11 @@ DIALOG_CONSTRAINT_VALUE::DIALOG_CONSTRAINT_VALUE( PCB_BASE_FRAME* aParent, PCB_C
         m_valueBinder->SetValue( static_cast<long long int>( aValue ) );
     }
 
-    m_drivingCtrl->Bind( wxEVT_CHECKBOX, [this]( wxCommandEvent& ) { updateValueEnabled(); } );
+    m_drivingCtrl->Bind( wxEVT_CHECKBOX,
+                         [this]( wxCommandEvent& )
+                         {
+                             updateValueEnabled();
+                         } );
     updateValueEnabled();
 
     finishDialogSettings();
@@ -143,7 +147,10 @@ bool EditConstraintValue( PCB_BASE_FRAME* aFrame, PCB_CONSTRAINT* aConstraint, B
     // Snap the geometry to the new value in the same commit, the way creation does -- otherwise a
     // driving length/radius/angle change is stored but the shapes keep their old size.
     ApplyConstraintImmediately( aFrame->GetBoard(), aConstraint, nullptr,
-                                [&]( BOARD_ITEM* aItem ) { aCommit.Modify( aItem ); } );
+                                [&]( BOARD_ITEM* aItem )
+                                {
+                                    aCommit.Modify( aItem );
+                                } );
 
     aCommit.Push( _( "Edit Geometric Constraint" ) );
     return true;

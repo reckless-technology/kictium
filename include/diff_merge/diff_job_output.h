@@ -51,14 +51,14 @@ struct DOCUMENT_DIFF;
 struct DIFF_EMIT_OPTIONS
 {
     JOB_DIFF_BASE::OUTPUT_FORMAT format = JOB_DIFF_BASE::OUTPUT_FORMAT::JSON;
-    wxString                     outputPath;   ///< empty -> stdout (JSON/text only)
+    wxString                     outputPath; ///< empty -> stdout (JSON/text only)
     wxString                     labelA;
     wxString                     labelB;
 
     /// Source document type, propagated onto the scene so the PNG/SVG renderer
     /// sizes its viewport with the matching internal-unit scale. Defaults to
     /// PCB; schematic and symbol-library jobs must set SCH / SYM_LIB.
-    DOC_KIND                     docKind = DOC_KIND::PCB;
+    DOC_KIND docKind = DOC_KIND::PCB;
 
     std::function<DOCUMENT_GEOMETRY( const KIGFX::COLOR4D& )> referenceGeometry;
     std::function<DOCUMENT_GEOMETRY( const KIGFX::COLOR4D& )> comparisonGeometry;
@@ -70,8 +70,7 @@ struct DIFF_EMIT_OPTIONS
  * path and the supplied per-side labels. The geometry callbacks are left unset
  * for the caller to assign, since they capture local scene data.
  */
-DIFF_EMIT_OPTIONS MakeEmitOptions( const JOB_DIFF_BASE& aJob, const wxString& aLabelA,
-                                   const wxString& aLabelB );
+DIFF_EMIT_OPTIONS MakeEmitOptions( const JOB_DIFF_BASE& aJob, const wxString& aLabelA, const wxString& aLabelB );
 
 
 /**
@@ -91,8 +90,8 @@ int DiffExitCode( const DOCUMENT_DIFF& aResult );
  * Returns @p aDiffExitCode on success, or the matching CLI error code (after
  * reporting through @p aReporter) when a render or file write fails.
  */
-int EmitDiffResult( const DOCUMENT_DIFF& aResult, const DIFF_EMIT_OPTIONS& aOptions,
-                    int aDiffExitCode, REPORTER& aReporter );
+int EmitDiffResult( const DOCUMENT_DIFF& aResult, const DIFF_EMIT_OPTIONS& aOptions, int aDiffExitCode,
+                    REPORTER& aReporter );
 
 } // namespace KICAD_DIFF
 

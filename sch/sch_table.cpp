@@ -216,7 +216,7 @@ void SCH_TABLE::SetPosition( const VECTOR2I& aPos )
 VECTOR2I SCH_TABLE::GetPosition() const
 {
     if( m_cells.empty() )
-        return VECTOR2I( 0, 0 );  // Return origin if table has no cells
+        return VECTOR2I( 0, 0 ); // Return origin if table has no cells
 
     return m_cells[0]->GetPosition();
 }
@@ -266,9 +266,9 @@ void SCH_TABLE::Normalize()
             SCH_TABLECELL* cell = GetCell( row, col );
 
             if( !cell )
-                continue;  // Skip if cell doesn't exist (shouldn't happen, but be defensive)
+                continue; // Skip if cell doesn't exist (shouldn't happen, but be defensive)
 
-            VECTOR2I       pos( x, y );
+            VECTOR2I pos( x, y );
 
             RotatePoint( pos, GetPosition(), cell->GetTextAngle() );
 
@@ -442,7 +442,8 @@ INSPECT_RESULT SCH_TABLE::Visit( INSPECTOR aInspector, void* aTestData, const st
 }
 
 
-wxString SCH_TABLE::GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]], bool aFull [[maybe_unused]] ) const
+wxString SCH_TABLE::GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]],
+                                        bool            aFull [[maybe_unused]] ) const
 {
     return wxString::Format( _( "%d Column Table" ), m_colCount );
 }
@@ -450,7 +451,7 @@ wxString SCH_TABLE::GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_u
 
 BITMAPS SCH_TABLE::GetMenuImage() const
 {
-    return BITMAPS::spreadsheet;    // JEY TODO
+    return BITMAPS::spreadsheet; // JEY TODO
 }
 
 
@@ -492,7 +493,7 @@ bool SCH_TABLE::HitTest( const SHAPE_LINE_CHAIN& aPoly, bool aContained ) const
 void SCH_TABLE::DrawBorders( const std::function<void( const VECTOR2I& aPt1, const VECTOR2I& aPt2,
                                                        const STROKE_PARAMS& aStroke )>& aCallback ) const
 {
-    if( m_cells.empty() )   // Shouldn't be possible....
+    if( m_cells.empty() ) // Shouldn't be possible....
         return;
 
     EDA_ANGLE drawAngle = GetCell( 0, 0 )->GetTextAngle();
@@ -501,7 +502,7 @@ void SCH_TABLE::DrawBorders( const std::function<void( const VECTOR2I& aPt1, con
     std::vector<VECTOR2I> bottomLeft = GetCell( GetRowCount() - 1, 0 )->GetCornersInSequence( drawAngle );
     std::vector<VECTOR2I> topRight = GetCell( 0, GetColCount() - 1 )->GetCornersInSequence( drawAngle );
     std::vector<VECTOR2I> botRight = GetCell( GetRowCount() - 1, GetColCount() - 1 )->GetCornersInSequence( drawAngle );
-    STROKE_PARAMS stroke;
+    STROKE_PARAMS         stroke;
 
     for( int col = 0; col < GetColCount() - 1; ++col )
     {
@@ -694,55 +695,56 @@ static struct SCH_TABLE_DESC
         propMgr.AddTypeCast( new TYPE_CAST<SCH_TABLE, SCH_ITEM> );
         propMgr.InheritsAfter( TYPE_HASH( SCH_TABLE ), TYPE_HASH( SCH_ITEM ) );
 
-        propMgr.AddProperty( new PROPERTY<SCH_TABLE, int>( _HKI( "Start X" ),
-                    &SCH_TABLE::SetPositionX, &SCH_TABLE::GetPositionX, PROPERTY_DISPLAY::PT_COORD,
-                    ORIGIN_TRANSFORMS::ABS_X_COORD ) );
-        propMgr.AddProperty( new PROPERTY<SCH_TABLE, int>( _HKI( "Start Y" ),
-                    &SCH_TABLE::SetPositionY, &SCH_TABLE::GetPositionY, PROPERTY_DISPLAY::PT_COORD,
-                    ORIGIN_TRANSFORMS::ABS_Y_COORD ) );
+        propMgr.AddProperty( new PROPERTY<SCH_TABLE, int>( _HKI( "Start X" ), &SCH_TABLE::SetPositionX,
+                                                           &SCH_TABLE::GetPositionX, PROPERTY_DISPLAY::PT_COORD,
+                                                           ORIGIN_TRANSFORMS::ABS_X_COORD ) );
+        propMgr.AddProperty( new PROPERTY<SCH_TABLE, int>( _HKI( "Start Y" ), &SCH_TABLE::SetPositionY,
+                                                           &SCH_TABLE::GetPositionY, PROPERTY_DISPLAY::PT_COORD,
+                                                           ORIGIN_TRANSFORMS::ABS_Y_COORD ) );
 
         const wxString tableProps = _( "Table Properties" );
 
-        propMgr.AddProperty( new PROPERTY<SCH_TABLE, bool>( _HKI( "External Border" ),
-                    &SCH_TABLE::SetStrokeExternal, &SCH_TABLE::StrokeExternal ),
-                    tableProps );
+        propMgr.AddProperty( new PROPERTY<SCH_TABLE, bool>( _HKI( "External Border" ), &SCH_TABLE::SetStrokeExternal,
+                                                            &SCH_TABLE::StrokeExternal ),
+                             tableProps );
 
         propMgr.AddProperty( new PROPERTY<SCH_TABLE, bool>( _HKI( "Header Border" ),
-                    &SCH_TABLE::SetStrokeHeaderSeparator, &SCH_TABLE::StrokeHeaderSeparator ),
-                    tableProps );
+                                                            &SCH_TABLE::SetStrokeHeaderSeparator,
+                                                            &SCH_TABLE::StrokeHeaderSeparator ),
+                             tableProps );
 
-        propMgr.AddProperty( new PROPERTY<SCH_TABLE, int>( _HKI( "Border Width" ),
-                    &SCH_TABLE::SetBorderWidth, &SCH_TABLE::GetBorderWidth,
-                    PROPERTY_DISPLAY::PT_SIZE ),
-                    tableProps );
+        propMgr.AddProperty( new PROPERTY<SCH_TABLE, int>( _HKI( "Border Width" ), &SCH_TABLE::SetBorderWidth,
+                                                           &SCH_TABLE::GetBorderWidth, PROPERTY_DISPLAY::PT_SIZE ),
+                             tableProps );
 
-        propMgr.AddProperty( new PROPERTY_ENUM<SCH_TABLE, LINE_STYLE>( _HKI( "Border Style" ),
-                    &SCH_TABLE::SetBorderStyle, &SCH_TABLE::GetBorderStyle ),
-                    tableProps );
+        propMgr.AddProperty( new PROPERTY_ENUM<SCH_TABLE, LINE_STYLE>(
+                                     _HKI( "Border Style" ), &SCH_TABLE::SetBorderStyle, &SCH_TABLE::GetBorderStyle ),
+                             tableProps );
 
-        propMgr.AddProperty( new PROPERTY<SCH_TABLE, COLOR4D>( _HKI( "Border Color" ),
-                    &SCH_TABLE::SetBorderColor, &SCH_TABLE::GetBorderColor ),
-                    tableProps );
+        propMgr.AddProperty( new PROPERTY<SCH_TABLE, COLOR4D>( _HKI( "Border Color" ), &SCH_TABLE::SetBorderColor,
+                                                               &SCH_TABLE::GetBorderColor ),
+                             tableProps );
 
-        propMgr.AddProperty( new PROPERTY<SCH_TABLE, bool>( _HKI( "Row Separators" ),
-                    &SCH_TABLE::SetStrokeRows, &SCH_TABLE::StrokeRows ),
-                    tableProps );
+        propMgr.AddProperty( new PROPERTY<SCH_TABLE, bool>( _HKI( "Row Separators" ), &SCH_TABLE::SetStrokeRows,
+                                                            &SCH_TABLE::StrokeRows ),
+                             tableProps );
 
-        propMgr.AddProperty( new PROPERTY<SCH_TABLE, bool>( _HKI( "Cell Separators" ),
-                    &SCH_TABLE::SetStrokeColumns, &SCH_TABLE::StrokeColumns ),
-                    tableProps );
+        propMgr.AddProperty( new PROPERTY<SCH_TABLE, bool>( _HKI( "Cell Separators" ), &SCH_TABLE::SetStrokeColumns,
+                                                            &SCH_TABLE::StrokeColumns ),
+                             tableProps );
 
-        propMgr.AddProperty( new PROPERTY<SCH_TABLE, int>( _HKI( "Separators Width" ),
-                    &SCH_TABLE::SetSeparatorsWidth, &SCH_TABLE::GetSeparatorsWidth,
-                    PROPERTY_DISPLAY::PT_SIZE ),
-                    tableProps );
+        propMgr.AddProperty( new PROPERTY<SCH_TABLE, int>( _HKI( "Separators Width" ), &SCH_TABLE::SetSeparatorsWidth,
+                                                           &SCH_TABLE::GetSeparatorsWidth, PROPERTY_DISPLAY::PT_SIZE ),
+                             tableProps );
 
         propMgr.AddProperty( new PROPERTY_ENUM<SCH_TABLE, LINE_STYLE>( _HKI( "Separators Style" ),
-                    &SCH_TABLE::SetSeparatorsStyle, &SCH_TABLE::GetSeparatorsStyle ),
-                    tableProps );
+                                                                       &SCH_TABLE::SetSeparatorsStyle,
+                                                                       &SCH_TABLE::GetSeparatorsStyle ),
+                             tableProps );
 
         propMgr.AddProperty( new PROPERTY<SCH_TABLE, COLOR4D>( _HKI( "Separators Color" ),
-                    &SCH_TABLE::SetSeparatorsColor, &SCH_TABLE::GetSeparatorsColor ),
-                    tableProps );
+                                                               &SCH_TABLE::SetSeparatorsColor,
+                                                               &SCH_TABLE::GetSeparatorsColor ),
+                             tableProps );
     }
 } _SCH_TABLE_DESC;

@@ -41,10 +41,10 @@ BOOST_AUTO_TEST_SUITE( StackedPinNetlist )
 BOOST_AUTO_TEST_CASE( TestStackedPinNetMatch )
 {
     // Create a component with a stacked pin notation
-    LIB_ID fpid( wxT( "TestLib" ), wxT( "TestFootprint" ) );
-    wxString reference = wxT( "U1" );
-    wxString value = wxT( "TestIC" );
-    KIID_PATH path;
+    LIB_ID            fpid( wxT( "TestLib" ), wxT( "TestFootprint" ) );
+    wxString          reference = wxT( "U1" );
+    wxString          value = wxT( "TestIC" );
+    KIID_PATH         path;
     std::vector<KIID> kiids;
 
     COMPONENT component( fpid, reference, value, path, kiids );
@@ -79,10 +79,10 @@ BOOST_AUTO_TEST_CASE( TestStackedPinNetMatch )
  */
 BOOST_AUTO_TEST_CASE( TestStackedPinRangeMatch )
 {
-    LIB_ID fpid( wxT( "TestLib" ), wxT( "TestFootprint" ) );
-    wxString reference = wxT( "U2" );
-    wxString value = wxT( "TestIC" );
-    KIID_PATH path;
+    LIB_ID            fpid( wxT( "TestLib" ), wxT( "TestFootprint" ) );
+    wxString          reference = wxT( "U2" );
+    wxString          value = wxT( "TestIC" );
+    KIID_PATH         path;
     std::vector<KIID> kiids;
 
     COMPONENT component( fpid, reference, value, path, kiids );
@@ -112,10 +112,10 @@ BOOST_AUTO_TEST_CASE( TestStackedPinRangeMatch )
  */
 BOOST_AUTO_TEST_CASE( TestStackedPinMixedMatch )
 {
-    LIB_ID fpid( wxT( "TestLib" ), wxT( "TestFootprint" ) );
-    wxString reference = wxT( "U3" );
-    wxString value = wxT( "TestIC" );
-    KIID_PATH path;
+    LIB_ID            fpid( wxT( "TestLib" ), wxT( "TestFootprint" ) );
+    wxString          reference = wxT( "U3" );
+    wxString          value = wxT( "TestIC" );
+    KIID_PATH         path;
     std::vector<KIID> kiids;
 
     COMPONENT component( fpid, reference, value, path, kiids );
@@ -147,10 +147,10 @@ BOOST_AUTO_TEST_CASE( TestStackedPinMixedMatch )
  */
 BOOST_AUTO_TEST_CASE( TestRegularPinMatch )
 {
-    LIB_ID fpid( wxT( "TestLib" ), wxT( "TestFootprint" ) );
-    wxString reference = wxT( "R1" );
-    wxString value = wxT( "1k" );
-    KIID_PATH path;
+    LIB_ID            fpid( wxT( "TestLib" ), wxT( "TestFootprint" ) );
+    wxString          reference = wxT( "R1" );
+    wxString          value = wxT( "1k" );
+    KIID_PATH         path;
     std::vector<KIID> kiids;
 
     COMPONENT component( fpid, reference, value, path, kiids );
@@ -178,10 +178,10 @@ BOOST_AUTO_TEST_CASE( TestStackedProjectNetlistUpdate )
     BOOST_TEST_MESSAGE( "Testing stacked pin project netlist functionality" );
 
     // Create a component that matches the R1 component from the stacked project
-    LIB_ID fpid( wxT( "Connector" ), wxT( "Tag-Connect_TC2050-IDC-FP_2x05_P1.27mm_Vertical" ) );
-    wxString reference = wxT( "R1" );
-    wxString value = wxT( "R" );
-    KIID_PATH path;
+    LIB_ID            fpid( wxT( "Connector" ), wxT( "Tag-Connect_TC2050-IDC-FP_2x05_P1.27mm_Vertical" ) );
+    wxString          reference = wxT( "R1" );
+    wxString          value = wxT( "R" );
+    KIID_PATH         path;
     std::vector<KIID> kiids;
 
     COMPONENT component( fpid, reference, value, path, kiids );
@@ -205,11 +205,10 @@ BOOST_AUTO_TEST_CASE( TestStackedProjectNetlistUpdate )
     // Pins 1-5 should be found (they're in the [1-5] stacked group)
     for( int pin = 1; pin <= 5; pin++ )
     {
-        wxString pinStr = wxString::Format( wxT( "%d" ), pin );
+        wxString             pinStr = wxString::Format( wxT( "%d" ), pin );
         const COMPONENT_NET& net = component.GetNet( pinStr );
 
-        BOOST_CHECK_MESSAGE( net.IsValid(),
-                            "Pin " + pinStr + " should be found in stacked group [1-5]" );
+        BOOST_CHECK_MESSAGE( net.IsValid(), "Pin " + pinStr + " should be found in stacked group [1-5]" );
 
         if( net.IsValid() )
         {
@@ -226,11 +225,10 @@ BOOST_AUTO_TEST_CASE( TestStackedProjectNetlistUpdate )
     std::vector<int> groupTwoPins = { 6, 7, 9, 10, 11 };
     for( int pin : groupTwoPins )
     {
-        wxString pinStr = wxString::Format( wxT( "%d" ), pin );
+        wxString             pinStr = wxString::Format( wxT( "%d" ), pin );
         const COMPONENT_NET& net = component.GetNet( pinStr );
 
-        BOOST_CHECK_MESSAGE( net.IsValid(),
-                            "Pin " + pinStr + " should be found in stacked group [6,7,9-11]" );
+        BOOST_CHECK_MESSAGE( net.IsValid(), "Pin " + pinStr + " should be found in stacked group [6,7,9-11]" );
 
         if( net.IsValid() )
         {
@@ -245,8 +243,7 @@ BOOST_AUTO_TEST_CASE( TestStackedProjectNetlistUpdate )
 
     // Pin 8 should NOT be found (it's not in either stacked group)
     const COMPONENT_NET& net8 = component.GetNet( wxT( "8" ) );
-    BOOST_CHECK_MESSAGE( !net8.IsValid(),
-                        "Pin 8 should NOT be found (not in any stacked group)" );
+    BOOST_CHECK_MESSAGE( !net8.IsValid(), "Pin 8 should NOT be found (not in any stacked group)" );
 
     if( net8.IsValid() )
     {

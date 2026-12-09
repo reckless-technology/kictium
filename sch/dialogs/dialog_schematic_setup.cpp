@@ -51,8 +51,8 @@
 
 
 DIALOG_SCHEMATIC_SETUP::DIALOG_SCHEMATIC_SETUP( SCH_EDIT_FRAME* aFrame ) :
-        PAGED_DIALOG( aFrame, _( "Schematic Setup" ), true, false,
-                      _( "Import Settings from Another Project..." ), wxSize( 920, 460 ) ),
+        PAGED_DIALOG( aFrame, _( "Schematic Setup" ), true, false, _( "Import Settings from Another Project..." ),
+                      wxSize( 920, 460 ) ),
         m_frame( aFrame )
 {
     SetEvtHandlerEnabled( false );
@@ -70,14 +70,16 @@ DIALOG_SCHEMATIC_SETUP::DIALOG_SCHEMATIC_SETUP( SCH_EDIT_FRAME* aFrame ) :
             [this]( wxWindow* aParent ) -> wxWindow*
             {
                 return new PANEL_SETUP_FORMATTING( aParent, m_frame );
-            }, _( "Formatting" ) );
+            },
+            _( "Formatting" ) );
 
     m_annotationPage = m_treebook->GetPageCount();
     m_treebook->AddLazySubPage(
             [this]( wxWindow* aParent ) -> wxWindow*
             {
                 return new PANEL_EESCHEMA_ANNOTATION_OPTIONS( aParent, m_frame );
-            }, _( "Annotation" ) );
+            },
+            _( "Annotation" ) );
 
     m_fieldNameTemplatesPage = m_treebook->GetPageCount();
     m_treebook->AddLazySubPage(
@@ -85,7 +87,8 @@ DIALOG_SCHEMATIC_SETUP::DIALOG_SCHEMATIC_SETUP( SCH_EDIT_FRAME* aFrame ) :
             {
                 PROJECT_FILE& project = m_frame->Prj().GetProjectFile();
                 return new PANEL_TEMPLATE_FIELDNAMES( aParent, &project.m_TemplateFieldNames );
-            }, _( "Field Name Templates" ) );
+            },
+            _( "Field Name Templates" ) );
 
     m_bomPresetsPage = m_treebook->GetPageCount();
     m_treebook->AddLazySubPage(
@@ -93,7 +96,8 @@ DIALOG_SCHEMATIC_SETUP::DIALOG_SCHEMATIC_SETUP( SCH_EDIT_FRAME* aFrame ) :
             {
                 SCHEMATIC_SETTINGS& settings = m_frame->Schematic().Settings();
                 return new PANEL_BOM_PRESETS( aParent, settings );
-            }, _( "BOM Presets" ) );
+            },
+            _( "BOM Presets" ) );
 
 
     m_treebook->AddPage( new wxPanel( GetTreebook() ), _( "Electrical Rules" ) );
@@ -105,21 +109,24 @@ DIALOG_SCHEMATIC_SETUP::DIALOG_SCHEMATIC_SETUP( SCH_EDIT_FRAME* aFrame ) :
                 ERC_SETTINGS& ercSettings = m_frame->Schematic().ErcSettings();
                 return new PANEL_SETUP_SEVERITIES( aParent, ERC_ITEM::GetItemsWithSeverities(),
                                                    ercSettings.m_ERCSeverities, m_pinToPinError.get() );
-            }, _( "Violation Severity" ) );
+            },
+            _( "Violation Severity" ) );
 
     m_symbolParityPage = m_treebook->GetPageCount();
     m_treebook->AddLazySubPage(
             [this]( wxWindow* aParent ) -> wxWindow*
             {
                 return new PANEL_SETUP_SYMBOL_PARITY( aParent, m_frame );
-            }, _( "Compare Symbol with Library" ) );
+            },
+            _( "Compare Symbol with Library" ) );
 
     m_pinMapPage = m_treebook->GetPageCount();
     m_treebook->AddLazySubPage(
             [this]( wxWindow* aParent ) -> wxWindow*
             {
                 return new PANEL_SETUP_PINMAP( aParent, m_frame );
-            }, _( "Pin Conflicts Map" ) );
+            },
+            _( "Pin Conflicts Map" ) );
 
     m_treebook->AddPage( new wxPanel( GetTreebook() ), _( "Project" ) );
 
@@ -130,28 +137,32 @@ DIALOG_SCHEMATIC_SETUP::DIALOG_SCHEMATIC_SETUP( SCH_EDIT_FRAME* aFrame ) :
                 SCHEMATIC& schematic = m_frame->Schematic();
                 return new PANEL_SETUP_NETCLASSES( aParent, m_frame, m_frame->Prj().GetProjectFile().NetSettings(),
                                                    schematic.GetNetClassAssignmentCandidates(), true );
-            }, _( "Net Classes" ) );
+            },
+            _( "Net Classes" ) );
 
     m_busesPage = m_treebook->GetPageCount();
     m_treebook->AddLazySubPage(
             [this]( wxWindow* aParent ) -> wxWindow*
             {
                 return new PANEL_SETUP_BUSES( aParent, m_frame );
-            }, _( "Bus Alias Definitions" ) );
+            },
+            _( "Bus Alias Definitions" ) );
 
     m_netChainsPage = m_treebook->GetPageCount();
     m_treebook->AddLazySubPage(
             [this]( wxWindow* aParent ) -> wxWindow*
             {
                 return new PANEL_SETUP_NET_CHAINS( aParent, m_frame );
-            }, _( "Net Chains" ) );
+            },
+            _( "Net Chains" ) );
 
     m_textVarsPage = m_treebook->GetPageCount();
     m_treebook->AddLazySubPage(
             [this]( wxWindow* aParent ) -> wxWindow*
             {
                 return new PANEL_TEXT_VARIABLES( aParent, &Prj() );
-            }, _( "Text Variables" ) );
+            },
+            _( "Text Variables" ) );
 
 
     m_treebook->AddPage( new wxPanel( GetTreebook() ), _( "Schematic Data" ) );
@@ -161,7 +172,8 @@ DIALOG_SCHEMATIC_SETUP::DIALOG_SCHEMATIC_SETUP( SCH_EDIT_FRAME* aFrame ) :
             [this]( wxWindow* aParent ) -> wxWindow*
             {
                 return new PANEL_EMBEDDED_FILES( aParent, &m_frame->Schematic(), NO_MARGINS );
-            }, _( "Embedded Files" ) );
+            },
+            _( "Embedded Files" ) );
 
     for( size_t i = 0; i < m_treebook->GetPageCount(); ++i )
         m_treebook->ExpandNode( i );
@@ -349,7 +361,6 @@ void DIALOG_SCHEMATIC_SETUP::onAuxiliaryAction( wxCommandEvent& event [[maybe_un
 
     if( importDlg.m_TextVarsOpt->GetValue() )
     {
-        static_cast<PANEL_TEXT_VARIABLES*>( m_treebook->ResolvePage( m_textVarsPage ) )
-                ->ImportSettingsFrom( otherPrj );
+        static_cast<PANEL_TEXT_VARIABLES*>( m_treebook->ResolvePage( m_textVarsPage ) )->ImportSettingsFrom( otherPrj );
     }
 }

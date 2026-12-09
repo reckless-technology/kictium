@@ -33,11 +33,11 @@ TOOLS_HOLDER::TOOLS_HOLDER() :
         m_immediateActions( true ),
         m_dragAction( MOUSE_DRAG_ACTION::SELECT ),
         m_moveWarpsCursor( true )
-{ }
+{
+}
 
 
-void TOOLS_HOLDER::RegisterUIUpdateHandler( const TOOL_ACTION& aAction,
-                                            const ACTION_CONDITIONS& aConditions )
+void TOOLS_HOLDER::RegisterUIUpdateHandler( const TOOL_ACTION& aAction, const ACTION_CONDITIONS& aConditions )
 {
     RegisterUIUpdateHandler( aAction.GetUIId(), aConditions );
 }
@@ -87,7 +87,7 @@ void TOOLS_HOLDER::PopTool( const TOOL_EVENT& aEvent )
     // we're popping the right stack frame.
     for( int i = (int) m_toolStack.size() - 1; i >= 0; --i )
     {
-        if( m_toolStack[ i ] == actionName )
+        if( m_toolStack[i] == actionName )
         {
             m_toolStack.erase( m_toolStack.begin() + i );
 
@@ -95,7 +95,7 @@ void TOOLS_HOLDER::PopTool( const TOOL_EVENT& aEvent )
             // re-activate it
             if( ( --i ) >= 0 && i == (int) m_toolStack.size() - 1 )
             {
-                std::string  back = m_toolStack[ i ];
+                std::string back = m_toolStack[i];
 
                 if( back != actionName )
                 {
@@ -174,4 +174,3 @@ void TOOLS_HOLDER::CommonSettingsChanged( int aFlags )
     m_dragAction = settings->m_Input.drag_left;
     m_immediateActions = settings->m_Input.immediate_actions;
 }
-

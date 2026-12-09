@@ -18,8 +18,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef  __PCB_EDIT_FRAME_H__
-#define  __PCB_EDIT_FRAME_H__
+#ifndef __PCB_EDIT_FRAME_H__
+#define __PCB_EDIT_FRAME_H__
 
 #include "pcb_base_edit_frame.h"
 #include "zones.h"
@@ -85,7 +85,10 @@ class API_HANDLER_LIBRARIES;
 
 enum LAST_PATH_TYPE : unsigned int;
 
-namespace PCB { struct IFACE; }     // KIFACE is in pcbnew.cpp
+namespace PCB
+{
+struct IFACE;
+} // namespace PCB
 
 wxDECLARE_EVENT( EDA_EVT_PCB_LAST_SCH_SHEET_CHANGED, wxCommandEvent );
 
@@ -192,8 +195,7 @@ public:
     void OnUpdateSelectViaSize( wxUpdateUIEvent& aEvent );
     void OnUpdateSelectTrackWidth( wxUpdateUIEvent& aEvent );
 
-    void UpdateTrackWidthSelectBox( wxChoice* aTrackWidthSelectBox, bool aShowNetclass,
-                                    bool aShowEdit );
+    void UpdateTrackWidthSelectBox( wxChoice* aTrackWidthSelectBox, bool aShowNetclass, bool aShowEdit );
     void UpdateViaSizeSelectBox( wxChoice* aViaSizeSelectBox, bool aShowNetclass, bool aShowEdit );
 
     /**
@@ -397,10 +399,7 @@ public:
     /**
      * Change the currently active layer to \a aLayer and also update the #APPEARANCE_CONTROLS.
      */
-    void SetActiveLayer( PCB_LAYER_ID aLayer ) override
-    {
-        SetActiveLayer( aLayer, false );
-    }
+    void SetActiveLayer( PCB_LAYER_ID aLayer ) override { SetActiveLayer( aLayer, false ); }
 
     /**
      * @param aLayer is the layer to set active
@@ -488,10 +487,9 @@ public:
      * @param aNegateBottomX true to negate X coordinates for bottom side of the placement file
      * @return the number of footprints found on aSide side or -1 if the file could not be created.
      */
-    int DoGenFootprintsPositionFile( const wxString& aFullFileName, bool aUnitsMM, bool aOnlySMD,
-                                     bool aNoTHItems, bool aExcludeDNP, bool aExcludeBOM, bool aTopSide,
-                                     bool aBottomSide, bool aFormatCSV, bool aUseAuxOrigin,
-                                     bool aNegateBottomX );
+    int DoGenFootprintsPositionFile( const wxString& aFullFileName, bool aUnitsMM, bool aOnlySMD, bool aNoTHItems,
+                                     bool aExcludeDNP, bool aExcludeBOM, bool aTopSide, bool aBottomSide,
+                                     bool aFormatCSV, bool aUseAuxOrigin, bool aNegateBottomX );
 
     void OnFileHistory( wxCommandEvent& event );
     void OnClearFileHistory( wxCommandEvent& aEvent );
@@ -531,8 +529,7 @@ public:
      * @param aChangeProject is true if the project should be changed to the new board filename
      * @return True if file was saved successfully.
      */
-    bool SavePcbFile( const wxString& aFileName, bool addToHistory = true,
-                      bool aChangeProject = true );
+    bool SavePcbFile( const wxString& aFileName, bool addToHistory = true, bool aChangeProject = true );
 
     /**
      * Write the board data structures to \a aFileName.
@@ -546,8 +543,7 @@ public:
      * @param aHeadless will suppress informational output (e.g. to be used from the API)
      * @return True if file was saved successfully.
      */
-    bool SavePcbCopy( const wxString& aFileName, bool aCreateProject = false,
-                      bool aHeadless = false );
+    bool SavePcbCopy( const wxString& aFileName, bool aCreateProject = false, bool aHeadless = false );
 
     /**
      * Delete all and reinitialize the current board.
@@ -623,10 +619,9 @@ public:
      * @param aYRef Y value of PCB (0,0) reference point.
      * @return true if Ok.
      */
-    bool ExportVRML_File( const wxString& aFullFileName, double aMMtoWRMLunit,
-                          bool aIncludeUnspecified, bool aIncludeDNP,
-                          bool aExport3DFiles, bool aUseRelativePaths,
-                          const wxString& a3D_Subdir, double aXRef, double aYRef );
+    bool ExportVRML_File( const wxString& aFullFileName, double aMMtoWRMLunit, bool aIncludeUnspecified,
+                          bool aIncludeDNP, bool aExport3DFiles, bool aUseRelativePaths, const wxString& a3D_Subdir,
+                          double aXRef, double aYRef );
 
     /**
      * Export the current BOARD to a specctra dsn file.
@@ -679,8 +674,7 @@ public:
      * @param aUseDesignRules true to use design rules value, false to use current designSettings
      *                        value.
      */
-    void SetTrackSegmentWidth( PCB_TRACK* aItem, PICKED_ITEMS_LIST* aItemsListPicker,
-                               bool aUseDesignRules );
+    void SetTrackSegmentWidth( PCB_TRACK* aItem, PICKED_ITEMS_LIST* aItemsListPicker, bool aUseDesignRules );
 
 
     /**
@@ -832,11 +826,11 @@ protected:
         COLOR4D previous_Route_Layer_BOTTOM_color;
         COLOR4D previous_background_color;
 
-        LAYER_TOOLBAR_ICON_VALUES()
-                : previous_icon_size( 0 ),
-                  previous_Route_Layer_TOP_color( COLOR4D::UNSPECIFIED ),
-                  previous_Route_Layer_BOTTOM_color( COLOR4D::UNSPECIFIED ),
-                  previous_background_color( COLOR4D::UNSPECIFIED )
+        LAYER_TOOLBAR_ICON_VALUES() :
+                previous_icon_size( 0 ),
+                previous_Route_Layer_TOP_color( COLOR4D::UNSPECIFIED ),
+                previous_Route_Layer_BOTTOM_color( COLOR4D::UNSPECIFIED ),
+                previous_background_color( COLOR4D::UNSPECIFIED )
         {
         }
     };
@@ -899,8 +893,8 @@ protected:
      *                     during load before the plugin was destroyed.
      * @param aBoardPath
      */
-    void reconcileImportedFootprintLibraries(
-            std::vector<std::unique_ptr<FOOTPRINT>> aDefinitions, const wxString& aBoardPath );
+    void reconcileImportedFootprintLibraries( std::vector<std::unique_ptr<FOOTPRINT>> aDefinitions,
+                                              const wxString&                         aBoardPath );
 
     /**
      * @brief Save a board object to a file
@@ -934,18 +928,18 @@ protected:
     void onPluginAvailabilityChanged( wxCommandEvent& aEvt );
 
 public:
-    wxChoice* m_SelTrackWidthBox;        // a choice box to display and select current track width
-    wxChoice* m_SelViaSizeBox;           // a choice box to display and select current via diameter
-    wxChoice* m_SelViaStackBox;          // a choice box to display and select current via stack preset
-    wxChoice* m_CurrentVariantCtrl;      // a choice box to display and select current variant
+    wxChoice* m_SelTrackWidthBox;   // a choice box to display and select current track width
+    wxChoice* m_SelViaSizeBox;      // a choice box to display and select current via diameter
+    wxChoice* m_SelViaStackBox;     // a choice box to display and select current via stack preset
+    wxChoice* m_CurrentVariantCtrl; // a choice box to display and select current variant
 
-    bool      m_ShowLayerManagerTools;
-    bool      m_ShowSearch;
-    bool      m_ShowNetInspector;
+    bool m_ShowLayerManagerTools;
+    bool m_ShowSearch;
+    bool m_ShowNetInspector;
 
-    bool      m_ZoneFillsDirty;          // Board has been modified since last zone fill.
+    bool m_ZoneFillsDirty; // Board has been modified since last zone fill.
 
-    bool      m_ProbingSchToPcb;         // Recursion guard when synchronizing selection from schematic
+    bool m_ProbingSchToPcb; // Recursion guard when synchronizing selection from schematic
 
     /// Reactive text-var invalidation listener state. The handle alone is
     /// ambiguous across board/project swaps — the tracker it belongs to must
@@ -1016,13 +1010,13 @@ private:
      */
     TOOL_ACTION* m_exportNetlistAction;
 
-    DIALOG_FIND*               m_findDialog;
-    DIALOG_FIND_BY_PROPERTIES* m_findByPropertiesDialog;
-    DIALOG_BOOK_REPORTER*      m_inspectDrcErrorDlg;
-    DIALOG_BOOK_REPORTER*      m_inspectClearanceDlg;
-    DIALOG_BOOK_REPORTER*      m_inspectConstraintsDlg;
-    DIALOG_BOOK_REPORTER*      m_footprintDiffDlg;
-    DIALOG_BOARD_SETUP*        m_boardSetupDlg;
+    DIALOG_FIND*                   m_findDialog;
+    DIALOG_FIND_BY_PROPERTIES*     m_findByPropertiesDialog;
+    DIALOG_BOOK_REPORTER*          m_inspectDrcErrorDlg;
+    DIALOG_BOOK_REPORTER*          m_inspectClearanceDlg;
+    DIALOG_BOOK_REPORTER*          m_inspectConstraintsDlg;
+    DIALOG_BOOK_REPORTER*          m_footprintDiffDlg;
+    DIALOG_BOARD_SETUP*            m_boardSetupDlg;
     DIALOG_FOOTPRINT_FIELDS_TABLE* m_footprintFieldsTableDialog;
 
     std::vector<LIB_ID>    m_designBlockHistoryList;
@@ -1037,31 +1031,31 @@ private:
     /// notices (currently the WRL -> STEP migration prompt) that must not be
     /// stomped by later infobar messages such as read-only warnings or DRC
     /// rule errors.
-    WX_INFOBAR*            m_loadNoticeInfoBar = nullptr;
+    WX_INFOBAR* m_loadNoticeInfoBar = nullptr;
 
     const std::map<std::string, UTF8>* m_importProperties; // Properties used for non-KiCad import.
 
     /**
      * Keep track of viewport so that track net labels can be adjusted when it changes.
      */
-    BOX2D             m_lastNetnamesViewport;
-    double            m_lastNetnamesScale = 0.0;
+    BOX2D  m_lastNetnamesViewport;
+    double m_lastNetnamesScale = 0.0;
 
-    wxTimer*          m_eventCounterTimer;
+    wxTimer* m_eventCounterTimer;
 
     // Cross-probe flashing support
-    wxTimer           m_crossProbeFlashTimer;          ///< Timer to toggle selection visibility for flash
-    int               m_crossProbeFlashPhase = 0;      ///< Phase counter
-    std::vector<KIID> m_crossProbeFlashItems;          ///< Items to flash (by UUID)
-    bool              m_crossProbeFlashing = false;    ///< Currently flashing guard
+    wxTimer           m_crossProbeFlashTimer;       ///< Timer to toggle selection visibility for flash
+    int               m_crossProbeFlashPhase = 0;   ///< Phase counter
+    std::vector<KIID> m_crossProbeFlashItems;       ///< Items to flash (by UUID)
+    bool              m_crossProbeFlashing = false; ///< Currently flashing guard
 
     // Most recent schematic path (default to root), used in the footprint fields
     // table to enable the same schematic scope limiting as the symbol fields table
-    KIID_PATH         m_lastSchematicSheetPath;
+    KIID_PATH m_lastSchematicSheetPath;
 
-    std::unique_ptr<API_HANDLER_PCB>    m_apiHandler;
-    std::unique_ptr<API_HANDLER_COMMON> m_apiHandlerCommon;
+    std::unique_ptr<API_HANDLER_PCB>       m_apiHandler;
+    std::unique_ptr<API_HANDLER_COMMON>    m_apiHandlerCommon;
     std::unique_ptr<API_HANDLER_LIBRARIES> m_apiLibrariesHandler;
 };
 
-#endif  // __PCB_EDIT_FRAME_H__
+#endif // __PCB_EDIT_FRAME_H__

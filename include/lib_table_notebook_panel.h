@@ -31,7 +31,8 @@ class LIB_TABLE_NOTEBOOK_PANEL : public PANEL_NOTEBOOK_BASE
 public:
     LIB_TABLE_NOTEBOOK_PANEL( wxWindow* parent, wxWindowID id = wxID_ANY ) :
             PANEL_NOTEBOOK_BASE( parent, id )
-    { }
+    {
+    }
 
     ~LIB_TABLE_NOTEBOOK_PANEL() override;
 
@@ -39,28 +40,24 @@ public:
 
     WX_GRID* GetGrid()
     {
-        std::function<WX_GRID*( wxWindow* )> findGrid =
-                [&]( wxWindow* win ) -> WX_GRID*
-                {
-                    if( WX_GRID* grid = dynamic_cast<WX_GRID*>( win ) )
-                        return grid;
+        std::function<WX_GRID*( wxWindow* )> findGrid = [&]( wxWindow* win ) -> WX_GRID*
+        {
+            if( WX_GRID* grid = dynamic_cast<WX_GRID*>( win ) )
+                return grid;
 
-                    for( wxWindow* child : win->GetChildren() )
-                    {
-                        if( WX_GRID* grid = findGrid( child ) )
-                            return grid;
-                    }
+            for( wxWindow* child : win->GetChildren() )
+            {
+                if( WX_GRID* grid = findGrid( child ) )
+                    return grid;
+            }
 
-                    return nullptr;
-                };
+            return nullptr;
+        };
 
         return findGrid( this );
     }
 
-    LIB_TABLE_GRID_DATA_MODEL* GetModel()
-    {
-        return static_cast<LIB_TABLE_GRID_DATA_MODEL*>( GetGrid()->GetTable() );
-    }
+    LIB_TABLE_GRID_DATA_MODEL* GetModel() { return static_cast<LIB_TABLE_GRID_DATA_MODEL*>( GetGrid()->GetTable() ); }
 
     bool TableModified();
     bool SaveTable();

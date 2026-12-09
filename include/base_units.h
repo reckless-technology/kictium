@@ -118,10 +118,7 @@ struct EDA_IU_SCALE
         return static_cast<int>( iu < 0 ? iu - 0.5 : iu + 0.5 );
     }
 
-    constexpr inline double NmToIUD( int64_t nm ) const
-    {
-        return static_cast<double>( nm ) * IU_PER_MM / 1000000.0;
-    }
+    constexpr inline double NmToIUD( int64_t nm ) const { return static_cast<double>( nm ) * IU_PER_MM / 1000000.0; }
 };
 
 constexpr EDA_IU_SCALE gerbIUScale = EDA_IU_SCALE( GERB_IU_PER_MM );
@@ -130,10 +127,10 @@ constexpr EDA_IU_SCALE drawSheetIUScale = EDA_IU_SCALE( PL_IU_PER_MM );
 constexpr EDA_IU_SCALE schIUScale = EDA_IU_SCALE( SCH_IU_PER_MM );
 constexpr EDA_IU_SCALE unityScale = EDA_IU_SCALE( 1 );
 
-constexpr double SCH_WORLD_UNIT ( 1.0 / SCH_IU_PER_MM / 25.4 );
-constexpr double PCB_WORLD_UNIT ( 1.0 / PCB_IU_PER_MM / 25.4 );
-constexpr double DRAWING_SHEET_WORLD_UNIT ( 1.0 / PL_IU_PER_MM / 25.4 );
-constexpr double GBR_WORLD_UNIT ( 1.0 / GERB_IU_PER_MM / 25.4 );
+constexpr double SCH_WORLD_UNIT( 1.0 / SCH_IU_PER_MM / 25.4 );
+constexpr double PCB_WORLD_UNIT( 1.0 / PCB_IU_PER_MM / 25.4 );
+constexpr double DRAWING_SHEET_WORLD_UNIT( 1.0 / PL_IU_PER_MM / 25.4 );
+constexpr double GBR_WORLD_UNIT( 1.0 / GERB_IU_PER_MM / 25.4 );
 
 
 // Allowed error to approximate an arg by segments, in millimeters
@@ -149,4 +146,4 @@ constexpr double ARC_HIGH_DEF_MM = 0.005;
 constexpr int ARC_LOW_DEF = pcbIUScale.mmToIU( ARC_LOW_DEF_MM );
 constexpr int ARC_HIGH_DEF = pcbIUScale.mmToIU( ARC_HIGH_DEF_MM );
 
-#endif   // _BASE_UNITS_H_
+#endif // _BASE_UNITS_H_

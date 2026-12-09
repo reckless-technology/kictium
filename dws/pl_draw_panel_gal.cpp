@@ -76,7 +76,7 @@ PL_DRAW_PANEL_GAL::~PL_DRAW_PANEL_GAL()
 }
 
 
-void PL_DRAW_PANEL_GAL::GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame [[maybe_unused]],
+void PL_DRAW_PANEL_GAL::GetMsgPanelInfo( EDA_DRAW_FRAME*              aFrame [[maybe_unused]],
                                          std::vector<MSG_PANEL_ITEM>& aList [[maybe_unused]] )
 {
 }
@@ -107,7 +107,7 @@ void PL_DRAW_PANEL_GAL::DisplayDrawingSheet()
     // Build and add a DS_DRAW_ITEM_PAGE to show the page limits and the corner position
     // of the selected corner for coord origin of new items
     // Not also this item has no peer in DS_DATA_MODEL list.
-    const int penWidth = 0;     // This value is to use the default thickness line
+    const int        penWidth = 0; // This value is to use the default thickness line
     constexpr double markerSize = drawSheetIUScale.mmToIU( 5 );
     m_pageDrawItem = std::make_unique<DS_DRAW_ITEM_PAGE>( penWidth, markerSize );
     m_view->Add( m_pageDrawItem.get() );
@@ -120,7 +120,7 @@ void PL_DRAW_PANEL_GAL::DisplayDrawingSheet()
     // (Note: no need to have a large working area: nothing can be drawn outside th page size).
     double size_x = m_edaFrame->GetPageSizeIU().x;
     double size_y = m_edaFrame->GetPageSizeIU().y;
-    BOX2D boundary( VECTOR2D( -size_x/4 , -size_y/4 ), VECTOR2D( size_x * 1.5, size_y * 1.5) );
+    BOX2D  boundary( VECTOR2D( -size_x / 4, -size_y / 4 ), VECTOR2D( size_x * 1.5, size_y * 1.5 ) );
     m_view->SetBoundary( boundary );
 
     m_pageDrawItem->SetPageSize( m_edaFrame->GetPageSizeIU() );
@@ -167,4 +167,3 @@ void PL_DRAW_PANEL_GAL::SetTopLayer( int aLayer )
 
     m_view->UpdateAllLayersOrder();
 }
-

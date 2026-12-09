@@ -77,7 +77,8 @@ bool findMatch( wxArrayString& aList, const wxString& aValue, int& aIdx )
             if( localeDecimalSeparator == ',' )
                 val_str.Replace( '.', ',' );
 
-            val_str.ToDouble( &val );;
+            val_str.ToDouble( &val );
+            ;
 
             if( curr_value == val )
             {

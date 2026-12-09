@@ -34,7 +34,7 @@
 
 class wxWindow;
 
-#include <wx/msgdlg.h>      // for xxMessageDialog
+#include <wx/msgdlg.h> // for xxMessageDialog
 
 // On Windows, to have the best dark mode experience we need to sub in the generic dialogs
 // as wx can't retheme the native dialogs
@@ -84,8 +84,7 @@ KICOMMON_API int GetLastUnsavedChangesResponse();
  *                      written back to the bool.
  * @return wxID_YES, wxID_CANCEL, wxID_NO.
  */
-KICOMMON_API int UnsavedChangesDialog( wxWindow* aParent, const wxString& aMessage,
-                                       bool* aApplyToAll );
+KICOMMON_API int UnsavedChangesDialog( wxWindow* aParent, const wxString& aMessage, bool* aApplyToAll );
 
 KICOMMON_API int UnsavedChangesDialog( wxWindow* aParent, const wxString& aMessage );
 
@@ -147,13 +146,10 @@ KICOMMON_API bool IsOK( wxWindow* aParent, const wxString& aMessage );
  *
  * @return wxID_OK or wxID_CANCEL depending on the button the user selected.
  */
-KICOMMON_API int OKOrCancelDialog( wxWindow* aParent, const wxString& aWarning,
-                                   const wxString& aMessage,
+KICOMMON_API int OKOrCancelDialog( wxWindow* aParent, const wxString& aWarning, const wxString& aMessage,
                                    const wxString& aDetailedMessage = wxEmptyString,
                                    const wxString& aOKLabel = wxEmptyString,
-                                   const wxString& aCancelLabel = wxEmptyString,
-                                   bool* aApplyToAll = nullptr );
-
+                                   const wxString& aCancelLabel = wxEmptyString, bool* aApplyToAll = nullptr );
 
 
 /**
@@ -165,8 +161,7 @@ KICOMMON_API int OKOrCancelDialog( wxWindow* aParent, const wxString& aWarning,
  * @param aOptions is a vector of possible options.
  * @return Index of the selected option or -1 when the dialog has been canceled.
  */
-KICOMMON_API int SelectSingleOption( wxWindow* aParent, const wxString& aTitle,
-                                     const wxString& aMessage,
+KICOMMON_API int SelectSingleOption( wxWindow* aParent, const wxString& aTitle, const wxString& aMessage,
                                      const wxArrayString& aOptions );
 
 #endif /* __INCLUDE__CONFIRM_H__ */

@@ -55,8 +55,8 @@ public:
 
     virtual bool IsModified() const = 0;
 
-    bool IsPreview() const          { return m_preview; }
-    void SetPreview( bool aPreview ){ m_preview = aPreview; }
+    bool IsPreview() const { return m_preview; }
+    void SetPreview( bool aPreview ) { m_preview = aPreview; }
 
     UNDO_REDO_CONTAINER& UndoList() { return *m_undo; }
     UNDO_REDO_CONTAINER& RedoList() { return *m_redo; }

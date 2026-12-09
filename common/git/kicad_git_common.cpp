@@ -817,9 +817,9 @@ std::vector<wxString> KIGIT_COMMON::GetProjectDirs()
 
     std::vector<wxString> projDirs;
 
-    git_oid oid;
+    git_oid     oid;
     git_commit* commit;
-    git_tree *tree;
+    git_tree*   tree;
 
     if( git_reference_name_to_id( &oid, m_repo, "HEAD" ) != GIT_OK )
     {
@@ -1877,25 +1877,24 @@ bool KIGIT_COMMON::HasPushAndPullRemote() const
     // Prefer the upstream remote configured for the current branch.  Fall back to
     // "origin" and then to any remote that exposes a fetch URL so that repos
     // cloned with non-default remote names also enable push/pull operations.
-    auto checkRemote =
-            [this]( const char* aName ) -> bool
-            {
-                git_remote* remote = nullptr;
+    auto checkRemote = [this]( const char* aName ) -> bool
+    {
+        git_remote* remote = nullptr;
 
-                if( git_remote_lookup( &remote, m_repo, aName ) != GIT_OK )
-                    return false;
+        if( git_remote_lookup( &remote, m_repo, aName ) != GIT_OK )
+            return false;
 
-                KIGIT::GitRemotePtr remotePtr( remote );
+        KIGIT::GitRemotePtr remotePtr( remote );
 
-                const char* fetch_url = git_remote_url( remote );
-                const char* push_url = git_remote_pushurl( remote );
+        const char* fetch_url = git_remote_url( remote );
+        const char* push_url = git_remote_pushurl( remote );
 
-                // libgit2 defaults to the fetch URL for pushing when no push URL is set
-                if( !push_url )
-                    push_url = fetch_url;
+        // libgit2 defaults to the fetch URL for pushing when no push URL is set
+        if( !push_url )
+            push_url = fetch_url;
 
-                return fetch_url && push_url;
-            };
+        return fetch_url && push_url;
+    };
 
     std::string preferred = GetRemoteNameOrDefault().utf8_string();
 
@@ -2009,7 +2008,7 @@ wxString KIGIT_COMMON::GetRemotename() const
         return wxEmptyString;
 
 
-    wxString retval;
+    wxString       retval;
     git_reference* head = nullptr;
 
     // An unborn HEAD has no branch to track, but the remote still exists
@@ -2489,8 +2488,8 @@ void KIGIT_COMMON::updateConnectionTypeUnlocked()
 
 // libgit2 marks at most one entry to merge, the branch the current one tracks, so the name is
 // not needed to tell them apart. FetchHeadMarksAtMostOneBranchToMerge holds that to account.
-extern "C" int fetchhead_foreach_cb( const char*, const char*,
-                                     const git_oid* aOID, unsigned int aIsMerge, void* aPayload )
+extern "C" int fetchhead_foreach_cb( const char*, const char*, const git_oid* aOID, unsigned int aIsMerge,
+                                     void* aPayload )
 {
     if( aIsMerge )
         git_oid_cpy( (git_oid*) aPayload, aOID );
@@ -2611,8 +2610,7 @@ std::vector<wxString> CompareBranchRefs( git_repository* aRepo )
 }
 
 
-void CollectDiffDeltas( git_diff*                                           aDiff,
-                        const std::function<void( const git_diff_delta& )>& aCallback )
+void CollectDiffDeltas( git_diff* aDiff, const std::function<void( const git_diff_delta& )>& aCallback )
 {
     if( !aDiff )
         return;

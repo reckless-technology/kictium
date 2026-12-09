@@ -94,17 +94,11 @@ void WIDGET_SAVE_RESTORE::ReadConfigFromControls()
     {
         switch( ctrl.m_type )
         {
-        case WIDGET_CTRL_TYPE_T::CHECKBOX:
-            *ctrl.m_dest.m_bool = ctrl.m_control.m_checkbox->GetValue();
-            break;
+        case WIDGET_CTRL_TYPE_T::CHECKBOX: *ctrl.m_dest.m_bool = ctrl.m_control.m_checkbox->GetValue(); break;
 
-        case WIDGET_CTRL_TYPE_T::RADIOBUTTON:
-            *ctrl.m_dest.m_bool = ctrl.m_control.m_radiobutton->GetValue();
-            break;
+        case WIDGET_CTRL_TYPE_T::RADIOBUTTON: *ctrl.m_dest.m_bool = ctrl.m_control.m_radiobutton->GetValue(); break;
 
-        case WIDGET_CTRL_TYPE_T::TEXT:
-            *ctrl.m_dest.m_str = ctrl.m_control.m_textctrl->GetValue();
-            break;
+        case WIDGET_CTRL_TYPE_T::TEXT: *ctrl.m_dest.m_str = ctrl.m_control.m_textctrl->GetValue(); break;
 
         case WIDGET_CTRL_TYPE_T::TEXT_INTEGER:
             ctrl.m_control.m_textctrl->GetValue().ToLong( ctrl.m_dest.m_long );
@@ -114,25 +108,17 @@ void WIDGET_SAVE_RESTORE::ReadConfigFromControls()
             ctrl.m_control.m_textctrl->GetValue().ToDouble( ctrl.m_dest.m_double );
             break;
 
-        case WIDGET_CTRL_TYPE_T::UNIT_BINDER:
-            *ctrl.m_dest.m_long = ctrl.m_control.m_unit_binder->GetValue();
-            break;
+        case WIDGET_CTRL_TYPE_T::UNIT_BINDER: *ctrl.m_dest.m_long = ctrl.m_control.m_unit_binder->GetValue(); break;
 
         case WIDGET_CTRL_TYPE_T::UNIT_BINDER_ANGLE:
             *ctrl.m_dest.m_angle = ctrl.m_control.m_unit_binder->GetAngleValue();
             break;
 
-        case WIDGET_CTRL_TYPE_T::CHOICE:
-            *ctrl.m_dest.m_long = ctrl.m_control.m_choice->GetSelection();
-            break;
+        case WIDGET_CTRL_TYPE_T::CHOICE: *ctrl.m_dest.m_long = ctrl.m_control.m_choice->GetSelection(); break;
 
-        case WIDGET_CTRL_TYPE_T::RADIOBOX:
-            *ctrl.m_dest.m_long = ctrl.m_control.m_radiobox->GetSelection();
-            break;
+        case WIDGET_CTRL_TYPE_T::RADIOBOX: *ctrl.m_dest.m_long = ctrl.m_control.m_radiobox->GetSelection(); break;
 
-        case WIDGET_CTRL_TYPE_T::TAB:
-            *ctrl.m_dest.m_long = ctrl.m_control.m_notebook->GetSelection();
-            break;
+        case WIDGET_CTRL_TYPE_T::TAB: *ctrl.m_dest.m_long = ctrl.m_control.m_notebook->GetSelection(); break;
         }
     }
 
@@ -149,17 +135,11 @@ void WIDGET_SAVE_RESTORE::RestoreConfigToControls()
     {
         switch( ctrl.m_type )
         {
-        case WIDGET_CTRL_TYPE_T::CHECKBOX:
-            ctrl.m_control.m_checkbox->SetValue( *ctrl.m_dest.m_bool );
-            break;
+        case WIDGET_CTRL_TYPE_T::CHECKBOX: ctrl.m_control.m_checkbox->SetValue( *ctrl.m_dest.m_bool ); break;
 
-        case WIDGET_CTRL_TYPE_T::RADIOBUTTON:
-            ctrl.m_control.m_radiobutton->SetValue( *ctrl.m_dest.m_bool );
-            break;
+        case WIDGET_CTRL_TYPE_T::RADIOBUTTON: ctrl.m_control.m_radiobutton->SetValue( *ctrl.m_dest.m_bool ); break;
 
-        case WIDGET_CTRL_TYPE_T::TEXT:
-            ctrl.m_control.m_textctrl->SetValue( *ctrl.m_dest.m_str );
-            break;
+        case WIDGET_CTRL_TYPE_T::TEXT: ctrl.m_control.m_textctrl->SetValue( *ctrl.m_dest.m_str ); break;
 
         case WIDGET_CTRL_TYPE_T::TEXT_INTEGER:
             ctrl.m_control.m_textctrl->SetValue( wxString::Format( "%ld", *ctrl.m_dest.m_long ) );
@@ -169,25 +149,17 @@ void WIDGET_SAVE_RESTORE::RestoreConfigToControls()
             ctrl.m_control.m_textctrl->SetValue( wxString::Format( "%f", *ctrl.m_dest.m_double ) );
             break;
 
-        case WIDGET_CTRL_TYPE_T::UNIT_BINDER:
-            ctrl.m_control.m_unit_binder->SetValue( *ctrl.m_dest.m_long );
-            break;
+        case WIDGET_CTRL_TYPE_T::UNIT_BINDER: ctrl.m_control.m_unit_binder->SetValue( *ctrl.m_dest.m_long ); break;
 
         case WIDGET_CTRL_TYPE_T::UNIT_BINDER_ANGLE:
             ctrl.m_control.m_unit_binder->SetAngleValue( *ctrl.m_dest.m_angle );
             break;
 
-        case WIDGET_CTRL_TYPE_T::CHOICE:
-            ctrl.m_control.m_choice->SetSelection( *ctrl.m_dest.m_long );
-            break;
+        case WIDGET_CTRL_TYPE_T::CHOICE: ctrl.m_control.m_choice->SetSelection( *ctrl.m_dest.m_long ); break;
 
-        case WIDGET_CTRL_TYPE_T::RADIOBOX:
-            ctrl.m_control.m_radiobox->SetSelection( *ctrl.m_dest.m_long );
-            break;
+        case WIDGET_CTRL_TYPE_T::RADIOBOX: ctrl.m_control.m_radiobox->SetSelection( *ctrl.m_dest.m_long ); break;
 
-        case WIDGET_CTRL_TYPE_T::TAB:
-            ctrl.m_control.m_notebook->SetSelection( *ctrl.m_dest.m_long );
-            break;
+        case WIDGET_CTRL_TYPE_T::TAB: ctrl.m_control.m_notebook->SetSelection( *ctrl.m_dest.m_long ); break;
         }
     }
 }

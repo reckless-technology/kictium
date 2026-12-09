@@ -26,27 +26,27 @@
 
 @implementation KiCadMetalView
 
-- (CALayer*) makeBackingLayer
+- (CALayer*)makeBackingLayer
 {
     CAMetalLayer* layer = [CAMetalLayer layer];
-    layer.pixelFormat     = MTLPixelFormatBGRA8Unorm;
+    layer.pixelFormat = MTLPixelFormatBGRA8Unorm;
     layer.framebufferOnly = NO;
-    layer.opaque          = YES;
+    layer.opaque = YES;
 
     return layer;
 }
 
-- (BOOL) wantsUpdateLayer
+- (BOOL)wantsUpdateLayer
 {
     return YES;
 }
 
-- (void) updateLayer
+- (void)updateLayer
 {
     // Metal presents from the render thread instead of AppKit's display cycle.
 }
 
-- (NSView*) hitTest:(NSPoint)aPoint
+- (NSView*)hitTest:(NSPoint)aPoint
 {
     // Keep the host view transparent to wxWidgets canvas input.
     return nil;
@@ -54,19 +54,19 @@
 
 // A Metal layer without a colour space is shown as sRGB but the OpenGL canvas uses the window's,
 // so match the window to keep colours identical on both canvases.
-- (void) followWindowColorSpace
+- (void)followWindowColorSpace
 {
     if( [self.layer isKindOfClass:[CAMetalLayer class]] && self.window )
         ( (CAMetalLayer*) self.layer ).colorspace = self.window.colorSpace.CGColorSpace;
 }
 
-- (void) viewDidMoveToWindow
+- (void)viewDidMoveToWindow
 {
     [super viewDidMoveToWindow];
     [self followWindowColorSpace];
 }
 
-- (void) viewDidChangeBackingProperties
+- (void)viewDidChangeBackingProperties
 {
     [super viewDidChangeBackingProperties];
 
@@ -84,7 +84,7 @@ RHI_METAL_HOST_VIEW RhiMetalAttachHostView( void* aCanvasView )
     if( !aCanvasView || ![NSThread isMainThread] )
         return {};
 
-    NSView* canvasView = (__bridge NSView*) aCanvasView;
+    NSView*         canvasView = (__bridge NSView*) aCanvasView;
     KiCadMetalView* view = [[KiCadMetalView alloc] initWithFrame:canvasView.bounds];
     view.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
     [view setWantsLayer:YES];

@@ -71,9 +71,8 @@ static std::string extractConnectorPinNumber( const std::string& aRef )
     if( sepPos == std::string::npos )
         sepPos = aRef.rfind( '.' );
 
-    if( sepPos != std::string::npos
-            && sepPos + 1 < aRef.size()
-            && std::isdigit( static_cast<unsigned char>( aRef[sepPos + 1] ) ) )
+    if( sepPos != std::string::npos && sepPos + 1 < aRef.size()
+        && std::isdigit( static_cast<unsigned char>( aRef[sepPos + 1] ) ) )
     {
         return aRef.substr( sepPos + 1 );
     }
@@ -94,9 +93,8 @@ static std::string extractConnectorBaseRef( const std::string& aRef )
     if( sepPos == std::string::npos )
         sepPos = aRef.rfind( '.' );
 
-    if( sepPos != std::string::npos
-            && sepPos + 1 < aRef.size()
-            && std::isdigit( static_cast<unsigned char>( aRef[sepPos + 1] ) ) )
+    if( sepPos != std::string::npos && sepPos + 1 < aRef.size()
+        && std::isdigit( static_cast<unsigned char>( aRef[sepPos + 1] ) ) )
     {
         return aRef.substr( 0, sepPos );
     }
@@ -116,9 +114,8 @@ static std::string stripGateSuffix( const std::string& aRef )
     if( sepPos == std::string::npos )
         sepPos = aRef.rfind( '.' );
 
-    if( sepPos != std::string::npos
-            && sepPos + 1 < aRef.size()
-            && std::isalpha( static_cast<unsigned char>( aRef[sepPos + 1] ) ) )
+    if( sepPos != std::string::npos && sepPos + 1 < aRef.size()
+        && std::isalpha( static_cast<unsigned char>( aRef[sepPos + 1] ) ) )
     {
         return aRef.substr( 0, sepPos );
     }
@@ -646,9 +643,8 @@ SCH_SHEET* SCH_IO_PADS::LoadSchematicFile( const wxString& aFileName, SCHEMATIC*
                         {
                             std::string cacheKey = ptDef.name + ":conn:" + baseRef;
 
-                            libSymbol = symbolBuilder.GetOrCreateMultiUnitConnectorSymbol( ptDef, *symDef,
-                                                                                           groupIt->second.pinNumbers,
-                                                                                           cacheKey );
+                            libSymbol = symbolBuilder.GetOrCreateMultiUnitConnectorSymbol(
+                                    ptDef, *symDef, groupIt->second.pinNumbers, cacheKey );
                             libItemName = ptDef.name + "_" + baseRef;
                             isConnector = true;
                             isMultiGate = true;
@@ -1098,7 +1094,7 @@ SCH_SHEET* SCH_IO_PADS::LoadSchematicFile( const wxString& aFileName, SCHEMATIC*
                                                     pageHeightIU - schIUScale.MilsToIU( KiROUND( vtx.y ) ) );
 
                         // Compute label orientation from adjacent vertex
-                        size_t                  lastIdx = wire.vertices.size() - 1;
+                        size_t                 lastIdx = wire.vertices.size() - 1;
                         const PADS_SCH::POINT& adj = wire.vertices[lastIdx - 1];
                         VECTOR2I               adjPos( schIUScale.MilsToIU( KiROUND( adj.x ) ),
                                                        pageHeightIU - schIUScale.MilsToIU( KiROUND( adj.y ) ) );

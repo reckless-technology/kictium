@@ -528,7 +528,7 @@ static std::vector<CANONICAL_SEMANTIC_RECORD> normalizeBinaryModel( const PADS_S
                                             [&]( const MODEL_SHEET& aCandidate )
                                             {
                                                return aCandidate.id == aSheet.id;
-                                           } );
+                                            } );
         auto& record =
                 add( aKind, sheet == aModel.sheets.end() ? -1 : static_cast<int>( sheet->index ), std::move( aKey ) );
         record.properties["owner_sheet"] = sheet == aModel.sheets.end()
@@ -628,7 +628,7 @@ static std::vector<CANONICAL_SEMANTIC_RECORD> normalizeBinaryModel( const PADS_S
                                                      [&]( const MODEL_SYMBOL_DEFINITION& aDefinition )
                                                      {
                                                         return aDefinition.id == g.definition.id;
-                                                    } );
+                                                     } );
             r.properties["definition"] = definition == aModel.definitions.end()
                                                  ? unknownEnum( g.definition.id.Value() )
                                                  : CANONICAL_PROPERTY{ definition->name.text.ToStdString() };
@@ -871,7 +871,7 @@ static std::vector<CANONICAL_SEMANTIC_RECORD> normalizeAsciiModel( const PADS_SC
                                             [&]( const PADS_SCH::SHEET_HEADER& aCandidate )
                                             {
                                                return aCandidate.sheet_num - 1 == aSheet;
-                                           } );
+                                            } );
         auto& record = add( aKind, aSheet, std::move( aKey ) );
         record.properties["owner_sheet"] =
                 sheet == aParser.GetSheetHeaders().end()
@@ -1753,9 +1753,9 @@ BOOST_AUTO_TEST_CASE( TextOptionMatrix )
     };
 
     // Measured from the PADS render of this fixture; vertical LEFT is top and RIGHT is bottom
-    constexpr MODEL_JUSTIFICATION L = MODEL_JUSTIFICATION::LEFT;
-    constexpr MODEL_JUSTIFICATION C = MODEL_JUSTIFICATION::CENTER;
-    constexpr MODEL_JUSTIFICATION R = MODEL_JUSTIFICATION::RIGHT;
+    constexpr MODEL_JUSTIFICATION             L = MODEL_JUSTIFICATION::LEFT;
+    constexpr MODEL_JUSTIFICATION             C = MODEL_JUSTIFICATION::CENTER;
+    constexpr MODEL_JUSTIFICATION             R = MODEL_JUSTIFICATION::RIGHT;
     const std::array<MODEL_JUSTIFICATION, 16> horizontal = { L, R, L, R, C, C, C, C, L, R, L, R, C, C, C, C };
     const std::array<MODEL_JUSTIFICATION, 16> vertical = { R, R, L, L, R, R, L, L, C, C, C, C, C, C, C, C };
 
@@ -1807,11 +1807,11 @@ BOOST_AUTO_TEST_CASE( VisibilityAndUnderlineOptionMatrix )
     for( uint8_t flags = 0; flags < 32; ++flags )
     {
         const wxString reference = wxString::Format( wxS( "R%u" ), flags + 1 );
-        auto placement = std::ranges::find( model.placements, reference,
-                                            []( const MODEL_PLACEMENT& aPlacement )
-                                            {
+        auto           placement = std::ranges::find( model.placements, reference,
+                                                      []( const MODEL_PLACEMENT& aPlacement )
+                                                      {
                                                 return aPlacement.reference.text;
-                                            } );
+                                                      } );
         BOOST_REQUIRE_MESSAGE( placement != model.placements.end(), reference );
         BOOST_CHECK_EQUAL( placement->itemVisibilityFlags, flags );
         BOOST_CHECK_EQUAL( placement->referenceVisible, ( flags & 0x01 ) == 0 );
@@ -2658,7 +2658,7 @@ BOOST_AUTO_TEST_CASE( HandbuiltBusAdapterParity )
                                                                          []( const CANONICAL_SEMANTIC_RECORD& aRecord )
                                                                          {
                                            return aRecord.kind == CANONICAL_KIND::BUS_ENTRY;
-                                       } );
+                                                                         } );
     BOOST_REQUIRE( entry != records.end() );
     BOOST_CHECK( entry->properties.at( "member_net" ).value == CANONICAL_VALUE( std::string( "DATA0" ) ) );
     auto busRecord = std::ranges::find_if( records,
@@ -2788,7 +2788,7 @@ BOOST_AUTO_TEST_CASE( GatePinMappingsUseSemanticPinIdentity )
                                                []( const CANONICAL_SEMANTIC_RECORD& aRecord )
                                                {
                                              return aRecord.kind == CANONICAL_KIND::GATE_PIN_MAPPING;
-                                         } );
+                                               } );
     BOOST_REQUIRE( mapping != records.end() );
     BOOST_CHECK( mapping->properties.at( "pin_number" ).value == CANONICAL_VALUE( std::string( "A1" ) ) );
     BOOST_CHECK( mapping->properties.at( "pin_name" ).value == CANONICAL_VALUE( std::string( "CLK" ) ) );
@@ -2871,15 +2871,14 @@ BOOST_AUTO_TEST_CASE( SymbolPrimitives )
 
 BOOST_AUTO_TEST_CASE( TerminalOffsetPresentation )
 {
-    PADS_SCH_BINARY_PARSER parser;
-    std::vector<uint8_t>   fixture = loadBinaryFixture( "pin_styles.sch" );
-    PADS_SCH_MODEL         baseline = parser.Parse( fixture, wxS( "pin_styles.sch" ) );
-    const MODEL_PIN_DEFINITION& baselinePin =
-            itemNamed( baseline.definitions, wxS( "BATCHB_PIN_STYLES" ) ).pins[0];
-    const size_t visibilityOffset = baselinePin.source.absoluteOffset + 24;
+    PADS_SCH_BINARY_PARSER      parser;
+    std::vector<uint8_t>        fixture = loadBinaryFixture( "pin_styles.sch" );
+    PADS_SCH_MODEL              baseline = parser.Parse( fixture, wxS( "pin_styles.sch" ) );
+    const MODEL_PIN_DEFINITION& baselinePin = itemNamed( baseline.definitions, wxS( "BATCHB_PIN_STYLES" ) ).pins[0];
+    const size_t                visibilityOffset = baselinePin.source.absoluteOffset + 24;
 
     writeU16( fixture, visibilityOffset, 0x8040 );
-    PADS_SCH_MODEL visibilityOnly = parser.Parse( fixture, wxS( "terminal-visibility-only.sch" ) );
+    PADS_SCH_MODEL              visibilityOnly = parser.Parse( fixture, wxS( "terminal-visibility-only.sch" ) );
     const MODEL_PIN_DEFINITION& visibilityOnlyPin =
             itemNamed( visibilityOnly.definitions, wxS( "BATCHB_PIN_STYLES" ) ).pins[0];
 
@@ -2890,12 +2889,11 @@ BOOST_AUTO_TEST_CASE( TerminalOffsetPresentation )
                                            return aDiagnostic.message.Contains(
                                                           wxS( "terminal number-offset presentation" ) )
                                                   && aDiagnostic.source.controller == 8
-                                                  && aDiagnostic.source.recordIndex
-                                                             == baselinePin.source.recordIndex;
+                                                  && aDiagnostic.source.recordIndex == baselinePin.source.recordIndex;
                                        } ) );
 
     writeU16( fixture, visibilityOffset, 0x0D40 );
-    PADS_SCH_MODEL pairedPresentation = parser.Parse( fixture, wxS( "terminal-presentation-0d.sch" ) );
+    PADS_SCH_MODEL              pairedPresentation = parser.Parse( fixture, wxS( "terminal-presentation-0d.sch" ) );
     const MODEL_PIN_DEFINITION& pairedPin =
             itemNamed( pairedPresentation.definitions, wxS( "BATCHB_PIN_STYLES" ) ).pins[0];
 
@@ -2904,17 +2902,15 @@ BOOST_AUTO_TEST_CASE( TerminalOffsetPresentation )
     BOOST_CHECK_EQUAL( pairedPin.nameOffsetJustification, 2 );
     BOOST_CHECK_EQUAL( pairedPin.numberOffsetAngle, 0 );
     BOOST_CHECK_EQUAL( pairedPin.numberOffsetJustification, 8 );
-    BOOST_CHECK( std::ranges::none_of( pairedPresentation.diagnostics,
-                                       [&]( const PARSER_DIAGNOSTIC& aDiagnostic )
-                                       {
-                                           return ( aDiagnostic.message.Contains(
-                                                            wxS( "terminal name-offset presentation" ) )
-                                                    || aDiagnostic.message.Contains(
-                                                            wxS( "terminal number-offset presentation" ) ) )
-                                                  && aDiagnostic.source.controller == 8
-                                                  && aDiagnostic.source.recordIndex
-                                                             == baselinePin.source.recordIndex;
-                                       } ) );
+    BOOST_CHECK( std::ranges::none_of(
+            pairedPresentation.diagnostics,
+            [&]( const PARSER_DIAGNOSTIC& aDiagnostic )
+            {
+                return ( aDiagnostic.message.Contains( wxS( "terminal name-offset presentation" ) )
+                         || aDiagnostic.message.Contains( wxS( "terminal number-offset presentation" ) ) )
+                       && aDiagnostic.source.controller == 8
+                       && aDiagnostic.source.recordIndex == baselinePin.source.recordIndex;
+            } ) );
 }
 
 
@@ -3077,11 +3073,11 @@ BOOST_AUTO_TEST_CASE( PlacementTransforms )
     BOOST_REQUIRE_EQUAL( model.placements.size(), 5 );
 
     const std::array<wxString, 5>     references = { wxS( "R1" ), wxS( "R2" ), wxS( "R3" ), wxS( "R4" ), wxS( "R5" ) };
-    const std::array<SOURCE_POINT, 5>             positions = { SOURCE_POINT{ .x = -4800, .y = 18200, .source = {} },
-                                                                SOURCE_POINT{ .x = -200, .y = 14800, .source = {} },
-                                                                SOURCE_POINT{ .x = 2200, .y = 14000, .source = {} },
-                                                                SOURCE_POINT{ .x = 3400, .y = 13000, .source = {} },
-                                                                SOURCE_POINT{ .x = 6000, .y = 10800, .source = {} } };
+    const std::array<SOURCE_POINT, 5> positions = { SOURCE_POINT{ .x = -4800, .y = 18200, .source = {} },
+                                                    SOURCE_POINT{ .x = -200, .y = 14800, .source = {} },
+                                                    SOURCE_POINT{ .x = 2200, .y = 14000, .source = {} },
+                                                    SOURCE_POINT{ .x = 3400, .y = 13000, .source = {} },
+                                                    SOURCE_POINT{ .x = 6000, .y = 10800, .source = {} } };
     const std::array<int, 5>          angles = { 0, 900, 0, 900, 900 };
     const std::array<bool, 5>         mirrored = { false, false, true, true, true };
     const std::array<uint16_t, 5>     mirrorFlags = { 0, 0, 3, 3, 2 };
@@ -3715,12 +3711,12 @@ BOOST_AUTO_TEST_CASE( PageGraphics )
     std::vector<uint8_t> unprovedLineStyle = loadBinaryFixture( "page_graphics.sch" );
     unprovedLineStyle[( *line )->graphic.source.absoluteOffset + 1] = 2;
     PADS_SCH_MODEL unprovedStyleModel = parser.Parse( unprovedLineStyle, wxS( "unproved-line-style.sch" ) );
-    auto unprovedStyleGraphic = std::ranges::find_if( unprovedStyleModel.graphics,
-                                                       [&]( const MODEL_PAGE_GRAPHIC& aGraphic )
-                                                       {
-                                                           return aGraphic.graphic.source.recordIndex
-                                                                  == ( *line )->graphic.source.recordIndex;
-                                                       } );
+    auto           unprovedStyleGraphic = std::ranges::find_if( unprovedStyleModel.graphics,
+                                                                [&]( const MODEL_PAGE_GRAPHIC& aGraphic )
+                                                                {
+                                                          return aGraphic.graphic.source.recordIndex
+                                                                 == ( *line )->graphic.source.recordIndex;
+                                                                } );
     BOOST_REQUIRE( unprovedStyleGraphic != unprovedStyleModel.graphics.end() );
     BOOST_CHECK( unprovedStyleGraphic->graphic.lineStyle == MODEL_LINE_STYLE::DEFAULT );
     BOOST_CHECK_EQUAL( std::ranges::count_if( unprovedStyleModel.diagnostics,
@@ -3774,7 +3770,7 @@ BOOST_AUTO_TEST_CASE( PageGraphics )
                                                           {
                                                     return aGraphic.graphic.source.controller == 4
                                                            && aGraphic.graphic.source.recordIndex == 81;
-                                                } );
+                                                          } );
     BOOST_REQUIRE( privateGraphic != preservedStroke.graphics.end() );
     BOOST_CHECK_EQUAL( privateGraphic->graphic.strokeWidth, 0 );
     auto rawStroke = std::ranges::find_if( privateGraphic->graphic.properties,
@@ -4387,7 +4383,7 @@ BOOST_AUTO_TEST_CASE( SymbolDefinitionSemanticSnapshot )
                                                                            []( const PADS_SCH::SYMBOL_DEF& aDefinition )
                                                                            {
                                                      return aDefinition.name == "BATCHB_PIN_STYLES";
-                                                 } );
+                                                                           } );
     BOOST_REQUIRE( asciiDefinition != asciiParser.GetSymbolDefs().end() );
     BOOST_CHECK_EQUAL( binaryDefinition.graphics.size(), asciiDefinition->graphics.size() );
     BOOST_CHECK_EQUAL( binaryDefinition.pins.size(), asciiDefinition->pins.size() );
@@ -4741,12 +4737,10 @@ BOOST_AUTO_TEST_CASE( SymbolDefinitionSemanticSnapshot )
 
 BOOST_AUTO_TEST_CASE( TerminalJustificationCodes )
 {
-    static constexpr std::array<const char*, 6> fixtures = { "terminal_justification_0_6",
-                                                             "terminal_justification_7_13",
-                                                             "terminal_justification_14_15",
-                                                             "terminal_justification_90_0_6",
-                                                             "terminal_justification_90_7_13",
-                                                             "terminal_justification_90_14_15" };
+    static constexpr std::array<const char*, 6> fixtures = {
+        "terminal_justification_0_6",    "terminal_justification_7_13",    "terminal_justification_14_15",
+        "terminal_justification_90_0_6", "terminal_justification_90_7_13", "terminal_justification_90_14_15"
+    };
 
     PADS_SCH_BINARY_PARSER binaryParser;
 

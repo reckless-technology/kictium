@@ -32,7 +32,7 @@
 /**
  * a Dialog to select/change/add a dielectric material from a material list
  */
-class DIALOG_DIELECTRIC_MATERIAL: public DIALOG_DIELECTRIC_MATERIAL_BASE
+class DIALOG_DIELECTRIC_MATERIAL : public DIALOG_DIELECTRIC_MATERIAL_BASE
 {
 public:
     DIALOG_DIELECTRIC_MATERIAL( wxWindow* aParent, DIELECTRIC_SUBSTRATE_LIST& aMaterialList );
@@ -48,10 +48,10 @@ private:
     bool TransferDataFromWindow() override;
     bool TransferDataToWindow() override;
 
-    void initMaterialList();    // Fills the dialog with available materials
+    void initMaterialList(); // Fills the dialog with available materials
 
     /// The list of available materials
     DIELECTRIC_SUBSTRATE_LIST& m_materialList;
 };
 
-#endif  // #ifndef DIALOG_DIELECTRIC_MANAGER_H
+#endif // #ifndef DIALOG_DIELECTRIC_MANAGER_H

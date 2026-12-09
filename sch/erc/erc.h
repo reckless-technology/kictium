@@ -59,7 +59,6 @@ struct MULTI_UNIT_GROUP;
 class ERC_TESTER
 {
 public:
-
     ERC_TESTER( SCHEMATIC* aSchematic, bool aShowAllErrors = false );
 
     /**
@@ -240,8 +239,8 @@ public:
      */
     int TestRefSuffixMismatch();
 
-    void RunTests( DS_PROXY_VIEW_ITEM* aDrawingSheet, SCH_EDIT_FRAME* aEditFrame,
-                   KIFACE* aCvPcb, PROJECT* aProject, PROGRESS_REPORTER* aProgressReporter );
+    void RunTests( DS_PROXY_VIEW_ITEM* aDrawingSheet, SCH_EDIT_FRAME* aEditFrame, KIFACE* aCvPcb, PROJECT* aProject,
+                   PROGRESS_REPORTER* aProgressReporter );
 
 private:
     std::vector<SCH_CONNECTIVITY::MULTI_UNIT_GROUP> multiUnitSources() const;
@@ -256,4 +255,4 @@ private:
 };
 
 
-#endif  // ERC_H
+#endif // ERC_H

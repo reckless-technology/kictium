@@ -46,35 +46,34 @@
 struct ExpandTextVarsFixture
 {
     // Simple resolver that maps VAR->value, X->5, Y->2
-    std::function<bool( wxString* )> resolver =
-            []( wxString* token ) -> bool
-            {
-                if( *token == wxT( "VAR" ) )
-                {
-                    *token = wxT( "value" );
-                    return true;
-                }
-                else if( *token == wxT( "X" ) )
-                {
-                    *token = wxT( "5" );
-                    return true;
-                }
-                else if( *token == wxT( "Y" ) )
-                {
-                    *token = wxT( "2" );
-                    return true;
-                }
+    std::function<bool( wxString* )> resolver = []( wxString* token ) -> bool
+    {
+        if( *token == wxT( "VAR" ) )
+        {
+            *token = wxT( "value" );
+            return true;
+        }
+        else if( *token == wxT( "X" ) )
+        {
+            *token = wxT( "5" );
+            return true;
+        }
+        else if( *token == wxT( "Y" ) )
+        {
+            *token = wxT( "2" );
+            return true;
+        }
 
-                return false;
-            };
+        return false;
+    };
 };
 
 BOOST_FIXTURE_TEST_SUITE( ExpandTextVarsTests, ExpandTextVarsFixture )
 
 BOOST_AUTO_TEST_CASE( AssertionsRemainAvailableOnlyDuringRuleChecks )
 {
-    for( const wxString& prefix : { wxString( "ERC_WARNING" ), wxString( "ERC_ERROR" ),
-                                    wxString( "DRC_WARNING" ), wxString( "DRC_ERROR" ) } )
+    for( const wxString& prefix :
+         { wxString( "ERC_WARNING" ), wxString( "ERC_ERROR" ), wxString( "DRC_WARNING" ), wxString( "DRC_ERROR" ) } )
     {
         const wxString assertion = "${" + prefix + " Check this item}";
         BOOST_CHECK_EQUAL( ExpandTextVars( assertion, &resolver, FOR_ERC_DRC ), assertion );
@@ -133,12 +132,10 @@ BOOST_AUTO_TEST_CASE( EscapedInsideMathExpression )
     wxString result = ExpandTextVars( wxT( "@{\\${X}+${Y}}" ), &resolver, INTERNAL );
 
     // The result should contain the escape marker
-    BOOST_CHECK_MESSAGE( result.Contains( wxT( "<<<ESC_DOLLAR:" ) ),
-                         "Expected escape marker in result" );
+    BOOST_CHECK_MESSAGE( result.Contains( wxT( "<<<ESC_DOLLAR:" ) ), "Expected escape marker in result" );
 
     // The result should also contain +2 (the expanded Y variable)
-    BOOST_CHECK_MESSAGE( result.Contains( wxT( "+2" ) ),
-                         "Expected '+2' (from ${Y} expansion) in result" );
+    BOOST_CHECK_MESSAGE( result.Contains( wxT( "+2" ) ), "Expected '+2' (from ${Y} expansion) in result" );
 
     // The result should be @{<<<ESC_DOLLAR:X}+2}
     BOOST_CHECK( result == wxT( "@{<<<ESC_DOLLAR:X}+2}" ) );
@@ -162,11 +159,10 @@ BOOST_AUTO_TEST_CASE( MultipleEscapedInMathExpression )
     wxString result = ExpandTextVars( wxT( "@{\\${A}+\\${B}+${Y}}" ), &resolver, INTERNAL );
 
     // Should have two escape markers and the expanded Y (2)
-    BOOST_CHECK_MESSAGE( result.Contains( wxT( "+2" ) ),
-                         "Expected '+2' (from ${Y} expansion) in: " + result );
+    BOOST_CHECK_MESSAGE( result.Contains( wxT( "+2" ) ), "Expected '+2' (from ${Y} expansion) in: " + result );
 
     // Count escape markers (should be 2)
-    int dollarCount = 0;
+    int    dollarCount = 0;
     size_t pos = 0;
 
     while( ( pos = result.find( wxT( "<<<ESC_DOLLAR:" ), pos ) ) != wxString::npos )
@@ -194,7 +190,7 @@ BOOST_AUTO_TEST_CASE( ConsecutiveEscaped )
     wxString result = ExpandTextVars( wxT( "\\${A}\\${B}" ), &resolver, INTERNAL );
 
     // Should have two escape markers
-    int dollarCount = 0;
+    int    dollarCount = 0;
     size_t pos = 0;
 
     while( ( pos = result.find( wxT( "<<<ESC_DOLLAR:" ), pos ) ) != wxString::npos )
@@ -297,10 +293,8 @@ BOOST_AUTO_TEST_CASE( BackslashPathSeparatorBeforeTextVar )
 
     // The variable should be expanded, not escaped
     BOOST_CHECK_MESSAGE( !result.Contains( wxT( "<<<ESC_DOLLAR:" ) ),
-                         "Text variable after backslash path separator should not be escaped. Got: "
-                                 + result );
-    BOOST_CHECK_MESSAGE( result.Contains( wxT( "RevA" ) ),
-                         "Expected resolved REVISION in path. Got: " + result );
+                         "Text variable after backslash path separator should not be escaped. Got: " + result );
+    BOOST_CHECK_MESSAGE( result.Contains( wxT( "RevA" ) ), "Expected resolved REVISION in path. Got: " + result );
 }
 
 
@@ -317,10 +311,8 @@ BOOST_AUTO_TEST_CASE( BackslashPathSeparatorBeforeMultipleTextVars )
     wxString path = wxT( "Output\\${COMMENT1}_${REVISION}_file.txt" );
     wxString result = job.ResolveOutputPath( path, false, nullptr );
 
-    BOOST_CHECK_MESSAGE( result.Contains( wxT( "DWG-001" ) ),
-                         "Expected COMMENT1 expanded in path. Got: " + result );
-    BOOST_CHECK_MESSAGE( result.Contains( wxT( "_B_" ) ),
-                         "Expected REVISION expanded in path. Got: " + result );
+    BOOST_CHECK_MESSAGE( result.Contains( wxT( "DWG-001" ) ), "Expected COMMENT1 expanded in path. Got: " + result );
+    BOOST_CHECK_MESSAGE( result.Contains( wxT( "_B_" ) ), "Expected REVISION expanded in path. Got: " + result );
 }
 
 
@@ -394,31 +386,26 @@ BOOST_AUTO_TEST_SUITE( TextVarExpressionEvaluatorConcurrency )
 
 BOOST_AUTO_TEST_CASE( ParallelResolveTextVarsWithMathExpressions )
 {
-    std::function<bool( wxString* )> resolver =
-            []( wxString* token ) -> bool
-            {
-                if( *token == wxT( "#" ) )
-                {
-                    *token = wxT( "3" );
-                    return true;
-                }
+    std::function<bool( wxString* )> resolver = []( wxString* token ) -> bool
+    {
+        if( *token == wxT( "#" ) )
+        {
+            *token = wxT( "3" );
+            return true;
+        }
 
-                if( *token == wxT( "ROW" ) )
-                {
-                    *token = wxT( "4" );
-                    return true;
-                }
+        if( *token == wxT( "ROW" ) )
+        {
+            *token = wxT( "4" );
+            return true;
+        }
 
-                return false;
-            };
+        return false;
+    };
 
     const std::vector<wxString> inputs = {
-        wxT( "Out@{(${#}-2)*8+0}" ),
-        wxT( "Net_@{${ROW}*2+1}" ),
-        wxT( "@{(2-2)*8+0}" ),
-        wxT( "${ROW}:@{${ROW}*${ROW}}" ),
-        wxT( "plain_label_no_expr" ),
-        wxT( "@{1+1}_@{2+2}_@{3+3}" ),
+        wxT( "Out@{(${#}-2)*8+0}" ),      wxT( "Net_@{${ROW}*2+1}" ),   wxT( "@{(2-2)*8+0}" ),
+        wxT( "${ROW}:@{${ROW}*${ROW}}" ), wxT( "plain_label_no_expr" ), wxT( "@{1+1}_@{2+2}_@{3+3}" ),
     };
 
     const unsigned int numThreads = std::max( 4u, std::thread::hardware_concurrency() );
@@ -534,8 +521,7 @@ BOOST_AUTO_TEST_CASE( LegacyVersionedVarStillResolvesToCurrentDir )
     // Set the current versioned var, which is what the fallback resolves to.
     KI_TEST::SCOPED_PROCESS_ENV_VAR scopedVersionedEnvVar( currentVersionedName, libPath );
 
-    wxString expanded =
-            ExpandEnvVarSubstitutions( wxS( "${KICAD5_FOOTPRINT_DIR}/conn_custom.pretty" ), nullptr );
+    wxString expanded = ExpandEnvVarSubstitutions( wxS( "${KICAD5_FOOTPRINT_DIR}/conn_custom.pretty" ), nullptr );
 
     // The missing fallback resolves to the current versioned footprint directory.
     BOOST_CHECK_EQUAL( expanded, libPath + wxS( "/conn_custom.pretty" ) );
@@ -556,8 +542,7 @@ BOOST_AUTO_TEST_CASE( DeprecatedUnversionedAliasStillResolves )
     KI_TEST::SCOPED_PROCESS_ENV_VAR scopedVersionedEnvVar( currentVersionedName, libPath );
 
     // A user-provided path that uses the deprecated alias.
-    wxString expanded =
-            ExpandEnvVarSubstitutions( wxS( "${KICAD_SYMBOL_DIR}/Device.kicad_sym" ), nullptr );
+    wxString expanded = ExpandEnvVarSubstitutions( wxS( "${KICAD_SYMBOL_DIR}/Device.kicad_sym" ), nullptr );
 
     // Should have resolved to the current versioned var's value.
     BOOST_CHECK_EQUAL( expanded, libPath + wxS( "/Device.kicad_sym" ) );

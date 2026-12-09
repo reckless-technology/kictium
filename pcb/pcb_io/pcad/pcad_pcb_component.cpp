@@ -28,7 +28,8 @@
 #include <wx/string.h>
 
 
-namespace PCAD2KICAD {
+namespace PCAD2KICAD
+{
 
 PCAD_PCB_COMPONENT::PCAD_PCB_COMPONENT( PCAD_CALLBACKS* aCallbacks, BOARD* aBoard ) :
         m_Uuid(),
@@ -36,15 +37,15 @@ PCAD_PCB_COMPONENT::PCAD_PCB_COMPONENT( PCAD_CALLBACKS* aCallbacks, BOARD* aBoar
         m_board( aBoard )
 {
     m_ObjType = wxT( '?' );
-    m_PCadLayer       = 0;
-    m_KiCadLayer      = F_Cu; // It *has* to be somewhere...
-    m_PositionX       = 0;
-    m_PositionY       = 0;
-    m_Rotation        = ANGLE_0;
+    m_PCadLayer = 0;
+    m_KiCadLayer = F_Cu; // It *has* to be somewhere...
+    m_PositionX = 0;
+    m_PositionY = 0;
+    m_Rotation = ANGLE_0;
     InitTTextValue( &m_Name );
-    m_Net             = wxEmptyString;
-    m_NetCode         = 0;
-    m_CompRef         = wxEmptyString;
+    m_Net = wxEmptyString;
+    m_NetCode = 0;
+    m_CompRef = wxEmptyString;
     m_PatGraphRefName = wxEmptyString;
 }
 

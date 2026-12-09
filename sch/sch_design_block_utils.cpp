@@ -41,8 +41,7 @@
 
 bool checkOverwriteDb( wxWindow* aFrame, wxString& libname, wxString& newName )
 {
-    wxString msg = wxString::Format( _( "Design block '%s' already exists in library '%s'." ),
-                                     newName.GetData(),
+    wxString msg = wxString::Format( _( "Design block '%s' already exists in library '%s'." ), newName.GetData(),
                                      libname.GetData() );
 
     if( OKOrCancelDialog( aFrame, _( "Confirmation" ), msg, _( "Overwrite existing design block?" ), _( "Overwrite" ) )
@@ -57,8 +56,8 @@ bool checkOverwriteDb( wxWindow* aFrame, wxString& libname, wxString& newName )
 
 bool checkOverwriteDbSchematic( wxWindow* aFrame, const LIB_ID& aLibId )
 {
-    wxString msg = wxString::Format( _( "Design block '%s' already has a schematic." ),
-                                     aLibId.GetUniStringLibItemName() );
+    wxString msg =
+            wxString::Format( _( "Design block '%s' already has a schematic." ), aLibId.GetUniStringLibItemName() );
 
     if( OKOrCancelDialog( aFrame, _( "Confirmation" ), msg, _( "Overwrite existing schematic?" ), _( "Overwrite" ) )
         != wxID_OK )
@@ -130,8 +129,8 @@ bool SCH_EDIT_FRAME::SaveSheetAsDesignBlock( const wxString& aLibraryName, SCH_S
 
     try
     {
-        success = Prj().DesignBlockLibs()->SaveDesignBlock( aLibraryName, &blk )
-                  == DESIGN_BLOCK_LIBRARY_ADAPTER::SAVE_OK;
+        success =
+                Prj().DesignBlockLibs()->SaveDesignBlock( aLibraryName, &blk ) == DESIGN_BLOCK_LIBRARY_ADAPTER::SAVE_OK;
     }
     catch( const IO_ERROR& ioe )
     {
@@ -323,11 +322,11 @@ bool SCH_EDIT_FRAME::SaveSelectionAsDesignBlock( const wxString& aLibraryName )
             tempScreen->Append( clonedGroup );
 
             clonedGroup->RunOnChildren(
-                                        [&]( EDA_ITEM* aItem )
-                                        {
-                                            tempScreen->Append( static_cast<SCH_ITEM*>( aItem ) );
-                                        },
-                                        RECURSE_MODE::RECURSE );
+                    [&]( EDA_ITEM* aItem )
+                    {
+                        tempScreen->Append( static_cast<SCH_ITEM*>( aItem ) );
+                    },
+                    RECURSE_MODE::RECURSE );
         }
         else if( item->Type() == SCH_SYMBOL_T )
         {
@@ -366,8 +365,8 @@ bool SCH_EDIT_FRAME::SaveSelectionAsDesignBlock( const wxString& aLibraryName )
 
     try
     {
-        success = Prj().DesignBlockLibs()->SaveDesignBlock( aLibraryName, &blk )
-                  == DESIGN_BLOCK_LIBRARY_ADAPTER::SAVE_OK;
+        success =
+                Prj().DesignBlockLibs()->SaveDesignBlock( aLibraryName, &blk ) == DESIGN_BLOCK_LIBRARY_ADAPTER::SAVE_OK;
     }
     catch( const IO_ERROR& ioe )
     {
@@ -547,16 +546,15 @@ bool SCH_EDIT_FRAME::UpdateDesignBlockFromSelection( const LIB_ID& aLibId )
     // Create a temporary screen
     SCH_SCREEN* tempScreen = new SCH_SCREEN( m_schematic );
 
-    auto cloneAndAdd =
-            [&] ( EDA_ITEM* aItem ) -> SCH_ITEM*
-            {
-                if( !aItem->IsSCH_ITEM() )
-                    return nullptr;
+    auto cloneAndAdd = [&]( EDA_ITEM* aItem ) -> SCH_ITEM*
+    {
+        if( !aItem->IsSCH_ITEM() )
+            return nullptr;
 
-                SCH_ITEM* copy = static_cast<SCH_ITEM*>( aItem->Clone() );
-                tempScreen->Append( static_cast<SCH_ITEM*>( copy ) );
-                return copy;
-            };
+        SCH_ITEM* copy = static_cast<SCH_ITEM*>( aItem->Clone() );
+        tempScreen->Append( static_cast<SCH_ITEM*>( copy ) );
+        return copy;
+    };
 
     // Copy the selected items to the temporary board
     for( EDA_ITEM* item : selection )

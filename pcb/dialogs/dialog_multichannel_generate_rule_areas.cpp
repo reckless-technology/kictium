@@ -25,7 +25,7 @@
 
 #include <tools/multichannel_tool.h>
 
-DIALOG_MULTICHANNEL_GENERATE_RULE_AREAS::DIALOG_MULTICHANNEL_GENERATE_RULE_AREAS( PCB_BASE_FRAME* aFrame,
+DIALOG_MULTICHANNEL_GENERATE_RULE_AREAS::DIALOG_MULTICHANNEL_GENERATE_RULE_AREAS( PCB_BASE_FRAME*    aFrame,
                                                                                   MULTICHANNEL_TOOL* aParentTool ) :
         DIALOG_MULTICHANNEL_GENERATE_RULE_AREAS_BASE( aFrame ),
         m_parentTool( aParentTool )
@@ -161,8 +161,8 @@ DIALOG_MULTICHANNEL_GENERATE_RULE_AREAS::DIALOG_MULTICHANNEL_GENERATE_RULE_AREAS
             m_componentClassGrid->SetCellValue( componentClassRowIdx, 1, ruleArea.m_componentClass );
             m_componentClassGrid->SetCellRenderer( componentClassRowIdx, 0, new wxGridCellBoolRenderer );
             m_componentClassGrid->SetCellEditor( componentClassRowIdx, 0, new wxGridCellBoolEditor );
-            m_componentClassGrid->SetCellValue( componentClassRowIdx, 0, ruleArea.m_generateEnabled ? wxT( "1" )
-                                                                                                    : wxT( "" ) );
+            m_componentClassGrid->SetCellValue( componentClassRowIdx, 0,
+                                                ruleArea.m_generateEnabled ? wxT( "1" ) : wxT( "" ) );
             componentClassRowIdx++;
         }
         else

@@ -43,74 +43,72 @@ FILE* KIPLATFORM::IO::SeqFOpen( const wxString& aPath, const wxString& aMode )
 }
 
 
-bool KIPLATFORM::IO::DuplicatePermissions(const wxString& sourceFilePath, const wxString& destFilePath)
+bool KIPLATFORM::IO::DuplicatePermissions( const wxString& sourceFilePath, const wxString& destFilePath )
 {
-    NSString *sourcePath = [NSString stringWithUTF8String:sourceFilePath.utf8_str()];
-    NSString *destPath = [NSString stringWithUTF8String:destFilePath.utf8_str()];
+    NSString* sourcePath = [NSString stringWithUTF8String:sourceFilePath.utf8_str()];
+    NSString* destPath = [NSString stringWithUTF8String:destFilePath.utf8_str()];
 
-    NSFileManager *fileManager = [NSFileManager defaultManager];
+    NSFileManager* fileManager = [NSFileManager defaultManager];
 
-    NSError *error;
-    NSDictionary *sourceAttributes = [fileManager attributesOfItemAtPath:sourcePath error:&error];
+    NSError*      error;
+    NSDictionary* sourceAttributes = [fileManager attributesOfItemAtPath:sourcePath error:&error];
 
     if( !sourceAttributes )
     {
-        NSLog(@"Error retrieving source file attributes: %@", error);
+        NSLog( @"Error retrieving source file attributes: %@", error );
         return false;
     }
 
-    NSNumber *permissions = sourceAttributes[NSFilePosixPermissions];
+    NSNumber* permissions = sourceAttributes[NSFilePosixPermissions];
 
-    if (permissions == nil)
+    if( permissions == nil )
     {
         return false;
     }
 
-    if ([fileManager setAttributes:@{NSFilePosixPermissions: permissions} ofItemAtPath:destPath error:&error])
+    if( [fileManager setAttributes:@{ NSFilePosixPermissions : permissions } ofItemAtPath:destPath error:&error] )
     {
         return true;
     }
     else
     {
-        NSLog(@"Error assigning permissions: %@", error);
+        NSLog( @"Error assigning permissions: %@", error );
         return false;
     }
 }
 
 bool KIPLATFORM::IO::MakeWriteable( const wxString& aFilePath )
 {
-    NSString *path = [NSString stringWithUTF8String:aFilePath.utf8_str()];
-    NSFileManager *fileManager = [NSFileManager defaultManager];
-    
-    NSError *error;
-    NSDictionary *attributes = [fileManager attributesOfItemAtPath:path error:&error];
-    
+    NSString*      path = [NSString stringWithUTF8String:aFilePath.utf8_str()];
+    NSFileManager* fileManager = [NSFileManager defaultManager];
+
+    NSError*      error;
+    NSDictionary* attributes = [fileManager attributesOfItemAtPath:path error:&error];
+
     if( !attributes )
     {
-        NSLog(@"Error retrieving file attributes: %@", error);
+        NSLog( @"Error retrieving file attributes: %@", error );
         return false;
     }
-    
-    NSNumber *permissions = attributes[NSFilePosixPermissions];
-    
+
+    NSNumber* permissions = attributes[NSFilePosixPermissions];
+
     if( permissions == nil )
     {
         return false;
     }
-    
+
     // Add user write permission (S_IWUSR = 0200)
     unsigned short currentPerms = [permissions unsignedShortValue];
     unsigned short newPerms = currentPerms | 0200;
-    
-    if( [fileManager setAttributes:@{NSFilePosixPermissions: @(newPerms)}
-                        ofItemAtPath:path
-                               error:&error] )
+
+    if( [fileManager setAttributes:@{NSFilePosixPermissions : @( newPerms )} ofItemAtPath:path error:&error] )
     {
         return true;
     }
     else
     {
-        NSLog(@"Error setting permissions: %@", error);
+        NSLog( @"Error setting permissions: %@", error );
         return false;
     }
 }
@@ -233,8 +231,7 @@ KIPLATFORM::IO::MAPPED_FILE::MAPPED_FILE( const wxString& aFileName )
 
     if( fd < 0 )
     {
-        throw std::runtime_error( std::string( "Cannot open file: " )
-                                  + aFileName.ToStdString() );
+        throw std::runtime_error( std::string( "Cannot open file: " ) + aFileName.ToStdString() );
     }
 
     struct stat st;
@@ -242,8 +239,7 @@ KIPLATFORM::IO::MAPPED_FILE::MAPPED_FILE( const wxString& aFileName )
     if( fstat( fd, &st ) != 0 )
     {
         close( fd );
-        throw std::runtime_error( std::string( "Cannot stat file: " )
-                                  + aFileName.ToStdString() );
+        throw std::runtime_error( std::string( "Cannot stat file: " ) + aFileName.ToStdString() );
     }
 
     m_size = static_cast<size_t>( st.st_size );

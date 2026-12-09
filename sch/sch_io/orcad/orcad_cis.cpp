@@ -37,7 +37,7 @@ std::string payload( const std::vector<char>& aData )
         THROW_IO_ERROR( wxS( "OrCAD CIS stream is missing its length" ) );
 
     ORCAD_STREAM stream( aData );
-    uint32_t length = stream.ReadU32();
+    uint32_t     length = stream.ReadU32();
 
     if( length != aData.size() - 4 )
         THROW_IO_ERROR( wxS( "OrCAD CIS stream length is invalid" ) );
@@ -50,7 +50,10 @@ std::vector<std::string> split( const std::string& aText, unsigned char aSeparat
 {
     std::vector<std::string> result;
     boost::split( result, aText,
-                  [aSeparator]( unsigned char aByte ) { return aByte == aSeparator; } );
+                  [aSeparator]( unsigned char aByte )
+                  {
+                      return aByte == aSeparator;
+                  } );
 
     return result;
 }

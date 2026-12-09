@@ -42,7 +42,7 @@ PAD* MakePad( FOOTPRINT* aFp, NETINFO_ITEM* aNet, const wxString& aNumber, const
     return pad;
 }
 
-}  // namespace
+} // namespace
 
 
 BOOST_AUTO_TEST_SUITE( NetChainTerminalPadStaleness )
@@ -72,7 +72,7 @@ BOOST_AUTO_TEST_CASE( ChainRemovalClearsTerminalPads )
     fp2->SetReference( wxS( "U2" ) );
     board->Add( fp2 );
 
-    PAD* pA = MakePad( fp1, n1, wxS( "1" ), VECTOR2I( 0,        0 ) );
+    PAD* pA = MakePad( fp1, n1, wxS( "1" ), VECTOR2I( 0, 0 ) );
     PAD* pB = MakePad( fp2, n2, wxS( "1" ), VECTOR2I( 10000000, 0 ) );
 
     n1->SetTerminalPad( 0, pA );
@@ -120,7 +120,7 @@ BOOST_AUTO_TEST_CASE( ChainRenameClearsStaleTerminalPads )
     fp2->SetReference( wxS( "U2" ) );
     board->Add( fp2 );
 
-    PAD* pA = MakePad( fp1, n1, wxS( "1" ), VECTOR2I( 0,        0 ) );
+    PAD* pA = MakePad( fp1, n1, wxS( "1" ), VECTOR2I( 0, 0 ) );
     PAD* pB = MakePad( fp2, n2, wxS( "1" ), VECTOR2I( 10000000, 0 ) );
 
     n1->SetTerminalPad( 0, pA );

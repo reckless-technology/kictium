@@ -39,9 +39,9 @@ void PL_EDITOR_FRAME::doReCreateMenuBar()
     // wxWidgets handles the Mac Application menu behind the scenes, but that means
     // we always have to start from scratch with a new wxMenuBar.
     wxMenuBar*  oldMenuBar = GetMenuBar();
-    WX_MENUBAR* menuBar    = new WX_MENUBAR();
+    WX_MENUBAR* menuBar = new WX_MENUBAR();
 
-    static ACTION_MENU* openRecentMenu;  // Open Recent submenu, static to remember this menu
+    static ACTION_MENU* openRecentMenu; // Open Recent submenu, static to remember this menu
     FILE_HISTORY&       recentFiles = GetFileHistory();
 
     // Create the menu if it does not exist. Adding a file to/from the history
@@ -151,11 +151,11 @@ void PL_EDITOR_FRAME::doReCreateMenuBar()
 
     //-- Menubar -----------------------------------------------------------
     //
-    menuBar->Append( fileMenu,        _( "&File" ) );
-    menuBar->Append( editMenu,        _( "&Edit" ) );
-    menuBar->Append( viewMenu,        _( "&View" ) );
-    menuBar->Append( placeMenu,       _( "&Place" ) );
-    menuBar->Append( inspectorMenu,   _( "&Inspect" ) );
+    menuBar->Append( fileMenu, _( "&File" ) );
+    menuBar->Append( editMenu, _( "&Edit" ) );
+    menuBar->Append( viewMenu, _( "&View" ) );
+    menuBar->Append( placeMenu, _( "&Place" ) );
+    menuBar->Append( inspectorMenu, _( "&Inspect" ) );
     menuBar->Append( preferencesMenu, _( "P&references" ) );
     AddStandardHelpMenu( menuBar );
 

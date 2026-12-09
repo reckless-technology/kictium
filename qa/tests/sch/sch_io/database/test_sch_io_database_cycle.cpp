@@ -56,10 +56,8 @@ public:
 
     /// Drive loadSymbolFromRow with aInProgressKey already marked in-progress, simulating the
     /// second entry of a recursive load.
-    std::unique_ptr<LIB_SYMBOL> InvokeWithCycle( SCH_IO_DATABASE& aPlugin,
-                                                 const wxString&  aSymbolName,
-                                                 const DATABASE_LIB_TABLE& aTable,
-                                                 const DATABASE_CONNECTION::ROW& aRow,
+    std::unique_ptr<LIB_SYMBOL> InvokeWithCycle( SCH_IO_DATABASE& aPlugin, const wxString& aSymbolName,
+                                                 const DATABASE_LIB_TABLE& aTable, const DATABASE_CONNECTION::ROW& aRow,
                                                  const wxString& aInProgressKey )
     {
         aPlugin.s_inProgressLoads.insert( aInProgressKey );
@@ -68,23 +66,15 @@ public:
 
     /// Drive loadSymbolFromRow without pre-seeding the in-progress set; the plugin inserts and
     /// (via its RAII guard) removes its own entry.
-    std::unique_ptr<LIB_SYMBOL> Invoke( SCH_IO_DATABASE& aPlugin,
-                                        const wxString& aSymbolName,
-                                        const DATABASE_LIB_TABLE& aTable,
-                                        const DATABASE_CONNECTION::ROW& aRow )
+    std::unique_ptr<LIB_SYMBOL> Invoke( SCH_IO_DATABASE& aPlugin, const wxString& aSymbolName,
+                                        const DATABASE_LIB_TABLE& aTable, const DATABASE_CONNECTION::ROW& aRow )
     {
         return aPlugin.loadSymbolFromRow( aSymbolName, aTable, aRow );
     }
 
-    bool IsInProgressEmpty( const SCH_IO_DATABASE& aPlugin ) const
-    {
-        return aPlugin.s_inProgressLoads.empty();
-    }
+    bool IsInProgressEmpty( const SCH_IO_DATABASE& aPlugin ) const { return aPlugin.s_inProgressLoads.empty(); }
 
-    std::size_t InProgressSize( const SCH_IO_DATABASE& aPlugin ) const
-    {
-        return aPlugin.s_inProgressLoads.size();
-    }
+    std::size_t InProgressSize( const SCH_IO_DATABASE& aPlugin ) const { return aPlugin.s_inProgressLoads.size(); }
 };
 
 
@@ -98,9 +88,9 @@ BOOST_AUTO_TEST_CASE( DetectsAlreadyInProgressLibId )
     SCH_IO_DATABASE plugin;
 
     DATABASE_LIB_TABLE table;
-    table.name        = "SelfRefDB";
-    table.table       = "Parts";
-    table.key_col     = "Part ID";
+    table.name = "SelfRefDB";
+    table.table = "Parts";
+    table.key_col = "Part ID";
     table.symbols_col = "Symbols";
 
     DATABASE_CONNECTION::ROW row;
@@ -132,9 +122,9 @@ BOOST_AUTO_TEST_CASE( RaiiGuardBalancesInProgressSet )
     plugin.SetLibraryManagerAdapter( &adapter );
 
     DATABASE_LIB_TABLE table;
-    table.name        = "SelfRefDB";
-    table.table       = "Parts";
-    table.key_col     = "Part ID";
+    table.name = "SelfRefDB";
+    table.table = "Parts";
+    table.key_col = "Part ID";
     table.symbols_col = "Symbols";
 
     DATABASE_CONNECTION::ROW row;
@@ -169,9 +159,9 @@ BOOST_AUTO_TEST_CASE( ReportsMalformedSymbolReference )
     plugin.SetReporter( &reporter );
 
     DATABASE_LIB_TABLE table;
-    table.name        = "Parts";
-    table.table       = "Parts";
-    table.key_col     = "Part ID";
+    table.name = "Parts";
+    table.table = "Parts";
+    table.key_col = "Part ID";
     table.symbols_col = "Symbols";
 
     SCH_IO_DATABASE_CYCLE_DETECTION_FIXTURE fixture;
@@ -185,8 +175,7 @@ BOOST_AUTO_TEST_CASE( ReportsMalformedSymbolReference )
     row[table.symbols_col] = std::string( "NotASymbol;SomeLib:R-001" );
 
     fixture.Invoke( plugin, wxS( "R-001" ), table, row );
-    BOOST_CHECK_EQUAL( reporter.GetMessages(),
-                       wxString( "'NotASymbol' is not a symbol; expected Library:Symbol.\n" ) );
+    BOOST_CHECK_EQUAL( reporter.GetMessages(), wxString( "'NotASymbol' is not a symbol; expected Library:Symbol.\n" ) );
 }
 
 

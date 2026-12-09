@@ -39,14 +39,14 @@
  */
 namespace IMPORT_PROJ_PROPS
 {
-inline constexpr char FP_CACHE_NICKNAME[]  = "import_fp_cache_nickname";
-inline constexpr char SOURCE_FP_LIBS[]     = "import_source_fp_libs";
+inline constexpr char FP_CACHE_NICKNAME[] = "import_fp_cache_nickname";
+inline constexpr char SOURCE_FP_LIBS[] = "import_source_fp_libs";
 inline constexpr char SYM_CACHE_NICKNAME[] = "import_sym_cache_nickname";
-inline constexpr char SOURCE_SYM_LIBS[]    = "import_source_sym_libs";
-inline constexpr char NET_NAME_MAP[]       = "import_net_name_map";
+inline constexpr char SOURCE_SYM_LIBS[] = "import_source_sym_libs";
+inline constexpr char NET_NAME_MAP[] = "import_net_name_map";
 
 /// Source project file, present when the importer is handed a project's sheets rather than one file.
-inline constexpr char PROJECT_FILE[]       = "project_file";
+inline constexpr char PROJECT_FILE[] = "project_file";
 
 /// Separator joining a list value within a single property.
 inline constexpr char LIST_SEPARATOR = '\x1f';
@@ -169,6 +169,6 @@ inline wxString MakeSymbolCacheNickname( const wxString& aStem )
 {
     return LIB_ID::FixIllegalChars( aStem + wxS( "-import-syms" ), true ).wx_str();
 }
-}
+} // namespace IMPORT_PROJ_PROPS
 
 #endif // IMPORT_PROJ_PROPERTIES_H

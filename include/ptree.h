@@ -45,9 +45,9 @@ makes it easy to extract a subset of a ptree.
 #include <richio.h>
 #include <dsnlexer.h>
 
-typedef boost::property_tree::ptree         PTREE;
-typedef const PTREE                         CPTREE;
-typedef boost::property_tree::ptree_error   PTREE_ERROR;
+typedef boost::property_tree::ptree       PTREE;
+typedef const PTREE                       CPTREE;
+typedef boost::property_tree::ptree_error PTREE_ERROR;
 
 /**
  * Fill an empty #PTREE with information from a KiCad s-expression stream.
@@ -85,4 +85,4 @@ void Scan( PTREE* aTree, DSNLEXER* aLexer );
  */
 void Format( OUTPUTFORMATTER* out, int aNestLevel, int aCtl, const CPTREE& aTree );
 
-#endif  // PTREE_H_
+#endif // PTREE_H_

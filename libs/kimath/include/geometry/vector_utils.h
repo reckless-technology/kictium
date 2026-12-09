@@ -54,8 +54,7 @@ namespace KIGEOM
  * @return true if the point is in the direction.
  */
 template <typename T>
-bool PointIsInDirection( const VECTOR2<T>& aPoint, const VECTOR2<T>& aDirection,
-                         const VECTOR2<T>& aFrom )
+bool PointIsInDirection( const VECTOR2<T>& aPoint, const VECTOR2<T>& aDirection, const VECTOR2<T>& aFrom )
 {
     return ( aPoint - aFrom ).Dot( aDirection ) > 0;
 }
@@ -67,8 +66,7 @@ bool PointIsInDirection( const VECTOR2<T>& aPoint, const VECTOR2<T>& aDirection,
  * I.e. the vectors from aFrom to aPointA and aFrom to aPointB are within 90 degrees.
  */
 template <typename T>
-bool PointsAreInSameDirection( const VECTOR2<T>& aPointA, const VECTOR2<T>& aPointB,
-                               const VECTOR2<T>& aFrom )
+bool PointsAreInSameDirection( const VECTOR2<T>& aPointA, const VECTOR2<T>& aPointB, const VECTOR2<T>& aFrom )
 {
     return PointIsInDirection( aPointB, aPointA - aFrom, aFrom );
 }

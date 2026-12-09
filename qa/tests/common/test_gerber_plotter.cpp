@@ -42,7 +42,7 @@ BOOST_AUTO_TEST_SUITE( GerberPlotter )
 // commands sampling a degenerate radius.
 BOOST_AUTO_TEST_CASE( ZeroLengthSegmentEmitsSingleFlash )
 {
-    GERBER_PLOTTER plotter;
+    GERBER_PLOTTER         plotter;
     SIMPLE_RENDER_SETTINGS renderSettings;
 
     plotter.SetRenderSettings( &renderSettings );
@@ -58,7 +58,7 @@ BOOST_AUTO_TEST_CASE( ZeroLengthSegmentEmitsSingleFlash )
     plotter.SetViewport( VECTOR2I( 0, 0 ), 2540.0, 1.0, false );
     BOOST_REQUIRE( plotter.StartPlot( wxT( "1" ) ) );
 
-    const int width = 2 * 1000000; // 2 mm in nm
+    const int      width = 2 * 1000000; // 2 mm in nm
     const VECTOR2I origin( 0, 0 );
 
     plotter.ThickSegment( origin, origin, width, nullptr );
@@ -85,8 +85,7 @@ BOOST_AUTO_TEST_CASE( ZeroLengthSegmentEmitsSingleFlash )
 
     // No circular interpolation commands either; the degenerate point should be
     // a flash, not an arc.
-    BOOST_CHECK_MESSAGE( buffer.find( "G02" ) == std::string::npos
-                                 && buffer.find( "G03" ) == std::string::npos,
+    BOOST_CHECK_MESSAGE( buffer.find( "G02" ) == std::string::npos && buffer.find( "G03" ) == std::string::npos,
                          "Unexpected circular interpolation in zero-length segment plot" );
 
     // The pre-fix output had about 76 D01 commands. The expected v9.0.9 output is

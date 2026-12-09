@@ -22,11 +22,11 @@
 
 
 JOB_SYM_EXPORT_SVG::JOB_SYM_EXPORT_SVG() :
-    JOB( "symsvg", true),
-    m_libraryPath(),
-    m_symbol(),
-    m_blackAndWhite( false ),
-    m_includeHiddenPins( false ),
-    m_includeHiddenFields( false )
+        JOB( "symsvg", true ),
+        m_libraryPath(),
+        m_symbol(),
+        m_blackAndWhite( false ),
+        m_includeHiddenPins( false ),
+        m_includeHiddenFields( false )
 {
 }

@@ -146,8 +146,7 @@ public:
      * its persisted UUID are dropped together so the pair stays in lockstep and stale
      * terminals from a previous session do not bleed into the resaved board.
      */
-    static void ApplyChainAssignments( BOARD* aBoard, const NETLIST& aNetlist, REPORTER* aReporter,
-                                       bool aDryRun );
+    static void ApplyChainAssignments( BOARD* aBoard, const NETLIST& aNetlist, REPORTER* aReporter, bool aDryRun );
 
     /**
      * Mirror the netlist's chain-to-class and chain-to-netclass maps into the project's
@@ -160,10 +159,10 @@ public:
     static void ApplyChainNetclasses( BOARD* aBoard, const NETLIST& aNetlist );
 
 private:
-    void cacheNetname( PAD* aPad, const wxString& aNetname );
+    void     cacheNetname( PAD* aPad, const wxString& aNetname );
     wxString getNetname( PAD* aPad );
 
-    void cachePinFunction( PAD* aPad, const wxString& aPinFunction );
+    void     cachePinFunction( PAD* aPad, const wxString& aPinFunction );
     wxString getPinFunction( PAD* aPad );
 
     VECTOR2I estimateFootprintInsertionPosition();
@@ -171,8 +170,7 @@ private:
     FOOTPRINT* addNewFootprint( COMPONENT* aComponent );
     FOOTPRINT* addNewFootprint( COMPONENT* aComponent, const LIB_ID& aFootprintId );
 
-    FOOTPRINT* replaceFootprint( NETLIST& aNetlist, FOOTPRINT* aFootprint,
-                                 COMPONENT* aNewComponent );
+    FOOTPRINT* replaceFootprint( NETLIST& aNetlist, FOOTPRINT* aFootprint, COMPONENT* aNewComponent );
 
     bool updateFootprintParameters( FOOTPRINT* aFootprint, COMPONENT* aNetlistComponent );
 
@@ -184,8 +182,7 @@ private:
 
     bool updateComponentUnits( FOOTPRINT* aFootprint, COMPONENT* aNewComponent );
 
-    void applyComponentVariants( COMPONENT* aComponent,
-                                 const std::vector<FOOTPRINT*>& aFootprints,
+    void applyComponentVariants( COMPONENT* aComponent, const std::vector<FOOTPRINT*>& aFootprints,
                                  const LIB_ID& aBaseFpid );
 
     void cacheCopperZoneConnections();
@@ -241,8 +238,8 @@ private:
 
     int m_warningCount = 0;
     int m_errorCount = 0;
-    int m_newFootprintsCount = 0;   // the count of new footprints
-                                    // either really new or replaced by new fp.
+    int m_newFootprintsCount = 0; // the count of new footprints
+                                  // either really new or replaced by new fp.
 };
 
 #endif

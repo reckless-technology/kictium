@@ -34,7 +34,7 @@
 
 /// A variable name whose value holds the current project directory.
 /// Currently an environment variable, eventually a project variable.
-#define PROJECT_VAR_NAME            wxT( "KIPRJMOD" )
+#define PROJECT_VAR_NAME wxT( "KIPRJMOD" )
 
 /// default name for nameless projects
 #define NAMELESS_PROJECT _( "untitled" )
@@ -333,7 +333,7 @@ public:
     std::weak_ptr<void> GetHistoryLifetimeToken() const { return m_historyLifetime; }
 
 private:
-    friend class SETTINGS_MANAGER; // so that SM can set project path
+    friend class SETTINGS_MANAGER;      // so that SM can set project path
     friend class TEST_NETLISTS_FIXTURE; // TODO(JE) make this not required
 
 
@@ -358,10 +358,7 @@ private:
      *
      * @param aFile is a loaded PROJECT_FILE.
      */
-    virtual void setProjectFile( PROJECT_FILE* aFile )
-    {
-        m_projectFile = aFile;
-    }
+    virtual void setProjectFile( PROJECT_FILE* aFile ) { m_projectFile = aFile; }
 
     /**
      * Set the local settings backing store.
@@ -370,10 +367,7 @@ private:
      *
      * @param aSettings is the local settings object (may or may not exist on disk at this point)
      */
-    virtual void setLocalSettings( PROJECT_LOCAL_SETTINGS* aSettings )
-    {
-        m_localSettings = aSettings;
-    }
+    virtual void setLocalSettings( PROJECT_LOCAL_SETTINGS* aSettings ) { m_localSettings = aSettings; }
 
     /**
      * Return the full path and file name of the project specific library table \a aLibTableName.
@@ -381,18 +375,18 @@ private:
     const wxString libTableName( const wxString& aLibTableName ) const;
 
 private:
-    wxFileName      m_project_name;         ///< \<fullpath\>/\<basename\>.pro
+    wxFileName m_project_name; ///< \<fullpath\>/\<basename\>.pro
 
-    bool            m_readOnly;             ///< No project files will be written to disk
-    bool            m_lockOverrideGranted;  ///< User granted override at project level
-    int             m_textVarsTicker;       ///< Update counter on text vars
-    int             m_netclassesTicker;     ///< Update counter on netclasses
+    bool m_readOnly;            ///< No project files will be written to disk
+    bool m_lockOverrideGranted; ///< User granted override at project level
+    int  m_textVarsTicker;      ///< Update counter on text vars
+    int  m_netclassesTicker;    ///< Update counter on netclasses
 
     /// Backing store for project data -- owned by SETTINGS_MANAGER
-    PROJECT_FILE*            m_projectFile;
+    PROJECT_FILE* m_projectFile;
 
     /// Backing store for project local settings -- owned by SETTINGS_MANAGER
-    PROJECT_LOCAL_SETTINGS*  m_localSettings;
+    PROJECT_LOCAL_SETTINGS* m_localSettings;
 
     /// Git session for the repository containing this project, created on first use
     mutable std::shared_ptr<KIGIT_COMMON> m_gitCommon;
@@ -400,10 +394,10 @@ private:
     std::map<KIID, wxString> m_sheetNames;
 
     /// @see this::SetRString(), GetRString(), and enum RSTRING_T.
-    std::array<wxString,RSTRING_COUNT> m_rstrings;
+    std::array<wxString, RSTRING_COUNT> m_rstrings;
 
     /// @see this::Elem() and enum ELEM_T.
-    std::array<_ELEM*,static_cast<unsigned int>( PROJECT::ELEM::COUNT )> m_elems;
+    std::array<_ELEM*, static_cast<unsigned int>( PROJECT::ELEM::COUNT )> m_elems;
 
     /// Lock
     std::unique_ptr<LOCKFILE> m_project_lock;
@@ -416,4 +410,4 @@ private:
 };
 
 
-#endif  // PROJECT_H_
+#endif // PROJECT_H_

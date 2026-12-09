@@ -241,7 +241,7 @@ void ODB_MISC_ENTITY::GenerateAttrListFile( ODB_TREE_WRITER& writer )
 
 void ODB_MISC_ENTITY::GenerateUserAttrFile( ODB_TREE_WRITER& writer )
 {
-    auto userAttrs = writer.CreateFileProxy( "userattr" );
+    auto          userAttrs = writer.CreateFileProxy( "userattr" );
     std::ostream& attrs = userAttrs.GetStream();
     attrs << "UNITS=" << m_plugin->GetFormat().m_unitsStr << '\n';
     attrs << "TEXT {\nNAME=material\nENTITY=LAYER\nMIN_LEN=0\nMAX_LEN=64\nOPTIONS=\nGROUP=Product\n}\n";
@@ -412,8 +412,7 @@ void ODB_MISC_ENTITY::GenerateMetadataFile( ODB_TREE_WRITER& writer )
 
 void ODB_MATRIX_ENTITY::AddStep( const wxString& aStepName )
 {
-    m_matrixSteps.emplace( ODB::GenLegalEntityName( aStepName ),
-                           std::make_pair( m_col++, m_plugin->NewUid() ) );
+    m_matrixSteps.emplace( ODB::GenLegalEntityName( aStepName ), std::make_pair( m_col++, m_plugin->NewUid() ) );
 }
 
 
@@ -502,7 +501,7 @@ void ODB_MATRIX_ENTITY::InitMatrixLayerData()
 
     const ODB_FORMAT& format = m_plugin->GetFormat();
     bool              filtered = format.m_sections.has_value() || !format.m_layerOverrides.empty();
-    auto isCopper = []( const MATRIX_LAYER& aLayer )
+    auto              isCopper = []( const MATRIX_LAYER& aLayer )
     {
         return aLayer.m_type == ODB_TYPE::SIGNAL || aLayer.m_type == ODB_TYPE::POWER_GROUND
                || aLayer.m_type == ODB_TYPE::MIXED;
@@ -638,7 +637,7 @@ void ODB_MATRIX_ENTITY::InitMatrixLayerData()
                     auto                  it = std::find_if( allowed.begin(), allowed.end(),
                                                              [&]( ODB_TYPE aType )
                                                              {
-                                                                 return ODB::Enum2String( aType ) == type;
+                                                return ODB::Enum2String( aType ) == type;
                                                              } );
 
                     if( it != allowed.end() )
@@ -727,7 +726,7 @@ void ODB_MATRIX_ENTITY::InitMatrixLayerData()
     for( size_t i = 0; i < m_matrixLayers.size(); ++i )
     {
         MATRIX_LAYER& layer = m_matrixLayers[i];
-        PCB_LAYER_ID brdLayer = layer.m_info.m_layer;
+        PCB_LAYER_ID  brdLayer = layer.m_info.m_layer;
 
         // A misc layer retyped as mask, paste or silk has no physical side to reference
         if( layer.m_context == ODB_CONTEXT::BOARD
@@ -795,19 +794,13 @@ void ODB_MATRIX_ENTITY::AddMatrixLayerField( MATRIX_LAYER& aMLayer, PCB_LAYER_ID
     switch( aLayer )
     {
     case F_Paste:
-    case B_Paste:
-        aMLayer.m_type = ODB_TYPE::SOLDER_PASTE;
-        break;
+    case B_Paste: aMLayer.m_type = ODB_TYPE::SOLDER_PASTE; break;
 
     case F_SilkS:
-    case B_SilkS:
-        aMLayer.m_type = ODB_TYPE::SILK_SCREEN;
-        break;
+    case B_SilkS: aMLayer.m_type = ODB_TYPE::SILK_SCREEN; break;
 
     case F_Mask:
-    case B_Mask:
-        aMLayer.m_type = ODB_TYPE::SOLDER_MASK;
-        break;
+    case B_Mask: aMLayer.m_type = ODB_TYPE::SOLDER_MASK; break;
 
     case B_CrtYd:
     case F_CrtYd:
@@ -876,7 +869,7 @@ void ODB_MATRIX_ENTITY::AddMatrixLayerField( MATRIX_LAYER& aMLayer, PCB_LAYER_ID
             {
             case LT_POWER: aMLayer.m_type = ODB_TYPE::POWER_GROUND; break;
             case LT_MIXED: aMLayer.m_type = ODB_TYPE::MIXED; break;
-            default:       aMLayer.m_type = ODB_TYPE::SIGNAL; break;
+            default: aMLayer.m_type = ODB_TYPE::SIGNAL; break;
             }
         }
         else
@@ -900,8 +893,7 @@ void ODB_MATRIX_ENTITY::AddDrillMatrixLayer()
 {
     std::map<DRILL_SPAN, std::vector<BOARD_ITEM*>>& drill_layers = m_plugin->GetDrillLayerItemsMap();
 
-    std::map<std::pair<PCB_LAYER_ID, PCB_LAYER_ID>, std::vector<BOARD_ITEM*>>& slot_holes =
-            m_plugin->GetSlotHolesMap();
+    std::map<std::pair<PCB_LAYER_ID, PCB_LAYER_ID>, std::vector<BOARD_ITEM*>>& slot_holes = m_plugin->GetSlotHolesMap();
 
     drill_layers.clear();
     slot_holes.clear();
@@ -918,7 +910,7 @@ void ODB_MATRIX_ENTITY::AddDrillMatrixLayer()
         }
     }
 
-    const FAB_DRILL_MODEL& model = m_plugin->GetFabDrillModel();
+    const FAB_DRILL_MODEL&                                model = m_plugin->GetFabDrillModel();
     std::map<DRILL_SPAN, std::unordered_set<BOARD_ITEM*>> seen;
 
     for( const FAB_DRILL_LAYER& layer : model.Layers() )
@@ -927,8 +919,8 @@ void ODB_MATRIX_ENTITY::AddDrillMatrixLayer()
         {
             BOARD_ITEM* item = aOperation.m_SourceItem;
             // Start is the drilling side, so blind vias reaching only B.Cu start there
-            bool        fromBack = !layer.m_Span.m_IsBackdrill && item->Type() == PCB_VIA_T
-                                   && aOperation.m_BottomLayer == B_Cu && aOperation.m_TopLayer != F_Cu;
+            bool fromBack = !layer.m_Span.m_IsBackdrill && item->Type() == PCB_VIA_T && aOperation.m_BottomLayer == B_Cu
+                            && aOperation.m_TopLayer != F_Cu;
             DRILL_SPAN span( fromBack ? layer.m_Span.BottomLayer() : layer.m_Span.DrillStartLayer(),
                              fromBack ? layer.m_Span.TopLayer() : layer.m_Span.DrillEndLayer(),
                              layer.m_Span.m_IsBackdrill, aOperation.m_NotPlated );
@@ -1046,24 +1038,22 @@ void ODB_MATRIX_ENTITY::AddAuxilliaryMatrixLayer()
     {
         if( item->Type() == PCB_VIA_T )
         {
-            PCB_VIA* via = static_cast<PCB_VIA*>( item );
-            const DRILL_OPERATION* op = model.Find(
-                    DRILL_SPAN( via->TopLayer(), via->BottomLayer(), false, false ), via );
+            PCB_VIA*               via = static_cast<PCB_VIA*>( item );
+            const DRILL_OPERATION* op =
+                    model.Find( DRILL_SPAN( via->TopLayer(), via->BottomLayer(), false, false ), via );
 
             if( !op )
                 continue;
 
             if( op->m_Filled )
             {
-                auxilliary_layers[std::make_tuple( ODB_AUX_LAYER_TYPE::FILLING, via->TopLayer(),
-                                                   via->BottomLayer() )]
+                auxilliary_layers[std::make_tuple( ODB_AUX_LAYER_TYPE::FILLING, via->TopLayer(), via->BottomLayer() )]
                         .push_back( via );
             }
 
             if( op->m_Capped )
             {
-                auxilliary_layers[std::make_tuple( ODB_AUX_LAYER_TYPE::CAPPING, via->TopLayer(),
-                                                   via->BottomLayer() )]
+                auxilliary_layers[std::make_tuple( ODB_AUX_LAYER_TYPE::CAPPING, via->TopLayer(), via->BottomLayer() )]
                         .push_back( via );
             }
 
@@ -1112,8 +1102,7 @@ void ODB_MATRIX_ENTITY::AddAuxilliaryMatrixLayer()
 
         if( std::get<2>( aLayerPair ) != PCB_LAYER_ID::UNDEFINED_LAYER )
         {
-            dLayerName = wxString::Format( "%s_%s-%s", featureName,
-                                           m_board->GetLayerName( std::get<1>( aLayerPair ) ),
+            dLayerName = wxString::Format( "%s_%s-%s", featureName, m_board->GetLayerName( std::get<1>( aLayerPair ) ),
                                            m_board->GetLayerName( std::get<2>( aLayerPair ) ) );
         }
         else
@@ -1139,10 +1128,9 @@ void ODB_MATRIX_ENTITY::AddAuxilliaryMatrixLayer()
 
         if( std::get<2>( aLayerPair ) != PCB_LAYER_ID::UNDEFINED_LAYER )
         {
-            matrix.m_span.emplace( std::make_pair(
-                    ODB::GenLegalEntityName( m_board->GetLayerName( std::get<1>( aLayerPair ) ) ),
-                    ODB::GenLegalEntityName(
-                            m_board->GetLayerName( std::get<2>( aLayerPair ) ) ) ) );
+            matrix.m_span.emplace(
+                    std::make_pair( ODB::GenLegalEntityName( m_board->GetLayerName( std::get<1>( aLayerPair ) ) ),
+                                    ODB::GenLegalEntityName( m_board->GetLayerName( std::get<2>( aLayerPair ) ) ) ) );
         }
 
         m_matrixLayers.push_back( matrix );
@@ -1388,7 +1376,7 @@ void ODB_MATRIX_ENTITY::GenerateStackupFile( ODB_TREE_WRITER& writer )
 
 ODB_LAYER_ENTITY::ODB_LAYER_ENTITY( BOARD* aBoard, PCB_IO_ODBPP* aPlugin,
                                     const std::map<int, std::vector<BOARD_ITEM*>>& aMap,
-                                    const ODB_LAYER_NAME& aLayer ) :
+                                    const ODB_LAYER_NAME&                          aLayer ) :
         ODB_ENTITY_BASE( aBoard, aPlugin ),
         m_layerItems( aMap ),
         m_layerID( aLayer.m_layer ),
@@ -1451,7 +1439,7 @@ void ODB_LAYER_ENTITY::InitFeatureData()
 void ODB_LAYER_ENTITY::InitRoutData()
 {
     SHAPE_POLY_SET outlines;
-    bool hasOutline = m_board->GetBoardPolygonOutlines( outlines, false, nullptr, true );
+    bool           hasOutline = m_board->GetBoardPolygonOutlines( outlines, false, nullptr, true );
 
     if( !hasOutline || outlines.OutlineCount() == 0 )
     {
@@ -1459,7 +1447,7 @@ void ODB_LAYER_ENTITY::InitRoutData()
                           RPT_SEVERITY_WARNING );
     }
 
-    int chain = 1;
+    int  chain = 1;
     bool edgePlated = m_plugin->GetFabStackup().Stackup().m_EdgePlating;
 
     for( int island = 0; hasOutline && island < outlines.OutlineCount(); ++island )
@@ -1481,8 +1469,7 @@ void ODB_LAYER_ENTITY::InitRoutData()
 }
 
 
-ODB_COMPONENT& ODB_LAYER_ENTITY::InitComponentData( const FOOTPRINT*         aFp,
-                                                    const EDA_DATA::PACKAGE& aPkg )
+ODB_COMPONENT& ODB_LAYER_ENTITY::InitComponentData( const FOOTPRINT* aFp, const EDA_DATA::PACKAGE& aPkg )
 {
     if( !m_components.has_value() )
         m_components.emplace( m_plugin );
@@ -1495,11 +1482,10 @@ void ODB_LAYER_ENTITY::InitDrillData()
 {
     std::map<DRILL_SPAN, std::vector<BOARD_ITEM*>>& drill_layers = m_plugin->GetDrillLayerItemsMap();
 
-    std::map<std::pair<PCB_LAYER_ID, PCB_LAYER_ID>, std::vector<BOARD_ITEM*>>& slot_holes =
-            m_plugin->GetSlotHolesMap();
+    std::map<std::pair<PCB_LAYER_ID, PCB_LAYER_ID>, std::vector<BOARD_ITEM*>>& slot_holes = m_plugin->GetSlotHolesMap();
 
     wxCHECK_RET( m_layer.m_drillSpan.has_value(), "Drill matrix row has no span" );
-    const DRILL_SPAN& matchedSpan = *m_layer.m_drillSpan;
+    const DRILL_SPAN&      matchedSpan = *m_layer.m_drillSpan;
     const FAB_DRILL_MODEL& model = m_plugin->GetFabDrillModel();
 
     if( !m_layerItems.empty() )
@@ -1539,11 +1525,11 @@ void ODB_LAYER_ENTITY::InitDrillData()
                 if( pad->GetDrillShape() == PAD_DRILL_SHAPE::RECTANGLE )
                     continue;
 
-                m_tools.value().AddDrillTool( m_plugin->GetFormat(),
-                                              padIsNPTH ? wxT( "NON_PLATED" ) : wxT( "PLATED" ),
+                m_tools.value().AddDrillTool( m_plugin->GetFormat(), padIsNPTH ? wxT( "NON_PLATED" ) : wxT( "PLATED" ),
                                               std::min( pad->GetDrillSize().x, pad->GetDrillSize().y ),
                                               !padIsNPTH && GetFabPadRole( *pad ) == FAB_PAD_ROLE::PRESSFIT
-                                                      ? wxT( "PRESS_FIT" ) : wxT( "STANDARD" ) );
+                                                      ? wxT( "PRESS_FIT" )
+                                                      : wxT( "STANDARD" ) );
 
                 m_layerItems[pad->GetNetCode()].push_back( item );
             }
@@ -1558,7 +1544,7 @@ void ODB_LAYER_ENTITY::InitDrillData()
         {
             if( item->Type() == PCB_VIA_T )
             {
-                PCB_VIA* via = static_cast<PCB_VIA*>( item );
+                PCB_VIA*               via = static_cast<PCB_VIA*>( item );
                 const DRILL_OPERATION* operation = model.Find( matchedSpan, via );
 
                 if( !operation )
@@ -1566,28 +1552,25 @@ void ODB_LAYER_ENTITY::InitDrillData()
 
                 if( isBackdrillLayer )
                 {
-                    m_tools.value().AddDrillTool( m_plugin->GetFormat(), wxT( "NON_PLATED" ),
-                                                   operation->m_Diameter,
-                                                   wxT( "BLIND" ) );
+                    m_tools.value().AddDrillTool( m_plugin->GetFormat(), wxT( "NON_PLATED" ), operation->m_Diameter,
+                                                  wxT( "BLIND" ) );
                 }
                 else if( isNonPlatedLayer )
                 {
-                    m_tools.value().AddDrillTool( m_plugin->GetFormat(), wxT( "NON_PLATED" ),
-                                                   operation->m_Diameter );
+                    m_tools.value().AddDrillTool( m_plugin->GetFormat(), wxT( "NON_PLATED" ), operation->m_Diameter );
                 }
                 else
                 {
-                    m_tools.value().AddDrillTool( m_plugin->GetFormat(), wxT( "VIA" ),
-                                                   operation->m_Diameter,
-                                                   via->GetViaType() == VIATYPE::MICROVIA ? wxT( "LASER" )
-                                                                                        : wxT( "STANDARD" ) );
+                    m_tools.value().AddDrillTool( m_plugin->GetFormat(), wxT( "VIA" ), operation->m_Diameter,
+                                                  via->GetViaType() == VIATYPE::MICROVIA ? wxT( "LASER" )
+                                                                                         : wxT( "STANDARD" ) );
                 }
 
                 m_layerItems[via->GetNetCode()].push_back( item );
             }
             else if( item->Type() == PCB_PAD_T )
             {
-                PAD* pad = static_cast<PAD*>( item );
+                PAD*                   pad = static_cast<PAD*>( item );
                 const DRILL_OPERATION* operation = model.Find( matchedSpan, pad );
 
                 if( !operation )
@@ -1706,18 +1689,17 @@ void ODB_LAYER_ENTITY::GenAttrList( ODB_TREE_WRITER& writer )
     if( m_layer.m_role == ODB_LAYER_ROLE::BACKDRILL && m_layer.m_drillSpan )
     {
         const DRILL_SPAN& span = *m_layer.m_drillSpan;
-        PCB_LAYER_ID stop = FabBackdrillMustNotCut( m_board->GetEnabledLayers().CuStack(),
-                                                    span.m_StartLayer, span.m_EndLayer );
+        PCB_LAYER_ID      stop =
+                FabBackdrillMustNotCut( m_board->GetEnabledLayers().CuStack(), span.m_StartLayer, span.m_EndLayer );
 
         if( stop != UNDEFINED_LAYER )
         {
             const std::vector<ODB_LAYER_NAME>& layers = m_plugin->GetLayerNameList();
-            auto row = std::find_if( layers.begin(), layers.end(),
-                                     [stop]( const ODB_LAYER_NAME& aLayer )
-                                     {
-                                         return aLayer.m_role == ODB_LAYER_ROLE::BOARD_LAYER
-                                                && aLayer.m_layer == stop;
-                                     } );
+            auto                               row = std::find_if( layers.begin(), layers.end(),
+                                                                   [stop]( const ODB_LAYER_NAME& aLayer )
+                                                                   {
+                                         return aLayer.m_role == ODB_LAYER_ROLE::BOARD_LAYER && aLayer.m_layer == stop;
+                                                                   } );
 
             if( row != layers.end() )
                 ost << ".backdrill_penetrate_stop_layer=" << row->m_name.ToStdString() << std::endl;
@@ -1740,9 +1722,7 @@ void ODB_LAYER_ENTITY::GenAttrList( ODB_TREE_WRITER& writer )
         {
             const double copperWeight = CopperWeightValue( m_plugin->GetFormat(), thickness );
 
-            ost << ".copper_weight="
-                << ODB::Double2String( m_plugin->GetFormat(), copperWeight )
-                << std::endl;
+            ost << ".copper_weight=" << ODB::Double2String( m_plugin->GetFormat(), copperWeight ) << std::endl;
         }
 
         if( stackupItem->HasEpsilonRValue() )
@@ -1800,8 +1780,8 @@ void ODB_STEP_ENTITY::InitEdaData()
     }
 
     // for CMP
-    size_t j = 0;
-    bool   writeComponents = m_plugin->GetFormat().Includes( FAB::SECTION::COMPONENTS );
+    size_t                  j = 0;
+    bool                    writeComponents = m_plugin->GetFormat().Includes( FAB::SECTION::COMPONENTS );
     std::array<wxString, 2> componentNames;
 
     for( const ODB_LAYER_NAME& layer : m_plugin->GetLayerNameList() )
@@ -1894,13 +1874,10 @@ void ODB_STEP_ENTITY::InitEdaData()
                 continue;
 
             EDA_DATA::NET&           eda_net = m_edaData.GetNet( zone->GetNetCode() );
-            EDA_DATA::SUB_NET_PLANE& subnet = eda_net.AddSubnet<EDA_DATA::SUB_NET_PLANE>(
-                    &m_edaData,
-                    EDA_DATA::SUB_NET_PLANE::FILL_TYPE::SOLID,
-                    EDA_DATA::SUB_NET_PLANE::CUTOUT_TYPE::EXACT,
-                    0 );
-            m_plugin->GetPlaneSubnetMap().emplace( std::piecewise_construct,
-                                                   std::forward_as_tuple( layer, zone ),
+            EDA_DATA::SUB_NET_PLANE& subnet =
+                    eda_net.AddSubnet<EDA_DATA::SUB_NET_PLANE>( &m_edaData, EDA_DATA::SUB_NET_PLANE::FILL_TYPE::SOLID,
+                                                                EDA_DATA::SUB_NET_PLANE::CUTOUT_TYPE::EXACT, 0 );
+            m_plugin->GetPlaneSubnetMap().emplace( std::piecewise_construct, std::forward_as_tuple( layer, zone ),
                                                    std::forward_as_tuple( &subnet ) );
         }
     }
@@ -1933,12 +1910,12 @@ void ODB_STEP_ENTITY::GenerateFiles( ODB_TREE_WRITER& writer )
 
 void ODB_STEP_ENTITY::GenerateAttrListFile( ODB_TREE_WRITER& writer )
 {
-    auto attrlist = writer.CreateFileProxy( "attrlist" );
+    auto              attrlist = writer.CreateFileProxy( "attrlist" );
     int               thickness = m_plugin->GetFabStackup().Thickness();
     const ODB_FORMAT& format = m_plugin->GetFormat();
     attrlist.GetStream() << "UNITS=" << format.m_unitsStr << '\n';
-    attrlist.GetStream() << ".board_thickness="
-                         << ODB::Double2String( format, format.m_scale * thickness * 1000.0 ) << '\n';
+    attrlist.GetStream() << ".board_thickness=" << ODB::Double2String( format, format.m_scale * thickness * 1000.0 )
+                         << '\n';
 
     wxString selected = format.m_variantNames.SelectedName( format.m_variantName );
 
@@ -2039,14 +2016,14 @@ std::vector<SHORT_SHAPE> CollectNetTieShorts( BOARD* aBoard, PCB_IO_ODBPP* aPlug
 
     for( const auto& [shapeLayer, feature] : aPlugin->GetNetTieFeatures() )
     {
-        const auto* shape = static_cast<const PCB_SHAPE*>( shapeLayer.first );
-        PCB_LAYER_ID layer = shapeLayer.second;
-        const FOOTPRINT* footprint = shape->GetParentFootprint();
+        const auto*             shape = static_cast<const PCB_SHAPE*>( shapeLayer.first );
+        PCB_LAYER_ID            layer = shapeLayer.second;
+        const FOOTPRINT*        footprint = shape->GetParentFootprint();
         std::map<wxString, int> groups = footprint->MapPadNumbersToNetTieGroups();
-        auto copper = shape->GetEffectiveShape( layer );
-        std::set<int> netCodes;
-        int group = -1;
-        bool invalidGroup = false;
+        auto                    copper = shape->GetEffectiveShape( layer );
+        std::set<int>           netCodes;
+        int                     group = -1;
+        bool                    invalidGroup = false;
 
         // The DRC net tie cache lists permitted nets, not physical pad contact
         for( const PAD* pad : footprint->Pads() )
@@ -2058,7 +2035,7 @@ std::vector<SHORT_SHAPE> CollectNetTieShorts( BOARD* aBoard, PCB_IO_ODBPP* aPlug
             }
 
             auto padGroup = groups.find( pad->GetNumber() );
-            int currentGroup = padGroup == groups.end() ? -1 : padGroup->second;
+            int  currentGroup = padGroup == groups.end() ? -1 : padGroup->second;
 
             if( currentGroup < 0 || ( group >= 0 && group != currentGroup ) )
                 invalidGroup = true;
@@ -2082,25 +2059,27 @@ std::vector<SHORT_SHAPE> CollectNetTieShorts( BOARD* aBoard, PCB_IO_ODBPP* aPlug
         if( !footprint->IsNetTie() )
             continue;
 
-        bool hasCopperShape = std::any_of( footprint->GraphicalItems().begin(),
-                                           footprint->GraphicalItems().end(),
+        bool hasCopperShape = std::any_of( footprint->GraphicalItems().begin(), footprint->GraphicalItems().end(),
                                            []( const BOARD_ITEM* item )
                                            {
                                                return item->Type() == PCB_SHAPE_T
-                                                       && ( item->GetLayerSet() & LSET::AllCuMask() ).any();
+                                                      && ( item->GetLayerSet() & LSET::AllCuMask() ).any();
                                            } );
 
         if( !hasCopperShape )
             wxLogTrace( traceOdbppIo, wxT( "Net tie has no copper shape for shortf" ) );
     }
 
-    std::sort( shortShapes.begin(), shortShapes.end(), []( const SHORT_SHAPE& left, const SHORT_SHAPE& right )
-               { return std::tie( left.m_layer, left.m_featureIndex )
-                        < std::tie( right.m_layer, right.m_featureIndex ); } );
+    std::sort( shortShapes.begin(), shortShapes.end(),
+               []( const SHORT_SHAPE& left, const SHORT_SHAPE& right )
+               {
+                   return std::tie( left.m_layer, left.m_featureIndex )
+                          < std::tie( right.m_layer, right.m_featureIndex );
+               } );
 
     return shortShapes;
 }
-}
+} // namespace
 
 
 void ODB_STEP_ENTITY::GenerateEdaFiles( ODB_TREE_WRITER& writer )

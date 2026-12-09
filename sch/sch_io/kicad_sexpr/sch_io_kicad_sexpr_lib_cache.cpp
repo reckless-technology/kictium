@@ -43,7 +43,7 @@
 
 
 SCH_IO_KICAD_SEXPR_LIB_CACHE::SCH_IO_KICAD_SEXPR_LIB_CACHE( const wxString& aFullPathAndFileName ) :
-    SCH_IO_LIB_CACHE( aFullPathAndFileName )
+        SCH_IO_LIB_CACHE( aFullPathAndFileName )
 {
     m_fileFormatVersionAtLoad = 0;
 }
@@ -96,8 +96,7 @@ void SCH_IO_KICAD_SEXPR_LIB_CACHE::Load()
 
     if( !m_libFileName.IsDir() )
     {
-        wxLogTrace( traceSchLegacyPlugin, "Loading sexpr symbol library file '%s'",
-                    m_libFileName.GetFullPath() );
+        wxLogTrace( traceSchLegacyPlugin, "Loading sexpr symbol library file '%s'", m_libFileName.GetFullPath() );
 
         FILE_LINE_READER reader( m_libFileName.GetFullPath() );
 
@@ -118,8 +117,8 @@ void SCH_IO_KICAD_SEXPR_LIB_CACHE::Load()
         {
             SetParseError( true );
 
-            wxString errorMsg = wxString::Format(
-                    _( "Library '%s' loaded with errors:\n\n" ), m_libFileName.GetFullPath() );
+            wxString errorMsg =
+                    wxString::Format( _( "Library '%s' loaded with errors:\n\n" ), m_libFileName.GetFullPath() );
 
             for( const wxString& warning : warnings )
                 errorMsg += warning + wxT( "\n\n" );
@@ -139,8 +138,8 @@ void SCH_IO_KICAD_SEXPR_LIB_CACHE::Load()
         m_symbolSourceFiles.clear();
 
         wxFileName tmp( m_libFileName.GetPath(), wxS( "dummy" ), wxString( FILEEXT::KiCadSymbolLibFileExtension ) );
-        wxDir dir( m_libFileName.GetPath() );
-        wxString fileSpec = wxS( "*." ) + wxString( FILEEXT::KiCadSymbolLibFileExtension );
+        wxDir      dir( m_libFileName.GetPath() );
+        wxString   fileSpec = wxS( "*." ) + wxString( FILEEXT::KiCadSymbolLibFileExtension );
 
         if( dir.GetFirst( &libFileName, fileSpec ) )
         {
@@ -156,12 +155,12 @@ void SCH_IO_KICAD_SEXPR_LIB_CACHE::Load()
                 // symbol, so we need to update source tracking for those symbols too.
                 std::map<wxString, LIB_SYMBOL*> existingPtrs;
 
-                for( const auto& [ name, symbol ] : m_symbols )
-                    existingPtrs[ name ] = symbol;
+                for( const auto& [name, symbol] : m_symbols )
+                    existingPtrs[name] = symbol;
 
                 try
                 {
-                    FILE_LINE_READER reader( sourceFilePath );
+                    FILE_LINE_READER          reader( sourceFilePath );
                     SCH_IO_KICAD_SEXPR_PARSER parser( &reader );
 
                     parser.ParseLib( m_symbols );
@@ -170,21 +169,21 @@ void SCH_IO_KICAD_SEXPR_LIB_CACHE::Load()
                     // Update source tracking for all symbols that came from this file.
                     // This includes both new symbols and symbols that were overwritten
                     // (when a duplicate name existed in a previously loaded file).
-                    for( const auto& [ name, symbol ] : m_symbols )
+                    for( const auto& [name, symbol] : m_symbols )
                     {
                         auto it = existingPtrs.find( name );
 
                         if( it == existingPtrs.end() )
                         {
                             // New symbol from this file
-                            m_symbolSourceFiles[ name ] = sourceFilePath;
+                            m_symbolSourceFiles[name] = sourceFilePath;
                         }
                         else if( it->second != symbol )
                         {
                             // Symbol pointer changed - this file overwrote the previous version.
                             // Update tracking so we save to this file (the one whose version
                             // is actually in memory).
-                            m_symbolSourceFiles[ name ] = sourceFilePath;
+                            m_symbolSourceFiles[name] = sourceFilePath;
                         }
                     }
 
@@ -261,7 +260,7 @@ void SCH_IO_KICAD_SEXPR_LIB_CACHE::Save( const std::optional<bool>& aOpt [[maybe
 
         std::vector<LIB_SYMBOL*> orderedSymbols;
 
-        for( const auto& [ name, symbol ] : m_symbols )
+        for( const auto& [name, symbol] : m_symbols )
         {
             if( symbol )
                 orderedSymbols.push_back( symbol );
@@ -317,19 +316,17 @@ void SCH_IO_KICAD_SEXPR_LIB_CACHE::Save( const std::optional<bool>& aOpt [[maybe
         const bool                   caseSensitive = isFolderCaseSensitive( fn.GetPath() );
         std::map<wxString, wxString> fileForKey;
 
-        auto fileKey =
-                [caseSensitive]( const wxString& aPath )
-                {
-                    return caseSensitive ? aPath : aPath.Lower();
-                };
+        auto fileKey = [caseSensitive]( const wxString& aPath )
+        {
+            return caseSensitive ? aPath : aPath.Lower();
+        };
 
-        auto addToFile =
-                [&]( const wxString& aPath, LIB_SYMBOL* aSymbol )
-                {
-                    symbolsByFile[fileForKey.emplace( fileKey( aPath ), aPath ).first->second].push_back( aSymbol );
-                };
+        auto addToFile = [&]( const wxString& aPath, LIB_SYMBOL* aSymbol )
+        {
+            symbolsByFile[fileForKey.emplace( fileKey( aPath ), aPath ).first->second].push_back( aSymbol );
+        };
 
-        for( const auto& [ name, symbol ] : m_symbols )
+        for( const auto& [name, symbol] : m_symbols )
         {
             auto it = m_symbolSourceFiles.find( name );
 
@@ -350,20 +347,19 @@ void SCH_IO_KICAD_SEXPR_LIB_CACHE::Save( const std::optional<bool>& aOpt [[maybe
         }
 
         // Sort each file's symbols by inheritance depth
-        auto sortByInheritance =
-                []( LIB_SYMBOL* aLhs, LIB_SYMBOL* aRhs )
-                {
-                    unsigned int lhDepth = aLhs->GetInheritanceDepth();
-                    unsigned int rhDepth = aRhs->GetInheritanceDepth();
+        auto sortByInheritance = []( LIB_SYMBOL* aLhs, LIB_SYMBOL* aRhs )
+        {
+            unsigned int lhDepth = aLhs->GetInheritanceDepth();
+            unsigned int rhDepth = aRhs->GetInheritanceDepth();
 
-                    if( lhDepth == rhDepth )
-                        return aLhs->GetName() < aRhs->GetName();
+            if( lhDepth == rhDepth )
+                return aLhs->GetName() < aRhs->GetName();
 
-                    return lhDepth < rhDepth;
-                };
+            return lhDepth < rhDepth;
+        };
 
         // Write each file
-        for( auto& [ filePath, symbols ] : symbolsByFile )
+        for( auto& [filePath, symbols] : symbolsByFile )
         {
             wxFileName oldFn = filePath;
 
@@ -385,7 +381,7 @@ void SCH_IO_KICAD_SEXPR_LIB_CACHE::Save( const std::optional<bool>& aOpt [[maybe
 
             // Update source file tracking for new symbols
             for( LIB_SYMBOL* symbol : symbols )
-                m_symbolSourceFiles[ symbol->GetName() ] = filePath;
+                m_symbolSourceFiles[symbol->GetName()] = filePath;
         }
 
         // Remove files for deleted symbols that are no longer needed
@@ -419,8 +415,8 @@ void SCH_IO_KICAD_SEXPR_LIB_CACHE::SaveSymbol( LIB_SYMBOL* aSymbol, OUTPUTFORMAT
         aSymbol->GetEmbeddedFiles()->ClearEmbeddedFonts();
 
     std::vector<SCH_FIELD*> orderedFields;
-    std::string name = aFormatter.Quotew( aSymbol->GetLibId().GetLibItemName().wx_str() );
-    std::string unitName = aSymbol->GetLibId().GetLibItemName();
+    std::string             name = aFormatter.Quotew( aSymbol->GetLibId().GetLibItemName().wx_str() );
+    std::string             unitName = aSymbol->GetLibId().GetLibItemName();
 
     if( !aLibName.IsEmpty() )
     {
@@ -467,15 +463,15 @@ void SCH_IO_KICAD_SEXPR_LIB_CACHE::SaveSymbol( LIB_SYMBOL* aSymbol, OUTPUTFORMAT
             aFormatter.Print( "(pin_numbers (hide yes))" );
 
         if( aSymbol->GetPinNameOffset() != schIUScale.MilsToIU( DEFAULT_PIN_NAME_OFFSET )
-                || !aSymbol->GetShowPinNames() )
+            || !aSymbol->GetShowPinNames() )
         {
             aFormatter.Print( "(pin_names" );
 
             if( aSymbol->GetPinNameOffset() != schIUScale.MilsToIU( DEFAULT_PIN_NAME_OFFSET ) )
             {
-                aFormatter.Print( "(offset %s)",
-                                  EDA_UNIT_UTILS::FormatInternalUnits( schIUScale,
-                                                                       aSymbol->GetPinNameOffset() ).c_str() );
+                aFormatter.Print(
+                        "(offset %s)",
+                        EDA_UNIT_UTILS::FormatInternalUnits( schIUScale, aSymbol->GetPinNameOffset() ).c_str() );
             }
 
             if( !aSymbol->GetShowPinNames() )
@@ -484,7 +480,7 @@ void SCH_IO_KICAD_SEXPR_LIB_CACHE::SaveSymbol( LIB_SYMBOL* aSymbol, OUTPUTFORMAT
             aFormatter.Print( ")" );
         }
 
-        KICAD_FORMAT::FormatBool( &aFormatter, "exclude_from_sim",  aSymbol->GetExcludedFromSim() );
+        KICAD_FORMAT::FormatBool( &aFormatter, "exclude_from_sim", aSymbol->GetExcludedFromSim() );
         KICAD_FORMAT::FormatBool( &aFormatter, "in_bom", !aSymbol->GetExcludedFromBOM() );
         KICAD_FORMAT::FormatBool( &aFormatter, "on_board", !aSymbol->GetExcludedFromBoard() );
         KICAD_FORMAT::FormatBool( &aFormatter, "in_pos_files", !aSymbol->GetExcludedFromPosFiles() );
@@ -537,12 +533,9 @@ void SCH_IO_KICAD_SEXPR_LIB_CACHE::SaveSymbol( LIB_SYMBOL* aSymbol, OUTPUTFORMAT
         {
             // Add quotes and escape chars like ") to the UTF8 unitName string
             name = aFormatter.Quotes( unitName );
-            name.pop_back();    // Remove last char: the quote ending the string.
+            name.pop_back(); // Remove last char: the quote ending the string.
 
-            aFormatter.Print( "(symbol %s_%d_%d\"",
-                              name.c_str(),
-                              unit.m_unit,
-                              unit.m_bodyStyle );
+            aFormatter.Print( "(symbol %s_%d_%d\"", name.c_str(), unit.m_unit, unit.m_bodyStyle );
 
             // if the unit has a display name, write that
             if( aSymbol->GetUnitDisplayNames().contains( unit.m_unit ) )
@@ -552,11 +545,10 @@ void SCH_IO_KICAD_SEXPR_LIB_CACHE::SaveSymbol( LIB_SYMBOL* aSymbol, OUTPUTFORMAT
             }
 
             // Enforce item ordering
-            auto cmp =
-                    []( const SCH_ITEM* a, const SCH_ITEM* b )
-                    {
-                        return *a < *b;
-                    };
+            auto cmp = []( const SCH_ITEM* a, const SCH_ITEM* b )
+            {
+                return *a < *b;
+            };
 
             std::multiset<SCH_ITEM*, decltype( cmp )> save_map( cmp );
 
@@ -592,9 +584,7 @@ void SCH_IO_KICAD_SEXPR_LIB_CACHE::SaveSymbol( LIB_SYMBOL* aSymbol, OUTPUTFORMAT
         if( parentName.IsEmpty() && parent )
             parentName = parent->GetName();
 
-        aFormatter.Print( "(symbol %s (extends %s)",
-                          name.c_str(),
-                          aFormatter.Quotew( parentName ).c_str() );
+        aFormatter.Print( "(symbol %s (extends %s)", name.c_str(), aFormatter.Quotew( parentName ).c_str() );
 
         aSymbol->GetFields( orderedFields );
 
@@ -615,8 +605,7 @@ void SCH_IO_KICAD_SEXPR_LIB_CACHE::SaveSymbol( LIB_SYMBOL* aSymbol, OUTPUTFORMAT
 }
 
 
-void SCH_IO_KICAD_SEXPR_LIB_CACHE::saveDcmInfoAsFields( LIB_SYMBOL* aSymbol,
-                                                        OUTPUTFORMATTER& aFormatter )
+void SCH_IO_KICAD_SEXPR_LIB_CACHE::saveDcmInfoAsFields( LIB_SYMBOL* aSymbol, OUTPUTFORMATTER& aFormatter )
 {
     wxCHECK_RET( aSymbol, "Invalid LIB_SYMBOL pointer." );
 
@@ -691,8 +680,7 @@ void SCH_IO_KICAD_SEXPR_LIB_CACHE::savePinMapData( LIB_SYMBOL* aSymbol, OUTPUTFO
 
             for( const PIN_MAP_ENTRY& entry : map.GetEntries() )
             {
-                aFormatter.Print( "(entry %s %s)",
-                                  aFormatter.Quotew( entry.m_PinNumber ).c_str(),
+                aFormatter.Print( "(entry %s %s)", aFormatter.Quotew( entry.m_PinNumber ).c_str(),
                                   aFormatter.Quotew( entry.m_PadNumber ).c_str() );
             }
 
@@ -720,55 +708,35 @@ void SCH_IO_KICAD_SEXPR_LIB_CACHE::saveSymbolDrawItem( SCH_ITEM* aItem, OUTPUTFO
 
         switch( shape->GetShape() )
         {
-        case SHAPE_T::ARC:
-            formatArc( &aFormatter, shape, isPrivate, stroke, fillMode, fillColor, true );
-            break;
+        case SHAPE_T::ARC: formatArc( &aFormatter, shape, isPrivate, stroke, fillMode, fillColor, true ); break;
 
-        case SHAPE_T::CIRCLE:
-            formatCircle( &aFormatter, shape, isPrivate, stroke, fillMode, fillColor, true );
-            break;
+        case SHAPE_T::CIRCLE: formatCircle( &aFormatter, shape, isPrivate, stroke, fillMode, fillColor, true ); break;
 
-        case SHAPE_T::RECTANGLE:
-            formatRect( &aFormatter, shape, isPrivate, stroke, fillMode, fillColor, true );
-            break;
+        case SHAPE_T::RECTANGLE: formatRect( &aFormatter, shape, isPrivate, stroke, fillMode, fillColor, true ); break;
 
-        case SHAPE_T::BEZIER:
-            formatBezier(&aFormatter, shape, isPrivate, stroke, fillMode, fillColor, true );
-            break;
+        case SHAPE_T::BEZIER: formatBezier( &aFormatter, shape, isPrivate, stroke, fillMode, fillColor, true ); break;
 
-        case SHAPE_T::POLY:
-            formatPoly( &aFormatter, shape, isPrivate, stroke, fillMode, fillColor, true );
-            break;
+        case SHAPE_T::POLY: formatPoly( &aFormatter, shape, isPrivate, stroke, fillMode, fillColor, true ); break;
 
-        case SHAPE_T::ELLIPSE:
-            formatEllipse( &aFormatter, shape, isPrivate, stroke, fillMode, fillColor, true );
-            break;
+        case SHAPE_T::ELLIPSE: formatEllipse( &aFormatter, shape, isPrivate, stroke, fillMode, fillColor, true ); break;
 
         case SHAPE_T::ELLIPSE_ARC:
             formatEllipseArc( &aFormatter, shape, isPrivate, stroke, fillMode, fillColor, true );
             break;
 
-        default:
-            UNIMPLEMENTED_FOR( shape->SHAPE_T_asString() );
+        default: UNIMPLEMENTED_FOR( shape->SHAPE_T_asString() );
         }
 
         break;
     }
 
-    case SCH_PIN_T:
-        savePin( static_cast<SCH_PIN*>( aItem ), aFormatter );
-        break;
+    case SCH_PIN_T: savePin( static_cast<SCH_PIN*>( aItem ), aFormatter ); break;
 
-    case SCH_TEXT_T:
-        saveText( static_cast<SCH_TEXT*>( aItem ), aFormatter );
-        break;
+    case SCH_TEXT_T: saveText( static_cast<SCH_TEXT*>( aItem ), aFormatter ); break;
 
-    case SCH_TEXTBOX_T:
-        saveTextBox( static_cast<SCH_TEXTBOX*>( aItem ), aFormatter );
-        break;
+    case SCH_TEXTBOX_T: saveTextBox( static_cast<SCH_TEXTBOX*>( aItem ), aFormatter ); break;
 
-    default:
-        UNIMPLEMENTED_FOR( aItem->GetClass() );
+    default: UNIMPLEMENTED_FOR( aItem->GetClass() );
     }
 }
 
@@ -782,10 +750,8 @@ void SCH_IO_KICAD_SEXPR_LIB_CACHE::saveField( SCH_FIELD* aField, OUTPUTFORMATTER
     if( aField->IsMandatory() )
         fieldName = GetDefaultFieldName( aField->GetId(), UNTRANSLATED );
 
-    aFormatter.Print( "(property %s %s %s (at %s %s %s)",
-                      aField->IsPrivate() ? "private" : "",
-                      aFormatter.Quotew( fieldName ).c_str(),
-                      aFormatter.Quotew( aField->GetText() ).c_str(),
+    aFormatter.Print( "(property %s %s %s (at %s %s %s)", aField->IsPrivate() ? "private" : "",
+                      aFormatter.Quotew( fieldName ).c_str(), aFormatter.Quotew( aField->GetText() ).c_str(),
                       EDA_UNIT_UTILS::FormatInternalUnits( schIUScale, aField->GetPosition().x ).c_str(),
                       EDA_UNIT_UTILS::FormatInternalUnits( schIUScale, -aField->GetPosition().y ).c_str(),
                       fmt::format( "{:g}", aField->GetTextAngle().AsDegrees() ).c_str() );
@@ -809,8 +775,7 @@ void SCH_IO_KICAD_SEXPR_LIB_CACHE::savePin( SCH_PIN* aPin, OUTPUTFORMATTER& aFor
 
     aPin->ClearFlags( IS_CHANGED );
 
-    aFormatter.Print( "(pin %s %s (at %s %s %s) (length %s)",
-                      getPinElectricalTypeToken( aPin->GetType() ),
+    aFormatter.Print( "(pin %s %s (at %s %s %s) (length %s)", getPinElectricalTypeToken( aPin->GetType() ),
                       getPinShapeToken( aPin->GetShape() ),
                       EDA_UNIT_UTILS::FormatInternalUnits( schIUScale, aPin->GetPosition().x ).c_str(),
                       EDA_UNIT_UTILS::FormatInternalUnits( schIUScale, -aPin->GetPosition().y ).c_str(),
@@ -821,13 +786,11 @@ void SCH_IO_KICAD_SEXPR_LIB_CACHE::savePin( SCH_PIN* aPin, OUTPUTFORMATTER& aFor
         KICAD_FORMAT::FormatBool( &aFormatter, "hide", true );
 
     // This follows the EDA_TEXT effects formatting for future expansion.
-    aFormatter.Print( "(name %s (effects (font (size %s %s))))",
-                      aFormatter.Quotew( aPin->GetName() ).c_str(),
+    aFormatter.Print( "(name %s (effects (font (size %s %s))))", aFormatter.Quotew( aPin->GetName() ).c_str(),
                       EDA_UNIT_UTILS::FormatInternalUnits( schIUScale, aPin->GetNameTextSize() ).c_str(),
                       EDA_UNIT_UTILS::FormatInternalUnits( schIUScale, aPin->GetNameTextSize() ).c_str() );
 
-    aFormatter.Print( "(number %s (effects (font (size %s %s))))",
-                      aFormatter.Quotew( aPin->GetNumber() ).c_str(),
+    aFormatter.Print( "(number %s (effects (font (size %s %s))))", aFormatter.Quotew( aPin->GetNumber() ).c_str(),
                       EDA_UNIT_UTILS::FormatInternalUnits( schIUScale, aPin->GetNumberTextSize() ).c_str(),
                       EDA_UNIT_UTILS::FormatInternalUnits( schIUScale, aPin->GetNumberTextSize() ).c_str() );
 
@@ -840,10 +803,8 @@ void SCH_IO_KICAD_SEXPR_LIB_CACHE::savePin( SCH_PIN* aPin, OUTPUTFORMATTER& aFor
         if( alt.second.m_Name.IsEmpty() )
             continue;
 
-        aFormatter.Print( "(alternate %s %s %s)",
-                          aFormatter.Quotew( alt.second.m_Name ).c_str(),
-                          getPinElectricalTypeToken( alt.second.m_Type ),
-                          getPinShapeToken( alt.second.m_Shape ) );
+        aFormatter.Print( "(alternate %s %s %s)", aFormatter.Quotew( alt.second.m_Name ).c_str(),
+                          getPinElectricalTypeToken( alt.second.m_Type ), getPinShapeToken( alt.second.m_Shape ) );
     }
 
     KICAD_FORMAT::FormatCustomProperties( &aFormatter, *aPin );
@@ -855,8 +816,7 @@ void SCH_IO_KICAD_SEXPR_LIB_CACHE::saveText( SCH_TEXT* aText, OUTPUTFORMATTER& a
 {
     wxCHECK_RET( aText && aText->Type() == SCH_TEXT_T, "Invalid SCH_TEXT object." );
 
-    aFormatter.Print( "(text %s %s (at %s %s %d)",
-                      aText->IsPrivate() ? "private" : "",
+    aFormatter.Print( "(text %s %s (at %s %s %d)", aText->IsPrivate() ? "private" : "",
                       aFormatter.Quotew( aText->GetText() ).c_str(),
                       EDA_UNIT_UTILS::FormatInternalUnits( schIUScale, aText->GetPosition().x ).c_str(),
                       EDA_UNIT_UTILS::FormatInternalUnits( schIUScale, -aText->GetPosition().y ).c_str(),
@@ -872,8 +832,7 @@ void SCH_IO_KICAD_SEXPR_LIB_CACHE::saveTextBox( SCH_TEXTBOX* aTextBox, OUTPUTFOR
 {
     wxCHECK_RET( aTextBox && aTextBox->Type() == SCH_TEXTBOX_T, "Invalid SCH_TEXTBOX object." );
 
-    aFormatter.Print( "(text_box %s %s",
-                      aTextBox->IsPrivate() ? "private" : "",
+    aFormatter.Print( "(text_box %s %s", aTextBox->IsPrivate() ? "private" : "",
                       aFormatter.Quotew( aTextBox->GetText() ).c_str() );
 
     VECTOR2I pos = aTextBox->GetStart();
@@ -903,7 +862,8 @@ void SCH_IO_KICAD_SEXPR_LIB_CACHE::DeleteSymbol( const wxString& aSymbolName )
     LIB_SYMBOL_MAP::iterator it = m_symbols.find( aSymbolName );
 
     if( it == m_symbols.end() )
-        THROW_IO_ERRORF( _( "library %s does not contain a symbol named %s" ), m_libFileName.GetFullName(), aSymbolName );
+        THROW_IO_ERRORF( _( "library %s does not contain a symbol named %s" ), m_libFileName.GetFullName(),
+                         aSymbolName );
 
     LIB_SYMBOL* symbol = it->second;
 
@@ -931,8 +891,7 @@ void SCH_IO_KICAD_SEXPR_LIB_CACHE::DeleteSymbol( const wxString& aSymbolName )
 
         while( it1 != m_symbols.end() )
         {
-            if( it1->second->IsDerived()
-              && it1->second->GetParent().lock() == rootSymbol->SharedPtr() )
+            if( it1->second->IsDerived() && it1->second->GetParent().lock() == rootSymbol->SharedPtr() )
             {
                 recordSourceFileForDeletion( it1->first );
                 delete it1->second;
@@ -972,8 +931,8 @@ void SCH_IO_KICAD_SEXPR_LIB_CACHE::updateParentSymbolLinks()
         {
             wxString error;
 
-            error.Printf( _( "No parent for extended symbol %s found in library '%s'" ),
-                          name.c_str(), m_libFileName.GetFullPath() );
+            error.Printf( _( "No parent for extended symbol %s found in library '%s'" ), name.c_str(),
+                          m_libFileName.GetFullPath() );
             THROW_IO_ERROR( error );
         }
 
@@ -986,8 +945,7 @@ void SCH_IO_KICAD_SEXPR_LIB_CACHE::formatLibraryHeader( OUTPUTFORMATTER& aFormat
 {
     aFormatter.Print( "(kicad_symbol_lib (version %d) (generator \"kicad_symbol_editor\") "
                       "(generator_version \"%s\")",
-                      SEXPR_SYMBOL_LIB_FILE_VERSION,
-                      GetMajorMinorVersion().c_str().AsChar() );
+                      SEXPR_SYMBOL_LIB_FILE_VERSION, GetMajorMinorVersion().c_str().AsChar() );
 }
 
 

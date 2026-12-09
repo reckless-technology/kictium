@@ -67,9 +67,9 @@ void SCH_EDIT_FRAME::ApplyProjectFileSettings()
     SCHEMATIC_SETTINGS& settings = Schematic().Settings();
 
     GetRenderSettings()->SetDefaultPenWidth( settings.m_DefaultLineWidth );
-    GetRenderSettings()->m_LabelSizeRatio  = settings.m_LabelSizeRatio;
+    GetRenderSettings()->m_LabelSizeRatio = settings.m_LabelSizeRatio;
     GetRenderSettings()->m_TextOffsetRatio = settings.m_TextOffsetRatio;
-    GetRenderSettings()->m_PinSymbolSize   = settings.m_PinSymbolSize;
+    GetRenderSettings()->m_PinSymbolSize = settings.m_PinSymbolSize;
     GetRenderSettings()->m_SymbolLineWidth = settings.m_DefaultLineWidth;
     GetRenderSettings()->m_ShowDNPMarkers = settings.m_ShowDNPMarkers;
     GetRenderSettings()->SetDashLengthRatio( settings.m_DashedLineDashRatio );
@@ -107,9 +107,8 @@ void SCH_EDIT_FRAME::LoadDrawingSheet()
 
     wxString msg;
 
-    if( !DS_DATA_MODEL::GetTheInstance().LoadFromName( settings.m_SchDrawingSheetFileName,
-                                                       Prj().GetProjectPath(), &Prj(),
-                                                       { Schematic().GetEmbeddedFiles() }, &msg ) )
+    if( !DS_DATA_MODEL::GetTheInstance().LoadFromName( settings.m_SchDrawingSheetFileName, Prj().GetProjectPath(),
+                                                       &Prj(), { Schematic().GetEmbeddedFiles() }, &msg ) )
     {
         ShowInfoBarError( msg, true );
     }
@@ -140,7 +139,8 @@ void SCH_EDIT_FRAME::ShowSchematicSetupDialog( const wxString& aInitialPage )
 
     // Assign dlg to the m_schematicSetupDialog pointer to track its status.
     // No, this does not escape the function context.
-    NULLER raii_nuller( (void*&) m_schematicSetupDialog ); m_schematicSetupDialog = &dlg;
+    NULLER raii_nuller( (void*&) m_schematicSetupDialog );
+    m_schematicSetupDialog = &dlg;
 
     if( dlg.ShowModal() == wxID_OK )
     {
@@ -245,7 +245,8 @@ void SCH_EDIT_FRAME::ReloadProjectFileSettings()
     if( aliases == SCHEMATIC::BUS_ALIAS_RELOAD::TABLE_REMOVED )
     {
         ShowInfoBarWarning( _( "The reloaded project file defines no bus aliases. The ones in use are kept "
-                               "and will be saved with the project." ), true );
+                               "and will be saved with the project." ),
+                            true );
     }
 
     if( Schematic().ReloadProjectVariants() )
@@ -284,8 +285,7 @@ void SCH_EDIT_FRAME::saveProjectSettings()
         resolve.SetProject( &Prj() );
         resolve.SetProgramBase( &Pgm() );
 
-        wxFileName layoutfn( resolve.ResolvePath( BASE_SCREEN::m_DrawingSheetFileName,
-                                                  Prj().GetProjectPath(),
+        wxFileName layoutfn( resolve.ResolvePath( BASE_SCREEN::m_DrawingSheetFileName, Prj().GetProjectPath(),
                                                   { Schematic().GetEmbeddedFiles() } ) );
 
         bool success = true;
@@ -303,8 +303,7 @@ void SCH_EDIT_FRAME::saveProjectSettings()
                 }
                 catch( const IO_ERROR& ioe )
                 {
-                    wxLogError( _( "Failed to save drawing sheet '%s': %s" ),
-                                layoutfn.GetFullPath(), ioe.What() );
+                    wxLogError( _( "Failed to save drawing sheet '%s': %s" ), layoutfn.GetFullPath(), ioe.What() );
                 }
             }
         }
@@ -313,8 +312,7 @@ void SCH_EDIT_FRAME::saveProjectSettings()
     // Propagate the root schematic revision to the project file for IPC-2581 BOM export
     if( Schematic().RootScreen() )
     {
-        Prj().GetProjectFile().m_IP2581Bom.schRevision =
-                Schematic().RootScreen()->GetTitleBlock().GetRevision();
+        Prj().GetProjectFile().m_IP2581Bom.schRevision = Schematic().RootScreen()->GetTitleBlock().GetRevision();
     }
 
     // Update top-level sheets information in the project file
@@ -467,9 +465,8 @@ void SCH_BASE_FRAME::LoadSettings( APP_SETTINGS_BASE* aCfg )
     // Move legacy user grids to grid list
     if( !aCfg->m_Window.grid.user_grid_x.empty() )
     {
-        aCfg->m_Window.grid.grids.emplace_back( GRID{ "User Grid",
-                                                      aCfg->m_Window.grid.user_grid_x,
-                                                      aCfg->m_Window.grid.user_grid_y } );
+        aCfg->m_Window.grid.grids.emplace_back(
+                GRID{ "User Grid", aCfg->m_Window.grid.user_grid_x, aCfg->m_Window.grid.user_grid_y } );
         aCfg->m_Window.grid.user_grid_x = wxEmptyString;
         aCfg->m_Window.grid.user_grid_y = wxEmptyString;
     }

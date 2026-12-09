@@ -39,8 +39,7 @@
 static constexpr const wxChar* TRACE_COND = wxT( "KI_TRACE_DRC_RULE_EDITOR" );
 
 
-DRC_RE_CONDITION_ROW_PANEL::DRC_RE_CONDITION_ROW_PANEL( wxWindow* aParent, BOARD* aBoard,
-                                                        bool aShowObjectSelector ) :
+DRC_RE_CONDITION_ROW_PANEL::DRC_RE_CONDITION_ROW_PANEL( wxWindow* aParent, BOARD* aBoard, bool aShowObjectSelector ) :
         wxPanel( aParent ),
         m_showObjectSelector( aShowObjectSelector )
 {
@@ -128,14 +127,14 @@ DRC_RE_CONDITION_ROW_PANEL::DRC_RE_CONDITION_ROW_PANEL( wxWindow* aParent, BOARD
     m_customQueryCtrl->SetMaxSize( wxSize( -1, 60 ) );
 
     m_scintillaTricks = std::make_unique<SCINTILLA_TRICKS>(
-        m_customQueryCtrl, wxT( "()" ), false,
-        []( wxKeyEvent& aEvent )
-        {
-            aEvent.Skip();
-        },
-        []( wxStyledTextEvent& aEvent [[maybe_unused]] )
-        {
-        } );
+            m_customQueryCtrl, wxT( "()" ), false,
+            []( wxKeyEvent& aEvent )
+            {
+                aEvent.Skip();
+            },
+            []( wxStyledTextEvent& aEvent [[maybe_unused]] )
+            {
+            } );
 
     m_contentSizer->Add( m_customQueryCtrl, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 5 );
     m_customQueryCtrl->Hide();
@@ -192,24 +191,15 @@ void DRC_RE_CONDITION_ROW_PANEL::SetValue( const wxString& aValue )
 {
     switch( GetConditionType() )
     {
-    case CONDITION_TYPE::NET:
-        m_netSelector->SetSelectedNet( aValue );
-        break;
+    case CONDITION_TYPE::NET: m_netSelector->SetSelectedNet( aValue ); break;
 
-    case CONDITION_TYPE::NETCLASS:
-        m_netclassSelector->SetSelectedNetclass( aValue );
-        break;
+    case CONDITION_TYPE::NETCLASS: m_netclassSelector->SetSelectedNetclass( aValue ); break;
 
-    case CONDITION_TYPE::WITHIN_AREA:
-        m_areaSelector->SetSelectedArea( aValue );
-        break;
+    case CONDITION_TYPE::WITHIN_AREA: m_areaSelector->SetSelectedArea( aValue ); break;
 
-    case CONDITION_TYPE::CUSTOM:
-        m_customQueryCtrl->SetValue( aValue );
-        break;
+    case CONDITION_TYPE::CUSTOM: m_customQueryCtrl->SetValue( aValue ); break;
 
-    default:
-        break;
+    default: break;
     }
 }
 
@@ -218,20 +208,15 @@ wxString DRC_RE_CONDITION_ROW_PANEL::GetValue() const
 {
     switch( GetConditionType() )
     {
-    case CONDITION_TYPE::NET:
-        return m_netSelector->GetSelectedNetname();
+    case CONDITION_TYPE::NET: return m_netSelector->GetSelectedNetname();
 
-    case CONDITION_TYPE::NETCLASS:
-        return m_netclassSelector->GetSelectedNetclass();
+    case CONDITION_TYPE::NETCLASS: return m_netclassSelector->GetSelectedNetclass();
 
-    case CONDITION_TYPE::WITHIN_AREA:
-        return m_areaSelector->GetSelectedArea();
+    case CONDITION_TYPE::WITHIN_AREA: return m_areaSelector->GetSelectedArea();
 
-    case CONDITION_TYPE::CUSTOM:
-        return m_customQueryCtrl->GetText();
+    case CONDITION_TYPE::CUSTOM: return m_customQueryCtrl->GetText();
 
-    default:
-        return wxString();
+    default: return wxString();
     }
 }
 
@@ -282,8 +267,7 @@ bool DRC_RE_CONDITION_ROW_PANEL::ParseExpression( const wxString& aExpr )
             return true;
 
         // The area row writes intersectsArea, so it cannot hold this test
-        case DRC_RULE_EDITOR_UTILS::SELECTOR_KIND::ENCLOSED_BY_AREA:
-            break;
+        case DRC_RULE_EDITOR_UTILS::SELECTOR_KIND::ENCLOSED_BY_AREA: break;
         }
     }
 
@@ -298,9 +282,7 @@ bool DRC_RE_CONDITION_ROW_PANEL::ParseExpression( const wxString& aExpr )
 
 wxString DRC_RE_CONDITION_ROW_PANEL::BuildExpression() const
 {
-    wxString prefix = m_showObjectSelector
-                          ? ( GetObjectTarget() == OBJECT_TARGET::OBJECT_A ? "A" : "B" )
-                          : "A";
+    wxString prefix = m_showObjectSelector ? ( GetObjectTarget() == OBJECT_TARGET::OBJECT_A ? "A" : "B" ) : "A";
 
     switch( GetConditionType() )
     {
@@ -334,11 +316,9 @@ wxString DRC_RE_CONDITION_ROW_PANEL::BuildExpression() const
         return prefix + wxString::Format( ".intersectsArea('%s')", area );
     }
 
-    case CONDITION_TYPE::CUSTOM:
-        return m_customQueryCtrl->GetText();
+    case CONDITION_TYPE::CUSTOM: return m_customQueryCtrl->GetText();
 
-    default:
-        return wxEmptyString;
+    default: return wxEmptyString;
     }
 }
 
@@ -402,24 +382,15 @@ void DRC_RE_CONDITION_ROW_PANEL::updateVisibility()
 
     switch( GetConditionType() )
     {
-    case CONDITION_TYPE::NET:
-        m_netSelector->Show();
-        break;
+    case CONDITION_TYPE::NET: m_netSelector->Show(); break;
 
-    case CONDITION_TYPE::NETCLASS:
-        m_netclassSelector->Show();
-        break;
+    case CONDITION_TYPE::NETCLASS: m_netclassSelector->Show(); break;
 
-    case CONDITION_TYPE::WITHIN_AREA:
-        m_areaSelector->Show();
-        break;
+    case CONDITION_TYPE::WITHIN_AREA: m_areaSelector->Show(); break;
 
-    case CONDITION_TYPE::CUSTOM:
-        m_customQueryCtrl->Show();
-        break;
+    case CONDITION_TYPE::CUSTOM: m_customQueryCtrl->Show(); break;
 
-    default:
-        break;
+    default: break;
     }
 
     Layout();

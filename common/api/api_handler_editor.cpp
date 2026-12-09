@@ -47,8 +47,7 @@ API_HANDLER_EDITOR::API_HANDLER_EDITOR( EDA_BASE_FRAME* aFrame ) :
 }
 
 
-HANDLER_RESULT<BeginCommitResponse> API_HANDLER_EDITOR::handleBeginCommit(
-        const HANDLER_CONTEXT<BeginCommit>& aCtx )
+HANDLER_RESULT<BeginCommitResponse> API_HANDLER_EDITOR::handleBeginCommit( const HANDLER_CONTEXT<BeginCommit>& aCtx )
 {
     // Before 11.0, commit requests had no header so we assume they are for the PCB editor
     if( aCtx.Request.has_header() )
@@ -66,8 +65,7 @@ HANDLER_RESULT<BeginCommitResponse> API_HANDLER_EDITOR::handleBeginCommit(
     {
         ApiResponseStatus e;
         e.set_status( ApiStatusCode::AS_BAD_REQUEST );
-        e.set_error_message( fmt::format( "the client {} already has a commit in progress",
-                                          aCtx.ClientName ) );
+        e.set_error_message( fmt::format( "the client {} already has a commit in progress", aCtx.ClientName ) );
         return tl::unexpected( e );
     }
 
@@ -85,8 +83,7 @@ HANDLER_RESULT<BeginCommitResponse> API_HANDLER_EDITOR::handleBeginCommit(
 }
 
 
-HANDLER_RESULT<EndCommitResponse> API_HANDLER_EDITOR::handleEndCommit(
-        const HANDLER_CONTEXT<EndCommit>& aCtx )
+HANDLER_RESULT<EndCommitResponse> API_HANDLER_EDITOR::handleEndCommit( const HANDLER_CONTEXT<EndCommit>& aCtx )
 {
     // Before 11.0, commit requests had no header so we assume they are for the PCB editor
     if( aCtx.Request.has_header() )
@@ -104,16 +101,15 @@ HANDLER_RESULT<EndCommitResponse> API_HANDLER_EDITOR::handleEndCommit(
     {
         ApiResponseStatus e;
         e.set_status( ApiStatusCode::AS_BAD_REQUEST );
-        e.set_error_message( fmt::format( "the client {} does not has a commit in progress",
-                                          aCtx.ClientName ) );
+        e.set_error_message( fmt::format( "the client {} does not has a commit in progress", aCtx.ClientName ) );
         return tl::unexpected( e );
     }
 
     wxASSERT( m_activeClients.count( aCtx.ClientName ) );
 
     const std::pair<KIID, std::unique_ptr<COMMIT>>& pair = m_commits.at( aCtx.ClientName );
-    const KIID& id = pair.first;
-    const std::unique_ptr<COMMIT>& commit = pair.second;
+    const KIID&                                     id = pair.first;
+    const std::unique_ptr<COMMIT>&                  commit = pair.second;
 
     EndCommitResponse response;
 
@@ -134,8 +130,8 @@ HANDLER_RESULT<EndCommitResponse> API_HANDLER_EDITOR::handleEndCommit(
         {
             ApiResponseStatus e;
             e.set_status( ApiStatusCode::AS_BAD_REQUEST );
-            e.set_error_message( fmt::format( "the id {} does not match the commit in progress",
-                                              aCtx.Request.id().value() ) );
+            e.set_error_message(
+                    fmt::format( "the id {} does not match the commit in progress", aCtx.Request.id().value() ) );
             return tl::unexpected( e );
         }
 
@@ -143,8 +139,7 @@ HANDLER_RESULT<EndCommitResponse> API_HANDLER_EDITOR::handleEndCommit(
         break;
     }
 
-    default:
-        break;
+    default: break;
     }
 
     return response;
@@ -163,8 +158,7 @@ COMMIT* API_HANDLER_EDITOR::getCurrentCommit( const std::string& aClientName )
 }
 
 
-void API_HANDLER_EDITOR::pushCurrentCommit( const std::string& aClientName,
-                                            const wxString& aMessage )
+void API_HANDLER_EDITOR::pushCurrentCommit( const std::string& aClientName, const wxString& aMessage )
 {
     auto it = m_commits.find( aClientName );
 
@@ -186,8 +180,7 @@ HANDLER_RESULT<bool> API_HANDLER_EDITOR::validateDocument( const DocumentSpecifi
 }
 
 
-HANDLER_RESULT<std::optional<KIID>> API_HANDLER_EDITOR::validateItemHeaderDocument(
-        const types::ItemHeader& aHeader )
+HANDLER_RESULT<std::optional<KIID>> API_HANDLER_EDITOR::validateItemHeaderDocument( const types::ItemHeader& aHeader )
 {
     if( !aHeader.has_document() || aHeader.document().type() != thisDocumentType() )
     {
@@ -232,8 +225,7 @@ std::optional<ApiResponseStatus> API_HANDLER_EDITOR::checkForBusy()
 }
 
 
-HANDLER_RESULT<CreateItemsResponse> API_HANDLER_EDITOR::handleCreateItems(
-        const HANDLER_CONTEXT<CreateItems>& aCtx )
+HANDLER_RESULT<CreateItemsResponse> API_HANDLER_EDITOR::handleCreateItems( const HANDLER_CONTEXT<CreateItems>& aCtx )
 {
     if( std::optional<ApiResponseStatus> busy = checkForBusy() )
         return tl::unexpected( *busy );
@@ -247,16 +239,15 @@ HANDLER_RESULT<CreateItemsResponse> API_HANDLER_EDITOR::handleCreateItems(
     if( aCtx.Request.container().value().length() )
         *header.mutable_container() = aCtx.Request.container();
 
-    HANDLER_RESULT<ItemRequestStatus> result = handleCreateUpdateItemsInternal( true,
-            aCtx.ClientName,
-            header, aCtx.Request.items(),
-            [&]( const ItemStatus& aStatus, const google::protobuf::Any& aItem )
-            {
-                ItemCreationResult itemResult;
-                itemResult.mutable_status()->CopyFrom( aStatus );
-                itemResult.mutable_item()->CopyFrom( aItem );
-                response.mutable_created_items()->Add( std::move( itemResult ) );
-            } );
+    HANDLER_RESULT<ItemRequestStatus> result =
+            handleCreateUpdateItemsInternal( true, aCtx.ClientName, header, aCtx.Request.items(),
+                                             [&]( const ItemStatus& aStatus, const google::protobuf::Any& aItem )
+                                             {
+                                                 ItemCreationResult itemResult;
+                                                 itemResult.mutable_status()->CopyFrom( aStatus );
+                                                 itemResult.mutable_item()->CopyFrom( aItem );
+                                                 response.mutable_created_items()->Add( std::move( itemResult ) );
+                                             } );
 
     if( !result.has_value() )
         return tl::unexpected( result.error() );
@@ -266,24 +257,22 @@ HANDLER_RESULT<CreateItemsResponse> API_HANDLER_EDITOR::handleCreateItems(
 }
 
 
-HANDLER_RESULT<UpdateItemsResponse> API_HANDLER_EDITOR::handleUpdateItems(
-        const HANDLER_CONTEXT<UpdateItems>& aCtx )
+HANDLER_RESULT<UpdateItemsResponse> API_HANDLER_EDITOR::handleUpdateItems( const HANDLER_CONTEXT<UpdateItems>& aCtx )
 {
     if( std::optional<ApiResponseStatus> busy = checkForBusy() )
         return tl::unexpected( *busy );
 
     UpdateItemsResponse response;
 
-    HANDLER_RESULT<ItemRequestStatus> result = handleCreateUpdateItemsInternal( false,
-            aCtx.ClientName,
-            aCtx.Request.header(), aCtx.Request.items(),
-            [&]( const ItemStatus& aStatus, const google::protobuf::Any& aItem )
-            {
-                ItemUpdateResult itemResult;
-                itemResult.mutable_status()->CopyFrom( aStatus );
-                itemResult.mutable_item()->CopyFrom( aItem );
-                response.mutable_updated_items()->Add( std::move( itemResult ) );
-            } );
+    HANDLER_RESULT<ItemRequestStatus> result =
+            handleCreateUpdateItemsInternal( false, aCtx.ClientName, aCtx.Request.header(), aCtx.Request.items(),
+                                             [&]( const ItemStatus& aStatus, const google::protobuf::Any& aItem )
+                                             {
+                                                 ItemUpdateResult itemResult;
+                                                 itemResult.mutable_status()->CopyFrom( aStatus );
+                                                 itemResult.mutable_item()->CopyFrom( aItem );
+                                                 response.mutable_updated_items()->Add( std::move( itemResult ) );
+                                             } );
 
     if( !result.has_value() )
         return tl::unexpected( result.error() );
@@ -293,8 +282,7 @@ HANDLER_RESULT<UpdateItemsResponse> API_HANDLER_EDITOR::handleUpdateItems(
 }
 
 
-HANDLER_RESULT<DeleteItemsResponse> API_HANDLER_EDITOR::handleDeleteItems(
-        const HANDLER_CONTEXT<DeleteItems>& aCtx )
+HANDLER_RESULT<DeleteItemsResponse> API_HANDLER_EDITOR::handleDeleteItems( const HANDLER_CONTEXT<DeleteItems>& aCtx )
 {
     if( !validateItemHeaderDocument( aCtx.Request.header() ) )
     {
@@ -342,8 +330,7 @@ HANDLER_RESULT<DeleteItemsResponse> API_HANDLER_EDITOR::handleDeleteItems(
 }
 
 
-HANDLER_RESULT<HitTestResponse> API_HANDLER_EDITOR::handleHitTest(
-        const HANDLER_CONTEXT<HitTest>& aCtx )
+HANDLER_RESULT<HitTestResponse> API_HANDLER_EDITOR::handleHitTest( const HANDLER_CONTEXT<HitTest>& aCtx )
 {
     if( !validateItemHeaderDocument( aCtx.Request.header() ) )
     {
@@ -358,8 +345,8 @@ HANDLER_RESULT<HitTestResponse> API_HANDLER_EDITOR::handleHitTest(
 
     HitTestResponse response;
 
-    std::optional<EDA_ITEM*> item = getItemFromDocument( aCtx.Request.header().document(),
-                                                         KIID( aCtx.Request.id().value() ) );
+    std::optional<EDA_ITEM*> item =
+            getItemFromDocument( aCtx.Request.header().document(), KIID( aCtx.Request.id().value() ) );
 
     if( !item )
     {
@@ -370,8 +357,8 @@ HANDLER_RESULT<HitTestResponse> API_HANDLER_EDITOR::handleHitTest(
     }
 
     const EDA_IU_SCALE& scale = getIuScale();
-    VECTOR2I posIu = UnpackVector2( aCtx.Request.position(), scale );
-    int toleranceIu = scale.NmToIU( aCtx.Request.tolerance() );
+    VECTOR2I            posIu = UnpackVector2( aCtx.Request.position(), scale );
+    int                 toleranceIu = scale.NmToIU( aCtx.Request.tolerance() );
 
     if( ( *item )->HitTest( posIu, toleranceIu ) )
         response.set_result( HitTestResult::HTR_HIT );
@@ -503,8 +490,8 @@ API_HANDLER_EDITOR::handleSetTitleBlockInfo( const HANDLER_CONTEXT<SetTitleBlock
 }
 
 
-HANDLER_RESULT<types::PageSettings> API_HANDLER_EDITOR::handleGetPageSettings(
-        const HANDLER_CONTEXT<commands::GetPageSettings>& aCtx)
+HANDLER_RESULT<types::PageSettings>
+API_HANDLER_EDITOR::handleGetPageSettings( const HANDLER_CONTEXT<commands::GetPageSettings>& aCtx )
 {
     HANDLER_RESULT<bool> documentValidation = validateDocument( aCtx.Request.document() );
 
@@ -537,8 +524,8 @@ HANDLER_RESULT<types::PageSettings> API_HANDLER_EDITOR::handleGetPageSettings(
 }
 
 
-HANDLER_RESULT<types::PageSettings> API_HANDLER_EDITOR::handleSetPageSettings(
-        const HANDLER_CONTEXT<commands::SetPageSettings>& aCtx )
+HANDLER_RESULT<types::PageSettings>
+API_HANDLER_EDITOR::handleSetPageSettings( const HANDLER_CONTEXT<commands::SetPageSettings>& aCtx )
 {
     HANDLER_RESULT<bool> documentValidation = validateDocument( aCtx.Request.document() );
 
@@ -573,7 +560,7 @@ HANDLER_RESULT<types::PageSettings> API_HANDLER_EDITOR::handleSetPageSettings(
         return tl::unexpected( e );
     }
 
-    PAGE_INFO pageInfo = *optPageInfo;
+    PAGE_INFO      pageInfo = *optPageInfo;
     PAGE_SIZE_TYPE pageSizeType = FromProtoEnum<PAGE_SIZE_TYPE>( request.page_size() );
 
     if( pageSizeType == PAGE_SIZE_TYPE::User )

@@ -46,7 +46,6 @@ class TOOL_INTERACTIVE;
 class PCB_GENERATOR : public PCB_GROUP
 {
 public:
-
     PCB_GENERATOR( BOARD_ITEM* aParent, PCB_LAYER_ID aLayer );
 
     virtual ~PCB_GENERATOR();
@@ -97,12 +96,14 @@ public:
      * @param aName Template name
      * @param aItem The parsed item
      */
-    virtual void SetTemplateItem( const wxString& aName [[maybe_unused]], std::unique_ptr<BOARD_ITEM> aItem [[maybe_unused]] ) {}
+    virtual void SetTemplateItem( const wxString&             aName [[maybe_unused]],
+                                  std::unique_ptr<BOARD_ITEM> aItem [[maybe_unused]] )
+    {
+    }
 
 #define STATUS_ITEMS_ONLY true
 
-    virtual std::vector<EDA_ITEM*> GetPreviewItems( GENERATOR_TOOL* aTool,
-                                                    PCB_BASE_EDIT_FRAME* aFrame,
+    virtual std::vector<EDA_ITEM*> GetPreviewItems( GENERATOR_TOOL* aTool, PCB_BASE_EDIT_FRAME* aFrame,
                                                     bool aStatusItemsOnly = false );
 
     virtual bool MakeEditPoints( EDIT_POINTS& aEditPoints ) const;
@@ -114,7 +115,7 @@ public:
     const BOX2I GetBoundingBox() const override;
 
     VECTOR2I GetPosition() const override { return m_origin; }
-    void SetPosition( const VECTOR2I& aPos ) override { m_origin = aPos; }
+    void     SetPosition( const VECTOR2I& aPos ) override { m_origin = aPos; }
 
     void Move( const VECTOR2I& aMoveVector ) override;
 
@@ -129,7 +130,7 @@ public:
     LSET GetLayerSet() const override;
 
     PCB_LAYER_ID GetLayer() const override { return m_layer; }
-    void SetLayer( PCB_LAYER_ID aLayer ) override { m_layer = aLayer; }
+    void         SetLayer( PCB_LAYER_ID aLayer ) override { m_layer = aLayer; }
 
     virtual wxString GetGeneratorType() const;
 
@@ -150,7 +151,7 @@ public:
     virtual wxString GetPluralName() const = 0;
     virtual wxString GetCommitMessage() const = 0;
 
-#if defined(DEBUG)
+#if defined( DEBUG )
     void Show( int nestLevel, std::ostream& os ) const override { ShowDummy( os ); }
 #endif
 
@@ -216,9 +217,13 @@ public:
     }
 
     const SHAPE_POLY_SET& Outline() const { return m_outline; }
-    SHAPE_POLY_SET& Outline() { return m_outline; }
+    SHAPE_POLY_SET&       Outline() { return m_outline; }
 
-    void SetOutline( const SHAPE_POLY_SET& aOutline ) { m_outline = aOutline; MarkDirty(); }
+    void SetOutline( const SHAPE_POLY_SET& aOutline )
+    {
+        m_outline = aOutline;
+        MarkDirty();
+    }
 
     void Move( const VECTOR2I& aMoveVector ) override
     {

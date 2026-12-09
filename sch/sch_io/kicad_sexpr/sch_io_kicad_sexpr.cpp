@@ -44,7 +44,7 @@
 #include <schematic_lexer.h>
 #include <sch_bitmap.h>
 #include <sch_bus_entry.h>
-#include <sch_edit_frame.h>       // SYMBOL_ORIENTATION_T
+#include <sch_edit_frame.h> // SYMBOL_ORIENTATION_T
 #include <sch_group.h>
 #include <sch_io/kicad_sexpr/sch_io_kicad_sexpr.h>
 #include <sch_io/kicad_sexpr/sch_io_kicad_sexpr_common.h>
@@ -73,12 +73,12 @@
 using namespace TSCHEMATIC_T;
 
 
-#define SCH_PARSE_ERROR( text, reader, pos )                         \
-    THROW_PARSE_ERROR( text, reader.GetSource(), reader.Line(),      \
-                       reader.LineNumber(), pos - reader.Line() )
+#define SCH_PARSE_ERROR( text, reader, pos )                                                                           \
+    THROW_PARSE_ERROR( text, reader.GetSource(), reader.Line(), reader.LineNumber(), pos - reader.Line() )
 
 
-SCH_IO_KICAD_SEXPR::SCH_IO_KICAD_SEXPR() : SCH_IO( wxS( "Eeschema s-expression" ) )
+SCH_IO_KICAD_SEXPR::SCH_IO_KICAD_SEXPR() :
+        SCH_IO( wxS( "Eeschema s-expression" ) )
 {
     init( nullptr );
 }
@@ -93,29 +93,28 @@ SCH_IO_KICAD_SEXPR::~SCH_IO_KICAD_SEXPR()
 }
 
 
-void SCH_IO_KICAD_SEXPR::init( SCHEMATIC* aSchematic,
-                               const std::map<std::string, UTF8>* aProperties )
+void SCH_IO_KICAD_SEXPR::init( SCHEMATIC* aSchematic, const std::map<std::string, UTF8>* aProperties )
 {
     if( m_schematic != aSchematic )
         m_loadedRootSheets.clear();
 
-    m_version   = 0;
+    m_version = 0;
     m_appending = false;
     m_sheetLoad = aProperties && aProperties->count( "hierarchical_sheet_load" );
     m_rootSheet = nullptr;
     m_schematic = aSchematic;
-    m_cache     = nullptr;
-    m_out       = nullptr;
+    m_cache = nullptr;
+    m_out = nullptr;
 }
 
 
 SCH_SHEET* SCH_IO_KICAD_SEXPR::LoadSchematicFile( const wxString& aFileName, SCHEMATIC* aSchematic,
-                                                  SCH_SHEET* aAppendToMe,
+                                                  SCH_SHEET*                         aAppendToMe,
                                                   const std::map<std::string, UTF8>* aProperties )
 {
     wxCHECK( !aFileName || aSchematic != nullptr, nullptr );
 
-    SCH_SHEET*  sheet;
+    SCH_SHEET* sheet;
 
     wxFileName fn = aFileName;
 
@@ -129,8 +128,7 @@ SCH_SHEET* SCH_IO_KICAD_SEXPR::LoadSchematicFile( const wxString& aFileName, SCH
 
     if( aAppendToMe )
     {
-        wxLogTrace( traceSchPlugin, "Append \"%s\" to sheet \"%s\".",
-                    aFileName, aAppendToMe->GetFileName() );
+        wxLogTrace( traceSchPlugin, "Append \"%s\" to sheet \"%s\".", aFileName, aAppendToMe->GetFileName() );
 
         wxFileName normedFn = aAppendToMe->GetFileName();
 
@@ -175,7 +173,7 @@ SCH_SHEET* SCH_IO_KICAD_SEXPR::LoadSchematicFile( const wxString& aFileName, SCH
 
         // If we got here, the schematic loaded successfully.
         sheet = newSheet.release();
-        m_rootSheet = nullptr;         // Quiet Coverity warning.
+        m_rootSheet = nullptr; // Quiet Coverity warning.
         m_loadedRootSheets.push_back( sheet );
     }
     else
@@ -186,7 +184,7 @@ SCH_SHEET* SCH_IO_KICAD_SEXPR::LoadSchematicFile( const wxString& aFileName, SCH
         loadHierarchy( SCH_SHEET_PATH(), sheet );
     }
 
-    wxASSERT( m_currentPath.size() == 1 );  // only the project path should remain
+    wxASSERT( m_currentPath.size() == 1 ); // only the project path should remain
 
     m_currentPath.pop(); // Clear the path stack for next call to Load
 
@@ -344,8 +342,7 @@ void SCH_IO_KICAD_SEXPR::loadFile( const wxString& aFileName, SCH_SHEET* aSheet 
         reader.Rewind();
     }
 
-    SCH_IO_KICAD_SEXPR_PARSER parser( &reader, m_progressReporter, lineCount, m_rootSheet,
-                                      m_appending, m_sheetLoad );
+    SCH_IO_KICAD_SEXPR_PARSER parser( &reader, m_progressReporter, lineCount, m_rootSheet, m_appending, m_sheetLoad );
 
     parser.ParseSchematic( aSheet );
 
@@ -360,7 +357,8 @@ void SCH_IO_KICAD_SEXPR::loadFile( const wxString& aFileName, SCH_SHEET* aSheet 
 
         for( const auto& [name, terms] : parser.GetNetChainTerminalRefs() )
         {
-            termRefs[name] = { { terms.first.refDes, terms.first.pinNum }, { terms.second.refDes, terms.second.pinNum } };
+            termRefs[name] = { { terms.first.refDes, terms.first.pinNum },
+                               { terms.second.refDes, terms.second.pinNum } };
         }
 
         m_schematic->ConnectionGraph()->SetNetChainTerminalRefOverrides( termRefs );
@@ -386,7 +384,8 @@ void SCH_IO_KICAD_SEXPR::LoadContent( LINE_READER& aReader, SCH_SHEET* aSheet, i
 
         for( const auto& [name, terms] : parser.GetNetChainTerminalRefs() )
         {
-            termRefs[name] = { { terms.first.refDes, terms.first.pinNum }, { terms.second.refDes, terms.second.pinNum } };
+            termRefs[name] = { { terms.first.refDes, terms.first.pinNum },
+                               { terms.second.refDes, terms.second.pinNum } };
         }
 
         m_schematic->ConnectionGraph()->SetNetChainTerminalRefOverrides( termRefs );
@@ -430,9 +429,8 @@ void SCH_IO_KICAD_SEXPR::SaveSchematicFile( const wxString& aFileName, SCH_SHEET
 }
 
 
-void SCH_IO_KICAD_SEXPR::FormatSchematicToFormatter( OUTPUTFORMATTER* aOut, SCH_SHEET* aSheet,
-                                                      SCHEMATIC* aSchematic,
-                                                      const std::map<std::string, UTF8>* aProperties )
+void SCH_IO_KICAD_SEXPR::FormatSchematicToFormatter( OUTPUTFORMATTER* aOut, SCH_SHEET* aSheet, SCHEMATIC* aSchematic,
+                                                     const std::map<std::string, UTF8>* aProperties )
 {
     wxCHECK_RET( aSheet != nullptr, "NULL SCH_SHEET object." );
 
@@ -452,7 +450,7 @@ void SCH_IO_KICAD_SEXPR::Format( SCH_SHEET* aSheet )
     wxCHECK_RET( m_schematic != nullptr, "NULL SCHEMATIC* object." );
 
     SCH_SHEET_LIST sheets = m_schematic->Hierarchy();
-    SCH_SCREEN* screen = aSheet->GetScreen();
+    SCH_SCREEN*    screen = aSheet->GetScreen();
 
     wxCHECK( screen, /* void */ );
 
@@ -479,20 +477,19 @@ void SCH_IO_KICAD_SEXPR::Format( SCH_SHEET* aSheet )
     // Save cache library.
     m_out->Print( "(lib_symbols" );
 
-    for( const auto& [ libItemName, libSymbol ] : screen->GetLibSymbols() )
+    for( const auto& [libItemName, libSymbol] : screen->GetLibSymbols() )
         SCH_IO_KICAD_SEXPR_LIB_CACHE::SaveSymbol( libSymbol, *m_out, libItemName );
 
     m_out->Print( ")" );
 
     // Enforce item ordering
-    auto cmp =
-            []( const SCH_ITEM* a, const SCH_ITEM* b )
-            {
-                if( a->Type() != b->Type() )
-                    return a->Type() < b->Type();
+    auto cmp = []( const SCH_ITEM* a, const SCH_ITEM* b )
+    {
+        if( a->Type() != b->Type() )
+            return a->Type() < b->Type();
 
-                return a->m_Uuid < b->m_Uuid;
-            };
+        return a->m_Uuid < b->m_Uuid;
+    };
 
     std::multiset<SCH_ITEM*, decltype( cmp )> save_map( cmp );
 
@@ -507,65 +504,38 @@ void SCH_IO_KICAD_SEXPR::Format( SCH_SHEET* aSheet )
     {
         switch( item->Type() )
         {
-        case SCH_SYMBOL_T:
-            saveSymbol( static_cast<SCH_SYMBOL*>( item ), *m_schematic, sheets, false );
-            break;
+        case SCH_SYMBOL_T: saveSymbol( static_cast<SCH_SYMBOL*>( item ), *m_schematic, sheets, false ); break;
 
-        case SCH_BITMAP_T:
-            saveBitmap( static_cast<SCH_BITMAP&>( *item ) );
-            break;
+        case SCH_BITMAP_T: saveBitmap( static_cast<SCH_BITMAP&>( *item ) ); break;
 
-        case SCH_SHEET_T:
-            saveSheet( static_cast<SCH_SHEET*>( item ), sheets );
-            break;
+        case SCH_SHEET_T: saveSheet( static_cast<SCH_SHEET*>( item ), sheets ); break;
 
-        case SCH_JUNCTION_T:
-            saveJunction( static_cast<SCH_JUNCTION*>( item ) );
-            break;
+        case SCH_JUNCTION_T: saveJunction( static_cast<SCH_JUNCTION*>( item ) ); break;
 
-        case SCH_NO_CONNECT_T:
-            saveNoConnect( static_cast<SCH_NO_CONNECT*>( item ) );
-            break;
+        case SCH_NO_CONNECT_T: saveNoConnect( static_cast<SCH_NO_CONNECT*>( item ) ); break;
 
         case SCH_BUS_WIRE_ENTRY_T:
-        case SCH_BUS_BUS_ENTRY_T:
-            saveBusEntry( static_cast<SCH_BUS_ENTRY_BASE*>( item ) );
-            break;
+        case SCH_BUS_BUS_ENTRY_T: saveBusEntry( static_cast<SCH_BUS_ENTRY_BASE*>( item ) ); break;
 
-        case SCH_LINE_T:
-            saveLine( static_cast<SCH_LINE*>( item ) );
-            break;
+        case SCH_LINE_T: saveLine( static_cast<SCH_LINE*>( item ) ); break;
 
-        case SCH_SHAPE_T:
-            saveShape( static_cast<SCH_SHAPE*>( item ) );
-            break;
+        case SCH_SHAPE_T: saveShape( static_cast<SCH_SHAPE*>( item ) ); break;
 
-        case SCH_RULE_AREA_T:
-            saveRuleArea( static_cast<SCH_RULE_AREA*>( item ), *m_schematic, sheets, false );
-            break;
+        case SCH_RULE_AREA_T: saveRuleArea( static_cast<SCH_RULE_AREA*>( item ), *m_schematic, sheets, false ); break;
 
         case SCH_TEXT_T:
         case SCH_LABEL_T:
         case SCH_GLOBAL_LABEL_T:
         case SCH_HIER_LABEL_T:
-        case SCH_DIRECTIVE_LABEL_T:
-            saveText( static_cast<SCH_TEXT*>( item ) );
-            break;
+        case SCH_DIRECTIVE_LABEL_T: saveText( static_cast<SCH_TEXT*>( item ) ); break;
 
-        case SCH_TEXTBOX_T:
-            saveTextBox( static_cast<SCH_TEXTBOX*>( item ) );
-            break;
+        case SCH_TEXTBOX_T: saveTextBox( static_cast<SCH_TEXTBOX*>( item ) ); break;
 
-        case SCH_TABLE_T:
-            saveTable( static_cast<SCH_TABLE*>( item ) );
-            break;
+        case SCH_TABLE_T: saveTable( static_cast<SCH_TABLE*>( item ) ); break;
 
-        case SCH_GROUP_T:
-            saveGroup( static_cast<SCH_GROUP*>( item ) );
-            break;
+        case SCH_GROUP_T: saveGroup( static_cast<SCH_GROUP*>( item ) ); break;
 
-        default:
-            wxASSERT( "Unexpected schematic object type in SCH_IO_KICAD_SEXPR::Format()" );
+        default: wxASSERT( "Unexpected schematic object type in SCH_IO_KICAD_SEXPR::Format()" );
         }
     }
 
@@ -599,11 +569,8 @@ void SCH_IO_KICAD_SEXPR::Format( SCH_SHEET* aSheet )
             if( sig.GetColor() != KIGFX::COLOR4D::UNSPECIFIED )
             {
                 const KIGFX::COLOR4D& c = sig.GetColor();
-                m_out->Print( " (color %d %d %d %s)",
-                              KiROUND( c.r * 255.0 ),
-                              KiROUND( c.g * 255.0 ),
-                              KiROUND( c.b * 255.0 ),
-                              FormatDouble2Str( c.a ).c_str() );
+                m_out->Print( " (color %d %d %d %s)", KiROUND( c.r * 255.0 ), KiROUND( c.g * 255.0 ),
+                              KiROUND( c.b * 255.0 ), FormatDouble2Str( c.a ).c_str() );
             }
 
             // Synthetic subgraph names are not stable across runs, so they are
@@ -632,7 +599,7 @@ void SCH_IO_KICAD_SEXPR::Format( SCH_SHEET* aSheet )
 
     if( aSheet->HasRootInstance() )
     {
-        std::vector< SCH_SHEET_INSTANCE> instances;
+        std::vector<SCH_SHEET_INSTANCE> instances;
 
         instances.emplace_back( aSheet->GetRootInstance() );
         saveInstances( instances );
@@ -654,9 +621,8 @@ void SCH_IO_KICAD_SEXPR::Format( SCH_SHEET* aSheet )
 }
 
 
-void SCH_IO_KICAD_SEXPR::Format( SCH_SELECTION* aSelection, SCH_SHEET_PATH* aSelectionPath,
-                                 SCHEMATIC& aSchematic, OUTPUTFORMATTER* aFormatter,
-                                 bool aForClipboard )
+void SCH_IO_KICAD_SEXPR::Format( SCH_SELECTION* aSelection, SCH_SHEET_PATH* aSelectionPath, SCHEMATIC& aSchematic,
+                                 OUTPUTFORMATTER* aFormatter, bool aForClipboard )
 {
     wxCHECK( aSelection && aSelectionPath && aFormatter, /* void */ );
 
@@ -684,7 +650,7 @@ void SCH_IO_KICAD_SEXPR::Format( SCH_SELECTION* aSelection, SCH_SHEET_PATH* aSel
         auto it = screen->GetLibSymbols().find( libSymbolLookup );
 
         if( it != screen->GetLibSymbols().end() )
-            libSymbols[ libSymbolLookup ] = it->second;
+            libSymbols[libSymbolLookup] = it->second;
 
         screen->IncludeVariantSymbols( *symbol );
 
@@ -720,51 +686,32 @@ void SCH_IO_KICAD_SEXPR::Format( SCH_SELECTION* aSelection, SCH_SHEET_PATH* aSel
             saveSymbol( static_cast<SCH_SYMBOL*>( item ), aSchematic, sheets, aForClipboard, aSelectionPath );
             break;
 
-        case SCH_BITMAP_T:
-            saveBitmap( static_cast<SCH_BITMAP&>( *item ) );
-            break;
+        case SCH_BITMAP_T: saveBitmap( static_cast<SCH_BITMAP&>( *item ) ); break;
 
-        case SCH_SHEET_T:
-            saveSheet( static_cast<SCH_SHEET*>( item ), sheets );
-            break;
+        case SCH_SHEET_T: saveSheet( static_cast<SCH_SHEET*>( item ), sheets ); break;
 
-        case SCH_JUNCTION_T:
-            saveJunction( static_cast<SCH_JUNCTION*>( item ) );
-            break;
+        case SCH_JUNCTION_T: saveJunction( static_cast<SCH_JUNCTION*>( item ) ); break;
 
-        case SCH_NO_CONNECT_T:
-            saveNoConnect( static_cast<SCH_NO_CONNECT*>( item ) );
-            break;
+        case SCH_NO_CONNECT_T: saveNoConnect( static_cast<SCH_NO_CONNECT*>( item ) ); break;
 
         case SCH_BUS_WIRE_ENTRY_T:
-        case SCH_BUS_BUS_ENTRY_T:
-            saveBusEntry( static_cast<SCH_BUS_ENTRY_BASE*>( item ) );
-            break;
+        case SCH_BUS_BUS_ENTRY_T: saveBusEntry( static_cast<SCH_BUS_ENTRY_BASE*>( item ) ); break;
 
-        case SCH_LINE_T:
-            saveLine( static_cast<SCH_LINE*>( item ) );
-            break;
+        case SCH_LINE_T: saveLine( static_cast<SCH_LINE*>( item ) ); break;
 
-        case SCH_SHAPE_T:
-            saveShape( static_cast<SCH_SHAPE*>( item ) );
-            break;
+        case SCH_SHAPE_T: saveShape( static_cast<SCH_SHAPE*>( item ) ); break;
 
         case SCH_RULE_AREA_T:
-            saveRuleArea( static_cast<SCH_RULE_AREA*>( item ), aSchematic, sheets, aForClipboard,
-                          aSelectionPath );
+            saveRuleArea( static_cast<SCH_RULE_AREA*>( item ), aSchematic, sheets, aForClipboard, aSelectionPath );
             break;
 
         case SCH_TEXT_T:
         case SCH_LABEL_T:
         case SCH_GLOBAL_LABEL_T:
         case SCH_HIER_LABEL_T:
-        case SCH_DIRECTIVE_LABEL_T:
-            saveText( static_cast<SCH_TEXT*>( item ) );
-            break;
+        case SCH_DIRECTIVE_LABEL_T: saveText( static_cast<SCH_TEXT*>( item ) ); break;
 
-        case SCH_TEXTBOX_T:
-            saveTextBox( static_cast<SCH_TEXTBOX*>( item ) );
-            break;
+        case SCH_TEXTBOX_T: saveTextBox( static_cast<SCH_TEXTBOX*>( item ) ); break;
 
         case SCH_TABLECELL_T:
         {
@@ -785,12 +732,9 @@ void SCH_IO_KICAD_SEXPR::Format( SCH_SELECTION* aSelection, SCH_SHEET_PATH* aSel
             saveTable( static_cast<SCH_TABLE*>( item ) );
             break;
 
-        case SCH_GROUP_T:
-            saveGroup( static_cast<SCH_GROUP*>( item ) );
-            break;
+        case SCH_GROUP_T: saveGroup( static_cast<SCH_GROUP*>( item ) ); break;
 
-        default:
-            wxASSERT( "Unexpected schematic object type in SCH_IO_KICAD_SEXPR::Format()" );
+        default: wxASSERT( "Unexpected schematic object type in SCH_IO_KICAD_SEXPR::Format()" );
         }
     }
 }
@@ -826,13 +770,12 @@ static void formatPinMapOverride( OUTPUTFORMATTER* aOut, const PIN_MAP_INSTANCE_
 }
 
 
-void SCH_IO_KICAD_SEXPR::saveSymbol( SCH_SYMBOL* aSymbol, const SCHEMATIC& aSchematic,
-                                     const SCH_SHEET_LIST& aSheetList, bool aForClipboard,
-                                     const SCH_SHEET_PATH* aRelativePath )
+void SCH_IO_KICAD_SEXPR::saveSymbol( SCH_SYMBOL* aSymbol, const SCHEMATIC& aSchematic, const SCH_SHEET_LIST& aSheetList,
+                                     bool aForClipboard, const SCH_SHEET_PATH* aRelativePath )
 {
     wxCHECK_RET( aSymbol != nullptr && m_out != nullptr, "" );
 
-    std::string     libName;
+    std::string libName;
 
     wxString symbol_name = aSymbol->GetLibId().Format();
 
@@ -861,16 +804,12 @@ void SCH_IO_KICAD_SEXPR::saveSymbol( SCH_SYMBOL* aSymbol, const SCHEMATIC& aSche
 
     if( !aSymbol->UseLibIdLookup() )
     {
-        m_out->Print( "(lib_name %s)",
-                      m_out->Quotew( aSymbol->GetSchSymbolLibraryName() ).c_str() );
+        m_out->Print( "(lib_name %s)", m_out->Quotew( aSymbol->GetSchSymbolLibraryName() ).c_str() );
     }
 
-    m_out->Print( "(lib_id %s) (at %s %s %s)",
-                  m_out->Quotew( aSymbol->GetLibId().Format().wx_str() ).c_str(),
-                  EDA_UNIT_UTILS::FormatInternalUnits( schIUScale,
-                                                       aSymbol->GetPosition().x ).c_str(),
-                  EDA_UNIT_UTILS::FormatInternalUnits( schIUScale,
-                                                       aSymbol->GetPosition().y ).c_str(),
+    m_out->Print( "(lib_id %s) (at %s %s %s)", m_out->Quotew( aSymbol->GetLibId().Format().wx_str() ).c_str(),
+                  EDA_UNIT_UTILS::FormatInternalUnits( schIUScale, aSymbol->GetPosition().x ).c_str(),
+                  EDA_UNIT_UTILS::FormatInternalUnits( schIUScale, aSymbol->GetPosition().y ).c_str(),
                   EDA_UNIT_UTILS::FormatAngle( angle ).c_str() );
 
     bool mirrorX = aSymbol->GetOrientation() & SYM_MIRROR_X;
@@ -878,9 +817,7 @@ void SCH_IO_KICAD_SEXPR::saveSymbol( SCH_SYMBOL* aSymbol, const SCHEMATIC& aSche
 
     if( mirrorX || mirrorY )
     {
-        m_out->Print( "(mirror %s %s)",
-                      mirrorX ? "x" : "",
-                      mirrorY ? "y" : "" );
+        m_out->Print( "(mirror %s %s)", mirrorX ? "x" : "", mirrorY ? "y" : "" );
     }
 
     // The symbol unit is always set to the ordianal instance regardless of the current sheet
@@ -895,8 +832,7 @@ void SCH_IO_KICAD_SEXPR::saveSymbol( SCH_SYMBOL* aSymbol, const SCHEMATIC& aSche
 
     if( parentScreen && m_schematic )
     {
-        std::optional<SCH_SHEET_PATH> ordinalPath =
-                m_schematic->Hierarchy().GetOrdinalPath( parentScreen );
+        std::optional<SCH_SHEET_PATH> ordinalPath = m_schematic->Hierarchy().GetOrdinalPath( parentScreen );
 
         // Design blocks are saved from a temporary sheet & screen which will not be found in
         // the schematic, and will therefore have no ordinal path.
@@ -934,7 +870,11 @@ void SCH_IO_KICAD_SEXPR::saveSymbol( SCH_SYMBOL* aSymbol, const SCHEMATIC& aSche
         using magic_enum::enum_name;
         std::string name = std::string( enum_name( aSymbol->GetPassthroughMode() ) );
         // enum names are UPPER_CASE; write lowercase tokens
-        std::transform( name.begin(), name.end(), name.begin(), []( unsigned char c ){ return (char) std::tolower( c ); } );
+        std::transform( name.begin(), name.end(), name.begin(),
+                        []( unsigned char c )
+                        {
+                            return (char) std::tolower( c );
+                        } );
         m_out->Print( "(passthrough %s)", name.c_str() );
     }
 
@@ -963,8 +903,7 @@ void SCH_IO_KICAD_SEXPR::saveSymbol( SCH_SYMBOL* aSymbol, const SCHEMATIC& aSche
             if( id == FIELD_T::REFERENCE )
                 field->SetText( ordinalInstance.m_Reference );
         }
-        else if( aForClipboard && aSymbol->GetInstances().size() && aRelativePath
-               && ( id == FIELD_T::REFERENCE ) )
+        else if( aForClipboard && aSymbol->GetInstances().size() && aRelativePath && ( id == FIELD_T::REFERENCE ) )
         {
             SCH_SYMBOL_INSTANCE instance;
 
@@ -1047,7 +986,7 @@ void SCH_IO_KICAD_SEXPR::saveSymbol( SCH_SYMBOL* aSymbol, const SCHEMATIC& aSche
             auto it = projectInstances.find( projectKey );
 
             if( it == projectInstances.end() )
-                projectInstances[ projectKey ] = { inst };
+                projectInstances[projectKey] = { inst };
             else
                 it->second.emplace_back( inst );
         }
@@ -1072,7 +1011,7 @@ void SCH_IO_KICAD_SEXPR::saveSymbol( SCH_SYMBOL* aSymbol, const SCHEMATIC& aSche
 
             for( const SCH_SYMBOL_INSTANCE& instance : instances )
             {
-                wxString path;
+                wxString  path;
                 KIID_PATH tmp = instance.m_Path;
 
                 if( aForClipboard && aRelativePath )
@@ -1086,14 +1025,12 @@ void SCH_IO_KICAD_SEXPR::saveSymbol( SCH_SYMBOL* aSymbol, const SCHEMATIC& aSche
                 if( m_schematic && !aForClipboard && !reference.EndsWith( wxS( "?" ) ) )
                     reference += m_schematic->GetRefSuffix( instance.m_Path );
 
-                m_out->Print( "(path %s (reference %s) (unit %d)",
-                              m_out->Quotew( path ).c_str(),
-                              m_out->Quotew( reference ).c_str(),
-                              instance.m_Unit );
+                m_out->Print( "(path %s (reference %s) (unit %d)", m_out->Quotew( path ).c_str(),
+                              m_out->Quotew( reference ).c_str(), instance.m_Unit );
 
                 if( !instance.m_Variants.empty() )
                 {
-                    for( const auto&[name, variant] : instance.m_Variants )
+                    for( const auto& [name, variant] : instance.m_Variants )
                     {
                         // A variant without differentials resolves identically to no variant,
                         // writing it only keeps deleted variants alive across sessions.
@@ -1117,10 +1054,10 @@ void SCH_IO_KICAD_SEXPR::saveSymbol( SCH_SYMBOL* aSymbol, const SCHEMATIC& aSche
                         if( variant.m_ExcludedFromPosFiles != aSymbol->GetExcludedFromPosFiles() )
                             KICAD_FORMAT::FormatBool( m_out, "in_pos_files", !variant.m_ExcludedFromPosFiles );
 
-                        for( const auto&[fname, fvalue] : variant.m_Fields )
+                        for( const auto& [fname, fvalue] : variant.m_Fields )
                         {
-                            m_out->Print( "(field (name %s) (value %s))",
-                                          m_out->Quotew( fname ).c_str(), m_out->Quotew( fvalue ).c_str() );
+                            m_out->Print( "(field (name %s) (value %s))", m_out->Quotew( fname ).c_str(),
+                                          m_out->Quotew( fvalue ).c_str() );
                         }
 
                         if( variant.m_SymbolOverride )
@@ -1131,21 +1068,21 @@ void SCH_IO_KICAD_SEXPR::saveSymbol( SCH_SYMBOL* aSymbol, const SCHEMATIC& aSche
 
                         formatPinMapOverride( m_out, variant.m_PinMapOverride );
 
-                        m_out->Print( ")" );  // Closes `variant` token.
+                        m_out->Print( ")" ); // Closes `variant` token.
                     }
                 }
 
-                m_out->Print( ")" );  // Closes `path` token.
+                m_out->Print( ")" ); // Closes `path` token.
             }
 
-            m_out->Print( ")" );  // Closes `project`.
+            m_out->Print( ")" ); // Closes `project`.
         }
 
-        m_out->Print( ")" );  // Closes `instances`.
+        m_out->Print( ")" ); // Closes `instances`.
     }
 
     KICAD_FORMAT::FormatCustomProperties( m_out, *aSymbol );
-    m_out->Print( ")" );  // Closes `symbol`.
+    m_out->Print( ")" ); // Closes `symbol`.
 }
 
 
@@ -1159,14 +1096,10 @@ void SCH_IO_KICAD_SEXPR::saveField( SCH_FIELD* aField )
     // fields, which broke cross-language collaboration (issue #24403).
     wxString fieldName = aField->GetUntranslatedName();
 
-    m_out->Print( "(property %s %s %s (at %s %s %s)",
-                  aField->IsPrivate() ? "private" : "",
-                  m_out->Quotew( fieldName ).c_str(),
-                  m_out->Quotew( aField->GetText() ).c_str(),
-                  EDA_UNIT_UTILS::FormatInternalUnits( schIUScale,
-                                                       aField->GetPosition().x ).c_str(),
-                  EDA_UNIT_UTILS::FormatInternalUnits( schIUScale,
-                                                       aField->GetPosition().y ).c_str(),
+    m_out->Print( "(property %s %s %s (at %s %s %s)", aField->IsPrivate() ? "private" : "",
+                  m_out->Quotew( fieldName ).c_str(), m_out->Quotew( aField->GetText() ).c_str(),
+                  EDA_UNIT_UTILS::FormatInternalUnits( schIUScale, aField->GetPosition().x ).c_str(),
+                  EDA_UNIT_UTILS::FormatInternalUnits( schIUScale, aField->GetPosition().y ).c_str(),
                   EDA_UNIT_UTILS::FormatAngle( aField->GetTextAngle() ).c_str() );
 
     if( !aField->IsVisible() )
@@ -1176,14 +1109,13 @@ void SCH_IO_KICAD_SEXPR::saveField( SCH_FIELD* aField )
 
     KICAD_FORMAT::FormatBool( m_out, "do_not_autoplace", !aField->CanAutoplace() );
 
-    if( !aField->IsDefaultFormatting()
-            || ( aField->GetTextHeight() != schIUScale.MilsToIU( DEFAULT_SIZE_TEXT ) ) )
+    if( !aField->IsDefaultFormatting() || ( aField->GetTextHeight() != schIUScale.MilsToIU( DEFAULT_SIZE_TEXT ) ) )
     {
         aField->Format( m_out, 0 );
     }
 
     KICAD_FORMAT::FormatCustomProperties( m_out, *aField );
-    m_out->Print( ")" );            // Closes `property` token
+    m_out->Print( ")" ); // Closes `property` token
 }
 
 
@@ -1199,10 +1131,8 @@ void SCH_IO_KICAD_SEXPR::saveBitmap( const SCH_BITMAP& aBitmap )
     wxCHECK_RET( image != nullptr, "wxImage* is NULL" );
 
     m_out->Print( "(image (at %s %s)",
-                  EDA_UNIT_UTILS::FormatInternalUnits( schIUScale,
-                                                       refImage.GetPosition().x ).c_str(),
-                  EDA_UNIT_UTILS::FormatInternalUnits( schIUScale,
-                                                       refImage.GetPosition().y ).c_str() );
+                  EDA_UNIT_UTILS::FormatInternalUnits( schIUScale, refImage.GetPosition().x ).c_str(),
+                  EDA_UNIT_UTILS::FormatInternalUnits( schIUScale, refImage.GetPosition().y ).c_str() );
 
     if( !refImage.GetOrientation().IsZero() )
         m_out->Print( "(rotate %s)", EDA_UNIT_UTILS::FormatAngle( refImage.GetOrientation() ).c_str() );
@@ -1215,7 +1145,7 @@ void SCH_IO_KICAD_SEXPR::saveBitmap( const SCH_BITMAP& aBitmap )
         scale = scale * 300.0 / bitmapBase.GetPPI();
 
     if( scale != 1.0 )
-        m_out->Print( "%s", fmt::format("(scale {:g})", refImage.GetImageScale()).c_str() );
+        m_out->Print( "%s", fmt::format( "(scale {:g})", refImage.GetImageScale() ).c_str() );
 
     if( refImage.GetOpacity() < 1.0 )
         m_out->Print( "%s", fmt::format( "(opacity {:g})", refImage.GetOpacity() ).c_str() );
@@ -1231,7 +1161,7 @@ void SCH_IO_KICAD_SEXPR::saveBitmap( const SCH_BITMAP& aBitmap )
     KICAD_FORMAT::FormatStreamData( *m_out, *stream.GetOutputStreamBuffer() );
 
     KICAD_FORMAT::FormatCustomProperties( m_out, aBitmap );
-    m_out->Print( ")" );        // Closes image token.
+    m_out->Print( ")" ); // Closes image token.
 }
 
 
@@ -1240,14 +1170,10 @@ void SCH_IO_KICAD_SEXPR::saveSheet( SCH_SHEET* aSheet, const SCH_SHEET_LIST& aSh
     wxCHECK_RET( aSheet != nullptr && m_out != nullptr, "" );
 
     m_out->Print( "(sheet (at %s %s) (size %s %s)",
-                  EDA_UNIT_UTILS::FormatInternalUnits( schIUScale,
-                                                       aSheet->GetPosition().x ).c_str(),
-                  EDA_UNIT_UTILS::FormatInternalUnits( schIUScale,
-                                                       aSheet->GetPosition().y ).c_str(),
-                  EDA_UNIT_UTILS::FormatInternalUnits( schIUScale,
-                                                       aSheet->GetSize().x ).c_str(),
-                  EDA_UNIT_UTILS::FormatInternalUnits( schIUScale,
-                                                       aSheet->GetSize().y ).c_str() );
+                  EDA_UNIT_UTILS::FormatInternalUnits( schIUScale, aSheet->GetPosition().x ).c_str(),
+                  EDA_UNIT_UTILS::FormatInternalUnits( schIUScale, aSheet->GetPosition().y ).c_str(),
+                  EDA_UNIT_UTILS::FormatInternalUnits( schIUScale, aSheet->GetSize().x ).c_str(),
+                  EDA_UNIT_UTILS::FormatInternalUnits( schIUScale, aSheet->GetSize().y ).c_str() );
 
     KICAD_FORMAT::FormatBool( m_out, "exclude_from_sim", aSheet->GetExcludedFromSim() );
     KICAD_FORMAT::FormatBool( m_out, "in_bom", !aSheet->GetExcludedFromBOM() );
@@ -1267,10 +1193,8 @@ void SCH_IO_KICAD_SEXPR::saveSheet( SCH_SHEET* aSheet, const SCH_SHEET_LIST& aSh
     stroke.SetWidth( aSheet->GetBorderWidth() );
     stroke.Format( m_out, schIUScale );
 
-    m_out->Print( "(fill (color %d %d %d %s))",
-                  KiROUND( aSheet->GetBackgroundColor().r * 255.0 ),
-                  KiROUND( aSheet->GetBackgroundColor().g * 255.0 ),
-                  KiROUND( aSheet->GetBackgroundColor().b * 255.0 ),
+    m_out->Print( "(fill (color %d %d %d %s))", KiROUND( aSheet->GetBackgroundColor().r * 255.0 ),
+                  KiROUND( aSheet->GetBackgroundColor().g * 255.0 ), KiROUND( aSheet->GetBackgroundColor().b * 255.0 ),
                   FormatDouble2Str( aSheet->GetBackgroundColor().a ).c_str() );
 
     KICAD_FORMAT::FormatUuid( m_out, aSheet->m_Uuid );
@@ -1286,13 +1210,10 @@ void SCH_IO_KICAD_SEXPR::saveSheet( SCH_SHEET* aSheet, const SCH_SHEET_LIST& aSh
 
     for( const SCH_SHEET_PIN* pin : aSheet->GetPins() )
     {
-        m_out->Print( "(pin %s %s (at %s %s %s)",
-                      EscapedUTF8( pin->GetText() ).c_str(),
+        m_out->Print( "(pin %s %s (at %s %s %s)", EscapedUTF8( pin->GetText() ).c_str(),
                       getSheetPinShapeToken( pin->GetShape() ),
-                      EDA_UNIT_UTILS::FormatInternalUnits( schIUScale,
-                                                           pin->GetPosition().x ).c_str(),
-                      EDA_UNIT_UTILS::FormatInternalUnits( schIUScale,
-                                                           pin->GetPosition().y ).c_str(),
+                      EDA_UNIT_UTILS::FormatInternalUnits( schIUScale, pin->GetPosition().x ).c_str(),
+                      EDA_UNIT_UTILS::FormatInternalUnits( schIUScale, pin->GetPosition().y ).c_str(),
                       EDA_UNIT_UTILS::FormatAngle( getSheetPinAngle( pin->GetSide() ) ).c_str() );
 
         KICAD_FORMAT::FormatUuid( m_out, pin->m_Uuid );
@@ -1300,11 +1221,11 @@ void SCH_IO_KICAD_SEXPR::saveSheet( SCH_SHEET* aSheet, const SCH_SHEET_LIST& aSh
         pin->Format( m_out, 0 );
         KICAD_FORMAT::FormatCustomProperties( m_out, *pin );
 
-        m_out->Print( ")" );  // Closes pin token.
+        m_out->Print( ")" ); // Closes pin token.
     }
 
     // Save all sheet instances here except the root sheet instance.
-    std::vector< SCH_SHEET_INSTANCE > sheetInstances = aSheet->GetInstances();
+    std::vector<SCH_SHEET_INSTANCE> sheetInstances = aSheet->GetInstances();
 
     auto it = sheetInstances.begin();
 
@@ -1334,10 +1255,10 @@ void SCH_IO_KICAD_SEXPR::saveSheet( SCH_SHEET* aSheet, const SCH_SHEET_LIST& aSh
 
             if( belongsToThisProject && !aSheetList.GetSheetPathByKIIDPath( sheetInstances[i].m_Path, false ) )
             {
-                if( inProjectClause && ( ( i + 1 == sheetInstances.size() )
-                        || lastProjectUuid != sheetInstances[i+1].m_Path[0] ) )
+                if( inProjectClause
+                    && ( ( i + 1 == sheetInstances.size() ) || lastProjectUuid != sheetInstances[i + 1].m_Path[0] ) )
                 {
-                    m_out->Print( ")" );  // Closes `project` token.
+                    m_out->Print( ")" ); // Closes `project` token.
                     inProjectClause = false;
                 }
 
@@ -1360,13 +1281,12 @@ void SCH_IO_KICAD_SEXPR::saveSheet( SCH_SHEET* aSheet, const SCH_SHEET_LIST& aSh
 
             wxString path = sheetInstances[i].m_Path.AsString();
 
-            m_out->Print( "(path %s (page %s)",
-                          m_out->Quotew( path ).c_str(),
+            m_out->Print( "(path %s (page %s)", m_out->Quotew( path ).c_str(),
                           m_out->Quotew( sheetInstances[i].m_PageNumber ).c_str() );
 
             if( !sheetInstances[i].m_Variants.empty() )
             {
-                for( const auto&[name, variant] : sheetInstances[i].m_Variants )
+                for( const auto& [name, variant] : sheetInstances[i].m_Variants )
                 {
                     // A variant without differentials resolves identically to no variant,
                     // writing it only keeps deleted variants alive across sessions.
@@ -1384,31 +1304,31 @@ void SCH_IO_KICAD_SEXPR::saveSheet( SCH_SHEET* aSheet, const SCH_SHEET_LIST& aSh
                     if( variant.m_ExcludedFromBOM != aSheet->GetExcludedFromBOM() )
                         KICAD_FORMAT::FormatBool( m_out, "in_bom", !variant.m_ExcludedFromBOM );
 
-                    for( const auto&[fname, fvalue] : variant.m_Fields )
+                    for( const auto& [fname, fvalue] : variant.m_Fields )
                     {
-                        m_out->Print( "(field (name %s) (value %s))",
-                                      m_out->Quotew( fname ).c_str(), m_out->Quotew( fvalue ).c_str() );
+                        m_out->Print( "(field (name %s) (value %s))", m_out->Quotew( fname ).c_str(),
+                                      m_out->Quotew( fvalue ).c_str() );
                     }
 
-                    m_out->Print( ")" );  // Closes `variant` token.
+                    m_out->Print( ")" ); // Closes `variant` token.
                 }
             }
 
-            m_out->Print( ")" );     // Closes `path` token.
+            m_out->Print( ")" ); // Closes `path` token.
 
-            if( inProjectClause && ( ( i + 1 == sheetInstances.size() )
-                    || lastProjectUuid != sheetInstances[i+1].m_Path[0] ) )
+            if( inProjectClause
+                && ( ( i + 1 == sheetInstances.size() ) || lastProjectUuid != sheetInstances[i + 1].m_Path[0] ) )
             {
-                m_out->Print( ")" );  // Closes `project` token.
+                m_out->Print( ")" ); // Closes `project` token.
                 inProjectClause = false;
             }
         }
 
-        m_out->Print( ")" );          // Closes `instances` token.
+        m_out->Print( ")" ); // Closes `instances` token.
     }
 
     KICAD_FORMAT::FormatCustomProperties( m_out, *aSheet );
-    m_out->Print( ")" );              // Closes sheet token.
+    m_out->Print( ")" ); // Closes sheet token.
 }
 
 
@@ -1417,16 +1337,11 @@ void SCH_IO_KICAD_SEXPR::saveJunction( SCH_JUNCTION* aJunction )
     wxCHECK_RET( aJunction != nullptr && m_out != nullptr, "" );
 
     m_out->Print( "(junction (at %s %s) (diameter %s) (color %d %d %d %s)",
-                  EDA_UNIT_UTILS::FormatInternalUnits( schIUScale,
-                                                       aJunction->GetPosition().x ).c_str(),
-                  EDA_UNIT_UTILS::FormatInternalUnits( schIUScale,
-                                                       aJunction->GetPosition().y ).c_str(),
-                  EDA_UNIT_UTILS::FormatInternalUnits( schIUScale,
-                                                       aJunction->GetDiameter() ).c_str(),
-                  KiROUND( aJunction->GetColor().r * 255.0 ),
-                  KiROUND( aJunction->GetColor().g * 255.0 ),
-                  KiROUND( aJunction->GetColor().b * 255.0 ),
-                  FormatDouble2Str( aJunction->GetColor().a ).c_str() );
+                  EDA_UNIT_UTILS::FormatInternalUnits( schIUScale, aJunction->GetPosition().x ).c_str(),
+                  EDA_UNIT_UTILS::FormatInternalUnits( schIUScale, aJunction->GetPosition().y ).c_str(),
+                  EDA_UNIT_UTILS::FormatInternalUnits( schIUScale, aJunction->GetDiameter() ).c_str(),
+                  KiROUND( aJunction->GetColor().r * 255.0 ), KiROUND( aJunction->GetColor().g * 255.0 ),
+                  KiROUND( aJunction->GetColor().b * 255.0 ), FormatDouble2Str( aJunction->GetColor().a ).c_str() );
 
     KICAD_FORMAT::FormatUuid( m_out, aJunction->m_Uuid );
 
@@ -1443,10 +1358,8 @@ void SCH_IO_KICAD_SEXPR::saveNoConnect( SCH_NO_CONNECT* aNoConnect )
     wxCHECK_RET( aNoConnect != nullptr && m_out != nullptr, "" );
 
     m_out->Print( "(no_connect (at %s %s)",
-                  EDA_UNIT_UTILS::FormatInternalUnits( schIUScale,
-                                                       aNoConnect->GetPosition().x ).c_str(),
-                  EDA_UNIT_UTILS::FormatInternalUnits( schIUScale,
-                                                       aNoConnect->GetPosition().y ).c_str() );
+                  EDA_UNIT_UTILS::FormatInternalUnits( schIUScale, aNoConnect->GetPosition().x ).c_str(),
+                  EDA_UNIT_UTILS::FormatInternalUnits( schIUScale, aNoConnect->GetPosition().y ).c_str() );
 
     KICAD_FORMAT::FormatUuid( m_out, aNoConnect->m_Uuid );
 
@@ -1473,14 +1386,10 @@ void SCH_IO_KICAD_SEXPR::saveBusEntry( SCH_BUS_ENTRY_BASE* aBusEntry )
     }
 
     m_out->Print( "(bus_entry (at %s %s) (size %s %s)",
-                  EDA_UNIT_UTILS::FormatInternalUnits( schIUScale,
-                                                       aBusEntry->GetPosition().x ).c_str(),
-                  EDA_UNIT_UTILS::FormatInternalUnits( schIUScale,
-                                                       aBusEntry->GetPosition().y ).c_str(),
-                  EDA_UNIT_UTILS::FormatInternalUnits( schIUScale,
-                                                       aBusEntry->GetSize().x ).c_str(),
-                  EDA_UNIT_UTILS::FormatInternalUnits( schIUScale,
-                                                       aBusEntry->GetSize().y ).c_str() );
+                  EDA_UNIT_UTILS::FormatInternalUnits( schIUScale, aBusEntry->GetPosition().x ).c_str(),
+                  EDA_UNIT_UTILS::FormatInternalUnits( schIUScale, aBusEntry->GetPosition().y ).c_str(),
+                  EDA_UNIT_UTILS::FormatInternalUnits( schIUScale, aBusEntry->GetSize().x ).c_str(),
+                  EDA_UNIT_UTILS::FormatInternalUnits( schIUScale, aBusEntry->GetSize().y ).c_str() );
 
     aBusEntry->GetStroke().Format( m_out, schIUScale );
     KICAD_FORMAT::FormatUuid( m_out, aBusEntry->m_Uuid );
@@ -1504,28 +1413,28 @@ void SCH_IO_KICAD_SEXPR::saveShape( SCH_SHAPE* aShape )
     switch( aShape->GetShape() )
     {
     case SHAPE_T::ARC:
-        formatArc( m_out, aShape, false, aShape->GetStroke(), aShape->GetFillMode(),
-                   aShape->GetFillColor(), false, aShape->m_Uuid, writeLocked );
+        formatArc( m_out, aShape, false, aShape->GetStroke(), aShape->GetFillMode(), aShape->GetFillColor(), false,
+                   aShape->m_Uuid, writeLocked );
         break;
 
     case SHAPE_T::CIRCLE:
-        formatCircle( m_out, aShape, false, aShape->GetStroke(), aShape->GetFillMode(),
-                      aShape->GetFillColor(), false, aShape->m_Uuid, writeLocked );
+        formatCircle( m_out, aShape, false, aShape->GetStroke(), aShape->GetFillMode(), aShape->GetFillColor(), false,
+                      aShape->m_Uuid, writeLocked );
         break;
 
     case SHAPE_T::RECTANGLE:
-        formatRect( m_out, aShape, false, aShape->GetStroke(), aShape->GetFillMode(),
-                    aShape->GetFillColor(), false, aShape->m_Uuid, writeLocked );
+        formatRect( m_out, aShape, false, aShape->GetStroke(), aShape->GetFillMode(), aShape->GetFillColor(), false,
+                    aShape->m_Uuid, writeLocked );
         break;
 
     case SHAPE_T::BEZIER:
-        formatBezier( m_out, aShape, false, aShape->GetStroke(), aShape->GetFillMode(),
-                      aShape->GetFillColor(), false, aShape->m_Uuid, writeLocked );
+        formatBezier( m_out, aShape, false, aShape->GetStroke(), aShape->GetFillMode(), aShape->GetFillColor(), false,
+                      aShape->m_Uuid, writeLocked );
         break;
 
     case SHAPE_T::POLY:
-        formatPoly( m_out, aShape, false, aShape->GetStroke(), aShape->GetFillMode(),
-                    aShape->GetFillColor(), false, aShape->m_Uuid, writeLocked );
+        formatPoly( m_out, aShape, false, aShape->GetStroke(), aShape->GetFillMode(), aShape->GetFillColor(), false,
+                    aShape->m_Uuid, writeLocked );
         break;
 
     case SHAPE_T::ELLIPSE:
@@ -1538,8 +1447,7 @@ void SCH_IO_KICAD_SEXPR::saveShape( SCH_SHAPE* aShape )
                           false, aShape->m_Uuid, writeLocked );
         break;
 
-    default:
-        UNIMPLEMENTED_FOR( aShape->SHAPE_T_asString() );
+    default: UNIMPLEMENTED_FOR( aShape->SHAPE_T_asString() );
     }
 }
 
@@ -1656,23 +1564,17 @@ void SCH_IO_KICAD_SEXPR::saveLine( SCH_LINE* aLine )
 
     switch( aLine->GetLayer() )
     {
-    case LAYER_BUS:     lineType = "bus";       break;
-    case LAYER_WIRE:    lineType = "wire";      break;
-    case LAYER_NOTES:   lineType = "polyline";  break;
-    default:
-        UNIMPLEMENTED_FOR( LayerName( aLine->GetLayer() ) );
+    case LAYER_BUS: lineType = "bus"; break;
+    case LAYER_WIRE: lineType = "wire"; break;
+    case LAYER_NOTES: lineType = "polyline"; break;
+    default: UNIMPLEMENTED_FOR( LayerName( aLine->GetLayer() ) );
     }
 
-    m_out->Print( "(%s (pts (xy %s %s) (xy %s %s))",
-                  TO_UTF8( lineType ),
-                  EDA_UNIT_UTILS::FormatInternalUnits( schIUScale,
-                                                       aLine->GetStartPoint().x ).c_str(),
-                  EDA_UNIT_UTILS::FormatInternalUnits( schIUScale,
-                                                       aLine->GetStartPoint().y ).c_str(),
-                  EDA_UNIT_UTILS::FormatInternalUnits( schIUScale,
-                                                       aLine->GetEndPoint().x ).c_str(),
-                  EDA_UNIT_UTILS::FormatInternalUnits( schIUScale,
-                                                       aLine->GetEndPoint().y ).c_str() );
+    m_out->Print( "(%s (pts (xy %s %s) (xy %s %s))", TO_UTF8( lineType ),
+                  EDA_UNIT_UTILS::FormatInternalUnits( schIUScale, aLine->GetStartPoint().x ).c_str(),
+                  EDA_UNIT_UTILS::FormatInternalUnits( schIUScale, aLine->GetStartPoint().y ).c_str(),
+                  EDA_UNIT_UTILS::FormatInternalUnits( schIUScale, aLine->GetEndPoint().x ).c_str(),
+                  EDA_UNIT_UTILS::FormatInternalUnits( schIUScale, aLine->GetEndPoint().y ).c_str() );
 
     line_stroke.Format( m_out, schIUScale );
 
@@ -1699,9 +1601,7 @@ void SCH_IO_KICAD_SEXPR::saveText( SCH_TEXT* aText )
     // Note: label is nullptr SCH_TEXT, but not for SCH_LABEL_XXX,
     SCH_LABEL_BASE* label = dynamic_cast<SCH_LABEL_BASE*>( aText );
 
-    m_out->Print( "(%s %s",
-                  getTextTypeToken( aText->Type() ),
-                  m_out->Quotew( aText->GetText() ).c_str() );
+    m_out->Print( "(%s %s", getTextTypeToken( aText->Type() ), m_out->Quotew( aText->GetText() ).c_str() );
 
     if( aText->Type() == SCH_TEXT_T )
         KICAD_FORMAT::FormatBool( m_out, "exclude_from_sim", aText->GetExcludedFromSim() );
@@ -1710,18 +1610,15 @@ void SCH_IO_KICAD_SEXPR::saveText( SCH_TEXT* aText )
     {
         SCH_DIRECTIVE_LABEL* flag = static_cast<SCH_DIRECTIVE_LABEL*>( aText );
 
-        m_out->Print( "(length %s)",
-                      EDA_UNIT_UTILS::FormatInternalUnits( schIUScale,
-                                                           flag->GetPinLength() ).c_str() );
+        m_out->Print( "(length %s)", EDA_UNIT_UTILS::FormatInternalUnits( schIUScale, flag->GetPinLength() ).c_str() );
     }
 
     EDA_ANGLE angle = aText->GetTextAngle();
 
     if( label )
     {
-        if( label->Type() == SCH_GLOBAL_LABEL_T
-                || label->Type() == SCH_HIER_LABEL_T
-                || label->Type() == SCH_DIRECTIVE_LABEL_T )
+        if( label->Type() == SCH_GLOBAL_LABEL_T || label->Type() == SCH_HIER_LABEL_T
+            || label->Type() == SCH_DIRECTIVE_LABEL_T )
         {
             m_out->Print( "(shape %s)", getSheetPinShapeToken( label->GetShape() ) );
         }
@@ -1731,19 +1628,16 @@ void SCH_IO_KICAD_SEXPR::saveText( SCH_TEXT* aText )
         switch( label->GetSpinStyle() )
         {
         default:
-        case SPIN_STYLE::LEFT:   angle += ANGLE_180; break;
-        case SPIN_STYLE::UP:                         break;
-        case SPIN_STYLE::RIGHT:                      break;
+        case SPIN_STYLE::LEFT: angle += ANGLE_180; break;
+        case SPIN_STYLE::UP: break;
+        case SPIN_STYLE::RIGHT: break;
         case SPIN_STYLE::BOTTOM: angle += ANGLE_180; break;
         }
     }
 
-    m_out->Print( "(at %s %s %s)",
-                    EDA_UNIT_UTILS::FormatInternalUnits( schIUScale,
-                                                        aText->GetPosition().x ).c_str(),
-                    EDA_UNIT_UTILS::FormatInternalUnits( schIUScale,
-                                                        aText->GetPosition().y ).c_str(),
-                    EDA_UNIT_UTILS::FormatAngle( angle ).c_str() );
+    m_out->Print( "(at %s %s %s)", EDA_UNIT_UTILS::FormatInternalUnits( schIUScale, aText->GetPosition().x ).c_str(),
+                  EDA_UNIT_UTILS::FormatInternalUnits( schIUScale, aText->GetPosition().y ).c_str(),
+                  EDA_UNIT_UTILS::FormatAngle( angle ).c_str() );
 
     if( label && !label->GetFields().empty() )
     {
@@ -1766,7 +1660,7 @@ void SCH_IO_KICAD_SEXPR::saveText( SCH_TEXT* aText )
     }
 
     KICAD_FORMAT::FormatCustomProperties( m_out, *aText );
-    m_out->Print( ")" );   // Closes text token.
+    m_out->Print( ")" ); // Closes text token.
 }
 
 
@@ -1774,8 +1668,7 @@ void SCH_IO_KICAD_SEXPR::saveTextBox( SCH_TEXTBOX* aTextBox )
 {
     wxCHECK_RET( aTextBox != nullptr && m_out != nullptr, "" );
 
-    m_out->Print( "(%s %s",
-                  aTextBox->Type() == SCH_TABLECELL_T ? "table_cell" : "text_box",
+    m_out->Print( "(%s %s", aTextBox->Type() == SCH_TABLECELL_T ? "table_cell" : "text_box",
                   m_out->Quotew( aTextBox->GetText() ).c_str() );
 
     KICAD_FORMAT::FormatBool( m_out, "exclude_from_sim", aTextBox->GetExcludedFromSim() );
@@ -1870,7 +1763,7 @@ void SCH_IO_KICAD_SEXPR::saveTable( SCH_TABLE* aTable )
     if( aTable->StrokeExternal() || aTable->StrokeHeaderSeparator() )
         aTable->GetBorderStroke().Format( m_out, schIUScale );
 
-    m_out->Print( ")" );               // Close `border` token.
+    m_out->Print( ")" ); // Close `border` token.
 
     m_out->Print( "(separators" );
     KICAD_FORMAT::FormatBool( m_out, "rows", aTable->StrokeRows() );
@@ -1879,14 +1772,13 @@ void SCH_IO_KICAD_SEXPR::saveTable( SCH_TABLE* aTable )
     if( aTable->StrokeRows() || aTable->StrokeColumns() )
         aTable->GetSeparatorsStroke().Format( m_out, schIUScale );
 
-    m_out->Print( ")" );               // Close `separators` token.
+    m_out->Print( ")" ); // Close `separators` token.
 
     m_out->Print( "(column_widths" );
 
     for( int col = 0; col < aTable->GetColCount(); ++col )
     {
-        m_out->Print( " %s",
-                      EDA_UNIT_UTILS::FormatInternalUnits( schIUScale, aTable->GetColWidth( col ) ).c_str() );
+        m_out->Print( " %s", EDA_UNIT_UTILS::FormatInternalUnits( schIUScale, aTable->GetColWidth( col ) ).c_str() );
     }
 
     m_out->Print( ")" );
@@ -1895,8 +1787,7 @@ void SCH_IO_KICAD_SEXPR::saveTable( SCH_TABLE* aTable )
 
     for( int row = 0; row < aTable->GetRowCount(); ++row )
     {
-        m_out->Print( " %s",
-                      EDA_UNIT_UTILS::FormatInternalUnits( schIUScale, aTable->GetRowHeight( row ) ).c_str() );
+        m_out->Print( " %s", EDA_UNIT_UTILS::FormatInternalUnits( schIUScale, aTable->GetRowHeight( row ) ).c_str() );
     }
 
     m_out->Print( ")" );
@@ -1911,10 +1802,10 @@ void SCH_IO_KICAD_SEXPR::saveTable( SCH_TABLE* aTable )
     for( SCH_TABLECELL* cell : aTable->GetCells() )
         saveTextBox( cell );
 
-    m_out->Print( ")" );        // Close `cells` token.
+    m_out->Print( ")" ); // Close `cells` token.
 
     KICAD_FORMAT::FormatCustomProperties( m_out, *aTable );
-    m_out->Print( ")" );        // Close `table` token.
+    m_out->Print( ")" ); // Close `table` token.
 
     if( aTable->GetFlags() & SKIP_STRUCT )
         delete aTable;
@@ -1969,18 +1860,16 @@ void SCH_IO_KICAD_SEXPR::saveInstances( const std::vector<SCH_SHEET_INSTANCE>& a
             if( path.IsEmpty() )
                 path = wxT( "/" ); // Root path
 
-            m_out->Print( "(path %s (page %s))",
-                          m_out->Quotew( path ).c_str(),
+            m_out->Print( "(path %s (page %s))", m_out->Quotew( path ).c_str(),
                           m_out->Quotew( instance.m_PageNumber ).c_str() );
         }
 
-        m_out->Print( ")" );    // Close sheet instances token.
+        m_out->Print( ")" ); // Close sheet instances token.
     }
 }
 
 
-void SCH_IO_KICAD_SEXPR::cacheLib( const wxString& aLibraryFileName,
-                                   const std::map<std::string, UTF8>* aProperties )
+void SCH_IO_KICAD_SEXPR::cacheLib( const wxString& aLibraryFileName, const std::map<std::string, UTF8>* aProperties )
 {
     // Suppress font substitution warnings (RAII - automatically restored on scope exit)
     FONTCONFIG_REPORTER_SCOPE fontconfigScope( nullptr );
@@ -2024,8 +1913,7 @@ int SCH_IO_KICAD_SEXPR::GetModifyHash() const
 }
 
 
-void SCH_IO_KICAD_SEXPR::EnumerateSymbolLib( wxArrayString&    aSymbolNameList,
-                                             const wxString&   aLibraryPath,
+void SCH_IO_KICAD_SEXPR::EnumerateSymbolLib( wxArrayString& aSymbolNameList, const wxString& aLibraryPath,
                                              const std::map<std::string, UTF8>* aProperties )
 {
     bool powerSymbolsOnly = ( aProperties && aProperties->contains( SYMBOL_LIBRARY_ADAPTER::PropPowerSymsOnly ) );
@@ -2037,7 +1925,7 @@ void SCH_IO_KICAD_SEXPR::EnumerateSymbolLib( wxArrayString&    aSymbolNameList,
 
     const LIB_SYMBOL_MAP& symbols = m_cache->m_symbols;
 
-    for( LIB_SYMBOL_MAP::const_iterator it = symbols.begin();  it != symbols.end();  ++it )
+    for( LIB_SYMBOL_MAP::const_iterator it = symbols.begin(); it != symbols.end(); ++it )
     {
         if( !powerSymbolsOnly || it->second->IsPower() )
             aSymbolNameList.Add( it->first );
@@ -2045,8 +1933,7 @@ void SCH_IO_KICAD_SEXPR::EnumerateSymbolLib( wxArrayString&    aSymbolNameList,
 }
 
 
-void SCH_IO_KICAD_SEXPR::EnumerateSymbolLib( std::vector<LIB_SYMBOL*>& aSymbolList,
-                                             const wxString&   aLibraryPath,
+void SCH_IO_KICAD_SEXPR::EnumerateSymbolLib( std::vector<LIB_SYMBOL*>& aSymbolList, const wxString& aLibraryPath,
                                              const std::map<std::string, UTF8>* aProperties )
 {
     bool powerSymbolsOnly = ( aProperties && aProperties->contains( SYMBOL_LIBRARY_ADAPTER::PropPowerSymsOnly ) );
@@ -2058,7 +1945,7 @@ void SCH_IO_KICAD_SEXPR::EnumerateSymbolLib( std::vector<LIB_SYMBOL*>& aSymbolLi
 
     const LIB_SYMBOL_MAP& symbols = m_cache->m_symbols;
 
-    for( LIB_SYMBOL_MAP::const_iterator it = symbols.begin();  it != symbols.end();  ++it )
+    for( LIB_SYMBOL_MAP::const_iterator it = symbols.begin(); it != symbols.end(); ++it )
     {
         if( !powerSymbolsOnly || it->second->IsPower() )
             aSymbolList.push_back( it->second );
@@ -2066,8 +1953,7 @@ void SCH_IO_KICAD_SEXPR::EnumerateSymbolLib( std::vector<LIB_SYMBOL*>& aSymbolLi
 }
 
 
-LIB_SYMBOL* SCH_IO_KICAD_SEXPR::LoadSymbol( const wxString& aLibraryPath,
-                                            const wxString& aSymbolName,
+LIB_SYMBOL* SCH_IO_KICAD_SEXPR::LoadSymbol( const wxString& aLibraryPath, const wxString& aSymbolName,
                                             const std::map<std::string, UTF8>* aProperties )
 {
     cacheLib( aLibraryPath, aProperties );
@@ -2116,7 +2002,7 @@ void SCH_IO_KICAD_SEXPR::DeleteSymbol( const wxString& aLibraryPath, const wxStr
 }
 
 
-void SCH_IO_KICAD_SEXPR::CreateLibrary( const wxString& aLibraryPath,
+void SCH_IO_KICAD_SEXPR::CreateLibrary( const wxString&                    aLibraryPath,
                                         const std::map<std::string, UTF8>* aProperties [[maybe_unused]] )
 {
     wxFileName fn( aLibraryPath );
@@ -2137,11 +2023,11 @@ void SCH_IO_KICAD_SEXPR::CreateLibrary( const wxString& aLibraryPath,
     m_cache = new SCH_IO_KICAD_SEXPR_LIB_CACHE( aLibraryPath );
     m_cache->SetModified();
     m_cache->Save();
-    m_cache->Load();    // update m_writable and m_timestamp
+    m_cache->Load(); // update m_writable and m_timestamp
 }
 
 
-bool SCH_IO_KICAD_SEXPR::DeleteLibrary( const wxString& aLibraryPath,
+bool SCH_IO_KICAD_SEXPR::DeleteLibrary( const wxString&                    aLibraryPath,
                                         const std::map<std::string, UTF8>* aProperties [[maybe_unused]] )
 {
     wxFileName fn = aLibraryPath;
@@ -2179,7 +2065,8 @@ bool SCH_IO_KICAD_SEXPR::DeleteLibrary( const wxString& aLibraryPath,
 }
 
 
-void SCH_IO_KICAD_SEXPR::SaveLibrary( const wxString& aLibraryPath, const std::map<std::string, UTF8>* aProperties [[maybe_unused]] )
+void SCH_IO_KICAD_SEXPR::SaveLibrary( const wxString&                    aLibraryPath,
+                                      const std::map<std::string, UTF8>* aProperties [[maybe_unused]] )
 {
     if( !m_cache )
         m_cache = new SCH_IO_KICAD_SEXPR_LIB_CACHE( aLibraryPath );
@@ -2246,7 +2133,7 @@ void SCH_IO_KICAD_SEXPR::GetAvailableSymbolFields( std::vector<wxString>& aNames
 
     std::set<wxString> fieldNames;
 
-    for( LIB_SYMBOL_MAP::const_iterator it = symbols.begin();  it != symbols.end();  ++it )
+    for( LIB_SYMBOL_MAP::const_iterator it = symbols.begin(); it != symbols.end(); ++it )
     {
         std::map<wxString, wxString> chooserFields;
         it->second->GetChooserFields( chooserFields );
@@ -2265,15 +2152,14 @@ void SCH_IO_KICAD_SEXPR::GetDefaultSymbolFields( std::vector<wxString>& aNames )
 }
 
 
-std::vector<LIB_SYMBOL*> SCH_IO_KICAD_SEXPR::ParseLibSymbols( std::string& aSymbolText, std::string  aSource,
+std::vector<LIB_SYMBOL*> SCH_IO_KICAD_SEXPR::ParseLibSymbols( std::string& aSymbolText, std::string aSource,
                                                               int aFileVersion )
 {
     LIB_SYMBOL*    newSymbol = nullptr;
     LIB_SYMBOL_MAP map;
 
     std::vector<LIB_SYMBOL*>            newSymbols;
-    std::unique_ptr<STRING_LINE_READER> reader = std::make_unique<STRING_LINE_READER>( aSymbolText,
-                                                                                       aSource );
+    std::unique_ptr<STRING_LINE_READER> reader = std::make_unique<STRING_LINE_READER>( aSymbolText, aSource );
 
     do
     {
@@ -2285,14 +2171,13 @@ std::vector<LIB_SYMBOL*> SCH_IO_KICAD_SEXPR::ParseLibSymbols( std::string& aSymb
             newSymbols.emplace_back( newSymbol );
 
         reader.reset( new STRING_LINE_READER( *reader ) );
-    }
-    while( newSymbol );
+    } while( newSymbol );
 
     return newSymbols;
 }
 
 
-void SCH_IO_KICAD_SEXPR::FormatLibSymbol( LIB_SYMBOL* symbol, OUTPUTFORMATTER & formatter )
+void SCH_IO_KICAD_SEXPR::FormatLibSymbol( LIB_SYMBOL* symbol, OUTPUTFORMATTER& formatter )
 {
     SCH_IO_KICAD_SEXPR_LIB_CACHE::SaveSymbol( symbol, formatter );
 }

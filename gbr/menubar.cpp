@@ -39,11 +39,11 @@ void GERBVIEW_FRAME::doReCreateMenuBar()
     // wxWidgets handles the Mac Application menu behind the scenes, but that means
     // we always have to start from scratch with a new wxMenuBar.
     wxMenuBar*  oldMenuBar = GetMenuBar();
-    WX_MENUBAR* menuBar    = new WX_MENUBAR();
+    WX_MENUBAR* menuBar = new WX_MENUBAR();
 
     //-- File menu -------------------------------------------------------
     //
-    ACTION_MENU*   fileMenu = new ACTION_MENU( false, selTool );
+    ACTION_MENU*        fileMenu = new ACTION_MENU( false, selTool );
     static ACTION_MENU* openRecentGbrMenu;
     static ACTION_MENU* openRecentDrlMenu;
     static ACTION_MENU* openRecentJobMenu;
@@ -73,7 +73,7 @@ void GERBVIEW_FRAME::doReCreateMenuBar()
     fileMenu->Add( GERBVIEW_ACTIONS::openAutodetected );
     fileMenu->Add( GERBVIEW_ACTIONS::openGerber );
     wxMenuItem* gbrItem = fileMenu->Add( openRecentGbrMenu->Clone() );
-    RegisterUIUpdateHandler( gbrItem->GetId(), FileHistoryCond( recentGbrFiles) );
+    RegisterUIUpdateHandler( gbrItem->GetId(), FileHistoryCond( recentGbrFiles ) );
 
 
     // Create the drill file menu if it does not exist. Adding a file to/from the history
@@ -166,8 +166,8 @@ void GERBVIEW_FRAME::doReCreateMenuBar()
     viewMenu->Add( ACTIONS::zoomRedraw );
 
     viewMenu->AppendSeparator();
-    viewMenu->Add( ACTIONS::toggleGrid,                       ACTION_MENU::CHECK );
-    viewMenu->Add( ACTIONS::togglePolarCoords,                ACTION_MENU::CHECK );
+    viewMenu->Add( ACTIONS::toggleGrid, ACTION_MENU::CHECK );
+    viewMenu->Add( ACTIONS::togglePolarCoords, ACTION_MENU::CHECK );
 
 #ifdef __APPLE__
     // Add a separator only on macOS because the OS adds menu items to the view menu after ours
@@ -179,34 +179,34 @@ void GERBVIEW_FRAME::doReCreateMenuBar()
 
     unitsSubMenu->SetTitle( _( "&Units" ) );
     unitsSubMenu->SetIcon( BITMAPS::unit_mm );
-    unitsSubMenu->Add( ACTIONS::inchesUnits,                  ACTION_MENU::CHECK );
-    unitsSubMenu->Add( ACTIONS::milsUnits,                    ACTION_MENU::CHECK );
-    unitsSubMenu->Add( ACTIONS::millimetersUnits,             ACTION_MENU::CHECK );
+    unitsSubMenu->Add( ACTIONS::inchesUnits, ACTION_MENU::CHECK );
+    unitsSubMenu->Add( ACTIONS::milsUnits, ACTION_MENU::CHECK );
+    unitsSubMenu->Add( ACTIONS::millimetersUnits, ACTION_MENU::CHECK );
 
     viewMenu->Add( unitsSubMenu );
 
     viewMenu->AppendSeparator();
-    viewMenu->Add( GERBVIEW_ACTIONS::flashedDisplayOutlines,  ACTION_MENU::CHECK );
-    viewMenu->Add( GERBVIEW_ACTIONS::linesDisplayOutlines,    ACTION_MENU::CHECK );
+    viewMenu->Add( GERBVIEW_ACTIONS::flashedDisplayOutlines, ACTION_MENU::CHECK );
+    viewMenu->Add( GERBVIEW_ACTIONS::linesDisplayOutlines, ACTION_MENU::CHECK );
     viewMenu->Add( GERBVIEW_ACTIONS::polygonsDisplayOutlines, ACTION_MENU::CHECK );
-    viewMenu->Add( GERBVIEW_ACTIONS::dcodeDisplay,            ACTION_MENU::CHECK );
-    viewMenu->Add( GERBVIEW_ACTIONS::negativeObjectDisplay,   ACTION_MENU::CHECK );
-    viewMenu->Add( GERBVIEW_ACTIONS::toggleForceOpacityMode,  ACTION_MENU::CHECK );
-    viewMenu->Add( GERBVIEW_ACTIONS::toggleXORMode,           ACTION_MENU::CHECK );
-    viewMenu->Add( GERBVIEW_ACTIONS::flipGerberView,          ACTION_MENU::CHECK );
+    viewMenu->Add( GERBVIEW_ACTIONS::dcodeDisplay, ACTION_MENU::CHECK );
+    viewMenu->Add( GERBVIEW_ACTIONS::negativeObjectDisplay, ACTION_MENU::CHECK );
+    viewMenu->Add( GERBVIEW_ACTIONS::toggleForceOpacityMode, ACTION_MENU::CHECK );
+    viewMenu->Add( GERBVIEW_ACTIONS::toggleXORMode, ACTION_MENU::CHECK );
+    viewMenu->Add( GERBVIEW_ACTIONS::flipGerberView, ACTION_MENU::CHECK );
 
     ACTION_MENU* contrastModeSubMenu = new ACTION_MENU( false, selTool );
 
     contrastModeSubMenu->SetTitle( _( "&Inactive Layer View Mode" ) );
     contrastModeSubMenu->SetIcon( BITMAPS::show_all_layers );
     contrastModeSubMenu->Add( GERBVIEW_ACTIONS::showInactiveLayers, ACTION_MENU::CHECK );
-    contrastModeSubMenu->Add( GERBVIEW_ACTIONS::dimInactiveLayers,  ACTION_MENU::CHECK );
+    contrastModeSubMenu->Add( GERBVIEW_ACTIONS::dimInactiveLayers, ACTION_MENU::CHECK );
     contrastModeSubMenu->Add( GERBVIEW_ACTIONS::hideInactiveLayers, ACTION_MENU::CHECK );
 
     viewMenu->Add( contrastModeSubMenu );
 
     viewMenu->AppendSeparator();
-    viewMenu->Add( GERBVIEW_ACTIONS::toggleLayerManager,      ACTION_MENU::CHECK );
+    viewMenu->Add( GERBVIEW_ACTIONS::toggleLayerManager, ACTION_MENU::CHECK );
 
     //-- Tools menu -------------------------------------------------------
     //
@@ -233,9 +233,9 @@ void GERBVIEW_FRAME::doReCreateMenuBar()
 
     //-- Menubar -------------------------------------------------------------
     //
-    menuBar->Append( fileMenu,        _( "&File" ) );
-    menuBar->Append( viewMenu,        _( "&View" ) );
-    menuBar->Append( toolsMenu,       _( "&Tools" ) );
+    menuBar->Append( fileMenu, _( "&File" ) );
+    menuBar->Append( viewMenu, _( "&View" ) );
+    menuBar->Append( toolsMenu, _( "&Tools" ) );
     menuBar->Append( preferencesMenu, _( "&Preferences" ) );
     AddStandardHelpMenu( menuBar );
 

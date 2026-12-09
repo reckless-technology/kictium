@@ -17,8 +17,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef  HOTKEYS_BASIC_H
-#define  HOTKEYS_BASIC_H
+#ifndef HOTKEYS_BASIC_H
+#define HOTKEYS_BASIC_H
 
 #include <hotkey_defaults.h>
 #include <wx/string.h>
@@ -34,7 +34,7 @@
 // The translated string is used only when displaying the help window.
 // Therefore translation tools have to use the "_" and the "_HKI" prefix to extract
 // strings to translate
-#include <i18n_utility.h>       // _HKI definition
+#include <i18n_utility.h> // _HKI definition
 
 class TOOL_ACTION;
 class TOOL_MANAGER;
@@ -44,9 +44,9 @@ class EDA_BASE_FRAME;
 /*
  * Keep these out of the ASCII range, and out of the WXK range
  */
-#define PSEUDO_WXK_CLICK    400
+#define PSEUDO_WXK_CLICK 400
 #define PSEUDO_WXK_DBLCLICK 401
-#define PSEUDO_WXK_WHEEL    402
+#define PSEUDO_WXK_WHEEL 402
 
 /**
  * Return the key code from its user-friendly key name (ie: "Ctrl+M").
@@ -99,8 +99,7 @@ void DisplayHotkeyList( EDA_BASE_FRAME* aFrame );
  *
  * If \a aFileName is empty it will read in the default hotkeys file.
  */
-void ReadHotKeyConfig( const wxString&                             aFileName,
-                       std::map<std::string, std::pair<int, int>>& aHotKeys );
+void ReadHotKeyConfig( const wxString& aFileName, std::map<std::string, std::pair<int, int>>& aHotKeys );
 
 /**
  * Read a hotkey config file into a map from text in the same format.

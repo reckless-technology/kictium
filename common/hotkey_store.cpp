@@ -77,7 +77,7 @@ wxString HOTKEY_STORE::GetSectionName( TOOL_ACTION* aAction )
     wxString appName = GetAppName( aAction );
 
     if( s_AppNames.count( appName ) )
-        return s_AppNames[ appName ];
+        return s_AppNames[appName];
     else
         return appName;
 }
@@ -107,7 +107,7 @@ void HOTKEY_STORE::Init( std::vector<TOOL_ACTION*> aActionsList, bool aIncludeRe
             }
         }
 
-        HOTKEY& hotkey = masterMap[ action->GetName() ];
+        HOTKEY& hotkey = masterMap[action->GetName()];
         hotkey.m_Actions.push_back( action );
 
         if( !hotkey.m_EditKeycode )
@@ -125,7 +125,7 @@ void HOTKEY_STORE::Init( std::vector<TOOL_ACTION*> aActionsList, bool aIncludeRe
 
     for( const std::pair<const std::string, HOTKEY>& entry : masterMap )
     {
-        TOOL_ACTION* entryAction = entry.second.m_Actions[ 0 ];
+        TOOL_ACTION* entryAction = entry.second.m_Actions[0];
         wxString     entryApp = GetAppName( entryAction );
 
         if( !currentSection || entryApp != currentApp )
@@ -206,8 +206,8 @@ void HOTKEY_STORE::ResetAllHotkeysToOriginal()
     {
         for( HOTKEY& hotkey : section.m_HotKeys )
         {
-            hotkey.m_EditKeycode    = hotkey.m_Actions[ 0 ]->GetHotKey();
-            hotkey.m_EditKeycodeAlt = hotkey.m_Actions[ 0 ]->GetHotKeyAlt();
+            hotkey.m_EditKeycode = hotkey.m_Actions[0]->GetHotKey();
+            hotkey.m_EditKeycodeAlt = hotkey.m_Actions[0]->GetHotKeyAlt();
         }
     }
 }
@@ -240,9 +240,8 @@ bool HOTKEY_STORE::CheckKeyConflicts( TOOL_ACTION* aAction, long aKey, HOTKEY** 
             {
                 // We can use the same key for a different action if both actions are contextual and
                 // for different tools.
-                if( hotkey.m_Actions[0]->GetScope() == AS_CONTEXT &&
-                    aAction->GetScope() == AS_CONTEXT &&
-                    hotkey.m_Actions[0]->GetToolName() != aAction->GetToolName() )
+                if( hotkey.m_Actions[0]->GetScope() == AS_CONTEXT && aAction->GetScope() == AS_CONTEXT
+                    && hotkey.m_Actions[0]->GetToolName() != aAction->GetToolName() )
                 {
                     continue;
                 }

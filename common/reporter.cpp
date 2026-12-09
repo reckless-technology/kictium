@@ -93,8 +93,7 @@ REPORTER& WX_TEXT_CTRL_REPORTER::Report( const wxString& aText, SEVERITY aSeveri
 {
     REPORTER::Report( aText, aSeverity );
 
-    wxCHECK_MSG( m_textCtrl != nullptr, *this,
-                 wxT( "No wxTextCtrl object defined in WX_TEXT_CTRL_REPORTER." ) );
+    wxCHECK_MSG( m_textCtrl != nullptr, *this, wxT( "No wxTextCtrl object defined in WX_TEXT_CTRL_REPORTER." ) );
 
     m_textCtrl->AppendText( aText + wxS( "\n" ) );
     return *this;
@@ -273,13 +272,13 @@ REPORTER& STDOUT_REPORTER::Report( const wxString& aMsg, SEVERITY aSeverity )
     switch( aSeverity )
     {
     case RPT_SEVERITY_UNDEFINED: std::cout << "SEVERITY_UNDEFINED: "; break;
-    case RPT_SEVERITY_INFO:      std::cout << "SEVERITY_INFO: ";      break;
-    case RPT_SEVERITY_WARNING:   std::cout << "SEVERITY_WARNING: ";   break;
-    case RPT_SEVERITY_ERROR:     std::cout << "SEVERITY_ERROR: ";     break;
-    case RPT_SEVERITY_ACTION:    std::cout << "SEVERITY_ACTION: ";    break;
-    case RPT_SEVERITY_DEBUG:     std::cout << "SEVERITY_DEBUG: ";    break;
+    case RPT_SEVERITY_INFO: std::cout << "SEVERITY_INFO: "; break;
+    case RPT_SEVERITY_WARNING: std::cout << "SEVERITY_WARNING: "; break;
+    case RPT_SEVERITY_ERROR: std::cout << "SEVERITY_ERROR: "; break;
+    case RPT_SEVERITY_ACTION: std::cout << "SEVERITY_ACTION: "; break;
+    case RPT_SEVERITY_DEBUG: std::cout << "SEVERITY_DEBUG: "; break;
     case RPT_SEVERITY_EXCLUSION:
-    case RPT_SEVERITY_IGNORE:    break;
+    case RPT_SEVERITY_IGNORE: break;
     }
 
     std::cout << aMsg << std::endl;
@@ -307,14 +306,14 @@ REPORTER& WXLOG_REPORTER::Report( const wxString& aMsg, SEVERITY aSeverity )
     // reported data is not read as a format specifier (bogus varargs -> assert).
     switch( aSeverity )
     {
-    case RPT_SEVERITY_ERROR:     wxLogError( wxS( "%s" ), aMsg );                break;
-    case RPT_SEVERITY_WARNING:   wxLogWarning( wxS( "%s" ), aMsg );              break;
-    case RPT_SEVERITY_UNDEFINED: wxLogMessage( wxS( "%s" ), aMsg );             break;
-    case RPT_SEVERITY_INFO:      wxLogInfo( wxS( "%s" ), aMsg );                 break;
-    case RPT_SEVERITY_ACTION:    wxLogInfo( wxS( "%s" ), aMsg );                 break;
-    case RPT_SEVERITY_DEBUG:     wxLogTrace( traceReporter, wxS( "%s" ), aMsg ); break;
-    case RPT_SEVERITY_EXCLUSION:                                                 break;
-    case RPT_SEVERITY_IGNORE:                                                    break;
+    case RPT_SEVERITY_ERROR: wxLogError( wxS( "%s" ), aMsg ); break;
+    case RPT_SEVERITY_WARNING: wxLogWarning( wxS( "%s" ), aMsg ); break;
+    case RPT_SEVERITY_UNDEFINED: wxLogMessage( wxS( "%s" ), aMsg ); break;
+    case RPT_SEVERITY_INFO: wxLogInfo( wxS( "%s" ), aMsg ); break;
+    case RPT_SEVERITY_ACTION: wxLogInfo( wxS( "%s" ), aMsg ); break;
+    case RPT_SEVERITY_DEBUG: wxLogTrace( traceReporter, wxS( "%s" ), aMsg ); break;
+    case RPT_SEVERITY_EXCLUSION: break;
+    case RPT_SEVERITY_IGNORE: break;
     }
 
     return *this;
@@ -324,7 +323,7 @@ REPORTER& WXLOG_REPORTER::Report( const wxString& aMsg, SEVERITY aSeverity )
 REPORTER& WXLOG_REPORTER::GetInstance()
 {
     static REPORTER* s_wxLogReporter = nullptr;
-    std::lock_guard lock( g_logReporterMutex );
+    std::lock_guard  lock( g_logReporterMutex );
 
     if( !s_wxLogReporter )
         s_wxLogReporter = new WXLOG_REPORTER();
@@ -351,7 +350,7 @@ REPORTER& LOAD_INFO_REPORTER::Report( const wxString& aMsg, SEVERITY aSeverity )
 LOAD_INFO_REPORTER& LOAD_INFO_REPORTER::GetInstance()
 {
     static LOAD_INFO_REPORTER s_loadInfoReporter;
-    std::lock_guard lock( g_logReporterMutex );
+    std::lock_guard           lock( g_logReporterMutex );
 
     return s_loadInfoReporter;
 }
@@ -437,8 +436,7 @@ REPORTER& STATUSBAR_REPORTER::Report( const wxString& aText, SEVERITY aSeverity 
 }
 
 
-STATUSBAR_WARNING_REPORTER::STATUSBAR_WARNING_REPORTER( KISTATUSBAR* aStatusBar,
-                                                        const wxString& aSource ) :
+STATUSBAR_WARNING_REPORTER::STATUSBAR_WARNING_REPORTER( KISTATUSBAR* aStatusBar, const wxString& aSource ) :
         m_impl( std::make_shared<STATUSBAR_WARNING_REPORTER_IMPL>( aStatusBar, aSource ) )
 {
 }
@@ -457,8 +455,8 @@ REPORTER& STATUSBAR_WARNING_REPORTER::Report( const wxString& aText, SEVERITY aS
         return *this;
 
     std::vector<KI_ERROR> messages;
-    wxStringTokenizer tokenizer( aText, wxS( "\n" ), wxTOKEN_STRTOK );
-    SEVERITY severity = aSeverity == RPT_SEVERITY_UNDEFINED ? RPT_SEVERITY_WARNING : aSeverity;
+    wxStringTokenizer     tokenizer( aText, wxS( "\n" ), wxTOKEN_STRTOK );
+    SEVERITY              severity = aSeverity == RPT_SEVERITY_UNDEFINED ? RPT_SEVERITY_WARNING : aSeverity;
 
     while( tokenizer.HasMoreTokens() )
     {

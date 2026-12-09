@@ -117,8 +117,7 @@ STROKE_PARAMS GRAPHICS_IMPORTER_PCBNEW::MapStrokeParams( const IMPORTED_STROKE& 
 }
 
 
-void GRAPHICS_IMPORTER_PCBNEW::AddLine( const VECTOR2D& aStart, const VECTOR2D& aEnd,
-                                        const IMPORTED_STROKE& aStroke )
+void GRAPHICS_IMPORTER_PCBNEW::AddLine( const VECTOR2D& aStart, const VECTOR2D& aEnd, const IMPORTED_STROKE& aStroke )
 {
     std::unique_ptr<PCB_SHAPE> line = std::make_unique<PCB_SHAPE>( m_parent );
     line->SetShape( SHAPE_T::SEGMENT );
@@ -135,9 +134,8 @@ void GRAPHICS_IMPORTER_PCBNEW::AddLine( const VECTOR2D& aStart, const VECTOR2D& 
 }
 
 
-void GRAPHICS_IMPORTER_PCBNEW::AddCircle( const VECTOR2D& aCenter, double aRadius,
-                                          const IMPORTED_STROKE& aStroke, bool aFilled,
-                                          const COLOR4D& aFillColor [[maybe_unused]] )
+void GRAPHICS_IMPORTER_PCBNEW::AddCircle( const VECTOR2D& aCenter, double aRadius, const IMPORTED_STROKE& aStroke,
+                                          bool aFilled, const COLOR4D& aFillColor [[maybe_unused]] )
 {
     std::unique_ptr<PCB_SHAPE> circle = std::make_unique<PCB_SHAPE>( m_parent );
     circle->SetShape( SHAPE_T::CIRCLE );
@@ -151,8 +149,8 @@ void GRAPHICS_IMPORTER_PCBNEW::AddCircle( const VECTOR2D& aCenter, double aRadiu
 }
 
 
-void GRAPHICS_IMPORTER_PCBNEW::AddArc( const VECTOR2D& aCenter, const VECTOR2D& aStart,
-                                       const EDA_ANGLE& aAngle, const IMPORTED_STROKE& aStroke )
+void GRAPHICS_IMPORTER_PCBNEW::AddArc( const VECTOR2D& aCenter, const VECTOR2D& aStart, const EDA_ANGLE& aAngle,
+                                       const IMPORTED_STROKE& aStroke )
 {
     /**
      * We need to perform the rotation/conversion here while still using floating point values
@@ -169,8 +167,8 @@ void GRAPHICS_IMPORTER_PCBNEW::AddArc( const VECTOR2D& aCenter, const VECTOR2D& 
     // this is not perfect, but we do not know the exact final position of the arc, so
     // we cannot test the coordinate values, because the arc can be moved before being placed.
     VECTOR2D center = MapCoordinate( aCenter );
-    double radius = ( center - MapCoordinate( aStart ) ).EuclideanNorm();
-    double rd_max_value = std::numeric_limits<VECTOR2I::coord_type>::max() / 2.0;
+    double   radius = ( center - MapCoordinate( aStart ) ).EuclideanNorm();
+    double   rd_max_value = std::numeric_limits<VECTOR2I::coord_type>::max() / 2.0;
 
     if( radius >= rd_max_value )
     {
@@ -190,9 +188,8 @@ void GRAPHICS_IMPORTER_PCBNEW::AddArc( const VECTOR2D& aCenter, const VECTOR2D& 
 }
 
 
-void GRAPHICS_IMPORTER_PCBNEW::AddPolygon( const std::vector<VECTOR2D>& aVertices,
-                                           const IMPORTED_STROKE& aStroke, bool aFilled,
-                                           const COLOR4D& aFillColor [[maybe_unused]] )
+void GRAPHICS_IMPORTER_PCBNEW::AddPolygon( const std::vector<VECTOR2D>& aVertices, const IMPORTED_STROKE& aStroke,
+                                           bool aFilled, const COLOR4D& aFillColor [[maybe_unused]] )
 {
     std::vector<VECTOR2I> convertedPoints;
     convertedPoints.reserve( aVertices.size() );
@@ -219,9 +216,8 @@ void GRAPHICS_IMPORTER_PCBNEW::AddPolygon( const std::vector<VECTOR2D>& aVertice
 }
 
 
-void GRAPHICS_IMPORTER_PCBNEW::AddText( const VECTOR2D& aOrigin, const wxString& aText,
-                                        double aHeight, double aWidth, double aThickness,
-                                        double aOrientation, GR_TEXT_H_ALIGN_T aHJustify,
+void GRAPHICS_IMPORTER_PCBNEW::AddText( const VECTOR2D& aOrigin, const wxString& aText, double aHeight, double aWidth,
+                                        double aThickness, double aOrientation, GR_TEXT_H_ALIGN_T aHJustify,
                                         GR_TEXT_V_ALIGN_T aVJustify, const COLOR4D& aColor [[maybe_unused]] )
 {
     std::unique_ptr<PCB_TEXT> textItem = std::make_unique<PCB_TEXT>( m_parent );
@@ -248,8 +244,8 @@ void GRAPHICS_IMPORTER_PCBNEW::AddSpline( const VECTOR2D& aStart, const VECTOR2D
     spline->SetLayer( GetLayer() );
     spline->SetStroke( MapStrokeParams( aStroke ) );
     spline->SetStart( MapCoordinate( aStart ) );
-    spline->SetBezierC1( MapCoordinate( aBezierControl1 ));
-    spline->SetBezierC2( MapCoordinate( aBezierControl2 ));
+    spline->SetBezierC1( MapCoordinate( aBezierControl1 ) );
+    spline->SetBezierC2( MapCoordinate( aBezierControl2 ) );
     spline->SetEnd( MapCoordinate( aEnd ) );
 
     if( setupSplineOrLine( *spline, ARC_HIGH_DEF ) )

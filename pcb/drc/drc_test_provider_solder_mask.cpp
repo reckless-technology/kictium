@@ -67,7 +67,7 @@ static void addItemPolysWithEndings( BOARD_ITEM* aItem, SHAPE_POLY_SET& aBuffer,
 class DRC_TEST_PROVIDER_SOLDER_MASK : public ::DRC_TEST_PROVIDER
 {
 public:
-    DRC_TEST_PROVIDER_SOLDER_MASK ():
+    DRC_TEST_PROVIDER_SOLDER_MASK() :
             m_board( nullptr ),
             m_webWidth( 0 ),
             m_maxError( 0 ),
@@ -90,22 +90,21 @@ private:
     void testSilkToMaskClearance();
     void testMaskBridges();
 
-    void testItemAgainstItems( BOARD_ITEM* aItem, const BOX2I& aItemBBox,
-                               PCB_LAYER_ID aRefLayer, PCB_LAYER_ID aTargetLayer );
-    void testMaskItemAgainstZones( BOARD_ITEM* item, const BOX2I& itemBBox,
-                                   PCB_LAYER_ID refLayer, PCB_LAYER_ID targetLayer );
+    void testItemAgainstItems( BOARD_ITEM* aItem, const BOX2I& aItemBBox, PCB_LAYER_ID aRefLayer,
+                               PCB_LAYER_ID aTargetLayer );
+    void testMaskItemAgainstZones( BOARD_ITEM* item, const BOX2I& itemBBox, PCB_LAYER_ID refLayer,
+                                   PCB_LAYER_ID targetLayer );
 
-    void recordMaskAperture( BOARD_ITEM* aMaskItem, BOARD_ITEM* aTestItem, PCB_LAYER_ID aTestLayer,
-                             int aTestNet, const VECTOR2I& aPos );
+    void recordMaskAperture( BOARD_ITEM* aMaskItem, BOARD_ITEM* aTestItem, PCB_LAYER_ID aTestLayer, int aTestNet,
+                             const VECTOR2I& aPos );
 
-    bool maskApertureBridgeExcluded( FOOTPRINT* aApertureFootprint,
-                                     const std::map<wxString, int>& aNetTieGroups,
+    bool maskApertureBridgeExcluded( FOOTPRINT* aApertureFootprint, const std::map<wxString, int>& aNetTieGroups,
                                      BOARD_ITEM* aRefItem, BOARD_ITEM* aTestItem );
 
     void reportMaskApertureBridges();
 
-    void collectBridge( BOARD_ITEM* aItemA, BOARD_ITEM* aItemB, BOARD_ITEM* aItemC,
-                        const VECTOR2I& aPos, PCB_LAYER_ID aLayer );
+    void collectBridge( BOARD_ITEM* aItemA, BOARD_ITEM* aItemB, BOARD_ITEM* aItemC, const VECTOR2I& aPos,
+                        PCB_LAYER_ID aLayer );
 
     void flushBridgeViolations();
 
@@ -114,10 +113,10 @@ private:
 private:
     DRC_RULE m_bridgeRule;
 
-    BOARD*   m_board;
-    int      m_webWidth;
-    int      m_maxError;
-    int      m_largestClearance;
+    BOARD* m_board;
+    int    m_webWidth;
+    int    m_maxError;
+    int    m_largestClearance;
 
     std::unique_ptr<DRC_RTREE> m_fullSolderMaskRTree;
     std::unique_ptr<DRC_RTREE> m_itemTree;
@@ -160,8 +159,8 @@ private:
 
             for( size_t ii = 0; ii < ids.size(); ++ii )
             {
-                if( ids[ ii ] != aRhs.ids[ ii ] )
-                    return ids[ ii ] < aRhs.ids[ ii ];
+                if( ids[ii] != aRhs.ids[ii] )
+                    return ids[ii] < aRhs.ids[ii];
             }
 
             if( pos.x != aRhs.pos.x )
@@ -232,8 +231,8 @@ void DRC_TEST_PROVIDER_SOLDER_MASK::addItemToRTrees( BOARD_ITEM* aItem )
 
 void DRC_TEST_PROVIDER_SOLDER_MASK::buildRTrees()
 {
-    ZONE*  solderMask = m_board->m_SolderMaskBridges;
-    LSET   layers( { F_Mask, B_Mask, F_Cu, B_Cu } );
+    ZONE* solderMask = m_board->m_SolderMaskBridges;
+    LSET  layers( { F_Mask, B_Mask, F_Cu, B_Cu } );
 
     const size_t progressDelta = 500;
     int          count = 0;
@@ -246,21 +245,21 @@ void DRC_TEST_PROVIDER_SOLDER_MASK::buildRTrees()
     m_itemTree = std::make_unique<DRC_RTREE>();
 
     forEachGeometryItem( s_allBasicItems, layers,
-            [&]( BOARD_ITEM* item [[maybe_unused]] ) -> bool
-            {
-                ++count;
-                return true;
-            } );
+                         [&]( BOARD_ITEM* item [[maybe_unused]] ) -> bool
+                         {
+                             ++count;
+                             return true;
+                         } );
 
     forEachGeometryItem( s_allBasicItems, layers,
-            [&]( BOARD_ITEM* item ) -> bool
-            {
-                if( !reportProgress( ii++, count, progressDelta ) )
-                    return false;
+                         [&]( BOARD_ITEM* item ) -> bool
+                         {
+                             if( !reportProgress( ii++, count, progressDelta ) )
+                                 return false;
 
-                addItemToRTrees( item );
-                return true;
-            } );
+                             addItemToRTrees( item );
+                             return true;
+                         } );
 
     solderMask->GetFill( F_Mask )->Simplify();
     solderMask->GetFill( B_Mask )->Simplify();
@@ -289,7 +288,7 @@ void DRC_TEST_PROVIDER_SOLDER_MASK::buildRTrees()
 
 void DRC_TEST_PROVIDER_SOLDER_MASK::testSilkToMaskClearance()
 {
-    LSET   silkLayers( { F_SilkS, B_SilkS } );
+    LSET silkLayers( { F_SilkS, B_SilkS } );
 
     // If we have no minimum web width then we delegate to the silk checker which does object-to-object
     // testing (instead of object-to-solder-mask-zone-fill checking that we do here).
@@ -301,65 +300,63 @@ void DRC_TEST_PROVIDER_SOLDER_MASK::testSilkToMaskClearance()
     int          ii = 0;
 
     forEachGeometryItem( s_allBasicItems, silkLayers,
-            [&]( BOARD_ITEM* item [[maybe_unused]] ) -> bool
-            {
-                ++count;
-                return true;
-            } );
+                         [&]( BOARD_ITEM* item [[maybe_unused]] ) -> bool
+                         {
+                             ++count;
+                             return true;
+                         } );
 
     forEachGeometryItem( s_allBasicItems, silkLayers,
-            [&]( BOARD_ITEM* item ) -> bool
-            {
-                if( m_drcEngine->IsErrorLimitExceeded( DRCE_SILK_MASK_CLEARANCE ) )
-                    return false;
+                         [&]( BOARD_ITEM* item ) -> bool
+                         {
+                             if( m_drcEngine->IsErrorLimitExceeded( DRCE_SILK_MASK_CLEARANCE ) )
+                                 return false;
 
-                if( !reportProgress( ii++, count, progressDelta ) )
-                    return false;
+                             if( !reportProgress( ii++, count, progressDelta ) )
+                                 return false;
 
-                if( isInvisibleText( item ) )
-                    return true;
+                             if( isInvisibleText( item ) )
+                                 return true;
 
-                for( PCB_LAYER_ID layer : silkLayers )
-                {
-                    if( !item->IsOnLayer( layer ) )
-                        continue;
+                             for( PCB_LAYER_ID layer : silkLayers )
+                             {
+                                 if( !item->IsOnLayer( layer ) )
+                                     continue;
 
-                    PCB_LAYER_ID   maskLayer = layer == F_SilkS ? F_Mask : B_Mask;
-                    BOX2I          itemBBox = item->GetBoundingBox();
-                    DRC_CONSTRAINT constraint = m_drcEngine->EvalRules( SILK_CLEARANCE_CONSTRAINT,
-                                                                        item, nullptr, maskLayer );
-                    int            clearance = constraint.GetValue().Min();
-                    int            actual;
-                    VECTOR2I       pos;
+                                 PCB_LAYER_ID   maskLayer = layer == F_SilkS ? F_Mask : B_Mask;
+                                 BOX2I          itemBBox = item->GetBoundingBox();
+                                 DRC_CONSTRAINT constraint =
+                                         m_drcEngine->EvalRules( SILK_CLEARANCE_CONSTRAINT, item, nullptr, maskLayer );
+                                 int      clearance = constraint.GetValue().Min();
+                                 int      actual;
+                                 VECTOR2I pos;
 
-                    if( constraint.GetSeverity() == RPT_SEVERITY_IGNORE || clearance < 0 )
-                        return true;
+                                 if( constraint.GetSeverity() == RPT_SEVERITY_IGNORE || clearance < 0 )
+                                     return true;
 
-                    std::shared_ptr<SHAPE> itemShape = item->GetEffectiveShape( layer );
+                                 std::shared_ptr<SHAPE> itemShape = item->GetEffectiveShape( layer );
 
-                    if( m_fullSolderMaskRTree->QueryColliding( itemBBox, itemShape.get(), maskLayer,
-                                                               clearance, &actual, &pos ) )
-                    {
-                        std::shared_ptr<DRC_ITEM> drce = DRC_ITEM::Create( DRCE_SILK_MASK_CLEARANCE );
+                                 if( m_fullSolderMaskRTree->QueryColliding( itemBBox, itemShape.get(), maskLayer,
+                                                                            clearance, &actual, &pos ) )
+                                 {
+                                     std::shared_ptr<DRC_ITEM> drce = DRC_ITEM::Create( DRCE_SILK_MASK_CLEARANCE );
 
-                        if( clearance > 0 )
-                        {
-                            drce->SetErrorDetail( formatMsg( _( "(%s clearance %s; actual %s)" ),
-                                                             constraint.GetName(),
-                                                             clearance,
-                                                             actual ) );
-                            drce->SetMeasurement( DRC_MEASUREMENT( clearance, actual ) );
-                        }
+                                     if( clearance > 0 )
+                                     {
+                                         drce->SetErrorDetail( formatMsg( _( "(%s clearance %s; actual %s)" ),
+                                                                          constraint.GetName(), clearance, actual ) );
+                                         drce->SetMeasurement( DRC_MEASUREMENT( clearance, actual ) );
+                                     }
 
-                        drce->SetItems( item );
-                        drce->SetViolatingRule( constraint.GetParentRule() );
+                                     drce->SetItems( item );
+                                     drce->SetViolatingRule( constraint.GetParentRule() );
 
-                        reportViolation( drce, pos, layer );
-                    }
-                }
+                                     reportViolation( drce, pos, layer );
+                                 }
+                             }
 
-                return true;
-            } );
+                             return true;
+                         } );
 }
 
 
@@ -392,8 +389,7 @@ bool isMaskAperture( BOARD_ITEM* aItem )
 
 
 void DRC_TEST_PROVIDER_SOLDER_MASK::recordMaskAperture( BOARD_ITEM* aMaskItem, BOARD_ITEM* aTestItem,
-                                                        PCB_LAYER_ID aTestLayer, int aTestNet,
-                                                        const VECTOR2I& aPos )
+                                                        PCB_LAYER_ID aTestLayer, int aTestNet, const VECTOR2I& aPos )
 {
     // Only positive nets can bridge, and the pairing below is quadratic in what is recorded here.
     if( aTestNet <= 0 )
@@ -413,16 +409,16 @@ void DRC_TEST_PROVIDER_SOLDER_MASK::recordMaskAperture( BOARD_ITEM* aMaskItem, B
     PTR_LAYER_CACHE_KEY key = { aMaskItem, maskLayer };
 
     std::lock_guard<std::mutex> lock( m_apertureMutex );
-    m_maskApertureItems[ key ].push_back( { aTestItem, aTestNet, aPos } );
+    m_maskApertureItems[key].push_back( { aTestItem, aTestNet, aPos } );
 }
 
 
 // Items belonging to the same net-tie group (or the same logical pad) may legitimately share a
 // mask aperture, so a pairing between them is not a bridge.
 
-bool DRC_TEST_PROVIDER_SOLDER_MASK::maskApertureBridgeExcluded(
-        FOOTPRINT* aApertureFootprint, const std::map<wxString, int>& aNetTieGroups,
-        BOARD_ITEM* aRefItem, BOARD_ITEM* aTestItem )
+bool DRC_TEST_PROVIDER_SOLDER_MASK::maskApertureBridgeExcluded( FOOTPRINT*                     aApertureFootprint,
+                                                                const std::map<wxString, int>& aNetTieGroups,
+                                                                BOARD_ITEM* aRefItem, BOARD_ITEM* aTestItem )
 {
     if( !aApertureFootprint || aTestItem->GetParentFootprint() != aApertureFootprint )
         return false;
@@ -453,9 +449,9 @@ bool DRC_TEST_PROVIDER_SOLDER_MASK::checkItemMask( BOARD_ITEM* aItem, int aTestN
         // Items belonging to a net-tie may share the mask aperture of pads in the same group.
         if( aItem->Type() == PCB_PAD_T && fp->IsNetTie() )
         {
-            PAD* pad = static_cast<PAD*>( aItem );
+            PAD*                    pad = static_cast<PAD*>( aItem );
             std::map<wxString, int> padNumberToGroupIdxMap = fp->MapPadNumbersToNetTieGroups();
-            int groupIdx = padNumberToGroupIdxMap[ pad->GetNumber() ];
+            int                     groupIdx = padNumberToGroupIdxMap[pad->GetNumber()];
 
             if( groupIdx >= 0 )
             {
@@ -524,8 +520,7 @@ void DRC_TEST_PROVIDER_SOLDER_MASK::testItemAgainstItems( BOARD_ITEM* aItem, con
                         return false;
                 }
 
-                if( pad && otherPad && ( pad->SameLogicalPadAs( otherPad )
-                                         || pad->SharesNetTieGroup( otherPad ) ) )
+                if( pad && otherPad && ( pad->SameLogicalPadAs( otherPad ) || pad->SharesNetTieGroup( otherPad ) ) )
                 {
                     return false;
                 }
@@ -555,7 +550,7 @@ void DRC_TEST_PROVIDER_SOLDER_MASK::testItemAgainstItems( BOARD_ITEM* aItem, con
 
                 {
                     std::lock_guard<std::mutex> lock( m_checkedPairsMutex );
-                    auto it = m_checkedPairs.find( { a, b } );
+                    auto                        it = m_checkedPairs.find( { a, b } );
 
                     if( it != m_checkedPairs.end() && it->second.test( aTargetLayer ) )
                     {
@@ -603,7 +598,7 @@ void DRC_TEST_PROVIDER_SOLDER_MASK::testItemAgainstItems( BOARD_ITEM* aItem, con
                     bool otherConstraintIgnored = otherConstraint.GetSeverity() == RPT_SEVERITY_IGNORE;
 
                     // Mask apertures are ignored on their own; in other cases both participants must be ignored
-                    if(    ( isMaskAperture( aItem ) && itemConstraintIgnored )
+                    if( ( isMaskAperture( aItem ) && itemConstraintIgnored )
                         || ( isMaskAperture( other ) && otherConstraintIgnored )
                         || ( itemConstraintIgnored && otherConstraintIgnored ) )
                     {
@@ -704,11 +699,11 @@ void DRC_TEST_PROVIDER_SOLDER_MASK::testMaskBridges()
     std::vector<BOARD_ITEM*> test_items;
 
     forEachGeometryItem( s_allBasicItemsButZones, copperAndMaskLayers,
-            [&]( BOARD_ITEM* item ) -> bool
-            {
-                test_items.push_back( item );
-                return true;
-            } );
+                         [&]( BOARD_ITEM* item ) -> bool
+                         {
+                             test_items.push_back( item );
+                             return true;
+                         } );
 
     thread_pool& tp = m_drcEngine->GetThreadPool();
 
@@ -716,7 +711,7 @@ void DRC_TEST_PROVIDER_SOLDER_MASK::testMaskBridges()
             0, test_items.size(),
             [&]( size_t i ) -> bool
             {
-                BOARD_ITEM* item = test_items[ i ];
+                BOARD_ITEM* item = test_items[i];
 
                 if( m_drcEngine->IsCancelled() )
                     return false;
@@ -774,9 +769,8 @@ void DRC_TEST_PROVIDER_SOLDER_MASK::testMaskBridges()
 }
 
 
-void DRC_TEST_PROVIDER_SOLDER_MASK::collectBridge( BOARD_ITEM* aItemA, BOARD_ITEM* aItemB,
-                                                   BOARD_ITEM* aItemC, const VECTOR2I& aPos,
-                                                   PCB_LAYER_ID aLayer )
+void DRC_TEST_PROVIDER_SOLDER_MASK::collectBridge( BOARD_ITEM* aItemA, BOARD_ITEM* aItemB, BOARD_ITEM* aItemC,
+                                                   const VECTOR2I& aPos, PCB_LAYER_ID aLayer )
 {
     // Canonicalize the item order so the reported violation is identical no matter which worker
     // observed the collision.  The aperture (when present) stays first; the copper items are
@@ -793,8 +787,7 @@ void DRC_TEST_PROVIDER_SOLDER_MASK::collectBridge( BOARD_ITEM* aItemA, BOARD_ITE
 
     // Only the third item is ever absent, and the swaps above already ordered the copper items, so
     // the key needs at most the aperture inserted.  The unused slot stays trailing.
-    std::array<KIID, 3> ids = { aItemA->m_Uuid, aItemB->m_Uuid,
-                                aItemC ? aItemC->m_Uuid : niluuid };
+    std::array<KIID, 3> ids = { aItemA->m_Uuid, aItemB->m_Uuid, aItemC ? aItemC->m_Uuid : niluuid };
 
     // Inserted by hand because std::sort over a two- or three-element runtime range inlines an
     // introsort GCC cannot bound
@@ -880,13 +873,13 @@ void DRC_TEST_PROVIDER_SOLDER_MASK::reportMaskApertureBridges()
         apertureKeys.push_back( key );
 
     std::sort( apertureKeys.begin(), apertureKeys.end(),
-            []( const PTR_LAYER_CACHE_KEY& a, const PTR_LAYER_CACHE_KEY& b ) -> bool
-            {
-                if( a.A->m_Uuid != b.A->m_Uuid )
-                    return a.A->m_Uuid < b.A->m_Uuid;
+               []( const PTR_LAYER_CACHE_KEY& a, const PTR_LAYER_CACHE_KEY& b ) -> bool
+               {
+                   if( a.A->m_Uuid != b.A->m_Uuid )
+                       return a.A->m_Uuid < b.A->m_Uuid;
 
-                return a.Layer < b.Layer;
-            } );
+                   return a.Layer < b.Layer;
+               } );
 
     for( const PTR_LAYER_CACHE_KEY& key : apertureKeys )
     {
@@ -908,13 +901,13 @@ void DRC_TEST_PROVIDER_SOLDER_MASK::reportMaskApertureBridges()
         std::vector<MASK_APERTURE_ITEM>& items = m_maskApertureItems.at( key );
 
         std::sort( items.begin(), items.end(),
-                []( const MASK_APERTURE_ITEM& a, const MASK_APERTURE_ITEM& b ) -> bool
-                {
-                    if( a.item->m_Uuid != b.item->m_Uuid )
-                        return a.item->m_Uuid < b.item->m_Uuid;
+                   []( const MASK_APERTURE_ITEM& a, const MASK_APERTURE_ITEM& b ) -> bool
+                   {
+                       if( a.item->m_Uuid != b.item->m_Uuid )
+                           return a.item->m_Uuid < b.item->m_Uuid;
 
-                    return a.net < b.net;
-                } );
+                       return a.net < b.net;
+                   } );
 
         // The first positive net exposed by the aperture is the reference net; any item on a
         // different positive net bridges it.
@@ -948,12 +941,10 @@ void DRC_TEST_PROVIDER_SOLDER_MASK::reportMaskApertureBridges()
 
             // Footprint-local exclusions need the colliding item inside the aperture's footprint,
             // which is invariant across the inner loop.
-            bool collisionInFootprint = apertureFootprint
-                                        && collision.item->GetParentFootprint() == apertureFootprint;
+            bool collisionInFootprint = apertureFootprint && collision.item->GetParentFootprint() == apertureFootprint;
 
             if( collisionInFootprint
-                    && maskApertureBridgeExcluded( apertureFootprint, netTieGroups, refItem,
-                                                   collision.item ) )
+                && maskApertureBridgeExcluded( apertureFootprint, netTieGroups, refItem, collision.item ) )
             {
                 continue;
             }
@@ -966,8 +957,7 @@ void DRC_TEST_PROVIDER_SOLDER_MASK::reportMaskApertureBridges()
                     continue;
 
                 if( collisionInFootprint
-                        && maskApertureBridgeExcluded( apertureFootprint, netTieGroups, entry.item,
-                                                       collision.item ) )
+                    && maskApertureBridgeExcluded( apertureFootprint, netTieGroups, entry.item, collision.item ) )
                 {
                     continue;
                 }
@@ -1004,10 +994,10 @@ void DRC_TEST_PROVIDER_SOLDER_MASK::reportMaskApertureBridges()
 bool DRC_TEST_PROVIDER_SOLDER_MASK::Run()
 {
     if( m_drcEngine->IsErrorLimitExceeded( DRCE_SILK_MASK_CLEARANCE )
-            && m_drcEngine->IsErrorLimitExceeded( DRCE_SOLDERMASK_BRIDGE ) )
+        && m_drcEngine->IsErrorLimitExceeded( DRCE_SOLDERMASK_BRIDGE ) )
     {
         REPORT_AUX( wxT( "Solder mask violations ignored. Tests not run." ) );
-        return true;    // continue with other tests
+        return true; // continue with other tests
     }
 
     m_board = m_drcEngine->GetBoard();
@@ -1015,11 +1005,10 @@ bool DRC_TEST_PROVIDER_SOLDER_MASK::Run()
     m_maxError = m_board->GetDesignSettings().m_MaxError;
     m_largestClearance = 0;
 
-    auto updateLargestClearance =
-            [&]( int aClearance )
-            {
-                m_largestClearance = std::max( m_largestClearance, aClearance );
-            };
+    auto updateLargestClearance = [&]( int aClearance )
+    {
+        m_largestClearance = std::max( m_largestClearance, aClearance );
+    };
 
     for( FOOTPRINT* footprint : m_board->Footprints() )
     {
@@ -1055,8 +1044,7 @@ bool DRC_TEST_PROVIDER_SOLDER_MASK::Run()
     // Include SolderMaskToCopperClearance so R-tree queries find copper items that are within
     // the required distance of mask apertures. Without this, tracks passing near pad apertures
     // from different nets would not be found if SolderMaskToCopperClearance > m_largestClearance.
-    m_largestClearance = std::max( m_largestClearance,
-                                   m_board->GetDesignSettings().m_SolderMaskToCopperClearance );
+    m_largestClearance = std::max( m_largestClearance, m_board->GetDesignSettings().m_SolderMaskToCopperClearance );
 
     DRC_CONSTRAINT worstClearanceConstraint;
 
@@ -1064,7 +1052,7 @@ bool DRC_TEST_PROVIDER_SOLDER_MASK::Run()
         m_largestClearance = std::max( m_largestClearance, worstClearanceConstraint.m_Value.Min() );
 
     if( !reportPhase( _( "Building solder mask..." ) ) )
-        return false;   // DRC cancelled
+        return false; // DRC cancelled
 
     m_checkedPairs.clear();
     m_maskApertureItems.clear();
@@ -1079,14 +1067,14 @@ bool DRC_TEST_PROVIDER_SOLDER_MASK::Run()
     buildRTrees();
 
     if( !reportPhase( _( "Checking solder mask to silk clearance..." ) ) )
-        return false;   // DRC cancelled
+        return false; // DRC cancelled
 
     testSilkToMaskClearance();
 
     if( m_bridgeLimit > 0 )
     {
         if( !reportPhase( _( "Checking solder mask web integrity..." ) ) )
-            return false;   // DRC cancelled
+            return false; // DRC cancelled
 
         testMaskBridges();
     }
@@ -1097,5 +1085,5 @@ bool DRC_TEST_PROVIDER_SOLDER_MASK::Run()
 
 namespace detail
 {
-    static DRC_REGISTER_TEST_PROVIDER<DRC_TEST_PROVIDER_SOLDER_MASK> dummy;
+static DRC_REGISTER_TEST_PROVIDER<DRC_TEST_PROVIDER_SOLDER_MASK> dummy;
 }

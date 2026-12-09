@@ -61,10 +61,7 @@ class Via;
 class PCB_TRACK : public BOARD_CONNECTED_ITEM
 {
 public:
-    static inline bool ClassOf( const EDA_ITEM* aItem )
-    {
-        return aItem && PCB_TRACE_T == aItem->Type();
-    }
+    static inline bool ClassOf( const EDA_ITEM* aItem ) { return aItem && PCB_TRACE_T == aItem->Type(); }
 
     PCB_TRACK( BOARD_ITEM* aParent, KICAD_T idtype = PCB_TRACE_T );
 
@@ -75,7 +72,7 @@ public:
     void Move( const VECTOR2I& aMoveVector ) override
     {
         m_Start += aMoveVector;
-        m_End   += aMoveVector;
+        m_End += aMoveVector;
     }
 
     void Rotate( const VECTOR2I& aRotCentre, const EDA_ANGLE& aAngle ) override;
@@ -86,30 +83,30 @@ public:
 
     void Flip( const VECTOR2I& aCentre, FLIP_DIRECTION aFlipDirection ) override;
 
-    void SetPosition( const VECTOR2I& aPos ) override { m_Start = aPos; }
-    VECTOR2I GetPosition() const override             { return m_Start; }
-    const VECTOR2I GetFocusPosition() const override  { return ( m_Start + m_End ) / 2; }
+    void           SetPosition( const VECTOR2I& aPos ) override { m_Start = aPos; }
+    VECTOR2I       GetPosition() const override { return m_Start; }
+    const VECTOR2I GetFocusPosition() const override { return ( m_Start + m_End ) / 2; }
 
-    virtual void SetWidth( int aWidth )             { m_width = aWidth; }
-    virtual int GetWidth() const                    { return m_width; }
+    virtual void SetWidth( int aWidth ) { m_width = aWidth; }
+    virtual int  GetWidth() const { return m_width; }
 
-    void SetEnd( const VECTOR2I& aEnd )     { m_End = aEnd; }
-    const VECTOR2I& GetEnd() const          { return m_End; }
+    void            SetEnd( const VECTOR2I& aEnd ) { m_End = aEnd; }
+    const VECTOR2I& GetEnd() const { return m_End; }
 
-    void SetStart( const VECTOR2I& aStart ) { m_Start = aStart; }
-    const VECTOR2I& GetStart() const        { return m_Start; }
+    void            SetStart( const VECTOR2I& aStart ) { m_Start = aStart; }
+    const VECTOR2I& GetStart() const { return m_Start; }
 
-    void SetStartX( int aX )                { m_Start.x = aX; }
-    void SetStartY( int aY )                { m_Start.y = aY; }
+    void SetStartX( int aX ) { m_Start.x = aX; }
+    void SetStartY( int aY ) { m_Start.y = aY; }
 
-    int GetStartX() const                   { return m_Start.x; }
-    int GetStartY() const                   { return m_Start.y; }
+    int GetStartX() const { return m_Start.x; }
+    int GetStartY() const { return m_Start.y; }
 
-    void SetEndX( int aX )                  { m_End.x = aX; }
-    void SetEndY( int aY )                  { m_End.y = aY; }
+    void SetEndX( int aX ) { m_End.x = aX; }
+    void SetEndY( int aY ) { m_End.y = aY; }
 
-    int GetEndX() const                     { return m_End.x; }
-    int GetEndY() const                     { return m_End.y; }
+    int GetEndX() const { return m_End.x; }
+    int GetEndY() const { return m_End.y; }
 
     /// Return the selected endpoint (start or end)
     const VECTOR2I& GetEndPoint( ENDPOINT_T aEndPoint ) const
@@ -120,11 +117,11 @@ public:
             return m_End;
     }
 
-    void SetHasSolderMask( bool aVal )      { m_hasSolderMask = aVal; }
-    bool HasSolderMask() const              { return m_hasSolderMask; }
+    void SetHasSolderMask( bool aVal ) { m_hasSolderMask = aVal; }
+    bool HasSolderMask() const { return m_hasSolderMask; }
 
-    void SetLocalSolderMaskMargin( std::optional<int> aMargin ) { m_solderMaskMargin = aMargin; }
-    std::optional<int> GetLocalSolderMaskMargin() const         { return m_solderMaskMargin; }
+    void               SetLocalSolderMaskMargin( std::optional<int> aMargin ) { m_solderMaskMargin = aMargin; }
+    std::optional<int> GetLocalSolderMaskMargin() const { return m_solderMaskMargin; }
 
     int GetSolderMaskExpansion() const;
 
@@ -164,12 +161,12 @@ public:
      * @param aErrorLoc
      * @param ignoreLineWidth is used for edge cut items where the line width is only for visualization.
      */
-    void TransformShapeToPolygon( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aLayer, int aClearance,
-                                  int aError, ERROR_LOC aErrorLoc, bool ignoreLineWidth = false ) const override;
+    void TransformShapeToPolygon( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aLayer, int aClearance, int aError,
+                                  ERROR_LOC aErrorLoc, bool ignoreLineWidth = false ) const override;
 
     // @copydoc BOARD_ITEM::GetEffectiveShape
-    std::shared_ptr<SHAPE> GetEffectiveShape( PCB_LAYER_ID aLayer = UNDEFINED_LAYER,
-                                              FLASHING aFlash = FLASHING::DEFAULT,
+    std::shared_ptr<SHAPE> GetEffectiveShape( PCB_LAYER_ID     aLayer = UNDEFINED_LAYER,
+                                              FLASHING         aFlash = FLASHING::DEFAULT,
                                               DRC_CONSTRAINT_T aUsage = NULL_CONSTRAINT ) const override;
 
     /**
@@ -184,16 +181,12 @@ public:
     /**
      * Return true if segment length is zero.
      */
-    bool IsNull() const
-    {
-        return ( Type() == PCB_VIA_T ) || ( m_Start == m_End );
-    }
+    bool IsNull() const { return ( Type() == PCB_VIA_T ) || ( m_Start == m_End ); }
 
-    void GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame, std::vector<MSG_PANEL_ITEM>& aList ) override;
+    void     GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame, std::vector<MSG_PANEL_ITEM>& aList ) override;
     wxString GetFriendlyName() const override;
 
-    INSPECT_RESULT Visit( INSPECTOR inspector, void* testData,
-                          const std::vector<KICAD_T>& aScanTypes ) override;
+    INSPECT_RESULT Visit( INSPECTOR inspector, void* testData, const std::vector<KICAD_T>& aScanTypes ) override;
 
     bool HitTest( const VECTOR2I& aPosition, int aAccuracy = 0 ) const override;
     bool HitTest( const BOX2I& aRect, bool aContained, int aAccuracy = 0 ) const override;
@@ -201,10 +194,7 @@ public:
 
     bool ApproxCollinear( const PCB_TRACK& aTrack );
 
-    wxString GetClass() const override
-    {
-        return wxT( "PCB_TRACK" );
-    }
+    wxString GetClass() const override { return wxT( "PCB_TRACK" ); }
 
     virtual MINOPTMAX<int> GetWidthConstraint( wxString* aSource = nullptr ) const;
 
@@ -223,14 +213,11 @@ public:
     /**
      * @return true because a track or a via is always on a copper layer.
      */
-    bool IsOnCopperLayer() const override
-    {
-        return true;
-    }
+    bool IsOnCopperLayer() const override { return true; }
 
     double Similarity( const BOARD_ITEM& aOther ) const override;
 
-    bool operator==( const BOARD_ITEM& aOther ) const override;
+    bool         operator==( const BOARD_ITEM& aOther ) const override;
     virtual bool operator==( const PCB_TRACK& aOther ) const;
 
     struct cmp_tracks
@@ -238,10 +225,10 @@ public:
         bool operator()( const PCB_TRACK* aFirst, const PCB_TRACK* aSecond ) const;
     };
 
-    void Serialize( google::protobuf::Any &aContainer ) const override;
-    bool Deserialize( const google::protobuf::Any &aContainer ) override;
+    void Serialize( google::protobuf::Any& aContainer ) const override;
+    bool Deserialize( const google::protobuf::Any& aContainer ) override;
 
-#if defined (DEBUG)
+#if defined( DEBUG )
     void Show( int nestLevel, std::ostream& os ) const override { ShowDummy( os ); }
 #endif
 
@@ -251,14 +238,14 @@ protected:
     void GetMsgPanelInfoBase_Common( EDA_DRAW_FRAME* aFrame, std::vector<MSG_PANEL_ITEM>& aList ) const;
 
 protected:
-    VECTOR2I m_Start;        ///< Line start point
-    VECTOR2I m_End;          ///< Line end point
+    VECTOR2I m_Start; ///< Line start point
+    VECTOR2I m_End;   ///< Line end point
 
     bool               m_hasSolderMask;
     std::optional<int> m_solderMaskMargin;
 
 private:
-    int      m_width;        ///< Thickness of track (or arc) -- no longer the width of a via
+    int m_width; ///< Thickness of track (or arc) -- no longer the width of a via
 };
 
 
@@ -266,8 +253,9 @@ class PCB_ARC : public PCB_TRACK
 {
 public:
     PCB_ARC( BOARD_ITEM* aParent ) :
-        PCB_TRACK( aParent, PCB_ARC_T )
-    { }
+            PCB_TRACK( aParent, PCB_ARC_T )
+    {
+    }
 
     PCB_ARC( BOARD_ITEM* aParent, const SHAPE_ARC* aArc );
 
@@ -280,16 +268,13 @@ public:
 
     void CopyFrom( const BOARD_ITEM* aOther ) override;
 
-    static inline bool ClassOf( const EDA_ITEM *aItem )
-    {
-        return aItem && PCB_ARC_T == aItem->Type();
-    }
+    static inline bool ClassOf( const EDA_ITEM* aItem ) { return aItem && PCB_ARC_T == aItem->Type(); }
 
     void Move( const VECTOR2I& aMoveVector ) override
     {
         m_Start += aMoveVector;
-        m_Mid   += aMoveVector;
-        m_End   += aMoveVector;
+        m_Mid += aMoveVector;
+        m_End += aMoveVector;
     }
 
     void Rotate( const VECTOR2I& aRotCentre, const EDA_ANGLE& aAngle ) override;
@@ -300,34 +285,31 @@ public:
 
     void Flip( const VECTOR2I& aCentre, FLIP_DIRECTION aFlipDirection ) override;
 
-    void SetMid( const VECTOR2I& aMid ) { m_Mid = aMid; }
-    const VECTOR2I& GetMid() const      { return m_Mid; }
+    void            SetMid( const VECTOR2I& aMid ) { m_Mid = aMid; }
+    const VECTOR2I& GetMid() const { return m_Mid; }
 
     void SetPosition( const VECTOR2I& aPos ) override { m_Start = aPos; }
 
-    VECTOR2I GetPosition() const override;
-    const VECTOR2I GetFocusPosition() const override  { return m_Mid; }
+    VECTOR2I       GetPosition() const override;
+    const VECTOR2I GetFocusPosition() const override { return m_Mid; }
 
     VECTOR2I GetCenter() const override { return GetPosition(); }
 
-    double GetRadius() const;
+    double    GetRadius() const;
     EDA_ANGLE GetAngle() const;
     EDA_ANGLE GetArcAngleStart() const;
-    EDA_ANGLE GetArcAngleEnd() const;  // Called by Python; ignore CLion's claim that it's unused
-    bool HitTest( const VECTOR2I& aPosition, int aAccuracy = 0 ) const override;
+    EDA_ANGLE GetArcAngleEnd() const; // Called by Python; ignore CLion's claim that it's unused
+    bool      HitTest( const VECTOR2I& aPosition, int aAccuracy = 0 ) const override;
 
     bool HitTest( const BOX2I& aRect, bool aContained = true, int aAccuracy = 0 ) const override;
 
     bool IsCCW() const;
 
-    wxString GetClass() const override
-    {
-        return wxT( "PCB_ARC" );
-    }
+    wxString GetClass() const override { return wxT( "PCB_ARC" ); }
 
     // @copydoc BOARD_ITEM::GetEffectiveShape
-    std::shared_ptr<SHAPE> GetEffectiveShape( PCB_LAYER_ID aLayer = UNDEFINED_LAYER,
-                                              FLASHING aFlash = FLASHING::DEFAULT,
+    std::shared_ptr<SHAPE> GetEffectiveShape( PCB_LAYER_ID     aLayer = UNDEFINED_LAYER,
+                                              FLASHING         aFlash = FLASHING::DEFAULT,
                                               DRC_CONSTRAINT_T aUsage = NULL_CONSTRAINT ) const override;
 
     /**
@@ -335,10 +317,7 @@ public:
      *
      * @return double - the length of the track
      */
-    virtual double GetLength() const override
-    {
-        return GetRadius() * std::abs( GetAngle().AsRadians() );
-    }
+    virtual double GetLength() const override { return GetRadius() * std::abs( GetAngle().AsRadians() ); }
 
     EDA_ITEM* Clone() const override;
 
@@ -355,8 +334,8 @@ public:
     bool operator==( const PCB_ARC& aOther ) const;
     bool operator==( const BOARD_ITEM& aBoardItem ) const override;
 
-    void Serialize( google::protobuf::Any &aContainer ) const override;
-    bool Deserialize( const google::protobuf::Any &aContainer ) override;
+    void Serialize( google::protobuf::Any& aContainer ) const override;
+    bool Deserialize( const google::protobuf::Any& aContainer ) override;
 
 protected:
     virtual void swapData( BOARD_ITEM* aImage ) override;
@@ -374,13 +353,10 @@ class PCB_VIA : public PCB_TRACK
 public:
     PCB_VIA( BOARD_ITEM* aParent );
 
-    static inline bool ClassOf( const EDA_ITEM *aItem )
-    {
-        return aItem && PCB_VIA_T == aItem->Type();
-    }
+    static inline bool ClassOf( const EDA_ITEM* aItem ) { return aItem && PCB_VIA_T == aItem->Type(); }
 
     PCB_VIA( const PCB_VIA& aOther );
-    PCB_VIA& operator=( const PCB_VIA &aOther );
+    PCB_VIA& operator=( const PCB_VIA& aOther );
 
     /**
      * Runs of microvias that land on one another, each ordered from its outermost hop down.
@@ -432,28 +408,28 @@ public:
         SanitizeLayers();
     }
 
-    const PADSTACK& Padstack() const              { return m_padStack; }
-    PADSTACK& Padstack()                          { return m_padStack; }
-    void SetPadstack( const PADSTACK& aPadstack ) { m_padStack = aPadstack; }
+    const PADSTACK& Padstack() const { return m_padStack; }
+    PADSTACK&       Padstack() { return m_padStack; }
+    void            SetPadstack( const PADSTACK& aPadstack ) { m_padStack = aPadstack; }
 
     // A micro, blind, or buried via with a Front/Inner/Back padstack definition is an odd beast as it might
     // not exist on F_Cu or B_Cu.
     bool IsGhostLayer( PCB_LAYER_ID aLayer ) const;
 
     BACKDRILL_MODE GetBackdrillMode() const { return m_padStack.GetBackdrillMode(); }
-    void SetBackdrillMode( BACKDRILL_MODE aMode ) { m_padStack.SetBackdrillMode( aMode ); }
+    void           SetBackdrillMode( BACKDRILL_MODE aMode ) { m_padStack.SetBackdrillMode( aMode ); }
 
     std::optional<int> GetBottomBackdrillSize() const { return m_padStack.GetBackdrillSize( false ); }
     void SetBottomBackdrillSize( std::optional<int> aSize ) { m_padStack.SetBackdrillSize( false, aSize ); }
 
     PCB_LAYER_ID GetBottomBackdrillLayer() const { return m_padStack.GetBackdrillEndLayer( false ); }
-    void SetBottomBackdrillLayer( PCB_LAYER_ID aLayer ) { m_padStack.SetBackdrillEndLayer( false, aLayer ); }
+    void         SetBottomBackdrillLayer( PCB_LAYER_ID aLayer ) { m_padStack.SetBackdrillEndLayer( false, aLayer ); }
 
     std::optional<int> GetTopBackdrillSize() const { return m_padStack.GetBackdrillSize( true ); }
-    void SetTopBackdrillSize( std::optional<int> aSize ) { m_padStack.SetBackdrillSize( true, aSize ); }
+    void               SetTopBackdrillSize( std::optional<int> aSize ) { m_padStack.SetBackdrillSize( true, aSize ); }
 
     PCB_LAYER_ID GetTopBackdrillLayer() const { return m_padStack.GetBackdrillEndLayer( true ); }
-    void SetTopBackdrillLayer( PCB_LAYER_ID aLayer ) { m_padStack.SetBackdrillEndLayer( true, aLayer ); }
+    void         SetTopBackdrillLayer( PCB_LAYER_ID aLayer ) { m_padStack.SetBackdrillEndLayer( true, aLayer ); }
 
     bool IsMicroVia() const;
     bool IsBlindVia() const;
@@ -477,21 +453,19 @@ public:
         };
 
         wxString m_Message;
-        FIELD m_Field = FIELD::NONE;
+        FIELD    m_Field = FIELD::NONE;
     };
 
     static std::optional<VIA_PARAMETER_ERROR>
-            ValidateViaParameters( std::optional<int> aDiameter,
-                                   std::optional<int> aPrimaryDrill,
-                                   std::optional<PCB_LAYER_ID> aPrimaryStartLayer = std::nullopt,
-                                   std::optional<PCB_LAYER_ID> aPrimaryEndLayer = std::nullopt,
-                                   std::optional<int> aSecondaryDrill = std::nullopt,
-                                   std::optional<PCB_LAYER_ID> aSecondaryStartLayer = std::nullopt,
-                                   std::optional<PCB_LAYER_ID> aSecondaryEndLayer = std::nullopt,
-                                   std::optional<int> aTertiaryDrill = std::nullopt,
-                                   std::optional<PCB_LAYER_ID> aTertiaryStartLayer = std::nullopt,
-                                   std::optional<PCB_LAYER_ID> aTertiaryEndLayer = std::nullopt,
-                                   int aCopperLayerCount = 0 );
+    ValidateViaParameters( std::optional<int> aDiameter, std::optional<int> aPrimaryDrill,
+                           std::optional<PCB_LAYER_ID> aPrimaryStartLayer = std::nullopt,
+                           std::optional<PCB_LAYER_ID> aPrimaryEndLayer = std::nullopt,
+                           std::optional<int>          aSecondaryDrill = std::nullopt,
+                           std::optional<PCB_LAYER_ID> aSecondaryStartLayer = std::nullopt,
+                           std::optional<PCB_LAYER_ID> aSecondaryEndLayer = std::nullopt,
+                           std::optional<int>          aTertiaryDrill = std::nullopt,
+                           std::optional<PCB_LAYER_ID> aTertiaryStartLayer = std::nullopt,
+                           std::optional<PCB_LAYER_ID> aTertiaryEndLayer = std::nullopt, int aCopperLayerCount = 0 );
 
     const BOX2I GetBoundingBox() const override;
     const BOX2I GetBoundingBox( PCB_LAYER_ID aLayer ) const;
@@ -499,19 +473,16 @@ public:
     void SetPadstackMode( PADSTACK::MODE aMode ) { m_padStack.SetMode( aMode ); }
 
     void SetWidth( int aWidth ) override;
-    int GetWidth() const override;
+    int  GetWidth() const override;
 
     void SetWidth( PCB_LAYER_ID aLayer, int aWidth );
-    int GetWidth( PCB_LAYER_ID aLayer ) const;
+    int  GetWidth( PCB_LAYER_ID aLayer ) const;
 
     // For properties panel
     void SetFrontWidth( int aWidth ) { SetWidth( F_Cu, aWidth ); }
-    int GetFrontWidth() const { return GetWidth( F_Cu ); }
+    int  GetFrontWidth() const { return GetWidth( F_Cu ); }
 
-    bool HasHole() const override
-    {
-        return true;
-    }
+    bool HasHole() const override { return true; }
 
     bool HasDrilledHole() const override
     {
@@ -564,12 +535,12 @@ public:
     FILLING_MODE ResolveFillingMode() const;
 
     bool IsTented( PCB_LAYER_ID aLayer ) const override;
-    int GetSolderMaskExpansion() const;
+    int  GetSolderMaskExpansion() const;
 
     PCB_LAYER_ID GetPrincipalLayer() const;
 
     PCB_LAYER_ID GetLayer() const override;
-    void SetLayer( PCB_LAYER_ID aLayer ) override;
+    void         SetLayer( PCB_LAYER_ID aLayer ) override;
 
     bool IsOnLayer( PCB_LAYER_ID aLayer ) const override;
 
@@ -612,8 +583,12 @@ public:
      */
     void SanitizeLayers();
 
-    VECTOR2I GetPosition() const override               { return m_Start; }
-    void SetPosition( const VECTOR2I& aPoint ) override { m_Start = aPoint;  m_End = aPoint; }
+    VECTOR2I GetPosition() const override { return m_Start; }
+    void     SetPosition( const VECTOR2I& aPoint ) override
+    {
+        m_Start = aPoint;
+        m_End = aPoint;
+    }
 
     void GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame, std::vector<MSG_PANEL_ITEM>& aList ) override;
 
@@ -622,10 +597,7 @@ public:
     bool HitTest( const VECTOR2I& aPosition, int aAccuracy = 0 ) const override;
     bool HitTest( const BOX2I& aRect, bool aContained, int aAccuracy = 0 ) const override;
 
-    wxString GetClass() const override
-    {
-        return wxT( "PCB_VIA" );
-    }
+    wxString GetClass() const override { return wxT( "PCB_VIA" ); }
 
     wxString GetItemDescription( UNITS_PROVIDER* aUnitsProvider, bool aFull ) const override;
 
@@ -639,7 +611,7 @@ public:
 
     void Flip( const VECTOR2I& aCentre, FLIP_DIRECTION aFlipDirection ) override;
 
-#if defined (DEBUG)
+#if defined( DEBUG )
     void Show( int nestLevel, std::ostream& os ) const override { ShowDummy( os ); }
 #endif
 
@@ -656,10 +628,7 @@ public:
                                                  : UNCONNECTED_LAYER_MODE::KEEP_ALL );
     }
 
-    bool GetRemoveUnconnected() const
-    {
-        return m_padStack.UnconnectedLayerMode() != UNCONNECTED_LAYER_MODE::KEEP_ALL;
-    }
+    bool GetRemoveUnconnected() const { return m_padStack.UnconnectedLayerMode() != UNCONNECTED_LAYER_MODE::KEEP_ALL; }
 
     /**
      * @deprecated - use Padstack().SetUnconnectedLayerMode()
@@ -680,11 +649,9 @@ public:
     {
         switch( m_padStack.UnconnectedLayerMode() )
         {
-        case UNCONNECTED_LAYER_MODE::KEEP_ALL:
-            return false;
+        case UNCONNECTED_LAYER_MODE::KEEP_ALL: return false;
 
-        case UNCONNECTED_LAYER_MODE::REMOVE_ALL:
-            return true;
+        case UNCONNECTED_LAYER_MODE::REMOVE_ALL: return true;
 
         case UNCONNECTED_LAYER_MODE::REMOVE_EXCEPT_START_AND_END:
         case UNCONNECTED_LAYER_MODE::START_END_ONLY:
@@ -723,16 +690,16 @@ public:
      *
      * @param aSize is the new drill diameter.
      */
-    void SetPrimaryDrillSize( const VECTOR2I& aSize );
+    void            SetPrimaryDrillSize( const VECTOR2I& aSize );
     const VECTOR2I& GetPrimaryDrillSize() const { return m_padStack.Drill().size; }
 
-    void SetPrimaryDrillShape( PAD_DRILL_SHAPE aShape );
+    void            SetPrimaryDrillShape( PAD_DRILL_SHAPE aShape );
     PAD_DRILL_SHAPE GetPrimaryDrillShape() const { return m_padStack.Drill().shape; }
 
-    void SetPrimaryDrillStartLayer( PCB_LAYER_ID aLayer );
+    void         SetPrimaryDrillStartLayer( PCB_LAYER_ID aLayer );
     PCB_LAYER_ID GetPrimaryDrillStartLayer() const { return m_padStack.Drill().start; }
 
-    void SetPrimaryDrillEndLayer( PCB_LAYER_ID aLayer );
+    void         SetPrimaryDrillEndLayer( PCB_LAYER_ID aLayer );
     PCB_LAYER_ID GetPrimaryDrillEndLayer() const { return m_padStack.Drill().end; }
 
     void SetFrontPostMachining( const std::optional<PAD_DRILL_POST_MACHINING_MODE>& aMode );
@@ -752,11 +719,11 @@ public:
     }
 
     void SetFrontPostMachiningSize( int aSize ) { m_padStack.FrontPostMachining().size = aSize; }
-    int GetFrontPostMachiningSize() const { return m_padStack.FrontPostMachining().size; }
+    int  GetFrontPostMachiningSize() const { return m_padStack.FrontPostMachining().size; }
     void SetFrontPostMachiningDepth( int aDepth ) { m_padStack.FrontPostMachining().depth = aDepth; }
-    int GetFrontPostMachiningDepth() const { return m_padStack.FrontPostMachining().depth; }
+    int  GetFrontPostMachiningDepth() const { return m_padStack.FrontPostMachining().depth; }
     void SetFrontPostMachiningAngle( int aAngle ) { m_padStack.FrontPostMachining().angle = aAngle; }
-    int GetFrontPostMachiningAngle() const { return m_padStack.FrontPostMachining().angle; }
+    int  GetFrontPostMachiningAngle() const { return m_padStack.FrontPostMachining().angle; }
 
     void SetBackPostMachining( const std::optional<PAD_DRILL_POST_MACHINING_MODE>& aMode );
     std::optional<PAD_DRILL_POST_MACHINING_MODE> GetBackPostMachining() const
@@ -775,11 +742,11 @@ public:
     }
 
     void SetBackPostMachiningSize( int aSize ) { m_padStack.BackPostMachining().size = aSize; }
-    int GetBackPostMachiningSize() const { return m_padStack.BackPostMachining().size; }
+    int  GetBackPostMachiningSize() const { return m_padStack.BackPostMachining().size; }
     void SetBackPostMachiningDepth( int aDepth ) { m_padStack.BackPostMachining().depth = aDepth; }
-    int GetBackPostMachiningDepth() const { return m_padStack.BackPostMachining().depth; }
+    int  GetBackPostMachiningDepth() const { return m_padStack.BackPostMachining().depth; }
     void SetBackPostMachiningAngle( int aAngle ) { m_padStack.BackPostMachining().angle = aAngle; }
-    int GetBackPostMachiningAngle() const { return m_padStack.BackPostMachining().angle; }
+    int  GetBackPostMachiningAngle() const { return m_padStack.BackPostMachining().angle; }
 
     /**
      * Check if a layer is affected by backdrilling or post-machining operations.
@@ -818,15 +785,15 @@ public:
      */
     bool HasCopperRemoved( PCB_LAYER_ID aLayer ) const;
 
-    void SetPrimaryDrillFilled( const std::optional<bool>& aFilled );
-    void SetPrimaryDrillFilledFlag( bool aFilled );
+    void                SetPrimaryDrillFilled( const std::optional<bool>& aFilled );
+    void                SetPrimaryDrillFilledFlag( bool aFilled );
     std::optional<bool> GetPrimaryDrillFilled() const { return m_padStack.Drill().is_filled; }
-    bool GetPrimaryDrillFilledFlag() const { return m_padStack.Drill().is_filled.value_or( false ); }
+    bool                GetPrimaryDrillFilledFlag() const { return m_padStack.Drill().is_filled.value_or( false ); }
 
-    void SetPrimaryDrillCapped( const std::optional<bool>& aCapped );
-    void SetPrimaryDrillCappedFlag( bool aCapped );
+    void                SetPrimaryDrillCapped( const std::optional<bool>& aCapped );
+    void                SetPrimaryDrillCappedFlag( bool aCapped );
     std::optional<bool> GetPrimaryDrillCapped() const { return m_padStack.Drill().is_capped; }
-    bool GetPrimaryDrillCappedFlag() const { return m_padStack.Drill().is_capped.value_or( false ); }
+    bool                GetPrimaryDrillCappedFlag() const { return m_padStack.Drill().is_capped.value_or( false ); }
 
     void SetDrill( int aDrill ) { SetPrimaryDrillSize( { aDrill, aDrill } ); }
 
@@ -835,7 +802,7 @@ public:
      *
      * @note Use GetDrillValue() to get the calculated value.
      */
-    int GetDrill() const                    { return GetPrimaryDrillSize().x; }
+    int GetDrill() const { return GetPrimaryDrillSize().x; }
 
     /**
      * Calculate the drill value for vias (m_drill if > 0, or default drill value for the board).
@@ -847,37 +814,34 @@ public:
     /**
      * Set the drill value for vias to the default value #UNDEFINED_DRILL_DIAMETER.
      */
-    void SetDrillDefault()
-    {
-        m_padStack.Drill().size = { UNDEFINED_DRILL_DIAMETER, UNDEFINED_DRILL_DIAMETER };
-    }
+    void SetDrillDefault() { m_padStack.Drill().size = { UNDEFINED_DRILL_DIAMETER, UNDEFINED_DRILL_DIAMETER }; }
 
-    void SetSecondaryDrillSize( const VECTOR2I& aSize );
-    void ClearSecondaryDrillSize();
-    void SetSecondaryDrillSize( const std::optional<int>& aDrill );
+    void               SetSecondaryDrillSize( const VECTOR2I& aSize );
+    void               ClearSecondaryDrillSize();
+    void               SetSecondaryDrillSize( const std::optional<int>& aDrill );
     std::optional<int> GetSecondaryDrillSize() const;
 
-    void SetSecondaryDrillStartLayer( PCB_LAYER_ID aLayer );
+    void         SetSecondaryDrillStartLayer( PCB_LAYER_ID aLayer );
     PCB_LAYER_ID GetSecondaryDrillStartLayer() const { return m_padStack.SecondaryDrill().start; }
 
-    void SetSecondaryDrillEndLayer( PCB_LAYER_ID aLayer );
+    void         SetSecondaryDrillEndLayer( PCB_LAYER_ID aLayer );
     PCB_LAYER_ID GetSecondaryDrillEndLayer() const { return m_padStack.SecondaryDrill().end; }
 
-    void SetSecondaryDrillShape( PAD_DRILL_SHAPE aShape );
+    void            SetSecondaryDrillShape( PAD_DRILL_SHAPE aShape );
     PAD_DRILL_SHAPE GetSecondaryDrillShape() const { return m_padStack.SecondaryDrill().shape; }
 
-    void SetTertiaryDrillSize( const VECTOR2I& aSize );
-    void ClearTertiaryDrillSize();
-    void SetTertiaryDrillSize( const std::optional<int>& aDrill );
+    void               SetTertiaryDrillSize( const VECTOR2I& aSize );
+    void               ClearTertiaryDrillSize();
+    void               SetTertiaryDrillSize( const std::optional<int>& aDrill );
     std::optional<int> GetTertiaryDrillSize() const;
 
-    void SetTertiaryDrillStartLayer( PCB_LAYER_ID aLayer );
+    void         SetTertiaryDrillStartLayer( PCB_LAYER_ID aLayer );
     PCB_LAYER_ID GetTertiaryDrillStartLayer() const { return m_padStack.TertiaryDrill().start; }
 
-    void SetTertiaryDrillEndLayer( PCB_LAYER_ID aLayer );
+    void         SetTertiaryDrillEndLayer( PCB_LAYER_ID aLayer );
     PCB_LAYER_ID GetTertiaryDrillEndLayer() const { return m_padStack.TertiaryDrill().end; }
 
-    void SetTertiaryDrillShape( PAD_DRILL_SHAPE aShape );
+    void            SetTertiaryDrillShape( PAD_DRILL_SHAPE aShape );
     PAD_DRILL_SHAPE GetTertiaryDrillShape() const { return m_padStack.TertiaryDrill().shape; }
 
     /**
@@ -887,16 +851,16 @@ public:
      *
      * @return true if the via is a free via
      */
-    bool GetIsFree() const              { return m_isFree; }
+    bool GetIsFree() const { return m_isFree; }
     void SetIsFree( bool aFree = true ) { m_isFree = aFree; }
 
     // For property manager:
-    bool GetIsNotFree() const           { return !m_isFree; }
-    void SetIsNotFree( bool aNotFree )  { m_isFree = !aNotFree; }
+    bool GetIsNotFree() const { return !m_isFree; }
+    void SetIsNotFree( bool aNotFree ) { m_isFree = !aNotFree; }
 
     /// @copydoc BOARD_ITEM::GetEffectiveShape
-    std::shared_ptr<SHAPE> GetEffectiveShape( PCB_LAYER_ID aLayer = UNDEFINED_LAYER,
-                                              FLASHING aFlash = FLASHING::DEFAULT,
+    std::shared_ptr<SHAPE> GetEffectiveShape( PCB_LAYER_ID     aLayer = UNDEFINED_LAYER,
+                                              FLASHING         aFlash = FLASHING::DEFAULT,
                                               DRC_CONSTRAINT_T aUsage = NULL_CONSTRAINT ) const override;
 
     void ClearZoneLayerOverrides();
@@ -913,8 +877,8 @@ public:
     bool operator==( const PCB_VIA& aOther ) const;
     bool operator==( const BOARD_ITEM& aOther ) const override;
 
-    void Serialize( google::protobuf::Any &aContainer ) const override;
-    bool Deserialize( const google::protobuf::Any &aContainer ) override;
+    void Serialize( google::protobuf::Any& aContainer ) const override;
+    bool Deserialize( const google::protobuf::Any& aContainer ) override;
 
     void Serialize( kiapi::board::types::Via& aVia ) const;
     bool Deserialize( const kiapi::board::types::Via& aVia );
@@ -931,11 +895,11 @@ private:
     bool sameZoneLayerOverrides( const PCB_VIA& aOther ) const;
 
 private:
-    VIATYPE      m_viaType;                  ///< through, blind/buried or micro
+    VIATYPE m_viaType; ///< through, blind/buried or micro
 
-    PADSTACK     m_padStack;
+    PADSTACK m_padStack;
 
-    bool         m_isFree;                   ///< "Free" vias don't get their nets auto-updated
+    bool m_isFree; ///< "Free" vias don't get their nets auto-updated
 
     // These are used in zone filling, so use a fixed size to avoid undefined behavior
     std::array<std::atomic<ZONE_LAYER_OVERRIDE>, MAX_CU_LAYERS> m_zoneLayerOverrides;

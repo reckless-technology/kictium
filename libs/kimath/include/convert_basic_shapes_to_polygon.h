@@ -31,15 +31,13 @@
 // The position list is the OR of corner to chamfer
 enum RECT_CHAMFER_POSITIONS : int
 {
-    RECT_NO_CHAMFER           = 0,
-    RECT_CHAMFER_TOP_LEFT     = 1,
-    RECT_CHAMFER_TOP_RIGHT    = 2,
-    RECT_CHAMFER_BOTTOM_LEFT  = 4,
+    RECT_NO_CHAMFER = 0,
+    RECT_CHAMFER_TOP_LEFT = 1,
+    RECT_CHAMFER_TOP_RIGHT = 2,
+    RECT_CHAMFER_BOTTOM_LEFT = 4,
     RECT_CHAMFER_BOTTOM_RIGHT = 8,
-    RECT_CHAMFER_ALL = RECT_CHAMFER_BOTTOM_RIGHT
-                     | RECT_CHAMFER_BOTTOM_LEFT
-                     | RECT_CHAMFER_TOP_RIGHT
-                     | RECT_CHAMFER_TOP_LEFT
+    RECT_CHAMFER_ALL = RECT_CHAMFER_BOTTOM_RIGHT | RECT_CHAMFER_BOTTOM_LEFT | RECT_CHAMFER_TOP_RIGHT
+            | RECT_CHAMFER_TOP_LEFT
 };
 
 
@@ -54,9 +52,8 @@ enum RECT_CHAMFER_POSITIONS : int
  * @param aAccuracy is the internal units allowed for error approximation.
  * @param aErrorLoc determines if the approximation error be placed outside or inside the polygon.
  */
-int ConvertArcToPolyline( SHAPE_LINE_CHAIN& aPolyline, VECTOR2I aCenter, int aRadius,
-                          const EDA_ANGLE& aStartAngleDeg, const EDA_ANGLE& aArcAngleDeg,
-                          double aAccuracy, ERROR_LOC aErrorLoc );
+int ConvertArcToPolyline( SHAPE_LINE_CHAIN& aPolyline, VECTOR2I aCenter, int aRadius, const EDA_ANGLE& aStartAngleDeg,
+                          const EDA_ANGLE& aArcAngleDeg, double aAccuracy, ERROR_LOC aErrorLoc );
 
 /**
  * Generate a polyline to approximate an arc defined by three points.
@@ -69,9 +66,8 @@ int ConvertArcToPolyline( SHAPE_LINE_CHAIN& aPolyline, VECTOR2I aCenter, int aRa
  * @param aErrorLoc determines if the approximation error be placed outside or inside the polygon.
  * @param aRadialOffset
  */
-int ConvertArcToPolyline( SHAPE_LINE_CHAIN& aPolyline, const VECTOR2I& aStart,
-                          const VECTOR2I& aMid, const VECTOR2I& aEnd, double aAccuracy,
-                          ERROR_LOC aErrorLoc, double aRadialOffset = 0.0 );
+int ConvertArcToPolyline( SHAPE_LINE_CHAIN& aPolyline, const VECTOR2I& aStart, const VECTOR2I& aMid,
+                          const VECTOR2I& aEnd, double aAccuracy, ERROR_LOC aErrorLoc, double aRadialOffset = 0.0 );
 
 
 /**
@@ -85,8 +81,8 @@ int ConvertArcToPolyline( SHAPE_LINE_CHAIN& aPolyline, const VECTOR2I& aStart,
  * @param aMinSegCount is the min count of segments to approximate.
  * Default = 0 to do not force a min count.
  */
-void TransformCircleToPolygon( SHAPE_LINE_CHAIN& aBuffer, const VECTOR2I& aCenter, int aRadius,
-                               int aError, ERROR_LOC aErrorLoc, int aMinSegCount = 0 );
+void TransformCircleToPolygon( SHAPE_LINE_CHAIN& aBuffer, const VECTOR2I& aCenter, int aRadius, int aError,
+                               ERROR_LOC aErrorLoc, int aMinSegCount = 0 );
 
 /**
  * Convert a circle to a polygon, using multiple straight lines.
@@ -99,8 +95,8 @@ void TransformCircleToPolygon( SHAPE_LINE_CHAIN& aBuffer, const VECTOR2I& aCente
  * @param aMinSegCount is the min count of segments to approximate.
  * Default = 0 to do not force a min count.
  */
-void TransformCircleToPolygon( SHAPE_POLY_SET& aBuffer, const VECTOR2I& aCenter, int aRadius,
-                               int aError, ERROR_LOC aErrorLoc, int aMinSegCount = 0 );
+void TransformCircleToPolygon( SHAPE_POLY_SET& aBuffer, const VECTOR2I& aCenter, int aRadius, int aError,
+                               ERROR_LOC aErrorLoc, int aMinSegCount = 0 );
 
 
 /**
@@ -120,8 +116,8 @@ void TransformCircleToPolygon( SHAPE_POLY_SET& aBuffer, const VECTOR2I& aCenter,
  * @param aMinSegCount is the min count of segments to approximate.
  * Default = 0 to do not force a min count.
  */
-void TransformOvalToPolygon( SHAPE_POLY_SET& aBuffer, const VECTOR2I& aStart, const VECTOR2I& aEnd,
-                             int aWidth, int aError, ERROR_LOC aErrorLoc, int aMinSegCount = 0 );
+void TransformOvalToPolygon( SHAPE_POLY_SET& aBuffer, const VECTOR2I& aStart, const VECTOR2I& aEnd, int aWidth,
+                             int aError, ERROR_LOC aErrorLoc, int aMinSegCount = 0 );
 
 /**
  * Convert a rectangle or trapezoid to a polygon.
@@ -138,9 +134,9 @@ void TransformOvalToPolygon( SHAPE_POLY_SET& aBuffer, const VECTOR2I& aStart, co
  * @param aError is the IU allowed for error in approximation.
  * @param aErrorLoc determines if the approximation error be placed outside or inside the polygon.
  */
-void TransformTrapezoidToPolygon( SHAPE_POLY_SET& aBuffer, const VECTOR2I& aPosition,
-                                  const VECTOR2I& aSize, const EDA_ANGLE& aRotation, int aDeltaX,
-                                  int aDeltaY, int aInflate, int aError, ERROR_LOC aErrorLoc );
+void TransformTrapezoidToPolygon( SHAPE_POLY_SET& aBuffer, const VECTOR2I& aPosition, const VECTOR2I& aSize,
+                                  const EDA_ANGLE& aRotation, int aDeltaX, int aDeltaY, int aInflate, int aError,
+                                  ERROR_LOC aErrorLoc );
 
 /**
  * Convert a rectangle with rounded corners and/or chamfered corners to a polygon.
@@ -165,11 +161,9 @@ void TransformTrapezoidToPolygon( SHAPE_POLY_SET& aBuffer, const VECTOR2I& aPosi
  * @param aError is the IU allowed for error in approximation.
  * @param aErrorLoc determines if the approximation error be placed outside or inside the polygon.
  */
-void TransformRoundChamferedRectToPolygon( SHAPE_POLY_SET& aBuffer, const VECTOR2I& aPosition,
-                                           const VECTOR2I& aSize, const EDA_ANGLE& aRotation,
-                                           int aCornerRadius, double aChamferRatio,
-                                           int aChamferCorners, int aInflate, int aError,
-                                           ERROR_LOC aErrorLoc );
+void TransformRoundChamferedRectToPolygon( SHAPE_POLY_SET& aBuffer, const VECTOR2I& aPosition, const VECTOR2I& aSize,
+                                           const EDA_ANGLE& aRotation, int aCornerRadius, double aChamferRatio,
+                                           int aChamferCorners, int aInflate, int aError, ERROR_LOC aErrorLoc );
 
 /**
  * Convert arc to multiple straight segments.
@@ -182,8 +176,8 @@ void TransformRoundChamferedRectToPolygon( SHAPE_POLY_SET& aBuffer, const VECTOR
  * @param aError is the internal units allowed for error in approximation.
  * @param aErrorLoc determines if the approximation error be placed outside or inside the polygon.
  */
-void TransformArcToPolygon( SHAPE_POLY_SET& aBuffer, const VECTOR2I& aStart, const VECTOR2I& aMid,
-                            const VECTOR2I& aEnd, int aWidth, int aError, ERROR_LOC aErrorLoc );
+void TransformArcToPolygon( SHAPE_POLY_SET& aBuffer, const VECTOR2I& aStart, const VECTOR2I& aMid, const VECTOR2I& aEnd,
+                            int aWidth, int aError, ERROR_LOC aErrorLoc );
 
 /**
  * Convert arcs to multiple straight segments.
@@ -195,7 +189,7 @@ void TransformArcToPolygon( SHAPE_POLY_SET& aBuffer, const VECTOR2I& aStart, con
  * @param aError is the internal units allowed for error in approximation.
  * @param aErrorLoc determines if the approximation error be placed outside or inside the polygon.
  */
-void TransformRingToPolygon( SHAPE_POLY_SET& aBuffer, const VECTOR2I& aCentre, int aRadius,
-                             int aWidth, int aError, ERROR_LOC aErrorLoc );
+void TransformRingToPolygon( SHAPE_POLY_SET& aBuffer, const VECTOR2I& aCentre, int aRadius, int aWidth, int aError,
+                             ERROR_LOC aErrorLoc );
 
-#endif     // CONVERT_BASIC_SHAPES_TO_POLYGON_H
+#endif // CONVERT_BASIC_SHAPES_TO_POLYGON_H

@@ -38,7 +38,7 @@
 #include <project/project_file.h>
 #include <wx/msgdlg.h>
 
-#define QUOTE   '\''
+#define QUOTE '\''
 
 
 /**
@@ -72,23 +72,22 @@ bool sortListbyCmpValue( const FOOTPRINT_EQUIVALENCE& ref, const FOOTPRINT_EQUIV
 }
 
 
-int CVPCB_MAINFRAME::buildEquivalenceList( FOOTPRINT_EQUIVALENCE_LIST& aList,
-                                           wxString* aErrorMessages )
+int CVPCB_MAINFRAME::buildEquivalenceList( FOOTPRINT_EQUIVALENCE_LIST& aList, wxString* aErrorMessages )
 {
-    char        line[1024];
-    int         error_count = 0;
-    FILE*       file;
-    wxFileName  fn;
-    wxString    tmp, error_msg;
+    char       line[1024];
+    int        error_count = 0;
+    FILE*      file;
+    wxFileName fn;
+    wxString   tmp, error_msg;
 
-    SEARCH_STACK& search  = Kiface().KifaceSearch();
+    SEARCH_STACK& search = Kiface().KifaceSearch();
     PROJECT_FILE& project = Prj().GetProjectFile();
 
     // Find equivalences in all available files, and populates the
     // equiv_List with all equivalences found in .equ files
     for( const wxString& equfile : project.m_EquivalenceFiles )
     {
-        fn =  wxExpandEnvVars( equfile );
+        fn = wxExpandEnvVars( equfile );
 
         if( fn.IsAbsolute() || fn.FileExists() )
             tmp = fn.GetFullPath();
@@ -101,10 +100,9 @@ int CVPCB_MAINFRAME::buildEquivalenceList( FOOTPRINT_EQUIVALENCE_LIST& aList,
 
             if( aErrorMessages )
             {
-                error_msg.Printf( _( "Equivalence file '%s' could not be found." ),
-                                  fn.GetFullName() );
+                error_msg.Printf( _( "Equivalence file '%s' could not be found." ), fn.GetFullName() );
 
-                if( ! aErrorMessages->IsEmpty() )
+                if( !aErrorMessages->IsEmpty() )
                     *aErrorMessages << wxT( "\n\n" );
 
                 *aErrorMessages += error_msg;
@@ -123,7 +121,7 @@ int CVPCB_MAINFRAME::buildEquivalenceList( FOOTPRINT_EQUIVALENCE_LIST& aList,
             {
                 error_msg.Printf( _( "Error opening equivalence file '%s'." ), tmp );
 
-                if( ! aErrorMessages->IsEmpty() )
+                if( !aErrorMessages->IsEmpty() )
                     *aErrorMessages << wxT( "\n\n" );
 
                 *aErrorMessages += error_msg;
@@ -180,7 +178,7 @@ void CVPCB_MAINFRAME::AutomaticFootprintMatching()
     std::sort( equivList.begin(), equivList.end(), sortListbyCmpValue );
 
     // Display the number of footprint/symbol equivalences.
-    msg.Printf( _( "%lu footprint/symbol equivalences found." ), (unsigned long)equivList.size() );
+    msg.Printf( _( "%lu footprint/symbol equivalences found." ), (unsigned long) equivList.size() );
     SetStatusText( msg, 0 );
 
     // Now, associate each free component with a footprint
@@ -189,7 +187,7 @@ void CVPCB_MAINFRAME::AutomaticFootprintMatching()
 
     bool firstAssoc = true;
 
-    for( int kk = 0;  kk < (int) m_netlist.GetCount();  kk++ )
+    for( int kk = 0; kk < (int) m_netlist.GetCount(); kk++ )
     {
         COMPONENT* component = m_netlist.GetComponent( kk );
 
@@ -214,8 +212,8 @@ void CVPCB_MAINFRAME::AutomaticFootprintMatching()
             const FOOTPRINT_INFO* fp = m_FootprintsList->GetFootprintInfo( equivItem.m_FootprintFPID );
 
             bool equ_is_unique = true;
-            int  next = idx+1;
-            int  previous = idx-1;
+            int  next = idx + 1;
+            int  previous = idx - 1;
 
             if( next < (int) equivList.size() && equivItem.m_ComponentValue == equivList[next].m_ComponentValue )
                 equ_is_unique = false;
@@ -251,11 +249,10 @@ void CVPCB_MAINFRAME::AutomaticFootprintMatching()
             else
             {
                 msg.Printf( _( "Component %s: footprint %s not found in any of the project footprint libraries." ),
-                            component->GetReference(),
-                            equivItem.m_FootprintFPID );
+                            component->GetReference(), equivItem.m_FootprintFPID );
 
                 if( !error_msg.IsEmpty() )
-                    error_msg << wxT("\n\n");
+                    error_msg << wxT( "\n\n" );
 
                 error_msg += msg;
             }

@@ -45,7 +45,7 @@ PCB_SHAPE* addQuarterArc( BOARD& aBoard )
     // A quarter arc (0 -> 90 deg) about the origin, radius 10 mm.
     return addArc( aBoard, { 10 * MM, 0 }, { 7071068, 7071068 }, { 0, 10 * MM } );
 }
-}
+} // namespace
 
 
 BOOST_AUTO_TEST_SUITE( ConstraintArcAngle )
@@ -56,8 +56,7 @@ BOOST_AUTO_TEST_CASE( AuthorMeasuresSweptAngle )
     BOARD      board;
     PCB_SHAPE* arc = addQuarterArc( board );
 
-    std::unique_ptr<PCB_CONSTRAINT> c =
-            BuildConstraintFromItems( &board, PCB_CONSTRAINT_TYPE::ARC_ANGLE, { arc } );
+    std::unique_ptr<PCB_CONSTRAINT> c = BuildConstraintFromItems( &board, PCB_CONSTRAINT_TYPE::ARC_ANGLE, { arc } );
 
     BOOST_REQUIRE( c );
     BOOST_REQUIRE( c->HasValue() );
@@ -80,8 +79,7 @@ BOOST_AUTO_TEST_CASE( DriveSweptAngleReachesTarget )
     BOARD      board;
     PCB_SHAPE* arc = addQuarterArc( board );
 
-    addConstraint( board, PCB_CONSTRAINT_TYPE::ARC_ANGLE,
-                   { { arc->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } }, 60.0 );
+    addConstraint( board, PCB_CONSTRAINT_TYPE::ARC_ANGLE, { { arc->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } }, 60.0 );
 
     solveAndApply( board, { arc } );
 
@@ -99,8 +97,8 @@ BOOST_AUTO_TEST_CASE( ApplyHoldsArcRadius )
     PCB_SHAPE* arc = addQuarterArc( board );
     int        radius0 = arc->GetRadius();
 
-    PCB_CONSTRAINT* c = addConstraint( board, PCB_CONSTRAINT_TYPE::ARC_ANGLE,
-                                       { { arc->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } }, 60.0 );
+    PCB_CONSTRAINT* c =
+            addConstraint( board, PCB_CONSTRAINT_TYPE::ARC_ANGLE, { { arc->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } }, 60.0 );
 
     std::vector<PCB_SHAPE*> modified;
     ApplyConstraintImmediately( &board, c, &modified );
@@ -117,8 +115,7 @@ BOOST_AUTO_TEST_CASE( DriveToReflexAngle )
     BOARD      board;
     PCB_SHAPE* arc = addQuarterArc( board );
 
-    addConstraint( board, PCB_CONSTRAINT_TYPE::ARC_ANGLE,
-                   { { arc->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } }, 270.0 );
+    addConstraint( board, PCB_CONSTRAINT_TYPE::ARC_ANGLE, { { arc->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } }, 270.0 );
 
     solveAndApply( board, { arc } );
 
@@ -138,8 +135,7 @@ BOOST_AUTO_TEST_CASE( ArcAngleOnCircleIsUnmapped )
     BOARD_CONSTRAINT_ADAPTER     adapter;
     BOOST_REQUIRE( adapter.Build( { circle }, constraints ) );
 
-    BOOST_CHECK( std::find( adapter.UnmappedConstraints().begin(), adapter.UnmappedConstraints().end(),
-                            c->m_Uuid )
+    BOOST_CHECK( std::find( adapter.UnmappedConstraints().begin(), adapter.UnmappedConstraints().end(), c->m_Uuid )
                  != adapter.UnmappedConstraints().end() );
 }
 
@@ -148,17 +144,21 @@ BOOST_AUTO_TEST_CASE( ArcAngleOnCircleIsUnmapped )
 BOOST_AUTO_TEST_CASE( ReferenceArcAngleTracksGeometry )
 {
     BOARD      board;
-    PCB_SHAPE* arc = addQuarterArc( board );   // 90 deg
+    PCB_SHAPE* arc = addQuarterArc( board ); // 90 deg
 
-    PCB_CONSTRAINT* c = addConstraint( board, PCB_CONSTRAINT_TYPE::ARC_ANGLE,
-                                       { { arc->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } }, 90.0 );
+    PCB_CONSTRAINT* c =
+            addConstraint( board, PCB_CONSTRAINT_TYPE::ARC_ANGLE, { { arc->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } }, 90.0 );
     c->SetDriving( false );
 
     // Widen the arc to a half turn (0 -> 180 deg).
     arc->SetArcGeometry( { 10 * MM, 0 }, { 0, 10 * MM }, { -10 * MM, 0 } );
 
     std::vector<BOARD_ITEM*> staged;
-    ReSolveShapeClusters( &board, { arc }, nullptr, [&]( BOARD_ITEM* i ) { staged.push_back( i ); } );
+    ReSolveShapeClusters( &board, { arc }, nullptr,
+                          [&]( BOARD_ITEM* i )
+                          {
+                              staged.push_back( i );
+                          } );
 
     BOOST_REQUIRE( c->GetValue().has_value() );
     BOOST_CHECK_CLOSE( *c->GetValue(), 180.0, 0.5 );

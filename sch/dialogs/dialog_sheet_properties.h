@@ -56,20 +56,20 @@ private:
     void OnUpdateUI( wxUpdateUIEvent& event ) override;
 
 private:
-    SCH_EDIT_FRAME*    m_frame;
-    SCH_SHEET*         m_sheet;
-    bool*              m_isUndoable;
-    bool*              m_clearAnnotationNewItems;
-    bool*              m_updateHierarchyNavigator;
-    wxString*          m_sourceSheetFilename;
+    SCH_EDIT_FRAME* m_frame;
+    SCH_SHEET*      m_sheet;
+    bool*           m_isUndoable;
+    bool*           m_clearAnnotationNewItems;
+    bool*           m_updateHierarchyNavigator;
+    wxString*       m_sourceSheetFilename;
 
-    int                m_delayedFocusRow;
-    int                m_delayedFocusColumn;
-    std::bitset<64>    m_shownColumns;
+    int             m_delayedFocusRow;
+    int             m_delayedFocusColumn;
+    std::bitset<64> m_shownColumns;
 
     FIELDS_GRID_TABLE* m_fields;
     UNIT_BINDER        m_borderWidth;
 
-    SCH_SHEET          m_dummySheet;
-    SCH_FIELD          m_dummySheetNameField;
+    SCH_SHEET m_dummySheet;
+    SCH_FIELD m_dummySheetNameField;
 };

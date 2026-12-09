@@ -29,8 +29,7 @@ class EDA_DRAW_FRAME;
 class PANEL_EESCHEMA_EDITING_OPTIONS : public PANEL_EESCHEMA_EDITING_OPTIONS_BASE
 {
 public:
-    PANEL_EESCHEMA_EDITING_OPTIONS( wxWindow* aWindow, UNITS_PROVIDER* aUnitsProvider,
-                                    wxWindow* aEventSource );
+    PANEL_EESCHEMA_EDITING_OPTIONS( wxWindow* aWindow, UNITS_PROVIDER* aUnitsProvider, wxWindow* aEventSource );
 
     bool TransferDataToWindow() override;
     bool TransferDataFromWindow() override;
@@ -41,8 +40,8 @@ private:
     void loadEEschemaSettings( EESCHEMA_SETTINGS* aCfg );
 
 private:
-    UNIT_BINDER     m_hPitch;
-    UNIT_BINDER     m_vPitch;
+    UNIT_BINDER m_hPitch;
+    UNIT_BINDER m_vPitch;
 };
 
 

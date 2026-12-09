@@ -47,7 +47,9 @@ DIALOG_FIND::DIALOG_FIND( PCB_EDIT_FRAME* aParent ) :
     m_board = nullptr;
 }
 
-DIALOG_FIND::~DIALOG_FIND() {}
+DIALOG_FIND::~DIALOG_FIND()
+{
+}
 
 void DIALOG_FIND::OnBoardChanged( wxCommandEvent& )
 {
@@ -83,8 +85,8 @@ bool DIALOG_FIND::Show( bool )
 }
 
 
-DIALOG_FIND_BASE::DIALOG_FIND_BASE( wxWindow* parent, wxWindowID id, const wxString& title,
-                                    const wxPoint& pos, const wxSize& size, long style ) :
+DIALOG_FIND_BASE::DIALOG_FIND_BASE( wxWindow* parent, wxWindowID id, const wxString& title, const wxPoint& pos,
+                                    const wxSize& size, long style ) :
         DIALOG_SHIM( parent, id, title, pos, size, style )
 {
     // these members are initialized only to avoid warnings about non initialized vars
@@ -112,10 +114,8 @@ DIALOG_FIND_BASE::~DIALOG_FIND_BASE()
 }
 
 
-DIALOG_FILTER_SELECTION_BASE::DIALOG_FILTER_SELECTION_BASE( wxWindow* parent, wxWindowID id,
-                                                            const wxString& title,
-                                                            const wxPoint& pos, const wxSize& size,
-                                                            long style ) :
+DIALOG_FILTER_SELECTION_BASE::DIALOG_FILTER_SELECTION_BASE( wxWindow* parent, wxWindowID id, const wxString& title,
+                                                            const wxPoint& pos, const wxSize& size, long style ) :
         DIALOG_SHIM( parent, id, title, pos, size, style )
 {
     // these members are initialized only to avoid warnings about non initialized vars
@@ -174,7 +174,6 @@ bool DIALOG_FILTER_SELECTION::TransferDataFromWindow()
 void ROUTER_TOOL::NeighboringSegmentFilter( const VECTOR2I&, GENERAL_COLLECTOR&, PCB_SELECTION_TOOL* )
 {
 }
-
 
 
 #include <tools/pcb_selection_tool.h>
@@ -470,8 +469,8 @@ ZONE_FILLER::~ZONE_FILLER()
 
 
 ZONE_FILLER_TOOL::ZONE_FILLER_TOOL() :
-    PCB_TOOL_BASE( ZONE_FILLER_TOOL_NAME ),
-    m_fillInProgress( false )
+        PCB_TOOL_BASE( ZONE_FILLER_TOOL_NAME ),
+        m_fillInProgress( false )
 {
 }
 
@@ -527,7 +526,7 @@ BOX2I PCB_SELECTION::GetBoundingBox() const
 
 EDA_ITEM* PCB_SELECTION::GetTopLeftItem( bool ) const
 {
-   return nullptr;
+    return nullptr;
 }
 
 
@@ -535,7 +534,7 @@ const std::vector<KIGFX::VIEW_ITEM*> PCB_SELECTION::updateDrawList() const
 {
     std::vector<VIEW_ITEM*> items;
 
-   return items;
+    return items;
 }
 
 

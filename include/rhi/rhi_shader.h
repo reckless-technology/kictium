@@ -33,9 +33,9 @@ enum class RHI_SHADER_TYPE
 /** The bytecode is SPIR-V on Vulkan and MSL source text on Metal. */
 struct RHI_SHADER_DESC
 {
-    RHI_SHADER_TYPE type       = RHI_SHADER_TYPE::VERTEX;
-    const uint8_t*  bytecode   = nullptr;
-    size_t          sizeBytes  = 0;
+    RHI_SHADER_TYPE type = RHI_SHADER_TYPE::VERTEX;
+    const uint8_t*  bytecode = nullptr;
+    size_t          sizeBytes = 0;
 };
 
 /**

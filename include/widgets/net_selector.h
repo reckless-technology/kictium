@@ -32,8 +32,8 @@ class NET_SELECTOR : public FILTER_COMBOBOX
 public:
     // Note: this list of arguments is here because it keeps us from having to customize
     // the constructor calls in wxFormBuilder.
-    NET_SELECTOR( wxWindow *parent, wxWindowID id, const wxPoint &pos = wxDefaultPosition,
-                  const wxSize &size = wxDefaultSize, long style = 0 );
+    NET_SELECTOR( wxWindow* parent, wxWindowID id, const wxPoint& pos = wxDefaultPosition,
+                  const wxSize& size = wxDefaultSize, long style = 0 );
 
     void SetNetInfo( const NETINFO_LIST* aNetInfoList );
 
@@ -44,8 +44,8 @@ public:
     void SetSelectedNet( const wxString& aNetname );
     void SetIndeterminate();
 
-    bool IsIndeterminate();
-    int GetSelectedNetcode();
+    bool     IsIndeterminate();
+    int      GetSelectedNetcode();
     wxString GetSelectedNetname();
 
     void SetSelectedString( const wxString& aString [[maybe_unused]] ) override
@@ -57,4 +57,3 @@ protected:
     NET_SELECTOR_COMBOPOPUP* m_netSelectorPopup;
     wxString                 m_indeterminateString;
 };
-

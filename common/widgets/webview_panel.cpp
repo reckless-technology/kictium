@@ -31,8 +31,8 @@
 #include <wx/log.h>
 
 #if wxUSE_WEBVIEW_EDGE
-    // note webview2 is available on Windows, but not on MINGW (only webview available)
-    #include <webview2EnvironmentOptions.h>
+// note webview2 is available on Windows, but not on MINGW (only webview available)
+#include <webview2EnvironmentOptions.h>
 #endif
 
 
@@ -86,7 +86,8 @@ WEBVIEW_PANEL::WEBVIEW_PANEL( wxWindow* aParent, wxWindowID aId, const wxPoint& 
     browser->RegisterHandler( wxSharedPtr<wxWebViewHandler>( new wxWebViewArchiveHandler( "wxfs" ) ) );
     browser->RegisterHandler( wxSharedPtr<wxWebViewHandler>( new wxWebViewFSHandler( "memory" ) ) );
 #endif
-    browser->SetUserAgent( wxString::Format( "KiCad/%s WebView/%s", GetMajorMinorPatchVersion(), wxGetOsDescription() ) );
+    browser->SetUserAgent(
+            wxString::Format( "KiCad/%s WebView/%s", GetMajorMinorPatchVersion(), wxGetOsDescription() ) );
     browser->Create( this, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize );
     sizer->Add( browser, 1, wxEXPAND );
     SetSizer( sizer );
@@ -102,7 +103,11 @@ WEBVIEW_PANEL::WEBVIEW_PANEL( wxWindow* aParent, wxWindowID aId, const wxPoint& 
     Bind( wxEVT_WEBVIEW_SCRIPT_RESULT, &WEBVIEW_PANEL::OnScriptResult, this, browser->GetId() );
     Bind( wxEVT_WEBVIEW_ERROR, &WEBVIEW_PANEL::OnError, this, browser->GetId() );
 
-    m_initRetryTimer.Bind( wxEVT_TIMER, [this]( wxTimerEvent& ) { DoInitHandlers(); } );
+    m_initRetryTimer.Bind( wxEVT_TIMER,
+                           [this]( wxTimerEvent& )
+                           {
+                               DoInitHandlers();
+                           } );
 }
 
 WEBVIEW_PANEL::~WEBVIEW_PANEL()
@@ -280,7 +285,11 @@ void WEBVIEW_PANEL::OnWebViewLoaded( wxWebViewEvent& aEvt )
         m_initialized = true;
 
         if( m_toolManager && m_tool )
-            m_toolManager->RunMainStack( m_tool, [this]() { DoInitHandlers(); } );
+            m_toolManager->RunMainStack( m_tool,
+                                         [this]()
+                                         {
+                                             DoInitHandlers();
+                                         } );
         else
             m_initRetryTimer.StartOnce( 1 );
     }
@@ -296,7 +305,7 @@ void WEBVIEW_PANEL::OnNewWindow( wxWebViewEvent& aEvt )
     aEvt.Veto(); // Prevent default behavior of opening a new window
     wxLogTrace( "webview", "New window requested for URL: %s", aEvt.GetURL() );
     wxLogTrace( "webview", "Target: %s", aEvt.GetTarget() );
-    wxLogTrace( "webview", "Action flags: %d", static_cast<int>(aEvt.GetNavigationAction()) );
+    wxLogTrace( "webview", "Action flags: %d", static_cast<int>( aEvt.GetNavigationAction() ) );
     wxLogTrace( "webview", "Message handler: %s", aEvt.GetMessageHandler() );
 }
 
@@ -304,11 +313,11 @@ void WEBVIEW_PANEL::OnScriptMessage( wxWebViewEvent& aEvt )
 {
     wxLogTrace( "webview", "Script message received: %s for handler %s", aEvt.GetString(), aEvt.GetMessageHandler() );
     wxString handler = aEvt.GetMessageHandler();
-    handler.Trim(true).Trim(false);
+    handler.Trim( true ).Trim( false );
 
     if( handler.IsEmpty() )
     {
-        for( const auto &[candidateName, candidateHandler] : m_msgHandlers )
+        for( const auto& [candidateName, candidateHandler] : m_msgHandlers )
         {
             wxLogTrace( "webview", "No handler specified, trying: %s", candidateName );
             candidateHandler( aEvt.GetString() );

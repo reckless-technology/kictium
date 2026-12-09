@@ -31,7 +31,11 @@
 class ROUNDRECT
 {
 public:
-    ROUNDRECT() : m_rect(), m_radius( 0 ) {}
+    ROUNDRECT() :
+            m_rect(),
+            m_radius( 0 )
+    {
+    }
 
     /**
      * Creates a ROUNDRECT instance

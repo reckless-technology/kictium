@@ -34,7 +34,8 @@ public:
     STARTWIZARD_PROVIDER( const wxString& aPageName ) :
             m_pageName( aPageName ),
             m_wasShown( false )
-    {}
+    {
+    }
 
     virtual ~STARTWIZARD_PROVIDER() = default;
 
@@ -42,7 +43,10 @@ public:
 
     virtual bool NeedsUserInput() const { return false; }
 
-    virtual wxPanel* GetWizardPanel( wxWindow* aParent [[maybe_unused]], STARTWIZARD* aWizard [[maybe_unused]] ) { return nullptr; }
+    virtual wxPanel* GetWizardPanel( wxWindow* aParent [[maybe_unused]], STARTWIZARD* aWizard [[maybe_unused]] )
+    {
+        return nullptr;
+    }
 
     const wxString& GetPageName() const { return m_pageName; }
 

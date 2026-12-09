@@ -50,7 +50,6 @@ public:
 private:
     void onDefaultClick( wxCommandEvent& event ) override;
     void onEnableGitClick( wxCommandEvent& event ) override;
-
 };
 
 #endif // PANEL_GIT_REPOS_H

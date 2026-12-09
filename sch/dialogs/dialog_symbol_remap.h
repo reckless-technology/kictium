@@ -59,7 +59,7 @@ private:
      *              list.
      * @return the number of libraries found.
      */
-    size_t getLibsNotInGlobalSymbolLibTable( std::vector< LEGACY_SYMBOL_LIB* >& aLibs );
+    size_t getLibsNotInGlobalSymbolLibTable( std::vector<LEGACY_SYMBOL_LIB*>& aLibs );
 
     void createProjectSymbolLibTable( REPORTER& aReporter );
 
@@ -91,4 +91,4 @@ private:
     SCH_EDIT_FRAME* m_frame;
 };
 
-#endif  // _DIALOG_SYMBOL_REMAP_H_
+#endif // _DIALOG_SYMBOL_REMAP_H_

@@ -40,13 +40,15 @@ public:
     KI_ERROR() :
             m_severity( RPT_SEVERITY_UNDEFINED ),
             m_timestamp( std::chrono::system_clock::now() )
-    {}
+    {
+    }
 
     explicit KI_ERROR( SEVERITY aSeverity, const wxString& aTitle = wxEmptyString ) :
             m_title( aTitle ),
             m_severity( aSeverity ),
             m_timestamp( std::chrono::system_clock::now() )
-    {}
+    {
+    }
 
     const wxString& GetTitle() const { return m_title; }
     const wxString& GetDescription() const { return m_description; }
@@ -81,7 +83,7 @@ public:
 
     bool HasTitle() const { return !m_title.empty(); }
     bool HasDescription() const { return !m_description.empty(); }
-    bool HasDebugText() const   { return !m_debugText.empty(); }
+    bool HasDebugText() const { return !m_debugText.empty(); }
 
     wxString AsString() const;
 

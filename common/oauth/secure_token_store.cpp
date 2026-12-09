@@ -27,14 +27,12 @@
 
 void to_json( nlohmann::json& aJson, const OAUTH_TOKEN_SET& aTokens )
 {
-    aJson = nlohmann::json{
-        { "access_token", aTokens.access_token },
-        { "refresh_token", aTokens.refresh_token },
-        { "id_token", aTokens.id_token },
-        { "token_type", aTokens.token_type },
-        { "scope", aTokens.scope },
-        { "expires_at", aTokens.expires_at }
-    };
+    aJson = nlohmann::json{ { "access_token", aTokens.access_token },
+                            { "refresh_token", aTokens.refresh_token },
+                            { "id_token", aTokens.id_token },
+                            { "token_type", aTokens.token_type },
+                            { "scope", aTokens.scope },
+                            { "expires_at", aTokens.expires_at } };
 }
 
 
@@ -50,15 +48,13 @@ void from_json( const nlohmann::json& aJson, OAUTH_TOKEN_SET& aTokens )
 }
 
 
-bool PLATFORM_SECRET_BACKEND::StoreSecret( const wxString& aService, const wxString& aKey,
-                                           const wxString& aSecret )
+bool PLATFORM_SECRET_BACKEND::StoreSecret( const wxString& aService, const wxString& aKey, const wxString& aSecret )
 {
     return KIPLATFORM::SECRETS::StoreSecret( aService, aKey, aSecret );
 }
 
 
-bool PLATFORM_SECRET_BACKEND::GetSecret( const wxString& aService, const wxString& aKey,
-                                         wxString& aSecret ) const
+bool PLATFORM_SECRET_BACKEND::GetSecret( const wxString& aService, const wxString& aKey, wxString& aSecret ) const
 {
     return KIPLATFORM::SECRETS::GetSecret( aService, aKey, aSecret );
 }
@@ -89,8 +85,7 @@ std::optional<OAUTH_TOKEN_SET> SECURE_TOKEN_STORE::LoadTokens( const wxString& a
 {
     wxString secret;
 
-    if( !m_backend->GetSecret( MakeServiceName( aProviderId ), aAccountId, secret )
-        || secret.IsEmpty() )
+    if( !m_backend->GetSecret( MakeServiceName( aProviderId ), aAccountId, secret ) || secret.IsEmpty() )
     {
         return std::nullopt;
     }

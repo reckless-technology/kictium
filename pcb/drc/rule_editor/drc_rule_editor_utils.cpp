@@ -51,36 +51,36 @@ using CODE_MAP = std::unordered_map<DRC_RULE_EDITOR_CONSTRAINT_NAME, const char*
 using REVERSE_CODE_MAP = std::unordered_map<wxString, DRC_RULE_EDITOR_CONSTRAINT_NAME, wxStringHash, wxStringEqual>;
 
 static const CODE_MAP sCodeMap = {
-    { MINIMUM_CLEARANCE,                  DRC_RULES_LEXER::TokenName( DRCRULE_T::T_clearance ) },
-    { CREEPAGE_DISTANCE,                  DRC_RULES_LEXER::TokenName( DRCRULE_T::T_creepage ) },
-    { MINIMUM_CONNECTION_WIDTH,           DRC_RULES_LEXER::TokenName( DRCRULE_T::T_connection_width ) },
-    { COPPER_TO_HOLE_CLEARANCE,           DRC_RULES_LEXER::TokenName( DRCRULE_T::T_hole_clearance ) },
+    { MINIMUM_CLEARANCE, DRC_RULES_LEXER::TokenName( DRCRULE_T::T_clearance ) },
+    { CREEPAGE_DISTANCE, DRC_RULES_LEXER::TokenName( DRCRULE_T::T_creepage ) },
+    { MINIMUM_CONNECTION_WIDTH, DRC_RULES_LEXER::TokenName( DRCRULE_T::T_connection_width ) },
+    { COPPER_TO_HOLE_CLEARANCE, DRC_RULES_LEXER::TokenName( DRCRULE_T::T_hole_clearance ) },
     { MINIMUM_THERMAL_RELIEF_SPOKE_COUNT, DRC_RULES_LEXER::TokenName( DRCRULE_T::T_min_resolved_spokes ) },
-    { MICROVIA_STACK_DEPTH,               DRC_RULES_LEXER::TokenName( DRCRULE_T::T_microvia_stack_depth ) },
-    { HOLE_ASPECT_RATIO,                  DRC_RULES_LEXER::TokenName( DRCRULE_T::T_hole_aspect_ratio ) },
-    { MINIMUM_ANNULAR_WIDTH,              DRC_RULES_LEXER::TokenName( DRCRULE_T::T_annular_width ) },
-    { COPPER_TO_EDGE_CLEARANCE,           DRC_RULES_LEXER::TokenName( DRCRULE_T::T_edge_clearance ) },
-    { COURTYARD_CLEARANCE,                DRC_RULES_LEXER::TokenName( DRCRULE_T::T_courtyard_clearance ) },
-    { PHYSICAL_CLEARANCE,                 DRC_RULES_LEXER::TokenName( DRCRULE_T::T_physical_clearance ) },
-    { MINIMUM_DRILL_SIZE,                 DRC_RULES_LEXER::TokenName( DRCRULE_T::T_hole_size ) },
-    { HOLE_SIZE,                          DRC_RULES_LEXER::TokenName( DRCRULE_T::T_hole_size ) },
-    { HOLE_TO_HOLE_DISTANCE,              DRC_RULES_LEXER::TokenName( DRCRULE_T::T_hole_to_hole ) },
-    { MINIMUM_VIA_DIAMETER,               DRC_RULES_LEXER::TokenName( DRCRULE_T::T_via_diameter ) },
-    { VIA_STYLE,                          "via_style" },
-    { MINIMUM_TEXT_HEIGHT_AND_THICKNESS,  DRC_RULES_LEXER::TokenName( DRCRULE_T::T_text_height ) },
-    { SILK_TO_SILK_CLEARANCE,             DRC_RULES_LEXER::TokenName( DRCRULE_T::T_silk_clearance ) },
-    { SILK_TO_SOLDERMASK_CLEARANCE,       DRC_RULES_LEXER::TokenName( DRCRULE_T::T_silk_clearance ) },
-    { MINIMUM_SOLDERMASK_SLIVER,          DRC_RULES_LEXER::TokenName( DRCRULE_T::T_solder_mask_sliver ) },
-    { SOLDERMASK_EXPANSION,               DRC_RULES_LEXER::TokenName( DRCRULE_T::T_solder_mask_expansion ) },
-    { SOLDERPASTE_EXPANSION,              DRC_RULES_LEXER::TokenName( DRCRULE_T::T_solder_paste_abs_margin ) },
-    { MATCHED_LENGTH_DIFF_PAIR,           DRC_RULES_LEXER::TokenName( DRCRULE_T::T_length ) },
-    { ROUTING_DIFF_PAIR,                  DRC_RULES_LEXER::TokenName( DRCRULE_T::T_diff_pair_gap ) },
-    { ROUTING_WIDTH,                      DRC_RULES_LEXER::TokenName( DRCRULE_T::T_track_width ) },
-    { MAXIMUM_VIA_COUNT,                  DRC_RULES_LEXER::TokenName( DRCRULE_T::T_via_count ) },
-    { ABSOLUTE_LENGTH,                    DRC_RULES_LEXER::TokenName( DRCRULE_T::T_length ) },
-    { PERMITTED_LAYERS,                   "permitted_layers" },
-    { ALLOWED_ORIENTATION,                "allowed_orientation" },
-    { VIAS_UNDER_SMD,                     "disallow_via" }
+    { MICROVIA_STACK_DEPTH, DRC_RULES_LEXER::TokenName( DRCRULE_T::T_microvia_stack_depth ) },
+    { HOLE_ASPECT_RATIO, DRC_RULES_LEXER::TokenName( DRCRULE_T::T_hole_aspect_ratio ) },
+    { MINIMUM_ANNULAR_WIDTH, DRC_RULES_LEXER::TokenName( DRCRULE_T::T_annular_width ) },
+    { COPPER_TO_EDGE_CLEARANCE, DRC_RULES_LEXER::TokenName( DRCRULE_T::T_edge_clearance ) },
+    { COURTYARD_CLEARANCE, DRC_RULES_LEXER::TokenName( DRCRULE_T::T_courtyard_clearance ) },
+    { PHYSICAL_CLEARANCE, DRC_RULES_LEXER::TokenName( DRCRULE_T::T_physical_clearance ) },
+    { MINIMUM_DRILL_SIZE, DRC_RULES_LEXER::TokenName( DRCRULE_T::T_hole_size ) },
+    { HOLE_SIZE, DRC_RULES_LEXER::TokenName( DRCRULE_T::T_hole_size ) },
+    { HOLE_TO_HOLE_DISTANCE, DRC_RULES_LEXER::TokenName( DRCRULE_T::T_hole_to_hole ) },
+    { MINIMUM_VIA_DIAMETER, DRC_RULES_LEXER::TokenName( DRCRULE_T::T_via_diameter ) },
+    { VIA_STYLE, "via_style" },
+    { MINIMUM_TEXT_HEIGHT_AND_THICKNESS, DRC_RULES_LEXER::TokenName( DRCRULE_T::T_text_height ) },
+    { SILK_TO_SILK_CLEARANCE, DRC_RULES_LEXER::TokenName( DRCRULE_T::T_silk_clearance ) },
+    { SILK_TO_SOLDERMASK_CLEARANCE, DRC_RULES_LEXER::TokenName( DRCRULE_T::T_silk_clearance ) },
+    { MINIMUM_SOLDERMASK_SLIVER, DRC_RULES_LEXER::TokenName( DRCRULE_T::T_solder_mask_sliver ) },
+    { SOLDERMASK_EXPANSION, DRC_RULES_LEXER::TokenName( DRCRULE_T::T_solder_mask_expansion ) },
+    { SOLDERPASTE_EXPANSION, DRC_RULES_LEXER::TokenName( DRCRULE_T::T_solder_paste_abs_margin ) },
+    { MATCHED_LENGTH_DIFF_PAIR, DRC_RULES_LEXER::TokenName( DRCRULE_T::T_length ) },
+    { ROUTING_DIFF_PAIR, DRC_RULES_LEXER::TokenName( DRCRULE_T::T_diff_pair_gap ) },
+    { ROUTING_WIDTH, DRC_RULES_LEXER::TokenName( DRCRULE_T::T_track_width ) },
+    { MAXIMUM_VIA_COUNT, DRC_RULES_LEXER::TokenName( DRCRULE_T::T_via_count ) },
+    { ABSOLUTE_LENGTH, DRC_RULES_LEXER::TokenName( DRCRULE_T::T_length ) },
+    { PERMITTED_LAYERS, "permitted_layers" },
+    { ALLOWED_ORIENTATION, "allowed_orientation" },
+    { VIAS_UNDER_SMD, "disallow_via" }
 };
 
 static const REVERSE_CODE_MAP sCodeReverse = []
@@ -104,45 +104,45 @@ void DRC_RULE_EDITOR_UTILS::RegisterRuleConverter( RuleConverter aConverter )
 
 static wxString GetConstraintCodeFromType( DRC_CONSTRAINT_T aType )
 {
-    switch( aType )                                                                                                   
+    switch( aType )
     {
-    case CLEARANCE_CONSTRAINT:               return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_clearance );             
-    case EDGE_CLEARANCE_CONSTRAINT:          return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_edge_clearance );
-    case HOLE_CLEARANCE_CONSTRAINT:          return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_hole_clearance );
-    case HOLE_TO_HOLE_CONSTRAINT:            return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_hole_to_hole );
-    case HOLE_SIZE_CONSTRAINT:               return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_hole_size );
-    case TRACK_WIDTH_CONSTRAINT:             return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_track_width );
-    case ANNULAR_WIDTH_CONSTRAINT:           return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_annular_width );
-    case VIA_DIAMETER_CONSTRAINT:            return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_via_diameter );
-    case DISALLOW_CONSTRAINT:                return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_disallow );
-    case COURTYARD_CLEARANCE_CONSTRAINT:     return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_courtyard_clearance );
-    case SILK_CLEARANCE_CONSTRAINT:          return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_silk_clearance );
-    case TEXT_HEIGHT_CONSTRAINT:             return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_text_height );
-    case LINE_WIDTH_CONSTRAINT:              return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_line_width );
-    case TRACK_ANGLE_CONSTRAINT:             return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_track_angle );
-    case TRACK_SEGMENT_LENGTH_CONSTRAINT:    return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_track_segment_length );
-    case CONNECTION_WIDTH_CONSTRAINT:        return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_connection_width );
-    case VIA_DANGLING_CONSTRAINT:            return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_via_dangling );
-    case ZONE_CONNECTION_CONSTRAINT:         return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_zone_connection );
-    case THERMAL_RELIEF_GAP_CONSTRAINT:      return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_thermal_relief_gap );
-    case THERMAL_SPOKE_WIDTH_CONSTRAINT:     return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_thermal_spoke_width );
-    case MIN_RESOLVED_SPOKES_CONSTRAINT:     return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_min_resolved_spokes );
-    case MICROVIA_STACK_DEPTH_CONSTRAINT:    return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_microvia_stack_depth );
-    case HOLE_ASPECT_RATIO_CONSTRAINT:       return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_hole_aspect_ratio );
-    case SOLDER_MASK_EXPANSION_CONSTRAINT:   return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_solder_mask_expansion );
+    case CLEARANCE_CONSTRAINT: return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_clearance );
+    case EDGE_CLEARANCE_CONSTRAINT: return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_edge_clearance );
+    case HOLE_CLEARANCE_CONSTRAINT: return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_hole_clearance );
+    case HOLE_TO_HOLE_CONSTRAINT: return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_hole_to_hole );
+    case HOLE_SIZE_CONSTRAINT: return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_hole_size );
+    case TRACK_WIDTH_CONSTRAINT: return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_track_width );
+    case ANNULAR_WIDTH_CONSTRAINT: return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_annular_width );
+    case VIA_DIAMETER_CONSTRAINT: return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_via_diameter );
+    case DISALLOW_CONSTRAINT: return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_disallow );
+    case COURTYARD_CLEARANCE_CONSTRAINT: return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_courtyard_clearance );
+    case SILK_CLEARANCE_CONSTRAINT: return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_silk_clearance );
+    case TEXT_HEIGHT_CONSTRAINT: return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_text_height );
+    case LINE_WIDTH_CONSTRAINT: return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_line_width );
+    case TRACK_ANGLE_CONSTRAINT: return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_track_angle );
+    case TRACK_SEGMENT_LENGTH_CONSTRAINT: return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_track_segment_length );
+    case CONNECTION_WIDTH_CONSTRAINT: return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_connection_width );
+    case VIA_DANGLING_CONSTRAINT: return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_via_dangling );
+    case ZONE_CONNECTION_CONSTRAINT: return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_zone_connection );
+    case THERMAL_RELIEF_GAP_CONSTRAINT: return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_thermal_relief_gap );
+    case THERMAL_SPOKE_WIDTH_CONSTRAINT: return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_thermal_spoke_width );
+    case MIN_RESOLVED_SPOKES_CONSTRAINT: return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_min_resolved_spokes );
+    case MICROVIA_STACK_DEPTH_CONSTRAINT: return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_microvia_stack_depth );
+    case HOLE_ASPECT_RATIO_CONSTRAINT: return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_hole_aspect_ratio );
+    case SOLDER_MASK_EXPANSION_CONSTRAINT: return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_solder_mask_expansion );
     case SOLDER_PASTE_ABS_MARGIN_CONSTRAINT: return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_solder_paste_abs_margin );
     case SOLDER_PASTE_REL_MARGIN_CONSTRAINT: return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_solder_paste_rel_margin );
-    case LENGTH_CONSTRAINT:                  return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_length );
-    case SKEW_CONSTRAINT:                    return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_skew );
-    case VIA_COUNT_CONSTRAINT:               return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_via_count );
-    case DIFF_PAIR_GAP_CONSTRAINT:           return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_diff_pair_gap );
-    case MAX_UNCOUPLED_CONSTRAINT:           return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_diff_pair_uncoupled );
-    case PHYSICAL_CLEARANCE_CONSTRAINT:      return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_physical_clearance );
+    case LENGTH_CONSTRAINT: return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_length );
+    case SKEW_CONSTRAINT: return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_skew );
+    case VIA_COUNT_CONSTRAINT: return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_via_count );
+    case DIFF_PAIR_GAP_CONSTRAINT: return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_diff_pair_gap );
+    case MAX_UNCOUPLED_CONSTRAINT: return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_diff_pair_uncoupled );
+    case PHYSICAL_CLEARANCE_CONSTRAINT: return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_physical_clearance );
     case PHYSICAL_HOLE_CLEARANCE_CONSTRAINT: return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_physical_hole_clearance );
-    case BRIDGED_MASK_CONSTRAINT:            return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_bridged_mask );
-    case SOLDER_MASK_SLIVER_CONSTRAINT:      return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_solder_mask_sliver );
-    case ASSERTION_CONSTRAINT:               return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_assertion );
-    default:                                 return "";
+    case BRIDGED_MASK_CONSTRAINT: return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_bridged_mask );
+    case SOLDER_MASK_SLIVER_CONSTRAINT: return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_solder_mask_sliver );
+    case ASSERTION_CONSTRAINT: return DRC_RULES_LEXER::TokenName( DRCRULE_T::T_assertion );
+    default: return "";
     }
 }
 
@@ -157,12 +157,14 @@ static void RegisterDefaultConverters()
     DRC_RULE_EDITOR_UTILS::RegisterRuleConverter(
             []( const std::shared_ptr<DRC_RULE>& aRule ) -> std::shared_ptr<DRC_RE_BASE_CONSTRAINT_DATA>
             {
-                if( aRule->m_Constraints.empty() ) return nullptr;
+                if( aRule->m_Constraints.empty() )
+                    return nullptr;
 
                 const auto& constraint = aRule->m_Constraints[0];
-                wxString code = GetConstraintCodeFromType( constraint.m_Type );
+                wxString    code = GetConstraintCodeFromType( constraint.m_Type );
 
-                if( code.IsEmpty() ) return nullptr;
+                if( code.IsEmpty() )
+                    return nullptr;
 
                 if( sCodeReverse.count( code ) )
                 {
@@ -171,7 +173,7 @@ static void RegisterDefaultConverters()
                     if( DRC_RULE_EDITOR_UTILS::IsNumericInputType( type ) )
                     {
                         double val = pcbIUScale.IUTomm( constraint.GetValue().Min() );
-                        auto data = DRC_RULE_EDITOR_UTILS::CreateNumericConstraintData( type );
+                        auto   data = DRC_RULE_EDITOR_UTILS::CreateNumericConstraintData( type );
                         data->SetRuleName( aRule->m_Name );
                         data->SetNumericInputValue( val );
                         data->SetConstraintCode( code );
@@ -193,8 +195,8 @@ static void RegisterDefaultConverters()
                         if( optW > 0 )
                             tol = std::max( optW - minW, maxW - optW );
 
-                        auto data = std::make_shared<DRC_RE_ROUTING_WIDTH_CONSTRAINT_DATA>( 0, aRule->m_Name, optW,
-                                                                                            tol );
+                        auto data =
+                                std::make_shared<DRC_RE_ROUTING_WIDTH_CONSTRAINT_DATA>( 0, aRule->m_Name, optW, tol );
                         data->SetConstraintCode( code );
                         return data;
                     }
@@ -303,10 +305,8 @@ bool DRC_RULE_EDITOR_UTILS::IsNumericInputType( const DRC_RULE_EDITOR_CONSTRAINT
     case SILK_TO_SILK_CLEARANCE:
     case SILK_TO_SOLDERMASK_CLEARANCE:
     case SOLDERMASK_EXPANSION:
-    case SOLDERPASTE_EXPANSION:
-        return true;
-    default:
-        return false;
+    case SOLDERPASTE_EXPANSION: return true;
+    default: return false;
     }
 }
 
@@ -332,19 +332,18 @@ bool DRC_RULE_EDITOR_UTILS::ValidateNumericCtrl( wxTextCtrl* aTextCtrl, const wx
         case VALIDATOR_NUMERIC_CTRL::VALIDATION_STATE::NotNumeric:
         {
             int n = ++( *aErrorCount );
-            *aMsg += FormatErrorMessage( n, wxString::Format( _( "The value of %s must be a valid number." ),
-                                                              aLabel ) );
+            *aMsg +=
+                    FormatErrorMessage( n, wxString::Format( _( "The value of %s must be a valid number." ), aLabel ) );
             return false;
         }
         case VALIDATOR_NUMERIC_CTRL::VALIDATION_STATE::NotGreaterThanZero:
         {
             int n = ++( *aErrorCount );
-            *aMsg += FormatErrorMessage( n, wxString::Format( _( "The value of %s must be greater than 0." ),
-                                                              aLabel ) );
+            *aMsg +=
+                    FormatErrorMessage( n, wxString::Format( _( "The value of %s must be greater than 0." ), aLabel ) );
             return false;
         }
-        default:
-            break;
+        default: break;
         }
     }
 
@@ -373,19 +372,18 @@ bool DRC_RULE_EDITOR_UTILS::ValidateIntegerCtrl( wxTextCtrl* aTextCtrl, const wx
         case VALIDATOR_NUMERIC_CTRL::VALIDATION_STATE::NotInteger:
         {
             int n = ++( *aErrorCount );
-            *aMsg += FormatErrorMessage( n, wxString::Format( _( "The value of %s must be a valid integer." ),
-                                                              aLabel ) );
+            *aMsg += FormatErrorMessage( n,
+                                         wxString::Format( _( "The value of %s must be a valid integer." ), aLabel ) );
             return false;
         }
         case VALIDATOR_NUMERIC_CTRL::VALIDATION_STATE::NotGreaterThanZero:
         {
             int n = ++( *aErrorCount );
-            *aMsg += FormatErrorMessage( n, wxString::Format( _( "The value of %s must be greater than 0." ),
-                                                              aLabel ) );
+            *aMsg +=
+                    FormatErrorMessage( n, wxString::Format( _( "The value of %s must be greater than 0." ), aLabel ) );
             return false;
         }
-        default:
-            break;
+        default: break;
         }
     }
 
@@ -411,8 +409,7 @@ bool DRC_RULE_EDITOR_UTILS::ValidateComboCtrl( wxComboBox* aComboBox, const wxSt
             *aMsg += FormatErrorMessage( n, wxString::Format( _( "Please choose %s." ), aLabel ) );
             return false;
         }
-        default:
-            break;
+        default: break;
         }
     }
 
@@ -421,8 +418,8 @@ bool DRC_RULE_EDITOR_UTILS::ValidateComboCtrl( wxComboBox* aComboBox, const wxSt
 
 
 bool DRC_RULE_EDITOR_UTILS::ValidateMinMaxCtrl( wxTextCtrl* aMinTextCtrl, wxTextCtrl* aMaxTextCtrl,
-                                                const wxString& aMinLabel, const wxString& aMaxLabel,
-                                                int* aErrorCount, wxString* aMsg )
+                                                const wxString& aMinLabel, const wxString& aMaxLabel, int* aErrorCount,
+                                                wxString* aMsg )
 {
     aMinTextCtrl->SetName( "min" );
     aMaxTextCtrl->SetName( "max" );
@@ -438,12 +435,11 @@ bool DRC_RULE_EDITOR_UTILS::ValidateMinMaxCtrl( wxTextCtrl* aMinTextCtrl, wxText
         case VALIDATE_MIN_MAX_CTRL::VALIDATION_STATE::MinGreaterThanMax:
         {
             int n = ++( *aErrorCount );
-            *aMsg += FormatErrorMessage( n, wxString::Format( _( "%s value cannot be greater than %s value." ),
-                                                              aMinLabel, aMaxLabel ) );
+            *aMsg += FormatErrorMessage(
+                    n, wxString::Format( _( "%s value cannot be greater than %s value." ), aMinLabel, aMaxLabel ) );
             return false;
         }
-        default:
-            break;
+        default: break;
         }
     }
 
@@ -488,12 +484,11 @@ bool DRC_RULE_EDITOR_UTILS::ValidateMinPreferredMaxCtrl( wxTextCtrl* aMinTextCtr
         case VALIDATE_MIN_PREFERRED_MAX_CTRL::VALIDATION_STATE::MinGreaterThanMax:
         {
             int n = ++( *aErrorCount );
-            *aMsg += FormatErrorMessage( n, wxString::Format( _( "%s value cannot be greater than %s value." ),
-                                                              aMinLabel, aMaxLabel ) );
+            *aMsg += FormatErrorMessage(
+                    n, wxString::Format( _( "%s value cannot be greater than %s value." ), aMinLabel, aMaxLabel ) );
             return false;
         }
-        default:
-            break;
+        default: break;
         }
     }
 
@@ -521,12 +516,11 @@ bool DRC_RULE_EDITOR_UTILS::ValidateCheckBoxCtrls( const std::vector<wxCheckBox*
         case VALIDATE_CHECKBOX_LIST::VALIDATION_STATE::NotSelected:
         {
             int n = ++( *aErrorCount );
-            *aMsg += FormatErrorMessage( n, wxString::Format( _( "Please select at least one option from %s list." ),
-                                                              aLabel ));
+            *aMsg += FormatErrorMessage(
+                    n, wxString::Format( _( "Please select at least one option from %s list." ), aLabel ) );
             return false;
         }
-        default:
-            break;
+        default: break;
         }
     }
 
@@ -618,11 +612,11 @@ bool DRC_RULE_EDITOR_UTILS::ValidateNumericString( const wxString& aValueStr, bo
 
 
 bool DRC_RULE_EDITOR_UTILS::ValidateMinMax( double aMin, double aMax, const wxString& aMinLabel,
-                                             const wxString& aMaxLabel, VALIDATION_RESULT* aResult )
+                                            const wxString& aMaxLabel, VALIDATION_RESULT* aResult )
 {
     if( aMin > aMax )
     {
-        aResult->AddError( wxString::Format( _( "%s value cannot be greater than %s value." ), aMinLabel, aMaxLabel ));
+        aResult->AddError( wxString::Format( _( "%s value cannot be greater than %s value." ), aMinLabel, aMaxLabel ) );
         return false;
     }
 
@@ -638,19 +632,21 @@ bool DRC_RULE_EDITOR_UTILS::ValidateMinPreferredMax( double aMin, double aPrefer
 
     if( aMin > aPreferred )
     {
-        aResult->AddError( wxString::Format( _( "%s value cannot be greater than %s value." ), aMinLabel, aPrefLabel ));
+        aResult->AddError(
+                wxString::Format( _( "%s value cannot be greater than %s value." ), aMinLabel, aPrefLabel ) );
         valid = false;
     }
 
     if( aPreferred > aMax )
     {
-        aResult->AddError( wxString::Format( _( "%s value cannot be greater than %s value." ), aPrefLabel, aMaxLabel ));
+        aResult->AddError(
+                wxString::Format( _( "%s value cannot be greater than %s value." ), aPrefLabel, aMaxLabel ) );
         valid = false;
     }
 
     if( aMin > aMax )
     {
-        aResult->AddError( wxString::Format( _( "%s value cannot be greater than %s value." ), aMinLabel, aMaxLabel ));
+        aResult->AddError( wxString::Format( _( "%s value cannot be greater than %s value." ), aMinLabel, aMaxLabel ) );
         valid = false;
     }
 
@@ -672,8 +668,7 @@ bool DRC_RULE_EDITOR_UTILS::ValidateAtLeastOneSelected( const std::vector<bool>&
 }
 
 
-bool DRC_RULE_EDITOR_UTILS::ValidateSelection( int aSelectionIndex, const wxString& aLabel,
-                                               VALIDATION_RESULT* aResult )
+bool DRC_RULE_EDITOR_UTILS::ValidateSelection( int aSelectionIndex, const wxString& aLabel, VALIDATION_RESULT* aResult )
 {
     if( aSelectionIndex < 0 )
     {
@@ -690,7 +685,7 @@ std::vector<std::shared_ptr<DRC_RE_BASE_CONSTRAINT_DATA>> DRC_RULE_EDITOR_UTILS:
     RegisterDefaultConverters();
 
     std::vector<std::shared_ptr<DRC_RE_BASE_CONSTRAINT_DATA>> rules;
-    std::vector<std::shared_ptr<DRC_RULE>> parsedRules;
+    std::vector<std::shared_ptr<DRC_RULE>>                    parsedRules;
 
     wxString rulesText = aRules;
 
@@ -733,9 +728,9 @@ std::vector<std::shared_ptr<DRC_RE_BASE_CONSTRAINT_DATA>> DRC_RULE_EDITOR_UTILS:
     return rules;
 }
 
-bool DRC_RULE_EDITOR_UTILS::SaveRules( const wxString& aFilename,
+bool DRC_RULE_EDITOR_UTILS::SaveRules( const wxString&                                                  aFilename,
                                        const std::vector<std::shared_ptr<DRC_RE_BASE_CONSTRAINT_DATA>>& aRules,
-                                       const BOARD* aBoard )
+                                       const BOARD*                                                     aBoard )
 {
     wxString content = wxT( "(version 2)\n" );
 
@@ -773,8 +768,8 @@ bool DRC_RULE_EDITOR_UTILS::SaveRules( const wxString& aFilename,
 
 // ==================== Layer Filtering ====================
 
-DRC_LAYER_CATEGORY DRC_RULE_EDITOR_UTILS::GetLayerCategoryForConstraint(
-        DRC_RULE_EDITOR_CONSTRAINT_NAME aConstraintType )
+DRC_LAYER_CATEGORY
+DRC_RULE_EDITOR_UTILS::GetLayerCategoryForConstraint( DRC_RULE_EDITOR_CONSTRAINT_NAME aConstraintType )
 {
     switch( aConstraintType )
     {
@@ -792,46 +787,38 @@ DRC_LAYER_CATEGORY DRC_RULE_EDITOR_UTILS::GetLayerCategoryForConstraint(
     case MINIMUM_THERMAL_RELIEF_SPOKE_COUNT:
     case MICROVIA_STACK_DEPTH:
     case MATCHED_LENGTH_DIFF_PAIR:
-    case ABSOLUTE_LENGTH:
-        return DRC_LAYER_CATEGORY::COPPER_ONLY;
+    case ABSOLUTE_LENGTH: return DRC_LAYER_CATEGORY::COPPER_ONLY;
 
     // SILKSCREEN_ONLY: Constraints that only apply to silkscreen layers
-    case SILK_TO_SILK_CLEARANCE:
-        return DRC_LAYER_CATEGORY::SILKSCREEN_ONLY;
+    case SILK_TO_SILK_CLEARANCE: return DRC_LAYER_CATEGORY::SILKSCREEN_ONLY;
 
     // SOLDERMASK_ONLY: Constraints that only apply to soldermask layers
     case MINIMUM_SOLDERMASK_SLIVER:
-    case SOLDERMASK_EXPANSION:
-        return DRC_LAYER_CATEGORY::SOLDERMASK_ONLY;
+    case SOLDERMASK_EXPANSION: return DRC_LAYER_CATEGORY::SOLDERMASK_ONLY;
 
     // SOLDERPASTE_ONLY: Constraints that only apply to solderpaste layers
-    case SOLDERPASTE_EXPANSION:
-        return DRC_LAYER_CATEGORY::SOLDERPASTE_ONLY;
+    case SOLDERPASTE_EXPANSION: return DRC_LAYER_CATEGORY::SOLDERPASTE_ONLY;
 
     // TOP_BOTTOM_ANY: Constraints with simplified top/bottom/any selection
     case COURTYARD_CLEARANCE:
     case SILK_TO_SOLDERMASK_CLEARANCE:
     case VIAS_UNDER_SMD:
-    case ALLOWED_ORIENTATION:
-        return DRC_LAYER_CATEGORY::TOP_BOTTOM_ANY;
+    case ALLOWED_ORIENTATION: return DRC_LAYER_CATEGORY::TOP_BOTTOM_ANY;
 
     // GENERAL_ANY_LAYER: Constraints that can apply to any layer type
     case PHYSICAL_CLEARANCE:
     case HOLE_SIZE:
     case HOLE_TO_HOLE_DISTANCE:
     case MINIMUM_DRILL_SIZE:
-    case MINIMUM_TEXT_HEIGHT_AND_THICKNESS:
-        return DRC_LAYER_CATEGORY::GENERAL_ANY_LAYER;
+    case MINIMUM_TEXT_HEIGHT_AND_THICKNESS: return DRC_LAYER_CATEGORY::GENERAL_ANY_LAYER;
 
     // NO_LAYER_SELECTOR: Constraints where layer selection doesn't apply
     case MAXIMUM_VIA_COUNT:
     case PERMITTED_LAYERS:
     case HOLE_ASPECT_RATIO:
-    case CUSTOM_RULE:
-        return DRC_LAYER_CATEGORY::NO_LAYER_SELECTOR;
+    case CUSTOM_RULE: return DRC_LAYER_CATEGORY::NO_LAYER_SELECTOR;
 
-    default:
-        return DRC_LAYER_CATEGORY::GENERAL_ANY_LAYER;
+    default: return DRC_LAYER_CATEGORY::GENERAL_ANY_LAYER;
     }
 }
 
@@ -840,12 +827,9 @@ PCB_LAYER_ID DRC_RULE_EDITOR_UTILS::TopBottomLayerId( DRC_RULE_EDITOR_CONSTRAINT
 {
     switch( aConstraintType )
     {
-    case COURTYARD_CLEARANCE:
-        return aIsTop ? F_CrtYd : B_CrtYd;
-    case SILK_TO_SOLDERMASK_CLEARANCE:
-        return aIsTop ? F_SilkS : B_SilkS;
-    default:
-        return aIsTop ? F_Cu : B_Cu;
+    case COURTYARD_CLEARANCE: return aIsTop ? F_CrtYd : B_CrtYd;
+    case SILK_TO_SOLDERMASK_CLEARANCE: return aIsTop ? F_SilkS : B_SilkS;
+    default: return aIsTop ? F_Cu : B_Cu;
     }
 }
 
@@ -865,8 +849,7 @@ wxString DRC_RULE_EDITOR_UTILS::TranslateTopBottomLayer( DRC_RULE_EDITOR_CONSTRA
     case ALLOWED_ORIENTATION:
         return wxString::Format( wxS( "(layer \"%s\")" ), LSET::Name( TopBottomLayerId( aConstraintType, aIsTop ) ) );
 
-    default:
-        return wxEmptyString;
+    default: return wxEmptyString;
     }
 }
 
@@ -876,60 +859,63 @@ DRC_RULE_EDITOR_UTILS::CreateNumericConstraintData( DRC_RULE_EDITOR_CONSTRAINT_N
 {
     switch( aType )
     {
-    case COPPER_TO_EDGE_CLEARANCE:           return std::make_shared<DRC_RE_COPPER_TO_EDGE_CLEARANCE_CONSTRAINT_DATA>();
-    case COPPER_TO_HOLE_CLEARANCE:           return std::make_shared<DRC_RE_COPPER_TO_HOLE_CLEARANCE_CONSTRAINT_DATA>();
-    case COURTYARD_CLEARANCE:                return std::make_shared<DRC_RE_COURTYARD_CLEARANCE_CONSTRAINT_DATA>();
-    case PHYSICAL_CLEARANCE:                 return std::make_shared<DRC_RE_PHYSICAL_CLEARANCE_CONSTRAINT_DATA>();
-    case CREEPAGE_DISTANCE:                  return std::make_shared<DRC_RE_CREEPAGE_DISTANCE_CONSTRAINT_DATA>();
-    case HOLE_SIZE:                          return std::make_shared<DRC_RE_HOLE_SIZE_CONSTRAINT_DATA>();
-    case HOLE_TO_HOLE_DISTANCE:              return std::make_shared<DRC_RE_HOLE_TO_HOLE_DISTANCE_CONSTRAINT_DATA>();
-    case MAXIMUM_VIA_COUNT:                  return std::make_shared<DRC_RE_MAXIMUM_VIA_COUNT_CONSTRAINT_DATA>();
-    case MINIMUM_ANNULAR_WIDTH:              return std::make_shared<DRC_RE_MINIMUM_ANNULAR_WIDTH_CONSTRAINT_DATA>();
-    case MINIMUM_CLEARANCE:                  return std::make_shared<DRC_RE_MINIMUM_CLEARANCE_CONSTRAINT_DATA>();
-    case MINIMUM_CONNECTION_WIDTH:           return std::make_shared<DRC_RE_MINIMUM_CONNECTION_WIDTH_CONSTRAINT_DATA>();
-    case MINIMUM_SOLDERMASK_SLIVER:          return std::make_shared<DRC_RE_MINIMUM_SOLDERMASK_SLIVER_CONSTRAINT_DATA>();
-    case MINIMUM_THERMAL_RELIEF_SPOKE_COUNT: return std::make_shared<DRC_RE_MINIMUM_THERMAL_SPOKE_COUNT_CONSTRAINT_DATA>();
-    case MICROVIA_STACK_DEPTH:               return std::make_shared<DRC_RE_MICROVIA_STACK_DEPTH_CONSTRAINT_DATA>();
-    case HOLE_ASPECT_RATIO:                  return std::make_shared<DRC_RE_HOLE_ASPECT_RATIO_CONSTRAINT_DATA>();
-    case MINIMUM_DRILL_SIZE:                 return std::make_shared<DRC_RE_MINIMUM_DRILL_SIZE_CONSTRAINT_DATA>();
-    case MINIMUM_VIA_DIAMETER:               return std::make_shared<DRC_RE_MINIMUM_VIA_DIAMETER_CONSTRAINT_DATA>();
-    case SILK_TO_SILK_CLEARANCE:             return std::make_shared<DRC_RE_SILK_TO_SILK_CLEARANCE_CONSTRAINT_DATA>();
-    case SILK_TO_SOLDERMASK_CLEARANCE:       return std::make_shared<DRC_RE_SILK_TO_SOLDERMASK_CLEARANCE_CONSTRAINT_DATA>();
-    case SOLDERMASK_EXPANSION:               return std::make_shared<DRC_RE_SOLDERMASK_EXPANSION_CONSTRAINT_DATA>();
-    case SOLDERPASTE_EXPANSION:              return std::make_shared<DRC_RE_SOLDERPASTE_EXPANSION_CONSTRAINT_DATA>();
-    default:                                 return std::make_shared<DRC_RE_NUMERIC_INPUT_CONSTRAINT_DATA>();
+    case COPPER_TO_EDGE_CLEARANCE: return std::make_shared<DRC_RE_COPPER_TO_EDGE_CLEARANCE_CONSTRAINT_DATA>();
+    case COPPER_TO_HOLE_CLEARANCE: return std::make_shared<DRC_RE_COPPER_TO_HOLE_CLEARANCE_CONSTRAINT_DATA>();
+    case COURTYARD_CLEARANCE: return std::make_shared<DRC_RE_COURTYARD_CLEARANCE_CONSTRAINT_DATA>();
+    case PHYSICAL_CLEARANCE: return std::make_shared<DRC_RE_PHYSICAL_CLEARANCE_CONSTRAINT_DATA>();
+    case CREEPAGE_DISTANCE: return std::make_shared<DRC_RE_CREEPAGE_DISTANCE_CONSTRAINT_DATA>();
+    case HOLE_SIZE: return std::make_shared<DRC_RE_HOLE_SIZE_CONSTRAINT_DATA>();
+    case HOLE_TO_HOLE_DISTANCE: return std::make_shared<DRC_RE_HOLE_TO_HOLE_DISTANCE_CONSTRAINT_DATA>();
+    case MAXIMUM_VIA_COUNT: return std::make_shared<DRC_RE_MAXIMUM_VIA_COUNT_CONSTRAINT_DATA>();
+    case MINIMUM_ANNULAR_WIDTH: return std::make_shared<DRC_RE_MINIMUM_ANNULAR_WIDTH_CONSTRAINT_DATA>();
+    case MINIMUM_CLEARANCE: return std::make_shared<DRC_RE_MINIMUM_CLEARANCE_CONSTRAINT_DATA>();
+    case MINIMUM_CONNECTION_WIDTH: return std::make_shared<DRC_RE_MINIMUM_CONNECTION_WIDTH_CONSTRAINT_DATA>();
+    case MINIMUM_SOLDERMASK_SLIVER: return std::make_shared<DRC_RE_MINIMUM_SOLDERMASK_SLIVER_CONSTRAINT_DATA>();
+    case MINIMUM_THERMAL_RELIEF_SPOKE_COUNT:
+        return std::make_shared<DRC_RE_MINIMUM_THERMAL_SPOKE_COUNT_CONSTRAINT_DATA>();
+    case MICROVIA_STACK_DEPTH: return std::make_shared<DRC_RE_MICROVIA_STACK_DEPTH_CONSTRAINT_DATA>();
+    case HOLE_ASPECT_RATIO: return std::make_shared<DRC_RE_HOLE_ASPECT_RATIO_CONSTRAINT_DATA>();
+    case MINIMUM_DRILL_SIZE: return std::make_shared<DRC_RE_MINIMUM_DRILL_SIZE_CONSTRAINT_DATA>();
+    case MINIMUM_VIA_DIAMETER: return std::make_shared<DRC_RE_MINIMUM_VIA_DIAMETER_CONSTRAINT_DATA>();
+    case SILK_TO_SILK_CLEARANCE: return std::make_shared<DRC_RE_SILK_TO_SILK_CLEARANCE_CONSTRAINT_DATA>();
+    case SILK_TO_SOLDERMASK_CLEARANCE: return std::make_shared<DRC_RE_SILK_TO_SOLDERMASK_CLEARANCE_CONSTRAINT_DATA>();
+    case SOLDERMASK_EXPANSION: return std::make_shared<DRC_RE_SOLDERMASK_EXPANSION_CONSTRAINT_DATA>();
+    case SOLDERPASTE_EXPANSION: return std::make_shared<DRC_RE_SOLDERPASTE_EXPANSION_CONSTRAINT_DATA>();
+    default: return std::make_shared<DRC_RE_NUMERIC_INPUT_CONSTRAINT_DATA>();
     }
 }
 
 
 std::shared_ptr<DRC_RE_NUMERIC_INPUT_CONSTRAINT_DATA>
-DRC_RULE_EDITOR_UTILS::CreateNumericConstraintData( DRC_RULE_EDITOR_CONSTRAINT_NAME aType,
+DRC_RULE_EDITOR_UTILS::CreateNumericConstraintData( DRC_RULE_EDITOR_CONSTRAINT_NAME    aType,
                                                     const DRC_RE_BASE_CONSTRAINT_DATA& aBase )
 {
     switch( aType )
     {
-    case COPPER_TO_EDGE_CLEARANCE:           return std::make_shared<DRC_RE_COPPER_TO_EDGE_CLEARANCE_CONSTRAINT_DATA>( aBase );
-    case COPPER_TO_HOLE_CLEARANCE:           return std::make_shared<DRC_RE_COPPER_TO_HOLE_CLEARANCE_CONSTRAINT_DATA>( aBase );
-    case COURTYARD_CLEARANCE:                return std::make_shared<DRC_RE_COURTYARD_CLEARANCE_CONSTRAINT_DATA>( aBase );
-    case PHYSICAL_CLEARANCE:                 return std::make_shared<DRC_RE_PHYSICAL_CLEARANCE_CONSTRAINT_DATA>( aBase );
-    case CREEPAGE_DISTANCE:                  return std::make_shared<DRC_RE_CREEPAGE_DISTANCE_CONSTRAINT_DATA>( aBase );
-    case HOLE_SIZE:                          return std::make_shared<DRC_RE_HOLE_SIZE_CONSTRAINT_DATA>( aBase );
-    case HOLE_TO_HOLE_DISTANCE:              return std::make_shared<DRC_RE_HOLE_TO_HOLE_DISTANCE_CONSTRAINT_DATA>( aBase );
-    case MAXIMUM_VIA_COUNT:                  return std::make_shared<DRC_RE_MAXIMUM_VIA_COUNT_CONSTRAINT_DATA>( aBase );
-    case MINIMUM_ANNULAR_WIDTH:              return std::make_shared<DRC_RE_MINIMUM_ANNULAR_WIDTH_CONSTRAINT_DATA>( aBase );
-    case MINIMUM_CLEARANCE:                  return std::make_shared<DRC_RE_MINIMUM_CLEARANCE_CONSTRAINT_DATA>( aBase );
-    case MINIMUM_CONNECTION_WIDTH:           return std::make_shared<DRC_RE_MINIMUM_CONNECTION_WIDTH_CONSTRAINT_DATA>( aBase );
-    case MINIMUM_SOLDERMASK_SLIVER:          return std::make_shared<DRC_RE_MINIMUM_SOLDERMASK_SLIVER_CONSTRAINT_DATA>( aBase );
-    case MINIMUM_THERMAL_RELIEF_SPOKE_COUNT: return std::make_shared<DRC_RE_MINIMUM_THERMAL_SPOKE_COUNT_CONSTRAINT_DATA>( aBase );
-    case MICROVIA_STACK_DEPTH:               return std::make_shared<DRC_RE_MICROVIA_STACK_DEPTH_CONSTRAINT_DATA>( aBase );
-    case HOLE_ASPECT_RATIO:                  return std::make_shared<DRC_RE_HOLE_ASPECT_RATIO_CONSTRAINT_DATA>( aBase );
-    case MINIMUM_DRILL_SIZE:                 return std::make_shared<DRC_RE_MINIMUM_DRILL_SIZE_CONSTRAINT_DATA>( aBase );
-    case MINIMUM_VIA_DIAMETER:               return std::make_shared<DRC_RE_MINIMUM_VIA_DIAMETER_CONSTRAINT_DATA>( aBase );
-    case SILK_TO_SILK_CLEARANCE:             return std::make_shared<DRC_RE_SILK_TO_SILK_CLEARANCE_CONSTRAINT_DATA>( aBase );
-    case SILK_TO_SOLDERMASK_CLEARANCE:       return std::make_shared<DRC_RE_SILK_TO_SOLDERMASK_CLEARANCE_CONSTRAINT_DATA>( aBase );
-    case SOLDERMASK_EXPANSION:               return std::make_shared<DRC_RE_SOLDERMASK_EXPANSION_CONSTRAINT_DATA>( aBase );
-    case SOLDERPASTE_EXPANSION:              return std::make_shared<DRC_RE_SOLDERPASTE_EXPANSION_CONSTRAINT_DATA>( aBase );
-    default:                                 return std::make_shared<DRC_RE_NUMERIC_INPUT_CONSTRAINT_DATA>( aBase );
+    case COPPER_TO_EDGE_CLEARANCE: return std::make_shared<DRC_RE_COPPER_TO_EDGE_CLEARANCE_CONSTRAINT_DATA>( aBase );
+    case COPPER_TO_HOLE_CLEARANCE: return std::make_shared<DRC_RE_COPPER_TO_HOLE_CLEARANCE_CONSTRAINT_DATA>( aBase );
+    case COURTYARD_CLEARANCE: return std::make_shared<DRC_RE_COURTYARD_CLEARANCE_CONSTRAINT_DATA>( aBase );
+    case PHYSICAL_CLEARANCE: return std::make_shared<DRC_RE_PHYSICAL_CLEARANCE_CONSTRAINT_DATA>( aBase );
+    case CREEPAGE_DISTANCE: return std::make_shared<DRC_RE_CREEPAGE_DISTANCE_CONSTRAINT_DATA>( aBase );
+    case HOLE_SIZE: return std::make_shared<DRC_RE_HOLE_SIZE_CONSTRAINT_DATA>( aBase );
+    case HOLE_TO_HOLE_DISTANCE: return std::make_shared<DRC_RE_HOLE_TO_HOLE_DISTANCE_CONSTRAINT_DATA>( aBase );
+    case MAXIMUM_VIA_COUNT: return std::make_shared<DRC_RE_MAXIMUM_VIA_COUNT_CONSTRAINT_DATA>( aBase );
+    case MINIMUM_ANNULAR_WIDTH: return std::make_shared<DRC_RE_MINIMUM_ANNULAR_WIDTH_CONSTRAINT_DATA>( aBase );
+    case MINIMUM_CLEARANCE: return std::make_shared<DRC_RE_MINIMUM_CLEARANCE_CONSTRAINT_DATA>( aBase );
+    case MINIMUM_CONNECTION_WIDTH: return std::make_shared<DRC_RE_MINIMUM_CONNECTION_WIDTH_CONSTRAINT_DATA>( aBase );
+    case MINIMUM_SOLDERMASK_SLIVER: return std::make_shared<DRC_RE_MINIMUM_SOLDERMASK_SLIVER_CONSTRAINT_DATA>( aBase );
+    case MINIMUM_THERMAL_RELIEF_SPOKE_COUNT:
+        return std::make_shared<DRC_RE_MINIMUM_THERMAL_SPOKE_COUNT_CONSTRAINT_DATA>( aBase );
+    case MICROVIA_STACK_DEPTH: return std::make_shared<DRC_RE_MICROVIA_STACK_DEPTH_CONSTRAINT_DATA>( aBase );
+    case HOLE_ASPECT_RATIO: return std::make_shared<DRC_RE_HOLE_ASPECT_RATIO_CONSTRAINT_DATA>( aBase );
+    case MINIMUM_DRILL_SIZE: return std::make_shared<DRC_RE_MINIMUM_DRILL_SIZE_CONSTRAINT_DATA>( aBase );
+    case MINIMUM_VIA_DIAMETER: return std::make_shared<DRC_RE_MINIMUM_VIA_DIAMETER_CONSTRAINT_DATA>( aBase );
+    case SILK_TO_SILK_CLEARANCE: return std::make_shared<DRC_RE_SILK_TO_SILK_CLEARANCE_CONSTRAINT_DATA>( aBase );
+    case SILK_TO_SOLDERMASK_CLEARANCE:
+        return std::make_shared<DRC_RE_SILK_TO_SOLDERMASK_CLEARANCE_CONSTRAINT_DATA>( aBase );
+    case SOLDERMASK_EXPANSION: return std::make_shared<DRC_RE_SOLDERMASK_EXPANSION_CONSTRAINT_DATA>( aBase );
+    case SOLDERPASTE_EXPANSION: return std::make_shared<DRC_RE_SOLDERPASTE_EXPANSION_CONSTRAINT_DATA>( aBase );
+    default: return std::make_shared<DRC_RE_NUMERIC_INPUT_CONSTRAINT_DATA>( aBase );
     }
 }
 

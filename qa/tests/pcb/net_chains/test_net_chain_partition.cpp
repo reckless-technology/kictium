@@ -62,7 +62,7 @@ FOOTPRINT* addFootprint( BOARD* aBoard )
     return fp;
 }
 
-}  // namespace
+} // namespace
 
 
 BOOST_AUTO_TEST_SUITE( NetChainPartition )
@@ -82,7 +82,7 @@ BOOST_AUTO_TEST_CASE( LinearChainSplitsCleanly )
     PAD* startPad = addPad( r1, nB, VECTOR2I( -1'000'000, 0 ) );
 
     FOOTPRINT* r2 = addFootprint( &board );
-    PAD* endPad = addPad( r2, nB, VECTOR2I( 1'000'000, 0 ) );
+    PAD*       endPad = addPad( r2, nB, VECTOR2I( 1'000'000, 0 ) );
     addPad( r2, nC, VECTOR2I( 2'000'000, 0 ) );
 
     NET_CHAIN_PARTITION p = PartitionNetChainAroundNet( &board, nB->GetNetCode(), startPad, endPad );
@@ -104,12 +104,12 @@ BOOST_AUTO_TEST_CASE( TerminalQueryNetLeavesOneSideEmpty )
     NETINFO_ITEM* nB = addNet( &board, wxS( "/B" ), 2, wxS( "SIG" ) );
 
     FOOTPRINT* r1 = addFootprint( &board );
-    PAD* startPad = addPad( r1, nA, VECTOR2I( -1'000'000, 0 ) );
+    PAD*       startPad = addPad( r1, nA, VECTOR2I( -1'000'000, 0 ) );
     addPad( r1, nB, VECTOR2I( 1'000'000, 0 ) );
 
     // Synthetic second pad on nA with no bridge partner so we have two distinct pads.
     FOOTPRINT* loose = addFootprint( &board );
-    PAD* endPad = addPad( loose, nA, VECTOR2I( -10'000'000, 0 ) );
+    PAD*       endPad = addPad( loose, nA, VECTOR2I( -10'000'000, 0 ) );
 
     NET_CHAIN_PARTITION p = PartitionNetChainAroundNet( &board, nA->GetNetCode(), startPad, endPad );
 
@@ -126,20 +126,20 @@ BOOST_AUTO_TEST_CASE( MultiBridgePadSeedsAllNeighbors )
 {
     BOARD board;
 
-    NETINFO_ITEM* nQ  = addNet( &board, wxS( "/Q" ),  1, wxS( "SIG" ) );
+    NETINFO_ITEM* nQ = addNet( &board, wxS( "/Q" ), 1, wxS( "SIG" ) );
     NETINFO_ITEM* nN1 = addNet( &board, wxS( "/N1" ), 2, wxS( "SIG" ) );
     NETINFO_ITEM* nN2 = addNet( &board, wxS( "/N2" ), 3, wxS( "SIG" ) );
-    NETINFO_ITEM* nE  = addNet( &board, wxS( "/E" ),  4, wxS( "SIG" ) );
+    NETINFO_ITEM* nE = addNet( &board, wxS( "/E" ), 4, wxS( "SIG" ) );
 
     // 3-pin part: query pad + two distinct cross-net pads.
     FOOTPRINT* tri = addFootprint( &board );
-    PAD* startPad = addPad( tri, nQ,  VECTOR2I( 0, 0 ) );
+    PAD*       startPad = addPad( tri, nQ, VECTOR2I( 0, 0 ) );
     addPad( tri, nN1, VECTOR2I( 1'000'000, 0 ) );
     addPad( tri, nN2, VECTOR2I( 0, 1'000'000 ) );
 
     // Endpoint pad on a regular 2-pin part with its own neighbor.
     FOOTPRINT* r = addFootprint( &board );
-    PAD* endPad = addPad( r, nQ, VECTOR2I( 5'000'000, 0 ) );
+    PAD*       endPad = addPad( r, nQ, VECTOR2I( 5'000'000, 0 ) );
     addPad( r, nE, VECTOR2I( 6'000'000, 0 ) );
 
     NET_CHAIN_PARTITION p = PartitionNetChainAroundNet( &board, nQ->GetNetCode(), startPad, endPad );
@@ -170,7 +170,7 @@ BOOST_AUTO_TEST_CASE( CycleNotThroughQueryIsAmbiguous )
 
     // R2: B -- C  (end side)
     FOOTPRINT* r2 = addFootprint( &board );
-    PAD* endPad = addPad( r2, nB, VECTOR2I( 1'000'000, 0 ) );
+    PAD*       endPad = addPad( r2, nB, VECTOR2I( 1'000'000, 0 ) );
     addPad( r2, nC, VECTOR2I( 2'000'000, 0 ) );
 
     // R3: A -- C  (parallel cycle, bypassing nB entirely)
@@ -197,8 +197,8 @@ BOOST_AUTO_TEST_CASE( StartPadOnDifferentNetReportsError )
     NETINFO_ITEM* nB = addNet( &board, wxS( "/B" ), 2, wxS( "SIG" ) );
 
     FOOTPRINT* r1 = addFootprint( &board );
-    PAD* aPad = addPad( r1, nA, VECTOR2I( -1'000'000, 0 ) );
-    PAD* bPad = addPad( r1, nB, VECTOR2I(  1'000'000, 0 ) );
+    PAD*       aPad = addPad( r1, nA, VECTOR2I( -1'000'000, 0 ) );
+    PAD*       bPad = addPad( r1, nB, VECTOR2I( 1'000'000, 0 ) );
 
     NET_CHAIN_PARTITION p = PartitionNetChainAroundNet( &board, nA->GetNetCode(), bPad, aPad );
 
@@ -217,7 +217,7 @@ BOOST_AUTO_TEST_CASE( EqualStartEndPadsAreInvalid )
     NETINFO_ITEM* nB = addNet( &board, wxS( "/B" ), 2, wxS( "SIG" ) );
 
     FOOTPRINT* r1 = addFootprint( &board );
-    PAD* startPad = addPad( r1, nA, VECTOR2I( -1'000'000, 0 ) );
+    PAD*       startPad = addPad( r1, nA, VECTOR2I( -1'000'000, 0 ) );
     addPad( r1, nB, VECTOR2I( 1'000'000, 0 ) );
 
     NET_CHAIN_PARTITION p = PartitionNetChainAroundNet( &board, nA->GetNetCode(), startPad, startPad );
@@ -235,11 +235,11 @@ BOOST_AUTO_TEST_CASE( QueryNetWithoutChainReportsMissing )
     NETINFO_ITEM* nB = addNet( &board, wxS( "/B" ), 2, wxString() );
 
     FOOTPRINT* fp = addFootprint( &board );
-    PAD* a1 = addPad( fp, nA, VECTOR2I( 0, 0 ) );
+    PAD*       a1 = addPad( fp, nA, VECTOR2I( 0, 0 ) );
     addPad( fp, nB, VECTOR2I( 1'000'000, 0 ) );
 
     FOOTPRINT* fp2 = addFootprint( &board );
-    PAD* a2 = addPad( fp2, nA, VECTOR2I( 10'000'000, 0 ) );
+    PAD*       a2 = addPad( fp2, nA, VECTOR2I( 10'000'000, 0 ) );
 
     NET_CHAIN_PARTITION p = PartitionNetChainAroundNet( &board, nA->GetNetCode(), a1, a2 );
 
@@ -255,8 +255,8 @@ BOOST_AUTO_TEST_CASE( ChainWithNoBridgesReportsNoBridges )
     NETINFO_ITEM* nA = addNet( &board, wxS( "/A" ), 1, wxS( "SIG" ) );
 
     FOOTPRINT* fp = addFootprint( &board );
-    PAD* p1 = addPad( fp, nA, VECTOR2I( 0, 0 ) );
-    PAD* p2 = addPad( fp, nA, VECTOR2I( 1'000'000, 0 ) );
+    PAD*       p1 = addPad( fp, nA, VECTOR2I( 0, 0 ) );
+    PAD*       p2 = addPad( fp, nA, VECTOR2I( 1'000'000, 0 ) );
 
     NET_CHAIN_PARTITION p = PartitionNetChainAroundNet( &board, nA->GetNetCode(), p1, p2 );
 
@@ -281,10 +281,10 @@ BOOST_AUTO_TEST_CASE( QueryNetWithoutOwnBridgeReportsNoBridges )
 
     // Two distinct pads on nQ, neither on a bridge.
     FOOTPRINT* fp1 = addFootprint( &board );
-    PAD* startPad = addPad( fp1, nQ, VECTOR2I( 10'000'000, 0 ) );
+    PAD*       startPad = addPad( fp1, nQ, VECTOR2I( 10'000'000, 0 ) );
 
     FOOTPRINT* fp2 = addFootprint( &board );
-    PAD* endPad = addPad( fp2, nQ, VECTOR2I( 20'000'000, 0 ) );
+    PAD*       endPad = addPad( fp2, nQ, VECTOR2I( 20'000'000, 0 ) );
 
     NET_CHAIN_PARTITION p = PartitionNetChainAroundNet( &board, nQ->GetNetCode(), startPad, endPad );
 
@@ -304,13 +304,13 @@ BOOST_AUTO_TEST_CASE( CrossBoardPadIsInvalidInput )
     NETINFO_ITEM* nB = addNet( &boardA, wxS( "/B" ), 2, wxS( "SIG" ) );
 
     FOOTPRINT* r = addFootprint( &boardA );
-    PAD* startPad = addPad( r, nA, VECTOR2I( 0, 0 ) );
+    PAD*       startPad = addPad( r, nA, VECTOR2I( 0, 0 ) );
     addPad( r, nB, VECTOR2I( 1'000'000, 0 ) );
 
     // A pad on a different board.
     NETINFO_ITEM* nA_b = addNet( &boardB, wxS( "/A" ), 1, wxS( "SIG" ) );
-    FOOTPRINT* r_b = addFootprint( &boardB );
-    PAD* foreignPad = addPad( r_b, nA_b, VECTOR2I( 0, 0 ) );
+    FOOTPRINT*    r_b = addFootprint( &boardB );
+    PAD*          foreignPad = addPad( r_b, nA_b, VECTOR2I( 0, 0 ) );
 
     NET_CHAIN_PARTITION p = PartitionNetChainAroundNet( &boardA, nA->GetNetCode(), startPad, foreignPad );
 
@@ -332,7 +332,7 @@ BOOST_AUTO_TEST_CASE( PrePopulatedCallerStateIsIgnored )
     PAD* startPad = addPad( r1, nB, VECTOR2I( -1'000'000, 0 ) );
 
     FOOTPRINT* r2 = addFootprint( &board );
-    PAD* endPad = addPad( r2, nB, VECTOR2I( 1'000'000, 0 ) );
+    PAD*       endPad = addPad( r2, nB, VECTOR2I( 1'000'000, 0 ) );
     addPad( r2, nC, VECTOR2I( 2'000'000, 0 ) );
 
     NET_CHAIN_PARTITION p = PartitionNetChainAroundNet( &board, nB->GetNetCode(), startPad, endPad );

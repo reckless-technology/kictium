@@ -38,13 +38,11 @@
 namespace
 {
 
-void checkRootSheetName( const wxString& aSchPath, bool aForceDefaultProject,
-                         const wxString& aExpected )
+void checkRootSheetName( const wxString& aSchPath, bool aForceDefaultProject, const wxString& aExpected )
 {
     LOCALE_IO dummy;
 
-    std::unique_ptr<SCHEMATIC> sch(
-            EESCHEMA_HELPERS::LoadSchematic( aSchPath, true, aForceDefaultProject ) );
+    std::unique_ptr<SCHEMATIC> sch( EESCHEMA_HELPERS::LoadSchematic( aSchPath, true, aForceDefaultProject ) );
     BOOST_REQUIRE( sch != nullptr );
 
     SCH_SHEET* root = sch->GetTopLevelSheet();
@@ -65,8 +63,8 @@ void checkRootSheetName( const wxString& aSchPath, bool aForceDefaultProject,
 // No .kicad_pro alongside the schematic -> headless loader falls back to the translated "Root".
 BOOST_AUTO_TEST_CASE( Issue24360_RootSheetNameFallback )
 {
-    wxString schPath = wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() )
-                       + wxS( "issue24360/issue24360.kicad_sch" );
+    wxString schPath =
+            wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() ) + wxS( "issue24360/issue24360.kicad_sch" );
 
     checkRootSheetName( schPath, /* aForceDefaultProject */ true, _( "Root" ) );
 }
@@ -79,6 +77,5 @@ BOOST_AUTO_TEST_CASE( Issue24360_RootSheetNameFromProject )
     wxString schPath = wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() )
                        + wxS( "issue24360_project/issue24360_project.kicad_sch" );
 
-    checkRootSheetName( schPath, /* aForceDefaultProject */ false,
-                        wxS( "Custom Display Name" ) );
+    checkRootSheetName( schPath, /* aForceDefaultProject */ false, wxS( "Custom Display Name" ) );
 }

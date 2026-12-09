@@ -24,8 +24,7 @@
 #include <reporter.h>
 
 
-bool ApplyImportedNetNameMap( BOARD& aBoard, const std::map<wxString, wxString>& aNames,
-                              REPORTER& aReporter )
+bool ApplyImportedNetNameMap( BOARD& aBoard, const std::map<wxString, wxString>& aNames, REPORTER& aReporter )
 {
     if( !aBoard.RenameNets( aNames, aReporter ) )
         return false;

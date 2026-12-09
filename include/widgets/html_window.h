@@ -30,9 +30,9 @@
 class KICOMMON_API HTML_WINDOW : public wxHtmlWindow
 {
 public:
-    HTML_WINDOW( wxWindow* aParent, wxWindowID aId = wxID_ANY,
-                 const wxPoint& aPos = wxDefaultPosition, const wxSize& aSize = wxDefaultSize,
-                 long aStyle = wxHW_DEFAULT_STYLE, const wxString& aName = wxT( "htmlWindow" ) );
+    HTML_WINDOW( wxWindow* aParent, wxWindowID aId = wxID_ANY, const wxPoint& aPos = wxDefaultPosition,
+                 const wxSize& aSize = wxDefaultSize, long aStyle = wxHW_DEFAULT_STYLE,
+                 const wxString& aName = wxT( "htmlWindow" ) );
 
     ~HTML_WINDOW();
 

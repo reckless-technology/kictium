@@ -41,7 +41,7 @@ public:
     /**
      * Collect the current color settings and put it in aColorSettings
      */
-    void CollectCurrentColorSettings(  COLOR_SETTINGS* aColorSettings );
+    void CollectCurrentColorSettings( COLOR_SETTINGS* aColorSettings );
 
     /**
      * Rebuild Render for instance after the config is read.
@@ -66,7 +66,7 @@ public:
      *
      * Useful when changing Language or to set labels to a non default value.
      */
-    void SetLayersManagerTabsText( );
+    void SetLayersManagerTabsText();
     //-----</implement LAYER_WIDGET abstract callback functions>----------
 
     /**
@@ -76,9 +76,9 @@ public:
      * @return true m_alwaysShowActiveLayer is true and the canvas is refreshed else false
      *         if do nothing.
      */
-    bool OnLayerSelected();     // postprocess after an active layer selection
-                                // ensure active layer visible if
-                                // m_alwaysShowActiveCopperLayer is true;
+    bool OnLayerSelected(); // postprocess after an active layer selection
+                            // ensure active layer visible if
+                            // m_alwaysShowActiveCopperLayer is true;
 
     /**
      * Add menu items to a menu that should be shown when right-clicking the Gerber layer widget.
@@ -121,8 +121,8 @@ private:
 
     GERBVIEW_FRAME* m_frame;
 
-    bool m_alwaysShowActiveLayer;   // If true: Only shows the current active layer
-                                    // even if it is changed
+    bool m_alwaysShowActiveLayer; // If true: Only shows the current active layer
+                                  // even if it is changed
 };
 
-#endif  // GERBER_LAYER_WIDGET_H
+#endif // GERBER_LAYER_WIDGET_H

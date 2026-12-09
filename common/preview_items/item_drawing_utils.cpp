@@ -48,8 +48,7 @@ void KIGFX::DrawDashedLine( GAL& aGal, const SEG& aSeg, double aDashSize )
     // latter two arise for off-screen or overflowed geometry and would otherwise hang.
     constexpr double maxDashes = 100000.0;
 
-    if( dashCycleLen <= 0.0 || dashCycleLen * aGal.GetWorldScale() <= 1.0
-        || segLen / dashCycleLen > maxDashes )
+    if( dashCycleLen <= 0.0 || dashCycleLen * aGal.GetWorldScale() <= 1.0 || segLen / dashCycleLen > maxDashes )
     {
         aGal.DrawLine( aSeg.A, aSeg.B );
         return;

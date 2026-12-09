@@ -39,15 +39,10 @@ wxString COLUMN_FORMATTER::stringFromBool( bool aValue ) const
 {
     switch( m_boolFormat )
     {
-    case BOOL_FORMAT::ZERO_ONE:
-        return aValue ? wxT( "1" ) : wxT( "0" );
-    case BOOL_FORMAT::TRUE_FALSE:
-        return wxGetTranslation( aValue ? BOOL_TRUE : BOOL_FALSE );
-    default:
-        wxFAIL_MSG( "Invalid BOOL_FORMAT" );
-        return wxEmptyString;
+    case BOOL_FORMAT::ZERO_ONE: return aValue ? wxT( "1" ) : wxT( "0" );
+    case BOOL_FORMAT::TRUE_FALSE: return wxGetTranslation( aValue ? BOOL_TRUE : BOOL_FALSE );
+    default: wxFAIL_MSG( "Invalid BOOL_FORMAT" ); return wxEmptyString;
     }
-
 }
 
 

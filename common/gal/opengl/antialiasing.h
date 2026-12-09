@@ -24,22 +24,21 @@
 #include <gal/opengl/shader.h>
 #include <math/vector2d.h>
 
-namespace KIGFX {
+namespace KIGFX
+{
 
 class OPENGL_COMPOSITOR;
 
 class OPENGL_PRESENTOR
 {
 public:
-    virtual ~OPENGL_PRESENTOR()
-    {
-    }
+    virtual ~OPENGL_PRESENTOR() {}
 
-    virtual bool Init() = 0;
+    virtual bool         Init() = 0;
     virtual unsigned int CreateBuffer() = 0;
 
     virtual VECTOR2I GetInternalBufferSize() = 0;
-    virtual void OnLostBuffers() = 0;
+    virtual void     OnLostBuffers() = 0;
 
     virtual void Begin() = 0;
     virtual void DrawBuffer( GLuint aBuffer ) = 0;
@@ -52,11 +51,11 @@ class ANTIALIASING_NONE : public OPENGL_PRESENTOR
 public:
     ANTIALIASING_NONE( OPENGL_COMPOSITOR* aCompositor );
 
-    bool Init() override;
+    bool         Init() override;
     unsigned int CreateBuffer() override;
 
     VECTOR2I GetInternalBufferSize() override;
-    void OnLostBuffers() override;
+    void     OnLostBuffers() override;
 
     void Begin() override;
     void DrawBuffer( GLuint aBuffer ) override;
@@ -72,11 +71,11 @@ class ANTIALIASING_SUPERSAMPLING : public OPENGL_PRESENTOR
 public:
     ANTIALIASING_SUPERSAMPLING( OPENGL_COMPOSITOR* aCompositor );
 
-    bool Init() override;
+    bool         Init() override;
     unsigned int CreateBuffer() override;
 
     VECTOR2I GetInternalBufferSize() override;
-    void OnLostBuffers() override;
+    void     OnLostBuffers() override;
 
     void Begin() override;
     void DrawBuffer( GLuint ) override;
@@ -86,7 +85,7 @@ private:
     OPENGL_COMPOSITOR* compositor;
 
     unsigned int ssaaMainBuffer;
-    bool areBuffersCreated;
+    bool         areBuffersCreated;
 
     bool areShadersCreated;
 };
@@ -96,11 +95,11 @@ class ANTIALIASING_SMAA : public OPENGL_PRESENTOR
 public:
     ANTIALIASING_SMAA( OPENGL_COMPOSITOR* aCompositor );
 
-    bool Init() override;
-    unsigned int CreateBuffer () override;
+    bool         Init() override;
+    unsigned int CreateBuffer() override;
 
     VECTOR2I GetInternalBufferSize() override;
-    void OnLostBuffers() override;
+    void     OnLostBuffers() override;
 
     void Begin() override;
     void DrawBuffer( GLuint buffer ) override;
@@ -112,7 +111,7 @@ private:
 
     bool areBuffersInitialized;
 
-    unsigned int smaaBaseBuffer;    // base + overlay temporary
+    unsigned int smaaBaseBuffer; // base + overlay temporary
     unsigned int smaaEdgesBuffer;
     unsigned int smaaBlendBuffer;
 
@@ -123,17 +122,17 @@ private:
     bool shadersLoaded;
 
     std::unique_ptr<SHADER> pass_1_shader;
-    GLint pass_1_metrics;
+    GLint                   pass_1_metrics;
 
     std::unique_ptr<SHADER> pass_2_shader;
-    GLint pass_2_metrics;
+    GLint                   pass_2_metrics;
 
     std::unique_ptr<SHADER> pass_3_shader;
-    GLint pass_3_metrics;
+    GLint                   pass_3_metrics;
 
     OPENGL_COMPOSITOR* compositor;
 };
 
-}
+} // namespace KIGFX
 
 #endif

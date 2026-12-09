@@ -28,8 +28,7 @@
 #include <tool/tool_manager.h>
 #include <wx/choice.h>
 
-void PCB_EDIT_FRAME::SetTrackSegmentWidth( PCB_TRACK* aItem, PICKED_ITEMS_LIST* aItemsListPicker,
-                                           bool aUseDesignRules )
+void PCB_EDIT_FRAME::SetTrackSegmentWidth( PCB_TRACK* aItem, PICKED_ITEMS_LIST* aItemsListPicker, bool aUseDesignRules )
 {
     PCB_VIA* via = dynamic_cast<PCB_VIA*>( aItem );
     int      current_width = via ? via->GetWidth( PADSTACK::ALL_LAYERS ) : aItem->GetWidth();
@@ -144,12 +143,10 @@ void PCB_EDIT_FRAME::Tracks_and_Vias_Size_Event( wxCommandEvent& event )
         GetDesignSettings().SetViaSizeIndex( 0 );
         break;
 
-    case ID_POPUP_PCB_SELECT_AUTO_WIDTH:
-        GetDesignSettings().m_UseConnectedTrackWidth = true;
-        break;
+    case ID_POPUP_PCB_SELECT_AUTO_WIDTH: GetDesignSettings().m_UseConnectedTrackWidth = true; break;
 
-    case ID_POPUP_PCB_SELECT_WIDTH1:      // this is the default Netclass selection
-    case ID_POPUP_PCB_SELECT_WIDTH2:      // this is a custom value selection
+    case ID_POPUP_PCB_SELECT_WIDTH1: // this is the default Netclass selection
+    case ID_POPUP_PCB_SELECT_WIDTH2: // this is a custom value selection
     case ID_POPUP_PCB_SELECT_WIDTH3:
     case ID_POPUP_PCB_SELECT_WIDTH4:
     case ID_POPUP_PCB_SELECT_WIDTH5:
@@ -169,8 +166,8 @@ void PCB_EDIT_FRAME::Tracks_and_Vias_Size_Event( wxCommandEvent& event )
         GetDesignSettings().SetTrackWidthIndex( ii );
         break;
 
-    case ID_POPUP_PCB_SELECT_VIASIZE1:   // this is the default Netclass selection
-    case ID_POPUP_PCB_SELECT_VIASIZE2:   // this is a custom value selection
+    case ID_POPUP_PCB_SELECT_VIASIZE1: // this is the default Netclass selection
+    case ID_POPUP_PCB_SELECT_VIASIZE2: // this is a custom value selection
     case ID_POPUP_PCB_SELECT_VIASIZE3:
     case ID_POPUP_PCB_SELECT_VIASIZE4:
     case ID_POPUP_PCB_SELECT_VIASIZE5:
@@ -255,8 +252,7 @@ void PCB_EDIT_FRAME::Tracks_and_Vias_Size_Event( wxCommandEvent& event )
 
         break;
 
-    default:
-        break;
+    default: break;
     }
 
     // trackViaSizeChanged triggers ReCreateAuxiliaryToolbar(), which destroys m_SelTrackWidthBox /
@@ -264,5 +260,9 @@ void PCB_EDIT_FRAME::Tracks_and_Vias_Size_Event( wxCommandEvent& event )
     // gtk_combo_box_set_active_iter signal stack for that very combo, so rebuilding the toolbar
     // synchronously frees the combo mid-signal and crashes on the trailing g_object_notify (#23970).
     // Defer the action so the GTK signal unwinds first, matching the deferred dialog above.
-    CallAfter( [this]() { m_toolManager->RunAction( PCB_ACTIONS::trackViaSizeChanged ); } );
+    CallAfter(
+            [this]()
+            {
+                m_toolManager->RunAction( PCB_ACTIONS::trackViaSizeChanged );
+            } );
 }

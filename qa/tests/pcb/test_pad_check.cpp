@@ -204,11 +204,10 @@ struct PAD_CHECK_FIXTURE
         UNITS_PROVIDER                           units( pcbIUScale, EDA_UNITS::MM );
         std::vector<PAD_UTILS::PAD_CHECK_RESULT> messages;
 
-        const auto errorHandler =
-                [&]( const PAD_UTILS::PAD_CHECK_RESULT& aResult )
-                {
-                    messages.push_back( aResult );
-                };
+        const auto errorHandler = [&]( const PAD_UTILS::PAD_CHECK_RESULT& aResult )
+        {
+            messages.push_back( aResult );
+        };
 
         PAD_UTILS::CheckPad( m_Pad, units, false, errorHandler );
 

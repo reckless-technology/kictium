@@ -65,10 +65,11 @@ std::vector<wxString> ExportGerberDrill( BOARD& aBoard, const KI_TEST::SCOPED_TE
 
 size_t CountContaining( const std::vector<wxString>& aFiles, const wxString& aPart )
 {
-    return std::count_if( aFiles.begin(), aFiles.end(), [&]( const wxString& aName )
-    {
-        return aName.Contains( aPart );
-    } );
+    return std::count_if( aFiles.begin(), aFiles.end(),
+                          [&]( const wxString& aName )
+                          {
+                              return aName.Contains( aPart );
+                          } );
 }
 } // anonymous namespace
 
@@ -81,14 +82,15 @@ BOOST_AUTO_TEST_CASE( GerberDrillBoardDefaultsCreateProtectionFiles )
     BOOST_REQUIRE( board->GetDesignSettings().m_TentViasFront );
 
     KI_TEST::SCOPED_TEMP_DIR dir( wxT( "gerber_default_protection" ) );
-    std::vector<wxString> created = ExportGerberDrill( *board, dir );
-    auto front = std::find_if( created.begin(), created.end(), []( const wxString& aName )
-    {
-        return aName.EndsWith( wxT( "-tenting-front.gbr" ) );
-    } );
+    std::vector<wxString>    created = ExportGerberDrill( *board, dir );
+    auto                     front = std::find_if( created.begin(), created.end(),
+                                                   []( const wxString& aName )
+                                                   {
+                                   return aName.EndsWith( wxT( "-tenting-front.gbr" ) );
+                                                   } );
     BOOST_REQUIRE( front != created.end() );
     std::ifstream stream( std::filesystem::path( front->ToStdString() ), std::ios::binary );
-    std::string frontTenting( std::istreambuf_iterator<char>{ stream }, std::istreambuf_iterator<char>{} );
+    std::string   frontTenting( std::istreambuf_iterator<char>{ stream }, std::istreambuf_iterator<char>{} );
 
     BOOST_CHECK_EQUAL( CountContaining( created, wxT( "-filling-" ) ), 2 );
     BOOST_CHECK_EQUAL( CountContaining( created, wxT( "-tenting-" ) ), 1 );
@@ -123,7 +125,7 @@ BOOST_AUTO_TEST_CASE( GerberBackdrillDoesNotInheritViaProtection )
     }
 
     KI_TEST::SCOPED_TEMP_DIR dir( wxT( "gerber_backdrill_protection" ) );
-    std::vector<wxString> created = ExportGerberDrill( *board, dir );
+    std::vector<wxString>    created = ExportGerberDrill( *board, dir );
     BOOST_CHECK_EQUAL( CountContaining( created, wxT( "-tenting-front.gbr" ) ), 1 );
     BOOST_CHECK_EQUAL( CountContaining( created, wxT( "-tenting-back.gbr" ) ), 1 );
 }
@@ -161,7 +163,7 @@ BOOST_AUTO_TEST_CASE( BackdrillCamOutputs )
     wxFileName excellonFile( tempDir.PathStr(), wxT( "backdrill_board_Backdrills_Drill_1_4.drl" ) );
     BOOST_REQUIRE( excellonFile.FileExists() );
 
-    wxFFile excellonStream( excellonFile.GetFullPath(), wxT( "rb" ) );
+    wxFFile  excellonStream( excellonFile.GetFullPath(), wxT( "rb" ) );
     wxString excellonContents;
     BOOST_REQUIRE( excellonStream.ReadAll( &excellonContents ) );
     BOOST_CHECK( excellonContents.Contains( wxT( "TF.FileFunction,NonPlated,1,4,Blind" ) ) );
@@ -171,7 +173,7 @@ BOOST_AUTO_TEST_CASE( BackdrillCamOutputs )
     wxFileName layerPairFile( tempDir.PathStr(), wxT( "backdrill_board-front-in3-backdrill.drl" ) );
     BOOST_REQUIRE( layerPairFile.FileExists() );
 
-    wxFFile layerPairStream( layerPairFile.GetFullPath(), wxT( "rb" ) );
+    wxFFile  layerPairStream( layerPairFile.GetFullPath(), wxT( "rb" ) );
     wxString layerPairContents;
     BOOST_REQUIRE( layerPairStream.ReadAll( &layerPairContents ) );
     BOOST_CHECK( layerPairContents.Contains( wxT( "; backdrill" ) ) );
@@ -179,10 +181,11 @@ BOOST_AUTO_TEST_CASE( BackdrillCamOutputs )
     wxFileName pthFile( tempDir.PathStr(), wxT( "backdrill_board-PTH.drl" ) );
     BOOST_REQUIRE( pthFile.FileExists() );
 
-    wxFFile pthStream( pthFile.GetFullPath(), wxT( "rb" ) );
+    wxFFile  pthStream( pthFile.GetFullPath(), wxT( "rb" ) );
     wxString pthContents;
     BOOST_REQUIRE( pthStream.ReadAll( &pthContents ) );
-    BOOST_CHECK( pthContents.Contains( wxT( "; Post-machining front countersink dia 0.600mm depth 0.150mm angle 90deg" ) ) );
+    BOOST_CHECK(
+            pthContents.Contains( wxT( "; Post-machining front countersink dia 0.600mm depth 0.150mm angle 90deg" ) ) );
 
     GERBER_WRITER gerber( &board );
     gerber.SetOptions( VECTOR2I( 0, 0 ) );
@@ -192,7 +195,7 @@ BOOST_AUTO_TEST_CASE( BackdrillCamOutputs )
     wxFileName gerberFile( tempDir.PathStr(), wxT( "backdrill_board_Backdrills_Drill_1_4-drl.gbr" ) );
     BOOST_REQUIRE( gerberFile.FileExists() );
 
-    wxFFile gerberStream( gerberFile.GetFullPath(), wxT( "rb" ) );
+    wxFFile  gerberStream( gerberFile.GetFullPath(), wxT( "rb" ) );
     wxString gerberContents;
     BOOST_REQUIRE( gerberStream.ReadAll( &gerberContents ) );
     BOOST_CHECK( gerberContents.Contains( wxT( "%TA.AperFunction,BackDrill*%" ) ) );
@@ -201,7 +204,7 @@ BOOST_AUTO_TEST_CASE( BackdrillCamOutputs )
     wxFileName gerberLayerPairFile( tempDir.PathStr(), wxT( "backdrill_board-front-in3-backdrill-drl.gbr" ) );
     BOOST_REQUIRE( gerberLayerPairFile.FileExists() );
 
-    wxFFile gerberLayerPairStream( gerberLayerPairFile.GetFullPath(), wxT( "rb" ) );
+    wxFFile  gerberLayerPairStream( gerberLayerPairFile.GetFullPath(), wxT( "rb" ) );
     wxString gerberLayerPairContents;
     BOOST_REQUIRE( gerberLayerPairStream.ReadAll( &gerberLayerPairContents ) );
     BOOST_CHECK( gerberLayerPairContents.Contains( wxT( "%TF.FileFunction,NonPlated,1,4,Blind,Drill*%" ) ) );
@@ -211,7 +214,7 @@ BOOST_AUTO_TEST_CASE( BackdrillCamOutputs )
     odbRoot.AppendDir( wxT( "odb_out" ) );
     BOOST_REQUIRE( odbRoot.Mkdir( wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL ) );
 
-    PCB_IO_ODBPP odbExporter;
+    PCB_IO_ODBPP                odbExporter;
     std::map<std::string, UTF8> props;
     props["units"] = "mm";
     props["sigfig"] = "4";
@@ -227,7 +230,7 @@ BOOST_AUTO_TEST_CASE( BackdrillCamOutputs )
     wxFileName toolsFile( drill1Dir.GetFullPath(), wxT( "tools" ) );
     BOOST_REQUIRE( toolsFile.FileExists() );
 
-    wxFFile toolsStream( toolsFile.GetFullPath(), wxT( "rb" ) );
+    wxFFile  toolsStream( toolsFile.GetFullPath(), wxT( "rb" ) );
     wxString toolsContents;
     BOOST_REQUIRE( toolsStream.ReadAll( &toolsContents ) );
     BOOST_CHECK( toolsContents.Contains( wxT( "TYPE=NON_PLATED" ) ) );
@@ -238,7 +241,7 @@ BOOST_AUTO_TEST_CASE( BackdrillCamOutputs )
     matrixFile.SetFullName( wxT( "matrix" ) );
     BOOST_REQUIRE( matrixFile.FileExists() );
 
-    wxFFile matrixStream( matrixFile.GetFullPath(), wxT( "rb" ) );
+    wxFFile  matrixStream( matrixFile.GetFullPath(), wxT( "rb" ) );
     wxString matrixContents;
     BOOST_REQUIRE( matrixStream.ReadAll( &matrixContents ) );
     BOOST_CHECK( matrixContents.Contains( wxT( "ADD_TYPE=BACKDRILL" ) ) );
@@ -293,8 +296,7 @@ BOOST_AUTO_TEST_CASE( FrontAndBackBackdrillCamOutputs )
     BOOST_REQUIRE( excellon.CreateDrillandMapFilesSet( tempDir.PathStr(), true, false, nullptr ) );
 
     wxFileName topBackdrillFile( tempDir.PathStr(), wxT( "backdrill_pair_board_Backdrills_Drill_1_2.drl" ) );
-    BOOST_CHECK_MESSAGE( topBackdrillFile.FileExists(),
-                         "Front-side backdrill drill file should be produced" );
+    BOOST_CHECK_MESSAGE( topBackdrillFile.FileExists(), "Front-side backdrill drill file should be produced" );
 
     // Start=B_Cu (UI index 6) drilled toward In3_Cu (UI index 4) in a 6-layer board
     wxFileName bottomBackdrillFile( tempDir.PathStr(), wxT( "backdrill_pair_board_Backdrills_Drill_6_4.drl" ) );
@@ -303,7 +305,7 @@ BOOST_AUTO_TEST_CASE( FrontAndBackBackdrillCamOutputs )
 
     if( bottomBackdrillFile.FileExists() )
     {
-        wxFFile stream( bottomBackdrillFile.GetFullPath(), wxT( "rb" ) );
+        wxFFile  stream( bottomBackdrillFile.GetFullPath(), wxT( "rb" ) );
         wxString contents;
         BOOST_REQUIRE( stream.ReadAll( &contents ) );
         BOOST_CHECK( contents.Contains( wxT( "; Backdrill" ) ) );
@@ -379,7 +381,7 @@ BOOST_AUTO_TEST_CASE( GerberDrillPrecision )
     wxFileName gerberFile5( tempDir.PathStr(), wxT( "precision_board-PTH-drl.gbr" ) );
     BOOST_REQUIRE( gerberFile5.FileExists() );
 
-    wxFFile gerberStream5( gerberFile5.GetFullPath(), wxT( "rb" ) );
+    wxFFile  gerberStream5( gerberFile5.GetFullPath(), wxT( "rb" ) );
     wxString gerberContents5;
     BOOST_REQUIRE( gerberStream5.ReadAll( &gerberContents5 ) );
     BOOST_CHECK_MESSAGE( gerberContents5.Contains( wxT( "Fmt 4.5" ) ),
@@ -393,7 +395,7 @@ BOOST_AUTO_TEST_CASE( GerberDrillPrecision )
     gerber6.SetFormat( 6 );
     BOOST_REQUIRE( gerber6.CreateDrillandMapFilesSet( tempDir.PathStr(), true, false, false, nullptr ) );
 
-    wxFFile gerberStream6( gerberFile5.GetFullPath(), wxT( "rb" ) );
+    wxFFile  gerberStream6( gerberFile5.GetFullPath(), wxT( "rb" ) );
     wxString gerberContents6;
     BOOST_REQUIRE( gerberStream6.ReadAll( &gerberContents6 ) );
     BOOST_CHECK_MESSAGE( gerberContents6.Contains( wxT( "Fmt 4.6" ) ),
@@ -496,7 +498,7 @@ BOOST_AUTO_TEST_CASE( DrillReportWithTools )
     BOOST_CHECK_NO_THROW( excellon.GenDrillReportFile( reportFile.GetFullPath() ) );
     BOOST_CHECK( reportFile.FileExists() );
 
-    wxFFile reportStream( reportFile.GetFullPath(), wxT( "rb" ) );
+    wxFFile  reportStream( reportFile.GetFullPath(), wxT( "rb" ) );
     wxString reportContents;
     BOOST_REQUIRE( reportStream.ReadAll( &reportContents ) );
     BOOST_CHECK( reportContents.Contains( wxT( "T1" ) ) );
@@ -546,13 +548,13 @@ BOOST_AUTO_TEST_CASE( OdbPpUnfilledRectangleOnSilk )
     silkFeatures.AppendDir( wxT( "f.silkscreen" ) );
     BOOST_REQUIRE( silkFeatures.FileExists() );
 
-    wxFFile silkStream( silkFeatures.GetFullPath(), wxT( "rb" ) );
+    wxFFile  silkStream( silkFeatures.GetFullPath(), wxT( "rb" ) );
     wxString silkContents;
     BOOST_REQUIRE( silkStream.ReadAll( &silkContents ) );
     silkStream.Close();
 
     // Four ODB++ line ("L ...") features describe the rectangle outline.
-    int lineCount = 0;
+    int               lineCount = 0;
     wxStringTokenizer lines( silkContents, wxT( "\n" ) );
 
     while( lines.HasMoreTokens() )
@@ -705,8 +707,7 @@ BOOST_AUTO_TEST_CASE( OdbPpUnfilledCircleWithoutHole )
 
     wxString frontContents = ReadOdbLayerFeatures( odbRoot, wxT( "f.cu" ) );
 
-    BOOST_CHECK_MESSAGE( frontContents.Contains( wxT( "r400.0" ) )
-                                 && !frontContents.Contains( wxT( "donut" ) ),
+    BOOST_CHECK_MESSAGE( frontContents.Contains( wxT( "r400.0" ) ) && !frontContents.Contains( wxT( "donut" ) ),
                          "Circle with a hole-closing stroke should export as a solid pad, "
                          "features file holds:\n"
                                  + frontContents );
@@ -722,8 +723,7 @@ BOOST_AUTO_TEST_CASE( OdbPpUnfilledCircleWithoutHole )
         if( line.StartsWith( wxT( "$" ) ) )
         {
             BOOST_CHECK_MESSAGE( !line.Contains( wxT( "-" ) ),
-                                 "Oversized circle overflowed to a negative symbol dimension: "
-                                         + line );
+                                 "Oversized circle overflowed to a negative symbol dimension: " + line );
         }
     }
 }
@@ -736,8 +736,7 @@ PAD* AddSlotPad( FOOTPRINT* aFootprint, const VECTOR2I& aPos, PAD_ATTRIB aAttrib
     PAD* pad = new PAD( aFootprint );
     pad->SetPadstackMode( PADSTACK::MODE::NORMAL );
     pad->SetAttribute( aAttribute );
-    pad->SetLayerSet( aAttribute == PAD_ATTRIB::NPTH ? PAD::UnplatedHoleMask()
-                                                     : PAD::PTHMask() );
+    pad->SetLayerSet( aAttribute == PAD_ATTRIB::NPTH ? PAD::UnplatedHoleMask() : PAD::PTHMask() );
     pad->SetPosition( aPos );
     pad->SetShape( PADSTACK::ALL_LAYERS, PAD_SHAPE::OVAL );
     pad->SetSize( PADSTACK::ALL_LAYERS, VECTOR2I( pcbIUScale.mmToIU( 2.0 ), pcbIUScale.mmToIU( 1.0 ) ) );
@@ -769,10 +768,8 @@ BOOST_AUTO_TEST_CASE( OdbPpPlatedSlotDrill )
     board.Add( fp );
 
     // A plated slot and a non-plated slot in the same design.
-    AddSlotPad( fp, VECTOR2I( pcbIUScale.mmToIU( 50.0 ), pcbIUScale.mmToIU( 50.0 ) ),
-                PAD_ATTRIB::PTH );
-    AddSlotPad( fp, VECTOR2I( pcbIUScale.mmToIU( 60.0 ), pcbIUScale.mmToIU( 50.0 ) ),
-                PAD_ATTRIB::NPTH );
+    AddSlotPad( fp, VECTOR2I( pcbIUScale.mmToIU( 50.0 ), pcbIUScale.mmToIU( 50.0 ) ), PAD_ATTRIB::PTH );
+    AddSlotPad( fp, VECTOR2I( pcbIUScale.mmToIU( 60.0 ), pcbIUScale.mmToIU( 50.0 ) ), PAD_ATTRIB::NPTH );
 
     wxFileName odbRoot( tempDir.PathStr(), wxEmptyString );
     odbRoot.AppendDir( wxT( "odb_out" ) );
@@ -850,8 +847,7 @@ BOOST_AUTO_TEST_CASE( OdbPpPlatedSlotDrill )
     wxString platedContents = readFile( platedFeatures );
 
     BOOST_CHECK_EQUAL( countLinesStartingWith( platedContents, wxT( "L " ) ), 1 );
-    BOOST_CHECK_MESSAGE( !containsOvalSymbol( platedContents ),
-                         "Plated slot should be a line, not an oval pad" );
+    BOOST_CHECK_MESSAGE( !containsOvalSymbol( platedContents ), "Plated slot should be a line, not an oval pad" );
 
     wxFileName platedTools( platedDir.GetFullPath(), wxT( "tools" ) );
     BOOST_REQUIRE( platedTools.FileExists() );
@@ -875,8 +871,7 @@ BOOST_AUTO_TEST_CASE( OdbPpPlatedSlotDrill )
     wxFileName nonPlatedTools( nonPlatedDir.GetFullPath(), wxT( "tools" ) );
     BOOST_REQUIRE( nonPlatedTools.FileExists() );
     wxString nonPlatedToolsContents = readFile( nonPlatedTools );
-    BOOST_CHECK_EQUAL( countLinesStartingWith( nonPlatedToolsContents, wxT( "TYPE=NON_PLATED" ) ),
-                       1 );
+    BOOST_CHECK_EQUAL( countLinesStartingWith( nonPlatedToolsContents, wxT( "TYPE=NON_PLATED" ) ), 1 );
     BOOST_CHECK_EQUAL( countLinesStartingWith( nonPlatedToolsContents, wxT( "TYPE=PLATED" ) ), 0 );
 }
 
@@ -944,11 +939,9 @@ BOOST_AUTO_TEST_CASE( DrillReportBackdrillHoleCount )
 
     // The board backdrills two vias from F.Cu down to In3.Cu, and one via each from
     // B.Cu up to In3.Cu and to In6.Cu
-    const std::map<wxString, long> expected = {
-        { wxT( "backdrill_Backdrills_Drill_1_4.drl" ), 2 },
-        { wxT( "backdrill_Backdrills_Drill_10_4.drl" ), 1 },
-        { wxT( "backdrill_Backdrills_Drill_10_7.drl" ), 1 }
-    };
+    const std::map<wxString, long> expected = { { wxT( "backdrill_Backdrills_Drill_1_4.drl" ), 2 },
+                                                { wxT( "backdrill_Backdrills_Drill_10_4.drl" ), 1 },
+                                                { wxT( "backdrill_Backdrills_Drill_10_7.drl" ), 1 } };
 
     // No backdrill section beyond the three expected ones
     BOOST_CHECK_EQUAL( sections.size(), expected.size() );

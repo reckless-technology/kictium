@@ -75,9 +75,9 @@ BOOST_AUTO_TEST_CASE( NumberClearanceMatchesNameClearance )
     const int tolerance = 2;
 
     BOOST_CHECK_MESSAGE( std::abs( nameClearance - numberClearance ) <= tolerance,
-                         "Pin number clearance (" << numberClearance
-                                << " IU) does not match pin name clearance (" << nameClearance
-                                << " IU) even though both use the default 50 mil text size" );
+                         "Pin number clearance (" << numberClearance << " IU) does not match pin name clearance ("
+                                                  << nameClearance
+                                                  << " IU) even though both use the default 50 mil text size" );
 }
 
 BOOST_AUTO_TEST_SUITE_END()

@@ -37,15 +37,9 @@ public:
     CACHED_CONTAINER_GPU( unsigned int aSize = DEFAULT_SIZE );
     ~CACHED_CONTAINER_GPU();
 
-    unsigned int GetBufferHandle() const override
-    {
-        return m_glBufferHandle;
-    }
+    unsigned int GetBufferHandle() const override { return m_glBufferHandle; }
 
-    bool IsMapped() const override
-    {
-        return m_isMapped;
-    }
+    bool IsMapped() const override { return m_isMapped; }
 
     /// @copydoc VERTEX_CONTAINER::Abandon()
     void Abandon() override;

@@ -36,8 +36,8 @@
 static const wxString DataFileNameExt( wxT( "pcbcalc" ) );
 
 
-PANEL_REGULATOR::PANEL_REGULATOR( wxWindow* parent, wxWindowID id, const wxPoint& pos,
-                                  const wxSize& size, long style, const wxString& name ) :
+PANEL_REGULATOR::PANEL_REGULATOR( wxWindow* parent, wxWindowID id, const wxPoint& pos, const wxSize& size, long style,
+                                  const wxString& name ) :
         PANEL_REGULATOR_BASE( parent, id, pos, size, style, name ),
         m_RegulatorListChanged( false )
 {
@@ -188,14 +188,13 @@ void PANEL_REGULATOR::OnDataFileSelection( wxCommandEvent& event [[maybe_unused]
     wxString fullfilename = GetDataFilename();
 
     wxString wildcard;
-    wildcard.Printf( _( "PCB Calculator data file" ) + wxT( " (*.%s)|*.%s" ),
-                     DataFileNameExt, DataFileNameExt );
+    wildcard.Printf( _( "PCB Calculator data file" ) + wxT( " (*.%s)|*.%s" ), DataFileNameExt, DataFileNameExt );
 
     wxWindow* topLevelParent = wxGetTopLevelParent( this );
 
     // Must be wxFD_SAVE, otherwise you cannot assign a file name
-    wxFileDialog dlg( topLevelParent, _( "Select PCB Calculator Data File" ), wxEmptyString,
-                      fullfilename, wildcard, wxFD_SAVE );
+    wxFileDialog dlg( topLevelParent, _( "Select PCB Calculator Data File" ), wxEmptyString, fullfilename, wildcard,
+                      wxFD_SAVE );
 
     KIPLATFORM::UI::AllowNetworkFileSystems( &dlg );
 
@@ -209,7 +208,7 @@ void PANEL_REGULATOR::OnDataFileSelection( wxCommandEvent& event [[maybe_unused]
 
     SetDataFilename( fullfilename );
 
-    if( wxFileExists( fullfilename ) && m_RegulatorList.GetCount() > 0 )  // Read file
+    if( wxFileExists( fullfilename ) && m_RegulatorList.GetCount() > 0 ) // Read file
     {
         if( wxMessageBox( _( "Do you want to load this file and replace current regulator list?" ),
                           wxASCII_STR( wxMessageBoxCaptionStr ), wxOK | wxCANCEL | wxCENTER, this )
@@ -265,8 +264,8 @@ void PANEL_REGULATOR::OnAddRegulator( wxCommandEvent& event [[maybe_unused]] )
 
 void PANEL_REGULATOR::OnEditRegulator( wxCommandEvent& event [[maybe_unused]] )
 {
-    wxString name = m_choiceRegulatorSelector->GetStringSelection();
-    REGULATOR_DATA* item  = m_RegulatorList.GetReg( name );
+    wxString        name = m_choiceRegulatorSelector->GetStringSelection();
+    REGULATOR_DATA* item = m_RegulatorList.GetReg( name );
 
     if( item == nullptr )
         return;
@@ -289,8 +288,7 @@ void PANEL_REGULATOR::OnEditRegulator( wxCommandEvent& event [[maybe_unused]] )
 
 void PANEL_REGULATOR::OnRemoveRegulator( wxCommandEvent& event [[maybe_unused]] )
 {
-    wxString name = wxGetSingleChoice( _( "Remove Regulator" ), wxEmptyString,
-                                       m_RegulatorList.GetRegList() );
+    wxString name = wxGetSingleChoice( _( "Remove Regulator" ), wxEmptyString, m_RegulatorList.GetRegList() );
     if( name.IsEmpty() )
         return;
 
@@ -347,19 +345,19 @@ void PANEL_REGULATOR::RegulatorsSolve()
 
     if( m_rbRegulR1->GetValue() )
     {
-        id = 0;     // for R1 calculation
+        id = 0; // for R1 calculation
     }
     else if( m_rbRegulR2->GetValue() )
     {
-        id = 1;     // for R2 calculation
+        id = 1; // for R2 calculation
     }
     else if( m_rbRegulVout->GetValue() )
     {
-        id = 2;     // for Vout calculation
+        id = 2; // for Vout calculation
     }
     else
     {
-        wxMessageBox( wxT("Selection error" ) );
+        wxMessageBox( wxT( "Selection error" ) );
         return;
     }
 
@@ -372,7 +370,7 @@ void PANEL_REGULATOR::RegulatorsSolve()
 
     wxString txt;
 
-    m_RegulMessage->SetLabel( wxEmptyString);
+    m_RegulMessage->SetLabel( wxEmptyString );
 
     // Convert r1 and r2 in ohms
     int r1scale = 1000;
@@ -424,7 +422,7 @@ void PANEL_REGULATOR::RegulatorsSolve()
     }
 
     // Calculate
-    if( m_choiceRegType->GetSelection() == 1)
+    if( m_choiceRegType->GetSelection() == 1 )
     {
         // 3 terminal regulator
         txt = m_iadjTypVal->GetValue();
@@ -474,7 +472,7 @@ void PANEL_REGULATOR::RegulatorsSolve()
         voutmax += r2max * iadjmax;
     }
     else
-    {   // Standard 4 terminal regulator
+    { // Standard 4 terminal regulator
         switch( id )
         {
         case 0:
@@ -533,8 +531,8 @@ void PANEL_REGULATOR::RegulatorsSolve()
     txt.Printf( wxT( "%g" ), round_to( toltotalmax, 0.01 ) );
     m_TolTotalMax->SetValue( txt );
 
-    txt = wxString::Format( "%gV [%gV ... %gV]", round_to( vouttyp, 0.01 ),
-                            round_to( voutmin, 0.01 ), round_to( voutmax, 0.01 ) );
+    txt = wxString::Format( "%gV [%gV ... %gV]", round_to( vouttyp, 0.01 ), round_to( voutmin, 0.01 ),
+                            round_to( voutmax, 0.01 ) );
     m_textPowerComment->SetValue( txt );
 }
 
@@ -571,7 +569,7 @@ void PANEL_REGULATOR::LoadSettings( PCB_CALCULATOR_SETTINGS* aCfg )
 }
 
 
-void PANEL_REGULATOR::SaveSettings( PCB_CALCULATOR_SETTINGS *aCfg )
+void PANEL_REGULATOR::SaveSettings( PCB_CALCULATOR_SETTINGS* aCfg )
 {
     aCfg->m_Regulators.resTol = m_resTolVal->GetValue();
 

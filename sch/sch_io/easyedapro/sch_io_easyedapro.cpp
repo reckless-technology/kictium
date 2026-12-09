@@ -50,7 +50,8 @@ struct SCH_IO_EASYEDAPRO::PRJ_DATA
 };
 
 
-SCH_IO_EASYEDAPRO::SCH_IO_EASYEDAPRO() : SCH_IO( wxS( "EasyEDA Pro (JLCEDA) Schematic" ) )
+SCH_IO_EASYEDAPRO::SCH_IO_EASYEDAPRO() :
+        SCH_IO( wxS( "EasyEDA Pro (JLCEDA) Schematic" ) )
 {
 }
 
@@ -98,8 +99,8 @@ int SCH_IO_EASYEDAPRO::GetModifyHash() const
 }
 
 
-static LIB_SYMBOL* loadSymbol( nlohmann::json project, const wxString& aLibraryPath,
-                               const wxString& aAliasName, const std::map<std::string, UTF8>* aProperties [[maybe_unused]] )
+static LIB_SYMBOL* loadSymbol( nlohmann::json project, const wxString& aLibraryPath, const wxString& aAliasName,
+                               const std::map<std::string, UTF8>* aProperties [[maybe_unused]] )
 {
     SCH_EASYEDAPRO_PARSER parser( nullptr, nullptr );
     LIB_SYMBOL*           symbol = nullptr;
@@ -134,8 +135,7 @@ static LIB_SYMBOL* loadSymbol( nlohmann::json project, const wxString& aLibraryP
         }
     }
     else */
-    if( libFname.GetExt() == wxS( "elibz" ) || libFname.GetExt() == wxS( "epro" )
-        || libFname.GetExt() == wxS( "zip" ) )
+    if( libFname.GetExt() == wxS( "elibz" ) || libFname.GetExt() == wxS( "epro" ) || libFname.GetExt() == wxS( "zip" ) )
     {
         std::map<wxString, EASYEDAPRO::PRJ_SYMBOL>    prjSymbols = project.at( "symbols" );
         std::map<wxString, EASYEDAPRO::PRJ_FOOTPRINT> prjFootprints;
@@ -244,8 +244,7 @@ std::vector<LIB_SYMBOL*> SCH_IO_EASYEDAPRO::GetImportedCachedLibrarySymbols()
 }
 
 
-void SCH_IO_EASYEDAPRO::EnumerateSymbolLib( wxArrayString&         aSymbolNameList,
-                                            const wxString&        aLibraryPath,
+void SCH_IO_EASYEDAPRO::EnumerateSymbolLib( wxArrayString& aSymbolNameList, const wxString& aLibraryPath,
                                             const std::map<std::string, UTF8>* aProperties [[maybe_unused]] )
 {
     wxFileName fname( aLibraryPath );
@@ -269,10 +268,9 @@ void SCH_IO_EASYEDAPRO::EnumerateSymbolLib( wxArrayString&         aSymbolNameLi
             }
         }
     }
-    else if( fname.GetExt() == wxS( "elibz" ) || fname.GetExt() == wxS( "epro" )
-             || fname.GetExt() == wxS( "zip" ) )
+    else if( fname.GetExt() == wxS( "elibz" ) || fname.GetExt() == wxS( "epro" ) || fname.GetExt() == wxS( "zip" ) )
     {
-        nlohmann::json project = EASYEDAPRO::ReadProjectOrDeviceFile( aLibraryPath );
+        nlohmann::json                     project = EASYEDAPRO::ReadProjectOrDeviceFile( aLibraryPath );
         std::map<wxString, nlohmann::json> symbolMap = project.at( "symbols" );
 
         for( auto& [key, value] : symbolMap )
@@ -290,9 +288,8 @@ void SCH_IO_EASYEDAPRO::EnumerateSymbolLib( wxArrayString&         aSymbolNameLi
 }
 
 
-void SCH_IO_EASYEDAPRO::EnumerateSymbolLib( std::vector<LIB_SYMBOL*>& aSymbolList,
-                                            const wxString&           aLibraryPath,
-                                            const std::map<std::string, UTF8>*    aProperties )
+void SCH_IO_EASYEDAPRO::EnumerateSymbolLib( std::vector<LIB_SYMBOL*>& aSymbolList, const wxString& aLibraryPath,
+                                            const std::map<std::string, UTF8>* aProperties )
 {
     wxFileName     libFname( aLibraryPath );
     wxArrayString  symbolNameList;
@@ -300,8 +297,7 @@ void SCH_IO_EASYEDAPRO::EnumerateSymbolLib( std::vector<LIB_SYMBOL*>& aSymbolLis
 
     EnumerateSymbolLib( symbolNameList, aLibraryPath, aProperties );
 
-    if( libFname.GetExt() == wxS( "elibz" ) || libFname.GetExt() == wxS( "epro" )
-        || libFname.GetExt() == wxS( "zip" ) )
+    if( libFname.GetExt() == wxS( "elibz" ) || libFname.GetExt() == wxS( "epro" ) || libFname.GetExt() == wxS( "zip" ) )
     {
         project = EASYEDAPRO::ReadProjectOrDeviceFile( aLibraryPath );
     }
@@ -417,8 +413,7 @@ LIB_SYMBOL* SCH_IO_EASYEDAPRO::LoadSymbol( const wxString& aLibraryPath, const w
     wxFileName     libFname( aLibraryPath );
     nlohmann::json project;
 
-    if( libFname.GetExt() == wxS( "elibz" ) || libFname.GetExt() == wxS( "epro" )
-        || libFname.GetExt() == wxS( "zip" ) )
+    if( libFname.GetExt() == wxS( "elibz" ) || libFname.GetExt() == wxS( "epro" ) || libFname.GetExt() == wxS( "zip" ) )
     {
         project = EASYEDAPRO::ReadProjectOrDeviceFile( aLibraryPath );
     }
@@ -427,8 +422,8 @@ LIB_SYMBOL* SCH_IO_EASYEDAPRO::LoadSymbol( const wxString& aLibraryPath, const w
 }
 
 
-SCH_SHEET* SCH_IO_EASYEDAPRO::LoadSchematicFile( const wxString& aFileName,
-                                                 SCHEMATIC* aSchematic, SCH_SHEET* aAppendToMe,
+SCH_SHEET* SCH_IO_EASYEDAPRO::LoadSchematicFile( const wxString& aFileName, SCHEMATIC* aSchematic,
+                                                 SCH_SHEET*                         aAppendToMe,
                                                  const std::map<std::string, UTF8>* aProperties )
 {
     wxCHECK( !aFileName.IsEmpty() && aSchematic, nullptr );
@@ -440,8 +435,7 @@ SCH_SHEET* SCH_IO_EASYEDAPRO::LoadSchematicFile( const wxString& aFileName,
 
     if( aAppendToMe )
     {
-        wxCHECK_MSG( aSchematic->IsValid(), nullptr,
-                     wxS( "Can't append to a schematic with no root!" ) );
+        wxCHECK_MSG( aSchematic->IsValid(), nullptr, wxS( "Can't append to a schematic with no root!" ) );
 
         rootSheet = aAppendToMe;
     }
@@ -488,8 +482,8 @@ SCH_SHEET* SCH_IO_EASYEDAPRO::LoadSchematicFile( const wxString& aFileName,
         }
         else if( m_choose_project_handler )
         {
-            std::vector<IMPORT_PROJECT_DESC> chosen = m_choose_project_handler(
-                    EASYEDAPRO::ProjectToSelectorDialog( project, false, true ) );
+            std::vector<IMPORT_PROJECT_DESC> chosen =
+                    m_choose_project_handler( EASYEDAPRO::ProjectToSelectorDialog( project, false, true ) );
 
             if( chosen.size() > 0 )
                 schematicToLoad = chosen[0].SchematicId;
@@ -507,15 +501,13 @@ SCH_SHEET* SCH_IO_EASYEDAPRO::LoadSchematicFile( const wxString& aFileName,
     wxString rootBaseName = EscapeString( prjSchematics[schematicToLoad].name, CTX_FILENAME );
 
     wxFileName rootFname( aFileName );
-    rootFname.SetFullName( rootBaseName + wxS( "." )
-                           + wxString::FromUTF8( FILEEXT::KiCadSchematicFileExtension ) );
+    rootFname.SetFullName( rootBaseName + wxS( "." ) + wxString::FromUTF8( FILEEXT::KiCadSchematicFileExtension ) );
 
     rootSheet->SetName( prjSchematics[schematicToLoad].name );
     rootSheet->SetFileName( rootFname.GetFullPath() );
     rootSheet->GetScreen()->SetFileName( rootFname.GetFullPath() );
 
-    const std::vector<EASYEDAPRO::PRJ_SHEET>& prjSchematicSheets =
-            prjSchematics[schematicToLoad].sheets;
+    const std::vector<EASYEDAPRO::PRJ_SHEET>& prjSchematicSheets = prjSchematics[schematicToLoad].sheets;
 
     LoadAllDataFromProject( aFileName );
 
@@ -559,8 +551,7 @@ SCH_SHEET* SCH_IO_EASYEDAPRO::LoadSchematicFile( const wxString& aFileName,
 
         if( schSheetsCount > 1 )
         {
-            wxString sheetBaseName =
-                    sheetId + wxS( "_" ) + EscapeString( prjSheetIt->name, CTX_FILENAME );
+            wxString sheetBaseName = sheetId + wxS( "_" ) + EscapeString( prjSheetIt->name, CTX_FILENAME );
 
             wxFileName sheetFname( aFileName );
             sheetFname.SetFullName( sheetBaseName + wxS( "." )
@@ -598,8 +589,8 @@ SCH_SHEET* SCH_IO_EASYEDAPRO::LoadSchematicFile( const wxString& aFileName,
         }
         else
         {
-            parser.ParseSchematic( aSchematic, rootSheet, project, m_projectData->m_Symbols,
-                                   m_projectData->m_Blobs, lines, libName );
+            parser.ParseSchematic( aSchematic, rootSheet, project, m_projectData->m_Symbols, m_projectData->m_Blobs,
+                                   lines, libName );
         }
 
         EASY_IT_CONTINUE;

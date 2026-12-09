@@ -32,15 +32,15 @@
 
 BOOST_AUTO_TEST_CASE( ERCWiredImplicitPowerReportsWiredHiddenPin )
 {
-    LOCALE_IO locale;
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
-    SCOPED_SET_RESET restore( enabled, true );
-    SETTINGS_MANAGER settings;
+    LOCALE_IO                  locale;
+    auto&                      enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    SCOPED_SET_RESET           restore( enabled, true );
+    SETTINGS_MANAGER           settings;
     std::unique_ptr<SCHEMATIC> schematic;
     KI_TEST::LoadSchematic( settings, "netlists/legacy_power/legacy_power", schematic );
-    const SCH_SHEET_PATH path = schematic->Hierarchy().front();
-    SCH_SCREEN* screen = path.LastScreen();
-    SCH_PIN* pin = nullptr;
+    const SCH_SHEET_PATH      path = schematic->Hierarchy().front();
+    SCH_SCREEN*               screen = path.LastScreen();
+    SCH_PIN*                  pin = nullptr;
     std::unique_ptr<SCH_LINE> wire;
 
     for( SCH_ITEM* item : screen->Items() )
@@ -88,7 +88,7 @@ BOOST_AUTO_TEST_CASE( ERCWiredImplicitPowerReportsWiredHiddenPin )
     {
         ERC_TESTER::TestConnectivity( *schematic );
         std::vector<SCH_MARKER*> result;
-        std::vector<SCH_ITEM*> markers;
+        std::vector<SCH_ITEM*>   markers;
 
         for( SCH_ITEM* item : screen->Items().OfType( SCH_MARKER_T ) )
         {

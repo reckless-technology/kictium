@@ -48,31 +48,31 @@ namespace SPRINT_LAYOUT
 
 enum OBJECT_TYPE
 {
-    OBJ_SEGMENT      = 1,
-    OBJ_THT_PAD      = 2,
+    OBJ_SEGMENT = 1,
+    OBJ_THT_PAD = 2,
     OBJ_OUTLINE_TEXT = 3,
-    OBJ_POLY         = 4,
-    OBJ_CIRCLE       = 5,
-    OBJ_LINE         = 6,
-    OBJ_STROKE_TEXT  = 7,
-    OBJ_SMD_PAD      = 8,
+    OBJ_POLY = 4,
+    OBJ_CIRCLE = 5,
+    OBJ_LINE = 6,
+    OBJ_STROKE_TEXT = 7,
+    OBJ_SMD_PAD = 8,
 };
 
 enum LAYER_ID
 {
-    LAYER_C1 = 1,   // top copper
-    LAYER_S1 = 2,   // top silkscreen
-    LAYER_C2 = 3,   // bottom copper
-    LAYER_S2 = 4,   // bottom silkscreen
-    LAYER_I1 = 5,   // inner layer 1
-    LAYER_I2 = 6,   // inner layer 2
-    LAYER_O  = 7,   // board outline
+    LAYER_C1 = 1, // top copper
+    LAYER_S1 = 2, // top silkscreen
+    LAYER_C2 = 3, // bottom copper
+    LAYER_S2 = 4, // bottom silkscreen
+    LAYER_I1 = 5, // inner layer 1
+    LAYER_I2 = 6, // inner layer 2
+    LAYER_O = 7,  // board outline
 };
 
 enum THT_SHAPE
 {
     THT_SHAPE_CIRCLE = 1,
-    THT_SHAPE_OCT    = 2,
+    THT_SHAPE_OCT = 2,
     THT_SHAPE_SQUARE = 3,
 
     THT_SHAPE_H_ROUND = 4,
@@ -104,53 +104,53 @@ struct COMPONENT_DATA
 
 struct OBJECT
 {
-    uint8_t                type = 0;           // OBJECT_TYPE enum value
-    float                  x = 0;
-    float                  y = 0;
-    float                  outer = 0;          // THT/circle outer radius, SMD half-width, text height
-    float                  inner = 0;          // THT drill radius, SMD half-height, text stroke width
-    int32_t                line_width = 0;     // line/poly stroke width, circle end_angle
-    uint8_t                layer = 0;          // LAYER_ID enum value
-    uint8_t                tht_shape = 0;      // THT_SHAPE for pads, 1=component-ref for text
-    uint16_t               component_id = 0;
-    int32_t                start_angle = 0;    // circle start angle, pad thermal style bytes
-    uint8_t                filled = 0;         // nonzero = filled polygon
-    int32_t                clearance = 0;      // ground plane clearance
-    uint8_t                mirror_v = 0;
-    uint8_t                mirror_h = 0;       // or thermal relief spoke enable
-    uint8_t                keepout = 0;        // nonzero = ground plane exclusion area
-    int32_t                rotation = 0;       // rotation in degree units
-    uint8_t                plated = 0;         // 0 = NPTH, nonzero = plated
-    uint8_t                soldermask = 0;     // 0 = no mask opening (tented)
+    uint8_t  type = 0; // OBJECT_TYPE enum value
+    float    x = 0;
+    float    y = 0;
+    float    outer = 0;      // THT/circle outer radius, SMD half-width, text height
+    float    inner = 0;      // THT drill radius, SMD half-height, text stroke width
+    int32_t  line_width = 0; // line/poly stroke width, circle end_angle
+    uint8_t  layer = 0;      // LAYER_ID enum value
+    uint8_t  tht_shape = 0;  // THT_SHAPE for pads, 1=component-ref for text
+    uint16_t component_id = 0;
+    int32_t  start_angle = 0; // circle start angle, pad thermal style bytes
+    uint8_t  filled = 0;      // nonzero = filled polygon
+    int32_t  clearance = 0;   // ground plane clearance
+    uint8_t  mirror_v = 0;
+    uint8_t  mirror_h = 0;   // or thermal relief spoke enable
+    uint8_t  keepout = 0;    // nonzero = ground plane exclusion area
+    int32_t  rotation = 0;   // rotation in degree units
+    uint8_t  plated = 0;     // 0 = NPTH, nonzero = plated
+    uint8_t  soldermask = 0; // 0 = no mask opening (tented)
 
-    std::string            text;
-    std::string            identifier;
-    std::vector<uint32_t>  groups;
-    std::vector<POINT>     points;
-    std::vector<OBJECT>    text_children;
-    COMPONENT_DATA         component;
+    std::string           text;
+    std::string           identifier;
+    std::vector<uint32_t> groups;
+    std::vector<POINT>    points;
+    std::vector<OBJECT>   text_children;
+    COMPONENT_DATA        component;
 };
 
 struct BOARD_DATA
 {
-    std::string            name;
-    uint32_t               size_x = 0;     // 1/10000 mm
-    uint32_t               size_y = 0;     // 1/10000 mm
-    int32_t                center_x = 0;   // 1/10000 mm
-    int32_t                center_y = 0;   // 1/10000 mm
-    uint8_t                ground_plane[7] = {};
-    uint8_t                is_multilayer = 0;
-    std::vector<OBJECT>    objects;
+    std::string         name;
+    uint32_t            size_x = 0;   // 1/10000 mm
+    uint32_t            size_y = 0;   // 1/10000 mm
+    int32_t             center_x = 0; // 1/10000 mm
+    int32_t             center_y = 0; // 1/10000 mm
+    uint8_t             ground_plane[7] = {};
+    uint8_t             is_multilayer = 0;
+    std::vector<OBJECT> objects;
 };
 
 struct FILE_DATA
 {
-    uint8_t                version = 0;
+    uint8_t                 version = 0;
     std::vector<BOARD_DATA> boards;
-    std::string            project_name;
-    std::string            project_author;
-    std::string            project_company;
-    std::string            project_comment;
+    std::string             project_name;
+    std::string             project_author;
+    std::string             project_company;
+    std::string             project_comment;
 };
 
 } // namespace SPRINT_LAYOUT
@@ -210,7 +210,7 @@ private:
     VECTOR2I     sprintToKicadPos( float aX, float aY ) const;
     wxString     convertString( const std::string& aStr ) const;
 
-    bool          layerHasGroundPlane( PCB_LAYER_ID aLayer, const uint8_t aGroundPlane[7] ) const;
+    bool layerHasGroundPlane( PCB_LAYER_ID aLayer, const uint8_t aGroundPlane[7] ) const;
 
     NETINFO_ITEM* resolveItemNet( BOARD* aBoard, const SPRINT_LAYOUT::OBJECT& aObj, PCB_LAYER_ID aLayer,
                                   const uint8_t aGroundPlane[7], NETINFO_ITEM* aGndPlaneNet ) const;
@@ -245,12 +245,12 @@ private:
 
     void resolveGroups( BOARD_ITEM_CONTAINER* aContainer, std::map<uint32_t, std::set<BOARD_ITEM*>>& aGidToItems );
 
-    SPRINT_LAYOUT::FILE_DATA    m_fileData;
-    const uint8_t*              m_pos = nullptr;
-    const uint8_t*              m_start = nullptr;
-    const uint8_t*              m_end = nullptr;
-    std::vector<uint8_t>        m_buffer;
-    bool                        m_parsingMacro = false;
+    SPRINT_LAYOUT::FILE_DATA m_fileData;
+    const uint8_t*           m_pos = nullptr;
+    const uint8_t*           m_start = nullptr;
+    const uint8_t*           m_end = nullptr;
+    std::vector<uint8_t>     m_buffer;
+    bool                     m_parsingMacro = false;
 };
 
 #endif // SPRINT_LAYOUT_PARSER_H_

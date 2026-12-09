@@ -49,8 +49,8 @@ public:
      * @param aOutLightColor the color of this light
      * @param aOutDistance the distance from the point to the light
      */
-    virtual void GetLightParameters( const SFVEC3F& aHitPoint, SFVEC3F& aOutVectorToLight,
-                                     SFVEC3F& aOutLightColor, float& aOutDistance ) const = 0;
+    virtual void GetLightParameters( const SFVEC3F& aHitPoint, SFVEC3F& aOutVectorToLight, SFVEC3F& aOutLightColor,
+                                     float& aOutDistance ) const = 0;
 
     void SetCastShadows( bool aCastShadow ) { m_castShadow = aCastShadow; }
     bool GetCastShadows() const { return m_castShadow; }
@@ -68,26 +68,25 @@ class POINT_LIGHT : public LIGHT
 public:
     POINT_LIGHT( const SFVEC3F& aPos, const SFVEC3F& aColor )
     {
-        m_position     = aPos;
-        m_color        = aColor;
+        m_position = aPos;
+        m_color = aColor;
         m_att_constant = 0.9f;
-        m_att_linear   = 0.0005f;
-        m_att_exp      = 0.001f;
-        m_castShadow   = true;
+        m_att_linear = 0.0005f;
+        m_att_exp = 0.001f;
+        m_castShadow = true;
     }
 
     // Imported functions from LIGHT
-    void GetLightParameters( const SFVEC3F& aHitPoint, SFVEC3F& aOutVectorToLight,
-                             SFVEC3F& aOutLightColor, float& aOutDistance ) const override
+    void GetLightParameters( const SFVEC3F& aHitPoint, SFVEC3F& aOutVectorToLight, SFVEC3F& aOutLightColor,
+                             float& aOutDistance ) const override
     {
         const SFVEC3F vectorLight = m_position - aHitPoint;
 
         aOutDistance = glm::length( vectorLight );
         aOutVectorToLight = vectorLight / aOutDistance; // normalize
 
-        const float att = 1.0f / ( m_att_constant +
-                                   m_att_linear   * aOutDistance +
-                                   m_att_exp      * aOutDistance * aOutDistance );
+        const float att =
+                1.0f / ( m_att_constant + m_att_linear * aOutDistance + m_att_exp * aOutDistance * aOutDistance );
 
         if( att <= 0.0f )
             aOutLightColor = SFVEC3F( 0.0f, 0.0f, 0.0f );
@@ -99,9 +98,9 @@ private:
     SFVEC3F m_position;
     SFVEC3F m_color;
 
-    float   m_att_constant;
-    float   m_att_linear;
-    float   m_att_exp;
+    float m_att_constant;
+    float m_att_linear;
+    float m_att_exp;
 };
 
 
@@ -115,8 +114,8 @@ public:
     {
         // Invert light direction and make sure it is normalized
         m_inv_direction = glm::normalize( -aDir );
-        m_color         = aColor;
-        m_castShadow    = true; // Set as default to cast shadows
+        m_color = aColor;
+        m_castShadow = true; // Set as default to cast shadows
     }
 
     /**
@@ -127,17 +126,17 @@ public:
     void SetDirection( const SFVEC3F& aDir ) { m_inv_direction = -aDir; }
 
     // Imported functions from LIGHT
-    void GetLightParameters( const SFVEC3F& /* aHitPoint */, SFVEC3F& aOutVectorToLight,
-                             SFVEC3F& aOutLightColor, float& aOutDistance ) const override
+    void GetLightParameters( const SFVEC3F& /* aHitPoint */, SFVEC3F& aOutVectorToLight, SFVEC3F& aOutLightColor,
+                             float& aOutDistance ) const override
     {
         aOutVectorToLight = m_inv_direction;
-        aOutDistance      = std::numeric_limits<float>::infinity();
-        aOutLightColor    = m_color;
+        aOutDistance = std::numeric_limits<float>::infinity();
+        aOutLightColor = m_color;
     }
 
 private:
-    SFVEC3F m_inv_direction;        ///< opposite direction of the light
-    SFVEC3F m_color;                ///< light color
+    SFVEC3F m_inv_direction; ///< opposite direction of the light
+    SFVEC3F m_color;         ///< light color
 };
 
 

@@ -39,13 +39,12 @@
 // Re-throw a child-node parse failure with the enclosing element added to the message. The
 // leaf error only names the offending node type (e.g. "PT"), which is ambiguous in a large
 // archive; prefixing the specific child and its parent section locates the failure.
-[[noreturn]] static void reThrowWithParentContext( const IO_ERROR& aError, XNODE* aChildNode,
-                                                   XNODE* aParentNode )
+[[noreturn]] static void reThrowWithParentContext( const IO_ERROR& aError, XNODE* aChildNode, XNODE* aParentNode )
 {
     // TRANSLATORS: %s are, in order, the underlying error message, the child XML node name,
     // and the enclosing (parent) XML node name.
-    THROW_IO_ERROR( wxString::Format( _( "%s (whilst parsing '%s' in '%s')" ), aError.Problem(),
-                                      aChildNode->GetName(), aParentNode->GetName() ) );
+    THROW_IO_ERROR( wxString::Format( _( "%s (whilst parsing '%s' in '%s')" ), aError.Problem(), aChildNode->GetName(),
+                                      aParentNode->GetName() ) );
 }
 
 
@@ -53,29 +52,29 @@
 const double CADSTAR_ARCHIVE_PARSER::TXT_HEIGHT_RATIO = ( 24.0 - 5.0 ) / 24.0;
 
 // Cadstar fields and their KiCad equivalent
-const std::map<CADSTAR_ARCHIVE_PARSER::TEXT_FIELD_NAME, wxString>
-        CADSTAR_ARCHIVE_PARSER::CADSTAR_TO_KICAD_FIELDS =
-                {   { TEXT_FIELD_NAME::DESIGN_TITLE, wxT( "DESIGN_TITLE" ) },
-                    { TEXT_FIELD_NAME::SHORT_JOBNAME, wxT( "SHORT_JOBNAME" ) },
-                    { TEXT_FIELD_NAME::LONG_JOBNAME, wxT( "LONG_JOBNAME" ) },
-                    { TEXT_FIELD_NAME::NUM_OF_SHEETS, wxT( "##" ) },
-                    { TEXT_FIELD_NAME::SHEET_NUMBER, wxT( "#" ) },
-                    { TEXT_FIELD_NAME::SHEET_NAME, wxT( "SHEETNAME" ) },
-                    { TEXT_FIELD_NAME::VARIANT_NAME, wxT( "VARIANT_NAME" ) },
-                    { TEXT_FIELD_NAME::VARIANT_DESCRIPTION, wxT( "VARIANT_DESCRIPTION" ) },
-                    { TEXT_FIELD_NAME::REG_USER, wxT( "REG_USER" ) },
-                    { TEXT_FIELD_NAME::COMPANY_NAME, wxT( "COMPANY_NAME" ) },
-                    { TEXT_FIELD_NAME::CURRENT_USER, wxT( "CURRENT_USER" ) },
-                    { TEXT_FIELD_NAME::DATE, wxT( "DATE" ) },
-                    { TEXT_FIELD_NAME::TIME, wxT( "TIME" ) },
-                    { TEXT_FIELD_NAME::MACHINE_NAME, wxT( "MACHINE_NAME" ) } };
+const std::map<CADSTAR_ARCHIVE_PARSER::TEXT_FIELD_NAME, wxString> CADSTAR_ARCHIVE_PARSER::CADSTAR_TO_KICAD_FIELDS = {
+    { TEXT_FIELD_NAME::DESIGN_TITLE, wxT( "DESIGN_TITLE" ) },
+    { TEXT_FIELD_NAME::SHORT_JOBNAME, wxT( "SHORT_JOBNAME" ) },
+    { TEXT_FIELD_NAME::LONG_JOBNAME, wxT( "LONG_JOBNAME" ) },
+    { TEXT_FIELD_NAME::NUM_OF_SHEETS, wxT( "##" ) },
+    { TEXT_FIELD_NAME::SHEET_NUMBER, wxT( "#" ) },
+    { TEXT_FIELD_NAME::SHEET_NAME, wxT( "SHEETNAME" ) },
+    { TEXT_FIELD_NAME::VARIANT_NAME, wxT( "VARIANT_NAME" ) },
+    { TEXT_FIELD_NAME::VARIANT_DESCRIPTION, wxT( "VARIANT_DESCRIPTION" ) },
+    { TEXT_FIELD_NAME::REG_USER, wxT( "REG_USER" ) },
+    { TEXT_FIELD_NAME::COMPANY_NAME, wxT( "COMPANY_NAME" ) },
+    { TEXT_FIELD_NAME::CURRENT_USER, wxT( "CURRENT_USER" ) },
+    { TEXT_FIELD_NAME::DATE, wxT( "DATE" ) },
+    { TEXT_FIELD_NAME::TIME, wxT( "TIME" ) },
+    { TEXT_FIELD_NAME::MACHINE_NAME, wxT( "MACHINE_NAME" ) }
+};
 
 
 void CADSTAR_ARCHIVE_PARSER::FORMAT::Parse( XNODE* aNode, PARSER_CONTEXT* aContext [[maybe_unused]] )
 {
     wxASSERT( aNode->GetName() == wxT( "FORMAT" ) );
 
-    Type    = GetXmlAttributeIDString( aNode, 0 );
+    Type = GetXmlAttributeIDString( aNode, 0 );
     SomeInt = GetXmlAttributeIDLong( aNode, 1 );
     Version = GetXmlAttributeIDLong( aNode, 2 );
 }
@@ -85,12 +84,10 @@ void CADSTAR_ARCHIVE_PARSER::TIMESTAMP::Parse( XNODE* aNode, PARSER_CONTEXT* aCo
 {
     wxASSERT( aNode->GetName() == wxT( "TIMESTAMP" ) );
 
-    if( !GetXmlAttributeIDString( aNode, 0 ).ToLong( &Year )
-            || !GetXmlAttributeIDString( aNode, 1 ).ToLong( &Month )
-            || !GetXmlAttributeIDString( aNode, 2 ).ToLong( &Day )
-            || !GetXmlAttributeIDString( aNode, 3 ).ToLong( &Hour )
-            || !GetXmlAttributeIDString( aNode, 4 ).ToLong( &Minute )
-            || !GetXmlAttributeIDString( aNode, 5 ).ToLong( &Second ) )
+    if( !GetXmlAttributeIDString( aNode, 0 ).ToLong( &Year ) || !GetXmlAttributeIDString( aNode, 1 ).ToLong( &Month )
+        || !GetXmlAttributeIDString( aNode, 2 ).ToLong( &Day ) || !GetXmlAttributeIDString( aNode, 3 ).ToLong( &Hour )
+        || !GetXmlAttributeIDString( aNode, 4 ).ToLong( &Minute )
+        || !GetXmlAttributeIDString( aNode, 5 ).ToLong( &Second ) )
     {
         THROW_PARSING_IO_ERROR( wxT( "TIMESTAMP" ), wxString::Format( "HEADER" ) );
     }
@@ -127,10 +124,9 @@ void CADSTAR_ARCHIVE_PARSER::HEADER::Parse( XNODE* aNode, PARSER_CONTEXT* aConte
         {
             XNODE* subNode = cNode->GetChildren();
 
-            if( subNode
-                    && subNode->GetName() == wxT( "METRIC" )
-                    && GetXmlAttributeIDString( subNode, 0 ) == wxT( "HUNDREDTH" )
-                    && GetXmlAttributeIDString( subNode, 1 ) == wxT( "MICRON" ) )
+            if( subNode && subNode->GetName() == wxT( "METRIC" )
+                && GetXmlAttributeIDString( subNode, 0 ) == wxT( "HUNDREDTH" )
+                && GetXmlAttributeIDString( subNode, 1 ) == wxT( "MICRON" ) )
             {
                 Resolution = RESOLUTION::HUNDREDTH_MICRON;
             }
@@ -163,13 +159,13 @@ void CADSTAR_ARCHIVE_PARSER::VARIANT::Parse( XNODE* aNode, PARSER_CONTEXT* aCont
 
     if( aNode->GetName() == wxT( "VMASTER" ) )
     {
-        Name        = GetXmlAttributeIDString( aNode, 1 );
+        Name = GetXmlAttributeIDString( aNode, 1 );
         Description = GetXmlAttributeIDString( aNode, 2 );
     }
     else
     {
-        ParentID    = GetXmlAttributeIDString( aNode, 1 );
-        Name        = GetXmlAttributeIDString( aNode, 2 );
+        ParentID = GetXmlAttributeIDString( aNode, 1 );
+        Name = GetXmlAttributeIDString( aNode, 2 );
         Description = GetXmlAttributeIDString( aNode, 3 );
     }
 }
@@ -201,7 +197,7 @@ void CADSTAR_ARCHIVE_PARSER::LINECODE::Parse( XNODE* aNode, PARSER_CONTEXT* aCon
 {
     wxASSERT( aNode->GetName() == wxT( "LINECODE" ) );
 
-    ID   = GetXmlAttributeIDString( aNode, 0 );
+    ID = GetXmlAttributeIDString( aNode, 0 );
     Name = GetXmlAttributeIDString( aNode, 1 );
 
     if( !GetXmlAttributeIDString( aNode, 2 ).ToLong( &Width ) )
@@ -246,7 +242,7 @@ void CADSTAR_ARCHIVE_PARSER::HATCH::Parse( XNODE* aNode, PARSER_CONTEXT* aContex
 {
     wxASSERT( aNode->GetName() == wxT( "HATCH" ) );
 
-    Step      = GetXmlAttributeIDLong( aNode, 0 );
+    Step = GetXmlAttributeIDLong( aNode, 0 );
     LineWidth = GetXmlAttributeIDLong( aNode, 2 );
 
     XNODE* cNode = aNode->GetChildren();
@@ -262,10 +258,10 @@ void CADSTAR_ARCHIVE_PARSER::HATCHCODE::Parse( XNODE* aNode, PARSER_CONTEXT* aCo
 {
     wxASSERT( aNode->GetName() == wxT( "HATCHCODE" ) );
 
-    ID   = GetXmlAttributeIDString( aNode, 0 );
+    ID = GetXmlAttributeIDString( aNode, 0 );
     Name = GetXmlAttributeIDString( aNode, 1 );
 
-    XNODE*   cNode    = aNode->GetChildren();
+    XNODE*   cNode = aNode->GetChildren();
     wxString location = wxString::Format( "HATCHCODE -> %s", Name );
 
     for( ; cNode; cNode = cNode->GetNext() )
@@ -287,7 +283,7 @@ void CADSTAR_ARCHIVE_PARSER::FONT::Parse( XNODE* aNode, PARSER_CONTEXT* aContext
 {
     wxASSERT( aNode->GetName() == wxT( "FONT" ) );
 
-    Name      = GetXmlAttributeIDString( aNode, 0 );
+    Name = GetXmlAttributeIDString( aNode, 0 );
     Modifier1 = GetXmlAttributeIDLong( aNode, 1 );
     Modifier2 = GetXmlAttributeIDLong( aNode, 2 );
 
@@ -311,12 +307,12 @@ void CADSTAR_ARCHIVE_PARSER::TEXTCODE::Parse( XNODE* aNode, PARSER_CONTEXT* aCon
 {
     wxASSERT( aNode->GetName() == wxT( "TEXTCODE" ) );
 
-    ID   = GetXmlAttributeIDString( aNode, 0 );
+    ID = GetXmlAttributeIDString( aNode, 0 );
     Name = GetXmlAttributeIDString( aNode, 1 );
 
     LineWidth = GetXmlAttributeIDLong( aNode, 2 );
-    Height    = GetXmlAttributeIDLong( aNode, 3 );
-    Width     = GetXmlAttributeIDLong( aNode, 4 );
+    Height = GetXmlAttributeIDLong( aNode, 3 );
+    Width = GetXmlAttributeIDLong( aNode, 4 );
 
     XNODE* cNode = aNode->GetChildren();
 
@@ -334,7 +330,7 @@ void CADSTAR_ARCHIVE_PARSER::ROUTEREASSIGN::Parse( XNODE* aNode, PARSER_CONTEXT*
 {
     wxASSERT( aNode->GetName() == wxT( "ROUTEREASSIGN" ) );
 
-    LayerID      = GetXmlAttributeIDString( aNode, 0 );
+    LayerID = GetXmlAttributeIDString( aNode, 0 );
     OptimalWidth = GetXmlAttributeIDLong( aNode, 1, false );
 
     XNODE* cNode = aNode->GetChildren();
@@ -361,8 +357,8 @@ void CADSTAR_ARCHIVE_PARSER::ROUTECODE::Parse( XNODE* aNode, PARSER_CONTEXT* aCo
 {
     wxASSERT( aNode->GetName() == wxT( "ROUTECODE" ) );
 
-    ID           = GetXmlAttributeIDString( aNode, 0 );
-    Name         = GetXmlAttributeIDString( aNode, 1 );
+    ID = GetXmlAttributeIDString( aNode, 0 );
+    Name = GetXmlAttributeIDString( aNode, 1 );
     OptimalWidth = GetXmlAttributeIDLong( aNode, 2, false );
 
     XNODE* cNode = aNode->GetChildren();
@@ -412,11 +408,10 @@ void CADSTAR_ARCHIVE_PARSER::EVALUE::Parse( XNODE* aNode, PARSER_CONTEXT* aConte
     wxASSERT( aNode->GetName() == wxT( "E" ) );
 
     if( ( !GetXmlAttributeIDString( aNode, 0 ).ToLong( &Base ) )
-            || ( !GetXmlAttributeIDString( aNode, 1 ).ToLong( &Exponent ) ) )
+        || ( !GetXmlAttributeIDString( aNode, 1 ).ToLong( &Exponent ) ) )
     {
-        THROW_PARSING_IO_ERROR( wxT( "Base and Exponent" ),
-                                wxString::Format( "%s->%s", aNode->GetParent()->GetName(),
-                                                  aNode->GetParent()->GetName() ) );
+        THROW_PARSING_IO_ERROR( wxT( "Base and Exponent" ), wxString::Format( "%s->%s", aNode->GetParent()->GetName(),
+                                                                              aNode->GetParent()->GetName() ) );
     }
 }
 
@@ -444,7 +439,7 @@ bool CADSTAR_ARCHIVE_PARSER::VERTEX::IsVertex( XNODE* aNode )
     wxString aNodeName = aNode->GetName();
 
     if( aNodeName == wxT( "PT" ) || aNodeName == wxT( "ACWARC" ) || aNodeName == wxT( "CWARC" )
-            || aNodeName == wxT( "CWSEMI" ) || aNodeName == wxT( "ACWSEMI" ) )
+        || aNodeName == wxT( "CWSEMI" ) || aNodeName == wxT( "ACWSEMI" ) )
     {
         return true;
     }
@@ -463,7 +458,7 @@ void CADSTAR_ARCHIVE_PARSER::VERTEX::Parse( XNODE* aNode, PARSER_CONTEXT* aConte
 
     if( aNodeName == wxT( "PT" ) )
     {
-        Type     = VERTEX_TYPE::VT_POINT;
+        Type = VERTEX_TYPE::VT_POINT;
         Center.x = UNDEFINED_VALUE;
         Center.y = UNDEFINED_VALUE;
         End.Parse( aNode, aContext );
@@ -478,7 +473,7 @@ void CADSTAR_ARCHIVE_PARSER::VERTEX::Parse( XNODE* aNode, PARSER_CONTEXT* aConte
         std::vector<POINT> pts = ParseAllChildPoints( aNode, aContext, true, 2 );
 
         Center = pts[0];
-        End    = pts[1];
+        End = pts[1];
     }
     else if( aNodeName == wxT( "ACWSEMI" ) || aNodeName == wxT( "CWSEMI" ) )
     {
@@ -501,9 +496,9 @@ void CADSTAR_ARCHIVE_PARSER::VERTEX::Parse( XNODE* aNode, PARSER_CONTEXT* aConte
 }
 
 
-void CADSTAR_ARCHIVE_PARSER::VERTEX::AppendToChain( SHAPE_LINE_CHAIN* aChainToAppendTo,
-        const std::function<VECTOR2I( const VECTOR2I& )> aCadstarToKicadPointCallback,
-        int aAccuracy ) const
+void CADSTAR_ARCHIVE_PARSER::VERTEX::AppendToChain(
+        SHAPE_LINE_CHAIN*                                aChainToAppendTo,
+        const std::function<VECTOR2I( const VECTOR2I& )> aCadstarToKicadPointCallback, int aAccuracy ) const
 {
     if( Type == VERTEX_TYPE::VT_POINT )
     {
@@ -511,20 +506,17 @@ void CADSTAR_ARCHIVE_PARSER::VERTEX::AppendToChain( SHAPE_LINE_CHAIN* aChainToAp
         return;
     }
 
-    wxCHECK_MSG( aChainToAppendTo->PointCount() > 0, /*void*/,
-                 "Can't append an arc to vertex to an empty chain" );
+    wxCHECK_MSG( aChainToAppendTo->PointCount() > 0, /*void*/, "Can't append an arc to vertex to an empty chain" );
 
-    aChainToAppendTo->Append( BuildArc( aChainToAppendTo->GetPoint( -1 ),
-                                        aCadstarToKicadPointCallback ),
-                              aAccuracy );
+    aChainToAppendTo->Append( BuildArc( aChainToAppendTo->GetPoint( -1 ), aCadstarToKicadPointCallback ), aAccuracy );
 }
 
 
-SHAPE_ARC CADSTAR_ARCHIVE_PARSER::VERTEX::BuildArc( const VECTOR2I& aPrevPoint,
+SHAPE_ARC CADSTAR_ARCHIVE_PARSER::VERTEX::BuildArc(
+        const VECTOR2I&                                  aPrevPoint,
         const std::function<VECTOR2I( const VECTOR2I& )> aCadstarToKicadPointCallback ) const
 {
-    wxCHECK_MSG( Type != VERTEX_TYPE::VT_POINT, SHAPE_ARC(),
-                 "Can't build an arc for a straight segment!" );
+    wxCHECK_MSG( Type != VERTEX_TYPE::VT_POINT, SHAPE_ARC(), "Can't build an arc for a straight segment!" );
 
     VECTOR2I startPoint = aPrevPoint;
     VECTOR2I endPoint = aCadstarToKicadPointCallback( End );
@@ -535,12 +527,10 @@ SHAPE_ARC CADSTAR_ARCHIVE_PARSER::VERTEX::BuildArc( const VECTOR2I& aPrevPoint,
     else
         centerPoint = aCadstarToKicadPointCallback( Center );
 
-    bool clockwise = Type == VERTEX_TYPE::CLOCKWISE_ARC
-                  || Type == VERTEX_TYPE::CLOCKWISE_SEMICIRCLE;
+    bool clockwise = Type == VERTEX_TYPE::CLOCKWISE_ARC || Type == VERTEX_TYPE::CLOCKWISE_SEMICIRCLE;
 
     // A bit of a hack to figure out if we need to invert clockwise due to the transform
-    VECTOR2I transform = aCadstarToKicadPointCallback( { 500, 500 } )
-                       - aCadstarToKicadPointCallback( { 0, 0 } );
+    VECTOR2I transform = aCadstarToKicadPointCallback( { 500, 500 } ) - aCadstarToKicadPointCallback( { 0, 0 } );
 
     if( ( transform.x > 0 && transform.y < 0 ) || ( transform.x < 0 && transform.y > 0 ) )
         clockwise = !clockwise;
@@ -563,8 +553,8 @@ bool CADSTAR_ARCHIVE_PARSER::SHAPE::IsShape( XNODE* aNode )
 {
     wxString aNodeName = aNode->GetName();
 
-    if( aNodeName == wxT( "OPENSHAPE" ) || aNodeName == wxT( "OUTLINE" )
-            || aNodeName == wxT( "SOLID" ) || aNodeName == wxT( "HATCHED" ) )
+    if( aNodeName == wxT( "OPENSHAPE" ) || aNodeName == wxT( "OUTLINE" ) || aNodeName == wxT( "SOLID" )
+        || aNodeName == wxT( "HATCHED" ) )
     {
         return true;
     }
@@ -583,30 +573,30 @@ void CADSTAR_ARCHIVE_PARSER::SHAPE::Parse( XNODE* aNode, PARSER_CONTEXT* aContex
 
     if( aNodeName == wxT( "OPENSHAPE" ) )
     {
-        Type     = SHAPE_TYPE::OPENSHAPE;
+        Type = SHAPE_TYPE::OPENSHAPE;
         Vertices = ParseAllChildVertices( aNode, aContext, true );
         Cutouts.clear();
         HatchCodeID = wxEmptyString;
     }
     else if( aNodeName == wxT( "OUTLINE" ) )
     {
-        Type        = SHAPE_TYPE::OUTLINE;
-        Vertices    = ParseAllChildVertices( aNode, aContext, false );
-        Cutouts     = ParseAllChildCutouts( aNode, aContext, false );
+        Type = SHAPE_TYPE::OUTLINE;
+        Vertices = ParseAllChildVertices( aNode, aContext, false );
+        Cutouts = ParseAllChildCutouts( aNode, aContext, false );
         HatchCodeID = wxEmptyString;
     }
     else if( aNodeName == wxT( "SOLID" ) )
     {
-        Type        = SHAPE_TYPE::SOLID;
-        Vertices    = ParseAllChildVertices( aNode, aContext, false );
-        Cutouts     = ParseAllChildCutouts( aNode, aContext, false );
+        Type = SHAPE_TYPE::SOLID;
+        Vertices = ParseAllChildVertices( aNode, aContext, false );
+        Cutouts = ParseAllChildCutouts( aNode, aContext, false );
         HatchCodeID = wxEmptyString;
     }
     else if( aNodeName == wxT( "HATCHED" ) )
     {
-        Type        = SHAPE_TYPE::HATCHED;
-        Vertices    = ParseAllChildVertices( aNode, aContext, false );
-        Cutouts     = ParseAllChildCutouts( aNode, aContext, false );
+        Type = SHAPE_TYPE::HATCHED;
+        Vertices = ParseAllChildVertices( aNode, aContext, false );
+        Cutouts = ParseAllChildCutouts( aNode, aContext, false );
         HatchCodeID = GetXmlAttributeIDString( aNode, 0 );
     }
     else
@@ -616,8 +606,7 @@ void CADSTAR_ARCHIVE_PARSER::SHAPE::Parse( XNODE* aNode, PARSER_CONTEXT* aContex
 }
 
 SHAPE_LINE_CHAIN CADSTAR_ARCHIVE_PARSER::SHAPE::OutlineAsChain(
-        const std::function<VECTOR2I( const VECTOR2I& )> aCadstarToKicadPointCallback,
-        int aMaxError  ) const
+        const std::function<VECTOR2I( const VECTOR2I& )> aCadstarToKicadPointCallback, int aMaxError ) const
 {
     SHAPE_LINE_CHAIN outline;
 
@@ -640,8 +629,7 @@ SHAPE_LINE_CHAIN CADSTAR_ARCHIVE_PARSER::SHAPE::OutlineAsChain(
 
 
 SHAPE_POLY_SET CADSTAR_ARCHIVE_PARSER::SHAPE::ConvertToPolySet(
-        const std::function<VECTOR2I( const VECTOR2I& )> aCadstarToKicadPointCallback,
-        int aMaxError ) const
+        const std::function<VECTOR2I( const VECTOR2I& )> aCadstarToKicadPointCallback, int aMaxError ) const
 {
     SHAPE_POLY_SET polyset;
 
@@ -743,7 +731,7 @@ void CADSTAR_ARCHIVE_PARSER::GRID::Parse( XNODE* aNode, PARSER_CONTEXT* aContext
     else
         wxASSERT_MSG( true, wxT( "Unknown Grid Type" ) );
 
-    Name   = GetXmlAttributeIDString( aNode, 0 );
+    Name = GetXmlAttributeIDString( aNode, 0 );
     Param1 = GetXmlAttributeIDLong( aNode, 1 );
     Param2 = GetXmlAttributeIDLong( aNode, 2 );
 }
@@ -836,7 +824,7 @@ bool CADSTAR_ARCHIVE_PARSER::SETTINGS::ParseSubNode( XNODE* aChildNode, PARSER_C
     else if( cNodeName == wxT( "DESIGNAREA" ) )
     {
         std::vector<POINT> pts = ParseAllChildPoints( aChildNode, aContext, true, 2 );
-        DesignArea             = std::make_pair( pts[0], pts[1] );
+        DesignArea = std::make_pair( pts[0], pts[1] );
     }
     else if( cNodeName == wxT( "DESIGNREF" ) )
     {
@@ -881,31 +869,29 @@ void CADSTAR_ARCHIVE_PARSER::SETTINGS::Parse( XNODE* aNode, PARSER_CONTEXT* aCon
 }
 
 
-wxString CADSTAR_ARCHIVE_PARSER::ParseTextFields( const wxString& aTextString,
-                                                  PARSER_CONTEXT* aContext )
+wxString CADSTAR_ARCHIVE_PARSER::ParseTextFields( const wxString& aTextString, PARSER_CONTEXT* aContext )
 {
-    static const std::map<TEXT_FIELD_NAME, wxString> txtTokens =
-    {
-        { TEXT_FIELD_NAME::DESIGN_TITLE,        wxT( "DESIGN TITLE" ) },
-        { TEXT_FIELD_NAME::SHORT_JOBNAME,       wxT( "SHORT_JOBNAME" ) },
-        { TEXT_FIELD_NAME::LONG_JOBNAME,        wxT( "LONG_JOBNAME" ) },
-        { TEXT_FIELD_NAME::NUM_OF_SHEETS,       wxT( "NUM_OF_SHEETS" ) },
-        { TEXT_FIELD_NAME::SHEET_NUMBER,        wxT( "SHEET_NUMBER" ) },
-        { TEXT_FIELD_NAME::SHEET_NAME,          wxT( "SHEET_NAME" ) },
-        { TEXT_FIELD_NAME::VARIANT_NAME,        wxT( "VARIANT_NAME" ) },
+    static const std::map<TEXT_FIELD_NAME, wxString> txtTokens = {
+        { TEXT_FIELD_NAME::DESIGN_TITLE, wxT( "DESIGN TITLE" ) },
+        { TEXT_FIELD_NAME::SHORT_JOBNAME, wxT( "SHORT_JOBNAME" ) },
+        { TEXT_FIELD_NAME::LONG_JOBNAME, wxT( "LONG_JOBNAME" ) },
+        { TEXT_FIELD_NAME::NUM_OF_SHEETS, wxT( "NUM_OF_SHEETS" ) },
+        { TEXT_FIELD_NAME::SHEET_NUMBER, wxT( "SHEET_NUMBER" ) },
+        { TEXT_FIELD_NAME::SHEET_NAME, wxT( "SHEET_NAME" ) },
+        { TEXT_FIELD_NAME::VARIANT_NAME, wxT( "VARIANT_NAME" ) },
         { TEXT_FIELD_NAME::VARIANT_DESCRIPTION, wxT( "VARIANT_DESCRIPTION" ) },
-        { TEXT_FIELD_NAME::REG_USER,            wxT( "REG_USER" ) },
-        { TEXT_FIELD_NAME::COMPANY_NAME,        wxT( "COMPANY_NAME" ) },
-        { TEXT_FIELD_NAME::CURRENT_USER,        wxT( "CURRENT_USER" ) },
-        { TEXT_FIELD_NAME::DATE,                wxT( "DATE" ) },
-        { TEXT_FIELD_NAME::TIME,                wxT( "TIME" ) },
-        { TEXT_FIELD_NAME::MACHINE_NAME,        wxT( "MACHINE_NAME" ) },
-        { TEXT_FIELD_NAME::FROM_FILE,           wxT( "FROM_FILE" ) },
-        { TEXT_FIELD_NAME::DISTANCE,            wxT( "DISTANCE" ) },
-        { TEXT_FIELD_NAME::UNITS_SHORT,         wxT( "UNITS SHORT" ) },
-        { TEXT_FIELD_NAME::UNITS_ABBREV,        wxT( "UNITS ABBREV" ) },
-        { TEXT_FIELD_NAME::UNITS_FULL,          wxT( "UNITS FULL" ) },
-        { TEXT_FIELD_NAME::HYPERLINK,           wxT( "HYPERLINK" ) }
+        { TEXT_FIELD_NAME::REG_USER, wxT( "REG_USER" ) },
+        { TEXT_FIELD_NAME::COMPANY_NAME, wxT( "COMPANY_NAME" ) },
+        { TEXT_FIELD_NAME::CURRENT_USER, wxT( "CURRENT_USER" ) },
+        { TEXT_FIELD_NAME::DATE, wxT( "DATE" ) },
+        { TEXT_FIELD_NAME::TIME, wxT( "TIME" ) },
+        { TEXT_FIELD_NAME::MACHINE_NAME, wxT( "MACHINE_NAME" ) },
+        { TEXT_FIELD_NAME::FROM_FILE, wxT( "FROM_FILE" ) },
+        { TEXT_FIELD_NAME::DISTANCE, wxT( "DISTANCE" ) },
+        { TEXT_FIELD_NAME::UNITS_SHORT, wxT( "UNITS SHORT" ) },
+        { TEXT_FIELD_NAME::UNITS_ABBREV, wxT( "UNITS ABBREV" ) },
+        { TEXT_FIELD_NAME::UNITS_FULL, wxT( "UNITS FULL" ) },
+        { TEXT_FIELD_NAME::HYPERLINK, wxT( "HYPERLINK" ) }
     };
 
     wxString remainingStr = aTextString;
@@ -971,16 +957,14 @@ wxString CADSTAR_ARCHIVE_PARSER::ParseTextFields( const wxString& aTextString,
             wxASSERT_MSG( fieldValue.at( 0 ) == '"', "Expected '\"' as the first character" );
 
             size_t splitPos = fieldValue.find_first_of( '"', 1 );
-            address         = fieldValue.SubString( 1, splitPos - 1 );
+            address = fieldValue.SubString( 1, splitPos - 1 );
 
             if( foundField == TEXT_FIELD_NAME::HYPERLINK )
             {
                 // Assume the last two characters are "@>"
-                wxASSERT_MSG( remainingStr.EndsWith( wxT( "@>" ) ),
-                              "Expected '@>' at the end of a hyperlink" );
+                wxASSERT_MSG( remainingStr.EndsWith( wxT( "@>" ) ), "Expected '@>' at the end of a hyperlink" );
 
-                fieldValue = remainingStr.SubString( valueStart + splitPos + 1,
-                                                     remainingStr.Length() - 3 );
+                fieldValue = remainingStr.SubString( valueStart + splitPos + 1, remainingStr.Length() - 3 );
 
                 remainingStr = wxEmptyString;
             }
@@ -1004,8 +988,7 @@ wxString CADSTAR_ARCHIVE_PARSER::ParseTextFields( const wxString& aTextString,
         case TEXT_FIELD_NAME::TIME:
         case TEXT_FIELD_NAME::MACHINE_NAME:
 
-            if( aContext->TextFieldToValuesMap.find( foundField )
-                    != aContext->TextFieldToValuesMap.end() )
+            if( aContext->TextFieldToValuesMap.find( foundField ) != aContext->TextFieldToValuesMap.end() )
             {
                 aContext->InconsistentTextFields.insert( foundField );
             }
@@ -1038,10 +1021,8 @@ wxString CADSTAR_ARCHIVE_PARSER::ParseTextFields( const wxString& aTextString,
 
             int version = 1;
 
-            while(
-                aContext->FilenamesToTextMap.find( fieldName )
-                            != aContext->FilenamesToTextMap.end()
-                    && aContext->FilenamesToTextMap.at( fieldName ) != fieldValue )
+            while( aContext->FilenamesToTextMap.find( fieldName ) != aContext->FilenamesToTextMap.end()
+                   && aContext->FilenamesToTextMap.at( fieldName ) != fieldValue )
             {
                 fieldName = wxString::Format( fieldFmt, fn.GetName(), fn.GetExt() )
                             + wxString::Format( wxT( "_%d" ), version++ );
@@ -1059,9 +1040,7 @@ wxString CADSTAR_ARCHIVE_PARSER::ParseTextFields( const wxString& aTextString,
         }
         break;
 
-        case TEXT_FIELD_NAME::NONE:
-            wxFAIL_MSG( "We should have already covered this scenario above" );
-            break;
+        case TEXT_FIELD_NAME::NONE: wxFAIL_MSG( "We should have already covered this scenario above" ); break;
         }
 
 
@@ -1143,16 +1122,15 @@ CADSTAR_ARCHIVE_PARSER::READABILITY CADSTAR_ARCHIVE_PARSER::ParseReadability( XN
 }
 
 
-void CADSTAR_ARCHIVE_PARSER::ATTRIBUTE_LOCATION::ParseIdentifiers( XNODE* aNode,
+void CADSTAR_ARCHIVE_PARSER::ATTRIBUTE_LOCATION::ParseIdentifiers( XNODE*          aNode,
                                                                    PARSER_CONTEXT* aContext [[maybe_unused]] )
 {
     TextCodeID = GetXmlAttributeIDString( aNode, 0 );
-    LayerID    = GetXmlAttributeIDString( aNode, 1 );
+    LayerID = GetXmlAttributeIDString( aNode, 1 );
 }
 
 
-bool CADSTAR_ARCHIVE_PARSER::ATTRIBUTE_LOCATION::ParseSubNode( XNODE* aChildNode,
-                                                               PARSER_CONTEXT* aContext )
+bool CADSTAR_ARCHIVE_PARSER::ATTRIBUTE_LOCATION::ParseSubNode( XNODE* aChildNode, PARSER_CONTEXT* aContext )
 {
     wxString cNodeName = aChildNode->GetName();
 
@@ -1201,7 +1179,7 @@ void CADSTAR_ARCHIVE_PARSER::ATTRNAME::COLUMNORDER::Parse( XNODE* aNode, PARSER_
 {
     wxASSERT( aNode->GetName() == wxT( "COLUMNORDER" ) );
 
-    ID    = GetXmlAttributeIDLong( aNode, 0 );
+    ID = GetXmlAttributeIDLong( aNode, 0 );
     Order = GetXmlAttributeIDLong( aNode, 1 );
 
     CheckNoChildNodes( aNode );
@@ -1212,7 +1190,7 @@ void CADSTAR_ARCHIVE_PARSER::ATTRNAME::COLUMNWIDTH::Parse( XNODE* aNode, PARSER_
 {
     wxASSERT( aNode->GetName() == wxT( "COLUMNWIDTH" ) );
 
-    ID    = GetXmlAttributeIDLong( aNode, 0 );
+    ID = GetXmlAttributeIDLong( aNode, 0 );
     Width = GetXmlAttributeIDLong( aNode, 1 );
 
     CheckNoChildNodes( aNode );
@@ -1223,10 +1201,10 @@ void CADSTAR_ARCHIVE_PARSER::ATTRNAME::Parse( XNODE* aNode, PARSER_CONTEXT* aCon
 {
     wxASSERT( aNode->GetName() == wxT( "ATTRNAME" ) );
 
-    ID   = GetXmlAttributeIDString( aNode, 0 );
+    ID = GetXmlAttributeIDString( aNode, 0 );
     Name = GetXmlAttributeIDString( aNode, 1 );
 
-    XNODE*   cNode    = aNode->GetChildren();
+    XNODE*   cNode = aNode->GetChildren();
     wxString location = wxString::Format( "ATTRNAME -> %s", Name );
 
     for( ; cNode; cNode = cNode->GetNext() )
@@ -1326,7 +1304,7 @@ void CADSTAR_ARCHIVE_PARSER::ATTRIBUTE_VALUE::Parse( XNODE* aNode, PARSER_CONTEX
     wxASSERT( aNode->GetName() == wxT( "ATTR" ) );
 
     AttributeID = GetXmlAttributeIDString( aNode, 0 );
-    Value       = GetXmlAttributeIDString( aNode, 1 );
+    Value = GetXmlAttributeIDString( aNode, 1 );
 
     XNODE* cNode = aNode->GetChildren();
 
@@ -1353,37 +1331,37 @@ void CADSTAR_ARCHIVE_PARSER::TEXT_LOCATION::Parse( XNODE* aNode, PARSER_CONTEXT*
 {
     wxASSERT( aNode->GetName() == wxT( "TEXTLOC" ) );
 
-    wxString attributeStr     = GetXmlAttributeIDString( aNode, 0 );
+    wxString attributeStr = GetXmlAttributeIDString( aNode, 0 );
     bool     attributeIDisSet = false;
 
     if( attributeStr == wxT( "PART_NAME" ) )
     {
-        AttributeID      = PART_NAME_ATTRID;
+        AttributeID = PART_NAME_ATTRID;
         attributeIDisSet = true;
     }
     else if( attributeStr == wxT( "COMP_NAME" ) )
     {
-        AttributeID      = COMPONENT_NAME_ATTRID;
+        AttributeID = COMPONENT_NAME_ATTRID;
         attributeIDisSet = true;
     }
     else if( attributeStr == wxT( "COMP_NAME2" ) )
     {
-        AttributeID      = COMPONENT_NAME_2_ATTRID;
+        AttributeID = COMPONENT_NAME_2_ATTRID;
         attributeIDisSet = true;
     }
     else if( attributeStr == wxT( "SYMBOL_NAME" ) )
     {
-        AttributeID      = SYMBOL_NAME_ATTRID;
+        AttributeID = SYMBOL_NAME_ATTRID;
         attributeIDisSet = true;
     }
     else if( attributeStr == wxT( "LINK_ORIGIN" ) )
     {
-        AttributeID      = LINK_ORIGIN_ATTRID;
+        AttributeID = LINK_ORIGIN_ATTRID;
         attributeIDisSet = true;
     }
     else if( attributeStr == wxT( "SIGNALNAME_ORIGIN" ) )
     {
-        AttributeID      = SIGNALNAME_ORIGIN_ATTRID;
+        AttributeID = SIGNALNAME_ORIGIN_ATTRID;
         attributeIDisSet = true;
     }
     else if( attributeStr == wxT( "ATTRREF" ) )
@@ -1397,7 +1375,7 @@ void CADSTAR_ARCHIVE_PARSER::TEXT_LOCATION::Parse( XNODE* aNode, PARSER_CONTEXT*
     }
 
     TextCodeID = GetXmlAttributeIDString( aNode, 1 );
-    LayerID    = GetXmlAttributeIDString( aNode, 2, false );
+    LayerID = GetXmlAttributeIDString( aNode, 2, false );
 
     //Parse child nodes
     XNODE* cNode = aNode->GetChildren();
@@ -1412,7 +1390,7 @@ void CADSTAR_ARCHIVE_PARSER::TEXT_LOCATION::Parse( XNODE* aNode, PARSER_CONTEXT*
         }
         else if( !attributeIDisSet && cNodeName == wxT( "ATTRREF" ) )
         {
-            AttributeID      = GetXmlAttributeIDString( cNode, 0 );
+            AttributeID = GetXmlAttributeIDString( cNode, 0 );
             attributeIDisSet = true;
         }
         else if( cNodeName == wxT( "ORIENT" ) )
@@ -1450,10 +1428,10 @@ void CADSTAR_ARCHIVE_PARSER::CADSTAR_NETCLASS::Parse( XNODE* aNode, PARSER_CONTE
 {
     wxASSERT( aNode->GetName() == wxT( "NETCLASS" ) );
 
-    ID   = GetXmlAttributeIDString( aNode, 0 );
+    ID = GetXmlAttributeIDString( aNode, 0 );
     Name = GetXmlAttributeIDString( aNode, 1 );
 
-    XNODE*   cNode    = aNode->GetChildren();
+    XNODE*   cNode = aNode->GetChildren();
     wxString location = wxString::Format( "NETCLASS -> %s", Name );
 
     for( ; cNode; cNode = cNode->GetNext() )
@@ -1478,7 +1456,7 @@ void CADSTAR_ARCHIVE_PARSER::SPCCLASSNAME::Parse( XNODE* aNode, PARSER_CONTEXT* 
 {
     wxASSERT( aNode->GetName() == wxT( "SPCCLASSNAME" ) );
 
-    ID   = GetXmlAttributeIDString( aNode, 0 );
+    ID = GetXmlAttributeIDString( aNode, 0 );
     Name = GetXmlAttributeIDString( aNode, 1 );
 }
 
@@ -1560,8 +1538,8 @@ void CADSTAR_ARCHIVE_PARSER::REUSEBLOCK::Parse( XNODE* aNode, PARSER_CONTEXT* aC
 {
     wxASSERT( aNode->GetName() == wxT( "REUSEBLOCK" ) );
 
-    ID       = GetXmlAttributeIDString( aNode, 0 );
-    Name     = GetXmlAttributeIDString( aNode, 1 );
+    ID = GetXmlAttributeIDString( aNode, 0 );
+    Name = GetXmlAttributeIDString( aNode, 1 );
     FileName = GetXmlAttributeIDString( aNode, 2 );
 
     XNODE* cNode = aNode->GetChildren();
@@ -1590,7 +1568,7 @@ void CADSTAR_ARCHIVE_PARSER::REUSEBLOCKREF::Parse( XNODE* aNode, PARSER_CONTEXT*
 {
     wxASSERT( aNode->GetName() == wxT( "REUSEBLOCKREF" ) );
 
-    ReuseBlockID  = GetXmlAttributeIDString( aNode, 0 );
+    ReuseBlockID = GetXmlAttributeIDString( aNode, 0 );
     ItemReference = GetXmlAttributeIDString( aNode, 1 );
 
     CheckNoChildNodes( aNode );
@@ -1601,7 +1579,7 @@ void CADSTAR_ARCHIVE_PARSER::GROUP::Parse( XNODE* aNode, PARSER_CONTEXT* aContex
 {
     wxASSERT( aNode->GetName() == wxT( "GROUP" ) );
 
-    ID   = GetXmlAttributeIDString( aNode, 0 );
+    ID = GetXmlAttributeIDString( aNode, 0 );
     Name = GetXmlAttributeIDString( aNode, 1 );
 
     XNODE* cNode = aNode->GetChildren();
@@ -1628,13 +1606,13 @@ void CADSTAR_ARCHIVE_PARSER::FIGURE::Parse( XNODE* aNode, PARSER_CONTEXT* aConte
 {
     wxASSERT( aNode->GetName() == wxT( "FIGURE" ) );
 
-    ID         = GetXmlAttributeIDString( aNode, 0 );
+    ID = GetXmlAttributeIDString( aNode, 0 );
     LineCodeID = GetXmlAttributeIDString( aNode, 1 );
-    LayerID    = GetXmlAttributeIDString( aNode, 2 );
+    LayerID = GetXmlAttributeIDString( aNode, 2 );
 
-    XNODE*   cNode              = aNode->GetChildren();
+    XNODE*   cNode = aNode->GetChildren();
     bool     shapeIsInitialised = false; // Stop more than one Shape Object
-    wxString location           = wxString::Format( "Figure %s", ID );
+    wxString location = wxString::Format( "Figure %s", ID );
 
     if( !cNode )
         THROW_MISSING_NODE_IO_ERROR( wxT( "Shape" ), location );
@@ -1658,7 +1636,6 @@ void CADSTAR_ARCHIVE_PARSER::FIGURE::Parse( XNODE* aNode, PARSER_CONTEXT* aConte
         }
         else if( cNodeName == wxT( "GROUPREF" ) )
         {
-
             GroupID = GetXmlAttributeIDString( cNode, 0 );
         }
         else if( cNodeName == wxT( "REUSEBLOCKREF" ) )
@@ -1685,8 +1662,7 @@ void CADSTAR_ARCHIVE_PARSER::TEXT::Parse( XNODE* aNode, PARSER_CONTEXT* aContext
 }
 
 
-void CADSTAR_ARCHIVE_PARSER::TEXT::Parse( XNODE* aNode, PARSER_CONTEXT* aContext,
-                                          bool aParseFields )
+void CADSTAR_ARCHIVE_PARSER::TEXT::Parse( XNODE* aNode, PARSER_CONTEXT* aContext, bool aParseFields )
 {
     wxASSERT( aNode->GetName() == wxT( "TEXT" ) );
 
@@ -1697,7 +1673,7 @@ void CADSTAR_ARCHIVE_PARSER::TEXT::Parse( XNODE* aNode, PARSER_CONTEXT* aContext
         Text = ParseTextFields( Text, aContext );
 
     TextCodeID = GetXmlAttributeIDString( aNode, 2 );
-    LayerID    = GetXmlAttributeIDString( aNode, 3 );
+    LayerID = GetXmlAttributeIDString( aNode, 3 );
 
     XNODE* cNode = aNode->GetChildren();
 
@@ -1742,9 +1718,9 @@ void CADSTAR_ARCHIVE_PARSER::SYMDEF::ParseIdentifiers( XNODE* aNode, PARSER_CONT
 {
     wxASSERT( aNode->GetName() == wxT( "SYMDEF" ) );
 
-    ID            = GetXmlAttributeIDString( aNode, 0 );
+    ID = GetXmlAttributeIDString( aNode, 0 );
     ReferenceName = GetXmlAttributeIDString( aNode, 1 );
-    Alternate     = GetXmlAttributeIDString( aNode, 2 );
+    Alternate = GetXmlAttributeIDString( aNode, 2 );
 }
 
 
@@ -1801,10 +1777,10 @@ void CADSTAR_ARCHIVE_PARSER::PART::DEFINITION::GATE::Parse( XNODE* aNode, PARSER
 {
     wxASSERT( aNode->GetName() == wxT( "GATEDEFINITION" ) );
 
-    ID        = GetXmlAttributeIDString( aNode, 0 );
-    Name      = GetXmlAttributeIDString( aNode, 1 );
+    ID = GetXmlAttributeIDString( aNode, 0 );
+    Name = GetXmlAttributeIDString( aNode, 1 );
     Alternate = GetXmlAttributeIDString( aNode, 2 );
-    PinCount  = GetXmlAttributeIDLong( aNode, 3, true /* is required */ );
+    PinCount = GetXmlAttributeIDLong( aNode, 3, true /* is required */ );
 
     CheckNoChildNodes( aNode );
 }
@@ -1817,15 +1793,16 @@ CADSTAR_PIN_TYPE CADSTAR_ARCHIVE_PARSER::PART::GetPinType( XNODE* aNode )
     wxString pinTypeStr = GetXmlAttributeIDString( aNode, 0 );
 
     std::map<wxString, CADSTAR_PIN_TYPE> pinTypeMap = {
-        { wxT( "INPUT" ),               CADSTAR_PIN_TYPE::PIN_INPUT },
-        { wxT( "OUTPUT_OR" ),           CADSTAR_PIN_TYPE::OUTPUT_OR },
-        { wxT( "OUTPUT_NOT_OR" ),       CADSTAR_PIN_TYPE::OUTPUT_NOT_OR },
-        { wxT( "OUTPUT_NOT_NORM_OR" ),  CADSTAR_PIN_TYPE::OUTPUT_NOT_NORM_OR },
-        { wxT( "POWER" ),               CADSTAR_PIN_TYPE::POWER },
-        { wxT( "GROUND" ),              CADSTAR_PIN_TYPE::GROUND },
-        { wxT( "TRISTATE_BIDIR" ),      CADSTAR_PIN_TYPE::TRISTATE_BIDIR },
-        { wxT( "TRISTATE_INPUT" ),      CADSTAR_PIN_TYPE::TRISTATE_INPUT },
-        { wxT( "TRISTATE_DRIVER" ),     CADSTAR_PIN_TYPE::TRISTATE_DRIVER } };
+        { wxT( "INPUT" ), CADSTAR_PIN_TYPE::PIN_INPUT },
+        { wxT( "OUTPUT_OR" ), CADSTAR_PIN_TYPE::OUTPUT_OR },
+        { wxT( "OUTPUT_NOT_OR" ), CADSTAR_PIN_TYPE::OUTPUT_NOT_OR },
+        { wxT( "OUTPUT_NOT_NORM_OR" ), CADSTAR_PIN_TYPE::OUTPUT_NOT_NORM_OR },
+        { wxT( "POWER" ), CADSTAR_PIN_TYPE::POWER },
+        { wxT( "GROUND" ), CADSTAR_PIN_TYPE::GROUND },
+        { wxT( "TRISTATE_BIDIR" ), CADSTAR_PIN_TYPE::TRISTATE_BIDIR },
+        { wxT( "TRISTATE_INPUT" ), CADSTAR_PIN_TYPE::TRISTATE_INPUT },
+        { wxT( "TRISTATE_DRIVER" ), CADSTAR_PIN_TYPE::TRISTATE_DRIVER }
+    };
 
     if( pinTypeMap.find( pinTypeStr ) == pinTypeMap.end() )
     {
@@ -1864,7 +1841,7 @@ void CADSTAR_ARCHIVE_PARSER::PART::DEFINITION::PIN::Parse( XNODE* aNode, PARSER_
         else if( cNodeName == wxT( "PINTERM" ) )
         {
             TerminalGate = GetXmlAttributeIDString( cNode, 0 );
-            TerminalPin  = GetXmlAttributeIDLong( cNode, 1 );
+            TerminalPin = GetXmlAttributeIDLong( cNode, 1 );
         }
         else if( cNodeName == wxT( "PINTYPE" ) )
         {
@@ -1914,7 +1891,7 @@ void CADSTAR_ARCHIVE_PARSER::PART::PART_PIN::Parse( XNODE* aNode, PARSER_CONTEXT
 }
 
 
-void CADSTAR_ARCHIVE_PARSER::PART::DEFINITION::PIN_EQUIVALENCE::Parse( XNODE* aNode,
+void CADSTAR_ARCHIVE_PARSER::PART::DEFINITION::PIN_EQUIVALENCE::Parse( XNODE*          aNode,
                                                                        PARSER_CONTEXT* aContext [[maybe_unused]] )
 {
     wxASSERT( aNode->GetName() == wxT( "PINEQUIVALENCE" ) );
@@ -1938,7 +1915,7 @@ void CADSTAR_ARCHIVE_PARSER::PART::DEFINITION::PIN_EQUIVALENCE::Parse( XNODE* aN
 }
 
 
-void CADSTAR_ARCHIVE_PARSER::PART::DEFINITION::SWAP_GATE::Parse( XNODE* aNode,
+void CADSTAR_ARCHIVE_PARSER::PART::DEFINITION::SWAP_GATE::Parse( XNODE*          aNode,
                                                                  PARSER_CONTEXT* aContext [[maybe_unused]] )
 {
     wxASSERT( aNode->GetName() == wxT( "SWAPGATE" ) );
@@ -1962,8 +1939,7 @@ void CADSTAR_ARCHIVE_PARSER::PART::DEFINITION::SWAP_GATE::Parse( XNODE* aNode,
 }
 
 
-void CADSTAR_ARCHIVE_PARSER::PART::DEFINITION::SWAP_GROUP::Parse( XNODE* aNode,
-                                                                  PARSER_CONTEXT* aContext )
+void CADSTAR_ARCHIVE_PARSER::PART::DEFINITION::SWAP_GROUP::Parse( XNODE* aNode, PARSER_CONTEXT* aContext )
 {
     wxASSERT( aNode->GetName() == wxT( "SWAPGROUP" ) );
 
@@ -2055,7 +2031,7 @@ void CADSTAR_ARCHIVE_PARSER::PART::Parse( XNODE* aNode, PARSER_CONTEXT* aContext
 {
     wxASSERT( aNode->GetName() == wxT( "PART" ) );
 
-    ID   = GetXmlAttributeIDString( aNode, 0 );
+    ID = GetXmlAttributeIDString( aNode, 0 );
     Name = GetXmlAttributeIDString( aNode, 1 );
 
     XNODE* cNode = aNode->GetChildren();
@@ -2122,18 +2098,16 @@ void CADSTAR_ARCHIVE_PARSER::PARTS::Parse( XNODE* aNode, PARSER_CONTEXT* aContex
 }
 
 
-void CADSTAR_ARCHIVE_PARSER::NET::JUNCTION::ParseIdentifiers( XNODE* aNode,
-                                                              PARSER_CONTEXT* aContext [[maybe_unused]] )
+void CADSTAR_ARCHIVE_PARSER::NET::JUNCTION::ParseIdentifiers( XNODE* aNode, PARSER_CONTEXT* aContext [[maybe_unused]] )
 {
     wxASSERT( aNode->GetName() == wxT( "JPT" ) );
 
-    ID      = GetXmlAttributeIDString( aNode, 0 );
+    ID = GetXmlAttributeIDString( aNode, 0 );
     LayerID = GetXmlAttributeIDString( aNode, 1 );
 }
 
 
-bool CADSTAR_ARCHIVE_PARSER::NET::JUNCTION::ParseSubNode( XNODE* aChildNode,
-                                                          PARSER_CONTEXT* aContext )
+bool CADSTAR_ARCHIVE_PARSER::NET::JUNCTION::ParseSubNode( XNODE* aChildNode, PARSER_CONTEXT* aContext )
 {
     wxString cNodeName = aChildNode->GetName();
 
@@ -2167,19 +2141,18 @@ void CADSTAR_ARCHIVE_PARSER::NET::JUNCTION::Parse( XNODE* aNode, PARSER_CONTEXT*
 }
 
 
-void CADSTAR_ARCHIVE_PARSER::NET::CONNECTION::ParseIdentifiers( XNODE* aNode,
+void CADSTAR_ARCHIVE_PARSER::NET::CONNECTION::ParseIdentifiers( XNODE*          aNode,
                                                                 PARSER_CONTEXT* aContext [[maybe_unused]] )
 {
     wxASSERT( aNode->GetName() == wxT( "CONN" ) );
 
-    StartNode   = GetXmlAttributeIDString( aNode, 0 );
-    EndNode     = GetXmlAttributeIDString( aNode, 1 );
+    StartNode = GetXmlAttributeIDString( aNode, 0 );
+    EndNode = GetXmlAttributeIDString( aNode, 1 );
     RouteCodeID = GetXmlAttributeIDString( aNode, 2 );
 }
 
 
-bool CADSTAR_ARCHIVE_PARSER::NET::CONNECTION::ParseSubNode( XNODE* aChildNode,
-                                                            PARSER_CONTEXT* aContext )
+bool CADSTAR_ARCHIVE_PARSER::NET::CONNECTION::ParseSubNode( XNODE* aChildNode, PARSER_CONTEXT* aContext )
 {
     wxString cNodeName = aChildNode->GetName();
 
@@ -2275,11 +2248,11 @@ void CADSTAR_ARCHIVE_PARSER::DOCUMENTATION_SYMBOL::Parse( XNODE* aNode, PARSER_C
 {
     wxASSERT( aNode->GetName() == wxT( "DOCSYMBOL" ) );
 
-    ID       = GetXmlAttributeIDString( aNode, 0 );
+    ID = GetXmlAttributeIDString( aNode, 0 );
     SymdefID = GetXmlAttributeIDString( aNode, 1 );
-    LayerID  = GetXmlAttributeIDString( aNode, 2 );
+    LayerID = GetXmlAttributeIDString( aNode, 2 );
 
-    XNODE* cNode        = aNode->GetChildren();
+    XNODE* cNode = aNode->GetChildren();
     bool   originParsed = false;
 
     for( ; cNode; cNode = cNode->GetNext() )
@@ -2323,7 +2296,7 @@ void CADSTAR_ARCHIVE_PARSER::DOCUMENTATION_SYMBOL::Parse( XNODE* aNode, PARSER_C
         }
         else if( cNodeName == wxT( "SCALE" ) )
         {
-            ScaleRatioNumerator   = GetXmlAttributeIDLong( cNode, 0 );
+            ScaleRatioNumerator = GetXmlAttributeIDLong( cNode, 0 );
             ScaleRatioDenominator = GetXmlAttributeIDLong( cNode, 1 );
         }
         else
@@ -2479,8 +2452,7 @@ void CADSTAR_ARCHIVE_PARSER::InsertAttributeAtEnd( XNODE* aNode, wxString aValue
 }
 
 
-XNODE* CADSTAR_ARCHIVE_PARSER::LoadArchiveFile( const wxString& aFileName,
-                                                const wxString& aFileTypeIdentifier,
+XNODE* CADSTAR_ARCHIVE_PARSER::LoadArchiveFile( const wxString& aFileName, const wxString& aFileTypeIdentifier,
                                                 PROGRESS_REPORTER* aProgressReporter )
 {
     KEYWORD   emptyKeywords[1] = {};
@@ -2504,13 +2476,12 @@ XNODE* CADSTAR_ARCHIVE_PARSER::LoadArchiveFile( const wxString& aFileName,
     long fileSize = ftell( fp );
     rewind( fp );
 
-    DSNLEXER lexer( emptyKeywords, 0, nullptr,  fp, aFileName );
+    DSNLEXER lexer( emptyKeywords, 0, nullptr, fp, aFileName );
 
-    auto currentProgress =
-            [&]() -> double
-            {
-                return static_cast<double>( ftell( fp ) ) / fileSize;
-            };
+    auto currentProgress = [&]() -> double
+    {
+        return static_cast<double>( ftell( fp ) ) / fileSize;
+    };
 
     double previousReportedProgress = -1.0;
 
@@ -2545,8 +2516,8 @@ XNODE* CADSTAR_ARCHIVE_PARSER::LoadArchiveFile( const wxString& aFileName,
         }
         else if( tok == DSN_LEFT )
         {
-            tok   = lexer.NextTok();
-            str   = wxString( lexer.CurText(), *conv );
+            tok = lexer.NextTok();
+            str = wxString( lexer.CurText(), *conv );
             cNode = new XNODE( wxXML_ELEMENT_NODE, str );
 
             if( !rootNode )
@@ -2613,8 +2584,7 @@ bool CADSTAR_ARCHIVE_PARSER::IsValidAttribute( wxXmlAttribute* aAttribute )
 }
 
 
-wxString CADSTAR_ARCHIVE_PARSER::GetXmlAttributeIDString( XNODE* aNode, unsigned int aID,
-                                                          bool aIsRequired )
+wxString CADSTAR_ARCHIVE_PARSER::GetXmlAttributeIDString( XNODE* aNode, unsigned int aID, bool aIsRequired )
 {
 #if wxUSE_UNICODE_WCHAR
     std::wstring idStr = std::to_wstring( aID );
@@ -2670,8 +2640,7 @@ void CADSTAR_ARCHIVE_PARSER::CheckNoNextNodes( XNODE* aNode )
 }
 
 
-void CADSTAR_ARCHIVE_PARSER::ParseChildEValue( XNODE* aNode, PARSER_CONTEXT* aContext,
-                                               EVALUE& aValueToParse )
+void CADSTAR_ARCHIVE_PARSER::ParseChildEValue( XNODE* aNode, PARSER_CONTEXT* aContext, EVALUE& aValueToParse )
 {
     if( aNode->GetChildren()->GetName() == wxT( "E" ) )
         aValueToParse.Parse( aNode->GetChildren(), aContext );
@@ -2680,8 +2649,10 @@ void CADSTAR_ARCHIVE_PARSER::ParseChildEValue( XNODE* aNode, PARSER_CONTEXT* aCo
 }
 
 
-std::vector<CADSTAR_ARCHIVE_PARSER::POINT> CADSTAR_ARCHIVE_PARSER::ParseAllChildPoints(
-        XNODE* aNode, PARSER_CONTEXT* aContext, bool aTestAllChildNodes, int aExpectedNumPoints )
+std::vector<CADSTAR_ARCHIVE_PARSER::POINT> CADSTAR_ARCHIVE_PARSER::ParseAllChildPoints( XNODE*          aNode,
+                                                                                        PARSER_CONTEXT* aContext,
+                                                                                        bool aTestAllChildNodes,
+                                                                                        int  aExpectedNumPoints )
 {
     std::vector<POINT> retVal;
 
@@ -2712,18 +2683,16 @@ std::vector<CADSTAR_ARCHIVE_PARSER::POINT> CADSTAR_ARCHIVE_PARSER::ParseAllChild
 
     if( aExpectedNumPoints != UNDEFINED_VALUE && retVal.size() != static_cast<size_t>( aExpectedNumPoints ) )
     {
-        THROW_IO_ERRORF( _( "Unexpected number of points in '%s'. Found %d but expected %d." ),
-                         aNode->GetName(),
-                         retVal.size(),
-                         aExpectedNumPoints );
+        THROW_IO_ERRORF( _( "Unexpected number of points in '%s'. Found %d but expected %d." ), aNode->GetName(),
+                         retVal.size(), aExpectedNumPoints );
     }
 
     return retVal;
 }
 
 
-std::vector<CADSTAR_ARCHIVE_PARSER::VERTEX> CADSTAR_ARCHIVE_PARSER::ParseAllChildVertices(
-        XNODE* aNode, PARSER_CONTEXT* aContext, bool aTestAllChildNodes )
+std::vector<CADSTAR_ARCHIVE_PARSER::VERTEX>
+CADSTAR_ARCHIVE_PARSER::ParseAllChildVertices( XNODE* aNode, PARSER_CONTEXT* aContext, bool aTestAllChildNodes )
 {
     std::vector<VERTEX> retVal;
 
@@ -2756,8 +2725,8 @@ std::vector<CADSTAR_ARCHIVE_PARSER::VERTEX> CADSTAR_ARCHIVE_PARSER::ParseAllChil
 }
 
 
-std::vector<CADSTAR_ARCHIVE_PARSER::CUTOUT> CADSTAR_ARCHIVE_PARSER::ParseAllChildCutouts(
-        XNODE* aNode, PARSER_CONTEXT* aContext, bool aTestAllChildNodes )
+std::vector<CADSTAR_ARCHIVE_PARSER::CUTOUT>
+CADSTAR_ARCHIVE_PARSER::ParseAllChildCutouts( XNODE* aNode, PARSER_CONTEXT* aContext, bool aTestAllChildNodes )
 {
     std::vector<CUTOUT> retVal;
 
@@ -2802,8 +2771,8 @@ long CADSTAR_ARCHIVE_PARSER::GetNumberOfChildNodes( XNODE* aNode )
 }
 
 
-long CADSTAR_ARCHIVE_PARSER::GetNumberOfStepsForReporting(
-        XNODE* aRootNode, std::vector<wxString> aSubNodeChildrenToCount )
+long CADSTAR_ARCHIVE_PARSER::GetNumberOfStepsForReporting( XNODE*                aRootNode,
+                                                           std::vector<wxString> aSubNodeChildrenToCount )
 {
     XNODE* level1Node = aRootNode->GetChildren();
     long   retval = 0;
@@ -2852,8 +2821,7 @@ void CADSTAR_ARCHIVE_PARSER::FixTextPositionNoAlignment( EDA_TEXT* aKiCadTextIte
 }
 
 
-wxString CADSTAR_ARCHIVE_PARSER::generateLibName( const wxString& aRefName,
-                                                  const wxString& aAlternateName )
+wxString CADSTAR_ARCHIVE_PARSER::generateLibName( const wxString& aRefName, const wxString& aAlternateName )
 {
     if( aAlternateName.IsEmpty() )
         return EscapeString( aRefName, CTX_LIBID );

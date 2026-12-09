@@ -28,7 +28,7 @@
 
 
 PADS_LAYER_MAPPER::PADS_LAYER_MAPPER() :
-    m_copperLayerCount( 2 )
+        m_copperLayerCount( 2 )
 {
     // Keys are normalized to lower case; ParseLayerName lower-cases before lookup.
     m_layerNameMap["silkscreen top"] = PADS_LAYER_TYPE::SILKSCREEN_TOP;
@@ -207,8 +207,7 @@ PADS_LAYER_TYPE PADS_LAYER_MAPPER::ParseLayerName( const std::string& aLayerName
 
         char next = aName[aWord.size()];
 
-        return next == ' ' || next == '_' || next == '-'
-               || std::isdigit( static_cast<unsigned char>( next ) ) != 0;
+        return next == ' ' || next == '_' || next == '-' || std::isdigit( static_cast<unsigned char>( next ) ) != 0;
     };
 
     if( isOrdinalWord( normalized, "internal" ) || isOrdinalWord( normalized, "inner" )
@@ -243,51 +242,36 @@ PCB_LAYER_ID PADS_LAYER_MAPPER::GetAutoMapLayer( int aPadsLayer, PADS_LAYER_TYPE
 
     switch( aType )
     {
-    case PADS_LAYER_TYPE::COPPER_TOP:
-        return F_Cu;
+    case PADS_LAYER_TYPE::COPPER_TOP: return F_Cu;
 
-    case PADS_LAYER_TYPE::COPPER_BOTTOM:
-        return B_Cu;
+    case PADS_LAYER_TYPE::COPPER_BOTTOM: return B_Cu;
 
-    case PADS_LAYER_TYPE::COPPER_INNER:
-        return mapInnerCopperLayer( aPadsLayer );
+    case PADS_LAYER_TYPE::COPPER_INNER: return mapInnerCopperLayer( aPadsLayer );
 
-    case PADS_LAYER_TYPE::SILKSCREEN_TOP:
-        return F_SilkS;
+    case PADS_LAYER_TYPE::SILKSCREEN_TOP: return F_SilkS;
 
-    case PADS_LAYER_TYPE::SILKSCREEN_BOTTOM:
-        return B_SilkS;
+    case PADS_LAYER_TYPE::SILKSCREEN_BOTTOM: return B_SilkS;
 
-    case PADS_LAYER_TYPE::SOLDERMASK_TOP:
-        return F_Mask;
+    case PADS_LAYER_TYPE::SOLDERMASK_TOP: return F_Mask;
 
-    case PADS_LAYER_TYPE::SOLDERMASK_BOTTOM:
-        return B_Mask;
+    case PADS_LAYER_TYPE::SOLDERMASK_BOTTOM: return B_Mask;
 
-    case PADS_LAYER_TYPE::PASTE_TOP:
-        return F_Paste;
+    case PADS_LAYER_TYPE::PASTE_TOP: return F_Paste;
 
-    case PADS_LAYER_TYPE::PASTE_BOTTOM:
-        return B_Paste;
+    case PADS_LAYER_TYPE::PASTE_BOTTOM: return B_Paste;
 
-    case PADS_LAYER_TYPE::ASSEMBLY_TOP:
-        return F_Fab;
+    case PADS_LAYER_TYPE::ASSEMBLY_TOP: return F_Fab;
 
-    case PADS_LAYER_TYPE::ASSEMBLY_BOTTOM:
-        return B_Fab;
+    case PADS_LAYER_TYPE::ASSEMBLY_BOTTOM: return B_Fab;
 
-    case PADS_LAYER_TYPE::BOARD_OUTLINE:
-        return Edge_Cuts;
+    case PADS_LAYER_TYPE::BOARD_OUTLINE: return Edge_Cuts;
 
-    case PADS_LAYER_TYPE::DOCUMENTATION:
-        return Cmts_User;
+    case PADS_LAYER_TYPE::DOCUMENTATION: return Cmts_User;
 
-    case PADS_LAYER_TYPE::DRILL_DRAWING:
-        return Dwgs_User;
+    case PADS_LAYER_TYPE::DRILL_DRAWING: return Dwgs_User;
 
     case PADS_LAYER_TYPE::UNKNOWN:
-    default:
-        return UNDEFINED_LAYER;
+    default: return UNDEFINED_LAYER;
     }
 }
 
@@ -298,43 +282,34 @@ LSET PADS_LAYER_MAPPER::GetPermittedLayers( PADS_LAYER_TYPE aType ) const
     {
     case PADS_LAYER_TYPE::COPPER_TOP:
     case PADS_LAYER_TYPE::COPPER_BOTTOM:
-    case PADS_LAYER_TYPE::COPPER_INNER:
-        return LSET::AllCuMask();
+    case PADS_LAYER_TYPE::COPPER_INNER: return LSET::AllCuMask();
 
     case PADS_LAYER_TYPE::SILKSCREEN_TOP:
-    case PADS_LAYER_TYPE::SILKSCREEN_BOTTOM:
-        return LSET( { F_SilkS, B_SilkS } );
+    case PADS_LAYER_TYPE::SILKSCREEN_BOTTOM: return LSET( { F_SilkS, B_SilkS } );
 
     case PADS_LAYER_TYPE::SOLDERMASK_TOP:
-    case PADS_LAYER_TYPE::SOLDERMASK_BOTTOM:
-        return LSET( { F_Mask, B_Mask } );
+    case PADS_LAYER_TYPE::SOLDERMASK_BOTTOM: return LSET( { F_Mask, B_Mask } );
 
     case PADS_LAYER_TYPE::PASTE_TOP:
-    case PADS_LAYER_TYPE::PASTE_BOTTOM:
-        return LSET( { F_Paste, B_Paste } );
+    case PADS_LAYER_TYPE::PASTE_BOTTOM: return LSET( { F_Paste, B_Paste } );
 
     case PADS_LAYER_TYPE::ASSEMBLY_TOP:
-    case PADS_LAYER_TYPE::ASSEMBLY_BOTTOM:
-        return LSET( { F_Fab, B_Fab, F_CrtYd, B_CrtYd } );
+    case PADS_LAYER_TYPE::ASSEMBLY_BOTTOM: return LSET( { F_Fab, B_Fab, F_CrtYd, B_CrtYd } );
 
-    case PADS_LAYER_TYPE::BOARD_OUTLINE:
-        return LSET( { Edge_Cuts } );
+    case PADS_LAYER_TYPE::BOARD_OUTLINE: return LSET( { Edge_Cuts } );
 
-    case PADS_LAYER_TYPE::DOCUMENTATION:
-        return LSET::AllNonCuMask();
+    case PADS_LAYER_TYPE::DOCUMENTATION: return LSET::AllNonCuMask();
 
-    case PADS_LAYER_TYPE::DRILL_DRAWING:
-        return LSET( { Dwgs_User, F_Fab, B_Fab, Cmts_User } );
+    case PADS_LAYER_TYPE::DRILL_DRAWING: return LSET( { Dwgs_User, F_Fab, B_Fab, Cmts_User } );
 
     case PADS_LAYER_TYPE::UNKNOWN:
-    default:
-        return LSET::AllLayersMask();
+    default: return LSET::AllLayersMask();
     }
 }
 
 
-std::vector<INPUT_LAYER_DESC> PADS_LAYER_MAPPER::BuildInputLayerDescriptions(
-        const std::vector<PADS_LAYER_INFO>& aLayerInfos ) const
+std::vector<INPUT_LAYER_DESC>
+PADS_LAYER_MAPPER::BuildInputLayerDescriptions( const std::vector<PADS_LAYER_INFO>& aLayerInfos ) const
 {
     std::vector<INPUT_LAYER_DESC> descs;
     descs.reserve( aLayerInfos.size() );
@@ -366,21 +341,21 @@ std::string PADS_LAYER_MAPPER::LayerTypeToString( PADS_LAYER_TYPE aType )
 {
     switch( aType )
     {
-    case PADS_LAYER_TYPE::COPPER_TOP:        return "Copper Top";
-    case PADS_LAYER_TYPE::COPPER_BOTTOM:     return "Copper Bottom";
-    case PADS_LAYER_TYPE::COPPER_INNER:      return "Copper Inner";
-    case PADS_LAYER_TYPE::SILKSCREEN_TOP:    return "Silkscreen Top";
+    case PADS_LAYER_TYPE::COPPER_TOP: return "Copper Top";
+    case PADS_LAYER_TYPE::COPPER_BOTTOM: return "Copper Bottom";
+    case PADS_LAYER_TYPE::COPPER_INNER: return "Copper Inner";
+    case PADS_LAYER_TYPE::SILKSCREEN_TOP: return "Silkscreen Top";
     case PADS_LAYER_TYPE::SILKSCREEN_BOTTOM: return "Silkscreen Bottom";
-    case PADS_LAYER_TYPE::SOLDERMASK_TOP:    return "Solder Mask Top";
+    case PADS_LAYER_TYPE::SOLDERMASK_TOP: return "Solder Mask Top";
     case PADS_LAYER_TYPE::SOLDERMASK_BOTTOM: return "Solder Mask Bottom";
-    case PADS_LAYER_TYPE::PASTE_TOP:         return "Paste Top";
-    case PADS_LAYER_TYPE::PASTE_BOTTOM:      return "Paste Bottom";
-    case PADS_LAYER_TYPE::ASSEMBLY_TOP:      return "Assembly Top";
-    case PADS_LAYER_TYPE::ASSEMBLY_BOTTOM:   return "Assembly Bottom";
-    case PADS_LAYER_TYPE::DOCUMENTATION:     return "Documentation";
-    case PADS_LAYER_TYPE::BOARD_OUTLINE:     return "Board Outline";
-    case PADS_LAYER_TYPE::DRILL_DRAWING:     return "Drill Drawing";
+    case PADS_LAYER_TYPE::PASTE_TOP: return "Paste Top";
+    case PADS_LAYER_TYPE::PASTE_BOTTOM: return "Paste Bottom";
+    case PADS_LAYER_TYPE::ASSEMBLY_TOP: return "Assembly Top";
+    case PADS_LAYER_TYPE::ASSEMBLY_BOTTOM: return "Assembly Bottom";
+    case PADS_LAYER_TYPE::DOCUMENTATION: return "Documentation";
+    case PADS_LAYER_TYPE::BOARD_OUTLINE: return "Board Outline";
+    case PADS_LAYER_TYPE::DRILL_DRAWING: return "Drill Drawing";
     case PADS_LAYER_TYPE::UNKNOWN:
-    default:                                 return "Unknown";
+    default: return "Unknown";
     }
 }

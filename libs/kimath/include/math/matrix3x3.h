@@ -158,7 +158,7 @@ public:
     /**
      * Output to a stream.
      */
-    friend std::ostream& operator<<<T>( std::ostream& aStream, const MATRIX3x3<T>& aMatrix );
+    friend std::ostream& operator<< <T>( std::ostream& aStream, const MATRIX3x3<T>& aMatrix );
 
     /// Equality operator
     bool operator==( const MATRIX3x3<T>& aOtherMatrix ) const;
@@ -170,16 +170,21 @@ public:
 // Operators
 
 //! Matrix multiplication
-template <class T> MATRIX3x3<T> const operator*( MATRIX3x3<T> const& aA, MATRIX3x3<T> const& aB );
+template <class T>
+MATRIX3x3<T> const operator*( MATRIX3x3<T> const& aA, MATRIX3x3<T> const& aB );
 
 //! Multiplication with a 2D vector, the 3rd z-component is assumed to be 1
-template <class T> VECTOR2<T> const operator*( MATRIX3x3<T> const& aA, VECTOR2<T> const& aB );
+template <class T>
+VECTOR2<T> const operator*( MATRIX3x3<T> const& aA, VECTOR2<T> const& aB );
 
-template <class T> VECTOR3<T> const operator*( MATRIX3x3<T> const& aA, VECTOR3<T> const& aB );
+template <class T>
+VECTOR3<T> const operator*( MATRIX3x3<T> const& aA, VECTOR3<T> const& aB );
 
 //! Multiplication with a scalar
-template <class T, class S> MATRIX3x3<T> const operator*( MATRIX3x3<T> const& aA, T aScalar );
-template <class T, class S> MATRIX3x3<T> const operator*( T aScalar, MATRIX3x3<T> const& aMatrix );
+template <class T, class S>
+MATRIX3x3<T> const operator*( MATRIX3x3<T> const& aA, T aScalar );
+template <class T, class S>
+MATRIX3x3<T> const operator*( T aScalar, MATRIX3x3<T> const& aMatrix );
 
 // ----------------------
 // --- Implementation ---
@@ -305,9 +310,8 @@ MATRIX3x3<T> const operator*( MATRIX3x3<T> const& aA, MATRIX3x3<T> const& aB )
     {
         for( int j = 0; j < 3; j++ )
         {
-            result.m_data[i][j] = aA.m_data[i][0] * aB.m_data[0][j] +
-                                  aA.m_data[i][1] * aB.m_data[1][j] +
-                                  aA.m_data[i][2] * aB.m_data[2][j];
+            result.m_data[i][j] = aA.m_data[i][0] * aB.m_data[0][j] + aA.m_data[i][1] * aB.m_data[1][j]
+                                  + aA.m_data[i][2] * aB.m_data[2][j];
         }
     }
 
@@ -319,10 +323,8 @@ template <class T>
 VECTOR2<T> const operator*( MATRIX3x3<T> const& aMatrix, VECTOR2<T> const& aVector )
 {
     VECTOR2<T> result( 0, 0 );
-    result.x = aMatrix.m_data[0][0] * aVector.x + aMatrix.m_data[0][1] * aVector.y
-               + aMatrix.m_data[0][2];
-    result.y = aMatrix.m_data[1][0] * aVector.x + aMatrix.m_data[1][1] * aVector.y
-               + aMatrix.m_data[1][2];
+    result.x = aMatrix.m_data[0][0] * aVector.x + aMatrix.m_data[0][1] * aVector.y + aMatrix.m_data[0][2];
+    result.y = aMatrix.m_data[1][0] * aVector.x + aMatrix.m_data[1][1] * aVector.y + aMatrix.m_data[1][2];
 
     return result;
 }
@@ -332,12 +334,9 @@ template <class T>
 VECTOR3<T> const operator*( MATRIX3x3<T> const& aMatrix, VECTOR3<T> const& aVector )
 {
     VECTOR3<T> result( 0, 0, 0 );
-    result.x = aMatrix.m_data[0][0] * aVector.x + aMatrix.m_data[0][1] * aVector.y
-               + aMatrix.m_data[0][2] * aVector.z;
-    result.y = aMatrix.m_data[1][0] * aVector.x + aMatrix.m_data[1][1] * aVector.y
-               + aMatrix.m_data[1][2] * aVector.z;
-    result.z = aMatrix.m_data[2][0] * aVector.x + aMatrix.m_data[2][1] * aVector.y
-               + aMatrix.m_data[2][2] * aVector.z;
+    result.x = aMatrix.m_data[0][0] * aVector.x + aMatrix.m_data[0][1] * aVector.y + aMatrix.m_data[0][2] * aVector.z;
+    result.y = aMatrix.m_data[1][0] * aVector.x + aMatrix.m_data[1][1] * aVector.y + aMatrix.m_data[1][2] * aVector.z;
+    result.z = aMatrix.m_data[2][0] * aVector.x + aMatrix.m_data[2][1] * aVector.y + aMatrix.m_data[2][2] * aVector.z;
 
     return result;
 }
@@ -438,30 +437,22 @@ std::ostream& operator<<( std::ostream& aStream, const MATRIX3x3<T>& aMatrix )
 template <class T>
 bool MATRIX3x3<T>::operator==( MATRIX3x3<T> const& aOtherMatrix ) const
 {
-    return aOtherMatrix.m_data[0][0] == m_data[0][0] &&
-        aOtherMatrix.m_data[0][1] == m_data[0][1] &&
-        aOtherMatrix.m_data[0][2] == m_data[0][2] &&
-        aOtherMatrix.m_data[1][0] == m_data[1][0] &&
-        aOtherMatrix.m_data[1][1] == m_data[1][1] &&
-        aOtherMatrix.m_data[1][2] == m_data[1][2] &&
-        aOtherMatrix.m_data[2][0] == m_data[2][0] &&
-        aOtherMatrix.m_data[2][1] == m_data[2][1] &&
-        aOtherMatrix.m_data[2][2] == m_data[2][2];
+    return aOtherMatrix.m_data[0][0] == m_data[0][0] && aOtherMatrix.m_data[0][1] == m_data[0][1]
+           && aOtherMatrix.m_data[0][2] == m_data[0][2] && aOtherMatrix.m_data[1][0] == m_data[1][0]
+           && aOtherMatrix.m_data[1][1] == m_data[1][1] && aOtherMatrix.m_data[1][2] == m_data[1][2]
+           && aOtherMatrix.m_data[2][0] == m_data[2][0] && aOtherMatrix.m_data[2][1] == m_data[2][1]
+           && aOtherMatrix.m_data[2][2] == m_data[2][2];
 }
 
 
 template <class T>
 bool MATRIX3x3<T>::operator!=( MATRIX3x3<T> const& aOtherMatrix ) const
 {
-    return aOtherMatrix.m_data[0][0] != m_data[0][0] ||
-        aOtherMatrix.m_data[0][1] != m_data[0][1] ||
-        aOtherMatrix.m_data[0][2] != m_data[0][2] ||
-        aOtherMatrix.m_data[1][0] != m_data[1][0] ||
-        aOtherMatrix.m_data[1][1] != m_data[1][1] ||
-        aOtherMatrix.m_data[1][2] != m_data[1][2] ||
-        aOtherMatrix.m_data[2][0] != m_data[2][0] ||
-        aOtherMatrix.m_data[2][1] != m_data[2][1] ||
-        aOtherMatrix.m_data[2][2] != m_data[2][2];
+    return aOtherMatrix.m_data[0][0] != m_data[0][0] || aOtherMatrix.m_data[0][1] != m_data[0][1]
+           || aOtherMatrix.m_data[0][2] != m_data[0][2] || aOtherMatrix.m_data[1][0] != m_data[1][0]
+           || aOtherMatrix.m_data[1][1] != m_data[1][1] || aOtherMatrix.m_data[1][2] != m_data[1][2]
+           || aOtherMatrix.m_data[2][0] != m_data[2][0] || aOtherMatrix.m_data[2][1] != m_data[2][1]
+           || aOtherMatrix.m_data[2][2] != m_data[2][2];
 }
 
 

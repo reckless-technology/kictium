@@ -53,9 +53,8 @@ namespace
         int len = ::WideCharToMultiByte( CP_ACP, 0, pstr, wslen, NULL, 0, NULL, NULL );
 
         std::string dblstr( len, '\0' );
-        len = ::WideCharToMultiByte( CP_ACP, 0 /* no flags */, pstr,
-                                     wslen /* not necessary NULL-terminated */, &dblstr[0], len, NULL,
-                                     NULL /* no default char */ );
+        len = ::WideCharToMultiByte( CP_ACP, 0 /* no flags */, pstr, wslen /* not necessary NULL-terminated */,
+                                     &dblstr[0], len, NULL, NULL /* no default char */ );
 
         return dblstr;
     }
@@ -70,15 +69,10 @@ namespace
 
     BSTR ConvertMBSToBSTR( const std::string& str )
     {
-        int wsLen = ::MultiByteToWideChar( CP_ACP, 0 /* no flags */, str.data(), str.length(), NULL,
-                                           0 );
+        int wsLen = ::MultiByteToWideChar( CP_ACP, 0 /* no flags */, str.data(), str.length(), NULL, 0 );
 
         BSTR wsData = ::SysAllocStringLen( NULL, wsLen );
-        if( ::MultiByteToWideChar( CP_ACP, 0 /* no flags */,
-                                   str.data(),
-                                   str.length(),
-                                   wsData,
-                                   wsLen ) == 0 )
+        if( ::MultiByteToWideChar( CP_ACP, 0 /* no flags */, str.data(), str.length(), wsData, wsLen ) == 0 )
         {
             // conversion failure
             ::SysFreeString( wsData );
@@ -87,7 +81,7 @@ namespace
 
         return wsData;
     }
-}
+} // namespace
 
 
 SYSINFO::SYSINFO()
@@ -107,8 +101,7 @@ HRESULT SYSINFO::openWmi()
     HRESULT hres;
 
     // We assume wxwidgets is handling calling of CoInitializeEx and CoInitializeSecurity
-    hres = CoCreateInstance( CLSID_WbemLocator, 0, CLSCTX_INPROC_SERVER, IID_IWbemLocator,
-                             (LPVOID*) &m_pLoc );
+    hres = CoCreateInstance( CLSID_WbemLocator, 0, CLSCTX_INPROC_SERVER, IID_IWbemLocator, (LPVOID*) &m_pLoc );
 
     if( FAILED( hres ) )
     {
@@ -120,13 +113,13 @@ HRESULT SYSINFO::openWmi()
     // the current user and obtain pointer pSvc
     // to make IWbemServices calls.
     hres = m_pLoc->ConnectServer( ConvertMBSToBSTR( "ROOT\\CIMV2" ), // Object path of WMI namespace
-                                  NULL,                      // User name. NULL = current user
-                                  NULL,                      // User password. NULL = current
-                                  0,                         // Locale. NULL indicates current
-                                  0,                         // Security flags.
-                                  0,                         // Authority (for example, Kerberos)
-                                  0,                         // Context object
-                                  &m_pSvc                    // pointer to IWbemServices proxy
+                                  NULL,                              // User name. NULL = current user
+                                  NULL,                              // User password. NULL = current
+                                  0,                                 // Locale. NULL indicates current
+                                  0,                                 // Security flags.
+                                  0,                                 // Authority (for example, Kerberos)
+                                  0,                                 // Context object
+                                  &m_pSvc                            // pointer to IWbemServices proxy
     );
 
     if( FAILED( hres ) )
@@ -181,11 +174,9 @@ HRESULT SYSINFO::freeWmi()
 }
 
 
-std::string SYSINFO::improveDriverVersion( const std::string& aManufacturer,
-                                           const std::string& aVersion )
+std::string SYSINFO::improveDriverVersion( const std::string& aManufacturer, const std::string& aVersion )
 {
-    if( aManufacturer.find( "NVIDIA" ) != std::string::npos
-        || aManufacturer.find( "Nvidia" ) != std::string::npos )
+    if( aManufacturer.find( "NVIDIA" ) != std::string::npos || aManufacturer.find( "Nvidia" ) != std::string::npos )
     {
         std::istringstream       versionStream( aVersion );
         std::string              s;
@@ -230,13 +221,13 @@ bool SYSINFO::GetMemoryInfo( MEMORY_INFO& aMemoryInfo )
 
     if( GlobalMemoryStatusEx( &statex ) != 0 )
     {
-        aMemoryInfo.Usage         = statex.dwMemoryLoad;
+        aMemoryInfo.Usage = statex.dwMemoryLoad;
         aMemoryInfo.TotalPhysical = statex.ullTotalPhys;
-        aMemoryInfo.FreePhysical  = statex.ullAvailPhys;
-        aMemoryInfo.TotalPaging   = statex.ullTotalPageFile;
-        aMemoryInfo.FreePaging    = statex.ullAvailPageFile;
-        aMemoryInfo.TotalVirtual  = statex.ullTotalVirtual;
-        aMemoryInfo.FreeVirtual   = statex.ullAvailVirtual;
+        aMemoryInfo.FreePhysical = statex.ullAvailPhys;
+        aMemoryInfo.TotalPaging = statex.ullTotalPageFile;
+        aMemoryInfo.FreePaging = statex.ullAvailPageFile;
+        aMemoryInfo.TotalVirtual = statex.ullTotalVirtual;
+        aMemoryInfo.FreeVirtual = statex.ullAvailVirtual;
 
         return true;
     }
@@ -251,9 +242,8 @@ bool SYSINFO::GetCPUInfo( std::vector<CPU_INFO>& aCpuInfos )
     DWORD   returned = 0;
 
     IWbemClassObject* processors[2];
-    hres = m_pSvc->ExecQuery(
-            ConvertMBSToBSTR( "WQL" ), ConvertMBSToBSTR( "SELECT * FROM Win32_Processor" ),
-            WBEM_FLAG_FORWARD_ONLY | WBEM_FLAG_RETURN_IMMEDIATELY, 0, &m_pEnumerator );
+    hres = m_pSvc->ExecQuery( ConvertMBSToBSTR( "WQL" ), ConvertMBSToBSTR( "SELECT * FROM Win32_Processor" ),
+                              WBEM_FLAG_FORWARD_ONLY | WBEM_FLAG_RETURN_IMMEDIATELY, 0, &m_pEnumerator );
 
     if( SUCCEEDED( hres ) )
     {
@@ -312,71 +302,66 @@ bool SYSINFO::getVersionFromDXRegistry( int64_t aAdapterLuid, std::string& aDriv
 {
     wxString baseKeyName = "SOFTWARE\\Microsoft\\DirectX";
     wxRegKey key( wxRegKey::HKLM, baseKeyName );
-    HKEY    tmpKey;
+    HKEY     tmpKey;
 
     if( key.HasSubkeys() )
     {
         wxString adapterGuid;
         long     index = 0;
-        for( bool cont = key.GetFirstKey( adapterGuid, index ); cont;
-                cont   = key.GetNextKey( adapterGuid, index ) )
+        for( bool cont = key.GetFirstKey( adapterGuid, index ); cont; cont = key.GetNextKey( adapterGuid, index ) )
         {
             wxString subKeyName = baseKeyName + "\\" + adapterGuid;
 
             LSTATUS status;
-            status = ::RegOpenKeyEx(
-                    (HKEY) HKEY_LOCAL_MACHINE, subKeyName.t_str(), 0, KEY_READ, &tmpKey );
+            status = ::RegOpenKeyEx( (HKEY) HKEY_LOCAL_MACHINE, subKeyName.t_str(), 0, KEY_READ, &tmpKey );
 
             // The registry holds the LUID's 64 bits; read them as the signed value they are compared with
             int64_t adapterLuid;
             DWORD   dwType, dwSize = sizeof( adapterLuid );
-            status = ::RegQueryValueEx((HKEY)tmpKey, L"AdapterLuid",
-                0,
-                &dwType, (LPBYTE)&adapterLuid, &dwSize);
+            status = ::RegQueryValueEx( (HKEY) tmpKey, L"AdapterLuid", 0, &dwType, (LPBYTE) &adapterLuid, &dwSize );
 
-            if (status != ERROR_SUCCESS)
+            if( status != ERROR_SUCCESS )
             {
-                ::RegCloseKey(tmpKey);
+                ::RegCloseKey( tmpKey );
                 continue;
             }
 
             //access error, target ended up weirdly the wrong type
-            if ( dwType != REG_QWORD_LITTLE_ENDIAN && dwType != REG_QWORD ) {
-                ::RegCloseKey(tmpKey);
+            if( dwType != REG_QWORD_LITTLE_ENDIAN && dwType != REG_QWORD )
+            {
+                ::RegCloseKey( tmpKey );
                 continue;
             }
 
-            if (adapterLuid != aAdapterLuid)
+            if( adapterLuid != aAdapterLuid )
             {
-                ::RegCloseKey(tmpKey);
+                ::RegCloseKey( tmpKey );
                 continue;
             }
 
             ULONGLONG driverVersion;
-            status = ::RegQueryValueEx((HKEY)tmpKey, L"DriverVersion",
-                0,
-                &dwType, (LPBYTE)&driverVersion, &dwSize);
+            status = ::RegQueryValueEx( (HKEY) tmpKey, L"DriverVersion", 0, &dwType, (LPBYTE) &driverVersion, &dwSize );
 
-            if (status != ERROR_SUCCESS)
+            if( status != ERROR_SUCCESS )
             {
-                ::RegCloseKey(tmpKey);
+                ::RegCloseKey( tmpKey );
                 continue;
             }
 
             //access error, target ended up weirdly the wrong type
-            if ( dwType != REG_QWORD_LITTLE_ENDIAN && dwType != REG_QWORD ) {
-                ::RegCloseKey(tmpKey);
+            if( dwType != REG_QWORD_LITTLE_ENDIAN && dwType != REG_QWORD )
+            {
+                ::RegCloseKey( tmpKey );
                 continue;
             }
 
             std::stringstream fmt;
-            fmt << ( ( driverVersion >> 48 ) & 0xFFFF ) << "."
-                << ( ( driverVersion >> 32 ) & 0xFFFF ) << "."
+            fmt << ( ( driverVersion >> 48 ) & 0xFFFF ) << "." << ( ( driverVersion >> 32 ) & 0xFFFF ) << "."
                 << std::to_string( ( driverVersion >> 16 ) & 0xFFFF ) << "."
                 << std::to_string( driverVersion & 0xFFFF );
             aDriverVersion = fmt.str();
 
-            ::RegCloseKey(tmpKey);
+            ::RegCloseKey( tmpKey );
             return true;
         }
     }
@@ -389,7 +374,7 @@ bool SYSINFO::gpuFromDirectX( std::vector<GPU_INFO>& aGpuInfos )
 {
     typedef HRESULT( WINAPI * LPCREATEDXGIFACTORY )( REFIID, void** );
     LPCREATEDXGIFACTORY pCreateDXGIFactory = NULL;
-    HMODULE             hDXGI              = NULL;
+    HMODULE             hDXGI = NULL;
 
     hDXGI = LoadLibrary( L"dxgi.dll" );
     //
@@ -432,7 +417,7 @@ bool SYSINFO::gpuFromDirectX( std::vector<GPU_INFO>& aGpuInfos )
                     char descriptionBuffer[260];
                     char defaultChar = ' ';
                     WideCharToMultiByte( CP_ACP, 0, desc.Description, -1, descriptionBuffer,
-                            sizeof( descriptionBuffer ), &defaultChar, NULL );
+                                         sizeof( descriptionBuffer ), &defaultChar, NULL );
 
                     gpuInfo.Name = descriptionBuffer;
                     // Names are generally formatted with Manu<space>Model
@@ -440,8 +425,7 @@ bool SYSINFO::gpuFromDirectX( std::vector<GPU_INFO>& aGpuInfos )
                     ;
                     gpuInfo.MemorySize = desc.DedicatedVideoMemory;
 
-                    int64_t luid = ( ( (int64_t) desc.AdapterLuid.HighPart ) << 32 )
-                                   | desc.AdapterLuid.LowPart;
+                    int64_t luid = ( ( (int64_t) desc.AdapterLuid.HighPart ) << 32 ) | desc.AdapterLuid.LowPart;
 
                     if( getVersionFromDXRegistry( luid, gpuInfo.DriverVersion ) )
                     {
@@ -466,7 +450,7 @@ bool SYSINFO::gpuFromDirectX( std::vector<GPU_INFO>& aGpuInfos )
 
 bool SYSINFO::GetGPUInfo( std::vector<GPU_INFO>& aGpuInfos )
 {
-    if (gpuFromDirectX(aGpuInfos))
+    if( gpuFromDirectX( aGpuInfos ) )
     {
         return true;
     }

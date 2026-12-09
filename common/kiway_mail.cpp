@@ -25,19 +25,17 @@ wxDEFINE_EVENT( EDA_KIWAY_MAIL_RECEIVED, KIWAY_MAIL_EVENT );
 
 
 KIWAY_MAIL_EVENT::KIWAY_MAIL_EVENT( const KIWAY_MAIL_EVENT& anOther ) :
-    wxEvent( anOther ),
-    m_destination( anOther.m_destination ),
-    m_payload( anOther.m_payload )
+        wxEvent( anOther ),
+        m_destination( anOther.m_destination ),
+        m_payload( anOther.m_payload )
 {
 }
 
 
-KIWAY_MAIL_EVENT::KIWAY_MAIL_EVENT( FRAME_T aDestination, MAIL_T aCommand, std::string& aPayload,
-                              wxWindow* aSource ) :
+KIWAY_MAIL_EVENT::KIWAY_MAIL_EVENT( FRAME_T aDestination, MAIL_T aCommand, std::string& aPayload, wxWindow* aSource ) :
         wxEvent( aCommand, EDA_KIWAY_MAIL_RECEIVED ),
-    m_destination( aDestination ),
-    m_payload( aPayload )
+        m_destination( aDestination ),
+        m_payload( aPayload )
 {
     SetEventObject( aSource );
 }
-

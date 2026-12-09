@@ -33,13 +33,14 @@ class DRC_RE_CONSTRAINT_PANEL_PARAMS
 public:
     DRC_RE_CONSTRAINT_PANEL_PARAMS() {}
 
-    DRC_RE_CONSTRAINT_PANEL_PARAMS( const wxString& aConstraintTitle,
+    DRC_RE_CONSTRAINT_PANEL_PARAMS( const wxString&                        aConstraintTitle,
                                     const DRC_RULE_EDITOR_CONSTRAINT_NAME& aConstraintType ) :
-            m_constraintTitle( aConstraintTitle ), m_constraintType( aConstraintType )
+            m_constraintTitle( aConstraintTitle ),
+            m_constraintType( aConstraintType )
     {
     }
 
-    wxString m_constraintTitle;
+    wxString                        m_constraintTitle;
     DRC_RULE_EDITOR_CONSTRAINT_NAME m_constraintType;
 };
 
@@ -47,23 +48,24 @@ public:
 class DRC_RE_NUMERIC_INPUT_CONSTRAINT_PANEL_PARAMS : public DRC_RE_CONSTRAINT_PANEL_PARAMS
 {
 public:
-
-    DRC_RE_NUMERIC_INPUT_CONSTRAINT_PANEL_PARAMS() : DRC_RE_CONSTRAINT_PANEL_PARAMS()
+    DRC_RE_NUMERIC_INPUT_CONSTRAINT_PANEL_PARAMS() :
+            DRC_RE_CONSTRAINT_PANEL_PARAMS()
     {
     }
 
-    DRC_RE_NUMERIC_INPUT_CONSTRAINT_PANEL_PARAMS( const wxString& aConstraintTitle,
-                                            const std::shared_ptr<DRC_RE_NUMERIC_INPUT_CONSTRAINT_DATA>& aConstraintData,
-                                            const DRC_RULE_EDITOR_CONSTRAINT_NAME& aConstraintType ) :
+    DRC_RE_NUMERIC_INPUT_CONSTRAINT_PANEL_PARAMS(
+            const wxString&                                              aConstraintTitle,
+            const std::shared_ptr<DRC_RE_NUMERIC_INPUT_CONSTRAINT_DATA>& aConstraintData,
+            const DRC_RULE_EDITOR_CONSTRAINT_NAME&                       aConstraintType ) :
             DRC_RE_CONSTRAINT_PANEL_PARAMS( aConstraintTitle, aConstraintType ),
             m_constraintData( aConstraintData )
     {
     }
 
-    DRC_RE_NUMERIC_INPUT_CONSTRAINT_PANEL_PARAMS( const wxString& aConstraintTitle,
-                                            const std::shared_ptr<DRC_RE_NUMERIC_INPUT_CONSTRAINT_DATA>& aConstraintData,
-                                            const DRC_RULE_EDITOR_CONSTRAINT_NAME& aConstraintType,
-                                            const wxString& aCustomLabelText ) :
+    DRC_RE_NUMERIC_INPUT_CONSTRAINT_PANEL_PARAMS(
+            const wxString&                                              aConstraintTitle,
+            const std::shared_ptr<DRC_RE_NUMERIC_INPUT_CONSTRAINT_DATA>& aConstraintData,
+            const DRC_RULE_EDITOR_CONSTRAINT_NAME& aConstraintType, const wxString& aCustomLabelText ) :
             DRC_RE_NUMERIC_INPUT_CONSTRAINT_PANEL_PARAMS( aConstraintTitle, aConstraintData, aConstraintType )
     {
         m_customLabelText = aCustomLabelText;
@@ -72,8 +74,8 @@ public:
 
     void SetInputIsCount( bool aInputIsCount ) { m_isCountInput = aInputIsCount; }
 
-    wxString m_customLabelText;
-    bool m_isCountInput = false;
+    wxString                                              m_customLabelText;
+    bool                                                  m_isCountInput = false;
     std::shared_ptr<DRC_RE_NUMERIC_INPUT_CONSTRAINT_DATA> m_constraintData;
 };
 
@@ -81,27 +83,28 @@ public:
 class DRC_RE_BOOL_INPUT_CONSTRAINT_PANEL_PARAMS : public DRC_RE_CONSTRAINT_PANEL_PARAMS
 {
 public:
-    DRC_RE_BOOL_INPUT_CONSTRAINT_PANEL_PARAMS() : DRC_RE_CONSTRAINT_PANEL_PARAMS() {}
+    DRC_RE_BOOL_INPUT_CONSTRAINT_PANEL_PARAMS() :
+            DRC_RE_CONSTRAINT_PANEL_PARAMS()
+    {
+    }
 
-    DRC_RE_BOOL_INPUT_CONSTRAINT_PANEL_PARAMS( const wxString&  aConstraintTitle,
-            const std::shared_ptr<DRC_RE_BOOL_INPUT_CONSTRAINT_DATA>& aConstraintData,
+    DRC_RE_BOOL_INPUT_CONSTRAINT_PANEL_PARAMS(
+            const wxString& aConstraintTitle, const std::shared_ptr<DRC_RE_BOOL_INPUT_CONSTRAINT_DATA>& aConstraintData,
             const DRC_RULE_EDITOR_CONSTRAINT_NAME& aConstraintType ) :
             DRC_RE_CONSTRAINT_PANEL_PARAMS( aConstraintTitle, aConstraintType ),
             m_constraintData( aConstraintData )
     {
     }
 
-    DRC_RE_BOOL_INPUT_CONSTRAINT_PANEL_PARAMS( const wxString& aConstraintTitle,
-            const std::shared_ptr<DRC_RE_BOOL_INPUT_CONSTRAINT_DATA>& aConstraintData,
-            const DRC_RULE_EDITOR_CONSTRAINT_NAME& aConstraintType,
-            const wxString& aCustomLabelText ) :
-            DRC_RE_BOOL_INPUT_CONSTRAINT_PANEL_PARAMS( aConstraintTitle, aConstraintData,
-                                                       aConstraintType )
+    DRC_RE_BOOL_INPUT_CONSTRAINT_PANEL_PARAMS(
+            const wxString& aConstraintTitle, const std::shared_ptr<DRC_RE_BOOL_INPUT_CONSTRAINT_DATA>& aConstraintData,
+            const DRC_RULE_EDITOR_CONSTRAINT_NAME& aConstraintType, const wxString& aCustomLabelText ) :
+            DRC_RE_BOOL_INPUT_CONSTRAINT_PANEL_PARAMS( aConstraintTitle, aConstraintData, aConstraintType )
     {
         m_customLabelText = aCustomLabelText;
     }
 
-    wxString  m_customLabelText;
+    wxString                                           m_customLabelText;
     std::shared_ptr<DRC_RE_BOOL_INPUT_CONSTRAINT_DATA> m_constraintData;
 };
 

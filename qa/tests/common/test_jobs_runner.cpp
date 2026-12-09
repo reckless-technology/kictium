@@ -81,7 +81,7 @@ static int executeViaShell( const wxString& aCmd, wxString& aOutput )
 BOOST_AUTO_TEST_CASE( SimpleCommand )
 {
     wxString output;
-    int result = executeViaShell( wxS( "echo hello" ), output );
+    int      result = executeViaShell( wxS( "echo hello" ), output );
 
     BOOST_CHECK_EQUAL( result, 0 );
     BOOST_CHECK( output.Contains( wxS( "hello" ) ) );
@@ -93,13 +93,13 @@ BOOST_AUTO_TEST_CASE( SimpleCommand )
 
 BOOST_AUTO_TEST_CASE( GlobExpansion )
 {
-    wxString tempDir = wxFileName::GetTempDir() + wxFileName::GetPathSeparator()
-                       + wxS( "kicad_test_glob_" ) + wxString::Format( wxS( "%d" ), (int) getpid() );
+    wxString tempDir = wxFileName::GetTempDir() + wxFileName::GetPathSeparator() + wxS( "kicad_test_glob_" )
+                       + wxString::Format( wxS( "%d" ), (int) getpid() );
 
     BOOST_REQUIRE( wxFileName::Mkdir( tempDir, wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL ) );
 
-    wxFile file1;
-    wxFile file2;
+    wxFile   file1;
+    wxFile   file2;
     wxString path1 = tempDir + wxFileName::GetPathSeparator() + wxS( "file_a.txt" );
     wxString path2 = tempDir + wxFileName::GetPathSeparator() + wxS( "file_b.txt" );
 
@@ -119,7 +119,7 @@ BOOST_AUTO_TEST_CASE( GlobExpansion )
 #endif
 
     wxString output;
-    int result = executeViaShell( cmd, output );
+    int      result = executeViaShell( cmd, output );
 
     BOOST_CHECK_EQUAL( result, 0 );
     BOOST_CHECK_MESSAGE( output.Contains( wxS( "file_a.txt" ) ),
@@ -142,7 +142,7 @@ BOOST_AUTO_TEST_CASE( PipeSupport )
 #endif
 
     wxString output;
-    int result = executeViaShell( cmd, output );
+    int      result = executeViaShell( cmd, output );
 
     BOOST_CHECK_EQUAL( result, 0 );
     BOOST_CHECK( output.Contains( wxS( "hello" ) ) );
@@ -158,7 +158,7 @@ BOOST_AUTO_TEST_CASE( ExitCodePropagation )
 #endif
 
     wxString output;
-    int result = executeViaShell( cmd, output );
+    int      result = executeViaShell( cmd, output );
 
     BOOST_CHECK_EQUAL( result, 42 );
 }
@@ -171,7 +171,7 @@ BOOST_AUTO_TEST_CASE( CommandWithSingleQuotes )
 {
     wxString cmd = wxS( "echo \"it's working\"" );
     wxString output;
-    int result = executeViaShell( cmd, output );
+    int      result = executeViaShell( cmd, output );
 
     BOOST_CHECK_EQUAL( result, 0 );
     BOOST_CHECK_MESSAGE( output.Contains( wxS( "it's working" ) ),
@@ -211,8 +211,8 @@ BOOST_AUTO_TEST_CASE( CommandWithQuotedArgument )
  */
 BOOST_AUTO_TEST_CASE( AbsolutePathWithSpaces )
 {
-    wxString baseDir = wxFileName::GetTempDir() + wxFileName::GetPathSeparator()
-                       + wxS( "kicad test 24226 " ) + wxString::Format( wxS( "%d" ), (int) getpid() );
+    wxString baseDir = wxFileName::GetTempDir() + wxFileName::GetPathSeparator() + wxS( "kicad test 24226 " )
+                       + wxString::Format( wxS( "%d" ), (int) getpid() );
 
     BOOST_REQUIRE( wxFileName::Mkdir( baseDir, wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL ) );
 
@@ -232,8 +232,8 @@ BOOST_AUTO_TEST_CASE( AbsolutePathWithSpaces )
     // Write a batch file at a spaced absolute path and invoke it through its quoted absolute path.
     wxString scriptPath = baseDir + wxFileName::GetPathSeparator() + wxS( "print sentinel.bat" );
     BOOST_REQUIRE( script.Create( scriptPath, true ) );
-    BOOST_REQUIRE( script.Write( wxS( "@echo off\r\nif \"%~1\"==\"" ) + argPath + wxS( "\" echo " )
-                                 + sentinel + wxS( "\r\n" ) ) );
+    BOOST_REQUIRE( script.Write( wxS( "@echo off\r\nif \"%~1\"==\"" ) + argPath + wxS( "\" echo " ) + sentinel
+                                 + wxS( "\r\n" ) ) );
     script.Close();
 
     wxString cmd = wxS( "\"" ) + scriptPath + wxS( "\" \"" ) + argPath + wxS( "\"" );
@@ -241,11 +241,11 @@ BOOST_AUTO_TEST_CASE( AbsolutePathWithSpaces )
     // Write a shell script at a spaced absolute path and invoke it through its quoted absolute path.
     wxString scriptPath = baseDir + wxFileName::GetPathSeparator() + wxS( "print sentinel.sh" );
     BOOST_REQUIRE( script.Create( scriptPath, true ) );
-    BOOST_REQUIRE( script.Write( wxS( "#!/bin/sh\n[ \"$1\" = \"" ) + argPath + wxS( "\" ] && echo " )
-                                 + sentinel + wxS( "\n" ) ) );
+    BOOST_REQUIRE( script.Write( wxS( "#!/bin/sh\n[ \"$1\" = \"" ) + argPath + wxS( "\" ] && echo " ) + sentinel
+                                 + wxS( "\n" ) ) );
     script.Close();
-    BOOST_REQUIRE( wxFileName( scriptPath ).SetPermissions( wxPOSIX_USER_READ | wxPOSIX_USER_WRITE
-                                                            | wxPOSIX_USER_EXECUTE ) );
+    BOOST_REQUIRE(
+            wxFileName( scriptPath ).SetPermissions( wxPOSIX_USER_READ | wxPOSIX_USER_WRITE | wxPOSIX_USER_EXECUTE ) );
 
     wxString cmd = wxS( "\"" ) + scriptPath + wxS( "\" \"" ) + argPath + wxS( "\"" );
 #endif
@@ -294,8 +294,8 @@ BOOST_AUTO_TEST_CASE( BundledPythonDirectory )
                     + wxString::Format( wxS( "%d" ), (int) getpid() );
     wxString contents = base + sep + wxS( "KiCad.app" ) + sep + wxS( "Contents" );
     wxString macOsDir = contents + sep + wxS( "MacOS" );
-    wxString pythonDir = contents + sep + wxS( "Frameworks" ) + sep + wxS( "Python.framework" )
-                         + sep + wxS( "Versions" ) + sep + wxS( "Current" ) + sep + wxS( "bin" );
+    wxString pythonDir = contents + sep + wxS( "Frameworks" ) + sep + wxS( "Python.framework" ) + sep
+                         + wxS( "Versions" ) + sep + wxS( "Current" ) + sep + wxS( "bin" );
 
     BOOST_REQUIRE( wxFileName::Mkdir( macOsDir, wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL ) );
 
@@ -308,9 +308,8 @@ BOOST_AUTO_TEST_CASE( BundledPythonDirectory )
 
     BOOST_REQUIRE_EQUAL( dirs.size(), 2 );
     BOOST_CHECK( wxFileName( dirs[0], wxEmptyString ).SameAs( wxFileName( macOsDir, wxEmptyString ) ) );
-    BOOST_CHECK_MESSAGE(
-            wxFileName( dirs[1], wxEmptyString ).SameAs( wxFileName( pythonDir, wxEmptyString ) ),
-            "The bundled Python directory should be found, got: " + dirs[1] );
+    BOOST_CHECK_MESSAGE( wxFileName( dirs[1], wxEmptyString ).SameAs( wxFileName( pythonDir, wxEmptyString ) ),
+                         "The bundled Python directory should be found, got: " + dirs[1] );
 
     RmDirRecursive( base );
 }
@@ -374,8 +373,8 @@ BOOST_AUTO_TEST_CASE( ExecuteBuiltinVariables )
 BOOST_AUTO_TEST_CASE( BundledPythonLookup )
 {
     wxString sep = wxFileName::GetPathSeparator();
-    wxString base = wxFileName::GetTempDir() + sep + wxS( "kicad_test_py_" )
-                    + wxString::Format( wxS( "%d" ), (int) getpid() );
+    wxString base =
+            wxFileName::GetTempDir() + sep + wxS( "kicad_test_py_" ) + wxString::Format( wxS( "%d" ), (int) getpid() );
     wxString exeDir = base + sep + wxS( "exe" );
     wxString pyDir = base + sep + wxS( "py" );
 

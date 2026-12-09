@@ -28,7 +28,7 @@ class wxBitmapButton;
 class wxSlider;
 
 
-class SYMBOL_DIFF_WIDGET: public SYMBOL_PREVIEW_WIDGET
+class SYMBOL_DIFF_WIDGET : public SYMBOL_PREVIEW_WIDGET
 {
 public:
     /**

@@ -119,7 +119,7 @@ int PROJECT_GIT_UTILS::AttachLongPaths( git_repository* aRepo [[maybe_unused]] )
     // libgit2 honours include and url settings from this file, so only the exact content is ever attached
     auto matches = [&]()
     {
-        wxFile in( path );
+        wxFile      in( path );
         std::string content( expected.size() + 1, '\0' );
 
         return in.IsOpened() && in.Length() == static_cast<wxFileOffset>( expected.size() )
@@ -196,8 +196,8 @@ int PROJECT_GIT_UTILS::CreateBranch( git_repository* aRepo, const wxString& aBra
 }
 
 
-bool PROJECT_GIT_UTILS::RemoveVCS( git_repository*& aRepo, const wxString& aProjectPath,
-                                   bool aRemoveGitDir, wxString* aErrors )
+bool PROJECT_GIT_UTILS::RemoveVCS( git_repository*& aRepo, const wxString& aProjectPath, bool aRemoveGitDir,
+                                   wxString* aErrors )
 {
     GIT_BACKEND* backend = GetGitBackend();
 
@@ -262,8 +262,8 @@ wxString PROJECT_GIT_UTILS::ComputeSymlinkPreservingWorkDir( const wxString& aUs
     if( canonicalUserPath == canonicalWorkDirNorm )
     {
         return aUserProjectPath.EndsWith( wxFileName::GetPathSeparator() )
-                   ? aUserProjectPath
-                   : aUserProjectPath + wxFileName::GetPathSeparator();
+                       ? aUserProjectPath
+                       : aUserProjectPath + wxFileName::GetPathSeparator();
     }
 
     // Walk both paths upward in lockstep until the canonical user path matches the canonical

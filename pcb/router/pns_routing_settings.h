@@ -33,14 +33,15 @@
 class DIRECTION_45;
 class TOOL_SETTINGS;
 
-namespace PNS {
+namespace PNS
+{
 
 /// Routing modes
 enum PNS_MODE
 {
-    RM_MarkObstacles = 0,   ///< Ignore collisions, mark obstacles
-    RM_Shove,               ///< Only shove
-    RM_Walkaround,          ///< Only walk around
+    RM_MarkObstacles = 0, ///< Ignore collisions, mark obstacles
+    RM_Shove,             ///< Only shove
+    RM_Walkaround,        ///< Only walk around
 };
 
 /// Optimization effort.
@@ -110,10 +111,7 @@ public:
     void SetSmartPads( bool aSmartPads ) { m_smartPads = aSmartPads; }
 
     /// Return true if follow mouse mode is active (permanently on for the moment).
-    bool FollowMouse() const
-    {
-        return m_followMouse && !( Mode() == RM_MarkObstacles );
-    }
+    bool FollowMouse() const { return m_followMouse && !( Mode() == RM_MarkObstacles ); }
 
     /// Return true if smoothing segments during dragging is enabled.
     bool SmoothDraggedSegments() const { return m_smoothDraggedSegments; }
@@ -156,7 +154,7 @@ public:
     bool GetSnapToPads() const { return m_snapToPads; }
 
     DIRECTION_45::CORNER_MODE GetCornerMode() const { return m_cornerMode; }
-    void SetCornerMode( DIRECTION_45::CORNER_MODE aMode ) { m_cornerMode = aMode; }
+    void                      SetCornerMode( DIRECTION_45::CORNER_MODE aMode ) { m_cornerMode = aMode; }
 
     bool GetOptimizeEntireDraggedTrack() const { return m_optimizeEntireDraggedTrack; }
     void SetOptimizeEntireDraggedTrack( bool aEnable ) { m_optimizeEntireDraggedTrack = aEnable; }
@@ -189,8 +187,8 @@ public:
 
     double WalkaroundHugLengthThreshold() const { return m_walkaroundHugLengthThreshold; }
 
-    int ViaForcePropIterationLimit() const { return m_viaForcePropIterationLimit; }
-    void SetViaForcePropIterationLimit(int aLimit) { m_viaForcePropIterationLimit = aLimit; }
+    int  ViaForcePropIterationLimit() const { return m_viaForcePropIterationLimit; }
+    void SetViaForcePropIterationLimit( int aLimit ) { m_viaForcePropIterationLimit = aLimit; }
 
     double DiffPairGapPickupRatioThreshold() const { return m_diffPairGapPickupRatioThreshold; }
     double DiffPairGapCouplingRecognitionThreshold() const { return m_diffPairGapCouplingRecognitionThreshold; }
@@ -199,7 +197,7 @@ public:
     void SetKeepDPCouplingWhenDragging( bool aSet ) { m_keepDPCouplingWhenDragging = aSet; }
     bool GetKeepDPCouplingWhenDragging() const { return m_keepDPCouplingWhenDragging; }
 
-    int GetSpreadTracksDistance() const { return m_spreadTracksDistance; }
+    int  GetSpreadTracksDistance() const { return m_spreadTracksDistance; }
     void SetSpreadTracksDistance( int aDistance ) { m_spreadTracksDistance = aDistance; }
 
 private:
@@ -221,18 +219,18 @@ private:
 
     /// Not a parameter: never stored, never loaded
     std::optional<bool> m_sessionFixAllSegments;
-    bool m_restrictAngles;
-    bool m_keepDPCouplingWhenDragging;
+    bool                m_restrictAngles;
+    bool                m_keepDPCouplingWhenDragging;
 
     DIRECTION_45::CORNER_MODE m_cornerMode;
 
     int                     m_routingModeSetting; ///< MODE_FOLLOWS_PROFILE, or a PNS_MODE value
     PNS_OPTIMIZATION_EFFORT m_optimizerEffort;
 
-    int m_walkaroundIterationLimit;
-    int m_shoveIterationLimit;
-    int m_viaForcePropIterationLimit;
-    int m_spreadTracksDistance;
+    int    m_walkaroundIterationLimit;
+    int    m_shoveIterationLimit;
+    int    m_viaForcePropIterationLimit;
+    int    m_spreadTracksDistance;
     double m_diffPairGapPickupRatioThreshold;
     double m_diffPairGapCouplingRecognitionThreshold;
     double m_walkaroundHugLengthThreshold;
@@ -241,6 +239,6 @@ private:
     int m_moveTimeLimit; ///< milliseconds for a whole step of the router
 };
 
-}
+} // namespace PNS
 
 #endif

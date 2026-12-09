@@ -91,17 +91,14 @@
 #include <kiface_ids.h>
 
 
-
 // Minimum window size
 static const wxSize minSizeLookup( FRAME_T aFrameType, wxWindow* aWindow )
 {
     switch( aFrameType )
     {
-    case KICAD_MAIN_FRAME_T:
-        return wxWindow::FromDIP( wxSize( 406, 354 ), aWindow );
+    case KICAD_MAIN_FRAME_T: return wxWindow::FromDIP( wxSize( 406, 354 ), aWindow );
 
-    default:
-        return wxWindow::FromDIP( wxSize( 500, 400 ), aWindow );
+    default: return wxWindow::FromDIP( wxSize( 500, 400 ), aWindow );
     }
 }
 
@@ -110,54 +107,52 @@ static const wxSize defaultSize( FRAME_T aFrameType, wxWindow* aWindow )
 {
     switch( aFrameType )
     {
-    case KICAD_MAIN_FRAME_T:
-        return wxWindow::FromDIP( wxSize( 850, 540 ), aWindow );
+    case KICAD_MAIN_FRAME_T: return wxWindow::FromDIP( wxSize( 850, 540 ), aWindow );
 
-    default:
-        return wxWindow::FromDIP( wxSize( 1280, 720 ), aWindow );
+    default: return wxWindow::FromDIP( wxSize( 1280, 720 ), aWindow );
     }
 }
 
 
 BEGIN_EVENT_TABLE( EDA_BASE_FRAME, wxFrame )
-    // These event table entries are needed to handle events from the mac application menu
-    EVT_MENU( wxID_ABOUT, EDA_BASE_FRAME::OnKicadAbout )
-    EVT_MENU( wxID_PREFERENCES, EDA_BASE_FRAME::OnPreferences )
+// These event table entries are needed to handle events from the mac application menu
+EVT_MENU( wxID_ABOUT, EDA_BASE_FRAME::OnKicadAbout )
+EVT_MENU( wxID_PREFERENCES, EDA_BASE_FRAME::OnPreferences )
 
-    EVT_CHAR_HOOK( EDA_BASE_FRAME::OnCharHook )
-    EVT_MENU_OPEN( EDA_BASE_FRAME::OnMenuEvent )
-    EVT_MENU_CLOSE( EDA_BASE_FRAME::OnMenuEvent )
-    EVT_MENU_HIGHLIGHT_ALL( EDA_BASE_FRAME::OnMenuEvent )
-    EVT_MOVE( EDA_BASE_FRAME::OnMove )
-    EVT_SIZE( EDA_BASE_FRAME::OnSize )
-    EVT_MAXIMIZE( EDA_BASE_FRAME::OnMaximize )
+EVT_CHAR_HOOK( EDA_BASE_FRAME::OnCharHook )
+EVT_MENU_OPEN( EDA_BASE_FRAME::OnMenuEvent )
+EVT_MENU_CLOSE( EDA_BASE_FRAME::OnMenuEvent )
+EVT_MENU_HIGHLIGHT_ALL( EDA_BASE_FRAME::OnMenuEvent )
+EVT_MOVE( EDA_BASE_FRAME::OnMove )
+EVT_SIZE( EDA_BASE_FRAME::OnSize )
+EVT_MAXIMIZE( EDA_BASE_FRAME::OnMaximize )
 
-    EVT_SYS_COLOUR_CHANGED( EDA_BASE_FRAME::onSystemColorChange )
-    EVT_ICONIZE( EDA_BASE_FRAME::onIconize )
+EVT_SYS_COLOUR_CHANGED( EDA_BASE_FRAME::onSystemColorChange )
+EVT_ICONIZE( EDA_BASE_FRAME::onIconize )
 
-    EVT_MENU_RANGE( ID_LANGUAGE_CHOICE, ID_LANGUAGE_CHOICE_END, EDA_BASE_FRAME::OnLanguageSelectionEvent )
-    END_EVENT_TABLE()
+EVT_MENU_RANGE( ID_LANGUAGE_CHOICE, ID_LANGUAGE_CHOICE_END, EDA_BASE_FRAME::OnLanguageSelectionEvent )
+END_EVENT_TABLE()
 
 
 void EDA_BASE_FRAME::commonInit( FRAME_T aFrameType )
 {
-    m_ident             = aFrameType;
+    m_ident = aFrameType;
     m_maximizeByDefault = false;
-    m_infoBar           = nullptr;
-    m_settingsManager   = nullptr;
-    m_fileHistory       = nullptr;
-    m_supportsAutoSave  = false;
-    m_autoSavePending   = false;
-    m_undoRedoCountMax  = DEFAULT_MAX_UNDO_ITEMS;
-    m_isClosing         = false;
-    m_closeInProgress   = false;
-    m_isNonUserClose    = false;
-    m_autoSaveTimer     = new wxTimer( this, ID_AUTO_SAVE_TIMER );
-    m_autoSaveRequired  = false;
+    m_infoBar = nullptr;
+    m_settingsManager = nullptr;
+    m_fileHistory = nullptr;
+    m_supportsAutoSave = false;
+    m_autoSavePending = false;
+    m_undoRedoCountMax = DEFAULT_MAX_UNDO_ITEMS;
+    m_isClosing = false;
+    m_closeInProgress = false;
+    m_isNonUserClose = false;
+    m_autoSaveTimer = new wxTimer( this, ID_AUTO_SAVE_TIMER );
+    m_autoSaveRequired = false;
     m_autoSavePermissionError = false;
-    m_mruPath           = PATHS::GetDefaultUserProjectsPath();
-    m_frameSize         = defaultSize( aFrameType, this );
-    m_displayIndex      = -1;
+    m_mruPath = PATHS::GetDefaultUserProjectsPath();
+    m_frameSize = defaultSize( aFrameType, this );
+    m_displayIndex = -1;
 
     m_auimgr.SetArtProvider( new WX_AUI_DOCK_ART() );
 
@@ -217,19 +212,18 @@ void EDA_BASE_FRAME::commonInit( FRAME_T aFrameType )
 }
 
 
-EDA_BASE_FRAME::EDA_BASE_FRAME( wxWindow* aParent, FRAME_T aFrameType, const wxString& aTitle,
-                                const wxPoint& aPos, const wxSize& aSize, long aStyle,
-                                const wxString& aFrameName, KIWAY* aKiway,
+EDA_BASE_FRAME::EDA_BASE_FRAME( wxWindow* aParent, FRAME_T aFrameType, const wxString& aTitle, const wxPoint& aPos,
+                                const wxSize& aSize, long aStyle, const wxString& aFrameName, KIWAY* aKiway,
                                 const EDA_IU_SCALE& aIuScale ) :
         wxFrame( aParent, wxID_ANY, aTitle, aPos, aSize, aStyle, aFrameName ),
         TOOLS_HOLDER(),
         KIWAY_HOLDER( aKiway, KIWAY_HOLDER::FRAME ),
         UNITS_PROVIDER( aIuScale, EDA_UNITS::MM )
 {
-    m_tbTopMain      = nullptr;
+    m_tbTopMain = nullptr;
     m_tbTopAux = nullptr;
-    m_tbRight      = nullptr;
-    m_tbLeft   = nullptr;
+    m_tbRight = nullptr;
+    m_tbLeft = nullptr;
     m_uiUpdateHandlerBound = false;
 
     commonInit( aFrameType );
@@ -439,7 +433,7 @@ void EDA_BASE_FRAME::windowClosing( wxCloseEvent& event )
         APP_SETTINGS_BASE* cfg = config();
 
         if( cfg )
-            SaveSettings( cfg );    // virtual, wxFrame specific
+            SaveSettings( cfg ); // virtual, wxFrame specific
 
         doCloseWindow();
 
@@ -487,7 +481,7 @@ EDA_BASE_FRAME::~EDA_BASE_FRAME()
 
 bool EDA_BASE_FRAME::ProcessEvent( wxEvent& aEvent )
 {
-#ifdef  __WXMAC__
+#ifdef __WXMAC__
     // Apple in its infinite wisdom will raise a disabled window before even passing
     // us the event, so we have no way to stop it.  Instead, we have to catch an
     // improperly ordered disabled window and quasi-modal dialog here and reorder
@@ -520,8 +514,7 @@ bool EDA_BASE_FRAME::ProcessEvent( wxEvent& aEvent )
         return true;
 
     if( !m_isClosing && m_supportsAutoSave && IsShownOnScreen() && IsActive()
-            && m_autoSavePending != isAutoSaveRequired()
-            && GetAutoSaveInterval() > 0 )
+        && m_autoSavePending != isAutoSaveRequired() && GetAutoSaveInterval() > 0 )
     {
         if( !m_autoSavePending )
         {
@@ -740,10 +733,7 @@ void EDA_BASE_FRAME::RegisterUIUpdateHandler( int aID, const ACTION_CONDITIONS& 
         m_uiUpdateHandlerBound = true;
     }
 
-    m_uiUpdateMap[aID] = std::bind( &EDA_BASE_FRAME::HandleUpdateUIEvent,
-                                    std::placeholders::_1,
-                                    this,
-                                    aConditions );
+    m_uiUpdateMap[aID] = std::bind( &EDA_BASE_FRAME::HandleUpdateUIEvent, std::placeholders::_1, this, aConditions );
 }
 
 
@@ -764,22 +754,21 @@ void EDA_BASE_FRAME::onUpdateUI( wxUpdateUIEvent& aEvent )
 }
 
 
-void EDA_BASE_FRAME::HandleUpdateUIEvent( wxUpdateUIEvent& aEvent, EDA_BASE_FRAME* aFrame,
-                                          ACTION_CONDITIONS& aCond )
+void EDA_BASE_FRAME::HandleUpdateUIEvent( wxUpdateUIEvent& aEvent, EDA_BASE_FRAME* aFrame, ACTION_CONDITIONS& aCond )
 {
-    bool       checkRes  = false;
+    bool       checkRes = false;
     bool       enableRes = true;
-    bool       showRes   = true;
-    bool       isCut     = aEvent.GetId() == ACTIONS::cut.GetUIId();
-    bool       isCopy    = aEvent.GetId() == ACTIONS::copy.GetUIId();
-    bool       isPaste   = aEvent.GetId() == ACTIONS::paste.GetUIId();
+    bool       showRes = true;
+    bool       isCut = aEvent.GetId() == ACTIONS::cut.GetUIId();
+    bool       isCopy = aEvent.GetId() == ACTIONS::copy.GetUIId();
+    bool       isPaste = aEvent.GetId() == ACTIONS::paste.GetUIId();
     SELECTION& selection = aFrame->GetCurrentSelection();
 
     try
     {
-        checkRes  = aCond.checkCondition( selection );
+        checkRes = aCond.checkCondition( selection );
         enableRes = aCond.enableCondition( selection );
-        showRes   = aCond.showCondition( selection );
+        showRes = aCond.showCondition( selection );
     }
     catch( std::exception& )
     {
@@ -806,7 +795,7 @@ void EDA_BASE_FRAME::HandleUpdateUIEvent( wxUpdateUIEvent& aEvent, EDA_BASE_FRAM
         else if( textEntry && isPaste && textEntry->CanPaste() )
             enableRes = true;
         else if( dynamic_cast<WX_GRID*>( focus ) )
-            enableRes = false;  // Must disable menu in order to get command as CharHook event
+            enableRes = false; // Must disable menu in order to get command as CharHook event
     }
 
     aEvent.Enable( enableRes );
@@ -820,23 +809,21 @@ void EDA_BASE_FRAME::HandleUpdateUIEvent( wxUpdateUIEvent& aEvent, EDA_BASE_FRAM
 void EDA_BASE_FRAME::setupUIConditions()
 {
     // Setup the conditions to check a language menu item
-    auto isCurrentLang =
-            [] ( const SELECTION& aSel [[maybe_unused]], int aLangIdentifier )
-            {
-                return Pgm().GetSelectedLanguageIdentifier() == aLangIdentifier;
-            };
+    auto isCurrentLang = []( const SELECTION& aSel [[maybe_unused]], int aLangIdentifier )
+    {
+        return Pgm().GetSelectedLanguageIdentifier() == aLangIdentifier;
+    };
 
-    for( unsigned ii = 0;  LanguagesList[ii].m_KI_Lang_Identifier != 0; ii++ )
+    for( unsigned ii = 0; LanguagesList[ii].m_KI_Lang_Identifier != 0; ii++ )
     {
         ACTION_CONDITIONS cond;
-        cond.Check( std::bind( isCurrentLang, std::placeholders::_1,
-                               LanguagesList[ii].m_WX_Lang_Identifier ) );
+        cond.Check( std::bind( isCurrentLang, std::placeholders::_1, LanguagesList[ii].m_WX_Lang_Identifier ) );
         RegisterUIUpdateHandler( LanguagesList[ii].m_KI_Lang_Identifier, cond );
     }
 }
 
 
-void EDA_BASE_FRAME::RegisterCustomToolbarControlFactory( const ACTION_TOOLBAR_CONTROL& aControlDesc,
+void EDA_BASE_FRAME::RegisterCustomToolbarControlFactory( const ACTION_TOOLBAR_CONTROL&         aControlDesc,
                                                           const ACTION_TOOLBAR_CONTROL_FACTORY& aControlFactory )
 {
     m_toolbarControlFactories.emplace( aControlDesc.GetName(), aControlFactory );
@@ -903,9 +890,9 @@ void EDA_BASE_FRAME::RecreateToolbars()
     {
         if( !m_tbRight )
         {
-            m_tbRight = new ACTION_TOOLBAR( this, wxID_ANY, wxDefaultPosition, wxDefaultSize,
-                                            KICAD_AUI_TB_STYLE | wxAUI_TB_VERTICAL | wxAUI_TB_TEXT
-                                                    | wxAUI_TB_OVERFLOW );
+            m_tbRight =
+                    new ACTION_TOOLBAR( this, wxID_ANY, wxDefaultPosition, wxDefaultSize,
+                                        KICAD_AUI_TB_STYLE | wxAUI_TB_VERTICAL | wxAUI_TB_TEXT | wxAUI_TB_OVERFLOW );
             m_tbRight->SetAuiManager( &m_auimgr );
         }
 
@@ -981,7 +968,6 @@ void EDA_BASE_FRAME::UpdateToolbarControlSizes()
 
     if( m_tbTopAux )
         m_tbTopAux->UpdateControlWidths();
-
 }
 
 
@@ -1012,26 +998,27 @@ void EDA_BASE_FRAME::ReCreateMenuBar()
      * ensure that they do not occur within the same event handling call stack.
      */
 
-    CallAfter( [this]()
-               {
-                   if( m_isClosing )
-                       return;
+    CallAfter(
+            [this]()
+            {
+                if( m_isClosing )
+                    return;
 
-                   doReCreateMenuBar();
+                doReCreateMenuBar();
 
-                   // A submenu entry gets a new automatic id in each menubar, and its handler
-                   // is registered under that id, so the ones of the old menubar are dead
-                   wxMenuBar* menuBar = GetMenuBar();
+                // A submenu entry gets a new automatic id in each menubar, and its handler
+                // is registered under that id, so the ones of the old menubar are dead
+                wxMenuBar* menuBar = GetMenuBar();
 
-                   std::erase_if( m_uiUpdateMap,
-                                  [menuBar]( const auto& aEntry )
-                                  {
-                                      int id = aEntry.first;
+                std::erase_if( m_uiUpdateMap,
+                               [menuBar]( const auto& aEntry )
+                               {
+                                   int id = aEntry.first;
 
-                                      return id >= wxID_AUTO_LOWEST && id <= wxID_AUTO_HIGHEST
-                                             && !( menuBar && menuBar->FindItem( id ) );
-                                  } );
-               } );
+                                   return id >= wxID_AUTO_LOWEST && id <= wxID_AUTO_HIGHEST
+                                          && !( menuBar && menuBar->FindItem( id ) );
+                               } );
+            } );
 }
 
 
@@ -1054,31 +1041,28 @@ void EDA_BASE_FRAME::AddStandardHelpMenu( wxMenuBar* aMenuBar )
 }
 
 
-
 wxString EDA_BASE_FRAME::GetRunMenuCommandDescription( const TOOL_ACTION& aAction )
 {
-   wxString   menuItemLabel = aAction.GetMenuLabel();
-   wxMenuBar* menuBar = GetMenuBar();
+    wxString   menuItemLabel = aAction.GetMenuLabel();
+    wxMenuBar* menuBar = GetMenuBar();
 
-   for( size_t ii = 0; ii < menuBar->GetMenuCount(); ++ii )
-   {
-       for( wxMenuItem* menuItem : menuBar->GetMenu( ii )->GetMenuItems() )
-       {
-           if( menuItem->GetItemLabelText() == menuItemLabel )
-           {
-               wxString menuTitleLabel = menuBar->GetMenuLabelText( ii );
+    for( size_t ii = 0; ii < menuBar->GetMenuCount(); ++ii )
+    {
+        for( wxMenuItem* menuItem : menuBar->GetMenu( ii )->GetMenuItems() )
+        {
+            if( menuItem->GetItemLabelText() == menuItemLabel )
+            {
+                wxString menuTitleLabel = menuBar->GetMenuLabelText( ii );
 
-               menuTitleLabel.Replace( wxS( "&" ), wxS( "&&" ) );
-               menuItemLabel.Replace( wxS( "&" ), wxS( "&&" ) );
+                menuTitleLabel.Replace( wxS( "&" ), wxS( "&&" ) );
+                menuItemLabel.Replace( wxS( "&" ), wxS( "&&" ) );
 
-               return wxString::Format( _( "Run: %s > %s" ),
-                                        menuTitleLabel,
-                                        menuItemLabel );
-           }
-       }
-   }
+                return wxString::Format( _( "Run: %s > %s" ), menuTitleLabel, menuItemLabel );
+            }
+        }
+    }
 
-   return wxString::Format( _( "Run: %s" ), aAction.GetFriendlyName() );
+    return wxString::Format( _( "Run: %s" ), aAction.GetFriendlyName() );
 };
 
 
@@ -1158,8 +1142,8 @@ void EDA_BASE_FRAME::OnSize( wxSizeEvent& aEvent )
 
     if( m_displayIndex >= 0 && currentDisplay >= 0 && currentDisplay != m_displayIndex )
     {
-        wxLogTrace( traceDisplayLocation, wxS( "OnSize: current display changed %d to %d" ),
-                    m_displayIndex, currentDisplay );
+        wxLogTrace( traceDisplayLocation, wxS( "OnSize: current display changed %d to %d" ), m_displayIndex,
+                    currentDisplay );
         m_displayIndex = currentDisplay;
         ensureWindowIsOnScreen();
     }
@@ -1183,13 +1167,13 @@ void EDA_BASE_FRAME::LoadWindowState( const WINDOW_STATE& aState )
 {
     bool wasDefault = false;
 
-    m_framePos.x  = aState.pos_x;
-    m_framePos.y  = aState.pos_y;
+    m_framePos.x = aState.pos_x;
+    m_framePos.y = aState.pos_y;
     m_frameSize.x = aState.size_x;
     m_frameSize.y = aState.size_y;
 
-    wxLogTrace( traceDisplayLocation, wxS( "Config position (%d, %d) with size (%d, %d)" ),
-                m_framePos.x, m_framePos.y, m_frameSize.x, m_frameSize.y );
+    wxLogTrace( traceDisplayLocation, wxS( "Config position (%d, %d) with size (%d, %d)" ), m_framePos.x, m_framePos.y,
+                m_frameSize.x, m_frameSize.y );
 
     // Ensure minimum size is set if the stored config was zero-initialized
     wxSize minSize = minSizeLookup( m_ident, this );
@@ -1197,7 +1181,7 @@ void EDA_BASE_FRAME::LoadWindowState( const WINDOW_STATE& aState )
     if( m_frameSize.x < minSize.x || m_frameSize.y < minSize.y )
     {
         m_frameSize = defaultSize( m_ident, this );
-        wasDefault  = true;
+        wasDefault = true;
 
         wxLogTrace( traceDisplayLocation, wxS( "Using minimum size (%d, %d)" ), m_frameSize.x, m_frameSize.y );
     }
@@ -1211,8 +1195,8 @@ void EDA_BASE_FRAME::LoadWindowState( const WINDOW_STATE& aState )
         // If it isn't attached, use the first display
         // Warning wxDisplay has 2 ctor variants. the parameter needs a type:
         const unsigned int index = 0;
-        wxDisplay display( index );
-        wxRect    clientSize = display.GetGeometry();
+        wxDisplay          display( index );
+        wxRect             clientSize = display.GetGeometry();
 
         m_framePos = wxDefaultPosition;
 
@@ -1229,15 +1213,15 @@ void EDA_BASE_FRAME::LoadWindowState( const WINDOW_STATE& aState )
         wxPoint upperLeft( m_framePos.x, m_framePos.y );
 
         wxDisplay display( aState.display );
-        wxRect clientSize = display.GetClientArea();
+        wxRect    clientSize = display.GetClientArea();
 
-        int yLimTop   = clientSize.y;
+        int yLimTop = clientSize.y;
         int yLimBottom = clientSize.y + clientSize.height;
-        int xLimLeft  = clientSize.x;
+        int xLimLeft = clientSize.x;
         int xLimRight = clientSize.x + clientSize.width;
 
-        if( upperLeft.x  > xLimRight ||  // Upper left corner too close to right edge of screen
-            upperRight.x < xLimLeft  ||  // Upper right corner too close to left edge of screen
+        if( upperLeft.x > xLimRight || // Upper left corner too close to right edge of screen
+            upperRight.x < xLimLeft || // Upper right corner too close to left edge of screen
             upperLeft.y < yLimTop ||   // Upper corner too close to the bottom of the screen
             upperLeft.y > yLimBottom )
         {
@@ -1249,21 +1233,21 @@ void EDA_BASE_FRAME::LoadWindowState( const WINDOW_STATE& aState )
         // larger external monitor that is no longer attached.
         if( m_frameSize.x > clientSize.width )
         {
-            wxLogTrace( traceDisplayLocation, wxS( "Clamping window width %d to display width %d" ),
-                        m_frameSize.x, clientSize.width );
+            wxLogTrace( traceDisplayLocation, wxS( "Clamping window width %d to display width %d" ), m_frameSize.x,
+                        clientSize.width );
             m_frameSize.x = clientSize.width;
         }
 
         if( m_frameSize.y > clientSize.height )
         {
-            wxLogTrace( traceDisplayLocation, wxS( "Clamping window height %d to display height %d" ),
-                        m_frameSize.y, clientSize.height );
+            wxLogTrace( traceDisplayLocation, wxS( "Clamping window height %d to display height %d" ), m_frameSize.y,
+                        clientSize.height );
             m_frameSize.y = clientSize.height;
         }
     }
 
-    wxLogTrace( traceDisplayLocation, wxS( "Final window position (%d, %d) with size (%d, %d)" ),
-                m_framePos.x, m_framePos.y, m_frameSize.x, m_frameSize.y );
+    wxLogTrace( traceDisplayLocation, wxS( "Final window position (%d, %d) with size (%d, %d)" ), m_framePos.x,
+                m_framePos.y, m_frameSize.x, m_frameSize.y );
 
     SetSize( m_framePos.x, m_framePos.y, m_frameSize.x, m_frameSize.y );
 
@@ -1277,7 +1261,7 @@ void EDA_BASE_FRAME::LoadWindowState( const WINDOW_STATE& aState )
 
     // Record the frame sizes in an un-maximized state
     m_normalFrameSize = m_frameSize;
-    m_normalFramePos  = m_framePos;
+    m_normalFramePos = m_framePos;
 
     // Maximize if we were maximized before
     if( aState.maximized || ( wasDefault && m_maximizeByDefault ) )
@@ -1294,24 +1278,23 @@ void EDA_BASE_FRAME::ensureWindowIsOnScreen()
 {
     wxDisplay display( wxDisplay::GetFromWindow( this ) );
     wxRect    clientSize = display.GetClientArea();
-    wxPoint   pos        = GetPosition();
-    wxSize    size       = GetWindowSize();
+    wxPoint   pos = GetPosition();
+    wxSize    size = GetWindowSize();
 
-    wxLogTrace( traceDisplayLocation, wxS( "ensureWindowIsOnScreen: clientArea (%d, %d) w %d h %d" ),
-                clientSize.x, clientSize.y,
-                clientSize.width, clientSize.height );
+    wxLogTrace( traceDisplayLocation, wxS( "ensureWindowIsOnScreen: clientArea (%d, %d) w %d h %d" ), clientSize.x,
+                clientSize.y, clientSize.width, clientSize.height );
 
     if( pos.y < clientSize.y )
     {
-        wxLogTrace( traceDisplayLocation, wxS( "ensureWindowIsOnScreen: y pos %d below minimum, setting to %d" ),
-                    pos.y, clientSize.y );
+        wxLogTrace( traceDisplayLocation, wxS( "ensureWindowIsOnScreen: y pos %d below minimum, setting to %d" ), pos.y,
+                    clientSize.y );
         pos.y = clientSize.y;
     }
 
     if( pos.x < clientSize.x )
     {
-        wxLogTrace( traceDisplayLocation, wxS( "ensureWindowIsOnScreen: x pos %d below minimum, setting to %d" ),
-                    pos.x, clientSize.x );
+        wxLogTrace( traceDisplayLocation, wxS( "ensureWindowIsOnScreen: x pos %d below minimum, setting to %d" ), pos.x,
+                    clientSize.x );
         pos.x = clientSize.x;
     }
 
@@ -1331,8 +1314,8 @@ void EDA_BASE_FRAME::ensureWindowIsOnScreen()
         size.y = newHeight;
     }
 
-    wxLogTrace( traceDisplayLocation, wxS( "Updating window position (%d, %d) with size (%d, %d)" ),
-                pos.x, pos.y, size.x, size.y );
+    wxLogTrace( traceDisplayLocation, wxS( "Updating window position (%d, %d) with size (%d, %d)" ), pos.x, pos.y,
+                size.x, size.y );
 
     SetSize( pos.x, pos.y, size.x, size.y );
 }
@@ -1358,26 +1341,26 @@ void EDA_BASE_FRAME::SaveWindowSettings( WINDOW_SETTINGS* aCfg )
     // If the window is maximized, we use the saved window size from before it was maximized
     if( IsMaximized() )
     {
-        m_framePos  = m_normalFramePos;
+        m_framePos = m_normalFramePos;
         m_frameSize = m_normalFrameSize;
     }
     else
     {
         m_frameSize = GetWindowSize();
-        m_framePos  = GetPosition();
+        m_framePos = GetPosition();
     }
 
-    aCfg->state.pos_x     = m_framePos.x;
-    aCfg->state.pos_y     = m_framePos.y;
-    aCfg->state.size_x    = m_frameSize.x;
-    aCfg->state.size_y    = m_frameSize.y;
+    aCfg->state.pos_x = m_framePos.x;
+    aCfg->state.pos_y = m_framePos.y;
+    aCfg->state.size_x = m_frameSize.x;
+    aCfg->state.size_y = m_frameSize.y;
     aCfg->state.maximized = IsMaximized();
-    aCfg->state.display   = wxDisplay::GetFromWindow( this );
+    aCfg->state.display = wxDisplay::GetFromWindow( this );
 
     wxLogTrace( traceDisplayLocation, wxS( "Saving window maximized: %s" ),
                 IsMaximized() ? wxS( "true" ) : wxS( "false" ) );
-    wxLogTrace( traceDisplayLocation, wxS( "Saving config position (%d, %d) with size (%d, %d)" ),
-                m_framePos.x, m_framePos.y, m_frameSize.x, m_frameSize.y );
+    wxLogTrace( traceDisplayLocation, wxS( "Saving config position (%d, %d) with size (%d, %d)" ), m_framePos.x,
+                m_framePos.y, m_frameSize.x, m_frameSize.y );
 
     // Once this is fully implemented, wxAuiManager will be used to maintain
     // the persistence of the main frame and all it's managed windows and
@@ -1385,7 +1368,7 @@ void EDA_BASE_FRAME::SaveWindowSettings( WINDOW_SETTINGS* aCfg )
 #if wxCHECK_VERSION( 3, 3, 0 )
     {
         WX_AUI_JSON_SERIALIZER serializer( m_auimgr );
-        nlohmann::json state = serializer.Serialize();
+        nlohmann::json         state = serializer.Serialize();
 
         if( state.is_null() || state.empty() )
             aCfg->aui_state = nlohmann::json();
@@ -1532,8 +1515,7 @@ void EDA_BASE_FRAME::RestoreAuiLayout()
 }
 
 
-void EDA_BASE_FRAME::ShowInfoBarError( const wxString& aErrorMsg, bool aShowCloseButton,
-                                       INFOBAR_MESSAGE_TYPE aType )
+void EDA_BASE_FRAME::ShowInfoBarError( const wxString& aErrorMsg, bool aShowCloseButton, INFOBAR_MESSAGE_TYPE aType )
 {
     wxCHECK( m_infoBar, /* void */ );
 
@@ -1547,7 +1529,7 @@ void EDA_BASE_FRAME::ShowInfoBarError( const wxString& aErrorMsg, bool aShowClos
 
 
 void EDA_BASE_FRAME::ShowInfoBarError( const wxString& aErrorMsg, bool aShowCloseButton,
-                                       std::function<void(void)> aCallback )
+                                       std::function<void( void )> aCallback )
 {
     wxCHECK( m_infoBar, /* void */ );
 
@@ -1607,7 +1589,8 @@ void EDA_BASE_FRAME::UpdateFileHistory( const wxString& FullFileName, FILE_HISTO
 }
 
 
-wxString EDA_BASE_FRAME::GetFileFromHistory( int cmdId, const wxString& type [[maybe_unused]], FILE_HISTORY* aFileHistory )
+wxString EDA_BASE_FRAME::GetFileFromHistory( int cmdId, const wxString& type [[maybe_unused]],
+                                             FILE_HISTORY* aFileHistory )
 {
     if( !aFileHistory )
         aFileHistory = m_fileHistory;
@@ -1687,9 +1670,9 @@ void EDA_BASE_FRAME::ShowPreferences( const wxString& aStartPage, const wxString
     {
         WX_BUSY_INDICATOR busy_cursor;
 
-        WX_TREEBOOK*            book = dlg.GetTreebook();
-        PANEL_HOTKEYS_EDITOR*   hotkeysPanel = new PANEL_HOTKEYS_EDITOR( this, book, false );
-        std::vector<int>        expand;
+        WX_TREEBOOK*          book = dlg.GetTreebook();
+        PANEL_HOTKEYS_EDITOR* hotkeysPanel = new PANEL_HOTKEYS_EDITOR( this, book, false );
+        std::vector<int>      expand;
 
         wxWindow* kicadMgr_window = wxWindow::FindWindowByName( KICAD_MANAGER_FRAME_NAME );
 
@@ -1712,7 +1695,8 @@ void EDA_BASE_FRAME::ShowPreferences( const wxString& aStartPage, const wxString
                 []( wxWindow* aParent ) -> wxWindow*
                 {
                     return new PANEL_MOUSE_SETTINGS( aParent );
-                }, _( "Mouse and Touchpad" ) );
+                },
+                _( "Mouse and Touchpad" ) );
 
         book->AddLazyPage(
                 []( wxWindow* aParent ) -> wxWindow*
@@ -1721,12 +1705,13 @@ void EDA_BASE_FRAME::ShowPreferences( const wxString& aStartPage, const wxString
                 },
                 _( "Navigation" ) );
 
-#if defined(__linux__) || defined(__FreeBSD__)
+#if defined( __linux__ ) || defined( __FreeBSD__ )
         book->AddLazyPage(
-                [] ( wxWindow* aParent ) -> wxWindow*
+                []( wxWindow* aParent ) -> wxWindow*
                 {
                     return new PANEL_SPACEMOUSE( aParent );
-                }, _( "SpaceMouse" ) );
+                },
+                _( "SpaceMouse" ) );
 #endif
 
         book->AddPage( hotkeysPanel, _( "Hotkeys" ) );
@@ -1735,21 +1720,23 @@ void EDA_BASE_FRAME::ShowPreferences( const wxString& aStartPage, const wxString
                 []( wxWindow* aParent ) -> wxWindow*
                 {
                     return new PANEL_GIT_REPOS( aParent );
-                }, _( "Version Control" ) );
+                },
+                _( "Version Control" ) );
 
 #ifdef KICAD_USE_SENTRY
         book->AddLazyPage(
                 []( wxWindow* aParent ) -> wxWindow*
                 {
                     return new PANEL_DATA_COLLECTION( aParent );
-                }, _( "Data Collection" ) );
+                },
+                _( "Data Collection" ) );
 #endif
 
-#define LAZY_CTOR( key )                                                \
-        [this, kiface]( wxWindow* aParent )                             \
-        {                                                               \
-            return kiface->CreateKiWindow( aParent, key, &Kiway() );    \
-        }
+#define LAZY_CTOR( key )                                                                                               \
+    [this, kiface]( wxWindow* aParent )                                                                                \
+    {                                                                                                                  \
+        return kiface->CreateKiWindow( aParent, key, &Kiway() );                                                       \
+    }
 
         // If a dll is not loaded, the loader will show an error message.
 
@@ -1810,7 +1797,7 @@ void EDA_BASE_FRAME::ShowPreferences( const wxString& aStartPage, const wxString
                 book->AddLazySubPage( LAZY_CTOR( PANEL_FP_DEFAULT_GRAPHICS_VALUES ), _( "Graphics Defaults" ) );
                 book->AddLazySubPage( LAZY_CTOR( PANEL_FP_USER_LAYER_NAMES ), _( "User Layer Names" ) );
 
-                if( GetFrameType() ==  FRAME_PCB_EDITOR )
+                if( GetFrameType() == FRAME_PCB_EDITOR )
                     expand.push_back( (int) book->GetPageCount() );
 
                 book->AddPage( new wxPanel( book ), _( "PCB Editor" ) );
@@ -1880,7 +1867,8 @@ void EDA_BASE_FRAME::ShowPreferences( const wxString& aStartPage, const wxString
                         []( wxWindow* aParent ) -> wxWindow*
                         {
                             return new PANEL_PACKAGES_AND_UPDATES( aParent );
-                        }, _( "Packages and Updates" ) );
+                        },
+                        _( "Packages and Updates" ) );
             }
         }
         catch( ... )
@@ -1917,7 +1905,6 @@ void EDA_BASE_FRAME::ShowPreferences( const wxString& aStartPage, const wxString
 
         dlg.Kiway().CommonSettingsChanged( HOTKEYS_CHANGED );
     }
-
 }
 
 
@@ -1957,7 +1944,7 @@ void EDA_BASE_FRAME::DoWithAcceptedFiles()
 
 bool EDA_BASE_FRAME::IsWritable( const wxFileName& aFileName, bool aVerbose )
 {
-    wxString msg;
+    wxString   msg;
     wxFileName fn = aFileName;
 
     // Check for absence of a file path with a file name.  Unfortunately KiCad
@@ -2057,13 +2044,13 @@ void EDA_BASE_FRAME::PushCommandToRedoList( PICKED_ITEMS_LIST* aNewitem )
 }
 
 
-PICKED_ITEMS_LIST* EDA_BASE_FRAME::PopCommandFromUndoList( )
+PICKED_ITEMS_LIST* EDA_BASE_FRAME::PopCommandFromUndoList()
 {
     return m_undoList.PopCommand();
 }
 
 
-PICKED_ITEMS_LIST* EDA_BASE_FRAME::PopCommandFromRedoList( )
+PICKED_ITEMS_LIST* EDA_BASE_FRAME::PopCommandFromRedoList()
 {
     return m_redoList.PopCommand();
 }
@@ -2124,10 +2111,9 @@ void EDA_BASE_FRAME::OnMaximize( wxMaximizeEvent& aEvent )
 #endif
     {
         m_normalFrameSize = GetWindowSize();
-        m_normalFramePos  = GetPosition();
+        m_normalFramePos = GetPosition();
         wxLogTrace( traceDisplayLocation, "Maximizing window - Saving position (%d, %d) with size (%d, %d)",
-                    m_normalFramePos.x, m_normalFramePos.y,
-                    m_normalFrameSize.x, m_normalFrameSize.y );
+                    m_normalFramePos.x, m_normalFramePos.y, m_normalFrameSize.x, m_normalFrameSize.y );
     }
 
     // Skip event to actually maximize the window
@@ -2145,7 +2131,7 @@ wxSize EDA_BASE_FRAME::GetWindowSize()
     // non-decorated window size.
     if( m_ident == KICAD_MAIN_FRAME_T )
     {
-        int width  = 0;
+        int width = 0;
         int height = 0;
         GTKDoGetSize( &width, &height );
 

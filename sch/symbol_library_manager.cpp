@@ -99,7 +99,7 @@ int SYMBOL_LIBRARY_MANAGER::GetLibraryHash( const wxString& aLibrary ) const
         if( fn.DirExists() )
         {
             mtime = KIPLATFORM::IO::TimestampDir( fn.GetFullPath(),
-                        wxS( "*." ) + wxString( FILEEXT::KiCadSymbolLibFileExtension ) );
+                                                  wxS( "*." ) + wxString( FILEEXT::KiCadSymbolLibFileExtension ) );
         }
         else if( fn.IsFileReadable() )
         {
@@ -129,10 +129,11 @@ wxArrayString SYMBOL_LIBRARY_MANAGER::GetLibraryNames() const
         res.Add( row->Nickname() );
     }
 
-    res.Sort( []( const wxString& lhs, const wxString& rhs ) -> int
-              {
-                  return StrNumCmp( lhs, rhs, CMP_T::IGNORE_CASE );
-              } );
+    res.Sort(
+            []( const wxString& lhs, const wxString& rhs ) -> int
+            {
+                return StrNumCmp( lhs, rhs, CMP_T::IGNORE_CASE );
+            } );
 
     return res;
 }
@@ -170,7 +171,7 @@ bool SYMBOL_LIBRARY_MANAGER::SaveLibrary( const wxString& aLibrary, const wxStri
         return false;
 
     IO_RELEASER<SCH_IO>         pi( SCH_IO_MGR::FindPlugin( aFileType ) );
-    bool                        res = true;    // assume all libraries are successfully saved
+    bool                        res = true; // assume all libraries are successfully saved
     std::map<std::string, UTF8> properties;
 
     properties.emplace( SCH_IO_KICAD_LEGACY::PropBuffering, "" );
@@ -182,7 +183,7 @@ bool SYMBOL_LIBRARY_MANAGER::SaveLibrary( const wxString& aLibrary, const wxStri
         // Handle buffered library
         LIB_BUFFER& libBuf = it->second;
 
-        wxFileName original, destination( aFileName );
+        wxFileName       original, destination( aFileName );
         LIBRARY_MANAGER& manager = Pgm().GetLibraryManager();
 
         if( std::optional<wxString> uri = manager.GetFullURI( LIBRARY_TABLE_TYPE::SYMBOL, aLibrary, true ); uri )
@@ -226,11 +227,12 @@ bool SYMBOL_LIBRARY_MANAGER::SaveLibrary( const wxString& aLibrary, const wxStri
         {
             if( symbol->IsDerived() )
             {
-                std::shared_ptr< LIB_SYMBOL > oldParent = symbol->GetParent().lock();
+                std::shared_ptr<LIB_SYMBOL> oldParent = symbol->GetParent().lock();
 
-                wxCHECK_MSG( oldParent, false, wxString::Format( wxT( "Derived symbol '%s' found with undefined "
-                                                                      "parent." ),
-                                                                 symbol->GetName() ) );
+                wxCHECK_MSG( oldParent, false,
+                             wxString::Format( wxT( "Derived symbol '%s' found with undefined "
+                                                    "parent." ),
+                                               symbol->GetName() ) );
 
                 LIB_SYMBOL* libParent = pi->LoadSymbol( aFileName, oldParent->GetName(), &properties );
 
@@ -364,7 +366,7 @@ bool SYMBOL_LIBRARY_MANAGER::IsLibraryLoaded( const wxString& aLibrary ) const
 std::list<LIB_SYMBOL*> SYMBOL_LIBRARY_MANAGER::EnumerateSymbols( const wxString& aLibrary ) const
 {
     std::list<LIB_SYMBOL*> ret;
-    auto libIt = m_libs.find( aLibrary );
+    auto                   libIt = m_libs.find( aLibrary );
 
     if( libIt != m_libs.end() )
     {
@@ -373,7 +375,7 @@ std::list<LIB_SYMBOL*> SYMBOL_LIBRARY_MANAGER::EnumerateSymbols( const wxString&
     }
     else
     {
-        SYMBOL_LIBRARY_ADAPTER* adapter = PROJECT_SCH::SymbolLibAdapter( &m_frame.Prj() );
+        SYMBOL_LIBRARY_ADAPTER*  adapter = PROJECT_SCH::SymbolLibAdapter( &m_frame.Prj() );
         std::vector<LIB_SYMBOL*> symbols = adapter->GetSymbols( aLibrary );
 
         std::copy( symbols.begin(), symbols.end(), std::back_inserter( ret ) );
@@ -407,8 +409,9 @@ LIB_SYMBOL* SYMBOL_LIBRARY_MANAGER::GetBufferedSymbol( const wxString& aSymbolNa
             if( symbol->IsDerived() )
             {
                 std::shared_ptr<LIB_SYMBOL> parent = symbol->GetParent().lock();
-                wxCHECK_MSG( parent, nullptr, wxString::Format( "Derived symbol '%s' found with undefined parent.",
-                                                                symbol->GetName() ) );
+                wxCHECK_MSG(
+                        parent, nullptr,
+                        wxString::Format( "Derived symbol '%s' found with undefined parent.", symbol->GetName() ) );
 
                 // Check if the parent symbol buffer has already be created.
                 bufferedParent = libBuf.GetSymbol( parent->GetName() );
@@ -433,9 +436,7 @@ LIB_SYMBOL* SYMBOL_LIBRARY_MANAGER::GetBufferedSymbol( const wxString& aSymbolNa
         {
             wxString msg;
 
-            msg.Printf( _( "Error loading symbol %s from library '%s'." ),
-                        aSymbolName,
-                        aLibrary );
+            msg.Printf( _( "Error loading symbol %s from library '%s'." ), aSymbolName, aLibrary );
             DisplayErrorMessage( &m_frame, msg, e.What() );
             bufferedSymbol = nullptr;
         }
@@ -474,7 +475,7 @@ bool SYMBOL_LIBRARY_MANAGER::UpdateSymbol( LIB_SYMBOL* aSymbol, const wxString& 
     LIB_BUFFER&                    libBuf = getLibraryBuffer( aLibrary );
     std::shared_ptr<SYMBOL_BUFFER> symbolBuf = libBuf.GetBuffer( aSymbol->GetName() );
 
-    if( symbolBuf )     // Existing symbol.
+    if( symbolBuf ) // Existing symbol.
     {
         LIB_SYMBOL& bufferedSymbol = symbolBuf->GetSymbol();
 
@@ -485,7 +486,7 @@ bool SYMBOL_LIBRARY_MANAGER::UpdateSymbol( LIB_SYMBOL* aSymbol, const wxString& 
 
         symbolBuf->GetScreen()->SetContentModified();
     }
-    else                // New symbol
+    else // New symbol
     {
         std::unique_ptr<LIB_SYMBOL> symbolCopy = std::make_unique<LIB_SYMBOL>( *aSymbol, nullptr );
 
@@ -534,7 +535,7 @@ LIB_ID SYMBOL_LIBRARY_MANAGER::RevertSymbol( const LIB_ID& aIdToRevert, bool aDr
 {
     auto it = m_libs.find( aIdToRevert.GetLibNickname() );
 
-    if( it == m_libs.end() )    // no items to flush
+    if( it == m_libs.end() ) // no items to flush
         return aIdToRevert;
 
     std::shared_ptr<SYMBOL_BUFFER> symbolBuf = it->second.GetBuffer( aIdToRevert.GetLibItemName() );
@@ -551,7 +552,7 @@ bool SYMBOL_LIBRARY_MANAGER::RevertLibrary( const wxString& aLibrary )
 {
     auto it = m_libs.find( aLibrary );
 
-    if( it == m_libs.end() )    // nothing to reverse
+    if( it == m_libs.end() ) // nothing to reverse
         return false;
 
     m_libs.erase( it );
@@ -626,7 +627,7 @@ LIB_SYMBOL* SYMBOL_LIBRARY_MANAGER::GetSymbol( const wxString& aSymbolName, cons
 
     // Get the original symbol
     SYMBOL_LIBRARY_ADAPTER* adapter = PROJECT_SCH::SymbolLibAdapter( &m_frame.Prj() );
-    LIB_SYMBOL* symbol = nullptr;
+    LIB_SYMBOL*             symbol = nullptr;
 
     try
     {
@@ -636,9 +637,7 @@ LIB_SYMBOL* SYMBOL_LIBRARY_MANAGER::GetSymbol( const wxString& aSymbolName, cons
     {
         wxString msg;
 
-        msg.Printf( _( "Cannot load symbol '%s' from library '%s'." ),
-                    aSymbolName,
-                    aLibrary );
+        msg.Printf( _( "Cannot load symbol '%s' from library '%s'." ), aSymbolName, aLibrary );
         DisplayErrorMessage( &m_frame, msg, e.What() );
     }
 
@@ -765,13 +764,13 @@ wxString SYMBOL_LIBRARY_MANAGER::getLibraryName( const wxString& aFilePath )
 bool SYMBOL_LIBRARY_MANAGER::addLibrary( const wxString& aFilePath, bool aCreate, LIBRARY_TABLE_SCOPE aScope )
 {
     wxString libName = getLibraryName( aFilePath );
-    wxCHECK( !LibraryExists( libName ), false );  // either create or add an existing one
+    wxCHECK( !LibraryExists( libName ), false ); // either create or add an existing one
 
     // try to use path normalized to an environmental variable or project path
     wxString relPath = NormalizePath( aFilePath, &Pgm().GetLocalEnvVariables(), &m_frame.Prj() );
 
-    SCH_IO_MGR::SCH_FILE_T schFileType = SCH_IO_MGR::GuessPluginTypeFromLibPath( aFilePath, aCreate ? KICTL_CREATE
-                                                                                                    : 0 );
+    SCH_IO_MGR::SCH_FILE_T schFileType =
+            SCH_IO_MGR::GuessPluginTypeFromLibPath( aFilePath, aCreate ? KICTL_CREATE : 0 );
 
     if( schFileType == SCH_IO_MGR::SCH_FILE_UNKNOWN )
         schFileType = SCH_IO_MGR::SCH_LEGACY;
@@ -795,8 +794,8 @@ bool SYMBOL_LIBRARY_MANAGER::addLibrary( const wxString& aFilePath, bool aCreate
         table->Save().map_error(
                 [&]( const LIBRARY_ERROR& aError )
                 {
-                    wxMessageBox( _( "Error saving library table:\n\n" ) + aError.message,
-                                  _( "File Save Error" ), wxOK | wxICON_ERROR );
+                    wxMessageBox( _( "Error saving library table:\n\n" ) + aError.message, _( "File Save Error" ),
+                                  wxOK | wxICON_ERROR );
                     success = false;
                 } );
 
@@ -857,7 +856,7 @@ LIB_BUFFER& SYMBOL_LIBRARY_MANAGER::getLibraryBuffer( const wxString& aLibrary )
         return it->second;
 
     // The requested buffer does not exist yet, so create one
-    auto ret = m_libs.emplace( aLibrary, LIB_BUFFER( aLibrary ) );
+    auto        ret = m_libs.emplace( aLibrary, LIB_BUFFER( aLibrary ) );
     LIB_BUFFER& buf = ret.first->second;
 
     const std::set<LIB_SYMBOL*> originals = getOriginalSymbols( aLibrary );
@@ -879,7 +878,7 @@ bool SYMBOL_LIBRARY_MANAGER::UpdateLibraryBuffer( const wxString& aLibrary )
         wxLogError( _( "Error updating library buffer: %s" ), e.what() );
         return false;
     }
-    catch(...)
+    catch( ... )
     {
         wxLogError( _( "Error updating library buffer." ) );
         return false;
@@ -935,8 +934,8 @@ void SYMBOL_BUFFER::SetSymbol( std::unique_ptr<LIB_SYMBOL> aSymbol )
     // If the symbol moves libraries then the original moves with it
     if( m_original->GetLibId().GetLibNickname() != m_symbol->GetLibId().GetLibNickname() )
     {
-        m_original->SetLibId( LIB_ID( m_symbol->GetLibId().GetLibNickname(),
-                                      m_original->GetLibId().GetLibItemName() ) );
+        m_original->SetLibId(
+                LIB_ID( m_symbol->GetLibId().GetLibNickname(), m_original->GetLibId().GetLibItemName() ) );
     }
 }
 
@@ -950,8 +949,8 @@ void SYMBOL_BUFFER::SetOriginal( std::unique_ptr<LIB_SYMBOL> aSymbol )
     // The original is not allowed to have a different library than its symbol
     if( m_original->GetLibId().GetLibNickname() != m_symbol->GetLibId().GetLibNickname() )
     {
-        m_original->SetLibId( LIB_ID( m_symbol->GetLibId().GetLibNickname(),
-                                      m_original->GetLibId().GetLibItemName() ) );
+        m_original->SetLibId(
+                LIB_ID( m_symbol->GetLibId().GetLibNickname(), m_original->GetLibId().GetLibItemName() ) );
     }
 }
 
@@ -984,8 +983,8 @@ void LIB_BUFFER::BufferOriginals( std::vector<LIB_SYMBOL*> aOriginals )
         {
             std::shared_ptr<LIB_SYMBOL> oldParent = symbol->GetParent().lock();
 
-            wxCHECK_MSG( oldParent, /* void */, wxString::Format( "Derived symbol '%s' found with undefined parent.",
-                                                                  symbol->GetName() ) );
+            wxCHECK_MSG( oldParent, /* void */,
+                         wxString::Format( "Derived symbol '%s' found with undefined parent.", symbol->GetName() ) );
 
             LIB_SYMBOL* libParent = GetSymbol( oldParent->GetName() );
 
@@ -1019,8 +1018,8 @@ bool LIB_BUFFER::CreateBuffer( std::unique_ptr<LIB_SYMBOL> aCopy, std::unique_pt
     libId.SetLibNickname( m_libName );
     aCopy->SetLibId( libId );
 
-    std::shared_ptr<SYMBOL_BUFFER> symbolBuf = std::make_shared<SYMBOL_BUFFER>( std::move( aCopy ),
-                                                                                std::move( aScreen ) );
+    std::shared_ptr<SYMBOL_BUFFER> symbolBuf =
+            std::make_shared<SYMBOL_BUFFER>( std::move( aCopy ), std::move( aScreen ) );
     m_symbols.push_back( std::move( symbolBuf ) );
 
     if( aNew )
@@ -1045,19 +1044,17 @@ bool LIB_BUFFER::UpdateBuffer( SYMBOL_BUFFER& aSymbolBuf, const LIB_SYMBOL& aCop
 
 bool LIB_BUFFER::DeleteBuffer( const SYMBOL_BUFFER& aSymbolBuf )
 {
-    const auto sameBufferPredicate =
-            [&]( const std::shared_ptr<SYMBOL_BUFFER>& aBuf )
-            {
-                return aBuf.get() == &aSymbolBuf;
-            };
+    const auto sameBufferPredicate = [&]( const std::shared_ptr<SYMBOL_BUFFER>& aBuf )
+    {
+        return aBuf.get() == &aSymbolBuf;
+    };
 
     wxCHECK( std::any_of( m_symbols.begin(), m_symbols.end(), sameBufferPredicate ), false );
 
     bool retv = true;
 
     // Remove all derived symbols to prevent broken inheritance.
-    if( HasDerivedSymbols( aSymbolBuf.GetSymbol().GetName() )
-        && ( removeChildSymbols( aSymbolBuf ) == 0 ) )
+    if( HasDerivedSymbols( aSymbolBuf.GetSymbol().GetName() ) && ( removeChildSymbols( aSymbolBuf ) == 0 ) )
     {
         retv = false;
     }
@@ -1105,11 +1102,10 @@ void LIB_BUFFER::RevertAddedBuffers()
 
 wxString LIB_BUFFER::RevertBuffer( SYMBOL_BUFFER& aSymbolBuf, bool aDropNeverSaved )
 {
-    const auto sameBufferPredicate =
-            [&]( const std::shared_ptr<SYMBOL_BUFFER>& aBuf )
-            {
-                return aBuf.get() == &aSymbolBuf;
-            };
+    const auto sameBufferPredicate = [&]( const std::shared_ptr<SYMBOL_BUFFER>& aBuf )
+    {
+        return aBuf.get() == &aSymbolBuf;
+    };
 
     auto addedIt = std::find_if( m_added.begin(), m_added.end(), sameBufferPredicate );
 
@@ -1213,11 +1209,10 @@ bool LIB_BUFFER::findDeletedAncestors( const SYMBOL_BUFFER&                     
     // The names every buffer will have once aSymbolBuf is reverted, compared as SymbolNameInUse does
     std::set<wxString> names;
 
-    const auto nameKey =
-            []( const LIB_SYMBOL& aSymbol )
-            {
-                return UnescapeString( aSymbol.GetName() ).Lower();
-            };
+    const auto nameKey = []( const LIB_SYMBOL& aSymbol )
+    {
+        return UnescapeString( aSymbol.GetName() ).Lower();
+    };
 
     for( const std::shared_ptr<SYMBOL_BUFFER>& buf : m_symbols )
     {
@@ -1238,11 +1233,10 @@ bool LIB_BUFFER::findDeletedAncestors( const SYMBOL_BUFFER&                     
         if( parent.get() == &aSymbolBuf.GetSymbol() )
             return false;
 
-        const auto holdsParent =
-                [&]( const std::shared_ptr<SYMBOL_BUFFER>& aBuf )
-                {
-                    return &aBuf->GetSymbol() == parent.get();
-                };
+        const auto holdsParent = [&]( const std::shared_ptr<SYMBOL_BUFFER>& aBuf )
+        {
+            return &aBuf->GetSymbol() == parent.get();
+        };
 
         auto deletedIt = std::ranges::find_if( m_deleted, holdsParent );
 
@@ -1382,8 +1376,7 @@ bool LIB_BUFFER::SaveAs( const wxString& aFileName, SCH_IO* aPlugin, bool aRepla
 }
 
 
-bool LIB_BUFFER::SaveBuffer( SYMBOL_BUFFER& aSymbolBuf, const wxString& aFileName, SCH_IO* aPlugin,
-                             bool aBuffer )
+bool LIB_BUFFER::SaveBuffer( SYMBOL_BUFFER& aSymbolBuf, const wxString& aFileName, SCH_IO* aPlugin, bool aBuffer )
 {
     wxCHECK( !aFileName.IsEmpty(), false );
 
@@ -1550,8 +1543,8 @@ bool LIB_BUFFER::SaveBuffer( SYMBOL_BUFFER& aSymbolBuf, const wxString& aFileNam
     {
         // The saved copy is owned by the plugin cache. Borrow it back to reparent the
         // derived symbols. The lookup cannot normally fail since it was just added.
-        LIB_SYMBOL* parentSymbol = aPlugin->LoadSymbol( aFileName, libSymbol.GetName(), aBuffer ? &properties
-                                                                                                : nullptr );
+        LIB_SYMBOL* parentSymbol =
+                aPlugin->LoadSymbol( aFileName, libSymbol.GetName(), aBuffer ? &properties : nullptr );
 
         wxCHECK_MSG( parentSymbol, false, wxS( "Failed to borrow the saved symbol back from the plugin cache." ) );
 
@@ -1652,25 +1645,24 @@ size_t LIB_BUFFER::GetDerivedSymbolNames( const wxString& aSymbolName, wxArraySt
     std::set<wxString> visited{ aSymbolName };
 
     // Assign to std::function to allow recursion
-    const std::function<void( const wxString& )> getDerived =
-            [&]( const wxString& aParentName )
+    const std::function<void( const wxString& )> getDerived = [&]( const wxString& aParentName )
+    {
+        auto it = derivedMap.find( aParentName );
+
+        if( it != derivedMap.end() )
+        {
+            for( const wxString& derivedName : it->second )
             {
-                auto it = derivedMap.find( aParentName );
+                if( !visited.insert( derivedName ).second )
+                    continue;
 
-                if( it != derivedMap.end() )
-                {
-                    for( const wxString& derivedName : it->second )
-                    {
-                        if( !visited.insert( derivedName ).second )
-                            continue;
+                aList.Add( derivedName );
 
-                        aList.Add( derivedName );
-
-                        // Recurse to get symbols derived from this one
-                        getDerived( derivedName );
-                    }
-                }
-            };
+                // Recurse to get symbols derived from this one
+                getDerived( derivedName );
+            }
+        }
+    };
 
     // A name that is not buffered simply has no children here
     getDerived( aSymbolName );

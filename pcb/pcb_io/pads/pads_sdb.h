@@ -66,7 +66,7 @@ struct SDB_SECTION
     uint32_t physicalCount = 0;
     uint32_t physicalLiveCount = 0;
 
-    bool     IsEmpty() const { return totalBytes == 0; }
+    bool IsEmpty() const { return totalBytes == 0; }
 };
 
 /**
@@ -154,7 +154,7 @@ private:
     static constexpr int     DIR_ENTRY_SIZE = 16;
 
     /// Stride of the section 2 view-state records that precede the board-setup block.
-    static constexpr int     VIEW_STATE_RECORD_BYTES = 48;
+    static constexpr int VIEW_STATE_RECORD_BYTES = 48;
 
     std::vector<uint8_t> m_data;
 

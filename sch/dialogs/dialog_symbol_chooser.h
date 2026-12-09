@@ -50,11 +50,9 @@ public:
      *                          disabled. This forces aAllowFieldEdits false too.
      * @param[out] aCancelled is the cancel status of the dialog close.
      */
-    DIALOG_SYMBOL_CHOOSER( SCH_BASE_FRAME* aParent, const LIB_ID* aPreselect,
-                           const SYMBOL_LIBRARY_FILTER* aFilter,
-                           std::vector<PICKED_SYMBOL>& aHistoryList,
-                           std::vector<PICKED_SYMBOL>& aAlreadyPlaced, bool aAllowFieldEdits,
-                           bool aShowFootprints, bool& aCancelled );
+    DIALOG_SYMBOL_CHOOSER( SCH_BASE_FRAME* aParent, const LIB_ID* aPreselect, const SYMBOL_LIBRARY_FILTER* aFilter,
+                           std::vector<PICKED_SYMBOL>& aHistoryList, std::vector<PICKED_SYMBOL>& aAlreadyPlaced,
+                           bool aAllowFieldEdits, bool aShowFootprints, bool& aCancelled );
 
     ~DIALOG_SYMBOL_CHOOSER();
 
@@ -87,17 +85,17 @@ public:
     bool TransferDataToWindow() override;
 
 public:
-    static std::mutex         g_Mutex;
+    static std::mutex g_Mutex;
 
 protected:
-    PANEL_SYMBOL_CHOOSER*     m_chooserPanel;
-    wxCheckBox*               m_keepSymbol;
-    wxCheckBox*               m_useUnits;
+    PANEL_SYMBOL_CHOOSER* m_chooserPanel;
+    wxCheckBox*           m_keepSymbol;
+    wxCheckBox*           m_useUnits;
 
 private:
     void onLazyLoadUpdate();
 
-    wxString                  m_originalTitle;
+    wxString m_originalTitle;
 };
 
 #endif /* DIALOG_SYMBOL_CHOOSER_H */

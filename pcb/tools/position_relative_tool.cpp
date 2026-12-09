@@ -58,8 +58,8 @@
  * @param[in] aCommit is the commit object to handle undo/redo actions.
  * @param aAllowFreePads when true, pads are moved individually without promotion.
  */
-static void moveSelectionBy( const PCB_SELECTION& aSelection, const VECTOR2I& aMoveVec,
-                             BOARD_COMMIT& aCommit, bool aAllowFreePads )
+static void moveSelectionBy( const PCB_SELECTION& aSelection, const VECTOR2I& aMoveVec, BOARD_COMMIT& aCommit,
+                             bool aAllowFreePads )
 {
     std::set<BOARD_ITEM*> moved;
 
@@ -143,13 +143,14 @@ int POSITION_RELATIVE_TOOL::PositionRelative( const TOOL_EVENT& aEvent [[maybe_u
 
     if( !preferredItem && m_selection.HasType( PCB_PAD_T ) )
     {
-        PCB_SELECTION padsOnly = m_selection;
+        PCB_SELECTION          padsOnly = m_selection;
         std::deque<EDA_ITEM*>& items = padsOnly.Items();
         items.erase( std::remove_if( items.begin(), items.end(),
                                      []( const EDA_ITEM* aItem )
                                      {
                                          return aItem->Type() != PCB_PAD_T;
-                                     } ), items.end() );
+                                     } ),
+                     items.end() );
 
         preferredItem = padsOnly.GetTopLeftItem();
     }
@@ -219,15 +220,14 @@ int POSITION_RELATIVE_TOOL::InteractiveOffset( const TOOL_EVENT& aEvent )
     }
 
     KIGFX::PREVIEW::TWO_POINT_GEOMETRY_MANAGER twoPtMgr;
-    PCB_GRID_HELPER            grid( m_toolMgr, frame()->GetMagneticItemsSettings() );
-    bool                       originSet = false;
-    EDA_UNITS                  units = frame()->GetUserUnits();
-    KIGFX::PREVIEW::RULER_ITEM ruler( twoPtMgr, pcbIUScale, units, invertXAxis, invertYAxis );
-    STATUS_TEXT_POPUP          statusPopup( frame() );
+    PCB_GRID_HELPER                            grid( m_toolMgr, frame()->GetMagneticItemsSettings() );
+    bool                                       originSet = false;
+    EDA_UNITS                                  units = frame()->GetUserUnits();
+    KIGFX::PREVIEW::RULER_ITEM                 ruler( twoPtMgr, pcbIUScale, units, invertXAxis, invertYAxis );
+    STATUS_TEXT_POPUP                          statusPopup( frame() );
 
-    bool allowFreePads = m_isFootprintEditor
-                         || ( frame()->GetPcbNewSettings()
-                              && frame()->GetPcbNewSettings()->m_AllowFreePads );
+    bool allowFreePads =
+            m_isFootprintEditor || ( frame()->GetPcbNewSettings() && frame()->GetPcbNewSettings()->m_AllowFreePads );
 
     // Some colour to make it obviously not just a ruler
     ruler.SetColor( view->GetPainter()->GetSettings()->GetLayerColor( LAYER_ANCHOR ) );
@@ -237,48 +237,42 @@ int POSITION_RELATIVE_TOOL::InteractiveOffset( const TOOL_EVENT& aEvent )
     view->Add( &ruler );
     view->SetVisible( &ruler, false );
 
-    auto setCursor =
-            [&]()
-            {
-                frame()->GetCanvas()->SetCurrentCursor( KICURSOR::MEASURE );
-            };
+    auto setCursor = [&]()
+    {
+        frame()->GetCanvas()->SetCurrentCursor( KICURSOR::MEASURE );
+    };
 
-    const auto setInitialMsg =
-            [&]()
-            {
-                statusPopup.SetText( _( "Select the reference point on the item to move." ) );
-            };
+    const auto setInitialMsg = [&]()
+    {
+        statusPopup.SetText( _( "Select the reference point on the item to move." ) );
+    };
 
-    const auto setDragMsg =
-            [&]()
-            {
-                statusPopup.SetText( _( "Select the point to define the new offset from." ) );
-            };
+    const auto setDragMsg = [&]()
+    {
+        statusPopup.SetText( _( "Select the point to define the new offset from." ) );
+    };
 
-    const auto setPopupPosition =
-            [&]()
-            {
-                statusPopup.Move( KIPLATFORM::UI::GetMousePosition() + wxPoint( 20, -50 ) );
-            };
+    const auto setPopupPosition = [&]()
+    {
+        statusPopup.Move( KIPLATFORM::UI::GetMousePosition() + wxPoint( 20, -50 ) );
+    };
 
-    auto cleanup =
-            [&] ()
-            {
-                view->SetVisible( &ruler, false );
-                controls->SetAutoPan( false );
-                controls->CaptureCursor( false );
-                controls->ForceCursorPosition( false );
-                originSet = false;
-                setInitialMsg();
-            };
+    auto cleanup = [&]()
+    {
+        view->SetVisible( &ruler, false );
+        controls->SetAutoPan( false );
+        controls->CaptureCursor( false );
+        controls->ForceCursorPosition( false );
+        originSet = false;
+        setInitialMsg();
+    };
 
-    const auto applyVector =
-            [&]( const VECTOR2I& aMoveVec )
-            {
-                BOARD_COMMIT commit( frame() );
-                moveSelectionBy( selection, aMoveVec, commit, allowFreePads );
-                commit.Push( _( "Set Relative Position Interactively" ) );
-            };
+    const auto applyVector = [&]( const VECTOR2I& aMoveVec )
+    {
+        BOARD_COMMIT commit( frame() );
+        moveSelectionBy( selection, aMoveVec, commit, allowFreePads );
+        commit.Push( _( "Set Relative Position Interactively" ) );
+    };
 
     Activate();
     // Must be done after Activate() so that it gets set into the correct context
@@ -330,9 +324,8 @@ int POSITION_RELATIVE_TOOL::InteractiveOffset( const TOOL_EVENT& aEvent )
             break;
         }
         // click or drag starts
-        else if( !originSet && (   evt->IsDrag( BUT_LEFT )
-                                || evt->IsClick( BUT_LEFT )
-                                || evt->IsAction( &ACTIONS::cursorClick ) ) )
+        else if( !originSet
+                 && ( evt->IsDrag( BUT_LEFT ) || evt->IsClick( BUT_LEFT ) || evt->IsAction( &ACTIONS::cursorClick ) ) )
         {
             twoPtMgr.SetOrigin( cursorPos );
             twoPtMgr.SetEnd( cursorPos );
@@ -345,9 +338,9 @@ int POSITION_RELATIVE_TOOL::InteractiveOffset( const TOOL_EVENT& aEvent )
             originSet = true;
         }
         // second click or mouse up after drag ends
-        else if( originSet && (   evt->IsClick( BUT_LEFT )
-                               || evt->IsAction( &ACTIONS::cursorClick )
-                               || evt->IsMouseUp( BUT_LEFT ) ) )
+        else if( originSet
+                 && ( evt->IsClick( BUT_LEFT ) || evt->IsAction( &ACTIONS::cursorClick )
+                      || evt->IsMouseUp( BUT_LEFT ) ) )
         {
             // Hide the popup text so it doesn't get in the way
             statusPopup.Hide();
@@ -381,9 +374,8 @@ int POSITION_RELATIVE_TOOL::InteractiveOffset( const TOOL_EVENT& aEvent )
             statusPopup.Popup();
         }
         // move or drag when origin set updates rules
-        else if( originSet && (   evt->IsMotion()
-                               || evt->IsAction( &ACTIONS::refreshPreview )
-                               || evt->IsDrag( BUT_LEFT ) ) )
+        else if( originSet
+                 && ( evt->IsMotion() || evt->IsAction( &ACTIONS::refreshPreview ) || evt->IsDrag( BUT_LEFT ) ) )
         {
             auto snap = LEADER_MODE::DIRECT;
 
@@ -457,14 +449,12 @@ int POSITION_RELATIVE_TOOL::InteractiveOffset( const TOOL_EVENT& aEvent )
 }
 
 
-int POSITION_RELATIVE_TOOL::RelativeItemSelectionMove( const VECTOR2I& aPosAnchor,
-                                                       const VECTOR2I& aTranslation )
+int POSITION_RELATIVE_TOOL::RelativeItemSelectionMove( const VECTOR2I& aPosAnchor, const VECTOR2I& aTranslation )
 {
     VECTOR2I aggregateTranslation = aPosAnchor + aTranslation - GetSelectionAnchorPosition();
 
-    bool allowFreePads = m_isFootprintEditor
-                         || ( frame()->GetPcbNewSettings()
-                              && frame()->GetPcbNewSettings()->m_AllowFreePads );
+    bool allowFreePads =
+            m_isFootprintEditor || ( frame()->GetPcbNewSettings() && frame()->GetPcbNewSettings()->m_AllowFreePads );
 
     moveSelectionBy( m_selection, aggregateTranslation, *m_commit, allowFreePads );
     m_commit->Push( _( "Position Relative" ) );
@@ -481,6 +471,6 @@ int POSITION_RELATIVE_TOOL::RelativeItemSelectionMove( const VECTOR2I& aPosAncho
 
 void POSITION_RELATIVE_TOOL::setTransitions()
 {
-    Go( &POSITION_RELATIVE_TOOL::PositionRelative,  PCB_ACTIONS::positionRelative.MakeEvent() );
+    Go( &POSITION_RELATIVE_TOOL::PositionRelative, PCB_ACTIONS::positionRelative.MakeEvent() );
     Go( &POSITION_RELATIVE_TOOL::InteractiveOffset, PCB_ACTIONS::interactiveOffsetTool.MakeEvent() );
 }

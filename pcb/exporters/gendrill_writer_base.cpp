@@ -91,8 +91,8 @@ void GENDRILL_WRITER_BASE::buildHolesList( const DRILL_SPAN& aSpan, bool aGenera
 
     m_holeToolReferences.resize( m_holeListBuffer.size(), -1 );
 
-    int last_hole = -1;
-    bool last_notplated_opt = false;
+    int            last_hole = -1;
+    bool           last_notplated_opt = false;
     HOLE_ATTRIBUTE last_attribute = HOLE_ATTRIBUTE::HOLE_UNKNOWN;
 
     DRILL_TOOL new_tool( 0, false );
@@ -102,12 +102,11 @@ void GENDRILL_WRITER_BASE::buildHolesList( const DRILL_SPAN& aSpan, bool aGenera
     {
         const DRILL_OPERATION& hole = m_holeListBuffer[ii];
 
-        if( hole.m_Diameter != last_hole
-            || hole.m_NotPlated != last_notplated_opt
+        if( hole.m_Diameter != last_hole || hole.m_NotPlated != last_notplated_opt
 #if USE_ATTRIB_FOR_HOLES
             || hole.m_Attribute != last_attribute
 #endif
-            )
+        )
         {
             new_tool.m_Diameter = hole.m_Diameter;
             new_tool.m_Hole_NotPlated = hole.m_NotPlated;
@@ -121,7 +120,7 @@ void GENDRILL_WRITER_BASE::buildHolesList( const DRILL_SPAN& aSpan, bool aGenera
         jj = m_toolListBuffer.size();
 
         if( jj == 0 )
-            continue;                                        // Should not occurs
+            continue; // Should not occurs
 
         m_holeToolReferences[ii] = jj;
 
@@ -139,13 +138,13 @@ void GENDRILL_WRITER_BASE::buildHolesList( const DRILL_SPAN& aSpan, bool aGenera
                 int stub = *hole.m_StubLength;
 
                 if( !m_toolListBuffer.back().m_MinStubLength.has_value()
-                        || stub < *m_toolListBuffer.back().m_MinStubLength )
+                    || stub < *m_toolListBuffer.back().m_MinStubLength )
                 {
                     m_toolListBuffer.back().m_MinStubLength = stub;
                 }
 
                 if( !m_toolListBuffer.back().m_MaxStubLength.has_value()
-                        || stub > *m_toolListBuffer.back().m_MaxStubLength )
+                    || stub > *m_toolListBuffer.back().m_MaxStubLength )
                 {
                     m_toolListBuffer.back().m_MaxStubLength = stub;
                 }
@@ -155,8 +154,7 @@ void GENDRILL_WRITER_BASE::buildHolesList( const DRILL_SPAN& aSpan, bool aGenera
         if( hole.m_FrontPostMachining.m_Mode == PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE
             || hole.m_FrontPostMachining.m_Mode == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK
             || hole.m_BackPostMachining.m_Mode == PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE
-            || hole.m_BackPostMachining.m_Mode == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK
-            || hole.IsBackdrill() )
+            || hole.m_BackPostMachining.m_Mode == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK || hole.IsBackdrill() )
             m_toolListBuffer.back().m_HasPostMachining = true;
     }
 }
@@ -167,10 +165,8 @@ const std::string GENDRILL_WRITER_BASE::layerName( PCB_LAYER_ID aLayer ) const
     // Generic names here.
     switch( aLayer )
     {
-    case F_Cu:
-        return "front";
-    case B_Cu:
-        return "back";
+    case F_Cu: return "front";
+    case B_Cu: return "back";
     default:
     {
         // aLayer use even values, and the first internal layer (In1) is B_Cu + 2.
@@ -191,12 +187,11 @@ const std::string GENDRILL_WRITER_BASE::layerPairName( DRILL_LAYER_PAIR aPair ) 
 }
 
 
-const wxString GENDRILL_WRITER_BASE::getDrillFileName( const DRILL_SPAN& aSpan, bool aNPTH,
-                                                       bool aMerge_PTH_NPTH ) const
+const wxString GENDRILL_WRITER_BASE::getDrillFileName( const DRILL_SPAN& aSpan, bool aNPTH, bool aMerge_PTH_NPTH ) const
 {
     wxCHECK( m_pcb, wxEmptyString );
 
-    wxString    extend;
+    wxString extend;
 
     auto layerIndex = [&]( PCB_LAYER_ID aLayer )
     {
@@ -215,8 +210,7 @@ const wxString GENDRILL_WRITER_BASE::getDrillFileName( const DRILL_SPAN& aSpan, 
 
     if( aSpan.m_IsBackdrill )
     {
-        extend.Printf( wxT( "_Backdrills_Drill_%d_%d" ),
-                       layerIndex( aSpan.DrillStartLayer() ),
+        extend.Printf( wxT( "_Backdrills_Drill_%d_%d" ), layerIndex( aSpan.DrillStartLayer() ),
                        layerIndex( aSpan.DrillEndLayer() ) );
     }
     else if( aNPTH )
@@ -235,7 +229,7 @@ const wxString GENDRILL_WRITER_BASE::getDrillFileName( const DRILL_SPAN& aSpan, 
         extend += layerPairName( aSpan.Pair() );
     }
 
-    wxFileName  fn = m_pcb->GetFileName();
+    wxFileName fn = m_pcb->GetFileName();
 
     fn.SetName( fn.GetName() + extend );
     fn.SetExt( m_drillFileExtension );
@@ -246,8 +240,7 @@ const wxString GENDRILL_WRITER_BASE::getDrillFileName( const DRILL_SPAN& aSpan, 
 }
 
 
-const wxString GENDRILL_WRITER_BASE::getProtectionFileName( const DRILL_SPAN& aSpan,
-                                                            IPC4761_FEATURES aFeature ) const
+const wxString GENDRILL_WRITER_BASE::getProtectionFileName( const DRILL_SPAN& aSpan, IPC4761_FEATURES aFeature ) const
 {
     wxCHECK( m_pcb, wxEmptyString );
 
@@ -300,10 +293,10 @@ const wxString GENDRILL_WRITER_BASE::getProtectionFileName( const DRILL_SPAN& aS
 }
 
 
-bool GENDRILL_WRITER_BASE::CreateMapFilesSet( const wxString& aPlotDirectory, REPORTER * aReporter )
+bool GENDRILL_WRITER_BASE::CreateMapFilesSet( const wxString& aPlotDirectory, REPORTER* aReporter )
 {
-    wxFileName  fn;
-    wxString    msg;
+    wxFileName fn;
+    wxString   msg;
 
     std::vector<DRILL_SPAN> hole_sets = EnumerateDrillSpans( *m_pcb );
 
@@ -313,7 +306,7 @@ bool GENDRILL_WRITER_BASE::CreateMapFilesSet( const wxString& aPlotDirectory, RE
     for( std::vector<DRILL_SPAN>::const_iterator it = hole_sets.begin(); it != hole_sets.end(); ++it )
     {
         const DRILL_SPAN& span = *it;
-        bool doing_npth = span.m_IsNonPlatedFile;
+        bool              doing_npth = span.m_IsNonPlatedFile;
 
         buildHolesList( span, doing_npth );
 
@@ -324,11 +317,11 @@ bool GENDRILL_WRITER_BASE::CreateMapFilesSet( const wxString& aPlotDirectory, RE
 
             fn.SetExt( wxEmptyString ); // Will be added by GenDrillMap
             wxString fullfilename = fn.GetFullPath() + wxT( "-drl_map" );
-            fullfilename << wxT(".") << GetDefaultPlotExtension( m_mapFileFmt );
+            fullfilename << wxT( "." ) << GetDefaultPlotExtension( m_mapFileFmt );
 
             bool success = genDrillMapFile( fullfilename, m_mapFileFmt );
 
-            if( ! success )
+            if( !success )
             {
                 if( aReporter )
                 {
@@ -355,12 +348,11 @@ bool GENDRILL_WRITER_BASE::CreateMapFilesSet( const wxString& aPlotDirectory, RE
 }
 
 
-const wxString GENDRILL_WRITER_BASE::BuildFileFunctionAttributeString( const DRILL_SPAN& aSpan,
-                                                                       TYPE_FILE aHoleType,
+const wxString GENDRILL_WRITER_BASE::BuildFileFunctionAttributeString( const DRILL_SPAN& aSpan, TYPE_FILE aHoleType,
                                                                        bool aCompatNCdrill ) const
 {
-// Build a wxString containing the .FileFunction attribute for drill files.
-// %TF.FileFunction,Plated[NonPlated],layer1num,layer2num,PTH[NPTH][Blind][Buried],Drill[Route][Mixed]*%
+    // Build a wxString containing the .FileFunction attribute for drill files.
+    // %TF.FileFunction,Plated[NonPlated],layer1num,layer2num,PTH[NPTH][Blind][Buried],Drill[Route][Mixed]*%
     wxString text;
 
     if( aCompatNCdrill )
@@ -372,7 +364,7 @@ const wxString GENDRILL_WRITER_BASE::BuildFileFunctionAttributeString( const DRI
 
     if( aSpan.m_IsBackdrill || aHoleType == NPTH_FILE )
         text << wxT( "NonPlated," );
-    else if( aHoleType == MIXED_FILE )  // only for Excellon format
+    else if( aHoleType == MIXED_FILE ) // only for Excellon format
         text << wxT( "MixedPlating," );
     else
         text << wxT( "Plated," );
@@ -398,7 +390,7 @@ const wxString GENDRILL_WRITER_BASE::BuildFileFunctionAttributeString( const DRI
     else if( layer2 == B_Cu )
         layer2 = m_pcb->GetCopperLayerCount();
     else
-        layer2 = ( ( layer2 - B_Cu ) / 2) + 1;
+        layer2 = ( ( layer2 - B_Cu ) / 2 ) + 1;
 
     // Ensure layer order is from top (smaller layer number) to bottom (bigger layer number)
     if( layer1 > layer2 )
@@ -414,8 +406,8 @@ const wxString GENDRILL_WRITER_BASE::BuildFileFunctionAttributeString( const DRI
         text << wxT( ",Blind" );
     else if( aHoleType == NPTH_FILE )
         text << wxT( ",NPTH" );
-    else if( aHoleType == MIXED_FILE )      // only for Excellon format
-        ; // write nothing
+    else if( aHoleType == MIXED_FILE ) // only for Excellon format
+        ;                              // write nothing
     else if( layer1 == toplayer && layer2 == bottomlayer )
         text << wxT( ",PTH" );
     else if( layer1 == toplayer || layer2 == bottomlayer )
@@ -855,23 +847,21 @@ bool GENDRILL_WRITER_BASE::GenDrillReportFile( const wxString& aFullFileName, RE
     {
         if( aReporter )
         {
-            wxString msg = wxString::Format( _( "Error creating drill report file '%s'" ),
-                                             aFullFileName );
+            wxString msg = wxString::Format( _( "Error creating drill report file '%s'" ), aFullFileName );
             aReporter->Report( msg, RPT_SEVERITY_ERROR );
         }
 
         return false;
     }
 
-    FILE*                outFp = out.fp();
+    FILE* outFp = out.fp();
 
-    static const char separator[] =
-        "    =============================================================\n";
+    static const char separator[] = "    =============================================================\n";
 
     wxCHECK( m_pcb, false );
 
-    unsigned    totalHoleCount;
-    wxFileName  brdFilename( m_pcb->GetFileName() );
+    unsigned   totalHoleCount;
+    wxFileName brdFilename( m_pcb->GetFileName() );
 
     std::vector<DRILL_SPAN> hole_sets = EnumerateDrillSpans( *m_pcb );
 
@@ -1041,10 +1031,9 @@ unsigned GENDRILL_WRITER_BASE::printToolSummary( FILE* out, TOOL_SUMMARY aSummar
             continue;
 
         // List the tool number assigned to each drill in mm then in inches.
-        int tool_number = ii+1;
-        fmt::print( out, "    T{}  {:2.3f}mm  {:2.4f}\"  ", tool_number,
-                   diameter_in_mm( tool.m_Diameter ),
-                   diameter_in_inches( tool.m_Diameter ) );
+        int tool_number = ii + 1;
+        fmt::print( out, "    T{}  {:2.3f}mm  {:2.4f}\"  ", tool_number, diameter_in_mm( tool.m_Diameter ),
+                    diameter_in_inches( tool.m_Diameter ) );
 
         // Now list how many holes and ovals are associated with each drill.
         if( ( tool.m_TotalCount == 1 ) && ( tool.m_OvalCount == 0 ) )

@@ -33,7 +33,8 @@
 #include <string>
 
 
-PCB_IO_FABMASTER::PCB_IO_FABMASTER() : PCB_IO( wxS( "Fabmaster" ) )
+PCB_IO_FABMASTER::PCB_IO_FABMASTER() :
+        PCB_IO( wxS( "Fabmaster" ) )
 {
 }
 
@@ -56,13 +57,11 @@ bool PCB_IO_FABMASTER::CanReadBoard( const wxString& aFileName ) const
     // Fabmaster files are !-delimited ASCII with known column headers.
     // Scan the first 100 lines for rows containing at least two ! delimiters
     // and a recognized Fabmaster column name.
-    static const char* keywords[] = {
-        "REFDES", "COMPCLASS", "NETNAME", "SUBCLASS", "GRAPHICDATANAME",
-        "SYMNAME", "PINNAME", "VIAX", "PADSHAPENAME", "PADNAME", "LAYERSORT"
-    };
+    static const char* keywords[] = { "REFDES",  "COMPCLASS", "NETNAME",      "SUBCLASS", "GRAPHICDATANAME", "SYMNAME",
+                                      "PINNAME", "VIAX",      "PADSHAPENAME", "PADNAME",  "LAYERSORT" };
 
     std::string line;
-    int linesRead = 0;
+    int         linesRead = 0;
 
     while( std::getline( file, line ) && linesRead < 100 )
     {

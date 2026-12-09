@@ -68,8 +68,8 @@ public:
      *
      * A return value of false indicates a serious error in the font system.
      */
-    FF_RESULT FindFont( const wxString& aFontName, wxString& aFontFile, int& aFaceIndex, bool aBold,
-                        bool aItalic, const std::vector<wxString>* aEmbeddedFiles = nullptr );
+    FF_RESULT FindFont( const wxString& aFontName, wxString& aFontFile, int& aFaceIndex, bool aBold, bool aItalic,
+                        const std::vector<wxString>* aEmbeddedFiles = nullptr );
 
     /**
      * List the current available font families.
@@ -123,8 +123,7 @@ private:
      * @param aFamStringMap Map to be populated with key, value pairs representing lang to
      *                      family name
      */
-    void getAllFamilyStrings( FONTCONFIG_PAT&                               aPat,
-                              std::unordered_map<std::string, std::string>& aFamStringMap );
+    void getAllFamilyStrings( FONTCONFIG_PAT& aPat, std::unordered_map<std::string, std::string>& aFamStringMap );
 
     /**
      * Get a family name based on desired language.

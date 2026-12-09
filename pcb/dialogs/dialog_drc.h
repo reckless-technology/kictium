@@ -39,8 +39,7 @@ class BOARD_DESIGN_SETTINGS;
 
 #define DIALOG_DRC_WINDOW_NAME wxT( "DialogDrcWindowName" )
 
-class
-DIALOG_DRC: public DIALOG_DRC_BASE, PROGRESS_REPORTER_BASE
+class DIALOG_DRC : public DIALOG_DRC_BASE, PROGRESS_REPORTER_BASE
 {
 public:
     /// Constructors
@@ -71,7 +70,7 @@ public:
     void ExcludeMarker();
 
 private:
-    int getSeverities();
+    int  getSeverities();
     void updateDisplayedCounts();
 
     bool TransferDataToWindow() override;
@@ -85,7 +84,7 @@ private:
     void OnEditViolationSeverities( wxHyperlinkEvent& aEvent ) override;
 
     void OnSeverity( wxCommandEvent& aEvent ) override;
-  	void OnSaveReport( wxCommandEvent& aEvent ) override;
+    void OnSaveReport( wxCommandEvent& aEvent ) override;
 
     void OnDeleteOneClick( wxCommandEvent& aEvent ) override;
     void OnDeleteAllClick( wxCommandEvent& aEvent ) override;
@@ -118,28 +117,28 @@ private:
     BOARD_DESIGN_SETTINGS& bds() { return m_currentBoard->GetDesignSettings(); }
 
 private:
-    BOARD*             m_currentBoard;     // the board currently on test
-    PCB_EDIT_FRAME*    m_frame;
-    bool               m_running;
-    bool               m_drcRun;
-    bool               m_footprintTestsRun;
+    BOARD*          m_currentBoard; // the board currently on test
+    PCB_EDIT_FRAME* m_frame;
+    bool            m_running;
+    bool            m_drcRun;
+    bool            m_footprintTestsRun;
 
-    bool               m_report_all_track_errors;
-    bool               m_crossprobe;
-    bool               m_scroll_on_crossprobe;
+    bool m_report_all_track_errors;
+    bool m_crossprobe;
+    bool m_scroll_on_crossprobe;
 
-    wxString           m_markersTitleTemplate;
-    wxString           m_unconnectedTitleTemplate;
-    wxString           m_footprintsTitleTemplate;
-    wxString           m_ignoredTitleTemplate;
+    wxString m_markersTitleTemplate;
+    wxString m_unconnectedTitleTemplate;
+    wxString m_footprintsTitleTemplate;
+    wxString m_ignoredTitleTemplate;
 
     std::shared_ptr<RC_ITEMS_PROVIDER> m_markersProvider;
     std::shared_ptr<RC_ITEMS_PROVIDER> m_ratsnestProvider;
     std::shared_ptr<RC_ITEMS_PROVIDER> m_fpWarningsProvider;
 
-    RC_TREE_MODEL*                     m_markersTreeModel;      // wx reference-counted ptr
-    RC_TREE_MODEL*                     m_unconnectedTreeModel;  // wx reference-counted ptr
-    RC_TREE_MODEL*                     m_fpWarningsTreeModel;   // wx reference-counted ptr
+    RC_TREE_MODEL* m_markersTreeModel;     // wx reference-counted ptr
+    RC_TREE_MODEL* m_unconnectedTreeModel; // wx reference-counted ptr
+    RC_TREE_MODEL* m_fpWarningsTreeModel;  // wx reference-counted ptr
 
     THROTTLE m_updateThrottle;
     THROTTLE m_yieldThrottle;
@@ -148,4 +147,3 @@ private:
     std::chrono::steady_clock::time_point m_drcStartTime;
     int                                   m_lastTickSeconds;
 };
-

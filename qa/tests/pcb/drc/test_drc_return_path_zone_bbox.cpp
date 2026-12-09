@@ -83,7 +83,7 @@ BOOST_AUTO_TEST_CASE( ZoneSpatialFilterFiresForUnshadowedChain )
 
     BOARD_DESIGN_SETTINGS& bds = board->GetDesignSettings();
 
-    auto drcEngine = std::make_shared<DRC_ENGINE>( board.get(), &bds );
+    auto       drcEngine = std::make_shared<DRC_ENGINE>( board.get(), &bds );
     wxFileName ruleFile( druPath.string() );
     drcEngine->InitEngine( ruleFile );
     bds.m_DRCEngine = drcEngine;
@@ -120,8 +120,7 @@ BOOST_AUTO_TEST_CASE( ZoneSpatialFilterFiresForUnshadowedChain )
     {
         const wxString msg = item.GetErrorMessage( false );
 
-        if( msg.Find( wxS( "COVERED" ) ) != wxNOT_FOUND
-            && msg.Find( wxS( "UNCOVERED" ) ) == wxNOT_FOUND )
+        if( msg.Find( wxS( "COVERED" ) ) != wxNOT_FOUND && msg.Find( wxS( "UNCOVERED" ) ) == wxNOT_FOUND )
         {
             coveredFlagged = true;
         }
@@ -130,10 +129,8 @@ BOOST_AUTO_TEST_CASE( ZoneSpatialFilterFiresForUnshadowedChain )
             uncoveredFlagged = true;
     }
 
-    BOOST_CHECK_MESSAGE( !coveredFlagged,
-                         "Return-path break wrongly reported for chain shadowed by a zone" );
-    BOOST_CHECK_MESSAGE( uncoveredFlagged,
-                         "Return-path break missing for chain with no overlying zone" );
+    BOOST_CHECK_MESSAGE( !coveredFlagged, "Return-path break wrongly reported for chain shadowed by a zone" );
+    BOOST_CHECK_MESSAGE( uncoveredFlagged, "Return-path break missing for chain with no overlying zone" );
 
     std::error_code ec;
     fs::remove( druPath, ec );

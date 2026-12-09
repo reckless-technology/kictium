@@ -26,11 +26,12 @@
 
 PG_CELL_RENDERER::PG_CELL_RENDERER() :
         wxPGDefaultRenderer()
-{}
+{
+}
 
 
-bool PG_CELL_RENDERER::Render( wxDC &aDC, const wxRect &aRect, const wxPropertyGrid *aGrid,
-                               wxPGProperty *aProperty, int aColumn, int aItem, int aFlags ) const
+bool PG_CELL_RENDERER::Render( wxDC& aDC, const wxRect& aRect, const wxPropertyGrid* aGrid, wxPGProperty* aProperty,
+                               int aColumn, int aItem, int aFlags ) const
 {
     wxPGCell cell = aGrid->GetUnspecifiedValueAppearance();
 
@@ -38,17 +39,16 @@ bool PG_CELL_RENDERER::Render( wxDC &aDC, const wxRect &aRect, const wxPropertyG
     {
         if( PGPROPERTY_COLOR4D* colorProp = dynamic_cast<PGPROPERTY_COLOR4D*>( aProperty ) )
         {
-            wxAny av = colorProp->GetValue().GetAny();
-            KIGFX::COLOR4D color = av.IsNull() ? KIGFX::COLOR4D::UNSPECIFIED
-                                               : av.As<KIGFX::COLOR4D>();
+            wxAny          av = colorProp->GetValue().GetAny();
+            KIGFX::COLOR4D color = av.IsNull() ? KIGFX::COLOR4D::UNSPECIFIED : av.As<KIGFX::COLOR4D>();
 
             if( !color.m_text )
             {
                 wxSize swatchSize = aGrid->ConvertDialogToPixels( wxSize( 24, 16 ) );
-                int offset = ( aRect.GetHeight() - swatchSize.GetHeight() ) / 2;
+                int    offset = ( aRect.GetHeight() - swatchSize.GetHeight() ) / 2;
                 wxRect swatch( aRect.GetPosition() + wxPoint( offset, offset ), swatchSize );
 
-                aDC.Clear();    // Ensure the "old" background is erased.
+                aDC.Clear(); // Ensure the "old" background is erased.
                 COLOR_SWATCH::RenderToDC( &aDC, color, colorProp->GetBackgroundColor(), swatch,
                                           aGrid->ConvertDialogToPixels( CHECKERBOARD_SIZE_DU ),
                                           aGrid->GetBackgroundColour() );

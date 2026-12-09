@@ -41,8 +41,7 @@
 
 struct DRC_TRACK_TO_PAD_BRIDGE_FIXTURE
 {
-    DRC_TRACK_TO_PAD_BRIDGE_FIXTURE()
-    { }
+    DRC_TRACK_TO_PAD_BRIDGE_FIXTURE() {}
 
     SETTINGS_MANAGER       m_settingsManager;
     std::unique_ptr<BOARD> m_board;
@@ -70,18 +69,18 @@ BOOST_FIXTURE_TEST_CASE( DRCTrackToPadBridgeTest, DRC_TRACK_TO_PAD_BRIDGE_FIXTUR
     BOARD_DESIGN_SETTINGS& bds = m_board->GetDesignSettings();
 
     // Verify the clearance is set
-    BOOST_TEST_MESSAGE( wxString::Format( "SolderMaskToCopperClearance: %d nm",
-                                          bds.m_SolderMaskToCopperClearance ) );
+    BOOST_TEST_MESSAGE( wxString::Format( "SolderMaskToCopperClearance: %d nm", bds.m_SolderMaskToCopperClearance ) );
 
     // Disable DRC tests not relevant to this test
-    bds.m_DRCSeverities[ DRCE_LIB_FOOTPRINT_ISSUES ] = SEVERITY::RPT_SEVERITY_IGNORE;
-    bds.m_DRCSeverities[ DRCE_LIB_FOOTPRINT_MISMATCH ] = SEVERITY::RPT_SEVERITY_IGNORE;
-    bds.m_DRCSeverities[ DRCE_COPPER_SLIVER ] = SEVERITY::RPT_SEVERITY_IGNORE;
-    bds.m_DRCSeverities[ DRCE_STARVED_THERMAL ] = SEVERITY::RPT_SEVERITY_IGNORE;
-    bds.m_DRCSeverities[ DRCE_SILK_CLEARANCE ] = SEVERITY::RPT_SEVERITY_IGNORE;
+    bds.m_DRCSeverities[DRCE_LIB_FOOTPRINT_ISSUES] = SEVERITY::RPT_SEVERITY_IGNORE;
+    bds.m_DRCSeverities[DRCE_LIB_FOOTPRINT_MISMATCH] = SEVERITY::RPT_SEVERITY_IGNORE;
+    bds.m_DRCSeverities[DRCE_COPPER_SLIVER] = SEVERITY::RPT_SEVERITY_IGNORE;
+    bds.m_DRCSeverities[DRCE_STARVED_THERMAL] = SEVERITY::RPT_SEVERITY_IGNORE;
+    bds.m_DRCSeverities[DRCE_SILK_CLEARANCE] = SEVERITY::RPT_SEVERITY_IGNORE;
 
     bds.m_DRCEngine->SetViolationHandler(
-            [&]( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos [[maybe_unused]], int aLayer [[maybe_unused]],
+            [&]( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos [[maybe_unused]],
+                 int                                       aLayer [[maybe_unused]],
                  const std::function<void( PCB_MARKER* )>& aPathGenerator [[maybe_unused]] )
             {
                 if( aItem->GetErrorCode() == DRCE_SOLDERMASK_BRIDGE )
@@ -91,8 +90,7 @@ BOOST_FIXTURE_TEST_CASE( DRCTrackToPadBridgeTest, DRC_TRACK_TO_PAD_BRIDGE_FIXTUR
     // Run DRC
     bds.m_DRCEngine->RunTests( EDA_UNITS::MM, true /* aReportAllTrackErrors */, false );
 
-    BOOST_TEST_MESSAGE( wxString::Format( "Found %zu soldermask bridge violations",
-                                          violations.size() ) );
+    BOOST_TEST_MESSAGE( wxString::Format( "Found %zu soldermask bridge violations", violations.size() ) );
 
     // We expect at least one violation: track from netB is within clearance of pad from netA
     BOOST_CHECK_GE( violations.size(), 1 );
@@ -118,8 +116,7 @@ BOOST_FIXTURE_TEST_CASE( DRCTrackToPadBridgeTest, DRC_TRACK_TO_PAD_BRIDGE_FIXTUR
                                               mainItem ? mainItem->GetClass() : wxString( "null" ),
                                               auxItem ? auxItem->GetClass() : wxString( "null" ) ) );
 
-        if( ( mainItem && mainItem->Type() == PCB_TRACE_T ) ||
-            ( auxItem && auxItem->Type() == PCB_TRACE_T ) )
+        if( ( mainItem && mainItem->Type() == PCB_TRACE_T ) || ( auxItem && auxItem->Type() == PCB_TRACE_T ) )
         {
             foundTrackViolation = true;
         }

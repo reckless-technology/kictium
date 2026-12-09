@@ -31,7 +31,7 @@ namespace KIGFX
 namespace PREVIEW
 {
 
-/**
+    /**
  * Visual overlay shown while interactively drawing an elliptical arc.
  *
  * During the bounding-box phase (steps SET_BBOX_C1 .. SET_BBOX_C2) it draws
@@ -39,40 +39,40 @@ namespace PREVIEW
  * (steps SET_START_ANGLE .. SET_END_ANGLE) it draws the ellipse, radial lines
  * at the start / end angles, and the arc segment itself.
  */
-class ELLIPSE_ASSISTANT : public EDA_ITEM
-{
-public:
-    ELLIPSE_ASSISTANT( const ELLIPSE_GEOM_MANAGER& aManager, const EDA_IU_SCALE& aIuScale, EDA_UNITS aUnits );
-
-    const BOX2I ViewBBox() const override;
-
-    std::vector<int> ViewGetLayers() const override
+    class ELLIPSE_ASSISTANT : public EDA_ITEM
     {
-        return {
-            LAYER_SELECT_OVERLAY,
-            LAYER_GP_OVERLAY,
-        };
-    }
+    public:
+        ELLIPSE_ASSISTANT( const ELLIPSE_GEOM_MANAGER& aManager, const EDA_IU_SCALE& aIuScale, EDA_UNITS aUnits );
 
-    void ViewDraw( int aLayer, KIGFX::VIEW* aView ) const override final;
+        const BOX2I ViewBBox() const override;
+
+        std::vector<int> ViewGetLayers() const override
+        {
+            return {
+                LAYER_SELECT_OVERLAY,
+                LAYER_GP_OVERLAY,
+            };
+        }
+
+        void ViewDraw( int aLayer, KIGFX::VIEW* aView ) const override final;
 
 #if defined( DEBUG )
-    void Show( int x, std::ostream& st ) const override {}
+        void Show( int x, std::ostream& st ) const override {}
 #endif
 
-    wxString GetClass() const override { return "ELLIPSE_ASSISTANT"; }
+        wxString GetClass() const override { return "ELLIPSE_ASSISTANT"; }
 
-    void SetUnits( EDA_UNITS aUnits ) { m_units = aUnits; }
+        void SetUnits( EDA_UNITS aUnits ) { m_units = aUnits; }
 
-private:
-    const ELLIPSE_GEOM_MANAGER& m_constructMan;
-    const EDA_IU_SCALE&         m_iuScale;
-    EDA_UNITS                   m_units;
+    private:
+        const ELLIPSE_GEOM_MANAGER& m_constructMan;
+        const EDA_IU_SCALE&         m_iuScale;
+        EDA_UNITS                   m_units;
 
-    /// Draw the arc segment (or just the radius lines). May be false if the assistant
-    /// is secondary to an in-progress drawing of a real arc object.
-    bool m_drawArc;
-};
+        /// Draw the arc segment (or just the radius lines). May be false if the assistant
+        /// is secondary to an in-progress drawing of a real arc object.
+        bool m_drawArc;
+    };
 
 } // namespace PREVIEW
 } // namespace KIGFX

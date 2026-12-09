@@ -40,10 +40,9 @@ public:
 class PANEL_GALVANIC_CORROSION : public PANEL_GALVANIC_CORROSION_BASE
 {
 public:
-    PANEL_GALVANIC_CORROSION( wxWindow* parent, wxWindowID id = wxID_ANY,
-                              const wxPoint& pos = wxDefaultPosition,
-                              const wxSize& size = wxDefaultSize,
-                              long style = wxTAB_TRAVERSAL, const wxString& name = wxEmptyString );
+    PANEL_GALVANIC_CORROSION( wxWindow* parent, wxWindowID id = wxID_ANY, const wxPoint& pos = wxDefaultPosition,
+                              const wxSize& size = wxDefaultSize, long style = wxTAB_TRAVERSAL,
+                              const wxString& name = wxEmptyString );
     ~PANEL_GALVANIC_CORROSION();
 
     std::vector<CORROSION_TABLE_ENTRY> m_entries;

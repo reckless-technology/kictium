@@ -23,7 +23,7 @@
 #include "pl_editor_layout.h"
 
 PL_EDITOR_LAYOUT::PL_EDITOR_LAYOUT() :
-    m_drawItemList( drawSheetIUScale )
+        m_drawItemList( drawSheetIUScale )
 {
     PAGE_INFO pageInfo( PAGE_SIZE_TYPE::A4 );
     SetPageSettings( pageInfo );

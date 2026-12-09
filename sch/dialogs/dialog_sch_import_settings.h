@@ -37,6 +37,5 @@ public:
     wxString GetFilePath() { return m_filePathCtrl->GetValue(); }
 
 protected:
-    SCH_EDIT_FRAME*  m_frame;
+    SCH_EDIT_FRAME* m_frame;
 };
-

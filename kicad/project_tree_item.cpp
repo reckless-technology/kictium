@@ -49,14 +49,13 @@
 #include "kicad_id.h"
 
 
-PROJECT_TREE_ITEM::PROJECT_TREE_ITEM( TREE_FILE_TYPE type, const wxString& data,
-                                      wxTreeCtrl* parent ) :
-    wxTreeItemData()
+PROJECT_TREE_ITEM::PROJECT_TREE_ITEM( TREE_FILE_TYPE type, const wxString& data, wxTreeCtrl* parent ) :
+        wxTreeItemData()
 {
     m_parent = parent;
     SetType( type );
     SetFileName( data );
-    SetRootFile( false );    // true only for the root item of the tree (the project name)
+    SetRootFile( false ); // true only for the root item of the tree (the project name)
     SetPopulated( false );
     m_state = 0;
 }
@@ -69,7 +68,7 @@ void PROJECT_TREE_ITEM::SetState( int state )
     if( state < 0 || state >= m_parent->GetImageCount() / ( treeEnumMax - 2 ) )
         return;
 
-    m_state   = state;
+    m_state = state;
     int imgid = static_cast<int>( m_type ) - 1 + state * ( treeEnumMax - 1 );
     m_parent->SetItemImage( GetId(), imgid );
     m_parent->SetItemImage( GetId(), imgid, wxTreeItemIcon_Selected );
@@ -78,18 +77,12 @@ void PROJECT_TREE_ITEM::SetState( int state )
 
 bool PROJECT_TREE_ITEM::CanDelete() const
 {
-    if( m_type == TREE_FILE_TYPE::DIRECTORY
-        || m_type == TREE_FILE_TYPE::LEGACY_PROJECT
-        || m_type == TREE_FILE_TYPE::JSON_PROJECT
-        || m_type == TREE_FILE_TYPE::LEGACY_SCHEMATIC
-        || m_type == TREE_FILE_TYPE::SEXPR_SCHEMATIC
-        || m_type == TREE_FILE_TYPE::LEGACY_PCB
-        || m_type == TREE_FILE_TYPE::SEXPR_PCB
-        || m_type == TREE_FILE_TYPE::DRAWING_SHEET
-        || m_type == TREE_FILE_TYPE::FOOTPRINT_FILE
-        || m_type == TREE_FILE_TYPE::SCHEMATIC_LIBFILE
-        || m_type == TREE_FILE_TYPE::SEXPR_SYMBOL_LIB_FILE
-        || m_type == TREE_FILE_TYPE::DESIGN_RULES )
+    if( m_type == TREE_FILE_TYPE::DIRECTORY || m_type == TREE_FILE_TYPE::LEGACY_PROJECT
+        || m_type == TREE_FILE_TYPE::JSON_PROJECT || m_type == TREE_FILE_TYPE::LEGACY_SCHEMATIC
+        || m_type == TREE_FILE_TYPE::SEXPR_SCHEMATIC || m_type == TREE_FILE_TYPE::LEGACY_PCB
+        || m_type == TREE_FILE_TYPE::SEXPR_PCB || m_type == TREE_FILE_TYPE::DRAWING_SHEET
+        || m_type == TREE_FILE_TYPE::FOOTPRINT_FILE || m_type == TREE_FILE_TYPE::SCHEMATIC_LIBFILE
+        || m_type == TREE_FILE_TYPE::SEXPR_SYMBOL_LIB_FILE || m_type == TREE_FILE_TYPE::DESIGN_RULES )
         return false;
 
     return true;
@@ -114,9 +107,9 @@ bool PROJECT_TREE_ITEM::Rename( const wxString& name, bool check )
     if( name.IsEmpty() )
         return false;
 
-    const wxString  sep = wxFileName().GetPathSeparator();
-    wxString        newFile;
-    wxString        dirs = GetDir();
+    const wxString sep = wxFileName().GetPathSeparator();
+    wxString       newFile;
+    wxString       dirs = GetDir();
 
     if( !dirs.IsEmpty() && GetType() != TREE_FILE_TYPE::DIRECTORY )
         newFile = dirs + sep + name;
@@ -132,8 +125,9 @@ bool PROJECT_TREE_ITEM::Rename( const wxString& name, bool check )
 
     if( check && !ext.IsEmpty() && !newFile.Lower().EndsWith( full_ext ) )
     {
-        KICAD_MESSAGE_DIALOG dialog( m_parent, _( "Changing file extension will change file type.\n"
-                                                  "Do you want to continue ?" ),
+        KICAD_MESSAGE_DIALOG dialog( m_parent,
+                                     _( "Changing file extension will change file type.\n"
+                                        "Do you want to continue ?" ),
                                      _( "Rename File" ), wxYES_NO | wxICON_QUESTION );
 
         if( wxID_YES != dialog.ShowModal() )
@@ -161,11 +155,9 @@ void PROJECT_TREE_ITEM::Delete()
     if( !KIPLATFORM::ENV::MoveToTrash( GetFileName(), errMsg ) )
     {
 #ifdef __WINDOWS__
-        wxString dialogMsg = wxString::Format( _( "Can not move '%s' to recycle bin."),
-                                               GetFileName() );
+        wxString dialogMsg = wxString::Format( _( "Can not move '%s' to recycle bin." ), GetFileName() );
 #else
-        wxString dialogMsg = wxString::Format( _( "Can not move '%s' to trash."),
-                                               GetFileName() );
+        wxString dialogMsg = wxString::Format( _( "Can not move '%s' to trash." ), GetFileName() );
 #endif
 
         DisplayErrorMessage( m_parent, dialogMsg, errMsg );
@@ -186,8 +178,7 @@ void PROJECT_TREE_ITEM::Delete()
  * @param aRootSchematic Full path to the root schematic file
  * @param aSheetFiles Set to populate with all schematic file paths in the hierarchy
  */
-static void ScanSchematicHierarchy( const wxString& aRootSchematic,
-                                    std::set<wxString>& aSheetFiles )
+static void ScanSchematicHierarchy( const wxString& aRootSchematic, std::set<wxString>& aSheetFiles )
 {
     if( aSheetFiles.count( aRootSchematic ) )
         return;
@@ -228,9 +219,9 @@ static void ScanSchematicHierarchy( const wxString& aRootSchematic,
 
 void PROJECT_TREE_ITEM::Activate( PROJECT_TREE_PANE* aTreePrjFrame )
 {
-    wxString             fullFileName = GetFileName();
-    wxTreeItemId         id = GetId();
-    std::string          packet;
+    wxString     fullFileName = GetFileName();
+    wxTreeItemId id = GetId();
+    std::string  packet;
 
     KICAD_MANAGER_FRAME* frame = aTreePrjFrame->m_Parent;
     TOOL_MANAGER*        toolMgr = frame->GetToolManager();
@@ -246,14 +237,9 @@ void PROJECT_TREE_ITEM::Activate( PROJECT_TREE_PANE* aTreePrjFrame )
 
         break;
 
-    case TREE_FILE_TYPE::JOBSET_FILE:
-        frame->OpenJobsFile( fullFileName );
+    case TREE_FILE_TYPE::JOBSET_FILE: frame->OpenJobsFile( fullFileName ); break;
 
-        break;
-
-    case TREE_FILE_TYPE::DIRECTORY:
-        m_parent->Toggle( id );
-        break;
+    case TREE_FILE_TYPE::DIRECTORY: m_parent->Toggle( id ); break;
 
     case TREE_FILE_TYPE::LEGACY_SCHEMATIC:
     case TREE_FILE_TYPE::SEXPR_SCHEMATIC:
@@ -333,13 +319,9 @@ void PROJECT_TREE_ITEM::Activate( PROJECT_TREE_PANE* aTreePrjFrame )
         toolMgr->RunAction<wxString*>( KICAD_MANAGER_ACTIONS::viewGerbers, &fullFileName );
         break;
 
-    case TREE_FILE_TYPE::HTML:
-        wxLaunchDefaultBrowser( fullFileName );
-        break;
+    case TREE_FILE_TYPE::HTML: wxLaunchDefaultBrowser( fullFileName ); break;
 
-    case TREE_FILE_TYPE::PDF:
-        OpenPDF( fullFileName );
-        break;
+    case TREE_FILE_TYPE::PDF: OpenPDF( fullFileName ); break;
 
     case TREE_FILE_TYPE::NET:
     case TREE_FILE_TYPE::TXT:
@@ -365,8 +347,6 @@ void PROJECT_TREE_ITEM::Activate( PROJECT_TREE_PANE* aTreePrjFrame )
         kiway.ExpressMail( FRAME_SCH_SYMBOL_EDITOR, MAIL_LIB_EDIT, packet );
         break;
 
-    default:
-        wxLaunchDefaultApplication( fullFileName );
-        break;
+    default: wxLaunchDefaultApplication( fullFileName ); break;
     }
 }

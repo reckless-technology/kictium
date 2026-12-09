@@ -106,10 +106,10 @@ const char* GERBER_JOBFILE_WRITER::sideKeyValue( enum ONSIDE aValue )
 
     switch( aValue )
     {
-    case SIDE_NONE:   value = "No";      break;
-    case SIDE_TOP:    value = "TopOnly"; break;
+    case SIDE_NONE: value = "No"; break;
+    case SIDE_TOP: value = "TopOnly"; break;
     case SIDE_BOTTOM: value = "BotOnly"; break;
-    case SIDE_BOTH:   value = "Both";    break;
+    case SIDE_BOTH: value = "Both"; break;
     }
 
     return value;
@@ -194,7 +194,6 @@ double GERBER_JOBFILE_WRITER::mapValue( double aUiValue )
     sscanf( buffer, "%Lg", &output );
 
     return output;
-
 }
 
 
@@ -244,8 +243,7 @@ void GERBER_JOBFILE_WRITER::addJSONGeneralSpecs()
     m_json["GeneralSpecs"]["LayerNumber"] = m_pcb->GetCopperLayerCount();
 
     // Board thickness
-    m_json["GeneralSpecs"]["BoardThickness"] =
-            mapValue( m_pcb->GetDesignSettings().GetBoardThickness() );
+    m_json["GeneralSpecs"]["BoardThickness"] = mapValue( m_pcb->GetDesignSettings().GetBoardThickness() );
 
     // Copper finish
     const BOARD_STACKUP brd_stackup = m_pcb->GetDesignSettings().GetStackupDescriptor();
@@ -256,10 +254,10 @@ void GERBER_JOBFILE_WRITER::addJSONGeneralSpecs()
     if( brd_stackup.m_HasDielectricConstrains )
         m_json["GeneralSpecs"]["ImpedanceControlled"] = true;
 
-    #if 0   // Old way to set property
+#if 0 // Old way to set property
     if( brd_stackup.m_CastellatedPads )
         m_json["GeneralSpecs"]["Castellated"] = true;
-    #endif
+#endif
     if( m_pcb->GetPadWithCastellatedAttrCount() )
         m_json["GeneralSpecs"]["Castellated"] = true;
 
@@ -330,9 +328,9 @@ void GERBER_JOBFILE_WRITER::addJSONFilesAttributes()
                 gbr_layer_id << m_pcb->GetCopperLayerCount();
             else if( layer == F_Cu )
                 gbr_layer_id << 1;
-            else    // Copper layers are numbered B_Cu + n*2 for inner layer n (n = 1 ... val max)
-                    // and gbr_layer_id = 2 ... val max
-                gbr_layer_id << (layer-B_Cu) / 2 + 1;
+            else // Copper layers are numbered B_Cu + n*2 for inner layer n (n = 1 ... val max)
+                // and gbr_layer_id = 2 ... val max
+                gbr_layer_id << ( layer - B_Cu ) / 2 + 1;
 
             gbr_layer_id << wxT( "," );
 
@@ -353,26 +351,14 @@ void GERBER_JOBFILE_WRITER::addJSONFilesAttributes()
         {
             switch( layer )
             {
-            case B_Adhes:
-                gbr_layer_id = wxT( "Glue,Bot" );
-                break;
-            case F_Adhes:
-                gbr_layer_id = wxT( "Glue,Top" );
-                break;
+            case B_Adhes: gbr_layer_id = wxT( "Glue,Bot" ); break;
+            case F_Adhes: gbr_layer_id = wxT( "Glue,Top" ); break;
 
-            case B_Paste:
-                gbr_layer_id = wxT( "SolderPaste,Bot" );
-                break;
-            case F_Paste:
-                gbr_layer_id = wxT( "SolderPaste,Top" );
-                break;
+            case B_Paste: gbr_layer_id = wxT( "SolderPaste,Bot" ); break;
+            case F_Paste: gbr_layer_id = wxT( "SolderPaste,Top" ); break;
 
-            case B_SilkS:
-                gbr_layer_id = wxT( "Legend,Bot" );
-                break;
-            case F_SilkS:
-                gbr_layer_id = wxT( "Legend,Top" );
-                break;
+            case B_SilkS: gbr_layer_id = wxT( "Legend,Bot" ); break;
+            case F_SilkS: gbr_layer_id = wxT( "Legend,Top" ); break;
 
             case B_Mask:
                 gbr_layer_id = wxT( "SolderMask,Bot" );
@@ -383,22 +369,14 @@ void GERBER_JOBFILE_WRITER::addJSONFilesAttributes()
                 polarity = "Negative";
                 break;
 
-            case Edge_Cuts:
-                gbr_layer_id = wxT( "Profile" );
-                break;
+            case Edge_Cuts: gbr_layer_id = wxT( "Profile" ); break;
 
-            case B_Fab:
-                gbr_layer_id = wxT( "AssemblyDrawing,Bot" );
-                break;
-            case F_Fab:
-                gbr_layer_id = wxT( "AssemblyDrawing,Top" );
-                break;
+            case B_Fab: gbr_layer_id = wxT( "AssemblyDrawing,Bot" ); break;
+            case F_Fab: gbr_layer_id = wxT( "AssemblyDrawing,Top" ); break;
 
             case Margin:
             case B_CrtYd:
-            case F_CrtYd:
-                skip_file = true;
-                break;
+            case F_CrtYd: skip_file = true; break;
 
             default:
                 skip_file = true;
@@ -468,12 +446,10 @@ void GERBER_JOBFILE_WRITER::addJSONDesignRules()
         }
     }
 
-    m_json["DesignRules"] = { {
-        { "Layers", "Outer" },
-        { "PadToPad", mapValue( minPadClearanceOuter ) },
-        { "PadToTrack", mapValue( minPadClearanceOuter ) },
-        { "TrackToTrack", mapValue( minclearance_track2track ) }
-    } };
+    m_json["DesignRules"] = { { { "Layers", "Outer" },
+                                { "PadToPad", mapValue( minPadClearanceOuter ) },
+                                { "PadToTrack", mapValue( minPadClearanceOuter ) },
+                                { "TrackToTrack", mapValue( minclearance_track2track ) } } };
 
     // Until this is changed in Kicad, use the same value for internal tracks
     int minclearanceInner = minclearanceOuter;
@@ -526,18 +502,16 @@ void GERBER_JOBFILE_WRITER::addJSONDesignRules()
 
     if( hasInnerLayers )
     {
-        m_json["DesignRules"] += nlohmann::ordered_json( {
-            { "Layers", "Inner" },
-            { "PadToPad", mapValue( minPadClearanceInner ) },
-            { "PadToTrack", mapValue( minPadClearanceInner ) },
-            { "TrackToTrack", mapValue( minclearance_track2track  ) }
-        } );
+        m_json["DesignRules"] += nlohmann::ordered_json( { { "Layers", "Inner" },
+                                                           { "PadToPad", mapValue( minPadClearanceInner ) },
+                                                           { "PadToTrack", mapValue( minPadClearanceInner ) },
+                                                           { "TrackToTrack", mapValue( minclearance_track2track ) } } );
 
         if( mintrackWidthInner != INT_MAX )
             m_json["DesignRules"][1]["MinLineWidth"] = mapValue( mintrackWidthInner );
 
         if( minclearanceInner != INT_MAX )
-            m_json["DesignRules"][1]["TrackToRegion"] = mapValue( minclearanceInner  );
+            m_json["DesignRules"][1]["TrackToRegion"] = mapValue( minclearanceInner );
 
         if( minclearanceInner != INT_MAX )
             m_json["DesignRules"][1]["RegionToRegion"] = mapValue( minclearanceInner );
@@ -551,7 +525,7 @@ void GERBER_JOBFILE_WRITER::addJSONMaterialStackup()
     m_json["MaterialStackup"] = nlohmann::ordered_json::array();
 
     // Build the candidates list:
-    LSET maskLayer;
+    LSET          maskLayer;
     BOARD_STACKUP brd_stackup = m_pcb->GetDesignSettings().GetStackupDescriptor();
 
     // Ensure brd_stackup is up to date (i.e. no change made by SynchronizeWithBoard() )
@@ -567,8 +541,7 @@ void GERBER_JOBFILE_WRITER::addJSONMaterialStackup()
     {
         BOARD_STACKUP_ITEM* item = brd_stackup.GetStackupLayer( ii );
 
-        int sub_layer_count =
-                item->GetType() == BS_ITEM_TYPE_DIELECTRIC ? item->GetSublayersCount() : 1;
+        int sub_layer_count = item->GetType() == BS_ITEM_TYPE_DIELECTRIC ? item->GetSublayersCount() : 1;
 
         for( int sub_idx = 0; sub_idx < sub_layer_count; sub_idx++ )
         {
@@ -608,17 +581,16 @@ void GERBER_JOBFILE_WRITER::addJSONMaterialStackup()
                 // in build process, not necessary wanted.
                 if( sub_layer_count > 1 )
                 {
-                    layer_name =
-                            formatStringFromUTF32( wxString::Format( wxT( "dielectric layer %d - %d/%d" ),
-                                    item->GetDielectricLayerId(), sub_idx + 1, sub_layer_count ) );
+                    layer_name = formatStringFromUTF32( wxString::Format( wxT( "dielectric layer %d - %d/%d" ),
+                                                                          item->GetDielectricLayerId(), sub_idx + 1,
+                                                                          sub_layer_count ) );
                 }
                 else
-                    layer_name = formatStringFromUTF32( wxString::Format(
-                            wxT( "dielectric layer %d" ), item->GetDielectricLayerId() ) );
+                    layer_name = formatStringFromUTF32(
+                            wxString::Format( wxT( "dielectric layer %d" ), item->GetDielectricLayerId() ) );
                 break;
 
-            default:
-                break;
+            default: break;
             }
 
             layer_json["Type"] = layer_type;
@@ -629,21 +601,17 @@ void GERBER_JOBFILE_WRITER::addJSONMaterialStackup()
                 {
                     wxString colorName = item->GetColor( sub_idx );
 
-                    if( colorName.StartsWith( wxT( "#" ) ) )    // This is a user defined color,
-                                                                // not in standard color list.
+                    if( colorName.StartsWith( wxT( "#" ) ) ) // This is a user defined color,
+                                                             // not in standard color list.
                     {
                         // In job file a color can be given by its RGB values (0...255)
                         // like R<number><G<number>B<number> notation
                         wxColor color( COLOR4D( colorName ).ToColour() );
-                        colorName.Printf( wxT( "R%dG%dB%d" ),
-                                          color.Red(),
-                                          color.Green(),
-                                          color.Blue() );
+                        colorName.Printf( wxT( "R%dG%dB%d" ), color.Red(), color.Green(), color.Blue() );
                     }
                     else
                     {
-                        const std::vector<FAB_LAYER_COLOR>& color_list =
-                                                    GetStandardColors( item->GetType() );
+                        const std::vector<FAB_LAYER_COLOR>& color_list = GetStandardColors( item->GetType() );
 
                         // Colors for dielectric use a color list that is mainly not normalized in
                         // job file names. So if a color is in the dielectric standard color list
@@ -651,7 +619,7 @@ void GERBER_JOBFILE_WRITER::addJSONMaterialStackup()
                         // Colors for solder mask and silk screen use a mainly normalized
                         // color list, but this list can also contain not normalized colors.
                         // If not normalized, use the R<number><G<number>B<number> notation
-                        for( const FAB_LAYER_COLOR& prm_color : color_list  )
+                        for( const FAB_LAYER_COLOR& prm_color : color_list )
                         {
                             if( colorName == prm_color.GetName() )
                             {
@@ -695,13 +663,13 @@ void GERBER_JOBFILE_WRITER::addJSONMaterialStackup()
                 // Copper layers IDs use only even values like 0, 2, 4 ...
                 // and first layer = F_Cu = 0, last layer = B_Cu = 2
                 // inner layers Ids are 4, 6 , 8 ...
-                PCB_LAYER_ID next_copper_layer = ( PCB_LAYER_ID )( last_copper_layer + 2 );
+                PCB_LAYER_ID next_copper_layer = (PCB_LAYER_ID) ( last_copper_layer + 2 );
 
                 if( last_copper_layer == F_Cu )
                     next_copper_layer = In1_Cu;
 
                 // If the next_copper_layer is the last copper layer, the next layer id is B_Cu
-                if( next_copper_layer/2 >= m_pcb->GetCopperLayerCount() )
+                if( next_copper_layer / 2 >= m_pcb->GetCopperLayerCount() )
                     next_copper_layer = B_Cu;
 
                 wxString subLayerName;
@@ -709,10 +677,9 @@ void GERBER_JOBFILE_WRITER::addJSONMaterialStackup()
                 if( sub_layer_count > 1 )
                     subLayerName.Printf( wxT( " (%d/%d)" ), sub_idx + 1, sub_layer_count );
 
-                wxString name = wxString::Format( wxT( "%s/%s%s" ),
-                                                  formatStringFromUTF32( m_pcb->GetLayerName( last_copper_layer ) ),
-                                                  formatStringFromUTF32( m_pcb->GetLayerName( next_copper_layer ) ),
-                                                  subLayerName );
+                wxString name = wxString::Format(
+                        wxT( "%s/%s%s" ), formatStringFromUTF32( m_pcb->GetLayerName( last_copper_layer ) ),
+                        formatStringFromUTF32( m_pcb->GetLayerName( next_copper_layer ) ), subLayerName );
 
                 layer_json["Name"] = name;
 
@@ -727,8 +694,7 @@ void GERBER_JOBFILE_WRITER::addJSONMaterialStackup()
 
                 layer_json["Notes"] = note;
             }
-            else if( item->GetType() == BS_ITEM_TYPE_SOLDERMASK
-                     || item->GetType() == BS_ITEM_TYPE_SILKSCREEN )
+            else if( item->GetType() == BS_ITEM_TYPE_SOLDERMASK || item->GetType() == BS_ITEM_TYPE_SILKSCREEN )
             {
                 if( item->HasMaterialValue() )
                 {

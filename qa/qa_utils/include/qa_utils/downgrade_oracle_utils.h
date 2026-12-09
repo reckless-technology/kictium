@@ -90,10 +90,10 @@ inline void CheckTransformCoverage( const COMPATIBILITY_REPORT& aReport, int aTa
             BOOST_REQUIRE_MESSAGE( entry != aReport.Entries().end(), "Transform fixture no longer exercises feature" );
             BOOST_CHECK_GT( entry->m_count, 0 );
             const DOWNGRADE_BUCKET expectedBucket = aDropInsteadOfApproximate
-                                                            && feature.m_bucket == DOWNGRADE_BUCKET::LOWER
-                                                            && !feature.m_keepUnderOmitPolicy
-                                                    ? DOWNGRADE_BUCKET::DROP
-                                                    : feature.m_bucket;
+                                                                    && feature.m_bucket == DOWNGRADE_BUCKET::LOWER
+                                                                    && !feature.m_keepUnderOmitPolicy
+                                                            ? DOWNGRADE_BUCKET::DROP
+                                                            : feature.m_bucket;
             BOOST_CHECK( entry->m_bucket == expectedBucket );
         }
     }

@@ -35,7 +35,7 @@
 
 
 static constexpr uint32_t GLB_MAGIC = 0x46546C67;      // "glTF" in little-endian
-static constexpr uint32_t GLB_CHUNK_JSON = 0x4E4F534A;  // "JSON" in little-endian
+static constexpr uint32_t GLB_CHUNK_JSON = 0x4E4F534A; // "JSON" in little-endian
 static constexpr int      GLTF_LINES_MODE = 1;
 
 
@@ -46,8 +46,7 @@ bool FixGlbLinesPrimitives( const wxString& aFilePath )
     if( !inFile )
         return false;
 
-    std::vector<uint8_t> fileData( ( std::istreambuf_iterator<char>( inFile ) ),
-                                   std::istreambuf_iterator<char>() );
+    std::vector<uint8_t> fileData( ( std::istreambuf_iterator<char>( inFile ) ), std::istreambuf_iterator<char>() );
     inFile.close();
 
     if( fileData.size() < 20 )
@@ -111,22 +110,19 @@ bool FixGlbLinesPrimitives( const wxString& aFilePath )
 
         for( auto& mesh : gltf["meshes"] )
         {
-            if( !mesh.is_object() || !mesh.contains( "primitives" )
-                || !mesh["primitives"].is_array() )
+            if( !mesh.is_object() || !mesh.contains( "primitives" ) || !mesh["primitives"].is_array() )
                 continue;
 
             for( auto& prim : mesh["primitives"] )
             {
-                if( prim.is_object() && prim.contains( "indices" )
-                    && prim["indices"].is_number_unsigned() )
+                if( prim.is_object() && prim.contains( "indices" ) && prim["indices"].is_number_unsigned() )
                     accessorRefCount[prim["indices"].get<size_t>()]++;
             }
         }
 
         for( auto& mesh : gltf["meshes"] )
         {
-            if( !mesh.is_object() || !mesh.contains( "primitives" )
-                || !mesh["primitives"].is_array() )
+            if( !mesh.is_object() || !mesh.contains( "primitives" ) || !mesh["primitives"].is_array() )
                 continue;
 
             auto& primitives = mesh["primitives"];
@@ -143,8 +139,7 @@ bool FixGlbLinesPrimitives( const wxString& aFilePath )
 
                 int mode = prim.value( "mode", 4 );
 
-                if( mode != GLTF_LINES_MODE || !prim.contains( "indices" )
-                    || !prim["indices"].is_number_unsigned() )
+                if( mode != GLTF_LINES_MODE || !prim.contains( "indices" ) || !prim["indices"].is_number_unsigned() )
                 {
                     ++primIt;
                     continue;
@@ -250,8 +245,7 @@ bool FixGlbLinesPrimitives( const wxString& aFilePath )
 
     // Remaining chunks (BIN chunk, etc.)
     if( remainingSize > 0 )
-        outData.insert( outData.end(), fileData.begin() + binChunkStart,
-                        fileData.begin() + totalLength );
+        outData.insert( outData.end(), fileData.begin() + binChunkStart, fileData.begin() + totalLength );
 
     // Replace the file atomically so a partial write or crash can never leave a corrupt GLB.
     return KIPLATFORM::IO::AtomicWriteFile( aFilePath, outData.data(), outData.size() );

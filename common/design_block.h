@@ -33,10 +33,10 @@ class KICOMMON_API DESIGN_BLOCK : public LIB_TREE_ITEM, public SERIALIZABLE
 {
 public:
     // LIB_TREE_ITEM interface
-    LIB_ID GetLIB_ID() const override { return GetLibId(); }
-    wxString GetName() const override { return m_lib_id.GetLibItemName(); }
-    wxString GetLibNickname() const override { return m_lib_id.GetLibNickname(); }
-    wxString GetDesc() override { return GetLibDescription(); }
+    LIB_ID                    GetLIB_ID() const override { return GetLibId(); }
+    wxString                  GetName() const override { return m_lib_id.GetLibItemName(); }
+    wxString                  GetLibNickname() const override { return m_lib_id.GetLibNickname(); }
+    wxString                  GetDesc() override { return GetLibDescription(); }
     std::vector<SEARCH_TERM>& GetSearchTerms() override;
 
     void          SetLibId( const LIB_ID& aName ) { m_lib_id = aName; }
@@ -58,10 +58,10 @@ public:
     const nlohmann::ordered_map<wxString, wxString>& GetFields() const { return m_fields; }
     nlohmann::ordered_map<wxString, wxString>&       GetFields() { return m_fields; }
 
-    void Serialize( google::protobuf::Any &aContainer ) const override;
+    void Serialize( google::protobuf::Any& aContainer ) const override;
     void Serialize( kiapi::common::types::DesignBlock& aDesignBlock ) const;
 
-    bool Deserialize( const google::protobuf::Any &aContainer ) override;
+    bool Deserialize( const google::protobuf::Any& aContainer ) override;
     bool Deserialize( const kiapi::common::types::DesignBlock& aDesignBlock );
 
     DESIGN_BLOCK() = default;
@@ -70,11 +70,11 @@ public:
     DESIGN_BLOCK( DESIGN_BLOCK&& aOther ) = delete;
 
 private:
-    LIB_ID                                    m_lib_id;
-    wxString                                  m_schematicFile;  ///< File name and path for schematic file.
-    wxString                                  m_boardFile;      ///< File name and path for board file
-    wxString                                  m_libDescription; ///< File name and path for documentation file.
-    wxString                                  m_keywords;       ///< Search keywords to find design block in library.
+    LIB_ID   m_lib_id;
+    wxString m_schematicFile;  ///< File name and path for schematic file.
+    wxString m_boardFile;      ///< File name and path for board file
+    wxString m_libDescription; ///< File name and path for documentation file.
+    wxString m_keywords;       ///< Search keywords to find design block in library.
 
     nlohmann::ordered_map<wxString, wxString> m_fields;
     std::vector<SEARCH_TERM>                  m_searchTerms;

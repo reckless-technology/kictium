@@ -34,7 +34,7 @@
 @implementation KIQL_THUMBNAIL_PROVIDER
 
 - (void)provideThumbnailForFileRequest:(QLFileThumbnailRequest*)aRequest
-                     completionHandler:(void ( ^ )( QLThumbnailReply*, NSError* ))aHandler
+                     completionHandler:(void ( ^)( QLThumbnailReply*, NSError* ))aHandler
 {
     const bool  scoped = [aRequest.fileURL startAccessingSecurityScopedResource];
     std::string path( aRequest.fileURL.fileSystemRepresentation );
@@ -72,16 +72,16 @@
                 // is dropped and double-free when it is replayed.
                 id retainedImage = CFBridgingRelease( image );
 
-                const CGSize replySize = CGSizeMake( pointSide, pointSide );
-                QLThumbnailReply* reply = [QLThumbnailReply replyWithContextSize:replySize
-                                                                    drawingBlock:^BOOL( CGContextRef aContext )
-                {
-                    CGContextSetInterpolationQuality( aContext, kCGInterpolationHigh );
-                    CGContextDrawImage( aContext, CGContextGetClipBoundingBox( aContext ),
-                                        (__bridge CGImageRef) retainedImage );
+                const CGSize      replySize = CGSizeMake( pointSide, pointSide );
+                QLThumbnailReply* reply = [QLThumbnailReply
+                        replyWithContextSize:replySize
+                                drawingBlock:^BOOL( CGContextRef aContext ) {
+                                  CGContextSetInterpolationQuality( aContext, kCGInterpolationHigh );
+                                  CGContextDrawImage( aContext, CGContextGetClipBoundingBox( aContext ),
+                                                      (__bridge CGImageRef) retainedImage );
 
-                    return YES;
-                }];
+                                  return YES;
+                                }];
 
                 aHandler( reply, nil );
             } );

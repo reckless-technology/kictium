@@ -49,7 +49,7 @@ enum class FILE_CHANGE_STATUS
 struct KICOMMON_API CHANGED_FILE
 {
     wxString           path;
-    wxString           oldPath;       // populated for RENAMED / COPIED
+    wxString           oldPath; // populated for RENAMED / COPIED
     FILE_CHANGE_STATUS status = FILE_CHANGE_STATUS::UNCHANGED;
 };
 
@@ -64,8 +64,7 @@ struct KICOMMON_API CHANGED_FILE
  * `aRepo` must not be null. Returns an empty vector on error and logs via
  * wxLogTrace( traceGit ).
  */
-KICOMMON_API std::vector<CHANGED_FILE> CompareRefs( git_repository* aRepo,
-                                                    const wxString& aBaseRef,
+KICOMMON_API std::vector<CHANGED_FILE> CompareRefs( git_repository* aRepo, const wxString& aBaseRef,
                                                     const wxString& aHeadRef );
 
 

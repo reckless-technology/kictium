@@ -133,10 +133,8 @@ bool GenerateIpc2581File( JOB_EXPORT_PCB_IPC2581& aJob, BOARD* aBoard, PROGRESS_
     {
         if( aReporter )
         {
-            aReporter->Report( wxString::Format( _( "Error generating IPC-2581 file '%s'.\n%s" ),
-                                                  outPath,
-                                                  ioe.What() ),
-                                RPT_SEVERITY_ERROR );
+            aReporter->Report( wxString::Format( _( "Error generating IPC-2581 file '%s'.\n%s" ), outPath, ioe.What() ),
+                               RPT_SEVERITY_ERROR );
         }
 
         return false;
@@ -150,8 +148,8 @@ bool GenerateIpc2581File( JOB_EXPORT_PCB_IPC2581& aJob, BOARD* aBoard, PROGRESS_
         {
             if( aReporter )
             {
-                aReporter->Report( wxString::Format( _( "Cannot write IPC-2581 archive '%s'.\n%s" ),
-                                                     outPath, error ), RPT_SEVERITY_ERROR );
+                aReporter->Report( wxString::Format( _( "Cannot write IPC-2581 archive '%s'.\n%s" ), outPath, error ),
+                                   RPT_SEVERITY_ERROR );
             }
 
             return false;
@@ -167,10 +165,9 @@ bool GenerateIpc2581File( JOB_EXPORT_PCB_IPC2581& aJob, BOARD* aBoard, PROGRESS_
         if( aReporter )
         {
             aReporter->Report( wxString::Format( _( "Error generating IPC-2581 file '%s'.\n"
-                                                     "Failed to rename temporary file '%s'." ),
-                                                  outPath,
-                                                  tempFile ),
-                                RPT_SEVERITY_ERROR );
+                                                    "Failed to rename temporary file '%s'." ),
+                                                 outPath, tempFile ),
+                               RPT_SEVERITY_ERROR );
         }
 
         return false;

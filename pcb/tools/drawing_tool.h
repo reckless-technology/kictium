@@ -37,9 +37,9 @@
 
 namespace KIGFX
 {
-    class VIEW;
-    class VIEW_CONTROLS;
-}
+class VIEW;
+class VIEW_CONTROLS;
+} // namespace KIGFX
 
 class BOARD;
 class BOARD_ITEM;
@@ -251,7 +251,7 @@ public:
      *  - CUTOUT   add a cutout to an existing zone.
      *  - SIMILAR  add a new zone with the same settings as an existing one.
      */
-    int DrawZone(  const TOOL_EVENT& aEvent );
+    int DrawZone( const TOOL_EVENT& aEvent );
 
     int DrawVia( const TOOL_EVENT& aEvent );
 
@@ -325,7 +325,7 @@ private:
     SHAPE_DRAW_RESULT drawManagedShape( const TOOL_EVENT& aTool, std::unique_ptr<PCB_SHAPE>& aGraphic,
                                         SHAPE_DRAW_BEHAVIOR& aBehavior, const std::vector<VECTOR2D>& aInitialPts,
                                         const std::optional<ARC_TANGENT_SEED>& aTangentSeed = std::nullopt,
-                                        VECTOR2I* aLastClick = nullptr );
+                                        VECTOR2I*                              aLastClick = nullptr );
 
     /**
      * Get a source zone item for an action that takes an existing zone into account (for
@@ -407,21 +407,21 @@ private:
         return aOrigin + VECTOR2I( int( xDiff ), int( yDiff ) );
     }
 
-    KIGFX::VIEW*              m_view;
-    KIGFX::VIEW_CONTROLS*     m_controls;
-    BOARD*                    m_board;
-    PCB_BASE_EDIT_FRAME*      m_frame;
-    MODE                      m_mode;
-    bool                      m_inDrawingTool;     // Re-entrancy guard
-    std::optional<ZONE_SETTINGS> m_lastPourSettings;  ///< the settings of the last polygon pour placed
+    KIGFX::VIEW*                 m_view;
+    KIGFX::VIEW_CONTROLS*        m_controls;
+    BOARD*                       m_board;
+    PCB_BASE_EDIT_FRAME*         m_frame;
+    MODE                         m_mode;
+    bool                         m_inDrawingTool;    // Re-entrancy guard
+    std::optional<ZONE_SETTINGS> m_lastPourSettings; ///< the settings of the last polygon pour placed
 
-    PCB_LAYER_ID              m_layer;             // The layer we last drew on
-    STROKE_PARAMS             m_stroke;            // Current stroke for multi-segment drawing
-    TEXT_ATTRIBUTES           m_textAttrs;
+    PCB_LAYER_ID    m_layer;  // The layer we last drew on
+    STROKE_PARAMS   m_stroke; // Current stroke for multi-segment drawing
+    TEXT_ATTRIBUTES m_textAttrs;
 
-    PCB_SELECTION             m_preview;
-    BOARD_CONNECTED_ITEM*     m_pickerItem;
-    PCB_TUNING_PATTERN*       m_tuningPattern;
+    PCB_SELECTION         m_preview;
+    BOARD_CONNECTED_ITEM* m_pickerItem;
+    PCB_TUNING_PATTERN*   m_tuningPattern;
 
     // Router handoff: pre-anchored first hop and span for the next stack placement.
     bool         m_viaStackSeeded = false;
@@ -429,11 +429,11 @@ private:
     PCB_LAYER_ID m_viaStackSeedStart = UNDEFINED_LAYER;
     PCB_LAYER_ID m_viaStackSeedEnd = UNDEFINED_LAYER;
 
-    static const unsigned int WIDTH_STEP;          // Amount of width change for one -/+ key press
-    static const unsigned int COORDS_PADDING;      // Padding from coordinates limits for this tool
+    static const unsigned int WIDTH_STEP;     // Amount of width change for one -/+ key press
+    static const unsigned int COORDS_PADDING; // Padding from coordinates limits for this tool
 
 
-    friend class              ZONE_CREATE_HELPER;  // give internal access to helper classes
+    friend class ZONE_CREATE_HELPER; // give internal access to helper classes
 };
 
 #endif /* __DRAWING_TOOL_H */

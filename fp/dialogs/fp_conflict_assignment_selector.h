@@ -63,7 +63,11 @@ private:
 
     enum COL_ID
     {
-        COL_REF, COL_FPSCH, COL_SELSCH, COL_SELCMP, COL_FPCMP,
+        COL_REF,
+        COL_FPSCH,
+        COL_SELSCH,
+        COL_SELCMP,
+        COL_FPCMP,
         COL_COUNT
     };
 

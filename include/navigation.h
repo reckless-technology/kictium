@@ -36,14 +36,14 @@ enum class SELECTION_SYNC_CONTEXT
 /// What an editor does when a selection arrives from the other editor
 struct SELECTION_SYNC_PLAN
 {
-    bool isAccepted = false;         ///< Select the objects at all
-    bool doesZoom = false;           ///< Zoom the view to them
-    bool doesReposition = false;     ///< Center the view on them without changing the zoom
-    bool isDimmed = false;           ///< Dim everything they leave out
-    bool doesFocusDocument = false;  ///< Bring the editor's window forward
-    bool mayChangeSheet = true;      ///< Show another sheet for an object that is not on this one
-    int  zoomLevel = 100;            ///< How tightly to zoom, 0 (far) to 100 (close); only with doesZoom
-    int  dimmingPercent = 80;        ///< How far the rest is dimmed, 0 (none) to 100 (invisible); only with isDimmed
+    bool isAccepted = false;        ///< Select the objects at all
+    bool doesZoom = false;          ///< Zoom the view to them
+    bool doesReposition = false;    ///< Center the view on them without changing the zoom
+    bool isDimmed = false;          ///< Dim everything they leave out
+    bool doesFocusDocument = false; ///< Bring the editor's window forward
+    bool mayChangeSheet = true;     ///< Show another sheet for an object that is not on this one
+    int  zoomLevel = 100;           ///< How tightly to zoom, 0 (far) to 100 (close); only with doesZoom
+    int  dimmingPercent = 80;       ///< How far the rest is dimmed, 0 (none) to 100 (invisible); only with isDimmed
 };
 
 /**
@@ -54,7 +54,7 @@ struct SELECTION_SYNC_PLAN
  * and, with Zooming off, never zooms. An explicit command is accepted; the plan asks nothing more of the receiver, which
  * keeps the editor's own cross-probing options for it.
  */
-inline SELECTION_SYNC_PLAN PlanSelectionSync( SELECTION_SYNC_CONTEXT aContext,
+inline SELECTION_SYNC_PLAN PlanSelectionSync( SELECTION_SYNC_CONTEXT             aContext,
                                               const COMMON_SETTINGS::NAVIGATION& aNavigation )
 {
     SELECTION_SYNC_PLAN plan;

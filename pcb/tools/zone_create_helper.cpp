@@ -36,7 +36,7 @@
 #include <dialogs/dialog_via_stitch_properties.h>
 #include <pcb_base_edit_frame.h>
 
-ZONE_CREATE_HELPER::ZONE_CREATE_HELPER( DRAWING_TOOL& aTool, PARAMS& aParams ):
+ZONE_CREATE_HELPER::ZONE_CREATE_HELPER( DRAWING_TOOL& aTool, PARAMS& aParams ) :
         m_tool( aTool ),
         m_params( aParams ),
         m_parentView( *aTool.getView() )
@@ -55,17 +55,16 @@ ZONE_CREATE_HELPER::~ZONE_CREATE_HELPER()
 
 void ZONE_CREATE_HELPER::setUniquePriority( ZONE_SETTINGS& aZoneInfo )
 {
-    PCB_BASE_EDIT_FRAME*  frame = m_tool.getEditFrame<PCB_BASE_EDIT_FRAME>();
-    BOARD*                board = frame->GetBoard();
+    PCB_BASE_EDIT_FRAME* frame = m_tool.getEditFrame<PCB_BASE_EDIT_FRAME>();
+    BOARD*               board = frame->GetBoard();
 
     // By default, new zones get the first unused priority
     std::set<unsigned> priorities;
 
     for( ZONE* zone : board->Zones() )
     {
-        if( zone->GetTeardropAreaType() == TEARDROP_TYPE::TD_NONE
-                && ( zone->GetLayerSet() & LSET::AllCuMask() ).any()
-                && !zone->GetIsRuleArea() )
+        if( zone->GetTeardropAreaType() == TEARDROP_TYPE::TD_NONE && ( zone->GetLayerSet() & LSET::AllCuMask() ).any()
+            && !zone->GetIsRuleArea() )
         {
             priorities.insert( zone->GetAssignedPriority() );
         }
@@ -94,9 +93,9 @@ std::unique_ptr<ZONE> ZONE_CREATE_HELPER::createNewZone( bool aKeepout [[maybe_u
     std::set<int>         highlightedNets = board->GetHighLightNetCodes();
 
     // Get the current default settings for zones
-    ZONE_SETTINGS         zoneInfo = board->GetDesignSettings().GetDefaultZoneSettings();
-    zoneInfo.m_Layers.reset().set( m_params.m_layer );  // TODO(JE) multilayer defaults?
-    zoneInfo.m_LayerProperties.clear();                 // Do not copy over layer properties
+    ZONE_SETTINGS zoneInfo = board->GetDesignSettings().GetDefaultZoneSettings();
+    zoneInfo.m_Layers.reset().set( m_params.m_layer ); // TODO(JE) multilayer defaults?
+    zoneInfo.m_LayerProperties.clear();                // Do not copy over layer properties
     zoneInfo.m_Netcode = highlightedNets.empty() ? -1 : *highlightedNets.begin();
     zoneInfo.SetIsRuleArea( m_params.m_keepout );
 
@@ -106,7 +105,7 @@ std::unique_ptr<ZONE> ZONE_CREATE_HELPER::createNewZone( bool aKeepout [[maybe_u
     if( m_params.m_thieving )
     {
         zoneInfo.m_FillMode = ZONE_FILL_MODE::COPPER_THIEVING;
-        zoneInfo.m_Netcode  = 0;
+        zoneInfo.m_Netcode = 0;
         zoneInfo.SetPadConnection( ZONE_CONNECTION::NONE );
     }
 
@@ -192,7 +191,7 @@ std::unique_ptr<ZONE> ZONE_CREATE_HELPER::createZoneFromExisting( const ZONE& aS
 
 void ZONE_CREATE_HELPER::performZoneCutout( ZONE& aZone, const ZONE& aCutout )
 {
-    BOARD_COMMIT commit( &m_tool );
+    BOARD_COMMIT       commit( &m_tool );
     std::vector<ZONE*> newZones;
 
     // Clear the selection before removing the old zone
@@ -220,11 +219,11 @@ void ZONE_CREATE_HELPER::performZoneCutout( ZONE& aZone, const ZONE& aCutout )
         newZoneOutline->AddOutline( originalOutline.Outline( outline ) );
 
         // Add holes (if any) to the new zone outline:
-        for (int hole = 0; hole < originalOutline.HoleCount( outline ) ; hole++ )
+        for( int hole = 0; hole < originalOutline.HoleCount( outline ); hole++ )
             newZoneOutline->AddHole( originalOutline.CHole( outline, hole ) );
 
         ZONE* newZone = new ZONE( aZone );
-        newZone->SetOutline( newZoneOutline );  // zone takes ownership
+        newZone->SetOutline( newZoneOutline ); // zone takes ownership
         newZone->SetLocalFlags( 1 );
         newZone->HatchBorder();
         newZone->UnFill();
@@ -250,102 +249,101 @@ void ZONE_CREATE_HELPER::performZoneCutout( ZONE& aZone, const ZONE& aCutout )
 
 void ZONE_CREATE_HELPER::commitZone( std::unique_ptr<ZONE> aZone )
 {
-    switch ( m_params.m_mode )
+    switch( m_params.m_mode )
     {
-        case ZONE_MODE::CUTOUT:
-            // For cutouts, subtract from the source
-            performZoneCutout( *m_params.m_sourceZone, *aZone );
-            break;
+    case ZONE_MODE::CUTOUT:
+        // For cutouts, subtract from the source
+        performZoneCutout( *m_params.m_sourceZone, *aZone );
+        break;
 
-        case ZONE_MODE::ADD:
-        case ZONE_MODE::SIMILAR:
+    case ZONE_MODE::ADD:
+    case ZONE_MODE::SIMILAR:
+    {
+        BOARD_COMMIT commit( &m_tool );
+
+        aZone->HatchBorder();
+
+        if( m_params.m_isPour )
         {
-            BOARD_COMMIT commit( &m_tool );
-
-            aZone->HatchBorder();
-
-            if( m_params.m_isPour )
-            {
-                ZONE_SETTINGS settings;
-                settings << *aZone;
-                m_tool.m_lastPourSettings = settings;
-            }
-
-            commit.Add( aZone.get() );
-            commit.Push( m_params.m_isPour ? _( "Place Polygon Pour" ) : _( "Draw Zone" ) );
-
-            m_tool.GetManager()->RunAction<EDA_ITEM*>( ACTIONS::selectItem, aZone.release() );
-            break;
+            ZONE_SETTINGS settings;
+            settings << *aZone;
+            m_tool.m_lastPourSettings = settings;
         }
 
-        case ZONE_MODE::STITCH:
+        commit.Add( aZone.get() );
+        commit.Push( m_params.m_isPour ? _( "Place Polygon Pour" ) : _( "Draw Zone" ) );
+
+        m_tool.GetManager()->RunAction<EDA_ITEM*>( ACTIONS::selectItem, aZone.release() );
+        break;
+    }
+
+    case ZONE_MODE::STITCH:
+    {
+        BOARD*          board = m_tool.getModel<BOARD>();
+        GENERATOR_TOOL* generatorTool = m_tool.GetManager()->GetTool<GENERATOR_TOOL>();
+
+        // Build the stitcher detached from the board so the properties dialog can
+        // edit its settings before we commit it.  Parented to the board (without
+        // being added) so net lookups in the dialog work.
+        std::unique_ptr<PCB_VIA_STITCH> stitcher = std::make_unique<PCB_VIA_STITCH>();
+        stitcher->SetFlags( IS_NEW );
+        stitcher->SetParent( board );
+        stitcher->SetOutline( *aZone->Outline() );
+        stitcher->InitializeDefaults( board );
+
+        // Pop the properties dialog up-front so the user picks net / pitch / pattern
+        // before any vias materialize.  Cancel discards the whole creation.
+        PCB_BASE_EDIT_FRAME* editFrame = dynamic_cast<PCB_BASE_EDIT_FRAME*>( m_tool.GetManager()->GetToolHolder() );
+
+        if( editFrame )
         {
-            BOARD*          board = m_tool.getModel<BOARD>();
-            GENERATOR_TOOL* generatorTool = m_tool.GetManager()->GetTool<GENERATOR_TOOL>();
+            DIALOG_VIA_STITCH_PROPERTIES dlg( editFrame, stitcher.get() );
 
-            // Build the stitcher detached from the board so the properties dialog can
-            // edit its settings before we commit it.  Parented to the board (without
-            // being added) so net lookups in the dialog work.
-            std::unique_ptr<PCB_VIA_STITCH> stitcher = std::make_unique<PCB_VIA_STITCH>();
-            stitcher->SetFlags( IS_NEW );
-            stitcher->SetParent( board );
-            stitcher->SetOutline( *aZone->Outline() );
-            stitcher->InitializeDefaults( board );
-
-            // Pop the properties dialog up-front so the user picks net / pitch / pattern
-            // before any vias materialize.  Cancel discards the whole creation.
-            PCB_BASE_EDIT_FRAME* editFrame = dynamic_cast<PCB_BASE_EDIT_FRAME*>( m_tool.GetManager()->GetToolHolder() );
-
-            if( editFrame )
-            {
-                DIALOG_VIA_STITCH_PROPERTIES dlg( editFrame, stitcher.get() );
-
-                if( dlg.ShowModal() != wxID_OK )
-                    break;
-            }
-
-            BOARD_COMMIT    commit( &m_tool );
-            PCB_VIA_STITCH* released = stitcher.release();
-
-            released->EditStart( generatorTool, board, &commit );
-            released->Update( generatorTool, board, &commit );
-            released->EditFinish( generatorTool, board, &commit );
-
-            commit.Push( _( "Create Via Stitch" ) );
-
-            m_tool.GetManager()->RunAction<EDA_ITEM*>( PCB_ACTIONS::selectItem, released );
-            break;
+            if( dlg.ShowModal() != wxID_OK )
+                break;
         }
 
-        case ZONE_MODE::GRAPHIC_POLYGON:
+        BOARD_COMMIT    commit( &m_tool );
+        PCB_VIA_STITCH* released = stitcher.release();
+
+        released->EditStart( generatorTool, board, &commit );
+        released->Update( generatorTool, board, &commit );
+        released->EditFinish( generatorTool, board, &commit );
+
+        commit.Push( _( "Create Via Stitch" ) );
+
+        m_tool.GetManager()->RunAction<EDA_ITEM*>( PCB_ACTIONS::selectItem, released );
+        break;
+    }
+
+    case ZONE_MODE::GRAPHIC_POLYGON:
+    {
+        BOARD_COMMIT commit( &m_tool );
+        BOARD*       board = m_tool.getModel<BOARD>();
+        PCB_LAYER_ID layer = m_params.m_layer;
+        PCB_SHAPE*   poly = new PCB_SHAPE( m_tool.m_frame->GetModel() );
+
+        poly->SetShape( SHAPE_T::POLY );
+        poly->SetFilled( layer != Edge_Cuts && layer != F_CrtYd && layer != B_CrtYd );
+
+        poly->SetStroke( STROKE_PARAMS( board->GetDesignSettings().GetLineThickness( layer ), LINE_STYLE::SOLID ) );
+        poly->SetLayer( layer );
+        poly->SetPolyShape( *aZone->Outline() );
+
+        if( m_params.m_replaceBoardShape )
         {
-            BOARD_COMMIT  commit( &m_tool );
-            BOARD*        board = m_tool.getModel<BOARD>();
-            PCB_LAYER_ID  layer = m_params.m_layer;
-            PCB_SHAPE*    poly = new PCB_SHAPE( m_tool.m_frame->GetModel() );
-
-            poly->SetShape( SHAPE_T::POLY );
-            poly->SetFilled( layer != Edge_Cuts && layer != F_CrtYd && layer != B_CrtYd );
-
-            poly->SetStroke( STROKE_PARAMS( board->GetDesignSettings().GetLineThickness( layer ),
-                                            LINE_STYLE::SOLID ) );
-            poly->SetLayer( layer );
-            poly->SetPolyShape( *aZone->Outline() );
-
-            if( m_params.m_replaceBoardShape )
-            {
-                RedefineBoardShape( *board, poly, commit );
-                commit.Push( _( "Redefine Board Shape" ) );
-            }
-            else
-            {
-                commit.Add( poly );
-                commit.Push( _( "Draw Polygon" ) );
-            }
-
-            m_tool.GetManager()->RunAction<EDA_ITEM*>( ACTIONS::selectItem, poly );
-            break;
+            RedefineBoardShape( *board, poly, commit );
+            commit.Push( _( "Redefine Board Shape" ) );
         }
+        else
+        {
+            commit.Add( poly );
+            commit.Push( _( "Draw Polygon" ) );
+        }
+
+        m_tool.GetManager()->RunAction<EDA_ITEM*>( ACTIONS::selectItem, poly );
+        break;
+    }
     }
 }
 
@@ -394,8 +392,7 @@ void ZONE_CREATE_HELPER::OnGeometryChange( const POLYGON_GEOM_MANAGER& aMgr )
     }
 
     // send the points to the preview item
-    m_previewItem.SetPoints( aMgr.GetLockedInPoints(), aMgr.GetLeaderLinePoints(),
-                             aMgr.GetLoopLinePoints() );
+    m_previewItem.SetPoints( aMgr.GetLockedInPoints(), aMgr.GetLeaderLinePoints(), aMgr.GetLoopLinePoints() );
     m_parentView.Update( &m_previewItem, KIGFX::GEOMETRY );
 }
 

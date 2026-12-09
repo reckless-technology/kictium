@@ -125,8 +125,7 @@ BOOST_FIXTURE_TEST_CASE( LabelNetToBusConnectivity, LABEL_BUS_CONNECTIVITY_FIXTU
     busConn = busWire->Connection( &path );
     BOOST_REQUIRE( busConn != nullptr );
     BOOST_CHECK( busConn->IsBus() );
-    BOOST_CHECK_MESSAGE( !busConn->Members().empty(),
-                         "Bus wire should have members after label changed to bus name" );
+    BOOST_CHECK_MESSAGE( !busConn->Members().empty(), "Bus wire should have members after label changed to bus name" );
 
     // Verify the correct number of members (test[0..7] = 8 members)
     if( !busConn->Members().empty() )
@@ -161,8 +160,7 @@ BOOST_FIXTURE_TEST_CASE( BusLabelFullRecalculation, LABEL_BUS_CONNECTIVITY_FIXTU
     SCH_CONNECTION* busConn = busWire->Connection( &path );
     BOOST_REQUIRE( busConn != nullptr );
     BOOST_CHECK( busConn->IsBus() );
-    BOOST_CHECK_MESSAGE( !busConn->Members().empty(),
-                         "Bus wire should have members from bus label" );
+    BOOST_CHECK_MESSAGE( !busConn->Members().empty(), "Bus wire should have members from bus label" );
 
     // Verify the correct number of members (DATA[0..3] = 4 members)
     if( !busConn->Members().empty() )
@@ -184,8 +182,8 @@ BOOST_FIXTURE_TEST_CASE( SheetPinBusConnectionSurvivesMove, LABEL_BUS_CONNECTIVI
     const int      sheetLeft = 10000000;
 
     SCH_SCREEN* childScreen = new SCH_SCREEN( m_schematic.get() );
-    SCH_SHEET*  childSheet = new SCH_SHEET( m_schematic.get(), VECTOR2I( sheetLeft, 0 ),
-                                            VECTOR2I( 20000000, 20000000 ) );
+    SCH_SHEET*  childSheet =
+            new SCH_SHEET( m_schematic.get(), VECTOR2I( sheetLeft, 0 ), VECTOR2I( 20000000, 20000000 ) );
 
     childScreen->SetFileName( wxT( "child.kicad_sch" ) );
     childSheet->SetScreen( childScreen );
@@ -229,8 +227,7 @@ BOOST_FIXTURE_TEST_CASE( SheetPinBusConnectionSurvivesMove, LABEL_BUS_CONNECTIVI
 
     // SCH_PAINTER ignores the resolved connection while this flag is set, which is what drops
     // the bus colour
-    BOOST_CHECK_MESSAGE( !pin->IsConnectivityDirty(),
-                         "Sheet pin connectivity still dirty after recalculation" );
+    BOOST_CHECK_MESSAGE( !pin->IsConnectivityDirty(), "Sheet pin connectivity still dirty after recalculation" );
 
     pinConn = pin->Connection( &rootPath );
 
@@ -242,7 +239,7 @@ BOOST_FIXTURE_TEST_CASE( SheetPinBusConnectionSurvivesMove, LABEL_BUS_CONNECTIVI
 // A superset bus label drives even when the subset's name sorts first
 BOOST_FIXTURE_TEST_CASE( BusSupersetLabelDrives, LABEL_BUS_CONNECTIVITY_FIXTURE )
 {
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    auto&            enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
     SCOPED_SET_RESET restore( enabled, true );
 
     SCH_LINE* busWire = new SCH_LINE( VECTOR2I( 0, 0 ), LAYER_BUS );

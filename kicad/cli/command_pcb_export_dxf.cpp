@@ -48,9 +48,7 @@ CLI::PCB_EXPORT_DXF_COMMAND::PCB_EXPORT_DXF_COMMAND() :
             .help( UTF8STDSTR( _( "Exclude the reference designator text" ) ) )
             .flag();
 
-    m_argParser.add_argument( "--ev", ARG_EXCLUDE_VALUE )
-            .help( UTF8STDSTR( _( "Exclude the value text" ) ) )
-            .flag();
+    m_argParser.add_argument( "--ev", ARG_EXCLUDE_VALUE ).help( UTF8STDSTR( _( "Exclude the value text" ) ) ).flag();
 
     m_argParser.add_argument( "--sp", ARG_SKETCH_PADS_ON_FAB_LAYERS )
             .help( UTF8STDSTR( _( ARG_SKETCH_PADS_ON_FAB_LAYERS_DESC ) ) )
@@ -99,10 +97,9 @@ CLI::PCB_EXPORT_DXF_COMMAND::PCB_EXPORT_DXF_COMMAND() :
             .default_value( 2 );
 
     m_argParser.add_argument( ARG_MODE_SINGLE )
-            .help( UTF8STDSTR(
-                    _( "Generates a single file with the output arg path acting as the complete "
-                       "directory and filename path. COMMON_LAYER_LIST does not function in this "
-                       "mode. Instead LAYER_LIST controls all layers plotted." ) ) )
+            .help( UTF8STDSTR( _( "Generates a single file with the output arg path acting as the complete "
+                                  "directory and filename path. COMMON_LAYER_LIST does not function in this "
+                                  "mode. Instead LAYER_LIST controls all layers plotted." ) ) )
             .flag();
 
     m_argParser.add_argument( ARG_MODE_MULTI )
@@ -117,9 +114,7 @@ CLI::PCB_EXPORT_DXF_COMMAND::PCB_EXPORT_DXF_COMMAND() :
             .default_value( 1.0 )
             .metavar( "SCALE" );
 
-    m_argParser.add_argument( ARG_CHECK_ZONES )
-            .help( UTF8STDSTR( _( ARG_CHECK_ZONES_DESC ) ) )
-            .flag();
+    m_argParser.add_argument( ARG_CHECK_ZONES ).help( UTF8STDSTR( _( ARG_CHECK_ZONES_DESC ) ) ).flag();
 
     addVariantsArg();
 }
@@ -190,8 +185,7 @@ int CLI::PCB_EXPORT_DXF_COMMAND::doPerform( KIWAY& aKiway )
                    _( "This command has deprecated behavior as of KiCad 9.0, the default behavior "
                       "of this command will change in a future release." ) );
 
-        wxFprintf( stdout, wxT( "\033[33;1m%s\033[0m\n" ),
-                   _( "The new behavior will match --mode-multi" ) );
+        wxFprintf( stdout, wxT( "\033[33;1m%s\033[0m\n" ), _( "The new behavior will match --mode-multi" ) );
     }
 
     return aKiway.ProcessJob( KIWAY::FACE_PCB, dxfJob.get() );

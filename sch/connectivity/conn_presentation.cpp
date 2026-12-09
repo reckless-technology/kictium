@@ -32,12 +32,13 @@
 #include <string_utils.h>
 #include <widgets/msgpanel.h>
 
-std::optional<wxString> SCH_CONNECTIVITY::AppendConnectionInfo(
-        const SCH_ITEM& aItem, std::vector<MSG_PANEL_ITEM>& aList, const SCH_SHEET_PATH* aPath )
+std::optional<wxString> SCH_CONNECTIVITY::AppendConnectionInfo( const SCH_ITEM&              aItem,
+                                                                std::vector<MSG_PANEL_ITEM>& aList,
+                                                                const SCH_SHEET_PATH*        aPath )
 {
     wxASSERT( wxThread::IsMain() );
     wxString name;
-    bool isBus;
+    bool     isBus;
 
     if( ADVANCED_CFG::GetCfg().m_ConnectivityEngine )
     {
@@ -47,7 +48,7 @@ std::optional<wxString> SCH_CONNECTIVITY::AppendConnectionInfo(
             return std::nullopt;
 
         const SCH_SHEET_PATH& path = aPath ? *aPath : schematic->CurrentSheet();
-        const auto connection = schematic->Connectivity().Connection( aItem.m_Uuid, path.PathRef() );
+        const auto            connection = schematic->Connectivity().Connection( aItem.m_Uuid, path.PathRef() );
 
         if( !connection )
             return std::nullopt;
@@ -71,7 +72,7 @@ std::optional<wxString> SCH_CONNECTIVITY::AppendConnectionInfo(
             }
             else
             {
-                wxString group;
+                wxString              group;
                 std::vector<wxString> members;
 
                 if( NET_SETTINGS::ParseBusGroup( localName, &group, &members ) )
@@ -85,14 +86,14 @@ std::optional<wxString> SCH_CONNECTIVITY::AppendConnectionInfo(
             }
         }
 
-#if defined(DEBUG)
+#if defined( DEBUG )
         aList.emplace_back( "Subgraph Code", wxString::Format( "%u", connection->SubgraphCode() ) );
 
         if( SCH_ITEM* driver = connection->Driver() )
         {
             UNITS_PROVIDER units( schIUScale, EDA_UNITS::MM );
-            aList.emplace_back( "Connection Source", wxString::Format( "%s at %p",
-                                driver->GetItemDescription( &units, false ), driver ) );
+            aList.emplace_back( "Connection Source",
+                                wxString::Format( "%s at %p", driver->GetItemDescription( &units, false ), driver ) );
         }
 #endif
     }

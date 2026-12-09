@@ -23,16 +23,16 @@
  * @brief Trigonometric and geometric basic functions.
  */
 
-#include <algorithm>        // for std::clamp
-#include <limits>           // for numeric_limits
+#include <algorithm> // for std::clamp
+#include <limits>    // for numeric_limits
 #include <cmath>
-#include <cstdlib>         // for abs
-#include <type_traits>      // for swap
+#include <cstdlib>     // for abs
+#include <type_traits> // for swap
 
 #include <geometry/seg.h>
 #include <math/util.h>
 #include <math/wide_int.h>
-#include <math/vector2d.h>  // for VECTOR2I
+#include <math/vector2d.h> // for VECTOR2I
 #include <trigo.h>
 
 
@@ -63,50 +63,47 @@ see https://web.archive.org/web/20171223103555/http://mathforum.org/library/drma
 //#define USE_ALTERNATE_CENTER_ALGO
 
 #ifdef USE_ALTERNATE_CENTER_ALGO
-bool CircleCenterFrom3Points( const VECTOR2D& p1, const VECTOR2D& p2,  const VECTOR2D& p3, VECTOR2D* aCenter )
+bool CircleCenterFrom3Points( const VECTOR2D& p1, const VECTOR2D& p2, const VECTOR2D& p3, VECTOR2D* aCenter )
 {
     // Move coordinate origin to p2, to simplify calculations
     VECTOR2D b = p1 - p2;
     VECTOR2D d = p3 - p2;
-    double bc = ( b.x*b.x + b.y*b.y ) / 2.0;
-    double cd = ( -d.x*d.x - d.y*d.y ) / 2.0;
-    double det = -b.x*d.y + d.x*b.y;
+    double   bc = ( b.x * b.x + b.y * b.y ) / 2.0;
+    double   cd = ( -d.x * d.x - d.y * d.y ) / 2.0;
+    double   det = -b.x * d.y + d.x * b.y;
 
-    if( fabs(det) < 1.0e-6 )     // arbitrary limit to avoid divide by 0
+    if( fabs( det ) < 1.0e-6 ) // arbitrary limit to avoid divide by 0
         return false;
 
-    det = 1/det;
-    aCenter->x = ( -bc*d.y - cd*b.y ) * det;
-    aCenter->y = ( b.x*cd + d.x*bc ) * det;
+    det = 1 / det;
+    aCenter->x = ( -bc * d.y - cd * b.y ) * det;
+    aCenter->y = ( b.x * cd + d.x * bc ) * det;
     *aCenter += p2;
 
     return true;
 }
 #endif
 
-bool IsPointOnSegment( const VECTOR2I& aSegStart, const VECTOR2I& aSegEnd,
-                       const VECTOR2I& aTestPoint )
+bool IsPointOnSegment( const VECTOR2I& aSegStart, const VECTOR2I& aSegEnd, const VECTOR2I& aTestPoint )
 {
     VECTOR2I vectSeg = aSegEnd - aSegStart;      // Vector from S1 to S2
     VECTOR2I vectPoint = aTestPoint - aSegStart; // Vector from S1 to P
 
     // Use long long here to avoid overflow in calculations
     if( (long long) vectSeg.x * vectPoint.y - (long long) vectSeg.y * vectPoint.x )
-        return false;         /* Cross product non-zero, vectors not parallel */
+        return false; /* Cross product non-zero, vectors not parallel */
 
-    if( ( (long long) vectSeg.x * vectPoint.x + (long long) vectSeg.y * vectPoint.y ) <
-        ( (long long) vectPoint.x * vectPoint.x + (long long) vectPoint.y * vectPoint.y ) )
-        return false;          /* Point not on segment */
+    if( ( (long long) vectSeg.x * vectPoint.x + (long long) vectSeg.y * vectPoint.y )
+        < ( (long long) vectPoint.x * vectPoint.x + (long long) vectPoint.y * vectPoint.y ) )
+        return false; /* Point not on segment */
 
     return true;
 }
 
 
-bool SegmentIntersectsSegment( const VECTOR2I& a_p1_l1, const VECTOR2I& a_p2_l1,
-                               const VECTOR2I& a_p1_l2, const VECTOR2I& a_p2_l2,
-                               VECTOR2I* aIntersectionPoint )
+bool SegmentIntersectsSegment( const VECTOR2I& a_p1_l1, const VECTOR2I& a_p2_l1, const VECTOR2I& a_p1_l2,
+                               const VECTOR2I& a_p2_l2, VECTOR2I* aIntersectionPoint )
 {
-
     // We are forced to use 64bit ints because the internal units can overflow 32bit ints when
     // multiplied with each other, the alternative would be to scale the units down (i.e. divide
     // by a fixed number).
@@ -119,14 +116,14 @@ bool SegmentIntersectsSegment( const VECTOR2I& a_p1_l1, const VECTOR2I& a_p2_l1,
     // y_k(u_k) = u_k * dY_k + y_k(0)
     // with  0 <= u_k <= 1 and k = [ a, b ]
 
-    dX_a  = int64_t{ a_p2_l1.x } - a_p1_l1.x;
-    dY_a  = int64_t{ a_p2_l1.y } - a_p1_l1.y;
-    dX_b  = int64_t{ a_p2_l2.x } - a_p1_l2.x;
-    dY_b  = int64_t{ a_p2_l2.y } - a_p1_l2.y;
+    dX_a = int64_t{ a_p2_l1.x } - a_p1_l1.x;
+    dY_a = int64_t{ a_p2_l1.y } - a_p1_l1.y;
+    dX_b = int64_t{ a_p2_l2.x } - a_p1_l2.x;
+    dY_b = int64_t{ a_p2_l2.y } - a_p1_l2.y;
     dX_ab = int64_t{ a_p1_l2.x } - a_p1_l1.x;
     dY_ab = int64_t{ a_p1_l2.y } - a_p1_l1.y;
 
-    den   = dY_a  * dX_b - dY_b * dX_a ;
+    den = dY_a * dX_b - dY_b * dX_a;
 
     // Check if lines are parallel.
     if( den == 0 )
@@ -139,13 +136,13 @@ bool SegmentIntersectsSegment( const VECTOR2I& a_p1_l1, const VECTOR2I& a_p2_l1,
     if( aIntersectionPoint )
     {
         *aIntersectionPoint = a_p1_l1;
-        aIntersectionPoint->x += KiROUND( dX_a * ( double )num_a / ( double )den );
-        aIntersectionPoint->y += KiROUND( dY_a * ( double )num_b / ( double )den );
+        aIntersectionPoint->x += KiROUND( dX_a * (double) num_a / (double) den );
+        aIntersectionPoint->y += KiROUND( dY_a * (double) num_b / (double) den );
     }
 
     if( den < 0 )
     {
-        den   = -den;
+        den = -den;
         num_a = -num_a;
         num_b = -num_b;
     }
@@ -170,13 +167,12 @@ bool SegmentIntersectsSegment( const VECTOR2I& a_p1_l1, const VECTOR2I& a_p2_l1,
 }
 
 
-bool TestSegmentHit( const VECTOR2I& aRefPoint, const VECTOR2I& aStart, const VECTOR2I& aEnd,
-                     int aDist )
+bool TestSegmentHit( const VECTOR2I& aRefPoint, const VECTOR2I& aStart, const VECTOR2I& aEnd, int aDist )
 {
-    int xmin = aStart.x;
-    int xmax = aEnd.x;
-    int ymin = aStart.y;
-    int ymax = aEnd.y;
+    int      xmin = aStart.x;
+    int      xmax = aEnd.x;
+    int      ymin = aStart.y;
+    int      ymax = aEnd.y;
     VECTOR2I delta = aStart - aRefPoint;
 
     if( xmax < xmin )
@@ -204,8 +200,7 @@ bool TestSegmentHit( const VECTOR2I& aRefPoint, const VECTOR2I& aStart, const VE
 }
 
 
-const VECTOR2I CalcArcMid( const VECTOR2I& aStart, const VECTOR2I& aEnd, const VECTOR2I& aCenter,
-                           bool aMinArcAngle )
+const VECTOR2I CalcArcMid( const VECTOR2I& aStart, const VECTOR2I& aEnd, const VECTOR2I& aCenter, bool aMinArcAngle )
 {
     VECTOR2I startVector = aStart - aCenter;
     VECTOR2I endVector = aEnd - aCenter;
@@ -236,15 +231,15 @@ void RotatePoint( int* pX, int* pY, const EDA_ANGLE& aAngle )
     {
         pt = VECTOR2I( *pX, *pY );
     }
-    else if( angle == ANGLE_90 )          /* sin = 1, cos = 0 */
+    else if( angle == ANGLE_90 ) /* sin = 1, cos = 0 */
     {
         pt = VECTOR2I( *pY, -*pX );
     }
-    else if( angle == ANGLE_180 )    /* sin = 0, cos = -1 */
+    else if( angle == ANGLE_180 ) /* sin = 0, cos = -1 */
     {
         pt = VECTOR2I( -*pX, -*pY );
     }
-    else if( angle == ANGLE_270 )    /* sin = -1, cos = 0 */
+    else if( angle == ANGLE_270 ) /* sin = -1, cos = 0 */
     {
         pt = VECTOR2I( -*pY, *pX );
     }
@@ -302,15 +297,15 @@ void RotatePoint( double* pX, double* pY, const EDA_ANGLE& aAngle )
     {
         pt = VECTOR2D( *pX, *pY );
     }
-    else if( angle == ANGLE_90 )          /* sin = 1, cos = 0 */
+    else if( angle == ANGLE_90 ) /* sin = 1, cos = 0 */
     {
         pt = VECTOR2D( *pY, -*pX );
     }
-    else if( angle == ANGLE_180 )    /* sin = 0, cos = -1 */
+    else if( angle == ANGLE_180 ) /* sin = 0, cos = -1 */
     {
         pt = VECTOR2D( -*pX, -*pY );
     }
-    else if( angle == ANGLE_270 )    /* sin = -1, cos = 0 */
+    else if( angle == ANGLE_270 ) /* sin = -1, cos = 0 */
     {
         pt = VECTOR2D( -*pY, *pX );
     }
@@ -328,8 +323,7 @@ void RotatePoint( double* pX, double* pY, const EDA_ANGLE& aAngle )
 }
 
 
-const VECTOR2D CalcArcCenter( const VECTOR2D& aStart, const VECTOR2D& aEnd,
-                              const EDA_ANGLE& aAngle )
+const VECTOR2D CalcArcCenter( const VECTOR2D& aStart, const VECTOR2D& aEnd, const EDA_ANGLE& aAngle )
 {
     EDA_ANGLE angle( aAngle );
     VECTOR2D  start = aStart;
@@ -360,8 +354,8 @@ const VECTOR2D CalcArcCenter( const VECTOR2D& aStart, const VECTOR2D& aEnd,
     if( !std::isfinite( d ) )
         d = 0.0;
 
-    VECTOR2D vec2 = VECTOR2D(end - start).Resize( d );
-    VECTOR2D vc = VECTOR2D(end - start).Resize( chord / 2 );
+    VECTOR2D vec2 = VECTOR2D( end - start ).Resize( d );
+    VECTOR2D vc = VECTOR2D( end - start ).Resize( chord / 2 );
 
     RotatePoint( vec2, -ANGLE_90 );
 
@@ -378,7 +372,7 @@ constexpr double kClusterExtent = 5.0;
 // A pair separated by more than integer rounding is a real, if small, arc.  This is not the
 // cluster extent above: three points inside a 5 IU box are all noise, but two points 4 IU
 // apart with a distant third still span a healthy triangle
-constexpr double kCoincidentRadius        = 2.0;
+constexpr double kCoincidentRadius = 2.0;
 constexpr double kCoincidentRadiusSquared = kCoincidentRadius * kCoincidentRadius;
 
 // Radius agreement required of a snapped center, in IU
@@ -395,8 +389,7 @@ constexpr double kMinArcCenter = std::numeric_limits<int>::min() + 100.0;
 constexpr double kMaxArcCenter = std::numeric_limits<int>::max() - 100.0;
 
 
-bool degenerateArcCenter( const VECTOR2D& aStart, const VECTOR2D& aMid, const VECTOR2D& aEnd,
-                          VECTOR2D& aCenter )
+bool degenerateArcCenter( const VECTOR2D& aStart, const VECTOR2D& aMid, const VECTOR2D& aEnd, VECTOR2D& aCenter )
 {
     auto [minX, maxX] = std::minmax( { aStart.x, aMid.x, aEnd.x } );
     auto [minY, maxY] = std::minmax( { aStart.y, aMid.y, aEnd.y } );
@@ -408,9 +401,9 @@ bool degenerateArcCenter( const VECTOR2D& aStart, const VECTOR2D& aMid, const VE
     }
 
     auto coincident = []( const VECTOR2D& a, const VECTOR2D& b )
-                      {
-                          return ( a - b ).SquaredEuclideanNorm() < kCoincidentRadiusSquared;
-                      };
+    {
+        return ( a - b ).SquaredEuclideanNorm() < kCoincidentRadiusSquared;
+    };
 
     // Two distinct points fall back to the chord midpoint, same as the diameter-arc paths below
     if( coincident( aStart, aMid ) || coincident( aMid, aEnd ) )
@@ -450,26 +443,24 @@ double det2( double a, double b, double c, double d )
 
 
 // Prefer a nice 100 nm or 10 nm center when it still lies on the circle to within a nanometer
-VECTOR2D snapArcCenter( const VECTOR2D& aCenter, const VECTOR2D& aStart, const VECTOR2D& aMid,
-                        const VECTOR2D& aEnd )
+VECTOR2D snapArcCenter( const VECTOR2D& aCenter, const VECTOR2D& aStart, const VECTOR2D& aMid, const VECTOR2D& aEnd )
 {
     if( !( std::abs( aCenter.x ) < kMaxExactInteger ) || !( std::abs( aCenter.y ) < kMaxExactInteger ) )
         return aCenter;
 
     auto radiiAgree = [&]( const VECTOR2D& aCandidate )
-                      {
-                          double rs = ( aCandidate - aStart ).EuclideanNorm();
-                          double rm = ( aCandidate - aMid ).EuclideanNorm();
-                          double re = ( aCandidate - aEnd ).EuclideanNorm();
-                          auto [minR, maxR] = std::minmax( { rs, rm, re } );
+    {
+        double rs = ( aCandidate - aStart ).EuclideanNorm();
+        double rm = ( aCandidate - aMid ).EuclideanNorm();
+        double re = ( aCandidate - aEnd ).EuclideanNorm();
+        auto [minR, maxR] = std::minmax( { rs, rm, re } );
 
-                          return maxR - minR <= kSnapRadiusTolerance;
-                      };
+        return maxR - minR <= kSnapRadiusTolerance;
+    };
 
     for( double grid : { 100.0, 10.0 } )
     {
-        VECTOR2D candidate( std::floor( aCenter.x / grid + 0.5 ) * grid,
-                            std::floor( aCenter.y / grid + 0.5 ) * grid );
+        VECTOR2D candidate( std::floor( aCenter.x / grid + 0.5 ) * grid, std::floor( aCenter.y / grid + 0.5 ) * grid );
 
         if( radiiAgree( candidate ) )
             return candidate;

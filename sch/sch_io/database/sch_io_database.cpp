@@ -74,8 +74,7 @@ SCH_IO_DATABASE::~SCH_IO_DATABASE()
 }
 
 
-void SCH_IO_DATABASE::EnumerateSymbolLib( wxArrayString&    aSymbolNameList,
-                                          const wxString&   aLibraryPath,
+void SCH_IO_DATABASE::EnumerateSymbolLib( wxArrayString& aSymbolNameList, const wxString& aLibraryPath,
                                           const std::map<std::string, UTF8>* aProperties )
 {
     std::vector<LIB_SYMBOL*> symbols;
@@ -108,9 +107,8 @@ void SCH_IO_DATABASE::ResumeLoad() noexcept
 }
 
 
-void SCH_IO_DATABASE::EnumerateSymbolLib( std::vector<LIB_SYMBOL*>& aSymbolList,
-                                          const wxString&           aLibraryPath,
-                                          const std::map<std::string, UTF8>*         aProperties )
+void SCH_IO_DATABASE::EnumerateSymbolLib( std::vector<LIB_SYMBOL*>& aSymbolList, const wxString& aLibraryPath,
+                                          const std::map<std::string, UTF8>* aProperties )
 {
     wxCHECK_RET( m_adapter, "Database plugin missing library manager adapter handle!" );
     ensureSettings( aLibraryPath );
@@ -130,7 +128,7 @@ void SCH_IO_DATABASE::EnumerateSymbolLib( std::vector<LIB_SYMBOL*>& aSymbolList,
 }
 
 
-void SCH_IO_DATABASE::CheckLibrary( const wxString& aLibraryPath,
+void SCH_IO_DATABASE::CheckLibrary( const wxString&                    aLibraryPath,
                                     const std::map<std::string, UTF8>* aProperties [[maybe_unused]] )
 {
     ensureSettings( aLibraryPath );
@@ -138,8 +136,7 @@ void SCH_IO_DATABASE::CheckLibrary( const wxString& aLibraryPath,
 }
 
 
-LIB_SYMBOL* SCH_IO_DATABASE::LoadSymbol( const wxString&   aLibraryPath,
-                                         const wxString&   aAliasName,
+LIB_SYMBOL* SCH_IO_DATABASE::LoadSymbol( const wxString& aLibraryPath, const wxString& aAliasName,
                                          const std::map<std::string, UTF8>* aProperties [[maybe_unused]] )
 {
     wxCHECK_MSG( m_adapter, nullptr, "Database plugin missing library manager adapter handle!" );
@@ -200,20 +197,20 @@ LIB_SYMBOL* SCH_IO_DATABASE::LoadSymbol( const wxString&   aLibraryPath,
     }
 
     const DATABASE_LIB_TABLE* foundTable = nullptr;
-    DATABASE_CONNECTION::ROW result;
+    DATABASE_CONNECTION::ROW  result;
 
     for( const DATABASE_LIB_TABLE* table : tablesToTry )
     {
         if( conn->SelectOne( table->table, std::make_pair( table->key_col, symbolName ), result ) )
         {
             foundTable = table;
-            wxLogTrace( traceDatabase, wxT( "LoadSymbol: SelectOne (%s, %s) found in %s" ),
-                        table->key_col, symbolName, table->table );
+            wxLogTrace( traceDatabase, wxT( "LoadSymbol: SelectOne (%s, %s) found in %s" ), table->key_col, symbolName,
+                        table->table );
         }
         else
         {
-            wxLogTrace( traceDatabase, wxT( "LoadSymbol: SelectOne (%s, %s) failed for table %s" ),
-                        table->key_col, symbolName, table->table );
+            wxLogTrace( traceDatabase, wxT( "LoadSymbol: SelectOne (%s, %s) failed for table %s" ), table->key_col,
+                        symbolName, table->table );
         }
     }
 
@@ -391,7 +388,7 @@ SCH_IO_DATABASE::BuildPreviewSymbols( SYMBOL_LIBRARY_ADAPTER* aLibs, const DATAB
     preview.m_previewIssues = aIssues;
     preview.m_previewMode = true;
 
-    std::vector<std::unique_ptr<LIB_SYMBOL>> symbols;
+    std::vector<std::unique_ptr<LIB_SYMBOL>>           symbols;
     std::map<wxString, std::pair<size_t, std::string>> listed;
 
     for( const DATABASE_CONNECTION::ROW& row : aRows )
@@ -457,9 +454,9 @@ void SCH_IO_DATABASE::reportIssue( PREVIEW_ISSUE::FIELD aField, const wxString& 
 }
 
 
-bool SCH_IO_DATABASE::materializeCache( const TABLE_RESULT_LIST& aTableResults,
-        std::map<wxString, std::unique_ptr<LIB_SYMBOL>>& aSymbolCache,
-        std::map<wxString, std::pair<std::string, std::string>>& aSanitizedNameMap )
+bool SCH_IO_DATABASE::materializeCache( const TABLE_RESULT_LIST&                                 aTableResults,
+                                        std::map<wxString, std::unique_ptr<LIB_SYMBOL>>&         aSymbolCache,
+                                        std::map<wxString, std::pair<std::string, std::string>>& aSanitizedNameMap )
 {
     for( const auto& [table, results] : aTableResults )
     {
@@ -563,7 +560,7 @@ void SCH_IO_DATABASE::cacheLib( const std::shared_ptr<DATABASE_CONNECTION>& aCon
         }
     }
 
-    std::map<wxString, std::unique_ptr<LIB_SYMBOL>> newSymbolCache;
+    std::map<wxString, std::unique_ptr<LIB_SYMBOL>>         newSymbolCache;
     std::map<wxString, std::pair<std::string, std::string>> newSanitizedNameMap;
 
     materializeCache( tableResults, newSymbolCache, newSanitizedNameMap );
@@ -1186,16 +1183,16 @@ std::optional<bool> SCH_IO_DATABASE::boolFromAny( const std::any& aVal )
 }
 
 
-std::unique_ptr<LIB_SYMBOL>  SCH_IO_DATABASE::loadSymbolFromRow( const wxString& aSymbolName,
-                                                const DATABASE_LIB_TABLE& aTable,
-                                                const DATABASE_CONNECTION::ROW& aRow )
+std::unique_ptr<LIB_SYMBOL> SCH_IO_DATABASE::loadSymbolFromRow( const wxString&                 aSymbolName,
+                                                                const DATABASE_LIB_TABLE&       aTable,
+                                                                const DATABASE_CONNECTION::ROW& aRow )
 {
     std::unique_ptr<LIB_SYMBOL> symbol = nullptr;
 
     if( aRow.contains( aTable.symbols_col ) )
     {
-        std::string symbols = std::any_cast<std::string>( aRow.at( aTable.symbols_col ) );
-        wxString    symbolsStr = wxString( symbols.c_str(), wxConvUTF8 );
+        std::string       symbols = std::any_cast<std::string>( aRow.at( aTable.symbols_col ) );
+        wxString          symbolsStr = wxString( symbols.c_str(), wxConvUTF8 );
         wxStringTokenizer tokenizer( symbolsStr, ";\t\r\n", wxTOKEN_STRTOK );
 
         std::vector<LIB_ID> symbolIds;
@@ -1231,8 +1228,9 @@ std::unique_ptr<LIB_SYMBOL>  SCH_IO_DATABASE::loadSymbolFromRow( const wxString&
 
             if( !s_inProgressLoads.insert( symbolIdStr ).second )
             {
-                wxLogTrace( traceDatabase, wxT( "loadSymbolFromRow: cycle detected resolving '%s' "
-                                                "(row '%s' in table '%s'); skipping recursive load" ),
+                wxLogTrace( traceDatabase,
+                            wxT( "loadSymbolFromRow: cycle detected resolving '%s' "
+                                 "(row '%s' in table '%s'); skipping recursive load" ),
                             symbolIdStr, aSymbolName, aTable.name );
                 continue;
             }
@@ -1301,8 +1299,8 @@ std::unique_ptr<LIB_SYMBOL>  SCH_IO_DATABASE::loadSymbolFromRow( const wxString&
             }
 
             std::vector<wxString> bodyStyleNames;
-            std::vector<int> sourceBodyStyleCounts;
-            std::vector<int> compositeBodyStyleBase;
+            std::vector<int>      sourceBodyStyleCounts;
+            std::vector<int>      compositeBodyStyleBase;
 
             int nextBodyStyle = 1;
 
@@ -1338,8 +1336,8 @@ std::unique_ptr<LIB_SYMBOL>  SCH_IO_DATABASE::loadSymbolFromRow( const wxString&
             for( size_t i = 0; i < sourceSymbols.size(); ++i )
             {
                 std::unique_ptr<LIB_SYMBOL> srcSymbol = sourceSymbols[i]->Flatten();
-                int srcCount = sourceBodyStyleCounts[i];
-                int base = compositeBodyStyleBase[i];
+                int                         srcCount = sourceBodyStyleCounts[i];
+                int                         base = compositeBodyStyleBase[i];
 
                 for( SCH_ITEM& item : srcSymbol->GetDrawItems() )
                 {
@@ -1408,7 +1406,7 @@ std::unique_ptr<LIB_SYMBOL>  SCH_IO_DATABASE::loadSymbolFromRow( const wxString&
     {
         std::string footprints = std::any_cast<std::string>( aRow.at( aTable.footprints_col ) );
 
-        wxString footprintsStr = wxString( footprints.c_str(), wxConvUTF8 );
+        wxString          footprintsStr = wxString( footprints.c_str(), wxConvUTF8 );
         wxStringTokenizer tokenizer( footprintsStr, ";\t\r\n", wxTOKEN_STRTOK );
 
         while( tokenizer.HasMoreTokens() )
@@ -1479,32 +1477,26 @@ std::unique_ptr<LIB_SYMBOL>  SCH_IO_DATABASE::loadSymbolFromRow( const wxString&
 
     if( !aTable.properties.description.empty() && aRow.count( aTable.properties.description ) )
     {
-        wxString value(
-                std::any_cast<std::string>( aRow.at( aTable.properties.description ) ).c_str(),
-                wxConvUTF8 );
+        wxString value( std::any_cast<std::string>( aRow.at( aTable.properties.description ) ).c_str(), wxConvUTF8 );
         symbol->SetDescription( value );
     }
 
     if( !aTable.properties.keywords.empty() && aRow.count( aTable.properties.keywords ) )
     {
-        wxString value( std::any_cast<std::string>( aRow.at( aTable.properties.keywords ) ).c_str(),
-                        wxConvUTF8 );
+        wxString value( std::any_cast<std::string>( aRow.at( aTable.properties.keywords ) ).c_str(), wxConvUTF8 );
         symbol->SetKeyWords( value );
     }
 
-    if( !aTable.properties.footprint_filters.empty()
-        && aRow.count( aTable.properties.footprint_filters ) )
+    if( !aTable.properties.footprint_filters.empty() && aRow.count( aTable.properties.footprint_filters ) )
     {
-        wxString value( std::any_cast<std::string>( aRow.at( aTable.properties.footprint_filters ) )
-                                .c_str(),
+        wxString value( std::any_cast<std::string>( aRow.at( aTable.properties.footprint_filters ) ).c_str(),
                         wxConvUTF8 );
         footprintsList.push_back( value );
     }
 
     symbol->SetFPFilters( footprintsList );
 
-    if( !aTable.properties.exclude_from_sim.empty()
-        && aRow.count( aTable.properties.exclude_from_sim ) )
+    if( !aTable.properties.exclude_from_sim.empty() && aRow.count( aTable.properties.exclude_from_sim ) )
     {
         std::optional<bool> val = boolFromAny( aRow.at( aTable.properties.exclude_from_sim ) );
 
@@ -1514,13 +1506,14 @@ std::unique_ptr<LIB_SYMBOL>  SCH_IO_DATABASE::loadSymbolFromRow( const wxString&
         }
         else
         {
-            wxLogTrace( traceDatabase, wxT( "loadSymbolFromRow: exclude_from_sim value for %s "
-                                            "could not be cast to a boolean" ), aSymbolName );
+            wxLogTrace( traceDatabase,
+                        wxT( "loadSymbolFromRow: exclude_from_sim value for %s "
+                             "could not be cast to a boolean" ),
+                        aSymbolName );
         }
     }
 
-    if( !aTable.properties.exclude_from_board.empty()
-        && aRow.count( aTable.properties.exclude_from_board ) )
+    if( !aTable.properties.exclude_from_board.empty() && aRow.count( aTable.properties.exclude_from_board ) )
     {
         std::optional<bool> val = boolFromAny( aRow.at( aTable.properties.exclude_from_board ) );
 
@@ -1530,13 +1523,14 @@ std::unique_ptr<LIB_SYMBOL>  SCH_IO_DATABASE::loadSymbolFromRow( const wxString&
         }
         else
         {
-            wxLogTrace( traceDatabase, wxT( "loadSymbolFromRow: exclude_from_board value for %s "
-                                            "could not be cast to a boolean" ), aSymbolName );
+            wxLogTrace( traceDatabase,
+                        wxT( "loadSymbolFromRow: exclude_from_board value for %s "
+                             "could not be cast to a boolean" ),
+                        aSymbolName );
         }
     }
 
-    if( !aTable.properties.exclude_from_bom.empty()
-        && aRow.count( aTable.properties.exclude_from_bom ) )
+    if( !aTable.properties.exclude_from_bom.empty() && aRow.count( aTable.properties.exclude_from_bom ) )
     {
         std::optional<bool> val = boolFromAny( aRow.at( aTable.properties.exclude_from_bom ) );
 
@@ -1546,8 +1540,10 @@ std::unique_ptr<LIB_SYMBOL>  SCH_IO_DATABASE::loadSymbolFromRow( const wxString&
         }
         else
         {
-            wxLogTrace( traceDatabase, wxT( "loadSymbolFromRow: exclude_from_bom value for %s "
-                                            "could not be cast to a boolean" ), aSymbolName );
+            wxLogTrace( traceDatabase,
+                        wxT( "loadSymbolFromRow: exclude_from_bom value for %s "
+                             "could not be cast to a boolean" ),
+                        aSymbolName );
         }
     }
 
@@ -1625,7 +1621,7 @@ std::unique_ptr<LIB_SYMBOL>  SCH_IO_DATABASE::loadSymbolFromRow( const wxString&
         }
 
         SCH_FIELD* field;
-        bool isNew = false;
+        bool       isNew = false;
 
         if( fieldsMap.count( mapping.name_wx ) )
         {

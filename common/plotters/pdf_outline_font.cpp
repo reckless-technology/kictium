@@ -60,7 +60,7 @@ std::string generateSubsetPrefix( unsigned aSubsetIndex )
 
     for( int ii = 5; ii >= 0; --ii )
     {
-        prefix[ii] = letters[ aSubsetIndex % 26 ];
+        prefix[ii] = letters[aSubsetIndex % 26];
         aSubsetIndex /= 26;
     }
 
@@ -74,7 +74,7 @@ double unitsToPdf( double aValue, double aUnitsPerEm )
 
     return aValue * 1000.0 / aUnitsPerEm;
 }
-}
+} // namespace
 
 bool PDF_OUTLINE_FONT_SUBSET::GLYPH_KEY::operator<( const GLYPH_KEY& aOther ) const
 {
@@ -202,8 +202,9 @@ uint16_t PDF_OUTLINE_FONT_SUBSET::EnsureGlyph( uint32_t aGlyphIndex, const std::
     if( std::getenv( "KICAD_DEBUG_FONT_ADV" ) )
     {
         wxLogTrace( tracePdfPlotter,
-                    "EnsureGlyph font='%s' gid=%u cid=%u rawAdvance26.6=%f rawAdvanceUnits=%f storedAdvancePdfUnits=%f unitsPerEm=%f", \
-                    m_font ? m_font->GetName().ToUTF8().data() : "(null)", (unsigned) aGlyphIndex, (unsigned) cid, \
+                    "EnsureGlyph font='%s' gid=%u cid=%u rawAdvance26.6=%f rawAdvanceUnits=%f storedAdvancePdfUnits=%f "
+                    "unitsPerEm=%f",
+                    m_font ? m_font->GetName().ToUTF8().data() : "(null)", (unsigned) aGlyphIndex, (unsigned) cid,
                     rawAdvance266, rawAdvanceFontUnits, advance, m_unitsPerEm );
     }
     m_cidToGid[cid] = static_cast<uint16_t>( aGlyphIndex );
@@ -255,7 +256,7 @@ std::string PDF_OUTLINE_FONT_SUBSET::BuildWidthsArray() const
     // m_widths currently stores advance in PDF user units produced by unitsToPdf().
     // This is a bit of a fudge factor to reconstruct the output width
     double designScale = 0.0072 * 2.25;
-    int logCount = 0;
+    int    logCount = 0;
 
     fmt::memory_buffer buffer;
     fmt::format_to( std::back_inserter( buffer ), "[ 1 [" );
@@ -263,7 +264,7 @@ std::string PDF_OUTLINE_FONT_SUBSET::BuildWidthsArray() const
     for( uint16_t cid = 1; cid < m_nextCID; ++cid )
     {
         double adv = m_widths[cid];
-        long width1000 = 0;
+        long   width1000 = 0;
 
         if( designScale != 0.0 )
             width1000 = lrint( adv / designScale );
@@ -272,7 +273,8 @@ std::string PDF_OUTLINE_FONT_SUBSET::BuildWidthsArray() const
 
         if( std::getenv( "KICAD_DEBUG_FONT_ADV" ) && logCount < 16 )
         {
-            wxLogTrace( tracePdfPlotter, "BuildWidthsArray FIXED cid=%u advPdfUnits=%f width1000=%ld", (unsigned) cid, adv, width1000 );
+            wxLogTrace( tracePdfPlotter, "BuildWidthsArray FIXED cid=%u advPdfUnits=%f width1000=%ld", (unsigned) cid,
+                        adv, width1000 );
             ++logCount;
         }
     }
@@ -293,7 +295,8 @@ std::string PDF_OUTLINE_FONT_SUBSET::BuildToUnicodeCMap() const
     fmt::format_to( std::back_inserter( buffer ), "/CIDInit /ProcSet findresource begin\n" );
     fmt::format_to( std::back_inserter( buffer ), "12 dict begin\n" );
     fmt::format_to( std::back_inserter( buffer ), "begincmap\n" );
-    fmt::format_to( std::back_inserter( buffer ), "/CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> def\n" );
+    fmt::format_to( std::back_inserter( buffer ),
+                    "/CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> def\n" );
     fmt::format_to( std::back_inserter( buffer ), "/CMapName /{} def\n", cmapName );
     fmt::format_to( std::back_inserter( buffer ), "/CMapType 2 def\n" );
     fmt::format_to( std::back_inserter( buffer ), "1 begincodespacerange\n" );
@@ -346,8 +349,8 @@ std::string PDF_OUTLINE_FONT_SUBSET::BuildCIDToGIDStream() const
     for( uint16_t cid = 0; cid < m_nextCID; ++cid )
     {
         uint16_t gid = cid < m_cidToGid.size() ? m_cidToGid[cid] : 0;
-        data[ cid * 2 ] = static_cast<char>( ( gid >> 8 ) & 0xFF );
-        data[ cid * 2 + 1 ] = static_cast<char>( gid & 0xFF );
+        data[cid * 2] = static_cast<char>( ( gid >> 8 ) & 0xFF );
+        data[cid * 2 + 1] = static_cast<char>( gid & 0xFF );
     }
 
     return data;
@@ -401,10 +404,10 @@ PDF_OUTLINE_FONT_SUBSET* PDF_OUTLINE_FONT_MANAGER::ensureSubset( KIFONT::OUTLINE
     if( !aFont )
         return nullptr;
     SUBSET_KEY key{ aFont, aItalic, aBold };
-    auto it = m_subsets.find( key );
+    auto       it = m_subsets.find( key );
     if( it != m_subsets.end() )
         return it->second.get();
-    auto subset = std::make_unique<PDF_OUTLINE_FONT_SUBSET>( aFont, m_nextSubsetIndex++ );
+    auto                     subset = std::make_unique<PDF_OUTLINE_FONT_SUBSET>( aFont, m_nextSubsetIndex++ );
     PDF_OUTLINE_FONT_SUBSET* subsetPtr = subset.get();
 
     // Synthetic style application: if requested styles not actually present in font face flags.
@@ -412,15 +415,15 @@ PDF_OUTLINE_FONT_SUBSET* PDF_OUTLINE_FONT_MANAGER::ensureSubset( KIFONT::OUTLINE
     // PDF shear application. We consider the face to have a real italic only if FT_STYLE_FLAG_ITALIC
     // is set. (m_fakeItal only indicates substitution missing an italic variant.)
     bool faceHasRealItalic = false;
-    bool faceHasRealBold   = false;
+    bool faceHasRealBold = false;
     if( const FT_Face& face = aFont->GetFace() )
     {
         faceHasRealItalic = ( face->style_flags & FT_STYLE_FLAG_ITALIC ) != 0;
-        faceHasRealBold   = ( face->style_flags & FT_STYLE_FLAG_BOLD ) != 0;
+        faceHasRealBold = ( face->style_flags & FT_STYLE_FLAG_BOLD ) != 0;
     }
 
     bool needSyntheticItalic = aItalic && !faceHasRealItalic; // ignore fake italic
-    bool needSyntheticBold   = aBold && !faceHasRealBold;     // ignore fake bold
+    bool needSyntheticBold = aBold && !faceHasRealBold;       // ignore fake bold
 
     if( std::getenv( "KICAD_DEBUG_SYN_STYLE" ) )
     {
@@ -447,7 +450,8 @@ PDF_OUTLINE_FONT_SUBSET* PDF_OUTLINE_FONT_MANAGER::ensureSubset( KIFONT::OUTLINE
         subsetPtr->ForceSyntheticStyle( needSyntheticBold, needSyntheticItalic, angleDeg );
         if( std::getenv( "KICAD_DEBUG_SYN_STYLE" ) )
         {
-            wxLogTrace( tracePdfPlotter, "ForceSyntheticStyle applied: bold=%d italic=%d angle=%f", (int) needSyntheticBold, (int) needSyntheticItalic, angleDeg );
+            wxLogTrace( tracePdfPlotter, "ForceSyntheticStyle applied: bold=%d italic=%d angle=%f",
+                        (int) needSyntheticBold, (int) needSyntheticItalic, angleDeg );
         }
     }
 
@@ -455,9 +459,8 @@ PDF_OUTLINE_FONT_SUBSET* PDF_OUTLINE_FONT_MANAGER::ensureSubset( KIFONT::OUTLINE
     return subsetPtr;
 }
 
-void PDF_OUTLINE_FONT_MANAGER::EncodeString( const wxString& aText, KIFONT::OUTLINE_FONT* aFont,
-                                             bool aItalicRequested, bool aBoldRequested,
-                                             std::vector<PDF_OUTLINE_FONT_RUN>* aRuns )
+void PDF_OUTLINE_FONT_MANAGER::EncodeString( const wxString& aText, KIFONT::OUTLINE_FONT* aFont, bool aItalicRequested,
+                                             bool aBoldRequested, std::vector<PDF_OUTLINE_FONT_RUN>* aRuns )
 {
     if( !aRuns || !aFont )
         return;
@@ -465,7 +468,7 @@ void PDF_OUTLINE_FONT_MANAGER::EncodeString( const wxString& aText, KIFONT::OUTL
     KIFONT::OUTLINE_FONT::EMBEDDING_PERMISSION permission = aFont->GetEmbeddingPermission();
 
     if( permission != KIFONT::OUTLINE_FONT::EMBEDDING_PERMISSION::INSTALLABLE
-            && permission != KIFONT::OUTLINE_FONT::EMBEDDING_PERMISSION::EDITABLE )
+        && permission != KIFONT::OUTLINE_FONT::EMBEDDING_PERMISSION::EDITABLE )
     {
         return;
     }
@@ -517,7 +520,7 @@ void PDF_OUTLINE_FONT_MANAGER::EncodeString( const wxString& aText, KIFONT::OUTL
         if( clusterEnd < clusterStart )
             std::swap( clusterStart, clusterEnd );
 
-        std::string clusterUtf8 = textUtf8.substr( clusterStart, clusterEnd - clusterStart );
+        std::string    clusterUtf8 = textUtf8.substr( clusterStart, clusterEnd - clusterStart );
         std::u32string unicode = utf8ToU32( clusterUtf8 );
 
         if( unicode.empty() )
@@ -558,7 +561,7 @@ std::vector<PDF_OUTLINE_FONT_SUBSET*> PDF_OUTLINE_FONT_MANAGER::AllSubsets() con
     std::vector<PDF_OUTLINE_FONT_SUBSET*> result;
     result.reserve( m_subsets.size() );
 
-    for( const auto& [ font, subset ] : m_subsets )
+    for( const auto& [font, subset] : m_subsets )
     {
         if( subset )
             result.push_back( subset.get() );

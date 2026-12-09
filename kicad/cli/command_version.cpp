@@ -31,7 +31,8 @@
 #define ARG_FORMAT "--format"
 
 
-CLI::VERSION_COMMAND::VERSION_COMMAND() : COMMAND( "version" )
+CLI::VERSION_COMMAND::VERSION_COMMAND() :
+        COMMAND( "version" )
 {
     m_argParser.add_description( UTF8STDSTR( _( "Reports the version info in various formats" ) ) );
 

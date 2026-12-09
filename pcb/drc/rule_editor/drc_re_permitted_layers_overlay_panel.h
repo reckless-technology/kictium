@@ -33,15 +33,14 @@ class wxCheckBox;
 class DRC_RE_PERMITTED_LAYERS_OVERLAY_PANEL : public DRC_RE_BITMAP_OVERLAY_PANEL
 {
 public:
-    DRC_RE_PERMITTED_LAYERS_OVERLAY_PANEL( wxWindow* aParent,
-                                           DRC_RE_PERMITTED_LAYERS_CONSTRAINT_DATA* aData );
+    DRC_RE_PERMITTED_LAYERS_OVERLAY_PANEL( wxWindow* aParent, DRC_RE_PERMITTED_LAYERS_CONSTRAINT_DATA* aData );
 
     ~DRC_RE_PERMITTED_LAYERS_OVERLAY_PANEL() override = default;
 
     bool TransferDataToWindow() override;
     bool TransferDataFromWindow() override;
 
-    bool ValidateInputs( int* aErrorCount, wxString* aValidationMessage ) override;
+    bool     ValidateInputs( int* aErrorCount, wxString* aValidationMessage ) override;
     wxString GenerateRule( const RULE_GENERATION_CONTEXT& aContext ) override;
 
 private:

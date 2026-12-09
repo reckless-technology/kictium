@@ -67,11 +67,10 @@ std::map<KIID, FOOTPRINT_REF_SPLIT> SplitRefSuffixes( const FOOTPRINTS&         
     std::map<std::pair<KIID, wxString>, GROUP> groups;
     std::set<KIID>                             grouped;
 
-    auto groupKey =
-            []( const FOOTPRINT* aFootprint, const FOOTPRINT_REF_SPLIT& aSplit )
-            {
-                return std::make_pair( aFootprint->GetPath().back(), aSplit.Base );
-            };
+    auto groupKey = []( const FOOTPRINT* aFootprint, const FOOTPRINT_REF_SPLIT& aSplit )
+    {
+        return std::make_pair( aFootprint->GetPath().back(), aSplit.Base );
+    };
 
     for( const FOOTPRINT* footprint : aFootprints )
     {

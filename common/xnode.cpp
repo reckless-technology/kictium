@@ -31,51 +31,53 @@ XATTR::XATTR( const wxString& aName, const VALUE_TYPE& aValue ) :
         wxXmlAttribute( aName, wxEmptyString ),
         m_originalValue( aValue )
 {
-    std::visit( [&]<typename T0>( T0&& arg )
+    std::visit(
+            [&]<typename T0>( T0&& arg )
+            {
+                using T = std::decay_t<T0>;
+
+                if constexpr( std::is_same_v<T, int> )
                 {
-                    using T = std::decay_t<T0>;
+                    wxXmlAttribute::SetValue( wxString::Format( "%d", arg ) );
+                }
+                else if constexpr( std::is_same_v<T, double> )
+                {
+                    std::string buf;
 
-                    if constexpr( std::is_same_v<T, int> )
+                    if( arg != 0.0 && std::fabs( arg ) <= 0.0001 )
                     {
-                        wxXmlAttribute::SetValue( wxString::Format( "%d", arg ) );
-                    }
-                    else if constexpr( std::is_same_v<T, double> )
-                    {
-                        std::string buf;
+                        buf = fmt::format( "{:.16f}", arg );
 
-                        if( arg != 0.0 && std::fabs( arg ) <= 0.0001 )
+                        // remove trailing zeros (and the decimal marker if needed)
+                        while( !buf.empty() && buf[buf.size() - 1] == '0' )
                         {
-                            buf = fmt::format( "{:.16f}", arg );
-
-                            // remove trailing zeros (and the decimal marker if needed)
-                            while( !buf.empty() && buf[buf.size() - 1] == '0' )
-                            {
-                                buf.pop_back();
-                            }
-
-                            // if the value was really small
-                            // we may have just stripped all the zeros after the decimal
-                            if( buf[buf.size() - 1] == '.' )
-                            {
-                                buf.pop_back();
-                            }
-                        }
-                        else
-                        {
-                            buf = fmt::format( "{:.10g}", arg );
+                            buf.pop_back();
                         }
 
-                        wxXmlAttribute::SetValue( buf );
-                    }
-                    else if constexpr( std::is_same_v<T, wxString> )
-                    {
-                        wxXmlAttribute::SetValue( arg );
+                        // if the value was really small
+                        // we may have just stripped all the zeros after the decimal
+                        if( buf[buf.size() - 1] == '.' )
+                        {
+                            buf.pop_back();
+                        }
                     }
                     else
                     {
-                        static_assert( sizeof( T ) == 0, "Missing type handling in XNODE::FormatContents" );
+                        buf = fmt::format( "{:.10g}", arg );
                     }
-                    }, aValue );
+
+                    wxXmlAttribute::SetValue( buf );
+                }
+                else if constexpr( std::is_same_v<T, wxString> )
+                {
+                    wxXmlAttribute::SetValue( arg );
+                }
+                else
+                {
+                    static_assert( sizeof( T ) == 0, "Missing type handling in XNODE::FormatContents" );
+                }
+            },
+            aValue );
 }
 
 
@@ -121,8 +123,7 @@ void XNODE::Format( OUTPUTFORMATTER* out ) const
 
         break;
 
-    default:
-        FormatContents( out );
+    default: FormatContents( out );
     }
 }
 
@@ -138,7 +139,8 @@ void XNODE::FormatContents( OUTPUTFORMATTER* out ) const
         {
             XATTR::VALUE_TYPE value = xa->GetValue();
 
-            std::visit( [&quote]<typename T0>( T0&& )
+            std::visit(
+                    [&quote]<typename T0>( T0&& )
                     {
                         using T = std::decay_t<T0>;
 
@@ -146,11 +148,11 @@ void XNODE::FormatContents( OUTPUTFORMATTER* out ) const
                         {
                             quote = false;
                         }
-                    }, value );
+                    },
+                    value );
         }
 
-        out->Print( 0, " (%s %s)",
-                    TO_UTF8( attr->GetName() ),
+        out->Print( 0, " (%s %s)", TO_UTF8( attr->GetName() ),
                     quote ? out->Quotew( attr->GetValue() ).c_str() : TO_UTF8( attr->GetValue() ) );
     }
 
@@ -175,12 +177,9 @@ void XNODE::FormatContents( OUTPUTFORMATTER* out ) const
 
         break;
 
-    case wxXML_TEXT_NODE:
-        out->Print( 0, " %s", out->Quotew( GetContent() ).c_str() );
-        break;
+    case wxXML_TEXT_NODE: out->Print( 0, " %s", out->Quotew( GetContent() ).c_str() ); break;
 
-    default:
-        ;   // not supported
+    default:; // not supported
     }
 }
 

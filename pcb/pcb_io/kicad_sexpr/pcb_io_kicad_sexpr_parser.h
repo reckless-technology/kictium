@@ -31,7 +31,7 @@
 #include <line_ending.h>
 #include <hashtables.h>
 #include <lib_id.h>
-#include <layer_ids.h>     // PCB_LAYER_ID
+#include <layer_ids.h> // PCB_LAYER_ID
 #include <lset.h>
 #include <pcb_lexer.h>
 #include <kiid.h>
@@ -89,8 +89,11 @@ class TEARDROP_PARAMETERS;
 class FP_CACHE_ENTRY;
 
 
-namespace boost { template<class Key, class T, class Compare, class CloneAllocator, class Allocator>
-                  class ptr_map; }
+namespace boost
+{
+template <class Key, class T, class Compare, class CloneAllocator, class Allocator>
+class ptr_map;
+}
 
 /**
  * Read a Pcbnew s-expression formatted #LINE_READER object and returns the appropriate
@@ -99,10 +102,9 @@ namespace boost { template<class Key, class T, class Compare, class CloneAllocat
 class PCB_IO_KICAD_SEXPR_PARSER : public PCB_LEXER
 {
 public:
-
-    typedef std::unordered_map< std::string, PCB_LAYER_ID > LAYER_ID_MAP;
-    typedef std::unordered_map< std::string, LSET >         LSET_MAP;
-    typedef std::unordered_map< wxString, KIID >            KIID_MAP;
+    typedef std::unordered_map<std::string, PCB_LAYER_ID> LAYER_ID_MAP;
+    typedef std::unordered_map<std::string, LSET>         LSET_MAP;
+    typedef std::unordered_map<wxString, KIID>            KIID_MAP;
 
     PCB_IO_KICAD_SEXPR_PARSER( LINE_READER* aReader, BOARD* aBoard,
                                std::function<bool( wxString, int, wxString, wxString )> aQueryUserCallback,
@@ -142,18 +144,13 @@ public:
      *
      * @param[out] aFootprints Map to store parsed footprints (footprint name -> cache entry).
      */
-    void ParseFootprintLib( boost::ptr_map<wxString, FP_CACHE_ENTRY,
-                            std::less<wxString>,
-                            boost::heap_clone_allocator,
-                            std::allocator<std::pair<const wxString,void*>>>& aFootprints );
+    void ParseFootprintLib( boost::ptr_map<wxString, FP_CACHE_ENTRY, std::less<wxString>, boost::heap_clone_allocator,
+                                           std::allocator<std::pair<const wxString, void*>>>& aFootprints );
 
     /**
      * Return whether a version number, if any was parsed, was too recent
      */
-    bool IsTooRecent()
-    {
-        return m_tooRecent;
-    }
+    bool IsTooRecent() { return m_tooRecent; }
 
     /**
      * Return a string representing the version of KiCad required to open this
@@ -177,7 +174,6 @@ public:
     void SetLayerMappingHandler( LAYER_MAPPING_HANDLER aHandler ) { m_layerMappingHandler = std::move( aHandler ); }
 
 private:
-
     // Group membership info refers to other Uuids in the file.
     // We don't want to rely on group declarations being last in the file, so
     // we store info about the group declarations here during parsing and then resolve
@@ -186,20 +182,20 @@ private:
     {
         virtual ~GROUP_INFO() = default; // Make polymorphic
 
-        BOARD_ITEM*       parent;
-        wxString          name;
-        bool              locked;
-        KIID              uuid;
-        LIB_ID            libId;
-        std::vector<KIID> memberUuids;
+        BOARD_ITEM*                  parent;
+        wxString                     name;
+        bool                         locked;
+        KIID                         uuid;
+        LIB_ID                       libId;
+        std::vector<KIID>            memberUuids;
         std::map<wxString, wxString> customProperties;
     };
 
     struct GENERATOR_INFO : GROUP_INFO
     {
-        PCB_LAYER_ID                            layer;
-        wxString                                genType;
-        STRING_ANY_MAP                          properties;
+        PCB_LAYER_ID   layer;
+        wxString       genType;
+        STRING_ANY_MAP properties;
 
         /// Named template items parsed from the generator's (templates …) section.
         /// Each entry is a fully-parsed BOARD_ITEM that's NOT on the board — it's a
@@ -211,11 +207,11 @@ private:
         // The unique_ptr in `templates` makes this struct move-only.  std::vector resize
         // requires a noexcept move-ctor to move (rather than copy, which is deleted), so
         // declare the move/copy operations explicitly.
-        GENERATOR_INFO()                                       = default;
-        GENERATOR_INFO( GENERATOR_INFO&& ) noexcept            = default;
+        GENERATOR_INFO() = default;
+        GENERATOR_INFO( GENERATOR_INFO&& ) noexcept = default;
         GENERATOR_INFO& operator=( GENERATOR_INFO&& ) noexcept = default;
-        GENERATOR_INFO( const GENERATOR_INFO& )                = delete;
-        GENERATOR_INFO& operator=( const GENERATOR_INFO& )     = delete;
+        GENERATOR_INFO( const GENERATOR_INFO& ) = delete;
+        GENERATOR_INFO& operator=( const GENERATOR_INFO& ) = delete;
     };
 
     /// Deferred constraint, resolved against the parsed items once the whole file is read,
@@ -268,7 +264,7 @@ private:
      *
      * @param aMap string mapping from translated to English layer names.
      */
-    void createOldLayerMapping( std::unordered_map< std::string, std::string >& aMap );
+    void createOldLayerMapping( std::unordered_map<std::string, std::string>& aMap );
 
     /**
      * Skip the current token level, i.e search for the RIGHT parenthesis which closes the
@@ -326,9 +322,8 @@ private:
      * One token of a table's geometry and cells. False when the token is none of them, so a
      * drill chart can offer its own tokens first and share everything a table already reads.
      */
-    bool                 parseTableBodyToken( PCB_TABLE* aTable, PCB_KEYS_T::T aToken,
-                                              bool aAllowIdentity );
-    void                 parseTableBody( PCB_TABLE* aTable, bool aAllowIdentity );
+    bool parseTableBodyToken( PCB_TABLE* aTable, PCB_KEYS_T::T aToken, bool aAllowIdentity );
+    void parseTableBody( PCB_TABLE* aTable, bool aAllowIdentity );
 
     /**
      * The body every generated table shares. Takes a new table of the kind being read and
@@ -339,21 +334,21 @@ private:
     /**
      * One token only aTable's kind carries. False when the token is not one of them.
      */
-    bool                 parseGeneratedTableExtra( PCB_GENERATED_TABLE* aTable, PCB_KEYS_T::T aToken );
+    bool parseGeneratedTableExtra( PCB_GENERATED_TABLE* aTable, PCB_KEYS_T::T aToken );
 
-    DRILL_SPAN           parseDrillSpanBody();
-    PCB_DRILL_MAP*       parsePCB_DRILL_MAP( BOARD_ITEM* aParent );
-    PCB_DIMENSION_BASE*  parseDIMENSION( BOARD_ITEM* aParent );
+    DRILL_SPAN          parseDrillSpanBody();
+    PCB_DRILL_MAP*      parsePCB_DRILL_MAP( BOARD_ITEM* aParent );
+    PCB_DIMENSION_BASE* parseDIMENSION( BOARD_ITEM* aParent );
 
     // Parse a footprint, but do not replace PARSE_ERROR with FUTURE_FORMAT_ERROR automatically.
-    FOOTPRINT*  parseFOOTPRINT_unchecked( wxArrayString* aInitialComments = nullptr );
-    void        parseFootprintStackup( FOOTPRINT& aFootprint );
+    FOOTPRINT* parseFOOTPRINT_unchecked( wxArrayString* aInitialComments = nullptr );
+    void       parseFootprintStackup( FOOTPRINT& aFootprint );
 
-    PAD*        parsePAD( FOOTPRINT* aParent = nullptr );
-    void        parsePAD_primitives( PAD* aPad, PCB_LAYER_ID aLayer );
-    void        parsePAD_option( PAD* aPad, PCB_LAYER_ID aLayer );
-    void        parsePostMachining( PADSTACK::POST_MACHINING_PROPS& aProps );
-    void        parsePadstack( PAD* aPad );
+    PAD* parsePAD( FOOTPRINT* aParent = nullptr );
+    void parsePAD_primitives( PAD* aPad, PCB_LAYER_ID aLayer );
+    void parsePAD_option( PAD* aPad, PCB_LAYER_ID aLayer );
+    void parsePostMachining( PADSTACK::POST_MACHINING_PROPS& aProps );
+    void parsePadstack( PAD* aPad );
 
     PCB_TRACK*     parseARC();
     PCB_TRACK*     parsePCB_TRACK();
@@ -371,7 +366,7 @@ private:
     void           parseGENERATOR_templates( GENERATOR_INFO& aGenInfo );
 
     // Parse a board, but do not replace PARSE_ERROR with FUTURE_FORMAT_ERROR automatically.
-    BOARD*      parseBOARD_unchecked();
+    BOARD* parseBOARD_unchecked();
 
     /**
      * Parse the current token for the layer definition of a #BOARD_ITEM object.
@@ -382,7 +377,7 @@ private:
      * @throw PARSE_ERROR if the layer syntax is incorrect.
      */
     PCB_LAYER_ID lookUpLayer( const LAYER_ID_MAP& aMap, bool aAllowUndefined = false );
-    LSET lookUpLayerSet( const LSET_MAP& aMap );
+    LSET         lookUpLayerSet( const LSET_MAP& aMap );
 
     /**
      * Parse the layer definition of a #BOARD_ITEM object.
@@ -402,7 +397,7 @@ private:
      */
     LSET parseBoardItemLayersAsMask();
 
-     /**
+    /**
      * Parse the layers definition of a #BOARD_ITEM object
      * that has a single copper layer and optional soldermask layer.
      *
@@ -484,10 +479,7 @@ private:
         return parseBoardUnits( GetTokenText( aToken ), aDataType );
     }
 
-    inline int parseInt()
-    {
-        return (int)strtol( CurText(), nullptr, 10 );
-    }
+    inline int parseInt() { return (int) strtol( CurText(), nullptr, 10 ); }
 
     inline int parseInt( const char* aExpected )
     {
@@ -545,28 +537,28 @@ private:
     /// The type of the time stamps.
     using TIME_PT = std::chrono::time_point<CLOCK>;
 
-    BOARD*              m_board;
-    LAYER_ID_MAP        m_layerIndices;     ///< map layer name to it's index
-    LSET_MAP            m_layerMasks;       ///< map layer names to their masks
-    std::set<wxString>  m_undefinedLayers;  ///< set of layers not defined in layers section
-    std::vector<int>    m_netCodes;         ///< net codes mapping for boards being loaded
-    bool                m_tooRecent;        ///< true if version parses as later than supported
-    int                 m_requiredVersion;  ///< set to the KiCad format version this board requires
-    wxString            m_generatorVersion; ///< Set to the generator version this board requires
-    bool                m_appendToExisting; ///< reading into an existing board; reset UUIDs
-    bool                m_preserveDestinationStackup; ///< append keeps destination stackup
+    BOARD*                m_board;
+    LAYER_ID_MAP          m_layerIndices;               ///< map layer name to it's index
+    LSET_MAP              m_layerMasks;                 ///< map layer names to their masks
+    std::set<wxString>    m_undefinedLayers;            ///< set of layers not defined in layers section
+    std::vector<int>      m_netCodes;                   ///< net codes mapping for boards being loaded
+    bool                  m_tooRecent;                  ///< true if version parses as later than supported
+    int                   m_requiredVersion;            ///< set to the KiCad format version this board requires
+    wxString              m_generatorVersion;           ///< Set to the generator version this board requires
+    bool                  m_appendToExisting;           ///< reading into an existing board; reset UUIDs
+    bool                  m_preserveDestinationStackup; ///< append keeps destination stackup
     LAYER_MAPPING_HANDLER m_layerMappingHandler;        ///< optional remap of appended layers onto dest
 
     /// if resetting UUIDs, record new ones to update groups with.
-    KIID_MAP            m_resetKIIDMap;
-    std::set<KIID>      m_linkedZones;       ///< Zones read with a link set or anchor
+    KIID_MAP       m_resetKIIDMap;
+    std::set<KIID> m_linkedZones; ///< Zones read with a link set or anchor
 
-    bool                m_showLegacySegmentZoneWarning;
-    bool                m_showLegacy5ZoneWarning;
+    bool m_showLegacySegmentZoneWarning;
+    bool m_showLegacy5ZoneWarning;
 
-    PROGRESS_REPORTER*  m_progressReporter;  ///< optional; may be nullptr
-    TIME_PT             m_lastProgressTime;  ///< for progress reporting
-    unsigned            m_lineCount;         ///< for progress reporting
+    PROGRESS_REPORTER* m_progressReporter; ///< optional; may be nullptr
+    TIME_PT            m_lastProgressTime; ///< for progress reporting
+    unsigned           m_lineCount;        ///< for progress reporting
 
     std::vector<GROUP_INFO>      m_groupInfos;
     std::vector<GENERATOR_INFO>  m_generatorInfos;
@@ -574,8 +566,8 @@ private:
 
     std::function<bool( wxString aTitle, int aIcon, wxString aMsg, wxString aAction )> m_queryUserCallback;
 
-    std::vector<wxString>       m_parseWarnings;    ///< Non-fatal warnings collected during parsing
+    std::vector<wxString> m_parseWarnings; ///< Non-fatal warnings collected during parsing
 };
 
 
-#endif    // _PCBNEW_PARSER_H_
+#endif // _PCBNEW_PARSER_H_

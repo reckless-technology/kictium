@@ -59,11 +59,11 @@ BOARD_DESIGN_SETTINGS::BOARD_DESIGN_SETTINGS( JSON_SETTINGS* aParent, const std:
     // updated.
     m_NetSettings = std::make_shared<NET_SETTINGS>( nullptr, "" );
 
-    m_HasStackup = false;                   // no stackup defined by default
+    m_HasStackup = false; // no stackup defined by default
 
     LSET all_set = LSET().set();
-    m_enabledLayers = all_set;     // All layers enabled at first.
-                                   // SetCopperLayerCount() will adjust this.
+    m_enabledLayers = all_set; // All layers enabled at first.
+                               // SetCopperLayerCount() will adjust this.
 
     // Default design is a double layer board with 4 user defined layers
     SetCopperLayerCount( 2 );
@@ -82,55 +82,55 @@ BOARD_DESIGN_SETTINGS::BOARD_DESIGN_SETTINGS( JSON_SETTINGS* aParent, const std:
     // Any following ones are freebies
     m_DefaultFPTextItems.emplace_back( wxT( "${REFERENCE}" ), true, F_Fab );
 
-    m_LineThickness[ LAYER_CLASS_SILK ] = pcbIUScale.mmToIU( DEFAULT_SILK_LINE_WIDTH );
-    m_TextSize[ LAYER_CLASS_SILK ] = VECTOR2I( pcbIUScale.mmToIU( DEFAULT_SILK_TEXT_SIZE ),
-                                               pcbIUScale.mmToIU( DEFAULT_SILK_TEXT_SIZE ) );
-    m_TextThickness[ LAYER_CLASS_SILK ] = pcbIUScale.mmToIU( DEFAULT_SILK_TEXT_WIDTH );
-    m_TextItalic[ LAYER_CLASS_SILK ] = false;
+    m_LineThickness[LAYER_CLASS_SILK] = pcbIUScale.mmToIU( DEFAULT_SILK_LINE_WIDTH );
+    m_TextSize[LAYER_CLASS_SILK] =
+            VECTOR2I( pcbIUScale.mmToIU( DEFAULT_SILK_TEXT_SIZE ), pcbIUScale.mmToIU( DEFAULT_SILK_TEXT_SIZE ) );
+    m_TextThickness[LAYER_CLASS_SILK] = pcbIUScale.mmToIU( DEFAULT_SILK_TEXT_WIDTH );
+    m_TextItalic[LAYER_CLASS_SILK] = false;
     m_TextFont[LAYER_CLASS_SILK].clear();
-    m_TextUpright[ LAYER_CLASS_SILK ] = false;
+    m_TextUpright[LAYER_CLASS_SILK] = false;
 
-    m_LineThickness[ LAYER_CLASS_COPPER ] = pcbIUScale.mmToIU( DEFAULT_COPPER_LINE_WIDTH );
-    m_TextSize[ LAYER_CLASS_COPPER ] = VECTOR2I( pcbIUScale.mmToIU( DEFAULT_COPPER_TEXT_SIZE ),
-                                                 pcbIUScale.mmToIU( DEFAULT_COPPER_TEXT_SIZE ) );
-    m_TextThickness[ LAYER_CLASS_COPPER ] = pcbIUScale.mmToIU( DEFAULT_COPPER_TEXT_WIDTH );
-    m_TextItalic[ LAYER_CLASS_COPPER ] = false;
+    m_LineThickness[LAYER_CLASS_COPPER] = pcbIUScale.mmToIU( DEFAULT_COPPER_LINE_WIDTH );
+    m_TextSize[LAYER_CLASS_COPPER] =
+            VECTOR2I( pcbIUScale.mmToIU( DEFAULT_COPPER_TEXT_SIZE ), pcbIUScale.mmToIU( DEFAULT_COPPER_TEXT_SIZE ) );
+    m_TextThickness[LAYER_CLASS_COPPER] = pcbIUScale.mmToIU( DEFAULT_COPPER_TEXT_WIDTH );
+    m_TextItalic[LAYER_CLASS_COPPER] = false;
     m_TextFont[LAYER_CLASS_COPPER].clear();
-    m_TextUpright[ LAYER_CLASS_COPPER ] = false;
+    m_TextUpright[LAYER_CLASS_COPPER] = false;
 
     // Edges & Courtyards; text properties aren't used but better to have them holding
     // reasonable values than not.
-    m_LineThickness[ LAYER_CLASS_EDGES ] = pcbIUScale.mmToIU( DEFAULT_EDGE_WIDTH );
-    m_TextSize[ LAYER_CLASS_EDGES ] = VECTOR2I( pcbIUScale.mmToIU( DEFAULT_TEXT_SIZE ),
-                                                pcbIUScale.mmToIU( DEFAULT_TEXT_SIZE ) );
-    m_TextThickness[ LAYER_CLASS_EDGES ] = pcbIUScale.mmToIU( DEFAULT_TEXT_WIDTH );
-    m_TextItalic[ LAYER_CLASS_EDGES ] = false;
+    m_LineThickness[LAYER_CLASS_EDGES] = pcbIUScale.mmToIU( DEFAULT_EDGE_WIDTH );
+    m_TextSize[LAYER_CLASS_EDGES] =
+            VECTOR2I( pcbIUScale.mmToIU( DEFAULT_TEXT_SIZE ), pcbIUScale.mmToIU( DEFAULT_TEXT_SIZE ) );
+    m_TextThickness[LAYER_CLASS_EDGES] = pcbIUScale.mmToIU( DEFAULT_TEXT_WIDTH );
+    m_TextItalic[LAYER_CLASS_EDGES] = false;
     m_TextFont[LAYER_CLASS_EDGES].clear();
-    m_TextUpright[ LAYER_CLASS_EDGES ] = false;
+    m_TextUpright[LAYER_CLASS_EDGES] = false;
 
-    m_LineThickness[ LAYER_CLASS_COURTYARD ] = pcbIUScale.mmToIU( DEFAULT_COURTYARD_WIDTH );
-    m_TextSize[ LAYER_CLASS_COURTYARD ] = VECTOR2I( pcbIUScale.mmToIU( DEFAULT_TEXT_SIZE ),
-                                                    pcbIUScale.mmToIU( DEFAULT_TEXT_SIZE ) );
-    m_TextThickness[ LAYER_CLASS_COURTYARD ] = pcbIUScale.mmToIU( DEFAULT_TEXT_WIDTH );
-    m_TextItalic[ LAYER_CLASS_COURTYARD ] = false;
+    m_LineThickness[LAYER_CLASS_COURTYARD] = pcbIUScale.mmToIU( DEFAULT_COURTYARD_WIDTH );
+    m_TextSize[LAYER_CLASS_COURTYARD] =
+            VECTOR2I( pcbIUScale.mmToIU( DEFAULT_TEXT_SIZE ), pcbIUScale.mmToIU( DEFAULT_TEXT_SIZE ) );
+    m_TextThickness[LAYER_CLASS_COURTYARD] = pcbIUScale.mmToIU( DEFAULT_TEXT_WIDTH );
+    m_TextItalic[LAYER_CLASS_COURTYARD] = false;
     m_TextFont[LAYER_CLASS_COURTYARD].clear();
-    m_TextUpright[ LAYER_CLASS_COURTYARD ] = false;
+    m_TextUpright[LAYER_CLASS_COURTYARD] = false;
 
-    m_LineThickness[ LAYER_CLASS_FAB ] = pcbIUScale.mmToIU( DEFAULT_LINE_WIDTH );
-    m_TextSize[LAYER_CLASS_FAB] = VECTOR2I( pcbIUScale.mmToIU( DEFAULT_TEXT_SIZE ),
-                                            pcbIUScale.mmToIU( DEFAULT_TEXT_SIZE ) );
-    m_TextThickness[ LAYER_CLASS_FAB ] = pcbIUScale.mmToIU( DEFAULT_TEXT_WIDTH );
-    m_TextItalic[ LAYER_CLASS_FAB ] = false;
+    m_LineThickness[LAYER_CLASS_FAB] = pcbIUScale.mmToIU( DEFAULT_LINE_WIDTH );
+    m_TextSize[LAYER_CLASS_FAB] =
+            VECTOR2I( pcbIUScale.mmToIU( DEFAULT_TEXT_SIZE ), pcbIUScale.mmToIU( DEFAULT_TEXT_SIZE ) );
+    m_TextThickness[LAYER_CLASS_FAB] = pcbIUScale.mmToIU( DEFAULT_TEXT_WIDTH );
+    m_TextItalic[LAYER_CLASS_FAB] = false;
     m_TextFont[LAYER_CLASS_FAB].clear();
-    m_TextUpright[ LAYER_CLASS_FAB ] = false;
+    m_TextUpright[LAYER_CLASS_FAB] = false;
 
-    m_LineThickness[ LAYER_CLASS_OTHERS ] = pcbIUScale.mmToIU( DEFAULT_LINE_WIDTH );
-    m_TextSize[ LAYER_CLASS_OTHERS ] = VECTOR2I( pcbIUScale.mmToIU( DEFAULT_TEXT_SIZE ),
-                                                 pcbIUScale.mmToIU( DEFAULT_TEXT_SIZE ) );
-    m_TextThickness[ LAYER_CLASS_OTHERS ] = pcbIUScale.mmToIU( DEFAULT_TEXT_WIDTH );
-    m_TextItalic[ LAYER_CLASS_OTHERS ] = false;
+    m_LineThickness[LAYER_CLASS_OTHERS] = pcbIUScale.mmToIU( DEFAULT_LINE_WIDTH );
+    m_TextSize[LAYER_CLASS_OTHERS] =
+            VECTOR2I( pcbIUScale.mmToIU( DEFAULT_TEXT_SIZE ), pcbIUScale.mmToIU( DEFAULT_TEXT_SIZE ) );
+    m_TextThickness[LAYER_CLASS_OTHERS] = pcbIUScale.mmToIU( DEFAULT_TEXT_WIDTH );
+    m_TextItalic[LAYER_CLASS_OTHERS] = false;
     m_TextFont[LAYER_CLASS_OTHERS].clear();
-    m_TextUpright[ LAYER_CLASS_OTHERS ] = false;
+    m_TextUpright[LAYER_CLASS_OTHERS] = false;
 
     m_StyleFPFields = false;
     m_StyleFPText = false;
@@ -138,17 +138,17 @@ BOARD_DESIGN_SETTINGS::BOARD_DESIGN_SETTINGS( JSON_SETTINGS* aParent, const std:
     m_StyleFPDimensions = false;
     m_StyleFPBarcodes = false;
 
-    m_DimensionPrecision       = DIM_PRECISION::X_XXXX;
-    m_DimensionUnitsMode       = DIM_UNITS_MODE::AUTOMATIC;
-    m_DimensionUnitsFormat     = DIM_UNITS_FORMAT::NO_SUFFIX;
-    m_DimensionSuppressZeroes  = true;
-    m_DimensionTextPosition    = DIM_TEXT_POSITION::OUTSIDE;
+    m_DimensionPrecision = DIM_PRECISION::X_XXXX;
+    m_DimensionUnitsMode = DIM_UNITS_MODE::AUTOMATIC;
+    m_DimensionUnitsFormat = DIM_UNITS_FORMAT::NO_SUFFIX;
+    m_DimensionSuppressZeroes = true;
+    m_DimensionTextPosition = DIM_TEXT_POSITION::OUTSIDE;
     m_DimensionKeepTextAligned = true;
-    m_DimensionArrowLength     = pcbIUScale.MilsToIU( DEFAULT_DIMENSION_ARROW_LENGTH );
+    m_DimensionArrowLength = pcbIUScale.MilsToIU( DEFAULT_DIMENSION_ARROW_LENGTH );
     m_DimensionExtensionOffset = pcbIUScale.mmToIU( DEFAULT_DIMENSION_EXTENSION_OFFSET );
 
     m_useCustomTrackVia = false;
-    m_customTrackWidth  = pcbIUScale.mmToIU( DEFAULT_CUSTOMTRACKWIDTH );
+    m_customTrackWidth = pcbIUScale.mmToIU( DEFAULT_CUSTOMTRACKWIDTH );
     m_customViaSize.m_Diameter = pcbIUScale.mmToIU( DEFAULT_VIASMINSIZE );
     m_customViaSize.m_Drill = pcbIUScale.mmToIU( DEFAULT_MINTHROUGHDRILL );
 
@@ -157,67 +157,67 @@ BOARD_DESIGN_SETTINGS::BOARD_DESIGN_SETTINGS( JSON_SETTINGS* aParent, const std:
     m_customDiffPair.m_Gap = pcbIUScale.mmToIU( DEFAULT_CUSTOMDPAIRGAP );
     m_customDiffPair.m_ViaGap = pcbIUScale.mmToIU( DEFAULT_CUSTOMDPAIRVIAGAP );
 
-    m_MinClearance        = pcbIUScale.mmToIU( DEFAULT_MINCLEARANCE );
-    m_MinConn             = pcbIUScale.mmToIU( DEFAULT_MINCONNECTION );
-    m_TrackMinWidth       = pcbIUScale.mmToIU( DEFAULT_TRACKMINWIDTH );
+    m_MinClearance = pcbIUScale.mmToIU( DEFAULT_MINCLEARANCE );
+    m_MinConn = pcbIUScale.mmToIU( DEFAULT_MINCONNECTION );
+    m_TrackMinWidth = pcbIUScale.mmToIU( DEFAULT_TRACKMINWIDTH );
     m_ViasMinAnnularWidth = pcbIUScale.mmToIU( DEFAULT_VIASMINSIZE - DEFAULT_MINTHROUGHDRILL ) / 2;
-    m_ViasMinSize         = pcbIUScale.mmToIU( DEFAULT_VIASMINSIZE );
-    m_MinThroughDrill     = pcbIUScale.mmToIU( DEFAULT_MINTHROUGHDRILL );
+    m_ViasMinSize = pcbIUScale.mmToIU( DEFAULT_VIASMINSIZE );
+    m_MinThroughDrill = pcbIUScale.mmToIU( DEFAULT_MINTHROUGHDRILL );
     m_MicroViasMinSize = pcbIUScale.mmToIU( DEFAULT_MICROVIASMINSIZE );
-    m_MicroViasMinDrill   = pcbIUScale.mmToIU( DEFAULT_MICROVIASMINDRILL );
+    m_MicroViasMinDrill = pcbIUScale.mmToIU( DEFAULT_MICROVIASMINDRILL );
     m_CopperEdgeClearance = pcbIUScale.mmToIU( DEFAULT_COPPEREDGECLEARANCE );
-    m_HoleClearance       = pcbIUScale.mmToIU( DEFAULT_HOLECLEARANCE );
-    m_HoleToHoleMin       = pcbIUScale.mmToIU( DEFAULT_HOLETOHOLEMIN );
-    m_SilkClearance       = pcbIUScale.mmToIU( DEFAULT_SILKCLEARANCE );
-    m_MinResolvedSpokes   = DEFAULT_MINRESOLVEDSPOKES;
-    m_MinSilkTextHeight   = pcbIUScale.mmToIU( DEFAULT_SILK_TEXT_SIZE * 0.8 );
-    m_MinSilkLineWidth    = pcbIUScale.mmToIU( DEFAULT_SILK_TEXT_WIDTH * 0.8 );
-    m_MinGrooveWidth      = pcbIUScale.mmToIU( DEFAULT_MINGROOVEWIDTH );
+    m_HoleClearance = pcbIUScale.mmToIU( DEFAULT_HOLECLEARANCE );
+    m_HoleToHoleMin = pcbIUScale.mmToIU( DEFAULT_HOLETOHOLEMIN );
+    m_SilkClearance = pcbIUScale.mmToIU( DEFAULT_SILKCLEARANCE );
+    m_MinResolvedSpokes = DEFAULT_MINRESOLVEDSPOKES;
+    m_MinSilkTextHeight = pcbIUScale.mmToIU( DEFAULT_SILK_TEXT_SIZE * 0.8 );
+    m_MinSilkLineWidth = pcbIUScale.mmToIU( DEFAULT_SILK_TEXT_WIDTH * 0.8 );
+    m_MinGrooveWidth = pcbIUScale.mmToIU( DEFAULT_MINGROOVEWIDTH );
 
     for( int errorCode = DRCE_FIRST; errorCode <= DRCE_LAST; ++errorCode )
-        m_DRCSeverities[ errorCode ] = RPT_SEVERITY_ERROR;
+        m_DRCSeverities[errorCode] = RPT_SEVERITY_ERROR;
 
-    m_DRCSeverities[ DRCE_DRILLED_HOLES_COLOCATED ] = RPT_SEVERITY_WARNING;
-    m_DRCSeverities[ DRCE_DRILLED_HOLES_TOO_CLOSE ] = RPT_SEVERITY_WARNING;
+    m_DRCSeverities[DRCE_DRILLED_HOLES_COLOCATED] = RPT_SEVERITY_WARNING;
+    m_DRCSeverities[DRCE_DRILLED_HOLES_TOO_CLOSE] = RPT_SEVERITY_WARNING;
 
-    m_DRCSeverities[ DRCE_MISSING_COURTYARD ] = RPT_SEVERITY_IGNORE;
-    m_DRCSeverities[ DRCE_PTH_IN_COURTYARD ] = RPT_SEVERITY_ERROR;
-    m_DRCSeverities[ DRCE_NPTH_IN_COURTYARD ] = RPT_SEVERITY_ERROR;
+    m_DRCSeverities[DRCE_MISSING_COURTYARD] = RPT_SEVERITY_IGNORE;
+    m_DRCSeverities[DRCE_PTH_IN_COURTYARD] = RPT_SEVERITY_ERROR;
+    m_DRCSeverities[DRCE_NPTH_IN_COURTYARD] = RPT_SEVERITY_ERROR;
 
-    m_DRCSeverities[ DRCE_DANGLING_TRACK ] = RPT_SEVERITY_WARNING;
-    m_DRCSeverities[ DRCE_DANGLING_VIA ] = RPT_SEVERITY_WARNING;
-    m_DRCSeverities[ DRCE_COPPER_OUTSIDE_BOARD ] = RPT_SEVERITY_WARNING;
+    m_DRCSeverities[DRCE_DANGLING_TRACK] = RPT_SEVERITY_WARNING;
+    m_DRCSeverities[DRCE_DANGLING_VIA] = RPT_SEVERITY_WARNING;
+    m_DRCSeverities[DRCE_COPPER_OUTSIDE_BOARD] = RPT_SEVERITY_WARNING;
 
     m_DRCSeverities[DRCE_MICROVIA_CROSSES_CORE] = RPT_SEVERITY_WARNING;
     m_DRCSeverities[DRCE_MICROVIA_SPANS_DIELECTRICS] = RPT_SEVERITY_WARNING;
     m_DRCSeverities[DRCE_MICROVIA_STACK_NOT_FILLED] = RPT_SEVERITY_WARNING;
 
-    m_DRCSeverities[ DRCE_COPPER_SLIVER ] = RPT_SEVERITY_WARNING;
-    m_DRCSeverities[ DRCE_ISOLATED_COPPER ] = RPT_SEVERITY_WARNING;
+    m_DRCSeverities[DRCE_COPPER_SLIVER] = RPT_SEVERITY_WARNING;
+    m_DRCSeverities[DRCE_ISOLATED_COPPER] = RPT_SEVERITY_WARNING;
 
-    m_DRCSeverities[ DRCE_PADSTACK ] = RPT_SEVERITY_WARNING;
-    m_DRCSeverities[ DRCE_FOOTPRINT_SCALED_WITH_PADS ] = RPT_SEVERITY_WARNING;
+    m_DRCSeverities[DRCE_PADSTACK] = RPT_SEVERITY_WARNING;
+    m_DRCSeverities[DRCE_FOOTPRINT_SCALED_WITH_PADS] = RPT_SEVERITY_WARNING;
 
-    m_DRCSeverities[ DRCE_MISSING_FOOTPRINT ] = RPT_SEVERITY_WARNING;
-    m_DRCSeverities[ DRCE_DUPLICATE_FOOTPRINT ] = RPT_SEVERITY_WARNING;
-    m_DRCSeverities[ DRCE_EXTRA_FOOTPRINT ] = RPT_SEVERITY_WARNING;
-    m_DRCSeverities[ DRCE_NET_CONFLICT ] = RPT_SEVERITY_WARNING;
-    m_DRCSeverities[ DRCE_SCHEMATIC_PARITY ] = RPT_SEVERITY_WARNING;
-    m_DRCSeverities[ DRCE_FOOTPRINT_FILTERS ] = RPT_SEVERITY_IGNORE;
-    m_DRCSeverities[ DRCE_SCHEMATIC_FIELDS_PARITY ] = RPT_SEVERITY_WARNING;
+    m_DRCSeverities[DRCE_MISSING_FOOTPRINT] = RPT_SEVERITY_WARNING;
+    m_DRCSeverities[DRCE_DUPLICATE_FOOTPRINT] = RPT_SEVERITY_WARNING;
+    m_DRCSeverities[DRCE_EXTRA_FOOTPRINT] = RPT_SEVERITY_WARNING;
+    m_DRCSeverities[DRCE_NET_CONFLICT] = RPT_SEVERITY_WARNING;
+    m_DRCSeverities[DRCE_SCHEMATIC_PARITY] = RPT_SEVERITY_WARNING;
+    m_DRCSeverities[DRCE_FOOTPRINT_FILTERS] = RPT_SEVERITY_IGNORE;
+    m_DRCSeverities[DRCE_SCHEMATIC_FIELDS_PARITY] = RPT_SEVERITY_WARNING;
 
-    m_DRCSeverities[ DRCE_SILK_CLEARANCE ] = RPT_SEVERITY_WARNING;
-    m_DRCSeverities[ DRCE_SILK_MASK_CLEARANCE ] = RPT_SEVERITY_WARNING;
-    m_DRCSeverities[ DRCE_SILK_EDGE_CLEARANCE ] = RPT_SEVERITY_WARNING;
-    m_DRCSeverities[ DRCE_TEXT_HEIGHT ] = RPT_SEVERITY_WARNING;
-    m_DRCSeverities[ DRCE_LINE_WIDTH ] = RPT_SEVERITY_WARNING;
+    m_DRCSeverities[DRCE_SILK_CLEARANCE] = RPT_SEVERITY_WARNING;
+    m_DRCSeverities[DRCE_SILK_MASK_CLEARANCE] = RPT_SEVERITY_WARNING;
+    m_DRCSeverities[DRCE_SILK_EDGE_CLEARANCE] = RPT_SEVERITY_WARNING;
+    m_DRCSeverities[DRCE_TEXT_HEIGHT] = RPT_SEVERITY_WARNING;
+    m_DRCSeverities[DRCE_LINE_WIDTH] = RPT_SEVERITY_WARNING;
 
-    m_DRCSeverities[ DRCE_FOOTPRINT_TYPE_MISMATCH ] = RPT_SEVERITY_IGNORE;
+    m_DRCSeverities[DRCE_FOOTPRINT_TYPE_MISMATCH] = RPT_SEVERITY_IGNORE;
 
-    m_DRCSeverities[ DRCE_LIB_FOOTPRINT_ISSUES ] = RPT_SEVERITY_WARNING;
-    m_DRCSeverities[ DRCE_LIB_FOOTPRINT_MISMATCH ] = RPT_SEVERITY_WARNING;
+    m_DRCSeverities[DRCE_LIB_FOOTPRINT_ISSUES] = RPT_SEVERITY_WARNING;
+    m_DRCSeverities[DRCE_LIB_FOOTPRINT_MISMATCH] = RPT_SEVERITY_WARNING;
 
-    m_DRCSeverities[ DRCE_CONNECTION_WIDTH ] = RPT_SEVERITY_WARNING;
+    m_DRCSeverities[DRCE_CONNECTION_WIDTH] = RPT_SEVERITY_WARNING;
 
     m_DRCSeverities[DRCE_MIRRORED_TEXT_ON_FRONT_LAYER] = RPT_SEVERITY_WARNING;
     m_DRCSeverities[DRCE_UNMIRRORED_TEXT_ON_BACK_LAYER] = RPT_SEVERITY_WARNING;
@@ -282,92 +282,87 @@ BOARD_DESIGN_SETTINGS::BOARD_DESIGN_SETTINGS( JSON_SETTINGS* aParent, const std:
     // project.  Going forward, the import feature will just import from other board files (since
     // we could have multi-board projects in the future anyway) so this functionality is dropped.
 
-    m_params.emplace_back( new PARAM<wxString>( "bom_export_filename",
-            &m_BomExportFileName, "${PROJECTNAME}.csv" ) );
+    m_params.emplace_back( new PARAM<wxString>( "bom_export_filename", &m_BomExportFileName, "${PROJECTNAME}.csv" ) );
 
-    m_params.emplace_back( new PARAM<BOM_PRESET>( "bom_settings",
-            &m_BomSettings, BOM_PRESET::DefaultEditing() ) );
-    m_params.emplace_back( new PARAM_LIST<BOM_PRESET>( "bom_presets",
-            &m_BomPresets, {} ) );
+    m_params.emplace_back( new PARAM<BOM_PRESET>( "bom_settings", &m_BomSettings, BOM_PRESET::DefaultEditing() ) );
+    m_params.emplace_back( new PARAM_LIST<BOM_PRESET>( "bom_presets", &m_BomPresets, {} ) );
 
-    m_params.emplace_back( new PARAM<BOM_FMT_PRESET>( "bom_fmt_settings",
-            &m_BomFmtSettings, BOM_FMT_PRESET::CSV() ) );
-    m_params.emplace_back( new PARAM_LIST<BOM_FMT_PRESET>( "bom_fmt_presets",
-            &m_BomFmtPresets, {} ) );
+    m_params.emplace_back( new PARAM<BOM_FMT_PRESET>( "bom_fmt_settings", &m_BomFmtSettings, BOM_FMT_PRESET::CSV() ) );
+    m_params.emplace_back( new PARAM_LIST<BOM_FMT_PRESET>( "bom_fmt_presets", &m_BomFmtPresets, {} ) );
 
-    m_params.emplace_back( new PARAM<bool>( "rules.use_height_for_length_calcs",
-            &m_UseHeightForLengthCalcs, true ) );
+    m_params.emplace_back( new PARAM<bool>( "rules.use_height_for_length_calcs", &m_UseHeightForLengthCalcs, true ) );
 
-    m_params.emplace_back( new PARAM_SCALED<int>( "rules.min_clearance",
-            &m_MinClearance, pcbIUScale.mmToIU( DEFAULT_MINCLEARANCE ),
+    m_params.emplace_back( new PARAM_SCALED<int>( "rules.min_clearance", &m_MinClearance,
+                                                  pcbIUScale.mmToIU( DEFAULT_MINCLEARANCE ), pcbIUScale.mmToIU( 0.00 ),
+                                                  pcbIUScale.mmToIU( 25.0 ), pcbIUScale.MM_PER_IU ) );
+
+    m_params.emplace_back( new PARAM_SCALED<int>( "rules.min_connection", &m_MinConn,
+                                                  pcbIUScale.mmToIU( DEFAULT_MINCONNECTION ), pcbIUScale.mmToIU( 0.00 ),
+                                                  pcbIUScale.mmToIU( 100.0 ), pcbIUScale.MM_PER_IU ) );
+
+    m_params.emplace_back( new PARAM_SCALED<int>( "rules.min_track_width", &m_TrackMinWidth,
+                                                  pcbIUScale.mmToIU( DEFAULT_TRACKMINWIDTH ), pcbIUScale.mmToIU( 0.00 ),
+                                                  pcbIUScale.mmToIU( 25.0 ), pcbIUScale.MM_PER_IU ) );
+
+    m_params.emplace_back( new PARAM_SCALED<int>( "rules.min_via_annular_width", &m_ViasMinAnnularWidth,
+                                                  pcbIUScale.mmToIU( DEFAULT_VIASMINSIZE ), pcbIUScale.mmToIU( 0.00 ),
+                                                  pcbIUScale.mmToIU( 25.0 ), pcbIUScale.MM_PER_IU ) );
+
+    m_params.emplace_back( new PARAM_SCALED<int>( "rules.min_via_diameter", &m_ViasMinSize,
+                                                  pcbIUScale.mmToIU( DEFAULT_VIASMINSIZE ), pcbIUScale.mmToIU( 0.00 ),
+                                                  pcbIUScale.mmToIU( 25.0 ), pcbIUScale.MM_PER_IU ) );
+
+    m_params.emplace_back( new PARAM_SCALED<int>(
+            "rules.min_through_hole_diameter", &m_MinThroughDrill, pcbIUScale.mmToIU( DEFAULT_MINTHROUGHDRILL ),
             pcbIUScale.mmToIU( 0.00 ), pcbIUScale.mmToIU( 25.0 ), pcbIUScale.MM_PER_IU ) );
 
-    m_params.emplace_back( new PARAM_SCALED<int>( "rules.min_connection",
-            &m_MinConn, pcbIUScale.mmToIU( DEFAULT_MINCONNECTION ),
-            pcbIUScale.mmToIU( 0.00 ), pcbIUScale.mmToIU( 100.0 ), pcbIUScale.MM_PER_IU ) );
-
-    m_params.emplace_back( new PARAM_SCALED<int>( "rules.min_track_width",
-            &m_TrackMinWidth, pcbIUScale.mmToIU( DEFAULT_TRACKMINWIDTH ),
-            pcbIUScale.mmToIU( 0.00 ), pcbIUScale.mmToIU( 25.0 ), pcbIUScale.MM_PER_IU ) );
-
-    m_params.emplace_back( new PARAM_SCALED<int>( "rules.min_via_annular_width",
-            &m_ViasMinAnnularWidth, pcbIUScale.mmToIU( DEFAULT_VIASMINSIZE ),
-            pcbIUScale.mmToIU( 0.00 ), pcbIUScale.mmToIU( 25.0 ), pcbIUScale.MM_PER_IU ) );
-
-    m_params.emplace_back( new PARAM_SCALED<int>( "rules.min_via_diameter",
-            &m_ViasMinSize, pcbIUScale.mmToIU( DEFAULT_VIASMINSIZE ),
-            pcbIUScale.mmToIU( 0.00 ), pcbIUScale.mmToIU( 25.0 ), pcbIUScale.MM_PER_IU ) );
-
-    m_params.emplace_back( new PARAM_SCALED<int>( "rules.min_through_hole_diameter",
-            &m_MinThroughDrill, pcbIUScale.mmToIU( DEFAULT_MINTHROUGHDRILL ),
-            pcbIUScale.mmToIU( 0.00 ), pcbIUScale.mmToIU( 25.0 ), pcbIUScale.MM_PER_IU ) );
-
-    m_params.emplace_back( new PARAM_SCALED<int>( "rules.min_microvia_diameter",
-            &m_MicroViasMinSize, pcbIUScale.mmToIU( DEFAULT_MICROVIASMINSIZE ),
+    m_params.emplace_back( new PARAM_SCALED<int>(
+            "rules.min_microvia_diameter", &m_MicroViasMinSize, pcbIUScale.mmToIU( DEFAULT_MICROVIASMINSIZE ),
             pcbIUScale.mmToIU( 0.00 ), pcbIUScale.mmToIU( 10.0 ), pcbIUScale.MM_PER_IU ) );
 
-    m_params.emplace_back( new PARAM_SCALED<int>( "rules.min_microvia_drill",
-            &m_MicroViasMinDrill, pcbIUScale.mmToIU( DEFAULT_MICROVIASMINDRILL ),
+    m_params.emplace_back( new PARAM_SCALED<int>(
+            "rules.min_microvia_drill", &m_MicroViasMinDrill, pcbIUScale.mmToIU( DEFAULT_MICROVIASMINDRILL ),
             pcbIUScale.mmToIU( 0.00 ), pcbIUScale.mmToIU( 10.0 ), pcbIUScale.MM_PER_IU ) );
 
-    m_params.emplace_back( new PARAM_SCALED<int>( "rules.min_hole_to_hole",
-            &m_HoleToHoleMin, pcbIUScale.mmToIU( DEFAULT_HOLETOHOLEMIN ),
-            pcbIUScale.mmToIU( 0.00 ), pcbIUScale.mmToIU( 10.0 ), pcbIUScale.MM_PER_IU ) );
+    m_params.emplace_back( new PARAM_SCALED<int>( "rules.min_hole_to_hole", &m_HoleToHoleMin,
+                                                  pcbIUScale.mmToIU( DEFAULT_HOLETOHOLEMIN ), pcbIUScale.mmToIU( 0.00 ),
+                                                  pcbIUScale.mmToIU( 10.0 ), pcbIUScale.MM_PER_IU ) );
 
-    m_params.emplace_back( new PARAM_SCALED<int>( "rules.min_hole_clearance",
-            &m_HoleClearance, pcbIUScale.mmToIU( DEFAULT_HOLECLEARANCE ),
-            pcbIUScale.mmToIU( 0.00 ), pcbIUScale.mmToIU( 100.0 ), pcbIUScale.MM_PER_IU ) );
+    m_params.emplace_back( new PARAM_SCALED<int>( "rules.min_hole_clearance", &m_HoleClearance,
+                                                  pcbIUScale.mmToIU( DEFAULT_HOLECLEARANCE ), pcbIUScale.mmToIU( 0.00 ),
+                                                  pcbIUScale.mmToIU( 100.0 ), pcbIUScale.MM_PER_IU ) );
 
-    m_params.emplace_back( new PARAM_SCALED<int>( "rules.min_silk_clearance",
-            &m_SilkClearance, pcbIUScale.mmToIU( DEFAULT_SILKCLEARANCE ),
+    m_params.emplace_back( new PARAM_SCALED<int>(
+            "rules.min_silk_clearance", &m_SilkClearance, pcbIUScale.mmToIU( DEFAULT_SILKCLEARANCE ),
             pcbIUScale.mmToIU( -10.0 ), pcbIUScale.mmToIU( 100.0 ), pcbIUScale.MM_PER_IU ) );
 
-    m_params.emplace_back( new PARAM_SCALED<int>( "rules.min_groove_width",
-            &m_MinGrooveWidth, pcbIUScale.mmToIU( DEFAULT_MINGROOVEWIDTH ),
+    m_params.emplace_back( new PARAM_SCALED<int>(
+            "rules.min_groove_width", &m_MinGrooveWidth, pcbIUScale.mmToIU( DEFAULT_MINGROOVEWIDTH ),
             pcbIUScale.mmToIU( 0.00 ), pcbIUScale.mmToIU( 25.0 ), pcbIUScale.MM_PER_IU ) );
 
     // While the maximum *effective* value is 4, we've had users interpret this as the count on
     // all layers, and enter something like 10.  They'll figure it out soon enough *unless* we
     // enforce a max of 4 (and therefore reset it back to the default of 2), at which point it
     // just looks buggy.
-    m_params.emplace_back( new PARAM<int>( "rules.min_resolved_spokes",
-            &m_MinResolvedSpokes, DEFAULT_MINRESOLVEDSPOKES, 0, 99 ) );
+    m_params.emplace_back(
+            new PARAM<int>( "rules.min_resolved_spokes", &m_MinResolvedSpokes, DEFAULT_MINRESOLVEDSPOKES, 0, 99 ) );
 
-    m_params.emplace_back( new PARAM_SCALED<int>( "rules.min_text_height",
-            &m_MinSilkTextHeight, pcbIUScale.mmToIU( DEFAULT_SILK_TEXT_SIZE * 0.8 ),
+    m_params.emplace_back( new PARAM_SCALED<int>(
+            "rules.min_text_height", &m_MinSilkTextHeight, pcbIUScale.mmToIU( DEFAULT_SILK_TEXT_SIZE * 0.8 ),
             pcbIUScale.mmToIU( 0.00 ), pcbIUScale.mmToIU( 100.0 ), pcbIUScale.MM_PER_IU ) );
 
-    m_params.emplace_back( new PARAM_SCALED<int>( "rules.min_silk_line_width",
-            &m_MinSilkLineWidth, pcbIUScale.mmToIU( DEFAULT_SILK_TEXT_WIDTH * 0.8 ),
+    m_params.emplace_back( new PARAM_SCALED<int>(
+            "rules.min_silk_line_width", &m_MinSilkLineWidth, pcbIUScale.mmToIU( DEFAULT_SILK_TEXT_WIDTH * 0.8 ),
             pcbIUScale.mmToIU( 0.00 ), pcbIUScale.mmToIU( 25.0 ), pcbIUScale.MM_PER_IU ) );
 
     // Note: a clearance of -0.01 is a flag indicating we should use the legacy (pre-6.0) method
     // based on the edge cut thicknesses.
-    m_params.emplace_back( new PARAM_SCALED<int>( "rules.min_copper_edge_clearance",
-            &m_CopperEdgeClearance, pcbIUScale.mmToIU( DEFAULT_COPPEREDGECLEARANCE ),
+    m_params.emplace_back( new PARAM_SCALED<int>(
+            "rules.min_copper_edge_clearance", &m_CopperEdgeClearance, pcbIUScale.mmToIU( DEFAULT_COPPEREDGECLEARANCE ),
             pcbIUScale.mmToIU( -0.01 ), pcbIUScale.mmToIU( 25.0 ), pcbIUScale.MM_PER_IU ) );
 
-    m_params.emplace_back( new PARAM_LAMBDA<nlohmann::json>( "rule_severities",
+    m_params.emplace_back( new PARAM_LAMBDA<nlohmann::json>(
+            "rule_severities",
             [&]() -> nlohmann::json
             {
                 nlohmann::json ret = {};
@@ -400,13 +395,14 @@ BOARD_DESIGN_SETTINGS::BOARD_DESIGN_SETTINGS( JSON_SETTINGS* aParent, const std:
 
                 for( const RC_ITEM& item : DRC_ITEM::GetItemsWithSeverities() )
                 {
-                    wxString name = item.GetSettingsKey();
+                    wxString    name = item.GetSettingsKey();
                     std::string key( name.ToUTF8() );
 
                     if( aJson.contains( key ) )
                         m_DRCSeverities[item.GetErrorCode()] = SeverityFromString( aJson[key] );
                 }
-            }, {} ) );
+            },
+            {} ) );
 
     // Which kinds of rule the on-line check runs: only the kinds set are written
     m_params.emplace_back( new PARAM_LAMBDA<nlohmann::json>(
@@ -435,7 +431,8 @@ BOARD_DESIGN_SETTINGS::BOARD_DESIGN_SETTINGS( JSON_SETTINGS* aParent, const std:
             },
             nlohmann::json::object() ) );
 
-    m_params.emplace_back( new PARAM_LAMBDA<nlohmann::json>( "drc_exclusions",
+    m_params.emplace_back( new PARAM_LAMBDA<nlohmann::json>(
+            "drc_exclusions",
             [&]() -> nlohmann::json
             {
                 nlohmann::json js = nlohmann::json::array();
@@ -465,7 +462,8 @@ BOARD_DESIGN_SETTINGS::BOARD_DESIGN_SETTINGS( JSON_SETTINGS* aParent, const std:
             },
             {} ) );
 
-    m_params.emplace_back( new PARAM_LAMBDA<nlohmann::json>( "track_widths",
+    m_params.emplace_back( new PARAM_LAMBDA<nlohmann::json>(
+            "track_widths",
             [&]() -> nlohmann::json
             {
                 nlohmann::json js = nlohmann::json::array();
@@ -492,7 +490,8 @@ BOARD_DESIGN_SETTINGS::BOARD_DESIGN_SETTINGS( JSON_SETTINGS* aParent, const std:
             },
             {} ) );
 
-    m_params.emplace_back( new PARAM_LAMBDA<nlohmann::json>( "via_dimensions",
+    m_params.emplace_back( new PARAM_LAMBDA<nlohmann::json>(
+            "via_dimensions",
             [&]() -> nlohmann::json
             {
                 nlohmann::json js = nlohmann::json::array();
@@ -502,7 +501,7 @@ BOARD_DESIGN_SETTINGS::BOARD_DESIGN_SETTINGS( JSON_SETTINGS* aParent, const std:
                     nlohmann::json entry = {};
 
                     entry["diameter"] = pcbIUScale.IUTomm( via.m_Diameter );
-                    entry["drill"]    = pcbIUScale.IUTomm( via.m_Drill );
+                    entry["drill"] = pcbIUScale.IUTomm( via.m_Drill );
 
                     js.push_back( entry );
                 }
@@ -525,7 +524,7 @@ BOARD_DESIGN_SETTINGS::BOARD_DESIGN_SETTINGS( JSON_SETTINGS* aParent, const std:
                         continue;
 
                     int diameter = pcbIUScale.mmToIU( entry["diameter"].get<double>() );
-                    int drill    = pcbIUScale.mmToIU( entry["drill"].get<double>() );
+                    int drill = pcbIUScale.mmToIU( entry["drill"].get<double>() );
 
                     m_ViasDimensionsList.emplace_back( VIA_DIMENSION( diameter, drill ) );
                 }
@@ -642,7 +641,8 @@ BOARD_DESIGN_SETTINGS::BOARD_DESIGN_SETTINGS( JSON_SETTINGS* aParent, const std:
             },
             {} ) );
 
-    m_params.emplace_back( new PARAM_LAMBDA<nlohmann::json>( "diff_pair_dimensions",
+    m_params.emplace_back( new PARAM_LAMBDA<nlohmann::json>(
+            "diff_pair_dimensions",
             [&]() -> nlohmann::json
             {
                 nlohmann::json js = nlohmann::json::array();
@@ -651,8 +651,8 @@ BOARD_DESIGN_SETTINGS::BOARD_DESIGN_SETTINGS( JSON_SETTINGS* aParent, const std:
                 {
                     nlohmann::json entry = {};
 
-                    entry["width"]   = pcbIUScale.IUTomm( pair.m_Width );
-                    entry["gap"]     = pcbIUScale.IUTomm( pair.m_Gap );
+                    entry["width"] = pcbIUScale.IUTomm( pair.m_Width );
+                    entry["gap"] = pcbIUScale.IUTomm( pair.m_Gap );
                     entry["via_gap"] = pcbIUScale.IUTomm( pair.m_ViaGap );
 
                     js.push_back( entry );
@@ -672,15 +672,13 @@ BOARD_DESIGN_SETTINGS::BOARD_DESIGN_SETTINGS( JSON_SETTINGS* aParent, const std:
                     if( entry.empty() || !entry.is_object() )
                         continue;
 
-                    if( !entry.contains( "width" )
-                            || !entry.contains( "gap" )
-                            || !entry.contains( "via_gap" ) )
+                    if( !entry.contains( "width" ) || !entry.contains( "gap" ) || !entry.contains( "via_gap" ) )
                     {
                         continue;
                     }
 
-                    int width   = pcbIUScale.mmToIU( entry["width"].get<double>() );
-                    int gap     = pcbIUScale.mmToIU( entry["gap"].get<double>() );
+                    int width = pcbIUScale.mmToIU( entry["width"].get<double>() );
+                    int gap = pcbIUScale.mmToIU( entry["gap"].get<double>() );
                     int via_gap = pcbIUScale.mmToIU( entry["via_gap"].get<double>() );
 
                     m_DiffPairDimensionsList.emplace_back( DIFF_PAIR_DIMENSION( width, gap, via_gap ) );
@@ -689,17 +687,18 @@ BOARD_DESIGN_SETTINGS::BOARD_DESIGN_SETTINGS( JSON_SETTINGS* aParent, const std:
             {} ) );
 
     // Handle options for teardrops (targets and some others):
-    m_params.emplace_back( new PARAM_LAMBDA<nlohmann::json>( "teardrop_options",
+    m_params.emplace_back( new PARAM_LAMBDA<nlohmann::json>(
+            "teardrop_options",
             [&]() -> nlohmann::json
             {
                 nlohmann::json js = nlohmann::json::array();
                 nlohmann::json entry = {};
 
-                entry["td_onvia"]  = m_TeardropParamsList.m_TargetVias;
-                entry["td_onpthpad"]  = m_TeardropParamsList.m_TargetPTHPads;
-                entry["td_onsmdpad"]  = m_TeardropParamsList.m_TargetSMDPads;
-                entry["td_ontrackend"]  = m_TeardropParamsList.m_TargetTrack2Track;
-                entry["td_onroundshapesonly"]  = m_TeardropParamsList.m_UseRoundShapesOnly;
+                entry["td_onvia"] = m_TeardropParamsList.m_TargetVias;
+                entry["td_onpthpad"] = m_TeardropParamsList.m_TargetPTHPads;
+                entry["td_onsmdpad"] = m_TeardropParamsList.m_TargetSMDPads;
+                entry["td_ontrackend"] = m_TeardropParamsList.m_TargetTrack2Track;
+                entry["td_onroundshapesonly"] = m_TeardropParamsList.m_UseRoundShapesOnly;
 
                 js.push_back( entry );
 
@@ -733,7 +732,7 @@ BOARD_DESIGN_SETTINGS::BOARD_DESIGN_SETTINGS( JSON_SETTINGS* aParent, const std:
                     // Legacy settings
                     for( int ii = 0; ii < 3; ++ii )
                     {
-                        TEARDROP_PARAMETERS* td_prm = m_TeardropParamsList.GetParameters( (TARGET_TD)ii );
+                        TEARDROP_PARAMETERS* td_prm = m_TeardropParamsList.GetParameters( (TARGET_TD) ii );
 
                         if( entry.contains( "td_allow_use_two_tracks" ) )
                             td_prm->m_AllowUseTwoTracks = entry["td_allow_use_two_tracks"].get<bool>();
@@ -752,26 +751,27 @@ BOARD_DESIGN_SETTINGS::BOARD_DESIGN_SETTINGS( JSON_SETTINGS* aParent, const std:
             {} ) );
 
     // Handle parameters (sizes, shape) for each type of teardrop:
-    m_params.emplace_back( new PARAM_LAMBDA<nlohmann::json>( "teardrop_parameters",
+    m_params.emplace_back( new PARAM_LAMBDA<nlohmann::json>(
+            "teardrop_parameters",
             [&]() -> nlohmann::json
             {
                 nlohmann::json js = nlohmann::json::array();
 
                 for( size_t ii = 0; ii < m_TeardropParamsList.GetParametersCount(); ii++ )
                 {
-                    nlohmann::json entry = {};
-                    TEARDROP_PARAMETERS* td_prm = m_TeardropParamsList.GetParameters( (TARGET_TD)ii );
+                    nlohmann::json       entry = {};
+                    TEARDROP_PARAMETERS* td_prm = m_TeardropParamsList.GetParameters( (TARGET_TD) ii );
 
-                    entry["td_target_name"]  = GetTeardropTargetCanonicalName( (TARGET_TD)ii );
-                    entry["td_enabled"]  = td_prm->m_Enabled;
-                    entry["td_maxlen"]  = pcbIUScale.IUTomm( td_prm->m_TdMaxLen );
-                    entry["td_maxheight"]  = pcbIUScale.IUTomm( td_prm->m_TdMaxWidth );
-                    entry["td_length_ratio"]  = td_prm->m_BestLengthRatio;
-                    entry["td_height_ratio"]  = td_prm->m_BestWidthRatio;
-                    entry["td_curve_segcount"]  = td_prm->m_CurvedEdges ? 1 : 0;
+                    entry["td_target_name"] = GetTeardropTargetCanonicalName( (TARGET_TD) ii );
+                    entry["td_enabled"] = td_prm->m_Enabled;
+                    entry["td_maxlen"] = pcbIUScale.IUTomm( td_prm->m_TdMaxLen );
+                    entry["td_maxheight"] = pcbIUScale.IUTomm( td_prm->m_TdMaxWidth );
+                    entry["td_length_ratio"] = td_prm->m_BestLengthRatio;
+                    entry["td_height_ratio"] = td_prm->m_BestWidthRatio;
+                    entry["td_curve_segcount"] = td_prm->m_CurvedEdges ? 1 : 0;
                     entry["td_width_to_size_filter_ratio"] = td_prm->m_WidthtoSizeFilterRatio;
                     entry["td_allow_use_two_tracks"] = td_prm->m_AllowUseTwoTracks;
-                    entry["td_on_pad_in_zone"]  = td_prm->m_TdOnPadsInZones;
+                    entry["td_on_pad_in_zone"] = td_prm->m_TdOnPadsInZones;
 
                     js.push_back( entry );
                 }
@@ -795,7 +795,7 @@ BOARD_DESIGN_SETTINGS::BOARD_DESIGN_SETTINGS( JSON_SETTINGS* aParent, const std:
 
                     if( idx >= 0 && idx < 3 )
                     {
-                        TEARDROP_PARAMETERS* td_prm = m_TeardropParamsList.GetParameters( (TARGET_TD)idx );
+                        TEARDROP_PARAMETERS* td_prm = m_TeardropParamsList.GetParameters( (TARGET_TD) idx );
 
                         // Pads and vias carry their enable in the board file; this one has
                         // nowhere else to live.
@@ -833,25 +833,25 @@ BOARD_DESIGN_SETTINGS::BOARD_DESIGN_SETTINGS( JSON_SETTINGS* aParent, const std:
             },
             {} ) );
 
-    m_params.emplace_back( new PARAM_LAMBDA<nlohmann::json>( "tuning_pattern_settings",
+    m_params.emplace_back( new PARAM_LAMBDA<nlohmann::json>(
+            "tuning_pattern_settings",
             [&]() -> nlohmann::json
             {
                 nlohmann::json js = {};
 
-                auto make_settings =
-                        []( const PNS::MEANDER_SETTINGS& aSettings )
-                        {
-                            nlohmann::json entry = {};
+                auto make_settings = []( const PNS::MEANDER_SETTINGS& aSettings )
+                {
+                    nlohmann::json entry = {};
 
-                            entry["min_amplitude"] = pcbIUScale.IUTomm( aSettings.m_minAmplitude );
-                            entry["max_amplitude"] = pcbIUScale.IUTomm( aSettings.m_maxAmplitude );
-                            entry["spacing"] = pcbIUScale.IUTomm( aSettings.m_spacing );
-                            entry["corner_style"] = aSettings.m_cornerStyle == PNS::MEANDER_STYLE_CHAMFER ? 0 : 1;
-                            entry["corner_radius_percentage"] = aSettings.m_cornerRadiusPercentage;
-                            entry["single_sided"] = aSettings.m_singleSided;
+                    entry["min_amplitude"] = pcbIUScale.IUTomm( aSettings.m_minAmplitude );
+                    entry["max_amplitude"] = pcbIUScale.IUTomm( aSettings.m_maxAmplitude );
+                    entry["spacing"] = pcbIUScale.IUTomm( aSettings.m_spacing );
+                    entry["corner_style"] = aSettings.m_cornerStyle == PNS::MEANDER_STYLE_CHAMFER ? 0 : 1;
+                    entry["corner_radius_percentage"] = aSettings.m_cornerRadiusPercentage;
+                    entry["single_sided"] = aSettings.m_singleSided;
 
-                            return entry;
-                        };
+                    return entry;
+                };
 
                 js["single_track_defaults"] = make_settings( m_SingleTrackMeanderSettings );
                 js["diff_pair_defaults"] = make_settings( m_DiffPairMeanderSettings );
@@ -861,34 +861,33 @@ BOARD_DESIGN_SETTINGS::BOARD_DESIGN_SETTINGS( JSON_SETTINGS* aParent, const std:
             },
             [&]( const nlohmann::json& aObj )
             {
-                auto read_settings =
-                        []( const nlohmann::json& entry ) -> PNS::MEANDER_SETTINGS
-                        {
-                            PNS::MEANDER_SETTINGS settings;
+                auto read_settings = []( const nlohmann::json& entry ) -> PNS::MEANDER_SETTINGS
+                {
+                    PNS::MEANDER_SETTINGS settings;
 
-                            if( entry.contains( "min_amplitude" ) )
-                                settings.m_minAmplitude = pcbIUScale.mmToIU( entry["min_amplitude"].get<double>() );
+                    if( entry.contains( "min_amplitude" ) )
+                        settings.m_minAmplitude = pcbIUScale.mmToIU( entry["min_amplitude"].get<double>() );
 
-                            if( entry.contains( "max_amplitude" ) )
-                                settings.m_maxAmplitude = pcbIUScale.mmToIU( entry["max_amplitude"].get<double>() );
+                    if( entry.contains( "max_amplitude" ) )
+                        settings.m_maxAmplitude = pcbIUScale.mmToIU( entry["max_amplitude"].get<double>() );
 
-                            if( entry.contains( "spacing" ) )
-                                settings.m_spacing = pcbIUScale.mmToIU( entry["spacing"].get<double>() );
+                    if( entry.contains( "spacing" ) )
+                        settings.m_spacing = pcbIUScale.mmToIU( entry["spacing"].get<double>() );
 
-                            if( entry.contains( "corner_style" ) )
-                            {
-                                settings.m_cornerStyle = entry["corner_style"] == 0 ? PNS::MEANDER_STYLE_CHAMFER
-                                                                                    : PNS::MEANDER_STYLE_ROUND;
-                            }
+                    if( entry.contains( "corner_style" ) )
+                    {
+                        settings.m_cornerStyle =
+                                entry["corner_style"] == 0 ? PNS::MEANDER_STYLE_CHAMFER : PNS::MEANDER_STYLE_ROUND;
+                    }
 
-                            if( entry.contains( "corner_radius_percentage" ) )
-                                settings.m_cornerRadiusPercentage = entry["corner_radius_percentage"].get<int>();
+                    if( entry.contains( "corner_radius_percentage" ) )
+                        settings.m_cornerRadiusPercentage = entry["corner_radius_percentage"].get<int>();
 
-                            if( entry.contains( "single_sided" ) )
-                                settings.m_singleSided = entry["single_sided"].get<bool>();
+                    if( entry.contains( "single_sided" ) )
+                        settings.m_singleSided = entry["single_sided"].get<bool>();
 
-                            return settings;
-                        };
+                    return settings;
+                };
 
                 if( aObj.contains( "single_track_defaults" ) )
                     m_SingleTrackMeanderSettings = read_settings( aObj["single_track_defaults"] );
@@ -906,168 +905,154 @@ BOARD_DESIGN_SETTINGS::BOARD_DESIGN_SETTINGS( JSON_SETTINGS* aParent, const std:
     int minStroke = 1;
     int maxStroke = pcbIUScale.mmToIU( 100 );
 
-    m_params.emplace_back( new PARAM_SCALED<int>( "defaults.silk_line_width",
-            &m_LineThickness[LAYER_CLASS_SILK], pcbIUScale.mmToIU( DEFAULT_SILK_LINE_WIDTH ),
-            minStroke, maxStroke, pcbIUScale.MM_PER_IU ) );
+    m_params.emplace_back( new PARAM_SCALED<int>( "defaults.silk_line_width", &m_LineThickness[LAYER_CLASS_SILK],
+                                                  pcbIUScale.mmToIU( DEFAULT_SILK_LINE_WIDTH ), minStroke, maxStroke,
+                                                  pcbIUScale.MM_PER_IU ) );
 
-    m_params.emplace_back( new PARAM_SCALED<int>( "defaults.silk_text_size_v",
-            &m_TextSize[LAYER_CLASS_SILK].y, pcbIUScale.mmToIU( DEFAULT_SILK_TEXT_SIZE ),
-            minTextSize, maxTextSize, pcbIUScale.MM_PER_IU ) );
+    m_params.emplace_back( new PARAM_SCALED<int>( "defaults.silk_text_size_v", &m_TextSize[LAYER_CLASS_SILK].y,
+                                                  pcbIUScale.mmToIU( DEFAULT_SILK_TEXT_SIZE ), minTextSize, maxTextSize,
+                                                  pcbIUScale.MM_PER_IU ) );
 
-    m_params.emplace_back( new PARAM_SCALED<int>( "defaults.silk_text_size_h",
-            &m_TextSize[LAYER_CLASS_SILK].x, pcbIUScale.mmToIU( DEFAULT_SILK_TEXT_SIZE ),
-            minTextSize, maxTextSize, pcbIUScale.MM_PER_IU ) );
+    m_params.emplace_back( new PARAM_SCALED<int>( "defaults.silk_text_size_h", &m_TextSize[LAYER_CLASS_SILK].x,
+                                                  pcbIUScale.mmToIU( DEFAULT_SILK_TEXT_SIZE ), minTextSize, maxTextSize,
+                                                  pcbIUScale.MM_PER_IU ) );
 
-    m_params.emplace_back( new PARAM_SCALED<int>( "defaults.silk_text_thickness",
-            &m_TextThickness[LAYER_CLASS_SILK], pcbIUScale.mmToIU( DEFAULT_SILK_TEXT_WIDTH ),
-            minStroke, maxStroke, pcbIUScale.MM_PER_IU ) );
+    m_params.emplace_back( new PARAM_SCALED<int>( "defaults.silk_text_thickness", &m_TextThickness[LAYER_CLASS_SILK],
+                                                  pcbIUScale.mmToIU( DEFAULT_SILK_TEXT_WIDTH ), minStroke, maxStroke,
+                                                  pcbIUScale.MM_PER_IU ) );
 
-    m_params.emplace_back( new PARAM<bool>( "defaults.silk_text_italic",
-            &m_TextItalic[LAYER_CLASS_SILK], false ) );
+    m_params.emplace_back( new PARAM<bool>( "defaults.silk_text_italic", &m_TextItalic[LAYER_CLASS_SILK], false ) );
 
     m_params.emplace_back(
             new PARAM<wxString>( "defaults.silk_text_font", &m_TextFont[LAYER_CLASS_SILK], wxEmptyString ) );
 
-    m_params.emplace_back( new PARAM<bool>( "defaults.silk_text_upright",
-            &m_TextUpright[ LAYER_CLASS_SILK ], true ) );
+    m_params.emplace_back( new PARAM<bool>( "defaults.silk_text_upright", &m_TextUpright[LAYER_CLASS_SILK], true ) );
 
-    m_params.emplace_back( new PARAM_SCALED<int>( "defaults.copper_line_width",
-            &m_LineThickness[LAYER_CLASS_COPPER], pcbIUScale.mmToIU( DEFAULT_COPPER_LINE_WIDTH ),
-            minStroke, maxStroke, pcbIUScale.MM_PER_IU ) );
+    m_params.emplace_back( new PARAM_SCALED<int>( "defaults.copper_line_width", &m_LineThickness[LAYER_CLASS_COPPER],
+                                                  pcbIUScale.mmToIU( DEFAULT_COPPER_LINE_WIDTH ), minStroke, maxStroke,
+                                                  pcbIUScale.MM_PER_IU ) );
 
-    m_params.emplace_back( new PARAM_SCALED<int>( "defaults.copper_text_size_v",
-            &m_TextSize[LAYER_CLASS_COPPER].y, pcbIUScale.mmToIU( DEFAULT_COPPER_TEXT_SIZE ),
-            minTextSize, maxTextSize, pcbIUScale.MM_PER_IU ) );
+    m_params.emplace_back( new PARAM_SCALED<int>( "defaults.copper_text_size_v", &m_TextSize[LAYER_CLASS_COPPER].y,
+                                                  pcbIUScale.mmToIU( DEFAULT_COPPER_TEXT_SIZE ), minTextSize,
+                                                  maxTextSize, pcbIUScale.MM_PER_IU ) );
 
-    m_params.emplace_back( new PARAM_SCALED<int>( "defaults.copper_text_size_h",
-            &m_TextSize[LAYER_CLASS_COPPER].x, pcbIUScale.mmToIU( DEFAULT_COPPER_TEXT_SIZE ),
-            minTextSize, maxTextSize, pcbIUScale.MM_PER_IU ) );
+    m_params.emplace_back( new PARAM_SCALED<int>( "defaults.copper_text_size_h", &m_TextSize[LAYER_CLASS_COPPER].x,
+                                                  pcbIUScale.mmToIU( DEFAULT_COPPER_TEXT_SIZE ), minTextSize,
+                                                  maxTextSize, pcbIUScale.MM_PER_IU ) );
 
-    m_params.emplace_back( new PARAM_SCALED<int>( "defaults.copper_text_thickness",
-            &m_TextThickness[LAYER_CLASS_COPPER], pcbIUScale.mmToIU( DEFAULT_COPPER_TEXT_WIDTH ),
-            minStroke, maxStroke, pcbIUScale.MM_PER_IU ) );
+    m_params.emplace_back( new PARAM_SCALED<int>(
+            "defaults.copper_text_thickness", &m_TextThickness[LAYER_CLASS_COPPER],
+            pcbIUScale.mmToIU( DEFAULT_COPPER_TEXT_WIDTH ), minStroke, maxStroke, pcbIUScale.MM_PER_IU ) );
 
-    m_params.emplace_back( new PARAM<bool>( "defaults.copper_text_italic",
-            &m_TextItalic[LAYER_CLASS_COPPER], false ) );
+    m_params.emplace_back( new PARAM<bool>( "defaults.copper_text_italic", &m_TextItalic[LAYER_CLASS_COPPER], false ) );
 
     m_params.emplace_back(
             new PARAM<wxString>( "defaults.copper_text_font", &m_TextFont[LAYER_CLASS_COPPER], wxEmptyString ) );
 
-    m_params.emplace_back( new PARAM<bool>( "defaults.copper_text_upright",
-            &m_TextUpright[LAYER_CLASS_COPPER], true ) );
+    m_params.emplace_back(
+            new PARAM<bool>( "defaults.copper_text_upright", &m_TextUpright[LAYER_CLASS_COPPER], true ) );
 
-    m_params.emplace_back( new PARAM_SCALED<int>( "defaults.board_outline_line_width",
-            &m_LineThickness[LAYER_CLASS_EDGES], pcbIUScale.mmToIU( DEFAULT_EDGE_WIDTH ),
-            minStroke, maxStroke, pcbIUScale.MM_PER_IU ) );
+    m_params.emplace_back( new PARAM_SCALED<int>(
+            "defaults.board_outline_line_width", &m_LineThickness[LAYER_CLASS_EDGES],
+            pcbIUScale.mmToIU( DEFAULT_EDGE_WIDTH ), minStroke, maxStroke, pcbIUScale.MM_PER_IU ) );
 
-    m_params.emplace_back( new PARAM_SCALED<int>( "defaults.courtyard_line_width",
-            &m_LineThickness[LAYER_CLASS_COURTYARD], pcbIUScale.mmToIU( DEFAULT_COURTYARD_WIDTH ),
-            minStroke, maxStroke, pcbIUScale.MM_PER_IU ) );
+    m_params.emplace_back( new PARAM_SCALED<int>(
+            "defaults.courtyard_line_width", &m_LineThickness[LAYER_CLASS_COURTYARD],
+            pcbIUScale.mmToIU( DEFAULT_COURTYARD_WIDTH ), minStroke, maxStroke, pcbIUScale.MM_PER_IU ) );
 
-    m_params.emplace_back( new PARAM_SCALED<int>( "defaults.fab_line_width",
-            &m_LineThickness[LAYER_CLASS_FAB], pcbIUScale.mmToIU( DEFAULT_LINE_WIDTH ),
-            minStroke, maxStroke, pcbIUScale.MM_PER_IU ) );
+    m_params.emplace_back( new PARAM_SCALED<int>( "defaults.fab_line_width", &m_LineThickness[LAYER_CLASS_FAB],
+                                                  pcbIUScale.mmToIU( DEFAULT_LINE_WIDTH ), minStroke, maxStroke,
+                                                  pcbIUScale.MM_PER_IU ) );
 
-    m_params.emplace_back( new PARAM_SCALED<int>( "defaults.fab_text_size_v",
-            &m_TextSize[LAYER_CLASS_FAB].y, pcbIUScale.mmToIU( DEFAULT_TEXT_SIZE ),
-            minTextSize, maxTextSize, pcbIUScale.MM_PER_IU ) );
+    m_params.emplace_back( new PARAM_SCALED<int>( "defaults.fab_text_size_v", &m_TextSize[LAYER_CLASS_FAB].y,
+                                                  pcbIUScale.mmToIU( DEFAULT_TEXT_SIZE ), minTextSize, maxTextSize,
+                                                  pcbIUScale.MM_PER_IU ) );
 
-    m_params.emplace_back( new PARAM_SCALED<int>( "defaults.fab_text_size_h",
-            &m_TextSize[LAYER_CLASS_FAB].x, pcbIUScale.mmToIU( DEFAULT_TEXT_SIZE ),
-            minTextSize, maxTextSize, pcbIUScale.MM_PER_IU ) );
+    m_params.emplace_back( new PARAM_SCALED<int>( "defaults.fab_text_size_h", &m_TextSize[LAYER_CLASS_FAB].x,
+                                                  pcbIUScale.mmToIU( DEFAULT_TEXT_SIZE ), minTextSize, maxTextSize,
+                                                  pcbIUScale.MM_PER_IU ) );
 
-    m_params.emplace_back( new PARAM_SCALED<int>( "defaults.fab_text_thickness",
-            &m_TextThickness[LAYER_CLASS_FAB], pcbIUScale.mmToIU( DEFAULT_TEXT_WIDTH ),
-            minStroke, maxStroke, pcbIUScale.MM_PER_IU ) );
+    m_params.emplace_back( new PARAM_SCALED<int>( "defaults.fab_text_thickness", &m_TextThickness[LAYER_CLASS_FAB],
+                                                  pcbIUScale.mmToIU( DEFAULT_TEXT_WIDTH ), minStroke, maxStroke,
+                                                  pcbIUScale.MM_PER_IU ) );
 
-    m_params.emplace_back( new PARAM<bool>( "defaults.fab_text_italic",
-            &m_TextItalic[LAYER_CLASS_FAB], false ) );
+    m_params.emplace_back( new PARAM<bool>( "defaults.fab_text_italic", &m_TextItalic[LAYER_CLASS_FAB], false ) );
 
     m_params.emplace_back(
             new PARAM<wxString>( "defaults.fab_text_font", &m_TextFont[LAYER_CLASS_FAB], wxEmptyString ) );
 
-    m_params.emplace_back( new PARAM<bool>( "defaults.fab_text_upright",
-            &m_TextUpright[LAYER_CLASS_FAB], true ) );
+    m_params.emplace_back( new PARAM<bool>( "defaults.fab_text_upright", &m_TextUpright[LAYER_CLASS_FAB], true ) );
 
-    m_params.emplace_back( new PARAM_SCALED<int>( "defaults.other_line_width",
-            &m_LineThickness[LAYER_CLASS_OTHERS], pcbIUScale.mmToIU( DEFAULT_LINE_WIDTH ),
-            minStroke, maxStroke, pcbIUScale.MM_PER_IU ) );
+    m_params.emplace_back( new PARAM_SCALED<int>( "defaults.other_line_width", &m_LineThickness[LAYER_CLASS_OTHERS],
+                                                  pcbIUScale.mmToIU( DEFAULT_LINE_WIDTH ), minStroke, maxStroke,
+                                                  pcbIUScale.MM_PER_IU ) );
 
-    m_params.emplace_back( new PARAM_SCALED<int>( "defaults.other_text_size_v",
-            &m_TextSize[LAYER_CLASS_OTHERS].y, pcbIUScale.mmToIU( DEFAULT_TEXT_SIZE ),
-            minTextSize, maxTextSize, pcbIUScale.MM_PER_IU ) );
+    m_params.emplace_back( new PARAM_SCALED<int>( "defaults.other_text_size_v", &m_TextSize[LAYER_CLASS_OTHERS].y,
+                                                  pcbIUScale.mmToIU( DEFAULT_TEXT_SIZE ), minTextSize, maxTextSize,
+                                                  pcbIUScale.MM_PER_IU ) );
 
-    m_params.emplace_back( new PARAM_SCALED<int>( "defaults.other_text_size_h",
-            &m_TextSize[LAYER_CLASS_OTHERS].x, pcbIUScale.mmToIU( DEFAULT_TEXT_SIZE ),
-            minTextSize, maxTextSize, pcbIUScale.MM_PER_IU ) );
+    m_params.emplace_back( new PARAM_SCALED<int>( "defaults.other_text_size_h", &m_TextSize[LAYER_CLASS_OTHERS].x,
+                                                  pcbIUScale.mmToIU( DEFAULT_TEXT_SIZE ), minTextSize, maxTextSize,
+                                                  pcbIUScale.MM_PER_IU ) );
 
-    m_params.emplace_back( new PARAM_SCALED<int>( "defaults.other_text_thickness",
-            &m_TextThickness[LAYER_CLASS_OTHERS], pcbIUScale.mmToIU( DEFAULT_TEXT_WIDTH ),
-            minStroke, maxStroke, pcbIUScale.MM_PER_IU ) );
+    m_params.emplace_back( new PARAM_SCALED<int>( "defaults.other_text_thickness", &m_TextThickness[LAYER_CLASS_OTHERS],
+                                                  pcbIUScale.mmToIU( DEFAULT_TEXT_WIDTH ), minStroke, maxStroke,
+                                                  pcbIUScale.MM_PER_IU ) );
 
-    m_params.emplace_back( new PARAM<bool>( "defaults.other_text_italic",
-            &m_TextItalic[LAYER_CLASS_OTHERS], false ) );
+    m_params.emplace_back( new PARAM<bool>( "defaults.other_text_italic", &m_TextItalic[LAYER_CLASS_OTHERS], false ) );
 
     m_params.emplace_back(
             new PARAM<wxString>( "defaults.other_text_font", &m_TextFont[LAYER_CLASS_OTHERS], wxEmptyString ) );
 
-    m_params.emplace_back( new PARAM<bool>( "defaults.other_text_upright",
-            &m_TextUpright[LAYER_CLASS_OTHERS], true ) );
+    m_params.emplace_back( new PARAM<bool>( "defaults.other_text_upright", &m_TextUpright[LAYER_CLASS_OTHERS], true ) );
 
-    m_params.emplace_back( new PARAM_ENUM<DIM_UNITS_MODE>( "defaults.dimension_units",
-            &m_DimensionUnitsMode, DIM_UNITS_MODE::AUTOMATIC, DIM_UNITS_MODE::INCH,
-            DIM_UNITS_MODE::AUTOMATIC ) );
+    m_params.emplace_back( new PARAM_ENUM<DIM_UNITS_MODE>( "defaults.dimension_units", &m_DimensionUnitsMode,
+                                                           DIM_UNITS_MODE::AUTOMATIC, DIM_UNITS_MODE::INCH,
+                                                           DIM_UNITS_MODE::AUTOMATIC ) );
 
-    m_params.emplace_back( new PARAM_ENUM<DIM_PRECISION>( "defaults.dimension_precision",
-            &m_DimensionPrecision, DIM_PRECISION::X_XXXX, DIM_PRECISION::X, DIM_PRECISION::V_VVVVV ) );
+    m_params.emplace_back( new PARAM_ENUM<DIM_PRECISION>( "defaults.dimension_precision", &m_DimensionPrecision,
+                                                          DIM_PRECISION::X_XXXX, DIM_PRECISION::X,
+                                                          DIM_PRECISION::V_VVVVV ) );
 
-    m_params.emplace_back( new PARAM_ENUM<DIM_UNITS_FORMAT>( "defaults.dimensions.units_format",
-            &m_DimensionUnitsFormat, DIM_UNITS_FORMAT::NO_SUFFIX, DIM_UNITS_FORMAT::NO_SUFFIX,
-            DIM_UNITS_FORMAT::PAREN_SUFFIX ) );
+    m_params.emplace_back( new PARAM_ENUM<DIM_UNITS_FORMAT>(
+            "defaults.dimensions.units_format", &m_DimensionUnitsFormat, DIM_UNITS_FORMAT::NO_SUFFIX,
+            DIM_UNITS_FORMAT::NO_SUFFIX, DIM_UNITS_FORMAT::PAREN_SUFFIX ) );
 
-    m_params.emplace_back( new PARAM<bool>( "defaults.dimensions.suppress_zeroes",
-            &m_DimensionSuppressZeroes, true ) );
+    m_params.emplace_back( new PARAM<bool>( "defaults.dimensions.suppress_zeroes", &m_DimensionSuppressZeroes, true ) );
 
     // NOTE: excluding DIM_TEXT_POSITION::MANUAL from the valid range here
     m_params.emplace_back( new PARAM_ENUM<DIM_TEXT_POSITION>( "defaults.dimensions.text_position",
-            &m_DimensionTextPosition, DIM_TEXT_POSITION::OUTSIDE, DIM_TEXT_POSITION::OUTSIDE,
-            DIM_TEXT_POSITION::INLINE ) );
+                                                              &m_DimensionTextPosition, DIM_TEXT_POSITION::OUTSIDE,
+                                                              DIM_TEXT_POSITION::OUTSIDE, DIM_TEXT_POSITION::INLINE ) );
 
-    m_params.emplace_back( new PARAM<bool>( "defaults.dimensions.keep_text_aligned",
-            &m_DimensionKeepTextAligned, true ) );
+    m_params.emplace_back(
+            new PARAM<bool>( "defaults.dimensions.keep_text_aligned", &m_DimensionKeepTextAligned, true ) );
 
-    m_params.emplace_back( new PARAM<int>( "defaults.dimensions.arrow_length",
-            &m_DimensionArrowLength,
-            pcbIUScale.MilsToIU( DEFAULT_DIMENSION_ARROW_LENGTH ) ) );
+    m_params.emplace_back( new PARAM<int>( "defaults.dimensions.arrow_length", &m_DimensionArrowLength,
+                                           pcbIUScale.MilsToIU( DEFAULT_DIMENSION_ARROW_LENGTH ) ) );
 
-    m_params.emplace_back( new PARAM<int>( "defaults.dimensions.extension_offset",
-            &m_DimensionExtensionOffset,
-            pcbIUScale.mmToIU( DEFAULT_DIMENSION_EXTENSION_OFFSET ) ) );
+    m_params.emplace_back( new PARAM<int>( "defaults.dimensions.extension_offset", &m_DimensionExtensionOffset,
+                                           pcbIUScale.mmToIU( DEFAULT_DIMENSION_EXTENSION_OFFSET ) ) );
 
-    m_params.emplace_back( new PARAM<bool>( "defaults.apply_defaults_to_fp_fields",
-            &m_StyleFPFields, false ) );
-    m_params.emplace_back( new PARAM<bool>( "defaults.apply_defaults_to_fp_text",
-            &m_StyleFPText, false ) );
-    m_params.emplace_back( new PARAM<bool>( "defaults.apply_defaults_to_fp_shapes",
-            &m_StyleFPShapes, false ) );
-    m_params.emplace_back( new PARAM<bool>( "defaults.apply_defaults_to_fp_dimensions",
-            &m_StyleFPDimensions, false ) );
-    m_params.emplace_back( new PARAM<bool>( "defaults.apply_defaults_to_fp_barcodes",
-            &m_StyleFPBarcodes, false ) );
+    m_params.emplace_back( new PARAM<bool>( "defaults.apply_defaults_to_fp_fields", &m_StyleFPFields, false ) );
+    m_params.emplace_back( new PARAM<bool>( "defaults.apply_defaults_to_fp_text", &m_StyleFPText, false ) );
+    m_params.emplace_back( new PARAM<bool>( "defaults.apply_defaults_to_fp_shapes", &m_StyleFPShapes, false ) );
+    m_params.emplace_back( new PARAM<bool>( "defaults.apply_defaults_to_fp_dimensions", &m_StyleFPDimensions, false ) );
+    m_params.emplace_back( new PARAM<bool>( "defaults.apply_defaults_to_fp_barcodes", &m_StyleFPBarcodes, false ) );
 
     m_params.emplace_back( new PARAM_SCALED<int>( "defaults.zones.min_clearance",
-            &m_defaultZoneSettings.m_ZoneClearance, pcbIUScale.mmToIU( ZONE_CLEARANCE_MM ),
-            pcbIUScale.mmToIU( 0.0 ), pcbIUScale.mmToIU( 25.0 ), pcbIUScale.MM_PER_IU ) );
+                                                  &m_defaultZoneSettings.m_ZoneClearance,
+                                                  pcbIUScale.mmToIU( ZONE_CLEARANCE_MM ), pcbIUScale.mmToIU( 0.0 ),
+                                                  pcbIUScale.mmToIU( 25.0 ), pcbIUScale.MM_PER_IU ) );
 
     m_params.emplace_back( new PARAM_SCALED<int>(
             "defaults.zones.min_thickness", &m_defaultZoneSettings.m_ZoneMinThickness,
             pcbIUScale.mmToIU( ZONE_THICKNESS_MM ), pcbIUScale.mmToIU( ZONE_THICKNESS_MIN_VALUE_MM ),
             pcbIUScale.mmToIU( 25.0 ), pcbIUScale.MM_PER_IU ) );
 
-    m_params.emplace_back( new PARAM_ENUM<ZONE_FILL_MODE>( "defaults.zones.fill_mode",
-                                                           &m_defaultZoneSettings.m_FillMode, ZONE_FILL_MODE::POLYGONS,
-                                                           ZONE_FILL_MODE::POLYGONS,
-                                                           ZONE_FILL_MODE::COPPER_THIEVING ) );
+    m_params.emplace_back( new PARAM_ENUM<ZONE_FILL_MODE>(
+            "defaults.zones.fill_mode", &m_defaultZoneSettings.m_FillMode, ZONE_FILL_MODE::POLYGONS,
+            ZONE_FILL_MODE::POLYGONS, ZONE_FILL_MODE::COPPER_THIEVING ) );
 
     m_params.emplace_back(
             new PARAM_SCALED<int>( "defaults.zones.hatch_thickness", &m_defaultZoneSettings.m_HatchThickness,
@@ -1181,50 +1166,51 @@ BOARD_DESIGN_SETTINGS::BOARD_DESIGN_SETTINGS( JSON_SETTINGS* aParent, const std:
             },
             10.0 ) );
 
-    m_params.emplace_back( new PARAM_SCALED<int>( "rules.max_error",
-            &m_MaxError, ARC_HIGH_DEF,
-            pcbIUScale.mmToIU( 0.0001 ), pcbIUScale.mmToIU( 1.0 ), pcbIUScale.MM_PER_IU ) );
+    m_params.emplace_back( new PARAM_SCALED<int>( "rules.max_error", &m_MaxError, ARC_HIGH_DEF,
+                                                  pcbIUScale.mmToIU( 0.0001 ), pcbIUScale.mmToIU( 1.0 ),
+                                                  pcbIUScale.MM_PER_IU ) );
 
-    m_params.emplace_back( new PARAM_SCALED<int>( "rules.solder_mask_to_copper_clearance",
-            &m_SolderMaskToCopperClearance, pcbIUScale.mmToIU( DEFAULT_SOLDERMASK_TO_COPPER_CLEARANCE ),
-            pcbIUScale.mmToIU( 0.0 ), pcbIUScale.mmToIU( 25.0 ), pcbIUScale.MM_PER_IU ) );
+    m_params.emplace_back(
+            new PARAM_SCALED<int>( "rules.solder_mask_to_copper_clearance", &m_SolderMaskToCopperClearance,
+                                   pcbIUScale.mmToIU( DEFAULT_SOLDERMASK_TO_COPPER_CLEARANCE ),
+                                   pcbIUScale.mmToIU( 0.0 ), pcbIUScale.mmToIU( 25.0 ), pcbIUScale.MM_PER_IU ) );
 
-    m_params.emplace_back( new PARAM<bool>( "zones_allow_external_fillets",
-            &m_ZoneKeepExternalFillets, false ) );
+    m_params.emplace_back( new PARAM<bool>( "zones_allow_external_fillets", &m_ZoneKeepExternalFillets, false ) );
 
 
     registerMigration( 0, 1, std::bind( &BOARD_DESIGN_SETTINGS::migrateSchema0to1, this ) );
 
     registerMigration( 1, 2,
-            [&]() -> bool
-            {
-                // Schema 1 to 2: move mask and paste margin settings back to board.
-                // The parameters are removed, so we just have to manually load them here and
-                // they will get saved with the board
-                if( std::optional<double> optval = Get<double>( "rules.solder_mask_clearance" ) )
-                    m_SolderMaskExpansion = static_cast<int>( *optval * pcbIUScale.IU_PER_MM );
+                       [&]() -> bool
+                       {
+                           // Schema 1 to 2: move mask and paste margin settings back to board.
+                           // The parameters are removed, so we just have to manually load them here and
+                           // they will get saved with the board
+                           if( std::optional<double> optval = Get<double>( "rules.solder_mask_clearance" ) )
+                               m_SolderMaskExpansion = static_cast<int>( *optval * pcbIUScale.IU_PER_MM );
 
-                if( std::optional<double> optval = Get<double>( "rules.solder_mask_min_width" ) )
-                    m_SolderMaskMinWidth = static_cast<int>( *optval * pcbIUScale.IU_PER_MM );
+                           if( std::optional<double> optval = Get<double>( "rules.solder_mask_min_width" ) )
+                               m_SolderMaskMinWidth = static_cast<int>( *optval * pcbIUScale.IU_PER_MM );
 
-                if( std::optional<double> optval = Get<double>( "rules.solder_paste_clearance" ) )
-                    m_SolderPasteMargin = static_cast<int>( *optval * pcbIUScale.IU_PER_MM );
+                           if( std::optional<double> optval = Get<double>( "rules.solder_paste_clearance" ) )
+                               m_SolderPasteMargin = static_cast<int>( *optval * pcbIUScale.IU_PER_MM );
 
-                if( std::optional<double> optval = Get<double>( "rules.solder_paste_margin_ratio" ) )
-                    m_SolderPasteMarginRatio = *optval;
+                           if( std::optional<double> optval = Get<double>( "rules.solder_paste_margin_ratio" ) )
+                               m_SolderPasteMarginRatio = *optval;
 
-                try
-                {
-                    At( "rules" ).erase( "solder_mask_clearance" );
-                    At( "rules" ).erase( "solder_mask_min_width" );
-                    At( "rules" ).erase( "solder_paste_clearance" );
-                    At( "rules" ).erase( "solder_paste_margin_ratio" );
-                }
-                catch( ... )
-                {}
+                           try
+                           {
+                               At( "rules" ).erase( "solder_mask_clearance" );
+                               At( "rules" ).erase( "solder_mask_min_width" );
+                               At( "rules" ).erase( "solder_paste_clearance" );
+                               At( "rules" ).erase( "solder_paste_margin_ratio" );
+                           }
+                           catch( ... )
+                           {
+                           }
 
-                return true;
-            } );
+                           return true;
+                       } );
 
     registerMigration( 2, 3, std::bind( &BOARD_DESIGN_SETTINGS::migrateSchema2to3, this ) );
 
@@ -1260,227 +1246,300 @@ BOARD_DESIGN_SETTINGS& BOARD_DESIGN_SETTINGS::operator=( const BOARD_DESIGN_SETT
 void BOARD_DESIGN_SETTINGS::initFromOther( const BOARD_DESIGN_SETTINGS& aOther )
 {
     // Copy of NESTED_SETTINGS around is not allowed, so let's just update the params.
-    m_TrackWidthList              = aOther.m_TrackWidthList;
-    m_ViasDimensionsList          = aOther.m_ViasDimensionsList;
+    m_TrackWidthList = aOther.m_TrackWidthList;
+    m_ViasDimensionsList = aOther.m_ViasDimensionsList;
     m_ViaStackPresets = aOther.m_ViaStackPresets;
-    m_DiffPairDimensionsList      = aOther.m_DiffPairDimensionsList;
-    m_CurrentViaType              = aOther.m_CurrentViaType;
-    m_UseConnectedTrackWidth      = aOther.m_UseConnectedTrackWidth;
-    m_TempOverrideTrackWidth      = aOther.m_TempOverrideTrackWidth;
-    m_MinClearance                = aOther.m_MinClearance;
-    m_MinGrooveWidth              = aOther.m_MinGrooveWidth;
-    m_MinConn                     = aOther.m_MinConn;
-    m_TrackMinWidth               = aOther.m_TrackMinWidth;
-    m_ViasMinAnnularWidth         = aOther.m_ViasMinAnnularWidth;
-    m_ViasMinSize                 = aOther.m_ViasMinSize;
-    m_MinThroughDrill             = aOther.m_MinThroughDrill;
+    m_DiffPairDimensionsList = aOther.m_DiffPairDimensionsList;
+    m_CurrentViaType = aOther.m_CurrentViaType;
+    m_UseConnectedTrackWidth = aOther.m_UseConnectedTrackWidth;
+    m_TempOverrideTrackWidth = aOther.m_TempOverrideTrackWidth;
+    m_MinClearance = aOther.m_MinClearance;
+    m_MinGrooveWidth = aOther.m_MinGrooveWidth;
+    m_MinConn = aOther.m_MinConn;
+    m_TrackMinWidth = aOther.m_TrackMinWidth;
+    m_ViasMinAnnularWidth = aOther.m_ViasMinAnnularWidth;
+    m_ViasMinSize = aOther.m_ViasMinSize;
+    m_MinThroughDrill = aOther.m_MinThroughDrill;
     m_MicroViasMinSize = aOther.m_MicroViasMinSize;
-    m_MicroViasMinDrill           = aOther.m_MicroViasMinDrill;
-    m_CopperEdgeClearance         = aOther.m_CopperEdgeClearance;
-    m_HoleClearance               = aOther.m_HoleClearance;
-    m_HoleToHoleMin               = aOther.m_HoleToHoleMin;
-    m_SilkClearance               = aOther.m_SilkClearance;
-    m_MinResolvedSpokes           = aOther.m_MinResolvedSpokes;
-    m_MinSilkTextHeight           = aOther.m_MinSilkTextHeight;
-    m_MinSilkLineWidth            = aOther.m_MinSilkLineWidth;
-    m_DRCSeverities               = aOther.m_DRCSeverities;
+    m_MicroViasMinDrill = aOther.m_MicroViasMinDrill;
+    m_CopperEdgeClearance = aOther.m_CopperEdgeClearance;
+    m_HoleClearance = aOther.m_HoleClearance;
+    m_HoleToHoleMin = aOther.m_HoleToHoleMin;
+    m_SilkClearance = aOther.m_SilkClearance;
+    m_MinResolvedSpokes = aOther.m_MinResolvedSpokes;
+    m_MinSilkTextHeight = aOther.m_MinSilkTextHeight;
+    m_MinSilkLineWidth = aOther.m_MinSilkLineWidth;
+    m_DRCSeverities = aOther.m_DRCSeverities;
     m_RuleOnline = aOther.m_RuleOnline;
-    m_DrcExclusions               = aOther.m_DrcExclusions;
-    m_ZoneKeepExternalFillets     = aOther.m_ZoneKeepExternalFillets;
-    m_MaxError                    = aOther.m_MaxError;
-    m_SolderMaskExpansion         = aOther.m_SolderMaskExpansion;
-    m_SolderMaskMinWidth          = aOther.m_SolderMaskMinWidth;
+    m_DrcExclusions = aOther.m_DrcExclusions;
+    m_ZoneKeepExternalFillets = aOther.m_ZoneKeepExternalFillets;
+    m_MaxError = aOther.m_MaxError;
+    m_SolderMaskExpansion = aOther.m_SolderMaskExpansion;
+    m_SolderMaskMinWidth = aOther.m_SolderMaskMinWidth;
     m_SolderMaskToCopperClearance = aOther.m_SolderMaskToCopperClearance;
-    m_SolderPasteMargin           = aOther.m_SolderPasteMargin;
-    m_SolderPasteMarginRatio      = aOther.m_SolderPasteMarginRatio;
+    m_SolderPasteMargin = aOther.m_SolderPasteMargin;
+    m_SolderPasteMarginRatio = aOther.m_SolderPasteMarginRatio;
     m_AllowSoldermaskBridgesInFPs = aOther.m_AllowSoldermaskBridgesInFPs;
-    m_TentViasFront               = aOther.m_TentViasFront;
-    m_TentViasBack                = aOther.m_TentViasBack;
-    m_CoverViasFront              = aOther.m_CoverViasFront;
-    m_CoverViasBack               = aOther.m_CoverViasBack;
-    m_PlugViasFront               = aOther.m_PlugViasFront;
-    m_PlugViasBack                = aOther.m_PlugViasBack;
-    m_CapVias                     = aOther.m_CapVias;
-    m_FillVias                    = aOther.m_FillVias;
-    m_DefaultFPTextItems          = aOther.m_DefaultFPTextItems;
-    m_UserLayerNames              = aOther.m_UserLayerNames;
+    m_TentViasFront = aOther.m_TentViasFront;
+    m_TentViasBack = aOther.m_TentViasBack;
+    m_CoverViasFront = aOther.m_CoverViasFront;
+    m_CoverViasBack = aOther.m_CoverViasBack;
+    m_PlugViasFront = aOther.m_PlugViasFront;
+    m_PlugViasBack = aOther.m_PlugViasBack;
+    m_CapVias = aOther.m_CapVias;
+    m_FillVias = aOther.m_FillVias;
+    m_DefaultFPTextItems = aOther.m_DefaultFPTextItems;
+    m_UserLayerNames = aOther.m_UserLayerNames;
 
     std::copy( std::begin( aOther.m_LineThickness ), std::end( aOther.m_LineThickness ),
                std::begin( m_LineThickness ) );
 
-    std::copy( std::begin( aOther.m_TextSize ), std::end( aOther.m_TextSize ),
-               std::begin( m_TextSize ) );
+    std::copy( std::begin( aOther.m_TextSize ), std::end( aOther.m_TextSize ), std::begin( m_TextSize ) );
 
     std::copy( std::begin( aOther.m_TextThickness ), std::end( aOther.m_TextThickness ),
                std::begin( m_TextThickness ) );
 
-    std::copy( std::begin( aOther.m_TextItalic ), std::end( aOther.m_TextItalic ),
-               std::begin( m_TextItalic ) );
+    std::copy( std::begin( aOther.m_TextItalic ), std::end( aOther.m_TextItalic ), std::begin( m_TextItalic ) );
 
     std::copy( std::begin( aOther.m_TextFont ), std::end( aOther.m_TextFont ), std::begin( m_TextFont ) );
 
-    std::copy( std::begin( aOther.m_TextUpright ), std::end( aOther.m_TextUpright ),
-               std::begin( m_TextUpright ) );
+    std::copy( std::begin( aOther.m_TextUpright ), std::end( aOther.m_TextUpright ), std::begin( m_TextUpright ) );
 
-    m_DimensionUnitsMode       = aOther.m_DimensionUnitsMode;
-    m_DimensionPrecision       = aOther.m_DimensionPrecision;
-    m_DimensionUnitsFormat     = aOther.m_DimensionUnitsFormat;
-    m_DimensionSuppressZeroes  = aOther.m_DimensionSuppressZeroes;
-    m_DimensionTextPosition    = aOther.m_DimensionTextPosition;
+    m_DimensionUnitsMode = aOther.m_DimensionUnitsMode;
+    m_DimensionPrecision = aOther.m_DimensionPrecision;
+    m_DimensionUnitsFormat = aOther.m_DimensionUnitsFormat;
+    m_DimensionSuppressZeroes = aOther.m_DimensionSuppressZeroes;
+    m_DimensionTextPosition = aOther.m_DimensionTextPosition;
     m_DimensionKeepTextAligned = aOther.m_DimensionKeepTextAligned;
-    m_DimensionArrowLength     = aOther.m_DimensionArrowLength;
+    m_DimensionArrowLength = aOther.m_DimensionArrowLength;
     m_DimensionExtensionOffset = aOther.m_DimensionExtensionOffset;
 
-    m_auxOrigin                = aOther.m_auxOrigin;
-    m_gridOrigin               = aOther.m_gridOrigin;
-    m_HasStackup               = aOther.m_HasStackup;
-    m_UseHeightForLengthCalcs  = aOther.m_UseHeightForLengthCalcs;
-    m_BomExportFileName        = aOther.m_BomExportFileName;
-    m_BomSettings              = aOther.m_BomSettings;
-    m_BomPresets               = aOther.m_BomPresets;
-    m_BomFmtSettings           = aOther.m_BomFmtSettings;
-    m_BomFmtPresets            = aOther.m_BomFmtPresets;
+    m_auxOrigin = aOther.m_auxOrigin;
+    m_gridOrigin = aOther.m_gridOrigin;
+    m_HasStackup = aOther.m_HasStackup;
+    m_UseHeightForLengthCalcs = aOther.m_UseHeightForLengthCalcs;
+    m_BomExportFileName = aOther.m_BomExportFileName;
+    m_BomSettings = aOther.m_BomSettings;
+    m_BomPresets = aOther.m_BomPresets;
+    m_BomFmtSettings = aOther.m_BomFmtSettings;
+    m_BomFmtPresets = aOther.m_BomFmtPresets;
 
-    m_trackWidthIndex     = aOther.m_trackWidthIndex;
-    m_viaSizeIndex        = aOther.m_viaSizeIndex;
+    m_trackWidthIndex = aOther.m_trackWidthIndex;
+    m_viaSizeIndex = aOther.m_viaSizeIndex;
     m_viaStackIndex = aOther.m_viaStackIndex;
-    m_diffPairIndex       = aOther.m_diffPairIndex;
-    m_useCustomTrackVia   = aOther.m_useCustomTrackVia;
-    m_customTrackWidth    = aOther.m_customTrackWidth;
-    m_customViaSize       = aOther.m_customViaSize;
-    m_useCustomDiffPair   = aOther.m_useCustomDiffPair;
-    m_customDiffPair      = aOther.m_customDiffPair;
-    m_copperLayerCount    = aOther.m_copperLayerCount;
+    m_diffPairIndex = aOther.m_diffPairIndex;
+    m_useCustomTrackVia = aOther.m_useCustomTrackVia;
+    m_customTrackWidth = aOther.m_customTrackWidth;
+    m_customViaSize = aOther.m_customViaSize;
+    m_useCustomDiffPair = aOther.m_useCustomDiffPair;
+    m_customDiffPair = aOther.m_customDiffPair;
+    m_copperLayerCount = aOther.m_copperLayerCount;
     m_userDefinedLayerCount = aOther.m_userDefinedLayerCount;
-    m_enabledLayers       = aOther.m_enabledLayers;
-    m_boardThickness      = aOther.m_boardThickness;
+    m_enabledLayers = aOther.m_enabledLayers;
+    m_boardThickness = aOther.m_boardThickness;
     m_currentNetClassName = aOther.m_currentNetClassName;
-    m_stackup             = aOther.m_stackup;
-    m_NetSettings         = aOther.m_NetSettings;
+    m_stackup = aOther.m_stackup;
+    m_NetSettings = aOther.m_NetSettings;
     m_defaultZoneSettings = aOther.m_defaultZoneSettings;
 
-    m_StyleFPFields       = aOther.m_StyleFPFields;
-    m_StyleFPText         = aOther.m_StyleFPText;
-    m_StyleFPShapes       = aOther.m_StyleFPShapes;
-    m_StyleFPDimensions   = aOther.m_StyleFPDimensions;
-    m_StyleFPBarcodes     = aOther.m_StyleFPBarcodes;
+    m_StyleFPFields = aOther.m_StyleFPFields;
+    m_StyleFPText = aOther.m_StyleFPText;
+    m_StyleFPShapes = aOther.m_StyleFPShapes;
+    m_StyleFPDimensions = aOther.m_StyleFPDimensions;
+    m_StyleFPBarcodes = aOther.m_StyleFPBarcodes;
 }
 
 
 bool BOARD_DESIGN_SETTINGS::operator==( const BOARD_DESIGN_SETTINGS& aOther ) const
 {
-    if( m_TrackWidthList         != aOther.m_TrackWidthList ) return false;
-    if( m_ViasDimensionsList     != aOther.m_ViasDimensionsList ) return false;
+    if( m_TrackWidthList != aOther.m_TrackWidthList )
+        return false;
+    if( m_ViasDimensionsList != aOther.m_ViasDimensionsList )
+        return false;
     if( m_ViaStackPresets != aOther.m_ViaStackPresets )
         return false;
-    if( m_DiffPairDimensionsList != aOther.m_DiffPairDimensionsList ) return false;
-    if( m_CurrentViaType         != aOther.m_CurrentViaType ) return false;
-    if( m_UseConnectedTrackWidth != aOther.m_UseConnectedTrackWidth ) return false;
-    if( m_TempOverrideTrackWidth != aOther.m_TempOverrideTrackWidth ) return false;
-    if( m_MinClearance           != aOther.m_MinClearance ) return false;
-    if( m_MinGrooveWidth         != aOther.m_MinGrooveWidth ) return false;
-    if( m_MinConn                != aOther.m_MinConn ) return false;
-    if( m_TrackMinWidth          != aOther.m_TrackMinWidth ) return false;
-    if( m_ViasMinAnnularWidth    != aOther.m_ViasMinAnnularWidth ) return false;
-    if( m_ViasMinSize            != aOther.m_ViasMinSize ) return false;
-    if( m_MinThroughDrill        != aOther.m_MinThroughDrill ) return false;
+    if( m_DiffPairDimensionsList != aOther.m_DiffPairDimensionsList )
+        return false;
+    if( m_CurrentViaType != aOther.m_CurrentViaType )
+        return false;
+    if( m_UseConnectedTrackWidth != aOther.m_UseConnectedTrackWidth )
+        return false;
+    if( m_TempOverrideTrackWidth != aOther.m_TempOverrideTrackWidth )
+        return false;
+    if( m_MinClearance != aOther.m_MinClearance )
+        return false;
+    if( m_MinGrooveWidth != aOther.m_MinGrooveWidth )
+        return false;
+    if( m_MinConn != aOther.m_MinConn )
+        return false;
+    if( m_TrackMinWidth != aOther.m_TrackMinWidth )
+        return false;
+    if( m_ViasMinAnnularWidth != aOther.m_ViasMinAnnularWidth )
+        return false;
+    if( m_ViasMinSize != aOther.m_ViasMinSize )
+        return false;
+    if( m_MinThroughDrill != aOther.m_MinThroughDrill )
+        return false;
     if( m_MicroViasMinSize != aOther.m_MicroViasMinSize )
         return false;
-    if( m_MicroViasMinDrill      != aOther.m_MicroViasMinDrill ) return false;
-    if( m_CopperEdgeClearance    != aOther.m_CopperEdgeClearance ) return false;
-    if( m_HoleClearance          != aOther.m_HoleClearance ) return false;
-    if( m_HoleToHoleMin          != aOther.m_HoleToHoleMin ) return false;
-    if( m_SilkClearance          != aOther.m_SilkClearance ) return false;
-    if( m_MinResolvedSpokes      != aOther.m_MinResolvedSpokes ) return false;
-    if( m_MinSilkTextHeight      != aOther.m_MinSilkTextHeight ) return false;
-    if( m_MinSilkLineWidth       != aOther.m_MinSilkLineWidth ) return false;
-    if( m_DRCSeverities          != aOther.m_DRCSeverities ) return false;
+    if( m_MicroViasMinDrill != aOther.m_MicroViasMinDrill )
+        return false;
+    if( m_CopperEdgeClearance != aOther.m_CopperEdgeClearance )
+        return false;
+    if( m_HoleClearance != aOther.m_HoleClearance )
+        return false;
+    if( m_HoleToHoleMin != aOther.m_HoleToHoleMin )
+        return false;
+    if( m_SilkClearance != aOther.m_SilkClearance )
+        return false;
+    if( m_MinResolvedSpokes != aOther.m_MinResolvedSpokes )
+        return false;
+    if( m_MinSilkTextHeight != aOther.m_MinSilkTextHeight )
+        return false;
+    if( m_MinSilkLineWidth != aOther.m_MinSilkLineWidth )
+        return false;
+    if( m_DRCSeverities != aOther.m_DRCSeverities )
+        return false;
     if( m_RuleOnline != aOther.m_RuleOnline )
         return false;
-    if( m_DrcExclusions          != aOther.m_DrcExclusions ) return false;
-    if( m_ZoneKeepExternalFillets     != aOther.m_ZoneKeepExternalFillets ) return false;
-    if( m_MaxError                    != aOther.m_MaxError ) return false;
-    if( m_SolderMaskExpansion         != aOther.m_SolderMaskExpansion ) return false;
-    if( m_SolderMaskMinWidth          != aOther.m_SolderMaskMinWidth ) return false;
-    if( m_SolderMaskToCopperClearance != aOther.m_SolderMaskToCopperClearance ) return false;
-    if( m_SolderPasteMargin           != aOther.m_SolderPasteMargin ) return false;
-    if( m_SolderPasteMarginRatio      != aOther.m_SolderPasteMarginRatio ) return false;
-    if( m_AllowSoldermaskBridgesInFPs != aOther.m_AllowSoldermaskBridgesInFPs ) return false;
-    if( m_TentViasFront               != aOther.m_TentViasFront ) return false;
-    if( m_TentViasBack                != aOther.m_TentViasBack ) return false;
-    if( m_CoverViasFront              != aOther.m_CoverViasFront ) return false;
-    if( m_CoverViasBack               != aOther.m_CoverViasBack ) return false;
-    if( m_PlugViasFront               != aOther.m_PlugViasFront ) return false;
-    if( m_PlugViasBack                != aOther.m_PlugViasBack ) return false;
-    if( m_CapVias                     != aOther.m_CapVias ) return false;
-    if( m_FillVias                    != aOther.m_FillVias ) return false;
-    if( m_DefaultFPTextItems          != aOther.m_DefaultFPTextItems ) return false;
-    if( m_UserLayerNames              != aOther.m_UserLayerNames ) return false;
+    if( m_DrcExclusions != aOther.m_DrcExclusions )
+        return false;
+    if( m_ZoneKeepExternalFillets != aOther.m_ZoneKeepExternalFillets )
+        return false;
+    if( m_MaxError != aOther.m_MaxError )
+        return false;
+    if( m_SolderMaskExpansion != aOther.m_SolderMaskExpansion )
+        return false;
+    if( m_SolderMaskMinWidth != aOther.m_SolderMaskMinWidth )
+        return false;
+    if( m_SolderMaskToCopperClearance != aOther.m_SolderMaskToCopperClearance )
+        return false;
+    if( m_SolderPasteMargin != aOther.m_SolderPasteMargin )
+        return false;
+    if( m_SolderPasteMarginRatio != aOther.m_SolderPasteMarginRatio )
+        return false;
+    if( m_AllowSoldermaskBridgesInFPs != aOther.m_AllowSoldermaskBridgesInFPs )
+        return false;
+    if( m_TentViasFront != aOther.m_TentViasFront )
+        return false;
+    if( m_TentViasBack != aOther.m_TentViasBack )
+        return false;
+    if( m_CoverViasFront != aOther.m_CoverViasFront )
+        return false;
+    if( m_CoverViasBack != aOther.m_CoverViasBack )
+        return false;
+    if( m_PlugViasFront != aOther.m_PlugViasFront )
+        return false;
+    if( m_PlugViasBack != aOther.m_PlugViasBack )
+        return false;
+    if( m_CapVias != aOther.m_CapVias )
+        return false;
+    if( m_FillVias != aOther.m_FillVias )
+        return false;
+    if( m_DefaultFPTextItems != aOther.m_DefaultFPTextItems )
+        return false;
+    if( m_UserLayerNames != aOther.m_UserLayerNames )
+        return false;
 
     if( !std::equal( std::begin( m_LineThickness ), std::end( m_LineThickness ),
                      std::begin( aOther.m_LineThickness ) ) )
         return false;
 
-    if( !std::equal( std::begin( m_TextSize ), std::end( m_TextSize ),
-                     std::begin( aOther.m_TextSize ) ) )
+    if( !std::equal( std::begin( m_TextSize ), std::end( m_TextSize ), std::begin( aOther.m_TextSize ) ) )
         return false;
 
     if( !std::equal( std::begin( m_TextThickness ), std::end( m_TextThickness ),
                      std::begin( aOther.m_TextThickness ) ) )
         return false;
 
-    if( !std::equal( std::begin( m_TextItalic ), std::end( m_TextItalic ),
-                     std::begin( aOther.m_TextItalic ) ) )
+    if( !std::equal( std::begin( m_TextItalic ), std::end( m_TextItalic ), std::begin( aOther.m_TextItalic ) ) )
         return false;
 
     if( !std::equal( std::begin( m_TextFont ), std::end( m_TextFont ), std::begin( aOther.m_TextFont ) ) )
         return false;
 
-    if( !std::equal( std::begin( m_TextUpright ), std::end( m_TextUpright ),
-                     std::begin( aOther.m_TextUpright ) ) )
+    if( !std::equal( std::begin( m_TextUpright ), std::end( m_TextUpright ), std::begin( aOther.m_TextUpright ) ) )
         return false;
 
-    if( m_DimensionUnitsMode       != aOther.m_DimensionUnitsMode ) return false;
-    if( m_DimensionPrecision       != aOther.m_DimensionPrecision ) return false;
-    if( m_DimensionUnitsFormat     != aOther.m_DimensionUnitsFormat ) return false;
-    if( m_DimensionSuppressZeroes  != aOther.m_DimensionSuppressZeroes ) return false;
-    if( m_DimensionTextPosition    != aOther.m_DimensionTextPosition ) return false;
-    if( m_DimensionKeepTextAligned != aOther.m_DimensionKeepTextAligned ) return false;
-    if( m_DimensionArrowLength     != aOther.m_DimensionArrowLength ) return false;
-    if( m_DimensionExtensionOffset != aOther.m_DimensionExtensionOffset ) return false;
-    if( m_auxOrigin                != aOther.m_auxOrigin ) return false;
-    if( m_gridOrigin               != aOther.m_gridOrigin ) return false;
-    if( m_HasStackup               != aOther.m_HasStackup ) return false;
-    if( m_UseHeightForLengthCalcs  != aOther.m_UseHeightForLengthCalcs ) return false;
-    if( m_BomExportFileName        != aOther.m_BomExportFileName ) return false;
-    if( m_BomSettings              != aOther.m_BomSettings ) return false;
-    if( m_BomPresets               != aOther.m_BomPresets ) return false;
-    if( m_BomFmtSettings           != aOther.m_BomFmtSettings ) return false;
-    if( m_BomFmtPresets            != aOther.m_BomFmtPresets ) return false;
-    if( m_trackWidthIndex          != aOther.m_trackWidthIndex ) return false;
-    if( m_viaSizeIndex             != aOther.m_viaSizeIndex ) return false;
+    if( m_DimensionUnitsMode != aOther.m_DimensionUnitsMode )
+        return false;
+    if( m_DimensionPrecision != aOther.m_DimensionPrecision )
+        return false;
+    if( m_DimensionUnitsFormat != aOther.m_DimensionUnitsFormat )
+        return false;
+    if( m_DimensionSuppressZeroes != aOther.m_DimensionSuppressZeroes )
+        return false;
+    if( m_DimensionTextPosition != aOther.m_DimensionTextPosition )
+        return false;
+    if( m_DimensionKeepTextAligned != aOther.m_DimensionKeepTextAligned )
+        return false;
+    if( m_DimensionArrowLength != aOther.m_DimensionArrowLength )
+        return false;
+    if( m_DimensionExtensionOffset != aOther.m_DimensionExtensionOffset )
+        return false;
+    if( m_auxOrigin != aOther.m_auxOrigin )
+        return false;
+    if( m_gridOrigin != aOther.m_gridOrigin )
+        return false;
+    if( m_HasStackup != aOther.m_HasStackup )
+        return false;
+    if( m_UseHeightForLengthCalcs != aOther.m_UseHeightForLengthCalcs )
+        return false;
+    if( m_BomExportFileName != aOther.m_BomExportFileName )
+        return false;
+    if( m_BomSettings != aOther.m_BomSettings )
+        return false;
+    if( m_BomPresets != aOther.m_BomPresets )
+        return false;
+    if( m_BomFmtSettings != aOther.m_BomFmtSettings )
+        return false;
+    if( m_BomFmtPresets != aOther.m_BomFmtPresets )
+        return false;
+    if( m_trackWidthIndex != aOther.m_trackWidthIndex )
+        return false;
+    if( m_viaSizeIndex != aOther.m_viaSizeIndex )
+        return false;
     if( m_viaStackIndex != aOther.m_viaStackIndex )
         return false;
-    if( m_diffPairIndex            != aOther.m_diffPairIndex ) return false;
-    if( m_useCustomTrackVia        != aOther.m_useCustomTrackVia ) return false;
-    if( m_customTrackWidth         != aOther.m_customTrackWidth ) return false;
-    if( m_customViaSize            != aOther.m_customViaSize ) return false;
-    if( m_useCustomDiffPair        != aOther.m_useCustomDiffPair ) return false;
-    if( m_customDiffPair           != aOther.m_customDiffPair ) return false;
-    if( m_copperLayerCount         != aOther.m_copperLayerCount ) return false;
-    if( m_userDefinedLayerCount    != aOther.m_userDefinedLayerCount ) return false;
-    if( m_enabledLayers            != aOther.m_enabledLayers ) return false;
-    if( m_boardThickness           != aOther.m_boardThickness ) return false;
-    if( m_currentNetClassName      != aOther.m_currentNetClassName ) return false;
-    if( m_stackup                  != aOther.m_stackup ) return false;
-    if( *m_NetSettings             != *aOther.m_NetSettings ) return false;
-    if( m_defaultZoneSettings      != aOther.m_defaultZoneSettings ) return false;
+    if( m_diffPairIndex != aOther.m_diffPairIndex )
+        return false;
+    if( m_useCustomTrackVia != aOther.m_useCustomTrackVia )
+        return false;
+    if( m_customTrackWidth != aOther.m_customTrackWidth )
+        return false;
+    if( m_customViaSize != aOther.m_customViaSize )
+        return false;
+    if( m_useCustomDiffPair != aOther.m_useCustomDiffPair )
+        return false;
+    if( m_customDiffPair != aOther.m_customDiffPair )
+        return false;
+    if( m_copperLayerCount != aOther.m_copperLayerCount )
+        return false;
+    if( m_userDefinedLayerCount != aOther.m_userDefinedLayerCount )
+        return false;
+    if( m_enabledLayers != aOther.m_enabledLayers )
+        return false;
+    if( m_boardThickness != aOther.m_boardThickness )
+        return false;
+    if( m_currentNetClassName != aOther.m_currentNetClassName )
+        return false;
+    if( m_stackup != aOther.m_stackup )
+        return false;
+    if( *m_NetSettings != *aOther.m_NetSettings )
+        return false;
+    if( m_defaultZoneSettings != aOther.m_defaultZoneSettings )
+        return false;
 
-    if( m_StyleFPFields     != aOther.m_StyleFPFields ) return false;
-    if( m_StyleFPText       != aOther.m_StyleFPText ) return false;
-    if( m_StyleFPShapes     != aOther.m_StyleFPShapes ) return false;
-    if( m_StyleFPDimensions != aOther.m_StyleFPDimensions ) return false;
-    if( m_StyleFPBarcodes   != aOther.m_StyleFPBarcodes ) return false;
+    if( m_StyleFPFields != aOther.m_StyleFPFields )
+        return false;
+    if( m_StyleFPText != aOther.m_StyleFPText )
+        return false;
+    if( m_StyleFPShapes != aOther.m_StyleFPShapes )
+        return false;
+    if( m_StyleFPDimensions != aOther.m_StyleFPDimensions )
+        return false;
+    if( m_StyleFPBarcodes != aOther.m_StyleFPBarcodes )
+        return false;
 
     return true;
 }
@@ -1508,16 +1567,14 @@ bool BOARD_DESIGN_SETTINGS::migrateSchema0to1()
     std::string units_ptr( "defaults.dimension_units" );
     std::string precision_ptr( "defaults.dimension_precision" );
 
-    if( !( Contains( units_ptr )
-            && Contains( precision_ptr )
-            && At( units_ptr ).is_number_integer()
-            && At( precision_ptr ).is_number_integer() ) )
+    if( !( Contains( units_ptr ) && Contains( precision_ptr ) && At( units_ptr ).is_number_integer()
+           && At( precision_ptr ).is_number_integer() ) )
     {
         // if either is missing or invalid, migration doesn't make sense
         return true;
     }
 
-    int units     = *Get<int>( units_ptr );
+    int units = *Get<int>( units_ptr );
     int precision = *Get<int>( precision_ptr );
 
     // The enum maps directly to precision if the units is mils
@@ -1527,7 +1584,7 @@ bool BOARD_DESIGN_SETTINGS::migrateSchema0to1()
     {
     case 0: extraDigits = 3; break;
     case 2: extraDigits = 2; break;
-    default:                 break;
+    default: break;
     }
 
     precision += extraDigits;
@@ -1557,7 +1614,7 @@ bool BOARD_DESIGN_SETTINGS::migrateSchema2to3()
         else if( entry.is_array() && entry.size() > 0 )
         {
             wxString markerData = entry[0].get<wxString>();
-            wxString comment    = entry.size() > 1 ? entry[1].get<wxString>() : wxString();
+            wxString comment = entry.size() > 1 ? entry[1].get<wxString>() : wxString();
 
             DRC_EXCLUSION ex = DRC_EXCLUSION::FromLegacyStrings( markerData, comment );
 
@@ -1582,23 +1639,22 @@ bool BOARD_DESIGN_SETTINGS::migrateSchema2to3()
 bool BOARD_DESIGN_SETTINGS::migrateSchema3to4()
 {
     // Schema 4 renamed text_thickness to line_width, which also checks silkscreen graphics
-    auto renameKey =
-            [&]( const std::string& aParent, const std::string& aOld, const std::string& aNew )
-            {
-                if( !Contains( aParent ) || !At( aParent ).is_object() )
-                    return;
+    auto renameKey = [&]( const std::string& aParent, const std::string& aOld, const std::string& aNew )
+    {
+        if( !Contains( aParent ) || !At( aParent ).is_object() )
+            return;
 
-                nlohmann::json& parent = At( aParent );
+        nlohmann::json& parent = At( aParent );
 
-                if( !parent.contains( aOld ) )
-                    return;
+        if( !parent.contains( aOld ) )
+            return;
 
-                // A key already written by a newer build wins
-                if( !parent.contains( aNew ) )
-                    parent[aNew] = parent[aOld];
+        // A key already written by a newer build wins
+        if( !parent.contains( aNew ) )
+            parent[aNew] = parent[aOld];
 
-                parent.erase( aOld );
-            };
+        parent.erase( aOld );
+    };
 
     renameKey( "rule_severities", "text_thickness", "line_width" );
     renameKey( "rules", "min_text_thickness", "min_silk_line_width" );
@@ -1617,11 +1673,10 @@ bool BOARD_DESIGN_SETTINGS::LoadFromFile( const wxString& aDirectory )
     if( !project )
         return NESTED_SETTINGS::LoadFromFile( aDirectory );
 
-    auto drcName =
-            []( int aCode ) -> std::string
-            {
-                return std::string( DRC_ITEM::Create( aCode )->GetSettingsKey().ToUTF8() );
-            };
+    auto drcName = []( int aCode ) -> std::string
+    {
+        return std::string( DRC_ITEM::Create( aCode )->GetSettingsKey().ToUTF8() );
+    };
 
     const std::string no_courtyard_key = "legacy_no_courtyard_defined";
     const std::string courtyard_overlap_key = "legacy_courtyards_overlap";
@@ -1629,8 +1684,7 @@ bool BOARD_DESIGN_SETTINGS::LoadFromFile( const wxString& aDirectory )
     // Translate in the parent first, since the load settles what it read back into the parent
     try
     {
-        nlohmann::json& severities =
-                project->Internals()->at( "/board/design_settings/rule_severities"_json_pointer );
+        nlohmann::json& severities = project->Internals()->at( "/board/design_settings/rule_severities"_json_pointer );
 
         if( severities.contains( no_courtyard_key ) )
         {
@@ -1707,80 +1761,67 @@ BOARD_DESIGN_SETTINGS::ValidateDesignRules( std::optional<EDA_UNITS> aUnits ) co
     std::vector<VALIDATION_ERROR> errors;
     EDA_UNITS                     units = aUnits.value_or( EDA_UNITS::MM );
 
-    auto addRangeError =
-            [&]( const wxString& aField, int aValue, int aMin, int aMax )
-            {
-                if( aValue < aMin || aValue > aMax )
-                {
-                    wxString min = EDA_UNIT_UTILS::UI::StringFromValue( pcbIUScale, units, aMin, true );
-                    wxString max = EDA_UNIT_UTILS::UI::StringFromValue( pcbIUScale, units, aMax, true );
+    auto addRangeError = [&]( const wxString& aField, int aValue, int aMin, int aMax )
+    {
+        if( aValue < aMin || aValue > aMax )
+        {
+            wxString min = EDA_UNIT_UTILS::UI::StringFromValue( pcbIUScale, units, aMin, true );
+            wxString max = EDA_UNIT_UTILS::UI::StringFromValue( pcbIUScale, units, aMax, true );
 
-                    errors.push_back( { aField,
-                                        wxString::Format( _( "Value must be between %s and %s." ), min, max ) } );
-                }
-            };
+            errors.push_back( { aField, wxString::Format( _( "Value must be between %s and %s." ), min, max ) } );
+        }
+    };
 
-    auto addRatioRangeError =
-            [&]( const wxString& aField, double aValue, double aMin, double aMax )
-            {
-                if( !std::isfinite( aValue ) || aValue < aMin || aValue > aMax )
-                {
-                    errors.push_back( { aField,
-                                        wxString::Format( _( "Value must be between %.3f and %.3f." ), aMin, aMax ) } );
-                }
-            };
+    auto addRatioRangeError = [&]( const wxString& aField, double aValue, double aMin, double aMax )
+    {
+        if( !std::isfinite( aValue ) || aValue < aMin || aValue > aMax )
+        {
+            errors.push_back( { aField, wxString::Format( _( "Value must be between %.3f and %.3f." ), aMin, aMax ) } );
+        }
+    };
 
-    addRangeError( wxS( "min_clearance" ), m_MinClearance,
-                   pcbIUScale.mmToIU( 0.00 ), pcbIUScale.mmToIU( 25.0 ) );
-    addRangeError( wxS( "min_connection" ), m_MinConn,
-                   pcbIUScale.mmToIU( 0.00 ), pcbIUScale.mmToIU( 100.0 ) );
-    addRangeError( wxS( "min_track_width" ), m_TrackMinWidth,
-                   pcbIUScale.mmToIU( 0.00 ), pcbIUScale.mmToIU( 25.0 ) );
-    addRangeError( wxS( "min_via_annular_width" ), m_ViasMinAnnularWidth,
-                   pcbIUScale.mmToIU( 0.00 ), pcbIUScale.mmToIU( 25.0 ) );
-    addRangeError( wxS( "min_via_diameter" ), m_ViasMinSize,
-                   pcbIUScale.mmToIU( 0.00 ), pcbIUScale.mmToIU( 25.0 ) );
-    addRangeError( wxS( "min_through_hole_diameter" ), m_MinThroughDrill,
-                   pcbIUScale.mmToIU( 0.00 ), pcbIUScale.mmToIU( 25.0 ) );
-    addRangeError( wxS( "min_microvia_diameter" ), m_MicroViasMinSize,
-                   pcbIUScale.mmToIU( 0.00 ), pcbIUScale.mmToIU( 10.0 ) );
-    addRangeError( wxS( "min_microvia_drill" ), m_MicroViasMinDrill,
-                   pcbIUScale.mmToIU( 0.00 ), pcbIUScale.mmToIU( 10.0 ) );
-    addRangeError( wxS( "min_hole_to_hole" ), m_HoleToHoleMin,
-                   pcbIUScale.mmToIU( 0.00 ), pcbIUScale.mmToIU( 10.0 ) );
-    addRangeError( wxS( "min_hole_clearance" ), m_HoleClearance,
-                   pcbIUScale.mmToIU( 0.00 ), pcbIUScale.mmToIU( 100.0 ) );
-    addRangeError( wxS( "min_silk_clearance" ), m_SilkClearance,
-                   pcbIUScale.mmToIU( -10.0 ), pcbIUScale.mmToIU( 100.0 ) );
-    addRangeError( wxS( "min_groove_width" ), m_MinGrooveWidth,
-                   pcbIUScale.mmToIU( 0.00 ), pcbIUScale.mmToIU( 25.0 ) );
-    addRangeError( wxS( "min_text_height" ), m_MinSilkTextHeight,
-                   pcbIUScale.mmToIU( 0.00 ), pcbIUScale.mmToIU( 100.0 ) );
-    addRangeError( wxS( "min_silk_line_width" ), m_MinSilkLineWidth,
-                   pcbIUScale.mmToIU( 0.00 ), pcbIUScale.mmToIU( 25.0 ) );
-    addRangeError( wxS( "min_copper_edge_clearance" ), m_CopperEdgeClearance,
-                   pcbIUScale.mmToIU( -0.01 ), pcbIUScale.mmToIU( 25.0 ) );
+    addRangeError( wxS( "min_clearance" ), m_MinClearance, pcbIUScale.mmToIU( 0.00 ), pcbIUScale.mmToIU( 25.0 ) );
+    addRangeError( wxS( "min_connection" ), m_MinConn, pcbIUScale.mmToIU( 0.00 ), pcbIUScale.mmToIU( 100.0 ) );
+    addRangeError( wxS( "min_track_width" ), m_TrackMinWidth, pcbIUScale.mmToIU( 0.00 ), pcbIUScale.mmToIU( 25.0 ) );
+    addRangeError( wxS( "min_via_annular_width" ), m_ViasMinAnnularWidth, pcbIUScale.mmToIU( 0.00 ),
+                   pcbIUScale.mmToIU( 25.0 ) );
+    addRangeError( wxS( "min_via_diameter" ), m_ViasMinSize, pcbIUScale.mmToIU( 0.00 ), pcbIUScale.mmToIU( 25.0 ) );
+    addRangeError( wxS( "min_through_hole_diameter" ), m_MinThroughDrill, pcbIUScale.mmToIU( 0.00 ),
+                   pcbIUScale.mmToIU( 25.0 ) );
+    addRangeError( wxS( "min_microvia_diameter" ), m_MicroViasMinSize, pcbIUScale.mmToIU( 0.00 ),
+                   pcbIUScale.mmToIU( 10.0 ) );
+    addRangeError( wxS( "min_microvia_drill" ), m_MicroViasMinDrill, pcbIUScale.mmToIU( 0.00 ),
+                   pcbIUScale.mmToIU( 10.0 ) );
+    addRangeError( wxS( "min_hole_to_hole" ), m_HoleToHoleMin, pcbIUScale.mmToIU( 0.00 ), pcbIUScale.mmToIU( 10.0 ) );
+    addRangeError( wxS( "min_hole_clearance" ), m_HoleClearance, pcbIUScale.mmToIU( 0.00 ),
+                   pcbIUScale.mmToIU( 100.0 ) );
+    addRangeError( wxS( "min_silk_clearance" ), m_SilkClearance, pcbIUScale.mmToIU( -10.0 ),
+                   pcbIUScale.mmToIU( 100.0 ) );
+    addRangeError( wxS( "min_groove_width" ), m_MinGrooveWidth, pcbIUScale.mmToIU( 0.00 ), pcbIUScale.mmToIU( 25.0 ) );
+    addRangeError( wxS( "min_text_height" ), m_MinSilkTextHeight, pcbIUScale.mmToIU( 0.00 ),
+                   pcbIUScale.mmToIU( 100.0 ) );
+    addRangeError( wxS( "min_silk_line_width" ), m_MinSilkLineWidth, pcbIUScale.mmToIU( 0.00 ),
+                   pcbIUScale.mmToIU( 25.0 ) );
+    addRangeError( wxS( "min_copper_edge_clearance" ), m_CopperEdgeClearance, pcbIUScale.mmToIU( -0.01 ),
+                   pcbIUScale.mmToIU( 25.0 ) );
 
     if( m_MinResolvedSpokes < 0 || m_MinResolvedSpokes > 99 )
     {
-        errors.push_back( { wxS( "min_resolved_spokes" ),
-                            _( "Value must be between 0 and 99." ) } );
+        errors.push_back( { wxS( "min_resolved_spokes" ), _( "Value must be between 0 and 99." ) } );
     }
 
-    addRangeError( wxS( "max_error" ), m_MaxError,
-                   pcbIUScale.mmToIU( MINIMUM_ERROR_SIZE_MM ),
+    addRangeError( wxS( "max_error" ), m_MaxError, pcbIUScale.mmToIU( MINIMUM_ERROR_SIZE_MM ),
                    pcbIUScale.mmToIU( MAXIMUM_ERROR_SIZE_MM ) );
 
-    addRangeError( wxS( "solder_mask_expansion" ), m_SolderMaskExpansion,
-                   pcbIUScale.mmToIU( -25.0 ), pcbIUScale.mmToIU( 25.0 ) );
-    addRangeError( wxS( "solder_mask_min_width" ), m_SolderMaskMinWidth,
-                   pcbIUScale.mmToIU( 0.0 ), pcbIUScale.mmToIU( 25.0 ) );
-    addRangeError( wxS( "solder_mask_to_copper_clearance" ), m_SolderMaskToCopperClearance,
-                   pcbIUScale.mmToIU( 0.0 ), pcbIUScale.mmToIU( 25.0 ) );
-    addRangeError( wxS( "solder_paste_margin" ), m_SolderPasteMargin,
-                   pcbIUScale.mmToIU( -25.0 ), pcbIUScale.mmToIU( 25.0 ) );
-    addRatioRangeError( wxS( "solder_paste_margin_ratio" ), m_SolderPasteMarginRatio,
-                        -1.0, 1.0 );
+    addRangeError( wxS( "solder_mask_expansion" ), m_SolderMaskExpansion, pcbIUScale.mmToIU( -25.0 ),
+                   pcbIUScale.mmToIU( 25.0 ) );
+    addRangeError( wxS( "solder_mask_min_width" ), m_SolderMaskMinWidth, pcbIUScale.mmToIU( 0.0 ),
+                   pcbIUScale.mmToIU( 25.0 ) );
+    addRangeError( wxS( "solder_mask_to_copper_clearance" ), m_SolderMaskToCopperClearance, pcbIUScale.mmToIU( 0.0 ),
+                   pcbIUScale.mmToIU( 25.0 ) );
+    addRangeError( wxS( "solder_paste_margin" ), m_SolderPasteMargin, pcbIUScale.mmToIU( -25.0 ),
+                   pcbIUScale.mmToIU( 25.0 ) );
+    addRatioRangeError( wxS( "solder_paste_margin_ratio" ), m_SolderPasteMarginRatio, -1.0, 1.0 );
 
     TEARDROP_PARAMETERS_LIST& teardropParamsList = const_cast<TEARDROP_PARAMETERS_LIST&>( m_TeardropParamsList );
 
@@ -1821,11 +1862,10 @@ BOARD_DESIGN_SETTINGS::ValidateDesignRules( std::optional<EDA_UNITS> aUnits ) co
         if( viaDim.m_Drill > 0 )
             viaDrill = viaDim.m_Drill;
 
-        if( std::optional<PCB_VIA::VIA_PARAMETER_ERROR> error = PCB_VIA::ValidateViaParameters( viaDiameter,
-                                                                                                viaDrill ) )
+        if( std::optional<PCB_VIA::VIA_PARAMETER_ERROR> error =
+                    PCB_VIA::ValidateViaParameters( viaDiameter, viaDrill ) )
         {
-            errors.push_back( { wxString::Format( wxS( "via_dimensions_list[%zu]" ), ii ),
-                                error->m_Message } );
+            errors.push_back( { wxString::Format( wxS( "via_dimensions_list[%zu]" ), ii ), error->m_Message } );
         }
     }
 
@@ -1839,11 +1879,10 @@ BOARD_DESIGN_SETTINGS::GetDesignRuleWarnings( std::optional<EDA_UNITS> aUnits ) 
     std::vector<VALIDATION_ERROR> warnings;
     EDA_UNITS                     units = aUnits.value_or( EDA_UNITS::MM );
 
-    auto str =
-            [&]( int aValue )
-            {
-                return EDA_UNIT_UTILS::UI::StringFromValue( pcbIUScale, units, aValue, true );
-            };
+    auto str = [&]( int aValue )
+    {
+        return EDA_UNIT_UTILS::UI::StringFromValue( pcbIUScale, units, aValue, true );
+    };
 
     // Microvias are excluded because their default drill plus annulus already exceeds their default diameter
     int impliedViaMin = m_MinThroughDrill + 2 * m_ViasMinAnnularWidth;
@@ -1854,10 +1893,8 @@ BOARD_DESIGN_SETTINGS::GetDesignRuleWarnings( std::optional<EDA_UNITS> aUnits ) 
                               wxString::Format( _( "Minimum via diameter (%s) is smaller than the minimum drill "
                                                    "size (%s) plus twice the minimum annular width (%s), so it "
                                                    "has no effect. The effective minimum via diameter is %s." ),
-                                                str( m_ViasMinSize ),
-                                                str( m_MinThroughDrill ),
-                                                str( m_ViasMinAnnularWidth ),
-                                                str( impliedViaMin ) ) } );
+                                                str( m_ViasMinSize ), str( m_MinThroughDrill ),
+                                                str( m_ViasMinAnnularWidth ), str( impliedViaMin ) ) } );
     }
 
     return warnings;
@@ -1935,9 +1972,7 @@ static int nextPredefinedIndex( int aIndex, bool aForward, int aListSize )
 
 void BOARD_DESIGN_SETTINGS::SetViaSizeIndex( int aIndex )
 {
-    m_viaSizeIndex = m_ViasDimensionsList.empty()
-                             ? 0
-                             : std::clamp( aIndex, 0, (int) m_ViasDimensionsList.size() - 1 );
+    m_viaSizeIndex = m_ViasDimensionsList.empty() ? 0 : std::clamp( aIndex, 0, (int) m_ViasDimensionsList.size() - 1 );
     m_useCustomTrackVia = false;
 }
 
@@ -1955,7 +1990,7 @@ int BOARD_DESIGN_SETTINGS::GetCurrentViaSize() const
     else if( m_viaSizeIndex <= 0 || m_viaSizeIndex >= (int) m_ViasDimensionsList.size() )
         return m_NetSettings->GetDefaultNetclass()->GetViaDiameter();
     else
-        return m_ViasDimensionsList[ m_viaSizeIndex ].m_Diameter;
+        return m_ViasDimensionsList[m_viaSizeIndex].m_Diameter;
 }
 
 
@@ -1968,7 +2003,7 @@ int BOARD_DESIGN_SETTINGS::GetCurrentViaDrill() const
     else if( m_viaSizeIndex <= 0 || m_viaSizeIndex >= (int) m_ViasDimensionsList.size() )
         drill = m_NetSettings->GetDefaultNetclass()->GetViaDrill();
     else
-        drill = m_ViasDimensionsList[ m_viaSizeIndex ].m_Drill;
+        drill = m_ViasDimensionsList[m_viaSizeIndex].m_Drill;
 
     return drill > 0 ? drill : -1;
 }
@@ -1976,9 +2011,7 @@ int BOARD_DESIGN_SETTINGS::GetCurrentViaDrill() const
 
 void BOARD_DESIGN_SETTINGS::SetTrackWidthIndex( int aIndex )
 {
-    m_trackWidthIndex = m_TrackWidthList.empty()
-                                ? 0
-                                : std::clamp( aIndex, 0, (int) m_TrackWidthList.size() - 1 );
+    m_trackWidthIndex = m_TrackWidthList.empty() ? 0 : std::clamp( aIndex, 0, (int) m_TrackWidthList.size() - 1 );
     m_useCustomTrackVia = false;
 }
 
@@ -1996,15 +2029,14 @@ int BOARD_DESIGN_SETTINGS::GetCurrentTrackWidth() const
     else if( m_trackWidthIndex <= 0 || m_trackWidthIndex >= (int) m_TrackWidthList.size() )
         return m_NetSettings->GetDefaultNetclass()->GetTrackWidth();
     else
-        return m_TrackWidthList[ m_trackWidthIndex ];
+        return m_TrackWidthList[m_trackWidthIndex];
 }
 
 
 void BOARD_DESIGN_SETTINGS::SetDiffPairIndex( int aIndex )
 {
-    m_diffPairIndex = m_DiffPairDimensionsList.empty()
-                              ? 0
-                              : std::clamp( aIndex, 0, (int) m_DiffPairDimensionsList.size() - 1 );
+    m_diffPairIndex =
+            m_DiffPairDimensionsList.empty() ? 0 : std::clamp( aIndex, 0, (int) m_DiffPairDimensionsList.size() - 1 );
     m_useCustomDiffPair = false;
 }
 
@@ -2151,10 +2183,7 @@ void BOARD_DESIGN_SETTINGS::SetEnabledLayers( const LSET& aMask )
 
     // Ensures mandatory back and front layers are always enabled regardless of board file
     // configuration.
-    m_enabledLayers.set( B_Cu ).set( F_Cu )
-                   .set( B_CrtYd ).set( F_CrtYd )
-                   .set( Edge_Cuts )
-                   .set( Margin );
+    m_enabledLayers.set( B_Cu ).set( F_Cu ).set( B_CrtYd ).set( F_CrtYd ).set( Edge_Cuts ).set( Margin );
 
     // update layer counts to ensure their consistency with m_EnabledLayers
     LSET copperLayers = aMask;
@@ -2162,7 +2191,7 @@ void BOARD_DESIGN_SETTINGS::SetEnabledLayers( const LSET& aMask )
 
     LSET userLayers = aMask & LSET::UserDefinedLayersMask();
 
-    m_copperLayerCount      = (int) copperLayers.count();
+    m_copperLayerCount = (int) copperLayers.count();
     m_userDefinedLayerCount = (int) userLayers.count();
 }
 
@@ -2200,25 +2229,25 @@ int BOARD_DESIGN_SETTINGS::GetHolePlatingThickness() const
 
 int BOARD_DESIGN_SETTINGS::GetLineThickness( PCB_LAYER_ID aLayer ) const
 {
-    return m_LineThickness[ GetLayerClass( aLayer ) ];
+    return m_LineThickness[GetLayerClass( aLayer )];
 }
 
 
 VECTOR2I BOARD_DESIGN_SETTINGS::GetTextSize( PCB_LAYER_ID aLayer ) const
 {
-    return m_TextSize[ GetLayerClass( aLayer ) ];
+    return m_TextSize[GetLayerClass( aLayer )];
 }
 
 
 int BOARD_DESIGN_SETTINGS::GetTextThickness( PCB_LAYER_ID aLayer ) const
 {
-    return m_TextThickness[ GetLayerClass( aLayer ) ];
+    return m_TextThickness[GetLayerClass( aLayer )];
 }
 
 
 bool BOARD_DESIGN_SETTINGS::GetTextItalic( PCB_LAYER_ID aLayer ) const
 {
-    return m_TextItalic[ GetLayerClass( aLayer ) ];
+    return m_TextItalic[GetLayerClass( aLayer )];
 }
 
 
@@ -2243,5 +2272,5 @@ KIFONT::FONT* BOARD_DESIGN_SETTINGS::GetTextFont( PCB_LAYER_ID aLayer, bool aBol
 
 bool BOARD_DESIGN_SETTINGS::GetTextUpright( PCB_LAYER_ID aLayer ) const
 {
-    return m_TextUpright[ GetLayerClass( aLayer ) ];
+    return m_TextUpright[GetLayerClass( aLayer )];
 }

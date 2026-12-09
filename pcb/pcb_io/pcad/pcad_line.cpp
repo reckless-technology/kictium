@@ -30,14 +30,15 @@
 
 #include <wx/string.h>
 
-namespace PCAD2KICAD {
+namespace PCAD2KICAD
+{
 
 PCAD_LINE::PCAD_LINE( PCAD_CALLBACKS* aCallbacks, BOARD* aBoard ) :
         PCAD_PCB_COMPONENT( aCallbacks, aBoard )
 {
-    m_Width     = 0;
-    m_ToX       = 0;
-    m_ToY       = 0;
+    m_Width = 0;
+    m_ToX = 0;
+    m_ToY = 0;
     m_ObjType = wxT( 'L' );
 }
 
@@ -47,25 +48,23 @@ PCAD_LINE::~PCAD_LINE()
 }
 
 
-void PCAD_LINE::Parse( XNODE* aNode, int aLayer, const wxString& aDefaultUnits,
-                       const wxString& aActualConversion )
+void PCAD_LINE::Parse( XNODE* aNode, int aLayer, const wxString& aDefaultUnits, const wxString& aActualConversion )
 {
-    XNODE*      lNode;
-    wxString    propValue;
+    XNODE*   lNode;
+    wxString propValue;
 
-    m_PCadLayer  = aLayer;
+    m_PCadLayer = aLayer;
     m_KiCadLayer = GetKiCadLayer();
-    m_PositionX  = 0;
-    m_PositionY  = 0;
-    m_ToX        = 0;
-    m_ToY        = 0;
-    m_Width      = 0;
-    lNode        = FindNode( aNode, wxT( "pt" ) );
+    m_PositionX = 0;
+    m_PositionY = 0;
+    m_ToX = 0;
+    m_ToY = 0;
+    m_Width = 0;
+    lNode = FindNode( aNode, wxT( "pt" ) );
 
     if( lNode )
     {
-        SetPosition( lNode->GetNodeContent(), aDefaultUnits, &m_PositionX, &m_PositionY,
-                     aActualConversion );
+        SetPosition( lNode->GetNodeContent(), aDefaultUnits, &m_PositionX, &m_PositionY, aActualConversion );
     }
 
     if( lNode )
@@ -96,8 +95,8 @@ void PCAD_LINE::SetPosOffset( int aX_offs, int aY_offs )
 {
     PCAD_PCB_COMPONENT::SetPosOffset( aX_offs, aY_offs );
 
-    m_ToX   += aX_offs;
-    m_ToY   += aY_offs;
+    m_ToX += aX_offs;
+    m_ToY += aY_offs;
 }
 
 

@@ -51,7 +51,8 @@ class TEST_NETLIST_EXPORTER : public NETLIST_EXPORTER_BASE
 public:
     explicit TEST_NETLIST_EXPORTER( SCHEMATIC* aSchematic ) :
             NETLIST_EXPORTER_BASE( aSchematic, nullptr )
-    {}
+    {
+    }
 
     std::vector<PIN_INFO> Pins( SCH_SYMBOL* aSymbol, const SCH_SHEET_PATH& aPath )
     {
@@ -111,12 +112,11 @@ BOOST_AUTO_TEST_CASE( MappedPinEmitsBothStackedPads )
     }
 
     PIN_MAP map( wxS( "DFN-8-EP" ) );
-    map.SetEntry( wxS( "4" ), wxS( "[4,9]" ) );   // V- maps to pad 4 AND the exposed pad 9
+    map.SetEntry( wxS( "4" ), wxS( "[4,9]" ) ); // V- maps to pad 4 AND the exposed pad 9
     m_libSym->PinMaps().AddOrReplace( map );
     m_libSym->SetAssociatedFootprints( { { dfn, wxS( "DFN-8-EP" ) } } );
 
-    SCH_SYMBOL* sym = new SCH_SYMBOL( *m_libSym, m_libSym->GetLibId(), &path, 0, 0,
-                                      VECTOR2I( 15621000, 6223000 ) );
+    SCH_SYMBOL* sym = new SCH_SYMBOL( *m_libSym, m_libSym->GetLibId(), &path, 0, 0, VECTOR2I( 15621000, 6223000 ) );
     sym->GetField( FIELD_T::REFERENCE )->SetText( wxS( "U1" ) );
     sym->SetFootprintFieldText( dfn.GetUniStringLibId() );
     sym->UpdatePins();
@@ -125,8 +125,8 @@ BOOST_AUTO_TEST_CASE( MappedPinEmitsBothStackedPads )
     SCH_SHEET_LIST sheets = m_schematic->BuildSheetListSortedByPageNumbers();
     m_schematic->ConnectionGraph()->Recalculate( sheets, true );
 
-    TEST_NETLIST_EXPORTER  exporter( m_schematic.get() );
-    std::vector<PIN_INFO>  pins = exporter.Pins( sym, sheets[0] );
+    TEST_NETLIST_EXPORTER exporter( m_schematic.get() );
+    std::vector<PIN_INFO> pins = exporter.Pins( sym, sheets[0] );
 
     wxString netForFour;
     wxString netForNine;
@@ -142,10 +142,10 @@ BOOST_AUTO_TEST_CASE( MappedPinEmitsBothStackedPads )
             netForNine = info.netName;
     }
 
-    BOOST_CHECK( hasPadOne );                          // pin 1 resolves by identity to pad 1
-    BOOST_CHECK( !netForFour.IsEmpty() );              // V- reaches pad 4
-    BOOST_CHECK( !netForNine.IsEmpty() );              // V- also reaches the exposed pad 9
-    BOOST_CHECK_EQUAL( netForFour, netForNine );       // both pads are on the same net
+    BOOST_CHECK( hasPadOne );                    // pin 1 resolves by identity to pad 1
+    BOOST_CHECK( !netForFour.IsEmpty() );        // V- reaches pad 4
+    BOOST_CHECK( !netForNine.IsEmpty() );        // V- also reaches the exposed pad 9
+    BOOST_CHECK_EQUAL( netForFour, netForNine ); // both pads are on the same net
 
     m_libSym.reset();
 }

@@ -59,9 +59,8 @@ int SCH_IO_CADSTAR_ARCHIVE::GetModifyHash() const
 }
 
 
-SCH_SHEET* SCH_IO_CADSTAR_ARCHIVE::LoadSchematicFile( const wxString&        aFileName,
-                                                      SCHEMATIC*             aSchematic,
-                                                      SCH_SHEET*             aAppendToMe,
+SCH_SHEET* SCH_IO_CADSTAR_ARCHIVE::LoadSchematicFile( const wxString& aFileName, SCHEMATIC* aSchematic,
+                                                      SCH_SHEET*                         aAppendToMe,
                                                       const std::map<std::string, UTF8>* aProperties [[maybe_unused]] )
 {
     wxCHECK( !aFileName.IsEmpty() && aSchematic, nullptr );
@@ -145,8 +144,7 @@ std::vector<LIB_SYMBOL*> SCH_IO_CADSTAR_ARCHIVE::GetImportedCachedLibrarySymbols
 }
 
 
-void SCH_IO_CADSTAR_ARCHIVE::EnumerateSymbolLib( wxArrayString&         aSymbolNameList,
-                                                 const wxString&        aLibraryPath,
+void SCH_IO_CADSTAR_ARCHIVE::EnumerateSymbolLib( wxArrayString& aSymbolNameList, const wxString& aLibraryPath,
                                                  const std::map<std::string, UTF8>* aProperties )
 {
     ensureLoadedLibrary( aLibraryPath, aProperties );
@@ -156,8 +154,7 @@ void SCH_IO_CADSTAR_ARCHIVE::EnumerateSymbolLib( wxArrayString&         aSymbolN
 }
 
 
-void SCH_IO_CADSTAR_ARCHIVE::EnumerateSymbolLib( std::vector<LIB_SYMBOL*>& aSymbolList,
-                                                 const wxString&           aLibraryPath,
+void SCH_IO_CADSTAR_ARCHIVE::EnumerateSymbolLib( std::vector<LIB_SYMBOL*>& aSymbolList, const wxString& aLibraryPath,
                                                  const std::map<std::string, UTF8>* aProperties )
 {
     ensureLoadedLibrary( aLibraryPath, aProperties );
@@ -167,8 +164,7 @@ void SCH_IO_CADSTAR_ARCHIVE::EnumerateSymbolLib( std::vector<LIB_SYMBOL*>& aSymb
 }
 
 
-LIB_SYMBOL* SCH_IO_CADSTAR_ARCHIVE::LoadSymbol( const wxString&        aLibraryPath,
-                                                const wxString&        aAliasName,
+LIB_SYMBOL* SCH_IO_CADSTAR_ARCHIVE::LoadSymbol( const wxString& aLibraryPath, const wxString& aAliasName,
                                                 const std::map<std::string, UTF8>* aProperties )
 {
     ensureLoadedLibrary( aLibraryPath, aProperties );
@@ -204,10 +200,9 @@ void SCH_IO_CADSTAR_ARCHIVE::GetAvailableSymbolFields( std::vector<wxString>& aN
 
 void SCH_IO_CADSTAR_ARCHIVE::GetLibraryOptions( std::map<std::string, UTF8>* aListToAppendTo ) const
 {
-    ( *aListToAppendTo )["csa"] =
-            UTF8( _( "Path to the CADSTAR schematic archive (*.csa) file related to this CADSTAR "
-                     "parts library. If none specified it is assumed to be 'symbol.csa' in the "
-                     "same folder." ) );
+    ( *aListToAppendTo )["csa"] = UTF8( _( "Path to the CADSTAR schematic archive (*.csa) file related to this CADSTAR "
+                                           "parts library. If none specified it is assumed to be 'symbol.csa' in the "
+                                           "same folder." ) );
 
     ( *aListToAppendTo )["fplib"] =
             UTF8( _( "Name of the footprint library related to the symbols in this library. You "
@@ -216,7 +211,7 @@ void SCH_IO_CADSTAR_ARCHIVE::GetLibraryOptions( std::map<std::string, UTF8>* aLi
 }
 
 
-void SCH_IO_CADSTAR_ARCHIVE::ensureLoadedLibrary( const wxString& aLibraryPath,
+void SCH_IO_CADSTAR_ARCHIVE::ensureLoadedLibrary( const wxString&                    aLibraryPath,
                                                   const std::map<std::string, UTF8>* aProperties )
 {
     wxFileName csafn;
@@ -269,11 +264,8 @@ void SCH_IO_CADSTAR_ARCHIVE::ensureLoadedLibrary( const wxString& aLibraryPath,
     if( fn.IsFileReadable() && fn.GetModificationTime().IsValid() )
         timestamp = fn.GetModificationTime().GetValue().GetValue();
 
-    if( fn.IsFileReadable()
-        && m_cachePath == aLibraryPath
-        && m_cachecsafn.GetFullPath() == csafn.GetFullPath()
-        && m_cachefplibname == fplibname
-        && m_cacheTimestamp == timestamp )
+    if( fn.IsFileReadable() && m_cachePath == aLibraryPath && m_cachecsafn.GetFullPath() == csafn.GetFullPath()
+        && m_cachefplibname == fplibname && m_cacheTimestamp == timestamp )
     {
         return;
     }

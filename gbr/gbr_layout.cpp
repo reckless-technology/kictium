@@ -24,7 +24,7 @@
 #include <gerber_file_image_list.h>
 
 GBR_LAYOUT::GBR_LAYOUT() :
-    EDA_ITEM( nullptr, GERBER_LAYOUT_T )
+        EDA_ITEM( nullptr, GERBER_LAYOUT_T )
 {
 }
 
@@ -42,13 +42,13 @@ GERBER_FILE_IMAGE_LIST* GBR_LAYOUT::GetImagesList() const
 
 BOX2I GBR_LAYOUT::ComputeBoundingBox() const
 {
-    BOX2I bbox;     // Start with a fresh BOX2I so the Merge algorithm works
+    BOX2I bbox; // Start with a fresh BOX2I so the Merge algorithm works
 
     for( unsigned layer = 0; layer < GetImagesList()->ImagesMaxCount(); ++layer )
     {
         GERBER_FILE_IMAGE* gerber = GetImagesList()->GetGbrImage( layer );
 
-        if( gerber == nullptr )    // Graphic layer not yet used
+        if( gerber == nullptr ) // Graphic layer not yet used
             continue;
 
         for( GERBER_DRAW_ITEM* item : gerber->GetItems() )
@@ -62,10 +62,9 @@ BOX2I GBR_LAYOUT::ComputeBoundingBox() const
 }
 
 
-INSPECT_RESULT GBR_LAYOUT::Visit( INSPECTOR inspector, void* testData,
-                                  const std::vector<KICAD_T>& aScanTypes )
+INSPECT_RESULT GBR_LAYOUT::Visit( INSPECTOR inspector, void* testData, const std::vector<KICAD_T>& aScanTypes )
 {
-#if 0 && defined(DEBUG)
+#if 0 && defined( DEBUG )
     std::cout << GetClass().mb_str() << ' ';
 #endif
 
@@ -77,7 +76,7 @@ INSPECT_RESULT GBR_LAYOUT::Visit( INSPECTOR inspector, void* testData,
             {
                 GERBER_FILE_IMAGE* gerber = GetImagesList()->GetGbrImage( layer );
 
-                if( gerber == nullptr )    // Graphic layer not yet used
+                if( gerber == nullptr ) // Graphic layer not yet used
                     continue;
 
                 if( gerber->Visit( inspector, testData, aScanTypes ) == INSPECT_RESULT::QUIT )

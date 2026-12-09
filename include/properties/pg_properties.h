@@ -53,20 +53,19 @@ inline constexpr wxPGPropertyFlags PG_PROP_READONLY = wxPG_PROP_READONLY;
 class PGPROPERTY_DISTANCE
 {
 public:
-    PGPROPERTY_DISTANCE( EDA_DRAW_FRAME* aParentFrame,
-                         ORIGIN_TRANSFORMS::COORD_TYPES_T aCoordType );
+    PGPROPERTY_DISTANCE( EDA_DRAW_FRAME* aParentFrame, ORIGIN_TRANSFORMS::COORD_TYPES_T aCoordType );
     virtual ~PGPROPERTY_DISTANCE() = 0;
 
     ORIGIN_TRANSFORMS::COORD_TYPES_T CoordType() const { return m_coordType; }
 
 protected:
 #if wxCHECK_VERSION( 3, 3, 0 )
-    bool StringToDistance( wxVariant& aVariant, const wxString& aText,
-                           wxPGPropValFormatFlags aFlags = wxPGPropValFormatFlags::Null ) const;
-    wxString DistanceToString( wxVariant& aVariant,
+    bool     StringToDistance( wxVariant& aVariant, const wxString& aText,
+                               wxPGPropValFormatFlags aFlags = wxPGPropValFormatFlags::Null ) const;
+    wxString DistanceToString( wxVariant&             aVariant,
                                wxPGPropValFormatFlags aFlags = wxPGPropValFormatFlags::Null ) const;
 #else
-    bool StringToDistance( wxVariant& aVariant, const wxString& aText, int aArgFlags = 0 ) const;
+    bool     StringToDistance( wxVariant& aVariant, const wxString& aText, int aArgFlags = 0 ) const;
     wxString DistanceToString( wxVariant& aVariant, int aArgFlags = 0 ) const;
 #endif
 
@@ -81,18 +80,17 @@ class PGPROPERTY_AREA : public wxIntProperty
 public:
     PGPROPERTY_AREA( EDA_DRAW_FRAME* aParentFrame );
 
-    virtual ~PGPROPERTY_AREA()  = default;
+    virtual ~PGPROPERTY_AREA() = default;
 
 protected:
 #if wxCHECK_VERSION( 3, 3, 0 )
     bool StringToValue( wxVariant& aVariant, const wxString& aText,
-            wxPGPropValFormatFlags aFlags = wxPGPropValFormatFlags::Null ) const override;
+                        wxPGPropValFormatFlags aFlags = wxPGPropValFormatFlags::Null ) const override;
 
-    wxString ValueToString( wxVariant& aVariant,
-            wxPGPropValFormatFlags aFlags = wxPGPropValFormatFlags::Null ) const override;
+    wxString ValueToString( wxVariant&             aVariant,
+                            wxPGPropValFormatFlags aFlags = wxPGPropValFormatFlags::Null ) const override;
 #else
-    bool StringToValue( wxVariant& aVariant, const wxString& aText,
-                        int aArgFlags = 0 ) const override;
+    bool StringToValue( wxVariant& aVariant, const wxString& aText, int aArgFlags = 0 ) const override;
 
     wxString ValueToString( wxVariant& aVariant, int aArgFlags = 0 ) const override;
 #endif
@@ -109,23 +107,22 @@ class PGPROPERTY_SIZE : public wxUIntProperty, public PGPROPERTY_DISTANCE
 public:
     PGPROPERTY_SIZE( EDA_DRAW_FRAME* aParentFrame );
 
-    virtual ~PGPROPERTY_SIZE()  = default;
+    virtual ~PGPROPERTY_SIZE() = default;
 
 #if wxCHECK_VERSION( 3, 3, 0 )
     bool StringToValue( wxVariant& aVariant, const wxString& aText,
-            wxPGPropValFormatFlags aFlags = wxPGPropValFormatFlags::Null ) const override
+                        wxPGPropValFormatFlags aFlags = wxPGPropValFormatFlags::Null ) const override
     {
         return StringToDistance( aVariant, aText, aFlags );
     }
 
-    wxString ValueToString( wxVariant& aVariant,
-            wxPGPropValFormatFlags aFlags = wxPGPropValFormatFlags::Null ) const override
+    wxString ValueToString( wxVariant&             aVariant,
+                            wxPGPropValFormatFlags aFlags = wxPGPropValFormatFlags::Null ) const override
     {
         return DistanceToString( aVariant, aFlags );
     }
 #else
-    bool StringToValue( wxVariant& aVariant, const wxString& aText,
-                        int aArgFlags = 0 ) const override
+    bool StringToValue( wxVariant& aVariant, const wxString& aText, int aArgFlags = 0 ) const override
     {
         return StringToDistance( aVariant, aText, aArgFlags );
     }
@@ -147,23 +144,22 @@ class PGPROPERTY_COORD : public wxIntProperty, public PGPROPERTY_DISTANCE
 public:
     PGPROPERTY_COORD( EDA_DRAW_FRAME* aParentFrame, ORIGIN_TRANSFORMS::COORD_TYPES_T aCoordType );
 
-    virtual ~PGPROPERTY_COORD()  = default;
+    virtual ~PGPROPERTY_COORD() = default;
 
 #if wxCHECK_VERSION( 3, 3, 0 )
     bool StringToValue( wxVariant& aVariant, const wxString& aText,
-            wxPGPropValFormatFlags aFlags = wxPGPropValFormatFlags::Null ) const override
+                        wxPGPropValFormatFlags aFlags = wxPGPropValFormatFlags::Null ) const override
     {
         return StringToDistance( aVariant, aText, aFlags );
     }
 
-    wxString ValueToString( wxVariant& aVariant,
-            wxPGPropValFormatFlags aFlags = wxPGPropValFormatFlags::Null ) const override
+    wxString ValueToString( wxVariant&             aVariant,
+                            wxPGPropValFormatFlags aFlags = wxPGPropValFormatFlags::Null ) const override
     {
         return DistanceToString( aVariant, aFlags );
     }
 #else
-    bool StringToValue( wxVariant& aVariant, const wxString& aText,
-                        int aArgFlags = 0 ) const override
+    bool StringToValue( wxVariant& aVariant, const wxString& aText, int aArgFlags = 0 ) const override
     {
         return StringToDistance( aVariant, aText, aArgFlags );
     }
@@ -188,24 +184,20 @@ public:
     {
     }
 
-    virtual ~PGPROPERTY_ANGLE()  = default;
+    virtual ~PGPROPERTY_ANGLE() = default;
 
 #if wxCHECK_VERSION( 3, 3, 0 )
     bool StringToValue( wxVariant& aVariant, const wxString& aText,
-            wxPGPropValFormatFlags aFlags = wxPGPropValFormatFlags::Null ) const override;
+                        wxPGPropValFormatFlags aFlags = wxPGPropValFormatFlags::Null ) const override;
 
-    wxString ValueToString( wxVariant& aVariant,
-            wxPGPropValFormatFlags aFlags = wxPGPropValFormatFlags::Null ) const override;
+    wxString ValueToString( wxVariant&             aVariant,
+                            wxPGPropValFormatFlags aFlags = wxPGPropValFormatFlags::Null ) const override;
 #else
-    bool StringToValue( wxVariant& aVariant, const wxString& aText,
-                        int aArgFlags = 0 ) const override;
+    bool     StringToValue( wxVariant& aVariant, const wxString& aText, int aArgFlags = 0 ) const override;
     wxString ValueToString( wxVariant& aVariant, int aArgFlags = 0 ) const override;
 #endif
 
-    void SetScale( double aScale )
-    {
-        m_scale = aScale;
-    }
+    void SetScale( double aScale ) { m_scale = aScale; }
 
     double GetScale() const { return m_scale; }
 
@@ -226,7 +218,11 @@ class PGPROPERTY_COLORENUM : public wxEnumProperty
 public:
     PGPROPERTY_COLORENUM( wxPGChoices* aChoices ) :
             wxEnumProperty( wxPG_LABEL, wxPG_LABEL, *aChoices, 0 ),
-            m_colorFunc( []( int aDummy [[maybe_unused]] ) { return wxNullColour; } )
+            m_colorFunc(
+                    []( int aDummy [[maybe_unused]] )
+                    {
+                        return wxNullColour;
+                    } )
     {
 #if wxCHECK_VERSION( 3, 3, 1 )
         SetFlag( wxPGFlags::CustomImage );
@@ -237,21 +233,15 @@ public:
 #endif
     }
 
-    virtual ~PGPROPERTY_COLORENUM()  = default;
+    virtual ~PGPROPERTY_COLORENUM() = default;
 
     wxSize OnMeasureImage( int aItem = -1 ) const override;
 
     void OnCustomPaint( wxDC& aDC, const wxRect& aRect, wxPGPaintData& aPaintData ) override;
 
-    void SetColorFunc( std::function<wxColour( int aValue )> aFunc )
-    {
-        m_colorFunc = aFunc;
-    }
+    void SetColorFunc( std::function<wxColour( int aValue )> aFunc ) { m_colorFunc = aFunc; }
 
-    wxColour GetColor( int aValue )
-    {
-        return m_colorFunc( aValue );
-    }
+    wxColour GetColor( int aValue ) { return m_colorFunc( aValue ); }
 
 protected:
     std::function<wxColour( int aValue )> m_colorFunc;
@@ -269,13 +259,12 @@ public:
 
 #if wxCHECK_VERSION( 3, 3, 0 )
     bool StringToValue( wxVariant& aVariant, const wxString& aText,
-            wxPGPropValFormatFlags aFlags = wxPGPropValFormatFlags::Null ) const override;
+                        wxPGPropValFormatFlags aFlags = wxPGPropValFormatFlags::Null ) const override;
 
-    wxString ValueToString( wxVariant& aVariant,
-            wxPGPropValFormatFlags aFlags = wxPGPropValFormatFlags::Null ) const override;
+    wxString ValueToString( wxVariant&             aVariant,
+                            wxPGPropValFormatFlags aFlags = wxPGPropValFormatFlags::Null ) const override;
 #else
-    bool StringToValue( wxVariant& aVariant, const wxString& aText,
-                        int aArgFlags = 0 ) const override;
+    bool StringToValue( wxVariant& aVariant, const wxString& aText, int aArgFlags = 0 ) const override;
 
     wxString ValueToString( wxVariant& aVariant, int aArgFlags = 0 ) const override;
 #endif
@@ -291,21 +280,21 @@ class PGPROPERTY_STRING : public wxStringProperty
 public:
     PGPROPERTY_STRING() :
             wxStringProperty( wxPG_LABEL, wxPG_LABEL, wxEmptyString )
-    {}
+    {
+    }
 
     virtual ~PGPROPERTY_STRING() = default;
 
 #if wxCHECK_VERSION( 3, 3, 0 )
     bool StringToValue( wxVariant& aVariant, const wxString& aText,
-            wxPGPropValFormatFlags aFlags = wxPGPropValFormatFlags::Null ) const override;
+                        wxPGPropValFormatFlags aFlags = wxPGPropValFormatFlags::Null ) const override;
 
-    wxString ValueToString( wxVariant& aVariant,
-            wxPGPropValFormatFlags aFlags = wxPGPropValFormatFlags::Null ) const override;
+    wxString ValueToString( wxVariant&             aVariant,
+                            wxPGPropValFormatFlags aFlags = wxPGPropValFormatFlags::Null ) const override;
 #else
     wxString ValueToString( wxVariant& aValue, int aFlags = 0 ) const override;
 
-    bool StringToValue( wxVariant& aVariant, const wxString& aString,
-                        int aFlags = 0 ) const override;
+    bool StringToValue( wxVariant& aVariant, const wxString& aString, int aFlags = 0 ) const override;
 #endif
 };
 
@@ -313,8 +302,7 @@ public:
 class PGPROPERTY_BOOL : public wxBoolProperty
 {
 public:
-    PGPROPERTY_BOOL( const wxString& aLabel = wxPG_LABEL, const wxString& aName = wxPG_LABEL,
-                     bool aValue = false );
+    PGPROPERTY_BOOL( const wxString& aLabel = wxPG_LABEL, const wxString& aName = wxPG_LABEL, bool aValue = false );
 
     virtual ~PGPROPERTY_BOOL() = default;
 
@@ -333,23 +321,22 @@ public:
 
 #if wxCHECK_VERSION( 3, 3, 0 )
     bool StringToValue( wxVariant& aVariant, const wxString& aText,
-            wxPGPropValFormatFlags aFlags = wxPGPropValFormatFlags::Null ) const override;
+                        wxPGPropValFormatFlags aFlags = wxPGPropValFormatFlags::Null ) const override;
 
-    wxString ValueToString( wxVariant& aVariant,
-            wxPGPropValFormatFlags aFlags = wxPGPropValFormatFlags::Null ) const override;
+    wxString ValueToString( wxVariant&             aVariant,
+                            wxPGPropValFormatFlags aFlags = wxPGPropValFormatFlags::Null ) const override;
 #else
     wxString ValueToString( wxVariant& aValue, int aFlags = 0 ) const override;
 
-     bool StringToValue( wxVariant &aVariant, const wxString &aText,
-                        int aFlags = 0 ) const override;
+    bool StringToValue( wxVariant& aVariant, const wxString& aText, int aFlags = 0 ) const override;
 #endif
 
-     void SetBackgroundColor( const KIGFX::COLOR4D& aColor ) { m_backgroundColor = aColor; }
-     const KIGFX::COLOR4D& GetBackgroundColor() const { return m_backgroundColor; }
+    void                  SetBackgroundColor( const KIGFX::COLOR4D& aColor ) { m_backgroundColor = aColor; }
+    const KIGFX::COLOR4D& GetBackgroundColor() const { return m_backgroundColor; }
 
- private:
-     /// Used for rendering colors with opacity
-     KIGFX::COLOR4D m_backgroundColor;
+private:
+    /// Used for rendering colors with opacity
+    KIGFX::COLOR4D m_backgroundColor;
 };
 
 
@@ -363,13 +350,12 @@ public:
 protected:
 #if wxCHECK_VERSION( 3, 3, 0 )
     bool StringToValue( wxVariant& aVariant, const wxString& aText,
-            wxPGPropValFormatFlags aFlags = wxPGPropValFormatFlags::Null ) const override;
+                        wxPGPropValFormatFlags aFlags = wxPGPropValFormatFlags::Null ) const override;
 
-    wxString ValueToString( wxVariant& aVariant,
-            wxPGPropValFormatFlags aFlags = wxPGPropValFormatFlags::Null ) const override;
+    wxString ValueToString( wxVariant&             aVariant,
+                            wxPGPropValFormatFlags aFlags = wxPGPropValFormatFlags::Null ) const override;
 #else
-    bool StringToValue( wxVariant& aVariant, const wxString& aText,
-                        int aArgFlags = 0 ) const override;
+    bool StringToValue( wxVariant& aVariant, const wxString& aText, int aArgFlags = 0 ) const override;
 
     wxString ValueToString( wxVariant& aVariant, int aArgFlags = 0 ) const override;
 #endif

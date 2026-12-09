@@ -32,13 +32,9 @@ class BUS_ALIAS
 public:
     BUS_ALIAS() = default;
 
-    ~BUS_ALIAS()
-    { }
+    ~BUS_ALIAS() {}
 
-    std::shared_ptr<BUS_ALIAS> Clone() const
-    {
-        return std::make_shared<BUS_ALIAS>( *this );
-    }
+    std::shared_ptr<BUS_ALIAS> Clone() const { return std::make_shared<BUS_ALIAS>( *this ); }
 
     wxString GetName() const { return m_name; }
 

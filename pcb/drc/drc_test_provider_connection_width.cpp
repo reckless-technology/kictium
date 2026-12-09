@@ -59,7 +59,7 @@ struct NETCODE_LAYER_CACHE_KEY
     int          Netcode;
     PCB_LAYER_ID Layer;
 
-    bool operator==(const NETCODE_LAYER_CACHE_KEY& other) const
+    bool operator==( const NETCODE_LAYER_CACHE_KEY& other ) const
     {
         return Netcode == other.Netcode && Layer == other.Layer;
     }
@@ -68,17 +68,17 @@ struct NETCODE_LAYER_CACHE_KEY
 
 namespace std
 {
-    template <>
-    struct hash<NETCODE_LAYER_CACHE_KEY>
+template <>
+struct hash<NETCODE_LAYER_CACHE_KEY>
+{
+    std::size_t operator()( const NETCODE_LAYER_CACHE_KEY& k ) const
     {
-        std::size_t operator()( const NETCODE_LAYER_CACHE_KEY& k ) const
-        {
-            constexpr std::size_t prime = 19937;
+        constexpr std::size_t prime = 19937;
 
-            return hash<int>()( k.Netcode ) ^ ( hash<int>()( k.Layer ) * prime );
-        }
-    };
-}
+        return hash<int>()( k.Netcode ) ^ ( hash<int>()( k.Layer ) * prime );
+    }
+};
+} // namespace std
 
 
 static void addItemPolysWithEndings( BOARD_ITEM* aItem, SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aLayer, int aClearance,
@@ -99,8 +99,7 @@ static void addItemPolysWithEndings( BOARD_ITEM* aItem, SHAPE_POLY_SET& aBuffer,
 class DRC_TEST_PROVIDER_CONNECTION_WIDTH : public DRC_TEST_PROVIDER
 {
 public:
-    DRC_TEST_PROVIDER_CONNECTION_WIDTH()
-    {}
+    DRC_TEST_PROVIDER_CONNECTION_WIDTH() {}
 
     virtual ~DRC_TEST_PROVIDER_CONNECTION_WIDTH() = default;
 
@@ -117,9 +116,8 @@ class POLYGON_TEST : public VERTEX_SET
 {
 public:
     POLYGON_TEST( int aLimit ) :
-        VERTEX_SET( 0 ),
-        m_limit( aLimit )
-    {};
+            VERTEX_SET( 0 ),
+            m_limit( aLimit ) {};
 
     bool FindPairs( const SHAPE_LINE_CHAIN& aPoly )
     {
@@ -131,7 +129,7 @@ public:
 
         m_vertices.front().updateList();
 
-        VERTEX* p = m_vertices.front().next;
+        VERTEX*           p = m_vertices.front().next;
         std::set<VERTEX*> all_hits;
 
         while( p != &m_vertices.front() )
@@ -158,10 +156,7 @@ public:
         return !m_hits.empty();
     }
 
-    std::set<std::pair<int, int>>& GetVertices()
-    {
-        return m_hits;
-    }
+    std::set<std::pair<int, int>>& GetVertices() { return m_hits; }
 
     /**
      * Checks to see if there is a "substantial" protrusion in each polygon produced by the cut from
@@ -184,10 +179,10 @@ public:
         const VERTEX* p0 = aA;
         const VERTEX* p = getNextOutlineVertex( p0 );
 
-        while( !same_point( p, aB )             // We've reached the other inflection point
-                && !same_point( p, aA )         // We've gone around in a circle
-                && checked < total_pts          // Fail-safe for invalid lists
-                && !( x_change && y_change ) )  // We've found a substantial change in both directions
+        while( !same_point( p, aB )           // We've reached the other inflection point
+               && !same_point( p, aA )        // We've gone around in a circle
+               && checked < total_pts         // Fail-safe for invalid lists
+               && !( x_change && y_change ) ) // We've found a substantial change in both directions
         {
             double diff_x = std::abs( p->x - p0->x );
             double diff_y = std::abs( p->y - p0->y );
@@ -216,10 +211,10 @@ public:
         y_change = false;
         checked = 0;
 
-        while( !same_point( p, aB )             // We've reached the other inflection point
-                && !same_point( p, aA )         // We've gone around in a circle
-                && checked < total_pts          // Fail-safe for invalid lists
-                && !( x_change && y_change ) )  // We've found a substantial change in both directions
+        while( !same_point( p, aB )           // We've reached the other inflection point
+               && !same_point( p, aA )        // We've gone around in a circle
+               && checked < total_pts         // Fail-safe for invalid lists
+               && !( x_change && y_change ) ) // We've found a substantial change in both directions
         {
             double diff_x = std::abs( p->x - p0->x );
             double diff_y = std::abs( p->y - p0->y );
@@ -255,18 +250,18 @@ public:
         const SEG::ecoord limit2 = SEG::Square( m_limit );
 
         // first look for points in increasing z-order
-        VERTEX* p = aPt->nextZ;
+        VERTEX*     p = aPt->nextZ;
         SEG::ecoord min_dist = std::numeric_limits<SEG::ecoord>::max();
-        VERTEX* retval = nullptr;
+        VERTEX*     retval = nullptr;
 
         while( p && p->z <= maxZ )
         {
-            int delta_i = std::abs( p->i - aPt->i );
-            VECTOR2D diff( p->x - aPt->x, p->y - aPt->y );
+            int         delta_i = std::abs( p->i - aPt->i );
+            VECTOR2D    diff( p->x - aPt->x, p->y - aPt->y );
             SEG::ecoord dist2 = diff.SquaredEuclideanNorm();
 
-            if( delta_i > 1 && dist2 < limit2 && dist2 < min_dist && dist2 > 0
-                    && locallyInside( p, aPt ) && isSubstantial( p, aPt ) && isSubstantial( aPt, p ) )
+            if( delta_i > 1 && dist2 < limit2 && dist2 < min_dist && dist2 > 0 && locallyInside( p, aPt )
+                && isSubstantial( p, aPt ) && isSubstantial( aPt, p ) )
             {
                 min_dist = dist2;
                 retval = p;
@@ -279,12 +274,12 @@ public:
 
         while( p && p->z >= minZ )
         {
-            int delta_i = std::abs( p->i - aPt->i );
-            VECTOR2D diff( p->x - aPt->x, p->y - aPt->y );
+            int         delta_i = std::abs( p->i - aPt->i );
+            VECTOR2D    diff( p->x - aPt->x, p->y - aPt->y );
             SEG::ecoord dist2 = diff.SquaredEuclideanNorm();
 
-            if( delta_i > 1 && dist2 < limit2 && dist2 < min_dist && dist2 > 0
-                    && locallyInside( p, aPt ) && isSubstantial( p, aPt ) && isSubstantial( aPt, p ) )
+            if( delta_i > 1 && dist2 < limit2 && dist2 < min_dist && dist2 > 0 && locallyInside( p, aPt )
+                && isSubstantial( p, aPt ) && isSubstantial( aPt, p ) )
             {
                 min_dist = dist2;
                 retval = p;
@@ -296,8 +291,8 @@ public:
     }
 
 private:
-    int                             m_limit;
-    std::set<std::pair<int, int>>   m_hits;
+    int                           m_limit;
+    std::set<std::pair<int, int>> m_hits;
 };
 
 
@@ -312,11 +307,11 @@ bool DRC_TEST_PROVIDER_CONNECTION_WIDTH::Run()
     if( m_drcEngine->IsErrorLimitExceeded( DRCE_CONNECTION_WIDTH ) )
     {
         REPORT_AUX( wxT( "Connection width violations ignored. Tests not run." ) );
-        return true;    // Continue with other tests
+        return true; // Continue with other tests
     }
 
     if( !reportPhase( _( "Checking nets for minimum connection width..." ) ) )
-        return false;   // DRC cancelled
+        return false; // DRC cancelled
 
     BOARD* board = m_drcEngine->GetBoard();
     int    epsilon = board->GetDesignSettings().GetDRCEpsilon();
@@ -336,7 +331,7 @@ bool DRC_TEST_PROVIDER_CONNECTION_WIDTH::Run()
     std::set<int> distinctMinWidths = m_drcEngine->QueryDistinctConstraints( CONNECTION_WIDTH_CONSTRAINT );
 
     if( m_drcEngine->IsCancelled() )
-        return false;   // DRC cancelled
+        return false; // DRC cancelled
 
     struct ITEMS_POLY
     {
@@ -345,74 +340,71 @@ bool DRC_TEST_PROVIDER_CONNECTION_WIDTH::Run()
     };
 
     std::unordered_map<NETCODE_LAYER_CACHE_KEY, ITEMS_POLY> dataset;
-    std::atomic<size_t> done( 1 );
+    std::atomic<size_t>                                     done( 1 );
 
-    auto calc_effort =
-            [&]( const std::set<BOARD_ITEM*>& items, PCB_LAYER_ID aLayer ) -> size_t
+    auto calc_effort = [&]( const std::set<BOARD_ITEM*>& items, PCB_LAYER_ID aLayer ) -> size_t
+    {
+        size_t effort = 0;
+
+        for( BOARD_ITEM* item : items )
+        {
+            if( item->Type() == PCB_ZONE_T )
             {
-                size_t effort = 0;
+                ZONE* zone = static_cast<ZONE*>( item );
+                effort += zone->GetFilledPolysList( aLayer )->FullPointCount();
+            }
+            else
+            {
+                effort += 4;
+            }
+        }
 
-                for( BOARD_ITEM* item : items )
-                {
-                    if( item->Type() == PCB_ZONE_T )
-                    {
-                        ZONE* zone = static_cast<ZONE*>( item );
-                        effort += zone->GetFilledPolysList( aLayer )->FullPointCount();
-                    }
-                    else
-                    {
-                        effort += 4;
-                    }
-                }
-
-                return effort;
-            };
+        return effort;
+    };
 
     /*
      * For each net, on each layer, build a polygonSet which contains all the copper associated
      * with that net on that layer.
      */
-    auto build_netlayer_polys =
-            [&]( int aNetcode, const PCB_LAYER_ID aLayer ) -> size_t
-            {
-                if( m_drcEngine->IsCancelled() )
-                    return 0;
+    auto build_netlayer_polys = [&]( int aNetcode, const PCB_LAYER_ID aLayer ) -> size_t
+    {
+        if( m_drcEngine->IsCancelled() )
+            return 0;
 
-                ITEMS_POLY& itemsPoly = dataset[ { aNetcode, aLayer } ];
+        ITEMS_POLY& itemsPoly = dataset[{ aNetcode, aLayer }];
 
-                for( BOARD_ITEM* item : itemsPoly.Items )
-                    addItemPolysWithEndings( item, itemsPoly.Poly, aLayer, 0, ARC_HIGH_DEF, ERROR_OUTSIDE );
+        for( BOARD_ITEM* item : itemsPoly.Items )
+            addItemPolysWithEndings( item, itemsPoly.Poly, aLayer, 0, ARC_HIGH_DEF, ERROR_OUTSIDE );
 
-                itemsPoly.Poly.Fracture();
+        itemsPoly.Poly.Fracture();
 
-                done.fetch_add( calc_effort( itemsPoly.Items, aLayer ) );
+        done.fetch_add( calc_effort( itemsPoly.Items, aLayer ) );
 
-                return 1;
-            };
+        return 1;
+    };
 
     /*
      * Examine all necks in a given polygonSet which fail a given minWidth.
      */
-    auto min_checker =
-            [&]( const ITEMS_POLY& aItemsPoly, const PCB_LAYER_ID aLayer, int aMinWidth ) -> size_t
+    auto min_checker = [&]( const ITEMS_POLY& aItemsPoly, const PCB_LAYER_ID aLayer, int aMinWidth ) -> size_t
+    {
+        if( m_drcEngine->IsCancelled() )
+            return 0;
+
+        int testWidth = aMinWidth - epsilon;
+
+        POLYGON_TEST test( testWidth );
+
+        for( int ii = 0; ii < aItemsPoly.Poly.OutlineCount(); ++ii )
+        {
+            const SHAPE_LINE_CHAIN& chain = aItemsPoly.Poly.COutline( ii );
+
+            test.FindPairs( chain );
+            auto& ret = test.GetVertices();
+
+            for( const std::pair<int, int>& pt : ret )
             {
-                if( m_drcEngine->IsCancelled() )
-                    return 0;
-
-                int testWidth = aMinWidth - epsilon;
-
-                POLYGON_TEST test( testWidth );
-
-                for( int ii = 0; ii < aItemsPoly.Poly.OutlineCount(); ++ii )
-                {
-                    const SHAPE_LINE_CHAIN& chain = aItemsPoly.Poly.COutline( ii );
-
-                    test.FindPairs( chain );
-                    auto& ret = test.GetVertices();
-
-                    for( const std::pair<int, int>& pt : ret )
-                    {
-                        /*
+                /*
                          * We've found a neck that fails the given aMinWidth.  We now need to know
                          * if the objects the produced the copper at this location are required to
                          * abide by said aMinWidth or not.  (If so, we have a violation.)
@@ -422,74 +414,69 @@ bool DRC_TEST_PROVIDER_CONNECTION_WIDTH::Run()
                          * contributingItems.  If the reported constraint matches aMinWidth, then
                          * we've got a violation.
                          */
-                        SEG      span( chain.CPoint( pt.first ), chain.CPoint( pt.second ) );
-                        VECTOR2I location = ( span.A + span.B ) / 2;
-                        int      dist = ( span.A - span.B ).EuclideanNorm();
+                SEG      span( chain.CPoint( pt.first ), chain.CPoint( pt.second ) );
+                VECTOR2I location = ( span.A + span.B ) / 2;
+                int      dist = ( span.A - span.B ).EuclideanNorm();
 
-                        std::vector<BOARD_ITEM*> contributingItems;
+                std::vector<BOARD_ITEM*> contributingItems;
 
-                        for( BOARD_ITEM* item : board->m_CopperItemRTreeCache->GetObjectsAt( location, aLayer,
-                                                                                             aMinWidth ) )
-                        {
-                            if( item->HitTest( location, aMinWidth ) )
-                                contributingItems.push_back( item );
-                        }
-
-                        for( auto& [ zone, rtree ] : board->m_CopperZoneRTreeCache )
-                        {
-                            if( !rtree.get() )
-                                continue;
-
-                            auto obj_list = rtree->GetObjectsAt( location, aLayer, aMinWidth );
-
-                            if( !obj_list.empty() && zone->HitTestFilledArea( aLayer, location, aMinWidth ) )
-                                contributingItems.push_back( zone );
-                        }
-
-                        if( !contributingItems.empty() )
-                        {
-                            BOARD_ITEM* item1 = contributingItems[0];
-                            BOARD_ITEM* item2 = contributingItems.size() > 1 ? contributingItems[1]
-                                                                             : nullptr;
-                            DRC_CONSTRAINT c = m_drcEngine->EvalRules( CONNECTION_WIDTH_CONSTRAINT,
-                                                                       item1, item2, aLayer );
-
-                            if( c.Value().Min() == aMinWidth )
-                            {
-                                std::shared_ptr<DRC_ITEM> drcItem = DRC_ITEM::Create( DRCE_CONNECTION_WIDTH );
-                                wxString msg;
-
-                                msg = formatMsg( _( "(%s minimum connection width %s; actual %s)" ),
-                                                 c.GetName(),
-                                                 c.Value().Min(),
-                                                 dist );
-
-                                msg += wxS( " " ) + layerDesc( aLayer );
-
-                                drcItem->SetErrorDetail( msg );
-                                drcItem->SetMeasurement( DRC_MEASUREMENT( c.Value().Min(), dist ) );
-                                drcItem->SetViolatingRule( c.GetParentRule() );
-
-                                for( BOARD_ITEM* item : contributingItems )
-                                    drcItem->AddItem( item );
-
-                                reportTwoPointGeometry( drcItem, location, span.A, span.B, aLayer );
-                            }
-                        }
-                    }
+                for( BOARD_ITEM* item : board->m_CopperItemRTreeCache->GetObjectsAt( location, aLayer, aMinWidth ) )
+                {
+                    if( item->HitTest( location, aMinWidth ) )
+                        contributingItems.push_back( item );
                 }
 
-                done.fetch_add( calc_effort( aItemsPoly.Items, aLayer ) );
+                for( auto& [zone, rtree] : board->m_CopperZoneRTreeCache )
+                {
+                    if( !rtree.get() )
+                        continue;
 
-                return 1;
-            };
+                    auto obj_list = rtree->GetObjectsAt( location, aLayer, aMinWidth );
+
+                    if( !obj_list.empty() && zone->HitTestFilledArea( aLayer, location, aMinWidth ) )
+                        contributingItems.push_back( zone );
+                }
+
+                if( !contributingItems.empty() )
+                {
+                    BOARD_ITEM*    item1 = contributingItems[0];
+                    BOARD_ITEM*    item2 = contributingItems.size() > 1 ? contributingItems[1] : nullptr;
+                    DRC_CONSTRAINT c = m_drcEngine->EvalRules( CONNECTION_WIDTH_CONSTRAINT, item1, item2, aLayer );
+
+                    if( c.Value().Min() == aMinWidth )
+                    {
+                        std::shared_ptr<DRC_ITEM> drcItem = DRC_ITEM::Create( DRCE_CONNECTION_WIDTH );
+                        wxString                  msg;
+
+                        msg = formatMsg( _( "(%s minimum connection width %s; actual %s)" ), c.GetName(),
+                                         c.Value().Min(), dist );
+
+                        msg += wxS( " " ) + layerDesc( aLayer );
+
+                        drcItem->SetErrorDetail( msg );
+                        drcItem->SetMeasurement( DRC_MEASUREMENT( c.Value().Min(), dist ) );
+                        drcItem->SetViolatingRule( c.GetParentRule() );
+
+                        for( BOARD_ITEM* item : contributingItems )
+                            drcItem->AddItem( item );
+
+                        reportTwoPointGeometry( drcItem, location, span.A, span.B, aLayer );
+                    }
+                }
+            }
+        }
+
+        done.fetch_add( calc_effort( aItemsPoly.Items, aLayer ) );
+
+        return 1;
+    };
 
     for( PCB_LAYER_ID layer : LSET::AllCuMask( board->GetCopperLayerCount() ) )
     {
         for( ZONE* zone : board->m_DRCCopperZones )
         {
             if( !zone->GetIsRuleArea() && zone->IsOnLayer( layer ) )
-                dataset[ { zone->GetNetCode(), layer } ].Items.emplace( zone );
+                dataset[{ zone->GetNetCode(), layer }].Items.emplace( zone );
         }
 
         for( PCB_TRACK* track : board->Tracks() )
@@ -497,11 +484,11 @@ bool DRC_TEST_PROVIDER_CONNECTION_WIDTH::Run()
             if( PCB_VIA* via = dynamic_cast<PCB_VIA*>( track ) )
             {
                 if( via->FlashLayer( static_cast<int>( layer ) ) )
-                    dataset[ { via->GetNetCode(), layer } ].Items.emplace( via );
+                    dataset[{ via->GetNetCode(), layer }].Items.emplace( via );
             }
             else if( track->IsOnLayer( layer ) )
             {
-                dataset[ { track->GetNetCode(), layer } ].Items.emplace( track );
+                dataset[{ track->GetNetCode(), layer }].Items.emplace( track );
             }
         }
 
@@ -510,17 +497,17 @@ bool DRC_TEST_PROVIDER_CONNECTION_WIDTH::Run()
             for( PAD* pad : fp->Pads() )
             {
                 if( pad->FlashLayer( static_cast<int>( layer ) ) )
-                    dataset[ { pad->GetNetCode(), layer } ].Items.emplace( pad );
+                    dataset[{ pad->GetNetCode(), layer }].Items.emplace( pad );
             }
 
             // Footprint zones are also in the m_DRCCopperZones cache
         }
     }
 
-    thread_pool&                     tp = m_drcEngine->GetThreadPool();
-    size_t                           total_effort = 0;
+    thread_pool& tp = m_drcEngine->GetThreadPool();
+    size_t       total_effort = 0;
 
-    for( const auto& [ netLayer, itemsPoly ] : dataset )
+    for( const auto& [netLayer, itemsPoly] : dataset )
         total_effort += calc_effort( itemsPoly.Items, netLayer.Layer );
 
     total_effort += std::max( (size_t) 1, total_effort ) * distinctMinWidths.size();
@@ -528,9 +515,9 @@ bool DRC_TEST_PROVIDER_CONNECTION_WIDTH::Run()
     std::vector<std::future<size_t>> returns;
     returns.reserve( dataset.size() );
 
-    for( const auto& [ netLayer, itemsPoly ] : dataset )
+    for( const auto& [netLayer, itemsPoly] : dataset )
     {
-        int netcode = netLayer.Netcode;
+        int          netcode = netLayer.Netcode;
         PCB_LAYER_ID layer = netLayer.Layer;
         returns.emplace_back( tp.submit_task(
                 [&, netcode, layer]()
@@ -554,7 +541,7 @@ bool DRC_TEST_PROVIDER_CONNECTION_WIDTH::Run()
     returns.clear();
     returns.reserve( dataset.size() * distinctMinWidths.size() );
 
-    for( const auto& [ netLayer, itemsPoly ] : dataset )
+    for( const auto& [netLayer, itemsPoly] : dataset )
     {
         for( int minWidth : distinctMinWidths )
         {

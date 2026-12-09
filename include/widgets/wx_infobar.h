@@ -43,7 +43,7 @@ enum
 };
 
 
-wxDECLARE_EVENT( KIEVT_SHOW_INFOBAR,    wxCommandEvent );
+wxDECLARE_EVENT( KIEVT_SHOW_INFOBAR, wxCommandEvent );
 wxDECLARE_EVENT( KIEVT_DISMISS_INFOBAR, wxCommandEvent );
 
 /**
@@ -156,10 +156,7 @@ public:
      * or timer).
      * @param aCallback
      */
-    void SetCallback( std::function<void(void)> aCallback )
-    {
-        m_callback = aCallback;
-    }
+    void SetCallback( std::function<void( void )> aCallback ) { m_callback = aCallback; }
 
     /**
      * Show the infobar with the provided message and icon for a specific period
@@ -265,17 +262,17 @@ protected:
     void refreshParent();
 
 protected:
-    int           m_showTime;       ///< The time to show the infobar. 0 = don't auto hide
-    bool          m_updateLock;     ///< True if this infobar requested the UI update
-    bool          m_overlay;        ///< True if this infobar is drawn on top of its parent
-    wxWindow*     m_anchor;         ///< The window this infobar spans, its parent unless hosted
-    wxTimer*      m_showTimer;      ///< The timer counting the autoclose period
-    MESSAGE_TYPE  m_type;           ///< The type of message being displayed
-    wxString      m_message;        ///< The original message without wrapping
-    wxBoxSizer*   m_buttonArea;     ///< The links and buttons, laid out apart from the message
-    wxStaticText* m_messageText;    ///< The message control, which wxInfoBarGeneric keeps private
+    int           m_showTime;    ///< The time to show the infobar. 0 = don't auto hide
+    bool          m_updateLock;  ///< True if this infobar requested the UI update
+    bool          m_overlay;     ///< True if this infobar is drawn on top of its parent
+    wxWindow*     m_anchor;      ///< The window this infobar spans, its parent unless hosted
+    wxTimer*      m_showTimer;   ///< The timer counting the autoclose period
+    MESSAGE_TYPE  m_type;        ///< The type of message being displayed
+    wxString      m_message;     ///< The original message without wrapping
+    wxBoxSizer*   m_buttonArea;  ///< The links and buttons, laid out apart from the message
+    wxStaticText* m_messageText; ///< The message control, which wxInfoBarGeneric keeps private
 
-    std::optional<std::function<void(void)>> m_callback;   ///< Optional callback made when closing infobar
+    std::optional<std::function<void( void )>> m_callback; ///< Optional callback made when closing infobar
 
     DECLARE_EVENT_TABLE()
 };
@@ -298,10 +295,8 @@ protected:
 class EDA_INFOBAR_PANEL : public wxPanel
 {
 public:
-    EDA_INFOBAR_PANEL( wxWindow* aParent, wxWindowID aId = wxID_ANY,
-                       const wxPoint& aPos = wxDefaultPosition,
-                       const wxSize& aSize = wxSize( -1,-1 ),
-                       long aStyle = wxTAB_TRAVERSAL,
+    EDA_INFOBAR_PANEL( wxWindow* aParent, wxWindowID aId = wxID_ANY, const wxPoint& aPos = wxDefaultPosition,
+                       const wxSize& aSize = wxSize( -1, -1 ), long aStyle = wxTAB_TRAVERSAL,
                        const wxString& aName = wxEmptyString );
 
     /**

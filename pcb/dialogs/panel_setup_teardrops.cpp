@@ -48,9 +48,9 @@ bool PANEL_SETUP_TEARDROPS::TransferDataToWindow()
     TEARDROP_PARAMETERS* prms = prmsList->GetParameters( TARGET_ROUND );
     m_teardropMaxLenRound.SetValue( prms->m_TdMaxLen );
     m_teardropMaxWidthRound.SetValue( prms->m_TdMaxWidth );
-    m_spLenPercent->SetValue( prms->m_BestLengthRatio *100.0 );
-    m_spWidthPercent->SetValue( prms->m_BestWidthRatio *100.0 );
-    m_spTeardropHDPercent->SetValue( prms->m_WidthtoSizeFilterRatio*100.0 );
+    m_spLenPercent->SetValue( prms->m_BestLengthRatio * 100.0 );
+    m_spWidthPercent->SetValue( prms->m_BestWidthRatio * 100.0 );
+    m_spTeardropHDPercent->SetValue( prms->m_WidthtoSizeFilterRatio * 100.0 );
     m_cbPreferZoneConnection->SetValue( !prms->m_TdOnPadsInZones );
     m_cbTeardropsUseNextTrack->SetValue( prms->m_AllowUseTwoTracks );
     m_cbCurvedEdges->SetValue( prms->m_CurvedEdges );
@@ -58,9 +58,9 @@ bool PANEL_SETUP_TEARDROPS::TransferDataToWindow()
     prms = prmsList->GetParameters( TARGET_RECT );
     m_teardropMaxLenRect.SetValue( prms->m_TdMaxLen );
     m_teardropMaxWidthRect.SetValue( prms->m_TdMaxWidth );
-    m_spLenPercent1->SetValue( prms->m_BestLengthRatio *100.0 );
-    m_spWidthPercent1->SetValue( prms->m_BestWidthRatio *100.0 );
-    m_spTeardropHDPercent1->SetValue( prms->m_WidthtoSizeFilterRatio*100.0 );
+    m_spLenPercent1->SetValue( prms->m_BestLengthRatio * 100.0 );
+    m_spWidthPercent1->SetValue( prms->m_BestWidthRatio * 100.0 );
+    m_spTeardropHDPercent1->SetValue( prms->m_WidthtoSizeFilterRatio * 100.0 );
     m_cbPreferZoneConnection1->SetValue( !prms->m_TdOnPadsInZones );
     m_cbTeardropsUseNextTrack1->SetValue( prms->m_AllowUseTwoTracks );
     m_cbCurvedEdges1->SetValue( prms->m_CurvedEdges );
@@ -68,9 +68,9 @@ bool PANEL_SETUP_TEARDROPS::TransferDataToWindow()
     prms = prmsList->GetParameters( TARGET_TRACK );
     m_teardropMaxLenT2T.SetValue( prms->m_TdMaxLen );
     m_teardropMaxWidthT2T.SetValue( prms->m_TdMaxWidth );
-    m_spLenPercent2->SetValue( prms->m_BestLengthRatio *100.0 );
-    m_spWidthPercent2->SetValue( prms->m_BestWidthRatio *100.0 );
-    m_spTeardropHDPercent2->SetValue( prms->m_WidthtoSizeFilterRatio*100.0 );
+    m_spLenPercent2->SetValue( prms->m_BestLengthRatio * 100.0 );
+    m_spWidthPercent2->SetValue( prms->m_BestWidthRatio * 100.0 );
+    m_spTeardropHDPercent2->SetValue( prms->m_WidthtoSizeFilterRatio * 100.0 );
     m_cbTeardropsUseNextTrack2->SetValue( prms->m_AllowUseTwoTracks );
     m_cbCurvedEdges2->SetValue( prms->m_CurvedEdges );
 

@@ -29,7 +29,8 @@
 NESTED_SETTINGS::NESTED_SETTINGS( const std::string& aName, int aVersion, JSON_SETTINGS* aParent,
                                   const std::string& aPath, bool aLoadFromFile ) :
         JSON_SETTINGS( aName, SETTINGS_LOC::NESTED, aVersion ),
-        m_parent( aParent ), m_path( aPath )
+        m_parent( aParent ),
+        m_path( aPath )
 {
     SetParent( aParent, aLoadFromFile );
 }
@@ -45,8 +46,8 @@ NESTED_SETTINGS::~NESTED_SETTINGS()
 bool NESTED_SETTINGS::LoadFromFile( const wxString& aDirectory [[maybe_unused]] )
 {
     m_internals->clear();
-    bool success = false;
-    bool migrationFailed = false;
+    bool                         success = false;
+    bool                         migrationFailed = false;
     nlohmann::json::json_pointer ptr = m_internals->PointerFromString( m_path );
 
     if( m_parent )
@@ -63,8 +64,9 @@ bool NESTED_SETTINGS::LoadFromFile( const wxString& aDirectory [[maybe_unused]] 
             }
             catch( ... )
             {
-                wxLogTrace( traceSettings, wxT( "NESTED_SETTINGS %s: Could not load from "
-                                                "%s at %s" ),
+                wxLogTrace( traceSettings,
+                            wxT( "NESTED_SETTINGS %s: Could not load from "
+                                 "%s at %s" ),
                             m_filename, m_parent->GetFilename(), m_path );
             }
         }
@@ -80,15 +82,14 @@ bool NESTED_SETTINGS::LoadFromFile( const wxString& aDirectory [[maybe_unused]] 
         }
         catch( ... )
         {
-            wxLogTrace( traceSettings, wxT( "%s: nested settings version could not be read!" ),
-                        m_filename );
+            wxLogTrace( traceSettings, wxT( "%s: nested settings version could not be read!" ), m_filename );
             success = false;
         }
 
         if( filever >= 0 && filever < m_schemaVersion )
         {
-            wxLogTrace( traceSettings, wxT( "%s: attempting migration from version %d to %d" ),
-                        m_filename, filever, m_schemaVersion );
+            wxLogTrace( traceSettings, wxT( "%s: attempting migration from version %d to %d" ), m_filename, filever,
+                        m_schemaVersion );
 
             bool migrated = false;
 
@@ -115,14 +116,12 @@ bool NESTED_SETTINGS::LoadFromFile( const wxString& aDirectory [[maybe_unused]] 
         }
         else if( filever > m_schemaVersion )
         {
-            wxLogTrace( traceSettings,
-                        wxT( "%s: warning: nested settings version %d is newer than latest (%d)" ),
+            wxLogTrace( traceSettings, wxT( "%s: warning: nested settings version %d is newer than latest (%d)" ),
                         m_filename, filever, m_schemaVersion );
         }
         else if( filever >= 0 )
         {
-            wxLogTrace( traceSettings, wxT( "%s: schema version %d is current" ),
-                        m_filename, filever );
+            wxLogTrace( traceSettings, wxT( "%s: schema version %d is current" ), m_filename, filever );
         }
     }
 
@@ -177,8 +176,8 @@ bool NESTED_SETTINGS::SaveToFile( const wxString& aDirectory [[maybe_unused]], b
         // counting as a change and churning the parent on editor close (see #24402).
         auto jsonObjectInParent = m_parent->GetJson( m_path );
 
-        bool modified = !jsonObjectInParent
-                        || !nlohmann::json::diff( *m_internals, jsonObjectInParent.value() ).empty();
+        bool modified =
+                !jsonObjectInParent || !nlohmann::json::diff( *m_internals, jsonObjectInParent.value() ).empty();
 
         // Store() additionally reports user edits to registered params, not yet reflected above.
         modified |= Store();
@@ -211,8 +210,7 @@ bool NESTED_SETTINGS::SaveToFile( const wxString& aDirectory [[maybe_unused]], b
         {
             ( *m_parent->m_internals )[m_path].update( *m_internals );
 
-            wxLogTrace( traceSettings, wxS( "Stored NESTED_SETTINGS %s with schema %d" ),
-                        GetFilename(),
+            wxLogTrace( traceSettings, wxS( "Stored NESTED_SETTINGS %s with schema %d" ), GetFilename(),
                         m_schemaVersion );
         }
 
@@ -220,10 +218,8 @@ bool NESTED_SETTINGS::SaveToFile( const wxString& aDirectory [[maybe_unused]], b
     }
     catch( ... )
     {
-        wxLogTrace( traceSettings, wxS( "NESTED_SETTINGS %s: Could not store to %s at %s" ),
-                    m_filename,
-                    m_parent->GetFilename(),
-                    m_path );
+        wxLogTrace( traceSettings, wxS( "NESTED_SETTINGS %s: Could not store to %s at %s" ), m_filename,
+                    m_parent->GetFilename(), m_path );
 
         return false;
     }

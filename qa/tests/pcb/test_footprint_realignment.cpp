@@ -38,7 +38,7 @@
  */
 struct ALIGN_FP_DEF
 {
-    std::string m_name;
+    std::string                                   m_name;
     std::vector<std::pair<std::string, VECTOR2I>> m_pads;
 };
 
@@ -52,10 +52,10 @@ std::ostream& operator<<( std::ostream& os, const ALIGN_FP_DEF& fpDef )
 
 struct FP_ALIGNMENT_TEST_CASE
 {
-    std::string m_TestName;
-    const ALIGN_FP_DEF& m_OrigPadPositions;
-    const ALIGN_FP_DEF& m_NewPadPositions;
-    std::optional<VECTOR2I> m_ExpectedPosShift;
+    std::string              m_TestName;
+    const ALIGN_FP_DEF&      m_OrigPadPositions;
+    const ALIGN_FP_DEF&      m_NewPadPositions;
+    std::optional<VECTOR2I>  m_ExpectedPosShift;
     std::optional<EDA_ANGLE> m_ExpectedAngleShift;
 
     // Alls a data test case to print the name
@@ -68,7 +68,7 @@ struct FP_ALIGNMENT_TEST_CASE
 
 struct FP_REALIGNMENT_TEST_FIXTURE
 {
-    VECTOR2I m_PosShift;
+    VECTOR2I  m_PosShift;
     EDA_ANGLE m_AngleShift;
 
     std::unique_ptr<FOOTPRINT> CreateFootprint( BOARD& aBoard, const ALIGN_FP_DEF& padPositions )
@@ -144,10 +144,10 @@ static const ALIGN_FP_DEF FpDef_NoPins{
 static const ALIGN_FP_DEF FpDef_DIP4_OrigPin1{
     "DIP4, pin 1 at origin",
     {
-        { "1", { 0, 0 } },
-        { "2", { 0, 1000 } },
-        { "3", { 2000, 0 } },
-        { "4", { 2000, 1000 } },
+            { "1", { 0, 0 } },
+            { "2", { 0, 1000 } },
+            { "3", { 2000, 0 } },
+            { "4", { 2000, 1000 } },
     },
 };
 
@@ -155,10 +155,10 @@ static const ALIGN_FP_DEF FpDef_DIP4_OrigPin1{
 static const ALIGN_FP_DEF FpDef_DIP4_OrigBodyCenter{
     "DIP4, body center at origin",
     {
-        { "1", { -1000, -500 } },
-        { "2", { -1000, 500 } },
-        { "3", { 1000, -500 } },
-        { "4", { 1000, 500 } },
+            { "1", { -1000, -500 } },
+            { "2", { -1000, 500 } },
+            { "3", { 1000, -500 } },
+            { "4", { 1000, 500 } },
     },
 };
 
@@ -168,10 +168,10 @@ static const ALIGN_FP_DEF FpDef_DIP4_OrigBodyCenter{
 static const ALIGN_FP_DEF FpDef_DIP4_Rotated90DegCCW{
     "DIP4, rotated 90 deg CCW",
     {
-        { "1", { 0, 0 } },
-        { "2", { 1000, 0 } },
-        { "3", { 0, -2000 } },
-        { "4", { 1000, -2000 } },
+            { "1", { 0, 0 } },
+            { "2", { 1000, 0 } },
+            { "3", { 0, -2000 } },
+            { "4", { 1000, -2000 } },
     },
 };
 
@@ -179,10 +179,10 @@ static const ALIGN_FP_DEF FpDef_DIP4_Rotated90DegCCW{
 static const ALIGN_FP_DEF FpDef_DIP4_OrigBodyCenter_Rotated90DegCCW{
     "DIP4, body center at origin, rotated 90 deg CCW",
     {
-        { "1", { -500, 1000 } },
-        { "2", { 500, 1000 } },
-        { "3", { -500, -1000 } },
-        { "4", { 500, -1000 } },
+            { "1", { -500, 1000 } },
+            { "2", { 500, 1000 } },
+            { "3", { -500, -1000 } },
+            { "4", { 500, -1000 } },
     },
 };
 
@@ -190,9 +190,9 @@ static const ALIGN_FP_DEF FpDef_DIP4_OrigBodyCenter_Rotated90DegCCW{
 static const ALIGN_FP_DEF FpDef_DIP4_Pin4Deleted{
     "DIP4, pin 4 deleted",
     {
-        { "1", { 0, 0 } },
-        { "2", { 0, 1000 } },
-        { "3", { 2000, 0 } },
+            { "1", { 0, 0 } },
+            { "2", { 0, 1000 } },
+            { "3", { 2000, 0 } },
     },
 };
 
@@ -200,10 +200,10 @@ static const ALIGN_FP_DEF FpDef_DIP4_Pin4Deleted{
 static const ALIGN_FP_DEF FpDef_DIP4_Pin4Moved{
     "DIP4, pin 4 moved",
     {
-        { "1", { 0, 0 } },
-        { "2", { 0, 1000 } },
-        { "3", { 2000, 0 } },
-        { "4", { 2100, 1000 } },
+            { "1", { 0, 0 } },
+            { "2", { 0, 1000 } },
+            { "3", { 2000, 0 } },
+            { "4", { 2100, 1000 } },
     },
 };
 
@@ -211,10 +211,10 @@ static const ALIGN_FP_DEF FpDef_DIP4_Pin4Moved{
 static const ALIGN_FP_DEF FpDef_DIP4_Widened{
     "DIP4, widened",
     {
-        { "1", { 0, 0 } },
-        { "2", { 0, 1000 } },
-        { "3", { 2400, 0 } },
-        { "4", { 2400, 1000 } },
+            { "1", { 0, 0 } },
+            { "2", { 0, 1000 } },
+            { "3", { 2400, 0 } },
+            { "4", { 2400, 1000 } },
     },
 };
 
@@ -222,12 +222,12 @@ static const ALIGN_FP_DEF FpDef_DIP4_Widened{
 static const ALIGN_FP_DEF FpDef_DIP4_WithMPs{
     "DIP4, with mechanical pins",
     {
-        { "1", { 0, 0 } },
-        { "2", { 0, 1000 } },
-        { "3", { 2000, 0 } },
-        { "4", { 2000, 1000 } },
-        { "MP", { -1000, 500 } },
-        { "MP", { 3000, 500 } },
+            { "1", { 0, 0 } },
+            { "2", { 0, 1000 } },
+            { "3", { 2000, 0 } },
+            { "4", { 2000, 1000 } },
+            { "MP", { -1000, 500 } },
+            { "MP", { 3000, 500 } },
     },
 };
 
@@ -328,9 +328,7 @@ static const std::vector<FP_ALIGNMENT_TEST_CASE> FpAlignmentTestCases = {
 BOOST_FIXTURE_TEST_SUITE( FootprintRealignment, FP_REALIGNMENT_TEST_FIXTURE )
 
 
-BOOST_DATA_TEST_CASE( TestSelfToSelfCases,
-                      boost::unit_test::data::make( FpSelfToSelfCases ),
-                      selfCase )
+BOOST_DATA_TEST_CASE( TestSelfToSelfCases, boost::unit_test::data::make( FpSelfToSelfCases ), selfCase )
 {
     std::optional<VECTOR2I>  expectedPosShift;
     std::optional<EDA_ANGLE> expectedAngleShift;
@@ -364,9 +362,7 @@ BOOST_DATA_TEST_CASE( TestSelfToSelfCases,
     }
 }
 
-BOOST_DATA_TEST_CASE( TestAllCases,
-                      boost::unit_test::data::make( FpAlignmentTestCases ),
-                      testCase )
+BOOST_DATA_TEST_CASE( TestAllCases, boost::unit_test::data::make( FpAlignmentTestCases ), testCase )
 {
     ExecuteTestCase( testCase, false );
 }

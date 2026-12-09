@@ -26,7 +26,8 @@
 
 #include <wx/string.h>
 
-namespace PCAD2KICAD {
+namespace PCAD2KICAD
+{
 
 PCAD_VIA_SHAPE::PCAD_VIA_SHAPE( PCAD_CALLBACKS* aCallbacks, BOARD* aBoard ) :
         PCAD_PAD_SHAPE( aCallbacks, aBoard )
@@ -39,12 +40,11 @@ PCAD_VIA_SHAPE::~PCAD_VIA_SHAPE()
 }
 
 
-void PCAD_VIA_SHAPE::Parse( XNODE* aNode, const wxString& aDefaultUnits,
-                           const wxString& aActualConversion )
+void PCAD_VIA_SHAPE::Parse( XNODE* aNode, const wxString& aDefaultUnits, const wxString& aActualConversion )
 {
-    XNODE*      lNode;
-    wxString    str;
-    long        num;
+    XNODE*   lNode;
+    wxString str;
+    long     num;
 
     lNode = FindNode( aNode, wxT( "viaShapeType" ) );
 
@@ -73,7 +73,6 @@ void PCAD_VIA_SHAPE::Parse( XNODE* aNode, const wxString& aDefaultUnits,
 
     if( lNode )
         SetWidth( lNode->GetNodeContent(), aDefaultUnits, &m_Height, aActualConversion );
-
 }
 
 } // namespace PCAD2KICAD

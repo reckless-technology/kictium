@@ -171,8 +171,8 @@ VRML_LAYER::VRML_LAYER()
     hidx = 0;
     eidx = 0;
     ord = 0;
-    glcmd   = 0;
-    pholes  = NULL;
+    glcmd = 0;
+    pholes = NULL;
 
     tess = gluNewTess();
 
@@ -271,9 +271,9 @@ void VRML_LAYER::clearTmp( void )
 {
     unsigned int i;
 
-    Fault   = false;
-    hidx    = 0;
-    eidx    = 0;
+    Fault = false;
+    hidx = 0;
+    eidx = 0;
     ord = 0;
     glcmd = 0;
 
@@ -337,16 +337,16 @@ bool VRML_LAYER::AddVertex( int aContourID, double aXpos, double aYpos )
     }
 
     VERTEX_3D* vertex = new VERTEX_3D;
-    vertex->x   = aXpos;
-    vertex->y   = aYpos;
-    vertex->i   = idx++;
-    vertex->o   = -1;
-    vertex->pth = pth[ aContourID ];
+    vertex->x = aXpos;
+    vertex->y = aYpos;
+    vertex->i = idx++;
+    vertex->o = -1;
+    vertex->pth = pth[aContourID];
 
     VERTEX_3D* v2 = NULL;
 
     if( contours[aContourID]->size() > 0 )
-        v2 = vertices[ contours[aContourID]->back() ];
+        v2 = vertices[contours[aContourID]->back()];
 
     vertices.push_back( vertex );
     contours[aContourID]->push_back( vertex->i );
@@ -376,8 +376,8 @@ bool VRML_LAYER::EnsureWinding( int aContourID, bool aHoleFlag )
 
     double dir = areas[aContourID];
 
-    VERTEX_3D* vp0 = vertices[ cp->back() ];
-    VERTEX_3D* vp1 = vertices[ cp->front() ];
+    VERTEX_3D* vp0 = vertices[cp->back()];
+    VERTEX_3D* vp1 = vertices[cp->front()];
 
     dir += ( vp1->x - vp0->x ) * ( vp1->y + vp0->y );
 
@@ -392,8 +392,7 @@ bool VRML_LAYER::EnsureWinding( int aContourID, bool aHoleFlag )
 }
 
 
-bool VRML_LAYER::AppendCircle( double aXpos, double aYpos, double aRadius, int aContourID,
-                               bool aHoleFlag )
+bool VRML_LAYER::AppendCircle( double aXpos, double aYpos, double aRadius, int aContourID, bool aHoleFlag )
 {
     if( aContourID < 0 || (unsigned int) aContourID >= contours.size() )
     {
@@ -433,8 +432,7 @@ bool VRML_LAYER::AppendCircle( double aXpos, double aYpos, double aRadius, int a
 
         for( double angle = da; angle < M_PI * 2; angle += da )
         {
-            fail |= !AddVertex( aContourID, aXpos + aRadius * cos( angle ),
-                                            aYpos - aRadius * sin( angle ) );
+            fail |= !AddVertex( aContourID, aXpos + aRadius * cos( angle ), aYpos - aRadius * sin( angle ) );
         }
     }
     else
@@ -443,8 +441,7 @@ bool VRML_LAYER::AppendCircle( double aXpos, double aYpos, double aRadius, int a
 
         for( double angle = da; angle < M_PI * 2; angle += da )
         {
-            fail |= !AddVertex( aContourID, aXpos + aRadius * cos( angle ),
-                                            aYpos + aRadius * sin( angle ) );
+            fail |= !AddVertex( aContourID, aXpos + aRadius * cos( angle ), aYpos + aRadius * sin( angle ) );
         }
     }
 
@@ -452,8 +449,7 @@ bool VRML_LAYER::AppendCircle( double aXpos, double aYpos, double aRadius, int a
 }
 
 
-bool VRML_LAYER::AddCircle( double aXpos, double aYpos, double aRadius, bool aHoleFlag,
-                            bool aPlatedHole )
+bool VRML_LAYER::AddCircle( double aXpos, double aYpos, double aRadius, bool aHoleFlag, bool aPlatedHole )
 {
     int pad;
 
@@ -472,8 +468,8 @@ bool VRML_LAYER::AddCircle( double aXpos, double aYpos, double aRadius, bool aHo
 }
 
 
-bool VRML_LAYER::AddSlot( double aCenterX, double aCenterY, double aSlotLength, double aSlotWidth,
-                          double aAngle, bool aHoleFlag, bool aPlatedHole )
+bool VRML_LAYER::AddSlot( double aCenterX, double aCenterY, double aSlotLength, double aSlotWidth, double aAngle,
+                          bool aHoleFlag, bool aPlatedHole )
 {
     aAngle *= M_PI / 180.0;
 
@@ -490,12 +486,12 @@ bool VRML_LAYER::AddSlot( double aCenterX, double aCenterY, double aSlotLength, 
 
     double capx, capy;
 
-    capx    = aCenterX + cos( aAngle ) * aSlotLength;
-    capy    = aCenterY + sin( aAngle ) * aSlotLength;
+    capx = aCenterX + cos( aAngle ) * aSlotLength;
+    capy = aCenterY + sin( aAngle ) * aSlotLength;
 
     double ang, da;
-    int i;
-    int pad;
+    int    i;
+    int    pad;
 
     if( aHoleFlag && aPlatedHole )
         pad = NewContour( true );
@@ -514,52 +510,43 @@ bool VRML_LAYER::AddSlot( double aCenterX, double aCenterY, double aSlotLength, 
     if( aHoleFlag )
     {
         for( ang = aAngle + M_PI2, i = 0; i < csides; ang -= da, ++i )
-            fail |= !AddVertex( pad, capx + aSlotWidth * cos( ang ),
-                                capy + aSlotWidth * sin( ang ) );
+            fail |= !AddVertex( pad, capx + aSlotWidth * cos( ang ), capy + aSlotWidth * sin( ang ) );
 
         ang = aAngle - M_PI2;
-        fail |= !AddVertex( pad, capx + aSlotWidth * cos( ang ),
-                            capy + aSlotWidth * sin( ang ) );
+        fail |= !AddVertex( pad, capx + aSlotWidth * cos( ang ), capy + aSlotWidth * sin( ang ) );
 
-        capx    = aCenterX - cos( aAngle ) * aSlotLength;
-        capy    = aCenterY - sin( aAngle ) * aSlotLength;
+        capx = aCenterX - cos( aAngle ) * aSlotLength;
+        capy = aCenterY - sin( aAngle ) * aSlotLength;
 
         for( ang = aAngle - M_PI2, i = 0; i < csides; ang -= da, ++i )
-            fail |= !AddVertex( pad, capx + aSlotWidth * cos( ang ),
-                                capy + aSlotWidth * sin( ang ) );
+            fail |= !AddVertex( pad, capx + aSlotWidth * cos( ang ), capy + aSlotWidth * sin( ang ) );
 
         ang = aAngle + M_PI2;
-        fail |= !AddVertex( pad, capx + aSlotWidth * cos( ang ),
-                            capy + aSlotWidth * sin( ang ) );
+        fail |= !AddVertex( pad, capx + aSlotWidth * cos( ang ), capy + aSlotWidth * sin( ang ) );
     }
     else
     {
         for( ang = aAngle - M_PI2, i = 0; i < csides; ang += da, ++i )
-            fail |= !AddVertex( pad, capx + aSlotWidth * cos( ang ),
-                                capy + aSlotWidth * sin( ang ) );
+            fail |= !AddVertex( pad, capx + aSlotWidth * cos( ang ), capy + aSlotWidth * sin( ang ) );
 
         ang = aAngle + M_PI2;
-        fail |= !AddVertex( pad, capx + aSlotWidth * cos( ang ),
-                            capy + aSlotWidth * sin( ang ) );
+        fail |= !AddVertex( pad, capx + aSlotWidth * cos( ang ), capy + aSlotWidth * sin( ang ) );
 
-        capx    = aCenterX - cos( aAngle ) * aSlotLength;
-        capy    = aCenterY - sin( aAngle ) * aSlotLength;
+        capx = aCenterX - cos( aAngle ) * aSlotLength;
+        capy = aCenterY - sin( aAngle ) * aSlotLength;
 
         for( ang = aAngle + M_PI2, i = 0; i < csides; ang += da, ++i )
-            fail |= !AddVertex( pad, capx + aSlotWidth * cos( ang ),
-                                capy + aSlotWidth * sin( ang ) );
+            fail |= !AddVertex( pad, capx + aSlotWidth * cos( ang ), capy + aSlotWidth * sin( ang ) );
 
         ang = aAngle - M_PI2;
-        fail |= !AddVertex( pad, capx + aSlotWidth * cos( ang ),
-                            capy + aSlotWidth * sin( ang ) );
+        fail |= !AddVertex( pad, capx + aSlotWidth * cos( ang ), capy + aSlotWidth * sin( ang ) );
     }
 
     return !fail;
 }
 
 
-bool VRML_LAYER::AddPolygon( const std::vector< wxRealPoint >& aPolySet, double aCenterX,
-                             double aCenterY, double aAngle )
+bool VRML_LAYER::AddPolygon( const std::vector<wxRealPoint>& aPolySet, double aCenterX, double aCenterY, double aAngle )
 {
     int pad = NewContour( false );
 
@@ -584,8 +571,8 @@ bool VRML_LAYER::AddPolygon( const std::vector< wxRealPoint >& aPolySet, double 
 
 
 // adds an arc to the given center, start point, pen width, and angle (degrees).
-bool VRML_LAYER::AppendArc( double aCenterX, double aCenterY, double aRadius,
-                            double aStartAngle, double aAngle, int aContourID )
+bool VRML_LAYER::AppendArc( double aCenterX, double aCenterY, double aRadius, double aStartAngle, double aAngle,
+                            int aContourID )
 {
     if( aContourID < 0 || (unsigned int) aContourID >= contours.size() )
     {
@@ -608,8 +595,7 @@ bool VRML_LAYER::AppendArc( double aCenterX, double aCenterY, double aRadius,
 
         for( double ang = aStartAngle; ang < aAngle; ang += da )
         {
-            fail |= !AddVertex( aContourID, aCenterX + aRadius * cos( ang ),
-                                            aCenterY + aRadius * sin( ang ) );
+            fail |= !AddVertex( aContourID, aCenterX + aRadius * cos( ang ), aCenterY + aRadius * sin( ang ) );
         }
     }
     else
@@ -618,8 +604,7 @@ bool VRML_LAYER::AppendArc( double aCenterX, double aCenterY, double aRadius,
 
         for( double ang = aStartAngle; ang > aAngle; ang += da )
         {
-            fail |= !AddVertex( aContourID, aCenterX + aRadius * cos( ang ),
-                                            aCenterY + aRadius * sin( ang ) );
+            fail |= !AddVertex( aContourID, aCenterX + aRadius * cos( ang ), aCenterY + aRadius * sin( ang ) );
         }
     }
 
@@ -627,8 +612,8 @@ bool VRML_LAYER::AppendArc( double aCenterX, double aCenterY, double aRadius,
 }
 
 
-bool VRML_LAYER::AddArc( double aCenterX, double aCenterY, double aStartX, double aStartY,
-                         double aArcWidth, double aAngle, bool aHoleFlag, bool aPlatedHole )
+bool VRML_LAYER::AddArc( double aCenterX, double aCenterY, double aStartX, double aStartY, double aArcWidth,
+                         double aAngle, bool aHoleFlag, bool aPlatedHole )
 {
     aAngle *= M_PI / 180.0;
 
@@ -640,10 +625,10 @@ bool VRML_LAYER::AddArc( double aCenterX, double aCenterY, double aStartX, doubl
         return false;
     }
 
-    double rad = sqrt( (aStartX - aCenterX) * (aStartX - aCenterX)
-                        + (aStartY - aCenterY) * (aStartY - aCenterY) );
+    double rad =
+            sqrt( ( aStartX - aCenterX ) * ( aStartX - aCenterX ) + ( aStartY - aCenterY ) * ( aStartY - aCenterY ) );
 
-    aArcWidth /= 2.0;    // this is the radius of the caps
+    aArcWidth /= 2.0; // this is the radius of the caps
 
     // we will not accept an arc with an inner radius close to zero so we
     // set a limit here. the end result will vary somewhat depending on
@@ -655,26 +640,26 @@ bool VRML_LAYER::AddArc( double aCenterX, double aCenterY, double aStartX, doubl
     }
 
     // calculate the radii of the outer and inner arcs
-    double  orad    = rad + aArcWidth;
-    double  irad    = rad - aArcWidth;
+    double orad = rad + aArcWidth;
+    double irad = rad - aArcWidth;
 
-    int osides  = calcNSides( orad, aAngle );
-    int isides  = calcNSides( irad, aAngle );
-    int csides  = calcNSides( aArcWidth, M_PI );
+    int osides = calcNSides( orad, aAngle );
+    int isides = calcNSides( irad, aAngle );
+    int csides = calcNSides( aArcWidth, M_PI );
 
-    double  stAngle     = atan2( aStartY - aCenterY, aStartX - aCenterX );
-    double  endAngle    = stAngle + aAngle;
+    double stAngle = atan2( aStartY - aCenterY, aStartX - aCenterX );
+    double endAngle = stAngle + aAngle;
 
     // calculate ends of inner and outer arc
-    double  oendx   = aCenterX + orad* cos( endAngle );
-    double  oendy   = aCenterY + orad* sin( endAngle );
-    double  ostx    = aCenterX + orad* cos( stAngle );
-    double  osty    = aCenterY + orad* sin( stAngle );
+    double oendx = aCenterX + orad * cos( endAngle );
+    double oendy = aCenterY + orad * sin( endAngle );
+    double ostx = aCenterX + orad * cos( stAngle );
+    double osty = aCenterY + orad * sin( stAngle );
 
-    double  iendx   = aCenterX + irad* cos( endAngle );
-    double  iendy   = aCenterY + irad* sin( endAngle );
-    double  istx    = aCenterX + irad* cos( stAngle );
-    double  isty    = aCenterY + irad* sin( stAngle );
+    double iendx = aCenterX + irad * cos( endAngle );
+    double iendy = aCenterY + irad * sin( endAngle );
+    double istx = aCenterX + irad * cos( stAngle );
+    double isty = aCenterY + irad * sin( stAngle );
 
     if( ( aAngle < 0 && !aHoleFlag ) || ( aAngle > 0 && aHoleFlag ) )
     {
@@ -700,16 +685,16 @@ bool VRML_LAYER::AddArc( double aCenterX, double aCenterY, double aStartX, doubl
     }
 
     // trace the outer arc:
-    int i;
-    double  ang;
-    double  da = aAngle / osides;
+    int    i;
+    double ang;
+    double da = aAngle / osides;
 
     for( ang = stAngle, i = 0; i < osides; ang += da, ++i )
         AddVertex( arc, aCenterX + orad * cos( ang ), aCenterY + orad * sin( ang ) );
 
     // trace the first cap
-    double  capx    = ( iendx + oendx ) / 2.0;
-    double  capy    = ( iendy + oendy ) / 2.0;
+    double capx = ( iendx + oendx ) / 2.0;
+    double capy = ( iendy + oendy ) / 2.0;
 
     if( aHoleFlag )
         da = -M_PI / csides;
@@ -726,8 +711,8 @@ bool VRML_LAYER::AddArc( double aCenterX, double aCenterY, double aStartX, doubl
         AddVertex( arc, aCenterX + irad * cos( ang ), aCenterY + irad * sin( ang ) );
 
     // trace the final cap
-    capx    = ( istx + ostx ) / 2.0;
-    capy    = ( isty + osty ) / 2.0;
+    capx = ( istx + ostx ) / 2.0;
+    capy = ( isty + osty ) / 2.0;
 
     if( aHoleFlag )
         da = -M_PI / csides;
@@ -749,8 +734,8 @@ bool VRML_LAYER::Tesselate( VRML_LAYER* holes, bool aHolesOnly )
         return false;
     }
 
-    pholes  = holes;
-    Fault   = false;
+    pholes = holes;
+    Fault = false;
 
     if( aHolesOnly )
         gluTessProperty( tess, GLU_TESS_WINDING_RULE, GLU_TESS_WINDING_NEGATIVE );
@@ -772,8 +757,8 @@ bool VRML_LAYER::Tesselate( VRML_LAYER* holes, bool aHolesOnly )
             if( contours[i]->size() < 3 )
                 continue;
 
-            VERTEX_3D* vp0 = vertices[ contours[i]->back() ];
-            VERTEX_3D* vp1 = vertices[ contours[i]->front() ];
+            VERTEX_3D* vp0 = vertices[contours[i]->back()];
+            VERTEX_3D* vp1 = vertices[contours[i]->front()];
             areas[i] += ( vp1->x - vp0->x ) * ( vp1->y + vp0->y );
         }
     }
@@ -811,7 +796,7 @@ bool VRML_LAYER::Tesselate( VRML_LAYER* holes, bool aHolesOnly )
 
     if( aHolesOnly )
     {
-        pholes = NULL;  // do not accept foreign holes
+        pholes = NULL; // do not accept foreign holes
         hidx = 0;
         eidx = idx;
 
@@ -922,15 +907,15 @@ bool VRML_LAYER::pushOutline( VRML_LAYER* holes )
 
     int nc = 0; // number of contours pushed
 
-    int pi;
-    std::list<int>::const_iterator  begin;
-    std::list<int>::const_iterator  end;
-    GLdouble pt[3];
-    VERTEX_3D* vp;
+    int                            pi;
+    std::list<int>::const_iterator begin;
+    std::list<int>::const_iterator end;
+    GLdouble                       pt[3];
+    VERTEX_3D*                     vp;
 
     while( obeg != oend )
     {
-        if( (*obeg)->size() < 3 )
+        if( ( *obeg )->size() < 3 )
         {
             ++obeg;
             continue;
@@ -938,8 +923,8 @@ bool VRML_LAYER::pushOutline( VRML_LAYER* holes )
 
         gluTessBeginContour( tess );
 
-        begin = (*obeg)->begin();
-        end = (*obeg)->end();
+        begin = ( *obeg )->begin();
+        end = ( *obeg )->end();
 
         while( begin != end )
         {
@@ -964,9 +949,9 @@ bool VRML_LAYER::pushOutline( VRML_LAYER* holes )
                 return false;
             }
 
-            pt[0]   = vp->x;
-            pt[1]   = vp->y;
-            pt[2]   = 0.0;
+            pt[0] = vp->x;
+            pt[1] = vp->y;
+            pt[2] = 0.0;
             gluTessVertex( tess, pt, vp );
             ++begin;
         }
@@ -1029,8 +1014,7 @@ bool VRML_LAYER::WriteVertices( double aZcoord, std::ostream& aOutFile, int aPre
 }
 
 
-bool VRML_LAYER::Write3DVertices( double aTopZ, double aBottomZ, std::ostream& aOutFile,
-                                  int aPrecision )
+bool VRML_LAYER::Write3DVertices( double aTopZ, double aBottomZ, std::ostream& aOutFile, int aPrecision )
 {
     if( ordmap.size() < 3 )
     {
@@ -1123,35 +1107,35 @@ bool VRML_LAYER::WriteIndices( bool aTopFlag, std::ostream& aOutFile )
     }
 
     // go through the triplet list and write out the indices based on order
-    std::list<TRIPLET_3D>::const_iterator   tbeg    = triplets.begin();
-    std::list<TRIPLET_3D>::const_iterator   tend    = triplets.end();
+    std::list<TRIPLET_3D>::const_iterator tbeg = triplets.begin();
+    std::list<TRIPLET_3D>::const_iterator tend = triplets.end();
 
     int i = 1;
 
     if( aTopFlag )
-        aOutFile << tbeg->i1 << ", " << tbeg->i2 << ", " << tbeg->i3  << ", -1";
+        aOutFile << tbeg->i1 << ", " << tbeg->i2 << ", " << tbeg->i3 << ", -1";
     else
-        aOutFile << tbeg->i2 << ", " << tbeg->i1 << ", " << tbeg->i3  << ", -1";
+        aOutFile << tbeg->i2 << ", " << tbeg->i1 << ", " << tbeg->i3 << ", -1";
 
     ++tbeg;
 
     while( tbeg != tend )
     {
-        if( (i++ & 7) == 4 )
+        if( ( i++ & 7 ) == 4 )
         {
             i = 1;
 
             if( aTopFlag )
-                aOutFile << ",\n" << tbeg->i1 << ", " << tbeg->i2 << ", " << tbeg->i3  << ", -1";
+                aOutFile << ",\n" << tbeg->i1 << ", " << tbeg->i2 << ", " << tbeg->i3 << ", -1";
             else
-                aOutFile << ",\n" << tbeg->i2 << ", " << tbeg->i1 << ", " << tbeg->i3  << ", -1";
+                aOutFile << ",\n" << tbeg->i2 << ", " << tbeg->i1 << ", " << tbeg->i3 << ", -1";
         }
         else
         {
             if( aTopFlag )
-                aOutFile << ", " << tbeg->i1 << ", " << tbeg->i2 << ", " << tbeg->i3  << ", -1";
+                aOutFile << ", " << tbeg->i1 << ", " << tbeg->i2 << ", " << tbeg->i3 << ", -1";
             else
-                aOutFile << ", " << tbeg->i2 << ", " << tbeg->i1 << ", " << tbeg->i3  << ", -1";
+                aOutFile << ", " << tbeg->i2 << ", " << tbeg->i1 << ", " << tbeg->i3 << ", -1";
         }
 
         ++tbeg;
@@ -1173,30 +1157,30 @@ bool VRML_LAYER::Write3DIndices( std::ostream& aOutFile, bool aIncludePlatedHole
     bool holes_only = triplets.empty();
 
     int i = 1;
-    int idx2 = ordmap.size();    // index to the bottom vertices
+    int idx2 = ordmap.size(); // index to the bottom vertices
 
     if( !holes_only )
     {
         mark = ',';
 
         // go through the triplet list and write out the indices based on order
-        std::list<TRIPLET_3D>::const_iterator   tbeg    = triplets.begin();
-        std::list<TRIPLET_3D>::const_iterator   tend    = triplets.end();
+        std::list<TRIPLET_3D>::const_iterator tbeg = triplets.begin();
+        std::list<TRIPLET_3D>::const_iterator tend = triplets.end();
 
         // print out the top vertices
-        aOutFile << tbeg->i1 << ", " << tbeg->i2 << ", " << tbeg->i3  << ", -1";
+        aOutFile << tbeg->i1 << ", " << tbeg->i2 << ", " << tbeg->i3 << ", -1";
         ++tbeg;
 
         while( tbeg != tend )
         {
-            if( (i++ & 7) == 4 )
+            if( ( i++ & 7 ) == 4 )
             {
                 i = 1;
-                aOutFile << ",\n" << tbeg->i1 << ", " << tbeg->i2 << ", " << tbeg->i3  << ", -1";
+                aOutFile << ",\n" << tbeg->i1 << ", " << tbeg->i2 << ", " << tbeg->i3 << ", -1";
             }
             else
             {
-                aOutFile << ", " << tbeg->i1 << ", " << tbeg->i2 << ", " << tbeg->i3  << ", -1";
+                aOutFile << ", " << tbeg->i1 << ", " << tbeg->i2 << ", " << tbeg->i3 << ", -1";
             }
 
             ++tbeg;
@@ -1211,13 +1195,12 @@ bool VRML_LAYER::Write3DIndices( std::ostream& aOutFile, bool aIncludePlatedHole
             {
                 i = 1;
                 aOutFile << ",\n"
-                         << ( tbeg->i2 + idx2 ) << ", " << ( tbeg->i1 + idx2 ) << ", "
-                         << ( tbeg->i3 + idx2 ) << ", -1";
+                         << ( tbeg->i2 + idx2 ) << ", " << ( tbeg->i1 + idx2 ) << ", " << ( tbeg->i3 + idx2 ) << ", -1";
             }
             else
             {
-                aOutFile << ", " << ( tbeg->i2 + idx2 ) << ", " << ( tbeg->i1 + idx2 ) << ", "
-                         << ( tbeg->i3 + idx2 ) << ", -1";
+                aOutFile << ", " << ( tbeg->i2 + idx2 ) << ", " << ( tbeg->i1 + idx2 ) << ", " << ( tbeg->i3 + idx2 )
+                         << ", -1";
             }
 
             ++tbeg;
@@ -1231,11 +1214,11 @@ bool VRML_LAYER::Write3DIndices( std::ostream& aOutFile, bool aIncludePlatedHole
     int curPoint;
     int curContour = 0;
 
-    std::list<std::list<int>*>::const_iterator  obeg    = outline.begin();
-    std::list<std::list<int>*>::const_iterator  oend    = outline.end();
-    std::list<int>* cp;
-    std::list<int>::const_iterator  cbeg;
-    std::list<int>::const_iterator  cend;
+    std::list<std::list<int>*>::const_iterator obeg = outline.begin();
+    std::list<std::list<int>*>::const_iterator oend = outline.end();
+    std::list<int>*                            cp;
+    std::list<int>::const_iterator             cbeg;
+    std::list<int>::const_iterator             cend;
 
     i = 2;
 
@@ -1250,13 +1233,12 @@ bool VRML_LAYER::Write3DIndices( std::ostream& aOutFile, bool aIncludePlatedHole
             continue;
         }
 
-        cbeg      = cp->begin();
-        cend      = cp->end();
-        lastPoint = *(cbeg++);
+        cbeg = cp->begin();
+        cend = cp->end();
+        lastPoint = *( cbeg++ );
 
         // skip all PTH vertices which are not in a solid outline
-        if( !aIncludePlatedHoles && !solid[curContour]
-            && getVertexByIndex( ordmap[lastPoint], pholes )->pth )
+        if( !aIncludePlatedHoles && !solid[curContour] && getVertexByIndex( ordmap[lastPoint], pholes )->pth )
         {
             ++obeg;
             ++curContour;
@@ -1265,42 +1247,34 @@ bool VRML_LAYER::Write3DIndices( std::ostream& aOutFile, bool aIncludePlatedHole
 
         while( cbeg != cend )
         {
-            curPoint = *(cbeg++);
+            curPoint = *( cbeg++ );
 
             if( !holes_only )
             {
                 if( ( i++ & 3 ) == 2 )
                 {
                     i = 1;
-                    aOutFile << mark << "\n"
-                             << curPoint << ", " << lastPoint << ", " << curPoint + idx2;
-                    aOutFile << ", -1, " << curPoint + idx2 << ", " << lastPoint << ", "
-                             << lastPoint + idx2 << ", -1";
+                    aOutFile << mark << "\n" << curPoint << ", " << lastPoint << ", " << curPoint + idx2;
+                    aOutFile << ", -1, " << curPoint + idx2 << ", " << lastPoint << ", " << lastPoint + idx2 << ", -1";
                 }
                 else
                 {
-                    aOutFile << mark << " " << curPoint << ", " << lastPoint << ", "
-                             << curPoint + idx2;
-                    aOutFile << ", -1, " << curPoint + idx2 << ", " << lastPoint << ", "
-                             << lastPoint + idx2 << ", -1";
+                    aOutFile << mark << " " << curPoint << ", " << lastPoint << ", " << curPoint + idx2;
+                    aOutFile << ", -1, " << curPoint + idx2 << ", " << lastPoint << ", " << lastPoint + idx2 << ", -1";
                 }
             }
             else
             {
-                if( (i++ & 3) == 2 )
+                if( ( i++ & 3 ) == 2 )
                 {
                     i = 1;
-                    aOutFile << mark << "\n"
-                             << curPoint << ", " << curPoint + idx2 << ", " << lastPoint;
-                    aOutFile << ", -1, " << curPoint + idx2 << ", " << lastPoint + idx2 << ", "
-                             << lastPoint << ", -1";
+                    aOutFile << mark << "\n" << curPoint << ", " << curPoint + idx2 << ", " << lastPoint;
+                    aOutFile << ", -1, " << curPoint + idx2 << ", " << lastPoint + idx2 << ", " << lastPoint << ", -1";
                 }
                 else
                 {
-                    aOutFile << mark << " " << curPoint << ", " << curPoint + idx2 << ", "
-                             << lastPoint;
-                    aOutFile << ", -1, " << curPoint + idx2 << ", " << lastPoint + idx2 << ", "
-                             << lastPoint << ", -1";
+                    aOutFile << mark << " " << curPoint << ", " << curPoint + idx2 << ", " << lastPoint;
+                    aOutFile << ", -1, " << curPoint + idx2 << ", " << lastPoint + idx2 << ", " << lastPoint << ", -1";
                 }
             }
 
@@ -1312,22 +1286,20 @@ bool VRML_LAYER::Write3DIndices( std::ostream& aOutFile, bool aIncludePlatedHole
         cbeg = cp->begin();
         cend = --cp->end();
 
-        curPoint = *(cbeg);
-        lastPoint  = *(cend);
+        curPoint = *( cbeg );
+        lastPoint = *( cend );
 
         if( !holes_only )
         {
             if( ( i++ & 3 ) == 2 )
             {
                 aOutFile << ",\n" << curPoint << ", " << lastPoint << ", " << curPoint + idx2;
-                aOutFile << ", -1, " << curPoint + idx2 << ", " << lastPoint << ", "
-                         << lastPoint + idx2 << ", -1";
+                aOutFile << ", -1, " << curPoint + idx2 << ", " << lastPoint << ", " << lastPoint + idx2 << ", -1";
             }
             else
             {
                 aOutFile << ", " << curPoint << ", " << lastPoint << ", " << curPoint + idx2;
-                aOutFile << ", -1, " << curPoint + idx2 << ", " << lastPoint << ", "
-                         << lastPoint + idx2 << ", -1";
+                aOutFile << ", -1, " << curPoint + idx2 << ", " << lastPoint << ", " << lastPoint + idx2 << ", -1";
             }
         }
         else
@@ -1335,14 +1307,12 @@ bool VRML_LAYER::Write3DIndices( std::ostream& aOutFile, bool aIncludePlatedHole
             if( ( i++ & 3 ) == 2 )
             {
                 aOutFile << ",\n" << curPoint << ", " << curPoint + idx2 << ", " << lastPoint;
-                aOutFile << ", -1, " << curPoint + idx2 << ", " << lastPoint + idx2 << ", "
-                         << lastPoint << ", -1";
+                aOutFile << ", -1, " << curPoint + idx2 << ", " << lastPoint + idx2 << ", " << lastPoint << ", -1";
             }
             else
             {
                 aOutFile << ", " << curPoint << ", " << curPoint + idx2 << ", " << lastPoint;
-                aOutFile << ", -1, " << curPoint + idx2 << ", " << lastPoint + idx2 << ", "
-                         << lastPoint << ", -1";
+                aOutFile << ", -1, " << curPoint + idx2 << ", " << lastPoint + idx2 << ", " << lastPoint << ", -1";
             }
         }
 
@@ -1356,13 +1326,13 @@ bool VRML_LAYER::Write3DIndices( std::ostream& aOutFile, bool aIncludePlatedHole
 
 bool VRML_LAYER::addTriplet( VERTEX_3D* p0, VERTEX_3D* p1, VERTEX_3D* p2 )
 {
-    double  dx0 = p1->x - p0->x;
-    double  dx1 = p2->x - p0->x;
-    double  dx2 = p2->x - p1->x;
+    double dx0 = p1->x - p0->x;
+    double dx1 = p2->x - p0->x;
+    double dx2 = p2->x - p1->x;
 
-    double  dy0 = p1->y - p0->y;
-    double  dy1 = p2->y - p0->y;
-    double  dy2 = p2->y - p1->y;
+    double dy0 = p1->y - p0->y;
+    double dy1 = p2->y - p0->y;
+    double dy2 = p2->y - p1->y;
 
     dx0 *= dx0;
     dx1 *= dx1;
@@ -1399,10 +1369,10 @@ VERTEX_3D* VRML_LAYER::AddExtraVertex( double aXpos, double aYpos, bool aPlatedH
     if( eidx == 0 )
         eidx = idx + hidx;
 
-    vertex->x   = aXpos;
-    vertex->y   = aYpos;
-    vertex->i   = eidx++;
-    vertex->o   = -1;
+    vertex->x = aXpos;
+    vertex->y = aYpos;
+    vertex->i = eidx++;
+    vertex->o = -1;
     vertex->pth = aPlatedHole;
 
     extra_verts.push_back( vertex );
@@ -1475,24 +1445,17 @@ void VRML_LAYER::glEnd( void )
             solid.push_back( true );
         else
             solid.push_back( false );
-        }
+    }
 
-        break;
+    break;
 
-    case GL_TRIANGLE_FAN:
-        processFan();
-        break;
+    case GL_TRIANGLE_FAN: processFan(); break;
 
-    case GL_TRIANGLE_STRIP:
-        processStrip();
-        break;
+    case GL_TRIANGLE_STRIP: processStrip(); break;
 
-    case GL_TRIANGLES:
-        processTri();
-        break;
+    case GL_TRIANGLES: processTri(); break;
 
-    default:
-        break;
+    default: break;
     }
 
     while( !vlist.empty() )
@@ -1504,7 +1467,7 @@ void VRML_LAYER::glEnd( void )
 
 void VRML_LAYER::SetGLError( GLenum errorID )
 {
-    const char * msg = (const char*)gluErrorString( errorID );
+    const char* msg = (const char*) gluErrorString( errorID );
 
     // If errorID is an illegal id, gluErrorString returns NULL
     if( msg )
@@ -1550,8 +1513,8 @@ void VRML_LAYER::processStrip( void )
     if( vlist.size() < 3 )
         return;
 
-    int i;
-    int end = vlist.size();
+    int  i;
+    int  end = vlist.size();
     bool flip = false;
 
     for( i = 2; i < end; ++i )
@@ -1589,7 +1552,7 @@ void VRML_LAYER::processTri( void )
 
 int VRML_LAYER::checkNContours( bool holes )
 {
-    int nc = 0;     // number of contours
+    int nc = 0; // number of contours
 
     if( contours.empty() )
         return 0;
@@ -1614,10 +1577,10 @@ void VRML_LAYER::pushVertices( bool holes )
     // push the internally held vertices
     unsigned int i;
 
-    std::list<int>::const_iterator  begin;
-    std::list<int>::const_iterator  end;
-    GLdouble pt[3];
-    VERTEX_3D* vp;
+    std::list<int>::const_iterator begin;
+    std::list<int>::const_iterator end;
+    GLdouble                       pt[3];
+    VERTEX_3D*                     vp;
 
     for( i = 0; i < contours.size(); ++i )
     {
@@ -1634,10 +1597,10 @@ void VRML_LAYER::pushVertices( bool holes )
 
         while( begin != end )
         {
-            vp = vertices[ *begin ];
-            pt[0]   = vp->x;
-            pt[1]   = vp->y;
-            pt[2]   = 0.0;
+            vp = vertices[*begin];
+            pt[0] = vp->x;
+            pt[1] = vp->y;
+            pt[2] = 0.0;
             gluTessVertex( tess, pt, vp );
             ++begin;
         }
@@ -1660,7 +1623,7 @@ VERTEX_3D* VRML_LAYER::getVertexByIndex( int aPointIndex, VRML_LAYER* holes )
     if( aPointIndex < idx )
     {
         // vertex is in the vertices[] list
-        return vertices[ aPointIndex ];
+        return vertices[aPointIndex];
     }
     else if( aPointIndex >= idx + hidx )
     {
@@ -1720,7 +1683,7 @@ int VRML_LAYER::Import( int start, GLUtesselator* aTesselator )
 
     // push each contour to the tesselator
     VERTEX_3D* vp;
-    GLdouble pt[3];
+    GLdouble   pt[3];
 
     std::list<int>::const_iterator cbeg;
     std::list<int>::const_iterator cend;
@@ -1737,7 +1700,7 @@ int VRML_LAYER::Import( int start, GLUtesselator* aTesselator )
 
         while( cbeg != cend )
         {
-            vp = vertices[ *cbeg++ ];
+            vp = vertices[*cbeg++];
             pt[0] = vp->x;
             pt[1] = vp->y;
             pt[2] = 0.0;
@@ -1779,9 +1742,8 @@ void VRML_LAYER::SetVertexOffsets( double aXoffset, double aYoffset )
 }
 
 
-bool VRML_LAYER::Get3DTriangles( std::vector< double >& aVertexList,
-                                 std::vector< int > &aIndexPlane, std::vector< int > &aIndexSide,
-                                 double aTopZ, double aBotZ )
+bool VRML_LAYER::Get3DTriangles( std::vector<double>& aVertexList, std::vector<int>& aIndexPlane,
+                                 std::vector<int>& aIndexSide, double aTopZ, double aBotZ )
 {
     aVertexList.clear();
     aIndexPlane.clear();
@@ -1839,10 +1801,10 @@ bool VRML_LAYER::Get3DTriangles( std::vector< double >& aVertexList,
     if( !holes_only )
     {
         // go through the triplet list and write out the indices based on order
-        std::list< TRIPLET_3D >::const_iterator tbeg = triplets.begin();
-        std::list< TRIPLET_3D >::const_iterator tend = triplets.end();
+        std::list<TRIPLET_3D>::const_iterator tbeg = triplets.begin();
+        std::list<TRIPLET_3D>::const_iterator tend = triplets.end();
 
-        std::vector< int > aIndexBot;
+        std::vector<int> aIndexBot;
 
         while( tbeg != tend )
         {
@@ -1866,11 +1828,11 @@ bool VRML_LAYER::Get3DTriangles( std::vector< double >& aVertexList,
     int lastPoint;
     int curPoint;
 
-    std::list< std::list< int >* >::const_iterator  obeg = outline.begin();
-    std::list< std::list< int >* >::const_iterator  oend = outline.end();
-    std::list< int >* cp;
-    std::list< int >::const_iterator  cbeg;
-    std::list< int >::const_iterator  cend;
+    std::list<std::list<int>*>::const_iterator obeg = outline.begin();
+    std::list<std::list<int>*>::const_iterator oend = outline.end();
+    std::list<int>*                            cp;
+    std::list<int>::const_iterator             cbeg;
+    std::list<int>::const_iterator             cend;
 
     i = 2;
 
@@ -1884,32 +1846,32 @@ bool VRML_LAYER::Get3DTriangles( std::vector< double >& aVertexList,
             continue;
         }
 
-        cbeg      = cp->begin();
-        cend      = cp->end();
-        lastPoint = *(cbeg++);
+        cbeg = cp->begin();
+        cend = cp->end();
+        lastPoint = *( cbeg++ );
 
         while( cbeg != cend )
         {
-            curPoint = *(cbeg++);
+            curPoint = *( cbeg++ );
 
             if( !holes_only )
             {
                 aIndexSide.push_back( curPoint );
                 aIndexSide.push_back( lastPoint );
-                aIndexSide.push_back( (int)( curPoint + vsize ) );
+                aIndexSide.push_back( (int) ( curPoint + vsize ) );
 
-                aIndexSide.push_back( (int)( curPoint + vsize ) );
+                aIndexSide.push_back( (int) ( curPoint + vsize ) );
                 aIndexSide.push_back( lastPoint );
-                aIndexSide.push_back( (int)( lastPoint + vsize ) );
+                aIndexSide.push_back( (int) ( lastPoint + vsize ) );
             }
             else
             {
                 aIndexSide.push_back( curPoint );
-                aIndexSide.push_back( (int)( curPoint + vsize ) );
+                aIndexSide.push_back( (int) ( curPoint + vsize ) );
                 aIndexSide.push_back( lastPoint );
 
-                aIndexSide.push_back( (int)( curPoint + vsize ) );
-                aIndexSide.push_back( (int)( lastPoint + vsize ) );
+                aIndexSide.push_back( (int) ( curPoint + vsize ) );
+                aIndexSide.push_back( (int) ( lastPoint + vsize ) );
                 aIndexSide.push_back( lastPoint );
             }
 
@@ -1920,27 +1882,27 @@ bool VRML_LAYER::Get3DTriangles( std::vector< double >& aVertexList,
         cbeg = cp->begin();
         cend = --cp->end();
 
-        curPoint = *(cbeg);
-        lastPoint  = *(cend);
+        curPoint = *( cbeg );
+        lastPoint = *( cend );
 
         if( !holes_only )
         {
             aIndexSide.push_back( curPoint );
             aIndexSide.push_back( lastPoint );
-            aIndexSide.push_back( (int)( curPoint + vsize ) );
+            aIndexSide.push_back( (int) ( curPoint + vsize ) );
 
-            aIndexSide.push_back( (int)( curPoint + vsize ) );
+            aIndexSide.push_back( (int) ( curPoint + vsize ) );
             aIndexSide.push_back( lastPoint );
-            aIndexSide.push_back( (int)( lastPoint + vsize ) );
+            aIndexSide.push_back( (int) ( lastPoint + vsize ) );
         }
         else
         {
             aIndexSide.push_back( curPoint );
-            aIndexSide.push_back( (int)( curPoint + vsize ) );
+            aIndexSide.push_back( (int) ( curPoint + vsize ) );
             aIndexSide.push_back( lastPoint );
 
-            aIndexSide.push_back( (int)( curPoint + vsize ) );
-            aIndexSide.push_back( (int)( lastPoint + vsize ) );
+            aIndexSide.push_back( (int) ( curPoint + vsize ) );
+            aIndexSide.push_back( (int) ( lastPoint + vsize ) );
             aIndexSide.push_back( lastPoint );
         }
 
@@ -1951,8 +1913,8 @@ bool VRML_LAYER::Get3DTriangles( std::vector< double >& aVertexList,
 }
 
 
-bool VRML_LAYER::Get2DTriangles( std::vector< double >& aVertexList,
-                                 std::vector< int > &aIndexPlane, double aHeight, bool aTopPlane )
+bool VRML_LAYER::Get2DTriangles( std::vector<double>& aVertexList, std::vector<int>& aIndexPlane, double aHeight,
+                                 bool aTopPlane )
 {
     aVertexList.clear();
     aIndexPlane.clear();
@@ -1991,8 +1953,8 @@ bool VRML_LAYER::Get2DTriangles( std::vector< double >& aVertexList,
         return false;
 
     // go through the triplet list and write out the indices based on order
-    std::list< TRIPLET_3D >::const_iterator tbeg = triplets.begin();
-    std::list< TRIPLET_3D >::const_iterator tend = triplets.end();
+    std::list<TRIPLET_3D>::const_iterator tbeg = triplets.begin();
+    std::list<TRIPLET_3D>::const_iterator tend = triplets.end();
 
     if( aTopPlane )
     {

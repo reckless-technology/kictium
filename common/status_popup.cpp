@@ -113,13 +113,13 @@ void STATUS_POPUP::onExpire( wxTimerEvent& aEvent [[maybe_unused]] )
 
 
 STATUS_TEXT_POPUP::STATUS_TEXT_POPUP( wxWindow* aParent ) :
-    STATUS_POPUP( aParent )
+        STATUS_POPUP( aParent )
 {
     SetBackgroundColour( wxSystemSettings::GetColour( wxSYS_COLOUR_BTNFACE ) );
     m_panel->SetBackgroundColour( wxSystemSettings::GetColour( wxSYS_COLOUR_BTNFACE ) );
     m_panel->SetForegroundColour( wxSystemSettings::GetColour( wxSYS_COLOUR_BTNTEXT ) );
 
-    m_statusLine = new wxStaticText( m_panel, wxID_ANY, wxEmptyString ) ;
+    m_statusLine = new wxStaticText( m_panel, wxID_ANY, wxEmptyString );
     m_topSizer->Add( m_statusLine, 1, wxALL | wxEXPAND, 5 );
 }
 
@@ -135,5 +135,3 @@ void STATUS_TEXT_POPUP::SetTextColor( const wxColour& aColor )
 {
     m_statusLine->SetForegroundColour( aColor );
 }
-
-

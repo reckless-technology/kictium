@@ -28,7 +28,7 @@
 #define GBR_LAYOUT_H
 
 
-#include <gerbview.h>                       // GERBER_DRAWLAYERS_COUNT
+#include <gerbview.h> // GERBER_DRAWLAYERS_COUNT
 #include <title_block.h>
 #include <gerber_draw_item.h>
 #include <math/box2.h>
@@ -44,10 +44,7 @@ public:
     GBR_LAYOUT();
     ~GBR_LAYOUT();
 
-    wxString GetClass() const override
-    {
-        return wxT( "GBR_LAYOUT" );
-    }
+    wxString GetClass() const override { return wxT( "GBR_LAYOUT" ); }
 
     // Accessor to the GERBER_FILE_IMAGE_LIST,
     // which handles the list of gerber files (and drill files) images loaded
@@ -57,7 +54,7 @@ public:
     void            SetAuxOrigin( const VECTOR2I& aPosition ) { m_originAxisPosition = aPosition; }
 
     TITLE_BLOCK& GetTitleBlock() { return m_titles; }
-    void SetTitleBlock( const TITLE_BLOCK& aTitleBlock ) { m_titles = aTitleBlock; }
+    void         SetTitleBlock( const TITLE_BLOCK& aTitleBlock ) { m_titles = aTitleBlock; }
 
     /**
      * Calculate the bounding box containing all Gerber items.
@@ -66,25 +63,21 @@ public:
      */
     BOX2I ComputeBoundingBox() const;
 
-    const BOX2I GetBoundingBox() const override
-    {
-        return ComputeBoundingBox();
-    }
+    const BOX2I GetBoundingBox() const override { return ComputeBoundingBox(); }
 
     void SetBoundingBox( const BOX2I& aBox ) { m_BoundingBox = aBox; }
 
     /// @copydoc EDA_ITEM::Visit()
-    INSPECT_RESULT Visit( INSPECTOR aInspector, void* aTestData,
-                          const std::vector<KICAD_T>& aScanTypes ) override;
+    INSPECT_RESULT Visit( INSPECTOR aInspector, void* aTestData, const std::vector<KICAD_T>& aScanTypes ) override;
 
-#if defined(DEBUG)
+#if defined( DEBUG )
     void Show( int nestLevel, std::ostream& os ) const override { ShowDummy( os ); }
 #endif
 
 private:
-    mutable BOX2I    m_BoundingBox;
-    TITLE_BLOCK      m_titles;
-    VECTOR2I         m_originAxisPosition;
+    mutable BOX2I m_BoundingBox;
+    TITLE_BLOCK   m_titles;
+    VECTOR2I      m_originAxisPosition;
 };
 
-#endif      // #ifndef GBR_LAYOUT_H
+#endif // #ifndef GBR_LAYOUT_H

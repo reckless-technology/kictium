@@ -22,7 +22,8 @@
 #include <i18n_utility.h>
 
 
-JOB_EXPORT_PCB_SPECCTRA_DSN::JOB_EXPORT_PCB_SPECCTRA_DSN() : JOB( "specctra_dsn", false )
+JOB_EXPORT_PCB_SPECCTRA_DSN::JOB_EXPORT_PCB_SPECCTRA_DSN() :
+        JOB( "specctra_dsn", false )
 {
 }
 

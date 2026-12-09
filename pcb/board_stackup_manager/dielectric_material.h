@@ -32,11 +32,11 @@
 // A class to handle substrates prms in gerber job file and dialog.
 struct DIELECTRIC_SUBSTRATE
 {
-    wxString m_Name;            // the name (in job file) of material
-    double m_EpsilonR;          // the epsilon r of this material
-    double m_LossTangent;       // the loss tangent (tanD) of this material
-    wxString FormatEpsilonR();  // return a wxString to print/display Epsilon R
-    wxString FormatLossTangent();// return a wxString to print/display Loss Tangent
+    wxString m_Name;              // the name (in job file) of material
+    double   m_EpsilonR;          // the epsilon r of this material
+    double   m_LossTangent;       // the loss tangent (tanD) of this material
+    wxString FormatEpsilonR();    // return a wxString to print/display Epsilon R
+    wxString FormatLossTangent(); // return a wxString to print/display Loss Tangent
 };
 
 
@@ -63,7 +63,7 @@ public:
     /**
      * @return the number of substrates in list
      */
-    int GetCount() { return (int)m_substrateList.size(); }
+    int GetCount() { return (int) m_substrateList.size(); }
 
     /**
      * @return the substrate in list of index \a aIdx if incorrect return nullptr.
@@ -109,7 +109,7 @@ public:
     int AppendSubstrate( DIELECTRIC_SUBSTRATE& aItem )
     {
         m_substrateList.emplace_back( aItem );
-        return GetCount()-1;
+        return GetCount() - 1;
     }
 
     /**
@@ -125,4 +125,4 @@ public:
     }
 };
 
-#endif      // #ifndef DIELECTRIC_MATERIAL_H
+#endif // #ifndef DIELECTRIC_MATERIAL_H

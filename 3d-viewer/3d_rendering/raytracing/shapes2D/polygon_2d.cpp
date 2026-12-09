@@ -32,7 +32,7 @@ static bool polygon_IsPointInside( const SEGMENTS& aSegments, const SFVEC2F& aPo
     wxASSERT( aSegments.size() >= 3 );
 
     unsigned int i;
-    unsigned int j        = aSegments.size() - 1;
+    unsigned int j = aSegments.size() - 1;
     bool         oddNodes = false;
 
     for( i = 0; i < aSegments.size(); j = i++ )
@@ -41,15 +41,16 @@ static bool polygon_IsPointInside( const SEGMENTS& aSegments, const SFVEC2F& aPo
         const float polyIY = aSegments[i].m_Start.y;
 
         if( ( ( polyIY <= aPoint.y ) && ( polyJY >= aPoint.y ) )
-          || ( ( polyJY <= aPoint.y ) && ( polyIY >= aPoint.y ) ) )
+            || ( ( polyJY <= aPoint.y ) && ( polyIY >= aPoint.y ) ) )
         {
             const float polyJX = aSegments[j].m_Start.x;
             const float polyIX = aSegments[i].m_Start.x;
 
             if( ( polyIX <= aPoint.x ) || ( polyJX <= aPoint.x ) )
-                oddNodes ^= ( ( polyIX + ( ( aPoint.y - polyIY ) * aSegments[i].m_inv_JY_minus_IY )
-                              * aSegments[i].m_JX_minus_IX )
-                            < aPoint.x );
+                oddNodes ^=
+                        ( ( polyIX
+                            + ( ( aPoint.y - polyIY ) * aSegments[i].m_inv_JY_minus_IY ) * aSegments[i].m_JX_minus_IX )
+                          < aPoint.x );
         }
     }
 
@@ -57,9 +58,9 @@ static bool polygon_IsPointInside( const SEGMENTS& aSegments, const SFVEC2F& aPo
 }
 
 
-POLYGON_2D::POLYGON_2D( const SEGMENTS_WIDTH_NORMALS& aOpenSegmentList,
-                        const OUTERS_AND_HOLES& aOuterAndHoles, const BOARD_ITEM& aBoardItem )
-        : OBJECT_2D( OBJECT_2D_TYPE::POLYGON, aBoardItem )
+POLYGON_2D::POLYGON_2D( const SEGMENTS_WIDTH_NORMALS& aOpenSegmentList, const OUTERS_AND_HOLES& aOuterAndHoles,
+                        const BOARD_ITEM& aBoardItem ) :
+        OBJECT_2D( OBJECT_2D_TYPE::POLYGON, aBoardItem )
 {
     m_open_segments.resize( aOpenSegmentList.size() );
 
@@ -116,8 +117,8 @@ bool POLYGON_2D::Overlaps( const BBOX_2D& aBBox [[maybe_unused]] ) const
 bool POLYGON_2D::Intersect( const RAYSEG2D& aSegRay, float* aOutT, SFVEC2F* aNormalOut ) const
 {
     int   hitIndex = -1;
-    float hitU     = 0.0f;
-    float tMin     = 0.0f;
+    float hitU = 0.0f;
+    float tMin = 0.0f;
 
     for( unsigned int i = 0; i < m_open_segments.size(); i++ )
     {
@@ -137,18 +138,16 @@ bool POLYGON_2D::Intersect( const RAYSEG2D& aSegRay, float* aOutT, SFVEC2F* aNor
             if( ( t < 0.0f ) || ( t > 1.0f ) )
                 continue;
 
-            const float u =
-                    ( pq.x * aSegRay.m_End_minus_start.y - pq.y * aSegRay.m_End_minus_start.x )
-                    * inv_rxs;
+            const float u = ( pq.x * aSegRay.m_End_minus_start.y - pq.y * aSegRay.m_End_minus_start.x ) * inv_rxs;
 
             if( ( u < 0.0f ) || ( u > 1.0f ) )
                 continue;
 
             if( ( hitIndex == -1 ) || ( t <= tMin ) )
             {
-                tMin     = t;
+                tMin = t;
                 hitIndex = i;
-                hitU     = u;
+                hitU = u;
             }
         }
     }
@@ -161,9 +160,8 @@ bool POLYGON_2D::Intersect( const RAYSEG2D& aSegRay, float* aOutT, SFVEC2F* aNor
             *aOutT = tMin;
 
         if( aNormalOut )
-            *aNormalOut = glm::normalize( m_open_segments[hitIndex].m_Normals.m_Start * hitU +
-                                          m_open_segments[hitIndex].m_Normals.m_End *
-                                          ( 1.0f - hitU ) );
+            *aNormalOut = glm::normalize( m_open_segments[hitIndex].m_Normals.m_Start * hitU
+                                          + m_open_segments[hitIndex].m_Normals.m_End * ( 1.0f - hitU ) );
 
         return true;
     }
@@ -174,7 +172,6 @@ bool POLYGON_2D::Intersect( const RAYSEG2D& aSegRay, float* aOutT, SFVEC2F* aNor
 
 INTERSECTION_RESULT POLYGON_2D::IsBBoxInside( const BBOX_2D& aBBox [[maybe_unused]] ) const
 {
-
     return INTERSECTION_RESULT::MISSES;
 }
 
@@ -203,9 +200,8 @@ bool POLYGON_2D::IsPointInside( const SFVEC2F& aPoint ) const
 }
 
 
-DUMMY_BLOCK_2D::DUMMY_BLOCK_2D( const SFVEC2F& aPbMin, const SFVEC2F& aPbMax,
-                                const BOARD_ITEM& aBoardItem )
-        : OBJECT_2D( OBJECT_2D_TYPE::DUMMYBLOCK, aBoardItem )
+DUMMY_BLOCK_2D::DUMMY_BLOCK_2D( const SFVEC2F& aPbMin, const SFVEC2F& aPbMax, const BOARD_ITEM& aBoardItem ) :
+        OBJECT_2D( OBJECT_2D_TYPE::DUMMYBLOCK, aBoardItem )
 {
     m_bbox.Set( aPbMin, aPbMax );
     m_bbox.ScaleNextUp();
@@ -213,8 +209,8 @@ DUMMY_BLOCK_2D::DUMMY_BLOCK_2D( const SFVEC2F& aPbMin, const SFVEC2F& aPbMax,
 }
 
 
-DUMMY_BLOCK_2D::DUMMY_BLOCK_2D( const BBOX_2D& aBBox, const BOARD_ITEM& aBoardItem )
-        : OBJECT_2D( OBJECT_2D_TYPE::DUMMYBLOCK, aBoardItem )
+DUMMY_BLOCK_2D::DUMMY_BLOCK_2D( const BBOX_2D& aBBox, const BOARD_ITEM& aBoardItem ) :
+        OBJECT_2D( OBJECT_2D_TYPE::DUMMYBLOCK, aBoardItem )
 {
     m_bbox.Set( aBBox );
     m_bbox.ScaleNextUp();
@@ -235,7 +231,8 @@ bool DUMMY_BLOCK_2D::Overlaps( const BBOX_2D& aBBox [[maybe_unused]] ) const
 }
 
 
-bool DUMMY_BLOCK_2D::Intersect( const RAYSEG2D& aSegRay [[maybe_unused]], float* aOutT [[maybe_unused]], SFVEC2F* aNormalOut [[maybe_unused]] ) const
+bool DUMMY_BLOCK_2D::Intersect( const RAYSEG2D& aSegRay [[maybe_unused]], float* aOutT [[maybe_unused]],
+                                SFVEC2F* aNormalOut [[maybe_unused]] ) const
 {
     // The dummy block will be never intersected because it have no edges,
     // only it have a plan surface of the size of the bounding box
@@ -266,8 +263,7 @@ typedef std::vector<SFVEC2F> KF_POINTS;
 #define MAX_NR_DIVISIONS 96
 
 
-static bool intersect( const SEGMENT_WITH_NORMALS& aSeg, const SFVEC2F& aStart,
-                       const SFVEC2F& aEnd )
+static bool intersect( const SEGMENT_WITH_NORMALS& aSeg, const SFVEC2F& aStart, const SFVEC2F& aEnd )
 {
     const SFVEC2F r = aEnd - aStart;
     const SFVEC2F s = aSeg.m_Precalc_slope;
@@ -330,11 +326,10 @@ static void extractPathsFrom( const SEGMENTS_WIDTH_NORMALS& aSegList, const BBOX
 
             if( aBBox.Intersects( segmentBBox ) )
             {
-
                 const SEGMENT_WITH_NORMALS& seg = aSegList[i];
 
                 if( intersect( seg, p1, p2 ) || intersect( seg, p2, p3 ) || intersect( seg, p3, p4 )
-                  || intersect( seg, p4, p1 ) )
+                    || intersect( seg, p4, p1 ) )
                 {
                     aOutSegThatIntersect.push_back( seg );
                 }
@@ -344,8 +339,7 @@ static void extractPathsFrom( const SEGMENTS_WIDTH_NORMALS& aSegList, const BBOX
 }
 
 
-static void polygon_Convert( const SHAPE_LINE_CHAIN& aPath, SEGMENTS& aOutSegment,
-                             float aBiuTo3dUnitsScale )
+static void polygon_Convert( const SHAPE_LINE_CHAIN& aPath, SEGMENTS& aOutSegment, float aBiuTo3dUnitsScale )
 {
     aOutSegment.resize( aPath.PointCount() );
 
@@ -353,8 +347,7 @@ static void polygon_Convert( const SHAPE_LINE_CHAIN& aPath, SEGMENTS& aOutSegmen
     {
         const VECTOR2I& a = aPath.CPoint( j );
 
-        aOutSegment[j].m_Start = SFVEC2F( (float) a.x * aBiuTo3dUnitsScale,
-                                          (float) -a.y * aBiuTo3dUnitsScale );
+        aOutSegment[j].m_Start = SFVEC2F( (float) a.x * aBiuTo3dUnitsScale, (float) -a.y * aBiuTo3dUnitsScale );
     }
 
     unsigned int i;
@@ -363,8 +356,7 @@ static void polygon_Convert( const SHAPE_LINE_CHAIN& aPath, SEGMENTS& aOutSegmen
     for( i = 0; i < aOutSegment.size(); j = i++ )
     {
         // Calculate constants for each segment
-        aOutSegment[i].m_inv_JY_minus_IY = 1.0f /
-                ( aOutSegment[j].m_Start.y - aOutSegment[i].m_Start.y );
+        aOutSegment[i].m_inv_JY_minus_IY = 1.0f / ( aOutSegment[j].m_Start.y - aOutSegment[i].m_Start.y );
 
         aOutSegment[i].m_JX_minus_IX = ( aOutSegment[j].m_Start.x - aOutSegment[i].m_Start.x );
     }
@@ -372,8 +364,7 @@ static void polygon_Convert( const SHAPE_LINE_CHAIN& aPath, SEGMENTS& aOutSegmen
 
 
 void ConvertPolygonToBlocks( const SHAPE_POLY_SET& aMainPath, CONTAINER_2D_BASE& aDstContainer,
-                             float aBiuTo3dUnitsScale, float aDivFactor,
-                             const BOARD_ITEM& aBoardItem, int aPolyIndex )
+                             float aBiuTo3dUnitsScale, float aDivFactor, const BOARD_ITEM& aBoardItem, int aPolyIndex )
 {
     // Get the path
     wxASSERT( aPolyIndex < aMainPath.OutlineCount() );
@@ -401,12 +392,11 @@ void ConvertPolygonToBlocks( const SHAPE_POLY_SET& aMainPath, CONTAINER_2D_BASE&
     {
         const VECTOR2I& a = path.CPoint( i );
 
-        const SFVEC2F point( (float) ( a.x ) * aBiuTo3dUnitsScale,
-                             (float) ( -a.y ) * aBiuTo3dUnitsScale );
+        const SFVEC2F point( (float) ( a.x ) * aBiuTo3dUnitsScale, (float) ( -a.y ) * aBiuTo3dUnitsScale );
 
         // Only add points that are not coincident
         if( ( i == 0 ) || ( fabs( prevPoint.x - point.x ) > FLT_EPSILON )
-          || ( fabs( prevPoint.y - point.y ) > FLT_EPSILON ) )
+            || ( fabs( prevPoint.y - point.y ) > FLT_EPSILON ) )
         {
             prevPoint = point;
 
@@ -448,8 +438,7 @@ void ConvertPolygonToBlocks( const SHAPE_POLY_SET& aMainPath, CONTAINER_2D_BASE&
         segments[i].m_inv_JY_minus_IY =
                 1.0f / ( segments_and_normals[j].m_Start.y - segments_and_normals[i].m_Start.y );
 
-        segments[i].m_JX_minus_IX =
-                ( segments_and_normals[j].m_Start.x - segments_and_normals[i].m_Start.x );
+        segments[i].m_JX_minus_IX = ( segments_and_normals[j].m_Start.x - segments_and_normals[i].m_Start.x );
 
         // The normal orientation expect a fixed polygon orientation (!TODO: which one?)
         //tmpSegmentNormals[i] = glm::normalize( SFVEC2F( -slope.y, +slope.x ) );
@@ -483,23 +472,21 @@ void ConvertPolygonToBlocks( const SHAPE_POLY_SET& aMainPath, CONTAINER_2D_BASE&
     for( i = 0; i < segments_and_normals.size(); j = i++ )
     {
         const SFVEC2F normalBeforeSeg = tmpSegmentNormals[j];
-        const SFVEC2F normalSeg       = tmpSegmentNormals[i];
-        const SFVEC2F normalAfterSeg  = tmpSegmentNormals[( i + 1 ) % segments_and_normals.size()];
+        const SFVEC2F normalSeg = tmpSegmentNormals[i];
+        const SFVEC2F normalAfterSeg = tmpSegmentNormals[( i + 1 ) % segments_and_normals.size()];
 
         const float dotBefore = glm::dot( normalBeforeSeg, normalSeg );
-        const float dotAfter  = glm::dot( normalAfterSeg, normalSeg );
+        const float dotAfter = glm::dot( normalAfterSeg, normalSeg );
 
         if( dotBefore < 0.7f )
             segments_and_normals[i].m_Normals.m_Start = normalSeg;
         else
-            segments_and_normals[i].m_Normals.m_Start =
-                    glm::normalize( ( normalBeforeSeg * dotBefore ) + normalSeg );
+            segments_and_normals[i].m_Normals.m_Start = glm::normalize( ( normalBeforeSeg * dotBefore ) + normalSeg );
 
         if( dotAfter < 0.7f )
             segments_and_normals[i].m_Normals.m_End = normalSeg;
         else
-            segments_and_normals[i].m_Normals.m_End =
-                    glm::normalize( ( normalAfterSeg * dotAfter ) + normalSeg );
+            segments_and_normals[i].m_Normals.m_End = glm::normalize( ( normalAfterSeg * dotAfter ) + normalSeg );
     }
 
     SFVEC2UI grid_divisions;
@@ -516,8 +503,7 @@ void ConvertPolygonToBlocks( const SHAPE_POLY_SET& aMainPath, CONTAINER_2D_BASE&
         grid_divisions.x = (unsigned int) ( ( bbox.GetExtent().x / aDivFactor ) );
         grid_divisions.y = (unsigned int) ( ( bbox.GetExtent().y / aDivFactor ) );
 
-        grid_divisions = glm::clamp(
-                grid_divisions, SFVEC2UI( 1, 1 ), SFVEC2UI( MAX_NR_DIVISIONS, MAX_NR_DIVISIONS ) );
+        grid_divisions = glm::clamp( grid_divisions, SFVEC2UI( 1, 1 ), SFVEC2UI( MAX_NR_DIVISIONS, MAX_NR_DIVISIONS ) );
     }
 
     // Calculate the steps advance of the grid
@@ -535,17 +521,16 @@ void ConvertPolygonToBlocks( const SHAPE_POLY_SET& aMainPath, CONTAINER_2D_BASE&
 
     // Step by each block of a grid trying to extract segments and create polygon blocks
     int   topToBottom = pathBounds.GetTop();
-    float blockY      = bbox.Max().y;
+    float blockY = bbox.Max().y;
 
     for( unsigned int iy = 0; iy < grid_divisions.y; iy++ )
     {
         int   leftToRight = pathBounds.GetLeft();
-        float blockX      = bbox.Min().x;
+        float blockX = bbox.Min().x;
 
         for( unsigned int ix = 0; ix < grid_divisions.x; ix++ )
         {
-            BBOX_2D blockBox( SFVEC2F( blockX, blockY - blockAdvance.y ),
-                              SFVEC2F( blockX + blockAdvance.x, blockY ) );
+            BBOX_2D blockBox( SFVEC2F( blockX, blockY - blockAdvance.y ), SFVEC2F( blockX + blockAdvance.x, blockY ) );
 
             // Make the box large to it will catch (intersect) the edges
             blockBox.ScaleNextUp();
@@ -558,15 +543,13 @@ void ConvertPolygonToBlocks( const SHAPE_POLY_SET& aMainPath, CONTAINER_2D_BASE&
 
             if( extractedSegments.empty() )
             {
-
                 SFVEC2F p1( blockBox.Min().x, blockBox.Min().y );
                 SFVEC2F p2( blockBox.Max().x, blockBox.Min().y );
                 SFVEC2F p3( blockBox.Max().x, blockBox.Max().y );
                 SFVEC2F p4( blockBox.Min().x, blockBox.Max().y );
 
                 if( polygon_IsPointInside( segments, p1 ) || polygon_IsPointInside( segments, p2 )
-                  || polygon_IsPointInside( segments, p3 )
-                  || polygon_IsPointInside( segments, p4 ) )
+                    || polygon_IsPointInside( segments, p3 ) || polygon_IsPointInside( segments, p4 ) )
                 {
                     // In this case, the segments are not intersecting the
                     // polygon, so it means that if any point is inside it,
@@ -590,10 +573,10 @@ void ConvertPolygonToBlocks( const SHAPE_POLY_SET& aMainPath, CONTAINER_2D_BASE&
 
                 SHAPE_POLY_SET subBlockPoly;
 
-                SHAPE_LINE_CHAIN sb = SHAPE_LINE_CHAIN( { VECTOR2I( leftToRight, topToBottom ),
-                        VECTOR2I( leftToRight + leftToRight_inc, topToBottom ),
-                        VECTOR2I( leftToRight + leftToRight_inc, topToBottom + topToBottom_inc ),
-                        VECTOR2I( leftToRight, topToBottom + topToBottom_inc ) } );
+                SHAPE_LINE_CHAIN sb = SHAPE_LINE_CHAIN(
+                        { VECTOR2I( leftToRight, topToBottom ), VECTOR2I( leftToRight + leftToRight_inc, topToBottom ),
+                          VECTOR2I( leftToRight + leftToRight_inc, topToBottom + topToBottom_inc ),
+                          VECTOR2I( leftToRight, topToBottom + topToBottom_inc ) } );
 
                 //sb.Append( leftToRight, topToBottom );
                 sb.SetClosed( true );
@@ -629,8 +612,7 @@ void ConvertPolygonToBlocks( const SHAPE_POLY_SET& aMainPath, CONTAINER_2D_BASE&
 
                 if( !outersAndHoles.m_Outers.empty() )
                 {
-                    aDstContainer.Add( new POLYGON_2D( extractedSegments, outersAndHoles,
-                                                       aBoardItem ) );
+                    aDstContainer.Add( new POLYGON_2D( extractedSegments, outersAndHoles, aBoardItem ) );
                 }
             }
 

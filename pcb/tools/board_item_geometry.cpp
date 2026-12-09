@@ -34,9 +34,9 @@ std::optional<INTERSECTABLE_GEOM> BoardItemIntersectable( const BOARD_ITEM& aIte
 
         switch( shape.GetShape() )
         {
-        case SHAPE_T::SEGMENT:   return SEG{ shape.GetStart(), shape.GetEnd() };
-        case SHAPE_T::CIRCLE:    return CIRCLE{ shape.GetCenter(), shape.GetRadius() };
-        case SHAPE_T::ARC:       return SHAPE_ARC{ shape.GetStart(), shape.GetArcMid(), shape.GetEnd(), 0 };
+        case SHAPE_T::SEGMENT: return SEG{ shape.GetStart(), shape.GetEnd() };
+        case SHAPE_T::CIRCLE: return CIRCLE{ shape.GetCenter(), shape.GetRadius() };
+        case SHAPE_T::ARC: return SHAPE_ARC{ shape.GetStart(), shape.GetArcMid(), shape.GetEnd(), 0 };
         case SHAPE_T::RECTANGLE: return BOX2I::ByCorners( shape.GetStart(), shape.GetEnd() );
 
         case SHAPE_T::ELLIPSE:
@@ -48,7 +48,7 @@ std::optional<INTERSECTABLE_GEOM> BoardItemIntersectable( const BOARD_ITEM& aIte
                                   shape.GetEllipseMinorRadius(), shape.GetEllipseRotation(),
                                   shape.GetEllipseStartAngle(),  shape.GetEllipseEndAngle() };
 
-        default:                 break;
+        default: break;
         }
 
         break;
@@ -72,8 +72,7 @@ std::optional<INTERSECTABLE_GEOM> BoardItemIntersectable( const BOARD_ITEM& aIte
         return refImage.GetBoundingBox();
     }
 
-    default:
-        break;
+    default: break;
     }
 
     return std::nullopt;

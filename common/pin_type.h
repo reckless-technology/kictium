@@ -30,10 +30,10 @@ enum class BITMAPS : unsigned int;
  */
 enum class ELECTRICAL_PINTYPE
 {
-    PT_INPUT,         ///< usual pin input: must be connected
-    PT_OUTPUT,        ///< usual output
-    PT_BIDI,          ///< input or output (like port for a microprocessor)
-    PT_TRISTATE,      ///< tri state bus pin
+    PT_INPUT,    ///< usual pin input: must be connected
+    PT_OUTPUT,   ///< usual output
+    PT_BIDI,     ///< input or output (like port for a microprocessor)
+    PT_TRISTATE, ///< tri state bus pin
 
     /// pin for passive symbols: must be connected, and can be connected to any pin.
     PT_PASSIVE,
@@ -57,20 +57,10 @@ inline wxString GetCanonicalElectricalTypeName( ELECTRICAL_PINTYPE aType )
     // Not translated, no space in name, only ASCII chars.
     // to use when the string name must be known and well defined
     // must have same order than enum ELECTRICAL_PINTYPE (see sch_pin.h)
-    static const wxChar* msgPinElectricType[] =
-    {
-        wxT( "input" ),
-        wxT( "output" ),
-        wxT( "bidirectional" ),
-        wxT( "tri_state" ),
-        wxT( "passive" ),
-        wxT( "free" ),
-        wxT( "unspecified" ),
-        wxT( "power_in" ),
-        wxT( "power_out" ),
-        wxT( "open_collector" ),
-        wxT( "open_emitter" ),
-        wxT( "no_connect" )
+    static const wxChar* msgPinElectricType[] = {
+        wxT( "input" ),     wxT( "output" ),         wxT( "bidirectional" ), wxT( "tri_state" ),
+        wxT( "passive" ),   wxT( "free" ),           wxT( "unspecified" ),   wxT( "power_in" ),
+        wxT( "power_out" ), wxT( "open_collector" ), wxT( "open_emitter" ),  wxT( "no_connect" )
     };
 
     return msgPinElectricType[static_cast<int>( aType )];
@@ -136,22 +126,22 @@ enum class PIN_ORIENTATION
 // UI
 
 wxString PinShapeGetText( GRAPHIC_PINSHAPE shape );
-BITMAPS PinShapeGetBitmap( GRAPHIC_PINSHAPE shape );
+BITMAPS  PinShapeGetBitmap( GRAPHIC_PINSHAPE shape );
 
 wxString ElectricalPinTypeGetText( ELECTRICAL_PINTYPE );
-BITMAPS ElectricalPinTypeGetBitmap( ELECTRICAL_PINTYPE );
+BITMAPS  ElectricalPinTypeGetBitmap( ELECTRICAL_PINTYPE );
 
-wxString PinOrientationName( PIN_ORIENTATION aOrientation );
+wxString        PinOrientationName( PIN_ORIENTATION aOrientation );
 PIN_ORIENTATION PinOrientationCode( size_t index );
-int PinOrientationIndex( PIN_ORIENTATION code );
+int             PinOrientationIndex( PIN_ORIENTATION code );
 
-const wxArrayString& PinTypeNames();
+const wxArrayString&        PinTypeNames();
 const std::vector<BITMAPS>& PinTypeIcons();
 
-const wxArrayString& PinShapeNames();
+const wxArrayString&        PinShapeNames();
 const std::vector<BITMAPS>& PinShapeIcons();
 
-const wxArrayString& PinOrientationNames();
+const wxArrayString&        PinOrientationNames();
 const std::vector<BITMAPS>& PinOrientationIcons();
 
 #endif

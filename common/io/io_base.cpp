@@ -31,10 +31,8 @@
 #include <wx/dir.h>
 
 #define FMT_UNIMPLEMENTED wxT( "IO interface \"%s\" does not implement the \"%s\" function." )
-#define NOT_IMPLEMENTED( aCaller )                                       \
-    THROW_IO_ERROR( wxString::Format( FMT_UNIMPLEMENTED,                 \
-                                      GetName(),                         \
-                                      wxString::FromUTF8( aCaller ) ) );
+#define NOT_IMPLEMENTED( aCaller )                                                                                     \
+    THROW_IO_ERROR( wxString::Format( FMT_UNIMPLEMENTED, GetName(), wxString::FromUTF8( aCaller ) ) );
 
 
 wxString IO_BASE::IO_FILE_DESC::FileFilter() const
@@ -43,14 +41,14 @@ wxString IO_BASE::IO_FILE_DESC::FileFilter() const
 }
 
 
-void IO_BASE::CreateLibrary( const wxString& aLibraryPath [[maybe_unused]],
+void IO_BASE::CreateLibrary( const wxString&                    aLibraryPath [[maybe_unused]],
                              const std::map<std::string, UTF8>* aProperties [[maybe_unused]] )
 {
     NOT_IMPLEMENTED( __FUNCTION__ );
 }
 
 
-bool IO_BASE::DeleteLibrary( const wxString& aLibraryPath [[maybe_unused]],
+bool IO_BASE::DeleteLibrary( const wxString&                    aLibraryPath [[maybe_unused]],
                              const std::map<std::string, UTF8>* aProperties [[maybe_unused]] )
 {
     NOT_IMPLEMENTED( __FUNCTION__ );

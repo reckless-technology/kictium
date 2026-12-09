@@ -41,40 +41,40 @@ namespace KICAD_DIFF
 namespace
 {
 
-/// JSON pointer path for each DOC_PROP key persisted in `.kicad_pro`. Pointer
-/// strings are RFC 6901 (leading slash, segments separated by `/`). DOC_PROPs
-/// not handled here do NOT live in the project file (rules / lib-tables go to
-/// sibling files; board-scoped props go through the document file).
-std::optional<std::string> docPropToPointer( const wxString& aDocProp, DOC_KIND aKind )
-{
-    static const std::unordered_map<wxString, std::string> table = {
-        // BOARD_DESIGN_SETTINGS is a NESTED_SETTINGS instance registered at
-        // "design_settings" under "board"; its rule_severities param therefore
-        // serializes to /board/design_settings/rule_severities.
-        { DOC_PROP_DRC_SEVERITIES, "/board/design_settings/rule_severities" },
-
-        // ERC severities are a NESTED_SETTINGS instance registered at "erc".
-        { DOC_PROP_ERC_SEVERITIES, "/erc" },
-
-        // NET_SETTINGS is a NESTED_SETTINGS instance registered at "net_settings".
-        { DOC_PROP_NET_CLASSES,    "/net_settings" },
-    };
-
-    if( aDocProp == DOC_PROP_DRAWING_SHEET )
+    /// JSON pointer path for each DOC_PROP key persisted in `.kicad_pro`. Pointer
+    /// strings are RFC 6901 (leading slash, segments separated by `/`). DOC_PROPs
+    /// not handled here do NOT live in the project file (rules / lib-tables go to
+    /// sibling files; board-scoped props go through the document file).
+    std::optional<std::string> docPropToPointer( const wxString& aDocProp, DOC_KIND aKind )
     {
-        if( aKind == DOC_KIND::SCH )
-            return "/schematic/page_layout_descr_file";
+        static const std::unordered_map<wxString, std::string> table = {
+            // BOARD_DESIGN_SETTINGS is a NESTED_SETTINGS instance registered at
+            // "design_settings" under "board"; its rule_severities param therefore
+            // serializes to /board/design_settings/rule_severities.
+            { DOC_PROP_DRC_SEVERITIES, "/board/design_settings/rule_severities" },
 
-        return "/pcbnew/page_layout_descr_file";
+            // ERC severities are a NESTED_SETTINGS instance registered at "erc".
+            { DOC_PROP_ERC_SEVERITIES, "/erc" },
+
+            // NET_SETTINGS is a NESTED_SETTINGS instance registered at "net_settings".
+            { DOC_PROP_NET_CLASSES, "/net_settings" },
+        };
+
+        if( aDocProp == DOC_PROP_DRAWING_SHEET )
+        {
+            if( aKind == DOC_KIND::SCH )
+                return "/schematic/page_layout_descr_file";
+
+            return "/pcbnew/page_layout_descr_file";
+        }
+
+        auto it = table.find( aDocProp );
+
+        if( it == table.end() )
+            return std::nullopt;
+
+        return it->second;
     }
-
-    auto it = table.find( aDocProp );
-
-    if( it == table.end() )
-        return std::nullopt;
-
-    return it->second;
-}
 
 } // namespace
 
@@ -91,10 +91,8 @@ std::optional<std::string> DocPropJsonPointer( const wxString& aDocProp )
 }
 
 
-bool ApplyProjectFilePatch( nlohmann::json&       aTarget,
-                            const nlohmann::json& aSource,
-                            const wxString&       aDocProp,
-                            DOC_KIND              aKind )
+bool ApplyProjectFilePatch( nlohmann::json& aTarget, const nlohmann::json& aSource, const wxString& aDocProp,
+                            DOC_KIND aKind )
 {
     std::optional<std::string> pointer = DocPropJsonPointer( aDocProp, aKind );
 
@@ -123,18 +121,14 @@ bool ApplyProjectFilePatch( nlohmann::json&       aTarget,
 }
 
 
-bool ApplyProjectFilePatch( nlohmann::json&       aTarget,
-                            const nlohmann::json& aSource,
-                            const wxString&       aDocProp )
+bool ApplyProjectFilePatch( nlohmann::json& aTarget, const nlohmann::json& aSource, const wxString& aDocProp )
 {
     return ApplyProjectFilePatch( aTarget, aSource, aDocProp, DOC_KIND::PCB );
 }
 
 
-bool ApplyProjectFilePatches( const wxString&           aOutputProPath,
-                              const nlohmann::json&     aSource,
-                              const std::set<wxString>& aDocProps,
-                              DOC_KIND                  aKind )
+bool ApplyProjectFilePatches( const wxString& aOutputProPath, const nlohmann::json& aSource,
+                              const std::set<wxString>& aDocProps, DOC_KIND aKind )
 {
     if( aDocProps.empty() )
         return true;
@@ -196,8 +190,7 @@ bool ApplyProjectFilePatches( const wxString&           aOutputProPath,
 }
 
 
-bool ApplyProjectFilePatches( const wxString&           aOutputProPath,
-                              const nlohmann::json&     aSource,
+bool ApplyProjectFilePatches( const wxString& aOutputProPath, const nlohmann::json& aSource,
                               const std::set<wxString>& aDocProps )
 {
     return ApplyProjectFilePatches( aOutputProPath, aSource, aDocProps, DOC_KIND::PCB );

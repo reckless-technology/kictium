@@ -26,7 +26,7 @@
 #include <vector>
 #include <wx/event.h>
 #include <wx/longlong.h>
-#include <tool/tool_event.h>   // Needed for MD_ constants
+#include <tool/tool_event.h> // Needed for MD_ constants
 
 class TOOL_MANAGER;
 class PCB_BASE_FRAME;
@@ -93,8 +93,8 @@ public:
      * @param aLastTimeMs in/out time of the previously processed event; updated to aNowMs.
      * @return true when the event is a stale auto-repeat that should be dropped.
      */
-    static bool ShouldDropAutoRepeat( int aKeyCode, wxLongLong aNowMs, bool aKeyIsDown,
-                                      int& aLastKey, wxLongLong& aLastTimeMs );
+    static bool ShouldDropAutoRepeat( int aKeyCode, wxLongLong aNowMs, bool aKeyIsDown, int& aLastKey,
+                                      wxLongLong& aLastTimeMs );
 
     /**
      * Pure decision on whether a cursor offset from a drag origin has crossed the drag threshold.
@@ -161,11 +161,11 @@ private:
     /// System drag preferences take precedence if available
     static const int DragDistanceThreshold = 8;
 
-    int      m_sysDragMinX;          ///< Minimum distance before drag is activated in the X axis
-    int      m_sysDragMinY;          ///< Maximum distance before drag is activated in the Y axis
+    int m_sysDragMinX; ///< Minimum distance before drag is activated in the X axis
+    int m_sysDragMinY; ///< Maximum distance before drag is activated in the Y axis
 
-    VECTOR2D m_lastMousePos;         ///< The last mouse cursor position (in world coordinates).
-    VECTOR2D m_lastMousePosScreen;   ///< The last mouse cursor position (in screen coordinates).
+    VECTOR2D m_lastMousePos;       ///< The last mouse cursor position (in world coordinates).
+    VECTOR2D m_lastMousePosScreen; ///< The last mouse cursor position (in screen coordinates).
 
     /// State of mouse buttons.
     struct BUTTON_STATE;
@@ -174,7 +174,7 @@ private:
     /// Key code of the key that was last processed, or 0 when no key is armed. Used together
     /// with m_lastKeyTime to drop stale auto-repeat events that arrive after the key was
     /// released while still letting the leading edge of every fresh press through.
-    int       m_lastKeyCode;
+    int m_lastKeyCode;
 
     /// Local time (ms) at which m_lastKeyCode was last processed.
     wxLongLong m_lastKeyTime;
@@ -183,4 +183,4 @@ private:
     TOOL_MANAGER* m_toolMgr;
 };
 
-#endif  // TOOL_DISPATCHER_H
+#endif // TOOL_DISPATCHER_H

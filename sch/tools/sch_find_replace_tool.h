@@ -35,13 +35,14 @@ public:
     SCH_FIND_REPLACE_TOOL() :
             SCH_TOOL_BASE<SCH_BASE_FRAME>( "sch.FindReplace" ),
             m_foundItemHighlighted( false )
-    { }
+    {
+    }
 
-    ~SCH_FIND_REPLACE_TOOL() { }
+    ~SCH_FIND_REPLACE_TOOL() {}
 
     int FindAndReplace( const TOOL_EVENT& aEvent );
 
-    int FindNext( const TOOL_EVENT& aEvent );
+    int  FindNext( const TOOL_EVENT& aEvent );
     bool HasMatch();
 
     SCH_ITEM* GetLastFoundItem() const { return m_afterItem; }
@@ -65,8 +66,8 @@ private:
      * @param reverse Search in reverse (find previous).
      * @return pointer to the next search item found or NULL if nothing found.
      */
-    SCH_ITEM* nextMatch( SCH_SCREEN* aScreen, SCH_SHEET_PATH* aSheet, SCH_ITEM* aAfter,
-                         EDA_SEARCH_DATA& aData, bool reverse );
+    SCH_ITEM* nextMatch( SCH_SCREEN* aScreen, SCH_SHEET_PATH* aSheet, SCH_ITEM* aAfter, EDA_SEARCH_DATA& aData,
+                         bool reverse );
     EDA_ITEM* getCurrentMatch();
 
 private:

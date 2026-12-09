@@ -59,8 +59,7 @@ public:
 
     static LIB_SYMBOL* LoadPart( LINE_READER& aReader, int aMajorVersion, int aMinorVersion,
                                  LIB_SYMBOL_MAP* aMap = nullptr );
-    static void      SaveSymbol( LIB_SYMBOL* aSymbol, OUTPUTFORMATTER& aFormatter,
-                                 LIB_SYMBOL_MAP* aMap = nullptr );
+    static void        SaveSymbol( LIB_SYMBOL* aSymbol, OUTPUTFORMATTER& aFormatter, LIB_SYMBOL_MAP* aMap = nullptr );
 
 private:
     friend SCH_IO_KICAD_LEGACY;
@@ -69,10 +68,9 @@ private:
     static void       loadAliases( std::unique_ptr<LIB_SYMBOL>& aSymbol, LINE_READER& aReader,
                                    LIB_SYMBOL_MAP* aMap = nullptr );
     static void       loadField( std::unique_ptr<LIB_SYMBOL>& aSymbol, LINE_READER& aReader );
-    static void       loadDrawEntries( std::unique_ptr<LIB_SYMBOL>& aSymbol, LINE_READER& aReader,
-                                       int aMajorVersion, int aMinorVersion );
-    static void       loadFootprintFilters( std::unique_ptr<LIB_SYMBOL>& aSymbol,
-                                            LINE_READER& aReader );
+    static void       loadDrawEntries( std::unique_ptr<LIB_SYMBOL>& aSymbol, LINE_READER& aReader, int aMajorVersion,
+                                       int aMinorVersion );
+    static void       loadFootprintFilters( std::unique_ptr<LIB_SYMBOL>& aSymbol, LINE_READER& aReader );
     void              loadDocs();
     static SCH_SHAPE* loadArc( LINE_READER& aReader );
     static SCH_SHAPE* loadCircle( LINE_READER& aReader );
@@ -82,21 +80,20 @@ private:
     static SCH_SHAPE* loadPolyLine( LINE_READER& aReader );
     static SCH_SHAPE* loadBezier( LINE_READER& aReader );
 
-    static FILL_T   parseFillMode( LINE_READER& aReader, const char* aLine, const char** aOutput );
+    static FILL_T parseFillMode( LINE_READER& aReader, const char* aLine, const char** aOutput );
 
-    void            saveDocFile();
-    static void     saveArc( SCH_SHAPE* aArc, OUTPUTFORMATTER& aFormatter );
-    static void     saveBezier( SCH_SHAPE* aBezier, OUTPUTFORMATTER& aFormatter );
-    static void     saveCircle( SCH_SHAPE* aCircle, OUTPUTFORMATTER& aFormatter );
-    static void     saveField( const SCH_FIELD* aField, int aLegacyFieldIdx,
-                               OUTPUTFORMATTER& aFormatter );
-    static void     savePin( const SCH_PIN* aPin, OUTPUTFORMATTER& aFormatter );
-    static void     savePolyLine( SCH_SHAPE* aPolyLine, OUTPUTFORMATTER& aFormatter );
-    static void     saveRectangle( SCH_SHAPE* aRectangle, OUTPUTFORMATTER& aFormatter );
-    static void     saveText( const SCH_TEXT* aText, OUTPUTFORMATTER& aFormatter );
+    void        saveDocFile();
+    static void saveArc( SCH_SHAPE* aArc, OUTPUTFORMATTER& aFormatter );
+    static void saveBezier( SCH_SHAPE* aBezier, OUTPUTFORMATTER& aFormatter );
+    static void saveCircle( SCH_SHAPE* aCircle, OUTPUTFORMATTER& aFormatter );
+    static void saveField( const SCH_FIELD* aField, int aLegacyFieldIdx, OUTPUTFORMATTER& aFormatter );
+    static void savePin( const SCH_PIN* aPin, OUTPUTFORMATTER& aFormatter );
+    static void savePolyLine( SCH_SHAPE* aPolyLine, OUTPUTFORMATTER& aFormatter );
+    static void saveRectangle( SCH_SHAPE* aRectangle, OUTPUTFORMATTER& aFormatter );
+    static void saveText( const SCH_TEXT* aText, OUTPUTFORMATTER& aFormatter );
 
-    int             m_versionMajor;
-    int             m_versionMinor;
+    int m_versionMajor;
+    int m_versionMinor;
 };
 
-#endif    // _SCH_LEGACY_LIB_PLUGIN_CACHE_
+#endif // _SCH_LEGACY_LIB_PLUGIN_CACHE_

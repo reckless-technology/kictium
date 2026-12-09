@@ -62,8 +62,7 @@ CLI::PCB_EXPORT_DRILL_COMMAND::PCB_EXPORT_DRILL_COMMAND() :
 
     m_argParser.add_argument( ARG_EXCELLON_ZEROS_FORMAT )
             .default_value( std::string( "decimal" ) )
-            .help( UTF8STDSTR(
-                    _( "Valid options are: decimal, suppressleading, suppresstrailing, keep." ) ) )
+            .help( UTF8STDSTR( _( "Valid options are: decimal, suppressleading, suppresstrailing, keep." ) ) )
             .metavar( "ZEROS_FORMAT" );
 
     m_argParser.add_argument( ARG_EXCELLON_OVAL_FORMAT )
@@ -76,13 +75,9 @@ CLI::PCB_EXPORT_DRILL_COMMAND::PCB_EXPORT_DRILL_COMMAND() :
             .help( UTF8STDSTR( _( "Output units, valid options: in, mm" ) ) )
             .metavar( "UNITS" );
 
-    m_argParser.add_argument( ARG_EXCELLON_MIRRORY )
-            .help( UTF8STDSTR( _( "Mirror Y axis" ) ) )
-            .flag();
+    m_argParser.add_argument( ARG_EXCELLON_MIRRORY ).help( UTF8STDSTR( _( "Mirror Y axis" ) ) ).flag();
 
-    m_argParser.add_argument( ARG_EXCELLON_MINIMALHEAD )
-            .help( UTF8STDSTR( _( "Minimal header" ) ) )
-            .flag();
+    m_argParser.add_argument( ARG_EXCELLON_MINIMALHEAD ).help( UTF8STDSTR( _( "Minimal header" ) ) ).flag();
 
     m_argParser.add_argument( ARG_EXCELLON_SEPARATE_TH )
             .help( UTF8STDSTR( _( "Generate independent files for NPTH and PTH holes" ) ) )
@@ -92,14 +87,12 @@ CLI::PCB_EXPORT_DRILL_COMMAND::PCB_EXPORT_DRILL_COMMAND() :
             .help( UTF8STDSTR( _( "Generate map / summary of drill hits" ) ) )
             .flag();
 
-    m_argParser.add_argument( ARG_GENERATE_REPORT )
-            .help( UTF8STDSTR( _( "Generate report of drill hits" ) ) )
-            .flag();
+    m_argParser.add_argument( ARG_GENERATE_REPORT ).help( UTF8STDSTR( _( "Generate report of drill hits" ) ) ).flag();
 
     m_argParser.add_argument( ARG_REPORT_PATH )
-                .default_value( std::string( "" ) )
-                .help( UTF8STDSTR( _( "Report output file path" ) ) )
-                .metavar( "REPORT_FILE" );
+            .default_value( std::string( "" ) )
+            .help( UTF8STDSTR( _( "Report output file path" ) ) )
+            .metavar( "REPORT_FILE" );
 
     m_argParser.add_argument( ARG_GENERATE_TENTING )
             .help( UTF8STDSTR( _( "Generate a file specifically for tenting" ) ) )
@@ -191,8 +184,7 @@ int CLI::PCB_EXPORT_DRILL_COMMAND::doPerform( KIWAY& aKiway )
         return EXIT_CODES::ERR_ARGS;
     }
 
-    wxString drillFormat =
-            From_UTF8( m_argParser.get<std::string>( ARG_EXCELLON_OVAL_FORMAT ).c_str() );
+    wxString drillFormat = From_UTF8( m_argParser.get<std::string>( ARG_EXCELLON_OVAL_FORMAT ).c_str() );
 
     if( drillFormat == wxS( "route" ) )
     {
@@ -266,15 +258,15 @@ int CLI::PCB_EXPORT_DRILL_COMMAND::doPerform( KIWAY& aKiway )
         return EXIT_CODES::ERR_ARGS;
     }
 
-    wxString reportPath = drillJob->m_reportPath =
-            From_UTF8( m_argParser.get<std::string>( ARG_REPORT_PATH ).c_str() );
+    wxString reportPath = drillJob->m_reportPath = From_UTF8( m_argParser.get<std::string>( ARG_REPORT_PATH ).c_str() );
     if( drillJob->m_generateReport )
     {
         drillJob->m_reportPath = reportPath;
     }
     else if( !reportPath.IsEmpty() )
     {
-        wxFprintf( stderr, _( "Warning: Report path supplied without --generate-report, no report will be generated\n" ) );
+        wxFprintf( stderr,
+                   _( "Warning: Report path supplied without --generate-report, no report will be generated\n" ) );
     }
 
     int exitCode = aKiway.ProcessJob( KIWAY::FACE_PCB, drillJob.get() );

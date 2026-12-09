@@ -70,13 +70,13 @@ public:
     int ShowDatasheet( const TOOL_EVENT& aEvent );
     int ShowLibraryFieldsTable( const TOOL_EVENT& aEvent );
 
-    int ToggleLayersManager( const TOOL_EVENT& aEvent );
-    int ToggleLayerTabBar( const TOOL_EVENT& aEvent );
+    int  ToggleLayersManager( const TOOL_EVENT& aEvent );
+    int  ToggleLayerTabBar( const TOOL_EVENT& aEvent );
     int  ToggleHeadsUp( const TOOL_EVENT& aEvent );
     int  ToggleHeadsUpFollow( const TOOL_EVENT& aEvent );
     int  ResetHeadsUpDelta( const TOOL_EVENT& aEvent );
-    int ToggleProperties( const TOOL_EVENT& aEvent );
-    int Properties( const TOOL_EVENT& aEvent );
+    int  ToggleProperties( const TOOL_EVENT& aEvent );
+    int  Properties( const TOOL_EVENT& aEvent );
     int  Manage3DBodies( const TOOL_EVENT& aEvent );
     int  IpcFootprintWizard( const TOOL_EVENT& aEvent );
     int  TogglePcbLibraryPanel( const TOOL_EVENT& aEvent );
@@ -85,7 +85,7 @@ public:
 
     int EditTextAndGraphics( const TOOL_EVENT& aEvent );
 
-    int CheckFootprint( const TOOL_EVENT& aEvent );
+    int  CheckFootprint( const TOOL_EVENT& aEvent );
     void CrossProbe( const PCB_MARKER* aMarker );
     void DestroyCheckerDialog();
 
@@ -111,11 +111,11 @@ private:
     int ChangeLineMode( const TOOL_EVENT& aEvent );
     int OnAngleSnapModeChanged( const TOOL_EVENT& aEvent );
 
-    FOOTPRINT_EDIT_FRAME*      m_frame;
-    DIALOG_FOOTPRINT_CHECKER*  m_checkerDialog;
+    FOOTPRINT_EDIT_FRAME*     m_frame;
+    DIALOG_FOOTPRINT_CHECKER* m_checkerDialog;
 
     // A private clipboard for cut/copy/past of an entire footprint
     std::unique_ptr<FOOTPRINT> m_copiedFootprint;
 };
 
-#endif  // FOOTPRINT_EDITOR_CONTROL_H
+#endif // FOOTPRINT_EDITOR_CONTROL_H

@@ -43,8 +43,7 @@
 #include <constraints/constraint_builder.h>
 
 
-DIALOG_DIMENSION_PROPERTIES::DIALOG_DIMENSION_PROPERTIES( PCB_BASE_EDIT_FRAME* aParent,
-                                                          BOARD_ITEM* aItem ) :
+DIALOG_DIMENSION_PROPERTIES::DIALOG_DIMENSION_PROPERTIES( PCB_BASE_EDIT_FRAME* aParent, BOARD_ITEM* aItem ) :
         DIALOG_DIMENSION_PROPERTIES_BASE( aParent ),
         m_frame( aParent ),
         m_cbLayerActual( m_cbLayer ),
@@ -163,37 +162,36 @@ DIALOG_DIMENSION_PROPERTIES::DIALOG_DIMENSION_PROPERTIES( PCB_BASE_EDIT_FRAME* a
         m_cbTextOrientation->SetString( ii, wxString::Format( "%.1f", rot_list[ii] ) );
 
     m_choiceValueMode->Bind( wxEVT_CHOICE,
-            [&]( wxCommandEvent& evt [[maybe_unused]] )
-            {
-                // Driven mirrors geometry other modes hold user value
-                DIM_VALUE_MODE mode = selectedValueMode();
+                             [&]( wxCommandEvent& evt [[maybe_unused]] )
+                             {
+                                 // Driven mirrors geometry other modes hold user value
+                                 DIM_VALUE_MODE mode = selectedValueMode();
 
-                m_txtValue->Enable( mode != DIM_VALUE_MODE::DRIVEN );
+                                 m_txtValue->Enable( mode != DIM_VALUE_MODE::DRIVEN );
 
-                if( mode == DIM_VALUE_MODE::DRIVEN )
-                {
-                    m_txtValue->SetValue( m_dimension->GetValueText() );
-                }
-                else if( mode == DIM_VALUE_MODE::DRIVING )
-                {
-                    // Default to measured value if stale expression is not positive
-                    int lengthIU = 0;
+                                 if( mode == DIM_VALUE_MODE::DRIVEN )
+                                 {
+                                     m_txtValue->SetValue( m_dimension->GetValueText() );
+                                 }
+                                 else if( mode == DIM_VALUE_MODE::DRIVING )
+                                 {
+                                     // Default to measured value if stale expression is not positive
+                                     int lengthIU = 0;
 
-                    if( !parseDrivingLength( lengthIU ) )
-                        m_txtValue->SetValue( m_dimension->GetValueText() );
-                }
+                                     if( !parseDrivingLength( lengthIU ) )
+                                         m_txtValue->SetValue( m_dimension->GetValueText() );
+                                 }
 
-                updatePreviewText();
-            } );
+                                 updatePreviewText();
+                             } );
 
-    auto updateEventHandler =
-            [&]( wxCommandEvent& evt [[maybe_unused]] )
-            {
-                if( valueFieldTracksMeasurement() )
-                    m_txtValue->ChangeValue( m_dimension->GetValueText() );
+    auto updateEventHandler = [&]( wxCommandEvent& evt [[maybe_unused]] )
+    {
+        if( valueFieldTracksMeasurement() )
+            m_txtValue->ChangeValue( m_dimension->GetValueText() );
 
-                updatePreviewText();
-            };
+        updatePreviewText();
+    };
 
     // No need to use m_txtValueActual here since we don't have previewing for leaders
     m_txtValue->Bind( wxEVT_TEXT, updateEventHandler );
@@ -206,22 +204,22 @@ DIALOG_DIMENSION_PROPERTIES::DIALOG_DIMENSION_PROPERTIES( PCB_BASE_EDIT_FRAME* a
     m_cbSuppressZeroes->Bind( wxEVT_CHECKBOX, updateEventHandler );
 
     m_cbTextPositionMode->Bind( wxEVT_CHOICE,
-            [&]( wxCommandEvent& aEvt [[maybe_unused]] )
-            {
-                // manual mode
-                bool allowPositioning = ( m_cbTextPositionMode->GetSelection() == 2 );
+                                [&]( wxCommandEvent& aEvt [[maybe_unused]] )
+                                {
+                                    // manual mode
+                                    bool allowPositioning = ( m_cbTextPositionMode->GetSelection() == 2 );
 
-                m_txtTextPosX->Enable( allowPositioning );
-                m_txtTextPosY->Enable( allowPositioning );
-            } );
+                                    m_txtTextPosX->Enable( allowPositioning );
+                                    m_txtTextPosY->Enable( allowPositioning );
+                                } );
 
     m_txtTextWidth->Bind( wxEVT_TEXT, &DIALOG_DIMENSION_PROPERTIES::onTextSize, this );
 
     m_cbKeepAligned->Bind( wxEVT_CHECKBOX,
-            [&]( wxCommandEvent& aEvt [[maybe_unused]] )
-            {
-                m_cbTextOrientation->Enable( !m_cbKeepAligned->GetValue() );
-            } );
+                           [&]( wxCommandEvent& aEvt [[maybe_unused]] )
+                           {
+                               m_cbTextOrientation->Enable( !m_cbKeepAligned->GetValue() );
+                           } );
 
     SetupStandardButtons();
 
@@ -237,7 +235,7 @@ DIALOG_DIMENSION_PROPERTIES::~DIALOG_DIMENSION_PROPERTIES()
 
 bool DIALOG_DIMENSION_PROPERTIES::TransferDataToWindow()
 {
-    BOARD*  board = m_frame->GetBoard();
+    BOARD* board = m_frame->GetBoard();
 
     // Capture dimension units so Driving length round trips correctly
     m_valueFieldUnits = m_dimension->GetUnits();
@@ -250,16 +248,16 @@ bool DIALOG_DIMENSION_PROPERTIES::TransferDataToWindow()
 
     switch( m_dimension->GetUnitsMode() )
     {
-        case DIM_UNITS_MODE::INCH:      m_cbUnits->SetSelection( 0 ); break;
-        case DIM_UNITS_MODE::MILS:      m_cbUnits->SetSelection( 1 ); break;
-        case DIM_UNITS_MODE::MM:        m_cbUnits->SetSelection( 2 ); break;
-        case DIM_UNITS_MODE::AUTOMATIC: m_cbUnits->SetSelection( 3 ); break;
+    case DIM_UNITS_MODE::INCH: m_cbUnits->SetSelection( 0 ); break;
+    case DIM_UNITS_MODE::MILS: m_cbUnits->SetSelection( 1 ); break;
+    case DIM_UNITS_MODE::MM: m_cbUnits->SetSelection( 2 ); break;
+    case DIM_UNITS_MODE::AUTOMATIC: m_cbUnits->SetSelection( 3 ); break;
     }
 
-    switch ( m_dimension->GetArrowDirection() )
+    switch( m_dimension->GetArrowDirection() )
     {
-        case DIM_ARROW_DIRECTION::INWARD:  m_cbArrowDirection->SetSelection( 0 ); break;
-        case DIM_ARROW_DIRECTION::OUTWARD: m_cbArrowDirection->SetSelection( 1 ); break;
+    case DIM_ARROW_DIRECTION::INWARD: m_cbArrowDirection->SetSelection( 0 ); break;
+    case DIM_ARROW_DIRECTION::OUTWARD: m_cbArrowDirection->SetSelection( 1 ); break;
     }
 
     m_cbUnitsFormat->SetSelection( static_cast<int>( m_dimension->GetUnitsFormat() ) );
@@ -312,12 +310,12 @@ bool DIALOG_DIMENSION_PROPERTIES::TransferDataToWindow()
     m_bold->Check( m_dimension->IsBold() );
     m_italic->Check( m_dimension->IsItalic() );
 
-    switch ( m_dimension->GetHorizJustify() )
+    switch( m_dimension->GetHorizJustify() )
     {
-    case GR_TEXT_H_ALIGN_LEFT:          m_alignLeft->Check( true );   break;
-    case GR_TEXT_H_ALIGN_CENTER:        m_alignCenter->Check( true ); break;
-    case GR_TEXT_H_ALIGN_RIGHT:         m_alignRight->Check( true );  break;
-    case GR_TEXT_H_ALIGN_INDETERMINATE:                               break;
+    case GR_TEXT_H_ALIGN_LEFT: m_alignLeft->Check( true ); break;
+    case GR_TEXT_H_ALIGN_CENTER: m_alignCenter->Check( true ); break;
+    case GR_TEXT_H_ALIGN_RIGHT: m_alignRight->Check( true ); break;
+    case GR_TEXT_H_ALIGN_INDETERMINATE: break;
     }
 
     m_mirrored->Check( m_dimension->IsMirrored() );
@@ -339,8 +337,7 @@ bool DIALOG_DIMENSION_PROPERTIES::TransferDataToWindow()
         std::optional<double> value = lengthConstraint ? lengthConstraint->GetValue() : std::nullopt;
 
         if( value )
-            m_txtValueActual->SetValue( EDA_UNIT_UTILS::UI::StringFromValue( pcbIUScale,
-                                                                            m_valueFieldUnits, *value ) );
+            m_txtValueActual->SetValue( EDA_UNIT_UTILS::UI::StringFromValue( pcbIUScale, m_valueFieldUnits, *value ) );
         else
             m_txtValueActual->SetValue( m_dimension->GetValueText() );
     }
@@ -373,8 +370,8 @@ bool DIALOG_DIMENSION_PROPERTIES::TransferDataFromWindow()
 
         if( !parseDrivingLength( lengthIU ) )
         {
-            wxMessageBox( _( "Enter a positive length for a driving dimension." ),
-                          _( "Invalid Value" ), wxOK | wxICON_ERROR, this );
+            wxMessageBox( _( "Enter a positive length for a driving dimension." ), _( "Invalid Value" ),
+                          wxOK | wxICON_ERROR, this );
             return false;
         }
     }
@@ -417,11 +414,9 @@ bool DIALOG_DIMENSION_PROPERTIES::hasValueModeChoice() const
     {
     case PCB_DIM_ALIGNED_T:
     case PCB_DIM_ORTHOGONAL_T:
-    case PCB_DIM_RADIAL_T:
-        return true;
+    case PCB_DIM_RADIAL_T: return true;
 
-    default:
-        return false;
+    default: return false;
     }
 }
 
@@ -462,18 +457,14 @@ void DIALOG_DIMENSION_PROPERTIES::setValueModeSelection( DIM_VALUE_MODE aMode )
 
     switch( aMode )
     {
-    case DIM_VALUE_MODE::DRIVEN:
-        selection = 0;
-        break;
+    case DIM_VALUE_MODE::DRIVEN: selection = 0; break;
 
     case DIM_VALUE_MODE::DRIVING:
         // Driving may not be offered (endpoints not both bound); fall back to Driven.
         selection = m_valueModeHasDriving ? 1 : 0;
         break;
 
-    case DIM_VALUE_MODE::ARBITRARY:
-        selection = m_valueModeHasDriving ? 2 : 1;
-        break;
+    case DIM_VALUE_MODE::ARBITRARY: selection = m_valueModeHasDriving ? 2 : 1; break;
     }
 
     m_choiceValueMode->SetSelection( selection );
@@ -507,18 +498,27 @@ PCB_CONSTRAINT* DIALOG_DIMENSION_PROPERTIES::stageValueModeConstraint( BOARD_COM
     }
 
     // Override text already written by updateDimensionFromDialog skip here
-    return SetDimensionValueMode( m_frame->GetBoard(), m_dimension, mode, length, std::nullopt,
-                                  [&]( BOARD_ITEM* aItem ) { aCommit.Modify( aItem ); },
-                                  [&]( BOARD_ITEM* aItem ) { aCommit.Add( aItem ); },
-                                  [&]( BOARD_ITEM* aItem ) { aCommit.Remove( aItem ); } );
+    return SetDimensionValueMode(
+            m_frame->GetBoard(), m_dimension, mode, length, std::nullopt,
+            [&]( BOARD_ITEM* aItem )
+            {
+                aCommit.Modify( aItem );
+            },
+            [&]( BOARD_ITEM* aItem )
+            {
+                aCommit.Add( aItem );
+            },
+            [&]( BOARD_ITEM* aItem )
+            {
+                aCommit.Remove( aItem );
+            } );
 }
 
 
 bool DIALOG_DIMENSION_PROPERTIES::parseDrivingLength( int& aLengthIU ) const
 {
     // Parse using the field displayed units stale text parses to zero caught by positive check
-    double iu = EDA_UNIT_UTILS::UI::DoubleValueFromString( pcbIUScale, m_valueFieldUnits,
-                                                           m_txtValue->GetValue() );
+    double iu = EDA_UNIT_UTILS::UI::DoubleValueFromString( pcbIUScale, m_valueFieldUnits, m_txtValue->GetValue() );
 
     if( !( iu > 0.0 ) )
         return false;
@@ -547,7 +547,7 @@ void DIALOG_DIMENSION_PROPERTIES::resolveDrivingConstraint( PCB_CONSTRAINT* aCon
 }
 
 
-void DIALOG_DIMENSION_PROPERTIES::onFontSelected( wxCommandEvent & aEvent )
+void DIALOG_DIMENSION_PROPERTIES::onFontSelected( wxCommandEvent& aEvent )
 {
     bool stroke = KIFONT::FONT::IsStroke( aEvent.GetString() );
 
@@ -622,16 +622,17 @@ void DIALOG_DIMENSION_PROPERTIES::updateDimensionFromDialog( PCB_DIMENSION_BASE*
     aTarget->SetSuffix( board->ConvertCrossReferencesToKIIDs( m_txtSuffix->GetValue() ) );
     aTarget->SetLayer( m_cbLayerActual->GetLayerIDSelection() );
 
-    switch ( m_cbArrowDirection->GetSelection() ) {
-        case 0: aTarget->SetArrowDirection( DIM_ARROW_DIRECTION::INWARD );  break;
-        case 1: aTarget->SetArrowDirection( DIM_ARROW_DIRECTION::OUTWARD ); break;
+    switch( m_cbArrowDirection->GetSelection() )
+    {
+    case 0: aTarget->SetArrowDirection( DIM_ARROW_DIRECTION::INWARD ); break;
+    case 1: aTarget->SetArrowDirection( DIM_ARROW_DIRECTION::OUTWARD ); break;
     }
 
     switch( m_cbUnits->GetSelection() )
     {
-    case 0: aTarget->SetUnitsMode( DIM_UNITS_MODE::INCH );      break;
-    case 1: aTarget->SetUnitsMode( DIM_UNITS_MODE::MILS );      break;
-    case 2: aTarget->SetUnitsMode( DIM_UNITS_MODE::MM );        break;
+    case 0: aTarget->SetUnitsMode( DIM_UNITS_MODE::INCH ); break;
+    case 1: aTarget->SetUnitsMode( DIM_UNITS_MODE::MILS ); break;
+    case 2: aTarget->SetUnitsMode( DIM_UNITS_MODE::MM ); break;
     case 3: aTarget->SetUnitsMode( DIM_UNITS_MODE::AUTOMATIC ); break;
     }
 
@@ -683,7 +684,7 @@ void DIALOG_DIMENSION_PROPERTIES::updateDimensionFromDialog( PCB_DIMENSION_BASE*
         aligned->SetExtensionHeight( m_extensionOvershoot.GetValue() );
 
     if( PCB_DIM_LEADER* leader = dynamic_cast<PCB_DIM_LEADER*>( aTarget ) )
-        leader->SetTextBorder( static_cast<DIM_TEXT_BORDER>( m_cbTextFrame->GetSelection()));
+        leader->SetTextBorder( static_cast<DIM_TEXT_BORDER>( m_cbTextFrame->GetSelection() ) );
 
     aTarget->Update();
 }

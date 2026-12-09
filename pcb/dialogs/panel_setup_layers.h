@@ -36,17 +36,22 @@ class PANEL_SETUP_BOARD_STACKUP;
  */
 struct PANEL_SETUP_LAYERS_CTLs
 {
-    PANEL_SETUP_LAYERS_CTLs() : name( nullptr ), checkbox( nullptr ), choice( nullptr ) {}
+    PANEL_SETUP_LAYERS_CTLs() :
+            name( nullptr ),
+            checkbox( nullptr ),
+            choice( nullptr )
+    {
+    }
     PANEL_SETUP_LAYERS_CTLs( wxTextCtrl* aName, wxCheckBox* aCheckBox, wxControl* aChoiceOrDesc )
     {
-        name     = aName;
+        name = aName;
         checkbox = aCheckBox;
-        choice   = aChoiceOrDesc;
+        choice = aChoiceOrDesc;
     }
 
-    wxTextCtrl*      name;
-    wxCheckBox*     checkbox;
-    wxControl*      choice;
+    wxTextCtrl* name;
+    wxCheckBox* checkbox;
+    wxControl*  choice;
 };
 
 
@@ -80,10 +85,7 @@ public:
      */
     void SyncCopperLayers( int aNumCopperLayers );
 
-    void SetPhysicalStackupPanel( PANEL_SETUP_BOARD_STACKUP* aPanel )
-    {
-        m_physicalStackup = aPanel;
-    }
+    void SetPhysicalStackupPanel( PANEL_SETUP_BOARD_STACKUP* aPanel ) { m_physicalStackup = aPanel; }
 
     bool IsInitialized() const { return m_initialized; }
 
@@ -97,8 +99,8 @@ private:
     void showLayerTypes();
     bool transferDataFromWindow();
 
-    bool TransferDataToWindow() override;
-    bool TransferDataFromWindow() override;
+    bool         TransferDataToWindow() override;
+    bool         TransferDataFromWindow() override;
     virtual void addUserDefinedLayer( wxCommandEvent& aEvent ) override;
 
     bool testLayerNames();
@@ -116,7 +118,7 @@ private:
 
     wxTextCtrl* getName( PCB_LAYER_ID aLayer );
     wxCheckBox* getCheckBox( PCB_LAYER_ID aLayer );
-    wxChoice* getChoice( PCB_LAYER_ID aLayer );
+    wxChoice*   getChoice( PCB_LAYER_ID aLayer );
 
     void initialize_front_tech_layers();
     void initialize_layers_controls();
@@ -208,7 +210,4 @@ private:
 };
 
 
-
 #endif //PANEL_SETUP_LAYERS_H
-
-

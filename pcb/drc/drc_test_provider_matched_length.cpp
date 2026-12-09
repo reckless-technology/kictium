@@ -51,9 +51,10 @@
 class DRC_TEST_PROVIDER_MATCHED_LENGTH : public DRC_TEST_PROVIDER
 {
 public:
-    DRC_TEST_PROVIDER_MATCHED_LENGTH () :
-        m_board( nullptr )
-    {}
+    DRC_TEST_PROVIDER_MATCHED_LENGTH() :
+            m_board( nullptr )
+    {
+    }
 
     virtual ~DRC_TEST_PROVIDER_MATCHED_LENGTH() = default;
 
@@ -62,22 +63,16 @@ public:
     virtual const wxString GetName() const override { return wxT( "length" ); };
 
 private:
-
     bool runInternal( bool aDelayReportMode = false );
 
     using CONNECTION = DRC_LENGTH_REPORT::ENTRY;
 
-    void checkLengths( const DRC_CONSTRAINT& aConstraint,
-                       const std::vector<CONNECTION>& aMatchedConnections );
-    void checkSkews( const DRC_CONSTRAINT& aConstraint,
-                     const std::vector<CONNECTION>& aMatchedConnections );
-    void checkViaCounts( const DRC_CONSTRAINT& aConstraint,
-                         const std::vector<CONNECTION>& aMatchedConnections );
-    void checkStubLengths( const DRC_CONSTRAINT& aConstraint,
-                           DRC_RULE* aRule,
+    void checkLengths( const DRC_CONSTRAINT& aConstraint, const std::vector<CONNECTION>& aMatchedConnections );
+    void checkSkews( const DRC_CONSTRAINT& aConstraint, const std::vector<CONNECTION>& aMatchedConnections );
+    void checkViaCounts( const DRC_CONSTRAINT& aConstraint, const std::vector<CONNECTION>& aMatchedConnections );
+    void checkStubLengths( const DRC_CONSTRAINT& aConstraint, DRC_RULE* aRule,
                            const std::vector<CONNECTION>& aMatchedConnections );
-    void checkReturnPath( const DRC_CONSTRAINT& aConstraint,
-                          DRC_RULE* aRule,
+    void checkReturnPath( const DRC_CONSTRAINT& aConstraint, DRC_RULE* aRule,
                           const std::map<wxString, CONNECTION>& aChainAgg );
 
     // Lazily-built shared topology view of a named chain, built from every
@@ -93,13 +88,13 @@ private:
     SHAPE_POLY_SET* zoneUnionFor( PCB_LAYER_ID aRefLayer, const wxString& aRefNet );
 
 private:
-    BOARD*                                                  m_board;
-    DRC_LENGTH_REPORT                                       m_report;
-    std::map<wxString, std::shared_ptr<CHAIN_TOPOLOGY>>     m_chainTopoCache;
+    BOARD*                                                      m_board;
+    DRC_LENGTH_REPORT                                           m_report;
+    std::map<wxString, std::shared_ptr<CHAIN_TOPOLOGY>>         m_chainTopoCache;
     std::map<std::pair<PCB_LAYER_ID, wxString>, SHAPE_POLY_SET> m_refUnionCache;
 };
 
-void DRC_TEST_PROVIDER_MATCHED_LENGTH::checkLengths( const DRC_CONSTRAINT& aConstraint,
+void DRC_TEST_PROVIDER_MATCHED_LENGTH::checkLengths( const DRC_CONSTRAINT&          aConstraint,
                                                      const std::vector<CONNECTION>& aMatchedConnections )
 {
     for( const DRC_LENGTH_REPORT::ENTRY& ent : aMatchedConnections )
@@ -147,24 +142,18 @@ void DRC_TEST_PROVIDER_MATCHED_LENGTH::checkLengths( const DRC_CONSTRAINT& aCons
 
             if( minViolation )
             {
-                drcItem->SetErrorDetail( formatMsg( _( "(%s min length %s; actual %s)" ),
-                                                    aConstraint.GetName(),
-                                                    minLen,
-                                                    aConstraint.GetOption( DRC_CONSTRAINT::OPTIONS::TIME_DOMAIN )
-                                                            ? ent.totalDelay
-                                                            : ent.total,
-                                                    dataType ) );
+                drcItem->SetErrorDetail( formatMsg(
+                        _( "(%s min length %s; actual %s)" ), aConstraint.GetName(), minLen,
+                        aConstraint.GetOption( DRC_CONSTRAINT::OPTIONS::TIME_DOMAIN ) ? ent.totalDelay : ent.total,
+                        dataType ) );
                 drcItem->SetMeasurement( DRC_MEASUREMENT( minLen, actualLength, dataType ) );
             }
             else if( maxViolation )
             {
-                drcItem->SetErrorDetail( formatMsg( _( "(%s max length %s; actual %s)" ),
-                                                    aConstraint.GetName(),
-                                                    maxLen,
-                                                    aConstraint.GetOption( DRC_CONSTRAINT::OPTIONS::TIME_DOMAIN )
-                                                            ? ent.totalDelay
-                                                            : ent.total,
-                                                    dataType ) );
+                drcItem->SetErrorDetail( formatMsg(
+                        _( "(%s max length %s; actual %s)" ), aConstraint.GetName(), maxLen,
+                        aConstraint.GetOption( DRC_CONSTRAINT::OPTIONS::TIME_DOMAIN ) ? ent.totalDelay : ent.total,
+                        dataType ) );
                 drcItem->SetMeasurement( DRC_MEASUREMENT( maxLen, actualLength, dataType ) );
             }
 
@@ -178,7 +167,7 @@ void DRC_TEST_PROVIDER_MATCHED_LENGTH::checkLengths( const DRC_CONSTRAINT& aCons
     }
 }
 
-void DRC_TEST_PROVIDER_MATCHED_LENGTH::checkSkews( const DRC_CONSTRAINT& aConstraint,
+void DRC_TEST_PROVIDER_MATCHED_LENGTH::checkSkews( const DRC_CONSTRAINT&          aConstraint,
                                                    const std::vector<CONNECTION>& aMatchedConnections )
 {
     auto checkSkewsImpl = [this, &aConstraint]( const std::vector<CONNECTION>& connections )
@@ -219,8 +208,7 @@ void DRC_TEST_PROVIDER_MATCHED_LENGTH::checkSkews( const DRC_CONSTRAINT& aConstr
 
         for( const DRC_LENGTH_REPORT::ENTRY& ent : connections )
         {
-            int skew = isTimeDomain ? KiROUND( ent.totalDelay - maxLength )
-                                    : KiROUND( ent.total - maxLength );
+            int skew = isTimeDomain ? KiROUND( ent.totalDelay - maxLength ) : KiROUND( ent.total - maxLength );
 
             bool fail_min = false;
             bool fail_max = false;
@@ -244,8 +232,7 @@ void DRC_TEST_PROVIDER_MATCHED_LENGTH::checkSkews( const DRC_CONSTRAINT& aConstr
                                 aConstraint.GetName(),
                                 MessageTextFromValue( aConstraint.GetValue().Min(), true, dataType ),
                                 MessageTextFromValue( skew, true, dataType ),
-                                MessageTextFromValue( maxLength, true, dataType ),
-                                maxNetname,
+                                MessageTextFromValue( maxLength, true, dataType ), maxNetname,
                                 MessageTextFromValue( reportTotal, true, dataType ) );
                 }
                 else
@@ -254,8 +241,7 @@ void DRC_TEST_PROVIDER_MATCHED_LENGTH::checkSkews( const DRC_CONSTRAINT& aConstr
                                 aConstraint.GetName(),
                                 MessageTextFromValue( aConstraint.GetValue().Max(), true, dataType ),
                                 MessageTextFromValue( skew, true, dataType ),
-                                MessageTextFromValue( maxLength, true, dataType ),
-                                maxNetname,
+                                MessageTextFromValue( maxLength, true, dataType ), maxNetname,
                                 MessageTextFromValue( reportTotal, true, dataType ) );
                 }
 
@@ -310,7 +296,7 @@ void DRC_TEST_PROVIDER_MATCHED_LENGTH::checkSkews( const DRC_CONSTRAINT& aConstr
 }
 
 
-void DRC_TEST_PROVIDER_MATCHED_LENGTH::checkViaCounts( const DRC_CONSTRAINT& aConstraint,
+void DRC_TEST_PROVIDER_MATCHED_LENGTH::checkViaCounts( const DRC_CONSTRAINT&          aConstraint,
                                                        const std::vector<CONNECTION>& aMatchedConnections )
 {
     for( const auto& ent : aMatchedConnections )
@@ -320,20 +306,16 @@ void DRC_TEST_PROVIDER_MATCHED_LENGTH::checkViaCounts( const DRC_CONSTRAINT& aCo
         if( aConstraint.GetValue().HasMax() && ent.viaCount > aConstraint.GetValue().Max() )
         {
             drcItem = DRC_ITEM::Create( DRCE_VIA_COUNT_OUT_OF_RANGE );
-            wxString msg = wxString::Format( _( "(%s max count %d; actual %d)" ),
-                                             aConstraint.GetName(),
-                                             aConstraint.GetValue().Max(),
-                                             ent.viaCount );
+            wxString msg = wxString::Format( _( "(%s max count %d; actual %d)" ), aConstraint.GetName(),
+                                             aConstraint.GetValue().Max(), ent.viaCount );
 
             drcItem->SetErrorMessage( _( "Too many vias on a connection" ) + wxS( " " ) + msg );
         }
         else if( aConstraint.GetValue().HasMin() && ent.viaCount < aConstraint.GetValue().Min() )
         {
             drcItem = DRC_ITEM::Create( DRCE_VIA_COUNT_OUT_OF_RANGE );
-            wxString msg = wxString::Format( _( "(%s min count %d; actual %d)" ),
-                                             aConstraint.GetName(),
-                                             aConstraint.GetValue().Min(),
-                                             ent.viaCount );
+            wxString msg = wxString::Format( _( "(%s min count %d; actual %d)" ), aConstraint.GetName(),
+                                             aConstraint.GetValue().Min(), ent.viaCount );
 
             drcItem->SetErrorMessage( _( "Too few vias on a connection" ) + wxS( " " ) + msg );
         }
@@ -371,7 +353,7 @@ bool DRC_TEST_PROVIDER_MATCHED_LENGTH::runInternal( bool aDelayReportMode )
     }
 
     LSET boardCopperLayers = LSET::AllCuMask( m_board->GetCopperLayerCount() );
-    std::map<DRC_RULE*, std::set<BOARD_CONNECTED_ITEM*> > itemSets;
+    std::map<DRC_RULE*, std::set<BOARD_CONNECTED_ITEM*>> itemSets;
 
     std::shared_ptr<FROM_TO_CACHE> ftCache = m_board->GetConnectivity()->GetFromToCache();
 
@@ -382,43 +364,43 @@ bool DRC_TEST_PROVIDER_MATCHED_LENGTH::runInternal( bool aDelayReportMode )
     size_t       ii = 0;
 
     forEachGeometryItem( { PCB_TRACE_T, PCB_ARC_T, PCB_VIA_T, PCB_PAD_T }, boardCopperLayers,
-            [&]( BOARD_ITEM *item [[maybe_unused]] ) -> bool
-            {
-                count++;
-                return true;
-            } );
+                         [&]( BOARD_ITEM* item [[maybe_unused]] ) -> bool
+                         {
+                             count++;
+                             return true;
+                         } );
 
     forEachGeometryItem( { PCB_TRACE_T, PCB_ARC_T, PCB_VIA_T, PCB_PAD_T }, boardCopperLayers,
-            [&]( BOARD_ITEM *item ) -> bool
-            {
-                if( !reportProgress( ii++, count, progressDelta ) )
-                    return false;
+                         [&]( BOARD_ITEM* item ) -> bool
+                         {
+                             if( !reportProgress( ii++, count, progressDelta ) )
+                                 return false;
 
-                for( DRC_CONSTRAINT_T jj : { LENGTH_CONSTRAINT, NET_CHAIN_LENGTH_CONSTRAINT,
-                                             NET_CHAIN_STUB_LENGTH_CONSTRAINT,
-                                             NET_CHAIN_RETURN_PATH_CONSTRAINT,
-                                             SKEW_CONSTRAINT, VIA_COUNT_CONSTRAINT } )
-                {
-                    DRC_CONSTRAINT constraint = m_drcEngine->EvalRules( jj, item, nullptr, item->GetLayer() );
+                             for( DRC_CONSTRAINT_T jj :
+                                  { LENGTH_CONSTRAINT, NET_CHAIN_LENGTH_CONSTRAINT, NET_CHAIN_STUB_LENGTH_CONSTRAINT,
+                                    NET_CHAIN_RETURN_PATH_CONSTRAINT, SKEW_CONSTRAINT, VIA_COUNT_CONSTRAINT } )
+                             {
+                                 DRC_CONSTRAINT constraint =
+                                         m_drcEngine->EvalRules( jj, item, nullptr, item->GetLayer() );
 
-                    if( constraint.IsNull() )
-                        continue;
+                                 if( constraint.IsNull() )
+                                     continue;
 
-                    BOARD_CONNECTED_ITEM* citem = static_cast<BOARD_CONNECTED_ITEM*>( item );
+                                 BOARD_CONNECTED_ITEM* citem = static_cast<BOARD_CONNECTED_ITEM*>( item );
 
-                    itemSets[ constraint.GetParentRule() ].insert( citem );
-                }
+                                 itemSets[constraint.GetParentRule()].insert( citem );
+                             }
 
-                return true;
-            } );
+                             return true;
+                         } );
 
     LENGTH_DELAY_CALCULATION* calc = m_board->GetLengthCalculation();
 
-    std::map< DRC_RULE*, std::vector<CONNECTION> > matches;
+    std::map<DRC_RULE*, std::vector<CONNECTION>> matches;
 
     for( const auto& [rule, ruleItems] : itemSets )
     {
-        std::map<int, std::set<BOARD_CONNECTED_ITEM*> > netMap;
+        std::map<int, std::set<BOARD_CONNECTED_ITEM*>> netMap;
 
         for( BOARD_CONNECTED_ITEM* item : ruleItems )
             netMap[item->GetNetCode()].insert( item );
@@ -490,61 +472,55 @@ bool DRC_TEST_PROVIDER_MATCHED_LENGTH::runInternal( bool aDelayReportMode )
         ii = 0;
         count = matches.size();
 
-        for( std::pair< DRC_RULE* const, std::vector<CONNECTION> > it : matches )
+        for( std::pair<DRC_RULE* const, std::vector<CONNECTION>> it : matches )
         {
-            DRC_RULE *rule = it.first;
-            auto& matchedConnections = it.second;
+            DRC_RULE* rule = it.first;
+            auto&     matchedConnections = it.second;
 
             if( !reportProgress( ii++, count, progressDelta ) )
                 return false;
 
             std::sort( matchedConnections.begin(), matchedConnections.end(),
-                       [] ( const CONNECTION&a, const CONNECTION&b ) -> int
+                       []( const CONNECTION& a, const CONNECTION& b ) -> int
                        {
                            return a.netname < b.netname;
                        } );
 
             if( getLogReporter() )
             {
-                REPORT_AUX( wxString::Format( wxT( "Length-constrained traces for rule '%s':" ),
-                                              it.first->m_Name ) );
+                REPORT_AUX( wxString::Format( wxT( "Length-constrained traces for rule '%s':" ), it.first->m_Name ) );
 
                 for( const DRC_LENGTH_REPORT::ENTRY& ent : matchedConnections )
                 {
                     REPORT_AUX( wxString::Format( wxT( " - net: %s, from: %s, to: %s, %d matching items, "
                                                        "total: %s (tracks: %s, vias: %s, pad-to-die: %s), "
                                                        "vias: %d" ),
-                                                  ent.netname,
-                                                  ent.from, ent.to,
-                                                  static_cast<int>( ent.items.size() ),
+                                                  ent.netname, ent.from, ent.to, static_cast<int>( ent.items.size() ),
                                                   MessageTextFromValue( ent.total ),
                                                   MessageTextFromValue( ent.totalRoute ),
                                                   MessageTextFromValue( ent.totalVia ),
-                                                  MessageTextFromValue( ent.totalPadToDie ),
-                                                  ent.viaCount ) );
+                                                  MessageTextFromValue( ent.totalPadToDie ), ent.viaCount ) );
                 }
             }
 
             // Check both net-level and net-chain-level length constraints
             std::optional<DRC_CONSTRAINT> lengthConstraint = rule->FindConstraint( LENGTH_CONSTRAINT );
-            std::optional<DRC_CONSTRAINT> netChainLengthConstraint = rule->FindConstraint( NET_CHAIN_LENGTH_CONSTRAINT );
+            std::optional<DRC_CONSTRAINT> netChainLengthConstraint =
+                    rule->FindConstraint( NET_CHAIN_LENGTH_CONSTRAINT );
 
             // Build per-chain aggregates (kept for the length report).  The
             // shared CHAIN_TOPOLOGY is fetched lazily from the provider's
             // cache so two rules constraining the same chain don't rebuild
             // the graph.
-            std::map<wxString, CONNECTION>      chainAgg;
-            std::optional<DRC_CONSTRAINT>       stubConstraint =
-                    rule->FindConstraint( NET_CHAIN_STUB_LENGTH_CONSTRAINT );
-            std::optional<DRC_CONSTRAINT>       returnPathConstraint =
+            std::map<wxString, CONNECTION> chainAgg;
+            std::optional<DRC_CONSTRAINT>  stubConstraint = rule->FindConstraint( NET_CHAIN_STUB_LENGTH_CONSTRAINT );
+            std::optional<DRC_CONSTRAINT>  returnPathConstraint =
                     rule->FindConstraint( NET_CHAIN_RETURN_PATH_CONSTRAINT );
 
             const bool needsChainAgg =
-                    ( netChainLengthConstraint
-                      && netChainLengthConstraint->GetSeverity() != RPT_SEVERITY_IGNORE )
-                 || ( stubConstraint && stubConstraint->GetSeverity() != RPT_SEVERITY_IGNORE )
-                 || ( returnPathConstraint
-                      && returnPathConstraint->GetSeverity() != RPT_SEVERITY_IGNORE );
+                    ( netChainLengthConstraint && netChainLengthConstraint->GetSeverity() != RPT_SEVERITY_IGNORE )
+                    || ( stubConstraint && stubConstraint->GetSeverity() != RPT_SEVERITY_IGNORE )
+                    || ( returnPathConstraint && returnPathConstraint->GetSeverity() != RPT_SEVERITY_IGNORE );
 
             if( needsChainAgg )
             {
@@ -590,7 +566,7 @@ bool DRC_TEST_PROVIDER_MATCHED_LENGTH::runInternal( bool aDelayReportMode )
 
                 for( auto& [chainName, agg] : chainAgg )
                 {
-                    CONNECTION constraintInput = agg;
+                    CONNECTION                      constraintInput = agg;
                     std::shared_ptr<CHAIN_TOPOLOGY> topo = chainTopologyFor( chainName );
 
                     if( topo && topo->IsValid() )
@@ -638,8 +614,7 @@ bool DRC_TEST_PROVIDER_MATCHED_LENGTH::runInternal( bool aDelayReportMode )
             if( viaCountConstraint && viaCountConstraint->GetSeverity() != RPT_SEVERITY_IGNORE )
                 checkViaCounts( *viaCountConstraint, matchedConnections );
 
-            if( returnPathConstraint
-                && returnPathConstraint->GetSeverity() != RPT_SEVERITY_IGNORE
+            if( returnPathConstraint && returnPathConstraint->GetSeverity() != RPT_SEVERITY_IGNORE
                 && !returnPathConstraint->m_ReferenceLayer.IsEmpty() )
             {
                 checkReturnPath( *returnPathConstraint, rule, chainAgg );
@@ -654,8 +629,7 @@ bool DRC_TEST_PROVIDER_MATCHED_LENGTH::runInternal( bool aDelayReportMode )
 }
 
 
-std::shared_ptr<CHAIN_TOPOLOGY>
-DRC_TEST_PROVIDER_MATCHED_LENGTH::chainTopologyFor( const wxString& aChain )
+std::shared_ptr<CHAIN_TOPOLOGY> DRC_TEST_PROVIDER_MATCHED_LENGTH::chainTopologyFor( const wxString& aChain )
 {
     auto it = m_chainTopoCache.find( aChain );
 
@@ -685,8 +659,7 @@ DRC_TEST_PROVIDER_MATCHED_LENGTH::chainTopologyFor( const wxString& aChain )
 }
 
 
-SHAPE_POLY_SET*
-DRC_TEST_PROVIDER_MATCHED_LENGTH::zoneUnionFor( PCB_LAYER_ID aRefLayer, const wxString& aRefNet )
+SHAPE_POLY_SET* DRC_TEST_PROVIDER_MATCHED_LENGTH::zoneUnionFor( PCB_LAYER_ID aRefLayer, const wxString& aRefNet )
 {
     auto key = std::make_pair( aRefLayer, aRefNet );
     auto it = m_refUnionCache.find( key );
@@ -736,19 +709,17 @@ DRC_TEST_PROVIDER_MATCHED_LENGTH::zoneUnionFor( PCB_LAYER_ID aRefLayer, const wx
 void DRC_TEST_PROVIDER_MATCHED_LENGTH::checkStubLengths( const DRC_CONSTRAINT& aConstraint, DRC_RULE* aRule,
                                                          const std::vector<CONNECTION>& aMatchedConnections )
 {
-    const bool isTimeDomain = aConstraint.GetOption( DRC_CONSTRAINT::OPTIONS::TIME_DOMAIN );
-    const EDA_DATA_TYPE dataType = isTimeDomain ? EDA_DATA_TYPE::TIME : EDA_DATA_TYPE::DISTANCE;
+    const bool            isTimeDomain = aConstraint.GetOption( DRC_CONSTRAINT::OPTIONS::TIME_DOMAIN );
+    const EDA_DATA_TYPE   dataType = isTimeDomain ? EDA_DATA_TYPE::TIME : EDA_DATA_TYPE::DISTANCE;
     const MINOPTMAX<int>& range = aConstraint.GetValue();
 
     if( !range.HasMax() && !range.HasMin() )
         return;
 
-    auto outOfRange =
-            [&]( double aMeasured )
-            {
-                return ( range.HasMax() && aMeasured > range.Max() )
-                    || ( range.HasMin() && aMeasured < range.Min() );
-            };
+    auto outOfRange = [&]( double aMeasured )
+    {
+        return ( range.HasMax() && aMeasured > range.Max() ) || ( range.HasMin() && aMeasured < range.Min() );
+    };
 
     // Collect the distinct chains touched by the rule's matched items, then
     // dispatch each chain through the topology if it's valid, falling back
@@ -781,8 +752,7 @@ void DRC_TEST_PROVIDER_MATCHED_LENGTH::checkStubLengths( const DRC_CONSTRAINT& a
 
             std::shared_ptr<DRC_ITEM> item = DRC_ITEM::Create( DRCE_NET_CHAIN_STUB_TOO_LONG );
             item->SetErrorMessage( wxString::Format( _( "Stub length (%s) out of range for net chain '%s'." ),
-                                                     MessageTextFromValue( measured, true, dataType ),
-                                                     chainName ) );
+                                                     MessageTextFromValue( measured, true, dataType ), chainName ) );
             item->SetViolatingRule( aRule );
 
             for( BOARD_CONNECTED_ITEM* it : stub.items )
@@ -806,16 +776,13 @@ void DRC_TEST_PROVIDER_MATCHED_LENGTH::checkStubLengths( const DRC_CONSTRAINT& a
             continue;
 
         const bool onTrunk =
-                ( netInfo->GetTerminalPad( 0 )
-                  && netInfo->GetTerminalPad( 0 )->GetNetCode() == conn.netcode )
-             || ( netInfo->GetTerminalPad( 1 )
-                  && netInfo->GetTerminalPad( 1 )->GetNetCode() == conn.netcode );
+                ( netInfo->GetTerminalPad( 0 ) && netInfo->GetTerminalPad( 0 )->GetNetCode() == conn.netcode )
+                || ( netInfo->GetTerminalPad( 1 ) && netInfo->GetTerminalPad( 1 )->GetNetCode() == conn.netcode );
 
         if( onTrunk )
             continue;
 
-        const double measured = isTimeDomain ? conn.totalDelay
-                                             : static_cast<double>( conn.total );
+        const double measured = isTimeDomain ? conn.totalDelay : static_cast<double>( conn.total );
 
         if( !outOfRange( measured ) )
             continue;
@@ -823,8 +790,7 @@ void DRC_TEST_PROVIDER_MATCHED_LENGTH::checkStubLengths( const DRC_CONSTRAINT& a
         std::shared_ptr<DRC_ITEM> item = DRC_ITEM::Create( DRCE_NET_CHAIN_STUB_TOO_LONG );
         item->SetErrorMessage( wxString::Format( _( "Stub length (%s) out of range for net chain '%s' on net '%s'." ),
                                                  MessageTextFromValue( measured, true, dataType ),
-                                                 netInfo->GetNetChain(),
-                                                 netInfo->GetNetname() ) );
+                                                 netInfo->GetNetChain(), netInfo->GetNetname() ) );
         item->SetViolatingRule( aRule );
 
         for( BOARD_CONNECTED_ITEM* connItem : conn.items )
@@ -855,8 +821,8 @@ void DRC_TEST_PROVIDER_MATCHED_LENGTH::checkReturnPath( const DRC_CONSTRAINT& aC
     if( refLayer == UNDEFINED_LAYER )
         return;
 
-    SHAPE_POLY_SET&  refUnion = *zoneUnionFor( refLayer, refNetPattern );
-    const BOX2I      refBbox = refUnion.OutlineCount() ? refUnion.BBox() : BOX2I();
+    SHAPE_POLY_SET& refUnion = *zoneUnionFor( refLayer, refNetPattern );
+    const BOX2I     refBbox = refUnion.OutlineCount() ? refUnion.BBox() : BOX2I();
 
     struct FlaggedRegion
     {
@@ -865,22 +831,21 @@ void DRC_TEST_PROVIDER_MATCHED_LENGTH::checkReturnPath( const DRC_CONSTRAINT& aC
         PCB_LAYER_ID                       layer = UNDEFINED_LAYER;
     };
 
-    auto flagItem =
-            [&]( BOARD_CONNECTED_ITEM* aItem, std::vector<FlaggedRegion>& aFlagged, SHAPE_POLY_SET&& aRegion )
-            {
-                for( int o = 0; o < aRegion.OutlineCount(); ++o )
-                {
-                    FlaggedRegion fr;
-                    fr.poly.AddOutline( aRegion.Outline( o ) );
+    auto flagItem = [&]( BOARD_CONNECTED_ITEM* aItem, std::vector<FlaggedRegion>& aFlagged, SHAPE_POLY_SET&& aRegion )
+    {
+        for( int o = 0; o < aRegion.OutlineCount(); ++o )
+        {
+            FlaggedRegion fr;
+            fr.poly.AddOutline( aRegion.Outline( o ) );
 
-                    for( int h = 0; h < aRegion.HoleCount( o ); ++h )
-                        fr.poly.AddHole( aRegion.Hole( o, h ) );
+            for( int h = 0; h < aRegion.HoleCount( o ); ++h )
+                fr.poly.AddHole( aRegion.Hole( o, h ) );
 
-                    fr.items.push_back( aItem );
-                    fr.layer = aItem->GetLayer();
-                    aFlagged.push_back( std::move( fr ) );
-                }
-            };
+            fr.items.push_back( aItem );
+            fr.layer = aItem->GetLayer();
+            aFlagged.push_back( std::move( fr ) );
+        }
+    };
 
     for( const auto& [chainName, agg] : aChainAgg )
     {
@@ -928,17 +893,16 @@ void DRC_TEST_PROVIDER_MATCHED_LENGTH::checkReturnPath( const DRC_CONSTRAINT& aC
         std::vector<int> parent( flagged.size() );
         std::iota( parent.begin(), parent.end(), 0 );
 
-        auto find =
-                [&]( int x )
-                {
-                    while( parent[x] != x )
-                    {
-                        parent[x] = parent[parent[x]];
-                        x = parent[x];
-                    }
+        auto find = [&]( int x )
+        {
+            while( parent[x] != x )
+            {
+                parent[x] = parent[parent[x]];
+                x = parent[x];
+            }
 
-                    return x;
-                };
+            return x;
+        };
 
         for( size_t i = 0; i < flagged.size(); ++i )
         {
@@ -982,10 +946,10 @@ void DRC_TEST_PROVIDER_MATCHED_LENGTH::checkReturnPath( const DRC_CONSTRAINT& aC
 
         for( const auto& [root, members] : groups )
         {
-            SHAPE_POLY_SET                          unionPoly;
-            std::vector<BOARD_CONNECTED_ITEM*>      items;
-            std::set<BOARD_CONNECTED_ITEM*>         seen;
-            PCB_LAYER_ID                            markerLayer = UNDEFINED_LAYER;
+            SHAPE_POLY_SET                     unionPoly;
+            std::vector<BOARD_CONNECTED_ITEM*> items;
+            std::set<BOARD_CONNECTED_ITEM*>    seen;
+            PCB_LAYER_ID                       markerLayer = UNDEFINED_LAYER;
 
             for( int idx : members )
             {
@@ -1005,15 +969,12 @@ void DRC_TEST_PROVIDER_MATCHED_LENGTH::checkReturnPath( const DRC_CONSTRAINT& aC
 
             VECTOR2I markerPos = unionPoly.OutlineCount()
                                          ? unionPoly.BBox().Centre()
-                                         : ( !items.empty()
-                                                   ? items.front()->GetPosition()
-                                                   : VECTOR2I() );
+                                         : ( !items.empty() ? items.front()->GetPosition() : VECTOR2I() );
 
             std::shared_ptr<DRC_ITEM> drcItem = DRC_ITEM::Create( DRCE_NET_CHAIN_RETURN_PATH_BREAK );
 
             wxString msg = wxString::Format( _( "Net chain '%s' has no copper return path on reference layer '%s'." ),
-                                             chainName,
-                                             refLayerName );
+                                             chainName, refLayerName );
 
             if( !refNetPattern.IsEmpty() )
                 msg += wxString::Format( _( " (net '%s')" ), refNetPattern );
@@ -1032,5 +993,5 @@ void DRC_TEST_PROVIDER_MATCHED_LENGTH::checkReturnPath( const DRC_CONSTRAINT& aC
 
 namespace detail
 {
-    static DRC_REGISTER_TEST_PROVIDER<DRC_TEST_PROVIDER_MATCHED_LENGTH> dummy;
+static DRC_REGISTER_TEST_PROVIDER<DRC_TEST_PROVIDER_MATCHED_LENGTH> dummy;
 }

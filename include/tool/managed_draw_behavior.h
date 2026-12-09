@@ -53,27 +53,27 @@ public:
     // Non-geometry state interfaces
     //
 
-    bool IsComplete() const override       { return m_manager.IsComplete(); }
+    bool IsComplete() const override { return m_manager.IsComplete(); }
     bool HasGeometryChanged() const override { return m_manager.HasGeometryChanged(); }
-    void ClearGeometryChanged() override   { m_manager.ClearGeometryChanged(); }
-    void Reset() override                  { m_manager.Reset(); }
+    void ClearGeometryChanged() override { m_manager.ClearGeometryChanged(); }
+    void Reset() override { m_manager.Reset(); }
 
-    int GetStep() const override           { return static_cast<int>( m_manager.GetStep() ); }
+    int GetStep() const override { return static_cast<int>( m_manager.GetStep() ); }
 
     //
     // Interactive geometry operations
     //
 
-    void AddPoint( const VECTOR2I& aP ) override     { m_manager.AddPoint( aP, true ); }
+    void AddPoint( const VECTOR2I& aP ) override { m_manager.AddPoint( aP, true ); }
     void SetCursorPosition( const VECTOR2I& aP ) override { m_manager.AddPoint( aP, false ); }
-    void RemoveLastPoint() override                  { m_manager.RemoveLastPoint(); }
+    void RemoveLastPoint() override { m_manager.RemoveLastPoint(); }
 
     // Assistant stuff
 
     AssistantT& GetAssistant() override { return m_assistant; }
-    void SetUnits( EDA_UNITS aUnits ) override { m_assistant.SetUnits( aUnits ); }
+    void        SetUnits( EDA_UNITS aUnits ) override { m_assistant.SetUnits( aUnits ); }
 
 protected:
-    ManagerT            m_manager;
-    AssistantT          m_assistant;
+    ManagerT   m_manager;
+    AssistantT m_assistant;
 };

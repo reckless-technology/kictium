@@ -95,10 +95,7 @@ class UTF8_CONVERTER
 {
 private:
     // UTF-8 byte classification using bit operations
-    static constexpr bool is_ascii( std::byte b ) noexcept
-    {
-        return ( b & std::byte{ 0x80 } ) == std::byte{ 0x00 };
-    }
+    static constexpr bool is_ascii( std::byte b ) noexcept { return ( b & std::byte{ 0x80 } ) == std::byte{ 0x00 }; }
 
     static constexpr bool is_continuation( std::byte b ) noexcept
     {
@@ -293,10 +290,7 @@ struct CHARACTER_CLASSIFIER
                || cp == U'\u3000';
     }
 
-    static constexpr bool is_digit( UnicodeCodepoint auto cp ) noexcept
-    {
-        return cp >= U'0' && cp <= U'9';
-    }
+    static constexpr bool is_digit( UnicodeCodepoint auto cp ) noexcept { return cp >= U'0' && cp <= U'9'; }
 
     static constexpr bool is_ascii_alpha( UnicodeCodepoint auto cp ) noexcept
     {
@@ -309,10 +303,7 @@ struct CHARACTER_CLASSIFIER
         return is_ascii_alpha( cp ) || ( cp >= 0x80 && cp <= 0x10FFFF && cp != 0xFFFD && !is_whitespace( cp ) );
     }
 
-    static constexpr bool is_alnum( UnicodeCodepoint auto cp ) noexcept
-    {
-        return is_alpha( cp ) || is_digit( cp );
-    }
+    static constexpr bool is_alnum( UnicodeCodepoint auto cp ) noexcept { return is_alpha( cp ) || is_digit( cp ); }
 };
 
 
@@ -332,7 +323,7 @@ struct SI_PREFIX_HANDLER
                                                               { U'µ', 1e-6 },
                                                               { U'μ', 1e-6 }, // Various micro symbols
                                                               { U'm', 1e-3 },
-                                                              { U'R', 1.0 },  // RKM unity markers
+                                                              { U'R', 1.0 }, // RKM unity markers
                                                               { U'F', 1.0 },
                                                               { U'k', 1e3 },
                                                               { U'K', 1e3 },
@@ -393,19 +384,19 @@ UNIT edaUnitsToInternal( EDA_UNITS aUnits )
 {
     switch( aUnits )
     {
-    case EDA_UNITS::MM:          return UNIT::MM;
-    case EDA_UNITS::MILS:        return UNIT::Mil;
-    case EDA_UNITS::INCH:        return UNIT::Inch;
-    case EDA_UNITS::DEGREES:     return UNIT::Degrees;
-    case EDA_UNITS::FS:          return UNIT::Femtoseconds;
-    case EDA_UNITS::PS:          return UNIT::Picoseconds;
+    case EDA_UNITS::MM: return UNIT::MM;
+    case EDA_UNITS::MILS: return UNIT::Mil;
+    case EDA_UNITS::INCH: return UNIT::Inch;
+    case EDA_UNITS::DEGREES: return UNIT::Degrees;
+    case EDA_UNITS::FS: return UNIT::Femtoseconds;
+    case EDA_UNITS::PS: return UNIT::Picoseconds;
     case EDA_UNITS::PS_PER_INCH: return UNIT::PsPerInch;
-    case EDA_UNITS::PS_PER_CM:   return UNIT::PsPerCm;
-    case EDA_UNITS::PS_PER_MM:   return UNIT::PsPerMm;
-    case EDA_UNITS::UM:          return UNIT::UM;
-    case EDA_UNITS::CM:          return UNIT::CM;
-    case EDA_UNITS::UNSCALED:    return UNIT::SI;
-    default:                     return UNIT::MM;
+    case EDA_UNITS::PS_PER_CM: return UNIT::PsPerCm;
+    case EDA_UNITS::PS_PER_MM: return UNIT::PsPerMm;
+    case EDA_UNITS::UM: return UNIT::UM;
+    case EDA_UNITS::CM: return UNIT::CM;
+    case EDA_UNITS::UNSCALED: return UNIT::SI;
+    default: return UNIT::MM;
     }
 }
 
@@ -418,21 +409,21 @@ UNIT parseUnit( const std::string& aUnitStr )
     // Convert text_eval_units::Unit to KIEVAL_UNIT_CONV::Unit
     switch( evalUnit )
     {
-    case text_eval_units::Unit::MM:            return UNIT::MM;
-    case text_eval_units::Unit::CM:            return UNIT::CM;
-    case text_eval_units::Unit::INCH:          return UNIT::Inch;
-    case text_eval_units::Unit::INCH_QUOTE:    return UNIT::Inch;
-    case text_eval_units::Unit::MIL:           return UNIT::Mil;
-    case text_eval_units::Unit::THOU:          return UNIT::Mil;
-    case text_eval_units::Unit::UM:            return UNIT::UM;
-    case text_eval_units::Unit::DEG:           return UNIT::Degrees;
+    case text_eval_units::Unit::MM: return UNIT::MM;
+    case text_eval_units::Unit::CM: return UNIT::CM;
+    case text_eval_units::Unit::INCH: return UNIT::Inch;
+    case text_eval_units::Unit::INCH_QUOTE: return UNIT::Inch;
+    case text_eval_units::Unit::MIL: return UNIT::Mil;
+    case text_eval_units::Unit::THOU: return UNIT::Mil;
+    case text_eval_units::Unit::UM: return UNIT::UM;
+    case text_eval_units::Unit::DEG: return UNIT::Degrees;
     case text_eval_units::Unit::DEGREE_SYMBOL: return UNIT::Degrees;
-    case text_eval_units::Unit::PS:            return UNIT::Picoseconds;
-    case text_eval_units::Unit::FS:            return UNIT::Femtoseconds;
-    case text_eval_units::Unit::PS_PER_IN:     return UNIT::PsPerInch;
-    case text_eval_units::Unit::PS_PER_CM:     return UNIT::PsPerCm;
-    case text_eval_units::Unit::PS_PER_MM:     return UNIT::PsPerMm;
-    default:                                   return UNIT::Invalid;
+    case text_eval_units::Unit::PS: return UNIT::Picoseconds;
+    case text_eval_units::Unit::FS: return UNIT::Femtoseconds;
+    case text_eval_units::Unit::PS_PER_IN: return UNIT::PsPerInch;
+    case text_eval_units::Unit::PS_PER_CM: return UNIT::PsPerCm;
+    case text_eval_units::Unit::PS_PER_MM: return UNIT::PsPerMm;
+    default: return UNIT::Invalid;
     }
 }
 
@@ -447,24 +438,24 @@ double getConversionFactor( UNIT aFromUnit, UNIT aToUnit )
 
     switch( aFromUnit )
     {
-    case UNIT::Inch: toMM = 25.4;          break;
-    case UNIT::Mil:  toMM = 25.4 / 1000.0; break;
-    case UNIT::UM:   toMM = 1.0 / 1000.0;  break;
-    case UNIT::MM:   toMM = 1.0;           break;
-    case UNIT::CM:   toMM = 10.0;          break;
-    default:         return 1.0; // No conversion for other units
+    case UNIT::Inch: toMM = 25.4; break;
+    case UNIT::Mil: toMM = 25.4 / 1000.0; break;
+    case UNIT::UM: toMM = 1.0 / 1000.0; break;
+    case UNIT::MM: toMM = 1.0; break;
+    case UNIT::CM: toMM = 10.0; break;
+    default: return 1.0; // No conversion for other units
     }
 
     double fromMM = 1.0;
 
     switch( aToUnit )
     {
-    case UNIT::Inch: fromMM = 1.0 / 25.4;    break;
-    case UNIT::Mil:  fromMM = 1000.0 / 25.4; break;
-    case UNIT::UM:   fromMM = 1000.0;        break;
-    case UNIT::MM:   fromMM = 1.0;           break;
-    case UNIT::CM:   fromMM = 1.0 / 10.0;    break;
-    default:         return 1.0; // No conversion for other units
+    case UNIT::Inch: fromMM = 1.0 / 25.4; break;
+    case UNIT::Mil: fromMM = 1000.0 / 25.4; break;
+    case UNIT::UM: fromMM = 1000.0; break;
+    case UNIT::MM: fromMM = 1.0; break;
+    case UNIT::CM: fromMM = 1.0 / 10.0; break;
+    default: return 1.0; // No conversion for other units
     }
 
     return toMM * fromMM;
@@ -485,10 +476,7 @@ private:
     using CLASSIFIER = utf8_utils::CHARACTER_CLASSIFIER;
     using SI_HANDLER = utf8_utils::SI_PREFIX_HANDLER;
 
-    char32_t current_char() const noexcept
-    {
-        return m_pos < m_text.size() ? m_text[m_pos] : U'\0';
-    }
+    char32_t current_char() const noexcept { return m_pos < m_text.size() ? m_text[m_pos] : U'\0'; }
 
     char32_t peek_char( size_t offset = 1 ) const noexcept
     {
@@ -544,7 +532,7 @@ private:
         }
     }
 
-    static calc_parser::TOKEN_TYPE make_string_token( const std::string &value ) noexcept
+    static calc_parser::TOKEN_TYPE make_string_token( const std::string& value ) noexcept
     {
         calc_parser::TOKEN_TYPE token{};
         token.isString = true;
@@ -580,27 +568,13 @@ private:
 
                 switch( escaped )
                 {
-                case U'n':
-                    content.push_back( U'\n' );
-                    break;
-                case U't':
-                    content.push_back( U'\t' );
-                    break;
-                case U'r':
-                    content.push_back( U'\r' );
-                    break;
-                case U'\\':
-                    content.push_back( U'\\' );
-                    break;
-                case U'"':
-                    content.push_back( U'"' );
-                    break;
-                case U'\'':
-                    content.push_back( U'\'' );
-                    break;
-                case U'0':
-                    content.push_back( U'\0' );
-                    break;
+                case U'n': content.push_back( U'\n' ); break;
+                case U't': content.push_back( U'\t' ); break;
+                case U'r': content.push_back( U'\r' ); break;
+                case U'\\': content.push_back( U'\\' ); break;
+                case U'"': content.push_back( U'"' ); break;
+                case U'\'': content.push_back( U'\'' ); break;
+                case U'0': content.push_back( U'\0' ); break;
                 case U'x':
                 {
                     // Hexadecimal escape \xHH
@@ -609,8 +583,7 @@ private:
                     for( int i = 0; i < 2 && m_pos < m_text.size(); ++i )
                     {
                         char32_t hex_char = current_char();
-                        if( ( hex_char >= U'0' && hex_char <= U'9' )
-                            || ( hex_char >= U'A' && hex_char <= U'F' )
+                        if( ( hex_char >= U'0' && hex_char <= U'9' ) || ( hex_char >= U'A' && hex_char <= U'F' )
                             || ( hex_char >= U'a' && hex_char <= U'f' ) )
                         {
                             hex.push_back( hex_char );
@@ -1511,11 +1484,10 @@ bool EXPRESSION_EVALUATOR::TestExpression( const wxString& aExpression )
     wxString testInput = "@{" + aExpression + "}";
 
     // Create a minimal callback that returns errors for all variables
-    auto testCallback =
-            []( const std::string& aVarName [[maybe_unused]] ) -> calc_parser::RESULT<calc_parser::VALUE>
-            {
-                return calc_parser::MakeError<calc_parser::VALUE>( "Test mode - no variables available" );
-            };
+    auto testCallback = []( const std::string& aVarName [[maybe_unused]] ) -> calc_parser::RESULT<calc_parser::VALUE>
+    {
+        return calc_parser::MakeError<calc_parser::VALUE>( "Test mode - no variables available" );
+    };
 
     // Try to parse it
     ClearErrors();
@@ -1593,9 +1565,8 @@ wxString EXPRESSION_EVALUATOR::stdStringToWxString( const std::string& aStdStr )
 
 
 wxString EXPRESSION_EVALUATOR::expandVariablesOutsideExpressions(
-                                                const wxString& aInput,
-                                                const std::unordered_map<wxString, double>& aTempNumericVars,
-                                                const std::unordered_map<wxString, wxString>& aTempStringVars ) const
+        const wxString& aInput, const std::unordered_map<wxString, double>& aTempNumericVars,
+        const std::unordered_map<wxString, wxString>& aTempStringVars ) const
 {
     wxString result = aInput;
     size_t   pos = 0;
@@ -1766,131 +1737,126 @@ EXPRESSION_EVALUATOR::VAR_CALLBACK
 EXPRESSION_EVALUATOR::createCombinedCallback( const std::unordered_map<wxString, double>*   aTempNumericVars,
                                               const std::unordered_map<wxString, wxString>* aTempStringVars ) const
 {
-    return  [this, aTempNumericVars,  aTempStringVars]
-            ( const std::string& aVarName ) -> calc_parser::RESULT<calc_parser::VALUE>
+    return [this, aTempNumericVars,
+            aTempStringVars]( const std::string& aVarName ) -> calc_parser::RESULT<calc_parser::VALUE>
+    {
+        // Priority 1: Custom callback (if set)
+        if( m_useCustomCallback && m_customCallback )
+        {
+            auto customResult = m_customCallback( aVarName );
+
+            if( customResult.HasValue() )
+                return customResult;
+
+            // If custom callback returned an error, continue to fallback options
+            // unless the error indicates a definitive "not found" vs "lookup failed"
+            // For simplicity, we'll always try fallbacks
+        }
+
+        // Priority 2: Temporary string variables
+        if( aTempStringVars )
+        {
+            wxString wxVarName = stdStringToWxString( aVarName );
+
+            if( auto it = aTempStringVars->find( wxVarName ); it != aTempStringVars->end() )
             {
-                // Priority 1: Custom callback (if set)
-                if( m_useCustomCallback && m_customCallback )
-                {
-                    auto customResult = m_customCallback( aVarName );
+                std::string stdValue = wxStringToStdString( it->second );
+                return calc_parser::MakeValue<calc_parser::VALUE>( stdValue );
+            }
+        }
 
-                    if( customResult.HasValue() )
-                        return customResult;
+        // Priority 3: Temporary numeric variables
+        if( aTempNumericVars )
+        {
+            wxString wxVarName = stdStringToWxString( aVarName );
 
-                    // If custom callback returned an error, continue to fallback options
-                    // unless the error indicates a definitive "not found" vs "lookup failed"
-                    // For simplicity, we'll always try fallbacks
-                }
+            if( auto it = aTempNumericVars->find( wxVarName ); it != aTempNumericVars->end() )
+                return calc_parser::MakeValue<calc_parser::VALUE>( it->second );
+        }
 
-                // Priority 2: Temporary string variables
-                if( aTempStringVars )
-                {
-                    wxString wxVarName = stdStringToWxString( aVarName );
+        // Priority 4: Stored variables
+        if( auto it = m_variables.find( aVarName ); it != m_variables.end() )
+        {
+            return calc_parser::MakeValue<calc_parser::VALUE>( it->second );
+        }
 
-                    if( auto it = aTempStringVars->find( wxVarName ); it != aTempStringVars->end() )
-                    {
-                        std::string stdValue = wxStringToStdString( it->second );
-                        return calc_parser::MakeValue<calc_parser::VALUE>( stdValue );
-                    }
-                }
+        // Priority 5: Use KiCad's ExpandTextVars for system/project variables
+        try
+        {
+            wxString varName = stdStringToWxString( aVarName );
+            wxString testString = wxString::Format( "${%s}", varName );
 
-                // Priority 3: Temporary numeric variables
-                if( aTempNumericVars )
-                {
-                    wxString wxVarName = stdStringToWxString( aVarName );
-
-                    if( auto it = aTempNumericVars->find( wxVarName ); it != aTempNumericVars->end() )
-                        return calc_parser::MakeValue<calc_parser::VALUE>( it->second );
-                }
-
-                // Priority 4: Stored variables
-                if( auto it = m_variables.find( aVarName ); it != m_variables.end() )
-                {
-                    return calc_parser::MakeValue<calc_parser::VALUE>( it->second );
-                }
-
-                // Priority 5: Use KiCad's ExpandTextVars for system/project variables
-                try
-                {
-                    wxString varName = stdStringToWxString( aVarName );
-                    wxString testString = wxString::Format( "${%s}", varName );
-
-                    // Create a resolver that will return true if the variable was found
-                    bool                             wasResolved = false;
-                    std::function<bool( wxString* )> resolver =
-                            [&wasResolved]( wxString* token [[maybe_unused]] ) -> bool
-                            {
-                                // If we get here, ExpandTextVars found the variable and wants to resolve it
-                                // For our purposes, we just want to know if it exists, so return false
-                                // to keep the original ${varname} format, and set our flag
-                                wasResolved = true;
-                                return false; // Don't replace, just detect
-                            };
-
-                    ExpandTextVars( testString, &resolver, INTERNAL );
-
-                    if( wasResolved )
-                    {
-                        // Variable exists in KiCad's system, now get its actual value
-                        std::function<bool( wxString* )> valueResolver =
-                                []( wxString* token [[maybe_unused]] ) -> bool
-                                {
-                                    // Let ExpandTextVars resolve this normally
-                                    // We'll get the resolved value in token
-                                    return false; // Use default resolution
-                                };
-
-                        wxString resolvedValue = ExpandTextVars( testString, &valueResolver, INTERNAL );
-
-                        // Check if it was actually resolved (not still ${varname})
-                        if( resolvedValue != testString )
-                        {
-                            std::string resolvedStd = wxStringToStdString( resolvedValue );
-
-                            // Try to parse as number first
-                            try
-                            {
-                                double numValue;
-                                auto   result = fast_float::from_chars( resolvedStd.data(),
-                                                                        resolvedStd.data() + resolvedStd.size(),
-                                                                        numValue );
-
-                                if( result.ec != std::errc()
-                                        || result.ptr != resolvedStd.data() + resolvedStd.size() )
-                                {
-                                    throw std::invalid_argument( fmt::format( "Cannot convert '{}' to number",
-                                                                              resolvedStd ) );
-                                }
-
-                                return calc_parser::MakeValue<calc_parser::VALUE>( numValue );
-                            }
-                            catch( ... )
-                            {
-                                // Not a number, return as string
-                                return calc_parser::MakeValue<calc_parser::VALUE>( resolvedStd );
-                            }
-                        }
-                    }
-                }
-                catch( const std::exception& )
-                {
-                    // ExpandTextVars failed, continue to error
-                }
-
-                // Priority 6: If custom callback was tried and failed, return its error
-                if( m_useCustomCallback && m_customCallback )
-                {
-                    return m_customCallback( aVarName ); // Return the original error
-                }
-
-                // No variable found anywhere
-                return calc_parser::MakeError<calc_parser::VALUE>( fmt::format( "Undefined variable: {}", aVarName ) );
+            // Create a resolver that will return true if the variable was found
+            bool                             wasResolved = false;
+            std::function<bool( wxString* )> resolver = [&wasResolved]( wxString* token [[maybe_unused]] ) -> bool
+            {
+                // If we get here, ExpandTextVars found the variable and wants to resolve it
+                // For our purposes, we just want to know if it exists, so return false
+                // to keep the original ${varname} format, and set our flag
+                wasResolved = true;
+                return false; // Don't replace, just detect
             };
+
+            ExpandTextVars( testString, &resolver, INTERNAL );
+
+            if( wasResolved )
+            {
+                // Variable exists in KiCad's system, now get its actual value
+                std::function<bool( wxString* )> valueResolver = []( wxString* token [[maybe_unused]] ) -> bool
+                {
+                    // Let ExpandTextVars resolve this normally
+                    // We'll get the resolved value in token
+                    return false; // Use default resolution
+                };
+
+                wxString resolvedValue = ExpandTextVars( testString, &valueResolver, INTERNAL );
+
+                // Check if it was actually resolved (not still ${varname})
+                if( resolvedValue != testString )
+                {
+                    std::string resolvedStd = wxStringToStdString( resolvedValue );
+
+                    // Try to parse as number first
+                    try
+                    {
+                        double numValue;
+                        auto   result = fast_float::from_chars( resolvedStd.data(),
+                                                                resolvedStd.data() + resolvedStd.size(), numValue );
+
+                        if( result.ec != std::errc() || result.ptr != resolvedStd.data() + resolvedStd.size() )
+                        {
+                            throw std::invalid_argument( fmt::format( "Cannot convert '{}' to number", resolvedStd ) );
+                        }
+
+                        return calc_parser::MakeValue<calc_parser::VALUE>( numValue );
+                    }
+                    catch( ... )
+                    {
+                        // Not a number, return as string
+                        return calc_parser::MakeValue<calc_parser::VALUE>( resolvedStd );
+                    }
+                }
+            }
+        }
+        catch( const std::exception& )
+        {
+            // ExpandTextVars failed, continue to error
+        }
+
+        // Priority 6: If custom callback was tried and failed, return its error
+        if( m_useCustomCallback && m_customCallback )
+        {
+            return m_customCallback( aVarName ); // Return the original error
+        }
+
+        // No variable found anywhere
+        return calc_parser::MakeError<calc_parser::VALUE>( fmt::format( "Undefined variable: {}", aVarName ) );
+    };
 }
 
 
 std::pair<std::string, bool> EXPRESSION_EVALUATOR::evaluateWithParser( const std::string& aInput,
-                                                                       VAR_CALLBACK   aVariableCallback )
+                                                                       VAR_CALLBACK       aVariableCallback )
 {
     try
     {
@@ -1924,8 +1890,8 @@ std::pair<std::string, bool> EXPRESSION_EVALUATOR::evaluateWithParser( const std
 }
 
 
-std::pair<std::string, bool>
-EXPRESSION_EVALUATOR::evaluateWithPartialErrorRecovery( const std::string& aInput, VAR_CALLBACK aVariableCallback )
+std::pair<std::string, bool> EXPRESSION_EVALUATOR::evaluateWithPartialErrorRecovery( const std::string& aInput,
+                                                                                     VAR_CALLBACK aVariableCallback )
 {
     std::string result = aInput;
     bool        hadAnyErrors = false;
@@ -2022,7 +1988,7 @@ EXPRESSION_EVALUATOR::evaluateWithPartialErrorRecovery( const std::string& aInpu
 
 
 std::pair<std::string, bool> EXPRESSION_EVALUATOR::evaluateWithFullParser( const std::string& aInput,
-                                                                           VAR_CALLBACK aVariableCallback )
+                                                                           VAR_CALLBACK       aVariableCallback )
 {
     if( aInput.empty() )
     {
@@ -2032,10 +1998,7 @@ std::pair<std::string, bool> EXPRESSION_EVALUATOR::evaluateWithFullParser( const
     // RAII guard for error collector cleanup
     struct ERROR_COLLECTOR_GUARD
     {
-        ~ERROR_COLLECTOR_GUARD()
-        {
-            calc_parser::g_errorCollector = nullptr;
-        }
+        ~ERROR_COLLECTOR_GUARD() { calc_parser::g_errorCollector = nullptr; }
     } guard;
 
     try
@@ -2051,11 +2014,10 @@ std::pair<std::string, bool> EXPRESSION_EVALUATOR::evaluateWithFullParser( const
         KIEVAL_TEXT_TOKENIZER tokenizer{ aInput, m_lastErrors.get(), m_defaultUnits };
 
         // Create parser deleter function
-        auto parser_deleter =
-                []( void* p )
-                {
-                    KI_EVAL::ParseFree( p, free );
-                };
+        auto parser_deleter = []( void* p )
+        {
+            KI_EVAL::ParseFree( p, free );
+        };
 
         // Allocate parser with RAII cleanup
         std::unique_ptr<void, decltype( parser_deleter )> parser{ KI_EVAL::ParseAlloc( malloc ), parser_deleter };
@@ -2093,8 +2055,8 @@ std::pair<std::string, bool> EXPRESSION_EVALUATOR::evaluateWithFullParser( const
         // Process document if parsing succeeded
         if( document && ( !m_lastErrors || !m_lastErrors->HasErrors() ) )
         {
-            auto [result, had_errors] = calc_parser::DOC_PROCESSOR::Process( *document,
-                                                                             std::move( aVariableCallback ) );
+            auto [result, had_errors] =
+                    calc_parser::DOC_PROCESSOR::Process( *document, std::move( aVariableCallback ) );
 
             // If processing had any evaluation errors, return original input unchanged
             // This preserves the original expression syntax while still reporting errors

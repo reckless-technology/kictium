@@ -67,7 +67,7 @@ class VECTOR2
 {
 public:
     typedef typename VECTOR2_TRAITS<T>::extended_type extended_type;
-    typedef T coord_type;
+    typedef T                                         coord_type;
 
     static constexpr extended_type ECOORD_MAX = std::numeric_limits<extended_type>::max();
     static constexpr extended_type ECOORD_MIN = std::numeric_limits<extended_type>::min();
@@ -138,12 +138,11 @@ public:
         {
             constexpr int64_t minI = static_cast<int64_t>( std::numeric_limits<U>::min() );
             constexpr int64_t maxI = static_cast<int64_t>( std::numeric_limits<U>::max() );
-            int64_t x64 = static_cast<int64_t>( x );
-            int64_t y64 = static_cast<int64_t>( y );
+            int64_t           x64 = static_cast<int64_t>( x );
+            int64_t           y64 = static_cast<int64_t>( y );
 
-            return VECTOR2<U>(
-                    static_cast<U>( std::clamp( x64, minI, maxI ) ),
-                    static_cast<U>( std::clamp( y64, minI, maxI ) ) );
+            return VECTOR2<U>( static_cast<U>( std::clamp( x64, minI, maxI ) ),
+                               static_cast<U>( std::clamp( y64, minI, maxI ) ) );
         }
         else
         {
@@ -264,7 +263,9 @@ public:
 // ----------------------
 
 template <class T>
-constexpr VECTOR2<T>::VECTOR2() : x{}, y{}
+constexpr VECTOR2<T>::VECTOR2() :
+        x{},
+        y{}
 {
 }
 
@@ -406,7 +407,7 @@ template <class T>
 VECTOR2<T> VECTOR2<T>::Resize( T aNewLength ) const
 {
     if( x == 0 && y == 0 )
-        return VECTOR2<T> ( 0, 0 );
+        return VECTOR2<T>( 0, 0 );
 
     double newX;
     double newY;
@@ -433,8 +434,7 @@ VECTOR2<T> VECTOR2<T>::Resize( T aNewLength ) const
     }
     else
     {
-        return VECTOR2<T>( static_cast<T>( x < 0 ? -newX : newX ),
-                           static_cast<T>( y < 0 ? -newY : newY ) )
+        return VECTOR2<T>( static_cast<T>( x < 0 ? -newX : newX ), static_cast<T>( y < 0 ? -newY : newY ) )
                * sign( aNewLength );
     }
 }
@@ -459,8 +459,7 @@ concept Integral = std::is_integral<T>::value;
 
 
 template <class T, class U>
-constexpr VECTOR2<std::common_type_t<T, U>> operator+( const VECTOR2<T>& aLHS,
-                                                       const VECTOR2<U>& aRHS )
+constexpr VECTOR2<std::common_type_t<T, U>> operator+( const VECTOR2<T>& aLHS, const VECTOR2<U>& aRHS )
 {
     return VECTOR2<std::common_type_t<T, U>>( aLHS.x + aRHS.x, aLHS.y + aRHS.y );
 }
@@ -488,8 +487,7 @@ constexpr VECTOR2<T> operator+( const VECTOR2<T>& aLHS, const U& aScalar )
 
 
 template <class T, class U>
-constexpr VECTOR2<std::common_type_t<T, U>> operator-( const VECTOR2<T>& aLHS,
-                                                       const VECTOR2<U>& aRHS )
+constexpr VECTOR2<std::common_type_t<T, U>> operator-( const VECTOR2<T>& aLHS, const VECTOR2<U>& aRHS )
 {
     return VECTOR2<std::common_type_t<T, U>>( aLHS.x - aRHS.x, aLHS.y - aRHS.y );
 }
@@ -519,7 +517,7 @@ constexpr VECTOR2<T> operator-( const VECTOR2<T>& aLHS, const U& aScalar )
 template <class T>
 constexpr VECTOR2<T> VECTOR2<T>::operator-() const
 {
-    return VECTOR2<T> ( -x, -y );
+    return VECTOR2<T>( -x, -y );
 }
 
 
@@ -527,7 +525,7 @@ template <class T, class U>
 constexpr auto operator*( const VECTOR2<T>& aLHS, const VECTOR2<U>& aRHS )
 {
     using extended_type = typename VECTOR2<std::common_type_t<T, U>>::extended_type;
-    return (extended_type)aLHS.x * aRHS.x + (extended_type)aLHS.y * aRHS.y;
+    return (extended_type) aLHS.x * aRHS.x + (extended_type) aLHS.y * aRHS.y;
 }
 
 
@@ -558,16 +556,14 @@ constexpr VECTOR2<T> VECTOR2<T>::operator/( double aFactor ) const
 template <class T>
 constexpr typename VECTOR2<T>::extended_type VECTOR2<T>::Cross( const VECTOR2<T>& aVector ) const
 {
-    return (extended_type) x * (extended_type) aVector.y -
-           (extended_type) y * (extended_type) aVector.x;
+    return (extended_type) x * (extended_type) aVector.y - (extended_type) y * (extended_type) aVector.x;
 }
 
 
 template <class T>
 constexpr typename VECTOR2<T>::extended_type VECTOR2<T>::Dot( const VECTOR2<T>& aVector ) const
 {
-    return (extended_type) x * (extended_type) aVector.x +
-           (extended_type) y * (extended_type) aVector.y;
+    return (extended_type) x * (extended_type) aVector.x + (extended_type) y * (extended_type) aVector.y;
 }
 
 template <class T>
@@ -578,8 +574,7 @@ double VECTOR2<T>::Distance( const VECTOR2<extended_type>& aVector ) const
 }
 
 template <class T>
-constexpr typename VECTOR2<T>::extended_type
-VECTOR2<T>::SquaredDistance( const VECTOR2<T>& aVector ) const
+constexpr typename VECTOR2<T>::extended_type VECTOR2<T>::SquaredDistance( const VECTOR2<T>& aVector ) const
 {
     const extended_type dx = (extended_type) x - aVector.x;
     const extended_type dy = (extended_type) y - aVector.y;
@@ -660,7 +655,7 @@ constexpr int LexicographicalCompare( const VECTOR2<T>& aA, const VECTOR2<T>& aB
         return -1;
     else if( aA.x > aB.x )
         return 1;
-    else    // aA.x == aB.x
+    else // aA.x == aB.x
     {
         if( aA.y < aB.y )
             return -1;
@@ -684,8 +679,7 @@ constexpr int LexicographicalCompare( const VECTOR2<T>& aA, const VECTOR2<T>& aB
  */
 template <class T>
 typename std::enable_if<!std::numeric_limits<T>::is_integer, bool>::type
-equals( VECTOR2<T> const& aFirst, VECTOR2<T> const& aSecond,
-        T aEpsilon = std::numeric_limits<T>::epsilon() )
+equals( VECTOR2<T> const& aFirst, VECTOR2<T> const& aSecond, T aEpsilon = std::numeric_limits<T>::epsilon() )
 {
     if( !equals( aFirst.x, aSecond.x, aEpsilon ) )
     {
@@ -722,16 +716,16 @@ inline constexpr VECTOR2I KiROUND( double x, double y )
 /* STL specializations */
 namespace std
 {
-    // Required to enable correct use in std::map/unordered_map
-    // DO NOT USE hash tables with VECTOR2 elements.  It is inefficient
-    // and degenerates to a linear search.  Use the std::map/std::set
-    // trees instead that utilize the less operator below
-    // This function is purposely deleted after substantial testing
-    template <>
-    struct hash<VECTOR2I>
-    {
-        size_t operator()( const VECTOR2I& k ) const = delete;
-    };
-}
+// Required to enable correct use in std::map/unordered_map
+// DO NOT USE hash tables with VECTOR2 elements.  It is inefficient
+// and degenerates to a linear search.  Use the std::map/std::set
+// trees instead that utilize the less operator below
+// This function is purposely deleted after substantial testing
+template <>
+struct hash<VECTOR2I>
+{
+    size_t operator()( const VECTOR2I& k ) const = delete;
+};
+} // namespace std
 
-#endif    // VECTOR2D_H_
+#endif // VECTOR2D_H_

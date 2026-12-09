@@ -61,17 +61,15 @@ static const wxChar tracePcm[] = wxT( "KICAD_PCM" );
 static const std::string PCM_ACCEPT_V2 = "application/vnd.kicad.pcm.v2+json";
 
 
-const std::tuple<int, int, int> PLUGIN_CONTENT_MANAGER::m_kicad_version =
-        GetMajorMinorPatchTuple();
+const std::tuple<int, int, int> PLUGIN_CONTENT_MANAGER::m_kicad_version = GetMajorMinorPatchTuple();
 
 
 class THROWING_ERROR_HANDLER : public nlohmann::json_schema::error_handler
 {
-    void error( const json::json_pointer& ptr, const json& instance,
-                const std::string& message ) override
+    void error( const json::json_pointer& ptr, const json& instance, const std::string& message ) override
     {
-        throw std::invalid_argument( std::string( "At " ) + ptr.to_string() + ", value:\n"
-                                     + instance.dump() + "\n" + message + "\n" );
+        throw std::invalid_argument( std::string( "At " ) + ptr.to_string() + ", value:\n" + instance.dump() + "\n"
+                                     + message + "\n" );
     }
 };
 
@@ -119,8 +117,7 @@ PLUGIN_CONTENT_MANAGER::PLUGIN_CONTENT_MANAGER( std::function<void( int )> aAvai
         }
         catch( std::exception& e )
         {
-            wxLogError( wxString::Format( _( "Error loading installed packages list: %s" ),
-                                          e.what() ) );
+            wxLogError( wxString::Format( _( "Error loading installed packages list: %s" ), e.what() ) );
         }
     }
 
@@ -200,13 +197,13 @@ void PLUGIN_CONTENT_MANAGER::ReadEnvVar()
 
 
 bool PLUGIN_CONTENT_MANAGER::DownloadToStream( const wxString& aUrl, std::ostream* aOutput,
-                                               PROGRESS_REPORTER* aReporter,
-                                               const size_t       aSizeLimit,
+                                               PROGRESS_REPORTER* aReporter, const size_t aSizeLimit,
                                                const std::string& aAccept )
 {
     bool size_exceeded = false;
 
-    TRANSFER_CALLBACK callback = [&]( size_t dltotal, size_t dlnow, size_t ultotal [[maybe_unused]], size_t ulnow [[maybe_unused]] )
+    TRANSFER_CALLBACK callback =
+            [&]( size_t dltotal, size_t dlnow, size_t ultotal [[maybe_unused]], size_t ulnow [[maybe_unused]] )
     {
         if( aSizeLimit > 0 && ( dltotal > aSizeLimit || dlnow > aSizeLimit ) )
         {
@@ -219,8 +216,7 @@ bool PLUGIN_CONTENT_MANAGER::DownloadToStream( const wxString& aUrl, std::ostrea
         if( dltotal > 1000 )
         {
             aReporter->SetCurrentProgress( dlnow / (double) dltotal );
-            aReporter->Report( wxString::Format( _( "Downloading %lld/%lld kB" ), dlnow / 1000,
-                                                 dltotal / 1000 ) );
+            aReporter->Report( wxString::Format( _( "Downloading %lld/%lld kB" ), dlnow / 1000, dltotal / 1000 ) );
         }
         else
         {
@@ -274,8 +270,7 @@ bool PLUGIN_CONTENT_MANAGER::FetchRepository( const wxString& aUrl, PCM_REPOSITO
 
     aReporter->SetTitle( _( "Fetching repository" ) );
 
-    if( !DownloadToStream( aUrl, &repository_stream, aReporter, 20480,
-                           PCM_ACCEPT_V2 ) )
+    if( !DownloadToStream( aUrl, &repository_stream, aReporter, 20480, PCM_ACCEPT_V2 ) )
     {
         return false;
     }
@@ -293,13 +288,11 @@ bool PLUGIN_CONTENT_MANAGER::FetchRepository( const wxString& aUrl, PCM_REPOSITO
 
         if( schema_version >= 2 )
         {
-            ValidateJson( repository_json, *m_schema_v2_validator,
-                          nlohmann::json_uri( "#/definitions/Repository" ) );
+            ValidateJson( repository_json, *m_schema_v2_validator, nlohmann::json_uri( "#/definitions/Repository" ) );
         }
         else
         {
-            ValidateJson( repository_json, *m_schema_v1_validator,
-                          nlohmann::json_uri( "#/definitions/Repository" ) );
+            ValidateJson( repository_json, *m_schema_v1_validator, nlohmann::json_uri( "#/definitions/Repository" ) );
         }
 
         aRepository = repository_json.get<PCM_REPOSITORY>();
@@ -321,35 +314,30 @@ bool PLUGIN_CONTENT_MANAGER::FetchRepository( const wxString& aUrl, PCM_REPOSITO
 }
 
 
-void PLUGIN_CONTENT_MANAGER::ValidateJson( const nlohmann::json&     aJson,
-                                           const nlohmann::json_uri& aUri ) const
+void PLUGIN_CONTENT_MANAGER::ValidateJson( const nlohmann::json& aJson, const nlohmann::json_uri& aUri ) const
 {
     THROWING_ERROR_HANDLER error_handler;
     m_schema_v2_validator->Validate( aJson, error_handler, aUri );
 }
 
 
-void PLUGIN_CONTENT_MANAGER::ValidateJson( const nlohmann::json&       aJson,
-                                           const JSON_SCHEMA_VALIDATOR& aValidator,
-                                           const nlohmann::json_uri&    aUri ) const
+void PLUGIN_CONTENT_MANAGER::ValidateJson( const nlohmann::json& aJson, const JSON_SCHEMA_VALIDATOR& aValidator,
+                                           const nlohmann::json_uri& aUri ) const
 {
     THROWING_ERROR_HANDLER error_handler;
     aValidator.Validate( aJson, error_handler, aUri );
 }
 
 
-bool PLUGIN_CONTENT_MANAGER::fetchPackages( const wxString&                aUrl,
-                                            const std::optional<wxString>& aHash,
-                                            std::vector<PCM_PACKAGE>&      aPackages,
-                                            PROGRESS_REPORTER*             aReporter,
-                                            int                            aSchemaVersion )
+bool PLUGIN_CONTENT_MANAGER::fetchPackages( const wxString& aUrl, const std::optional<wxString>& aHash,
+                                            std::vector<PCM_PACKAGE>& aPackages, PROGRESS_REPORTER* aReporter,
+                                            int aSchemaVersion )
 {
     std::stringstream packages_stream;
 
     aReporter->SetTitle( _( "Fetching repository packages" ) );
 
-    if( !DownloadToStream( aUrl, &packages_stream, aReporter, DEFAULT_DOWNLOAD_MEM_LIMIT,
-                           PCM_ACCEPT_V2 ) )
+    if( !DownloadToStream( aUrl, &packages_stream, aReporter, DEFAULT_DOWNLOAD_MEM_LIMIT, PCM_ACCEPT_V2 ) )
     {
         if( m_dialog )
             wxLogError( _( "Unable to load repository packages url." ) );
@@ -374,8 +362,7 @@ bool PLUGIN_CONTENT_MANAGER::fetchPackages( const wxString&                aUrl,
         const JSON_SCHEMA_VALIDATOR& validator =
                 ( aSchemaVersion >= 2 ) ? *m_schema_v2_validator : *m_schema_v1_validator;
 
-        ValidateJson( packages_json, validator,
-                      nlohmann::json_uri( "#/definitions/PackageArray" ) );
+        ValidateJson( packages_json, validator, nlohmann::json_uri( "#/definitions/PackageArray" ) );
 
         aPackages = packages_json["packages"].get<std::vector<PCM_PACKAGE>>();
     }
@@ -383,8 +370,7 @@ bool PLUGIN_CONTENT_MANAGER::fetchPackages( const wxString&                aUrl,
     {
         if( m_dialog )
         {
-            wxLogError( wxString::Format( _( "Unable to parse packages metadata:\n\n%s" ),
-                                          e.what() ) );
+            wxLogError( wxString::Format( _( "Unable to parse packages metadata:\n\n%s" ), e.what() ) );
         }
 
         return false;
@@ -398,16 +384,15 @@ bool PLUGIN_CONTENT_MANAGER::VerifyHash( std::istream& aStream, const wxString& 
 {
     std::vector<unsigned char> bytes( picosha2::k_digest_size );
 
-    picosha2::hash256( std::istreambuf_iterator<char>( aStream ), std::istreambuf_iterator<char>(),
-                       bytes.begin(), bytes.end() );
+    picosha2::hash256( std::istreambuf_iterator<char>( aStream ), std::istreambuf_iterator<char>(), bytes.begin(),
+                       bytes.end() );
     std::string hex_str = picosha2::bytes_to_hex_string( bytes.begin(), bytes.end() );
 
     return aHash.compare( hex_str ) == 0;
 }
 
 
-STRING_TUPLE_LIST::const_iterator
-PLUGIN_CONTENT_MANAGER::findRepository( const wxString& aRepositoryId ) const
+STRING_TUPLE_LIST::const_iterator PLUGIN_CONTENT_MANAGER::findRepository( const wxString& aRepositoryId ) const
 {
     return std::find_if( m_repository_list.begin(), m_repository_list.end(),
                          [&aRepositoryId]( const std::tuple<wxString, wxString, wxString>& aRepo )
@@ -417,8 +402,7 @@ PLUGIN_CONTENT_MANAGER::findRepository( const wxString& aRepositoryId ) const
 }
 
 
-const PCM_REPOSITORY&
-PLUGIN_CONTENT_MANAGER::getCachedRepository( const wxString& aRepositoryId ) const
+const PCM_REPOSITORY& PLUGIN_CONTENT_MANAGER::getCachedRepository( const wxString& aRepositoryId ) const
 {
     wxASSERT_MSG( m_repository_cache.find( aRepositoryId ) != m_repository_cache.end(),
                   wxT( "Repository is not cached." ) );
@@ -511,9 +495,8 @@ bool PLUGIN_CONTENT_MANAGER::CacheRepository( const wxString& aRepositoryId )
     if( !packages_cache_exists )
     {
         // Cache doesn't exist or is out of date
-        if( !fetchPackages( current_repo.packages.url, current_repo.packages.sha256,
-                            current_repo.package_list, reporter.get(),
-                            current_repo.schema_version ) )
+        if( !fetchPackages( current_repo.packages.url, current_repo.packages.sha256, current_repo.package_list,
+                            reporter.get(), current_repo.schema_version ) )
         {
             return false;
         }
@@ -552,21 +535,18 @@ bool PLUGIN_CONTENT_MANAGER::CacheRepository( const wxString& aRepositoryId )
 
         if( mtime + 600 < getCurrentTimestamp() && mtime < (time_t) resources.update_timestamp )
         {
-            std::ofstream resources_stream( resource_file.GetFullPath().fn_str(),
-                                            std::ios_base::binary );
+            std::ofstream resources_stream( resource_file.GetFullPath().fn_str(), std::ios_base::binary );
 
             reporter->SetTitle( _( "Downloading resources" ) );
 
             // 100 Mb resource file limit
-            bool success = DownloadToStream( resources.url, &resources_stream, reporter.get(),
-                                             100 * 1024 * 1024 );
+            bool success = DownloadToStream( resources.url, &resources_stream, reporter.get(), 100 * 1024 * 1024 );
 
             resources_stream.close();
 
             if( success )
             {
-                std::ifstream read_stream( resource_file.GetFullPath().fn_str(),
-                                           std::ios_base::binary );
+                std::ifstream read_stream( resource_file.GetFullPath().fn_str(), std::ios_base::binary );
 
 
                 if( resources.sha256 && !VerifyHash( read_stream, *resources.sha256 ) )
@@ -624,12 +604,11 @@ void PLUGIN_CONTENT_MANAGER::updateInstalledPackagesMetadata( const wxString& aR
 
         std::optional<PACKAGE_VERSION> current_version;
 
-        auto current_version_it =
-                std::find_if( entry.package.versions.begin(), entry.package.versions.end(),
-                              [&]( const PACKAGE_VERSION& version )
-                              {
-                                  return version.version == entry.current_version;
-                              } );
+        auto current_version_it = std::find_if( entry.package.versions.begin(), entry.package.versions.end(),
+                                                [&]( const PACKAGE_VERSION& version )
+                                                {
+                                                    return version.version == entry.current_version;
+                                                } );
 
         if( current_version_it != entry.package.versions.end() )
             current_version = *current_version_it; // copy
@@ -638,12 +617,11 @@ void PLUGIN_CONTENT_MANAGER::updateInstalledPackagesMetadata( const wxString& aR
         entry.package = repository->package_list[repository->package_map.at( entry.package.identifier )];
 
         // Insert current version if it's missing from repository metadata
-        current_version_it =
-                std::find_if( entry.package.versions.begin(), entry.package.versions.end(),
-                              [&]( const PACKAGE_VERSION& version )
-                              {
-                                  return version.version == entry.current_version;
-                              } );
+        current_version_it = std::find_if( entry.package.versions.begin(), entry.package.versions.end(),
+                                           [&]( const PACKAGE_VERSION& version )
+                                           {
+                                               return version.version == entry.current_version;
+                                           } );
 
         if( current_version_it == entry.package.versions.end() && current_version )
         {
@@ -685,31 +663,29 @@ void PLUGIN_CONTENT_MANAGER::PreparePackage( PCM_PACKAGE& aPackage )
         // Determine compatibility
         ver.compatible = true;
 
-        auto parse_version_tuple =
-                []( const wxString& version, int deflt )
-                {
-                    int ver_major = deflt;
-                    int ver_minor = deflt;
-                    int ver_patch = deflt;
+        auto parse_version_tuple = []( const wxString& version, int deflt )
+        {
+            int ver_major = deflt;
+            int ver_minor = deflt;
+            int ver_patch = deflt;
 
-                    wxStringTokenizer tokenizer( version, "." );
+            wxStringTokenizer tokenizer( version, "." );
 
-                    ver_major = wxAtoi( tokenizer.GetNextToken() );
+            ver_major = wxAtoi( tokenizer.GetNextToken() );
 
-                    if( tokenizer.HasMoreTokens() )
-                        ver_minor = wxAtoi( tokenizer.GetNextToken() );
+            if( tokenizer.HasMoreTokens() )
+                ver_minor = wxAtoi( tokenizer.GetNextToken() );
 
-                    if( tokenizer.HasMoreTokens() )
-                        ver_patch = wxAtoi( tokenizer.GetNextToken() );
+            if( tokenizer.HasMoreTokens() )
+                ver_patch = wxAtoi( tokenizer.GetNextToken() );
 
-                    return std::tuple<int, int, int>( ver_major, ver_minor, ver_patch );
-                };
+            return std::tuple<int, int, int>( ver_major, ver_minor, ver_patch );
+        };
 
         if( parse_version_tuple( ver.kicad_version, 0 ) > m_kicad_version )
             ver.compatible = false;
 
-        if( ver.kicad_version_max
-            && parse_version_tuple( *ver.kicad_version_max, 999 ) < m_kicad_version )
+        if( ver.kicad_version_max && parse_version_tuple( *ver.kicad_version_max, 999 ) < m_kicad_version )
             ver.compatible = false;
 
 #if defined( _WIN32 )
@@ -721,8 +697,7 @@ void PLUGIN_CONTENT_MANAGER::PreparePackage( PCM_PACKAGE& aPackage )
 #endif
 
         if( ver.platforms.size() > 0
-            && std::find( ver.platforms.begin(), ver.platforms.end(), platform )
-                       == ver.platforms.end() )
+            && std::find( ver.platforms.begin(), ver.platforms.end(), platform ) == ver.platforms.end() )
         {
             ver.compatible = false;
         }
@@ -759,8 +734,7 @@ bool PLUGIN_CONTENT_MANAGER::UsesSWIGRuntime( const PCM_PACKAGE& aPackage, const
 }
 
 
-const std::vector<PCM_PACKAGE>&
-PLUGIN_CONTENT_MANAGER::GetRepositoryPackages( const wxString& aRepositoryId ) const
+const std::vector<PCM_PACKAGE>& PLUGIN_CONTENT_MANAGER::GetRepositoryPackages( const wxString& aRepositoryId ) const
 {
     static std::vector<PCM_PACKAGE> empty{};
 
@@ -798,8 +772,7 @@ void PLUGIN_CONTENT_MANAGER::SetRepositoryList( const STRING_PAIR_LIST& aReposit
     for( const std::pair<wxString, wxString>& repo : aRepositories )
     {
         std::string url_sha = picosha2::hash256_hex_string( repo.second );
-        m_repository_list.push_back( std::make_tuple( url_sha.substr( 0, 16 ), repo.first,
-                                                      repo.second ) );
+        m_repository_list.push_back( std::make_tuple( url_sha.substr( 0, 16 ), repo.first, repo.second ) );
     }
 }
 
@@ -841,7 +814,6 @@ void PLUGIN_CONTENT_MANAGER::DiscardAllRepositoryCaches()
     }
 
     m_repository_cache.clear();
-
 }
 
 
@@ -896,8 +868,7 @@ void PLUGIN_CONTENT_MANAGER::MarkUninstalled( const PCM_PACKAGE& aPackage )
 }
 
 
-PCM_PACKAGE_STATE PLUGIN_CONTENT_MANAGER::GetPackageState( const wxString& aRepositoryId,
-                                                           const wxString& aPackageId )
+PCM_PACKAGE_STATE PLUGIN_CONTENT_MANAGER::GetPackageState( const wxString& aRepositoryId, const wxString& aPackageId )
 {
     bool installed = m_installed.find( aPackageId ) != m_installed.end();
 
@@ -942,10 +913,9 @@ PCM_PACKAGE_STATE PLUGIN_CONTENT_MANAGER::GetPackageState( const wxString& aRepo
 }
 
 
-wxString PLUGIN_CONTENT_MANAGER::ResolveRepositoryId(
-        const wxString& aPackageId, const wxString& aRecordedName,
-        const STRING_TUPLE_LIST& aRepositoryList,
-        const std::unordered_map<wxString, PCM_REPOSITORY>& aCache )
+wxString PLUGIN_CONTENT_MANAGER::ResolveRepositoryId( const wxString& aPackageId, const wxString& aRecordedName,
+                                                      const STRING_TUPLE_LIST& aRepositoryList,
+                                                      const std::unordered_map<wxString, PCM_REPOSITORY>& aCache )
 {
     std::vector<wxString> publishers;
     std::vector<wxString> nameMatches;
@@ -986,15 +956,14 @@ bool PLUGIN_CONTENT_MANAGER::resolveInstalledPackageRepository( PCM_INSTALLATION
         if( !CacheRepository( aEntry.repository_id ) )
             return false;
 
-        return getCachedRepository( aEntry.repository_id )
-                       .package_map.count( aEntry.package.identifier ) > 0;
+        return getCachedRepository( aEntry.repository_id ).package_map.count( aEntry.package.identifier ) > 0;
     }
 
     for( const auto& [id, name, url] : m_repository_list )
         CacheRepository( id );
 
-    wxString resolved = ResolveRepositoryId( aEntry.package.identifier, aEntry.repository_name,
-                                             m_repository_list, m_repository_cache );
+    wxString resolved = ResolveRepositoryId( aEntry.package.identifier, aEntry.repository_name, m_repository_list,
+                                             m_repository_cache );
 
     if( resolved.IsEmpty() )
     {
@@ -1003,8 +972,8 @@ bool PLUGIN_CONTENT_MANAGER::resolveInstalledPackageRepository( PCM_INSTALLATION
         return false;
     }
 
-    wxLogTrace( tracePcm, wxS( "Package %s repository id repaired from '%s' to '%s'" ),
-                aEntry.package.identifier, aEntry.repository_id, resolved );
+    wxLogTrace( tracePcm, wxS( "Package %s repository id repaired from '%s' to '%s'" ), aEntry.package.identifier,
+                aEntry.repository_id, resolved );
 
     aEntry.repository_id = resolved;
     aEntry.repository_name = getCachedRepository( resolved ).name;
@@ -1030,12 +999,11 @@ const wxString PLUGIN_CONTENT_MANAGER::GetPackageUpdateVersion( const PCM_PACKAG
 
     const PCM_INSTALLATION_ENTRY& entry = m_installed.at( aPackage.identifier );
 
-    auto installed_ver_it = std::find_if(
-            entry.package.versions.begin(), entry.package.versions.end(),
-            [&]( const PACKAGE_VERSION& ver )
-            {
-                return ver.version == entry.current_version;
-            } );
+    auto installed_ver_it = std::find_if( entry.package.versions.begin(), entry.package.versions.end(),
+                                          [&]( const PACKAGE_VERSION& ver )
+                                          {
+                                              return ver.version == entry.current_version;
+                                          } );
 
     wxCHECK_MSG( installed_ver_it != entry.package.versions.end(), wxEmptyString,
                  wxT( "Installed package version not found" ) );
@@ -1043,8 +1011,7 @@ const wxString PLUGIN_CONTENT_MANAGER::GetPackageUpdateVersion( const PCM_PACKAG
     auto ver_it = std::find_if( aPackage.versions.begin(), aPackage.versions.end(),
                                 [&]( const PACKAGE_VERSION& ver )
                                 {
-                                    return ver.compatible
-                                           && installed_ver_it->status >= ver.status
+                                    return ver.compatible && installed_ver_it->status >= ver.status
                                            && installed_ver_it->parsed_version < ver.parsed_version;
                                 } );
 
@@ -1053,8 +1020,8 @@ const wxString PLUGIN_CONTENT_MANAGER::GetPackageUpdateVersion( const PCM_PACKAG
 
 time_t PLUGIN_CONTENT_MANAGER::getCurrentTimestamp() const
 {
-    return std::chrono::duration_cast<std::chrono::seconds>(
-                   std::chrono::system_clock::now().time_since_epoch() ).count();
+    return std::chrono::duration_cast<std::chrono::seconds>( std::chrono::system_clock::now().time_since_epoch() )
+            .count();
 }
 
 
@@ -1104,11 +1071,9 @@ const std::vector<PCM_INSTALLATION_ENTRY> PLUGIN_CONTENT_MANAGER::GetInstalledPa
 }
 
 
-const wxString&
-PLUGIN_CONTENT_MANAGER::GetInstalledPackageVersion( const wxString& aPackageId ) const
+const wxString& PLUGIN_CONTENT_MANAGER::GetInstalledPackageVersion( const wxString& aPackageId ) const
 {
-    wxASSERT_MSG( m_installed.find( aPackageId ) != m_installed.end(),
-                  wxT( "Installed package not found." ) );
+    wxASSERT_MSG( m_installed.find( aPackageId ) != m_installed.end(), wxT( "Installed package not found." ) );
 
     return m_installed.at( aPackageId ).current_version;
 }
@@ -1132,26 +1097,24 @@ void PLUGIN_CONTENT_MANAGER::SetPinned( const wxString& aPackageId, const bool a
 }
 
 
-int PLUGIN_CONTENT_MANAGER::GetPackageSearchRank( const PCM_PACKAGE& aPackage,
-                                                  const wxString&    aSearchTerm )
+int PLUGIN_CONTENT_MANAGER::GetPackageSearchRank( const PCM_PACKAGE& aPackage, const wxString& aSearchTerm )
 {
     wxArrayString terms = wxStringTokenize( aSearchTerm.Lower(), wxS( " " ), wxTOKEN_STRTOK );
     int           rank = 0;
 
-    const auto find_term_matches =
-            [&]( const wxString& str )
-            {
-                int      result = 0;
-                wxString lower = str.Lower();
+    const auto find_term_matches = [&]( const wxString& str )
+    {
+        int      result = 0;
+        wxString lower = str.Lower();
 
-                for( const wxString& term : terms )
-                {
-                    if( lower.Find( term ) != wxNOT_FOUND )
-                        result += 1;
-                }
+        for( const wxString& term : terms )
+        {
+            if( lower.Find( term ) != wxNOT_FOUND )
+                result += 1;
+        }
 
-                return result;
-            };
+        return result;
+    };
 
     // Match on package id
     if( terms.size() == 1 && terms[0] == aPackage.identifier )
@@ -1212,8 +1175,7 @@ PLUGIN_CONTENT_MANAGER::GetRepositoryPackageBitmaps( const wxString& aRepository
 
     for( wxArchiveEntry* entry = zip.GetNextEntry(); entry; entry = zip.GetNextEntry() )
     {
-        wxArrayString path_parts = wxSplit( entry->GetName(), wxFileName::GetPathSeparator(),
-                                            (wxChar) 0 );
+        wxArrayString path_parts = wxSplit( entry->GetName(), wxFileName::GetPathSeparator(), (wxChar) 0 );
 
         if( path_parts.size() != 2 || path_parts[1] != wxT( "icon.png" ) )
             continue;
@@ -1281,7 +1243,8 @@ std::unordered_map<wxString, wxBitmap> PLUGIN_CONTENT_MANAGER::GetInstalledPacka
 
 struct UPDATE_CANCELLER
 {
-    UPDATE_CANCELLER( std::shared_ptr<BACKGROUND_JOB>& aJob ) : m_jobToCancel( aJob ) {};
+    UPDATE_CANCELLER( std::shared_ptr<BACKGROUND_JOB>& aJob ) :
+            m_jobToCancel( aJob ) {};
     ~UPDATE_CANCELLER()
     {
         if( m_jobToCancel )
@@ -1324,14 +1287,13 @@ void PLUGIN_CONTENT_MANAGER::RunBackgroundUpdate()
                         repo_ids.insert( pair.second.repository_id );
                 }
 
-                for( const auto& [ repository_id, name, url ] : m_repository_list )
+                for( const auto& [repository_id, name, url] : m_repository_list )
                 {
                     m_updateBackgroundJob->m_reporter->AdvancePhase();
                     if( repo_ids.count( repository_id ) == 0 )
                         continue;
 
-                    m_updateBackgroundJob->m_reporter->Report(
-                            _( "Fetching repository..." ) );
+                    m_updateBackgroundJob->m_reporter->Report( _( "Fetching repository..." ) );
                     CacheRepository( repository_id );
 
                     if( m_updateBackgroundJob->m_reporter->IsCancelled() )
@@ -1353,8 +1315,7 @@ void PLUGIN_CONTENT_MANAGER::RunBackgroundUpdate()
 
                     if( !entry.pinned && resolveInstalledPackageRepository( entry ) )
                     {
-                        PCM_PACKAGE_STATE state = GetPackageState( entry.repository_id,
-                                                                   entry.package.identifier );
+                        PCM_PACKAGE_STATE state = GetPackageState( entry.repository_id, entry.package.identifier );
 
                         if( state == PPS_UPDATE_AVAILABLE )
                             availableUpdateCount++;

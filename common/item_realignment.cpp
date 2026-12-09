@@ -42,8 +42,7 @@ static EDA_ANGLE Snap90Degrees( const EDA_ANGLE& aAngle )
 
 
 std::optional<ITEM_REALIGNER_BASE::TRANSFORM>
-ORTHO_ITEM_REALIGNER::GetTransform( const std::vector<VECTOR2I>& aPtsA,
-                                    const std::vector<VECTOR2I>& aPtsB ) const
+ORTHO_ITEM_REALIGNER::GetTransform( const std::vector<VECTOR2I>& aPtsA, const std::vector<VECTOR2I>& aPtsB ) const
 {
     wxCHECK_MSG( aPtsA.size() == aPtsB.size(), std::nullopt, "Point lists must be the same length" );
 

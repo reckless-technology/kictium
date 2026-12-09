@@ -35,9 +35,7 @@ public:
     explicit TRACK_BALL( float aInitialDistance );
     explicit TRACK_BALL( SFVEC3F aInitPos, SFVEC3F aLookat, PROJECTION_TYPE aProjectionType );
 
-    virtual ~TRACK_BALL()
-    {
-    }
+    virtual ~TRACK_BALL() {}
 
     void Drag( const wxPoint& aNewMousePosition ) override;
 

@@ -124,22 +124,22 @@ bool PCB_EDIT_FRAME::LoadProjectSettings()
     POLYGON_POURS::MigrateShelvedIds( *GetBoard(), localSettings.m_ShelvedPours );
     POLYGON_POURS::UnfillShelved( *GetBoard() );
 
-    PCB_SELECTION_TOOL*       selTool = GetToolManager()->GetTool<PCB_SELECTION_TOOL>();
+    PCB_SELECTION_TOOL*           selTool = GetToolManager()->GetTool<PCB_SELECTION_TOOL>();
     PCB_SELECTION_FILTER_OPTIONS& filterOpts = selTool->GetFilter();
 
     filterOpts = localSettings.m_PcbSelectionFilter;
     m_selectionFilterPanel->SetCheckboxesFromFilter( filterOpts );
 
-    PCB_DISPLAY_OPTIONS opts   = GetDisplayOptions();
+    PCB_DISPLAY_OPTIONS opts = GetDisplayOptions();
     opts.m_ContrastModeDisplay = localSettings.m_ContrastModeDisplay;
-    opts.m_NetColorMode        = localSettings.m_NetColorMode;
-    opts.m_TrackOpacity        = localSettings.m_TrackOpacity;
-    opts.m_ViaOpacity          = localSettings.m_ViaOpacity;
-    opts.m_PadOpacity          = localSettings.m_PadOpacity;
-    opts.m_ZoneOpacity         = localSettings.m_ZoneOpacity;
-    opts.m_ZoneDisplayMode     = localSettings.m_ZoneDisplayMode;
-    opts.m_ImageOpacity        = localSettings.m_ImageOpacity;
-    opts.m_FilledShapeOpacity        = localSettings.m_ShapeOpacity;
+    opts.m_NetColorMode = localSettings.m_NetColorMode;
+    opts.m_TrackOpacity = localSettings.m_TrackOpacity;
+    opts.m_ViaOpacity = localSettings.m_ViaOpacity;
+    opts.m_PadOpacity = localSettings.m_PadOpacity;
+    opts.m_ZoneOpacity = localSettings.m_ZoneOpacity;
+    opts.m_ZoneDisplayMode = localSettings.m_ZoneDisplayMode;
+    opts.m_ImageOpacity = localSettings.m_ImageOpacity;
+    opts.m_FilledShapeOpacity = localSettings.m_ShapeOpacity;
     opts.m_OutsideGroupOpacity = localSettings.m_OutsideGroupOpacity;
 
     // No refresh here: callers of LoadProjectSettings refresh later
@@ -190,7 +190,7 @@ void PCB_EDIT_FRAME::SaveProjectLocalSettings()
 
     netSettings->ClearNetColorAssignments();
 
-    for( const auto& [ netcode, color ] : renderSettings->GetNetColorMap() )
+    for( const auto& [netcode, color] : renderSettings->GetNetColorMap() )
     {
         if( NETINFO_ITEM* net = nets.GetNetItem( netcode ) )
             netSettings->SetNetColorAssignment( net->GetNetname(), color );
@@ -226,20 +226,20 @@ void PCB_EDIT_FRAME::saveProjectSettings()
     PROJECT_LOCAL_SETTINGS& localSettings = Prj().GetLocalSettings();
 
     // Save appearance control settings
-    localSettings.m_ActiveLayer       = GetActiveLayer();
+    localSettings.m_ActiveLayer = GetActiveLayer();
     localSettings.m_ActiveLayerPreset = m_appearancePanel->GetActiveLayerPreset();
 
     const PCB_DISPLAY_OPTIONS& displayOpts = GetDisplayOptions();
 
     localSettings.m_ContrastModeDisplay = displayOpts.m_ContrastModeDisplay;
-    localSettings.m_NetColorMode        = displayOpts.m_NetColorMode;
-    localSettings.m_TrackOpacity        = displayOpts.m_TrackOpacity;
-    localSettings.m_ViaOpacity          = displayOpts.m_ViaOpacity;
-    localSettings.m_PadOpacity          = displayOpts.m_PadOpacity;
-    localSettings.m_ZoneOpacity         = displayOpts.m_ZoneOpacity;
-    localSettings.m_ZoneDisplayMode     = displayOpts.m_ZoneDisplayMode;
-    localSettings.m_ImageOpacity        = displayOpts.m_ImageOpacity;
-    localSettings.m_ShapeOpacity        = displayOpts.m_FilledShapeOpacity;
+    localSettings.m_NetColorMode = displayOpts.m_NetColorMode;
+    localSettings.m_TrackOpacity = displayOpts.m_TrackOpacity;
+    localSettings.m_ViaOpacity = displayOpts.m_ViaOpacity;
+    localSettings.m_PadOpacity = displayOpts.m_PadOpacity;
+    localSettings.m_ZoneOpacity = displayOpts.m_ZoneOpacity;
+    localSettings.m_ZoneDisplayMode = displayOpts.m_ZoneDisplayMode;
+    localSettings.m_ImageOpacity = displayOpts.m_ImageOpacity;
+    localSettings.m_ShapeOpacity = displayOpts.m_FilledShapeOpacity;
     localSettings.m_OutsideGroupOpacity = displayOpts.m_OutsideGroupOpacity;
 
     // Save Design settings

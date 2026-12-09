@@ -31,7 +31,7 @@
 #include <widgets/std_bitmap_button.h>
 #include <netlist_reader/pcb_netlist.h>
 #include <netlist_reader/board_netlist_updater.h>
-#include <project/project_file.h>  // LAST_PATH_TYPE
+#include <project/project_file.h> // LAST_PATH_TYPE
 #include <dialog_import_netlist.h>
 #include <widgets/wx_html_report_panel.h>
 #include <kiplatform/ui.h>
@@ -62,12 +62,12 @@ DIALOG_IMPORT_NETLIST::DIALOG_IMPORT_NETLIST( PCB_EDIT_FRAME* aParent, wxString&
     m_NetlistFilenameCtrl->SetValue( m_netlistPath );
     m_browseButton->SetBitmap( KiBitmapBundle( BITMAPS::small_folder ) );
 
-    m_MessageWindow->SetLabel( _("Changes to Be Applied") );
+    m_MessageWindow->SetLabel( _( "Changes to Be Applied" ) );
     m_MessageWindow->SetFileName( Prj().GetProjectPath() + wxT( "report.txt" ) );
 
-    SetupStandardButtons( { { wxID_OK,     _( "Load and Test Netlist" ) },
+    SetupStandardButtons( { { wxID_OK, _( "Load and Test Netlist" ) },
                             { wxID_CANCEL, _( "Close" ) },
-                            { wxID_APPLY,  _( "Update PCB" ) } } );
+                            { wxID_APPLY, _( "Update PCB" ) } } );
 
     finishDialogSettings();
 
@@ -117,7 +117,6 @@ void DIALOG_IMPORT_NETLIST::onBrowseNetlistFiles( wxCommandEvent& event [[maybe_
     m_NetlistFilenameCtrl->SetValue( FilesDialog.GetPath() );
     onFilenameChanged( false );
 }
-
 
 
 void DIALOG_IMPORT_NETLIST::onImportNetlist( wxCommandEvent& event [[maybe_unused]] )
@@ -198,7 +197,7 @@ void DIALOG_IMPORT_NETLIST::OnOptionChanged( wxCommandEvent& event [[maybe_unuse
 
 void DIALOG_IMPORT_NETLIST::loadNetlist( bool aDryRun )
 {
-    wxString netlistFileName = m_NetlistFilenameCtrl->GetValue();
+    wxString   netlistFileName = m_NetlistFilenameCtrl->GetValue();
     wxFileName fn = netlistFileName;
 
     if( !fn.IsOk() || !fn.FileExists() )
@@ -210,7 +209,7 @@ void DIALOG_IMPORT_NETLIST::loadNetlist( bool aDryRun )
     wxBusyCursor busy;
 
     wxString msg;
-    msg.Printf( _( "Reading netlist file '%s'.\n" ), netlistFileName  );
+    msg.Printf( _( "Reading netlist file '%s'.\n" ), netlistFileName );
     reporter.ReportHead( msg, RPT_SEVERITY_INFO );
 
     if( m_matchByTimestamp->GetSelection() == 1 )
@@ -235,7 +234,7 @@ void DIALOG_IMPORT_NETLIST::loadNetlist( bool aDryRun )
     updater.SetIsDryRun( aDryRun );
     updater.SetWillDrag( !aDryRun );
     updater.SetLookupByTimestamp( m_matchByTimestamp->GetSelection() == 0 );
-    updater.SetDeleteUnusedFootprints( m_cbDeleteExtraFootprints->GetValue());
+    updater.SetDeleteUnusedFootprints( m_cbDeleteExtraFootprints->GetValue() );
     updater.SetReplaceFootprints( m_cbUpdateFootprints->GetValue() );
     updater.SetTransferGroups( m_cbTransferGroups->GetValue() );
     updater.SetOverrideLocks( m_cbOverrideLocks->GetValue() );
@@ -250,5 +249,3 @@ void DIALOG_IMPORT_NETLIST::loadNetlist( bool aDryRun )
 
     m_parent->OnNetlistChanged( updater, &m_runDragCommand );
 }
-
-

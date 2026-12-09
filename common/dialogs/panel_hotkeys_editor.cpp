@@ -92,8 +92,7 @@ PANEL_HOTKEYS_EDITOR::PANEL_HOTKEYS_EDITOR( EDA_BASE_FRAME* aFrame, wxWindow* aW
 #if wxVERSION_NUMBER < 3203
 
     // Work around a bug that clips the text vertically in the wxSearchCtrl on GTK
-    m_filterSearch->SetMinSize(
-            wxSize( m_filterSearch->GetSize().x, int( m_filterSearch->GetSize().y * 1.6 ) ) );
+    m_filterSearch->SetMinSize( wxSize( m_filterSearch->GetSize().x, int( m_filterSearch->GetSize().y * 1.6 ) ) );
 #endif
 
 #endif
@@ -122,40 +121,29 @@ void PANEL_HOTKEYS_EDITOR::ResetPanel()
 void PANEL_HOTKEYS_EDITOR::installButtons( wxSizer* aSizer )
 {
     BUTTON_ROW_PANEL::BTN_DEF_LIST l_btn_defs = {
-        {
-            wxID_RESET,
-            _( "Undo All Changes" ),
-            _( "Undo all changes made so far in this dialog" ),
-            [this]( wxCommandEvent& )
-            {
-                m_hotkeyListCtrl->ResetAllHotkeys( false );
-            }
-        },
-        {
-            wxID_ANY,
-            _( "Import Hotkeys..." ),
-            _( "Import hotkey definitions from an external file, replacing the current values" ),
-            [this]( wxCommandEvent& )
-            {
-                ImportHotKeys();
-            }
-        }
+        { wxID_RESET, _( "Undo All Changes" ), _( "Undo all changes made so far in this dialog" ),
+          [this]( wxCommandEvent& )
+          {
+              m_hotkeyListCtrl->ResetAllHotkeys( false );
+          } },
+        { wxID_ANY, _( "Import Hotkeys..." ),
+          _( "Import hotkey definitions from an external file, replacing the current values" ),
+          [this]( wxCommandEvent& )
+          {
+              ImportHotKeys();
+          } }
     };
 
     if( ADVANCED_CFG::GetCfg().m_HotkeysDumper )
     {
         // Add hotkeys dumper (does not need translation, it's a dev tool only)
-        l_btn_defs.push_back( {
-                wxID_ANY, wxT( "Dump Hotkeys" ), wxEmptyString,
-                [this]( wxCommandEvent& )
-                {
-                    dumpHotkeys();
-                }
-            } );
+        l_btn_defs.push_back( { wxID_ANY, wxT( "Dump Hotkeys" ), wxEmptyString, [this]( wxCommandEvent& )
+                                {
+                                    dumpHotkeys();
+                                } } );
     }
 
-    const BUTTON_ROW_PANEL::BTN_DEF_LIST r_btn_defs = {
-    };
+    const BUTTON_ROW_PANEL::BTN_DEF_LIST r_btn_defs = {};
 
     auto btnPanel = std::make_unique<BUTTON_ROW_PANEL>( this, l_btn_defs, r_btn_defs );
 
@@ -206,9 +194,8 @@ void PANEL_HOTKEYS_EDITOR::OnFilterSearch( wxCommandEvent& aEvent )
 
 void PANEL_HOTKEYS_EDITOR::ImportHotKeys()
 {
-    wxString filename = wxFileSelector( _( "Import Hotkeys File:" ), m_frame->GetMruPath(),
-                                        wxEmptyString, FILEEXT::HotkeyFileExtension,
-                                        FILEEXT::HotkeyFileWildcard(), wxFD_OPEN,
+    wxString filename = wxFileSelector( _( "Import Hotkeys File:" ), m_frame->GetMruPath(), wxEmptyString,
+                                        FILEEXT::HotkeyFileExtension, FILEEXT::HotkeyFileWildcard(), wxFD_OPEN,
                                         wxGetTopLevelParent( this ) );
 
     if( filename.IsEmpty() )
@@ -221,9 +208,9 @@ void PANEL_HOTKEYS_EDITOR::ImportHotKeys()
     // Overlay the imported hotkeys onto the hotkey store
     std::set<wxString> ignoredReservedKeys;
 
-    for( HOTKEY_SECTION& section: m_hotkeyStore.GetSections() )
+    for( HOTKEY_SECTION& section : m_hotkeyStore.GetSections() )
     {
-        for( HOTKEY& hotkey: section.m_HotKeys )
+        for( HOTKEY& hotkey : section.m_HotKeys )
         {
             auto imported = importedHotKeys.find( hotkey.m_Actions[0]->GetName() );
 
@@ -268,10 +255,9 @@ void PANEL_HOTKEYS_EDITOR::ImportHotKeys()
 
 void PANEL_HOTKEYS_EDITOR::dumpHotkeys()
 {
-    wxString filename = wxFileSelector( wxT( "Hotkeys File" ), m_frame->GetMruPath(),
-                                        wxEmptyString, FILEEXT::TextFileExtension,
-                                        FILEEXT::TextFileWildcard(),
-                                        wxFD_SAVE, wxGetTopLevelParent( this ) );
+    wxString filename =
+            wxFileSelector( wxT( "Hotkeys File" ), m_frame->GetMruPath(), wxEmptyString, FILEEXT::TextFileExtension,
+                            FILEEXT::TextFileWildcard(), wxFD_SAVE, wxGetTopLevelParent( this ) );
 
     if( filename.IsEmpty() )
         return;
@@ -279,7 +265,7 @@ void PANEL_HOTKEYS_EDITOR::dumpHotkeys()
     wxFileName fn( filename );
 
     wxFFileOutputStream fileStream( fn.GetFullPath(), "w" );
-    wxTextOutputStream stream( fileStream );
+    wxTextOutputStream  stream( fileStream );
 
     if( !fn.IsDirWritable() || ( fn.Exists() && !fn.IsFileWritable() ) )
         return;
@@ -298,8 +284,7 @@ void PANEL_HOTKEYS_EDITOR::dumpHotkeys()
 
             if( hk.m_EditKeycode > 0 )
             {
-                stream << wxT( "  | kbd:[" ) << KeyNameFromKeyCode( hk.m_EditKeycode ) << ']'
-                       << endl;
+                stream << wxT( "  | kbd:[" ) << KeyNameFromKeyCode( hk.m_EditKeycode ) << ']' << endl;
             }
             else
             {

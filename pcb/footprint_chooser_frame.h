@@ -37,7 +37,10 @@ class BITMAP_BUTTON;
 class BOARD;
 class CAMERA;
 
-namespace PCB { struct IFACE; }
+namespace PCB
+{
+struct IFACE;
+}
 
 
 class FOOTPRINT_CHOOSER_FRAME : public PCB_BASE_FRAME
@@ -100,7 +103,7 @@ private:
     void quiescePreview();
 
     WINDOW_SETTINGS* GetWindowSettings( APP_SETTINGS_BASE* aCfg ) override;
-    COLOR_SETTINGS* GetColorSettings( bool aForceRefresh ) const override;
+    COLOR_SETTINGS*  GetColorSettings( bool aForceRefresh ) const override;
 
     void toggleBottomSplit( wxCommandEvent& event );
     void on3DviewReq( wxCommandEvent& event );
@@ -125,25 +128,25 @@ private:
 
     DECLARE_EVENT_TABLE()
 
-    friend struct PCB::IFACE;       // constructor called from here only
+    friend struct PCB::IFACE; // constructor called from here only
 
 private:
     PANEL_FOOTPRINT_CHOOSER* m_chooserPanel;
     wxPanel*                 m_bottomPanel;
     inline static bool       m_showDescription = true; // Init true to show the m_details panel
-    inline static bool       m_showFpMode = true;  // Init true to show the footprint
-    inline static bool       m_show3DMode = false; // Init false to hide the 3D model
+    inline static bool       m_showFpMode = true;      // Init true to show the footprint
+    inline static bool       m_show3DMode = false;     // Init false to hide the 3D model
     wxCheckBox*              m_filterByPinCount;
     wxCheckBox*              m_filterByFPFilters;
     wxCheckBox*              m_show3DViewer;
 
-    BOARD_ADAPTER            m_boardAdapter;
-    EDA_3D_CANVAS*           m_preview3DCanvas;
-    CAMERA&                  m_currentCamera;
-    TRACK_BALL               m_trackBallCamera;
-    BITMAP_BUTTON*           m_toggleDescription;
-    BITMAP_BUTTON*           m_grButtonFpView;
-    BITMAP_BUTTON*           m_grButton3DView;
+    BOARD_ADAPTER  m_boardAdapter;
+    EDA_3D_CANVAS* m_preview3DCanvas;
+    CAMERA&        m_currentCamera;
+    TRACK_BALL     m_trackBallCamera;
+    BITMAP_BUTTON* m_toggleDescription;
+    BITMAP_BUTTON* m_grButtonFpView;
+    BITMAP_BUTTON* m_grButton3DView;
 
     int                                             m_pinCount;
     std::vector<std::unique_ptr<EDA_PATTERN_MATCH>> m_fpFilters;
@@ -151,9 +154,9 @@ private:
     // On MacOS (at least) SetFocus() calls made in the constructor will fail because a
     // window that isn't yet visible will return false to AcceptsFocus().  So we must delay
     // the initial-focus SetFocus() call to the first paint event.
-    bool                     m_firstPaintEvent;
+    bool m_firstPaintEvent;
 
-    bool                     m_quiesced = false;
+    bool m_quiesced = false;
 };
 
-#endif  // FOOTPRINT_CHOOSER_FRAME_H
+#endif // FOOTPRINT_CHOOSER_FRAME_H

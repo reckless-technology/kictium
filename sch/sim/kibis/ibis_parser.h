@@ -53,10 +53,7 @@
 class IBIS_BASE
 {
 public:
-    IBIS_BASE( REPORTER* aReporter )
-    {
-        m_Reporter = aReporter;
-    };
+    IBIS_BASE( REPORTER* aReporter ) { m_Reporter = aReporter; };
 
     virtual ~IBIS_BASE() = default;
 
@@ -90,8 +87,7 @@ class IBIS_INPUT : public IBIS_BASE
 {
 public:
     IBIS_INPUT( REPORTER* aReporter ) :
-            IBIS_BASE( aReporter )
-    {};
+            IBIS_BASE( aReporter ) {};
 
     /** @brief Check if the data held by the object is valid.
      *
@@ -123,10 +119,9 @@ class IBIS_MATRIX : public IBIS_INPUT
 {
 public:
     IBIS_MATRIX( REPORTER* aReporter ) :
-            IBIS_INPUT( aReporter )
-    {};
+            IBIS_INPUT( aReporter ) {};
 
-    virtual ~IBIS_MATRIX(){};
+    virtual ~IBIS_MATRIX() {};
 
     IBIS_MATRIX_TYPE    m_type = IBIS_MATRIX_TYPE::UNDEFINED;
     int                 m_rows = -1;
@@ -141,8 +136,7 @@ class IBIS_SECTION : public IBIS_INPUT
 {
 public:
     IBIS_SECTION( REPORTER* aReporter ) :
-            IBIS_INPUT( aReporter )
-    {};
+            IBIS_INPUT( aReporter ) {};
 };
 
 
@@ -150,8 +144,7 @@ class IbisHeader : IBIS_SECTION
 {
 public:
     IbisHeader( REPORTER* aReporter ) :
-            IBIS_SECTION( aReporter )
-    {};
+            IBIS_SECTION( aReporter ) {};
 
     double      m_ibisVersion = -1;
     double      m_fileRevision = -1;
@@ -170,8 +163,7 @@ class TypMinMaxValue : public IBIS_INPUT
 {
 public:
     TypMinMaxValue( REPORTER* aReporter ) :
-            IBIS_INPUT( aReporter )
-    {};
+            IBIS_INPUT( aReporter ) {};
 
     double value[3] = { nan( NAN_NA ), nan( NAN_NA ), nan( NAN_NA ) };
 
@@ -190,8 +182,7 @@ public:
             IBIS_INPUT( aReporter ),
             m_Rpkg( aReporter ),
             m_Lpkg( aReporter ),
-            m_Cpkg( aReporter )
-    {};
+            m_Cpkg( aReporter ) {};
 
     TypMinMaxValue m_Rpkg;
     TypMinMaxValue m_Lpkg;
@@ -205,18 +196,16 @@ class IbisComponentPin : public IBIS_INPUT
 {
 public:
     IbisComponentPin( REPORTER* aReporter ) :
-            IBIS_INPUT( aReporter )
-    {};
+            IBIS_INPUT( aReporter ) {};
 
-    virtual ~IbisComponentPin()
-    {};
+    virtual ~IbisComponentPin() {};
 
     std::string m_pinName;
     std::string m_signalName;
     std::string m_modelName;
-    double   m_Rpin = nan( NAN_NA );
-    double   m_Lpin = nan( NAN_NA );
-    double   m_Cpin = nan( NAN_NA );
+    double      m_Rpin = nan( NAN_NA );
+    double      m_Lpin = nan( NAN_NA );
+    double      m_Cpin = nan( NAN_NA );
 
     int m_Rcol = 0;
     int m_Lcol = 0;
@@ -232,11 +221,9 @@ class IbisComponentPinMapping : public IBIS_INPUT
 {
 public:
     IbisComponentPinMapping( REPORTER* aReporter ) :
-            IBIS_INPUT( aReporter )
-    {};
+            IBIS_INPUT( aReporter ) {};
 
-    virtual ~IbisComponentPinMapping()
-    {};
+    virtual ~IbisComponentPinMapping() {};
 
     std::string m_pinName;
     std::string m_PDref;
@@ -252,16 +239,14 @@ class IbisDiffPinEntry : public IBIS_INPUT
 public:
     IbisDiffPinEntry( REPORTER* aReporter ) :
             IBIS_INPUT( aReporter ),
-            tdelay( aReporter )
-    {};
+            tdelay( aReporter ) {};
 
-    virtual ~IbisDiffPinEntry()
-    {};
+    virtual ~IbisDiffPinEntry() {};
 
-    std::string     pinA;
-    std::string     pinB;
-    double          Vdiff = 0.2; // ignored for input
-    TypMinMaxValue  tdelay = 0;  // ignored for outputs
+    std::string    pinA;
+    std::string    pinB;
+    double         Vdiff = 0.2; // ignored for input
+    TypMinMaxValue tdelay = 0;  // ignored for outputs
 };
 
 
@@ -269,8 +254,7 @@ class IbisDiffPin : IBIS_INPUT
 {
 public:
     IbisDiffPin( REPORTER* aReporter ) :
-            IBIS_INPUT( aReporter )
-    {};
+            IBIS_INPUT( aReporter ) {};
 
     std::vector<IbisDiffPinEntry> m_entries;
 };
@@ -281,11 +265,9 @@ class IbisComponentSeriesPinMapping : public IBIS_INPUT
 {
 public:
     IbisComponentSeriesPinMapping( REPORTER* aReporter ) :
-            IBIS_INPUT( aReporter )
-    {};
+            IBIS_INPUT( aReporter ) {};
 
-    virtual ~IbisComponentSeriesPinMapping()
-    {};
+    virtual ~IbisComponentSeriesPinMapping() {};
 
     std::string m_pin1;
     std::string m_pin2;
@@ -300,22 +282,20 @@ public:
     IbisComponent( REPORTER* aReporter ) :
             IBIS_INPUT( aReporter ),
             m_package( aReporter ),
-            m_diffPin( aReporter )
-    {};
+            m_diffPin( aReporter ) {};
 
-    virtual ~IbisComponent()
-    {};
+    virtual ~IbisComponent() {};
 
-    std::string                                    m_name = "";
-    std::string                                    m_manufacturer = "";
-    IbisComponentPackage                           m_package;
-    std::vector<IbisComponentPin>                  m_pins;
-    std::vector<IbisComponentPinMapping>           m_pinMappings;
-    std::string                                    m_packageModel;
-    std::string                                    m_busLabel;
-    std::string                                    m_dieSupplyPads;
-    IbisDiffPin                                    m_diffPin;
-    std::vector<IbisComponentSeriesPinMapping>     m_seriesPinMappings;
+    std::string                                m_name = "";
+    std::string                                m_manufacturer = "";
+    IbisComponentPackage                       m_package;
+    std::vector<IbisComponentPin>              m_pins;
+    std::vector<IbisComponentPinMapping>       m_pinMappings;
+    std::string                                m_packageModel;
+    std::string                                m_busLabel;
+    std::string                                m_dieSupplyPads;
+    IbisDiffPin                                m_diffPin;
+    std::vector<IbisComponentSeriesPinMapping> m_seriesPinMappings;
 
     bool Check() override;
 };
@@ -333,13 +313,11 @@ class IbisModelSelector : public IBIS_INPUT
 {
 public:
     IbisModelSelector( REPORTER* aReporter ) :
-            IBIS_INPUT( aReporter )
-    {};
+            IBIS_INPUT( aReporter ) {};
 
-    virtual ~IbisModelSelector()
-    {};
+    virtual ~IbisModelSelector() {};
 
-    std::string                            m_name;
+    std::string                         m_name;
     std::vector<IbisModelSelectorEntry> m_models;
 
     bool Check() override;
@@ -351,11 +329,9 @@ class IVtableEntry : public IBIS_INPUT
 public:
     IVtableEntry( REPORTER* aReporter ) :
             IBIS_INPUT( aReporter ),
-            I( aReporter )
-    {};
+            I( aReporter ) {};
 
-    virtual ~IVtableEntry()
-    {};
+    virtual ~IVtableEntry() {};
 
     double         V = 0;
     TypMinMaxValue I;
@@ -366,8 +342,7 @@ class IVtable : public IBIS_INPUT
 {
 public:
     IVtable( REPORTER* aReporter ) :
-            IBIS_INPUT( aReporter )
-    {};
+            IBIS_INPUT( aReporter ) {};
 
     std::vector<IVtableEntry> m_entries;
 
@@ -407,11 +382,9 @@ class VTtableEntry : public IBIS_INPUT
 public:
     VTtableEntry( REPORTER* aReporter ) :
             IBIS_INPUT( aReporter ),
-            V( aReporter )
-    {};
+            V( aReporter ) {};
 
-    virtual ~VTtableEntry()
-    {};
+    virtual ~VTtableEntry() {};
 
     double         t = 0;
     TypMinMaxValue V = 0;
@@ -422,8 +395,7 @@ class VTtable : public IBIS_INPUT
 {
 public:
     VTtable( REPORTER* aReporter ) :
-            IBIS_INPUT( aReporter )
-    {};
+            IBIS_INPUT( aReporter ) {};
 
     std::vector<VTtableEntry> m_entries;
 };
@@ -438,7 +410,7 @@ Series, and Series_switch.
 enum class IBIS_MODEL_TYPE
 {
     UNDEFINED,
-    INPUT_STD,       // Do not use INPUT: it can conflict with a windows header on MSYS2
+    INPUT_STD, // Do not use INPUT: it can conflict with a windows header on MSYS2
     OUTPUT,
     IO,
     THREE_STATE,
@@ -476,7 +448,8 @@ public:
 class dvdtTypMinMax : public IBIS_INPUT
 {
 public:
-    dvdtTypMinMax( REPORTER* aReporter ) : IBIS_INPUT( aReporter ){};
+    dvdtTypMinMax( REPORTER* aReporter ) :
+            IBIS_INPUT( aReporter ) {};
     dvdt value[3];
 
     bool Check() override;
@@ -489,12 +462,11 @@ public:
     IbisRamp( REPORTER* aReporter ) :
             IBIS_INPUT( aReporter ),
             m_falling( aReporter ),
-            m_rising( aReporter )
-    {};
+            m_rising( aReporter ) {};
 
     dvdtTypMinMax m_falling;
     dvdtTypMinMax m_rising;
-    double m_Rload = 50; // The R_load subparameter is optional if the default 50 ohm load is used
+    double        m_Rload = 50; // The R_load subparameter is optional if the default 50 ohm load is used
 
     bool Check() override;
 };
@@ -512,8 +484,7 @@ class IbisWaveform : public IBIS_INPUT
 public:
     IbisWaveform( REPORTER* aReporter ) :
             IBIS_INPUT( aReporter ),
-            m_table( aReporter )
-    {};
+            m_table( aReporter ) {};
 
     VTtable            m_table;
     IBIS_WAVEFORM_TYPE m_type = IBIS_WAVEFORM_TYPE::RISING;
@@ -550,8 +521,7 @@ class IbisSubmodelMode
 public:
     IbisSubmodelMode( std::string name, IBIS_SUBMODEL_MODE mode ) :
             m_name( name ),
-            m_mode( mode )
-    {};
+            m_mode( mode ) {};
 
     std::string        m_name;
     IBIS_SUBMODEL_MODE m_mode;
@@ -564,8 +534,7 @@ class IbisMosfetEntry : public IBIS_INPUT
 public:
     IbisMosfetEntry( REPORTER* aReporter ) :
             IBIS_INPUT( aReporter ),
-            m_table( aReporter )
-    {};
+            m_table( aReporter ) {};
 
     double  m_Vds = nan( NAN_NA );
     IVtable m_table;
@@ -584,8 +553,7 @@ public:
             m_RlSeries( aReporter ),
             m_LcSeries( aReporter ),
             m_RcSeries( aReporter ),
-            m_seriesCurrent( aReporter )
-    {};
+            m_seriesCurrent( aReporter ) {};
 
     TypMinMaxValue               m_Rseries;
     TypMinMaxValue               m_Lseries;
@@ -631,12 +599,11 @@ public:
             m_ramp( aReporter ),
             m_series( aReporter ),
             m_seriesOn( aReporter ),
-            m_seriesOff( aReporter )
-    {};
+            m_seriesOff( aReporter ) {};
 
     virtual ~IbisModel() = default;
 
-    std::string        m_name;
+    std::string     m_name;
     IBIS_MODEL_TYPE m_type = IBIS_MODEL_TYPE::UNDEFINED;
     /* The Polarity, Enable, Vinl, Vinh, Vmeas, Cref, Rref, and Vref subparameters are optional. */
     /* the default values of Vinl = 0.8 V and Vinh = 2.0 V are assumed. */
@@ -680,9 +647,9 @@ public:
      * the [R/L/C/Rl/Lc/Rc Series] and [Series Current] values that appear
      * directly inside [Model].  For Series_switch models, the data inside the
      * [On] and [Off] sub-blocks goes into m_seriesOn and m_seriesOff. */
-    IbisSeriesData             m_series;
-    IbisSeriesData             m_seriesOn;
-    IbisSeriesData             m_seriesOff;
+    IbisSeriesData m_series;
+    IbisSeriesData m_seriesOn;
+    IbisSeriesData m_seriesOff;
 
     std::vector<IbisSubmodelMode> m_submodels;
 
@@ -713,8 +680,7 @@ public:
             m_POWERClamp( aReporter ),
             m_GNDPulse( aReporter ),
             m_POWERPulse( aReporter ),
-            m_ramp( aReporter )
-    {};
+            m_ramp( aReporter ) {};
 
     virtual ~IbisSubmodel() = default;
 
@@ -741,11 +707,9 @@ class IbisPackageModel : public IBIS_INPUT
 {
 public:
     IbisPackageModel( REPORTER* aReporter ) :
-            IBIS_INPUT( aReporter )
-    {};
+            IBIS_INPUT( aReporter ) {};
 
-    virtual ~IbisPackageModel()
-    {};
+    virtual ~IbisPackageModel() {};
 
     std::string                m_name;
     std::string                m_manufacturer;
@@ -767,11 +731,9 @@ class IbisFile : public IBIS_INPUT
 public:
     IbisFile( REPORTER* aReporter ) :
             IBIS_INPUT( aReporter ),
-            m_header( aReporter )
-    {};
+            m_header( aReporter ) {};
 
-    virtual ~IbisFile()
-    {};
+    virtual ~IbisFile() {};
 
     IbisHeader                          m_header;
     std::vector<IbisComponent>          m_components;
@@ -828,33 +790,32 @@ class IbisParser : public IBIS_INPUT
 public:
     IbisParser( REPORTER* aReporter ) :
             IBIS_INPUT( aReporter ),
-            m_ibisFile( aReporter )
-    {};
+            m_ibisFile( aReporter ) {};
 
     bool m_parrot = true; // Write back all lines.
 
-    long  m_lineCounter = 0;
-    char  m_commentChar = '|';
+    long              m_lineCounter = 0;
+    char              m_commentChar = '|';
     std::vector<char> m_buffer;
-    int   m_bufferIndex = 0;
-    int   m_lineOffset = 0;
-    int   m_lineIndex = 0;
-    int   m_lineLength = 0;
+    int               m_bufferIndex = 0;
+    int               m_lineOffset = 0;
+    int               m_lineIndex = 0;
+    int               m_lineLength = 0;
 
-    IbisFile           m_ibisFile;
-    IbisComponent*     m_currentComponent = nullptr;
-    IbisModelSelector* m_currentModelSelector = nullptr;
-    IbisModel*         m_currentModel = nullptr;
-    IbisSubmodel*      m_currentSubmodel = nullptr;
-    IbisPackageModel*  m_currentPackageModel = nullptr;
+    IbisFile                     m_ibisFile;
+    IbisComponent*               m_currentComponent = nullptr;
+    IbisModelSelector*           m_currentModelSelector = nullptr;
+    IbisModel*                   m_currentModel = nullptr;
+    IbisSubmodel*                m_currentSubmodel = nullptr;
+    IbisPackageModel*            m_currentPackageModel = nullptr;
     std::shared_ptr<IBIS_MATRIX> m_currentMatrix = nullptr;
-    int                m_currentMatrixRow = 0;
-    int                m_currentMatrixCol = 0;
-    IVtable*           m_currentIVtable = nullptr;
-    VTtable*           m_currentVTtable = nullptr;
-    IbisWaveform*      m_currentWaveform = nullptr;
-    IbisSeriesData*    m_currentSeriesData = nullptr;
-    IbisMosfetEntry*   m_currentMosfetEntry = nullptr;
+    int                          m_currentMatrixRow = 0;
+    int                          m_currentMatrixCol = 0;
+    IVtable*                     m_currentIVtable = nullptr;
+    VTtable*                     m_currentVTtable = nullptr;
+    IbisWaveform*                m_currentWaveform = nullptr;
+    IbisSeriesData*              m_currentSeriesData = nullptr;
+    IbisMosfetEntry*             m_currentMosfetEntry = nullptr;
 
     /** @brief Parse a file
      *
@@ -978,9 +939,9 @@ private:
     /** @brief Print the current line */
     void printLine();
 
-    void      skipWhitespaces();
-    bool      checkEndofLine(); // To be used when there cannot be any character left on the line
-    bool      isLineEmptyFromCursor();
+    void        skipWhitespaces();
+    bool        checkEndofLine(); // To be used when there cannot be any character left on the line
+    bool        isLineEmptyFromCursor();
     std::string getKeyword();
 
     bool readInt( int& aDest );

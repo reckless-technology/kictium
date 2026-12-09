@@ -43,8 +43,7 @@ const char* GetKicadPluginName( void )
 }
 
 
-void GetPluginVersion( unsigned char* Major,
-                       unsigned char* Minor, unsigned char* Patch, unsigned char* Revision )
+void GetPluginVersion( unsigned char* Major, unsigned char* Minor, unsigned char* Patch, unsigned char* Revision )
 {
     if( Major )
         *Major = PLUGIN_OCE_MAJOR;
@@ -70,22 +69,17 @@ static struct FILE_DATA
     FILE_DATA()
     {
 #ifdef _WIN32
-        extensions = { "stp","step","stpz","stp.gz","step.gz","igs","iges" };
-        filters = {
-            "STEP (*.stp;*.step;*.stpz;*.stp.gz;*.step.gz)|*.stp;*.step;*.stpz;*stp.gz;*.step.gz",
-            "IGES (*.igs;*.iges)|*.igs;*.iges" };
+        extensions = { "stp", "step", "stpz", "stp.gz", "step.gz", "igs", "iges" };
+        filters = { "STEP (*.stp;*.step;*.stpz;*.stp.gz;*.step.gz)|*.stp;*.step;*.stpz;*stp.gz;*.step.gz",
+                    "IGES (*.igs;*.iges)|*.igs;*.iges" };
 #else
-        extensions = {
-            "stp","STP","stpZ","stpz","STPZ","step","STEP","stp.gz","STP.GZ","step.gz","STEP.GZ",
-            "igs","IGS","iges","IGES"
-        };
+        extensions = { "stp",    "STP",     "stpZ",    "stpz", "STPZ", "step", "STEP", "stp.gz",
+                       "STP.GZ", "step.gz", "STEP.GZ", "igs",  "IGS",  "iges", "IGES" };
 
-        filters = {
-            "STEP (*.stp;*.STP;*.stpZ;*.stpz;*.STPZ;*.step;*.STEP;*.stp.gz;*.STP.GZ;*.step.gz;"
-            "*.STEP.GZ)|*.stp;*.STP;*.stpZ;*.stpz;*.STPZ;*.step;*.STEP;*.stp.gz;*.STP.GZ;"
-            "*.step.gz;*.STEP.GZ",
-            "IGES (*.igs;*.IGS;*.iges;*.IGES)|*.igs;*.IGS;*.iges;*.IGES"
-        };
+        filters = { "STEP (*.stp;*.STP;*.stpZ;*.stpz;*.STPZ;*.step;*.STEP;*.stp.gz;*.STP.GZ;*.step.gz;"
+                    "*.STEP.GZ)|*.stp;*.STP;*.stpZ;*.stpz;*.STPZ;*.step;*.STEP;*.stp.gz;*.STP.GZ;"
+                    "*.step.gz;*.STEP.GZ",
+                    "IGES (*.igs;*.IGS;*.iges;*.IGES)|*.igs;*.IGS;*.iges;*.IGES" };
 #endif
     }
 

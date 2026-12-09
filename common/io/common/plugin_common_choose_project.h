@@ -44,7 +44,8 @@ struct IMPORT_PROJECT_DESC
  * @brief Pointer to a function that takes descriptions of the source projects
  * and removes the ones that are not needed, or clears their ID fields.
  */
-using CHOOSE_PROJECT_HANDLER = std::function<std::vector<IMPORT_PROJECT_DESC>( const std::vector<IMPORT_PROJECT_DESC>& )>;
+using CHOOSE_PROJECT_HANDLER =
+        std::function<std::vector<IMPORT_PROJECT_DESC>( const std::vector<IMPORT_PROJECT_DESC>& )>;
 
 
 /**

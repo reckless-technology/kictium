@@ -35,27 +35,25 @@ class BITMAP_BUTTON;
 ///////////////////////////////////////////////////////////////////////////////
 class SEARCH_PANE_BASE : public wxPanel
 {
-	private:
+private:
+protected:
+    wxBoxSizer*    m_sizerOuter;
+    wxSearchCtrl*  m_searchCtrl1;
+    wxStaticLine*  m_staticline1;
+    BITMAP_BUTTON* m_menuButton;
+    wxNotebook*    m_notebook;
 
-	protected:
-		wxBoxSizer* m_sizerOuter;
-		wxSearchCtrl* m_searchCtrl1;
-		wxStaticLine* m_staticline1;
-		BITMAP_BUTTON* m_menuButton;
-		wxNotebook* m_notebook;
-
-		// Virtual event handlers, override them in your derived class
-		virtual void OnSetFocus( wxFocusEvent& event ) { event.Skip(); }
-		virtual void OnSize( wxSizeEvent& event ) { event.Skip(); }
-		virtual void OnSearchTextEntry( wxCommandEvent& event ) { event.Skip(); }
-		virtual void OnNotebookPageChanged( wxNotebookEvent& event ) { event.Skip(); }
+    // Virtual event handlers, override them in your derived class
+    virtual void OnSetFocus( wxFocusEvent& event ) { event.Skip(); }
+    virtual void OnSize( wxSizeEvent& event ) { event.Skip(); }
+    virtual void OnSearchTextEntry( wxCommandEvent& event ) { event.Skip(); }
+    virtual void OnNotebookPageChanged( wxNotebookEvent& event ) { event.Skip(); }
 
 
-	public:
+public:
+    SEARCH_PANE_BASE( wxWindow* parent, wxWindowID id = wxID_ANY, const wxPoint& pos = wxDefaultPosition,
+                      const wxSize& size = wxSize( 284, 110 ), long style = wxTAB_TRAVERSAL,
+                      const wxString& name = wxEmptyString );
 
-		SEARCH_PANE_BASE( wxWindow* parent, wxWindowID id = wxID_ANY, const wxPoint& pos = wxDefaultPosition, const wxSize& size = wxSize( 284,110 ), long style = wxTAB_TRAVERSAL, const wxString& name = wxEmptyString );
-
-		~SEARCH_PANE_BASE();
-
+    ~SEARCH_PANE_BASE();
 };
-

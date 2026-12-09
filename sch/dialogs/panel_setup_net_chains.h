@@ -85,14 +85,14 @@ private:
 
     struct CHAIN_ROW
     {
-        bool                 deletePending = false;
-        wxString             origName;
-        wxString             newName;
-        wxString             newChainClass;
-        wxString             newNetClass;
-        KIGFX::COLOR4D       newColor = KIGFX::COLOR4D::UNSPECIFIED;
-        SCH_NETCHAIN*        livePtr = nullptr;
-        std::set<wxString>   memberNets;
+        bool               deletePending = false;
+        wxString           origName;
+        wxString           newName;
+        wxString           newChainClass;
+        wxString           newNetClass;
+        KIGFX::COLOR4D     newColor = KIGFX::COLOR4D::UNSPECIFIED;
+        SCH_NETCHAIN*      livePtr = nullptr;
+        std::set<wxString> memberNets;
     };
 
     struct CLASS_ROW
@@ -108,8 +108,8 @@ private:
     void refreshChainClassDropdownChoices();
     void refreshNetClassDropdownChoices();
 
-    int  selectedChainRow() const;
-    int  selectedClassRow() const;
+    int selectedChainRow() const;
+    int selectedClassRow() const;
 
     bool nameInChainGridAlready( const wxString& aName, int aExceptRow ) const;
     bool nameInClassGridAlready( const wxString& aName, int aExceptRow ) const;

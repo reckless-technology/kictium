@@ -21,7 +21,7 @@
 #include "layer_triangles.h"
 #include "../orphaned_gl_objects.h"
 #include "../raytracing/ray.h"
-#include <wx/debug.h>   // For the wxASSERT
+#include <wx/debug.h> // For the wxASSERT
 #include <mutex>
 
 
@@ -47,8 +47,7 @@ void TRIANGLE_LIST::Reserve_More( unsigned int aNrReservedTriangles, bool aReser
 }
 
 
-void TRIANGLE_LIST::AddQuad( const SFVEC3F& aV1, const SFVEC3F& aV2, const SFVEC3F& aV3,
-                             const SFVEC3F& aV4 )
+void TRIANGLE_LIST::AddQuad( const SFVEC3F& aV1, const SFVEC3F& aV2, const SFVEC3F& aV3, const SFVEC3F& aV4 )
 {
     m_vertexs.push_back( aV1 );
     m_vertexs.push_back( aV2 );
@@ -75,8 +74,7 @@ void TRIANGLE_LIST::AddNormal( const SFVEC3F& aN1, const SFVEC3F& aN2, const SFV
     m_normals.push_back( aN3 );
 }
 
-void TRIANGLE_LIST::AddNormal( const SFVEC3F& aN1, const SFVEC3F& aN2, const SFVEC3F& aN3,
-                               const SFVEC3F& aN4 )
+void TRIANGLE_LIST::AddNormal( const SFVEC3F& aN1, const SFVEC3F& aN2, const SFVEC3F& aN3, const SFVEC3F& aN4 )
 {
     m_normals.push_back( aN1 );
     m_normals.push_back( aN2 );
@@ -90,11 +88,11 @@ void TRIANGLE_LIST::AddNormal( const SFVEC3F& aN1, const SFVEC3F& aN2, const SFV
 
 TRIANGLE_DISPLAY_LIST::TRIANGLE_DISPLAY_LIST( unsigned int aNrReservedTriangles )
 {
-    m_layer_top_segment_ends       = new TRIANGLE_LIST( aNrReservedTriangles, false );
-    m_layer_top_triangles          = new TRIANGLE_LIST( aNrReservedTriangles, false );
-    m_layer_middle_contours_quads  = new TRIANGLE_LIST( aNrReservedTriangles, true  );
-    m_layer_bot_triangles          = new TRIANGLE_LIST( aNrReservedTriangles, false );
-    m_layer_bot_segment_ends       = new TRIANGLE_LIST( aNrReservedTriangles, false );
+    m_layer_top_segment_ends = new TRIANGLE_LIST( aNrReservedTriangles, false );
+    m_layer_top_triangles = new TRIANGLE_LIST( aNrReservedTriangles, false );
+    m_layer_middle_contours_quads = new TRIANGLE_LIST( aNrReservedTriangles, true );
+    m_layer_bot_triangles = new TRIANGLE_LIST( aNrReservedTriangles, false );
+    m_layer_bot_segment_ends = new TRIANGLE_LIST( aNrReservedTriangles, false );
 }
 
 
@@ -117,14 +115,13 @@ TRIANGLE_DISPLAY_LIST::~TRIANGLE_DISPLAY_LIST()
 }
 
 
-void TRIANGLE_DISPLAY_LIST::AddToMiddleContours( const std::vector<SFVEC2F>& aContourPoints,
-                                                 float zBot, float zTop, bool aInvertFaceDirection,
-                                                 const BVH_CONTAINER_2D* aThroughHoles )
+void TRIANGLE_DISPLAY_LIST::AddToMiddleContours( const std::vector<SFVEC2F>& aContourPoints, float zBot, float zTop,
+                                                 bool aInvertFaceDirection, const BVH_CONTAINER_2D* aThroughHoles )
 {
     if( aContourPoints.size() >= 4 )
     {
         // Calculate normals of each segment of the contour
-        std::vector< SFVEC2F > contourNormals;
+        std::vector<SFVEC2F> contourNormals;
 
         contourNormals.clear();
         contourNormals.resize( aContourPoints.size() - 1 );
@@ -135,7 +132,7 @@ void TRIANGLE_DISPLAY_LIST::AddToMiddleContours( const std::vector<SFVEC2F>& aCo
             {
                 const SFVEC2F& v0 = aContourPoints[i + 0];
                 const SFVEC2F& v1 = aContourPoints[i + 1];
-                const SFVEC2F n = glm::normalize( v1 - v0 );
+                const SFVEC2F  n = glm::normalize( v1 - v0 );
 
                 contourNormals[i] = SFVEC2F( n.y, -n.x );
             }
@@ -146,7 +143,7 @@ void TRIANGLE_DISPLAY_LIST::AddToMiddleContours( const std::vector<SFVEC2F>& aCo
             {
                 const SFVEC2F& v0 = aContourPoints[i + 0];
                 const SFVEC2F& v1 = aContourPoints[i + 1];
-                const SFVEC2F n = glm::normalize( v1 - v0 );
+                const SFVEC2F  n = glm::normalize( v1 - v0 );
 
                 contourNormals[i] = SFVEC2F( -n.y, n.x );
             }
@@ -175,7 +172,7 @@ void TRIANGLE_DISPLAY_LIST::AddToMiddleContours( const std::vector<SFVEC2F>& aCo
 
             SFVEC2F nextNormal;
 
-            if( i < ( nContoursToProcess - 1) )
+            if( i < ( nContoursToProcess - 1 ) )
                 nextNormal = contourNormals[i + 1];
             else
                 nextNormal = contourNormals[0];
@@ -198,10 +195,8 @@ void TRIANGLE_DISPLAY_LIST::AddToMiddleContours( const std::vector<SFVEC2F>& aCo
             else
             {
                 std::lock_guard<std::mutex> lock( m_middle_layer_lock );
-                m_layer_middle_contours_quads->AddQuad( SFVEC3F( v0.x, v0.y, zTop ),
-                                                        SFVEC3F( v1.x, v1.y, zTop ),
-                                                        SFVEC3F( v1.x, v1.y, zBot ),
-                                                        SFVEC3F( v0.x, v0.y, zBot ) );
+                m_layer_middle_contours_quads->AddQuad( SFVEC3F( v0.x, v0.y, zTop ), SFVEC3F( v1.x, v1.y, zTop ),
+                                                        SFVEC3F( v1.x, v1.y, zBot ), SFVEC3F( v0.x, v0.y, zBot ) );
 
                 m_layer_middle_contours_quads->AddNormal( n3d0, n3d1, n3d1, n3d0 );
             }
@@ -225,11 +220,11 @@ void TRIANGLE_DISPLAY_LIST::AddToMiddleContours( const SHAPE_LINE_CHAIN& outline
 
     contourPoints.push_back( lastV );
 
-    for( unsigned int i = 1; i < (unsigned int)outlinePath.PointCount(); ++i )
+    for( unsigned int i = 1; i < (unsigned int) outlinePath.PointCount(); ++i )
     {
-        const VECTOR2I&  v = outlinePath.CPoint( i );
+        const VECTOR2I& v = outlinePath.CPoint( i );
 
-        const SFVEC2F vf = SFVEC2F(  v.x * aBiuTo3Du, -v.y * aBiuTo3Du );
+        const SFVEC2F vf = SFVEC2F( v.x * aBiuTo3Du, -v.y * aBiuTo3Du );
 
         if( vf != lastV ) // Do not add repeated points
         {
@@ -290,17 +285,17 @@ void TRIANGLE_DISPLAY_LIST::AddToMiddleContours( const SHAPE_POLY_SET& aPolySet,
 }
 
 
-OPENGL_RENDER_LIST::OPENGL_RENDER_LIST( const TRIANGLE_DISPLAY_LIST& aLayerTriangles,
-                                        GLuint aTextureIndexForSegEnds, float aZBot, float aZTop )
+OPENGL_RENDER_LIST::OPENGL_RENDER_LIST( const TRIANGLE_DISPLAY_LIST& aLayerTriangles, GLuint aTextureIndexForSegEnds,
+                                        float aZBot, float aZTop )
 {
     m_zBot = aZBot;
     m_zTop = aZTop;
 
-    m_layer_top_segment_ends       = 0;
-    m_layer_top_triangles          = 0;
-    m_layer_middle_contours_quads  = 0;
-    m_layer_bot_triangles          = 0;
-    m_layer_bot_segment_ends       = 0;
+    m_layer_top_segment_ends = 0;
+    m_layer_top_triangles = 0;
+    m_layer_middle_contours_quads = 0;
+    m_layer_bot_triangles = 0;
+    m_layer_bot_segment_ends = 0;
 
     if( aTextureIndexForSegEnds )
     {
@@ -308,11 +303,11 @@ OPENGL_RENDER_LIST::OPENGL_RENDER_LIST( const TRIANGLE_DISPLAY_LIST& aLayerTrian
 
         if( glIsTexture( aTextureIndexForSegEnds ) )
         {
-            m_layer_top_segment_ends = generate_top_or_bot_seg_ends( aLayerTriangles.m_layer_top_segment_ends,
-                                                                     true, aTextureIndexForSegEnds );
+            m_layer_top_segment_ends = generate_top_or_bot_seg_ends( aLayerTriangles.m_layer_top_segment_ends, true,
+                                                                     aTextureIndexForSegEnds );
 
-            m_layer_bot_segment_ends = generate_top_or_bot_seg_ends( aLayerTriangles.m_layer_bot_segment_ends,
-                                                                     false, aTextureIndexForSegEnds );
+            m_layer_bot_segment_ends = generate_top_or_bot_seg_ends( aLayerTriangles.m_layer_bot_segment_ends, false,
+                                                                     aTextureIndexForSegEnds );
         }
     }
 
@@ -325,9 +320,9 @@ OPENGL_RENDER_LIST::OPENGL_RENDER_LIST( const TRIANGLE_DISPLAY_LIST& aLayerTrian
         m_layer_middle_contours_quads = generate_middle_triangles( aLayerTriangles.m_layer_middle_contours_quads );
 
     m_draw_it_transparent = false;
-    m_haveTransformation  = false;
+    m_haveTransformation = false;
     m_zPositionTransformation = 0.0f;
-    m_zScaleTransformation    = 0.0f;
+    m_zScaleTransformation = 0.0f;
 }
 
 
@@ -351,11 +346,11 @@ OPENGL_RENDER_LIST::~OPENGL_RENDER_LIST()
             glDeleteLists( m_layer_bot_segment_ends, 1 );
     }
 
-    m_layer_top_segment_ends        = 0;
-    m_layer_top_triangles           = 0;
-    m_layer_middle_contours_quads  = 0;
-    m_layer_bot_triangles           = 0;
-    m_layer_bot_segment_ends        = 0;
+    m_layer_top_segment_ends = 0;
+    m_layer_top_triangles = 0;
+    m_layer_middle_contours_quads = 0;
+    m_layer_bot_triangles = 0;
+    m_layer_bot_segment_ends = 0;
 }
 
 
@@ -456,8 +451,7 @@ void OPENGL_RENDER_LIST::DrawAll( bool aDrawMiddle ) const
 }
 
 
-void OPENGL_RENDER_LIST::DrawCulled( bool aDrawMiddle,
-                                     const std::shared_ptr<OPENGL_RENDER_LIST> aSubtractList,
+void OPENGL_RENDER_LIST::DrawCulled( bool aDrawMiddle, const std::shared_ptr<OPENGL_RENDER_LIST> aSubtractList,
                                      const std::shared_ptr<OPENGL_RENDER_LIST> bSubtractList,
                                      const std::shared_ptr<OPENGL_RENDER_LIST> cSubtractList,
                                      const std::shared_ptr<OPENGL_RENDER_LIST> dSubtractList ) const
@@ -566,8 +560,8 @@ void OPENGL_RENDER_LIST::SetItIsTransparent( bool aSetTransparent )
 }
 
 
-GLuint OPENGL_RENDER_LIST::generate_top_or_bot_seg_ends(
-        const TRIANGLE_LIST* aTriangleContainer, bool aIsNormalUp, GLuint aTextureId ) const
+GLuint OPENGL_RENDER_LIST::generate_top_or_bot_seg_ends( const TRIANGLE_LIST* aTriangleContainer, bool aIsNormalUp,
+                                                         GLuint aTextureId ) const
 {
     wxCHECK( aTriangleContainer != nullptr, 0 );
 
@@ -576,8 +570,7 @@ GLuint OPENGL_RENDER_LIST::generate_top_or_bot_seg_ends(
     // Top and Bot don't have normals array stored in container
     wxASSERT( aTriangleContainer->GetNormalsSize() == 0 );
 
-    if( ( aTriangleContainer->GetVertexSize() > 0 )
-      && ( ( aTriangleContainer->GetVertexSize() % 3 ) == 0 ) )
+    if( ( aTriangleContainer->GetVertexSize() > 0 ) && ( ( aTriangleContainer->GetVertexSize() % 3 ) == 0 ) )
     {
         GLuint listIdx = glGenLists( 1 );
 
@@ -610,7 +603,7 @@ GLuint OPENGL_RENDER_LIST::generate_top_or_bot_seg_ends(
             glAlphaFunc( GL_GREATER, 0.2f );
             glEnable( GL_ALPHA_TEST );
 
-            glNormal3f( 0.0f, 0.0f, aIsNormalUp?1.0f:-1.0f );
+            glNormal3f( 0.0f, 0.0f, aIsNormalUp ? 1.0f : -1.0f );
 
             glDrawArrays( GL_TRIANGLES, 0, aTriangleContainer->GetVertexSize() );
 
@@ -624,7 +617,7 @@ GLuint OPENGL_RENDER_LIST::generate_top_or_bot_seg_ends(
             glDisableClientState( GL_VERTEX_ARRAY );
             glDisableClientState( GL_TEXTURE_COORD_ARRAY );
 
-            delete [] uvArray;
+            delete[] uvArray;
             return listIdx;
         }
     }
@@ -634,7 +627,7 @@ GLuint OPENGL_RENDER_LIST::generate_top_or_bot_seg_ends(
 
 
 GLuint OPENGL_RENDER_LIST::generate_top_or_bot_triangles( const TRIANGLE_LIST* aTriangleContainer,
-                                                          bool aIsNormalUp ) const
+                                                          bool                 aIsNormalUp ) const
 {
     wxCHECK( aTriangleContainer != nullptr, 0 );
 
@@ -643,8 +636,7 @@ GLuint OPENGL_RENDER_LIST::generate_top_or_bot_triangles( const TRIANGLE_LIST* a
     // Top and Bot dint have normals array stored in container
     wxASSERT( aTriangleContainer->GetNormalsSize() == 0 );
 
-    if( ( aTriangleContainer->GetVertexSize() > 0 )
-      && ( ( aTriangleContainer->GetVertexSize() % 3 ) == 0 ) )
+    if( ( aTriangleContainer->GetVertexSize() > 0 ) && ( ( aTriangleContainer->GetVertexSize() % 3 ) == 0 ) )
     {
         const GLuint listIdx = glGenLists( 1 );
 
@@ -660,7 +652,7 @@ GLuint OPENGL_RENDER_LIST::generate_top_or_bot_triangles( const TRIANGLE_LIST* a
 
             setBlendfunction();
 
-            glNormal3f( 0.0f, 0.0f, aIsNormalUp?1.0f:-1.0f );
+            glNormal3f( 0.0f, 0.0f, aIsNormalUp ? 1.0f : -1.0f );
 
             glDrawArrays( GL_TRIANGLES, 0, aTriangleContainer->GetVertexSize() );
 
@@ -677,8 +669,7 @@ GLuint OPENGL_RENDER_LIST::generate_top_or_bot_triangles( const TRIANGLE_LIST* a
 }
 
 
-GLuint OPENGL_RENDER_LIST::generate_middle_triangles(
-        const TRIANGLE_LIST* aTriangleContainer ) const
+GLuint OPENGL_RENDER_LIST::generate_middle_triangles( const TRIANGLE_LIST* aTriangleContainer ) const
 {
     wxCHECK( aTriangleContainer != nullptr, 0 );
 
@@ -686,15 +677,14 @@ GLuint OPENGL_RENDER_LIST::generate_middle_triangles(
     wxASSERT( ( aTriangleContainer->GetVertexSize() % 3 ) == 0 );
 
     // We expect that it is a multiple of 6 vertex (because we expect to add quads)
-    wxASSERT( (aTriangleContainer->GetVertexSize() % 6 ) == 0 );
+    wxASSERT( ( aTriangleContainer->GetVertexSize() % 6 ) == 0 );
 
     // We expect that there are normals with same size as vertex
     wxASSERT( aTriangleContainer->GetNormalsSize() == aTriangleContainer->GetVertexSize() );
 
-    if( ( aTriangleContainer->GetVertexSize() > 0 )
-      && ( ( aTriangleContainer->GetVertexSize() % 3 ) == 0 )
-      && ( ( aTriangleContainer->GetVertexSize() % 6 ) == 0 )
-      && ( aTriangleContainer->GetNormalsSize() == aTriangleContainer->GetVertexSize() ) )
+    if( ( aTriangleContainer->GetVertexSize() > 0 ) && ( ( aTriangleContainer->GetVertexSize() % 3 ) == 0 )
+        && ( ( aTriangleContainer->GetVertexSize() % 6 ) == 0 )
+        && ( aTriangleContainer->GetNormalsSize() == aTriangleContainer->GetVertexSize() ) )
     {
         const GLuint listIdx = glGenLists( 1 );
 

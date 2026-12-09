@@ -41,10 +41,7 @@
 class DRC_TEST_PROVIDER_FOOTPRINT_CHECKS : public DRC_TEST_PROVIDER
 {
 public:
-    DRC_TEST_PROVIDER_FOOTPRINT_CHECKS()
-    {
-        m_isRuleDriven = false;
-    }
+    DRC_TEST_PROVIDER_FOOTPRINT_CHECKS() { m_isRuleDriven = false; }
 
     virtual ~DRC_TEST_PROVIDER_FOOTPRINT_CHECKS() = default;
 
@@ -57,30 +54,30 @@ public:
 bool DRC_TEST_PROVIDER_FOOTPRINT_CHECKS::Run()
 {
     if( !reportPhase( _( "Checking footprints..." ) ) )
-        return false;   // DRC cancelled
+        return false; // DRC cancelled
 
-    const auto errorHandler =
-            [&]( const BOARD_ITEM* aItemA, const BOARD_ITEM* aItemB, const BOARD_ITEM* aItemC,
-                 int aErrorCode, const wxString& aMsg, const VECTOR2I& aPt, PCB_LAYER_ID aLayer )
-            {
-                std::shared_ptr<DRC_ITEM> drcItem = DRC_ITEM::Create( aErrorCode );
+    const auto errorHandler = [&]( const BOARD_ITEM* aItemA, const BOARD_ITEM* aItemB, const BOARD_ITEM* aItemC,
+                                   int aErrorCode, const wxString& aMsg, const VECTOR2I& aPt, PCB_LAYER_ID aLayer )
+    {
+        std::shared_ptr<DRC_ITEM> drcItem = DRC_ITEM::Create( aErrorCode );
 
-                if( !aMsg.IsEmpty() )
-                    drcItem->SetErrorDetail( aMsg );
+        if( !aMsg.IsEmpty() )
+            drcItem->SetErrorDetail( aMsg );
 
-                drcItem->SetItems( aItemA, aItemB, aItemC );
-                reportViolation( drcItem, aPt, aLayer );
-            };
+        drcItem->SetItems( aItemA, aItemB, aItemC );
+        reportViolation( drcItem, aPt, aLayer );
+    };
 
     for( FOOTPRINT* footprint : m_drcEngine->GetBoard()->Footprints() )
     {
         if( !m_drcEngine->IsErrorLimitExceeded( DRCE_FOOTPRINT_TYPE_MISMATCH ) )
         {
-            FOOTPRINT_UTILS::CheckFootprintAttributes( *footprint,
+            FOOTPRINT_UTILS::CheckFootprintAttributes(
+                    *footprint,
                     [&]( const wxString& aMsg )
                     {
-                        errorHandler( footprint, nullptr, nullptr, DRCE_FOOTPRINT_TYPE_MISMATCH,
-                                      aMsg, footprint->GetPosition(), footprint->GetLayer() );
+                        errorHandler( footprint, nullptr, nullptr, DRCE_FOOTPRINT_TYPE_MISMATCH, aMsg,
+                                      footprint->GetPosition(), footprint->GetLayer() );
                     } );
         }
 
@@ -99,23 +96,23 @@ bool DRC_TEST_PROVIDER_FOOTPRINT_CHECKS::Run()
         }
 
         if( !m_drcEngine->IsErrorLimitExceeded( DRCE_PAD_TH_WITH_NO_HOLE )
-                || !m_drcEngine->IsErrorLimitExceeded( DRCE_PADSTACK ) )
+            || !m_drcEngine->IsErrorLimitExceeded( DRCE_PADSTACK ) )
         {
             FOOTPRINT_UTILS::CheckPads( *footprint, *m_drcEngine,
-                    [&]( const PAD& aPad, const PAD_UTILS::PAD_CHECK_RESULT& aResult )
-                    {
-                        const int drcPadErrorCode = ConvertPadCheckToDrcCode( aResult.code );
+                                        [&]( const PAD& aPad, const PAD_UTILS::PAD_CHECK_RESULT& aResult )
+                                        {
+                                            const int drcPadErrorCode = ConvertPadCheckToDrcCode( aResult.code );
 
-                        if( !m_drcEngine->IsErrorLimitExceeded( drcPadErrorCode ) )
-                        {
-                            wxString detail;
-                            if( !aResult.message.IsEmpty() )
-                                detail = wxString::Format( wxT( "(%s)" ), aResult.message );
+                                            if( !m_drcEngine->IsErrorLimitExceeded( drcPadErrorCode ) )
+                                            {
+                                                wxString detail;
+                                                if( !aResult.message.IsEmpty() )
+                                                    detail = wxString::Format( wxT( "(%s)" ), aResult.message );
 
-                            errorHandler( &aPad, nullptr, nullptr, drcPadErrorCode, detail,
-                                          aPad.GetPosition(), aPad.GetPrincipalLayer() );
-                        }
-                    } );
+                                                errorHandler( &aPad, nullptr, nullptr, drcPadErrorCode, detail,
+                                                              aPad.GetPosition(), aPad.GetPrincipalLayer() );
+                                            }
+                                        } );
         }
 
         // Don't call FOOTPRINT_UTILS::CheckShortingPads().  At the board level we know about nets,
@@ -126,20 +123,20 @@ bool DRC_TEST_PROVIDER_FOOTPRINT_CHECKS::Run()
             if( !m_drcEngine->IsErrorLimitExceeded( DRCE_SHORTING_ITEMS ) )
             {
                 FOOTPRINT_UTILS::CheckNetTies( *footprint,
-                        [&]( const BOARD_ITEM* aItemA, const BOARD_ITEM* aItemB,
-                             const BOARD_ITEM* aItemC, const VECTOR2I& aPosition )
-                        {
-                            errorHandler( aItemA, aItemB, aItemC, DRCE_SHORTING_ITEMS,
-                                          wxEmptyString, aPosition, footprint->GetLayer() );
-                        } );
+                                               [&]( const BOARD_ITEM* aItemA, const BOARD_ITEM* aItemB,
+                                                    const BOARD_ITEM* aItemC, const VECTOR2I& aPosition )
+                                               {
+                                                   errorHandler( aItemA, aItemB, aItemC, DRCE_SHORTING_ITEMS,
+                                                                 wxEmptyString, aPosition, footprint->GetLayer() );
+                                               } );
             }
 
             FOOTPRINT_UTILS::CheckNetTiePadGroups( *footprint,
-                    [&]( const wxString& aMsg )
-                    {
-                        errorHandler( footprint, nullptr, nullptr, DRCE_FOOTPRINT, aMsg,
-                                      footprint->GetPosition(), footprint->GetLayer() );
-                    } );
+                                                   [&]( const wxString& aMsg )
+                                                   {
+                                                       errorHandler( footprint, nullptr, nullptr, DRCE_FOOTPRINT, aMsg,
+                                                                     footprint->GetPosition(), footprint->GetLayer() );
+                                                   } );
         }
     }
 

@@ -32,7 +32,7 @@
  * Symbol library file version.
  */
 //#define SEXPR_SYMBOL_LIB_FILE_VERSION  20200126  // Initial version.  Add alternate pin
-                                                   // definitions.
+// definitions.
 
 //#define SEXPR_SYMBOL_LIB_FILE_VERSION  20200820
 
@@ -66,15 +66,15 @@
 //#define SEXPR_SYMBOL_LIB_FILE_VERSION  20260826 // Bold is a stroke-width multiplier; thickness stores the base width
 //#define SEXPR_SYMBOL_LIB_FILE_VERSION  20260830 // Custom user properties
 //#define SEXPR_SYMBOL_LIB_FILE_VERSION  20261015 // Custom user properties for SCH_SHAPEs
-#define   SEXPR_SYMBOL_LIB_FILE_VERSION  20261106 // Persist custom properties for pins and sheet pins
+#define SEXPR_SYMBOL_LIB_FILE_VERSION 20261106 // Persist custom properties for pins and sheet pins
 
 /**
  * Schematic file version.
  */
 //#define SEXPR_SCHEMATIC_FILE_VERSION 20200310  // Initial version.  Sheet fields were named
-                                                 // incorrectly (using symbol field vocabulary).
+// incorrectly (using symbol field vocabulary).
 //#define SEXPR_SCHEMATIC_FILE_VERSION 20200506  // Used "page" instead of "paper" for paper
-                                                 // sizes.
+// sizes.
 //#define SEXPR_SCHEMATIC_FILE_VERSION 20200512  // Add support for exclude from BOM.
 //#define SEXPR_SCHEMATIC_FILE_VERSION 20200602  // Add support for exclude from board.
 //#define SEXPR_SCHEMATIC_FILE_VERSION 20200608  // Add support for bus and junction properties.
@@ -158,4 +158,4 @@
 //#define SEXPR_SCHEMATIC_FILE_VERSION 20261015  // Custom user properties for SCH_SHAPEs
 //#define SEXPR_SCHEMATIC_FILE_VERSION 20261025  // Reference image rotation and opacity
 //#define SEXPR_SCHEMATIC_FILE_VERSION 20261106  // Persist custom properties for pins and sheet pins
-#define SEXPR_SCHEMATIC_FILE_VERSION   20261113  // Rule area variants
+#define SEXPR_SCHEMATIC_FILE_VERSION 20261113 // Rule area variants

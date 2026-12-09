@@ -46,7 +46,7 @@ void PANEL_PLUGIN_SETTINGS::ResetPanel()
 bool PANEL_PLUGIN_SETTINGS::TransferDataToWindow()
 {
     SETTINGS_MANAGER& mgr = Pgm().GetSettingsManager();
-    COMMON_SETTINGS* settings = mgr.GetCommonSettings();
+    COMMON_SETTINGS*  settings = mgr.GetCommonSettings();
 
     m_cbEnableApi->SetValue( settings->m_Api.enable_server );
     m_pickerPythonInterpreter->SetFileName( settings->m_Api.python_interpreter );
@@ -60,13 +60,12 @@ bool PANEL_PLUGIN_SETTINGS::TransferDataToWindow()
 bool PANEL_PLUGIN_SETTINGS::TransferDataFromWindow()
 {
     SETTINGS_MANAGER& mgr = Pgm().GetSettingsManager();
-    COMMON_SETTINGS* settings = mgr.GetCommonSettings();
-    wxString interpreter = m_pickerPythonInterpreter->GetTextCtrlValue();
+    COMMON_SETTINGS*  settings = mgr.GetCommonSettings();
+    wxString          interpreter = m_pickerPythonInterpreter->GetTextCtrlValue();
 
     if( m_pythonInterpreterValid || interpreter.IsEmpty() )
     {
-        bool interpreterChanged = !interpreter.IsEmpty()
-                                  && interpreter != settings->m_Api.python_interpreter;
+        bool interpreterChanged = !interpreter.IsEmpty() && interpreter != settings->m_Api.python_interpreter;
 
         settings->m_Api.python_interpreter = interpreter;
 
@@ -109,8 +108,7 @@ void PANEL_PLUGIN_SETTINGS::updateApiStatusText()
 {
     if( m_cbEnableApi->GetValue() && Pgm().GetApiServer().Running() )
     {
-        m_stApiStatus->SetLabel( wxString::Format( _( "Listening at %s" ),
-                                                      Pgm().GetApiServer().SocketPath() ) );
+        m_stApiStatus->SetLabel( wxString::Format( _( "Listening at %s" ), Pgm().GetApiServer().SocketPath() ) );
     }
     else
     {
@@ -141,24 +139,25 @@ void PANEL_PLUGIN_SETTINGS::validatePythonInterpreter()
 
     PYTHON_MANAGER manager( pythonExe.GetFullPath() );
 
-    manager.Execute( { wxS( "--version" ) },
-                     [&]( int aRetCode, const wxString& aStdOut, const wxString& aStdErr [[maybe_unused]] )
-                     {
-                         wxString msg;
+    manager.Execute(
+            { wxS( "--version" ) },
+            [&]( int aRetCode, const wxString& aStdOut, const wxString& aStdErr [[maybe_unused]] )
+            {
+                wxString msg;
 
-                         if( aRetCode == 0 && aStdOut.Contains( wxS( "Python 3" ) ) )
-                         {
-                             msg = wxString::Format( _( "Found %s" ), aStdOut );
-                             m_pythonInterpreterValid = true;
-                         }
-                         else
-                         {
-                             msg = _( "Not a valid Python 3 interpreter" );
-                         }
+                if( aRetCode == 0 && aStdOut.Contains( wxS( "Python 3" ) ) )
+                {
+                    msg = wxString::Format( _( "Found %s" ), aStdOut );
+                    m_pythonInterpreterValid = true;
+                }
+                else
+                {
+                    msg = _( "Not a valid Python 3 interpreter" );
+                }
 
-                         m_stPythonStatus->SetLabel( msg );
-                         Layout();
-                    },
-                    /* aEnv = */ nullptr,
-                    /* aSaveOutput = */ true );
+                m_stPythonStatus->SetLabel( msg );
+                Layout();
+            },
+            /* aEnv = */ nullptr,
+            /* aSaveOutput = */ true );
 }

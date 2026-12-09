@@ -23,11 +23,10 @@
 #include <i18n_utility.h>
 
 NLOHMANN_JSON_SERIALIZE_ENUM( JOB_EXPORT_PCB_PDF::GEN_MODE,
-                              {
-                                { JOB_EXPORT_PCB_PDF::GEN_MODE::ALL_LAYERS_ONE_FILE, "all-layers-one-file" },
+                              { { JOB_EXPORT_PCB_PDF::GEN_MODE::ALL_LAYERS_ONE_FILE, "all-layers-one-file" },
                                 { JOB_EXPORT_PCB_PDF::GEN_MODE::ALL_LAYERS_SEPARATE_FILE, "all-layers-separate-files" },
-                                { JOB_EXPORT_PCB_PDF::GEN_MODE::ONE_PAGE_PER_LAYER_ONE_FILE, "one-page-per-layer-one-file" }
-                              } )
+                                { JOB_EXPORT_PCB_PDF::GEN_MODE::ONE_PAGE_PER_LAYER_ONE_FILE,
+                                  "one-page-per-layer-one-file" } } )
 
 JOB_EXPORT_PCB_PDF::JOB_EXPORT_PCB_PDF() :
         JOB_EXPORT_PCB_PLOT( JOB_EXPORT_PCB_PLOT::PLOT_FORMAT::PDF, "pdf", false ),
@@ -41,19 +40,15 @@ JOB_EXPORT_PCB_PDF::JOB_EXPORT_PCB_PDF() :
     m_plotDrawingSheet = false;
 
     m_params.emplace_back( new JOB_PARAM<double>( "scale", &m_scale, m_scale ) );
-    m_params.emplace_back( new JOB_PARAM<wxString>( "color_theme",
-            &m_colorTheme, m_colorTheme ) );
+    m_params.emplace_back( new JOB_PARAM<wxString>( "color_theme", &m_colorTheme, m_colorTheme ) );
 
-    m_params.emplace_back( new JOB_PARAM<bool>( "pdf_metadata",
-            &m_pdfMetadata, m_pdfMetadata ) );
-    m_params.emplace_back( new JOB_PARAM<bool>( "single_document",
-            &m_pdfSingle, m_pdfSingle ) );
-    m_params.emplace_back( new JOB_PARAM<bool>( "front_fp_property_popups",
-            &m_pdfFrontFPPropertyPopups, m_pdfFrontFPPropertyPopups ) );
-    m_params.emplace_back( new JOB_PARAM<bool>( "back_fp_property_popups",
-            &m_pdfBackFPPropertyPopups, m_pdfBackFPPropertyPopups ) );
-    m_params.emplace_back( new JOB_PARAM<GEN_MODE>( "pdf_gen_mode",
-            &m_pdfGenMode, m_pdfGenMode ) );
+    m_params.emplace_back( new JOB_PARAM<bool>( "pdf_metadata", &m_pdfMetadata, m_pdfMetadata ) );
+    m_params.emplace_back( new JOB_PARAM<bool>( "single_document", &m_pdfSingle, m_pdfSingle ) );
+    m_params.emplace_back( new JOB_PARAM<bool>( "front_fp_property_popups", &m_pdfFrontFPPropertyPopups,
+                                                m_pdfFrontFPPropertyPopups ) );
+    m_params.emplace_back(
+            new JOB_PARAM<bool>( "back_fp_property_popups", &m_pdfBackFPPropertyPopups, m_pdfBackFPPropertyPopups ) );
+    m_params.emplace_back( new JOB_PARAM<GEN_MODE>( "pdf_gen_mode", &m_pdfGenMode, m_pdfGenMode ) );
     m_params.emplace_back( new JOB_PARAM<wxString>( "background_color", &m_pdfBackgroundColor, m_pdfBackgroundColor ) );
 }
 

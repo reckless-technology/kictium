@@ -53,12 +53,12 @@ namespace KIGFX
 
 struct RETAINED_GROUP_ORDER
 {
-    int64_t                  priority = 0;
-    std::array<int, 4>       bbox{};
-    wxString                 className;
-    double                   lodScale = 0.0;
-    std::array<uint64_t, 2>  contentHash{};
-    bool                     contentTie = false;
+    int64_t                 priority = 0;
+    std::array<int, 4>      bbox{};
+    wxString                className;
+    double                  lodScale = 0.0;
+    std::array<uint64_t, 2> contentHash{};
+    bool                    contentTie = false;
 
     bool SamePrefix( const RETAINED_GROUP_ORDER& aOther ) const
     {
@@ -104,7 +104,7 @@ struct GRID_SOURCE : public GRID_GEOMETRY
     bool snapCursor = false;  ///< Participate in the cursor snap (GAL::GetGridPoint).
     bool highlighted = false; ///< Render with edit-mode emphasis (selected grid).
 
-    unsigned tick = 0;        ///< Major-tick interval (0 = inherit default).
+    unsigned tick = 0; ///< Major-tick interval (0 = inherit default).
 
     COLOR4D    color;
     GRID_STYLE style = GRID_STYLE::LINES;
@@ -125,9 +125,9 @@ constexpr double GRID_SELECTED_BRIGHTEN = 0.5;
 /// State of a canvas' rendering context after a GPU reset
 enum class GAL_CONTEXT_LOSS
 {
-    NONE,         ///< Context is usable
-    RECOVERABLE,  ///< Context was lost; rebuild the canvas
-    REPEATED      ///< Contexts keep being lost; stop using this backend
+    NONE,        ///< Context is usable
+    RECOVERABLE, ///< Context was lost; rebuild the canvas
+    REPEATED     ///< Contexts keep being lost; stop using this backend
 };
 
 
@@ -203,7 +203,10 @@ public:
      * @param aVisible is false to leave the layer out of the frame.
      * @param aHasNegatives is true if the layer has to contain its own knockouts.
      */
-    virtual void SetSceneLayerState( int aLayer [[maybe_unused]], int aOrder [[maybe_unused]], bool aVisible [[maybe_unused]], bool aHasNegatives [[maybe_unused]] ) {}
+    virtual void SetSceneLayerState( int aLayer [[maybe_unused]], int aOrder [[maybe_unused]],
+                                     bool aVisible [[maybe_unused]], bool aHasNegatives [[maybe_unused]] )
+    {
+    }
 
     /**
      * Fade a cached layer towards a colour in the shader, so dimming it recolours none of its groups.
@@ -213,7 +216,10 @@ public:
      * @param aToward is the colour the layer fades towards, usually the background.
      * @param aKeep is the share of each colour that is kept, 1 to leave the layer as it is.
      */
-    virtual void SetSceneLayerDim( int aLayer [[maybe_unused]], const COLOR4D& aToward [[maybe_unused]], double aKeep [[maybe_unused]] ) {}
+    virtual void SetSceneLayerDim( int aLayer [[maybe_unused]], const COLOR4D& aToward [[maybe_unused]],
+                                   double aKeep [[maybe_unused]] )
+    {
+    }
 
     /**
      * Blend a cached layer the way the other canvases blend the overlay they draw it in. Colour c with
@@ -238,8 +244,11 @@ public:
      * @param aLodScale is the view scale above which the group is drawn.
      * @param aShown is false to keep the group out of the scene regardless of scale.
      */
-    virtual void SetGroupPlacement( int aGroup [[maybe_unused]], int aLayer [[maybe_unused]], double aLodScale [[maybe_unused]], bool aShown [[maybe_unused]],
-                                    const RETAINED_GROUP_ORDER& aOrder [[maybe_unused]] ) {}
+    virtual void SetGroupPlacement( int aGroup [[maybe_unused]], int aLayer [[maybe_unused]],
+                                    double aLodScale [[maybe_unused]], bool aShown [[maybe_unused]],
+                                    const RETAINED_GROUP_ORDER& aOrder [[maybe_unused]] )
+    {
+    }
 
     /** Set the view scale that group placements are tested against. */
     virtual void SetSceneScale( double aScale [[maybe_unused]] ) {}
@@ -271,7 +280,8 @@ public:
      * @param aStartPoint   is the start point of the line.
      * @param aEndPoint     is the end point of the line.
      */
-    virtual void DrawLine( const VECTOR2D& aStartPoint [[maybe_unused]], const VECTOR2D& aEndPoint [[maybe_unused]] ) {};
+    virtual void DrawLine( const VECTOR2D& aStartPoint [[maybe_unused]], const VECTOR2D& aEndPoint [[maybe_unused]] ) {
+    };
 
     /**
      * Draw a rounded segment.
@@ -283,23 +293,25 @@ public:
      * @param aWidth        is a width of the segment
      */
     virtual void DrawSegment( const VECTOR2D& aStartPoint [[maybe_unused]], const VECTOR2D& aEndPoint [[maybe_unused]],
-                              double aWidth [[maybe_unused]] ){};
+                              double aWidth [[maybe_unused]] ) {};
 
     /**
      * Draw a filled track capsule in \a aColor without touching the fill and stroke state. Backends may
      * override it to skip that overhead on the track hot path.
      */
-    virtual void DrawTrack( const VECTOR2D& aStart, const VECTOR2D& aEnd,
-                            double aWidth, const COLOR4D& aColor );
+    virtual void DrawTrack( const VECTOR2D& aStart, const VECTOR2D& aEnd, double aWidth, const COLOR4D& aColor );
 
     /**
      * Draw a filled pad as one primitive in \a aColor. Only called when SupportsTypedPads().
      *
      * @param aShapeType is 0 circle, 1 rect, 2 roundrect, 3 chamfered, 4 oval or 5 trapezoid.
      */
-    virtual void DrawPad( const VECTOR2D& aCenter [[maybe_unused]], double aHalfWidth [[maybe_unused]], double aHalfHeight [[maybe_unused]],
-                          double aCornerRadius [[maybe_unused]], float aShapeType [[maybe_unused]], double aRotation [[maybe_unused]],
-                          const COLOR4D& aColor [[maybe_unused]] ) {}
+    virtual void DrawPad( const VECTOR2D& aCenter [[maybe_unused]], double aHalfWidth [[maybe_unused]],
+                          double aHalfHeight [[maybe_unused]], double aCornerRadius [[maybe_unused]],
+                          float aShapeType [[maybe_unused]], double aRotation [[maybe_unused]],
+                          const COLOR4D& aColor [[maybe_unused]] )
+    {
+    }
 
     /**
      * Draw a chain of rounded segments.
@@ -307,8 +319,10 @@ public:
      * @param aPointList is a list of 2D-Vectors containing the chain points.
      * @param aWidth     is a width of the segments
      */
-    virtual void DrawSegmentChain( const std::vector<VECTOR2D>& aPointList [[maybe_unused]], double aWidth [[maybe_unused]] ){};
-    virtual void DrawSegmentChain( const SHAPE_LINE_CHAIN& aLineChain [[maybe_unused]], double aWidth [[maybe_unused]] ){};
+    virtual void DrawSegmentChain( const std::vector<VECTOR2D>& aPointList [[maybe_unused]],
+                                   double                       aWidth [[maybe_unused]] ) {};
+    virtual void DrawSegmentChain( const SHAPE_LINE_CHAIN& aLineChain [[maybe_unused]],
+                                   double                  aWidth [[maybe_unused]] ) {};
 
     /**
      * Draw a polyline
@@ -325,7 +339,7 @@ public:
      *
      * @param aPointLists are lists of 2D-Vectors containing the polyline points.
      */
-    virtual void DrawPolylines( const std::vector<std::vector<VECTOR2D>>& aPointLists [[maybe_unused]] ){};
+    virtual void DrawPolylines( const std::vector<std::vector<VECTOR2D>>& aPointLists [[maybe_unused]] ) {};
 
     /**
      * Draw a circle using world coordinates.
@@ -354,7 +368,7 @@ public:
      * @param aAngle        is the angle of the arc.
      */
     virtual void DrawArc( const VECTOR2D& aCenterPoint [[maybe_unused]], double aRadius [[maybe_unused]],
-                          const EDA_ANGLE& aStartAngle [[maybe_unused]], const EDA_ANGLE& aAngle [[maybe_unused]] ){};
+                          const EDA_ANGLE& aStartAngle [[maybe_unused]], const EDA_ANGLE& aAngle [[maybe_unused]] ) {};
 
     /**
      * Draw an arc segment.
@@ -377,8 +391,9 @@ public:
      * @param aMaxError     is the max allowed error to create segments to approximate a circle.
      */
     virtual void DrawArcSegment( const VECTOR2D& aCenterPoint [[maybe_unused]], double aRadius [[maybe_unused]],
-                                 const EDA_ANGLE& aStartAngle [[maybe_unused]], const EDA_ANGLE& aAngle [[maybe_unused]],
-                                 double aWidth [[maybe_unused]], double aMaxError [[maybe_unused]] ){};
+                                 const EDA_ANGLE& aStartAngle [[maybe_unused]],
+                                 const EDA_ANGLE& aAngle [[maybe_unused]], double aWidth [[maybe_unused]],
+                                 double aMaxError [[maybe_unused]] ) {};
 
     /**
      * Draw a closed ellipse.
@@ -410,17 +425,16 @@ public:
      * @param aStartPoint   is the start point of the rectangle.
      * @param aEndPoint     is the end point of the rectangle.
      */
-    virtual void DrawRectangle( const VECTOR2D& aStartPoint [[maybe_unused]], const VECTOR2D& aEndPoint [[maybe_unused]] ) {};
+    virtual void DrawRectangle( const VECTOR2D& aStartPoint [[maybe_unused]],
+                                const VECTOR2D& aEndPoint [[maybe_unused]] ) {};
 
-    void DrawRectangle( const BOX2I& aRect )
-    {
-        DrawRectangle( aRect.GetOrigin(), aRect.GetEnd() );
-    }
+    void DrawRectangle( const BOX2I& aRect ) { DrawRectangle( aRect.GetOrigin(), aRect.GetEnd() ); }
 
     /**
      * Draw a polygon representing a font glyph.
      */
-    virtual void DrawGlyph( const KIFONT::GLYPH& aGlyph [[maybe_unused]], int aNth [[maybe_unused]] = 0, int aTotal [[maybe_unused]] = 1 ) {};
+    virtual void DrawGlyph( const KIFONT::GLYPH& aGlyph [[maybe_unused]], int aNth [[maybe_unused]] = 0,
+                            int aTotal [[maybe_unused]] = 1 ) {};
 
     /**
      * Draw polygons representing font glyphs.
@@ -457,7 +471,7 @@ public:
     virtual void DrawPolygon( const std::deque<VECTOR2D>& aPointList [[maybe_unused]] ) {};
     virtual void DrawPolygon( const VECTOR2D aPointList [[maybe_unused]][], int aListSize [[maybe_unused]] ) {};
     virtual void DrawPolygon( const SHAPE_POLY_SET& aPolySet [[maybe_unused]],
-                              bool aStrokeTriangulation [[maybe_unused]] = false ) {};
+                              bool                  aStrokeTriangulation [[maybe_unused]] = false ) {};
     virtual void DrawPolygon( const SHAPE_LINE_CHAIN& aPolySet [[maybe_unused]] ) {};
 
     /**
@@ -471,7 +485,7 @@ public:
      * the Bezier curve is not supported and needs a curve to polyline conversion.
      * aFilterValue = 0 means no filtering.
      */
-    virtual void DrawCurve( const VECTOR2D& startPoint [[maybe_unused]],    const VECTOR2D& controlPointA [[maybe_unused]],
+    virtual void DrawCurve( const VECTOR2D& startPoint [[maybe_unused]], const VECTOR2D& controlPointA [[maybe_unused]],
                             const VECTOR2D& controlPointB [[maybe_unused]], const VECTOR2D& endPoint [[maybe_unused]],
                             double aFilterValue [[maybe_unused]] = 0.0 ) {};
 
@@ -491,10 +505,7 @@ public:
     virtual bool Show( bool aShow [[maybe_unused]] ) { return true; };
 
     /// Return GAL canvas size in pixels
-    const VECTOR2I& GetScreenPixelSize() const
-    {
-        return m_screenSize;
-    }
+    const VECTOR2I& GetScreenPixelSize() const { return m_screenSize; }
 
     /**
      * Return the size the view is centred in and panned by. It is the canvas size unless the canvas lays
@@ -511,15 +522,9 @@ public:
     /** Make a backend that keeps a static geometry pool rebuild it on the next frame. */
     virtual void MarkStaticDirty() {};
 
-    void SetClearColor( const COLOR4D& aColor )
-    {
-        m_clearColor = aColor;
-    }
+    void SetClearColor( const COLOR4D& aColor ) { m_clearColor = aColor; }
 
-    const COLOR4D& GetClearColor( ) const
-    {
-        return m_clearColor;
-    }
+    const COLOR4D& GetClearColor() const { return m_clearColor; }
 
     /**
      * Clear the screen.
@@ -535,125 +540,86 @@ public:
      *
      * @param aIsFillEnabled is true, when the graphics objects should be filled, else false.
      */
-    virtual void SetIsFill( bool aIsFillEnabled )
-    {
-        m_isFillEnabled = aIsFillEnabled;
-    }
+    virtual void SetIsFill( bool aIsFillEnabled ) { m_isFillEnabled = aIsFillEnabled; }
 
     /**
      * Get the fill status.
      *
      * @return true if fill is enabled, false otherwise.
      */
-    inline bool GetIsFill() const
-    {
-        return m_isFillEnabled;
-    }
+    inline bool GetIsFill() const { return m_isFillEnabled; }
 
     /**
      * Enable/disable stroked outlines.
      *
      * @param aIsStrokeEnabled is true, if the outline of an object should be stroked.
      */
-    virtual void SetIsStroke( bool aIsStrokeEnabled )
-    {
-        m_isStrokeEnabled = aIsStrokeEnabled;
-    }
+    virtual void SetIsStroke( bool aIsStrokeEnabled ) { m_isStrokeEnabled = aIsStrokeEnabled; }
 
     /**
      * Get the stroke status.
      *
      * @return true if stroke is enabled, false otherwise.
      */
-    inline bool GetIsStroke() const
-    {
-        return m_isStrokeEnabled;
-    }
+    inline bool GetIsStroke() const { return m_isStrokeEnabled; }
 
     /**
      * Set the fill color.
      *
      * @param aColor is the color for filling.
      */
-    virtual void SetFillColor( const COLOR4D& aColor )
-    {
-        m_fillColor = aColor;
-    }
+    virtual void SetFillColor( const COLOR4D& aColor ) { m_fillColor = aColor; }
 
     /**
      * Get the fill color.
      *
      * @return the color for filling a outline.
      */
-    inline const COLOR4D& GetFillColor() const
-    {
-        return m_fillColor;
-    }
+    inline const COLOR4D& GetFillColor() const { return m_fillColor; }
 
     /**
      * Set the stroke color.
      *
      * @param aColor is the color for stroking the outline.
      */
-    virtual void SetStrokeColor( const COLOR4D& aColor )
-    {
-        m_strokeColor = aColor;
-    }
+    virtual void SetStrokeColor( const COLOR4D& aColor ) { m_strokeColor = aColor; }
 
-    virtual void SetHoverColor( const COLOR4D& aColor )
-    {
-        m_hoverColor = aColor;
-    }
+    virtual void SetHoverColor( const COLOR4D& aColor ) { m_hoverColor = aColor; }
 
     /**
      * Get the stroke color.
      *
      * @return the color for stroking the outline.
      */
-    inline const COLOR4D& GetStrokeColor() const
-    {
-        return m_strokeColor;
-    }
+    inline const COLOR4D& GetStrokeColor() const { return m_strokeColor; }
 
     /**
      * Set the line width.
      *
      * @param aLineWidth is the line width.
      */
-    virtual void SetLineWidth( float aLineWidth )
-    {
-        m_lineWidth = aLineWidth;
-    }
+    virtual void SetLineWidth( float aLineWidth ) { m_lineWidth = aLineWidth; }
 
     /**
      * Set the minimum line width in pixels.
      *
      * @param aLineWidth is the minimum line width.
      */
-    virtual void SetMinLineWidth( float aLineWidth )
-    {
-        m_minLineWidth = aLineWidth;
-    }
+    virtual void SetMinLineWidth( float aLineWidth ) { m_minLineWidth = aLineWidth; }
 
     /**
      * Get the line width.
      *
      * @return the actual line width.
      */
-    inline float GetLineWidth() const
-    {
-        return m_lineWidth;
-    }
+    inline float GetLineWidth() const { return m_lineWidth; }
 
     /**
      * Get the minimum line width in pixels.
      *
      * @return the minimum line width.
      */
-    inline float GetMinLineWidth() const
-    {
-        return m_minLineWidth;
-    }
+    inline float GetMinLineWidth() const { return m_minLineWidth; }
 
     /**
      * Set the depth of the layer (position on the z-axis)
@@ -665,10 +631,8 @@ public:
      */
     virtual void SetLayerDepth( double aLayerDepth )
     {
-        wxCHECK_MSG( aLayerDepth <= m_depthRange.y, /*void*/,
-                     wxT( "SetLayerDepth: below minimum" ) );
-        wxCHECK_MSG( aLayerDepth >= m_depthRange.x, /*void*/,
-                     wxT( "SetLayerDepth: above maximum" ) );
+        wxCHECK_MSG( aLayerDepth <= m_depthRange.y, /*void*/, wxT( "SetLayerDepth: below minimum" ) );
+        wxCHECK_MSG( aLayerDepth >= m_depthRange.x, /*void*/, wxT( "SetLayerDepth: above maximum" ) );
 
         m_layerDepth = aLayerDepth;
     }
@@ -680,10 +644,7 @@ public:
      * If you do this, you should consider using a GAL_SCOPED_ATTR to ensure the depth
      * is reset to the original value.
      */
-    inline void AdvanceDepth()
-    {
-        SetLayerDepth( m_layerDepth - 0.1 );
-    }
+    inline void AdvanceDepth() { SetLayerDepth( m_layerDepth - 0.1 ); }
 
     // ----
     // Text
@@ -699,8 +660,7 @@ public:
      * @param aPosition is the text position in world coordinates.
      * @param aAngle is the text rotation angle.
      */
-    virtual void BitmapText( const wxString& aText, const VECTOR2I& aPosition,
-                             const EDA_ANGLE& aAngle );
+    virtual void BitmapText( const wxString& aText, const VECTOR2I& aPosition, const EDA_ANGLE& aAngle );
 
     /**
      * The face of the canvas overlay text, which BitmapText() draws and the measurement labels use, as chosen by
@@ -731,20 +691,20 @@ public:
      */
     void ResetTextAttributes();
 
-    void SetGlyphSize( const VECTOR2I aSize )         { m_attributes.m_Size = aSize; }
-    const VECTOR2I& GetGlyphSize() const              { return m_attributes.m_Size; }
+    void            SetGlyphSize( const VECTOR2I aSize ) { m_attributes.m_Size = aSize; }
+    const VECTOR2I& GetGlyphSize() const { return m_attributes.m_Size; }
 
-    inline void SetFontBold( const bool aBold )       { m_attributes.m_Bold = aBold; }
-    inline bool IsFontBold() const                    { return m_attributes.m_Bold; }
+    inline void SetFontBold( const bool aBold ) { m_attributes.m_Bold = aBold; }
+    inline bool IsFontBold() const { return m_attributes.m_Bold; }
 
-    inline void SetFontItalic( bool aItalic )         { m_attributes.m_Italic = aItalic; }
-    inline bool IsFontItalic() const                  { return m_attributes.m_Italic; }
+    inline void SetFontItalic( bool aItalic ) { m_attributes.m_Italic = aItalic; }
+    inline bool IsFontItalic() const { return m_attributes.m_Italic; }
 
     inline void SetFontUnderlined( bool aUnderlined ) { m_attributes.m_Underlined = aUnderlined; }
-    inline bool IsFontUnderlined() const              { return m_attributes.m_Underlined; }
+    inline bool IsFontUnderlined() const { return m_attributes.m_Underlined; }
 
-    void SetTextMirrored( const bool aMirrored )      { m_attributes.m_Mirrored = aMirrored; }
-    bool IsTextMirrored() const                       { return m_attributes.m_Mirrored; }
+    void SetTextMirrored( const bool aMirrored ) { m_attributes.m_Mirrored = aMirrored; }
+    bool IsTextMirrored() const { return m_attributes.m_Mirrored; }
 
     void SetHorizontalJustify( const GR_TEXT_H_ALIGN_T aHorizontalJustify )
     {
@@ -753,10 +713,7 @@ public:
 
     GR_TEXT_H_ALIGN_T GetHorizontalJustify() const { return m_attributes.m_Halign; }
 
-    void SetVerticalJustify( const GR_TEXT_V_ALIGN_T aVerticalJustify )
-    {
-        m_attributes.m_Valign = aVerticalJustify;
-    }
+    void SetVerticalJustify( const GR_TEXT_V_ALIGN_T aVerticalJustify ) { m_attributes.m_Valign = aVerticalJustify; }
 
     GR_TEXT_V_ALIGN_T GetVerticalJustify() const { return m_attributes.m_Valign; }
 
@@ -899,10 +856,7 @@ public:
      *
      * @param aMatrix is the 3x3 world <-> screen transformation matrix.
      */
-    inline void SetWorldScreenMatrix( const MATRIX3x3D& aMatrix )
-    {
-        m_worldScreenMatrix = aMatrix;
-    }
+    inline void SetWorldScreenMatrix( const MATRIX3x3D& aMatrix ) { m_worldScreenMatrix = aMatrix; }
 
     /**
      * @return the bounding box of the world that is displayed on screen at the moment
@@ -928,25 +882,25 @@ public:
      * This value depends on the user screen, it should be configurable by the application.
      * For instance a typical notebook with HD+ resolution (1600x900) has 106 DPI.
      */
-    void SetScreenDPI( double aScreenDPI ) { m_screenDPI = aScreenDPI; }
-    double GetScreenDPI() const            { return m_screenDPI; }
+    void   SetScreenDPI( double aScreenDPI ) { m_screenDPI = aScreenDPI; }
+    double GetScreenDPI() const { return m_screenDPI; }
 
     /**
      * Get/set the Point in world space to look at.
      *
      * This point corresponds with the center of the actual drawing area.
      */
-    void SetLookAtPoint( const VECTOR2D& aPoint ) { m_lookAtPoint = aPoint; }
-    const VECTOR2D& GetLookAtPoint() const        { return m_lookAtPoint; }
+    void            SetLookAtPoint( const VECTOR2D& aPoint ) { m_lookAtPoint = aPoint; }
+    const VECTOR2D& GetLookAtPoint() const { return m_lookAtPoint; }
 
-    void SetZoomFactor( double aZoomFactor )      { m_zoomFactor = aZoomFactor; }
-    double GetZoomFactor() const                  { return m_zoomFactor; }
+    void   SetZoomFactor( double aZoomFactor ) { m_zoomFactor = aZoomFactor; }
+    double GetZoomFactor() const { return m_zoomFactor; }
 
     /**
      * Get/set the rotation angle (in radians).
      */
-    void SetRotation( double aRotation )          { m_rotation = aRotation; }
-    double GetRotation() const                    { return m_rotation; }
+    void   SetRotation( double aRotation ) { m_rotation = aRotation; }
+    double GetRotation() const { return m_rotation; }
 
     /**
      * Set the range of the layer depth.
@@ -956,9 +910,9 @@ public:
      * The MinDepth (x) is closest to the clipping plane (top) while the MaxDepth (y) is farthest
      * from the clipping plane (bottom).
      */
-    void SetDepthRange( const VECTOR2D& aDepthRange ) { m_depthRange = aDepthRange; }
-    double GetMinDepth() const                        { return m_depthRange.x; }
-    double GetMaxDepth() const                        { return m_depthRange.y; }
+    void   SetDepthRange( const VECTOR2D& aDepthRange ) { m_depthRange = aDepthRange; }
+    double GetMinDepth() const { return m_depthRange.x; }
+    double GetMaxDepth() const { return m_depthRange.y; }
 
     /**
      * Get the world scale.
@@ -1059,10 +1013,7 @@ public:
      *
      * @param aTarget is the target to be checked.
      */
-    virtual bool HasTarget( RENDER_TARGET aTarget [[maybe_unused]] )
-    {
-        return true;
-    };
+    virtual bool HasTarget( RENDER_TARGET aTarget [[maybe_unused]] ) { return true; };
 
     /**
      * Set negative draw mode in the renderer.
@@ -1134,13 +1085,13 @@ public:
      * negative layers _CLEAR sections it doesn't delete drawings on layers
      * below them. No-op in OpenGL
      */
-    virtual void StartNegativesLayer(){};
+    virtual void StartNegativesLayer() {};
 
     /**
      * Ends rendering of a negatives layer and draws it to the main layer.
      * No-op in OpenGL.
      */
-    virtual void EndNegativesLayer(){};
+    virtual void EndNegativesLayer() {};
 
     // -------------
     // Grid methods
@@ -1157,8 +1108,8 @@ public:
 
     bool GetGridSnapping() const
     {
-        return m_options.m_gridSnapping == KIGFX::GRID_SNAPPING::ALWAYS ||
-                 ( m_gridVisibility && m_options.m_gridSnapping == KIGFX::GRID_SNAPPING::WITH_GRID );
+        return m_options.m_gridSnapping == KIGFX::GRID_SNAPPING::ALWAYS
+               || ( m_gridVisibility && m_options.m_gridSnapping == KIGFX::GRID_SNAPPING::WITH_GRID );
     }
 
     /**
@@ -1172,7 +1123,7 @@ public:
 
         if( m_gridSize.x == 0.0 || m_gridSize.y == 0.0 )
         {
-            m_gridOffset = VECTOR2D( 0.0, 0.0);
+            m_gridOffset = VECTOR2D( 0.0, 0.0 );
         }
         else
         {
@@ -1181,10 +1132,7 @@ public:
         }
     }
 
-    inline const VECTOR2D& GetGridOrigin() const
-    {
-        return m_gridOrigin;
-    }
+    inline const VECTOR2D& GetGridOrigin() const { return m_gridOrigin; }
 
     /**
      * Set the grid size.
@@ -1199,8 +1147,8 @@ public:
         m_gridSize.x = std::max( 1.0, m_gridSize.x );
         m_gridSize.y = std::max( 1.0, m_gridSize.y );
 
-        m_gridOffset = VECTOR2D( (long) m_gridOrigin.x % (long) m_gridSize.x,
-                                 (long) m_gridOrigin.y % (long) m_gridSize.y );
+        m_gridOffset =
+                VECTOR2D( (long) m_gridOrigin.x % (long) m_gridSize.x, (long) m_gridOrigin.y % (long) m_gridSize.y );
     }
 
     /**
@@ -1208,10 +1156,7 @@ public:
      *
      * @return A vector containing the grid size in x and y direction.
      */
-    inline const VECTOR2D& GetGridSize() const
-    {
-        return m_gridSize;
-    }
+    inline const VECTOR2D& GetGridSize() const { return m_gridSize; }
 
     /**
      * Return the visible grid size in x and y directions
@@ -1245,48 +1190,33 @@ public:
      *
      * @param aGridColor is the grid color, it should have a low alpha value for the best effect.
      */
-    inline void SetGridColor( const COLOR4D& aGridColor )
-    {
-        m_gridColor = aGridColor;
-    }
+    inline void SetGridColor( const COLOR4D& aGridColor ) { m_gridColor = aGridColor; }
 
     /**
      * Set the axes color.
      *
      * @param aAxesColor is the color to draw the axes if enabled.
      */
-    inline void SetAxesColor( const COLOR4D& aAxesColor )
-    {
-        m_axesColor = aAxesColor;
-    }
+    inline void SetAxesColor( const COLOR4D& aAxesColor ) { m_axesColor = aAxesColor; }
 
     /**
      * Enable drawing the axes.
      */
-    inline void SetAxesEnabled( bool aAxesEnabled )
-    {
-        m_axesEnabled = aAxesEnabled;
-    }
+    inline void SetAxesEnabled( bool aAxesEnabled ) { m_axesEnabled = aAxesEnabled; }
 
     /**
      * Draw every tick line wider.
      *
      * @param aInterval increase the width of every aInterval line, if 0 do not use this feature.
      */
-    inline void SetCoarseGrid( int aInterval )
-    {
-        m_gridTick = aInterval;
-    }
+    inline void SetCoarseGrid( int aInterval ) { m_gridTick = aInterval; }
 
     /**
      * Get the grid line width.
      *
      * @return the grid line width
      */
-    inline float GetGridLineWidth() const
-    {
-        return m_gridLineWidth;
-    }
+    inline float GetGridLineWidth() const { return m_gridLineWidth; }
 
     /**
      * Set the grid-source list rendered alongside the display grid.
@@ -1320,10 +1250,7 @@ public:
      * @param aPoint the point position in screen coordinates.
      * @return the point position in world coordinates.
      */
-    inline VECTOR2D ToWorld( const VECTOR2D& aPoint ) const
-    {
-        return VECTOR2D( m_screenWorldMatrix * aPoint );
-    }
+    inline VECTOR2D ToWorld( const VECTOR2D& aPoint ) const { return VECTOR2D( m_screenWorldMatrix * aPoint ); }
 
     /**
      * Compute the point position in screen coordinates from given world coordinates.
@@ -1331,10 +1258,7 @@ public:
      * @param aPoint the point position in world coordinates.
      * @return the point position in screen coordinates.
      */
-    inline VECTOR2D ToScreen( const VECTOR2D& aPoint ) const
-    {
-        return VECTOR2D( m_worldScreenMatrix * aPoint );
-    }
+    inline VECTOR2D ToScreen( const VECTOR2D& aPoint ) const { return VECTOR2D( m_worldScreenMatrix * aPoint ); }
 
     /**
      * Set the cursor in the native panel.
@@ -1350,10 +1274,7 @@ public:
      *
      * @param aCursorEnabled is true if the cursor should be drawn, else false.
      */
-    inline void SetCursorEnabled( bool aCursorEnabled )
-    {
-        m_isCursorEnabled = aCursorEnabled;
-    }
+    inline void SetCursorEnabled( bool aCursorEnabled ) { m_isCursorEnabled = aCursorEnabled; }
 
     /**
      * Set whether the cursor is inside the drawing canvas.
@@ -1374,10 +1295,7 @@ public:
      *
      * @param aCursorColor is the color of the cursor.
      */
-    inline void SetCursorColor( const COLOR4D& aCursorColor )
-    {
-        m_cursorColor = aCursorColor;
-    }
+    inline void SetCursorColor( const COLOR4D& aCursorColor ) { m_cursorColor = aCursorColor; }
 
     /**
      * Draw the cursor.
@@ -1392,10 +1310,7 @@ public:
      * Checks the state of the context lock
      * @return True if the context is currently locked
      */
-    virtual bool IsContextLocked()
-    {
-        return false;
-    }
+    virtual bool IsContextLocked() { return false; }
 
     /**
      * Check whether the locked context is actually the current one.
@@ -1405,30 +1320,21 @@ public:
      *
      * @return True if GL commands may be issued.
      */
-    virtual bool IsContextValid() const
-    {
-        return true;
-    }
+    virtual bool IsContextValid() const { return true; }
 
     /**
      * Check whether a GPU reset destroyed this canvas' rendering context.
      *
      * A lost canvas cannot draw or update cached items until its owner rebuilds it.
      */
-    virtual GAL_CONTEXT_LOSS GetContextLoss() const
-    {
-        return GAL_CONTEXT_LOSS::NONE;
-    }
+    virtual GAL_CONTEXT_LOSS GetContextLoss() const { return GAL_CONTEXT_LOSS::NONE; }
 
     /**
      * Check whether the driver has finished the reset that destroyed this canvas' context.
      *
      * Rebuilding before then can fail or hang in the driver.
      */
-    virtual bool IsResetSettled()
-    {
-        return true;
-    }
+    virtual bool IsResetSettled() { return true; }
 
 
     /// Use GAL_CONTEXT_LOCKER RAII object unless you know what you're doing.
@@ -1448,15 +1354,14 @@ public:
     /// End the drawing, needs to be called for every new frame.
     /// Use GAL_DRAWING_CONTEXT RAII object unless you know what you're doing.
     virtual void EndDrawing() {};
-protected:
 
+protected:
     /// Enable item update mode.
     /// Private: use GAL_UPDATE_CONTEXT RAII object
     virtual void beginUpdate() {}
 
     /// Disable item update mode.
     virtual void endUpdate() {}
-
 
 
     /// Compute the scaling factor for the world->screen matrix
@@ -1508,9 +1413,9 @@ protected:
     /** The spacing of a grid source's lattice as it is drawn at the current zoom */
     struct GRID_LATTICE
     {
-        VECTOR2D pitch;     /**< along x and y, or of radius and angle for a polar grid */
-        VECTOR2D extent;    /**< as GRID_SOURCE::extent, with an unbounded polar grid reaching past the screen */
-        unsigned tick = 0;  /**< every tick-th line is a major one */
+        VECTOR2D pitch;    /**< along x and y, or of radius and angle for a polar grid */
+        VECTOR2D extent;   /**< as GRID_SOURCE::extent, with an unbounded polar grid reaching past the screen */
+        unsigned tick = 0; /**< every tick-th line is a major one */
 
         bool IsMajor( int aIndex ) const { return tick > 0 && aIndex % static_cast<int>( tick ) == 0; }
     };
@@ -1576,7 +1481,7 @@ protected:
      * Ensure that the first element is smaller than the second.
      */
     template <typename T>
-    void normalize( T &a, T &b )
+    void normalize( T& a, T& b )
     {
         if( a > b )
         {
@@ -1594,73 +1499,69 @@ protected:
     KIFONT::FONT* m_overlayFontBold;      ///< Its bold face
     bool          m_isOverlayFontEnabled; ///< See SetOverlayFontEnabled()
 
-    std::stack<double>   m_depthStack;         ///< Stored depth values
-    VECTOR2I             m_screenSize;         ///< Screen size in screen (wx logical) coordinates
+    std::stack<double> m_depthStack; ///< Stored depth values
+    VECTOR2I           m_screenSize; ///< Screen size in screen (wx logical) coordinates
 
-    double               m_worldUnitLength;    ///< The unit length of the world coordinates [inch]
-    double               m_screenDPI;          ///< The dots per inch of the screen
-    VECTOR2D             m_lookAtPoint;        ///< Point to be looked at in world space
+    double   m_worldUnitLength; ///< The unit length of the world coordinates [inch]
+    double   m_screenDPI;       ///< The dots per inch of the screen
+    VECTOR2D m_lookAtPoint;     ///< Point to be looked at in world space
 
-    double               m_zoomFactor;         ///< The zoom factor
-    double               m_rotation;           ///< Rotation transformation (radians)
-    MATRIX3x3D           m_worldScreenMatrix;  ///< World transformation
-    MATRIX3x3D           m_screenWorldMatrix;  ///< Screen transformation
-    double               m_worldScale;         ///< The scale factor world->screen
-    mutable bool         m_worldScaleRead = false; /**< see TakeWorldScaleRead() */
-    mutable double       m_scaleLimitBelow = 0.0;  /**< see TakeWorldScaleLimits() */
-    mutable double       m_scaleLimitAbove = std::numeric_limits<double>::max();
+    double         m_zoomFactor;             ///< The zoom factor
+    double         m_rotation;               ///< Rotation transformation (radians)
+    MATRIX3x3D     m_worldScreenMatrix;      ///< World transformation
+    MATRIX3x3D     m_screenWorldMatrix;      ///< Screen transformation
+    double         m_worldScale;             ///< The scale factor world->screen
+    mutable bool   m_worldScaleRead = false; /**< see TakeWorldScaleRead() */
+    mutable double m_scaleLimitBelow = 0.0;  /**< see TakeWorldScaleLimits() */
+    mutable double m_scaleLimitAbove = std::numeric_limits<double>::max();
 
-    bool                 m_globalFlipX;        ///< Flag for X axis flipping
-    bool                 m_globalFlipY;        ///< Flag for Y axis flipping
+    bool m_globalFlipX; ///< Flag for X axis flipping
+    bool m_globalFlipY; ///< Flag for Y axis flipping
 
-    float                m_lineWidth;          ///< The line width
-    float                m_minLineWidth;       ///< Minimum line width in pixels
+    float m_lineWidth;    ///< The line width
+    float m_minLineWidth; ///< Minimum line width in pixels
 
-    bool                 m_isFillEnabled;      ///< Is filling of graphic objects enabled ?
-    bool                 m_isStrokeEnabled;    ///< Are the outlines stroked ?
+    bool m_isFillEnabled;   ///< Is filling of graphic objects enabled ?
+    bool m_isStrokeEnabled; ///< Are the outlines stroked ?
 
-    COLOR4D              m_fillColor;          ///< The fill color
-    COLOR4D              m_strokeColor;        ///< The color of the outlines
-    COLOR4D              m_clearColor;
-    COLOR4D              m_hoverColor;         ///< Color for hovered (active) links
+    COLOR4D m_fillColor;   ///< The fill color
+    COLOR4D m_strokeColor; ///< The color of the outlines
+    COLOR4D m_clearColor;
+    COLOR4D m_hoverColor; ///< Color for hovered (active) links
 
-    double               m_layerDepth;         ///< The actual layer depth
-    VECTOR2D             m_depthRange;         ///< Range of the depth
+    double   m_layerDepth; ///< The actual layer depth
+    VECTOR2D m_depthRange; ///< Range of the depth
 
     // Grid settings
-    bool                 m_gridVisibility;     ///< Should the grid be shown
-    GRID_STYLE           m_gridStyle;          ///< Grid display style
-    VECTOR2D             m_gridSize;           ///< The grid size
-    VECTOR2D             m_gridOrigin;         ///< The grid origin
-    VECTOR2D             m_gridOffset;         ///< The grid offset to compensate cursor position
-    COLOR4D              m_gridColor;          ///< Color of the grid
-    COLOR4D              m_axesColor;          ///< Color of the axes
-    bool                 m_axesEnabled;        ///< Should the axes be drawn
-    int                  m_gridTick;           ///< Every tick line gets the double width
-    float                m_gridLineWidth;      ///< Line width of the grid
-    int                  m_gridMinSpacing;     ///< Minimum screen size of the grid (pixels)
-                                               ///< below which the grid is not drawn
+    bool       m_gridVisibility; ///< Should the grid be shown
+    GRID_STYLE m_gridStyle;      ///< Grid display style
+    VECTOR2D   m_gridSize;       ///< The grid size
+    VECTOR2D   m_gridOrigin;     ///< The grid origin
+    VECTOR2D   m_gridOffset;     ///< The grid offset to compensate cursor position
+    COLOR4D    m_gridColor;      ///< Color of the grid
+    COLOR4D    m_axesColor;      ///< Color of the axes
+    bool       m_axesEnabled;    ///< Should the axes be drawn
+    int        m_gridTick;       ///< Every tick line gets the double width
+    float      m_gridLineWidth;  ///< Line width of the grid
+    int        m_gridMinSpacing; ///< Minimum screen size of the grid (pixels)
+                                 ///< below which the grid is not drawn
 
-    std::vector<GRID_SOURCE> m_gridSources;    ///< Sources overlayed on the display grid.
+    std::vector<GRID_SOURCE> m_gridSources; ///< Sources overlayed on the display grid.
 
     // Cursor settings
-    bool                 m_isCursorEnabled;    ///< Is the cursor enabled?
-    bool                 m_forceDisplayCursor; ///< Always show cursor
+    bool                   m_isCursorEnabled;    ///< Is the cursor enabled?
+    bool                   m_forceDisplayCursor; ///< Always show cursor
     bool                   m_cursorInCanvas;     ///< Is the cursor inside the drawing canvas?
-    COLOR4D              m_cursorColor;        ///< Cursor color
-    KIGFX::CROSS_HAIR_MODE m_crossHairMode;    ///< Crosshair drawing mode
-    VECTOR2D             m_cursorPosition;     ///< Current cursor position (world coordinates)
+    COLOR4D                m_cursorColor;        ///< Cursor color
+    KIGFX::CROSS_HAIR_MODE m_crossHairMode;      ///< Crosshair drawing mode
+    VECTOR2D               m_cursorPosition;     ///< Current cursor position (world coordinates)
 
-    KICURSOR             m_currentNativeCursor; ///< Current cursor
+    KICURSOR m_currentNativeCursor; ///< Current cursor
 
 private:
+    inline double getLayerDepth() const { return m_layerDepth; }
 
-    inline double getLayerDepth() const
-    {
-        return m_layerDepth;
-    }
-
-    TEXT_ATTRIBUTES      m_attributes;
+    TEXT_ATTRIBUTES m_attributes;
 
     friend class GAL_SCOPED_ATTRS;
 };
@@ -1670,16 +1571,13 @@ class GAL_CONTEXT_LOCKER
 {
 public:
     GAL_CONTEXT_LOCKER( GAL* aGal ) :
-        m_gal( aGal )
+            m_gal( aGal )
     {
         m_cookie = rand();
         m_gal->LockContext( m_cookie );
     }
 
-    ~GAL_CONTEXT_LOCKER()
-    {
-        m_gal->UnlockContext( m_cookie );
-    }
+    ~GAL_CONTEXT_LOCKER() { m_gal->UnlockContext( m_cookie ); }
 
 protected:
     GAL* m_gal;
@@ -1705,10 +1603,7 @@ public:
     }
 
     /// @return False if the context could not be made current, so cached items must not be touched.
-    bool IsUpdating() const
-    {
-        return m_updating;
-    }
+    bool IsUpdating() const { return m_updating; }
 
 private:
     bool m_updating;
@@ -1733,10 +1628,7 @@ public:
     }
 
     /// @return False if the context could not be made current, so no drawing was started.
-    bool IsDrawing() const
-    {
-        return m_drawing;
-    }
+    bool IsDrawing() const { return m_drawing; }
 
 private:
     bool m_drawing;
@@ -1834,6 +1726,6 @@ private:
 };
 
 
-};    // namespace KIGFX
+}; // namespace KIGFX
 
 #endif /* GRAPHICSABSTRACTIONLAYER_H_ */

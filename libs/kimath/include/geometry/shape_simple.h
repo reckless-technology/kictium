@@ -41,49 +41,39 @@ public:
      * Create an empty polygon.
      */
     SHAPE_SIMPLE() :
-        SHAPE_LINE_CHAIN_BASE( SH_SIMPLE )
+            SHAPE_LINE_CHAIN_BASE( SH_SIMPLE )
     {
         m_points.SetClosed( true );
     }
 
     SHAPE_SIMPLE( const SHAPE_LINE_CHAIN& aPoly ) :
-        SHAPE_LINE_CHAIN_BASE( SH_SIMPLE ),
-        m_points( aPoly )
+            SHAPE_LINE_CHAIN_BASE( SH_SIMPLE ),
+            m_points( aPoly )
     {
         m_points.SetClosed( true );
     }
 
     SHAPE_SIMPLE( const SHAPE_SIMPLE& aOther ) :
-       SHAPE_LINE_CHAIN_BASE( SH_SIMPLE ), m_points( aOther.m_points )
-    {}
-
-    SHAPE* Clone() const override
+            SHAPE_LINE_CHAIN_BASE( SH_SIMPLE ),
+            m_points( aOther.m_points )
     {
-        return new SHAPE_SIMPLE( *this );
     }
+
+    SHAPE* Clone() const override { return new SHAPE_SIMPLE( *this ); }
 
     /**
      * Remove all points from the polygon.
      */
-    void Clear()
-    {
-        m_points.Clear();
-    }
+    void Clear() { m_points.Clear(); }
 
-    const BOX2I BBox( int aClearance = 0 ) const override
-    {
-        return m_points.BBox( aClearance );
-    }
+    const BOX2I BBox( int aClearance = 0 ) const override { return m_points.BBox( aClearance ); }
 
     /**
      * Return the number of points (vertices) in this polygon.
      *
      * @return number of points.
      */
-    int PointCount() const
-    {
-        return m_points.PointCount();
-    }
+    int PointCount() const { return m_points.PointCount(); }
 
     /**
      * Return a const reference to a given point in the polygon.
@@ -94,10 +84,7 @@ public:
      * @param aIndex is the index of the point.
      * @return the const reference to the point.
      */
-    const VECTOR2I& CPoint( int aIndex ) const
-    {
-        return m_points.CPoint( aIndex );
-    }
+    const VECTOR2I& CPoint( int aIndex ) const { return m_points.CPoint( aIndex ); }
 
     /**
      * Return a given point as a vector with elements of type double.
@@ -116,10 +103,7 @@ public:
      *
      * @return the list of vertices defining this simple polygon.
      */
-    const SHAPE_LINE_CHAIN& Vertices() const
-    {
-        return m_points;
-    }
+    const SHAPE_LINE_CHAIN& Vertices() const { return m_points; }
 
     /**
      * Append a new point at the end of the polygon.
@@ -138,10 +122,7 @@ public:
      *
      * @param aP is the new point.
      */
-    void Append( const VECTOR2I& aP )
-    {
-        m_points.Append( aP );
-    }
+    void Append( const VECTOR2I& aP ) { m_points.Append( aP ); }
 
     bool Collide( const SEG& aSeg, int aClearance = 0, int* aActual = nullptr,
                   VECTOR2I* aLocation = nullptr ) const override
@@ -154,28 +135,18 @@ public:
         m_points.Rotate( aAngle, aCenter );
     }
 
-    void Move( const VECTOR2I& aVector ) override
-    {
-        m_points.Move( aVector );
-    }
+    void Move( const VECTOR2I& aVector ) override { m_points.Move( aVector ); }
 
-    bool IsSolid() const override
-    {
-        return true;
-    }
+    bool IsSolid() const override { return true; }
 
-    virtual const VECTOR2I GetPoint( int aIndex ) const override { return m_points.CPoint(aIndex); }
-    virtual const SEG GetSegment( int aIndex ) const override { return m_points.CSegment(aIndex); }
-    virtual size_t GetPointCount() const override { return m_points.PointCount(); }
-    virtual size_t GetSegmentCount() const override { return m_points.SegmentCount(); }
+    virtual const VECTOR2I GetPoint( int aIndex ) const override { return m_points.CPoint( aIndex ); }
+    virtual const SEG      GetSegment( int aIndex ) const override { return m_points.CSegment( aIndex ); }
+    virtual size_t         GetPointCount() const override { return m_points.PointCount(); }
+    virtual size_t         GetSegmentCount() const override { return m_points.SegmentCount(); }
 
-    bool IsClosed() const override
-    {
-        return true;
-    }
+    bool IsClosed() const override { return true; }
 
-    void TransformToPolygon( SHAPE_POLY_SET& aBuffer, int aError,
-                             ERROR_LOC aErrorLoc ) const override;
+    void TransformToPolygon( SHAPE_POLY_SET& aBuffer, int aError, ERROR_LOC aErrorLoc ) const override;
 
 private:
     // vertices

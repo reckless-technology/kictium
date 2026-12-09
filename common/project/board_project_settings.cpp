@@ -28,12 +28,9 @@
 using namespace std::placeholders;
 
 
-PARAM_LAYER_PRESET::PARAM_LAYER_PRESET( const std::string& aPath,
-                                        std::vector<LAYER_PRESET>* aPresetList ) :
-        PARAM_LAMBDA<nlohmann::json>( aPath,
-                                      std::bind( &PARAM_LAYER_PRESET::presetsToJson, this ),
-                                      std::bind( &PARAM_LAYER_PRESET::jsonToPresets, this, _1 ),
-                                      {} ),
+PARAM_LAYER_PRESET::PARAM_LAYER_PRESET( const std::string& aPath, std::vector<LAYER_PRESET>* aPresetList ) :
+        PARAM_LAMBDA<nlohmann::json>( aPath, std::bind( &PARAM_LAYER_PRESET::presetsToJson, this ),
+                                      std::bind( &PARAM_LAYER_PRESET::jsonToPresets, this, _1 ), {} ),
         m_presets( aPresetList )
 {
     wxASSERT( aPresetList );
@@ -46,11 +43,9 @@ nlohmann::json PARAM_LAYER_PRESET::presetsToJson()
 
     for( const LAYER_PRESET& preset : *m_presets )
     {
-        nlohmann::json js = {
-                { "name", preset.name },
-                { "activeLayer", preset.activeLayer },
-                { "flipBoard", preset.flipBoard }
-        };
+        nlohmann::json js = { { "name", preset.name },
+                              { "activeLayer", preset.activeLayer },
+                              { "flipBoard", preset.flipBoard } };
 
         nlohmann::json layers = nlohmann::json::array();
 
@@ -186,10 +181,8 @@ void PARAM_LAYER_PRESET::MigrateToNamedRenderLayers( nlohmann::json& aJson )
 
 
 PARAM_VIEWPORT::PARAM_VIEWPORT( const std::string& aPath, std::vector<VIEWPORT>* aViewportList ) :
-        PARAM_LAMBDA<nlohmann::json>( aPath,
-                                      std::bind( &PARAM_VIEWPORT::viewportsToJson, this ),
-                                      std::bind( &PARAM_VIEWPORT::jsonToViewports, this, _1 ),
-                                      {} ),
+        PARAM_LAMBDA<nlohmann::json>( aPath, std::bind( &PARAM_VIEWPORT::viewportsToJson, this ),
+                                      std::bind( &PARAM_VIEWPORT::jsonToViewports, this, _1 ), {} ),
         m_viewports( aViewportList )
 {
     wxASSERT( aViewportList );
@@ -202,13 +195,11 @@ nlohmann::json PARAM_VIEWPORT::viewportsToJson()
 
     for( const VIEWPORT& viewport : *m_viewports )
     {
-        nlohmann::json js = {
-                { "name", viewport.name },
-                { "x", viewport.rect.GetX() },
-                { "y", viewport.rect.GetY() },
-                { "w", viewport.rect.GetWidth() },
-                { "h", viewport.rect.GetHeight() }
-        };
+        nlohmann::json js = { { "name", viewport.name },
+                              { "x", viewport.rect.GetX() },
+                              { "y", viewport.rect.GetY() },
+                              { "w", viewport.rect.GetWidth() },
+                              { "h", viewport.rect.GetHeight() } };
 
         ret.push_back( js );
     }
@@ -248,12 +239,9 @@ void PARAM_VIEWPORT::jsonToViewports( const nlohmann::json& aJson )
 }
 
 
-PARAM_VIEWPORT3D::PARAM_VIEWPORT3D( const std::string& aPath,
-                                    std::vector<VIEWPORT3D>* aViewportList ) :
-        PARAM_LAMBDA<nlohmann::json>( aPath,
-                                      std::bind( &PARAM_VIEWPORT3D::viewportsToJson, this ),
-                                      std::bind( &PARAM_VIEWPORT3D::jsonToViewports, this, _1 ),
-                                      {} ),
+PARAM_VIEWPORT3D::PARAM_VIEWPORT3D( const std::string& aPath, std::vector<VIEWPORT3D>* aViewportList ) :
+        PARAM_LAMBDA<nlohmann::json>( aPath, std::bind( &PARAM_VIEWPORT3D::viewportsToJson, this ),
+                                      std::bind( &PARAM_VIEWPORT3D::jsonToViewports, this, _1 ), {} ),
         m_viewports( aViewportList )
 {
     wxASSERT( aViewportList );
@@ -267,23 +255,12 @@ nlohmann::json PARAM_VIEWPORT3D::viewportsToJson()
     for( const VIEWPORT3D& viewport : *m_viewports )
     {
         nlohmann::json js = {
-                { "name", viewport.name },
-                { "xx", viewport.matrix[0].x },
-                { "xy", viewport.matrix[0].y },
-                { "xz", viewport.matrix[0].z },
-                { "xw", viewport.matrix[0].w },
-                { "yx", viewport.matrix[1].x },
-                { "yy", viewport.matrix[1].y },
-                { "yz", viewport.matrix[1].z },
-                { "yw", viewport.matrix[1].w },
-                { "zx", viewport.matrix[2].x },
-                { "zy", viewport.matrix[2].y },
-                { "zz", viewport.matrix[2].z },
-                { "zw", viewport.matrix[2].w },
-                { "wx", viewport.matrix[3].x },
-                { "wy", viewport.matrix[3].y },
-                { "wz", viewport.matrix[3].z },
-                { "ww", viewport.matrix[3].w }
+            { "name", viewport.name },      { "xx", viewport.matrix[0].x }, { "xy", viewport.matrix[0].y },
+            { "xz", viewport.matrix[0].z }, { "xw", viewport.matrix[0].w }, { "yx", viewport.matrix[1].x },
+            { "yy", viewport.matrix[1].y }, { "yz", viewport.matrix[1].z }, { "yw", viewport.matrix[1].w },
+            { "zx", viewport.matrix[2].x }, { "zy", viewport.matrix[2].y }, { "zz", viewport.matrix[2].z },
+            { "zw", viewport.matrix[2].w }, { "wx", viewport.matrix[3].x }, { "wy", viewport.matrix[3].y },
+            { "wz", viewport.matrix[3].z }, { "ww", viewport.matrix[3].w }
         };
 
         ret.push_back( js );
@@ -360,12 +337,9 @@ void PARAM_VIEWPORT3D::jsonToViewports( const nlohmann::json& aJson )
 }
 
 
-PARAM_LAYER_PAIRS::PARAM_LAYER_PAIRS( const std::string& aPath,
-                                      std::vector<LAYER_PAIR_INFO>& aLayerPairInfos ) :
-        PARAM_LAMBDA<nlohmann::json>( aPath,
-                                      std::bind( &PARAM_LAYER_PAIRS::layerPairsToJson, this ),
-                                      std::bind( &PARAM_LAYER_PAIRS::jsonToLayerPairs, this, _1 ),
-                                      {} ),
+PARAM_LAYER_PAIRS::PARAM_LAYER_PAIRS( const std::string& aPath, std::vector<LAYER_PAIR_INFO>& aLayerPairInfos ) :
+        PARAM_LAMBDA<nlohmann::json>( aPath, std::bind( &PARAM_LAYER_PAIRS::layerPairsToJson, this ),
+                                      std::bind( &PARAM_LAYER_PAIRS::jsonToLayerPairs, this, _1 ), {} ),
         m_layerPairInfos( aLayerPairInfos )
 {
 }
@@ -378,10 +352,10 @@ nlohmann::json PARAM_LAYER_PAIRS::layerPairsToJson()
     for( const LAYER_PAIR_INFO& pairInfo : m_layerPairInfos )
     {
         const LAYER_PAIR& pair = pairInfo.GetLayerPair();
-        nlohmann::json js = {
-                { "topLayer", pair.GetLayerA() },
-                { "bottomLayer", pair.GetLayerB() },
-                { "enabled", pairInfo.IsEnabled() },
+        nlohmann::json    js = {
+            { "topLayer", pair.GetLayerA() },
+            { "bottomLayer", pair.GetLayerB() },
+            { "enabled", pairInfo.IsEnabled() },
         };
 
         if( pairInfo.GetName().has_value() )

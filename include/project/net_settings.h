@@ -129,13 +129,11 @@ public:
 
     /// @brief Sets a net name to netclasses assignment
     /// Calling user is responsible for resetting the effective netclass calculation caches
-    void SetNetclassLabelAssignment( const wxString&           netName,
-                                     const std::set<wxString>& netclasses );
+    void SetNetclassLabelAssignment( const wxString& netName, const std::set<wxString>& netclasses );
 
     /// @brief Apppends to a net name to netclasses assignment
     /// Calling user is responsible for resetting the effective netclass calculation caches
-    void AppendNetclassLabelAssignment( const wxString&           netName,
-                                        const std::set<wxString>& netclasses );
+    void AppendNetclassLabelAssignment( const wxString& netName, const std::set<wxString>& netclasses );
 
     /// @brief Determines if a given net name has netclasses assigned
     bool HasNetclassLabelAssignment( const wxString& netName ) const;
@@ -147,12 +145,10 @@ public:
     /// @brief Sets all netclass pattern assignments
     /// Calling user is responsible for resetting the effective netclass calculation caches
     void SetNetclassPatternAssignments(
-            std::vector<std::pair<std::unique_ptr<EDA_COMBINED_MATCHER>, wxString>>&&
-                    netclassPatterns );
+            std::vector<std::pair<std::unique_ptr<EDA_COMBINED_MATCHER>, wxString>>&& netclassPatterns );
 
     /// @brief Gets the netclass pattern assignments
-    std::vector<std::pair<std::unique_ptr<EDA_COMBINED_MATCHER>, wxString>>&
-    GetNetclassPatternAssignments();
+    std::vector<std::pair<std::unique_ptr<EDA_COMBINED_MATCHER>, wxString>>& GetNetclassPatternAssignments();
 
     /// @brief Clears all netclass pattern assignments
     void ClearNetclassPatternAssignments();
@@ -163,8 +159,7 @@ public:
     /// are kept separate from the user-authored pattern list so that stale chain entries can be
     /// dropped without disturbing user pattern rules.
     /// Calling this method will reset the effective netclass calculation caches.
-    void SetChainPatternAssignment( NET_CHAIN_SOURCE aSource, const wxString& pattern,
-                                    const wxString& netclass );
+    void SetChainPatternAssignment( NET_CHAIN_SOURCE aSource, const wxString& pattern, const wxString& netclass );
 
     /// @brief Clears the chain-derived pattern assignments owned by aSource, leaving the other
     /// source's entries in place.
@@ -224,16 +219,10 @@ public:
         return it != m_netChainClasses.end() ? it->second : wxString();
     }
 
-    const std::map<wxString, wxString>& GetNetChainClasses() const
-    {
-        return m_netChainClasses;
-    }
+    const std::map<wxString, wxString>& GetNetChainClasses() const { return m_netChainClasses; }
 
     /// @brief Removes all chain-to-class assignments.
-    void ClearNetChainClasses()
-    {
-        m_netChainClasses.clear();
-    }
+    void ClearNetChainClasses() { m_netChainClasses.clear(); }
 
     /// @brief Assign the netclass a net chain applies to all of its member nets.
     void SetNetChainNetClass( const wxString& aChain, const wxString& aNetclass )
@@ -251,16 +240,10 @@ public:
         return it != m_netChainNetClasses.end() ? it->second : wxString();
     }
 
-    const std::map<wxString, wxString>& GetNetChainNetClasses() const
-    {
-        return m_netChainNetClasses;
-    }
+    const std::map<wxString, wxString>& GetNetChainNetClasses() const { return m_netChainNetClasses; }
 
     /// @brief Removes all chain-to-netclass assignments.
-    void ClearNetChainNetClasses()
-    {
-        m_netChainNetClasses.clear();
-    }
+    void ClearNetChainNetClasses() { m_netChainNetClasses.clear(); }
 
     /// @brief Determines if an effective netclass for the given net name has been cached
     bool HasEffectiveNetClass( const wxString& aNetName ) const;
@@ -296,8 +279,7 @@ public:
      * @param aMemberList is a list of member strings, e.g. "A7", "A6", and so on
      * @return true if aBus was successfully parsed
      */
-    static bool ParseBusVector( const wxString& aBus, wxString* aName,
-                                std::vector<wxString>* aMemberList );
+    static bool ParseBusVector( const wxString& aBus, wxString* aName, std::vector<wxString>* aMemberList );
 
     /**
      * Parse a bus group label into the name and a list of components.
@@ -308,8 +290,8 @@ public:
      * @param aPrefixEnd receives the opening member-list brace position in aGroup on success.
      * @return true if aGroup was successfully parsed
      */
-    static bool ParseBusGroup( const wxString& aGroup, wxString* name,
-                               std::vector<wxString>* aMemberList, size_t* aPrefixEnd = nullptr );
+    static bool ParseBusGroup( const wxString& aGroup, wxString* name, std::vector<wxString>* aMemberList,
+                               size_t* aPrefixEnd = nullptr );
 
     /**
      * Call a function for each member of an expanded bus pattern.
@@ -323,7 +305,7 @@ public:
      * @param aBusPattern the bus pattern to expand (e.g., "DATA[0..7]" or "BUS{A B[0..1]}")
      * @param aFunction function to call for each expanded member net name
      */
-    static void ForEachBusMember( const wxString&                        aBusPattern,
+    static void ForEachBusMember( const wxString&                               aBusPattern,
                                   const std::function<void( const wxString& )>& aFunction );
 
 private:
@@ -342,7 +324,7 @@ private:
      * to provide missing defaults. The netclasses vector will be sorted by priority 1st and then
      * name alphabetically
      */
-    void makeEffectiveNetclass( std::shared_ptr<NETCLASS>&               effectiveNetclass,
+    void makeEffectiveNetclass( std::shared_ptr<NETCLASS>&              effectiveNetclass,
                                 std::vector<std::shared_ptr<NETCLASS>>& netclasses ) const;
 
     /// @brief Adds any missing fields to the given netclass from the default netclass
@@ -356,8 +338,7 @@ private:
     void buildPatternIndex();
 
     /// @brief Adds a single chain-derived pattern assignment without bus expansion (internal helper)
-    void addSingleChainPatternAssignment( NET_CHAIN_SOURCE aSource, const wxString& pattern,
-                                          const wxString& netclass );
+    void addSingleChainPatternAssignment( NET_CHAIN_SOURCE aSource, const wxString& pattern, const wxString& netclass );
 
     /// @brief The default netclass
     std::shared_ptr<NETCLASS> m_defaultNetClass;
@@ -369,8 +350,7 @@ private:
     std::map<wxString, std::set<wxString>> m_netClassLabelAssignments;
 
     /// @brief List of net class pattern assignments
-    std::vector<std::pair<std::unique_ptr<EDA_COMBINED_MATCHER>, wxString>>
-            m_netClassPatternAssignments;
+    std::vector<std::pair<std::unique_ptr<EDA_COMBINED_MATCHER>, wxString>> m_netClassPatternAssignments;
 
     /// @brief Chain-derived netclass pattern assignments, keyed by the editor that derived them
     ///
@@ -378,8 +358,7 @@ private:
     /// leave stale entries there, and keyed by source because the schematic and the board share
     /// this object while each rebuilds only from the chain membership it can see.  Resolution
     /// unions both sets.  Not serialised — recomputed from m_netChainNetClasses.
-    std::map<NET_CHAIN_SOURCE,
-             std::vector<std::pair<std::unique_ptr<EDA_COMBINED_MATCHER>, wxString>>>
+    std::map<NET_CHAIN_SOURCE, std::vector<std::pair<std::unique_ptr<EDA_COMBINED_MATCHER>, wxString>>>
             m_netClassChainPatternAssignments;
 
     /// @brief Map of netclass names to netclass definitions for

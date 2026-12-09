@@ -72,9 +72,9 @@ BOOST_AUTO_TEST_CASE( RefdesUniquenessIgnoresEmptyAndPlaceholder )
     KIID id1, id2, id3;
 
     std::vector<REFDES_ENTRY> entries = {
-        { wxS( "" ),   KIID_PATH( id1.AsString() ) },
-        { wxS( "" ),   KIID_PATH( id2.AsString() ) },   // both empty — OK
-        { wxS( "R?" ), KIID_PATH( id3.AsString() ) },   // placeholder — OK
+        { wxS( "" ), KIID_PATH( id1.AsString() ) },
+        { wxS( "" ), KIID_PATH( id2.AsString() ) },   // both empty — OK
+        { wxS( "R?" ), KIID_PATH( id3.AsString() ) }, // placeholder — OK
     };
 
     VALIDATION_REPORT r = CheckRefdesUniqueness( entries );
@@ -84,9 +84,9 @@ BOOST_AUTO_TEST_CASE( RefdesUniquenessIgnoresEmptyAndPlaceholder )
 
 BOOST_AUTO_TEST_CASE( ConnectivityFlagDetectsMissedRebuild )
 {
-    BOOST_CHECK( CheckConnectivityRebuildFlag( true,  true  ).Passed() );
+    BOOST_CHECK( CheckConnectivityRebuildFlag( true, true ).Passed() );
     BOOST_CHECK( CheckConnectivityRebuildFlag( false, false ).Passed() );
-    BOOST_CHECK( CheckConnectivityRebuildFlag( false, true  ).Passed() ); // OK to over-rebuild
+    BOOST_CHECK( CheckConnectivityRebuildFlag( false, true ).Passed() ); // OK to over-rebuild
 
     VALIDATION_REPORT r = CheckConnectivityRebuildFlag( true, false );
     BOOST_REQUIRE_EQUAL( r.failures.size(), 1u );
@@ -105,7 +105,7 @@ BOOST_AUTO_TEST_CASE( SchemaVersionMinorMismatchWarns )
 {
     VALIDATION_REPORT r = CheckSchemaVersions( 20240108, 20240115, 20240108 );
     BOOST_REQUIRE_EQUAL( r.failures.size(), 1u );
-    BOOST_CHECK( !r.HasErrors() );   // WARNING only
+    BOOST_CHECK( !r.HasErrors() ); // WARNING only
 }
 
 
@@ -122,8 +122,8 @@ BOOST_AUTO_TEST_CASE( ReportMergePreservesFailures )
     KIID id1, id2;
 
     VALIDATION_REPORT a = CheckRefdesUniqueness( {
-        { wxS( "R1" ), KIID_PATH( id1.AsString() ) },
-        { wxS( "R1" ), KIID_PATH( id2.AsString() ) },
+            { wxS( "R1" ), KIID_PATH( id1.AsString() ) },
+            { wxS( "R1" ), KIID_PATH( id2.AsString() ) },
     } );
 
     VALIDATION_REPORT b = CheckConnectivityRebuildFlag( true, false );
@@ -143,8 +143,8 @@ BOOST_AUTO_TEST_CASE( ReportMergePreservesFailureContent )
     KIID id1, id2;
 
     VALIDATION_REPORT a = CheckRefdesUniqueness( {
-        { wxS( "R1" ), KIID_PATH( id1.AsString() ) },
-        { wxS( "R1" ), KIID_PATH( id2.AsString() ) },
+            { wxS( "R1" ), KIID_PATH( id1.AsString() ) },
+            { wxS( "R1" ), KIID_PATH( id2.AsString() ) },
     } );
     VALIDATION_REPORT b = CheckConnectivityRebuildFlag( true, false );
 
@@ -152,8 +152,8 @@ BOOST_AUTO_TEST_CASE( ReportMergePreservesFailureContent )
 
     BOOST_CHECK( b.failures.empty() );
 
-    bool sawRefdes        = false;
-    bool sawConnectivity  = false;
+    bool sawRefdes = false;
+    bool sawConnectivity = false;
 
     for( const VALIDATION_FAILURE& f : a.failures )
     {
@@ -206,7 +206,7 @@ BOOST_AUTO_TEST_CASE( HasErrorsAllWarningsIsClean )
     r.failures.push_back( w2 );
 
     BOOST_CHECK( !r.HasErrors() );
-    BOOST_CHECK( !r.Passed() );   // warnings still fail Passed()
+    BOOST_CHECK( !r.Passed() ); // warnings still fail Passed()
 }
 
 
@@ -245,7 +245,7 @@ BOOST_AUTO_TEST_CASE( RefdesUniquenessSingleEntryNeverFails )
     // A single entry can't collide with itself — the < 2 guard prevents
     // emitting a vacuous self-collision report.
     KIID::SeedGenerator( 305 );
-    KIID id1;
+    KIID                      id1;
     std::vector<REFDES_ENTRY> entries = {
         { wxS( "R1" ), KIID_PATH( id1.AsString() ) },
     };
@@ -258,7 +258,7 @@ BOOST_AUTO_TEST_CASE( RefdesUniquenessThreeWayCollision )
     // Triple collision should surface all three ids in relatedItems, not
     // just the first pair detected.
     KIID::SeedGenerator( 306 );
-    KIID id1, id2, id3;
+    KIID                      id1, id2, id3;
     std::vector<REFDES_ENTRY> entries = {
         { wxS( "U1" ), KIID_PATH( id1.AsString() ) },
         { wxS( "U1" ), KIID_PATH( id2.AsString() ) },

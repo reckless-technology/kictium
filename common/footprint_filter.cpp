@@ -56,8 +56,8 @@ void FOOTPRINT_FILTER_IT::increment()
     }
 
     int             filter_type = m_filter->m_filter_type;
-    FOOTPRINT_LIST* list        = m_filter->m_list;
-    wxString&       lib_name    = m_filter->m_lib_name;
+    FOOTPRINT_LIST* list = m_filter->m_list;
+    wxString&       lib_name = m_filter->m_lib_name;
 
     for( ++m_pos; m_pos < list->GetCount(); ++m_pos )
     {

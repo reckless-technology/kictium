@@ -41,14 +41,11 @@ bool AskOverrideLock( wxWindow* aParent, const wxString& aMessage )
     // wxMessageDialog gets the button spacing wrong on Mac so we have to use wxRichMessageDialog.
     // Note that its warning icon is more like wxMessageDialog's error icon, so we use it instead
     // of wxICON_ERROR.
-    wxRichMessageDialog dlg( aParent, aMessage, _( "File Open Warning" ),
-                             wxYES_NO | wxICON_WARNING | wxCENTER );
-    dlg.SetExtendedMessage( _( "Interleaved saves may produce very unexpected results." )
-                                + wxS( "\n" ) );
+    wxRichMessageDialog dlg( aParent, aMessage, _( "File Open Warning" ), wxYES_NO | wxICON_WARNING | wxCENTER );
+    dlg.SetExtendedMessage( _( "Interleaved saves may produce very unexpected results." ) + wxS( "\n" ) );
     dlg.SetYesNoLabels( _( "&Cancel" ), _( "&Open Anyway" ) );
 #else
-    KICAD_MESSAGE_DIALOG_BASE dlg( aParent, aMessage, _( "File Open Warning" ),
-                         wxYES_NO | wxICON_ERROR | wxCENTER );
+    KICAD_MESSAGE_DIALOG_BASE dlg( aParent, aMessage, _( "File Open Warning" ), wxYES_NO | wxICON_ERROR | wxCENTER );
     dlg.SetExtendedMessage( _( "Interleaved saves may produce very unexpected results." ) );
     dlg.SetYesNoLabels( _( "&Cancel" ), _( "&Open Anyway" ) );
 #endif
@@ -62,10 +59,8 @@ int UnsavedChangesDialog( wxWindow* parent, const wxString& aMessage, bool* aApp
     static bool s_apply_to_all = false;
 
     KICAD_RICH_MESSAGE_DIALOG_BASE dlg( parent, aMessage, _( "Save Changes?" ),
-                                        wxYES_NO | wxCANCEL |
-                                        wxYES_DEFAULT | wxICON_WARNING | wxCENTER );
-    dlg.SetExtendedMessage( _( "If you don't save, all your changes will be permanently lost." )
-                                + wxS( "\n" ) );
+                                        wxYES_NO | wxCANCEL | wxYES_DEFAULT | wxICON_WARNING | wxCENTER );
+    dlg.SetExtendedMessage( _( "If you don't save, all your changes will be permanently lost." ) + wxS( "\n" ) );
     dlg.SetYesNoLabels( _( "&Save" ), _( "&Discard Changes" ) );
 
     if( aApplyToAll )
@@ -105,7 +100,7 @@ int UnsavedChangesDialog( wxWindow* parent, const wxString& aMessage )
 #endif
 
         KICAD_MESSAGE_DIALOG_BASE dlg( parent, aMessage, _( "Save Changes?" ),
-                             wxYES_NO | wxCANCEL | wxYES_DEFAULT | wxICON_WARNING | wxCENTER );
+                                       wxYES_NO | wxCANCEL | wxYES_DEFAULT | wxICON_WARNING | wxCENTER );
         dlg.SetExtendedMessage( _( "If you don't save, all your changes will be permanently lost." ) );
         dlg.SetYesNoLabels( _( "&Save" ), _( "&Discard Changes" ) );
 
@@ -149,8 +144,8 @@ bool HandleUnsavedChanges( wxWindow* aParent, const wxString& aMessage, const st
 
     switch( g_lastUnsavedChangesResult )
     {
-    case wxID_YES:    return aSaveFunction();
-    case wxID_NO:     return true; // proceed without saving
+    case wxID_YES: return aSaveFunction();
+    case wxID_NO: return true; // proceed without saving
     default:
     case wxID_CANCEL: return false;
     }
@@ -206,8 +201,7 @@ void DisplayError( wxWindow* aParent, const wxString& aText )
     KICAD_MESSAGE_DIALOG_BASE* dlg;
 
     dlg = new KICAD_MESSAGE_DIALOG_BASE( aParent, aText, _( "Error" ),
-                                         wxOK | wxCENTRE | wxRESIZE_BORDER |
-                                         wxICON_ERROR | wxSTAY_ON_TOP );
+                                         wxOK | wxCENTRE | wxRESIZE_BORDER | wxICON_ERROR | wxSTAY_ON_TOP );
 
     dlg->ShowModal();
     dlg->Destroy();
@@ -231,8 +225,7 @@ void DisplayErrorMessage( wxWindow* aParent, const wxString& aText, const wxStri
     KICAD_MESSAGE_DIALOG_BASE* dlg;
 
     dlg = new KICAD_MESSAGE_DIALOG_BASE( aParent, aText, _( "Error" ),
-                                         wxOK | wxCENTRE | wxRESIZE_BORDER |
-                                         wxICON_ERROR | wxSTAY_ON_TOP );
+                                         wxOK | wxCENTRE | wxRESIZE_BORDER | wxICON_ERROR | wxSTAY_ON_TOP );
 
     if( !aExtraInfo.IsEmpty() )
         dlg->SetExtendedMessage( aExtraInfo );
@@ -257,11 +250,10 @@ void DisplayInfoMessage( wxWindow* aParent, const wxString& aMessage, const wxSt
     }
 
     KICAD_MESSAGE_DIALOG_BASE* dlg;
-    int              icon = wxICON_INFORMATION;
+    int                        icon = wxICON_INFORMATION;
 
     dlg = new KICAD_MESSAGE_DIALOG_BASE( aParent, aMessage, _( "Information" ),
-                                         wxOK | wxCENTRE | wxRESIZE_BORDER |
-                                         icon | wxSTAY_ON_TOP );
+                                         wxOK | wxCENTRE | wxRESIZE_BORDER | icon | wxSTAY_ON_TOP );
 
     if( !aExtraInfo.IsEmpty() )
         dlg->SetExtendedMessage( aExtraInfo );
@@ -287,8 +279,7 @@ bool IsOK( wxWindow* aParent, const wxString& aMessage )
 #endif
 
     KICAD_MESSAGE_DIALOG dlg( aParent, aMessage, _( "Confirmation" ),
-                              wxOK | wxCANCEL | wxOK_DEFAULT |
-                              wxCENTRE | icon | wxSTAY_ON_TOP );
+                              wxOK | wxCANCEL | wxOK_DEFAULT | wxCENTRE | icon | wxSTAY_ON_TOP );
 
     dlg.SetOKCancelLabels( _( "&Yes" ), _( "&No" ) );
 
@@ -296,8 +287,8 @@ bool IsOK( wxWindow* aParent, const wxString& aMessage )
 }
 
 
-int SelectSingleOption( wxWindow* aParent, const wxString& aTitle,
-                        const wxString& aMessage, const wxArrayString& aOptions )
+int SelectSingleOption( wxWindow* aParent, const wxString& aTitle, const wxString& aMessage,
+                        const wxArrayString& aOptions )
 {
     wxSingleChoiceDialog dlg( aParent, aMessage, aTitle, aOptions );
 
@@ -306,4 +297,3 @@ int SelectSingleOption( wxWindow* aParent, const wxString& aTitle,
 
     return dlg.GetSelection();
 }
-

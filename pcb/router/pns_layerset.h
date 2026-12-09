@@ -32,9 +32,8 @@ class PNS_LAYER_RANGE
 {
 public:
     PNS_LAYER_RANGE() :
-        m_start( -1 ),
-        m_end( -1 )
-    {};
+            m_start( -1 ),
+            m_end( -1 ) {};
 
     PNS_LAYER_RANGE( int aStart, int aEnd )
     {
@@ -45,15 +44,13 @@ public:
         m_end = aEnd;
     }
 
-    PNS_LAYER_RANGE( int aLayer )
-    {
-        m_start = m_end = aLayer;
-    }
+    PNS_LAYER_RANGE( int aLayer ) { m_start = m_end = aLayer; }
 
     PNS_LAYER_RANGE( const PNS_LAYER_RANGE& aB ) :
-        m_start( aB.m_start ),
-        m_end( aB.m_end )
-    {}
+            m_start( aB.m_start ),
+            m_end( aB.m_end )
+    {
+    }
 
     ~PNS_LAYER_RANGE() {};
 
@@ -66,32 +63,23 @@ public:
 
     bool Overlaps( const PNS_LAYER_RANGE& aOther ) const
     {
-        if ( m_start < 0 || m_end < 0 || aOther.m_start < 0 || aOther.m_end < 0 )
+        if( m_start < 0 || m_end < 0 || aOther.m_start < 0 || aOther.m_end < 0 )
             return false;
         return m_end >= aOther.m_start && m_start <= aOther.m_end;
     }
 
     bool Overlaps( const int aLayer ) const
     {
-        if ( m_start < 0 || m_end < 0 || aLayer < 0 )
+        if( m_start < 0 || m_end < 0 || aLayer < 0 )
             return false;
         return aLayer >= m_start && aLayer <= m_end;
     }
 
-    bool IsMultilayer() const
-    {
-        return m_start != m_end;
-    }
+    bool IsMultilayer() const { return m_start != m_end; }
 
-    int Start() const
-    {
-        return m_start;
-    }
+    int Start() const { return m_start; }
 
-    int End() const
-    {
-        return m_end;
-    }
+    int End() const { return m_end; }
 
     void Merge( const PNS_LAYER_RANGE& aOther )
     {
@@ -146,4 +134,4 @@ private:
     int m_end;
 };
 
-#endif    // __PNS_LAYERSET_H
+#endif // __PNS_LAYERSET_H

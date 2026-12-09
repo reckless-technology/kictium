@@ -56,18 +56,19 @@
 #include <tool/tool_manager.h>
 #include <core/arraydim.h>
 
-#define FIELD_PADDING schIUScale.MilsToIU( 15 )       // arbitrarily chosen for aesthetics
+#define FIELD_PADDING schIUScale.MilsToIU( 15 ) // arbitrarily chosen for aesthetics
 #define WIRE_V_SPACING schIUScale.MilsToIU( 100 )
-#define HPADDING schIUScale.MilsToIU( 25 )            // arbitrarily chosen for aesthetics
-#define VPADDING schIUScale.MilsToIU( 15 )            // arbitrarily chosen for aesthetics
+#define HPADDING schIUScale.MilsToIU( 25 ) // arbitrarily chosen for aesthetics
+#define VPADDING schIUScale.MilsToIU( 15 ) // arbitrarily chosen for aesthetics
 
 /**
  * Round up/down to the nearest multiple of n
  */
-template<typename T> T round_n( const T& value, const T& n, bool aRoundUp )
+template <typename T>
+T round_n( const T& value, const T& n, bool aRoundUp )
 {
     if( value % n )
-        return n * (value / n + (aRoundUp ? 1 : 0));
+        return n * ( value / n + ( aRoundUp ? 1 : 0 ) );
     else
         return value;
 }
@@ -78,7 +79,12 @@ class AUTOPLACER
 public:
     typedef VECTOR2I  SIDE;
     static const SIDE SIDE_TOP, SIDE_BOTTOM, SIDE_LEFT, SIDE_RIGHT;
-    enum COLLISION { COLLIDE_NONE, COLLIDE_OBJECTS, COLLIDE_H_WIRES };
+    enum COLLISION
+    {
+        COLLIDE_NONE,
+        COLLIDE_OBJECTS,
+        COLLIDE_H_WIRES
+    };
 
     struct SIDE_AND_NPINS
     {
@@ -132,11 +138,11 @@ public:
      */
     void DoAutoplace( AUTOPLACE_ALGO aAlgo )
     {
-        bool            forceWireSpacing = false;
-        SIDE_AND_NPINS  sideandpins = chooseSideForFields( aAlgo == AUTOPLACE_MANUAL );
-        SIDE            field_side = sideandpins.side;
-        VECTOR2I        fbox_pos = fieldBoxPlacement( sideandpins );
-        BOX2I           field_box( fbox_pos, m_fbox_size );
+        bool           forceWireSpacing = false;
+        SIDE_AND_NPINS sideandpins = chooseSideForFields( aAlgo == AUTOPLACE_MANUAL );
+        SIDE           field_side = sideandpins.side;
+        VECTOR2I       fbox_pos = fieldBoxPlacement( sideandpins );
+        BOX2I          field_box( fbox_pos, m_fbox_size );
 
         if( aAlgo == AUTOPLACE_MANUAL )
             forceWireSpacing = fitFieldsBetweenWires( &field_box, field_side );
@@ -207,8 +213,8 @@ protected:
             field->SetTextAngle( m_field_angle );
             BOX2I bbox = field->GetBoundingBox();
             field->SetTextAngle( savedAngle );
-            int   field_width = bbox.GetWidth();
-            int   field_height = bbox.GetHeight();
+            int field_width = bbox.GetWidth();
+            int field_height = bbox.GetHeight();
 
             max_field_width = std::max( max_field_width, field_width );
 
@@ -232,13 +238,11 @@ protected:
 
         switch( pin_orient )
         {
-            case PIN_ORIENTATION::PIN_RIGHT: return SIDE_LEFT;
-            case PIN_ORIENTATION::PIN_LEFT:  return SIDE_RIGHT;
-            case PIN_ORIENTATION::PIN_UP:    return SIDE_BOTTOM;
-            case PIN_ORIENTATION::PIN_DOWN:  return SIDE_TOP;
-            default:
-                wxFAIL_MSG( wxS( "Invalid pin orientation" ) );
-                return SIDE_LEFT;
+        case PIN_ORIENTATION::PIN_RIGHT: return SIDE_LEFT;
+        case PIN_ORIENTATION::PIN_LEFT: return SIDE_RIGHT;
+        case PIN_ORIENTATION::PIN_UP: return SIDE_BOTTOM;
+        case PIN_ORIENTATION::PIN_DOWN: return SIDE_TOP;
+        default: wxFAIL_MSG( wxS( "Invalid pin orientation" ) ); return SIDE_LEFT;
         }
     }
 
@@ -269,7 +273,7 @@ protected:
     {
         wxCHECK_RET( m_screen, wxS( "getPossibleCollisions() with null m_screen" ) );
 
-        BOX2I symbolBox = m_symbol->GetBodyAndPinsBoundingBox();
+        BOX2I                       symbolBox = m_symbol->GetBodyAndPinsBoundingBox();
         std::vector<SIDE_AND_NPINS> sides = getPreferredSides();
 
         for( SIDE_AND_NPINS& side : sides )
@@ -334,10 +338,10 @@ protected:
         };
         std::vector<SIDE_AND_NPINS> sides( sides_init, sides_init + arrayDim( sides_init ) );
 
-        int    orient = m_symbol->GetOrientation();
-        int    orient_angle = orient & 0xff; // enum is a bitmask
-        bool   h_mirrored = ( ( orient & SYM_MIRROR_X )
-                             && ( orient_angle == SYM_ORIENT_0 || orient_angle == SYM_ORIENT_180 ) );
+        int  orient = m_symbol->GetOrientation();
+        int  orient_angle = orient & 0xff; // enum is a bitmask
+        bool h_mirrored =
+                ( ( orient & SYM_MIRROR_X ) && ( orient_angle == SYM_ORIENT_0 || orient_angle == SYM_ORIENT_180 ) );
         double w = double( m_symbol_bbox.GetWidth() );
         double h = double( m_symbol_bbox.GetHeight() );
 
@@ -378,7 +382,7 @@ protected:
             }
 
             // If the symbol is very long or is a power symbol, swap H and V
-            if( w/h > 3.0 )
+            if( w / h > 3.0 )
             {
                 std::swap( sides[0], sides[1] );
                 std::swap( sides[1], sides[3] );
@@ -471,10 +475,9 @@ protected:
      * Choose a side for the fields, filtered on only one side collision type.
      * Removes the sides matching the filter from the list.
      */
-    SIDE_AND_NPINS chooseSideFiltered( std::vector<SIDE_AND_NPINS>& aSides,
-                                       const std::vector<SIDE_AND_COLL>& aCollidingSides,
-                                       COLLISION aCollision,
-                                       SIDE_AND_NPINS aLastSelection)
+    SIDE_AND_NPINS chooseSideFiltered( std::vector<SIDE_AND_NPINS>&      aSides,
+                                       const std::vector<SIDE_AND_COLL>& aCollidingSides, COLLISION aCollision,
+                                       SIDE_AND_NPINS aLastSelection )
     {
         SIDE_AND_NPINS sel = aLastSelection;
 
@@ -530,7 +533,8 @@ protected:
 
         for( SIDE_AND_NPINS& each_side : sides | boost::adaptors::reversed )
         {
-            if( !each_side.pins ) return each_side;
+            if( !each_side.pins )
+                return each_side;
         }
 
         for( SIDE_AND_NPINS& each_side : sides )
@@ -577,25 +581,24 @@ protected:
         fbox_center.x += aFieldSideAndPins.side.x * offs_x;
         fbox_center.y += aFieldSideAndPins.side.y * offs_y;
 
-        int     x = fbox_center.x - ( m_fbox_size.x / 2 );
-        int     y = fbox_center.y - ( m_fbox_size.y / 2 );
+        int x = fbox_center.x - ( m_fbox_size.x / 2 );
+        int y = fbox_center.y - ( m_fbox_size.y / 2 );
 
-        auto getPinsBox =
-                [&]( const VECTOR2I& aSide )
-                {
-                    BOX2I pinsBox;
+        auto getPinsBox = [&]( const VECTOR2I& aSide )
+        {
+            BOX2I pinsBox;
 
-                    for( SCH_PIN* each_pin : m_symbol->GetGraphicalPins( ALL_UNITS, ALL_BODY_STYLES ) )
-                    {
-                        if( !each_pin->IsVisible() && !m_is_power_symbol )
-                            continue;
+            for( SCH_PIN* each_pin : m_symbol->GetGraphicalPins( ALL_UNITS, ALL_BODY_STYLES ) )
+            {
+                if( !each_pin->IsVisible() && !m_is_power_symbol )
+                    continue;
 
-                        if( getPinSide( each_pin ) == aSide )
-                            pinsBox.Merge( each_pin->GetBoundingBox() );
-                    }
+                if( getPinSide( each_pin ) == aSide )
+                    pinsBox.Merge( each_pin->GetBoundingBox() );
+            }
 
-                    return pinsBox;
-                };
+            return pinsBox;
+        };
 
         if( aFieldSideAndPins.pins > 0 )
         {
@@ -643,7 +646,7 @@ protected:
             if( start.y != end.y )
                 return false;
 
-            int this_offset = (3 * WIRE_V_SPACING / 2) - ( start.y % WIRE_V_SPACING );
+            int this_offset = ( 3 * WIRE_V_SPACING / 2 ) - ( start.y % WIRE_V_SPACING );
 
             if( offset == 0 )
                 offset = this_offset;
@@ -683,15 +686,9 @@ protected:
 
         switch( field_hjust )
         {
-        case GR_TEXT_H_ALIGN_LEFT:
-            field_xcoord = aFieldBox.GetLeft();
-            break;
-        case GR_TEXT_H_ALIGN_CENTER:
-            field_xcoord = aFieldBox.Centre().x;
-            break;
-        case GR_TEXT_H_ALIGN_RIGHT:
-            field_xcoord = aFieldBox.GetRight();
-            break;
+        case GR_TEXT_H_ALIGN_LEFT: field_xcoord = aFieldBox.GetLeft(); break;
+        case GR_TEXT_H_ALIGN_CENTER: field_xcoord = aFieldBox.Centre().x; break;
+        case GR_TEXT_H_ALIGN_RIGHT: field_xcoord = aFieldBox.GetRight(); break;
         default:
             wxFAIL_MSG( wxS( "Unexpected value for SCH_FIELD::GetHorizJustify()" ) );
             field_xcoord = aFieldBox.Centre().x; // Most are centered
@@ -772,9 +769,9 @@ void SCH_SYMBOL::AutoplaceFields( SCH_SCREEN* aScreen, AUTOPLACE_ALGO aAlgo )
 
     switch( aAlgo )
     {
-    case AUTOPLACE_AUTO:    m_fieldsAutoplaced = AUTOPLACE_AUTO;          break;
-    case AUTOPLACE_MANUAL:  m_fieldsAutoplaced = AUTOPLACE_MANUAL;        break;
-    default:                wxFAIL_MSG( "Unknown autoplace algorithm" );  break;
+    case AUTOPLACE_AUTO: m_fieldsAutoplaced = AUTOPLACE_AUTO; break;
+    case AUTOPLACE_MANUAL: m_fieldsAutoplaced = AUTOPLACE_MANUAL; break;
+    default: wxFAIL_MSG( "Unknown autoplace algorithm" ); break;
     }
 }
 
@@ -789,8 +786,8 @@ void LIB_SYMBOL::AutoplaceFields( SCH_SCREEN* aScreen, AUTOPLACE_ALGO aAlgo )
 
     switch( aAlgo )
     {
-    case AUTOPLACE_AUTO:    m_fieldsAutoplaced = AUTOPLACE_AUTO;          break;
-    case AUTOPLACE_MANUAL:  m_fieldsAutoplaced = AUTOPLACE_MANUAL;        break;
-    default:                wxFAIL_MSG( "Unknown autoplace algorithm" );  break;
+    case AUTOPLACE_AUTO: m_fieldsAutoplaced = AUTOPLACE_AUTO; break;
+    case AUTOPLACE_MANUAL: m_fieldsAutoplaced = AUTOPLACE_MANUAL; break;
+    default: wxFAIL_MSG( "Unknown autoplace algorithm" ); break;
     }
 }

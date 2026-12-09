@@ -27,8 +27,7 @@
 #include <widgets/unit_binder.h>
 #include <tools/pcb_picker_tool.h>
 
-class DIALOG_POSITION_RELATIVE : public DIALOG_POSITION_RELATIVE_BASE,
-                                 public PCB_PICKER_TOOL::RECEIVER
+class DIALOG_POSITION_RELATIVE : public DIALOG_POSITION_RELATIVE_BASE, public PCB_PICKER_TOOL::RECEIVER
 {
 public:
     // Constructor and destructor
@@ -99,11 +98,11 @@ private:
     TOOL_MANAGER* m_toolMgr;
     VECTOR2I      m_anchorItemPosition;
 
-    UNIT_BINDER   m_xOffset;
-    UNIT_BINDER   m_yOffset;
+    UNIT_BINDER m_xOffset;
+    UNIT_BINDER m_yOffset;
 
-    double        m_stateX;
-    double        m_stateY;
-    double        m_stateRadius;
-    EDA_ANGLE     m_stateTheta;
+    double    m_stateX;
+    double    m_stateY;
+    double    m_stateRadius;
+    EDA_ANGLE m_stateTheta;
 };

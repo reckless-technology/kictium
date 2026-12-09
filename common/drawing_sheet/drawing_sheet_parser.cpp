@@ -81,33 +81,33 @@ private:
     /**
      * Parse a graphic item starting by "(line" or "(rect" and read parameters.
      */
-    void parseGraphic( DS_DATA_ITEM * aItem );
+    void parseGraphic( DS_DATA_ITEM* aItem );
 
     /**
      * Parse a text item starting by "(tbtext" and read parameters.
      */
-    void parseText( DS_DATA_ITEM_TEXT * aItem );
+    void parseText( DS_DATA_ITEM_TEXT* aItem );
 
     /**
      * Parse a polygon item starting by "( polygon" and read parameters.
      * the list of corners included in this description is read by parsePolyOutline.
      */
-    void parsePolygon( DS_DATA_ITEM_POLYGONS * aItem );
+    void parsePolygon( DS_DATA_ITEM_POLYGONS* aItem );
 
     /**
      * Parse a list of corners starting by "( pts" and read coordinates.
      */
-    void parsePolyOutline( DS_DATA_ITEM_POLYGONS * aItem );
+    void parsePolyOutline( DS_DATA_ITEM_POLYGONS* aItem );
 
 
     /**
      * Parse a bitmap item starting by "( bitmap" and read parameters.
      */
-    void parseBitmap( DS_DATA_ITEM_BITMAP * aItem );
+    void parseBitmap( DS_DATA_ITEM_BITMAP* aItem );
 
-    void parseCoordinate( POINT_COORD& aCoord);
-    void readOption( DS_DATA_ITEM * aItem );
-    void readPngdata( DS_DATA_ITEM_BITMAP * aItem );
+    void parseCoordinate( POINT_COORD& aCoord );
+    void readOption( DS_DATA_ITEM* aItem );
+    void readPngdata( DS_DATA_ITEM_BITMAP* aItem );
 
 private:
     int      m_requiredVersion;
@@ -115,8 +115,7 @@ private:
 };
 
 
-DRAWING_SHEET_PARSER::DRAWING_SHEET_PARSER( const char* aLine,
-                                            const wxString& aSource ) :
+DRAWING_SHEET_PARSER::DRAWING_SHEET_PARSER( const char* aLine, const wxString& aSource ) :
         DRAWING_SHEET_LEXER( aLine, aSource ),
         m_requiredVersion( 0 )
 {
@@ -159,37 +158,36 @@ wxString convertLegacyVariableRefs( const wxString& aTextbase )
 
         switch( format )
         {
-            case '%': msg += '%';                       break;
-            case 'D': msg += wxT( "${ISSUE_DATE}" );    break;
-            case 'R': msg += wxT( "${REVISION}" );      break;
-            case 'K': msg += wxT( "${KICAD_VERSION}" ); break;
-            case 'Z': msg += wxT( "${PAPER}" );         break;
-            case 'S': msg += wxT( "${#}" );             break;
-            case 'N': msg += wxT( "${##}" );            break;
-            case 'F': msg += wxT( "${FILENAME}" );      break;
-            case 'L': msg += wxT( "${LAYER}" );         break;
-            case 'P': msg += wxT( "${SHEETPATH}" );     break;
-            case 'Y': msg += wxT( "${COMPANY}" );       break;
-            case 'T': msg += wxT( "${TITLE}" );         break;
-            case 'C':
-                format = aTextbase[++ii];
+        case '%': msg += '%'; break;
+        case 'D': msg += wxT( "${ISSUE_DATE}" ); break;
+        case 'R': msg += wxT( "${REVISION}" ); break;
+        case 'K': msg += wxT( "${KICAD_VERSION}" ); break;
+        case 'Z': msg += wxT( "${PAPER}" ); break;
+        case 'S': msg += wxT( "${#}" ); break;
+        case 'N': msg += wxT( "${##}" ); break;
+        case 'F': msg += wxT( "${FILENAME}" ); break;
+        case 'L': msg += wxT( "${LAYER}" ); break;
+        case 'P': msg += wxT( "${SHEETPATH}" ); break;
+        case 'Y': msg += wxT( "${COMPANY}" ); break;
+        case 'T': msg += wxT( "${TITLE}" ); break;
+        case 'C':
+            format = aTextbase[++ii];
 
-                switch( format )
-                {
-                case '0': msg += wxT( "${COMMENT1}" );  break;
-                case '1': msg += wxT( "${COMMENT2}" );  break;
-                case '2': msg += wxT( "${COMMENT3}" );  break;
-                case '3': msg += wxT( "${COMMENT4}" );  break;
-                case '4': msg += wxT( "${COMMENT5}" );  break;
-                case '5': msg += wxT( "${COMMENT6}" );  break;
-                case '6': msg += wxT( "${COMMENT7}" );  break;
-                case '7': msg += wxT( "${COMMENT8}" );  break;
-                case '8': msg += wxT( "${COMMENT9}" );  break;
-                }
-                break;
+            switch( format )
+            {
+            case '0': msg += wxT( "${COMMENT1}" ); break;
+            case '1': msg += wxT( "${COMMENT2}" ); break;
+            case '2': msg += wxT( "${COMMENT3}" ); break;
+            case '3': msg += wxT( "${COMMENT4}" ); break;
+            case '4': msg += wxT( "${COMMENT5}" ); break;
+            case '5': msg += wxT( "${COMMENT6}" ); break;
+            case '6': msg += wxT( "${COMMENT7}" ); break;
+            case '7': msg += wxT( "${COMMENT8}" ); break;
+            case '8': msg += wxT( "${COMMENT9}" ); break;
+            }
+            break;
 
-            default:
-                break;
+        default: break;
         }
     }
 
@@ -211,15 +209,13 @@ void DRAWING_SHEET_PARSER::Parse( DS_DATA_MODEL* aLayout )
     // Sheets predating the generator token, or a reused model, must not inherit a stale generator.
     aLayout->SetGenerator( wxT( "pl_editor" ) );
 
-    auto checkVersion =
-            [&]()
-            {
-                if( m_requiredVersion > SEXPR_WORKSHEET_FILE_VERSION )
-                {
-                    throw FUTURE_FORMAT_ERROR( fmt::format( "{}", m_requiredVersion ),
-                                               m_generatorVersion );
-                }
-            };
+    auto checkVersion = [&]()
+    {
+        if( m_requiredVersion > SEXPR_WORKSHEET_FILE_VERSION )
+        {
+            throw FUTURE_FORMAT_ERROR( fmt::format( "{}", m_requiredVersion ), m_generatorVersion );
+        }
+    };
 
     for( token = NextTok(); token != T_RIGHT && token != EOF; token = NextTok() )
     {
@@ -240,7 +236,7 @@ void DRAWING_SHEET_PARSER::Parse( DS_DATA_MODEL* aLayout )
             NeedRIGHT();
             break;
 
-        case T_setup:   // Defines default values for graphic items
+        case T_setup: // Defines default values for graphic items
             // Check the version here, because the generator and generator_version (if available)
             // will have been parsed by now given the order the formatter writes them in
             checkVersion();
@@ -289,9 +285,7 @@ void DRAWING_SHEET_PARSER::Parse( DS_DATA_MODEL* aLayout )
             aLayout->Append( item );
             break;
 
-        default:
-            Unexpected( CurText() );
-            break;
+        default: Unexpected( CurText() ); break;
         }
     }
 }
@@ -336,8 +330,7 @@ void DRAWING_SHEET_PARSER::parseSetup( DS_DATA_MODEL* aLayout )
     {
         switch( token )
         {
-        case T_LEFT:
-            break;
+        case T_LEFT: break;
 
         case T_linewidth:
             aLayout->m_DefaultLineWidth = parseDouble();
@@ -375,9 +368,7 @@ void DRAWING_SHEET_PARSER::parseSetup( DS_DATA_MODEL* aLayout )
             NeedRIGHT();
             break;
 
-        default:
-            Unexpected( CurText() );
-            break;
+        default: Unexpected( CurText() ); break;
         }
     }
 
@@ -387,7 +378,7 @@ void DRAWING_SHEET_PARSER::parseSetup( DS_DATA_MODEL* aLayout )
 }
 
 
-void DRAWING_SHEET_PARSER::parsePolygon( DS_DATA_ITEM_POLYGONS * aItem )
+void DRAWING_SHEET_PARSER::parsePolygon( DS_DATA_ITEM_POLYGONS* aItem )
 {
     for( T token = NextTok(); token != T_RIGHT && token != EOF; token = NextTok() )
     {
@@ -398,23 +389,19 @@ void DRAWING_SHEET_PARSER::parsePolygon( DS_DATA_ITEM_POLYGONS * aItem )
         {
         case T_comment:
             NeedSYMBOLorNUMBER();
-            aItem->m_Info =  FromUTF8();
+            aItem->m_Info = FromUTF8();
             NeedRIGHT();
             break;
 
-        case T_pos:
-            parseCoordinate( aItem->m_Pos );
-            break;
+        case T_pos: parseCoordinate( aItem->m_Pos ); break;
 
         case T_name:
             NeedSYMBOLorNUMBER();
-            aItem->m_Name =  FromUTF8();
+            aItem->m_Name = FromUTF8();
             NeedRIGHT();
             break;
 
-        case T_option:
-            readOption( aItem );
-            break;
+        case T_option: readOption( aItem ); break;
 
         case T_pts:
             parsePolyOutline( aItem );
@@ -446,9 +433,7 @@ void DRAWING_SHEET_PARSER::parsePolygon( DS_DATA_ITEM_POLYGONS * aItem )
             NeedRIGHT();
             break;
 
-        default:
-            Unexpected( CurText() );
-            break;
+        default: Unexpected( CurText() ); break;
         }
     }
 
@@ -456,7 +441,7 @@ void DRAWING_SHEET_PARSER::parsePolygon( DS_DATA_ITEM_POLYGONS * aItem )
 }
 
 
-void DRAWING_SHEET_PARSER::parsePolyOutline( DS_DATA_ITEM_POLYGONS * aItem )
+void DRAWING_SHEET_PARSER::parsePolyOutline( DS_DATA_ITEM_POLYGONS* aItem )
 {
     VECTOR2D corner;
 
@@ -474,15 +459,13 @@ void DRAWING_SHEET_PARSER::parsePolyOutline( DS_DATA_ITEM_POLYGONS * aItem )
             NeedRIGHT();
             break;
 
-        default:
-            Unexpected( CurText() );
-            break;
+        default: Unexpected( CurText() ); break;
         }
     }
 }
 
 
-void DRAWING_SHEET_PARSER::parseBitmap( DS_DATA_ITEM_BITMAP * aItem )
+void DRAWING_SHEET_PARSER::parseBitmap( DS_DATA_ITEM_BITMAP* aItem )
 {
     BITMAP_BASE* image = new BITMAP_BASE;
     aItem->m_ImageBitmap = image;
@@ -496,13 +479,11 @@ void DRAWING_SHEET_PARSER::parseBitmap( DS_DATA_ITEM_BITMAP * aItem )
         {
         case T_name:
             NeedSYMBOLorNUMBER();
-            aItem->m_Name =  FromUTF8();
+            aItem->m_Name = FromUTF8();
             NeedRIGHT();
             break;
 
-        case T_pos:
-            parseCoordinate( aItem->m_Pos );
-            break;
+        case T_pos: parseCoordinate( aItem->m_Pos ); break;
 
         case T_repeat:
             aItem->m_RepeatCount = parseInt( 1, DS_MAX_REPEAT_COUNT );
@@ -562,23 +543,17 @@ void DRAWING_SHEET_PARSER::parseBitmap( DS_DATA_ITEM_BITMAP * aItem )
             break;
         }
 
-        case T_pngdata:
-            readPngdata( aItem );
-            break;
+        case T_pngdata: readPngdata( aItem ); break;
 
-        case T_option:
-            readOption( aItem );
-            break;
+        case T_option: readOption( aItem ); break;
 
-        default:
-            Unexpected( CurText() );
-            break;
+        default: Unexpected( CurText() ); break;
         }
     }
 }
 
 
-void DRAWING_SHEET_PARSER::readPngdata( DS_DATA_ITEM_BITMAP * aItem )
+void DRAWING_SHEET_PARSER::readPngdata( DS_DATA_ITEM_BITMAP* aItem )
 {
     std::string tmp;
 
@@ -596,36 +571,34 @@ void DRAWING_SHEET_PARSER::readPngdata( DS_DATA_ITEM_BITMAP * aItem )
             NeedRIGHT();
             break;
 
-        default:
-            Unexpected( CurText() );
-            break;
+        default: Unexpected( CurText() ); break;
         }
     }
 
     tmp += "EndData";
 
-    wxString msg;
-    STRING_LINE_READER str_reader( tmp, wxT("Png kicad_wks data") );
+    wxString           msg;
+    STRING_LINE_READER str_reader( tmp, wxT( "Png kicad_wks data" ) );
 
     aItem->m_ImageBitmap->LoadLegacyData( str_reader, msg );
 }
 
 
-void DRAWING_SHEET_PARSER::readOption( DS_DATA_ITEM * aItem )
+void DRAWING_SHEET_PARSER::readOption( DS_DATA_ITEM* aItem )
 {
     for( T token = NextTok(); token != T_RIGHT && token != EOF; token = NextTok() )
     {
         switch( token )
         {
-        case T_page1only:  aItem->SetPage1Option( FIRST_PAGE_ONLY );  break;
+        case T_page1only: aItem->SetPage1Option( FIRST_PAGE_ONLY ); break;
         case T_notonpage1: aItem->SetPage1Option( SUBSEQUENT_PAGES ); break;
-        default:           Unexpected( CurText() );                   break;
+        default: Unexpected( CurText() ); break;
         }
     }
 }
 
 
-void DRAWING_SHEET_PARSER::parseGraphic( DS_DATA_ITEM * aItem )
+void DRAWING_SHEET_PARSER::parseGraphic( DS_DATA_ITEM* aItem )
 {
     for( T token = NextTok(); token != T_RIGHT && token != EOF; token = NextTok() )
     {
@@ -651,9 +624,7 @@ void DRAWING_SHEET_PARSER::parseGraphic( DS_DATA_ITEM * aItem )
             NeedRIGHT();
             break;
 
-        case T_option:
-            readOption( aItem );
-            break;
+        case T_option: readOption( aItem ); break;
 
         case T_name:
             NeedSYMBOLorNUMBER();
@@ -661,13 +632,9 @@ void DRAWING_SHEET_PARSER::parseGraphic( DS_DATA_ITEM * aItem )
             NeedRIGHT();
             break;
 
-        case T_start:
-            parseCoordinate( aItem->m_Pos );
-            break;
+        case T_start: parseCoordinate( aItem->m_Pos ); break;
 
-        case T_end:
-            parseCoordinate( aItem->m_End );
-            break;
+        case T_end: parseCoordinate( aItem->m_End ); break;
 
         case T_repeat:
             aItem->m_RepeatCount = parseInt( 1, DS_MAX_REPEAT_COUNT );
@@ -689,9 +656,7 @@ void DRAWING_SHEET_PARSER::parseGraphic( DS_DATA_ITEM * aItem )
             NeedRIGHT();
             break;
 
-        default:
-            Unexpected( CurText() );
-            break;
+        default: Unexpected( CurText() ); break;
         }
     }
 }
@@ -711,23 +676,19 @@ void DRAWING_SHEET_PARSER::parseText( DS_DATA_ITEM_TEXT* aItem )
         {
         case T_comment:
             NeedSYMBOLorNUMBER();
-            aItem->m_Info =  FromUTF8();
+            aItem->m_Info = FromUTF8();
             NeedRIGHT();
             break;
 
-        case T_option:
-            readOption( aItem );
-            break;
+        case T_option: readOption( aItem ); break;
 
         case T_name:
             NeedSYMBOLorNUMBER();
-            aItem->m_Name =  FromUTF8();
+            aItem->m_Name = FromUTF8();
             NeedRIGHT();
             break;
 
-        case T_pos:
-            parseCoordinate( aItem->m_Pos );
-            break;
+        case T_pos: parseCoordinate( aItem->m_Pos ); break;
 
         case T_repeat:
             aItem->m_RepeatCount = parseInt( 1, DS_MAX_REPEAT_COUNT );
@@ -745,7 +706,7 @@ void DRAWING_SHEET_PARSER::parseText( DS_DATA_ITEM_TEXT* aItem )
             break;
 
         case T_incrlabel:
-            aItem->m_IncrementLabel = parseInt(INT_MIN, INT_MAX);
+            aItem->m_IncrementLabel = parseInt( INT_MIN, INT_MAX );
             NeedRIGHT();
             break;
 
@@ -769,8 +730,7 @@ void DRAWING_SHEET_PARSER::parseText( DS_DATA_ITEM_TEXT* aItem )
             {
                 switch( token )
                 {
-                case T_LEFT:
-                    break;
+                case T_LEFT: break;
 
                 case T_face:
                     NeedSYMBOL();
@@ -778,13 +738,9 @@ void DRAWING_SHEET_PARSER::parseText( DS_DATA_ITEM_TEXT* aItem )
                     NeedRIGHT();
                     break;
 
-                case T_bold:
-                    aItem->m_Bold = true;
-                    break;
+                case T_bold: aItem->m_Bold = true; break;
 
-                case T_italic:
-                    aItem->m_Italic = true;
-                    break;
+                case T_italic: aItem->m_Italic = true; break;
 
                 case T_size:
                     aItem->m_TextSize.x = parseDouble();
@@ -805,9 +761,7 @@ void DRAWING_SHEET_PARSER::parseText( DS_DATA_ITEM_TEXT* aItem )
                     NeedRIGHT();
                     break;
 
-                default:
-                    Unexpected( CurText() );
-                    break;
+                default: Unexpected( CurText() ); break;
                 }
             }
 
@@ -827,25 +781,15 @@ void DRAWING_SHEET_PARSER::parseText( DS_DATA_ITEM_TEXT* aItem )
                     aItem->m_Vjustify = GR_TEXT_V_ALIGN_CENTER;
                     break;
 
-                case T_left:
-                    aItem->m_Hjustify = GR_TEXT_H_ALIGN_LEFT;
-                    break;
+                case T_left: aItem->m_Hjustify = GR_TEXT_H_ALIGN_LEFT; break;
 
-                case T_right:
-                    aItem->m_Hjustify = GR_TEXT_H_ALIGN_RIGHT;
-                    break;
+                case T_right: aItem->m_Hjustify = GR_TEXT_H_ALIGN_RIGHT; break;
 
-                case T_top:
-                    aItem->m_Vjustify = GR_TEXT_V_ALIGN_TOP;
-                    break;
+                case T_top: aItem->m_Vjustify = GR_TEXT_V_ALIGN_TOP; break;
 
-                case T_bottom:
-                    aItem->m_Vjustify = GR_TEXT_V_ALIGN_BOTTOM;
-                    break;
+                case T_bottom: aItem->m_Vjustify = GR_TEXT_V_ALIGN_BOTTOM; break;
 
-                default:
-                    Unexpected( CurText() );
-                    break;
+                default: Unexpected( CurText() ); break;
                 }
             }
             break;
@@ -855,15 +799,13 @@ void DRAWING_SHEET_PARSER::parseText( DS_DATA_ITEM_TEXT* aItem )
             NeedRIGHT();
             break;
 
-        default:
-            Unexpected( CurText() );
-            break;
+        default: Unexpected( CurText() ); break;
         }
     }
 }
 
 
-void DRAWING_SHEET_PARSER::parseCoordinate( POINT_COORD& aCoord)
+void DRAWING_SHEET_PARSER::parseCoordinate( POINT_COORD& aCoord )
 {
     aCoord.m_Pos.x = parseDouble();
     aCoord.m_Pos.y = parseDouble();
@@ -876,7 +818,7 @@ void DRAWING_SHEET_PARSER::parseCoordinate( POINT_COORD& aCoord)
         case T_lbcorner: aCoord.m_Anchor = LB_CORNER; break;
         case T_rbcorner: aCoord.m_Anchor = RB_CORNER; break;
         case T_rtcorner: aCoord.m_Anchor = RT_CORNER; break;
-        default:         Unexpected( CurText() );     break;
+        default: Unexpected( CurText() ); break;
         }
     }
 }
@@ -978,7 +920,7 @@ bool DS_DATA_MODEL::LoadFromName( const wxString& aSheetName, const wxString& aB
 
 void DS_DATA_MODEL::SetPageLayout( const char* aPageLayout, bool Append, const wxString& aSource [[maybe_unused]] )
 {
-    if( ! Append )
+    if( !Append )
         ClearList();
 
     DRAWING_SHEET_PARSER parser( aPageLayout, wxT( "Sexpr_string" ) );
@@ -1016,7 +958,7 @@ bool DS_DATA_MODEL::LoadDrawingSheet( const wxString& aFullFileName, wxString* a
 
     wxFFile wksFile( aFullFileName, wxS( "rb" ) );
 
-    if( ! wksFile.IsOpened() )
+    if( !wksFile.IsOpened() )
     {
         if( aMsg )
             *aMsg = _( "File could not be opened." );
@@ -1027,8 +969,8 @@ bool DS_DATA_MODEL::LoadDrawingSheet( const wxString& aFullFileName, wxString* a
         return false;
     }
 
-    size_t filelen = wksFile.Length();
-    std::unique_ptr<char[]> buffer = std::make_unique<char[]>(filelen+10);
+    size_t                  filelen = wksFile.Length();
+    std::unique_ptr<char[]> buffer = std::make_unique<char[]>( filelen + 10 );
 
     if( wksFile.Read( buffer.get(), filelen ) != filelen )
     {
@@ -1039,9 +981,9 @@ bool DS_DATA_MODEL::LoadDrawingSheet( const wxString& aFullFileName, wxString* a
     }
     else
     {
-        buffer[filelen]=0;
+        buffer[filelen] = 0;
 
-        if( ! aAppend )
+        if( !aAppend )
             ClearList();
 
         DRAWING_SHEET_PARSER parser( buffer.get(), aFullFileName );

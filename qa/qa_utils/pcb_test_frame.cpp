@@ -72,11 +72,11 @@ void PCB_TEST_FRAME_BASE::SetBoard( std::shared_ptr<BOARD> b )
     m_board->BuildConnectivity();
     cntConnectivity.Show();
 
-    PROF_TIMER cntView("view-build");
+    PROF_TIMER cntView( "view-build" );
     m_galPanel->DisplayBoard( m_board.get() );
     cntView.Show();
 
-    PROF_TIMER cntFromTo("fromto-cache-update");
+    PROF_TIMER cntFromTo( "fromto-cache-update" );
     m_board->GetConnectivity()->GetFromToCache()->Rebuild( m_board.get() );
     cntFromTo.Show();
 
@@ -91,8 +91,7 @@ void PCB_TEST_FRAME_BASE::SetBoard( std::shared_ptr<BOARD> b )
 
     m_toolManager = new TOOL_MANAGER;
 
-    m_toolManager->SetEnvironment( m_board.get(), m_galPanel->GetView(),
-                                   m_galPanel->GetViewControls(), cfg, this );
+    m_toolManager->SetEnvironment( m_board.get(), m_galPanel->GetView(), m_galPanel->GetViewControls(), cfg, this );
 
     m_toolDispatcher = new TOOL_DISPATCHER( m_toolManager );
 
@@ -121,7 +120,7 @@ void PCB_TEST_FRAME_BASE::SetBoard( std::shared_ptr<BOARD> b )
 
 BOARD* PCB_TEST_FRAME_BASE::LoadAndDisplayBoard( const std::string& filename )
 {
-    IO_RELEASER<PCB_IO> pi( new PCB_IO_KICAD_SEXPR );
+    IO_RELEASER<PCB_IO>    pi( new PCB_IO_KICAD_SEXPR );
     std::unique_ptr<BOARD> brd;
 
     try
@@ -145,8 +144,7 @@ void PCB_TEST_FRAME_BASE::SetSelectableItemTypes( const std::vector<KICAD_T> aTy
 }
 
 
-
-void PCB_TEST_FRAME_BASE::createView( wxWindow *aParent, PCB_DRAW_PANEL_GAL::GAL_TYPE aGalType )
+void PCB_TEST_FRAME_BASE::createView( wxWindow* aParent, PCB_DRAW_PANEL_GAL::GAL_TYPE aGalType )
 {
     // SUPERSAMPLING_X4;
     m_displayOptions.antialiasing_mode = KIGFX::GAL_ANTIALIASING_MODE::AA_NONE;
@@ -154,8 +152,8 @@ void PCB_TEST_FRAME_BASE::createView( wxWindow *aParent, PCB_DRAW_PANEL_GAL::GAL
     DPI_SCALING_COMMON dpi( Pgm().GetCommonSettings(), aParent );
     m_displayOptions.m_scaleFactor = dpi.GetScaleFactor();
 
-    m_galPanel = std::make_shared<PCB_DRAW_PANEL_GAL>( aParent, -1, wxPoint( 0, 0 ),
-                                                       wxDefaultSize, m_displayOptions, aGalType );
+    m_galPanel = std::make_shared<PCB_DRAW_PANEL_GAL>( aParent, -1, wxPoint( 0, 0 ), wxDefaultSize, m_displayOptions,
+                                                       aGalType );
     m_galPanel->UpdateColors();
 
     m_galPanel->SetEvtHandlerEnabled( true );
@@ -176,7 +174,6 @@ void PCB_TEST_FRAME_BASE::createView( wxWindow *aParent, PCB_DRAW_PANEL_GAL::GAL
     m_galPanel->GetViewControls()->ShowCursor( true );
 
 
-
     //SetBoard( std::make_shared<BOARD>( new BOARD ));
 }
 
@@ -189,7 +186,6 @@ PCB_TEST_FRAME_BASE::PCB_TEST_FRAME_BASE()
 
 PCB_TEST_FRAME_BASE::~PCB_TEST_FRAME_BASE()
 {
-
 }
 
 
@@ -202,10 +198,10 @@ void PCB_TEST_FRAME_BASE::LoadSettings()
     mgr.GetColorSettings( DEFAULT_THEME )->Load();
 }
 
-void PCB_TEST_FRAME_BASE::SetSelectionHook( std::function<void(PCB_TEST_FRAME_BASE*, PCB_SELECTION*)> aHook )
+void PCB_TEST_FRAME_BASE::SetSelectionHook( std::function<void( PCB_TEST_FRAME_BASE*, PCB_SELECTION* )> aHook )
 {
     auto tool = m_toolManager->FindTool( "common.InteractiveSelection" );
-    if (!tool)
+    if( !tool )
         return;
 
     auto casted = static_cast<PCB_TEST_SELECTION_TOOL*>( tool );

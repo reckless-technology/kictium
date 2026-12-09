@@ -54,8 +54,7 @@ void DrawSegment( FOOTPRINT& aFootprint, const SEG& aSeg, int aWidth, PCB_LAYER_
  * @param aWidth The width of the segments
  * @param aLayer The layer to draw on
  */
-void DrawPolyline( FOOTPRINT& aFootprint, const std::vector<VECTOR2I>& aPts, int aWidth,
-                  PCB_LAYER_ID aLayer );
+void DrawPolyline( FOOTPRINT& aFootprint, const std::vector<VECTOR2I>& aPts, int aWidth, PCB_LAYER_ID aLayer );
 
 /**
  * Draw an arc on a footprint
@@ -66,8 +65,8 @@ void DrawPolyline( FOOTPRINT& aFootprint, const std::vector<VECTOR2I>& aPts, int
  * @param aWidth  The width of the arc segment
  * @param aLayer  The layer to draw on
  */
-void DrawArc( FOOTPRINT& aFootprint, const VECTOR2I& aCentre, const VECTOR2I& aStart,
-              const EDA_ANGLE& aAngle, int aWidth, PCB_LAYER_ID aLayer );
+void DrawArc( FOOTPRINT& aFootprint, const VECTOR2I& aCentre, const VECTOR2I& aStart, const EDA_ANGLE& aAngle,
+              int aWidth, PCB_LAYER_ID aLayer );
 
 /**
  * Draw a rectangle on a footprint
@@ -78,8 +77,8 @@ void DrawArc( FOOTPRINT& aFootprint, const VECTOR2I& aCentre, const VECTOR2I& aS
  * @param aWidth  Line width
  * @param aLayer  Layer to draw on
  */
-void DrawRect( FOOTPRINT& aFootprint, const VECTOR2I& aPos, const VECTOR2I& aSize, int aRadius,
-               int aWidth, PCB_LAYER_ID aLayer );
+void DrawRect( FOOTPRINT& aFootprint, const VECTOR2I& aPos, const VECTOR2I& aSize, int aRadius, int aWidth,
+               PCB_LAYER_ID aLayer );
 
 } // namespace KI_TEST
 

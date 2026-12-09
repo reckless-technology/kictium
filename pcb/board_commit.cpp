@@ -56,8 +56,7 @@ using namespace std::placeholders;
 // stamps the item's view private data, which a later VIEW::Remove would mis-index.
 static bool isNoGeometryItem( const BOARD_ITEM* aItem )
 {
-    return aItem->Type() == PCB_NETINFO_T || aItem->Type() == PCB_CONSTRAINT_T
-           || aItem->Type() == PCB_3D_BODY_T;
+    return aItem->Type() == PCB_NETINFO_T || aItem->Type() == PCB_CONSTRAINT_T || aItem->Type() == PCB_3D_BODY_T;
 }
 
 
@@ -129,9 +128,8 @@ COMMIT& BOARD_COMMIT::Stage( EDA_ITEM* aItem, CHANGE_TYPE aChangeType, BASE_SCRE
         }
     }
 
-    if( m_isBoardEditor && ( aChangeType & CHT_TYPE ) == CHT_REMOVE
-            && aItem->IsBOARD_ITEM()
-            && static_cast<BOARD_ITEM*>( aItem )->GetParentFootprint() )
+    if( m_isBoardEditor && ( aChangeType & CHT_TYPE ) == CHT_REMOVE && aItem->IsBOARD_ITEM()
+        && static_cast<BOARD_ITEM*>( aItem )->GetParentFootprint() )
     {
         if( m_deletedItems.find( { aItem, aScreen } ) == m_deletedItems.end() )
             makeEntry( aItem, aChangeType, makeImage( aItem ), aScreen );
@@ -227,12 +225,11 @@ void BOARD_COMMIT::Push( const wxString& aMessage, int aCommitFlags )
     BOARD*              board = static_cast<BOARD*>( m_toolMgr->GetModel() );
     PCB_BASE_FRAME*     frame = dynamic_cast<PCB_BASE_FRAME*>( m_toolMgr->GetToolHolder() );
     PCB_SELECTION_TOOL* selTool = m_toolMgr->GetTool<PCB_SELECTION_TOOL>();
-    PCB_GROUP*          enteredGroup = selTool && !( aCommitFlags & SKIP_ENTERED_GROUP ) ? selTool->GetEnteredGroup()
-                                                                                         : nullptr;
+    PCB_GROUP* enteredGroup = selTool && !( aCommitFlags & SKIP_ENTERED_GROUP ) ? selTool->GetEnteredGroup() : nullptr;
     // Notification info
-    PICKED_ITEMS_LIST   undoList;
-    bool                itemsDeselected = false;
-    bool                selectedModified = false;
+    PICKED_ITEMS_LIST undoList;
+    bool              itemsDeselected = false;
+    bool              selectedModified = false;
 
     std::unordered_set<EDA_ITEM*> removedItems;
 
@@ -294,7 +291,7 @@ void BOARD_COMMIT::Push( const wxString& aMessage, int aCommitFlags )
     std::vector<BOARD_ITEM*> itemsChanged;
 
     if( m_isBoardEditor && !( aCommitFlags & ZONE_FILL_OP )
-                        && ( frame && frame->GetPcbNewSettings()->m_AutoRefillZones ) )
+        && ( frame && frame->GetPcbNewSettings()->m_AutoRefillZones ) )
     {
         autofillZones = true;
         staleZones = &staleZonesStorage;
@@ -317,17 +314,14 @@ void BOARD_COMMIT::Push( const wxString& aMessage, int aCommitFlags )
             if( entry.m_copy && entry.m_copy->IsBOARD_ITEM() )
                 preEditItem = static_cast<BOARD_ITEM*>( entry.m_copy );
 
-            if( boardItem->Type() == PCB_VIA_T || boardItem->Type() == PCB_FOOTPRINT_T
-                    || boardItem->IsOnLayer( F_Mask )
-                    || boardItem->IsOnLayer( B_Mask )
-                    || ( preEditItem && preEditItem->IsOnLayer( F_Mask ) )
-                    || ( preEditItem && preEditItem->IsOnLayer( B_Mask ) ) )
+            if( boardItem->Type() == PCB_VIA_T || boardItem->Type() == PCB_FOOTPRINT_T || boardItem->IsOnLayer( F_Mask )
+                || boardItem->IsOnLayer( B_Mask ) || ( preEditItem && preEditItem->IsOnLayer( F_Mask ) )
+                || ( preEditItem && preEditItem->IsOnLayer( B_Mask ) ) )
             {
                 solderMaskDirty = true;
             }
 
-            if( boardItem->IsOnLayer( Edge_Cuts )
-                    || ( preEditItem && preEditItem->IsOnLayer( Edge_Cuts ) ) )
+            if( boardItem->IsOnLayer( Edge_Cuts ) || ( preEditItem && preEditItem->IsOnLayer( Edge_Cuts ) ) )
             {
                 updateBoardBoundingBox = true;
             }
@@ -336,26 +330,22 @@ void BOARD_COMMIT::Push( const wxString& aMessage, int aCommitFlags )
             {
                 // Teardrops are fitted to the copper around them, so any changed copper item
                 // can invalidate one, not only what a teardrop connects to.
-                auto collectCopper =
-                        [&]( BOARD_ITEM* aItem )
-                        {
-                            // Pours are the filler's business.  Containers have no copper of
-                            // their own and their boxes sweep far more than they occupy.
-                            if( aItem->Type() == PCB_ZONE_T
-                                || aItem->Type() == PCB_FOOTPRINT_T
-                                || aItem->Type() == PCB_GROUP_T
-                                || aItem->Type() == PCB_GENERATOR_T )
-                            {
-                                return;
-                            }
+                auto collectCopper = [&]( BOARD_ITEM* aItem )
+                {
+                    // Pours are the filler's business.  Containers have no copper of
+                    // their own and their boxes sweep far more than they occupy.
+                    if( aItem->Type() == PCB_ZONE_T || aItem->Type() == PCB_FOOTPRINT_T || aItem->Type() == PCB_GROUP_T
+                        || aItem->Type() == PCB_GENERATOR_T )
+                    {
+                        return;
+                    }
 
-                            // A group and its members can both be in the commit.
-                            if( ( aItem->GetLayerSet() & LSET::AllCuMask() ).any()
-                                && dirtyCopperSeen.insert( aItem ).second )
-                            {
-                                dirtyCopper.push_back( aItem );
-                            }
-                        };
+                    // A group and its members can both be in the commit.
+                    if( ( aItem->GetLayerSet() & LSET::AllCuMask() ).any() && dirtyCopperSeen.insert( aItem ).second )
+                    {
+                        dirtyCopper.push_back( aItem );
+                    }
+                };
 
                 collectCopper( boardItem );
                 boardItem->RunOnChildren( collectCopper, RECURSE_MODE::RECURSE );
@@ -407,15 +397,14 @@ void BOARD_COMMIT::Push( const wxString& aMessage, int aCommitFlags )
     if( !staleTeardropPadsAndVias.empty() || !staleTeardropTracks.empty() || !dirtyCopper.empty() )
         teardropMgr.RemoveTeardrops( *this, &staleTeardropPadsAndVias, &staleTeardropTracks, &dirtyCopper );
 
-    auto updateComponentClasses =
-            [this]( BOARD_ITEM* boardItem )
-            {
-                if( boardItem->Type() != PCB_FOOTPRINT_T )
-                    return;
+    auto updateComponentClasses = [this]( BOARD_ITEM* boardItem )
+    {
+        if( boardItem->Type() != PCB_FOOTPRINT_T )
+            return;
 
-                FOOTPRINT* footprint = static_cast<FOOTPRINT*>( boardItem );
-                GetBoard()->GetComponentClassManager().RebuildRequiredCaches( footprint );
-            };
+        FOOTPRINT* footprint = static_cast<FOOTPRINT*>( boardItem );
+        GetBoard()->GetComponentClassManager().RebuildRequiredCaches( footprint );
+    };
 
     // We don't know that anything will be added to the entered group, but it does no harm to
     // add it to the commit anyway (well, as long as we're not trying to remove it).
@@ -484,7 +473,7 @@ void BOARD_COMMIT::Push( const wxString& aMessage, int aCommitFlags )
                 UNDO_REDO   status = boardItem->Type() == PCB_FIELD_T ? UNDO_REDO::CHANGED : UNDO_REDO::DELETED;
                 ITEM_PICKER itemWrapper( nullptr, boardItem, status );
                 itemWrapper.SetLink( entry.m_copy );
-                entry.m_copy = nullptr;   // We've transferred ownership to the undo list
+                entry.m_copy = nullptr; // We've transferred ownership to the undo list
                 undoList.PushItem( itemWrapper );
             }
 
@@ -627,7 +616,7 @@ void BOARD_COMMIT::Push( const wxString& aMessage, int aCommitFlags )
                 bulkRemovedItems.push_back( boardItem );
                 break;
 
-            default:                // other types do not need to (or should not) be handled
+            default: // other types do not need to (or should not) be handled
                 wxASSERT( false );
                 break;
             }
@@ -647,7 +636,7 @@ void BOARD_COMMIT::Push( const wxString& aMessage, int aCommitFlags )
             {
                 ITEM_PICKER itemWrapper( nullptr, boardItem, UNDO_REDO::CHANGED );
                 itemWrapper.SetLink( entry.m_copy );
-                entry.m_copy = nullptr;   // We've transferred ownership to the undo list
+                entry.m_copy = nullptr; // We've transferred ownership to the undo list
                 undoList.PushItem( itemWrapper );
             }
 
@@ -659,8 +648,8 @@ void BOARD_COMMIT::Push( const wxString& aMessage, int aCommitFlags )
 
             if( boardItem->Type() != PCB_MARKER_T )
             {
-                propagateDamage( boardItemCopy, staleZones, staleRuleAreas );   // before
-                propagateDamage( boardItem, staleZones, staleRuleAreas );       // after
+                propagateDamage( boardItemCopy, staleZones, staleRuleAreas ); // before
+                propagateDamage( boardItem, staleZones, staleRuleAreas );     // after
             }
 
             updateComponentClasses( boardItem );
@@ -672,9 +661,7 @@ void BOARD_COMMIT::Push( const wxString& aMessage, int aCommitFlags )
             break;
         }
 
-        default:
-            UNIMPLEMENTED_FOR( boardItem->GetClass() );
-            break;
+        default: UNIMPLEMENTED_FOR( boardItem->GetClass() ); break;
         }
 
         // Delete any copies we still have ownership of
@@ -760,8 +747,8 @@ void BOARD_COMMIT::Push( const wxString& aMessage, int aCommitFlags )
 
         if( PCBNEW_SETTINGS* cfg = GetAppSettings<PCBNEW_SETTINGS>( "pcb" ) )
         {
-            if( !staleRuleAreas.empty() && (   cfg->m_Display.m_TrackClearance == SHOW_WITH_VIA_ALWAYS
-                                            || cfg->m_Display.m_PadClearance ) )
+            if( !staleRuleAreas.empty()
+                && ( cfg->m_Display.m_TrackClearance == SHOW_WITH_VIA_ALWAYS || cfg->m_Display.m_PadClearance ) )
             {
                 if( view )
                     view->UpdateCollidingItems( staleRuleAreas, { PCB_TRACE_T, PCB_ARC_T, PCB_VIA_T, PCB_PAD_T } );
@@ -940,21 +927,20 @@ void BOARD_COMMIT::Revert()
 void BOARD_COMMIT::RevertToCheckpoint( int aCheckpoint )
 {
     PICKED_ITEMS_LIST                  undoList;
-    KIGFX::VIEW*                       view = m_toolMgr->GetView();   // null in headless sessions
+    KIGFX::VIEW*                       view = m_toolMgr->GetView(); // null in headless sessions
     BOARD*                             board = (BOARD*) m_toolMgr->GetModel();
     std::shared_ptr<CONNECTIVITY_DATA> connectivity = board->GetConnectivity();
 
-    board->IncrementTimeStamp();   // clear caches
+    board->IncrementTimeStamp(); // clear caches
 
-    auto updateComponentClasses =
-            [this]( BOARD_ITEM* boardItem )
-            {
-                if( boardItem->Type() != PCB_FOOTPRINT_T )
-                    return;
+    auto updateComponentClasses = [this]( BOARD_ITEM* boardItem )
+    {
+        if( boardItem->Type() != PCB_FOOTPRINT_T )
+            return;
 
-                FOOTPRINT* footprint = static_cast<FOOTPRINT*>( boardItem );
-                GetBoard()->GetComponentClassManager().RebuildRequiredCaches( footprint );
-            };
+        FOOTPRINT* footprint = static_cast<FOOTPRINT*>( boardItem );
+        GetBoard()->GetComponentClassManager().RebuildRequiredCaches( footprint );
+    };
 
     std::vector<BOARD_ITEM*> bulkAddedItems;
     std::vector<BOARD_ITEM*> bulkRemovedItems;
@@ -969,9 +955,9 @@ void BOARD_COMMIT::RevertToCheckpoint( int aCheckpoint )
         if( !entry.m_item || !entry.m_item->IsBOARD_ITEM() )
             continue;
 
-        BOARD_ITEM*  boardItem = static_cast<BOARD_ITEM*>( entry.m_item );
-        int          changeType = entry.m_type & CHT_TYPE;
-        int          changeFlags = entry.m_type & CHT_FLAGS;
+        BOARD_ITEM* boardItem = static_cast<BOARD_ITEM*>( entry.m_item );
+        int         changeType = entry.m_type & CHT_TYPE;
+        int         changeFlags = entry.m_type & CHT_FLAGS;
 
         if( boardItem->Type() == PCB_DRILL_CHART_T || boardItem->Type() == PCB_DRILL_MAP_T )
         {
@@ -1071,9 +1057,7 @@ void BOARD_COMMIT::RevertToCheckpoint( int aCheckpoint )
             break;
         }
 
-        default:
-            UNIMPLEMENTED_FOR( boardItem->GetClass() );
-            break;
+        default: UNIMPLEMENTED_FOR( boardItem->GetClass() ); break;
         }
 
         // Delete any copies we still have ownership of

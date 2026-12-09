@@ -38,7 +38,8 @@
 using namespace PCAD2KICAD;
 
 
-PCB_IO_PCAD::PCB_IO_PCAD() : PCB_IO( wxS( "P-Cad" ) )
+PCB_IO_PCAD::PCB_IO_PCAD() :
+        PCB_IO( wxS( "P-Cad" ) )
 {
 }
 
@@ -59,7 +60,7 @@ bool PCB_IO_PCAD::CanReadBoard( const wxString& aFileName ) const
 void PCB_IO_PCAD::loadBoard( const wxString& aFileName, BOARD& aBoard, bool aIsNewLoad [[maybe_unused]],
                              const std::map<std::string, UTF8>* aProperties, PROJECT* aProject [[maybe_unused]] )
 {
-    wxXmlDocument   xmlDoc;
+    wxXmlDocument xmlDoc;
 
     m_props = aProperties;
     m_board = &aBoard;

@@ -41,14 +41,14 @@ namespace
 struct FOOTPRINT_LOAD_TEST_CASE
 {
     // Which footprint to look at in the file
-    KIID     m_footprintUuid;
+    KIID m_footprintUuid;
     // Expected values
     bool     m_expectedLocked;
     VECTOR2I m_expectedPos;
 };
 
 
-struct FOOTPRINT_LOAD_BOARD_TEST_CASE: public KI_TEST::BOARD_LOAD_TEST_CASE
+struct FOOTPRINT_LOAD_BOARD_TEST_CASE : public KI_TEST::BOARD_LOAD_TEST_CASE
 {
     // List of images to check
     std::vector<FOOTPRINT_LOAD_TEST_CASE> m_fpCases;
@@ -81,15 +81,13 @@ const std::vector<FOOTPRINT_LOAD_BOARD_TEST_CASE> FootprintLoadSave_testCases{
  * This is not the same as FpLibLoadSave as it loads _board files_, and not footprint
  * files from a library.
  */
-BOOST_DATA_TEST_CASE( FootprintLoadSave,
-                      boost::unit_test::data::make( FootprintLoadSave_testCases ), testCase )
+BOOST_DATA_TEST_CASE( FootprintLoadSave, boost::unit_test::data::make( FootprintLoadSave_testCases ), testCase )
 {
     const auto doBoardTest = [&]( const BOARD& aBoard )
     {
         for( const FOOTPRINT_LOAD_TEST_CASE& fooprintTestCase : testCase.m_fpCases )
         {
-            BOOST_TEST_MESSAGE( "Checking for footprint with UUID: "
-                                << fooprintTestCase.m_footprintUuid.AsString() );
+            BOOST_TEST_MESSAGE( "Checking for footprint with UUID: " << fooprintTestCase.m_footprintUuid.AsString() );
 
             const auto& fp = static_cast<FOOTPRINT&>( KI_TEST::RequireBoardItemWithTypeAndId(
                     aBoard, PCB_FOOTPRINT_T, fooprintTestCase.m_footprintUuid ) );

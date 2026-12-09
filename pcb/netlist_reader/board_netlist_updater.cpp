@@ -23,7 +23,7 @@
  */
 
 
-#include <common.h>                         // for PAGE_INFO
+#include <common.h> // for PAGE_INFO
 
 #include <base_units.h>
 #include <board.h>
@@ -79,8 +79,8 @@ BOARD_NETLIST_UPDATER::~BOARD_NETLIST_UPDATER()
 }
 
 
-void BOARD_NETLIST_UPDATER::ApplyChainAssignments( BOARD* aBoard, const NETLIST& aNetlist,
-                                                   REPORTER* aReporter, bool aDryRun )
+void BOARD_NETLIST_UPDATER::ApplyChainAssignments( BOARD* aBoard, const NETLIST& aNetlist, REPORTER* aReporter,
+                                                   bool aDryRun )
 {
     for( NETINFO_ITEM* net : aBoard->GetNetInfo() )
     {
@@ -89,12 +89,10 @@ void BOARD_NETLIST_UPDATER::ApplyChainAssignments( BOARD* aBoard, const NETLIST&
 
         if( !previous.IsEmpty() && next.IsEmpty() && aReporter && !aDryRun )
         {
-            aReporter->Report(
-                    wxString::Format(
-                            _( "Net chain assignment '%s' on net '%s' cleared by netlist "
-                               "update." ),
-                            previous, net->GetNetname() ),
-                    RPT_SEVERITY_WARNING );
+            aReporter->Report( wxString::Format( _( "Net chain assignment '%s' on net '%s' cleared by netlist "
+                                                    "update." ),
+                                                 previous, net->GetNetname() ),
+                               RPT_SEVERITY_WARNING );
         }
 
         if( !aDryRun )
@@ -139,14 +137,14 @@ void BOARD_NETLIST_UPDATER::ApplyChainNetclasses( BOARD* aBoard, const NETLIST& 
 
 void BOARD_NETLIST_UPDATER::cacheNetname( PAD* aPad, const wxString& aNetname )
 {
-    m_padNets[ aPad ] = aNetname;
+    m_padNets[aPad] = aNetname;
 }
 
 
 wxString BOARD_NETLIST_UPDATER::getNetname( PAD* aPad )
 {
     if( m_isDryRun && m_padNets.count( aPad ) )
-        return m_padNets[ aPad ];
+        return m_padNets[aPad];
     else
         return aPad->GetNetname();
 }
@@ -154,14 +152,14 @@ wxString BOARD_NETLIST_UPDATER::getNetname( PAD* aPad )
 
 void BOARD_NETLIST_UPDATER::cachePinFunction( PAD* aPad, const wxString& aPinFunction )
 {
-    m_padPinFunctions[ aPad ] = aPinFunction;
+    m_padPinFunctions[aPad] = aPinFunction;
 }
 
 
 wxString BOARD_NETLIST_UPDATER::getPinFunction( PAD* aPad )
 {
     if( m_isDryRun && m_padPinFunctions.count( aPad ) )
-        return m_padPinFunctions[ aPad ];
+        return m_padPinFunctions[aPad];
     else
         return aPad->GetPinFunction();
 }
@@ -239,8 +237,7 @@ FOOTPRINT* BOARD_NETLIST_UPDATER::addNewFootprint( COMPONENT* aComponent, const 
 
     if( aFootprintId.empty() )
     {
-        msg.Printf( _( "Cannot add %s (no footprint assigned)." ),
-                    aComponent->GetReference() );
+        msg.Printf( _( "Cannot add %s (no footprint assigned)." ), aComponent->GetReference() );
         m_reporter->Report( msg, RPT_SEVERITY_ERROR );
         listUnmatched( aComponent->GetReference(), msg );
         ++m_errorCount;
@@ -251,8 +248,7 @@ FOOTPRINT* BOARD_NETLIST_UPDATER::addNewFootprint( COMPONENT* aComponent, const 
 
     if( footprint == nullptr )
     {
-        msg.Printf( _( "Cannot add %s (footprint '%s' not found)." ),
-                    aComponent->GetReference(),
+        msg.Printf( _( "Cannot add %s (footprint '%s' not found)." ), aComponent->GetReference(),
                     EscapeHTML( aFootprintId.Format().wx_str() ) );
         m_reporter->Report( msg, RPT_SEVERITY_ERROR );
         listUnmatched( aComponent->GetReference(), msg );
@@ -268,13 +264,11 @@ FOOTPRINT* BOARD_NETLIST_UPDATER::addNewFootprint( COMPONENT* aComponent, const 
         return nullptr;
     }
 
-    footprint->SetStaticComponentClass(
-            m_board->GetComponentClassManager().GetNoneComponentClass() );
+    footprint->SetStaticComponentClass( m_board->GetComponentClassManager().GetNoneComponentClass() );
 
     if( m_isDryRun )
     {
-        msg.Printf( _( "Add %s (footprint '%s')." ),
-                    aComponent->GetReference(),
+        msg.Printf( _( "Add %s (footprint '%s')." ), aComponent->GetReference(),
                     EscapeHTML( aFootprintId.Format().wx_str() ) );
 
         delete footprint;
@@ -308,8 +302,7 @@ FOOTPRINT* BOARD_NETLIST_UPDATER::addNewFootprint( COMPONENT* aComponent, const 
         m_addedFootprints.push_back( footprint );
         m_commit.Add( footprint );
 
-        msg.Printf( _( "Added %s (footprint '%s')." ),
-                    aComponent->GetReference(),
+        msg.Printf( _( "Added %s (footprint '%s')." ), aComponent->GetReference(),
                     EscapeHTML( aFootprintId.Format().wx_str() ) );
     }
 
@@ -330,8 +323,8 @@ bool BOARD_NETLIST_UPDATER::updateComponentClass( FOOTPRINT* aFootprint, COMPONE
     // Calculate the new component class
     if( m_isDryRun )
     {
-        newClassName = COMPONENT_CLASS_MANAGER::GetFullClassNameForConstituents(
-                aNewComponent->GetComponentClassNames() );
+        newClassName =
+                COMPONENT_CLASS_MANAGER::GetFullClassNameForConstituents( aNewComponent->GetComponentClassNames() );
     }
     else
     {
@@ -355,22 +348,18 @@ bool BOARD_NETLIST_UPDATER::updateComponentClass( FOOTPRINT* aFootprint, COMPONE
     {
         if( curClassName == wxEmptyString && newClassName != wxEmptyString )
         {
-            msg.Printf( _( "Change %s component class to '%s'." ),
-                        aFootprint->GetReference(),
+            msg.Printf( _( "Change %s component class to '%s'." ), aFootprint->GetReference(),
                         EscapeHTML( newClassName ) );
         }
         else if( curClassName != wxEmptyString && newClassName == wxEmptyString )
         {
-            msg.Printf( _( "Remove %s component class (currently '%s')." ),
-                        aFootprint->GetReference(),
+            msg.Printf( _( "Remove %s component class (currently '%s')." ), aFootprint->GetReference(),
                         EscapeHTML( curClassName ) );
         }
         else
         {
-            msg.Printf( _( "Change %s component class from '%s' to '%s'." ),
-                        aFootprint->GetReference(),
-                        EscapeHTML( curClassName ),
-                        EscapeHTML( newClassName ) );
+            msg.Printf( _( "Change %s component class from '%s' to '%s'." ), aFootprint->GetReference(),
+                        EscapeHTML( curClassName ), EscapeHTML( newClassName ) );
         }
     }
     else
@@ -381,22 +370,18 @@ bool BOARD_NETLIST_UPDATER::updateComponentClass( FOOTPRINT* aFootprint, COMPONE
 
         if( curClassName == wxEmptyString && newClassName != wxEmptyString )
         {
-            msg.Printf( _( "Changed %s component class to '%s'." ),
-                        aFootprint->GetReference(),
+            msg.Printf( _( "Changed %s component class to '%s'." ), aFootprint->GetReference(),
                         EscapeHTML( newClassName ) );
         }
         else if( curClassName != wxEmptyString && newClassName == wxEmptyString )
         {
-            msg.Printf( _( "Removed %s component class (was '%s')." ),
-                        aFootprint->GetReference(),
+            msg.Printf( _( "Removed %s component class (was '%s')." ), aFootprint->GetReference(),
                         EscapeHTML( curClassName ) );
         }
         else
         {
-            msg.Printf( _( "Changed %s component class from '%s' to '%s'." ),
-                        aFootprint->GetReference(),
-                        EscapeHTML( curClassName ),
-                        EscapeHTML( newClassName ) );
+            msg.Printf( _( "Changed %s component class from '%s' to '%s'." ), aFootprint->GetReference(),
+                        EscapeHTML( curClassName ), EscapeHTML( newClassName ) );
         }
     }
 
@@ -416,8 +401,7 @@ FOOTPRINT* BOARD_NETLIST_UPDATER::replaceFootprint( NETLIST& aNetlist [[maybe_un
 
     if( aNewComponent->GetFPID().empty() )
     {
-        msg.Printf( _( "Cannot update %s (no footprint assigned)." ),
-                    aNewComponent->GetReference() );
+        msg.Printf( _( "Cannot update %s (no footprint assigned)." ), aNewComponent->GetReference() );
         m_reporter->Report( msg, RPT_SEVERITY_ERROR );
         ++m_errorCount;
         return nullptr;
@@ -427,8 +411,7 @@ FOOTPRINT* BOARD_NETLIST_UPDATER::replaceFootprint( NETLIST& aNetlist [[maybe_un
 
     if( newFootprint == nullptr )
     {
-        msg.Printf( _( "Cannot update %s (footprint '%s' not found)." ),
-                    aNewComponent->GetReference(),
+        msg.Printf( _( "Cannot update %s (footprint '%s' not found)." ), aNewComponent->GetReference(),
                     EscapeHTML( aNewComponent->GetFPID().Format().wx_str() ) );
         m_reporter->Report( msg, RPT_SEVERITY_ERROR );
         ++m_errorCount;
@@ -451,9 +434,8 @@ FOOTPRINT* BOARD_NETLIST_UPDATER::replaceFootprint( NETLIST& aNetlist [[maybe_un
     {
         if( aFootprint->IsLocked() && !m_overrideLocks )
         {
-            msg.Printf( _( "Cannot change %s footprint from '%s' to '%s' (footprint is locked)."),
-                        aFootprint->GetReference(),
-                        EscapeHTML( aFootprint->GetFPID().Format().wx_str() ),
+            msg.Printf( _( "Cannot change %s footprint from '%s' to '%s' (footprint is locked)." ),
+                        aFootprint->GetReference(), EscapeHTML( aFootprint->GetFPID().Format().wx_str() ),
                         EscapeHTML( aNewComponent->GetFPID().Format().wx_str() ) );
             m_reporter->Report( msg, RPT_SEVERITY_WARNING );
             ++m_warningCount;
@@ -462,8 +444,7 @@ FOOTPRINT* BOARD_NETLIST_UPDATER::replaceFootprint( NETLIST& aNetlist [[maybe_un
         }
         else
         {
-            msg.Printf( _( "Change %s footprint from '%s' to '%s'."),
-                        aFootprint->GetReference(),
+            msg.Printf( _( "Change %s footprint from '%s' to '%s'." ), aFootprint->GetReference(),
                         EscapeHTML( aFootprint->GetFPID().Format().wx_str() ),
                         EscapeHTML( aNewComponent->GetFPID().Format().wx_str() ) );
             m_reporter->Report( msg, RPT_SEVERITY_ACTION );
@@ -476,9 +457,8 @@ FOOTPRINT* BOARD_NETLIST_UPDATER::replaceFootprint( NETLIST& aNetlist [[maybe_un
     {
         if( aFootprint->IsLocked() && !m_overrideLocks )
         {
-            msg.Printf( _( "Could not change %s footprint from '%s' to '%s' (footprint is locked)."),
-                        aFootprint->GetReference(),
-                        EscapeHTML( aFootprint->GetFPID().Format().wx_str() ),
+            msg.Printf( _( "Could not change %s footprint from '%s' to '%s' (footprint is locked)." ),
+                        aFootprint->GetReference(), EscapeHTML( aFootprint->GetFPID().Format().wx_str() ),
                         EscapeHTML( aNewComponent->GetFPID().Format().wx_str() ) );
             m_reporter->Report( msg, RPT_SEVERITY_WARNING );
             ++m_warningCount;
@@ -487,22 +467,21 @@ FOOTPRINT* BOARD_NETLIST_UPDATER::replaceFootprint( NETLIST& aNetlist [[maybe_un
         }
         else
         {
-             // Expand the footprint pad layers
-             newFootprint->FixUpPadsForBoard( m_board );
+            // Expand the footprint pad layers
+            newFootprint->FixUpPadsForBoard( m_board );
 
-             m_board->ExchangeFootprint( aFootprint, newFootprint, m_commit,
-                                         m_frame->GetPcbNewSettings()->m_FlipDirection, true );
+            m_board->ExchangeFootprint( aFootprint, newFootprint, m_commit,
+                                        m_frame->GetPcbNewSettings()->m_FlipDirection, true );
 
-             msg.Printf( _( "Changed %s footprint from '%s' to '%s'."),
-                         aFootprint->GetReference(),
-                         EscapeHTML( aFootprint->GetFPID().Format().wx_str() ),
-                         EscapeHTML( aNewComponent->GetFPID().Format().wx_str() ) );
-             m_reporter->Report( msg, RPT_SEVERITY_ACTION );
-             ++m_newFootprintsCount;
-             return newFootprint;
-         }
-     }
- }
+            msg.Printf( _( "Changed %s footprint from '%s' to '%s'." ), aFootprint->GetReference(),
+                        EscapeHTML( aFootprint->GetFPID().Format().wx_str() ),
+                        EscapeHTML( aNewComponent->GetFPID().Format().wx_str() ) );
+            m_reporter->Report( msg, RPT_SEVERITY_ACTION );
+            ++m_newFootprintsCount;
+            return newFootprint;
+        }
+    }
+}
 
 
 bool BOARD_NETLIST_UPDATER::updateFootprintParameters( FOOTPRINT* aFootprint, COMPONENT* aNetlistComponent )
@@ -531,7 +510,7 @@ bool BOARD_NETLIST_UPDATER::updateFootprintParameters( FOOTPRINT* aFootprint, CO
     if( !m_commit.GetStatus( aFootprint ) )
         copy = static_cast<FOOTPRINT*>( aFootprint->Clone() );
 
-    bool       changed = false;
+    bool changed = false;
 
     // Test for reference designator field change.
     if( aFootprint->GetReference() != aNetlistComponent->GetReference()
@@ -542,14 +521,12 @@ bool BOARD_NETLIST_UPDATER::updateFootprintParameters( FOOTPRINT* aFootprint, CO
     {
         if( m_isDryRun )
         {
-            msg.Printf( _( "Change %s reference designator to %s." ),
-                        aFootprint->GetReference(),
+            msg.Printf( _( "Change %s reference designator to %s." ), aFootprint->GetReference(),
                         aNetlistComponent->GetReference() );
         }
         else
         {
-            msg.Printf( _( "Changed %s reference designator to %s." ),
-                        aFootprint->GetReference(),
+            msg.Printf( _( "Changed %s reference designator to %s." ), aFootprint->GetReference(),
                         aNetlistComponent->GetReference() );
 
             changed = true;
@@ -576,17 +553,13 @@ bool BOARD_NETLIST_UPDATER::updateFootprintParameters( FOOTPRINT* aFootprint, CO
     {
         if( m_isDryRun )
         {
-            msg.Printf( _( "Change %s value from %s to %s." ),
-                        aFootprint->GetReference(),
-                        EscapeHTML( aFootprint->GetValue() ),
-                        EscapeHTML( netlistValue ) );
+            msg.Printf( _( "Change %s value from %s to %s." ), aFootprint->GetReference(),
+                        EscapeHTML( aFootprint->GetValue() ), EscapeHTML( netlistValue ) );
         }
         else
         {
-            msg.Printf( _( "Changed %s value from %s to %s." ),
-                        aFootprint->GetReference(),
-                        EscapeHTML( aFootprint->GetValue() ),
-                        EscapeHTML( netlistValue ) );
+            msg.Printf( _( "Changed %s value from %s to %s." ), aFootprint->GetReference(),
+                        EscapeHTML( aFootprint->GetValue() ), EscapeHTML( netlistValue ) );
 
             changed = true;
             aFootprint->SetValue( netlistValue );
@@ -605,17 +578,13 @@ bool BOARD_NETLIST_UPDATER::updateFootprintParameters( FOOTPRINT* aFootprint, CO
     {
         if( m_isDryRun )
         {
-            msg.Printf( _( "Update %s symbol association from %s to %s." ),
-                        aFootprint->GetReference(),
-                        EscapeHTML( aFootprint->GetPath().AsString() ),
-                        EscapeHTML( new_path.AsString() ) );
+            msg.Printf( _( "Update %s symbol association from %s to %s." ), aFootprint->GetReference(),
+                        EscapeHTML( aFootprint->GetPath().AsString() ), EscapeHTML( new_path.AsString() ) );
         }
         else
         {
-            msg.Printf( _( "Updated %s symbol association from %s to %s." ),
-                        aFootprint->GetReference(),
-                        EscapeHTML( aFootprint->GetPath().AsString() ),
-                        EscapeHTML( new_path.AsString() ) );
+            msg.Printf( _( "Updated %s symbol association from %s to %s." ), aFootprint->GetReference(),
+                        EscapeHTML( aFootprint->GetPath().AsString() ), EscapeHTML( new_path.AsString() ) );
 
             changed = true;
             aFootprint->SetPath( new_path );
@@ -804,15 +773,11 @@ bool BOARD_NETLIST_UPDATER::updateFootprintParameters( FOOTPRINT* aFootprint, CO
     {
         if( m_isDryRun )
         {
-            msg.Printf( _( "Update %s sheetname to '%s'." ),
-                        aFootprint->GetReference(),
-                        EscapeHTML( sheetname ) );
+            msg.Printf( _( "Update %s sheetname to '%s'." ), aFootprint->GetReference(), EscapeHTML( sheetname ) );
         }
         else
         {
-            msg.Printf( _( "Updated %s sheetname to '%s'." ),
-                        aFootprint->GetReference(),
-                        EscapeHTML( sheetname ) );
+            msg.Printf( _( "Updated %s sheetname to '%s'." ), aFootprint->GetReference(), EscapeHTML( sheetname ) );
 
             changed = true;
             aFootprint->SetSheetname( sheetname );
@@ -825,15 +790,11 @@ bool BOARD_NETLIST_UPDATER::updateFootprintParameters( FOOTPRINT* aFootprint, CO
     {
         if( m_isDryRun )
         {
-            msg.Printf( _( "Update %s sheetfile to '%s'." ),
-                        aFootprint->GetReference(),
-                        EscapeHTML( sheetfile ) );
+            msg.Printf( _( "Update %s sheetfile to '%s'." ), aFootprint->GetReference(), EscapeHTML( sheetfile ) );
         }
         else
         {
-            msg.Printf( _( "Updated %s sheetfile to '%s'." ),
-                        aFootprint->GetReference(),
-                        EscapeHTML( sheetfile ) );
+            msg.Printf( _( "Updated %s sheetfile to '%s'." ), aFootprint->GetReference(), EscapeHTML( sheetfile ) );
 
             changed = true;
             aFootprint->SetSheetfile( sheetfile );
@@ -846,14 +807,12 @@ bool BOARD_NETLIST_UPDATER::updateFootprintParameters( FOOTPRINT* aFootprint, CO
     {
         if( m_isDryRun )
         {
-            msg.Printf( _( "Update %s footprint filters to '%s'." ),
-                        aFootprint->GetReference(),
+            msg.Printf( _( "Update %s footprint filters to '%s'." ), aFootprint->GetReference(),
                         EscapeHTML( fpFilters ) );
         }
         else
         {
-            msg.Printf( _( "Updated %s footprint filters to '%s'." ),
-                        aFootprint->GetReference(),
+            msg.Printf( _( "Updated %s footprint filters to '%s'." ), aFootprint->GetReference(),
                         EscapeHTML( fpFilters ) );
 
             changed = true;
@@ -1061,8 +1020,7 @@ bool BOARD_NETLIST_UPDATER::updateFootprintParameters( FOOTPRINT* aFootprint, CO
         {
             if( value )
             {
-                msg.Printf( _( "Add %s 'duplicate pad numbers are jumpers' attribute." ),
-                            aFootprint->GetReference() );
+                msg.Printf( _( "Add %s 'duplicate pad numbers are jumpers' attribute." ), aFootprint->GetReference() );
             }
             else
             {
@@ -1157,14 +1115,12 @@ bool BOARD_NETLIST_UPDATER::updateFootprintGroup( FOOTPRINT* aPcbFootprint, COMP
     {
         if( m_isDryRun )
         {
-            msg.Printf( _( "Remove %s from group '%s'." ),
-                        aPcbFootprint->GetReference(),
+            msg.Printf( _( "Remove %s from group '%s'." ), aPcbFootprint->GetReference(),
                         EscapeHTML( existingGroup->GetName() ) );
         }
         else
         {
-            msg.Printf( _( "Removed %s from group '%s'." ),
-                        aPcbFootprint->GetReference(),
+            msg.Printf( _( "Removed %s from group '%s'." ), aPcbFootprint->GetReference(),
                         EscapeHTML( existingGroup->GetName() ) );
 
             changed = true;
@@ -1186,14 +1142,12 @@ bool BOARD_NETLIST_UPDATER::updateFootprintGroup( FOOTPRINT* aPcbFootprint, COMP
     {
         if( m_isDryRun )
         {
-            msg.Printf( _( "Add %s to group '%s'." ),
-                        aPcbFootprint->GetReference(),
+            msg.Printf( _( "Add %s to group '%s'." ), aPcbFootprint->GetReference(),
                         EscapeHTML( aNetlistComponent->GetGroup()->name ) );
         }
         else
         {
-            msg.Printf( _( "Added %s to group '%s'." ),
-                        aPcbFootprint->GetReference(),
+            msg.Printf( _( "Added %s to group '%s'." ), aPcbFootprint->GetReference(),
                         EscapeHTML( aNetlistComponent->GetGroup()->name ) );
 
             changed = true;
@@ -1248,27 +1202,21 @@ bool BOARD_NETLIST_UPDATER::updateComponentPadConnections( FOOTPRINT* aFootprint
     {
         const COMPONENT_NET& net = aNewComponent->GetNet( pad->GetNumber() );
 
-        wxLogTrace( wxT( "NETLIST_UPDATE" ),
-                    wxT( "Processing pad %s of component %s" ),
-                    pad->GetNumber(),
+        wxLogTrace( wxT( "NETLIST_UPDATE" ), wxT( "Processing pad %s of component %s" ), pad->GetNumber(),
                     aNewComponent->GetReference() );
 
         wxString pinFunction;
         wxString pinType;
 
-        if( net.IsValid() )     // i.e. the pad has a name
+        if( net.IsValid() ) // i.e. the pad has a name
         {
-            wxLogTrace( wxT( "NETLIST_UPDATE" ),
-                        wxT( "  Found valid net: %s" ),
-                        net.GetNetName() );
+            wxLogTrace( wxT( "NETLIST_UPDATE" ), wxT( "  Found valid net: %s" ), net.GetNetName() );
             pinFunction = net.GetPinFunction();
             pinType = net.GetPinType();
         }
         else
         {
-            wxLogTrace( wxT( "NETLIST_UPDATE" ),
-                        wxT( "  No net found for pad %s" ),
-                        pad->GetNumber() );
+            wxLogTrace( wxT( "NETLIST_UPDATE" ), wxT( "  No net found for pad %s" ), pad->GetNumber() );
         }
 
         if( !m_isDryRun )
@@ -1308,14 +1256,12 @@ bool BOARD_NETLIST_UPDATER::updateComponentPadConnections( FOOTPRINT* aFootprint
 
                 if( m_isDryRun )
                 {
-                    msg.Printf( _( "Disconnect %s pin %s." ),
-                                aFootprint->GetReference(),
+                    msg.Printf( _( "Disconnect %s pin %s." ), aFootprint->GetReference(),
                                 EscapeHTML( pad->GetNumber() ) );
                 }
                 else
                 {
-                    msg.Printf( _( "Disconnected %s pin %s." ),
-                                aFootprint->GetReference(),
+                    msg.Printf( _( "Disconnected %s pin %s." ), aFootprint->GetReference(),
                                 EscapeHTML( pad->GetNumber() ) );
                 }
 
@@ -1325,10 +1271,9 @@ bool BOARD_NETLIST_UPDATER::updateComponentPadConnections( FOOTPRINT* aFootprint
             {
                 // pad is connectable but has no net found in netlist
                 msg.Printf( _( "No net found for component %s pad %s (no pin %s in symbol)." ),
-                            aFootprint->GetReference(),
-                            EscapeHTML( pad->GetNumber() ),
+                            aFootprint->GetReference(), EscapeHTML( pad->GetNumber() ),
                             EscapeHTML( pad->GetNumber() ) );
-                m_reporter->Report( msg, RPT_SEVERITY_WARNING);
+                m_reporter->Report( msg, RPT_SEVERITY_WARNING );
                 ++m_warningCount;
             }
 
@@ -1353,7 +1298,7 @@ bool BOARD_NETLIST_UPDATER::updateComponentPadConnections( FOOTPRINT* aFootprint
                 cacheNetname( pad, wxEmptyString );
             }
         }
-        else                                 // New footprint pad has a net.
+        else // New footprint pad has a net.
         {
             wxString netName = net.GetNetName();
 
@@ -1383,7 +1328,7 @@ bool BOARD_NETLIST_UPDATER::updateComponentPadConnections( FOOTPRINT* aFootprint
                 {
                     // It might be a new net that has not been added to the board yet
                     if( m_addedNets.count( netName ) )
-                        netinfo = m_addedNets[ netName ];
+                        netinfo = m_addedNets[netName];
                 }
 
                 if( netinfo == nullptr
@@ -1421,29 +1366,24 @@ bool BOARD_NETLIST_UPDATER::updateComponentPadConnections( FOOTPRINT* aFootprint
                     }
 
                     m_addedNets[netName] = netinfo;
-                    msg.Printf( _( "Add net %s." ),
-                                EscapeHTML( UnescapeString( netName ) ) );
+                    msg.Printf( _( "Add net %s." ), EscapeHTML( UnescapeString( netName ) ) );
                     m_reporter->Report( msg, RPT_SEVERITY_ACTION );
                 }
 
                 if( !pad->GetNetname().IsEmpty() )
                 {
-                    m_oldToNewNets[ pad->GetNetname() ] = netName;
+                    m_oldToNewNets[pad->GetNetname()] = netName;
 
                     if( m_isDryRun )
                     {
-                        msg.Printf( _( "Reconnect %s pin %s from %s to %s."),
-                                    aFootprint->GetReference(),
-                                    EscapeHTML( pad->GetNumber() ),
-                                    EscapeHTML( UnescapeString( pad->GetNetname() ) ),
+                        msg.Printf( _( "Reconnect %s pin %s from %s to %s." ), aFootprint->GetReference(),
+                                    EscapeHTML( pad->GetNumber() ), EscapeHTML( UnescapeString( pad->GetNetname() ) ),
                                     EscapeHTML( UnescapeString( netName ) ) );
                     }
                     else
                     {
-                        msg.Printf( _( "Reconnected %s pin %s from %s to %s."),
-                                    aFootprint->GetReference(),
-                                    EscapeHTML( pad->GetNumber() ),
-                                    EscapeHTML( UnescapeString( pad->GetNetname() ) ),
+                        msg.Printf( _( "Reconnected %s pin %s from %s to %s." ), aFootprint->GetReference(),
+                                    EscapeHTML( pad->GetNumber() ), EscapeHTML( UnescapeString( pad->GetNetname() ) ),
                                     EscapeHTML( UnescapeString( netName ) ) );
                     }
                 }
@@ -1451,17 +1391,13 @@ bool BOARD_NETLIST_UPDATER::updateComponentPadConnections( FOOTPRINT* aFootprint
                 {
                     if( m_isDryRun )
                     {
-                        msg.Printf( _( "Connect %s pin %s to %s."),
-                                    aFootprint->GetReference(),
-                                    EscapeHTML( pad->GetNumber() ),
-                                    EscapeHTML( UnescapeString( netName ) ) );
+                        msg.Printf( _( "Connect %s pin %s to %s." ), aFootprint->GetReference(),
+                                    EscapeHTML( pad->GetNumber() ), EscapeHTML( UnescapeString( netName ) ) );
                     }
                     else
                     {
-                        msg.Printf( _( "Connected %s pin %s to %s."),
-                                    aFootprint->GetReference(),
-                                    EscapeHTML( pad->GetNumber() ),
-                                    EscapeHTML( UnescapeString( netName ) ) );
+                        msg.Printf( _( "Connected %s pin %s to %s." ), aFootprint->GetReference(),
+                                    EscapeHTML( pad->GetNumber() ), EscapeHTML( UnescapeString( netName ) ) );
                     }
                 }
 
@@ -1500,10 +1436,10 @@ bool BOARD_NETLIST_UPDATER::updateComponentUnits( FOOTPRINT* aFootprint, COMPONE
     const std::vector<FOOTPRINT::FP_UNIT_INFO>& curUnits = aFootprint->GetUnitInfo();
 
     if( std::ranges::equal( curUnits, newUnits,
-            []( const auto& a, const auto& b )
-            {
-                return a.m_unitName == b.m_unitName && a.m_pins == b.m_pins;
-            } ) )
+                            []( const auto& a, const auto& b )
+                            {
+                                return a.m_unitName == b.m_unitName && a.m_pins == b.m_pins;
+                            } ) )
         return false;
 
     wxString msg;
@@ -1542,8 +1478,7 @@ bool BOARD_NETLIST_UPDATER::fpidsEquivalent( const LIB_ID& aBoardFpid, const LIB
 }
 
 
-void BOARD_NETLIST_UPDATER::applyComponentVariants( COMPONENT* aComponent,
-                                                    const std::vector<FOOTPRINT*>& aFootprints,
+void BOARD_NETLIST_UPDATER::applyComponentVariants( COMPONENT* aComponent, const std::vector<FOOTPRINT*>& aFootprints,
                                                     const LIB_ID& aBaseFpid )
 {
     wxString    msg;
@@ -1576,10 +1511,8 @@ void BOARD_NETLIST_UPDATER::applyComponentVariants( COMPONENT* aComponent,
 
             if( parsedId.Parse( fieldIt->second, true ) >= 0 )
             {
-                msg.Printf( _( "Invalid footprint ID '%s' for variant '%s' on %s." ),
-                            EscapeHTML( fieldIt->second ),
-                            variantName,
-                            aComponent->GetReference() );
+                msg.Printf( _( "Invalid footprint ID '%s' for variant '%s' on %s." ), EscapeHTML( fieldIt->second ),
+                            variantName, aComponent->GetReference() );
                 m_reporter->Report( msg, RPT_SEVERITY_ERROR );
                 ++m_errorCount;
             }
@@ -1604,50 +1537,39 @@ void BOARD_NETLIST_UPDATER::applyComponentVariants( COMPONENT* aComponent,
 
         bool changed = false;
 
-        auto printAttributeMessage =
-                [&]( bool add, const wxString& attrName, const wxString& variantName )
+        auto printAttributeMessage = [&]( bool add, const wxString& attrName, const wxString& variantName )
+        {
+            if( m_isDryRun )
+            {
+                if( aFootprints.size() > 1 )
                 {
-                    if( m_isDryRun )
-                    {
-                        if( aFootprints.size() > 1 )
-                        {
-                            msg.Printf( add ? _( "Add %s '%s' attribute to variant %s (footprint %s)." )
-                                            : _( "Remove %s '%s' attribute from variant %s (footprint %s)." ),
-                                        footprint->GetReference(),
-                                        attrName,
-                                        variantName,
-                                        footprint->GetFPIDAsString() );
-                        }
-                        else
-                        {
-                            msg.Printf( add ? _( "Add %s '%s' attribute to variant %s." )
-                                            : _( "Remove %s '%s' attribute from variant %s." ),
-                                        footprint->GetReference(),
-                                        attrName,
-                                        variantName );
-                        }
-                    }
-                    else
-                    {
-                        if( aFootprints.size() > 1 )
-                        {
-                            msg.Printf( add ? _( "Added %s '%s' attribute to variant %s (footprint %s)." )
-                                            : _( "Removed %s '%s' attribute from variant %s (footprint %s)." ),
-                                        footprint->GetReference(),
-                                        attrName,
-                                        variantName,
-                                        footprint->GetFPIDAsString() );
-                        }
-                        else
-                        {
-                            msg.Printf( add ? _( "Added %s '%s' attribute to variant %s." )
-                                            : _( "Removed %s '%s' attribute from variant %s." ),
-                                        footprint->GetReference(),
-                                        attrName,
-                                        variantName );
-                        }
-                    }
-                };
+                    msg.Printf( add ? _( "Add %s '%s' attribute to variant %s (footprint %s)." )
+                                    : _( "Remove %s '%s' attribute from variant %s (footprint %s)." ),
+                                footprint->GetReference(), attrName, variantName, footprint->GetFPIDAsString() );
+                }
+                else
+                {
+                    msg.Printf( add ? _( "Add %s '%s' attribute to variant %s." )
+                                    : _( "Remove %s '%s' attribute from variant %s." ),
+                                footprint->GetReference(), attrName, variantName );
+                }
+            }
+            else
+            {
+                if( aFootprints.size() > 1 )
+                {
+                    msg.Printf( add ? _( "Added %s '%s' attribute to variant %s (footprint %s)." )
+                                    : _( "Removed %s '%s' attribute from variant %s (footprint %s)." ),
+                                footprint->GetReference(), attrName, variantName, footprint->GetFPIDAsString() );
+                }
+                else
+                {
+                    msg.Printf( add ? _( "Added %s '%s' attribute to variant %s." )
+                                    : _( "Removed %s '%s' attribute from variant %s." ),
+                                footprint->GetReference(), attrName, variantName );
+                }
+            }
+        };
 
         bool isBaseFootprint = fpidsEquivalent( footprint->GetFPID(), aBaseFpid );
 
@@ -1724,10 +1646,10 @@ void BOARD_NETLIST_UPDATER::applyComponentVariants( COMPONENT* aComponent,
                 changed = true;
             }
 
-            bool targetExcludedFromBOM = variant.m_hasExcludedFromBOM ? variant.m_excludedFromBOM
-                                                                      : footprint->IsExcludedFromBOM();
-            bool currentExcludedFromBOM = currentVariant ? currentVariant->GetExcludedFromBOM()
-                                                         : footprint->IsExcludedFromBOM();
+            bool targetExcludedFromBOM =
+                    variant.m_hasExcludedFromBOM ? variant.m_excludedFromBOM : footprint->IsExcludedFromBOM();
+            bool currentExcludedFromBOM =
+                    currentVariant ? currentVariant->GetExcludedFromBOM() : footprint->IsExcludedFromBOM();
 
             if( currentExcludedFromBOM != targetExcludedFromBOM )
             {
@@ -1743,10 +1665,10 @@ void BOARD_NETLIST_UPDATER::applyComponentVariants( COMPONENT* aComponent,
                 changed = true;
             }
 
-            bool targetExcludedFromSim = variant.m_hasExcludedFromSim ? variant.m_excludedFromSim
-                                                                      : footprint->IsExcludedFromSim();
-            bool currentExcludedFromSim = currentVariant ? currentVariant->GetExcludedFromSim()
-                                                         : footprint->IsExcludedFromSim();
+            bool targetExcludedFromSim =
+                    variant.m_hasExcludedFromSim ? variant.m_excludedFromSim : footprint->IsExcludedFromSim();
+            bool currentExcludedFromSim =
+                    currentVariant ? currentVariant->GetExcludedFromSim() : footprint->IsExcludedFromSim();
 
             if( currentExcludedFromSim != targetExcludedFromSim )
             {
@@ -1764,8 +1686,8 @@ void BOARD_NETLIST_UPDATER::applyComponentVariants( COMPONENT* aComponent,
 
             bool targetExcludedFromPosFiles = variant.m_hasExcludedFromPosFiles ? variant.m_excludedFromPosFiles
                                                                                 : footprint->IsExcludedFromPosFiles();
-            bool currentExcludedFromPosFiles = currentVariant ? currentVariant->GetExcludedFromPosFiles()
-                                                              : footprint->IsExcludedFromPosFiles();
+            bool currentExcludedFromPosFiles =
+                    currentVariant ? currentVariant->GetExcludedFromPosFiles() : footprint->IsExcludedFromPosFiles();
 
             if( currentExcludedFromPosFiles != targetExcludedFromPosFiles )
             {
@@ -1800,7 +1722,7 @@ void BOARD_NETLIST_UPDATER::applyComponentVariants( COMPONENT* aComponent,
                     else
                         currentValue = fpFieldsAsMap[fieldName];
 
-                    fpFieldsAsMap.erase( fieldName );   // leave fpFieldsAsMap containing only unprocessed fields
+                    fpFieldsAsMap.erase( fieldName ); // leave fpFieldsAsMap containing only unprocessed fields
 
                     if( currentValue != fieldValue )
                     {
@@ -1809,19 +1731,13 @@ void BOARD_NETLIST_UPDATER::applyComponentVariants( COMPONENT* aComponent,
                             if( aFootprints.size() > 1 )
                             {
                                 msg.Printf( _( "Change %s field '%s' to '%s' on variant %s (footprint %s)." ),
-                                            footprint->GetReference(),
-                                            fieldName,
-                                            fieldValue,
-                                            info.name,
+                                            footprint->GetReference(), fieldName, fieldValue, info.name,
                                             footprint->GetFPIDAsString() );
                             }
                             else
                             {
                                 msg.Printf( _( "Change %s field '%s' to '%s' on variant %s." ),
-                                            footprint->GetReference(),
-                                            fieldName,
-                                            fieldValue,
-                                            info.name );
+                                            footprint->GetReference(), fieldName, fieldValue, info.name );
                             }
                         }
                         else
@@ -1829,19 +1745,13 @@ void BOARD_NETLIST_UPDATER::applyComponentVariants( COMPONENT* aComponent,
                             if( aFootprints.size() > 1 )
                             {
                                 msg.Printf( _( "Changed %s field '%s' to '%s' on variant %s (footprint %s)." ),
-                                            footprint->GetReference(),
-                                            fieldName,
-                                            fieldValue,
-                                            info.name,
+                                            footprint->GetReference(), fieldName, fieldValue, info.name,
                                             footprint->GetFPIDAsString() );
                             }
                             else
                             {
                                 msg.Printf( _( "Changed %s field '%s' to '%s' on variant %s." ),
-                                            footprint->GetReference(),
-                                            fieldName,
-                                            fieldValue,
-                                            info.name );
+                                            footprint->GetReference(), fieldName, fieldValue, info.name );
                             }
 
                             if( FOOTPRINT_VARIANT* fpVariant = footprint->AddVariant( info.name ) )
@@ -1867,17 +1777,13 @@ void BOARD_NETLIST_UPDATER::applyComponentVariants( COMPONENT* aComponent,
                             if( aFootprints.size() > 1 )
                             {
                                 msg.Printf( _( "Remove %s field '%s' override on variant %s (footprint %s)." ),
-                                            footprint->GetReference(),
-                                            fieldName,
-                                            info.name,
+                                            footprint->GetReference(), fieldName, info.name,
                                             footprint->GetFPIDAsString() );
                             }
                             else
                             {
                                 msg.Printf( _( "Remove %s field '%s' override on variant %s." ),
-                                            footprint->GetReference(),
-                                            fieldName,
-                                            info.name );
+                                            footprint->GetReference(), fieldName, info.name );
                             }
                         }
                         else
@@ -1885,17 +1791,13 @@ void BOARD_NETLIST_UPDATER::applyComponentVariants( COMPONENT* aComponent,
                             if( aFootprints.size() > 1 )
                             {
                                 msg.Printf( _( "Removed %s field '%s' override on variant %s (footprint %s)." ),
-                                            footprint->GetReference(),
-                                            fieldName,
-                                            info.name,
+                                            footprint->GetReference(), fieldName, info.name,
                                             footprint->GetFPIDAsString() );
                             }
                             else
                             {
                                 msg.Printf( _( "Removed %s field '%s' override on variant %s." ),
-                                            footprint->GetReference(),
-                                            fieldName,
-                                            info.name );
+                                            footprint->GetReference(), fieldName, info.name );
                             }
 
                             currentVariant->RemoveFieldValue( fieldName );
@@ -1913,16 +1815,12 @@ void BOARD_NETLIST_UPDATER::applyComponentVariants( COMPONENT* aComponent,
             if( m_isDryRun )
             {
                 msg.Printf( _( "Remove variant %s:%s no longer associated with footprint %s." ),
-                            footprint->GetReference(),
-                            excess,
-                            footprint->GetFPIDAsString() );
+                            footprint->GetReference(), excess, footprint->GetFPIDAsString() );
             }
             else
             {
                 msg.Printf( _( "Removed variant %s:%s no longer associated with footprint %s." ),
-                            footprint->GetReference(),
-                            excess,
-                            footprint->GetFPIDAsString() );
+                            footprint->GetReference(), excess, footprint->GetFPIDAsString() );
 
                 footprint->DeleteVariant( excess );
             }
@@ -1946,14 +1844,14 @@ void BOARD_NETLIST_UPDATER::cacheCopperZoneConnections()
         if( !zone->IsOnCopperLayer() || zone->GetIsRuleArea() )
             continue;
 
-        m_zoneConnectionsCache[ zone ] = m_board->GetConnectivity()->GetConnectedPads( zone );
+        m_zoneConnectionsCache[zone] = m_board->GetConnectivity()->GetConnectedPads( zone );
     }
 }
 
 
 bool BOARD_NETLIST_UPDATER::updateCopperZoneNets( NETLIST& aNetlist )
 {
-    wxString msg;
+    wxString           msg;
     std::set<wxString> netlistNetnames;
 
     for( int ii = 0; ii < (int) aNetlist.GetCount(); ii++ )
@@ -1989,8 +1887,7 @@ bool BOARD_NETLIST_UPDATER::updateCopperZoneNets( NETLIST& aNetlist )
                 {
                     wxString originalNetname = via->GetNetname();
 
-                    msg.Printf( _( "Reconnect via from %s to %s." ),
-                                EscapeHTML( UnescapeString( originalNetname ) ),
+                    msg.Printf( _( "Reconnect via from %s to %s." ), EscapeHTML( UnescapeString( originalNetname ) ),
                                 EscapeHTML( UnescapeString( updatedNetname ) ) );
 
                     m_reporter->Report( msg, RPT_SEVERITY_ACTION );
@@ -2060,7 +1957,7 @@ bool BOARD_NETLIST_UPDATER::updateCopperZoneNets( NETLIST& aNetlist )
             // net is guaranteed to be wrong.
             wxString updatedNetname = wxEmptyString;
 
-            for( PAD* pad : m_zoneConnectionsCache[ zone ] )
+            for( PAD* pad : m_zoneConnectionsCache[zone] )
             {
                 if( getNetname( pad ) != zone->GetNetname() )
                 {
@@ -2073,7 +1970,7 @@ bool BOARD_NETLIST_UPDATER::updateCopperZoneNets( NETLIST& aNetlist )
             // (this is useful for zones on internal layers)
             if( updatedNetname.IsEmpty() && m_oldToNewNets.count( zone->GetNetname() ) )
             {
-                updatedNetname = m_oldToNewNets[ zone->GetNetname() ];
+                updatedNetname = m_oldToNewNets[zone->GetNetname()];
             }
 
             if( !updatedNetname.IsEmpty() )
@@ -2084,8 +1981,7 @@ bool BOARD_NETLIST_UPDATER::updateCopperZoneNets( NETLIST& aNetlist )
 
                     if( !zone->GetZoneName().IsEmpty() )
                     {
-                        msg.Printf( _( "Reconnect copper zone '%s' from %s to %s." ),
-                                    zone->GetZoneName(),
+                        msg.Printf( _( "Reconnect copper zone '%s' from %s to %s." ), zone->GetZoneName(),
                                     EscapeHTML( UnescapeString( originalNetname ) ),
                                     EscapeHTML( UnescapeString( updatedNetname ) ) );
                     }
@@ -2103,7 +1999,7 @@ bool BOARD_NETLIST_UPDATER::updateCopperZoneNets( NETLIST& aNetlist )
                     NETINFO_ITEM* netinfo = m_board->FindNet( updatedNetname );
 
                     if( !netinfo )
-                        netinfo = m_addedNets[ updatedNetname ];
+                        netinfo = m_addedNets[updatedNetname];
 
                     if( netinfo )
                     {
@@ -2134,13 +2030,12 @@ bool BOARD_NETLIST_UPDATER::updateCopperZoneNets( NETLIST& aNetlist )
             {
                 if( !zone->GetZoneName().IsEmpty() )
                 {
-                    msg.Printf( _( "Copper zone '%s' has no pads connected." ),
-                                EscapeHTML( zone->GetZoneName() ) );
+                    msg.Printf( _( "Copper zone '%s' has no pads connected." ), EscapeHTML( zone->GetZoneName() ) );
                 }
                 else
                 {
                     wxString layerNames = zone->LayerMaskDescribe();
-                    VECTOR2I         pt = zone->GetPosition();
+                    VECTOR2I pt = zone->GetPosition();
 
                     if( m_settings )
                     {
@@ -2154,13 +2049,9 @@ bool BOARD_NETLIST_UPDATER::updateCopperZoneNets( NETLIST& aNetlist )
                     msg.Printf( _( "Copper zone on %s at (%s, %s) has no pads connected to net \"%s\"." ),
                                 EscapeHTML( layerNames ),
                                 m_frame ? m_frame->MessageTextFromValue( pt.x )
-                                        : EDA_UNIT_UTILS::UI::MessageTextFromValue( pcbIUScale,
-                                                                                    EDA_UNITS::MM,
-                                                                                    pt.x ),
+                                        : EDA_UNIT_UTILS::UI::MessageTextFromValue( pcbIUScale, EDA_UNITS::MM, pt.x ),
                                 m_frame ? m_frame->MessageTextFromValue( pt.y )
-                                        : EDA_UNIT_UTILS::UI::MessageTextFromValue( pcbIUScale,
-                                                                                    EDA_UNITS::MM,
-                                                                                    pt.y ),
+                                        : EDA_UNIT_UTILS::UI::MessageTextFromValue( pcbIUScale, EDA_UNITS::MM, pt.y ),
                                 zone->GetNetname() );
                 }
 
@@ -2216,14 +2107,12 @@ bool BOARD_NETLIST_UPDATER::updateGroups( NETLIST& aNetlist )
         {
             if( m_isDryRun )
             {
-                msg.Printf( _( "Change group name from '%s' to '%s'." ),
-                            EscapeHTML( pcbGroup->GetName() ),
+                msg.Printf( _( "Change group name from '%s' to '%s'." ), EscapeHTML( pcbGroup->GetName() ),
                             EscapeHTML( netlistGroup->name ) );
             }
             else
             {
-                msg.Printf( _( "Changed group name from '%s' to '%s'." ),
-                            EscapeHTML( pcbGroup->GetName() ),
+                msg.Printf( _( "Changed group name from '%s' to '%s'." ), EscapeHTML( pcbGroup->GetName() ),
                             EscapeHTML( netlistGroup->name ) );
                 m_commit.Modify( pcbGroup->AsEdaItem(), nullptr, RECURSE_MODE::NO_RECURSE );
                 pcbGroup->SetName( netlistGroup->name );
@@ -2328,8 +2217,7 @@ bool BOARD_NETLIST_UPDATER::updateGroups( NETLIST& aNetlist )
 }
 
 
-bool BOARD_NETLIST_UPDATER::testConnectivity( NETLIST& aNetlist,
-                                              std::map<COMPONENT*, FOOTPRINT*>& aFootprintMap )
+bool BOARD_NETLIST_UPDATER::testConnectivity( NETLIST& aNetlist, std::map<COMPONENT*, FOOTPRINT*>& aFootprintMap )
 {
     // Verify that board contains all pads in netlist: if it doesn't then footprints are
     // wrong or missing.
@@ -2342,7 +2230,7 @@ bool BOARD_NETLIST_UPDATER::testConnectivity( NETLIST& aNetlist,
         COMPONENT* component = aNetlist.GetComponent( i );
         FOOTPRINT* footprint = aFootprintMap[component];
 
-        if( !footprint )    // It can be missing in partial designs
+        if( !footprint ) // It can be missing in partial designs
             continue;
 
         // Explore all pins/pads in component
@@ -2355,17 +2243,14 @@ bool BOARD_NETLIST_UPDATER::testConnectivity( NETLIST& aNetlist,
                 // bad symbol, report error
                 msg.Printf( _( "Symbol %s has pins with no number.  These pins can not be matched "
                                "to pads in %s." ),
-                            component->GetReference(),
-                            EscapeHTML( footprint->GetFPID().Format().wx_str() ) );
+                            component->GetReference(), EscapeHTML( footprint->GetFPID().Format().wx_str() ) );
                 m_reporter->Report( msg, RPT_SEVERITY_ERROR );
                 ++m_errorCount;
             }
             else if( !footprint->FindPadByNumber( padNumber ) )
             {
                 // not found: bad footprint, report error
-                msg.Printf( _( "%s pad %s not found in %s." ),
-                            component->GetReference(),
-                            EscapeHTML( padNumber ),
+                msg.Printf( _( "%s pad %s not found in %s." ), component->GetReference(), EscapeHTML( padNumber ),
                             EscapeHTML( footprint->GetFPID().Format().wx_str() ) );
                 m_reporter->Report( msg, RPT_SEVERITY_ERROR );
                 ++m_errorCount;
@@ -2379,10 +2264,10 @@ bool BOARD_NETLIST_UPDATER::testConnectivity( NETLIST& aNetlist,
 
 bool BOARD_NETLIST_UPDATER::UpdateNetlist( NETLIST& aNetlist )
 {
-    FOOTPRINT* lastPreexistingFootprint = nullptr;
-    COMPONENT* component = nullptr;
-    wxString   msg;
-    std::unordered_set<wxString> sheetPaths;
+    FOOTPRINT*                     lastPreexistingFootprint = nullptr;
+    COMPONENT*                     component = nullptr;
+    wxString                       msg;
+    std::unordered_set<wxString>   sheetPaths;
     std::unordered_set<FOOTPRINT*> usedFootprints;
 
     m_errorCount = 0;
@@ -2426,8 +2311,7 @@ bool BOARD_NETLIST_UPDATER::UpdateNetlist( NETLIST& aNetlist )
         if( component->GetProperties().count( wxT( "exclude_from_board" ) ) )
             continue;
 
-        msg.Printf( _( "Processing symbol '%s:%s'." ),
-                    component->GetReference(),
+        msg.Printf( _( "Processing symbol '%s:%s'." ), component->GetReference(),
                     EscapeHTML( component->GetFPID().Format().wx_str() ) );
         m_reporter->Report( msg, RPT_SEVERITY_INFO );
 
@@ -2439,8 +2323,7 @@ bool BOARD_NETLIST_UPDATER::UpdateNetlist( NETLIST& aNetlist )
             msg.Printf( _( "Warning: %s footprint '%s' is missing a library name. "
                            "Use the full 'Library:Footprint' format to avoid repeated update "
                            "notifications." ),
-                        component->GetReference(),
-                        EscapeHTML( baseFpid.Format().wx_str() ) );
+                        component->GetReference(), EscapeHTML( baseFpid.Format().wx_str() ) );
             m_reporter->Report( msg, RPT_SEVERITY_WARNING );
             ++m_warningCount;
         }
@@ -2493,20 +2376,19 @@ bool BOARD_NETLIST_UPDATER::UpdateNetlist( NETLIST& aNetlist )
             }
         }
 
-        std::vector<LIB_ID> expectedFpids;
+        std::vector<LIB_ID>          expectedFpids;
         std::unordered_set<wxString> expectedFpidKeys;
 
-        auto addExpectedFpid =
-                [&]( const LIB_ID& aFpid )
-                {
-                    if( aFpid.empty() )
-                        return;
+        auto addExpectedFpid = [&]( const LIB_ID& aFpid )
+        {
+            if( aFpid.empty() )
+                return;
 
-                    wxString key = aFpid.Format();
+            wxString key = aFpid.Format();
 
-                    if( expectedFpidKeys.insert( key ).second )
-                        expectedFpids.push_back( aFpid );
-                };
+            if( expectedFpidKeys.insert( key ).second )
+                expectedFpids.push_back( aFpid );
+        };
 
         addExpectedFpid( baseFpid );
 
@@ -2523,10 +2405,8 @@ bool BOARD_NETLIST_UPDATER::UpdateNetlist( NETLIST& aNetlist )
 
             if( parsedId.Parse( fieldIt->second, true ) >= 0 )
             {
-                msg.Printf( _( "Invalid footprint ID '%s' for variant '%s' on %s." ),
-                            EscapeHTML( fieldIt->second ),
-                            variantName,
-                            component->GetReference() );
+                msg.Printf( _( "Invalid footprint ID '%s' for variant '%s' on %s." ), EscapeHTML( fieldIt->second ),
+                            variantName, component->GetReference() );
                 m_reporter->Report( msg, RPT_SEVERITY_ERROR );
                 ++m_errorCount;
                 continue;
@@ -2535,38 +2415,36 @@ bool BOARD_NETLIST_UPDATER::UpdateNetlist( NETLIST& aNetlist )
             addExpectedFpid( parsedId );
         }
 
-        auto isExpectedFpid =
-                [&]( const LIB_ID& aFpid ) -> bool
-                {
-                    if( aFpid.empty() )
-                        return false;
+        auto isExpectedFpid = [&]( const LIB_ID& aFpid ) -> bool
+        {
+            if( aFpid.empty() )
+                return false;
 
-                    if( expectedFpidKeys.count( aFpid.Format() ) > 0 )
-                        return true;
+            if( expectedFpidKeys.count( aFpid.Format() ) > 0 )
+                return true;
 
-                    for( const LIB_ID& expected : expectedFpids )
-                    {
-                        if( fpidsEquivalent( aFpid, expected ) )
-                            return true;
-                    }
+            for( const LIB_ID& expected : expectedFpids )
+            {
+                if( fpidsEquivalent( aFpid, expected ) )
+                    return true;
+            }
 
-                    return false;
-                };
+            return false;
+        };
 
-        auto takeMatchingFootprint =
-                [&]( const LIB_ID& aFpid ) -> FOOTPRINT*
-                {
-                    for( FOOTPRINT* footprint : matchingFootprints )
-                    {
-                        if( usedFootprints.count( footprint ) )
-                            continue;
+        auto takeMatchingFootprint = [&]( const LIB_ID& aFpid ) -> FOOTPRINT*
+        {
+            for( FOOTPRINT* footprint : matchingFootprints )
+            {
+                if( usedFootprints.count( footprint ) )
+                    continue;
 
-                        if( fpidsEquivalent( footprint->GetFPID(), aFpid ) )
-                            return footprint;
-                    }
+                if( fpidsEquivalent( footprint->GetFPID(), aFpid ) )
+                    return footprint;
+            }
 
-                    return nullptr;
-                };
+            return nullptr;
+        };
 
         std::vector<FOOTPRINT*> componentFootprints;
         componentFootprints.reserve( expectedFpids.size() );
@@ -2626,7 +2504,7 @@ bool BOARD_NETLIST_UPDATER::UpdateNetlist( NETLIST& aNetlist )
         {
             componentFootprints.push_back( baseFootprint );
             usedFootprints.insert( baseFootprint );
-            footprintMap[ component ] = baseFootprint;
+            footprintMap[component] = baseFootprint;
         }
 
         for( const LIB_ID& fpid : expectedFpids )
@@ -2746,14 +2624,12 @@ bool BOARD_NETLIST_UPDATER::UpdateNetlist( NETLIST& aNetlist )
         {
             if( m_isDryRun )
             {
-                msg.Printf( _( "Remove unused footprint %s." ),
-                            footprint->GetReference() );
+                msg.Printf( _( "Remove unused footprint %s." ), footprint->GetReference() );
             }
             else
             {
                 m_commit.Remove( footprint );
-                msg.Printf( _( "Removed unused footprint %s." ),
-                            footprint->GetReference() );
+                msg.Printf( _( "Removed unused footprint %s." ), footprint->GetReference() );
             }
 
             m_reporter->Report( msg, RPT_SEVERITY_ACTION );
@@ -2800,17 +2676,16 @@ bool BOARD_NETLIST_UPDATER::UpdateNetlist( NETLIST& aNetlist )
         {
             m_reporter->Report( _( "Updating design variants..." ), RPT_SEVERITY_INFO );
 
-            auto findBoardVariantName =
-                    [&]( const wxString& aVariantName ) -> wxString
-                    {
-                        for( const wxString& name : m_board->GetVariantNames() )
-                        {
-                            if( name.CmpNoCase( aVariantName ) == 0 )
-                                return name;
-                        }
+            auto findBoardVariantName = [&]( const wxString& aVariantName ) -> wxString
+            {
+                for( const wxString& name : m_board->GetVariantNames() )
+                {
+                    if( name.CmpNoCase( aVariantName ) == 0 )
+                        return name;
+                }
 
-                        return wxEmptyString;
-                    };
+                return wxEmptyString;
+            };
 
             std::vector<wxString> updatedVariantNames;
             updatedVariantNames.reserve( netlistVariants.size() );
@@ -2882,7 +2757,7 @@ bool BOARD_NETLIST_UPDATER::UpdateNetlist( NETLIST& aNetlist )
         // * it creates crashes when calculating dynamic ratsnests if auto refill is enabled.
         // (the auto refills rebuild the connectivity with incomplete data)
         // * it is useless because zones will be refilled after placing new footprints
-        m_commit.Push( _( "Update Netlist" ), m_newFootprintsCount ? ZONE_FILL_OP  : 0 );
+        m_commit.Push( _( "Update Netlist" ), m_newFootprintsCount ? ZONE_FILL_OP : 0 );
 
         m_board->GetConnectivity()->RefreshNetcodeMap( m_board );
 
@@ -2930,8 +2805,8 @@ bool BOARD_NETLIST_UPDATER::UpdateNetlist( NETLIST& aNetlist )
                 while( ( candidate = fp->FindPadByNumber( pin, candidate ) ) )
                 {
                     VECTOR2I pos = candidate->GetPosition();
-                    int dist = std::min( { pos.x - bbox.GetLeft(), bbox.GetRight() - pos.x,
-                                           pos.y - bbox.GetTop(), bbox.GetBottom() - pos.y } );
+                    int      dist = std::min( { pos.x - bbox.GetLeft(), bbox.GetRight() - pos.x, pos.y - bbox.GetTop(),
+                                                bbox.GetBottom() - pos.y } );
 
                     if( !best || dist < bestDist || ( dist == bestDist && candidate->m_Uuid < best->m_Uuid ) )
                     {

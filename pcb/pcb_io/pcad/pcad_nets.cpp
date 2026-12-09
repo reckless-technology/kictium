@@ -27,7 +27,8 @@
 
 #include <wx/string.h>
 
-namespace PCAD2KICAD {
+namespace PCAD2KICAD
+{
 
 wxString ConvertNetName( const wxString& aName )
 {
@@ -59,8 +60,8 @@ wxString ConvertNetName( const wxString& aName )
 
 PCAD_NET_NODE::PCAD_NET_NODE()
 {
-    m_CompRef   = wxEmptyString;
-    m_PinRef    = wxEmptyString;
+    m_CompRef = wxEmptyString;
+    m_PinRef = wxEmptyString;
 }
 
 
@@ -69,7 +70,8 @@ PCAD_NET_NODE::~PCAD_NET_NODE()
 }
 
 
-PCAD_NET::PCAD_NET( int aNetCode ) : m_NetCode( aNetCode )
+PCAD_NET::PCAD_NET( int aNetCode ) :
+        m_NetCode( aNetCode )
 {
     m_Name = wxEmptyString;
 }
@@ -88,9 +90,9 @@ PCAD_NET::~PCAD_NET()
 
 void PCAD_NET::Parse( XNODE* aNode )
 {
-    wxString        propValue, s1, s2;
-    PCAD_NET_NODE*   netNode;
-    XNODE*          lNode;
+    wxString       propValue, s1, s2;
+    PCAD_NET_NODE* netNode;
+    XNODE*         lNode;
 
     aNode->GetAttribute( wxT( "Name" ), &propValue );
     propValue.Trim( false );
@@ -107,8 +109,8 @@ void PCAD_NET::Parse( XNODE* aNode )
 
         while( s2.Len() > 0 && s2[0] != wxT( ' ' ) )
         {
-            s1  = s1 + s2[0];
-            s2  = s2.Mid( 1 );
+            s1 = s1 + s2[0];
+            s2 = s2.Mid( 1 );
         }
 
         netNode = new PCAD_NET_NODE;

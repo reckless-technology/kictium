@@ -49,39 +49,40 @@ BOOST_AUTO_TEST_SUITE( PDFUnicodePlot )
 // every style's ToUnicode CMap contains expected codepoints (Cyrillic 041F, Japanese 65E5, Chinese 672C).
 BOOST_AUTO_TEST_CASE( PlotMultilingualAllStylesMappings )
 {
-    const std::string sampleUtf8 = "ABCDEF Привет 日本語 漢字";
-    wxString sample = wxString::FromUTF8( sampleUtf8.c_str() );
+    const std::string        sampleUtf8 = "ABCDEF Привет 日本語 漢字";
+    wxString                 sample = wxString::FromUTF8( sampleUtf8.c_str() );
     KI_TEST::SCOPED_TEMP_DIR tempDir( "kicad_pdf_unicode_allstyles" );
     const wxString           pdfPath = tempDir.CreateChildFileStr( "output.pdf" );
 
-    PDF_PLOTTER plotter;
+    PDF_PLOTTER            plotter;
     SIMPLE_RENDER_SETTINGS renderSettings;
 
     plotter.SetRenderSettings( &renderSettings );
     BOOST_REQUIRE( plotter.OpenFile( pdfPath ) );
-    plotter.SetViewport( VECTOR2I(0,0), 1.0, 1.0, false );
-    BOOST_REQUIRE( plotter.StartPlot( wxT("1"), wxT("TestPage") ) );
+    plotter.SetViewport( VECTOR2I( 0, 0 ), 1.0, 1.0, false );
+    BOOST_REQUIRE( plotter.StartPlot( wxT( "1" ), wxT( "TestPage" ) ) );
 
     auto emitStyle = [&]( bool bold, bool italic, int yoff )
     {
         TEXT_ATTRIBUTES attrs = BuildTextAttributes( 3000, 300, bold, italic );
-        auto strokeFont = LoadStrokeFontUnique();
-        KIFONT::METRICS      metrics;
+        auto            strokeFont = LoadStrokeFontUnique();
+        KIFONT::METRICS metrics;
 
-        plotter.PlotText( VECTOR2I( 50000, 60000 - yoff ), COLOR4D( 0, 0, 0, 1 ), sample, attrs,
-                          strokeFont.get(), metrics );
+        plotter.PlotText( VECTOR2I( 50000, 60000 - yoff ), COLOR4D( 0, 0, 0, 1 ), sample, attrs, strokeFont.get(),
+                          metrics );
     };
 
-    emitStyle( false, false, 0 );      // normal
-    emitStyle( true,  false, 8000 );   // bold
-    emitStyle( false, true,  16000 );  // italic
-    emitStyle( true,  true,  24000 );  // bold-italic
+    emitStyle( false, false, 0 );    // normal
+    emitStyle( true, false, 8000 );  // bold
+    emitStyle( false, true, 16000 ); // italic
+    emitStyle( true, true, 24000 );  // bold-italic
 
     plotter.EndPlot();
 
     // Read entire PDF (may have compression). We'll search each Type3 font object's preceding
     // name to separate CMaps logically.
-    std::string buffer; BOOST_REQUIRE( ReadPdfWithDecompressedStreams( pdfPath, buffer ) );
+    std::string buffer;
+    BOOST_REQUIRE( ReadPdfWithDecompressedStreams( pdfPath, buffer ) );
     BOOST_CHECK( buffer.rfind( "%PDF", 0 ) == 0 );
 
     // Count how many distinct KiCadStrokeCMap names present; expect at least 4 (one per style).
@@ -89,7 +90,8 @@ BOOST_AUTO_TEST_CASE( PlotMultilingualAllStylesMappings )
 
     BOOST_CHECK_MESSAGE( cmapCount >= 4, "Expected at least 4 CMaps (got " << cmapCount << ")" );
 
-    auto requireAll = [&]( const char* codeHex, const char* label ) {
+    auto requireAll = [&]( const char* codeHex, const char* label )
+    {
         int occurrences = CountOccurrences( buffer, codeHex );
         BOOST_CHECK_MESSAGE( occurrences >= 4, "Codepoint " << label << " (" << codeHex
                                                             << ") expected in all 4 styles; found " << occurrences );
@@ -104,7 +106,7 @@ BOOST_AUTO_TEST_CASE( PlotMultilingualText )
 {
     // UTF-8 sample with Latin, Cyrillic, Japanese, Chinese (shared Han) characters.
     const std::string sampleUtf8 = "ABCDEF Привет 日本語 漢字";
-    wxString sample = wxString::FromUTF8( sampleUtf8.c_str() );
+    wxString          sample = wxString::FromUTF8( sampleUtf8.c_str() );
 
     KI_TEST::SCOPED_TEMP_DIR tempDir( "kicad_pdf_unicode" );
     const wxString           pdfPath = tempDir.CreateChildFileStr( "output.pdf" );
@@ -116,31 +118,36 @@ BOOST_AUTO_TEST_CASE( PlotMultilingualText )
     // Do not force debug writer; allow normal compression so page content is valid.
     // The plotter expects non-null render settings for default pen width and font queries.
     // Provide a minimal concrete RENDER_SETTINGS implementation for the plotter.
-    SIMPLE_RENDER_SETTINGS renderSettings; plotter.SetRenderSettings( &renderSettings );
+    SIMPLE_RENDER_SETTINGS renderSettings;
+    plotter.SetRenderSettings( &renderSettings );
 
     // Minimal viewport and plot setup. Use 1 IU per decimil so internal coordinates are small
     // and resulting translation keeps text inside the page for rasterization.
     BOOST_REQUIRE( plotter.OpenFile( pdfPath ) );
-    plotter.SetViewport( VECTOR2I(0,0), 1.0, 1.0, false );
+    plotter.SetViewport( VECTOR2I( 0, 0 ), 1.0, 1.0, false );
     // StartPlot opens first page stream internally; use simple page number
-    BOOST_REQUIRE( plotter.StartPlot( wxT("1"), wxT("TestPage") ) );
+    BOOST_REQUIRE( plotter.StartPlot( wxT( "1" ), wxT( "TestPage" ) ) );
 
     TEXT_ATTRIBUTES attrs = BuildTextAttributes( 3000, 300, false, false );
-    auto strokeFont = LoadStrokeFontUnique();
+    auto            strokeFont = LoadStrokeFontUnique();
     KIFONT::METRICS metrics; // not used for stroke fallback
 
     // Plot near lower-left inside the page.
     // Place text near the top of the page in internal units so after the 0.0072 scale it
     // appears well within the MediaBox. Empirically m_paperSize.y ~ 116k internal units.
-    plotter.PlotText( VECTOR2I( 50000, 60000 ), COLOR4D( 0.0, 0.0, 0.0, 1.0 ), sample, attrs,
-                      strokeFont.get(), metrics );
+    plotter.PlotText( VECTOR2I( 50000, 60000 ), COLOR4D( 0.0, 0.0, 0.0, 1.0 ), sample, attrs, strokeFont.get(),
+                      metrics );
 
     plotter.EndPlot();
 
     // Read file back and check for expected UTF-16 hex encodings for some code points
     // We expect CMap to contain mappings. E.g. '041F' (Cyrillic capital Pe), '65E5'(日), '672C'(本).
-    std::string buffer2; BOOST_REQUIRE( ReadPdfWithDecompressedStreams( pdfPath, buffer2 ) );
-    auto contains = [&]( const char* needle ) { return PdfContains( buffer2, needle ); };
+    std::string buffer2;
+    BOOST_REQUIRE( ReadPdfWithDecompressedStreams( pdfPath, buffer2 ) );
+    auto contains = [&]( const char* needle )
+    {
+        return PdfContains( buffer2, needle );
+    };
 
     BOOST_CHECK_MESSAGE( contains( "041F" ), "Missing Cyrillic glyph mapping (041F)" );
     BOOST_CHECK_MESSAGE( contains( "0420" ) || contains( "0440" ), "Missing Cyrillic glyph mapping (0420/0440)" );
@@ -156,8 +163,7 @@ BOOST_AUTO_TEST_CASE( PlotMultilingualText )
         if( RasterizePdfCountDark( pdfPath, 72, 240, darkPixels ) )
         {
             BOOST_CHECK_MESSAGE( darkPixels > 200,
-                                 "Rasterized PDF appears blank or too sparse (" << darkPixels
-                                 << " dark pixels)" );
+                                 "Rasterized PDF appears blank or too sparse (" << darkPixels << " dark pixels)" );
         }
         else
         {
@@ -169,63 +175,71 @@ BOOST_AUTO_TEST_CASE( PlotMultilingualText )
 BOOST_AUTO_TEST_CASE( PlotMultilingualTextBold )
 {
     const std::string sampleUtf8 = "ABCDEF Привет 日本語 漢字";
-    wxString sample = wxString::FromUTF8( sampleUtf8.c_str() );
+    wxString          sample = wxString::FromUTF8( sampleUtf8.c_str() );
 
     KI_TEST::SCOPED_TEMP_DIR tempDir( "kicad_pdf_unicode_bold" );
     const wxString           pdfPath = tempDir.CreateChildFileStr( "output.pdf" );
 
-    PDF_PLOTTER plotter;
+    PDF_PLOTTER            plotter;
     SIMPLE_RENDER_SETTINGS renderSettings;
     plotter.SetRenderSettings( &renderSettings );
     BOOST_REQUIRE( plotter.OpenFile( pdfPath ) );
-    plotter.SetViewport( VECTOR2I(0,0), 1.0, 1.0, false );
-    BOOST_REQUIRE( plotter.StartPlot( wxT("1"), wxT("TestPage") ) );
+    plotter.SetViewport( VECTOR2I( 0, 0 ), 1.0, 1.0, false );
+    BOOST_REQUIRE( plotter.StartPlot( wxT( "1" ), wxT( "TestPage" ) ) );
 
     TEXT_ATTRIBUTES attrs = BuildTextAttributes( 3000, 300, true, false );
-    auto strokeFont = LoadStrokeFontUnique();
+    auto            strokeFont = LoadStrokeFontUnique();
     KIFONT::METRICS metrics;
-    plotter.PlotText( VECTOR2I( 50000, 60000 ), COLOR4D( 0.0, 0.0, 0.0, 1.0 ), sample, attrs,
-                      strokeFont.get(), metrics );
+    plotter.PlotText( VECTOR2I( 50000, 60000 ), COLOR4D( 0.0, 0.0, 0.0, 1.0 ), sample, attrs, strokeFont.get(),
+                      metrics );
     plotter.EndPlot();
-    std::string buffer3; BOOST_REQUIRE( ReadPdfWithDecompressedStreams( pdfPath, buffer3 ) );
-    auto contains = [&]( const char* needle ) { return PdfContains( buffer3, needle ); };
+    std::string buffer3;
+    BOOST_REQUIRE( ReadPdfWithDecompressedStreams( pdfPath, buffer3 ) );
+    auto contains = [&]( const char* needle )
+    {
+        return PdfContains( buffer3, needle );
+    };
     BOOST_CHECK_MESSAGE( contains( "041F" ), "Missing Cyrillic glyph mapping (bold 041F)" );
     BOOST_CHECK_MESSAGE( contains( "65E5" ), "Missing Japanese glyph mapping (bold 65E5)" );
 }
 
 BOOST_AUTO_TEST_CASE( PlotMultilingualTextItalic )
 {
-    const std::string sampleUtf8 = "ABCDEF Привет 日本語 漢字";
-    wxString sample = wxString::FromUTF8( sampleUtf8.c_str() );
+    const std::string        sampleUtf8 = "ABCDEF Привет 日本語 漢字";
+    wxString                 sample = wxString::FromUTF8( sampleUtf8.c_str() );
     KI_TEST::SCOPED_TEMP_DIR tempDir( "kicad_pdf_unicode_italic" );
     const wxString           pdfPath = tempDir.CreateChildFileStr( "output.pdf" );
-    PDF_PLOTTER plotter;
-    SIMPLE_RENDER_SETTINGS renderSettings;
+    PDF_PLOTTER              plotter;
+    SIMPLE_RENDER_SETTINGS   renderSettings;
 
     plotter.SetRenderSettings( &renderSettings );
     BOOST_REQUIRE( plotter.OpenFile( pdfPath ) );
-    plotter.SetViewport( VECTOR2I(0,0), 1.0, 1.0, false );
+    plotter.SetViewport( VECTOR2I( 0, 0 ), 1.0, 1.0, false );
     BOOST_REQUIRE( plotter.StartPlot( wxT( "1" ), wxT( "TestPage" ) ) );
     TEXT_ATTRIBUTES attrs = BuildTextAttributes( 3000, 300, false, true );
-    auto strokeFont = LoadStrokeFontUnique();
-    KIFONT::METRICS      metrics;
+    auto            strokeFont = LoadStrokeFontUnique();
+    KIFONT::METRICS metrics;
     plotter.PlotText( VECTOR2I( 50000, 60000 ), COLOR4D( 0, 0, 0, 1 ), sample, attrs, strokeFont.get(), metrics );
     plotter.EndPlot();
 
-    std::string buffer4; BOOST_REQUIRE( ReadPdfWithDecompressedStreams( pdfPath, buffer4 ) );
-    auto contains = [&]( const char* n ) { return PdfContains( buffer4, n ); };
+    std::string buffer4;
+    BOOST_REQUIRE( ReadPdfWithDecompressedStreams( pdfPath, buffer4 ) );
+    auto contains = [&]( const char* n )
+    {
+        return PdfContains( buffer4, n );
+    };
     BOOST_CHECK_MESSAGE( contains( "041F" ), "Missing Cyrillic glyph mapping (italic 041F)" );
     BOOST_CHECK_MESSAGE( contains( "65E5" ), "Missing Japanese glyph mapping (italic 65E5)" );
 }
 
 BOOST_AUTO_TEST_CASE( PlotMultilingualTextBoldItalic )
 {
-    const std::string sampleUtf8 = "ABCDEF Привет 日本語 漢字";
-    wxString          sample = wxString::FromUTF8( sampleUtf8.c_str() );
+    const std::string        sampleUtf8 = "ABCDEF Привет 日本語 漢字";
+    wxString                 sample = wxString::FromUTF8( sampleUtf8.c_str() );
     KI_TEST::SCOPED_TEMP_DIR tempDir( "kicad_pdf_unicode_bolditalic" );
     const wxString           pdfPath = tempDir.CreateChildFileStr( "output.pdf" );
-    PDF_PLOTTER       plotter;
-    SIMPLE_RENDER_SETTINGS renderSettings;
+    PDF_PLOTTER              plotter;
+    SIMPLE_RENDER_SETTINGS   renderSettings;
 
     plotter.SetRenderSettings( &renderSettings );
     BOOST_REQUIRE( plotter.OpenFile( pdfPath ) );
@@ -234,14 +248,18 @@ BOOST_AUTO_TEST_CASE( PlotMultilingualTextBoldItalic )
     BOOST_REQUIRE( plotter.StartPlot( wxT( "1" ), wxT( "TestPage" ) ) );
 
     TEXT_ATTRIBUTES attrs = BuildTextAttributes( 3000, 300, true, true );
-    auto strokeFont = LoadStrokeFontUnique();
-    KIFONT::METRICS      metrics;
+    auto            strokeFont = LoadStrokeFontUnique();
+    KIFONT::METRICS metrics;
 
     plotter.PlotText( VECTOR2I( 50000, 60000 ), COLOR4D( 0, 0, 0, 1 ), sample, attrs, strokeFont.get(), metrics );
     plotter.EndPlot();
 
-    std::string buffer5; BOOST_REQUIRE( ReadPdfWithDecompressedStreams( pdfPath, buffer5 ) );
-    auto contains = [&]( const char* n ) { return PdfContains( buffer5, n ); };
+    std::string buffer5;
+    BOOST_REQUIRE( ReadPdfWithDecompressedStreams( pdfPath, buffer5 ) );
+    auto contains = [&]( const char* n )
+    {
+        return PdfContains( buffer5, n );
+    };
     BOOST_CHECK_MESSAGE( contains( "041F" ), "Missing Cyrillic glyph mapping (bold-italic 041F)" );
     BOOST_CHECK_MESSAGE( contains( "65E5" ), "Missing Japanese glyph mapping (bold-italic 65E5)" );
 }
@@ -250,12 +268,12 @@ BOOST_AUTO_TEST_CASE( PlotMultilingualTextBoldItalic )
 // clip the rendered glyphs.  Regression test for gitlab.com/kicad/code/kicad/-/issues/23621.
 BOOST_AUTO_TEST_CASE( GlyphBBoxIncludesOffsetAndStrokeWidth )
 {
-    const std::string sampleUtf8 = "MW";
-    wxString sample = wxString::FromUTF8( sampleUtf8.c_str() );
+    const std::string        sampleUtf8 = "MW";
+    wxString                 sample = wxString::FromUTF8( sampleUtf8.c_str() );
     KI_TEST::SCOPED_TEMP_DIR tempDir( "kicad_pdf_bbox_check" );
     const wxString           pdfPath = tempDir.CreateChildFileStr( "output.pdf" );
 
-    PDF_PLOTTER plotter;
+    PDF_PLOTTER            plotter;
     SIMPLE_RENDER_SETTINGS renderSettings;
 
     plotter.SetRenderSettings( &renderSettings );
@@ -264,11 +282,10 @@ BOOST_AUTO_TEST_CASE( GlyphBBoxIncludesOffsetAndStrokeWidth )
     BOOST_REQUIRE( plotter.StartPlot( wxT( "1" ), wxT( "BBoxTest" ) ) );
 
     TEXT_ATTRIBUTES attrs = BuildTextAttributes( 3000, 300, false, false );
-    auto strokeFont = LoadStrokeFontUnique();
+    auto            strokeFont = LoadStrokeFontUnique();
     KIFONT::METRICS metrics;
 
-    plotter.PlotText( VECTOR2I( 50000, 60000 ), COLOR4D( 0, 0, 0, 1 ), sample, attrs,
-                      strokeFont.get(), metrics );
+    plotter.PlotText( VECTOR2I( 50000, 60000 ), COLOR4D( 0, 0, 0, 1 ), sample, attrs, strokeFont.get(), metrics );
     plotter.EndPlot();
 
     std::string buffer;
@@ -284,7 +301,7 @@ BOOST_AUTO_TEST_CASE( GlyphBBoxIncludesOffsetAndStrokeWidth )
 
     // Find all d1 operators (skip .notdef which has all-zero bbox)
     std::string::size_type pos = 0;
-    int checkedGlyphs = 0;
+    int                    checkedGlyphs = 0;
 
     while( ( pos = buffer.find( " d1 ", pos ) ) != std::string::npos )
     {
@@ -300,8 +317,7 @@ BOOST_AUTO_TEST_CASE( GlyphBBoxIncludesOffsetAndStrokeWidth )
 
         double width, wy, minX, minY, maxX, maxY;
 
-        if( sscanf( d1Line.c_str(), "%lf %lf %lf %lf %lf %lf", &width, &wy, &minX, &minY,
-                     &maxX, &maxY ) == 6 )
+        if( sscanf( d1Line.c_str(), "%lf %lf %lf %lf %lf %lf", &width, &wy, &minX, &minY, &maxX, &maxY ) == 6 )
         {
             // Skip .notdef (all zeros)
             if( width == 0.0 && maxX == 0.0 )
@@ -314,13 +330,11 @@ BOOST_AUTO_TEST_CASE( GlyphBBoxIncludesOffsetAndStrokeWidth )
             // With default offset 0.1 and stroke width 300 at size 3000, minX should be around
             // 0.1*1000 - 0.1*1000/2 = 100 - 50 = 50, not 0.
             BOOST_CHECK_MESSAGE( minX < -expectedHalfStroke + 1.0 || minX > 0.1,
-                                 "Glyph bbox minX (" << minX
-                                 << ") suggests X offset or stroke padding is missing" );
+                                 "Glyph bbox minX (" << minX << ") suggests X offset or stroke padding is missing" );
 
             // maxX must exceed the advance width to account for offset + stroke padding
-            BOOST_CHECK_MESSAGE( maxX > width,
-                                 "Glyph bbox maxX (" << maxX << ") must exceed advance width ("
-                                 << width << ") to prevent clipping" );
+            BOOST_CHECK_MESSAGE( maxX > width, "Glyph bbox maxX (" << maxX << ") must exceed advance width (" << width
+                                                                   << ") to prevent clipping" );
 
             checkedGlyphs++;
         }
@@ -328,8 +342,7 @@ BOOST_AUTO_TEST_CASE( GlyphBBoxIncludesOffsetAndStrokeWidth )
         pos += 4;
     }
 
-    BOOST_CHECK_MESSAGE( checkedGlyphs >= 2,
-                         "Expected at least 2 non-notdef glyphs, found " << checkedGlyphs );
+    BOOST_CHECK_MESSAGE( checkedGlyphs >= 2, "Expected at least 2 non-notdef glyphs, found " << checkedGlyphs );
 }
 
 // Test Y offset bounding box fix: ensure characters are not clipped when Y offset is applied
@@ -337,15 +350,15 @@ BOOST_AUTO_TEST_CASE( PlotMultilingualTextWithYOffset )
 {
     // Temporarily modify the Y offset configuration
     ADVANCED_CFG& cfg = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() );
-    double originalOffset = cfg.m_PDFStrokeFontYOffset;
-    cfg.m_PDFStrokeFontYOffset = 0.2;  // 20% of EM unit offset upward
+    double        originalOffset = cfg.m_PDFStrokeFontYOffset;
+    cfg.m_PDFStrokeFontYOffset = 0.2; // 20% of EM unit offset upward
 
-    const std::string sampleUtf8 = "Yg Test ñ";  // characters with ascenders and descenders
-    wxString sample = wxString::FromUTF8( sampleUtf8.c_str() );
+    const std::string        sampleUtf8 = "Yg Test ñ"; // characters with ascenders and descenders
+    wxString                 sample = wxString::FromUTF8( sampleUtf8.c_str() );
     KI_TEST::SCOPED_TEMP_DIR tempDir( "kicad_pdf_unicode_yoffset" );
     const wxString           pdfPath = tempDir.CreateChildFileStr( "output.pdf" );
 
-    PDF_PLOTTER plotter;
+    PDF_PLOTTER            plotter;
     SIMPLE_RENDER_SETTINGS renderSettings;
 
     plotter.SetRenderSettings( &renderSettings );
@@ -354,17 +367,18 @@ BOOST_AUTO_TEST_CASE( PlotMultilingualTextWithYOffset )
     BOOST_REQUIRE( plotter.StartPlot( wxT( "1" ), wxT( "TestPage" ) ) );
 
     TEXT_ATTRIBUTES attrs = BuildTextAttributes( 4000, 400, false, false );
-    auto strokeFont = LoadStrokeFontUnique();
-    KIFONT::METRICS      metrics;
+    auto            strokeFont = LoadStrokeFontUnique();
+    KIFONT::METRICS metrics;
     plotter.PlotText( VECTOR2I( 50000, 60000 ), COLOR4D( 0, 0, 0, 1 ), sample, attrs, strokeFont.get(), metrics );
     plotter.EndPlot();
-    
+
 
     // Restore original Y offset
     cfg.m_PDFStrokeFontYOffset = originalOffset;
 
     // Basic PDF validation and decompression
-    std::string buffer6; BOOST_REQUIRE( ReadPdfWithDecompressedStreams( pdfPath, buffer6 ) );
+    std::string buffer6;
+    BOOST_REQUIRE( ReadPdfWithDecompressedStreams( pdfPath, buffer6 ) );
     BOOST_CHECK( buffer6.rfind( "%PDF", 0 ) == 0 );
 
     // Check that bounding boxes exist and are reasonable (not clipped)
@@ -388,62 +402,65 @@ BOOST_AUTO_TEST_CASE( PlotOutlineFontEmbedding )
 
     BOOST_REQUIRE( wxFileExists( fontPath ) );
 
-    PDF_PLOTTER plotter;
+    PDF_PLOTTER            plotter;
     SIMPLE_RENDER_SETTINGS renderSettings;
 
     plotter.SetRenderSettings( &renderSettings );
     BOOST_REQUIRE( plotter.OpenFile( pdfPath ) );
-    plotter.SetViewport( VECTOR2I(0,0), 1.0, 1.0, false );
-    BOOST_REQUIRE( plotter.StartPlot( wxT("1"), wxT("OutlineFont") ) );
+    plotter.SetViewport( VECTOR2I( 0, 0 ), 1.0, 1.0, false );
+    BOOST_REQUIRE( plotter.StartPlot( wxT( "1" ), wxT( "OutlineFont" ) ) );
 
     TEXT_ATTRIBUTES attrs = BuildTextAttributes( 4000, 0, false, false );
 
     std::vector<wxString> embeddedFonts;
     embeddedFonts.push_back( fontPath );
 
-    KIFONT::FONT* outlineFont = KIFONT::FONT::GetFont( wxT( "Noto Sans" ), false, false, &embeddedFonts );
+    KIFONT::FONT*   outlineFont = KIFONT::FONT::GetFont( wxT( "Noto Sans" ), false, false, &embeddedFonts );
     KIFONT::METRICS metrics;
 
     wxString sample = wxString::FromUTF8( "Outline café" );
 
-    plotter.PlotText( VECTOR2I( 42000, 52000 ), COLOR4D( 0, 0, 0, 1 ), sample, attrs,
-                      outlineFont, metrics );
+    plotter.PlotText( VECTOR2I( 42000, 52000 ), COLOR4D( 0, 0, 0, 1 ), sample, attrs, outlineFont, metrics );
 
     plotter.EndPlot();
 
     wxFFile file( pdfPath, "rb" );
     BOOST_REQUIRE( file.IsOpened() );
     wxFileOffset len = file.Length();
-    std::string buffer; buffer.resize( (size_t) len ); file.Read( buffer.data(), len );
+    std::string  buffer;
+    buffer.resize( (size_t) len );
+    file.Read( buffer.data(), len );
     BOOST_CHECK( buffer.rfind( "%PDF", 0 ) == 0 );
 
-    auto appendDecompressed = [&]() { std::string tmp; ReadPdfWithDecompressedStreams( pdfPath, tmp ); buffer.swap( tmp ); };
+    auto appendDecompressed = [&]()
+    {
+        std::string tmp;
+        ReadPdfWithDecompressedStreams( pdfPath, tmp );
+        buffer.swap( tmp );
+    };
     appendDecompressed();
 
-    BOOST_CHECK_MESSAGE( buffer.find( "/CIDFontType2" ) != std::string::npos,
-                         "Expected CIDFontType2 descendant font" );
+    BOOST_CHECK_MESSAGE( buffer.find( "/CIDFontType2" ) != std::string::npos, "Expected CIDFontType2 descendant font" );
     BOOST_CHECK_MESSAGE( buffer.find( "/FontFile2" ) != std::string::npos,
                          "Embedded outline font should include FontFile2 stream" );
     BOOST_CHECK_MESSAGE( buffer.find( "AAAAAA+Noto-Sans" ) != std::string::npos,
                          "BaseFont should reference Noto Sans subset" );
     BOOST_CHECK_MESSAGE( buffer.find( "00E9" ) != std::string::npos,
                          "ToUnicode map should include Latin character with accent" );
-    BOOST_CHECK_MESSAGE( buffer.find( "/KiCadOutline" ) != std::string::npos,
-                         "Outline font resource entry missing" );
+    BOOST_CHECK_MESSAGE( buffer.find( "/KiCadOutline" ) != std::string::npos, "Outline font resource entry missing" );
 
     // Optional: rasterize PDF to image (requires poppler 'pdftoppm').
     // We treat absence of the tool as a skipped sub-check rather than a failure.
     {
         KI_TEST::SCOPED_TEMP_DIR rasterDir( "kicad_pdf_raster" );
-        wxString rasterBase = rasterDir.ChildPathStr( "raster" );
-        wxString cmd = wxString::Format( wxT("pdftoppm -r 72 -singlefile -png \"%s\" \"%s\""),
-                                         pdfPath, rasterBase );
+        wxString                 rasterBase = rasterDir.ChildPathStr( "raster" );
+        wxString cmd = wxString::Format( wxT( "pdftoppm -r 72 -singlefile -png \"%s\" \"%s\"" ), pdfPath, rasterBase );
 
         int ret = wxExecute( cmd, wxEXEC_SYNC );
 
         if( ret == 0 )
         {
-            wxString pngPath = rasterBase + wxT(".png");
+            wxString pngPath = rasterBase + wxT( ".png" );
 
             if( wxFileExists( pngPath ) )
             {
@@ -475,8 +492,9 @@ BOOST_AUTO_TEST_CASE( PlotOutlineFontEmbedding )
                 // Demand at least 100 non-white pixels to consider outline font rendered correctly.
                 // This threshold is lower than stroke font since outline fonts may render differently.
                 BOOST_CHECK_MESSAGE( darkPixels > 100,
-                                     "Rasterized PDF appears blank or too sparse (" << darkPixels
-                                     << " dark pixels). Outline font may not be rendering correctly." );
+                                     "Rasterized PDF appears blank or too sparse ("
+                                             << darkPixels
+                                             << " dark pixels). Outline font may not be rendering correctly." );
             }
             else
             {
@@ -500,7 +518,7 @@ static std::vector<double> ExtractStrokeTextOriginsX( const std::string& aBuffer
 
     while( ( pos = aBuffer.find( "cm BT", pos ) ) != std::string::npos )
     {
-        std::string head = aBuffer.substr( 0, pos );
+        std::string         head = aBuffer.substr( 0, pos );
         std::vector<double> nums;
 
         for( size_t end = head.size(); end > 0 && nums.size() < 6; )
@@ -547,7 +565,7 @@ BOOST_AUTO_TEST_CASE( PlotStrokeTextTabStopMatchesFont )
     KI_TEST::SCOPED_TEMP_DIR tempDir( "kicad_pdf_tabs" );
     const wxString           pdfPath = tempDir.CreateChildFileStr( "output.pdf" );
 
-    PDF_PLOTTER plotter;
+    PDF_PLOTTER            plotter;
     SIMPLE_RENDER_SETTINGS renderSettings;
 
     plotter.SetRenderSettings( &renderSettings );
@@ -561,14 +579,14 @@ BOOST_AUTO_TEST_CASE( PlotStrokeTextTabStopMatchesFont )
     KIFONT::METRICS metrics;
 
     // Two reference words establish the linear user->device X scale of the viewport.
-    plotter.PlotText( VECTOR2I( 40000000, 60000000 ), COLOR4D( 0, 0, 0, 1 ), wxT( "M" ), attrs,
-                      strokeFont.get(), metrics );
-    plotter.PlotText( VECTOR2I( 80000000, 60000000 ), COLOR4D( 0, 0, 0, 1 ), wxT( "M" ), attrs,
-                      strokeFont.get(), metrics );
+    plotter.PlotText( VECTOR2I( 40000000, 60000000 ), COLOR4D( 0, 0, 0, 1 ), wxT( "M" ), attrs, strokeFont.get(),
+                      metrics );
+    plotter.PlotText( VECTOR2I( 80000000, 60000000 ), COLOR4D( 0, 0, 0, 1 ), wxT( "M" ), attrs, strokeFont.get(),
+                      metrics );
 
     // The reporter's tabbed line: "v07:" then a tab then the rest of the line.
-    plotter.PlotText( VECTOR2I( 40000000, 40000000 ), COLOR4D( 0, 0, 0, 1 ), wxT( "v07:\terstversion" ),
-                      attrs, strokeFont.get(), metrics );
+    plotter.PlotText( VECTOR2I( 40000000, 40000000 ), COLOR4D( 0, 0, 0, 1 ), wxT( "v07:\terstversion" ), attrs,
+                      strokeFont.get(), metrics );
 
     plotter.EndPlot();
 
@@ -590,25 +608,24 @@ BOOST_AUTO_TEST_CASE( PlotStrokeTextTabStopMatchesFont )
     const VECTOR2I size( sizeIu, sizeIu );
 
     // The stroke font's own glyph placement is the ground truth for the on-screen position.
-    const double expectedOffsetIu =
-            strokeFont->GetTextAsGlyphs( nullptr, nullptr, wxT( "v07:\t" ), size, VECTOR2I(),
-                                         ANGLE_0, false, VECTOR2I(), 0 )
-                    .x;
+    const double expectedOffsetIu = strokeFont
+                                            ->GetTextAsGlyphs( nullptr, nullptr, wxT( "v07:\t" ), size, VECTOR2I(),
+                                                               ANGLE_0, false, VECTOR2I(), 0 )
+                                            .x;
 
     // The old (buggy) hardcoded rule would have placed it here; kept only to document the gap.
-    const double widthV07 =
-            strokeFont->GetTextAsGlyphs( nullptr, nullptr, wxT( "v07:" ), size, VECTOR2I(), ANGLE_0,
-                                         false, VECTOR2I(), 0 )
-                    .x;
+    const double widthV07 = strokeFont
+                                    ->GetTextAsGlyphs( nullptr, nullptr, wxT( "v07:" ), size, VECTOR2I(), ANGLE_0,
+                                                       false, VECTOR2I(), 0 )
+                                    .x;
     const int    oldTabWidth = KiROUND( sizeIu * 4 * 0.6 );
     const double oldOffsetIu = widthV07 + ( oldTabWidth - KiROUND( widthV07 ) % oldTabWidth );
 
     const double tolerance = sizeIu * 0.02;
 
     BOOST_CHECK_MESSAGE( std::abs( measuredOffsetIu - expectedOffsetIu ) < tolerance,
-                         "Post-tab text at " << measuredOffsetIu << " IU, font model expects "
-                                             << expectedOffsetIu << " IU (old buggy rule: "
-                                             << oldOffsetIu << " IU)" );
+                         "Post-tab text at " << measuredOffsetIu << " IU, font model expects " << expectedOffsetIu
+                                             << " IU (old buggy rule: " << oldOffsetIu << " IU)" );
 }
 
 // Regression test for GitLab issue 23740: stroke-font Type3 glyphs in the PDF output were
@@ -625,7 +642,7 @@ BOOST_AUTO_TEST_CASE( StrokeFontVerticalAlignmentMatchesScreen )
     KI_TEST::SCOPED_TEMP_DIR tempDir( "kicad_pdf_valign" );
     const wxString           pdfPath = tempDir.CreateChildFileStr( "output.pdf" );
 
-    PDF_PLOTTER plotter;
+    PDF_PLOTTER            plotter;
     SIMPLE_RENDER_SETTINGS renderSettings;
     plotter.SetRenderSettings( &renderSettings );
     BOOST_REQUIRE( plotter.OpenFile( pdfPath ) );
@@ -633,17 +650,17 @@ BOOST_AUTO_TEST_CASE( StrokeFontVerticalAlignmentMatchesScreen )
     BOOST_REQUIRE( plotter.StartPlot( wxT( "1" ), wxT( "VAlignTest" ) ) );
 
     const int anchorY = 60000;
-    const int sizeIU  = 3000;
+    const int sizeIU = 3000;
     const int strokeW = 300;
 
     auto plotAt = [&]( GR_TEXT_V_ALIGN_T aVJustify, bool aItalic )
     {
         TEXT_ATTRIBUTES attrs = BuildTextAttributes( sizeIU, strokeW, false, aItalic );
         attrs.m_Valign = aVJustify;
-        auto strokeFont = LoadStrokeFontUnique();
+        auto            strokeFont = LoadStrokeFontUnique();
         KIFONT::METRICS metrics;
-        plotter.PlotText( VECTOR2I( 50000, anchorY ), COLOR4D( 0, 0, 0, 1 ), wxT( "T" ), attrs,
-                          strokeFont.get(), metrics );
+        plotter.PlotText( VECTOR2I( 50000, anchorY ), COLOR4D( 0, 0, 0, 1 ), wxT( "T" ), attrs, strokeFont.get(),
+                          metrics );
     };
 
     plotAt( GR_TEXT_V_ALIGN_TOP, false );
@@ -657,20 +674,22 @@ BOOST_AUTO_TEST_CASE( StrokeFontVerticalAlignmentMatchesScreen )
     BOOST_REQUIRE( ReadPdfWithDecompressedStreams( pdfPath, buffer ) );
 
     // Capture the full text matrix for every `q ... cm BT ... Tj ET Q` block.
-    struct MATRIX_SAMPLE { double a, b, c, d, e, f; };
+    struct MATRIX_SAMPLE
+    {
+        double a, b, c, d, e, f;
+    };
     std::vector<MATRIX_SAMPLE> matrices;
-    std::string::size_type pos = 0;
+    std::string::size_type     pos = 0;
 
     while( ( pos = buffer.find( "cm BT", pos ) ) != std::string::npos )
     {
         std::string::size_type lineStart = buffer.rfind( '\n', pos );
         lineStart = ( lineStart == std::string::npos ) ? 0 : lineStart + 1;
 
-        std::string cmLine = buffer.substr( lineStart, pos - lineStart );
+        std::string   cmLine = buffer.substr( lineStart, pos - lineStart );
         MATRIX_SAMPLE m{};
 
-        if( sscanf( cmLine.c_str(), "q %lf %lf %lf %lf %lf %lf", &m.a, &m.b, &m.c, &m.d, &m.e,
-                    &m.f ) == 6 )
+        if( sscanf( cmLine.c_str(), "q %lf %lf %lf %lf %lf %lf", &m.a, &m.b, &m.c, &m.d, &m.e, &m.f ) == 6 )
         {
             matrices.push_back( m );
         }
@@ -680,7 +699,7 @@ BOOST_AUTO_TEST_CASE( StrokeFontVerticalAlignmentMatchesScreen )
 
     BOOST_REQUIRE_EQUAL( matrices.size(), 5u );
 
-    const double fontSize  = (double) sizeIU;
+    const double fontSize = (double) sizeIU;
     const double thickness = (double) strokeW;
 
     // GAL cursor Y offsets from FONT::getLinePositions (single line, height = 1.17 * size),
@@ -701,7 +720,7 @@ BOOST_AUTO_TEST_CASE( StrokeFontVerticalAlignmentMatchesScreen )
 
     BOOST_CHECK_MESSAGE( matrices[0].f < matrices[1].f && matrices[1].f < matrices[2].f,
                          "Expected ctm_f_TOP < ctm_f_CENTER < ctm_f_BOTTOM, got "
-                             << matrices[0].f << ", " << matrices[1].f << ", " << matrices[2].f );
+                                 << matrices[0].f << ", " << matrices[1].f << ", " << matrices[2].f );
 
     // The uncorrected StringBoundaryLimits formula (pre-fix) would give
     // 0.5 * (size + 3*thickness) for the V_TOP to V_CENTER delta.
@@ -712,8 +731,7 @@ BOOST_AUTO_TEST_CASE( StrokeFontVerticalAlignmentMatchesScreen )
 
     // Italic shear must still be present on the text matrix.
     BOOST_CHECK_MESSAGE( std::abs( matrices[3].c ) > 0.01,
-                         "Italic text matrix does not show the expected shear (adj_c == "
-                             << matrices[3].c << ")" );
+                         "Italic text matrix does not show the expected shear (adj_c == " << matrices[3].c << ")" );
 
     // Glyph YOffset cancel is constant across V-alignments.  With GAL-based start positions,
     // only IU Y differs between V_TOP and V_CENTER for horizontal text, so ctm_e must not
@@ -749,24 +767,24 @@ BOOST_AUTO_TEST_CASE( StrokeFontWordSpacingMatchesGlyphAdvance )
     KI_TEST::SCOPED_TEMP_DIR tempDir( "kicad_pdf_wordspacing" );
     const wxString           pdfPath = tempDir.CreateChildFileStr( "output.pdf" );
 
-    PDF_PLOTTER plotter;
+    PDF_PLOTTER            plotter;
     SIMPLE_RENDER_SETTINGS renderSettings;
     plotter.SetRenderSettings( &renderSettings );
     BOOST_REQUIRE( plotter.OpenFile( pdfPath ) );
     plotter.SetViewport( VECTOR2I( 0, 0 ), 1.0, 1.0, false );
     BOOST_REQUIRE( plotter.StartPlot( wxT( "1" ), wxT( "WordSpacingTest" ) ) );
 
-    const int       sizeIU  = 1900;          // mimics the 1.9mm silk text from issue #24419
-    const int       strokeW = 380;           // bold thickness as in the issue file
-    TEXT_ATTRIBUTES attrs   = BuildTextAttributes( sizeIU, strokeW, true, false );
-    attrs.m_Halign          = GR_TEXT_H_ALIGN_LEFT;
-    attrs.m_Valign          = GR_TEXT_V_ALIGN_BOTTOM;
+    const int       sizeIU = 1900; // mimics the 1.9mm silk text from issue #24419
+    const int       strokeW = 380; // bold thickness as in the issue file
+    TEXT_ATTRIBUTES attrs = BuildTextAttributes( sizeIU, strokeW, true, false );
+    attrs.m_Halign = GR_TEXT_H_ALIGN_LEFT;
+    attrs.m_Valign = GR_TEXT_V_ALIGN_BOTTOM;
 
     auto                  strokeFont = LoadStrokeFontUnique();
     const KIFONT::METRICS metrics;
 
-    plotter.PlotText( VECTOR2I( 50000, 60000 ), COLOR4D( 0, 0, 0, 1 ),
-                      wxT( "TEST text Silkscreen" ), attrs, strokeFont.get(), metrics );
+    plotter.PlotText( VECTOR2I( 50000, 60000 ), COLOR4D( 0, 0, 0, 1 ), wxT( "TEST text Silkscreen" ), attrs,
+                      strokeFont.get(), metrics );
     plotter.EndPlot();
 
     std::string buffer;
@@ -774,7 +792,7 @@ BOOST_AUTO_TEST_CASE( StrokeFontWordSpacingMatchesGlyphAdvance )
 
     // Each word becomes one `q ... cm BT ... Tj ET Q` block.  Capture the X translation (ctm_e)
     // of each block so we can verify the gap between words.
-    std::vector<double> wordOriginX;
+    std::vector<double>    wordOriginX;
     std::string::size_type pos = 0;
 
     while( ( pos = buffer.find( "cm BT", pos ) ) != std::string::npos )
@@ -783,7 +801,7 @@ BOOST_AUTO_TEST_CASE( StrokeFontWordSpacingMatchesGlyphAdvance )
         lineStart = ( lineStart == std::string::npos ) ? 0 : lineStart + 1;
 
         std::string cmLine = buffer.substr( lineStart, pos - lineStart );
-        double a, b, c, d, e, f;
+        double      a, b, c, d, e, f;
 
         if( sscanf( cmLine.c_str(), "q %lf %lf %lf %lf %lf %lf", &a, &b, &c, &d, &e, &f ) == 6 )
             wordOriginX.push_back( e );
@@ -801,8 +819,8 @@ BOOST_AUTO_TEST_CASE( StrokeFontWordSpacingMatchesGlyphAdvance )
     auto strokeAdvanceIU = [&]( const wxString& aWord )
     {
         return strokeFont
-                ->GetTextAsGlyphs( nullptr, nullptr, aWord, VECTOR2I( sizeIU, sizeIU ),
-                                   VECTOR2I(), ANGLE_0, false, VECTOR2I(), TEXT_STYLE::BOLD )
+                ->GetTextAsGlyphs( nullptr, nullptr, aWord, VECTOR2I( sizeIU, sizeIU ), VECTOR2I(), ANGLE_0, false,
+                                   VECTOR2I(), TEXT_STYLE::BOLD )
                 .x;
     };
 
@@ -1070,7 +1088,7 @@ BOOST_AUTO_TEST_CASE( SetDashZeroWidthNoIllegalDashArray )
     KI_TEST::SCOPED_TEMP_DIR tempDir( "kicad_pdf_zero_dash" );
     const wxString           pdfPath = tempDir.CreateChildFileStr( "output.pdf" );
 
-    PDF_PLOTTER plotter;
+    PDF_PLOTTER            plotter;
     SIMPLE_RENDER_SETTINGS renderSettings;
 
     plotter.SetRenderSettings( &renderSettings );
@@ -1083,8 +1101,7 @@ BOOST_AUTO_TEST_CASE( SetDashZeroWidthNoIllegalDashArray )
     // every dashed style so a regression in any of them is caught.
     plotter.SetColor( COLOR4D( 1.0, 0.0, 0.0, 1.0 ) );
 
-    for( LINE_STYLE style : { LINE_STYLE::DASH, LINE_STYLE::DOT, LINE_STYLE::DASHDOT,
-                              LINE_STYLE::DASHDOTDOT } )
+    for( LINE_STYLE style : { LINE_STYLE::DASH, LINE_STYLE::DOT, LINE_STYLE::DASHDOT, LINE_STYLE::DASHDOTDOT } )
     {
         plotter.SetDash( 0, style );
     }
@@ -1104,7 +1121,7 @@ BOOST_AUTO_TEST_CASE( SetDashZeroWidthNoIllegalDashArray )
     {
         BOOST_CHECK_MESSAGE( buffer.find( illegalPattern ) == std::string::npos,
                              "PDF contains an illegal all-zero dash array (" << illegalPattern
-                             << "), which breaks strict viewers" );
+                                                                             << "), which breaks strict viewers" );
     }
 
     // The zero-width dashed styles must have degenerated to a solid line.
@@ -1112,8 +1129,7 @@ BOOST_AUTO_TEST_CASE( SetDashZeroWidthNoIllegalDashArray )
                          "Zero-width dashed style should fall back to a solid dash array" );
 
     // The fill operator for the rectangle must still be emitted.
-    BOOST_CHECK_MESSAGE( buffer.find( " re f" ) != std::string::npos
-                                 || buffer.find( "re\nf" ) != std::string::npos,
+    BOOST_CHECK_MESSAGE( buffer.find( " re f" ) != std::string::npos || buffer.find( "re\nf" ) != std::string::npos,
                          "Filled rectangle should still be plotted" );
 }
 
@@ -1126,7 +1142,7 @@ BOOST_AUTO_TEST_CASE( SetDashNonZeroWidthKeepsDashArray )
     KI_TEST::SCOPED_TEMP_DIR tempDir( "kicad_pdf_nonzero_dash" );
     const wxString           pdfPath = tempDir.CreateChildFileStr( "output.pdf" );
 
-    PDF_PLOTTER plotter;
+    PDF_PLOTTER            plotter;
     SIMPLE_RENDER_SETTINGS renderSettings;
 
     plotter.SetRenderSettings( &renderSettings );
@@ -1156,10 +1172,8 @@ BOOST_AUTO_TEST_CASE( SetDashNonZeroWidthKeepsDashArray )
     std::string dashArray = buffer.substr( openPos, dashPos - openPos + 1 );
 
     BOOST_CHECK_MESSAGE( dashArray.find_first_of( "123456789" ) != std::string::npos,
-                         "Non-zero dashed style should emit a real, non-zero dash array, got "
-                                 << dashArray );
-    BOOST_CHECK_MESSAGE( dashArray != "[]",
-                         "A non-zero pen width must not fall back to the solid line" );
+                         "Non-zero dashed style should emit a real, non-zero dash array, got " << dashArray );
+    BOOST_CHECK_MESSAGE( dashArray != "[]", "A non-zero pen width must not fall back to the solid line" );
 }
 
 BOOST_AUTO_TEST_SUITE_END()

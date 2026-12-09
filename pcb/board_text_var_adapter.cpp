@@ -42,34 +42,33 @@ std::vector<TEXT_VAR_REF_KEY> BOARD_TEXT_VAR_ADAPTER::collectKeys( BOARD_ITEM* a
 {
     std::vector<TEXT_VAR_REF_KEY> keys;
 
-    auto collect =
-            [&keys]( BOARD_ITEM* item )
+    auto collect = [&keys]( BOARD_ITEM* item )
+    {
+        if( EDA_TEXT* text = dynamic_cast<EDA_TEXT*>( item ) )
+        {
+            for( const TEXT_VAR_REF_KEY& key : FilterTrackable( text->GetTextVarReferences() ) )
             {
-                if( EDA_TEXT* text = dynamic_cast<EDA_TEXT*>( item ) )
-                {
-                    for( const TEXT_VAR_REF_KEY& key : FilterTrackable( text->GetTextVarReferences() ) )
-                    {
-                        if( std::find( keys.begin(), keys.end(), key ) == keys.end() )
-                            keys.push_back( key );
-                    }
-                }
-                // PCB_BARCODE wraps an EDA_TEXT internally
-                else if( PCB_BARCODE* barcode = dynamic_cast<PCB_BARCODE*>( item ) )
-                {
-                    for( const TEXT_VAR_REF_KEY& key : FilterTrackable( barcode->GetTextVarReferences() ) )
-                    {
-                        if( std::find( keys.begin(), keys.end(), key ) == keys.end() )
-                            keys.push_back( key );
-                    }
-                }
-            };
+                if( std::find( keys.begin(), keys.end(), key ) == keys.end() )
+                    keys.push_back( key );
+            }
+        }
+        // PCB_BARCODE wraps an EDA_TEXT internally
+        else if( PCB_BARCODE* barcode = dynamic_cast<PCB_BARCODE*>( item ) )
+        {
+            for( const TEXT_VAR_REF_KEY& key : FilterTrackable( barcode->GetTextVarReferences() ) )
+            {
+                if( std::find( keys.begin(), keys.end(), key ) == keys.end() )
+                    keys.push_back( key );
+            }
+        }
+    };
 
     collect( aItem );
 
     // Group members participate in the COMMIT architecture as first-class items.  FOOTPRINT and
     // PCB_TABLE children do not, and must therefore be collected into their parent's registration
     // list
-    if ( aItem->Type() != PCB_GROUP_T )
+    if( aItem->Type() != PCB_GROUP_T )
         aItem->RunOnChildren( collect, RECURSE_MODE::RECURSE );
 
     return keys;
@@ -137,8 +136,7 @@ void BOARD_TEXT_VAR_ADAPTER::OnBoardItemsChanged( BOARD& aBoard, std::vector<BOA
 }
 
 
-void BOARD_TEXT_VAR_ADAPTER::OnBoardCompositeUpdate( BOARD&                    aBoard,
-                                                     std::vector<BOARD_ITEM*>& aAdded,
+void BOARD_TEXT_VAR_ADAPTER::OnBoardCompositeUpdate( BOARD& aBoard, std::vector<BOARD_ITEM*>& aAdded,
                                                      std::vector<BOARD_ITEM*>& aRemoved,
                                                      std::vector<BOARD_ITEM*>& aChanged )
 {
@@ -172,19 +170,18 @@ std::vector<TEXT_VAR_REF_KEY> BOARD_TEXT_VAR_ADAPTER::ExtractSourceKeys( EDA_ITE
 {
     std::vector<TEXT_VAR_REF_KEY> out;
 
-    auto addKey =
-            [&]( const wxString& aPrimary )
-            {
-                if( aPrimary.IsEmpty() )
-                    return;
+    auto addKey = [&]( const wxString& aPrimary )
+    {
+        if( aPrimary.IsEmpty() )
+            return;
 
-                TEXT_VAR_REF_KEY key;
-                key.kind    = TEXT_VAR_REF_KEY::KIND::CROSS_REF;
-                key.primary = aPrimary;
+        TEXT_VAR_REF_KEY key;
+        key.kind = TEXT_VAR_REF_KEY::KIND::CROSS_REF;
+        key.primary = aPrimary;
 
-                if( std::find( out.begin(), out.end(), key ) == out.end() )
-                    out.push_back( key );
-            };
+        if( std::find( out.begin(), out.end(), key ) == out.end() )
+            out.push_back( key );
+    };
 
     FOOTPRINT* fp = dynamic_cast<FOOTPRINT*>( aItem );
 

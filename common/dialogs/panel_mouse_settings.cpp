@@ -30,8 +30,7 @@
 PANEL_MOUSE_SETTINGS::PANEL_MOUSE_SETTINGS( wxWindow* aParent ) :
         PANEL_MOUSE_SETTINGS_BASE( aParent ),
         m_currentScrollMod( {} ),
-        m_nativeTouchpadGestureAvailable(
-                KIPLATFORM::UI::IsNativeTouchpadGestureAvailable() )
+        m_nativeTouchpadGestureAvailable( KIPLATFORM::UI::IsNativeTouchpadGestureAvailable() )
 {
 #ifdef __WXOSX_MAC__
     for( wxSizerItem* child : m_zoomSizer->GetChildren() )
@@ -60,10 +59,10 @@ PANEL_MOUSE_SETTINGS::PANEL_MOUSE_SETTINGS( wxWindow* aParent ) :
     }
 
     m_checkAutoZoomSpeed->Bind( wxEVT_COMMAND_CHECKBOX_CLICKED,
-            [&]( wxCommandEvent& aEvt [[maybe_unused]] )
-            {
-                m_zoomSpeed->Enable( !m_checkAutoZoomSpeed->GetValue() );
-            } );
+                                [&]( wxCommandEvent& aEvt [[maybe_unused]] )
+                                {
+                                    m_zoomSpeed->Enable( !m_checkAutoZoomSpeed->GetValue() );
+                                } );
 }
 
 
@@ -100,50 +99,50 @@ bool PANEL_MOUSE_SETTINGS::TransferDataFromWindow()
 
     switch( m_choiceLeftButtonDrag->GetSelection() )
     {
-    case 0: cfg->m_Input.drag_left = MOUSE_DRAG_ACTION::SELECT;        break;
+    case 0: cfg->m_Input.drag_left = MOUSE_DRAG_ACTION::SELECT; break;
     case 1: cfg->m_Input.drag_left = MOUSE_DRAG_ACTION::DRAG_SELECTED; break;
-    case 2: cfg->m_Input.drag_left = MOUSE_DRAG_ACTION::DRAG_ANY;      break;
-    default:                                                           break;
+    case 2: cfg->m_Input.drag_left = MOUSE_DRAG_ACTION::DRAG_ANY; break;
+    default: break;
     }
 
     switch( m_choiceMiddleButtonDrag->GetSelection() )
     {
-    case 0: cfg->m_Input.drag_middle = MOUSE_DRAG_ACTION::PAN;  break;
+    case 0: cfg->m_Input.drag_middle = MOUSE_DRAG_ACTION::PAN; break;
     case 1: cfg->m_Input.drag_middle = MOUSE_DRAG_ACTION::ZOOM; break;
     case 2: cfg->m_Input.drag_middle = MOUSE_DRAG_ACTION::NONE; break;
-    default:                                                    break;
+    default: break;
     }
 
     switch( m_choiceRightButtonDrag->GetSelection() )
     {
-    case 0: cfg->m_Input.drag_right = MOUSE_DRAG_ACTION::PAN;  break;
+    case 0: cfg->m_Input.drag_right = MOUSE_DRAG_ACTION::PAN; break;
     case 1: cfg->m_Input.drag_right = MOUSE_DRAG_ACTION::ZOOM; break;
     case 2: cfg->m_Input.drag_right = MOUSE_DRAG_ACTION::NONE; break;
-    default:                                                   break;
+    default: break;
     }
 
     switch( m_choicePanMoveKey->GetSelection() )
     {
-    case 1: cfg->m_Input.motion_pan_modifier = WXK_ALT;     break;
+    case 1: cfg->m_Input.motion_pan_modifier = WXK_ALT; break;
     case 2: cfg->m_Input.motion_pan_modifier = WXK_CONTROL; break;
-    case 3: cfg->m_Input.motion_pan_modifier = WXK_SHIFT;   break;
-    default: cfg->m_Input.motion_pan_modifier = 0;          break;
+    case 3: cfg->m_Input.motion_pan_modifier = WXK_SHIFT; break;
+    default: cfg->m_Input.motion_pan_modifier = 0; break;
     }
 
-    cfg->m_Input.center_on_zoom        = m_checkZoomCenter->GetValue();
-    cfg->m_Input.auto_pan              = m_checkAutoPan->GetValue();
+    cfg->m_Input.center_on_zoom = m_checkZoomCenter->GetValue();
+    cfg->m_Input.auto_pan = m_checkAutoPan->GetValue();
     cfg->m_Input.auto_pan_speed = m_autoPanSpeed->GetValue();
-    cfg->m_Input.zoom_acceleration     = m_checkZoomAcceleration->GetValue();
-    cfg->m_Input.zoom_speed            = m_zoomSpeed->GetValue();
-    cfg->m_Input.zoom_speed_auto       = m_checkAutoZoomSpeed->GetValue();
-    cfg->m_Input.horizontal_pan        = m_checkEnablePanH->GetValue();
-    cfg->m_Input.touchpad_mode         = touchpadMode;
+    cfg->m_Input.zoom_acceleration = m_checkZoomAcceleration->GetValue();
+    cfg->m_Input.zoom_speed = m_zoomSpeed->GetValue();
+    cfg->m_Input.zoom_speed_auto = m_checkAutoZoomSpeed->GetValue();
+    cfg->m_Input.horizontal_pan = m_checkEnablePanH->GetValue();
+    cfg->m_Input.touchpad_mode = touchpadMode;
 
-    cfg->m_Input.scroll_modifier_zoom  = m_currentScrollMod.zoom;
+    cfg->m_Input.scroll_modifier_zoom = m_currentScrollMod.zoom;
     cfg->m_Input.scroll_modifier_pan_h = m_currentScrollMod.panh;
     cfg->m_Input.scroll_modifier_pan_v = m_currentScrollMod.panv;
 
-    cfg->m_Input.reverse_scroll_zoom  = m_checkZoomReverse->GetValue();
+    cfg->m_Input.reverse_scroll_zoom = m_checkZoomReverse->GetValue();
     cfg->m_Input.reverse_scroll_pan_h = m_checkPanHReverse->GetValue();
 
     return true;
@@ -174,47 +173,46 @@ void PANEL_MOUSE_SETTINGS::applySettingsToPanel( const COMMON_SETTINGS& aSetting
 
     switch( aSettings.m_Input.drag_left )
     {
-    case MOUSE_DRAG_ACTION::SELECT:        m_choiceLeftButtonDrag->SetSelection( 0 ); break;
+    case MOUSE_DRAG_ACTION::SELECT: m_choiceLeftButtonDrag->SetSelection( 0 ); break;
     case MOUSE_DRAG_ACTION::DRAG_SELECTED: m_choiceLeftButtonDrag->SetSelection( 1 ); break;
-    case MOUSE_DRAG_ACTION::DRAG_ANY:      m_choiceLeftButtonDrag->SetSelection( 2 ); break;
-    default:                                                                          break;
+    case MOUSE_DRAG_ACTION::DRAG_ANY: m_choiceLeftButtonDrag->SetSelection( 2 ); break;
+    default: break;
     }
 
     switch( aSettings.m_Input.drag_middle )
     {
-    case MOUSE_DRAG_ACTION::PAN:    m_choiceMiddleButtonDrag->SetSelection( 0 ); break;
-    case MOUSE_DRAG_ACTION::ZOOM:   m_choiceMiddleButtonDrag->SetSelection( 1 ); break;
-    case MOUSE_DRAG_ACTION::NONE:   m_choiceMiddleButtonDrag->SetSelection( 2 ); break;
-    case MOUSE_DRAG_ACTION::SELECT:                                              break;
-    default:                                                                     break;
+    case MOUSE_DRAG_ACTION::PAN: m_choiceMiddleButtonDrag->SetSelection( 0 ); break;
+    case MOUSE_DRAG_ACTION::ZOOM: m_choiceMiddleButtonDrag->SetSelection( 1 ); break;
+    case MOUSE_DRAG_ACTION::NONE: m_choiceMiddleButtonDrag->SetSelection( 2 ); break;
+    case MOUSE_DRAG_ACTION::SELECT: break;
+    default: break;
     }
 
     switch( aSettings.m_Input.drag_right )
     {
-    case MOUSE_DRAG_ACTION::PAN:    m_choiceRightButtonDrag->SetSelection( 0 ); break;
-    case MOUSE_DRAG_ACTION::ZOOM:   m_choiceRightButtonDrag->SetSelection( 1 ); break;
-    case MOUSE_DRAG_ACTION::NONE:   m_choiceRightButtonDrag->SetSelection( 2 ); break;
-    case MOUSE_DRAG_ACTION::SELECT:                                             break;
-    default:                                                                    break;
+    case MOUSE_DRAG_ACTION::PAN: m_choiceRightButtonDrag->SetSelection( 0 ); break;
+    case MOUSE_DRAG_ACTION::ZOOM: m_choiceRightButtonDrag->SetSelection( 1 ); break;
+    case MOUSE_DRAG_ACTION::NONE: m_choiceRightButtonDrag->SetSelection( 2 ); break;
+    case MOUSE_DRAG_ACTION::SELECT: break;
+    default: break;
     }
 
     switch( aSettings.m_Input.motion_pan_modifier )
     {
-    case WXK_ALT:     m_choicePanMoveKey->SetSelection( 1 ); break;
+    case WXK_ALT: m_choicePanMoveKey->SetSelection( 1 ); break;
     case WXK_CONTROL: m_choicePanMoveKey->SetSelection( 2 ); break;
-    case WXK_SHIFT:   m_choicePanMoveKey->SetSelection( 3 ); break;
-    default:          m_choicePanMoveKey->SetSelection( 0 ); break;
+    case WXK_SHIFT: m_choicePanMoveKey->SetSelection( 3 ); break;
+    default: m_choicePanMoveKey->SetSelection( 0 ); break;
     }
 
-    m_currentScrollMod.zoom        = aSettings.m_Input.scroll_modifier_zoom;
-    m_currentScrollMod.panh        = aSettings.m_Input.scroll_modifier_pan_h;
-    m_currentScrollMod.panv        = aSettings.m_Input.scroll_modifier_pan_v;
+    m_currentScrollMod.zoom = aSettings.m_Input.scroll_modifier_zoom;
+    m_currentScrollMod.panh = aSettings.m_Input.scroll_modifier_pan_h;
+    m_currentScrollMod.panv = aSettings.m_Input.scroll_modifier_pan_v;
     m_currentScrollMod.zoomReverse = aSettings.m_Input.reverse_scroll_zoom;
     m_currentScrollMod.panHReverse = aSettings.m_Input.reverse_scroll_pan_h;
 
-    TOUCHPAD_MODE touchpadMode = m_nativeTouchpadGestureAvailable
-                                         ? aSettings.m_Input.touchpad_mode
-                                         : TOUCHPAD_MODE::SCROLL_GESTURES;
+    TOUCHPAD_MODE touchpadMode =
+            m_nativeTouchpadGestureAvailable ? aSettings.m_Input.touchpad_mode : TOUCHPAD_MODE::SCROLL_GESTURES;
 
     m_choiceTouchpadMode->SetSelection( static_cast<int>( touchpadMode ) );
 
@@ -242,43 +240,42 @@ void PANEL_MOUSE_SETTINGS::OnScrollRadioButton( wxCommandEvent& event )
     else if( btn == m_rbZoomAlt || btn == m_rbPanHAlt || btn == m_rbPanVAlt )
         modifier = WXK_ALT;
 
-    auto column_taken =
-            [this]( int mod )
-            {
-                switch( mod )
-                {
-                case 0: return m_rbZoomNone->GetValue() || m_rbPanHNone->GetValue() || m_rbPanVNone->GetValue();
-                case WXK_CONTROL: return m_rbZoomCtrl->GetValue() || m_rbPanHCtrl->GetValue() || m_rbPanVCtrl->GetValue();
-                case WXK_SHIFT: return m_rbZoomShift->GetValue() || m_rbPanHShift->GetValue() || m_rbPanVShift->GetValue();
-                case WXK_ALT: return m_rbZoomAlt->GetValue() || m_rbPanHAlt->GetValue() || m_rbPanVAlt->GetValue();
-                default: return false;
-                }
-            };
+    auto column_taken = [this]( int mod )
+    {
+        switch( mod )
+        {
+        case 0: return m_rbZoomNone->GetValue() || m_rbPanHNone->GetValue() || m_rbPanVNone->GetValue();
+        case WXK_CONTROL: return m_rbZoomCtrl->GetValue() || m_rbPanHCtrl->GetValue() || m_rbPanVCtrl->GetValue();
+        case WXK_SHIFT: return m_rbZoomShift->GetValue() || m_rbPanHShift->GetValue() || m_rbPanVShift->GetValue();
+        case WXK_ALT: return m_rbZoomAlt->GetValue() || m_rbPanHAlt->GetValue() || m_rbPanVAlt->GetValue();
+        default: return false;
+        }
+    };
 
     auto assign_first_available =
             [&]( wxRadioButton* noneBtn, wxRadioButton* ctrlBtn, wxRadioButton* shiftBtn, wxRadioButton* altBtn )
+    {
+        int candidates[] = { 0, WXK_CONTROL, WXK_SHIFT, WXK_ALT };
+
+        for( int candidate : candidates )
+        {
+            if( candidate == modifier )
+                continue;
+
+            if( !column_taken( candidate ) )
             {
-                int candidates[] = { 0, WXK_CONTROL, WXK_SHIFT, WXK_ALT };
-
-                for( int candidate : candidates )
+                switch( candidate )
                 {
-                    if( candidate == modifier )
-                        continue;
-
-                    if( !column_taken( candidate ) )
-                    {
-                        switch( candidate )
-                        {
-                        case 0: noneBtn->SetValue( true ); break;
-                        case WXK_CONTROL: ctrlBtn->SetValue( true ); break;
-                        case WXK_SHIFT: shiftBtn->SetValue( true ); break;
-                        case WXK_ALT: altBtn->SetValue( true ); break;
-                        }
-
-                        break;
-                    }
+                case 0: noneBtn->SetValue( true ); break;
+                case WXK_CONTROL: ctrlBtn->SetValue( true ); break;
+                case WXK_SHIFT: shiftBtn->SetValue( true ); break;
+                case WXK_ALT: altBtn->SetValue( true ); break;
                 }
-            };
+
+                break;
+            }
+        }
+    };
 
     if( modifier == WXK_CONTROL )
     {
@@ -353,27 +350,23 @@ bool PANEL_MOUSE_SETTINGS::isScrollModSetValid( const SCROLL_MOD_SET& aSet )
 
 void PANEL_MOUSE_SETTINGS::updateScrollModButtons()
 {
-    auto set_wheel_buttons =
-            []( int aModifier, wxRadioButton* aNoneBtn, wxRadioButton* aCtrlBtn,
-                wxRadioButton* aShiftBtn, wxRadioButton* aAltBtn )
-            {
-                switch( aModifier )
-                {
-                case 0:           aNoneBtn->SetValue( true );  break;
-                case WXK_CONTROL: aCtrlBtn->SetValue( true );  break;
-                case WXK_SHIFT:   aShiftBtn->SetValue( true ); break;
-                case WXK_ALT:     aAltBtn->SetValue( true );   break;
-                }
-            };
+    auto set_wheel_buttons = []( int aModifier, wxRadioButton* aNoneBtn, wxRadioButton* aCtrlBtn,
+                                 wxRadioButton* aShiftBtn, wxRadioButton* aAltBtn )
+    {
+        switch( aModifier )
+        {
+        case 0: aNoneBtn->SetValue( true ); break;
+        case WXK_CONTROL: aCtrlBtn->SetValue( true ); break;
+        case WXK_SHIFT: aShiftBtn->SetValue( true ); break;
+        case WXK_ALT: aAltBtn->SetValue( true ); break;
+        }
+    };
 
-    set_wheel_buttons( m_currentScrollMod.zoom, m_rbZoomNone, m_rbZoomCtrl, m_rbZoomShift,
-                       m_rbZoomAlt );
+    set_wheel_buttons( m_currentScrollMod.zoom, m_rbZoomNone, m_rbZoomCtrl, m_rbZoomShift, m_rbZoomAlt );
 
-    set_wheel_buttons( m_currentScrollMod.panh, m_rbPanHNone, m_rbPanHCtrl, m_rbPanHShift,
-                       m_rbPanHAlt );
+    set_wheel_buttons( m_currentScrollMod.panh, m_rbPanHNone, m_rbPanHCtrl, m_rbPanHShift, m_rbPanHAlt );
 
-    set_wheel_buttons( m_currentScrollMod.panv, m_rbPanVNone, m_rbPanVCtrl, m_rbPanVShift,
-                       m_rbPanVAlt );
+    set_wheel_buttons( m_currentScrollMod.panv, m_rbPanVNone, m_rbPanVCtrl, m_rbPanVShift, m_rbPanVAlt );
 
     m_checkZoomReverse->SetValue( m_currentScrollMod.zoomReverse );
     m_checkPanHReverse->SetValue( m_currentScrollMod.panHReverse );
@@ -394,11 +387,11 @@ TOUCHPAD_MODE PANEL_MOUSE_SETTINGS::getTouchpadMode() const
 
 void PANEL_MOUSE_SETTINGS::onMouseDefaults( wxCommandEvent& event [[maybe_unused]] )
 {
-    m_currentScrollMod.zoom              = 0;
-    m_currentScrollMod.panh              = WXK_CONTROL;
-    m_currentScrollMod.panv              = WXK_SHIFT;
-    m_currentScrollMod.zoomReverse       = false;
-    m_currentScrollMod.panHReverse       = false;
+    m_currentScrollMod.zoom = 0;
+    m_currentScrollMod.panh = WXK_CONTROL;
+    m_currentScrollMod.panv = WXK_SHIFT;
+    m_currentScrollMod.zoomReverse = false;
+    m_currentScrollMod.panHReverse = false;
 
     updateScrollModButtons();
 
@@ -410,11 +403,11 @@ void PANEL_MOUSE_SETTINGS::onTrackpadDefaults( wxCommandEvent& event [[maybe_unu
 {
     m_choiceTouchpadMode->SetSelection( static_cast<int>( TOUCHPAD_MODE::SCROLL_GESTURES ) );
 
-    m_currentScrollMod.zoom              = WXK_CONTROL;
-    m_currentScrollMod.panh              = WXK_SHIFT;
-    m_currentScrollMod.panv              = 0;
-    m_currentScrollMod.zoomReverse       = false;
-    m_currentScrollMod.panHReverse       = false;
+    m_currentScrollMod.zoom = WXK_CONTROL;
+    m_currentScrollMod.panh = WXK_SHIFT;
+    m_currentScrollMod.panv = 0;
+    m_currentScrollMod.zoomReverse = false;
+    m_currentScrollMod.panHReverse = false;
 
     updateScrollModButtons();
 

@@ -74,9 +74,8 @@ BOOST_AUTO_TEST_CASE( PointLayerColorIsVisible )
 
     KIGFX::COLOR4D color = m_settings.GetColor( &point, pointLayer );
 
-    BOOST_CHECK_MESSAGE( color.a > 0.0,
-                         "Color for POINT layer should not be transparent (alpha was "
-                         + std::to_string( color.a ) + ")" );
+    BOOST_CHECK_MESSAGE( color.a > 0.0, "Color for POINT layer should not be transparent (alpha was "
+                                                + std::to_string( color.a ) + ")" );
 
     BOOST_CHECK_MESSAGE( color == m_colorSettings.GetColor( LAYER_POINTS ),
                          "POINT layer color should match LAYER_POINTS color" );
@@ -97,12 +96,11 @@ BOOST_AUTO_TEST_CASE( AllPointLayersMapToLayerPoints )
         PCB_POINT point( nullptr );
         point.SetLayer( boardLayer );
 
-        int pointLayer = POINT_LAYER_FOR( boardLayer );
+        int            pointLayer = POINT_LAYER_FOR( boardLayer );
         KIGFX::COLOR4D color = m_settings.GetColor( &point, pointLayer );
 
         BOOST_CHECK_MESSAGE( color == expectedColor,
-                             "POINT layer for " + std::to_string( boardLayer )
-                             + " should have LAYER_POINTS color" );
+                             "POINT layer for " + std::to_string( boardLayer ) + " should have LAYER_POINTS color" );
     }
 }
 

@@ -785,7 +785,7 @@ void SCH_BUILDER::placeFields( SCH_SYMBOL& aSymbol, const SOURCE_COMPONENT_INSTA
                                         []( const VALUE_LINE& aLine )
                                         {
                                          return aLine.Field != FIELD_T::REFERENCE;
-                                     } );
+                                        } );
 
         for( size_t lineIndex = 0; lineIndex < lines.size(); ++lineIndex )
         {

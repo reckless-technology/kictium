@@ -28,8 +28,8 @@ class LSET;
 class GERBVIEW_PRINTOUT : public BOARD_PRINTOUT
 {
 public:
-    GERBVIEW_PRINTOUT( GBR_LAYOUT* aLayout, const BOARD_PRINTOUT_SETTINGS& aParams,
-            const KIGFX::VIEW* aView, const wxString& aTitle );
+    GERBVIEW_PRINTOUT( GBR_LAYOUT* aLayout, const BOARD_PRINTOUT_SETTINGS& aParams, const KIGFX::VIEW* aView,
+                       const wxString& aTitle );
 
     bool OnPrintPage( int aPage ) override;
 
@@ -40,7 +40,7 @@ protected:
 
     void setupGal( KIGFX::GAL* aGal ) override;
 
-     BOX2I getBoundingBox() override;
+    BOX2I getBoundingBox() override;
 
     std::unique_ptr<KIGFX::PAINTER> getPainter( KIGFX::GAL* aGal ) override;
 

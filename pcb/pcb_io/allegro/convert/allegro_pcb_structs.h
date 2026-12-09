@@ -88,10 +88,7 @@ private:
  * Concept that is statisfied by any struct that has a block tpye code
  */
 template <typename T>
-concept HAS_BLOCK_TYPE_CODE = requires
-{
-    T::BLOCK_TYPE_CODE;
-};
+concept HAS_BLOCK_TYPE_CODE = requires { T::BLOCK_TYPE_CODE; };
 
 
 template <typename T>
@@ -99,8 +96,10 @@ class BLOCK : public BLOCK_BASE
 {
 public:
     /// Deduce the type code from T::BLOCK_TYPE_CODE (single-code types only)
-    explicit BLOCK( size_t aOffset ) requires HAS_BLOCK_TYPE_CODE<T>
-        : BLOCK_BASE( T::BLOCK_TYPE_CODE, aOffset )
+    explicit BLOCK( size_t aOffset )
+        requires HAS_BLOCK_TYPE_CODE<T>
+            :
+            BLOCK_BASE( T::BLOCK_TYPE_CODE, aOffset )
     {
     }
 
@@ -132,18 +131,18 @@ enum class FMT_VER
 {
     V_UNKNOWN,
     V_PRE_V16, // Allegro versions before 16.0 (unsupported binary format)
-    V_160, // Allegro 16.0, 0x00130000
-    V_161, // Between 16.0 and 16.2, 0x00130200
-    V_162, // Allegro 16.2  0x00130400, 0x00130500
-    V_164, // Allegro 16.4, 0x00130C00
-    V_165, // Allegro 16.5, 0x00131000
-    V_166, // Allegro 16.6, 0x00131500
-    V_172, // Allegro 17.2, 0x00140400
-    V_174, // Allegro 17.4, 0x00140900
-    V_175, // Allegro 17.5, 0x00141500
-    V_180, // Allegro 18.0, 0x00150000
-    V_181, // Allegro 18.1, 0x00150200
-    V_190, // Allegro 19.0, 0x00160100
+    V_160,     // Allegro 16.0, 0x00130000
+    V_161,     // Between 16.0 and 16.2, 0x00130200
+    V_162,     // Allegro 16.2  0x00130400, 0x00130500
+    V_164,     // Allegro 16.4, 0x00130C00
+    V_165,     // Allegro 16.5, 0x00131000
+    V_166,     // Allegro 16.6, 0x00131500
+    V_172,     // Allegro 17.2, 0x00140400
+    V_174,     // Allegro 17.4, 0x00140900
+    V_175,     // Allegro 17.5, 0x00141500
+    V_180,     // Allegro 18.0, 0x00150000
+    V_181,     // Allegro 18.1, 0x00150200
+    V_190,     // Allegro 19.0, 0x00160100
 };
 
 constexpr bool operator>=( FMT_VER lhs, FMT_VER rhs )
@@ -156,9 +155,8 @@ constexpr bool operator>=( FMT_VER lhs, FMT_VER rhs )
  * A constexpr predicate that decides whether a field exists for a given FMT_VER.
  */
 template <typename P>
-concept FMT_VER_PREDICATE = requires( P p, FMT_VER v )
-{
-    { p( v ) }->std::convertible_to<bool>;
+concept FMT_VER_PREDICATE = requires( P p, FMT_VER v ) {
+    { p( v ) } -> std::convertible_to<bool>;
 };
 
 
@@ -243,9 +241,8 @@ using COND_GE_LT = COND_FIELD<VER_GE_LT<Min, Max>{}, T>;
  * Satisfied by any COND_FIELD instantiation (COND_GE, COND_LT, COND_GE_LT, ...)
  */
 template <typename T>
-concept VERSIONED_COND_FIELD = requires( FMT_VER v )
-{
-    { T::exists( v ) }->std::convertible_to<bool>;
+concept VERSIONED_COND_FIELD = requires( FMT_VER v ) {
+    { T::exists( v ) } -> std::convertible_to<bool>;
     typename T::value_type;
 };
 
@@ -294,17 +291,17 @@ struct FILE_HEADER
         uint32_t m_Head;
     };
 
-    uint32_t                m_Magic;
+    uint32_t m_Magic;
 
-    uint32_t                m_Unknown1a;        // 0x03
-    uint32_t                m_FileRole;         // 0x01 (.brd) or 0x02 (.dra) (?)
-    uint32_t                m_Unknown1b;        // 0x03
-    uint32_t                m_WriterProgram;    // 0x09 (Allegro) or 0x130000 (DB Doctor) (?)
+    uint32_t m_Unknown1a;     // 0x03
+    uint32_t m_FileRole;      // 0x01 (.brd) or 0x02 (.dra) (?)
+    uint32_t m_Unknown1b;     // 0x03
+    uint32_t m_WriterProgram; // 0x09 (Allegro) or 0x130000 (DB Doctor) (?)
 
-    uint32_t                m_ObjectCount;
+    uint32_t m_ObjectCount;
 
-    uint32_t                m_UnknownMagic;     // This is always 0x000a0d0a?
-    uint32_t                m_UnknownFlags;     // This looks like flags: 0x01000000, 0x0400000, 0x06000000
+    uint32_t m_UnknownMagic; // This is always 0x000a0d0a?
+    uint32_t m_UnknownFlags; // This looks like flags: 0x01000000, 0x0400000, 0x06000000
 
     // In this block of 7 uint32s, it seems they have very different meanings pre and post v18
 
@@ -314,42 +311,42 @@ struct FILE_HEADER
     COND_LT<FMT_VER::V_180, std::array<uint32_t, 7>> m_Unknown2_preV18;
 
     // V18
-    COND_GE<FMT_VER::V_180, uint32_t> m_Unknown2a_V18;          // Looks like an 'end pointer' like 0x27_end
-    COND_GE<FMT_VER::V_180, uint32_t> m_Unknown2b_V18;          // 0x00
+    COND_GE<FMT_VER::V_180, uint32_t> m_Unknown2a_V18; // Looks like an 'end pointer' like 0x27_end
+    COND_GE<FMT_VER::V_180, uint32_t> m_Unknown2b_V18; // 0x00
     COND_GE<FMT_VER::V_180, uint32_t> m_0x27_End_V18;
-    COND_GE<FMT_VER::V_180, uint32_t> m_Unknown2d_V18;          // 0x00
-    COND_GE<FMT_VER::V_180, uint32_t> m_Unknown2e_V18;          // 25? (perhaps layer count?)
+    COND_GE<FMT_VER::V_180, uint32_t> m_Unknown2d_V18; // 0x00
+    COND_GE<FMT_VER::V_180, uint32_t> m_Unknown2e_V18; // 25? (perhaps layer count?)
     COND_GE<FMT_VER::V_180, uint32_t> m_StringCount_V18;
-    COND_GE<FMT_VER::V_180, uint32_t> m_Unknown2g_V18;          // 0x00
+    COND_GE<FMT_VER::V_180, uint32_t> m_Unknown2g_V18; // 0x00
 
     // V18 inserts 9 words between the fields above and the linked lists. They are not
     // list descriptors, and their meaning has not been determined.
     COND_GE<FMT_VER::V_180, std::array<uint32_t, 9>> m_Unknown2h_V18;
 
     // Linked lists grouping top-level elements by type
-    LINKED_LIST m_LL_0x04;              // Net assignments
-    LINKED_LIST m_LL_0x06;              // Component definitions
-    LINKED_LIST m_LL_0x0C;              // Pin definitions
-    LINKED_LIST m_LL_Shapes;            // Shape segments (0x0E) and shapes (0x28)
-    LINKED_LIST m_LL_0x14;              // Graphics
-    LINKED_LIST m_LL_0x1B_Nets;         // Nets
-    LINKED_LIST m_LL_0x1C;              // Padstacks
-    LINKED_LIST m_LL_0x24_0x28;         // Rects and shapes
+    LINKED_LIST m_LL_0x04;      // Net assignments
+    LINKED_LIST m_LL_0x06;      // Component definitions
+    LINKED_LIST m_LL_0x0C;      // Pin definitions
+    LINKED_LIST m_LL_Shapes;    // Shape segments (0x0E) and shapes (0x28)
+    LINKED_LIST m_LL_0x14;      // Graphics
+    LINKED_LIST m_LL_0x1B_Nets; // Nets
+    LINKED_LIST m_LL_0x1C;      // Padstacks
+    LINKED_LIST m_LL_0x24_0x28; // Rects and shapes
     LINKED_LIST m_LL_Unknown1;
-    LINKED_LIST m_LL_0x2B;              // Footprint definitions
-    LINKED_LIST m_LL_0x03_0x30;         // Fields (0x03) and string wrappers (0x30)
-    LINKED_LIST m_LL_0x0A;              // DRC elements
-    LINKED_LIST m_LL_0x1D_0x1E_0x1F;    // Constraint sets, SI models, padstack dims
+    LINKED_LIST m_LL_0x2B;           // Footprint definitions
+    LINKED_LIST m_LL_0x03_0x30;      // Fields (0x03) and string wrappers (0x30)
+    LINKED_LIST m_LL_0x0A;           // DRC elements
+    LINKED_LIST m_LL_0x1D_0x1E_0x1F; // Constraint sets, SI models, padstack dims
     LINKED_LIST m_LL_Unknown2;
-    LINKED_LIST m_LL_0x38;              // Films
-    LINKED_LIST m_LL_0x2C;              // Tables
-    LINKED_LIST m_LL_0x0C_2;            // Secondary pin definitions
+    LINKED_LIST m_LL_0x38;   // Films
+    LINKED_LIST m_LL_0x2C;   // Tables
+    LINKED_LIST m_LL_0x0C_2; // Secondary pin definitions
     LINKED_LIST m_LL_Unknown3;
-    LINKED_LIST m_LL_0x35;              // 0x35 file records.
-    LINKED_LIST m_LL_0x36;              // Definition tables
+    LINKED_LIST m_LL_0x35; // 0x35 file records.
+    LINKED_LIST m_LL_0x36; // Definition tables
     LINKED_LIST m_LL_Unknown4;
     LINKED_LIST m_LL_Unknown5;
-    LINKED_LIST m_LL_0x0A_2;            // A second DRC element list
+    LINKED_LIST m_LL_0x0A_2; // A second DRC element list
 
     // Only V18 onwards has this one. It holds field objects, which earlier versions
     // keep in m_LL_0x03_0x30 instead.
@@ -372,7 +369,7 @@ struct FILE_HEADER
     BOARD_UNITS m_BoardUnits;
     // 3 empty bytes here?
 
-    uint32_t m_Unknown6;
+    uint32_t                          m_Unknown6;
     COND_LT<FMT_VER::V_180, uint32_t> m_Unknown7;
 
     // The end of the 0x27 object(?)
@@ -385,9 +382,9 @@ struct FILE_HEADER
 
     std::array<uint32_t, 50> m_Unknown9;
 
-    uint32_t m_Unknown10a;  // Often 0x000500FF
-    uint32_t m_Unknown10b;  // Similar to 0xFFA60000
-    uint32_t m_Unknown10c;  // Usually 0x01
+    uint32_t m_Unknown10a; // Often 0x000500FF
+    uint32_t m_Unknown10b; // Similar to 0xFFA60000
+    uint32_t m_Unknown10c; // Usually 0x01
 
     // E.g. 1000 for mils
     uint32_t m_UnitsDivisor;
@@ -431,28 +428,28 @@ struct LAYER_INFO
 {
     enum CLASS
     {
-        BOARD_GEOMETRY       = 0x01,
-        COMPONENT_VALUE      = 0x02,
-        DEVICE_TYPE          = 0x03,
-        DRAWING_FORMAT       = 0x04,
-        DRC_ERROR            = 0x05,
-        ETCH                 = 0x06,
-        MANUFACTURING        = 0x07,
-        ANALYSIS             = 0x08,
-        PACKAGE_GEOMETRY     = 0x09,
-        PACKAGE_KEEPIN       = 0x0A,
-        PACKAGE_KEEPOUT      = 0x0B,
-        PIN                  = 0x0C,
-        REF_DES              = 0x0d,
-        ROUTE_KEEPIN         = 0x0e,
-        ROUTE_KEEPOUT        = 0x0f,
-        TOLERANCE            = 0x10,
-        USER_PART_NUMBER     = 0x11,
-        VIA_CLASS            = 0x12,
-        VIA_KEEPOUT          = 0x13,
-        ANTI_ETCH            = 0x14,
-        BOUNDARY             = 0x15,
-        CONSTRAINTS_REGION   = 0x16,
+        BOARD_GEOMETRY = 0x01,
+        COMPONENT_VALUE = 0x02,
+        DEVICE_TYPE = 0x03,
+        DRAWING_FORMAT = 0x04,
+        DRC_ERROR = 0x05,
+        ETCH = 0x06,
+        MANUFACTURING = 0x07,
+        ANALYSIS = 0x08,
+        PACKAGE_GEOMETRY = 0x09,
+        PACKAGE_KEEPIN = 0x0A,
+        PACKAGE_KEEPOUT = 0x0B,
+        PIN = 0x0C,
+        REF_DES = 0x0d,
+        ROUTE_KEEPIN = 0x0e,
+        ROUTE_KEEPOUT = 0x0f,
+        TOLERANCE = 0x10,
+        USER_PART_NUMBER = 0x11,
+        VIA_CLASS = 0x12,
+        VIA_KEEPOUT = 0x13,
+        ANTI_ETCH = 0x14,
+        BOUNDARY = 0x15,
+        CONSTRAINTS_REGION = 0x16,
     };
 
     /**
@@ -465,96 +462,96 @@ struct LAYER_INFO
         // BOARD_GEOMETRY
         // BGEOM_PASTEMASK_BOTTOM     = 0x??
         // BGEOM_PASTEMASK_TOP        = 0x??
-        BGEOM_OUTLINE                 = 0xEA,
-        BGEOM_CONSTRAINT_AREA         = 0xEB,
-        BGEOM_OFF_GRID_AREA           = 0xEC,
-        BGEOM_SOLDERMASK_BOTTOM       = 0xED,
-        BGEOM_SOLDERMASK_TOP          = 0xEE,
-        BGEOM_ASSEMBLY_DETAIL         = 0xEF,
-        BGEOM_SILKSCREEN_BOTTOM       = 0xF0,
-        BGEOM_SILKSCREEN_TOP          = 0xF1,
-        BGEOM_SWITCH_AREA_BOTTOM      = 0xF2,
-        BGEOM_SWITCH_AREA_TOP         = 0xF3,
-        BGEOM_BOTH_ROOMS              = 0xF4,
-        BGEOM_BOTTOM_ROOM             = 0xF5,
-        BGEOM_TOP_ROOM                = 0xF6,
-        BGEOM_PLACE_GRID_BOTTOM       = 0xF7,
-        BGEOM_PLACE_GRID_TOP          = 0xF8,
-        BGEOM_DIMENSION               = 0xF9,
-        BGEOM_TOOLING_CORNERS         = 0xFA,
-        BGEOM_ASSEMBLY_NOTES          = 0xFB,
-        BGEOM_PLATING_BAR             = 0xFC,
-        BGEOM_DESIGN_OUTLINE          = 0xFD,
+        BGEOM_OUTLINE = 0xEA,
+        BGEOM_CONSTRAINT_AREA = 0xEB,
+        BGEOM_OFF_GRID_AREA = 0xEC,
+        BGEOM_SOLDERMASK_BOTTOM = 0xED,
+        BGEOM_SOLDERMASK_TOP = 0xEE,
+        BGEOM_ASSEMBLY_DETAIL = 0xEF,
+        BGEOM_SILKSCREEN_BOTTOM = 0xF0,
+        BGEOM_SILKSCREEN_TOP = 0xF1,
+        BGEOM_SWITCH_AREA_BOTTOM = 0xF2,
+        BGEOM_SWITCH_AREA_TOP = 0xF3,
+        BGEOM_BOTH_ROOMS = 0xF4,
+        BGEOM_BOTTOM_ROOM = 0xF5,
+        BGEOM_TOP_ROOM = 0xF6,
+        BGEOM_PLACE_GRID_BOTTOM = 0xF7,
+        BGEOM_PLACE_GRID_TOP = 0xF8,
+        BGEOM_DIMENSION = 0xF9,
+        BGEOM_TOOLING_CORNERS = 0xFA,
+        BGEOM_ASSEMBLY_NOTES = 0xFB,
+        BGEOM_PLATING_BAR = 0xFC,
+        BGEOM_DESIGN_OUTLINE = 0xFD,
 
         // COMPONENT_VALUE / DEVICE_TYPE / USER_PART_NUMBER
         // REF_DES / TOLERANCE
-        DISPLAY_BOTTOM               = 0xF8,
-        DISPLAY_TOP                  = 0xF9,
-        SILKSCREEN_BOTTOM            = 0xFA,
-        SILKSCREEN_TOP               = 0xFB,
-        ASSEMBLY_BOTTOM              = 0xFC,
-        ASSEMBLY_TOP                 = 0xFD,
+        DISPLAY_BOTTOM = 0xF8,
+        DISPLAY_TOP = 0xF9,
+        SILKSCREEN_BOTTOM = 0xFA,
+        SILKSCREEN_TOP = 0xFB,
+        ASSEMBLY_BOTTOM = 0xFC,
+        ASSEMBLY_TOP = 0xFD,
 
         // ANALYSIS
-        ANALYSIS_PCB_TEMPERATURE     = 0xF8,
-        ANALYSIS_HIGH_ISOCONTOUR     = 0xF9,
-        ANALYSIS_MEDIUM3_ISOCONTOUR  = 0xFA,
-        ANALYSIS_MEDIUM2_ISOCONTOUR  = 0xFB,
-        ANALYSIS_MEDIUM1_ISOCONTOUR  = 0xFC,
-        ANALYSIS_LOW_ISOCONTOUR      = 0xFD,
+        ANALYSIS_PCB_TEMPERATURE = 0xF8,
+        ANALYSIS_HIGH_ISOCONTOUR = 0xF9,
+        ANALYSIS_MEDIUM3_ISOCONTOUR = 0xFA,
+        ANALYSIS_MEDIUM2_ISOCONTOUR = 0xFB,
+        ANALYSIS_MEDIUM1_ISOCONTOUR = 0xFC,
+        ANALYSIS_LOW_ISOCONTOUR = 0xFD,
 
         // DRAWING_FORMAT
-        DFMT_REVISION_DATA           = 0xF9,
-        DFMT_REVISION_BLOCK          = 0xFA,
-        DFMT_TITLE_DATA              = 0xFB,
-        DFMT_TITLE_BLOCK             = 0xFC,
-        DFMT_OUTLINE                 = 0xFD,
+        DFMT_REVISION_DATA = 0xF9,
+        DFMT_REVISION_BLOCK = 0xFA,
+        DFMT_TITLE_DATA = 0xFB,
+        DFMT_TITLE_BLOCK = 0xFC,
+        DFMT_OUTLINE = 0xFD,
 
         // PACKAGE_GEOMETRY
-        PGEOM_PASTEMASK_BOTTOM       = 0xEC,
-        PGEOM_PASTEMASK_TOP          = 0xED,
-        PGEOM_DFA_BOUND_BOTTOM       = 0xEE,
-        PGEOM_DFA_BOUND_TOP          = 0xEF,
-        PGEOM_DISPLAY_BOTTOM         = 0xF1,
-        PGEOM_DISPLAY_TOP            = 0xF2,
-        PGEOM_SOLDERMASK_BOTTOM      = 0xF3,
-        PGEOM_SOLDERMASK_TOP         = 0xF4,
-        PGEOM_BODY_CENTER            = 0xF5,
-        PGEOM_SILKSCREEN_BOTTOM      = 0xF6,
-        PGEOM_SILKSCREEN_TOP         = 0xF7,
-        PGEOM_PAD_STACK_NAME         = 0xF8,
-        PGEOM_PIN_NUMBER             = 0xF9,
-        PGEOM_PLACE_BOUND_BOTTOM     = 0xFA,
-        PGEOM_PLACE_BOUND_TOP        = 0xFB,
-        PGEOM_ASSEMBLY_BOTTOM        = 0xFC,
-        PGEOM_ASSEMBLY_TOP           = 0xFD,
+        PGEOM_PASTEMASK_BOTTOM = 0xEC,
+        PGEOM_PASTEMASK_TOP = 0xED,
+        PGEOM_DFA_BOUND_BOTTOM = 0xEE,
+        PGEOM_DFA_BOUND_TOP = 0xEF,
+        PGEOM_DISPLAY_BOTTOM = 0xF1,
+        PGEOM_DISPLAY_TOP = 0xF2,
+        PGEOM_SOLDERMASK_BOTTOM = 0xF3,
+        PGEOM_SOLDERMASK_TOP = 0xF4,
+        PGEOM_BODY_CENTER = 0xF5,
+        PGEOM_SILKSCREEN_BOTTOM = 0xF6,
+        PGEOM_SILKSCREEN_TOP = 0xF7,
+        PGEOM_PAD_STACK_NAME = 0xF8,
+        PGEOM_PIN_NUMBER = 0xF9,
+        PGEOM_PLACE_BOUND_BOTTOM = 0xFA,
+        PGEOM_PLACE_BOUND_TOP = 0xFB,
+        PGEOM_ASSEMBLY_BOTTOM = 0xFC,
+        PGEOM_ASSEMBLY_TOP = 0xFD,
 
         // MANUFACTURING
-        MFR_XSECTION_CHART           = 0xF0,
-        MFR_NO_PROBE_BOTTOM          = 0xF1,
-        MFR_NO_PROBE_TOP             = 0xF2,
-        MFR_AUTOSILK_BOTTOM          = 0xF3,
-        MFR_AUTOSILK_TOP             = 0xF4,
-        MFR_PROBE_BOTTOM             = 0xF5,
-        MFR_PROBE_TOP                = 0xF6,
-        MFR_NCDRILL_FIGURE           = 0xF7,
-        MFR_NCDRILL_LEGEND           = 0xF8,
-        MFR_NO_GLOSS_INTERNAL        = 0xF9,
-        MFR_NO_GLOSS_BOTTOM          = 0xFA,
-        MFR_NO_GLOSS_TOP             = 0xFB,
-        MFR_NO_GLOSS_ALL             = 0xFC,
-        MFR_PHOTOPLOT_OUTLINE        = 0xFD,
+        MFR_XSECTION_CHART = 0xF0,
+        MFR_NO_PROBE_BOTTOM = 0xF1,
+        MFR_NO_PROBE_TOP = 0xF2,
+        MFR_AUTOSILK_BOTTOM = 0xF3,
+        MFR_AUTOSILK_TOP = 0xF4,
+        MFR_PROBE_BOTTOM = 0xF5,
+        MFR_PROBE_TOP = 0xF6,
+        MFR_NCDRILL_FIGURE = 0xF7,
+        MFR_NCDRILL_LEGEND = 0xF8,
+        MFR_NO_GLOSS_INTERNAL = 0xF9,
+        MFR_NO_GLOSS_BOTTOM = 0xFA,
+        MFR_NO_GLOSS_TOP = 0xFB,
+        MFR_NO_GLOSS_ALL = 0xFC,
+        MFR_PHOTOPLOT_OUTLINE = 0xFD,
 
         // CONSTRAINTS_REGION
-        CREG_ALL                     = 0xFD,
+        CREG_ALL = 0xFD,
 
         // PACKAGE_KEEPIN / ROUTE_KEEPIN
-        KEEPIN_ALL                   = 0xFD,
+        KEEPIN_ALL = 0xFD,
 
         // PACKAGE_KEEPOUT / ROUTE_KEEPOUT / VIA_KEEPOUT
-        KEEPOUT_BOTTOM               = 0xFB,
-        KEEPOUT_TOP                  = 0xFC,
-        KEEPOUT_ALL                  = 0xFD,
+        KEEPOUT_BOTTOM = 0xFB,
+        KEEPOUT_TOP = 0xFC,
+        KEEPOUT_ALL = 0xFD,
     };
 
     uint8_t m_Class;
@@ -574,7 +571,7 @@ struct BLK_0x01_ARC
     static constexpr uint8_t BLOCK_TYPE_CODE = 0x01;
 
     uint8_t  m_UnknownByte;
-    uint8_t  m_SubType;     ///< Bit 6 (0x40) = clockwise direction
+    uint8_t  m_SubType; ///< Bit 6 (0x40) = clockwise direction
     uint32_t m_Key;
     uint32_t m_Next;
     uint32_t m_Parent;
@@ -647,15 +644,15 @@ enum FIELD_KEYS
 {
     LOGICAL_PATH = 0x37,
     MIN_LINE_WIDTH = 0x55,
-    NET_SCHEDULE = 0x77,          ///< Net class/schedule assignment
-    CLIP_N = 0x87,                ///< Next CLIP_n value
-    CLIP_DRAWING = 0x88,          ///< Items pasted from a clipboard, holds CLIP_<n> or FALSE
+    NET_SCHEDULE = 0x77, ///< Net class/schedule assignment
+    CLIP_N = 0x87,       ///< Next CLIP_n value
+    CLIP_DRAWING = 0x88, ///< Items pasted from a clipboard, holds CLIP_<n> or FALSE
     MAX_LINE_WIDTH = 0x173,
     MIN_NECK_WIDTH = 0x5c,
     MAX_NECK_LENGTH = 0x1fb,
-    PHYS_CONSTRAINT_SET = 0x1a0,  ///< Physical Constraint Set assignment
-    MODEL_3D_FILE = 0x345,        ///< 3D model file name, size, mtime and display colour
-    MODEL_3D_PLACEMENT = 0x346,   ///< 3D model units, XYZ offset and XYZ rotation
+    PHYS_CONSTRAINT_SET = 0x1a0, ///< Physical Constraint Set assignment
+    MODEL_3D_FILE = 0x345,       ///< 3D model file name, size, mtime and display colour
+    MODEL_3D_PLACEMENT = 0x346,  ///< 3D model units, XYZ offset and XYZ rotation
 };
 
 
@@ -797,10 +794,7 @@ struct BLK_0x08_PIN_NUMBER
 
     uint32_t m_Ptr4;
 
-    uint32_t GetStrPtr() const
-    {
-        return m_StrPtr.value_or( m_StrPtr16x.value_or( 0 ) );
-    }
+    uint32_t GetStrPtr() const { return m_StrPtr.value_or( m_StrPtr16x.value_or( 0 ) ); }
 };
 
 
@@ -878,8 +872,8 @@ struct BLK_0x0C_PIN_DEF
 
     uint8_t    m_T;
     LAYER_INFO m_Layer;
-    uint32_t m_Key;
-    uint32_t m_Next;
+    uint32_t   m_Key;
+    uint32_t   m_Next;
 
     uint32_t m_Unknown1;
     uint32_t m_Unknown2;
@@ -905,10 +899,7 @@ struct BLK_0x0C_PIN_DEF
 
     COND_GE_LT<FMT_VER::V_174, FMT_VER::V_180, uint32_t> m_Unknown8;
 
-    uint32_t GetShape() const
-    {
-        return m_Shape16x.value_or( m_Shape.value_or( 0 ) );
-    }
+    uint32_t GetShape() const { return m_Shape16x.value_or( m_Shape.value_or( 0 ) ); }
 };
 
 
@@ -927,8 +918,8 @@ struct BLK_0x0D_PAD
 
     COND_GE<FMT_VER::V_174, uint32_t> m_Unknown1;
 
-    int32_t m_CoordsX;  ///< Board coordinates. Use SetFPRelativePosition() for KiCad FP-local space.
-    int32_t m_CoordsY;  ///< Board coordinates. Use SetFPRelativePosition() for KiCad FP-local space.
+    int32_t m_CoordsX; ///< Board coordinates. Use SetFPRelativePosition() for KiCad FP-local space.
+    int32_t m_CoordsY; ///< Board coordinates. Use SetFPRelativePosition() for KiCad FP-local space.
 
     uint32_t m_PadStack;
     uint32_t m_Unknown2;
@@ -936,7 +927,7 @@ struct BLK_0x0D_PAD
     COND_GE<FMT_VER::V_172, uint32_t> m_Unknown3;
 
     uint32_t m_Flags;
-    uint32_t m_Rotation;  ///< Board-absolute millidegrees. Subtract footprint rotation for FP-local orientation.
+    uint32_t m_Rotation; ///< Board-absolute millidegrees. Subtract footprint rotation for FP-local orientation.
 };
 
 
@@ -947,11 +938,11 @@ struct BLK_0x0E_RECT
 {
     static constexpr uint8_t BLOCK_TYPE_CODE = 0x0E;
 
-    uint8_t  m_T;
+    uint8_t    m_T;
     LAYER_INFO m_Layer;
-    uint32_t m_Key;
-    uint32_t m_Next;
-    uint32_t m_FpPtr;
+    uint32_t   m_Key;
+    uint32_t   m_Next;
+    uint32_t   m_FpPtr;
 
     uint32_t m_Unknown1;
     uint32_t m_Unknown2;
@@ -1042,8 +1033,8 @@ struct BLK_0x10_FUNCTION_INST
     uint32_t m_FirstPinInstance;
 
     uint32_t m_FunctionName;
-    uint32_t m_Slots; // 0x0F?
-    uint32_t m_Fields;     // Presumably a pointer to a string
+    uint32_t m_Slots;  // 0x0F?
+    uint32_t m_Fields; // Presumably a pointer to a string
 };
 
 
@@ -1345,8 +1336,8 @@ struct BLK_0x1C_PADSTACK
         enum PAD_FLAGS
         {
             // Some through-holes have this, some don't
-            FLAG_UNKNOWN1   = 0x01,
-            FLAG_PLATED     = 0x20,
+            FLAG_UNKNOWN1 = 0x01,
+            FLAG_PLATED = 0x20,
         };
 
         // Presumably the same as the one in the v16x header
@@ -1442,14 +1433,14 @@ struct BLK_0x1C_PADSTACK
         // V<172 verified slots
         SOLDERMASK_TOP_V16X = 1,
         SOLDERMASK_BOT_V16X = 5,
-        PASTEMASK_TOP_V16X  = 6,
-        FILMMASK_TOP_V16X   = 8,
+        PASTEMASK_TOP_V16X = 6,
+        FILMMASK_TOP_V16X = 8,
 
         // V>=172 verified slots
         SOLDERMASK_TOP_V17X = 14,
         SOLDERMASK_BOT_V17X = 15,
-        PASTEMASK_TOP_V17X  = 16,
-        PASTEMASK_BOT_V17X  = 17
+        PASTEMASK_TOP_V17X = 16,
+        PASTEMASK_BOT_V17X = 17
     };
 
     /**
@@ -1547,9 +1538,9 @@ struct BLK_0x1D_CONSTRAINT_SET
     static constexpr uint8_t BLOCK_TYPE_CODE = 0x1D;
 
     uint32_t m_Key;
-    uint32_t m_Next;         ///< Linked list next pointer (used by LL_WALKER)
-    uint32_t m_NameStrKey;   ///< String table key for constraint set name
-    uint32_t m_FieldPtr;     ///< Pointer to 0x03 FIELD with CS name (fallback when m_NameStrKey fails)
+    uint32_t m_Next;       ///< Linked list next pointer (used by LL_WALKER)
+    uint32_t m_NameStrKey; ///< String table key for constraint set name
+    uint32_t m_FieldPtr;   ///< Pointer to 0x03 FIELD with CS name (fallback when m_NameStrKey fails)
     uint16_t m_SizeA;
     uint16_t m_SizeB;
 
@@ -1580,7 +1571,7 @@ struct BLK_0x1E_SI_MODEL
     uint8_t  m_Type;
     uint16_t m_T2;
     uint32_t m_Key;
-    uint32_t m_Next;         ///< Linked list next pointer (used by LL_WALKER)
+    uint32_t m_Next; ///< Linked list next pointer (used by LL_WALKER)
 
     // Present in V_161, 16.2 (TWR-MCF51JG LAY-26493) and Kinoma (V_164); no 16.0 sample yet
     COND_GE<FMT_VER::V_161, uint16_t> m_Unknown2;
@@ -1603,7 +1594,7 @@ struct BLK_0x1F_PADSTACK_DIM
     static constexpr uint8_t BLOCK_TYPE_CODE = 0x1F;
 
     uint32_t m_Key;
-    uint32_t m_Next;         ///< Linked list next pointer (used by LL_WALKER)
+    uint32_t m_Next; ///< Linked list next pointer (used by LL_WALKER)
     uint32_t m_Unknown2;
     uint32_t m_Unknown3;
     uint32_t m_Unknown4;
@@ -1756,7 +1747,7 @@ struct BLK_0x26_MATCH_GROUP
     COND_GE<FMT_VER::V_172, uint32_t> m_Unknown1;
 
     uint32_t m_GroupPtr;
-    uint32_t m_ConstPtr;  ///< Points to timing/delay constraints (field type 0x63), not physical constraints
+    uint32_t m_ConstPtr; ///< Points to timing/delay constraints (field type 0x63), not physical constraints
 
     COND_GE<FMT_VER::V_174, uint32_t> m_Unknown2;
 };
@@ -1827,10 +1818,7 @@ struct BLK_0x28_SHAPE
 
     std::array<int32_t, 4> m_Coords;
 
-    uint32_t GetTablePtr() const
-    {
-        return m_TablePtr.value_or( m_TablePtr_16x.value_or( 0 ) );
-    }
+    uint32_t GetTablePtr() const { return m_TablePtr.value_or( m_TablePtr_16x.value_or( 0 ) ); }
 };
 
 
@@ -2008,9 +1996,9 @@ struct BLK_0x2D_FOOTPRINT_INST
 {
     static constexpr uint8_t BLOCK_TYPE_CODE = 0x2D;
 
-    uint8_t  m_UnknownByte1;
-    uint8_t  m_Layer;         // 0 = top (F_Cu), 1 = bottom (B_Cu)
-    uint8_t  m_UnknownByte2;
+    uint8_t m_UnknownByte1;
+    uint8_t m_Layer; // 0 = top (F_Cu), 1 = bottom (B_Cu)
+    uint8_t m_UnknownByte2;
 
     uint32_t m_Key;
 
@@ -2028,7 +2016,7 @@ struct BLK_0x2D_FOOTPRINT_INST
 
     uint32_t m_Flags;
 
-    uint32_t m_Rotation;  ///< Millidegrees (divide by 1000 for degrees)
+    uint32_t m_Rotation; ///< Millidegrees (divide by 1000 for degrees)
     int32_t  m_CoordX;
     int32_t  m_CoordY;
 
@@ -2037,17 +2025,14 @@ struct BLK_0x2D_FOOTPRINT_INST
 
     uint32_t m_GraphicPtr;
     uint32_t m_FirstPadPtr;
-    uint32_t m_TextPtr;  // Points to 0x30
+    uint32_t m_TextPtr; // Points to 0x30
 
     uint32_t m_AssemblyPtr;
     uint32_t m_AreasPtr;
     uint32_t m_UnknownPtr1;
     uint32_t m_UnknownPtr2;
 
-    uint32_t GetInstRef() const
-    {
-        return m_InstRef.value_or( m_InstRef16x.value_or( 0 ) );
-    }
+    uint32_t GetInstRef() const { return m_InstRef.value_or( m_InstRef16x.value_or( 0 ) ); }
 };
 
 
@@ -2065,8 +2050,8 @@ struct BLK_0x2E_CONNECTION
     uint32_t m_Next;
     uint32_t m_NetAssignment;
     uint32_t m_Unknown1;
-    int32_t m_CoordX;
-    int32_t m_CoordY;
+    int32_t  m_CoordX;
+    int32_t  m_CoordY;
     uint32_t m_Connection;
     uint32_t m_Unknown2;
 
@@ -2147,17 +2132,14 @@ struct BLK_0x30_STR_WRAPPER
     int32_t m_CoordsY;
 
     uint32_t m_Unknown5;
-    uint32_t m_Rotation;  ///< Millidegrees
+    uint32_t m_Rotation; ///< Millidegrees
 
     COND_LT<FMT_VER::V_172, uint32_t> m_PtrGroup_16x;
 
     /// Zero or key of a 0x3E block.
     COND_GE<FMT_VER::V_181, uint32_t> m_Ptr0x3E_V181;
 
-    uint32_t GetGroupPtr() const
-    {
-        return m_PtrGroup_17x.value_or( m_PtrGroup_16x.value_or( 0 ) );
-    }
+    uint32_t GetGroupPtr() const { return m_PtrGroup_17x.value_or( m_PtrGroup_16x.value_or( 0 ) ); }
 };
 
 
@@ -2597,11 +2579,9 @@ struct BLK_0x3C_KEY_LIST
  * codes, which are special-cased
  */
 template <typename T>
-concept ALLEGRO_BLOCK_DATA = requires
-{
-    { T::BLOCK_TYPE_CODE }->std::convertible_to<uint8_t>;
-}
-|| std::is_same_v<T, BLK_0x15_16_17_SEGMENT>;
+concept ALLEGRO_BLOCK_DATA = requires {
+    { T::BLOCK_TYPE_CODE } -> std::convertible_to<uint8_t>;
+} || std::is_same_v<T, BLK_0x15_16_17_SEGMENT>;
 
 
 } // namespace ALLEGRO

@@ -62,23 +62,22 @@ public:
     bool SaveLog( const wxFileName& logFileName, REPORTER* aRpt );
 
     // Loads a P&S event log and the associated board file. These always go together.
-    bool Load( const wxFileName& logFileName, REPORTER* aRpt, const wxString boardFileName = wxT("") );
+    bool Load( const wxFileName& logFileName, REPORTER* aRpt, const wxString boardFileName = wxT( "" ) );
     const std::optional<wxString> GetLogBoardHash( const wxString& logFileName );
-    
+
     std::vector<BOARD_CONNECTED_ITEM*> ItemsById( const PNS::LOGGER::EVENT_ENTRY& evt );
-    BOARD_CONNECTED_ITEM* ItemById( const PNS::LOGGER::EVENT_ENTRY& evt );
+    BOARD_CONNECTED_ITEM*              ItemById( const PNS::LOGGER::EVENT_ENTRY& evt );
 
     std::vector<PNS::LOGGER::EVENT_ENTRY>& Events() { return m_events; }
 
-    void SetBoard( std::shared_ptr<BOARD> brd ) { m_board = brd; }
+    void                   SetBoard( std::shared_ptr<BOARD> brd ) { m_board = brd; }
     std::shared_ptr<BOARD> GetBoard() const { return m_board; }
 
     PNS::ROUTING_SETTINGS* GetRoutingSettings() const { return m_routerSettings.get(); }
 
     const COMMIT_STATE& GetExpectedResult() const { return m_commitState; }
 
-    void SetExpectedResult( const COMMIT_STATE&                     aCommitState,
-                            std::vector<std::unique_ptr<PNS::ITEM>> aParsedItems )
+    void SetExpectedResult( const COMMIT_STATE& aCommitState, std::vector<std::unique_ptr<PNS::ITEM>> aParsedItems )
     {
         m_commitState = aCommitState;
         m_parsed_items = std::move( aParsedItems );
@@ -89,29 +88,29 @@ public:
     void SetMode( PNS::ROUTER_MODE aMode ) { m_mode = aMode; }
     void SetTestCaseType( PNS::LOGGER::TEST_CASE_TYPE aType ) { m_testCaseType = aType; }
     std::optional<PNS::LOGGER::TEST_CASE_TYPE> GetTestCaseType() const { return m_testCaseType; }
-    
+
 private:
     bool parseLegacyCommonPnsProps( PNS::ITEM* aItem, const wxString& cmd, wxStringTokenizer& aTokens );
     std::unique_ptr<PNS::SEGMENT> parseLegacyPnsSegmentFromString( wxStringTokenizer& aTokens );
-    std::unique_ptr<PNS::VIA> parseLegacyPnsViaFromString( wxStringTokenizer& aTokens );
-    std::unique_ptr<PNS::ITEM> parseLegacyItemFromString( wxStringTokenizer& aTokens );
-    std::shared_ptr<SHAPE> parseLegacyShape( SHAPE_TYPE expectedType, wxStringTokenizer& aTokens );
+    std::unique_ptr<PNS::VIA>     parseLegacyPnsViaFromString( wxStringTokenizer& aTokens );
+    std::unique_ptr<PNS::ITEM>    parseLegacyItemFromString( wxStringTokenizer& aTokens );
+    std::shared_ptr<SHAPE>        parseLegacyShape( SHAPE_TYPE expectedType, wxStringTokenizer& aTokens );
 
-    std::shared_ptr<SHAPE> parseShape( const nlohmann::json& aJSON );
-    bool parseCommonPnsProps( const nlohmann::json& aJSON, PNS::ITEM* aItem );
+    std::shared_ptr<SHAPE>     parseShape( const nlohmann::json& aJSON );
+    bool                       parseCommonPnsProps( const nlohmann::json& aJSON, PNS::ITEM* aItem );
     std::unique_ptr<PNS::ITEM> parseItem( const nlohmann::json& aJSON );
-    bool loadJsonLog( const wxString& aFilename, REPORTER* aRpt, bool aHashOnly = false );
-    bool loadLegacyLog( const wxString& aFilename, REPORTER* aRpt );
-    
+    bool                       loadJsonLog( const wxString& aFilename, REPORTER* aRpt, bool aHashOnly = false );
+    bool                       loadLegacyLog( const wxString& aFilename, REPORTER* aRpt );
+
 private:
-    std::optional<wxString>                 m_boardHash;
-    std::shared_ptr<SETTINGS_MANAGER>       m_settingsMgr;
-    std::unique_ptr<PNS::ROUTING_SETTINGS>  m_routerSettings;
-    std::vector<PNS::LOGGER::EVENT_ENTRY>   m_events;
-    std::shared_ptr<BOARD>                  m_board;
-    COMMIT_STATE                            m_commitState;
-    std::vector<std::unique_ptr<PNS::ITEM>> m_parsed_items;
-    PNS::ROUTER_MODE                        m_mode;
+    std::optional<wxString>                    m_boardHash;
+    std::shared_ptr<SETTINGS_MANAGER>          m_settingsMgr;
+    std::unique_ptr<PNS::ROUTING_SETTINGS>     m_routerSettings;
+    std::vector<PNS::LOGGER::EVENT_ENTRY>      m_events;
+    std::shared_ptr<BOARD>                     m_board;
+    COMMIT_STATE                               m_commitState;
+    std::vector<std::unique_ptr<PNS::ITEM>>    m_parsed_items;
+    PNS::ROUTER_MODE                           m_mode;
     std::optional<PNS::LOGGER::TEST_CASE_TYPE> m_testCaseType;
 };
 

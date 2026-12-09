@@ -132,45 +132,44 @@ void GERBVIEW_FRAME::configureToolbars()
     EDA_DRAW_FRAME::configureToolbars();
 
     // Register factories for the various toolbar controls
-    auto layerBoxFactory =
-            [this]( ACTION_TOOLBAR* aToolbar )
-            {
-                if( !m_SelLayerBox )
+    auto layerBoxFactory = [this]( ACTION_TOOLBAR* aToolbar )
+    {
+        if( !m_SelLayerBox )
+        {
+            m_SelLayerBox = new GBR_LAYER_BOX_SELECTOR( aToolbar, ID_TOOLBARH_GERBVIEW_SELECT_ACTIVE_LAYER,
+                                                        wxDefaultPosition, wxDefaultSize, 0, nullptr );
+        }
+
+        m_SelLayerBox->Resync();
+        aToolbar->Add( m_SelLayerBox );
+
+        // UI update handler for the control
+        aToolbar->Bind(
+                wxEVT_UPDATE_UI,
+                [this]( wxUpdateUIEvent& aEvent [[maybe_unused]] )
                 {
-                    m_SelLayerBox = new GBR_LAYER_BOX_SELECTOR( aToolbar, ID_TOOLBARH_GERBVIEW_SELECT_ACTIVE_LAYER,
-                                                                wxDefaultPosition, wxDefaultSize, 0, nullptr );
-                }
-
-                m_SelLayerBox->Resync();
-                aToolbar->Add( m_SelLayerBox );
-
-                // UI update handler for the control
-                aToolbar->Bind( wxEVT_UPDATE_UI,
-                                [this]( wxUpdateUIEvent& aEvent [[maybe_unused]] )
-                                    {
-                                        if( m_SelLayerBox->GetCount() )
-                                        {
-                                            if( m_SelLayerBox->GetSelection() != GetActiveLayer() )
-                                                m_SelLayerBox->SetSelection( GetActiveLayer() );
-                                        }
-                                    },
-                                m_SelLayerBox->GetId() );
-            };
+                    if( m_SelLayerBox->GetCount() )
+                    {
+                        if( m_SelLayerBox->GetSelection() != GetActiveLayer() )
+                            m_SelLayerBox->SetSelection( GetActiveLayer() );
+                    }
+                },
+                m_SelLayerBox->GetId() );
+    };
 
     RegisterCustomToolbarControlFactory( ACTION_TOOLBAR_CONTROLS::layerSelector, layerBoxFactory );
 
 
-    auto textInfoFactory =
-            [this]( ACTION_TOOLBAR* aToolbar )
-            {
-                if( !m_TextInfo )
-                {
-                    m_TextInfo = new wxTextCtrl( aToolbar, ID_TOOLBARH_GERBER_DATA_TEXT_BOX, wxEmptyString,
-                                                wxDefaultPosition, wxDefaultSize, wxTE_READONLY );
-                }
+    auto textInfoFactory = [this]( ACTION_TOOLBAR* aToolbar )
+    {
+        if( !m_TextInfo )
+        {
+            m_TextInfo = new wxTextCtrl( aToolbar, ID_TOOLBARH_GERBER_DATA_TEXT_BOX, wxEmptyString, wxDefaultPosition,
+                                         wxDefaultSize, wxTE_READONLY );
+        }
 
-                aToolbar->Add( m_TextInfo );
-            };
+        aToolbar->Add( m_TextInfo );
+    };
 
     RegisterCustomToolbarControlFactory( GERBVIEW_ACTION_TOOLBAR_CONTROLS::textInfo, textInfoFactory );
 
@@ -178,91 +177,87 @@ void GERBVIEW_FRAME::configureToolbars()
     // Creates box to display and choose components:
     // (note, when the m_tbTopAux is recreated, tools are deleted, but controls
     // are not deleted: they are just no longer managed by the toolbar
-    auto componentBoxFactory =
-            [this]( ACTION_TOOLBAR* aToolbar )
-            {
-                if( !m_SelComponentBox )
-                    m_SelComponentBox = new wxChoice( aToolbar, ID_GBR_AUX_TOOLBAR_PCB_CMP_CHOICE );
+    auto componentBoxFactory = [this]( ACTION_TOOLBAR* aToolbar )
+    {
+        if( !m_SelComponentBox )
+            m_SelComponentBox = new wxChoice( aToolbar, ID_GBR_AUX_TOOLBAR_PCB_CMP_CHOICE );
 
-                if( !m_cmpText )
-                    m_cmpText = new wxStaticText( aToolbar, wxID_ANY, _( "Cmp:" ) + wxS( " " ) );
+        if( !m_cmpText )
+            m_cmpText = new wxStaticText( aToolbar, wxID_ANY, _( "Cmp:" ) + wxS( " " ) );
 
-                m_SelComponentBox->SetToolTip( _("Highlight items belonging to this component") );
-                m_cmpText->SetLabel( _( "Cmp:" ) + wxS( " " ) );     // can change when changing the language
+        m_SelComponentBox->SetToolTip( _( "Highlight items belonging to this component" ) );
+        m_cmpText->SetLabel( _( "Cmp:" ) + wxS( " " ) ); // can change when changing the language
 
-                updateComponentListSelectBox();
+        updateComponentListSelectBox();
 
-                aToolbar->Add( m_cmpText );
-                aToolbar->Add( m_SelComponentBox );
-            };
+        aToolbar->Add( m_cmpText );
+        aToolbar->Add( m_SelComponentBox );
+    };
 
     RegisterCustomToolbarControlFactory( GERBVIEW_ACTION_TOOLBAR_CONTROLS::componentHighlight, componentBoxFactory );
 
 
     // Creates choice box to display net names and highlight selected:
-    auto netBoxFactory =
-            [this]( ACTION_TOOLBAR* aToolbar )
-            {
-                if( !m_SelNetnameBox )
-                m_SelNetnameBox = new wxChoice( aToolbar, ID_GBR_AUX_TOOLBAR_PCB_NET_CHOICE );
+    auto netBoxFactory = [this]( ACTION_TOOLBAR* aToolbar )
+    {
+        if( !m_SelNetnameBox )
+            m_SelNetnameBox = new wxChoice( aToolbar, ID_GBR_AUX_TOOLBAR_PCB_NET_CHOICE );
 
-                if( !m_netText )
-                    m_netText = new wxStaticText( aToolbar, wxID_ANY, _( "Net:" ) );
+        if( !m_netText )
+            m_netText = new wxStaticText( aToolbar, wxID_ANY, _( "Net:" ) );
 
-                m_SelNetnameBox->SetToolTip( _("Highlight items belonging to this net") );
-                m_netText->SetLabel( _( "Net:" ) );     // can change when changing the language
+        m_SelNetnameBox->SetToolTip( _( "Highlight items belonging to this net" ) );
+        m_netText->SetLabel( _( "Net:" ) ); // can change when changing the language
 
-                updateNetnameListSelectBox();
+        updateNetnameListSelectBox();
 
-                aToolbar->Add( m_netText );
-                aToolbar->Add( m_SelNetnameBox );
-            };
+        aToolbar->Add( m_netText );
+        aToolbar->Add( m_SelNetnameBox );
+    };
 
     RegisterCustomToolbarControlFactory( GERBVIEW_ACTION_TOOLBAR_CONTROLS::netHighlight, netBoxFactory );
 
 
     // Creates choice box to display aperture attributes and highlight selected:
-    auto appertureBoxFactory =
-            [this]( ACTION_TOOLBAR* aToolbar )
-            {
-                if( !m_SelAperAttributesBox )
-                    m_SelAperAttributesBox = new wxChoice( aToolbar, ID_GBR_AUX_TOOLBAR_PCB_APERATTRIBUTES_CHOICE );
+    auto appertureBoxFactory = [this]( ACTION_TOOLBAR* aToolbar )
+    {
+        if( !m_SelAperAttributesBox )
+            m_SelAperAttributesBox = new wxChoice( aToolbar, ID_GBR_AUX_TOOLBAR_PCB_APERATTRIBUTES_CHOICE );
 
-                if( !m_apertText )
-                    m_apertText = new wxStaticText( aToolbar, wxID_ANY, _( "Attr:" ) );
+        if( !m_apertText )
+            m_apertText = new wxStaticText( aToolbar, wxID_ANY, _( "Attr:" ) );
 
-                m_SelAperAttributesBox->SetToolTip( _( "Highlight items with this aperture attribute" ) );
-                m_apertText->SetLabel( _( "Attr:" ) ); // can change when changing the language
+        m_SelAperAttributesBox->SetToolTip( _( "Highlight items with this aperture attribute" ) );
+        m_apertText->SetLabel( _( "Attr:" ) ); // can change when changing the language
 
-                updateAperAttributesSelectBox();
+        updateAperAttributesSelectBox();
 
-                aToolbar->Add( m_apertText );
-                aToolbar->Add( m_SelAperAttributesBox );
-            };
+        aToolbar->Add( m_apertText );
+        aToolbar->Add( m_SelAperAttributesBox );
+    };
 
     RegisterCustomToolbarControlFactory( GERBVIEW_ACTION_TOOLBAR_CONTROLS::appertureHighlight, appertureBoxFactory );
 
 
     // D-code selection
-    auto dcodeSelectorFactory =
-            [this]( ACTION_TOOLBAR* aToolbar )
-            {
-                if( !m_DCodeSelector )
-                {
-                    m_DCodeSelector = new DCODE_SELECTION_BOX( aToolbar, ID_TOOLBARH_GERBER_SELECT_ACTIVE_DCODE,
-                                                               wxDefaultPosition, wxSize( 150, -1 ) );
-                }
+    auto dcodeSelectorFactory = [this]( ACTION_TOOLBAR* aToolbar )
+    {
+        if( !m_DCodeSelector )
+        {
+            m_DCodeSelector = new DCODE_SELECTION_BOX( aToolbar, ID_TOOLBARH_GERBER_SELECT_ACTIVE_DCODE,
+                                                       wxDefaultPosition, wxSize( 150, -1 ) );
+        }
 
-                if( !m_dcodeText )
-                    m_dcodeText = new wxStaticText( aToolbar, wxID_ANY, _( "DCode:" ) );
+        if( !m_dcodeText )
+            m_dcodeText = new wxStaticText( aToolbar, wxID_ANY, _( "DCode:" ) );
 
-                m_dcodeText->SetLabel( _( "DCode:" ) );
+        m_dcodeText->SetLabel( _( "DCode:" ) );
 
-                updateDCodeSelectBox();
+        updateDCodeSelectBox();
 
-                aToolbar->Add( m_dcodeText );
-                aToolbar->Add( m_DCodeSelector );
-            };
+        aToolbar->Add( m_dcodeText );
+        aToolbar->Add( m_DCodeSelector );
+    };
 
     RegisterCustomToolbarControlFactory( GERBVIEW_ACTION_TOOLBAR_CONTROLS::dcodeSelector, dcodeSelectorFactory );
 }
@@ -274,12 +269,8 @@ void GERBVIEW_FRAME::ClearToolbarControl( int aId )
 
     switch( aId )
     {
-    case ID_TOOLBARH_GERBVIEW_SELECT_ACTIVE_LAYER:
-        m_SelLayerBox = nullptr;
-        break;
-    case ID_TOOLBARH_GERBER_DATA_TEXT_BOX:
-        m_TextInfo = nullptr;
-        break;
+    case ID_TOOLBARH_GERBVIEW_SELECT_ACTIVE_LAYER: m_SelLayerBox = nullptr; break;
+    case ID_TOOLBARH_GERBER_DATA_TEXT_BOX: m_TextInfo = nullptr; break;
     case ID_GBR_AUX_TOOLBAR_PCB_CMP_CHOICE:
         m_SelComponentBox = nullptr;
         m_cmpText = nullptr;
@@ -300,22 +291,19 @@ void GERBVIEW_FRAME::ClearToolbarControl( int aId )
 }
 
 
-ACTION_TOOLBAR_CONTROL GERBVIEW_ACTION_TOOLBAR_CONTROLS::textInfo( "control.TextInfo",
-                                                                   _( "Text info entry" ),
-                                                                   _( "Text info entry" ),
-                                                                   { FRAME_GERBER } );
-ACTION_TOOLBAR_CONTROL GERBVIEW_ACTION_TOOLBAR_CONTROLS::componentHighlight( "control.ComponentHighlight",
-                                                                             _( "Component highlight" ),
-                                                                             _( "Highlight items belonging to this component" ),
-                                                                             { FRAME_GERBER } );
-ACTION_TOOLBAR_CONTROL GERBVIEW_ACTION_TOOLBAR_CONTROLS::netHighlight( "control.NetHighlight",
-                                                                       _( "Net highlight" ),
+ACTION_TOOLBAR_CONTROL GERBVIEW_ACTION_TOOLBAR_CONTROLS::textInfo( "control.TextInfo", _( "Text info entry" ),
+                                                                   _( "Text info entry" ), { FRAME_GERBER } );
+ACTION_TOOLBAR_CONTROL
+GERBVIEW_ACTION_TOOLBAR_CONTROLS::componentHighlight( "control.ComponentHighlight", _( "Component highlight" ),
+                                                      _( "Highlight items belonging to this component" ),
+                                                      { FRAME_GERBER } );
+ACTION_TOOLBAR_CONTROL GERBVIEW_ACTION_TOOLBAR_CONTROLS::netHighlight( "control.NetHighlight", _( "Net highlight" ),
                                                                        _( "Highlight items belonging to this net" ),
                                                                        { FRAME_GERBER } );
-ACTION_TOOLBAR_CONTROL GERBVIEW_ACTION_TOOLBAR_CONTROLS::appertureHighlight( "control.AppertureHighlight",
-                                                                             _( "Aperture highlight" ),
-                                                                             _( "Highlight items with this aperture attribute" ),
-                                                                             { FRAME_GERBER } );
+ACTION_TOOLBAR_CONTROL
+GERBVIEW_ACTION_TOOLBAR_CONTROLS::appertureHighlight( "control.AppertureHighlight", _( "Aperture highlight" ),
+                                                      _( "Highlight items with this aperture attribute" ),
+                                                      { FRAME_GERBER } );
 ACTION_TOOLBAR_CONTROL GERBVIEW_ACTION_TOOLBAR_CONTROLS::dcodeSelector( "control.GerberDcodeSelector",
                                                                         _( "DCode selector" ),
                                                                         _( "Select all items with the selected DCode" ),
@@ -335,7 +323,7 @@ void GERBVIEW_FRAME::updateDCodeSelectBox()
     // Add an empty string to deselect net highlight
     m_DCodeSelector->Append( NO_SELECTION_STRING );
 
-    int layer = GetActiveLayer();
+    int                layer = GetActiveLayer();
     GERBER_FILE_IMAGE* gerber = GetGbrImage( layer );
 
     if( !gerber || gerber->GetDcodesCount() == 0 )
@@ -348,7 +336,7 @@ void GERBVIEW_FRAME::updateDCodeSelectBox()
 
     // Build the aperture list of the current layer, and add it to the combo box:
     wxArrayString dcode_list;
-    wxString msg;
+    wxString      msg;
 
     double   scale = 1.0;
     wxString units;
@@ -370,22 +358,18 @@ void GERBVIEW_FRAME::updateDCodeSelectBox()
         units = wxT( "mil" );
         break;
 
-    default:
-        wxASSERT_MSG( false, wxT( "Invalid units" ) );
+    default: wxASSERT_MSG( false, wxT( "Invalid units" ) );
     }
 
     for( const auto& [_, dcode] : gerber->m_ApertureList )
     {
-        wxCHECK2( dcode,continue );
+        wxCHECK2( dcode, continue );
 
         if( !dcode->m_InUse && !dcode->m_Defined )
             continue;
 
-        msg.Printf( wxT( "tool %d [%.3fx%.3f %s] %s" ),
-                    dcode->m_Num_Dcode,
-                    dcode->m_Size.x / scale, dcode->m_Size.y / scale,
-                    units,
-                    D_CODE::ShowApertureType( dcode->m_ApertType ) );
+        msg.Printf( wxT( "tool %d [%.3fx%.3f %s] %s" ), dcode->m_Num_Dcode, dcode->m_Size.x / scale,
+                    dcode->m_Size.y / scale, units, D_CODE::ShowApertureType( dcode->m_ApertType ) );
 
         if( !dcode->m_AperFunction.IsEmpty() )
             msg << wxT( ", " ) << dcode->m_AperFunction;
@@ -416,7 +400,7 @@ void GERBVIEW_FRAME::updateComponentListSelectBox()
     {
         GERBER_FILE_IMAGE* gerber = GetImagesList()->GetGbrImage( layer );
 
-        if( gerber == nullptr )    // Graphic layer not yet used
+        if( gerber == nullptr ) // Graphic layer not yet used
             continue;
 
         full_list.insert( gerber->m_ComponentsList.begin(), gerber->m_ComponentsList.end() );
@@ -444,7 +428,7 @@ void GERBVIEW_FRAME::updateNetnameListSelectBox()
     {
         GERBER_FILE_IMAGE* gerber = GetImagesList()->GetGbrImage( layer );
 
-        if( gerber == nullptr )    // Graphic layer not yet used
+        if( gerber == nullptr ) // Graphic layer not yet used
             continue;
 
         full_list.insert( gerber->m_NetnamesList.begin(), gerber->m_NetnamesList.end() );
@@ -472,13 +456,13 @@ void GERBVIEW_FRAME::updateAperAttributesSelectBox()
     {
         GERBER_FILE_IMAGE* gerber = GetImagesList()->GetGbrImage( layer );
 
-        if( gerber == nullptr )    // Graphic layer not yet used
+        if( gerber == nullptr ) // Graphic layer not yet used
             continue;
 
         if( gerber->GetDcodesCount() == 0 )
             continue;
 
-        for( const auto &[_, aperture] : gerber->m_ApertureList )
+        for( const auto& [_, aperture] : gerber->m_ApertureList )
         {
             if( aperture == nullptr )
                 continue;

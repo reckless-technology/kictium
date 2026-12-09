@@ -66,8 +66,7 @@ public:
      * @param aOriginalText The original text of the rule for round-trip fidelity.
      * @return Vector of panel entries representing the rule.
      */
-    std::vector<DRC_RE_LOADED_PANEL_ENTRY> LoadRule( const DRC_RULE& aRule,
-                                                     const wxString& aOriginalText );
+    std::vector<DRC_RE_LOADED_PANEL_ENTRY> LoadRule( const DRC_RULE& aRule, const wxString& aOriginalText );
 
     /**
      * Load all rules from a .kicad_dru file.
@@ -144,8 +143,7 @@ private:
      * @return Shared pointer to the populated constraint data.
      */
     std::shared_ptr<DRC_RE_BASE_CONSTRAINT_DATA>
-    createConstraintData( DRC_RULE_EDITOR_CONSTRAINT_NAME   aPanel,
-                          const DRC_RULE&                   aRule,
+    createConstraintData( DRC_RULE_EDITOR_CONSTRAINT_NAME aPanel, const DRC_RULE& aRule,
                           const std::set<DRC_CONSTRAINT_T>& aClaimedConstraints );
 
     /**

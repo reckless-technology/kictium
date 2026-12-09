@@ -27,13 +27,13 @@
 
 struct MULTILINE_PIN_TEXT_LAYOUT
 {
-    bool        m_IsMultiLine = false;     // true if brace-wrapped multi-line stacked list
-    wxArrayString m_Lines;                 // individual numbered lines (trimmed)
-    VECTOR2D    m_StartPos;                // position used for line index 0 after alignment shift
-    int         m_LineSpacing = 0;         // inter-line spacing in IU (along secondary axis)
+    bool          m_IsMultiLine = false; // true if brace-wrapped multi-line stacked list
+    wxArrayString m_Lines;               // individual numbered lines (trimmed)
+    VECTOR2D      m_StartPos;            // position used for line index 0 after alignment shift
+    int           m_LineSpacing = 0;     // inter-line spacing in IU (along secondary axis)
 };
 
 // Compute layout for a (possibly) multi-line stacked pin number string.  If not multi-line, the
 // returned layout has m_IsMultiLine=false and no further adjustments are required.
-MULTILINE_PIN_TEXT_LAYOUT ComputeMultiLinePinNumberLayout( const wxString& aText,
-        const VECTOR2D& aAnchorPos, const TEXT_ATTRIBUTES& aAttrs );
+MULTILINE_PIN_TEXT_LAYOUT ComputeMultiLinePinNumberLayout( const wxString& aText, const VECTOR2D& aAnchorPos,
+                                                           const TEXT_ATTRIBUTES& aAttrs );

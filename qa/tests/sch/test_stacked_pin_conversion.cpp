@@ -24,8 +24,7 @@
 #include <units_provider.h>
 #include <base_units.h>
 
-extern void CheckDuplicatePins( LIB_SYMBOL* aSymbol, std::vector<wxString>& aMessages,
-                                UNITS_PROVIDER* aUnitsProvider );
+extern void CheckDuplicatePins( LIB_SYMBOL* aSymbol, std::vector<wxString>& aMessages, UNITS_PROVIDER* aUnitsProvider );
 
 struct STACKED_PIN_CONVERSION_FIXTURE
 {
@@ -49,9 +48,9 @@ BOOST_AUTO_TEST_CASE( TestStackedPinExpansion )
 {
     // Test simple list notation
     SCH_PIN* pin = new SCH_PIN( m_symbol.get() );
-    pin->SetNumber( wxT("[1,2,3]") );
+    pin->SetNumber( wxT( "[1,2,3]" ) );
 
-    bool isValid;
+    bool                  isValid;
     std::vector<wxString> expanded = pin->GetStackedPinNumbers( &isValid );
 
     BOOST_CHECK( isValid );
@@ -64,7 +63,7 @@ BOOST_AUTO_TEST_CASE( TestStackedPinExpansion )
 
     // Test range notation
     pin = new SCH_PIN( m_symbol.get() );
-    pin->SetNumber( wxT("[5-7]") );
+    pin->SetNumber( wxT( "[5-7]" ) );
 
     expanded = pin->GetStackedPinNumbers( &isValid );
 
@@ -78,7 +77,7 @@ BOOST_AUTO_TEST_CASE( TestStackedPinExpansion )
 
     // Test mixed notation
     pin = new SCH_PIN( m_symbol.get() );
-    pin->SetNumber( wxT("[1,3,5-7]") );
+    pin->SetNumber( wxT( "[1,3,5-7]" ) );
 
     expanded = pin->GetStackedPinNumbers( &isValid );
 
@@ -102,25 +101,25 @@ BOOST_AUTO_TEST_CASE( TestStackedPinValidity )
     SCH_PIN* pin = new SCH_PIN( m_symbol.get() );
 
     // Test valid single pin (should not be considered stacked)
-    pin->SetNumber( wxT("1") );
-    bool isValid;
+    pin->SetNumber( wxT( "1" ) );
+    bool                  isValid;
     std::vector<wxString> expanded = pin->GetStackedPinNumbers( &isValid );
     BOOST_CHECK( isValid );
     BOOST_CHECK_EQUAL( expanded.size(), 1 );
     BOOST_CHECK_EQUAL( expanded[0], "1" );
 
     // Test invalid notation (malformed brackets)
-    pin->SetNumber( wxT("[1,2") );
+    pin->SetNumber( wxT( "[1,2" ) );
     expanded = pin->GetStackedPinNumbers( &isValid );
     BOOST_CHECK( !isValid );
 
     // Test invalid range
-    pin->SetNumber( wxT("[5-3]") );  // backwards range
+    pin->SetNumber( wxT( "[5-3]" ) ); // backwards range
     expanded = pin->GetStackedPinNumbers( &isValid );
     BOOST_CHECK( !isValid );
 
     // Test empty brackets
-    pin->SetNumber( wxT("[]") );
+    pin->SetNumber( wxT( "[]" ) );
     expanded = pin->GetStackedPinNumbers( &isValid );
     BOOST_CHECK( !isValid );
 
@@ -137,17 +136,17 @@ BOOST_AUTO_TEST_CASE( TestPinCreation )
     VECTOR2I position( 0, 0 );
 
     SCH_PIN* pin1 = new SCH_PIN( m_symbol.get() );
-    pin1->SetNumber( wxT("1") );
+    pin1->SetNumber( wxT( "1" ) );
     pin1->SetPosition( position );
     pin1->SetOrientation( PIN_ORIENTATION::PIN_RIGHT );
 
     SCH_PIN* pin2 = new SCH_PIN( m_symbol.get() );
-    pin2->SetNumber( wxT("2") );
+    pin2->SetNumber( wxT( "2" ) );
     pin2->SetPosition( position );
     pin2->SetOrientation( PIN_ORIENTATION::PIN_RIGHT );
 
     SCH_PIN* pin3 = new SCH_PIN( m_symbol.get() );
-    pin3->SetNumber( wxT("3") );
+    pin3->SetNumber( wxT( "3" ) );
     pin3->SetPosition( position );
     pin3->SetOrientation( PIN_ORIENTATION::PIN_RIGHT );
 
@@ -171,11 +170,11 @@ BOOST_AUTO_TEST_CASE( TestPinCreation )
 BOOST_AUTO_TEST_CASE( TestStackedPinNetNaming )
 {
     SCH_PIN* pin = new SCH_PIN( m_symbol.get() );
-    pin->SetNumber( wxT("[8,9,10]") );
+    pin->SetNumber( wxT( "[8,9,10]" ) );
 
     // This test would require a full SCH_SYMBOL context to test GetDefaultNetName
     // For now just verify the pin number expansion works
-    bool isValid;
+    bool                  isValid;
     std::vector<wxString> expanded = pin->GetStackedPinNumbers( &isValid );
 
     BOOST_CHECK( isValid );
@@ -196,19 +195,19 @@ BOOST_AUTO_TEST_CASE( TestConvertMultiplePinsToStacked )
     VECTOR2I position( 0, 0 );
 
     SCH_PIN* pin1 = new SCH_PIN( m_symbol.get() );
-    pin1->SetNumber( wxT("1") );
+    pin1->SetNumber( wxT( "1" ) );
     pin1->SetPosition( position );
     pin1->SetOrientation( PIN_ORIENTATION::PIN_RIGHT );
     pin1->SetVisible( true );
 
     SCH_PIN* pin2 = new SCH_PIN( m_symbol.get() );
-    pin2->SetNumber( wxT("2") );
+    pin2->SetNumber( wxT( "2" ) );
     pin2->SetPosition( position );
     pin2->SetOrientation( PIN_ORIENTATION::PIN_RIGHT );
     pin2->SetVisible( true );
 
     SCH_PIN* pin3 = new SCH_PIN( m_symbol.get() );
-    pin3->SetNumber( wxT("3") );
+    pin3->SetNumber( wxT( "3" ) );
     pin3->SetPosition( position );
     pin3->SetOrientation( PIN_ORIENTATION::PIN_RIGHT );
     pin3->SetVisible( true );
@@ -220,13 +219,13 @@ BOOST_AUTO_TEST_CASE( TestConvertMultiplePinsToStacked )
 
     // Just test the basic conversion logic without symbol management
     // Build the stacked notation string
-    wxString stackedNotation = wxT("[");
+    wxString stackedNotation = wxT( "[" );
     stackedNotation += pin1->GetNumber();
-    stackedNotation += wxT(",");
+    stackedNotation += wxT( "," );
     stackedNotation += pin2->GetNumber();
-    stackedNotation += wxT(",");
+    stackedNotation += wxT( "," );
     stackedNotation += pin3->GetNumber();
-    stackedNotation += wxT("]");
+    stackedNotation += wxT( "]" );
 
     // Test stacked notation creation
     BOOST_CHECK_EQUAL( stackedNotation, "[1,2,3]" );
@@ -236,7 +235,7 @@ BOOST_AUTO_TEST_CASE( TestConvertMultiplePinsToStacked )
     BOOST_CHECK_EQUAL( pin1->GetNumber(), "[1,2,3]" );
 
     // Verify the stacked pin expansion works
-    bool isValid;
+    bool                  isValid;
     std::vector<wxString> expanded = pin1->GetStackedPinNumbers( &isValid );
     BOOST_CHECK( isValid );
     BOOST_REQUIRE_EQUAL( expanded.size(), 3 );
@@ -263,11 +262,11 @@ BOOST_AUTO_TEST_CASE( TestRangeCollapsingConversion )
 
     // Build collapsed ranges
     wxString result;
-    size_t i = 0;
+    size_t   i = 0;
     while( i < numbers.size() )
     {
         if( !result.IsEmpty() )
-            result += wxT(",");
+            result += wxT( "," );
 
         long start = numbers[i];
         long end = start;
@@ -280,12 +279,12 @@ BOOST_AUTO_TEST_CASE( TestRangeCollapsingConversion )
         }
 
         // Add range or single number
-        if( end > start + 1 )  // Range of 3+ numbers
-            result += wxString::Format( wxT("%ld-%ld"), start, end );
-        else if( end == start + 1 )  // Two consecutive numbers
-            result += wxString::Format( wxT("%ld,%ld"), start, end );
-        else  // Single number
-            result += wxString::Format( wxT("%ld"), start );
+        if( end > start + 1 ) // Range of 3+ numbers
+            result += wxString::Format( wxT( "%ld-%ld" ), start, end );
+        else if( end == start + 1 ) // Two consecutive numbers
+            result += wxString::Format( wxT( "%ld,%ld" ), start, end );
+        else // Single number
+            result += wxString::Format( wxT( "%ld" ), start );
 
         i++;
     }
@@ -301,7 +300,7 @@ BOOST_AUTO_TEST_CASE( TestRangeCollapsingConversion )
     while( i < numbers.size() )
     {
         if( !result.IsEmpty() )
-            result += wxT(",");
+            result += wxT( "," );
 
         long start = numbers[i];
         long end = start;
@@ -314,12 +313,12 @@ BOOST_AUTO_TEST_CASE( TestRangeCollapsingConversion )
         }
 
         // Add range or single number
-        if( end > start + 1 )  // Range of 3+ numbers
-            result += wxString::Format( wxT("%ld-%ld"), start, end );
-        else if( end == start + 1 )  // Two consecutive numbers
-            result += wxString::Format( wxT("%ld,%ld"), start, end );
-        else  // Single number
-            result += wxString::Format( wxT("%ld"), start );
+        if( end > start + 1 ) // Range of 3+ numbers
+            result += wxString::Format( wxT( "%ld-%ld" ), start, end );
+        else if( end == start + 1 ) // Two consecutive numbers
+            result += wxString::Format( wxT( "%ld,%ld" ), start, end );
+        else // Single number
+            result += wxString::Format( wxT( "%ld" ), start );
 
         i++;
     }
@@ -328,14 +327,14 @@ BOOST_AUTO_TEST_CASE( TestRangeCollapsingConversion )
     BOOST_CHECK_EQUAL( result, "1-4,7-9" );
 
     // Test edge cases
-    numbers = { 1, 3, 5 };  // Non-consecutive
+    numbers = { 1, 3, 5 }; // Non-consecutive
     result.Clear();
     i = 0;
 
     while( i < numbers.size() )
     {
         if( !result.IsEmpty() )
-            result += wxT(",");
+            result += wxT( "," );
 
         long start = numbers[i];
         long end = start;
@@ -348,12 +347,12 @@ BOOST_AUTO_TEST_CASE( TestRangeCollapsingConversion )
         }
 
         // Add range or single number
-        if( end > start + 1 )  // Range of 3+ numbers
-            result += wxString::Format( wxT("%ld-%ld"), start, end );
-        else if( end == start + 1 )  // Two consecutive numbers
-            result += wxString::Format( wxT("%ld,%ld"), start, end );
-        else  // Single number
-            result += wxString::Format( wxT("%ld"), start );
+        if( end > start + 1 ) // Range of 3+ numbers
+            result += wxString::Format( wxT( "%ld-%ld" ), start, end );
+        else if( end == start + 1 ) // Two consecutive numbers
+            result += wxString::Format( wxT( "%ld,%ld" ), start, end );
+        else // Single number
+            result += wxString::Format( wxT( "%ld" ), start );
 
         i++;
     }
@@ -369,7 +368,7 @@ BOOST_AUTO_TEST_CASE( TestRangeCollapsingConversion )
     while( i < numbers.size() )
     {
         if( !result.IsEmpty() )
-            result += wxT(",");
+            result += wxT( "," );
 
         long start = numbers[i];
         long end = start;
@@ -382,12 +381,12 @@ BOOST_AUTO_TEST_CASE( TestRangeCollapsingConversion )
         }
 
         // Add range or single number
-        if( end > start + 1 )  // Range of 3+ numbers
-            result += wxString::Format( wxT("%ld-%ld"), start, end );
-        else if( end == start + 1 )  // Two consecutive numbers
-            result += wxString::Format( wxT("%ld,%ld"), start, end );
-        else  // Single number
-            result += wxString::Format( wxT("%ld"), start );
+        if( end > start + 1 ) // Range of 3+ numbers
+            result += wxString::Format( wxT( "%ld-%ld" ), start, end );
+        else if( end == start + 1 ) // Two consecutive numbers
+            result += wxString::Format( wxT( "%ld,%ld" ), start, end );
+        else // Single number
+            result += wxString::Format( wxT( "%ld" ), start );
 
         i++;
     }
@@ -403,7 +402,7 @@ BOOST_AUTO_TEST_CASE( TestRangeCollapsingConversion )
     while( i < numbers.size() )
     {
         if( !result.IsEmpty() )
-            result += wxT(",");
+            result += wxT( "," );
 
         long start = numbers[i];
         long end = start;
@@ -416,12 +415,12 @@ BOOST_AUTO_TEST_CASE( TestRangeCollapsingConversion )
         }
 
         // Add range or single number
-        if( end > start + 1 )  // Range of 3+ numbers
-            result += wxString::Format( wxT("%ld-%ld"), start, end );
-        else if( end == start + 1 )  // Two consecutive numbers
-            result += wxString::Format( wxT("%ld,%ld"), start, end );
-        else  // Single number
-            result += wxString::Format( wxT("%ld"), start );
+        if( end > start + 1 ) // Range of 3+ numbers
+            result += wxString::Format( wxT( "%ld-%ld" ), start, end );
+        else if( end == start + 1 ) // Two consecutive numbers
+            result += wxString::Format( wxT( "%ld,%ld" ), start, end );
+        else // Single number
+            result += wxString::Format( wxT( "%ld" ), start );
 
         i++;
     }
@@ -431,9 +430,9 @@ BOOST_AUTO_TEST_CASE( TestRangeCollapsingConversion )
 
     // Test that our range notation can be expanded back correctly
     SCH_PIN* rangePin = new SCH_PIN( m_symbol.get() );
-    rangePin->SetNumber( wxT("[1-4,7-9]") );
+    rangePin->SetNumber( wxT( "[1-4,7-9]" ) );
 
-    bool isValid;
+    bool                  isValid;
     std::vector<wxString> expanded = rangePin->GetStackedPinNumbers( &isValid );
     BOOST_CHECK( isValid );
     BOOST_REQUIRE_EQUAL( expanded.size(), 7 );
@@ -460,57 +459,57 @@ BOOST_AUTO_TEST_CASE( TestRoundTripConversion )
     VECTOR2I position( 100, 200 );
 
     SCH_PIN* pin5 = new SCH_PIN( m_symbol.get() );
-    pin5->SetNumber( wxT("5") );
+    pin5->SetNumber( wxT( "5" ) );
     pin5->SetPosition( position );
     pin5->SetOrientation( PIN_ORIENTATION::PIN_LEFT );
     pin5->SetType( ELECTRICAL_PINTYPE::PT_INPUT );
-    pin5->SetName( wxT("TestPin") );
+    pin5->SetName( wxT( "TestPin" ) );
     pin5->SetVisible( true );
 
     SCH_PIN* pin7 = new SCH_PIN( m_symbol.get() );
-    pin7->SetNumber( wxT("7") );
+    pin7->SetNumber( wxT( "7" ) );
     pin7->SetPosition( position );
     pin7->SetOrientation( PIN_ORIENTATION::PIN_LEFT );
     pin7->SetType( ELECTRICAL_PINTYPE::PT_INPUT );
-    pin7->SetName( wxT("TestPin") );
+    pin7->SetName( wxT( "TestPin" ) );
     pin7->SetVisible( true );
 
     SCH_PIN* pin9 = new SCH_PIN( m_symbol.get() );
-    pin9->SetNumber( wxT("9") );
+    pin9->SetNumber( wxT( "9" ) );
     pin9->SetPosition( position );
     pin9->SetOrientation( PIN_ORIENTATION::PIN_LEFT );
     pin9->SetType( ELECTRICAL_PINTYPE::PT_INPUT );
-    pin9->SetName( wxT("TestPin") );
+    pin9->SetName( wxT( "TestPin" ) );
     pin9->SetVisible( true );
 
     // Store original properties for comparison
-    PIN_ORIENTATION originalOrientation = pin5->GetOrientation();
+    PIN_ORIENTATION    originalOrientation = pin5->GetOrientation();
     ELECTRICAL_PINTYPE originalType = pin5->GetType();
-    wxString originalName = pin5->GetName();
-    int originalLength = pin5->GetLength();
+    wxString           originalName = pin5->GetName();
+    int                originalLength = pin5->GetLength();
 
     // Step 1: Convert to stacked notation (simulating ConvertStackedPins)
     std::vector<SCH_PIN*> pinsToConvert = { pin5, pin7, pin9 };
 
     // Sort pins numerically
     std::sort( pinsToConvert.begin(), pinsToConvert.end(),
-        []( SCH_PIN* a, SCH_PIN* b )
-        {
-            long numA, numB;
-            if( a->GetNumber().ToLong( &numA ) && b->GetNumber().ToLong( &numB ) )
-                return numA < numB;
-            return a->GetNumber() < b->GetNumber();
-        });
+               []( SCH_PIN* a, SCH_PIN* b )
+               {
+                   long numA, numB;
+                   if( a->GetNumber().ToLong( &numA ) && b->GetNumber().ToLong( &numB ) )
+                       return numA < numB;
+                   return a->GetNumber() < b->GetNumber();
+               } );
 
     // Build stacked notation
-    wxString stackedNotation = wxT("[5,7,9]");
+    wxString stackedNotation = wxT( "[5,7,9]" );
     pinsToConvert[0]->SetNumber( stackedNotation );
 
     // Remove other pins (don't delete them yet for testing)
     SCH_PIN* stackedPin = pinsToConvert[0];
 
     // Step 2: Verify stacked notation
-    bool isValid;
+    bool                  isValid;
     std::vector<wxString> expanded = stackedPin->GetStackedPinNumbers( &isValid );
     BOOST_CHECK( isValid );
     BOOST_REQUIRE_EQUAL( expanded.size(), 3 );
@@ -521,13 +520,13 @@ BOOST_AUTO_TEST_CASE( TestRoundTripConversion )
     // Step 3: Convert back to individual pins (simulating ExplodeStackedPin)
     // Sort the stacked numbers (should already be sorted in our case)
     std::sort( expanded.begin(), expanded.end(),
-        []( const wxString& a, const wxString& b )
-        {
-            long numA, numB;
-            if( a.ToLong( &numA ) && b.ToLong( &numB ) )
-                return numA < numB;
-            return a < b;
-        });
+               []( const wxString& a, const wxString& b )
+               {
+                   long numA, numB;
+                   if( a.ToLong( &numA ) && b.ToLong( &numB ) )
+                       return numA < numB;
+                   return a < b;
+               } );
 
     // Change the original pin to use the first (smallest) number and make it visible
     stackedPin->SetNumber( expanded[0] );
@@ -553,7 +552,7 @@ BOOST_AUTO_TEST_CASE( TestRoundTripConversion )
         newPin->SetNumberTextSize( stackedPin->GetNumberTextSize() );
         newPin->SetUnit( stackedPin->GetUnit() );
         newPin->SetBodyStyle( stackedPin->GetBodyStyle() );
-        newPin->SetVisible( false );  // Make all other pins invisible
+        newPin->SetVisible( false ); // Make all other pins invisible
 
         explodedPins.push_back( newPin );
     }
@@ -595,24 +594,24 @@ BOOST_AUTO_TEST_CASE( TestVisibilityHandling )
 {
     // Create a single pin to test visibility handling
     SCH_PIN* pin = new SCH_PIN( m_symbol.get() );
-    pin->SetNumber( wxT("[8,10,12]") );
-    pin->SetVisible( false );  // Start invisible
+    pin->SetNumber( wxT( "[8,10,12]" ) );
+    pin->SetVisible( false ); // Start invisible
 
     // Test expansion of stacked notation
-    bool isValid;
+    bool                  isValid;
     std::vector<wxString> expanded = pin->GetStackedPinNumbers( &isValid );
     BOOST_CHECK( isValid );
     BOOST_REQUIRE_EQUAL( expanded.size(), 3 );
 
     // Sort expanded numbers
     std::sort( expanded.begin(), expanded.end(),
-        []( const wxString& a, const wxString& b )
-        {
-            long numA, numB;
-            if( a.ToLong( &numA ) && b.ToLong( &numB ) )
-                return numA < numB;
-            return a < b;
-        });
+               []( const wxString& a, const wxString& b )
+               {
+                   long numA, numB;
+                   if( a.ToLong( &numA ) && b.ToLong( &numB ) )
+                       return numA < numB;
+                   return a < b;
+               } );
 
     // Verify sorted order is correct
     BOOST_CHECK_EQUAL( expanded[0], "8" );
@@ -620,8 +619,8 @@ BOOST_AUTO_TEST_CASE( TestVisibilityHandling )
     BOOST_CHECK_EQUAL( expanded[2], "12" );
 
     // Set the smallest pin number and make it visible
-    pin->SetNumber( expanded[0] );  // "8"
-    pin->SetVisible( true );        // Make visible
+    pin->SetNumber( expanded[0] ); // "8"
+    pin->SetVisible( true );       // Make visible
 
     // Verify the smallest pin is visible and has correct number
     BOOST_CHECK_EQUAL( pin->GetNumber(), "8" );
@@ -643,7 +642,7 @@ BOOST_AUTO_TEST_CASE( TestAlphanumericRangeCollapsing )
     auto testPrefixParsing = []( const wxString& pinNumber ) -> std::pair<wxString, long>
     {
         wxString prefix;
-        long numValue = -1;
+        long     numValue = -1;
 
         // Find where numeric part starts (scan from end)
         size_t numStart = pinNumber.length();
@@ -654,11 +653,11 @@ BOOST_AUTO_TEST_CASE( TestAlphanumericRangeCollapsing )
                 numStart = i + 1;
                 break;
             }
-            if( i == 0 )  // All digits
+            if( i == 0 ) // All digits
                 numStart = 0;
         }
 
-        if( numStart < pinNumber.length() )  // Has numeric suffix
+        if( numStart < pinNumber.length() ) // Has numeric suffix
         {
             prefix = pinNumber.Left( numStart );
             wxString numericPart = pinNumber.Mid( numStart );
@@ -669,25 +668,26 @@ BOOST_AUTO_TEST_CASE( TestAlphanumericRangeCollapsing )
     };
 
     // Test basic prefix parsing
-    auto [prefix1, num1] = testPrefixParsing( wxT("A1") );
+    auto [prefix1, num1] = testPrefixParsing( wxT( "A1" ) );
     BOOST_CHECK_EQUAL( prefix1, "A" );
     BOOST_CHECK_EQUAL( num1, 1 );
 
-    auto [prefix2, num2] = testPrefixParsing( wxT("AB12") );
+    auto [prefix2, num2] = testPrefixParsing( wxT( "AB12" ) );
     BOOST_CHECK_EQUAL( prefix2, "AB" );
     BOOST_CHECK_EQUAL( num2, 12 );
 
-    auto [prefix3, num3] = testPrefixParsing( wxT("123") );
+    auto [prefix3, num3] = testPrefixParsing( wxT( "123" ) );
     BOOST_CHECK_EQUAL( prefix3, "" );
     BOOST_CHECK_EQUAL( num3, 123 );
 
-    auto [prefix4, num4] = testPrefixParsing( wxT("XYZ") );
-    BOOST_CHECK_EQUAL( prefix4, "" );  // No numeric suffix
+    auto [prefix4, num4] = testPrefixParsing( wxT( "XYZ" ) );
+    BOOST_CHECK_EQUAL( prefix4, "" ); // No numeric suffix
     BOOST_CHECK_EQUAL( num4, -1 );
 
     // Test grouping logic with example: AA1,AA2,AA3,AB4,CD12,CD13,CD14
     std::map<wxString, std::vector<long>> prefixGroups;
-    std::vector<wxString> testPins = { wxT("AA1"), wxT("AA2"), wxT("AA3"), wxT("AB4"), wxT("CD12"), wxT("CD13"), wxT("CD14") };
+    std::vector<wxString>                 testPins = { wxT( "AA1" ),  wxT( "AA2" ),  wxT( "AA3" ), wxT( "AB4" ),
+                                                       wxT( "CD12" ), wxT( "CD13" ), wxT( "CD14" ) };
 
     for( const wxString& pinNumber : testPins )
     {
@@ -698,16 +698,16 @@ BOOST_AUTO_TEST_CASE( TestAlphanumericRangeCollapsing )
 
     // Verify grouping
     BOOST_CHECK_EQUAL( prefixGroups.size(), 3 );
-    BOOST_CHECK_EQUAL( prefixGroups[wxT("AA")].size(), 3 );
-    BOOST_CHECK_EQUAL( prefixGroups[wxT("AB")].size(), 1 );
-    BOOST_CHECK_EQUAL( prefixGroups[wxT("CD")].size(), 3 );
+    BOOST_CHECK_EQUAL( prefixGroups[wxT( "AA" )].size(), 3 );
+    BOOST_CHECK_EQUAL( prefixGroups[wxT( "AB" )].size(), 1 );
+    BOOST_CHECK_EQUAL( prefixGroups[wxT( "CD" )].size(), 3 );
 
     // Build expected result: AA1-AA3,AB4,CD12-CD14
     wxString expectedResult;
     for( auto& [prefix, numbers] : prefixGroups )
     {
         if( !expectedResult.IsEmpty() )
-            expectedResult += wxT(",");
+            expectedResult += wxT( "," );
 
         std::sort( numbers.begin(), numbers.end() );
 
@@ -715,7 +715,7 @@ BOOST_AUTO_TEST_CASE( TestAlphanumericRangeCollapsing )
         while( i < numbers.size() )
         {
             if( i > 0 )
-                expectedResult += wxT(",");
+                expectedResult += wxT( "," );
 
             long start = numbers[i];
             long end = start;
@@ -728,12 +728,12 @@ BOOST_AUTO_TEST_CASE( TestAlphanumericRangeCollapsing )
             }
 
             // Format with prefix
-            if( end > start + 1 )  // Range of 3+ numbers
-                expectedResult += wxString::Format( wxT("%s%ld-%s%ld"), prefix, start, prefix, end );
-            else if( end == start + 1 )  // Two consecutive numbers
-                expectedResult += wxString::Format( wxT("%s%ld,%s%ld"), prefix, start, prefix, end );
-            else  // Single number
-                expectedResult += wxString::Format( wxT("%s%ld"), prefix, start );
+            if( end > start + 1 ) // Range of 3+ numbers
+                expectedResult += wxString::Format( wxT( "%s%ld-%s%ld" ), prefix, start, prefix, end );
+            else if( end == start + 1 ) // Two consecutive numbers
+                expectedResult += wxString::Format( wxT( "%s%ld,%s%ld" ), prefix, start, prefix, end );
+            else // Single number
+                expectedResult += wxString::Format( wxT( "%s%ld" ), prefix, start );
 
             i++;
         }
@@ -788,17 +788,17 @@ BOOST_AUTO_TEST_CASE( TestStackedPinCountEfficiency )
     };
 
     std::vector<TestCase> testCases = {
-        { wxT( "1" ), 1, true },                    // Simple pin
-        { wxT( "[1,2,3]" ), 3, true },              // List notation
-        { wxT( "[5-7]" ), 3, true },                // Range notation
-        { wxT( "[1,3,5-7]" ), 5, true },            // Mixed notation
-        { wxT( "[A1-A5]" ), 5, true },              // Alphanumeric range
-        { wxT( "[1-10]" ), 10, true },              // Larger range
-        { wxT( "[PA1,PA2,PB5-PB8]" ), 6, true },    // Complex mixed
-        { wxT( "[1-3,10,20-22]" ), 7, true },       // Multiple ranges
-        { wxT( "[10" ), 1, false },                 // Invalid (missing bracket)
-        { wxT( "10]" ), 1, false },                 // Invalid (missing bracket)
-        { wxT( "[5-3]" ), 1, false },               // Invalid (reverse range)
+        { wxT( "1" ), 1, true },                 // Simple pin
+        { wxT( "[1,2,3]" ), 3, true },           // List notation
+        { wxT( "[5-7]" ), 3, true },             // Range notation
+        { wxT( "[1,3,5-7]" ), 5, true },         // Mixed notation
+        { wxT( "[A1-A5]" ), 5, true },           // Alphanumeric range
+        { wxT( "[1-10]" ), 10, true },           // Larger range
+        { wxT( "[PA1,PA2,PB5-PB8]" ), 6, true }, // Complex mixed
+        { wxT( "[1-3,10,20-22]" ), 7, true },    // Multiple ranges
+        { wxT( "[10" ), 1, false },              // Invalid (missing bracket)
+        { wxT( "10]" ), 1, false },              // Invalid (missing bracket)
+        { wxT( "[5-3]" ), 1, false },            // Invalid (reverse range)
     };
 
     for( const auto& testCase : testCases )
@@ -810,7 +810,7 @@ BOOST_AUTO_TEST_CASE( TestStackedPinCountEfficiency )
         bool validCount = false;
 
         std::vector<wxString> expanded = pin->GetStackedPinNumbers( &validExpand );
-        int count = pin->GetStackedPinCount( &validCount );
+        int                   count = pin->GetStackedPinCount( &validCount );
 
         // Both methods should agree on validity
         BOOST_CHECK_EQUAL( validExpand, validCount );
@@ -843,21 +843,21 @@ BOOST_AUTO_TEST_CASE( TestExplodePowerInputDemotesToPassive )
     stackedPin->SetName( wxT( "GND" ) );
     stackedPin->SetVisible( true );
 
-    bool isValid;
+    bool                  isValid;
     std::vector<wxString> expanded = stackedPin->GetStackedPinNumbers( &isValid );
     BOOST_REQUIRE( isValid );
     BOOST_REQUIRE_EQUAL( expanded.size(), 3 );
 
     std::sort( expanded.begin(), expanded.end(),
-        []( const wxString& a, const wxString& b )
-        {
-            long numA, numB;
+               []( const wxString& a, const wxString& b )
+               {
+                   long numA, numB;
 
-            if( a.ToLong( &numA ) && b.ToLong( &numB ) )
-                return numA < numB;
+                   if( a.ToLong( &numA ) && b.ToLong( &numB ) )
+                       return numA < numB;
 
-            return a < b;
-        } );
+                   return a < b;
+               } );
 
     // Simulate ExplodeStackedPin: first pin keeps original type
     stackedPin->SetNumber( expanded[0] );
@@ -923,21 +923,21 @@ BOOST_AUTO_TEST_CASE( TestExplodeNonPowerPinPreservesType )
     stackedPin->SetName( wxT( "DATA" ) );
     stackedPin->SetVisible( true );
 
-    bool isValid;
+    bool                  isValid;
     std::vector<wxString> expanded = stackedPin->GetStackedPinNumbers( &isValid );
     BOOST_REQUIRE( isValid );
     BOOST_REQUIRE_EQUAL( expanded.size(), 3 );
 
     std::sort( expanded.begin(), expanded.end(),
-        []( const wxString& a, const wxString& b )
-        {
-            long numA, numB;
+               []( const wxString& a, const wxString& b )
+               {
+                   long numA, numB;
 
-            if( a.ToLong( &numA ) && b.ToLong( &numB ) )
-                return numA < numB;
+                   if( a.ToLong( &numA ) && b.ToLong( &numB ) )
+                       return numA < numB;
 
-            return a < b;
-        } );
+                   return a < b;
+               } );
 
     stackedPin->SetNumber( expanded[0] );
     stackedPin->SetVisible( true );
@@ -971,8 +971,7 @@ BOOST_AUTO_TEST_CASE( TestExplodeNonPowerPinPreservesType )
     for( size_t i = 0; i < explodedPins.size(); ++i )
     {
         BOOST_CHECK_MESSAGE( explodedPins[i]->GetType() == ELECTRICAL_PINTYPE::PT_INPUT,
-                             "Pin " << explodedPins[i]->GetNumber()
-                                    << " should keep PT_INPUT type" );
+                             "Pin " << explodedPins[i]->GetNumber() << " should keep PT_INPUT type" );
     }
 
     for( size_t i = 1; i < explodedPins.size(); ++i )

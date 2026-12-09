@@ -23,9 +23,9 @@
 
 void PRINTOUT_SETTINGS::Save( APP_SETTINGS_BASE* aConfig )
 {
-    aConfig->m_Printing.monochrome  = m_blackWhite;
+    aConfig->m_Printing.monochrome = m_blackWhite;
     aConfig->m_Printing.title_block = m_titleBlock;
-    aConfig->m_Printing.scale       = m_scale;
+    aConfig->m_Printing.scale = m_scale;
 }
 
 
@@ -33,5 +33,5 @@ void PRINTOUT_SETTINGS::Load( APP_SETTINGS_BASE* aConfig )
 {
     m_blackWhite = aConfig->m_Printing.monochrome;
     m_titleBlock = aConfig->m_Printing.title_block;
-    m_scale      = aConfig->m_Printing.scale;
+    m_scale = aConfig->m_Printing.scale;
 }

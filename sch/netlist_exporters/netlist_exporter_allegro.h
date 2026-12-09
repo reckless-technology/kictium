@@ -183,7 +183,8 @@ private:
         NET_NODE( SCH_PIN* aPin, const SCH_SHEET_PATH& aSheet ) :
                 m_Pin( aPin ),
                 m_Sheet( aSheet )
-        {}
+        {
+        }
 
         bool operator<( const NET_NODE& aNetNode ) const
         {
@@ -215,16 +216,16 @@ private:
         SCH_SHEET_PATH m_Sheet;
     };
 
-    FILE* m_f            ;    ///< File pointer for netlist file writing operation.
-    wxString m_exportPath;    ///< Directory to store device files.
+    FILE*                             m_f;          ///< File pointer for netlist file writing operation.
+    wxString                          m_exportPath; ///< Directory to store device files.
     std::multimap<wxString, wxString> m_packageProperties;
 
     /// Store the component group.
-    std::multimap<int, std::pair<SCH_SYMBOL*, SCH_SHEET_PATH> > m_componentGroups;
+    std::multimap<int, std::pair<SCH_SYMBOL*, SCH_SHEET_PATH>> m_componentGroups;
 
     /// Store the ordered symbols with sheetpath.
     std::list<std::pair<SCH_SYMBOL*, SCH_SHEET_PATH>> m_orderedSymbolsSheetpath;
-    std::multimap<wxString, NET_NODE> m_netNameNodes;    ///< Store the NET_NODE with the net name
+    std::multimap<wxString, NET_NODE>                 m_netNameNodes; ///< Store the NET_NODE with the net name
 };
 
 #endif

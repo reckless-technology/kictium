@@ -272,7 +272,7 @@ VECTOR2I EE_GRID_HELPER::BestDragOrigin( const VECTOR2I& aMousePos, GRID_HELPER_
     ANCHOR* nearestCorner = nearestAnchor( aMousePos, CORNER, aGrid );
     ANCHOR* nearestOrigin = nearestAnchor( aMousePos, ORIGIN, aGrid );
     ANCHOR* best = nullptr;
-    double minDist = std::numeric_limits<double>::max();
+    double  minDist = std::numeric_limits<double>::max();
 
     if( nearestOrigin )
     {
@@ -474,8 +474,8 @@ SNAP_RESULT EE_GRID_HELPER::ResolveSnap( const VECTOR2I& aOrigin, GRID_HELPER_GR
     SNAP_INFERENCE_PROVIDER inferenceProvider;
     SNAP_INFERENCE_PROVIDER tangentProvider;
     const bool              inferenceEnabled = m_enableSnap
-                                  && ( inferenceSettings.objectGeometry || inferenceSettings.tangentNormal
-                                       || inferenceSettings.alignmentDistribution );
+                                               && ( inferenceSettings.objectGeometry || inferenceSettings.tangentNormal
+                                                    || inferenceSettings.alignmentDistribution );
 
     // CollectTangentNormal only reads arcs and circles, and only when dragging away from a fixed leg
     const bool tangentEnabled = inferenceSettings.tangentNormal && context.stationarySourceLeg.has_value();
@@ -508,7 +508,7 @@ SNAP_RESULT EE_GRID_HELPER::ResolveSnap( const VECTOR2I& aOrigin, GRID_HELPER_GR
                     SNAP_STABLE_ID id{ SNAP_ID_KIND::ITEM_GEOMETRY, SnapTargetId( item->m_Uuid ),
                                        static_cast<int>( item->Type() ), 0 };
                     const bool     curved = std::holds_alternative<CIRCLE>( *geometry )
-                                        || std::holds_alternative<SHAPE_ARC>( *geometry );
+                                            || std::holds_alternative<SHAPE_ARC>( *geometry );
 
                     if( inferenceSettings.objectGeometry )
                         inferenceProvider.AddPath( { id, *geometry, false } );
@@ -746,8 +746,7 @@ VECTOR2D EE_GRID_HELPER::GetGridSize( GRID_HELPER_GRIDS aGrid ) const
 
         break;
 
-    default:
-        break;
+    default: break;
     }
 
     if( idx >= 0 && idx < (int) grid.grids.size() )
@@ -769,8 +768,7 @@ SCH_ITEM* EE_GRID_HELPER::GetSnapped() const
 }
 
 
-std::set<SCH_ITEM*> EE_GRID_HELPER::queryVisible( const BOX2I& aArea,
-                                                  const SCH_SELECTION& aSkipList ) const
+std::set<SCH_ITEM*> EE_GRID_HELPER::queryVisible( const BOX2I& aArea, const SCH_SELECTION& aSkipList ) const
 {
     std::set<SCH_ITEM*>                       items;
     std::vector<KIGFX::VIEW::LAYER_ITEM_PAIR> selectedItems;
@@ -778,7 +776,7 @@ std::set<SCH_ITEM*> EE_GRID_HELPER::queryVisible( const BOX2I& aArea,
     EDA_DRAW_FRAME* frame = dynamic_cast<EDA_DRAW_FRAME*>( m_toolMgr->GetToolHolder() );
     KIGFX::VIEW*    view = m_toolMgr->GetView();
 
-    view->SyncLayerVisibilityCache();   // Required for ViewGetLOD() calls.
+    view->SyncLayerVisibilityCache(); // Required for ViewGetLOD() calls.
     view->Query( aArea, selectedItems );
 
     for( const KIGFX::VIEW::LAYER_ITEM_PAIR& it : selectedItems )
@@ -830,21 +828,17 @@ GRID_HELPER_GRIDS EE_GRID_HELPER::GetItemGrid( const EDA_ITEM* aItem ) const
     case SCH_HIER_LABEL_T:
     case SCH_LABEL_T:
     case SCH_DIRECTIVE_LABEL_T:
-    case SCH_RULE_AREA_T:
-        return GRID_CONNECTABLE;
+    case SCH_RULE_AREA_T: return GRID_CONNECTABLE;
 
     case SCH_FIELD_T:
-    case SCH_TEXT_T:
-        return GRID_TEXT;
+    case SCH_TEXT_T: return GRID_TEXT;
 
     case SCH_SHAPE_T:
     // The text box's border lines are what need to be on the graphic grid
     case SCH_TEXTBOX_T:
-    case SCH_BITMAP_T:
-        return GRID_GRAPHICS;
+    case SCH_BITMAP_T: return GRID_GRAPHICS;
 
-    case SCH_JUNCTION_T:
-        return GRID_WIRES;
+    case SCH_JUNCTION_T: return GRID_WIRES;
 
     case SCH_LINE_T:
         if( static_cast<const SCH_LINE*>( aItem )->IsConnectable() )
@@ -853,8 +847,7 @@ GRID_HELPER_GRIDS EE_GRID_HELPER::GetItemGrid( const EDA_ITEM* aItem ) const
             return GRID_GRAPHICS;
 
     case SCH_BUS_BUS_ENTRY_T:
-    case SCH_BUS_WIRE_ENTRY_T:
-        return GRID_WIRES;
+    case SCH_BUS_WIRE_ENTRY_T: return GRID_WIRES;
 
     // Groups need to get the grid of their children
     case SCH_GROUP_T:
@@ -922,9 +915,7 @@ void EE_GRID_HELPER::computeAnchors( SCH_ITEM* aItem, const VECTOR2I& aRefPos, b
     }
 
     case SCH_SYMBOL_T:
-    case SCH_SHEET_T:
-        addAnchor( aItem->GetPosition(), ORIGIN, aItem );
-        KI_FALLTHROUGH;
+    case SCH_SHEET_T: addAnchor( aItem->GetPosition(), ORIGIN, aItem ); KI_FALLTHROUGH;
 
     case SCH_JUNCTION_T:
     case SCH_NO_CONNECT_T:
@@ -964,8 +955,7 @@ void EE_GRID_HELPER::computeAnchors( SCH_ITEM* aItem, const VECTOR2I& aRefPos, b
 
         break;
 
-    default:
-        break;
+    default: break;
     }
 
     // Don't add anchors for graphic lines unless we're including text,
@@ -993,8 +983,7 @@ void EE_GRID_HELPER::computeAnchors( SCH_ITEM* aItem, const VECTOR2I& aRefPos, b
 }
 
 
-EE_GRID_HELPER::ANCHOR* EE_GRID_HELPER::nearestAnchor( const VECTOR2I& aPos, int aFlags,
-                                                       GRID_HELPER_GRIDS aGrid )
+EE_GRID_HELPER::ANCHOR* EE_GRID_HELPER::nearestAnchor( const VECTOR2I& aPos, int aFlags, GRID_HELPER_GRIDS aGrid )
 {
     double  minDist = std::numeric_limits<double>::max();
     ANCHOR* best = nullptr;

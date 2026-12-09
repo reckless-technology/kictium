@@ -108,8 +108,7 @@ bool contains( const _Container& __container, _Value __value )
 template <typename _Type, typename _Value>
 bool pair_contains( const std::pair<_Type, _Type> __pair, _Value __value )
 {
-    return __pair.first == static_cast<_Type>( __value )
-           || __pair.second == static_cast<_Type>( __value );
+    return __pair.first == static_cast<_Type>( __value ) || __pair.second == static_cast<_Type>( __value );
 }
 
 /**
@@ -217,15 +216,12 @@ size_t longest_common_subset( const _Container& __c1, const _Container& __c2 )
  * compilers.
  */
 template <class Container1Iter, class Container2Iter>
-int lexicographical_compare_three_way( Container1Iter aC1_first, Container1Iter aC1_last,
-                                       Container2Iter aC2_first, Container2Iter aC2_last )
+int lexicographical_compare_three_way( Container1Iter aC1_first, Container1Iter aC1_last, Container2Iter aC2_first,
+                                       Container2Iter aC2_last )
 {
 #ifdef __cpp_lib_three_way_comparison // Check to see if we have an optimized version
-    auto retval =
-            std::lexicographical_compare_three_way( aC1_first, aC1_last, aC2_first, aC2_last );
-    return retval == std::strong_ordering::equal
-                   ? 0
-                   : ( retval == std::strong_ordering::less ? -1 : 1 );
+    auto retval = std::lexicographical_compare_three_way( aC1_first, aC1_last, aC2_first, aC2_last );
+    return retval == std::strong_ordering::equal ? 0 : ( retval == std::strong_ordering::less ? -1 : 1 );
 #else
     Container1Iter it1 = aC1_first;
     Container2Iter it2 = aC2_first;

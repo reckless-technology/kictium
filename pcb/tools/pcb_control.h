@@ -33,8 +33,9 @@
 #include <wx/dialog.h>
 #include <wx/weakref.h>
 
-namespace KIGFX {
-    class ORIGIN_VIEWITEM;
+namespace KIGFX
+{
+class ORIGIN_VIEWITEM;
 }
 
 class EDA_DRAW_FRAME;
@@ -107,8 +108,8 @@ public:
     int PlanningMode( const TOOL_EVENT& aEvent );
 
     bool IsPlanningMode() const { return m_planningView != nullptr; }
-    int StepMaskLevel( const TOOL_EVENT& aEvent );
-    int ShowGridMenu( const TOOL_EVENT& aEvent );
+    int  StepMaskLevel( const TOOL_EVENT& aEvent );
+    int  ShowGridMenu( const TOOL_EVENT& aEvent );
 
     /// Snap Grid X and Snap Grid Y of the grid list: set one step of the current grid
     int SetSnapGridStepFromMenu( const TOOL_EVENT& aEvent );
@@ -123,8 +124,8 @@ public:
     int GridResetOrigin( const TOOL_EVENT& aEvent );
 
     // Low-level access (below undo) to setting the grid origin
-    static void DoSetGridOrigin( KIGFX::VIEW* aView, PCB_BASE_FRAME* aFrame,
-                                 EDA_ITEM* originViewItem, const VECTOR2D& aPoint );
+    static void DoSetGridOrigin( KIGFX::VIEW* aView, PCB_BASE_FRAME* aFrame, EDA_ITEM* originViewItem,
+                                 const VECTOR2D& aPoint );
 
     int Undo( const TOOL_EVENT& aEvent );
     int Redo( const TOOL_EVENT& aEvent );
@@ -151,12 +152,12 @@ public:
      * Reverting the temporary design block append drops its items but leaves their nets behind.
      */
     static void PruneOrphanNets( BOARD* aBoard, BOARD_COMMIT* aCommit );
-    int UpdateMessagePanel( const TOOL_EVENT& aEvent );
-    int PlaceCharacteristics( const TOOL_EVENT& aEvent );
-    int PlaceStackup( const TOOL_EVENT& aEvent );
-    int PlaceDrillChart( const TOOL_EVENT& aEvent );
-    int PlaceDrillMap( const TOOL_EVENT& aEvent );
-    int ShowDrillGroups( const TOOL_EVENT& aEvent );
+    int         UpdateMessagePanel( const TOOL_EVENT& aEvent );
+    int         PlaceCharacteristics( const TOOL_EVENT& aEvent );
+    int         PlaceStackup( const TOOL_EVENT& aEvent );
+    int         PlaceDrillChart( const TOOL_EVENT& aEvent );
+    int         PlaceDrillMap( const TOOL_EVENT& aEvent );
+    int         ShowDrillGroups( const TOOL_EVENT& aEvent );
 
     int CollectAndEmbed3DModels( const TOOL_EVENT& aEvent );
 
@@ -231,7 +232,7 @@ private:
                              const wxString& aUndoMessage );
 
 private:
-    PCB_BASE_FRAME*                         m_frame;
+    PCB_BASE_FRAME* m_frame;
 
     std::unique_ptr<KIGFX::ORIGIN_VIEWITEM> m_gridOrigin;
 
@@ -243,15 +244,15 @@ private:
     LSET                               m_planningSavedLayers;
     PCB_LAYER_ID                       m_planningSavedActiveLayer = UNDEFINED_LAYER;
 
-    BOARD_ITEM*                             m_pickerItem;
+    BOARD_ITEM* m_pickerItem;
 
-    std::unique_ptr<STATUS_TEXT_POPUP>      m_statusPopup;
+    std::unique_ptr<STATUS_TEXT_POPUP> m_statusPopup;
 
     /**
      * Modeless, so it outlives the action that opened it. Weak, so a dialog the user
      * closed leaves nothing dangling here.
      */
-    wxWeakRef<wxDialog>                     m_drillGroupsDialog;
+    wxWeakRef<wxDialog> m_drillGroupsDialog;
 };
 
 #endif

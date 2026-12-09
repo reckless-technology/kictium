@@ -82,11 +82,11 @@ private:
     PAD* getPadForRow( int aRowId ) const;
 
 private:
-    PCB_BASE_FRAME*     m_frame;
+    PCB_BASE_FRAME* m_frame;
 
     // Proportional resize support
-    std::vector<double> m_colProportions;    // relative widths captured after init
-    std::vector<int>    m_minColWidths;      // initial (minimum) widths
+    std::vector<double> m_colProportions; // relative widths captured after init
+    std::vector<int>    m_minColWidths;   // initial (minimum) widths
 
     struct PAD_SNAPSHOT
     {

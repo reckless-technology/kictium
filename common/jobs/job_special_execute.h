@@ -30,7 +30,7 @@ class PROJECT;
 
 #define OUTPUT_TMP_PATH_VAR_NAME wxT( "JOBSET_OUTPUT_WORK_PATH" )
 
-#define EXEC_PYTHON_VAR_NAME      wxT( "KICAD_PYTHON" )
+#define EXEC_PYTHON_VAR_NAME wxT( "KICAD_PYTHON" )
 #define EXEC_PROJECT_PCB_VAR_NAME wxT( "KICAD_PROJECT_PCB" )
 #define EXEC_PROJECT_SCH_VAR_NAME wxT( "KICAD_PROJECT_SCH" )
 
@@ -73,6 +73,6 @@ public:
 
     wxString m_command;
 
-    bool     m_ignoreExitcode;
-    bool     m_recordOutput;
+    bool m_ignoreExitcode;
+    bool m_recordOutput;
 };

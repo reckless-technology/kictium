@@ -80,10 +80,10 @@ struct DRILL_OPERATION
 {
     DRILL_OP_KIND m_Kind = DRILL_OP_KIND::PRIMARY_DRILL;
 
-    BOARD_ITEM* m_SourceItem = nullptr;   ///< non-owning, valid only for this enumeration
+    BOARD_ITEM* m_SourceItem = nullptr; ///< non-owning, valid only for this enumeration
     KIID        m_SourceId;
 
-    VECTOR2I  m_Position;
+    VECTOR2I m_Position;
     /**
      * Source axes, never normalized to (width, length). The Excellon writer picks slot
      * endpoints from whichever of X and Y is longer.

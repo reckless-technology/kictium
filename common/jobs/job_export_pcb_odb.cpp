@@ -108,12 +108,10 @@ bool JOB_EXPORT_PCB_ODB::SupportsDataSet( DATA_SET aDataSet ) const
     case DATA_SET::STACKUP:
     case DATA_SET::FABRICATION:
     case DATA_SET::ASSEMBLY:
-    case DATA_SET::TEST:
-        return true;
+    case DATA_SET::TEST: return true;
 
     // An ODB++ product has no BOM-only or stencil-only form
-    default:
-        return false;
+    default: return false;
     }
 }
 
@@ -139,5 +137,4 @@ void JOB_EXPORT_PCB_ODB::SetDefaultOutputPath( const wxString& aReferenceName )
     SetConfiguredOutputPath( fn.GetFullName() );
 }
 
-REGISTER_JOB( pcb_export_odb, _HKI( "PCB: Export ODB++" ), KIWAY::FACE_PCB,
-              JOB_EXPORT_PCB_ODB );
+REGISTER_JOB( pcb_export_odb, _HKI( "PCB: Export ODB++" ), KIWAY::FACE_PCB, JOB_EXPORT_PCB_ODB );

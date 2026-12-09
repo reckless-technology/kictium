@@ -35,17 +35,16 @@
 
 BOOST_AUTO_TEST_CASE( FabPinRoles )
 {
-    const std::array<const char*, 3> boardNames = { "connect/connect.kicad_pcb",
-                                                   "issue19325/issue19325.kicad_pcb",
-                                                   "issue14130.kicad_pcb" };
-    size_t fiducials = 0;
-    size_t castellated = 0;
-    size_t tooling = 0;
-    size_t issue14130NpthTht = 0;
-    size_t issue14130NpthHole = 0;
-    size_t plated = 0;
-    size_t padCount = 0;
-    std::set<wxString> issue14130NpthNames;
+    const std::array<const char*, 3> boardNames = { "connect/connect.kicad_pcb", "issue19325/issue19325.kicad_pcb",
+                                                    "issue14130.kicad_pcb" };
+    size_t                           fiducials = 0;
+    size_t                           castellated = 0;
+    size_t                           tooling = 0;
+    size_t                           issue14130NpthTht = 0;
+    size_t                           issue14130NpthHole = 0;
+    size_t                           plated = 0;
+    size_t                           padCount = 0;
+    std::set<wxString>               issue14130NpthNames;
 
     for( const char* boardName : boardNames )
     {
@@ -55,8 +54,8 @@ BOOST_AUTO_TEST_CASE( FabPinRoles )
         {
             for( size_t index = 0; index < footprint->Pads().size(); ++index )
             {
-                const PAD* pad = footprint->Pads()[index];
-                FAB_PIN fabPin = MakeFabPin( *pad, index );
+                const PAD*  pad = footprint->Pads()[index];
+                FAB_PIN     fabPin = MakeFabPin( *pad, index );
                 std::string location = std::string( boardName ) + "/" + footprint->GetReference().ToStdString() + "/"
                                        + std::to_string( index );
                 ++padCount;
@@ -83,8 +82,8 @@ BOOST_AUTO_TEST_CASE( FabPinRoles )
                     BOOST_CHECK( fabPin.m_electrical == FAB_ELECTRICAL::MECHANICAL );
                 }
 
-                if( std::string( boardName ) == "issue14130.kicad_pcb"
-                    && footprint->GetReference() == wxS( "P2" ) && pad->GetAttribute() == PAD_ATTRIB::NPTH )
+                if( std::string( boardName ) == "issue14130.kicad_pcb" && footprint->GetReference() == wxS( "P2" )
+                    && pad->GetAttribute() == PAD_ATTRIB::NPTH )
                 {
                     BOOST_CHECK_MESSAGE( issue14130NpthNames.insert( fabPin.m_name ).second,
                                          location << " repeats an NPTH pin name" );
@@ -99,9 +98,8 @@ BOOST_AUTO_TEST_CASE( FabPinRoles )
                     }
                 }
 
-                if( std::string( boardName ) == "connect/connect.kicad_pcb"
-                    && pad->GetAttribute() != PAD_ATTRIB::NPTH && !pad->GetNumber().IsEmpty()
-                    && pad->IsOnCopperLayer() )
+                if( std::string( boardName ) == "connect/connect.kicad_pcb" && pad->GetAttribute() != PAD_ATTRIB::NPTH
+                    && !pad->GetNumber().IsEmpty() && pad->IsOnCopperLayer() )
                 {
                     ++plated;
                     BOOST_CHECK( fabPin.m_electrical == FAB_ELECTRICAL::ELECTRICAL );

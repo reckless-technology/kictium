@@ -164,8 +164,8 @@ void LINE_FILLET_ROUTINE::ProcessLinePair( PCB_SHAPE& aLineA, PCB_SHAPE& aLineB 
     if( aLineA.GetLength() == 0.0 || aLineB.GetLength() == 0.0 )
         return;
 
-    SEG       seg_a( aLineA.GetStart(), aLineA.GetEnd() );
-    SEG       seg_b( aLineB.GetStart(), aLineB.GetEnd() );
+    SEG seg_a( aLineA.GetStart(), aLineA.GetEnd() );
+    SEG seg_b( aLineB.GetStart(), aLineB.GetEnd() );
 
     auto [a_pt, b_pt] = GetSharedEndpoints( seg_a, seg_b );
 
@@ -181,32 +181,29 @@ void LINE_FILLET_ROUTINE::ProcessLinePair( PCB_SHAPE& aLineA, PCB_SHAPE& aLineB 
     SHAPE_ARC sArc( seg_a, seg_b, m_filletRadiusIU );
     VECTOR2I  t1newPoint, t2newPoint;
 
-    auto setIfPointOnSeg =
-            []( VECTOR2I& aPointToSet, SEG aSegment, VECTOR2I aVecToTest )
-            {
-                VECTOR2I segToVec = aSegment.NearestPoint( aVecToTest ) - aVecToTest;
+    auto setIfPointOnSeg = []( VECTOR2I& aPointToSet, SEG aSegment, VECTOR2I aVecToTest )
+    {
+        VECTOR2I segToVec = aSegment.NearestPoint( aVecToTest ) - aVecToTest;
 
-                // Find out if we are on the segment (minimum precision)
-                if( segToVec.EuclideanNorm() < SHAPE_ARC::MIN_PRECISION_IU )
-                {
-                    aPointToSet.x = aVecToTest.x;
-                    aPointToSet.y = aVecToTest.y;
-                    return true;
-                }
+        // Find out if we are on the segment (minimum precision)
+        if( segToVec.EuclideanNorm() < SHAPE_ARC::MIN_PRECISION_IU )
+        {
+            aPointToSet.x = aVecToTest.x;
+            aPointToSet.y = aVecToTest.y;
+            return true;
+        }
 
-                return false;
-            };
+        return false;
+    };
 
     //Do not draw a fillet if the end points of the arc are not within the track segments
-    if( !setIfPointOnSeg( t1newPoint, seg_a, sArc.GetP0() )
-        && !setIfPointOnSeg( t2newPoint, seg_b, sArc.GetP0() ) )
+    if( !setIfPointOnSeg( t1newPoint, seg_a, sArc.GetP0() ) && !setIfPointOnSeg( t2newPoint, seg_b, sArc.GetP0() ) )
     {
         AddFailure();
         return;
     }
 
-    if( !setIfPointOnSeg( t1newPoint, seg_a, sArc.GetP1() )
-        && !setIfPointOnSeg( t2newPoint, seg_b, sArc.GetP1() ) )
+    if( !setIfPointOnSeg( t1newPoint, seg_a, sArc.GetP1() ) && !setIfPointOnSeg( t2newPoint, seg_b, sArc.GetP1() ) )
     {
         AddFailure();
         return;
@@ -378,8 +375,8 @@ void DOGBONE_CORNER_ROUTINE::ProcessLinePair( PCB_SHAPE& aLineA, PCB_SHAPE& aLin
         return;
     }
 
-    std::optional<DOGBONE_RESULT> dogbone_result = ComputeDogbone( seg_a, seg_b, m_params.DogboneRadiusIU,
-                                                                   m_params.AddSlots );
+    std::optional<DOGBONE_RESULT> dogbone_result =
+            ComputeDogbone( seg_a, seg_b, m_params.DogboneRadiusIU, m_params.AddSlots );
 
     if( !dogbone_result )
     {
@@ -497,26 +494,25 @@ void LINE_EXTENSION_ROUTINE::ProcessLinePair( PCB_SHAPE& aLineA, PCB_SHAPE& aLin
 
     CHANGE_HANDLER& handler = GetHandler();
 
-    const auto line_extender =
-            [&]( const SEG& aSeg, PCB_SHAPE& aLine )
-            {
-                // If the intersection point is not already n the line, we'll extend to it
-                if( !aSeg.Contains( *intersection ) )
-                {
-                    const int dist_start = ( *intersection - aSeg.A ).EuclideanNorm();
-                    const int dist_end = ( *intersection - aSeg.B ).EuclideanNorm();
+    const auto line_extender = [&]( const SEG& aSeg, PCB_SHAPE& aLine )
+    {
+        // If the intersection point is not already n the line, we'll extend to it
+        if( !aSeg.Contains( *intersection ) )
+        {
+            const int dist_start = ( *intersection - aSeg.A ).EuclideanNorm();
+            const int dist_end = ( *intersection - aSeg.B ).EuclideanNorm();
 
-                    const VECTOR2I& furthest_pt = ( dist_start < dist_end ) ? aSeg.B : aSeg.A;
-                    // Note, the drawing tool has COORDS_PADDING of 20mm, but we need a larger buffer
-                    // or we are not able to select the generated segments
-                    unsigned int    edge_padding = static_cast<unsigned>( pcbIUScale.mmToIU( 200 ) );
-                    VECTOR2I        new_end = GetClampedCoords( *intersection, edge_padding );
+            const VECTOR2I& furthest_pt = ( dist_start < dist_end ) ? aSeg.B : aSeg.A;
+            // Note, the drawing tool has COORDS_PADDING of 20mm, but we need a larger buffer
+            // or we are not able to select the generated segments
+            unsigned int edge_padding = static_cast<unsigned>( pcbIUScale.mmToIU( 200 ) );
+            VECTOR2I     new_end = GetClampedCoords( *intersection, edge_padding );
 
-                    handler.MarkItemModified( aLine );
-                    aLine.SetStart( furthest_pt );
-                    aLine.SetEnd( new_end );
-                }
-            };
+            handler.MarkItemModified( aLine );
+            aLine.SetStart( furthest_pt );
+            aLine.SetEnd( new_end );
+        }
+    };
 
     line_extender( seg_a, aLineA );
     line_extender( seg_b, aLineB );
@@ -562,8 +558,7 @@ void POLYGON_BOOLEAN_ROUTINE::ProcessShape( PCB_SHAPE& aPcbShape )
         break;
     }
 
-    default:
-        break;
+    default: break;
     }
 
     if( !poly )
@@ -782,128 +777,122 @@ void OUTSET_ROUTINE::ProcessItem( BOARD_ITEM& aItem )
 
     CHANGE_HANDLER& handler = GetHandler();
 
-    const auto addPolygonalChain =
-            [&]( const SHAPE_LINE_CHAIN& aChain )
-            {
-                SHAPE_POLY_SET new_poly( aChain );
+    const auto addPolygonalChain = [&]( const SHAPE_LINE_CHAIN& aChain )
+    {
+        SHAPE_POLY_SET new_poly( aChain );
 
-                std::unique_ptr<PCB_SHAPE> new_shape = std::make_unique<PCB_SHAPE>( GetBoard(), SHAPE_T::POLY );
+        std::unique_ptr<PCB_SHAPE> new_shape = std::make_unique<PCB_SHAPE>( GetBoard(), SHAPE_T::POLY );
 
-                new_shape->SetPolyShape( new_poly );
-                new_shape->SetLayer( targetLayer );
-                new_shape->SetWidth( width );
+        new_shape->SetPolyShape( new_poly );
+        new_shape->SetLayer( targetLayer );
+        new_shape->SetWidth( width );
 
-                handler.AddNewItem( std::move( new_shape ) );
-            };
+        handler.AddNewItem( std::move( new_shape ) );
+    };
 
     // Iterate the SHAPE_LINE_CHAIN in the polygon, pulling out
     // segments and arcs to create new PCB_SHAPE primitives.
-    const auto addChain =
-            [&]( const SHAPE_LINE_CHAIN& aChain )
-            {
-                // Prefer to add a polygonal chain if there are no arcs
-                // as this permits boolean ops
-                if( aChain.ArcCount() == 0 )
-                {
-                    addPolygonalChain( aChain );
-                    return;
-                }
+    const auto addChain = [&]( const SHAPE_LINE_CHAIN& aChain )
+    {
+        // Prefer to add a polygonal chain if there are no arcs
+        // as this permits boolean ops
+        if( aChain.ArcCount() == 0 )
+        {
+            addPolygonalChain( aChain );
+            return;
+        }
 
-                for( size_t si = 0; si < aChain.GetSegmentCount(); ++si )
-                {
-                    const SEG seg = aChain.GetSegment( si );
+        for( size_t si = 0; si < aChain.GetSegmentCount(); ++si )
+        {
+            const SEG seg = aChain.GetSegment( si );
 
-                    if( seg.Length() == 0 )
-                        continue;
+            if( seg.Length() == 0 )
+                continue;
 
-                    if( aChain.IsArcSegment( si ) )
-                        continue;
+            if( aChain.IsArcSegment( si ) )
+                continue;
 
-                    std::unique_ptr<PCB_SHAPE> new_shape = std::make_unique<PCB_SHAPE>( GetBoard(), SHAPE_T::SEGMENT );
-                    new_shape->SetStart( seg.A );
-                    new_shape->SetEnd( seg.B );
-                    new_shape->SetLayer( targetLayer );
-                    new_shape->SetWidth( width );
+            std::unique_ptr<PCB_SHAPE> new_shape = std::make_unique<PCB_SHAPE>( GetBoard(), SHAPE_T::SEGMENT );
+            new_shape->SetStart( seg.A );
+            new_shape->SetEnd( seg.B );
+            new_shape->SetLayer( targetLayer );
+            new_shape->SetWidth( width );
 
-                    handler.AddNewItem( std::move( new_shape ) );
-                }
+            handler.AddNewItem( std::move( new_shape ) );
+        }
 
-                for( size_t ai = 0; ai < aChain.ArcCount(); ++ai )
-                {
-                    const SHAPE_ARC& arc = aChain.Arc( ai );
+        for( size_t ai = 0; ai < aChain.ArcCount(); ++ai )
+        {
+            const SHAPE_ARC& arc = aChain.Arc( ai );
 
-                    if( arc.GetRadius() == 0 || arc.GetP0() == arc.GetP1() )
-                        continue;
+            if( arc.GetRadius() == 0 || arc.GetP0() == arc.GetP1() )
+                continue;
 
-                    std::unique_ptr<PCB_SHAPE> new_shape = std::make_unique<PCB_SHAPE>( GetBoard(), SHAPE_T::ARC );
-                    new_shape->SetArcGeometry( arc.GetP0(), arc.GetArcMid(), arc.GetP1() );
-                    new_shape->SetLayer( targetLayer );
-                    new_shape->SetWidth( width );
+            std::unique_ptr<PCB_SHAPE> new_shape = std::make_unique<PCB_SHAPE>( GetBoard(), SHAPE_T::ARC );
+            new_shape->SetArcGeometry( arc.GetP0(), arc.GetArcMid(), arc.GetP1() );
+            new_shape->SetLayer( targetLayer );
+            new_shape->SetWidth( width );
 
-                    handler.AddNewItem( std::move( new_shape ) );
-                }
-            };
+            handler.AddNewItem( std::move( new_shape ) );
+        }
+    };
 
-    const auto addPoly =
-            [&]( const SHAPE_POLY_SET& aPoly )
-            {
-                for( int oi = 0; oi < aPoly.OutlineCount(); ++oi )
-                {
-                    addChain( aPoly.Outline( oi ) );
-                }
-            };
+    const auto addPoly = [&]( const SHAPE_POLY_SET& aPoly )
+    {
+        for( int oi = 0; oi < aPoly.OutlineCount(); ++oi )
+        {
+            addChain( aPoly.Outline( oi ) );
+        }
+    };
 
-    const auto addRect =
-            [&]( const SHAPE_RECT& aRect )
-            {
-                std::unique_ptr<PCB_SHAPE> new_shape = std::make_unique<PCB_SHAPE>( GetBoard(), SHAPE_T::RECTANGLE );
+    const auto addRect = [&]( const SHAPE_RECT& aRect )
+    {
+        std::unique_ptr<PCB_SHAPE> new_shape = std::make_unique<PCB_SHAPE>( GetBoard(), SHAPE_T::RECTANGLE );
 
-                if( !m_params.gridRounding.has_value() )
-                {
-                    new_shape->SetPosition( aRect.GetPosition() );
-                    new_shape->SetRectangleWidth( aRect.GetWidth() );
-                    new_shape->SetRectangleHeight( aRect.GetHeight() );
-                }
-                else
-                {
-                    const SHAPE_RECT grid_rect = GetRectRoundedToGridOutwards( aRect, *m_params.gridRounding );
-                    new_shape->SetPosition( grid_rect.GetPosition() );
-                    new_shape->SetRectangleWidth( grid_rect.GetWidth() );
-                    new_shape->SetRectangleHeight( grid_rect.GetHeight() );
-                }
+        if( !m_params.gridRounding.has_value() )
+        {
+            new_shape->SetPosition( aRect.GetPosition() );
+            new_shape->SetRectangleWidth( aRect.GetWidth() );
+            new_shape->SetRectangleHeight( aRect.GetHeight() );
+        }
+        else
+        {
+            const SHAPE_RECT grid_rect = GetRectRoundedToGridOutwards( aRect, *m_params.gridRounding );
+            new_shape->SetPosition( grid_rect.GetPosition() );
+            new_shape->SetRectangleWidth( grid_rect.GetWidth() );
+            new_shape->SetRectangleHeight( grid_rect.GetHeight() );
+        }
 
-                new_shape->SetLayer( targetLayer );
-                new_shape->SetWidth( width );
+        new_shape->SetLayer( targetLayer );
+        new_shape->SetWidth( width );
 
-                handler.AddNewItem( std::move( new_shape ) );
-            };
+        handler.AddNewItem( std::move( new_shape ) );
+    };
 
-    const auto addCircle =
-            [&]( const CIRCLE& aCircle )
-            {
-                std::unique_ptr<PCB_SHAPE> new_shape = std::make_unique<PCB_SHAPE>( GetBoard(), SHAPE_T::CIRCLE );
-                new_shape->SetCenter( aCircle.Center );
-                new_shape->SetRadius( aCircle.Radius );
-                new_shape->SetLayer( targetLayer );
-                new_shape->SetWidth( width );
+    const auto addCircle = [&]( const CIRCLE& aCircle )
+    {
+        std::unique_ptr<PCB_SHAPE> new_shape = std::make_unique<PCB_SHAPE>( GetBoard(), SHAPE_T::CIRCLE );
+        new_shape->SetCenter( aCircle.Center );
+        new_shape->SetRadius( aCircle.Radius );
+        new_shape->SetLayer( targetLayer );
+        new_shape->SetWidth( width );
 
-                handler.AddNewItem( std::move( new_shape ) );
-            };
+        handler.AddNewItem( std::move( new_shape ) );
+    };
 
-    const auto addCircleOrRect =
-            [&]( const CIRCLE& aCircle )
-            {
-                if( m_params.roundCorners )
-                {
-                    addCircle( aCircle );
-                }
-                else
-                {
-                    const VECTOR2I   rVec{ aCircle.Radius, aCircle.Radius };
-                    const SHAPE_RECT rect{ aCircle.Center - rVec, aCircle.Center + rVec };
-                    addRect( rect );
-                }
-            };
+    const auto addCircleOrRect = [&]( const CIRCLE& aCircle )
+    {
+        if( m_params.roundCorners )
+        {
+            addCircle( aCircle );
+        }
+        else
+        {
+            const VECTOR2I   rVec{ aCircle.Radius, aCircle.Radius };
+            const SHAPE_RECT rect{ aCircle.Center - rVec, aCircle.Center + rVec };
+            addRect( rect );
+        }
+    };
 
     switch( aItem.Type() )
     {
@@ -992,8 +981,8 @@ void OUTSET_ROUTINE::ProcessItem( BOARD_ITEM& aItem )
         {
         case SHAPE_T::RECTANGLE:
         {
-            BOX2I box{ pcb_shape.GetPosition(), VECTOR2I{ pcb_shape.GetRectangleWidth(),
-                                                          pcb_shape.GetRectangleHeight() } };
+            BOX2I box{ pcb_shape.GetPosition(),
+                       VECTOR2I{ pcb_shape.GetRectangleWidth(), pcb_shape.GetRectangleHeight() } };
             box.Inflate( m_params.outsetDistance );
 
             if( box.GetWidth() <= 0 || box.GetHeight() <= 0 )
@@ -1015,7 +1004,7 @@ void OUTSET_ROUTINE::ProcessItem( BOARD_ITEM& aItem )
 
             if( cornerRadius > 0 )
             {
-                ROUNDRECT rrect( rect, cornerRadius );
+                ROUNDRECT      rrect( rect, cornerRadius );
                 SHAPE_POLY_SET poly;
                 rrect.TransformToPolygon( poly, pcb_shape.GetMaxError() );
                 addChain( poly.Outline( 0 ) );
@@ -1087,16 +1076,12 @@ void OUTSET_ROUTINE::ProcessItem( BOARD_ITEM& aItem )
             if( pcb_shape.GetRadius() >= m_params.outsetDistance )
             {
                 // Again, include the endcaps and let the user delete the unwanted bits
-                const SHAPE_ARC arc{ pcb_shape.GetCenter(), pcb_shape.GetStart(),
-                                     pcb_shape.GetArcAngle(), 0 };
+                const SHAPE_ARC arc{ pcb_shape.GetCenter(), pcb_shape.GetStart(), pcb_shape.GetArcAngle(), 0 };
 
-                const VECTOR2I startNorm =
-                        VECTOR2I( arc.GetP0() - arc.GetCenter() ).Resize( m_params.outsetDistance );
+                const VECTOR2I startNorm = VECTOR2I( arc.GetP0() - arc.GetCenter() ).Resize( m_params.outsetDistance );
 
-                const SHAPE_ARC inner{ arc.GetCenter(), arc.GetP0() - startNorm,
-                                       arc.GetCentralAngle(), 0 };
-                const SHAPE_ARC outer{ arc.GetCenter(), arc.GetP0() + startNorm,
-                                       arc.GetCentralAngle(), 0 };
+                const SHAPE_ARC inner{ arc.GetCenter(), arc.GetP0() - startNorm, arc.GetCentralAngle(), 0 };
+                const SHAPE_ARC outer{ arc.GetCenter(), arc.GetP0() + startNorm, arc.GetCentralAngle(), 0 };
 
                 SHAPE_LINE_CHAIN chain;
                 chain.Append( outer );

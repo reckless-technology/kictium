@@ -42,23 +42,25 @@ class GAL_API OUTLINE_GLYPH : public GLYPH, public SHAPE_POLY_SET
 public:
     OUTLINE_GLYPH() :
             SHAPE_POLY_SET()
-    {}
+    {
+    }
 
     OUTLINE_GLYPH( const OUTLINE_GLYPH& aGlyph ) :
             SHAPE_POLY_SET( aGlyph )
-    {}
+    {
+    }
 
     OUTLINE_GLYPH( const SHAPE_POLY_SET& aPoly ) :
             SHAPE_POLY_SET( aPoly )
-    {}
+    {
+    }
 
     bool IsOutline() const override { return true; }
 
     BOX2D BoundingBox() override;
 
-    void Triangulate( std::function<void( const VECTOR2I& aPt1,
-                                          const VECTOR2I& aPt2,
-                                          const VECTOR2I& aPt3 )> aCallback ) const;
+    void Triangulate(
+            std::function<void( const VECTOR2I& aPt1, const VECTOR2I& aPt2, const VECTOR2I& aPt3 )> aCallback ) const;
 
     void CacheTriangulation( bool aSimplify = false, const TASK_SUBMITTER& aSubmitter = {},
                              bool aBuildIndexes = false ) override;
@@ -80,8 +82,7 @@ public:
 class GAL_API STROKE_GLYPH : public GLYPH, public std::vector<std::vector<VECTOR2D>>
 {
 public:
-    STROKE_GLYPH()
-    {}
+    STROKE_GLYPH() {}
 
     STROKE_GLYPH( const STROKE_GLYPH& aGlyph );
 
@@ -92,11 +93,10 @@ public:
     void Finalize();
 
     BOX2D BoundingBox() override { return m_boundingBox; }
-    void SetBoundingBox( const BOX2D& bbox ) { m_boundingBox = bbox; }
+    void  SetBoundingBox( const BOX2D& bbox ) { m_boundingBox = bbox; }
 
-    std::unique_ptr<GLYPH> Transform( const VECTOR2D& aGlyphSize,  const VECTOR2I& aOffset,
-                                      double aTilt, const EDA_ANGLE& aAngle, bool aMirror,
-                                      const VECTOR2I& aOrigin  );
+    std::unique_ptr<GLYPH> Transform( const VECTOR2D& aGlyphSize, const VECTOR2I& aOffset, double aTilt,
+                                      const EDA_ANGLE& aAngle, bool aMirror, const VECTOR2I& aOrigin );
 
     void Move( const VECTOR2I& aOffset );
 

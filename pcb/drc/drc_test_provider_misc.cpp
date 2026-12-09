@@ -55,8 +55,8 @@
     - DRCE_MISSING_TUNING_PROFILES            ///< tuning profile for netc lass not defined
 */
 
-static void findClosestOutlineGap( BOARD* aBoard, PCB_SHAPE*& aItemA, PCB_SHAPE*& aItemB,
-                                   VECTOR2I& aMidpoint, int& aDistance )
+static void findClosestOutlineGap( BOARD* aBoard, PCB_SHAPE*& aItemA, PCB_SHAPE*& aItemB, VECTOR2I& aMidpoint,
+                                   int& aDistance )
 {
     PCB_TYPE_COLLECTOR items;
     items.Collect( aBoard, { PCB_SHAPE_T } );
@@ -71,9 +71,9 @@ static void findClosestOutlineGap( BOARD* aBoard, PCB_SHAPE*& aItemA, PCB_SHAPE*
             shapes.push_back( shape );
     }
 
-    int       best = std::numeric_limits<int>::max();
-    VECTOR2I  bestA;
-    VECTOR2I  bestB;
+    int      best = std::numeric_limits<int>::max();
+    VECTOR2I bestA;
+    VECTOR2I bestB;
 
     for( size_t ii = 0; ii < shapes.size(); ++ii )
     {
@@ -82,8 +82,8 @@ static void findClosestOutlineGap( BOARD* aBoard, PCB_SHAPE*& aItemA, PCB_SHAPE*
         for( size_t jj = ii + 1; jj < shapes.size(); ++jj )
         {
             std::shared_ptr<SHAPE> shapeB = shapes[jj]->GetEffectiveShape();
-            VECTOR2I            ptA;
-            VECTOR2I            ptB;
+            VECTOR2I               ptA;
+            VECTOR2I               ptB;
 
             if( shapeA && shapeB && shapeA->NearestPoints( shapeB.get(), ptA, ptB ) )
             {
@@ -117,7 +117,7 @@ class DRC_TEST_PROVIDER_MISC : public DRC_TEST_PROVIDER
 {
 public:
     DRC_TEST_PROVIDER_MISC() :
-        m_board( nullptr )
+            m_board( nullptr )
     {
         m_isRuleDriven = false;
     }
@@ -230,9 +230,9 @@ void DRC_TEST_PROVIDER_MISC::testOutline()
 
     // Test for very small graphic items (a few nm size) that can create issues
     // when trying to build the board outlines, and they are not easy to locate on screen.
-    const int minSizeForValideGraphics =  pcbIUScale.mmToIU( 0.001 );
+    const int minSizeForValideGraphics = pcbIUScale.mmToIU( 0.001 );
 
-    if( !TestBoardOutlinesGraphicItems(m_board, minSizeForValideGraphics, &errorHandler ) )
+    if( !TestBoardOutlinesGraphicItems( m_board, minSizeForValideGraphics, &errorHandler ) )
     {
         if( errorHandled )
         {
@@ -280,82 +280,79 @@ void DRC_TEST_PROVIDER_MISC::testDisabledLayers()
     int       ii = 0;
     int       items = 0;
 
-    auto countItems =
-            [&]( BOARD_ITEM* item [[maybe_unused]] ) -> bool
-            {
-                ++items;
-                return true;
-            };
+    auto countItems = [&]( BOARD_ITEM* item [[maybe_unused]] ) -> bool
+    {
+        ++items;
+        return true;
+    };
 
     LSET disabledLayers = LSET( m_board->GetEnabledLayers() ).flip();
 
     // Perform the test only for copper layers
     disabledLayers &= LSET::AllCuMask();
 
-    auto checkDisabledLayers =
-            [&]( BOARD_ITEM* item ) -> bool
+    auto checkDisabledLayers = [&]( BOARD_ITEM* item ) -> bool
+    {
+        if( m_drcEngine->IsErrorLimitExceeded( DRCE_DISABLED_LAYER_ITEM ) )
+            return false;
+
+        if( !reportProgress( ii++, items, progressDelta ) )
+            return false;
+
+        PCB_LAYER_ID badLayer = UNDEFINED_LAYER;
+
+        if( item->Type() == PCB_PAD_T )
+        {
+            PAD* pad = static_cast<PAD*>( item );
+
+            if( pad->GetAttribute() == PAD_ATTRIB::SMD || pad->GetAttribute() == PAD_ATTRIB::CONN
+                || pad->GetAttribute() == PAD_ATTRIB::NON_COMPONENT )
             {
-                if( m_drcEngine->IsErrorLimitExceeded( DRCE_DISABLED_LAYER_ITEM ) )
-                    return false;
+                if( disabledLayers.Contains( pad->GetPrincipalLayer() ) )
+                    badLayer = item->GetLayer();
+            }
+            else
+            {
+                // Through hole pad pierces all physical layers.
+            }
+        }
+        else if( item->Type() == PCB_VIA_T )
+        {
+            PCB_VIA*     via = static_cast<PCB_VIA*>( item );
+            PCB_LAYER_ID top;
+            PCB_LAYER_ID bottom;
 
-                if( !reportProgress( ii++, items, progressDelta ) )
-                    return false;
+            via->LayerPair( &top, &bottom );
 
-                PCB_LAYER_ID badLayer = UNDEFINED_LAYER;
+            if( disabledLayers.test( top ) )
+                badLayer = top;
+            else if( disabledLayers.test( bottom ) )
+                badLayer = bottom;
+        }
+        else if( item->Type() == PCB_ZONE_T )
+        {
+            // Footprint zones just get a top/bottom/inner setting, so they're on
+            // whatever inner layers there are.
+        }
+        else
+        {
+            LSET badLayers = disabledLayers & item->GetLayerSet();
 
-                if( item->Type() == PCB_PAD_T )
-                {
-                    PAD* pad = static_cast<PAD*>( item );
+            if( badLayers.any() )
+                badLayer = badLayers.Seq().front();
+        }
 
-                    if( pad->GetAttribute() == PAD_ATTRIB::SMD
-                            || pad->GetAttribute() == PAD_ATTRIB::CONN
-                            || pad->GetAttribute() == PAD_ATTRIB::NON_COMPONENT )
-                    {
-                        if( disabledLayers.Contains( pad->GetPrincipalLayer() ) )
-                            badLayer = item->GetLayer();
-                    }
-                    else
-                    {
-                        // Through hole pad pierces all physical layers.
-                    }
-                }
-                else if( item->Type() == PCB_VIA_T )
-                {
-                    PCB_VIA* via = static_cast<PCB_VIA*>( item );
-                    PCB_LAYER_ID top;
-                    PCB_LAYER_ID bottom;
+        if( badLayer != UNDEFINED_LAYER )
+        {
+            std::shared_ptr<DRC_ITEM> drcItem = DRC_ITEM::Create( DRCE_DISABLED_LAYER_ITEM );
+            drcItem->SetErrorDetail( wxString::Format( _( "(layer %s)" ), LayerName( badLayer ) ) );
+            drcItem->SetItems( item );
 
-                    via->LayerPair( &top, &bottom );
+            reportViolation( drcItem, item->GetPosition(), UNDEFINED_LAYER );
+        }
 
-                    if( disabledLayers.test( top ) )
-                        badLayer = top;
-                    else if( disabledLayers.test( bottom ) )
-                        badLayer = bottom;
-                }
-                else if( item->Type() == PCB_ZONE_T )
-                {
-                    // Footprint zones just get a top/bottom/inner setting, so they're on
-                    // whatever inner layers there are.
-                }
-                else
-                {
-                    LSET badLayers = disabledLayers & item->GetLayerSet();
-
-                    if( badLayers.any() )
-                        badLayer = badLayers.Seq().front();
-                }
-
-                if( badLayer != UNDEFINED_LAYER )
-                {
-                    std::shared_ptr<DRC_ITEM> drcItem = DRC_ITEM::Create( DRCE_DISABLED_LAYER_ITEM );
-                    drcItem->SetErrorDetail( wxString::Format( _( "(layer %s)" ), LayerName( badLayer ) ) );
-                    drcItem->SetItems( item );
-
-                    reportViolation( drcItem, item->GetPosition(), UNDEFINED_LAYER );
-                }
-
-                return true;
-            };
+        return true;
+    };
 
     forEachGeometryItem( s_allBasicItems, LSET::AllLayersMask(), countItems );
     forEachGeometryItem( s_allBasicItems, LSET::AllLayersMask(), checkDisabledLayers );
@@ -370,37 +367,36 @@ void DRC_TEST_PROVIDER_MISC::testAssertions()
     std::vector<BOARD_ITEM*> allItems;
 
     forEachGeometryItem( {}, LSET::AllLayersMask(),
-            [&]( BOARD_ITEM* item ) -> bool
-            {
-                allItems.push_back( item );
-                return true;
-            } );
+                         [&]( BOARD_ITEM* item ) -> bool
+                         {
+                             allItems.push_back( item );
+                             return true;
+                         } );
 
     std::atomic<size_t> itemsDone( 0 );
     size_t              itemCount = allItems.size();
 
-    auto checkItem =
-            [&]( size_t idx )
-            {
-                if( !m_drcEngine->IsErrorLimitExceeded( DRCE_ASSERTION_FAILURE )
-                    && !m_drcEngine->IsCancelled() )
-                {
-                    BOARD_ITEM* item = allItems[idx];
+    auto checkItem = [&]( size_t idx )
+    {
+        if( !m_drcEngine->IsErrorLimitExceeded( DRCE_ASSERTION_FAILURE ) && !m_drcEngine->IsCancelled() )
+        {
+            BOARD_ITEM* item = allItems[idx];
 
-                    m_drcEngine->ProcessAssertions( item,
-                            [&]( const DRC_CONSTRAINT* c )
-                            {
-                                std::shared_ptr<DRC_ITEM> drcItem = DRC_ITEM::Create( DRCE_ASSERTION_FAILURE );
-                                drcItem->SetErrorDetail( wxString::Format( wxS( "(%s)" ), c->GetName() ) );
-                                drcItem->SetItems( item );
-                                drcItem->SetViolatingRule( c->GetParentRule() );
+            m_drcEngine->ProcessAssertions(
+                    item,
+                    [&]( const DRC_CONSTRAINT* c )
+                    {
+                        std::shared_ptr<DRC_ITEM> drcItem = DRC_ITEM::Create( DRCE_ASSERTION_FAILURE );
+                        drcItem->SetErrorDetail( wxString::Format( wxS( "(%s)" ), c->GetName() ) );
+                        drcItem->SetItems( item );
+                        drcItem->SetViolatingRule( c->GetParentRule() );
 
-                                reportViolation( drcItem, item->GetPosition(), item->GetLayer() );
-                            } );
-                }
+                        reportViolation( drcItem, item->GetPosition(), item->GetLayer() );
+                    } );
+        }
 
-                itemsDone.fetch_add( 1 );
-            };
+        itemsDone.fetch_add( 1 );
+    };
 
     thread_pool& tp = m_drcEngine->GetThreadPool();
     auto         itemFutures = tp.submit_loop( 0, itemCount, checkItem, itemCount, m_drcEngine->GetPoolPriority() );
@@ -427,85 +423,81 @@ void DRC_TEST_PROVIDER_MISC::testTextVars()
     int       ii = 0;
     int       items = 0;
 
-    static const std::vector<KICAD_T> itemTypes = {
-        PCB_FIELD_T,
-        PCB_TEXT_T, PCB_TEXTBOX_T, PCB_TABLECELL_T,
-        PCB_DIMENSION_T
-    };
+    static const std::vector<KICAD_T> itemTypes = { PCB_FIELD_T, PCB_TEXT_T, PCB_TEXTBOX_T, PCB_TABLECELL_T,
+                                                    PCB_DIMENSION_T };
 
     // The leading "(^|[^\\\\])" group requires the marker to start the string or follow a non-backslash,
     // so `\${ERC_ERROR ...}` stays inert.  (The group is just to make it easier for a human to parse.)
     static wxRegEx varRefRegEx( wxT( "(^|[^\\\\])\\$\\{.*\\}.*" ) );
 
-    auto testAssertion =
-            [&]( BOARD_ITEM* item, const wxString& text, const VECTOR2I& pos, int layer )
+    auto testAssertion = [&]( BOARD_ITEM* item, const wxString& text, const VECTOR2I& pos, int layer )
+    {
+        // Match anywhere in the text so users can embed ${DRC_ERROR ...}
+        // or ${DRC_WARNING ...} inside placeholder strings rather than
+        // only at the start of the field.  The leading "(^|[^\\\\])"
+        // group requires the marker to start the string or follow a
+        // non-backslash, so `\${DRC_ERROR ...}` stays inert; the
+        // captured message is group 2.
+        static wxRegEx warningExpr( wxS( "(^|[^\\\\])\\$\\{DRC_WARNING\\s*([^}]*)\\}" ) );
+        static wxRegEx errorExpr( wxS( "(^|[^\\\\])\\$\\{DRC_ERROR\\s*([^}]*)\\}" ) );
+
+        auto reportEach = [&]( wxRegEx& aExpr, int aErrorCode )
+        {
+            // Return true if any token of this kind was *matched*, even when
+            // the per-code error limit had already been exceeded.  The caller
+            // uses the return value to suppress an unrelated
+            // DRCE_UNRESOLVED_VARIABLE marker; if we let the limit-exceeded
+            // case fall through to false we'd raise the wrong error.
+            bool     found = false;
+            wxString remaining = text;
+
+            while( aExpr.Matches( remaining ) )
             {
-                // Match anywhere in the text so users can embed ${DRC_ERROR ...}
-                // or ${DRC_WARNING ...} inside placeholder strings rather than
-                // only at the start of the field.  The leading "(^|[^\\\\])"
-                // group requires the marker to start the string or follow a
-                // non-backslash, so `\${DRC_ERROR ...}` stays inert; the
-                // captured message is group 2.
-                static wxRegEx warningExpr( wxS( "(^|[^\\\\])\\$\\{DRC_WARNING\\s*([^}]*)\\}" ) );
-                static wxRegEx errorExpr( wxS( "(^|[^\\\\])\\$\\{DRC_ERROR\\s*([^}]*)\\}" ) );
+                found = true;
 
-                auto reportEach =
-                        [&]( wxRegEx& aExpr, int aErrorCode )
-                        {
-                            // Return true if any token of this kind was *matched*, even when
-                            // the per-code error limit had already been exceeded.  The caller
-                            // uses the return value to suppress an unrelated
-                            // DRCE_UNRESOLVED_VARIABLE marker; if we let the limit-exceeded
-                            // case fall through to false we'd raise the wrong error.
-                            bool     found = false;
-                            wxString remaining = text;
+                if( !m_drcEngine->IsErrorLimitExceeded( aErrorCode ) )
+                {
+                    wxString drcText = aExpr.GetMatch( remaining, 2 );
 
-                            while( aExpr.Matches( remaining ) )
-                            {
-                                found = true;
+                    std::shared_ptr<DRC_ITEM> drcItem = DRC_ITEM::Create( aErrorCode );
 
-                                if( !m_drcEngine->IsErrorLimitExceeded( aErrorCode ) )
-                                {
-                                    wxString drcText = aExpr.GetMatch( remaining, 2 );
+                    if( item )
+                        drcItem->SetItems( item );
+                    else
+                        drcText += _( " (in drawing sheet)" );
 
-                                    std::shared_ptr<DRC_ITEM> drcItem = DRC_ITEM::Create( aErrorCode );
+                    drcItem->SetErrorMessage( drcText );
 
-                                    if( item )
-                                        drcItem->SetItems( item );
-                                    else
-                                        drcText += _( " (in drawing sheet)" );
+                    reportViolation( drcItem, pos, layer );
+                }
 
-                                    drcItem->SetErrorMessage( drcText );
+                size_t start = 0;
+                size_t len = 0;
 
-                                    reportViolation( drcItem, pos, layer );
-                                }
+                if( !aExpr.GetMatch( &start, &len, 0 ) || len == 0 )
+                    break;
 
-                                size_t start = 0;
-                                size_t len = 0;
+                remaining = remaining.Mid( start + len );
+            }
 
-                                if( !aExpr.GetMatch( &start, &len, 0 ) || len == 0 )
-                                    break;
+            return found;
+        };
 
-                                remaining = remaining.Mid( start + len );
-                            }
+        bool foundWarning = reportEach( warningExpr, DRCE_GENERIC_WARNING );
+        bool foundError = reportEach( errorExpr, DRCE_GENERIC_ERROR );
 
-                            return found;
-                        };
-
-                bool foundWarning = reportEach( warningExpr, DRCE_GENERIC_WARNING );
-                bool foundError = reportEach( errorExpr, DRCE_GENERIC_ERROR );
-
-                return foundWarning || foundError;
-            };
+        return foundWarning || foundError;
+    };
 
     forEachGeometryItem( itemTypes, LSET::AllLayersMask(),
-            [&]( BOARD_ITEM* item [[maybe_unused]] ) -> bool
-            {
-                ++items;
-                return true;
-            } );
+                         [&]( BOARD_ITEM* item [[maybe_unused]] ) -> bool
+                         {
+                             ++items;
+                             return true;
+                         } );
 
-    forEachGeometryItem( itemTypes, LSET::AllLayersMask(),
+    forEachGeometryItem(
+            itemTypes, LSET::AllLayersMask(),
             [&]( BOARD_ITEM* item ) -> bool
             {
                 if( m_drcEngine->IsErrorLimitExceeded( DRCE_UNRESOLVED_VARIABLE ) )
@@ -606,9 +598,7 @@ void DRC_TEST_PROVIDER_MISC::testMissingTuningProfiles()
         if( netclass->HasTuningProfile() && !profileNames.contains( profileName ) )
         {
             std::shared_ptr<DRC_ITEM> drcItem = DRC_ITEM::Create( DRCE_MISSING_TUNING_PROFILE );
-            drcItem->SetErrorDetail( wxString::Format( "(Net Class: %s, Tuning Profile: %s)",
-                                                       name,
-                                                       profileName ) );
+            drcItem->SetErrorDetail( wxString::Format( "(Net Class: %s, Tuning Profile: %s)", name, profileName ) );
 
             reportViolation( drcItem, VECTOR2I(), UNDEFINED_LAYER );
         }
@@ -669,7 +659,7 @@ bool DRC_TEST_PROVIDER_MISC::Run()
     if( !m_drcEngine->IsErrorLimitExceeded( DRCE_INVALID_OUTLINE ) )
     {
         if( !reportPhase( _( "Checking board outline..." ) ) )
-            return false;   // DRC cancelled
+            return false; // DRC cancelled
 
         testOutline();
     }
@@ -677,7 +667,7 @@ bool DRC_TEST_PROVIDER_MISC::Run()
     if( !m_drcEngine->IsErrorLimitExceeded( DRCE_DISABLED_LAYER_ITEM ) )
     {
         if( !reportPhase( _( "Checking disabled layers..." ) ) )
-            return false;   // DRC cancelled
+            return false; // DRC cancelled
 
         testDisabledLayers();
     }
@@ -685,17 +675,17 @@ bool DRC_TEST_PROVIDER_MISC::Run()
     if( !m_drcEngine->IsErrorLimitExceeded( DRCE_UNRESOLVED_VARIABLE ) )
     {
         if( !reportPhase( _( "Checking text variables..." ) ) )
-            return false;   // DRC cancelled
+            return false; // DRC cancelled
 
         testTextVars();
     }
 
     if( !m_drcEngine->IsErrorLimitExceeded( DRCE_ASSERTION_FAILURE )
-            || !m_drcEngine->IsErrorLimitExceeded( DRCE_GENERIC_WARNING )
-            || !m_drcEngine->IsErrorLimitExceeded( DRCE_GENERIC_ERROR ) )
+        || !m_drcEngine->IsErrorLimitExceeded( DRCE_GENERIC_WARNING )
+        || !m_drcEngine->IsErrorLimitExceeded( DRCE_GENERIC_ERROR ) )
     {
         if( !reportPhase( _( "Checking assertions..." ) ) )
-            return false;   // DRC cancelled
+            return false; // DRC cancelled
 
         testAssertions();
     }

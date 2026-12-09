@@ -39,17 +39,11 @@ void to_json( nlohmann::json& aJson, const TOOLBAR_ITEM& aItem )
         // Nothing to add for a separator
         break;
 
-    case TOOLBAR_ITEM_TYPE::SPACER:
-        aJson["size"] = aItem.m_Size;
-        break;
+    case TOOLBAR_ITEM_TYPE::SPACER: aJson["size"] = aItem.m_Size; break;
 
-    case TOOLBAR_ITEM_TYPE::CONTROL:
-        aJson["name"] = aItem.m_ControlName;
-        break;
+    case TOOLBAR_ITEM_TYPE::CONTROL: aJson["name"] = aItem.m_ControlName; break;
 
-    case TOOLBAR_ITEM_TYPE::TOOL:
-        aJson["name"] = aItem.m_ActionName;
-        break;
+    case TOOLBAR_ITEM_TYPE::TOOL: aJson["name"] = aItem.m_ActionName; break;
 
     case TOOLBAR_ITEM_TYPE::TB_GROUP:
         aJson["group_name"] = aItem.m_GroupName;
@@ -146,7 +140,8 @@ void from_json( const nlohmann::json& aJson, TOOLBAR_CONFIGURATION& aConfig )
 TOOLBAR_SETTINGS::TOOLBAR_SETTINGS( const wxString& aFullPath ) :
         JSON_SETTINGS( aFullPath, SETTINGS_LOC::TOOLBARS, toolbarSchemaVersion )
 {
-    m_params.emplace_back( new PARAM_LAMBDA<nlohmann::json>( "toolbars",
+    m_params.emplace_back( new PARAM_LAMBDA<nlohmann::json>(
+            "toolbars",
             [&]() -> nlohmann::json
             {
                 // Serialize the toolbars
@@ -154,8 +149,7 @@ TOOLBAR_SETTINGS::TOOLBAR_SETTINGS( const wxString& aFullPath ) :
 
                 for( const auto& [loc, tb] : m_toolbars )
                 {
-                    js.push_back( nlohmann::json( { { "name", magic_enum::enum_name( loc ) },
-                                                    { "contents", tb } } ) );
+                    js.push_back( nlohmann::json( { { "name", magic_enum::enum_name( loc ) }, { "contents", tb } } ) );
                 }
 
                 return js;
@@ -178,8 +172,8 @@ TOOLBAR_SETTINGS::TOOLBAR_SETTINGS( const wxString& aFullPath ) :
 
                     if( loc.has_value() )
                     {
-                        m_toolbars.emplace( std::make_pair( loc.value(),
-                                                            entry["contents"].get<TOOLBAR_CONFIGURATION>() ) );
+                        m_toolbars.emplace(
+                                std::make_pair( loc.value(), entry["contents"].get<TOOLBAR_CONFIGURATION>() ) );
                     }
                 }
             },

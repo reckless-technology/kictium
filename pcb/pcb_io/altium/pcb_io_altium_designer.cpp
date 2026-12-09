@@ -48,8 +48,7 @@
 #include <utf.h>
 
 
-void ApplyAltiumProjectVariantsToBoard( BOARD* aBoard,
-                                        const std::vector<ALTIUM_PROJECT_VARIANT>& aVariants )
+void ApplyAltiumProjectVariantsToBoard( BOARD* aBoard, const std::vector<ALTIUM_PROJECT_VARIANT>& aVariants )
 {
     std::map<wxString, FOOTPRINT*>          fpByRef;
     std::map<KIID, std::vector<FOOTPRINT*>> fpByUid;
@@ -129,8 +128,7 @@ wxString LoadAltiumBoard( const wxString& aFileName, BOARD* aBoard,
                           const std::map<ALTIUM_PCB_DIR, std::string>& aMapping,
                           const std::map<std::string, UTF8>* aProperties, PROJECT* aProject,
                           PROGRESS_REPORTER* aProgressReporter, LAYER_MAPPING_HANDLER& aLayerMappingHandler,
-                          REPORTER* aReporter, std::vector<ZONE*>& aZonesToFill,
-                          bool aIsNewLoad )
+                          REPORTER* aReporter, std::vector<ZONE*>& aZonesToFill, bool aIsNewLoad )
 {
     aZonesToFill.clear();
 
@@ -165,8 +163,7 @@ wxString LoadAltiumBoard( const wxString& aFileName, BOARD* aBoard,
         if( !variants.empty() )
             ApplyAltiumProjectVariantsToBoard( aBoard, variants );
 
-        ApplyAltiumProjectParametersToProject( aProject,
-                                               ParseAltiumProjectParameters( projectFile ) );
+        ApplyAltiumProjectParametersToProject( aProject, ParseAltiumProjectParameters( projectFile ) );
     }
 
     // what is still undefined has no value, which Altium shows as nothing
@@ -213,8 +210,8 @@ PCB_IO_ALTIUM_DESIGNER::~PCB_IO_ALTIUM_DESIGNER()
 }
 
 
-std::map<wxString, PCB_LAYER_ID> PCB_IO_ALTIUM_DESIGNER::DefaultLayerMappingCallback(
-        const std::vector<INPUT_LAYER_DESC>& aInputLayerDescriptionVector )
+std::map<wxString, PCB_LAYER_ID>
+PCB_IO_ALTIUM_DESIGNER::DefaultLayerMappingCallback( const std::vector<INPUT_LAYER_DESC>& aInputLayerDescriptionVector )
 {
     std::map<wxString, PCB_LAYER_ID> retval;
 
@@ -353,8 +350,8 @@ void PCB_IO_ALTIUM_DESIGNER::loadAltiumLibrary( const wxString& aLibraryPath )
 }
 
 
-void PCB_IO_ALTIUM_DESIGNER::FootprintEnumerate( wxArrayString&  aFootprintNames,
-                                                 const wxString& aLibraryPath, bool aBestEfforts [[maybe_unused]],
+void PCB_IO_ALTIUM_DESIGNER::FootprintEnumerate( wxArrayString& aFootprintNames, const wxString& aLibraryPath,
+                                                 bool                               aBestEfforts [[maybe_unused]],
                                                  const std::map<std::string, UTF8>* aProperties [[maybe_unused]] )
 {
     loadAltiumLibrary( aLibraryPath );
@@ -390,7 +387,7 @@ void PCB_IO_ALTIUM_DESIGNER::FootprintEnumerate( wxArrayString&  aFootprintNames
             // After truncation we shall no longer detect if the stream is fully parsed.
             bool footprintListNotTruncated = true;
 
-            if ( patternMap.size() < numberOfFootprints )
+            if( patternMap.size() < numberOfFootprints )
             {
                 numberOfFootprints = patternMap.size();
                 footprintListNotTruncated = false;
@@ -430,8 +427,10 @@ void PCB_IO_ALTIUM_DESIGNER::FootprintEnumerate( wxArrayString&  aFootprintNames
 
 
 std::unique_ptr<FOOTPRINT> PCB_IO_ALTIUM_DESIGNER::FootprintLoad( const wxString& aLibraryPath,
-                                                                  const wxString& aFootprintName, bool aKeepUUID [[maybe_unused]],
-                                                                  const std::map<std::string, UTF8>* aProperties [[maybe_unused]] )
+                                                                  const wxString& aFootprintName,
+                                                                  bool            aKeepUUID [[maybe_unused]],
+                                                                  const std::map<std::string, UTF8>* aProperties
+                                                                  [[maybe_unused]] )
 {
     loadAltiumLibrary( aLibraryPath );
 

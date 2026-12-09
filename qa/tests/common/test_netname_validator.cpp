@@ -27,7 +27,9 @@ BOOST_AUTO_TEST_SUITE( NetnameValidator )
 
 struct ValidatorFixture
 {
-    ValidatorFixture() : m_validatorAllowSpaces( true ), m_validatorNoSpaces( false )
+    ValidatorFixture() :
+            m_validatorAllowSpaces( true ),
+            m_validatorNoSpaces( false )
     {
     }
 

@@ -28,10 +28,10 @@
 class PROJECT;
 
 
-class PANEL_TEXT_VARIABLES: public PANEL_TEXT_VARIABLES_BASE
+class PANEL_TEXT_VARIABLES : public PANEL_TEXT_VARIABLES_BASE
 {
 public:
-    PANEL_TEXT_VARIABLES(  wxWindow* aParent, PROJECT* aProject  );
+    PANEL_TEXT_VARIABLES( wxWindow* aParent, PROJECT* aProject );
     ~PANEL_TEXT_VARIABLES() override;
 
     bool TransferDataToWindow() override;
@@ -51,14 +51,14 @@ protected:
     void checkReload();
 
 private:
-    PROJECT*                     m_project;
+    PROJECT* m_project;
 
     std::map<wxString, wxString> m_lastLoaded;
     int                          m_lastCheckedTicker;
 
-    wxString                     m_errorMsg;
-    int                          m_errorRow;
-    int                          m_errorCol;
+    wxString m_errorMsg;
+    int      m_errorRow;
+    int      m_errorCol;
 
-    wxTextValidator              m_nameValidator;
+    wxTextValidator m_nameValidator;
 };

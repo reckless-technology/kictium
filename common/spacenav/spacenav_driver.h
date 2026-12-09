@@ -24,13 +24,13 @@ public:
     virtual ~SPACEMOUSE_HANDLER() = default;
 
     /** Handle translation (pan) events. Units are driver dependent. */
-    virtual void OnPan(double x, double y, double z) = 0;
+    virtual void OnPan( double x, double y, double z ) = 0;
 
     /** Handle rotational events. Units are driver dependent. */
-    virtual void OnRotate(double rx, double ry, double rz) = 0;
+    virtual void OnRotate( double rx, double ry, double rz ) = 0;
 
     /** Handle button press/release events. */
-    virtual void OnButton(int button, bool pressed) = 0;
+    virtual void OnButton( int button, bool pressed ) = 0;
 };
 
 class SPACENAV_DRIVER

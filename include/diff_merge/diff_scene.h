@@ -227,7 +227,7 @@ struct KICOMMON_API DIFF_SCENE
     /// coordinates must say so or the PNG/SVG output mis-scales. The GAL
     /// overlay renderer works in raw IU and ignores this. Defaults to PCB so
     /// existing board scenes keep their current output.
-    DOC_KIND                 docKind = DOC_KIND::PCB;
+    DOC_KIND docKind = DOC_KIND::PCB;
 
     BOX2I                    documentBBox; // union of all change bboxes
     std::vector<SCENE_SHAPE> addedShapes;
@@ -258,15 +258,13 @@ inline const EDA_IU_SCALE& IuScaleForDocKind( DOC_KIND aKind )
     switch( aKind )
     {
     case DOC_KIND::SCH:
-    case DOC_KIND::SYM_LIB:
-        return schIUScale;
+    case DOC_KIND::SYM_LIB: return schIUScale;
 
     case DOC_KIND::PCB:
     case DOC_KIND::FP_LIB:
     case DOC_KIND::FOOTPRINT:
     case DOC_KIND::UNKNOWN:
-    default:
-        return pcbIUScale;
+    default: return pcbIUScale;
     }
 }
 

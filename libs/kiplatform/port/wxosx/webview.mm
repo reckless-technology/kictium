@@ -41,38 +41,36 @@ bool SaveCookies( wxWebView* aWebView, const wxString& aTargetFile )
     if( !nativeBackend )
         return false;
 
-    WKWebView* wkWebView = (__bridge WKWebView*) nativeBackend;
+    WKWebView*         wkWebView = (__bridge WKWebView*) nativeBackend;
     WKHTTPCookieStore* cookieStore = wkWebView.configuration.websiteDataStore.httpCookieStore;
 
     __block nlohmann::json cookieArray = nlohmann::json::array();
-    __block bool completed = false;
+    __block bool           completed = false;
 
-    [cookieStore getAllCookies:^( NSArray<NSHTTPCookie*>* cookies )
-    {
-        for( NSHTTPCookie* cookie in cookies )
-        {
-            nlohmann::json cookieObj;
-            cookieObj["name"] = std::string( [cookie.name UTF8String] );
-            cookieObj["value"] = std::string( [cookie.value UTF8String] );
-            cookieObj["domain"] = std::string( [cookie.domain UTF8String] );
-            cookieObj["path"] = std::string( [cookie.path UTF8String] );
-            cookieObj["secure"] = cookie.isSecure;
-            cookieObj["httpOnly"] = cookie.isHTTPOnly;
+    [cookieStore getAllCookies:^( NSArray<NSHTTPCookie*>* cookies ) {
+      for( NSHTTPCookie* cookie in cookies )
+      {
+          nlohmann::json cookieObj;
+          cookieObj["name"] = std::string( [cookie.name UTF8String] );
+          cookieObj["value"] = std::string( [cookie.value UTF8String] );
+          cookieObj["domain"] = std::string( [cookie.domain UTF8String] );
+          cookieObj["path"] = std::string( [cookie.path UTF8String] );
+          cookieObj["secure"] = cookie.isSecure;
+          cookieObj["httpOnly"] = cookie.isHTTPOnly;
 
-            if( cookie.expiresDate )
-            {
-                cookieObj["expires"] = static_cast<int64_t>(
-                        [cookie.expiresDate timeIntervalSince1970] );
-            }
-            else
-            {
-                cookieObj["expires"] = 0; // Session cookie
-            }
+          if( cookie.expiresDate )
+          {
+              cookieObj["expires"] = static_cast<int64_t>( [cookie.expiresDate timeIntervalSince1970] );
+          }
+          else
+          {
+              cookieObj["expires"] = 0; // Session cookie
+          }
 
-            cookieArray.push_back( cookieObj );
-        }
+          cookieArray.push_back( cookieObj );
+      }
 
-        completed = true;
+      completed = true;
     }];
 
     // Wait for async completion - run the run loop
@@ -80,8 +78,7 @@ bool SaveCookies( wxWebView* aWebView, const wxString& aTargetFile )
 
     while( !completed && [[NSDate date] compare:timeout] == NSOrderedAscending )
     {
-        [[NSRunLoop currentRunLoop] runMode:NSDefaultRunLoopMode
-                                 beforeDate:[NSDate dateWithTimeIntervalSinceNow:0.1]];
+        [[NSRunLoop currentRunLoop] runMode:NSDefaultRunLoopMode beforeDate:[NSDate dateWithTimeIntervalSinceNow:0.1]];
     }
 
     if( !completed )
@@ -119,7 +116,7 @@ bool LoadCookies( wxWebView* aWebView, const wxString& aSourceFile )
     if( !nativeBackend )
         return false;
 
-    WKWebView* wkWebView = (__bridge WKWebView*) nativeBackend;
+    WKWebView*         wkWebView = (__bridge WKWebView*) nativeBackend;
     WKHTTPCookieStore* cookieStore = wkWebView.configuration.websiteDataStore.httpCookieStore;
 
     // Read JSON file
@@ -166,8 +163,7 @@ bool LoadCookies( wxWebView* aWebView, const wxString& aSourceFile )
 
         if( expires > 0 )
         {
-            properties[NSHTTPCookieExpires] =
-                    [NSDate dateWithTimeIntervalSince1970:static_cast<double>( expires )];
+            properties[NSHTTPCookieExpires] = [NSDate dateWithTimeIntervalSince1970:static_cast<double>( expires )];
         }
 
         if( secure )
@@ -183,9 +179,9 @@ bool LoadCookies( wxWebView* aWebView, const wxString& aSourceFile )
         if( cookie )
         {
             [cookieStore setCookie:cookie
-                 completionHandler:^{
-                     --pendingCount;
-                 }];
+                    completionHandler:^{
+                      --pendingCount;
+                    }];
         }
         else
         {
@@ -198,8 +194,7 @@ bool LoadCookies( wxWebView* aWebView, const wxString& aSourceFile )
 
     while( pendingCount > 0 && [[NSDate date] compare:timeout] == NSOrderedAscending )
     {
-        [[NSRunLoop currentRunLoop] runMode:NSDefaultRunLoopMode
-                                 beforeDate:[NSDate dateWithTimeIntervalSinceNow:0.1]];
+        [[NSRunLoop currentRunLoop] runMode:NSDefaultRunLoopMode beforeDate:[NSDate dateWithTimeIntervalSinceNow:0.1]];
     }
 
     return true;
@@ -215,15 +210,17 @@ bool DeleteCookies( wxWebView* aWebView )
     if( !nativeBackend )
         return false;
 
-    WKWebView* wkWebView = (__bridge WKWebView*) nativeBackend;
+    WKWebView*          wkWebView = (__bridge WKWebView*) nativeBackend;
     WKWebsiteDataStore* dataStore = wkWebView.configuration.websiteDataStore;
 
-    NSSet* websiteDataTypes = [NSSet setWithObject:WKWebsiteDataTypeCookies];
+    NSSet*  websiteDataTypes = [NSSet setWithObject:WKWebsiteDataTypeCookies];
     NSDate* dateFrom = [NSDate dateWithTimeIntervalSince1970:0];
 
-    [dataStore removeDataOfTypes:websiteDataTypes modifiedSince:dateFrom completionHandler:^{
-        // Done
-    }];
+    [dataStore removeDataOfTypes:websiteDataTypes
+                   modifiedSince:dateFrom
+               completionHandler:^{
+                       // Done
+               }];
 
     return true;
 }

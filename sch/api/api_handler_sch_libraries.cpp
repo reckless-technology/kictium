@@ -35,7 +35,7 @@ LIBRARY_MANAGER_ADAPTER* API_HANDLER_SCH_LIBRARIES::adapterForProject( PROJECT& 
 
 
 std::vector<wxString> API_HANDLER_SCH_LIBRARIES::getItemNames( LIBRARY_MANAGER_ADAPTER& aAdapter,
-                                                               const wxString& aNickname ) const
+                                                               const wxString&          aNickname ) const
 {
     return static_cast<SYMBOL_LIBRARY_ADAPTER&>( aAdapter ).GetSymbolNames( aNickname );
 }

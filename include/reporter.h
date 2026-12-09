@@ -74,10 +74,10 @@ class KICOMMON_API REPORTER
 public:
     REPORTER() :
             m_reportedSeverityMask( 0 )
-    { }
+    {
+    }
 
-    virtual ~REPORTER()
-    { }
+    virtual ~REPORTER() {}
 
     /**
      * Location where the message is to be reported.
@@ -85,7 +85,8 @@ public:
      * LOC_BODY messages are printed in the middle
      * LOC_TAIL messages are printed after all others (typically status messages)
      */
-    enum LOCATION {
+    enum LOCATION
+    {
         LOC_HEAD = 0,
         LOC_BODY,
         LOC_TAIL
@@ -99,8 +100,7 @@ public:
      *                  RPT_ACTION ) used to filter and format messages
      */
 
-    virtual REPORTER& Report( const wxString& aText [[maybe_unused]],
-                              SEVERITY aSeverity = RPT_SEVERITY_UNDEFINED )
+    virtual REPORTER& Report( const wxString& aText [[maybe_unused]], SEVERITY aSeverity = RPT_SEVERITY_UNDEFINED )
     {
         m_reportedSeverityMask |= aSeverity;
         return *this;
@@ -118,8 +118,7 @@ public:
     /**
      * Places the report at the end of the list, for objects that support report ordering
      */
-    virtual REPORTER& ReportTail( const wxString& aText,
-                                  SEVERITY aSeverity = RPT_SEVERITY_UNDEFINED )
+    virtual REPORTER& ReportTail( const wxString& aText, SEVERITY aSeverity = RPT_SEVERITY_UNDEFINED )
     {
         return Report( aText, aSeverity );
     }
@@ -127,23 +126,19 @@ public:
     /**
      * Places the report at the beginning of the list for objects that support ordering.
      */
-    virtual REPORTER& ReportHead( const wxString& aText,
-                                  SEVERITY aSeverity = RPT_SEVERITY_UNDEFINED )
+    virtual REPORTER& ReportHead( const wxString& aText, SEVERITY aSeverity = RPT_SEVERITY_UNDEFINED )
     {
         return Report( aText, aSeverity );
     }
 
     REPORTER& Report( const char* aText, SEVERITY aSeverity = RPT_SEVERITY_UNDEFINED );
 
-    REPORTER& operator <<( const wxString& aText ) { return Report( aText ); }
+    REPORTER& operator<<( const wxString& aText ) { return Report( aText ); }
 
     /**
      * Returns true if any messages were reported.
      */
-    virtual bool HasMessage() const
-    {
-        return m_reportedSeverityMask != 0;
-    }
+    virtual bool HasMessage() const { return m_reportedSeverityMask != 0; }
 
     /**
      * Returns true if the reporter has one or more messages matching the specified
@@ -154,15 +149,9 @@ public:
         return ( m_reportedSeverityMask & aSeverityMask ) != 0;
     }
 
-    virtual EDA_UNITS GetUnits() const
-    {
-        return EDA_UNITS::MM;
-    }
+    virtual EDA_UNITS GetUnits() const { return EDA_UNITS::MM; }
 
-    virtual void Clear()
-    {
-        m_reportedSeverityMask = 0;
-    }
+    virtual void Clear() { m_reportedSeverityMask = 0; }
 
     virtual void Finalize() {};
 
@@ -185,7 +174,8 @@ class KICOMMON_API SYNC_REPORTER : public REPORTER
 public:
     SYNC_REPORTER( REPORTER& aReporter ) :
             m_reporter( &aReporter )
-    { }
+    {
+    }
 
     REPORTER& Report( const wxString& aText, SEVERITY aSeverity = RPT_SEVERITY_UNDEFINED ) override;
 
@@ -218,17 +208,14 @@ class KICOMMON_API WX_TEXT_CTRL_REPORTER : public REPORTER
 {
 public:
     WX_TEXT_CTRL_REPORTER( wxTextCtrl* aTextCtrl ) :
-        REPORTER(),
-        m_textCtrl( aTextCtrl )
+            REPORTER(),
+            m_textCtrl( aTextCtrl )
     {
     }
 
-    virtual ~WX_TEXT_CTRL_REPORTER()
-    {
-    }
+    virtual ~WX_TEXT_CTRL_REPORTER() {}
 
-    REPORTER& Report( const wxString& aText,
-                      SEVERITY aSeverity = RPT_SEVERITY_UNDEFINED ) override;
+    REPORTER& Report( const wxString& aText, SEVERITY aSeverity = RPT_SEVERITY_UNDEFINED ) override;
 
 private:
     wxTextCtrl* m_textCtrl;
@@ -243,10 +230,10 @@ class KICOMMON_API WX_STRING_REPORTER : public REPORTER
 public:
     WX_STRING_REPORTER() :
             REPORTER()
-    { }
+    {
+    }
 
-    virtual ~WX_STRING_REPORTER()
-    { }
+    virtual ~WX_STRING_REPORTER() {}
 
     REPORTER& Report( const wxString& aText, SEVERITY aSeverity = RPT_SEVERITY_UNDEFINED ) override;
 
@@ -266,16 +253,13 @@ private:
 class KICOMMON_API NULL_REPORTER : public REPORTER
 {
 public:
-    NULL_REPORTER()
-    { }
+    NULL_REPORTER() {}
 
-    virtual ~NULL_REPORTER()
-    { }
+    virtual ~NULL_REPORTER() {}
 
     static REPORTER& GetInstance();
 
-    REPORTER& Report( const wxString& aText,
-                      SEVERITY aSeverity = RPT_SEVERITY_UNDEFINED ) override;
+    REPORTER& Report( const wxString& aText, SEVERITY aSeverity = RPT_SEVERITY_UNDEFINED ) override;
 };
 
 
@@ -288,10 +272,10 @@ class KICOMMON_API CLI_REPORTER : public REPORTER
 public:
     CLI_REPORTER() :
             m_verbose( false )
-    { }
+    {
+    }
 
-    virtual ~CLI_REPORTER()
-    { }
+    virtual ~CLI_REPORTER() {}
 
     static CLI_REPORTER& GetInstance();
 
@@ -315,11 +299,9 @@ private:
 class KICOMMON_API STDOUT_REPORTER : public REPORTER
 {
 public:
-    STDOUT_REPORTER()
-    { }
+    STDOUT_REPORTER() {}
 
-    virtual ~STDOUT_REPORTER()
-    { }
+    virtual ~STDOUT_REPORTER() {}
 
     static REPORTER& GetInstance();
 
@@ -330,11 +312,9 @@ public:
 class KICOMMON_API WXLOG_REPORTER : public REPORTER
 {
 public:
-    WXLOG_REPORTER()
-    { }
+    WXLOG_REPORTER() {}
 
-    virtual ~WXLOG_REPORTER()
-    { }
+    virtual ~WXLOG_REPORTER() {}
 
     static REPORTER& GetInstance();
 
@@ -345,17 +325,15 @@ public:
 class KICOMMON_API LOAD_INFO_REPORTER : public REPORTER
 {
 public:
-    LOAD_INFO_REPORTER()
-    { }
+    LOAD_INFO_REPORTER() {}
 
-    virtual ~LOAD_INFO_REPORTER()
-    { }
+    virtual ~LOAD_INFO_REPORTER() {}
 
     static LOAD_INFO_REPORTER& GetInstance();
 
     REPORTER& Report( const wxString& aMsg, SEVERITY aSeverity = RPT_SEVERITY_UNDEFINED ) override;
 
-    void SetRedirectTarget( REPORTER* aReporter );
+    void      SetRedirectTarget( REPORTER* aReporter );
     REPORTER* GetRedirectTarget() const;
 
 private:
@@ -395,7 +373,10 @@ private:
 class KICOMMON_API REDIRECT_REPORTER : public REPORTER
 {
 public:
-    REDIRECT_REPORTER( REPORTER* aRedirectTarget ) : m_redirectTarget( aRedirectTarget ) {}
+    REDIRECT_REPORTER( REPORTER* aRedirectTarget ) :
+            m_redirectTarget( aRedirectTarget )
+    {
+    }
 
     REPORTER& Report( const wxString& aMsg, SEVERITY aSeverity = RPT_SEVERITY_UNDEFINED ) override;
 
@@ -409,11 +390,12 @@ public:
 class KICOMMON_API STATUSBAR_REPORTER : public REPORTER
 {
 public:
-    STATUSBAR_REPORTER( wxStatusBar* aStatusBar, int aPosition = 0 )
-            : REPORTER(),
-              m_statusBar( aStatusBar ),
-              m_position( aPosition )
-    { }
+    STATUSBAR_REPORTER( wxStatusBar* aStatusBar, int aPosition = 0 ) :
+            REPORTER(),
+            m_statusBar( aStatusBar ),
+            m_position( aPosition )
+    {
+    }
 
     REPORTER& Report( const wxString& aText, SEVERITY aSeverity = RPT_SEVERITY_UNDEFINED ) override;
 
@@ -436,4 +418,4 @@ private:
     std::shared_ptr<STATUSBAR_WARNING_REPORTER_IMPL> m_impl;
 };
 
-#endif     // _REPORTER_H_
+#endif // _REPORTER_H_

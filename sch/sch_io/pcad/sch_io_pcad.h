@@ -35,7 +35,7 @@ namespace PCAD_SCH
 {
 struct SHEET;
 struct SCHEMATIC;
-}
+} // namespace PCAD_SCH
 
 struct LIB_SYMBOL_STORE;
 
@@ -58,8 +58,7 @@ public:
 
     const IO_BASE::IO_FILE_DESC GetLibraryDesc() const override
     {
-        return IO_BASE::IO_FILE_DESC( _HKI( "P-CAD schematic and library files" ),
-                                      { "SCH", "sch", "LIA", "lia" } );
+        return IO_BASE::IO_FILE_DESC( _HKI( "P-CAD schematic and library files" ), { "SCH", "sch", "LIA", "lia" } );
     }
 
     bool CanReadSchematicFile( const wxString& aFileName ) const override;
@@ -68,8 +67,7 @@ public:
 
     int GetModifyHash() const override { return m_modifyHash; }
 
-    SCH_SHEET* LoadSchematicFile( const wxString& aFileName, SCHEMATIC* aSchematic,
-                                  SCH_SHEET*             aAppendToMe  = nullptr,
+    SCH_SHEET* LoadSchematicFile( const wxString& aFileName, SCHEMATIC* aSchematic, SCH_SHEET* aAppendToMe = nullptr,
                                   const std::map<std::string, UTF8>* aProperties = nullptr ) override;
 
     // Library interface — P-CAD .SCH files embed symbol definitions, so we
@@ -92,9 +90,8 @@ private:
     /// by path or file timestamp changes.
     void ensureLoadedLibrary( const wxString& aLibraryPath );
 
-    void populateScreen( SCH_SCREEN* aScreen, const PCAD_SCH::SHEET& aSheet,
-                         const PCAD_SCH::SCHEMATIC& aPcad, double aPageH,
-                         const LIB_SYMBOL_STORE& aLibSymbols, const wxString& aLibName );
+    void populateScreen( SCH_SCREEN* aScreen, const PCAD_SCH::SHEET& aSheet, const PCAD_SCH::SCHEMATIC& aPcad,
+                         double aPageH, const LIB_SYMBOL_STORE& aLibSymbols, const wxString& aLibName );
 
     wxString  m_cachePath;
     long long m_cacheTimestamp = 0;

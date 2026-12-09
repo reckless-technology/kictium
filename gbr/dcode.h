@@ -41,19 +41,21 @@ class GERBER_DRAW_ITEM;
  * The set of all gerber aperture types allowed
  * from ADD dcode command, like %ADD11C,0.304800*% to add a DCode number 11, circle shape
  */
-enum APERTURE_T {
-    APT_CIRCLE  = 'C',      // Flashed shape: Circle with or without hole
-    APT_RECT    = 'R',      // Flashed shape: Rectangle with or without hole
-    APT_OVAL    = '0',      // Flashed shape: Oval with or without hole
-    APT_POLYGON = 'P',      // Flashed shape: Regular polygon (3 to 12 edges)
-                            // with or without hole. Can be rotated
-    APT_MACRO   = 'M'       // Complex shape given by a macro definition (see AM_PRIMITIVE_ID)
+enum APERTURE_T
+{
+    APT_CIRCLE = 'C',  // Flashed shape: Circle with or without hole
+    APT_RECT = 'R',    // Flashed shape: Rectangle with or without hole
+    APT_OVAL = '0',    // Flashed shape: Oval with or without hole
+    APT_POLYGON = 'P', // Flashed shape: Regular polygon (3 to 12 edges)
+                       // with or without hole. Can be rotated
+    APT_MACRO = 'M'    // Complex shape given by a macro definition (see AM_PRIMITIVE_ID)
 };
 
 // In aperture definition, round, oval and rectangular flashed shapes
 // can have a hole (round or rectangular)
 // this option is stored in .m_DrillShape D_CODE member
-enum APERTURE_DEF_HOLETYPE {
+enum APERTURE_DEF_HOLETYPE
+{
     APT_DEF_NO_HOLE = 0,
     APT_DEF_ROUND_HOLE,
     APT_DEF_RECT_HOLE
@@ -63,8 +65,8 @@ enum APERTURE_DEF_HOLETYPE {
  * note: values >= 0 and < FIRST_DCODE can be used for special purposes (plot commands)
  * Revision I1 permits apertures up to 2^31-1.
  */
-#define FIRST_DCODE     10
-#define LAST_DCODE      0x7FFFFFFF
+#define FIRST_DCODE 10
+#define LAST_DCODE 0x7FFFFFFF
 
 class APERTURE_MACRO;
 
@@ -83,10 +85,7 @@ public:
      * Any value > 0x7FFFFFFF is a negative value for a int and is not acceptable
      * and is < FIRST_DCODE.
      */
-    static bool IsValidDcodeValue( int aDcodeValue )
-    {
-        return aDcodeValue >= FIRST_DCODE;
-    }
+    static bool IsValidDcodeValue( int aDcodeValue ) { return aDcodeValue >= FIRST_DCODE; }
 
     void Clear_D_CODE_Data();
 
@@ -95,18 +94,12 @@ public:
      *
      * Used to customize the corresponding aperture macro.
      */
-    void AppendParam( double aValue )
-    {
-        m_am_params.push_back( aValue );
-    }
+    void AppendParam( double aValue ) { m_am_params.push_back( aValue ); }
 
     /**
      * Return the number of parameters stored in parameter list.
      */
-    unsigned GetParamCount() const
-    {
-       return  m_am_params.size();
-    }
+    unsigned GetParamCount() const { return m_am_params.size(); }
 
     /**
      * Return a parameter stored in parameter list.
@@ -119,15 +112,12 @@ public:
         wxASSERT( aIdx <= m_am_params.size() );
 
         if( aIdx <= m_am_params.size() )
-            return  m_am_params[aIdx - 1];
+            return m_am_params[aIdx - 1];
         else
             return 0;
     }
 
-    void SetMacro( APERTURE_MACRO* aMacro )
-    {
-        m_Macro = aMacro;
-    }
+    void SetMacro( APERTURE_MACRO* aMacro ) { m_Macro = aMacro; }
 
     APERTURE_MACRO* GetMacro() const { return m_Macro; }
 
@@ -149,9 +139,8 @@ public:
      * @param aShapePos is the actual shape position
      * @param aFilledShape set to true to draw in filled mode, false to draw in sketch mode
      */
-    void DrawFlashedShape( const GERBER_DRAW_ITEM* aParent, wxDC* aDC,
-                           const COLOR4D& aColor,
-                           const VECTOR2I& aShapePos, bool aFilledShape );
+    void DrawFlashedShape( const GERBER_DRAW_ITEM* aParent, wxDC* aDC, const COLOR4D& aColor, const VECTOR2I& aShapePos,
+                           bool aFilledShape );
 
     /**
      * A helper function used to draw the polygon stored in m_PolyCorners.
@@ -166,9 +155,8 @@ public:
      * @param aFilled set to true to draw in filled mode, false to draw in sketch mode.
      * @param aPosition is the actual shape position.
      */
-    void DrawFlashedPolygon( const GERBER_DRAW_ITEM* aParent, wxDC* aDC,
-                             const COLOR4D& aColor,
-                             bool aFilled, const VECTOR2I& aPosition );
+    void DrawFlashedPolygon( const GERBER_DRAW_ITEM* aParent, wxDC* aDC, const COLOR4D& aColor, bool aFilled,
+                             const VECTOR2I& aPosition );
 
     /**
      * Convert a shape to an equivalent polygon.
@@ -194,36 +182,36 @@ public:
     int GetShapeDim( GERBER_DRAW_ITEM* aParent );
 
 public:
-    VECTOR2I              m_Size;           ///< Horizontal and vertical dimensions.
-    APERTURE_T            m_ApertType;      ///< Aperture type ( Line, rectangle, circle,
-                                            ///< oval poly, macro )
-    int                   m_Num_Dcode;      ///< D code value ( >= 10 )
-    VECTOR2I              m_Drill;          ///< dimension of the hole (if any) (drill file)
-    APERTURE_DEF_HOLETYPE m_DrillShape;     ///< shape of the hole (0 = no hole, round = 1,
-                                            ///< rect = 2).
-    EDA_ANGLE             m_Rotation;       ///< shape rotation
-    int                   m_EdgesCount;     ///< in aperture definition Polygon only:
-                                            ///< number of edges for the polygon
-    bool                  m_InUse;          ///< false if the aperture (previously defined)
-                                            ///< is not used to draw something
-    bool                  m_Defined;        ///< false if the aperture is not defined in the header
-    wxString              m_AperFunction;   ///< the aperture attribute (created by a
-                                            ///< %TA.AperFunction command).
-                                            ///< attached to the D_CODE
-    SHAPE_POLY_SET        m_Polygon;        /* Polygon used to draw APT_POLYGON shape and some other
+    VECTOR2I   m_Size;                  ///< Horizontal and vertical dimensions.
+    APERTURE_T m_ApertType;             ///< Aperture type ( Line, rectangle, circle,
+                                        ///< oval poly, macro )
+    int                   m_Num_Dcode;  ///< D code value ( >= 10 )
+    VECTOR2I              m_Drill;      ///< dimension of the hole (if any) (drill file)
+    APERTURE_DEF_HOLETYPE m_DrillShape; ///< shape of the hole (0 = no hole, round = 1,
+                                        ///< rect = 2).
+    EDA_ANGLE m_Rotation;               ///< shape rotation
+    int       m_EdgesCount;             ///< in aperture definition Polygon only:
+                                        ///< number of edges for the polygon
+    bool m_InUse;                       ///< false if the aperture (previously defined)
+                                        ///< is not used to draw something
+    bool     m_Defined;                 ///< false if the aperture is not defined in the header
+    wxString m_AperFunction;            ///< the aperture attribute (created by a
+                                        ///< %TA.AperFunction command).
+                                        ///< attached to the D_CODE
+    SHAPE_POLY_SET m_Polygon;           /* Polygon used to draw APT_POLYGON shape and some other
                                              * complex shapes which are converted to polygon
                                              * (shapes with hole )
                                              */
 
 private:
-    APERTURE_MACRO* m_Macro;    ///< no ownership, points to GERBER.m_aperture_macros element.
+    APERTURE_MACRO* m_Macro; ///< no ownership, points to GERBER.m_aperture_macros element.
 
     /**
      * parameters used only when this D_CODE holds a reference to an aperture
      * macro, and these parameters would customize the macro.
      */
-    std::vector<double>   m_am_params;
+    std::vector<double> m_am_params;
 };
 
 
-#endif  // ifndef _DCODE_H_
+#endif // ifndef _DCODE_H_

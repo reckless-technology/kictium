@@ -32,7 +32,7 @@
 #include <pcb_shape.h>
 #include <microwave/microwave_tool.h>
 #include <pad.h>
-#include <math/util.h>      // for KiROUND
+#include <math/util.h> // for KiROUND
 
 #include <wx/button.h>
 #include <wx/dialog.h>
@@ -41,13 +41,14 @@
 #include <wx/sizer.h>
 #include <wx/statbox.h>
 
-static std::vector< wxRealPoint > g_PolyEdges;
-static double  g_ShapeScaleX, g_ShapeScaleY;
-static wxSize  g_ShapeSize;
-static int     g_PolyShapeType;
+static std::vector<wxRealPoint> g_PolyEdges;
+static double                   g_ShapeScaleX, g_ShapeScaleY;
+static wxSize                   g_ShapeSize;
+static int                      g_PolyShapeType;
 
 
-enum id_mw_cmd {
+enum id_mw_cmd
+{
     ID_READ_SHAPE_FILE = 1000
 };
 
@@ -88,25 +89,24 @@ private:
 
     DECLARE_EVENT_TABLE()
 
-    PCB_EDIT_FRAME*  m_frame;
-    wxRadioBox*      m_shapeOptionCtrl;
-    UNIT_BINDER*     m_sizeX;
-    UNIT_BINDER*     m_sizeY;
+    PCB_EDIT_FRAME* m_frame;
+    wxRadioBox*     m_shapeOptionCtrl;
+    UNIT_BINDER*    m_sizeX;
+    UNIT_BINDER*    m_sizeY;
 };
 
 
 BEGIN_EVENT_TABLE( MWAVE_POLYGONAL_SHAPE_DLG, DIALOG_SHIM )
-    EVT_BUTTON( wxID_CANCEL, MWAVE_POLYGONAL_SHAPE_DLG::OnCancelClick )
-    EVT_BUTTON( ID_READ_SHAPE_FILE, MWAVE_POLYGONAL_SHAPE_DLG::ReadDataShapeDescr )
+EVT_BUTTON( wxID_CANCEL, MWAVE_POLYGONAL_SHAPE_DLG::OnCancelClick )
+EVT_BUTTON( ID_READ_SHAPE_FILE, MWAVE_POLYGONAL_SHAPE_DLG::ReadDataShapeDescr )
 END_EVENT_TABLE()
 
 
-MWAVE_POLYGONAL_SHAPE_DLG::MWAVE_POLYGONAL_SHAPE_DLG( PCB_EDIT_FRAME* parent,
-                                                      const wxPoint&  framepos ) :
-    DIALOG_SHIM( parent, -1, _( "Complex Shape" ), framepos, wxDefaultSize,
-                 wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER ),
-    m_sizeX(),
-    m_sizeY()
+MWAVE_POLYGONAL_SHAPE_DLG::MWAVE_POLYGONAL_SHAPE_DLG( PCB_EDIT_FRAME* parent, const wxPoint& framepos ) :
+        DIALOG_SHIM( parent, -1, _( "Complex Shape" ), framepos, wxDefaultSize,
+                     wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER ),
+        m_sizeX(),
+        m_sizeY()
 {
     m_frame = parent;
 
@@ -117,19 +117,16 @@ MWAVE_POLYGONAL_SHAPE_DLG::MWAVE_POLYGONAL_SHAPE_DLG( PCB_EDIT_FRAME* parent,
 
     // Controls
 
-    wxBoxSizer* topBoxSizer  = new wxBoxSizer( wxHORIZONTAL );
+    wxBoxSizer* topBoxSizer = new wxBoxSizer( wxHORIZONTAL );
     mainBoxSizer->Add( topBoxSizer, 1, wxGROW | wxALL, 5 );
 
     wxString shapelist[] = { _( "Normal" ), _( "Symmetrical" ), _( "Mirrored" ) };
 
-    m_shapeOptionCtrl = new wxRadioBox( this, -1, _( "Shape" ),
-                                        wxDefaultPosition, wxDefaultSize, 3,
-                                        shapelist, 1,
+    m_shapeOptionCtrl = new wxRadioBox( this, -1, _( "Shape" ), wxDefaultPosition, wxDefaultSize, 3, shapelist, 1,
                                         wxRA_SPECIFY_COLS );
     topBoxSizer->Add( m_shapeOptionCtrl, 1, wxGROW | wxALL, 5 );
 
-    auto sizeSizer = new wxStaticBoxSizer( new wxStaticBox( this, wxID_ANY, _( "Size" ) ),
-                                           wxVERTICAL );
+    auto        sizeSizer = new wxStaticBoxSizer( new wxStaticBox( this, wxID_ANY, _( "Size" ) ), wxVERTICAL );
     wxBoxSizer* xSizer = new wxBoxSizer( wxHORIZONTAL );
     wxBoxSizer* ySizer = new wxBoxSizer( wxHORIZONTAL );
 
@@ -167,10 +164,10 @@ MWAVE_POLYGONAL_SHAPE_DLG::MWAVE_POLYGONAL_SHAPE_DLG( PCB_EDIT_FRAME* parent,
     wxStdDialogButtonSizer* sdbSizer = new wxStdDialogButtonSizer();
     buttonsBoxSizer->Add( sdbSizer, 0, wxALIGN_CENTER_VERTICAL | wxALL, 5 );
     wxButton* sdbSizerOK = new wxButton( this, wxID_OK );
-   	sdbSizer->AddButton( sdbSizerOK );
-   	wxButton* sdbSizerCancel = new wxButton( this, wxID_CANCEL );
-   	sdbSizer->AddButton( sdbSizerCancel );
-   	sdbSizer->Realize();
+    sdbSizer->AddButton( sdbSizerOK );
+    wxButton* sdbSizerCancel = new wxButton( this, wxID_CANCEL );
+    sdbSizer->AddButton( sdbSizerCancel );
+    sdbSizer->Realize();
 
     GetSizer()->SetSizeHints( this );
 }
@@ -198,12 +195,12 @@ bool MWAVE_POLYGONAL_SHAPE_DLG::TransferDataFromWindow()
 
 void MWAVE_POLYGONAL_SHAPE_DLG::ReadDataShapeDescr( wxCommandEvent& event [[maybe_unused]] )
 {
-    static wxString s_lastpath;       // To remember the last open path during a session
-    wxString fullFileName;
-    wxString mask = wxFileSelectorDefaultWildcardStr;
+    static wxString s_lastpath; // To remember the last open path during a session
+    wxString        fullFileName;
+    wxString        mask = wxFileSelectorDefaultWildcardStr;
 
-    fullFileName = wxFileSelector( _( "Shape Description File" ), s_lastpath,
-                                   fullFileName, wxEmptyString, mask, wxFD_OPEN, this );
+    fullFileName = wxFileSelector( _( "Shape Description File" ), s_lastpath, fullFileName, wxEmptyString, mask,
+                                   wxFD_OPEN, this );
 
     if( fullFileName.IsEmpty() )
         return;
@@ -224,9 +221,9 @@ void MWAVE_POLYGONAL_SHAPE_DLG::ReadDataShapeDescr( wxCommandEvent& event [[mayb
     g_ShapeScaleX = g_ShapeScaleY = 1.0;
 
     FILE_LINE_READER fileReader( File, fullFileName );
-    FILTER_READER reader( fileReader );
+    FILTER_READER    reader( fileReader );
 
-    LOCALE_IO   toggle;
+    LOCALE_IO toggle;
 
     while( reader.ReadLine() )
     {
@@ -237,7 +234,7 @@ void MWAVE_POLYGONAL_SHAPE_DLG::ReadDataShapeDescr( wxCommandEvent& event [[mayb
         if( strncasecmp( param1, "Unit", 4 ) == 0 )
         {
             if( strncasecmp( param2, "inch", 4 ) == 0 )
-                unitconv = pcbIUScale.IU_PER_MILS*1000;
+                unitconv = pcbIUScale.IU_PER_MILS * 1000;
 
             if( strncasecmp( param2, "mm", 2 ) == 0 )
                 unitconv = pcbIUScale.IU_PER_MM;
@@ -286,7 +283,7 @@ FOOTPRINT* MICROWAVE_TOOL::createPolygonShape()
     int        pad_count = 2;
     PCB_SHAPE* shape;
 
-    PCB_EDIT_FRAME& editFrame  = *getEditFrame<PCB_EDIT_FRAME>();
+    PCB_EDIT_FRAME& editFrame = *getEditFrame<PCB_EDIT_FRAME>();
 
     MWAVE_POLYGONAL_SHAPE_DLG dlg( &editFrame, wxDefaultPosition );
 
@@ -298,13 +295,13 @@ FOOTPRINT* MICROWAVE_TOOL::createPolygonShape()
         return nullptr;
     }
 
-    if( g_PolyShapeType == 2 )  // mirrored
+    if( g_PolyShapeType == 2 ) // mirrored
         g_ShapeScaleY = -g_ShapeScaleY;
 
     g_ShapeSize.x = KiROUND( g_ShapeScaleX );
     g_ShapeSize.y = KiROUND( g_ShapeScaleY );
 
-    if(( g_ShapeSize.x ) == 0 || ( g_ShapeSize.y == 0 ) )
+    if( ( g_ShapeSize.x ) == 0 || ( g_ShapeSize.y == 0 ) )
     {
         editFrame.ShowInfoBarError( _( "Shape has a null size." ) );
         return nullptr;
@@ -349,7 +346,7 @@ FOOTPRINT* MICROWAVE_TOOL::createPolygonShape()
 
     VECTOR2I last_coordinate;
 
-    for( wxRealPoint& pt: g_PolyEdges )  // Copy points
+    for( wxRealPoint& pt : g_PolyEdges ) // Copy points
     {
         last_coordinate.x = KiROUND( pt.x * g_ShapeScaleX );
         last_coordinate.y = -KiROUND( pt.y * g_ShapeScaleY );
@@ -363,15 +360,15 @@ FOOTPRINT* MICROWAVE_TOOL::createPolygonShape()
 
     switch( g_PolyShapeType )
     {
-    case 0:     // shape from file
-    case 2:     // shape from file, mirrored (the mirror is already done)
+    case 0: // shape from file
+    case 2: // shape from file, mirrored (the mirror is already done)
         break;
 
-    case 1:     // Symmetric shape: add the symmetric (mirrored) shape
+    case 1: // Symmetric shape: add the symmetric (mirrored) shape
         for( int ndx = (int) polyPoints.size() - 1; ndx >= 0; --ndx )
         {
             VECTOR2I pt = polyPoints[ndx];
-            pt.y = -pt.y;   // mirror about X axis
+            pt.y = -pt.y; // mirror about X axis
             polyPoints.push_back( pt );
         }
 

@@ -159,8 +159,8 @@ namespace
 
         if( before != after )
         {
-            deltas.push_back( { wxS( "Body Style Names" ), DIFF_VALUE::FromString( before ),
-                                DIFF_VALUE::FromString( after ) } );
+            deltas.push_back(
+                    { wxS( "Body Style Names" ), DIFF_VALUE::FromString( before ), DIFF_VALUE::FromString( after ) } );
         }
 
         return deltas;

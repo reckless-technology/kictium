@@ -46,8 +46,7 @@ public:
     };
 
     DIALOG_SYNC_SHEET_PINS( wxWindow* aParent, std::list<SCH_SHEET_PATH> aSheetPath,
-                            std::shared_ptr<SHEET_SYNCHRONIZATION_AGENT> aAgent,
-                            SCH_SHEET* aInitialSheet = nullptr );
+                            std::shared_ptr<SHEET_SYNCHRONIZATION_AGENT> aAgent, SCH_SHEET* aInitialSheet = nullptr );
 
     ~DIALOG_SYNC_SHEET_PINS() override;
 
@@ -91,8 +90,8 @@ public:
 
 private:
     /// It's the agent that performs modification and placement.
-    std::shared_ptr<SHEET_SYNCHRONIZATION_AGENT>           m_agent;
-    SCH_SHEET*                                             m_lastEditSheet;
+    std::shared_ptr<SHEET_SYNCHRONIZATION_AGENT> m_agent;
+    SCH_SHEET*                                   m_lastEditSheet;
 
     /// The same sheet may have multiple instances.
     std::unordered_map<SCH_SHEET*, PANEL_SYNC_SHEET_PINS*> m_panels;

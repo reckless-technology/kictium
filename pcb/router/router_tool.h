@@ -73,9 +73,9 @@ public:
     int OptimizeSelected( const TOOL_EVENT& aEvent );
     int SpreadTracks( const TOOL_EVENT& aEvent );
 
-    int InlineBreakTrack( const TOOL_EVENT& aEvent );
+    int  InlineBreakTrack( const TOOL_EVENT& aEvent );
     bool CanInlineDrag();
-    int InlineDrag( const TOOL_EVENT& aEvent );
+    int  InlineDrag( const TOOL_EVENT& aEvent );
 
     int SelectCopperLayerPair( const TOOL_EVENT& aEvent );
     int DpDimensionsDialog( const TOOL_EVENT& aEvent );
@@ -146,8 +146,8 @@ private:
     void restoreSelection( const PCB_SELECTION& aOriginalSelection );
 
     void handleCommonEvents( TOOL_EVENT& evt );
-    int handleLayerSwitch( const TOOL_EVENT& aEvent, bool aForceVia );
-    int handlePnSCornerModeChange( const TOOL_EVENT& aEvent );
+    int  handleLayerSwitch( const TOOL_EVENT& aEvent, bool aForceVia );
+    int  handlePnSCornerModeChange( const TOOL_EVENT& aEvent );
 
     // Returns the board layer ID for the start layer of the router
     PCB_LAYER_ID getStartLayer( const PNS::ITEM* aItem );
@@ -179,9 +179,9 @@ private:
 
     // These are in board layer ID format and must be converted to PNS layer ID format
     // when used with the PNS interface.
-    PCB_LAYER_ID                 m_lastTargetLayer;
-    PCB_LAYER_ID                 m_originalActiveLayer;
-    PCB_LAYER_ID                 m_viaStackResumeLayer;
+    PCB_LAYER_ID m_lastTargetLayer;
+    PCB_LAYER_ID m_originalActiveLayer;
+    PCB_LAYER_ID m_viaStackResumeLayer;
 
     /// The via on the cursor is Altium's key 2 via: the next click places it and the route stays on its layer
     bool m_viaStaysOnLayer;
@@ -196,8 +196,8 @@ private:
     /// Shift+A while routing: the route is finished as laid and the length tuner is started when the loop is left
     bool m_isHandingOverToTuner = false;
 
-    bool                         m_inRouterTool;         // Re-entrancy guard
-    bool                         m_inRouteSelected;
+    bool m_inRouterTool; // Re-entrancy guard
+    bool m_inRouteSelected;
 
     // A staggered via stack queued mid-route, committed after the PNS world is torn down.
     bool         m_pendingViaStack = false;

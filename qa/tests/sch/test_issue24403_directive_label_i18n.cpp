@@ -54,8 +54,7 @@ struct DIRECTIVE_LABEL_I18N_FIXTURE
             m_settingsManager()
     {
         wxString tempDir = wxStandardPaths::Get().GetTempDir();
-        wxString projectPath =
-                tempDir + wxFileName::GetPathSeparator() + wxT( "issue24403_project.kicad_pro" );
+        wxString projectPath = tempDir + wxFileName::GetPathSeparator() + wxT( "issue24403_project.kicad_pro" );
         m_tempFiles.push_back( projectPath );
 
         m_settingsManager.LoadProject( projectPath.ToStdString() );
@@ -79,8 +78,7 @@ struct DIRECTIVE_LABEL_I18N_FIXTURE
         // wxFileName::CreateTempFileName() creates (and tracks) the file it returns. Track both
         // the base file and the .kicad_sch path we hand out so cleanup removes everything.
         wxString tempDir = wxStandardPaths::Get().GetTempDir();
-        wxString baseName = wxFileName::CreateTempFileName(
-                tempDir + wxFileName::GetPathSeparator() + aPrefix );
+        wxString baseName = wxFileName::CreateTempFileName( tempDir + wxFileName::GetPathSeparator() + aPrefix );
         m_tempFiles.push_back( baseName );
 
         wxString fileName = baseName + wxT( ".kicad_sch" );
@@ -88,8 +86,7 @@ struct DIRECTIVE_LABEL_I18N_FIXTURE
         return fileName;
     }
 
-    SCH_DIRECTIVE_LABEL* AddDirectiveLabel( const wxString& aFieldName,
-                                            const wxString& aNetClassName )
+    SCH_DIRECTIVE_LABEL* AddDirectiveLabel( const wxString& aFieldName, const wxString& aNetClassName )
     {
         std::vector<SCH_SHEET*> topSheets = m_schematic->GetTopLevelSheets();
         BOOST_REQUIRE( !topSheets.empty() );
@@ -141,8 +138,7 @@ BOOST_AUTO_TEST_CASE( UntranslatedNetclassEmittedForTranslatedFieldName )
                          "Saved schematic must contain untranslated \"Netclass\" token" );
     BOOST_CHECK_MESSAGE( !contents.Contains( wxT( "\"Netzklasse\"" ) ),
                          "Saved schematic must not contain translated \"Netzklasse\" token" );
-    BOOST_CHECK_MESSAGE( contents.Contains( wxT( "HighSpeed" ) ),
-                         "Saved schematic must preserve the net class value" );
+    BOOST_CHECK_MESSAGE( contents.Contains( wxT( "HighSpeed" ) ), "Saved schematic must preserve the net class value" );
 }
 
 
@@ -158,8 +154,8 @@ BOOST_AUTO_TEST_CASE( TranslatedFieldNameRoundTripsAsUntranslated )
     // A file written by a German UI, kept verbatim in qa/data so it still carries the
     // pre-migration "Netzklasse" field name.  Never re-save it from KiCad; the loader
     // migrates the token and the fixture loses its purpose.
-    wxString legacyFile = wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() )
-                          + wxS( "issue24403_legacy_de.kicad_sch" );
+    wxString legacyFile =
+            wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() ) + wxS( "issue24403_legacy_de.kicad_sch" );
 
     SCH_IO_KICAD_SEXPR io;
     SCH_SHEET*         loaded = nullptr;

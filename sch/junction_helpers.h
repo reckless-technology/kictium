@@ -56,8 +56,7 @@ struct POINT_INFO
     /// bus entry or where the entry coincides with a genuine wire or bus fork.
     bool AllowsExplicitJunction() const
     {
-        return isJunction
-               && ( !hasBusEntry || hasBusEntryToMultipleWires || hasBusEntryToMultipleBuses );
+        return isJunction && ( !hasBusEntry || hasBusEntryToMultipleWires || hasBusEntryToMultipleBuses );
     }
 };
 

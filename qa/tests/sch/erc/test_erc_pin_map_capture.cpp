@@ -39,11 +39,11 @@ BOOST_AUTO_TEST_CASE( ERCUnmappedPinsBindSharedInstancePaths )
 {
     struct FOOTPRINT_FACE : KIFACE
     {
-        bool OnKifaceStart( PGM_BASE*, int, KIWAY* ) override { return true; }
-        void OnKifaceEnd() override {}
-        void Reset() override {}
+        bool      OnKifaceStart( PGM_BASE*, int, KIWAY* ) override { return true; }
+        void      OnKifaceEnd() override {}
+        void      Reset() override {}
         wxWindow* CreateKiWindow( wxWindow*, int, KIWAY*, int ) override { return nullptr; }
-        void GetActions( std::vector<TOOL_ACTION*>& ) const override {}
+        void      GetActions( std::vector<TOOL_ACTION*>& ) const override {}
 
         static void Pads( const wxString& aFootprint, PROJECT*, std::set<wxString>& aPads )
         {
@@ -60,10 +60,10 @@ BOOST_AUTO_TEST_CASE( ERCUnmappedPinsBindSharedInstancePaths )
         }
     } face;
 
-    LOCALE_IO locale;
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
-    SCOPED_SET_RESET restore( enabled, enabled );
-    SETTINGS_MANAGER settings;
+    LOCALE_IO                  locale;
+    auto&                      enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    SCOPED_SET_RESET           restore( enabled, enabled );
+    SETTINGS_MANAGER           settings;
     std::unique_ptr<SCHEMATIC> schematic;
     KI_TEST::LoadSchematic( settings, "legacy_hierarchy/legacy_hierarchy", schematic );
     std::vector<SCH_SHEET_PATH> paths;
@@ -114,8 +114,8 @@ BOOST_AUTO_TEST_CASE( ERCUnmappedPinsBindSharedInstancePaths )
                 schematic->SetCurrentSheet( displayed );
                 ERC_TESTER tester( schematic.get() );
                 tester.TestPinMap( &face, &schematic->Project() );
-                std::set<KIID> found;
-                size_t count = 0;
+                std::set<KIID>           found;
+                size_t                   count = 0;
                 std::vector<SCH_MARKER*> markers;
 
                 for( SCH_ITEM* item : screen.Items().OfType( SCH_MARKER_T ) )

@@ -29,7 +29,7 @@
 #include <fmt/format.h>
 
 
-std::mutex CROSS_PROBE_CLIENT::s_mutex;
+std::mutex                     CROSS_PROBE_CLIENT::s_mutex;
 std::map<FRAME_T, std::string> CROSS_PROBE_CLIENT::s_peers;
 
 

@@ -37,8 +37,7 @@ class BOARD_ITEM_CONTAINER;
 class PCB_IO_EASYEDAPRO_V3_PARSER
 {
 public:
-    explicit PCB_IO_EASYEDAPRO_V3_PARSER( BOARD*             aBoard,
-                                          PROGRESS_REPORTER* aProgressReporter );
+    explicit PCB_IO_EASYEDAPRO_V3_PARSER( BOARD* aBoard, PROGRESS_REPORTER* aProgressReporter );
 
     std::unique_ptr<FOOTPRINT> ParseFootprint( const std::map<wxString, EASYEDAPRO::BLOB>& aBlobMap,
                                                const EASYEDAPRO::V3_DOC_RAW&               aDoc );

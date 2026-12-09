@@ -27,8 +27,8 @@
 #include "../ray.h"
 
 
-POLYGON_4PT_2D::POLYGON_4PT_2D( const SFVEC2F& v1, const SFVEC2F& v2, const SFVEC2F& v3,
-                                const SFVEC2F& v4, const BOARD_ITEM& aBoardItem ) :
+POLYGON_4PT_2D::POLYGON_4PT_2D( const SFVEC2F& v1, const SFVEC2F& v2, const SFVEC2F& v3, const SFVEC2F& v4,
+                                const BOARD_ITEM& aBoardItem ) :
         OBJECT_2D( OBJECT_2D_TYPE::POLYGON4PT, aBoardItem )
 {
     m_segments[0] = v1;
@@ -41,9 +41,9 @@ POLYGON_4PT_2D::POLYGON_4PT_2D( const SFVEC2F& v1, const SFVEC2F& v2, const SFVE
 
     for( i = 0; i < 4; j = i++ )
     {
-        SFVEC2F slope      = m_segments[j] - m_segments[i];
+        SFVEC2F slope = m_segments[j] - m_segments[i];
         m_precalc_slope[i] = slope;
-        m_seg_normal[i]    = glm::normalize( SFVEC2F( -slope.y, +slope.x ) );
+        m_seg_normal[i] = glm::normalize( SFVEC2F( -slope.y, +slope.x ) );
     }
 
     m_bbox.Reset();
@@ -89,7 +89,7 @@ bool POLYGON_4PT_2D::Intersect( const RAYSEG2D& aSegRay, float* aOutT, SFVEC2F* 
         {
             if( ( hited == false ) || ( t < bestHitT ) )
             {
-                hited    = true;
+                hited = true;
                 hitIndex = i;
                 bestHitT = t;
             }
@@ -124,7 +124,7 @@ INTERSECTION_RESULT POLYGON_4PT_2D::IsBBoxInside( const BBOX_2D& aBBox [[maybe_u
 bool POLYGON_4PT_2D::IsPointInside( const SFVEC2F& aPoint ) const
 {
     unsigned int i;
-    unsigned int j        = 4 - 1;
+    unsigned int j = 4 - 1;
     bool         oddNodes = false;
 
     for( i = 0; i < 4; j = i++ )
@@ -133,16 +133,15 @@ bool POLYGON_4PT_2D::IsPointInside( const SFVEC2F& aPoint ) const
         const float polyIY = m_segments[i].y;
 
         if( ( ( polyIY <= aPoint.y ) && ( polyJY >= aPoint.y ) )
-          || ( ( polyJY <= aPoint.y ) && ( polyIY >= aPoint.y ) ) )
+            || ( ( polyJY <= aPoint.y ) && ( polyIY >= aPoint.y ) ) )
         {
             const float polyJX = m_segments[j].x;
             const float polyIX = m_segments[i].x;
 
             if( ( polyIX <= aPoint.x ) || ( polyJX <= aPoint.x ) )
             {
-                oddNodes ^= ( ( polyIX + ( ( aPoint.y - polyIY ) / ( polyJY - polyIY ) )
-                              * ( polyJX - polyIX ) )
-                            < aPoint.x );
+                oddNodes ^= ( ( polyIX + ( ( aPoint.y - polyIY ) / ( polyJY - polyIY ) ) * ( polyJX - polyIX ) )
+                              < aPoint.x );
             }
         }
     }

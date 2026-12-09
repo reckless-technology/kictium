@@ -23,23 +23,24 @@
 
 #include <board.h>
 #include <footprint.h>
-#include <math/util.h>      // for KiROUND
+#include <math/util.h> // for KiROUND
 #include <pcb_shape.h>
 #include <trigo.h>
 #include <xnode.h>
 
 #include <wx/string.h>
 
-namespace PCAD2KICAD {
+namespace PCAD2KICAD
+{
 
 PCAD_ARC::PCAD_ARC( PCAD_CALLBACKS* aCallbacks, BOARD* aBoard ) :
         PCAD_PCB_COMPONENT( aCallbacks, aBoard )
 {
     m_ObjType = wxT( 'A' );
-    m_StartX     = 0;
-    m_StartY     = 0;
-    m_Angle      = ANGLE_0;
-    m_Width      = 0;
+    m_StartX = 0;
+    m_StartY = 0;
+    m_Angle = ANGLE_0;
+    m_Width = 0;
 }
 
 
@@ -48,20 +49,18 @@ PCAD_ARC::~PCAD_ARC()
 }
 
 
-void PCAD_ARC::Parse( XNODE* aNode, int aLayer, const wxString& aDefaultUnits,
-                      const wxString& aActualConversion )
+void PCAD_ARC::Parse( XNODE* aNode, int aLayer, const wxString& aDefaultUnits, const wxString& aActualConversion )
 {
-    XNODE*      lNode;
-    int         r = 0;
-    VECTOR2I    end;
+    XNODE*   lNode;
+    int      r = 0;
+    VECTOR2I end;
 
-    m_PCadLayer     = aLayer;
-    m_KiCadLayer    = GetKiCadLayer();
+    m_PCadLayer = aLayer;
+    m_KiCadLayer = GetKiCadLayer();
 
     if( FindNode( aNode, wxT( "width" ) ) )
     {
-        SetWidth( FindNode( aNode, wxT( "width" ) )->GetNodeContent(), aDefaultUnits, &m_Width,
-                  aActualConversion );
+        SetWidth( FindNode( aNode, wxT( "width" ) )->GetNodeContent(), aDefaultUnits, &m_Width, aActualConversion );
     }
 
     if( aNode->GetName() == wxT( "triplePointArc" ) )
@@ -71,8 +70,7 @@ void PCAD_ARC::Parse( XNODE* aNode, int aLayer, const wxString& aDefaultUnits,
 
         if( lNode )
         {
-            SetPosition( lNode->GetNodeContent(), aDefaultUnits, &m_PositionX, &m_PositionY,
-                         aActualConversion );
+            SetPosition( lNode->GetNodeContent(), aDefaultUnits, &m_PositionX, &m_PositionY, aActualConversion );
         }
 
         // start point
@@ -81,8 +79,7 @@ void PCAD_ARC::Parse( XNODE* aNode, int aLayer, const wxString& aDefaultUnits,
 
         if( lNode )
         {
-            SetPosition( lNode->GetNodeContent(), aDefaultUnits, &m_StartX, &m_StartY,
-                         aActualConversion );
+            SetPosition( lNode->GetNodeContent(), aDefaultUnits, &m_StartX, &m_StartY, aActualConversion );
         }
 
         // end point
@@ -91,8 +88,7 @@ void PCAD_ARC::Parse( XNODE* aNode, int aLayer, const wxString& aDefaultUnits,
 
         if( lNode )
         {
-            SetPosition( lNode->GetNodeContent(), aDefaultUnits, &end.x, &end.y,
-                         aActualConversion );
+            SetPosition( lNode->GetNodeContent(), aDefaultUnits, &end.x, &end.y, aActualConversion );
         }
 
         VECTOR2I position( m_PositionX, m_PositionY );
@@ -117,27 +113,25 @@ void PCAD_ARC::Parse( XNODE* aNode, int aLayer, const wxString& aDefaultUnits,
 
         if( lNode )
         {
-            SetPosition( lNode->GetNodeContent(), aDefaultUnits, &m_PositionX, &m_PositionY,
-                         aActualConversion );
+            SetPosition( lNode->GetNodeContent(), aDefaultUnits, &m_PositionX, &m_PositionY, aActualConversion );
         }
 
-        lNode   = FindNode( aNode, wxT( "radius" ) );
+        lNode = FindNode( aNode, wxT( "radius" ) );
 
-        if( lNode)
+        if( lNode )
         {
-            SetWidth( FindNode( aNode, wxT( "radius" ) )->GetNodeContent(), aDefaultUnits, &r,
-                      aActualConversion );
+            SetWidth( FindNode( aNode, wxT( "radius" ) )->GetNodeContent(), aDefaultUnits, &r, aActualConversion );
         }
 
 
-        lNode   = FindNode( aNode, wxT( "startAngle" ) );
+        lNode = FindNode( aNode, wxT( "startAngle" ) );
 
         EDA_ANGLE a = ANGLE_0;
 
         if( lNode )
             a = EDA_ANGLE( StrToInt1Units( lNode->GetNodeContent() ), TENTHS_OF_A_DEGREE_T );
 
-        lNode   = FindNode( aNode, wxT( "sweepAngle" ) );
+        lNode = FindNode( aNode, wxT( "sweepAngle" ) );
 
         if( lNode )
             m_Angle = EDA_ANGLE( StrToInt1Units( lNode->GetNodeContent() ), TENTHS_OF_A_DEGREE_T );
@@ -152,8 +146,8 @@ void PCAD_ARC::SetPosOffset( int aX_offs, int aY_offs )
 {
     PCAD_PCB_COMPONENT::SetPosOffset( aX_offs, aY_offs );
 
-    m_StartX    += aX_offs;
-    m_StartY    += aY_offs;
+    m_StartX += aX_offs;
+    m_StartY += aY_offs;
 }
 
 

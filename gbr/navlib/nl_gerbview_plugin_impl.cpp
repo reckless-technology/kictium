@@ -54,7 +54,8 @@
 const wxChar* NL_GERBVIEW_PLUGIN_IMPL::m_logTrace = wxT( "KI_TRACE_NL_GERBVIEW_PLUGIN" );
 
 
-NL_GERBVIEW_PLUGIN_IMPL::NL_GERBVIEW_PLUGIN_IMPL() : CNavigation3D( false, false )
+NL_GERBVIEW_PLUGIN_IMPL::NL_GERBVIEW_PLUGIN_IMPL() :
+        CNavigation3D( false, false )
 {
     PutProfileHint( "KiCAD Gerbview" );
 }
@@ -69,8 +70,7 @@ NL_GERBVIEW_PLUGIN_IMPL::~NL_GERBVIEW_PLUGIN_IMPL()
 
         if( errCode.value() != 0 )
         {
-            wxLogTrace( wxT( "KI_TRACE_NAVLIB" ),
-                        wxT( "Error occured when calling EnableNavigation. Error code: %d" ),
+            wxLogTrace( wxT( "KI_TRACE_NAVLIB" ), wxT( "Error occured when calling EnableNavigation. Error code: %d" ),
                         errCode.value() );
         }
     }
@@ -93,12 +93,13 @@ void NL_GERBVIEW_PLUGIN_IMPL::SetCanvas( EDA_DRAW_PANEL_GAL* aViewport )
 
     if( !IsEnabled() )
     {
-        SafeNavlibInit( [this]()
-        {
-            EnableNavigation( true );
-            PutFrameTimingSource( TimingSource::SpaceMouse );
-            exportCommandsAndImages();
-        } );
+        SafeNavlibInit(
+                [this]()
+                {
+                    EnableNavigation( true );
+                    PutFrameTimingSource( TimingSource::SpaceMouse );
+                    exportCommandsAndImages();
+                } );
     }
 }
 
@@ -125,7 +126,7 @@ static void add_category( const std::string& aCategoryPath, CATEGORY_STORE& aCat
 {
     using TDx::SpaceMouse::CCategory;
 
-    auto parent_iter = aCategoryStore.begin();
+    auto                   parent_iter = aCategoryStore.begin();
     std::string::size_type pos = aCategoryPath.find_last_of( '.' );
 
     if( pos != std::string::npos )
@@ -140,7 +141,7 @@ static void add_category( const std::string& aCategoryPath, CATEGORY_STORE& aCat
     }
 
     std::string name = aCategoryPath.substr( pos + 1 );
-    auto categoryNode = std::make_unique<CCategory>( aCategoryPath.c_str(), name.c_str() );
+    auto        categoryNode = std::make_unique<CCategory>( aCategoryPath.c_str(), name.c_str() );
 
     aCategoryStore.try_emplace( aCategoryStore.end(), aCategoryPath, categoryNode.get() );
 
@@ -219,11 +220,10 @@ void NL_GERBVIEW_PLUGIN_IMPL::exportCommandsAndImages()
             if( imageStream.GetSize() )
             {
                 const wxStreamBuffer* streamBuffer = imageStream.GetOutputStreamBuffer();
-                TDx::CImage tdxImage = TDx::CImage::FromData( "", 0, name.c_str() );
-                tdxImage.AssignImage(
-                        std::string( std::bit_cast<const char*>( streamBuffer->GetBufferStart() ),
-                                     streamBuffer->GetBufferSize() ),
-                        0 );
+                TDx::CImage           tdxImage = TDx::CImage::FromData( "", 0, name.c_str() );
+                tdxImage.AssignImage( std::string( std::bit_cast<const char*>( streamBuffer->GetBufferStart() ),
+                                                   streamBuffer->GetBufferSize() ),
+                                      0 );
 
                 wxLogTrace( m_logTrace, wxT( "Adding image for : %s" ), name );
                 vImages.push_back( std::move( tdxImage ) );
@@ -232,8 +232,8 @@ void NL_GERBVIEW_PLUGIN_IMPL::exportCommandsAndImages()
 
         if( iter != categoryStore.end() )
         {
-            wxLogTrace( m_logTrace, wxT( "Inserting command: %s,  description: %s,  in category:  %s" ),
-                        name, description, iter->first );
+            wxLogTrace( m_logTrace, wxT( "Inserting command: %s,  description: %s,  in category:  %s" ), name,
+                        description, iter->first );
 
             iter->second->push_back( CCommand( name, label, description ) );
         }
@@ -312,7 +312,7 @@ long NL_GERBVIEW_PLUGIN_IMPL::SetCameraMatrix( const navlib::matrix_t& matrix )
     if( m_view == nullptr )
         return navlib::make_result_code( navlib::navlib_errc::invalid_operation );
 
-    long result = 0;
+    long     result = 0;
     VECTOR2D viewPos( matrix.m4x4[3][0], matrix.m4x4[3][1] );
 
     if( !equals( m_view->GetCenter(), m_viewPosition, static_cast<VECTOR2D::coord_type>( FLT_EPSILON ) ) )

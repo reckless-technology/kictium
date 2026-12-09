@@ -28,9 +28,8 @@
 #include <string_utils.h>
 
 
-PANEL_ELECTRICAL_SPACING::PANEL_ELECTRICAL_SPACING( wxWindow* parent, wxWindowID id,
-                                const wxPoint& pos, const wxSize& size,
-                                long style, const wxString& name ) :
+PANEL_ELECTRICAL_SPACING::PANEL_ELECTRICAL_SPACING( wxWindow* parent, wxWindowID id, const wxPoint& pos,
+                                                    const wxSize& size, long style, const wxString& name ) :
         PANEL_ELECTRICAL_SPACING_BASE( parent, id, pos, size, style, name )
 {
 }

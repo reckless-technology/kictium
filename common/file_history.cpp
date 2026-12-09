@@ -29,10 +29,10 @@
 using namespace std::placeholders;
 
 
-FILE_HISTORY::FILE_HISTORY( size_t aMaxFiles, int aBaseFileId, int aClearId, wxString aClearText )
-        : wxFileHistory( std::min( aMaxFiles, (size_t) MAX_FILE_HISTORY_SIZE ) ),
-          m_clearId( aClearId ),
-          m_clearText( aClearText )
+FILE_HISTORY::FILE_HISTORY( size_t aMaxFiles, int aBaseFileId, int aClearId, wxString aClearText ) :
+        wxFileHistory( std::min( aMaxFiles, (size_t) MAX_FILE_HISTORY_SIZE ) ),
+        m_clearId( aClearId ),
+        m_clearText( aClearText )
 {
     SetBaseId( aBaseFileId );
 }
@@ -43,8 +43,7 @@ void FILE_HISTORY::Load( const APP_SETTINGS_BASE& aSettings )
     ClearFileHistory();
 
     // file_history stores the most recent file first
-    for( auto it = aSettings.m_System.file_history.rbegin();
-         it != aSettings.m_System.file_history.rend(); ++it )
+    for( auto it = aSettings.m_System.file_history.rbegin(); it != aSettings.m_System.file_history.rend(); ++it )
     {
         AddFileToHistory( *it );
     }
@@ -89,11 +88,10 @@ void FILE_HISTORY::SetMaxFiles( size_t aMaxFiles )
 }
 
 
-void FILE_HISTORY::AddFileToHistory( const wxString &aFile )
+void FILE_HISTORY::AddFileToHistory( const wxString& aFile )
 {
     // Iterate over each menu removing our custom items
-    for( wxList::compatibility_iterator node = m_fileMenus.GetFirst();
-            node; node = node->GetNext() )
+    for( wxList::compatibility_iterator node = m_fileMenus.GetFirst(); node; node = node->GetNext() )
     {
         wxMenu* menu = static_cast<wxMenu*>( node->GetData() );
         doRemoveClearitem( menu );
@@ -103,8 +101,7 @@ void FILE_HISTORY::AddFileToHistory( const wxString &aFile )
     wxFileHistory::AddFileToHistory( aFile );
 
     // Add our custom items back
-    for( wxList::compatibility_iterator node = m_fileMenus.GetFirst();
-            node; node = node->GetNext() )
+    for( wxList::compatibility_iterator node = m_fileMenus.GetFirst(); node; node = node->GetNext() )
     {
         wxMenu* menu = static_cast<wxMenu*>( node->GetData() );
         doAddClearItem( menu );
@@ -166,7 +163,7 @@ void FILE_HISTORY::UpdateClearText( wxMenu* aMenu, wxString aClearText )
     size_t      itemPos;
     wxMenuItem* clearItem = aMenu->FindChildItem( m_clearId, &itemPos );
 
-    if( clearItem && itemPos > 1 )      // clearItem is the last menu, after a separator
+    if( clearItem && itemPos > 1 ) // clearItem is the last menu, after a separator
     {
         clearItem->SetItemLabel( aClearText );
     }

@@ -68,9 +68,9 @@ BOOST_AUTO_TEST_CASE( DielectricLossIsFiniteAndSymmetric )
     COUPLED_STRIPLINE calc = MakeFixture();
     calc.Analyse();
 
-    auto& results = calc.GetAnalysisResults();
-    const double loss_d_e = results.at(TCP::ATTEN_DILECTRIC_EVEN).first;
-    const double loss_d_o = results.at(TCP::ATTEN_DILECTRIC_ODD).first;
+    auto&        results = calc.GetAnalysisResults();
+    const double loss_d_e = results.at( TCP::ATTEN_DILECTRIC_EVEN ).first;
+    const double loss_d_o = results.at( TCP::ATTEN_DILECTRIC_ODD ).first;
 
     BOOST_TEST( loss_d_e > 0.0 );
     BOOST_TEST( loss_d_o > 0.0 );
@@ -85,8 +85,8 @@ BOOST_AUTO_TEST_CASE( DielectricLossMatchesClosedForm )
     COUPLED_STRIPLINE calc = MakeFixture();
     calc.Analyse();
 
-    auto& results = calc.GetAnalysisResults();
-    const double loss_d_e = results.at(TCP::ATTEN_DILECTRIC_EVEN).first;
+    auto&        results = calc.GetAnalysisResults();
+    const double loss_d_e = results.at( TCP::ATTEN_DILECTRIC_EVEN ).first;
 
     // α_d = π · f · √εr · tan δ / c  (Np/m); total loss (dB) = α_d · L · LOG2DB
     const double alpha_d = ( M_PI * 1.0e9 * std::sqrt( 4.3 ) * 0.02 ) / TC::C0;
@@ -102,9 +102,9 @@ BOOST_AUTO_TEST_CASE( ConductorLossIsPositive )
     COUPLED_STRIPLINE calc = MakeFixture();
     calc.Analyse();
 
-    auto& results = calc.GetAnalysisResults();
-    const double loss_c_e = results.at(TCP::ATTEN_COND_EVEN).first;
-    const double loss_c_o = results.at(TCP::ATTEN_COND_ODD).first;
+    auto&        results = calc.GetAnalysisResults();
+    const double loss_c_e = results.at( TCP::ATTEN_COND_EVEN ).first;
+    const double loss_c_o = results.at( TCP::ATTEN_COND_ODD ).first;
 
     BOOST_TEST( loss_c_e > 0.0 );
     BOOST_TEST( loss_c_o > 0.0 );

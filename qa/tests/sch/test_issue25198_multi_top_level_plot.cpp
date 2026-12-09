@@ -53,14 +53,13 @@ struct MULTI_TOP_LEVEL_PLOT_FIXTURE
 {
     MULTI_TOP_LEVEL_PLOT_FIXTURE()
     {
-        wxString schPath = wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() )
-                           + wxS( "issue25198/SVG-Test.kicad_sch" );
+        wxString schPath =
+                wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() ) + wxS( "issue25198/SVG-Test.kicad_sch" );
 
         m_schematic.reset( EESCHEMA_HELPERS::LoadSchematic( schPath, true, false ) );
 
-        wxFileName outDir( wxFileName::CreateTempFileName(
-                wxStandardPaths::Get().GetTempDir() + wxFileName::GetPathSeparator()
-                + wxS( "issue25198" ) ) );
+        wxFileName outDir( wxFileName::CreateTempFileName( wxStandardPaths::Get().GetTempDir()
+                                                           + wxFileName::GetPathSeparator() + wxS( "issue25198" ) ) );
 
         wxRemoveFile( outDir.GetFullPath() );
         m_outputDir = outDir.GetFullPath();
@@ -179,10 +178,8 @@ BOOST_AUTO_TEST_CASE( PlotsEveryTopLevelSheetToItsOwnSvg )
 
         // An empty file is not a plot
         std::string contents = KI_TEST::LoadStringData( path );
-        BOOST_CHECK_MESSAGE( contents.find( "<svg" ) != std::string::npos,
-                             path.ToStdString() + " is not an SVG" );
-        BOOST_CHECK_MESSAGE( contents.find( "</svg>" ) != std::string::npos,
-                             path.ToStdString() + " is truncated" );
+        BOOST_CHECK_MESSAGE( contents.find( "<svg" ) != std::string::npos, path.ToStdString() + " is not an SVG" );
+        BOOST_CHECK_MESSAGE( contents.find( "</svg>" ) != std::string::npos, path.ToStdString() + " is truncated" );
 
         baseNames.insert( wxFileName( path ).GetName() );
     }
@@ -216,8 +213,7 @@ BOOST_AUTO_TEST_CASE( PlotsNewTopLevelSheetsToDistinctFiles )
 
     for( const wxString& path : outputs )
     {
-        BOOST_CHECK_MESSAGE( wxFileName::FileExists( path ),
-                             path.ToStdString() + " was not written" );
+        BOOST_CHECK_MESSAGE( wxFileName::FileExists( path ), path.ToStdString() + " was not written" );
         baseNames.insert( wxFileName( path ).GetName() );
     }
 

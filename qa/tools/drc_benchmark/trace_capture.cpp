@@ -138,11 +138,8 @@ int RunTraceCaptureSelftest()
 {
     DRC_PROFILE_LOG parser;
 
-    const wxString lines[] = {
-        wxT( "DRC provider 'courtyard_overlap' took 12.345 ms" ),
-        wxT( "DRC provider 'matched length' took 0.500 ms" ),
-        wxT( "DRC took 42.000 ms" )
-    };
+    const wxString lines[] = { wxT( "DRC provider 'courtyard_overlap' took 12.345 ms" ),
+                               wxT( "DRC provider 'matched length' took 0.500 ms" ), wxT( "DRC took 42.000 ms" ) };
 
     for( const wxString& line : lines )
     {

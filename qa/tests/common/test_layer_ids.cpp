@@ -69,8 +69,8 @@ BOOST_AUTO_TEST_CASE( FlipLset )
     front.FlipStandardLayers( 6 );
     back.FlipStandardLayers( 6 );
 
-    BOOST_TEST( front.compare( LSET { B_Cu, In3_Cu, In4_Cu } ) == 0 );
-    BOOST_TEST( back.compare( LSET { F_Cu, In1_Cu, In2_Cu } ) == 0 );
+    BOOST_TEST( front.compare( LSET{ B_Cu, In3_Cu, In4_Cu } ) == 0 );
+    BOOST_TEST( back.compare( LSET{ F_Cu, In1_Cu, In2_Cu } ) == 0 );
 }
 
 

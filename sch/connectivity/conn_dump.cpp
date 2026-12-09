@@ -58,10 +58,10 @@ const char* typeName( CONNECTION_TYPE aType )
 {
     switch( aType )
     {
-    case CONNECTION_TYPE::NET:       return "net";
-    case CONNECTION_TYPE::BUS:       return "vector";
+    case CONNECTION_TYPE::NET: return "net";
+    case CONNECTION_TYPE::BUS: return "vector";
     case CONNECTION_TYPE::BUS_GROUP: return "group";
-    case CONNECTION_TYPE::NONE:      return "none";
+    case CONNECTION_TYPE::NONE: return "none";
     }
 
     return "none";
@@ -75,11 +75,13 @@ JSON valueJson( const DUMP_VALUE& aValue )
     for( const wxString& name : aValue.netclasses )
         classes.insert( utf8( name ) );
 
-    JSON row = { { "name", utf8( aValue.name ) }, { "local_name", utf8( aValue.localName ) },
+    JSON row = { { "name", utf8( aValue.name ) },
+                 { "local_name", utf8( aValue.localName ) },
                  { "type", typeName( aValue.type ) },
                  { "driver", aValue.driver ? utf8( aValue.driver->AsString() ) : "" },
                  { "driver_path", aValue.driver ? utf8( aValue.driverPath.AsString() ) : "" },
-                 { "members", JSON::array() }, { "netclasses", classes } };
+                 { "members", JSON::array() },
+                 { "netclasses", classes } };
 
     for( const DUMP_VALUE& member : aValue.members )
         row["members"].push_back( valueJson( member ) );
@@ -102,8 +104,8 @@ std::set<wxString> resolvedClasses( const wxString& aName, NET_SETTINGS* aSettin
 }
 
 
-DUMP_VALUE valueRow( const wxString& aName, const wxString& aLocalName, CONNECTION_TYPE aType,
-                     SCH_ITEM* aDriver, const KIID_PATH& aDriverPath, NET_SETTINGS* aSettings )
+DUMP_VALUE valueRow( const wxString& aName, const wxString& aLocalName, CONNECTION_TYPE aType, SCH_ITEM* aDriver,
+                     const KIID_PATH& aDriverPath, NET_SETTINGS* aSettings )
 {
     DUMP_VALUE value;
     value.name = aName;
@@ -121,26 +123,25 @@ DUMP_VALUE valueRow( const wxString& aName, const wxString& aLocalName, CONNECTI
 }
 
 
-DUMP_VALUE memberRow( const SCH_CONNECTIVITY::BUS_SCHEMA::NODE& aNode,
-                      const SCH_CONNECTIVITY::BUS_MEMBERS& aMembers, const wxString& aPath,
-                      const wxString& aNamePrefix, const wxString& aLocalPrefix, SCH_ITEM* aDriver,
-                      const KIID_PATH& aDriverPath, NET_SETTINGS* aSettings )
+DUMP_VALUE memberRow( const SCH_CONNECTIVITY::BUS_SCHEMA::NODE& aNode, const SCH_CONNECTIVITY::BUS_MEMBERS& aMembers,
+                      const wxString& aPath, const wxString& aNamePrefix, const wxString& aLocalPrefix,
+                      SCH_ITEM* aDriver, const KIID_PATH& aDriverPath, NET_SETTINGS* aSettings )
 {
     using NODE = SCH_CONNECTIVITY::BUS_SCHEMA::NODE;
 
     if( aNode.kind == NODE::KIND::NET )
     {
         const auto& leaf = aMembers.leaves.at( aNode.leaf.value() );
-        return valueRow( leaf.Name(), aMembers.schema->leaves.at( aNode.leaf.value() ).name,
-                         CONNECTION_TYPE::NET, leaf.Driver(), leaf.Sheet(), aSettings );
+        return valueRow( leaf.Name(), aMembers.schema->leaves.at( aNode.leaf.value() ).name, CONNECTION_TYPE::NET,
+                         leaf.Driver(), leaf.Sheet(), aSettings );
     }
 
     const wxString localName = aLocalPrefix + aNode.text;
-    DUMP_VALUE row = valueRow( aPath + aNamePrefix + aNode.text, localName,
-                               aNode.kind == NODE::KIND::VECTOR ? CONNECTION_TYPE::BUS : CONNECTION_TYPE::BUS_GROUP,
-                               aDriver, aDriverPath, aSettings );
-    wxString namePrefix = aNamePrefix;
-    wxString localPrefix = aLocalPrefix;
+    DUMP_VALUE     row = valueRow( aPath + aNamePrefix + aNode.text, localName,
+                                   aNode.kind == NODE::KIND::VECTOR ? CONNECTION_TYPE::BUS : CONNECTION_TYPE::BUS_GROUP,
+                                   aDriver, aDriverPath, aSettings );
+    wxString       namePrefix = aNamePrefix;
+    wxString       localPrefix = aLocalPrefix;
 
     if( aNode.kind == NODE::KIND::GROUP && !aNode.prefix.empty() )
     {
@@ -150,23 +151,23 @@ DUMP_VALUE memberRow( const SCH_CONNECTIVITY::BUS_SCHEMA::NODE& aNode,
 
     for( const auto& member : aNode.members )
     {
-        row.members.push_back( memberRow( member, aMembers, aPath, namePrefix, localPrefix, aDriver, aDriverPath,
-                                          aSettings ) );
+        row.members.push_back(
+                memberRow( member, aMembers, aPath, namePrefix, localPrefix, aDriver, aDriverPath, aSettings ) );
     }
 
     return row;
 }
 
 
-DUMP_VALUE connectionRow( const SCH_CONNECTIVITY::ITEM_VIEW& aView,
-                          const SCH_CONNECTIVITY::PUBLISHED_COMPONENT& aComponent,
-                          CONNECTION_TYPE aType, NET_SETTINGS* aSettings )
+DUMP_VALUE connectionRow( const SCH_CONNECTIVITY::ITEM_VIEW&           aView,
+                          const SCH_CONNECTIVITY::PUBLISHED_COMPONENT& aComponent, CONNECTION_TYPE aType,
+                          NET_SETTINGS* aSettings )
 {
-    const wxString name = aView.Name();
-    SCH_ITEM* driver = aView.Driver();
+    const wxString  name = aView.Name();
+    SCH_ITEM*       driver = aView.Driver();
     const KIID_PATH driverPath = aView.Sheet();
-    DUMP_VALUE row = valueRow( name, aView.FullLocalName(), aType, driver, driverPath, aSettings );
-    const auto members = aView.Members();
+    DUMP_VALUE      row = valueRow( name, aView.FullLocalName(), aType, driver, driverPath, aSettings );
+    const auto      members = aView.Members();
 
     if( !members.tree )
         return row;
@@ -178,21 +179,21 @@ DUMP_VALUE connectionRow( const SCH_CONNECTIVITY::ITEM_VIEW& aView,
 
         return aComponent.suffix ? wxString::Format( "%s_%u.", aPrefix, aComponent.suffix ) : aPrefix + wxS( "." );
     };
-    const bool group = members.tree->kind == SCH_CONNECTIVITY::BUS_SCHEMA::NODE::KIND::GROUP;
+    const bool     group = members.tree->kind == SCH_CONNECTIVITY::BUS_SCHEMA::NODE::KIND::GROUP;
     const wxString localPrefix = group ? groupPrefix( members.tree->prefix ) : wxString();
-    const auto& best = aComponent.content->best;
+    const auto&    best = aComponent.content->best;
 
     // Members are named after the canonical group even where this row spells another prefix
-    const wxString namePrefix = group && best && best->schema
-                                                && best->schema->shape == SCH_CONNECTIVITY::BUS_SCHEMA::SHAPE::GROUP
-                                        ? groupPrefix( best->schema->prefix )
-                                        : localPrefix;
+    const wxString namePrefix =
+            group && best && best->schema && best->schema->shape == SCH_CONNECTIVITY::BUS_SCHEMA::SHAPE::GROUP
+                    ? groupPrefix( best->schema->prefix )
+                    : localPrefix;
     const wxString path = name.Left( name.length() - aView.Name( true ).length() );
 
     for( const auto& member : members.tree->members )
     {
-        row.members.push_back( memberRow( member, members, path, namePrefix, localPrefix, driver, driverPath,
-                                          aSettings ) );
+        row.members.push_back(
+                memberRow( member, members, path, namePrefix, localPrefix, driver, driverPath, aSettings ) );
     }
 
     return row;
@@ -204,8 +205,8 @@ DUMP_VALUE connectionRow( const SCH_CONNECTION* aConnection, NET_SETTINGS* aSett
     if( !aConnection )
         return valueRow( wxString(), wxString(), CONNECTION_TYPE::NONE, nullptr, KIID_PATH(), nullptr );
 
-    const wxString name = !aConnection->Driver() && aConnection->Name( true ) == "<NO NET>"
-                                  ? wxString() : aConnection->Name();
+    const wxString name =
+            !aConnection->Driver() && aConnection->Name( true ) == "<NO NET>" ? wxString() : aConnection->Name();
     DUMP_VALUE row = valueRow( name, aConnection->FullLocalName(), aConnection->Type(), aConnection->Driver(),
                                aConnection->Sheet().Path(), aSettings );
 
@@ -215,7 +216,7 @@ DUMP_VALUE connectionRow( const SCH_CONNECTION* aConnection, NET_SETTINGS* aSett
 
     return row;
 }
-}
+} // namespace
 
 
 std::string SCH_CONNECTIVITY::Dump( const DUMP_ROWS& aRows )
@@ -224,8 +225,8 @@ std::string SCH_CONNECTIVITY::Dump( const DUMP_ROWS& aRows )
 
     for( const auto& [key, row] : aRows )
     {
-        const std::string pathId = utf8( key.first.AsString() );
-        const std::string itemId = utf8( key.second.AsString() );
+        const std::string     pathId = utf8( key.first.AsString() );
+        const std::string     itemId = utf8( key.second.AsString() );
         std::set<std::string> connected;
 
         for( const KIID& neighbour : row.connected )
@@ -263,40 +264,37 @@ std::string SCH_CONNECTIVITY::Dump( SCHEMATIC& aSchematic, const FACADE& aFacade
 
 SCH_CONNECTIVITY::DUMP_ROWS SCH_CONNECTIVITY::CaptureRows( SCHEMATIC& aSchematic )
 {
-    DUMP_ROWS rows;
-    NET_SETTINGS* settings = aSchematic.IsValid()
-                                     ? aSchematic.Project().GetProjectFile().NetSettings().get()
-                                     : nullptr;
+    DUMP_ROWS     rows;
+    NET_SETTINGS* settings = aSchematic.IsValid() ? aSchematic.Project().GetProjectFile().NetSettings().get() : nullptr;
 
     for( const SCH_SHEET_PATH& path : aSchematic.Hierarchy() )
     {
         const KIID_PATH pathId = path.Path();
-        const auto addItem =
-                [&]( SCH_ITEM* aItem )
-                {
-                    DUMP_ROW row;
-                    row.value = connectionRow( aItem->Connection( &path ), settings );
-                    row.dangling = aItem->IsDangling();
-                    row.danglingEnds = { aItem->IsDangling() };
+        const auto      addItem = [&]( SCH_ITEM* aItem )
+        {
+            DUMP_ROW row;
+            row.value = connectionRow( aItem->Connection( &path ), settings );
+            row.dangling = aItem->IsDangling();
+            row.danglingEnds = { aItem->IsDangling() };
 
-                    if( auto* line = dynamic_cast<SCH_LINE*>( aItem ) )
-                    {
-                        row.danglingEnds = { line->IsStartDangling(), line->IsEndDangling() };
-                    }
-                    else if( auto* entry = dynamic_cast<SCH_BUS_ENTRY_BASE*>( aItem ) )
-                    {
-                        row.danglingEnds = { entry->IsStartDangling(), entry->IsEndDangling() };
-                    }
+            if( auto* line = dynamic_cast<SCH_LINE*>( aItem ) )
+            {
+                row.danglingEnds = { line->IsStartDangling(), line->IsEndDangling() };
+            }
+            else if( auto* entry = dynamic_cast<SCH_BUS_ENTRY_BASE*>( aItem ) )
+            {
+                row.danglingEnds = { entry->IsStartDangling(), entry->IsEndDangling() };
+            }
 
-                    for( const SCH_ITEM* neighbour : aItem->ConnectedItems( path ) )
-                        row.connected.insert( neighbour->m_Uuid );
+            for( const SCH_ITEM* neighbour : aItem->ConnectedItems( path ) )
+                row.connected.insert( neighbour->m_Uuid );
 
-                    if( !rows.emplace( std::pair( pathId, aItem->m_Uuid ), std::move( row ) ).second )
-                    {
-                        throw std::runtime_error( "Duplicate connectivity item " + utf8( pathId.AsString() )
-                                                  + utf8( aItem->m_Uuid.AsString() ) );
-                    }
-                };
+            if( !rows.emplace( std::pair( pathId, aItem->m_Uuid ), std::move( row ) ).second )
+            {
+                throw std::runtime_error( "Duplicate connectivity item " + utf8( pathId.AsString() )
+                                          + utf8( aItem->m_Uuid.AsString() ) );
+            }
+        };
 
         for( SCH_ITEM* item : path.LastScreen()->Items() )
         {
@@ -323,9 +321,9 @@ SCH_CONNECTIVITY::DUMP_ROWS SCH_CONNECTIVITY::CaptureRows( SCHEMATIC& aSchematic
 
 SCH_CONNECTIVITY::DUMP_ROWS SCH_CONNECTIVITY::CaptureRows( SCHEMATIC& aSchematic, const FACADE& aFacade )
 {
-    const auto& publication = aFacade.Published();
-    const auto& keys = aFacade.Keys();
-    const auto& auxiliary = publication.Auxiliary();
+    const auto&                   publication = aFacade.Published();
+    const auto&                   keys = aFacade.Keys();
+    const auto&                   auxiliary = publication.Auxiliary();
     std::unique_ptr<NET_SETTINGS> settings;
 
     if( aSchematic.IsValid() )
@@ -356,7 +354,7 @@ SCH_CONNECTIVITY::DUMP_ROWS SCH_CONNECTIVITY::CaptureRows( SCHEMATIC& aSchematic
     for( const auto& [key, result] : publication.Rows() )
     {
         const KIID_PATH& path = keys.Instance( key.inst );
-        auto view = aFacade.Connection( key.item, path );
+        auto             view = aFacade.Connection( key.item, path );
 
         if( !view )
             throw std::runtime_error( "Cannot dump stale connectivity publication" );
@@ -365,7 +363,7 @@ SCH_CONNECTIVITY::DUMP_ROWS SCH_CONNECTIVITY::CaptureRows( SCHEMATIC& aSchematic
         row.value = connectionRow( *view, publication.Components().at( result.component ), result.itemType,
                                    settings.get() );
         const auto& island = auxiliary.Islands().at( auxiliary.IslandOf().at( key ) ).value;
-        const auto dangling = island.dangling.at( key.item );
+        const auto  dangling = island.dangling.at( key.item );
         row.dangling = dangling != 0;
         row.danglingEnds = { dangling != 0 };
         const auto screen = screens.find( key.inst );

@@ -34,23 +34,20 @@
 
 struct PRETTIFIER_TEST_FIXTURE
 {
-    PRETTIFIER_TEST_FIXTURE()
-    { }
+    PRETTIFIER_TEST_FIXTURE() {}
 
-    SETTINGS_MANAGER       m_settingsManager;
+    SETTINGS_MANAGER m_settingsManager;
 };
 
 
 BOOST_FIXTURE_TEST_CASE( BoardAndFootprintPrettifier, PRETTIFIER_TEST_FIXTURE )
 {
-    std::vector<wxString> cases = {
-        "Reverb_BTDR-1V.kicad_mod",
-        "Samtec_HLE-133-02-xx-DV-PE-LC_2x33_P2.54mm_Horizontal.kicad_mod",
-        "group_and_image.kicad_pcb"
-    };
+    std::vector<wxString> cases = { "Reverb_BTDR-1V.kicad_mod",
+                                    "Samtec_HLE-133-02-xx-DV-PE-LC_2x33_P2.54mm_Horizontal.kicad_mod",
+                                    "group_and_image.kicad_pcb" };
 
     std::unique_ptr<BOARD_ITEM_CONTAINER> original, prettified, golden;
-    PCB_IO_KICAD_SEXPR plugin;
+    PCB_IO_KICAD_SEXPR                    plugin;
 
     KI_TEST::SCOPED_TEMP_DIR tempLib( wxS( "prettifier" ) );
 
@@ -74,8 +71,7 @@ BOOST_FIXTURE_TEST_CASE( BoardAndFootprintPrettifier, PRETTIFIER_TEST_FIXTURE )
                 STRING_LINE_READER        reader( inData, "input file" );
                 PCB_IO_KICAD_SEXPR_PARSER parser( &reader, nullptr, nullptr );
 
-                BOOST_CHECK_NO_THROW(
-                        original.reset( dynamic_cast<BOARD_ITEM_CONTAINER*>( parser.Parse() ) ) );
+                BOOST_CHECK_NO_THROW( original.reset( dynamic_cast<BOARD_ITEM_CONTAINER*>( parser.Parse() ) ) );
                 BOOST_REQUIRE( original.get() );
             }
 
@@ -93,8 +89,7 @@ BOOST_FIXTURE_TEST_CASE( BoardAndFootprintPrettifier, PRETTIFIER_TEST_FIXTURE )
                 STRING_LINE_READER        reader( inData, "prettified file" );
                 PCB_IO_KICAD_SEXPR_PARSER parser( &reader, nullptr, nullptr );
 
-                BOOST_CHECK_NO_THROW(
-                        prettified.reset( dynamic_cast<BOARD_ITEM_CONTAINER*>( parser.Parse() ) ) );
+                BOOST_CHECK_NO_THROW( prettified.reset( dynamic_cast<BOARD_ITEM_CONTAINER*>( parser.Parse() ) ) );
                 BOOST_REQUIRE( prettified.get() );
             }
 
@@ -104,11 +99,11 @@ BOOST_FIXTURE_TEST_CASE( BoardAndFootprintPrettifier, PRETTIFIER_TEST_FIXTURE )
 
             // File should parse the same way
             BOOST_REQUIRE_MESSAGE( *original == *prettified,
-                    "Formatted version of original board item does not parse the same way!" );
+                                   "Formatted version of original board item does not parse the same way!" );
 
             // And the formatting should match the golden
             std::string base = testCase.BeforeLast( '.' ).ToStdString();
-            std::string ext  = testCase.AfterLast( '.' ).ToStdString();
+            std::string ext = testCase.AfterLast( '.' ).ToStdString();
 
             const std::filesystem::path goldenPath = std::filesystem::path( KI_TEST::GetPcbnewTestDataDir() )
                                                      / "prettifier" / ( base + "_formatted." + ext );
@@ -119,8 +114,7 @@ BOOST_FIXTURE_TEST_CASE( BoardAndFootprintPrettifier, PRETTIFIER_TEST_FIXTURE )
             std::stringstream goldenBuf;
             goldenBuf << goldFp.rdbuf();
 
-            BOOST_REQUIRE_MESSAGE( goldenBuf.str().compare( inData ) == 0,
-                                   "Formatting result doesn't match golden!" );
+            BOOST_REQUIRE_MESSAGE( goldenBuf.str().compare( inData ) == 0, "Formatting result doesn't match golden!" );
         }
     }
 }

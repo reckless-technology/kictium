@@ -88,10 +88,7 @@ public:
     /**
      * Set layer used to draw the group.
      */
-    inline virtual void SetLayer( int aLayer )
-    {
-        m_layer = aLayer;
-    }
+    inline virtual void SetLayer( int aLayer ) { m_layer = aLayer; }
 
     /**
      * Free all the items that were added to the group.
@@ -103,7 +100,7 @@ protected:
 
 protected:
     int                     m_layer;
-    std::vector<VIEW_ITEM*> m_groupItems;       // No ownership.
+    std::vector<VIEW_ITEM*> m_groupItems; // No ownership.
 };
 
 } // namespace KIGFX

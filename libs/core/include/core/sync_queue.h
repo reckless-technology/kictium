@@ -31,9 +31,7 @@ template <typename T>
 class SYNC_QUEUE
 {
 public:
-    SYNC_QUEUE()
-    {
-    }
+    SYNC_QUEUE() {}
 
     /**
      * Push a value onto the queue.

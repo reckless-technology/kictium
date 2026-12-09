@@ -41,27 +41,22 @@ BOOST_AUTO_TEST_SUITE( Fillet )
  * 2: The mid point error is acceptable
  * 3: The segment midpoints are perpendicular to the radius
  */
-void TestFilletSegmentConstraints( const SEG& aSeg, VECTOR2I aRadCentre,
-    int aRadius, int aError )
+void TestFilletSegmentConstraints( const SEG& aSeg, VECTOR2I aRadCentre, int aRadius, int aError )
 {
     const auto diffA = aRadCentre - aSeg.A;
     const auto diffB = aRadCentre - aSeg.B;
     const auto diffC = aRadCentre - aSeg.Center();
 
     // Check 1: radii (error of 1 for rounding)
-    BOOST_CHECK_PREDICATE(
-            KI_TEST::IsWithinAndBelow<int>, ( diffA.EuclideanNorm() )( aRadius )( 1 ) );
-    BOOST_CHECK_PREDICATE(
-            KI_TEST::IsWithinAndBelow<int>, ( diffB.EuclideanNorm() )( aRadius )( 1 ) );
+    BOOST_CHECK_PREDICATE( KI_TEST::IsWithinAndBelow<int>, ( diffA.EuclideanNorm() )(aRadius) ( 1 ) );
+    BOOST_CHECK_PREDICATE( KI_TEST::IsWithinAndBelow<int>, ( diffB.EuclideanNorm() )(aRadius) ( 1 ) );
 
     // Check 2: Mid-point error
-    BOOST_CHECK_PREDICATE(
-            KI_TEST::IsWithinAndBelow<int>, ( diffC.EuclideanNorm() )( aRadius )( aError + 1 ) );
+    BOOST_CHECK_PREDICATE( KI_TEST::IsWithinAndBelow<int>, ( diffC.EuclideanNorm() )(aRadius) ( aError + 1 ) );
 
     // Check 3: Mid-point -> radius centre perpendicular
     const EDA_ANGLE perpendularityMaxError = ANGLE_90 / 10;
-    BOOST_CHECK_PREDICATE( GEOM_TEST::ArePerpendicular<int>,
-            ( diffC )( aSeg.A - aSeg.B )( perpendularityMaxError ) );
+    BOOST_CHECK_PREDICATE( GEOM_TEST::ArePerpendicular<int>, (diffC) ( aSeg.A - aSeg.B )( perpendularityMaxError ) );
 }
 
 
@@ -83,15 +78,14 @@ void TestSquareFillet( int aSquareSize, int aRadius, int aError )
 
     auto segIter = filleted.IterateSegments();
 
-    const VECTOR2I radCentre { aSquareSize / 2 - aRadius,
-        aSquareSize / 2 - aRadius };
+    const VECTOR2I radCentre{ aSquareSize / 2 - aRadius, aSquareSize / 2 - aRadius };
 
     int checked = 0;
 
     for( ; segIter; segIter++ )
     {
         // Only check the first Quadrant
-        if ( SegmentCompletelyInQuadrant( *segIter, QUADRANT::Q1 ) )
+        if( SegmentCompletelyInQuadrant( *segIter, QUADRANT::Q1 ) )
         {
             TestFilletSegmentConstraints( *segIter, radCentre, aRadius, aError );
             checked++;
@@ -110,7 +104,7 @@ void TestConcaveSquareFillet( int aSquareSize, int aRadius, int aError )
 {
     using namespace GEOM_TEST;
 
-    SHAPE_POLY_SET polySet;
+    SHAPE_POLY_SET   polySet;
     SHAPE_LINE_CHAIN polyLine;
 
     /*
@@ -124,8 +118,8 @@ void TestConcaveSquareFillet( int aSquareSize, int aRadius, int aError )
 
     polyLine.Append( VECTOR2I{ 0, 0 } );
     polyLine.Append( VECTOR2I{ 0, aSquareSize / 2 } );
-    polyLine.Append( VECTOR2I{ aSquareSize / 2 , aSquareSize / 2 } );
-    polyLine.Append( VECTOR2I{ aSquareSize / 2 , aSquareSize } );
+    polyLine.Append( VECTOR2I{ aSquareSize / 2, aSquareSize / 2 } );
+    polyLine.Append( VECTOR2I{ aSquareSize / 2, aSquareSize } );
     polyLine.Append( VECTOR2I{ aSquareSize, aSquareSize } );
     polyLine.Append( VECTOR2I{ aSquareSize, 0 } );
 
@@ -133,22 +127,21 @@ void TestConcaveSquareFillet( int aSquareSize, int aRadius, int aError )
 
     polySet.AddOutline( polyLine );
 
-    SHAPE_POLY_SET filleted = FilletPolySet(polySet, aRadius, aError);
+    SHAPE_POLY_SET filleted = FilletPolySet( polySet, aRadius, aError );
 
     // expect a single filleted polygon
     BOOST_CHECK_EQUAL( filleted.OutlineCount(), 1 );
 
     auto segIter = filleted.IterateSegments();
 
-    const VECTOR2I radCentre { aSquareSize / 2 - aRadius,
-        aSquareSize / 2 + aRadius };
+    const VECTOR2I radCentre{ aSquareSize / 2 - aRadius, aSquareSize / 2 + aRadius };
 
     int checked = 0;
 
     for( ; segIter; segIter++ )
     {
         // Only check segments around the concave corner
-        if ( SegmentCompletelyWithinRadius( *segIter, radCentre, aRadius + 1) )
+        if( SegmentCompletelyWithinRadius( *segIter, radCentre, aRadius + 1 ) )
         {
             TestFilletSegmentConstraints( *segIter, radCentre, aRadius, aError );
             checked++;
@@ -193,8 +186,7 @@ BOOST_DATA_TEST_CASE( SquareFillet, boost::unit_test::data::make( squareFilletCa
     TestSquareFillet( testCase.squareSize, testCase.radius, testCase.error );
 }
 
-BOOST_DATA_TEST_CASE( SquareConcaveFillet, boost::unit_test::data::make( squareFilletCases ),
-                      testCase )
+BOOST_DATA_TEST_CASE( SquareConcaveFillet, boost::unit_test::data::make( squareFilletCases ), testCase )
 {
     TestConcaveSquareFillet( testCase.squareSize, testCase.radius, testCase.error );
 }

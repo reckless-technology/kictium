@@ -40,8 +40,7 @@
 class DRC_TEST_PROVIDER_CONNECTIVITY : public DRC_TEST_PROVIDER
 {
 public:
-    DRC_TEST_PROVIDER_CONNECTIVITY()
-    {}
+    DRC_TEST_PROVIDER_CONNECTIVITY() {}
 
     virtual ~DRC_TEST_PROVIDER_CONNECTIVITY() = default;
 
@@ -54,7 +53,7 @@ public:
 bool DRC_TEST_PROVIDER_CONNECTIVITY::Run()
 {
     if( !reportPhase( _( "Checking pad, via and zone connections..." ) ) )
-        return false;   // DRC cancelled
+        return false; // DRC cancelled
 
     BOARD*                             board = m_drcEngine->GetBoard();
     std::shared_ptr<CONNECTIVITY_DATA> connectivity = board->GetConnectivity();
@@ -63,7 +62,7 @@ bool DRC_TEST_PROVIDER_CONNECTIVITY::Run()
     int ii = 0;
     int count = board->Tracks().size() + board->m_ZoneIsolatedIslandsMap.size();
 
-    ii += count;      // We gave half of this phase to CONNECTIVITY_DATA::Build()
+    ii += count; // We gave half of this phase to CONNECTIVITY_DATA::Build()
     count += count;
 
     for( PCB_TRACK* track : board->Tracks() )
@@ -79,10 +78,10 @@ bool DRC_TEST_PROVIDER_CONNECTIVITY::Run()
             continue;
 
         if( !reportProgress( ii++, count, progressDelta ) )
-            return false;   // DRC cancelled
+            return false; // DRC cancelled
 
         // Test for dangling items
-        int code = track->Type() == PCB_VIA_T ? DRCE_DANGLING_VIA : DRCE_DANGLING_TRACK;
+        int      code = track->Type() == PCB_VIA_T ? DRCE_DANGLING_VIA : DRCE_DANGLING_TRACK;
         VECTOR2I pos;
 
         if( connectivity->TestTrackEndpointDangling( track, true, &pos ) )
@@ -91,8 +90,8 @@ bool DRC_TEST_PROVIDER_CONNECTIVITY::Run()
 
             if( track->Type() == PCB_VIA_T )
             {
-                DRC_CONSTRAINT constraint = m_drcEngine->EvalRules( VIA_DANGLING_CONSTRAINT, track, nullptr,
-                                                                    track->GetLayer() );
+                DRC_CONSTRAINT constraint =
+                        m_drcEngine->EvalRules( VIA_DANGLING_CONSTRAINT, track, nullptr, track->GetLayer() );
 
                 if( constraint.GetSeverity() == RPT_SEVERITY_IGNORE )
                     continue;
@@ -169,7 +168,7 @@ bool DRC_TEST_PROVIDER_CONNECTIVITY::Run()
                         pos = track->GetEnd();
 
                     reportViolation( drcItem, pos, layer );
-                    break;  // Only report once per track
+                    break; // Only report once per track
                 }
             }
         }
@@ -262,13 +261,13 @@ bool DRC_TEST_PROVIDER_CONNECTIVITY::Run()
     }
 
     /* test starved zones */
-    for( const auto& [ zone, zoneIslands ] : board->m_ZoneIsolatedIslandsMap )
+    for( const auto& [zone, zoneIslands] : board->m_ZoneIsolatedIslandsMap )
     {
         if( m_drcEngine->IsErrorLimitExceeded( DRCE_ISOLATED_COPPER ) )
             break;
 
         if( !reportProgress( ii++, count, progressDelta ) )
-            return false;   // DRC cancelled
+            return false; // DRC cancelled
 
         // Copper-thieving fills are netless dummy copper by definition.  Every
         // stamp is an "isolated island" but that is the intended geometry; flagging
@@ -276,7 +275,7 @@ bool DRC_TEST_PROVIDER_CONNECTIVITY::Run()
         if( zone->IsCopperThieving() )
             continue;
 
-        for( const auto& [ layer, layerIslands ] : zoneIslands )
+        for( const auto& [layer, layerIslands] : zoneIslands )
         {
             if( !IsCopperLayer( layer ) )
                 continue;
@@ -296,10 +295,10 @@ bool DRC_TEST_PROVIDER_CONNECTIVITY::Run()
     }
 
     if( m_drcEngine->IsErrorLimitExceeded( DRCE_UNCONNECTED_ITEMS ) )
-        return true;    // continue with other tests
+        return true; // continue with other tests
 
     if( !reportPhase( _( "Checking net connections..." ) ) )
-        return false;   // DRC cancelled
+        return false; // DRC cancelled
 
     ii = 0;
     count = connectivity->GetUnconnectedCount( false );
@@ -311,7 +310,7 @@ bool DRC_TEST_PROVIDER_CONNECTIVITY::Run()
                     return false;
 
                 if( !reportProgress( ii++, count, progressDelta ) )
-                    return false;   // DRC cancelled
+                    return false; // DRC cancelled
 
                 wxCHECK( edge.GetSourceNode() && !edge.GetSourceNode()->Dirty(), true );
                 wxCHECK( edge.GetTargetNode() && !edge.GetTargetNode()->Dirty(), true );

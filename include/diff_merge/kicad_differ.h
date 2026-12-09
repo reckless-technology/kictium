@@ -91,13 +91,12 @@ protected:
  * LibraryItemKiidPath( name ) the appliers look up by.
  */
 template <typename MAP, typename BBoxFn, typename ChangedFn>
-DOCUMENT_DIFF DiffLibraryByName( const MAP& aBefore, const MAP& aAfter, const wxString& aPath,
-                                 const wxString& aDocType, const wxString& aTypeName,
-                                 const KICAD_DIFFER::OPTIONS& aOptions, BBoxFn aBBox,
+DOCUMENT_DIFF DiffLibraryByName( const MAP& aBefore, const MAP& aAfter, const wxString& aPath, const wxString& aDocType,
+                                 const wxString& aTypeName, const KICAD_DIFFER::OPTIONS& aOptions, BBoxFn aBBox,
                                  ChangedFn aChanged )
 {
     DOCUMENT_DIFF result;
-    result.path    = aPath;
+    result.path = aPath;
     result.docType = aDocType;
 
     std::set<wxString> allNames;
@@ -121,15 +120,15 @@ DOCUMENT_DIFF DiffLibraryByName( const MAP& aBefore, const MAP& aAfter, const wx
             aOptions.progress( 0.1 + 0.9 * processed / allNames.size() );
 
         auto        beforeIt = aBefore.find( name );
-        auto        afterIt  = aAfter.find( name );
-        const auto* before   = beforeIt == aBefore.end() ? nullptr : beforeIt->second;
-        const auto* after    = afterIt == aAfter.end() ? nullptr : afterIt->second;
+        auto        afterIt = aAfter.find( name );
+        const auto* before = beforeIt == aBefore.end() ? nullptr : beforeIt->second;
+        const auto* after = afterIt == aAfter.end() ? nullptr : afterIt->second;
 
         ITEM_CHANGE c;
-        c.id        = LibraryItemKiidPath( name );
-        c.typeName  = aTypeName;
+        c.id = LibraryItemKiidPath( name );
+        c.typeName = aTypeName;
         c.typeLabel = ( after ? after : before )->GetFriendlyName();
-        c.refdes    = name;
+        c.refdes = name;
 
         if( before && !after )
         {

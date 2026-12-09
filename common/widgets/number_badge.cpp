@@ -23,8 +23,7 @@
 #include <algorithm>
 #include <kiplatform/ui.h>
 
-NUMBER_BADGE::NUMBER_BADGE( wxWindow* aParent, wxWindowID aId, const wxPoint& aPos,
-                            const wxSize& aSize, int aStyles ) :
+NUMBER_BADGE::NUMBER_BADGE( wxWindow* aParent, wxWindowID aId, const wxPoint& aPos, const wxSize& aSize, int aStyles ) :
         wxPanel( aParent, aId, aPos, aSize, aStyles ),
         m_textSize( 10 ),
         m_maxNumber( 1000 ),
@@ -38,7 +37,7 @@ NUMBER_BADGE::NUMBER_BADGE( wxWindow* aParent, wxWindowID aId, const wxPoint& aP
 
 void NUMBER_BADGE::UpdateNumber( int aNumber, SEVERITY aSeverity )
 {
-    m_showBadge     = true;
+    m_showBadge = true;
     m_currentNumber = aNumber;
 
     // Choose the colors of the badge rectangle and font
@@ -64,24 +63,24 @@ void NUMBER_BADGE::UpdateNumber( int aNumber, SEVERITY aSeverity )
         {
         case RPT_SEVERITY_ERROR:
             m_badgeColour = KIPLATFORM::UI::IsDarkTheme() ? wxColour( 240, 64, 64 ) : *wxRED;
-            m_textColour  = *wxWHITE;
+            m_textColour = *wxWHITE;
             break;
 
         case RPT_SEVERITY_WARNING:
             m_badgeColour = *wxYELLOW;
-            m_textColour  = *wxBLACK;
+            m_textColour = *wxBLACK;
             break;
 
         case RPT_SEVERITY_ACTION:
             m_badgeColour = KIGFX::COLOR4D( GREEN ).ToColour();
-            m_textColour  = *wxWHITE;
+            m_textColour = *wxWHITE;
             break;
 
         case RPT_SEVERITY_EXCLUSION:
         case RPT_SEVERITY_INFO:
         default:
             m_badgeColour = *wxLIGHT_GREY;
-            m_textColour  = *wxBLACK;
+            m_textColour = *wxBLACK;
             break;
         }
     }
@@ -124,7 +123,7 @@ void NUMBER_BADGE::computeSize()
     wxClientDC dc( this );
 
     wxString test = fmt::format( "{}", m_currentNumber );
-    int      len  = test.length();
+    int      len = test.length();
 
     // Determine the size using the string "m999{+}" where the 'm' on the front serves as a margin
     // so the number isn't too close to the curved edge.
@@ -179,6 +178,5 @@ void NUMBER_BADGE::onPaint( wxPaintEvent& aEvt [[maybe_unused]] )
 
     dc.SetFont( wxFont( m_textSize, wxFONTFAMILY_DEFAULT, wxFONTSTYLE_NORMAL, BADGE_FONTWEIGHT ) );
     dc.SetTextForeground( m_textColour );
-    dc.DrawLabel( text, wxRect( wxPoint( 0, 0 ), clientSize ),
-                  wxALIGN_CENTER_HORIZONTAL | wxALIGN_CENTER_VERTICAL );
+    dc.DrawLabel( text, wxRect( wxPoint( 0, 0 ), clientSize ), wxALIGN_CENTER_HORIZONTAL | wxALIGN_CENTER_VERTICAL );
 }

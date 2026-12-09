@@ -18,7 +18,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#include <math/util.h>      // for KiROUND
+#include <math/util.h> // for KiROUND
 
 #include <gerber_file_image.h>
 #include <base_units.h>
@@ -33,17 +33,16 @@
 // this scale list assumes gerber units are imperial.
 // for metric gerber units, the imperial to metric conversion is made in read functions
 #define SCALE_LIST_SIZE 9
-static double scale_list[SCALE_LIST_SIZE] =
-{
-    1000.0 * GERB_IU_PER_MM * 0.0254,   // x.1 format (certainly useless)
-    100.0 * GERB_IU_PER_MM * 0.0254,    // x.2 format (certainly useless)
-    10.0 * GERB_IU_PER_MM * 0.0254,     // x.3 format
-    1.0 * GERB_IU_PER_MM * 0.0254,      // x.4 format
-    0.1 * GERB_IU_PER_MM * 0.0254,      // x.5 format
-    0.01 * GERB_IU_PER_MM * 0.0254,     // x.6 format
-    0.001 * GERB_IU_PER_MM * 0.0254,     // x.7 format  (currently the max allowed precision)
-    0.0001 * GERB_IU_PER_MM * 0.0254,   // provided, but not used
-    0.00001 * GERB_IU_PER_MM * 0.0254,  // provided, but not used
+static double scale_list[SCALE_LIST_SIZE] = {
+    1000.0 * GERB_IU_PER_MM * 0.0254,  // x.1 format (certainly useless)
+    100.0 * GERB_IU_PER_MM * 0.0254,   // x.2 format (certainly useless)
+    10.0 * GERB_IU_PER_MM * 0.0254,    // x.3 format
+    1.0 * GERB_IU_PER_MM * 0.0254,     // x.4 format
+    0.1 * GERB_IU_PER_MM * 0.0254,     // x.5 format
+    0.01 * GERB_IU_PER_MM * 0.0254,    // x.6 format
+    0.001 * GERB_IU_PER_MM * 0.0254,   // x.7 format  (currently the max allowed precision)
+    0.0001 * GERB_IU_PER_MM * 0.0254,  // provided, but not used
+    0.00001 * GERB_IU_PER_MM * 0.0254, // provided, but not used
 };
 
 
@@ -55,9 +54,9 @@ int scaletoIU( double aCoord, bool isMetric )
 {
     int ret;
 
-    if( isMetric )  // gerber are units in mm
+    if( isMetric ) // gerber are units in mm
         ret = KiROUND( aCoord * GERB_IU_PER_MM );
-    else            // gerber are units in inches
+    else // gerber are units in inches
         ret = KiROUND( aCoord * GERB_IU_PER_MM * 25.4 );
 
     return ret;
@@ -67,8 +66,7 @@ int scaletoIU( double aCoord, bool isMetric )
 // An useful function used when reading gerber files
 static bool IsNumber( char x )
 {
-    return ( ( x >= '0' ) && ( x <='9' ) )
-           || ( x == '-' ) || ( x == '+' )  || ( x == '.' );
+    return ( ( x >= '0' ) && ( x <= '9' ) ) || ( x == '-' ) || ( x == '+' ) || ( x == '.' );
 }
 
 
@@ -99,11 +97,11 @@ VECTOR2I GERBER_FILE_IMAGE::ReadXYCoord( char*& aText, bool aExcellonMode )
 
         while( IsNumber( *aText ) )
         {
-            if( *aText == '.' )  // Force decimal format if reading a floating point number
+            if( *aText == '.' ) // Force decimal format if reading a floating point number
                 is_float = true;
 
             // count digits only (sign and decimal point are not counted)
-            if( (*aText >= '0') && (*aText <='9') )
+            if( ( *aText >= '0' ) && ( *aText <= '9' ) )
                 nbdigits++;
 
             line.push_back( *( aText++ ) );
@@ -121,12 +119,12 @@ VECTOR2I GERBER_FILE_IMAGE::ReadXYCoord( char*& aText, bool aExcellonMode )
         }
         else
         {
-            int fmt_scale = (type_coord == 'X') ? m_FmtScale.x : m_FmtScale.y;
+            int fmt_scale = ( type_coord == 'X' ) ? m_FmtScale.x : m_FmtScale.y;
 
             if( m_NoTrailingZeros )
             {
                 // no trailing zero format, we need to add missing zeros.
-                int digit_count = (type_coord == 'X') ? m_FmtLen.x : m_FmtLen.y;
+                int digit_count = ( type_coord == 'X' ) ? m_FmtLen.x : m_FmtLen.y;
 
                 // Truncate the extra digits if the len is more than expected
                 // because the conversion to internal units expect exactly
@@ -190,11 +188,11 @@ VECTOR2I GERBER_FILE_IMAGE::ReadIJCoord( char*& aText )
 
         while( IsNumber( *aText ) )
         {
-            if( *aText == '.' )  // Force decimal format if reading a floating point number
+            if( *aText == '.' ) // Force decimal format if reading a floating point number
                 is_float = true;
 
             // count digits only (sign and decimal point are not counted)
-            if( (*aText >= '0') && (*aText <='9') )
+            if( ( *aText >= '0' ) && ( *aText <= '9' ) )
                 nbdigits++;
 
             line.push_back( *( aText++ ) );

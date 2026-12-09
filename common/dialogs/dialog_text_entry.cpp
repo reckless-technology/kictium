@@ -21,9 +21,8 @@
 #include <string_utils.h>
 
 
-WX_TEXT_ENTRY_DIALOG::WX_TEXT_ENTRY_DIALOG( wxWindow* aParent, const wxString& aFieldLabel,
-                                            const wxString& aCaption, const wxString& aDefaultValue,
-                                            bool aExtraWidth ) :
+WX_TEXT_ENTRY_DIALOG::WX_TEXT_ENTRY_DIALOG( wxWindow* aParent, const wxString& aFieldLabel, const wxString& aCaption,
+                                            const wxString& aDefaultValue, bool aExtraWidth ) :
         WX_TEXT_ENTRY_DIALOG_BASE( aParent, wxID_ANY, aCaption, wxDefaultPosition, wxDefaultSize )
 {
     if( aFieldLabel.IsEmpty() )
@@ -62,5 +61,3 @@ wxString WX_TEXT_ENTRY_DIALOG::GetValue() const
 {
     return m_textCtrl->GetValue();
 }
-
-

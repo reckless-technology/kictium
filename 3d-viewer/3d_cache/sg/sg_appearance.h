@@ -57,9 +57,9 @@ public:
     bool SetAmbient( const SGCOLOR* aRGBColor );
     bool SetAmbient( const SGCOLOR& aRGBColor );
 
-    SGNODE* FindNode(const char *aNodeName, const SGNODE *aCaller) noexcept override;
-    bool AddRefNode( SGNODE* aNode ) noexcept override;
-    bool AddChildNode( SGNODE* aNode ) noexcept override;
+    SGNODE* FindNode( const char* aNodeName, const SGNODE* aCaller ) noexcept override;
+    bool    AddRefNode( SGNODE* aNode ) noexcept override;
+    bool    AddChildNode( SGNODE* aNode ) noexcept override;
 
     void ReNameNodes( void ) override;
     bool WriteVRML( std::ostream& aFile, bool aReuseFlag ) override;
@@ -67,13 +67,12 @@ public:
     bool WriteCache( std::ostream& aFile, SGNODE* parentNode ) override;
     bool ReadCache( std::istream& aFile, SGNODE* parentNode ) override;
 
-    float shininess;    // default 0.2
-    float transparency; // default 0.0
-    SGCOLOR ambient;    // default 0.05317 0.17879 0.01804
-    SGCOLOR diffuse;    // default 0.8 0.8 0.8
-    SGCOLOR emissive;   // default 0.0 0.0 0.0
-    SGCOLOR specular;   // default 0.0 0.0 0.0
-
+    float   shininess;    // default 0.2
+    float   transparency; // default 0.0
+    SGCOLOR ambient;      // default 0.05317 0.17879 0.01804
+    SGCOLOR diffuse;      // default 0.8 0.8 0.8
+    SGCOLOR emissive;     // default 0.0 0.0 0.0
+    SGCOLOR specular;     // default 0.0 0.0 0.0
 };
 
-#endif  // SG_APPEARANCE_H
+#endif // SG_APPEARANCE_H

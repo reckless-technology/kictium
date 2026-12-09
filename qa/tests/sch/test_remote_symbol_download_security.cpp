@@ -68,7 +68,7 @@ BOOST_AUTO_TEST_CASE( DigestMismatchRejected )
             } );
 
     REMOTE_SYMBOL_FETCHED_ASSET fetched;
-    wxString error;
+    wxString                    error;
     BOOST_CHECK( !manager.DownloadAndVerify( provider(), baseAsset(), 10, fetched, error ) );
     BOOST_CHECK( error.Contains( wxString( "digest" ) ) );
 }
@@ -87,7 +87,7 @@ BOOST_AUTO_TEST_CASE( SizeMismatchRejected )
             } );
 
     REMOTE_SYMBOL_FETCHED_ASSET fetched;
-    wxString error;
+    wxString                    error;
     BOOST_CHECK( !manager.DownloadAndVerify( provider(), baseAsset(), 10, fetched, error ) );
     BOOST_CHECK( error.Contains( wxString( "size" ) ) );
 }
@@ -106,7 +106,7 @@ BOOST_AUTO_TEST_CASE( ContentTypeMismatchRejected )
             } );
 
     REMOTE_SYMBOL_FETCHED_ASSET fetched;
-    wxString error;
+    wxString                    error;
     BOOST_CHECK( !manager.DownloadAndVerify( provider(), baseAsset(), 10, fetched, error ) );
     BOOST_CHECK( error.Contains( wxString( "content type" ) ) );
 }
@@ -128,7 +128,7 @@ BOOST_AUTO_TEST_CASE( OversizeAssetRejectedBeforeImport )
             } );
 
     REMOTE_SYMBOL_FETCHED_ASSET fetched;
-    wxString error;
+    wxString                    error;
     BOOST_CHECK( !manager.DownloadAndVerify( provider(), asset, 16, fetched, error ) );
     BOOST_CHECK( error.Contains( wxString( "limit" ) ) );
 }
@@ -148,7 +148,7 @@ BOOST_AUTO_TEST_CASE( UrlBasedAssetsRequireDigest )
             } );
 
     REMOTE_SYMBOL_FETCHED_ASSET fetched;
-    wxString error;
+    wxString                    error;
     BOOST_CHECK( !manager.DownloadAndVerify( provider(), asset, 10, fetched, error ) );
     BOOST_CHECK( error.Contains( wxString( "sha256" ) ) );
 }
@@ -168,7 +168,7 @@ BOOST_AUTO_TEST_CASE( UrlBasedAssetsMustStayOnProviderOrigin )
             } );
 
     REMOTE_SYMBOL_FETCHED_ASSET fetched;
-    wxString error;
+    wxString                    error;
     BOOST_CHECK( !manager.DownloadAndVerify( provider(), asset, 10, fetched, error ) );
     BOOST_CHECK( error.Contains( wxString( "origin" ) ) );
 }

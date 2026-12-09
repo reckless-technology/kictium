@@ -22,8 +22,7 @@
 #include <stdexcept>
 
 
-void DIELECTRIC_DJORDJEVIC_SARKAR::Fit( double aEpsRSpec, double aTanDSpec, double aFSpec,
-                                        double aF1, double aF2 )
+void DIELECTRIC_DJORDJEVIC_SARKAR::Fit( double aEpsRSpec, double aTanDSpec, double aFSpec, double aF1, double aF2 )
 {
     if( aF1 <= 0.0 )
         throw std::invalid_argument( "DIELECTRIC_DJORDJEVIC_SARKAR: f1 must be positive" );
@@ -41,8 +40,8 @@ void DIELECTRIC_DJORDJEVIC_SARKAR::Fit( double aEpsRSpec, double aTanDSpec, doub
     if( aTanDSpec == 0.0 )
     {
         m_lossless = true;
-        m_epsInf   = aEpsRSpec;
-        m_m        = 0.0;
+        m_epsInf = aEpsRSpec;
+        m_m = 0.0;
         return;
     }
 
@@ -52,8 +51,8 @@ void DIELECTRIC_DJORDJEVIC_SARKAR::Fit( double aEpsRSpec, double aTanDSpec, doub
     const std::complex<double> j{ 0.0, 1.0 };
     const std::complex<double> k = std::log( ( aF2 + j * aFSpec ) / ( aF1 + j * aFSpec ) );
 
-    m_m        = -aTanDSpec * aEpsRSpec / k.imag();
-    m_epsInf   = aEpsRSpec * ( 1.0 + aTanDSpec * k.real() / k.imag() );
+    m_m = -aTanDSpec * aEpsRSpec / k.imag();
+    m_epsInf = aEpsRSpec * ( 1.0 + aTanDSpec * k.real() / k.imag() );
     m_lossless = false;
 }
 

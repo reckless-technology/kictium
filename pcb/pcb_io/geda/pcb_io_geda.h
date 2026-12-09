@@ -83,8 +83,7 @@ public:
     std::unique_ptr<FOOTPRINT> ImportFootprint( const wxString& aFootprintPath, wxString& aFootprintNameOut,
                                                 const std::map<std::string, UTF8>* aProperties ) override;
 
-    void FootprintEnumerate( wxArrayString& aFootprintNames, const wxString& aLibraryPath,
-                             bool aBestEfforts,
+    void FootprintEnumerate( wxArrayString& aFootprintNames, const wxString& aLibraryPath, bool aBestEfforts,
                              const std::map<std::string, UTF8>* aProperties = nullptr ) override;
 
     std::unique_ptr<FOOTPRINT> FootprintLoad( const wxString& aLibraryPath, const wxString& aFootprintName,
@@ -94,7 +93,7 @@ public:
     void FootprintDelete( const wxString& aLibraryPath, const wxString& aFootprintName,
                           const std::map<std::string, UTF8>* aProperties = nullptr ) override;
 
-    bool DeleteLibrary( const wxString& aLibraryPath,
+    bool DeleteLibrary( const wxString&                    aLibraryPath,
                         const std::map<std::string, UTF8>* aProperties = nullptr ) override;
 
     long long GetLibraryTimestamp( const wxString& aLibraryPath ) const override;
@@ -122,28 +121,27 @@ private:
     // Board parsing helpers
     PCB_LAYER_ID mapLayer( int aGedaLayer, const wxString& aLayerName ) const;
 
-    void parseVia( wxArrayString& aParameters, double aConvUnit );
-    FOOTPRINT* parseElement( wxArrayString& aParameters, LINE_READER* aLineReader,
-                             double aConvUnit );
-    void parseLayer( wxArrayString& aParameters, LINE_READER* aLineReader, double aConvUnit );
-    void parseNetList( LINE_READER* aLineReader );
-    void parseParameters( wxArrayString& aParameterList, LINE_READER* aLineReader );
-    bool testFlags( const wxString& aFlag, long aMask, const wxChar* aName );
+    void       parseVia( wxArrayString& aParameters, double aConvUnit );
+    FOOTPRINT* parseElement( wxArrayString& aParameters, LINE_READER* aLineReader, double aConvUnit );
+    void       parseLayer( wxArrayString& aParameters, LINE_READER* aLineReader, double aConvUnit );
+    void       parseNetList( LINE_READER* aLineReader );
+    void       parseParameters( wxArrayString& aParameterList, LINE_READER* aLineReader );
+    bool       testFlags( const wxString& aFlag, long aMask, const wxChar* aName );
 
 protected:
     void loadBoard( const wxString& aFileName, BOARD& aBoard, bool aIsNewLoad,
                     const std::map<std::string, UTF8>* aProperties = nullptr, PROJECT* aProject = nullptr ) override;
 
-    wxString               m_error; ///< for throwing exceptions
-    GPCB_FPL_CACHE*        m_cache; ///< Footprint library cache.
-    int                    m_ctl;
-    LINE_READER*           m_reader;   ///< no ownership here.
-    wxString               m_filename; ///< for saves only, name is in m_reader for loads
+    wxString        m_error; ///< for throwing exceptions
+    GPCB_FPL_CACHE* m_cache; ///< Footprint library cache.
+    int             m_ctl;
+    LINE_READER*    m_reader;   ///< no ownership here.
+    wxString        m_filename; ///< for saves only, name is in m_reader for loads
 
     // Board import state
-    std::vector<FOOTPRINT*>                     m_cachedFootprints;
-    std::map<wxString, NETINFO_ITEM*>           m_netMap;
-    int                                         m_numCopperLayers;
+    std::vector<FOOTPRINT*>           m_cachedFootprints;
+    std::map<wxString, NETINFO_ITEM*> m_netMap;
+    int                               m_numCopperLayers;
 };
 
-#endif  // PCB_IO_GEDA_H_
+#endif // PCB_IO_GEDA_H_

@@ -252,8 +252,7 @@ BOOST_AUTO_TEST_CASE( ViewerExampleComponentRecordsAreParsedSequentiallyOptional
 
     if( !foundAny )
     {
-        BOOST_TEST_MESSAGE( "Skipping sequential component record check; no viewer examples found at "
-                            << examplesDir );
+        BOOST_TEST_MESSAGE( "Skipping sequential component record check; no viewer examples found at " << examplesDir );
     }
 }
 

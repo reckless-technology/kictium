@@ -5,7 +5,8 @@
 #include <tool/actions.h>
 #include <tool/tool_manager.h>
 
-PCB_TEST_SELECTION_TOOL::PCB_TEST_SELECTION_TOOL() : SELECTION_TOOL( "common.InteractiveSelection" )
+PCB_TEST_SELECTION_TOOL::PCB_TEST_SELECTION_TOOL() :
+        SELECTION_TOOL( "common.InteractiveSelection" )
 {
 }
 
@@ -46,8 +47,7 @@ void PCB_TEST_SELECTION_TOOL::ClearSelection()
 
 const GENERAL_COLLECTORS_GUIDE PCB_TEST_SELECTION_TOOL::getCollectorsGuide() const
 {
-    GENERAL_COLLECTORS_GUIDE guide( board()->GetVisibleLayers(),
-                                    (PCB_LAYER_ID) view()->GetTopLayer(), view() );
+    GENERAL_COLLECTORS_GUIDE guide( board()->GetVisibleLayers(), (PCB_LAYER_ID) view()->GetTopLayer(), view() );
 
     bool padsDisabled = !board()->IsElementVisible( LAYER_PADS );
 

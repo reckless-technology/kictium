@@ -35,12 +35,12 @@ enum ENDPOINT_T : int
 // Note that this enum must be synchronized to GAL_LAYER_ID
 enum class VIATYPE : int
 {
-    THROUGH      = 4, /* Always a through hole via */
-    BURIED       = 3, /* this via can be on internal layers */
-    BLIND        = 2, /* this via can be on internal layers */
-    MICROVIA     = 1, /* this via which connect from an external layer
+    THROUGH = 4,    /* Always a through hole via */
+    BURIED = 3,     /* this via can be on internal layers */
+    BLIND = 2,      /* this via can be on internal layers */
+    MICROVIA = 1,   /* this via which connect from an external layer
                        * to the near neighbor internal layer */
-    NOT_DEFINED  = 0  /* not yet used */
+    NOT_DEFINED = 0 /* not yet used */
 };
 
 enum class TENTING_MODE
@@ -78,7 +78,7 @@ enum class FILLING_MODE
     NOT_FILLED = 2
 };
 
-#define UNDEFINED_DRILL_DIAMETER  -1       //< Undefined via drill diameter.
+#define UNDEFINED_DRILL_DIAMETER -1 //< Undefined via drill diameter.
 
 class PCB_TRACK;
 class PCB_VIA;

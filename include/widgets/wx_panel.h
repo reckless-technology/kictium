@@ -27,7 +27,7 @@ class WX_PANEL : public wxPanel
 {
 public:
     WX_PANEL( wxWindow* parent, wxWindowID id = wxID_ANY, const wxPoint& pos = wxDefaultPosition,
-              const wxSize& size = wxSize( -1,-1 ), long style = wxTAB_TRAVERSAL,
+              const wxSize& size = wxSize( -1, -1 ), long style = wxTAB_TRAVERSAL,
               const wxString& name = wxEmptyString );
 
     ~WX_PANEL();
@@ -40,19 +40,16 @@ public:
         m_bottomBorder = aBottom;
     }
 
-    void SetBorderColor( const KIGFX::COLOR4D& aColor )
-    {
-        m_borderColor = aColor;
-    }
+    void SetBorderColor( const KIGFX::COLOR4D& aColor ) { m_borderColor = aColor; }
 
 private:
     void OnPaint( wxPaintEvent& event );
 
 private:
-    bool   m_leftBorder;
-    bool   m_rightBorder;
-    bool   m_topBorder;
-    bool   m_bottomBorder;
+    bool m_leftBorder;
+    bool m_rightBorder;
+    bool m_topBorder;
+    bool m_bottomBorder;
 
     KIGFX::COLOR4D m_borderColor;
 };

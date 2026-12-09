@@ -50,12 +50,14 @@ std::array<KIFACE*, KIWAY::FACE_T::KIWAY_FACE_COUNT> KIWAY::m_kiface;
 std::array<int, KIWAY::FACE_T::KIWAY_FACE_COUNT>     KIWAY::m_kiface_version;
 
 
-
-KIWAY::KIWAY( int aCtlBits, wxFrame* aTop ):
-     m_ctl( aCtlBits ), m_top( nullptr ), m_blockingDialog( wxID_NONE ), m_local_history( nullptr )
+KIWAY::KIWAY( int aCtlBits, wxFrame* aTop ) :
+        m_ctl( aCtlBits ),
+        m_top( nullptr ),
+        m_blockingDialog( wxID_NONE ),
+        m_local_history( nullptr )
 {
     m_local_history = new LOCAL_HISTORY();
-    SetTop( aTop );     // hook player_destroy_handler() into aTop.
+    SetTop( aTop ); // hook player_destroy_handler() into aTop.
 
     // Set the array of all known frame window IDs to empty = wxID_NONE,
     // once they are be created, they are added with FRAME_T as index to this array.
@@ -113,7 +115,7 @@ void KIWAY::SetTop( wxFrame* aTop )
 
 const wxString KIWAY::dso_search_path( FACE_T aFaceId )
 {
-    const char*   name;
+    const char* name;
 
     switch( aFaceId )
     {
@@ -124,15 +126,13 @@ const wxString KIWAY::dso_search_path( FACE_T aFaceId )
     case FACE_PL_EDITOR: name = KIFACE_PREFIX KICAD_SHORT_PL_EDITOR; break;
     case FACE_PCB_CALCULATOR: name = KIFACE_PREFIX KICAD_SHORT_PCB_CALCULATOR; break;
 
-    default:
-        wxASSERT_MSG( 0, wxT( "caller has a bug, passed a bad aFaceId" ) );
-        return wxEmptyString;
+    default: wxASSERT_MSG( 0, wxT( "caller has a bug, passed a bad aFaceId" ) ); return wxEmptyString;
     }
 
 #ifndef __WXMAC__
     wxString path;
 
-    if( m_ctl & (KFCTL_STANDALONE | KFCTL_CPP_PROJECT_SUITE) )
+    if( m_ctl & ( KFCTL_STANDALONE | KFCTL_CPP_PROJECT_SUITE ) )
     {
         // The 2 *.cpp program launchers: single_top.cpp and kicad.cpp expect
         // the *.kiface's to reside in same directory as their binaries do.
@@ -179,7 +179,7 @@ const wxString KIWAY::dso_search_path( FACE_T aFaceId )
         fn.AppendDir( wxT( "PlugIns" ) );
         fn.SetName( name );
 #else
-        const char*   dirName;
+        const char* dirName;
 
         // The subdirectory of the build tree is the short name of the program, which the kiface's own name does not
         // always say: a Kictium kiface is named for the product (_kictium-sch).
@@ -282,7 +282,7 @@ KIFACE* KIWAY::KiFACE( FACE_T aFaceId, bool doLoad )
         // (chinese for instance) when loading the dynamic library.
         // The crash happens for Eeschema.
         // So switch to "C" locale during loading (LC_COLLATE is enough).
-        int lc_new_type = LC_COLLATE;
+        int         lc_new_type = LC_COLLATE;
         std::string user_locale = setlocale( lc_new_type, nullptr );
         setlocale( lc_new_type, "C" );
 
@@ -325,7 +325,7 @@ KIFACE* KIWAY::KiFACE( FACE_T aFaceId, bool doLoad )
             {
                 startSuccess = kiface->OnKifaceStart( &Pgm(), m_ctl, this );
             }
-            catch (...)
+            catch( ... )
             {
                 // OnKiFaceStart may generate an exception
                 // Before we continue and ultimately unload our module to retry we need
@@ -362,32 +362,25 @@ KIWAY::FACE_T KIWAY::KifaceType( FRAME_T aFrameType )
     case FRAME_SCH_SYMBOL_EDITOR:
     case FRAME_SCH_VIEWER:
     case FRAME_SYMBOL_CHOOSER:
-    case FRAME_SIMULATOR:
-        return FACE_SCH;
+    case FRAME_SIMULATOR: return FACE_SCH;
 
     case FRAME_PCB_EDITOR:
     case FRAME_FOOTPRINT_EDITOR:
     case FRAME_FOOTPRINT_VIEWER:
     case FRAME_FOOTPRINT_CHOOSER:
     case FRAME_FOOTPRINT_WIZARD:
-    case FRAME_PCB_DISPLAY3D:
-        return FACE_PCB;
+    case FRAME_PCB_DISPLAY3D: return FACE_PCB;
 
     case FRAME_CVPCB:
-    case FRAME_CVPCB_DISPLAY:
-        return FACE_CVPCB;
+    case FRAME_CVPCB_DISPLAY: return FACE_CVPCB;
 
-    case FRAME_GERBER:
-        return FACE_GERBVIEW;
+    case FRAME_GERBER: return FACE_GERBVIEW;
 
-    case FRAME_PL_EDITOR:
-        return FACE_PL_EDITOR;
+    case FRAME_PL_EDITOR: return FACE_PL_EDITOR;
 
-    case FRAME_CALC:
-        return FACE_PCB_CALCULATOR;
+    case FRAME_CALC: return FACE_PCB_CALCULATOR;
 
-    default:
-        return FACE_T( -1 );
+    default: return FACE_T( -1 );
     }
 }
 
@@ -445,14 +438,12 @@ KIWAY_PLAYER* KIWAY::Player( FRAME_T aFrameType, bool doCreate, wxTopLevelWindow
                 return nullptr;
             }
 
-            frame = (KIWAY_PLAYER*) kiface->CreateKiWindow(
-                                            aParent,    // Parent window of frame in modal mode,
-                                                        // NULL in non modal mode
-                                            aFrameType,
-                                            this,
-                                            m_ctl       // questionable need, these same flags
-                                                        // were passed to KIFACE::OnKifaceStart()
-                                            );
+            frame = (KIWAY_PLAYER*) kiface->CreateKiWindow( aParent, // Parent window of frame in modal mode,
+                                                                     // NULL in non modal mode
+                                                            aFrameType, this,
+                                                            m_ctl // questionable need, these same flags
+                                                                  // were passed to KIFACE::OnKifaceStart()
+            );
             if( frame )
                 m_playerFrameId[aFrameType].store( frame->GetId() );
 
@@ -496,7 +487,7 @@ bool KIWAY::PlayersClose( bool doForce )
 {
     bool ret = true;
 
-    for( unsigned i=0; i < KIWAY_PLAYER_COUNT;  ++i )
+    for( unsigned i = 0; i < KIWAY_PLAYER_COUNT; ++i )
         ret = ret && PlayerClose( FRAME_T( i ), doForce );
 
     return ret;
@@ -509,8 +500,8 @@ void KIWAY::PlayerDidClose( FRAME_T aFrameType )
 }
 
 
-void KIWAY::ExpressMail( FRAME_T aDestination, MAIL_T aCommand, std::string& aPayload,
-                         wxWindow* aSource, bool aFromOtherThread  )
+void KIWAY::ExpressMail( FRAME_T aDestination, MAIL_T aCommand, std::string& aPayload, wxWindow* aSource,
+                         bool aFromOtherThread )
 {
     std::unique_ptr<KIWAY_MAIL_EVENT> mail =
             std::make_unique<KIWAY_MAIL_EVENT>( aDestination, aCommand, aPayload, aSource );
@@ -546,7 +537,7 @@ void KIWAY::SetLanguage( int aLanguage )
     {
         wxString lang;
 
-        for( unsigned ii = 0;  LanguagesList[ii].m_KI_Lang_Identifier != 0; ii++ )
+        for( unsigned ii = 0; LanguagesList[ii].m_KI_Lang_Identifier != 0; ii++ )
         {
             if( aLanguage == LanguagesList[ii].m_KI_Lang_Identifier )
             {
@@ -559,9 +550,7 @@ void KIWAY::SetLanguage( int aLanguage )
             }
         }
 
-        DisplayErrorMessage( nullptr,
-                             wxString::Format( _( "Unable to switch language to %s" ), lang ),
-                             errMsg );
+        DisplayErrorMessage( nullptr, wxString::Format( _( "Unable to switch language to %s" ), lang ), errMsg );
         return;
     }
 
@@ -580,7 +569,7 @@ void KIWAY::SetLanguage( int aLanguage )
         // so a static_cast is used.
         EDA_BASE_FRAME* top = static_cast<EDA_BASE_FRAME*>( m_top );
 
-        if ( top )
+        if( top )
         {
             top->ShowChangedLanguage();
             wxCommandEvent e( EDA_LANG_CHANGED );
@@ -589,9 +578,9 @@ void KIWAY::SetLanguage( int aLanguage )
     }
 #endif
 
-    for( unsigned i=0;  i < KIWAY_PLAYER_COUNT;  ++i )
+    for( unsigned i = 0; i < KIWAY_PLAYER_COUNT; ++i )
     {
-        KIWAY_PLAYER* frame = GetPlayerFrame( ( FRAME_T )i );
+        KIWAY_PLAYER* frame = GetPlayerFrame( (FRAME_T) i );
 
         if( frame )
         {
@@ -629,9 +618,9 @@ void KIWAY::CommonSettingsChanged( int aFlags )
             pcb->PreloadLibraries( this );
     }
 
-    for( unsigned i=0;  i < KIWAY_PLAYER_COUNT;  ++i )
+    for( unsigned i = 0; i < KIWAY_PLAYER_COUNT; ++i )
     {
-        KIWAY_PLAYER* frame = GetPlayerFrame( ( FRAME_T )i );
+        KIWAY_PLAYER* frame = GetPlayerFrame( (FRAME_T) i );
 
         if( frame )
             frame->CommonSettingsChanged( aFlags );
@@ -652,9 +641,9 @@ void KIWAY::ClearFileHistory()
             top->ClearFileHistory();
     }
 
-    for( unsigned i=0;  i < KIWAY_PLAYER_COUNT;  ++i )
+    for( unsigned i = 0; i < KIWAY_PLAYER_COUNT; ++i )
     {
-        KIWAY_PLAYER* frame = GetPlayerFrame( ( FRAME_T )i );
+        KIWAY_PLAYER* frame = GetPlayerFrame( (FRAME_T) i );
 
         if( frame )
             frame->ClearFileHistory();
@@ -687,15 +676,15 @@ void KIWAY::ProjectChanged()
     // Cancel an in-progress load of libraries; handled through the schematic and PCB ifaces.
     // Use doLoad=false: only notify already-loaded kifaces, don't force-load absent ones
     // (e.g. eeschema kiface isn't available in standalone pcbnew).
-    if ( KIFACE* schface = KiFACE( KIWAY::FACE_SCH, false ) )
+    if( KIFACE* schface = KiFACE( KIWAY::FACE_SCH, false ) )
         schface->ProjectChanged();
 
-    if ( KIFACE* pcbface = KiFACE( KIWAY::FACE_PCB, false ) )
+    if( KIFACE* pcbface = KiFACE( KIWAY::FACE_PCB, false ) )
         pcbface->ProjectChanged();
 
-    for( unsigned i=0;  i < KIWAY_PLAYER_COUNT;  ++i )
+    for( unsigned i = 0; i < KIWAY_PLAYER_COUNT; ++i )
     {
-        KIWAY_PLAYER* frame = GetPlayerFrame( ( FRAME_T )i );
+        KIWAY_PLAYER* frame = GetPlayerFrame( (FRAME_T) i );
 
         if( frame )
             frame->ProjectChanged();
@@ -790,8 +779,8 @@ bool KIWAY::ProcessJobConfigDialog( KIWAY::FACE_T aFace, JOB* aJob, wxWindow* aW
 }
 
 
-bool KIWAY::ProcessApiOpenDocument( KIWAY::FACE_T aFace, const KIFACE::DOCUMENT_SPEC& aSpec,
-                                    KICAD_API_SERVER* aServer, wxString* aError )
+bool KIWAY::ProcessApiOpenDocument( KIWAY::FACE_T aFace, const KIFACE::DOCUMENT_SPEC& aSpec, KICAD_API_SERVER* aServer,
+                                    wxString* aError )
 {
     KIFACE* kiface = KiFACE( aFace );
 
@@ -807,8 +796,8 @@ bool KIWAY::ProcessApiOpenDocument( KIWAY::FACE_T aFace, const KIFACE::DOCUMENT_
 }
 
 
-bool KIWAY::ProcessApiCloseDocument( KIWAY::FACE_T aFace, const KIFACE::DOCUMENT_SPEC& aSpec,
-                                     KICAD_API_SERVER* aServer, wxString* aError )
+bool KIWAY::ProcessApiCloseDocument( KIWAY::FACE_T aFace, const KIFACE::DOCUMENT_SPEC& aSpec, KICAD_API_SERVER* aServer,
+                                     wxString* aError )
 {
     KIFACE* kiface = KiFACE( aFace );
 

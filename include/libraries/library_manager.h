@@ -249,8 +249,7 @@ public:
     std::vector<KI_ERROR> GetLibraryLoadErrors() const;
 
     /// Synchronously recreates the plugin for and reloads the given library
-    void ReloadLibraryEntry( const wxString& aNickname,
-                             LIBRARY_TABLE_SCOPE aScope = LIBRARY_TABLE_SCOPE::BOTH );
+    void ReloadLibraryEntry( const wxString& aNickname, LIBRARY_TABLE_SCOPE aScope = LIBRARY_TABLE_SCOPE::BOTH );
 
     /// Synchronously loads the named library to LOADED state. Returns the resulting status,
     /// or nullopt if the library is not found in any table.
@@ -272,8 +271,9 @@ public:
      * Shows the plugin's configuration dialog for a library table row.  On OK, the committed library
      * with the same nickname, type and URI in aScope is reloaded.
      */
-    virtual int ShowConfigurationDialog( const LIBRARY_TABLE_ROW& aRow [[maybe_unused]], LIBRARY_TABLE_SCOPE aScope [[maybe_unused]],
-                                         wxWindow* aParent [[maybe_unused]] )
+    virtual int ShowConfigurationDialog( const LIBRARY_TABLE_ROW& aRow [[maybe_unused]],
+                                         LIBRARY_TABLE_SCOPE      aScope [[maybe_unused]],
+                                         wxWindow*                aParent [[maybe_unused]] )
     {
         return wxID_CANCEL;
     }
@@ -332,9 +332,9 @@ protected:
     /// Stops the refresh threads of the plugins in @a aLibs that @a aRetiring selects, or of all
     /// of them when it is empty. Called before those entries change, since the threads read other
     /// entries through this adapter without holding its locks.
-    void stopRefreshThreads( std::map<wxString, LIB_DATA>& aLibs, std::shared_mutex& aMutex,
-                             const std::function<bool( const wxString& aNickname, const LIB_DATA& aLib )>&
-                                     aRetiring = {} );
+    void
+    stopRefreshThreads( std::map<wxString, LIB_DATA>& aLibs, std::shared_mutex& aMutex,
+                        const std::function<bool( const wxString& aNickname, const LIB_DATA& aLib )>& aRetiring = {} );
 
     /// Aborts any async load in progress; blocks until fully done aborting.
     /// A cancelled library is left INVALID and recorded for RestartAsyncLoad(), so a caller that cancels and keeps
@@ -446,7 +446,7 @@ public:
     explicit LIBRARY_MANAGER( const PROJECT* aProject = nullptr );
 
     const PROJECT& Project() const;
-    bool IsProjectScoped() const { return m_project != nullptr; }
+    bool           IsProjectScoped() const { return m_project != nullptr; }
 
     ~LIBRARY_MANAGER();
 
@@ -493,10 +493,7 @@ public:
 
     /// Held by LoadGlobalTables() from cancelling the loads until the new rows are in place, so a load started
     /// meanwhile cannot queue rows about to be freed. Recursive, so the reloading thread can restart its own loads.
-    std::unique_lock<std::recursive_mutex> LockGlobalTables() const
-    {
-        return std::unique_lock( m_globalTablesMutex );
-    }
+    std::unique_lock<std::recursive_mutex> LockGlobalTables() const { return std::unique_lock( m_globalTablesMutex ); }
 
     /// Counts the global table reloads that have started
     uint64_t GlobalTablesGeneration() const { return m_globalTablesGeneration.load(); }
@@ -531,8 +528,7 @@ public:
     /// as the process exits, just before the manager is destroyed.
     void LeakCachesAtExit();
 
-    void RegisterAdapter( LIBRARY_TABLE_TYPE aType,
-                          std::unique_ptr<LIBRARY_MANAGER_ADAPTER>&& aAdapter );
+    void RegisterAdapter( LIBRARY_TABLE_TYPE aType, std::unique_ptr<LIBRARY_MANAGER_ADAPTER>&& aAdapter );
 
     bool RemoveAdapter( LIBRARY_TABLE_TYPE aType, LIBRARY_MANAGER_ADAPTER* aAdapter );
 
@@ -546,8 +542,7 @@ public:
      * @return the given table if it exists (which should be the case unless a project table is
      *         requested and there is no valid project loaded)
      */
-    std::optional<LIBRARY_TABLE*> Table( LIBRARY_TABLE_TYPE aType,
-                                         LIBRARY_TABLE_SCOPE aScope );
+    std::optional<LIBRARY_TABLE*> Table( LIBRARY_TABLE_TYPE aType, LIBRARY_TABLE_SCOPE aScope );
 
     /**
      * Returns a flattened list of libraries of the given type.
@@ -558,9 +553,9 @@ public:
      *                        loaded for some reason (file not found, etc)
      * @return a list of library nicknames (the first part of a LIB_ID)
      */
-    std::vector<LIBRARY_TABLE_ROW*> Rows( LIBRARY_TABLE_TYPE aType,
+    std::vector<LIBRARY_TABLE_ROW*> Rows( LIBRARY_TABLE_TYPE  aType,
                                           LIBRARY_TABLE_SCOPE aScope = LIBRARY_TABLE_SCOPE::BOTH,
-                                          bool aIncludeInvalid = false ) const;
+                                          bool                aIncludeInvalid = false ) const;
 
     /**
      *
@@ -569,10 +564,10 @@ public:
      * @param aNickname is the library nickname to retrieve
      * @return the row, or a nullopt if it does not exist
      */
-    std::optional<LIBRARY_TABLE_ROW*> GetRow( LIBRARY_TABLE_TYPE aType, const wxString &aNickname,
+    std::optional<LIBRARY_TABLE_ROW*> GetRow( LIBRARY_TABLE_TYPE aType, const wxString& aNickname,
                                               LIBRARY_TABLE_SCOPE aScope = LIBRARY_TABLE_SCOPE::BOTH );
 
-    std::optional<LIBRARY_TABLE_ROW*> FindRowByURI( LIBRARY_TABLE_TYPE aType, const wxString &aUri,
+    std::optional<LIBRARY_TABLE_ROW*> FindRowByURI( LIBRARY_TABLE_TYPE aType, const wxString& aUri,
                                                     LIBRARY_TABLE_SCOPE aScope = LIBRARY_TABLE_SCOPE::BOTH ) const;
 
     /// Synchronously recreates the plugin for and reloads the given library
@@ -581,10 +576,9 @@ public:
 
     /// Synchronously loads the named library to LOADED state for the given type.
     /// Returns the resulting status, or nullopt if the library is not found.
-    std::optional<LIB_STATUS> LoadLibraryEntry( LIBRARY_TABLE_TYPE aType,
-                                                const wxString& aNickname );
+    std::optional<LIB_STATUS> LoadLibraryEntry( LIBRARY_TABLE_TYPE aType, const wxString& aNickname );
 
-    void LoadProjectTables( const wxString& aProjectPath,
+    void LoadProjectTables( const wxString&                           aProjectPath,
                             std::initializer_list<LIBRARY_TABLE_TYPE> aTablesToLoad = {} );
 
     /**
@@ -600,7 +594,7 @@ public:
                                         bool aSubstituted = false );
 
     static wxString GetFullURI( const LIBRARY_TABLE_ROW* aRow, bool aSubstituted = false,
-                               const PROJECT* aProject = nullptr );
+                                const PROJECT* aProject = nullptr );
 
     static wxString ExpandURI( const wxString& aShortURI, const PROJECT& aProject );
 
@@ -636,8 +630,7 @@ public:
      * @param aDisabled true to mark the library as disabled
      * @param aHidden true to mark the library as hidden
      */
-    void SetLibOverride( const wxString& aTablePath, const wxString& aNickname,
-                         bool aDisabled, bool aHidden );
+    void SetLibOverride( const wxString& aTablePath, const wxString& aNickname, bool aDisabled, bool aHidden );
 
     /// Removes any override for a library that no longer needs one
     void ClearLibOverride( const wxString& aTablePath, const wxString& aNickname );
@@ -666,7 +659,7 @@ private:
     std::vector<LIBRARY_TABLE_ROW*> listRows( LIBRARY_TABLE_TYPE aType, LIBRARY_TABLE_SCOPE aScope,
                                               bool aIncludeInvalid ) const;
 
-    const PROJECT* const m_project;
+    const PROJECT* const                                         m_project;
     std::map<LIBRARY_TABLE_TYPE, std::unique_ptr<LIBRARY_TABLE>> m_tables;
 
     /// Map of full URI to table object for tables that are referenced by global or project tables

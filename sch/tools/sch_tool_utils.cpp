@@ -108,8 +108,7 @@ wxString GetSchItemAsText( const SCH_ITEM& aItem )
         return s;
     }
 
-    default:
-        break;
+    default: break;
     }
 
     return wxEmptyString;
@@ -176,8 +175,7 @@ std::vector<SCH_ITEM*> FlattenGroups( const std::deque<EDA_ITEM*>& aItems )
 }
 
 
-bool IsUnannotatedUnitOccupied( const SCH_REFERENCE_LIST& aRefs, const wxString& aRef,
-                                const LIB_ID& aLibId, int aUnit )
+bool IsUnannotatedUnitOccupied( const SCH_REFERENCE_LIST& aRefs, const wxString& aRef, const LIB_ID& aLibId, int aUnit )
 {
     for( size_t i = 0; i < aRefs.GetCount(); ++i )
     {
@@ -212,8 +210,8 @@ std::set<int> GetUnplacedUnitsForSymbol( const SCH_SYMBOL& aSym )
     // they came from, so an unannotated AD8620 and an unannotated OPA1664 would otherwise be
     // collapsed into one logical part. Match library identity as a tie-breaker when the
     // reference is still unannotated.
-    const bool       refIsUnannotated = !symRefDes.IsEmpty() && symRefDes.Last() == '?';
-    const LIB_ID&    symLibId = aSym.GetLibId();
+    const bool    refIsUnannotated = !symRefDes.IsEmpty() && symRefDes.Last() == '?';
+    const LIB_ID& symLibId = aSym.GetLibId();
 
     // Get a list of all references in the schematic
     SCH_SHEET_LIST     hierarchy = schematic->Hierarchy();
@@ -240,8 +238,7 @@ std::set<int> GetUnplacedUnitsForSymbol( const SCH_SYMBOL& aSym )
 }
 
 
-std::optional<SCH_REFERENCE> FindSymbolByRefAndUnit( const SCHEMATIC& aSchematic,
-                                                     const wxString& aRef, int aUnit )
+std::optional<SCH_REFERENCE> FindSymbolByRefAndUnit( const SCHEMATIC& aSchematic, const wxString& aRef, int aUnit )
 {
     SCH_REFERENCE_LIST refs;
     aSchematic.Hierarchy().GetSymbols( refs, SYMBOL_FILTER_ALL );
@@ -562,11 +559,10 @@ void AutoPlaceSheetPins( SCH_SHEET* aSheet, const std::vector<SCH_HIERLABEL*>& a
             leftLabels.push_back( label );
     }
 
-    auto byText =
-            []( const SCH_HIERLABEL* a, const SCH_HIERLABEL* b )
-            {
-                return a->GetText() < b->GetText();
-            };
+    auto byText = []( const SCH_HIERLABEL* a, const SCH_HIERLABEL* b )
+    {
+        return a->GetText() < b->GetText();
+    };
 
     std::sort( leftLabels.begin(), leftLabels.end(), byText );
     std::sort( rightLabels.begin(), rightLabels.end(), byText );
@@ -579,26 +575,25 @@ void AutoPlaceSheetPins( SCH_SHEET* aSheet, const std::vector<SCH_HIERLABEL*>& a
     if( needBot > topY + aSheet->GetSize().y )
         aSheet->Resize( VECTOR2I( aSheet->GetSize().x, needBot - topY ) );
 
-    auto placeColumn =
-            [&]( const std::vector<SCH_HIERLABEL*>& aColumn, int aX, int aStartY, SHEET_SIDE aSide )
-            {
-                int y = KiROUND( (double) aStartY / grid ) * grid;
+    auto placeColumn = [&]( const std::vector<SCH_HIERLABEL*>& aColumn, int aX, int aStartY, SHEET_SIDE aSide )
+    {
+        int y = KiROUND( (double) aStartY / grid ) * grid;
 
-                for( SCH_HIERLABEL* label : aColumn )
-                {
-                    y += pitch;
+        for( SCH_HIERLABEL* label : aColumn )
+        {
+            y += pitch;
 
-                    SCH_SHEET_PIN* pin = new SCH_SHEET_PIN( aSheet );
-                    pin->SetTextSize( VECTOR2I( textSize, textSize ) );
-                    pin->SetPosition( VECTOR2I( aX, y ) );
-                    pin->ClearSelected();
-                    pin->SetText( label->GetText() );
-                    pin->SetShape( label->GetShape() );
-                    pin->SetSide( aSide );
-                    aSheet->AddPin( pin );
-                    pin->AutoplaceFields( aSheet->GetParentScreen(), AUTOPLACE_AUTO );
-                }
-            };
+            SCH_SHEET_PIN* pin = new SCH_SHEET_PIN( aSheet );
+            pin->SetTextSize( VECTOR2I( textSize, textSize ) );
+            pin->SetPosition( VECTOR2I( aX, y ) );
+            pin->ClearSelected();
+            pin->SetText( label->GetText() );
+            pin->SetShape( label->GetShape() );
+            pin->SetSide( aSide );
+            aSheet->AddPin( pin );
+            pin->AutoplaceFields( aSheet->GetParentScreen(), AUTOPLACE_AUTO );
+        }
+    };
 
     placeColumn( leftLabels, leftX, leftY, SHEET_SIDE::LEFT );
     placeColumn( rightLabels, rightX, rightY, SHEET_SIDE::RIGHT );

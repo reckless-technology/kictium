@@ -284,7 +284,7 @@ void PCB_SHAPE::CopyFrom( const BOARD_ITEM* aOther )
 }
 
 
-void PCB_SHAPE::Serialize( google::protobuf::Any &aContainer ) const
+void PCB_SHAPE::Serialize( google::protobuf::Any& aContainer ) const
 {
     using namespace kiapi::common;
     using namespace kiapi::board::types;
@@ -303,9 +303,9 @@ void PCB_SHAPE::Serialize( google::protobuf::Any &aContainer ) const
 
         switch( GetShape() )
         {
-        case SHAPE_T::RECTANGLE: options->set_is_number_box( true );                 break;
-        case SHAPE_T::SEGMENT:   options->set_is_thermal_spoke_template( true );     break;
-        default:                 wxFAIL_MSG( wxT( "Unexpected proxy shape type" ) ); break;
+        case SHAPE_T::RECTANGLE: options->set_is_number_box( true ); break;
+        case SHAPE_T::SEGMENT: options->set_is_thermal_spoke_template( true ); break;
+        default: wxFAIL_MSG( wxT( "Unexpected proxy shape type" ) ); break;
         }
     }
 
@@ -330,7 +330,7 @@ void PCB_SHAPE::Serialize( google::protobuf::Any &aContainer ) const
 }
 
 
-bool PCB_SHAPE::Deserialize( const google::protobuf::Any &aContainer )
+bool PCB_SHAPE::Deserialize( const google::protobuf::Any& aContainer )
 {
     using namespace kiapi::common;
     using namespace kiapi::board::types;
@@ -376,8 +376,7 @@ bool PCB_SHAPE::Deserialize( const google::protobuf::Any &aContainer )
 
             break;
 
-        case PadCustomShapeOptions::ROLE_NOT_SET:
-            break;
+        case PadCustomShapeOptions::ROLE_NOT_SET: break;
         }
     }
 
@@ -491,9 +490,7 @@ bool PCB_SHAPE::IsOnLayer( PCB_LAYER_ID aLayer ) const
         return true;
     }
 
-    if( m_hasSolderMask
-        && ( ( aLayer == F_Mask && m_layer == F_Cu )
-               || ( aLayer == B_Mask && m_layer == B_Cu ) ) )
+    if( m_hasSolderMask && ( ( aLayer == F_Mask && m_layer == F_Cu ) || ( aLayer == B_Mask && m_layer == B_Cu ) ) )
     {
         return true;
     }
@@ -555,9 +552,7 @@ std::vector<VECTOR2I> PCB_SHAPE::GetConnectionPoints() const
         break;
     }
 
-    case SHAPE_T::ARC:
-        ret.emplace_back( GetArcMid() );
-        KI_FALLTHROUGH;
+    case SHAPE_T::ARC: ret.emplace_back( GetArcMid() ); KI_FALLTHROUGH;
     case SHAPE_T::SEGMENT:
     case SHAPE_T::BEZIER:
         ret.emplace_back( GetStart() );
@@ -620,9 +615,7 @@ std::vector<VECTOR2I> PCB_SHAPE::GetConnectionPoints() const
         break;
     }
 
-    case SHAPE_T::UNDEFINED:
-        UNIMPLEMENTED_FOR( SHAPE_T_asString() );
-        break;
+    case SHAPE_T::UNDEFINED: UNIMPLEMENTED_FOR( SHAPE_T_asString() ); break;
     }
 
     return ret;
@@ -646,30 +639,27 @@ SHAPE_POLY_SET PCB_SHAPE::getHatchingKnockouts() const
     if( !GetBoard() )
         return knockouts;
 
-    PCB_LAYER_ID   layer = GetLayer();
-    BOX2I          bbox = GetBoundingBox();
-    int            maxError = ARC_LOW_DEF;
+    PCB_LAYER_ID layer = GetLayer();
+    BOX2I        bbox = GetBoundingBox();
+    int          maxError = ARC_LOW_DEF;
 
-    auto knockoutItem =
-            [&]( BOARD_ITEM* item )
-            {
-                int margin = GetHatchLineSpacing() / 2;
+    auto knockoutItem = [&]( BOARD_ITEM* item )
+    {
+        int margin = GetHatchLineSpacing() / 2;
 
-                if( item->Type() == PCB_TEXTBOX_T )
-                    margin = 0;
+        if( item->Type() == PCB_TEXTBOX_T )
+            margin = 0;
 
-                item->TransformShapeToPolygon( knockouts, layer, margin, maxError, ERROR_OUTSIDE );
-            };
+        item->TransformShapeToPolygon( knockouts, layer, margin, maxError, ERROR_OUTSIDE );
+    };
 
     for( BOARD_ITEM* item : GetBoard()->Drawings() )
     {
         if( item == this )
             continue;
 
-        if( item->Type() == PCB_FIELD_T
-                || item->Type() == PCB_TEXT_T
-                || item->Type() == PCB_TEXTBOX_T
-                || item->Type() == PCB_SHAPE_T )
+        if( item->Type() == PCB_FIELD_T || item->Type() == PCB_TEXT_T || item->Type() == PCB_TEXTBOX_T
+            || item->Type() == PCB_SHAPE_T )
         {
             if( item->GetLayer() == layer && item->GetBoundingBox().Intersects( bbox ) )
                 knockoutItem( item );
@@ -690,10 +680,9 @@ SHAPE_POLY_SET PCB_SHAPE::getHatchingKnockouts() const
         footprint->RunOnChildren(
                 [&]( BOARD_ITEM* item )
                 {
-                    if( ( item->Type() == PCB_FIELD_T || item->Type() == PCB_SHAPE_T )
-                            && item->GetLayer() == layer
-                            && !( item->Type() == PCB_FIELD_T && !static_cast<PCB_FIELD*>(item)->IsVisible() )
-                            && item->GetBoundingBox().Intersects( bbox ) )
+                    if( ( item->Type() == PCB_FIELD_T || item->Type() == PCB_SHAPE_T ) && item->GetLayer() == layer
+                        && !( item->Type() == PCB_FIELD_T && !static_cast<PCB_FIELD*>( item )->IsVisible() )
+                        && item->GetBoundingBox().Intersects( bbox ) )
                     {
                         knockoutItem( item );
                     }
@@ -762,7 +751,7 @@ const VECTOR2I PCB_SHAPE::GetFocusPosition() const
     case SHAPE_T::POLY:
         if( !IsAnyFill() )
         {
-            VECTOR2I pos = GetPolyShape().Outline(0).CPoint(0);
+            VECTOR2I pos = GetPolyShape().Outline( 0 ).CPoint( 0 );
             return VECTOR2I( pos.x, pos.y );
         }
         else
@@ -770,14 +759,11 @@ const VECTOR2I PCB_SHAPE::GetFocusPosition() const
             return GetCenter();
         }
 
-    case SHAPE_T::ARC:
-        return GetArcMid();
+    case SHAPE_T::ARC: return GetArcMid();
 
-    case SHAPE_T::BEZIER:
-        return GetStart();
+    case SHAPE_T::BEZIER: return GetStart();
 
-    default:
-        return GetCenter();
+    default: return GetCenter();
     }
 }
 
@@ -838,27 +824,23 @@ void PCB_SHAPE::Normalize()
     }
     else if( m_shape == SHAPE_T::POLY )
     {
-        auto horizontal =
-                []( const SEG& seg )
-                {
-                    return seg.A.y == seg.B.y;
-                };
+        auto horizontal = []( const SEG& seg )
+        {
+            return seg.A.y == seg.B.y;
+        };
 
-        auto vertical =
-                []( const SEG& seg )
-                {
-                    return seg.A.x == seg.B.x;
-                };
+        auto vertical = []( const SEG& seg )
+        {
+            return seg.A.x == seg.B.x;
+        };
 
         // Convert a poly back to a rectangle if appropriate
         if( GetPolyShape().OutlineCount() == 1 && GetPolyShape().Outline( 0 ).SegmentCount() == 4 )
         {
             SHAPE_LINE_CHAIN& outline = GetPolyShape().Outline( 0 );
 
-            if( horizontal( outline.Segment( 0 ) )
-                && vertical( outline.Segment( 1 ) )
-                && horizontal( outline.Segment( 2 ) )
-                && vertical( outline.Segment( 3 ) ) )
+            if( horizontal( outline.Segment( 0 ) ) && vertical( outline.Segment( 1 ) )
+                && horizontal( outline.Segment( 2 ) ) && vertical( outline.Segment( 3 ) ) )
             {
                 SetShape( SHAPE_T::RECTANGLE );
                 SetStart( VECTOR2I( std::min( outline.Segment( 0 ).A.x, outline.Segment( 0 ).B.x ),
@@ -866,10 +848,8 @@ void PCB_SHAPE::Normalize()
                 SetEnd( VECTOR2I( std::max( outline.Segment( 0 ).A.x, outline.Segment( 0 ).B.x ),
                                   std::max( outline.Segment( 1 ).A.y, outline.Segment( 1 ).B.y ) ) );
             }
-            else if( vertical( outline.Segment( 0 ) )
-                  && horizontal( outline.Segment( 1 ) )
-                  && vertical( outline.Segment( 2 ) )
-                  && horizontal( outline.Segment( 3 ) ) )
+            else if( vertical( outline.Segment( 0 ) ) && horizontal( outline.Segment( 1 ) )
+                     && vertical( outline.Segment( 2 ) ) && horizontal( outline.Segment( 3 ) ) )
             {
                 SetShape( SHAPE_T::RECTANGLE );
                 SetStart( VECTOR2I( std::min( outline.Segment( 1 ).A.x, outline.Segment( 1 ).B.x ),
@@ -935,14 +915,13 @@ void PCB_SHAPE::Flip( const VECTOR2I& aCentre, FLIP_DIRECTION aFlipDirection )
     {
         const VECTOR2I libCenter = xform.InverseApply( aCentre );
 
-        auto mirrorPt =
-                [&]( VECTOR2I& p )
-                {
-                    if( aFlipDirection == FLIP_DIRECTION::LEFT_RIGHT )
-                        p.x = 2 * libCenter.x - p.x;
-                    else
-                        p.y = 2 * libCenter.y - p.y;
-                };
+        auto mirrorPt = [&]( VECTOR2I& p )
+        {
+            if( aFlipDirection == FLIP_DIRECTION::LEFT_RIGHT )
+                p.x = 2 * libCenter.x - p.x;
+            else
+                p.y = 2 * libCenter.y - p.y;
+        };
 
         if( m_libShape == SHAPE_T::ARC )
         {
@@ -1037,7 +1016,8 @@ void PCB_SHAPE::SetCornerRadius( int aCornerRadius )
 }
 
 
-void PCB_SHAPE::OnFootprintRescaled( double aRatioX [[maybe_unused]], double aRatioY [[maybe_unused]], double aLinearFactor [[maybe_unused]], const VECTOR2I& aAnchor [[maybe_unused]],
+void PCB_SHAPE::OnFootprintRescaled( double aRatioX [[maybe_unused]], double aRatioY [[maybe_unused]],
+                                     double aLinearFactor [[maybe_unused]], const VECTOR2I& aAnchor [[maybe_unused]],
                                      const EDA_ANGLE& aParentRotate [[maybe_unused]] )
 {
     RebakeFromLib();
@@ -1110,8 +1090,8 @@ void PCB_SHAPE::rebakeFromTransform( const TRANSFORM_TRS& xform )
 
         if( nonUniform )
         {
-            int       majorRadius = std::abs( KiROUND( libRadius * xform.GetScaleX() ) );
-            int       minorRadius = std::abs( KiROUND( libRadius * xform.GetScaleY() ) );
+            int majorRadius = std::abs( KiROUND( libRadius * xform.GetScaleX() ) );
+            int minorRadius = std::abs( KiROUND( libRadius * xform.GetScaleY() ) );
 
             EDA_ANGLE rotation = -xform.GetRotate();
 
@@ -1145,8 +1125,8 @@ void PCB_SHAPE::rebakeFromTransform( const TRANSFORM_TRS& xform )
 
         if( nonUniform )
         {
-            int       majorRadius = std::abs( KiROUND( libRadius * xform.GetScaleX() ) );
-            int       minorRadius = std::abs( KiROUND( libRadius * xform.GetScaleY() ) );
+            int majorRadius = std::abs( KiROUND( libRadius * xform.GetScaleX() ) );
+            int minorRadius = std::abs( KiROUND( libRadius * xform.GetScaleY() ) );
 
             EDA_ANGLE rotation = -xform.GetRotate();
             EDA_ANGLE startAngle( VECTOR2D( m_libStart - libCenter ) );
@@ -1219,8 +1199,7 @@ void PCB_SHAPE::rebakeFromTransform( const TRANSFORM_TRS& xform )
             }
             else
             {
-                BOARD_ELLIPSE be = decomposeBoardEllipse( xform, m_libEllipseMajorRadius,
-                                                          m_libEllipseMinorRadius,
+                BOARD_ELLIPSE be = decomposeBoardEllipse( xform, m_libEllipseMajorRadius, m_libEllipseMinorRadius,
                                                           m_libEllipseRotation );
 
                 EDA_SHAPE::SetEllipseMajorRadius( KiROUND( be.major ) );
@@ -1275,8 +1254,7 @@ void PCB_SHAPE::rebakeFromTransform( const TRANSFORM_TRS& xform )
         const VECTOR2I c3 = xform.Apply( m_libEnd );
         const VECTOR2I c4 = xform.Apply( VECTOR2I( m_libStart.x, m_libEnd.y ) );
 
-        if( xform.GetRotate().IsCardinal()
-                && ( m_libCornerRadius == 0 || xform.IsUniformScale() ) )
+        if( xform.GetRotate().IsCardinal() && ( m_libCornerRadius == 0 || xform.IsUniformScale() ) )
         {
             m_shape = SHAPE_T::RECTANGLE;
             BOX2I bbox( c1, VECTOR2I( 0, 0 ) );
@@ -1300,8 +1278,8 @@ void PCB_SHAPE::rebakeFromTransform( const TRANSFORM_TRS& xform )
                 VECTOR2I       libCenter = ( m_libStart + m_libEnd ) / 2;
                 VECTOR2I       libSize( std::abs( m_libEnd.x - m_libStart.x ), std::abs( m_libEnd.y - m_libStart.y ) );
 
-                TransformRoundChamferedRectToPolygon( rounded, libCenter, libSize, ANGLE_0, m_libCornerRadius, 0.0,
-                                                      0, 0, getMaxError(), ERROR_INSIDE );
+                TransformRoundChamferedRectToPolygon( rounded, libCenter, libSize, ANGLE_0, m_libCornerRadius, 0.0, 0,
+                                                      0, getMaxError(), ERROR_INSIDE );
 
                 poly.NewOutline();
 
@@ -1735,13 +1713,14 @@ void PCB_SHAPE::GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame, std::vector<MSG_PANEL_I
 
     if( IsOnCopperLayer() )
     {
-        if( GetNetCode() > 0 )  // Only graphics connected to a net have a netcode > 0
+        if( GetNetCode() > 0 ) // Only graphics connected to a net have a netcode > 0
             aList.emplace_back( _( "Net" ), GetNetname() );
     }
 }
 
 
-wxString PCB_SHAPE::GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]], bool aFull [[maybe_unused]] ) const
+wxString PCB_SHAPE::GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]],
+                                        bool            aFull [[maybe_unused]] ) const
 {
     FOOTPRINT* parentFP = GetParentFootprint();
 
@@ -1753,34 +1732,24 @@ wxString PCB_SHAPE::GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_u
     {
         if( parentFP )
         {
-            return wxString::Format( _( "%s %s of %s on %s" ),
-                                     GetFriendlyName(),
-                                     GetNetnameMsg(),
-                                     parentFP->GetReference(),
-                                     GetLayerName() );
+            return wxString::Format( _( "%s %s of %s on %s" ), GetFriendlyName(), GetNetnameMsg(),
+                                     parentFP->GetReference(), GetLayerName() );
         }
         else
         {
-            return wxString::Format( _( "%s %s on %s" ),
-                                     GetFriendlyName(),
-                                     GetNetnameMsg(),
-                                     GetLayerName() );
+            return wxString::Format( _( "%s %s on %s" ), GetFriendlyName(), GetNetnameMsg(), GetLayerName() );
         }
     }
     else
     {
         if( parentFP )
         {
-            return wxString::Format( _( "%s of %s on %s" ),
-                                     GetFriendlyName(),
-                                     parentFP->GetReference(),
+            return wxString::Format( _( "%s of %s on %s" ), GetFriendlyName(), parentFP->GetReference(),
                                      GetLayerName() );
         }
         else
         {
-            return wxString::Format( _( "%s on %s" ),
-                                     GetFriendlyName(),
-                                     GetLayerName() );
+            return wxString::Format( _( "%s on %s" ), GetFriendlyName(), GetLayerName() );
         }
     }
 }
@@ -1911,8 +1880,7 @@ double PCB_SHAPE::GetCoverageArea( int aTextMargin ) const
     {
     case SHAPE_T::SEGMENT:
     case SHAPE_T::ARC:
-    case SHAPE_T::BEZIER:
-        return width * width;
+    case SHAPE_T::BEZIER: return width * width;
 
     case SHAPE_T::RECTANGLE:
     case SHAPE_T::CIRCLE:
@@ -1922,23 +1890,20 @@ double PCB_SHAPE::GetCoverageArea( int aTextMargin ) const
 
         KI_FALLTHROUGH;
 
-    default:
-        return BOARD_ITEM::GetCoverageArea( aTextMargin );
+    default: return BOARD_ITEM::GetCoverageArea( aTextMargin );
     }
 }
 
 
-void PCB_SHAPE::TransformShapeToPolygon( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aLayer [[maybe_unused]],
-                                         int aClearance, int aError, ERROR_LOC aErrorLoc,
-                                         bool ignoreLineWidth ) const
+void PCB_SHAPE::TransformShapeToPolygon( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aLayer [[maybe_unused]], int aClearance,
+                                         int aError, ERROR_LOC aErrorLoc, bool ignoreLineWidth ) const
 {
-    EDA_SHAPE::TransformShapeToPolygon( aBuffer, aClearance, aError, aErrorLoc, ignoreLineWidth,
-                                        false );
+    EDA_SHAPE::TransformShapeToPolygon( aBuffer, aClearance, aError, aErrorLoc, ignoreLineWidth, false );
 }
 
 
-void PCB_SHAPE::TransformShapeToPolySet( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aLayer [[maybe_unused]],
-                                         int aClearance, int aError, ERROR_LOC aErrorLoc,
+void PCB_SHAPE::TransformShapeToPolySet( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aLayer [[maybe_unused]], int aClearance,
+                                         int aError, ERROR_LOC aErrorLoc,
                                          KIGFX::RENDER_SETTINGS* aRenderSettings [[maybe_unused]] ) const
 {
     EDA_SHAPE::TransformShapeToPolygon( aBuffer, aClearance, aError, aErrorLoc, false, true );
@@ -2056,21 +2021,20 @@ static struct PCB_SHAPE_DESC
         PCB_LAYER_ID ( PCB_SHAPE::*shapeLayerGetter )() const = &PCB_SHAPE::GetLayer;
 
         propMgr.ReplaceProperty( TYPE_HASH( BOARD_CONNECTED_ITEM ), _HKI( "Layer" ),
-                    new PROPERTY_ENUM<PCB_SHAPE, PCB_LAYER_ID>( _HKI( "Layer" ),
-                                shapeLayerSetter, shapeLayerGetter ) )
+                                 new PROPERTY_ENUM<PCB_SHAPE, PCB_LAYER_ID>( _HKI( "Layer" ), shapeLayerSetter,
+                                                                             shapeLayerGetter ) )
                 .SetIsCopyable();
 
-        auto isPolygonOrEllipse =
-                []( INSPECTABLE* aItem ) -> bool
-                {
-                    if( PCB_SHAPE* shape = dynamic_cast<PCB_SHAPE*>( aItem ) )
-                    {
-                        const SHAPE_T t = shape->GetShape();
-                        return t == SHAPE_T::POLY || t == SHAPE_T::ELLIPSE || t == SHAPE_T::ELLIPSE_ARC;
-                    }
+        auto isPolygonOrEllipse = []( INSPECTABLE* aItem ) -> bool
+        {
+            if( PCB_SHAPE* shape = dynamic_cast<PCB_SHAPE*>( aItem ) )
+            {
+                const SHAPE_T t = shape->GetShape();
+                return t == SHAPE_T::POLY || t == SHAPE_T::ELLIPSE || t == SHAPE_T::ELLIPSE_ARC;
+            }
 
-                    return false;
-                };
+            return false;
+        };
 
         propMgr.OverrideAvailability( TYPE_HASH( PCB_SHAPE ), TYPE_HASH( BOARD_ITEM ), _HKI( "Position X" ),
                                       isPolygonOrEllipse );
@@ -2080,146 +2044,135 @@ static struct PCB_SHAPE_DESC
         propMgr.Mask( TYPE_HASH( PCB_SHAPE ), TYPE_HASH( EDA_SHAPE ), _HKI( "Line Color" ) );
         propMgr.Mask( TYPE_HASH( PCB_SHAPE ), TYPE_HASH( EDA_SHAPE ), _HKI( "Fill Color" ) );
 
-        auto isNotBezierOrEllipseArc =
-                []( INSPECTABLE* aItem ) -> bool
-                {
-                    if( PCB_SHAPE* shape = dynamic_cast<PCB_SHAPE*>( aItem ) )
-                    {
-                        const SHAPE_T t = shape->GetShape();
-                        return t != SHAPE_T::BEZIER && t != SHAPE_T::ELLIPSE_ARC;
-                    }
+        auto isNotBezierOrEllipseArc = []( INSPECTABLE* aItem ) -> bool
+        {
+            if( PCB_SHAPE* shape = dynamic_cast<PCB_SHAPE*>( aItem ) )
+            {
+                const SHAPE_T t = shape->GetShape();
+                return t != SHAPE_T::BEZIER && t != SHAPE_T::ELLIPSE_ARC;
+            }
 
-                    return true;
-                };
+            return true;
+        };
 
         propMgr.OverrideAvailability( TYPE_HASH( PCB_SHAPE ), TYPE_HASH( EDA_SHAPE ), _HKI( "Fill" ),
                                       isNotBezierOrEllipseArc );
 
-        auto isCircle =
-                []( INSPECTABLE* aItem ) -> bool
-                {
-                    if( PCB_SHAPE* shape = dynamic_cast<PCB_SHAPE*>( aItem ) )
-                        return shape->GetShape() == SHAPE_T::CIRCLE;
+        auto isCircle = []( INSPECTABLE* aItem ) -> bool
+        {
+            if( PCB_SHAPE* shape = dynamic_cast<PCB_SHAPE*>( aItem ) )
+                return shape->GetShape() == SHAPE_T::CIRCLE;
 
-                    return false;
-                };
+            return false;
+        };
 
-        auto isNotCircleOrEllipse =
-                []( INSPECTABLE* aItem ) -> bool
-                {
-                    if( PCB_SHAPE* shape = dynamic_cast<PCB_SHAPE*>( aItem ) )
-                    {
-                        const SHAPE_T t = shape->GetShape();
-                        return t != SHAPE_T::CIRCLE && t != SHAPE_T::ELLIPSE && t != SHAPE_T::ELLIPSE_ARC;
-                    }
+        auto isNotCircleOrEllipse = []( INSPECTABLE* aItem ) -> bool
+        {
+            if( PCB_SHAPE* shape = dynamic_cast<PCB_SHAPE*>( aItem ) )
+            {
+                const SHAPE_T t = shape->GetShape();
+                return t != SHAPE_T::CIRCLE && t != SHAPE_T::ELLIPSE && t != SHAPE_T::ELLIPSE_ARC;
+            }
 
-                    return true;
-                };
+            return true;
+        };
 
         propMgr.OverrideAvailability( TYPE_HASH( PCB_SHAPE ), TYPE_HASH( EDA_SHAPE ), _HKI( "Start X" ),
-                    isNotCircleOrEllipse );
+                                      isNotCircleOrEllipse );
         propMgr.OverrideAvailability( TYPE_HASH( PCB_SHAPE ), TYPE_HASH( EDA_SHAPE ), _HKI( "Start Y" ),
-                    isNotCircleOrEllipse );
+                                      isNotCircleOrEllipse );
         propMgr.OverrideAvailability( TYPE_HASH( PCB_SHAPE ), TYPE_HASH( EDA_SHAPE ), _HKI( "End X" ),
-                    isNotCircleOrEllipse );
+                                      isNotCircleOrEllipse );
         propMgr.OverrideAvailability( TYPE_HASH( PCB_SHAPE ), TYPE_HASH( EDA_SHAPE ), _HKI( "End Y" ),
-                    isNotCircleOrEllipse );
-        propMgr.OverrideAvailability( TYPE_HASH( PCB_SHAPE ), TYPE_HASH( EDA_SHAPE ), _HKI( "Center X" ),
-                    isCircle );
-        propMgr.OverrideAvailability( TYPE_HASH( PCB_SHAPE ), TYPE_HASH( EDA_SHAPE ), _HKI( "Center Y" ),
-                    isCircle );
-        propMgr.OverrideAvailability( TYPE_HASH( PCB_SHAPE ), TYPE_HASH( EDA_SHAPE ), _HKI( "Radius" ),
-                    isCircle );
+                                      isNotCircleOrEllipse );
+        propMgr.OverrideAvailability( TYPE_HASH( PCB_SHAPE ), TYPE_HASH( EDA_SHAPE ), _HKI( "Center X" ), isCircle );
+        propMgr.OverrideAvailability( TYPE_HASH( PCB_SHAPE ), TYPE_HASH( EDA_SHAPE ), _HKI( "Center Y" ), isCircle );
+        propMgr.OverrideAvailability( TYPE_HASH( PCB_SHAPE ), TYPE_HASH( EDA_SHAPE ), _HKI( "Radius" ), isCircle );
 
-        auto isCopper =
-                []( INSPECTABLE* aItem ) -> bool
-                {
-                    if( PCB_SHAPE* shape = dynamic_cast<PCB_SHAPE*>( aItem ) )
-                        return shape->IsOnCopperLayer();
+        auto isCopper = []( INSPECTABLE* aItem ) -> bool
+        {
+            if( PCB_SHAPE* shape = dynamic_cast<PCB_SHAPE*>( aItem ) )
+                return shape->IsOnCopperLayer();
 
-                    return false;
-                };
+            return false;
+        };
 
         propMgr.OverrideAvailability( TYPE_HASH( PCB_SHAPE ), TYPE_HASH( BOARD_CONNECTED_ITEM ), _HKI( "Net" ),
-                    isCopper );
+                                      isCopper );
 
-        auto isPadEditMode =
-                []( BOARD* aBoard ) -> bool
+        auto isPadEditMode = []( BOARD* aBoard ) -> bool
+        {
+            if( aBoard && aBoard->IsFootprintHolder() )
+            {
+                for( FOOTPRINT* fp : aBoard->Footprints() )
                 {
-                    if( aBoard && aBoard->IsFootprintHolder() )
+                    for( PAD* pad : fp->Pads() )
                     {
-                        for( FOOTPRINT* fp : aBoard->Footprints() )
-                        {
-                            for( PAD* pad : fp->Pads() )
-                            {
-                                if( pad->IsEntered() )
-                                    return true;
-                            }
-                        }
+                        if( pad->IsEntered() )
+                            return true;
                     }
+                }
+            }
 
-                    return false;
-                };
+            return false;
+        };
 
-        auto showNumberBoxProperty =
-                [&]( INSPECTABLE* aItem ) -> bool
-                {
-                    if( PCB_SHAPE* shape = dynamic_cast<PCB_SHAPE*>( aItem ) )
-                    {
-                        if( shape->GetShape() == SHAPE_T::RECTANGLE )
-                            return isPadEditMode( shape->GetBoard() );
-                    }
+        auto showNumberBoxProperty = [&]( INSPECTABLE* aItem ) -> bool
+        {
+            if( PCB_SHAPE* shape = dynamic_cast<PCB_SHAPE*>( aItem ) )
+            {
+                if( shape->GetShape() == SHAPE_T::RECTANGLE )
+                    return isPadEditMode( shape->GetBoard() );
+            }
 
-                    return false;
-                };
+            return false;
+        };
 
-        auto showSpokeTemplateProperty =
-                [&]( INSPECTABLE* aItem ) -> bool
-                {
-                    if( PCB_SHAPE* shape = dynamic_cast<PCB_SHAPE*>( aItem ) )
-                    {
-                        if( shape->GetShape() == SHAPE_T::SEGMENT )
-                            return isPadEditMode( shape->GetBoard() );
-                    }
+        auto showSpokeTemplateProperty = [&]( INSPECTABLE* aItem ) -> bool
+        {
+            if( PCB_SHAPE* shape = dynamic_cast<PCB_SHAPE*>( aItem ) )
+            {
+                if( shape->GetShape() == SHAPE_T::SEGMENT )
+                    return isPadEditMode( shape->GetBoard() );
+            }
 
-                    return false;
-                };
+            return false;
+        };
 
         const wxString groupPadPrimitives = _HKI( "Pad Primitives" );
 
-        propMgr.AddProperty( new PROPERTY<PCB_SHAPE, bool>( _HKI( "Number Box" ),
-                    &PCB_SHAPE::SetIsProxyItem, &PCB_SHAPE::IsProxyItem ),
-                    groupPadPrimitives )
+        propMgr.AddProperty( new PROPERTY<PCB_SHAPE, bool>( _HKI( "Number Box" ), &PCB_SHAPE::SetIsProxyItem,
+                                                            &PCB_SHAPE::IsProxyItem ),
+                             groupPadPrimitives )
                 .SetAvailableFunc( showNumberBoxProperty )
                 .SetIsHiddenFromRulesEditor();
 
         propMgr.AddProperty( new PROPERTY<PCB_SHAPE, bool>( _HKI( "Thermal Spoke Template" ),
-                     &PCB_SHAPE::SetIsProxyItem, &PCB_SHAPE::IsProxyItem ),
-                     groupPadPrimitives )
+                                                            &PCB_SHAPE::SetIsProxyItem, &PCB_SHAPE::IsProxyItem ),
+                             groupPadPrimitives )
                 .SetAvailableFunc( showSpokeTemplateProperty )
                 .SetIsHiddenFromRulesEditor();
 
         const wxString groupTechLayers = _HKI( "Technical Layers" );
 
-        auto isExternalCuLayer =
-                []( INSPECTABLE* aItem )
-                {
-                    if( auto shape = dynamic_cast<PCB_SHAPE*>( aItem ) )
-                        return IsExternalCopperLayer( shape->GetLayer() );
+        auto isExternalCuLayer = []( INSPECTABLE* aItem )
+        {
+            if( auto shape = dynamic_cast<PCB_SHAPE*>( aItem ) )
+                return IsExternalCopperLayer( shape->GetLayer() );
 
-                    return false;
-                };
+            return false;
+        };
 
-        propMgr.AddProperty( new PROPERTY<PCB_SHAPE, bool>( _HKI( "Soldermask" ),
-                    &PCB_SHAPE::SetHasSolderMask, &PCB_SHAPE::HasSolderMask ),
-                    groupTechLayers )
+        propMgr.AddProperty( new PROPERTY<PCB_SHAPE, bool>( _HKI( "Soldermask" ), &PCB_SHAPE::SetHasSolderMask,
+                                                            &PCB_SHAPE::HasSolderMask ),
+                             groupTechLayers )
                 .SetAvailableFunc( isExternalCuLayer )
                 .SetIsCopyable();
 
-        propMgr.AddProperty( new PROPERTY<PCB_SHAPE, std::optional<int>>( _HKI( "Soldermask Margin Override" ),
-                    &PCB_SHAPE::SetLocalSolderMaskMargin, &PCB_SHAPE::GetLocalSolderMaskMargin,
-                    PROPERTY_DISPLAY::PT_SIZE ),
-                    groupTechLayers )
+        propMgr.AddProperty( new PROPERTY<PCB_SHAPE, std::optional<int>>(
+                                     _HKI( "Soldermask Margin Override" ), &PCB_SHAPE::SetLocalSolderMaskMargin,
+                                     &PCB_SHAPE::GetLocalSolderMaskMargin, PROPERTY_DISPLAY::PT_SIZE ),
+                             groupTechLayers )
                 .SetAvailableFunc( isExternalCuLayer )
                 .SetIsCopyable();
     }

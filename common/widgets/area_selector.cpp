@@ -8,7 +8,10 @@
 class AREA_SELECTOR_POPUP : public FILTER_COMBOPOPUP
 {
 public:
-    AREA_SELECTOR_POPUP() : m_board( nullptr ) {}
+    AREA_SELECTOR_POPUP() :
+            m_board( nullptr )
+    {
+    }
 
     void SetBoard( BOARD* aBoard )
     {
@@ -37,9 +40,8 @@ private:
     BOARD* m_board;
 };
 
-AREA_SELECTOR::AREA_SELECTOR( wxWindow* parent, wxWindowID id, const wxPoint& pos,
-                              const wxSize& size, long style )
-        : FILTER_COMBOBOX( parent, id, pos, size, style|wxCB_READONLY )
+AREA_SELECTOR::AREA_SELECTOR( wxWindow* parent, wxWindowID id, const wxPoint& pos, const wxSize& size, long style ) :
+        FILTER_COMBOBOX( parent, id, pos, size, style | wxCB_READONLY )
 {
     m_popup = new AREA_SELECTOR_POPUP();
     setFilterPopup( m_popup );
@@ -59,4 +61,3 @@ wxString AREA_SELECTOR::GetSelectedArea()
 {
     return m_popup->GetStringValue();
 }
-

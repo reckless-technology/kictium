@@ -26,11 +26,11 @@
 class WX_BITMAP_COMBOBOX : public wxBitmapComboBox
 {
 public:
-    WX_BITMAP_COMBOBOX( wxWindow *parent, wxWindowID id = wxID_ANY, const wxString& value = wxEmptyString,
-                        const wxPoint& pos = wxDefaultPosition, const wxSize& size = wxDefaultSize,
-                        int n = 0, const wxString choices[] = NULL, long style = 0,
+    WX_BITMAP_COMBOBOX( wxWindow* parent, wxWindowID id = wxID_ANY, const wxString& value = wxEmptyString,
+                        const wxPoint& pos = wxDefaultPosition, const wxSize& size = wxDefaultSize, int n = 0,
+                        const wxString choices[] = NULL, long style = 0,
                         const wxValidator& validator = wxDefaultValidator,
-                        const wxString& name = wxASCII_STR( wxBitmapComboBoxNameStr ) );
+                        const wxString&    name = wxASCII_STR( wxBitmapComboBoxNameStr ) );
 
     wxSize DoGetBestSize() const override;
 

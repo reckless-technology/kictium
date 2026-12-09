@@ -26,8 +26,8 @@
 
 
 LIBRARY_EDITOR_CONTROL::LIBRARY_EDITOR_CONTROL() :
-    TOOL_INTERACTIVE( "common.LibraryEditorControl" ),
-    m_frame( nullptr )
+        TOOL_INTERACTIVE( "common.LibraryEditorControl" ),
+        m_frame( nullptr )
 {
 }
 
@@ -76,12 +76,12 @@ void LIBRARY_EDITOR_CONTROL::AddContextMenuItems( CONDITIONAL_MENU* aMenu )
         return checkPinnedStatus( false );
     };
 
-    aMenu->AddItem( ACTIONS::pinLibrary,        unpinnedLibSelectedCondition, 1 );
-    aMenu->AddItem( ACTIONS::unpinLibrary,      pinnedLibSelectedCondition, 1 );
+    aMenu->AddItem( ACTIONS::pinLibrary, unpinnedLibSelectedCondition, 1 );
+    aMenu->AddItem( ACTIONS::unpinLibrary, pinnedLibSelectedCondition, 1 );
     aMenu->AddSeparator( 1 );
 
     aMenu->AddSeparator( 400 );
-    aMenu->AddItem( ACTIONS::hideLibraryTree,   SELECTION_CONDITIONS::ShowAlways, 400 );
+    aMenu->AddItem( ACTIONS::hideLibraryTree, SELECTION_CONDITIONS::ShowAlways, 400 );
 }
 
 
@@ -114,9 +114,8 @@ void LIBRARY_EDITOR_CONTROL::changeSelectedPinStatus( const bool aPin )
                 {
                     if( aPin )
                         m_frame->Prj().PinLibrary( lib->m_LibId.GetLibNickname(),
-                                                   kifaceType == KIWAY::FACE_SCH
-                                                           ? PROJECT::LIB_TYPE_T::SYMBOL_LIB
-                                                           : PROJECT::LIB_TYPE_T::FOOTPRINT_LIB );
+                                                   kifaceType == KIWAY::FACE_SCH ? PROJECT::LIB_TYPE_T::SYMBOL_LIB
+                                                                                 : PROJECT::LIB_TYPE_T::FOOTPRINT_LIB );
                     else
                         m_frame->Prj().UnpinLibrary( lib->m_LibId.GetLibNickname(),
                                                      kifaceType == KIWAY::FACE_SCH
@@ -161,7 +160,7 @@ int LIBRARY_EDITOR_CONTROL::ToggleLibraryTree( const TOOL_EVENT& aEvent [[maybe_
 
 int LIBRARY_EDITOR_CONTROL::LibraryTreeSearch( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
-    if (!m_frame->IsLibraryTreeShown() )
+    if( !m_frame->IsLibraryTreeShown() )
         m_frame->ToggleLibraryTree();
 
     m_frame->FocusLibraryTreeInput();
@@ -176,13 +175,11 @@ public:
                    std::function<bool( const wxString& newName )> aValidator ) :
             wxTextEntryDialog( aParent, _( "New name:" ), aTitle, aName ),
             m_validator( std::move( aValidator ) )
-    { }
+    {
+    }
 
 protected:
-    bool TransferDataFromWindow() override
-    {
-        return m_validator( m_textctrl->GetValue().Trim( true ).Trim( false ) );
-    }
+    bool TransferDataFromWindow() override { return m_validator( m_textctrl->GetValue().Trim( true ).Trim( false ) ); }
 
 private:
     std::function<bool( const wxString& aNewName )> m_validator;
@@ -200,9 +197,9 @@ bool LIBRARY_EDITOR_CONTROL::RenameLibrary( const wxString& aTitle, const wxStri
 
 void LIBRARY_EDITOR_CONTROL::setTransitions()
 {
-    Go( &LIBRARY_EDITOR_CONTROL::PinLibrary,           ACTIONS::pinLibrary.MakeEvent() );
-    Go( &LIBRARY_EDITOR_CONTROL::UnpinLibrary,         ACTIONS::unpinLibrary.MakeEvent() );
-    Go( &LIBRARY_EDITOR_CONTROL::ToggleLibraryTree,    ACTIONS::showLibraryTree.MakeEvent() );
-    Go( &LIBRARY_EDITOR_CONTROL::ToggleLibraryTree,    ACTIONS::hideLibraryTree.MakeEvent() );
-    Go( &LIBRARY_EDITOR_CONTROL::LibraryTreeSearch,    ACTIONS::libraryTreeSearch.MakeEvent() );
+    Go( &LIBRARY_EDITOR_CONTROL::PinLibrary, ACTIONS::pinLibrary.MakeEvent() );
+    Go( &LIBRARY_EDITOR_CONTROL::UnpinLibrary, ACTIONS::unpinLibrary.MakeEvent() );
+    Go( &LIBRARY_EDITOR_CONTROL::ToggleLibraryTree, ACTIONS::showLibraryTree.MakeEvent() );
+    Go( &LIBRARY_EDITOR_CONTROL::ToggleLibraryTree, ACTIONS::hideLibraryTree.MakeEvent() );
+    Go( &LIBRARY_EDITOR_CONTROL::LibraryTreeSearch, ACTIONS::libraryTreeSearch.MakeEvent() );
 }

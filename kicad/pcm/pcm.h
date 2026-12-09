@@ -38,17 +38,9 @@
 
 
 /// Contains list of all valid directories that get extracted from a package archive
-const std::unordered_set<wxString> PCM_PACKAGE_DIRECTORIES( {
-        "plugins",
-        "footprints",
-        "3dmodels",
-        "symbols",
-        "resources",
-        "colors",
-        "templates",
-        "scripts",
-        "design_blocks"
-} );
+const std::unordered_set<wxString> PCM_PACKAGE_DIRECTORIES( { "plugins", "footprints", "3dmodels", "symbols",
+                                                              "resources", "colors", "templates", "scripts",
+                                                              "design_blocks" } );
 
 
 /// Package states
@@ -125,8 +117,7 @@ public:
      * @return true if successful
      * @return false if URL could not be downloaded or result could not be parsed
      */
-    bool FetchRepository( const wxString& aUrl, PCM_REPOSITORY& aRepository,
-                          PROGRESS_REPORTER* aReporter );
+    bool FetchRepository( const wxString& aUrl, PCM_REPOSITORY& aRepository, PROGRESS_REPORTER* aReporter );
 
     /**
      * @brief Validates json against a specific definition in the PCM schema
@@ -135,8 +126,7 @@ public:
      * @param aUri JSON URI of a definition to validate against, default is root
      * @throws std::invalid_argument on validation failure
      */
-    void ValidateJson( const nlohmann::json&     aJson,
-                       const nlohmann::json_uri& aUri = nlohmann::json_uri( "#" ) ) const;
+    void ValidateJson( const nlohmann::json& aJson, const nlohmann::json_uri& aUri = nlohmann::json_uri( "#" ) ) const;
 
     /**
      * @brief Validates json against a specific definition using the given validator
@@ -146,9 +136,8 @@ public:
      * @param aUri JSON URI of a definition to validate against
      * @throws std::invalid_argument on validation failure
      */
-    void ValidateJson( const nlohmann::json&          aJson,
-                       const JSON_SCHEMA_VALIDATOR&    aValidator,
-                       const nlohmann::json_uri&       aUri ) const;
+    void ValidateJson( const nlohmann::json& aJson, const JSON_SCHEMA_VALIDATOR& aValidator,
+                       const nlohmann::json_uri& aUri ) const;
 
     /**
      * @brief Verifies SHA256 hash of a binary stream
@@ -185,8 +174,7 @@ public:
      * @param aRepositoryId id of the source repository or empty estring if
      *                      installed from a local file
      */
-    void MarkInstalled( const PCM_PACKAGE& aPackage, const wxString& aVersion,
-                        const wxString& aRepositoryId );
+    void MarkInstalled( const PCM_PACKAGE& aPackage, const wxString& aVersion, const wxString& aRepositoryId );
 
     /**
      * @brief Mark package as uninstalled
@@ -274,7 +262,7 @@ public:
      * @return id of the publishing repository, empty string if there is no unambiguous one
      */
     static wxString ResolveRepositoryId( const wxString& aPackageId, const wxString& aRecordedName,
-                                         const STRING_TUPLE_LIST& aRepositoryList,
+                                         const STRING_TUPLE_LIST&                            aRepositoryList,
                                          const std::unordered_map<wxString, PCM_REPOSITORY>& aCache );
 
     /**
@@ -333,10 +321,8 @@ public:
      * @return true if download was successful
      * @return false if download failed or was too large
      */
-    bool DownloadToStream( const wxString& aUrl, std::ostream* aOutput,
-                           PROGRESS_REPORTER* aReporter,
-                           const size_t       aSizeLimit = DEFAULT_DOWNLOAD_MEM_LIMIT,
-                           const std::string& aAccept = "" );
+    bool DownloadToStream( const wxString& aUrl, std::ostream* aOutput, PROGRESS_REPORTER* aReporter,
+                           const size_t aSizeLimit = DEFAULT_DOWNLOAD_MEM_LIMIT, const std::string& aAccept = "" );
 
     /**
      * @brief Get the approximate measure of how much given package matches the search term
@@ -355,8 +341,7 @@ public:
      * @param aRepositoryId id of the repository
      * @return map of package id -> bitmap
      */
-    std::unordered_map<wxString, wxBitmap>
-    GetRepositoryPackageBitmaps( const wxString& aRepositoryId );
+    std::unordered_map<wxString, wxBitmap> GetRepositoryPackageBitmaps( const wxString& aRepositoryId );
 
     /**
      * @brief Get the icon bitmaps for installed packages
@@ -420,9 +405,8 @@ private:
      * @param aSchemaVersion
      * @return true if packages were successfully downloaded, verified and parsed
      */
-    bool fetchPackages( const wxString& aUrl, const std::optional<wxString>& aHash,
-                        std::vector<PCM_PACKAGE>& aPackages, PROGRESS_REPORTER* aReporter,
-                        int aSchemaVersion = 1 );
+    bool fetchPackages( const wxString& aUrl, const std::optional<wxString>& aHash, std::vector<PCM_PACKAGE>& aPackages,
+                        PROGRESS_REPORTER* aReporter, int aSchemaVersion = 1 );
 
     /**
      * @brief Find a configured repository by id
@@ -477,8 +461,8 @@ private:
     std::function<void( int )>                 m_availableUpdateCallback;
     std::thread                                m_updateThread;
 
-    std::shared_ptr<BACKGROUND_JOB>              m_updateBackgroundJob;
-    bool                                         m_apiEnablePromptNeeded;
+    std::shared_ptr<BACKGROUND_JOB> m_updateBackgroundJob;
+    bool                            m_apiEnablePromptNeeded;
 };
 
 #endif // PCM_H_

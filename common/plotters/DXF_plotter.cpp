@@ -60,258 +60,255 @@ static const struct
 {
     const char* name;
     int         index;
-} acad_dxf_color_names[]=
-{
-    { "BLACK",             250 },
-    { "RED",               14  },
-    { "YELLOW",            52  },
-    { "GREEN",             94  },
-    { "CYAN",              134 },
-    { "BLUE",              174 },
-    { "MAGENTA",           214 },
-    { "WHITE",             250 },
-    { "BROWN",             54  },
-    { "ORANGE",            32  },
-    { "LIGHTRED",          12  },
-    { "LIGHTYELLOW",       51  },
-    { "LIGHTGREEN",        92  },
-    { "LIGHTCYAN",         132 },
-    { "LIGHTBLUE",         172 },
-    { "LIGHTMAGENTA",      212 },
-    { "LIGHTORANGE",       30  },
-    { "LIGHTGRAY",         9   },
-    { "DARKRED",           16  },
-    { "DARKYELLOW",        41  },
-    { "DARKGREEN",         96  },
-    { "DARKCYAN",          136 },
-    { "DARKBLUE",          176 },
-    { "DARKMAGENTA",       216 },
-    { "DARKBROWN",         56  },
-    { "DARKORANGE",        34  },
-    { "DARKGRAY",          8   },
-    { "PURERED",           1   },
-    { "PUREYELLOW",        2   },
-    { "PUREGREEN",         3   },
-    { "PURECYAN",          4   },
-    { "PUREBLUE",          5   },
-    { "PUREMAGENTA",       6   },
-    { "PUREORANGE",        40  },
-    { "PUREGRAY",          57  },
-    { "REDONE",            11  },
-    { "REDTWO",            13  },
-    { "REDTHREE",          15  },
-    { "REDFOUR",           17  },
-    { "REDFIVE",           18  },
-    { "REDSIX",            19  },
-    { "ORANGEONE",         20  },
-    { "ORANGETWO",         21  },
-    { "ORANGETHREE",       22  },
-    { "ORANGEFOUR",        23  },
-    { "ORANGEFIVE",        24  },
-    { "REDSEVEN",          25  },
-    { "REDEIGHT",          26  },
-    { "ORANGESIX",         27  },
-    { "REDNINE",           28  },
-    { "ORANGESEVEN",       29  },
-    { "ORANGEEIGHT",       31  },
-    { "ORANGENINE",        33  },
-    { "ORANGETEN",         35  },
-    { "ORANGEELEVEN",      36  },
-    { "ORANGETWELVE",      37  },
-    { "ORANGETHIRTEEN",    38  },
-    { "ORANGEFOURTEEN",    39  },
-    { "YELLOWONE",         42  },
-    { "YELLOWTWO",         43  },
-    { "YELLOWTHREE",       44  },
-    { "YELLOWFOUR",        45  },
-    { "YELLOWFIVE",        46  },
-    { "YELLOWSIX",         47  },
-    { "YELLOWSEVEN",       48  },
-    { "YELLOWEIGHT",       49  },
-    { "YELLOWNINE",        53  },
-    { "YELLOWTEN",         55  },
-    { "YELLOWELEVEN",      58  },
-    { "YELLOWTWELVE",      59  },
-    { "YELLOWTHIRTEEN",    60  },
-    { "YELLOWFOURTEEN",    61  },
-    { "GREENONE",          62  },
-    { "GREENTWO",          63  },
-    { "GREENTHREE",        64  },
-    { "GREENFOUR",         65  },
-    { "GREENFIVE",         66  },
-    { "GREENSIX",          67  },
-    { "GREENSEVEN",        68  },
-    { "GREENEIGHT",        69  },
-    { "GREENNINE",         70  },
-    { "GREENTEN",          71  },
-    { "GREENELEVEN",       72  },
-    { "GREENTWELVE",       73  },
-    { "GREENTHIRTEEN",     74  },
-    { "GREENFOURTEEN",     75  },
-    { "GREENFIFTEEN",      76  },
-    { "GREENSIXTEEN",      77  },
-    { "GREENSEVENTEEN",    78  },
-    { "GREENEIGHTEEN",     79  },
-    { "GREENNINETEEN",     80  },
-    { "GREENTWENTY",       81  },
-    { "GREENTWENTYONE",    82  },
-    { "GREENTWENTYTWO",    83  },
-    { "GREENTWENTYTHREE",  84  },
-    { "GREENTWENTYFOUR",   85  },
-    { "GREENTWENTYFIVE",   86  },
-    { "GREENTWENTYSIX",    87  },
-    { "GREENTWENTYSEVEN",  88  },
-    { "GREENTWENTYEIGHT",  89  },
-    { "GREENTWENTYNINE",   90  },
-    { "GREENTHIRTY",       91  },
-    { "GREENTHIRTYONE",    93  },
-    { "GREENTHIRTYTWO",    95  },
-    { "GREENTHIRTYTHREE",  97  },
-    { "GREENTHIRTYFOUR",   98  },
-    { "GREENTHIRTYFIVE",   99  },
-    { "GREENTHIRTYSIX",    100 },
-    { "GREENTHIRTYSEVEN",  101 },
-    { "GREENTHIRTYEIGHT",  102 },
-    { "GREENTHIRTYNINE",   103 },
-    { "GREENFORTY",        104 },
-    { "GREENFORTYONE",     105 },
-    { "GREENFORTYTWO",     106 },
-    { "GREENFORTYTHREE",   107 },
-    { "GREENFORTYFOUR",    108 },
-    { "GREENFORTYFIVE",    109 },
-    { "GREENFORTYSIX",     110 },
-    { "GREENFORTYSEVEN",   111 },
-    { "GREENFORTYEIGHT",   112 },
-    { "GREENFORTYNINE",    113 },
-    { "GREENFIFTY",        114 },
-    { "GREENFIFTYONE",     115 },
-    { "GREENFIFTYTWO",     116 },
-    { "GREENFIFTYTHREE",   117 },
-    { "GREENFIFTYFOUR",    118 },
-    { "GREENFIFTYFIVE",    119 },
-    { "GREENFIFTYSIX",     120 },
-    { "GREENFIFTYSEVEN",   121 },
-    { "GREENFIFTYEIGHT",   122 },
-    { "GREENFIFTYNINE",    123 },
-    { "GREENSIXTY",        124 },
-    { "GREENSIXTYONE",     125 },
-    { "GREENSIXTYTWO",     126 },
-    { "GREENSIXTYTHREE",   127 },
-    { "GREENSIXTYFOUR",    128 },
-    { "GREENSIXTYFIVE",    129 },
-    { "CYANONE",           131 },
-    { "CYANTWO",           133 },
-    { "CYANTHREE",         135 },
-    { "CYANFOUR",          137 },
-    { "CYANFIVE",          138 },
-    { "CYANSIX",           139 },
-    { "CYANSEVEN",         140 },
-    { "BLUEONE",           141 },
-    { "BLUETWO",           142 },
-    { "BLUETHREE",         143 },
-    { "BLUEFOUR",          144 },
-    { "BLUEFIVE",          145 },
-    { "BLUESIX",           146 },
-    { "BLUESEVEN",         147 },
-    { "BLUEEIGHT",         148 },
-    { "BLUENINE",          149 },
-    { "BLUETEN",           150 },
-    { "BLUEELEVEN",        151 },
-    { "BLUETWELVE",        152 },
-    { "BLUETHIRTEEN",      153 },
-    { "BLUEFOURTEEN",      154 },
-    { "BLUEFIFTEEN",       155 },
-    { "BLUESIXTEEN",       156 },
-    { "BLUESEVENTEEN",     157 },
-    { "BLUEEIGHTEEN",      158 },
-    { "BLUENINETEEN",      159 },
-    { "BLUETWENTY",        160 },
-    { "BLUETWENTYONE",     161 },
-    { "BLUETWENTYTWO",     162 },
-    { "BLUETWENTYTHREE",   163 },
-    { "BLUETWENTYFOUR",    164 },
-    { "BLUETWENTYFIVE",    165 },
-    { "BLUETWENTYSIX",     166 },
-    { "BLUETWENTYSEVEN",   167 },
-    { "BLUETWENTYEIGHT",   168 },
-    { "BLUETWENTYNINE",    169 },
-    { "BLUETHIRTY",        170 },
-    { "BLUETHIRTYONE",     171 },
-    { "BLUETHIRTYTWO",     177 },
-    { "BLUETHIRTYETHREE",  178 },
-    { "BLUETHIRTYFOUR",    179 },
-    { "VIOLETONE",         180 },
-    { "VIOLETTWO",         181 },
-    { "VIOLETTHREE",       182 },
-    { "VIOLETFOUR",        183 },
-    { "VIOLETFIVE",        184 },
-    { "VIOLETSIX",         185 },
-    { "VIOLETSEVEN",       186 },
-    { "VIOLETEIGHT",       187 },
-    { "VIOLETNINE",        188 },
-    { "VIOLETTEN",         189 },
-    { "VIOLETELEVEN",      190 },
-    { "VIOLETTWELVE",      191 },
-    { "VIOLETTHIRTEEN",    192 },
-    { "VIOLETFOURTEEN",    193 },
-    { "VIOLETFIFTEEN",     194 },
-    { "VIOLETSIXTEEN",     195 },
-    { "VIOLETSEVENTEEN",   196 },
-    { "VIOLETEIGHTEEN",    197 },
-    { "VIOLETNINETEEN",    198 },
-    { "VIOLETTWENTY",      199 },
-    { "VIOLETTWENTYONE",   200 },
-    { "VIOLETTWENTYTWO",   201 },
-    { "VIOLETTWENTYTHREE", 202 },
-    { "VIOLETTWENTYFOUR",  203 },
-    { "VIOLETTWENTYFIVE",  204 },
-    { "VIOLETTWENTYSIX",   205 },
-    { "VIOLETTWENTYSEVEN", 206 },
-    { "VIOLETTWENTYEIGHT", 207 },
-    { "VIOLETTWENTYNINE",  208 },
-    { "VIOLETTHIRTY",      209 },
-    { "MAGENTAONE",        210 },
-    { "MAGENTATWO",        211 },
-    { "MAGENTATHREE",      213 },
-    { "MAGENTAFOUR",       215 },
-    { "MAGENTAFIVE",       217 },
-    { "MAGENTASIX",        218 },
-    { "MAGENTASEVEN",      219 },
-    { "MAGENTAEIGHT",      220 },
-    { "MAGENTANINE",       221 },
-    { "MAGENTATEN",        222 },
-    { "MAGENTAELEVEN",     223 },
-    { "MAGENTATWELVE",     224 },
-    { "MAGENTATHIRTEEN",   225 },
-    { "MAGENTAFOURTEEN",   226 },
-    { "REDTEN",            227 },
-    { "REDELEVEN",         228 },
-    { "VIOLETFIFTEEN",     229 },
-    { "REDTWELVE",         230 },
-    { "REDTHIRTEEN",       231 },
-    { "REDFOURTEEN",       232 },
-    { "REDFIFTEEN",        233 },
-    { "REDSIXTEEN",        234 },
-    { "REDSEVENTEEN",      235 },
-    { "REDEIGHTEEN",       236 },
-    { "REDNINETEEN",       237 },
-    { "REDTWENTY",         238 },
-    { "REDTWENTYONE",      239 },
-    { "REDTWENTYTWO",      240 },
-    { "REDTWENTYTHREE",    241 },
-    { "REDTWENTYFOUR",     242 },
-    { "REDTWENTYFIVE",     243 },
-    { "REDTWENTYSIX",      244 },
-    { "REDTWENTYSEVEN",    245 },
-    { "REDTWENTYEIGHT",    246 },
-    { "REDTWENTYNINE",     247 },
-    { "REDTHIRTY",         248 },
-    { "REDTHIRTYONE",      249 },
-    { "GRAYONE",           251 },
-    { "GRAYTWO",           252 },
-    { "GRAYTHREE",         253 },
-    { "GRAYFOUR",          254 }
-};
+} acad_dxf_color_names[] = { { "BLACK", 250 },
+                             { "RED", 14 },
+                             { "YELLOW", 52 },
+                             { "GREEN", 94 },
+                             { "CYAN", 134 },
+                             { "BLUE", 174 },
+                             { "MAGENTA", 214 },
+                             { "WHITE", 250 },
+                             { "BROWN", 54 },
+                             { "ORANGE", 32 },
+                             { "LIGHTRED", 12 },
+                             { "LIGHTYELLOW", 51 },
+                             { "LIGHTGREEN", 92 },
+                             { "LIGHTCYAN", 132 },
+                             { "LIGHTBLUE", 172 },
+                             { "LIGHTMAGENTA", 212 },
+                             { "LIGHTORANGE", 30 },
+                             { "LIGHTGRAY", 9 },
+                             { "DARKRED", 16 },
+                             { "DARKYELLOW", 41 },
+                             { "DARKGREEN", 96 },
+                             { "DARKCYAN", 136 },
+                             { "DARKBLUE", 176 },
+                             { "DARKMAGENTA", 216 },
+                             { "DARKBROWN", 56 },
+                             { "DARKORANGE", 34 },
+                             { "DARKGRAY", 8 },
+                             { "PURERED", 1 },
+                             { "PUREYELLOW", 2 },
+                             { "PUREGREEN", 3 },
+                             { "PURECYAN", 4 },
+                             { "PUREBLUE", 5 },
+                             { "PUREMAGENTA", 6 },
+                             { "PUREORANGE", 40 },
+                             { "PUREGRAY", 57 },
+                             { "REDONE", 11 },
+                             { "REDTWO", 13 },
+                             { "REDTHREE", 15 },
+                             { "REDFOUR", 17 },
+                             { "REDFIVE", 18 },
+                             { "REDSIX", 19 },
+                             { "ORANGEONE", 20 },
+                             { "ORANGETWO", 21 },
+                             { "ORANGETHREE", 22 },
+                             { "ORANGEFOUR", 23 },
+                             { "ORANGEFIVE", 24 },
+                             { "REDSEVEN", 25 },
+                             { "REDEIGHT", 26 },
+                             { "ORANGESIX", 27 },
+                             { "REDNINE", 28 },
+                             { "ORANGESEVEN", 29 },
+                             { "ORANGEEIGHT", 31 },
+                             { "ORANGENINE", 33 },
+                             { "ORANGETEN", 35 },
+                             { "ORANGEELEVEN", 36 },
+                             { "ORANGETWELVE", 37 },
+                             { "ORANGETHIRTEEN", 38 },
+                             { "ORANGEFOURTEEN", 39 },
+                             { "YELLOWONE", 42 },
+                             { "YELLOWTWO", 43 },
+                             { "YELLOWTHREE", 44 },
+                             { "YELLOWFOUR", 45 },
+                             { "YELLOWFIVE", 46 },
+                             { "YELLOWSIX", 47 },
+                             { "YELLOWSEVEN", 48 },
+                             { "YELLOWEIGHT", 49 },
+                             { "YELLOWNINE", 53 },
+                             { "YELLOWTEN", 55 },
+                             { "YELLOWELEVEN", 58 },
+                             { "YELLOWTWELVE", 59 },
+                             { "YELLOWTHIRTEEN", 60 },
+                             { "YELLOWFOURTEEN", 61 },
+                             { "GREENONE", 62 },
+                             { "GREENTWO", 63 },
+                             { "GREENTHREE", 64 },
+                             { "GREENFOUR", 65 },
+                             { "GREENFIVE", 66 },
+                             { "GREENSIX", 67 },
+                             { "GREENSEVEN", 68 },
+                             { "GREENEIGHT", 69 },
+                             { "GREENNINE", 70 },
+                             { "GREENTEN", 71 },
+                             { "GREENELEVEN", 72 },
+                             { "GREENTWELVE", 73 },
+                             { "GREENTHIRTEEN", 74 },
+                             { "GREENFOURTEEN", 75 },
+                             { "GREENFIFTEEN", 76 },
+                             { "GREENSIXTEEN", 77 },
+                             { "GREENSEVENTEEN", 78 },
+                             { "GREENEIGHTEEN", 79 },
+                             { "GREENNINETEEN", 80 },
+                             { "GREENTWENTY", 81 },
+                             { "GREENTWENTYONE", 82 },
+                             { "GREENTWENTYTWO", 83 },
+                             { "GREENTWENTYTHREE", 84 },
+                             { "GREENTWENTYFOUR", 85 },
+                             { "GREENTWENTYFIVE", 86 },
+                             { "GREENTWENTYSIX", 87 },
+                             { "GREENTWENTYSEVEN", 88 },
+                             { "GREENTWENTYEIGHT", 89 },
+                             { "GREENTWENTYNINE", 90 },
+                             { "GREENTHIRTY", 91 },
+                             { "GREENTHIRTYONE", 93 },
+                             { "GREENTHIRTYTWO", 95 },
+                             { "GREENTHIRTYTHREE", 97 },
+                             { "GREENTHIRTYFOUR", 98 },
+                             { "GREENTHIRTYFIVE", 99 },
+                             { "GREENTHIRTYSIX", 100 },
+                             { "GREENTHIRTYSEVEN", 101 },
+                             { "GREENTHIRTYEIGHT", 102 },
+                             { "GREENTHIRTYNINE", 103 },
+                             { "GREENFORTY", 104 },
+                             { "GREENFORTYONE", 105 },
+                             { "GREENFORTYTWO", 106 },
+                             { "GREENFORTYTHREE", 107 },
+                             { "GREENFORTYFOUR", 108 },
+                             { "GREENFORTYFIVE", 109 },
+                             { "GREENFORTYSIX", 110 },
+                             { "GREENFORTYSEVEN", 111 },
+                             { "GREENFORTYEIGHT", 112 },
+                             { "GREENFORTYNINE", 113 },
+                             { "GREENFIFTY", 114 },
+                             { "GREENFIFTYONE", 115 },
+                             { "GREENFIFTYTWO", 116 },
+                             { "GREENFIFTYTHREE", 117 },
+                             { "GREENFIFTYFOUR", 118 },
+                             { "GREENFIFTYFIVE", 119 },
+                             { "GREENFIFTYSIX", 120 },
+                             { "GREENFIFTYSEVEN", 121 },
+                             { "GREENFIFTYEIGHT", 122 },
+                             { "GREENFIFTYNINE", 123 },
+                             { "GREENSIXTY", 124 },
+                             { "GREENSIXTYONE", 125 },
+                             { "GREENSIXTYTWO", 126 },
+                             { "GREENSIXTYTHREE", 127 },
+                             { "GREENSIXTYFOUR", 128 },
+                             { "GREENSIXTYFIVE", 129 },
+                             { "CYANONE", 131 },
+                             { "CYANTWO", 133 },
+                             { "CYANTHREE", 135 },
+                             { "CYANFOUR", 137 },
+                             { "CYANFIVE", 138 },
+                             { "CYANSIX", 139 },
+                             { "CYANSEVEN", 140 },
+                             { "BLUEONE", 141 },
+                             { "BLUETWO", 142 },
+                             { "BLUETHREE", 143 },
+                             { "BLUEFOUR", 144 },
+                             { "BLUEFIVE", 145 },
+                             { "BLUESIX", 146 },
+                             { "BLUESEVEN", 147 },
+                             { "BLUEEIGHT", 148 },
+                             { "BLUENINE", 149 },
+                             { "BLUETEN", 150 },
+                             { "BLUEELEVEN", 151 },
+                             { "BLUETWELVE", 152 },
+                             { "BLUETHIRTEEN", 153 },
+                             { "BLUEFOURTEEN", 154 },
+                             { "BLUEFIFTEEN", 155 },
+                             { "BLUESIXTEEN", 156 },
+                             { "BLUESEVENTEEN", 157 },
+                             { "BLUEEIGHTEEN", 158 },
+                             { "BLUENINETEEN", 159 },
+                             { "BLUETWENTY", 160 },
+                             { "BLUETWENTYONE", 161 },
+                             { "BLUETWENTYTWO", 162 },
+                             { "BLUETWENTYTHREE", 163 },
+                             { "BLUETWENTYFOUR", 164 },
+                             { "BLUETWENTYFIVE", 165 },
+                             { "BLUETWENTYSIX", 166 },
+                             { "BLUETWENTYSEVEN", 167 },
+                             { "BLUETWENTYEIGHT", 168 },
+                             { "BLUETWENTYNINE", 169 },
+                             { "BLUETHIRTY", 170 },
+                             { "BLUETHIRTYONE", 171 },
+                             { "BLUETHIRTYTWO", 177 },
+                             { "BLUETHIRTYETHREE", 178 },
+                             { "BLUETHIRTYFOUR", 179 },
+                             { "VIOLETONE", 180 },
+                             { "VIOLETTWO", 181 },
+                             { "VIOLETTHREE", 182 },
+                             { "VIOLETFOUR", 183 },
+                             { "VIOLETFIVE", 184 },
+                             { "VIOLETSIX", 185 },
+                             { "VIOLETSEVEN", 186 },
+                             { "VIOLETEIGHT", 187 },
+                             { "VIOLETNINE", 188 },
+                             { "VIOLETTEN", 189 },
+                             { "VIOLETELEVEN", 190 },
+                             { "VIOLETTWELVE", 191 },
+                             { "VIOLETTHIRTEEN", 192 },
+                             { "VIOLETFOURTEEN", 193 },
+                             { "VIOLETFIFTEEN", 194 },
+                             { "VIOLETSIXTEEN", 195 },
+                             { "VIOLETSEVENTEEN", 196 },
+                             { "VIOLETEIGHTEEN", 197 },
+                             { "VIOLETNINETEEN", 198 },
+                             { "VIOLETTWENTY", 199 },
+                             { "VIOLETTWENTYONE", 200 },
+                             { "VIOLETTWENTYTWO", 201 },
+                             { "VIOLETTWENTYTHREE", 202 },
+                             { "VIOLETTWENTYFOUR", 203 },
+                             { "VIOLETTWENTYFIVE", 204 },
+                             { "VIOLETTWENTYSIX", 205 },
+                             { "VIOLETTWENTYSEVEN", 206 },
+                             { "VIOLETTWENTYEIGHT", 207 },
+                             { "VIOLETTWENTYNINE", 208 },
+                             { "VIOLETTHIRTY", 209 },
+                             { "MAGENTAONE", 210 },
+                             { "MAGENTATWO", 211 },
+                             { "MAGENTATHREE", 213 },
+                             { "MAGENTAFOUR", 215 },
+                             { "MAGENTAFIVE", 217 },
+                             { "MAGENTASIX", 218 },
+                             { "MAGENTASEVEN", 219 },
+                             { "MAGENTAEIGHT", 220 },
+                             { "MAGENTANINE", 221 },
+                             { "MAGENTATEN", 222 },
+                             { "MAGENTAELEVEN", 223 },
+                             { "MAGENTATWELVE", 224 },
+                             { "MAGENTATHIRTEEN", 225 },
+                             { "MAGENTAFOURTEEN", 226 },
+                             { "REDTEN", 227 },
+                             { "REDELEVEN", 228 },
+                             { "VIOLETFIFTEEN", 229 },
+                             { "REDTWELVE", 230 },
+                             { "REDTHIRTEEN", 231 },
+                             { "REDFOURTEEN", 232 },
+                             { "REDFIFTEEN", 233 },
+                             { "REDSIXTEEN", 234 },
+                             { "REDSEVENTEEN", 235 },
+                             { "REDEIGHTEEN", 236 },
+                             { "REDNINETEEN", 237 },
+                             { "REDTWENTY", 238 },
+                             { "REDTWENTYONE", 239 },
+                             { "REDTWENTYTWO", 240 },
+                             { "REDTWENTYTHREE", 241 },
+                             { "REDTWENTYFOUR", 242 },
+                             { "REDTWENTYFIVE", 243 },
+                             { "REDTWENTYSIX", 244 },
+                             { "REDTWENTYSEVEN", 245 },
+                             { "REDTWENTYEIGHT", 246 },
+                             { "REDTWENTYNINE", 247 },
+                             { "REDTHIRTY", 248 },
+                             { "REDTHIRTYONE", 249 },
+                             { "GRAYONE", 251 },
+                             { "GRAYTWO", 252 },
+                             { "GRAYTHREE", 253 },
+                             { "GRAYFOUR", 254 } };
 
 // Array of predefined DXF color values, each entry containing blue, green, red components and a corresponding
 // color number.
@@ -321,258 +318,1495 @@ static const struct
     int         green;
     int         red;
     DXF_COLOR_T colorNumber;
-} acad_dxf_color_values[] =
-{
-    { 0,    0,    0,    DXF_COLOR_T::BLACK              },
-    { 0,    0,    127,  DXF_COLOR_T::RED,               },
-    { 0,    165,  165,  DXF_COLOR_T::YELLOW,            },
-    { 0,    127,  0,    DXF_COLOR_T::GREEN,             },
-    { 127,  127,  0,    DXF_COLOR_T::CYAN,              },
-    { 127,  0,    0,    DXF_COLOR_T::BLUE,              },
-    { 127,  0,    127,  DXF_COLOR_T::MAGENTA,           },
-    { 255,  255,  255,  DXF_COLOR_T::WHITE,             },
-    { 0,    127,  127,  DXF_COLOR_T::BROWN,             },
-    { 0,    82,   165,  DXF_COLOR_T::ORANGE,            },
-    { 0,    0,    165,  DXF_COLOR_T::LIGHTRED,          },
-    { 127,  255,  255,  DXF_COLOR_T::LIGHTYELLOW,       },
-    { 0,    165,  0,    DXF_COLOR_T::LIGHTGREEN,        },
-    { 165,  165,  0,    DXF_COLOR_T::LIGHTCYAN,         },
-    { 165,  0,    0,    DXF_COLOR_T::LIGHTBLUE,         },
-    { 165,  0,    165,  DXF_COLOR_T::LIGHTMAGENTA,      },
-    { 0,    127,  255,  DXF_COLOR_T::LIGHTORANGE,       },
-    { 192,  192,  192,  DXF_COLOR_T::LIGHTGRAY,         },
-    { 0,    0,    76,   DXF_COLOR_T::DARKRED,           },
-    { 127,  223,  255,  DXF_COLOR_T::DARKYELLOW,        },
-    { 0,    76,   0,    DXF_COLOR_T::DARKGREEN,         },
-    { 76,   76,   0,    DXF_COLOR_T::DARKCYAN,          },
-    { 76,   0,    0,    DXF_COLOR_T::DARKBLUE,          },
-    { 76,   0,    76,   DXF_COLOR_T::DARKMAGENTA,       },
-    { 0,    76,   76,   DXF_COLOR_T::DARKBROWN,         },
-    { 0,    63,   127,  DXF_COLOR_T::DARKORANGE,        },
-    { 128,  128,  128,  DXF_COLOR_T::DARKGRAY,          },
-    { 0,    0,    255,  DXF_COLOR_T::PURERED,           },
-    { 0,    255,  255,  DXF_COLOR_T::PUREYELLOW,        },
-    { 0,    255,  0,    DXF_COLOR_T::PUREGREEN,         },
-    { 255,  255,  0,    DXF_COLOR_T::PURECYAN,          },
-    { 255,  0,    0,    DXF_COLOR_T::PUREBLUE,          },
-    { 255,  0,    255,  DXF_COLOR_T::PUREMAGENTA,       },
-    { 0,    191,  255,  DXF_COLOR_T::PUREORANGE,        },
-    { 38,   76,   76,   DXF_COLOR_T::PUREGRAY,          },
-    { 127,  127,  255,  DXF_COLOR_T::REDONE,            },
-    { 82,   82,   165,  DXF_COLOR_T::REDTWO,            },
-    { 63,   63,   127,  DXF_COLOR_T::REDTHREE,          },
-    { 38,   38,   76,   DXF_COLOR_T::REDFOUR,           },
-    { 0,    0,    38,   DXF_COLOR_T::REDFIVE,           },
-    { 19,   19,   38,   DXF_COLOR_T::REDSIX,            },
-    { 0,    63,   255,  DXF_COLOR_T::ORANGEONE,         },
-    { 127,  159,  255,  DXF_COLOR_T::ORANGETWO,         },
-    { 0,    41,   165,  DXF_COLOR_T::ORANGETHREE,       },
-    { 82,   103,  165,  DXF_COLOR_T::ORANGEFOUR,        },
-    { 0,    31,   127,  DXF_COLOR_T::ORANGEFIVE,        },
-    { 63,   79,   127,  DXF_COLOR_T::REDSEVEN,          },
-    { 0,    19,   76,   DXF_COLOR_T::REDEIGHT,          },
-    { 38,   47,   76,   DXF_COLOR_T::ORANGESIX,         },
-    { 0,    9,    38,   DXF_COLOR_T::REDNINE,           },
-    { 19,   23,   38,   DXF_COLOR_T::ORANGESEVEN,       },
-    { 127,  191,  255,  DXF_COLOR_T::ORANGEEIGHT,       },
-    { 82,   124,  165,  DXF_COLOR_T::ORANGENINE,        },
-    { 63,   95,   127,  DXF_COLOR_T::ORANGETEN,         },
-    { 0,    38,   76,   DXF_COLOR_T::ORANGEELEVEN,      },
-    { 38,   57,   76,   DXF_COLOR_T::ORANGETWELVE,      },
-    { 0,    19,   38,   DXF_COLOR_T::ORANGETHIRTEEN,    },
-    { 19,   28,   38,   DXF_COLOR_T::ORANGEFOURTEEN,    },
-    { 0,    124,  165,  DXF_COLOR_T::YELLOWONE,         },
-    { 82,   145,  165,  DXF_COLOR_T::YELLOWTWO,         },
-    { 0,    95,   127,  DXF_COLOR_T::YELLOWTHREE,       },
-    { 63,   111,  127,  DXF_COLOR_T::YELLOWFOUR,        },
-    { 0,    57,   76,   DXF_COLOR_T::YELLOWFIVE,        },
-    { 38,   66,   76,   DXF_COLOR_T::YELLOWSIX,         },
-    { 0,    28,   38,   DXF_COLOR_T::YELLOWSEVEN,       },
-    { 19,   33,   38,   DXF_COLOR_T::YELLOWEIGHT,       },
-    { 82,   165,  165,  DXF_COLOR_T::YELLOWNINE,        },
-    { 63,   127,  127,  DXF_COLOR_T::YELLOWTEN,         },
-    { 0,    38,   38,   DXF_COLOR_T::YELLOWELEVEN,      },
-    { 19,   38,   38,   DXF_COLOR_T::YELLOWTWELVE,      },
-    { 0,    255,  191,  DXF_COLOR_T::YELLOWTHIRTEEN,    },
-    { 127,  255,  223,  DXF_COLOR_T::YELLOWFOURTEEN,    },
-    { 0,    165,  124,  DXF_COLOR_T::GREENONE,          },
-    { 82,   165,  145,  DXF_COLOR_T::GREENTWO,          },
-    { 0,    127,  95,   DXF_COLOR_T::GREENTHREE,        },
-    { 63,   127,  111,  DXF_COLOR_T::GREENFOUR,         },
-    { 0,    76,   57,   DXF_COLOR_T::GREENFIVE,         },
-    { 38,   76,   66,   DXF_COLOR_T::GREENSIX,          },
-    { 0,    38,   28,   DXF_COLOR_T::GREENSEVEN,        },
-    { 19,   38,   33,   DXF_COLOR_T::GREENEIGHT,        },
-    { 0,    255,  127,  DXF_COLOR_T::GREENNINE,         },
-    { 127,  255,  191,  DXF_COLOR_T::GREENTEN,          },
-    { 0,    165,  82,   DXF_COLOR_T::GREENELEVEN,       },
-    { 82,   165,  124,  DXF_COLOR_T::GREENTWELVE,       },
-    { 0,    127,  63,   DXF_COLOR_T::GREENTHIRTEEN,     },
-    { 63,   127,  95,   DXF_COLOR_T::GREENFOURTEEN,     },
-    { 0,    76,   38,   DXF_COLOR_T::GREENFIFTEEN,      },
-    { 38,   76,   57,   DXF_COLOR_T::GREENSIXTEEN,      },
-    { 0,    38,   19,   DXF_COLOR_T::GREENSEVENTEEN,    },
-    { 19,   38,   28,   DXF_COLOR_T::GREENEIGHTEEN,     },
-    { 0,    255,  63,   DXF_COLOR_T::GREENNINETEEN,     },
-    { 127,  255,  159,  DXF_COLOR_T::GREENTWENTY,       },
-    { 0,    165,  41,   DXF_COLOR_T::GREENTWENTYONE,    },
-    { 82,   165,  103,  DXF_COLOR_T::GREENTWENTYTWO,    },
-    { 0,    127,  31,   DXF_COLOR_T::GREENTWENTYTHREE,  },
-    { 63,   127,  79,   DXF_COLOR_T::GREENTWENTYFOUR,   },
-    { 0,    76,   19,   DXF_COLOR_T::GREENTWENTYFIVE,   },
-    { 38,   76,   47,   DXF_COLOR_T::GREENTWENTYSIX,    },
-    { 0,    38,   9,    DXF_COLOR_T::GREENTWENTYSEVEN,  },
-    { 19,   38,   23,   DXF_COLOR_T::GREENTWENTYEIGHT,  },
-    { 0,    255,  0,    DXF_COLOR_T::GREENTWENTYNINE,   },
-    { 127,  255,  127,  DXF_COLOR_T::GREENTHIRTY,       },
-    { 82,   165,  82,   DXF_COLOR_T::GREENTHIRTYONE,    },
-    { 63,   127,  63,   DXF_COLOR_T::GREENTHIRTYTWO,    },
-    { 38,   76,   38,   DXF_COLOR_T::GREENTHIRTYTHREE,  },
-    { 0,    38,   0,    DXF_COLOR_T::GREENTHIRTYFOUR,   },
-    { 19,   38,   19,   DXF_COLOR_T::GREENTHIRTYFIVE,   },
-    { 63,   255,  0,    DXF_COLOR_T::GREENTHIRTYSIX,    },
-    { 159,  255,  127,  DXF_COLOR_T::GREENTHIRTYSEVEN,  },
-    { 41,   165,  0,    DXF_COLOR_T::GREENTHIRTYEIGHT,  },
-    { 103,  165,  82,   DXF_COLOR_T::GREENTHIRTYNINE,   },
-    { 31,   127,  0,    DXF_COLOR_T::GREENFORTY,        },
-    { 79,   127,  63,   DXF_COLOR_T::GREENFORTYONE,     },
-    { 19,   76,   0,    DXF_COLOR_T::GREENFORTYTWO,     },
-    { 47,   76,   38,   DXF_COLOR_T::GREENFORTYTHREE,   },
-    { 9,    38,   0,    DXF_COLOR_T::GREENFORTYFOUR,    },
-    { 23,   88,   19,   DXF_COLOR_T::GREENFORTYFIVE,    },
-    { 127,  255,  0,    DXF_COLOR_T::GREENFORTYSIX,     },
-    { 191,  255,  127,  DXF_COLOR_T::GREENFORTYSEVEN,   },
-    { 82,   165,  0,    DXF_COLOR_T::GREENFORTYEIGHT,   },
-    { 95,   127,  63,   DXF_COLOR_T::GREENFORTYNINE,    },
-    { 63,   127,  0,    DXF_COLOR_T::GREENFIFTY,        },
-    { 95,   127,  63,   DXF_COLOR_T::GREENFIFTYONE,     },
-    { 38,   76,   0,    DXF_COLOR_T::GREENFIFTYTWO,     },
-    { 57,   76,   38,   DXF_COLOR_T::GREENFIFTYTHREE,   },
-    { 19,   38,   0,    DXF_COLOR_T::GREENFIFTYFOUR,    },
-    { 28,   88,   19,   DXF_COLOR_T::GREENFIFTYFIVE,    },
-    { 191,  255,  0,    DXF_COLOR_T::GREENFIFTYSIX,     },
-    { 223,  255,  127,  DXF_COLOR_T::GREENFIFTYSEVEN,   },
-    { 124,  165,  0,    DXF_COLOR_T::GREENFIFTYEIGHT,   },
-    { 145,  165,  82,   DXF_COLOR_T::GREENFIFTYNINE,    },
-    { 95,   127,  0,    DXF_COLOR_T::GREENSIXTY,        },
-    { 111,  127,  63,   DXF_COLOR_T::GREENSIXTYONE,     },
-    { 57,   76,   0,    DXF_COLOR_T::GREENSIXTYTWO,     },
-    { 66,   76,   38,   DXF_COLOR_T::GREENSIXTYTHREE,   },
-    { 28,   38,   0,    DXF_COLOR_T::GREENSIXTYFOUR,    },
-    { 88,   88,   19,   DXF_COLOR_T::GREENSIXTYFIVE,    },
-    { 255,  255,  127,  DXF_COLOR_T::CYANONE,           },
-    { 165,  165,  82,   DXF_COLOR_T::CYANTWO,           },
-    { 127,  127,  63,   DXF_COLOR_T::CYANTHREE,         },
-    { 76,   76,   38,   DXF_COLOR_T::CYANFOUR,          },
-    { 38,   38,   0,    DXF_COLOR_T::CYANFIVE,          },
-    { 88,   88,   19,   DXF_COLOR_T::CYANSIX,           },
-    { 255,  191,  0,    DXF_COLOR_T::CYANSEVEN,         },
-    { 255,  223,  127,  DXF_COLOR_T::BLUEONE,           },
-    { 165,  124,  0,    DXF_COLOR_T::BLUETWO,           },
-    { 165,  145,  82,   DXF_COLOR_T::BLUETHREE,         },
-    { 127,  95,   0,    DXF_COLOR_T::BLUEFOUR,          },
-    { 127,  111,  63,   DXF_COLOR_T::BLUEFIVE,          },
-    { 76,   57,   0,    DXF_COLOR_T::BLUESIX,           },
-    { 126,  66,   38,   DXF_COLOR_T::BLUESEVEN,         },
-    { 38,   28,   0,    DXF_COLOR_T::BLUEEIGHT,         },
-    { 88,   88,   19,   DXF_COLOR_T::BLUENINE,          },
-    { 255,  127,  0,    DXF_COLOR_T::BLUETEN,           },
-    { 255,  191,  127,  DXF_COLOR_T::BLUEELEVEN,        },
-    { 165,  82,   0,    DXF_COLOR_T::BLUETWELVE,        },
-    { 165,  124,  82,   DXF_COLOR_T::BLUETHIRTEEN,      },
-    { 127,  63,   0,    DXF_COLOR_T::BLUEFOURTEEN,      },
-    { 127,  95,   63,   DXF_COLOR_T::BLUEFIFTEEN,       },
-    { 76,   38,   0,    DXF_COLOR_T::BLUESIXTEEN,       },
-    { 126,  57,   38,   DXF_COLOR_T::BLUESEVENTEEN,     },
-    { 38,   19,   0,    DXF_COLOR_T::BLUEEIGHTEEN,      },
-    { 88,   28,   19,   DXF_COLOR_T::BLUENINETEEN,      },
-    { 255,  63,   0,    DXF_COLOR_T::BLUETWENTY,        },
-    { 255,  159,  127,  DXF_COLOR_T::BLUETWENTYONE,     },
-    { 165,  41,   0,    DXF_COLOR_T::BLUETWENTYTWO,     },
-    { 165,  103,  82,   DXF_COLOR_T::BLUETWENTYTHREE,   },
-    { 127,  31,   0,    DXF_COLOR_T::BLUETWENTYFOUR,    },
-    { 127,  79,   63,   DXF_COLOR_T::BLUETWENTYFIVE,    },
-    { 76,   19,   0,    DXF_COLOR_T::BLUETWENTYSIX,     },
-    { 126,  47,   38,   DXF_COLOR_T::BLUETWENTYSEVEN,   },
-    { 38,   9,    0,    DXF_COLOR_T::BLUETWENTYEIGHT,   },
-    { 88,   23,   19,   DXF_COLOR_T::BLUETWENTYNINE,    },
-    { 255,  0,    0,    DXF_COLOR_T::BLUETHIRTY,        },
-    { 255,  127,  127,  DXF_COLOR_T::BLUETHIRTYONE,     },
-    { 126,  38,   38,   DXF_COLOR_T::BLUETHIRTYTWO,     },
-    { 38,   0,    0,    DXF_COLOR_T::BLUETHIRTYETHREE,  },
-    { 88,   19,   19,   DXF_COLOR_T::BLUETHIRTYFOUR,    },
-    { 255,  0,    63,   DXF_COLOR_T::VIOLETONE,         },
-    { 255,  127,  159,  DXF_COLOR_T::VIOLETTWO,         },
-    { 165,  0,    41,   DXF_COLOR_T::VIOLETTHREE,       },
-    { 165,  82,   103,  DXF_COLOR_T::VIOLETFOUR,        },
-    { 127,  0,    31,   DXF_COLOR_T::VIOLETFIVE,        },
-    { 127,  63,   79,   DXF_COLOR_T::VIOLETSIX,         },
-    { 76,   0,    19,   DXF_COLOR_T::VIOLETSEVEN,       },
-    { 126,  38,   47,   DXF_COLOR_T::VIOLETEIGHT,       },
-    { 38,   0,    9,    DXF_COLOR_T::VIOLETNINE,        },
-    { 88,   19,   23,   DXF_COLOR_T::VIOLETTEN,         },
-    { 255,  0,    127,  DXF_COLOR_T::VIOLETELEVEN,      },
-    { 255,  127,  191,  DXF_COLOR_T::VIOLETTWELVE,      },
-    { 165,  0,    82,   DXF_COLOR_T::VIOLETTHIRTEEN,    },
-    { 165,  82,   124,  DXF_COLOR_T::VIOLETFOURTEEN,    },
-    { 127,  0,    63,   DXF_COLOR_T::VIOLETFIFTEEN,     },
-    { 127,  63,   95,   DXF_COLOR_T::VIOLETSIXTEEN,     },
-    { 76,   0,    38,   DXF_COLOR_T::VIOLETSEVENTEEN,   },
-    { 126,  38,   57,   DXF_COLOR_T::VIOLETEIGHTEEN,    },
-    { 38,   0,    19,   DXF_COLOR_T::VIOLETNINETEEN,    },
-    { 88,   19,   28,   DXF_COLOR_T::VIOLETTWENTY,      },
-    { 255,  0,    191,  DXF_COLOR_T::VIOLETTWENTYONE,   },
-    { 255,  127,  223,  DXF_COLOR_T::VIOLETTWENTYTWO,   },
-    { 165,  0,    124,  DXF_COLOR_T::VIOLETTWENTYTHREE, },
-    { 165,  82,   145,  DXF_COLOR_T::VIOLETTWENTYFOUR,  },
-    { 127,  0,    95,   DXF_COLOR_T::VIOLETTWENTYFIVE,  },
-    { 127,  63,   111,  DXF_COLOR_T::VIOLETTWENTYSIX,   },
-    { 76,   0,    57,   DXF_COLOR_T::VIOLETTWENTYSEVEN, },
-    { 76,   38,   66,   DXF_COLOR_T::VIOLETTWENTYEIGHT, },
-    { 38,   0,    28,   DXF_COLOR_T::VIOLETTWENTYNINE,  },
-    { 88,   19,   88,   DXF_COLOR_T::VIOLETTHIRTY,      },
-    { 255,  0,    255,  DXF_COLOR_T::MAGENTAONE,        },
-    { 255,  127,  255,  DXF_COLOR_T::MAGENTATWO,        },
-    { 165,  82,   165,  DXF_COLOR_T::MAGENTATHREE,      },
-    { 127,  63,   127,  DXF_COLOR_T::MAGENTAFOUR,       },
-    { 76,   38,   76,   DXF_COLOR_T::MAGENTAFIVE,       },
-    { 38,   0,    38,   DXF_COLOR_T::MAGENTASIX,        },
-    { 88,   19,   88,   DXF_COLOR_T::MAGENTASEVEN,      },
-    { 191,  0,    255,  DXF_COLOR_T::MAGENTAEIGHT,      },
-    { 223,  127,  255,  DXF_COLOR_T::MAGENTANINE,       },
-    { 124,  0,    165,  DXF_COLOR_T::MAGENTATEN,        },
-    { 145,  82,   165,  DXF_COLOR_T::MAGENTAELEVEN,     },
-    { 95,   0,    127,  DXF_COLOR_T::MAGENTATWELVE,     },
-    { 111,  63,   127,  DXF_COLOR_T::MAGENTATHIRTEEN,   },
-    { 57,   0,    76,   DXF_COLOR_T::MAGENTAFOURTEEN,   },
-    { 66,   38,   76,   DXF_COLOR_T::REDTEN,            },
-    { 28,   0,    38,   DXF_COLOR_T::REDELEVEN,         },
-    { 88,   19,   88,   DXF_COLOR_T::VIOLETFIFTEEN,     },
-    { 127,  0,    255,  DXF_COLOR_T::REDTWELVE,         },
-    { 191,  127,  255,  DXF_COLOR_T::REDTHIRTEEN,       },
-    { 82,   0,    165,  DXF_COLOR_T::REDFOURTEEN,       },
-    { 124,  82,   165,  DXF_COLOR_T::REDFIFTEEN,        },
-    { 63,   0,    127,  DXF_COLOR_T::REDSIXTEEN,        },
-    { 95,   63,   127,  DXF_COLOR_T::REDSEVENTEEN,      },
-    { 38,   0,    76,   DXF_COLOR_T::REDEIGHTEEN,       },
-    { 57,   38,   76,   DXF_COLOR_T::REDNINETEEN,       },
-    { 19,   0,    38,   DXF_COLOR_T::REDTWENTY,         },
-    { 28,   19,   88,   DXF_COLOR_T::REDTWENTYONE,      },
-    { 63,   0,    255,  DXF_COLOR_T::REDTWENTYTWO,      },
-    { 159,  127,  255,  DXF_COLOR_T::REDTWENTYTHREE,    },
-    { 41,   0,    165,  DXF_COLOR_T::REDTWENTYFOUR,     },
-    { 103,  82,   165,  DXF_COLOR_T::REDTWENTYFIVE,     },
-    { 31,   0,    127,  DXF_COLOR_T::REDTWENTYSIX,      },
-    { 79,   63,   127,  DXF_COLOR_T::REDTWENTYSEVEN,    },
-    { 19,   0,    76,   DXF_COLOR_T::REDTWENTYEIGHT,    },
-    { 47,   38,   76,   DXF_COLOR_T::REDTWENTYNINE,     },
-    { 9,    0,    38,   DXF_COLOR_T::REDTHIRTY,         },
-    { 23,   19,   88,   DXF_COLOR_T::REDTHIRTYONE,      },
-    { 101,  101,  101,  DXF_COLOR_T::GRAYONE,           },
-    { 102,  102,  102,  DXF_COLOR_T::GRAYTWO,           },
-    { 153,  153,  153,  DXF_COLOR_T::GRAYTHREE,         },
-    { 204,  204,  204,  DXF_COLOR_T::GRAYFOUR,          }
-};
+} acad_dxf_color_values[] = { { 0, 0, 0, DXF_COLOR_T::BLACK },
+                              {
+                                      0,
+                                      0,
+                                      127,
+                                      DXF_COLOR_T::RED,
+                              },
+                              {
+                                      0,
+                                      165,
+                                      165,
+                                      DXF_COLOR_T::YELLOW,
+                              },
+                              {
+                                      0,
+                                      127,
+                                      0,
+                                      DXF_COLOR_T::GREEN,
+                              },
+                              {
+                                      127,
+                                      127,
+                                      0,
+                                      DXF_COLOR_T::CYAN,
+                              },
+                              {
+                                      127,
+                                      0,
+                                      0,
+                                      DXF_COLOR_T::BLUE,
+                              },
+                              {
+                                      127,
+                                      0,
+                                      127,
+                                      DXF_COLOR_T::MAGENTA,
+                              },
+                              {
+                                      255,
+                                      255,
+                                      255,
+                                      DXF_COLOR_T::WHITE,
+                              },
+                              {
+                                      0,
+                                      127,
+                                      127,
+                                      DXF_COLOR_T::BROWN,
+                              },
+                              {
+                                      0,
+                                      82,
+                                      165,
+                                      DXF_COLOR_T::ORANGE,
+                              },
+                              {
+                                      0,
+                                      0,
+                                      165,
+                                      DXF_COLOR_T::LIGHTRED,
+                              },
+                              {
+                                      127,
+                                      255,
+                                      255,
+                                      DXF_COLOR_T::LIGHTYELLOW,
+                              },
+                              {
+                                      0,
+                                      165,
+                                      0,
+                                      DXF_COLOR_T::LIGHTGREEN,
+                              },
+                              {
+                                      165,
+                                      165,
+                                      0,
+                                      DXF_COLOR_T::LIGHTCYAN,
+                              },
+                              {
+                                      165,
+                                      0,
+                                      0,
+                                      DXF_COLOR_T::LIGHTBLUE,
+                              },
+                              {
+                                      165,
+                                      0,
+                                      165,
+                                      DXF_COLOR_T::LIGHTMAGENTA,
+                              },
+                              {
+                                      0,
+                                      127,
+                                      255,
+                                      DXF_COLOR_T::LIGHTORANGE,
+                              },
+                              {
+                                      192,
+                                      192,
+                                      192,
+                                      DXF_COLOR_T::LIGHTGRAY,
+                              },
+                              {
+                                      0,
+                                      0,
+                                      76,
+                                      DXF_COLOR_T::DARKRED,
+                              },
+                              {
+                                      127,
+                                      223,
+                                      255,
+                                      DXF_COLOR_T::DARKYELLOW,
+                              },
+                              {
+                                      0,
+                                      76,
+                                      0,
+                                      DXF_COLOR_T::DARKGREEN,
+                              },
+                              {
+                                      76,
+                                      76,
+                                      0,
+                                      DXF_COLOR_T::DARKCYAN,
+                              },
+                              {
+                                      76,
+                                      0,
+                                      0,
+                                      DXF_COLOR_T::DARKBLUE,
+                              },
+                              {
+                                      76,
+                                      0,
+                                      76,
+                                      DXF_COLOR_T::DARKMAGENTA,
+                              },
+                              {
+                                      0,
+                                      76,
+                                      76,
+                                      DXF_COLOR_T::DARKBROWN,
+                              },
+                              {
+                                      0,
+                                      63,
+                                      127,
+                                      DXF_COLOR_T::DARKORANGE,
+                              },
+                              {
+                                      128,
+                                      128,
+                                      128,
+                                      DXF_COLOR_T::DARKGRAY,
+                              },
+                              {
+                                      0,
+                                      0,
+                                      255,
+                                      DXF_COLOR_T::PURERED,
+                              },
+                              {
+                                      0,
+                                      255,
+                                      255,
+                                      DXF_COLOR_T::PUREYELLOW,
+                              },
+                              {
+                                      0,
+                                      255,
+                                      0,
+                                      DXF_COLOR_T::PUREGREEN,
+                              },
+                              {
+                                      255,
+                                      255,
+                                      0,
+                                      DXF_COLOR_T::PURECYAN,
+                              },
+                              {
+                                      255,
+                                      0,
+                                      0,
+                                      DXF_COLOR_T::PUREBLUE,
+                              },
+                              {
+                                      255,
+                                      0,
+                                      255,
+                                      DXF_COLOR_T::PUREMAGENTA,
+                              },
+                              {
+                                      0,
+                                      191,
+                                      255,
+                                      DXF_COLOR_T::PUREORANGE,
+                              },
+                              {
+                                      38,
+                                      76,
+                                      76,
+                                      DXF_COLOR_T::PUREGRAY,
+                              },
+                              {
+                                      127,
+                                      127,
+                                      255,
+                                      DXF_COLOR_T::REDONE,
+                              },
+                              {
+                                      82,
+                                      82,
+                                      165,
+                                      DXF_COLOR_T::REDTWO,
+                              },
+                              {
+                                      63,
+                                      63,
+                                      127,
+                                      DXF_COLOR_T::REDTHREE,
+                              },
+                              {
+                                      38,
+                                      38,
+                                      76,
+                                      DXF_COLOR_T::REDFOUR,
+                              },
+                              {
+                                      0,
+                                      0,
+                                      38,
+                                      DXF_COLOR_T::REDFIVE,
+                              },
+                              {
+                                      19,
+                                      19,
+                                      38,
+                                      DXF_COLOR_T::REDSIX,
+                              },
+                              {
+                                      0,
+                                      63,
+                                      255,
+                                      DXF_COLOR_T::ORANGEONE,
+                              },
+                              {
+                                      127,
+                                      159,
+                                      255,
+                                      DXF_COLOR_T::ORANGETWO,
+                              },
+                              {
+                                      0,
+                                      41,
+                                      165,
+                                      DXF_COLOR_T::ORANGETHREE,
+                              },
+                              {
+                                      82,
+                                      103,
+                                      165,
+                                      DXF_COLOR_T::ORANGEFOUR,
+                              },
+                              {
+                                      0,
+                                      31,
+                                      127,
+                                      DXF_COLOR_T::ORANGEFIVE,
+                              },
+                              {
+                                      63,
+                                      79,
+                                      127,
+                                      DXF_COLOR_T::REDSEVEN,
+                              },
+                              {
+                                      0,
+                                      19,
+                                      76,
+                                      DXF_COLOR_T::REDEIGHT,
+                              },
+                              {
+                                      38,
+                                      47,
+                                      76,
+                                      DXF_COLOR_T::ORANGESIX,
+                              },
+                              {
+                                      0,
+                                      9,
+                                      38,
+                                      DXF_COLOR_T::REDNINE,
+                              },
+                              {
+                                      19,
+                                      23,
+                                      38,
+                                      DXF_COLOR_T::ORANGESEVEN,
+                              },
+                              {
+                                      127,
+                                      191,
+                                      255,
+                                      DXF_COLOR_T::ORANGEEIGHT,
+                              },
+                              {
+                                      82,
+                                      124,
+                                      165,
+                                      DXF_COLOR_T::ORANGENINE,
+                              },
+                              {
+                                      63,
+                                      95,
+                                      127,
+                                      DXF_COLOR_T::ORANGETEN,
+                              },
+                              {
+                                      0,
+                                      38,
+                                      76,
+                                      DXF_COLOR_T::ORANGEELEVEN,
+                              },
+                              {
+                                      38,
+                                      57,
+                                      76,
+                                      DXF_COLOR_T::ORANGETWELVE,
+                              },
+                              {
+                                      0,
+                                      19,
+                                      38,
+                                      DXF_COLOR_T::ORANGETHIRTEEN,
+                              },
+                              {
+                                      19,
+                                      28,
+                                      38,
+                                      DXF_COLOR_T::ORANGEFOURTEEN,
+                              },
+                              {
+                                      0,
+                                      124,
+                                      165,
+                                      DXF_COLOR_T::YELLOWONE,
+                              },
+                              {
+                                      82,
+                                      145,
+                                      165,
+                                      DXF_COLOR_T::YELLOWTWO,
+                              },
+                              {
+                                      0,
+                                      95,
+                                      127,
+                                      DXF_COLOR_T::YELLOWTHREE,
+                              },
+                              {
+                                      63,
+                                      111,
+                                      127,
+                                      DXF_COLOR_T::YELLOWFOUR,
+                              },
+                              {
+                                      0,
+                                      57,
+                                      76,
+                                      DXF_COLOR_T::YELLOWFIVE,
+                              },
+                              {
+                                      38,
+                                      66,
+                                      76,
+                                      DXF_COLOR_T::YELLOWSIX,
+                              },
+                              {
+                                      0,
+                                      28,
+                                      38,
+                                      DXF_COLOR_T::YELLOWSEVEN,
+                              },
+                              {
+                                      19,
+                                      33,
+                                      38,
+                                      DXF_COLOR_T::YELLOWEIGHT,
+                              },
+                              {
+                                      82,
+                                      165,
+                                      165,
+                                      DXF_COLOR_T::YELLOWNINE,
+                              },
+                              {
+                                      63,
+                                      127,
+                                      127,
+                                      DXF_COLOR_T::YELLOWTEN,
+                              },
+                              {
+                                      0,
+                                      38,
+                                      38,
+                                      DXF_COLOR_T::YELLOWELEVEN,
+                              },
+                              {
+                                      19,
+                                      38,
+                                      38,
+                                      DXF_COLOR_T::YELLOWTWELVE,
+                              },
+                              {
+                                      0,
+                                      255,
+                                      191,
+                                      DXF_COLOR_T::YELLOWTHIRTEEN,
+                              },
+                              {
+                                      127,
+                                      255,
+                                      223,
+                                      DXF_COLOR_T::YELLOWFOURTEEN,
+                              },
+                              {
+                                      0,
+                                      165,
+                                      124,
+                                      DXF_COLOR_T::GREENONE,
+                              },
+                              {
+                                      82,
+                                      165,
+                                      145,
+                                      DXF_COLOR_T::GREENTWO,
+                              },
+                              {
+                                      0,
+                                      127,
+                                      95,
+                                      DXF_COLOR_T::GREENTHREE,
+                              },
+                              {
+                                      63,
+                                      127,
+                                      111,
+                                      DXF_COLOR_T::GREENFOUR,
+                              },
+                              {
+                                      0,
+                                      76,
+                                      57,
+                                      DXF_COLOR_T::GREENFIVE,
+                              },
+                              {
+                                      38,
+                                      76,
+                                      66,
+                                      DXF_COLOR_T::GREENSIX,
+                              },
+                              {
+                                      0,
+                                      38,
+                                      28,
+                                      DXF_COLOR_T::GREENSEVEN,
+                              },
+                              {
+                                      19,
+                                      38,
+                                      33,
+                                      DXF_COLOR_T::GREENEIGHT,
+                              },
+                              {
+                                      0,
+                                      255,
+                                      127,
+                                      DXF_COLOR_T::GREENNINE,
+                              },
+                              {
+                                      127,
+                                      255,
+                                      191,
+                                      DXF_COLOR_T::GREENTEN,
+                              },
+                              {
+                                      0,
+                                      165,
+                                      82,
+                                      DXF_COLOR_T::GREENELEVEN,
+                              },
+                              {
+                                      82,
+                                      165,
+                                      124,
+                                      DXF_COLOR_T::GREENTWELVE,
+                              },
+                              {
+                                      0,
+                                      127,
+                                      63,
+                                      DXF_COLOR_T::GREENTHIRTEEN,
+                              },
+                              {
+                                      63,
+                                      127,
+                                      95,
+                                      DXF_COLOR_T::GREENFOURTEEN,
+                              },
+                              {
+                                      0,
+                                      76,
+                                      38,
+                                      DXF_COLOR_T::GREENFIFTEEN,
+                              },
+                              {
+                                      38,
+                                      76,
+                                      57,
+                                      DXF_COLOR_T::GREENSIXTEEN,
+                              },
+                              {
+                                      0,
+                                      38,
+                                      19,
+                                      DXF_COLOR_T::GREENSEVENTEEN,
+                              },
+                              {
+                                      19,
+                                      38,
+                                      28,
+                                      DXF_COLOR_T::GREENEIGHTEEN,
+                              },
+                              {
+                                      0,
+                                      255,
+                                      63,
+                                      DXF_COLOR_T::GREENNINETEEN,
+                              },
+                              {
+                                      127,
+                                      255,
+                                      159,
+                                      DXF_COLOR_T::GREENTWENTY,
+                              },
+                              {
+                                      0,
+                                      165,
+                                      41,
+                                      DXF_COLOR_T::GREENTWENTYONE,
+                              },
+                              {
+                                      82,
+                                      165,
+                                      103,
+                                      DXF_COLOR_T::GREENTWENTYTWO,
+                              },
+                              {
+                                      0,
+                                      127,
+                                      31,
+                                      DXF_COLOR_T::GREENTWENTYTHREE,
+                              },
+                              {
+                                      63,
+                                      127,
+                                      79,
+                                      DXF_COLOR_T::GREENTWENTYFOUR,
+                              },
+                              {
+                                      0,
+                                      76,
+                                      19,
+                                      DXF_COLOR_T::GREENTWENTYFIVE,
+                              },
+                              {
+                                      38,
+                                      76,
+                                      47,
+                                      DXF_COLOR_T::GREENTWENTYSIX,
+                              },
+                              {
+                                      0,
+                                      38,
+                                      9,
+                                      DXF_COLOR_T::GREENTWENTYSEVEN,
+                              },
+                              {
+                                      19,
+                                      38,
+                                      23,
+                                      DXF_COLOR_T::GREENTWENTYEIGHT,
+                              },
+                              {
+                                      0,
+                                      255,
+                                      0,
+                                      DXF_COLOR_T::GREENTWENTYNINE,
+                              },
+                              {
+                                      127,
+                                      255,
+                                      127,
+                                      DXF_COLOR_T::GREENTHIRTY,
+                              },
+                              {
+                                      82,
+                                      165,
+                                      82,
+                                      DXF_COLOR_T::GREENTHIRTYONE,
+                              },
+                              {
+                                      63,
+                                      127,
+                                      63,
+                                      DXF_COLOR_T::GREENTHIRTYTWO,
+                              },
+                              {
+                                      38,
+                                      76,
+                                      38,
+                                      DXF_COLOR_T::GREENTHIRTYTHREE,
+                              },
+                              {
+                                      0,
+                                      38,
+                                      0,
+                                      DXF_COLOR_T::GREENTHIRTYFOUR,
+                              },
+                              {
+                                      19,
+                                      38,
+                                      19,
+                                      DXF_COLOR_T::GREENTHIRTYFIVE,
+                              },
+                              {
+                                      63,
+                                      255,
+                                      0,
+                                      DXF_COLOR_T::GREENTHIRTYSIX,
+                              },
+                              {
+                                      159,
+                                      255,
+                                      127,
+                                      DXF_COLOR_T::GREENTHIRTYSEVEN,
+                              },
+                              {
+                                      41,
+                                      165,
+                                      0,
+                                      DXF_COLOR_T::GREENTHIRTYEIGHT,
+                              },
+                              {
+                                      103,
+                                      165,
+                                      82,
+                                      DXF_COLOR_T::GREENTHIRTYNINE,
+                              },
+                              {
+                                      31,
+                                      127,
+                                      0,
+                                      DXF_COLOR_T::GREENFORTY,
+                              },
+                              {
+                                      79,
+                                      127,
+                                      63,
+                                      DXF_COLOR_T::GREENFORTYONE,
+                              },
+                              {
+                                      19,
+                                      76,
+                                      0,
+                                      DXF_COLOR_T::GREENFORTYTWO,
+                              },
+                              {
+                                      47,
+                                      76,
+                                      38,
+                                      DXF_COLOR_T::GREENFORTYTHREE,
+                              },
+                              {
+                                      9,
+                                      38,
+                                      0,
+                                      DXF_COLOR_T::GREENFORTYFOUR,
+                              },
+                              {
+                                      23,
+                                      88,
+                                      19,
+                                      DXF_COLOR_T::GREENFORTYFIVE,
+                              },
+                              {
+                                      127,
+                                      255,
+                                      0,
+                                      DXF_COLOR_T::GREENFORTYSIX,
+                              },
+                              {
+                                      191,
+                                      255,
+                                      127,
+                                      DXF_COLOR_T::GREENFORTYSEVEN,
+                              },
+                              {
+                                      82,
+                                      165,
+                                      0,
+                                      DXF_COLOR_T::GREENFORTYEIGHT,
+                              },
+                              {
+                                      95,
+                                      127,
+                                      63,
+                                      DXF_COLOR_T::GREENFORTYNINE,
+                              },
+                              {
+                                      63,
+                                      127,
+                                      0,
+                                      DXF_COLOR_T::GREENFIFTY,
+                              },
+                              {
+                                      95,
+                                      127,
+                                      63,
+                                      DXF_COLOR_T::GREENFIFTYONE,
+                              },
+                              {
+                                      38,
+                                      76,
+                                      0,
+                                      DXF_COLOR_T::GREENFIFTYTWO,
+                              },
+                              {
+                                      57,
+                                      76,
+                                      38,
+                                      DXF_COLOR_T::GREENFIFTYTHREE,
+                              },
+                              {
+                                      19,
+                                      38,
+                                      0,
+                                      DXF_COLOR_T::GREENFIFTYFOUR,
+                              },
+                              {
+                                      28,
+                                      88,
+                                      19,
+                                      DXF_COLOR_T::GREENFIFTYFIVE,
+                              },
+                              {
+                                      191,
+                                      255,
+                                      0,
+                                      DXF_COLOR_T::GREENFIFTYSIX,
+                              },
+                              {
+                                      223,
+                                      255,
+                                      127,
+                                      DXF_COLOR_T::GREENFIFTYSEVEN,
+                              },
+                              {
+                                      124,
+                                      165,
+                                      0,
+                                      DXF_COLOR_T::GREENFIFTYEIGHT,
+                              },
+                              {
+                                      145,
+                                      165,
+                                      82,
+                                      DXF_COLOR_T::GREENFIFTYNINE,
+                              },
+                              {
+                                      95,
+                                      127,
+                                      0,
+                                      DXF_COLOR_T::GREENSIXTY,
+                              },
+                              {
+                                      111,
+                                      127,
+                                      63,
+                                      DXF_COLOR_T::GREENSIXTYONE,
+                              },
+                              {
+                                      57,
+                                      76,
+                                      0,
+                                      DXF_COLOR_T::GREENSIXTYTWO,
+                              },
+                              {
+                                      66,
+                                      76,
+                                      38,
+                                      DXF_COLOR_T::GREENSIXTYTHREE,
+                              },
+                              {
+                                      28,
+                                      38,
+                                      0,
+                                      DXF_COLOR_T::GREENSIXTYFOUR,
+                              },
+                              {
+                                      88,
+                                      88,
+                                      19,
+                                      DXF_COLOR_T::GREENSIXTYFIVE,
+                              },
+                              {
+                                      255,
+                                      255,
+                                      127,
+                                      DXF_COLOR_T::CYANONE,
+                              },
+                              {
+                                      165,
+                                      165,
+                                      82,
+                                      DXF_COLOR_T::CYANTWO,
+                              },
+                              {
+                                      127,
+                                      127,
+                                      63,
+                                      DXF_COLOR_T::CYANTHREE,
+                              },
+                              {
+                                      76,
+                                      76,
+                                      38,
+                                      DXF_COLOR_T::CYANFOUR,
+                              },
+                              {
+                                      38,
+                                      38,
+                                      0,
+                                      DXF_COLOR_T::CYANFIVE,
+                              },
+                              {
+                                      88,
+                                      88,
+                                      19,
+                                      DXF_COLOR_T::CYANSIX,
+                              },
+                              {
+                                      255,
+                                      191,
+                                      0,
+                                      DXF_COLOR_T::CYANSEVEN,
+                              },
+                              {
+                                      255,
+                                      223,
+                                      127,
+                                      DXF_COLOR_T::BLUEONE,
+                              },
+                              {
+                                      165,
+                                      124,
+                                      0,
+                                      DXF_COLOR_T::BLUETWO,
+                              },
+                              {
+                                      165,
+                                      145,
+                                      82,
+                                      DXF_COLOR_T::BLUETHREE,
+                              },
+                              {
+                                      127,
+                                      95,
+                                      0,
+                                      DXF_COLOR_T::BLUEFOUR,
+                              },
+                              {
+                                      127,
+                                      111,
+                                      63,
+                                      DXF_COLOR_T::BLUEFIVE,
+                              },
+                              {
+                                      76,
+                                      57,
+                                      0,
+                                      DXF_COLOR_T::BLUESIX,
+                              },
+                              {
+                                      126,
+                                      66,
+                                      38,
+                                      DXF_COLOR_T::BLUESEVEN,
+                              },
+                              {
+                                      38,
+                                      28,
+                                      0,
+                                      DXF_COLOR_T::BLUEEIGHT,
+                              },
+                              {
+                                      88,
+                                      88,
+                                      19,
+                                      DXF_COLOR_T::BLUENINE,
+                              },
+                              {
+                                      255,
+                                      127,
+                                      0,
+                                      DXF_COLOR_T::BLUETEN,
+                              },
+                              {
+                                      255,
+                                      191,
+                                      127,
+                                      DXF_COLOR_T::BLUEELEVEN,
+                              },
+                              {
+                                      165,
+                                      82,
+                                      0,
+                                      DXF_COLOR_T::BLUETWELVE,
+                              },
+                              {
+                                      165,
+                                      124,
+                                      82,
+                                      DXF_COLOR_T::BLUETHIRTEEN,
+                              },
+                              {
+                                      127,
+                                      63,
+                                      0,
+                                      DXF_COLOR_T::BLUEFOURTEEN,
+                              },
+                              {
+                                      127,
+                                      95,
+                                      63,
+                                      DXF_COLOR_T::BLUEFIFTEEN,
+                              },
+                              {
+                                      76,
+                                      38,
+                                      0,
+                                      DXF_COLOR_T::BLUESIXTEEN,
+                              },
+                              {
+                                      126,
+                                      57,
+                                      38,
+                                      DXF_COLOR_T::BLUESEVENTEEN,
+                              },
+                              {
+                                      38,
+                                      19,
+                                      0,
+                                      DXF_COLOR_T::BLUEEIGHTEEN,
+                              },
+                              {
+                                      88,
+                                      28,
+                                      19,
+                                      DXF_COLOR_T::BLUENINETEEN,
+                              },
+                              {
+                                      255,
+                                      63,
+                                      0,
+                                      DXF_COLOR_T::BLUETWENTY,
+                              },
+                              {
+                                      255,
+                                      159,
+                                      127,
+                                      DXF_COLOR_T::BLUETWENTYONE,
+                              },
+                              {
+                                      165,
+                                      41,
+                                      0,
+                                      DXF_COLOR_T::BLUETWENTYTWO,
+                              },
+                              {
+                                      165,
+                                      103,
+                                      82,
+                                      DXF_COLOR_T::BLUETWENTYTHREE,
+                              },
+                              {
+                                      127,
+                                      31,
+                                      0,
+                                      DXF_COLOR_T::BLUETWENTYFOUR,
+                              },
+                              {
+                                      127,
+                                      79,
+                                      63,
+                                      DXF_COLOR_T::BLUETWENTYFIVE,
+                              },
+                              {
+                                      76,
+                                      19,
+                                      0,
+                                      DXF_COLOR_T::BLUETWENTYSIX,
+                              },
+                              {
+                                      126,
+                                      47,
+                                      38,
+                                      DXF_COLOR_T::BLUETWENTYSEVEN,
+                              },
+                              {
+                                      38,
+                                      9,
+                                      0,
+                                      DXF_COLOR_T::BLUETWENTYEIGHT,
+                              },
+                              {
+                                      88,
+                                      23,
+                                      19,
+                                      DXF_COLOR_T::BLUETWENTYNINE,
+                              },
+                              {
+                                      255,
+                                      0,
+                                      0,
+                                      DXF_COLOR_T::BLUETHIRTY,
+                              },
+                              {
+                                      255,
+                                      127,
+                                      127,
+                                      DXF_COLOR_T::BLUETHIRTYONE,
+                              },
+                              {
+                                      126,
+                                      38,
+                                      38,
+                                      DXF_COLOR_T::BLUETHIRTYTWO,
+                              },
+                              {
+                                      38,
+                                      0,
+                                      0,
+                                      DXF_COLOR_T::BLUETHIRTYETHREE,
+                              },
+                              {
+                                      88,
+                                      19,
+                                      19,
+                                      DXF_COLOR_T::BLUETHIRTYFOUR,
+                              },
+                              {
+                                      255,
+                                      0,
+                                      63,
+                                      DXF_COLOR_T::VIOLETONE,
+                              },
+                              {
+                                      255,
+                                      127,
+                                      159,
+                                      DXF_COLOR_T::VIOLETTWO,
+                              },
+                              {
+                                      165,
+                                      0,
+                                      41,
+                                      DXF_COLOR_T::VIOLETTHREE,
+                              },
+                              {
+                                      165,
+                                      82,
+                                      103,
+                                      DXF_COLOR_T::VIOLETFOUR,
+                              },
+                              {
+                                      127,
+                                      0,
+                                      31,
+                                      DXF_COLOR_T::VIOLETFIVE,
+                              },
+                              {
+                                      127,
+                                      63,
+                                      79,
+                                      DXF_COLOR_T::VIOLETSIX,
+                              },
+                              {
+                                      76,
+                                      0,
+                                      19,
+                                      DXF_COLOR_T::VIOLETSEVEN,
+                              },
+                              {
+                                      126,
+                                      38,
+                                      47,
+                                      DXF_COLOR_T::VIOLETEIGHT,
+                              },
+                              {
+                                      38,
+                                      0,
+                                      9,
+                                      DXF_COLOR_T::VIOLETNINE,
+                              },
+                              {
+                                      88,
+                                      19,
+                                      23,
+                                      DXF_COLOR_T::VIOLETTEN,
+                              },
+                              {
+                                      255,
+                                      0,
+                                      127,
+                                      DXF_COLOR_T::VIOLETELEVEN,
+                              },
+                              {
+                                      255,
+                                      127,
+                                      191,
+                                      DXF_COLOR_T::VIOLETTWELVE,
+                              },
+                              {
+                                      165,
+                                      0,
+                                      82,
+                                      DXF_COLOR_T::VIOLETTHIRTEEN,
+                              },
+                              {
+                                      165,
+                                      82,
+                                      124,
+                                      DXF_COLOR_T::VIOLETFOURTEEN,
+                              },
+                              {
+                                      127,
+                                      0,
+                                      63,
+                                      DXF_COLOR_T::VIOLETFIFTEEN,
+                              },
+                              {
+                                      127,
+                                      63,
+                                      95,
+                                      DXF_COLOR_T::VIOLETSIXTEEN,
+                              },
+                              {
+                                      76,
+                                      0,
+                                      38,
+                                      DXF_COLOR_T::VIOLETSEVENTEEN,
+                              },
+                              {
+                                      126,
+                                      38,
+                                      57,
+                                      DXF_COLOR_T::VIOLETEIGHTEEN,
+                              },
+                              {
+                                      38,
+                                      0,
+                                      19,
+                                      DXF_COLOR_T::VIOLETNINETEEN,
+                              },
+                              {
+                                      88,
+                                      19,
+                                      28,
+                                      DXF_COLOR_T::VIOLETTWENTY,
+                              },
+                              {
+                                      255,
+                                      0,
+                                      191,
+                                      DXF_COLOR_T::VIOLETTWENTYONE,
+                              },
+                              {
+                                      255,
+                                      127,
+                                      223,
+                                      DXF_COLOR_T::VIOLETTWENTYTWO,
+                              },
+                              {
+                                      165,
+                                      0,
+                                      124,
+                                      DXF_COLOR_T::VIOLETTWENTYTHREE,
+                              },
+                              {
+                                      165,
+                                      82,
+                                      145,
+                                      DXF_COLOR_T::VIOLETTWENTYFOUR,
+                              },
+                              {
+                                      127,
+                                      0,
+                                      95,
+                                      DXF_COLOR_T::VIOLETTWENTYFIVE,
+                              },
+                              {
+                                      127,
+                                      63,
+                                      111,
+                                      DXF_COLOR_T::VIOLETTWENTYSIX,
+                              },
+                              {
+                                      76,
+                                      0,
+                                      57,
+                                      DXF_COLOR_T::VIOLETTWENTYSEVEN,
+                              },
+                              {
+                                      76,
+                                      38,
+                                      66,
+                                      DXF_COLOR_T::VIOLETTWENTYEIGHT,
+                              },
+                              {
+                                      38,
+                                      0,
+                                      28,
+                                      DXF_COLOR_T::VIOLETTWENTYNINE,
+                              },
+                              {
+                                      88,
+                                      19,
+                                      88,
+                                      DXF_COLOR_T::VIOLETTHIRTY,
+                              },
+                              {
+                                      255,
+                                      0,
+                                      255,
+                                      DXF_COLOR_T::MAGENTAONE,
+                              },
+                              {
+                                      255,
+                                      127,
+                                      255,
+                                      DXF_COLOR_T::MAGENTATWO,
+                              },
+                              {
+                                      165,
+                                      82,
+                                      165,
+                                      DXF_COLOR_T::MAGENTATHREE,
+                              },
+                              {
+                                      127,
+                                      63,
+                                      127,
+                                      DXF_COLOR_T::MAGENTAFOUR,
+                              },
+                              {
+                                      76,
+                                      38,
+                                      76,
+                                      DXF_COLOR_T::MAGENTAFIVE,
+                              },
+                              {
+                                      38,
+                                      0,
+                                      38,
+                                      DXF_COLOR_T::MAGENTASIX,
+                              },
+                              {
+                                      88,
+                                      19,
+                                      88,
+                                      DXF_COLOR_T::MAGENTASEVEN,
+                              },
+                              {
+                                      191,
+                                      0,
+                                      255,
+                                      DXF_COLOR_T::MAGENTAEIGHT,
+                              },
+                              {
+                                      223,
+                                      127,
+                                      255,
+                                      DXF_COLOR_T::MAGENTANINE,
+                              },
+                              {
+                                      124,
+                                      0,
+                                      165,
+                                      DXF_COLOR_T::MAGENTATEN,
+                              },
+                              {
+                                      145,
+                                      82,
+                                      165,
+                                      DXF_COLOR_T::MAGENTAELEVEN,
+                              },
+                              {
+                                      95,
+                                      0,
+                                      127,
+                                      DXF_COLOR_T::MAGENTATWELVE,
+                              },
+                              {
+                                      111,
+                                      63,
+                                      127,
+                                      DXF_COLOR_T::MAGENTATHIRTEEN,
+                              },
+                              {
+                                      57,
+                                      0,
+                                      76,
+                                      DXF_COLOR_T::MAGENTAFOURTEEN,
+                              },
+                              {
+                                      66,
+                                      38,
+                                      76,
+                                      DXF_COLOR_T::REDTEN,
+                              },
+                              {
+                                      28,
+                                      0,
+                                      38,
+                                      DXF_COLOR_T::REDELEVEN,
+                              },
+                              {
+                                      88,
+                                      19,
+                                      88,
+                                      DXF_COLOR_T::VIOLETFIFTEEN,
+                              },
+                              {
+                                      127,
+                                      0,
+                                      255,
+                                      DXF_COLOR_T::REDTWELVE,
+                              },
+                              {
+                                      191,
+                                      127,
+                                      255,
+                                      DXF_COLOR_T::REDTHIRTEEN,
+                              },
+                              {
+                                      82,
+                                      0,
+                                      165,
+                                      DXF_COLOR_T::REDFOURTEEN,
+                              },
+                              {
+                                      124,
+                                      82,
+                                      165,
+                                      DXF_COLOR_T::REDFIFTEEN,
+                              },
+                              {
+                                      63,
+                                      0,
+                                      127,
+                                      DXF_COLOR_T::REDSIXTEEN,
+                              },
+                              {
+                                      95,
+                                      63,
+                                      127,
+                                      DXF_COLOR_T::REDSEVENTEEN,
+                              },
+                              {
+                                      38,
+                                      0,
+                                      76,
+                                      DXF_COLOR_T::REDEIGHTEEN,
+                              },
+                              {
+                                      57,
+                                      38,
+                                      76,
+                                      DXF_COLOR_T::REDNINETEEN,
+                              },
+                              {
+                                      19,
+                                      0,
+                                      38,
+                                      DXF_COLOR_T::REDTWENTY,
+                              },
+                              {
+                                      28,
+                                      19,
+                                      88,
+                                      DXF_COLOR_T::REDTWENTYONE,
+                              },
+                              {
+                                      63,
+                                      0,
+                                      255,
+                                      DXF_COLOR_T::REDTWENTYTWO,
+                              },
+                              {
+                                      159,
+                                      127,
+                                      255,
+                                      DXF_COLOR_T::REDTWENTYTHREE,
+                              },
+                              {
+                                      41,
+                                      0,
+                                      165,
+                                      DXF_COLOR_T::REDTWENTYFOUR,
+                              },
+                              {
+                                      103,
+                                      82,
+                                      165,
+                                      DXF_COLOR_T::REDTWENTYFIVE,
+                              },
+                              {
+                                      31,
+                                      0,
+                                      127,
+                                      DXF_COLOR_T::REDTWENTYSIX,
+                              },
+                              {
+                                      79,
+                                      63,
+                                      127,
+                                      DXF_COLOR_T::REDTWENTYSEVEN,
+                              },
+                              {
+                                      19,
+                                      0,
+                                      76,
+                                      DXF_COLOR_T::REDTWENTYEIGHT,
+                              },
+                              {
+                                      47,
+                                      38,
+                                      76,
+                                      DXF_COLOR_T::REDTWENTYNINE,
+                              },
+                              {
+                                      9,
+                                      0,
+                                      38,
+                                      DXF_COLOR_T::REDTHIRTY,
+                              },
+                              {
+                                      23,
+                                      19,
+                                      88,
+                                      DXF_COLOR_T::REDTHIRTYONE,
+                              },
+                              {
+                                      101,
+                                      101,
+                                      101,
+                                      DXF_COLOR_T::GRAYONE,
+                              },
+                              {
+                                      102,
+                                      102,
+                                      102,
+                                      DXF_COLOR_T::GRAYTWO,
+                              },
+                              {
+                                      153,
+                                      153,
+                                      153,
+                                      DXF_COLOR_T::GRAYTHREE,
+                              },
+                              {
+                                      204,
+                                      204,
+                                      204,
+                                      DXF_COLOR_T::GRAYFOUR,
+                              } };
 
 
 static const std::string getDXFLineType( LINE_STYLE aType )
@@ -580,34 +1814,28 @@ static const std::string getDXFLineType( LINE_STYLE aType )
     switch( aType )
     {
     case LINE_STYLE::DEFAULT:
-    case LINE_STYLE::SOLID:
-        return "CONTINUOUS";
-    case LINE_STYLE::DASH:
-        return "DASHED";
-    case LINE_STYLE::DOT:
-        return "DOTTED";
-    case LINE_STYLE::DASHDOT:
-        return "DASHDOT";
-    case LINE_STYLE::DASHDOTDOT:
-        return "DIVIDE";
-    default:
-        wxFAIL_MSG( "Unhandled LINE_STYLE" );
-        return "CONTINUOUS";
+    case LINE_STYLE::SOLID: return "CONTINUOUS";
+    case LINE_STYLE::DASH: return "DASHED";
+    case LINE_STYLE::DOT: return "DOTTED";
+    case LINE_STYLE::DASHDOT: return "DASHDOT";
+    case LINE_STYLE::DASHDOTDOT: return "DIVIDE";
+    default: wxFAIL_MSG( "Unhandled LINE_STYLE" ); return "CONTINUOUS";
     }
 }
 
 
 int DXF_PLOTTER::FindNearestLegacyColor( int aR, int aG, int aB )
 {
-    int nearestColorValueIndex = static_cast<int>(DXF_COLOR_T::BLACK);
+    int nearestColorValueIndex = static_cast<int>( DXF_COLOR_T::BLACK );
 
     int nearestDistance = std::numeric_limits<int>::max();
 
-    for( int trying = static_cast<int>(DXF_COLOR_T::BLACK); trying < static_cast<int>(DXF_COLOR_T::NBCOLORS); trying++ )
+    for( int trying = static_cast<int>( DXF_COLOR_T::BLACK ); trying < static_cast<int>( DXF_COLOR_T::NBCOLORS );
+         trying++ )
     {
         auto c = acad_dxf_color_values[trying];
         int  distance = ( aR - c.red ) * ( aR - c.red ) + ( aG - c.green ) * ( aG - c.green )
-                       + ( aB - c.blue ) * ( aB - c.blue );
+                        + ( aB - c.blue ) * ( aB - c.blue );
 
         if( distance < nearestDistance )
         {
@@ -635,8 +1863,8 @@ wxString DXF_PLOTTER::GetCurrentLayerName( DXF_LAYER_OUTPUT_MODE aMode, std::opt
                                          ? m_currentColor
                                          : RenderSettings()->GetLayerColor( actualLayerId );
 
-            int color = FindNearestLegacyColor(
-                    int( layerColor.r * 255 ), int( layerColor.g * 255 ), int( layerColor.b * 255 ) );
+            int color = FindNearestLegacyColor( int( layerColor.r * 255 ), int( layerColor.g * 255 ),
+                                                int( layerColor.b * 255 ) );
             return wxString( acad_dxf_color_names[color].name );
         }
 
@@ -656,8 +1884,8 @@ wxString DXF_PLOTTER::GetCurrentLayerName( DXF_LAYER_OUTPUT_MODE aMode, std::opt
                                      ? RenderSettings()->GetLayerColor( GetLayer() )
                                      : RenderSettings()->GetLayerColor( actualLayerId );
 
-        int color = FindNearestLegacyColor(
-                int( layerColor.r * 255 ), int( layerColor.g * 255 ), int( layerColor.b * 255 ) );
+        int      color = FindNearestLegacyColor( int( layerColor.r * 255 ), int( layerColor.g * 255 ),
+                                                 int( layerColor.b * 255 ) );
         wxString cname( acad_dxf_color_names[color].name );
         return cname;
     }
@@ -708,11 +1936,11 @@ static std::string formatCoord( double aValue )
 }
 
 
-void DXF_PLOTTER::SetViewport( const VECTOR2I& aOffset, double aIusPerDecimil,
-                               double aScale, bool aMirror [[maybe_unused]] )
+void DXF_PLOTTER::SetViewport( const VECTOR2I& aOffset, double aIusPerDecimil, double aScale,
+                               bool aMirror [[maybe_unused]] )
 {
-    m_plotOffset  = aOffset;
-    m_plotScale   = aScale;
+    m_plotOffset = aOffset;
+    m_plotScale = aScale;
 
     /* DXF paper is 'virtual' so there is no need of a paper size.
        Also this way we can handle the aux origin which can be useful
@@ -727,7 +1955,7 @@ void DXF_PLOTTER::SetViewport( const VECTOR2I& aOffset, double aIusPerDecimil,
     m_iuPerDeviceUnit = 1.0 / aIusPerDecimil; // Gives a DXF in decimils
     m_iuPerDeviceUnit *= GetUnitScaling();    // Get the scaling factor for the current units
 
-    m_plotMirror = false;                     // No mirroring on DXF
+    m_plotMirror = false; // No mirroring on DXF
     m_currentColor = COLOR4D::BLACK;
 }
 
@@ -739,8 +1967,7 @@ std::string DXF_PLOTTER::nextHandle()
 
 
 std::string DXF_PLOTTER::emitEntityHandle( const char* aEntityType, const char* aSubclass,
-                                           const std::string& aLayerName,
-                                           const std::string& aOwner )
+                                           const std::string& aLayerName, const std::string& aOwner )
 {
     std::string        handle = nextHandle();
     const std::string& owner = aOwner.empty() ? m_modelSpaceHandle : aOwner;
@@ -752,11 +1979,7 @@ std::string DXF_PLOTTER::emitEntityHandle( const char* aEntityType, const char* 
                 "100\nAcDbEntity\n"
                 "  8\n{}\n"
                 "  6\n{}\n",
-                aEntityType,
-                handle,
-                owner,
-                aLayerName,
-                getDXFLineType( m_currentLineType ) );
+                aEntityType, handle, owner, aLayerName, getDXFLineType( m_currentLineType ) );
 
     if( aSubclass )
         fmt::print( m_outputFile, "100\n{}\n", aSubclass );
@@ -777,9 +2000,7 @@ std::string DXF_PLOTTER::emitSymbolTableHeader( const char* aTableName, int aCou
                 "330\n0\n"
                 "100\nAcDbSymbolTable\n"
                 " 70\n{}\n",
-                aTableName,
-                handle,
-                aCount );
+                aTableName, handle, aCount );
 
     return handle;
 }
@@ -829,11 +2050,10 @@ bool DXF_PLOTTER::StartPlot( const wxString& aPageNumber [[maybe_unused]] )
                 "ENDSEC\n",
                 GetMeasurementDirective(), GetInsUnits() );
 
-    fmt::print( m_outputFile,
-                "  0\n"
-                "SECTION\n"
-                "  2\n"
-                "TABLES\n" );
+    fmt::print( m_outputFile, "  0\n"
+                              "SECTION\n"
+                              "  2\n"
+                              "TABLES\n" );
 
     // AutoCAD refuses to load R2000+ files lacking an ACAD APPID entry.
     std::string appidTableHandle = emitSymbolTableHeader( "APPID", 1 );
@@ -868,16 +2088,18 @@ bool DXF_PLOTTER::StartPlot( const wxString& aPageNumber [[maybe_unused]] )
     // Both are zero-element solid patterns; the actual appearance is inherited from
     // the owning block or layer at render time.
     static const LtypePattern ltypes[] = {
-        { "ByBlock",    "",                       0, 0.0,  ""                                        },
-        { "ByLayer",    "",                       0, 0.0,  ""                                        },
-        { "CONTINUOUS", "Solid line",             0, 0.0,  ""                                        },
-        { "DASHDOT",    "Dash Dot ____ _ ____ _", 4, 2.0,  " 49\n1.25\n 74\n0\n 49\n-0.25\n 74\n0\n"
-                                                           " 49\n0.25\n 74\n0\n 49\n-0.25\n 74\n0\n" },
-        { "DASHED",     "Dashed __ __ __ __ __",  2, 0.75, " 49\n0.50\n 74\n0\n 49\n-0.25\n 74\n0\n" },
-        { "DOTTED",     "Dotted .  .  .  .",      2, 0.2,  " 49\n0.00\n 74\n0\n 49\n-0.20\n 74\n0\n" },
-        { "DIVIDE",     "Divide ____ _ _ ____",   6, 2.5,  " 49\n1.25\n 74\n0\n 49\n-0.25\n 74\n0\n"
-                                                           " 49\n0.25\n 74\n0\n 49\n-0.25\n 74\n0\n"
-                                                           " 49\n0.25\n 74\n0\n 49\n-0.25\n 74\n0\n" },
+        { "ByBlock", "", 0, 0.0, "" },
+        { "ByLayer", "", 0, 0.0, "" },
+        { "CONTINUOUS", "Solid line", 0, 0.0, "" },
+        { "DASHDOT", "Dash Dot ____ _ ____ _", 4, 2.0,
+          " 49\n1.25\n 74\n0\n 49\n-0.25\n 74\n0\n"
+          " 49\n0.25\n 74\n0\n 49\n-0.25\n 74\n0\n" },
+        { "DASHED", "Dashed __ __ __ __ __", 2, 0.75, " 49\n0.50\n 74\n0\n 49\n-0.25\n 74\n0\n" },
+        { "DOTTED", "Dotted .  .  .  .", 2, 0.2, " 49\n0.00\n 74\n0\n 49\n-0.20\n 74\n0\n" },
+        { "DIVIDE", "Divide ____ _ _ ____", 6, 2.5,
+          " 49\n1.25\n 74\n0\n 49\n-0.25\n 74\n0\n"
+          " 49\n0.25\n 74\n0\n 49\n-0.25\n 74\n0\n"
+          " 49\n0.25\n 74\n0\n 49\n-0.25\n 74\n0\n" },
     };
 
     std::string ltypeTableHandle = emitSymbolTableHeader( "LTYPE", static_cast<int>( std::size( ltypes ) ) );
@@ -898,14 +2120,12 @@ bool DXF_PLOTTER::StartPlot( const wxString& aPageNumber [[maybe_unused]] )
                     " 73\n{}\n"
                     " 40\n{}\n"
                     "{}",
-                    nextHandle(),
-                    ltypeTableHandle,
-                    lt.name, lt.description, lt.elementCount, lt.patternLength, lt.dashes );
+                    nextHandle(), ltypeTableHandle, lt.name, lt.description, lt.elementCount, lt.patternLength,
+                    lt.dashes );
     }
 
-    fmt::print( m_outputFile,
-                "  0\n"
-                "ENDTAB\n" );
+    fmt::print( m_outputFile, "  0\n"
+                              "ENDTAB\n" );
 
     // STYLE table - one entry per bold/italic combination.
     std::string styleTableHandle = emitSymbolTableHeader( "STYLE", 4 );
@@ -931,18 +2151,14 @@ bool DXF_PLOTTER::StartPlot( const wxString& aPageNumber [[maybe_unused]] )
                     // The standard ISO font (when kicad is built with it the dxf text in
                     // acad matches *perfectly*)
                     "  3\nisocp.shx\n",
-                    nextHandle(),
-                    styleTableHandle,
-                    style_name[i],
-                    i < 2 ? 0 : DXF_OBLIQUE_ANGLE );
+                    nextHandle(), styleTableHandle, style_name[i], i < 2 ? 0 : DXF_OBLIQUE_ANGLE );
     }
 
-    fmt::print( m_outputFile,
-                "  0\n"
-                "ENDTAB\n" );
+    fmt::print( m_outputFile, "  0\n"
+                              "ENDTAB\n" );
 
     int numLayers = m_layersToExport.empty() ? static_cast<int>( DXF_COLOR_T::NBCOLORS )
-                                              : static_cast<int>( m_layersToExport.size() );
+                                             : static_cast<int>( m_layersToExport.size() );
 
     // If printing in monochrome, only output the black layer
     if( !GetColorMode() && m_layersToExport.empty() )
@@ -992,14 +2208,14 @@ bool DXF_PLOTTER::StartPlot( const wxString& aPageNumber [[maybe_unused]] )
         if( !m_layersToExport.empty() )
         {
             layerName = GetCurrentLayerName( DXF_LAYER_OUTPUT_MODE::Layer_Name, m_layersToExport.at( i ).first );
-            wxString colorName = GetCurrentLayerName( DXF_LAYER_OUTPUT_MODE::Layer_Color_Name,
-                                                      m_layersToExport.at( i ).first );
+            wxString colorName =
+                    GetCurrentLayerName( DXF_LAYER_OUTPUT_MODE::Layer_Color_Name, m_layersToExport.at( i ).first );
 
             auto it = std::find_if( std::begin( acad_dxf_color_names ), std::end( acad_dxf_color_names ),
-                                      [colorName](const auto& layer)
-                                      {
-                                          return std::strcmp( layer.name, colorName.ToStdString().c_str() ) == 0;
-                                      });
+                                    [colorName]( const auto& layer )
+                                    {
+                                        return std::strcmp( layer.name, colorName.ToStdString().c_str() ) == 0;
+                                    } );
 
             if( it != std::end( acad_dxf_color_names ) )
                 colorNumber = it->index;
@@ -1025,10 +2241,7 @@ bool DXF_PLOTTER::StartPlot( const wxString& aPageNumber [[maybe_unused]] )
                     "  2\n{}\n"
                     " 70\n0\n"
                     " 62\n{}\n",
-                    nextHandle(),
-                    layerTableHandle,
-                    TO_UTF8( layerName ),
-                    colorNumber );
+                    nextHandle(), layerTableHandle, TO_UTF8( layerName ), colorNumber );
 
         if( hasActualColor )
         {
@@ -1050,9 +2263,8 @@ bool DXF_PLOTTER::StartPlot( const wxString& aPageNumber [[maybe_unused]] )
                     m_plotStyleNormalHandle );
     }
 
-    fmt::print( m_outputFile,
-                "  0\n"
-                "ENDTAB\n" );
+    fmt::print( m_outputFile, "  0\n"
+                              "ENDTAB\n" );
 
     // AutoCAD's R2000+ reader walks a fixed list of expected symbol tables and aborts
     // when one is absent.  Empty headers satisfy the parser.  Spec page 35 only
@@ -1081,8 +2293,7 @@ bool DXF_PLOTTER::StartPlot( const wxString& aPageNumber [[maybe_unused]] )
                 " 70\n0\n"
                 "  0\n"
                 "ENDTAB\n",
-                nextHandle(),
-                dimstyleTableHandle );
+                nextHandle(), dimstyleTableHandle );
 
     // R2004 mandates three empty layout blocks (*Model_Space, *Paper_Space,
     // *Paper_Space0); each BLOCK_RECORD entry carries a 340 hard-pointer to its
@@ -1096,9 +2307,9 @@ bool DXF_PLOTTER::StartPlot( const wxString& aPageNumber [[maybe_unused]] )
 
     m_dxfLayouts.clear();
     m_dxfLayouts.reserve( 3 );
-    m_dxfLayouts.push_back( { "Model",   "*Model_Space",  m_modelSpaceHandle, nextHandle(), false } );
-    m_dxfLayouts.push_back( { "Layout1", "*Paper_Space",  paperSpaceBR,       nextHandle(), true  } );
-    m_dxfLayouts.push_back( { "Layout2", "*Paper_Space0", paperSpace0BR,      nextHandle(), true  } );
+    m_dxfLayouts.push_back( { "Model", "*Model_Space", m_modelSpaceHandle, nextHandle(), false } );
+    m_dxfLayouts.push_back( { "Layout1", "*Paper_Space", paperSpaceBR, nextHandle(), true } );
+    m_dxfLayouts.push_back( { "Layout2", "*Paper_Space0", paperSpace0BR, nextHandle(), true } );
 
     // The root Named Object Dictionary and ACAD_LAYOUT live in OBJECTS, but their
     // handles are referenced from LAYOUT objects via 330, so allocate them now.
@@ -1119,25 +2330,20 @@ bool DXF_PLOTTER::StartPlot( const wxString& aPageNumber [[maybe_unused]] )
                     " 70\n0\n"
                     "280\n1\n"
                     "281\n0\n",
-                    l.blockRecordHandle,
-                    blockRecordTableHandle,
-                    l.blockName,
-                    l.layoutHandle );
+                    l.blockRecordHandle, blockRecordTableHandle, l.blockName, l.layoutHandle );
     }
 
-    fmt::print( m_outputFile,
-                "  0\n"
-                "ENDTAB\n"
-                "  0\n"
-                "ENDSEC\n" );
+    fmt::print( m_outputFile, "  0\n"
+                              "ENDTAB\n"
+                              "  0\n"
+                              "ENDSEC\n" );
 
     // Three empty BLOCK/ENDBLK pairs back the three BLOCK_RECORD entries.  Paperspace
     // blocks carry the 67/1 paperspace flag inside AcDbEntity.
-    fmt::print( m_outputFile,
-                "  0\n"
-                "SECTION\n"
-                "  2\n"
-                "BLOCKS\n" );
+    fmt::print( m_outputFile, "  0\n"
+                              "SECTION\n"
+                              "  2\n"
+                              "BLOCKS\n" );
 
     for( const DXF_LAYOUT& l : m_dxfLayouts )
     {
@@ -1163,26 +2369,18 @@ bool DXF_PLOTTER::StartPlot( const wxString& aPageNumber [[maybe_unused]] )
                     "{}"
                     "  8\n0\n"
                     "100\nAcDbBlockEnd\n",
-                    nextHandle(),
-                    l.blockRecordHandle,
-                    l.isPaperSpace ? " 67\n1\n" : "",
-                    l.blockName,
-                    l.blockName,
-                    nextHandle(),
-                    l.blockRecordHandle,
-                    l.isPaperSpace ? " 67\n1\n" : "" );
+                    nextHandle(), l.blockRecordHandle, l.isPaperSpace ? " 67\n1\n" : "", l.blockName, l.blockName,
+                    nextHandle(), l.blockRecordHandle, l.isPaperSpace ? " 67\n1\n" : "" );
     }
 
-    fmt::print( m_outputFile,
-                "  0\n"
-                "ENDSEC\n" );
+    fmt::print( m_outputFile, "  0\n"
+                              "ENDSEC\n" );
 
     // Begin ENTITIES section
-    fmt::print( m_outputFile,
-                "  0\n"
-                "SECTION\n"
-                "  2\n"
-                "ENTITIES\n" );
+    fmt::print( m_outputFile, "  0\n"
+                              "SECTION\n"
+                              "  2\n"
+                              "ENTITIES\n" );
 
     return true;
 }
@@ -1213,10 +2411,7 @@ void DXF_PLOTTER::writeObjectsSection()
                 "350\n{}\n"
                 "  3\nACAD_PLOTSTYLENAME\n"
                 "350\n{}\n",
-                m_namedObjectDictHandle,
-                acadGroupDictHandle,
-                m_layoutDictHandle,
-                m_plotStyleNameDictHandle );
+                m_namedObjectDictHandle, acadGroupDictHandle, m_layoutDictHandle, m_plotStyleNameDictHandle );
 
     // ACAD_GROUP - empty, but the named-object root requires it.
     fmt::print( m_outputFile,
@@ -1226,8 +2421,7 @@ void DXF_PLOTTER::writeObjectsSection()
                 "330\n{}\n"
                 "100\nAcDbDictionary\n"
                 "281\n1\n",
-                acadGroupDictHandle,
-                m_namedObjectDictHandle );
+                acadGroupDictHandle, m_namedObjectDictHandle );
 
     // ACDBDICTIONARYWDFLT is a dictionary with a default entry; the 340 points to the
     // same Normal placeholder as the dict's "Normal" entry, and every LAYER's 390
@@ -1243,10 +2437,7 @@ void DXF_PLOTTER::writeObjectsSection()
                 "350\n{}\n"
                 "100\nAcDbDictionaryWithDefault\n"
                 "340\n{}\n",
-                m_plotStyleNameDictHandle,
-                m_namedObjectDictHandle,
-                m_plotStyleNormalHandle,
-                m_plotStyleNormalHandle );
+                m_plotStyleNameDictHandle, m_namedObjectDictHandle, m_plotStyleNormalHandle, m_plotStyleNormalHandle );
 
     // ACDBPLACEHOLDER carries no payload; it just gives the "Normal" plot style a
     // handle that LAYER's 390 can resolve.
@@ -1255,8 +2446,7 @@ void DXF_PLOTTER::writeObjectsSection()
                 "ACDBPLACEHOLDER\n"
                 "  5\n{}\n"
                 "330\n{}\n",
-                m_plotStyleNormalHandle,
-                m_plotStyleNameDictHandle );
+                m_plotStyleNormalHandle, m_plotStyleNameDictHandle );
 
     // ACAD_LAYOUT names every LAYOUT object emitted below.
     fmt::print( m_outputFile,
@@ -1266,16 +2456,14 @@ void DXF_PLOTTER::writeObjectsSection()
                 "330\n{}\n"
                 "100\nAcDbDictionary\n"
                 "281\n1\n",
-                m_layoutDictHandle,
-                m_namedObjectDictHandle );
+                m_layoutDictHandle, m_namedObjectDictHandle );
 
     for( const DXF_LAYOUT& l : m_dxfLayouts )
     {
         fmt::print( m_outputFile,
                     "  3\n{}\n"
                     "350\n{}\n",
-                    l.name,
-                    l.layoutHandle );
+                    l.name, l.layoutHandle );
     }
 
     // The 4/<name> and 44/45 (width/height) fields are correlated and must change
@@ -1292,7 +2480,7 @@ void DXF_PLOTTER::writeObjectsSection()
     for( std::size_t i = 0; i < m_dxfLayouts.size(); ++i )
     {
         const DXF_LAYOUT& l = m_dxfLayouts[i];
-        int plotLayoutFlag = l.isPaperSpace ? 0 : PLOT_FLAG_MODELTYPE;
+        int               plotLayoutFlag = l.isPaperSpace ? 0 : PLOT_FLAG_MODELTYPE;
 
         fmt::print( m_outputFile,
                     "  0\n"
@@ -1330,19 +2518,12 @@ void DXF_PLOTTER::writeObjectsSection()
                     " 17\n0.0\n 27\n1.0\n 37\n0.0\n"
                     " 76\n0\n"
                     "330\n{}\n",
-                    l.layoutHandle,
-                    m_layoutDictHandle,
-                    PAPER_NAME, PAPER_WIDTH_MM, PAPER_HEIGHT_MM,
-                    plotLayoutFlag,
-                    l.name,
-                    static_cast<int>( i ),
-                    PAPER_WIDTH_MM, PAPER_HEIGHT_MM,
-                    l.blockRecordHandle );
+                    l.layoutHandle, m_layoutDictHandle, PAPER_NAME, PAPER_WIDTH_MM, PAPER_HEIGHT_MM, plotLayoutFlag,
+                    l.name, static_cast<int>( i ), PAPER_WIDTH_MM, PAPER_HEIGHT_MM, l.blockRecordHandle );
     }
 
-    fmt::print( m_outputFile,
-                "  0\n"
-                "ENDSEC\n" );
+    fmt::print( m_outputFile, "  0\n"
+                              "ENDSEC\n" );
 }
 
 
@@ -1350,15 +2531,13 @@ bool DXF_PLOTTER::EndPlot()
 {
     wxCHECK( m_outputFile, false );
 
-    fmt::print( m_outputFile,
-                "  0\n"
-                "ENDSEC\n" );
+    fmt::print( m_outputFile, "  0\n"
+                              "ENDSEC\n" );
 
     writeObjectsSection();
 
-    fmt::print( m_outputFile,
-                "  0\n"
-                "EOF\n" );
+    fmt::print( m_outputFile, "  0\n"
+                              "EOF\n" );
     fclose( m_outputFile );
     m_outputFile = nullptr;
 
@@ -1368,9 +2547,7 @@ bool DXF_PLOTTER::EndPlot()
 
 void DXF_PLOTTER::SetColor( const COLOR4D& color )
 {
-    if( ( m_colorMode )
-       || ( color == COLOR4D::BLACK )
-       || ( color == COLOR4D::WHITE ) )
+    if( ( m_colorMode ) || ( color == COLOR4D::BLACK ) || ( color == COLOR4D::WHITE ) )
     {
         m_currentColor = color;
     }
@@ -1411,8 +2588,7 @@ void DXF_PLOTTER::Rect( const VECTOR2I& p1, const VECTOR2I& p2, FILL_T fill, int
         VECTOR2D point_dev = userToDeviceCoordinates( p1 );
 
         emitEntityHandle( "POINT", "AcDbPoint", TO_UTF8( cLayerName ) );
-        fmt::print( m_outputFile, " 10\n{}\n 20\n{}\n 30\n0\n",
-                    formatCoord( point_dev.x ),
+        fmt::print( m_outputFile, " 10\n{}\n 20\n{}\n 30\n0\n", formatCoord( point_dev.x ),
                     formatCoord( point_dev.y ) );
     }
 }
@@ -1424,7 +2600,7 @@ void DXF_PLOTTER::Circle( const VECTOR2I& centre, int diameter, FILL_T fill, int
     double   radius = userToDeviceSize( diameter / 2.0 );
     VECTOR2D centre_dev = userToDeviceCoordinates( centre );
 
-    wxString cLayerName = GetCurrentLayerName( DXF_LAYER_OUTPUT_MODE::Current_Layer_Name );
+    wxString    cLayerName = GetCurrentLayerName( DXF_LAYER_OUTPUT_MODE::Current_Layer_Name );
     std::string layer = TO_UTF8( cLayerName );
 
     if( radius > 0 )
@@ -1432,10 +2608,8 @@ void DXF_PLOTTER::Circle( const VECTOR2I& centre, int diameter, FILL_T fill, int
         if( fill == FILL_T::NO_FILL )
         {
             emitEntityHandle( "CIRCLE", "AcDbCircle", layer );
-            fmt::print( m_outputFile, " 10\n{}\n 20\n{}\n 30\n0\n 40\n{}\n",
-                        formatCoord( centre_dev.x ),
-                        formatCoord( centre_dev.y ),
-                        formatCoord( radius ) );
+            fmt::print( m_outputFile, " 10\n{}\n 20\n{}\n 30\n0\n 40\n{}\n", formatCoord( centre_dev.x ),
+                        formatCoord( centre_dev.y ), formatCoord( radius ) );
         }
         else if( fill == FILL_T::FILLED_SHAPE )
         {
@@ -1459,8 +2633,7 @@ void DXF_PLOTTER::Circle( const VECTOR2I& centre, int diameter, FILL_T fill, int
                 fmt::print( m_outputFile,
                             "100\nAcDb2dVertex\n"
                             " 10\n{}\n 20\n{}\n 30\n0\n 42\n1.0\n",
-                            formatCoord( centre_dev.x + offset ),
-                            formatCoord( centre_dev.y ) );
+                            formatCoord( centre_dev.x + offset ), formatCoord( centre_dev.y ) );
             }
 
             emitEntityHandle( "SEQEND", nullptr, layer, polyHandle );
@@ -1470,8 +2643,7 @@ void DXF_PLOTTER::Circle( const VECTOR2I& centre, int diameter, FILL_T fill, int
     {
         // Draw as a point
         emitEntityHandle( "POINT", "AcDbPoint", layer );
-        fmt::print( m_outputFile, " 10\n{}\n 20\n{}\n 30\n0\n",
-                    formatCoord( centre_dev.x ),
+        fmt::print( m_outputFile, " 10\n{}\n 20\n{}\n 30\n0\n", formatCoord( centre_dev.x ),
                     formatCoord( centre_dev.y ) );
     }
 }
@@ -1485,7 +2657,7 @@ void DXF_PLOTTER::PlotPoly( const std::vector<VECTOR2I>& aCornerList, FILL_T aFi
     unsigned last = aCornerList.size() - 1;
 
     // Plot outlines with lines (thickness = 0) to define the polygon
-    if( aWidth <= 0  )
+    if( aWidth <= 0 )
     {
         MoveTo( aCornerList[0] );
 
@@ -1510,23 +2682,23 @@ void DXF_PLOTTER::PlotPoly( const std::vector<VECTOR2I>& aCornerList, FILL_T aFi
         MoveTo( aCornerList[0] );
 
         for( unsigned ii = 1; ii < aCornerList.size(); ii++ )
-            ThickSegment( aCornerList[ii-1], aCornerList[ii], aWidth, aData );
+            ThickSegment( aCornerList[ii - 1], aCornerList[ii], aWidth, aData );
 
         return;
     }
 
     // The polygon outline has thickness, and is filled
     // Build and plot the polygon which contains the initial polygon and its thick outline
-    SHAPE_POLY_SET  bufferOutline;
-    SHAPE_POLY_SET  bufferPolybase;
+    SHAPE_POLY_SET bufferOutline;
+    SHAPE_POLY_SET bufferPolybase;
 
     bufferPolybase.NewOutline();
 
     // enter outline as polygon:
     for( unsigned ii = 1; ii < aCornerList.size(); ii++ )
     {
-        TransformOvalToPolygon( bufferOutline, aCornerList[ ii - 1 ], aCornerList[ ii ],
-                                aWidth, GetPlotterArcHighDef(), ERROR_INSIDE );
+        TransformOvalToPolygon( bufferOutline, aCornerList[ii - 1], aCornerList[ii], aWidth, GetPlotterArcHighDef(),
+                                ERROR_INSIDE );
     }
 
     // enter the initial polygon:
@@ -1539,12 +2711,12 @@ void DXF_PLOTTER::PlotPoly( const std::vector<VECTOR2I>& aCornerList, FILL_T aFi
     bufferPolybase.BooleanAdd( bufferOutline );
     bufferPolybase.Fracture();
 
-    if( bufferPolybase.OutlineCount() < 1 )      // should not happen
+    if( bufferPolybase.OutlineCount() < 1 ) // should not happen
         return;
 
     const SHAPE_LINE_CHAIN& path = bufferPolybase.COutline( 0 );
 
-    if( path.PointCount() < 2 )           // should not happen
+    if( path.PointCount() < 2 ) // should not happen
         return;
 
     // Now, output the final polygon to DXF file:
@@ -1619,14 +2791,8 @@ void DXF_PLOTTER::PenTo( const VECTOR2I& pos, char plume )
                     "  6\n{}\n"
                     "100\nAcDbLine\n"
                     " 10\n{}\n 20\n{}\n 30\n0\n 11\n{}\n 21\n{}\n 31\n0\n",
-                    nextHandle(),
-                    m_modelSpaceHandle,
-                    layer,
-                    lineStyleName,
-                    formatCoord( pen_lastpos_dev.x ),
-                    formatCoord( pen_lastpos_dev.y ),
-                    formatCoord( pos_dev.x ),
-                    formatCoord( pos_dev.y ) );
+                    nextHandle(), m_modelSpaceHandle, layer, lineStyleName, formatCoord( pen_lastpos_dev.x ),
+                    formatCoord( pen_lastpos_dev.y ), formatCoord( pos_dev.x ), formatCoord( pos_dev.y ) );
     }
 
     m_penLastpos = pos;
@@ -1641,8 +2807,8 @@ void DXF_PLOTTER::SetDash( int aLineWidth [[maybe_unused]], LINE_STYLE aLineStyl
 }
 
 
-void DXF_PLOTTER::Arc( const VECTOR2D& aCenter, const EDA_ANGLE& aStartAngle,
-                       const EDA_ANGLE& aAngle, double aRadius, FILL_T aFill [[maybe_unused]], int aWidth [[maybe_unused]] )
+void DXF_PLOTTER::Arc( const VECTOR2D& aCenter, const EDA_ANGLE& aStartAngle, const EDA_ANGLE& aAngle, double aRadius,
+                       FILL_T aFill [[maybe_unused]], int aWidth [[maybe_unused]] )
 {
     wxCHECK2( m_outputFile, return );
 
@@ -1670,11 +2836,8 @@ void DXF_PLOTTER::Arc( const VECTOR2D& aCenter, const EDA_ANGLE& aStartAngle,
                 " 10\n{}\n 20\n{}\n 30\n0\n 40\n{}\n"
                 "100\nAcDbArc\n"
                 " 50\n{:.8f}\n 51\n{:.8f}\n",
-                formatCoord( centre_device.x ),
-                formatCoord( centre_device.y ),
-                formatCoord( radius_device ),
-                startAngle.AsDegrees(),
-                endAngle.AsDegrees() );
+                formatCoord( centre_device.x ), formatCoord( centre_device.y ), formatCoord( radius_device ),
+                startAngle.AsDegrees(), endAngle.AsDegrees() );
 }
 
 
@@ -1685,7 +2848,7 @@ void DXF_PLOTTER::ThickSegment( const VECTOR2I& aStart, const VECTOR2I& aEnd, in
     if( cfg && cfg->GetDXFPlotMode() == SKETCH )
     {
         std::vector<VECTOR2I> cornerList;
-        SHAPE_POLY_SET outlineBuffer;
+        SHAPE_POLY_SET        outlineBuffer;
         TransformOvalToPolygon( outlineBuffer, aStart, aEnd, aWidth, GetPlotterArcHighDef(), ERROR_INSIDE );
         const SHAPE_LINE_CHAIN& path = outlineBuffer.COutline( 0 );
 
@@ -1715,8 +2878,8 @@ void DXF_PLOTTER::ThickArc( const VECTOR2D& centre, const EDA_ANGLE& aStartAngle
 
     if( cfg && cfg->GetDXFPlotMode() == SKETCH )
     {
-        Arc( centre, aStartAngle, aAngle, aRadius - aWidth/2, FILL_T::NO_FILL, DXF_LINE_WIDTH );
-        Arc( centre, aStartAngle, aAngle, aRadius + aWidth/2, FILL_T::NO_FILL, DXF_LINE_WIDTH );
+        Arc( centre, aStartAngle, aAngle, aRadius - aWidth / 2, FILL_T::NO_FILL, DXF_LINE_WIDTH );
+        Arc( centre, aStartAngle, aAngle, aRadius + aWidth / 2, FILL_T::NO_FILL, DXF_LINE_WIDTH );
     }
     else
     {
@@ -1731,8 +2894,8 @@ void DXF_PLOTTER::ThickRect( const VECTOR2I& p1, const VECTOR2I& p2, int width, 
 
     if( cfg && cfg->GetDXFPlotMode() == SKETCH )
     {
-        VECTOR2I offsetp1( p1.x - width/2, p1.y - width/2 );
-        VECTOR2I offsetp2( p2.x + width/2, p2.y + width/2 );
+        VECTOR2I offsetp1( p1.x - width / 2, p1.y - width / 2 );
+        VECTOR2I offsetp2( p2.x + width / 2, p2.y + width / 2 );
         Rect( offsetp1, offsetp2, FILL_T::NO_FILL, DXF_LINE_WIDTH, 0 );
 
         offsetp1.x += width;
@@ -1900,8 +3063,9 @@ void DXF_PLOTTER::FlashPadRoundRect( const VECTOR2I& aPadPos, const VECTOR2I& aS
 }
 
 
-void DXF_PLOTTER::FlashPadCustom( const VECTOR2I& aPadPos [[maybe_unused]], const VECTOR2I& aSize [[maybe_unused]], const EDA_ANGLE& aOrient [[maybe_unused]],
-                                  SHAPE_POLY_SET* aPolygons, void* aData [[maybe_unused]] )
+void DXF_PLOTTER::FlashPadCustom( const VECTOR2I& aPadPos [[maybe_unused]], const VECTOR2I& aSize [[maybe_unused]],
+                                  const EDA_ANGLE& aOrient [[maybe_unused]], SHAPE_POLY_SET* aPolygons,
+                                  void* aData [[maybe_unused]] )
 {
     for( int cnt = 0; cnt < aPolygons->OutlineCount(); ++cnt )
     {
@@ -1939,8 +3103,9 @@ void DXF_PLOTTER::FlashPadTrapez( const VECTOR2I& aPadPos, const VECTOR2I* aCorn
 }
 
 
-void DXF_PLOTTER::FlashRegularPolygon( const VECTOR2I& aShapePos [[maybe_unused]], int aRadius [[maybe_unused]], int aCornerCount [[maybe_unused]],
-                                       const EDA_ANGLE& aOrient [[maybe_unused]], void* aData [[maybe_unused]] )
+void DXF_PLOTTER::FlashRegularPolygon( const VECTOR2I& aShapePos [[maybe_unused]], int aRadius [[maybe_unused]],
+                                       int aCornerCount [[maybe_unused]], const EDA_ANGLE& aOrient [[maybe_unused]],
+                                       void* aData [[maybe_unused]] )
 {
     // Do nothing
     wxASSERT( 0 );
@@ -1967,24 +3132,14 @@ bool containsNonAsciiChars( const wxString& string )
 }
 
 
-void DXF_PLOTTER::Text( const VECTOR2I&        aPos,
-                        const COLOR4D&         aColor,
-                        const wxString&        aText,
-                        const EDA_ANGLE&       aOrient,
-                        const VECTOR2I&        aSize,
-                        enum GR_TEXT_H_ALIGN_T aH_justify,
-                        enum GR_TEXT_V_ALIGN_T aV_justify,
-                        int                    aWidth,
-                        bool                   aItalic,
-                        bool                   aBold,
-                        bool                   aMultilineAllowed,
-                        KIFONT::FONT*          aFont,
-                        const KIFONT::METRICS& aFontMetrics,
-                        void*                  aData )
+void DXF_PLOTTER::Text( const VECTOR2I& aPos, const COLOR4D& aColor, const wxString& aText, const EDA_ANGLE& aOrient,
+                        const VECTOR2I& aSize, enum GR_TEXT_H_ALIGN_T aH_justify, enum GR_TEXT_V_ALIGN_T aV_justify,
+                        int aWidth, bool aItalic, bool aBold, bool aMultilineAllowed, KIFONT::FONT* aFont,
+                        const KIFONT::METRICS& aFontMetrics, void* aData )
 {
     // Fix me: see how to use DXF text mode for multiline texts
     if( aMultilineAllowed && !aText.Contains( wxT( "\n" ) ) )
-        aMultilineAllowed = false;  // the text has only one line.
+        aMultilineAllowed = false; // the text has only one line.
 
     bool processSuperSub = aText.Contains( wxT( "^{" ) ) || aText.Contains( wxT( "_{" ) );
 
@@ -1993,8 +3148,8 @@ void DXF_PLOTTER::Text( const VECTOR2I&        aPos,
         // output text as graphics.
         // Perhaps multiline texts could be handled as DXF text entity
         // but I do not want spend time about this (JPC)
-        PLOTTER::Text( aPos, aColor, aText, aOrient, aSize, aH_justify, aV_justify, aWidth, aItalic,
-                       aBold, aMultilineAllowed, aFont, aFontMetrics, aData );
+        PLOTTER::Text( aPos, aColor, aText, aOrient, aSize, aH_justify, aV_justify, aWidth, aItalic, aBold,
+                       aMultilineAllowed, aFont, aFontMetrics, aData );
     }
     else
     {
@@ -2013,19 +3168,15 @@ void DXF_PLOTTER::Text( const VECTOR2I&        aPos,
 }
 
 
-void DXF_PLOTTER::PlotText( const VECTOR2I&        aPos,
-                            const COLOR4D&         aColor,
-                            const wxString&        aText,
-                            const TEXT_ATTRIBUTES& aAttributes,
-                            KIFONT::FONT*          aFont,
-                            const KIFONT::METRICS& aFontMetrics,
-                            void*                  aData )
+void DXF_PLOTTER::PlotText( const VECTOR2I& aPos, const COLOR4D& aColor, const wxString& aText,
+                            const TEXT_ATTRIBUTES& aAttributes, KIFONT::FONT* aFont,
+                            const KIFONT::METRICS& aFontMetrics, void* aData )
 {
     TEXT_ATTRIBUTES attrs = aAttributes;
 
     // Fix me: see how to use DXF text mode for multiline texts
     if( attrs.m_Multiline && !aText.Contains( wxT( "\n" ) ) )
-        attrs.m_Multiline = false;  // the text has only one line.
+        attrs.m_Multiline = false; // the text has only one line.
 
     bool processSuperSub = aText.Contains( wxT( "^{" ) ) || aText.Contains( wxT( "_{" ) );
 
@@ -2043,8 +3194,8 @@ void DXF_PLOTTER::PlotText( const VECTOR2I&        aPos,
 }
 
 
-void DXF_PLOTTER::plotOneLineOfText( const VECTOR2I& aPos, const COLOR4D& aColor,
-                                     const wxString& aText, const TEXT_ATTRIBUTES& aAttributes )
+void DXF_PLOTTER::plotOneLineOfText( const VECTOR2I& aPos, const COLOR4D& aColor, const wxString& aText,
+                                     const TEXT_ATTRIBUTES& aAttributes )
 {
     /* Emit text as a text entity. This loses formatting and shape but it's
        more useful as a CAD object */
@@ -2053,19 +3204,19 @@ void DXF_PLOTTER::plotOneLineOfText( const VECTOR2I& aPos, const COLOR4D& aColor
     wxString cLayerName = GetCurrentLayerName( DXF_LAYER_OUTPUT_MODE::Current_Layer_Name );
 
     VECTOR2D size_dev = userToDeviceSize( aAttributes.m_Size );
-    int h_code = 0, v_code = 0;
+    int      h_code = 0, v_code = 0;
 
     switch( aAttributes.m_Halign )
     {
-    case GR_TEXT_H_ALIGN_LEFT:   h_code = 0; break;
+    case GR_TEXT_H_ALIGN_LEFT: h_code = 0; break;
     case GR_TEXT_H_ALIGN_CENTER: h_code = 1; break;
-    case GR_TEXT_H_ALIGN_RIGHT:  h_code = 2; break;
+    case GR_TEXT_H_ALIGN_RIGHT: h_code = 2; break;
     case GR_TEXT_H_ALIGN_INDETERMINATE: wxFAIL_MSG( wxT( "Indeterminate state legal only in dialogs." ) ); break;
     }
 
     switch( aAttributes.m_Valign )
     {
-    case GR_TEXT_V_ALIGN_TOP:    v_code = 3; break;
+    case GR_TEXT_V_ALIGN_TOP: v_code = 3; break;
     case GR_TEXT_V_ALIGN_CENTER: v_code = 2; break;
     case GR_TEXT_V_ALIGN_BOTTOM: v_code = 1; break;
     case GR_TEXT_V_ALIGN_INDETERMINATE: wxFAIL_MSG( wxT( "Indeterminate state legal only in dialogs." ) ); break;
@@ -2090,9 +3241,7 @@ void DXF_PLOTTER::plotOneLineOfText( const VECTOR2I& aPos, const COLOR4D& aColor
     fmt::print( m_outputFile,
                 " 10\n{}\n 20\n{}\n 30\n0\n"
                 " 40\n{}\n",
-                formatCoord( origin_dev.x ),
-                formatCoord( origin_dev.y ),
-                formatCoord( size_dev.y ) );
+                formatCoord( origin_dev.x ), formatCoord( origin_dev.y ), formatCoord( size_dev.y ) );
 
     /* There are two issue in emitting the text:
        - Our overline character (~) must be converted to the appropriate
@@ -2138,7 +3287,7 @@ void DXF_PLOTTER::plotOneLineOfText( const VECTOR2I& aPos, const COLOR4D& aColor
         }
         else
         {
-            if( aText[i] == '~' && i+1 < aText.length() && aText[i+1] == '{' )
+            if( aText[i] == '~' && i + 1 < aText.length() && aText[i + 1] == '{' )
             {
                 fmt::print( m_outputFile, "%%o" );
                 overbarDepth = braceNesting;
@@ -2181,13 +3330,7 @@ void DXF_PLOTTER::plotOneLineOfText( const VECTOR2I& aPos, const COLOR4D& aColor
                 " 11\n{}\n 21\n{}\n 31\n0\n"
                 "100\nAcDbText\n"
                 " 73\n{}\n",
-                aAttributes.m_Angle.GetAngle().AsDegrees(),
-                formatCoord( fabs( size_dev.x / size_dev.y ) ),
-                aAttributes.m_Italic ? DXF_OBLIQUE_ANGLE : 0,
-                textStyle,
-                aAttributes.m_Mirrored ? 2 : 0,
-                h_code,
-                formatCoord( origin_dev.x ),
-                formatCoord( origin_dev.y ),
-                v_code );
+                aAttributes.m_Angle.GetAngle().AsDegrees(), formatCoord( fabs( size_dev.x / size_dev.y ) ),
+                aAttributes.m_Italic ? DXF_OBLIQUE_ANGLE : 0, textStyle, aAttributes.m_Mirrored ? 2 : 0, h_code,
+                formatCoord( origin_dev.x ), formatCoord( origin_dev.y ), v_code );
 }

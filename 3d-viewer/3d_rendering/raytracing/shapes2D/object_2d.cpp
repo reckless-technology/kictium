@@ -21,7 +21,7 @@
 #include "object_2d.h"
 #include <map>
 
-OBJECT_2D_STATS *OBJECT_2D_STATS::s_instance = nullptr;
+OBJECT_2D_STATS* OBJECT_2D_STATS::s_instance = nullptr;
 
 
 OBJECT_2D::OBJECT_2D( OBJECT_2D_TYPE aObjType, const BOARD_ITEM& aBoardItem ) :

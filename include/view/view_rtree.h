@@ -48,10 +48,8 @@ public:
      */
     void Insert( VIEW_ITEM* aItem, const BOX2I& bbox )
     {
-        const int mmin[2] = { std::min( bbox.GetX(), bbox.GetRight() ),
-                              std::min( bbox.GetY(), bbox.GetBottom() ) };
-        const int mmax[2] = { std::max( bbox.GetX(), bbox.GetRight() ),
-                              std::max( bbox.GetY(), bbox.GetBottom() ) };
+        const int mmin[2] = { std::min( bbox.GetX(), bbox.GetRight() ), std::min( bbox.GetY(), bbox.GetBottom() ) };
+        const int mmax[2] = { std::max( bbox.GetX(), bbox.GetRight() ), std::max( bbox.GetY(), bbox.GetBottom() ) };
 
         m_tree.Insert( mmin, mmax, aItem );
     }
@@ -111,10 +109,7 @@ public:
     /**
      * Remove all items from the tree.
      */
-    void RemoveAll()
-    {
-        m_tree.RemoveAll();
-    }
+    void RemoveAll() { m_tree.RemoveAll(); }
 
     /**
      * Build the R-tree from a batch of items using packed bulk loading.

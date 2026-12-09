@@ -35,7 +35,7 @@ wxString r_divider_help =
 #include "r_divider_help.h"
 
 
-enum COLUMN
+        enum COLUMN
 {
     COL_R1 = 0,
     COL_R2,
@@ -209,10 +209,9 @@ void PANEL_R_DIVIDER::OnCalculate( wxCommandEvent& aEvent [[maybe_unused]] )
         const double     topValue = divider.Top.Value;
         const double     bottomValue = divider.Bottom.Value;
 
-        const wxString targetText = voltageMode
-                                        ? wxString::Format( wxS( "%.4g V" ),
-                                                            vin * bottomValue / ( topValue + bottomValue ) )
-                                        : wxString::Format( wxS( "%.4g" ), topValue / bottomValue );
+        const wxString targetText =
+                voltageMode ? wxString::Format( wxS( "%.4g V" ), vin * bottomValue / ( topValue + bottomValue ) )
+                            : wxString::Format( wxS( "%.4g" ), topValue / bottomValue );
 
         m_resultsGrid->SetCellValue( row, COL_R1, formatLeg( divider.Top ) );
         m_resultsGrid->SetCellValue( row, COL_R2, formatLeg( divider.Bottom ) );

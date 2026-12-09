@@ -176,50 +176,44 @@ void SYMBOL_EDIT_FRAME::configureToolbars()
 {
     SCH_BASE_FRAME::configureToolbars();
 
-    auto unitDisplayFactory =
-            [this]( ACTION_TOOLBAR* aToolbar )
-            {
-                if( !m_unitSelectBox )
-                {
-                    m_unitSelectBox = new wxComboBox( aToolbar, ID_LIBEDIT_SELECT_UNIT_NUMBER,
-                                                      wxEmptyString, wxDefaultPosition,
-                                                      wxSize( LISTBOX_WIDTH, -1 ), 0,
-                                                      nullptr, wxCB_READONLY );
-                }
+    auto unitDisplayFactory = [this]( ACTION_TOOLBAR* aToolbar )
+    {
+        if( !m_unitSelectBox )
+        {
+            m_unitSelectBox = new wxComboBox( aToolbar, ID_LIBEDIT_SELECT_UNIT_NUMBER, wxEmptyString, wxDefaultPosition,
+                                              wxSize( LISTBOX_WIDTH, -1 ), 0, nullptr, wxCB_READONLY );
+        }
 
-                aToolbar->Add( m_unitSelectBox );
-            };
+        aToolbar->Add( m_unitSelectBox );
+    };
 
-    auto bodyDisplayFactory =
-            [this]( ACTION_TOOLBAR* aToolbar )
-            {
-                if( !m_bodyStyleSelectBox )
-                {
-                    m_bodyStyleSelectBox = new wxComboBox( aToolbar, ID_LIBEDIT_SELECT_BODY_STYLE,
-                                                           wxEmptyString, wxDefaultPosition,
-                                                           wxSize( LISTBOX_WIDTH, -1 ), 0,
-                                                           nullptr, wxCB_READONLY );
-                }
+    auto bodyDisplayFactory = [this]( ACTION_TOOLBAR* aToolbar )
+    {
+        if( !m_bodyStyleSelectBox )
+        {
+            m_bodyStyleSelectBox =
+                    new wxComboBox( aToolbar, ID_LIBEDIT_SELECT_BODY_STYLE, wxEmptyString, wxDefaultPosition,
+                                    wxSize( LISTBOX_WIDTH, -1 ), 0, nullptr, wxCB_READONLY );
+        }
 
-                aToolbar->Add( m_bodyStyleSelectBox );
-            };
+        aToolbar->Add( m_bodyStyleSelectBox );
+    };
 
     RegisterCustomToolbarControlFactory( ACTION_TOOLBAR_CONTROLS::unitSelector, unitDisplayFactory );
     RegisterCustomToolbarControlFactory( ACTION_TOOLBAR_CONTROLS::bodyStyleSelector, bodyDisplayFactory );
 
     // IPC/Scripting plugin control
-    auto pluginControlFactory =
-            [this]( ACTION_TOOLBAR* aToolbar )
-            {
-                bool haveApiPlugins = Pgm().GetCommonSettings()->m_Api.enable_server
-                                        && !Pgm().GetPluginManager().GetActionsForScope( PluginActionScope() ).empty();
+    auto pluginControlFactory = [this]( ACTION_TOOLBAR* aToolbar )
+    {
+        bool haveApiPlugins = Pgm().GetCommonSettings()->m_Api.enable_server
+                              && !Pgm().GetPluginManager().GetActionsForScope( PluginActionScope() ).empty();
 
-                if( haveApiPlugins )
-                {
-                    aToolbar->AddScaledSeparator( aToolbar->GetParent() );
-                    AddApiPluginTools( aToolbar );
-                }
-            };
+        if( haveApiPlugins )
+        {
+            aToolbar->AddScaledSeparator( aToolbar->GetParent() );
+            AddApiPluginTools( aToolbar );
+        }
+    };
 
     RegisterCustomToolbarControlFactory( ACTION_TOOLBAR_CONTROLS::ipcScripting, pluginControlFactory );
 }
@@ -231,7 +225,7 @@ void SYMBOL_EDIT_FRAME::ClearToolbarControl( int aId )
 
     switch( aId )
     {
-    case ID_LIBEDIT_SELECT_UNIT_NUMBER: m_unitSelectBox = nullptr;      break;
-    case ID_LIBEDIT_SELECT_BODY_STYLE:  m_bodyStyleSelectBox = nullptr; break;
+    case ID_LIBEDIT_SELECT_UNIT_NUMBER: m_unitSelectBox = nullptr; break;
+    case ID_LIBEDIT_SELECT_BODY_STYLE: m_bodyStyleSelectBox = nullptr; break;
     }
 }

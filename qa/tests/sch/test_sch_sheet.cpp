@@ -59,8 +59,8 @@ public:
  */
 std::ostream& operator<<( std::ostream& os, DANGLING_END_ITEM const& d )
 {
-    os << "DANGLING_END_ITEM[ type " << d.GetType() << " @(" << d.GetPosition().x << ", "
-       << d.GetPosition().y << "), item " << d.GetItem() << ", parent " << d.GetParent() << " ]";
+    os << "DANGLING_END_ITEM[ type " << d.GetType() << " @(" << d.GetPosition().x << ", " << d.GetPosition().y
+       << "), item " << d.GetItem() << ", parent " << d.GetParent() << " ]";
     return os;
 }
 
@@ -93,16 +93,16 @@ BOOST_AUTO_TEST_CASE( SchematicParent )
     m_sheet.SetParent( &m_schematic );
 
     BOOST_CHECK_EQUAL( m_sheet.IsVirtualRootSheet(), false );
-    BOOST_CHECK_EQUAL( m_sheet.IsTopLevelSheet(), false );  // Not yet a top-level sheet
+    BOOST_CHECK_EQUAL( m_sheet.IsTopLevelSheet(), false ); // Not yet a top-level sheet
 
     SCH_SCREEN* screen = new SCH_SCREEN( &m_schematic );
     m_sheet.SetScreen( screen );
     m_schematic.AddTopLevelSheet( &m_sheet );
 
     // After AddTopLevelSheet, the sheet becomes a top-level sheet under the virtual root
-    BOOST_CHECK_EQUAL( m_sheet.IsVirtualRootSheet(), false );  // Sheet is not the virtual root
-    BOOST_CHECK_EQUAL( m_sheet.IsTopLevelSheet(), true );      // Sheet is now a top-level sheet
-    BOOST_CHECK_EQUAL( m_schematic.Root().IsVirtualRootSheet(), true );  // The root is virtual
+    BOOST_CHECK_EQUAL( m_sheet.IsVirtualRootSheet(), false );           // Sheet is not the virtual root
+    BOOST_CHECK_EQUAL( m_sheet.IsTopLevelSheet(), true );               // Sheet is now a top-level sheet
+    BOOST_CHECK_EQUAL( m_schematic.Root().IsVirtualRootSheet(), true ); // The root is virtual
 
     m_schematic.RemoveTopLevelSheet( &m_sheet );
 }
@@ -189,12 +189,12 @@ BOOST_AUTO_TEST_CASE( EndconnectionPoints )
     // x = zero because the pin is clamped to the left side by default
     const std::vector<TEST_END_CONN_PIN> pin_defs = {
         {
-            "1name",
-            { 0, 13 },
+                "1name",
+                { 0, 13 },
         },
         {
-            "2name",
-            { 0, 130 },
+                "2name",
+                { 0, 130 },
         },
     };
 
@@ -214,15 +214,14 @@ BOOST_AUTO_TEST_CASE( EndconnectionPoints )
         // Construct expected from the pin, not defs, as we need the pin address
         for( SCH_SHEET_PIN* pin : pins )
         {
-            expectedDangling.emplace_back( DANGLING_END_T::SHEET_LABEL_END, pin,
-                                           pin->GetPosition(), pin );
+            expectedDangling.emplace_back( DANGLING_END_T::SHEET_LABEL_END, pin, pin->GetPosition(), pin );
         }
 
         std::vector<DANGLING_END_ITEM> dangling;
         m_sheet.GetEndPoints( dangling );
 
-        BOOST_CHECK_EQUAL_COLLECTIONS( dangling.begin(), dangling.end(),
-                                       expectedDangling.begin(), expectedDangling.end() );
+        BOOST_CHECK_EQUAL_COLLECTIONS( dangling.begin(), dangling.end(), expectedDangling.begin(),
+                                       expectedDangling.end() );
     }
 
     // And check the connection getter
@@ -237,8 +236,8 @@ BOOST_AUTO_TEST_CASE( EndconnectionPoints )
 
         std::vector<VECTOR2I> connections = m_sheet.GetConnectionPoints();
 
-        BOOST_CHECK_EQUAL_COLLECTIONS( connections.begin(), connections.end(),
-                                       expectedConnections.begin(), expectedConnections.end() );
+        BOOST_CHECK_EQUAL_COLLECTIONS( connections.begin(), connections.end(), expectedConnections.begin(),
+                                       expectedConnections.end() );
     }
 }
 

@@ -90,11 +90,8 @@ void MoveSchematicItem( EDA_ITEM* aItem, const VECTOR2I& aDelta );
  * @param aSelectionGrid The grid type to use for alignment
  * @param aCallbacks Callbacks for moving items and getting connected drag items
  */
-void AlignSchematicItemsToGrid( SCH_SCREEN* aScreen,
-                                const std::vector<EDA_ITEM*>& aItems,
-                                EE_GRID_HELPER& aGrid,
-                                GRID_HELPER_GRIDS aSelectionGrid,
-                                const SCH_ALIGNMENT_CALLBACKS& aCallbacks );
+void AlignSchematicItemsToGrid( SCH_SCREEN* aScreen, const std::vector<EDA_ITEM*>& aItems, EE_GRID_HELPER& aGrid,
+                                GRID_HELPER_GRIDS aSelectionGrid, const SCH_ALIGNMENT_CALLBACKS& aCallbacks );
 
 
 #endif // SCH_ITEM_ALIGNMENT_H

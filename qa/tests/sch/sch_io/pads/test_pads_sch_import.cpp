@@ -354,7 +354,7 @@ static SCH_SHEET_PATH sourceSheetPath( SCHEMATIC& aSchematic, const PADS_SCH_BIN
                                             {
                                           return aPath.size() == ( flatTopLevel ? 1u : 2u )
                                                  && aPath.GetPageNumber() == expectedPage;
-                                      } );
+                                            } );
     BOOST_REQUIRE_MESSAGE( path != hierarchy.end(), "missing typed source sheet index " << sourceSheet->index );
     BOOST_CHECK_EQUAL( path->Last()->GetField( FIELD_T::SHEET_NAME )->GetText(), sourceSheet->name.text );
     return *path;
@@ -552,7 +552,7 @@ static CONNECTIVITY_ORACLE_COUNTS assertSourceConnectivity( const PADS_SCH_BINAR
         SCH_SHEET_PATH path = sourceSheetPath( aSchematic, aModel, net.sheet.id );
         SCH_SCREEN*    screen = path.LastScreen();
         BOOST_REQUIRE( screen );
-        const int          pageHeight = screen->GetPageSettings().GetHeightIU( schIUScale.IU_PER_MILS );
+        const int pageHeight = screen->GetPageSettings().GetHeightIU( schIUScale.IU_PER_MILS );
 
         for( const MODEL_CONNECTION& sourceConnection : net.connections )
         {
@@ -674,7 +674,7 @@ static CONNECTIVITY_ORACLE_COUNTS assertSourceConnectivity( const PADS_SCH_BINAR
                                                                  && aPin->GetName() == expectedName
                                                                  && aPin->GetPosition()
                                                                             == pagePoint( endpoint.point, pageHeight );
-                                                      } );
+                                                                       } );
 
                 if( builtPin == builtPins.end() )
                 {
@@ -1420,8 +1420,7 @@ BOOST_AUTO_TEST_CASE( CanReadLibraryRefusesBinaryContainer )
     container[2] = 0x0D;
     container[3] = 0x00;
 
-    std::filesystem::path binaryAsTxt =
-            std::filesystem::temp_directory_path() / "kicad_pads_binary_container.txt";
+    std::filesystem::path binaryAsTxt = std::filesystem::temp_directory_path() / "kicad_pads_binary_container.txt";
 
     {
         std::ofstream out( binaryAsTxt, std::ios::binary );
@@ -1703,7 +1702,7 @@ BOOST_AUTO_TEST_CASE( BinarySymbolsAndSheets )
     using namespace PADS_SCH_BINARY;
 
     PADS_SCH_MODEL model = parseBinaryFixture( wxS( "symbol_primitives" ) );
-    auto setTitleField = [&]( const wxString& aName, const wxString& aValue )
+    auto           setTitleField = [&]( const wxString& aName, const wxString& aValue )
     {
         auto field = std::ranges::find( model.sheets.front().titleBlockFields, aName,
                                         []( const MODEL_FIELD& aField )
@@ -2016,7 +2015,7 @@ BOOST_AUTO_TEST_CASE( BinarySymbolsAndSheets )
                                                       []( const SOURCE_PROPERTY& aProperty )
                                                       {
                                                 return aProperty.name.text == wxS( "raw_angle" );
-                                            } );
+                                                      } );
     BOOST_REQUIRE( rawAngleIt != unknownTransform.placements.front().properties.end() );
     SOURCE_PROPERTY& rawAngle = *rawAngleIt;
     rawAngle.value.text = wxS( "3600" );
@@ -2100,7 +2099,7 @@ BOOST_AUTO_TEST_CASE( BinarySymbolsAndSheets )
                                                                    [&]( const MODEL_PLACEMENT& aPlacement )
                                                                    {
                                                           return aPlacement.partType.id == connectorPart.id;
-                                                      } );
+                                                                   } );
     BOOST_REQUIRE( connectorPlacementIt != connectorModel.placements.end() );
     const MODEL_PLACEMENT&         connectorPlacement = *connectorPlacementIt;
     const MODEL_SYMBOL_DEFINITION& connectorDefinition = *std::ranges::find(
@@ -2616,7 +2615,7 @@ BOOST_AUTO_TEST_CASE( BinaryConnectivityAndGraphics )
         SCH_FIELD*         field = sourceField.name.text.CmpNoCase( wxS( "REF-DES" ) ) == 0
                                            ? visibilitySymbol->GetField( FIELD_T::REFERENCE )
                                    : sourceField.name.text.CmpNoCase( wxS( "PART-TYPE" ) ) == 0
-                                           || sourceField.name.text.CmpNoCase( wxS( "VALUE" ) ) == 0
+                                                   || sourceField.name.text.CmpNoCase( wxS( "VALUE" ) ) == 0
                                            ? visibilitySymbol->GetField( FIELD_T::VALUE )
                                            : visibilitySymbol->GetField( sourceField.name.text );
         BOOST_REQUIRE( field );
@@ -2624,7 +2623,7 @@ BOOST_AUTO_TEST_CASE( BinaryConnectivityAndGraphics )
     }
 
     m_schematic.Reset();
-    PADS_SCH_MODEL connectivity = parseBinaryFixture( wxS( "connectivity_topology" ) );
+    PADS_SCH_MODEL       connectivity = parseBinaryFixture( wxS( "connectivity_topology" ) );
     const PADS_SCH_MODEL connectivityOracle = connectivity;
     auto foundGround = std::ranges::find( connectivity.labels, MODEL_LABEL_KIND::GROUND, &MODEL_LABEL::kind );
     auto foundPower = std::ranges::find( connectivity.labels, MODEL_LABEL_KIND::POWER, &MODEL_LABEL::kind );
@@ -2653,7 +2652,7 @@ BOOST_AUTO_TEST_CASE( BinaryConnectivityAndGraphics )
         connectivity.labels.push_back( std::move( label ) );
     }
 
-    SCH_SHEET*     root = m_schematic.GetTopLevelSheet();
+    SCH_SHEET* root = m_schematic.GetTopLevelSheet();
     BOOST_REQUIRE( root );
     builder.Build( connectivity, &m_schematic, nullptr, binaryFixture( wxS( "connectivity_topology" ) ) );
     assertSourceConnectivity( connectivityOracle, m_schematic );
@@ -2899,7 +2898,8 @@ BOOST_AUTO_TEST_CASE( BinaryConnectivityAndGraphics )
                                           [&]( const MODEL_NET& aNet )
                                           {
                                               return connection->GetNetName() == aNet.name.text
-                                                  || connection->GetNetName().EndsWith( wxS( "/" ) + aNet.name.text );
+                                                     || connection->GetNetName().EndsWith( wxS( "/" )
+                                                                                           + aNet.name.text );
                                           } ) );
     }
 
@@ -2914,8 +2914,9 @@ BOOST_AUTO_TEST_CASE( BinaryConnectivityAndGraphics )
         {
             SCH_CONNECTION* connection = pin->Connection( &rootPath );
             BOOST_REQUIRE( connection );
-            BOOST_CHECK( connection->GetNetName() == symbol->GetValue( &rootPath, RAW_VALUE )
-                      || connection->GetNetName().EndsWith( wxS( "/" ) + symbol->GetValue( &rootPath, RAW_VALUE ) ) );
+            BOOST_CHECK(
+                    connection->GetNetName() == symbol->GetValue( &rootPath, RAW_VALUE )
+                    || connection->GetNetName().EndsWith( wxS( "/" ) + symbol->GetValue( &rootPath, RAW_VALUE ) ) );
         }
     }
 
@@ -2996,7 +2997,7 @@ BOOST_AUTO_TEST_CASE( BinaryConnectivityAndGraphics )
             } );
     BOOST_REQUIRE( ownerConnection != ownerNet->connections.end() );
     SOURCE_POINT     adjacent = ownerConnection->vertices.front().x == coincidentEntry.position.x
-                                            && ownerConnection->vertices.front().y == coincidentEntry.position.y
+                                                && ownerConnection->vertices.front().y == coincidentEntry.position.y
                                         ? ownerConnection->vertices[1]
                                         : ownerConnection->vertices[ownerConnection->vertices.size() - 2];
     MODEL_CONNECTION distinctNetConnection = *ownerConnection;
@@ -3022,11 +3023,11 @@ BOOST_AUTO_TEST_CASE( BinaryConnectivityAndGraphics )
     const VECTOR2I entryDelta = entryEnd - entryStart;
     const int      entrySpan = std::max( std::abs( entryDelta.x ), std::abs( entryDelta.y ) );
     const int      shortSpan = std::min( entrySpan, schIUScale.MilsToIU( DEFAULT_SCH_ENTRY_SIZE ) );
-    const VECTOR2I shortEntryEnd =
-            entrySpan == 0 ? entryEnd
-                           : entryStart
-                                     + VECTOR2I( int64_t( entryDelta.x ) * shortSpan / entrySpan,
-                                                 int64_t( entryDelta.y ) * shortSpan / entrySpan );
+    const VECTOR2I shortEntryEnd = entrySpan == 0
+                                           ? entryEnd
+                                           : entryStart
+                                                     + VECTOR2I( int64_t( entryDelta.x ) * shortSpan / entrySpan,
+                                                                 int64_t( entryDelta.y ) * shortSpan / entrySpan );
     size_t         coincidentWireSegments = 0;
     bool           exactEntry = false;
 
@@ -4023,8 +4024,8 @@ BOOST_AUTO_TEST_CASE( BinaryHiddenFreeTextIsReportedNotImported )
 BOOST_AUTO_TEST_CASE( AsciiPowerSymbolValueIsThePartType )
 {
     SCH_IO_PADS plugin;
-    wxString    path = wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() )
-                    + wxS( "/plugins/pads/power_gate_decal.txt" );
+    wxString    path =
+            wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() ) + wxS( "/plugins/pads/power_gate_decal.txt" );
 
     SCH_SHEET* root = plugin.LoadSchematicFile( path, &m_schematic, nullptr, nullptr );
     BOOST_REQUIRE( root );
@@ -4040,7 +4041,6 @@ BOOST_AUTO_TEST_CASE( AsciiPowerSymbolValueIsThePartType )
 }
 
 
-
 // Adopting a whole document cannot satisfy the hierarchical-sheet loader's ownership contract, and
 // the ASCII branch replaces the live schematic's top-level sheets before it can find that out.
 BOOST_AUTO_TEST_CASE( AsciiHierarchicalSheetLoadIsRefused )
@@ -4049,7 +4049,8 @@ BOOST_AUTO_TEST_CASE( AsciiHierarchicalSheetLoadIsRefused )
     std::map<std::string, UTF8> properties;
     properties["hierarchical_sheet_load"] = "1";
 
-    wxString path = wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() ) + wxS( "/plugins/pads/parts_schematic.txt" );
+    wxString path =
+            wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() ) + wxS( "/plugins/pads/parts_schematic.txt" );
 
     SCH_SHEET* existing = m_schematic.GetTopLevelSheet();
     BOOST_REQUIRE( existing );
@@ -4062,8 +4063,8 @@ BOOST_AUTO_TEST_CASE( AsciiHierarchicalSheetLoadIsRefused )
 BOOST_AUTO_TEST_CASE( Issue25511_PulsonixUnquotedDecalFonts )
 {
     SCH_IO_PADS plugin;
-    wxString    path = wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() )
-                       + wxS( "/plugins/pads/issue25511_schematic.txt" );
+    wxString    path =
+            wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() ) + wxS( "/plugins/pads/issue25511_schematic.txt" );
 
     SCH_SHEET* root = nullptr;
 

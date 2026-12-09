@@ -33,15 +33,15 @@
 
 
 BEGIN_EVENT_TABLE( EDA_MSG_PANEL, wxPanel )
-    EVT_DPI_CHANGED( EDA_MSG_PANEL::OnDPIChanged )
-    EVT_SIZE( EDA_MSG_PANEL::OnSize )
-    EVT_PAINT( EDA_MSG_PANEL::OnPaint )
+EVT_DPI_CHANGED( EDA_MSG_PANEL::OnDPIChanged )
+EVT_SIZE( EDA_MSG_PANEL::OnSize )
+EVT_PAINT( EDA_MSG_PANEL::OnPaint )
 END_EVENT_TABLE()
 
 
-EDA_MSG_PANEL::EDA_MSG_PANEL( wxWindow* aParent, int aId, const wxPoint& aPosition,
-                              const wxSize& aSize, long style, const wxString &name ) :
-    wxPanel( aParent, aId, aPosition, aSize, style, name )
+EDA_MSG_PANEL::EDA_MSG_PANEL( wxWindow* aParent, int aId, const wxPoint& aPosition, const wxSize& aSize, long style,
+                              const wxString& name ) :
+        wxPanel( aParent, aId, aPosition, aSize, style, name )
 {
     SetFont( KIUI::GetStatusFont( this ) );
     SetBackgroundColour( wxSystemSettings::GetColour( wxSYS_COLOUR_BTNFACE ) );
@@ -150,7 +150,8 @@ void EDA_MSG_PANEL::updateItemPos( MSG_PANEL_ITEM& item )
 }
 
 
-void EDA_MSG_PANEL::AppendMessage( const wxString& aUpperText, const wxString& aLowerText, int aPadding [[maybe_unused]] )
+void EDA_MSG_PANEL::AppendMessage( const wxString& aUpperText, const wxString& aLowerText,
+                                   int aPadding [[maybe_unused]] )
 {
     MSG_PANEL_ITEM item;
 
@@ -188,9 +189,9 @@ void EDA_MSG_PANEL::showItem( wxDC& aDC, const MSG_PANEL_ITEM& aItem )
 
 void EDA_MSG_PANEL::EraseMsgBox()
 {
-   m_Items.clear();
-   m_last_x = 0;
-   Refresh();
+    m_Items.clear();
+    m_last_x = 0;
+    Refresh();
 }
 
 
@@ -199,7 +200,7 @@ void EDA_MSG_PANEL::erase( wxDC* aDC )
     wxPen   pen;
     wxBrush brush;
 
-    wxSize  size  = GetClientSize();
+    wxSize   size = GetClientSize();
     wxColour color = wxSystemSettings::GetColour( wxSYS_COLOUR_BTNFACE );
 
     pen.SetColour( color );

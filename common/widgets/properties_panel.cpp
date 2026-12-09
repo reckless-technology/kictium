@@ -197,23 +197,25 @@ PROPERTIES_PANEL::PROPERTIES_PANEL( wxWindow* aParent, EDA_BASE_FRAME* aFrame ) 
     Bind( wxEVT_SIZE,
           [&]( wxSizeEvent& aEvent )
           {
-              CallAfter( [this]()
-                         {
-                            RecalculateSplitterPos();
-                            positionCategoryButtons();
-                         } );
+              CallAfter(
+                      [this]()
+                      {
+                          RecalculateSplitterPos();
+                          positionCategoryButtons();
+                      } );
               aEvent.Skip();
           } );
 
     m_frame->Bind( EDA_LANG_CHANGED, &PROPERTIES_PANEL::OnLanguageChanged, this );
 
-    Bind( wxEVT_TIMER,
-          [this]( wxTimerEvent& )
-          {
-              // The selection may have changed or lost items since the deferral
-              UpdateData();
-          },
-          m_deferredRebuildTimer.GetId() );
+    Bind(
+            wxEVT_TIMER,
+            [this]( wxTimerEvent& )
+            {
+                // The selection may have changed or lost items since the deferral
+                UpdateData();
+            },
+            m_deferredRebuildTimer.GetId() );
 
     // With nothing selected the rows mirror settings that other parts of the editor change (the grid box, the
     // Selection Filter pane, a dialog), so each idle pass re-reads them.  This is cheap: the rows are a few dozen
@@ -241,7 +243,7 @@ void PROPERTIES_PANEL::OnLanguageChanged( wxCommandEvent& aEvent )
         m_grid->CommitChangesFromEditor();
 
     m_grid->Clear();
-    m_displayed.clear();    // no ownership of pointers
+    m_displayed.clear(); // no ownership of pointers
 
     UpdateData();
 
@@ -287,7 +289,7 @@ bool isObjectIdentifier( const PROPERTY_BASE* aProperty )
 
 
 SUPPRESS_GRID_CHANGED_EVENTS::SUPPRESS_GRID_CHANGED_EVENTS( PROPERTIES_PANEL* aPanel ) :
-            m_panel( aPanel )
+        m_panel( aPanel )
 {
     m_panel->m_SuppressGridChangeEvents++;
 }
@@ -553,15 +555,14 @@ void PROPERTIES_PANEL::rebuildProperties( const SELECTION& aSelection )
 
     m_deferredRebuildTimer.Stop();
 
-    auto reset =
-            [&]()
-            {
-                if( m_grid->IsEditorFocused() )
-                    m_grid->CommitChangesFromEditor();
+    auto reset = [&]()
+    {
+        if( m_grid->IsEditorFocused() )
+            m_grid->CommitChangesFromEditor();
 
-                m_grid->Clear();
-                m_displayed.clear();
-            };
+        m_grid->Clear();
+        m_displayed.clear();
+    };
 
     if( aSelection.Empty() )
     {
@@ -611,7 +612,7 @@ void PROPERTIES_PANEL::rebuildProperties( const SELECTION& aSelection )
         }
     }
 
-    wxCHECK( !types.empty(), /* void */ );  // already guarded above, but Coverity doesn't know that
+    wxCHECK( !types.empty(), /* void */ ); // already guarded above, but Coverity doesn't know that
 
     PROPERTY_MANAGER&                  propMgr = PROPERTY_MANAGER::Instance();
     std::map<wxString, PROPERTY_BASE*> commonProps;
@@ -704,11 +705,9 @@ void PROPERTIES_PANEL::rebuildProperties( const SELECTION& aSelection )
         groups.insert( entry.groupKey );
     }
 
-    bool isLibraryEditor = m_frame->IsType( FRAME_FOOTPRINT_EDITOR )
-                        || m_frame->IsType( FRAME_SCH_SYMBOL_EDITOR );
+    bool isLibraryEditor = m_frame->IsType( FRAME_FOOTPRINT_EDITOR ) || m_frame->IsType( FRAME_SCH_SYMBOL_EDITOR );
 
-    bool isDesignEditor = m_frame->IsType( FRAME_PCB_EDITOR )
-                       || m_frame->IsType( FRAME_SCH );
+    bool isDesignEditor = m_frame->IsType( FRAME_PCB_EDITOR ) || m_frame->IsType( FRAME_SCH );
 
     std::set<wxString> availableProps;
 
@@ -738,7 +737,7 @@ void PROPERTIES_PANEL::rebuildProperties( const SELECTION& aSelection )
     for( wxPropertyGridIterator it = m_grid->GetIterator(); !it.AtEnd(); it.Next() )
     {
         wxPGProperty* pgProp = it.GetProperty();
-        wxString      name   = pgProp->GetName();
+        wxString      name = pgProp->GetName();
 
         // Store the existing name before checking available properties so we can
         // remove the properties when they are no longer available
@@ -779,7 +778,7 @@ void PROPERTIES_PANEL::rebuildProperties( const SELECTION& aSelection )
     for( const wxString& name : availableProps )
     {
         PROPERTY_BASE* property = commonProps[name];
-        wxPGProperty*  pgProp   = createPGProperty( property );
+        wxPGProperty*  pgProp = createPGProperty( property );
         wxVariant      commonVal;
         wxPGChoices    choices;
 
@@ -824,8 +823,7 @@ void PROPERTIES_PANEL::rebuildProperties( const SELECTION& aSelection )
 
         wxString groupCaption = wxGetTranslation( groupName );
 
-        auto groupItem = new wxPropertyCategory( groupName.IsEmpty() ? unspecifiedGroupCaption
-                                                                     : groupCaption );
+        auto groupItem = new wxPropertyCategory( groupName.IsEmpty() ? unspecifiedGroupCaption : groupCaption );
 
         m_grid->Append( groupItem );
 
@@ -863,7 +861,7 @@ bool DoesEditChangeNothing( const std::vector<wxVariant>& aCurrentValues, size_t
 bool PROPERTIES_PANEL::getItemValue( EDA_ITEM* aItem, PROPERTY_BASE* aProperty, wxVariant& aValue )
 {
     const wxAny& any = aItem->Get( aProperty );
-    bool converted = false;
+    bool         converted = false;
 
     if( aProperty->HasChoices() )
     {
@@ -875,15 +873,14 @@ bool PROPERTIES_PANEL::getItemValue( EDA_ITEM* aItem, PROPERTY_BASE* aProperty, 
             aValue = wxVariant( tmp );
     }
 
-    if( !converted )                // all other types
+    if( !converted ) // all other types
         converted = any.GetAs( &aValue );
 
     if( !converted )
     {
         wxString propName = aProperty->Name();
         propName.Replace( ' ', '_' );
-        wxFAIL_MSG( wxString::Format( wxS( "Could not convert wxAny to wxVariant for %s::%s" ),
-                                      aItem->GetClass(),
+        wxFAIL_MSG( wxString::Format( wxS( "Could not convert wxAny to wxVariant for %s::%s" ), aItem->GetClass(),
                                       propName ) );
     }
 
@@ -1102,11 +1099,12 @@ void PROPERTIES_PANEL::onRightClick( wxPropertyGridEvent& aEvent )
 
     // Defer showing the menu until the property event has finished
     const wxPoint pos = ScreenToClient( wxGetMousePosition() );
-    CallAfter( [this, menu, pos]()
-               {
-                   PopupMenu( menu, pos );
-                   delete menu;
-               } );
+    CallAfter(
+            [this, menu, pos]()
+            {
+                PopupMenu( menu, pos );
+                delete menu;
+            } );
 }
 
 
@@ -1155,8 +1153,6 @@ void PROPERTIES_PANEL::beginLabelEdit( const wxString& aKey, bool aStartBlank )
 }
 
 
-
-
 void PROPERTIES_PANEL::onCharHook( wxKeyEvent& aEvent )
 {
     if( aEvent.GetKeyCode() == WXK_TAB
@@ -1177,29 +1173,27 @@ void PROPERTIES_PANEL::onCharHook( wxKeyEvent& aEvent )
 
         const bool forward = !aEvent.ShiftDown();
 
-        auto isTabStop =
-                []( wxPGProperty* aProp )
-                {
-                    return aProp && !aProp->IsCategory() && aProp->IsVisible() && aProp->IsEnabled()
-                           && !aProp->HasFlag( PG_PROP_READONLY ) && aProp->GetEditorClass();
-                };
+        auto isTabStop = []( wxPGProperty* aProp )
+        {
+            return aProp && !aProp->IsCategory() && aProp->IsVisible() && aProp->IsEnabled()
+                   && !aProp->HasFlag( PG_PROP_READONLY ) && aProp->GetEditorClass();
+        };
 
-        auto findTarget =
-                [&]( wxPropertyGridIterator aIt )
-                {
-                    while( !aIt.AtEnd() )
-                    {
-                        if( isTabStop( aIt.GetProperty() ) )
-                            return aIt.GetProperty();
+        auto findTarget = [&]( wxPropertyGridIterator aIt )
+        {
+            while( !aIt.AtEnd() )
+            {
+                if( isTabStop( aIt.GetProperty() ) )
+                    return aIt.GetProperty();
 
-                        if( forward )
-                            aIt.Next();
-                        else
-                            aIt.Prev();
-                    }
+                if( forward )
+                    aIt.Next();
+                else
+                    aIt.Prev();
+            }
 
-                    return static_cast<wxPGProperty*>( nullptr );
-                };
+            return static_cast<wxPGProperty*>( nullptr );
+        };
 
         wxPGProperty* current = m_grid->GetSelectedProperty();
         wxPGProperty* target = nullptr;
@@ -1219,8 +1213,7 @@ void PROPERTIES_PANEL::onCharHook( wxKeyEvent& aEvent )
         // Wrap around (or pick a starting property if nothing is selected)
         if( !target )
         {
-            wxPropertyGridIterator it = m_grid->GetIterator( wxPG_ITERATE_VISIBLE,
-                                                             forward ? wxTOP : wxBOTTOM );
+            wxPropertyGridIterator it = m_grid->GetIterator( wxPG_ITERATE_VISIBLE, forward ? wxTOP : wxBOTTOM );
             target = findTarget( it );
         }
 
@@ -1261,8 +1254,8 @@ void PROPERTIES_PANEL::onCharHook( wxKeyEvent& aEvent )
         }
     }
 
-    if( aEvent.GetKeyCode() == WXK_RETURN || aEvent.GetKeyCode() == WXK_NUMPAD_ENTER
-        || aEvent.GetKeyCode() == WXK_DOWN || aEvent.GetKeyCode() == WXK_UP )
+    if( aEvent.GetKeyCode() == WXK_RETURN || aEvent.GetKeyCode() == WXK_NUMPAD_ENTER || aEvent.GetKeyCode() == WXK_DOWN
+        || aEvent.GetKeyCode() == WXK_UP )
     {
         // wxPropertyGrid::PerformValidation() fails to return true when the event is vetoed
         // (though the code looks like it does it).  Anyway, for now make sure that we catch

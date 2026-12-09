@@ -36,7 +36,10 @@
 class SYMBOL_EDIT_FRAME_CONTEXT : public SYMBOL_EDITOR_CONTEXT
 {
 public:
-    explicit SYMBOL_EDIT_FRAME_CONTEXT( SYMBOL_EDIT_FRAME* aFrame ) : m_frame( aFrame ) {}
+    explicit SYMBOL_EDIT_FRAME_CONTEXT( SYMBOL_EDIT_FRAME* aFrame ) :
+            m_frame( aFrame )
+    {
+    }
 
     LIB_SYMBOL* GetCurSymbol() const override { return m_frame->GetCurSymbol(); }
 
@@ -52,10 +55,7 @@ public:
 
     bool IsContentModified() const override { return m_frame->IsContentModified(); }
 
-    void SetContentModified( bool aModified = true ) override
-    {
-        m_frame->GetScreen()->SetContentModified( aModified );
-    }
+    void SetContentModified( bool aModified = true ) override { m_frame->GetScreen()->SetContentModified( aModified ); }
 
     PROJECT& Prj() const override { return m_frame->Prj(); }
 

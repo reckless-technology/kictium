@@ -40,4 +40,4 @@ public:
     PCB_LAYER_ID m_Route_Layer_BOTTOM;
 };
 
-#endif  // PCB_SCREEN_H
+#endif // PCB_SCREEN_H

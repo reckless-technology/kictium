@@ -38,9 +38,9 @@ public:
     WRL1TRANSFORM( NAMEREGISTER* aDictionary, WRL1NODE* aNode );
     virtual ~WRL1TRANSFORM();
 
-    bool Read( WRLPROC& proc, WRL1BASE* aTopNode ) override;
-    bool AddRefNode( WRL1NODE* aNode ) override;
-    bool AddChildNode( WRL1NODE* aNode ) override;
+    bool    Read( WRLPROC& proc, WRL1BASE* aTopNode ) override;
+    bool    AddRefNode( WRL1NODE* aNode ) override;
+    bool    AddChildNode( WRL1NODE* aNode ) override;
     SGNODE* TranslateToSG( SGNODE* aParent, WRL1STATUS* sp ) override;
 
 private:
@@ -51,4 +51,4 @@ private:
     WRLROTATION scaleOrientation;
 };
 
-#endif  // VRML1_TRANSFORM_H
+#endif // VRML1_TRANSFORM_H

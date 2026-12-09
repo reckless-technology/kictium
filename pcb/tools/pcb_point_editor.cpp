@@ -113,20 +113,13 @@ static std::vector<VECTOR2I> getConstraintDirections( EDIT_RELATION* aRelation )
         appendDirection( directions, VECTOR2I( 1, -1 ) );
         break;
 
-    case EDIT_RELATION_KIND::SAME_X:
-        appendDirection( directions, VECTOR2I( 0, 1 ) );
-        break;
+    case EDIT_RELATION_KIND::SAME_X: appendDirection( directions, VECTOR2I( 0, 1 ) ); break;
 
-    case EDIT_RELATION_KIND::SAME_Y:
-        appendDirection( directions, VECTOR2I( 1, 0 ) );
-        break;
+    case EDIT_RELATION_KIND::SAME_Y: appendDirection( directions, VECTOR2I( 1, 0 ) ); break;
 
-    case EDIT_RELATION_KIND::POINT_ON_LINE:
-        appendDirection( directions, aRelation->Direction() );
-        break;
+    case EDIT_RELATION_KIND::POINT_ON_LINE: appendDirection( directions, aRelation->Direction() ); break;
 
-    default:
-        break;
+    default: break;
     }
 
     return directions;
@@ -148,17 +141,20 @@ enum RECT_POINTS
 
 enum RECT_LINES
 {
-    RECT_TOP, RECT_RIGHT, RECT_BOT, RECT_LEFT
+    RECT_TOP,
+    RECT_RIGHT,
+    RECT_BOT,
+    RECT_LEFT
 };
 
 
-static std::optional<CONSTRAINT_MEMBER> constraintMemberForEditPoint(
-        PCB_SHAPE* aShape, EDIT_POINTS* aPoints, EDIT_POINT* aEditedPoint )
+static std::optional<CONSTRAINT_MEMBER> constraintMemberForEditPoint( PCB_SHAPE* aShape, EDIT_POINTS* aPoints,
+                                                                      EDIT_POINT* aEditedPoint )
 {
     if( !aShape || !aPoints || !aEditedPoint )
         return std::nullopt;
 
-    SHAPE_T type = aShape->GetShape();
+    SHAPE_T  type = aShape->GetShape();
     VECTOR2I position = aEditedPoint->GetPosition();
 
     if( type == SHAPE_T::SEGMENT || type == SHAPE_T::ARC || type == SHAPE_T::BEZIER )
@@ -254,10 +250,7 @@ public:
         return tmp;
     }
 
-    std::vector<int> ViewGetLayers() const override
-    {
-        return { LAYER_SELECT_OVERLAY, LAYER_GP_OVERLAY };
-    }
+    std::vector<int> ViewGetLayers() const override { return { LAYER_SELECT_OVERLAY, LAYER_GP_OVERLAY }; }
 
     void ViewDraw( int aLayer, KIGFX::VIEW* aView ) const override
     {
@@ -266,8 +259,7 @@ public:
 
         wxArrayString strings;
         strings.push_back( KIGFX::PREVIEW::DimensionLabel( "r", m_radius, m_iuScale, m_units ) );
-        KIGFX::PREVIEW::DrawTextNextToCursor( aView, m_corner, m_quadrant, strings,
-                                              aLayer == LAYER_SELECT_OVERLAY );
+        KIGFX::PREVIEW::DrawTextNextToCursor( aView, m_corner, m_quadrant, strings, aLayer == LAYER_SELECT_OVERLAY );
     }
 
     void Set( int aRadius, const VECTOR2I& aCorner, const VECTOR2I& aQuadrant, EDA_UNITS aUnits )
@@ -279,15 +271,9 @@ public:
         m_visible = true;
     }
 
-    void Hide()
-    {
-        m_visible = false;
-    }
+    void Hide() { m_visible = false; }
 
-    wxString GetClass() const override
-    {
-        return wxT( "RECT_RADIUS_TEXT_ITEM" );
-    }
+    wxString GetClass() const override { return wxT( "RECT_RADIUS_TEXT_ITEM" ); }
 
 private:
     const EDA_IU_SCALE& m_iuScale;
@@ -342,54 +328,45 @@ public:
         aPoints.Point( RECT_RADIUS ).SetDrivesWholeShape();
 
         aPoints.AddLine( aPoints.Point( RECT_TOP_LEFT ), aPoints.Point( RECT_TOP_RIGHT ) );
-        aPoints.Line( RECT_TOP ).SetRelation(
-                EDIT_RELATION::PerpendicularTranslation( aPoints.Line( RECT_TOP ) ) );
+        aPoints.Line( RECT_TOP ).SetRelation( EDIT_RELATION::PerpendicularTranslation( aPoints.Line( RECT_TOP ) ) );
         aPoints.AddLine( aPoints.Point( RECT_TOP_RIGHT ), aPoints.Point( RECT_BOT_RIGHT ) );
-        aPoints.Line( RECT_RIGHT ).SetRelation(
-                EDIT_RELATION::PerpendicularTranslation( aPoints.Line( RECT_RIGHT ) ) );
+        aPoints.Line( RECT_RIGHT ).SetRelation( EDIT_RELATION::PerpendicularTranslation( aPoints.Line( RECT_RIGHT ) ) );
         aPoints.AddLine( aPoints.Point( RECT_BOT_RIGHT ), aPoints.Point( RECT_BOT_LEFT ) );
-        aPoints.Line( RECT_BOT ).SetRelation(
-                EDIT_RELATION::PerpendicularTranslation( aPoints.Line( RECT_BOT ) ) );
+        aPoints.Line( RECT_BOT ).SetRelation( EDIT_RELATION::PerpendicularTranslation( aPoints.Line( RECT_BOT ) ) );
         aPoints.AddLine( aPoints.Point( RECT_BOT_LEFT ), aPoints.Point( RECT_TOP_LEFT ) );
-        aPoints.Line( RECT_LEFT ).SetRelation(
-                EDIT_RELATION::PerpendicularTranslation( aPoints.Line( RECT_LEFT ) ) );
+        aPoints.Line( RECT_LEFT ).SetRelation( EDIT_RELATION::PerpendicularTranslation( aPoints.Line( RECT_LEFT ) ) );
     }
 
-    static void UpdateItem( PCB_SHAPE& aRectangle, const EDIT_POINT& aEditedPoint,
-                            EDIT_POINTS& aPoints, const VECTOR2I& aMinSize = { 0, 0 } )
+    static void UpdateItem( PCB_SHAPE& aRectangle, const EDIT_POINT& aEditedPoint, EDIT_POINTS& aPoints,
+                            const VECTOR2I& aMinSize = { 0, 0 } )
     {
         // You can have more points if your item wants to have more points
         // (this class assumes the rect points come first, but that can be changed)
         CHECK_POINT_COUNT_GE( aPoints, RECT_MAX_POINTS );
 
-        auto setLeft =
-                [&]( int left )
-                {
-                    aPoints.SwapX() ? aRectangle.SetRight( left ) : aRectangle.SetLeft( left );
-                };
-        auto setRight =
-                [&]( int right )
-                {
-                    aPoints.SwapX() ? aRectangle.SetLeft( right ) : aRectangle.SetRight( right );
-                };
-        auto setTop =
-                [&]( int top )
-                {
-                    aPoints.SwapY() ? aRectangle.SetBottom( top ) : aRectangle.SetTop( top );
-                };
-        auto setBottom =
-                [&]( int bottom )
-                {
-                    aPoints.SwapY() ? aRectangle.SetTop( bottom ) : aRectangle.SetBottom( bottom );
-                };
+        auto setLeft = [&]( int left )
+        {
+            aPoints.SwapX() ? aRectangle.SetRight( left ) : aRectangle.SetLeft( left );
+        };
+        auto setRight = [&]( int right )
+        {
+            aPoints.SwapX() ? aRectangle.SetLeft( right ) : aRectangle.SetRight( right );
+        };
+        auto setTop = [&]( int top )
+        {
+            aPoints.SwapY() ? aRectangle.SetBottom( top ) : aRectangle.SetTop( top );
+        };
+        auto setBottom = [&]( int bottom )
+        {
+            aPoints.SwapY() ? aRectangle.SetTop( bottom ) : aRectangle.SetBottom( bottom );
+        };
 
         VECTOR2I topLeft = aPoints.Point( RECT_TOP_LEFT ).GetPosition();
         VECTOR2I topRight = aPoints.Point( RECT_TOP_RIGHT ).GetPosition();
         VECTOR2I botLeft = aPoints.Point( RECT_BOT_LEFT ).GetPosition();
         VECTOR2I botRight = aPoints.Point( RECT_BOT_RIGHT ).GetPosition();
 
-        PinEditedCorner( aEditedPoint, aPoints, topLeft, topRight, botLeft, botRight,
-                         { 0, 0 }, { 0, 0 }, aMinSize );
+        PinEditedCorner( aEditedPoint, aPoints, topLeft, topRight, botLeft, botRight, { 0, 0 }, { 0, 0 }, aMinSize );
 
         if( isModified( aEditedPoint, aPoints.Point( RECT_TOP_LEFT ) )
             || isModified( aEditedPoint, aPoints.Point( RECT_TOP_RIGHT ) )
@@ -440,8 +417,7 @@ public:
         for( unsigned i = 0; i < aPoints.LinesSize(); ++i )
         {
             if( !isModified( aEditedPoint, aPoints.Line( i ) ) )
-                aPoints.Line( i ).SetRelation(
-                        EDIT_RELATION::PerpendicularTranslation( aPoints.Line( i ) ) );
+                aPoints.Line( i ).SetRelation( EDIT_RELATION::PerpendicularTranslation( aPoints.Line( i ) ) );
         }
     }
 
@@ -505,10 +481,10 @@ public:
      * @param aHoleSize the pad's hole size (or {0,0} if it has no hole)
      * @param aMinSize
      */
-    static void PinEditedCorner( const EDIT_POINT& aEditedPoint, const EDIT_POINTS& aEditPoints,
-                                VECTOR2I& aTopLeft, VECTOR2I& aTopRight, VECTOR2I& aBotLeft, VECTOR2I& aBotRight,
-                                const VECTOR2I& aHole = { 0, 0 }, const VECTOR2I& aHoleSize = { 0, 0 },
-                                const VECTOR2I& aMinSize = { 0, 0 } )
+    static void PinEditedCorner( const EDIT_POINT& aEditedPoint, const EDIT_POINTS& aEditPoints, VECTOR2I& aTopLeft,
+                                 VECTOR2I& aTopRight, VECTOR2I& aBotLeft, VECTOR2I& aBotRight,
+                                 const VECTOR2I& aHole = { 0, 0 }, const VECTOR2I& aHoleSize = { 0, 0 },
+                                 const VECTOR2I& aMinSize = { 0, 0 } )
     {
         int minWidth = std::max( EDA_UNIT_UTILS::Mils2IU( pcbIUScale, 1 ), aMinSize.x );
         int minHeight = std::max( EDA_UNIT_UTILS::Mils2IU( pcbIUScale, 1 ), aMinSize.y );
@@ -621,7 +597,8 @@ class ZONE_POINT_EDIT_BEHAVIOR : public POINT_EDIT_BEHAVIOR
 public:
     ZONE_POINT_EDIT_BEHAVIOR( ZONE& aZone ) :
             m_zone( aZone )
-    {}
+    {
+    }
 
     void MakePoints( EDIT_POINTS& aPoints ) override
     {
@@ -683,7 +660,8 @@ class BARCODE_POINT_EDIT_BEHAVIOR : public POINT_EDIT_BEHAVIOR
 public:
     BARCODE_POINT_EDIT_BEHAVIOR( PCB_BARCODE& aBarcode ) :
             m_barcode( aBarcode )
-    {}
+    {
+    }
 
     PCB_SHAPE makeDummyRect()
     {
@@ -702,11 +680,10 @@ public:
             return;
         }
 
-        auto set45Constraint =
-                [&]( int a, int b )
-                {
-                    aPoints.Point( a ).SetRelation( EDIT_RELATION::Angle45( aPoints.Point( b ) ) );
-                };
+        auto set45Constraint = [&]( int a, int b )
+        {
+            aPoints.Point( a ).SetRelation( EDIT_RELATION::Angle45( aPoints.Point( b ) ) );
+        };
 
         RECTANGLE_POINT_EDIT_BEHAVIOR::MakePoints( makeDummyRect(), aPoints );
 
@@ -779,9 +756,7 @@ public:
             aPoints.AddPoint( toWorld( cornerLocal( 0, 1 ) ) );
             break;
 
-        default:
-            wxFAIL_MSG( wxT( "MakePoints: unhandled PCB_GRID_TYPE" ) );
-            break;
+        default: wxFAIL_MSG( wxT( "MakePoints: unhandled PCB_GRID_TYPE" ) ); break;
         }
     }
 
@@ -810,9 +785,7 @@ public:
             aPoints.Point( 4 ).SetPosition( toWorld( cornerLocal( 0, 1 ) ) );
             return true;
 
-        default:
-            wxFAIL_MSG( wxT( "UpdatePoints: unhandled PCB_GRID_TYPE" ) );
-            return false;
+        default: wxFAIL_MSG( wxT( "UpdatePoints: unhandled PCB_GRID_TYPE" ) ); return false;
         }
     }
 
@@ -892,9 +865,7 @@ public:
             break;
         }
 
-        default:
-            wxFAIL_MSG( wxT( "UpdateItem: unhandled PCB_GRID_TYPE" ) );
-            break;
+        default: wxFAIL_MSG( wxT( "UpdateItem: unhandled PCB_GRID_TYPE" ) ); break;
         }
     }
 
@@ -947,7 +918,8 @@ public:
     PCB_TABLECELL_POINT_EDIT_BEHAVIOR( PCB_TABLECELL& aCell ) :
             EDA_TABLECELL_POINT_EDIT_BEHAVIOR( aCell ),
             m_cell( aCell )
-    {}
+    {
+    }
 
     void MakePoints( EDIT_POINTS& aPoints ) override
     {
@@ -1033,7 +1005,8 @@ public:
     PAD_POINT_EDIT_BEHAVIOR( PAD& aPad, PCB_LAYER_ID aLayer ) :
             m_pad( aPad ),
             m_layer( aLayer )
-    {}
+    {
+    }
 
     void MakePoints( EDIT_POINTS& aPoints ) override
     {
@@ -1045,9 +1018,7 @@ public:
 
         switch( m_pad.GetShape( m_layer ) )
         {
-        case PAD_SHAPE::CIRCLE:
-            aPoints.AddPoint( VECTOR2I( shapePos.x + halfSize.x, shapePos.y ) );
-            break;
+        case PAD_SHAPE::CIRCLE: aPoints.AddPoint( VECTOR2I( shapePos.x + halfSize.x, shapePos.y ) ); break;
 
         case PAD_SHAPE::OVAL:
         case PAD_SHAPE::TRAPEZOID:
@@ -1120,11 +1091,11 @@ public:
                     std::swap( halfSize.x, halfSize.y );
 
                 aPoints.Point( RECT_TOP_LEFT ).SetPosition( shapePos - halfSize );
-                aPoints.Point( RECT_TOP_RIGHT ).SetPosition( VECTOR2I( shapePos.x + halfSize.x,
-                                                                       shapePos.y - halfSize.y ) );
+                aPoints.Point( RECT_TOP_RIGHT )
+                        .SetPosition( VECTOR2I( shapePos.x + halfSize.x, shapePos.y - halfSize.y ) );
                 aPoints.Point( RECT_BOT_RIGHT ).SetPosition( shapePos + halfSize );
-                aPoints.Point( RECT_BOT_LEFT ).SetPosition( VECTOR2I( shapePos.x - halfSize.x,
-                                                                      shapePos.y + halfSize.y ) );
+                aPoints.Point( RECT_BOT_LEFT )
+                        .SetPosition( VECTOR2I( shapePos.x - halfSize.x, shapePos.y + halfSize.y ) );
             }
 
             break;
@@ -1164,8 +1135,8 @@ public:
             VECTOR2I holeCenter = m_pad.GetPosition();
             VECTOR2I holeSize = m_pad.GetDrillSize();
 
-            RECTANGLE_POINT_EDIT_BEHAVIOR::PinEditedCorner( aEditedPoint, aPoints, topLeft, topRight,
-                                                            botLeft, botRight, holeCenter, holeSize );
+            RECTANGLE_POINT_EDIT_BEHAVIOR::PinEditedCorner( aEditedPoint, aPoints, topLeft, topRight, botLeft, botRight,
+                                                            holeCenter, holeSize );
 
             if( ( m_pad.GetOffset( m_layer ).x || m_pad.GetOffset( m_layer ).y )
                 || ( m_pad.GetDrillSize().x && m_pad.GetDrillSize().y ) )
@@ -1240,7 +1211,7 @@ public:
     }
 
 private:
-    PAD& m_pad;
+    PAD&         m_pad;
     PCB_LAYER_ID m_layer;
 };
 
@@ -1255,12 +1226,10 @@ class GENERATOR_POINT_EDIT_BEHAVIOR : public POINT_EDIT_BEHAVIOR
 public:
     GENERATOR_POINT_EDIT_BEHAVIOR( PCB_GENERATOR& aGenerator ) :
             m_generator( aGenerator )
-    {}
-
-    void MakePoints( EDIT_POINTS& aPoints ) override
     {
-        m_generator.MakeEditPoints( aPoints );
     }
+
+    void MakePoints( EDIT_POINTS& aPoints ) override { m_generator.MakeEditPoints( aPoints ); }
 
     bool UpdatePoints( EDIT_POINTS& aPoints ) override
     {
@@ -1268,8 +1237,8 @@ public:
         return true;
     }
 
-    void UpdateItem( const EDIT_POINT& aEditedPoint [[maybe_unused]], EDIT_POINTS& aPoints, COMMIT& aCommit [[maybe_unused]],
-                     std::vector<EDA_ITEM*>& aUpdatedItems [[maybe_unused]] ) override
+    void UpdateItem( const EDIT_POINT& aEditedPoint [[maybe_unused]], EDIT_POINTS& aPoints,
+                     COMMIT& aCommit [[maybe_unused]], std::vector<EDA_ITEM*>& aUpdatedItems [[maybe_unused]] ) override
     {
         m_generator.UpdateFromEditPoints( aPoints );
     }
@@ -1294,7 +1263,8 @@ public:
             m_dimension( aDimension ),
             m_originalTextPos( aDimension.GetTextPos() ),
             m_oldCrossBar( SEG{ aDimension.GetCrossbarStart(), aDimension.GetCrossbarEnd() } )
-    {}
+    {
+    }
 
     void UpdateTextAfterChange()
     {
@@ -1318,21 +1288,20 @@ public:
             const VECTOR2I oldProject = m_oldCrossBar.LineProject( m_originalTextPos );
             const VECTOR2I newProject = newCrossBar.LineProject( newTextPos );
 
-            const VECTOR2I oldProjectedOffset =
-                    oldProject - m_oldCrossBar.NearestPoint( oldProject );
+            const VECTOR2I oldProjectedOffset = oldProject - m_oldCrossBar.NearestPoint( oldProject );
             const VECTOR2I newProjectedOffset = newProject - newCrossBar.NearestPoint( newProject );
 
-            const bool textWasLeftOf = oldProjectedOffset.x < 0
-                                       || ( oldProjectedOffset.x == 0 && oldProjectedOffset.y > 0 );
-            const bool textIsLeftOf = newProjectedOffset.x < 0
-                                      || ( newProjectedOffset.x == 0 && newProjectedOffset.y > 0 );
+            const bool textWasLeftOf =
+                    oldProjectedOffset.x < 0 || ( oldProjectedOffset.x == 0 && oldProjectedOffset.y > 0 );
+            const bool textIsLeftOf =
+                    newProjectedOffset.x < 0 || ( newProjectedOffset.x == 0 && newProjectedOffset.y > 0 );
 
             if( textWasLeftOf != textIsLeftOf )
             {
                 // Flip whatever the user had set
                 m_dimension.SetHorizJustify( ( oldJustify == GR_TEXT_H_ALIGN_T::GR_TEXT_H_ALIGN_LEFT )
-                                                                    ? GR_TEXT_H_ALIGN_T::GR_TEXT_H_ALIGN_RIGHT
-                                                                    : GR_TEXT_H_ALIGN_T::GR_TEXT_H_ALIGN_LEFT );
+                                                     ? GR_TEXT_H_ALIGN_T::GR_TEXT_H_ALIGN_RIGHT
+                                                     : GR_TEXT_H_ALIGN_T::GR_TEXT_H_ALIGN_LEFT );
             }
         }
 
@@ -1353,18 +1322,17 @@ private:
         if( !KIGEOM::PointProjectsOntoSegment( m_originalTextPos, m_oldCrossBar ) )
         {
             const VECTOR2I cbNearestEndToText = KIGEOM::GetNearestEndpoint( m_oldCrossBar, m_originalTextPos );
-            const VECTOR2I rotTextOffsetFromCbCenter = GetRotated( m_originalTextPos - m_oldCrossBar.Center(),
-                                                                   rotation );
+            const VECTOR2I rotTextOffsetFromCbCenter =
+                    GetRotated( m_originalTextPos - m_oldCrossBar.Center(), rotation );
             const VECTOR2I rotTextOffsetFromCbEnd = GetRotated( m_originalTextPos - cbNearestEndToText, rotation );
 
             // Which of the two crossbar points is now in the right direction? They could be swapped over now.
             // If zero-length, doesn't matter, they're the same thing
-            const bool startIsInOffsetDirection = KIGEOM::PointIsInDirection( m_dimension.GetCrossbarStart(),
-                                                                              rotTextOffsetFromCbCenter,
-                                                                              newCrossBar.Center() );
+            const bool startIsInOffsetDirection = KIGEOM::PointIsInDirection(
+                    m_dimension.GetCrossbarStart(), rotTextOffsetFromCbCenter, newCrossBar.Center() );
 
-            const VECTOR2I& newCbRefPt = startIsInOffsetDirection ? m_dimension.GetCrossbarStart()
-                                                                  : m_dimension.GetCrossbarEnd();
+            const VECTOR2I& newCbRefPt =
+                    startIsInOffsetDirection ? m_dimension.GetCrossbarStart() : m_dimension.GetCrossbarEnd();
 
             // Apply the new offset to the correct crossbar point
             return newCbRefPt + rotTextOffsetFromCbEnd;
@@ -1398,7 +1366,8 @@ class ALIGNED_DIMENSION_POINT_EDIT_BEHAVIOR : public POINT_EDIT_BEHAVIOR
 public:
     ALIGNED_DIMENSION_POINT_EDIT_BEHAVIOR( PCB_DIM_ALIGNED& aDimension ) :
             m_dimension( aDimension )
-    {}
+    {
+    }
 
     void MakePoints( EDIT_POINTS& aPoints ) override
     {
@@ -1415,11 +1384,11 @@ public:
         {
             // Dimension height setting - edit points should move only along the feature lines
             aPoints.Point( DIM_CROSSBARSTART )
-                    .SetRelation( EDIT_RELATION::PointOnLine(
-                            aPoints.Point( DIM_CROSSBARSTART ), aPoints.Point( DIM_START ) ) );
+                    .SetRelation( EDIT_RELATION::PointOnLine( aPoints.Point( DIM_CROSSBARSTART ),
+                                                              aPoints.Point( DIM_START ) ) );
             aPoints.Point( DIM_CROSSBAREND )
-                    .SetRelation( EDIT_RELATION::PointOnLine(
-                            aPoints.Point( DIM_CROSSBAREND ), aPoints.Point( DIM_END ) ) );
+                    .SetRelation(
+                            EDIT_RELATION::PointOnLine( aPoints.Point( DIM_CROSSBAREND ), aPoints.Point( DIM_END ) ) );
         }
     }
 
@@ -1498,11 +1467,11 @@ private:
             m_dimension.Update();
 
             aPoints.Point( DIM_CROSSBARSTART )
-                    .SetRelation( EDIT_RELATION::PointOnLine(
-                            aPoints.Point( DIM_CROSSBARSTART ), aPoints.Point( DIM_START ) ) );
+                    .SetRelation( EDIT_RELATION::PointOnLine( aPoints.Point( DIM_CROSSBARSTART ),
+                                                              aPoints.Point( DIM_START ) ) );
             aPoints.Point( DIM_CROSSBAREND )
-                    .SetRelation( EDIT_RELATION::PointOnLine(
-                            aPoints.Point( DIM_CROSSBAREND ), aPoints.Point( DIM_END ) ) );
+                    .SetRelation(
+                            EDIT_RELATION::PointOnLine( aPoints.Point( DIM_CROSSBAREND ), aPoints.Point( DIM_END ) ) );
         }
         else if( isModified( aEditedPoint, aPoints.Point( DIM_END ) ) )
         {
@@ -1510,11 +1479,11 @@ private:
             m_dimension.Update();
 
             aPoints.Point( DIM_CROSSBARSTART )
-                    .SetRelation( EDIT_RELATION::PointOnLine(
-                            aPoints.Point( DIM_CROSSBARSTART ), aPoints.Point( DIM_START ) ) );
+                    .SetRelation( EDIT_RELATION::PointOnLine( aPoints.Point( DIM_CROSSBARSTART ),
+                                                              aPoints.Point( DIM_START ) ) );
             aPoints.Point( DIM_CROSSBAREND )
-                    .SetRelation( EDIT_RELATION::PointOnLine(
-                            aPoints.Point( DIM_CROSSBAREND ), aPoints.Point( DIM_END ) ) );
+                    .SetRelation(
+                            EDIT_RELATION::PointOnLine( aPoints.Point( DIM_CROSSBAREND ), aPoints.Point( DIM_END ) ) );
         }
         else if( isModified( aEditedPoint, aPoints.Point( DIM_TEXT ) ) )
         {
@@ -1545,8 +1514,8 @@ private:
             // Find vector from nearest dimension point to edit position
             VECTOR2I directionA( cursorPos - m_dimension.GetStart() );
             VECTOR2I directionB( cursorPos - m_dimension.GetEnd() );
-            VECTOR2I direction = directionA.SquaredEuclideanNorm() < directionB.SquaredEuclideanNorm() ? directionA
-                                                                                                      : directionB;
+            VECTOR2I direction =
+                    directionA.SquaredEuclideanNorm() < directionB.SquaredEuclideanNorm() ? directionA : directionB;
 
             bool     vert;
             VECTOR2D featureLine( cursorPos - m_dimension.GetStart() );
@@ -1607,7 +1576,8 @@ class DIM_CENTER_POINT_EDIT_BEHAVIOR : public POINT_EDIT_BEHAVIOR
 public:
     DIM_CENTER_POINT_EDIT_BEHAVIOR( PCB_DIM_CENTER& aDimension ) :
             m_dimension( aDimension )
-    {}
+    {
+    }
 
     void MakePoints( EDIT_POINTS& aPoints ) override
     {
@@ -1660,7 +1630,8 @@ class DIM_RADIAL_POINT_EDIT_BEHAVIOR : public POINT_EDIT_BEHAVIOR
 public:
     DIM_RADIAL_POINT_EDIT_BEHAVIOR( PCB_DIM_RADIAL& aDimension ) :
             m_dimension( aDimension )
-    {}
+    {
+    }
 
     void MakePoints( EDIT_POINTS& aPoints ) override
     {
@@ -1673,8 +1644,7 @@ public:
         aPoints.Point( DIM_END ).SetSnapConstraint( ALL_LAYERS );
 
         aPoints.Point( DIM_KNEE )
-                .SetRelation( EDIT_RELATION::PointOnLine( aPoints.Point( DIM_START ),
-                                                          aPoints.Point( DIM_END ) ) );
+                .SetRelation( EDIT_RELATION::PointOnLine( aPoints.Point( DIM_START ), aPoints.Point( DIM_END ) ) );
         aPoints.Point( DIM_KNEE ).SetSnapConstraint( IGNORE_SNAPS );
 
         aPoints.Point( DIM_TEXT ).SetRelation( EDIT_RELATION::Angle45( aPoints.Point( DIM_KNEE ) ) );
@@ -1703,8 +1673,7 @@ public:
             m_dimension.Update();
 
             aPoints.Point( DIM_KNEE )
-                    .SetRelation( EDIT_RELATION::PointOnLine( aPoints.Point( DIM_START ),
-                                                              aPoints.Point( DIM_END ) ) );
+                    .SetRelation( EDIT_RELATION::PointOnLine( aPoints.Point( DIM_START ), aPoints.Point( DIM_END ) ) );
         }
         else if( isModified( aEditedPoint, aPoints.Point( DIM_END ) ) )
         {
@@ -1718,8 +1687,7 @@ public:
             m_dimension.Update();
 
             aPoints.Point( DIM_KNEE )
-                    .SetRelation( EDIT_RELATION::PointOnLine( aPoints.Point( DIM_START ),
-                                                              aPoints.Point( DIM_END ) ) );
+                    .SetRelation( EDIT_RELATION::PointOnLine( aPoints.Point( DIM_START ), aPoints.Point( DIM_END ) ) );
         }
         else if( isModified( aEditedPoint, aPoints.Point( DIM_KNEE ) ) )
         {
@@ -1758,7 +1726,8 @@ class DIM_LEADER_POINT_EDIT_BEHAVIOR : public POINT_EDIT_BEHAVIOR
 public:
     DIM_LEADER_POINT_EDIT_BEHAVIOR( PCB_DIM_LEADER& aDimension ) :
             m_dimension( aDimension )
-    {}
+    {
+    }
 
     void MakePoints( EDIT_POINTS& aPoints ) override
     {
@@ -1821,7 +1790,8 @@ class TEXTBOX_POINT_EDIT_BEHAVIOR : public POINT_EDIT_BEHAVIOR
 public:
     TEXTBOX_POINT_EDIT_BEHAVIOR( PCB_TEXTBOX& aTextbox ) :
             m_textbox( aTextbox )
-    {}
+    {
+    }
 
     void MakePoints( EDIT_POINTS& aPoints ) override
     {
@@ -1928,7 +1898,7 @@ public:
     void UpdateItem( const EDIT_POINT& aEditedPoint, EDIT_POINTS& aPoints, COMMIT& aCommit,
                      std::vector<EDA_ITEM*>& aUpdatedItems ) override
     {
-        BOX2I oldBox = getBoundingBox();
+        BOX2I    oldBox = getBoundingBox();
         VECTOR2I oldCenter = oldBox.Centre();
 
         if( isModified( aEditedPoint, aPoints.Point( RECT_CENTER ) ) )
@@ -2101,7 +2071,8 @@ PCB_POINT_EDITOR::PCB_POINT_EDITOR() :
         m_angleSnapActive( false ),
         m_blockHoveredPoint( nullptr ),
         m_blockHoveredOwner( nullptr )
-{}
+{
+}
 
 
 void PCB_POINT_EDITOR::Reset( RESET_REASON aReason [[maybe_unused]] )
@@ -2179,22 +2150,21 @@ bool PCB_POINT_EDITOR::CanChamferCorner( const EDA_ITEM& aItem )
 }
 
 
-static VECTOR2I snapCorner( const VECTOR2I& aPrev, const VECTOR2I& aNext, const VECTOR2I& aGuess,
-                            double aAngleDeg )
+static VECTOR2I snapCorner( const VECTOR2I& aPrev, const VECTOR2I& aNext, const VECTOR2I& aGuess, double aAngleDeg )
 {
-    double angleRad = aAngleDeg * M_PI / 180.0;
+    double   angleRad = aAngleDeg * M_PI / 180.0;
     VECTOR2D prev( aPrev );
     VECTOR2D next( aNext );
-    double chord = ( next - prev ).EuclideanNorm();
-    double sinA = sin( angleRad );
+    double   chord = ( next - prev ).EuclideanNorm();
+    double   sinA = sin( angleRad );
 
     if( chord == 0.0 || fabs( sinA ) < 1e-9 )
         return aGuess;
 
-    double     radius = chord / ( 2.0 * sinA );
-    VECTOR2D   mid = ( prev + next ) / 2.0;
-    VECTOR2D   dir = next - prev;
-    VECTOR2D   normal( -dir.y, dir.x );
+    double   radius = chord / ( 2.0 * sinA );
+    VECTOR2D mid = ( prev + next ) / 2.0;
+    VECTOR2D dir = next - prev;
+    VECTOR2D normal( -dir.y, dir.x );
     normal = normal.Resize( 1 );
     double h_sq = radius * radius - ( chord * chord ) / 4.0;
     double h = h_sq > 0.0 ? sqrt( h_sq ) : 0.0;
@@ -2202,18 +2172,17 @@ static VECTOR2I snapCorner( const VECTOR2I& aPrev, const VECTOR2I& aNext, const 
     VECTOR2D center1 = mid + normal * h;
     VECTOR2D center2 = mid - normal * h;
 
-    auto project =
-            [&]( const VECTOR2D& center )
-            {
-                VECTOR2D v = VECTOR2D( aGuess ) - center;
+    auto project = [&]( const VECTOR2D& center )
+    {
+        VECTOR2D v = VECTOR2D( aGuess ) - center;
 
-                if( v.EuclideanNorm() == 0.0 )
-                    v = prev - center;
+        if( v.EuclideanNorm() == 0.0 )
+            v = prev - center;
 
-                v = v.Resize( 1 );
-                VECTOR2D p = center + v * radius;
-                return KiROUND( p );
-            };
+        v = v.Resize( 1 );
+        VECTOR2D p = center + v * radius;
+        return KiROUND( p );
+    };
 
     VECTOR2I p1 = project( center1 );
     VECTOR2I p2 = project( center2 );
@@ -2232,13 +2201,12 @@ bool PCB_POINT_EDITOR::Init()
 
     wxCHECK_MSG( m_selectionTool, false, wxT( "pcb.InteractiveSelection tool is not available" ) );
 
-    const auto arcIsEdited =
-            []( const SELECTION& aSelection ) -> bool
-            {
-                const EDA_ITEM* item = aSelection.Front();
-                return ( item != nullptr ) && ( item->Type() == PCB_SHAPE_T )
-                       && static_cast<const PCB_SHAPE*>( item )->GetShape() == SHAPE_T::ARC;
-            };
+    const auto arcIsEdited = []( const SELECTION& aSelection ) -> bool
+    {
+        const EDA_ITEM* item = aSelection.Front();
+        return ( item != nullptr ) && ( item->Type() == PCB_SHAPE_T )
+               && static_cast<const PCB_SHAPE*>( item )->GetShape() == SHAPE_T::ARC;
+    };
 
     using S_C = SELECTION_CONDITIONS;
 
@@ -2331,7 +2299,7 @@ std::unique_ptr<POINT_EDIT_BEHAVIOR> PCB_POINT_EDITOR::makeBehavior( EDA_ITEM* a
         case SHAPE_T::ELLIPSE:
         case SHAPE_T::ELLIPSE_ARC: behavior = std::make_unique<EDA_ELLIPSE_POINT_EDIT_BEHAVIOR>( *shape ); break;
 
-        default:        // suppress warnings
+        default: // suppress warnings
             break;
         }
 
@@ -2341,7 +2309,7 @@ std::unique_ptr<POINT_EDIT_BEHAVIOR> PCB_POINT_EDITOR::makeBehavior( EDA_ITEM* a
     case PCB_GROUP_T:
     {
         PCB_GROUP* group = static_cast<PCB_GROUP*>( aItem );
-        bool shapesOnly = true;
+        bool       shapesOnly = true;
 
         for( BOARD_ITEM* child : group->GetBoardItems() )
         {
@@ -2383,7 +2351,7 @@ std::unique_ptr<POINT_EDIT_BEHAVIOR> PCB_POINT_EDITOR::makeBehavior( EDA_ITEM* a
         // Pad edit only for the footprint editor
         if( m_isFootprintEditor )
         {
-            PAD& pad = static_cast<PAD&>( *aItem );
+            PAD&         pad = static_cast<PAD&>( *aItem );
             PCB_LAYER_ID activeLayer = m_frame ? m_frame->GetActiveLayer() : PADSTACK::TEMP_ALL_LAYERS;
 
             // Point editor only handles copper shape changes
@@ -2794,14 +2762,23 @@ static void blockDragPassNavigation( TOOL_EVENT* aEvent )
 
 
 // Commands that leave the board alone and so may run while a gesture holds its staged commit
-static const TOOL_ACTION* const blockDragSafeActions[] = {
-    &ACTIONS::updateMenu,        &ACTIONS::refreshPreview,      &ACTIONS::zoomRedraw,
-    &ACTIONS::cursorClick,       &ACTIONS::gridFast1,           &ACTIONS::gridFast2,
-    &ACTIONS::gridFastCycle,     &ACTIONS::gridNext,            &ACTIONS::gridPrev,
-    &ACTIONS::gridPreset,        &ACTIONS::toggleGrid,          &ACTIONS::toggleGridOverrides,
-    &ACTIONS::toggleCursor,      &ACTIONS::togglePolarCoords,   &PCB_ACTIONS::drag45Degree,
-    &PCB_ACTIONS::dragFreeAngle, nullptr
-};
+static const TOOL_ACTION* const blockDragSafeActions[] = { &ACTIONS::updateMenu,
+                                                           &ACTIONS::refreshPreview,
+                                                           &ACTIONS::zoomRedraw,
+                                                           &ACTIONS::cursorClick,
+                                                           &ACTIONS::gridFast1,
+                                                           &ACTIONS::gridFast2,
+                                                           &ACTIONS::gridFastCycle,
+                                                           &ACTIONS::gridNext,
+                                                           &ACTIONS::gridPrev,
+                                                           &ACTIONS::gridPreset,
+                                                           &ACTIONS::toggleGrid,
+                                                           &ACTIONS::toggleGridOverrides,
+                                                           &ACTIONS::toggleCursor,
+                                                           &ACTIONS::togglePolarCoords,
+                                                           &PCB_ACTIONS::drag45Degree,
+                                                           &PCB_ACTIONS::dragFreeAngle,
+                                                           nullptr };
 
 
 static bool blockDragAllowsCommand( const TOOL_EVENT& aEvent )
@@ -2871,11 +2848,12 @@ static void blockDragAppendConstraintCoMembers( BOARD* aBoard, std::vector<BOARD
         // A carried footprint's pads reach further clusters
         if( item->Type() == PCB_FOOTPRINT_T )
         {
-            item->RunOnChildren( [&]( BOARD_ITEM* aChild )
-                                 {
-                                     known.insert( aChild->m_Uuid );
-                                 },
-                                 RECURSE_MODE::RECURSE );
+            item->RunOnChildren(
+                    [&]( BOARD_ITEM* aChild )
+                    {
+                        known.insert( aChild->m_Uuid );
+                    },
+                    RECURSE_MODE::RECURSE );
         }
     }
 
@@ -4916,7 +4894,7 @@ int PCB_POINT_EDITOR::OnSelectionChange( const TOOL_EVENT& aEvent )
                 }
 
                 getViewControls()->ForceCursorPosition( false );
-                m_original = *m_editedPoint;    // Save the original position
+                m_original = *m_editedPoint; // Save the original position
                 getViewControls()->SetAutoPan( true );
                 inDrag = true;
 
@@ -4952,7 +4930,7 @@ int PCB_POINT_EDITOR::OnSelectionChange( const TOOL_EVENT& aEvent )
                 BOARD_ITEM* clone = static_cast<BOARD_ITEM*>( item->Clone() );
                 clone->SetParent( nullptr );
 
-                if( PCB_SHAPE* shape= dynamic_cast<PCB_SHAPE*>( item ) )
+                if( PCB_SHAPE* shape = dynamic_cast<PCB_SHAPE*>( item ) )
                 {
                     shape->SetFlags( IS_MOVING );
                     shape->UpdateHatching();
@@ -4980,8 +4958,7 @@ int PCB_POINT_EDITOR::OnSelectionChange( const TOOL_EVENT& aEvent )
 
             if( need_constraint )
             {
-                VECTOR2I origin = m_altConstraint ? m_altConstrainer.GetPosition()
-                                                  : m_original.GetPosition();
+                VECTOR2I origin = m_altConstraint ? m_altConstrainer.GetPosition() : m_original.GetPosition();
                 grid.SetAngleRestriction( origin, Is45Limited() ? 45.0 : 90.0 );
             }
             else
@@ -4997,16 +4974,11 @@ int PCB_POINT_EDITOR::OnSelectionChange( const TOOL_EVENT& aEvent )
 
                 switch( item->Type() )
                 {
-                case PCB_ZONE_T:
-                    isPoly = true;
-                    break;
+                case PCB_ZONE_T: isPoly = true; break;
 
-                case PCB_SHAPE_T:
-                    isPoly = static_cast<PCB_SHAPE*>( item )->GetShape() == SHAPE_T::POLY;
-                    break;
+                case PCB_SHAPE_T: isPoly = static_cast<PCB_SHAPE*>( item )->GetShape() == SHAPE_T::POLY; break;
 
-                default:
-                    break;
+                default: break;
                 }
 
                 if( isPoly )
@@ -5015,8 +4987,8 @@ int PCB_POINT_EDITOR::OnSelectionChange( const TOOL_EVENT& aEvent )
 
                     if( policy )
                     {
-                        POLYGON_LINE_MODE targetMode = ctrlHeld ? POLYGON_LINE_MODE::FIXED_LENGTH
-                                                                : POLYGON_LINE_MODE::CONVERGING;
+                        POLYGON_LINE_MODE targetMode =
+                                ctrlHeld ? POLYGON_LINE_MODE::FIXED_LENGTH : POLYGON_LINE_MODE::CONVERGING;
 
                         if( policy->GetMode() != targetMode )
                             policy->SetMode( targetMode );
@@ -5030,17 +5002,16 @@ int PCB_POINT_EDITOR::OnSelectionChange( const TOOL_EVENT& aEvent )
 
             switch( m_editedPoint->GetSnapConstraint() )
             {
-            case IGNORE_SNAPS:                                      break;
-            case OBJECT_LAYERS: snapLayers = item->GetLayerSet();   break;
-            case ALL_LAYERS:    snapLayers = LSET::AllLayersMask(); break;
+            case IGNORE_SNAPS: break;
+            case OBJECT_LAYERS: snapLayers = item->GetLayerSet(); break;
+            case ALL_LAYERS: snapLayers = LSET::AllLayersMask(); break;
             }
 
             if( m_editedPoint->GetGridConstraint() == SNAP_BY_GRID )
             {
                 if( grid.GetUseGrid() )
                 {
-                    POLYGON_EDGE_DRAG_POLICY* dragPolicy =
-                            line ? line->GetDragPolicy() : nullptr;
+                    POLYGON_EDGE_DRAG_POLICY* dragPolicy = line ? line->GetDragPolicy() : nullptr;
 
                     bool snappedAlongPerp = false;
 
@@ -5055,7 +5026,7 @@ int PCB_POINT_EDITOR::OnSelectionChange( const TOOL_EVENT& aEvent )
                         // directly so each grid step produces one stable line position.
                         const VECTOR2I& origCenter = dragPolicy->GetOriginalCenter();
                         const VECTOR2I& perpVec = dragPolicy->GetPerpVector();
-                        double perpLen = VECTOR2D( perpVec ).EuclideanNorm();
+                        double          perpLen = VECTOR2D( perpVec ).EuclideanNorm();
 
                         if( perpLen > 0 )
                         {
@@ -5064,13 +5035,12 @@ int PCB_POINT_EDITOR::OnSelectionChange( const TOOL_EVENT& aEvent )
 
                             // Effective grid spacing along the perpendicular direction. For an
                             // axis-aligned edge this reduces to the grid pitch on that axis.
-                            double step = std::hypot( gridSize.x * perpUnit.x,
-                                                      gridSize.y * perpUnit.y );
+                            double step = std::hypot( gridSize.x * perpUnit.x, gridSize.y * perpUnit.y );
 
                             if( step > 0 )
                             {
-                                double offset = VECTOR2D( pos - origCenter ).Dot( perpUnit );
-                                double snapped = std::round( offset / step ) * step;
+                                double   offset = VECTOR2D( pos - origCenter ).Dot( perpUnit );
+                                double   snapped = std::round( offset / step ) * step;
                                 VECTOR2D snappedPt = VECTOR2D( origCenter ) + perpUnit * snapped;
                                 pos = VECTOR2I( KiROUND( snappedPt.x ), KiROUND( snappedPt.y ) );
                                 snappedAlongPerp = true;
@@ -5080,16 +5050,12 @@ int PCB_POINT_EDITOR::OnSelectionChange( const TOOL_EVENT& aEvent )
 
                     if( !snappedAlongPerp )
                     {
-                        VECTOR2I gridPt =
-                                grid.ResolveSnap( pos, {}, grid.GetItemGrid( item ), { item } )
-                                        .position;
+                        VECTOR2I gridPt = grid.ResolveSnap( pos, {}, grid.GetItemGrid( item ), { item } ).position;
 
                         VECTOR2I last = m_editedPoint->GetPosition();
                         VECTOR2I delta = pos - last;
                         VECTOR2I deltaGrid =
-                                gridPt
-                                - grid.ResolveSnap( last, {}, grid.GetItemGrid( item ), { item } )
-                                          .position;
+                                gridPt - grid.ResolveSnap( last, {}, grid.GetItemGrid( item ), { item } ).position;
 
                         if( abs( delta.x ) > grid.GetGrid().x / 2 )
                             pos.x = last.x + deltaGrid.x;
@@ -5129,8 +5095,8 @@ int PCB_POINT_EDITOR::OnSelectionChange( const TOOL_EVENT& aEvent )
 
                 if( idx != wxNOT_FOUND )
                 {
-                    int prevIdx = ( idx + m_editPoints->PointsSize() - 1 ) % m_editPoints->PointsSize();
-                    int nextIdx = ( idx + 1 ) % m_editPoints->PointsSize();
+                    int      prevIdx = ( idx + m_editPoints->PointsSize() - 1 ) % m_editPoints->PointsSize();
+                    int      nextIdx = ( idx + 1 ) % m_editPoints->PointsSize();
                     VECTOR2I prev = m_editPoints->Point( prevIdx ).GetPosition();
                     VECTOR2I next = m_editPoints->Point( nextIdx ).GetPosition();
                     SEG      segA( pos, prev );
@@ -5145,9 +5111,8 @@ int PCB_POINT_EDITOR::OnSelectionChange( const TOOL_EVENT& aEvent )
                         if( m_editedPoint->GetGridConstraint() == SNAP_TO_GRID && grid.GetSnap() )
                         {
                             VECTOR2I gridded =
-                                    grid.ResolveSnap( snapped, {}, grid.GetItemGrid( item ), { item } )
-                                            .position;
-                            double   griddedAng = SEG( gridded, prev ).Angle( SEG( gridded, next ) ).AsDegrees();
+                                    grid.ResolveSnap( snapped, {}, grid.GetItemGrid( item ), { item } ).position;
+                            double griddedAng = SEG( gridded, prev ).Angle( SEG( gridded, next ) ).AsDegrees();
 
                             snapped = std::abs( griddedAng - snapAng ) < 2.0 ? gridded : pos;
                         }
@@ -5163,13 +5128,12 @@ int PCB_POINT_EDITOR::OnSelectionChange( const TOOL_EVENT& aEvent )
                 }
             }
 
-            bool constraintSnapped = false;
+            bool                  constraintSnapped = false;
             std::vector<VECTOR2I> stationarySelfPoints;
             std::vector<SEG>      stationarySelfSegments;
 
             if( item->Type() == PCB_ZONE_T
-                || ( item->Type() == PCB_SHAPE_T
-                     && static_cast<PCB_SHAPE*>( item )->GetShape() == SHAPE_T::POLY ) )
+                || ( item->Type() == PCB_SHAPE_T && static_cast<PCB_SHAPE*>( item )->GetShape() == SHAPE_T::POLY ) )
             {
                 const EDIT_LINE* editedLine = dynamic_cast<const EDIT_LINE*>( m_editedPoint );
 
@@ -5179,8 +5143,7 @@ int PCB_POINT_EDITOR::OnSelectionChange( const TOOL_EVENT& aEvent )
 
                     if( &point != m_editedPoint
                         && ( !editedLine
-                             || ( &point != &editedLine->GetOrigin()
-                                  && &point != &editedLine->GetEnd() ) ) )
+                             || ( &point != &editedLine->GetOrigin() && &point != &editedLine->GetEnd() ) ) )
                     {
                         stationarySelfPoints.push_back( point.GetPosition() );
                     }
@@ -5190,8 +5153,7 @@ int PCB_POINT_EDITOR::OnSelectionChange( const TOOL_EVENT& aEvent )
                 {
                     const EDIT_LINE& stationaryLine = m_editPoints->Line( i );
 
-                    if( &stationaryLine != editedLine
-                        && &stationaryLine.GetOrigin() != m_editedPoint
+                    if( &stationaryLine != editedLine && &stationaryLine.GetOrigin() != m_editedPoint
                         && &stationaryLine.GetEnd() != m_editedPoint
                         && ( !editedLine
                              || ( &stationaryLine.GetOrigin() != &editedLine->GetOrigin()
@@ -5199,9 +5161,8 @@ int PCB_POINT_EDITOR::OnSelectionChange( const TOOL_EVENT& aEvent )
                                   && &stationaryLine.GetEnd() != &editedLine->GetOrigin()
                                   && &stationaryLine.GetEnd() != &editedLine->GetEnd() ) ) )
                     {
-                        stationarySelfSegments.emplace_back(
-                                stationaryLine.GetOrigin().GetPosition(),
-                                stationaryLine.GetEnd().GetPosition() );
+                        stationarySelfSegments.emplace_back( stationaryLine.GetOrigin().GetPosition(),
+                                                             stationaryLine.GetEnd().GetPosition() );
                     }
                 }
             }
@@ -5252,15 +5213,13 @@ int PCB_POINT_EDITOR::OnSelectionChange( const TOOL_EVENT& aEvent )
                 }
             }
 
-            grid.SetStationarySelfGeometry( std::move( stationarySelfPoints ),
-                                            std::move( stationarySelfSegments ) );
+            grid.SetStationarySelfGeometry( std::move( stationarySelfPoints ), std::move( stationarySelfSegments ) );
 
             // Apply 45 degree or other constraints
             if( !m_angleSnapActive && m_altConstraint )
             {
                 m_editedPoint->SetPosition(
-                        grid.ResolveSnap( pos, snapLayers, grid.GetItemGrid( item ), { item } )
-                                .position );
+                        grid.ResolveSnap( pos, snapLayers, grid.GetItemGrid( item ), { item } ).position );
                 constraintSnapped = true;
             }
             else if( !m_angleSnapActive && m_editedPoint->IsConstrained() )
@@ -5276,9 +5235,7 @@ int PCB_POINT_EDITOR::OnSelectionChange( const TOOL_EVENT& aEvent )
                 {
                     VECTOR2I constrainedPos = m_editedPoint->GetPosition();
                     VECTOR2I snapPos =
-                            grid.ResolveSnap( constrainedPos, snapLayers, grid.GetItemGrid( item ),
-                                              { item } )
-                                    .position;
+                            grid.ResolveSnap( constrainedPos, snapLayers, grid.GetItemGrid( item ), { item } ).position;
 
                     // Require the relation to preserve the discrete anchor exactly.
                     if( snapPos != constrainedPos )
@@ -5295,8 +5252,7 @@ int PCB_POINT_EDITOR::OnSelectionChange( const TOOL_EVENT& aEvent )
             else if( !m_angleSnapActive && m_editedPoint->GetGridConstraint() == SNAP_TO_GRID )
             {
                 m_editedPoint->SetPosition(
-                        grid.ResolveSnap( pos, snapLayers, grid.GetItemGrid( item ), { item } )
-                                .position );
+                        grid.ResolveSnap( pos, snapLayers, grid.GetItemGrid( item ), { item } ).position );
             }
             else
             {
@@ -5320,13 +5276,12 @@ int PCB_POINT_EDITOR::OnSelectionChange( const TOOL_EVENT& aEvent )
 
             if( m_radiusHelper )
             {
-                if( m_editPoints->PointsSize() > RECT_RADIUS
-                    && m_editedPoint == &m_editPoints->Point( RECT_RADIUS ) )
+                if( m_editPoints->PointsSize() > RECT_RADIUS && m_editedPoint == &m_editPoints->Point( RECT_RADIUS ) )
                 {
                     if( PCB_SHAPE* rect = dynamic_cast<PCB_SHAPE*>( item ) )
                     {
-                        int radius = rect->GetCornerRadius();
-                        int offset = radius - M_SQRT1_2 * radius;
+                        int      radius = rect->GetCornerRadius();
+                        int      offset = radius - M_SQRT1_2 * radius;
                         VECTOR2I topLeft = rect->GetTopLeft();
                         VECTOR2I botRight = rect->GetBotRight();
                         VECTOR2I topRight( botRight.x, topLeft.y );
@@ -5401,7 +5356,7 @@ int PCB_POINT_EDITOR::OnSelectionChange( const TOOL_EVENT& aEvent )
                 commit.Push( _( "Move Point" ) );
             }
 
-            if( PCB_SHAPE* shape= dynamic_cast<PCB_SHAPE*>( item ) )
+            if( PCB_SHAPE* shape = dynamic_cast<PCB_SHAPE*>( item ) )
             {
                 shape->ClearFlags( IS_MOVING );
                 shape->UpdateHatching();
@@ -5455,7 +5410,7 @@ int PCB_POINT_EDITOR::OnSelectionChange( const TOOL_EVENT& aEvent )
 
                 commit.Revert();
 
-                if( PCB_SHAPE* shape= dynamic_cast<PCB_SHAPE*>( item ) )
+                if( PCB_SHAPE* shape = dynamic_cast<PCB_SHAPE*>( item ) )
                 {
                     shape->ClearFlags( IS_MOVING );
                     shape->UpdateHatching();
@@ -5840,8 +5795,7 @@ void PCB_POINT_EDITOR::updateItem( BOARD_COMMIT& aCommit )
         getView()->Update( &m_preview );
         break;
     }
-    default:
-        break;
+    default: break;
     }
 
     // Update the item and any affected items
@@ -5870,7 +5824,7 @@ void PCB_POINT_EDITOR::updatePoints()
     if( !m_editorBehavior )
         return;
 
-    int editedIndex = -1;
+    int  editedIndex = -1;
     bool editingLine = false;
 
     if( m_editedPoint )
@@ -5971,16 +5925,11 @@ void PCB_POINT_EDITOR::setAltConstraint( bool aEnabled )
     {
         switch( parent->Type() )
         {
-        case PCB_ZONE_T:
-            isPoly = true;
-            break;
+        case PCB_ZONE_T: isPoly = true; break;
 
-        case PCB_SHAPE_T:
-            isPoly = static_cast<PCB_SHAPE*>( parent )->GetShape() == SHAPE_T::POLY;
-            break;
+        case PCB_SHAPE_T: isPoly = static_cast<PCB_SHAPE*>( parent )->GetShape() == SHAPE_T::POLY; break;
 
-        default:
-            break;
+        default: break;
         }
     }
 
@@ -6068,9 +6017,7 @@ bool PCB_POINT_EDITOR::CanRemoveCorner( const SELECTION& )
 
     switch( item->Type() )
     {
-    case PCB_ZONE_T:
-        polyset = static_cast<ZONE*>( item )->Outline();
-        break;
+    case PCB_ZONE_T: polyset = static_cast<ZONE*>( item )->Outline(); break;
 
     case PCB_SHAPE_T:
         if( static_cast<PCB_SHAPE*>( item )->GetShape() == SHAPE_T::POLY )
@@ -6080,8 +6027,7 @@ bool PCB_POINT_EDITOR::CanRemoveCorner( const SELECTION& )
 
         break;
 
-    default:
-        return false;
+    default: return false;
     }
 
     std::pair<bool, SHAPE_POLY_SET::VERTEX_INDEX> vertex = findVertex( *polyset, *m_editedPoint );
@@ -6095,8 +6041,7 @@ bool PCB_POINT_EDITOR::CanRemoveCorner( const SELECTION& )
     // degenerating the polygon.
     // The first condition allows one to remove all corners from holes (when
     // there are only 2 vertices left, a hole is removed).
-    if( vertexIdx.m_contour == 0
-            && polyset->Polygon( vertexIdx.m_polygon )[vertexIdx.m_contour].PointCount() <= 3 )
+    if( vertexIdx.m_contour == 0 && polyset->Polygon( vertexIdx.m_polygon )[vertexIdx.m_contour].PointCount() <= 3 )
     {
         return false;
     }
@@ -6122,15 +6067,15 @@ int PCB_POINT_EDITOR::addCorner( const TOOL_EVENT& aEvent [[maybe_unused]] )
     if( !item || !CanAddCorner( *item ) )
         return 0;
 
-    PCB_SHAPE* graphicItem = dynamic_cast<PCB_SHAPE*>( item );
+    PCB_SHAPE*   graphicItem = dynamic_cast<PCB_SHAPE*>( item );
     BOARD_COMMIT commit( frame );
 
     if( item->Type() == PCB_ZONE_T || ( graphicItem && graphicItem->GetShape() == SHAPE_T::POLY ) )
     {
-        unsigned int nearestIdx = 0;
-        unsigned int nextNearestIdx = 0;
-        unsigned int nearestDist = INT_MAX;
-        unsigned int firstPointInContour = 0;
+        unsigned int    nearestIdx = 0;
+        unsigned int    nextNearestIdx = 0;
+        unsigned int    nearestDist = INT_MAX;
+        unsigned int    firstPointInContour = 0;
         SHAPE_POLY_SET* zoneOutline;
 
         if( item->Type() == PCB_ZONE_T )
@@ -6150,19 +6095,19 @@ int PCB_POINT_EDITOR::addCorner( const TOOL_EVENT& aEvent [[maybe_unused]] )
         // and therefore break this segment into two segments
 
         // Object to iterate through the corners of the outlines (main contour and its holes)
-        SHAPE_POLY_SET::ITERATOR iterator = zoneOutline->Iterate( 0, zoneOutline->OutlineCount()-1,
+        SHAPE_POLY_SET::ITERATOR iterator = zoneOutline->Iterate( 0, zoneOutline->OutlineCount() - 1,
                                                                   /* IterateHoles */ true );
-        int curr_idx = 0;
+        int                      curr_idx = 0;
 
         // Iterate through all the corners of the outlines and search the best segment
         for( ; iterator; iterator++, curr_idx++ )
         {
-            int jj = curr_idx+1;
+            int jj = curr_idx + 1;
 
             if( iterator.IsEndContour() )
-            {   // We reach the last point of the current contour (main or hole)
+            { // We reach the last point of the current contour (main or hole)
                 jj = firstPointInContour;
-                firstPointInContour = curr_idx+1;     // Prepare next contour analysis
+                firstPointInContour = curr_idx + 1; // Prepare next contour analysis
             }
 
             SEG curr_segment( zoneOutline->CVertex( curr_idx ), zoneOutline->CVertex( jj ) );
@@ -6194,9 +6139,16 @@ int PCB_POINT_EDITOR::addCorner( const TOOL_EVENT& aEvent [[maybe_unused]] )
         // past new vertex issue 2329 members only exist on hole free polys index past outline count is a hole vertex
         if( graphicItem && nextNearestIdx < (unsigned) zoneOutline->COutline( 0 ).PointCount() )
         {
-            RemapPolygonVertexMembers( frame->GetBoard(), graphicItem->m_Uuid, (int) nextNearestIdx, 1,
-                                       [&]( BOARD_ITEM* aConstraint ) { commit.Modify( aConstraint ); },
-                                       [&]( BOARD_ITEM* aConstraint ) { commit.Remove( aConstraint ); } );
+            RemapPolygonVertexMembers(
+                    frame->GetBoard(), graphicItem->m_Uuid, (int) nextNearestIdx, 1,
+                    [&]( BOARD_ITEM* aConstraint )
+                    {
+                        commit.Modify( aConstraint );
+                    },
+                    [&]( BOARD_ITEM* aConstraint )
+                    {
+                        commit.Remove( aConstraint );
+                    } );
         }
 
         if( item->Type() == PCB_ZONE_T )
@@ -6290,13 +6242,13 @@ int PCB_POINT_EDITOR::removeCorner( const TOOL_EVENT& aEvent [[maybe_unused]] )
         return 0;
 
     PCB_BASE_FRAME* frame = getEditFrame<PCB_BASE_FRAME>();
-    BOARD_COMMIT commit( frame );
-    auto vertex = findVertex( *polygon, *m_editedPoint );
+    BOARD_COMMIT    commit( frame );
+    auto            vertex = findVertex( *polygon, *m_editedPoint );
 
     if( vertex.first )
     {
         const auto& vertexIdx = vertex.second;
-        auto& outline = polygon->Polygon( vertexIdx.m_polygon )[vertexIdx.m_contour];
+        auto&       outline = polygon->Polygon( vertexIdx.m_polygon )[vertexIdx.m_contour];
 
         if( outline.PointCount() > 3 )
         {
@@ -6308,9 +6260,16 @@ int PCB_POINT_EDITOR::removeCorner( const TOOL_EVENT& aEvent [[maybe_unused]] )
             // index removed vertex member retires its constraint later ordinals shift down issue 2329
             if( item->Type() == PCB_SHAPE_T && vertexIdx.m_contour == 0 )
             {
-                RemapPolygonVertexMembers( frame->GetBoard(), item->m_Uuid, vertexIdx.m_vertex, -1,
-                                           [&]( BOARD_ITEM* aConstraint ) { commit.Modify( aConstraint ); },
-                                           [&]( BOARD_ITEM* aConstraint ) { commit.Remove( aConstraint ); } );
+                RemapPolygonVertexMembers(
+                        frame->GetBoard(), item->m_Uuid, vertexIdx.m_vertex, -1,
+                        [&]( BOARD_ITEM* aConstraint )
+                        {
+                            commit.Modify( aConstraint );
+                        },
+                        [&]( BOARD_ITEM* aConstraint )
+                        {
+                            commit.Remove( aConstraint );
+                        } );
             }
         }
         else
@@ -6429,8 +6388,14 @@ int PCB_POINT_EDITOR::chamferCorner( const TOOL_EVENT& aEvent [[maybe_unused]] )
             // first threshold nearestIdx plus 1 deleting first nets negative one instead issue 2329
             if( item->Type() == PCB_SHAPE_T && nearestIdx < (unsigned) polygon->COutline( 0 ).PointCount() )
             {
-                auto modify = [&]( BOARD_ITEM* aConstraint ) { commit.Modify( aConstraint ); };
-                auto remove = [&]( BOARD_ITEM* aConstraint ) { commit.Remove( aConstraint ); };
+                auto modify = [&]( BOARD_ITEM* aConstraint )
+                {
+                    commit.Modify( aConstraint );
+                };
+                auto remove = [&]( BOARD_ITEM* aConstraint )
+                {
+                    commit.Remove( aConstraint );
+                };
 
                 RemapPolygonVertexMembers( frame->GetBoard(), item->m_Uuid, (int) nearestIdx + 1, 2, modify, remove );
                 RemapPolygonVertexMembers( frame->GetBoard(), item->m_Uuid, (int) nearestIdx, -1, modify, remove );
@@ -6491,11 +6456,11 @@ int PCB_POINT_EDITOR::changeArcEditMode( const TOOL_EVENT& aEvent )
 void PCB_POINT_EDITOR::setTransitions()
 {
     Go( &PCB_POINT_EDITOR::OnSelectionChange, ACTIONS::activatePointEditor.MakeEvent() );
-    Go( &PCB_POINT_EDITOR::movePoint,         PCB_ACTIONS::pointEditorMoveCorner.MakeEvent() );
-    Go( &PCB_POINT_EDITOR::movePoint,         PCB_ACTIONS::pointEditorMoveMidpoint.MakeEvent() );
-    Go( &PCB_POINT_EDITOR::addCorner,         PCB_ACTIONS::pointEditorAddCorner.MakeEvent() );
-    Go( &PCB_POINT_EDITOR::removeCorner,      PCB_ACTIONS::pointEditorRemoveCorner.MakeEvent() );
-    Go( &PCB_POINT_EDITOR::chamferCorner,     PCB_ACTIONS::pointEditorChamferCorner.MakeEvent() );
+    Go( &PCB_POINT_EDITOR::movePoint, PCB_ACTIONS::pointEditorMoveCorner.MakeEvent() );
+    Go( &PCB_POINT_EDITOR::movePoint, PCB_ACTIONS::pointEditorMoveMidpoint.MakeEvent() );
+    Go( &PCB_POINT_EDITOR::addCorner, PCB_ACTIONS::pointEditorAddCorner.MakeEvent() );
+    Go( &PCB_POINT_EDITOR::removeCorner, PCB_ACTIONS::pointEditorRemoveCorner.MakeEvent() );
+    Go( &PCB_POINT_EDITOR::chamferCorner, PCB_ACTIONS::pointEditorChamferCorner.MakeEvent() );
     Go( &PCB_POINT_EDITOR::changeArcEditMode, ACTIONS::pointEditorArcKeepCenter.MakeEvent() );
     Go( &PCB_POINT_EDITOR::changeArcEditMode, ACTIONS::pointEditorArcKeepEndpoint.MakeEvent() );
     Go( &PCB_POINT_EDITOR::changeArcEditMode, ACTIONS::pointEditorArcKeepRadius.MakeEvent() );

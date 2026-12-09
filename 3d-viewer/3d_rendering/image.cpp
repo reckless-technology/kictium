@@ -18,7 +18,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
- /**
+/**
  * @file image.cpp
  * @brief one 8bit-channel image implementation.
  */
@@ -34,28 +34,34 @@
 
 
 #ifndef CLAMP
-#define CLAMP( n, min, max ) {if( n < min ) n=min; else if( n > max ) n = max;}
+#define CLAMP( n, min, max )                                                                                           \
+    {                                                                                                                  \
+        if( n < min )                                                                                                  \
+            n = min;                                                                                                   \
+        else if( n > max )                                                                                             \
+            n = max;                                                                                                   \
+    }
 #endif
 
 
 IMAGE::IMAGE( unsigned int aXsize, unsigned int aYsize )
 {
-    m_wxh    = aXsize * aYsize;
+    m_wxh = aXsize * aYsize;
     m_pixels = new unsigned char[m_wxh];
     memset( m_pixels, 0, m_wxh );
-    m_width   = aXsize;
-    m_height  = aYsize;
+    m_width = aXsize;
+    m_height = aYsize;
     m_wraping = IMAGE_WRAP::CLAMP;
 }
 
 
 IMAGE::IMAGE( const IMAGE& aSrcImage )
 {
-    m_wxh    = aSrcImage.GetWidth() * aSrcImage.GetHeight();
+    m_wxh = aSrcImage.GetWidth() * aSrcImage.GetHeight();
     m_pixels = new unsigned char[m_wxh];
     memcpy( m_pixels, aSrcImage.GetBuffer(), m_wxh );
-    m_width   = aSrcImage.GetWidth();
-    m_height  = aSrcImage.GetHeight();
+    m_width = aSrcImage.GetWidth();
+    m_height = aSrcImage.GetHeight();
     m_wraping = IMAGE_WRAP::CLAMP;
 }
 
@@ -93,8 +99,7 @@ bool IMAGE::wrapCoords( int* aXo, int* aYo ) const
         y = ( y >= (int) ( m_height - 1 ) ) ? ( y - m_height ) : y;
         break;
 
-    default:
-        break;
+    default: break;
     }
 
     if( ( x < 0 ) || ( x >= (int) m_width ) || ( y < 0 ) || ( y >= (int) m_height ) )
@@ -135,7 +140,7 @@ unsigned char IMAGE::Getpixel( int aX, int aY ) const
 void IMAGE::Hline( int aXStart, int aXEnd, int aY, unsigned char aValue )
 {
     if( ( aY < 0 ) || ( aY >= (int) m_height ) || ( ( aXStart < 0 ) && ( aXEnd < 0 ) )
-      || ( ( aXStart >= (int) m_width ) && ( aXEnd >= (int) m_width ) ) )
+        || ( ( aXStart >= (int) m_width ) && ( aXEnd >= (int) m_width ) ) )
         return;
 
     if( aXStart > aXEnd )
@@ -150,7 +155,7 @@ void IMAGE::Hline( int aXStart, int aXEnd, int aY, unsigned char aValue )
     if( aXStart < 0 )
         aXStart = 0;
 
-    if( aXEnd >= (int)m_width )
+    if( aXEnd >= (int) m_width )
         aXEnd = m_width - 1;
 
     unsigned char* pixelPtr = &m_pixels[aXStart + aY * m_width];
@@ -215,38 +220,36 @@ void IMAGE::CopyFull( const IMAGE* aImgA, const IMAGE* aImgB, IMAGE_OP aOperatio
 
     switch( aOperation )
     {
-    case IMAGE_OP::RAW:
-        memcpy( m_pixels, aImgA->m_pixels, m_wxh );
-        break;
+    case IMAGE_OP::RAW: memcpy( m_pixels, aImgA->m_pixels, m_wxh ); break;
 
     case IMAGE_OP::ADD:
-        for( unsigned int it = 0;it < m_wxh; it++ )
+        for( unsigned int it = 0; it < m_wxh; it++ )
         {
             aV = aImgA->m_pixels[it];
             bV = aImgB->m_pixels[it];
 
-            aV = (aV + bV);
-            aV = (aV > 255)?255:aV;
+            aV = ( aV + bV );
+            aV = ( aV > 255 ) ? 255 : aV;
 
             m_pixels[it] = aV;
         }
         break;
 
     case IMAGE_OP::SUB:
-        for( unsigned int it = 0;it < m_wxh; it++ )
+        for( unsigned int it = 0; it < m_wxh; it++ )
         {
             aV = aImgA->m_pixels[it];
             bV = aImgB->m_pixels[it];
 
-            aV = (aV - bV);
-            aV = (aV < 0)?0:aV;
+            aV = ( aV - bV );
+            aV = ( aV < 0 ) ? 0 : aV;
 
             m_pixels[it] = aV;
         }
         break;
 
     case IMAGE_OP::DIF:
-        for( unsigned int it = 0;it < m_wxh; it++ )
+        for( unsigned int it = 0; it < m_wxh; it++ )
         {
             aV = aImgA->m_pixels[it];
             bV = aImgB->m_pixels[it];
@@ -256,69 +259,67 @@ void IMAGE::CopyFull( const IMAGE* aImgA, const IMAGE* aImgB, IMAGE_OP aOperatio
         break;
 
     case IMAGE_OP::MUL:
-        for( unsigned int it = 0;it < m_wxh; it++ )
+        for( unsigned int it = 0; it < m_wxh; it++ )
         {
             aV = aImgA->m_pixels[it];
             bV = aImgB->m_pixels[it];
 
-            m_pixels[it] =
-                    (unsigned char) ( ( ( (float) aV / 255.0f ) * ( (float) bV / 255.0f ) ) * 255 );
+            m_pixels[it] = (unsigned char) ( ( ( (float) aV / 255.0f ) * ( (float) bV / 255.0f ) ) * 255 );
         }
         break;
 
     case IMAGE_OP::AND:
-        for( unsigned int it = 0;it < m_wxh; it++ )
+        for( unsigned int it = 0; it < m_wxh; it++ )
         {
             m_pixels[it] = aImgA->m_pixels[it] & aImgB->m_pixels[it];
         }
         break;
 
     case IMAGE_OP::OR:
-        for( unsigned int it = 0;it < m_wxh; it++ )
+        for( unsigned int it = 0; it < m_wxh; it++ )
         {
             m_pixels[it] = aImgA->m_pixels[it] | aImgB->m_pixels[it];
         }
         break;
 
     case IMAGE_OP::XOR:
-        for( unsigned int it = 0;it < m_wxh; it++ )
+        for( unsigned int it = 0; it < m_wxh; it++ )
         {
             m_pixels[it] = aImgA->m_pixels[it] ^ aImgB->m_pixels[it];
         }
         break;
 
     case IMAGE_OP::BLEND50:
-        for( unsigned int it = 0;it < m_wxh; it++ )
+        for( unsigned int it = 0; it < m_wxh; it++ )
         {
             aV = aImgA->m_pixels[it];
             bV = aImgB->m_pixels[it];
 
-            m_pixels[it] = (aV + bV) / 2;
+            m_pixels[it] = ( aV + bV ) / 2;
         }
         break;
 
     case IMAGE_OP::MIN:
-        for( unsigned int it = 0;it < m_wxh; it++ )
+        for( unsigned int it = 0; it < m_wxh; it++ )
         {
             aV = aImgA->m_pixels[it];
             bV = aImgB->m_pixels[it];
 
-            m_pixels[it] = (aV < bV)?aV:bV;
+            m_pixels[it] = ( aV < bV ) ? aV : bV;
         }
         break;
 
     case IMAGE_OP::MAX:
-        for( unsigned int it = 0;it < m_wxh; it++ )
+        for( unsigned int it = 0; it < m_wxh; it++ )
         {
             aV = aImgA->m_pixels[it];
             bV = aImgB->m_pixels[it];
 
-            m_pixels[it] = (aV > bV)?aV:bV;
+            m_pixels[it] = ( aV > bV ) ? aV : bV;
         }
         break;
 
-    default:
-        break;
+    default: break;
     }
 }
 
@@ -472,7 +473,7 @@ void IMAGE::EfxFilter( IMAGE* aInImg, IMAGE_FILTER aFilterType )
     S_FILTER filter = FILTERS[static_cast<int>( aFilterType )];
 
     aInImg->m_wraping = IMAGE_WRAP::CLAMP;
-    m_wraping         = IMAGE_WRAP::CLAMP;
+    m_wraping = IMAGE_WRAP::CLAMP;
 
     std::atomic<size_t> nextRow( 0 );
     std::atomic<size_t> threadsFinished( 0 );
@@ -481,36 +482,37 @@ void IMAGE::EfxFilter( IMAGE* aInImg, IMAGE_FILTER aFilterType )
 
     for( size_t ii = 0; ii < parallelThreadCount; ++ii )
     {
-        std::thread t = std::thread( [&]()
-        {
-            for( size_t iy = nextRow.fetch_add( 1 ); iy < m_height; iy = nextRow.fetch_add( 1 ) )
-            {
-                for( size_t ix = 0; ix < m_width; ix++ )
+        std::thread t = std::thread(
+                [&]()
                 {
-                    int v = 0;
-
-                    for( size_t sy = 0; sy < 5; sy++ )
+                    for( size_t iy = nextRow.fetch_add( 1 ); iy < m_height; iy = nextRow.fetch_add( 1 ) )
                     {
-                        for( size_t sx = 0; sx < 5; sx++ )
+                        for( size_t ix = 0; ix < m_width; ix++ )
                         {
-                            int factor = filter.kernel[sx][sy];
-                            unsigned char pixelv = aInImg->Getpixel( ix + sx - 2, iy + sy - 2 );
+                            int v = 0;
 
-                            v += pixelv * factor;
+                            for( size_t sy = 0; sy < 5; sy++ )
+                            {
+                                for( size_t sx = 0; sx < 5; sx++ )
+                                {
+                                    int           factor = filter.kernel[sx][sy];
+                                    unsigned char pixelv = aInImg->Getpixel( ix + sx - 2, iy + sy - 2 );
+
+                                    v += pixelv * factor;
+                                }
+                            }
+
+                            v /= filter.div;
+                            v += filter.offset;
+                            CLAMP( v, 0, 255 );
+
+                            /// @todo This needs to write to a separate buffer.
+                            m_pixels[ix + iy * m_width] = v;
                         }
                     }
 
-                    v /= filter.div;
-                    v += filter.offset;
-                    CLAMP(v, 0, 255);
-
-                    /// @todo This needs to write to a separate buffer.
-                    m_pixels[ix + iy * m_width] = v;
-                }
-            }
-
-            threadsFinished++;
-        } );
+                    threadsFinished++;
+                } );
 
         t.detach();
     }
@@ -561,7 +563,7 @@ void IMAGE::EfxFilter_SkipCenter( IMAGE* aInImg, IMAGE_FILTER aFilterType, unsig
             {
                 for( size_t sx = 0; sx < 5; sx++ )
                 {
-                    int factor = filter.kernel[sx][sy];
+                    int           factor = filter.kernel[sx][sy];
                     unsigned char pixelv = aInImg->Getpixel( ix + sx - 2, iy + sy - 2 );
 
                     v += pixelv * factor;
@@ -570,7 +572,7 @@ void IMAGE::EfxFilter_SkipCenter( IMAGE* aInImg, IMAGE_FILTER aFilterType, unsig
 
             v /= filter.div;
             v += filter.offset;
-            CLAMP(v, 0, 255);
+            CLAMP( v, 0, 255 );
 
             m_pixels[ix + iy * m_width] = v;
         }

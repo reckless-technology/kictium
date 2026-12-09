@@ -323,7 +323,7 @@ namespace
                                                    [&]( const SOURCE_PAD_STYLE_EXCEPTION* aEx )
                                                    {
                                         return aEx->Layer == native;
-                                    } );
+                                                   } );
 
             if( !native || it == exceptions.end() )
                 continue;

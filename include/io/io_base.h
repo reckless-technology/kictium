@@ -41,27 +41,33 @@ public:
     */
     struct KICOMMON_API IO_FILE_DESC
     {
-        wxString                 m_Description;    ///< Description shown in the file picker dialog
+        wxString m_Description; ///< Description shown in the file picker dialog
 
         /// Filter used for file pickers if m_IsFile is true.
         std::vector<std::string> m_FileExtensions;
 
         /// In case of folders: extensions of files inside.
         std::vector<std::string> m_ExtensionsInDir;
-        bool                     m_IsFile;          ///< Whether the library is a folder or a file
-        bool                     m_CanRead;         ///< Whether the IO can read this file type
-        bool                     m_CanWrite;        ///< Whether the IO can write this file type
+        bool                     m_IsFile;   ///< Whether the library is a folder or a file
+        bool                     m_CanRead;  ///< Whether the IO can read this file type
+        bool                     m_CanWrite; ///< Whether the IO can write this file type
 
         IO_FILE_DESC( const wxString& aDescription, const std::vector<std::string>& aFileExtensions,
-                      const std::vector<std::string>& aExtsInFolder = {}, bool aIsFile = true,
-                      bool aCanRead = true, bool aCanWrite = true ) :
+                      const std::vector<std::string>& aExtsInFolder = {}, bool aIsFile = true, bool aCanRead = true,
+                      bool aCanWrite = true ) :
                 m_Description( aDescription ),
-                m_FileExtensions( aFileExtensions ), m_ExtensionsInDir( aExtsInFolder ),
-                m_IsFile( aIsFile ), m_CanRead( aCanRead ), m_CanWrite( aCanWrite )
+                m_FileExtensions( aFileExtensions ),
+                m_ExtensionsInDir( aExtsInFolder ),
+                m_IsFile( aIsFile ),
+                m_CanRead( aCanRead ),
+                m_CanWrite( aCanWrite )
         {
         }
 
-        IO_FILE_DESC() : IO_FILE_DESC( wxEmptyString, {} ) {}
+        IO_FILE_DESC() :
+                IO_FILE_DESC( wxEmptyString, {} )
+        {
+        }
 
         /**
          * @return translated description + wildcards string for file dialogs.
@@ -91,10 +97,7 @@ public:
     /**
      * Set an optional progress reporter.
      */
-    virtual void SetProgressReporter( PROGRESS_REPORTER* aReporter )
-    {
-        m_progressReporter = aReporter;
-    }
+    virtual void SetProgressReporter( PROGRESS_REPORTER* aReporter ) { m_progressReporter = aReporter; }
 
     ////////////////////////////////////////////////////
     // Library-related functions
@@ -138,7 +141,7 @@ public:
      *
      * @throw IO_ERROR if there is a problem finding the library, or creating it.
      */
-    virtual void CreateLibrary( const wxString& aLibraryPath,
+    virtual void CreateLibrary( const wxString&                    aLibraryPath,
                                 const std::map<std::string, UTF8>* aProperties = nullptr );
 
     /**
@@ -158,7 +161,7 @@ public:
      *
      * @throw IO_ERROR if there is a problem deleting an existing library.
      */
-    virtual bool DeleteLibrary( const wxString& aLibraryPath,
+    virtual bool DeleteLibrary( const wxString&                    aLibraryPath,
                                 const std::map<std::string, UTF8>* aProperties = nullptr );
 
     /**
@@ -236,13 +239,13 @@ public:
      * @return a new instance of dialog that configures this plugin, or nullptr if this plugin
      *         does not support a configuration dialog.  Caller takes ownership.
      */
-    virtual DIALOG_SHIM* CreateConfigurationDialog( wxWindow* aParent [[maybe_unused]], const wxString& aLibraryPath [[maybe_unused]] )
+    virtual DIALOG_SHIM* CreateConfigurationDialog( wxWindow*       aParent [[maybe_unused]],
+                                                    const wxString& aLibraryPath [[maybe_unused]] )
     {
         return nullptr;
     }
 
-    virtual void Report( const wxString& aText,
-                         SEVERITY aSeverity = RPT_SEVERITY_UNDEFINED ) const;
+    virtual void Report( const wxString& aText, SEVERITY aSeverity = RPT_SEVERITY_UNDEFINED ) const;
 
     virtual void AdvanceProgressPhase();
 
@@ -257,7 +260,8 @@ protected:
             m_name( aName ),
             m_reporter( nullptr ),
             m_progressReporter( nullptr )
-    {}
+    {
+    }
 
 protected:
     /// Name of the IO loader
@@ -269,4 +273,3 @@ protected:
     /// Progress reporter to track the progress of the operation, may be nullptr
     PROGRESS_REPORTER* m_progressReporter;
 };
-

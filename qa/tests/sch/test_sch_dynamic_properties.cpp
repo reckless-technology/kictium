@@ -57,7 +57,7 @@ struct SCH_DYNAMIC_FIXTURE
         m_schematic->Reset();
 
         m_screen = new SCH_SCREEN( m_schematic.get() );
-        m_sheet  = new SCH_SHEET( m_schematic.get() );
+        m_sheet = new SCH_SHEET( m_schematic.get() );
         m_sheet->SetScreen( m_screen );
         m_schematic->AddTopLevelSheet( m_sheet );
     }
@@ -107,7 +107,10 @@ BOOST_AUTO_TEST_CASE( SymbolDynamicPropertyOrder )
         names.push_back( prop->Name() );
 
     BOOST_CHECK( std::ranges::none_of( names,
-                                       []( const wxString& n ) { return n == wxS( "Secret" ); } ) );
+                                       []( const wxString& n )
+                                       {
+                                           return n == wxS( "Secret" );
+                                       } ) );
 
     // Mandatory non-private fields come first (in GetFields() order), then the
     // user fields sorted case-insensitively by name.
@@ -169,8 +172,7 @@ BOOST_AUTO_TEST_CASE( SheetDynamicPropertyOrder )
 
         if( field && field->IsMandatory() )
         {
-            BOOST_CHECK_MESSAGE( !seenUser,
-                                 "Mandatory field '" + name + "' appears after a user field" );
+            BOOST_CHECK_MESSAGE( !seenUser, "Mandatory field '" + name + "' appears after a user field" );
         }
         else
         {
@@ -195,7 +197,7 @@ BOOST_AUTO_TEST_CASE( DynamicSkipsStaticFields )
 {
     SCH_SYMBOL symbol;
 
-    PROPERTY_MANAGER& pm = PROPERTY_MANAGER::Instance();
+    PROPERTY_MANAGER&                  pm = PROPERTY_MANAGER::Instance();
     const std::vector<PROPERTY_BASE*>& staticProps = pm.GetProperties( TYPE_HASH( SCH_SYMBOL ) );
 
     for( PROPERTY_BASE* dynamic : symbol.GetDynamicProperties() )
@@ -213,7 +215,7 @@ BOOST_AUTO_TEST_CASE( DynamicSkipsStaticFields )
 
 BOOST_AUTO_TEST_CASE( FieldGetterReturnsNullForAbsentField )
 {
-    SCH_SYMBOL* symWith    = makeSymbol( wxString( wxS( "ACME" ) ) );
+    SCH_SYMBOL* symWith = makeSymbol( wxString( wxS( "ACME" ) ) );
     SCH_SYMBOL* symWithout = makeSymbol( std::nullopt );
 
     std::vector<PROPERTY_DELTA> deltas = DiffItemProperties( symWithout, symWith );
@@ -292,7 +294,7 @@ BOOST_AUTO_TEST_CASE( DynamicFieldSetterCreatesField )
 
 BOOST_AUTO_TEST_CASE( AddedFieldSurfacesAsDelta )
 {
-    SCH_SYMBOL* symA = makeSymbol( std::nullopt );           // no Manufacturer
+    SCH_SYMBOL* symA = makeSymbol( std::nullopt ); // no Manufacturer
     SCH_SYMBOL* symB = makeSymbol( wxString( wxS( "ACME" ) ) );
 
     // Field added between revisions: present only on the "after" side.
@@ -329,7 +331,7 @@ BOOST_AUTO_TEST_CASE( CustomPropertiesExposedAsDynamic )
 
     BOOST_REQUIRE( mpn );
 
-    wxAny v = symbol.Get( mpn );
+    wxAny    v = symbol.Get( mpn );
     wxString text;
 
     BOOST_REQUIRE( v.GetAs( &text ) );

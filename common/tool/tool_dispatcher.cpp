@@ -53,15 +53,14 @@
 /// Store information about a mouse button state.
 struct TOOL_DISPATCHER::BUTTON_STATE
 {
-    BUTTON_STATE( TOOL_MOUSE_BUTTONS aButton, const wxEventType& aDownEvent,
-                 const wxEventType& aUpEvent, const wxEventType& aDblClickEvent ) :
-        dragging( false ),
-        pressed( false ),
-        button( aButton ),
-        downEvent( aDownEvent ),
-        upEvent( aUpEvent ),
-        dblClickEvent( aDblClickEvent )
-    {};
+    BUTTON_STATE( TOOL_MOUSE_BUTTONS aButton, const wxEventType& aDownEvent, const wxEventType& aUpEvent,
+                  const wxEventType& aDblClickEvent ) :
+            dragging( false ),
+            pressed( false ),
+            button( aButton ),
+            downEvent( aDownEvent ),
+            upEvent( aUpEvent ),
+            dblClickEvent( aDblClickEvent ) {};
 
     /// Flag indicating that dragging is active for the given button.
     bool dragging;
@@ -107,33 +106,26 @@ struct TOOL_DISPATCHER::BUTTON_STATE
 
         switch( button )
         {
-        case BUT_LEFT:
-            return mouseState.LeftIsDown();
+        case BUT_LEFT: return mouseState.LeftIsDown();
 
-        case BUT_MIDDLE:
-            return mouseState.MiddleIsDown();
+        case BUT_MIDDLE: return mouseState.MiddleIsDown();
 
-        case BUT_RIGHT:
-            return mouseState.RightIsDown();
+        case BUT_RIGHT: return mouseState.RightIsDown();
 
-        case BUT_AUX1:
-            return mouseState.Aux1IsDown();
+        case BUT_AUX1: return mouseState.Aux1IsDown();
 
-        case BUT_AUX2:
-            return mouseState.Aux2IsDown();
+        case BUT_AUX2: return mouseState.Aux2IsDown();
 
-        default:
-            wxFAIL_MSG( wxT( "unknown button" ) );
-            return false;
+        default: wxFAIL_MSG( wxT( "unknown button" ) ); return false;
         }
     }
 };
 
 
 TOOL_DISPATCHER::TOOL_DISPATCHER( TOOL_MANAGER* aToolMgr ) :
-    m_lastKeyCode( 0 ),
-    m_lastKeyTime( 0 ),
-    m_toolMgr( aToolMgr )
+        m_lastKeyCode( 0 ),
+        m_lastKeyTime( 0 ),
+        m_toolMgr( aToolMgr )
 {
     m_sysDragMinX = wxSystemSettings::GetMetric( wxSYS_DRAG_X );
     m_sysDragMinY = wxSystemSettings::GetMetric( wxSYS_DRAG_Y );
@@ -141,16 +133,11 @@ TOOL_DISPATCHER::TOOL_DISPATCHER( TOOL_MANAGER* aToolMgr ) :
     m_sysDragMinX = m_sysDragMinX != -1 ? m_sysDragMinX : DragDistanceThreshold;
     m_sysDragMinY = m_sysDragMinY != -1 ? m_sysDragMinY : DragDistanceThreshold;
 
-    m_buttons.push_back( new BUTTON_STATE( BUT_LEFT, wxEVT_LEFT_DOWN,
-                         wxEVT_LEFT_UP, wxEVT_LEFT_DCLICK ) );
-    m_buttons.push_back( new BUTTON_STATE( BUT_RIGHT, wxEVT_RIGHT_DOWN,
-                         wxEVT_RIGHT_UP, wxEVT_RIGHT_DCLICK ) );
-    m_buttons.push_back( new BUTTON_STATE( BUT_MIDDLE, wxEVT_MIDDLE_DOWN,
-                         wxEVT_MIDDLE_UP, wxEVT_MIDDLE_DCLICK ) );
-    m_buttons.push_back( new BUTTON_STATE( BUT_AUX1, wxEVT_AUX1_DOWN,
-                         wxEVT_AUX1_UP, wxEVT_AUX1_DCLICK ) );
-    m_buttons.push_back( new BUTTON_STATE( BUT_AUX2, wxEVT_AUX2_DOWN,
-                         wxEVT_AUX2_UP, wxEVT_AUX2_DCLICK ) );
+    m_buttons.push_back( new BUTTON_STATE( BUT_LEFT, wxEVT_LEFT_DOWN, wxEVT_LEFT_UP, wxEVT_LEFT_DCLICK ) );
+    m_buttons.push_back( new BUTTON_STATE( BUT_RIGHT, wxEVT_RIGHT_DOWN, wxEVT_RIGHT_UP, wxEVT_RIGHT_DCLICK ) );
+    m_buttons.push_back( new BUTTON_STATE( BUT_MIDDLE, wxEVT_MIDDLE_DOWN, wxEVT_MIDDLE_UP, wxEVT_MIDDLE_DCLICK ) );
+    m_buttons.push_back( new BUTTON_STATE( BUT_AUX1, wxEVT_AUX1_DOWN, wxEVT_AUX1_UP, wxEVT_AUX1_DCLICK ) );
+    m_buttons.push_back( new BUTTON_STATE( BUT_AUX2, wxEVT_AUX2_DOWN, wxEVT_AUX2_UP, wxEVT_AUX2_DCLICK ) );
 
     ResetState();
 }
@@ -254,13 +241,13 @@ bool TOOL_DISPATCHER::doesRightClickCancel() const
 
 bool TOOL_DISPATCHER::handleMouseButton( wxEvent& aEvent, int aIndex, bool aMotion )
 {
-    BUTTON_STATE* st = m_buttons[aIndex];
-    wxEventType type = aEvent.GetEventType();
+    BUTTON_STATE*             st = m_buttons[aIndex];
+    wxEventType               type = aEvent.GetEventType();
     std::optional<TOOL_EVENT> evt;
-    bool isClick = false;
+    bool                      isClick = false;
 
-//    bool up = type == st->upEvent;
-//    bool down = type == st->downEvent;
+    //    bool up = type == st->upEvent;
+    //    bool down = type == st->downEvent;
     bool up = false, down = false;
     bool dblClick = type == st->dblClickEvent;
     bool state = st->GetState();
@@ -297,11 +284,11 @@ bool TOOL_DISPATCHER::handleMouseButton( wxEvent& aEvent, int aIndex, bool aMoti
     int mods = decodeModifiers( static_cast<wxMouseEvent*>( &aEvent ) );
     int args = st->button | mods;
 
-    if( down )      // Handle mouse button press
+    if( down ) // Handle mouse button press
     {
         st->downTimestamp = wxGetLocalTimeMillis();
 
-        if( !st->pressed )      // save the drag origin on the first click only
+        if( !st->pressed ) // save the drag origin on the first click only
         {
             st->dragOrigin = m_lastMousePos;
             st->dragOriginScreen = m_lastMousePosScreen;
@@ -311,7 +298,7 @@ bool TOOL_DISPATCHER::handleMouseButton( wxEvent& aEvent, int aIndex, bool aMoti
         st->pressed = true;
         evt = TOOL_EVENT( TC_MOUSE, TA_MOUSE_DOWN, args );
     }
-    else if( up )   // Handle mouse button release
+    else if( up ) // Handle mouse button release
     {
         st->pressed = false;
 
@@ -347,7 +334,6 @@ bool TOOL_DISPATCHER::handleMouseButton( wxEvent& aEvent, int aIndex, bool aMoti
 
             if( IsPastDragThreshold( offset, m_sysDragMinX, m_sysDragMinY ) )
                 st->dragging = true;
-
         }
 
         if( st->dragging )
@@ -382,11 +368,8 @@ bool isKeySpecialCode( int aKeyCode )
 {
     // These keys have predefined actions (like move thumbtrack cursor),
     // and we do not want these actions executed
-    const std::vector<enum wxKeyCode> special_keys =
-    {
-        WXK_PAGEUP, WXK_PAGEDOWN,
-        WXK_NUMPAD_PAGEUP, WXK_NUMPAD_PAGEDOWN
-    };
+    const std::vector<enum wxKeyCode> special_keys = { WXK_PAGEUP, WXK_PAGEDOWN, WXK_NUMPAD_PAGEUP,
+                                                       WXK_NUMPAD_PAGEDOWN };
 
     return alg::contains( special_keys, aKeyCode );
 }
@@ -398,9 +381,8 @@ bool isKeySpecialCode( int aKeyCode )
  */
 static bool isKeyModifierOnly( int aKeyCode )
 {
-    static std::vector<enum wxKeyCode> special_keys =
-    {
-        WXK_CONTROL, WXK_RAW_CONTROL, WXK_SHIFT, WXK_ALT,
+    static std::vector<enum wxKeyCode> special_keys = {
+        WXK_CONTROL,      WXK_RAW_CONTROL,   WXK_SHIFT, WXK_ALT,
 #ifdef WXK_WINDOWS_LEFT
         WXK_WINDOWS_LEFT, WXK_WINDOWS_RIGHT,
 #endif
@@ -421,11 +403,11 @@ static bool isKeyModifierOnly( int aKeyCode )
 
 static bool isMouseClick( wxEventType type )
 {
-    return type == wxEVT_LEFT_DOWN || type == wxEVT_LEFT_UP || type == wxEVT_LEFT_DCLICK
-           || type == wxEVT_MIDDLE_DOWN || type == wxEVT_MIDDLE_UP || type == wxEVT_MIDDLE_DCLICK
-           || type == wxEVT_RIGHT_DOWN || type == wxEVT_RIGHT_UP || type == wxEVT_RIGHT_DCLICK
-           || type == wxEVT_AUX1_DOWN || type == wxEVT_AUX1_UP || type == wxEVT_AUX1_DCLICK
-           || type == wxEVT_AUX2_DOWN || type == wxEVT_AUX2_UP || type == wxEVT_AUX2_DCLICK;
+    return type == wxEVT_LEFT_DOWN || type == wxEVT_LEFT_UP || type == wxEVT_LEFT_DCLICK || type == wxEVT_MIDDLE_DOWN
+           || type == wxEVT_MIDDLE_UP || type == wxEVT_MIDDLE_DCLICK || type == wxEVT_RIGHT_DOWN
+           || type == wxEVT_RIGHT_UP || type == wxEVT_RIGHT_DCLICK || type == wxEVT_AUX1_DOWN || type == wxEVT_AUX1_UP
+           || type == wxEVT_AUX1_DCLICK || type == wxEVT_AUX2_DOWN || type == wxEVT_AUX2_UP
+           || type == wxEVT_AUX2_DCLICK;
 }
 
 
@@ -463,8 +445,8 @@ int translateSpecialCode( int aKeyCode )
 std::optional<TOOL_EVENT> TOOL_DISPATCHER::GetToolEvent( wxKeyEvent* aKeyEvent, bool* keyIsSpecial )
 {
     std::optional<TOOL_EVENT> evt;
-    int             key = aKeyEvent->GetKeyCode();
-    int             unicode_key = aKeyEvent->GetUnicodeKey();
+    int                       key = aKeyEvent->GetKeyCode();
+    int                       unicode_key = aKeyEvent->GetUnicodeKey();
 
     // This wxEVT_CHAR_HOOK event can be ignored: not useful in KiCad
     if( isKeyModifierOnly( key ) )
@@ -526,7 +508,7 @@ std::optional<TOOL_EVENT> TOOL_DISPATCHER::GetToolEvent( wxKeyEvent* aKeyEvent, 
         case /* kVK_ANSI_Minus */ 0x1B: key = '-'; break;
         case /* kVK_ANSI_8     */ 0x1C: key = '8'; break;
         case /* kVK_ANSI_0     */ 0x1D: key = '0'; break;
-        default: ;
+        default:;
         }
     }
 #endif
@@ -562,8 +544,8 @@ void TOOL_DISPATCHER::flushPendingClicks()
 }
 
 
-bool TOOL_DISPATCHER::ShouldDropAutoRepeat( int aKeyCode, wxLongLong aNowMs, bool aKeyIsDown,
-                                            int& aLastKey, wxLongLong& aLastTimeMs )
+bool TOOL_DISPATCHER::ShouldDropAutoRepeat( int aKeyCode, wxLongLong aNowMs, bool aKeyIsDown, int& aLastKey,
+                                            wxLongLong& aLastTimeMs )
 {
     bool sameBurst = aKeyCode == aLastKey && ( aNowMs - aLastTimeMs ) < AutoRepeatWindowMs;
 
@@ -592,14 +574,14 @@ bool TOOL_DISPATCHER::isStaleAutoRepeat( const wxKeyEvent& aKeyEvent )
 
 void TOOL_DISPATCHER::DispatchWxEvent( wxEvent& aEvent )
 {
-    bool            motion = false;
-    bool            buttonEvents = false;
-    VECTOR2D        pos;
+    bool                      motion = false;
+    bool                      buttonEvents = false;
+    VECTOR2D                  pos;
     std::optional<TOOL_EVENT> evt;
-    bool            keyIsEscape  = false;  // True if the keypress was the escape key
-    bool            keyIsSpecial = false;  // True if the key is a special key code
-    bool            droppedStaleAutoRepeat = false;  // True if a backlogged repeat was discarded
-    wxWindow*       focus = wxWindow::FindFocus();
+    bool                      keyIsEscape = false;            // True if the keypress was the escape key
+    bool                      keyIsSpecial = false;           // True if the key is a special key code
+    bool                      droppedStaleAutoRepeat = false; // True if a backlogged repeat was discarded
+    wxWindow*                 focus = wxWindow::FindFocus();
 
     // Required in win32 to ensure wxTimer events get scheduled in between other events
     // Or else we may stall them out entirely and never get them during actions like rapid
@@ -634,9 +616,8 @@ void TOOL_DISPATCHER::DispatchWxEvent( wxEvent& aEvent )
 
     if( isMouseClick( type ) )
     {
-        if( m_toolMgr->GetToolHolder()
-                && m_toolMgr->GetToolHolder()->GetToolCanvas()
-                && !m_toolMgr->GetToolHolder()->GetToolCanvas()->HasFocus() )
+        if( m_toolMgr->GetToolHolder() && m_toolMgr->GetToolHolder()->GetToolCanvas()
+            && !m_toolMgr->GetToolHolder()->GetToolCanvas()->HasFocus() )
         {
             m_toolMgr->GetToolHolder()->GetToolCanvas()->SetFocus();
         }
@@ -644,16 +625,14 @@ void TOOL_DISPATCHER::DispatchWxEvent( wxEvent& aEvent )
 
     // Mouse handling
     // Note: wxEVT_LEFT_DOWN event must always be skipped.
-    if( type == wxEVT_MOTION
-            || type == wxEVT_MOUSEWHEEL
-            || type == wxEVT_MAGNIFY
-            || isMouseClick( type )
-            // Event issued when mouse retains position in screen coordinates,
-            // but changes in world coordinates (e.g. autopanning)
-            || type == KIGFX::WX_VIEW_CONTROLS::EVT_REFRESH_MOUSE )
+    if( type == wxEVT_MOTION || type == wxEVT_MOUSEWHEEL || type == wxEVT_MAGNIFY
+        || isMouseClick( type )
+        // Event issued when mouse retains position in screen coordinates,
+        // but changes in world coordinates (e.g. autopanning)
+        || type == KIGFX::WX_VIEW_CONTROLS::EVT_REFRESH_MOUSE )
     {
         wxMouseEvent* me = static_cast<wxMouseEvent*>( &aEvent );
-        int mods = decodeModifiers( me );
+        int           mods = decodeModifiers( me );
 
         if( m_toolMgr->GetViewControls() )
         {
@@ -696,7 +675,7 @@ void TOOL_DISPATCHER::DispatchWxEvent( wxEvent& aEvent )
         if( !evt && me->GetWheelRotation() != 0 )
         {
             const unsigned modBits = static_cast<unsigned>( mods ) & MD_MODIFIER_MASK;
-            const bool shouldHandle = std::popcount( modBits ) > 1;
+            const bool     shouldHandle = std::popcount( modBits ) > 1;
 
             if( shouldHandle )
             {
@@ -880,11 +859,8 @@ void TOOL_DISPATCHER::DispatchWxEvent( wxEvent& aEvent )
     // Escape key presses are never skipped by the handler since they correspond to tool cancel
     // events, and if they aren't skipped then they are propagated to other frames (which we
     // don't want).
-    if( ( type == wxEVT_CHAR || type == wxEVT_CHAR_HOOK )
-             && !keyIsSpecial
-             && !handled
-             && !keyIsEscape
-             && !droppedStaleAutoRepeat )
+    if( ( type == wxEVT_CHAR || type == wxEVT_CHAR_HOOK ) && !keyIsSpecial && !handled && !keyIsEscape
+        && !droppedStaleAutoRepeat )
     {
         aEvent.Skip();
     }

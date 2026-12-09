@@ -40,9 +40,9 @@ public:
     WRL2COLOR( WRL2NODE* aParent );
     virtual ~WRL2COLOR();
 
-    bool Read( WRLPROC& proc, WRL2BASE* aTopNode ) override;
-    bool AddRefNode( WRL2NODE* aNode ) override;
-    bool AddChildNode( WRL2NODE* aNode ) override;
+    bool    Read( WRLPROC& proc, WRL2BASE* aTopNode ) override;
+    bool    AddRefNode( WRL2NODE* aNode ) override;
+    bool    AddChildNode( WRL2NODE* aNode ) override;
     SGNODE* TranslateToSG( SGNODE* aParent ) override;
 
     /**
@@ -58,12 +58,12 @@ public:
     /**
      * Retrieve the current list of colors.
      */
-    void GetColors( WRLVEC3F*& aColorList, size_t& aListSize);
+    void GetColors( WRLVEC3F*& aColorList, size_t& aListSize );
 
     bool isDangling( void ) override;
 
 private:
-    std::vector< WRLVEC3F > colors;
+    std::vector<WRLVEC3F> colors;
 };
 
-#endif  // VRML2_COLOR_H
+#endif // VRML2_COLOR_H

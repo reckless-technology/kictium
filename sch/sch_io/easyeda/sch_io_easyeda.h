@@ -34,7 +34,8 @@ class SCH_SCREEN;
 class SCH_IO_EASYEDA : public SCH_IO
 {
 public:
-    SCH_IO_EASYEDA() : SCH_IO( wxS( "EasyEDA (JLCEDA) Schematic" ) )
+    SCH_IO_EASYEDA() :
+            SCH_IO( wxS( "EasyEDA (JLCEDA) Schematic" ) )
     {
         m_reporter = &WXLOG_REPORTER::GetInstance();
     }
@@ -54,8 +55,7 @@ public:
 
     int GetModifyHash() const override;
 
-    SCH_SHEET* LoadSchematicFile( const wxString& aFileName, SCHEMATIC* aSchematic,
-                                  SCH_SHEET*             aAppendToMe = nullptr,
+    SCH_SHEET* LoadSchematicFile( const wxString& aFileName, SCHEMATIC* aSchematic, SCH_SHEET* aAppendToMe = nullptr,
                                   const std::map<std::string, UTF8>* aProperties = nullptr ) override;
 
     void EnumerateSymbolLib( wxArrayString& aSymbolNameList, const wxString& aLibraryPath,

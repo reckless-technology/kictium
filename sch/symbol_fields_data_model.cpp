@@ -100,12 +100,9 @@ wxGridCellAttr* SYMBOL_FIELDS_EDITOR_GRID_DATA_MODEL::GetAttr( int aRow, int aCo
 
                     if( const SCH_SYMBOL* sym = ref.GetSymbol() )
                     {
-                        auto variantData = sym->GetVariant( ref.GetSheetPath(),
-                                                            m_currentVariant );
+                        auto variantData = sym->GetVariant( ref.GetSheetPath(), m_currentVariant );
 
-                        if( variantData
-                            && variantData->m_SymbolOverride
-                            && !variantData->m_Fields.count( fieldName ) )
+                        if( variantData && variantData->m_SymbolOverride && !variantData->m_Fields.count( fieldName ) )
                         {
                             isPriority2 = true;
                         }
@@ -324,8 +321,7 @@ bool SYMBOL_FIELDS_EDITOR_GRID_DATA_MODEL::unitMatch( const SCH_REFERENCE& lhIte
 }
 
 
-bool SYMBOL_FIELDS_EDITOR_GRID_DATA_MODEL::getLiveFieldValue( const SCH_REFERENCE& aRef,
-                                                              const wxString& aFieldName,
+bool SYMBOL_FIELDS_EDITOR_GRID_DATA_MODEL::getLiveFieldValue( const SCH_REFERENCE& aRef, const wxString& aFieldName,
                                                               wxString& aValue )
 {
     return getLiveFieldValueForVariant( aRef, aFieldName, m_currentVariant, aValue );
@@ -366,11 +362,10 @@ wxString SYMBOL_FIELDS_EDITOR_GRID_DATA_MODEL::getFieldResolvedLiveValue( const 
         int                   depth = 0;
         const SCH_SHEET_PATH& path = aRef.GetSheetPath();
 
-        std::function<bool( wxString* )> symbolResolver =
-                [&]( wxString* token ) -> bool
-                {
-                    return aRef.GetSymbol()->ResolveTextVar( &path, token, m_currentVariant, depth + 1 );
-                };
+        std::function<bool( wxString* )> symbolResolver = [&]( wxString* token ) -> bool
+        {
+            return aRef.GetSymbol()->ResolveTextVar( &path, token, m_currentVariant, depth + 1 );
+        };
 
         return ResolveTextVars( aFieldName, &symbolResolver, depth );
     }
@@ -383,14 +378,13 @@ wxString SYMBOL_FIELDS_EDITOR_GRID_DATA_MODEL::resolveTextVars( const SCH_REFERE
 {
     int depth = 0;
 
-    std::function<bool( wxString* )> symbolResolver =
-            [&]( wxString* token ) -> bool
-            {
-                if( resolveStoredTextVar( aRef, token ) )
-                    return true;
+    std::function<bool( wxString* )> symbolResolver = [&]( wxString* token ) -> bool
+    {
+        if( resolveStoredTextVar( aRef, token ) )
+            return true;
 
-                return aRef.GetSymbol()->ResolveTextVar( &aRef.GetSheetPath(), token, m_currentVariant, depth );
-            };
+        return aRef.GetSymbol()->ResolveTextVar( &aRef.GetSheetPath(), token, m_currentVariant, depth );
+    };
 
     return ResolveTextVars( aText, &symbolResolver, depth );
 }
@@ -495,10 +489,8 @@ wxString SYMBOL_FIELDS_EDITOR_GRID_DATA_MODEL::getDefaultFieldValue( const SCH_R
 }
 
 
-bool SYMBOL_FIELDS_EDITOR_GRID_DATA_MODEL::setAttributeValue( SCH_REFERENCE&  aRef,
-                                                       const wxString& aAttributeName,
-                                                       const wxString& aValue,
-                                                       const wxString& aVariantName )
+bool SYMBOL_FIELDS_EDITOR_GRID_DATA_MODEL::setAttributeValue( SCH_REFERENCE& aRef, const wxString& aAttributeName,
+                                                              const wxString& aValue, const wxString& aVariantName )
 {
     bool attrChanged = false;
     bool newValue = aValue == wxS( "1" );
@@ -566,8 +558,7 @@ void SYMBOL_FIELDS_EDITOR_GRID_DATA_MODEL::RebuildRows()
     {
         SCH_REFERENCE ref = m_symbolsList[i];
 
-        if( m_scope == SCOPE::SCOPE_SELECTION
-            && !m_selectionItems.contains( getDataStoreKey( ref ) ) )
+        if( m_scope == SCOPE::SCOPE_SELECTION && !m_selectionItems.contains( getDataStoreKey( ref ) ) )
         {
             continue;
         }
@@ -630,8 +621,7 @@ void SYMBOL_FIELDS_EDITOR_GRID_DATA_MODEL::RebuildRows()
         // Check if the symbol if on the current sheet or, in the sheet path somewhere
         // depending on scope
         if( ( m_scope == SCOPE::SCOPE_SHEET && ref.GetSheetPath() != m_path )
-            || ( m_scope == SCOPE::SCOPE_SHEET_RECURSIVE
-                 && !ref.GetSheetPath().IsContainedWithin( m_path ) ) )
+            || ( m_scope == SCOPE::SCOPE_SHEET_RECURSIVE && !ref.GetSheetPath().IsContainedWithin( m_path ) ) )
         {
             continue;
         }

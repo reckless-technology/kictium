@@ -66,45 +66,17 @@ struct PARSE_CASE
  */
 BOOST_AUTO_TEST_CASE( Parse )
 {
-
-    std::vector<PARSE_CASE> cases =
-    {
-        {
-            "A normal string",
-            " { {'A normal string'} } "
-        },
-        {
-            "_{A subscript String}",
-            " { {SUB {'A subscript String'} } } "
-        },
-        {
-            "^{A superscript String}",
-            " { {SUP {'A superscript String'} } } "
-        },
-        {
-            "~{An overbar String}",
-            " { {OVER {'An overbar String'} } } "
-        },
-        {
-            "~{An incomplete markup",
-            " { {'~{An incomplete markup'} } "
-        },
-        {
-            "A string ~{overbar}",
-            " { {'A string '}  {OVER {'overbar'} } } "
-        },
-        {
-            "A string ~{incomplete markup",
-            " { {'A string ~{incomplete markup'} } "
-        },
-        {
-            "A string ~{overbar} ~{incomplete markup",
-            " { {'A string '}  {OVER {'overbar'} }  {' ~{incomplete markup'} } "
-        },
-        {   "A string ~{incomplete markup ~{overbar}",
-            " { {'A string ~{incomplete markup '}  {OVER {'overbar'} } } "
-        }
-    };
+    std::vector<PARSE_CASE> cases = { { "A normal string", " { {'A normal string'} } " },
+                                      { "_{A subscript String}", " { {SUB {'A subscript String'} } } " },
+                                      { "^{A superscript String}", " { {SUP {'A superscript String'} } } " },
+                                      { "~{An overbar String}", " { {OVER {'An overbar String'} } } " },
+                                      { "~{An incomplete markup", " { {'~{An incomplete markup'} } " },
+                                      { "A string ~{overbar}", " { {'A string '}  {OVER {'overbar'} } } " },
+                                      { "A string ~{incomplete markup", " { {'A string ~{incomplete markup'} } " },
+                                      { "A string ~{overbar} ~{incomplete markup",
+                                        " { {'A string '}  {OVER {'overbar'} }  {' ~{incomplete markup'} } " },
+                                      { "A string ~{incomplete markup ~{overbar}",
+                                        " { {'A string ~{incomplete markup '}  {OVER {'overbar'} } } " } };
 
     for( auto& c : cases )
     {
@@ -122,7 +94,6 @@ BOOST_AUTO_TEST_CASE( Parse )
         // Uncomment for testing / generating test cases:
         // printf( "%s\n", result.c_str() );
     }
-
 }
 
 
@@ -141,14 +112,16 @@ BOOST_AUTO_TEST_CASE( OverbarMultipleSpacesWidth )
     VECTOR2I glyphSize( 1000, 1000 );
 
     // Measure the width of a single space for reference
-    int spaceWidth = font->GetTextAsGlyphs( nullptr, nullptr, wxS( " " ), glyphSize,
-                                            VECTOR2I(), ANGLE_0, false, VECTOR2I(), 0 ).x;
+    int spaceWidth =
+            font->GetTextAsGlyphs( nullptr, nullptr, wxS( " " ), glyphSize, VECTOR2I(), ANGLE_0, false, VECTOR2I(), 0 )
+                    .x;
 
     BOOST_REQUIRE( spaceWidth > 0 );
 
     // Measure the width of 5 spaces
-    int fiveSpaceWidth = font->GetTextAsGlyphs( nullptr, nullptr, wxS( "     " ), glyphSize,
-                                                VECTOR2I(), ANGLE_0, false, VECTOR2I(), 0 ).x;
+    int fiveSpaceWidth = font->GetTextAsGlyphs( nullptr, nullptr, wxS( "     " ), glyphSize, VECTOR2I(), ANGLE_0, false,
+                                                VECTOR2I(), 0 )
+                                 .x;
 
     BOOST_CHECK_GT( fiveSpaceWidth, spaceWidth );
 
@@ -161,15 +134,11 @@ BOOST_AUTO_TEST_CASE( OverbarMultipleSpacesWidth )
 
     int wideColumn = 100000;
 
-    std::vector<LINEBREAK_CASE> cases =
-    {
-        { wxS( "~{     }" ),         wxS( "~{     }" ) },
-        { wxS( "A ~{     }" ),       wxS( "A ~{     }" ) },
-        { wxS( "A ~{  B  }" ),       wxS( "A ~{  B  }" ) },
-        { wxS( "~{     } end" ),     wxS( "~{     } end" ) },
-        { wxS( "/~{     }" ),        wxS( "/~{     }" ) },
-        { wxS( "_{     }" ),         wxS( "_{     }" ) },
-        { wxS( "^{     }" ),         wxS( "^{     }" ) },
+    std::vector<LINEBREAK_CASE> cases = {
+        { wxS( "~{     }" ), wxS( "~{     }" ) },     { wxS( "A ~{     }" ), wxS( "A ~{     }" ) },
+        { wxS( "A ~{  B  }" ), wxS( "A ~{  B  }" ) }, { wxS( "~{     } end" ), wxS( "~{     } end" ) },
+        { wxS( "/~{     }" ), wxS( "/~{     }" ) },   { wxS( "_{     }" ), wxS( "_{     }" ) },
+        { wxS( "^{     }" ), wxS( "^{     }" ) },
     };
 
     for( auto& c : cases )

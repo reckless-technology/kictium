@@ -31,7 +31,8 @@
 #include "pns_segment.h"
 #include "pns_itemset.h"
 
-namespace PNS {
+namespace PNS
+{
 
 /**
  * A 2D point on a given set of layers and belonging to a certain net, that links
@@ -46,7 +47,7 @@ public:
     ///  Linked items are, obviously, not hashed.
     struct HASH_TAG
     {
-        VECTOR2I pos;
+        VECTOR2I   pos;
         NET_HANDLE net;
     };
 
@@ -54,21 +55,24 @@ public:
     {
         std::size_t operator()( const JOINT::HASH_TAG& aP ) const
         {
-            using std::size_t;
             using std::hash;
+            using std::size_t;
             using std::string;
 
-            return ( (hash<int>()( aP.pos.x )
-                      ^ (hash<int>()( aP.pos.y ) << 1) ) >> 1 )
-                   ^ (hash<void*>()( aP.net ) << 1);
+            return ( ( hash<int>()( aP.pos.x ) ^ ( hash<int>()( aP.pos.y ) << 1 ) ) >> 1 )
+                   ^ ( hash<void*>()( aP.net ) << 1 );
         }
     };
 
     JOINT() :
-        ITEM( JOINT_T ), m_tag(), m_locked( false ) {}
+            ITEM( JOINT_T ),
+            m_tag(),
+            m_locked( false )
+    {
+    }
 
     JOINT( const VECTOR2I& aPos, const PNS_LAYER_RANGE& aLayers, NET_HANDLE aNet = nullptr ) :
-        ITEM( JOINT_T )
+            ITEM( JOINT_T )
     {
         m_tag.pos = aPos;
         m_tag.net = aNet;
@@ -78,7 +82,7 @@ public:
 
     JOINT& operator=( const JOINT& aOther ) = default;
     JOINT( const JOINT& aB ) :
-        ITEM( JOINT_T )
+            ITEM( JOINT_T )
     {
         m_layers = aB.m_layers;
         m_tag.pos = aB.m_tag.pos;
@@ -88,7 +92,7 @@ public:
         m_locked = aB.m_locked;
     }
 
-    ITEM* Clone( ) const override
+    ITEM* Clone() const override
     {
         assert( false );
         return nullptr;
@@ -170,10 +174,7 @@ public:
         return ( realItems == 3 && vias == 1 && segs == 2 );
     }
 
-    bool IsStitchingVia() const
-    {
-        return ( m_linkedItems.Size() == 1 && m_linkedItems.Count( VIA_T ) == 1 );
-    }
+    bool IsStitchingVia() const { return ( m_linkedItems.Size() == 1 && m_linkedItems.Count( VIA_T ) == 1 ); }
 
     bool IsTrivialEndpoint() const
     {
@@ -251,9 +252,9 @@ public:
 
             if( item != aCurrent )
             {
-                if ( item->OfKind( ITEM::SEGMENT_T | ITEM::ARC_T ) )
+                if( item->OfKind( ITEM::SEGMENT_T | ITEM::ARC_T ) )
                 {
-                    if ( item->Net() == aCurrent->Net() && item->Layers().Overlaps( aCurrent->Layers() ) )
+                    if( item->Net() == aCurrent->Net() && item->Layers().Overlaps( aCurrent->Layers() ) )
                     {
                         if( otherItem )
                             return nullptr;
@@ -262,7 +263,7 @@ public:
                             otherItem = static_cast<LINKED_ITEM*>( item );
                     }
                 }
-                else if ( item->OfKind( ITEM::SOLID_T | ITEM::VIA_T ) )
+                else if( item->OfKind( ITEM::SOLID_T | ITEM::VIA_T ) )
                 {
                     if( item->Kind() == ITEM::VIA_T && item->IsVirtual() && aAllowLockedSegs )
                     {
@@ -290,47 +291,23 @@ public:
     }
 
     /// trivial accessors
-    const HASH_TAG& Tag() const
-    {
-        return m_tag;
-    }
+    const HASH_TAG& Tag() const { return m_tag; }
 
-    const VECTOR2I& Pos() const
-    {
-        return m_tag.pos;
-    }
+    const VECTOR2I& Pos() const { return m_tag.pos; }
 
-    NET_HANDLE Net() const override
-    {
-        return m_tag.net;
-    }
+    NET_HANDLE Net() const override { return m_tag.net; }
 
-    const std::vector<ITEM*>& LinkList() const
-    {
-        return m_linkedItems.CItems();
-    }
+    const std::vector<ITEM*>& LinkList() const { return m_linkedItems.CItems(); }
 
-    const ITEM_SET& CLinks() const
-    {
-        return m_linkedItems;
-    }
+    const ITEM_SET& CLinks() const { return m_linkedItems; }
 
-    ITEM_SET& Links()
-    {
-        return m_linkedItems;
-    }
+    ITEM_SET& Links() { return m_linkedItems; }
 
-    int LinkCount( int aMask = -1 ) const
-    {
-        return m_linkedItems.Count( aMask );
-    }
+    int LinkCount( int aMask = -1 ) const { return m_linkedItems.Count( aMask ); }
 
     void Dump() const;
 
-    bool operator==( const JOINT& rhs )  const
-    {
-        return m_tag.pos == rhs.m_tag.pos && m_tag.net == rhs.m_tag.net;
-    }
+    bool operator==( const JOINT& rhs ) const { return m_tag.pos == rhs.m_tag.pos && m_tag.net == rhs.m_tag.net; }
 
     void Merge( const JOINT& aJoint )
     {
@@ -350,19 +327,12 @@ public:
 
     bool Overlaps( const JOINT& rhs ) const
     {
-        return m_tag.pos == rhs.m_tag.pos &&
-            m_tag.net == rhs.m_tag.net && m_layers.Overlaps( rhs.m_layers );
+        return m_tag.pos == rhs.m_tag.pos && m_tag.net == rhs.m_tag.net && m_layers.Overlaps( rhs.m_layers );
     }
 
-    void Lock( bool aLock = true )
-    {
-        m_locked = aLock;
-    }
+    void Lock( bool aLock = true ) { m_locked = aLock; }
 
-    bool IsLocked() const
-    {
-        return m_locked;
-    }
+    bool IsLocked() const { return m_locked; }
 
 private:
     /// hash tag for unordered_multimap
@@ -380,6 +350,6 @@ inline bool operator==( JOINT::HASH_TAG const& aP1, JOINT::HASH_TAG const& aP2 )
     return aP1.pos == aP2.pos && aP1.net == aP2.net;
 }
 
-}
+} // namespace PNS
 
-#endif    // __PNS_JOINT_H
+#endif // __PNS_JOINT_H

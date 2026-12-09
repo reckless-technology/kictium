@@ -39,7 +39,7 @@
 #include <wx/filename.h>
 
 
-static const char* TEST_AUTHOR_NAME  = "Test Author";
+static const char* TEST_AUTHOR_NAME = "Test Author";
 static const char* TEST_AUTHOR_EMAIL = "test@kicad.example";
 
 
@@ -64,10 +64,7 @@ struct GIT_COMPARE_FIXTURE : KI_TEST::GIT_TEST_FIXTURE
     }
 
 
-    void removeFile( const wxString& aFile )
-    {
-        wxRemoveFile( m_repoPath + wxFileName::GetPathSeparator() + aFile );
-    }
+    void removeFile( const wxString& aFile ) { wxRemoveFile( m_repoPath + wxFileName::GetPathSeparator() + aFile ); }
 
 
     /// Stage every change, including deletions, and create a commit on HEAD.
@@ -124,7 +121,11 @@ BOOST_AUTO_TEST_CASE( ResolveRefToTree_Invalid )
 BOOST_AUTO_TEST_CASE( CollectDiffDeltas_NullDiffIsNoOp )
 {
     int calls = 0;
-    KIGIT::CollectDiffDeltas( nullptr, [&calls]( const git_diff_delta& ) { ++calls; } );
+    KIGIT::CollectDiffDeltas( nullptr,
+                              [&calls]( const git_diff_delta& )
+                              {
+                                  ++calls;
+                              } );
     BOOST_CHECK_EQUAL( calls, 0 );
 }
 
@@ -141,19 +142,17 @@ BOOST_AUTO_TEST_CASE( CollectDiffDeltas_WalksEveryDelta )
     git_diff_options opts;
     BOOST_REQUIRE_EQUAL( git_diff_options_init( &opts, GIT_DIFF_OPTIONS_VERSION ), GIT_OK );
 
-    BOOST_REQUIRE_EQUAL(
-            git_diff_tree_to_tree( &diff, repo(), baseTree.get(), headTree.get(), &opts ), 0 );
+    BOOST_REQUIRE_EQUAL( git_diff_tree_to_tree( &diff, repo(), baseTree.get(), headTree.get(), &opts ), 0 );
 
     KIGIT::GitDiffPtr diffPtr( diff );
 
     std::map<wxString, git_delta_t> seen;
     KIGIT::CollectDiffDeltas( diff,
-            [&seen]( const git_diff_delta& aDelta )
-            {
-                const char* path = aDelta.new_file.path ? aDelta.new_file.path
-                                                        : aDelta.old_file.path;
-                seen[wxString::FromUTF8( path )] = aDelta.status;
-            } );
+                              [&seen]( const git_diff_delta& aDelta )
+                              {
+                                  const char* path = aDelta.new_file.path ? aDelta.new_file.path : aDelta.old_file.path;
+                                  seen[wxString::FromUTF8( path )] = aDelta.status;
+                              } );
 
     BOOST_CHECK_EQUAL( seen.size(), 3u );
     BOOST_CHECK( seen.at( wxT( "a.txt" ) ) == GIT_DELTA_MODIFIED );
@@ -164,8 +163,7 @@ BOOST_AUTO_TEST_CASE( CollectDiffDeltas_WalksEveryDelta )
 
 BOOST_AUTO_TEST_CASE( CompareRefs_ReportsExpectedChanges )
 {
-    std::vector<KIGIT::CHANGED_FILE> changes =
-            KIGIT::CompareRefs( repo(), wxT( "HEAD~1" ), wxT( "HEAD" ) );
+    std::vector<KIGIT::CHANGED_FILE> changes = KIGIT::CompareRefs( repo(), wxT( "HEAD~1" ), wxT( "HEAD" ) );
 
     std::map<wxString, KIGIT::FILE_CHANGE_STATUS> byPath;
 

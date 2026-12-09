@@ -43,9 +43,9 @@ class DRC_RULE_CONDITION;
 
 namespace kiapi::board
 {
-    class CustomRule;
-    class CustomRuleConstraint;
-}
+class CustomRule;
+class CustomRuleConstraint;
+} // namespace kiapi::board
 
 
 class DRC_RULE
@@ -61,11 +61,10 @@ public:
         return true;
     };
 
-    void AddConstraint( DRC_CONSTRAINT& aConstraint );
+    void                          AddConstraint( DRC_CONSTRAINT& aConstraint );
     std::optional<DRC_CONSTRAINT> FindConstraint( DRC_CONSTRAINT_T aType );
 
-    static wxString FormatRuleFromProto( const kiapi::board::CustomRule& aRule,
-                                                  wxString* aErrorText = nullptr );
+    static wxString FormatRuleFromProto( const kiapi::board::CustomRule& aRule, wxString* aErrorText = nullptr );
 
     bool IsImplicit() const { return m_implicitSource != DRC_IMPLICIT_SOURCE::NONE; }
 
@@ -84,7 +83,7 @@ public:
     KIID                        m_ImplicitItemId;
     BOARD_ITEM*                 m_ImplicitItem;
     wxString                    m_Name;
-    wxString                    m_ImplicitNetclass;   ///< Netclass named by an implicit netclass rule's condition
+    wxString                    m_ImplicitNetclass; ///< Netclass named by an implicit netclass rule's condition
     wxString                    m_LayerSource;
     LSET                        m_LayerCondition;
     DRC_RULE_CONDITION*         m_Condition;
@@ -101,8 +100,7 @@ private:
 class DRC_CONSTRAINT
 {
 public:
-    DRC_CONSTRAINT( DRC_CONSTRAINT_T aType = NULL_CONSTRAINT,
-                    const wxString& aName = wxEmptyString ) :
+    DRC_CONSTRAINT( DRC_CONSTRAINT_T aType = NULL_CONSTRAINT, const wxString& aName = wxEmptyString ) :
             m_Type( aType ),
             m_Value(),
             m_DisallowFlags( 0 ),
@@ -127,20 +125,17 @@ public:
         NUM_OPTIONS
     };
 
-    bool IsNull() const
-    {
-        return m_Type == NULL_CONSTRAINT;
-    }
+    bool IsNull() const { return m_Type == NULL_CONSTRAINT; }
 
     bool IsUnary() const;
 
     const MINOPTMAX<int>& GetValue() const { return m_Value; }
-    MINOPTMAX<int>& Value() { return m_Value; }
+    MINOPTMAX<int>&       Value() { return m_Value; }
 
     /**
      * Attribute the constraint, including each min, opt and max value it has, to \a aParentRule.
      */
-    void SetParentRule( DRC_RULE *aParentRule )
+    void SetParentRule( DRC_RULE* aParentRule )
     {
         m_parentRule = aParentRule;
         m_minRule = m_Value.HasMin() ? aParentRule : nullptr;
@@ -198,10 +193,7 @@ public:
 
     void ClearOption( OPTIONS option ) { m_options.set( static_cast<std::size_t>( option ), false ); }
 
-    bool GetOption( OPTIONS option ) const
-    {
-        return m_options.test( static_cast<std::size_t>( option ) );
-    }
+    bool GetOption( OPTIONS option ) const { return m_options.test( static_cast<std::size_t>( option ) ); }
 
     void SetOptionsFromOther( const DRC_CONSTRAINT& aOther ) { m_options = aOther.m_options; }
 
@@ -220,27 +212,26 @@ public:
     // Reference layer for NET_CHAIN_RETURN_PATH_CONSTRAINT.  Empty means "no
     // reference layer specified".  Stored as a user-visible layer name so it
     // can survive save/load without layer-id renumbering.
-    wxString            m_ReferenceLayer;
+    wxString m_ReferenceLayer;
 
     // Optional reference-zone net for NET_CHAIN_RETURN_PATH_CONSTRAINT.  Empty
     // accepts any zone on the reference layer; non-empty filters zones by net
     // name (wildcards via WildCompareString).
-    wxString            m_ReferenceNet;
+    wxString m_ReferenceNet;
 
 private:
-    wxString            m_name;          // For just-in-time constraints
-    DRC_RULE*           m_parentRule;    // For constraints found in rules
-    DRC_RULE*           m_minRule;       // Rules that supplied each value, which can differ
-    DRC_RULE*           m_optRule;       // from m_parentRule when several rules apply
-    DRC_RULE*           m_maxRule;
-    std::bitset<static_cast<int>( OPTIONS::NUM_OPTIONS )> m_options;       // Constraint-specific option bits
-                                                                           // (indexed from DRC_CONSTRAINT::OPTIONS)
+    wxString                                              m_name;       // For just-in-time constraints
+    DRC_RULE*                                             m_parentRule; // For constraints found in rules
+    DRC_RULE*                                             m_minRule; // Rules that supplied each value, which can differ
+    DRC_RULE*                                             m_optRule; // from m_parentRule when several rules apply
+    DRC_RULE*                                             m_maxRule;
+    std::bitset<static_cast<int>( OPTIONS::NUM_OPTIONS )> m_options; // Constraint-specific option bits
+                                                                     // (indexed from DRC_CONSTRAINT::OPTIONS)
 };
 
 
-const DRC_CONSTRAINT* GetConstraint( const BOARD_ITEM* aItem, const BOARD_ITEM* bItem,
-                                     int aConstraint, PCB_LAYER_ID aLayer,
-                                     wxString* aRuleName = nullptr );
+const DRC_CONSTRAINT* GetConstraint( const BOARD_ITEM* aItem, const BOARD_ITEM* bItem, int aConstraint,
+                                     PCB_LAYER_ID aLayer, wxString* aRuleName = nullptr );
 
 
 /**

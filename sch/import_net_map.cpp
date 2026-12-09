@@ -28,10 +28,10 @@ std::ostream& operator<<( std::ostream& aStream, IMPORT_NET_STATUS aStatus )
 {
     switch( aStatus )
     {
-    case IMPORT_NET_STATUS::RESOLVED:    return aStream << "resolved";
-    case IMPORT_NET_STATUS::SPLIT:       return aStream << "split";
-    case IMPORT_NET_STATUS::BUS:         return aStream << "bus";
-    case IMPORT_NET_STATUS::NO_CONNECT:  return aStream << "no_connect";
+    case IMPORT_NET_STATUS::RESOLVED: return aStream << "resolved";
+    case IMPORT_NET_STATUS::SPLIT: return aStream << "split";
+    case IMPORT_NET_STATUS::BUS: return aStream << "bus";
+    case IMPORT_NET_STATUS::NO_CONNECT: return aStream << "no_connect";
     case IMPORT_NET_STATUS::UNCONNECTED: return aStream << "unconnected";
     }
 
@@ -63,7 +63,9 @@ std::map<wxString, wxString> GetBoardNetNameMap( const IMPORT_NET_MAP& aMap, REP
         else
         {
             aReporter.Report( wxString::Format( _( "Ambiguous imported net name '%s'; board net rename "
-                                                  "omitted." ), source ), RPT_SEVERITY_WARNING );
+                                                   "omitted." ),
+                                                source ),
+                              RPT_SEVERITY_WARNING );
         }
     }
 
@@ -79,7 +81,8 @@ std::map<wxString, wxString> GetBoardNetNameMap( const IMPORT_NET_MAP& aMap, REP
         if( claims[it->second] > 1 )
         {
             aReporter.Report( wxString::Format( _( "Imported net name '%s' is claimed by more than one "
-                                                  "source net; board net rename omitted." ), it->second ),
+                                                   "source net; board net rename omitted." ),
+                                                it->second ),
                               RPT_SEVERITY_WARNING );
             it = result.erase( it );
         }

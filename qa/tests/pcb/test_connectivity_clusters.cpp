@@ -51,11 +51,7 @@ struct CONNECTIVITY_CLUSTER_FIXTURE
 
 /// Boards carrying a mix of tracks, vias, zones and unrouted nets.
 const std::vector<wxString> c_boards = {
-    "issue22267",
-    "issue17429",
-    "issue16182",
-    "issue14559",
-    "issue8909",
+    "issue22267", "issue17429", "issue16182", "issue14559", "issue8909",
 };
 
 } // namespace
@@ -73,8 +69,7 @@ static void checkClustersAreConnectedComponents( BOARD* aBoard )
 {
     std::shared_ptr<CN_CONNECTIVITY_ALGO> algo = aBoard->GetConnectivity()->GetConnectivityAlgo();
 
-    CN_CONNECTIVITY_ALGO::CLUSTERS clusters =
-            algo->SearchClusters( CN_CONNECTIVITY_ALGO::CSM_RATSNEST );
+    CN_CONNECTIVITY_ALGO::CLUSTERS clusters = algo->SearchClusters( CN_CONNECTIVITY_ALGO::CSM_RATSNEST );
 
     BOOST_REQUIRE( !clusters.empty() );
 
@@ -85,8 +80,7 @@ static void checkClustersAreConnectedComponents( BOARD* aBoard )
     {
         for( CN_ITEM* item : *clusters[ii] )
         {
-            BOOST_REQUIRE_MESSAGE( clusterOf.emplace( item, ii ).second,
-                                   "item appears in more than one cluster" );
+            BOOST_REQUIRE_MESSAGE( clusterOf.emplace( item, ii ).second, "item appears in more than one cluster" );
             placed++;
         }
     }
@@ -107,8 +101,7 @@ static void checkClustersAreConnectedComponents( BOARD* aBoard )
             if( neighbour->Net() != item->Net() )
                 continue;
 
-            BOOST_REQUIRE_MESSAGE( it->second == cluster,
-                                   "connected items landed in different clusters" );
+            BOOST_REQUIRE_MESSAGE( it->second == cluster, "connected items landed in different clusters" );
         }
     }
 
@@ -116,8 +109,8 @@ static void checkClustersAreConnectedComponents( BOARD* aBoard )
     // that share no path.
     for( const std::shared_ptr<CN_CLUSTER>& cluster : clusters )
     {
-        std::set<CN_ITEM*> members( cluster->begin(), cluster->end() );
-        std::set<CN_ITEM*> seen;
+        std::set<CN_ITEM*>   members( cluster->begin(), cluster->end() );
+        std::set<CN_ITEM*>   seen;
         std::deque<CN_ITEM*> queue;
 
         queue.push_back( *cluster->begin() );
@@ -151,17 +144,15 @@ static void checkClustersAreConnectedComponents( BOARD* aBoard )
  */
 static void checkRatsnestSpansClusters( BOARD* aBoard )
 {
-    std::shared_ptr<CONNECTIVITY_DATA> conn = aBoard->GetConnectivity();
+    std::shared_ptr<CONNECTIVITY_DATA>    conn = aBoard->GetConnectivity();
     std::shared_ptr<CN_CONNECTIVITY_ALGO> algo = conn->GetConnectivityAlgo();
 
     std::map<int, std::set<const CN_CLUSTER*>> clustersPerNet;
 
-    for( const std::shared_ptr<CN_CLUSTER>& cluster :
-         algo->SearchClusters( CN_CONNECTIVITY_ALGO::CSM_RATSNEST ) )
+    for( const std::shared_ptr<CN_CLUSTER>& cluster : algo->SearchClusters( CN_CONNECTIVITY_ALGO::CSM_RATSNEST ) )
     {
         // A kept island contributes no anchor, matching what AddCluster() skips.
-        if( cluster->IsOrphaned() && cluster->Size() == 1
-            && dynamic_cast<CN_ZONE_LAYER*>( *cluster->begin() ) )
+        if( cluster->IsOrphaned() && cluster->Size() == 1 && dynamic_cast<CN_ZONE_LAYER*>( *cluster->begin() ) )
         {
             continue;
         }
@@ -182,9 +173,9 @@ static void checkRatsnestSpansClusters( BOARD* aBoard )
 
         const std::vector<CN_EDGE>& edges = rn->GetEdges();
 
-        BOOST_REQUIRE_MESSAGE( edges.size() == netClusters.size() - 1,
-                               "net " << net << " has " << netClusters.size() << " clusters but "
-                                      << edges.size() << " ratsnest edges" );
+        BOOST_REQUIRE_MESSAGE( edges.size() == netClusters.size() - 1, "net " << net << " has " << netClusters.size()
+                                                                              << " clusters but " << edges.size()
+                                                                              << " ratsnest edges" );
 
         for( const CN_EDGE& edge : edges )
             BOOST_REQUIRE( edge.GetSourceNode() && edge.GetTargetNode() );

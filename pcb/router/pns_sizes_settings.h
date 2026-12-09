@@ -33,7 +33,8 @@
 class BOARD;
 class BOARD_DESIGN_SETTINGS;
 
-namespace PNS {
+namespace PNS
+{
 
 class ITEM;
 
@@ -55,8 +56,7 @@ public:
             m_diffPairViaGapSameAsTraceGap( true ),
             m_holeToHole( 0 ),
             m_diffPairHoleToHole( 0 ),
-            m_diffPairCopperToHole( 0 )
-    {};
+            m_diffPairCopperToHole( 0 ) {};
 
     ~SIZES_SETTINGS() {};
 
@@ -65,50 +65,44 @@ public:
 
     // The working clearance, from the current net to anything else (without knowing the net of the
     // other object).  Specific clearance to another object may be resolved differently.
-    int Clearance() const { return m_clearance; }
+    int  Clearance() const { return m_clearance; }
     void SetClearance( int aClearance ) { m_clearance = aClearance; }
 
     // The absolute minimum clearance from the board
-    int MinClearance() const { return m_minClearance; }
+    int  MinClearance() const { return m_minClearance; }
     void SetMinClearance( int aClearance ) { m_minClearance = aClearance; }
 
-    int TrackWidth() const { return m_trackWidth; }
+    int  TrackWidth() const { return m_trackWidth; }
     void SetTrackWidth( int aWidth ) { m_trackWidth = aWidth; }
 
     bool TrackWidthIsExplicit() const { return m_trackWidthIsExplicit; }
     void SetTrackWidthIsExplicit( bool aIsExplicit ) { m_trackWidthIsExplicit = aIsExplicit; }
 
-    int BoardMinTrackWidth() const { return m_boardMinTrackWidth; }
+    int  BoardMinTrackWidth() const { return m_boardMinTrackWidth; }
     void SetBoardMinTrackWidth( int aWidth ) { m_boardMinTrackWidth = aWidth; }
 
     int DiffPairWidth() const { return m_diffPairWidth; }
     int DiffPairGap() const { return m_diffPairGap; }
 
-    int DiffPairViaGap() const
-    {
-        return m_diffPairViaGapSameAsTraceGap ? m_diffPairGap : m_diffPairViaGap;
-    }
+    int DiffPairViaGap() const { return m_diffPairViaGapSameAsTraceGap ? m_diffPairGap : m_diffPairViaGap; }
 
     bool DiffPairViaGapSameAsTraceGap() const { return m_diffPairViaGapSameAsTraceGap; }
 
     void SetDiffPairWidth( int aWidth ) { m_diffPairWidth = aWidth; }
     void SetDiffPairGap( int aGap ) { m_diffPairGap = aGap; }
-    void SetDiffPairViaGapSameAsTraceGap ( bool aEnable )
-    {
-        m_diffPairViaGapSameAsTraceGap = aEnable;
-    }
+    void SetDiffPairViaGapSameAsTraceGap( bool aEnable ) { m_diffPairViaGapSameAsTraceGap = aEnable; }
 
     void SetDiffPairViaGap( int aGap ) { m_diffPairViaGap = aGap; }
 
-    int ViaDiameter() const { return m_viaDiameter; }
+    int  ViaDiameter() const { return m_viaDiameter; }
     void SetViaDiameter( int aDiameter ) { m_viaDiameter = aDiameter; }
 
-    int ViaDrill() const { return m_viaDrill; }
+    int  ViaDrill() const { return m_viaDrill; }
     void SetViaDrill( int aDrill ) { m_viaDrill = aDrill; }
 
     std::optional<int> PairedLayer( int aLayerId )
     {
-        if( m_layerPairs.find(aLayerId) == m_layerPairs.end() )
+        if( m_layerPairs.find( aLayerId ) == m_layerPairs.end() )
             return std::optional<int>();
 
         return m_layerPairs[aLayerId];
@@ -118,28 +112,28 @@ public:
     int GetLayerBottom() const;
 
     void SetHoleToHole( int aHoleToHole ) { m_holeToHole = aHoleToHole; }
-    int GetHoleToHole() const { return m_holeToHole; }
+    int  GetHoleToHole() const { return m_holeToHole; }
 
-    void SetViaType( VIATYPE aViaType ) { m_viaType = aViaType; }
+    void    SetViaType( VIATYPE aViaType ) { m_viaType = aViaType; }
     VIATYPE ViaType() const { return m_viaType; }
 
     wxString GetClearanceSource() const { return m_clearanceSource; }
-    void SetClearanceSource( const wxString& aSource ) { m_clearanceSource = aSource; }
+    void     SetClearanceSource( const wxString& aSource ) { m_clearanceSource = aSource; }
 
     wxString GetWidthSource() const { return m_widthSource; }
-    void SetWidthSource( const wxString& aSource ) { m_widthSource = aSource; }
+    void     SetWidthSource( const wxString& aSource ) { m_widthSource = aSource; }
 
     wxString GetDiffPairWidthSource() const { return m_diffPairWidthSource; }
-    void SetDiffPairWidthSource( const wxString& aSource ) { m_diffPairWidthSource = aSource; }
+    void     SetDiffPairWidthSource( const wxString& aSource ) { m_diffPairWidthSource = aSource; }
 
     wxString GetDiffPairGapSource() const { return m_diffPairGapSource; }
-    void SetDiffPairGapSource( const wxString& aSource ) { m_diffPairGapSource = aSource; }
+    void     SetDiffPairGapSource( const wxString& aSource ) { m_diffPairGapSource = aSource; }
 
     void SetDiffPairHoleToHole( int aHoleToHole ) { m_diffPairHoleToHole = aHoleToHole; }
-    int GetDiffPairHoleToHole() const { return m_diffPairHoleToHole; }
+    int  GetDiffPairHoleToHole() const { return m_diffPairHoleToHole; }
 
     void SetDiffPairCopperToHole( int aCopperToHole ) { m_diffPairCopperToHole = aCopperToHole; }
-    int GetDiffPairCopperToHole() const { return m_diffPairCopperToHole; }
+    int  GetDiffPairCopperToHole() const { return m_diffPairCopperToHole; }
 
     // Copper-edge-to-copper-edge gap between diff pair vias, accounting for hole-to-hole and
     // copper-to-hole clearance in addition to the plain copper-to-copper gap.
@@ -147,30 +141,29 @@ public:
     {
         int annularRing = ( ViaDiameter() - ViaDrill() ) / 2;
 
-        return std::max( { DiffPairViaGap(),
-                           GetDiffPairHoleToHole() - 2 * annularRing,
+        return std::max( { DiffPairViaGap(), GetDiffPairHoleToHole() - 2 * annularRing,
                            GetDiffPairCopperToHole() - annularRing } );
     }
 
 private:
-    int     m_clearance;
-    int     m_minClearance;
-    int     m_trackWidth;
-    bool    m_trackWidthIsExplicit;
-    int     m_boardMinTrackWidth;
+    int  m_clearance;
+    int  m_minClearance;
+    int  m_trackWidth;
+    bool m_trackWidthIsExplicit;
+    int  m_boardMinTrackWidth;
 
     VIATYPE m_viaType;
     int     m_viaDiameter;
     int     m_viaDrill;
 
-    int     m_diffPairWidth;
-    int     m_diffPairGap;
-    int     m_diffPairViaGap;
-    bool    m_diffPairViaGapSameAsTraceGap;
+    int  m_diffPairWidth;
+    int  m_diffPairGap;
+    int  m_diffPairViaGap;
+    bool m_diffPairViaGapSameAsTraceGap;
 
-    int     m_holeToHole;
-    int     m_diffPairHoleToHole;
-    int     m_diffPairCopperToHole;
+    int m_holeToHole;
+    int m_diffPairHoleToHole;
+    int m_diffPairCopperToHole;
 
     std::map<int, int> m_layerPairs;
 
@@ -180,6 +173,6 @@ private:
     wxString m_diffPairGapSource;
 };
 
-}
+} // namespace PNS
 
 #endif // __PNS_SIZES_SETTINGS_H

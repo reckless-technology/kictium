@@ -35,13 +35,13 @@ class XNODE;
  */
 enum GNL_T
 {
-    GNL_LIBRARIES   = 1 << 0,
-    GNL_SYMBOLS     = 1 << 1,
-    GNL_PARTS       = 1 << 2,
-    GNL_HEADER      = 1 << 3,
-    GNL_NETS        = 1 << 4,
-    GNL_OPT_KICAD   = 1 << 5,
-    GNL_OPT_BOM     = 1 << 6,
+    GNL_LIBRARIES = 1 << 0,
+    GNL_SYMBOLS = 1 << 1,
+    GNL_PARTS = 1 << 2,
+    GNL_HEADER = 1 << 3,
+    GNL_NETS = 1 << 4,
+    GNL_OPT_KICAD = 1 << 5,
+    GNL_OPT_BOM = 1 << 6,
 };
 
 
@@ -57,7 +57,8 @@ public:
     NETLIST_EXPORTER_XML( SCHEMATIC* aSchematic, KIWAY* aKiway ) :
             NETLIST_EXPORTER_BASE( aSchematic, aKiway ),
             m_resolveTextVars( RESOLVED )
-    {}
+    {
+    }
 
     /**
      * Write generic netlist to \a aOutFileName.
@@ -70,7 +71,7 @@ public:
      */
     bool writeNetlist( const wxString& aOutFileName, unsigned aNetlistOptions, REPORTER& aReporter ) override;
 
-#define GNL_ALL     ( GNL_LIBRARIES | GNL_SYMBOLS | GNL_PARTS | GNL_HEADER | GNL_NETS )
+#define GNL_ALL ( GNL_LIBRARIES | GNL_SYMBOLS | GNL_PARTS | GNL_HEADER | GNL_NETS )
 
 protected:
     /**
@@ -140,7 +141,7 @@ protected:
     /**
      * Finds all component class names attached to any sub-unit of a given symbol
      */
-    std::vector<wxString> getComponentClassNamesForAllSymbolUnits( SCH_SYMBOL* aSymbol,
+    std::vector<wxString> getComponentClassNamesForAllSymbolUnits( SCH_SYMBOL*           aSymbol,
                                                                    const SCH_SHEET_PATH& aSymbolSheet,
                                                                    const SCH_SHEET_LIST& aSheetList );
 
@@ -148,10 +149,10 @@ private:
     void getSheetComponentClasses();
 
 protected:
-    RESOLUTION_CONTEXT  m_resolveTextVars;   // Export textVar references resolved
+    RESOLUTION_CONTEXT m_resolveTextVars; // Export textVar references resolved
 
 private:
-    std::set<wxString>  m_libraries;         // Set of library nicknames.
+    std::set<wxString> m_libraries; // Set of library nicknames.
 
     /// Map of all sheets to component classes covering the whole sheet
     std::map<SCH_SHEET_PATH, std::unordered_set<wxString>> m_sheetComponentClasses;

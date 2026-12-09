@@ -39,8 +39,8 @@ public:
     WRL2TRANSFORM( WRL2NODE* aNode );
     virtual ~WRL2TRANSFORM();
 
-    bool Read( WRLPROC& proc, WRL2BASE* aTopNode ) override;
-    bool AddRefNode( WRL2NODE* aNode ) override;
+    bool    Read( WRLPROC& proc, WRL2BASE* aTopNode ) override;
+    bool    AddRefNode( WRL2NODE* aNode ) override;
     SGNODE* TranslateToSG( SGNODE* aParent ) override;
 
     bool isDangling( void ) override;
@@ -60,4 +60,4 @@ private:
     WRLVEC3F    bboxSize;
 };
 
-#endif  // VRML2_TRANSFORM_H
+#endif // VRML2_TRANSFORM_H

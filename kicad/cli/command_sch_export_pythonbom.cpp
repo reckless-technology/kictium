@@ -40,8 +40,7 @@ CLI::SCH_EXPORT_PYTHONBOM_COMMAND::SCH_EXPORT_PYTHONBOM_COMMAND() :
 
 int CLI::SCH_EXPORT_PYTHONBOM_COMMAND::doPerform( KIWAY& aKiway )
 {
-    std::unique_ptr<JOB_EXPORT_SCH_PYTHONBOM> bomJob =
-            std::make_unique<JOB_EXPORT_SCH_PYTHONBOM>();
+    std::unique_ptr<JOB_EXPORT_SCH_PYTHONBOM> bomJob = std::make_unique<JOB_EXPORT_SCH_PYTHONBOM>();
 
     bomJob->m_filename = m_argInput;
     bomJob->SetConfiguredOutputPath( m_argOutput );

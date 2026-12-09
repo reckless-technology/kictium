@@ -44,12 +44,12 @@ class WRL1NODE;
 class NAMEREGISTER
 {
 public:
-    bool AddName( const std::string& aName, WRL1NODE* aNode );
-    bool DelName( const std::string& aName, WRL1NODE* aNode );
+    bool      AddName( const std::string& aName, WRL1NODE* aNode );
+    bool      DelName( const std::string& aName, WRL1NODE* aNode );
     WRL1NODE* FindName( const std::string& aName );
 
 private:
-    std::map< std::string, WRL1NODE* > reg;
+    std::map<std::string, WRL1NODE*> reg;
 };
 
 
@@ -183,7 +183,7 @@ public:
     virtual bool SetParent( WRL1NODE* aParent, bool doUnlink = true );
 
     virtual std::string GetName( void );
-    virtual bool SetName( const std::string& aName );
+    virtual bool        SetName( const std::string& aName );
 
     const char* GetNodeTypeName( WRL1NODES aNodeType ) const;
 
@@ -221,18 +221,18 @@ private:
     void delItem( const WRL1NODE* aNode );
 
 protected:
-    WRL1NODE* m_Parent;     // pointer to parent node; may be NULL for top level node
-    WRL1NODES m_Type;       // type of VRML node
-    std::string m_Name;     // name to use for referencing the node by name
+    WRL1NODE*   m_Parent; // pointer to parent node; may be NULL for top level node
+    WRL1NODES   m_Type;   // type of VRML node
+    std::string m_Name;   // name to use for referencing the node by name
 
-    std::list< WRL1NODE* > m_BackPointers;  // nodes which hold a reference to this
-    std::list< WRL1NODE* > m_Children;      // nodes owned by this node
-    std::list< WRL1NODE* > m_Refs;          // nodes referenced by this node
-    std::list< WRL1NODE* > m_Items;         // all nodes in order of addition
-    std::string m_error;
+    std::list<WRL1NODE*> m_BackPointers; // nodes which hold a reference to this
+    std::list<WRL1NODE*> m_Children;     // nodes owned by this node
+    std::list<WRL1NODE*> m_Refs;         // nodes referenced by this node
+    std::list<WRL1NODE*> m_Items;        // all nodes in order of addition
+    std::string          m_error;
 
-    WRL1STATUS m_current;   // current settings
-    SGNODE* m_sgNode;       // the SGNODE representation of the display data
+    WRL1STATUS m_current; // current settings
+    SGNODE*    m_sgNode;  // the SGNODE representation of the display data
 
     // note: once a node is orphaned from a base node it must never access
     // the dictionary since there is no guarantee the dictionary had not
@@ -244,4 +244,4 @@ protected:
     NAMEREGISTER* m_dictionary;
 };
 
-#endif  // VRML1_NODE_H
+#endif // VRML1_NODE_H

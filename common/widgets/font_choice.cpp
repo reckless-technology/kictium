@@ -44,9 +44,9 @@ class FONT_LIST_MANAGER : public wxEvtHandler
 {
 public:
     static FONT_LIST_MANAGER& Get();
-    wxArrayString GetFonts() const;
-    void Register( FONT_CHOICE* aCtrl );
-    void Unregister( FONT_CHOICE* aCtrl );
+    wxArrayString             GetFonts() const;
+    void                      Register( FONT_CHOICE* aCtrl );
+    void                      Unregister( FONT_CHOICE* aCtrl );
 
 private:
     FONT_LIST_MANAGER();
@@ -83,7 +83,7 @@ void FONT_LIST_MANAGER::Register( FONT_CHOICE* aCtrl )
 void FONT_LIST_MANAGER::Unregister( FONT_CHOICE* aCtrl )
 {
     std::lock_guard<std::mutex> lock( m_mutex );
-    auto it = std::find( m_controls.begin(), m_controls.end(), aCtrl );
+    auto                        it = std::find( m_controls.begin(), m_controls.end(), aCtrl );
 
     if( it != m_controls.end() )
         m_controls.erase( it );
@@ -124,7 +124,11 @@ void FONT_LIST_MANAGER::Poll()
     {
         // N.B. wait_for will unlock the mutex while waiting but lock it before continuing
         // so we need to relock before continuing in the loop
-        m_cv.wait_for( lock, std::chrono::seconds( 30 ), [&] { return m_quit.load(); } );
+        m_cv.wait_for( lock, std::chrono::seconds( 30 ),
+                       [&]
+                       {
+                           return m_quit.load();
+                       } );
 
         if( !m_quit )
         {
@@ -157,27 +161,29 @@ void FONT_LIST_MANAGER::UpdateFonts()
         m_fonts = menuList;
     }
 
-    CallAfter( [this]() {
-        std::vector<FONT_CHOICE*> controlsCopy;
+    CallAfter(
+            [this]()
+            {
+                std::vector<FONT_CHOICE*> controlsCopy;
 
-        // Copy controls list under lock protection
-        {
-            std::lock_guard<std::mutex> lock( m_mutex );
-            controlsCopy = m_controls;
-        }
+                // Copy controls list under lock protection
+                {
+                    std::lock_guard<std::mutex> lock( m_mutex );
+                    controlsCopy = m_controls;
+                }
 
-        // Update controls without holding lock
-        for( FONT_CHOICE* ctrl : controlsCopy )
-        {
-            if( ctrl && !ctrl->IsShownOnScreen() )
-                ctrl->RefreshFonts();
-        }
-    } );
+                // Update controls without holding lock
+                for( FONT_CHOICE* ctrl : controlsCopy )
+                {
+                    if( ctrl && !ctrl->IsShownOnScreen() )
+                        ctrl->RefreshFonts();
+                }
+            } );
 }
 
 
-FONT_CHOICE::FONT_CHOICE( wxWindow* aParent, int aId, wxPoint aPosition, wxSize aSize,
-                          int nChoices, wxString* aChoices [[maybe_unused]], int aStyle ) :
+FONT_CHOICE::FONT_CHOICE( wxWindow* aParent, int aId, wxPoint aPosition, wxSize aSize, int nChoices,
+                          wxString* aChoices [[maybe_unused]], int aStyle ) :
         wxOwnerDrawnComboBox( aParent, aId, wxEmptyString, aPosition, aSize, 0, nullptr, aStyle )
 {
     m_systemFontCount = nChoices;
@@ -315,8 +321,7 @@ KIFONT::FONT* FONT_CHOICE::GetFontSelection( bool aBold, bool aItalic, bool aFor
     }
     else
     {
-        return KIFONT::FONT::GetFont( GetValue(), aBold, aItalic, nullptr,
-                                      aForDrawingSheet );
+        return KIFONT::FONT::GetFont( GetValue(), aBold, aItalic, nullptr, aForDrawingSheet );
     }
 }
 
@@ -398,14 +403,14 @@ void FONT_CHOICE::OnKeyDown( wxKeyEvent& aEvent )
         // This allows normal character-by-character deletion instead of selecting all text
 
         wxString currentText = GetValue();
-        long selStart, selEnd;
+        long     selStart, selEnd;
         GetSelection( &selStart, &selEnd );
 
         if( selStart != selEnd )
         {
             // There's a selection - delete the selected text
             wxString newText = currentText.Left( selStart ) + currentText.Mid( selEnd );
-            m_lastText = newText;  // Prevent recursive calls
+            m_lastText = newText; // Prevent recursive calls
             ChangeValue( newText );
             SetInsertionPoint( selStart );
             return; // Don't skip this event
@@ -414,7 +419,7 @@ void FONT_CHOICE::OnKeyDown( wxKeyEvent& aEvent )
         {
             // No selection - delete character before cursor
             wxString newText = currentText.Left( selStart - 1 ) + currentText.Mid( selStart );
-            m_lastText = newText;  // Prevent recursive calls
+            m_lastText = newText; // Prevent recursive calls
             ChangeValue( newText );
             SetInsertionPoint( selStart - 1 );
             return; // Don't skip this event
@@ -428,7 +433,7 @@ void FONT_CHOICE::OnKeyDown( wxKeyEvent& aEvent )
 
 void FONT_CHOICE::OnCharHook( wxKeyEvent& aEvent )
 {
-    int keyCode = aEvent.GetUnicodeKey();
+    int     keyCode = aEvent.GetUnicodeKey();
     wchar_t wc = static_cast<wchar_t>( keyCode );
 
     // When popup is not shown, let normal text processing handle printable characters
@@ -443,10 +448,10 @@ void FONT_CHOICE::OnCharHook( wxKeyEvent& aEvent )
     {
         // Get current text and check if there's a selection
         wxString currentText = GetValue();
-        long selStart, selEnd;
+        long     selStart, selEnd;
         GetSelection( &selStart, &selEnd );
 
-        wxChar newChar = (wxChar)keyCode;
+        wxChar   newChar = (wxChar) keyCode;
         wxString newText;
 
         if( selStart != selEnd )
@@ -462,9 +467,9 @@ void FONT_CHOICE::OnCharHook( wxKeyEvent& aEvent )
         }
 
         // Update the text control
-        m_lastText = newText;  // Prevent recursive calls
+        m_lastText = newText; // Prevent recursive calls
         ChangeValue( newText );
-        SetInsertionPoint( selStart + 1 );  // Position cursor after new character
+        SetInsertionPoint( selStart + 1 ); // Position cursor after new character
 
         // Filter the font list based on new text (will handle trimming internally)
         FilterFontList( newText );
@@ -475,16 +480,16 @@ void FONT_CHOICE::OnCharHook( wxKeyEvent& aEvent )
         return; // Don't skip this event
     }
 
-    switch (keyCode)
+    switch( keyCode )
     {
     case WXK_BACK:
     {
         wxString currentText = GetValue();
-        long selStart, selEnd;
+        long     selStart, selEnd;
         GetSelection( &selStart, &selEnd );
 
         wxString newText;
-        long newInsertionPoint;
+        long     newInsertionPoint;
 
         if( selStart != selEnd )
         {
@@ -503,7 +508,7 @@ void FONT_CHOICE::OnCharHook( wxKeyEvent& aEvent )
             return; // At beginning, can't delete
         }
 
-        m_lastText = newText;  // Prevent recursive calls
+        m_lastText = newText; // Prevent recursive calls
         ChangeValue( newText );
         SetInsertionPoint( newInsertionPoint );
 
@@ -561,8 +566,7 @@ void FONT_CHOICE::OnCharHook( wxKeyEvent& aEvent )
         return;
     }
 
-    default:
-        break;
+    default: break;
     }
 
     aEvent.Skip();
@@ -591,7 +595,7 @@ void FONT_CHOICE::OnTextCtrl( wxCommandEvent& aEvent )
 
     // Trim whitespace for processing
     wxString trimmedText = currentText;
-    trimmedText.Trim().Trim(false);
+    trimmedText.Trim().Trim( false );
 
     // If text is empty or all whitespace, restore full list
     if( trimmedText.IsEmpty() )
@@ -648,10 +652,12 @@ void FONT_CHOICE::OnSetFocus( wxFocusEvent& aEvent )
     if( !GetValue().IsEmpty() && !IsPopupShown() )
     {
         // Use CallAfter to ensure the focus event is fully processed first
-        CallAfter( [this]() {
-            if( HasFocus() && !IsPopupShown() )
-                SelectAll();
-        } );
+        CallAfter(
+                [this]()
+                {
+                    if( HasFocus() && !IsPopupShown() )
+                        SelectAll();
+                } );
     }
 
     aEvent.Skip();
@@ -670,7 +676,7 @@ void FONT_CHOICE::OnKillFocus( wxFocusEvent& aEvent )
 
     // Get current text and trim whitespace
     wxString currentText = GetValue();
-    currentText.Trim().Trim(false);
+    currentText.Trim().Trim( false );
 
     // If text is empty, set to default font
     if( currentText.IsEmpty() )
@@ -736,7 +742,7 @@ void FONT_CHOICE::DoAutoComplete( const wxString& aText )
     if( matchText.Length() > aText.Length() && matchText.Lower().StartsWith( aText.Lower() ) )
     {
         // Set the text with the autocompleted portion selected
-        m_lastText = matchText;  // Update to prevent recursive calls
+        m_lastText = matchText; // Update to prevent recursive calls
         ChangeValue( matchText );
         SetInsertionPoint( aText.Length() );
         SetSelection( aText.Length(), matchText.Length() );
@@ -753,7 +759,7 @@ void FONT_CHOICE::FilterFontList( const wxString& aFilter )
 {
     // Trim whitespace from filter
     wxString trimmedFilter = aFilter;
-    trimmedFilter.Trim().Trim(false);
+    trimmedFilter.Trim().Trim( false );
 
     if( trimmedFilter.IsEmpty() )
     {
@@ -867,7 +873,7 @@ int FONT_CHOICE::FindBestMatch( const wxString& aText )
 
     // Trim whitespace from search text
     wxString trimmedText = aText;
-    trimmedText.Trim().Trim(false);
+    trimmedText.Trim().Trim( false );
 
     if( trimmedText.IsEmpty() )
         return wxNOT_FOUND;
@@ -903,7 +909,7 @@ wxString FONT_CHOICE::FindBestPartialMatch( const wxString& aText )
 
     // Trim whitespace from search text
     wxString trimmedText = aText;
-    trimmedText.Trim().Trim(false);
+    trimmedText.Trim().Trim( false );
 
     if( trimmedText.IsEmpty() )
         return wxEmptyString;

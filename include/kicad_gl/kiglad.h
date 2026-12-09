@@ -32,31 +32,33 @@
 
 /* <windef.h> and <gl.h>*/
 #ifndef APIENTRY
-#  if defined(__MINGW32__) || defined(__CYGWIN__) || (_MSC_VER >= 800) || defined(_STDCALL_SUPPORTED) || defined(__BORLANDC__)
-#    define APIENTRY __stdcall
-#  else
-#    define APIENTRY
-#  endif
+#if defined( __MINGW32__ ) || defined( __CYGWIN__ ) || ( _MSC_VER >= 800 ) || defined( _STDCALL_SUPPORTED )            \
+        || defined( __BORLANDC__ )
+#define APIENTRY __stdcall
+#else
+#define APIENTRY
+#endif
 #endif
 
 /* <winnt.h> */
 #ifndef CALLBACK
-#  if defined(__MINGW32__) || defined(__CYGWIN__)
-#    define CALLBACK __attribute__ ((__stdcall__))
-#  elif (defined(_M_MRX000) || defined(_M_IX86) || defined(_M_ALPHA) || defined(_M_PPC)) && !defined(MIDL_PASS)
-#    define CALLBACK __stdcall
-#  else
-#    define CALLBACK
-#  endif
+#if defined( __MINGW32__ ) || defined( __CYGWIN__ )
+#define CALLBACK __attribute__( ( __stdcall__ ) )
+#elif ( defined( _M_MRX000 ) || defined( _M_IX86 ) || defined( _M_ALPHA ) || defined( _M_PPC ) )                       \
+        && !defined( MIDL_PASS )
+#define CALLBACK __stdcall
+#else
+#define CALLBACK
+#endif
 #endif
 
 /* <wingdi.h> and <winnt.h> */
 #ifndef WINGDIAPI
-#define WINGDIAPI __declspec(dllimport)
+#define WINGDIAPI __declspec( dllimport )
 #endif
 
 #endif
 
 #include <glad/gl.h>
 
-#endif  // KIGLAD_H_
+#endif // KIGLAD_H_

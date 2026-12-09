@@ -146,7 +146,7 @@ void GPU_CACHED_MANAGER::EndDrawing()
         cached->Unmap();
 
     m_indexBufSize = std::max( m_curVrangeSize, m_indexBufSize );
-    m_indexBufMaxSize = std::max( 2*m_indexBufSize, m_indexBufMaxSize );
+    m_indexBufMaxSize = std::max( 2 * m_indexBufSize, m_indexBufMaxSize );
 
     resizeIndices( m_indexBufMaxSize );
 
@@ -221,9 +221,8 @@ void GPU_CACHED_MANAGER::EndDrawing()
     cntDraw.Stop();
 
 #ifdef KICAD_GAL_PROFILE
-    wxLogTrace( traceGalProfile,
-              "Cached manager size: VBO size %u iranges %zu max elt size %u drawcalls %u",
-              cached->AllItemsSize(), m_vranges.size(), m_indexBufMaxSize, drawCalls );
+    wxLogTrace( traceGalProfile, "Cached manager size: VBO size %u iranges %zu max elt size %u drawcalls %u",
+                cached->AllItemsSize(), m_vranges.size(), m_indexBufMaxSize, drawCalls );
     wxLogTrace( traceGalProfile, "Timing: %s", cntDraw.to_string() );
 #endif
 
@@ -304,8 +303,7 @@ void GPU_NONCACHED_MANAGER::EndDrawing()
 
         m_shader->Use();
         glEnableVertexAttribArray( m_shaderAttrib );
-        glVertexAttribPointer( m_shaderAttrib, SHADER_STRIDE, GL_FLOAT, GL_FALSE, VERTEX_SIZE,
-                               shaders );
+        glVertexAttribPointer( m_shaderAttrib, SHADER_STRIDE, GL_FLOAT, GL_FALSE, VERTEX_SIZE, shaders );
     }
 
     glDrawArrays( GL_TRIANGLES, 0, m_container->GetSize() );
@@ -328,8 +326,7 @@ void GPU_NONCACHED_MANAGER::EndDrawing()
 
 #ifdef KICAD_GAL_PROFILE
     totalRealTime.Stop();
-    wxLogTrace( traceGalProfile, wxT( "GPU_NONCACHED_MANAGER::EndDrawing(): %.1f ms" ),
-                totalRealTime.msecs() );
+    wxLogTrace( traceGalProfile, wxT( "GPU_NONCACHED_MANAGER::EndDrawing(): %.1f ms" ), totalRealTime.msecs() );
 #endif /* KICAD_GAL_PROFILE */
 }
 

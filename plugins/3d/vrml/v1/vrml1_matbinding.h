@@ -39,13 +39,13 @@ public:
     WRL1MATBINDING( NAMEREGISTER* aDictionary, WRL1NODE* aParent );
     virtual ~WRL1MATBINDING();
 
-    bool Read( WRLPROC& proc, WRL1BASE* aTopNode ) override;
-    bool AddRefNode( WRL1NODE* aNode ) override;
-    bool AddChildNode( WRL1NODE* aNode ) override;
+    bool    Read( WRLPROC& proc, WRL1BASE* aTopNode ) override;
+    bool    AddRefNode( WRL1NODE* aNode ) override;
+    bool    AddChildNode( WRL1NODE* aNode ) override;
     SGNODE* TranslateToSG( SGNODE* aParent, WRL1STATUS* sp ) override;
 
 private:
     WRL1_BINDING m_binding;
 };
 
-#endif  // VRML1_MATBINDING_H
+#endif // VRML1_MATBINDING_H

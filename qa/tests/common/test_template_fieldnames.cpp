@@ -95,15 +95,12 @@ BOOST_AUTO_TEST_CASE( MandatoryNameDoesNotPullInUnrelatedNames )
  */
 BOOST_AUTO_TEST_CASE( SheetMandatoryFieldsAreCaseInsensitive )
 {
-    BOOST_CHECK( FieldNamesAreDuplicates( wxS( "Sheetname" ), wxS( "SHEETNAME" ),
-                                          SHEET_MANDATORY_FIELDS ) );
-    BOOST_CHECK( FieldNamesAreDuplicates( wxS( "Sheetfile" ), wxS( "SHEETFILE" ),
-                                          SHEET_MANDATORY_FIELDS ) );
+    BOOST_CHECK( FieldNamesAreDuplicates( wxS( "Sheetname" ), wxS( "SHEETNAME" ), SHEET_MANDATORY_FIELDS ) );
+    BOOST_CHECK( FieldNamesAreDuplicates( wxS( "Sheetfile" ), wxS( "SHEETFILE" ), SHEET_MANDATORY_FIELDS ) );
 
     // Symbol mandatory names ("Value") are NOT mandatory in a sheet context, so they remain
     // case-sensitive there.
-    BOOST_CHECK( !FieldNamesAreDuplicates( wxS( "Value" ), wxS( "VALUE" ),
-                                           SHEET_MANDATORY_FIELDS ) );
+    BOOST_CHECK( !FieldNamesAreDuplicates( wxS( "Value" ), wxS( "VALUE" ), SHEET_MANDATORY_FIELDS ) );
 }
 
 
@@ -113,12 +110,11 @@ BOOST_AUTO_TEST_CASE( SheetMandatoryFieldsAreCaseInsensitive )
  */
 BOOST_AUTO_TEST_CASE( GlobalLabelMandatoryFieldsAreCaseInsensitive )
 {
-    BOOST_CHECK( FieldNamesAreDuplicates( wxS( "Intersheetrefs" ), wxS( "INTERSHEETREFS" ),
-                                          GLOBALLABEL_MANDATORY_FIELDS ) );
+    BOOST_CHECK(
+            FieldNamesAreDuplicates( wxS( "Intersheetrefs" ), wxS( "INTERSHEETREFS" ), GLOBALLABEL_MANDATORY_FIELDS ) );
 
     // Symbol mandatory names are NOT mandatory in a global-label context.
-    BOOST_CHECK( !FieldNamesAreDuplicates( wxS( "Value" ), wxS( "VALUE" ),
-                                           GLOBALLABEL_MANDATORY_FIELDS ) );
+    BOOST_CHECK( !FieldNamesAreDuplicates( wxS( "Value" ), wxS( "VALUE" ), GLOBALLABEL_MANDATORY_FIELDS ) );
 }
 
 

@@ -26,7 +26,7 @@
 // quiet the deprecated warnings with 3 lines:
 #include <wx/defs.h>
 #undef wxDEPRECATED
-#define wxDEPRECATED(x) x
+#define wxDEPRECATED( x ) x
 
 #include <wx/xml/xml.h>
 #include <kicommon.h>
@@ -47,8 +47,7 @@ class KICOMMON_API XATTR : public wxXmlAttribute
 public:
     typedef std::variant<wxString, int, double> VALUE_TYPE;
 
-    XATTR()
-    {}
+    XATTR() {}
 
     XATTR( const wxString& aName, const VALUE_TYPE& aValue );
 
@@ -67,18 +66,18 @@ class KICOMMON_API XNODE : public wxXmlNode
 {
 public:
     XNODE() :
-        wxXmlNode()
+            wxXmlNode()
     {
     }
 
     XNODE( wxXmlNodeType aType, const wxString& aName, const wxString& aContent = wxEmptyString ) :
-        wxXmlNode( nullptr, aType, aName, aContent )
+            wxXmlNode( nullptr, aType, aName, aContent )
     {
     }
 
-    XNODE( XNODE* aParent, wxXmlNodeType aType, const wxString& aName,
-           const wxString& aContent = wxEmptyString, XATTR* aProperties = nullptr ) :
-        wxXmlNode( aParent, aType, aName, aContent, aProperties )
+    XNODE( XNODE* aParent, wxXmlNodeType aType, const wxString& aName, const wxString& aContent = wxEmptyString,
+           XATTR* aProperties = nullptr ) :
+            wxXmlNode( aParent, aType, aName, aContent, aProperties )
     {
     }
 
@@ -94,20 +93,11 @@ public:
         return wxXmlNode::AddAttribute( aAttr );
     }
 
-    XNODE* GetChildren() const
-    {
-        return static_cast<XNODE*>( wxXmlNode::GetChildren() );
-    }
+    XNODE* GetChildren() const { return static_cast<XNODE*>( wxXmlNode::GetChildren() ); }
 
-    XNODE* GetNext() const
-    {
-        return static_cast<XNODE*>( wxXmlNode::GetNext() );
-    }
+    XNODE* GetNext() const { return static_cast<XNODE*>( wxXmlNode::GetNext() ); }
 
-    XNODE* GetParent() const
-    {
-        return static_cast<XNODE*>( wxXmlNode::GetParent() );
-    }
+    XNODE* GetParent() const { return static_cast<XNODE*>( wxXmlNode::GetParent() ); }
 
     void AddBool( const wxString& aKey, bool aValue );
 
@@ -134,7 +124,6 @@ public:
      * @return the contents of the object as a UTF-8 string, pretty-printed
      */
     wxString Format() const;
-
 };
 
-#endif  // XNODE_H_
+#endif // XNODE_H_

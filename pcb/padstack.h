@@ -39,9 +39,9 @@ class PCB_SHAPE;
 
 namespace kiapi::board::types
 {
-    class PadStack;
-    class PadStackLayer;
-}
+class PadStack;
+class PadStackLayer;
+} // namespace kiapi::board::types
 
 
 /**
@@ -52,15 +52,15 @@ namespace kiapi::board::types
 enum class PAD_SHAPE : int
 {
     CIRCLE,
-    RECTANGLE,      // do not use just RECT: it collides in a header on MSYS2
+    RECTANGLE, // do not use just RECT: it collides in a header on MSYS2
     OVAL,
     TRAPEZOID,
     ROUNDRECT,
 
     // Rectangle with a chamfered corner ( and with rounded other corners).
     CHAMFERED_RECT,
-    CUSTOM            // A shape defined by user, using a set of basic shapes
-                      // (thick segments, circles, arcs, polygons).
+    CUSTOM // A shape defined by user, using a set of basic shapes
+           // (thick segments, circles, arcs, polygons).
 };
 
 /**
@@ -117,15 +117,15 @@ enum class PAD_ATTRIB
  */
 enum class PAD_PROP
 {
-    NONE,                  ///< no special fabrication property
-    BGA,                   ///< Smd pad, used in BGA footprints
-    FIDUCIAL_GLBL,         ///< a fiducial (usually a smd) for the full board
-    FIDUCIAL_LOCAL,        ///< a fiducial (usually a smd) local to the parent footprint
-    TESTPOINT,             ///< a test point pad
-    HEATSINK,              ///< a pad used as heat sink, usually in SMD footprints
-    CASTELLATED,           ///< a pad with a castellated through hole
-    MECHANICAL,            ///< a pad used for mechanical support
-    PRESSFIT               ///< a PTH with a hole diameter with tight tolerances for press fit pin
+    NONE,           ///< no special fabrication property
+    BGA,            ///< Smd pad, used in BGA footprints
+    FIDUCIAL_GLBL,  ///< a fiducial (usually a smd) for the full board
+    FIDUCIAL_LOCAL, ///< a fiducial (usually a smd) local to the parent footprint
+    TESTPOINT,      ///< a test point pad
+    HEATSINK,       ///< a pad used as heat sink, usually in SMD footprints
+    CASTELLATED,    ///< a pad with a castellated through hole
+    MECHANICAL,     ///< a pad used for mechanical support
+    PRESSFIT        ///< a PTH with a hole diameter with tight tolerances for press fit pin
 };
 
 
@@ -165,9 +165,9 @@ public:
     ///! Note that TYPE::MOUNTING is probably not currently supported by KiCad
     enum class TYPE
     {
-        NORMAL,     ///< Padstack for a footprint pad
-        VIA,        ///< Padstack for a via
-        MOUNTING    ///< A mounting hole (plated or unplated, not associated with a footprint)
+        NORMAL,  ///< Padstack for a footprint pad
+        VIA,     ///< Padstack for a via
+        MOUNTING ///< A mounting hole (plated or unplated, not associated with a footprint)
     };
 
     ///! Copper geometry mode: controls how many unique copper layer shapes this padstack has
@@ -191,9 +191,9 @@ public:
     ///! The set of properties that define a pad's shape on a given layer
     struct SHAPE_PROPS
     {
-        PAD_SHAPE shape;          ///< Shape of the pad
-        PAD_SHAPE anchor_shape;   ///< Shape of the anchor when shape == PAD_SHAPE::CUSTOM
-        VECTOR2I  size;           ///< Size of the shape, or of the anchor pad for custom shape pads
+        PAD_SHAPE shape;        ///< Shape of the pad
+        PAD_SHAPE anchor_shape; ///< Shape of the anchor when shape == PAD_SHAPE::CUSTOM
+        VECTOR2I  size;         ///< Size of the shape, or of the anchor pad for custom shape pads
 
         /*
          * Most of the time the hole is the center of the shape (m_Offset = 0). But some designers
@@ -202,21 +202,21 @@ public:
          * of the pad shape (ie: the copper area around the hole).
          * ShapePos() returns the board shape position according to the offset and the pad rotation.
          */
-        VECTOR2I  offset; ///< Offset of the shape center from the pad center
+        VECTOR2I offset; ///< Offset of the shape center from the pad center
 
-        double    round_rect_radius_ratio;
-        double    chamfered_rect_ratio;        ///< Size of chamfer: ratio of smallest of X,Y size
-        int       chamfered_rect_positions;    ///< @see RECT_CHAMFER_POSITIONS
+        double round_rect_radius_ratio;
+        double chamfered_rect_ratio;     ///< Size of chamfer: ratio of smallest of X,Y size
+        int    chamfered_rect_positions; ///< @see RECT_CHAMFER_POSITIONS
 
         /**
          *  Delta for PAD_SHAPE::TRAPEZOID; half the delta squeezes one end and half expands the
          *  other.  It is only valid to have a single axis be non-zero.
          */
-        VECTOR2I  trapezoid_delta_size;
+        VECTOR2I trapezoid_delta_size;
 
         SHAPE_PROPS();
         bool operator==( const SHAPE_PROPS& aOther ) const;
-        int Compare( const SHAPE_PROPS& aOther ) const;
+        int  Compare( const SHAPE_PROPS& aOther ) const;
     };
 
     /**
@@ -233,12 +233,12 @@ public:
      */
     struct COPPER_LAYER_PROPS
     {
-        SHAPE_PROPS                             shape;
-        std::optional<ZONE_CONNECTION>          zone_connection;
-        std::optional<int>                      thermal_spoke_width;
-        std::optional<EDA_ORIENTATION>          thermal_spoke_angle;
-        std::optional<int>                      thermal_gap;
-        std::optional<int>                      clearance;
+        SHAPE_PROPS                    shape;
+        std::optional<ZONE_CONNECTION> zone_connection;
+        std::optional<int>             thermal_spoke_width;
+        std::optional<EDA_ORIENTATION> thermal_spoke_angle;
+        std::optional<int>             thermal_gap;
+        std::optional<int>             clearance;
 
         /*
          * Editing definitions of primitives for custom pad shapes.  In local coordinates relative
@@ -247,7 +247,7 @@ public:
         std::vector<std::shared_ptr<PCB_SHAPE>> custom_shapes;
 
         bool operator==( const COPPER_LAYER_PROPS& aOther ) const;
-        int Compare( const COPPER_LAYER_PROPS& aOther ) const;
+        int  Compare( const COPPER_LAYER_PROPS& aOther ) const;
 
         double Similarity( const COPPER_LAYER_PROPS& aOther ) const;
     };
@@ -262,13 +262,13 @@ public:
         std::optional<int>    solder_paste_margin;
         std::optional<double> solder_paste_margin_ratio;
 
-        std::optional<bool>   has_solder_mask;   ///< True if this outer layer has mask (is not tented)
-        std::optional<bool>   has_solder_paste;  ///< True if this outer layer has solder paste
-        std::optional<bool>   has_covering;      ///< True if the pad on this side should have covering
-        std::optional<bool>   has_plugging;      ///< True if the drill hole should be plugged on this side
+        std::optional<bool> has_solder_mask;  ///< True if this outer layer has mask (is not tented)
+        std::optional<bool> has_solder_paste; ///< True if this outer layer has solder paste
+        std::optional<bool> has_covering;     ///< True if the pad on this side should have covering
+        std::optional<bool> has_plugging;     ///< True if the drill hole should be plugged on this side
 
         bool operator==( const MASK_LAYER_PROPS& aOther ) const;
-        int Compare( const MASK_LAYER_PROPS& aOther ) const;
+        int  Compare( const MASK_LAYER_PROPS& aOther ) const;
     };
 
     /**
@@ -276,16 +276,16 @@ public:
      */
     struct DRILL_PROPS
     {
-        VECTOR2I            size;                            ///< Drill diameter (x == y) or slot dimensions (x != y)
-        PAD_DRILL_SHAPE     shape = PAD_DRILL_SHAPE::UNDEFINED;
-        PCB_LAYER_ID        start = UNDEFINED_LAYER;
-        PCB_LAYER_ID        end   = UNDEFINED_LAYER;
+        VECTOR2I        size; ///< Drill diameter (x == y) or slot dimensions (x != y)
+        PAD_DRILL_SHAPE shape = PAD_DRILL_SHAPE::UNDEFINED;
+        PCB_LAYER_ID    start = UNDEFINED_LAYER;
+        PCB_LAYER_ID    end = UNDEFINED_LAYER;
 
         std::optional<bool> is_filled; ///< True if the drill hole should be filled completely
         std::optional<bool> is_capped; ///< True if the drill hole should be capped
 
         bool operator==( const DRILL_PROPS& aOther ) const;
-        int Compare( const DRILL_PROPS& aOther ) const;
+        int  Compare( const DRILL_PROPS& aOther ) const;
     };
 
     struct POST_MACHINING_PROPS
@@ -296,20 +296,20 @@ public:
         int                                          angle = 0;
 
         bool operator==( const POST_MACHINING_PROPS& aOther ) const;
-        int Compare( const POST_MACHINING_PROPS& aOther ) const;
+        int  Compare( const POST_MACHINING_PROPS& aOther ) const;
     };
 
 public:
     PADSTACK( BOARD_ITEM* aParent );
     virtual ~PADSTACK() = default;
     PADSTACK( const PADSTACK& aOther );
-    PADSTACK& operator=( const PADSTACK &aOther );
+    PADSTACK& operator=( const PADSTACK& aOther );
 
     bool operator==( const PADSTACK& aOther ) const;
     bool operator!=( const PADSTACK& aOther ) const { return !operator==( aOther ); }
 
-    void Serialize( google::protobuf::Any &aContainer ) const override;
-    bool Deserialize( const google::protobuf::Any &aContainer ) override;
+    void Serialize( google::protobuf::Any& aContainer ) const override;
+    bool Deserialize( const google::protobuf::Any& aContainer ) override;
 
     void Serialize( kiapi::board::types::PadStack& aOutput ) const;
     bool Deserialize( const kiapi::board::types::PadStack& aInput );
@@ -335,8 +335,8 @@ public:
     double Similarity( const PADSTACK& aOther ) const;
 
     const LSET& LayerSet() const { return m_layerSet; }
-    LSET& LayerSet() { return m_layerSet; }
-    void SetLayerSet( const LSET& aSet ) { m_layerSet = aSet; }
+    LSET&       LayerSet() { return m_layerSet; }
+    void        SetLayerSet( const LSET& aSet ) { m_layerSet = aSet; }
 
     /**
      * Flips the padstack layers in the case that the pad's parent footprint is flipped to the
@@ -356,24 +356,24 @@ public:
     wxString Name() const;
 
     const wxChar* CustomName() const;
-    void SetCustomName( const wxString& aCustomName );
+    void          SetCustomName( const wxString& aCustomName );
 
     EDA_ANGLE GetOrientation() const { return m_orientation.GetAngle(); }
     void      SetOrientation( const EDA_ANGLE& aAngle ) { m_orientation = aAngle; }
 
-    DRILL_PROPS& Drill() { return m_drill; }
+    DRILL_PROPS&       Drill() { return m_drill; }
     const DRILL_PROPS& Drill() const { return m_drill; }
 
-    DRILL_PROPS& SecondaryDrill() { return m_secondaryDrill; }
+    DRILL_PROPS&       SecondaryDrill() { return m_secondaryDrill; }
     const DRILL_PROPS& SecondaryDrill() const { return m_secondaryDrill; }
 
-    DRILL_PROPS& TertiaryDrill() { return m_tertiaryDrill; }
+    DRILL_PROPS&       TertiaryDrill() { return m_tertiaryDrill; }
     const DRILL_PROPS& TertiaryDrill() const { return m_tertiaryDrill; }
 
-    POST_MACHINING_PROPS& FrontPostMachining() { return m_frontPostMachining; }
+    POST_MACHINING_PROPS&       FrontPostMachining() { return m_frontPostMachining; }
     const POST_MACHINING_PROPS& FrontPostMachining() const { return m_frontPostMachining; }
 
-    POST_MACHINING_PROPS& BackPostMachining() { return m_backPostMachining; }
+    POST_MACHINING_PROPS&       BackPostMachining() { return m_backPostMachining; }
     const POST_MACHINING_PROPS& BackPostMachining() const { return m_backPostMachining; }
 
     int GetMaxHoleSize() const;
@@ -406,15 +406,15 @@ public:
     int MachiningKnockout( const BOARD& aBoard, PCB_LAYER_ID aLayer ) const;
 
     UNCONNECTED_LAYER_MODE UnconnectedLayerMode() const { return m_unconnectedLayerMode; }
-    void SetUnconnectedLayerMode( UNCONNECTED_LAYER_MODE aMode ) { m_unconnectedLayerMode = aMode; }
+    void                   SetUnconnectedLayerMode( UNCONNECTED_LAYER_MODE aMode ) { m_unconnectedLayerMode = aMode; }
 
-    COPPER_LAYER_PROPS& CopperLayer( PCB_LAYER_ID aLayer );
+    COPPER_LAYER_PROPS&       CopperLayer( PCB_LAYER_ID aLayer );
     const COPPER_LAYER_PROPS& CopperLayer( PCB_LAYER_ID aLayer ) const;
 
-    MASK_LAYER_PROPS& FrontOuterLayers() { return m_frontMaskProps; }
+    MASK_LAYER_PROPS&       FrontOuterLayers() { return m_frontMaskProps; }
     const MASK_LAYER_PROPS& FrontOuterLayers() const { return m_frontMaskProps; }
 
-    MASK_LAYER_PROPS& BackOuterLayers() { return m_backMaskProps; }
+    MASK_LAYER_PROPS&       BackOuterLayers() { return m_backMaskProps; }
     const MASK_LAYER_PROPS& BackOuterLayers() const { return m_backMaskProps; }
 
     /**
@@ -434,7 +434,7 @@ public:
     std::optional<bool> IsFilled() const;
 
     CUSTOM_SHAPE_ZONE_MODE CustomShapeInZoneMode() const { return m_customShapeInZoneMode; }
-    void SetCustomShapeInZoneMode( CUSTOM_SHAPE_ZONE_MODE aM ) { m_customShapeInZoneMode = aM; }
+    void                   SetCustomShapeInZoneMode( CUSTOM_SHAPE_ZONE_MODE aM ) { m_customShapeInZoneMode = aM; }
 
     /**
      * Runs the given callable for each active unique copper layer in this padstack, meaning
@@ -467,64 +467,64 @@ public:
     // The following section has convenience getters for the padstack properties on a given layer.
 
     PAD_SHAPE Shape( PCB_LAYER_ID aLayer ) const;
-    void SetShape( PAD_SHAPE aShape, PCB_LAYER_ID aLayer );
+    void      SetShape( PAD_SHAPE aShape, PCB_LAYER_ID aLayer );
 
     // Setter rather than direct access to enforce only positive sizes
-    void SetSize( const VECTOR2I& aSize, PCB_LAYER_ID aLayer );
+    void            SetSize( const VECTOR2I& aSize, PCB_LAYER_ID aLayer );
     const VECTOR2I& Size( PCB_LAYER_ID aLayer ) const;
 
     PAD_DRILL_SHAPE DrillShape() const;
-    void SetDrillShape( PAD_DRILL_SHAPE aShape );
+    void            SetDrillShape( PAD_DRILL_SHAPE aShape );
 
-    VECTOR2I& Offset( PCB_LAYER_ID aLayer );
+    VECTOR2I&       Offset( PCB_LAYER_ID aLayer );
     const VECTOR2I& Offset( PCB_LAYER_ID aLayer ) const;
-    void SetOffset( const VECTOR2I& aOffset, PCB_LAYER_ID aLayer );
+    void            SetOffset( const VECTOR2I& aOffset, PCB_LAYER_ID aLayer );
 
     PAD_SHAPE AnchorShape( PCB_LAYER_ID aLayer ) const;
-    void SetAnchorShape( PAD_SHAPE aShape, PCB_LAYER_ID aLayer );
+    void      SetAnchorShape( PAD_SHAPE aShape, PCB_LAYER_ID aLayer );
 
-    VECTOR2I& TrapezoidDeltaSize( PCB_LAYER_ID aLayer );
+    VECTOR2I&       TrapezoidDeltaSize( PCB_LAYER_ID aLayer );
     const VECTOR2I& TrapezoidDeltaSize( PCB_LAYER_ID aLayer ) const;
 
     double RoundRectRadiusRatio( PCB_LAYER_ID aLayer ) const;
-    void SetRoundRectRadiusRatio( double aRatio, PCB_LAYER_ID aLayer );
+    void   SetRoundRectRadiusRatio( double aRatio, PCB_LAYER_ID aLayer );
 
-    int RoundRectRadius( PCB_LAYER_ID aLayer ) const;
+    int  RoundRectRadius( PCB_LAYER_ID aLayer ) const;
     void SetRoundRectRadius( double aRadius, PCB_LAYER_ID aLayer );
 
     double ChamferRatio( PCB_LAYER_ID aLayer ) const;
-    void SetChamferRatio( double aRatio, PCB_LAYER_ID aLayer );
+    void   SetChamferRatio( double aRatio, PCB_LAYER_ID aLayer );
 
-    int& ChamferPositions( PCB_LAYER_ID aLayer );
+    int&       ChamferPositions( PCB_LAYER_ID aLayer );
     const int& ChamferPositions( PCB_LAYER_ID aLayer ) const;
-    void SetChamferPositions( int aPositions, PCB_LAYER_ID aLayer );
+    void       SetChamferPositions( int aPositions, PCB_LAYER_ID aLayer );
 
-    std::optional<int>& Clearance( PCB_LAYER_ID aLayer = F_Cu );
+    std::optional<int>&       Clearance( PCB_LAYER_ID aLayer = F_Cu );
     const std::optional<int>& Clearance( PCB_LAYER_ID aLayer = F_Cu ) const;
 
-    std::optional<int>& SolderMaskMargin( PCB_LAYER_ID aLayer = F_Cu );
+    std::optional<int>&       SolderMaskMargin( PCB_LAYER_ID aLayer = F_Cu );
     const std::optional<int>& SolderMaskMargin( PCB_LAYER_ID aLayer = F_Cu ) const;
 
-    std::optional<int>& SolderPasteMargin( PCB_LAYER_ID aLayer = F_Cu );
+    std::optional<int>&       SolderPasteMargin( PCB_LAYER_ID aLayer = F_Cu );
     const std::optional<int>& SolderPasteMargin( PCB_LAYER_ID aLayer = F_Cu ) const;
 
-    std::optional<double>& SolderPasteMarginRatio( PCB_LAYER_ID aLayer = F_Cu );
+    std::optional<double>&       SolderPasteMarginRatio( PCB_LAYER_ID aLayer = F_Cu );
     const std::optional<double>& SolderPasteMarginRatio( PCB_LAYER_ID aLayer = F_Cu ) const;
 
-    std::optional<ZONE_CONNECTION>& ZoneConnection( PCB_LAYER_ID aLayer );
+    std::optional<ZONE_CONNECTION>&       ZoneConnection( PCB_LAYER_ID aLayer );
     const std::optional<ZONE_CONNECTION>& ZoneConnection( PCB_LAYER_ID aLayer ) const;
 
-    std::optional<int>& ThermalSpokeWidth( PCB_LAYER_ID aLayer );
+    std::optional<int>&       ThermalSpokeWidth( PCB_LAYER_ID aLayer );
     const std::optional<int>& ThermalSpokeWidth( PCB_LAYER_ID aLayer ) const;
 
-    std::optional<int>& ThermalGap( PCB_LAYER_ID aLayer );
+    std::optional<int>&       ThermalGap( PCB_LAYER_ID aLayer );
     const std::optional<int>& ThermalGap( PCB_LAYER_ID aLayer ) const;
 
     EDA_ANGLE DefaultThermalSpokeAngleForShape( PCB_LAYER_ID aLayer ) const;
     EDA_ANGLE ThermalSpokeAngle( PCB_LAYER_ID aLayer ) const;
-    void SetThermalSpokeAngle( EDA_ANGLE aAngle, PCB_LAYER_ID aLayer );
+    void      SetThermalSpokeAngle( EDA_ANGLE aAngle, PCB_LAYER_ID aLayer );
 
-    std::vector<std::shared_ptr<PCB_SHAPE>>& Primitives( PCB_LAYER_ID aLayer );
+    std::vector<std::shared_ptr<PCB_SHAPE>>&       Primitives( PCB_LAYER_ID aLayer );
     const std::vector<std::shared_ptr<PCB_SHAPE>>& Primitives( PCB_LAYER_ID aLayer ) const;
 
     /**
@@ -552,13 +552,13 @@ public:
     void ClearPrimitives( PCB_LAYER_ID aLayer );
 
     BACKDRILL_MODE GetBackdrillMode() const;
-    void SetBackdrillMode( BACKDRILL_MODE aMode );
+    void           SetBackdrillMode( BACKDRILL_MODE aMode );
 
     std::optional<int> GetBackdrillSize( bool aTop ) const;
-    void SetBackdrillSize( bool aTop, std::optional<int> aSize );
+    void               SetBackdrillSize( bool aTop, std::optional<int> aSize );
 
     PCB_LAYER_ID GetBackdrillEndLayer( bool aTop ) const;
-    void SetBackdrillEndLayer( bool aTop, PCB_LAYER_ID aLayer );
+    void         SetBackdrillEndLayer( bool aTop, PCB_LAYER_ID aLayer );
 
 private:
     /**
@@ -582,27 +582,27 @@ private:
 
 private:
     ///! The BOARD_ITEM this PADSTACK belongs to; will be used as the parent for owned shapes
-    BOARD_ITEM*               m_parent;
+    BOARD_ITEM* m_parent;
 
     ///! The copper layer variation mode this padstack is in
-    MODE                      m_mode;
+    MODE m_mode;
 
     ///! The board layers that this padstack is active on
-    LSET                      m_layerSet;
+    LSET m_layerSet;
 
     ///! An override for the IPC-7351 padstack name
     std::unique_ptr<wxString> m_customName;
 
     ///! The rotation of the pad relative to an outer reference frame
-    EDA_ORIENTATION           m_orientation;
+    EDA_ORIENTATION m_orientation;
 
     std::unordered_map<PCB_LAYER_ID, COPPER_LAYER_PROPS> m_copperProps;
 
     ///! The overrides applied to front outer technical layers
-    MASK_LAYER_PROPS                                     m_frontMaskProps;
+    MASK_LAYER_PROPS m_frontMaskProps;
 
     ///! The overrides applied to back outer technical layers
-    MASK_LAYER_PROPS                                     m_backMaskProps;
+    MASK_LAYER_PROPS m_backMaskProps;
 
     UNCONNECTED_LAYER_MODE m_unconnectedLayerMode;
 
@@ -615,16 +615,16 @@ private:
 
     ///! The primary drill parameters, which also define the start and end layers for through-hole
     ///! vias and pads (F_Cu to B_Cu for normal holes; a subset of layers for blind/buried vias)
-    DRILL_PROPS            m_drill;
+    DRILL_PROPS m_drill;
 
     ///! A back-drill, whose side is given by its start layer rather than by which slot it occupies
-    DRILL_PROPS            m_secondaryDrill;
+    DRILL_PROPS m_secondaryDrill;
 
     ///! The other back-drill; see findBackdrillDrill() for why either slot may hold either side
-    DRILL_PROPS            m_tertiaryDrill;
+    DRILL_PROPS m_tertiaryDrill;
 
-    POST_MACHINING_PROPS   m_frontPostMachining;
-    POST_MACHINING_PROPS   m_backPostMachining;
+    POST_MACHINING_PROPS m_frontPostMachining;
+    POST_MACHINING_PROPS m_backPostMachining;
 };
 
 DECLARE_ENUM_TO_WXANY( PAD_DRILL_POST_MACHINING_MODE );

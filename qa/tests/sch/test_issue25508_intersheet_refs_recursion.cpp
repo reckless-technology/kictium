@@ -53,9 +53,8 @@ BOOST_FIXTURE_TEST_CASE( Issue25508, ISSUE_25508_FIXTURE )
     BOOST_REQUIRE( label );
 
     SCHEMATIC_SETTINGS& settings = m_schematic->Settings();
-    wxString            expected = wxString::Format( wxS( "foo (%s?%s)" ),
-                                                     settings.m_IntersheetRefsPrefix,
-                                                     settings.m_IntersheetRefsSuffix );
+    wxString            expected =
+            wxString::Format( wxS( "foo (%s?%s)" ), settings.m_IntersheetRefsPrefix, settings.m_IntersheetRefsSuffix );
 
     BOOST_CHECK_EQUAL( label->GetShownText( &sheet, INTERNAL ), expected );
 }

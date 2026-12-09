@@ -29,21 +29,46 @@
 
 namespace SIM_MODEL_SUBCKT_SPICE_PARSER
 {
-    using namespace SPICE_GRAMMAR;
+using namespace SPICE_GRAMMAR;
 
-    template <typename Rule> struct spiceUnitSelector : std::false_type {};
+template <typename Rule>
+struct spiceUnitSelector : std::false_type
+{
+};
 
-    template <> struct spiceUnitSelector<dotSubckt> : std::true_type {};
-    template <> struct spiceUnitSelector<modelName> : std::true_type {};
-    template <> struct spiceUnitSelector<dotSubcktPinName> : std::true_type {};
-    template <> struct spiceUnitSelector<dotSubcktParams> : std::true_type {};
-    template <> struct spiceUnitSelector<param> : std::true_type {};
-    template <> struct spiceUnitSelector<paramValue> : std::true_type {};
-    template <> struct spiceUnitSelector<number<SIM_VALUE::TYPE_INT, NOTATION::SPICE>>
-        : std::true_type {};
-    template <> struct spiceUnitSelector<number<SIM_VALUE::TYPE_FLOAT, NOTATION::SPICE>>
-        : std::true_type {};
-}
+template <>
+struct spiceUnitSelector<dotSubckt> : std::true_type
+{
+};
+template <>
+struct spiceUnitSelector<modelName> : std::true_type
+{
+};
+template <>
+struct spiceUnitSelector<dotSubcktPinName> : std::true_type
+{
+};
+template <>
+struct spiceUnitSelector<dotSubcktParams> : std::true_type
+{
+};
+template <>
+struct spiceUnitSelector<param> : std::true_type
+{
+};
+template <>
+struct spiceUnitSelector<paramValue> : std::true_type
+{
+};
+template <>
+struct spiceUnitSelector<number<SIM_VALUE::TYPE_INT, NOTATION::SPICE>> : std::true_type
+{
+};
+template <>
+struct spiceUnitSelector<number<SIM_VALUE::TYPE_FLOAT, NOTATION::SPICE>> : std::true_type
+{
+};
+} // namespace SIM_MODEL_SUBCKT_SPICE_PARSER
 
 
 std::string SPICE_GENERATOR_SUBCKT::ModelLine( const SPICE_ITEM& aItem [[maybe_unused]] ) const
@@ -70,16 +95,16 @@ std::vector<std::string> SPICE_GENERATOR_SUBCKT::CurrentNames( const SPICE_ITEM&
 }
 
 
-void SPICE_MODEL_PARSER_SUBCKT::ReadModel( const SIM_LIBRARY_SPICE& aLibrary [[maybe_unused]], const std::string& aSpiceCode )
+void SPICE_MODEL_PARSER_SUBCKT::ReadModel( const SIM_LIBRARY_SPICE& aLibrary [[maybe_unused]],
+                                           const std::string&       aSpiceCode )
 {
-    tao::pegtl::string_input<> in( aSpiceCode, "from_content" );
+    tao::pegtl::string_input<>                    in( aSpiceCode, "from_content" );
     std::unique_ptr<tao::pegtl::parse_tree::node> root;
 
     try
     {
         root = tao::pegtl::parse_tree::parse<SIM_MODEL_SUBCKT_SPICE_PARSER::spiceUnitGrammar,
-                                             SIM_MODEL_SUBCKT_SPICE_PARSER::spiceUnitSelector,
-                                             tao::pegtl::nothing,
+                                             SIM_MODEL_SUBCKT_SPICE_PARSER::spiceUnitSelector, tao::pegtl::nothing,
                                              SIM_MODEL_SUBCKT_SPICE_PARSER::control>( in );
     }
     catch( const tao::pegtl::parse_error& e )
@@ -139,8 +164,8 @@ void SPICE_MODEL_PARSER_SUBCKT::ReadModel( const SIM_LIBRARY_SPICE& aLibrary [[m
 
 
 SIM_MODEL_SUBCKT::SIM_MODEL_SUBCKT() :
-    SIM_MODEL_SPICE( TYPE::SUBCKT, std::make_unique<SPICE_GENERATOR_SUBCKT>( *this ),
-                     std::make_unique<SPICE_MODEL_PARSER_SUBCKT>( *this ) )
+        SIM_MODEL_SPICE( TYPE::SUBCKT, std::make_unique<SPICE_GENERATOR_SUBCKT>( *this ),
+                         std::make_unique<SPICE_MODEL_PARSER_SUBCKT>( *this ) )
 {
 }
 

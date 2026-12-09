@@ -38,15 +38,12 @@ public:
      */
     void Restore( EDA_DRAW_FRAME* aFrame, KIGFX::VIEW* aView = nullptr );
 
-#if defined(DEBUG)
+#if defined( DEBUG )
     /// @copydoc EDA_ITEM::Show()
-    void Show( int x, std::ostream& st ) const override { }
+    void Show( int x, std::ostream& st ) const override {}
 #endif
 
-    wxString GetClass() const override
-    {
-        return wxT( "DS_PROXY_UNDO_ITEM" );
-    }
+    wxString GetClass() const override { return wxT( "DS_PROXY_UNDO_ITEM" ); }
 
 protected:
     TITLE_BLOCK m_titleBlock;

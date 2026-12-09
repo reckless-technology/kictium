@@ -46,8 +46,8 @@
 class DIALOG_RULE_AREA_PROPERTIES : public DIALOG_RULE_AREA_PROPERTIES_BASE
 {
 public:
-    DIALOG_RULE_AREA_PROPERTIES( PCB_BASE_FRAME* aParent, ZONE_SETTINGS* aSettings,
-                                 CONVERT_SETTINGS* aConvertSettings, BOARD* aBoard );
+    DIALOG_RULE_AREA_PROPERTIES( PCB_BASE_FRAME* aParent, ZONE_SETTINGS* aSettings, CONVERT_SETTINGS* aConvertSettings,
+                                 BOARD* aBoard );
     ~DIALOG_RULE_AREA_PROPERTIES();
 
 private:
@@ -60,22 +60,22 @@ private:
     void OnGroupClicked( wxCommandEvent& event );
 
 private:
-    BOARD*             m_board;
-    UNIT_BINDER        m_outlineHatchPitch;
-    PCB_BASE_FRAME*    m_parent;
-    ZONE_SETTINGS      m_zonesettings;    ///< the working copy of zone settings
-    ZONE_SETTINGS*     m_ptr;             ///< the pointer to the zone settings of the zone to edit
-    bool               m_isFpEditor;
-    wxString           m_originalName; ///< name the dialog opened with, to detect edits
+    BOARD*          m_board;
+    UNIT_BINDER     m_outlineHatchPitch;
+    PCB_BASE_FRAME* m_parent;
+    ZONE_SETTINGS   m_zonesettings; ///< the working copy of zone settings
+    ZONE_SETTINGS*  m_ptr;          ///< the pointer to the zone settings of the zone to edit
+    bool            m_isFpEditor;
+    wxString        m_originalName; ///< name the dialog opened with, to detect edits
 
-    CONVERT_SETTINGS*  m_convertSettings;
-    wxRadioButton*     m_rbCenterline;
-    wxRadioButton*     m_rbBoundingHull;
-    wxStaticText*      m_gapLabel;
-    wxTextCtrl*        m_gapCtrl;
-    wxStaticText*      m_gapUnits;
-    UNIT_BINDER*       m_gap;
-    wxCheckBox*        m_cbDeleteOriginals;
+    CONVERT_SETTINGS* m_convertSettings;
+    wxRadioButton*    m_rbCenterline;
+    wxRadioButton*    m_rbBoundingHull;
+    wxStaticText*     m_gapLabel;
+    wxTextCtrl*       m_gapCtrl;
+    wxStaticText*     m_gapUnits;
+    UNIT_BINDER*      m_gap;
+    wxCheckBox*       m_cbDeleteOriginals;
 
     // The name of a rule area source that is not now found on the board (e.g. after a netlist
     // update). This is used to re-populate the zone settings if the selection is not changed.
@@ -98,10 +98,8 @@ int InvokeRuleAreaEditor( PCB_BASE_FRAME* aCaller, ZONE_SETTINGS* aZoneSettings,
 }
 
 
-DIALOG_RULE_AREA_PROPERTIES::DIALOG_RULE_AREA_PROPERTIES( PCB_BASE_FRAME*   aParent,
-                                                          ZONE_SETTINGS*    aSettings,
-                                                          CONVERT_SETTINGS* aConvertSettings,
-                                                          BOARD*            aBoard ) :
+DIALOG_RULE_AREA_PROPERTIES::DIALOG_RULE_AREA_PROPERTIES( PCB_BASE_FRAME* aParent, ZONE_SETTINGS* aSettings,
+                                                          CONVERT_SETTINGS* aConvertSettings, BOARD* aBoard ) :
         DIALOG_RULE_AREA_PROPERTIES_BASE( aParent ),
         m_board( aBoard ),
         m_outlineHatchPitch( aParent, m_stBorderHatchPitchText, m_outlineHatchPitchCtrl, m_outlineHatchUnits ),
@@ -130,30 +128,24 @@ DIALOG_RULE_AREA_PROPERTIES::DIALOG_RULE_AREA_PROPERTIES( PCB_BASE_FRAME*   aPar
     m_areaPropertiesNb->AddPage( m_placementProperties, _( "Placement" ) );
 
     m_placementProperties->m_SheetRb->Connect(
-            wxEVT_CHECKBOX,
-            wxCommandEventHandler( DIALOG_RULE_AREA_PROPERTIES::OnSheetNameClicked ), nullptr,
-            this );
+            wxEVT_CHECKBOX, wxCommandEventHandler( DIALOG_RULE_AREA_PROPERTIES::OnSheetNameClicked ), nullptr, this );
     m_placementProperties->m_ComponentsRb->Connect(
-            wxEVT_CHECKBOX,
-            wxCommandEventHandler( DIALOG_RULE_AREA_PROPERTIES::OnComponentClassClicked ), nullptr,
+            wxEVT_CHECKBOX, wxCommandEventHandler( DIALOG_RULE_AREA_PROPERTIES::OnComponentClassClicked ), nullptr,
             this );
     m_placementProperties->m_GroupRb->Connect(
-            wxEVT_CHECKBOX,
-            wxCommandEventHandler( DIALOG_RULE_AREA_PROPERTIES::OnGroupClicked ), nullptr,
-            this );
+            wxEVT_CHECKBOX, wxCommandEventHandler( DIALOG_RULE_AREA_PROPERTIES::OnGroupClicked ), nullptr, this );
 
     if( aConvertSettings )
     {
-        wxStaticBox*      bConvertBox = new wxStaticBox( this, wxID_ANY,
-                                                         _( "Conversion Settings" ) );
-        wxStaticBoxSizer* bConvertSizer = new wxStaticBoxSizer( bConvertBox, wxVERTICAL  );
+        wxStaticBox*      bConvertBox = new wxStaticBox( this, wxID_ANY, _( "Conversion Settings" ) );
+        wxStaticBoxSizer* bConvertSizer = new wxStaticBoxSizer( bConvertBox, wxVERTICAL );
 
         m_rbCenterline = new wxRadioButton( this, wxID_ANY, _( "Use centerlines" ) );
-        bConvertSizer->Add( m_rbCenterline, 0, wxLEFT|wxRIGHT, 5 );
+        bConvertSizer->Add( m_rbCenterline, 0, wxLEFT | wxRIGHT, 5 );
 
         bConvertSizer->AddSpacer( 2 );
         m_rbBoundingHull = new wxRadioButton( this, wxID_ANY, _( "Create bounding hull" ) );
-        bConvertSizer->Add( m_rbBoundingHull, 0, wxLEFT|wxRIGHT, 5 );
+        bConvertSizer->Add( m_rbBoundingHull, 0, wxLEFT | wxRIGHT, 5 );
 
         m_gapLabel = new wxStaticText( this, wxID_ANY, _( "Gap:" ) );
         m_gapCtrl = new wxTextCtrl( this, wxID_ANY );
@@ -162,22 +154,20 @@ DIALOG_RULE_AREA_PROPERTIES::DIALOG_RULE_AREA_PROPERTIES( PCB_BASE_FRAME*   aPar
 
         wxBoxSizer* hullParamsSizer = new wxBoxSizer( wxHORIZONTAL );
         hullParamsSizer->Add( m_gapLabel, 0, wxALIGN_CENTRE_VERTICAL, 5 );
-        hullParamsSizer->Add( m_gapCtrl, 1, wxALIGN_CENTRE_VERTICAL|wxLEFT|wxRIGHT, 3 );
+        hullParamsSizer->Add( m_gapCtrl, 1, wxALIGN_CENTRE_VERTICAL | wxLEFT | wxRIGHT, 3 );
         hullParamsSizer->Add( m_gapUnits, 0, wxALIGN_CENTRE_VERTICAL, 5 );
 
         bConvertSizer->AddSpacer( 2 );
         bConvertSizer->Add( hullParamsSizer, 0, wxLEFT, 26 );
 
         bConvertSizer->AddSpacer( 6 );
-        m_cbDeleteOriginals = new wxCheckBox( this, wxID_ANY,
-                                              _( "Delete source objects after conversion" ) );
+        m_cbDeleteOriginals = new wxCheckBox( this, wxID_ANY, _( "Delete source objects after conversion" ) );
         bConvertSizer->Add( m_cbDeleteOriginals, 0, wxALL, 5 );
 
-        GetSizer()->Insert( 0, bConvertSizer, 0, wxALL|wxEXPAND, 10 );
+        GetSizer()->Insert( 0, bConvertSizer, 0, wxALL | wxEXPAND, 10 );
 
-        wxStaticLine* line =  new wxStaticLine( this, wxID_ANY, wxDefaultPosition, wxDefaultSize,
-                                                wxLI_HORIZONTAL );
-        GetSizer()->Insert( 1, line, 0, wxLEFT|wxRIGHT|wxEXPAND, 10 );
+        wxStaticLine* line = new wxStaticLine( this, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxLI_HORIZONTAL );
+        GetSizer()->Insert( 1, line, 0, wxLEFT | wxRIGHT | wxEXPAND, 10 );
 
         SetTitle( _( "Convert to Rule Area" ) );
     }
@@ -196,17 +186,12 @@ DIALOG_RULE_AREA_PROPERTIES::DIALOG_RULE_AREA_PROPERTIES( PCB_BASE_FRAME*   aPar
 DIALOG_RULE_AREA_PROPERTIES::~DIALOG_RULE_AREA_PROPERTIES()
 {
     m_placementProperties->m_SheetRb->Disconnect(
-            wxEVT_CHECKBOX,
-            wxCommandEventHandler( DIALOG_RULE_AREA_PROPERTIES::OnSheetNameClicked ), nullptr,
-            this );
+            wxEVT_CHECKBOX, wxCommandEventHandler( DIALOG_RULE_AREA_PROPERTIES::OnSheetNameClicked ), nullptr, this );
     m_placementProperties->m_ComponentsRb->Disconnect(
-            wxEVT_CHECKBOX,
-            wxCommandEventHandler( DIALOG_RULE_AREA_PROPERTIES::OnComponentClassClicked ), nullptr,
+            wxEVT_CHECKBOX, wxCommandEventHandler( DIALOG_RULE_AREA_PROPERTIES::OnComponentClassClicked ), nullptr,
             this );
     m_placementProperties->m_GroupRb->Disconnect(
-            wxEVT_CHECKBOX,
-            wxCommandEventHandler( DIALOG_RULE_AREA_PROPERTIES::OnGroupClicked ), nullptr,
-            this );
+            wxEVT_CHECKBOX, wxCommandEventHandler( DIALOG_RULE_AREA_PROPERTIES::OnGroupClicked ), nullptr, this );
 }
 
 
@@ -359,8 +344,8 @@ bool DIALOG_RULE_AREA_PROPERTIES::TransferDataToWindow()
 
     switch( m_zonesettings.m_ZoneBorderDisplayStyle )
     {
-    case ZONE_BORDER_DISPLAY_STYLE::INVISIBLE_BORDER:   // Not used for standard zones. Here use NO_HATCH
-    case ZONE_BORDER_DISPLAY_STYLE::NO_HATCH:      m_OutlineDisplayCtrl->SetSelection( 0 ); break;
+    case ZONE_BORDER_DISPLAY_STYLE::INVISIBLE_BORDER: // Not used for standard zones. Here use NO_HATCH
+    case ZONE_BORDER_DISPLAY_STYLE::NO_HATCH: m_OutlineDisplayCtrl->SetSelection( 0 ); break;
     case ZONE_BORDER_DISPLAY_STYLE::DIAGONAL_EDGE: m_OutlineDisplayCtrl->SetSelection( 1 ); break;
     case ZONE_BORDER_DISPLAY_STYLE::DIAGONAL_FULL: m_OutlineDisplayCtrl->SetSelection( 2 ); break;
     }
@@ -379,7 +364,7 @@ void DIALOG_RULE_AREA_PROPERTIES::OnLayerSelection( wxDataViewEvent& event )
     if( event.GetColumn() != 0 )
         return;
 
-    int row = m_layers->ItemToRow( event.GetItem() );
+    int       row = m_layers->ItemToRow( event.GetItem() );
     wxVariant layerID;
     m_layers->GetValue( layerID, row, LAYER_LIST_COLUMN_NAME );
     bool selected = m_layers->GetToggleValue( row, LAYER_LIST_COLUMN_CHECK );
@@ -446,35 +431,33 @@ bool DIALOG_RULE_AREA_PROPERTIES::TransferDataFromWindow()
     m_zonesettings.SetPlacementAreaEnabled( false );
     m_zonesettings.SetPlacementAreaSource( wxEmptyString );
 
-    auto setPlacementSource =
-            [this]( PLACEMENT_SOURCE_T sourceType )
+    auto setPlacementSource = [this]( PLACEMENT_SOURCE_T sourceType )
+    {
+        m_zonesettings.SetPlacementAreaSourceType( sourceType );
+
+        wxComboBox* cb;
+
+        if( sourceType == PLACEMENT_SOURCE_T::SHEETNAME )
+            cb = m_placementProperties->m_sheetCombo;
+        else if( sourceType == PLACEMENT_SOURCE_T::COMPONENT_CLASS )
+            cb = m_placementProperties->m_componentClassCombo;
+        else
+            cb = m_placementProperties->m_groupCombo;
+
+        int selectedSourceIdx = cb->GetSelection();
+
+        if( selectedSourceIdx != wxNOT_FOUND )
+        {
+            if( selectedSourceIdx == 0 && m_notFoundPlacementSource && m_originalPlacementSourceType == sourceType )
             {
-                m_zonesettings.SetPlacementAreaSourceType( sourceType );
-
-                wxComboBox* cb;
-
-                if( sourceType == PLACEMENT_SOURCE_T::SHEETNAME )
-                    cb = m_placementProperties->m_sheetCombo;
-                else if( sourceType == PLACEMENT_SOURCE_T::COMPONENT_CLASS )
-                    cb = m_placementProperties->m_componentClassCombo;
-                else
-                    cb = m_placementProperties->m_groupCombo;
-
-                int selectedSourceIdx = cb->GetSelection();
-
-                if( selectedSourceIdx != wxNOT_FOUND )
-                {
-                    if( selectedSourceIdx == 0 && m_notFoundPlacementSource
-                        && m_originalPlacementSourceType == sourceType )
-                    {
-                        m_zonesettings.SetPlacementAreaSource( m_notFoundPlacementSourceName );
-                    }
-                    else
-                    {
-                        m_zonesettings.SetPlacementAreaSource( cb->GetString( selectedSourceIdx ) );
-                    }
-                }
-            };
+                m_zonesettings.SetPlacementAreaSource( m_notFoundPlacementSourceName );
+            }
+            else
+            {
+                m_zonesettings.SetPlacementAreaSource( cb->GetString( selectedSourceIdx ) );
+            }
+        }
+    };
 
     if( m_placementProperties->m_SheetRb->GetValue() )
     {
@@ -504,15 +487,9 @@ bool DIALOG_RULE_AREA_PROPERTIES::TransferDataFromWindow()
 
     switch( m_OutlineDisplayCtrl->GetSelection() )
     {
-    case 0:
-        m_zonesettings.m_ZoneBorderDisplayStyle = ZONE_BORDER_DISPLAY_STYLE::NO_HATCH;
-        break;
-    case 1:
-        m_zonesettings.m_ZoneBorderDisplayStyle = ZONE_BORDER_DISPLAY_STYLE::DIAGONAL_EDGE;
-        break;
-    case 2:
-        m_zonesettings.m_ZoneBorderDisplayStyle = ZONE_BORDER_DISPLAY_STYLE::DIAGONAL_FULL;
-        break;
+    case 0: m_zonesettings.m_ZoneBorderDisplayStyle = ZONE_BORDER_DISPLAY_STYLE::NO_HATCH; break;
+    case 1: m_zonesettings.m_ZoneBorderDisplayStyle = ZONE_BORDER_DISPLAY_STYLE::DIAGONAL_EDGE; break;
+    case 2: m_zonesettings.m_ZoneBorderDisplayStyle = ZONE_BORDER_DISPLAY_STYLE::DIAGONAL_FULL; break;
     }
 
     if( !m_outlineHatchPitch.Validate( pcbIUScale.mmToIU( ZONE_BORDER_HATCH_MINDIST_MM ),
@@ -524,7 +501,7 @@ bool DIALOG_RULE_AREA_PROPERTIES::TransferDataFromWindow()
     m_zonesettings.m_BorderHatchPitch = m_outlineHatchPitch.GetIntValue();
 
     m_zonesettings.m_Locked = m_cbLocked->GetValue();
-    m_zonesettings.m_ZonePriority = 0;  // for a keepout, this param is not used.
+    m_zonesettings.m_ZonePriority = 0; // for a keepout, this param is not used.
 
     m_zonesettings.m_Name = m_tcName->GetValue();
 

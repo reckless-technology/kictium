@@ -37,14 +37,10 @@ struct KIGIT_ERROR_MESSAGE
 class APIEXPORT KIGIT_ERRORS
 {
 public:
-
     KIGIT_ERRORS() = default;
     virtual ~KIGIT_ERRORS() = default;
 
-    const std::vector<wxString>& GetErrorStrings() const
-    {
-        return m_errorStrings;
-    }
+    const std::vector<wxString>& GetErrorStrings() const { return m_errorStrings; }
 
     wxString GetErrorString()
     {
@@ -78,21 +74,13 @@ public:
     /// Queue the summary with libgit2's last error as its details.
     void AddGitError( const wxString& aSummary );
 
-    void AddErrorString( const wxString aErrorString )
-    {
-        AddError( aErrorString, wxEmptyString );
-    }
+    void AddErrorString( const wxString aErrorString ) { AddError( aErrorString, wxEmptyString ); }
 
-    void AddErrorString( const std::string aErrorString )
-    {
-        AddError( wxString( aErrorString ), wxEmptyString );
-    }
+    void AddErrorString( const std::string aErrorString ) { AddError( wxString( aErrorString ), wxEmptyString ); }
 
 private:
-
     std::vector<wxString> m_errorStrings;
     std::vector<wxString> m_errorDetails; ///< One per entry in m_errorStrings
-
 };
 
 #endif // KICAD_GIT_ERRORS_H

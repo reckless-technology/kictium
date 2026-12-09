@@ -162,7 +162,6 @@ private:
     std::map<KICURSOR, wxCursor> m_standardCursorMap;
     std::map<KICURSOR, wxCursor> m_hidpiCursorMap;
 #endif
-
 };
 
 #endif // CURSOR_STORE__H

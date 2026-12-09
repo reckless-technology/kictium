@@ -157,7 +157,7 @@ NOTEBOOK_PAGES DIALOG_FOOTPRINT_PROPERTIES_FP_EDITOR::m_page = NOTEBOOK_PAGES::P
 
 
 DIALOG_FOOTPRINT_PROPERTIES_FP_EDITOR::DIALOG_FOOTPRINT_PROPERTIES_FP_EDITOR( FOOTPRINT_EDIT_FRAME* aParent,
-                                                                              FOOTPRINT* aFootprint ) :
+                                                                              FOOTPRINT*            aFootprint ) :
         DIALOG_FOOTPRINT_PROPERTIES_FP_EDITOR_BASE( aParent ),
         m_frame( aParent ),
         m_footprint( aFootprint ),
@@ -173,7 +173,7 @@ DIALOG_FOOTPRINT_PROPERTIES_FP_EDITOR::DIALOG_FOOTPRINT_PROPERTIES_FP_EDITOR( FO
     m_embeddedFiles = new PANEL_EMBEDDED_FILES( m_NoteBook, m_footprint );
     m_3dPanel = new PANEL_FP_PROPERTIES_3D_MODEL( m_frame, m_footprint, this, m_embeddedFiles, m_NoteBook );
 
-    m_NoteBook->AddPage( m_3dPanel, _("3D Models"), false );
+    m_NoteBook->AddPage( m_3dPanel, _( "3D Models" ), false );
     m_NoteBook->AddPage( m_embeddedFiles, _( "Embedded Files" ) );
 
     m_fields = new PCB_FIELDS_GRID_TABLE( m_frame, this, { m_embeddedFiles->GetLocalFiles() } );
@@ -329,7 +329,7 @@ bool DIALOG_FOOTPRINT_PROPERTIES_FP_EDITOR::TransferDataToWindow()
     if( !m_PanelGeneral->TransferDataToWindow() )
         return false;
 
-    LIB_ID   fpID          = m_footprint->GetFPID();
+    LIB_ID   fpID = m_footprint->GetFPID();
     wxString footprintName = fpID.GetLibItemName();
 
     m_FootprintNameCtrl->ChangeValue( footprintName );
@@ -445,9 +445,9 @@ bool DIALOG_FOOTPRINT_PROPERTIES_FP_EDITOR::TransferDataToWindow()
     {
     default:
     case ZONE_CONNECTION::INHERITED: m_ZoneConnectionChoice->SetSelection( 0 ); break;
-    case ZONE_CONNECTION::FULL:      m_ZoneConnectionChoice->SetSelection( 1 ); break;
-    case ZONE_CONNECTION::THERMAL:   m_ZoneConnectionChoice->SetSelection( 2 ); break;
-    case ZONE_CONNECTION::NONE:      m_ZoneConnectionChoice->SetSelection( 3 ); break;
+    case ZONE_CONNECTION::FULL: m_ZoneConnectionChoice->SetSelection( 1 ); break;
+    case ZONE_CONNECTION::THERMAL: m_ZoneConnectionChoice->SetSelection( 2 ); break;
+    case ZONE_CONNECTION::NONE: m_ZoneConnectionChoice->SetSelection( 3 ); break;
     }
 
     for( const wxString& group : m_footprint->GetNetTiePadGroups() )
@@ -485,7 +485,7 @@ bool DIALOG_FOOTPRINT_PROPERTIES_FP_EDITOR::TransferDataToWindow()
         // Adjust the column size.
         int col_size = m_itemsGrid->GetVisibleWidth( col );
 
-        if( col == PFC_LAYER )  // This one's a drop-down.  Check all possible values.
+        if( col == PFC_LAYER ) // This one's a drop-down.  Check all possible values.
         {
             BOARD* board = m_footprint->GetBoard();
 
@@ -510,8 +510,7 @@ bool DIALOG_FOOTPRINT_PROPERTIES_FP_EDITOR::TransferDataToWindow()
 }
 
 
-bool DIALOG_FOOTPRINT_PROPERTIES_FP_EDITOR::checkFootprintName( const wxString& aFootprintName,
-                                                                LIB_ID* doOverwrite )
+bool DIALOG_FOOTPRINT_PROPERTIES_FP_EDITOR::checkFootprintName( const wxString& aFootprintName, LIB_ID* doOverwrite )
 {
     if( aFootprintName.IsEmpty() )
     {
@@ -525,16 +524,16 @@ bool DIALOG_FOOTPRINT_PROPERTIES_FP_EDITOR::checkFootprintName( const wxString& 
         return false;
     }
 
-    LIB_ID        fpID = m_footprint->GetFPID();
-    wxString      libraryName = fpID.GetLibNickname();
-    wxString      originalFPName = fpID.GetLibItemName();
+    LIB_ID   fpID = m_footprint->GetFPID();
+    wxString libraryName = fpID.GetLibNickname();
+    wxString originalFPName = fpID.GetLibItemName();
 
     FOOTPRINT_LIBRARY_ADAPTER* adapter = PROJECT_PCB::FootprintLibAdapter( &m_frame->Prj() );
 
     if( aFootprintName != originalFPName && adapter->FootprintExists( libraryName, aFootprintName ) )
     {
-        wxString msg = wxString::Format( _( "Footprint '%s' already exists in library '%s'." ),
-                                         aFootprintName, libraryName );
+        wxString msg =
+                wxString::Format( _( "Footprint '%s' already exists in library '%s'." ), aFootprintName, libraryName );
 
         KIDIALOG errorDlg( m_frame, msg, _( "Confirmation" ), wxOK | wxCANCEL | wxICON_WARNING );
         errorDlg.SetOKLabel( _( "Overwrite" ) );
@@ -672,8 +671,7 @@ bool DIALOG_FOOTPRINT_PROPERTIES_FP_EDITOR::Validate()
     // such restriction, so nothing can be orphaned in that case.
     if( m_cbCustomLayers->GetValue() )
     {
-        LSET orphanLayers = LAYER_UTILS::GetOrphanedFootprintLayers( *m_footprint,
-                                                                     getCustomLayersFromControls() );
+        LSET orphanLayers = LAYER_UTILS::GetOrphanedFootprintLayers( *m_footprint, getCustomLayersFromControls() );
 
         if( orphanLayers.any() )
         {
@@ -695,13 +693,10 @@ bool DIALOG_FOOTPRINT_PROPERTIES_FP_EDITOR::Validate()
 
 bool DIALOG_FOOTPRINT_PROPERTIES_FP_EDITOR::TransferDataFromWindow()
 {
-    if( !m_itemsGrid->CommitPendingChanges()
-            || !m_privateLayersGrid->CommitPendingChanges()
-            || !m_nettieGroupsGrid->CommitPendingChanges()
-            || !m_jumperGroupsGrid->CommitPendingChanges()
-            || !m_customUserLayersGrid->CommitPendingChanges()
-            || !m_3dPanel->CommitPendingChanges()
-            || !m_embeddedFiles->CommitPendingChanges() )
+    if( !m_itemsGrid->CommitPendingChanges() || !m_privateLayersGrid->CommitPendingChanges()
+        || !m_nettieGroupsGrid->CommitPendingChanges() || !m_jumperGroupsGrid->CommitPendingChanges()
+        || !m_customUserLayersGrid->CommitPendingChanges() || !m_3dPanel->CommitPendingChanges()
+        || !m_embeddedFiles->CommitPendingChanges() )
     {
         return false;
     }
@@ -829,9 +824,9 @@ bool DIALOG_FOOTPRINT_PROPERTIES_FP_EDITOR::TransferDataFromWindow()
 
     switch( m_componentType->GetSelection() )
     {
-    case 0:  attributes |= FP_THROUGH_HOLE; break;
-    case 1:  attributes |= FP_SMD;          break;
-    default:                                break;
+    case 0: attributes |= FP_THROUGH_HOLE; break;
+    case 1: attributes |= FP_SMD; break;
+    default: break;
     }
 
     if( m_boardOnly->GetValue() )
@@ -871,10 +866,10 @@ bool DIALOG_FOOTPRINT_PROPERTIES_FP_EDITOR::TransferDataFromWindow()
     switch( m_ZoneConnectionChoice->GetSelection() )
     {
     default:
-    case 0:  m_footprint->SetLocalZoneConnection( ZONE_CONNECTION::INHERITED ); break;
-    case 1:  m_footprint->SetLocalZoneConnection( ZONE_CONNECTION::FULL );      break;
-    case 2:  m_footprint->SetLocalZoneConnection( ZONE_CONNECTION::THERMAL );   break;
-    case 3:  m_footprint->SetLocalZoneConnection( ZONE_CONNECTION::NONE );      break;
+    case 0: m_footprint->SetLocalZoneConnection( ZONE_CONNECTION::INHERITED ); break;
+    case 1: m_footprint->SetLocalZoneConnection( ZONE_CONNECTION::FULL ); break;
+    case 2: m_footprint->SetLocalZoneConnection( ZONE_CONNECTION::THERMAL ); break;
+    case 3: m_footprint->SetLocalZoneConnection( ZONE_CONNECTION::NONE ); break;
     }
 
     m_footprint->ClearNetTiePadGroups();
@@ -911,8 +906,7 @@ bool DIALOG_FOOTPRINT_PROPERTIES_FP_EDITOR::TransferDataFromWindow()
             if( !availablePads.count( token ) )
             {
                 wxString msg;
-                msg.Printf( _( "Pad '%s' in jumper pad group %d does not exist in this footprint." ),
-                             token, ii + 1 );
+                msg.Printf( _( "Pad '%s' in jumper pad group %d does not exist in this footprint." ), token, ii + 1 );
                 DisplayErrorMessage( this, msg );
                 return false;
             }
@@ -928,7 +922,7 @@ bool DIALOG_FOOTPRINT_PROPERTIES_FP_EDITOR::TransferDataFromWindow()
 
     // Copy the models from the panel to the footprint
     std::vector<FP_3DMODEL>& panelList = m_3dPanel->GetModelList();
-    std::vector<FP_3DMODEL>* fpList    = &m_footprint->Models();
+    std::vector<FP_3DMODEL>* fpList = &m_footprint->Models();
     fpList->clear();
     fpList->insert( fpList->end(), panelList.begin(), panelList.end() );
 

@@ -28,8 +28,8 @@
 #include "wx_html_report_box.h"
 
 
-WX_HTML_REPORT_BOX::WX_HTML_REPORT_BOX( wxWindow* parent, wxWindowID id, const wxPoint& pos,
-                                        const wxSize& size, long style ) :
+WX_HTML_REPORT_BOX::WX_HTML_REPORT_BOX( wxWindow* parent, wxWindowID id, const wxPoint& pos, const wxSize& size,
+                                        long style ) :
         HTML_WINDOW( parent, id, pos, size, style ),
         m_units( EDA_UNITS::MM ),
         m_immediateMode( false )
@@ -42,12 +42,12 @@ WX_HTML_REPORT_BOX::WX_HTML_REPORT_BOX( wxWindow* parent, wxWindowID id, const w
 
 WX_HTML_REPORT_BOX::~WX_HTML_REPORT_BOX()
 {
-	// Disconnect Events
+    // Disconnect Events
     Unbind( wxEVT_SYS_COLOUR_CHANGED, wxSysColourChangedEventHandler( WX_HTML_REPORT_BOX::onThemeChanged ), this );
 }
 
 
-void WX_HTML_REPORT_BOX::onThemeChanged( wxSysColourChangedEvent &aEvent )
+void WX_HTML_REPORT_BOX::onThemeChanged( wxSysColourChangedEvent& aEvent )
 {
     Flush();
 
@@ -133,4 +133,3 @@ void WX_HTML_REPORT_BOX::Clear()
     REPORTER::Clear();
     m_messages.clear();
 }
-

@@ -27,8 +27,7 @@
 
 
 FOOTPRINT_PREVIEW_WIDGET::FOOTPRINT_PREVIEW_WIDGET( wxWindow* aParent, KIWAY& aKiway ) :
-        wxPanel( aParent, wxID_ANY, wxDefaultPosition, wxDefaultSize,
-                 wxFULL_REPAINT_ON_RESIZE | wxTAB_TRAVERSAL ),
+        wxPanel( aParent, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxFULL_REPAINT_ON_RESIZE | wxTAB_TRAVERSAL ),
         m_prev_panel( nullptr ),
         m_status( nullptr ),
         m_statusPanel( nullptr ),
@@ -40,9 +39,9 @@ FOOTPRINT_PREVIEW_WIDGET::FOOTPRINT_PREVIEW_WIDGET( wxWindow* aParent, KIWAY& aK
     m_statusPanel = new wxPanel( this );
     m_status = new wxStaticText( m_statusPanel, wxID_ANY, wxEmptyString );
     m_statusSizer = new wxBoxSizer( wxVERTICAL );
-    m_statusSizer->Add( 0, 0, 1 );  // add a spacer
+    m_statusSizer->Add( 0, 0, 1 ); // add a spacer
     m_statusSizer->Add( m_status, 0, wxALIGN_CENTER );
-    m_statusSizer->Add( 0, 0, 1 );  // add a spacer
+    m_statusSizer->Add( 0, 0, 1 ); // add a spacer
     m_statusPanel->SetSizer( m_statusSizer );
 
     if( m_prev_panel )
@@ -143,8 +142,7 @@ void FOOTPRINT_PREVIEW_WIDGET::RefreshAll()
 }
 
 
-FOOTPRINT_PREVIEW_PANEL_BASE* FOOTPRINT_PREVIEW_PANEL_BASE::Create( wxWindow* aParent,
-                                                                    KIWAY& aKiway )
+FOOTPRINT_PREVIEW_PANEL_BASE* FOOTPRINT_PREVIEW_PANEL_BASE::Create( wxWindow* aParent, KIWAY& aKiway )
 {
     wxWindow* panel = nullptr;
 

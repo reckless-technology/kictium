@@ -39,9 +39,9 @@ void RhiAdjustProjectionForBackend( float* m, RHI_BACKEND backend )
     // Column-major layout, m[col*4 + row]
     if( RhiBackendNeedsYFlip( backend ) )
     {
-        m[1]  = -m[1];
-        m[5]  = -m[5];
-        m[9]  = -m[9];
+        m[1] = -m[1];
+        m[5] = -m[5];
+        m[9] = -m[9];
         m[13] = -m[13];
     }
 

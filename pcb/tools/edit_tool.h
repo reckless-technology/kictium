@@ -41,7 +41,7 @@ class STATUS_TEXT_POPUP;
 
 namespace KIGFX::PREVIEW
 {
-    class RULER_ITEM;
+class RULER_ITEM;
 }
 
 
@@ -213,14 +213,12 @@ public:
     /**
      * A selection filter which prunes the selection to contain only items of type #PCB_FOOTPRINT_T.
      */
-    static void FootprintFilter( const VECTOR2I&, GENERAL_COLLECTOR& aCollector,
-                                 PCB_SELECTION_TOOL* sTool );
+    static void FootprintFilter( const VECTOR2I&, GENERAL_COLLECTOR& aCollector, PCB_SELECTION_TOOL* sTool );
 
     /**
      * A selection filter which prunes the selection to contain only items of type #PCB_PAD_T.
      */
-    static void PadFilter( const VECTOR2I&, GENERAL_COLLECTOR& aCollector,
-                           PCB_SELECTION_TOOL* sTool );
+    static void PadFilter( const VECTOR2I&, GENERAL_COLLECTOR& aCollector, PCB_SELECTION_TOOL* sTool );
 
 private:
     /// Set up handlers for various events.
@@ -250,8 +248,7 @@ private:
     bool invokeInlineRouter( int aDragMode );
     bool isRouterActive() const;
 
-    VECTOR2I getSafeMovement( const VECTOR2I& aMovement, const BOX2I& aSourceBBox,
-                              const VECTOR2D& aBBoxOffset );
+    VECTOR2I getSafeMovement( const VECTOR2I& aMovement, const BOX2I& aSourceBBox, const VECTOR2D& aBBoxOffset );
 
     bool pickReferencePoint( const wxString& aTooltip, const wxString& aSuccessMessage,
                              const wxString& aCanceledMessage, VECTOR2I& aReferencePoint );
@@ -273,15 +270,15 @@ public:
     static void collectConstraintShapes( const SELECTION& aSelection, std::vector<PCB_SHAPE*>& aShapes );
 
 private:
-    PCB_SELECTION_TOOL*   m_selectionTool;
-    bool                  m_dragging;         // Indicates objects are currently being dragged
-    bool                  m_inMoveWithReference; // True while doMoveSelection runs a Move with Reference
-    bool                  m_isRerouteHandOverPending = false; // Shift+R: the router's footprint drag runs next
-    bool                  m_isMovingComponent;   // True for a Move Component: pick up at the click, dim the rest
-    COMPONENT_PUSH_MODE   m_componentPushMode = COMPONENT_PUSH_MODE::IGNORE_OTHERS; // `R` while moving, per session
-    wxString              m_moveNotice;          // What the heads-up display says of a key the move refused
-    VECTOR2I              m_cursor;           // Last cursor position (so getModificationPoint()
-                                              // can avoid changes of edit reference point).
+    PCB_SELECTION_TOOL* m_selectionTool;
+    bool                m_dragging;                         // Indicates objects are currently being dragged
+    bool                m_inMoveWithReference;              // True while doMoveSelection runs a Move with Reference
+    bool                m_isRerouteHandOverPending = false; // Shift+R: the router's footprint drag runs next
+    bool                m_isMovingComponent; // True for a Move Component: pick up at the click, dim the rest
+    COMPONENT_PUSH_MODE m_componentPushMode = COMPONENT_PUSH_MODE::IGNORE_OTHERS; // `R` while moving, per session
+    wxString            m_moveNotice; // What the heads-up display says of a key the move refused
+    VECTOR2I            m_cursor;     // Last cursor position (so getModificationPoint()
+                                      // can avoid changes of edit reference point).
     std::unique_ptr<STATUS_TEXT_POPUP> m_statusPopup;
 
     static const unsigned int COORDS_PADDING; // Padding from coordinates limits for this tool

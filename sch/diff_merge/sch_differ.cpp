@@ -41,12 +41,12 @@
 namespace KICAD_DIFF
 {
 
-SCH_DIFFER::SCH_DIFFER( const SCHEMATIC* aBefore, const SCHEMATIC* aAfter,
-                        const wxString& aPath ) :
+SCH_DIFFER::SCH_DIFFER( const SCHEMATIC* aBefore, const SCHEMATIC* aAfter, const wxString& aPath ) :
         m_before( aBefore ),
         m_after( aAfter ),
         m_path( aPath )
-{}
+{
+}
 
 
 SCH_DIFFER::~SCH_DIFFER() = default;
@@ -77,8 +77,7 @@ wxString SCH_DIFFER::itemTypeLabel( const SCH_ITEM* aItem )
 }
 
 
-std::optional<wxString> SCH_DIFFER::itemRefdes( const SCH_ITEM*       aItem,
-                                                const SCH_SHEET_PATH* aPath )
+std::optional<wxString> SCH_DIFFER::itemRefdes( const SCH_ITEM* aItem, const SCH_SHEET_PATH* aPath )
 {
     if( !aPath )
         return std::nullopt;
@@ -108,8 +107,8 @@ void SCH_DIFFER::walk( const SCHEMATIC* aSchematic, std::vector<WalkedItem>& aOu
             [&]( SCH_ITEM* aItem, const SCH_SHEET_PATH&, const KIID_PATH& aKiidPath )
             {
                 WalkedItem w;
-                w.id        = aKiidPath;
-                w.item      = aItem;
+                w.id = aKiidPath;
+                w.item = aItem;
                 w.sheetPath = storedPath;
                 aOut.push_back( std::move( w ) );
             },
@@ -120,21 +119,19 @@ void SCH_DIFFER::walk( const SCHEMATIC* aSchematic, std::vector<WalkedItem>& aOu
 namespace
 {
 
-/// Compute a bounding box with the schematic's CurrentSheet temporarily set
-/// to the item's sheet path, so SCH_FIELD/SCH_SYMBOL text widths resolve
-/// against the correct instance.
-BOX2I bboxOnSheet( const SCHEMATIC* aSch, const SCH_ITEM* aItem,
-                   const SCH_SHEET_PATH* aPath )
-{
-    SHEET_SCOPE scope( aSch, aPath );
-    return aItem->GetBoundingBox();
-}
+    /// Compute a bounding box with the schematic's CurrentSheet temporarily set
+    /// to the item's sheet path, so SCH_FIELD/SCH_SYMBOL text widths resolve
+    /// against the correct instance.
+    BOX2I bboxOnSheet( const SCHEMATIC* aSch, const SCH_ITEM* aItem, const SCH_SHEET_PATH* aPath )
+    {
+        SHEET_SCOPE scope( aSch, aPath );
+        return aItem->GetBoundingBox();
+    }
 
 } // anonymous namespace
 
 
-std::vector<PROPERTY_DELTA> SCH_DIFFER::diffProperties( const SCH_ITEM* aBefore,
-                                                        const SCH_ITEM* aAfter,
+std::vector<PROPERTY_DELTA> SCH_DIFFER::diffProperties( const SCH_ITEM* aBefore, const SCH_ITEM* aAfter,
                                                         const SCH_SHEET_PATH* aBeforePath,
                                                         const SCH_SHEET_PATH* aAfterPath ) const
 {
@@ -175,8 +172,10 @@ void SCH_DIFFER::sortChanges( std::vector<ITEM_CHANGE>& aChanges )
     std::sort( aChanges.begin(), aChanges.end(),
                []( const ITEM_CHANGE& aL, const ITEM_CHANGE& aR )
                {
-                   if( aL.id < aR.id )            return true;
-                   if( aR.id < aL.id )            return false;
+                   if( aL.id < aR.id )
+                       return true;
+                   if( aR.id < aL.id )
+                       return false;
 
                    if( aL.typeName != aR.typeName )
                        return aL.typeName < aR.typeName;
@@ -189,17 +188,17 @@ void SCH_DIFFER::sortChanges( std::vector<ITEM_CHANGE>& aChanges )
 DOCUMENT_DIFF SCH_DIFFER::Diff()
 {
     DOCUMENT_DIFF result;
-    result.path    = m_path;
+    result.path = m_path;
     result.docType = wxS( "kicad_sch" );
 
     if( !m_before || !m_after )
         return result;
 
     // Walk both schematics through their entire sheet hierarchy.
-    std::vector<WalkedItem>                       beforeWalk;
-    std::vector<WalkedItem>                       afterWalk;
-    std::vector<std::unique_ptr<SCH_SHEET_PATH>>  beforePaths;
-    std::vector<std::unique_ptr<SCH_SHEET_PATH>>  afterPaths;
+    std::vector<WalkedItem>                      beforeWalk;
+    std::vector<WalkedItem>                      afterWalk;
+    std::vector<std::unique_ptr<SCH_SHEET_PATH>> beforePaths;
+    std::vector<std::unique_ptr<SCH_SHEET_PATH>> afterPaths;
 
     walk( m_before, beforeWalk, beforePaths, m_scopeBefore );
     walk( m_after, afterWalk, afterPaths, m_scopeAfter );
@@ -208,25 +207,23 @@ DOCUMENT_DIFF SCH_DIFFER::Diff()
         m_options.progress( 0.2 );
 
     // Build reconciler descriptors and a lookup back to the live items.
-    std::vector<ITEM_DESCRIPTOR>             beforeDesc;
-    std::vector<ITEM_DESCRIPTOR>             afterDesc;
-    std::map<KIID_PATH, const WalkedItem*>   beforeMap;
-    std::map<KIID_PATH, const WalkedItem*>   afterMap;
+    std::vector<ITEM_DESCRIPTOR>           beforeDesc;
+    std::vector<ITEM_DESCRIPTOR>           afterDesc;
+    std::map<KIID_PATH, const WalkedItem*> beforeMap;
+    std::map<KIID_PATH, const WalkedItem*> afterMap;
 
     auto makeDescriptor = []( const WalkedItem& aW, const SCHEMATIC* aSch ) -> ITEM_DESCRIPTOR
     {
         ITEM_DESCRIPTOR d;
-        d.id       = aW.id;
-        d.type     = itemTypeName( aW.item );
+        d.id = aW.id;
+        d.type = itemTypeName( aW.item );
         d.position = aW.item->GetPosition();
-        d.bbox     = bboxOnSheet( aSch, aW.item, aW.sheetPath );
+        d.bbox = bboxOnSheet( aSch, aW.item, aW.sheetPath );
 
         if( auto sym = dynamic_cast<const SCH_SYMBOL*>( aW.item ) )
         {
-            d.keyProps.emplace_back( wxS( "lib_id" ),
-                                     std::string( sym->GetLibId().Format().c_str() ) );
-            d.keyProps.emplace_back( wxS( "reference" ),
-                                     sym->GetRef( aW.sheetPath ).ToStdString() );
+            d.keyProps.emplace_back( wxS( "lib_id" ), std::string( sym->GetLibId().Format().c_str() ) );
+            d.keyProps.emplace_back( wxS( "reference" ), sym->GetRef( aW.sheetPath ).ToStdString() );
         }
 
         return d;
@@ -254,10 +251,10 @@ DOCUMENT_DIFF SCH_DIFFER::Diff()
     for( const KIID_PATH& dup : recon.duplicatesA )
     {
         ITEM_CHANGE c;
-        c.id        = dup;
-        c.typeName  = wxS( "SCH_ITEM" );
+        c.id = dup;
+        c.typeName = wxS( "SCH_ITEM" );
         c.typeLabel = _( "Item" );
-        c.kind      = CHANGE_KIND::DUPLICATE_UUID;
+        c.kind = CHANGE_KIND::DUPLICATE_UUID;
         result.changes.push_back( std::move( c ) );
     }
 
@@ -265,27 +262,29 @@ DOCUMENT_DIFF SCH_DIFFER::Diff()
     {
         if( std::find_if( result.changes.begin(), result.changes.end(),
                           [&]( const ITEM_CHANGE& aC )
-                          { return aC.id == dup && aC.kind == CHANGE_KIND::DUPLICATE_UUID; } )
+                          {
+                              return aC.id == dup && aC.kind == CHANGE_KIND::DUPLICATE_UUID;
+                          } )
             != result.changes.end() )
         {
             continue;
         }
 
         ITEM_CHANGE c;
-        c.id        = dup;
-        c.typeName  = wxS( "SCH_ITEM" );
+        c.id = dup;
+        c.typeName = wxS( "SCH_ITEM" );
         c.typeLabel = _( "Item" );
-        c.kind      = CHANGE_KIND::DUPLICATE_UUID;
+        c.kind = CHANGE_KIND::DUPLICATE_UUID;
         result.changes.push_back( std::move( c ) );
     }
 
     // Matched pairs: emit MODIFIED records when any delta surfaces.
     for( const auto& [idA, idB] : recon.aToB )
     {
-        auto itA = beforeMap.find( idA );
-        auto itB = afterMap.find( idB );
+        auto              itA = beforeMap.find( idA );
+        auto              itB = afterMap.find( idB );
         const WalkedItem* a = itA == beforeMap.end() ? nullptr : itA->second;
-        const WalkedItem* b = itB == afterMap.end()  ? nullptr : itB->second;
+        const WalkedItem* b = itB == afterMap.end() ? nullptr : itB->second;
 
         if( !a || !b )
             continue;
@@ -295,19 +294,19 @@ DOCUMENT_DIFF SCH_DIFFER::Diff()
         if( m_options.deepCompare )
             propDeltas = diffProperties( a->item, b->item, a->sheetPath, b->sheetPath );
 
-        bool semanticallyEqual = ( *a->item == *b->item );
+        bool       semanticallyEqual = ( *a->item == *b->item );
         const bool scoped = !m_scopeBefore.empty() || !m_scopeAfter.empty();
 
         if( propDeltas.empty() && ( semanticallyEqual || scoped ) )
             continue;
 
         ITEM_CHANGE c;
-        c.id         = idA;
-        c.typeName   = itemTypeName( a->item );
-        c.typeLabel  = itemTypeLabel( a->item );
-        c.kind       = CHANGE_KIND::MODIFIED;
-        c.bbox       = bboxOnSheet( m_after, b->item, b->sheetPath );
-        c.refdes     = itemRefdes( b->item, b->sheetPath );
+        c.id = idA;
+        c.typeName = itemTypeName( a->item );
+        c.typeLabel = itemTypeLabel( a->item );
+        c.kind = CHANGE_KIND::MODIFIED;
+        c.bbox = bboxOnSheet( m_after, b->item, b->sheetPath );
+        c.refdes = itemRefdes( b->item, b->sheetPath );
         c.properties = std::move( propDeltas );
         result.changes.push_back( std::move( c ) );
     }
@@ -320,13 +319,13 @@ DOCUMENT_DIFF SCH_DIFFER::Diff()
             continue;
 
         const WalkedItem* a = it->second;
-        ITEM_CHANGE c;
-        c.id        = idA;
-        c.typeName  = itemTypeName( a->item );
+        ITEM_CHANGE       c;
+        c.id = idA;
+        c.typeName = itemTypeName( a->item );
         c.typeLabel = itemTypeLabel( a->item );
-        c.kind      = CHANGE_KIND::REMOVED;
-        c.bbox      = bboxOnSheet( m_before, a->item, a->sheetPath );
-        c.refdes    = itemRefdes( a->item, a->sheetPath );
+        c.kind = CHANGE_KIND::REMOVED;
+        c.bbox = bboxOnSheet( m_before, a->item, a->sheetPath );
+        c.refdes = itemRefdes( a->item, a->sheetPath );
 
         {
             SHEET_SCOPE scope( m_before, a->sheetPath );
@@ -346,12 +345,12 @@ DOCUMENT_DIFF SCH_DIFFER::Diff()
         const WalkedItem* b = it->second;
 
         ITEM_CHANGE c;
-        c.id        = idB;
-        c.typeName  = itemTypeName( b->item );
+        c.id = idB;
+        c.typeName = itemTypeName( b->item );
         c.typeLabel = itemTypeLabel( b->item );
-        c.kind      = CHANGE_KIND::ADDED;
-        c.bbox      = bboxOnSheet( m_after, b->item, b->sheetPath );
-        c.refdes    = itemRefdes( b->item, b->sheetPath );
+        c.kind = CHANGE_KIND::ADDED;
+        c.bbox = bboxOnSheet( m_after, b->item, b->sheetPath );
+        c.refdes = itemRefdes( b->item, b->sheetPath );
 
         {
             SHEET_SCOPE scope( m_after, b->sheetPath );
@@ -367,12 +366,11 @@ DOCUMENT_DIFF SCH_DIFFER::Diff()
     std::vector<PROPERTY_DELTA> docDeltas;
 
     const SCH_SCREEN* beforeRoot = m_before ? m_before->RootScreen() : nullptr;
-    const SCH_SCREEN* afterRoot  = m_after  ? m_after->RootScreen()  : nullptr;
+    const SCH_SCREEN* afterRoot = m_after ? m_after->RootScreen() : nullptr;
 
     if( beforeRoot && afterRoot )
     {
-        AppendPaperDeltas( docDeltas, beforeRoot->GetPageSettings(),
-                           afterRoot->GetPageSettings() );
+        AppendPaperDeltas( docDeltas, beforeRoot->GetPageSettings(), afterRoot->GetPageSettings() );
         AppendTitleBlockDeltas( docDeltas, beforeRoot->GetTitleBlock(), afterRoot->GetTitleBlock() );
     }
 
@@ -381,24 +379,23 @@ DOCUMENT_DIFF SCH_DIFFER::Diff()
     // both sides see defaults and we never get here. Be defensive about
     // ErcSettings() — it wxASSERTs on a null project; under QA the asserter
     // throws.
-    auto ercSeverities =
-            []( const SCHEMATIC* aSch ) -> const std::map<int, SEVERITY>*
-            {
-                if( !aSch || !aSch->IsValid() )
-                    return nullptr;
+    auto ercSeverities = []( const SCHEMATIC* aSch ) -> const std::map<int, SEVERITY>*
+    {
+        if( !aSch || !aSch->IsValid() )
+            return nullptr;
 
-                return &aSch->ErcSettings().m_ERCSeverities;
-            };
+        return &aSch->ErcSettings().m_ERCSeverities;
+    };
 
     const std::map<int, SEVERITY>* beforeERC = ercSeverities( m_before );
-    const std::map<int, SEVERITY>* afterERC  = ercSeverities( m_after );
+    const std::map<int, SEVERITY>* afterERC = ercSeverities( m_after );
 
     if( beforeERC && afterERC && *beforeERC != *afterERC )
     {
         PROPERTY_DELTA d;
-        d.name   = DOC_PROP_ERC_SEVERITIES;
+        d.name = DOC_PROP_ERC_SEVERITIES;
         d.before = DIFF_VALUE::FromString( SummarizeSeverities( *beforeERC ) );
-        d.after  = DIFF_VALUE::FromString( SummarizeSeverities( *afterERC ) );
+        d.after = DIFF_VALUE::FromString( SummarizeSeverities( *afterERC ) );
         docDeltas.push_back( std::move( d ) );
     }
 
@@ -415,25 +412,25 @@ DOCUMENT_DIFF SCH_DIFFER::Diff()
     };
 
     const wxString beforeSheet = schDrawingSheet( m_before );
-    const wxString afterSheet  = schDrawingSheet( m_after );
+    const wxString afterSheet = schDrawingSheet( m_after );
 
     if( beforeSheet != afterSheet )
     {
         PROPERTY_DELTA d;
-        d.name   = DOC_PROP_DRAWING_SHEET;
+        d.name = DOC_PROP_DRAWING_SHEET;
         d.before = DIFF_VALUE::FromString( beforeSheet );
-        d.after  = DIFF_VALUE::FromString( afterSheet );
+        d.after = DIFF_VALUE::FromString( afterSheet );
         docDeltas.push_back( std::move( d ) );
     }
 
     if( !docDeltas.empty() )
     {
         ITEM_CHANGE c;
-        c.id         = KIID_PATH();
-        c.typeName   = wxS( "SCHEMATIC" );
-        c.typeLabel  = _( "Schematic" );
-        c.kind       = CHANGE_KIND::MODIFIED;
-        c.bbox       = BOX2I();
+        c.id = KIID_PATH();
+        c.typeName = wxS( "SCHEMATIC" );
+        c.typeLabel = _( "Schematic" );
+        c.kind = CHANGE_KIND::MODIFIED;
+        c.bbox = BOX2I();
         c.properties = std::move( docDeltas );
         result.changes.push_back( std::move( c ) );
     }
@@ -445,22 +442,21 @@ DOCUMENT_DIFF SCH_DIFFER::Diff()
     // the user would see duplicate rows and the applier could resolve them
     // inconsistently.
     auto sheetPaperByScreen =
-            []( const SCHEMATIC* aSch )
-                    -> std::map<const SCH_SCREEN*, std::pair<KIID_PATH, const PAGE_INFO*>>
-            {
-                std::map<const SCH_SCREEN*, std::pair<KIID_PATH, const PAGE_INFO*>> out;
+            []( const SCHEMATIC* aSch ) -> std::map<const SCH_SCREEN*, std::pair<KIID_PATH, const PAGE_INFO*>>
+    {
+        std::map<const SCH_SCREEN*, std::pair<KIID_PATH, const PAGE_INFO*>> out;
 
-                if( !aSch || !aSch->IsValid() )
-                    return out;
+        if( !aSch || !aSch->IsValid() )
+            return out;
 
-                for( const SCH_SHEET_PATH& path : aSch->BuildSheetListSortedByPageNumbers() )
-                {
-                    if( const SCH_SCREEN* screen = path.LastScreen() )
-                        out.try_emplace( screen, path.Path(), &screen->GetPageSettings() );
-                }
+        for( const SCH_SHEET_PATH& path : aSch->BuildSheetListSortedByPageNumbers() )
+        {
+            if( const SCH_SCREEN* screen = path.LastScreen() )
+                out.try_emplace( screen, path.Path(), &screen->GetPageSettings() );
+        }
 
-                return out;
-            };
+        return out;
+    };
 
     const SCH_SCREEN* const beforeRootScreen = beforeRoot;
 
@@ -486,8 +482,8 @@ DOCUMENT_DIFF SCH_DIFFER::Diff()
         if( beforeScreen == beforeRootScreen )
             continue;
 
-        const KIID_PATH& sheetPath    = entry.first;
-        const PAGE_INFO& beforePaper  = *entry.second;
+        const KIID_PATH& sheetPath = entry.first;
+        const PAGE_INFO& beforePaper = *entry.second;
 
         // Match by KIID_PATH. Topology changes (renamed / re-parented
         // sheets) where the path no longer matches are out of scope; the
@@ -499,22 +495,21 @@ DOCUMENT_DIFF SCH_DIFFER::Diff()
             continue;
 
         std::vector<PROPERTY_DELTA> sheetDeltas;
-        AppendPaperDeltas( sheetDeltas, beforePaper,
-                           afterIt->second->GetPageSettings() );
+        AppendPaperDeltas( sheetDeltas, beforePaper, afterIt->second->GetPageSettings() );
         AppendTitleBlockDeltas( sheetDeltas, beforeScreen->GetTitleBlock(), afterIt->second->GetTitleBlock() );
 
         if( !sheetDeltas.empty() )
         {
             ITEM_CHANGE c;
-            c.id         = sheetPath;
+            c.id = sheetPath;
             // Append the sentinel KIID so this ID doesn't collide with the
             // SCH_SHEET symbol that lives at the same `sheetPath`. The
             // applier checks the last KIID to route to the screen branch.
             c.id.push_back( SchScreenSentinelKiid() );
-            c.typeName   = wxS( "SCH_SCREEN" );
-            c.typeLabel  = _( "Page Settings" );
-            c.kind       = CHANGE_KIND::MODIFIED;
-            c.bbox       = BOX2I();
+            c.typeName = wxS( "SCH_SCREEN" );
+            c.typeLabel = _( "Page Settings" );
+            c.kind = CHANGE_KIND::MODIFIED;
+            c.bbox = BOX2I();
             c.properties = std::move( sheetDeltas );
             result.changes.push_back( std::move( c ) );
         }

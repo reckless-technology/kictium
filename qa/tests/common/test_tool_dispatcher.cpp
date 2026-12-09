@@ -42,8 +42,7 @@ BOOST_AUTO_TEST_CASE( LeadingEdgeAlwaysRuns )
     int        lastKey = 0;
     wxLongLong lastTime = 0;
 
-    bool drop = TOOL_DISPATCHER::ShouldDropAutoRepeat( 'R', /*now*/ 1000, /*keyIsDown*/ false,
-                                                       lastKey, lastTime );
+    bool drop = TOOL_DISPATCHER::ShouldDropAutoRepeat( 'R', /*now*/ 1000, /*keyIsDown*/ false, lastKey, lastTime );
 
     BOOST_CHECK( !drop );
     BOOST_CHECK_EQUAL( lastKey, 'R' );

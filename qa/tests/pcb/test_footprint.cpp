@@ -76,31 +76,28 @@ BOOST_AUTO_TEST_CASE( FootprintCourtyardAndHull )
         { 0, courtyardH },
     };
 
-    const auto assertCourtyardMatches =
-            [&]( PCB_LAYER_ID layer, const SHAPE_LINE_CHAIN& aExpectedCourtyard )
-            {
-                const SHAPE_POLY_SET& courtyard = fp.GetCourtyard( layer );
+    const auto assertCourtyardMatches = [&]( PCB_LAYER_ID layer, const SHAPE_LINE_CHAIN& aExpectedCourtyard )
+    {
+        const SHAPE_POLY_SET& courtyard = fp.GetCourtyard( layer );
 
-                BOOST_REQUIRE( courtyard.OutlineCount() == 1 );
-                BOOST_CHECK_PREDICATE( CourtyardEqualPredicate, ( courtyard.Outline( 0 ) )( aExpectedCourtyard ) );
-            };
+        BOOST_REQUIRE( courtyard.OutlineCount() == 1 );
+        BOOST_CHECK_PREDICATE( CourtyardEqualPredicate, ( courtyard.Outline( 0 ) )( aExpectedCourtyard ) );
+    };
 
-    const auto assertNoCourtyard =
-            [&]( PCB_LAYER_ID layer )
-            {
-                const SHAPE_POLY_SET& courtyard = fp.GetCourtyard( layer );
+    const auto assertNoCourtyard = [&]( PCB_LAYER_ID layer )
+    {
+        const SHAPE_POLY_SET& courtyard = fp.GetCourtyard( layer );
 
-                BOOST_TEST( courtyard.OutlineCount() == 0 );
-            };
+        BOOST_TEST( courtyard.OutlineCount() == 0 );
+    };
 
-    const auto assertHullMatch =
-            [&]( const SHAPE_LINE_CHAIN& aExpectedHull )
-            {
-                const SHAPE_POLY_SET& hull = fp.GetBoundingHull();
+    const auto assertHullMatch = [&]( const SHAPE_LINE_CHAIN& aExpectedHull )
+    {
+        const SHAPE_POLY_SET& hull = fp.GetBoundingHull();
 
-                BOOST_REQUIRE( hull.OutlineCount() == 1 );
-                BOOST_CHECK_PREDICATE( KI_TEST::ChainsAreCyclicallyEqual, ( hull.Outline( 0 ) )(aExpectedHull) ( 0 ) );
-            };
+        BOOST_REQUIRE( hull.OutlineCount() == 1 );
+        BOOST_CHECK_PREDICATE( KI_TEST::ChainsAreCyclicallyEqual, ( hull.Outline( 0 ) )(aExpectedHull) ( 0 ) );
+    };
 
     {
         std::unique_ptr<PCB_SHAPE> courtyardPoly = std::make_unique<PCB_SHAPE>( &fp, SHAPE_T::POLY );
@@ -196,8 +193,7 @@ BOOST_AUTO_TEST_CASE( FootprintCloneSharesEmbeddedFiles )
     for( int ii = 0; ii < 4; ++ii )
     {
         clones.emplace_back( static_cast<FOOTPRINT*>( fp.Clone() ) );
-        EMBEDDED_FILES::EMBEDDED_FILE* cloneFile =
-                clones.back()->GetEmbeddedFile( wxS( "model.step" ) );
+        EMBEDDED_FILES::EMBEDDED_FILE* cloneFile = clones.back()->GetEmbeddedFile( wxS( "model.step" ) );
         BOOST_REQUIRE( cloneFile );
         BOOST_CHECK_EQUAL( cloneFile, originalFile );
     }
@@ -271,17 +267,16 @@ BOOST_AUTO_TEST_CASE( FootprintUpdateFieldsReusesMandatoryFields )
     userField->SetText( wxS( "PESD5V0S1BL" ) );
     fp->Add( userField );
 
-    PCB_FIELD*  reference = fp->GetField( FIELD_T::REFERENCE );
-    PCB_FIELD*  value = fp->GetField( FIELD_T::VALUE );
-    const KIID  referenceId = reference->m_Uuid;
-    const KIID  userFieldId = userField->m_Uuid;
+    PCB_FIELD* reference = fp->GetField( FIELD_T::REFERENCE );
+    PCB_FIELD* value = fp->GetField( FIELD_T::VALUE );
+    const KIID referenceId = reference->m_Uuid;
+    const KIID userFieldId = userField->m_Uuid;
 
     // What the grid hands back: the mandatory fields edited, the user field dropped and a
     // different one added
     std::vector<PCB_FIELD> newFields;
 
-    for( FIELD_T id : { FIELD_T::REFERENCE, FIELD_T::VALUE, FIELD_T::DATASHEET,
-                        FIELD_T::DESCRIPTION } )
+    for( FIELD_T id : { FIELD_T::REFERENCE, FIELD_T::VALUE, FIELD_T::DATASHEET, FIELD_T::DESCRIPTION } )
     {
         newFields.push_back( *fp->GetField( id ) );
     }
@@ -365,8 +360,7 @@ BOOST_AUTO_TEST_CASE( FootprintUpdateFieldsRestoresMissingMandatoryField )
 
     std::vector<PCB_FIELD> newFields;
 
-    for( FIELD_T id : { FIELD_T::REFERENCE, FIELD_T::VALUE, FIELD_T::DATASHEET,
-                        FIELD_T::DESCRIPTION } )
+    for( FIELD_T id : { FIELD_T::REFERENCE, FIELD_T::VALUE, FIELD_T::DATASHEET, FIELD_T::DESCRIPTION } )
     {
         newFields.push_back( *fp.GetField( id ) );
     }
@@ -429,47 +423,45 @@ BOOST_AUTO_TEST_CASE( ExchangeFootprintPadOverridesFollowResetOption )
     KI_TEST::DUMMY_TOOL* dummyTool = new KI_TEST::DUMMY_TOOL();
     mgr.RegisterTool( dummyTool );
 
-    auto addPad =
-            []( FOOTPRINT* aFootprint )
-            {
-                PAD* pad = new PAD( aFootprint );
-                pad->SetNumber( "1" );
-                pad->SetShape( PADSTACK::ALL_LAYERS, PAD_SHAPE::RECTANGLE );
-                pad->SetSize( PADSTACK::ALL_LAYERS, VECTOR2I( pcbIUScale.mmToIU( 1 ), pcbIUScale.mmToIU( 1 ) ) );
-                aFootprint->Add( pad );
-                return pad;
-            };
+    auto addPad = []( FOOTPRINT* aFootprint )
+    {
+        PAD* pad = new PAD( aFootprint );
+        pad->SetNumber( "1" );
+        pad->SetShape( PADSTACK::ALL_LAYERS, PAD_SHAPE::RECTANGLE );
+        pad->SetSize( PADSTACK::ALL_LAYERS, VECTOR2I( pcbIUScale.mmToIU( 1 ), pcbIUScale.mmToIU( 1 ) ) );
+        aFootprint->Add( pad );
+        return pad;
+    };
 
     // Update a board footprint whose pad has overrides with a library one that has none.
-    auto update =
-            [&]( bool aResetClearanceOverrides )
-            {
-                FOOTPRINT* existing = new FOOTPRINT( &board );
-                existing->SetFPID( LIB_ID( "Lib", "Part" ) );
+    auto update = [&]( bool aResetClearanceOverrides )
+    {
+        FOOTPRINT* existing = new FOOTPRINT( &board );
+        existing->SetFPID( LIB_ID( "Lib", "Part" ) );
 
-                PAD* pad = addPad( existing );
-                pad->SetLocalClearance( pcbIUScale.mmToIU( 0.4 ) );
-                pad->SetLocalZoneConnection( PADSTACK::TEMP_ALL_LAYERS, ZONE_CONNECTION::FULL );
+        PAD* pad = addPad( existing );
+        pad->SetLocalClearance( pcbIUScale.mmToIU( 0.4 ) );
+        pad->SetLocalZoneConnection( PADSTACK::TEMP_ALL_LAYERS, ZONE_CONNECTION::FULL );
 
-                board.Add( existing );
-                board.BuildConnectivity();
+        board.Add( existing );
+        board.BuildConnectivity();
 
-                FOOTPRINT* fromLibrary = new FOOTPRINT( &board );
-                fromLibrary->SetFPID( existing->GetFPID() );
-                addPad( fromLibrary );
+        FOOTPRINT* fromLibrary = new FOOTPRINT( &board );
+        fromLibrary->SetFPID( existing->GetFPID() );
+        addPad( fromLibrary );
 
-                BOARD_COMMIT commit( dummyTool );
+        BOARD_COMMIT commit( dummyTool );
 
-                board.ExchangeFootprint( existing, fromLibrary, commit, FLIP_DIRECTION::TOP_BOTTOM, true, true, true,
-                                         true, true, true, true, aResetClearanceOverrides, true, false );
-                commit.Push( wxT( "Update Footprint" ) );
+        board.ExchangeFootprint( existing, fromLibrary, commit, FLIP_DIRECTION::TOP_BOTTOM, true, true, true, true,
+                                 true, true, true, aResetClearanceOverrides, true, false );
+        commit.Push( wxT( "Update Footprint" ) );
 
-                // An unmatched pad would carry nothing over and pass the kept case by accident.
-                BOOST_REQUIRE_EQUAL( fromLibrary->Pads().size(), 1u );
-                BOOST_REQUIRE( fromLibrary->Pads()[0]->m_Uuid == pad->m_Uuid );
+        // An unmatched pad would carry nothing over and pass the kept case by accident.
+        BOOST_REQUIRE_EQUAL( fromLibrary->Pads().size(), 1u );
+        BOOST_REQUIRE( fromLibrary->Pads()[0]->m_Uuid == pad->m_Uuid );
 
-                return fromLibrary->Pads()[0];
-            };
+        return fromLibrary->Pads()[0];
+    };
 
     const PAD* kept = update( false );
 

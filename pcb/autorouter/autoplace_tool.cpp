@@ -48,7 +48,7 @@ static int refreshCallback( FOOTPRINT* aFootprint )
 
     fparent->GetCanvas()->GetView()->MarkDirty();
     fparent->GetCanvas()->Refresh();
-    wxSafeYield();  // Give a slice of time to refresh the display
+    wxSafeYield(); // Give a slice of time to refresh the display
 
     return 0;
 }
@@ -86,7 +86,7 @@ int AUTOPLACE_TOOL::autoplace( std::vector<FOOTPRINT*>& aFootprints )
     autoplacer.SetOverlay( overlay );
 
     fparent = frame();
-    std::function<int( FOOTPRINT* aFootprint )> callback = refreshCallback;
+    std::function<int( FOOTPRINT * aFootprint )> callback = refreshCallback;
     autoplacer.SetRefreshCallback( callback );
 
     WX_PROGRESS_REPORTER progressReporter( frame(), _( "Autoplace Footprints" ), 1, PR_CAN_ABORT );

@@ -22,7 +22,7 @@
 #include <base_units.h>
 #include <api/api_pcb_utils.h>
 #include <bitmaps.h>
-#include <math/util.h>      // for KiROUND
+#include <math/util.h> // for KiROUND
 #include <eda_draw_frame.h>
 #include <geometry/shape_circle.h>
 #include <geometry/shape_segment.h>
@@ -80,7 +80,7 @@ PAD::PAD( FOOTPRINT* parent ) :
     VECTOR2I& drill = m_padStack.Drill().size;
     m_padStack.SetSize( { EDA_UNIT_UTILS::Mils2IU( pcbIUScale, 60 ), EDA_UNIT_UTILS::Mils2IU( pcbIUScale, 60 ) },
                         PADSTACK::ALL_LAYERS );
-    drill.x = drill.y = EDA_UNIT_UTILS::Mils2IU( pcbIUScale, 30 );       // Default drill size 30 mils.
+    drill.x = drill.y = EDA_UNIT_UTILS::Mils2IU( pcbIUScale, 30 ); // Default drill size 30 mils.
     m_lengthPadToDie = 0;
     m_delayPadToDie = 0;
 
@@ -91,7 +91,7 @@ PAD::PAD( FOOTPRINT* parent ) :
     SetProperty( PAD_PROP::NONE );                // no special fabrication property
 
     // Parameters for round rect only:
-    m_padStack.SetRoundRectRadiusRatio( 0.25, F_Cu );  // from IPC-7351C standard
+    m_padStack.SetRoundRectRadiusRatio( 0.25, F_Cu ); // from IPC-7351C standard
 
     // Parameters for chamfered rect only:
     m_padStack.SetChamferRatio( 0.2, F_Cu );
@@ -100,14 +100,13 @@ PAD::PAD( FOOTPRINT* parent ) :
     // Set layers mask to default for a standard thru hole pad.
     m_padStack.SetLayerSet( PTHMask() );
 
-    SetSubRatsnest( 0 );                       // used in ratsnest calculations
+    SetSubRatsnest( 0 ); // used in ratsnest calculations
 
     SetDirty();
     m_effectiveBoundingRadius = 0;
 
     for( PCB_LAYER_ID layer : LAYER_RANGE( F_Cu, B_Cu, BoardCopperLayerCount() ) )
         m_zoneLayerOverrides[layer] = ZLO_NONE;
-
 }
 
 
@@ -344,7 +343,7 @@ int PAD::GetSizeYProp() const
 }
 
 
-PAD& PAD::operator=( const PAD &aOther )
+PAD& PAD::operator=( const PAD& aOther )
 {
     BOARD_CONNECTED_ITEM::operator=( aOther );
 
@@ -374,20 +373,19 @@ void PAD::CopyFrom( const BOARD_ITEM* aOther )
 std::optional<std::pair<ELECTRICAL_PINTYPE, bool>> parsePinType( const wxString& aPinTypeString )
 {
     // The netlister formats the pin type as "<canonical_name>[+no_connect]"
-    static std::map<wxString, ELECTRICAL_PINTYPE> map = {
-        { wxT( "input" ), ELECTRICAL_PINTYPE::PT_INPUT },
-        { wxT( "output" ), ELECTRICAL_PINTYPE::PT_OUTPUT },
-        { wxT( "bidirectional" ), ELECTRICAL_PINTYPE::PT_BIDI },
-        { wxT( "tri_state" ), ELECTRICAL_PINTYPE::PT_TRISTATE },
-        { wxT( "passive" ), ELECTRICAL_PINTYPE::PT_PASSIVE },
-        { wxT( "free" ), ELECTRICAL_PINTYPE::PT_NIC },
-        { wxT( "unspecified" ), ELECTRICAL_PINTYPE::PT_UNSPECIFIED },
-        { wxT( "power_in" ), ELECTRICAL_PINTYPE::PT_POWER_IN },
-        { wxT( "power_out" ), ELECTRICAL_PINTYPE::PT_POWER_OUT },
-        { wxT( "open_collector" ), ELECTRICAL_PINTYPE::PT_OPENCOLLECTOR },
-        { wxT( "open_emitter" ), ELECTRICAL_PINTYPE::PT_OPENEMITTER },
-        { wxT( "no_connect" ), ELECTRICAL_PINTYPE::PT_NC }
-    };
+    static std::map<wxString, ELECTRICAL_PINTYPE> map = { { wxT( "input" ), ELECTRICAL_PINTYPE::PT_INPUT },
+                                                          { wxT( "output" ), ELECTRICAL_PINTYPE::PT_OUTPUT },
+                                                          { wxT( "bidirectional" ), ELECTRICAL_PINTYPE::PT_BIDI },
+                                                          { wxT( "tri_state" ), ELECTRICAL_PINTYPE::PT_TRISTATE },
+                                                          { wxT( "passive" ), ELECTRICAL_PINTYPE::PT_PASSIVE },
+                                                          { wxT( "free" ), ELECTRICAL_PINTYPE::PT_NIC },
+                                                          { wxT( "unspecified" ), ELECTRICAL_PINTYPE::PT_UNSPECIFIED },
+                                                          { wxT( "power_in" ), ELECTRICAL_PINTYPE::PT_POWER_IN },
+                                                          { wxT( "power_out" ), ELECTRICAL_PINTYPE::PT_POWER_OUT },
+                                                          { wxT( "open_collector" ),
+                                                            ELECTRICAL_PINTYPE::PT_OPENCOLLECTOR },
+                                                          { wxT( "open_emitter" ), ELECTRICAL_PINTYPE::PT_OPENEMITTER },
+                                                          { wxT( "no_connect" ), ELECTRICAL_PINTYPE::PT_NC } };
 
     bool hasNoConnect = aPinTypeString.EndsWith( wxT( "+no_connect" ) );
 
@@ -398,7 +396,7 @@ std::optional<std::pair<ELECTRICAL_PINTYPE, bool>> parsePinType( const wxString&
 }
 
 
-void PAD::Serialize( google::protobuf::Any &aContainer ) const
+void PAD::Serialize( google::protobuf::Any& aContainer ) const
 {
     using namespace kiapi::board::types;
     using namespace kiapi::common::types;
@@ -406,8 +404,7 @@ void PAD::Serialize( google::protobuf::Any &aContainer ) const
 
     pad.mutable_id()->set_value( m_Uuid.AsStdString() );
     kiapi::common::PackVector2( *pad.mutable_position(), GetPosition() );
-    pad.set_locked( IsLocked() ? LockedState::LS_LOCKED
-                               : LockedState::LS_UNLOCKED );
+    pad.set_locked( IsLocked() ? LockedState::LS_LOCKED : LockedState::LS_UNLOCKED );
     PackNet( pad.mutable_net() );
     pad.set_number( GetNumber().ToUTF8() );
     pad.set_type( ToProtoEnum<PAD_ATTRIB, PadType>( GetAttribute() ) );
@@ -447,7 +444,7 @@ void PAD::Serialize( google::protobuf::Any &aContainer ) const
 }
 
 
-bool PAD::Deserialize( const google::protobuf::Any &aContainer )
+bool PAD::Deserialize( const google::protobuf::Any& aContainer )
 {
     kiapi::board::types::Pad pad;
 
@@ -523,7 +520,7 @@ const ZONE_LAYER_OVERRIDE& PAD::GetZoneLayerOverride( PCB_LAYER_ID aLayer ) cons
     std::unique_lock<std::mutex> cacheLock( m_dataMutex );
 
     static const ZONE_LAYER_OVERRIDE defaultOverride = ZLO_NONE;
-    auto it = m_zoneLayerOverrides.find( aLayer );
+    auto                             it = m_zoneLayerOverrides.find( aLayer );
     return it != m_zoneLayerOverrides.end() ? it->second : defaultOverride;
 }
 
@@ -604,8 +601,8 @@ bool PAD::SharesNetTieGroup( const PAD* aOther ) const
     if( parentFp && parentFp->IsNetTie() && aOther->GetParentFootprint() == parentFp )
     {
         std::map<wxString, int> padToNetTieGroupMap = parentFp->MapPadNumbersToNetTieGroups();
-        int thisNetTieGroup = padToNetTieGroupMap[ GetNumber() ];
-        int otherNetTieGroup = padToNetTieGroupMap[ aOther->GetNumber() ];
+        int                     thisNetTieGroup = padToNetTieGroupMap[GetNumber()];
+        int                     otherNetTieGroup = padToNetTieGroupMap[aOther->GetNumber()];
 
         return thisNetTieGroup >= 0 && thisNetTieGroup == otherNetTieGroup;
     }
@@ -677,10 +674,8 @@ PCB_LAYER_ID PAD::GetLayer() const
 
 PCB_LAYER_ID PAD::GetPrincipalLayer() const
 {
-    if( m_attribute == PAD_ATTRIB::SMD
-         || m_attribute == PAD_ATTRIB::CONN
-         || m_attribute == PAD_ATTRIB::NON_COMPONENT
-         || GetLayerSet().none() )
+    if( m_attribute == PAD_ATTRIB::SMD || m_attribute == PAD_ATTRIB::CONN || m_attribute == PAD_ATTRIB::NON_COMPONENT
+        || GetLayerSet().none() )
     {
         return m_layer;
     }
@@ -727,9 +722,8 @@ bool PAD::FlashLayer( int aLayer, bool aOnlyCheckIfPermitted ) const
         else if( ( GetShape( layer ) == PAD_SHAPE::OVAL && GetDrillShape() == PAD_DRILL_SHAPE::OBLONG )
                  || ( GetShape( layer ) == PAD_SHAPE::RECTANGLE && GetDrillShape() == PAD_DRILL_SHAPE::RECTANGLE ) )
         {
-            if( GetOffset( layer ) == VECTOR2I( 0, 0 )
-                    && GetDrillSize().x >= GetSize( layer ).x
-                    && GetDrillSize().y >= GetSize( layer ).y )
+            if( GetOffset( layer ) == VECTOR2I( 0, 0 ) && GetDrillSize().x >= GetSize( layer ).x
+                && GetDrillSize().y >= GetSize( layer ).y )
             {
                 return false;
             }
@@ -758,8 +752,7 @@ bool PAD::FlashLayer( int aLayer, bool aOnlyCheckIfPermitted ) const
             return aLayer == m_padStack.Drill().start || aLayer == m_padStack.Drill().end;
         }
 
-        if( mode == UNCONNECTED_LAYER_MODE::REMOVE_EXCEPT_START_AND_END
-            && IsExternalCopperLayer( aLayer ) )
+        if( mode == UNCONNECTED_LAYER_MODE::REMOVE_EXCEPT_START_AND_END && IsExternalCopperLayer( aLayer ) )
         {
             return true;
         }
@@ -777,8 +770,7 @@ bool PAD::FlashLayer( int aLayer, bool aOnlyCheckIfPermitted ) const
             else
             {
                 // Must be static to keep from raising its ugly head in performance profiles
-                static std::initializer_list<KICAD_T> nonZoneTypes = { PCB_TRACE_T, PCB_ARC_T,
-                                                                       PCB_VIA_T, PCB_PAD_T };
+                static std::initializer_list<KICAD_T> nonZoneTypes = { PCB_TRACE_T, PCB_ARC_T, PCB_VIA_T, PCB_PAD_T };
 
                 return board->GetConnectivity()->IsConnectedOnLayer( this, aLayer, nonZoneTypes );
             }
@@ -1126,7 +1118,7 @@ const std::shared_ptr<SHAPE_POLY_SET>& PAD::GetEffectivePolygon( PCB_LAYER_ID aL
 
     const PAD_DRAW_CACHE_DATA& drawCache = getDrawCache();
 
-    return drawCache.m_effectivePolygons.at( aLayer )[ aErrorLoc ];
+    return drawCache.m_effectivePolygons.at( aLayer )[aErrorLoc];
 }
 
 
@@ -1150,7 +1142,7 @@ std::shared_ptr<SHAPE> PAD::GetEffectiveShape( PCB_LAYER_ID aLayer, FLASHING aFl
 
     if( GetAttribute() == PAD_ATTRIB::PTH )
     {
-        bool flash;
+        bool                            flash;
         std::shared_ptr<SHAPE_COMPOUND> effective_compund = std::make_shared<SHAPE_COMPOUND>();
 
         if( aFlash == FLASHING::NEVER_FLASHED )
@@ -1201,7 +1193,7 @@ std::shared_ptr<SHAPE> PAD::GetEffectiveShape( PCB_LAYER_ID aLayer, FLASHING aFl
 
     // In some cases we want to add in any backdrill or post-machining
     if( ( aUsage == PHYSICAL_CLEARANCE_CONSTRAINT || aUsage == SILK_CLEARANCE_CONSTRAINT )
-            && IsBackdrilledOrPostMachined( aLayer ) )
+        && IsBackdrilledOrPostMachined( aLayer ) )
     {
         std::shared_ptr<SHAPE_COMPOUND> effective_compound = std::make_shared<SHAPE_COMPOUND>();
         effective_compound->AddShape( shape );
@@ -1247,10 +1239,10 @@ std::shared_ptr<SHAPE> PAD::GetEffectiveHoleShape( PCB_LAYER_ID aLayer, DRC_CONS
     const std::shared_ptr<SHAPE>& hole = getDrawCache().m_effectiveHoleShape;
 
     if( aUsage == HOLE_TO_HOLE_CONSTRAINT
-            || ( aUsage == HOLE_CLEARANCE_CONSTRAINT && IsBackdrilledOrPostMachined( aLayer ) )
-            || ( aUsage == ANNULAR_WIDTH_CONSTRAINT && IsBackdrilledOrPostMachined( aLayer ) )
-            || ( aUsage == PHYSICAL_CLEARANCE_CONSTRAINT && IsBackdrilledOrPostMachined( aLayer ) )
-            || ( aUsage == SILK_CLEARANCE_CONSTRAINT && IsBackdrilledOrPostMachined( aLayer ) ) )
+        || ( aUsage == HOLE_CLEARANCE_CONSTRAINT && IsBackdrilledOrPostMachined( aLayer ) )
+        || ( aUsage == ANNULAR_WIDTH_CONSTRAINT && IsBackdrilledOrPostMachined( aLayer ) )
+        || ( aUsage == PHYSICAL_CLEARANCE_CONSTRAINT && IsBackdrilledOrPostMachined( aLayer ) )
+        || ( aUsage == SILK_CLEARANCE_CONSTRAINT && IsBackdrilledOrPostMachined( aLayer ) ) )
     {
         int maxHoleSize = Padstack().GetMaxHoleSize();
 
@@ -1388,12 +1380,12 @@ const SHAPE_COMPOUND& PAD::buildEffectiveShape( PCB_LAYER_ID aLayer ) const
     drawCache.m_effectiveShapes[aLayer] = std::make_shared<SHAPE_COMPOUND>();
 
     auto add = [this, aLayer]( SHAPE* aShape )
-               {
-                   getDrawCache().m_effectiveShapes[aLayer]->AddShape( aShape );
-               };
+    {
+        getDrawCache().m_effectiveShapes[aLayer]->AddShape( aShape );
+    };
 
-    VECTOR2I  shapePos = ShapePos( aLayer ); // Fetch only once; rotation involves trig
-    PAD_SHAPE effectiveShape = GetShape( aLayer );
+    VECTOR2I       shapePos = ShapePos( aLayer ); // Fetch only once; rotation involves trig
+    PAD_SHAPE      effectiveShape = GetShape( aLayer );
     const VECTOR2I size = GetSize( aLayer );
 
     if( effectiveShape == PAD_SHAPE::CUSTOM )
@@ -1401,9 +1393,7 @@ const SHAPE_COMPOUND& PAD::buildEffectiveShape( PCB_LAYER_ID aLayer ) const
 
     switch( effectiveShape )
     {
-    case PAD_SHAPE::CIRCLE:
-        add( new SHAPE_CIRCLE( shapePos, size.x / 2 ) );
-        break;
+    case PAD_SHAPE::CIRCLE: add( new SHAPE_CIRCLE( shapePos, size.x / 2 ) ); break;
 
     case PAD_SHAPE::OVAL:
         if( size.x == size.y ) // the oval pad is in fact a circle
@@ -1413,7 +1403,7 @@ const SHAPE_COMPOUND& PAD::buildEffectiveShape( PCB_LAYER_ID aLayer ) const
         else
         {
             VECTOR2I half_size = size / 2;
-            int     half_width = std::min( half_size.x, half_size.y );
+            int      half_width = std::min( half_size.x, half_size.y );
             VECTOR2I half_len( half_size.x - half_width, half_size.y - half_width );
             RotatePoint( half_len, GetOrientation() );
             add( new SHAPE_SEGMENT( shapePos - half_len, shapePos + half_len, half_width * 2 ) );
@@ -1425,7 +1415,7 @@ const SHAPE_COMPOUND& PAD::buildEffectiveShape( PCB_LAYER_ID aLayer ) const
     case PAD_SHAPE::TRAPEZOID:
     case PAD_SHAPE::ROUNDRECT:
     {
-        int r = ( effectiveShape == PAD_SHAPE::ROUNDRECT ) ? GetRoundRectCornerRadius( aLayer ) : 0;
+        int      r = ( effectiveShape == PAD_SHAPE::ROUNDRECT ) ? GetRoundRectCornerRadius( aLayer ) : 0;
         VECTOR2I half_size( size.x / 2, size.y / 2 );
         VECTOR2I trap_delta( 0, 0 );
 
@@ -1450,9 +1440,9 @@ const SHAPE_COMPOUND& PAD::buildEffectiveShape( PCB_LAYER_ID aLayer ) const
 
         SHAPE_LINE_CHAIN corners;
 
-        corners.Append( -half_size.x - trap_delta.y,  half_size.y + trap_delta.x );
-        corners.Append(  half_size.x + trap_delta.y,  half_size.y - trap_delta.x );
-        corners.Append(  half_size.x - trap_delta.y, -half_size.y + trap_delta.x );
+        corners.Append( -half_size.x - trap_delta.y, half_size.y + trap_delta.x );
+        corners.Append( half_size.x + trap_delta.y, half_size.y - trap_delta.x );
+        corners.Append( half_size.x - trap_delta.y, -half_size.y + trap_delta.x );
         corners.Append( -half_size.x + trap_delta.y, -half_size.y - trap_delta.x );
 
         corners.Rotate( GetOrientation() );
@@ -1461,21 +1451,14 @@ const SHAPE_COMPOUND& PAD::buildEffectiveShape( PCB_LAYER_ID aLayer ) const
         // GAL renders rectangles faster than 4-point polygons so it's worth checking if our
         // body shape is a rectangle.
         if( corners.PointCount() == 4
-                &&
-                ( ( corners.CPoint( 0 ).y == corners.CPoint( 1 ).y
-                    && corners.CPoint( 1 ).x == corners.CPoint( 2 ).x
-                    && corners.CPoint( 2 ).y == corners.CPoint( 3 ).y
-                    && corners.CPoint( 3 ).x == corners.CPoint( 0 ).x )
-                    ||
-                ( corners.CPoint( 0 ).x == corners.CPoint( 1 ).x
-                    && corners.CPoint( 1 ).y == corners.CPoint( 2 ).y
-                    && corners.CPoint( 2 ).x == corners.CPoint( 3 ).x
-                    && corners.CPoint( 3 ).y == corners.CPoint( 0 ).y )
-                )
-            )
+            && ( ( corners.CPoint( 0 ).y == corners.CPoint( 1 ).y && corners.CPoint( 1 ).x == corners.CPoint( 2 ).x
+                   && corners.CPoint( 2 ).y == corners.CPoint( 3 ).y && corners.CPoint( 3 ).x == corners.CPoint( 0 ).x )
+                 || ( corners.CPoint( 0 ).x == corners.CPoint( 1 ).x && corners.CPoint( 1 ).y == corners.CPoint( 2 ).y
+                      && corners.CPoint( 2 ).x == corners.CPoint( 3 ).x
+                      && corners.CPoint( 3 ).y == corners.CPoint( 0 ).y ) ) )
         {
-            int width  = std::abs( corners.CPoint( 2 ).x - corners.CPoint( 0 ).x );
-            int height = std::abs( corners.CPoint( 2 ).y - corners.CPoint( 0 ).y );
+            int      width = std::abs( corners.CPoint( 2 ).x - corners.CPoint( 0 ).x );
+            int      height = std::abs( corners.CPoint( 2 ).y - corners.CPoint( 0 ).y );
             VECTOR2I pos( std::min( corners.CPoint( 2 ).x, corners.CPoint( 0 ).x ),
                           std::min( corners.CPoint( 2 ).y, corners.CPoint( 0 ).y ) );
 
@@ -1494,21 +1477,19 @@ const SHAPE_COMPOUND& PAD::buildEffectiveShape( PCB_LAYER_ID aLayer ) const
             add( new SHAPE_SEGMENT( corners.CPoint( 3 ), corners.CPoint( 0 ), r * 2 ) );
         }
     }
-        break;
+    break;
 
     case PAD_SHAPE::CHAMFERED_RECT:
     {
         SHAPE_POLY_SET outline;
 
-        TransformRoundChamferedRectToPolygon( outline, shapePos, GetSize( aLayer ),
-                                              GetOrientation(), GetRoundRectCornerRadius( aLayer ),
-                                              GetChamferRectRatio( aLayer ),
-                                              GetChamferPositions( aLayer ), 0, GetMaxError(),
-                                              ERROR_INSIDE );
+        TransformRoundChamferedRectToPolygon( outline, shapePos, GetSize( aLayer ), GetOrientation(),
+                                              GetRoundRectCornerRadius( aLayer ), GetChamferRectRatio( aLayer ),
+                                              GetChamferPositions( aLayer ), 0, GetMaxError(), ERROR_INSIDE );
 
         add( new SHAPE_SIMPLE( outline.COutline( 0 ) ) );
     }
-        break;
+    break;
 
     default:
         wxFAIL_MSG( wxT( "PAD::buildEffectiveShapes: Unsupported pad shape: PAD_SHAPE::" )
@@ -1554,8 +1535,7 @@ void PAD::BuildEffectivePolygon( ERROR_LOC aErrorLoc ) const
             [&]( PCB_LAYER_ID aLayer )
             {
                 // Polygon
-                std::shared_ptr<SHAPE_POLY_SET>& effectivePolygon =
-                        drawCache.m_effectivePolygons[ aLayer ][ aErrorLoc ];
+                std::shared_ptr<SHAPE_POLY_SET>& effectivePolygon = drawCache.m_effectivePolygons[aLayer][aErrorLoc];
 
                 effectivePolygon = std::make_shared<SHAPE_POLY_SET>();
                 TransformShapeToPolygon( *effectivePolygon, aLayer, 0, GetMaxError(), aErrorLoc );
@@ -1569,7 +1549,7 @@ void PAD::BuildEffectivePolygon( ERROR_LOC aErrorLoc ) const
                 [&]( PCB_LAYER_ID aLayer )
                 {
                     std::shared_ptr<SHAPE_POLY_SET>& effectivePolygon =
-                            drawCache.m_effectivePolygons[ aLayer ][ aErrorLoc ];
+                            drawCache.m_effectivePolygons[aLayer][aErrorLoc];
 
                     for( int cnt = 0; cnt < effectivePolygon->OutlineCount(); ++cnt )
                     {
@@ -1789,7 +1769,7 @@ void PAD::FlipPrimitives( FLIP_DIRECTION aFlipDirection )
                 {
                     // Ensure the primitive parent is up to date. Flip uses GetBoard() that
                     // imply primitive parent is valid
-                    primitive->SetParent(this);
+                    primitive->SetParent( this );
                     primitive->Flip( VECTOR2I( 0, 0 ), aFlipDirection );
                 }
             } );
@@ -1835,21 +1815,20 @@ void PAD::Mirror( const SEG& aAxis )
 
 void PAD::mirrorChamferPositions( FLIP_DIRECTION aFlipDirection )
 {
-    const auto mirrorBitFlags =
-            []( int& aBitfield, int a, int b )
-            {
-                bool temp = aBitfield & a;
+    const auto mirrorBitFlags = []( int& aBitfield, int a, int b )
+    {
+        bool temp = aBitfield & a;
 
-                if( aBitfield & b )
-                    aBitfield |= a;
-                else
-                    aBitfield &= ~a;
+        if( aBitfield & b )
+            aBitfield |= a;
+        else
+            aBitfield &= ~a;
 
-                if( temp )
-                    aBitfield |= b;
-                else
-                    aBitfield &= ~b;
-            };
+        if( temp )
+            aBitfield |= b;
+        else
+            aBitfield &= ~b;
+    };
 
     m_padStack.ForEachUniqueLayer(
             [&]( PCB_LAYER_ID aLayer )
@@ -2092,10 +2071,8 @@ VECTOR2I PAD::GetSolderPasteMargin( PCB_LAYER_ID aLayer ) const
     if( GetBoard() )
         drcEngine = GetBoard()->GetDesignSettings().m_DRCEngine;
 
-    bool hasAbsRules = drcEngine
-                       && drcEngine->HasRulesForConstraintType( SOLDER_PASTE_ABS_MARGIN_CONSTRAINT );
-    bool hasRelRules = drcEngine
-                       && drcEngine->HasRulesForConstraintType( SOLDER_PASTE_REL_MARGIN_CONSTRAINT );
+    bool hasAbsRules = drcEngine && drcEngine->HasRulesForConstraintType( SOLDER_PASTE_ABS_MARGIN_CONSTRAINT );
+    bool hasRelRules = drcEngine && drcEngine->HasRulesForConstraintType( SOLDER_PASTE_REL_MARGIN_CONSTRAINT );
 
     if( hasAbsRules || hasRelRules )
     {
@@ -2103,8 +2080,7 @@ VECTOR2I PAD::GetSolderPasteMargin( PCB_LAYER_ID aLayer ) const
 
         if( hasAbsRules )
         {
-            constraint = drcEngine->EvalRules( SOLDER_PASTE_ABS_MARGIN_CONSTRAINT, this, nullptr,
-                                               aLayer );
+            constraint = drcEngine->EvalRules( SOLDER_PASTE_ABS_MARGIN_CONSTRAINT, this, nullptr, aLayer );
 
             if( constraint.m_Value.HasOpt() )
                 margin = constraint.m_Value.Opt();
@@ -2112,8 +2088,7 @@ VECTOR2I PAD::GetSolderPasteMargin( PCB_LAYER_ID aLayer ) const
 
         if( hasRelRules )
         {
-            constraint = drcEngine->EvalRules( SOLDER_PASTE_REL_MARGIN_CONSTRAINT, this, nullptr,
-                                               aLayer );
+            constraint = drcEngine->EvalRules( SOLDER_PASTE_REL_MARGIN_CONSTRAINT, this, nullptr, aLayer );
 
             if( constraint.m_Value.HasOpt() )
                 mratio = constraint.m_Value.Opt() / 1000.0;
@@ -2251,8 +2226,7 @@ void PAD::GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame, std::vector<MSG_PANEL_ITEM>& 
             aList.emplace_back( _( "Status" ), _( "Locked" ) );
     }
 
-    if( GetAttribute() == PAD_ATTRIB::SMD
-        || GetAttribute() == PAD_ATTRIB::CONN
+    if( GetAttribute() == PAD_ATTRIB::SMD || GetAttribute() == PAD_ATTRIB::CONN
         || GetAttribute() == PAD_ATTRIB::NON_COMPONENT )
     {
         aList.emplace_back( _( "Layer" ), LayerMaskDescribe() );
@@ -2264,7 +2238,7 @@ void PAD::GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame, std::vector<MSG_PANEL_ITEM>& 
         {
             // TOOD(JE) padstacks
             const std::shared_ptr<SHAPE_POLY_SET>& poly = GetEffectivePolygon( PADSTACK::TEMP_ALL_LAYERS );
-            double area = poly->Area();
+            double                                 area = poly->Area();
 
             aList.emplace_back( _( "Area" ), aFrame->MessageTextFromValue( area, true, EDA_DATA_TYPE::AREA ) );
         }
@@ -2278,15 +2252,15 @@ void PAD::GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame, std::vector<MSG_PANEL_ITEM>& 
 
     switch( GetProperty() )
     {
-    case PAD_PROP::NONE:                                            break;
-    case PAD_PROP::BGA:            props += _( "BGA" );             break;
-    case PAD_PROP::FIDUCIAL_GLBL:  props += _( "Fiducial global" ); break;
-    case PAD_PROP::FIDUCIAL_LOCAL: props += _( "Fiducial local" );  break;
-    case PAD_PROP::TESTPOINT:      props += _( "Test point" );      break;
-    case PAD_PROP::HEATSINK:       props += _( "Heat sink" );       break;
-    case PAD_PROP::CASTELLATED:    props += _( "Castellated" );     break;
-    case PAD_PROP::MECHANICAL:     props += _( "Mechanical" );      break;
-    case PAD_PROP::PRESSFIT:       props += _( "Press-fit" );       break;
+    case PAD_PROP::NONE: break;
+    case PAD_PROP::BGA: props += _( "BGA" ); break;
+    case PAD_PROP::FIDUCIAL_GLBL: props += _( "Fiducial global" ); break;
+    case PAD_PROP::FIDUCIAL_LOCAL: props += _( "Fiducial local" ); break;
+    case PAD_PROP::TESTPOINT: props += _( "Test point" ); break;
+    case PAD_PROP::HEATSINK: props += _( "Heat sink" ); break;
+    case PAD_PROP::CASTELLATED: props += _( "Castellated" ); break;
+    case PAD_PROP::MECHANICAL: props += _( "Mechanical" ); break;
+    case PAD_PROP::PRESSFIT: props += _( "Press-fit" ); break;
     }
 
     std::set<bool>      circles;
@@ -2310,15 +2284,15 @@ void PAD::GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame, std::vector<MSG_PANEL_ITEM>& 
 
     if( circles.size() == 1 && *circles.begin() )
     {
-        aList.emplace_back( _( "Diameter" ), widths.size() == 1 ? aFrame->MessageTextFromValue( *widths.begin() )
-                                                                : _( "(mixed)" ) );
+        aList.emplace_back( _( "Diameter" ),
+                            widths.size() == 1 ? aFrame->MessageTextFromValue( *widths.begin() ) : _( "(mixed)" ) );
     }
     else
     {
-        aList.emplace_back( _( "Width" ), widths.size() == 1 ? aFrame->MessageTextFromValue( *widths.begin() )
-                                                             : _( "(mixed)" ) );
-        aList.emplace_back( _( "Height" ), heights.size() == 1 ? aFrame->MessageTextFromValue( *heights.begin() )
-                                                               : _( "(mixed)" ) );
+        aList.emplace_back( _( "Width" ),
+                            widths.size() == 1 ? aFrame->MessageTextFromValue( *widths.begin() ) : _( "(mixed)" ) );
+        aList.emplace_back( _( "Height" ),
+                            heights.size() == 1 ? aFrame->MessageTextFromValue( *heights.begin() ) : _( "(mixed)" ) );
     }
 
     EDA_ANGLE fp_orient = parentFootprint ? parentFootprint->GetOrientation() : ANGLE_0;
@@ -2341,15 +2315,12 @@ void PAD::GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame, std::vector<MSG_PANEL_ITEM>& 
     {
         if( GetDrillShape() == PAD_DRILL_SHAPE::CIRCLE )
         {
-            aList.emplace_back( _( "Hole" ),
-                                wxString::Format( wxT( "%s" ),
-                                                  aFrame->MessageTextFromValue( drill.x ) ) );
+            aList.emplace_back( _( "Hole" ), wxString::Format( wxT( "%s" ), aFrame->MessageTextFromValue( drill.x ) ) );
         }
         else
         {
             aList.emplace_back( _( "Hole X / Y" ),
-                                wxString::Format( wxT( "%s / %s" ),
-                                                  aFrame->MessageTextFromValue( drill.x ),
+                                wxString::Format( wxT( "%s / %s" ), aFrame->MessageTextFromValue( drill.x ),
                                                   aFrame->MessageTextFromValue( drill.y ) ) );
         }
     }
@@ -2359,10 +2330,8 @@ void PAD::GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame, std::vector<MSG_PANEL_ITEM>& 
 
     if( !source.IsEmpty() )
     {
-        aList.emplace_back( wxString::Format( _( "Min Clearance: %s" ),
-                                              aFrame->MessageTextFromValue( clearance ) ),
-                            wxString::Format( _( "(from %s)" ),
-                                              source ) );
+        aList.emplace_back( wxString::Format( _( "Min Clearance: %s" ), aFrame->MessageTextFromValue( clearance ) ),
+                            wxString::Format( _( "(from %s)" ), source ) );
     }
 #if 0
     // useful for debug only
@@ -2541,7 +2510,8 @@ void PAD::rebakePrimitiveToFootprint( PCB_SHAPE* aPrimitive ) const
 }
 
 
-void PAD::OnFootprintRescaled( double aRatioX [[maybe_unused]], double aRatioY [[maybe_unused]], double aLinearFactor [[maybe_unused]], const VECTOR2I& aAnchor [[maybe_unused]],
+void PAD::OnFootprintRescaled( double aRatioX [[maybe_unused]], double aRatioY [[maybe_unused]],
+                               double aLinearFactor [[maybe_unused]], const VECTOR2I& aAnchor [[maybe_unused]],
                                const EDA_ANGLE& aParentRotate [[maybe_unused]] )
 {
     // Pad size, drill, and offset auto-derive from lib-frame padstack values
@@ -2575,14 +2545,14 @@ wxString PAD::ShowPadShape( PAD_SHAPE aShape )
 {
     switch( aShape )
     {
-    case PAD_SHAPE::CIRCLE:         return _( "Circle" );
-    case PAD_SHAPE::OVAL:           return _( "Oval" );
-    case PAD_SHAPE::RECTANGLE:      return _( "Rectangle" );
-    case PAD_SHAPE::TRAPEZOID:      return _( "Trapezoid" );
-    case PAD_SHAPE::ROUNDRECT:      return _( "Rounded rectangle" );
+    case PAD_SHAPE::CIRCLE: return _( "Circle" );
+    case PAD_SHAPE::OVAL: return _( "Oval" );
+    case PAD_SHAPE::RECTANGLE: return _( "Rectangle" );
+    case PAD_SHAPE::TRAPEZOID: return _( "Trapezoid" );
+    case PAD_SHAPE::ROUNDRECT: return _( "Rounded rectangle" );
     case PAD_SHAPE::CHAMFERED_RECT: return _( "Chamfered rectangle" );
-    case PAD_SHAPE::CUSTOM:         return _( "Custom shape" );
-    default:                        return wxT( "???" );
+    case PAD_SHAPE::CUSTOM: return _( "Custom shape" );
+    default: return wxT( "???" );
     }
 }
 
@@ -2597,14 +2567,14 @@ wxString PAD::ShowLegacyPadShape( PCB_LAYER_ID aLayer ) const
 {
     switch( GetShape( aLayer ) )
     {
-    case PAD_SHAPE::CIRCLE:         return _( "Circle" );
-    case PAD_SHAPE::OVAL:           return _( "Oval" );
-    case PAD_SHAPE::RECTANGLE:      return _( "Rect" );
-    case PAD_SHAPE::TRAPEZOID:      return _( "Trap" );
-    case PAD_SHAPE::ROUNDRECT:      return _( "Roundrect" );
+    case PAD_SHAPE::CIRCLE: return _( "Circle" );
+    case PAD_SHAPE::OVAL: return _( "Oval" );
+    case PAD_SHAPE::RECTANGLE: return _( "Rect" );
+    case PAD_SHAPE::TRAPEZOID: return _( "Trap" );
+    case PAD_SHAPE::ROUNDRECT: return _( "Roundrect" );
     case PAD_SHAPE::CHAMFERED_RECT: return _( "Chamferedrect" );
-    case PAD_SHAPE::CUSTOM:         return _( "CustomShape" );
-    default:                        return wxT( "???" );
+    case PAD_SHAPE::CUSTOM: return _( "CustomShape" );
+    default: return wxT( "???" );
     }
 }
 
@@ -2613,12 +2583,12 @@ wxString PAD::ShowPadAttr() const
 {
     switch( GetAttribute() )
     {
-    case PAD_ATTRIB::PTH:           return _( "PTH" );
-    case PAD_ATTRIB::SMD:           return _( "SMD" );
-    case PAD_ATTRIB::CONN:          return _( "Conn" );
-    case PAD_ATTRIB::NPTH:          return _( "NPTH" );
+    case PAD_ATTRIB::PTH: return _( "PTH" );
+    case PAD_ATTRIB::SMD: return _( "SMD" );
+    case PAD_ATTRIB::CONN: return _( "Conn" );
+    case PAD_ATTRIB::NPTH: return _( "NPTH" );
     case PAD_ATTRIB::NON_COMPONENT: return _( "Non-component" );
-    default:                        return wxT( "???" );
+    default: return wxT( "???" );
     }
 }
 
@@ -2640,30 +2610,24 @@ wxString PAD::GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]
     }
     else if( GetNumber().IsEmpty() )
     {
-        if( GetAttribute() == PAD_ATTRIB::SMD
-            || GetAttribute() == PAD_ATTRIB::CONN
+        if( GetAttribute() == PAD_ATTRIB::SMD || GetAttribute() == PAD_ATTRIB::CONN
             || GetAttribute() == PAD_ATTRIB::NON_COMPONENT )
         {
             if( parentFP )
             {
-                return wxString::Format( _( "Pad %s of %s on %s" ),
-                                         GetNetnameMsg(),
-                                         parentFP->GetReference(),
+                return wxString::Format( _( "Pad %s of %s on %s" ), GetNetnameMsg(), parentFP->GetReference(),
                                          LayerMaskDescribe() );
             }
             else
             {
-                return wxString::Format( _( "Pad on %s" ),
-                                         LayerMaskDescribe() );
+                return wxString::Format( _( "Pad on %s" ), LayerMaskDescribe() );
             }
         }
         else
         {
             if( parentFP )
             {
-                return wxString::Format( _( "PTH pad %s of %s" ),
-                                         GetNetnameMsg(),
-                                         parentFP->GetReference() );
+                return wxString::Format( _( "PTH pad %s of %s" ), GetNetnameMsg(), parentFP->GetReference() );
             }
             else
             {
@@ -2673,38 +2637,29 @@ wxString PAD::GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]
     }
     else
     {
-        if( GetAttribute() == PAD_ATTRIB::SMD
-            || GetAttribute() == PAD_ATTRIB::CONN
+        if( GetAttribute() == PAD_ATTRIB::SMD || GetAttribute() == PAD_ATTRIB::CONN
             || GetAttribute() == PAD_ATTRIB::NON_COMPONENT )
         {
             if( parentFP )
             {
-                return wxString::Format( _( "Pad %s %s of %s on %s" ),
-                                         GetNumber(),
-                                         GetNetnameMsg(),
-                                         parentFP->GetReference(),
-                                         LayerMaskDescribe() );
+                return wxString::Format( _( "Pad %s %s of %s on %s" ), GetNumber(), GetNetnameMsg(),
+                                         parentFP->GetReference(), LayerMaskDescribe() );
             }
             else
             {
-                return wxString::Format( _( "Pad %s on %s" ),
-                                         GetNumber(),
-                                         LayerMaskDescribe() );
+                return wxString::Format( _( "Pad %s on %s" ), GetNumber(), LayerMaskDescribe() );
             }
         }
         else
         {
             if( parentFP )
             {
-                return wxString::Format( _( "PTH pad %s %s of %s" ),
-                                         GetNumber(),
-                                         GetNetnameMsg(),
+                return wxString::Format( _( "PTH pad %s %s of %s" ), GetNumber(), GetNetnameMsg(),
                                          parentFP->GetReference() );
             }
             else
             {
-                return wxString::Format( _( "PTH pad %s" ),
-                                         GetNumber() );
+                return wxString::Format( _( "PTH pad %s" ), GetNumber() );
             }
         }
     }
@@ -2815,8 +2770,8 @@ std::vector<int> PAD::ViewGetLayers() const
 
     // Check non-copper layers. This list should include all the layers that the
     // footprint editor allows a pad to be placed on.
-    static const PCB_LAYER_ID layers_mech[] = { F_Mask, B_Mask, F_Paste, B_Paste,
-        F_Adhes, B_Adhes, F_SilkS, B_SilkS, Dwgs_User, Eco1_User, Eco2_User };
+    static const PCB_LAYER_ID layers_mech[] = { F_Mask,  B_Mask,  F_Paste,   B_Paste,   F_Adhes,  B_Adhes,
+                                                F_SilkS, B_SilkS, Dwgs_User, Eco1_User, Eco2_User };
 
     for( PCB_LAYER_ID each_layer : layers_mech )
     {
@@ -2838,8 +2793,7 @@ double PAD::ViewGetLOD( int aLayer, const KIGFX::VIEW* aView ) const
     // map's own layer rather than to the pads meta control
     if( IsDrillSymbolLayer( aLayer ) )
     {
-        return aView->IsLayerVisibleCached( aLayer - LAYER_DRILL_SYMBOL_START ) ? LOD_SHOW
-                                                                                : LOD_HIDE;
+        return aView->IsLayerVisibleCached( aLayer - LAYER_DRILL_SYMBOL_START ) ? LOD_SHOW : LOD_HIDE;
     }
 
     // Meta control for hiding all pads
@@ -2943,8 +2897,8 @@ const BOX2I PAD::ViewBBox() const
                 solderPasteMargin.y = std::max( solderPasteMargin.y, layerMargin.y );
             } );
 
-    BOX2I    bbox              = GetBoundingBox();
-    int      clearance                                 = 0;
+    BOX2I bbox = GetBoundingBox();
+    int   clearance = 0;
 
     // If we're drawing clearance lines then get the biggest possible clearance
     if( PCBNEW_SETTINGS* cfg = dynamic_cast<PCBNEW_SETTINGS*>( Kiface().KifaceSettings() ) )
@@ -3019,8 +2973,7 @@ void PAD::ImportSettingsFrom( const PAD& aMasterPad )
         PAD_UTILS::RemoveAllDrillsFromPadstack( m_padStack );
         break;
 
-    default:
-        ;
+    default:;
     }
 
     // copy also local settings:
@@ -3072,8 +3025,8 @@ bool PAD::TransformHoleToPolygon( SHAPE_POLY_SET& aBuffer, int aClearance, int a
 
     std::shared_ptr<SHAPE_SEGMENT> slot = std::static_pointer_cast<SHAPE_SEGMENT>( GetEffectiveHoleShape() );
 
-    TransformOvalToPolygon( aBuffer, slot->GetSeg().A, slot->GetSeg().B, slot->GetWidth() + aClearance * 2,
-                            aError, aErrorLoc );
+    TransformOvalToPolygon( aBuffer, slot->GetSeg().A, slot->GetSeg().B, slot->GetWidth() + aClearance * 2, aError,
+                            aErrorLoc );
 
     return true;
 }
@@ -3095,8 +3048,8 @@ double PAD::GetCoverageArea( int aTextMargin [[maybe_unused]] ) const
 }
 
 
-void PAD::TransformShapeToPolygon( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aLayer, int aClearance,
-                                   int aMaxError, ERROR_LOC aErrorLoc, bool ignoreLineWidth [[maybe_unused]] ) const
+void PAD::TransformShapeToPolygon( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aLayer, int aClearance, int aMaxError,
+                                   ERROR_LOC aErrorLoc, bool ignoreLineWidth [[maybe_unused]] ) const
 {
     wxASSERT_MSG( aLayer != UNDEFINED_LAYER,
                   wxT( "UNDEFINED_LAYER is no longer allowed for PAD::TransformShapeToPolygon" ) );
@@ -3129,9 +3082,8 @@ void PAD::TransformShapeToPolygon( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aLayer,
 
             RotatePoint( delta, GetOrientation() );
 
-            TransformOvalToPolygon( aBuffer, padShapePos - delta, padShapePos + delta,
-                                    ( half_width + aClearance ) * 2, aMaxError, aErrorLoc,
-                                    pad_min_seg_per_circle_count );
+            TransformOvalToPolygon( aBuffer, padShapePos - delta, padShapePos + delta, ( half_width + aClearance ) * 2,
+                                    aMaxError, aErrorLoc, pad_min_seg_per_circle_count );
         }
 
         break;
@@ -3140,8 +3092,8 @@ void PAD::TransformShapeToPolygon( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aLayer,
     case PAD_SHAPE::RECTANGLE:
     {
         const VECTOR2I& trapDelta = m_padStack.TrapezoidDeltaSize( aLayer );
-        int  ddx = shape == PAD_SHAPE::TRAPEZOID ? trapDelta.x / 2 : 0;
-        int  ddy = shape == PAD_SHAPE::TRAPEZOID ? trapDelta.y / 2 : 0;
+        int             ddx = shape == PAD_SHAPE::TRAPEZOID ? trapDelta.x / 2 : 0;
+        int             ddy = shape == PAD_SHAPE::TRAPEZOID ? trapDelta.y / 2 : 0;
 
         SHAPE_POLY_SET outline;
         TransformTrapezoidToPolygon( outline, padShapePos, padSize, GetOrientation(), ddx, ddy, aClearance, aMaxError,
@@ -3208,146 +3160,143 @@ std::vector<PCB_SHAPE*> PAD::Recombine( bool aIsDryRun, int maxError )
     for( BOARD_ITEM* item : footprint->GraphicalItems() )
         item->ClearFlags( SKIP_STRUCT );
 
-    auto findNext =
-            [&]( PCB_LAYER_ID aLayer ) -> PCB_SHAPE*
+    auto findNext = [&]( PCB_LAYER_ID aLayer ) -> PCB_SHAPE*
+    {
+        SHAPE_POLY_SET padPoly;
+        TransformShapeToPolygon( padPoly, aLayer, 0, maxError, ERROR_INSIDE );
+
+        for( BOARD_ITEM* item : footprint->GraphicalItems() )
+        {
+            PCB_SHAPE* shape = dynamic_cast<PCB_SHAPE*>( item );
+
+            if( !shape || ( shape->GetFlags() & SKIP_STRUCT ) )
+                continue;
+
+            if( shape->GetLayer() != aLayer )
+                continue;
+
+            if( shape->IsProxyItem() ) // Pad number (and net name) box
+                return shape;
+
+            SHAPE_POLY_SET drawPoly;
+            shape->TransformShapeToPolygon( drawPoly, aLayer, 0, maxError, ERROR_INSIDE );
+            drawPoly.BooleanIntersection( padPoly );
+
+            if( !drawPoly.IsEmpty() )
+                return shape;
+        }
+
+        return nullptr;
+    };
+
+    auto findMatching = [&]( PCB_SHAPE* aShape ) -> std::vector<PCB_SHAPE*>
+    {
+        std::vector<PCB_SHAPE*> matching;
+
+        for( BOARD_ITEM* item : footprint->GraphicalItems() )
+        {
+            PCB_SHAPE* other = dynamic_cast<PCB_SHAPE*>( item );
+
+            if( !other || ( other->GetFlags() & SKIP_STRUCT ) )
+                continue;
+
+            if( Padstack().Mode() == PADSTACK::MODE::NORMAL )
             {
-                SHAPE_POLY_SET padPoly;
-                TransformShapeToPolygon( padPoly, aLayer, 0, maxError, ERROR_INSIDE );
-
-                for( BOARD_ITEM* item : footprint->GraphicalItems() )
-                {
-                    PCB_SHAPE* shape = dynamic_cast<PCB_SHAPE*>( item );
-
-                    if( !shape || ( shape->GetFlags() & SKIP_STRUCT ) )
-                        continue;
-
-                    if( shape->GetLayer() != aLayer )
-                        continue;
-
-                    if( shape->IsProxyItem() )    // Pad number (and net name) box
-                        return shape;
-
-                    SHAPE_POLY_SET drawPoly;
-                    shape->TransformShapeToPolygon( drawPoly, aLayer, 0, maxError, ERROR_INSIDE );
-                    drawPoly.BooleanIntersection( padPoly );
-
-                    if( !drawPoly.IsEmpty() )
-                        return shape;
-                }
-
-                return nullptr;
-            };
-
-    auto findMatching =
-            [&]( PCB_SHAPE* aShape ) -> std::vector<PCB_SHAPE*>
+                // A single layer (F_Cu) in NORMAL mode represents _all_ copper layers
+                if( !IsCopperLayer( other->GetLayer() ) )
+                    continue;
+            }
+            else
             {
-                std::vector<PCB_SHAPE*> matching;
+                if( aShape->GetLayer() != other->GetLayer() )
+                    continue;
+            }
 
-                for( BOARD_ITEM* item : footprint->GraphicalItems() )
-                {
-                    PCB_SHAPE* other = dynamic_cast<PCB_SHAPE*>( item );
+            if( aShape->Compare( other ) == 0 )
+                matching.push_back( other );
+        }
 
-                    if( !other || ( other->GetFlags() & SKIP_STRUCT ) )
-                        continue;
-
-                    if( Padstack().Mode() == PADSTACK::MODE::NORMAL )
-                    {
-                        // A single layer (F_Cu) in NORMAL mode represents _all_ copper layers
-                        if( !IsCopperLayer( other->GetLayer() ) )
-                            continue;
-                    }
-                    else
-                    {
-                        if( aShape->GetLayer() != other->GetLayer() )
-                            continue;
-                    }
-
-                    if( aShape->Compare( other ) == 0 )
-                        matching.push_back( other );
-                }
-
-                return matching;
-            };
+        return matching;
+    };
 
     std::vector<PCB_SHAPE*> mergedShapes;
 
-    auto recombine =
-            [&]( PCB_LAYER_ID sourceBoardLayer, PCB_LAYER_ID padstackStorageLayer )
+    auto recombine = [&]( PCB_LAYER_ID sourceBoardLayer, PCB_LAYER_ID padstackStorageLayer )
+    {
+        PAD_SHAPE origShape = GetShape( sourceBoardLayer );
+
+        // If there are intersecting items to combine, we need to first make sure the pad is a
+        // custom-shape pad.
+        if( !aIsDryRun && findNext( sourceBoardLayer ) && origShape != PAD_SHAPE::CUSTOM )
+        {
+            if( origShape == PAD_SHAPE::CIRCLE || origShape == PAD_SHAPE::RECTANGLE )
             {
-                PAD_SHAPE origShape = GetShape( sourceBoardLayer );
+                // Use the existing pad as an anchor
+                SetAnchorPadShape( padstackStorageLayer, origShape );
+                SetShape( padstackStorageLayer, PAD_SHAPE::CUSTOM );
+            }
+            else
+            {
+                // Create a new circular anchor and convert existing pad to a polygon primitive
+                SHAPE_POLY_SET existingOutline;
+                TransformShapeToPolygon( existingOutline, padstackStorageLayer, 0, maxError, ERROR_INSIDE );
 
-                // If there are intersecting items to combine, we need to first make sure the pad is a
-                // custom-shape pad.
-                if( !aIsDryRun && findNext( sourceBoardLayer ) && origShape != PAD_SHAPE::CUSTOM )
-                {
-                    if( origShape == PAD_SHAPE::CIRCLE || origShape == PAD_SHAPE::RECTANGLE )
-                    {
-                        // Use the existing pad as an anchor
-                        SetAnchorPadShape( padstackStorageLayer, origShape );
-                        SetShape( padstackStorageLayer, PAD_SHAPE::CUSTOM );
-                    }
-                    else
-                    {
-                        // Create a new circular anchor and convert existing pad to a polygon primitive
-                        SHAPE_POLY_SET existingOutline;
-                        TransformShapeToPolygon( existingOutline, padstackStorageLayer, 0, maxError, ERROR_INSIDE );
+                VECTOR2I      origin( ShapePos( padstackStorageLayer ) );
+                VECTOR2I      nearestPoint, dummyPoint;
+                SHAPE_SEGMENT originSeg( origin, origin );
+                existingOutline.NearestPoints( &originSeg, nearestPoint, dummyPoint );
+                int radius = ( nearestPoint - origin ).EuclideanNorm();
 
-                        VECTOR2I      origin( ShapePos( padstackStorageLayer ) );
-                        VECTOR2I      nearestPoint, dummyPoint;
-                        SHAPE_SEGMENT originSeg( origin, origin );
-                        existingOutline.NearestPoints( &originSeg, nearestPoint, dummyPoint );
-                        int           radius = ( nearestPoint - origin ).EuclideanNorm();
+                SetAnchorPadShape( padstackStorageLayer, PAD_SHAPE::CIRCLE );
+                SetSize( padstackStorageLayer, VECTOR2I( radius * 2, radius * 2 ) );
+                SetShape( padstackStorageLayer, PAD_SHAPE::CUSTOM );
 
-                        SetAnchorPadShape( padstackStorageLayer, PAD_SHAPE::CIRCLE );
-                        SetSize( padstackStorageLayer, VECTOR2I( radius * 2, radius * 2 ) );
-                        SetShape( padstackStorageLayer, PAD_SHAPE::CUSTOM );
+                PCB_SHAPE* shape = new PCB_SHAPE( nullptr, SHAPE_T::POLY );
+                shape->SetFilled( true );
+                shape->SetStroke( STROKE_PARAMS( 0, LINE_STYLE::SOLID ) );
+                shape->SetPolyShape( existingOutline );
+                shape->Move( -ShapePos( padstackStorageLayer ) );
+                shape->Rotate( VECTOR2I( 0, 0 ), -GetOrientation() );
+                AddPrimitive( padstackStorageLayer, shape );
+            }
+        }
 
-                        PCB_SHAPE* shape = new PCB_SHAPE( nullptr, SHAPE_T::POLY );
-                        shape->SetFilled( true );
-                        shape->SetStroke( STROKE_PARAMS( 0, LINE_STYLE::SOLID ) );
-                        shape->SetPolyShape( existingOutline );
-                        shape->Move( - ShapePos( padstackStorageLayer ) );
-                        shape->Rotate( VECTOR2I( 0, 0 ), - GetOrientation() );
-                        AddPrimitive( padstackStorageLayer, shape );
-                    }
-                }
+        while( PCB_SHAPE* fpShape = findNext( sourceBoardLayer ) )
+        {
+            fpShape->SetFlags( SKIP_STRUCT );
 
-                while( PCB_SHAPE* fpShape = findNext( sourceBoardLayer ) )
-                {
-                    fpShape->SetFlags( SKIP_STRUCT );
+            mergedShapes.push_back( fpShape );
 
-                    mergedShapes.push_back( fpShape );
+            if( !aIsDryRun )
+            {
+                // If the editor was inside a group when the pad was exploded, the added exploded shapes
+                // will be part of the group.  Remove them here before duplicating; we don't want the
+                // primitives to wind up in a group.
+                if( EDA_GROUP* group = fpShape->GetParentGroup(); group )
+                    group->RemoveItem( fpShape );
 
-                    if( !aIsDryRun )
-                    {
-                        // If the editor was inside a group when the pad was exploded, the added exploded shapes
-                        // will be part of the group.  Remove them here before duplicating; we don't want the
-                        // primitives to wind up in a group.
-                        if( EDA_GROUP* group = fpShape->GetParentGroup(); group )
-                            group->RemoveItem( fpShape );
+                PCB_SHAPE* primitive = static_cast<PCB_SHAPE*>( fpShape->Duplicate( IGNORE_PARENT_GROUP ) );
 
-                        PCB_SHAPE* primitive = static_cast<PCB_SHAPE*>( fpShape->Duplicate( IGNORE_PARENT_GROUP ) );
+                primitive->SetParent( nullptr );
 
-                        primitive->SetParent( nullptr );
+                // Convert any hatched fills to solid
+                if( primitive->IsAnyFill() )
+                    primitive->SetFillMode( FILL_T::FILLED_SHAPE );
 
-                        // Convert any hatched fills to solid
-                        if( primitive->IsAnyFill() )
-                            primitive->SetFillMode( FILL_T::FILLED_SHAPE );
+                primitive->Move( -ShapePos( padstackStorageLayer ) );
+                primitive->Rotate( VECTOR2I( 0, 0 ), -GetOrientation() );
 
-                        primitive->Move( - ShapePos( padstackStorageLayer ) );
-                        primitive->Rotate( VECTOR2I( 0, 0 ), - GetOrientation() );
+                AddPrimitive( padstackStorageLayer, primitive );
+            }
 
-                        AddPrimitive( padstackStorageLayer, primitive );
-                    }
-
-                    // See if there are other shapes that match and mark them for delete.
-                    for( PCB_SHAPE* other : findMatching( fpShape ) )
-                    {
-                        other->SetFlags( SKIP_STRUCT );
-                        mergedShapes.push_back( other );
-                    }
-                }
-            };
+            // See if there are other shapes that match and mark them for delete.
+            for( PCB_SHAPE* other : findMatching( fpShape ) )
+            {
+                other->SetFlags( SKIP_STRUCT );
+                mergedShapes.push_back( other );
+            }
+        }
+    };
 
     if( Padstack().Mode() == PADSTACK::MODE::NORMAL )
     {
@@ -3428,8 +3377,7 @@ double PAD::Similarity( const BOARD_ITEM& aOther ) const
 }
 
 
-void PAD::AddPrimitivePoly( PCB_LAYER_ID aLayer, const SHAPE_POLY_SET& aPoly, int aThickness,
-                            bool aFilled )
+void PAD::AddPrimitivePoly( PCB_LAYER_ID aLayer, const SHAPE_POLY_SET& aPoly, int aThickness, bool aFilled )
 {
     // If aPoly has holes, convert it to a polygon with no holes.
     SHAPE_POLY_SET poly_no_hole;
@@ -3443,7 +3391,7 @@ void PAD::AddPrimitivePoly( PCB_LAYER_ID aLayer, const SHAPE_POLY_SET& aPoly, in
     for( int ii = 0; ii < poly_no_hole.OutlineCount(); ++ii )
     {
         SHAPE_POLY_SET poly_outline( poly_no_hole.COutline( ii ) );
-        PCB_SHAPE* item = new PCB_SHAPE();
+        PCB_SHAPE*     item = new PCB_SHAPE();
         item->SetShape( SHAPE_T::POLY );
         item->SetFilled( aFilled );
         item->SetPolyShape( poly_outline );
@@ -3455,8 +3403,7 @@ void PAD::AddPrimitivePoly( PCB_LAYER_ID aLayer, const SHAPE_POLY_SET& aPoly, in
 }
 
 
-void PAD::AddPrimitivePoly( PCB_LAYER_ID aLayer, const std::vector<VECTOR2I>& aPoly, int aThickness,
-                            bool aFilled )
+void PAD::AddPrimitivePoly( PCB_LAYER_ID aLayer, const std::vector<VECTOR2I>& aPoly, int aThickness, bool aFilled )
 {
     PCB_SHAPE* item = new PCB_SHAPE( nullptr, SHAPE_T::POLY );
     item->SetFilled( aFilled );
@@ -3532,15 +3479,14 @@ void PAD::DeletePrimitivesList( PCB_LAYER_ID aLayer )
     }
     else
     {
-        m_padStack.ClearPrimitives( aLayer);
+        m_padStack.ClearPrimitives( aLayer );
     }
 
     SetDirty();
 }
 
 
-void PAD::MergePrimitivesAsPolygon( PCB_LAYER_ID aLayer, SHAPE_POLY_SET* aMergedPolygon,
-                                    ERROR_LOC aErrorLoc ) const
+void PAD::MergePrimitivesAsPolygon( PCB_LAYER_ID aLayer, SHAPE_POLY_SET* aMergedPolygon, ERROR_LOC aErrorLoc ) const
 {
     aMergedPolygon->RemoveAllContours();
 
@@ -3587,37 +3533,37 @@ static struct PAD_DESC
     PAD_DESC()
     {
         ENUM_MAP<PAD_ATTRIB>::Instance()
-                .Map( PAD_ATTRIB::PTH,             _HKI( "Through-hole" ) )
-                .Map( PAD_ATTRIB::SMD,             _HKI( "SMD" ) )
-                .Map( PAD_ATTRIB::CONN,            _HKI( "Edge connector" ) )
-                .Map( PAD_ATTRIB::NPTH,            _HKI( "NPTH, mechanical" ) )
-                .Map( PAD_ATTRIB::NON_COMPONENT,   _HKI( "Non-component" ) );
+                .Map( PAD_ATTRIB::PTH, _HKI( "Through-hole" ) )
+                .Map( PAD_ATTRIB::SMD, _HKI( "SMD" ) )
+                .Map( PAD_ATTRIB::CONN, _HKI( "Edge connector" ) )
+                .Map( PAD_ATTRIB::NPTH, _HKI( "NPTH, mechanical" ) )
+                .Map( PAD_ATTRIB::NON_COMPONENT, _HKI( "Non-component" ) );
 
         ENUM_MAP<PAD_SHAPE>::Instance()
-                .Map( PAD_SHAPE::CIRCLE,           _HKI( "Circle" ) )
-                .Map( PAD_SHAPE::RECTANGLE,        _HKI( "Rectangle" ) )
-                .Map( PAD_SHAPE::OVAL,             _HKI( "Oval" ) )
-                .Map( PAD_SHAPE::TRAPEZOID,        _HKI( "Trapezoid" ) )
-                .Map( PAD_SHAPE::ROUNDRECT,        _HKI( "Rounded rectangle" ) )
-                .Map( PAD_SHAPE::CHAMFERED_RECT,   _HKI( "Chamfered rectangle" ) )
-                .Map( PAD_SHAPE::CUSTOM,           _HKI( "Custom" ) );
+                .Map( PAD_SHAPE::CIRCLE, _HKI( "Circle" ) )
+                .Map( PAD_SHAPE::RECTANGLE, _HKI( "Rectangle" ) )
+                .Map( PAD_SHAPE::OVAL, _HKI( "Oval" ) )
+                .Map( PAD_SHAPE::TRAPEZOID, _HKI( "Trapezoid" ) )
+                .Map( PAD_SHAPE::ROUNDRECT, _HKI( "Rounded rectangle" ) )
+                .Map( PAD_SHAPE::CHAMFERED_RECT, _HKI( "Chamfered rectangle" ) )
+                .Map( PAD_SHAPE::CUSTOM, _HKI( "Custom" ) );
 
         ENUM_MAP<PAD_PROP>::Instance()
-                .Map( PAD_PROP::NONE,              _HKI( "None" ) )
-                .Map( PAD_PROP::BGA,               _HKI( "BGA pad" ) )
-                .Map( PAD_PROP::FIDUCIAL_GLBL,     _HKI( "Fiducial, global to board" ) )
-                .Map( PAD_PROP::FIDUCIAL_LOCAL,    _HKI( "Fiducial, local to footprint" ) )
-                .Map( PAD_PROP::TESTPOINT,         _HKI( "Test point pad" ) )
-                .Map( PAD_PROP::HEATSINK,          _HKI( "Heatsink pad" ) )
-                .Map( PAD_PROP::CASTELLATED,       _HKI( "Castellated pad" ) )
-                .Map( PAD_PROP::MECHANICAL,        _HKI( "Mechanical pad" ) )
-                .Map( PAD_PROP::PRESSFIT,          _HKI( "Press-fit pad" ) );
+                .Map( PAD_PROP::NONE, _HKI( "None" ) )
+                .Map( PAD_PROP::BGA, _HKI( "BGA pad" ) )
+                .Map( PAD_PROP::FIDUCIAL_GLBL, _HKI( "Fiducial, global to board" ) )
+                .Map( PAD_PROP::FIDUCIAL_LOCAL, _HKI( "Fiducial, local to footprint" ) )
+                .Map( PAD_PROP::TESTPOINT, _HKI( "Test point pad" ) )
+                .Map( PAD_PROP::HEATSINK, _HKI( "Heatsink pad" ) )
+                .Map( PAD_PROP::CASTELLATED, _HKI( "Castellated pad" ) )
+                .Map( PAD_PROP::MECHANICAL, _HKI( "Mechanical pad" ) )
+                .Map( PAD_PROP::PRESSFIT, _HKI( "Press-fit pad" ) );
 
         ENUM_MAP<PAD_DRILL_SHAPE>::Instance()
-                .Map( PAD_DRILL_SHAPE::UNDEFINED,  _HKI( "Undefined" ) )
-                .Map( PAD_DRILL_SHAPE::CIRCLE,     _HKI( "Round" ) )
-                .Map( PAD_DRILL_SHAPE::OBLONG,     _HKI( "Oblong" ) )
-                .Map( PAD_DRILL_SHAPE::RECTANGLE,  _HKI( "Rectangular" ) );
+                .Map( PAD_DRILL_SHAPE::UNDEFINED, _HKI( "Undefined" ) )
+                .Map( PAD_DRILL_SHAPE::CIRCLE, _HKI( "Round" ) )
+                .Map( PAD_DRILL_SHAPE::OBLONG, _HKI( "Oblong" ) )
+                .Map( PAD_DRILL_SHAPE::RECTANGLE, _HKI( "Rectangular" ) );
 
         ENUM_MAP<PAD_SIM_ELECTRICAL_TYPE>::Instance()
                 .Map( PAD_SIM_ELECTRICAL_TYPE::NONE, _HKI( "None" ) )
@@ -3626,15 +3572,14 @@ static struct PAD_DESC
 
         // Ensure post-machining mode enum choices are defined before properties use them
         {
-            ENUM_MAP<PAD_DRILL_POST_MACHINING_MODE>& pmMap =
-                    ENUM_MAP<PAD_DRILL_POST_MACHINING_MODE>::Instance();
+            ENUM_MAP<PAD_DRILL_POST_MACHINING_MODE>& pmMap = ENUM_MAP<PAD_DRILL_POST_MACHINING_MODE>::Instance();
 
             if( pmMap.Choices().GetCount() == 0 )
             {
                 pmMap.Undefined( PAD_DRILL_POST_MACHINING_MODE::UNKNOWN )
-                    .Map( PAD_DRILL_POST_MACHINING_MODE::NOT_POST_MACHINED, _HKI( "Not post-machined" ) )
-                    .Map( PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE,       _HKI( "Counterbore" ) )
-                    .Map( PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK,       _HKI( "Countersink" ) );
+                        .Map( PAD_DRILL_POST_MACHINING_MODE::NOT_POST_MACHINED, _HKI( "Not post-machined" ) )
+                        .Map( PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE, _HKI( "Counterbore" ) )
+                        .Map( PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK, _HKI( "Countersink" ) );
             }
         }
 
@@ -3645,10 +3590,10 @@ static struct PAD_DESC
             if( bdMap.Choices().GetCount() == 0 )
             {
                 bdMap.Undefined( BACKDRILL_MODE::NO_BACKDRILL )
-                    .Map( BACKDRILL_MODE::NO_BACKDRILL,     _HKI( "No backdrill" ) )
-                    .Map( BACKDRILL_MODE::BACKDRILL_BOTTOM, _HKI( "Backdrill bottom" ) )
-                    .Map( BACKDRILL_MODE::BACKDRILL_TOP,    _HKI( "Backdrill top" ) )
-                    .Map( BACKDRILL_MODE::BACKDRILL_BOTH,   _HKI( "Backdrill both" ) );
+                        .Map( BACKDRILL_MODE::NO_BACKDRILL, _HKI( "No backdrill" ) )
+                        .Map( BACKDRILL_MODE::BACKDRILL_BOTTOM, _HKI( "Backdrill bottom" ) )
+                        .Map( BACKDRILL_MODE::BACKDRILL_TOP, _HKI( "Backdrill top" ) )
+                        .Map( BACKDRILL_MODE::BACKDRILL_BOTH, _HKI( "Backdrill both" ) );
             }
         }
 
@@ -3657,18 +3602,18 @@ static struct PAD_DESC
         if( zcMap.Choices().GetCount() == 0 )
         {
             zcMap.Undefined( ZONE_CONNECTION::INHERITED );
-            zcMap.Map( ZONE_CONNECTION::INHERITED,   _HKI( "Inherited" ) )
-                 .Map( ZONE_CONNECTION::NONE,        _HKI( "None" ) )
-                 .Map( ZONE_CONNECTION::THERMAL,     _HKI( "Thermal reliefs" ) )
-                 .Map( ZONE_CONNECTION::FULL,        _HKI( "Solid" ) )
-                 .Map( ZONE_CONNECTION::THT_THERMAL, _HKI( "Thermal reliefs for PTH" ) );
+            zcMap.Map( ZONE_CONNECTION::INHERITED, _HKI( "Inherited" ) )
+                    .Map( ZONE_CONNECTION::NONE, _HKI( "None" ) )
+                    .Map( ZONE_CONNECTION::THERMAL, _HKI( "Thermal reliefs" ) )
+                    .Map( ZONE_CONNECTION::FULL, _HKI( "Solid" ) )
+                    .Map( ZONE_CONNECTION::THT_THERMAL, _HKI( "Thermal reliefs for PTH" ) );
         }
 
         ENUM_MAP<UNCONNECTED_LAYER_MODE>::Instance()
-                .Map( UNCONNECTED_LAYER_MODE::KEEP_ALL,                    _HKI( "All copper layers" ) )
-                .Map( UNCONNECTED_LAYER_MODE::REMOVE_ALL,                  _HKI( "Connected layers only" ) )
+                .Map( UNCONNECTED_LAYER_MODE::KEEP_ALL, _HKI( "All copper layers" ) )
+                .Map( UNCONNECTED_LAYER_MODE::REMOVE_ALL, _HKI( "Connected layers only" ) )
                 .Map( UNCONNECTED_LAYER_MODE::REMOVE_EXCEPT_START_AND_END, _HKI( "Front, back and connected layers" ) )
-                .Map( UNCONNECTED_LAYER_MODE::START_END_ONLY,              _HKI( "Start and end layers only" ) );
+                .Map( UNCONNECTED_LAYER_MODE::START_END_ONLY, _HKI( "Start and end layers only" ) );
 
         PROPERTY_MANAGER& propMgr = PROPERTY_MANAGER::Instance();
         REGISTER_TYPE( PAD );
@@ -3680,38 +3625,34 @@ static struct PAD_DESC
         propMgr.Mask( TYPE_HASH( PAD ), TYPE_HASH( BOARD_CONNECTED_ITEM ), _HKI( "Layer" ) );
         propMgr.Mask( TYPE_HASH( PAD ), TYPE_HASH( BOARD_ITEM ), _HKI( "Locked" ) );
 
-        propMgr.AddProperty( new PROPERTY<PAD, double>( _HKI( "Orientation" ),
-                    &PAD::SetOrientationDegrees, &PAD::GetOrientationDegrees, PROPERTY_DISPLAY::PT_DEGREE ) );
+        propMgr.AddProperty( new PROPERTY<PAD, double>( _HKI( "Orientation" ), &PAD::SetOrientationDegrees,
+                                                        &PAD::GetOrientationDegrees, PROPERTY_DISPLAY::PT_DEGREE ) );
 
-        auto isCopperPad =
-                []( INSPECTABLE* aItem ) -> bool
-                {
-                    if( PAD* pad = dynamic_cast<PAD*>( aItem ) )
-                        return pad->GetAttribute() != PAD_ATTRIB::NPTH;
+        auto isCopperPad = []( INSPECTABLE* aItem ) -> bool
+        {
+            if( PAD* pad = dynamic_cast<PAD*>( aItem ) )
+                return pad->GetAttribute() != PAD_ATTRIB::NPTH;
 
-                    return false;
-                };
+            return false;
+        };
 
-        auto padCanHaveHole =
-                []( INSPECTABLE* aItem ) -> bool
-                {
-                    if( PAD* pad = dynamic_cast<PAD*>( aItem ) )
-                        return pad->GetAttribute() == PAD_ATTRIB::PTH || pad->GetAttribute() == PAD_ATTRIB::NPTH;
+        auto padCanHaveHole = []( INSPECTABLE* aItem ) -> bool
+        {
+            if( PAD* pad = dynamic_cast<PAD*>( aItem ) )
+                return pad->GetAttribute() == PAD_ATTRIB::PTH || pad->GetAttribute() == PAD_ATTRIB::NPTH;
 
-                    return false;
-                };
+            return false;
+        };
 
-        auto hasNormalPadstack =
-                []( INSPECTABLE* aItem ) -> bool
-                {
-                    if( PAD* pad = dynamic_cast<PAD*>( aItem ) )
-                        return pad->Padstack().Mode() == PADSTACK::MODE::NORMAL;
+        auto hasNormalPadstack = []( INSPECTABLE* aItem ) -> bool
+        {
+            if( PAD* pad = dynamic_cast<PAD*>( aItem ) )
+                return pad->Padstack().Mode() == PADSTACK::MODE::NORMAL;
 
-                    return true;
-                };
+            return true;
+        };
 
-        propMgr.OverrideAvailability( TYPE_HASH( PAD ), TYPE_HASH( BOARD_CONNECTED_ITEM ), _HKI( "Net" ),
-                                      isCopperPad );
+        propMgr.OverrideAvailability( TYPE_HASH( PAD ), TYPE_HASH( BOARD_CONNECTED_ITEM ), _HKI( "Net" ), isCopperPad );
         propMgr.OverrideAvailability( TYPE_HASH( PAD ), TYPE_HASH( BOARD_CONNECTED_ITEM ), _HKI( "Net Class" ),
                                       isCopperPad );
 
@@ -3719,129 +3660,134 @@ static struct PAD_DESC
         const wxString groupPostMachining = _HKI( "Post-machining Properties" );
         const wxString groupBackdrill = _HKI( "Backdrill Properties" );
 
-        propMgr.AddProperty( new PROPERTY_ENUM<PAD, PAD_ATTRIB>( _HKI( "Pad Type" ),
-                    &PAD::SetAttribute, &PAD::GetAttribute ),
-                    groupPad );
+        propMgr.AddProperty(
+                new PROPERTY_ENUM<PAD, PAD_ATTRIB>( _HKI( "Pad Type" ), &PAD::SetAttribute, &PAD::GetAttribute ),
+                groupPad );
 
-        propMgr.AddProperty( new PROPERTY_ENUM<PAD, PAD_SHAPE>( _HKI( "Pad Shape" ),
-                    &PAD::SetFrontShape, &PAD::GetFrontShape ),
-                    groupPad )
+        propMgr.AddProperty( new PROPERTY_ENUM<PAD, PAD_SHAPE>( _HKI( "Pad Shape" ), &PAD::SetFrontShape,
+                                                                &PAD::GetFrontShape ),
+                             groupPad )
                 .SetAvailableFunc( hasNormalPadstack );
 
-        propMgr.AddProperty( new PROPERTY<PAD, wxString>( _HKI( "Pad Number" ),
-                    &PAD::SetNumber, &PAD::GetNumber ),
-                    groupPad )
+        propMgr.AddProperty( new PROPERTY<PAD, wxString>( _HKI( "Pad Number" ), &PAD::SetNumber, &PAD::GetNumber ),
+                             groupPad )
                 .SetAvailableFunc( isCopperPad );
 
-        propMgr.AddProperty( new PROPERTY<PAD, wxString>( _HKI( "Pin Name" ),
-                    &PAD::SetPinFunction, &PAD::GetPinFunction ),
-                    groupPad )
+        propMgr.AddProperty(
+                       new PROPERTY<PAD, wxString>( _HKI( "Pin Name" ), &PAD::SetPinFunction, &PAD::GetPinFunction ),
+                       groupPad )
                 .SetIsHiddenFromLibraryEditors();
 
-        propMgr.AddProperty( new PROPERTY<PAD, wxString>( _HKI( "Pin Type" ),
-                    &PAD::SetPinType, &PAD::GetPinType ),
-                    groupPad )
+        propMgr.AddProperty( new PROPERTY<PAD, wxString>( _HKI( "Pin Type" ), &PAD::SetPinType, &PAD::GetPinType ),
+                             groupPad )
                 .SetIsHiddenFromLibraryEditors()
-                .SetChoicesFunc( []( INSPECTABLE* aItem [[maybe_unused]] )
-                                 {
-                                     wxPGChoices choices;
+                .SetChoicesFunc(
+                        []( INSPECTABLE* aItem [[maybe_unused]] )
+                        {
+                            wxPGChoices choices;
 
-                                     for( int ii = 0; ii < ELECTRICAL_PINTYPES_TOTAL; ii++ )
-                                         choices.Add( GetCanonicalElectricalTypeName( (ELECTRICAL_PINTYPE) ii ) );
+                            for( int ii = 0; ii < ELECTRICAL_PINTYPES_TOTAL; ii++ )
+                                choices.Add( GetCanonicalElectricalTypeName( (ELECTRICAL_PINTYPE) ii ) );
 
-                                     return choices;
-                                 } );
+                            return choices;
+                        } );
 
         propMgr.AddProperty( new PROPERTY_ENUM<PAD, PAD_SIM_ELECTRICAL_TYPE>( _HKI( "Simulation Electrical Type" ),
-                    &PAD::SetSimElectricalType, &PAD::GetSimElectricalType ),
-                    groupPad );
+                                                                              &PAD::SetSimElectricalType,
+                                                                              &PAD::GetSimElectricalType ),
+                             groupPad );
 
-        propMgr.AddProperty( new PROPERTY<PAD, int>( _HKI( "Size X" ),
-                    &PAD::SetSizeXProp, &PAD::GetSizeXProp, PROPERTY_DISPLAY::PT_SIZE ),
-                    groupPad )
+        propMgr.AddProperty( new PROPERTY<PAD, int>( _HKI( "Size X" ), &PAD::SetSizeXProp, &PAD::GetSizeXProp,
+                                                     PROPERTY_DISPLAY::PT_SIZE ),
+                             groupPad )
                 .SetAvailableFunc( hasNormalPadstack );
-        propMgr.AddProperty( new PROPERTY<PAD, int>( _HKI( "Size Y" ),
-                    &PAD::SetSizeYProp, &PAD::GetSizeYProp, PROPERTY_DISPLAY::PT_SIZE ),
-                    groupPad )
-                .SetAvailableFunc( []( INSPECTABLE* aItem ) -> bool
-                                   {
-                                       if( PAD* pad = dynamic_cast<PAD*>( aItem ) )
-                                       {
-                                           // Custom padstacks can't have size modified through panel
-                                           if( pad->Padstack().Mode() != PADSTACK::MODE::NORMAL )
-                                               return false;
+        propMgr.AddProperty( new PROPERTY<PAD, int>( _HKI( "Size Y" ), &PAD::SetSizeYProp, &PAD::GetSizeYProp,
+                                                     PROPERTY_DISPLAY::PT_SIZE ),
+                             groupPad )
+                .SetAvailableFunc(
+                        []( INSPECTABLE* aItem ) -> bool
+                        {
+                            if( PAD* pad = dynamic_cast<PAD*>( aItem ) )
+                            {
+                                // Custom padstacks can't have size modified through panel
+                                if( pad->Padstack().Mode() != PADSTACK::MODE::NORMAL )
+                                    return false;
 
-                                           // Circle pads have no usable y-size
-                                           return pad->GetShape( PADSTACK::ALL_LAYERS ) != PAD_SHAPE::CIRCLE;
-                                       }
+                                // Circle pads have no usable y-size
+                                return pad->GetShape( PADSTACK::ALL_LAYERS ) != PAD_SHAPE::CIRCLE;
+                            }
 
-                                       return true;
-                                   } );
+                            return true;
+                        } );
 
-        const auto hasRoundRadius =
-                []( INSPECTABLE* aItem ) -> bool
-                {
-                    if( PAD* pad = dynamic_cast<PAD*>( aItem ) )
-                    {
-                        // Custom padstacks can't have this property modified through panel
-                        if( pad->Padstack().Mode() != PADSTACK::MODE::NORMAL )
-                            return false;
-
-                        return PAD_UTILS::PadHasMeaningfulRoundingRadius( *pad, F_Cu );
-                    }
-
+        const auto hasRoundRadius = []( INSPECTABLE* aItem ) -> bool
+        {
+            if( PAD* pad = dynamic_cast<PAD*>( aItem ) )
+            {
+                // Custom padstacks can't have this property modified through panel
+                if( pad->Padstack().Mode() != PADSTACK::MODE::NORMAL )
                     return false;
-                };
+
+                return PAD_UTILS::PadHasMeaningfulRoundingRadius( *pad, F_Cu );
+            }
+
+            return false;
+        };
 
         propMgr.AddProperty( new PROPERTY<PAD, double>( _HKI( "Corner Radius Ratio" ),
-                    &PAD::SetFrontRoundRectRadiusRatio, &PAD::GetFrontRoundRectRadiusRatio ),
-                    groupPad )
+                                                        &PAD::SetFrontRoundRectRadiusRatio,
+                                                        &PAD::GetFrontRoundRectRadiusRatio ),
+                             groupPad )
                 .SetAvailableFunc( hasRoundRadius );
 
-        propMgr.AddProperty( new PROPERTY<PAD, int>( _HKI( "Corner Radius Size" ),
-                    &PAD::SetFrontRoundRectRadiusSize, &PAD::GetFrontRoundRectRadiusSize, PROPERTY_DISPLAY::PT_SIZE ),
-                    groupPad )
+        propMgr.AddProperty( new PROPERTY<PAD, int>( _HKI( "Corner Radius Size" ), &PAD::SetFrontRoundRectRadiusSize,
+                                                     &PAD::GetFrontRoundRectRadiusSize, PROPERTY_DISPLAY::PT_SIZE ),
+                             groupPad )
                 .SetAvailableFunc( hasRoundRadius );
 
-        propMgr.AddProperty( new PROPERTY_ENUM<PAD, PAD_DRILL_SHAPE>( _HKI( "Hole Shape" ),
-                    &PAD::SetDrillShape, &PAD::GetDrillShape ), groupPad )
+        propMgr.AddProperty( new PROPERTY_ENUM<PAD, PAD_DRILL_SHAPE>( _HKI( "Hole Shape" ), &PAD::SetDrillShape,
+                                                                      &PAD::GetDrillShape ),
+                             groupPad )
                 .SetWriteableFunc( padCanHaveHole );
 
-        propMgr.AddProperty( new PROPERTY<PAD, int>( _HKI( "Hole Size X" ),
-                    &PAD::SetDrillSizeXProp, &PAD::GetDrillSizeXProp, PROPERTY_DISPLAY::PT_SIZE ),
-                    groupPad )
+        propMgr.AddProperty( new PROPERTY<PAD, int>( _HKI( "Hole Size X" ), &PAD::SetDrillSizeXProp,
+                                                     &PAD::GetDrillSizeXProp, PROPERTY_DISPLAY::PT_SIZE ),
+                             groupPad )
                 .SetWriteableFunc( padCanHaveHole )
                 .SetValidator( PROPERTY_VALIDATORS::PositiveIntValidator );
 
-        propMgr.AddProperty( new PROPERTY<PAD, int>( _HKI( "Hole Size Y" ),
-                    &PAD::SetDrillSizeYProp, &PAD::GetDrillSizeYProp, PROPERTY_DISPLAY::PT_SIZE ),
-                    groupPad )
+        propMgr.AddProperty( new PROPERTY<PAD, int>( _HKI( "Hole Size Y" ), &PAD::SetDrillSizeYProp,
+                                                     &PAD::GetDrillSizeYProp, PROPERTY_DISPLAY::PT_SIZE ),
+                             groupPad )
                 .SetWriteableFunc( padCanHaveHole )
                 .SetValidator( PROPERTY_VALIDATORS::PositiveIntValidator )
-                .SetAvailableFunc( []( INSPECTABLE* aItem ) -> bool
-                                   {
-                                       // Circle holes have no usable y-size
-                                       if( PAD* pad = dynamic_cast<PAD*>( aItem ) )
-                                           return pad->GetDrillShape() != PAD_DRILL_SHAPE::CIRCLE;
+                .SetAvailableFunc(
+                        []( INSPECTABLE* aItem ) -> bool
+                        {
+                            // Circle holes have no usable y-size
+                            if( PAD* pad = dynamic_cast<PAD*>( aItem ) )
+                                return pad->GetDrillShape() != PAD_DRILL_SHAPE::CIRCLE;
 
-                                       return true;
-                                   } );
+                            return true;
+                        } );
 
         propMgr.AddProperty( new PROPERTY_ENUM<PAD, PAD_DRILL_POST_MACHINING_MODE>( _HKI( "Top Post-machining" ),
-                    &PAD::SetFrontPostMachiningMode, &PAD::GetFrontPostMachiningMode ),
-                    groupPostMachining )
+                                                                                    &PAD::SetFrontPostMachiningMode,
+                                                                                    &PAD::GetFrontPostMachiningMode ),
+                             groupPostMachining )
                 .SetWriteableFunc( padCanHaveHole )
-                .SetAvailableFunc( []( INSPECTABLE* aItem )
-                                   {
-                                       if( PAD* pad = dynamic_cast<PAD*>( aItem ) )
-                                           return pad->GetDrillShape() == PAD_DRILL_SHAPE::CIRCLE;
+                .SetAvailableFunc(
+                        []( INSPECTABLE* aItem )
+                        {
+                            if( PAD* pad = dynamic_cast<PAD*>( aItem ) )
+                                return pad->GetDrillShape() == PAD_DRILL_SHAPE::CIRCLE;
 
-                                       return false;
-                                   } );
+                            return false;
+                        } );
 
-        propMgr.AddProperty( new PROPERTY<PAD, int>( _HKI( "Top Post-machining Size" ),
-                    &PAD::SetFrontPostMachiningSize, &PAD::GetFrontPostMachiningSize, PROPERTY_DISPLAY::PT_SIZE ),
-                    groupPostMachining )
+        propMgr.AddProperty( new PROPERTY<PAD, int>( _HKI( "Top Post-machining Size" ), &PAD::SetFrontPostMachiningSize,
+                                                     &PAD::GetFrontPostMachiningSize, PROPERTY_DISPLAY::PT_SIZE ),
+                             groupPostMachining )
                 .SetWriteableFunc( padCanHaveHole )
                 .SetAvailableFunc(
                         []( INSPECTABLE* aItem )
@@ -3853,16 +3799,16 @@ static struct PAD_DESC
 
                                 std::optional<PAD_DRILL_POST_MACHINING_MODE> mode = pad->GetFrontPostMachining();
                                 return mode.has_value()
-                                        && (   mode.value() == PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE
+                                       && ( mode.value() == PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE
                                             || mode.value() == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK );
                             }
 
                             return false;
                         } );
 
-        propMgr.AddProperty( new PROPERTY<PAD, int>( _HKI( "Top Counterbore Depth" ),
-                    &PAD::SetFrontPostMachiningDepth, &PAD::GetFrontPostMachiningDepth, PROPERTY_DISPLAY::PT_SIZE ),
-                    groupPostMachining )
+        propMgr.AddProperty( new PROPERTY<PAD, int>( _HKI( "Top Counterbore Depth" ), &PAD::SetFrontPostMachiningDepth,
+                                                     &PAD::GetFrontPostMachiningDepth, PROPERTY_DISPLAY::PT_SIZE ),
+                             groupPostMachining )
                 .SetWriteableFunc( padCanHaveHole )
                 .SetAvailableFunc(
                         []( INSPECTABLE* aItem )
@@ -3879,9 +3825,10 @@ static struct PAD_DESC
                             return false;
                         } );
 
-        propMgr.AddProperty( new PROPERTY<PAD, int>( _HKI( "Top Countersink Angle" ),
-                    &PAD::SetFrontPostMachiningAngle, &PAD::GetFrontPostMachiningAngle, PROPERTY_DISPLAY::PT_DECIDEGREE ),
-                    groupPostMachining )
+        propMgr.AddProperty( new PROPERTY<PAD, int>( _HKI( "Top Countersink Angle" ), &PAD::SetFrontPostMachiningAngle,
+                                                     &PAD::GetFrontPostMachiningAngle,
+                                                     PROPERTY_DISPLAY::PT_DECIDEGREE ),
+                             groupPostMachining )
                 .SetWriteableFunc( padCanHaveHole )
                 .SetAvailableFunc(
                         []( INSPECTABLE* aItem )
@@ -3899,20 +3846,23 @@ static struct PAD_DESC
                         } );
 
         propMgr.AddProperty( new PROPERTY_ENUM<PAD, PAD_DRILL_POST_MACHINING_MODE>( _HKI( "Bottom Post-machining" ),
-                    &PAD::SetBackPostMachiningMode, &PAD::GetBackPostMachiningMode ),
-                    groupPostMachining )
+                                                                                    &PAD::SetBackPostMachiningMode,
+                                                                                    &PAD::GetBackPostMachiningMode ),
+                             groupPostMachining )
                 .SetWriteableFunc( padCanHaveHole )
-                .SetAvailableFunc( []( INSPECTABLE* aItem )
-                                   {
-                                       if( PAD* pad = dynamic_cast<PAD*>( aItem ) )
-                                           return pad->GetDrillShape() == PAD_DRILL_SHAPE::CIRCLE;
+                .SetAvailableFunc(
+                        []( INSPECTABLE* aItem )
+                        {
+                            if( PAD* pad = dynamic_cast<PAD*>( aItem ) )
+                                return pad->GetDrillShape() == PAD_DRILL_SHAPE::CIRCLE;
 
-                                       return false;
-                                   } );
+                            return false;
+                        } );
 
         propMgr.AddProperty( new PROPERTY<PAD, int>( _HKI( "Bottom Post-machining Size" ),
-                    &PAD::SetBackPostMachiningSize, &PAD::GetBackPostMachiningSize, PROPERTY_DISPLAY::PT_SIZE ),
-                    groupPostMachining )
+                                                     &PAD::SetBackPostMachiningSize, &PAD::GetBackPostMachiningSize,
+                                                     PROPERTY_DISPLAY::PT_SIZE ),
+                             groupPostMachining )
                 .SetWriteableFunc( padCanHaveHole )
                 .SetAvailableFunc(
                         []( INSPECTABLE* aItem )
@@ -3924,7 +3874,7 @@ static struct PAD_DESC
 
                                 std::optional<PAD_DRILL_POST_MACHINING_MODE> mode = pad->GetBackPostMachining();
                                 return mode.has_value()
-                                        && (   mode.value() == PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE
+                                       && ( mode.value() == PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE
                                             || mode.value() == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK );
                             }
 
@@ -3932,8 +3882,9 @@ static struct PAD_DESC
                         } );
 
         propMgr.AddProperty( new PROPERTY<PAD, int>( _HKI( "Bottom Counterbore Depth" ),
-                    &PAD::SetBackPostMachiningDepth, &PAD::GetBackPostMachiningDepth, PROPERTY_DISPLAY::PT_SIZE ),
-                    groupPostMachining )
+                                                     &PAD::SetBackPostMachiningDepth, &PAD::GetBackPostMachiningDepth,
+                                                     PROPERTY_DISPLAY::PT_SIZE ),
+                             groupPostMachining )
                 .SetWriteableFunc( padCanHaveHole )
                 .SetAvailableFunc(
                         []( INSPECTABLE* aItem )
@@ -3951,8 +3902,9 @@ static struct PAD_DESC
                         } );
 
         propMgr.AddProperty( new PROPERTY<PAD, int>( _HKI( "Bottom Countersink Angle" ),
-                    &PAD::SetBackPostMachiningAngle, &PAD::GetBackPostMachiningAngle, PROPERTY_DISPLAY::PT_DECIDEGREE ),
-                    groupPostMachining )
+                                                     &PAD::SetBackPostMachiningAngle, &PAD::GetBackPostMachiningAngle,
+                                                     PROPERTY_DISPLAY::PT_DECIDEGREE ),
+                             groupPostMachining )
                 .SetWriteableFunc( padCanHaveHole )
                 .SetAvailableFunc(
                         []( INSPECTABLE* aItem )
@@ -3969,13 +3921,14 @@ static struct PAD_DESC
                             return false;
                         } );
 
-        propMgr.AddProperty( new PROPERTY_ENUM<PAD, BACKDRILL_MODE>( _HKI( "Backdrill Mode" ),
-                    &PAD::SetBackdrillMode, &PAD::GetBackdrillMode ),
-                    groupBackdrill );
+        propMgr.AddProperty( new PROPERTY_ENUM<PAD, BACKDRILL_MODE>( _HKI( "Backdrill Mode" ), &PAD::SetBackdrillMode,
+                                                                     &PAD::GetBackdrillMode ),
+                             groupBackdrill );
 
-        propMgr.AddProperty( new PROPERTY<PAD, std::optional<int>>( _HKI( "Bottom Backdrill Size" ),
-                    &PAD::SetBottomBackdrillSize, &PAD::GetBottomBackdrillSize, PROPERTY_DISPLAY::PT_SIZE ),
-                    groupBackdrill )
+        propMgr.AddProperty( new PROPERTY<PAD, std::optional<int>>(
+                                     _HKI( "Bottom Backdrill Size" ), &PAD::SetBottomBackdrillSize,
+                                     &PAD::GetBottomBackdrillSize, PROPERTY_DISPLAY::PT_SIZE ),
+                             groupBackdrill )
                 .SetAvailableFunc(
                         []( INSPECTABLE* aItem ) -> bool
                         {
@@ -3986,15 +3939,16 @@ static struct PAD_DESC
 
                                 BACKDRILL_MODE mode = pad->GetBackdrillMode();
                                 return mode == BACKDRILL_MODE::BACKDRILL_BOTTOM
-                                        || mode == BACKDRILL_MODE::BACKDRILL_BOTH;
+                                       || mode == BACKDRILL_MODE::BACKDRILL_BOTH;
                             }
 
                             return false;
                         } );
 
         propMgr.AddProperty( new PROPERTY_ENUM<PAD, PCB_LAYER_ID>( _HKI( "Bottom Backdrill Must-Cut" ),
-                    &PAD::SetBottomBackdrillLayer, &PAD::GetBottomBackdrillLayer ),
-                    groupBackdrill )
+                                                                   &PAD::SetBottomBackdrillLayer,
+                                                                   &PAD::GetBottomBackdrillLayer ),
+                             groupBackdrill )
                 .SetAvailableFunc(
                         []( INSPECTABLE* aItem ) -> bool
                         {
@@ -4005,15 +3959,16 @@ static struct PAD_DESC
 
                                 BACKDRILL_MODE mode = pad->GetBackdrillMode();
                                 return mode == BACKDRILL_MODE::BACKDRILL_BOTTOM
-                                        || mode == BACKDRILL_MODE::BACKDRILL_BOTH;
+                                       || mode == BACKDRILL_MODE::BACKDRILL_BOTH;
                             }
 
                             return false;
                         } );
 
-        propMgr.AddProperty( new PROPERTY<PAD, std::optional<int>>( _HKI( "Top Backdrill Size" ),
-                    &PAD::SetTopBackdrillSize, &PAD::GetTopBackdrillSize, PROPERTY_DISPLAY::PT_SIZE ),
-                    groupBackdrill )
+        propMgr.AddProperty(
+                       new PROPERTY<PAD, std::optional<int>>( _HKI( "Top Backdrill Size" ), &PAD::SetTopBackdrillSize,
+                                                              &PAD::GetTopBackdrillSize, PROPERTY_DISPLAY::PT_SIZE ),
+                       groupBackdrill )
                 .SetAvailableFunc(
                         []( INSPECTABLE* aItem ) -> bool
                         {
@@ -4030,8 +3985,9 @@ static struct PAD_DESC
                         } );
 
         propMgr.AddProperty( new PROPERTY_ENUM<PAD, PCB_LAYER_ID>( _HKI( "Top Backdrill Must-Cut" ),
-                    &PAD::SetTopBackdrillLayer, &PAD::GetTopBackdrillLayer ),
-                    groupBackdrill )
+                                                                   &PAD::SetTopBackdrillLayer,
+                                                                   &PAD::GetTopBackdrillLayer ),
+                             groupBackdrill )
                 .SetAvailableFunc(
                         []( INSPECTABLE* aItem ) -> bool
                         {
@@ -4048,71 +4004,76 @@ static struct PAD_DESC
                         } );
 
 
-        propMgr.AddProperty( new PROPERTY_ENUM<PAD, PAD_PROP>( _HKI( "Fabrication Property" ),
-                    &PAD::SetProperty, &PAD::GetProperty ),
-                    groupPad );
+        propMgr.AddProperty( new PROPERTY_ENUM<PAD, PAD_PROP>( _HKI( "Fabrication Property" ), &PAD::SetProperty,
+                                                               &PAD::GetProperty ),
+                             groupPad );
 
         propMgr.AddProperty( new PROPERTY_ENUM<PAD, UNCONNECTED_LAYER_MODE>( _HKI( "Copper Layers" ),
-                    &PAD::SetUnconnectedLayerMode, &PAD::GetUnconnectedLayerMode ),
-                    groupPad );
+                                                                             &PAD::SetUnconnectedLayerMode,
+                                                                             &PAD::GetUnconnectedLayerMode ),
+                             groupPad );
 
-        propMgr.AddProperty( new PROPERTY<PAD, int>( _HKI( "Pad To Die Length" ),
-                    &PAD::SetPadToDieLength, &PAD::GetPadToDieLength, PROPERTY_DISPLAY::PT_SIZE ),
-                    groupPad )
+        propMgr.AddProperty( new PROPERTY<PAD, int>( _HKI( "Pad To Die Length" ), &PAD::SetPadToDieLength,
+                                                     &PAD::GetPadToDieLength, PROPERTY_DISPLAY::PT_SIZE ),
+                             groupPad )
                 .SetAvailableFunc( isCopperPad );
 
-        propMgr.AddProperty( new PROPERTY<PAD, int>( _HKI( "Pad To Die Delay" ),
-                    &PAD::SetPadToDieDelay, &PAD::GetPadToDieDelay, PROPERTY_DISPLAY::PT_TIME ),
-                    groupPad )
+        propMgr.AddProperty( new PROPERTY<PAD, int>( _HKI( "Pad To Die Delay" ), &PAD::SetPadToDieDelay,
+                                                     &PAD::GetPadToDieDelay, PROPERTY_DISPLAY::PT_TIME ),
+                             groupPad )
                 .SetAvailableFunc( isCopperPad );
 
         const wxString groupOverrides = _HKI( "Overrides" );
 
         propMgr.AddProperty( new PROPERTY<PAD, std::optional<int>>( _HKI( "Clearance Override" ),
-                    &PAD::SetLocalClearance, &PAD::GetLocalClearance, PROPERTY_DISPLAY::PT_SIZE ),
-                    groupOverrides )
+                                                                    &PAD::SetLocalClearance, &PAD::GetLocalClearance,
+                                                                    PROPERTY_DISPLAY::PT_SIZE ),
+                             groupOverrides )
                 .SetIsCopyable();
 
-        propMgr.AddProperty( new PROPERTY<PAD, std::optional<int>>( _HKI( "Soldermask Margin Override" ),
-                    &PAD::SetLocalSolderMaskMargin, &PAD::GetLocalSolderMaskMargin, PROPERTY_DISPLAY::PT_SIZE ),
-                    groupOverrides )
+        propMgr.AddProperty( new PROPERTY<PAD, std::optional<int>>(
+                                     _HKI( "Soldermask Margin Override" ), &PAD::SetLocalSolderMaskMargin,
+                                     &PAD::GetLocalSolderMaskMargin, PROPERTY_DISPLAY::PT_SIZE ),
+                             groupOverrides )
                 .SetIsCopyable();
 
-        propMgr.AddProperty( new PROPERTY<PAD, std::optional<int>>( _HKI( "Solderpaste Margin Override" ),
-                    &PAD::SetLocalSolderPasteMargin, &PAD::GetLocalSolderPasteMargin, PROPERTY_DISPLAY::PT_SIZE ),
-                    groupOverrides )
+        propMgr.AddProperty( new PROPERTY<PAD, std::optional<int>>(
+                                     _HKI( "Solderpaste Margin Override" ), &PAD::SetLocalSolderPasteMargin,
+                                     &PAD::GetLocalSolderPasteMargin, PROPERTY_DISPLAY::PT_SIZE ),
+                             groupOverrides )
                 .SetIsCopyable();
 
-        propMgr.AddProperty( new PROPERTY<PAD, std::optional<double>>( _HKI( "Solderpaste Margin Ratio Override" ),
-                    &PAD::SetLocalSolderPasteMarginRatio, &PAD::GetLocalSolderPasteMarginRatio,
-                    PROPERTY_DISPLAY::PT_RATIO ),
-                    groupOverrides )
+        propMgr.AddProperty( new PROPERTY<PAD, std::optional<double>>(
+                                     _HKI( "Solderpaste Margin Ratio Override" ), &PAD::SetLocalSolderPasteMarginRatio,
+                                     &PAD::GetLocalSolderPasteMarginRatio, PROPERTY_DISPLAY::PT_RATIO ),
+                             groupOverrides )
                 .SetIsCopyable();
 
         propMgr.AddProperty( new PROPERTY_ENUM<PAD, ZONE_CONNECTION>( _HKI( "Zone Connection Style" ),
-                    &PAD::setZoneConnectionProperty, &PAD::getZoneConnectionProperty ),
-                    groupOverrides )
+                                                                      &PAD::setZoneConnectionProperty,
+                                                                      &PAD::getZoneConnectionProperty ),
+                             groupOverrides )
                 .SetIsCopyable();
 
         constexpr int minZoneWidth = pcbIUScale.mmToIU( ZONE_THICKNESS_MIN_VALUE_MM );
 
-        propMgr.AddProperty( new PROPERTY<PAD, std::optional<int>>( _HKI( "Thermal Relief Spoke Width" ),
-                    &PAD::setLocalThermalSpokeWidthProperty, &PAD::getLocalThermalSpokeWidthProperty,
-                    PROPERTY_DISPLAY::PT_SIZE ),
-                    groupOverrides )
+        propMgr.AddProperty( new PROPERTY<PAD, std::optional<int>>(
+                                     _HKI( "Thermal Relief Spoke Width" ), &PAD::setLocalThermalSpokeWidthProperty,
+                                     &PAD::getLocalThermalSpokeWidthProperty, PROPERTY_DISPLAY::PT_SIZE ),
+                             groupOverrides )
                 .SetValidator( PROPERTY_VALIDATORS::RangeIntValidator<minZoneWidth, INT_MAX> )
                 .SetIsCopyable();
 
-        propMgr.AddProperty( new PROPERTY<PAD, double>( _HKI( "Thermal Relief Spoke Angle" ),
-                    &PAD::setThermalSpokeAngleProperty, &PAD::getThermalSpokeAngleProperty,
-                    PROPERTY_DISPLAY::PT_DEGREE ),
-                    groupOverrides )
+        propMgr.AddProperty( new PROPERTY<PAD, double>(
+                                     _HKI( "Thermal Relief Spoke Angle" ), &PAD::setThermalSpokeAngleProperty,
+                                     &PAD::getThermalSpokeAngleProperty, PROPERTY_DISPLAY::PT_DEGREE ),
+                             groupOverrides )
                 .SetIsCopyable();
 
-        propMgr.AddProperty( new PROPERTY<PAD, std::optional<int>>( _HKI( "Thermal Relief Gap" ),
-                    &PAD::setLocalThermalGapProperty, &PAD::getLocalThermalGapProperty,
-                    PROPERTY_DISPLAY::PT_SIZE ),
-                    groupOverrides )
+        propMgr.AddProperty( new PROPERTY<PAD, std::optional<int>>(
+                                     _HKI( "Thermal Relief Gap" ), &PAD::setLocalThermalGapProperty,
+                                     &PAD::getLocalThermalGapProperty, PROPERTY_DISPLAY::PT_SIZE ),
+                             groupOverrides )
                 .SetValidator( PROPERTY_VALIDATORS::PositiveIntValidator )
                 .SetIsCopyable();
 

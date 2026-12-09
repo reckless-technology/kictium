@@ -19,7 +19,7 @@
 
 #include <preview_items/arc_geom_manager.h>
 
-#include <math/util.h>      // for KiROUND
+#include <math/util.h> // for KiROUND
 #include <geometry/eda_angle.h>
 #include <trigo.h>
 
@@ -40,10 +40,10 @@ bool ARC_GEOM_MANAGER::acceptPoint( const VECTOR2I& aPt )
 
     switch( getStep() )
     {
-    case FIRST_POINT:  return setOrigin( aPt );
+    case FIRST_POINT: return setOrigin( aPt );
     case SECOND_POINT: return setStart( aPt );
-    case THIRD_POINT:  return setEnd( aPt );
-    case COMPLETE:     return false;
+    case THIRD_POINT: return setEnd( aPt );
+    case COMPLETE: return false;
     }
 
     return false;
@@ -83,21 +83,16 @@ bool ARC_GEOM_MANAGER::acceptExactPoint( const VECTOR2I& aPt )
 
     switch( m_mode )
     {
-    case ARC_DRAW_MODE::START_END_MID:
-        solution = KIGEOM::ArcFromStartEndMidDrag( m_pts[0], m_pts[1], aPt );
-        break;
+    case ARC_DRAW_MODE::START_END_MID: solution = KIGEOM::ArcFromStartEndMidDrag( m_pts[0], m_pts[1], aPt ); break;
 
     case ARC_DRAW_MODE::START_END_CENTER:
         solution = KIGEOM::ArcFromStartEndCenterDrag( m_pts[0], m_pts[1], aPt, m_major );
         break;
 
     case ARC_DRAW_MODE::TANGENT:
-    case ARC_DRAW_MODE::START_DIR_END:
-        solution = KIGEOM::ArcFromStartTangentEnd( m_pts[0], m_dir, aPt );
-        break;
+    case ARC_DRAW_MODE::START_DIR_END: solution = KIGEOM::ArcFromStartTangentEnd( m_pts[0], m_dir, aPt ); break;
 
-    case ARC_DRAW_MODE::CENTER_START_END:
-        break;
+    case ARC_DRAW_MODE::CENTER_START_END: break;
     }
 
     if( solution.valid )
@@ -265,8 +260,7 @@ void ARC_GEOM_MANAGER::ToggleClockwise()
 
         break;
 
-    default:
-        break;
+    default: break;
     }
 }
 
@@ -287,7 +281,7 @@ VECTOR2I ARC_GEOM_MANAGER::GetStartRadiusEnd() const
 
     VECTOR2I vec( static_cast<int>( m_radius ), 0 );
     RotatePoint( vec, -m_startAngle );
-    return m_origin +vec;
+    return m_origin + vec;
 }
 
 
@@ -335,9 +329,9 @@ EDA_ANGLE ARC_GEOM_MANAGER::GetSubtended() const
 
 bool ARC_GEOM_MANAGER::setOrigin( const VECTOR2I& aOrigin )
 {
-    m_origin     = aOrigin;
+    m_origin = aOrigin;
     m_startAngle = ANGLE_0;
-    m_endAngle   = ANGLE_0;
+    m_endAngle = ANGLE_0;
 
     return true;
 }

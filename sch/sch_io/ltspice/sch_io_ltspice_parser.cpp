@@ -248,7 +248,7 @@ void SCH_IO_LTSPICE_PARSER::CreateItems( LTSPICE_SCHEMATIC::LT_ASC& aAscfile, SC
                                          std::map<wxString, SCH_SCREEN*>& aMapOfScreens, VECTOR2I aOriginOffset )
 {
     m_originOffset = aOriginOffset;
-    
+
     CreateKicadSymbolsAndSubsheets( aAscfile, aScreen, aUniqueAscNames, aMapOfScreens );
     CreateKicadSCH_ITEMs( aAscfile, aScreen );
 
@@ -348,8 +348,8 @@ void SCH_IO_LTSPICE_PARSER::CreateItems( LTSPICE_SCHEMATIC::LT_ASC& aAscfile, SC
 }
 
 
-void SCH_IO_LTSPICE_PARSER::CreateSymLine( LIB_SYMBOL* aSymbol [[maybe_unused]], const LTSPICE_SCHEMATIC::LT_SYMBOL& aLTSymbol,
-                                           int aIndex, SCH_SHAPE* shape )
+void SCH_IO_LTSPICE_PARSER::CreateSymLine( LIB_SYMBOL*                         aSymbol [[maybe_unused]],
+                                           const LTSPICE_SCHEMATIC::LT_SYMBOL& aLTSymbol, int aIndex, SCH_SHAPE* shape )
 {
     const LTSPICE_SCHEMATIC::LINE& lt_line = aLTSymbol.Lines[aIndex];
 
@@ -530,21 +530,29 @@ VECTOR2I SCH_IO_LTSPICE_PARSER::ToKicadCoords( const VECTOR2I& aPos )
 
 VECTOR2I SCH_IO_LTSPICE_PARSER::ToKicadFontSize( int aLTFontSize )
 {
-    auto MILS_SIZE =
-            []( int mils )
-            {
-                return VECTOR2I( schIUScale.MilsToIU( mils ), schIUScale.MilsToIU( mils ) );
-            };
+    auto MILS_SIZE = []( int mils )
+    {
+        return VECTOR2I( schIUScale.MilsToIU( mils ), schIUScale.MilsToIU( mils ) );
+    };
 
-    if( aLTFontSize == 0 )      return MILS_SIZE( 20 );
-    else if( aLTFontSize == 1 ) return MILS_SIZE( 36 );
-    else if( aLTFontSize == 2 ) return MILS_SIZE( 42 );
-    else if( aLTFontSize == 3 ) return MILS_SIZE( 50 );
-    else if( aLTFontSize == 4 ) return MILS_SIZE( 60 );
-    else if( aLTFontSize == 5 ) return MILS_SIZE( 72 );
-    else if( aLTFontSize == 6 ) return MILS_SIZE( 88 );
-    else if( aLTFontSize == 7 ) return MILS_SIZE( 108 );
-    else                        return ToKicadFontSize( 2 );
+    if( aLTFontSize == 0 )
+        return MILS_SIZE( 20 );
+    else if( aLTFontSize == 1 )
+        return MILS_SIZE( 36 );
+    else if( aLTFontSize == 2 )
+        return MILS_SIZE( 42 );
+    else if( aLTFontSize == 3 )
+        return MILS_SIZE( 50 );
+    else if( aLTFontSize == 4 )
+        return MILS_SIZE( 60 );
+    else if( aLTFontSize == 5 )
+        return MILS_SIZE( 72 );
+    else if( aLTFontSize == 6 )
+        return MILS_SIZE( 88 );
+    else if( aLTFontSize == 7 )
+        return MILS_SIZE( 108 );
+    else
+        return ToKicadFontSize( 2 );
 }
 
 
@@ -566,38 +574,27 @@ VECTOR2I SCH_IO_LTSPICE_PARSER::RotateMirror( const LTSPICE_SCHEMATIC::LT_SYMBOL
 
     switch( aLTSymbol.SymbolOrientation )
     {
-    case LTSPICE_SCHEMATIC::ORIENTATION::R90:
-        RotatePoint( p, -ANGLE_90 );
-        break;
+    case LTSPICE_SCHEMATIC::ORIENTATION::R90: RotatePoint( p, -ANGLE_90 ); break;
 
-    case LTSPICE_SCHEMATIC::ORIENTATION::R180:
-        RotatePoint( p, -ANGLE_180 );
-        break;
+    case LTSPICE_SCHEMATIC::ORIENTATION::R180: RotatePoint( p, -ANGLE_180 ); break;
 
-    case LTSPICE_SCHEMATIC::ORIENTATION::R270:
-        RotatePoint( p, -ANGLE_270 );
-        break;
+    case LTSPICE_SCHEMATIC::ORIENTATION::R270: RotatePoint( p, -ANGLE_270 ); break;
 
-    case LTSPICE_SCHEMATIC::ORIENTATION::M0:
-        p.x = -p.x;
-        break;
+    case LTSPICE_SCHEMATIC::ORIENTATION::M0: p.x = -p.x; break;
 
     case LTSPICE_SCHEMATIC::ORIENTATION::M90:
         p.y = -p.y;
         RotatePoint( p, -ANGLE_90 );
         break;
 
-    case LTSPICE_SCHEMATIC::ORIENTATION::M180:
-        p.y = -p.y;
-        break;
+    case LTSPICE_SCHEMATIC::ORIENTATION::M180: p.y = -p.y; break;
 
     case LTSPICE_SCHEMATIC::ORIENTATION::M270:
         p.y = -p.y;
         RotatePoint( p, -ANGLE_270 );
         break;
 
-    default:
-        break;
+    default: break;
     }
 
     return p;
@@ -640,7 +637,8 @@ void SCH_IO_LTSPICE_PARSER::RotateMirrorItem( const LTSPICE_SCHEMATIC::LT_SYMBOL
 }
 
 
-void SCH_IO_LTSPICE_PARSER::AssignSymOrientation( const LTSPICE_SCHEMATIC::LT_SYMBOL& aLTSymbol, SCH_SYMBOL* aSchSymbol )
+void SCH_IO_LTSPICE_PARSER::AssignSymOrientation( const LTSPICE_SCHEMATIC::LT_SYMBOL& aLTSymbol,
+                                                  SCH_SYMBOL*                         aSchSymbol )
 {
     if( aLTSymbol.SymbolOrientation == LTSPICE_SCHEMATIC::ORIENTATION::R0 )
     {
@@ -1083,12 +1081,12 @@ LINE_STYLE SCH_IO_LTSPICE_PARSER::getLineStyle( const LTSPICE_SCHEMATIC::LINESTY
 {
     switch( aLineStyle )
     {
-    case LTSPICE_SCHEMATIC::LINESTYLE::SOLID:      return LINE_STYLE::SOLID;
-    case LTSPICE_SCHEMATIC::LINESTYLE::DOT:        return LINE_STYLE::DOT;
+    case LTSPICE_SCHEMATIC::LINESTYLE::SOLID: return LINE_STYLE::SOLID;
+    case LTSPICE_SCHEMATIC::LINESTYLE::DOT: return LINE_STYLE::DOT;
     case LTSPICE_SCHEMATIC::LINESTYLE::DASHDOTDOT: return LINE_STYLE::DASHDOTDOT;
-    case LTSPICE_SCHEMATIC::LINESTYLE::DASHDOT:    return LINE_STYLE::DASHDOT;
-    case LTSPICE_SCHEMATIC::LINESTYLE::DASH:       return LINE_STYLE::DASH;
-    default:                                       return LINE_STYLE::SOLID;
+    case LTSPICE_SCHEMATIC::LINESTYLE::DASHDOT: return LINE_STYLE::DASHDOT;
+    case LTSPICE_SCHEMATIC::LINESTYLE::DASH: return LINE_STYLE::DASH;
+    default: return LINE_STYLE::SOLID;
     }
 }
 
@@ -1100,14 +1098,11 @@ STROKE_PARAMS SCH_IO_LTSPICE_PARSER::getStroke( const LTSPICE_SCHEMATIC::LINEWID
 }
 
 
-void SCH_IO_LTSPICE_PARSER::setTextJustification( EDA_TEXT*                        aText,
-                                                  LTSPICE_SCHEMATIC::JUSTIFICATION aJustification )
+void SCH_IO_LTSPICE_PARSER::setTextJustification( EDA_TEXT* aText, LTSPICE_SCHEMATIC::JUSTIFICATION aJustification )
 {
     switch( aJustification )
     {
-    case LTSPICE_SCHEMATIC::JUSTIFICATION::INVISIBLE:
-        aText->SetVisible( false );
-        break;
+    case LTSPICE_SCHEMATIC::JUSTIFICATION::INVISIBLE: aText->SetVisible( false ); break;
 
     case LTSPICE_SCHEMATIC::JUSTIFICATION::LEFT:
     case LTSPICE_SCHEMATIC::JUSTIFICATION::VLEFT:
@@ -1148,17 +1143,13 @@ void SCH_IO_LTSPICE_PARSER::setTextJustification( EDA_TEXT*                     
     case LTSPICE_SCHEMATIC::JUSTIFICATION::CENTER:
     case LTSPICE_SCHEMATIC::JUSTIFICATION::RIGHT:
     case LTSPICE_SCHEMATIC::JUSTIFICATION::BOTTOM:
-    case LTSPICE_SCHEMATIC::JUSTIFICATION::TOP:
-        aText->SetTextAngle( ANGLE_HORIZONTAL );
-        break;
+    case LTSPICE_SCHEMATIC::JUSTIFICATION::TOP: aText->SetTextAngle( ANGLE_HORIZONTAL ); break;
 
     case LTSPICE_SCHEMATIC::JUSTIFICATION::VLEFT:
     case LTSPICE_SCHEMATIC::JUSTIFICATION::VCENTER:
     case LTSPICE_SCHEMATIC::JUSTIFICATION::VRIGHT:
     case LTSPICE_SCHEMATIC::JUSTIFICATION::VBOTTOM:
-    case LTSPICE_SCHEMATIC::JUSTIFICATION::VTOP:
-        aText->SetTextAngle( ANGLE_VERTICAL );
-        break;
+    case LTSPICE_SCHEMATIC::JUSTIFICATION::VTOP: aText->SetTextAngle( ANGLE_VERTICAL ); break;
 
     default: break;
     }
@@ -1220,8 +1211,8 @@ void SCH_IO_LTSPICE_PARSER::AddAscWire( const LTSPICE_SCHEMATIC::LT_ASC& aAscfil
 }
 
 
-SCH_SYMBOL* SCH_IO_LTSPICE_PARSER::CreatePowerSymbol( const VECTOR2I& aOffset, const wxString& aValue [[maybe_unused]], int aFontSize,
-                                                      SCH_SCREEN*                           aScreen,
+SCH_SYMBOL* SCH_IO_LTSPICE_PARSER::CreatePowerSymbol( const VECTOR2I& aOffset, const wxString& aValue [[maybe_unused]],
+                                                      int aFontSize, SCH_SCREEN* aScreen,
                                                       std::vector<LTSPICE_SCHEMATIC::WIRE>& aWires [[maybe_unused]] )
 {
     LIB_SYMBOL* lib_symbol = new LIB_SYMBOL( wxS( "GND" ) );
@@ -1262,9 +1253,9 @@ SCH_SYMBOL* SCH_IO_LTSPICE_PARSER::CreatePowerSymbol( const VECTOR2I& aOffset, c
     switch( autoLabelOrientation( aScreen, pos, SPIN_STYLE::BOTTOM ) )
     {
     case SPIN_STYLE::BOTTOM: sch_symbol->SetOrientation( SYM_ORIENT_0 ); break;
-    case SPIN_STYLE::RIGHT:  sch_symbol->SetOrientation( SYM_ORIENT_90 ); break;
-    case SPIN_STYLE::UP:     sch_symbol->SetOrientation( SYM_ORIENT_180 ); break;
-    case SPIN_STYLE::LEFT:   sch_symbol->SetOrientation( SYM_ORIENT_270 ); break;
+    case SPIN_STYLE::RIGHT: sch_symbol->SetOrientation( SYM_ORIENT_90 ); break;
+    case SPIN_STYLE::UP: sch_symbol->SetOrientation( SYM_ORIENT_180 ); break;
+    case SPIN_STYLE::LEFT: sch_symbol->SetOrientation( SYM_ORIENT_270 ); break;
     default: break;
     }
 
@@ -1284,8 +1275,7 @@ SCH_LABEL_BASE* SCH_IO_LTSPICE_PARSER::CreateSCH_LABEL( KICAD_T aType, const VEC
         label->SetText( aValue );
         label->SetTextSize( ToKicadFontSize( aFontSize ) );
     }
-    else
-    if( aType == SCH_GLOBAL_LABEL_T )
+    else if( aType == SCH_GLOBAL_LABEL_T )
     {
         label = new SCH_GLOBALLABEL();
 
@@ -1307,7 +1297,7 @@ SCH_LABEL_BASE* SCH_IO_LTSPICE_PARSER::CreateSCH_LABEL( KICAD_T aType, const VEC
     }
     else
     {
-        UNIMPLEMENTED_FOR( wxString::Format( wxT( "Type not supported %d" ), (int)aType ) );
+        UNIMPLEMENTED_FOR( wxString::Format( wxT( "Type not supported %d" ), (int) aType ) );
     }
 
     if( label )
@@ -1337,32 +1327,29 @@ void SCH_IO_LTSPICE_PARSER::AddSymFields( const LTSPICE_SCHEMATIC::LT_SYMBOL& aL
         value2 = wxEmptyString;
     }
 
-    auto addField =
-            [&]( const wxString& aFieldName, const wxString& aFieldValue )
-            {
-                SCH_FIELD newField( aSymbol, FIELD_T::USER, aFieldName );
-                newField.SetVisible( false );
-                newField.SetText( aFieldValue );
-                aSymbol->AddField( newField );
-            };
+    auto addField = [&]( const wxString& aFieldName, const wxString& aFieldValue )
+    {
+        SCH_FIELD newField( aSymbol, FIELD_T::USER, aFieldName );
+        newField.SetVisible( false );
+        newField.SetText( aFieldValue );
+        aSymbol->AddField( newField );
+    };
 
 
-    auto setupNonInferredPassive =
-            [&]( const wxString& aDevice, const wxString& aValueKey )
-            {
-                addField( wxS( "Sim.Device" ), aDevice );
-                addField( wxS( "Sim.Params" ), aValueKey + wxS( "=${VALUE}" ) );
-            };
+    auto setupNonInferredPassive = [&]( const wxString& aDevice, const wxString& aValueKey )
+    {
+        addField( wxS( "Sim.Device" ), aDevice );
+        addField( wxS( "Sim.Params" ), aValueKey + wxS( "=${VALUE}" ) );
+    };
 
-    auto setupBehavioral =
-            [&]( const wxString& aDevice, const wxString& aType )
-            {
-                aSymbol->SetValueFieldText( wxS( "${Sim.Params}" ) );
+    auto setupBehavioral = [&]( const wxString& aDevice, const wxString& aType )
+    {
+        aSymbol->SetValueFieldText( wxS( "${Sim.Params}" ) );
 
-                addField( wxS( "Sim.Device" ), aDevice );
-                addField( wxS( "Sim.Type" ), aType );
-                addField( wxS( "Sim.Params" ), value );
-            };
+        addField( wxS( "Sim.Device" ), aDevice );
+        addField( wxS( "Sim.Type" ), aType );
+        addField( wxS( "Sim.Params" ), value );
+    };
 
     static const std::set<wxString> prefixWithGain = { wxS( "E" ), wxS( "F" ), wxS( "G" ), wxS( "H" ) };
 
@@ -1531,23 +1518,23 @@ void SCH_IO_LTSPICE_PARSER::AddSymFields( const LTSPICE_SCHEMATIC::LT_SYMBOL& aL
 
         switch( lt_window.WindowNumber )
         {
-        case -1: /* PartNum    */                                                     break;
-        case 0:  /* InstName   */ field = aSymbol->GetField( FIELD_T::REFERENCE );    break;
-        case 1:  /* Type       */                                                     break;
-        case 2:  /* RefName    */                                                     break;
-        case 3:  /* Value      */ field = aSymbol->GetField( FIELD_T::VALUE );        break;
+        case -1: /* PartNum    */ break;
+        case 0: /* InstName   */ field = aSymbol->GetField( FIELD_T::REFERENCE ); break;
+        case 1: /* Type       */ break;
+        case 2: /* RefName    */ break;
+        case 3: /* Value      */ field = aSymbol->GetField( FIELD_T::VALUE ); break;
 
-        case 5:  /* QArea      */                                                     break;
+        case 5: /* QArea      */ break;
 
-        case 8:  /* Width      */                                                     break;
-        case 9:  /* Length     */                                                     break;
-        case 10: /* Multi      */                                                     break;
+        case 8: /* Width      */ break;
+        case 9: /* Length     */ break;
+        case 10: /* Multi      */ break;
 
-        case 16: /* Nec        */                                                     break;
+        case 16: /* Nec        */ break;
 
-        case 38: /* SpiceModel */ field = aSymbol->GetField( wxS( "Sim.Name" ) );     break;
-        case 39: /* SpiceLine  */ field = aSymbol->GetField( wxS( "Sim.Params" ) );   break;
-        case 40: /* SpiceLine2 */                                                     break;
+        case 38: /* SpiceModel */ field = aSymbol->GetField( wxS( "Sim.Name" ) ); break;
+        case 39: /* SpiceLine  */ field = aSymbol->GetField( wxS( "Sim.Params" ) ); break;
+        case 40: /* SpiceLine2 */ break;
 
         /*
            47   Def_Sub
@@ -1679,9 +1666,7 @@ void SCH_IO_LTSPICE_PARSER::CreateSymPin( const LTSPICE_SCHEMATIC::LT_SYMBOL& aL
     const LTSPICE_SCHEMATIC::LT_PIN& lt_pin = aLTSymbol.Pins[aIndex];
     wxString                         device = aLTSymbol.Name.Lower();
 
-    if( aLTSymbol.Pins.size() == 2 && ( device == wxS( "res" )
-                                     || device == wxS( "cap" )
-                                     || device == wxS( "ind" ) ) )
+    if( aLTSymbol.Pins.size() == 2 && ( device == wxS( "res" ) || device == wxS( "cap" ) || device == wxS( "ind" ) ) )
     {
         // drop A/B pin names from simple LRCs as they're not terribly useful (and prevent
         // other pin names on the net from driving the net name).
@@ -1713,24 +1698,16 @@ void SCH_IO_LTSPICE_PARSER::CreateSymPin( const LTSPICE_SCHEMATIC::LT_SYMBOL& aL
     switch( lt_pin.PinJustification )
     {
     case LTSPICE_SCHEMATIC::JUSTIFICATION::LEFT:
-    case LTSPICE_SCHEMATIC::JUSTIFICATION::VTOP:
-        aPin->SetOrientation( PIN_ORIENTATION::PIN_RIGHT );
-        break;
+    case LTSPICE_SCHEMATIC::JUSTIFICATION::VTOP: aPin->SetOrientation( PIN_ORIENTATION::PIN_RIGHT ); break;
 
     case LTSPICE_SCHEMATIC::JUSTIFICATION::RIGHT:
-    case LTSPICE_SCHEMATIC::JUSTIFICATION::VBOTTOM:
-        aPin->SetOrientation( PIN_ORIENTATION::PIN_LEFT );
-        break;
+    case LTSPICE_SCHEMATIC::JUSTIFICATION::VBOTTOM: aPin->SetOrientation( PIN_ORIENTATION::PIN_LEFT ); break;
 
     case LTSPICE_SCHEMATIC::JUSTIFICATION::BOTTOM:
-    case LTSPICE_SCHEMATIC::JUSTIFICATION::VLEFT:
-        aPin->SetOrientation( PIN_ORIENTATION::PIN_UP );
-        break;
+    case LTSPICE_SCHEMATIC::JUSTIFICATION::VLEFT: aPin->SetOrientation( PIN_ORIENTATION::PIN_UP ); break;
 
     case LTSPICE_SCHEMATIC::JUSTIFICATION::TOP:
-    case LTSPICE_SCHEMATIC::JUSTIFICATION::VRIGHT:
-        aPin->SetOrientation( PIN_ORIENTATION::PIN_DOWN );
-        break;
+    case LTSPICE_SCHEMATIC::JUSTIFICATION::VRIGHT: aPin->SetOrientation( PIN_ORIENTATION::PIN_DOWN ); break;
 
     default:
         // Auto-detect based on connected lines
@@ -1795,4 +1772,3 @@ void SCH_IO_LTSPICE_PARSER::CreateSymText( const LTSPICE_SCHEMATIC::LT_SYMBOL& a
 
     setTextJustification( aText, lt_text.Justification );
 }
-

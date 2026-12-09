@@ -38,4 +38,3 @@ private:
 
     void applySettingsToPanel( const EXCELLON_DEFAULTS& aSettings );
 };
-

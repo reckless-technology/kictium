@@ -24,7 +24,7 @@
 #include <vector>
 #include <core/kicad_algo.h>
 #include <algorithm>
-#include <eda_item.h>    // SEARCH_RESULT
+#include <eda_item.h> // SEARCH_RESULT
 
 
 class EDA_ITEM;
@@ -51,11 +51,10 @@ public:
     {
         // Inspect() is virtual so calling it from a class common inspector preserves
         // polymorphism.
-        m_inspector =
-                [this]( EDA_ITEM* aItem, void* aTestData )
-                {
-                    return this->Inspect( aItem, aTestData );
-                };
+        m_inspector = [this]( EDA_ITEM* aItem, void* aTestData )
+        {
+            return this->Inspect( aItem, aTestData );
+        };
     }
 
     virtual ~COLLECTOR() {}
@@ -68,46 +67,34 @@ public:
     using ITER = std::vector<EDA_ITEM*>::iterator;
     using CITER = std::vector<EDA_ITEM*>::const_iterator;
 
-    ITER begin() { return m_list.begin(); }
-    ITER end() { return m_list.end(); }
+    ITER  begin() { return m_list.begin(); }
+    ITER  end() { return m_list.end(); }
     CITER begin() const { return m_list.cbegin(); }
     CITER end() const { return m_list.cend(); }
 
     /**
      * Return the number of objects in the list.
      */
-    int GetCount() const
-    {
-        return (int) m_list.size();
-    }
+    int GetCount() const { return (int) m_list.size(); }
 
     /**
      * Clear the list.
      */
-    void Empty()
-    {
-        m_list.clear();
-    }
+    void Empty() { m_list.clear(); }
 
     /**
      * Add an item to the end of the list.
      *
      * @param item An EDA_ITEM* to add.
      */
-    void Append( EDA_ITEM* item )
-    {
-        m_list.push_back( item );
-    }
+    void Append( EDA_ITEM* item ) { m_list.push_back( item ); }
 
     /**
      * Remove the item at \a aIndex (first position is 0).
      *
      * @param aIndex The index into the list.
      */
-    void Remove( int aIndex )
-    {
-        m_list.erase( m_list.begin() + aIndex );
-    }
+    void Remove( int aIndex ) { m_list.erase( m_list.begin() + aIndex ); }
 
     /**
      * Remove the item aItem (if exists in the collector).
@@ -116,10 +103,11 @@ public:
      */
     void Remove( const EDA_ITEM* aItem )
     {
-        std::erase_if( m_list, [&aItem]( const EDA_ITEM* aCandidate )
-                                {
-                                    return aCandidate == aItem;
-                                } );
+        std::erase_if( m_list,
+                       [&aItem]( const EDA_ITEM* aCandidate )
+                       {
+                           return aCandidate == aItem;
+                       } );
     }
 
     /**
@@ -127,10 +115,7 @@ public:
      *
      * @return true if Combine() can run to bring secondary items into the list.
      */
-    bool HasAdditionalItems()
-    {
-        return !m_backupList.empty();
-    }
+    bool HasAdditionalItems() { return !m_backupList.empty(); }
 
     /**
      * Re-combine the backup list into the main list of the collector.
@@ -178,8 +163,8 @@ public:
      */
     virtual EDA_ITEM* operator[]( int aIndex ) const
     {
-        if( (unsigned)aIndex < (unsigned)GetCount() )  // (unsigned) excludes aIndex<0 also
-            return m_list[ aIndex ];
+        if( (unsigned) aIndex < (unsigned) GetCount() ) // (unsigned) excludes aIndex<0 also
+            return m_list[aIndex];
 
         return nullptr;
     }
@@ -231,19 +216,19 @@ public:
         return cnt;
     }
 
-    int            m_Threshold;          // Hit-test threshold in internal units.
+    int m_Threshold; // Hit-test threshold in internal units.
 
-    wxString       m_MenuTitle;          // The title of selection disambiguation menu (if needed)
-    bool           m_MenuCancelled;      // Indicates selection disambiguation menu was canceled
+    wxString m_MenuTitle;     // The title of selection disambiguation menu (if needed)
+    bool     m_MenuCancelled; // Indicates selection disambiguation menu was canceled
 
 protected:
     std::vector<EDA_ITEM*> m_list;       // Primary list of most likely items
     std::vector<EDA_ITEM*> m_backupList; // Secondary list with items removed by heuristics
 
-    std::vector<KICAD_T>   m_scanTypes;
-    INSPECTOR_FUNC         m_inspector;
+    std::vector<KICAD_T> m_scanTypes;
+    INSPECTOR_FUNC       m_inspector;
 
-    VECTOR2I               m_refPos;     // Reference pos used to generate the collection.
+    VECTOR2I m_refPos; // Reference pos used to generate the collection.
 };
 
-#endif  // COLLECTOR_H
+#endif // COLLECTOR_H

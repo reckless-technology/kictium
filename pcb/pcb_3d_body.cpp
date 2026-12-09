@@ -118,9 +118,9 @@ void PCB_3D_BODY::Serialize( kiapi::board::types::Body3D& aOutput ) const
     switch( m_extruded.m_material )
     {
     case EXTRUSION_MATERIAL::PLASTIC: extruded->set_material( types::EM_PLASTIC ); break;
-    case EXTRUSION_MATERIAL::MATTE:   extruded->set_material( types::EM_MATTE );   break;
-    case EXTRUSION_MATERIAL::METAL:   extruded->set_material( types::EM_METAL );   break;
-    case EXTRUSION_MATERIAL::COPPER:  extruded->set_material( types::EM_COPPER );  break;
+    case EXTRUSION_MATERIAL::MATTE: extruded->set_material( types::EM_MATTE ); break;
+    case EXTRUSION_MATERIAL::METAL: extruded->set_material( types::EM_METAL ); break;
+    case EXTRUSION_MATERIAL::COPPER: extruded->set_material( types::EM_COPPER ); break;
     }
 
     if( m_extruded.m_color != KIGFX::COLOR4D::UNSPECIFIED )
@@ -162,9 +162,9 @@ bool PCB_3D_BODY::Deserialize( const kiapi::board::types::Body3D& aInput )
     default:
     case types::EM_UNKNOWN: m_extruded.m_material = EXTRUSION_MATERIAL::PLASTIC; break;
     case types::EM_PLASTIC: m_extruded.m_material = EXTRUSION_MATERIAL::PLASTIC; break;
-    case types::EM_MATTE:   m_extruded.m_material = EXTRUSION_MATERIAL::MATTE;   break;
-    case types::EM_METAL:   m_extruded.m_material = EXTRUSION_MATERIAL::METAL;   break;
-    case types::EM_COPPER:  m_extruded.m_material = EXTRUSION_MATERIAL::COPPER;  break;
+    case types::EM_MATTE: m_extruded.m_material = EXTRUSION_MATERIAL::MATTE; break;
+    case types::EM_METAL: m_extruded.m_material = EXTRUSION_MATERIAL::METAL; break;
+    case types::EM_COPPER: m_extruded.m_material = EXTRUSION_MATERIAL::COPPER; break;
     }
 
     if( extruded.has_color() )

@@ -35,7 +35,7 @@ void EDA_3D_VIEWER_FRAME::doReCreateMenuBar()
 {
     wxLogTrace( m_logTrace, wxT( "EDA_3D_VIEWER_FRAME::CreateMenuBar" ) );
 
-    COMMON_CONTROL* tool    = m_toolManager->GetTool<COMMON_CONTROL>();
+    COMMON_CONTROL* tool = m_toolManager->GetTool<COMMON_CONTROL>();
     wxMenuBar*      oldMenuBar = GetMenuBar();
     WX_MENUBAR*     menuBar = new WX_MENUBAR();
 
@@ -72,11 +72,11 @@ void EDA_3D_VIEWER_FRAME::doReCreateMenuBar()
     gridSubmenu->SetTitle( _( "3D Grid" ) );
     gridSubmenu->SetIcon( BITMAPS::grid );
 
-    gridSubmenu->Add( EDA_3D_ACTIONS::noGrid,        ACTION_MENU::CHECK);
-    gridSubmenu->Add( EDA_3D_ACTIONS::show10mmGrid,  ACTION_MENU::CHECK);
-    gridSubmenu->Add( EDA_3D_ACTIONS::show5mmGrid,   ACTION_MENU::CHECK);
-    gridSubmenu->Add( EDA_3D_ACTIONS::show2_5mmGrid, ACTION_MENU::CHECK);
-    gridSubmenu->Add( EDA_3D_ACTIONS::show1mmGrid,   ACTION_MENU::CHECK);
+    gridSubmenu->Add( EDA_3D_ACTIONS::noGrid, ACTION_MENU::CHECK );
+    gridSubmenu->Add( EDA_3D_ACTIONS::show10mmGrid, ACTION_MENU::CHECK );
+    gridSubmenu->Add( EDA_3D_ACTIONS::show5mmGrid, ACTION_MENU::CHECK );
+    gridSubmenu->Add( EDA_3D_ACTIONS::show2_5mmGrid, ACTION_MENU::CHECK );
+    gridSubmenu->Add( EDA_3D_ACTIONS::show1mmGrid, ACTION_MENU::CHECK );
 
     viewMenu->AppendSeparator();
     viewMenu->Add( gridSubmenu );
@@ -139,9 +139,9 @@ void EDA_3D_VIEWER_FRAME::doReCreateMenuBar()
 
     //-- Menubar -------------------------------------------------------------
     //
-    menuBar->Append( fileMenu,  _( "&File" ) );
-    menuBar->Append( editMenu,  _( "&Edit" ) );
-    menuBar->Append( viewMenu,  _( "&View" ) );
+    menuBar->Append( fileMenu, _( "&File" ) );
+    menuBar->Append( editMenu, _( "&Edit" ) );
+    menuBar->Append( viewMenu, _( "&View" ) );
     menuBar->Append( prefsMenu, _( "&Preferences" ) );
     AddStandardHelpMenu( menuBar );
 

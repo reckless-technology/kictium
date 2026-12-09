@@ -55,8 +55,8 @@ public:
      */
     SCH_ITEM* operator[]( int aIndex ) const override
     {
-        if( (unsigned)aIndex < (unsigned)GetCount() )
-            return (SCH_ITEM*) m_list[ aIndex ];
+        if( (unsigned) aIndex < (unsigned) GetCount() )
+            return (SCH_ITEM*) m_list[aIndex];
 
         return nullptr;
     }
@@ -73,8 +73,8 @@ public:
      * @param aUnit is the symbol unit filter (for symbol editor).
      * @param aBodyStyle is the body style filter (for symbol editor)
      */
-    void Collect( SCH_SCREEN* aScreen, const std::vector<KICAD_T>& aScanTypes,
-                  const VECTOR2I& aPos, int aUnit = 0, int aBodyStyle = 0 );
+    void Collect( SCH_SCREEN* aScreen, const std::vector<KICAD_T>& aScanTypes, const VECTOR2I& aPos, int aUnit = 0,
+                  int aBodyStyle = 0 );
 
     /**
      * Scan an #EDA_ITEM using this class's Inspector method which does the collection.
@@ -86,8 +86,8 @@ public:
      * @param aUnit is the symbol unit filter (for symbol editor).
      * @param aBodyStyle is the body style filter (for symbol editor).
      */
-    void Collect( LIB_ITEMS_CONTAINER& aItems, const std::vector<KICAD_T>& aScanTypes,
-                  const VECTOR2I& aPos, int aUnit = 0, int aBodyStyle = 0 );
+    void Collect( LIB_ITEMS_CONTAINER& aItems, const std::vector<KICAD_T>& aScanTypes, const VECTOR2I& aPos,
+                  int aUnit = 0, int aBodyStyle = 0 );
 
     /**
      * Test if the collected items form a corner of two line segments.
@@ -97,12 +97,12 @@ public:
     bool IsCorner() const;
 
 public:
-    int      m_Unit;            // Fixed symbol unit filter (for symbol editor)
-    int      m_BodyStyle;       // Fixed body style filter (for symbol editor)
+    int m_Unit;      // Fixed symbol unit filter (for symbol editor)
+    int m_BodyStyle; // Fixed body style filter (for symbol editor)
 
-    bool     m_ShowPinElectricalTypes;
+    bool m_ShowPinElectricalTypes;
 };
 
 
-void CollectOtherUnits( const wxString& aRef, int aUnit, const LIB_ID& aLibId,
-                        SCH_SHEET_PATH& aSheet, std::vector<SCH_SYMBOL*>* otherUnits );
+void CollectOtherUnits( const wxString& aRef, int aUnit, const LIB_ID& aLibId, SCH_SHEET_PATH& aSheet,
+                        std::vector<SCH_SYMBOL*>* otherUnits );

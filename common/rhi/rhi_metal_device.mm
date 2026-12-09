@@ -48,9 +48,9 @@ public:
     RHI_METAL_DEVICE();
     ~RHI_METAL_DEVICE() override;
 
-    const char*     GetName() const override;
-    RHI_BACKEND     GetBackend() const override;
-    bool            IsInitialized() const override;
+    const char*                 GetName() const override;
+    RHI_BACKEND                 GetBackend() const override;
+    bool                        IsInitialized() const override;
     bool                        SupportsCompute() const override;
     RHI_COMPUTE_DEVICE_LIMITS   ComputeDeviceLimits() const override;
     RHI_ComputePipelineHandle   CreateComputePipeline( const RHI_COMPUTE_PIPELINE_DESC& aDesc ) override;
@@ -61,14 +61,12 @@ public:
     RHI_BufferHandle ReserveBufferHandle() override;
     bool             RealizeBuffer( RHI_BufferHandle handle, const RHI_BUFFER_DESC& desc ) override;
     void             DestroyBuffer( RHI_BufferHandle handle ) override;
-    void             UpdateBuffer( RHI_BufferHandle handle, const void* data,
-                                   size_t sizeBytes, size_t offset = 0 ) override;
+    void UpdateBuffer( RHI_BufferHandle handle, const void* data, size_t sizeBytes, size_t offset = 0 ) override;
 
     RHI_TextureHandle ReserveTextureHandle() override;
     bool              RealizeTexture( RHI_TextureHandle handle, const RHI_TEXTURE_DESC& desc ) override;
     void              DestroyTexture( RHI_TextureHandle handle ) override;
-    void              UploadTexture( RHI_TextureHandle handle, const void* data,
-                                     size_t sizeBytes ) override;
+    void              UploadTexture( RHI_TextureHandle handle, const void* data, size_t sizeBytes ) override;
 
     void BeginUploadBatch() override;
     void EndUploadBatch() override;
@@ -79,20 +77,18 @@ public:
     RHI_PipelineHandle CreatePipeline( const RHI_PIPELINE_DESC& desc ) override;
     void               DestroyPipeline( RHI_PipelineHandle handle ) override;
 
-    RHI_BindGroupLayoutHandle CreateBindGroupLayout(
-            const RHI_BIND_GROUP_LAYOUT_DESC& desc ) override;
-    void DestroyBindGroupLayout( RHI_BindGroupLayoutHandle handle ) override;
-    RHI_BindGroupHandle CreateBindGroup( const RHI_BIND_GROUP_DESC& desc ) override;
-    void DestroyBindGroup( RHI_BindGroupHandle handle ) override;
-    void BindGroup( uint32_t groupIndex, RHI_BindGroupHandle group ) override;
+    RHI_BindGroupLayoutHandle CreateBindGroupLayout( const RHI_BIND_GROUP_LAYOUT_DESC& desc ) override;
+    void                      DestroyBindGroupLayout( RHI_BindGroupLayoutHandle handle ) override;
+    RHI_BindGroupHandle       CreateBindGroup( const RHI_BIND_GROUP_DESC& desc ) override;
+    void                      DestroyBindGroup( RHI_BindGroupHandle handle ) override;
+    void                      BindGroup( uint32_t groupIndex, RHI_BindGroupHandle group ) override;
 
     RHI_RenderPassHandle  CreateRenderPass( const RHI_RENDER_PASS_DESC& desc ) override;
     void                  DestroyRenderPass( RHI_RenderPassHandle handle ) override;
     RHI_FramebufferHandle CreateFramebuffer( const RHI_FRAMEBUFFER_DESC& desc ) override;
     void                  DestroyFramebuffer( RHI_FramebufferHandle handle ) override;
-    RHI_TextureHandle     GetFramebufferColorTexture(
-                                  RHI_FramebufferHandle handle,
-                                  uint32_t attachmentIndex = 0 ) const override;
+    RHI_TextureHandle     GetFramebufferColorTexture( RHI_FramebufferHandle handle,
+                                                      uint32_t              attachmentIndex = 0 ) const override;
 
     bool BeginRenderPass( const RHI_RENDER_PASS_BEGIN_DESC& desc ) override;
     bool EndRenderPass() override;
@@ -105,8 +101,7 @@ public:
     void BindIndexBuffer( RHI_BufferHandle buffer ) override;
 
     void Draw( uint32_t vertexCount, uint32_t firstVertex = 0 ) override;
-    void DrawInstanced( uint32_t indexCount, uint32_t instanceCount,
-                        uint32_t firstIndex = 0, int32_t vertexOffset = 0,
+    void DrawInstanced( uint32_t indexCount, uint32_t instanceCount, uint32_t firstIndex = 0, int32_t vertexOffset = 0,
                         uint32_t firstInstance = 0 ) override;
     void DrawIndexedInstanced( uint32_t indexCount, uint32_t instanceCount, uint32_t firstIndex = 0,
                                int32_t vertexOffset = 0, uint32_t firstInstance = 0 ) override;
@@ -114,20 +109,18 @@ public:
     RHI_SurfaceHandle   CreateSurface( const RHI_SURFACE_DESC& desc ) override;
     void                DestroySurface( RHI_SurfaceHandle handle ) override;
     RHI_SwapchainHandle CreateSwapchain( const RHI_SWAPCHAIN_DESC& desc ) override;
-    bool                ResizeSwapchain( RHI_SwapchainHandle handle, uint32_t width,
-                                         uint32_t height, float dpiScale ) override;
-    void                DestroySwapchain( RHI_SwapchainHandle handle ) override;
+    bool ResizeSwapchain( RHI_SwapchainHandle handle, uint32_t width, uint32_t height, float dpiScale ) override;
+    void DestroySwapchain( RHI_SwapchainHandle handle ) override;
     RHI_FRAME_OP_RESULT Present( RHI_SwapchainHandle handle, RHI_FramebufferHandle aSrcFBO = {},
                                  const RHI_SCISSOR_RECT* aSourceRect = nullptr ) override;
 
-    bool              ReadbackFramebufferPixels( RHI_FramebufferHandle handle,
-                                                  uint32_t attachmentIndex,
-                                                  void* buffer, size_t bufferSize ) override;
-    bool              CopyFramebufferDepth( RHI_FramebufferHandle aSource, RHI_FramebufferHandle aDestination,
-                                            uint32_t aSourceX = 0, uint32_t aSourceY = 0 ) override;
-    bool              WaitForPresentSlot( RHI_SwapchainHandle aSwapchain, std::chrono::milliseconds aTimeout,
-                                          int aAllowed ) override;
-    bool              PresentWaitsForDisplay( RHI_SwapchainHandle aSwapchain ) const override;
+    bool ReadbackFramebufferPixels( RHI_FramebufferHandle handle, uint32_t attachmentIndex, void* buffer,
+                                    size_t bufferSize ) override;
+    bool CopyFramebufferDepth( RHI_FramebufferHandle aSource, RHI_FramebufferHandle aDestination, uint32_t aSourceX = 0,
+                               uint32_t aSourceY = 0 ) override;
+    bool WaitForPresentSlot( RHI_SwapchainHandle aSwapchain, std::chrono::milliseconds aTimeout,
+                             int aAllowed ) override;
+    bool PresentWaitsForDisplay( RHI_SwapchainHandle aSwapchain ) const override;
 
     std::optional<std::chrono::steady_clock::time_point>
     LastDisplayRefresh( RHI_SwapchainHandle aSwapchain ) const override;
@@ -135,20 +128,19 @@ public:
 private:
     bool InitMetal();
 
-    static MTLPixelFormat TextureFormatToMTL( RHI_TEXTURE_FORMAT format );
-    static MTLBlendFactor TranslateBlendFactor( RHI_BLEND_FACTOR factor );
-    static MTLBlendOperation TranslateBlendOp( RHI_BLEND_OP op );
+    static MTLPixelFormat     TextureFormatToMTL( RHI_TEXTURE_FORMAT format );
+    static MTLBlendFactor     TranslateBlendFactor( RHI_BLEND_FACTOR factor );
+    static MTLBlendOperation  TranslateBlendOp( RHI_BLEND_OP op );
     static MTLCompareFunction TranslateCompareOp( RHI_COMPARE_OP op );
-    static MTLPrimitiveType TranslateTopology( RHI_PRIMITIVE_TOPOLOGY topology );
-    static MTLVertexFormat TranslateVertexFormat( RHI_VERTEX_FORMAT fmt );
+    static MTLPrimitiveType   TranslateTopology( RHI_PRIMITIVE_TOPOLOGY topology );
+    static MTLVertexFormat    TranslateVertexFormat( RHI_VERTEX_FORMAT fmt );
 
-    void EncodeBindGroup( id<MTLRenderCommandEncoder> encoder, uint32_t groupIndex,
-                          RHI_BindGroupHandle group );
+    void EncodeBindGroup( id<MTLRenderCommandEncoder> encoder, uint32_t groupIndex, RHI_BindGroupHandle group );
 
     // Clamped bilinear sampler shared by every texture binding
     id<MTLSamplerState> TextureSampler();
 
-    static MTLLoadAction TranslateLoadOp( RHI_LOAD_OP op );
+    static MTLLoadAction  TranslateLoadOp( RHI_LOAD_OP op );
     static MTLStoreAction TranslateStoreOp( RHI_STORE_OP op );
 
     void ExecuteDeferredReleases() override;
@@ -158,37 +150,37 @@ private:
     bool EnsureBlitPipeline( MTLPixelFormat aTargetFormat );
 
     // Draws aSrcTex, or the part aSourceRect selects, scaled across the whole of aDstTex
-    bool BlitTextureToTarget( id<MTLCommandBuffer> aCmdBuf, id<MTLTexture> aSrcTex,
-                              id<MTLTexture> aDstTex, const RHI_SCISSOR_RECT* aSourceRect = nullptr );
+    bool BlitTextureToTarget( id<MTLCommandBuffer> aCmdBuf, id<MTLTexture> aSrcTex, id<MTLTexture> aDstTex,
+                              const RHI_SCISSOR_RECT* aSourceRect = nullptr );
 
     struct MetalBufferAllocation
     {
-        id<MTLBuffer>    buffer = nil;
-        RHI_BUFFER_DESC  desc;
+        id<MTLBuffer>   buffer = nil;
+        RHI_BUFFER_DESC desc;
 
         // Serial of the last committed pass that reads this buffer, see SyncSubmittedPasses()
-        uint64_t         lastUseSerial = 0;
+        uint64_t lastUseSerial = 0;
     };
 
     struct MetalTextureAllocation
     {
-        id<MTLTexture>    texture = nil;
-        RHI_TEXTURE_DESC  desc;
+        id<MTLTexture>   texture = nil;
+        RHI_TEXTURE_DESC desc;
     };
 
     struct MetalShaderAllocation
     {
-        id<MTLFunction>  function = nil;
-        id<MTLLibrary>   library  = nil;
-        RHI_SHADER_TYPE  type     = RHI_SHADER_TYPE::VERTEX;
+        id<MTLFunction> function = nil;
+        id<MTLLibrary>  library = nil;
+        RHI_SHADER_TYPE type = RHI_SHADER_TYPE::VERTEX;
     };
 
     struct MetalPipelineAllocation
     {
-        id<MTLRenderPipelineState> pipelineState  = nil;
-        id<MTLDepthStencilState>   depthStencil   = nil;
-        RHI_PIPELINE_DESC         desc;
-        MTLPrimitiveType           primitiveType   = MTLPrimitiveTypeTriangle;
+        id<MTLRenderPipelineState> pipelineState = nil;
+        id<MTLDepthStencilState>   depthStencil = nil;
+        RHI_PIPELINE_DESC          desc;
+        MTLPrimitiveType           primitiveType = MTLPrimitiveTypeTriangle;
     };
 
     struct METAL_COMPUTE_PIPELINE_ALLOCATION
@@ -209,10 +201,10 @@ private:
 
     struct MetalFramebufferAllocation
     {
-        RHI_FRAMEBUFFER_DESC            desc;
-        std::vector<id<MTLTexture>>     colorTextures;
-        std::vector<RHI_TextureHandle>  colorTextureHandles;
-        id<MTLTexture>                  depthStencilTexture = nil;
+        RHI_FRAMEBUFFER_DESC           desc;
+        std::vector<id<MTLTexture>>    colorTextures;
+        std::vector<RHI_TextureHandle> colorTextureHandles;
+        id<MTLTexture>                 depthStencilTexture = nil;
     };
 
     struct MetalBindGroupLayoutAllocation
@@ -227,7 +219,7 @@ private:
 
     struct MetalSurfaceAllocation
     {
-        CAMetalLayer*  layer = nil;
+        CAMetalLayer* layer = nil;
     };
 
     // Presents committed for a swapchain that have not reached the display yet
@@ -236,87 +228,84 @@ private:
         std::mutex              mutex;
         std::condition_variable presented;
         int                     count = 0;
-        double                  lastPresentedTime = 0.0;    // CACurrentMediaTime of the newest shown
+        double                  lastPresentedTime = 0.0; // CACurrentMediaTime of the newest shown
     };
 
     struct MetalSwapchainAllocation
     {
         std::shared_ptr<PRESENTS_IN_FLIGHT> inFlight = std::make_shared<PRESENTS_IN_FLIGHT>();
-        RHI_SurfaceHandle       surface;
-        uint32_t                width       = 0;
-        uint32_t                height      = 0;
-        float                   dpiScale    = 1.0f;
-        bool                    displaySync = true;     // Presents wait for the next refresh
+        RHI_SurfaceHandle                   surface;
+        uint32_t                            width = 0;
+        uint32_t                            height = 0;
+        float                               dpiScale = 1.0f;
+        bool                                displaySync = true; // Presents wait for the next refresh
 
-        id<CAMetalDrawable>     currentDrawable = nil;
+        id<CAMetalDrawable> currentDrawable = nil;
     };
 
-    id<MTLDevice>        m_device       = nil;
-    id<MTLCommandQueue>  m_commandQueue = nil;
+    id<MTLDevice>       m_device = nil;
+    id<MTLCommandQueue> m_commandQueue = nil;
 
     // Framebuffer resolve pipeline, built for the swapchain format on first use
-    id<MTLRenderPipelineState> m_blitPipeline       = nil;
-    id<MTLSamplerState>        m_textureSampler     = nil;
+    id<MTLRenderPipelineState> m_blitPipeline = nil;
+    id<MTLSamplerState>        m_textureSampler = nil;
     MTLPixelFormat             m_blitPipelineFormat = MTLPixelFormatInvalid;
 
-    bool                 m_initialized  = false;
-    double               m_totalPipelineCreateMs = 0.0;
-    std::string          m_deviceName;
+    bool        m_initialized = false;
+    double      m_totalPipelineCreateMs = 0.0;
+    std::string m_deviceName;
 
-    RHI_HANDLE_POOL<RHI_TAG_BUFFER>                                m_bufferPool;
-    std::unordered_map<uint32_t, MetalBufferAllocation>             m_buffers;
+    RHI_HANDLE_POOL<RHI_TAG_BUFFER>                     m_bufferPool;
+    std::unordered_map<uint32_t, MetalBufferAllocation> m_buffers;
 
-    RHI_HANDLE_POOL<RHI_TAG_TEXTURE>                               m_texturePool;
-    std::unordered_map<uint32_t, MetalTextureAllocation>            m_textures;
+    RHI_HANDLE_POOL<RHI_TAG_TEXTURE>                     m_texturePool;
+    std::unordered_map<uint32_t, MetalTextureAllocation> m_textures;
 
-    RHI_HANDLE_POOL<RHI_TAG_SHADER>                                m_shaderPool;
-    std::unordered_map<uint32_t, MetalShaderAllocation>             m_shaders;
+    RHI_HANDLE_POOL<RHI_TAG_SHADER>                     m_shaderPool;
+    std::unordered_map<uint32_t, MetalShaderAllocation> m_shaders;
 
-    RHI_HANDLE_POOL<RHI_TAG_PIPELINE>                              m_pipelinePool;
-    std::unordered_map<uint32_t, MetalPipelineAllocation>           m_pipelines;
+    RHI_HANDLE_POOL<RHI_TAG_PIPELINE>                     m_pipelinePool;
+    std::unordered_map<uint32_t, MetalPipelineAllocation> m_pipelines;
 
-    RHI_HANDLE_POOL<RHI_TAG_RENDER_PASS>                           m_renderPassPool;
-    std::unordered_map<uint32_t, MetalRenderPassAllocation>         m_renderPasses;
+    RHI_HANDLE_POOL<RHI_TAG_RENDER_PASS>                    m_renderPassPool;
+    std::unordered_map<uint32_t, MetalRenderPassAllocation> m_renderPasses;
 
-    RHI_HANDLE_POOL<RHI_TAG_FRAMEBUFFER>                           m_framebufferPool;
-    std::unordered_map<uint32_t, MetalFramebufferAllocation>        m_framebuffers;
+    RHI_HANDLE_POOL<RHI_TAG_FRAMEBUFFER>                     m_framebufferPool;
+    std::unordered_map<uint32_t, MetalFramebufferAllocation> m_framebuffers;
 
-    RHI_HANDLE_POOL<RHI_TAG_BIND_GROUP_LAYOUT>                     m_bindGroupLayoutPool;
-    std::unordered_map<uint32_t, MetalBindGroupLayoutAllocation>    m_bindGroupLayouts;
+    RHI_HANDLE_POOL<RHI_TAG_BIND_GROUP_LAYOUT>                   m_bindGroupLayoutPool;
+    std::unordered_map<uint32_t, MetalBindGroupLayoutAllocation> m_bindGroupLayouts;
 
-    RHI_HANDLE_POOL<RHI_TAG_BIND_GROUP>                            m_bindGroupPool;
-    std::unordered_map<uint32_t, MetalBindGroupAllocation>          m_bindGroups;
+    RHI_HANDLE_POOL<RHI_TAG_BIND_GROUP>                    m_bindGroupPool;
+    std::unordered_map<uint32_t, MetalBindGroupAllocation> m_bindGroups;
 
-    RHI_HANDLE_POOL<RHI_TAG_SURFACE>                               m_surfacePool;
-    std::unordered_map<uint32_t, MetalSurfaceAllocation>            m_surfaces;
+    RHI_HANDLE_POOL<RHI_TAG_SURFACE>                     m_surfacePool;
+    std::unordered_map<uint32_t, MetalSurfaceAllocation> m_surfaces;
 
-    RHI_HANDLE_POOL<RHI_TAG_SWAPCHAIN>                             m_swapchainPool;
-    std::unordered_map<uint32_t, MetalSwapchainAllocation>          m_swapchains;
+    RHI_HANDLE_POOL<RHI_TAG_SWAPCHAIN>                     m_swapchainPool;
+    std::unordered_map<uint32_t, MetalSwapchainAllocation> m_swapchains;
 
-    bool                            m_renderPassActive = false;
-    id<MTLCommandBuffer>            m_activeCommandBuffer  = nil;
-    id<MTLRenderCommandEncoder>     m_activeEncoder        = nil;
+    bool                        m_renderPassActive = false;
+    id<MTLCommandBuffer>        m_activeCommandBuffer = nil;
+    id<MTLRenderCommandEncoder> m_activeEncoder = nil;
 
     // Passes are committed without waiting. The queue runs them in order, so waiting on the newest
     // one is enough to know every earlier pass has finished.
-    std::mutex                      m_submitMutex;
-    id<MTLCommandBuffer>            m_lastCommitted = nil;
-    uint64_t                        m_submitSerial  = 0;
-    uint64_t                        m_syncedSerial  = 0;
+    std::mutex           m_submitMutex;
+    id<MTLCommandBuffer> m_lastCommitted = nil;
+    uint64_t             m_submitSerial = 0;
+    uint64_t             m_syncedSerial = 0;
 
-    void MarkBufferInUse( MetalBufferAllocation& aBuffer )
-    {
-        aBuffer.lastUseSerial = m_submitSerial + 1;
-    }
+    void MarkBufferInUse( MetalBufferAllocation& aBuffer ) { aBuffer.lastUseSerial = m_submitSerial + 1; }
 
     void SyncSubmittedPasses();
 
     // Copies into Private buffers and textures go through a blit on the queue, so a pass committed
     // before the copy reads the old contents and one committed after it reads the new. Between
     // BeginUploadBatch() and EndUploadBatch() they share one command buffer.
-    bool                      m_uploadBatchOpen     = false;
+    bool                      m_uploadBatchOpen = false;
     id<MTLCommandBuffer>      m_uploadCommandBuffer = nil;
-    id<MTLBlitCommandEncoder> m_uploadEncoder       = nil;
+    id<MTLBlitCommandEncoder> m_uploadEncoder = nil;
 
     template <typename ENCODE>
     void encodeUpload( ENCODE&& aEncode );
@@ -324,16 +313,16 @@ private:
     void commitUploadBatch();
 
     // Cached at bind time to avoid per-draw hash lookups
-    RHI_PipelineHandle  m_boundPipeline;
-    MTLPrimitiveType    m_cachedPrimitiveType = MTLPrimitiveTypeTriangle;
-    id<MTLBuffer>       m_cachedIndexBuffer   = nil;
+    RHI_PipelineHandle m_boundPipeline;
+    MTLPrimitiveType   m_cachedPrimitiveType = MTLPrimitiveTypeTriangle;
+    id<MTLBuffer>      m_cachedIndexBuffer = nil;
 
     static constexpr int MAX_VB_SLOTS = 8;
 
     // spirv-cross puts push constants at buffer 0 and every other resource at its binding number, so
     // vertex buffers use a separate high range starting at VB_BASE_INDEX to avoid colliding with them.
     static constexpr uint32_t PUSH_CONSTANT_BUFFER_INDEX = 0;
-    static constexpr uint32_t VB_BASE_INDEX              = 16;
+    static constexpr uint32_t VB_BASE_INDEX = 16;
 };
 
 
@@ -354,9 +343,9 @@ MTLBlendFactor RHI_METAL_DEVICE::TranslateBlendFactor( RHI_BLEND_FACTOR factor )
 {
     switch( factor )
     {
-    case RHI_BLEND_FACTOR::ZERO:                return MTLBlendFactorZero;
-    case RHI_BLEND_FACTOR::ONE:                 return MTLBlendFactorOne;
-    case RHI_BLEND_FACTOR::SRC_ALPHA:           return MTLBlendFactorSourceAlpha;
+    case RHI_BLEND_FACTOR::ZERO: return MTLBlendFactorZero;
+    case RHI_BLEND_FACTOR::ONE: return MTLBlendFactorOne;
+    case RHI_BLEND_FACTOR::SRC_ALPHA: return MTLBlendFactorSourceAlpha;
     case RHI_BLEND_FACTOR::ONE_MINUS_SRC_ALPHA: return MTLBlendFactorOneMinusSourceAlpha;
     }
 
@@ -379,7 +368,7 @@ MTLCompareFunction RHI_METAL_DEVICE::TranslateCompareOp( RHI_COMPARE_OP op )
 {
     switch( op )
     {
-    case RHI_COMPARE_OP::LESS:       return MTLCompareFunctionLess;
+    case RHI_COMPARE_OP::LESS: return MTLCompareFunctionLess;
     case RHI_COMPARE_OP::LESS_EQUAL: return MTLCompareFunctionLessEqual;
     }
 
@@ -402,12 +391,12 @@ MTLVertexFormat RHI_METAL_DEVICE::TranslateVertexFormat( RHI_VERTEX_FORMAT fmt )
 {
     switch( fmt )
     {
-    case RHI_VERTEX_FORMAT::FLOAT32X2:    return MTLVertexFormatFloat2;
-    case RHI_VERTEX_FORMAT::FLOAT32X4:    return MTLVertexFormatFloat4;
-    case RHI_VERTEX_FORMAT::FLOAT16X2:    return MTLVertexFormatHalf2;
-    case RHI_VERTEX_FORMAT::FLOAT16X4:    return MTLVertexFormatHalf4;
+    case RHI_VERTEX_FORMAT::FLOAT32X2: return MTLVertexFormatFloat2;
+    case RHI_VERTEX_FORMAT::FLOAT32X4: return MTLVertexFormatFloat4;
+    case RHI_VERTEX_FORMAT::FLOAT16X2: return MTLVertexFormatHalf2;
+    case RHI_VERTEX_FORMAT::FLOAT16X4: return MTLVertexFormatHalf4;
     case RHI_VERTEX_FORMAT::UINT8X4_NORM: return MTLVertexFormatUChar4Normalized;
-    case RHI_VERTEX_FORMAT::UINT16X2:     return MTLVertexFormatUShort2;
+    case RHI_VERTEX_FORMAT::UINT16X2: return MTLVertexFormatUShort2;
     }
 
     return MTLVertexFormatFloat4;
@@ -418,8 +407,8 @@ MTLLoadAction RHI_METAL_DEVICE::TranslateLoadOp( RHI_LOAD_OP op )
 {
     switch( op )
     {
-    case RHI_LOAD_OP::LOAD:      return MTLLoadActionLoad;
-    case RHI_LOAD_OP::CLEAR:     return MTLLoadActionClear;
+    case RHI_LOAD_OP::LOAD: return MTLLoadActionLoad;
+    case RHI_LOAD_OP::CLEAR: return MTLLoadActionClear;
     case RHI_LOAD_OP::DONT_CARE: return MTLLoadActionDontCare;
     }
 
@@ -431,7 +420,7 @@ MTLStoreAction RHI_METAL_DEVICE::TranslateStoreOp( RHI_STORE_OP op )
 {
     switch( op )
     {
-    case RHI_STORE_OP::STORE:     return MTLStoreActionStore;
+    case RHI_STORE_OP::STORE: return MTLStoreActionStore;
     case RHI_STORE_OP::DONT_CARE: return MTLStoreActionDontCare;
     }
 
@@ -483,7 +472,7 @@ RHI_METAL_DEVICE::~RHI_METAL_DEVICE()
     m_textures.clear();
     m_buffers.clear();
 
-    m_blitPipeline   = nil;
+    m_blitPipeline = nil;
     m_textureSampler = nil;
 
     m_commandQueue = nil;
@@ -616,8 +605,8 @@ RHI_ComputePipelineHandle RHI_METAL_DEVICE::CreateComputePipeline( const RHI_COM
         else
         {
             NSString*          source = [[NSString alloc] initWithBytes:aDesc.shader.msl
-                                                        length:aDesc.shader.mslSize
-                                                      encoding:NSUTF8StringEncoding];
+                                                                 length:aDesc.shader.mslSize
+                                                               encoding:NSUTF8StringEncoding];
             MTLCompileOptions* options = [[MTLCompileOptions alloc] init];
             options.preprocessorMacros = macros;
             NSError* error = nil;
@@ -740,8 +729,7 @@ RHI_COMPUTE_RESULT RHI_METAL_DEVICE::ExecuteCompute( const RHI_COMPUTE_JOB& aJob
     lookup.pipeline = [this]( RHI_ComputePipelineHandle aHandle ) -> const RHI_COMPUTE_PIPELINE_DESC*
     {
         auto it = m_computePipelines.find( RhiHandleIndex( aHandle ) );
-        return m_computePipelinePool.IsValid( aHandle ) && it != m_computePipelines.end() ? &it->second.desc
-                                                                                         : nullptr;
+        return m_computePipelinePool.IsValid( aHandle ) && it != m_computePipelines.end() ? &it->second.desc : nullptr;
     };
 
     // Metal binds each resource per dispatch, so a group is only usable while all of them are alive
@@ -807,7 +795,7 @@ RHI_COMPUTE_RESULT RHI_METAL_DEVICE::ExecuteCompute( const RHI_COMPUTE_JOB& aJob
         id<MTLCommandBuffer>         commandBuffer = nil;
         id<MTLComputeCommandEncoder> encoder = nil;
         std::vector<uint8_t>         pushConstants;
-        const auto finish = [&]() -> RHI_COMPUTE_RESULT
+        const auto                   finish = [&]() -> RHI_COMPUTE_RESULT
         {
             if( encoder )
             {
@@ -972,8 +960,7 @@ bool RHI_METAL_DEVICE::RealizeBuffer( RHI_BufferHandle handle, const RHI_BUFFER_
                                              ? MTLResourceStorageModeShared
                                              : MTLResourceStorageModePrivate;
 
-        id<MTLBuffer> mtlBuffer = [m_device newBufferWithLength:desc.sizeBytes
-                                                        options:options];
+        id<MTLBuffer> mtlBuffer = [m_device newBufferWithLength:desc.sizeBytes options:options];
 
         if( !mtlBuffer )
         {
@@ -985,7 +972,7 @@ bool RHI_METAL_DEVICE::RealizeBuffer( RHI_BufferHandle handle, const RHI_BUFFER_
 
         MetalBufferAllocation alloc;
         alloc.buffer = mtlBuffer;
-        alloc.desc   = desc;
+        alloc.desc = desc;
         m_buffers[idx] = alloc;
 
         return true;
@@ -999,14 +986,13 @@ void RHI_METAL_DEVICE::DestroyBuffer( RHI_BufferHandle handle )
 }
 
 
-void RHI_METAL_DEVICE::UpdateBuffer( RHI_BufferHandle handle, const void* data,
-                                      size_t sizeBytes, size_t offset )
+void RHI_METAL_DEVICE::UpdateBuffer( RHI_BufferHandle handle, const void* data, size_t sizeBytes, size_t offset )
 {
     if( !m_bufferPool.IsValid( handle ) || !data || sizeBytes == 0 )
         return;
 
     uint32_t idx = RhiHandleIndex( handle );
-    auto it = m_buffers.find( idx );
+    auto     it = m_buffers.find( idx );
 
     if( it == m_buffers.end() )
         return;
@@ -1043,10 +1029,10 @@ void RHI_METAL_DEVICE::UpdateBuffer( RHI_BufferHandle handle, const void* data,
                     [&]( id<MTLBlitCommandEncoder> aBlit )
                     {
                         [aBlit copyFromBuffer:staging
-                                 sourceOffset:0
-                                     toBuffer:target
-                            destinationOffset:offset
-                                         size:sizeBytes];
+                                     sourceOffset:0
+                                         toBuffer:target
+                                destinationOffset:offset
+                                             size:sizeBytes];
                     } );
         }
 
@@ -1172,11 +1158,11 @@ bool RHI_METAL_DEVICE::RealizeTexture( RHI_TextureHandle handle, const RHI_TEXTU
 
     @autoreleasepool
     {
-        MTLTextureDescriptor* texDesc = [MTLTextureDescriptor
-                texture2DDescriptorWithPixelFormat:TextureFormatToMTL( desc.format )
-                                             width:desc.width
-                                            height:desc.height
-                                         mipmapped:NO];
+        MTLTextureDescriptor* texDesc =
+                [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:TextureFormatToMTL( desc.format )
+                                                                   width:desc.width
+                                                                  height:desc.height
+                                                               mipmapped:NO];
 
         // Only the GPU reads it. UploadTexture() fills it from a staging copy, as for Private buffers.
         texDesc.usage = MTLTextureUsageShaderRead;
@@ -1194,7 +1180,7 @@ bool RHI_METAL_DEVICE::RealizeTexture( RHI_TextureHandle handle, const RHI_TEXTU
 
         MetalTextureAllocation alloc;
         alloc.texture = mtlTex;
-        alloc.desc    = desc;
+        alloc.desc = desc;
         m_textures[idx] = alloc;
 
         return true;
@@ -1208,22 +1194,21 @@ void RHI_METAL_DEVICE::DestroyTexture( RHI_TextureHandle handle )
 }
 
 
-void RHI_METAL_DEVICE::UploadTexture( RHI_TextureHandle handle, const void* data,
-                                       size_t sizeBytes )
+void RHI_METAL_DEVICE::UploadTexture( RHI_TextureHandle handle, const void* data, size_t sizeBytes )
 {
     if( !m_texturePool.IsValid( handle ) || !data )
         return;
 
     uint32_t idx = RhiHandleIndex( handle );
-    auto it = m_textures.find( idx );
+    auto     it = m_textures.find( idx );
 
     if( it == m_textures.end() )
         return;
 
     MetalTextureAllocation& alloc = it->second;
-    uint32_t bpp = RhiTextureBytesPerPixel( alloc.desc.format );
-    size_t bytesPerRow = alloc.desc.width * bpp;
-    size_t expectedSize = bytesPerRow * alloc.desc.height;
+    uint32_t                bpp = RhiTextureBytesPerPixel( alloc.desc.format );
+    size_t                  bytesPerRow = alloc.desc.width * bpp;
+    size_t                  expectedSize = bytesPerRow * alloc.desc.height;
 
     if( sizeBytes < expectedSize )
         return;
@@ -1245,14 +1230,14 @@ void RHI_METAL_DEVICE::UploadTexture( RHI_TextureHandle handle, const void* data
                 [&]( id<MTLBlitCommandEncoder> aBlit )
                 {
                     [aBlit copyFromBuffer:staging
-                             sourceOffset:0
-                        sourceBytesPerRow:bytesPerRow
-                      sourceBytesPerImage:expectedSize
-                               sourceSize:size
-                                toTexture:target
-                         destinationSlice:0
-                         destinationLevel:0
-                        destinationOrigin:MTLOriginMake( 0, 0, 0 )];
+                                   sourceOffset:0
+                              sourceBytesPerRow:bytesPerRow
+                            sourceBytesPerImage:expectedSize
+                                     sourceSize:size
+                                      toTexture:target
+                               destinationSlice:0
+                               destinationLevel:0
+                              destinationOrigin:MTLOriginMake( 0, 0, 0 )];
                 } );
     }
 }
@@ -1274,10 +1259,8 @@ RHI_ShaderHandle RHI_METAL_DEVICE::CreateShader( const RHI_SHADER_DESC& desc )
         if( !source )
             return {};
 
-        NSError* error = nil;
-        id<MTLLibrary> library = [m_device newLibraryWithSource:source
-                                                        options:nil
-                                                          error:&error];
+        NSError*       error = nil;
+        id<MTLLibrary> library = [m_device newLibraryWithSource:source options:nil error:&error];
 
         if( !library )
             return {};
@@ -1297,8 +1280,8 @@ RHI_ShaderHandle RHI_METAL_DEVICE::CreateShader( const RHI_SHADER_DESC& desc )
 
         MetalShaderAllocation alloc;
         alloc.function = function;
-        alloc.library  = library;
-        alloc.type     = desc.type;
+        alloc.library = library;
+        alloc.type = desc.type;
         m_shaders[idx] = alloc;
 
         return handle;
@@ -1327,27 +1310,26 @@ RHI_PipelineHandle RHI_METAL_DEVICE::CreatePipeline( const RHI_PIPELINE_DESC& de
             return {};
 
         MTLRenderPipelineDescriptor* pipelineDesc = [[MTLRenderPipelineDescriptor alloc] init];
-        pipelineDesc.vertexFunction   = vsIt->second.function;
+        pipelineDesc.vertexFunction = vsIt->second.function;
         pipelineDesc.fragmentFunction = fsIt->second.function;
 
         RHI_TEXTURE_FORMAT colorFmt = desc.colorFormat;
 
         if( !desc.blendStates.empty() )
         {
-            const RHI_BLEND_STATE& blend = desc.blendStates[0];
-            MTLRenderPipelineColorAttachmentDescriptor* colorAttach =
-                    pipelineDesc.colorAttachments[0];
+            const RHI_BLEND_STATE&                      blend = desc.blendStates[0];
+            MTLRenderPipelineColorAttachmentDescriptor* colorAttach = pipelineDesc.colorAttachments[0];
             colorAttach.pixelFormat = TextureFormatToMTL( colorFmt );
             colorAttach.blendingEnabled = blend.enabled;
 
             if( blend.enabled )
             {
-                colorAttach.sourceRGBBlendFactor      = TranslateBlendFactor( blend.srcColor );
-                colorAttach.destinationRGBBlendFactor  = TranslateBlendFactor( blend.dstColor );
-                colorAttach.rgbBlendOperation          = TranslateBlendOp( blend.colorOp );
-                colorAttach.sourceAlphaBlendFactor     = TranslateBlendFactor( blend.srcAlpha );
+                colorAttach.sourceRGBBlendFactor = TranslateBlendFactor( blend.srcColor );
+                colorAttach.destinationRGBBlendFactor = TranslateBlendFactor( blend.dstColor );
+                colorAttach.rgbBlendOperation = TranslateBlendOp( blend.colorOp );
+                colorAttach.sourceAlphaBlendFactor = TranslateBlendFactor( blend.srcAlpha );
                 colorAttach.destinationAlphaBlendFactor = TranslateBlendFactor( blend.dstAlpha );
-                colorAttach.alphaBlendOperation        = TranslateBlendOp( blend.alphaOp );
+                colorAttach.alphaBlendOperation = TranslateBlendOp( blend.alphaOp );
             }
         }
         else
@@ -1367,7 +1349,7 @@ RHI_PipelineHandle RHI_METAL_DEVICE::CreatePipeline( const RHI_PIPELINE_DESC& de
         for( uint32_t bufIdx = 0; bufIdx < desc.vertexBuffers.size(); bufIdx++ )
         {
             // See VB_BASE_INDEX
-            uint32_t mtlBufIdx = VB_BASE_INDEX + bufIdx;
+            uint32_t                             mtlBufIdx = VB_BASE_INDEX + bufIdx;
             const RHI_VERTEX_BUFFER_LAYOUT_DESC& vbLayout = desc.vertexBuffers[bufIdx];
             vertexDesc.layouts[mtlBufIdx].stride = vbLayout.stride;
 
@@ -1381,17 +1363,17 @@ RHI_PipelineHandle RHI_METAL_DEVICE::CreatePipeline( const RHI_PIPELINE_DESC& de
             for( const auto& attr : vbLayout.attributes )
             {
                 uint32_t loc = attr.location;
-                vertexDesc.attributes[loc].format      = TranslateVertexFormat( attr.format );
-                vertexDesc.attributes[loc].offset      = attr.offset;
+                vertexDesc.attributes[loc].format = TranslateVertexFormat( attr.format );
+                vertexDesc.attributes[loc].offset = attr.offset;
                 vertexDesc.attributes[loc].bufferIndex = mtlBufIdx;
             }
         }
 
         pipelineDesc.vertexDescriptor = vertexDesc;
 
-        NSError* error = nil;
-        id<MTLRenderPipelineState> pipelineState =
-                [m_device newRenderPipelineStateWithDescriptor:pipelineDesc error:&error];
+        NSError*                   error = nil;
+        id<MTLRenderPipelineState> pipelineState = [m_device newRenderPipelineStateWithDescriptor:pipelineDesc
+                                                                                            error:&error];
 
         if( !pipelineState )
             return {};
@@ -1419,20 +1401,20 @@ RHI_PipelineHandle RHI_METAL_DEVICE::CreatePipeline( const RHI_PIPELINE_DESC& de
         uint32_t idx = RhiHandleIndex( handle );
 
         MetalPipelineAllocation alloc;
-        alloc.pipelineState    = pipelineState;
-        alloc.depthStencil     = depthStencilState;
-        alloc.desc             = desc;
-        alloc.primitiveType    = TranslateTopology( desc.topology );
+        alloc.pipelineState = pipelineState;
+        alloc.depthStencil = depthStencilState;
+        alloc.desc = desc;
+        alloc.primitiveType = TranslateTopology( desc.topology );
         m_pipelines[idx] = alloc;
 
-        auto t1 = std::chrono::steady_clock::now();
+        auto   t1 = std::chrono::steady_clock::now();
         double ms = std::chrono::duration<double, std::milli>( t1 - t0 ).count();
         m_totalPipelineCreateMs += ms;
 
         if( ms > 10.0 )
         {
-            wxLogTrace( traceRhi, wxS( "%s: CreatePipeline took %.1fms (total %.1fms)" ),
-                        GetName(), ms, m_totalPipelineCreateMs );
+            wxLogTrace( traceRhi, wxS( "%s: CreatePipeline took %.1fms (total %.1fms)" ), GetName(), ms,
+                        m_totalPipelineCreateMs );
         }
 
         return handle;
@@ -1448,8 +1430,7 @@ void RHI_METAL_DEVICE::DestroyPipeline( RHI_PipelineHandle handle )
 
 // Bind group operations
 
-RHI_BindGroupLayoutHandle RHI_METAL_DEVICE::CreateBindGroupLayout(
-        const RHI_BIND_GROUP_LAYOUT_DESC& desc )
+RHI_BindGroupLayoutHandle RHI_METAL_DEVICE::CreateBindGroupLayout( const RHI_BIND_GROUP_LAYOUT_DESC& desc )
 {
     if( !desc.Validate() )
         return {};
@@ -1515,9 +1496,8 @@ void RHI_METAL_DEVICE::BindGroup( uint32_t groupIndex, RHI_BindGroupHandle group
 }
 
 
-void RHI_METAL_DEVICE::EncodeBindGroup( id<MTLRenderCommandEncoder> encoder,
-                                         uint32_t groupIndex [[maybe_unused]],
-                                         RHI_BindGroupHandle group )
+void RHI_METAL_DEVICE::EncodeBindGroup( id<MTLRenderCommandEncoder> encoder, uint32_t groupIndex [[maybe_unused]],
+                                        RHI_BindGroupHandle group )
 {
     auto bgIt = m_bindGroups.find( RhiHandleIndex( group ) );
 
@@ -1591,8 +1571,8 @@ id<MTLSamplerState> RHI_METAL_DEVICE::TextureSampler()
         return m_textureSampler;
 
     MTLSamplerDescriptor* sd = [[MTLSamplerDescriptor alloc] init];
-    sd.minFilter    = MTLSamplerMinMagFilterLinear;
-    sd.magFilter    = MTLSamplerMinMagFilterLinear;
+    sd.minFilter = MTLSamplerMinMagFilterLinear;
+    sd.magFilter = MTLSamplerMinMagFilterLinear;
     sd.sAddressMode = MTLSamplerAddressModeClampToEdge;
     sd.tAddressMode = MTLSamplerAddressModeClampToEdge;
 
@@ -1648,11 +1628,11 @@ RHI_FramebufferHandle RHI_METAL_DEVICE::CreateFramebuffer( const RHI_FRAMEBUFFER
 
         for( const auto& fmt : desc.colorFormats )
         {
-            MTLTextureDescriptor* texDesc = [MTLTextureDescriptor
-                    texture2DDescriptorWithPixelFormat:TextureFormatToMTL( fmt )
-                                                 width:desc.width
-                                                height:desc.height
-                                             mipmapped:NO];
+            MTLTextureDescriptor* texDesc =
+                    [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:TextureFormatToMTL( fmt )
+                                                                       width:desc.width
+                                                                      height:desc.height
+                                                                   mipmapped:NO];
 
             texDesc.usage = MTLTextureUsageRenderTarget | MTLTextureUsageShaderRead;
             texDesc.storageMode = MTLStorageModePrivate;
@@ -1669,8 +1649,8 @@ RHI_FramebufferHandle RHI_METAL_DEVICE::CreateFramebuffer( const RHI_FRAMEBUFFER
                 return fail();
 
             MetalTextureAllocation texAlloc;
-            texAlloc.texture    = tex;
-            texAlloc.desc.width  = desc.width;
+            texAlloc.texture = tex;
+            texAlloc.desc.width = desc.width;
             texAlloc.desc.height = desc.height;
             texAlloc.desc.format = fmt;
             m_textures[RhiHandleIndex( texHandle )] = texAlloc;
@@ -1681,11 +1661,11 @@ RHI_FramebufferHandle RHI_METAL_DEVICE::CreateFramebuffer( const RHI_FRAMEBUFFER
 
         if( desc.hasDepthStencil )
         {
-            MTLTextureDescriptor* dsDesc = [MTLTextureDescriptor
-                    texture2DDescriptorWithPixelFormat:MTLPixelFormatDepth32Float_Stencil8
-                                                 width:desc.width
-                                                height:desc.height
-                                             mipmapped:NO];
+            MTLTextureDescriptor* dsDesc =
+                    [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatDepth32Float_Stencil8
+                                                                       width:desc.width
+                                                                      height:desc.height
+                                                                   mipmapped:NO];
 
             dsDesc.usage = MTLTextureUsageRenderTarget;
             dsDesc.storageMode = MTLStorageModePrivate;
@@ -1713,14 +1693,14 @@ void RHI_METAL_DEVICE::DestroyFramebuffer( RHI_FramebufferHandle handle )
 }
 
 
-RHI_TextureHandle RHI_METAL_DEVICE::GetFramebufferColorTexture(
-        RHI_FramebufferHandle handle, uint32_t attachmentIndex ) const
+RHI_TextureHandle RHI_METAL_DEVICE::GetFramebufferColorTexture( RHI_FramebufferHandle handle,
+                                                                uint32_t              attachmentIndex ) const
 {
     if( !m_framebufferPool.IsValid( handle ) )
         return {};
 
     uint32_t idx = RhiHandleIndex( handle );
-    auto it = m_framebuffers.find( idx );
+    auto     it = m_framebuffers.find( idx );
 
     if( it == m_framebuffers.end() )
         return {};
@@ -1757,31 +1737,29 @@ bool RHI_METAL_DEVICE::BeginRenderPass( const RHI_RENDER_PASS_BEGIN_DESC& desc )
         if( fbIt == m_framebuffers.end() )
             return false;
 
-        const RHI_RENDER_PASS_DESC& rpDesc = rpIt->second.desc;
+        const RHI_RENDER_PASS_DESC&       rpDesc = rpIt->second.desc;
         const MetalFramebufferAllocation& fb = fbIt->second;
 
         MTLRenderPassDescriptor* passDesc = [MTLRenderPassDescriptor renderPassDescriptor];
 
-        for( uint32_t i = 0; i < fb.colorTextures.size() && i < rpDesc.colorAttachments.size();
-             i++ )
+        for( uint32_t i = 0; i < fb.colorTextures.size() && i < rpDesc.colorAttachments.size(); i++ )
         {
             const RHI_COLOR_ATTACHMENT_DESC& attach = rpDesc.colorAttachments[i];
-            passDesc.colorAttachments[i].texture     = fb.colorTextures[i];
-            passDesc.colorAttachments[i].loadAction  = TranslateLoadOp( attach.loadOp );
+            passDesc.colorAttachments[i].texture = fb.colorTextures[i];
+            passDesc.colorAttachments[i].loadAction = TranslateLoadOp( attach.loadOp );
             passDesc.colorAttachments[i].storeAction = TranslateStoreOp( attach.storeOp );
 
             // The compositor clears to the editor's background colour instead of the pass's static one
             if( desc.hasClearColorOverride && i == 0 )
             {
-                passDesc.colorAttachments[i].clearColor = MTLClearColorMake(
-                        desc.clearColorOverride[0], desc.clearColorOverride[1],
-                        desc.clearColorOverride[2], desc.clearColorOverride[3] );
+                passDesc.colorAttachments[i].clearColor =
+                        MTLClearColorMake( desc.clearColorOverride[0], desc.clearColorOverride[1],
+                                           desc.clearColorOverride[2], desc.clearColorOverride[3] );
             }
             else
             {
                 passDesc.colorAttachments[i].clearColor = MTLClearColorMake(
-                        attach.clearColor[0], attach.clearColor[1],
-                        attach.clearColor[2], attach.clearColor[3] );
+                        attach.clearColor[0], attach.clearColor[1], attach.clearColor[2], attach.clearColor[3] );
             }
         }
 
@@ -1789,14 +1767,14 @@ bool RHI_METAL_DEVICE::BeginRenderPass( const RHI_RENDER_PASS_BEGIN_DESC& desc )
         {
             const RHI_DEPTH_STENCIL_ATTACHMENT_DESC& dsAttach = rpDesc.depthStencilAttachment;
 
-            passDesc.depthAttachment.texture     = fb.depthStencilTexture;
-            passDesc.depthAttachment.loadAction  = TranslateLoadOp( dsAttach.depthLoadOp );
+            passDesc.depthAttachment.texture = fb.depthStencilTexture;
+            passDesc.depthAttachment.loadAction = TranslateLoadOp( dsAttach.depthLoadOp );
             passDesc.depthAttachment.storeAction = TranslateStoreOp( dsAttach.depthStoreOp );
-            passDesc.depthAttachment.clearDepth  = dsAttach.clearDepth;
+            passDesc.depthAttachment.clearDepth = dsAttach.clearDepth;
 
-            passDesc.stencilAttachment.texture      = fb.depthStencilTexture;
-            passDesc.stencilAttachment.loadAction   = TranslateLoadOp( dsAttach.stencilLoadOp );
-            passDesc.stencilAttachment.storeAction  = TranslateStoreOp( dsAttach.stencilStoreOp );
+            passDesc.stencilAttachment.texture = fb.depthStencilTexture;
+            passDesc.stencilAttachment.loadAction = TranslateLoadOp( dsAttach.stencilLoadOp );
+            passDesc.stencilAttachment.storeAction = TranslateStoreOp( dsAttach.stencilStoreOp );
             passDesc.stencilAttachment.clearStencil = dsAttach.clearStencil;
         }
 
@@ -1814,7 +1792,7 @@ bool RHI_METAL_DEVICE::BeginRenderPass( const RHI_RENDER_PASS_BEGIN_DESC& desc )
         }
 
         m_renderPassActive = true;
-        m_boundPipeline    = {};
+        m_boundPipeline = {};
 
         return true;
     }
@@ -1854,14 +1832,14 @@ void RHI_METAL_DEVICE::SetViewport( const RHI_VIEWPORT& viewport )
 
     MTLViewport vp;
     vp.originX = viewport.x;
-    vp.width   = viewport.width;
-    vp.znear   = viewport.minDepth;
-    vp.zfar    = viewport.maxDepth;
+    vp.width = viewport.width;
+    vp.znear = viewport.minDepth;
+    vp.zfar = viewport.maxDepth;
 
     // The RHI projection flips Y, so the viewport is inverted too or Metal's top-left origin would leave
     // screen-space effects upside down relative to the geometry.
     vp.originY = viewport.y + viewport.height;
-    vp.height  = -viewport.height;
+    vp.height = -viewport.height;
 
     [m_activeEncoder setViewport:vp];
 }
@@ -1873,9 +1851,9 @@ void RHI_METAL_DEVICE::SetScissor( const RHI_SCISSOR_RECT& scissor )
         return;
 
     MTLScissorRect rect;
-    rect.x      = std::max( 0, (int)scissor.x );
-    rect.y      = std::max( 0, (int)scissor.y );
-    rect.width  = scissor.width;
+    rect.x = std::max( 0, (int) scissor.x );
+    rect.y = std::max( 0, (int) scissor.y );
+    rect.width = scissor.width;
     rect.height = scissor.height;
 
     [m_activeEncoder setScissorRect:rect];
@@ -1959,15 +1937,12 @@ void RHI_METAL_DEVICE::Draw( uint32_t vertexCount, uint32_t firstVertex )
     if( !m_activeEncoder || !m_boundPipeline )
         return;
 
-    [m_activeEncoder drawPrimitives:m_cachedPrimitiveType
-                        vertexStart:firstVertex
-                        vertexCount:vertexCount];
+    [m_activeEncoder drawPrimitives:m_cachedPrimitiveType vertexStart:firstVertex vertexCount:vertexCount];
 }
 
 
-void RHI_METAL_DEVICE::DrawInstanced( uint32_t vertexCount, uint32_t instanceCount,
-                                       uint32_t firstVertex, int32_t /*vertexOffset*/,
-                                       uint32_t firstInstance )
+void RHI_METAL_DEVICE::DrawInstanced( uint32_t vertexCount, uint32_t instanceCount, uint32_t firstVertex,
+                                      int32_t /*vertexOffset*/, uint32_t firstInstance )
 {
     // Callers bind only vertex buffers, never an index buffer, so this is a non-indexed draw to match
     // vkCmdDraw in the Vulkan backend.
@@ -1983,7 +1958,7 @@ void RHI_METAL_DEVICE::DrawInstanced( uint32_t vertexCount, uint32_t instanceCou
 
 
 void RHI_METAL_DEVICE::DrawIndexedInstanced( uint32_t indexCount, uint32_t instanceCount, uint32_t firstIndex,
-                                              int32_t vertexOffset, uint32_t firstInstance )
+                                             int32_t vertexOffset, uint32_t firstInstance )
 {
     if( !m_activeEncoder || !m_boundPipeline || !m_cachedIndexBuffer )
         return;
@@ -2031,7 +2006,7 @@ void RHI_METAL_DEVICE::DestroySurface( RHI_SurfaceHandle handle )
         return;
 
     uint32_t idx = RhiHandleIndex( handle );
-    auto it = m_surfaces.find( idx );
+    auto     it = m_surfaces.find( idx );
 
     if( it != m_surfaces.end() )
     {
@@ -2076,16 +2051,15 @@ RHI_SwapchainHandle RHI_METAL_DEVICE::CreateSwapchain( const RHI_SWAPCHAIN_DESC&
             return {};
 
         MetalSwapchainAllocation alloc;
-        alloc.surface  = desc.surface;
-        alloc.width    = desc.width;
-        alloc.height   = desc.height;
+        alloc.surface = desc.surface;
+        alloc.width = desc.width;
+        alloc.height = desc.height;
         alloc.dpiScale = desc.dpiScale;
 
         sizeLayer( surf.layer, desc.width, desc.height, desc.dpiScale );
 
         // WindowServer composites every window, so a present that skips the refresh cannot tear
-        alloc.displaySync = RhiChoosePresentMode( { RHI_PRESENT_MODE::IMMEDIATE }, true )
-                            == RHI_PRESENT_MODE::FIFO;
+        alloc.displaySync = RhiChoosePresentMode( { RHI_PRESENT_MODE::IMMEDIATE }, true ) == RHI_PRESENT_MODE::FIFO;
         surf.layer.displaySyncEnabled = alloc.displaySync ? YES : NO;
 
         static bool s_logged = false;
@@ -2102,8 +2076,7 @@ RHI_SwapchainHandle RHI_METAL_DEVICE::CreateSwapchain( const RHI_SWAPCHAIN_DESC&
 }
 
 
-bool RHI_METAL_DEVICE::ResizeSwapchain( RHI_SwapchainHandle handle, uint32_t width,
-                                         uint32_t height, float dpiScale )
+bool RHI_METAL_DEVICE::ResizeSwapchain( RHI_SwapchainHandle handle, uint32_t width, uint32_t height, float dpiScale )
 {
     @autoreleasepool
     {
@@ -2116,8 +2089,8 @@ bool RHI_METAL_DEVICE::ResizeSwapchain( RHI_SwapchainHandle handle, uint32_t wid
             return false;
 
         MetalSwapchainAllocation& sc = it->second;
-        sc.width    = width;
-        sc.height   = height;
+        sc.width = width;
+        sc.height = height;
         sc.dpiScale = dpiScale;
 
         auto surfIt = m_surfaces.find( RhiHandleIndex( sc.surface ) );
@@ -2138,7 +2111,7 @@ void RHI_METAL_DEVICE::DestroySwapchain( RHI_SwapchainHandle handle )
         return;
 
     uint32_t idx = RhiHandleIndex( handle );
-    auto it = m_swapchains.find( idx );
+    auto     it = m_swapchains.find( idx );
 
     if( it != m_swapchains.end() )
     {
@@ -2159,25 +2132,24 @@ bool RHI_METAL_DEVICE::EnsureBlitPipeline( MTLPixelFormat aTargetFormat )
     {
         // Texture (0,0) lands at the top-left of the target with no vertical flip, matching the Vulkan
         // present blit.
-        NSString* src =
-            @"#include <metal_stdlib>\n"
-             "using namespace metal;\n"
-             "struct BlitVSOut { float4 position [[position]]; float2 uv; };\n"
-             "vertex BlitVSOut kicad_rhi_blit_vs( uint vid [[vertex_id]] ) {\n"
-             "    float2 pos = float2( vid == 1 ? 3.0 : -1.0, vid == 2 ? 3.0 : -1.0 );\n"
-             "    BlitVSOut out;\n"
-             "    out.position = float4( pos, 0.0, 1.0 );\n"
-             "    out.uv = float2( ( pos.x + 1.0 ) * 0.5, ( 1.0 - pos.y ) * 0.5 );\n"
-             "    return out;\n"
-             "}\n"
-             "fragment float4 kicad_rhi_blit_fs( BlitVSOut in [[stage_in]],\n"
-             "        texture2d<float> tex [[texture(0)]], sampler samp [[sampler(0)]],\n"
-             "        constant float4& rect [[buffer(0)]] ) {\n"
-             "    return tex.sample( samp, rect.xy + in.uv * rect.zw );\n"
-             "}\n";
+        NSString* src = @"#include <metal_stdlib>\n"
+                         "using namespace metal;\n"
+                         "struct BlitVSOut { float4 position [[position]]; float2 uv; };\n"
+                         "vertex BlitVSOut kicad_rhi_blit_vs( uint vid [[vertex_id]] ) {\n"
+                         "    float2 pos = float2( vid == 1 ? 3.0 : -1.0, vid == 2 ? 3.0 : -1.0 );\n"
+                         "    BlitVSOut out;\n"
+                         "    out.position = float4( pos, 0.0, 1.0 );\n"
+                         "    out.uv = float2( ( pos.x + 1.0 ) * 0.5, ( 1.0 - pos.y ) * 0.5 );\n"
+                         "    return out;\n"
+                         "}\n"
+                         "fragment float4 kicad_rhi_blit_fs( BlitVSOut in [[stage_in]],\n"
+                         "        texture2d<float> tex [[texture(0)]], sampler samp [[sampler(0)]],\n"
+                         "        constant float4& rect [[buffer(0)]] ) {\n"
+                         "    return tex.sample( samp, rect.xy + in.uv * rect.zw );\n"
+                         "}\n";
 
         NSError*       error = nil;
-        id<MTLLibrary> lib   = [m_device newLibraryWithSource:src options:nil error:&error];
+        id<MTLLibrary> lib = [m_device newLibraryWithSource:src options:nil error:&error];
 
         if( !lib )
         {
@@ -2193,12 +2165,11 @@ bool RHI_METAL_DEVICE::EnsureBlitPipeline( MTLPixelFormat aTargetFormat )
             return false;
 
         MTLRenderPipelineDescriptor* pd = [[MTLRenderPipelineDescriptor alloc] init];
-        pd.vertexFunction                  = vs;
-        pd.fragmentFunction                = fs;
+        pd.vertexFunction = vs;
+        pd.fragmentFunction = fs;
         pd.colorAttachments[0].pixelFormat = aTargetFormat;
 
-        id<MTLRenderPipelineState> pso =
-                [m_device newRenderPipelineStateWithDescriptor:pd error:&error];
+        id<MTLRenderPipelineState> pso = [m_device newRenderPipelineStateWithDescriptor:pd error:&error];
 
         if( !pso )
         {
@@ -2207,7 +2178,7 @@ bool RHI_METAL_DEVICE::EnsureBlitPipeline( MTLPixelFormat aTargetFormat )
             return false;
         }
 
-        m_blitPipeline       = pso;
+        m_blitPipeline = pso;
         m_blitPipelineFormat = aTargetFormat;
         return true;
     }
@@ -2224,8 +2195,8 @@ bool RHI_METAL_DEVICE::BlitTextureToTarget( id<MTLCommandBuffer> aCmdBuf, id<MTL
         return false;
 
     MTLRenderPassDescriptor* rp = [MTLRenderPassDescriptor renderPassDescriptor];
-    rp.colorAttachments[0].texture     = aDstTex;
-    rp.colorAttachments[0].loadAction  = MTLLoadActionDontCare;
+    rp.colorAttachments[0].texture = aDstTex;
+    rp.colorAttachments[0].loadAction = MTLLoadActionDontCare;
     rp.colorAttachments[0].storeAction = MTLStoreActionStore;
 
     id<MTLRenderCommandEncoder> enc = [aCmdBuf renderCommandEncoderWithDescriptor:rp];
@@ -2331,7 +2302,7 @@ RHI_FRAME_OP_RESULT RHI_METAL_DEVICE::Present( RHI_SwapchainHandle handle, RHI_F
             return RHI_FRAME_OP_RESULT::ERROR;
 
         MetalSwapchainAllocation& sc = it->second;
-        auto surfIt = m_surfaces.find( RhiHandleIndex( sc.surface ) );
+        auto                      surfIt = m_surfaces.find( RhiHandleIndex( sc.surface ) );
 
         if( surfIt == m_surfaces.end() )
             return RHI_FRAME_OP_RESULT::ERROR;
@@ -2377,16 +2348,15 @@ RHI_FRAME_OP_RESULT RHI_METAL_DEVICE::Present( RHI_SwapchainHandle handle, RHI_F
         }
 
         // A drawable that is never shown still reports, with a presented time of zero
-        [drawable addPresentedHandler:^( id<MTLDrawable> aDrawable )
-                  {
-                      std::lock_guard<std::mutex> lock( inFlight->mutex );
+        [drawable addPresentedHandler:^( id<MTLDrawable> aDrawable ) {
+          std::lock_guard<std::mutex> lock( inFlight->mutex );
 
-                      if( aDrawable.presentedTime > inFlight->lastPresentedTime )
-                          inFlight->lastPresentedTime = aDrawable.presentedTime;
+          if( aDrawable.presentedTime > inFlight->lastPresentedTime )
+              inFlight->lastPresentedTime = aDrawable.presentedTime;
 
-                      inFlight->count--;
-                      inFlight->presented.notify_all();
-                  }];
+          inFlight->count--;
+          inFlight->presented.notify_all();
+        }];
 
         [cmdBuf presentDrawable:drawable];
         [cmdBuf commit];
@@ -2426,14 +2396,14 @@ bool RHI_METAL_DEVICE::CopyFramebufferDepth( RHI_FramebufferHandle aSource, RHI_
         blit.label = @"depth copy";
 
         [blit copyFromTexture:src
-                  sourceSlice:0
-                  sourceLevel:0
-                 sourceOrigin:MTLOriginMake( aSourceX, aSourceY, 0 )
-                   sourceSize:MTLSizeMake( dst.width, dst.height, 1 )
-                    toTexture:dst
-             destinationSlice:0
-             destinationLevel:0
-            destinationOrigin:MTLOriginMake( 0, 0, 0 )];
+                      sourceSlice:0
+                      sourceLevel:0
+                     sourceOrigin:MTLOriginMake( aSourceX, aSourceY, 0 )
+                       sourceSize:MTLSizeMake( dst.width, dst.height, 1 )
+                        toTexture:dst
+                 destinationSlice:0
+                 destinationLevel:0
+                destinationOrigin:MTLOriginMake( 0, 0, 0 )];
         [blit endEncoding];
 
         [commandBuffer commit];
@@ -2449,9 +2419,8 @@ bool RHI_METAL_DEVICE::CopyFramebufferDepth( RHI_FramebufferHandle aSource, RHI_
 }
 
 
-bool RHI_METAL_DEVICE::ReadbackFramebufferPixels( RHI_FramebufferHandle handle,
-                                                    uint32_t attachmentIndex,
-                                                    void* buffer, size_t bufferSize )
+bool RHI_METAL_DEVICE::ReadbackFramebufferPixels( RHI_FramebufferHandle handle, uint32_t attachmentIndex, void* buffer,
+                                                  size_t bufferSize )
 {
     // Read back what the queued passes drew, not what was there before them
     SyncSubmittedPasses();
@@ -2476,9 +2445,9 @@ bool RHI_METAL_DEVICE::ReadbackFramebufferPixels( RHI_FramebufferHandle handle,
         if( !srcTex )
             return false;
 
-        uint32_t width  = fb.desc.width;
+        uint32_t width = fb.desc.width;
         uint32_t height = fb.desc.height;
-        uint32_t bpp    = 4;
+        uint32_t bpp = 4;
 
         if( fb.desc.colorFormats.size() > attachmentIndex )
             bpp = RhiTextureBytesPerPixel( fb.desc.colorFormats[attachmentIndex] );
@@ -2492,8 +2461,7 @@ bool RHI_METAL_DEVICE::ReadbackFramebufferPixels( RHI_FramebufferHandle handle,
         // The CPU cannot read a Private texture, so blit it into a Shared buffer first
         if( [srcTex storageMode] == MTLStorageModePrivate )
         {
-            id<MTLBuffer> readback = [m_device newBufferWithLength:requiredSize
-                                                           options:MTLResourceStorageModeShared];
+            id<MTLBuffer> readback = [m_device newBufferWithLength:requiredSize options:MTLResourceStorageModeShared];
 
             if( !readback )
                 return false;
@@ -2505,14 +2473,14 @@ bool RHI_METAL_DEVICE::ReadbackFramebufferPixels( RHI_FramebufferHandle handle,
                 return false;
 
             [blit copyFromTexture:srcTex
-                          sourceSlice:0
-                          sourceLevel:0
-                         sourceOrigin:MTLOriginMake( 0, 0, 0 )
-                           sourceSize:MTLSizeMake( width, height, 1 )
-                             toBuffer:readback
-                    destinationOffset:0
-               destinationBytesPerRow:bytesPerRow
-             destinationBytesPerImage:requiredSize];
+                                 sourceSlice:0
+                                 sourceLevel:0
+                                sourceOrigin:MTLOriginMake( 0, 0, 0 )
+                                  sourceSize:MTLSizeMake( width, height, 1 )
+                                    toBuffer:readback
+                           destinationOffset:0
+                      destinationBytesPerRow:bytesPerRow
+                    destinationBytesPerImage:requiredSize];
 
             [blit endEncoding];
             [cmdBuf commit];
@@ -2593,10 +2561,10 @@ void RHI_METAL_DEVICE::FreeNativeResource( const RHI_DEFERRED_RELEASE_ENTRY& ent
 void RHI_METAL_DEVICE::ExecuteDeferredReleases()
 {
     m_deferredReleaseQueue.ProcessRetired( m_frameCounter,
-            [this]( const RHI_DEFERRED_RELEASE_ENTRY& entry )
-            {
-                FreeNativeResource( entry );
-            } );
+                                           [this]( const RHI_DEFERRED_RELEASE_ENTRY& entry )
+                                           {
+                                               FreeNativeResource( entry );
+                                           } );
 }
 
 

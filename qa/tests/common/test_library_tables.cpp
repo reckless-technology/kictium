@@ -53,13 +53,13 @@ BOOST_AUTO_TEST_SUITE( LibraryTables )
 
 BOOST_AUTO_TEST_CASE( Grammar )
 {
-    BOOST_REQUIRE( tao::pegtl::analyze< LIBRARY_TABLE_GRAMMAR::LIB_TABLE_FILE >( 1 ) == 0 );
+    BOOST_REQUIRE( tao::pegtl::analyze<LIBRARY_TABLE_GRAMMAR::LIB_TABLE_FILE>( 1 ) == 0 );
 }
 
 
 BOOST_AUTO_TEST_CASE( EmptyString )
 {
-    LIBRARY_TABLE_PARSER parser;
+    LIBRARY_TABLE_PARSER                                parser;
     tl::expected<LIBRARY_TABLE_IR, LIBRARY_PARSE_ERROR> result = parser.ParseBuffer( "" );
     BOOST_REQUIRE( !result.has_value() );
 }
@@ -67,10 +67,7 @@ BOOST_AUTO_TEST_CASE( EmptyString )
 
 BOOST_AUTO_TEST_CASE( ParseFromFile )
 {
-    std::vector<std::string> cases = {
-        "sym-lib-table",
-        "fp-lib-table"
-    };
+    std::vector<std::string> cases = { "sym-lib-table", "fp-lib-table" };
 
     std::filesystem::path p( KI_TEST::GetTestDataRootDir() );
     p.append( "libraries/" );
@@ -95,8 +92,8 @@ BOOST_AUTO_TEST_CASE( ParseAndConstruct )
     {
         wxString filename;
         wxString expected_error;
-        size_t expected_rows;
-        bool check_formatted = true;
+        size_t   expected_rows;
+        bool     check_formatted = true;
     };
 
     std::vector<TESTCASE> cases = {
@@ -123,13 +120,13 @@ BOOST_AUTO_TEST_CASE( ParseAndConstruct )
 
             BOOST_REQUIRE( table.IsOk() == ( expected_error.IsEmpty() ) );
 
-            BOOST_REQUIRE_MESSAGE( table.Rows().size() == expected_rows,
-                                   wxString::Format( "Expected %zu rows but got %zu",
-                                                     expected_rows, table.Rows().size() ) );
+            BOOST_REQUIRE_MESSAGE(
+                    table.Rows().size() == expected_rows,
+                    wxString::Format( "Expected %zu rows but got %zu", expected_rows, table.Rows().size() ) );
 
-            BOOST_REQUIRE_MESSAGE( table.ErrorDescription() == expected_error,
-                                   wxString::Format( "Expected error '%s' but got '%s'",
-                                                     expected_error, table.ErrorDescription() ) );
+            BOOST_REQUIRE_MESSAGE(
+                    table.ErrorDescription() == expected_error,
+                    wxString::Format( "Expected error '%s' but got '%s'", expected_error, table.ErrorDescription() ) );
 
             // Non-parsed tables can't be formatted
             if( !table.IsOk() || !check_formatted )
@@ -145,8 +142,7 @@ BOOST_AUTO_TEST_CASE( ParseAndConstruct )
 
             STRING_FORMATTER formatter;
             table.Format( &formatter );
-            KICAD_FORMAT::Prettify( formatter.MutableString(),
-                                    KICAD_FORMAT::FORMAT_MODE::LIBRARY_TABLE );
+            KICAD_FORMAT::Prettify( formatter.MutableString(), KICAD_FORMAT::FORMAT_MODE::LIBRARY_TABLE );
 
             if( formatter.GetString().compare( inData ) != 0 )
             {
@@ -240,8 +236,7 @@ BOOST_AUTO_TEST_CASE( NestedTablesDisabledHidden )
     LIBRARY_TABLE disabledTable( fn, LIBRARY_TABLE_SCOPE::GLOBAL );
     BOOST_REQUIRE( disabledTable.IsOk() );
     BOOST_REQUIRE_MESSAGE( disabledTable.Rows().size() == 4,
-                           wxString::Format( "Expected 4 rows but got %zu",
-                                             disabledTable.Rows().size() ) );
+                           wxString::Format( "Expected 4 rows but got %zu", disabledTable.Rows().size() ) );
 
     // Verify the disabled flag is parsed correctly on the nested table row
     bool foundDisabledRow = false;
@@ -250,22 +245,19 @@ BOOST_AUTO_TEST_CASE( NestedTablesDisabledHidden )
     {
         if( row.Type() == LIBRARY_TABLE_ROW::TABLE_TYPE_NAME )
         {
-            BOOST_REQUIRE_MESSAGE( row.Disabled(),
-                                   "Nested table row should have disabled flag set" );
+            BOOST_REQUIRE_MESSAGE( row.Disabled(), "Nested table row should have disabled flag set" );
             foundDisabledRow = true;
         }
     }
 
-    BOOST_REQUIRE_MESSAGE( foundDisabledRow,
-                           "Disabled nested table row not found in parsed table" );
+    BOOST_REQUIRE_MESSAGE( foundDisabledRow, "Disabled nested table row not found in parsed table" );
 
     // Test hidden nested table has same behavior
     fn.SetName( "nested-hidden" );
     LIBRARY_TABLE hiddenTable( fn, LIBRARY_TABLE_SCOPE::GLOBAL );
     BOOST_REQUIRE( hiddenTable.IsOk() );
     BOOST_REQUIRE_MESSAGE( hiddenTable.Rows().size() == 4,
-                           wxString::Format( "Expected 4 rows but got %zu",
-                                             hiddenTable.Rows().size() ) );
+                           wxString::Format( "Expected 4 rows but got %zu", hiddenTable.Rows().size() ) );
 
     bool foundHiddenRow = false;
 
@@ -273,14 +265,12 @@ BOOST_AUTO_TEST_CASE( NestedTablesDisabledHidden )
     {
         if( row.Type() == LIBRARY_TABLE_ROW::TABLE_TYPE_NAME )
         {
-            BOOST_REQUIRE_MESSAGE( row.Hidden(),
-                                   "Nested table row should have hidden flag set" );
+            BOOST_REQUIRE_MESSAGE( row.Hidden(), "Nested table row should have hidden flag set" );
             foundHiddenRow = true;
         }
     }
 
-    BOOST_REQUIRE_MESSAGE( foundHiddenRow,
-                           "Hidden nested table row not found in parsed table" );
+    BOOST_REQUIRE_MESSAGE( foundHiddenRow, "Hidden nested table row not found in parsed table" );
 }
 
 
@@ -327,10 +317,9 @@ BOOST_AUTO_TEST_CASE( InsertRowPreservesExistingRowPointers )
         {
             BOOST_REQUIRE_MESSAGE(
                     seededPointers[j]->URI() == seededUris[j],
-                    wxString::Format(
-                            wxS( "Seed row %zu pointer was invalidated after inserting %d rows: "
-                                 "expected URI '%s', got '%s'" ),
-                            j, i + 1, seededUris[j], seededPointers[j]->URI() ) );
+                    wxString::Format( wxS( "Seed row %zu pointer was invalidated after inserting %d rows: "
+                                           "expected URI '%s', got '%s'" ),
+                                      j, i + 1, seededUris[j], seededPointers[j]->URI() ) );
         }
     }
 }
@@ -371,12 +360,9 @@ BOOST_AUTO_TEST_CASE( IsPcmManagedRow_URITemplateMatching )
           wxS( "Row using a different env var must not be flagged as PCM-managed" ) },
         { wxS( "${KIPRJMOD}/libs/local.kicad_sym" ), false,
           wxS( "Project-relative row must not be flagged as PCM-managed" ) },
-        { wxS( "/abs/path/to/lib.kicad_sym" ), false,
-          wxS( "Absolute path row must not be flagged as PCM-managed" ) },
-        { wxS( "${}" ), false,
-          wxS( "Malformed empty var name must not match" ) },
-        { wxS( "${KICAD10_3RD_PARTY_EXTRA}/foo" ), false,
-          wxS( "Similar-but-different var name must not match" ) },
+        { wxS( "/abs/path/to/lib.kicad_sym" ), false, wxS( "Absolute path row must not be flagged as PCM-managed" ) },
+        { wxS( "${}" ), false, wxS( "Malformed empty var name must not match" ) },
+        { wxS( "${KICAD10_3RD_PARTY_EXTRA}/foo" ), false, wxS( "Similar-but-different var name must not match" ) },
         // Issue #23476: a user who repurposes KICADn_3RD_PARTY to point at their own
         // library collection adds libraries directly under that root (no PCM category
         // folder). Such rows must not be treated as PCM-managed or auto-remove deletes
@@ -412,11 +398,9 @@ BOOST_AUTO_TEST_CASE( IsPcmManagedRow_URITemplateMatching )
 
         bool actual = LIBRARY_MANAGER::IsPcmManagedRow( row );
 
-        BOOST_CHECK_MESSAGE(
-                actual == c.expectedPcmManaged,
-                wxString::Format( wxS( "%s: URI='%s' expected=%d actual=%d" ),
-                                  c.description, c.uri, c.expectedPcmManaged ? 1 : 0,
-                                  actual ? 1 : 0 ) );
+        BOOST_CHECK_MESSAGE( actual == c.expectedPcmManaged,
+                             wxString::Format( wxS( "%s: URI='%s' expected=%d actual=%d" ), c.description, c.uri,
+                                               c.expectedPcmManaged ? 1 : 0, actual ? 1 : 0 ) );
     }
 }
 
@@ -686,8 +670,7 @@ BOOST_AUTO_TEST_CASE( CreateGlobalTableEmptyWhenNoStockTable )
         return;
     }
 
-    const wxString tablePath =
-            LIBRARY_MANAGER::DefaultGlobalTablePath( LIBRARY_TABLE_TYPE::DESIGN_BLOCK );
+    const wxString tablePath = LIBRARY_MANAGER::DefaultGlobalTablePath( LIBRARY_TABLE_TYPE::DESIGN_BLOCK );
 
     // RAII guard: restore the global table file to its original state after the test.
     struct FILE_RESTORE
@@ -696,7 +679,8 @@ BOOST_AUTO_TEST_CASE( CreateGlobalTableEmptyWhenNoStockTable )
         bool     existed = false;
         wxString contents;
 
-        explicit FILE_RESTORE( const wxString& aPath ) : path( aPath )
+        explicit FILE_RESTORE( const wxString& aPath ) :
+                path( aPath )
         {
             existed = wxFileName::FileExists( path );
 
@@ -744,14 +728,13 @@ BOOST_AUTO_TEST_CASE( StockTableReferenceURIHonorsExternalDefinition )
     // Preserve and restore the original entry so neighbouring tests are unaffected.
     KI_TEST::SCOPED_PGM_ENV_VAR envVarGuard( templateVar, wxEmptyString );
 
-    for( LIBRARY_TABLE_TYPE type : { LIBRARY_TABLE_TYPE::SYMBOL, LIBRARY_TABLE_TYPE::FOOTPRINT,
-                                     LIBRARY_TABLE_TYPE::DESIGN_BLOCK } )
+    for( LIBRARY_TABLE_TYPE type :
+         { LIBRARY_TABLE_TYPE::SYMBOL, LIBRARY_TABLE_TYPE::FOOTPRINT, LIBRARY_TABLE_TYPE::DESIGN_BLOCK } )
     {
         ENV_VAR_ITEM& entry = envVarGuard.GetItem();
 
         entry.SetDefinedExternally( false );
-        BOOST_CHECK_EQUAL( LIBRARY_MANAGER::StockTableReferenceURI( type ),
-                           LIBRARY_MANAGER::StockTablePath( type ) );
+        BOOST_CHECK_EQUAL( LIBRARY_MANAGER::StockTableReferenceURI( type ), LIBRARY_MANAGER::StockTablePath( type ) );
 
         entry.SetDefinedExternally( true );
         BOOST_CHECK_EQUAL( LIBRARY_MANAGER::StockTableReferenceURI( type ),
@@ -781,11 +764,11 @@ static LIBRARY_TABLE makeImportedSymbolTable( const std::vector<std::pair<wxStri
 static size_t countChainedKiCadRows( const LIBRARY_TABLE& aTable )
 {
     return std::ranges::count_if( aTable.Rows(),
-            []( const LIBRARY_TABLE_ROW& aRow )
-            {
-                return aRow.Type() == LIBRARY_TABLE_ROW::TABLE_TYPE_NAME
-                       && aRow.Nickname() == wxS( "KiCad" );
-            } );
+                                  []( const LIBRARY_TABLE_ROW& aRow )
+                                  {
+                                      return aRow.Type() == LIBRARY_TABLE_ROW::TABLE_TYPE_NAME
+                                             && aRow.Nickname() == wxS( "KiCad" );
+                                  } );
 }
 
 
@@ -799,14 +782,14 @@ BOOST_AUTO_TEST_CASE( MigrateBuiltInLibraries_NoStockRefsAddsNothing )
     const wxString stockPath = wxS( "${KICAD10_SYMBOL_DIR}/sym-lib-table" );
 
     LIBRARY_TABLE table = makeImportedSymbolTable( {
-        { wxS( "MyParts" ),   wxS( "${KIPRJMOD}/../libs/MyParts.kicad_sym" ) },
-        { wxS( "MyPassives" ), wxS( "/home/user/kicad/MyPassives.kicad_sym" ) },
+            { wxS( "MyParts" ), wxS( "${KIPRJMOD}/../libs/MyParts.kicad_sym" ) },
+            { wxS( "MyPassives" ), wxS( "/home/user/kicad/MyPassives.kicad_sym" ) },
     } );
 
     const size_t rowsBefore = table.Rows().size();
 
-    bool modified = STARTWIZARD_PROVIDER_LIBRARIES::MigrateBuiltInLibraries(
-            table, LIBRARY_TABLE_TYPE::SYMBOL, stockPath, true );
+    bool modified = STARTWIZARD_PROVIDER_LIBRARIES::MigrateBuiltInLibraries( table, LIBRARY_TABLE_TYPE::SYMBOL,
+                                                                             stockPath, true );
 
     BOOST_CHECK_MESSAGE( !modified, "Table with no stock references should not be modified" );
     BOOST_CHECK_EQUAL( table.Rows().size(), rowsBefore );
@@ -820,12 +803,12 @@ BOOST_AUTO_TEST_CASE( MigrateBuiltInLibraries_DirectStockRowsBecomeChained )
     const wxString stockPath = wxS( "${KICAD10_SYMBOL_DIR}/sym-lib-table" );
 
     LIBRARY_TABLE table = makeImportedSymbolTable( {
-        { wxS( "Device" ),  wxS( "${KICAD9_SYMBOL_DIR}/Device.kicad_sym" ) },
-        { wxS( "MyParts" ), wxS( "${KIPRJMOD}/../libs/MyParts.kicad_sym" ) },
+            { wxS( "Device" ), wxS( "${KICAD9_SYMBOL_DIR}/Device.kicad_sym" ) },
+            { wxS( "MyParts" ), wxS( "${KIPRJMOD}/../libs/MyParts.kicad_sym" ) },
     } );
 
-    bool modified = STARTWIZARD_PROVIDER_LIBRARIES::MigrateBuiltInLibraries(
-            table, LIBRARY_TABLE_TYPE::SYMBOL, stockPath, true );
+    bool modified = STARTWIZARD_PROVIDER_LIBRARIES::MigrateBuiltInLibraries( table, LIBRARY_TABLE_TYPE::SYMBOL,
+                                                                             stockPath, true );
 
     BOOST_CHECK( modified );
     BOOST_CHECK_EQUAL( countChainedKiCadRows( table ), 1u );
@@ -854,8 +837,8 @@ BOOST_AUTO_TEST_CASE( MigrateBuiltInLibraries_ChainedRowMigratedInPlace )
     mine.SetURI( wxS( "${KIPRJMOD}/../libs/MyParts.kicad_sym" ) );
     mine.SetType( wxS( "KiCad" ) );
 
-    bool modified = STARTWIZARD_PROVIDER_LIBRARIES::MigrateBuiltInLibraries(
-            table, LIBRARY_TABLE_TYPE::SYMBOL, stockPath, true );
+    bool modified = STARTWIZARD_PROVIDER_LIBRARIES::MigrateBuiltInLibraries( table, LIBRARY_TABLE_TYPE::SYMBOL,
+                                                                             stockPath, true );
 
     BOOST_CHECK( modified );
     BOOST_CHECK_EQUAL( countChainedKiCadRows( table ), 1u );
@@ -879,8 +862,7 @@ BOOST_AUTO_TEST_CASE( QuotedTextRoundTripsEscapes )
 {
     LIBRARY_TABLE_PARSER parser;
 
-    const std::string escaped =
-            "(sym_lib_table (lib (name \"x\") (descr \"say \\\"hi\\\"\\\\line1\\nline2\\r\")))";
+    const std::string escaped = "(sym_lib_table (lib (name \"x\") (descr \"say \\\"hi\\\"\\\\line1\\nline2\\r\")))";
 
     tl::expected<LIBRARY_TABLE_IR, LIBRARY_PARSE_ERROR> result = parser.ParseBuffer( escaped );
     BOOST_REQUIRE( result.has_value() );
@@ -900,10 +882,8 @@ BOOST_AUTO_TEST_CASE( QuotedTextRoundTripsEscapes )
     STRING_FORMATTER formatter;
     table.Format( &formatter );
 
-    tl::expected<LIBRARY_TABLE_IR, LIBRARY_PARSE_ERROR> reparsed =
-            parser.ParseBuffer( formatter.GetString() );
-    BOOST_REQUIRE_MESSAGE( reparsed.has_value(),
-                           "a formatted table containing escaped quotes/newlines must re-parse" );
+    tl::expected<LIBRARY_TABLE_IR, LIBRARY_PARSE_ERROR> reparsed = parser.ParseBuffer( formatter.GetString() );
+    BOOST_REQUIRE_MESSAGE( reparsed.has_value(), "a formatted table containing escaped quotes/newlines must re-parse" );
 
     if( reparsed.has_value() && !reparsed->rows.empty() )
         BOOST_CHECK_EQUAL( reparsed->rows[0].description, row.Description() );

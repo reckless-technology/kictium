@@ -47,21 +47,18 @@ class DRC_RTREE
 public:
     struct ITEM_WITH_SHAPE
     {
-        ITEM_WITH_SHAPE( BOARD_ITEM *aParent, const SHAPE* aShape,
-                         std::shared_ptr<SHAPE> aParentShape ) :
-            parent( aParent ),
-            shape( aShape ),
-            shapeStorage( nullptr ),
-            parentShape( std::move( aParentShape ) )
-        {};
+        ITEM_WITH_SHAPE( BOARD_ITEM* aParent, const SHAPE* aShape, std::shared_ptr<SHAPE> aParentShape ) :
+                parent( aParent ),
+                shape( aShape ),
+                shapeStorage( nullptr ),
+                parentShape( std::move( aParentShape ) ) {};
 
-        ITEM_WITH_SHAPE( BOARD_ITEM *aParent, const std::shared_ptr<SHAPE>& aShape,
+        ITEM_WITH_SHAPE( BOARD_ITEM* aParent, const std::shared_ptr<SHAPE>& aShape,
                          std::shared_ptr<SHAPE> aParentShape ) :
-            parent( aParent ),
-            shape( aShape.get() ),
-            shapeStorage( aShape ),
-            parentShape( std::move( aParentShape ) )
-        {};
+                parent( aParent ),
+                shape( aShape.get() ),
+                shapeStorage( aShape ),
+                parentShape( std::move( aParentShape ) ) {};
 
         BOARD_ITEM*            parent;
         const SHAPE*           shape;
@@ -76,10 +73,7 @@ protected:
     using drc_rtree_builder = typename drc_rtree::Builder;
 
 public:
-    DRC_RTREE()
-    {
-        m_count = 0;
-    }
+    DRC_RTREE() { m_count = 0; }
 
     virtual ~DRC_RTREE()
     {
@@ -91,8 +85,8 @@ public:
      * Insert an item into the tree on a particular layer with an optional worst clearance.
      * Items are staged into per-layer builders; call Build() to finalize.
      */
-    void Insert( BOARD_ITEM* aItem, PCB_LAYER_ID aLayer, DRC_CONSTRAINT_T aConstraintType,
-                 int aWorstClearance = 0, bool aAtomicTables = false )
+    void Insert( BOARD_ITEM* aItem, PCB_LAYER_ID aLayer, DRC_CONSTRAINT_T aConstraintType, int aWorstClearance = 0,
+                 bool aAtomicTables = false )
     {
         Insert( aItem, aLayer, aLayer, aConstraintType, aWorstClearance, aAtomicTables );
     }
@@ -101,8 +95,8 @@ public:
      * Insert an item into the tree on a particular layer with a worst clearance.  Allows the
      * source layer to be different from the tree layer.
      */
-    void Insert( BOARD_ITEM* aItem, PCB_LAYER_ID aRefLayer, PCB_LAYER_ID aTargetLayer,
-                 DRC_CONSTRAINT_T aConstraintType, int aWorstClearance, bool aAtomicTables = false )
+    void Insert( BOARD_ITEM* aItem, PCB_LAYER_ID aRefLayer, PCB_LAYER_ID aTargetLayer, DRC_CONSTRAINT_T aConstraintType,
+                 int aWorstClearance, bool aAtomicTables = false )
     {
         if( aItem->Type() == PCB_FIELD_T && !static_cast<PCB_FIELD*>( aItem )->IsVisible() )
             return;
@@ -156,32 +150,31 @@ public:
     }
 
     bool CheckColliding( SHAPE* aRefShape, PCB_LAYER_ID aTargetLayer, int aClearance = 0,
-                         std::function<bool( BOARD_ITEM*)> aFilter = nullptr ) const
+                         std::function<bool( BOARD_ITEM* )> aFilter = nullptr ) const
     {
         BOX2I box = aRefShape->BBox();
         box.Inflate( aClearance );
 
-        int min[2] = { box.GetX(),         box.GetY() };
-        int max[2] = { box.GetRight(),     box.GetBottom() };
+        int min[2] = { box.GetX(), box.GetY() };
+        int max[2] = { box.GetRight(), box.GetBottom() };
 
         int count = 0;
 
-        auto visit =
-                [&] ( ITEM_WITH_SHAPE* aItem ) -> bool
+        auto visit = [&]( ITEM_WITH_SHAPE* aItem ) -> bool
+        {
+            if( !aFilter || aFilter( aItem->parent ) )
+            {
+                int actual;
+
+                if( aRefShape->Collide( aItem->shape, aClearance, &actual ) )
                 {
-                    if( !aFilter || aFilter( aItem->parent ) )
-                    {
-                        int actual;
+                    count++;
+                    return false;
+                }
+            }
 
-                        if( aRefShape->Collide( aItem->shape, aClearance, &actual ) )
-                        {
-                            count++;
-                            return false;
-                        }
-                    }
-
-                    return true;
-                };
+            return true;
+        };
 
         if( auto it = m_tree.find( aTargetLayer ); it != m_tree.end() )
             it->second.Search( min, max, visit );
@@ -196,8 +189,7 @@ public:
      */
     int QueryColliding( BOARD_ITEM* aRefItem, PCB_LAYER_ID aRefLayer, PCB_LAYER_ID aTargetLayer,
                         std::function<bool( BOARD_ITEM* )> aFilter = nullptr,
-                        std::function<bool( BOARD_ITEM* )> aVisitor = nullptr,
-                        int aClearance = 0 ) const
+                        std::function<bool( BOARD_ITEM* )> aVisitor = nullptr, int aClearance = 0 ) const
     {
         // keep track of BOARD_ITEMs that have already been found to collide (some items might
         // be built of COMPOUND/triangulated shapes and a single subshape collision means we have
@@ -215,49 +207,48 @@ public:
         box.Merge( refShape->BBox() );
         box.Inflate( aClearance );
 
-        int min[2] = { box.GetX(),     box.GetY() };
+        int min[2] = { box.GetX(), box.GetY() };
         int max[2] = { box.GetRight(), box.GetBottom() };
 
         int count = 0;
 
-        auto visit =
-                [&]( ITEM_WITH_SHAPE* aItem ) -> bool
-                {
-                    if( aItem->parent == aRefItem )
-                        return true;
+        auto visit = [&]( ITEM_WITH_SHAPE* aItem ) -> bool
+        {
+            if( aItem->parent == aRefItem )
+                return true;
 
-                    if( collidingCompounds.find( aItem->parent ) != collidingCompounds.end() )
-                        return true;
+            if( collidingCompounds.find( aItem->parent ) != collidingCompounds.end() )
+                return true;
 
-                    bool filtered;
-                    auto it = filterResults.find( aItem->parent );
+            bool filtered;
+            auto it = filterResults.find( aItem->parent );
 
-                    if( it == filterResults.end() )
-                    {
-                        filtered = aFilter && !aFilter( aItem->parent );
-                        filterResults[ aItem->parent ] = filtered;
-                    }
-                    else
-                    {
-                        filtered = it->second;
-                    }
+            if( it == filterResults.end() )
+            {
+                filtered = aFilter && !aFilter( aItem->parent );
+                filterResults[aItem->parent] = filtered;
+            }
+            else
+            {
+                filtered = it->second;
+            }
 
-                    if( filtered )
-                        return true;
+            if( filtered )
+                return true;
 
-                    wxCHECK( aItem->shape, false );
+            wxCHECK( aItem->shape, false );
 
-                    if( refShape->Collide( aItem->shape, aClearance ) )
-                    {
-                        collidingCompounds.insert( aItem->parent );
-                        count++;
+            if( refShape->Collide( aItem->shape, aClearance ) )
+            {
+                collidingCompounds.insert( aItem->parent );
+                count++;
 
-                        if( aVisitor )
-                            return aVisitor( aItem->parent );
-                    }
+                if( aVisitor )
+                    return aVisitor( aItem->parent );
+            }
 
-                    return true;
-                };
+            return true;
+        };
 
         if( auto it = m_tree.find( aTargetLayer ); it != m_tree.end() )
             it->second.Search( min, max, visit );
@@ -275,11 +266,10 @@ public:
      * a side-effect-free @p aFilter and an @p aRefItem whose bounding box contains
      * @p aRefShape's; callers must audit both, and neither holds for every item type.
      */
-    int QueryCollidingPreparedCopper(
-            BOARD_ITEM* aRefItem, const std::shared_ptr<SHAPE>& aRefShape,
-            PCB_LAYER_ID aTargetLayer, std::function<bool( BOARD_ITEM* )> aFilter,
-            std::function<bool( BOARD_ITEM*, const std::shared_ptr<SHAPE>& )> aVisitor,
-            int aClearance = 0, bool aUsePaddingCredit = false ) const
+    int QueryCollidingPreparedCopper( BOARD_ITEM* aRefItem, const std::shared_ptr<SHAPE>& aRefShape,
+                                      PCB_LAYER_ID aTargetLayer, std::function<bool( BOARD_ITEM* )> aFilter,
+                                      std::function<bool( BOARD_ITEM*, const std::shared_ptr<SHAPE>& )> aVisitor,
+                                      int aClearance = 0, bool aUsePaddingCredit = false ) const
     {
         // PAD::GetEffectiveShape() returns null when a layer has no cached shape
         wxCHECK( aRefShape, 0 );
@@ -311,36 +301,34 @@ public:
         int max[2] = { box.GetRight(), box.GetBottom() };
         int count = 0;
 
-        auto visit =
-                [&]( ITEM_WITH_SHAPE* aItem ) -> bool
-                {
-                    if( aItem->parent == aRefItem
-                            || collidingCompounds.find( aItem->parent ) != collidingCompounds.end() )
-                    {
-                        return true;
-                    }
+        auto visit = [&]( ITEM_WITH_SHAPE* aItem ) -> bool
+        {
+            if( aItem->parent == aRefItem || collidingCompounds.find( aItem->parent ) != collidingCompounds.end() )
+            {
+                return true;
+            }
 
-                    auto [filterIt, inserted] = filterResults.emplace( aItem->parent, false );
+            auto [filterIt, inserted] = filterResults.emplace( aItem->parent, false );
 
-                    if( inserted )
-                        filterIt->second = aFilter && !aFilter( aItem->parent );
+            if( inserted )
+                filterIt->second = aFilter && !aFilter( aItem->parent );
 
-                    if( filterIt->second )
-                        return true;
+            if( filterIt->second )
+                return true;
 
-                    wxCHECK( aItem->shape, false );
+            wxCHECK( aItem->shape, false );
 
-                    if( aRefShape->Collide( aItem->shape, aClearance ) )
-                    {
-                        collidingCompounds.insert( aItem->parent );
-                        count++;
+            if( aRefShape->Collide( aItem->shape, aClearance ) )
+            {
+                collidingCompounds.insert( aItem->parent );
+                count++;
 
-                        if( aVisitor )
-                            return aVisitor( aItem->parent, aItem->parentShape );
-                    }
+                if( aVisitor )
+                    return aVisitor( aItem->parent, aItem->parentShape );
+            }
 
-                    return true;
-                };
+            return true;
+        };
 
         if( auto it = m_tree.find( aTargetLayer ); it != m_tree.end() )
             it->second.Search( min, max, visit );
@@ -354,8 +342,8 @@ public:
      * It checks all items in the bbox overlap to find the minimal actual distance and
      * position.
      */
-    bool QueryColliding( const BOX2I& aBox, SHAPE* aRefShape, PCB_LAYER_ID aLayer, int aClearance,
-                         int* aActual, VECTOR2I* aPos ) const
+    bool QueryColliding( const BOX2I& aBox, SHAPE* aRefShape, PCB_LAYER_ID aLayer, int aClearance, int* aActual,
+                         VECTOR2I* aPos ) const
     {
         BOX2I bbox = aBox;
         bbox.Inflate( aClearance );
@@ -367,29 +355,28 @@ public:
         int      actual = INT_MAX;
         VECTOR2I pos;
 
-        auto visit =
-                [&]( ITEM_WITH_SHAPE* aItem ) -> bool
+        auto visit = [&]( ITEM_WITH_SHAPE* aItem ) -> bool
+        {
+            int      curActual;
+            VECTOR2I curPos;
+
+            if( aRefShape->Collide( aItem->shape, aClearance, &curActual, &curPos ) )
+            {
+                collision = true;
+
+                if( curActual < actual )
                 {
-                    int      curActual;
-                    VECTOR2I curPos;
+                    actual = curActual;
+                    pos = curPos;
+                }
 
-                    if( aRefShape->Collide( aItem->shape, aClearance, &curActual, &curPos ) )
-                    {
-                        collision = true;
+                // Stop looking after we have a true collision
+                if( actual <= 0 )
+                    return false;
+            }
 
-                        if( curActual < actual )
-                        {
-                            actual = curActual;
-                            pos = curPos;
-                        }
-
-                        // Stop looking after we have a true collision
-                        if( actual <= 0 )
-                            return false;
-                    }
-
-                    return true;
-                };
+            return true;
+        };
 
         if( auto it = m_tree.find( aLayer ); it != m_tree.end() )
             it->second.Search( min, max, visit );
@@ -422,51 +409,49 @@ public:
         // Special case the polygon case.  Otherwise we'll call its Collide() method which will
         // triangulate it as well and then do triangle/triangle collisions.  This ends up being
         // *much* slower than 3 segment Collide()s and a PointInside().
-        auto polyVisitor =
-                [&]( ITEM_WITH_SHAPE* aItem ) -> bool
+        auto polyVisitor = [&]( ITEM_WITH_SHAPE* aItem ) -> bool
+        {
+            const SHAPE* shape = aItem->shape;
+
+            // There are certain degenerate cases that result in empty zone fills, which
+            // will be represented in the rtree with only a root (and no triangles).
+            // https://gitlab.com/kicad/code/kicad/-/issues/18600
+            if( shape->Type() != SH_POLY_SET_TRIANGLE )
+                return true;
+
+            auto tri = static_cast<const SHAPE_POLY_SET::TRIANGULATED_POLYGON::TRI*>( shape );
+
+            const SHAPE_LINE_CHAIN& outline = poly->Outline( 0 );
+
+            for( int ii = 0; ii < (int) tri->GetSegmentCount(); ++ii )
+            {
+                if( outline.Collide( tri->GetSegment( ii ) ) )
                 {
-                    const SHAPE* shape = aItem->shape;
+                    collision = true;
+                    return false;
+                }
+            }
 
-                    // There are certain degenerate cases that result in empty zone fills, which
-                    // will be represented in the rtree with only a root (and no triangles).
-                    // https://gitlab.com/kicad/code/kicad/-/issues/18600
-                    if( shape->Type() != SH_POLY_SET_TRIANGLE )
-                        return true;
+            // Also must check for poly being completely inside the triangle
+            if( tri->PointInside( outline.CPoint( 0 ) ) )
+            {
+                collision = true;
+                return false;
+            }
 
-                    auto tri = static_cast<const SHAPE_POLY_SET::TRIANGULATED_POLYGON::TRI*>( shape );
+            return true;
+        };
 
-                    const SHAPE_LINE_CHAIN& outline = poly->Outline( 0 );
+        auto visitor = [&]( ITEM_WITH_SHAPE* aItem ) -> bool
+        {
+            if( aRefShape->Collide( aItem->shape, 0 ) )
+            {
+                collision = true;
+                return false;
+            }
 
-                    for( int ii = 0; ii < (int) tri->GetSegmentCount(); ++ii )
-                    {
-                        if( outline.Collide( tri->GetSegment( ii ) ) )
-                        {
-                            collision = true;
-                            return false;
-                        }
-                    }
-
-                    // Also must check for poly being completely inside the triangle
-                    if( tri->PointInside( outline.CPoint( 0 ) ) )
-                    {
-                        collision = true;
-                        return false;
-                    }
-
-                    return true;
-                };
-
-        auto visitor =
-                [&]( ITEM_WITH_SHAPE* aItem ) -> bool
-                {
-                    if( aRefShape->Collide( aItem->shape, 0 ) )
-                    {
-                        collision = true;
-                        return false;
-                    }
-
-                    return true;
-                };
+            return true;
+        };
 
         auto it = m_tree.find( aLayer );
 
@@ -489,19 +474,17 @@ public:
      * @param aClearance is any additional clearance to get objects.
      * @return vector of overlapping BOARD_ITEMS*
      */
-    std::unordered_set<BOARD_ITEM*> GetObjectsAt( const VECTOR2I& aPt, PCB_LAYER_ID aLayer,
-                                                  int aClearance = 0 )
+    std::unordered_set<BOARD_ITEM*> GetObjectsAt( const VECTOR2I& aPt, PCB_LAYER_ID aLayer, int aClearance = 0 )
     {
         std::unordered_set<BOARD_ITEM*> retval;
-        int min[2] = { aPt.x - aClearance, aPt.y - aClearance };
-        int max[2] = { aPt.x + aClearance, aPt.y + aClearance };
+        int                             min[2] = { aPt.x - aClearance, aPt.y - aClearance };
+        int                             max[2] = { aPt.x + aClearance, aPt.y + aClearance };
 
-        auto visitor =
-                [&]( ITEM_WITH_SHAPE* aItem ) -> bool
-                {
-                    retval.insert( aItem->parent );
-                    return true;
-                };
+        auto visitor = [&]( ITEM_WITH_SHAPE* aItem ) -> bool
+        {
+            retval.insert( aItem->parent );
+            return true;
+        };
 
         auto it = m_tree.find( aLayer );
 
@@ -516,21 +499,19 @@ public:
     struct PAIR_INFO
     {
         PAIR_INFO( LAYER_PAIR aPair, ITEM_WITH_SHAPE* aRef, ITEM_WITH_SHAPE* aTest ) :
-            layerPair( aPair ),
-            refItem( aRef ),
-            testItem( aTest )
-        { };
+                layerPair( aPair ),
+                refItem( aRef ),
+                testItem( aTest ) {};
 
         LAYER_PAIR       layerPair;
         ITEM_WITH_SHAPE* refItem;
         ITEM_WITH_SHAPE* testItem;
     };
 
-    int QueryCollidingPairs( DRC_RTREE* aRefTree, std::vector<LAYER_PAIR> aLayerPairs,
-                             std::function<bool( const LAYER_PAIR&, ITEM_WITH_SHAPE*,
-                                                 ITEM_WITH_SHAPE*, bool* aCollision )> aVisitor,
-                             int aMaxClearance,
-                             std::function<bool(int, int )> aProgressReporter ) const
+    int QueryCollidingPairs(
+            DRC_RTREE* aRefTree, std::vector<LAYER_PAIR> aLayerPairs,
+            std::function<bool( const LAYER_PAIR&, ITEM_WITH_SHAPE*, ITEM_WITH_SHAPE*, bool* aCollision )> aVisitor,
+            int aMaxClearance, std::function<bool( int, int )> aProgressReporter ) const
     {
         std::vector<PAIR_INFO> pairsToVisit;
 
@@ -544,19 +525,18 @@ public:
                 BOX2I box = refItem->shape->BBox();
                 box.Inflate( aMaxClearance );
 
-                int min[2] = { box.GetX(),     box.GetY() };
+                int min[2] = { box.GetX(), box.GetY() };
                 int max[2] = { box.GetRight(), box.GetBottom() };
 
-                auto visit =
-                        [&]( ITEM_WITH_SHAPE* aItemToTest ) -> bool
-                        {
-                            // don't collide items against themselves
-                            if( aItemToTest->parent == refItem->parent )
-                                return true;
+                auto visit = [&]( ITEM_WITH_SHAPE* aItemToTest ) -> bool
+                {
+                    // don't collide items against themselves
+                    if( aItemToTest->parent == refItem->parent )
+                        return true;
 
-                            pairsToVisit.emplace_back( layerPair, refItem, aItemToTest );
-                            return true;
-                        };
+                    pairsToVisit.emplace_back( layerPair, refItem, aItemToTest );
+                    return true;
+                };
 
                 auto it = m_tree.find( targetLayer );
 
@@ -595,7 +575,7 @@ public:
                 break;
 
             if( collisionDetected )
-                collidingCompounds[ { a, b } ] = 1;
+                collidingCompounds[{ a, b }] = 1;
         }
 
         return 0;
@@ -606,15 +586,9 @@ public:
      *
      * @return number of elements in the tree.
      */
-    size_t size() const
-    {
-        return m_count;
-    }
+    size_t size() const { return m_count; }
 
-    bool empty() const
-    {
-        return m_count == 0;
-    }
+    bool empty() const { return m_count == 0; }
 
     /**
      * The DRC_LAYER struct provides a layer-specific auto-range iterator to the RTree.  Using

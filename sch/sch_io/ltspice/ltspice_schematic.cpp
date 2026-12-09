@@ -367,24 +367,23 @@ void LTSPICE_SCHEMATIC::GetAscAndAsyFilePaths( const wxDir& aDir, bool aRecursiv
     {
         wxFileName path( aDir.GetName(), filename );
 
-        auto logToMap =
-                [&]( std::map<wxString, wxString>& aMapToLogTo, const wxString& aKey )
+        auto logToMap = [&]( std::map<wxString, wxString>& aMapToLogTo, const wxString& aKey )
+        {
+            if( aMapToLogTo.count( aKey ) )
+            {
+                if( m_reporter )
                 {
-                    if( aMapToLogTo.count( aKey ) )
-                    {
-                        if( m_reporter )
-                        {
-                            m_reporter->Report( wxString::Format( _( "File at '%s' was ignored. Using previously "
-                                                                     "found file at '%s' instead." ),
-                                                                  path.GetFullPath(),
-                                                                  aMapToLogTo.at( aKey ) ), RPT_SEVERITY_WARNING );
-                        }
-                    }
-                    else
-                    {
-                        aMapToLogTo.emplace( aKey, path.GetFullPath() );
-                    }
-                };
+                    m_reporter->Report( wxString::Format( _( "File at '%s' was ignored. Using previously "
+                                                             "found file at '%s' instead." ),
+                                                          path.GetFullPath(), aMapToLogTo.at( aKey ) ),
+                                        RPT_SEVERITY_WARNING );
+                }
+            }
+            else
+            {
+                aMapToLogTo.emplace( aKey, path.GetFullPath() );
+            }
+        };
 
         // Add dir1/dir2/cmp, dir2/cmp, cmp
         wxString extension = path.GetExt().Lower();
@@ -502,13 +501,12 @@ int LTSPICE_SCHEMATIC::integerCheck( const wxString& aToken, int aLineNumber, co
 VECTOR2I LTSPICE_SCHEMATIC::pointCheck( const wxString& aTokenX, const wxString& aTokenY, int aLineNumber,
                                         const wxString& aFileName )
 {
-    return VECTOR2I( integerCheck( aTokenX, aLineNumber, aFileName ),
-                     integerCheck( aTokenY, aLineNumber, aFileName ) );
+    return VECTOR2I( integerCheck( aTokenX, aLineNumber, aFileName ), integerCheck( aTokenY, aLineNumber, aFileName ) );
 }
 
 
-void LTSPICE_SCHEMATIC::tokensSizeRangeCheck( size_t aActualSize, int aExpectedMin, int aExpectedMax,
-                                              int aLineNumber, const wxString& aFileName )
+void LTSPICE_SCHEMATIC::tokensSizeRangeCheck( size_t aActualSize, int aExpectedMin, int aExpectedMax, int aLineNumber,
+                                              const wxString& aFileName )
 {
     if( (int) aActualSize < aExpectedMin )
         THROW_IO_ERRORF( _( "Expected data missing on line %d in file %s" ), aLineNumber, aFileName );
@@ -521,7 +519,7 @@ void LTSPICE_SCHEMATIC::aggregateAttributeValue( wxArrayString& aTokens, int aIn
 {
     // Merges a value which is across multiple tokens into one token with spaces in between.
     for( int i = aIndex + 1; i < (int) aTokens.GetCount(); i++ )
-        aTokens[ aIndex ] += " " + aTokens[i];
+        aTokens[aIndex] += " " + aTokens[i];
 }
 
 
@@ -538,7 +536,7 @@ LTSPICE_SCHEMATIC::LINESTYLE LTSPICE_SCHEMATIC::getLineStyle( int aValue )
     if( lineStyleMap.find( aValue ) == lineStyleMap.end() )
         THROW_IO_ERROR( _( "Expecting 0, 1, 2, 3 or 4" ) );
 
-    return lineStyleMap[ aValue ];
+    return lineStyleMap[aValue];
 }
 
 
@@ -552,7 +550,7 @@ LTSPICE_SCHEMATIC::LINEWIDTH LTSPICE_SCHEMATIC::getLineWidth( const wxString& aV
     if( lineWidthMap.find( aValue.Upper() ) == lineWidthMap.end() )
         THROW_IO_ERROR( _( "Expecting NORMAL or WIDE" ) );
 
-    return lineWidthMap[ aValue.Upper() ];
+    return lineWidthMap[aValue.Upper()];
 }
 
 
@@ -570,7 +568,7 @@ LTSPICE_SCHEMATIC::POLARITY LTSPICE_SCHEMATIC::getPolarity( const wxString& aVal
     if( polarityMap.find( aValue.Upper() ) == polarityMap.end() )
         THROW_IO_ERROR( _( "Expecting I, O, B, IN, OUT or BIDIR" ) );
 
-    return polarityMap[ aValue.Upper() ];
+    return polarityMap[aValue.Upper()];
 }
 
 
@@ -591,7 +589,7 @@ LTSPICE_SCHEMATIC::ORIENTATION LTSPICE_SCHEMATIC::getSymbolRotationOrMirror( con
     if( rotationMirrorMap.find( aValue.Upper() ) == rotationMirrorMap.end() )
         THROW_IO_ERROR( _( "Expecting R0, R90, R18, R270, M0, M90, M180 or M270" ) );
 
-    return rotationMirrorMap[ aValue.Upper() ];
+    return rotationMirrorMap[aValue.Upper()];
 }
 
 
@@ -615,7 +613,7 @@ LTSPICE_SCHEMATIC::JUSTIFICATION LTSPICE_SCHEMATIC::getTextJustification( const 
         THROW_IO_ERROR( _( "Expecting LEFT, CENTER, RIGHT, TOP, BOTTOM, VLEFT, VRIGHT, VCENTER, "
                            "VTOP, VBOTTOM or INVISIBLE" ) );
 
-    return justificationMap[ aValue.Upper() ];
+    return justificationMap[aValue.Upper()];
 }
 
 
@@ -637,7 +635,7 @@ LTSPICE_SCHEMATIC::JUSTIFICATION LTSPICE_SCHEMATIC::getPinJustification( const w
     if( pinJustificationMap.find( aValue.Upper() ) == pinJustificationMap.end() )
         THROW_IO_ERROR( _( "Expecting NONE, BOTTOM, TOP, LEFT, RIGHT, VBOTTOM, VTOP, VCENTER, VLEFT or VRIGHT" ) );
 
-    return pinJustificationMap[ aValue.Upper() ];
+    return pinJustificationMap[aValue.Upper()];
 }
 
 
@@ -651,7 +649,7 @@ LTSPICE_SCHEMATIC::SYMBOLTYPE LTSPICE_SCHEMATIC::getSymbolType( const wxString& 
     if( symbolTypeMap.find( aValue.Upper() ) == symbolTypeMap.end() )
         THROW_IO_ERROR( _( "Expecting CELL or BLOCK" ) );
 
-    return symbolTypeMap[ aValue.Upper() ];
+    return symbolTypeMap[aValue.Upper()];
 }
 
 
@@ -663,7 +661,8 @@ void LTSPICE_SCHEMATIC::removeCarriageReturn( wxString& elementFromLine )
 
 
 LTSPICE_SCHEMATIC::LT_SYMBOL LTSPICE_SCHEMATIC::ParseSymbol( const wxString& aSymbolName,
-                                                             const wxString& aAsyFileContent, LT_ASC& aAscFile [[maybe_unused]] )
+                                                             const wxString& aAsyFileContent,
+                                                             LT_ASC&         aAscFile [[maybe_unused]] )
 {
     LT_SYMBOL lt_symbol;
     int       lineNumber = 1;
@@ -698,7 +697,7 @@ LTSPICE_SCHEMATIC::LT_SYMBOL LTSPICE_SCHEMATIC::ParseSymbol( const wxString& aSy
             lt_line.Start = pointCheck( startPointX, startPointY, lineNumber, aSymbolName );
             lt_line.End = pointCheck( endPointX, endPointY, lineNumber, aSymbolName );
 
-            int lineStyleNumber = 0;  // default
+            int lineStyleNumber = 0; // default
 
             if( tokens.size() == 7 )
             {
@@ -725,7 +724,7 @@ LTSPICE_SCHEMATIC::LT_SYMBOL LTSPICE_SCHEMATIC::ParseSymbol( const wxString& aSy
             rect.BotRight = pointCheck( botRightX, botRightY, lineNumber, aSymbolName );
             rect.TopLeft = pointCheck( topLeftX, topRightY, lineNumber, aSymbolName );
 
-            int lineStyleNumber = 0;  // default
+            int lineStyleNumber = 0; // default
 
             if( tokens.size() == 7 )
             {
@@ -756,7 +755,7 @@ LTSPICE_SCHEMATIC::LT_SYMBOL LTSPICE_SCHEMATIC::ParseSymbol( const wxString& aSy
             circle.BotRight = pointCheck( botRightX, botRightY, lineNumber, aSymbolName );
             circle.TopLeft = pointCheck( topLeftX, topRightY, lineNumber, aSymbolName );
 
-            int lineStyleNumber = 0;  // default
+            int lineStyleNumber = 0; // default
 
             if( tokens.size() == 7 )
             {
@@ -794,7 +793,7 @@ LTSPICE_SCHEMATIC::LT_SYMBOL LTSPICE_SCHEMATIC::ParseSymbol( const wxString& aSy
             arc.ArcStart = pointCheck( arcStartPointX, arcStartPointY, lineNumber, aSymbolName );
             arc.ArcEnd = pointCheck( arcEndPointX, arcEndPointY, lineNumber, aSymbolName );
 
-            int lineStyleNumber = 0;  // default
+            int lineStyleNumber = 0; // default
 
             if( tokens.size() == 11 )
             {
@@ -862,7 +861,7 @@ LTSPICE_SCHEMATIC::LT_SYMBOL LTSPICE_SCHEMATIC::ParseSymbol( const wxString& aSy
             if( value == wxS( "\"\"" ) )
                 value = wxEmptyString;
 
-            lt_symbol.SymAttributes[ key.Upper() ] = value;
+            lt_symbol.SymAttributes[key.Upper()] = value;
         }
         else if( element == "PIN" )
         {
@@ -874,7 +873,7 @@ LTSPICE_SCHEMATIC::LT_SYMBOL LTSPICE_SCHEMATIC::ParseSymbol( const wxString& aSy
             const wxString& nameOffSet = tokens[4];
 
             LT_PIN pin;
-            pin.PinLocation = pointCheck( pinLocationX, pinLocationY, lineNumber,aSymbolName );
+            pin.PinLocation = pointCheck( pinLocationX, pinLocationY, lineNumber, aSymbolName );
             pin.PinJustification = getPinJustification( Justification );
             pin.NameOffSet = integerCheck( nameOffSet, lineNumber, aSymbolName );
 
@@ -934,7 +933,7 @@ LTSPICE_SCHEMATIC::ParseAscFiles( const std::map<wxString, wxString>& aAscFilesC
 
     std::map<wxString, LT_ASC> ascFiles;
 
-    for( const auto& [ fileName, contents ] : aAscFilesContent )
+    for( const auto& [fileName, contents] : aAscFilesContent )
     {
         LT_ASC                 ascFile;
         std::vector<LT_SYMBOL> symbolArray;
@@ -990,16 +989,14 @@ LTSPICE_SCHEMATIC::ParseAscFiles( const std::map<wxString, wxString>& aAscFilesC
 
                         THROW_IO_ERROR( wxString::Format( _( "Missing symbol file '%s.asy', referenced from '%s' "
                                                              "at line %d" ),
-                                                          symbolName,
-                                                          fullName,
-                                                          lineNumber ) );
+                                                          symbolName, fullName, lineNumber ) );
                     }
 
                     if( !m_asyFileCache.contains( m_asyNamesMap.at( key ) ) )
                         THROW_IO_ERROR( wxString::Format( _( "Unable to read '%s'" ), m_asyNamesMap.at( key ) ) );
 
-                    LT_SYMBOL lt_symbol = ParseSymbol( symbolName, m_asyFileCache.at( m_asyNamesMap.at( key ) ),
-                                                       ascFile );
+                    LT_SYMBOL lt_symbol =
+                            ParseSymbol( symbolName, m_asyFileCache.at( m_asyNamesMap.at( key ) ), ascFile );
 
                     lt_symbol.AsyKey = key;
                     lt_symbol.Offset = pointCheck( posX, posY, lineNumber, fileName );
@@ -1121,7 +1118,7 @@ LTSPICE_SCHEMATIC::ParseAscFiles( const std::map<wxString, wxString>& aAscFilesC
                 if( value == wxS( "\"\"" ) )
                     value = wxEmptyString;
 
-                ascFile.Symbols.back().SymAttributes[ name.Upper() ] = value;
+                ascFile.Symbols.back().SymAttributes[name.Upper()] = value;
             }
             else if( element == "LINE" )
             {
@@ -1138,7 +1135,7 @@ LTSPICE_SCHEMATIC::ParseAscFiles( const std::map<wxString, wxString>& aAscFilesC
                 lt_line.Start = pointCheck( startPointX, startPointY, lineNumber, fileName );
                 lt_line.End = pointCheck( endPointX, endPointY, lineNumber, fileName );
 
-                int lineStyleNumber = 0;  // default
+                int lineStyleNumber = 0; // default
 
                 if( tokens.size() == 7 )
                 {
@@ -1167,7 +1164,7 @@ LTSPICE_SCHEMATIC::ParseAscFiles( const std::map<wxString, wxString>& aAscFilesC
                 rect.BotRight = pointCheck( botRightX, botRightY, lineNumber, fileName );
                 rect.TopLeft = pointCheck( topLeftX, topRightY, lineNumber, fileName );
 
-                int lineStyleNumber = 0;  // default
+                int lineStyleNumber = 0; // default
 
                 if( tokens.size() == 7 )
                 {
@@ -1196,7 +1193,7 @@ LTSPICE_SCHEMATIC::ParseAscFiles( const std::map<wxString, wxString>& aAscFilesC
                 circle.BotRight = pointCheck( botRightX, botRightY, lineNumber, fileName );
                 circle.TopLeft = pointCheck( topLeftX, topRightY, lineNumber, fileName );
 
-                int lineStyleNumber = 0;  // default
+                int lineStyleNumber = 0; // default
 
                 if( tokens.size() == 7 )
                 {
@@ -1236,7 +1233,7 @@ LTSPICE_SCHEMATIC::ParseAscFiles( const std::map<wxString, wxString>& aAscFilesC
                 arc.ArcEnd = pointCheck( arcStartPointX, arcStartPointY, lineNumber, fileName );
                 arc.ArcStart = pointCheck( arcEndPointX, arcEndPointY, lineNumber, fileName );
 
-                int lineStyleNumber = 0;  // default
+                int lineStyleNumber = 0; // default
 
                 if( tokens.size() == 11 )
                 {
@@ -1283,9 +1280,9 @@ LTSPICE_SCHEMATIC::ParseAscFiles( const std::map<wxString, wxString>& aAscFilesC
                 text.FontSize = integerCheck( fontSize, lineNumber, fileName );
 
                 if( value.StartsWith( wxS( "!" ), &text.Value ) )
-                    text.Value.Replace( wxS( "! " ), wxS( "\n" ) );  // replace subsequent ! with \n
+                    text.Value.Replace( wxS( "! " ), wxS( "\n" ) ); // replace subsequent ! with \n
                 else if( value.StartsWith( wxS( ";" ), &text.Value ) )
-                    text.Value.Replace( wxS( "; " ), wxS( "\n" ) );  // replace subsequent ; with \n
+                    text.Value.Replace( wxS( "; " ), wxS( "\n" ) ); // replace subsequent ; with \n
                 else
                     text.Value = value;
 

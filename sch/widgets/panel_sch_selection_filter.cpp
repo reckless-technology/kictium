@@ -163,15 +163,15 @@ void PANEL_SCH_SELECTION_FILTER::OnFilterChanged( wxCommandEvent& aEvent )
 bool PANEL_SCH_SELECTION_FILTER::setFilterFromCheckboxes( SCH_SELECTION_FILTER_OPTIONS& aOptions )
 {
     aOptions.lockedItems = m_cbLockedItems->GetValue();
-    aOptions.symbols     = m_cbSymbols->GetValue();
-    aOptions.text        = m_cbText->GetValue();
-    aOptions.wires       = m_cbWires->GetValue();
-    aOptions.labels      = m_cbLabels->GetValue();
-    aOptions.pins        = m_cbPins->GetValue();
-    aOptions.graphics    = m_cbGraphics->GetValue();
-    aOptions.images      = m_cbImages->GetValue();
-    aOptions.ruleAreas   = m_cbRuleAreas->GetValue();
-    aOptions.otherItems  = m_cbOtherItems->GetValue();
+    aOptions.symbols = m_cbSymbols->GetValue();
+    aOptions.text = m_cbText->GetValue();
+    aOptions.wires = m_cbWires->GetValue();
+    aOptions.labels = m_cbLabels->GetValue();
+    aOptions.pins = m_cbPins->GetValue();
+    aOptions.graphics = m_cbGraphics->GetValue();
+    aOptions.images = m_cbImages->GetValue();
+    aOptions.ruleAreas = m_cbRuleAreas->GetValue();
+    aOptions.otherItems = m_cbOtherItems->GetValue();
 
     return aOptions.All();
 }
@@ -189,7 +189,7 @@ void PANEL_SCH_SELECTION_FILTER::onRightClick( wxMouseEvent& aEvent )
     m_onlyCheckbox = cb;
 
     wxString label;
-    label.Printf( _( "Only %s" ),  cb->GetLabel().Lower() );
+    label.Printf( _( "Only %s" ), cb->GetLabel().Lower() );
 
     menu.Append( new wxMenuItem( &menu, wxID_ANY, label, wxEmptyString, wxITEM_NORMAL ) );
 
@@ -324,14 +324,14 @@ void PANEL_SCH_SELECTION_FILTER::onPanelPaint( wxPaintEvent& aEvent )
     for( auto& pair : m_flashCounters )
     {
         wxCheckBox* checkbox = pair.first;
-        int step = pair.second;
+        int         step = pair.second;
 
         if( step > 0 )
         {
             // Get the checkbox position relative to this panel
             wxPoint checkboxPos = checkbox->GetPosition();
-            wxSize checkboxSize = checkbox->GetSize();
-            wxRect checkboxRect( checkboxPos, checkboxSize );
+            wxSize  checkboxSize = checkbox->GetSize();
+            wxRect  checkboxRect( checkboxPos, checkboxSize );
 
             // Calculate blended color based on current flash step
             wxColour blend = flashColour( step );

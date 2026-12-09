@@ -56,8 +56,7 @@ class LAYER_MAPPER;
 class BOARD_BUILDER
 {
 public:
-    BOARD_BUILDER( const BRD_DB& aBrdDb, BOARD& aBoard, REPORTER& aReporter,
-                   PROGRESS_REPORTER* aProgressReporter,
+    BOARD_BUILDER( const BRD_DB& aBrdDb, BOARD& aBoard, REPORTER& aReporter, PROGRESS_REPORTER* aProgressReporter,
                    const LAYER_MAPPING_HANDLER& aLayerMappingHandler );
     ~BOARD_BUILDER();
 
@@ -66,7 +65,7 @@ public:
 private:
     VECTOR2I scale( const VECTOR2I& aVector ) const;
     VECTOR2I scaleSize( const VECTOR2I& aSize ) const;
-    int scale( int aVal ) const;
+    int      scale( int aVal ) const;
 
     /**
      * Get a block by its key, and check that it is of the expected type.
@@ -173,8 +172,8 @@ private:
      * Build the shapes from an 0x14 shape list
      */
     std::vector<std::unique_ptr<PCB_SHAPE>> buildShapes( const BLK_0x14_GRAPHIC& aGraphicList,
-                                                         BOARD_ITEM_CONTAINER& aParent );
-    std::unique_ptr<PCB_TEXT>  buildPcbText( const BLK_0x30_STR_WRAPPER& aStrWrapper, BOARD_ITEM_CONTAINER& aParent );
+                                                         BOARD_ITEM_CONTAINER&   aParent );
+    std::unique_ptr<PCB_TEXT> buildPcbText( const BLK_0x30_STR_WRAPPER& aStrWrapper, BOARD_ITEM_CONTAINER& aParent );
 
     /**
      * Add a 0x30 text object to a footprint, either as one of the built-in fields or as a
@@ -254,16 +253,14 @@ private:
     /**
      * Try to build a zone shape for the given block, with holes.
      */
-    SHAPE_POLY_SET tryBuildZoneShape( const BLOCK_BASE& aBlock,
-                                      const TRANSFORM_TRS& aXform = TRANSFORM_TRS() ) const;
+    SHAPE_POLY_SET tryBuildZoneShape( const BLOCK_BASE& aBlock, const TRANSFORM_TRS& aXform = TRANSFORM_TRS() ) const;
 
     /**
      * Walk a geometry chain (0x01 arcs and 0x15-17 segments) starting from the given key,
      * following m_Next links. Used for building hole outlines from 0x34 KEEPOUT blocks.
      * Identity transforms are cached by start key; non-identity transforms are built fresh.
      */
-    SHAPE_LINE_CHAIN buildSegmentChain( uint32_t aStartKey,
-                                        const TRANSFORM_TRS& aXform = TRANSFORM_TRS() ) const;
+    SHAPE_LINE_CHAIN buildSegmentChain( uint32_t aStartKey, const TRANSFORM_TRS& aXform = TRANSFORM_TRS() ) const;
 
     /**
      * Get blocks that are related to the BOUNDARY shape, i.e. NET and SHAPE (fill) info.

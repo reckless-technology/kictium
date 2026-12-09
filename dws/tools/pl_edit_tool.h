@@ -76,16 +76,16 @@ private:
     PL_SELECTION_TOOL* m_selectionTool;
 
     /// Flag determining if anything is being dragged right now.
-    bool               m_moveInProgress;
+    bool m_moveInProgress;
 
     /// Used for chaining commands.
-    VECTOR2I           m_moveOffset;
+    VECTOR2I m_moveOffset;
 
     /// Last cursor position (needed for getModificationPoint() to avoid changes
     /// of edit reference point).
-    VECTOR2I           m_cursor;
+    VECTOR2I m_cursor;
 
-    EDA_ITEM*          m_pickerItem;
+    EDA_ITEM* m_pickerItem;
 };
 
 #endif //PL_EDIT_TOOL_H

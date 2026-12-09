@@ -28,7 +28,7 @@ namespace SCH_CONNECTIVITY
 {
 namespace
 {
-    template<typename T>
+    template <typename T>
     bool SameValue( const std::shared_ptr<const T>& a, const std::shared_ptr<const T>& b )
     {
         return a == b || ( a && b && *a == *b );
@@ -59,14 +59,14 @@ PUBLICATION::PUBLICATION( SESSION_KEYS& aKeys ) :
 {
 }
 
-PUBLICATION::ROW_UPDATE PUBLICATION::PrepareRows( const COMPONENTS& aCurrent,
-                                                  const RECORD_STORE::RECORD_CACHE& aRecords,
-                                                  const SLOT_INPUTS& aSlots, CHANGE_SET& aChanges )
+PUBLICATION::ROW_UPDATE PUBLICATION::PrepareRows( const COMPONENTS&                 aCurrent,
+                                                  const RECORD_STORE::RECORD_CACHE& aRecords, const SLOT_INPUTS& aSlots,
+                                                  CHANGE_SET& aChanges )
 {
     ROW_UPDATE                     result( m_keys );
     std::set<RECORD_KEY, KEY_LESS> removedInputs( KEY_LESS{ m_keys } );
     const CLAIM_LESS               less{ m_keys };
-    const auto sameComponent = []( const PUBLISHED_COMPONENT& a, const PUBLISHED_COMPONENT& b )
+    const auto                     sameComponent = []( const PUBLISHED_COMPONENT& a, const PUBLISHED_COMPONENT& b )
     {
         // Equal aggregate values can still hide changed record-local claims
         return a.content == b.content && a == b;
@@ -252,18 +252,18 @@ PUBLICATION::ROW_UPDATE PUBLICATION::PrepareRows( const COMPONENTS& aCurrent,
                 driver.emplace( localClaim->source.item, std::move( row ) );
             }
 
-            if( old == m_rowInputs.end() || old->second->version != record->version
-                || old->second->connection != local || old->second->driver != driver )
+            if( old == m_rowInputs.end() || old->second->version != record->version || old->second->connection != local
+                || old->second->driver != driver )
             {
-                result.inputs.emplace( key, std::make_shared<const ROW_INPUT>( ROW_INPUT{
-                                                    record->version, local, record->value.items,
-                                                    std::move( driver ) } ) );
+                result.inputs.emplace(
+                        key, std::make_shared<const ROW_INPUT>(
+                                     ROW_INPUT{ record->version, local, record->value.items, std::move( driver ) } ) );
             }
         }
     }
 
     std::set<ITEM_KEY, KEY_LESS> removed( KEY_LESS{ m_keys } );
-    const auto removePreviousItems = [&]( const RECORD_KEY& key )
+    const auto                   removePreviousItems = [&]( const RECORD_KEY& key )
     {
         const auto old = m_rowInputs.find( key );
 
@@ -287,8 +287,8 @@ PUBLICATION::ROW_UPDATE PUBLICATION::PrepareRows( const COMPONENTS& aCurrent,
 
         for( const KIID& id : input.items )
         {
-            const ITEM_RESULT& row = input.driver && input.driver->first == id ? input.driver->second
-                                                                                : input.connection;
+            const ITEM_RESULT& row =
+                    input.driver && input.driver->first == id ? input.driver->second : input.connection;
             const ITEM_KEY item{ id, key.inst };
 
             removed.erase( item );

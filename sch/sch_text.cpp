@@ -361,7 +361,8 @@ const BOX2I SCH_TEXT::GetBoundingBox() const
 }
 
 
-wxString SCH_TEXT::GetShownText( const SCH_SHEET_PATH* aPath, RESOLUTION_CONTEXT aContext, int aDepth [[maybe_unused]] ) const
+wxString SCH_TEXT::GetShownText( const SCH_SHEET_PATH* aPath, RESOLUTION_CONTEXT aContext,
+                                 int aDepth [[maybe_unused]] ) const
 {
     // Use local depth counter so each text element starts fresh
     int depth = 0;
@@ -373,28 +374,27 @@ wxString SCH_TEXT::GetShownText( const SCH_SHEET_PATH* aPath, RESOLUTION_CONTEXT
     else if( SCHEMATIC* schematic = Schematic() )
         sheet = schematic->CurrentSheet().Last();
 
-    std::function<bool( wxString* )> textResolver =
-            [&]( wxString* token ) -> bool
-            {
-                if( SCH_SYMBOL* sch_symbol = dynamic_cast<SCH_SYMBOL*>( m_parent ) )
-                {
-                    if( sch_symbol->ResolveTextVar( aPath, token, depth + 1 ) )
-                        return true;
-                }
-                else if( LIB_SYMBOL* lib_symbol = dynamic_cast<LIB_SYMBOL*>( m_parent ) )
-                {
-                    if( lib_symbol->ResolveTextVar( token, depth + 1 ) )
-                        return true;
-                }
+    std::function<bool( wxString* )> textResolver = [&]( wxString* token ) -> bool
+    {
+        if( SCH_SYMBOL* sch_symbol = dynamic_cast<SCH_SYMBOL*>( m_parent ) )
+        {
+            if( sch_symbol->ResolveTextVar( aPath, token, depth + 1 ) )
+                return true;
+        }
+        else if( LIB_SYMBOL* lib_symbol = dynamic_cast<LIB_SYMBOL*>( m_parent ) )
+        {
+            if( lib_symbol->ResolveTextVar( token, depth + 1 ) )
+                return true;
+        }
 
-                if( sheet )
-                {
-                    if( sheet->ResolveTextVar( aPath, token, depth + 1 ) )
-                        return true;
-                }
+        if( sheet )
+        {
+            if( sheet->ResolveTextVar( aPath, token, depth + 1 ) )
+                return true;
+        }
 
-                return false;
-            };
+        return false;
+    };
 
     wxString text = EDA_TEXT::GetShownText( aContext, depth );
 
@@ -433,8 +433,8 @@ void SCH_TEXT::DoHypertextAction( EDA_DRAW_FRAME* aFrame, const VECTOR2I& aMouse
 
 wxString SCH_TEXT::GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]], bool aFull ) const
 {
-    return wxString::Format( _( "Graphic Text '%s'" ), aFull ? GetShownText( FOR_GUI )
-                                                             : KIUI::EllipsizeMenuText( GetText() ) );
+    return wxString::Format( _( "Graphic Text '%s'" ),
+                             aFull ? GetShownText( FOR_GUI ) : KIUI::EllipsizeMenuText( GetText() ) );
 }
 
 
@@ -516,8 +516,9 @@ VECTOR2I SCH_TEXT::GetOffsetToMatchSCH_FIELD( SCH_RENDER_SETTINGS* aRenderSettin
 }
 
 
-void SCH_TEXT::Plot( PLOTTER* aPlotter, bool aBackground, const SCH_PLOT_OPTS& aPlotOpts [[maybe_unused]], int aUnit [[maybe_unused]], int aBodyStyle [[maybe_unused]],
-                     const VECTOR2I& aOffset, bool aDimmed )
+void SCH_TEXT::Plot( PLOTTER* aPlotter, bool aBackground, const SCH_PLOT_OPTS& aPlotOpts [[maybe_unused]],
+                     int aUnit [[maybe_unused]], int aBodyStyle [[maybe_unused]], const VECTOR2I& aOffset,
+                     bool aDimmed )
 {
     if( aBackground || IsPrivate() )
         return;
@@ -689,9 +690,9 @@ void SCH_TEXT::GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame, std::vector<MSG_PANEL_IT
 
     switch( GetHorizJustify() )
     {
-    case GR_TEXT_H_ALIGN_LEFT:          msg = _( "Align left" );   break;
-    case GR_TEXT_H_ALIGN_CENTER:        msg = _( "Align center" ); break;
-    case GR_TEXT_H_ALIGN_RIGHT:         msg = _( "Align right" );  break;
+    case GR_TEXT_H_ALIGN_LEFT: msg = _( "Align left" ); break;
+    case GR_TEXT_H_ALIGN_CENTER: msg = _( "Align center" ); break;
+    case GR_TEXT_H_ALIGN_RIGHT: msg = _( "Align right" ); break;
     case GR_TEXT_H_ALIGN_INDETERMINATE: msg = INDETERMINATE_STATE; break;
     }
 
@@ -701,9 +702,9 @@ void SCH_TEXT::GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame, std::vector<MSG_PANEL_IT
 
         switch( GetVertJustify() )
         {
-        case GR_TEXT_V_ALIGN_TOP:           msg = _( "Top" );          break;
-        case GR_TEXT_V_ALIGN_CENTER:        msg = _( "Center" );       break;
-        case GR_TEXT_V_ALIGN_BOTTOM:        msg = _( "Bottom" );       break;
+        case GR_TEXT_V_ALIGN_TOP: msg = _( "Top" ); break;
+        case GR_TEXT_V_ALIGN_CENTER: msg = _( "Center" ); break;
+        case GR_TEXT_V_ALIGN_BOTTOM: msg = _( "Bottom" ); break;
         case GR_TEXT_V_ALIGN_INDETERMINATE: msg = INDETERMINATE_STATE; break;
         }
 
@@ -819,9 +820,9 @@ static struct SCH_TEXT_DESC
         propMgr.Mask( TYPE_HASH( SCH_TEXT ), TYPE_HASH( EDA_TEXT ), _HKI( "Height" ) );
         propMgr.Mask( TYPE_HASH( SCH_TEXT ), TYPE_HASH( EDA_TEXT ), _HKI( "Thickness" ) );
 
-        propMgr.AddProperty( new PROPERTY<SCH_TEXT, int>( _HKI( "Text Size" ),
-                    &SCH_TEXT::SetSchTextSize, &SCH_TEXT::GetSchTextSize, PROPERTY_DISPLAY::PT_SIZE ),
-                    _HKI( "Text Properties" ) );
+        propMgr.AddProperty( new PROPERTY<SCH_TEXT, int>( _HKI( "Text Size" ), &SCH_TEXT::SetSchTextSize,
+                                                          &SCH_TEXT::GetSchTextSize, PROPERTY_DISPLAY::PT_SIZE ),
+                             _HKI( "Text Properties" ) );
 
         // Orientation is exposed differently in schematic; mask the base for now
         propMgr.Mask( TYPE_HASH( SCH_TEXT ), TYPE_HASH( EDA_TEXT ), _HKI( "Orientation" ) );

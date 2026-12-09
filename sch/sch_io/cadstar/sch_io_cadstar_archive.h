@@ -35,8 +35,9 @@ class SCH_SCREEN;
 class SCH_IO_CADSTAR_ARCHIVE : public SCH_IO
 {
 public:
-    SCH_IO_CADSTAR_ARCHIVE() : SCH_IO( wxS( "CADSTAR Schematic Archive" ) ),
-        m_cacheTimestamp( 0 )
+    SCH_IO_CADSTAR_ARCHIVE() :
+            SCH_IO( wxS( "CADSTAR Schematic Archive" ) ),
+            m_cacheTimestamp( 0 )
     {
         m_reporter = &WXLOG_REPORTER::GetInstance();
     }
@@ -45,10 +46,7 @@ public:
 
     void SetReporter( REPORTER* aReporter ) override { m_reporter = aReporter; }
 
-    void SetProgressReporter( PROGRESS_REPORTER* aReporter ) override
-    {
-        m_progressReporter = aReporter;
-    }
+    void SetProgressReporter( PROGRESS_REPORTER* aReporter ) override { m_progressReporter = aReporter; }
 
     const IO_BASE::IO_FILE_DESC GetSchematicFileDesc() const override
     {
@@ -66,19 +64,16 @@ public:
 
     int GetModifyHash() const override;
 
-    SCH_SHEET* LoadSchematicFile( const wxString& aFileName, SCHEMATIC* aSchematic,
-                                  SCH_SHEET*             aAppendToMe = nullptr,
+    SCH_SHEET* LoadSchematicFile( const wxString& aFileName, SCHEMATIC* aSchematic, SCH_SHEET* aAppendToMe = nullptr,
                                   const std::map<std::string, UTF8>* aProperties = nullptr ) override;
 
     std::vector<LIB_SYMBOL*> GetImportedCachedLibrarySymbols() override;
 
-    void EnumerateSymbolLib( wxArrayString&    aSymbolNameList,
-                             const wxString&   aLibraryPath,
+    void EnumerateSymbolLib( wxArrayString& aSymbolNameList, const wxString& aLibraryPath,
                              const std::map<std::string, UTF8>* aProperties = nullptr ) override;
 
-    void EnumerateSymbolLib( std::vector<LIB_SYMBOL*>& aSymbolList,
-                             const wxString&           aLibraryPath,
-                             const std::map<std::string, UTF8>*         aProperties = nullptr ) override;
+    void EnumerateSymbolLib( std::vector<LIB_SYMBOL*>& aSymbolList, const wxString& aLibraryPath,
+                             const std::map<std::string, UTF8>* aProperties = nullptr ) override;
 
     LIB_SYMBOL* LoadSymbol( const wxString& aLibraryPath, const wxString& aAliasName,
                             const std::map<std::string, UTF8>* aProperties = nullptr ) override;
@@ -103,8 +98,8 @@ private:
 
     /// Definitions from the last LoadSchematicFile, cloned out to the import reconciler on request.
     std::vector<std::unique_ptr<LIB_SYMBOL>> m_importedLibSymbols;
-    wxFileName         m_cachecsafn;
-    wxString           m_cachefplibname;
+    wxFileName                               m_cachecsafn;
+    wxString                                 m_cachefplibname;
 };
 
 #endif // SCH_IO_CADSTAR_ARCHIVE_H_

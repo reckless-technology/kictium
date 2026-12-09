@@ -36,7 +36,7 @@
  */
 struct SPICE_VALUE_FORMAT
 {
-    void FromString( const wxString& aString );
+    void     FromString( const wxString& aString );
     wxString ToString() const;
 
     void UpdateUnits( const wxString& aUnits );
@@ -52,22 +52,22 @@ class SPICE_VALUE
 public:
     enum UNIT_PREFIX
     {
-        PFX_FEMTO   = -15,
-        PFX_PICO    = -12,
-        PFX_NANO    = -9,
-        PFX_MICRO   = -6,
-        PFX_MILI    = -3,
-        PFX_NONE    = 0,
-        PFX_KILO    = 3,
-        PFX_MEGA    = 6,
-        PFX_GIGA    = 9,
-        PFX_TERA    = 12
+        PFX_FEMTO = -15,
+        PFX_PICO = -12,
+        PFX_NANO = -9,
+        PFX_MICRO = -6,
+        PFX_MILI = -3,
+        PFX_NONE = 0,
+        PFX_KILO = 3,
+        PFX_MEGA = 6,
+        PFX_GIGA = 9,
+        PFX_TERA = 12
     };
 
     SPICE_VALUE() :
             m_base( 0 ),
             m_prefix( PFX_NONE ),
-    m_spiceStr( false )
+            m_spiceStr( false )
     {
     }
 
@@ -120,43 +120,25 @@ public:
      * Return either a normal string or Spice format string, depending on the original
      * value format.
      */
-    wxString ToOrigString() const
-    {
-        return m_spiceStr ? ToSpiceString() : ToString();
-    }
+    wxString ToOrigString() const { return m_spiceStr ? ToSpiceString() : ToString(); }
 
     /**
      * Return true if the object was initiated with a Spice formatted string value.
      */
-    bool IsSpiceString() const
-    {
-        return m_spiceStr;
-    }
+    bool IsSpiceString() const { return m_spiceStr; }
 
     bool operator==( const SPICE_VALUE& aOther ) const
     {
         return ( m_prefix == aOther.m_prefix && m_base == aOther.m_base );
     }
 
-    bool operator>( const SPICE_VALUE& aOther ) const
-    {
-        return this->ToDouble() > aOther.ToDouble();
-    }
+    bool operator>( const SPICE_VALUE& aOther ) const { return this->ToDouble() > aOther.ToDouble(); }
 
-    bool operator<( const SPICE_VALUE& aOther ) const
-    {
-        return this->ToDouble() < aOther.ToDouble();
-    }
+    bool operator<( const SPICE_VALUE& aOther ) const { return this->ToDouble() < aOther.ToDouble(); }
 
-    bool operator>=( const SPICE_VALUE& aOther ) const
-    {
-        return ( *this == aOther || *this > aOther );
-    }
+    bool operator>=( const SPICE_VALUE& aOther ) const { return ( *this == aOther || *this > aOther ); }
 
-    bool operator<=( const SPICE_VALUE& aOther ) const
-    {
-        return ( *this == aOther || *this < aOther );
-    }
+    bool operator<=( const SPICE_VALUE& aOther ) const { return ( *this == aOther || *this < aOther ); }
 
     SPICE_VALUE operator-( const SPICE_VALUE& aOther ) const;
     SPICE_VALUE operator+( const SPICE_VALUE& aOther ) const;
@@ -173,7 +155,7 @@ private:
     UNIT_PREFIX m_prefix;
 
     /// Was the value defined using the Spice notation?
-    bool        m_spiceStr;
+    bool m_spiceStr;
 };
 
 
@@ -186,10 +168,7 @@ public:
     {
     }
 
-    wxObject* Clone() const override
-    {
-        return new SPICE_VALIDATOR( *this );
-    }
+    wxObject* Clone() const override { return new SPICE_VALIDATOR( *this ); }
 
     bool Validate( wxWindow* aParent ) override;
 

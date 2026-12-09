@@ -29,8 +29,8 @@
 #include "panel_eeschema_annotation_options.h"
 
 
-PANEL_EESCHEMA_ANNOTATION_OPTIONS::PANEL_EESCHEMA_ANNOTATION_OPTIONS(
-        wxWindow* aWindow, EDA_BASE_FRAME* schSettingsProvider ) :
+PANEL_EESCHEMA_ANNOTATION_OPTIONS::PANEL_EESCHEMA_ANNOTATION_OPTIONS( wxWindow*       aWindow,
+                                                                      EDA_BASE_FRAME* schSettingsProvider ) :
         PANEL_EESCHEMA_ANNOTATION_OPTIONS_BASE( aWindow ),
         m_schSettingsProvider( schSettingsProvider )
 {
@@ -55,8 +55,8 @@ void PANEL_EESCHEMA_ANNOTATION_OPTIONS::loadEEschemaSettings( SCHEMATIC_SETTINGS
     switch( aCfg->m_AnnotateMethod )
     {
     default:
-    case INCREMENTAL_BY_REF:  m_rbFirstFree->SetValue( true );  break;
-    case SHEET_NUMBER_X_100:  m_rbSheetX100->SetValue( true );  break;
+    case INCREMENTAL_BY_REF: m_rbFirstFree->SetValue( true ); break;
+    case SHEET_NUMBER_X_100: m_rbSheetX100->SetValue( true ); break;
     case SHEET_NUMBER_X_1000: m_rbSheetX1000->SetValue( true ); break;
     }
 
@@ -130,15 +130,35 @@ bool PANEL_EESCHEMA_ANNOTATION_OPTIONS::TransferDataFromWindow()
         switch( m_choiceSeparatorRefId->GetSelection() )
         {
         default:
-        case 0: projSettings.m_SubpartFirstId = 'A'; projSettings.m_SubpartIdSeparator = 0;   break;
-        case 1: projSettings.m_SubpartFirstId = 'A'; projSettings.m_SubpartIdSeparator = '.'; break;
-        case 2: projSettings.m_SubpartFirstId = 'A'; projSettings.m_SubpartIdSeparator = '-'; break;
-        case 3: projSettings.m_SubpartFirstId = 'A'; projSettings.m_SubpartIdSeparator = '_'; break;
-        case 4: projSettings.m_SubpartFirstId = '1'; projSettings.m_SubpartIdSeparator = '.'; break;
-        case 5: projSettings.m_SubpartFirstId = '1'; projSettings.m_SubpartIdSeparator = '-'; break;
-        case 6: projSettings.m_SubpartFirstId = '1'; projSettings.m_SubpartIdSeparator = '_'; break;
+        case 0:
+            projSettings.m_SubpartFirstId = 'A';
+            projSettings.m_SubpartIdSeparator = 0;
+            break;
+        case 1:
+            projSettings.m_SubpartFirstId = 'A';
+            projSettings.m_SubpartIdSeparator = '.';
+            break;
+        case 2:
+            projSettings.m_SubpartFirstId = 'A';
+            projSettings.m_SubpartIdSeparator = '-';
+            break;
+        case 3:
+            projSettings.m_SubpartFirstId = 'A';
+            projSettings.m_SubpartIdSeparator = '_';
+            break;
+        case 4:
+            projSettings.m_SubpartFirstId = '1';
+            projSettings.m_SubpartIdSeparator = '.';
+            break;
+        case 5:
+            projSettings.m_SubpartFirstId = '1';
+            projSettings.m_SubpartIdSeparator = '-';
+            break;
+        case 6:
+            projSettings.m_SubpartFirstId = '1';
+            projSettings.m_SubpartIdSeparator = '_';
+            break;
         }
-
     }
 
     return true;

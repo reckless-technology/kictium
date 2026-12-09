@@ -46,7 +46,6 @@ class PROPERTY_BASE;
  * compare two PROPERTY_ENUM getters generically, since their wxAny stores the
  * enum type rather than int.
  */
-KICOMMON_API bool KiWxAnyEquals( const wxAny& aA, const wxAny& aB,
-                                 const PROPERTY_BASE* aProperty = nullptr );
+KICOMMON_API bool KiWxAnyEquals( const wxAny& aA, const wxAny& aB, const PROPERTY_BASE* aProperty = nullptr );
 
 #endif // WX_ANY_UTILS_H

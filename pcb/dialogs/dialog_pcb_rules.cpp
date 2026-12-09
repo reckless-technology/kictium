@@ -327,9 +327,10 @@ DIALOG_PCB_RULES::DIALOG_PCB_RULES( PCB_EDIT_FRAME* aParentFrame, wxWindow* aPar
                               [this]( wxCommandEvent& )
                               {
                                   NODE_KEY         key = selectedKey();
-                                  DRC_RULE_KIND_ID kind = ( key.m_type == NODE_TYPE::KIND || key.m_type == NODE_TYPE::RULE )
-                                                                  ? key.m_kind
-                                                                  : DRC_RULE_KIND_ID::CLEARANCE;
+                                  DRC_RULE_KIND_ID kind =
+                                          ( key.m_type == NODE_TYPE::KIND || key.m_type == NODE_TYPE::RULE )
+                                                  ? key.m_kind
+                                                  : DRC_RULE_KIND_ID::CLEARANCE;
 
                                   DIALOG_RULE_PRIORITIES dialog( this, m_document.get(), m_view.get(), kind );
                                   dialog.ShowModal();

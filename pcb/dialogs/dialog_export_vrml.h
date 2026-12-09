@@ -35,7 +35,7 @@ public:
     wxFilePickerCtrl* FilePicker() { return m_filePicker; }
 
     wxString GetSubdir3Dshapes() { return m_SubdirNameCtrl->GetValue(); }
-    int GetSetUserDefinedOrigin() { return m_cbUserDefinedOrigin->GetValue(); }
+    int      GetSetUserDefinedOrigin() { return m_cbUserDefinedOrigin->GetValue(); }
 
     double GetXRefMM() { return pcbIUScale.IUTomm( m_xOrigin.GetIntValue() ); }
     double GetYRefMM() { return pcbIUScale.IUTomm( m_yOrigin.GetIntValue() ); }
@@ -44,8 +44,8 @@ public:
     {
         // Assuming the VRML default unit is the mm
         // this is the mm to VRML scaling factor for mm, 0.1 inch, and inch
-        double scaleList[4] = { 1.0, 0.001, 10.0/25.4, 1.0/25.4 };
-        return scaleList[ m_unitsChoice->GetSelection() ];
+        double scaleList[4] = { 1.0, 0.001, 10.0 / 25.4, 1.0 / 25.4 };
+        return scaleList[m_unitsChoice->GetSelection()];
     }
 
     bool GetNoUnspecifiedOption() { return m_cbRemoveUnspecified->GetValue(); }
@@ -62,6 +62,6 @@ public:
     bool TransferDataFromWindow() override;
 
 private:
-    UNIT_BINDER     m_xOrigin;
-    UNIT_BINDER     m_yOrigin;
+    UNIT_BINDER m_xOrigin;
+    UNIT_BINDER m_yOrigin;
 };

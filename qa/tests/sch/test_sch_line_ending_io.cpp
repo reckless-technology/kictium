@@ -78,8 +78,7 @@ void setEndings( SCH_SHAPE* aShape )
 }
 
 
-void checkEnding( const LINE_ENDING& aEnding, LINE_ENDING_STYLE aStyle, int aLength, int aWidth,
-                  int aStrokeWidth )
+void checkEnding( const LINE_ENDING& aEnding, LINE_ENDING_STYLE aStyle, int aLength, int aWidth, int aStrokeWidth )
 {
     BOOST_CHECK_EQUAL( static_cast<int>( aEnding.GetStyle() ), static_cast<int>( aStyle ) );
     BOOST_CHECK_EQUAL( aEnding.GetLength(), aLength );

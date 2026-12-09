@@ -32,7 +32,7 @@
 
 struct FlagString
 {
-    int flag;
+    int         flag;
     std::string str;
 };
 
@@ -94,61 +94,42 @@ const std::string TOOL_EVENT::Format() const
 {
     std::string ev;
 
-    const FlagString categories[] =
-    {
-        { TC_MOUSE,    "mouse"    },
-        { TC_KEYBOARD, "keyboard" },
-        { TC_COMMAND,  "command"  },
-        { TC_MESSAGE,  "message"  },
-        { TC_VIEW,     "view"     },
-        { 0,           ""         }
-    };
+    const FlagString categories[] = { { TC_MOUSE, "mouse" },     { TC_KEYBOARD, "keyboard" }, { TC_COMMAND, "command" },
+                                      { TC_MESSAGE, "message" }, { TC_VIEW, "view" },         { 0, "" } };
 
-    const FlagString actions[] =
-    {
-        { TA_MOUSE_CLICK,        "click"               },
-        { TA_MOUSE_DBLCLICK,     "double click"        },
-        { TA_MOUSE_UP,           "button-up"           },
-        { TA_MOUSE_DOWN,         "button-down"         },
-        { TA_MOUSE_DRAG,         "drag"                },
-        { TA_MOUSE_MOTION,       "motion"              },
-        { TA_MOUSE_WHEEL,        "wheel"               },
-        { TA_KEY_PRESSED,        "key-pressed"         },
-        { TA_VIEW_REFRESH,       "view-refresh"        },
-        { TA_VIEW_ZOOM,          "view-zoom"           },
-        { TA_VIEW_PAN,           "view-pan"            },
-        { TA_VIEW_DIRTY,         "view-dirty"          },
-        { TA_CHANGE_LAYER,       "change-layer"        },
-        { TA_CANCEL_TOOL,        "cancel-tool"         },
-        { TA_CHOICE_MENU_UPDATE, "choice-menu-update"  },
-        { TA_CHOICE_MENU_CHOICE, "choice-menu-choice"  },
-        { TA_UNDO_REDO_PRE,      "undo-redo-pre"       },
-        { TA_UNDO_REDO_POST,     "undo-redo-post"      },
-        { TA_ACTION,             "action"              },
-        { TA_ACTIVATE,           "activate"            },
-        { 0,                     ""                    }
-    };
+    const FlagString actions[] = { { TA_MOUSE_CLICK, "click" },
+                                   { TA_MOUSE_DBLCLICK, "double click" },
+                                   { TA_MOUSE_UP, "button-up" },
+                                   { TA_MOUSE_DOWN, "button-down" },
+                                   { TA_MOUSE_DRAG, "drag" },
+                                   { TA_MOUSE_MOTION, "motion" },
+                                   { TA_MOUSE_WHEEL, "wheel" },
+                                   { TA_KEY_PRESSED, "key-pressed" },
+                                   { TA_VIEW_REFRESH, "view-refresh" },
+                                   { TA_VIEW_ZOOM, "view-zoom" },
+                                   { TA_VIEW_PAN, "view-pan" },
+                                   { TA_VIEW_DIRTY, "view-dirty" },
+                                   { TA_CHANGE_LAYER, "change-layer" },
+                                   { TA_CANCEL_TOOL, "cancel-tool" },
+                                   { TA_CHOICE_MENU_UPDATE, "choice-menu-update" },
+                                   { TA_CHOICE_MENU_CHOICE, "choice-menu-choice" },
+                                   { TA_UNDO_REDO_PRE, "undo-redo-pre" },
+                                   { TA_UNDO_REDO_POST, "undo-redo-post" },
+                                   { TA_ACTION, "action" },
+                                   { TA_ACTIVATE, "activate" },
+                                   { 0, "" } };
 
-    const FlagString buttons[] =
-    {
-        { BUT_NONE,   "none"   },
-        { BUT_LEFT,   "left"   },
-        { BUT_RIGHT,  "right"  },
-        { BUT_MIDDLE, "middle" },
-        { BUT_AUX1,   "aux1"   },
-        { BUT_AUX2,   "aux2"   },
-        { 0,          ""       }
-    };
+    const FlagString buttons[] = { { BUT_NONE, "none" },
+                                   { BUT_LEFT, "left" },
+                                   { BUT_RIGHT, "right" },
+                                   { BUT_MIDDLE, "middle" },
+                                   { BUT_AUX1, "aux1" },
+                                   { BUT_AUX2, "aux2" },
+                                   { 0, "" } };
 
-    const FlagString modifiers[] =
-    {
-        { MD_SHIFT, "shift" },
-        { MD_CTRL,  "ctrl"  },
-        { MD_ALT,   "alt"   },
-        { MD_SUPER, "super" },
-        { MD_META,  "meta"  },
-        { MD_ALTGR, "altgr" },
-        { 0,        ""      }
+    const FlagString modifiers[] = {
+        { MD_SHIFT, "shift" }, { MD_CTRL, "ctrl" },   { MD_ALT, "alt" }, { MD_SUPER, "super" },
+        { MD_META, "meta" },   { MD_ALTGR, "altgr" }, { 0, "" }
     };
 
     ev = "category: " + flag2string( m_category, categories ) + " ";
@@ -157,8 +138,7 @@ const std::string TOOL_EVENT::Format() const
 
     if( m_actionGroup.has_value() )
     {
-        ev += m_actionGroup.value().GetName() +
-              "(" + std::to_string( m_actionGroup.value().GetGroupID() ) + ")" + " ";
+        ev += m_actionGroup.value().GetName() + "(" + std::to_string( m_actionGroup.value().GetGroupID() ) + ")" + " ";
     }
     else
     {
@@ -227,10 +207,8 @@ bool TOOL_EVENT::IsCancelInteractive() const
 
 bool TOOL_EVENT::IsSelectionEvent() const
 {
-    return Matches( EVENTS::ClearedEvent )
-        || Matches( EVENTS::UnselectedEvent )
-        || Matches( EVENTS::SelectedEvent )
-        || Matches( EVENTS::PointSelectedEvent );
+    return Matches( EVENTS::ClearedEvent ) || Matches( EVENTS::UnselectedEvent ) || Matches( EVENTS::SelectedEvent )
+           || Matches( EVENTS::PointSelectedEvent );
 }
 
 

@@ -270,8 +270,7 @@ BOOST_AUTO_TEST_CASE( Numbering )
                 names.push_back( axis.GetItemNumber( i ).ToStdString() );
             }
 
-            BOOST_CHECK_EQUAL_COLLECTIONS(
-                    names.begin(), names.end(), c.m_exp_names.begin(), c.m_exp_names.end() );
+            BOOST_CHECK_EQUAL_COLLECTIONS( names.begin(), names.end(), c.m_exp_names.begin(), c.m_exp_names.end() );
         }
     }
 }

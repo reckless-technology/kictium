@@ -57,7 +57,7 @@
 #include <cstdio>
 #include <cstring>
 #include <fast_float/fast_float.h>
-#include <pcb_io/kicad_legacy/pcb_io_kicad_legacy.h>   // implement this here
+#include <pcb_io/kicad_legacy/pcb_io_kicad_legacy.h> // implement this here
 #include <wx/ffile.h>
 #include <wx/log.h>
 #include <wx/string.h>
@@ -89,116 +89,119 @@
 #include <trigo.h>
 #include <confirm.h>
 #include <magic_enum.hpp>
-#include <math/util.h>      // for KiROUND
+#include <math/util.h> // for KiROUND
 #include <progress_reporter.h>
 
-typedef PCB_IO_KICAD_LEGACY::BIU      BIU;
+typedef PCB_IO_KICAD_LEGACY::BIU BIU;
 
 
-typedef uint32_t                LEG_MASK;
+typedef uint32_t LEG_MASK;
 
-#define FIRST_LAYER             0
-#define FIRST_COPPER_LAYER      0
-#define LAYER_N_BACK            0
-#define LAYER_N_2               1
-#define LAYER_N_3               2
-#define LAYER_N_4               3
-#define LAYER_N_5               4
-#define LAYER_N_6               5
-#define LAYER_N_7               6
-#define LAYER_N_8               7
-#define LAYER_N_9               8
-#define LAYER_N_10              9
-#define LAYER_N_11              10
-#define LAYER_N_12              11
-#define LAYER_N_13              12
-#define LAYER_N_14              13
-#define LAYER_N_15              14
-#define LAYER_N_FRONT           15
-#define LAST_COPPER_LAYER       LAYER_N_FRONT
+#define FIRST_LAYER 0
+#define FIRST_COPPER_LAYER 0
+#define LAYER_N_BACK 0
+#define LAYER_N_2 1
+#define LAYER_N_3 2
+#define LAYER_N_4 3
+#define LAYER_N_5 4
+#define LAYER_N_6 5
+#define LAYER_N_7 6
+#define LAYER_N_8 7
+#define LAYER_N_9 8
+#define LAYER_N_10 9
+#define LAYER_N_11 10
+#define LAYER_N_12 11
+#define LAYER_N_13 12
+#define LAYER_N_14 13
+#define LAYER_N_15 14
+#define LAYER_N_FRONT 15
+#define LAST_COPPER_LAYER LAYER_N_FRONT
 
-#define FIRST_NON_COPPER_LAYER  16
-#define ADHESIVE_N_BACK         16
-#define ADHESIVE_N_FRONT        17
-#define SOLDERPASTE_N_BACK      18
-#define SOLDERPASTE_N_FRONT     19
-#define SILKSCREEN_N_BACK       20
-#define SILKSCREEN_N_FRONT      21
-#define SOLDERMASK_N_BACK       22
-#define SOLDERMASK_N_FRONT      23
-#define DRAW_N                  24
-#define COMMENT_N               25
-#define ECO1_N                  26
-#define ECO2_N                  27
-#define EDGE_N                  28
-#define LAST_NON_COPPER_LAYER   28
+#define FIRST_NON_COPPER_LAYER 16
+#define ADHESIVE_N_BACK 16
+#define ADHESIVE_N_FRONT 17
+#define SOLDERPASTE_N_BACK 18
+#define SOLDERPASTE_N_FRONT 19
+#define SILKSCREEN_N_BACK 20
+#define SILKSCREEN_N_FRONT 21
+#define SOLDERMASK_N_BACK 22
+#define SOLDERMASK_N_FRONT 23
+#define DRAW_N 24
+#define COMMENT_N 25
+#define ECO1_N 26
+#define ECO2_N 27
+#define EDGE_N 28
+#define LAST_NON_COPPER_LAYER 28
 
 // Masks to identify a layer by a bit map
 typedef unsigned LAYER_MSK;
-#define LAYER_BACK              (1 << LAYER_N_BACK)     ///< bit mask for copper layer
-#define LAYER_2                 (1 << LAYER_N_2)        ///< bit mask for layer 2
-#define LAYER_3                 (1 << LAYER_N_3)        ///< bit mask for layer 3
-#define LAYER_4                 (1 << LAYER_N_4)        ///< bit mask for layer 4
-#define LAYER_5                 (1 << LAYER_N_5)        ///< bit mask for layer 5
-#define LAYER_6                 (1 << LAYER_N_6)        ///< bit mask for layer 6
-#define LAYER_7                 (1 << LAYER_N_7)        ///< bit mask for layer 7
-#define LAYER_8                 (1 << LAYER_N_8)        ///< bit mask for layer 8
-#define LAYER_9                 (1 << LAYER_N_9)        ///< bit mask for layer 9
-#define LAYER_10                (1 << LAYER_N_10)       ///< bit mask for layer 10
-#define LAYER_11                (1 << LAYER_N_11)       ///< bit mask for layer 11
-#define LAYER_12                (1 << LAYER_N_12)       ///< bit mask for layer 12
-#define LAYER_13                (1 << LAYER_N_13)       ///< bit mask for layer 13
-#define LAYER_14                (1 << LAYER_N_14)       ///< bit mask for layer 14
-#define LAYER_15                (1 << LAYER_N_15)       ///< bit mask for layer 15
-#define LAYER_FRONT             (1 << LAYER_N_FRONT)    ///< bit mask for component layer
-#define ADHESIVE_LAYER_BACK     (1 << ADHESIVE_N_BACK)
-#define ADHESIVE_LAYER_FRONT    (1 << ADHESIVE_N_FRONT)
-#define SOLDERPASTE_LAYER_BACK  (1 << SOLDERPASTE_N_BACK)
-#define SOLDERPASTE_LAYER_FRONT (1 << SOLDERPASTE_N_FRONT)
-#define SILKSCREEN_LAYER_BACK   (1 << SILKSCREEN_N_BACK)
-#define SILKSCREEN_LAYER_FRONT  (1 << SILKSCREEN_N_FRONT)
-#define SOLDERMASK_LAYER_BACK   (1 << SOLDERMASK_N_BACK)
-#define SOLDERMASK_LAYER_FRONT  (1 << SOLDERMASK_N_FRONT)
-#define DRAW_LAYER              (1 << DRAW_N)
-#define COMMENT_LAYER           (1 << COMMENT_N)
-#define ECO1_LAYER              (1 << ECO1_N)
-#define ECO2_LAYER              (1 << ECO2_N)
-#define EDGE_LAYER              (1 << EDGE_N)
+#define LAYER_BACK ( 1 << LAYER_N_BACK )   ///< bit mask for copper layer
+#define LAYER_2 ( 1 << LAYER_N_2 )         ///< bit mask for layer 2
+#define LAYER_3 ( 1 << LAYER_N_3 )         ///< bit mask for layer 3
+#define LAYER_4 ( 1 << LAYER_N_4 )         ///< bit mask for layer 4
+#define LAYER_5 ( 1 << LAYER_N_5 )         ///< bit mask for layer 5
+#define LAYER_6 ( 1 << LAYER_N_6 )         ///< bit mask for layer 6
+#define LAYER_7 ( 1 << LAYER_N_7 )         ///< bit mask for layer 7
+#define LAYER_8 ( 1 << LAYER_N_8 )         ///< bit mask for layer 8
+#define LAYER_9 ( 1 << LAYER_N_9 )         ///< bit mask for layer 9
+#define LAYER_10 ( 1 << LAYER_N_10 )       ///< bit mask for layer 10
+#define LAYER_11 ( 1 << LAYER_N_11 )       ///< bit mask for layer 11
+#define LAYER_12 ( 1 << LAYER_N_12 )       ///< bit mask for layer 12
+#define LAYER_13 ( 1 << LAYER_N_13 )       ///< bit mask for layer 13
+#define LAYER_14 ( 1 << LAYER_N_14 )       ///< bit mask for layer 14
+#define LAYER_15 ( 1 << LAYER_N_15 )       ///< bit mask for layer 15
+#define LAYER_FRONT ( 1 << LAYER_N_FRONT ) ///< bit mask for component layer
+#define ADHESIVE_LAYER_BACK ( 1 << ADHESIVE_N_BACK )
+#define ADHESIVE_LAYER_FRONT ( 1 << ADHESIVE_N_FRONT )
+#define SOLDERPASTE_LAYER_BACK ( 1 << SOLDERPASTE_N_BACK )
+#define SOLDERPASTE_LAYER_FRONT ( 1 << SOLDERPASTE_N_FRONT )
+#define SILKSCREEN_LAYER_BACK ( 1 << SILKSCREEN_N_BACK )
+#define SILKSCREEN_LAYER_FRONT ( 1 << SILKSCREEN_N_FRONT )
+#define SOLDERMASK_LAYER_BACK ( 1 << SOLDERMASK_N_BACK )
+#define SOLDERMASK_LAYER_FRONT ( 1 << SOLDERMASK_N_FRONT )
+#define DRAW_LAYER ( 1 << DRAW_N )
+#define COMMENT_LAYER ( 1 << COMMENT_N )
+#define ECO1_LAYER ( 1 << ECO1_N )
+#define ECO2_LAYER ( 1 << ECO2_N )
+#define EDGE_LAYER ( 1 << EDGE_N )
 
 // Helpful global layer masks:
 // ALL_AUX_LAYERS layers are technical layers, ALL_NO_CU_LAYERS has user
 // and edge layers too!
-#define ALL_NO_CU_LAYERS        0x1FFF0000
-#define ALL_CU_LAYERS           0x0000FFFF
-#define FRONT_TECH_LAYERS       (SILKSCREEN_LAYER_FRONT | SOLDERMASK_LAYER_FRONT \
-                                    | ADHESIVE_LAYER_FRONT | SOLDERPASTE_LAYER_FRONT)
-#define BACK_TECH_LAYERS        (SILKSCREEN_LAYER_BACK | SOLDERMASK_LAYER_BACK \
-                                    | ADHESIVE_LAYER_BACK | SOLDERPASTE_LAYER_BACK)
-#define ALL_TECH_LAYERS         (FRONT_TECH_LAYERS | BACK_TECH_LAYERS)
-#define BACK_LAYERS             (LAYER_BACK | BACK_TECH_LAYERS)
-#define FRONT_LAYERS            (LAYER_FRONT | FRONT_TECH_LAYERS)
+#define ALL_NO_CU_LAYERS 0x1FFF0000
+#define ALL_CU_LAYERS 0x0000FFFF
+#define FRONT_TECH_LAYERS                                                                                              \
+    ( SILKSCREEN_LAYER_FRONT | SOLDERMASK_LAYER_FRONT | ADHESIVE_LAYER_FRONT | SOLDERPASTE_LAYER_FRONT )
+#define BACK_TECH_LAYERS                                                                                               \
+    ( SILKSCREEN_LAYER_BACK | SOLDERMASK_LAYER_BACK | ADHESIVE_LAYER_BACK | SOLDERPASTE_LAYER_BACK )
+#define ALL_TECH_LAYERS ( FRONT_TECH_LAYERS | BACK_TECH_LAYERS )
+#define BACK_LAYERS ( LAYER_BACK | BACK_TECH_LAYERS )
+#define FRONT_LAYERS ( LAYER_FRONT | FRONT_TECH_LAYERS )
 
-#define ALL_USER_LAYERS         (DRAW_LAYER | COMMENT_LAYER | ECO1_LAYER | ECO2_LAYER )
+#define ALL_USER_LAYERS ( DRAW_LAYER | COMMENT_LAYER | ECO1_LAYER | ECO2_LAYER )
 
-#define NO_LAYERS               0x00000000
+#define NO_LAYERS 0x00000000
 
 #define PCB_LEGACY_TEXT_is_REFERENCE 0
-#define PCB_LEGACY_TEXT_is_VALUE     1
-#define PCB_LEGACY_TEXT_is_DIVERS    2 // French for "other"
+#define PCB_LEGACY_TEXT_is_VALUE 1
+#define PCB_LEGACY_TEXT_is_DIVERS 2 // French for "other"
 
 // Old internal units definition (UI = decimil)
 #define PCB_LEGACY_INTERNAL_UNIT 10000
 
 /// Get the length of a string constant, at compile time
-#define SZ( x )         (sizeof(x)-1)
+#define SZ( x ) ( sizeof( x ) - 1 )
 
 
 static const char delims[] = " \t\r\n";
 
 
-static bool inline isSpace( int c ) { return strchr( delims, c ) != nullptr; }
+static bool inline isSpace( int c )
+{
+    return strchr( delims, c ) != nullptr;
+}
 
-#define MASK(x)             (1<<(x))
+#define MASK( x ) ( 1 << ( x ) )
 
 
 void PCB_IO_KICAD_LEGACY::checkpoint()
@@ -211,8 +214,7 @@ void PCB_IO_KICAD_LEGACY::checkpoint()
 
         if( curLine > m_lastProgressLine + PROGRESS_DELTA )
         {
-            m_progressReporter->SetCurrentProgress( ( (double) curLine )
-                                                            / std::max( 1U, m_lineCount ) );
+            m_progressReporter->SetCurrentProgress( ( (double) curLine ) / std::max( 1U, m_lineCount ) );
 
             if( !m_progressReporter->KeepRefreshing() )
                 THROW_IO_CANCELLED();
@@ -226,14 +228,14 @@ void PCB_IO_KICAD_LEGACY::checkpoint()
 //-----<BOARD Load Functions>---------------------------------------------------
 
 /// C string compare test for a specific length of characters.
-#define TESTLINE( x )   ( !strncasecmp( line, x, SZ( x ) ) && isSpace( line[SZ( x )] ) )
+#define TESTLINE( x ) ( !strncasecmp( line, x, SZ( x ) ) && isSpace( line[SZ( x )] ) )
 
 /// C sub-string compare test for a specific length of characters.
 #define TESTSUBSTR( x ) ( !strncasecmp( line, x, SZ( x ) ) )
 
 
 #if 1
-#define READLINE( rdr )     rdr->ReadLine()
+#define READLINE( rdr ) rdr->ReadLine()
 
 #else
 /// The function and macro which follow comprise a shim which can be a
@@ -245,7 +247,7 @@ static inline char* ReadLine( LINE_READER* rdr, const char* caller )
 
     const char* line = rdr->Line();
 
-#if 0   // trap
+#if 0 // trap
     if( !strcmp( "loadSETUP", caller ) && !strcmp( "$EndSETUP\n", line ) )
     {
         int breakhere = 1;
@@ -254,7 +256,7 @@ static inline char* ReadLine( LINE_READER* rdr, const char* caller )
 
     return ret;
 }
-#define READLINE( rdr )     ReadLine( rdr, __FUNCTION__ )
+#define READLINE( rdr ) ReadLine( rdr, __FUNCTION__ )
 #endif
 
 
@@ -308,8 +310,8 @@ inline bool is_leg_copperlayer_valid( int aCu_Count, int aLegacyLayerNum )
 
 PCB_LAYER_ID PCB_IO_KICAD_LEGACY::leg_layer2new( int cu_count, int aLayerNum )
 {
-    int         newid;
-    unsigned    old = aLayerNum;
+    int      newid;
+    unsigned old = aLayerNum;
 
     // this is a speed critical function, be careful.
 
@@ -339,19 +341,19 @@ PCB_LAYER_ID PCB_IO_KICAD_LEGACY::leg_layer2new( int cu_count, int aLayerNum )
     {
         switch( old )
         {
-        case ADHESIVE_N_BACK:       newid = B_Adhes;    break;
-        case ADHESIVE_N_FRONT:      newid = F_Adhes;    break;
-        case SOLDERPASTE_N_BACK:    newid = B_Paste;    break;
-        case SOLDERPASTE_N_FRONT:   newid = F_Paste;    break;
-        case SILKSCREEN_N_BACK:     newid = B_SilkS;    break;
-        case SILKSCREEN_N_FRONT:    newid = F_SilkS;    break;
-        case SOLDERMASK_N_BACK:     newid = B_Mask;     break;
-        case SOLDERMASK_N_FRONT:    newid = F_Mask;     break;
-        case DRAW_N:                newid = Dwgs_User;  break;
-        case COMMENT_N:             newid = Cmts_User;  break;
-        case ECO1_N:                newid = Eco1_User;  break;
-        case ECO2_N:                newid = Eco2_User;  break;
-        case EDGE_N:                newid = Edge_Cuts;  break;
+        case ADHESIVE_N_BACK: newid = B_Adhes; break;
+        case ADHESIVE_N_FRONT: newid = F_Adhes; break;
+        case SOLDERPASTE_N_BACK: newid = B_Paste; break;
+        case SOLDERPASTE_N_FRONT: newid = F_Paste; break;
+        case SILKSCREEN_N_BACK: newid = B_SilkS; break;
+        case SILKSCREEN_N_FRONT: newid = F_SilkS; break;
+        case SOLDERMASK_N_BACK: newid = B_Mask; break;
+        case SOLDERMASK_N_FRONT: newid = F_Mask; break;
+        case DRAW_N: newid = Dwgs_User; break;
+        case COMMENT_N: newid = Cmts_User; break;
+        case ECO1_N: newid = Eco1_User; break;
+        case ECO2_N: newid = Eco2_User; break;
+        case EDGE_N: newid = Edge_Cuts; break;
         default:
             // Remap all illegal non copper layers to comment layer
             newid = Cmts_User;
@@ -364,7 +366,7 @@ PCB_LAYER_ID PCB_IO_KICAD_LEGACY::leg_layer2new( int cu_count, int aLayerNum )
 
 LSET PCB_IO_KICAD_LEGACY::leg_mask2new( int cu_count, unsigned aMask )
 {
-    LSET    ret;
+    LSET ret;
 
     if( ( aMask & ALL_CU_LAYERS ) == ALL_CU_LAYERS )
     {
@@ -373,7 +375,7 @@ LSET PCB_IO_KICAD_LEGACY::leg_mask2new( int cu_count, unsigned aMask )
         aMask &= ~ALL_CU_LAYERS;
     }
 
-    for( int i=0;  aMask;  ++i, aMask >>= 1 )
+    for( int i = 0; aMask; ++i, aMask >>= 1 )
     {
         if( aMask & 1 )
             ret.set( leg_layer2new( cu_count, i ) );
@@ -464,7 +466,8 @@ bool PCB_IO_KICAD_LEGACY::CanReadFootprint( const wxString& aFileName ) const
 
 
 void PCB_IO_KICAD_LEGACY::loadBoard( const wxString& aFileName, BOARD& aBoard, bool aIsNewLoad,
-                                     const std::map<std::string, UTF8>* aProperties, PROJECT* aProject [[maybe_unused]] )
+                                     const std::map<std::string, UTF8>* aProperties,
+                                     PROJECT*                           aProject [[maybe_unused]] )
 {
     init( aProperties );
 
@@ -531,7 +534,7 @@ void PCB_IO_KICAD_LEGACY::loadAllSections( bool doAppend )
 
             footprint->SetFPID( fpid );
 
-            loadFOOTPRINT( footprint.get());
+            loadFOOTPRINT( footprint.get() );
             m_board->Add( footprint.release(), ADD_MODE::APPEND );
         }
         else if( TESTLINE( "$DRAWSEGMENT" ) )
@@ -597,7 +600,7 @@ void PCB_IO_KICAD_LEGACY::loadAllSections( bool doAppend )
         }
         else if( TESTLINE( "$EndBOARD" ) )
         {
-            return;     // preferred exit
+            return; // preferred exit
         }
     }
 
@@ -638,9 +641,9 @@ int PCB_IO_KICAD_LEGACY::getVersion( LINE_READER* aReader )
 
 void PCB_IO_KICAD_LEGACY::loadGENERAL()
 {
-    char*   line;
-    char*   saveptr;
-    bool    saw_LayerCount = false;
+    char* line;
+    char* saveptr;
+    bool  saw_LayerCount = false;
 
     while( ( line = READLINE( m_reader ) ) != nullptr )
     {
@@ -649,7 +652,7 @@ void PCB_IO_KICAD_LEGACY::loadGENERAL()
         if( TESTLINE( "Units" ) )
         {
             // what are the engineering units of the lengths in the BOARD?
-            data = strtok_r( line + SZ("Units"), delims, &saveptr );
+            data = strtok_r( line + SZ( "Units" ), delims, &saveptr );
 
             if( !strcmp( data, "mm" ) )
             {
@@ -674,7 +677,7 @@ void PCB_IO_KICAD_LEGACY::loadGENERAL()
                 THROW_IO_ERROR( wxT( "Missing '$GENERAL's LayerCount" ) );
 
             LEG_MASK enabledLayers = hexParse( line + SZ( "EnabledLayers" ) );
-            LSET new_mask = leg_mask2new( m_cu_count, enabledLayers );
+            LSET     new_mask = leg_mask2new( m_cu_count, enabledLayers );
 
             m_board->SetEnabledLayers( new_mask );
 
@@ -687,10 +690,10 @@ void PCB_IO_KICAD_LEGACY::loadGENERAL()
         }
         else if( TESTLINE( "VisibleLayers" ) )
         {
-        // Keep all enabled layers visible.
-        // the old visibility control does not make sense in current Pcbnew version
-        // However, this code works.
-        #if 0
+// Keep all enabled layers visible.
+// the old visibility control does not make sense in current Pcbnew version
+// However, this code works.
+#if 0
             if( !saw_LayerCount )
                 THROW_IO_ERROR( wxT( "Missing '$GENERAL's LayerCount" ) );
 
@@ -699,13 +702,13 @@ void PCB_IO_KICAD_LEGACY::loadGENERAL()
             LSET new_mask = leg_mask2new( m_cu_count, visibleLayers );
 
             m_board->SetVisibleLayers( new_mask );
-        #endif
+#endif
         }
-        else if( TESTLINE( "Ly" ) )    // Old format for Layer count
+        else if( TESTLINE( "Ly" ) ) // Old format for Layer count
         {
             if( !saw_LayerCount )
             {
-                LEG_MASK layer_mask  = hexParse( line + SZ( "Ly" ) );
+                LEG_MASK layer_mask = hexParse( line + SZ( "Ly" ) );
 
                 m_cu_count = layerMaskCountSet( layer_mask & ALL_CU_LAYERS );
                 m_board->SetCopperLayerCount( m_cu_count );
@@ -734,13 +737,13 @@ void PCB_IO_KICAD_LEGACY::loadGENERAL()
         {
             m_netCodes.resize( intParse( line + SZ( "Nnets" ) ) );
         }
-        else if( TESTLINE( "Nn" ) )     // id "Nnets" for old .brd files
+        else if( TESTLINE( "Nn" ) ) // id "Nnets" for old .brd files
         {
             m_netCodes.resize( intParse( line + SZ( "Nn" ) ) );
         }
         else if( TESTLINE( "$EndGENERAL" ) )
         {
-            return;     // preferred exit
+            return; // preferred exit
         }
     }
 
@@ -761,8 +764,8 @@ void PCB_IO_KICAD_LEGACY::loadSHEET()
         {
             // e.g. "Sheet A3 16535 11700"
             // width and height are in 1/1000th of an inch, always
-            PAGE_INFO   page;
-            char*       sname  = strtok_r( line + SZ( "Sheet" ), delims, &data );
+            PAGE_INFO page;
+            char*     sname = strtok_r( line + SZ( "Sheet" ), delims, &data );
 
             if( sname )
             {
@@ -770,15 +773,14 @@ void PCB_IO_KICAD_LEGACY::loadSHEET()
 
                 if( !page.SetType( wname ) )
                 {
-                    m_error.Printf( _( "Unknown sheet type '%s' on line: %d." ),
-                                    wname.GetData(),
+                    m_error.Printf( _( "Unknown sheet type '%s' on line: %d." ), wname.GetData(),
                                     (int) m_reader->LineNumber() );
                     THROW_IO_ERROR( m_error );
                 }
 
-                char*   width  = strtok_r( nullptr, delims, &data );
-                char*   height = strtok_r( nullptr, delims, &data );
-                char*   orient = strtok_r( nullptr, delims, &data );
+                char* width = strtok_r( nullptr, delims, &data );
+                char* height = strtok_r( nullptr, delims, &data );
+                char* orient = strtok_r( nullptr, delims, &data );
 
                 // only parse the width and height if page size is custom ("User")
                 if( page.GetType() == PAGE_SIZE_TYPE::User )
@@ -790,7 +792,7 @@ void PCB_IO_KICAD_LEGACY::loadSHEET()
                         int w = intParse( width );
                         int h = intParse( height );
 
-                        page.SetWidthMils(  w );
+                        page.SetWidthMils( w );
                         page.SetHeightMils( h );
                     }
                 }
@@ -805,73 +807,73 @@ void PCB_IO_KICAD_LEGACY::loadSHEET()
         }
         else if( TESTLINE( "Title" ) )
         {
-            ReadDelimitedText( buf, line, sizeof(buf) );
+            ReadDelimitedText( buf, line, sizeof( buf ) );
             tb.SetTitle( From_UTF8( buf ) );
         }
         else if( TESTLINE( "Date" ) )
         {
-            ReadDelimitedText( buf, line, sizeof(buf) );
+            ReadDelimitedText( buf, line, sizeof( buf ) );
             tb.SetDate( From_UTF8( buf ) );
         }
         else if( TESTLINE( "Rev" ) )
         {
-            ReadDelimitedText( buf, line, sizeof(buf) );
+            ReadDelimitedText( buf, line, sizeof( buf ) );
             tb.SetRevision( From_UTF8( buf ) );
         }
         else if( TESTLINE( "Comp" ) )
         {
-            ReadDelimitedText( buf, line, sizeof(buf) );
+            ReadDelimitedText( buf, line, sizeof( buf ) );
             tb.SetCompany( From_UTF8( buf ) );
         }
         else if( TESTLINE( "Comment1" ) )
         {
-            ReadDelimitedText( buf, line, sizeof(buf) );
+            ReadDelimitedText( buf, line, sizeof( buf ) );
             tb.SetComment( 0, From_UTF8( buf ) );
         }
         else if( TESTLINE( "Comment2" ) )
         {
-            ReadDelimitedText( buf, line, sizeof(buf) );
+            ReadDelimitedText( buf, line, sizeof( buf ) );
             tb.SetComment( 1, From_UTF8( buf ) );
         }
         else if( TESTLINE( "Comment3" ) )
         {
-            ReadDelimitedText( buf, line, sizeof(buf) );
+            ReadDelimitedText( buf, line, sizeof( buf ) );
             tb.SetComment( 2, From_UTF8( buf ) );
         }
         else if( TESTLINE( "Comment4" ) )
         {
-            ReadDelimitedText( buf, line, sizeof(buf) );
+            ReadDelimitedText( buf, line, sizeof( buf ) );
             tb.SetComment( 3, From_UTF8( buf ) );
         }
         else if( TESTLINE( "Comment5" ) )
         {
-            ReadDelimitedText( buf, line, sizeof(buf) );
+            ReadDelimitedText( buf, line, sizeof( buf ) );
             tb.SetComment( 4, From_UTF8( buf ) );
         }
         else if( TESTLINE( "Comment6" ) )
         {
-            ReadDelimitedText( buf, line, sizeof(buf) );
+            ReadDelimitedText( buf, line, sizeof( buf ) );
             tb.SetComment( 5, From_UTF8( buf ) );
         }
         else if( TESTLINE( "Comment7" ) )
         {
-            ReadDelimitedText( buf, line, sizeof(buf) );
+            ReadDelimitedText( buf, line, sizeof( buf ) );
             tb.SetComment( 6, From_UTF8( buf ) );
         }
         else if( TESTLINE( "Comment8" ) )
         {
-            ReadDelimitedText( buf, line, sizeof(buf) );
+            ReadDelimitedText( buf, line, sizeof( buf ) );
             tb.SetComment( 7, From_UTF8( buf ) );
         }
         else if( TESTLINE( "Comment9" ) )
         {
-            ReadDelimitedText( buf, line, sizeof(buf) );
+            ReadDelimitedText( buf, line, sizeof( buf ) );
             tb.SetComment( 8, From_UTF8( buf ) );
         }
         else if( TESTLINE( "$EndSHEETDESCR" ) )
         {
             m_board->SetTitleBlock( tb );
-            return;             // preferred exit
+            return; // preferred exit
         }
     }
 
@@ -881,8 +883,8 @@ void PCB_IO_KICAD_LEGACY::loadSHEET()
 
 void PCB_IO_KICAD_LEGACY::loadSETUP()
 {
-    BOARD_DESIGN_SETTINGS&    bds             = m_board->GetDesignSettings();
-    ZONE_SETTINGS             zoneSettings    = bds.GetDefaultZoneSettings();
+    BOARD_DESIGN_SETTINGS&    bds = m_board->GetDesignSettings();
+    ZONE_SETTINGS             zoneSettings = bds.GetDefaultZoneSettings();
     std::shared_ptr<NETCLASS> defaultNetclass = bds.m_NetSettings->GetDefaultNetclass();
     char*                     line;
     char*                     saveptr;
@@ -924,9 +926,9 @@ void PCB_IO_KICAD_LEGACY::loadSETUP()
             // eg: "Layer[n]  <a_Layer_name_with_no_spaces> <LAYER_T>"
 
             int          layer_num = intParse( line + SZ( "Layer[" ), &data );
-            PCB_LAYER_ID layer_id  = leg_layer2new( m_cu_count, layer_num );
+            PCB_LAYER_ID layer_id = leg_layer2new( m_cu_count, layer_num );
 
-            data = strtok_r( (char*) data+1, delims, &saveptr );    // +1 for ']'
+            data = strtok_r( (char*) data + 1, delims, &saveptr ); // +1 for ']'
 
             if( data )
             {
@@ -935,7 +937,7 @@ void PCB_IO_KICAD_LEGACY::loadSETUP()
 
                 data = strtok_r( nullptr, delims, &saveptr );
 
-                if( data )  // optional in old board files
+                if( data ) // optional in old board files
                 {
                     LAYER_T type = LAYER::ParseType( data );
                     m_board->SetLayerType( layer_id, type );
@@ -967,19 +969,19 @@ void PCB_IO_KICAD_LEGACY::loadSETUP()
             BIU tmp = biuParse( line + SZ( "ZoneClearence" ) );
             zoneSettings.m_ZoneClearance = tmp;
         }
-        else if( TESTLINE( "Zone_45_Only" ) )   // No longer used
+        else if( TESTLINE( "Zone_45_Only" ) ) // No longer used
         {
             /* bool tmp = (bool) */ intParse( line + SZ( "Zone_45_Only" ) );
         }
         else if( TESTLINE( "DrawSegmWidth" ) )
         {
             BIU tmp = biuParse( line + SZ( "DrawSegmWidth" ) );
-            bds.m_LineThickness[ LAYER_CLASS_COPPER ] = tmp;
+            bds.m_LineThickness[LAYER_CLASS_COPPER] = tmp;
         }
         else if( TESTLINE( "EdgeSegmWidth" ) )
         {
             BIU tmp = biuParse( line + SZ( "EdgeSegmWidth" ) );
-            bds.m_LineThickness[ LAYER_CLASS_EDGES ] = tmp;
+            bds.m_LineThickness[LAYER_CLASS_EDGES] = tmp;
         }
         else if( TESTLINE( "ViaMinSize" ) )
         {
@@ -995,11 +997,11 @@ void PCB_IO_KICAD_LEGACY::loadSETUP()
         {
             // e.g.  "ViaSizeList DIAMETER [DRILL]"
 
-            BIU drill    = 0;
+            BIU drill = 0;
             BIU diameter = biuParse( line + SZ( "ViaSizeList" ), &data );
 
             data = strtok_r( (char*) data, delims, (char**) &data );
-            if( data )  // DRILL may not be present ?
+            if( data ) // DRILL may not be present ?
                 drill = biuParse( data );
 
             bds.m_ViasDimensionsList.emplace_back( diameter, drill );
@@ -1041,26 +1043,26 @@ void PCB_IO_KICAD_LEGACY::loadSETUP()
         else if( TESTLINE( "TextPcbWidth" ) )
         {
             BIU tmp = biuParse( line + SZ( "TextPcbWidth" ) );
-            bds.m_TextThickness[ LAYER_CLASS_COPPER ] = tmp;
+            bds.m_TextThickness[LAYER_CLASS_COPPER] = tmp;
         }
         else if( TESTLINE( "TextPcbSize" ) )
         {
             BIU x = biuParse( line + SZ( "TextPcbSize" ), &data );
             BIU y = biuParse( data );
 
-            bds.m_TextSize[ LAYER_CLASS_COPPER ] = VECTOR2I( x, y );
+            bds.m_TextSize[LAYER_CLASS_COPPER] = VECTOR2I( x, y );
         }
         else if( TESTLINE( "EdgeModWidth" ) )
         {
             BIU tmp = biuParse( line + SZ( "EdgeModWidth" ) );
-            bds.m_LineThickness[ LAYER_CLASS_SILK ] = tmp;
-            bds.m_LineThickness[ LAYER_CLASS_OTHERS ] = tmp;
+            bds.m_LineThickness[LAYER_CLASS_SILK] = tmp;
+            bds.m_LineThickness[LAYER_CLASS_OTHERS] = tmp;
         }
         else if( TESTLINE( "TextModWidth" ) )
         {
             BIU tmp = biuParse( line + SZ( "TextModWidth" ) );
-            bds.m_TextThickness[ LAYER_CLASS_SILK ] = tmp;
-            bds.m_TextThickness[ LAYER_CLASS_OTHERS ] = tmp;
+            bds.m_TextThickness[LAYER_CLASS_SILK] = tmp;
+            bds.m_TextThickness[LAYER_CLASS_OTHERS] = tmp;
         }
         else if( TESTLINE( "TextModSize" ) )
         {
@@ -1137,7 +1139,7 @@ void PCB_IO_KICAD_LEGACY::loadSETUP()
             // and use the setup values.
             // However these values should be the same as default NETCLASS.
 
-            return;     // preferred exit
+            return; // preferred exit
         }
     }
 
@@ -1171,7 +1173,7 @@ void PCB_IO_KICAD_LEGACY::loadSETUP()
 
 void PCB_IO_KICAD_LEGACY::loadFOOTPRINT( FOOTPRINT* aFootprint )
 {
-    char*   line;
+    char* line;
 
     while( ( line = READLINE( m_reader ) ) != nullptr )
     {
@@ -1179,7 +1181,7 @@ void PCB_IO_KICAD_LEGACY::loadFOOTPRINT( FOOTPRINT* aFootprint )
 
         // most frequently encountered ones at the top
 
-        if( TESTSUBSTR( "D" ) && strchr( "SCAP", line[1] ) )  // read a drawing item, e.g. "DS"
+        if( TESTSUBSTR( "D" ) && strchr( "SCAP", line[1] ) ) // read a drawing item, e.g. "DS"
         {
             loadFP_SHAPE( aFootprint );
         }
@@ -1187,7 +1189,7 @@ void PCB_IO_KICAD_LEGACY::loadFOOTPRINT( FOOTPRINT* aFootprint )
         {
             loadPAD( aFootprint );
         }
-        else if( TESTSUBSTR( "T" ) )  // Read a footprint text description (ref, value, or drawing)
+        else if( TESTSUBSTR( "T" ) ) // Read a footprint text description (ref, value, or drawing)
         {
             // e.g. "T1 6940 -16220 350 300 900 60 M I 20 N "CFCARD"\r\n"
             int tnum = intParse( line + SZ( "T" ) );
@@ -1196,18 +1198,12 @@ void PCB_IO_KICAD_LEGACY::loadFOOTPRINT( FOOTPRINT* aFootprint )
 
             switch( tnum )
             {
-            case PCB_LEGACY_TEXT_is_REFERENCE:
-                text = &aFootprint->Reference();
-                break;
+            case PCB_LEGACY_TEXT_is_REFERENCE: text = &aFootprint->Reference(); break;
 
-            case PCB_LEGACY_TEXT_is_VALUE:
-                text = &aFootprint->Value();
-                break;
+            case PCB_LEGACY_TEXT_is_VALUE: text = &aFootprint->Value(); break;
 
             // All other fields greater than 1.
-            default:
-                text = new PCB_TEXT( aFootprint );
-                aFootprint->Add( text );
+            default: text = new PCB_TEXT( aFootprint ); aFootprint->Add( text );
             }
 
             loadMODULE_TEXT( text );
@@ -1223,17 +1219,17 @@ void PCB_IO_KICAD_LEGACY::loadFOOTPRINT( FOOTPRINT* aFootprint )
         else if( TESTLINE( "Po" ) )
         {
             // e.g. "Po 19120 39260 900 0 4E823D06 68183921-93a5-49ac-91b0-49d05a0e1647 ~~\r\n"
-            BIU          pos_x     = biuParse( line + SZ( "Po" ), &data );
-            BIU          pos_y     = biuParse( data, &data );
-            int          orient    = intParse( data, &data );
+            BIU          pos_x = biuParse( line + SZ( "Po" ), &data );
+            BIU          pos_y = biuParse( data, &data );
+            int          orient = intParse( data, &data );
             int          layer_num = intParse( data, &data );
-            PCB_LAYER_ID layer_id  = leg_layer2new( m_cu_count,  layer_num );
+            PCB_LAYER_ID layer_id = leg_layer2new( m_cu_count, layer_num );
 
             [[maybe_unused]] uint32_t edittime = hexParse( data, &data );
 
-            char*        uuid      = strtok_r( (char*) data, delims, (char**) &data );
+            char* uuid = strtok_r( (char*) data, delims, (char**) &data );
 
-            data = strtok_r( (char*) data+1, delims, (char**) &data );
+            data = strtok_r( (char*) data + 1, delims, (char**) &data );
 
             // data is now a two character long string
             // Note: some old files do not have this field
@@ -1248,17 +1244,17 @@ void PCB_IO_KICAD_LEGACY::loadFOOTPRINT( FOOTPRINT* aFootprint )
             aFootprint->SetOrientation( EDA_ANGLE( orient, TENTHS_OF_A_DEGREE_T ) );
             aFootprint->SetUuidDirect( KIID( uuid ) );
         }
-        else if( TESTLINE( "Sc" ) )         // timestamp
+        else if( TESTLINE( "Sc" ) ) // timestamp
         {
             char* uuid = strtok_r( (char*) line + SZ( "Sc" ), delims, (char**) &data );
             aFootprint->SetUuidDirect( KIID( uuid ) );
         }
-        else if( TESTLINE( "Op" ) )         // (Op)tions for auto placement (no longer supported)
+        else if( TESTLINE( "Op" ) ) // (Op)tions for auto placement (no longer supported)
         {
             hexParse( line + SZ( "Op" ), &data );
             hexParse( data );
         }
-        else if( TESTLINE( "At" ) )         // (At)tributes of footprint
+        else if( TESTLINE( "At" ) ) // (At)tributes of footprint
         {
             int attrs = 0;
 
@@ -1273,7 +1269,7 @@ void PCB_IO_KICAD_LEGACY::loadFOOTPRINT( FOOTPRINT* aFootprint )
 
             aFootprint->SetAttributes( attrs );
         }
-        else if( TESTLINE( "AR" ) )         // Alternate Reference
+        else if( TESTLINE( "AR" ) ) // Alternate Reference
         {
             // e.g. "AR /68183921-93a5-49ac-e164-49d05a0e1647/93a549d0-49d0-e164-91b0-49d05a0e1647"
             data = strtok_r( line + SZ( "AR" ), delims, (char**) &data );
@@ -1290,7 +1286,7 @@ void PCB_IO_KICAD_LEGACY::loadFOOTPRINT( FOOTPRINT* aFootprint )
             // e.g. "Cd Double rangee de contacts 2 x 4 pins\r\n"
             aFootprint->SetLibDescription( From_UTF8( StrPurge( line + SZ( "Cd" ) ) ) );
         }
-        else if( TESTLINE( "Kw" ) )         // Key words
+        else if( TESTLINE( "Kw" ) ) // Key words
         {
             aFootprint->SetKeywords( From_UTF8( StrPurge( line + SZ( "Kw" ) ) ) );
         }
@@ -1328,7 +1324,7 @@ void PCB_IO_KICAD_LEGACY::loadFOOTPRINT( FOOTPRINT* aFootprint )
         else if( TESTLINE( ".ZoneConnection" ) )
         {
             int tmp = intParse( line + SZ( ".ZoneConnection" ) );
-            aFootprint->SetLocalZoneConnection((ZONE_CONNECTION) tmp );
+            aFootprint->SetLocalZoneConnection( (ZONE_CONNECTION) tmp );
         }
         else if( TESTLINE( ".ThermalWidth" ) )
         {
@@ -1342,7 +1338,7 @@ void PCB_IO_KICAD_LEGACY::loadFOOTPRINT( FOOTPRINT* aFootprint )
         }
         else if( TESTLINE( "$EndMODULE" ) )
         {
-            return;     // preferred exit
+            return; // preferred exit
         }
     }
 
@@ -1360,7 +1356,7 @@ void PCB_IO_KICAD_LEGACY::loadPAD( FOOTPRINT* aFootprint )
     {
         const char* data;
 
-        if( TESTLINE( "Sh" ) )              // (Sh)ape and padname
+        if( TESTLINE( "Sh" ) ) // (Sh)ape and padname
         {
             // e.g. "Sh "A2" C 520 520 0 0 900"
             // or   "Sh "1" R 157 1378 0 0 900"
@@ -1368,9 +1364,9 @@ void PCB_IO_KICAD_LEGACY::loadPAD( FOOTPRINT* aFootprint )
             // mypadnumber is LATIN1/CRYLIC for BOARD_FORMAT_VERSION 1, but for
             // BOARD_FORMAT_VERSION 2, it is UTF8 from disk.
             // Moving forward padnumbers will be in UTF8 on disk, as are all KiCad strings on disk.
-            char        mypadnumber[50];
+            char mypadnumber[50];
 
-            data = line + SZ( "Sh" ) + 1;   // +1 skips trailing whitespace
+            data = line + SZ( "Sh" ) + 1; // +1 skips trailing whitespace
 
             // +1 trailing whitespace.
             data = data + ReadDelimitedText( mypadnumber, data, sizeof( mypadnumber ) ) + 1;
@@ -1378,32 +1374,29 @@ void PCB_IO_KICAD_LEGACY::loadPAD( FOOTPRINT* aFootprint )
             while( isSpace( *data ) )
                 ++data;
 
-            unsigned char   padchar = (unsigned char) *data++;
-            int             padshape;
+            unsigned char padchar = (unsigned char) *data++;
+            int           padshape;
 
-            BIU      size_x  = biuParse( data, &data );
-            BIU      size_y  = biuParse( data, &data );
-            BIU      delta_x = biuParse( data, &data );
-            BIU      delta_y = biuParse( data, &data );
+            BIU       size_x = biuParse( data, &data );
+            BIU       size_y = biuParse( data, &data );
+            BIU       delta_x = biuParse( data, &data );
+            BIU       delta_y = biuParse( data, &data );
             EDA_ANGLE orient = degParse( data );
 
             switch( padchar )
             {
-            case 'C':   padshape = static_cast<int>( PAD_SHAPE::CIRCLE );      break;
-            case 'R':   padshape = static_cast<int>( PAD_SHAPE::RECTANGLE );   break;
-            case 'O':   padshape = static_cast<int>( PAD_SHAPE::OVAL );        break;
-            case 'T':   padshape = static_cast<int>( PAD_SHAPE::TRAPEZOID );   break;
+            case 'C': padshape = static_cast<int>( PAD_SHAPE::CIRCLE ); break;
+            case 'R': padshape = static_cast<int>( PAD_SHAPE::RECTANGLE ); break;
+            case 'O': padshape = static_cast<int>( PAD_SHAPE::OVAL ); break;
+            case 'T': padshape = static_cast<int>( PAD_SHAPE::TRAPEZOID ); break;
             default:
-                m_error.Printf( _( "Unknown padshape '%c=0x%02x' on line: %d of footprint: '%s'." ),
-                                padchar,
-                                padchar,
-                                (int) m_reader->LineNumber(),
-                                aFootprint->GetFPID().GetLibItemName().wx_str() );
+                m_error.Printf( _( "Unknown padshape '%c=0x%02x' on line: %d of footprint: '%s'." ), padchar, padchar,
+                                (int) m_reader->LineNumber(), aFootprint->GetFPID().GetLibItemName().wx_str() );
                 THROW_IO_ERROR( m_error );
             }
 
             // go through a wxString to establish a universal character set properly
-            wxString    padNumber;
+            wxString padNumber;
 
             if( m_loading_format_version == 1 )
             {
@@ -1412,7 +1405,7 @@ void PCB_IO_KICAD_LEGACY::loadPAD( FOOTPRINT* aFootprint )
                 const unsigned char* cp = (unsigned char*) mypadnumber;
 
                 while( *cp )
-                    padNumber += *cp++;  // unsigned, ls 8 bits only
+                    padNumber += *cp++; // unsigned, ls 8 bits only
             }
             else
             {
@@ -1429,28 +1422,28 @@ void PCB_IO_KICAD_LEGACY::loadPAD( FOOTPRINT* aFootprint )
             pad->SetDelta( PADSTACK::ALL_LAYERS, VECTOR2I( delta_x, delta_y ) );
             pad->SetOrientation( orient );
         }
-        else if( TESTLINE( "Dr" ) )         // (Dr)ill
+        else if( TESTLINE( "Dr" ) ) // (Dr)ill
         {
             // e.g. "Dr 350 0 0" or "Dr 0 0 0 O 0 0"
             BIU drill_x = biuParse( line + SZ( "Dr" ), &data );
             BIU drill_y = drill_x;
-            BIU offs_x  = biuParse( data, &data );
-            BIU offs_y  = biuParse( data, &data );
+            BIU offs_x = biuParse( data, &data );
+            BIU offs_y = biuParse( data, &data );
 
             PAD_DRILL_SHAPE drShape = PAD_DRILL_SHAPE::CIRCLE;
 
             data = strtok_r( (char*) data, delims, &saveptr );
 
-            if( data )  // optional shape
+            if( data ) // optional shape
             {
                 if( data[0] == 'O' )
                 {
                     drShape = PAD_DRILL_SHAPE::OBLONG;
 
-                    data    = strtok_r( nullptr, delims, &saveptr );
+                    data = strtok_r( nullptr, delims, &saveptr );
                     drill_x = biuParse( data );
 
-                    data    = strtok_r( nullptr, delims, &saveptr );
+                    data = strtok_r( nullptr, delims, &saveptr );
                     drill_y = biuParse( data );
                 }
             }
@@ -1460,12 +1453,12 @@ void PCB_IO_KICAD_LEGACY::loadPAD( FOOTPRINT* aFootprint )
             pad->SetOffset( PADSTACK::ALL_LAYERS, VECTOR2I( offs_x, offs_y ) );
             pad->SetDrillSize( VECTOR2I( drill_x, drill_y ) );
         }
-        else if( TESTLINE( "At" ) )         // (At)tribute
+        else if( TESTLINE( "At" ) ) // (At)tribute
         {
             // e.g. "At SMD N 00888000"
             // sscanf( PtLine, "%s %s %X", BufLine, BufCar, &m_layerMask );
 
-            PAD_ATTRIB  attribute;
+            PAD_ATTRIB attribute;
 
             data = strtok_r( line + SZ( "At" ), delims, &saveptr );
 
@@ -1478,7 +1471,7 @@ void PCB_IO_KICAD_LEGACY::loadPAD( FOOTPRINT* aFootprint )
             else
                 attribute = PAD_ATTRIB::PTH;
 
-            strtok_r( nullptr, delims, &saveptr );  // skip unused prm
+            strtok_r( nullptr, delims, &saveptr ); // skip unused prm
             data = strtok_r( nullptr, delims, &saveptr );
 
             LEG_MASK layer_mask = hexParse( data );
@@ -1486,18 +1479,18 @@ void PCB_IO_KICAD_LEGACY::loadPAD( FOOTPRINT* aFootprint )
             pad->SetLayerSet( leg_mask2new( m_cu_count, layer_mask ) );
             pad->SetAttribute( attribute );
         }
-        else if( TESTLINE( "Ne" ) )         // (Ne)tname
+        else if( TESTLINE( "Ne" ) ) // (Ne)tname
         {
             // e.g. "Ne 461 "V5.0"
 
-            char    buf[1024];  // can be fairly long
-            int     netcode = intParse( line + SZ( "Ne" ), &data );
+            char buf[1024]; // can be fairly long
+            int  netcode = intParse( line + SZ( "Ne" ), &data );
 
             // Store the new code mapping
             pad->SetNetCode( getNetCode( netcode ) );
 
             // read Netname
-            ReadDelimitedText( buf, data, sizeof(buf) );
+            ReadDelimitedText( buf, data, sizeof( buf ) );
 
             if( m_board )
             {
@@ -1505,7 +1498,7 @@ void PCB_IO_KICAD_LEGACY::loadPAD( FOOTPRINT* aFootprint )
                           == ConvertToNewOverbarNotation( From_UTF8( StrPurge( buf ) ) ) );
             }
         }
-        else if( TESTLINE( "Po" ) )         // (Po)sition
+        else if( TESTLINE( "Po" ) ) // (Po)sition
         {
             // e.g. "Po 500 -500"
             VECTOR2I pos;
@@ -1566,11 +1559,11 @@ void PCB_IO_KICAD_LEGACY::loadPAD( FOOTPRINT* aFootprint )
             }
             else
             {
-                Report( wxString::Format( _( "Invalid zero-sized pad ignored in\nfile: %s" ),
-                                          m_reader->GetSource() ), RPT_SEVERITY_ERROR );
+                Report( wxString::Format( _( "Invalid zero-sized pad ignored in\nfile: %s" ), m_reader->GetSource() ),
+                        RPT_SEVERITY_ERROR );
             }
 
-            return;     // preferred exit
+            return; // preferred exit
         }
     }
 
@@ -1581,24 +1574,22 @@ void PCB_IO_KICAD_LEGACY::loadPAD( FOOTPRINT* aFootprint )
 void PCB_IO_KICAD_LEGACY::loadFP_SHAPE( FOOTPRINT* aFootprint )
 {
     SHAPE_T shape;
-    char*   line = m_reader->Line();     // obtain current (old) line
+    char*   line = m_reader->Line(); // obtain current (old) line
 
     switch( line[1] )
     {
     case 'S': shape = SHAPE_T::SEGMENT; break;
-    case 'C': shape = SHAPE_T::CIRCLE;  break;
-    case 'A': shape = SHAPE_T::ARC;     break;
-    case 'P': shape = SHAPE_T::POLY;    break;
+    case 'C': shape = SHAPE_T::CIRCLE; break;
+    case 'A': shape = SHAPE_T::ARC; break;
+    case 'P': shape = SHAPE_T::POLY; break;
     default:
         m_error.Printf( _( "Unknown PCB_SHAPE type:'%c=0x%02x' on line %d of footprint '%s'." ),
-                        (unsigned char) line[1],
-                        (unsigned char) line[1],
-                        (int) m_reader->LineNumber(),
+                        (unsigned char) line[1], (unsigned char) line[1], (int) m_reader->LineNumber(),
                         aFootprint->GetFPID().GetLibItemName().wx_str() );
         THROW_IO_ERROR( m_error );
     }
 
-    std::unique_ptr<PCB_SHAPE> dwg = std::make_unique<PCB_SHAPE>( aFootprint, shape );    // a drawing
+    std::unique_ptr<PCB_SHAPE> dwg = std::make_unique<PCB_SHAPE>( aFootprint, shape ); // a drawing
 
     const char* data;
 
@@ -1696,7 +1687,7 @@ void PCB_IO_KICAD_LEGACY::loadFP_SHAPE( FOOTPRINT* aFootprint )
         layer = SILKSCREEN_N_FRONT;
 
     dwg->SetStroke( STROKE_PARAMS( width, LINE_STYLE::SOLID ) );
-    dwg->SetLayer( leg_layer2new( m_cu_count,  layer ) );
+    dwg->SetLayer( leg_layer2new( m_cu_count, layer ) );
 
     dwg->Rotate( { 0, 0 }, aFootprint->GetOrientation() );
     dwg->Move( aFootprint->GetPosition() );
@@ -1708,20 +1699,20 @@ void PCB_IO_KICAD_LEGACY::loadMODULE_TEXT( PCB_TEXT* aText )
 {
     const char* data;
     const char* txt_end;
-    const char* line = m_reader->Line();     // current (old) line
+    const char* line = m_reader->Line(); // current (old) line
 
     // e.g. "T1 6940 -16220 350 300 900 60 M I 20 N "CFCARD"\r\n"
     // or    T1 0 500 600 400 900 80 M V 20 N"74LS245"
     // ouch, the last example has no space between N and "74LS245" !
     // that is an older version.
 
-    int       type    = intParse( line+1, &data );
-    BIU       pos0_x  = biuParse( data, &data );
-    BIU       pos0_y  = biuParse( data, &data );
+    int       type = intParse( line + 1, &data );
+    BIU       pos0_x = biuParse( data, &data );
+    BIU       pos0_y = biuParse( data, &data );
     BIU       size0_y = biuParse( data, &data );
     BIU       size0_x = biuParse( data, &data );
-    EDA_ANGLE orient  = degParse( data, &data );
-    BIU       thickn  = biuParse( data, &data );
+    EDA_ANGLE orient = degParse( data, &data );
+    BIU       thickn = biuParse( data, &data );
 
     // read the quoted text before the first call to strtok() which introduces
     // NULs into the string and chops it into multiple C strings, something
@@ -1738,16 +1729,16 @@ void PCB_IO_KICAD_LEGACY::loadMODULE_TEXT( PCB_TEXT* aText )
     // after switching to strtok, there's no easy coming back because of the
     // embedded nul(s?) placed to the right of the current field.
     // (that's the reason why strtok was deprecated...)
-    char*   mirror  = strtok_r( (char*) data, delims, (char**) &data );
-    char*   hide    = strtok_r( nullptr, delims, (char**) &data );
-    char*   tmp     = strtok_r( nullptr, delims, (char**) &data );
+    char* mirror = strtok_r( (char*) data, delims, (char**) &data );
+    char* hide = strtok_r( nullptr, delims, (char**) &data );
+    char* tmp = strtok_r( nullptr, delims, (char**) &data );
 
-    int     layer_num = tmp ? intParse( tmp ) : SILKSCREEN_N_FRONT;
+    int layer_num = tmp ? intParse( tmp ) : SILKSCREEN_N_FRONT;
 
-    char*   italic  = strtok_r( nullptr, delims, (char**) &data );
+    char* italic = strtok_r( nullptr, delims, (char**) &data );
 
-    char*   hjust   = strtok_r( (char*) txt_end, delims, (char**) &data );
-    char*   vjust   = strtok_r( nullptr, delims, (char**) &data );
+    char* hjust = strtok_r( (char*) txt_end, delims, (char**) &data );
+    char* vjust = strtok_r( nullptr, delims, (char**) &data );
 
     if( type != PCB_LEGACY_TEXT_is_REFERENCE && type != PCB_LEGACY_TEXT_is_VALUE )
         type = PCB_LEGACY_TEXT_is_DIVERS;
@@ -1761,7 +1752,7 @@ void PCB_IO_KICAD_LEGACY::loadMODULE_TEXT( PCB_TEXT* aText )
 
     aText->SetMirrored( mirror && *mirror == 'M' );
 
-    aText->SetVisible( !(hide && *hide == 'I') );
+    aText->SetVisible( !( hide && *hide == 'I' ) );
 
     aText->SetItalic( italic && *italic == 'I' );
 
@@ -1771,7 +1762,7 @@ void PCB_IO_KICAD_LEGACY::loadMODULE_TEXT( PCB_TEXT* aText )
     if( vjust )
         aText->SetVertJustify( vertJustify( vjust ) );
 
-     // A protection against mal formed (or edited by hand) files:
+    // A protection against mal formed (or edited by hand) files:
     if( layer_num < FIRST_LAYER )
         layer_num = FIRST_LAYER;
     else if( layer_num > LAST_NON_COPPER_LAYER )
@@ -1780,7 +1771,7 @@ void PCB_IO_KICAD_LEGACY::loadMODULE_TEXT( PCB_TEXT* aText )
         layer_num = SILKSCREEN_N_BACK;
     else if( layer_num == LAYER_N_FRONT )
         layer_num = SILKSCREEN_N_FRONT;
-    else if( layer_num < LAYER_N_FRONT )    // this case is a internal layer
+    else if( layer_num < LAYER_N_FRONT ) // this case is a internal layer
         layer_num = SILKSCREEN_N_FRONT;
 
     aText->SetLayer( leg_layer2new( m_cu_count, layer_num ) );
@@ -1792,62 +1783,61 @@ void PCB_IO_KICAD_LEGACY::load3D( FOOTPRINT* aFootprint )
     FP_3DMODEL t3D;
 
     // Lambda to parse three space-separated doubles using wxString::ToCDouble with C locale
-    auto parseThreeDoubles =
-            []( const char* str, double& x, double& y, double& z ) -> bool
-            {
-                wxString wxStr( str );
-                wxStr.Trim( true ).Trim( false );
+    auto parseThreeDoubles = []( const char* str, double& x, double& y, double& z ) -> bool
+    {
+        wxString wxStr( str );
+        wxStr.Trim( true ).Trim( false );
 
-                wxStringTokenizer tokenizer( wxStr, " \t", wxTOKEN_STRTOK );
+        wxStringTokenizer tokenizer( wxStr, " \t", wxTOKEN_STRTOK );
 
-                if( !tokenizer.HasMoreTokens() )
-                    return false;
+        if( !tokenizer.HasMoreTokens() )
+            return false;
 
-                wxString token1 = tokenizer.GetNextToken();
+        wxString token1 = tokenizer.GetNextToken();
 
-                if( !token1.ToCDouble( &x ) || !tokenizer.HasMoreTokens() )
-                    return false;
+        if( !token1.ToCDouble( &x ) || !tokenizer.HasMoreTokens() )
+            return false;
 
-                wxString token2 = tokenizer.GetNextToken();
+        wxString token2 = tokenizer.GetNextToken();
 
-                if( !token2.ToCDouble( &y ) || !tokenizer.HasMoreTokens() )
-                    return false;
+        if( !token2.ToCDouble( &y ) || !tokenizer.HasMoreTokens() )
+            return false;
 
-                wxString token3 = tokenizer.GetNextToken();
+        wxString token3 = tokenizer.GetNextToken();
 
-                if( !token3.ToCDouble( &z ) )
-                    return false;
+        if( !token3.ToCDouble( &z ) )
+            return false;
 
-                return true;
-            };
+        return true;
+    };
 
     char* line;
 
     while( ( line = READLINE( m_reader ) ) != nullptr )
     {
-        if( TESTLINE( "Na" ) )     // Shape File Name
+        if( TESTLINE( "Na" ) ) // Shape File Name
         {
-            char    buf[512];
-            ReadDelimitedText( buf, line + SZ( "Na" ), sizeof(buf) );
+            char buf[512];
+            ReadDelimitedText( buf, line + SZ( "Na" ), sizeof( buf ) );
             t3D.m_Filename = buf;
         }
-        else if( TESTLINE( "Sc" ) )     // Scale
+        else if( TESTLINE( "Sc" ) ) // Scale
         {
-            if (!parseThreeDoubles(line + SZ("Sc"), t3D.m_Scale.x, t3D.m_Scale.y, t3D.m_Scale.z))
+            if( !parseThreeDoubles( line + SZ( "Sc" ), t3D.m_Scale.x, t3D.m_Scale.y, t3D.m_Scale.z ) )
             {
                 THROW_IO_ERROR( wxT( "Invalid scale values in 3D model" ) );
             }
         }
-        else if( TESTLINE( "Of" ) )     // Offset
+        else if( TESTLINE( "Of" ) ) // Offset
         {
-            if (!parseThreeDoubles(line + SZ("Of"), t3D.m_Offset.x, t3D.m_Offset.y, t3D.m_Offset.z))
+            if( !parseThreeDoubles( line + SZ( "Of" ), t3D.m_Offset.x, t3D.m_Offset.y, t3D.m_Offset.z ) )
             {
                 THROW_IO_ERROR( wxT( "Invalid offset values in 3D model" ) );
             }
         }
-        else if( TESTLINE( "Ro" ) )     // Rotation
+        else if( TESTLINE( "Ro" ) ) // Rotation
         {
-            if (!parseThreeDoubles(line + SZ("Ro"), t3D.m_Rotation.x, t3D.m_Rotation.y, t3D.m_Rotation.z))
+            if( !parseThreeDoubles( line + SZ( "Ro" ), t3D.m_Rotation.x, t3D.m_Rotation.y, t3D.m_Rotation.z ) )
             {
                 THROW_IO_ERROR( wxT( "Invalid rotation values in 3D model" ) );
             }
@@ -1855,7 +1845,7 @@ void PCB_IO_KICAD_LEGACY::load3D( FOOTPRINT* aFootprint )
         else if( TESTLINE( "$EndSHAPE3D" ) )
         {
             aFootprint->Models().push_back( t3D );
-            return;         // preferred exit
+            return; // preferred exit
         }
     }
 
@@ -1874,8 +1864,8 @@ void PCB_IO_KICAD_LEGACY::loadPCB_LINE()
 
     std::unique_ptr<PCB_SHAPE> dseg = std::make_unique<PCB_SHAPE>( m_board );
 
-    char*   line;
-    char*   saveptr;
+    char* line;
+    char* saveptr;
 
     while( ( line = READLINE( m_reader ) ) != nullptr )
     {
@@ -1883,12 +1873,12 @@ void PCB_IO_KICAD_LEGACY::loadPCB_LINE()
 
         if( TESTLINE( "Po" ) )
         {
-            int shape   = intParse( line + SZ( "Po" ), &data );
+            int shape = intParse( line + SZ( "Po" ), &data );
             BIU start_x = biuParse( data, &data );
             BIU start_y = biuParse( data, &data );
-            BIU end_x   = biuParse( data, &data );
-            BIU end_y   = biuParse( data, &data );
-            BIU width   = biuParse( data );
+            BIU end_x = biuParse( data, &data );
+            BIU end_y = biuParse( data, &data );
+            BIU width = biuParse( data );
 
             if( width < 0 )
                 width = 0;
@@ -1910,12 +1900,12 @@ void PCB_IO_KICAD_LEGACY::loadPCB_LINE()
         }
         else if( TESTLINE( "De" ) )
         {
-            BIU     x = 0;
-            BIU     y;
+            BIU x = 0;
+            BIU y;
 
             data = strtok_r( line + SZ( "De" ), delims, &saveptr );
 
-            for( int i = 0;  data;  ++i, data = strtok_r( nullptr, delims, &saveptr ) )
+            for( int i = 0; data; ++i, data = strtok_r( nullptr, delims, &saveptr ) )
             {
                 switch( i )
                 {
@@ -1929,12 +1919,10 @@ void PCB_IO_KICAD_LEGACY::loadPCB_LINE()
                     else if( layer > LAST_NON_COPPER_LAYER )
                         layer = LAST_NON_COPPER_LAYER;
 
-                    dseg->SetLayer( leg_layer2new( m_cu_count,  layer ) );
+                    dseg->SetLayer( leg_layer2new( m_cu_count, layer ) );
                     break;
 
-                case 1:
-                    ignore_unused( intParse( data ) );
-                    break;
+                case 1: ignore_unused( intParse( data ) ); break;
 
                 case 2:
                 {
@@ -1946,9 +1934,7 @@ void PCB_IO_KICAD_LEGACY::loadPCB_LINE()
                     break;
                 }
 
-                case 3:
-                    dseg->SetUuidDirect( KIID( data ) );
-                    break;
+                case 3: dseg->SetUuidDirect( KIID( data ) ); break;
 
                 case 4:
                     // Ignore state data
@@ -1956,30 +1942,25 @@ void PCB_IO_KICAD_LEGACY::loadPCB_LINE()
                     break;
 
                 // Bezier Control Points
-                case 5:
-                    x = biuParse( data );
-                    break;
+                case 5: x = biuParse( data ); break;
                 case 6:
                     y = biuParse( data );
                     dseg->SetBezierC1( VECTOR2I( x, y ) );
                     break;
-                case 7:
-                    x = biuParse( data );
-                    break;
+                case 7: x = biuParse( data ); break;
                 case 8:
                     y = biuParse( data );
                     dseg->SetBezierC2( VECTOR2I( x, y ) );
                     break;
 
-                default:
-                    break;
+                default: break;
                 }
             }
         }
         else if( TESTLINE( "$EndDRAWSEGMENT" ) )
         {
             m_board->Add( dseg.release(), ADD_MODE::APPEND );
-            return;     // preferred exit
+            return; // preferred exit
         }
     }
 
@@ -1995,11 +1976,11 @@ void PCB_IO_KICAD_LEGACY::loadNETINFO_ITEM()
      * $EndEQUIPOT
      */
 
-    char  buf[1024];
+    char buf[1024];
 
-    NETINFO_ITEM*   net = nullptr;
-    char*           line;
-    int             netCode = 0;
+    NETINFO_ITEM* net = nullptr;
+    char*         line;
+    int           netCode = 0;
 
     while( ( line = READLINE( m_reader ) ) != nullptr )
     {
@@ -2011,12 +1992,11 @@ void PCB_IO_KICAD_LEGACY::loadNETINFO_ITEM()
 
             netCode = intParse( line + SZ( "Na" ), &data );
 
-            ReadDelimitedText( buf, data, sizeof(buf) );
+            ReadDelimitedText( buf, data, sizeof( buf ) );
 
             if( net == nullptr )
             {
-                net = new NETINFO_ITEM( m_board, ConvertToNewOverbarNotation( From_UTF8( buf ) ),
-                                        netCode );
+                net = new NETINFO_ITEM( m_board, ConvertToNewOverbarNotation( From_UTF8( buf ) ), netCode );
             }
             else
             {
@@ -2032,16 +2012,16 @@ void PCB_IO_KICAD_LEGACY::loadNETINFO_ITEM()
                 NETINFO_ITEM* boardNet = m_board->FindOrAddNet( net->GetNetname(), net->GetNetCode() );
 
                 // Be sure we have room to store the net in m_netCodes
-                if( (int)m_netCodes.size() <= netCode )
-                    m_netCodes.resize( netCode+1 );
+                if( (int) m_netCodes.size() <= netCode )
+                    m_netCodes.resize( netCode + 1 );
 
                 m_netCodes[netCode] = boardNet->GetNetCode();
             }
 
             delete net;
-            net = nullptr;     // Avoid double deletion.
+            net = nullptr; // Avoid double deletion.
 
-            return;     // preferred exit
+            return; // preferred exit
         }
     }
 
@@ -2073,33 +2053,33 @@ void PCB_IO_KICAD_LEGACY::loadPCB_TEXT()
         Nl "line nn" is a line added to the current text
     */
 
-    char    text[1024];
+    char text[1024];
 
     // maybe someday a constructor that takes all this data in one call?
-    PCB_TEXT*  pcbtxt = new PCB_TEXT( m_board );
+    PCB_TEXT* pcbtxt = new PCB_TEXT( m_board );
     m_board->Add( pcbtxt, ADD_MODE::APPEND );
 
-    char*   line;
+    char* line;
 
     while( ( line = READLINE( m_reader ) ) != nullptr )
     {
         const char* data;
 
-        if( TESTLINE( "Te" ) )          // Text line (or first line for multi line texts)
+        if( TESTLINE( "Te" ) ) // Text line (or first line for multi line texts)
         {
-            ReadDelimitedText( text, line + SZ( "Te" ), sizeof(text) );
+            ReadDelimitedText( text, line + SZ( "Te" ), sizeof( text ) );
             pcbtxt->SetText( ConvertToNewOverbarNotation( From_UTF8( text ) ) );
         }
-        else if( TESTLINE( "nl" ) )     // next line of the current text
+        else if( TESTLINE( "nl" ) ) // next line of the current text
         {
-            ReadDelimitedText( text, line + SZ( "nl" ), sizeof(text) );
-            pcbtxt->SetText( pcbtxt->GetText() + wxChar( '\n' ) +  From_UTF8( text ) );
+            ReadDelimitedText( text, line + SZ( "nl" ), sizeof( text ) );
+            pcbtxt->SetText( pcbtxt->GetText() + wxChar( '\n' ) + From_UTF8( text ) );
         }
         else if( TESTLINE( "Po" ) )
         {
             VECTOR2I size;
-            BIU    pos_x = biuParse( line + SZ( "Po" ), &data );
-            BIU    pos_y = biuParse( data, &data );
+            BIU      pos_x = biuParse( line + SZ( "Po" ), &data );
+            BIU      pos_y = biuParse( data, &data );
 
             size.x = biuParse( data, &data );
             size.y = biuParse( data, &data );
@@ -2116,12 +2096,12 @@ void PCB_IO_KICAD_LEGACY::loadPCB_TEXT()
         else if( TESTLINE( "De" ) )
         {
             // e.g. "De 21 1 68183921-93a5-49ac-91b0-49d05a0e1647 Normal C\r\n"
-            int   layer_num   = intParse( line + SZ( "De" ), &data );
+            int   layer_num = intParse( line + SZ( "De" ), &data );
             int   notMirrored = intParse( data, &data );
-            char* uuid        = strtok_r( (char*) data, delims, (char**) &data );
-            char* style       = strtok_r( nullptr, delims, (char**) &data );
-            char* hJustify    = strtok_r( nullptr, delims, (char**) &data );
-            char* vJustify    = strtok_r( nullptr, delims, (char**) &data );
+            char* uuid = strtok_r( (char*) data, delims, (char**) &data );
+            char* style = strtok_r( nullptr, delims, (char**) &data );
+            char* hJustify = strtok_r( nullptr, delims, (char**) &data );
+            char* vJustify = strtok_r( nullptr, delims, (char**) &data );
 
             pcbtxt->SetMirrored( !notMirrored );
             pcbtxt->SetUuidDirect( KIID( uuid ) );
@@ -2145,15 +2125,14 @@ void PCB_IO_KICAD_LEGACY::loadPCB_TEXT()
             else if( layer_num > LAST_NON_COPPER_LAYER )
                 layer_num = LAST_NON_COPPER_LAYER;
 
-            if( layer_num >= FIRST_NON_COPPER_LAYER ||
-                is_leg_copperlayer_valid( m_cu_count, layer_num ) )
+            if( layer_num >= FIRST_NON_COPPER_LAYER || is_leg_copperlayer_valid( m_cu_count, layer_num ) )
                 pcbtxt->SetLayer( leg_layer2new( m_cu_count, layer_num ) );
-            else    // not perfect, but putting this text on front layer is a workaround
+            else // not perfect, but putting this text on front layer is a workaround
                 pcbtxt->SetLayer( F_Cu );
         }
         else if( TESTLINE( "$EndTEXTPCB" ) )
         {
-            return;     // preferred exit
+            return; // preferred exit
         }
     }
 
@@ -2163,7 +2142,7 @@ void PCB_IO_KICAD_LEGACY::loadPCB_TEXT()
 
 void PCB_IO_KICAD_LEGACY::loadTrackList( int aStructType )
 {
-    char*   line;
+    char* line;
 
     while( ( line = READLINE( m_reader ) ) != nullptr )
     {
@@ -2175,8 +2154,8 @@ void PCB_IO_KICAD_LEGACY::loadTrackList( int aStructType )
         // e.g. "Po 3 21086 17586 21086 17586 180 -1"  for a via (uses sames start and end)
         const char* data;
 
-        if( line[0] == '$' )    // $EndTRACK
-            return;             // preferred exit
+        if( line[0] == '$' ) // $EndTRACK
+            return;          // preferred exit
 
         assert( TESTLINE( "Po" ) );
 
@@ -2185,14 +2164,14 @@ void PCB_IO_KICAD_LEGACY::loadTrackList( int aStructType )
 
         BIU start_x = biuParse( data, &data );
         BIU start_y = biuParse( data, &data );
-        BIU end_x   = biuParse( data, &data );
-        BIU end_y   = biuParse( data, &data );
-        BIU width   = biuParse( data, &data );
+        BIU end_x = biuParse( data, &data );
+        BIU end_y = biuParse( data, &data );
+        BIU width = biuParse( data, &data );
 
         // optional 7th drill parameter (must be optional in an old format?)
         data = strtok_r( (char*) data, delims, (char**) &data );
 
-        BIU drill   = data ? biuParse( data ) : -1;     // SetDefault() if < 0
+        BIU drill = data ? biuParse( data ) : -1; // SetDefault() if < 0
 
         // Read the 2nd line to determine the exact type, one of:
         // PCB_TRACE_T, PCB_VIA_T, or PCB_SEGZONE_T.  The type field in 2nd line
@@ -2216,14 +2195,14 @@ void PCB_IO_KICAD_LEGACY::loadTrackList( int aStructType )
         }
 #endif
 
-        int           makeType;
+        int makeType;
 
         // parse the 2nd line to determine the type of object
         // e.g. "De 15 1 7 68183921-93a5-49ac-91b0-49d05a0e1647 0" for a via
         int   layer_num = intParse( line + SZ( "De" ), &data );
-        int   type      = intParse( data, &data );
-        int   net_code  = intParse( data, &data );
-        char* uuid      = strtok_r( (char*) data, delims, (char**) &data );
+        int   type = intParse( data, &data );
+        int   net_code = intParse( data, &data );
+        char* uuid = strtok_r( (char*) data, delims, (char**) &data );
 
         // Discard flags data
         intParse( data, (const char**) &data );
@@ -2232,7 +2211,7 @@ void PCB_IO_KICAD_LEGACY::loadTrackList( int aStructType )
         {
             makeType = ( type == 1 ) ? PCB_VIA_T : PCB_TRACE_T;
         }
-        else if (aStructType == NOT_USED )
+        else if( aStructType == NOT_USED )
         {
             continue;
         }
@@ -2243,16 +2222,16 @@ void PCB_IO_KICAD_LEGACY::loadTrackList( int aStructType )
         }
 
         PCB_TRACK* newTrack = nullptr;
-        PCB_VIA* newVia = nullptr;
+        PCB_VIA*   newVia = nullptr;
 
         switch( makeType )
         {
         default:
         case PCB_TRACE_T: newTrack = new PCB_TRACK( m_board ); break;
-        case PCB_VIA_T:   newVia = new PCB_VIA( m_board );     break;
+        case PCB_VIA_T: newVia = new PCB_VIA( m_board ); break;
         }
 
-        if( makeType == PCB_VIA_T )     // Ensure layers are OK when possible:
+        if( makeType == PCB_VIA_T ) // Ensure layers are OK when possible:
         {
             VIATYPE viatype = VIATYPE::THROUGH;
 
@@ -2280,11 +2259,10 @@ void PCB_IO_KICAD_LEGACY::loadTrackList( int aStructType )
             }
             else
             {
-                PCB_LAYER_ID back  = leg_layer2new( m_cu_count, (layer_num >> 4) & 0xf );
+                PCB_LAYER_ID back = leg_layer2new( m_cu_count, ( layer_num >> 4 ) & 0xf );
                 PCB_LAYER_ID front = leg_layer2new( m_cu_count, layer_num & 0xf );
 
-                if( is_leg_copperlayer_valid( m_cu_count, back ) &&
-                    is_leg_copperlayer_valid( m_cu_count, front ) )
+                if( is_leg_copperlayer_valid( m_cu_count, back ) && is_leg_copperlayer_valid( m_cu_count, front ) )
                 {
                     newVia->SetLayerPair( front, back );
                 }
@@ -2336,9 +2314,9 @@ void PCB_IO_KICAD_LEGACY::loadTrackList( int aStructType )
 
 void PCB_IO_KICAD_LEGACY::loadNETCLASS()
 {
-    char        buf[1024];
-    wxString    netname;
-    char*       line;
+    char     buf[1024];
+    wxString netname;
+    char*    line;
 
     // create an empty NETCLASS without a name, but do not add it to the BOARD
     // yet since that would bypass duplicate netclass name checking within the BOARD.
@@ -2348,10 +2326,10 @@ void PCB_IO_KICAD_LEGACY::loadNETCLASS()
 
     while( ( line = READLINE( m_reader ) ) != nullptr )
     {
-        if( TESTLINE( "AddNet" ) )      // most frequent type of line
+        if( TESTLINE( "AddNet" ) ) // most frequent type of line
         {
             // e.g. "AddNet "V3.3D"\n"
-            ReadDelimitedText( buf, line + SZ( "AddNet" ), sizeof(buf) );
+            ReadDelimitedText( buf, line + SZ( "AddNet" ), sizeof( buf ) );
             netname = ConvertToNewOverbarNotation( From_UTF8( buf ) );
 
             m_board->GetDesignSettings().m_NetSettings->SetNetclassPatternAssignment( netname, nc->GetName() );
@@ -2388,12 +2366,12 @@ void PCB_IO_KICAD_LEGACY::loadNETCLASS()
         }
         else if( TESTLINE( "Name" ) )
         {
-            ReadDelimitedText( buf, line + SZ( "Name" ), sizeof(buf) );
+            ReadDelimitedText( buf, line + SZ( "Name" ), sizeof( buf ) );
             nc->SetName( From_UTF8( buf ) );
         }
         else if( TESTLINE( "Desc" ) )
         {
-            ReadDelimitedText( buf, line + SZ( "Desc" ), sizeof(buf) );
+            ReadDelimitedText( buf, line + SZ( "Desc" ), sizeof( buf ) );
             nc->SetDescription( From_UTF8( buf ) );
         }
         else if( TESTLINE( "$EndNCLASS" ) )
@@ -2413,7 +2391,7 @@ void PCB_IO_KICAD_LEGACY::loadNETCLASS()
                 m_board->GetDesignSettings().m_NetSettings->SetNetclass( nc->GetName(), nc );
             }
 
-            return;     // preferred exit
+            return; // preferred exit
         }
     }
 
@@ -2426,10 +2404,10 @@ void PCB_IO_KICAD_LEGACY::loadZONE_CONTAINER()
     std::unique_ptr<ZONE> zc = std::make_unique<ZONE>( m_board );
 
     ZONE_BORDER_DISPLAY_STYLE outline_hatch = ZONE_BORDER_DISPLAY_STYLE::NO_HATCH;
-    bool    endContour = false;
-    int     holeIndex = -1;     // -1 is the main outline; holeIndex >= 0 = hole index
-    char    buf[1024];
-    char*   line;
+    bool                      endContour = false;
+    int                       holeIndex = -1; // -1 is the main outline; holeIndex >= 0 = hole index
+    char                      buf[1024];
+    char*                     line;
 
     while( ( line = READLINE( m_reader ) ) != nullptr )
     {
@@ -2438,8 +2416,8 @@ void PCB_IO_KICAD_LEGACY::loadZONE_CONTAINER()
         if( TESTLINE( "ZCorner" ) ) // new corner of the zone outlines found
         {
             // e.g. "ZCorner 25650 49500 0"
-            BIU x    = biuParse( line + SZ( "ZCorner" ), &data );
-            BIU y    = biuParse( data, &data );
+            BIU x = biuParse( line + SZ( "ZCorner" ), &data );
+            BIU y = biuParse( data, &data );
 
             if( endContour )
             {
@@ -2457,13 +2435,13 @@ void PCB_IO_KICAD_LEGACY::loadZONE_CONTAINER()
             // intParse( data )returns 0 = usual corner, 1 = last corner of the current contour:
             endContour = intParse( data );
         }
-        else if( TESTLINE( "ZInfo" ) )      // general info found
+        else if( TESTLINE( "ZInfo" ) ) // general info found
         {
             // e.g. 'ZInfo 68183921-93a5-49ac-91b0-49d05a0e1647 310 "COMMON"'
-            char* uuid    = strtok_r( (char*) line + SZ( "ZInfo" ), delims, (char**) &data );
+            char* uuid = strtok_r( (char*) line + SZ( "ZInfo" ), delims, (char**) &data );
             int   netcode = intParse( data, &data );
 
-            if( ReadDelimitedText( buf, data, sizeof(buf) ) > (int) sizeof(buf) )
+            if( ReadDelimitedText( buf, data, sizeof( buf ) ) > (int) sizeof( buf ) )
                 THROW_IO_ERROR( wxT( "ZInfo netname too long" ) );
 
             zc->SetUuidDirect( KIID( uuid ) );
@@ -2473,32 +2451,30 @@ void PCB_IO_KICAD_LEGACY::loadZONE_CONTAINER()
             // (When mismatch, the user will be prompted in DRC, to fix the actual name)
             zc->BOARD_CONNECTED_ITEM::SetNetCode( getNetCode( netcode ) );
         }
-        else if( TESTLINE( "ZLayer" ) )     // layer found
+        else if( TESTLINE( "ZLayer" ) ) // layer found
         {
             int layer_num = intParse( line + SZ( "ZLayer" ) );
-            zc->SetLayer( leg_layer2new( m_cu_count,  layer_num ) );
+            zc->SetLayer( leg_layer2new( m_cu_count, layer_num ) );
         }
-        else if( TESTLINE( "ZAux" ) )       // aux info found
+        else if( TESTLINE( "ZAux" ) ) // aux info found
         {
             // e.g. "ZAux 7 E"
             ignore_unused( intParse( line + SZ( "ZAux" ), &data ) );
-            char*   hopt   = strtok_r( (char*) data, delims, (char**) &data );
+            char* hopt = strtok_r( (char*) data, delims, (char**) &data );
 
             if( !hopt )
             {
-                m_error.Printf( _( "Bad ZAux for CZONE_CONTAINER '%s'" ),
-                                zc->GetNetname().GetData() );
+                m_error.Printf( _( "Bad ZAux for CZONE_CONTAINER '%s'" ), zc->GetNetname().GetData() );
                 THROW_IO_ERROR( m_error );
             }
 
             switch( *hopt ) // upper case required
             {
-            case 'N': outline_hatch = ZONE_BORDER_DISPLAY_STYLE::NO_HATCH;      break;
+            case 'N': outline_hatch = ZONE_BORDER_DISPLAY_STYLE::NO_HATCH; break;
             case 'E': outline_hatch = ZONE_BORDER_DISPLAY_STYLE::DIAGONAL_EDGE; break;
             case 'F': outline_hatch = ZONE_BORDER_DISPLAY_STYLE::DIAGONAL_FULL; break;
             default:
-                m_error.Printf( _( "Bad ZAux for CZONE_CONTAINER '%s'" ),
-                                zc->GetNetname().GetData() );
+                m_error.Printf( _( "Bad ZAux for CZONE_CONTAINER '%s'" ), zc->GetNetname().GetData() );
                 THROW_IO_ERROR( m_error );
             }
 
@@ -2507,15 +2483,14 @@ void PCB_IO_KICAD_LEGACY::loadZONE_CONTAINER()
         else if( TESTLINE( "ZSmoothing" ) )
         {
             // e.g. "ZSmoothing 0 0"
-            int     smoothingRaw = intParse( line + SZ( "ZSmoothing" ), &data );
-            BIU     cornerRadius = biuParse( data );
+            int                                            smoothingRaw = intParse( line + SZ( "ZSmoothing" ), &data );
+            BIU                                            cornerRadius = biuParse( data );
             std::optional<ZONE_SETTINGS::CORNER_SMOOTHING> smoothing =
-                magic_enum::enum_cast<ZONE_SETTINGS::CORNER_SMOOTHING>( smoothingRaw );
+                    magic_enum::enum_cast<ZONE_SETTINGS::CORNER_SMOOTHING>( smoothingRaw );
 
             if( !smoothing.has_value() )
             {
-                m_error.Printf( _( "Bad ZSmoothing for CZONE_CONTAINER '%s'" ),
-                                zc->GetNetname().GetData() );
+                m_error.Printf( _( "Bad ZSmoothing for CZONE_CONTAINER '%s'" ), zc->GetNetname().GetData() );
                 THROW_IO_ERROR( m_error );
             }
 
@@ -2526,8 +2501,8 @@ void PCB_IO_KICAD_LEGACY::loadZONE_CONTAINER()
         {
             char* token;
             zc->SetIsRuleArea( true );
-            zc->SetDoNotAllowPads( false );        // Not supported in legacy
-            zc->SetDoNotAllowFootprints( false );  // Not supported in legacy
+            zc->SetDoNotAllowPads( false );       // Not supported in legacy
+            zc->SetDoNotAllowFootprints( false ); // Not supported in legacy
 
             // e.g. "ZKeepout tracks N vias N pads Y"
             token = strtok_r( line + SZ( "ZKeepout" ), delims, (char**) &data );
@@ -2556,18 +2531,19 @@ void PCB_IO_KICAD_LEGACY::loadZONE_CONTAINER()
         else if( TESTLINE( "ZOptions" ) )
         {
             // e.g. "ZOptions 0 32 F 200 200"
-            int     fillmode    = intParse( line + SZ( "ZOptions" ), &data );
+            int fillmode = intParse( line + SZ( "ZOptions" ), &data );
             ignore_unused( intParse( data, &data ) );
-            char    fillstate   = data[1];      // here e.g. " F"
-            BIU     thermalReliefGap = biuParse( data += 2 , &data );  // +=2 for " F"
-            BIU     thermalReliefCopperBridge = biuParse( data );
+            char fillstate = data[1];                             // here e.g. " F"
+            BIU  thermalReliefGap = biuParse( data += 2, &data ); // +=2 for " F"
+            BIU  thermalReliefCopperBridge = biuParse( data );
 
-            if( fillmode)
+            if( fillmode )
             {
                 if( m_showLegacySegmentZoneWarning )
                 {
                     Report( _( "The legacy segment zone fill mode is no longer supported.\n"
-                               "Zone fills will be converted on a best-effort basis." ) , RPT_SEVERITY_WARNING );
+                               "Zone fills will be converted on a best-effort basis." ),
+                            RPT_SEVERITY_WARNING );
 
                     m_showLegacySegmentZoneWarning = false;
                 }
@@ -2578,22 +2554,21 @@ void PCB_IO_KICAD_LEGACY::loadZONE_CONTAINER()
             zc->SetThermalReliefGap( thermalReliefGap );
             zc->SetThermalReliefSpokeWidth( thermalReliefCopperBridge );
         }
-        else if( TESTLINE( "ZClearance" ) )     // Clearance and pad options info found
+        else if( TESTLINE( "ZClearance" ) ) // Clearance and pad options info found
         {
             // e.g. "ZClearance 40 I"
-            BIU     clearance = biuParse( line + SZ( "ZClearance" ), &data );
-            char*   padoption = strtok_r( (char*) data, delims, (char**) &data );  // data: " I"
+            BIU   clearance = biuParse( line + SZ( "ZClearance" ), &data );
+            char* padoption = strtok_r( (char*) data, delims, (char**) &data ); // data: " I"
 
             ZONE_CONNECTION popt;
             switch( *padoption )
             {
-            case 'I': popt = ZONE_CONNECTION::FULL;        break;
-            case 'T': popt = ZONE_CONNECTION::THERMAL;     break;
+            case 'I': popt = ZONE_CONNECTION::FULL; break;
+            case 'T': popt = ZONE_CONNECTION::THERMAL; break;
             case 'H': popt = ZONE_CONNECTION::THT_THERMAL; break;
-            case 'X': popt = ZONE_CONNECTION::NONE;        break;
+            case 'X': popt = ZONE_CONNECTION::NONE; break;
             default:
-                m_error.Printf( _( "Bad ZClearance padoption for CZONE_CONTAINER '%s'" ),
-                                zc->GetNetname().GetData() );
+                m_error.Printf( _( "Bad ZClearance padoption for CZONE_CONTAINER '%s'" ), zc->GetNetname().GetData() );
                 THROW_IO_ERROR( m_error );
             }
 
@@ -2623,8 +2598,8 @@ void PCB_IO_KICAD_LEGACY::loadZONE_CONTAINER()
                     break;
 
                 // e.g. "39610 43440 0 0"
-                BIU     x = biuParse( line, &data );
-                BIU     y = biuParse( data, &data );
+                BIU x = biuParse( line, &data );
+                BIU y = biuParse( data, &data );
 
                 if( makeNewOutline )
                     polysList.NewOutline();
@@ -2667,8 +2642,7 @@ void PCB_IO_KICAD_LEGACY::loadZONE_CONTAINER()
                 PCB_LAYER_ID   layer = zc->GetFirstLayer();
                 SHAPE_POLY_SET inflatedFill = SHAPE_POLY_SET( *zc->GetFilledPolysList( layer ) );
 
-                inflatedFill.InflateWithLinkedHoles( zc->GetMinThickness() / 2,
-                                                     CORNER_STRATEGY::ROUND_ALL_CORNERS,
+                inflatedFill.InflateWithLinkedHoles( zc->GetMinThickness() / 2, CORNER_STRATEGY::ROUND_ALL_CORNERS,
                                                      ARC_HIGH_DEF / 2 );
 
                 zc->SetFilledPolysList( layer, inflatedFill );
@@ -2692,7 +2666,7 @@ void PCB_IO_KICAD_LEGACY::loadZONE_CONTAINER()
                 m_board->Add( zc.release() );
             }
 
-            return;     // preferred exit
+            return; // preferred exit
         }
     }
 
@@ -2702,49 +2676,48 @@ void PCB_IO_KICAD_LEGACY::loadZONE_CONTAINER()
 
 void PCB_IO_KICAD_LEGACY::loadDIMENSION()
 {
-    std::unique_ptr<PCB_DIM_ALIGNED> dim = std::make_unique<PCB_DIM_ALIGNED>( m_board,
-                                                                              PCB_DIM_ALIGNED_T );
-    VECTOR2I crossBarO;
-    VECTOR2I crossBarF;
+    std::unique_ptr<PCB_DIM_ALIGNED> dim = std::make_unique<PCB_DIM_ALIGNED>( m_board, PCB_DIM_ALIGNED_T );
+    VECTOR2I                         crossBarO;
+    VECTOR2I                         crossBarF;
 
-    char*   line;
+    char* line;
 
     while( ( line = READLINE( m_reader ) ) != nullptr )
     {
-        const char*  data;
+        const char* data;
 
         if( TESTLINE( "$endCOTATION" ) )
         {
             dim->UpdateHeight( crossBarF, crossBarO );
 
             m_board->Add( dim.release(), ADD_MODE::APPEND );
-            return;     // preferred exit
+            return; // preferred exit
         }
         else if( TESTLINE( "Va" ) )
         {
             BIU value = biuParse( line + SZ( "Va" ) );
 
             // unused; dimension value is calculated from coordinates
-            ( void )value;
+            (void) value;
         }
         else if( TESTLINE( "Ge" ) )
         {
             // e.g. "Ge 1 21 68183921-93a5-49ac-91b0-49d05a0e1647\r\n"
-            int   shape     = intParse( line + SZ( "De" ), (const char**) &data );
+            int   shape = intParse( line + SZ( "De" ), (const char**) &data );
             int   layer_num = intParse( data, &data );
-            char* uuid      = strtok_r( (char*) data, delims, (char**) &data );
+            char* uuid = strtok_r( (char*) data, delims, (char**) &data );
 
             dim->SetLayer( leg_layer2new( m_cu_count, layer_num ) );
             dim->SetUuidDirect( KIID( uuid ) );
 
             // not used
-            ( void )shape;
+            (void) shape;
         }
         else if( TESTLINE( "Te" ) )
         {
-            char  buf[2048];
+            char buf[2048];
 
-            ReadDelimitedText( buf, line + SZ( "Te" ), sizeof(buf) );
+            ReadDelimitedText( buf, line + SZ( "Te" ), sizeof( buf ) );
             dim->SetOverrideText( From_UTF8( buf ) );
             dim->SetOverrideTextEnabled( true );
             dim->SetUnitsFormat( DIM_UNITS_FORMAT::NO_SUFFIX );
@@ -2752,9 +2725,9 @@ void PCB_IO_KICAD_LEGACY::loadDIMENSION()
         }
         else if( TESTLINE( "Po" ) )
         {
-            BIU       pos_x  = biuParse( line + SZ( "Po" ), &data );
-            BIU       pos_y  = biuParse( data, &data );
-            BIU       width  = biuParse( data, &data );
+            BIU       pos_x = biuParse( line + SZ( "Po" ), &data );
+            BIU       pos_y = biuParse( data, &data );
+            BIU       width = biuParse( data, &data );
             BIU       height = biuParse( data, &data );
             BIU       thickn = biuParse( data, &data );
             EDA_ANGLE orient = degParse( data, &data );
@@ -2773,7 +2746,7 @@ void PCB_IO_KICAD_LEGACY::loadDIMENSION()
             BIU crossBarOy = biuParse( data, &data );
             BIU crossBarFx = biuParse( data, &data );
             BIU crossBarFy = biuParse( data, &data );
-            BIU width      = biuParse( data );
+            BIU width = biuParse( data );
 
             dim->SetLineThickness( width );
             crossBarO = VECTOR2I( crossBarOx, crossBarOy );
@@ -2801,35 +2774,35 @@ void PCB_IO_KICAD_LEGACY::loadDIMENSION()
 
             dim->SetEnd( VECTOR2I( featureLineGOx, featureLineGOy ) );
         }
-        else if( TESTLINE( "S1" ) )        // Arrow: no longer imported
+        else if( TESTLINE( "S1" ) ) // Arrow: no longer imported
         {
             ignore_unused( intParse( line + SZ( "S1" ), &data ) );
-            biuParse( data, &data );    // skipping excessive data
-            biuParse( data, &data );    // skipping excessive data
+            biuParse( data, &data ); // skipping excessive data
+            biuParse( data, &data ); // skipping excessive data
             biuParse( data, &data );
             biuParse( data );
         }
-        else if( TESTLINE( "S2" ) )        // Arrow: no longer imported
+        else if( TESTLINE( "S2" ) ) // Arrow: no longer imported
         {
             ignore_unused( intParse( line + SZ( "S2" ), &data ) );
-            biuParse( data, &data );    // skipping excessive data
-            biuParse( data, &data );    // skipping excessive data
+            biuParse( data, &data ); // skipping excessive data
+            biuParse( data, &data ); // skipping excessive data
             biuParse( data, &data );
             biuParse( data, &data );
         }
-        else if( TESTLINE( "S3" ) )        // Arrow: no longer imported
+        else if( TESTLINE( "S3" ) ) // Arrow: no longer imported
         {
             ignore_unused( intParse( line + SZ( "S3" ), &data ) );
-            biuParse( data, &data );    // skipping excessive data
-            biuParse( data, &data );    // skipping excessive data
+            biuParse( data, &data ); // skipping excessive data
+            biuParse( data, &data ); // skipping excessive data
             biuParse( data, &data );
             biuParse( data, &data );
         }
-        else if( TESTLINE( "S4" ) )        // Arrow: no longer imported
+        else if( TESTLINE( "S4" ) ) // Arrow: no longer imported
         {
             ignore_unused( intParse( line + SZ( "S4" ), &data ) );
-            biuParse( data, &data );    // skipping excessive data
-            biuParse( data, &data );    // skipping excessive data
+            biuParse( data, &data ); // skipping excessive data
+            biuParse( data, &data ); // skipping excessive data
             biuParse( data, &data );
             biuParse( data, &data );
         }
@@ -2849,24 +2822,24 @@ void PCB_IO_KICAD_LEGACY::loadPCB_TARGET()
 
         if( TESTLINE( "$EndPCB_TARGET" ) || TESTLINE( "$EndMIREPCB" ) )
         {
-            return;     // preferred exit
+            return; // preferred exit
         }
         else if( TESTLINE( "Po" ) )
         {
-            int   shape     = intParse( line + SZ( "Po" ), &data );
+            int   shape = intParse( line + SZ( "Po" ), &data );
             int   layer_num = intParse( data, &data );
-            BIU   pos_x     = biuParse( data, &data );
-            BIU   pos_y     = biuParse( data, &data );
-            BIU   size      = biuParse( data, &data );
-            BIU   width     = biuParse( data, &data );
-            char* uuid      = strtok_r( (char*) data, delims, (char**) &data );
+            BIU   pos_x = biuParse( data, &data );
+            BIU   pos_y = biuParse( data, &data );
+            BIU   size = biuParse( data, &data );
+            BIU   width = biuParse( data, &data );
+            char* uuid = strtok_r( (char*) data, delims, (char**) &data );
 
             if( layer_num < FIRST_NON_COPPER_LAYER )
                 layer_num = FIRST_NON_COPPER_LAYER;
             else if( layer_num > LAST_NON_COPPER_LAYER )
                 layer_num = LAST_NON_COPPER_LAYER;
 
-            PCB_TARGET* t = new PCB_TARGET( m_board, shape, leg_layer2new( m_cu_count,  layer_num ),
+            PCB_TARGET* t = new PCB_TARGET( m_board, shape, leg_layer2new( m_cu_count, layer_num ),
                                             VECTOR2I( pos_x, pos_y ), size, width );
             m_board->Add( t, ADD_MODE::APPEND );
 
@@ -2880,8 +2853,8 @@ void PCB_IO_KICAD_LEGACY::loadPCB_TARGET()
 
 BIU PCB_IO_KICAD_LEGACY::biuParse( const char* aValue, const char** nptrptr )
 {
-    const char* end = aValue;
-    double      fval{};
+    const char*                   end = aValue;
+    double                        fval{};
     fast_float::from_chars_result result = fast_float::from_chars( aValue, aValue + strlen( aValue ), fval,
                                                                    fast_float::chars_format::skip_white_space );
     end = result.ptr;
@@ -2889,9 +2862,8 @@ BIU PCB_IO_KICAD_LEGACY::biuParse( const char* aValue, const char** nptrptr )
     if( result.ec != std::errc() )
     {
         m_error.Printf( _( "Invalid floating point number in file: '%s'\nline: %d, offset: %d" ),
-                        m_reader->GetSource().GetData(),
-                        (int) m_reader->LineNumber(),
-                        (int)( aValue - m_reader->Line() + 1 ) );
+                        m_reader->GetSource().GetData(), (int) m_reader->LineNumber(),
+                        (int) ( aValue - m_reader->Line() + 1 ) );
 
         THROW_IO_ERROR( m_error );
     }
@@ -2899,9 +2871,8 @@ BIU PCB_IO_KICAD_LEGACY::biuParse( const char* aValue, const char** nptrptr )
     if( aValue == end )
     {
         m_error.Printf( _( "Missing floating point number in file: '%s'\nline: %d, offset: %d" ),
-                        m_reader->GetSource().GetData(),
-                        (int) m_reader->LineNumber(),
-                        (int)( aValue - m_reader->Line() + 1 ) );
+                        m_reader->GetSource().GetData(), (int) m_reader->LineNumber(),
+                        (int) ( aValue - m_reader->Line() + 1 ) );
 
         THROW_IO_ERROR( m_error );
     }
@@ -2928,9 +2899,8 @@ EDA_ANGLE PCB_IO_KICAD_LEGACY::degParse( const char* aValue, const char** nptrpt
     if( result.ec != std::errc() )
     {
         m_error.Printf( _( "Invalid floating point number in file: '%s'\nline: %d, offset: %d" ),
-                        m_reader->GetSource().GetData(),
-                        (int) m_reader->LineNumber(),
-                        (int)( aValue - m_reader->Line() + 1 ) );
+                        m_reader->GetSource().GetData(), (int) m_reader->LineNumber(),
+                        (int) ( aValue - m_reader->Line() + 1 ) );
 
         THROW_IO_ERROR( m_error );
     }
@@ -2938,9 +2908,8 @@ EDA_ANGLE PCB_IO_KICAD_LEGACY::degParse( const char* aValue, const char** nptrpt
     if( aValue == end )
     {
         m_error.Printf( _( "Missing floating point number in file: '%s'\nline: %d, offset: %d" ),
-                        m_reader->GetSource().GetData(),
-                        (int) m_reader->LineNumber(),
-                        (int)( aValue - m_reader->Line() + 1 ) );
+                        m_reader->GetSource().GetData(), (int) m_reader->LineNumber(),
+                        (int) ( aValue - m_reader->Line() + 1 ) );
 
         THROW_IO_ERROR( m_error );
     }
@@ -2970,7 +2939,7 @@ void PCB_IO_KICAD_LEGACY::init( const std::map<std::string, UTF8>* aProperties )
     // mm to nanometers.  The deci-mil legacy files have no such "Units" marker
     // so we must assume the file is in deci-mils until told otherwise.
 
-    diskToBiu = pcbIUScale.IU_PER_MILS / 10;    // BIUs are nanometers
+    diskToBiu = pcbIUScale.IU_PER_MILS / 10; // BIUs are nanometers
 }
 
 
@@ -2991,7 +2960,7 @@ void PCB_IO_KICAD_LEGACY::init( const std::map<std::string, UTF8>* aProperties )
 */
 
 
-typedef boost::ptr_map< std::string, FOOTPRINT >   FOOTPRINT_MAP;
+typedef boost::ptr_map<std::string, FOOTPRINT> FOOTPRINT_MAP;
 
 
 /**
@@ -3014,27 +2983,27 @@ struct LP_CACHE
 
     void LoadModules( LINE_READER* aReader );
 
-    bool IsModified();
+    bool             IsModified();
     static long long GetTimestamp( const wxString& aLibPath );
 
-    PCB_IO_KICAD_LEGACY*  m_owner;            // my owner, I need its PCB_IO_KICAD_LEGACY::loadFOOTPRINT()
-    wxString        m_lib_path;
-    FOOTPRINT_MAP   m_footprints;       // map or tuple of footprint_name vs. FOOTPRINT*
-    bool            m_writable;
+    PCB_IO_KICAD_LEGACY* m_owner; // my owner, I need its PCB_IO_KICAD_LEGACY::loadFOOTPRINT()
+    wxString             m_lib_path;
+    FOOTPRINT_MAP        m_footprints; // map or tuple of footprint_name vs. FOOTPRINT*
+    bool                 m_writable;
 
-    bool            m_cache_dirty;      // Stored separately because it's expensive to check
-                                        // m_cache_timestamp against all the files.
-    long long       m_cache_timestamp;  // A hash of the timestamps for all the footprint
-                                        // files.
+    bool m_cache_dirty;          // Stored separately because it's expensive to check
+                                 // m_cache_timestamp against all the files.
+    long long m_cache_timestamp; // A hash of the timestamps for all the footprint
+                                 // files.
 };
 
 
 LP_CACHE::LP_CACHE( PCB_IO_KICAD_LEGACY* aOwner, const wxString& aLibraryPath ) :
-    m_owner( aOwner ),
-    m_lib_path( aLibraryPath ),
-    m_writable( true ),
-    m_cache_dirty( true ),
-    m_cache_timestamp( 0 )
+        m_owner( aOwner ),
+        m_lib_path( aLibraryPath ),
+        m_writable( true ),
+        m_cache_dirty( true ),
+        m_cache_timestamp( 0 )
 {
 }
 
@@ -3062,7 +3031,7 @@ void LP_CACHE::Load()
 {
     m_cache_dirty = false;
 
-    FILE_LINE_READER    reader( m_lib_path );
+    FILE_LINE_READER reader( m_lib_path );
 
     ReadAndVerifyHeader( &reader );
     SkipIndex( &reader );
@@ -3094,7 +3063,6 @@ void LP_CACHE::ReadAndVerifyHeader( LINE_READER* aReader )
 
             if( !strcmp( units, "mm" ) )
                 m_owner->diskToBiu = pcbIUScale.IU_PER_MM;
-
         }
         else if( TESTLINE( "$INDEX" ) )
         {
@@ -3109,8 +3077,8 @@ void LP_CACHE::SkipIndex( LINE_READER* aReader )
     // Some broken INDEX sections have more than one section, due to prior bugs.
     // So we must read the next line after $EndINDEX tag,
     // to see if this is not a new $INDEX tag.
-    bool    exit = false;
-    char*   line = aReader->Line();
+    bool  exit = false;
+    char* line = aReader->Line();
 
     do
     {
@@ -3139,7 +3107,7 @@ void LP_CACHE::LoadModules( LINE_READER* aReader )
 {
     m_owner->SetReader( aReader );
 
-    char*   line = aReader->Line();
+    char* line = aReader->Line();
 
     do
     {
@@ -3148,7 +3116,7 @@ void LP_CACHE::LoadModules( LINE_READER* aReader )
         {
             std::unique_ptr<FOOTPRINT> fp_ptr = std::make_unique<FOOTPRINT>( m_owner->m_board );
 
-            std::string         footprintName = StrPurge( line + SZ( "$MODULE" ) );
+            std::string footprintName = StrPurge( line + SZ( "$MODULE" ) );
 
             // The footprint names in legacy libraries can contain the '/' and ':'
             // characters which will cause the LIB_ID parser to choke.
@@ -3157,9 +3125,9 @@ void LP_CACHE::LoadModules( LINE_READER* aReader )
             // set the footprint name first thing, so exceptions can use name.
             fp_ptr->SetFPID( LIB_ID( wxEmptyString, footprintName ) );
 
-            m_owner->loadFOOTPRINT( fp_ptr.get());
+            m_owner->loadFOOTPRINT( fp_ptr.get() );
 
-            FOOTPRINT* fp = fp_ptr.release();   // exceptions after this are not expected.
+            FOOTPRINT* fp = fp_ptr.release(); // exceptions after this are not expected.
 
             // Not sure why this is asserting on debug builds.  The debugger shows the
             // strings are the same.  If it's not really needed maybe it can be removed.
@@ -3179,7 +3147,7 @@ void LP_CACHE::LoadModules( LINE_READER* aReader )
 
             FOOTPRINT_MAP::const_iterator it = m_footprints.find( footprintName );
 
-            if( it == m_footprints.end() )  // footprintName is not present in cache yet.
+            if( it == m_footprints.end() ) // footprintName is not present in cache yet.
             {
                 if( !m_footprints.insert( footprintName, fp ).second )
                 {
@@ -3190,16 +3158,16 @@ void LP_CACHE::LoadModules( LINE_READER* aReader )
             {
                 // Bad library has a duplicate of this footprintName, generate a
                 // unique footprint name and load it anyway.
-                bool    nameOK = false;
-                int     version = 2;
-                char    buf[48];
+                bool nameOK = false;
+                int  version = 2;
+                char buf[48];
 
                 while( !nameOK )
                 {
                     std::string newName = footprintName;
 
                     newName += "_v";
-                    snprintf( buf, sizeof(buf), "%d", version++ );
+                    snprintf( buf, sizeof( buf ), "%d", version++ );
                     newName += buf;
 
                     it = m_footprints.find( newName );
@@ -3243,9 +3211,9 @@ void PCB_IO_KICAD_LEGACY::cacheLib( const wxString& aLibraryPath )
 
 
 void PCB_IO_KICAD_LEGACY::FootprintEnumerate( wxArrayString& aFootprintNames, const wxString& aLibPath,
-                                        bool aBestEfforts, const std::map<std::string, UTF8>* aProperties )
+                                              bool aBestEfforts, const std::map<std::string, UTF8>* aProperties )
 {
-    wxString  errorMsg;
+    wxString errorMsg;
 
     init( aProperties );
 
@@ -3270,7 +3238,8 @@ void PCB_IO_KICAD_LEGACY::FootprintEnumerate( wxArrayString& aFootprintNames, co
 
 
 std::unique_ptr<FOOTPRINT> PCB_IO_KICAD_LEGACY::FootprintLoad( const wxString& aLibraryPath,
-                                                               const wxString& aFootprintName, bool aKeepUUID [[maybe_unused]],
+                                                               const wxString& aFootprintName,
+                                                               bool            aKeepUUID [[maybe_unused]],
                                                                const std::map<std::string, UTF8>* aProperties )
 {
     init( aProperties );
@@ -3290,7 +3259,7 @@ std::unique_ptr<FOOTPRINT> PCB_IO_KICAD_LEGACY::FootprintLoad( const wxString& a
 }
 
 
-bool PCB_IO_KICAD_LEGACY::DeleteLibrary( const wxString& aLibraryPath,
+bool PCB_IO_KICAD_LEGACY::DeleteLibrary( const wxString&                    aLibraryPath,
                                          const std::map<std::string, UTF8>* aProperties [[maybe_unused]] )
 {
     wxFileName fn = aLibraryPath;
@@ -3323,14 +3292,15 @@ bool PCB_IO_KICAD_LEGACY::IsLibraryWritable( const wxString& aLibraryPath )
 }
 
 
-PCB_IO_KICAD_LEGACY::PCB_IO_KICAD_LEGACY() : PCB_IO( wxS( "KiCad-Legacy" ) ),
-    m_cu_count( 16 ),               // for FootprintLoad()
-    m_progressReporter( nullptr ),
-    m_lastProgressLine( 0 ),
-    m_lineCount( 0 ),
-    m_reader( nullptr ),
-    m_fp( nullptr ),
-    m_cache( nullptr )
+PCB_IO_KICAD_LEGACY::PCB_IO_KICAD_LEGACY() :
+        PCB_IO( wxS( "KiCad-Legacy" ) ),
+        m_cu_count( 16 ), // for FootprintLoad()
+        m_progressReporter( nullptr ),
+        m_lastProgressLine( 0 ),
+        m_lineCount( 0 ),
+        m_reader( nullptr ),
+        m_fp( nullptr ),
+        m_cache( nullptr )
 {
     init( nullptr );
 }

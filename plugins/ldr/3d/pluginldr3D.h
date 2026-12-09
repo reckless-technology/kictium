@@ -32,17 +32,17 @@
 class SCENEGRAPH;
 
 // typedefs of the functions exported by the 3D Plugin Class
-typedef int (*PLUGIN_3D_GET_N_EXTENSIONS) ( void );
+typedef int ( *PLUGIN_3D_GET_N_EXTENSIONS )( void );
 
-typedef char const* (*PLUGIN_3D_GET_MODEL_EXTENSION) ( int aIndex );
+typedef char const* ( *PLUGIN_3D_GET_MODEL_EXTENSION )( int aIndex );
 
-typedef int (*PLUGIN_3D_GET_N_FILTERS) ( void );
+typedef int ( *PLUGIN_3D_GET_N_FILTERS )( void );
 
-typedef char const* (*PLUGIN_3D_GET_FILE_FILTER) ( int aIndex );
+typedef char const* ( *PLUGIN_3D_GET_FILE_FILTER )( int aIndex );
 
-typedef bool (*PLUGIN_3D_CAN_RENDER) ( void );
+typedef bool ( *PLUGIN_3D_CAN_RENDER )( void );
 
-typedef SCENEGRAPH* (*PLUGIN_3D_LOAD) ( char const* aFileName );
+typedef SCENEGRAPH* ( *PLUGIN_3D_LOAD )( char const* aFileName );
 
 
 class KICAD_PLUGIN_LDR_3D : public KICAD_PLUGIN_LDR
@@ -55,8 +55,8 @@ public:
 
     void Close( void ) override;
 
-    void GetLoaderVersion( unsigned char* Major, unsigned char* Minor,
-                           unsigned char* Revision, unsigned char* Patch ) const override;
+    void GetLoaderVersion( unsigned char* Major, unsigned char* Minor, unsigned char* Revision,
+                           unsigned char* Patch ) const override;
 
     int GetNExtensions( void );
 
@@ -71,13 +71,13 @@ public:
     SCENEGRAPH* Load( char const* aFileName );
 
 private:
-    bool ok;    // set TRUE if all functions are linked
-    PLUGIN_3D_GET_N_EXTENSIONS      m_getNExtensions;
-    PLUGIN_3D_GET_MODEL_EXTENSION   m_getModelExtension;
-    PLUGIN_3D_GET_N_FILTERS         m_getNFilters;
-    PLUGIN_3D_GET_FILE_FILTER       m_getFileFilter;
-    PLUGIN_3D_CAN_RENDER            m_canRender;
-    PLUGIN_3D_LOAD                  m_load;
+    bool                          ok; // set TRUE if all functions are linked
+    PLUGIN_3D_GET_N_EXTENSIONS    m_getNExtensions;
+    PLUGIN_3D_GET_MODEL_EXTENSION m_getModelExtension;
+    PLUGIN_3D_GET_N_FILTERS       m_getNFilters;
+    PLUGIN_3D_GET_FILE_FILTER     m_getFileFilter;
+    PLUGIN_3D_CAN_RENDER          m_canRender;
+    PLUGIN_3D_LOAD                m_load;
 };
 
-#endif  // PLUGINMGR3D_H
+#endif // PLUGINMGR3D_H

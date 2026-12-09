@@ -82,10 +82,7 @@ public:
      * Returns the net(s) of currently dragged item(s).
      * Currently unused for component dragging.
      */
-    const std::vector<NET_HANDLE> CurrentNets() const override
-    {
-        return std::vector<NET_HANDLE>();
-    }
+    const std::vector<NET_HANDLE> CurrentNets() const override { return std::vector<NET_HANDLE>(); }
 
     /**
      * Function CurrentLayer()
@@ -93,10 +90,7 @@ public:
      * Returns the layer of currently dragged item(s).
      * Currently unused for component dragging.
      */
-    virtual int CurrentLayer() const override
-    {
-        return UNDEFINED_LAYER;
-    }
+    virtual int CurrentLayer() const override { return UNDEFINED_LAYER; }
 
     /**
      * Function Traces()
@@ -105,10 +99,7 @@ public:
      */
     const ITEM_SET Traces() override;
 
-    virtual PNS::DRAG_MODE Mode() const override
-    {
-        return PNS::DM_COMPONENT;
-    }
+    virtual PNS::DRAG_MODE Mode() const override { return PNS::DM_COMPONENT; }
 
     bool GetForceMarkObstaclesMode( bool* aDragStatus ) const override
     {
@@ -125,9 +116,9 @@ private:
         VECTOR2I offset;
     };
 
-    std::set<SOLID*>                m_solids;       // Pads being dragged
-    std::set<ITEM*>                 m_fixedItems;   // Items being moved along with pads
-    std::vector<DRAGGED_CONNECTION> m_conns;        // Lines being dragged with pads
+    std::set<SOLID*>                m_solids;     // Pads being dragged
+    std::set<ITEM*>                 m_fixedItems; // Items being moved along with pads
+    std::vector<DRAGGED_CONNECTION> m_conns;      // Lines being dragged with pads
 
     bool     m_dragStatus;
     ITEM_SET m_draggedItems;

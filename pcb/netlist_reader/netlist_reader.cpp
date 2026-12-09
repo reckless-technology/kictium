@@ -23,7 +23,6 @@
  */
 
 
-
 #include <string_utils.h>
 #include <reporter.h>
 #include <richio.h>
@@ -75,33 +74,29 @@ NETLIST_READER::NETLIST_FILE_T NETLIST_READER::GuessNetlistFileType( LINE_READER
 }
 
 
-NETLIST_READER* NETLIST_READER::GetNetlistReader( NETLIST*        aNetlist,
-                                                  const wxString& aNetlistFileName,
+NETLIST_READER* NETLIST_READER::GetNetlistReader( NETLIST* aNetlist, const wxString& aNetlistFileName,
                                                   const wxString& aCompFootprintFileName )
 {
     wxCHECK( aNetlist != nullptr, nullptr );
 
-    std::unique_ptr<FILE_LINE_READER> file_rdr =
-            std::make_unique<FILE_LINE_READER>( aNetlistFileName );
+    std::unique_ptr<FILE_LINE_READER> file_rdr = std::make_unique<FILE_LINE_READER>( aNetlistFileName );
 
     NETLIST_FILE_T type = GuessNetlistFileType( file_rdr.get() );
     file_rdr->Rewind();
 
     // The component footprint link reader is NULL if no file name was specified.
-    std::unique_ptr<CMP_READER>  cmp_rdr( aCompFootprintFileName.IsEmpty() ?
-            nullptr :
-            new CMP_READER( new FILE_LINE_READER( aCompFootprintFileName ) ) );
+    std::unique_ptr<CMP_READER> cmp_rdr( aCompFootprintFileName.IsEmpty()
+                                                 ? nullptr
+                                                 : new CMP_READER( new FILE_LINE_READER( aCompFootprintFileName ) ) );
 
     switch( type )
     {
     case LEGACY:
-    case ORCAD:
-        return new LEGACY_NETLIST_READER( file_rdr.release(), aNetlist, cmp_rdr.release() );
+    case ORCAD: return new LEGACY_NETLIST_READER( file_rdr.release(), aNetlist, cmp_rdr.release() );
 
-    case KICAD:
-        return new KICAD_NETLIST_READER( file_rdr.release(), aNetlist, cmp_rdr.release() );
+    case KICAD: return new KICAD_NETLIST_READER( file_rdr.release(), aNetlist, cmp_rdr.release() );
 
-    default:    // Unrecognized format:
+    default: // Unrecognized format:
         break;
     }
 
@@ -123,9 +118,9 @@ bool CMP_READER::Load( NETLIST* aNetlist )
 {
     wxCHECK_MSG( aNetlist != nullptr, true, wxT( "No netlist passed to CMP_READER::Load()" ) );
 
-    wxString reference;    // Stores value read from line like Reference = BUS1;
-    wxString timestamp;    // Stores value read from line like TimeStamp = /32307DE2/AA450F67;
-    wxString footprint;    // Stores value read from line like IdModule  = CP6;
+    wxString reference; // Stores value read from line like Reference = BUS1;
+    wxString timestamp; // Stores value read from line like TimeStamp = /32307DE2/AA450F67;
+    wxString footprint; // Stores value read from line like IdModule  = CP6;
     wxString buffer;
     wxString value;
 
@@ -188,8 +183,8 @@ bool CMP_READER::Load( NETLIST* aNetlist )
             if( !footprint.IsEmpty() && fpid.Parse( footprint, true ) >= 0 )
             {
                 wxString error;
-                error.Printf( _( "Invalid footprint ID in\nfile: '%s'\nline: %d" ),
-                              m_lineReader->GetSource(), m_lineReader->LineNumber() );
+                error.Printf( _( "Invalid footprint ID in\nfile: '%s'\nline: %d" ), m_lineReader->GetSource(),
+                              m_lineReader->LineNumber() );
 
                 THROW_IO_ERROR( error );
             }
@@ -205,7 +200,7 @@ bool CMP_READER::Load( NETLIST* aNetlist )
         }
         else
         {
-            ok = false;     // can be used to display a warning in Pcbnew.
+            ok = false; // can be used to display a warning in Pcbnew.
         }
     }
 

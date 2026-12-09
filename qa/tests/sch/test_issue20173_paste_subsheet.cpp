@@ -49,8 +49,7 @@
 
 struct ISSUE20173_FIXTURE
 {
-    ISSUE20173_FIXTURE()
-    { }
+    ISSUE20173_FIXTURE() {}
 
     SETTINGS_MANAGER           m_settingsManager;
     std::unique_ptr<SCHEMATIC> m_schematic;
@@ -226,19 +225,17 @@ BOOST_FIXTURE_TEST_CASE( Issue20173PruningAfterPaste, ISSUE20173_FIXTURE )
         wxString ch1RefAfter = symbol->GetRef( &ch1Path );
         wxString ch2RefAfter = symbol->GetRef( &ch2Path );
 
-        BOOST_TEST_MESSAGE( "  " << uuid.AsString() << " ch1=" << ch1RefAfter << " ch2="
-                                 << ch2RefAfter << " (original=" << originalRef << ")" );
+        BOOST_TEST_MESSAGE( "  " << uuid.AsString() << " ch1=" << ch1RefAfter << " ch2=" << ch2RefAfter
+                                 << " (original=" << originalRef << ")" );
 
         if( ch1RefAfter != originalRef )
         {
-            BOOST_TEST_MESSAGE( "    MISMATCH: ch1 reference changed from " << originalRef << " to "
-                                                                            << ch1RefAfter );
+            BOOST_TEST_MESSAGE( "    MISMATCH: ch1 reference changed from " << originalRef << " to " << ch1RefAfter );
             ch1InstancesIntact = false;
         }
     }
 
-    BOOST_CHECK_MESSAGE( ch1InstancesIntact,
-                         "CH1 instances should be preserved after paste and pruning" );
+    BOOST_CHECK_MESSAGE( ch1InstancesIntact, "CH1 instances should be preserved after paste and pruning" );
 }
 
 
@@ -353,15 +350,13 @@ BOOST_FIXTURE_TEST_CASE( Issue20173ClearAnnotationFieldCorruption, ISSUE20173_FI
 
         if( ch1RefAfter != originalRef )
         {
-            BOOST_TEST_MESSAGE( "Symbol " << uuid.AsString() << " ch1 reference changed from "
-                                          << originalRef << " to " << ch1RefAfter
-                                          << " after ClearAnnotation on ch2" );
+            BOOST_TEST_MESSAGE( "Symbol " << uuid.AsString() << " ch1 reference changed from " << originalRef << " to "
+                                          << ch1RefAfter << " after ClearAnnotation on ch2" );
             ch1RefsPreserved = false;
         }
     }
 
-    BOOST_CHECK_MESSAGE( ch1RefsPreserved,
-                         "CH1 references should be preserved after ClearAnnotation on CH2" );
+    BOOST_CHECK_MESSAGE( ch1RefsPreserved, "CH1 references should be preserved after ClearAnnotation on CH2" );
 }
 
 
@@ -483,8 +478,7 @@ BOOST_FIXTURE_TEST_CASE( Issue20173FieldTextCorruption, ISSUE20173_FIXTURE )
 
         wxString currentFieldText = symbol->GetField( FIELD_T::REFERENCE )->GetText();
 
-        BOOST_TEST_MESSAGE( "  " << uuid.AsString() << " -> " << currentFieldText
-                                 << " (was " << originalRef << ")" );
+        BOOST_TEST_MESSAGE( "  " << uuid.AsString() << " -> " << currentFieldText << " (was " << originalRef << ")" );
 
         if( currentFieldText != originalRef )
         {
@@ -613,15 +607,13 @@ BOOST_FIXTURE_TEST_CASE( Issue20173SharedScreenInstances, ISSUE20173_FIXTURE )
 
         // Verify ch1 reference is unchanged
         wxString ch1RefAfter = symbol->GetRef( &ch1Path );
-        BOOST_CHECK_MESSAGE( ch1Ref == ch1RefAfter,
-                             "Setting ch2 reference should not change ch1 reference for symbol "
-                                     << symbol->m_Uuid.AsString() );
+        BOOST_CHECK_MESSAGE( ch1Ref == ch1RefAfter, "Setting ch2 reference should not change ch1 reference for symbol "
+                                                            << symbol->m_Uuid.AsString() );
 
         // Verify ch2 has its own reference
         wxString ch2RefAfter = symbol->GetRef( &ch2Path );
         BOOST_CHECK_MESSAGE( ch2Ref == ch2RefAfter,
-                             "ch2 should have its own reference for symbol "
-                                     << symbol->m_Uuid.AsString() );
+                             "ch2 should have its own reference for symbol " << symbol->m_Uuid.AsString() );
     }
 
     // Debug: Print ch1 and ch2 paths
@@ -648,7 +640,7 @@ BOOST_FIXTURE_TEST_CASE( Issue20173SharedScreenInstances, ISSUE20173_FIXTURE )
         BOOST_TEST_MESSAGE( "  Field text: " << symbol->GetField( FIELD_T::REFERENCE )->GetText() );
         BOOST_TEST_MESSAGE( "  GetRef(ch1): " << symbol->GetRef( &ch1Path ) );
         BOOST_TEST_MESSAGE( "  GetRef(ch2): " << symbol->GetRef( &ch2Path ) );
-        break;  // Only print first symbol for brevity
+        break; // Only print first symbol for brevity
     }
 
     // Now test UpdateAllScreenReferences doesn't corrupt the other instance
@@ -699,7 +691,6 @@ BOOST_FIXTURE_TEST_CASE( Issue20173SharedScreenInstances, ISSUE20173_FIXTURE )
         wxString ch2Ref = symbol->GetRef( &ch2Path );
 
         // Since we set ch2 = ch1 + 100, they should be different
-        BOOST_CHECK_MESSAGE( ch1Ref != ch2Ref,
-                             "ch1 and ch2 should have different references after navigation" );
+        BOOST_CHECK_MESSAGE( ch1Ref != ch2Ref, "ch1 and ch2 should have different references after navigation" );
     }
 }

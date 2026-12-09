@@ -238,7 +238,7 @@ POINT32 ReadPoint( ARCHIVE& aAr )
 LOAD_TASK SkipMember( ARCHIVE& aAr, const char* aClass, bool aDesignOwned )
 {
     std::unique_ptr<OBJECT> member = ARCHIVE::Create( aClass );
-    co_await                loadMember( aAr, *member, aClass, aDesignOwned );
+    co_await loadMember( aAr, *member, aClass, aDesignOwned );
 }
 
 
@@ -328,9 +328,9 @@ LOAD_TASK SOURCE_DEFAULTS::Load( ARCHIVE& aAr )
     const int v = ItemFormat( aAr );
 
     // Line style, hatch style from 12001, track and pad styles
-    co_await             SkipFields( aAr, v > 12000 ? "o4" : "o3" );
+    co_await SkipFields( aAr, v > 12000 ? "o4" : "o3" );
     TextStyle = co_await aAr.Object();
-    co_await             SkipFields( aAr, "o s5 o b4" );
+    co_await SkipFields( aAr, "o s5 o b4" );
 
     if( v > 0x7d4 )
         aAr.SkipString();
@@ -365,8 +365,8 @@ LOAD_TASK SOURCE_DESIGN::Load( ARCHIVE& aAr )
     aAr.SetProduct( Product );
     co_await SkipFields( aAr, v < 0x834 ? "i4 b i" : "i4" ); // design area, old units
 
-    Areas = co_await   aAr.Object();
-    Boards = co_await  aAr.Object();
+    Areas = co_await aAr.Object();
+    Boards = co_await aAr.Object();
     Coppers = co_await aAr.Object();
 
     if( v > 2999 )
@@ -377,23 +377,23 @@ LOAD_TASK SOURCE_DESIGN::Load( ARCHIVE& aAr )
     if( v > 0x2713 )
         co_await aAr.Object(); // layer spans
 
-    NetClasses = co_await         aAr.Object();
-    Symbols = co_await            aAr.Object();
-    Nets = co_await               aAr.Object();
-    Pads = co_await               aAr.Object();
-    co_await                      aAr.Object(); // pad styles
-    Texts = co_await              aAr.Object();
-    co_await                      aAr.Object(); // text styles
-    Spacings = co_await           aAr.Object();
-    Attributes = co_await         aAr.Object();
-    co_await                      SkipFields( aAr, "o2" ); // attribute names, components
+    NetClasses = co_await aAr.Object();
+    Symbols = co_await aAr.Object();
+    Nets = co_await aAr.Object();
+    Pads = co_await aAr.Object();
+    co_await aAr.Object(); // pad styles
+    Texts = co_await aAr.Object();
+    co_await aAr.Object(); // text styles
+    Spacings = co_await aAr.Object();
+    Attributes = co_await aAr.Object();
+    co_await SkipFields( aAr, "o2" ); // attribute names, components
     ComponentInstances = co_await aAr.Object();
-    co_await                      aAr.Object(); // errors
-    Defaults = co_await           aAr.ObjectAs<SOURCE_DEFAULTS>();
-    co_await                      aAr.Object();            // track styles
-    co_await                      SkipFields( aAr, "o2" ); // line styles, schematic components
-    Buses = co_await              aAr.Object();
-    SymbolInstances = co_await    aAr.Object();
+    co_await aAr.Object(); // errors
+    Defaults = co_await aAr.ObjectAs<SOURCE_DEFAULTS>();
+    co_await aAr.Object();            // track styles
+    co_await SkipFields( aAr, "o2" ); // line styles, schematic components
+    Buses = co_await aAr.Object();
+    SymbolInstances = co_await aAr.Object();
 
     // Old routing values, bus terminal offset, origins and overlays
     co_await SkipFields( aAr, v < 0x835 ? "i3 o2" : "i o2" );

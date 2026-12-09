@@ -111,7 +111,7 @@ NATIVE_MODEL_FILE_PICKER_RESULT
 ShowNativeModelFilePickerWindows( const NATIVE_MODEL_FILE_PICKER_OPTIONS& aOptions )
 {
     NATIVE_MODEL_FILE_PICKER_RESULT result;
-    COM_APARTMENT                           apartment;
+    COM_APARTMENT                   apartment;
 
     if( FAILED( apartment.Result() ) )
     {
@@ -194,7 +194,7 @@ ShowNativeModelFilePickerWindows( const NATIVE_MODEL_FILE_PICKER_OPTIONS& aOptio
         if( SUCCEEDED( customizeResult ) )
         {
             customizeResult = customize->AddCheckButton( EMBED_FILE_CONTROL_ID, _( "Embed file" ).wc_str(),
-                                                          aOptions.embedFile ? TRUE : FALSE );
+                                                         aOptions.embedFile ? TRUE : FALSE );
             hasEmbedControl = SUCCEEDED( customizeResult );
         }
 

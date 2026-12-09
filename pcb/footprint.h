@@ -63,11 +63,13 @@ class PCB_FOOTPRINT_FIELD_PROPERTY;
 class PCB_3D_BODY;
 class PCB_POINT;
 
-namespace KIGFX {
+namespace KIGFX
+{
 class VIEW;
 }
 
-namespace KIFONT {
+namespace KIFONT
+{
 class OUTLINE_FONT;
 }
 
@@ -83,14 +85,14 @@ class Footprint;
  */
 enum FOOTPRINT_ATTR_T
 {
-    FP_THROUGH_HOLE             = 0x0001,
-    FP_SMD                      = 0x0002,
-    FP_EXCLUDE_FROM_POS_FILES   = 0x0004,
-    FP_EXCLUDE_FROM_BOM         = 0x0008,
-    FP_BOARD_ONLY               = 0x0010,   // Footprint has no corresponding symbol
-    FP_JUST_ADDED               = 0x0020,   // Footprint just added by netlist update
-    FP_DNP                      = 0x0040,
-    FP_EXCLUDE_FROM_SIM         = 0x0080
+    FP_THROUGH_HOLE = 0x0001,
+    FP_SMD = 0x0002,
+    FP_EXCLUDE_FROM_POS_FILES = 0x0004,
+    FP_EXCLUDE_FROM_BOM = 0x0008,
+    FP_BOARD_ONLY = 0x0010, // Footprint has no corresponding symbol
+    FP_JUST_ADDED = 0x0020, // Footprint just added by netlist update
+    FP_DNP = 0x0040,
+    FP_EXCLUDE_FROM_SIM = 0x0080
 };
 
 
@@ -120,37 +122,33 @@ class FP_3DMODEL
 {
 public:
     FP_3DMODEL() :
-        // Initialize with sensible values
-        m_Scale { 1, 1, 1 },
-        m_Rotation { 0, 0, 0 },
-        m_Offset { 0, 0, 0 },
-        m_Opacity( 1.0 ),
-        m_Show( true )
+            // Initialize with sensible values
+            m_Scale{ 1, 1, 1 },
+            m_Rotation{ 0, 0, 0 },
+            m_Offset{ 0, 0, 0 },
+            m_Opacity( 1.0 ),
+            m_Show( true )
     {
     }
 
-    VECTOR3D m_Scale;       ///< 3D model scaling factor (dimensionless)
-    VECTOR3D m_Rotation;    ///< 3D model rotation (degrees)
-    VECTOR3D m_Offset;      ///< 3D model offset (mm)
+    VECTOR3D m_Scale;    ///< 3D model scaling factor (dimensionless)
+    VECTOR3D m_Rotation; ///< 3D model rotation (degrees)
+    VECTOR3D m_Offset;   ///< 3D model offset (mm)
     double   m_Opacity;
-    wxString m_Filename;    ///< The 3D shape filename in 3D library
-    bool     m_Show;        ///< Include model in rendering
+    wxString m_Filename; ///< The 3D shape filename in 3D library
+    bool     m_Show;     ///< Include model in rendering
 
     bool operator==( const FP_3DMODEL& aOther ) const
     {
-        return m_Scale == aOther.m_Scale
-                && m_Rotation == aOther.m_Rotation
-                && m_Offset == aOther.m_Offset
-                && m_Opacity == aOther.m_Opacity
-                && m_Filename == aOther.m_Filename
-                && m_Show == aOther.m_Show;
+        return m_Scale == aOther.m_Scale && m_Rotation == aOther.m_Rotation && m_Offset == aOther.m_Offset
+               && m_Opacity == aOther.m_Opacity && m_Filename == aOther.m_Filename && m_Show == aOther.m_Show;
     }
 };
 
 
 struct FOOTPRINT_COURTYARD_CACHE_DATA
 {
-    SHAPE_POLY_SET front;  // Note that a footprint can have both front and back courtyards populated.
+    SHAPE_POLY_SET front; // Note that a footprint can have both front and back courtyards populated.
     SHAPE_POLY_SET back;
     HASH_128       front_hash;
     HASH_128       back_hash;
@@ -187,7 +185,7 @@ public:
     }
 
     wxString GetName() const { return m_name; }
-    void SetName( const wxString& aName ) { m_name = aName; }
+    void     SetName( const wxString& aName ) { m_name = aName; }
 
     bool GetDNP() const { return m_dnp; }
     void SetDNP( bool aDNP ) { m_dnp = aDNP; }
@@ -221,34 +219,22 @@ public:
      * @param aFieldName The name of the field.
      * @param aValue The value to set.
      */
-    void SetFieldValue( const wxString& aFieldName, const wxString& aValue )
-    {
-        m_fields[aFieldName] = aValue;
-    }
+    void SetFieldValue( const wxString& aFieldName, const wxString& aValue ) { m_fields[aFieldName] = aValue; }
 
     /**
      * Remove a field value override for this variant.
      */
-    void RemoveFieldValue( const wxString& aFieldName )
-    {
-        m_fields.erase( aFieldName );
-    }
+    void RemoveFieldValue( const wxString& aFieldName ) { m_fields.erase( aFieldName ); }
 
-    bool HasFieldValue( const wxString& aFieldName ) const
-    {
-        return m_fields.find( aFieldName ) != m_fields.end();
-    }
+    bool HasFieldValue( const wxString& aFieldName ) const { return m_fields.find( aFieldName ) != m_fields.end(); }
 
     const std::map<wxString, wxString>& GetFields() const { return m_fields; }
 
     bool operator==( const FOOTPRINT_VARIANT& aOther ) const
     {
-        return m_name == aOther.m_name
-                && m_dnp == aOther.m_dnp
-                && m_excludedFromBOM == aOther.m_excludedFromBOM
-                && m_excludedFromSim == aOther.m_excludedFromSim
-                && m_excludedFromPosFiles == aOther.m_excludedFromPosFiles
-                && m_fields == aOther.m_fields;
+        return m_name == aOther.m_name && m_dnp == aOther.m_dnp && m_excludedFromBOM == aOther.m_excludedFromBOM
+               && m_excludedFromSim == aOther.m_excludedFromSim
+               && m_excludedFromPosFiles == aOther.m_excludedFromPosFiles && m_fields == aOther.m_fields;
     }
 
 private:
@@ -257,7 +243,7 @@ private:
     bool                         m_excludedFromBOM;
     bool                         m_excludedFromSim;
     bool                         m_excludedFromPosFiles;
-    std::map<wxString, wxString> m_fields;  ///< Field value overrides for this variant
+    std::map<wxString, wxString> m_fields; ///< Field value overrides for this variant
 };
 
 
@@ -278,16 +264,13 @@ public:
 
     void CopyFrom( const BOARD_ITEM* aOther ) override;
 
-    void Serialize( google::protobuf::Any &aContainer ) const override;
-    bool Deserialize( const google::protobuf::Any &aContainer ) override;
+    void Serialize( google::protobuf::Any& aContainer ) const override;
+    bool Deserialize( const google::protobuf::Any& aContainer ) override;
 
     void SerializeDefinition( kiapi::board::types::Footprint* aOutput ) const;
     bool DeserializeDefinition( const kiapi::board::types::Footprint& aInput );
 
-    static inline bool ClassOf( const EDA_ITEM* aItem )
-    {
-        return aItem && aItem->Type() == PCB_FOOTPRINT_T;
-    }
+    static inline bool ClassOf( const EDA_ITEM* aItem ) { return aItem && aItem->Type() == PCB_FOOTPRINT_T; }
 
     /// Resets the caches for this footprint, for example if it was modified via the API
     void InvalidateGeometryCaches();
@@ -296,8 +279,7 @@ public:
     void SetPrivateLayers( const LSET& aLayers ) { m_privateLayers = aLayers; }
 
     /// @copydoc BOARD_ITEM_CONTAINER::Add()
-    void Add( BOARD_ITEM* aItem, ADD_MODE aMode = ADD_MODE::INSERT,
-              bool aSkipConnectivity = false ) override;
+    void Add( BOARD_ITEM* aItem, ADD_MODE aMode = ADD_MODE::INSERT, bool aSkipConnectivity = false ) override;
 
     /// @copydoc BOARD_ITEM_CONTAINER::Remove()
     void Remove( BOARD_ITEM* aItem, REMOVE_MODE aMode = REMOVE_MODE::NORMAL ) override;
@@ -352,33 +334,33 @@ public:
 
     VECTOR2I GetCenter() const override { return GetBoundingBox( false ).GetCenter(); }
 
-    std::deque<PAD*>& Pads()               { return m_pads; }
-    const std::deque<PAD*>& Pads() const   { return m_pads; }
+    std::deque<PAD*>&       Pads() { return m_pads; }
+    const std::deque<PAD*>& Pads() const { return m_pads; }
 
-    DRAWINGS& GraphicalItems()             { return m_drawings; }
+    DRAWINGS&       GraphicalItems() { return m_drawings; }
     const DRAWINGS& GraphicalItems() const { return m_drawings; }
 
-    ZONES& Zones()                         { return m_zones; }
-    const ZONES& Zones() const             { return m_zones; }
+    ZONES&       Zones() { return m_zones; }
+    const ZONES& Zones() const { return m_zones; }
 
-    GROUPS& Groups()                       { return m_groups; }
-    const GROUPS& Groups() const           { return m_groups; }
+    GROUPS&       Groups() { return m_groups; }
+    const GROUPS& Groups() const { return m_groups; }
 
-    CONSTRAINTS& Constraints()             { return m_constraints; }
+    CONSTRAINTS&       Constraints() { return m_constraints; }
     const CONSTRAINTS& Constraints() const { return m_constraints; }
 
-    PCB_POINTS& Points()                   { return m_points; }
-    const PCB_POINTS& Points() const       { return m_points; }
+    PCB_POINTS&       Points() { return m_points; }
+    const PCB_POINTS& Points() const { return m_points; }
 
     bool HasThroughHolePads() const;
 
-    std::vector<FP_3DMODEL>& Models()             { return m_3D_Drawings; }
+    std::vector<FP_3DMODEL>&       Models() { return m_3D_Drawings; }
     const std::vector<FP_3DMODEL>& Models() const { return m_3D_Drawings; }
 
     void     SetPosition( const VECTOR2I& aPos ) override;
     VECTOR2I GetPosition() const override { return m_transform.GetTranslate(); }
 
-    void SetOrientation( const EDA_ANGLE& aNewAngle );
+    void      SetOrientation( const EDA_ANGLE& aNewAngle );
     EDA_ANGLE GetOrientation() const { return m_transform.GetRotate(); }
 
     /**
@@ -405,21 +387,15 @@ public:
 
     void RescaleAroundPoint( const VECTOR2I& aCenter, double aSx, double aSy );
 
-    void SetOrientationDegrees( double aOrientation )
-    {
-        SetOrientation( EDA_ANGLE( aOrientation, DEGREES_T ) );
-    }
-    double GetOrientationDegrees() const
-    {
-        return m_transform.GetRotate().AsDegrees();
-    }
+    void   SetOrientationDegrees( double aOrientation ) { SetOrientation( EDA_ANGLE( aOrientation, DEGREES_T ) ); }
+    double GetOrientationDegrees() const { return m_transform.GetRotate().AsDegrees(); }
 
     const LIB_ID& GetFPID() const { return m_fpid; }
     void          SetFPID( const LIB_ID& aFPID ) { m_fpid = aFPID; }
-    wxString GetFPIDAsString() const { return m_fpid.Format(); }
-    void SetFPIDAsString( const wxString& aFPID ) { m_fpid.Parse( aFPID ); }
+    wxString      GetFPIDAsString() const { return m_fpid.Format(); }
+    void          SetFPIDAsString( const wxString& aFPID ) { m_fpid.Parse( aFPID ); }
 
-    std::deque<PCB_3D_BODY*>& Bodies()             { return m_bodies; }
+    std::deque<PCB_3D_BODY*>&       Bodies() { return m_bodies; }
     const std::deque<PCB_3D_BODY*>& Bodies() const { return m_bodies; }
 
     /// Convenience accessors for now while we restrict to only one body per footprint
@@ -439,21 +415,21 @@ public:
     void SetHeight( int aHeight ) { m_height = aHeight; }
 
     // LIB_TREE_ITEM interface
-    LIB_ID GetLIB_ID() const override { return m_fpid; }
-    wxString GetName() const override { return m_fpid.GetLibItemName(); }
-    wxString GetLibNickname() const override { return m_fpid.GetLibNickname(); }
-    wxString GetDesc() override { return GetLibDescription(); }
-    int GetPinCount() const override { return static_cast<int>( GetNumberedPadCount() ); }
+    LIB_ID                    GetLIB_ID() const override { return m_fpid; }
+    wxString                  GetName() const override { return m_fpid.GetLibItemName(); }
+    wxString                  GetLibNickname() const override { return m_fpid.GetLibNickname(); }
+    wxString                  GetDesc() override { return GetLibDescription(); }
+    int                       GetPinCount() const override { return static_cast<int>( GetNumberedPadCount() ); }
     std::vector<SEARCH_TERM>& GetSearchTerms() override;
 
     wxString GetLibDescription() const { return m_libDescription; }
     void     SetLibDescription( const wxString& aDesc ) { m_libDescription = aDesc; }
 
     wxString GetKeywords() const { return m_keywords; }
-    void SetKeywords( const wxString& aKeywords ) { m_keywords = aKeywords; }
+    void     SetKeywords( const wxString& aKeywords ) { m_keywords = aKeywords; }
 
     const KIID_PATH& GetPath() const { return m_path; }
-    void SetPath( const KIID_PATH& aPath ) { m_path = aPath; }
+    void             SetPath( const KIID_PATH& aPath ) { m_path = aPath; }
 
     /**
      * Test whether this footprint's symbol lives on \a aSheetPath or any sheet below it.
@@ -467,27 +443,27 @@ public:
     bool IsWithinSchematicSheet( const KIID_PATH& aSheetPath ) const;
 
     wxString GetSheetname() const { return m_sheetname; }
-    void SetSheetname( const wxString& aSheetname ) { m_sheetname = aSheetname; }
+    void     SetSheetname( const wxString& aSheetname ) { m_sheetname = aSheetname; }
 
     wxString GetSheetfile() const { return m_sheetfile; }
-    void SetSheetfile( const wxString& aSheetfile ) { m_sheetfile = aSheetfile; }
+    void     SetSheetfile( const wxString& aSheetfile ) { m_sheetfile = aSheetfile; }
 
     wxString GetFilters() const { return m_filters; }
-    void SetFilters( const wxString& aFilters ) { m_filters = aFilters; }
+    void     SetFilters( const wxString& aFilters ) { m_filters = aFilters; }
 
-    std::optional<int> GetLocalClearance() const                 { return m_clearance; }
-    void SetLocalClearance( std::optional<int> aClearance )      { m_clearance = aClearance; }
+    std::optional<int> GetLocalClearance() const { return m_clearance; }
+    void               SetLocalClearance( std::optional<int> aClearance ) { m_clearance = aClearance; }
 
-    std::optional<int> GetLocalSolderMaskMargin() const          { return m_solderMaskMargin; }
-    void SetLocalSolderMaskMargin( std::optional<int> aMargin )  { m_solderMaskMargin = aMargin; }
+    std::optional<int> GetLocalSolderMaskMargin() const { return m_solderMaskMargin; }
+    void               SetLocalSolderMaskMargin( std::optional<int> aMargin ) { m_solderMaskMargin = aMargin; }
 
-    std::optional<int> GetLocalSolderPasteMargin() const         { return m_solderPasteMargin; }
-    void SetLocalSolderPasteMargin( std::optional<int> aMargin ) { m_solderPasteMargin = aMargin; }
+    std::optional<int> GetLocalSolderPasteMargin() const { return m_solderPasteMargin; }
+    void               SetLocalSolderPasteMargin( std::optional<int> aMargin ) { m_solderPasteMargin = aMargin; }
 
     std::optional<double> GetLocalSolderPasteMarginRatio() const { return m_solderPasteMarginRatio; }
     void SetLocalSolderPasteMarginRatio( std::optional<double> aRatio ) { m_solderPasteMarginRatio = aRatio; }
 
-    void SetLocalZoneConnection( ZONE_CONNECTION aType ) { m_zoneConnection = aType; }
+    void            SetLocalZoneConnection( ZONE_CONNECTION aType ) { m_zoneConnection = aType; }
     ZONE_CONNECTION GetLocalZoneConnection() const { return m_zoneConnection; }
 
     /**
@@ -496,17 +472,17 @@ public:
      * This determines if the footprint lists its own layers or uses a default stackup,
      * with "expansion" of inner layers to the PCB's inner layers.
      */
-    void SetStackupMode( FOOTPRINT_STACKUP aMode );
+    void              SetStackupMode( FOOTPRINT_STACKUP aMode );
     FOOTPRINT_STACKUP GetStackupMode() const { return m_stackupMode; }
 
     /**
      * If the footprint has a non-default stackup, set the layers that
      * should be used for the stackup.
      */
-    void SetStackupLayers( LSET aLayers );
+    void        SetStackupLayers( LSET aLayers );
     const LSET& GetStackupLayers() const { return m_stackupLayers; }
 
-    int GetAttributes() const { return m_attributes; }
+    int  GetAttributes() const { return m_attributes; }
     void SetAttributes( int aAttributes ) { m_attributes = aAttributes; }
 
     FOOTPRINT_TYPE GetFootprintType() const;
@@ -520,7 +496,7 @@ public:
 
     void SetFlag( int aFlag ) { m_arflag = aFlag; }
     void IncrementFlag() { m_arflag += 1; }
-    int GetFlag() const { return m_arflag; }
+    int  GetFlag() const { return m_arflag; }
 
     bool IsNetTie() const
     {
@@ -547,10 +523,7 @@ public:
      * @param aSource [out] optionally reports the source as a user-readable string.
      * @return the clearance in internal units.
      */
-    std::optional<int> GetClearanceOverrides( wxString* aSource ) const
-    {
-        return GetLocalClearance( aSource );
-    }
+    std::optional<int> GetClearanceOverrides( wxString* aSource ) const { return GetLocalClearance( aSource ); }
 
     ZONE_CONNECTION GetZoneConnectionOverrides( wxString* aSource ) const
     {
@@ -566,15 +539,9 @@ public:
      */
     const std::vector<wxString>& GetNetTiePadGroups() const { return m_netTiePadGroups; }
 
-    void ClearNetTiePadGroups()
-    {
-        m_netTiePadGroups.clear();
-    }
+    void ClearNetTiePadGroups() { m_netTiePadGroups.clear(); }
 
-    void AddNetTiePadGroup( const wxString& aGroup )
-    {
-        m_netTiePadGroups.emplace_back( aGroup );
-    }
+    void AddNetTiePadGroup( const wxString& aGroup ) { m_netTiePadGroups.emplace_back( aGroup ); }
 
     /**
      * @return a map from pad numbers to net-tie group indices.  If a pad is not a member of
@@ -631,8 +598,8 @@ public:
     bool IsOnLayer( PCB_LAYER_ID aLayer ) const override;
 
 // m_footprintStatus bits:
-#define FP_is_PLACED        0x02        ///< In autoplace: footprint automatically placed
-#define FP_to_PLACE         0x04        ///< In autoplace: footprint waiting for autoplace
+#define FP_is_PLACED 0x02 ///< In autoplace: footprint automatically placed
+#define FP_to_PLACE 0x04  ///< In autoplace: footprint waiting for autoplace
 
 
     /// @copydoc BOARD_ITEM::IsLayerAgnostic
@@ -643,7 +610,8 @@ public:
     /// @copydoc BOARD_ITEM::FitsEnabledLayers
     /// Only the mounting side is judged -- the children are exempt per IsLayerAgnostic, but a
     /// footprint that names no side at all is malformed and no board can hold it.
-    bool FitsEnabledLayers( const LSET& aEnabledLayers [[maybe_unused]], int aCopperLayerCount [[maybe_unused]] ) const override
+    bool FitsEnabledLayers( const LSET& aEnabledLayers [[maybe_unused]],
+                            int         aCopperLayerCount [[maybe_unused]] ) const override
     {
         return GetLayer() == F_Cu || GetLayer() == B_Cu;
     }
@@ -653,7 +621,7 @@ public:
      */
     bool IsConflicting() const;
 
-    bool IsPlaced() const { return m_fpStatus & FP_is_PLACED;  }
+    bool IsPlaced() const { return m_fpStatus & FP_is_PLACED; }
     void SetIsPlaced( bool isPlaced )
     {
         if( isPlaced )
@@ -662,7 +630,7 @@ public:
             m_fpStatus &= ~FP_is_PLACED;
     }
 
-    bool NeedsPlaced() const { return m_fpStatus & FP_to_PLACE;  }
+    bool NeedsPlaced() const { return m_fpStatus & FP_to_PLACE; }
     void SetNeedsPlaced( bool needsPlaced )
     {
         if( needsPlaced )
@@ -704,8 +672,8 @@ public:
      * @param aMaxError is the maximum deviation from true for arcs.
      * @param aErrorLoc
      */
-    void TransformPadsToPolySet( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aLayer, int aClearance,
-                                 int aMaxError, ERROR_LOC aErrorLoc ) const;
+    void TransformPadsToPolySet( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aLayer, int aClearance, int aMaxError,
+                                 ERROR_LOC aErrorLoc ) const;
 
     /**
      * Generate shapes of graphic items (outlines) on layer \a aLayer as polygons and adds these
@@ -723,17 +691,15 @@ public:
      * @param aIncludeShapes set to true to transform footprint shapes.
      * @param aIncludePrivateItems set to true to include private items.
      */
-    void TransformFPShapesToPolySet( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aLayer, int aClearance,
-                                     int aError, ERROR_LOC aErrorLoc,
-                                     bool aIncludeText = true,
-                                     bool aIncludeShapes = true,
+    void TransformFPShapesToPolySet( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aLayer, int aClearance, int aError,
+                                     ERROR_LOC aErrorLoc, bool aIncludeText = true, bool aIncludeShapes = true,
                                      bool aIncludePrivateItems = false ) const;
 
     /**
      * This function is the same as TransformFPShapesToPolySet but only generates text.
      */
-    void TransformFPTextToPolySet( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aLayer, int aClearance,
-                                   int aError, ERROR_LOC aErrorLoc ) const
+    void TransformFPTextToPolySet( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aLayer, int aClearance, int aError,
+                                   ERROR_LOC aErrorLoc ) const
     {
         TransformFPShapesToPolySet( aBuffer, aLayer, aClearance, aError, aErrorLoc, true, false );
     }
@@ -799,10 +765,7 @@ public:
     void SetReference( const wxString& aReference ) { Reference().SetText( aReference ); }
 
     // Property system doesn't like const references
-    wxString GetReferenceAsString() const
-    {
-        return GetReference();
-    }
+    wxString GetReferenceAsString() const { return GetReference(); }
 
     /**
      * Bump the current reference by \a aDelta.
@@ -822,17 +785,14 @@ public:
     void SetValue( const wxString& aValue ) { Value().SetText( aValue ); }
 
     // Property system doesn't like const references
-    wxString GetValueAsString() const
-    {
-        return GetValue();
-    }
+    wxString GetValueAsString() const { return GetValue(); }
 
     /// read/write accessors:
-    PCB_FIELD& Value()           { return *GetField( FIELD_T::VALUE ); }
-    PCB_FIELD& Reference()       { return *GetField( FIELD_T::REFERENCE ); }
+    PCB_FIELD& Value() { return *GetField( FIELD_T::VALUE ); }
+    PCB_FIELD& Reference() { return *GetField( FIELD_T::REFERENCE ); }
 
     /// The const versions to keep the compiler happy.
-    const PCB_FIELD& Value() const     { return *GetField( FIELD_T::VALUE ); }
+    const PCB_FIELD& Value() const { return *GetField( FIELD_T::VALUE ); }
     const PCB_FIELD& Reference() const { return *GetField( FIELD_T::REFERENCE ); }
 
     //-----<Fields>-----------------------------------------------------------
@@ -867,7 +827,7 @@ public:
      * Return a reference to the deque holding the footprint's fields
      */
     const std::deque<PCB_FIELD*>& GetFields() const { return m_fields; }
-    std::deque<PCB_FIELD*>& GetFields() { return m_fields; }
+    std::deque<PCB_FIELD*>&       GetFields() { return m_fields; }
 
     /**
      * Replace the fields with \a aFields, reusing the existing mandatory field objects.
@@ -896,8 +856,8 @@ public:
      * being created in the footprint library cache, and we want these fields to have
      * the correct default text properties.
      */
-    void ApplyDefaultSettings( const BOARD& board, bool aStyleFields, bool aStyleText,
-                               bool aStyleShapes, bool aStyleDimensions, bool aStyleBarcodes );
+    void ApplyDefaultSettings( const BOARD& board, bool aStyleFields, bool aStyleText, bool aStyleShapes,
+                               bool aStyleDimensions, bool aStyleBarcodes );
 
     struct FP_UNIT_INFO
     {
@@ -1071,7 +1031,7 @@ public:
     wxString GetFieldValueForVariant( const wxString& aVariantName, const wxString& aFieldName ) const;
 
     void SetFileFormatVersionAtLoad( int aVersion ) { m_fileFormatVersionAtLoad = aVersion; }
-    int GetFileFormatVersionAtLoad() const { return m_fileFormatVersionAtLoad; }
+    int  GetFileFormatVersionAtLoad() const { return m_fileFormatVersionAtLoad; }
 
     std::vector<PROPERTY_BASE*> GetDynamicProperties() const override;
 
@@ -1173,13 +1133,9 @@ public:
      */
     void Add3DModel( FP_3DMODEL* a3DModel );
 
-    INSPECT_RESULT Visit( INSPECTOR inspector, void* testData,
-                          const std::vector<KICAD_T>& aScanTypes ) override;
+    INSPECT_RESULT Visit( INSPECTOR inspector, void* testData, const std::vector<KICAD_T>& aScanTypes ) override;
 
-    wxString GetClass() const override
-    {
-        return wxT( "FOOTPRINT" );
-    }
+    wxString GetClass() const override { return wxT( "FOOTPRINT" ); }
 
     wxString GetItemDescription( UNITS_PROVIDER* aUnitsProvider, bool aFull ) const override;
 
@@ -1279,19 +1235,13 @@ public:
     void BuildCourtyardCaches( OUTLINE_ERROR_HANDLER* aErrorHandler = nullptr );
 
     // @copydoc BOARD_ITEM::GetEffectiveShape
-    std::shared_ptr<SHAPE> GetEffectiveShape( PCB_LAYER_ID aLayer = UNDEFINED_LAYER,
-                                              FLASHING aFlash = FLASHING::DEFAULT,
+    std::shared_ptr<SHAPE> GetEffectiveShape( PCB_LAYER_ID     aLayer = UNDEFINED_LAYER,
+                                              FLASHING         aFlash = FLASHING::DEFAULT,
                                               DRC_CONSTRAINT_T aUsage = NULL_CONSTRAINT ) const override;
 
-    EMBEDDED_FILES* GetEmbeddedFiles() override
-    {
-        return static_cast<EMBEDDED_FILES*>( this );
-    }
+    EMBEDDED_FILES* GetEmbeddedFiles() override { return static_cast<EMBEDDED_FILES*>( this ); }
 
-    const EMBEDDED_FILES* GetEmbeddedFiles() const
-    {
-        return static_cast<const EMBEDDED_FILES*>( this );
-    }
+    const EMBEDDED_FILES* GetEmbeddedFiles() const { return static_cast<const EMBEDDED_FILES*>( this ); }
 
     /**
      * Get a list of outline fonts referenced in the footprint
@@ -1332,17 +1282,13 @@ public:
     }
 
     /// Gets the transient component class names
-    const std::unordered_set<wxString>& GetTransientComponentClassNames()
-    {
-        return m_transientComponentClassNames;
-    }
+    const std::unordered_set<wxString>& GetTransientComponentClassNames() { return m_transientComponentClassNames; }
 
     /// Remove the transient component class names
     void ClearTransientComponentClassNames() { m_transientComponentClassNames.clear(); };
 
     /// Resolves a set of component class names to this footprint's actual component class
-    void ResolveComponentClassNames( BOARD*                              aBoard,
-                                     const std::unordered_set<wxString>& aComponentClassNames );
+    void ResolveComponentClassNames( BOARD* aBoard, const std::unordered_set<wxString>& aComponentClassNames );
 
     /// Used post-loading of a footprint to adjust the layers on pads to match board inner layers
     void FixUpPadsForBoard( BOARD* aBoard );
@@ -1350,7 +1296,7 @@ public:
     bool operator==( const BOARD_ITEM& aOther ) const override;
     bool operator==( const FOOTPRINT& aOther ) const;
 
-#if defined(DEBUG)
+#if defined( DEBUG )
     virtual void Show( int nestLevel, std::ostream& os ) const override { ShowDummy( os ); }
 #endif
 
@@ -1363,7 +1309,7 @@ public:
     {
         bool operator()( const PAD* aFirst, const PAD* aSecond ) const;
     };
-  // TODO(JE) padstacks -- this code isn't used anywhere though
+    // TODO(JE) padstacks -- this code isn't used anywhere though
 #if 0
     struct cmp_padstack
     {
@@ -1381,20 +1327,20 @@ protected:
     void addMandatoryFields();
 
 private:
-    std::deque<PCB_FIELD*>      m_fields;            // Fields, mapped by name, owned by pointer
-    std::deque<BOARD_ITEM*>     m_drawings;          // Drawings in the footprint, owned by pointer
-    std::deque<PAD*>            m_pads;              // Pads, owned by pointer
-    std::vector<ZONE*>          m_zones;             // Rule area zones, owned by pointer
-    std::deque<PCB_GROUP*>      m_groups;            // Groups, owned by pointer
-    std::deque<PCB_CONSTRAINT*> m_constraints;       // Geometric constraints, owned by pointer
-    std::deque<PCB_POINT*>      m_points;            // Points, owned by pointer
+    std::deque<PCB_FIELD*>      m_fields;      // Fields, mapped by name, owned by pointer
+    std::deque<BOARD_ITEM*>     m_drawings;    // Drawings in the footprint, owned by pointer
+    std::deque<PAD*>            m_pads;        // Pads, owned by pointer
+    std::vector<ZONE*>          m_zones;       // Rule area zones, owned by pointer
+    std::deque<PCB_GROUP*>      m_groups;      // Groups, owned by pointer
+    std::deque<PCB_CONSTRAINT*> m_constraints; // Geometric constraints, owned by pointer
+    std::deque<PCB_POINT*>      m_points;      // Points, owned by pointer
 
-    TRANSFORM_TRS               m_transform;
-    bool                        m_flipped = false;
-    LIB_ID                      m_fpid;
-    int                         m_attributes;        // Flag bits (see FOOTPRINT_ATTR_T)
-    int                         m_fpStatus = 0;      // For autoplace: flags (PLACED, TO_PLACE)
-    int                         m_fileFormatVersionAtLoad;
+    TRANSFORM_TRS m_transform;
+    bool          m_flipped = false;
+    LIB_ID        m_fpid;
+    int           m_attributes;   // Flag bits (see FOOTPRINT_ATTR_T)
+    int           m_fpStatus = 0; // For autoplace: flags (PLACED, TO_PLACE)
+    int           m_fileFormatVersionAtLoad;
 
     /// Variant data for this footprint, keyed by variant name
     CASE_INSENSITIVE_MAP<FOOTPRINT_VARIANT> m_variants;
@@ -1418,49 +1364,49 @@ private:
 
     // A list of pad groups, each of which is allowed to short nets within their group.
     // A pad group is a comma-separated list of pad numbers.
-    std::vector<wxString>    m_netTiePadGroups;
+    std::vector<wxString> m_netTiePadGroups;
 
     // A list of 1:N footprint item to allowed net numbers
     std::map<const BOARD_ITEM*, std::set<int>> m_netTieCache;
 
     /// A list of jumper pad groups, each of which is a set of pad numbers that should be jumpered
     /// together (treated as internally connected for the purposes of connectivity)
-    JUMPER_GROUP_SET         m_jumperPadGroups;
+    JUMPER_GROUP_SET m_jumperPadGroups;
 
     /// Flag that this footprint should automatically treat sets of two or more pads with the same
     /// number as jumpered pin groups
-    bool                     m_duplicatePadNumbersAreJumpers;
+    bool m_duplicatePadNumbersAreJumpers;
 
-    bool                     m_allowMissingCourtyard;
-    bool                     m_allowSolderMaskBridges;
+    bool m_allowMissingCourtyard;
+    bool m_allowSolderMaskBridges;
 
     // Optional overrides
-    ZONE_CONNECTION          m_zoneConnection;
-    std::optional<int>       m_clearance;
-    std::optional<int>       m_solderMaskMargin;       // Solder mask margin
-    std::optional<int>       m_solderPasteMargin;      // Solder paste margin absolute value
-    std::optional<double>    m_solderPasteMarginRatio; // Solder mask margin ratio of pad size
-                                                       // The final margin is the sum of these 2 values
+    ZONE_CONNECTION       m_zoneConnection;
+    std::optional<int>    m_clearance;
+    std::optional<int>    m_solderMaskMargin;       // Solder mask margin
+    std::optional<int>    m_solderPasteMargin;      // Solder paste margin absolute value
+    std::optional<double> m_solderPasteMarginRatio; // Solder mask margin ratio of pad size
+                                                    // The final margin is the sum of these 2 values
 
-    LSET                     m_stackupLayers;          // Layers in the stackup
-    FOOTPRINT_STACKUP        m_stackupMode;            // Stackup mode for this footprint
-    LSET                     m_privateLayers;          // Layers visible only in the footprint editor
+    LSET              m_stackupLayers; // Layers in the stackup
+    FOOTPRINT_STACKUP m_stackupMode;   // Stackup mode for this footprint
+    LSET              m_privateLayers; // Layers visible only in the footprint editor
 
-    wxString                 m_libDescription;         // File name and path for documentation file.
-    wxString                 m_keywords;               // Search keywords to find footprint in library.
-    KIID_PATH                m_path;                   // Path to associated symbol ([sheetUUID, .., symbolUUID]).
-    wxString                 m_sheetname;              // Name of the sheet containing the symbol for this footprint
-    wxString                 m_sheetfile;              // File of the sheet containing the symbol for this footprint
-    wxString                 m_filters;                // Footprint filters from symbol
+    wxString                 m_libDescription; // File name and path for documentation file.
+    wxString                 m_keywords;       // Search keywords to find footprint in library.
+    KIID_PATH                m_path;           // Path to associated symbol ([sheetUUID, .., symbolUUID]).
+    wxString                 m_sheetname;      // Name of the sheet containing the symbol for this footprint
+    wxString                 m_sheetfile;      // File of the sheet containing the symbol for this footprint
+    wxString                 m_filters;        // Footprint filters from symbol
     timestamp_t              m_lastEditTime;
-    int                      m_arflag;                 // Use to trace ratsnest and auto routing.
-    KIID                     m_link;                   // Temporary logical link used during editing
-    std::deque<PCB_3D_BODY*> m_bodies;                 // 3D bodies (extruded or model), owned by pointer
-    std::vector<FP_3DMODEL>  m_3D_Drawings;            // 3D models.
+    int                      m_arflag;      // Use to trace ratsnest and auto routing.
+    KIID                     m_link;        // Temporary logical link used during editing
+    std::deque<PCB_3D_BODY*> m_bodies;      // 3D bodies (extruded or model), owned by pointer
+    std::vector<FP_3DMODEL>  m_3D_Drawings; // 3D models.
     int                      m_height = 0;
 
-    wxArrayString*           m_initial_comments;       // s-expression comments in the footprint,
-                                                       //   lazily allocated only if needed for speed
+    wxArrayString* m_initial_comments; // s-expression comments in the footprint,
+                                       //   lazily allocated only if needed for speed
 
     mutable std::unique_ptr<FOOTPRINT_COURTYARD_CACHE_DATA> m_courtyard_cache;
     mutable std::mutex                                      m_courtyard_cache_mutex;
@@ -1469,9 +1415,9 @@ private:
     std::unique_ptr<COMPONENT_CLASS_CACHE_PROXY> m_componentClassCacheProxy;
 
     // Optional unit mapping information for multi-unit symbols
-    std::vector<FP_UNIT_INFO>                    m_unitInfo;
+    std::vector<FP_UNIT_INFO> m_unitInfo;
 
-    std::vector<SEARCH_TERM>                     m_searchTerms;
+    std::vector<SEARCH_TERM> m_searchTerms;
 };
 
-#endif     // FOOTPRINT_H
+#endif // FOOTPRINT_H

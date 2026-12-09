@@ -46,8 +46,7 @@ class FIELDS_TABLE_GRID_TRICKS : public GRID_TRICKS
 public:
     static constexpr int FIRST_CLIENT_ID = GRIDTRICKS_FIRST_CLIENT_ID + 2;
 
-    FIELDS_TABLE_GRID_TRICKS( DIALOG_FIELDS_TABLE* aDialog, WX_GRID* aGrid,
-                              FIELDS_TABLE_DATA_MODEL_BASE* aDataModel );
+    FIELDS_TABLE_GRID_TRICKS( DIALOG_FIELDS_TABLE* aDialog, WX_GRID* aGrid, FIELDS_TABLE_DATA_MODEL_BASE* aDataModel );
 
 protected:
     void showPopupMenu( wxMenu& aMenu, wxGridEvent& aEvent ) override;
@@ -113,7 +112,7 @@ protected:
     std::set<KIID_PATH> SaveGridSelection();
 
     /// Restore a selection previously returned by SaveGridSelection().
-    void                RestoreGridSelection( const std::set<KIID_PATH>& aItemKeys );
+    void RestoreGridSelection( const std::set<KIID_PATH>& aItemKeys );
 
     void AddField( const wxString& aFieldName, const wxString& aLabelValue, bool aShow, bool aGroupBy,
                    bool aAddedByUser = false );
@@ -149,12 +148,12 @@ protected:
     // Set bitmap and tooltip according to left panel visibility
     void setSideBarButtonLook( bool aIsLeftPanelCollapsed );
 
-    void OnTableValueChanged( wxGridEvent& event ) override;
-    void OnTableColSize( wxGridSizeEvent& event ) override;
-    void OnTableLabelClick( wxGridEvent& event ) override;
+    void         OnTableValueChanged( wxGridEvent& event ) override;
+    void         OnTableColSize( wxGridSizeEvent& event ) override;
+    void         OnTableLabelClick( wxGridEvent& event ) override;
     virtual void OnTableSelectionChanged( const std::set<int>& aRows ) = 0;
-    void OnSizeViewControlsGrid( wxSizeEvent& event ) override;
-    void OnViewControlsCellChanged( wxGridEvent& aEvent ) override;
+    void         OnSizeViewControlsGrid( wxSizeEvent& event ) override;
+    void         OnViewControlsCellChanged( wxGridEvent& aEvent ) override;
 
     void OnAddField( wxCommandEvent& aEvent ) override;
     void OnRemoveField( wxCommandEvent& aEvent ) override;
@@ -180,17 +179,17 @@ protected:
 
     wxString getSelectedVariant() const;
 
-    void syncBomPresetSelection();
-    void rebuildBomPresetsWidget();
-    int  presetDashDashDashIndex( int aPresetCount ) const;
-    int  presetSavePresetIndex( int aPresetCount ) const;
-    int  presetDeletePresetIndex( int aPresetCount ) const;
-    void updateBomPresetSelection( const wxString& aName );
-    void onBomPresetChanged( wxCommandEvent& aEvent );
-    void loadDefaultBomPresets();
+    void                            syncBomPresetSelection();
+    void                            rebuildBomPresetsWidget();
+    int                             presetDashDashDashIndex( int aPresetCount ) const;
+    int                             presetSavePresetIndex( int aPresetCount ) const;
+    int                             presetDeletePresetIndex( int aPresetCount ) const;
+    void                            updateBomPresetSelection( const wxString& aName );
+    void                            onBomPresetChanged( wxCommandEvent& aEvent );
+    void                            loadDefaultBomPresets();
     virtual std::vector<BOM_PRESET> getBuiltInBomPresets() const;
-    void       doApplyBomPreset( const BOM_PRESET& aPreset );
-    BOM_PRESET getDataModelBomPreset();
+    void                            doApplyBomPreset( const BOM_PRESET& aPreset );
+    BOM_PRESET                      getDataModelBomPreset();
 
     void syncBomFmtPresetSelection();
     void rebuildBomFmtPresetsWidget();
@@ -215,15 +214,15 @@ protected:
     // Index in the fields list control for each MANDATORY_FIELD type
     std::map<FIELD_T, int> m_mandatoryFieldListIndexes;
 
-    std::map<wxString, BOM_PRESET>     m_bomPresets;
-    BOM_PRESET*                        m_currentBomPreset = nullptr;
-    BOM_PRESET*                        m_lastSelectedBomPreset = nullptr;
-    wxArrayString                      m_bomPresetMRU;
+    std::map<wxString, BOM_PRESET> m_bomPresets;
+    BOM_PRESET*                    m_currentBomPreset = nullptr;
+    BOM_PRESET*                    m_lastSelectedBomPreset = nullptr;
+    wxArrayString                  m_bomPresetMRU;
 
     std::map<wxString, BOM_FMT_PRESET> m_bomFmtPresets;
     BOM_FMT_PRESET*                    m_currentBomFmtPreset = nullptr;
     BOM_FMT_PRESET*                    m_lastSelectedBomFmtPreset = nullptr;
     wxArrayString                      m_bomFmtPresetMRU;
 
-    FIELDS_TABLE_BOM_SETTINGS          m_loadedSettings;   // As rememberLoadedPresets() found them
+    FIELDS_TABLE_BOM_SETTINGS m_loadedSettings; // As rememberLoadedPresets() found them
 };

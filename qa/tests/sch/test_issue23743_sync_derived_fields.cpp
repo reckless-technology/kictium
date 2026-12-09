@@ -44,7 +44,7 @@ BOOST_AUTO_TEST_SUITE( SyncDerivedFields )
 BOOST_AUTO_TEST_CASE( PullsValueAndNewFieldFromParent )
 {
     std::unique_ptr<LIB_SYMBOL> parent = std::make_unique<LIB_SYMBOL>( "parent" );
-    std::unique_ptr<LIB_SYMBOL> child  = std::make_unique<LIB_SYMBOL>( "child", parent.get() );
+    std::unique_ptr<LIB_SYMBOL> child = std::make_unique<LIB_SYMBOL>( "child", parent.get() );
 
     BOOST_REQUIRE( child->IsDerived() );
 
@@ -157,7 +157,7 @@ BOOST_AUTO_TEST_CASE( EmptySelectionUpdatesNothing )
 BOOST_AUTO_TEST_CASE( RemoveExtraFieldsOptional )
 {
     std::unique_ptr<LIB_SYMBOL> parent = std::make_unique<LIB_SYMBOL>( "parent" );
-    std::unique_ptr<LIB_SYMBOL> child  = std::make_unique<LIB_SYMBOL>( "child", parent.get() );
+    std::unique_ptr<LIB_SYMBOL> child = std::make_unique<LIB_SYMBOL>( "child", parent.get() );
 
     SCH_FIELD* extra = new SCH_FIELD( child.get(), FIELD_T::USER, "ChildOnly" );
     extra->SetText( "keep-me" );
@@ -233,7 +233,7 @@ BOOST_AUTO_TEST_CASE( RootSymbolUnchanged )
 BOOST_AUTO_TEST_CASE( CanUpdateFieldsGate )
 {
     std::unique_ptr<LIB_SYMBOL> parent = std::make_unique<LIB_SYMBOL>( "parent" );
-    std::unique_ptr<LIB_SYMBOL> child  = std::make_unique<LIB_SYMBOL>( "child", parent.get() );
+    std::unique_ptr<LIB_SYMBOL> child = std::make_unique<LIB_SYMBOL>( "child", parent.get() );
 
     BOOST_CHECK( !parent->CanUpdateFieldsFromParent() );
     BOOST_CHECK( child->CanUpdateFieldsFromParent() );

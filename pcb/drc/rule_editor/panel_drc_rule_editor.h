@@ -38,8 +38,7 @@ class SCINTILLA_TRICKS;
 class HTML_MESSAGE_BOX;
 class DRC_RE_CONDITION_GROUP_PANEL;
 
-class PANEL_DRC_RULE_EDITOR : public PANEL_DRC_RULE_EDITOR_BASE,
-                              public DRC_RULE_EDITOR_CONTENT_PANEL_BASE
+class PANEL_DRC_RULE_EDITOR : public PANEL_DRC_RULE_EDITOR_BASE, public DRC_RULE_EDITOR_CONTENT_PANEL_BASE
 {
 public:
     PANEL_DRC_RULE_EDITOR( wxWindow* aParent, BOARD* aBoard, DRC_RULE_EDITOR_CONSTRAINT_NAME aConstraintType,
@@ -129,8 +128,8 @@ public:
     void Save( wxCommandEvent& aEvent );
 
 private:
-    DRC_RULE_EDITOR_CONTENT_PANEL_BASE* getConstraintPanel( wxWindow* aParent,
-        const DRC_RULE_EDITOR_CONSTRAINT_NAME& aConstraintType );
+    DRC_RULE_EDITOR_CONTENT_PANEL_BASE* getConstraintPanel( wxWindow*                              aParent,
+                                                            const DRC_RULE_EDITOR_CONSTRAINT_NAME& aConstraintType );
 
     wxString buildLayerClause() const;
 
@@ -190,26 +189,25 @@ private:
     void onShowMatchesButtonClicked( wxCommandEvent& aEvent );
 
 private:
-    void populateLayerSelector( DRC_LAYER_CATEGORY aCategory );
+    void                      populateLayerSelector( DRC_LAYER_CATEGORY aCategory );
     std::vector<PCB_LAYER_ID> getSelectedLayers();
     wxString                  getSelectedLayerSource() const;
-    void setSelectedLayers( const std::vector<PCB_LAYER_ID>& aLayers,
-                            const wxString& aLayerSource = wxEmptyString );
+    void setSelectedLayers( const std::vector<PCB_LAYER_ID>& aLayers, const wxString& aLayerSource = wxEmptyString );
 
-    wxButton*         m_btnShowMatches;
-    wxStaticText*     m_matchReport;
-    std::vector<int>  m_validLayers;
-    LSEQ              m_layerList;
-    BOARD*            m_board;
+    wxButton*                 m_btnShowMatches;
+    wxStaticText*             m_matchReport;
+    std::vector<int>          m_validLayers;
+    LSEQ                      m_layerList;
+    BOARD*                    m_board;
     bool                      m_isHosted = false;
     std::function<wxString()> m_hostedCondition;
-    bool              m_validationSucceeded;
-    bool              m_modified;
-    wxString          m_validationMessage;
+    bool                      m_validationSucceeded;
+    bool                      m_modified;
+    wxString                  m_validationMessage;
 
     std::unique_ptr<SCINTILLA_TRICKS>            m_scintillaTricks;
     wxChoice*                                    m_layerListChoiceCtrl;
-    std::vector<int>                             m_layerIDs;   // PCB_LAYER_ID or DRC_LAYER_SELECTOR_ID
+    std::vector<int>                             m_layerIDs; // PCB_LAYER_ID or DRC_LAYER_SELECTOR_ID
     DRC_LAYER_CATEGORY                           m_layerCategory;
     DRC_RULE_EDITOR_CONSTRAINT_NAME              m_constraintType;
     DRC_RULE_EDITOR_CONTENT_PANEL_BASE*          m_constraintPanel;
@@ -218,7 +216,7 @@ private:
 
     std::function<void( int aNodeId )>                            m_callBackSave;
     std::function<bool( int aNodeId, const wxString& aRuleName )> m_callBackRuleNameValidation;
-    std::function<int( int aNodeId )> m_callBackShowMatches;
+    std::function<int( int aNodeId )>                             m_callBackShowMatches;
     std::function<void()>                                         m_callBackFieldChanged;
 
     HTML_MESSAGE_BOX* m_helpWindow;

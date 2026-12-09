@@ -54,10 +54,7 @@ public:
     }
 
     /// Mark a table row as successfully loaded so GetLibraryNames() reports it.
-    void SeedLoaded( const wxString& aNickname )
-    {
-        m_libraries[aNickname].status.load_status = LOAD_STATUS::LOADED;
-    }
+    void SeedLoaded( const wxString& aNickname ) { m_libraries[aNickname].status.load_status = LOAD_STATUS::LOADED; }
 };
 
 
@@ -69,8 +66,8 @@ public:
     {
         std::error_code ec;
         m_dir = std::filesystem::temp_directory_path( ec )
-                / std::filesystem::path( wxString::Format( wxS( "kicad_qa_symlibtbl_%p" ), (void*) this )
-                                                 .ToStdString() );
+                / std::filesystem::path(
+                        wxString::Format( wxS( "kicad_qa_symlibtbl_%p" ), (void*) this ).ToStdString() );
         std::filesystem::create_directories( m_dir, ec );
 
         wxTextFile file( wxString( ( m_dir / "sym-lib-table" ).string() ) );
@@ -80,9 +77,9 @@ public:
 
         for( const wxString& nickname : aNicknamesInTableOrder )
         {
-            file.AddLine( wxString::Format(
-                    wxS( "  (lib (name \"%s\")(type \"KiCad\")(uri \"${KIPRJMOD}/%s.kicad_sym\")(options \"\")(descr \"\"))" ),
-                    nickname, nickname ) );
+            file.AddLine( wxString::Format( wxS( "  (lib (name \"%s\")(type \"KiCad\")(uri "
+                                                 "\"${KIPRJMOD}/%s.kicad_sym\")(options \"\")(descr \"\"))" ),
+                                            nickname, nickname ) );
         }
 
         file.AddLine( wxS( ")" ) );
@@ -140,8 +137,8 @@ BOOST_AUTO_TEST_CASE( IsSymbolLibWritableHandlesFailedLoad )
  */
 BOOST_AUTO_TEST_CASE( GetLibraryNamesSortedRegardlessOfTableOrder )
 {
-    const std::vector<wxString> tableOrder = { wxS( "Zebra" ), wxS( "amplifier" ), wxS( "Device" ),
-                                               wxS( "Board_2" ), wxS( "Board_10" ) };
+    const std::vector<wxString> tableOrder = { wxS( "Zebra" ), wxS( "amplifier" ), wxS( "Device" ), wxS( "Board_2" ),
+                                               wxS( "Board_10" ) };
 
     SCOPED_SYM_LIB_TABLE tableFile( tableOrder );
 
@@ -155,8 +152,8 @@ BOOST_AUTO_TEST_CASE( GetLibraryNamesSortedRegardlessOfTableOrder )
 
     const std::vector<wxString> names = adapter.GetLibraryNames();
 
-    const std::vector<wxString> expected = { wxS( "amplifier" ), wxS( "Board_2" ), wxS( "Board_10" ),
-                                             wxS( "Device" ), wxS( "Zebra" ) };
+    const std::vector<wxString> expected = { wxS( "amplifier" ), wxS( "Board_2" ), wxS( "Board_10" ), wxS( "Device" ),
+                                             wxS( "Zebra" ) };
 
     BOOST_CHECK_EQUAL_COLLECTIONS( names.begin(), names.end(), expected.begin(), expected.end() );
 }

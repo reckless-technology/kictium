@@ -56,11 +56,11 @@ BBOX_2D::~BBOX_2D()
 
 void BBOX_2D::Set( const SFVEC2F& aPbMin, const SFVEC2F& aPbMax )
 {
-    m_min.x =  fminf( aPbMin.x, aPbMax.x );
-    m_min.y =  fminf( aPbMin.y, aPbMax.y );
+    m_min.x = fminf( aPbMin.x, aPbMax.x );
+    m_min.y = fminf( aPbMin.y, aPbMax.y );
 
-    m_max.x =  fmaxf( aPbMin.x, aPbMax.x );
-    m_max.y =  fmaxf( aPbMin.y, aPbMax.y );
+    m_max.x = fmaxf( aPbMin.x, aPbMax.x );
+    m_max.y = fmaxf( aPbMin.y, aPbMax.y );
 }
 
 
@@ -74,27 +74,26 @@ void BBOX_2D::Set( const BBOX_2D& aBBox )
 
 bool BBOX_2D::IsInitialized() const
 {
-    return !( ( FLT_MAX == m_min.x ) || ( FLT_MAX == m_min.y ) || ( -FLT_MAX == m_max.x )
-            || ( -FLT_MAX == m_max.y ) );
+    return !( ( FLT_MAX == m_min.x ) || ( FLT_MAX == m_min.y ) || ( -FLT_MAX == m_max.x ) || ( -FLT_MAX == m_max.y ) );
 }
 
 
 void BBOX_2D::Reset()
 {
     m_min = SFVEC2F( FLT_MAX, FLT_MAX );
-    m_max = SFVEC2F( -FLT_MAX,-FLT_MAX );
+    m_max = SFVEC2F( -FLT_MAX, -FLT_MAX );
 }
 
 
 void BBOX_2D::Union( const SFVEC2F& aPoint )
 {
     // get the minimum value between the added point and the existent bounding box
-    m_min.x =  fminf( m_min.x, aPoint.x );
-    m_min.y =  fminf( m_min.y, aPoint.y );
+    m_min.x = fminf( m_min.x, aPoint.x );
+    m_min.y = fminf( m_min.y, aPoint.y );
 
     // get the maximum value between the added point and the existent bounding box
-    m_max.x =  fmaxf( m_max.x, aPoint.x );
-    m_max.y =  fmaxf( m_max.y, aPoint.y );
+    m_max.x = fmaxf( m_max.x, aPoint.x );
+    m_max.y = fmaxf( m_max.y, aPoint.y );
 }
 
 
@@ -102,13 +101,13 @@ void BBOX_2D::Union( const BBOX_2D& aBBox )
 {
     // get the minimum value between the added bounding box and
     // the existent bounding box
-    m_min.x =  fminf( m_min.x, aBBox.m_min.x );
-    m_min.y =  fminf( m_min.y, aBBox.m_min.y );
+    m_min.x = fminf( m_min.x, aBBox.m_min.x );
+    m_min.y = fminf( m_min.y, aBBox.m_min.y );
 
     // get the maximum value between the added bounding box and
     // the existent bounding box
-    m_max.x =  fmaxf( m_max.x, aBBox.m_max.x );
-    m_max.y =  fmaxf( m_max.y, aBBox.m_max.y );
+    m_max.x = fmaxf( m_max.x, aBBox.m_max.x );
+    m_max.y = fmaxf( m_max.y, aBBox.m_max.y );
 }
 
 
@@ -126,10 +125,11 @@ SFVEC2F BBOX_2D::GetExtent() const
 
 unsigned int BBOX_2D::MaxDimension() const
 {
-    unsigned int result = 0;
+    unsigned int  result = 0;
     const SFVEC2F extent = GetExtent();
 
-    if( extent.y > extent.x ) result = 1;
+    if( extent.y > extent.x )
+        result = 1;
 
     return result;
 }
@@ -220,8 +220,7 @@ bool BBOX_2D::Inside( const SFVEC2F& aPoint ) const
 {
     wxASSERT( IsInitialized() );
 
-    return ( ( aPoint.x >= m_min.x ) && ( aPoint.x <= m_max.x ) &&
-             ( aPoint.y >= m_min.y ) && ( aPoint.y <= m_max.y ) );
+    return ( ( aPoint.x >= m_min.x ) && ( aPoint.x <= m_max.x ) && ( aPoint.y >= m_min.y ) && ( aPoint.y <= m_max.y ) );
 }
 
 
@@ -230,8 +229,7 @@ bool BBOX_2D::Inside( const BBOX_2D& aBBox ) const
     wxASSERT( IsInitialized() );
     wxASSERT( aBBox.IsInitialized() );
 
-    return Inside( aBBox.Min() ) &&
-           Inside( aBBox.Max() );
+    return Inside( aBBox.Min() ) && Inside( aBBox.Max() );
 }
 
 
@@ -282,9 +280,9 @@ bool BBOX_2D::Intersect( const RAYSEG2D& aRaySeg ) const
     tmin = glm::max( tmin, glm::min( ty1, ty2 ) );
     tmax = glm::min( tmax, glm::max( ty1, ty2 ) );
 
-    if( (tmax >= 0.0f) && (tmax >= tmin) )
+    if( ( tmax >= 0.0f ) && ( tmax >= tmin ) )
     {
-        const float t = (tmin > 0.0f)?tmin:tmax;
+        const float t = ( tmin > 0.0f ) ? tmin : tmax;
 
         return ( t < aRaySeg.m_Length );
     }

@@ -23,25 +23,22 @@
 #include <i18n_utility.h>
 #include <wildcards_and_files_ext.h>
 
-NLOHMANN_JSON_SERIALIZE_ENUM( JOB_EXPORT_PCB_POS::FORMAT,
-                              {
-                                      { JOB_EXPORT_PCB_POS::FORMAT::ASCII, "ascii" },
-                                      { JOB_EXPORT_PCB_POS::FORMAT::CSV, "csv" },
-                                      { JOB_EXPORT_PCB_POS::FORMAT::GERBER, "gerber" },
-                              } )
+NLOHMANN_JSON_SERIALIZE_ENUM( JOB_EXPORT_PCB_POS::FORMAT, {
+                                                                  { JOB_EXPORT_PCB_POS::FORMAT::ASCII, "ascii" },
+                                                                  { JOB_EXPORT_PCB_POS::FORMAT::CSV, "csv" },
+                                                                  { JOB_EXPORT_PCB_POS::FORMAT::GERBER, "gerber" },
+                                                          } )
 
-NLOHMANN_JSON_SERIALIZE_ENUM( JOB_EXPORT_PCB_POS::SIDE,
-                              {
-                                      { JOB_EXPORT_PCB_POS::SIDE::FRONT, "front" },
-                                      { JOB_EXPORT_PCB_POS::SIDE::BACK, "back" },
-                                      { JOB_EXPORT_PCB_POS::SIDE::BOTH, "both" },
-                              } )
+NLOHMANN_JSON_SERIALIZE_ENUM( JOB_EXPORT_PCB_POS::SIDE, {
+                                                                { JOB_EXPORT_PCB_POS::SIDE::FRONT, "front" },
+                                                                { JOB_EXPORT_PCB_POS::SIDE::BACK, "back" },
+                                                                { JOB_EXPORT_PCB_POS::SIDE::BOTH, "both" },
+                                                        } )
 
-NLOHMANN_JSON_SERIALIZE_ENUM( JOB_EXPORT_PCB_POS::UNITS,
-                              {
-                                      { JOB_EXPORT_PCB_POS::UNITS::INCH, "in" },
-                                      { JOB_EXPORT_PCB_POS::UNITS::MM, "mm" },
-                              } )
+NLOHMANN_JSON_SERIALIZE_ENUM( JOB_EXPORT_PCB_POS::UNITS, {
+                                                                 { JOB_EXPORT_PCB_POS::UNITS::INCH, "in" },
+                                                                 { JOB_EXPORT_PCB_POS::UNITS::MM, "mm" },
+                                                         } )
 
 JOB_EXPORT_PCB_POS::JOB_EXPORT_PCB_POS() :
         JOB( "pos", false ),
@@ -59,37 +56,23 @@ JOB_EXPORT_PCB_POS::JOB_EXPORT_PCB_POS() :
         m_format( FORMAT::ASCII ),
         m_gerberBoardEdge( true )
 {
-    m_params.emplace_back( new JOB_PARAM<bool>( "use_drill_place_file_origin",
-                                                &m_useDrillPlaceFileOrigin,
+    m_params.emplace_back( new JOB_PARAM<bool>( "use_drill_place_file_origin", &m_useDrillPlaceFileOrigin,
                                                 m_useDrillPlaceFileOrigin ) );
 
-    m_params.emplace_back( new JOB_PARAM<bool>( "smd_only",
-                                                &m_smdOnly,
-                                                m_smdOnly ) );
+    m_params.emplace_back( new JOB_PARAM<bool>( "smd_only", &m_smdOnly, m_smdOnly ) );
 
-    m_params.emplace_back( new JOB_PARAM<bool>( "exclude_footprints_with_th",
-                                                &m_excludeFootprintsWithTh,
+    m_params.emplace_back( new JOB_PARAM<bool>( "exclude_footprints_with_th", &m_excludeFootprintsWithTh,
                                                 m_excludeFootprintsWithTh ) );
 
-    m_params.emplace_back( new JOB_PARAM<bool>( "exclude_dnp",
-                                                &m_excludeDNP,
-                                                m_excludeDNP ) );
+    m_params.emplace_back( new JOB_PARAM<bool>( "exclude_dnp", &m_excludeDNP, m_excludeDNP ) );
 
-    m_params.emplace_back( new JOB_PARAM<bool>( "exclude_bom",
-                                                &m_excludeBOM,
-                                                m_excludeBOM ) );
+    m_params.emplace_back( new JOB_PARAM<bool>( "exclude_bom", &m_excludeBOM, m_excludeBOM ) );
 
-    m_params.emplace_back( new JOB_PARAM<bool>( "negate_bottom_x",
-                                                &m_negateBottomX,
-                                                m_negateBottomX ) );
+    m_params.emplace_back( new JOB_PARAM<bool>( "negate_bottom_x", &m_negateBottomX, m_negateBottomX ) );
 
-    m_params.emplace_back( new JOB_PARAM<bool>( "single_file",
-                                                &m_singleFile,
-                                                m_singleFile ) );
+    m_params.emplace_back( new JOB_PARAM<bool>( "single_file", &m_singleFile, m_singleFile ) );
 
-    m_params.emplace_back( new JOB_PARAM<bool>( "gerber_board_edge",
-                                                &m_gerberBoardEdge,
-                                                m_gerberBoardEdge ) );
+    m_params.emplace_back( new JOB_PARAM<bool>( "gerber_board_edge", &m_gerberBoardEdge, m_gerberBoardEdge ) );
 
     m_params.emplace_back( new JOB_PARAM<SIDE>( "side", &m_side, m_side ) );
     m_params.emplace_back( new JOB_PARAM<UNITS>( "units", &m_units, m_units ) );
@@ -108,7 +91,7 @@ bool JOB_EXPORT_PCB_POS::FormatSupportsFilter( FORMAT aFormat, FILTER aFilter )
     switch( aFilter )
     {
     case FILTER::SMD_ONLY:
-    case FILTER::EXCLUDE_TH:  return false;
+    case FILTER::EXCLUDE_TH: return false;
     case FILTER::EXCLUDE_DNP:
     case FILTER::EXCLUDE_BOM: return true;
     }

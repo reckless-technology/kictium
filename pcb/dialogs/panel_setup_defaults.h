@@ -34,7 +34,7 @@ class PANEL_SETUP_DEFAULTS : public PANEL_SETUP_DEFAULTS_BASE
 {
 public:
     PANEL_SETUP_DEFAULTS( wxWindow* aParentWindow, PCB_EDIT_FRAME* aFrame );
-    ~PANEL_SETUP_DEFAULTS( ) override = default;
+    ~PANEL_SETUP_DEFAULTS() override = default;
 
     bool TransferDataToWindow() override;
     bool TransferDataFromWindow() override;
@@ -42,8 +42,8 @@ public:
     void ImportSettingsFrom( BOARD* aBoard );
 
 private:
-    PCB_EDIT_FRAME*                m_Frame;
-    BOARD_DESIGN_SETTINGS*         m_BrdSettings;
+    PCB_EDIT_FRAME*        m_Frame;
+    BOARD_DESIGN_SETTINGS* m_BrdSettings;
 
     PANEL_SETUP_TEXT_AND_GRAPHICS* m_textAndGraphicsPanel;
     PANEL_SETUP_DIMENSIONS*        m_dimensionsPanel;

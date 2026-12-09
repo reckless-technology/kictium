@@ -40,15 +40,15 @@ public:
 class PANEL_CABLE_SIZE : public PANEL_CABLE_SIZE_BASE
 {
 public:
-    PANEL_CABLE_SIZE( wxWindow* parent, wxWindowID id = wxID_ANY,
-                      const wxPoint& pos = wxDefaultPosition, const wxSize& size = wxDefaultSize,
-                      long style = wxTAB_TRAVERSAL, const wxString& name = wxEmptyString );
+    PANEL_CABLE_SIZE( wxWindow* parent, wxWindowID id = wxID_ANY, const wxPoint& pos = wxDefaultPosition,
+                      const wxSize& size = wxDefaultSize, long style = wxTAB_TRAVERSAL,
+                      const wxString& name = wxEmptyString );
     ~PANEL_CABLE_SIZE();
 
     // Methods from CALCULATOR_PANEL that must be overridden
     void LoadSettings( PCB_CALCULATOR_SETTINGS* aCfg ) override;
     void SaveSettings( PCB_CALCULATOR_SETTINGS* aCfg ) override;
-    void ThemeChanged() override{};
+    void ThemeChanged() override {};
 
     void OnCableSizeChange( wxCommandEvent& aEvent ) override;
     void OnConductorResistivityChange( wxCommandEvent& aEvent ) override;
@@ -67,7 +67,7 @@ public:
     void OnResistanceDcChange( wxCommandEvent& aEvent ) override;
     void OnVDropChange( wxCommandEvent& aEvent ) override;
     void OnPowerChange( wxCommandEvent& aEvent ) override;
-	void onUpdateCurrentDensity( wxScrollEvent& aEvent ) override;
+    void onUpdateCurrentDensity( wxScrollEvent& aEvent ) override;
 
 private:
     void updateAll( double aRadius );
@@ -76,10 +76,7 @@ private:
     void buildCableList();
 
     /// @return the area of the conductor in m2 by ampere, depending on m_amp_by_mm2 setting
-    double m2_by_ampere()
-    {
-        return 1/m_amp_by_mm2/M2_to_MM2;
-    }
+    double m2_by_ampere() { return 1 / m_amp_by_mm2 / M2_to_MM2; }
 
 private:
     std::vector<CABLE_SIZE_ENTRY> m_entries;
@@ -114,7 +111,7 @@ private:
     double m_voltageDrop;
     double m_dissipatedPower;
     double m_ampacity;
-    double m_amp_by_mm2;        // allowed current density in ampere by mm2
+    double m_amp_by_mm2; // allowed current density in ampere by mm2
 };
 
 #endif

@@ -50,8 +50,8 @@ private:
     bool TransferDataFromWindow() override;
 
 private:
-    PCB_EDIT_FRAME*     m_parent;
-    JOB_EXPORT_PCB_ODB* m_job;
+    PCB_EDIT_FRAME*                     m_parent;
+    JOB_EXPORT_PCB_ODB*                 m_job;
     std::vector<ODB_LAYER_OVERRIDE>     m_layerOverrides;
     std::vector<ODB_MATRIX_PREVIEW_ROW> m_previewRows;
     bool                                m_autoVariantSuffix = false;

@@ -127,19 +127,16 @@ struct FP_LEVEL_NET_TIE_FIXTURE
 
         const auto onShort =
                 [&]( const BOARD_ITEM* padA, const BOARD_ITEM* padB, const BOARD_ITEM* copper, const VECTOR2I& pos )
-                {
-                    shorts.emplace_back( SHORT_INFO{ padA, padB, copper, pos } );
-                };
+        {
+            shorts.emplace_back( SHORT_INFO{ padA, padB, copper, pos } );
+        };
 
         FOOTPRINT_UTILS::CheckNetTies( m_footprint, onShort );
 
         return shorts;
     }
 
-    size_t countShortedItems()
-    {
-        return getShortedItems().size();
-    }
+    size_t countShortedItems() { return getShortedItems().size(); }
 
     const PAD& expectPadWithNumber( const wxString& aNumber )
     {

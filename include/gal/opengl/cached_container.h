@@ -46,10 +46,7 @@ public:
     CACHED_CONTAINER( unsigned int aSize = DEFAULT_SIZE );
     virtual ~CACHED_CONTAINER() {}
 
-    bool IsCached() const override
-    {
-        return true;
-    }
+    bool IsCached() const override { return true; }
 
     virtual void SetItem( VERTEX_ITEM* aItem ) override;
 
@@ -95,7 +92,7 @@ public:
 
 protected:
     /// Maps size of free memory chunks to their offsets
-    typedef std::pair<unsigned int, unsigned int> CHUNK;
+    typedef std::pair<unsigned int, unsigned int>     CHUNK;
     typedef std::multimap<unsigned int, unsigned int> FREE_CHUNK_MAP;
 
     /**
@@ -138,20 +135,14 @@ protected:
      *
      * @param aChunk is the chunk.
      */
-    int getChunkSize( const CHUNK& aChunk ) const
-    {
-        return aChunk.first;
-    }
+    int getChunkSize( const CHUNK& aChunk ) const { return aChunk.first; }
 
     /**
      * Return the offset of a chunk.
      *
      * @param aChunk is the chunk.
      */
-    unsigned int getChunkOffset( const CHUNK& aChunk ) const
-    {
-        return aChunk.second;
-    }
+    unsigned int getChunkOffset( const CHUNK& aChunk ) const { return aChunk.second; }
 
     /**
      * Add a chunk marked as a free space.
@@ -159,16 +150,16 @@ protected:
     void addFreeChunk( unsigned int aOffset, unsigned int aSize );
 
 protected:
-    FREE_CHUNK_MAP         m_freeChunks;    ///< Store size & offset of free chunks.
-    std::set<VERTEX_ITEM*> m_items;         ///< Stored VERTEX_ITEMs
-    VERTEX_ITEM*           m_item;          ///< Currently modified item
+    FREE_CHUNK_MAP         m_freeChunks; ///< Store size & offset of free chunks.
+    std::set<VERTEX_ITEM*> m_items;      ///< Stored VERTEX_ITEMs
+    VERTEX_ITEM*           m_item;       ///< Currently modified item
 
     /// Properties of currently modified chunk & item
-    unsigned int           m_chunkSize;
-    unsigned int           m_chunkOffset;
+    unsigned int m_chunkSize;
+    unsigned int m_chunkOffset;
 
     /// Maximal vertex index number stored in the container
-    unsigned int           m_maxIndex;
+    unsigned int m_maxIndex;
 
 private:
     /// Debug & test functions

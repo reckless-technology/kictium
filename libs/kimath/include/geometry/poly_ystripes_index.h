@@ -155,10 +155,8 @@ public:
         for( size_t i = 0; i < m_edges.size(); i++ )
         {
             const EDGE& e = m_edges[i];
-            int64_t     eYMin = std::min( static_cast<int64_t>( e.p1.y ),
-                                          static_cast<int64_t>( e.p2.y ) );
-            int64_t     eYMax = std::max( static_cast<int64_t>( e.p1.y ),
-                                          static_cast<int64_t>( e.p2.y ) );
+            int64_t     eYMin = std::min( static_cast<int64_t>( e.p1.y ), static_cast<int64_t>( e.p2.y ) );
+            int64_t     eYMax = std::max( static_cast<int64_t>( e.p1.y ), static_cast<int64_t>( e.p2.y ) );
 
             int sMin = yToStripe( eYMin );
             int sMax = yToStripe( eYMax );
@@ -190,8 +188,8 @@ public:
 
         if( stripe >= 0 && stripe < m_stripeCount )
         {
-            int  crossingsStack[8] = {};
-            int* crossings = crossingsStack;
+            int              crossingsStack[8] = {};
+            int*             crossings = crossingsStack;
             std::vector<int> crossingsHeap;
 
             if( m_outlineCount > 8 )
@@ -210,7 +208,7 @@ public:
                     continue;
 
                 const VECTOR2I diff = p2 - p1;
-                const int d = rescale( diff.x, ( aPt.y - p1.y ), diff.y );
+                const int      d = rescale( diff.x, ( aPt.y - p1.y ), diff.y );
 
                 if( aPt.x - p1.x < d )
                     crossings[seg.outlineIdx]++;
@@ -225,8 +223,8 @@ public:
 
         if( aAccuracy > 1 )
         {
-            int sMin = yToStripe( static_cast<int64_t>( aPt.y ) - aAccuracy );
-            int sMax = yToStripe( static_cast<int64_t>( aPt.y ) + aAccuracy );
+            int         sMin = yToStripe( static_cast<int64_t>( aPt.y ) - aAccuracy );
+            int         sMax = yToStripe( static_cast<int64_t>( aPt.y ) + aAccuracy );
             SEG::ecoord accuracySq = SEG::Square( aAccuracy );
 
             for( int s = sMin; s <= sMax; s++ )

@@ -122,7 +122,8 @@ public:
             m_dlg( aParent ),
             m_viewControlsDataModel( aViewFieldsData ),
             m_dataModel( aDataModel )
-    {}
+    {
+    }
 
 protected:
     bool toggleCell( int aRow, int aCol, bool aPreserveSelection = false ) override
@@ -196,8 +197,7 @@ protected:
             // pick a footprint using the footprint picker.
             wxString fpid = m_grid->GetCellValue( row, col );
 
-            wxString symbolNetlist =
-                    BuildFootprintChooserSymbolNetlist( m_dataModel->GetRowReferences( row ) );
+            wxString symbolNetlist = BuildFootprintChooserSymbolNetlist( m_dataModel->GetRowReferences( row ) );
 
             if( SelectFootprintFromChooser( m_dlg, fpid, symbolNetlist ) )
             {
@@ -210,7 +210,7 @@ protected:
         }
         else if( aEvent.GetId() == MYID_SHOW_DATASHEET )
         {
-            wxString datasheetUri = m_grid->GetCellValue( row, col );
+            wxString                     datasheetUri = m_grid->GetCellValue( row, col );
             GRID_CELL_URL_EDITOR_CONTEXT context = getDatasheetContext( m_dataModel->GetRowReferences( row ) );
 
             GetAssociatedDocument( m_dlg, datasheetUri, &m_dlg->Prj(), PROJECT_SCH::SchSearchS( &m_dlg->Prj() ),
@@ -231,29 +231,27 @@ protected:
             m_dataModel->GetSymbolNames( symbolNames, SYMBOL_NAME_FILTER::ALL );
             m_dataModel->GetSymbolNames( derivedSymbols, SYMBOL_NAME_FILTER::DERIVED_ONLY );
 
-            auto validator =
-                    [&]( const wxString& aNewName ) -> bool
-                    {
-                        if( aNewName.IsEmpty() )
-                        {
-                            wxMessageBox( _( "Symbol must have a name." ) );
-                            return false;
-                        }
+            auto validator = [&]( const wxString& aNewName ) -> bool
+            {
+                if( aNewName.IsEmpty() )
+                {
+                    wxMessageBox( _( "Symbol must have a name." ) );
+                    return false;
+                }
 
-                        return symbolNames.Index( UnescapeString( aNewName ), false ) == wxNOT_FOUND;
-                    };
+                return symbolNames.Index( UnescapeString( aNewName ), false ) == wxNOT_FOUND;
+            };
 
-            const auto styler =
-                    [&]( const wxString& aItem ) -> int
-                    {
-                        for( wxString& candidate : derivedSymbols )
-                        {
-                            if( candidate.CmpNoCase( aItem ) == 0 )
-                                return ITALIC;
-                        }
+            const auto styler = [&]( const wxString& aItem ) -> int
+            {
+                for( wxString& candidate : derivedSymbols )
+                {
+                    if( candidate.CmpNoCase( aItem ) == 0 )
+                        return ITALIC;
+                }
 
-                        return 0;
-                    };
+                return 0;
+            };
 
             DIALOG_NEW_SYMBOL dlg( frame, symbolNames, styler, parentSymbol->GetName(), validator );
 
@@ -341,8 +339,7 @@ DIALOG_LIB_FIELDS_TABLE::DIALOG_LIB_FIELDS_TABLE( SYMBOL_EDIT_FRAME* aParent, SC
     m_grid->SetSelectionMode( wxGrid::wxGridSelectCells );
 
     // add Cut, Copy, and Paste to wxGrid
-    m_grid->PushEventHandler( new LIB_FIELDS_EDITOR_GRID_TRICKS( this, m_grid, m_viewControlsDataModel,
-                                                                 m_dataModel ) );
+    m_grid->PushEventHandler( new LIB_FIELDS_EDITOR_GRID_TRICKS( this, m_grid, m_viewControlsDataModel, m_dataModel ) );
 
     m_splitter_left->Unsplit( m_variantsPanel );
     m_variantsPanel->Hide();
@@ -458,28 +455,27 @@ DIALOG_LIB_FIELDS_TABLE::~DIALOG_LIB_FIELDS_TABLE()
  */
 wxGridCellEditor* DIALOG_LIB_FIELDS_TABLE::createReferenceEditor()
 {
-    auto rowAllowsEmptyReference =
-            [this]()
-            {
-                int row = m_grid->GetGridCursorRow();
+    auto rowAllowsEmptyReference = [this]()
+    {
+        int row = m_grid->GetGridCursorRow();
 
-                if( row < 0 || row >= m_dataModel->GetNumberRows() )
-                    return false;
+        if( row < 0 || row >= m_dataModel->GetNumberRows() )
+            return false;
 
-                std::vector<LIB_SYMBOL*> symbols = m_dataModel->GetRowReferences( row );
+        std::vector<LIB_SYMBOL*> symbols = m_dataModel->GetRowReferences( row );
 
-                if( symbols.empty() )
-                    return false;
+        if( symbols.empty() )
+            return false;
 
-                // Can't have any parent symbols with empty references
-                for( LIB_SYMBOL* symbol : symbols )
-                {
-                    if( symbol->IsRoot() )
-                        return false;
-                }
+        // Can't have any parent symbols with empty references
+        for( LIB_SYMBOL* symbol : symbols )
+        {
+            if( symbol->IsRoot() )
+                return false;
+        }
 
-                return true;
-            };
+        return true;
+    };
 
     GRID_CELL_TEXT_EDITOR* editor = new GRID_CELL_TEXT_EDITOR;
     editor->SetValidator( LIB_SYMBOL_REFERENCE_VALIDATOR( rowAllowsEmptyReference ) );
@@ -489,23 +485,22 @@ wxGridCellEditor* DIALOG_LIB_FIELDS_TABLE::createReferenceEditor()
 
 wxGridCellEditor* DIALOG_LIB_FIELDS_TABLE::createDatasheetEditor()
 {
-    return new GRID_CELL_URL_EDITOR(
-            this, PROJECT_SCH::SchSearchS( &Prj() ),
-            [this]( int aRow )
-            {
-                return getDatasheetContext( m_dataModel->GetRowReferences( aRow ) );
-            } );
+    return new GRID_CELL_URL_EDITOR( this, PROJECT_SCH::SchSearchS( &Prj() ),
+                                     [this]( int aRow )
+                                     {
+                                         return getDatasheetContext( m_dataModel->GetRowReferences( aRow ) );
+                                     } );
 }
 
 
 wxGridCellEditor* DIALOG_LIB_FIELDS_TABLE::createFootprintEditor()
 {
-    return new GRID_CELL_FPID_EDITOR(
-            this,
-            [this]( int aRow )
-            {
-                return BuildFootprintChooserSymbolNetlist( m_dataModel->GetRowReferences( aRow ) );
-            } );
+    return new GRID_CELL_FPID_EDITOR( this,
+                                      [this]( int aRow )
+                                      {
+                                          return BuildFootprintChooserSymbolNetlist(
+                                                  m_dataModel->GetRowReferences( aRow ) );
+                                      } );
 }
 
 
@@ -591,8 +586,7 @@ bool DIALOG_LIB_FIELDS_TABLE::TransferDataFromWindow()
 
                 if( !createdSymbols.empty() )
                 {
-                    wxLogTrace( traceLibFieldTable, "Syncing libraries due to %zu new symbols",
-                                createdSymbols.size() );
+                    wxLogTrace( traceLibFieldTable, "Syncing libraries due to %zu new symbols", createdSymbols.size() );
 
                     std::vector<LIB_SYMBOL*> symbolsToPreserve;
 
@@ -618,8 +612,7 @@ bool DIALOG_LIB_FIELDS_TABLE::TransferDataFromWindow()
                     }
                 }
 
-                wxLogTrace( traceLibFieldTable, "Dialog symbol list size after processing: %zu",
-                            m_symbolsList.size() );
+                wxLogTrace( traceLibFieldTable, "Dialog symbol list size after processing: %zu", m_symbolsList.size() );
             } );
 
     ClearModify();
@@ -639,25 +632,24 @@ bool DIALOG_LIB_FIELDS_TABLE::TransferDataFromWindow()
 
 void DIALOG_LIB_FIELDS_TABLE::LoadFieldNames()
 {
-    auto addMandatoryField =
-            [&]( FIELD_T aFieldId, bool aShow, bool aGroupBy )
-            {
-                m_mandatoryFieldListIndexes[aFieldId] = m_viewControlsDataModel->GetNumberRows();
+    auto addMandatoryField = [&]( FIELD_T aFieldId, bool aShow, bool aGroupBy )
+    {
+        m_mandatoryFieldListIndexes[aFieldId] = m_viewControlsDataModel->GetNumberRows();
 
-                AddField( GetDefaultFieldName( aFieldId, UNTRANSLATED ), GetDefaultFieldName( aFieldId, TRANSLATED ),
-                          aShow, aGroupBy );
-            };
+        AddField( GetDefaultFieldName( aFieldId, UNTRANSLATED ), GetDefaultFieldName( aFieldId, TRANSLATED ), aShow,
+                  aGroupBy );
+    };
 
     AddField( LIB_FIELDS_EDITOR_GRID_DATA_MODEL::SYMBOL_NAME, _( "Symbol Name" ), true, false );
     AddField( LIB_FIELDS_EDITOR_GRID_DATA_MODEL::SYMBOL_PARENT, _( "Parent Symbol" ), false, false );
     AddField( LIB_FIELDS_EDITOR_GRID_DATA_MODEL::SYMBOL_ROOT, _( "Root Symbol" ), false, false );
 
     // Add mandatory fields first            show   groupBy
-    addMandatoryField( FIELD_T::REFERENCE,   false,  false  );
-    addMandatoryField( FIELD_T::VALUE,       true,   false  );
-    addMandatoryField( FIELD_T::FOOTPRINT,   true,   false  );
-    addMandatoryField( FIELD_T::DATASHEET,   true,   false  );
-    addMandatoryField( FIELD_T::DESCRIPTION, false,  false  );
+    addMandatoryField( FIELD_T::REFERENCE, false, false );
+    addMandatoryField( FIELD_T::VALUE, true, false );
+    addMandatoryField( FIELD_T::FOOTPRINT, true, false );
+    addMandatoryField( FIELD_T::DATASHEET, true, false );
+    addMandatoryField( FIELD_T::DESCRIPTION, false, false );
 
     // Generated fields present only in the fields table
     AddField( LIB_FIELDS_EDITOR_GRID_DATA_MODEL::SYMBOL_KEYWORDS, _( "Keywords" ), true, false );
@@ -689,8 +681,7 @@ void DIALOG_LIB_FIELDS_TABLE::LoadFieldNames()
 
     // Add any global template field names which aren't already present.
     for( const TEMPLATE_FIELDNAME& templateField :
-         Pgm().GetCommonSettings()->m_FieldNameTemplates.GetTemplateFieldNames(
-                 TEMPLATES::SCOPE::GLOBAL ) )
+         Pgm().GetCommonSettings()->m_FieldNameTemplates.GetTemplateFieldNames( TEMPLATES::SCOPE::GLOBAL ) )
     {
         if( userFieldNames.count( templateField.m_Name ) == 0 )
             AddField( templateField.m_Name, GetGeneratedFieldDisplayName( templateField.m_Name ), false, false );
@@ -709,7 +700,7 @@ void DIALOG_LIB_FIELDS_TABLE::OnScope( wxCommandEvent& aEvent )
 {
     switch( aEvent.GetSelection() )
     {
-    case 0: setScope( SCOPE::SCOPE_LIBRARY );         break;
+    case 0: setScope( SCOPE::SCOPE_LIBRARY ); break;
     case 1: setScope( SCOPE::SCOPE_RELATED_SYMBOLS ); break;
     }
 }

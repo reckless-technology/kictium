@@ -20,15 +20,14 @@
 #include "drc_re_validator_min_preferred_max_ctrl.h"
 
 
-VALIDATE_MIN_PREFERRED_MAX_CTRL::VALIDATE_MIN_PREFERRED_MAX_CTRL( wxTextCtrl* aMinCtrl,
-                                                                  wxTextCtrl* aPreferredCtrl,
+VALIDATE_MIN_PREFERRED_MAX_CTRL::VALIDATE_MIN_PREFERRED_MAX_CTRL( wxTextCtrl* aMinCtrl, wxTextCtrl* aPreferredCtrl,
                                                                   wxTextCtrl* aMaxCtrl ) :
-        m_minCtrl( aMinCtrl ), 
-        m_preferredCtrl( aPreferredCtrl ), 
+        m_minCtrl( aMinCtrl ),
+        m_preferredCtrl( aPreferredCtrl ),
         m_maxCtrl( aMaxCtrl ),
-        m_minCtrlName( aMinCtrl->GetName() ), 
+        m_minCtrlName( aMinCtrl->GetName() ),
         m_preferredCtrlName( aPreferredCtrl->GetName() ),
-        m_maxCtrlName( aMaxCtrl->GetName() ), 
+        m_maxCtrlName( aMaxCtrl->GetName() ),
         m_validationState( VALIDATION_STATE::Valid )
 {
 }
@@ -44,8 +43,7 @@ bool VALIDATE_MIN_PREFERRED_MAX_CTRL::Validate( wxWindow* aParent )
 {
     // Assume two text controls: one for min and one for max
     wxTextCtrl* minCtrl = wxDynamicCast( aParent->FindWindowByName( m_minCtrlName ), wxTextCtrl );
-    wxTextCtrl* preferredCtrl =
-            wxDynamicCast( aParent->FindWindowByName( m_preferredCtrlName ), wxTextCtrl );
+    wxTextCtrl* preferredCtrl = wxDynamicCast( aParent->FindWindowByName( m_preferredCtrlName ), wxTextCtrl );
     wxTextCtrl* maxCtrl = wxDynamicCast( aParent->FindWindowByName( m_maxCtrlName ), wxTextCtrl );
 
     if( !minCtrl || !maxCtrl || !preferredCtrl )
@@ -85,8 +83,7 @@ bool VALIDATE_MIN_PREFERRED_MAX_CTRL::Validate( wxWindow* aParent )
 }
 
 
-VALIDATE_MIN_PREFERRED_MAX_CTRL::VALIDATION_STATE
-VALIDATE_MIN_PREFERRED_MAX_CTRL::GetValidationState() const
+VALIDATE_MIN_PREFERRED_MAX_CTRL::VALIDATION_STATE VALIDATE_MIN_PREFERRED_MAX_CTRL::GetValidationState() const
 {
     return m_validationState;
 }

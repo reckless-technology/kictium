@@ -32,7 +32,8 @@
 #include "wrlfacet.h"
 
 
-X3DIFACESET::X3DIFACESET() : X3DNODE()
+X3DIFACESET::X3DIFACESET() :
+        X3DNODE()
 {
     m_Type = X3D_INDEXED_FACE_SET;
     coord = nullptr;
@@ -40,7 +41,8 @@ X3DIFACESET::X3DIFACESET() : X3DNODE()
 }
 
 
-X3DIFACESET::X3DIFACESET( X3DNODE* aParent ) : X3DNODE()
+X3DIFACESET::X3DIFACESET( X3DNODE* aParent ) :
+        X3DNODE()
 {
     m_Type = X3D_INDEXED_FACE_SET;
     coord = nullptr;
@@ -136,7 +138,6 @@ bool X3DIFACESET::Read( wxXmlNode* aNode, X3DNODE* aTopNode, X3D_DICT& aDict )
     {
         if( child->GetName() == wxT( "Coordinate" ) )
             ok = X3D::ReadCoordinates( child, this, aDict );
-
     }
 
     if( false == ok )
@@ -227,7 +228,8 @@ SGNODE* X3DIFACESET::TranslateToSG( SGNODE* aParent )
     {
         wxLogTrace( traceVrmlPlugin,
                     wxT( " * [BUG] IndexedFaceSet does not have a valid Shape parent "
-                         "(parent ID: %d)" ), ptype );
+                         "(parent ID: %d)" ),
+                    ptype );
 
         return nullptr;
     }
@@ -241,13 +243,11 @@ SGNODE* X3DIFACESET::TranslateToSG( SGNODE* aParent )
     {
         if( nullptr != aParent )
         {
-            if( nullptr == S3D::GetSGNodeParent( m_sgNode )
-                && !S3D::AddSGNodeChild( aParent, m_sgNode ) )
+            if( nullptr == S3D::GetSGNodeParent( m_sgNode ) && !S3D::AddSGNodeChild( aParent, m_sgNode ) )
             {
                 return nullptr;
             }
-            else if( aParent != S3D::GetSGNodeParent( m_sgNode )
-                     && !S3D::AddSGNodeRef( aParent, m_sgNode ) )
+            else if( aParent != S3D::GetSGNodeParent( m_sgNode ) && !S3D::AddSGNodeRef( aParent, m_sgNode ) )
             {
                 return nullptr;
             }
@@ -262,8 +262,8 @@ SGNODE* X3DIFACESET::TranslateToSG( SGNODE* aParent )
         return nullptr;
 
     WRLVEC3F* pcoords;
-    size_t coordsize;
-    ((X3DCOORDS*) coord)->GetCoords( pcoords, coordsize );
+    size_t    coordsize;
+    ( (X3DCOORDS*) coord )->GetCoords( pcoords, coordsize );
 
     if( coordsize < 3 )
         return nullptr;
@@ -274,14 +274,14 @@ SGNODE* X3DIFACESET::TranslateToSG( SGNODE* aParent )
         if( coordIndex[idx] < 0 )
             continue;
 
-        if( coordIndex[idx] >= (int)coordsize )
+        if( coordIndex[idx] >= (int) coordsize )
             return nullptr;
     }
 
-    SHAPE   lShape;
-    FACET*  fp = nullptr;
-    size_t  iCoord;
-    int     idx;        // coordinate index
+    SHAPE  lShape;
+    FACET* fp = nullptr;
+    size_t iCoord;
+    int    idx; // coordinate index
 
     // no per-vertex colors; we can save a few CPU cycles
     for( iCoord = 0; iCoord < vsize; ++iCoord )
@@ -302,7 +302,7 @@ SGNODE* X3DIFACESET::TranslateToSG( SGNODE* aParent )
         }
 
         // if the coordinate is bad then skip it
-        if( idx >= (int)coordsize )
+        if( idx >= (int) coordsize )
             continue;
 
         if( nullptr == fp )

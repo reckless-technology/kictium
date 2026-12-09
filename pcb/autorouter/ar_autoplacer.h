@@ -69,8 +69,8 @@ public:
     void SetProgressReporter( PROGRESS_REPORTER* aReporter ) { m_progressReporter = aReporter; }
 
 private:
-    void drawPlacementRoutingMatrix();  // draw the working area (shows free and occupied areas)
-    int genPlacementRoutingMatrix();
+    void drawPlacementRoutingMatrix(); // draw the working area (shows free and occupied areas)
+    int  genPlacementRoutingMatrix();
 
     /**
      * Fill m_matrix cells from m_boardShape.
@@ -80,11 +80,11 @@ private:
     bool fillMatrix();
     void genModuleOnRoutingMatrix( FOOTPRINT* aFootprint );
 
-    int testRectangle( const BOX2I& aRect, int side );
-    unsigned int calculateKeepOutArea( const  BOX2I& aRect, int side );
-    int testFootprintOnBoard( FOOTPRINT* aFootprint, bool TstOtherSide, const VECTOR2I& aOffset );
-    int getOptimalFPPlacement( FOOTPRINT* aFootprint );
-    double computePlacementRatsnestCost( FOOTPRINT* aFootprint, const VECTOR2I& aOffset );
+    int          testRectangle( const BOX2I& aRect, int side );
+    unsigned int calculateKeepOutArea( const BOX2I& aRect, int side );
+    int          testFootprintOnBoard( FOOTPRINT* aFootprint, bool TstOtherSide, const VECTOR2I& aOffset );
+    int          getOptimalFPPlacement( FOOTPRINT* aFootprint );
+    double       computePlacementRatsnestCost( FOOTPRINT* aFootprint, const VECTOR2I& aOffset );
 
     /**
      * Find the "best" footprint place. The criteria are:
@@ -109,19 +109,19 @@ private:
 
 private:
     AR_MATRIX      m_matrix;
-    SHAPE_POLY_SET m_topFreeArea;       // The polygonal description of the top side free areas;
-    SHAPE_POLY_SET m_bottomFreeArea;    // The polygonal description of the bottom side free areas;
-    SHAPE_POLY_SET m_boardShape;        // The polygonal description of the board;
-    SHAPE_POLY_SET m_fpAreaTop;         // The polygonal description of the footprint to place,
-                                        // top side;
-    SHAPE_POLY_SET m_fpAreaBottom;      // The polygonal description of the footprint to place,
-                                        // bottom side;
+    SHAPE_POLY_SET m_topFreeArea;    // The polygonal description of the top side free areas;
+    SHAPE_POLY_SET m_bottomFreeArea; // The polygonal description of the bottom side free areas;
+    SHAPE_POLY_SET m_boardShape;     // The polygonal description of the board;
+    SHAPE_POLY_SET m_fpAreaTop;      // The polygonal description of the footprint to place,
+                                     // top side;
+    SHAPE_POLY_SET m_fpAreaBottom;   // The polygonal description of the footprint to place,
+                                     // bottom side;
 
-    BOARD*         m_board;
+    BOARD* m_board;
 
-    VECTOR2I       m_curPosition;
-    double         m_minCost;
-    int            m_gridSize;
+    VECTOR2I m_curPosition;
+    double   m_minCost;
+    int      m_gridSize;
 
     std::shared_ptr<KIGFX::VIEW_OVERLAY>        m_overlay;
     std::unique_ptr<CONNECTIVITY_DATA>          m_connectivity;

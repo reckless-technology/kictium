@@ -34,32 +34,30 @@ class SHAPE_CIRCLE : public SHAPE
 {
 public:
     SHAPE_CIRCLE() :
-        SHAPE( SH_CIRCLE ),
-        m_circle()
-    {}
+            SHAPE( SH_CIRCLE ),
+            m_circle()
+    {
+    }
 
     SHAPE_CIRCLE( const VECTOR2I& aCenter, int aRadius ) :
-        SHAPE( SH_CIRCLE ),
-        m_circle( aCenter, aRadius )
-    {}
+            SHAPE( SH_CIRCLE ),
+            m_circle( aCenter, aRadius )
+    {
+    }
 
     SHAPE_CIRCLE( const CIRCLE& aCircle ) :
-        SHAPE( SH_CIRCLE ),
-        m_circle( aCircle )
-    {}
+            SHAPE( SH_CIRCLE ),
+            m_circle( aCircle )
+    {
+    }
 
     SHAPE_CIRCLE( const SHAPE_CIRCLE& aOther ) :
-        SHAPE( SH_CIRCLE ),
-        m_circle( aOther.m_circle )
-    {};
+            SHAPE( SH_CIRCLE ),
+            m_circle( aOther.m_circle ) {};
 
-    ~SHAPE_CIRCLE()
-    {}
+    ~SHAPE_CIRCLE() {}
 
-    SHAPE* Clone() const override
-    {
-        return new SHAPE_CIRCLE( *this );
-    }
+    SHAPE* Clone() const override { return new SHAPE_CIRCLE( *this ); }
 
     SHAPE_CIRCLE& operator=( const SHAPE_CIRCLE& ) = default;
 
@@ -81,8 +79,7 @@ public:
         {
             if( aLocation )
             {
-                if( std::vector<VECTOR2I> pts = m_circle.Intersect( aSeg );
-                    !pts.empty() && dist_sq == 0 )
+                if( std::vector<VECTOR2I> pts = m_circle.Intersect( aSeg ); !pts.empty() && dist_sq == 0 )
                 {
                     *aLocation = m_circle.Intersect( aSeg )[0];
                 }
@@ -101,50 +98,28 @@ public:
         return false;
     }
 
-    void SetRadius( int aRadius )
-    {
-        m_circle.Radius = aRadius;
-    }
+    void SetRadius( int aRadius ) { m_circle.Radius = aRadius; }
 
-    void SetCenter( const VECTOR2I& aCenter )
-    {
-        m_circle.Center = aCenter;
-    }
+    void SetCenter( const VECTOR2I& aCenter ) { m_circle.Center = aCenter; }
 
-    int GetRadius() const
-    {
-        return m_circle.Radius;
-    }
+    int GetRadius() const { return m_circle.Radius; }
 
-    const VECTOR2I GetCenter() const
-    {
-        return m_circle.Center;
-    }
+    const VECTOR2I GetCenter() const { return m_circle.Center; }
 
-    const CIRCLE GetCircle() const
-    {
-        return m_circle;
-    }
+    const CIRCLE GetCircle() const { return m_circle; }
 
-    void Move( const VECTOR2I& aVector ) override
-    {
-        m_circle.Center += aVector;
-    }
+    void Move( const VECTOR2I& aVector ) override { m_circle.Center += aVector; }
 
     void Rotate( const EDA_ANGLE& aAngle, const VECTOR2I& aCenter = { 0, 0 } ) override
     {
         RotatePoint( m_circle.Center, aCenter, aAngle );
     }
 
-    bool IsSolid() const override
-    {
-        return true;
-    }
+    bool IsSolid() const override { return true; }
 
     virtual const std::string Format( bool aCplusPlus = true ) const override;
 
-    void TransformToPolygon( SHAPE_POLY_SET& aBuffer, int aError,
-                             ERROR_LOC aErrorLoc ) const override;
+    void TransformToPolygon( SHAPE_POLY_SET& aBuffer, int aError, ERROR_LOC aErrorLoc ) const override;
 
 private:
     CIRCLE m_circle;

@@ -27,7 +27,7 @@ class FOOTPRINT_EDIT_FRAME;
 class PCB_MARKER;
 
 
-class DIALOG_FOOTPRINT_CHECKER: public DIALOG_FOOTPRINT_CHECKER_BASE
+class DIALOG_FOOTPRINT_CHECKER : public DIALOG_FOOTPRINT_CHECKER_BASE
 {
 public:
     DIALOG_FOOTPRINT_CHECKER( FOOTPRINT_EDIT_FRAME* aParent );
@@ -62,11 +62,11 @@ private:
     bool TransferDataToWindow() override;
 
 private:
-    FOOTPRINT_EDIT_FRAME*              m_frame;
-    bool                               m_checksRun;
+    FOOTPRINT_EDIT_FRAME* m_frame;
+    bool                  m_checksRun;
 
     std::shared_ptr<RC_ITEMS_PROVIDER> m_markersProvider;
     RC_TREE_MODEL*                     m_markersTreeModel;
 
-    const PCB_MARKER*                  m_centerMarkerOnIdle;
+    const PCB_MARKER* m_centerMarkerOnIdle;
 };

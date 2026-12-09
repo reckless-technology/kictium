@@ -74,7 +74,7 @@ static wxRegKey* GetPolicyRegKey( wxString& aKey )
 
 KIPLATFORM::POLICY::PBOOL KIPLATFORM::POLICY::GetPolicyBool( const wxString& aKey )
 {
-    wxString  key = aKey;
+    wxString                  key = aKey;
     std::unique_ptr<wxRegKey> keyToUse( GetPolicyRegKey( key ) );
 
     if( keyToUse != nullptr )
@@ -95,7 +95,7 @@ KIPLATFORM::POLICY::PBOOL KIPLATFORM::POLICY::GetPolicyBool( const wxString& aKe
 
 std::optional<std::uint32_t> KIPLATFORM::POLICY::GetPolicyEnumUInt( const wxString& aKey )
 {
-    wxString  key = aKey;
+    wxString                  key = aKey;
     std::unique_ptr<wxRegKey> keyToUse( GetPolicyRegKey( key ) );
 
     if( keyToUse != nullptr )

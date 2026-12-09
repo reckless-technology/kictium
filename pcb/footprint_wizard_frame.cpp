@@ -66,25 +66,23 @@
 
 BEGIN_EVENT_TABLE( FOOTPRINT_WIZARD_FRAME, PCB_BASE_EDIT_FRAME )
 
-    // Window events
-    EVT_SIZE( FOOTPRINT_WIZARD_FRAME::OnSize )
-    EVT_ACTIVATE( FOOTPRINT_WIZARD_FRAME::OnActivate )
+// Window events
+EVT_SIZE( FOOTPRINT_WIZARD_FRAME::OnSize )
+EVT_ACTIVATE( FOOTPRINT_WIZARD_FRAME::OnActivate )
 
-     // Toolbar events
-    EVT_TOOL( ID_FOOTPRINT_WIZARD_SELECT_WIZARD, FOOTPRINT_WIZARD_FRAME::SelectCurrentWizard )
-    EVT_TOOL( ID_FOOTPRINT_WIZARD_DONE, FOOTPRINT_WIZARD_FRAME::ExportSelectedFootprint )
+// Toolbar events
+EVT_TOOL( ID_FOOTPRINT_WIZARD_SELECT_WIZARD, FOOTPRINT_WIZARD_FRAME::SelectCurrentWizard )
+EVT_TOOL( ID_FOOTPRINT_WIZARD_DONE, FOOTPRINT_WIZARD_FRAME::ExportSelectedFootprint )
 
 END_EVENT_TABLE()
 
 
 // Note: our FOOTPRINT_WIZARD_FRAME is always modal.
 
-FOOTPRINT_WIZARD_FRAME::FOOTPRINT_WIZARD_FRAME( KIWAY* aKiway, wxWindow* aParent,
-                                                FRAME_T aFrameType ) :
-        PCB_BASE_EDIT_FRAME( aKiway, aParent, aFrameType, _( "Footprint Wizard" ),
-                             wxDefaultPosition, wxDefaultSize,
+FOOTPRINT_WIZARD_FRAME::FOOTPRINT_WIZARD_FRAME( KIWAY* aKiway, wxWindow* aParent, FRAME_T aFrameType ) :
+        PCB_BASE_EDIT_FRAME( aKiway, aParent, aFrameType, _( "Footprint Wizard" ), wxDefaultPosition, wxDefaultSize,
                              aParent ? KICAD_DEFAULT_DRAWFRAME_STYLE | wxFRAME_FLOAT_ON_PARENT
-                             : KICAD_DEFAULT_DRAWFRAME_STYLE | wxSTAY_ON_TOP,
+                                     : KICAD_DEFAULT_DRAWFRAME_STYLE | wxSTAY_ON_TOP,
                              FOOTPRINT_WIZARD_FRAME_NAME ),
         m_wizardListShown( false )
 {
@@ -94,7 +92,7 @@ FOOTPRINT_WIZARD_FRAME::FOOTPRINT_WIZARD_FRAME( KIWAY* aKiway, wxWindow* aParent
     SetModal( true );
 
     // Give an icon
-    wxIcon  icon;
+    wxIcon icon;
     icon.CopyFromBitmap( KiBitmap( BITMAPS::module_wizard ) );
     SetIcon( icon );
 
@@ -104,9 +102,8 @@ FOOTPRINT_WIZARD_FRAME::FOOTPRINT_WIZARD_FRAME( KIWAY* aKiway, wxWindow* aParent
 
     // Create the GAL canvas.
     // Must be created before calling LoadSettings() that needs a valid GAL canvas
-    PCB_DRAW_PANEL_GAL* gal_drawPanel = new PCB_DRAW_PANEL_GAL( this, -1, wxPoint( 0, 0 ), m_frameSize,
-                                                                GetGalDisplayOptions(),
-                                                                EDA_DRAW_PANEL_GAL::GAL_TYPE_MODERN );
+    PCB_DRAW_PANEL_GAL* gal_drawPanel = new PCB_DRAW_PANEL_GAL(
+            this, -1, wxPoint( 0, 0 ), m_frameSize, GetGalDisplayOptions(), EDA_DRAW_PANEL_GAL::GAL_TYPE_MODERN );
     SetCanvas( gal_drawPanel );
 
     SetBoard( new BOARD() );
@@ -114,7 +111,7 @@ FOOTPRINT_WIZARD_FRAME::FOOTPRINT_WIZARD_FRAME( KIWAY* aKiway, wxWindow* aParent
     // Ensure all layers and items are visible:
     GetBoard()->SetVisibleAlls();
     SetScreen( new PCB_SCREEN( GetPageSizeIU() ) );
-    GetScreen()->m_Center = true;      // Center coordinate origins on screen.
+    GetScreen()->m_Center = true; // Center coordinate origins on screen.
 
     LoadSettings( config() );
 
@@ -137,14 +134,14 @@ FOOTPRINT_WIZARD_FRAME::FOOTPRINT_WIZARD_FRAME( KIWAY* aKiway, wxWindow* aParent
 
     // Create the manager and dispatcher & route draw panel events to the dispatcher
     m_toolManager = new TOOL_MANAGER;
-    m_toolManager->SetEnvironment( GetBoard(), gal_drawPanel->GetView(),
-                                   gal_drawPanel->GetViewControls(), config(), this );
+    m_toolManager->SetEnvironment( GetBoard(), gal_drawPanel->GetView(), gal_drawPanel->GetViewControls(), config(),
+                                   this );
     m_actions = new PCB_ACTIONS();
     m_toolDispatcher = new TOOL_DISPATCHER( m_toolManager );
     gal_drawPanel->SetEventDispatcher( m_toolDispatcher );
 
     m_toolManager->RegisterTool( new PCB_CONTROL );
-    m_toolManager->RegisterTool( new PCB_SELECTION_TOOL );  // for std context menus (zoom & grid)
+    m_toolManager->RegisterTool( new PCB_SELECTION_TOOL ); // for std context menus (zoom & grid)
     m_toolManager->RegisterTool( new COMMON_TOOLS );
     m_toolManager->RegisterTool( new COMMON_CONTROL );
     m_toolManager->RegisterTool( new FOOTPRINT_WIZARD_TOOLS );
@@ -164,22 +161,27 @@ FOOTPRINT_WIZARD_FRAME::FOOTPRINT_WIZARD_FRAME( KIWAY* aKiway, wxWindow* aParent
     ReCreateParameterList();
 
     // Create the build message box
-    m_buildMessageBox = new wxTextCtrl( this, wxID_ANY, wxEmptyString,
-                                        wxDefaultPosition, wxDefaultSize,
+    m_buildMessageBox = new wxTextCtrl( this, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize,
                                         wxTE_MULTILINE | wxTE_READONLY | wxNO_BORDER );
 
     DisplayWizardInfos();
 
     m_auimgr.SetManagedWindow( this );
 
-    m_auimgr.AddPane( m_tbTopMain, EDA_PANE().HToolbar().Name( "TopMainToolbar" ).Top().Layer(6) );
-    m_auimgr.AddPane( m_messagePanel, EDA_PANE().Messages().Name( "MsgPanel" ).Bottom().Layer(6)
-                      .BestSize( -1, m_msgFrameHeight ) );
+    m_auimgr.AddPane( m_tbTopMain, EDA_PANE().HToolbar().Name( "TopMainToolbar" ).Top().Layer( 6 ) );
+    m_auimgr.AddPane( m_messagePanel,
+                      EDA_PANE().Messages().Name( "MsgPanel" ).Bottom().Layer( 6 ).BestSize( -1, m_msgFrameHeight ) );
 
-    m_auimgr.AddPane( m_parametersPanel, EDA_PANE().Palette().Name( "Params" ).Left().Position(0)
-                      .Caption( _( "Parameters" ) ).MinSize( 200, 320 ) );
-    m_auimgr.AddPane( m_buildMessageBox, EDA_PANE().Palette().Name( "Output" ).Left().Position(1)
-                      .CaptionVisible( false ).MinSize( 120, -1 ) );
+    m_auimgr.AddPane( m_parametersPanel, EDA_PANE()
+                                                 .Palette()
+                                                 .Name( "Params" )
+                                                 .Left()
+                                                 .Position( 0 )
+                                                 .Caption( _( "Parameters" ) )
+                                                 .MinSize( 200, 320 ) );
+    m_auimgr.AddPane(
+            m_buildMessageBox,
+            EDA_PANE().Palette().Name( "Output" ).Left().Position( 1 ).CaptionVisible( false ).MinSize( 120, -1 ) );
 
     m_auimgr.AddPane( GetCanvas(), wxAuiPaneInfo().Name( "DrawFrame" ).CentrePane() );
 
@@ -323,7 +325,7 @@ void FOOTPRINT_WIZARD_FRAME::SaveSettings( APP_SETTINGS_BASE* aCfg )
 #if wxCHECK_VERSION( 3, 3, 0 )
     {
         WX_AUI_JSON_SERIALIZER serializer( m_auimgr );
-        nlohmann::json state = serializer.Serialize();
+        nlohmann::json         state = serializer.Serialize();
 
         if( state.is_null() || state.empty() )
             cfg->m_FootprintViewer.aui_state = nlohmann::json();
@@ -345,7 +347,7 @@ WINDOW_SETTINGS* FOOTPRINT_WIZARD_FRAME::GetWindowSettings( APP_SETTINGS_BASE* a
         return &cfg->m_FootprintWizard;
 
     wxFAIL_MSG( wxT( "FOOTPRINT_CHOOSER not running with PCBNEW_SETTINGS" ) );
-    return &aCfg->m_Window;     // non-null fail-safe
+    return &aCfg->m_Window; // non-null fail-safe
 }
 
 

@@ -22,16 +22,16 @@
 
 namespace SEXPR
 {
-    class SEXPR;
-    class SEXPR_LIST;
+class SEXPR;
+class SEXPR_LIST;
 
-    class ISEXPRABLE
-    {
-    public:
-        virtual ~ISEXPRABLE() {}
-        virtual SEXPR* SerializeSEXPR() const { return nullptr; }
-        virtual void DeserializeSEXPR( SEXPR& sexp [[maybe_unused]] ) {}
-    };
-}
+class ISEXPRABLE
+{
+public:
+    virtual ~ISEXPRABLE() {}
+    virtual SEXPR* SerializeSEXPR() const { return nullptr; }
+    virtual void   DeserializeSEXPR( SEXPR& sexp [[maybe_unused]] ) {}
+};
+} // namespace SEXPR
 
 #endif

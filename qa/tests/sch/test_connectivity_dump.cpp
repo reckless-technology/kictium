@@ -49,22 +49,42 @@ namespace
 {
 // Keep this exhaustive corpus small because every item edit compares two full rebuilds
 // Native fixtures from the disabled entries in test_incremental_netlister.cpp's RemoveAddItems
-const char* const ORACLE_FIXTURES[] = {
-    "incremental_test", "issue10430", "issue10926_1", "issue11926", "issue12505", "issue12814",
-    "issue13112", "issue13162", "issue13212", "issue13431", "issue13591", "issue16223", "issue6588", "issue9367"
-};
+const char* const ORACLE_FIXTURES[] = { "incremental_test", "issue10430", "issue10926_1", "issue11926", "issue12505",
+                                        "issue12814",       "issue13112", "issue13162",   "issue13212", "issue13431",
+                                        "issue13591",       "issue16223", "issue6588",    "issue9367" };
 
-const char* const PARITY_FIXTURES[] = {
-    "incremental_test", "issue10430", "issue10926_1", "issue11926", "issue12505", "issue12814",
-    "issue13112", "issue13162", "issue13212", "issue13431", "issue13591", "issue16223", "issue6588", "issue9367",
-    "issue18346", "unconnected_bus_entry_qa", "netlist_exporter_unit_metadata_per_unit",
-    "netlists/multinetclasses/multinetclasses", "issue22286/bugtest", "issue7203", "netlists/jumpers/jumpers",
-    "issue23058/issue23058", "netlists/bus_junctions/bus_junctions",
-    "netlists/prefix_bus_alias/prefix_bus_alias",
-    "issue9673/issue9673", "erc_directive_label_not_connected", "netlists/legacy_power/legacy_power",
-    "same_local_global_power", "issue1768/issue1768", "issue18092/issue18092", "issue22864/Test_Move_Grid",
-    "issue23840/BusAndVectors"
-};
+const char* const PARITY_FIXTURES[] = { "incremental_test",
+                                        "issue10430",
+                                        "issue10926_1",
+                                        "issue11926",
+                                        "issue12505",
+                                        "issue12814",
+                                        "issue13112",
+                                        "issue13162",
+                                        "issue13212",
+                                        "issue13431",
+                                        "issue13591",
+                                        "issue16223",
+                                        "issue6588",
+                                        "issue9367",
+                                        "issue18346",
+                                        "unconnected_bus_entry_qa",
+                                        "netlist_exporter_unit_metadata_per_unit",
+                                        "netlists/multinetclasses/multinetclasses",
+                                        "issue22286/bugtest",
+                                        "issue7203",
+                                        "netlists/jumpers/jumpers",
+                                        "issue23058/issue23058",
+                                        "netlists/bus_junctions/bus_junctions",
+                                        "netlists/prefix_bus_alias/prefix_bus_alias",
+                                        "issue9673/issue9673",
+                                        "erc_directive_label_not_connected",
+                                        "netlists/legacy_power/legacy_power",
+                                        "same_local_global_power",
+                                        "issue1768/issue1768",
+                                        "issue18092/issue18092",
+                                        "issue22864/Test_Move_Grid",
+                                        "issue23840/BusAndVectors" };
 
 void CheckRows( const SCH_CONNECTIVITY::DUMP_ROWS& aExpected, const SCH_CONNECTIVITY::DUMP_ROWS& aActual )
 {
@@ -92,7 +112,7 @@ void EraseDrivers( nlohmann::json& aValue )
             EraseDrivers( child );
     }
 }
-}
+} // namespace
 
 
 struct CONNECTIVITY_DUMP_FIXTURE
@@ -111,7 +131,7 @@ BOOST_AUTO_TEST_CASE( ShadowDumpResolvesClassesWithoutLegacyAssignments )
     facade.Update( *schematic );
     const auto legacy = SCH_CONNECTIVITY::Dump( *schematic );
     const auto engine = SCH_CONNECTIVITY::Dump( *schematic, facade );
-    auto classes = schematic->Project().GetProjectFile().NetSettings();
+    auto       classes = schematic->Project().GetProjectFile().NetSettings();
     classes->SetNetclassLabelAssignment( "/NET_1", { "CORRUPTED" } );
     classes->ClearCacheForNet( "/NET_1" );
 
@@ -120,11 +140,10 @@ BOOST_AUTO_TEST_CASE( ShadowDumpResolvesClassesWithoutLegacyAssignments )
     BOOST_CHECK_EQUAL( SCH_CONNECTIVITY::Dump( *schematic, facade ), engine );
 }
 
-BOOST_DATA_TEST_CASE_F( CONNECTIVITY_DUMP_FIXTURE,
-                       LegacyAndEngineDumpsMatch,
-                       boost::unit_test::data::make( PARITY_FIXTURES ), fixture )
+BOOST_DATA_TEST_CASE_F( CONNECTIVITY_DUMP_FIXTURE, LegacyAndEngineDumpsMatch,
+                        boost::unit_test::data::make( PARITY_FIXTURES ), fixture )
 {
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    auto&            enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
     SCOPED_SET_RESET restore( enabled, false );
 
     BOOST_TEST_CONTEXT( fixture )
@@ -147,11 +166,11 @@ BOOST_AUTO_TEST_CASE( NativeBusNamesPreserveMembership )
     KI_TEST::LoadSchematic( settings, "issue9673/issue9673", schematic );
     auto& facade = schematic->Connectivity();
     facade.Update( *schematic );
-    const auto& keys = facade.Keys();
-    const auto legacy = nlohmann::json::parse( SCH_CONNECTIVITY::Dump( *schematic ) );
-    const auto shadow = nlohmann::json::parse( SCH_CONNECTIVITY::Dump( *schematic, facade ) );
-    std::map<KEY, std::set<KEY>> legacyBuses;
-    std::map<int, std::set<KEY>> legacyNets;
+    const auto&                          keys = facade.Keys();
+    const auto                           legacy = nlohmann::json::parse( SCH_CONNECTIVITY::Dump( *schematic ) );
+    const auto                           shadow = nlohmann::json::parse( SCH_CONNECTIVITY::Dump( *schematic, facade ) );
+    std::map<KEY, std::set<KEY>>         legacyBuses;
+    std::map<int, std::set<KEY>>         legacyNets;
     std::map<KEY, const nlohmann::json*> shadowRows;
 
     for( const auto& row : shadow )
@@ -159,9 +178,8 @@ BOOST_AUTO_TEST_CASE( NativeBusNamesPreserveMembership )
 
     for( const auto& row : legacy )
     {
-        const KEY key{ row.at( "path" ), row.at( "item" ) };
-        const auto path = schematic->Hierarchy().GetSheetPathByKIIDPath(
-                KIID_PATH( wxString::FromUTF8( key.first ) ) );
+        const KEY  key{ row.at( "path" ), row.at( "item" ) };
+        const auto path = schematic->Hierarchy().GetSheetPathByKIIDPath( KIID_PATH( wxString::FromUTF8( key.first ) ) );
         BOOST_REQUIRE( path );
         const auto* item = path->LastScreen()->GetConnectivityItem( KIID( key.second ) );
         BOOST_REQUIRE( item );
@@ -188,8 +206,7 @@ BOOST_AUTO_TEST_CASE( NativeBusNamesPreserveMembership )
         std::set<KEY> result;
 
         for( const ITEM_KEY& item : items )
-            result.emplace( keys.Instance( item.inst ).AsString().ToStdString(),
-                            item.item.AsString().ToStdString() );
+            result.emplace( keys.Instance( item.inst ).AsString().ToStdString(), item.item.AsString().ToStdString() );
 
         return result;
     };
@@ -212,7 +229,10 @@ BOOST_AUTO_TEST_CASE( NativeBusNamesPreserveMembership )
     for( const char* name : { "/{FOO BAR HAM EGGS}", "/{MIXED_BUS}", "/A[0..4]", "/D[0..7]" } )
     {
         const auto row = std::find_if( legacy.begin(), legacy.end(),
-                                      [&]( const auto& value ) { return value.at( "name" ) == name; } );
+                                       [&]( const auto& value )
+                                       {
+                                           return value.at( "name" ) == name;
+                                       } );
         BOOST_REQUIRE( row != legacy.end() );
         const auto path = schematic->Hierarchy().GetSheetPathByKIIDPath(
                 KIID_PATH( wxString::FromUTF8( row->at( "path" ).get<std::string>() ) ) );
@@ -226,10 +246,11 @@ BOOST_AUTO_TEST_CASE( NativeBusNamesPreserveMembership )
             BOOST_REQUIRE( result != facade.Published().Rows().end() );
             const auto& component = facade.Published().Components().at( result->second.component );
             BOOST_REQUIRE( component.name != INVALID_ID );
-            const auto actual = itemKeys( component.content->items );
+            const auto  actual = itemKeys( component.content->items );
             const auto& expectedItems = legacyBuses.at( KEY{ row->at( "driver_path" ), row->at( "driver" ) } );
             BOOST_CHECK_MESSAGE( actual == expectedItems, nlohmann::json( actual ).dump()
-                                  << " expected " << nlohmann::json( expectedItems ).dump() );
+                                                                  << " expected "
+                                                                  << nlohmann::json( expectedItems ).dump() );
             BOOST_CHECK_EQUAL( keys.Name( component.name ).ToStdString( wxConvUTF8 ), name );
 
             for( const auto& before : legacy )
@@ -270,8 +291,8 @@ BOOST_AUTO_TEST_CASE( NativeMemberPriorityPreservesScalarPartitions )
     using namespace SCH_CONNECTIVITY;
     using KEY = std::pair<std::string, std::string>;
 
-    for( const char* fixture : { "netlists/hierarchy_aliases/hierarchy_aliases",
-                                 "netlists/multinetclasses/multinetclasses" } )
+    for( const char* fixture :
+         { "netlists/hierarchy_aliases/hierarchy_aliases", "netlists/multinetclasses/multinetclasses" } )
     {
         BOOST_TEST_CONTEXT( fixture )
         {
@@ -279,8 +300,8 @@ BOOST_AUTO_TEST_CASE( NativeMemberPriorityPreservesScalarPartitions )
             auto& facade = schematic->Connectivity();
             facade.Update( *schematic );
             const auto& keys = facade.Keys();
-            const auto legacy = nlohmann::json::parse( SCH_CONNECTIVITY::Dump( *schematic ) );
-            const auto shadow = nlohmann::json::parse( SCH_CONNECTIVITY::Dump( *schematic, facade ) );
+            const auto  legacy = nlohmann::json::parse( SCH_CONNECTIVITY::Dump( *schematic ) );
+            const auto  shadow = nlohmann::json::parse( SCH_CONNECTIVITY::Dump( *schematic, facade ) );
             BOOST_REQUIRE_EQUAL( legacy.size(), shadow.size() );
 
             for( size_t i = 0; i < legacy.size(); ++i )
@@ -289,13 +310,13 @@ BOOST_AUTO_TEST_CASE( NativeMemberPriorityPreservesScalarPartitions )
                 BOOST_REQUIRE( legacy[i].at( "item" ) == shadow[i].at( "item" ) );
             }
 
-            const auto paths = schematic->Hierarchy();
+            const auto                   paths = schematic->Hierarchy();
             std::map<int, std::set<KEY>> nets;
-            std::map<int, std::string> names;
+            std::map<int, std::string>   names;
 
             for( const auto& row : legacy )
             {
-                const KEY key{ row.at( "path" ), row.at( "item" ) };
+                const KEY  key{ row.at( "path" ), row.at( "item" ) };
                 const auto path = paths.GetSheetPathByKIIDPath( KIID_PATH( wxString::FromUTF8( key.first ) ) );
                 BOOST_REQUIRE( path );
                 const auto* item = path->LastScreen()->GetConnectivityItem( KIID( key.second ) );
@@ -313,11 +334,11 @@ BOOST_AUTO_TEST_CASE( NativeMemberPriorityPreservesScalarPartitions )
             for( const auto& [code, items] : nets )
             {
                 const auto& first = *items.begin();
-                const auto instance = keys.FindInstance( KIID_PATH( wxString::FromUTF8( first.first ) ) );
+                const auto  instance = keys.FindInstance( KIID_PATH( wxString::FromUTF8( first.first ) ) );
                 BOOST_REQUIRE( instance );
                 const auto row = facade.Published().Rows().find( ITEM_KEY{ KIID( first.second ), *instance } );
                 BOOST_REQUIRE( row != facade.Published().Rows().end() );
-                const auto& component = facade.Published().Components().at( row->second.component );
+                const auto&   component = facade.Published().Components().at( row->second.component );
                 std::set<KEY> actual;
 
                 for( const ITEM_KEY& item : component.content->items )
@@ -334,7 +355,7 @@ BOOST_AUTO_TEST_CASE( NativeMemberPriorityPreservesScalarPartitions )
 
 BOOST_AUTO_TEST_CASE( HeadlessCommitPublishesCompletedCleanup )
 {
-    auto& config = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() );
+    auto&            config = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() );
     SCOPED_SET_RESET restoreEngine( config.m_ConnectivityEngine, config.m_ConnectivityEngine );
 
     for( bool engine : { false, true } )
@@ -345,8 +366,8 @@ BOOST_AUTO_TEST_CASE( HeadlessCommitPublishesCompletedCleanup )
             KI_TEST::LoadSchematic( settings, "issue12505", schematic );
             schematic->RebuildConnectivity();
             SCH_SCREEN* screen = schematic->GetCurrentScreen();
-            const KIID junction( "2934c2df-d750-4949-9bb5-2d5234f61386" );
-            auto* wire = dynamic_cast<SCH_LINE*>(
+            const KIID  junction( "2934c2df-d750-4949-9bb5-2d5234f61386" );
+            auto*       wire = dynamic_cast<SCH_LINE*>(
                     screen->GetConnectivityItem( KIID( "06af46a6-6f60-4f17-95ae-2a85a89f02a6" ) ) );
             auto* upper = dynamic_cast<SCH_LINE*>(
                     screen->GetConnectivityItem( KIID( "ac6a6b32-a43c-4495-b132-b2f68491aae2" ) ) );
@@ -364,8 +385,8 @@ BOOST_AUTO_TEST_CASE( HeadlessCommitPublishesCompletedCleanup )
             BOOST_REQUIRE_EQUAL( directions.size(), 3u );
             const VECTOR2I start = upper->GetStartPoint();
             const VECTOR2I end = lower->GetEndPoint();
-            int notifications = 0;
-            auto subscription = schematic->Connectivity().Subscribe(
+            int            notifications = 0;
+            auto           subscription = schematic->Connectivity().Subscribe(
                     [&]( const SCH_CONNECTIVITY::CHANGE_SET& )
                     {
                         ++notifications;
@@ -412,11 +433,10 @@ BOOST_AUTO_TEST_CASE( HeadlessCommitPublishesCompletedCleanup )
 }
 
 
-BOOST_DATA_TEST_CASE_F( CONNECTIVITY_DUMP_FIXTURE,
-                        PreviouslyDisabledFixturesMatchFullAndFreshRebuildsAfterCommits,
+BOOST_DATA_TEST_CASE_F( CONNECTIVITY_DUMP_FIXTURE, PreviouslyDisabledFixturesMatchFullAndFreshRebuildsAfterCommits,
                         boost::unit_test::data::make( ORACLE_FIXTURES ), fixture )
 {
-    auto& config = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() );
+    auto&            config = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() );
     SCOPED_SET_RESET restoreEngine( config.m_ConnectivityEngine, config.m_ConnectivityEngine );
     SCOPED_SET_RESET restoreIncremental( config.m_IncrementalConnectivity, config.m_IncrementalConnectivity );
     config.m_ConnectivityEngine = true;
@@ -452,14 +472,13 @@ BOOST_DATA_TEST_CASE_F( CONNECTIVITY_DUMP_FIXTURE,
     BOOST_REQUIRE( !symbol->GetParentGroup() );
     std::set<SCH_SCREEN*> seenScreens;
 
-    const auto isGeometry =
-            []( const SCH_ITEM* item )
-            {
-                return item->IsConnectable()
-                       && ( item->Type() == SCH_LINE_T || item->Type() == SCH_BUS_WIRE_ENTRY_T
-                            || item->Type() == SCH_BUS_BUS_ENTRY_T || item->Type() == SCH_JUNCTION_T
-                            || item->Type() == SCH_NO_CONNECT_T );
-            };
+    const auto isGeometry = []( const SCH_ITEM* item )
+    {
+        return item->IsConnectable()
+               && ( item->Type() == SCH_LINE_T || item->Type() == SCH_BUS_WIRE_ENTRY_T
+                    || item->Type() == SCH_BUS_BUS_ENTRY_T || item->Type() == SCH_JUNCTION_T
+                    || item->Type() == SCH_NO_CONNECT_T );
+    };
 
     std::vector<std::pair<SCH_SCREEN*, std::unique_ptr<SCH_ITEM>>> geometry;
 
@@ -484,103 +503,101 @@ BOOST_DATA_TEST_CASE_F( CONNECTIVITY_DUMP_FIXTURE,
                    return a.second->m_Uuid < b.second->m_Uuid;
                } );
 
-    const VECTOR2I offset( 10000000, 10000000 );
+    const VECTOR2I           offset( 10000000, 10000000 );
     SCH_CONNECTIVITY::FACADE rebuilt;
     rebuilt.Update( *schematic, true );
 
-    const auto verify =
-            [&]()
+    const auto verify = [&]()
+    {
+        for( SCH_SCREEN* screen : seenScreens )
+        {
+            for( SCH_ITEM* item : screen->Items() )
             {
-                for( SCH_SCREEN* screen : seenScreens )
-                {
-                    for( SCH_ITEM* item : screen->Items() )
-                    {
-                        BOOST_REQUIRE_MESSAGE( !item->HasFlag( STRUCT_DELETED ),
-                                               "Cleanup left a deleted item on the screen: "
-                                                       << item->m_Uuid.AsString().ToStdString() );
-                    }
-                }
+                BOOST_REQUIRE_MESSAGE(
+                        !item->HasFlag( STRUCT_DELETED ),
+                        "Cleanup left a deleted item on the screen: " << item->m_Uuid.AsString().ToStdString() );
+            }
+        }
 
-                const auto incremental = SCH_CONNECTIVITY::CaptureRows( *schematic, schematic->Connectivity() );
-                rebuilt.Update( *schematic, true );
-                CheckRows( incremental, SCH_CONNECTIVITY::CaptureRows( *schematic, rebuilt ) );
-                // A separate fresh engine also detects stale content-keyed caches retained by a full rebuild
-                SCH_CONNECTIVITY::FACADE fresh;
-                fresh.Update( *schematic, true );
-                CheckRows( incremental, SCH_CONNECTIVITY::CaptureRows( *schematic, fresh ) );
-                std::map<int, int> toFresh;
-                std::map<int, int> fromFresh;
-                const auto& current = schematic->Connectivity();
+        const auto incremental = SCH_CONNECTIVITY::CaptureRows( *schematic, schematic->Connectivity() );
+        rebuilt.Update( *schematic, true );
+        CheckRows( incremental, SCH_CONNECTIVITY::CaptureRows( *schematic, rebuilt ) );
+        // A separate fresh engine also detects stale content-keyed caches retained by a full rebuild
+        SCH_CONNECTIVITY::FACADE fresh;
+        fresh.Update( *schematic, true );
+        CheckRows( incremental, SCH_CONNECTIVITY::CaptureRows( *schematic, fresh ) );
+        std::map<int, int> toFresh;
+        std::map<int, int> fromFresh;
+        const auto&        current = schematic->Connectivity();
 
-                for( const auto& [key, row] : current.Published().Rows() )
-                {
-                    const auto& path = current.Keys().Instance( key.inst );
-                    const auto actual = current.Connection( key.item, path );
-                    const auto full = rebuilt.Connection( key.item, path );
-                    const auto empty = fresh.Connection( key.item, path );
-                    BOOST_REQUIRE( actual && full && empty );
-                    BOOST_CHECK_EQUAL( actual->NetCode(), full->NetCode() );
-                    BOOST_CHECK_EQUAL( actual->NetCode() == 0, empty->NetCode() == 0 );
-                    const auto forward = toFresh.emplace( actual->NetCode(), empty->NetCode() ).first;
-                    const auto reverse = fromFresh.emplace( empty->NetCode(), actual->NetCode() ).first;
-                    BOOST_CHECK_EQUAL( forward->second, empty->NetCode() );
-                    BOOST_CHECK_EQUAL( reverse->second, actual->NetCode() );
-                }
-            };
+        for( const auto& [key, row] : current.Published().Rows() )
+        {
+            const auto& path = current.Keys().Instance( key.inst );
+            const auto  actual = current.Connection( key.item, path );
+            const auto  full = rebuilt.Connection( key.item, path );
+            const auto  empty = fresh.Connection( key.item, path );
+            BOOST_REQUIRE( actual && full && empty );
+            BOOST_CHECK_EQUAL( actual->NetCode(), full->NetCode() );
+            BOOST_CHECK_EQUAL( actual->NetCode() == 0, empty->NetCode() == 0 );
+            const auto forward = toFresh.emplace( actual->NetCode(), empty->NetCode() ).first;
+            const auto reverse = fromFresh.emplace( empty->NetCode(), actual->NetCode() ).first;
+            BOOST_CHECK_EQUAL( forward->second, empty->NetCode() );
+            BOOST_CHECK_EQUAL( reverse->second, actual->NetCode() );
+        }
+    };
 
     const auto original = SCH_CONNECTIVITY::CaptureRows( *schematic, schematic->Connectivity() );
 
-    const auto restoreGeometry =
-            [&]()
+    const auto restoreGeometry = [&]()
+    {
+        // A wire edit can remove junctions and merge other wires. Restore all native geometry
+        // through a commit, preserving engine history while recovering the exact source state
+        SCH_COMMIT                                                     restore( &manager );
+        std::vector<SCH_ITEM*>                                         removed;
+        std::vector<std::pair<SCH_SCREEN*, std::unique_ptr<SCH_ITEM>>> added;
+
+        for( SCH_SCREEN* screen : seenScreens )
+        {
+            for( SCH_ITEM* item : screen->Items() )
             {
-                // A wire edit can remove junctions and merge other wires. Restore all native geometry
-                // through a commit, preserving engine history while recovering the exact source state
-                SCH_COMMIT restore( &manager );
-                std::vector<SCH_ITEM*> removed;
-                std::vector<std::pair<SCH_SCREEN*, std::unique_ptr<SCH_ITEM>>> added;
-
-                for( SCH_SCREEN* screen : seenScreens )
+                if( isGeometry( item ) )
                 {
-                    for( SCH_ITEM* item : screen->Items() )
-                    {
-                        if( isGeometry( item ) )
-                        {
-                            restore.Remove( item, screen );
-                            removed.push_back( item );
-                        }
-                    }
+                    restore.Remove( item, screen );
+                    removed.push_back( item );
                 }
+            }
+        }
 
-                for( const auto& [screen, source] : geometry )
-                {
-                    auto copy = std::unique_ptr<SCH_ITEM>( static_cast<SCH_ITEM*>( source->Clone() ) );
-                    BOOST_REQUIRE( copy && copy->m_Uuid == source->m_Uuid );
-                    restore.Add( copy.get(), screen );
-                    added.emplace_back( screen, std::move( copy ) );
-                }
+        for( const auto& [screen, source] : geometry )
+        {
+            auto copy = std::unique_ptr<SCH_ITEM>( static_cast<SCH_ITEM*>( source->Clone() ) );
+            BOOST_REQUIRE( copy && copy->m_Uuid == source->m_Uuid );
+            restore.Add( copy.get(), screen );
+            added.emplace_back( screen, std::move( copy ) );
+        }
 
-                restore.Push( "Restore native oracle geometry", SKIP_UNDO );
+        restore.Push( "Restore native oracle geometry", SKIP_UNDO );
 
-                for( auto& [screen, item] : added )
-                {
-                    BOOST_REQUIRE( screen->CheckIfOnDrawList( item.get() ) );
-                    item.release();
-                }
+        for( auto& [screen, item] : added )
+        {
+            BOOST_REQUIRE( screen->CheckIfOnDrawList( item.get() ) );
+            item.release();
+        }
 
-                for( SCH_ITEM* item : removed )
-                    delete item;
+        for( SCH_ITEM* item : removed )
+            delete item;
 
-                // The original dump already passed verify, so matching it covers both rebuilds
-                CheckRows( original, SCH_CONNECTIVITY::CaptureRows( *schematic, schematic->Connectivity() ) );
+        // The original dump already passed verify, so matching it covers both rebuilds
+        CheckRows( original, SCH_CONNECTIVITY::CaptureRows( *schematic, schematic->Connectivity() ) );
 
-                // Net codes follow update history, so the rebuild must see every state the commit did
-                rebuilt.Update( *schematic, true );
-            };
+        // Net codes follow update history, so the rebuild must see every state the commit did
+        rebuilt.Update( *schematic, true );
+    };
 
     for( const VECTOR2I& movement : { offset, VECTOR2I( -offset.x, -offset.y ) } )
     {
         SCH_SCREEN* screen = symbol->GetParentScreen();
-        SCH_COMMIT commit( &manager );
+        SCH_COMMIT  commit( &manager );
         commit.Modify( symbol, screen );
         symbol->Move( movement );
         commit.Push( "Move native oracle symbol", SKIP_UNDO );
@@ -591,7 +608,7 @@ BOOST_DATA_TEST_CASE_F( CONNECTIVITY_DUMP_FIXTURE,
     restoreGeometry();
     SCH_SCREEN* symbolScreen = symbol->GetParentScreen();
     // Restore the same item and pin identities after destroying the original object
-    auto symbolReplacement = std::make_unique<SCH_SYMBOL>( *symbol );
+    auto       symbolReplacement = std::make_unique<SCH_SYMBOL>( *symbol );
     SCH_COMMIT removal( &manager );
     removal.Remove( symbol, symbolScreen );
     removal.Push( "Remove native oracle symbol", SKIP_UNDO );
@@ -649,7 +666,7 @@ BOOST_DATA_TEST_CASE_F( CONNECTIVITY_DUMP_FIXTURE,
             BOOST_REQUIRE( item );
             BOOST_REQUIRE( !item->GetParentGroup() );
             const VECTOR2I expectedPosition = item->GetPosition() + offset;
-            SCH_COMMIT move( &manager );
+            SCH_COMMIT     move( &manager );
             move.Modify( item, screen );
             item->Move( offset );
             BOOST_CHECK( item->GetPosition() == expectedPosition );
@@ -675,7 +692,7 @@ BOOST_DATA_TEST_CASE_F( CONNECTIVITY_DUMP_FIXTURE,
 
     verify();
     BOOST_TEST_MESSAGE( fixture << ": checked " << labels.size() << " native label renames and restores, and "
-                               << geometry.size() << " native geometry move/remove/restore sequences" );
+                                << geometry.size() << " native geometry move/remove/restore sequences" );
     const auto incremental = SCH_CONNECTIVITY::CaptureRows( *schematic, schematic->Connectivity() );
     CheckRows( original, incremental );
     schematic->RebuildConnectivity();
@@ -684,21 +701,22 @@ BOOST_DATA_TEST_CASE_F( CONNECTIVITY_DUMP_FIXTURE,
 
 
 BOOST_DATA_TEST_CASE_F( CONNECTIVITY_DUMP_FIXTURE, NativeLabelBatchMatchesFullRebuildAndRestores,
-                       boost::unit_test::data::make( { "issue7203", "netlists/hierarchy_aliases/hierarchy_aliases" } ),
-                       fixture )
+                        boost::unit_test::data::make( { "issue7203", "netlists/hierarchy_aliases/hierarchy_aliases" } ),
+                        fixture )
 {
     KI_TEST::LoadSchematic( settings, fixture, schematic );
-    const auto hierarchy = schematic->Hierarchy();
+    const auto  hierarchy = schematic->Hierarchy();
     SCH_SCREEN* screen = hierarchy.front().LastScreen();
 
     for( const auto& path : hierarchy )
     {
         SCH_SCREEN* candidate = path.LastScreen();
-        auto labels = candidate->Items().OfType( SCH_LABEL_T );
-        const auto instances = std::ranges::count_if( hierarchy, [&]( const auto& other )
-        {
-            return other.LastScreen() == candidate;
-        } );
+        auto        labels = candidate->Items().OfType( SCH_LABEL_T );
+        const auto  instances = std::ranges::count_if( hierarchy,
+                                                       [&]( const auto& other )
+                                                       {
+                                                          return other.LastScreen() == candidate;
+                                                       } );
 
         if( instances > 1 && labels.begin() != labels.end() )
             screen = candidate;
@@ -719,7 +737,11 @@ BOOST_DATA_TEST_CASE_F( CONNECTIVITY_DUMP_FIXTURE, NativeLabelBatchMatchesFullRe
         sources.push_back( item );
 
     BOOST_REQUIRE( !sources.empty() );
-    std::ranges::sort( sources, []( const SCH_ITEM* a, const SCH_ITEM* b ) { return a->m_Uuid < b->m_Uuid; } );
+    std::ranges::sort( sources,
+                       []( const SCH_ITEM* a, const SCH_ITEM* b )
+                       {
+                           return a->m_Uuid < b->m_Uuid;
+                       } );
     SCH_CONNECTIVITY::FACADE incremental;
     incremental.Update( *schematic );
     const std::string baseline = SCH_CONNECTIVITY::Dump( *schematic, incremental );

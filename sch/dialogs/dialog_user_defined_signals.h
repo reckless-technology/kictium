@@ -42,7 +42,7 @@ private:
     void onAddSignal( wxCommandEvent& event ) override;
     void onDeleteSignal( wxCommandEvent& event ) override;
     void onCheckSyntax( wxCommandEvent& event ) override;
-    void onScintillaCharAdded( wxStyledTextEvent &aEvent, SCINTILLA_TRICKS* aTricks );
+    void onScintillaCharAdded( wxStyledTextEvent& aEvent, SCINTILLA_TRICKS* aTricks );
     void OnFormattingHelp( wxHyperlinkEvent& aEvent ) override;
 
     bool TransferDataFromWindow() override;
@@ -51,5 +51,5 @@ private:
     SIMULATOR_FRAME*         m_frame;
     std::map<int, wxString>* m_signals;
 
-    HTML_MESSAGE_BOX*        m_helpWindow;
+    HTML_MESSAGE_BOX* m_helpWindow;
 };

@@ -44,8 +44,7 @@
 #include <settings/color_settings.h>
 #include <eeschema_settings.h>
 
-SCH_DRAG_NET_COLLISION_MONITOR::SCH_DRAG_NET_COLLISION_MONITOR( SCH_EDIT_FRAME* aFrame,
-                                                                KIGFX::VIEW* aView ) :
+SCH_DRAG_NET_COLLISION_MONITOR::SCH_DRAG_NET_COLLISION_MONITOR( SCH_EDIT_FRAME* aFrame, KIGFX::VIEW* aView ) :
         m_frame( aFrame ),
         m_view( aView ),
         m_overlay(),
@@ -81,7 +80,12 @@ void SCH_DRAG_NET_COLLISION_MONITOR::Initialize( const SCH_SELECTION& aSelection
         const auto record = [&]( SCH_ITEM* item )
         {
             recordItemNet( item );
-            item->RunOnChildren( [&]( SCH_ITEM* child ) { recordItemNet( child ); }, RECURSE_MODE::NO_RECURSE );
+            item->RunOnChildren(
+                    [&]( SCH_ITEM* child )
+                    {
+                        recordItemNet( child );
+                    },
+                    RECURSE_MODE::NO_RECURSE );
         };
 
         for( SCH_ITEM* item : m_frame->GetScreen()->Items() )
@@ -96,7 +100,7 @@ void SCH_DRAG_NET_COLLISION_MONITOR::Initialize( const SCH_SELECTION& aSelection
 
 
 bool SCH_DRAG_NET_COLLISION_MONITOR::Update( const std::vector<SCH_JUNCTION*>& aJunctions,
-                                              const SCH_SELECTION& aSelection )
+                                             const SCH_SELECTION&              aSelection )
 {
     std::vector<COLLISION_MARKER> markers;
 
@@ -191,25 +195,23 @@ KICURSOR SCH_DRAG_NET_COLLISION_MONITOR::AdjustCursor( KICURSOR aBaseCursor ) co
 
 
 std::optional<SCH_DRAG_NET_COLLISION_MONITOR::COLLISION_MARKER>
-SCH_DRAG_NET_COLLISION_MONITOR::analyzeJunction( SCH_JUNCTION* aJunction,
-                                               const SCH_SELECTION& aSelection ) const
+SCH_DRAG_NET_COLLISION_MONITOR::analyzeJunction( SCH_JUNCTION* aJunction, const SCH_SELECTION& aSelection ) const
 {
     if( !aJunction )
         return std::nullopt;
 
-    const VECTOR2I position = aJunction->GetPosition();
+    const VECTOR2I     position = aJunction->GetPosition();
     std::optional<int> firstNet;
-    bool differentNets = false;
-    bool movedNet = false;
-    const auto accumulate = [&]( SCH_ITEM* item )
+    bool               differentNets = false;
+    bool               movedNet = false;
+    const auto         accumulate = [&]( SCH_ITEM* item )
     {
         const auto found = m_itemNetCodes.find( item );
 
         if( found == m_itemNetCodes.end() || !found->second )
             return;
 
-        if( !item->IsConnected( position )
-            && !( item->Type() == SCH_LINE_T && item->HitTest( position ) ) )
+        if( !item->IsConnected( position ) && !( item->Type() == SCH_LINE_T && item->HitTest( position ) ) )
         {
             return;
         }
@@ -218,8 +220,7 @@ SCH_DRAG_NET_COLLISION_MONITOR::analyzeJunction( SCH_JUNCTION* aJunction,
             differentNets = true;
 
         firstNet = found->second;
-        movedNet |= item->IsSelected() || aSelection.Contains( item )
-                    || aSelection.Contains( item->GetParent() );
+        movedNet |= item->IsSelected() || aSelection.Contains( item ) || aSelection.Contains( item->GetParent() );
     };
     const auto visit = [&]( SCH_ITEM* item )
     {
@@ -307,13 +308,13 @@ void SCH_DRAG_NET_COLLISION_MONITOR::recordOriginalConnections( const SCH_SELECT
                     continue;
 
                 if( !candidate->IsConnected( point )
-                        && !( candidate->IsType( { SCH_LINE_T } ) && candidate->HitTest( point ) ) )
+                    && !( candidate->IsType( { SCH_LINE_T } ) && candidate->HitTest( point ) ) )
                 {
                     continue;
                 }
 
                 std::vector<VECTOR2I> candidatePoints = candidate->GetConnectionPoints();
-                size_t               candidateIndex = std::numeric_limits<size_t>::max();
+                size_t                candidateIndex = std::numeric_limits<size_t>::max();
 
                 for( size_t candidatePos = 0; candidatePos < candidatePoints.size(); ++candidatePos )
                 {
@@ -347,12 +348,13 @@ void SCH_DRAG_NET_COLLISION_MONITOR::recordOriginalConnections( const SCH_SELECT
                 if( !firstSelected && !secondSelected )
                     continue;
 
-                auto existing = std::find_if( m_originalConnections.begin(), m_originalConnections.end(),
-                        [&]( const ORIGINAL_CONNECTION& connection )
-                        {
-                            return connection.itemA == firstItem && connection.indexA == firstIndex
-                                   && connection.itemB == secondItem && connection.indexB == secondIndex;
-                        } );
+                auto existing =
+                        std::find_if( m_originalConnections.begin(), m_originalConnections.end(),
+                                      [&]( const ORIGINAL_CONNECTION& connection )
+                                      {
+                                          return connection.itemA == firstItem && connection.indexA == firstIndex
+                                                 && connection.itemB == secondItem && connection.indexB == secondIndex;
+                                      } );
 
                 if( existing != m_originalConnections.end() )
                     continue;
@@ -389,8 +391,8 @@ SCH_DRAG_NET_COLLISION_MONITOR::collectDisconnectedMarkers( const SCH_SELECTION&
         if( connection.indexA >= pointsA.size() || connection.indexB >= pointsB.size() )
             continue;
 
-        VECTOR2I pointA = pointsA[ connection.indexA ];
-        VECTOR2I pointB = pointsB[ connection.indexB ];
+        VECTOR2I pointA = pointsA[connection.indexA];
+        VECTOR2I pointB = pointsB[connection.indexB];
 
         // Check if the connection is still valid. Points match exactly.
         bool stillConnected = ( pointA == pointB );
@@ -405,15 +407,14 @@ SCH_DRAG_NET_COLLISION_MONITOR::collectDisconnectedMarkers( const SCH_SELECTION&
         if( stillConnected )
             continue;
 
-        bool relevant = itemA->IsSelected() || aSelection.Contains( itemA )
-                        || itemB->IsSelected() || aSelection.Contains( itemB );
+        bool relevant = itemA->IsSelected() || aSelection.Contains( itemA ) || itemB->IsSelected()
+                        || aSelection.Contains( itemB );
 
         if( !relevant )
             continue;
 
-        double radius = std::max( { 800.0,
-                                    static_cast<double>( itemA->GetPenWidth() ),
-                                    static_cast<double>( itemB->GetPenWidth() ) } );
+        double radius = std::max(
+                { 800.0, static_cast<double>( itemA->GetPenWidth() ), static_cast<double>( itemB->GetPenWidth() ) } );
 
         DISCONNECTION_MARKER marker;
         marker.pointA = pointA;
@@ -424,8 +425,8 @@ SCH_DRAG_NET_COLLISION_MONITOR::collectDisconnectedMarkers( const SCH_SELECTION&
 
     if( !markers.empty() )
     {
-    wxLogTrace( traceSchDragNetCollision,
-            "collectDisconnectedMarkers: Identified %zu disconnections", markers.size() );
+        wxLogTrace( traceSchDragNetCollision, "collectDisconnectedMarkers: Identified %zu disconnections",
+                    markers.size() );
     }
 
     return markers;

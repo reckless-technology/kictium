@@ -93,8 +93,8 @@ void PCB_IO_ODBPP::CreateEntity()
     m_netNames.clear();
     m_netNames.emplace( 0, wxS( "$NONE$" ) );
     std::map<int, wxString> bases;
-    std::map<int, wxString> anonymous = m_format.m_anonymizeNets ? FabAnonymousNetNames( *m_board )
-                                                                  : std::map<int, wxString>{};
+    std::map<int, wxString> anonymous =
+            m_format.m_anonymizeNets ? FabAnonymousNetNames( *m_board ) : std::map<int, wxString>{};
 
     for( const NETINFO_ITEM* net : m_board->GetNetInfo() )
     {
@@ -145,7 +145,6 @@ bool PCB_IO_ODBPP::GenerateFiles( ODB_TREE_WRITER& writer )
         {
             throw std::runtime_error( "Failed in generate files process.\n" + std::string( e.what() ) );
         }
-
     }
     return true;
 }
@@ -155,8 +154,7 @@ bool PCB_IO_ODBPP::ExportODB( const wxString& aFileName )
 {
     try
     {
-        std::shared_ptr<ODB_TREE_WRITER> writer =
-                std::make_shared<ODB_TREE_WRITER>( aFileName );
+        std::shared_ptr<ODB_TREE_WRITER> writer = std::make_shared<ODB_TREE_WRITER>( aFileName );
         writer->SetRootPath( writer->GetCurrentPath() );
 
         if( m_progressReporter )
@@ -238,8 +236,8 @@ void PCB_IO_ODBPP::ConfigureExport( BOARD& aBoard, const ODB_EXPORT_OPTIONS& aOp
 
     if( aOptions.m_variant )
     {
-        m_format.m_variantName = aOptions.m_variant->CmpNoCase( GetDefaultVariantName() ) == 0
-                                 ? wxString() : *aOptions.m_variant;
+        m_format.m_variantName =
+                aOptions.m_variant->CmpNoCase( GetDefaultVariantName() ) == 0 ? wxString() : *aOptions.m_variant;
     }
 
     m_format.m_productModelName = aOptions.m_productModelName;
@@ -257,8 +255,7 @@ void PCB_IO_ODBPP::ConfigureExport( BOARD& aBoard, const ODB_EXPORT_OPTIONS& aOp
         && !m_format.m_sections->Contains( FAB::SECTION::PACKAGES ) )
     {
         m_format.m_sections->Set( FAB::SECTION::PACKAGES );
-        Report( _( "ODB++ package section added because components reference packages." ),
-                RPT_SEVERITY_WARNING );
+        Report( _( "ODB++ package section added because components reference packages." ), RPT_SEVERITY_WARNING );
     }
 
     for( const ODB_LAYER_OVERRIDE& override : aOptions.m_layerOverrides )
@@ -285,13 +282,15 @@ void PCB_IO_ODBPP::ConfigureExport( BOARD& aBoard, const ODB_EXPORT_OPTIONS& aOp
     if( aOptions.m_precision < precisionFloor )
     {
         Report( wxString::Format( _( "ODB++ precision %d is below the minimum of %d for these units; "
-                                     "using %d." ), aOptions.m_precision, precisionFloor, m_format.m_sigfig ),
+                                     "using %d." ),
+                                  aOptions.m_precision, precisionFloor, m_format.m_sigfig ),
                 RPT_SEVERITY_WARNING );
     }
     else if( aOptions.m_precision > MaxPrecision() )
     {
-        Report( wxString::Format( _( "ODB++ precision %d is above the maximum of %d; using %d." ),
-                                  aOptions.m_precision, MaxPrecision(), m_format.m_sigfig ), RPT_SEVERITY_WARNING );
+        Report( wxString::Format( _( "ODB++ precision %d is above the maximum of %d; using %d." ), aOptions.m_precision,
+                                  MaxPrecision(), m_format.m_sigfig ),
+                RPT_SEVERITY_WARNING );
     }
 
     bool componentNets = m_format.Includes( FAB::SECTION::COMPONENTS );

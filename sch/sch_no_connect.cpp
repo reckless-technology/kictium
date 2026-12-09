@@ -30,7 +30,7 @@
 #include <geometry/geometry_utils.h>
 #include <sch_no_connect.h>
 #include <settings/color_settings.h>
-#include <default_values.h>    // For some default values
+#include <default_values.h> // For some default values
 #include <core/mirror.h>
 #include <trigo.h>
 #include <gr_basic.h>
@@ -39,10 +39,10 @@
 
 
 SCH_NO_CONNECT::SCH_NO_CONNECT( const VECTOR2I& pos ) :
-    SCH_ITEM( nullptr, SCH_NO_CONNECT_T )
+        SCH_ITEM( nullptr, SCH_NO_CONNECT_T )
 {
-    m_pos    = pos;
-    m_size   = schIUScale.MilsToIU( DEFAULT_NOCONNECT_SIZE );   // Default no-connect symbol size.
+    m_pos = pos;
+    m_size = schIUScale.MilsToIU( DEFAULT_NOCONNECT_SIZE ); // Default no-connect symbol size.
 
     SetLayer( LAYER_NOCONNECT );
 }
@@ -63,8 +63,7 @@ void SCH_NO_CONNECT::Serialize( google::protobuf::Any& aContainer ) const
     marker.mutable_id()->set_value( m_Uuid.AsStdString() );
     PackVector2( *marker.mutable_position(), m_pos, schIUScale );
     PackDistance( *marker.mutable_size(), m_size, schIUScale );
-    marker.set_locked( IsLocked() ? types::LockedState::LS_LOCKED
-                                  : types::LockedState::LS_UNLOCKED );
+    marker.set_locked( IsLocked() ? types::LockedState::LS_LOCKED : types::LockedState::LS_UNLOCKED );
 
     kiapi::common::PackCustomProperties( marker.mutable_custom_properties(), *this );
 
@@ -96,7 +95,7 @@ void SCH_NO_CONNECT::swapData( SCH_ITEM* aItem )
     wxCHECK_RET( ( aItem != nullptr ) && ( aItem->Type() == SCH_NO_CONNECT_T ),
                  wxT( "Cannot swap no connect data with invalid item." ) );
 
-    SCH_NO_CONNECT* item = (SCH_NO_CONNECT*)aItem;
+    SCH_NO_CONNECT* item = (SCH_NO_CONNECT*) aItem;
     std::swap( m_pos, item->m_pos );
     std::swap( m_size, item->m_size );
 }
@@ -119,7 +118,7 @@ std::vector<int> SCH_NO_CONNECT::ViewGetLayers() const
 }
 
 
-void SCH_NO_CONNECT::GetEndPoints( std::vector< DANGLING_END_ITEM >& aItemList )
+void SCH_NO_CONNECT::GetEndPoints( std::vector<DANGLING_END_ITEM>& aItemList )
 {
     DANGLING_END_ITEM item( NO_CONNECT_END, this, m_pos );
     aItemList.push_back( item );
@@ -153,7 +152,7 @@ void SCH_NO_CONNECT::Rotate( const VECTOR2I& aCenter, bool aRotateCCW )
 }
 
 
-bool SCH_NO_CONNECT::HasConnectivityChanges( const SCH_ITEM* aItem,
+bool SCH_NO_CONNECT::HasConnectivityChanges( const SCH_ITEM*       aItem,
                                              const SCH_SHEET_PATH* aInstance [[maybe_unused]] ) const
 {
     // Do not compare to ourself.
@@ -214,7 +213,8 @@ bool SCH_NO_CONNECT::HitTest( const SHAPE_LINE_CHAIN& aPoly, bool aContained ) c
 
 
 void SCH_NO_CONNECT::Plot( PLOTTER* aPlotter, bool aBackground, const SCH_PLOT_OPTS& aPlotOpts [[maybe_unused]],
-                           int aUnit [[maybe_unused]], int aBodyStyle [[maybe_unused]], const VECTOR2I& aOffset [[maybe_unused]], bool aDimmed [[maybe_unused]] )
+                           int aUnit [[maybe_unused]], int aBodyStyle [[maybe_unused]],
+                           const VECTOR2I& aOffset [[maybe_unused]], bool aDimmed [[maybe_unused]] )
 {
     if( aBackground )
         return;

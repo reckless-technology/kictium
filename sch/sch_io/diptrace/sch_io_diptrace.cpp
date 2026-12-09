@@ -36,12 +36,10 @@
 
 
 /// DipTrace schematic modern magic header: byte(7) + "DTSCHEM"
-static const std::vector<uint8_t> DIPTRACE_SCH_HEADER_V7 = { 0x07, 'D', 'T', 'S', 'C', 'H',
-                                                              'E',  'M' };
+static const std::vector<uint8_t> DIPTRACE_SCH_HEADER_V7 = { 0x07, 'D', 'T', 'S', 'C', 'H', 'E', 'M' };
 
 /// DipTrace schematic legacy magic header: byte(11) + "DTSCHEMx.yy"
-static const std::vector<uint8_t> DIPTRACE_SCH_HEADER_V11 = { 0x0B, 'D', 'T', 'S', 'C', 'H',
-                                                               'E',  'M' };
+static const std::vector<uint8_t> DIPTRACE_SCH_HEADER_V11 = { 0x0B, 'D', 'T', 'S', 'C', 'H', 'E', 'M' };
 
 
 bool SCH_IO_DIPTRACE::CanReadSchematicFile( const wxString& aFileName ) const
@@ -54,10 +52,8 @@ bool SCH_IO_DIPTRACE::CanReadSchematicFile( const wxString& aFileName ) const
 }
 
 
-SCH_SHEET* SCH_IO_DIPTRACE::LoadSchematicFile( const wxString& aFileName,
-                                                SCHEMATIC* aSchematic,
-                                                SCH_SHEET* aAppendToMe,
-                                                const std::map<std::string, UTF8>* aProperties [[maybe_unused]] )
+SCH_SHEET* SCH_IO_DIPTRACE::LoadSchematicFile( const wxString& aFileName, SCHEMATIC* aSchematic, SCH_SHEET* aAppendToMe,
+                                               const std::map<std::string, UTF8>* aProperties [[maybe_unused]] )
 {
     wxCHECK( !aFileName.IsEmpty() && aSchematic != nullptr, nullptr );
 
@@ -73,8 +69,7 @@ SCH_SHEET* SCH_IO_DIPTRACE::LoadSchematicFile( const wxString& aFileName,
 
     if( aAppendToMe )
     {
-        wxCHECK_MSG( aSchematic->IsValid(), nullptr,
-                     wxT( "Can't append to a schematic with no root!" ) );
+        wxCHECK_MSG( aSchematic->IsValid(), nullptr, wxT( "Can't append to a schematic with no root!" ) );
         rootSheet = &aSchematic->Root();
     }
     else

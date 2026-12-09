@@ -80,7 +80,7 @@ public:
      *
      * @param aCacheMgr is the pointer to the 3D cache manager.
      */
-    void Set3dCacheManager( S3D_CACHE* aCacheMgr ) noexcept { m_3dModelManager = aCacheMgr; }
+    void       Set3dCacheManager( S3D_CACHE* aCacheMgr ) noexcept { m_3dModelManager = aCacheMgr; }
     S3D_CACHE* Get3dCacheManager() const noexcept { return m_3dModelManager; }
 
     /**
@@ -109,7 +109,7 @@ public:
      *
      * @param aBoard board to process.
      */
-    void SetBoard( BOARD* aBoard ) noexcept { m_board = aBoard; }
+    void         SetBoard( BOARD* aBoard ) noexcept { m_board = aBoard; }
     const BOARD* GetBoard() const noexcept { return m_board; }
 
     void ReloadColorSettings() noexcept;
@@ -120,11 +120,11 @@ public:
     std::map<int, COLOR4D> GetLayerColors() const;
 
     std::map<int, COLOR4D> GetDefaultColors() const;
-    void SetLayerColors( const std::map<int, COLOR4D>& aColors );
+    void                   SetLayerColors( const std::map<int, COLOR4D>& aColors );
 
     std::bitset<LAYER_3D_END> GetVisibleLayers() const;
     std::bitset<LAYER_3D_END> GetDefaultVisibleLayers() const;
-    void SetVisibleLayers( const std::bitset<LAYER_3D_END>& aLayers );
+    void                      SetVisibleLayers( const std::bitset<LAYER_3D_END>& aLayers );
 
     /** Temporarily override preview visibility without changing the saved render settings. */
     void SetVisibilityOverride( const std::optional<std::bitset<LAYER_3D_END>>& aLayers )
@@ -213,7 +213,7 @@ public:
      *                   if footprint is on back (bottom) layer.
      * @return the Z position of 3D shapes, in 3D integer units.
      */
-    float GetFootprintZPos( bool aIsFlipped ) const ;
+    float GetFootprintZPos( bool aIsFlipped ) const;
 
     /**
      * Build the transform from footprint-local model units to 3D world units.
@@ -283,14 +283,14 @@ public:
      * @return the map containers of this board.
      */
     const MAP_CONTAINER_2D_BASE& GetLayerMap() const noexcept { return m_layerMap; }
-    const BVH_CONTAINER_2D* GetPlatedPadsFront() const noexcept { return m_platedPadsFront; }
-    const BVH_CONTAINER_2D* GetPlatedPadsBack() const noexcept { return m_platedPadsBack; }
-    const BVH_CONTAINER_2D* GetOffboardPadsFront() const noexcept { return m_offboardPadsFront; }
-    const BVH_CONTAINER_2D* GetOffboardPadsBack() const noexcept { return m_offboardPadsBack; }
+    const BVH_CONTAINER_2D*      GetPlatedPadsFront() const noexcept { return m_platedPadsFront; }
+    const BVH_CONTAINER_2D*      GetPlatedPadsBack() const noexcept { return m_platedPadsBack; }
+    const BVH_CONTAINER_2D*      GetOffboardPadsFront() const noexcept { return m_offboardPadsFront; }
+    const BVH_CONTAINER_2D*      GetOffboardPadsBack() const noexcept { return m_offboardPadsBack; }
 
     const MAP_CONTAINER_2D_BASE& GetLayerHoleMap() const noexcept { return m_layerHoleMap; }
-    const BVH_CONTAINER_2D& GetTH_IDs() const noexcept { return m_TH_IDs; }
-    const BVH_CONTAINER_2D& GetTH_ODs() const noexcept { return m_TH_ODs; }
+    const BVH_CONTAINER_2D&      GetTH_IDs() const noexcept { return m_TH_IDs; }
+    const BVH_CONTAINER_2D&      GetTH_ODs() const noexcept { return m_TH_ODs; }
 
     /**
      * Get through hole outside diameter 2D polygons.
@@ -299,128 +299,74 @@ public:
      *
      * @return a container with through hold outside diameter 2D polygons.
      */
-    const SHAPE_POLY_SET& GetTH_ODPolys() const noexcept
-    {
-        return m_TH_ODPolys;
-    }
+    const SHAPE_POLY_SET& GetTH_ODPolys() const noexcept { return m_TH_ODPolys; }
 
-    const BVH_CONTAINER_2D& GetViaAnnuli() const noexcept
-    {
-        return m_viaAnnuli;
-    }
+    const BVH_CONTAINER_2D& GetViaAnnuli() const noexcept { return m_viaAnnuli; }
 
-    const SHAPE_POLY_SET& GetViaAnnuliPolys() const noexcept
-    {
-        return m_viaAnnuliPolys;
-    }
+    const SHAPE_POLY_SET& GetViaAnnuliPolys() const noexcept { return m_viaAnnuliPolys; }
 
-    const SHAPE_POLY_SET& GetNPTH_ODPolys() const noexcept
-    {
-        return m_NPTH_ODPolys;
-    }
+    const SHAPE_POLY_SET& GetNPTH_ODPolys() const noexcept { return m_NPTH_ODPolys; }
 
     /**
      * @return a container with through hole via hole outside diameters.
      */
-    const BVH_CONTAINER_2D& GetViaTH_ODs() const noexcept
-    {
-        return m_viaTH_ODs;
-    }
+    const BVH_CONTAINER_2D& GetViaTH_ODs() const noexcept { return m_viaTH_ODs; }
 
-    const SHAPE_POLY_SET& GetViaTH_ODPolys() const noexcept
-    {
-        return m_viaTH_ODPolys;
-    }
+    const SHAPE_POLY_SET& GetViaTH_ODPolys() const noexcept { return m_viaTH_ODPolys; }
 
     /**
      *  Get the secondary and tertiary drill polygons.
      *
      */
-    const SHAPE_POLY_SET& GetFrontBackdrillPolys() const noexcept
-    {
-        return m_FrontBackdrillPolys;
-    }
+    const SHAPE_POLY_SET& GetFrontBackdrillPolys() const noexcept { return m_FrontBackdrillPolys; }
 
-    const SHAPE_POLY_SET& GetBackBackdrillPolys() const noexcept
-    {
-        return m_BackBackdrillPolys;
-    }
+    const SHAPE_POLY_SET& GetBackBackdrillPolys() const noexcept { return m_BackBackdrillPolys; }
 
-    const BVH_CONTAINER_2D& GetFrontBackdrillCutouts() const noexcept
-    {
-        return m_frontBackdrillCutouts;
-    }
+    const BVH_CONTAINER_2D& GetFrontBackdrillCutouts() const noexcept { return m_frontBackdrillCutouts; }
 
-    const BVH_CONTAINER_2D& GetBackBackdrillCutouts() const noexcept
-    {
-        return m_backBackdrillCutouts;
-    }
+    const BVH_CONTAINER_2D& GetBackBackdrillCutouts() const noexcept { return m_backBackdrillCutouts; }
 
     /**
      * Get the container of counterbore cutout geometry for the front (top) side.
      * These are circles representing the counterbore diameter for cutting into the board.
      */
-    const BVH_CONTAINER_2D& GetFrontCounterboreCutouts() const noexcept
-    {
-        return m_frontCounterboreCutouts;
-    }
+    const BVH_CONTAINER_2D& GetFrontCounterboreCutouts() const noexcept { return m_frontCounterboreCutouts; }
 
     /**
      * Get the container of counterbore cutout geometry for the back (bottom) side.
      */
-    const BVH_CONTAINER_2D& GetBackCounterboreCutouts() const noexcept
-    {
-        return m_backCounterboreCutouts;
-    }
+    const BVH_CONTAINER_2D& GetBackCounterboreCutouts() const noexcept { return m_backCounterboreCutouts; }
 
     /**
      * Get the container of countersink cutout geometry for the front (top) side.
      * These are circles representing the countersink outer diameter for cutting into the board.
      */
-    const BVH_CONTAINER_2D& GetFrontCountersinkCutouts() const noexcept
-    {
-        return m_frontCountersinkCutouts;
-    }
+    const BVH_CONTAINER_2D& GetFrontCountersinkCutouts() const noexcept { return m_frontCountersinkCutouts; }
 
     /**
      * Get the container of countersink cutout geometry for the back (bottom) side.
      */
-    const BVH_CONTAINER_2D& GetBackCountersinkCutouts() const noexcept
-    {
-        return m_backCountersinkCutouts;
-    }
+    const BVH_CONTAINER_2D& GetBackCountersinkCutouts() const noexcept { return m_backCountersinkCutouts; }
 
     /**
      * Get the polygon set of counterbore outer diameters for the front (top) side.
      */
-    const SHAPE_POLY_SET& GetFrontCounterborePolys() const noexcept
-    {
-        return m_frontCounterborePolys;
-    }
+    const SHAPE_POLY_SET& GetFrontCounterborePolys() const noexcept { return m_frontCounterborePolys; }
 
     /**
      * Get the polygon set of counterbore outer diameters for the back (bottom) side.
      */
-    const SHAPE_POLY_SET& GetBackCounterborePolys() const noexcept
-    {
-        return m_backCounterborePolys;
-    }
+    const SHAPE_POLY_SET& GetBackCounterborePolys() const noexcept { return m_backCounterborePolys; }
 
     /**
      * Get the polygon set of countersink outer diameters for the front (top) side.
      */
-    const SHAPE_POLY_SET& GetFrontCountersinkPolys() const noexcept
-    {
-        return m_frontCountersinkPolys;
-    }
+    const SHAPE_POLY_SET& GetFrontCountersinkPolys() const noexcept { return m_frontCountersinkPolys; }
 
     /**
      * Get the polygon set of countersink outer diameters for the back (bottom) side.
      */
-    const SHAPE_POLY_SET& GetBackCountersinkPolys() const noexcept
-    {
-        return m_backCountersinkPolys;
-    }
+    const SHAPE_POLY_SET& GetBackCountersinkPolys() const noexcept { return m_backCountersinkPolys; }
 
     unsigned int GetViaCount() const noexcept { return m_viaCount; }
     unsigned int GetHoleCount() const noexcept { return m_holeCount; }
@@ -459,23 +405,14 @@ public:
      */
     const MAP_POLY& GetPolyMap() const noexcept { return m_layers_poly; }
 
-    const SHAPE_POLY_SET* GetFrontPlatedCopperPolys()
-    {
-        return m_frontPlatedCopperPolys;
-    }
+    const SHAPE_POLY_SET* GetFrontPlatedCopperPolys() { return m_frontPlatedCopperPolys; }
 
-    const SHAPE_POLY_SET* GetBackPlatedCopperPolys()
-    {
-        return m_backPlatedCopperPolys;
-    }
+    const SHAPE_POLY_SET* GetBackPlatedCopperPolys() { return m_backPlatedCopperPolys; }
 
     const MAP_POLY& GetHoleIdPolysMap() const noexcept { return m_layerHoleIdPolys; }
     const MAP_POLY& GetHoleOdPolysMap() const noexcept { return m_layerHoleOdPolys; }
 
-    bool ShowMissingModels()
-    {
-        return m_IsPreviewer || m_Cfg->m_Render.show_missing_models;
-    }
+    bool ShowMissingModels() { return m_IsPreviewer || m_Cfg->m_Render.show_missing_models; }
 
 private:
     /**
@@ -497,7 +434,7 @@ private:
                                 int aMargin = 0, const BOARD_ITEM* aOwner = nullptr );
 
     // Generate the pad shape on board layers. The pad hole is not generated by createPadWithMargin
-    void createPadWithMargin( const PAD *aPad, CONTAINER_2D_BASE* aDstContainer, PCB_LAYER_ID aLayer,
+    void createPadWithMargin( const PAD* aPad, CONTAINER_2D_BASE* aDstContainer, PCB_LAYER_ID aLayer,
                               const VECTOR2I& aMargin ) const;
 
     // Generate the hole shape of aPad, stored in aDstContainer
@@ -537,138 +474,137 @@ public:
     static std::vector<CUSTOM_COLOR_ITEM> g_FinishColors;
     static std::vector<CUSTOM_COLOR_ITEM> g_BoardColors;
 
-    static KIGFX::COLOR4D                 g_DefaultBackgroundTop;
-    static KIGFX::COLOR4D                 g_DefaultBackgroundBot;
-    static KIGFX::COLOR4D                 g_DefaultSilkscreen;
-    static KIGFX::COLOR4D                 g_DefaultSolderMask;
-    static KIGFX::COLOR4D                 g_DefaultSolderPaste;
-    static KIGFX::COLOR4D                 g_DefaultAdhesive;
-    static KIGFX::COLOR4D                 g_DefaultSurfaceFinish;
-    static KIGFX::COLOR4D                 g_DefaultBoardBody;
-    static KIGFX::COLOR4D                 g_DefaultComments;
-    static KIGFX::COLOR4D                 g_DefaultECOs;
-    static KIGFX::COLOR4D                 g_DefaultFabColor;
-    static KIGFX::COLOR4D                 g_DefaultCourtyardColor;
+    static KIGFX::COLOR4D g_DefaultBackgroundTop;
+    static KIGFX::COLOR4D g_DefaultBackgroundBot;
+    static KIGFX::COLOR4D g_DefaultSilkscreen;
+    static KIGFX::COLOR4D g_DefaultSolderMask;
+    static KIGFX::COLOR4D g_DefaultSolderPaste;
+    static KIGFX::COLOR4D g_DefaultAdhesive;
+    static KIGFX::COLOR4D g_DefaultSurfaceFinish;
+    static KIGFX::COLOR4D g_DefaultBoardBody;
+    static KIGFX::COLOR4D g_DefaultComments;
+    static KIGFX::COLOR4D g_DefaultECOs;
+    static KIGFX::COLOR4D g_DefaultFabColor;
+    static KIGFX::COLOR4D g_DefaultCourtyardColor;
 
 public:
     EDA_3D_VIEWER_SETTINGS* m_Cfg;
 
-    bool                    m_IsBoardView;
-    bool                    m_MousewheelPanning;
-    bool                    m_IsPreviewer;          ///< true if we're in a 3D preview panel, false
-                                                    ///<   for the standard 3D viewer
+    bool m_IsBoardView;
+    bool m_MousewheelPanning;
+    bool m_IsPreviewer; ///< true if we're in a 3D preview panel, false
+                        ///<   for the standard 3D viewer
 
-    SFVEC4F                 m_BgColorBot;           ///< background bottom color
-    SFVEC4F                 m_BgColorTop;           ///< background top color
-    SFVEC4F                 m_BoardBodyColor;
-    SFVEC4F                 m_SolderMaskColorBot;
-    SFVEC4F                 m_SolderMaskColorTop;
-    SFVEC4F                 m_SolderPasteColor;
-    SFVEC4F                 m_AdhesiveColor;
-    SFVEC4F                 m_SilkScreenColorBot;
-    SFVEC4F                 m_SilkScreenColorTop;
-    SFVEC4F                 m_CopperColor;
-    SFVEC4F                 m_UserDrawingsColor;
-    SFVEC4F                 m_UserCommentsColor;
-    SFVEC4F                 m_ECO1Color;
-    SFVEC4F                 m_ECO2Color;
-    SFVEC4F                 m_FFabColor;
-    SFVEC4F                 m_BFabColor;
-    SFVEC4F                 m_FCourtyardColor;
-    SFVEC4F                 m_BCourtyardColor;
-    SFVEC4F                 m_UserDefinedLayerColor[45];
+    SFVEC4F m_BgColorBot; ///< background bottom color
+    SFVEC4F m_BgColorTop; ///< background top color
+    SFVEC4F m_BoardBodyColor;
+    SFVEC4F m_SolderMaskColorBot;
+    SFVEC4F m_SolderMaskColorTop;
+    SFVEC4F m_SolderPasteColor;
+    SFVEC4F m_AdhesiveColor;
+    SFVEC4F m_SilkScreenColorBot;
+    SFVEC4F m_SilkScreenColorTop;
+    SFVEC4F m_CopperColor;
+    SFVEC4F m_UserDrawingsColor;
+    SFVEC4F m_UserCommentsColor;
+    SFVEC4F m_ECO1Color;
+    SFVEC4F m_ECO2Color;
+    SFVEC4F m_FFabColor;
+    SFVEC4F m_BFabColor;
+    SFVEC4F m_FCourtyardColor;
+    SFVEC4F m_BCourtyardColor;
+    SFVEC4F m_UserDefinedLayerColor[45];
 
-    std::map<int, COLOR4D>  m_ColorOverrides;  ///< allows to override color scheme colors
-    std::map<int, COLOR4D>  m_BoardEditorColors; ///< list of colors used by the board editor
+    std::map<int, COLOR4D> m_ColorOverrides;    ///< allows to override color scheme colors
+    std::map<int, COLOR4D> m_BoardEditorColors; ///< list of colors used by the board editor
 
 private:
-    BOARD*                  m_board;
-    S3D_CACHE*              m_3dModelManager;
+    BOARD*     m_board;
+    S3D_CACHE* m_3dModelManager;
 
     std::optional<std::bitset<LAYER_3D_END>> m_visibilityOverride;
 
-    VECTOR2I                m_boardPos;             ///< Board center position in board internal units.
-    VECTOR2I                m_boardSize;            ///< Board size in board internal units.
-    SFVEC3F                 m_boardCenter;          ///< 3D center position of the board in 3D units.
-    BBOX_3D                 m_boardBoundingBox;     ///< 3D bounding box of the board in 3D units.
+    VECTOR2I m_boardPos;         ///< Board center position in board internal units.
+    VECTOR2I m_boardSize;        ///< Board size in board internal units.
+    SFVEC3F  m_boardCenter;      ///< 3D center position of the board in 3D units.
+    BBOX_3D  m_boardBoundingBox; ///< 3D bounding box of the board in 3D units.
 
-    MAP_POLY                m_layers_poly;          ///< Amalgamated polygon contours for various types
-                                                    ///<   of items
+    MAP_POLY m_layers_poly; ///< Amalgamated polygon contours for various types
+                            ///<   of items
 
-    SHAPE_POLY_SET*         m_frontPlatedCopperPolys;
-    SHAPE_POLY_SET*         m_backPlatedCopperPolys;
+    SHAPE_POLY_SET* m_frontPlatedCopperPolys;
+    SHAPE_POLY_SET* m_backPlatedCopperPolys;
 
-    MAP_POLY                m_layerHoleOdPolys;     ///< Hole outer diameters (per layer)
-    MAP_POLY                m_layerHoleIdPolys;     ///< Hole inner diameters (per layer)
+    MAP_POLY m_layerHoleOdPolys; ///< Hole outer diameters (per layer)
+    MAP_POLY m_layerHoleIdPolys; ///< Hole inner diameters (per layer)
 
-    SHAPE_POLY_SET          m_FrontBackdrillPolys;  ///< Board front backdril polygons F.Cu->in
-    SHAPE_POLY_SET          m_BackBackdrillPolys;   ///< Board back backdrill polygons B.Cu->in
+    SHAPE_POLY_SET m_FrontBackdrillPolys; ///< Board front backdril polygons F.Cu->in
+    SHAPE_POLY_SET m_BackBackdrillPolys;  ///< Board back backdrill polygons B.Cu->in
 
-    SHAPE_POLY_SET          m_NPTH_ODPolys;         ///< NPTH outer diameters
-    SHAPE_POLY_SET          m_TH_ODPolys;           ///< PTH outer diameters
-    SHAPE_POLY_SET          m_viaTH_ODPolys;        ///< Via hole outer diameters
-    SHAPE_POLY_SET          m_viaAnnuliPolys;       ///< Via annular ring outer diameters
+    SHAPE_POLY_SET m_NPTH_ODPolys;   ///< NPTH outer diameters
+    SHAPE_POLY_SET m_TH_ODPolys;     ///< PTH outer diameters
+    SHAPE_POLY_SET m_viaTH_ODPolys;  ///< Via hole outer diameters
+    SHAPE_POLY_SET m_viaAnnuliPolys; ///< Via annular ring outer diameters
 
-    SHAPE_POLY_SET          m_frontCounterborePolys;   ///< Counterbore outer diameters on front
-    SHAPE_POLY_SET          m_backCounterborePolys;    ///< Counterbore outer diameters on back
-    SHAPE_POLY_SET          m_frontCountersinkPolys;   ///< Countersink outer diameters on front
-    SHAPE_POLY_SET          m_backCountersinkPolys;    ///< Countersink outer diameters on back
+    SHAPE_POLY_SET m_frontCounterborePolys; ///< Counterbore outer diameters on front
+    SHAPE_POLY_SET m_backCounterborePolys;  ///< Counterbore outer diameters on back
+    SHAPE_POLY_SET m_frontCountersinkPolys; ///< Countersink outer diameters on front
+    SHAPE_POLY_SET m_backCountersinkPolys;  ///< Countersink outer diameters on back
 
-    SHAPE_POLY_SET          m_board_poly;           ///< Board outline polygon.
+    SHAPE_POLY_SET m_board_poly; ///< Board outline polygon.
 
-    MAP_CONTAINER_2D_BASE   m_layerMap;             ///< 2D elements for each layer.
-    MAP_CONTAINER_2D_BASE   m_layerHoleMap;         ///< Holes for each layer.
+    MAP_CONTAINER_2D_BASE m_layerMap;     ///< 2D elements for each layer.
+    MAP_CONTAINER_2D_BASE m_layerHoleMap; ///< Holes for each layer.
 
-    BVH_CONTAINER_2D*       m_platedPadsFront;
-    BVH_CONTAINER_2D*       m_platedPadsBack;
-    BVH_CONTAINER_2D*       m_offboardPadsFront;
-    BVH_CONTAINER_2D*       m_offboardPadsBack;
+    BVH_CONTAINER_2D* m_platedPadsFront;
+    BVH_CONTAINER_2D* m_platedPadsBack;
+    BVH_CONTAINER_2D* m_offboardPadsFront;
+    BVH_CONTAINER_2D* m_offboardPadsBack;
 
-    BVH_CONTAINER_2D        m_TH_ODs;               ///< List of PTH outer diameters
-    BVH_CONTAINER_2D        m_TH_IDs;               ///< List of PTH inner diameters
-    BVH_CONTAINER_2D        m_viaAnnuli;            ///< List of via annular rings
-    BVH_CONTAINER_2D        m_viaTH_ODs;            ///< List of via hole outer diameters
+    BVH_CONTAINER_2D m_TH_ODs;    ///< List of PTH outer diameters
+    BVH_CONTAINER_2D m_TH_IDs;    ///< List of PTH inner diameters
+    BVH_CONTAINER_2D m_viaAnnuli; ///< List of via annular rings
+    BVH_CONTAINER_2D m_viaTH_ODs; ///< List of via hole outer diameters
 
-    BVH_CONTAINER_2D        m_frontBackdrillCutouts;     ///< Backdrill cutouts to the front of the board
-                                                         ///<   (may come from either secondary or tertiary drills)
-    BVH_CONTAINER_2D        m_backBackdrillCutouts;      ///< Backdrill cutouts to the back of the board
-                                                         ///<   (may come from either secondary or tertiary drills)
+    BVH_CONTAINER_2D m_frontBackdrillCutouts; ///< Backdrill cutouts to the front of the board
+                                              ///<   (may come from either secondary or tertiary drills)
+    BVH_CONTAINER_2D m_backBackdrillCutouts;  ///< Backdrill cutouts to the back of the board
+                                              ///<   (may come from either secondary or tertiary drills)
 
-    BVH_CONTAINER_2D        m_frontCounterboreCutouts;   ///< Counterbore cutouts on front (top)
-    BVH_CONTAINER_2D        m_backCounterboreCutouts;    ///< Counterbore cutouts on back (bottom)
-    BVH_CONTAINER_2D        m_frontCountersinkCutouts;   ///< Countersink cutouts on front (top)
-    BVH_CONTAINER_2D        m_backCountersinkCutouts;    ///< Countersink cutouts on back (bottom)
+    BVH_CONTAINER_2D m_frontCounterboreCutouts; ///< Counterbore cutouts on front (top)
+    BVH_CONTAINER_2D m_backCounterboreCutouts;  ///< Counterbore cutouts on back (bottom)
+    BVH_CONTAINER_2D m_frontCountersinkCutouts; ///< Countersink cutouts on front (top)
+    BVH_CONTAINER_2D m_backCountersinkCutouts;  ///< Countersink cutouts on back (bottom)
 
-    int                     m_copperLayersCount;
+    int m_copperLayersCount;
 
-    double                  m_biuTo3Dunits;         ///< Scale factor to convert board internal units
-                                              ///<  to 3D units normalized between -1.0 and 1.0.
+    double m_biuTo3Dunits; ///< Scale factor to convert board internal units
+                           ///<  to 3D units normalized between -1.0 and 1.0.
 
     std::map<PCB_LAYER_ID, float> m_layerZcoordTop;    ///< Top (End) Z pos of each layer in 3D units.
     std::map<PCB_LAYER_ID, float> m_layerZcoordBottom; ///< Bottom (Start) Z pos of each layer.
 
-    float                   m_frontCopperThickness3DU;
-    float                   m_backCopperThickness3DU;
-    float                   m_boardBodyThickness3DU;
-    float                   m_nonCopperLayerThickness3DU;
-    float                   m_frontMaskThickness3DU;
-    float                   m_backMaskThickness3DU;
-    float                   m_solderPasteLayerThickness3DU;
+    float m_frontCopperThickness3DU;
+    float m_backCopperThickness3DU;
+    float m_boardBodyThickness3DU;
+    float m_nonCopperLayerThickness3DU;
+    float m_frontMaskThickness3DU;
+    float m_backMaskThickness3DU;
+    float m_solderPasteLayerThickness3DU;
 
-    unsigned int            m_trackCount;
-    float                   m_averageTrackWidth;
-    unsigned int            m_viaCount;
-    float                   m_averageViaHoleDiameter;
-    unsigned int            m_holeCount;
-    float                   m_averageHoleDiameter;
+    unsigned int m_trackCount;
+    float        m_averageTrackWidth;
+    unsigned int m_viaCount;
+    float        m_averageViaHoleDiameter;
+    unsigned int m_holeCount;
+    float        m_averageHoleDiameter;
 
     /**
      * Trace mask used to enable or disable debug output for this class. Output can be turned
      * on by setting the WXTRACE environment variable to "KI_TRACE_EDA_CINFO3D_VISU". See the
      * wxWidgets documentation on wxLogTrace for more information.
      */
-    static const wxChar*    m_logTrace;
-
+    static const wxChar* m_logTrace;
 };
 
 

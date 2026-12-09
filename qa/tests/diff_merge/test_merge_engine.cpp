@@ -40,7 +40,7 @@ ITEM_CHANGE makeAdded( const KIID& aUuid, const wxString& aType = wxS( "PCB_TRAC
     ITEM_CHANGE c;
     c.id.push_back( aUuid );
     c.typeName = aType;
-    c.kind     = CHANGE_KIND::ADDED;
+    c.kind = CHANGE_KIND::ADDED;
     return c;
 }
 
@@ -50,7 +50,7 @@ ITEM_CHANGE makeRemoved( const KIID& aUuid, const wxString& aType = wxS( "PCB_TR
     ITEM_CHANGE c;
     c.id.push_back( aUuid );
     c.typeName = aType;
-    c.kind     = CHANGE_KIND::REMOVED;
+    c.kind = CHANGE_KIND::REMOVED;
     return c;
 }
 
@@ -60,12 +60,12 @@ ITEM_CHANGE makeModifiedWidth( const KIID& aUuid, int aBefore, int aAfter )
     ITEM_CHANGE c;
     c.id.push_back( aUuid );
     c.typeName = wxS( "PCB_TRACK" );
-    c.kind     = CHANGE_KIND::MODIFIED;
+    c.kind = CHANGE_KIND::MODIFIED;
 
     PROPERTY_DELTA d;
-    d.name   = wxS( "Width" );
+    d.name = wxS( "Width" );
     d.before = DIFF_VALUE::FromInt( aBefore );
-    d.after  = DIFF_VALUE::FromInt( aAfter );
+    d.after = DIFF_VALUE::FromInt( aAfter );
     c.properties.push_back( std::move( d ) );
 
     return c;
@@ -164,22 +164,22 @@ BOOST_AUTO_TEST_CASE( OrthogonalPropertyEditsAutoMerge )
     ITEM_CHANGE ourChange;
     ourChange.id.push_back( id );
     ourChange.typeName = wxS( "FOOTPRINT" );
-    ourChange.kind     = CHANGE_KIND::MODIFIED;
+    ourChange.kind = CHANGE_KIND::MODIFIED;
     PROPERTY_DELTA p1;
     p1.name = wxS( "Position X" );
     p1.before = DIFF_VALUE::FromInt( 0 );
-    p1.after  = DIFF_VALUE::FromInt( 1000 );
+    p1.after = DIFF_VALUE::FromInt( 1000 );
     ourChange.properties.push_back( p1 );
     ours.changes.push_back( ourChange );
 
     ITEM_CHANGE theirChange;
     theirChange.id.push_back( id );
     theirChange.typeName = wxS( "FOOTPRINT" );
-    theirChange.kind     = CHANGE_KIND::MODIFIED;
+    theirChange.kind = CHANGE_KIND::MODIFIED;
     PROPERTY_DELTA p2;
     p2.name = wxS( "Reference" );
     p2.before = DIFF_VALUE::FromString( wxS( "R1" ) );
-    p2.after  = DIFF_VALUE::FromString( wxS( "R2" ) );
+    p2.after = DIFF_VALUE::FromString( wxS( "R2" ) );
     theirChange.properties.push_back( p2 );
     theirs.changes.push_back( theirChange );
 
@@ -216,7 +216,7 @@ BOOST_AUTO_TEST_CASE( SamePropertyDifferentValuesConflicts )
 
     DOCUMENT_DIFF ours;
     DOCUMENT_DIFF theirs;
-    ours.changes.push_back(  makeModifiedWidth( id, 100, 200 ) );
+    ours.changes.push_back( makeModifiedWidth( id, 100, 200 ) );
     theirs.changes.push_back( makeModifiedWidth( id, 100, 300 ) );
 
     KICAD_MERGE_ENGINE engine;
@@ -235,7 +235,7 @@ BOOST_AUTO_TEST_CASE( SamePropertyEqualValuesAutoMerges )
 
     DOCUMENT_DIFF ours;
     DOCUMENT_DIFF theirs;
-    ours.changes.push_back(  makeModifiedWidth( id, 100, 250 ) );
+    ours.changes.push_back( makeModifiedWidth( id, 100, 250 ) );
     theirs.changes.push_back( makeModifiedWidth( id, 100, 250 ) );
 
     KICAD_MERGE_ENGINE engine;
@@ -256,7 +256,7 @@ BOOST_AUTO_TEST_CASE( ZoneEditMarksRequiresZoneRefill )
     ITEM_CHANGE z;
     z.id.push_back( id );
     z.typeName = wxS( "ZONE" );
-    z.kind     = CHANGE_KIND::MODIFIED;
+    z.kind = CHANGE_KIND::MODIFIED;
     ours.changes.push_back( z );
 
     KICAD_MERGE_ENGINE engine;
@@ -277,7 +277,7 @@ BOOST_AUTO_TEST_CASE( TrackEditMarksConnectivityRebuild )
     ITEM_CHANGE t;
     t.id.push_back( id );
     t.typeName = wxS( "PCB_TRACK" );
-    t.kind     = CHANGE_KIND::MODIFIED;
+    t.kind = CHANGE_KIND::MODIFIED;
     ours.changes.push_back( t );
 
     KICAD_MERGE_ENGINE engine;
@@ -298,7 +298,7 @@ BOOST_AUTO_TEST_CASE( DuplicateUuidIsAlwaysConflict )
     ITEM_CHANGE dup;
     dup.id.push_back( id );
     dup.typeName = wxS( "PCB_TRACK" );
-    dup.kind     = CHANGE_KIND::DUPLICATE_UUID;
+    dup.kind = CHANGE_KIND::DUPLICATE_UUID;
     ours.changes.push_back( dup );
 
     KICAD_MERGE_ENGINE engine;
@@ -321,7 +321,7 @@ BOOST_AUTO_TEST_CASE( MergePlanJsonRoundTrip )
     KICAD_MERGE_ENGINE engine;
     MERGE_PLAN         plan = engine.Plan( ours, theirs );
 
-    nlohmann::json j    = plan.ToJson();
+    nlohmann::json j = plan.ToJson();
     MERGE_PLAN     back = MERGE_PLAN::FromJson( j );
 
     // Sizes alone could miss a swap of actions <-> unresolved or a content
@@ -329,7 +329,7 @@ BOOST_AUTO_TEST_CASE( MergePlanJsonRoundTrip )
     BOOST_REQUIRE_EQUAL( back.actions.size(), plan.actions.size() );
     for( std::size_t i = 0; i < plan.actions.size(); ++i )
     {
-        BOOST_CHECK( back.actions[i].id   == plan.actions[i].id );
+        BOOST_CHECK( back.actions[i].id == plan.actions[i].id );
         BOOST_CHECK( back.actions[i].kind == plan.actions[i].kind );
     }
 
@@ -337,7 +337,7 @@ BOOST_AUTO_TEST_CASE( MergePlanJsonRoundTrip )
     for( std::size_t i = 0; i < plan.unresolved.size(); ++i )
         BOOST_CHECK( back.unresolved[i] == plan.unresolved[i] );
 
-    BOOST_CHECK_EQUAL( back.requiresZoneRefill,          plan.requiresZoneRefill );
+    BOOST_CHECK_EQUAL( back.requiresZoneRefill, plan.requiresZoneRefill );
     BOOST_CHECK_EQUAL( back.requiresConnectivityRebuild, plan.requiresConnectivityRebuild );
 }
 
@@ -348,7 +348,7 @@ BOOST_AUTO_TEST_CASE( MergePlanFromJsonMissingRequiresFieldsDefaultsFalse )
     // requires* fields so plans serialized before those flags existed
     // load cleanly with conservative defaults. Pin that contract.
     nlohmann::json j;
-    j["actions"]    = nlohmann::json::array();
+    j["actions"] = nlohmann::json::array();
     j["unresolved"] = nlohmann::json::array();
 
     MERGE_PLAN plan = MERGE_PLAN::FromJson( j );
@@ -374,7 +374,7 @@ BOOST_AUTO_TEST_CASE( ItemResolutionJsonRoundTripAllKinds )
     for( ITEM_RES kind : kinds )
     {
         ITEM_RESOLUTION r;
-        r.id   = KIID_PATH( id.AsString() );
+        r.id = KIID_PATH( id.AsString() );
         r.kind = kind;
 
         ITEM_RESOLUTION back = ITEM_RESOLUTION::FromJson( r.ToJson() );
@@ -393,7 +393,7 @@ BOOST_AUTO_TEST_CASE( ItemResolutionJsonRoundTripCarriesProps )
     KIID id;
 
     ITEM_RESOLUTION r;
-    r.id   = KIID_PATH( id.AsString() );
+    r.id = KIID_PATH( id.AsString() );
     r.kind = ITEM_RES::MERGE_PROPS;
 
     PROPERTY_RESOLUTION pickOurs;
@@ -402,8 +402,8 @@ BOOST_AUTO_TEST_CASE( ItemResolutionJsonRoundTripCarriesProps )
     r.props.push_back( pickOurs );
 
     PROPERTY_RESOLUTION custom;
-    custom.name        = wxS( "Layer" );
-    custom.kind        = PROP_RES::CUSTOM;
+    custom.name = wxS( "Layer" );
+    custom.kind = PROP_RES::CUSTOM;
     custom.customValue = DIFF_VALUE::FromInt( 42 );
     r.props.push_back( custom );
 
@@ -433,10 +433,10 @@ BOOST_AUTO_TEST_CASE( PropertyResolutionJsonRoundTripAllKinds )
     };
 
     const CASE kinds[] = {
-        { PROP_RES::OURS,     "ours"     },
-        { PROP_RES::THEIRS,   "theirs"   },
+        { PROP_RES::OURS, "ours" },
+        { PROP_RES::THEIRS, "theirs" },
         { PROP_RES::ANCESTOR, "ancestor" },
-        { PROP_RES::CUSTOM,   "custom"   },
+        { PROP_RES::CUSTOM, "custom" },
     };
 
     for( const CASE& c : kinds )
@@ -456,8 +456,7 @@ BOOST_AUTO_TEST_CASE( PropertyResolutionJsonRoundTripAllKinds )
 
             if( c.kind == PROP_RES::CUSTOM )
             {
-                BOOST_CHECK( PROPERTY_RESOLUTION::FromJson( j ).customValue
-                             == DIFF_VALUE::FromInt( 42 ) );
+                BOOST_CHECK( PROPERTY_RESOLUTION::FromJson( j ).customValue == DIFF_VALUE::FromInt( 42 ) );
             }
         }
     }
@@ -493,17 +492,17 @@ BOOST_AUTO_TEST_CASE( ChildChangesAreIndexedRecursively )
     ITEM_CHANGE ourParent;
     ourParent.id.push_back( parentId );
     ourParent.typeName = wxS( "FOOTPRINT" );
-    ourParent.kind     = CHANGE_KIND::MODIFIED;
+    ourParent.kind = CHANGE_KIND::MODIFIED;
 
     ITEM_CHANGE ourChild;
     ourChild.id.push_back( parentId );
     ourChild.id.push_back( childId );
     ourChild.typeName = wxS( "PAD" );
-    ourChild.kind     = CHANGE_KIND::MODIFIED;
+    ourChild.kind = CHANGE_KIND::MODIFIED;
     PROPERTY_DELTA d1;
-    d1.name   = wxS( "Number" );
+    d1.name = wxS( "Number" );
     d1.before = DIFF_VALUE::FromString( wxS( "1" ) );
-    d1.after  = DIFF_VALUE::FromString( wxS( "A" ) );
+    d1.after = DIFF_VALUE::FromString( wxS( "A" ) );
     ourChild.properties.push_back( d1 );
     ourParent.children.push_back( ourChild );
 
@@ -514,9 +513,9 @@ BOOST_AUTO_TEST_CASE( ChildChangesAreIndexedRecursively )
     ITEM_CHANGE theirChild = ourChild;
     theirChild.properties.clear();
     PROPERTY_DELTA d2;
-    d2.name   = wxS( "Number" );
+    d2.name = wxS( "Number" );
     d2.before = DIFF_VALUE::FromString( wxS( "1" ) );
-    d2.after  = DIFF_VALUE::FromString( wxS( "B" ) );
+    d2.after = DIFF_VALUE::FromString( wxS( "B" ) );
     theirChild.properties.push_back( d2 );
     theirParent.children.push_back( theirChild );
 
@@ -554,22 +553,22 @@ BOOST_AUTO_TEST_CASE( PreferAutoMergeFalseConflictsOrthogonalEdits )
     ITEM_CHANGE o;
     o.id.push_back( id );
     o.typeName = wxS( "FOOTPRINT" );
-    o.kind     = CHANGE_KIND::MODIFIED;
+    o.kind = CHANGE_KIND::MODIFIED;
     PROPERTY_DELTA d1;
-    d1.name   = wxS( "Position X" );
+    d1.name = wxS( "Position X" );
     d1.before = DIFF_VALUE::FromInt( 0 );
-    d1.after  = DIFF_VALUE::FromInt( 1000 );
+    d1.after = DIFF_VALUE::FromInt( 1000 );
     o.properties.push_back( d1 );
     ours.changes.push_back( o );
 
     ITEM_CHANGE t;
     t.id.push_back( id );
     t.typeName = wxS( "FOOTPRINT" );
-    t.kind     = CHANGE_KIND::MODIFIED;
+    t.kind = CHANGE_KIND::MODIFIED;
     PROPERTY_DELTA d2;
-    d2.name   = wxS( "Reference" );
+    d2.name = wxS( "Reference" );
     d2.before = DIFF_VALUE::FromString( wxS( "R1" ) );
-    d2.after  = DIFF_VALUE::FromString( wxS( "R2" ) );
+    d2.after = DIFF_VALUE::FromString( wxS( "R2" ) );
     t.properties.push_back( d2 );
     theirs.changes.push_back( t );
 
@@ -595,7 +594,7 @@ BOOST_AUTO_TEST_CASE( EmptyPropertyDeltasOnBothSidesConflicts )
     ITEM_CHANGE c1;
     c1.id.push_back( id );
     c1.typeName = wxS( "PCB_TRACK" );
-    c1.kind     = CHANGE_KIND::MODIFIED;
+    c1.kind = CHANGE_KIND::MODIFIED;
     ours.changes.push_back( c1 );
 
     ITEM_CHANGE c2 = c1;
@@ -618,9 +617,9 @@ namespace
 PROPERTY_DELTA MakeDelta( const wxString& aName, int aBefore, int aAfter )
 {
     PROPERTY_DELTA d;
-    d.name   = aName;
+    d.name = aName;
     d.before = DIFF_VALUE::FromInt( aBefore );
-    d.after  = DIFF_VALUE::FromInt( aAfter );
+    d.after = DIFF_VALUE::FromInt( aAfter );
     return d;
 }
 
@@ -628,14 +627,14 @@ PROPERTY_DELTA MakeDelta( const wxString& aName, int aBefore, int aAfter )
 KICAD_MERGE_ENGINE::OPTIONS DefaultOptions()
 {
     KICAD_MERGE_ENGINE::OPTIONS o;
-    return o;   // preferAutoMerge=true, autoResolveEqualValues=true
+    return o; // preferAutoMerge=true, autoResolveEqualValues=true
 }
 
 
 KICAD_MERGE_ENGINE::OPTIONS StrictOptions()
 {
     KICAD_MERGE_ENGINE::OPTIONS o;
-    o.preferAutoMerge        = false;
+    o.preferAutoMerge = false;
     o.autoResolveEqualValues = false;
     return o;
 }
@@ -646,7 +645,7 @@ KICAD_MERGE_ENGINE::OPTIONS StrictOptions()
 BOOST_AUTO_TEST_CASE( ResolveProperty_OnlyOurs_ReturnsOursClean )
 {
     PROPERTY_DELTA ours = MakeDelta( wxS( "Width" ), 10, 20 );
-    auto outcome = ResolvePropertyConflict( &ours, nullptr, DefaultOptions() );
+    auto           outcome = ResolvePropertyConflict( &ours, nullptr, DefaultOptions() );
     BOOST_CHECK( outcome.kind == PROP_RES::OURS );
     BOOST_CHECK( !outcome.isUnresolved );
 }
@@ -655,7 +654,7 @@ BOOST_AUTO_TEST_CASE( ResolveProperty_OnlyOurs_ReturnsOursClean )
 BOOST_AUTO_TEST_CASE( ResolveProperty_OnlyTheirs_ReturnsTheirsClean )
 {
     PROPERTY_DELTA theirs = MakeDelta( wxS( "Width" ), 10, 30 );
-    auto outcome = ResolvePropertyConflict( nullptr, &theirs, DefaultOptions() );
+    auto           outcome = ResolvePropertyConflict( nullptr, &theirs, DefaultOptions() );
     BOOST_CHECK( outcome.kind == PROP_RES::THEIRS );
     BOOST_CHECK( !outcome.isUnresolved );
 }
@@ -683,7 +682,7 @@ BOOST_AUTO_TEST_CASE( ResolveProperty_BothSameAfter_AutoResolvesEqual )
 {
     // Both sides changed to the same final value — autoResolveEqualValues
     // picks OURS without flagging unresolved.
-    PROPERTY_DELTA ours   = MakeDelta( wxS( "Width" ), 10, 25 );
+    PROPERTY_DELTA ours = MakeDelta( wxS( "Width" ), 10, 25 );
     PROPERTY_DELTA theirs = MakeDelta( wxS( "Width" ), 10, 25 );
 
     auto outcome = ResolvePropertyConflict( &ours, &theirs, DefaultOptions() );
@@ -695,7 +694,7 @@ BOOST_AUTO_TEST_CASE( ResolveProperty_BothSameAfter_AutoResolvesEqual )
 BOOST_AUTO_TEST_CASE( ResolveProperty_BothSameAfter_StrictReportsConflict )
 {
     // With autoResolveEqualValues=false, equal end values still conflict.
-    PROPERTY_DELTA ours   = MakeDelta( wxS( "Width" ), 10, 25 );
+    PROPERTY_DELTA ours = MakeDelta( wxS( "Width" ), 10, 25 );
     PROPERTY_DELTA theirs = MakeDelta( wxS( "Width" ), 10, 25 );
 
     auto outcome = ResolvePropertyConflict( &ours, &theirs, StrictOptions() );
@@ -708,7 +707,7 @@ BOOST_AUTO_TEST_CASE( ResolveProperty_OursNoOp_TakesTheirs )
 {
     // Ours' "after" equals its "before" — a no-op edit. With preferAutoMerge,
     // theirs (which actually changed) wins.
-    PROPERTY_DELTA ours   = MakeDelta( wxS( "Width" ), 10, 10 );
+    PROPERTY_DELTA ours = MakeDelta( wxS( "Width" ), 10, 10 );
     PROPERTY_DELTA theirs = MakeDelta( wxS( "Width" ), 10, 30 );
 
     auto outcome = ResolvePropertyConflict( &ours, &theirs, DefaultOptions() );
@@ -719,7 +718,7 @@ BOOST_AUTO_TEST_CASE( ResolveProperty_OursNoOp_TakesTheirs )
 
 BOOST_AUTO_TEST_CASE( ResolveProperty_TheirsNoOp_TakesOurs )
 {
-    PROPERTY_DELTA ours   = MakeDelta( wxS( "Width" ), 10, 30 );
+    PROPERTY_DELTA ours = MakeDelta( wxS( "Width" ), 10, 30 );
     PROPERTY_DELTA theirs = MakeDelta( wxS( "Width" ), 10, 10 );
 
     auto outcome = ResolvePropertyConflict( &ours, &theirs, DefaultOptions() );
@@ -731,7 +730,7 @@ BOOST_AUTO_TEST_CASE( ResolveProperty_TheirsNoOp_TakesOurs )
 BOOST_AUTO_TEST_CASE( ResolveProperty_NoOpDetectionRequiresPreferAutoMerge )
 {
     // Even when ours is a no-op, strict options should report a conflict.
-    PROPERTY_DELTA ours   = MakeDelta( wxS( "Width" ), 10, 10 );
+    PROPERTY_DELTA ours = MakeDelta( wxS( "Width" ), 10, 10 );
     PROPERTY_DELTA theirs = MakeDelta( wxS( "Width" ), 10, 30 );
 
     auto outcome = ResolvePropertyConflict( &ours, &theirs, StrictOptions() );
@@ -746,8 +745,8 @@ BOOST_AUTO_TEST_CASE( ResolveProperty_TheirsNoOpRequiresMatchingBefore )
     // different baseline. Without the matching-before check on the theirs-
     // no-op branch, this case would silently take OURS (a stale baseline on
     // theirs would override a real edit on ours).
-    PROPERTY_DELTA ours   = MakeDelta( wxS( "Width" ), 10, 30 );  // changed
-    PROPERTY_DELTA theirs = MakeDelta( wxS( "Width" ), 5, 5 );    // no-op, stale before
+    PROPERTY_DELTA ours = MakeDelta( wxS( "Width" ), 10, 30 ); // changed
+    PROPERTY_DELTA theirs = MakeDelta( wxS( "Width" ), 5, 5 ); // no-op, stale before
 
     auto outcome = ResolvePropertyConflict( &ours, &theirs, DefaultOptions() );
     BOOST_CHECK( outcome.isUnresolved );
@@ -759,8 +758,8 @@ BOOST_AUTO_TEST_CASE( ResolveProperty_OursNoOpRequiresMatchingBefore )
     // Ours' before/after are equal (no-op), but ours' before differs from
     // theirs' before — the "ours didn't really change" branch is gated on
     // matching before values, so this falls through to the conflict path.
-    PROPERTY_DELTA ours   = MakeDelta( wxS( "Width" ), 5, 5 );    // no-op
-    PROPERTY_DELTA theirs = MakeDelta( wxS( "Width" ), 10, 30 );  // changed
+    PROPERTY_DELTA ours = MakeDelta( wxS( "Width" ), 5, 5 );     // no-op
+    PROPERTY_DELTA theirs = MakeDelta( wxS( "Width" ), 10, 30 ); // changed
 
     auto outcome = ResolvePropertyConflict( &ours, &theirs, DefaultOptions() );
     BOOST_CHECK( outcome.isUnresolved );
@@ -769,7 +768,7 @@ BOOST_AUTO_TEST_CASE( ResolveProperty_OursNoOpRequiresMatchingBefore )
 
 BOOST_AUTO_TEST_CASE( ResolveProperty_BothDivergent_UnresolvedConflict )
 {
-    PROPERTY_DELTA ours   = MakeDelta( wxS( "Width" ), 10, 20 );
+    PROPERTY_DELTA ours = MakeDelta( wxS( "Width" ), 10, 20 );
     PROPERTY_DELTA theirs = MakeDelta( wxS( "Width" ), 10, 30 );
 
     auto outcome = ResolvePropertyConflict( &ours, &theirs, DefaultOptions() );

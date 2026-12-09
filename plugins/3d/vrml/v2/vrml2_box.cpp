@@ -28,7 +28,8 @@
 #include "plugins/3dapi/ifsg_all.h"
 
 
-WRL2BOX::WRL2BOX() : WRL2NODE()
+WRL2BOX::WRL2BOX() :
+        WRL2NODE()
 {
     m_Type = WRL2NODES::WRL2_BOX;
     size.x = 2.0;
@@ -37,7 +38,8 @@ WRL2BOX::WRL2BOX() : WRL2NODE()
 }
 
 
-WRL2BOX::WRL2BOX( WRL2NODE* aParent ) : WRL2NODE()
+WRL2BOX::WRL2BOX( WRL2NODE* aParent ) :
+        WRL2NODE()
 {
     m_Type = WRL2NODES::WRL2_BOX;
     m_Parent = aParent;
@@ -73,8 +75,9 @@ bool WRL2BOX::Read( WRLPROC& proc, WRL2BASE* aTopNode [[maybe_unused]] )
 
     if( proc.eof() )
     {
-        wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                          " * [INFO] bad file format; unexpected eof %s." ),
+        wxLogTrace( traceVrmlPlugin,
+                    wxT( "%s:%s:%d\n"
+                         " * [INFO] bad file format; unexpected eof %s." ),
                     __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition() );
 
         return false;
@@ -101,9 +104,10 @@ bool WRL2BOX::Read( WRLPROC& proc, WRL2BASE* aTopNode [[maybe_unused]] )
 
     if( !proc.ReadName( glob ) )
     {
-        wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                          "%s" ),
-                    __FILE__, __FUNCTION__, __LINE__ , proc.GetError() );
+        wxLogTrace( traceVrmlPlugin,
+                    wxT( "%s:%s:%d\n"
+                         "%s" ),
+                    __FILE__, __FUNCTION__, __LINE__, proc.GetError() );
 
         return false;
     }
@@ -113,12 +117,12 @@ bool WRL2BOX::Read( WRLPROC& proc, WRL2BASE* aTopNode [[maybe_unused]] )
     {
         if( !proc.ReadSFVec3f( size ) )
         {
-            wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d"
-                                              " * [INFO] invalid size %s\n"
-                                              " * [INFO] file: '%s'\n"
-                                              "%s" ),
-                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(),
-                            proc.GetFileName(), proc.GetError() );
+            wxLogTrace( traceVrmlPlugin,
+                        wxT( "%s:%s:%d"
+                             " * [INFO] invalid size %s\n"
+                             " * [INFO] file: '%s'\n"
+                             "%s" ),
+                        __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), proc.GetFileName(), proc.GetError() );
 
             return false;
         }
@@ -128,22 +132,22 @@ bool WRL2BOX::Read( WRLPROC& proc, WRL2BASE* aTopNode [[maybe_unused]] )
     }
     else
     {
-        wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d"
-                                          " * [INFO] invalid Box %s\n"
-                                          " * [INFO] file: '%s'\n" ),
-                    __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(),
-                    proc.GetFileName() );
+        wxLogTrace( traceVrmlPlugin,
+                    wxT( "%s:%s:%d"
+                         " * [INFO] invalid Box %s\n"
+                         " * [INFO] file: '%s'\n" ),
+                    __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), proc.GetFileName() );
 
         return false;
     }
 
     if( size.x < 1e-6 || size.y < 1e-6 || size.z < 1e-6 )
     {
-        wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d"
-                                          " * [INFO] invalid Box size %s\n"
-                                          " * [INFO] file: '%s'\n" ),
-                    __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(),
-                    proc.GetFileName() );
+        wxLogTrace( traceVrmlPlugin,
+                    wxT( "%s:%s:%d"
+                         " * [INFO] invalid Box size %s\n"
+                         " * [INFO] file: '%s'\n" ),
+                    __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), proc.GetFileName() );
 
         /// @note If this box is bad, should false be returned here?
     }
@@ -154,9 +158,10 @@ bool WRL2BOX::Read( WRLPROC& proc, WRL2BASE* aTopNode [[maybe_unused]] )
         return true;
     }
 
-    wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d"
-                                      " * [INFO] invalid size %s (no closing brace).\n"
-                                      " * [INFO] file: '%s'\n" ),
+    wxLogTrace( traceVrmlPlugin,
+                wxT( "%s:%s:%d"
+                     " * [INFO] invalid size %s (no closing brace).\n"
+                     " * [INFO] file: '%s'\n" ),
                 __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), proc.GetFileName() );
 
     return false;
@@ -182,8 +187,7 @@ SGNODE* WRL2BOX::TranslateToSG( SGNODE* aParent )
     S3D::SGTYPES ptype = S3D::GetSGNodeType( aParent );
 
     wxCHECK_MSG( aParent && ( ptype == S3D::SGTYPE_SHAPE ), nullptr,
-                 wxString::Format( wxT( "Box does not have a Shape parent (parent ID: %s)" ),
-                                   ptype ) );
+                 wxString::Format( wxT( "Box does not have a Shape parent (parent ID: %s)" ), ptype ) );
 
     // do not render a bad box
     if( size.x < 1e-6 || size.y < 1e-6 || size.z < 1e-6 )
@@ -193,13 +197,11 @@ SGNODE* WRL2BOX::TranslateToSG( SGNODE* aParent )
     {
         if( nullptr != aParent )
         {
-            if( nullptr == S3D::GetSGNodeParent( m_sgNode )
-                && !S3D::AddSGNodeChild( aParent, m_sgNode ) )
+            if( nullptr == S3D::GetSGNodeParent( m_sgNode ) && !S3D::AddSGNodeChild( aParent, m_sgNode ) )
             {
                 return nullptr;
             }
-            else if( aParent != S3D::GetSGNodeParent( m_sgNode )
-                     && !S3D::AddSGNodeRef( aParent, m_sgNode ) )
+            else if( aParent != S3D::GetSGNodeParent( m_sgNode ) && !S3D::AddSGNodeRef( aParent, m_sgNode ) )
             {
                 return nullptr;
             }
@@ -209,13 +211,13 @@ SGNODE* WRL2BOX::TranslateToSG( SGNODE* aParent )
     }
 
     // create the vertices, triangle indices, and normals
-    float x = size.x / 2.0;
-    float y = size.y / 2.0;
-    float z = size.z / 2.0;
-    std::vector< SGPOINT > vertices;
-    std::vector< SGVECTOR > norms;
-    std::vector< int > idx;
-    int base = 0;
+    float                 x = size.x / 2.0;
+    float                 y = size.y / 2.0;
+    float                 z = size.z / 2.0;
+    std::vector<SGPOINT>  vertices;
+    std::vector<SGVECTOR> norms;
+    std::vector<int>      idx;
+    int                   base = 0;
 
     vertices.reserve( 6 * 4 );
     norms.reserve( 6 * 4 );
@@ -223,9 +225,9 @@ SGNODE* WRL2BOX::TranslateToSG( SGNODE* aParent )
 
     // top
     vertices.emplace_back( -x, -y, z );
-    vertices.emplace_back(  x, -y, z );
-    vertices.emplace_back(  x,  y, z );
-    vertices.emplace_back( -x,  y, z );
+    vertices.emplace_back( x, -y, z );
+    vertices.emplace_back( x, y, z );
+    vertices.emplace_back( -x, y, z );
     norms.emplace_back( 0.0, 0.0, 1.0 );
     norms.emplace_back( 0.0, 0.0, 1.0 );
     norms.emplace_back( 0.0, 0.0, 1.0 );
@@ -240,9 +242,9 @@ SGNODE* WRL2BOX::TranslateToSG( SGNODE* aParent )
 
     // bottom
     vertices.emplace_back( -x, -y, -z );
-    vertices.emplace_back(  x, -y, -z );
-    vertices.emplace_back(  x,  y, -z );
-    vertices.emplace_back( -x,  y, -z );
+    vertices.emplace_back( x, -y, -z );
+    vertices.emplace_back( x, y, -z );
+    vertices.emplace_back( -x, y, -z );
     norms.emplace_back( 0.0, 0.0, -1.0 );
     norms.emplace_back( 0.0, 0.0, -1.0 );
     norms.emplace_back( 0.0, 0.0, -1.0 );
@@ -256,10 +258,10 @@ SGNODE* WRL2BOX::TranslateToSG( SGNODE* aParent )
     base += 4;
 
     // front
-    vertices.emplace_back( -x, -y,  z );
+    vertices.emplace_back( -x, -y, z );
     vertices.emplace_back( -x, -y, -z );
-    vertices.emplace_back(  x, -y, -z );
-    vertices.emplace_back(  x, -y,  z );
+    vertices.emplace_back( x, -y, -z );
+    vertices.emplace_back( x, -y, z );
     norms.emplace_back( 0.0, -1.0, 0.0 );
     norms.emplace_back( 0.0, -1.0, 0.0 );
     norms.emplace_back( 0.0, -1.0, 0.0 );
@@ -273,10 +275,10 @@ SGNODE* WRL2BOX::TranslateToSG( SGNODE* aParent )
     base += 4;
 
     // back
-    vertices.emplace_back( -x, y,  z );
+    vertices.emplace_back( -x, y, z );
     vertices.emplace_back( -x, y, -z );
-    vertices.emplace_back(  x, y, -z );
-    vertices.emplace_back(  x, y,  z );
+    vertices.emplace_back( x, y, -z );
+    vertices.emplace_back( x, y, z );
     norms.emplace_back( 0.0, 1.0, 0.0 );
     norms.emplace_back( 0.0, 1.0, 0.0 );
     norms.emplace_back( 0.0, 1.0, 0.0 );
@@ -291,9 +293,9 @@ SGNODE* WRL2BOX::TranslateToSG( SGNODE* aParent )
 
     // left
     vertices.emplace_back( -x, -y, -z );
-    vertices.emplace_back( -x, -y,  z );
-    vertices.emplace_back( -x,  y,  z );
-    vertices.emplace_back( -x,  y, -z );
+    vertices.emplace_back( -x, -y, z );
+    vertices.emplace_back( -x, y, z );
+    vertices.emplace_back( -x, y, -z );
     norms.emplace_back( -1.0, 0.0, 0.0 );
     norms.emplace_back( -1.0, 0.0, 0.0 );
     norms.emplace_back( -1.0, 0.0, 0.0 );
@@ -308,9 +310,9 @@ SGNODE* WRL2BOX::TranslateToSG( SGNODE* aParent )
 
     // right
     vertices.emplace_back( x, -y, -z );
-    vertices.emplace_back( x, -y,  z );
-    vertices.emplace_back( x,  y,  z );
-    vertices.emplace_back( x,  y, -z );
+    vertices.emplace_back( x, -y, z );
+    vertices.emplace_back( x, y, z );
+    vertices.emplace_back( x, y, -z );
     norms.emplace_back( 1.0, 0.0, 0.0 );
     norms.emplace_back( 1.0, 0.0, 0.0 );
     norms.emplace_back( 1.0, 0.0, 0.0 );
@@ -323,7 +325,7 @@ SGNODE* WRL2BOX::TranslateToSG( SGNODE* aParent )
     idx.push_back( base + 2 );
 
     IFSG_FACESET fsNode( aParent );
-    IFSG_COORDS cpNode( fsNode );
+    IFSG_COORDS  cpNode( fsNode );
     cpNode.SetCoordsList( vertices.size(), &vertices[0] );
     IFSG_COORDINDEX ciNode( fsNode );
     ciNode.SetIndices( idx.size(), &idx[0] );

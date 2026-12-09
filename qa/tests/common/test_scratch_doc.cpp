@@ -89,7 +89,9 @@ BOOST_AUTO_TEST_CASE( LivePathGetsItsOwnScratchProject )
                     scratchPath = aProject->GetProjectFullName();
                     return std::make_unique<int>( 1 );
                 },
-                []( int* ) {} );
+                []( int* )
+                {
+                } );
 
         BOOST_REQUIRE( doc.doc );
         BOOST_REQUIRE( handed );
@@ -138,7 +140,9 @@ BOOST_AUTO_TEST_CASE( OtherPathLoadsAndUnloadsItsProject )
                     handed = aProject;
                     return std::make_unique<int>( 1 );
                 },
-                []( int* ) {} );
+                []( int* )
+                {
+                } );
 
         BOOST_REQUIRE( handed );
         BOOST_CHECK_EQUAL( handed, mgr.GetProject( proPath ) );

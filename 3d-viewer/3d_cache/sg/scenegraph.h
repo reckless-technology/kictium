@@ -47,9 +47,9 @@ public:
     virtual ~SCENEGRAPH();
 
     virtual bool SetParent( SGNODE* aParent, bool notify = true ) override;
-    SGNODE* FindNode(const char *aNodeName, const SGNODE *aCaller) override;
-    bool AddRefNode( SGNODE* aNode ) override;
-    bool AddChildNode( SGNODE* aNode ) override;
+    SGNODE*      FindNode( const char* aNodeName, const SGNODE* aCaller ) override;
+    bool         AddRefNode( SGNODE* aNode ) override;
+    bool         AddChildNode( SGNODE* aNode ) override;
 
     void ReNameNodes( void ) override;
     bool WriteVRML( std::ostream& aFile, bool aReuseFlag ) override;
@@ -57,8 +57,7 @@ public:
     bool WriteCache( std::ostream& aFile, SGNODE* parentNode ) override;
     bool ReadCache( std::istream& aFile, SGNODE* parentNode ) override;
 
-    bool Prepare( const glm::dmat4* aTransform, S3D::MATLIST& materials,
-                  std::vector< SMESH >& meshes );
+    bool Prepare( const glm::dmat4* aTransform, S3D::MATLIST& materials, std::vector<SMESH>& meshes );
 
 private:
     void unlinkNode( const SGNODE* aNode, bool isChild );
@@ -69,10 +68,10 @@ public:
     SGPOINT  center;
     SGPOINT  translation;
     SGVECTOR rotation_axis;
-    double   rotation_angle;    // radians
+    double   rotation_angle; // radians
     SGPOINT  scale;
     SGVECTOR scale_axis;
-    double   scale_angle;       // radians
+    double   scale_angle; // radians
 
 private:
     // The following are items which may be defined for reuse
@@ -81,11 +80,11 @@ private:
     // responsibility of the plugin to perform any necessary
     // conversions to comply with the restrictions imposed by
     // this scene graph structure
-    std::vector< SCENEGRAPH* > m_Transforms;   // local Transform nodes
-    std::vector< SGSHAPE* > m_Shape;           // local Shape nodes
+    std::vector<SCENEGRAPH*> m_Transforms; // local Transform nodes
+    std::vector<SGSHAPE*>    m_Shape;      // local Shape nodes
 
-    std::vector< SCENEGRAPH* > m_RTransforms;   // referenced Transform nodes
-    std::vector< SGSHAPE* > m_RShape;           // referenced Shape nodes
+    std::vector<SCENEGRAPH*> m_RTransforms; // referenced Transform nodes
+    std::vector<SGSHAPE*>    m_RShape;      // referenced Shape nodes
 };
 
 /*
@@ -102,4 +101,4 @@ private:
     }
 */
 
-#endif  // SCENE_GRAPH_H
+#endif // SCENE_GRAPH_H

@@ -45,14 +45,14 @@ protected:
 
     SCH_REFERENCE_LIST getAdditionalRefs();
 
-    void        checkAnnotation( std::vector<REANNOTATED_REFERENCE> aRefs );
+    void checkAnnotation( std::vector<REANNOTATED_REFERENCE> aRefs );
 
     SCH_REFERENCE_LIST           m_refsToReannotate;
     SCH_MULTI_UNIT_REFERENCE_MAP m_lockedRefs;
 };
 
 
-void TEST_SCH_REFERENCE_LIST_FIXTURE::loadTestCase( wxString aSchematicRelativePath,
+void TEST_SCH_REFERENCE_LIST_FIXTURE::loadTestCase( wxString                           aSchematicRelativePath,
                                                     std::vector<REANNOTATED_REFERENCE> aRefs )
 {
     m_refsToReannotate.Clear();
@@ -79,8 +79,7 @@ void TEST_SCH_REFERENCE_LIST_FIXTURE::loadTestCase( wxString aSchematicRelativeP
 }
 
 
-SCH_SYMBOL* TEST_SCH_REFERENCE_LIST_FIXTURE::getSymbolByKIID( wxString        aKIID,
-                                                              SCH_SHEET_PATH* aSymbolPath )
+SCH_SYMBOL* TEST_SCH_REFERENCE_LIST_FIXTURE::getSymbolByKIID( wxString aKIID, SCH_SHEET_PATH* aSymbolPath )
 {
     KIID        symKIID( aKIID );
     SCH_ITEM*   foundItem = m_schematic->ResolveItem( symKIID, aSymbolPath );
@@ -124,9 +123,9 @@ BOOST_FIXTURE_TEST_SUITE( SchReferenceList, TEST_SCH_REFERENCE_LIST_FIXTURE )
 
 struct REANNOTATION_CASE
 {
-    std::string m_caseName;
-    wxString    m_SchematicRelativePath;
-    int         m_StartNumber;
+    std::string                        m_caseName;
+    wxString                           m_SchematicRelativePath;
+    int                                m_StartNumber;
     std::vector<REANNOTATED_REFERENCE> m_ExpectedReannotations;
 };
 
@@ -398,7 +397,7 @@ BOOST_AUTO_TEST_CASE( ReannotateSameValueMultiUnitPreservesGrouping )
     for( SCH_ITEM* item : sheetPath.LastScreen()->Items().OfType( SCH_SYMBOL_T ) )
     {
         SCH_SYMBOL* sym = static_cast<SCH_SYMBOL*>( item );
-        symbolsByUUID[ sym->m_Uuid.AsString() ] = sym;
+        symbolsByUUID[sym->m_Uuid.AsString()] = sym;
     }
 
     BOOST_REQUIRE_EQUAL( symbolsByUUID.size(), 6u );
@@ -422,7 +421,7 @@ BOOST_AUTO_TEST_CASE( ReannotateSameValueMultiUnitPreservesGrouping )
     // Simulate the FIXED design block placement flow:
     // Build locked groups BEFORE clearing, then use aResetAnnotation=true.
     // This keeps multi-unit groups intact.
-    SCH_REFERENCE_LIST references;
+    SCH_REFERENCE_LIST           references;
     SCH_MULTI_UNIT_REFERENCE_MAP lockedSymbols;
 
     for( auto& [uuid, sym] : symbolsByUUID )

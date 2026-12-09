@@ -60,10 +60,8 @@ static const std::vector<std::tuple<wxString, wxString>> altium_to_kicad_footpri
 /**
  * Compare all footprints declared in a *.PcbLib file with their KiCad reference footprint
  */
-BOOST_DATA_TEST_CASE( AltiumPcbLibImport2,
-                      boost::unit_test::data::make(altium_to_kicad_footprint_property),
-                      altiumLibraryName,
-                      kicadLibraryName )
+BOOST_DATA_TEST_CASE( AltiumPcbLibImport2, boost::unit_test::data::make( altium_to_kicad_footprint_property ),
+                      altiumLibraryName, kicadLibraryName )
 {
     std::string dataPath = KI_TEST::GetPcbnewTestDataDir() + "plugins/altium/pcblib/";
 

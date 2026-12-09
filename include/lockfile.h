@@ -53,7 +53,7 @@ static const wxChar* traceLockFile = wxT( "KICAD_LOCKING" );
 class LOCKFILE
 {
 public:
-    LOCKFILE( const wxString &filename, bool aRemoveOnRelease = true ) :
+    LOCKFILE( const wxString& filename, bool aRemoveOnRelease = true ) :
             m_removeOnRelease( aRemoveOnRelease )
     {
         if( filename.IsEmpty() )
@@ -70,7 +70,7 @@ public:
             return;
         }
 
-        bool created = false;
+        bool                             created = false;
         KIPLATFORM::IO::FILE_LOCK::STATE state = m_lock.Acquire( m_lockFilename, created );
 
         if( !m_lock.IsOpen() )
@@ -92,7 +92,7 @@ public:
         readOwner();
 
         // Whoever wrote this lock holds it until their process dies, so a lock we can take is
-        // one nobody is using. 
+        // one nobody is using.
         if( state == KIPLATFORM::IO::FILE_LOCK::STATE::HELD
             && ( IsLockedByMe() || KIPLATFORM::ENV::IsRemovablePath( m_lockFilename ) ) )
         {
@@ -154,10 +154,7 @@ public:
         other.m_owned = false;
     }
 
-    ~LOCKFILE()
-    {
-        UnlockFile();
-    }
+    ~LOCKFILE() { UnlockFile(); }
 
     /**
      * Unlock and remove the file from the filesystem as long as we still own it.
@@ -227,14 +224,14 @@ private:
     // Only Inspect() builds a lock that holds nothing
     LOCKFILE() = default;
 
-    wxString m_lockFilename;
-    wxString m_username;
-    wxString m_hostname;
-    wxString m_token;
+    wxString                  m_lockFilename;
+    wxString                  m_username;
+    wxString                  m_hostname;
+    wxString                  m_token;
     KIPLATFORM::IO::FILE_LOCK m_lock;
-    bool m_owned = false;
-    bool m_status = false;
-    bool m_removeOnRelease = false;
+    bool                      m_owned = false;
+    bool                      m_status = false;
+    bool                      m_removeOnRelease = false;
 
     /**
      * @return a value no other lock will carry.  Process ids cannot serve here: sandboxed
@@ -247,8 +244,7 @@ private:
         uint64_t high = ( static_cast<uint64_t>( rd() ) << 32 ) | rd();
         uint64_t low = ( static_cast<uint64_t>( rd() ) << 32 ) | rd();
 
-        return wxString::Format( wxS( "%016llx%016llx" ),
-                                 static_cast<unsigned long long>( high ),
+        return wxString::Format( wxS( "%016llx%016llx" ), static_cast<unsigned long long>( high ),
                                  static_cast<unsigned long long>( low ) );
     }
 
@@ -314,7 +310,7 @@ private:
                 m_token = wxString( record.value( "token", std::string() ) );
             }
         }
-        catch(...)
+        catch( ... )
         {
             // best efforts
         }
@@ -339,7 +335,7 @@ private:
             if( m_token == wxString( record.value( "token", std::string() ) ) )
                 return true;
         }
-        catch(...)
+        catch( ... )
         {
             return false;
         }

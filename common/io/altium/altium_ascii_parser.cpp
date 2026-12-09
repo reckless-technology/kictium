@@ -31,8 +31,8 @@ ALTIUM_ASCII_PARSER::ALTIUM_ASCII_PARSER( const wxString& aInputFile ) :
 std::map<wxString, wxString> ALTIUM_ASCII_PARSER::ReadProperties()
 {
     std::map<wxString, wxString> kv;
-    std::string str;
-    std::string line;
+    std::string                  str;
+    std::string                  line;
 
     // Lines ending with |> continue on the next line
     do
@@ -112,10 +112,9 @@ std::map<wxString, wxString> ALTIUM_ASCII_PARSER::ReadProperties()
         // Storage binary data do not need conversion.
         if( str.rfind( "|BINARY", 0 ) != 0 )
         {
-            if( canonicalKey == wxT( "DESIGNATOR" ) || canonicalKey == wxT( "NAME" )
-                || canonicalKey == wxT( "TEXT" ) )
+            if( canonicalKey == wxT( "DESIGNATOR" ) || canonicalKey == wxT( "NAME" ) || canonicalKey == wxT( "TEXT" ) )
             {
-                wxString recordType = kv[ wxT( "RECORD" ) ];
+                wxString recordType = kv[wxT( "RECORD" )];
 
                 // RECORD=33 (FILE_NAME) stores Windows-formatted paths; keep the backslashes intact.
                 if( recordType != wxT( "4" ) && recordType != wxT( "33" ) )

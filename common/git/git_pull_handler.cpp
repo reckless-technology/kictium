@@ -20,12 +20,15 @@
 #include "git_pull_handler.h"
 #include "git_backend.h"
 
-GIT_PULL_HANDLER::GIT_PULL_HANDLER( KIGIT_COMMON* aCommon ) : KIGIT_REPO_MIXIN( aCommon )
-{}
+GIT_PULL_HANDLER::GIT_PULL_HANDLER( KIGIT_COMMON* aCommon ) :
+        KIGIT_REPO_MIXIN( aCommon )
+{
+}
 
 
 GIT_PULL_HANDLER::~GIT_PULL_HANDLER()
-{}
+{
+}
 
 
 bool GIT_PULL_HANDLER::PerformFetch( bool aSkipLock )

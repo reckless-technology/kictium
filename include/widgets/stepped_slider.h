@@ -28,17 +28,10 @@
 class STEPPED_SLIDER : public wxSlider
 {
 public:
-    STEPPED_SLIDER(
-            wxWindow* aParent,
-            wxWindowID aId,
-            int aValue,
-            int aMinValue,
-            int aMaxValue,
-            const wxPoint& aPos = wxDefaultPosition,
-            const wxSize& aSize = wxDefaultSize,
-            long aStyle = wxSL_HORIZONTAL,
-            const wxValidator& aValidator = wxDefaultValidator,
-            const wxString& aName = wxSliderNameStr );
+    STEPPED_SLIDER( wxWindow* aParent, wxWindowID aId, int aValue, int aMinValue, int aMaxValue,
+                    const wxPoint& aPos = wxDefaultPosition, const wxSize& aSize = wxDefaultSize,
+                    long aStyle = wxSL_HORIZONTAL, const wxValidator& aValidator = wxDefaultValidator,
+                    const wxString& aName = wxSliderNameStr );
 
     virtual ~STEPPED_SLIDER();
 

@@ -56,17 +56,17 @@ const std::string SHAPE_SEGMENT::Format( bool aCplusPlus ) const
 
     if( aCplusPlus )
     {
-    ss << "SHAPE_SEGMENT( VECTOR2I( ";
-    ss << m_seg.A.x;
-    ss << ", ";
-    ss << m_seg.A.y;
-    ss << "), VECTOR2I( ";
-    ss << m_seg.B.x;
-    ss << ", ";
-    ss << m_seg.B.y;
-    ss << "), ";
-    ss << m_width;
-    ss << "); ";
+        ss << "SHAPE_SEGMENT( VECTOR2I( ";
+        ss << m_seg.A.x;
+        ss << ", ";
+        ss << m_seg.A.y;
+        ss << "), VECTOR2I( ";
+        ss << m_seg.B.x;
+        ss << ", ";
+        ss << m_seg.B.y;
+        ss << "), ";
+        ss << m_width;
+        ss << "); ";
     }
     else
     {
@@ -98,7 +98,8 @@ const std::string SHAPE_CIRCLE::Format( bool aCplusPlus ) const
         ss << "), ";
         ss << m_circle.Radius;
         ss << "); ";
-    }   else
+    }
+    else
     {
         ss << SHAPE::Format( aCplusPlus ) << " ";
         ss << m_circle.Center.x;
@@ -111,8 +112,7 @@ const std::string SHAPE_CIRCLE::Format( bool aCplusPlus ) const
 }
 
 
-void SHAPE_CIRCLE::TransformToPolygon( SHAPE_POLY_SET& aBuffer, int aError,
-                                       ERROR_LOC aErrorLoc ) const
+void SHAPE_CIRCLE::TransformToPolygon( SHAPE_POLY_SET& aBuffer, int aError, ERROR_LOC aErrorLoc ) const
 {
     TransformCircleToPolygon( aBuffer, m_circle.Center, m_circle.Radius, aError, aErrorLoc );
 }
@@ -134,8 +134,7 @@ bool SHAPE_SEGMENT::Is45Degree( EDA_ANGLE aTollerance ) const
 }
 
 
-void SHAPE_SEGMENT::TransformToPolygon( SHAPE_POLY_SET& aBuffer, int aError,
-                                        ERROR_LOC aErrorLoc ) const
+void SHAPE_SEGMENT::TransformToPolygon( SHAPE_POLY_SET& aBuffer, int aError, ERROR_LOC aErrorLoc ) const
 {
     TransformOvalToPolygon( aBuffer, m_seg.A, m_seg.B, m_width, aError, aErrorLoc );
 }

@@ -22,19 +22,22 @@
 
 EDA_ANGLE_VARIANT_DATA::EDA_ANGLE_VARIANT_DATA() :
         wxVariantData()
-{}
+{
+}
 
 
 EDA_ANGLE_VARIANT_DATA::EDA_ANGLE_VARIANT_DATA( double aAngleDegrees ) :
         wxVariantData(),
         m_angle( aAngleDegrees, DEGREES_T )
-{}
+{
+}
 
 
 EDA_ANGLE_VARIANT_DATA::EDA_ANGLE_VARIANT_DATA( const EDA_ANGLE& aAngle ) :
         wxVariantData(),
         m_angle( aAngle )
-{}
+{
+}
 
 
 bool EDA_ANGLE_VARIANT_DATA::Eq( wxVariantData& aOther ) const
@@ -82,5 +85,3 @@ wxVariantData* EDA_ANGLE_VARIANT_DATA::VariantDataFactory( const wxAny& aAny )
 {
     return new EDA_ANGLE_VARIANT_DATA( aAny.As<EDA_ANGLE>() );
 }
-
-

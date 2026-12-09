@@ -27,7 +27,7 @@
 
 #include "wrlfacet.h"
 
-#define LOWER_LIMIT (1e-12)
+#define LOWER_LIMIT ( 1e-12 )
 
 
 static bool VDegenerate( glm::vec3* pts )
@@ -41,21 +41,21 @@ static bool VDegenerate( glm::vec3* pts )
     dy = double{ pts[1].y } - pts[0].y;
     dz = double{ pts[1].z } - pts[0].z;
 
-    if( ( dx*dx + dy*dy + dz*dz ) < LOWER_LIMIT )
+    if( ( dx * dx + dy * dy + dz * dz ) < LOWER_LIMIT )
         return true;
 
     dx = double{ pts[2].x } - pts[0].x;
     dy = double{ pts[2].y } - pts[0].y;
     dz = double{ pts[2].z } - pts[0].z;
 
-    if( ( dx*dx + dy*dy + dz*dz ) < LOWER_LIMIT )
+    if( ( dx * dx + dy * dy + dz * dz ) < LOWER_LIMIT )
         return true;
 
     dx = double{ pts[2].x } - pts[1].x;
     dy = double{ pts[2].y } - pts[1].y;
     dz = double{ pts[2].z } - pts[1].z;
 
-    if( ( dx*dx + dy*dy + dz*dz ) < LOWER_LIMIT )
+    if( ( dx * dx + dy * dy + dz * dz ) < LOWER_LIMIT )
         return true;
 
     return false;
@@ -101,18 +101,18 @@ static float VCalcCosAngle( const WRLVEC3F& p1, const WRLVEC3F& p2, const WRLVEC
     dx = p2.x - p1.x;
     dy = p2.y - p1.y;
     dz = p2.z - p1.z;
-    float p12 = dx*dx + dy*dy + dz*dz;
+    float p12 = dx * dx + dy * dy + dz * dz;
     l12 = sqrtf( p12 );
 
     dx = p3.x - p2.x;
     dy = p3.y - p2.y;
     dz = p3.z - p2.z;
-    float p23 = dx*dx + dy*dy + dz*dz;
+    float p23 = dx * dx + dy * dy + dz * dz;
 
     dx = p3.x - p1.x;
     dy = p3.y - p1.y;
     dz = p3.z - p1.z;
-    float p13 = dx*dx + dy*dy + dz*dz;
+    float p13 = dx * dx + dy * dy + dz * dz;
     l13 = sqrtf( p13 );
 
     float dn = 2.0f * l12 * l13;
@@ -220,8 +220,8 @@ float FACET::CalcFaceNormal()
 
     WRLVEC3F lCPts[3];
 
-    std::vector< WRLVEC3F >::iterator sV = vertices.begin();
-    std::vector< WRLVEC3F >::iterator eV = vertices.end();
+    std::vector<WRLVEC3F>::iterator sV = vertices.begin();
+    std::vector<WRLVEC3F>::iterator eV = vertices.end();
 
     lCPts[0] = vertices.back();
     lCPts[1] = *sV;
@@ -235,16 +235,16 @@ float FACET::CalcFaceNormal()
     WRLVEC3F wnorm = face_normal;
 
     // calculate area:
-    size_t nv = vertices.size();
-    float a1 = 0.0;
+    size_t    nv = vertices.size();
+    float     a1 = 0.0;
     glm::vec3 sum( 0.0, 0.0, 0.0 );
-    size_t j = 0;
+    size_t    j = 0;
 
     for( size_t i = 1; i < nv; ++i, ++j )
         sum += glm::cross( vertices[j], vertices[i] );
 
     a1 = fabs( glm::dot( face_normal, sum ) );
-    float a2 = acosf( VCalcCosAngle(  lCPts[1], lCPts[0], lCPts[2] ) );
+    float a2 = acosf( VCalcCosAngle( lCPts[1], lCPts[0], lCPts[2] ) );
 
     wnorm.x *= a1 * a2;
     wnorm.y *= a1 * a2;
@@ -270,7 +270,7 @@ float FACET::CalcFaceNormal()
         ++sV;
 
         wnorm = face_normal;
-        a2 = acosf( VCalcCosAngle(  lCPts[1], lCPts[0], lCPts[2] ) );
+        a2 = acosf( VCalcCosAngle( lCPts[1], lCPts[0], lCPts[2] ) );
         wnorm.x *= a1 * a2;
         wnorm.y *= a1 * a2;
         wnorm.z *= a1 * a2;
@@ -297,7 +297,7 @@ float FACET::CalcFaceNormal()
     lCPts[2] = vertices.front();
 
     wnorm = face_normal;
-    a2 = acosf( VCalcCosAngle(  lCPts[1], lCPts[0], lCPts[2] ) );
+    a2 = acosf( VCalcCosAngle( lCPts[1], lCPts[0], lCPts[2] ) );
     wnorm.x *= a1 * a2;
     wnorm.y *= a1 * a2;
     wnorm.z *= a1 * a2;
@@ -322,7 +322,7 @@ float FACET::CalcFaceNormal()
 }
 
 
-void FACET::CalcVertexNormal( int aIndex, std::list< FACET* > &aFacetList, float aCreaseLimit )
+void FACET::CalcVertexNormal( int aIndex, std::list<FACET*>& aFacetList, float aCreaseLimit )
 {
     if( vertices.size() < 3 )
         return;
@@ -333,9 +333,9 @@ void FACET::CalcVertexNormal( int aIndex, std::list< FACET* > &aFacetList, float
     if( norms.size() != vertices.size() )
         norms.resize( vertices.size() );
 
-    std::vector< int >::iterator sI = indices.begin();
-    std::vector< int >::iterator eI = indices.end();
-    int idx = 0;
+    std::vector<int>::iterator sI = indices.begin();
+    std::vector<int>::iterator eI = indices.end();
+    int                        idx = 0;
 
     WRLVEC3F fp[2]; // vectors to calculate facet angle
     fp[0].x = 0.0;
@@ -350,8 +350,8 @@ void FACET::CalcVertexNormal( int aIndex, std::list< FACET* > &aFacetList, float
             norms[idx] = vnweight[idx];
 
             // iterate over adjacent facets
-            std::list< FACET* >::iterator sF = aFacetList.begin();
-            std::list< FACET* >::iterator eF = aFacetList.end();
+            std::list<FACET*>::iterator sF = aFacetList.begin();
+            std::list<FACET*>::iterator eF = aFacetList.end();
 
             while( sF != eF )
             {
@@ -362,11 +362,11 @@ void FACET::CalcVertexNormal( int aIndex, std::list< FACET* > &aFacetList, float
                 }
 
                 // check the crease angle limit
-                (*sF)->GetFaceNormal( fp[1] );
+                ( *sF )->GetFaceNormal( fp[1] );
 
                 float thrs = VCalcCosAngle( fp[0], face_normal, fp[1] );
 
-                if( aCreaseLimit <= thrs && (*sF)->GetWeightedNormal( aIndex, fp[1] ) )
+                if( aCreaseLimit <= thrs && ( *sF )->GetWeightedNormal( aIndex, fp[1] ) )
                 {
                     norms[idx].x += fp[1].x;
                     norms[idx].y += fp[1].y;
@@ -377,9 +377,7 @@ void FACET::CalcVertexNormal( int aIndex, std::list< FACET* > &aFacetList, float
             }
 
             // normalize the vector
-            float dn = sqrtf( norms[idx].x * norms[idx].x
-                            + norms[idx].y * norms[idx].y
-                            + norms[idx].z * norms[idx].z );
+            float dn = sqrtf( norms[idx].x * norms[idx].x + norms[idx].y * norms[idx].y + norms[idx].z * norms[idx].z );
 
             if( dn > LOWER_LIMIT )
             {
@@ -389,9 +387,7 @@ void FACET::CalcVertexNormal( int aIndex, std::list< FACET* > &aFacetList, float
             }
 
             // if the normals is an invalid normal this test will pass
-            if( fabs( norms[idx].x ) < 0.5
-                && fabs( norms[idx].y ) < 0.5
-                && fabs( norms[idx].z ) < 0.5 )
+            if( fabs( norms[idx].x ) < 0.5 && fabs( norms[idx].y ) < 0.5 && fabs( norms[idx].z ) < 0.5 )
             {
                 norms[idx] = face_normal;
             }
@@ -418,9 +414,9 @@ bool FACET::GetWeightedNormal( int aIndex, WRLVEC3F& aNorm )
     if( vnweight.size() != vertices.size() )
         return false;
 
-    std::vector< int >::iterator sI = indices.begin();
-    std::vector< int >::iterator eI = indices.end();
-    int idx = 0;
+    std::vector<int>::iterator sI = indices.begin();
+    std::vector<int>::iterator eI = indices.end();
+    int                        idx = 0;
 
     while( sI != eI )
     {
@@ -455,8 +451,8 @@ bool FACET::GetFaceNormal( WRLVEC3F& aNorm )
 }
 
 
-bool FACET::GetData( std::vector< WRLVEC3F >& aVertexList, std::vector< WRLVEC3F >& aNormalsList,
-                     std::vector< SGCOLOR >& aColorsList, WRL1_ORDER aVertexOrder )
+bool FACET::GetData( std::vector<WRLVEC3F>& aVertexList, std::vector<WRLVEC3F>& aNormalsList,
+                     std::vector<SGCOLOR>& aColorsList, WRL1_ORDER aVertexOrder )
 {
     // if no normals are calculated we simply return
     if( norms.empty() )
@@ -553,7 +549,7 @@ bool FACET::GetData( std::vector< WRLVEC3F >& aVertexList, std::vector< WRLVEC3F
 
     int lim = (int) vertices.size() - 1;
 
-    while( idx[2] <  lim )
+    while( idx[2] < lim )
     {
         idx[1] = idx[2];
         ++idx[2];
@@ -635,18 +631,18 @@ bool FACET::GetData( std::vector< WRLVEC3F >& aVertexList, std::vector< WRLVEC3F
 }
 
 
-void FACET::CollectVertices( std::vector< std::list< FACET* > >& aFacetList )
+void FACET::CollectVertices( std::vector<std::list<FACET*>>& aFacetList )
 {
     // check if this facet may contribute anything at all
     if( vertices.size() < 3 )
         return;
 
     // note: in principle this should never be invoked
-    if( (maxIdx + 1) >= (int)aFacetList.size() )
+    if( ( maxIdx + 1 ) >= (int) aFacetList.size() )
         aFacetList.resize( static_cast<std::size_t>( maxIdx ) + 1 );
 
-    std::vector< int >::iterator sI = indices.begin();
-    std::vector< int >::iterator eI = indices.end();
+    std::vector<int>::iterator sI = indices.begin();
+    std::vector<int>::iterator eI = indices.end();
 
     while( sI != eI )
     {
@@ -674,8 +670,8 @@ void FACET::Renormalize( float aMaxValue )
 
 SHAPE::~SHAPE()
 {
-    std::list< FACET* >::iterator sF = facets.begin();
-    std::list< FACET* >::iterator eF = facets.end();
+    std::list<FACET*>::iterator sF = facets.begin();
+    std::list<FACET*>::iterator eF = facets.end();
 
     while( sF != eF )
     {
@@ -696,20 +692,19 @@ FACET* SHAPE::NewFacet()
 }
 
 
-SGNODE* SHAPE::CalcShape( SGNODE* aParent, SGNODE* aColor, WRL1_ORDER aVertexOrder,
-                          float aCreaseLimit, bool isVRML2 )
+SGNODE* SHAPE::CalcShape( SGNODE* aParent, SGNODE* aColor, WRL1_ORDER aVertexOrder, float aCreaseLimit, bool isVRML2 )
 {
     if( facets.empty() || !facets.front()->HasMinPoints() )
         return nullptr;
 
-    std::vector< std::list< FACET* > > flist;
+    std::vector<std::list<FACET*>> flist;
 
     // determine the max. index and size flist as appropriate
-    std::list< FACET* >::iterator sF = facets.begin();
-    std::list< FACET* >::iterator eF = facets.end();
+    std::list<FACET*>::iterator sF = facets.begin();
+    std::list<FACET*>::iterator eF = facets.end();
 
-    int maxIdx = 0;
-    int tmi;
+    int   maxIdx = 0;
+    int   tmi;
     float maxV = 0.0;
     float tV = 0.0;
 
@@ -759,9 +754,9 @@ SGNODE* SHAPE::CalcShape( SGNODE* aParent, SGNODE* aColor, WRL1_ORDER aVertexOrd
         }
     }
 
-    std::vector< WRLVEC3F > vertices;
-    std::vector< WRLVEC3F > normals;
-    std::vector< SGCOLOR >  colors;
+    std::vector<WRLVEC3F> vertices;
+    std::vector<WRLVEC3F> normals;
+    std::vector<SGCOLOR>  colors;
 
     // push the facet data to the final output list
     sF = facets.begin();
@@ -793,8 +788,8 @@ SGNODE* SHAPE::CalcShape( SGNODE* aParent, SGNODE* aColor, WRL1_ORDER aVertexOrd
         }
     }
 
-    std::vector< SGPOINT >  lCPts;  // vertex points in SGPOINT (double) format
-    std::vector< SGVECTOR > lCNorm; // per-vertex normals
+    std::vector<SGPOINT>  lCPts;  // vertex points in SGPOINT (double) format
+    std::vector<SGVECTOR> lCNorm; // per-vertex normals
     vs = vertices.size();
 
     for( size_t i = 0; i < vs; ++i )
@@ -821,7 +816,7 @@ SGNODE* SHAPE::CalcShape( SGNODE* aParent, SGNODE* aColor, WRL1_ORDER aVertexOrd
     cpNode.SetCoordsList( lCPts.size(), &lCPts[0] );
     IFSG_COORDINDEX ciNode( fsNode );
 
-    for( int i = 0; i < (int)lCPts.size(); ++i )
+    for( int i = 0; i < (int) lCPts.size(); ++i )
         ciNode.AddIndex( i );
 
     IFSG_NORMALS nmNode( fsNode );

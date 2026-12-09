@@ -83,75 +83,75 @@ bool SaveSheetToFile( SCH_SHEET* aSheet, SCHEMATIC& aSchematic, const wxString& 
 namespace
 {
 
-void syncProjectFile( SCHEMATIC& aSchematic, PROJECT& aProject, SCH_SCREEN* aRootScreen )
-{
-    aSchematic.RecordERCExclusions();
-
-    aProject.GetProjectFile().m_SchematicSettings->m_SchDrawingSheetFileName = BASE_SCREEN::m_DrawingSheetFileName;
-
-    aProject.GetProjectFile().m_IP2581Bom.schRevision = aRootScreen->GetTitleBlock().GetRevision();
-
-    std::vector<TOP_LEVEL_SHEET_INFO> topLevelSheets = aSchematic.TopLevelSheetInfos();
-
-    if( !topLevelSheets.empty() )
-        aProject.GetProjectFile().GetTopLevelSheets() = std::move( topLevelSheets );
-
-    std::vector<FILE_INFO_PAIR>& sheets = aProject.GetProjectFile().GetSheets();
-    sheets.clear();
-
-    if( !aSchematic.HasHierarchy() )
-        aSchematic.RefreshHierarchy();
-
-    for( SCH_SHEET_PATH& sheetPath : aSchematic.Hierarchy() )
+    void syncProjectFile( SCHEMATIC& aSchematic, PROJECT& aProject, SCH_SCREEN* aRootScreen )
     {
-        SCH_SHEET* sheet = sheetPath.Last();
+        aSchematic.RecordERCExclusions();
 
-        wxCHECK2( sheet, continue );
+        aProject.GetProjectFile().m_SchematicSettings->m_SchDrawingSheetFileName = BASE_SCREEN::m_DrawingSheetFileName;
 
-        if( !sheet->IsVirtualRootSheet() )
-            sheets.emplace_back( std::make_pair( sheet->m_Uuid, sheet->GetName() ) );
-    }
-}
+        aProject.GetProjectFile().m_IP2581Bom.schRevision = aRootScreen->GetTitleBlock().GetRevision();
 
+        std::vector<TOP_LEVEL_SHEET_INFO> topLevelSheets = aSchematic.TopLevelSheetInfos();
 
-bool saveScreens( SCHEMATIC& aSchematic )
-{
-    SCH_SCREEN* rootScreen = aSchematic.RootScreen();
+        if( !topLevelSheets.empty() )
+            aProject.GetProjectFile().GetTopLevelSheets() = std::move( topLevelSheets );
 
-    if( !rootScreen || rootScreen->GetFileName().IsEmpty() )
-        return false;
+        std::vector<FILE_INFO_PAIR>& sheets = aProject.GetProjectFile().GetSheets();
+        sheets.clear();
 
-    SCH_SCREENS screens( aSchematic.Root() );
-    screens.BuildClientSheetPathList();
+        if( !aSchematic.HasHierarchy() )
+            aSchematic.RefreshHierarchy();
 
-    bool success = true;
+        for( SCH_SHEET_PATH& sheetPath : aSchematic.Hierarchy() )
+        {
+            SCH_SHEET* sheet = sheetPath.Last();
 
-    for( size_t i = 0; i < screens.GetCount(); i++ )
-    {
-        SCH_SCREEN* screen = screens.GetScreen( i );
+            wxCHECK2( sheet, continue );
 
-        wxCHECK2( screen, continue );
-
-        wxFileName fileName = screen->GetFileName();
-
-        if( !fileName.IsOk() )
-            continue;
-
-        std::vector<SCH_SHEET_PATH>& sheets = screen->GetClientSheetPaths();
-
-        if( sheets.size() == 1 )
-            screen->SetVirtualPageNumber( 1 );
-        else
-            screen->SetVirtualPageNumber( 0 );
-
-        success &= SaveSheetToFile( screens.GetSheet( i ), aSchematic, fileName.GetFullPath() );
-
-        if( success )
-            screen->SetContentModified( false );
+            if( !sheet->IsVirtualRootSheet() )
+                sheets.emplace_back( std::make_pair( sheet->m_Uuid, sheet->GetName() ) );
+        }
     }
 
-    return success;
-}
+
+    bool saveScreens( SCHEMATIC& aSchematic )
+    {
+        SCH_SCREEN* rootScreen = aSchematic.RootScreen();
+
+        if( !rootScreen || rootScreen->GetFileName().IsEmpty() )
+            return false;
+
+        SCH_SCREENS screens( aSchematic.Root() );
+        screens.BuildClientSheetPathList();
+
+        bool success = true;
+
+        for( size_t i = 0; i < screens.GetCount(); i++ )
+        {
+            SCH_SCREEN* screen = screens.GetScreen( i );
+
+            wxCHECK2( screen, continue );
+
+            wxFileName fileName = screen->GetFileName();
+
+            if( !fileName.IsOk() )
+                continue;
+
+            std::vector<SCH_SHEET_PATH>& sheets = screen->GetClientSheetPaths();
+
+            if( sheets.size() == 1 )
+                screen->SetVirtualPageNumber( 1 );
+            else
+                screen->SetVirtualPageNumber( 0 );
+
+            success &= SaveSheetToFile( screens.GetSheet( i ), aSchematic, fileName.GetFullPath() );
+
+            if( success )
+                screen->SetContentModified( false );
+        }
+
+        return success;
+    }
 
 } // namespace
 

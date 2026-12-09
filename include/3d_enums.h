@@ -55,26 +55,26 @@ enum class PROJECTION_TYPE
 /// Grid types
 enum class GRID3D_TYPE
 {
-    NONE       = 0,
-    GRID_1MM   = 1,
+    NONE = 0,
+    GRID_1MM = 1,
     GRID_2P5MM = 2,
-    GRID_5MM   = 3,
-    GRID_10MM  = 4
+    GRID_5MM = 3,
+    GRID_10MM = 4
 };
 
 /// Render engine mode
 enum class RENDER_ENGINE
 {
-    OPENGL     = 0,
+    OPENGL = 0,
     RAYTRACING = 1,
 };
 
 /// Render 3d model shape materials mode
 enum class MATERIAL_MODE
 {
-    NORMAL       = 0, ///< Use all material properties from model file
+    NORMAL = 0,       ///< Use all material properties from model file
     DIFFUSE_ONLY = 1, ///< Use only diffuse material properties
-    CAD_MODE     = 2  ///< Use a gray shading based on diffuse material
+    CAD_MODE = 2      ///< Use a gray shading based on diffuse material
 };
 
 enum class VIEW3D_TYPE

@@ -83,7 +83,7 @@ public:
      * @param aFilter is an optional filter callback.
      */
     virtual void UpdateScore( const std::vector<std::unique_ptr<EDA_COMBINED_MATCHER>>& aMatchers,
-                              std::function<bool( LIB_TREE_NODE& aNode )>* aFilter ) = 0;
+                              std::function<bool( LIB_TREE_NODE& aNode )>*              aFilter ) = 0;
 
     /**
      * Rebuild search terms from source search terms and shown fields.
@@ -118,35 +118,35 @@ public:
         INVALID
     };
 
-    LIB_TREE_NODE*                               m_Parent;     // Parent node or null
-    std::vector<std::unique_ptr<LIB_TREE_NODE>>  m_Children;   // List of child nodes
-    enum TYPE                                    m_Type;       // Node type
+    LIB_TREE_NODE*                              m_Parent;   // Parent node or null
+    std::vector<std::unique_ptr<LIB_TREE_NODE>> m_Children; // List of child nodes
+    enum TYPE                                   m_Type;     // Node type
 
     /**
      * The rank of the item before any search terms are applied. This is a fairly expensive sort (involving
      * string compares) so it helps to store the result of that sort.
      */
-    int                          m_IntrinsicRank;
+    int m_IntrinsicRank;
 
-    int                          m_Score;       // The score of an item resulting from the search algorithm.
-    bool                         m_ExactMatch;  // True if a search term exactly matched one of this node's fields.
-    bool                         m_Pinned;      // Item should appear at top when there is no search string
+    int  m_Score;      // The score of an item resulting from the search algorithm.
+    bool m_ExactMatch; // True if a search term exactly matched one of this node's fields.
+    bool m_Pinned;     // Item should appear at top when there is no search string
 
-    wxString                     m_Name;        // Actual name of the part
-    wxString                     m_Desc;        // Description to be displayed
-    wxString                     m_Footprint;   // Footprint ID as a string (ie: the footprint field text)
-    int                          m_PinCount;    // Pin count from symbol, or unique pad count from footprint
+    wxString m_Name;      // Actual name of the part
+    wxString m_Desc;      // Description to be displayed
+    wxString m_Footprint; // Footprint ID as a string (ie: the footprint field text)
+    int      m_PinCount;  // Pin count from symbol, or unique pad count from footprint
 
-    std::vector<SEARCH_TERM>     m_SearchTerms;    /// List of weighted search terms
-    std::map<wxString, wxString> m_Fields;         /// @see LIB_TREE_ITEMS::GetChooserFields
+    std::vector<SEARCH_TERM>     m_SearchTerms; /// List of weighted search terms
+    std::map<wxString, wxString> m_Fields;      /// @see LIB_TREE_ITEMS::GetChooserFields
 
-    LIB_ID                       m_LibId;       // LIB_ID determined by the parent library nickname and alias name.
-    int                          m_Unit;        // Actual unit, or zero
-    bool                         m_IsRoot;      // Indicates if the symbol is a root symbol instead of an alias.
-    bool                         m_IsPower;     // Indicates if the symbol is a local or global power symbol
+    LIB_ID m_LibId;   // LIB_ID determined by the parent library nickname and alias name.
+    int    m_Unit;    // Actual unit, or zero
+    bool   m_IsRoot;  // Indicates if the symbol is a root symbol instead of an alias.
+    bool   m_IsPower; // Indicates if the symbol is a local or global power symbol
 
-    bool                         m_IsRecentlyUsedGroup;
-    bool                         m_IsAlreadyPlacedGroup;
+    bool m_IsRecentlyUsedGroup;
+    bool m_IsAlreadyPlacedGroup;
 
 protected:
     std::vector<SEARCH_TERM> m_sourceSearchTerms;
@@ -156,7 +156,7 @@ protected:
 /**
  * Node type: unit of component.
  */
-class LIB_TREE_NODE_UNIT: public LIB_TREE_NODE
+class LIB_TREE_NODE_UNIT : public LIB_TREE_NODE
 {
 public:
     /**
@@ -179,7 +179,7 @@ public:
     LIB_TREE_NODE_UNIT( LIB_TREE_NODE* aParent, LIB_TREE_ITEM* aItem, int aUnit );
 
     void UpdateScore( const std::vector<std::unique_ptr<EDA_COMBINED_MATCHER>>& aMatchers,
-                      std::function<bool( LIB_TREE_NODE& aNode )>* aFilter ) override;
+                      std::function<bool( LIB_TREE_NODE& aNode )>*              aFilter ) override;
 };
 
 
@@ -216,7 +216,7 @@ public:
     void Update( LIB_TREE_ITEM* aItem );
 
     void UpdateScore( const std::vector<std::unique_ptr<EDA_COMBINED_MATCHER>>& aMatchers,
-                      std::function<bool( LIB_TREE_NODE& aNode )>* aFilter ) override;
+                      std::function<bool( LIB_TREE_NODE& aNode )>*              aFilter ) override;
 
 protected:
     /**
@@ -258,14 +258,14 @@ public:
     LIB_TREE_NODE_ITEM& AddItem( LIB_TREE_ITEM* aItem );
 
     void UpdateScore( const std::vector<std::unique_ptr<EDA_COMBINED_MATCHER>>& aMatchers,
-                      std::function<bool( LIB_TREE_NODE& aNode )>* aFilter ) override;
+                      std::function<bool( LIB_TREE_NODE& aNode )>*              aFilter ) override;
 };
 
 
 /**
  * Node type: root
  */
-class LIB_TREE_NODE_ROOT: public LIB_TREE_NODE
+class LIB_TREE_NODE_ROOT : public LIB_TREE_NODE
 {
 public:
     /**
@@ -296,7 +296,7 @@ public:
     void Clear();
 
     void UpdateScore( const std::vector<std::unique_ptr<EDA_COMBINED_MATCHER>>& aMatchers,
-                      std::function<bool( LIB_TREE_NODE& aNode )>* aFilter ) override;
+                      std::function<bool( LIB_TREE_NODE& aNode )>*              aFilter ) override;
 };
 
 

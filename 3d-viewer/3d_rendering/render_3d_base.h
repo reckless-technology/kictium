@@ -117,7 +117,7 @@ protected:
     /// Settings reference in use for this render.
     BOARD_ADAPTER& m_boardAdapter;
 
-    CAMERA&        m_camera;
+    CAMERA& m_camera;
 
     /// Flag if the canvas specific for this render was already initialized.
     bool m_canvasInitialized;

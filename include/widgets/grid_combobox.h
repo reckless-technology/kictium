@@ -50,7 +50,7 @@ public:
     ~GRID_CELL_COMBOBOX() override;
 
     wxGridCellEditor* Clone() const override;
-    void Create( wxWindow* aParent, wxWindowID aId, wxEvtHandler* aEventHandler ) override;
+    void              Create( wxWindow* aParent, wxWindowID aId, wxEvtHandler* aEventHandler ) override;
 
     wxString GetValue() const override;
 
@@ -74,4 +74,4 @@ protected:
 };
 
 
-#endif  // GRID_COMBOBOX_H
+#endif // GRID_COMBOBOX_H

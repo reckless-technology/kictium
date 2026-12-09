@@ -38,9 +38,9 @@ public:
     WRL2MATERIAL( WRL2NODE* aParent );
     virtual ~WRL2MATERIAL();
 
-    bool Read( WRLPROC& proc, WRL2BASE* aTopNode ) override;
-    bool AddRefNode( WRL2NODE* aNode ) override;
-    bool AddChildNode( WRL2NODE* aNode ) override;
+    bool    Read( WRLPROC& proc, WRL2BASE* aTopNode ) override;
+    bool    AddRefNode( WRL2NODE* aNode ) override;
+    bool    AddChildNode( WRL2NODE* aNode ) override;
     SGNODE* TranslateToSG( SGNODE* aParent ) override;
 
     bool isDangling( void ) override;
@@ -48,12 +48,12 @@ public:
 private:
     void setDefaults( void );
 
-    WRLVEC3F    diffuseColor;
-    WRLVEC3F    emissiveColor;
-    WRLVEC3F    specularColor;
-    float       ambientIntensity;
-    float       shininess;
-    float       transparency;
+    WRLVEC3F diffuseColor;
+    WRLVEC3F emissiveColor;
+    WRLVEC3F specularColor;
+    float    ambientIntensity;
+    float    shininess;
+    float    transparency;
 };
 
-#endif  // VRML2_MATERIAL_H
+#endif // VRML2_MATERIAL_H

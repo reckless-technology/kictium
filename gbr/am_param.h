@@ -143,7 +143,16 @@ POPVALUE : used when evaluate the expression: store current calculated value
 
 enum parm_item_type
 {
-    NOP, PUSHVALUE, PUSHPARM, ADD, SUB, MUL, DIV, OPEN_PAR, CLOSE_PAR, POPVALUE
+    NOP,
+    PUSHVALUE,
+    PUSHPARM,
+    ADD,
+    SUB,
+    MUL,
+    DIV,
+    OPEN_PAR,
+    CLOSE_PAR,
+    POPVALUE
 };
 
 /**
@@ -156,51 +165,48 @@ enum parm_item_type
 class AM_PARAM_EVAL
 {
 public:
-    AM_PARAM_EVAL( parm_item_type aType )
-            : m_type( aType), m_dvalue( 0.0 )
-    {}
-
-    AM_PARAM_EVAL( double aValue )
-            : m_type( parm_item_type::NOP ), m_dvalue( aValue )
-    {}
-
-    parm_item_type GetType() const
+    AM_PARAM_EVAL( parm_item_type aType ) :
+            m_type( aType ),
+            m_dvalue( 0.0 )
     {
-        return m_type;
     }
 
-    bool IsOperator() const { return m_type != NOP; }
-    double GetValue() const { return m_dvalue; }
+    AM_PARAM_EVAL( double aValue ) :
+            m_type( parm_item_type::NOP ),
+            m_dvalue( aValue )
+    {
+    }
+
+    parm_item_type GetType() const { return m_type; }
+
+    bool           IsOperator() const { return m_type != NOP; }
+    double         GetValue() const { return m_dvalue; }
     parm_item_type GetOperator() const { return m_type; }
-    int GetPriority() const { return GetPriority( GetOperator() ); }
+    int            GetPriority() const { return GetPriority( GetOperator() ); }
 
     static int GetPriority( parm_item_type aType )
     {
         switch( aType )
         {
         case ADD:
-        case SUB:
-            return 1;
+        case SUB: return 1;
 
         case MUL:
-        case DIV:
-            return 2;
+        case DIV: return 2;
 
         case OPEN_PAR:
-        case CLOSE_PAR:
-            return 3;
+        case CLOSE_PAR: return 3;
 
-        default:
-            break;
+        default: break;
         }
 
         return 0;
     }
 
 private:
-    parm_item_type m_type;  // the type of item
-    double m_dvalue;        // the value, for a numerical value
-                            // used only when m_type == NOP
+    parm_item_type m_type;   // the type of item
+    double         m_dvalue; // the value, for a numerical value
+                             // used only when m_type == NOP
 };
 
 typedef std::vector<AM_PARAM_EVAL> AM_PARAM_EVAL_STACK;
@@ -229,44 +235,23 @@ public:
         m_ivalue = aValue;
     }
 
-    void SetValue( double aValue )
-    {
-        m_dvalue = aValue;
-    }
+    void SetValue( double aValue ) { m_dvalue = aValue; }
 
-    double GetValue( ) const
-    {
-        return m_dvalue;
-    }
+    double GetValue() const { return m_dvalue; }
 
-    parm_item_type GetType() const
-    {
-        return m_type;
-    }
+    parm_item_type GetType() const { return m_type; }
 
-    unsigned GetIndex() const
-    {
-        return (unsigned) m_ivalue;
-    }
+    unsigned GetIndex() const { return (unsigned) m_ivalue; }
 
-    bool IsOperator() const
-    {
-        return m_type == ADD || m_type == SUB || m_type == MUL || m_type == DIV;
-    }
-    bool IsOperand() const
-    {
-        return m_type == PUSHVALUE || m_type == PUSHPARM;
-    }
+    bool IsOperator() const { return m_type == ADD || m_type == SUB || m_type == MUL || m_type == DIV; }
+    bool IsOperand() const { return m_type == PUSHVALUE || m_type == PUSHPARM; }
 
-    bool IsDefered() const
-    {
-        return m_type == PUSHPARM;
-    }
+    bool IsDefered() const { return m_type == PUSHPARM; }
 
 private:
-    parm_item_type m_type;      // the type of item
-    double m_dvalue;            // the value, for PUSHVALUE type item
-    int    m_ivalue;            // the integer value, for PUSHPARM type item
+    parm_item_type m_type;   // the type of item
+    double         m_dvalue; // the value, for PUSHVALUE type item
+    int            m_ivalue; // the integer value, for PUSHPARM type item
 };
 
 /**
@@ -289,7 +274,7 @@ public:
      * @param aValue is the item value, double for PUSHVALUE or int for PUSHPARM type.
      */
     void PushOperator( parm_item_type aType, double aValue );
-    void PushOperator( parm_item_type aType, int aValue = 0);
+    void PushOperator( parm_item_type aType, int aValue = 0 );
 
     double GetValueFromMacro( APERTURE_MACRO* aApertureMacro ) const;
 
@@ -302,15 +287,9 @@ public:
      */
     bool IsImmediate() const;
 
-    unsigned GetIndex() const
-    {
-        return (unsigned) m_index;
-    }
+    unsigned GetIndex() const { return (unsigned) m_index; }
 
-    void SetIndex( int aIndex )
-    {
-        m_index = aIndex;
-    }
+    void SetIndex( int aIndex ) { m_index = aIndex; }
 
     /**
      * Read one aperture macro parameter.
@@ -325,7 +304,7 @@ public:
      * @param aText = pointer to the parameter to read. Will be modified to point to the next field
      * @return true if a param is read, or false
      */
-    bool ReadParamFromAmDef( char*& aText  );
+    bool ReadParamFromAmDef( char*& aText );
 
 private:
     /**
@@ -334,16 +313,15 @@ private:
      * \$n = ....
      * n is the index
      */
-    int    m_index;
+    int m_index;
 
     /**
      * List of operands/operators to evaluate the actual value if a par def is \$3/2,
      * there are 3 items in stack: 3 (type PUSHPARM) , / (type DIV), 2 (type PUSHVALUE).
      */
     std::vector<AM_PARAM_ITEM> m_paramStack;
-
 };
 
 typedef std::vector<AM_PARAM> AM_PARAMS;
 
-#endif  // _AM_PARAM_H_
+#endif // _AM_PARAM_H_

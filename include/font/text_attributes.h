@@ -41,16 +41,16 @@ class FONT;
 /// This is API surface mapped to common.types.HorizontalAlignment
 enum GR_TEXT_H_ALIGN_T
 {
-    GR_TEXT_H_ALIGN_LEFT   = -1,
+    GR_TEXT_H_ALIGN_LEFT = -1,
     GR_TEXT_H_ALIGN_CENTER = 0,
-    GR_TEXT_H_ALIGN_RIGHT  = 1,
+    GR_TEXT_H_ALIGN_RIGHT = 1,
     GR_TEXT_H_ALIGN_INDETERMINATE
 };
 
 /// This is API surface mapped to common.types.VertialAlignment
 enum GR_TEXT_V_ALIGN_T
 {
-    GR_TEXT_V_ALIGN_TOP    = -1,
+    GR_TEXT_V_ALIGN_TOP = -1,
     GR_TEXT_V_ALIGN_CENTER = 0,
     GR_TEXT_V_ALIGN_BOTTOM = 1,
     GR_TEXT_V_ALIGN_INDETERMINATE
@@ -65,13 +65,10 @@ constexpr GR_TEXT_H_ALIGN_T GetFlippedAlignment( GR_TEXT_H_ALIGN_T aAlign )
     // Could use the -1/1 promise of the enum too.
     switch( aAlign )
     {
-    case GR_TEXT_H_ALIGN_LEFT:
-        return GR_TEXT_H_ALIGN_RIGHT;
-    case GR_TEXT_H_ALIGN_RIGHT:
-        return GR_TEXT_H_ALIGN_LEFT;
+    case GR_TEXT_H_ALIGN_LEFT: return GR_TEXT_H_ALIGN_RIGHT;
+    case GR_TEXT_H_ALIGN_RIGHT: return GR_TEXT_H_ALIGN_LEFT;
     case GR_TEXT_H_ALIGN_CENTER:
-    case GR_TEXT_H_ALIGN_INDETERMINATE:
-        break;
+    case GR_TEXT_H_ALIGN_INDETERMINATE: break;
     }
     return aAlign;
 };
@@ -84,13 +81,10 @@ constexpr GR_TEXT_V_ALIGN_T GetFlippedAlignment( GR_TEXT_V_ALIGN_T aAlign )
 {
     switch( aAlign )
     {
-    case GR_TEXT_V_ALIGN_BOTTOM:
-        return GR_TEXT_V_ALIGN_TOP;
-    case GR_TEXT_V_ALIGN_TOP:
-        return GR_TEXT_V_ALIGN_BOTTOM;
+    case GR_TEXT_V_ALIGN_BOTTOM: return GR_TEXT_V_ALIGN_TOP;
+    case GR_TEXT_V_ALIGN_TOP: return GR_TEXT_V_ALIGN_BOTTOM;
     case GR_TEXT_V_ALIGN_CENTER:
-    case GR_TEXT_V_ALIGN_INDETERMINATE:
-        break;
+    case GR_TEXT_V_ALIGN_INDETERMINATE: break;
     }
     return aAlign;
 };
@@ -142,24 +136,23 @@ public:
     VECTOR2I          m_Size;
 
     // If true, keep rotation angle between -90...90 degrees for readability
-    bool              m_KeepUpright;
+    bool m_KeepUpright;
 };
 
 
-extern GAL_API std::ostream& operator<<( std::ostream& aStream,
-                                         const TEXT_ATTRIBUTES& aAttributes );
+extern GAL_API std::ostream& operator<<( std::ostream& aStream, const TEXT_ATTRIBUTES& aAttributes );
 
 
-template<>
+template <>
 struct std::hash<TEXT_ATTRIBUTES>
 {
     std::size_t operator()( const TEXT_ATTRIBUTES& aAttributes ) const
     {
         return hash_val( aAttributes.m_Font, aAttributes.m_Halign, aAttributes.m_Valign,
                          aAttributes.m_Angle.GetAngle().AsDegrees(), aAttributes.m_LineSpacing,
-                         aAttributes.m_StrokeWidth, aAttributes.m_Italic, aAttributes.m_Bold,
-                         aAttributes.m_Underlined, aAttributes.m_Color, aAttributes.m_Mirrored,
-                         aAttributes.m_Multiline, aAttributes.m_Size.x, aAttributes.m_Size.y );
+                         aAttributes.m_StrokeWidth, aAttributes.m_Italic, aAttributes.m_Bold, aAttributes.m_Underlined,
+                         aAttributes.m_Color, aAttributes.m_Mirrored, aAttributes.m_Multiline, aAttributes.m_Size.x,
+                         aAttributes.m_Size.y );
     }
 };
 

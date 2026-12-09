@@ -31,10 +31,7 @@ public:
     DIALOG_EXPORT_2581( PCB_EDIT_FRAME* aParent );
     DIALOG_EXPORT_2581( JOB_EXPORT_PCB_IPC2581* aJob, PCB_EDIT_FRAME* aEditFrame, wxWindow* aParent );
 
-    wxString GetOutputPath() const
-    {
-        return m_outputFileName->GetValue();
-    }
+    wxString GetOutputPath() const { return m_outputFileName->GetValue(); }
 
     wxString GetUnitsString() const
     {
@@ -44,20 +41,11 @@ public:
             return wxT( "inch" );
     }
 
-    wxString GetPrecision() const
-    {
-        return wxString::Format( "%d", m_precision->GetValue() );
-    }
+    wxString GetPrecision() const { return wxString::Format( "%d", m_precision->GetValue() ); }
 
-    char GetVersion() const
-    {
-        return m_versionChoice->GetSelection() == 0 ? 'B' : 'C';
-    }
+    char GetVersion() const { return m_versionChoice->GetSelection() == 0 ? 'B' : 'C'; }
 
-    bool GetCompress() const
-    {
-        return m_cbCompress->GetValue();
-    }
+    bool GetCompress() const { return m_cbCompress->GetValue(); }
 
 private:
     void onBrowseClicked( wxCommandEvent& event ) override;

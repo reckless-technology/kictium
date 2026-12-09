@@ -58,14 +58,11 @@ KICOMMON_API std::optional<KICAD_T> TypeNameFromAny( const google::protobuf::Any
 
         switch( entry.type() )
         {
-        case kiapi::schematic::types::BET_WIRE_TO_BUS:
-            return SCH_BUS_WIRE_ENTRY_T;
+        case kiapi::schematic::types::BET_WIRE_TO_BUS: return SCH_BUS_WIRE_ENTRY_T;
 
-        case kiapi::schematic::types::BET_BUS_TO_BUS:
-            return SCH_BUS_BUS_ENTRY_T;
+        case kiapi::schematic::types::BET_BUS_TO_BUS: return SCH_BUS_BUS_ENTRY_T;
 
-        default:
-            return std::nullopt;
+        default: return std::nullopt;
         }
     }
 
@@ -124,8 +121,7 @@ KICOMMON_API std::optional<KICAD_T> TypeNameFromAny( const google::protobuf::Any
     if( it != s_types.end() )
         return it->second;
 
-    wxLogTrace( traceApi, wxString::Format( wxS( "Any message type %s is not known" ),
-                                            aMessage.type_url() ) );
+    wxLogTrace( traceApi, wxString::Format( wxS( "Any message type %s is not known" ), aMessage.type_url() ) );
 
     return std::nullopt;
 }
@@ -134,9 +130,9 @@ KICOMMON_API std::optional<KICAD_T> TypeNameFromAny( const google::protobuf::Any
 KICOMMON_API std::optional<wxString> GeneratorTypeFromAny( const google::protobuf::Any& aMessage )
 {
     static const std::map<std::string, wxString> s_generatorTypes = {
-        { "type.googleapis.com/kiapi.board.types.TuningPattern",    wxS( "tuning_pattern" ) },
-        { "type.googleapis.com/kiapi.board.types.ViaStitchArea",    wxS( "via_stitch" ) },
-        { "type.googleapis.com/kiapi.board.types.ViaStack",         wxS( "via_stack" ) },
+        { "type.googleapis.com/kiapi.board.types.TuningPattern", wxS( "tuning_pattern" ) },
+        { "type.googleapis.com/kiapi.board.types.ViaStitchArea", wxS( "via_stitch" ) },
+        { "type.googleapis.com/kiapi.board.types.ViaStack", wxS( "via_stack" ) },
     };
 
     auto it = s_generatorTypes.find( aMessage.type_url() );
@@ -170,8 +166,7 @@ KICOMMON_API void PackVector2( types::Vector2& aOutput, const VECTOR2I& aInput, 
 
 KICOMMON_API VECTOR2I UnpackVector2( const types::Vector2& aInput, const EDA_IU_SCALE& aScale )
 {
-    return VECTOR2I( KiROUND( aScale.NmToIUD( aInput.x_nm() ) ),
-                     KiROUND( aScale.NmToIUD( aInput.y_nm() ) ) );
+    return VECTOR2I( KiROUND( aScale.NmToIUD( aInput.x_nm() ) ), KiROUND( aScale.NmToIUD( aInput.y_nm() ) ) );
 }
 
 
@@ -221,7 +216,7 @@ KICOMMON_API void PackPolyLine( types::PolyLine& aOutput, const SHAPE_LINE_CHAIN
         if( aSlc.IsArcStart( vertex ) )
         {
             types::PolyLineNode* node = aOutput.mutable_nodes()->Add();
-            const SHAPE_ARC& arc = aSlc.Arc( aSlc.ArcIndex( vertex ) );
+            const SHAPE_ARC&     arc = aSlc.Arc( aSlc.ArcIndex( vertex ) );
             PackVector2( *node->mutable_arc()->mutable_start(), arc.GetP0(), aScale );
             PackVector2( *node->mutable_arc()->mutable_mid(), arc.GetArcMid(), aScale );
             PackVector2( *node->mutable_arc()->mutable_end(), arc.GetP1(), aScale );
@@ -250,8 +245,7 @@ KICOMMON_API SHAPE_LINE_CHAIN UnpackPolyLine( const types::PolyLine& aInput, con
         else if( node.has_arc() )
         {
             slc.Append( SHAPE_ARC( UnpackVector2( node.arc().start(), aScale ),
-                                   UnpackVector2( node.arc().mid(), aScale ),
-                                   UnpackVector2( node.arc().end(), aScale ),
+                                   UnpackVector2( node.arc().mid(), aScale ), UnpackVector2( node.arc().end(), aScale ),
                                    0 ) );
         }
     }
@@ -438,7 +432,7 @@ KICOMMON_API bool PackKiwayApiMessage( const google::protobuf::Message& aMessage
 
 
 KICOMMON_API void PackCustomProperties( google::protobuf::RepeatedPtrField<types::CustomProperty>* aOutput,
-                                        const EDA_ITEM& aItem )
+                                        const EDA_ITEM&                                            aItem )
 {
     for( const auto& [key, value] : aItem.GetCustomProperties() )
     {
@@ -450,7 +444,7 @@ KICOMMON_API void PackCustomProperties( google::protobuf::RepeatedPtrField<types
 
 
 KICOMMON_API void UnpackCustomProperties( const google::protobuf::RepeatedPtrField<types::CustomProperty>& aInput,
-                                          EDA_ITEM& aItem )
+                                          EDA_ITEM&                                                        aItem )
 {
     std::map<wxString, wxString> props;
 

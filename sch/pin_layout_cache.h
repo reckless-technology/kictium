@@ -64,8 +64,7 @@ public:
      */
     void MarkDirty( int aFlags );
 
-    void SetRenderParameters( int aNameThickness, int aNumberThickness, bool aShowElectricalType,
-                              bool aShowAltIcons );
+    void SetRenderParameters( int aNameThickness, int aNumberThickness, bool aShowElectricalType, bool aShowAltIcons );
 
     /**
      * Get the bounding box of the pin itself.
@@ -115,16 +114,9 @@ public:
     std::optional<TEXT_INFO> GetPinElectricalTypeInfo( int aShadowWidth );
 
 private:
+    bool isDirty( int aMask ) const { return m_dirtyFlags & aMask; }
 
-    bool isDirty( int aMask ) const
-    {
-        return m_dirtyFlags & aMask;
-    }
-
-    void setClean( int aMask )
-    {
-        m_dirtyFlags &= ~aMask;
-    }
+    void setClean( int aMask ) { m_dirtyFlags &= ~aMask; }
 
     /**
      * Cached extent of a text item.
@@ -137,9 +129,8 @@ private:
         VECTOR2I      m_Extents;
     };
 
-    static void recomputeExtentsCache( bool aDefinitelyDirty, KIFONT::FONT* aFont, int aSize,
-                                       const wxString& aText, const KIFONT::METRICS& aFontMetrics,
-                                       TEXT_EXTENTS_CACHE& aCache );
+    static void recomputeExtentsCache( bool aDefinitelyDirty, KIFONT::FONT* aFont, int aSize, const wxString& aText,
+                                       const KIFONT::METRICS& aFontMetrics, TEXT_EXTENTS_CACHE& aCache );
 
     /**
      * Recompute all the caches that have become dirty.

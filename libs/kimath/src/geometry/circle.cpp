@@ -23,11 +23,11 @@
 
 #include <geometry/circle.h>
 #include <geometry/seg.h>
-#include <geometry/shape.h>     // for MIN_PRECISION_IU
-#include <math/util.h>          // for KiROUND
-#include <math/vector2d.h>      // for VECTOR2I
-#include <math.h>               // for sqrt
-#include <trigo.h>              // for CalcArcMid
+#include <geometry/shape.h> // for MIN_PRECISION_IU
+#include <math/util.h>      // for KiROUND
+#include <math/vector2d.h>  // for VECTOR2I
+#include <math.h>           // for sqrt
+#include <trigo.h>          // for CalcArcMid
 
 
 CIRCLE::CIRCLE()
@@ -55,36 +55,32 @@ CIRCLE& CIRCLE::ConstructFromTanTanPt( const SEG& aLineA, const SEG& aLineB, con
 {
     //fixme: There might be more efficient / accurate solution than using geometrical constructs
 
-    SEG anglebisector;
+    SEG      anglebisector;
     VECTOR2I intersectPoint;
 
-    auto furthestFromIntersect =
-        [&]( VECTOR2I aPt1, VECTOR2I aPt2 ) -> VECTOR2I
+    auto furthestFromIntersect = [&]( VECTOR2I aPt1, VECTOR2I aPt2 ) -> VECTOR2I
+    {
+        if( ( aPt1 - intersectPoint ).EuclideanNorm() > ( aPt2 - intersectPoint ).EuclideanNorm() )
         {
-            if( ( aPt1 - intersectPoint ).EuclideanNorm()
-                > ( aPt2 - intersectPoint ).EuclideanNorm() )
-            {
-                return aPt1;
-            }
-            else
-            {
-                return aPt2;
-            }
-        };
+            return aPt1;
+        }
+        else
+        {
+            return aPt2;
+        }
+    };
 
-    auto closestToIntersect =
-        [&]( VECTOR2I aPt1, VECTOR2I aPt2 ) -> VECTOR2I
+    auto closestToIntersect = [&]( VECTOR2I aPt1, VECTOR2I aPt2 ) -> VECTOR2I
+    {
+        if( ( aPt1 - intersectPoint ).EuclideanNorm() <= ( aPt2 - intersectPoint ).EuclideanNorm() )
         {
-            if( ( aPt1 - intersectPoint ).EuclideanNorm()
-                <= ( aPt2 - intersectPoint ).EuclideanNorm() )
-            {
-                return aPt1;
-            }
-            else
-            {
-                return aPt2;
-            }
-        };
+            return aPt1;
+        }
+        else
+        {
+            return aPt2;
+        }
+    };
 
     if( aLineA.ApproxParallel( aLineB ) )
     {
@@ -348,7 +344,7 @@ std::vector<VECTOR2I> CIRCLE::IntersectLine( const SEG& aLine ) const
     // M1= M2 = sqrt( Radius^2 - OM^2)
     //
 
-    VECTOR2I m = aLine.LineProject( Center );    // O projected perpendicularly to the line
+    VECTOR2I m = aLine.LineProject( Center ); // O projected perpendicularly to the line
     int64_t  omDist = ( VECTOR2L( m ) - Center ).EuclideanNorm();
 
     if( omDist > ( (int64_t) Radius + SHAPE::MIN_PRECISION_IU ) )

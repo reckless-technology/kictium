@@ -43,9 +43,10 @@ namespace KIGFX
 class VIEW;
 class VIEW_GROUP;
 
-}
+} // namespace KIGFX
 
-namespace PNS {
+namespace PNS
+{
 
 class DEBUG_DECORATOR;
 class NODE;
@@ -66,7 +67,8 @@ class DRAG_ALGO;
 class LOGGER;
 class DIFF_PAIR;
 
-enum ROUTER_MODE {
+enum ROUTER_MODE
+{
     PNS_MODE_ROUTE_SINGLE = 1,
     PNS_MODE_ROUTE_DIFF_PAIR,
     PNS_MODE_TUNE_SINGLE,
@@ -92,9 +94,9 @@ enum DRAG_MODE
  * Main router class.
  */
 
- class ROUTER_IFACE
- {
- public:
+class ROUTER_IFACE
+{
+public:
     ROUTER_IFACE() {};
     virtual ~ROUTER_IFACE() {};
 
@@ -107,8 +109,7 @@ enum DRAG_MODE
     virtual bool IsFlashedOnLayer( const PNS::ITEM* aItem, int aLayer ) const = 0;
     virtual bool IsFlashedOnLayer( const PNS::ITEM* aItem, const PNS_LAYER_RANGE& aLayer ) const = 0;
     virtual bool IsPNSCopperLayer( int aPNSLayer ) const = 0;
-    virtual void DisplayItem( const ITEM* aItem, int aClearance, bool aEdit = false,
-                                    int aFlags = 0 ) = 0;
+    virtual void DisplayItem( const ITEM* aItem, int aClearance, bool aEdit = false, int aFlags = 0 ) = 0;
     virtual void DisplayPathLine( const SHAPE_LINE_CHAIN& aLine, int aImportance ) = 0;
     virtual void DisplayRatline( const SHAPE_LINE_CHAIN& aRatline, NET_HANDLE aNetCode ) = 0;
     virtual void HideItem( ITEM* aItem ) = 0;
@@ -116,28 +117,28 @@ enum DRAG_MODE
     virtual bool ImportSizes( SIZES_SETTINGS& aSizes, ITEM* aStartItem, NET_HANDLE aNet, VECTOR2D aStartPosition ) = 0;
     virtual int  StackupHeight( int aFirstLayer, int aSecondLayer ) const = 0;
     virtual void EraseView() = 0;
-    virtual int GetNetCode( NET_HANDLE aNet ) const = 0;
-    virtual wxString GetNetName( PNS::NET_HANDLE aNet ) const = 0;
-    virtual void UpdateNet( NET_HANDLE aNet ) = 0;
+    virtual int  GetNetCode( NET_HANDLE aNet ) const = 0;
+    virtual wxString   GetNetName( PNS::NET_HANDLE aNet ) const = 0;
+    virtual void       UpdateNet( NET_HANDLE aNet ) = 0;
     virtual NET_HANDLE GetOrphanedNetHandle() = 0;
     virtual PNS::NODE* GetWorld() const = 0;
 
-    virtual RULE_RESOLVER* GetRuleResolver() = 0;
+    virtual RULE_RESOLVER*   GetRuleResolver() = 0;
     virtual DEBUG_DECORATOR* GetDebugDecorator() = 0;
 
     virtual long long int CalculateRoutedPathLength( const ITEM_SET& aLine, const SOLID* aStartPad,
                                                      const SOLID* aEndPad, const NETCLASS* aNetClass ) = 0;
-    virtual int64_t CalculateRoutedPathDelay( const ITEM_SET& aLine, const SOLID* aStartPad, const SOLID* aEndPad,
-                                              const NETCLASS* aNetClass ) = 0;
+    virtual int64_t       CalculateRoutedPathDelay( const ITEM_SET& aLine, const SOLID* aStartPad, const SOLID* aEndPad,
+                                                    const NETCLASS* aNetClass ) = 0;
     virtual int64_t CalculateLengthForDelay( int64_t aDesiredDelay, int aWidth, bool aIsDiffPairCoupled,
                                              int aDiffPairCouplingGap, int aPNSLayer, const NETCLASS* aNetClass ) = 0;
     virtual int64_t CalculateDelayForShapeLineChain( const SHAPE_LINE_CHAIN& aShape, int aWidth,
                                                      bool aIsDiffPairCoupled, int aDiffPairCouplingGap, int aPNSLayer,
                                                      const NETCLASS* aNetClass ) = 0;
     virtual PCB_LAYER_ID GetBoardLayerFromPNSLayer( int aLayer ) const = 0;
-    virtual int GetPNSLayerFromBoardLayer( PCB_LAYER_ID aLayer ) const = 0;
-    virtual bool GetSignalAggregate( NET_HANDLE aNetP, NET_HANDLE aNetN,
-                                     long long& aExtraLength, long long& aExtraDelay ) const = 0;
+    virtual int          GetPNSLayerFromBoardLayer( PCB_LAYER_ID aLayer ) const = 0;
+    virtual bool         GetSignalAggregate( NET_HANDLE aNetP, NET_HANDLE aNetN, long long& aExtraLength,
+                                             long long& aExtraDelay ) const = 0;
 
     virtual long long GetNetBoardLength( NET_HANDLE aNet [[maybe_unused]] ) const { return 0; }
 
@@ -145,7 +146,10 @@ enum DRAG_MODE
      * Remove from @a aItems every item the board already joins to one of @a aJoined through
      * objects the router does not model, such as zones.
      */
-    virtual void RemoveBoardConnected( const std::vector<const ITEM*>& aJoined [[maybe_unused]], std::set<ITEM*>& aItems [[maybe_unused]] ) const {}
+    virtual void RemoveBoardConnected( const std::vector<const ITEM*>& aJoined [[maybe_unused]],
+                                       std::set<ITEM*>&                aItems [[maybe_unused]] ) const
+    {
+    }
 
     /** Copper zones are absent from NODE joints, so tail pruning must keep items that touch one. */
     virtual bool TouchesCopperZone( const ITEM* aItem [[maybe_unused]] ) const { return true; }
@@ -157,8 +161,7 @@ enum DRAG_MODE
     PNS_LAYER_RANGE GetViaLayerRange( const SIZES_SETTINGS& aSizes ) const
     {
         if( aSizes.ViaType() == VIATYPE::THROUGH )
-            return PNS_LAYER_RANGE( GetPNSLayerFromBoardLayer( F_Cu ),
-                                    GetPNSLayerFromBoardLayer( B_Cu ) );
+            return PNS_LAYER_RANGE( GetPNSLayerFromBoardLayer( F_Cu ), GetPNSLayerFromBoardLayer( B_Cu ) );
 
         return PNS_LAYER_RANGE( aSizes.GetLayerTop(), aSizes.GetLayerBottom() );
     }
@@ -179,8 +182,8 @@ public:
     ROUTER();
     ~ROUTER();
 
-    void SetInterface( ROUTER_IFACE* aIface );
-    void SetMode ( ROUTER_MODE aMode );
+    void        SetInterface( ROUTER_IFACE* aIface );
+    void        SetMode( ROUTER_MODE aMode );
     ROUTER_MODE Mode() const { return m_mode; }
 
     RouterState GetState() const { return m_state; }
@@ -198,10 +201,10 @@ public:
     bool Finish();
     bool ContinueFromEnd( ITEM** aNewStartItem );
     bool FixRoute( const VECTOR2I& aP, ITEM* aItem, bool aForceFinish, bool aForceCommit );
-    void BreakSegmentOrArc( ITEM *aItem, const VECTOR2I& aP );
+    void BreakSegmentOrArc( ITEM* aItem, const VECTOR2I& aP );
 
     std::optional<VECTOR2I> UndoLastSegment();
-    void CommitRouting();
+    void                    CommitRouting();
 
     void GetUpdatedItems( std::vector<PNS::ITEM*>& aRemoved, std::vector<PNS::ITEM*>& aAdded,
                           std::vector<PNS::ITEM*>& aHeads );
@@ -221,7 +224,7 @@ public:
 
     void ToggleCornerMode();
 
-    int GetCurrentLayer() const;
+    int                           GetCurrentLayer() const;
     const std::vector<NET_HANDLE> GetCurrentNets() const;
 
     LOGGER* Logger();
@@ -236,7 +239,7 @@ public:
     bool StartDragging( const VECTOR2I& aP, ITEM_SET aItems, int aDragMode = DM_COMPONENT );
 
     void SetIterLimit( int aX ) { m_iterLimit = aX; }
-    int GetIterLimit() const { return m_iterLimit; };
+    int  GetIterLimit() const { return m_iterLimit; };
 
     ROUTING_SETTINGS& Settings() { return *m_settings; }
 
@@ -252,27 +255,23 @@ public:
      * Changes routing settings to ones passed in the parameter.
      * @param aSettings are the new settings.
      */
-    void LoadSettings( ROUTING_SETTINGS* aSettings )
-    {
-        m_settings = aSettings;
-    }
+    void LoadSettings( ROUTING_SETTINGS* aSettings ) { m_settings = aSettings; }
 
     SIZES_SETTINGS& Sizes() { return m_sizes; }
 
-    void SetFailureReason( const wxString& aReason ) { m_failureReason = aReason; }
+    void            SetFailureReason( const wxString& aReason ) { m_failureReason = aReason; }
     const wxString& FailureReason() const { return m_failureReason; }
 
     PLACEMENT_ALGO* Placer() { return m_placer.get(); }
 
     ROUTER_IFACE* GetInterface() const { return m_iface; }
 
-    void SetVisibleViewArea( const BOX2I& aExtents ) { m_visibleViewArea = aExtents; }
+    void         SetVisibleViewArea( const BOX2I& aExtents ) { m_visibleViewArea = aExtents; }
     const BOX2I& VisibleViewArea() const { return m_visibleViewArea; }
 
     std::vector<PNS::ITEM*> GetLastCommittedLeaderSegments();
 
-    bool GetNearestRatnestAnchor( VECTOR2I& aOtherEnd, PNS_LAYER_RANGE& aOtherEndLayers,
-                                  ITEM*& aOtherEndItem );
+    bool GetNearestRatnestAnchor( VECTOR2I& aOtherEnd, PNS_LAYER_RANGE& aOtherEndLayers, ITEM*& aOtherEndItem );
 
     /**
      * Subnet swapping (Altium's Shift+C and Shift+T): the route heads for the nearest unconnected item of its net, and
@@ -313,18 +312,14 @@ public:
 
 
 private:
-
-    DEBUG_DECORATOR* dbg() const
-    {
-        return GetInterface()->GetDebugDecorator();
-    }
+    DEBUG_DECORATOR* dbg() const { return GetInterface()->GetDebugDecorator(); }
 
     /// Start a step of the router: its stages share one deadline, the routing settings' time budget from now
     MOVE_DEADLINE::SCOPE startStep();
 
     bool areWeLengthTuning() const;
     bool hasDiffPairMembers( const ITEM_SET& aItems ) const;
-    
+
     bool movePlacing( const VECTOR2I& aP, ITEM* aItem );
     bool moveDragging( const VECTOR2I& aP, ITEM* aItem );
 
@@ -337,35 +332,35 @@ private:
 
 
 private:
-    BOX2I                           m_visibleViewArea;
-    RouterState                     m_state;
+    BOX2I       m_visibleViewArea;
+    RouterState m_state;
 
     bool m_isSubnetSwappingEnabled = true;
     int  m_targetSubnetShift = 0;
 
-    std::unique_ptr<NODE>           m_world;
-    NODE*                           m_lastNode;
+    std::unique_ptr<NODE> m_world;
+    NODE*                 m_lastNode;
 
     std::unique_ptr<PLACEMENT_ALGO> m_placer;
     std::unique_ptr<DRAG_ALGO>      m_dragger;
     std::unique_ptr<SHOVE>          m_shove;
     std::vector<PNS::ITEM*>         m_leaderSegments;
 
-    ROUTER_IFACE*     m_iface;
+    ROUTER_IFACE* m_iface;
 
-    int               m_iterLimit;
+    int m_iterLimit;
 
     ROUTING_SETTINGS* m_settings;
     SIZES_SETTINGS    m_sizes;
     ROUTER_MODE       m_mode;
     LOGGER*           m_logger;
 
-    wxString          m_toolStatusbarName;
-    wxString          m_failureReason;
+    wxString m_toolStatusbarName;
+    wxString m_failureReason;
 
     MOVE_DEADLINE m_stepDeadline;
 };
 
-}
+} // namespace PNS
 
 #endif

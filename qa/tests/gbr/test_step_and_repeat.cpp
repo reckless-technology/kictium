@@ -58,7 +58,7 @@ BOOST_AUTO_TEST_CASE( BlockReplication )
     GERBER_FILE_IMAGE image( 0 );
 
     std::string fn = GetGerbviewTestDataDir() + "step_and_repeat_block.gbr";
-    bool loaded = image.LoadGerberFile( wxString::FromUTF8( fn ) );
+    bool        loaded = image.LoadGerberFile( wxString::FromUTF8( fn ) );
     BOOST_REQUIRE_MESSAGE( loaded, "Failed to load test gerber file" );
 
     GERBER_DRAW_ITEMS& items = image.GetItems();
@@ -85,13 +85,11 @@ BOOST_AUTO_TEST_CASE( BlockReplication )
         int posIdx = copy * 2;
         int negIdx = copy * 2 + 1;
 
-        BOOST_CHECK_MESSAGE( !items[posIdx]->GetLayerPolarity(),
-                             "Item " << posIdx << " (copy " << copy << " positive) "
-                                     << "should have positive polarity" );
+        BOOST_CHECK_MESSAGE( !items[posIdx]->GetLayerPolarity(), "Item " << posIdx << " (copy " << copy << " positive) "
+                                                                         << "should have positive polarity" );
 
-        BOOST_CHECK_MESSAGE( items[negIdx]->GetLayerPolarity(),
-                             "Item " << negIdx << " (copy " << copy << " negative) "
-                                     << "should have negative polarity" );
+        BOOST_CHECK_MESSAGE( items[negIdx]->GetLayerPolarity(), "Item " << negIdx << " (copy " << copy << " negative) "
+                                                                        << "should have negative polarity" );
     }
 
     // Verify spatial offsets: each copy should be shifted by 10mm in X.
@@ -102,7 +100,7 @@ BOOST_AUTO_TEST_CASE( BlockReplication )
     {
         VECTOR2I origPos = items[0]->GetPosition();
         VECTOR2I copyPos = items[copy * 2]->GetPosition();
-        int expectedDx = copy * stepX;
+        int      expectedDx = copy * stepX;
 
         BOOST_CHECK_EQUAL( copyPos.x - origPos.x, expectedDx );
         BOOST_CHECK_EQUAL( copyPos.y - origPos.y, 0 );

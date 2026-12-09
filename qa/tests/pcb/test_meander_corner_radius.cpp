@@ -46,7 +46,7 @@ BOOST_AUTO_TEST_CASE( DefaultSettings )
     BOOST_CHECK_EQUAL( settings.m_cornerRadiusPercentage, 80 );
 
     // Default spacing
-    BOOST_CHECK_EQUAL( settings.m_spacing, 600000 );  // 0.6mm
+    BOOST_CHECK_EQUAL( settings.m_spacing, 600000 ); // 0.6mm
 
     // Minimum amplitude should be set
     BOOST_CHECK_GT( settings.m_minAmplitude, 0 );
@@ -75,8 +75,7 @@ BOOST_AUTO_TEST_CASE( MinCornerRadiusThreshold )
         BOOST_CHECK_GT( minCornerRadius, 0 );
         BOOST_CHECK_LE( minCornerRadius, width );
 
-        BOOST_TEST_MESSAGE( wxString::Format( "Width %d: minCornerRadius=%d",
-                                              width, minCornerRadius ) );
+        BOOST_TEST_MESSAGE( wxString::Format( "Width %d: minCornerRadius=%d", width, minCornerRadius ) );
     }
 }
 
@@ -92,8 +91,8 @@ BOOST_AUTO_TEST_CASE( MinCornerRadiusThreshold )
  */
 BOOST_AUTO_TEST_CASE( GeometricConstraints )
 {
-    int width = 250000;  // 0.25mm track
-    int minCornerRadius = width / 2;  // 0.125mm
+    int width = 250000;              // 0.25mm track
+    int minCornerRadius = width / 2; // 0.125mm
 
     // For corner radius to be at least minCornerRadius:
     // 1. amplitude / 2 >= minCornerRadius => amplitude >= width
@@ -102,18 +101,18 @@ BOOST_AUTO_TEST_CASE( GeometricConstraints )
     // Test various amplitude/spacing combinations
     struct TestCase
     {
-        int amplitude;
-        int spacing;
+        int  amplitude;
+        int  spacing;
         bool shouldFit;
     };
 
     std::vector<TestCase> testCases = {
-        { 500000, 600000, true },   // 0.5mm amp, 0.6mm spacing - plenty of room
-        { 250000, 600000, true },   // 0.25mm amp, 0.6mm spacing - minimum amplitude
-        { 500000, 250000, true },   // 0.5mm amp, 0.25mm spacing - minimum spacing
-        { 250000, 250000, true },   // 0.25mm amp, 0.25mm spacing - both at minimum
-        { 200000, 600000, false },  // 0.2mm amp < width - amplitude too small
-        { 500000, 200000, false },  // 0.2mm spacing < width - spacing too small
+        { 500000, 600000, true },  // 0.5mm amp, 0.6mm spacing - plenty of room
+        { 250000, 600000, true },  // 0.25mm amp, 0.6mm spacing - minimum amplitude
+        { 500000, 250000, true },  // 0.5mm amp, 0.25mm spacing - minimum spacing
+        { 250000, 250000, true },  // 0.25mm amp, 0.25mm spacing - both at minimum
+        { 200000, 600000, false }, // 0.2mm amp < width - amplitude too small
+        { 500000, 200000, false }, // 0.2mm spacing < width - spacing too small
     };
 
     for( const auto& tc : testCases )
@@ -127,10 +126,9 @@ BOOST_AUTO_TEST_CASE( GeometricConstraints )
 
         BOOST_CHECK_EQUAL( wouldFit, tc.shouldFit );
 
-        BOOST_TEST_MESSAGE( wxString::Format(
-            "amp=%d, spacing=%d: maxCr=%d, minRequired=%d, fits=%s (expected %s)",
-            tc.amplitude, tc.spacing, maxCr, minCornerRadius,
-            wouldFit ? "yes" : "no", tc.shouldFit ? "yes" : "no" ) );
+        BOOST_TEST_MESSAGE( wxString::Format( "amp=%d, spacing=%d: maxCr=%d, minRequired=%d, fits=%s (expected %s)",
+                                              tc.amplitude, tc.spacing, maxCr, minCornerRadius, wouldFit ? "yes" : "no",
+                                              tc.shouldFit ? "yes" : "no" ) );
     }
 }
 

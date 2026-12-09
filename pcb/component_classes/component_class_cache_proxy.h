@@ -36,15 +36,15 @@ class FOOTPRINT;
 class COMPONENT_CLASS_CACHE_PROXY
 {
 public:
-    explicit COMPONENT_CLASS_CACHE_PROXY( FOOTPRINT* footprint ) : m_footprint( footprint ) {}
+    explicit COMPONENT_CLASS_CACHE_PROXY( FOOTPRINT* footprint ) :
+            m_footprint( footprint )
+    {
+    }
 
     /// Sets the static component class
     /// Static component classes are assigned in the schematic, and are transferred through the
     /// netlist
-    void SetStaticComponentClass( const COMPONENT_CLASS* compClass )
-    {
-        m_staticComponentClass = compClass;
-    }
+    void SetStaticComponentClass( const COMPONENT_CLASS* compClass ) { m_staticComponentClass = compClass; }
 
     /// Gets the static component class
     const COMPONENT_CLASS* GetStaticComponentClass() const { return m_staticComponentClass; }

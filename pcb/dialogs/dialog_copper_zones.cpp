@@ -61,15 +61,15 @@ private:
     void onZoneManager( wxCommandEvent& event ) override;
 
 private:
-    PCB_BASE_FRAME*        m_Parent;
-    ZONE*                  m_zone;
-    ZONE_SETTINGS*         m_ptr;
-    ZONE_SETTINGS_BAG      m_zoneSettingsBag;       // Local storage of settings
+    PCB_BASE_FRAME*   m_Parent;
+    ZONE*             m_zone;
+    ZONE_SETTINGS*    m_ptr;
+    ZONE_SETTINGS_BAG m_zoneSettingsBag; // Local storage of settings
 
     PANEL_ZONE_CONVERSION* m_conversionControls = nullptr;
     PANEL_ZONE_PROPERTIES* m_panelZoneProperties;
 
-    RETVAL                 m_returnValue;
+    RETVAL m_returnValue;
 };
 
 
@@ -82,8 +82,7 @@ int InvokeCopperZonesEditor( PCB_BASE_FRAME* aCaller, ZONE* aZone, ZONE_SETTINGS
 
     switch( dlg.GetReturnValue() )
     {
-    case DIALOG_COPPER_ZONE::COPPER_ZONE_OK:
-        return wxID_OK;
+    case DIALOG_COPPER_ZONE::COPPER_ZONE_OK: return wxID_OK;
 
     case DIALOG_COPPER_ZONE::COPPER_ZONE_OPEN_ZONE_MANAGER:
         aCaller->CallAfter(
@@ -95,8 +94,7 @@ int InvokeCopperZonesEditor( PCB_BASE_FRAME* aCaller, ZONE* aZone, ZONE_SETTINGS
         return wxID_OK;
 
     default:
-    case DIALOG_COPPER_ZONE::COPPER_ZONE_CANCEL:
-        return wxID_CANCEL;
+    case DIALOG_COPPER_ZONE::COPPER_ZONE_CANCEL: return wxID_CANCEL;
     }
 }
 
@@ -118,7 +116,7 @@ DIALOG_COPPER_ZONE::DIALOG_COPPER_ZONE( PCB_BASE_FRAME* aParent, ZONE* aZone, ZO
     if( aConvertSettings )
     {
         m_conversionControls = new PANEL_ZONE_CONVERSION( this, aParent, *aConvertSettings );
-        GetSizer()->Insert( 0, m_conversionControls, 0, wxALL|wxEXPAND, 10 );
+        GetSizer()->Insert( 0, m_conversionControls, 0, wxALL | wxEXPAND, 10 );
         SetTitle( _( "Convert to Copper Zone" ) );
     }
 

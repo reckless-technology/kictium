@@ -385,7 +385,7 @@ bool ClassifyProjectForDowngrade( KIWAY& aKiway, const wxString& aProjectDir, co
             *aFoundVariants = job.m_foundVariants;
     }
 
-    wxFileName              druFn( aProjectDir, aProjectName, FILEEXT::DesignRulesFileExtension );
+    wxFileName druFn( aProjectDir, aProjectName, FILEEXT::DesignRulesFileExtension );
 
     if( target )
     {
@@ -453,7 +453,8 @@ bool ExportProjectForDowngrade( KIWAY& aKiway, const wxString& aProjectDir, cons
     {
         std::error_code cmpEc;
 
-        if( p == srcPath || ( std::filesystem::exists( p, cmpEc ) && std::filesystem::equivalent( p, srcPath, cmpEc ) ) )
+        if( p == srcPath
+            || ( std::filesystem::exists( p, cmpEc ) && std::filesystem::equivalent( p, srcPath, cmpEc ) ) )
         {
             aError = _( "Choose a destination outside the current project." );
             return false;
@@ -500,8 +501,7 @@ bool ExportProjectForDowngrade( KIWAY& aKiway, const wxString& aProjectDir, cons
 
         if( cleanupEc )
         {
-            aError << wxS( " " )
-                   << wxString::Format( _( "Some files could not be removed from '%s'." ), aDestDir );
+            aError << wxS( " " ) << wxString::Format( _( "Some files could not be removed from '%s'." ), aDestDir );
         }
 
         return false;

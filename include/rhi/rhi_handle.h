@@ -41,9 +41,9 @@ struct RHI_HANDLE
 
 
 constexpr uint32_t RHI_HANDLE_INDEX_BITS = 20;
-constexpr uint32_t RHI_HANDLE_GEN_BITS   = 12;
+constexpr uint32_t RHI_HANDLE_GEN_BITS = 12;
 constexpr uint32_t RHI_HANDLE_INDEX_MASK = ( 1u << RHI_HANDLE_INDEX_BITS ) - 1;
-constexpr uint32_t RHI_HANDLE_GEN_MASK   = ( 1u << RHI_HANDLE_GEN_BITS ) - 1;
+constexpr uint32_t RHI_HANDLE_GEN_MASK = ( 1u << RHI_HANDLE_GEN_BITS ) - 1;
 
 
 template <typename Tag>
@@ -63,34 +63,55 @@ uint32_t RhiHandleGeneration( RHI_HANDLE<Tag> h )
 template <typename Tag>
 RHI_HANDLE<Tag> RhiMakeHandle( uint32_t index, uint32_t generation )
 {
-    return { ( index & RHI_HANDLE_INDEX_MASK )
-             | ( ( generation & RHI_HANDLE_GEN_MASK ) << RHI_HANDLE_INDEX_BITS ) };
+    return { ( index & RHI_HANDLE_INDEX_MASK ) | ( ( generation & RHI_HANDLE_GEN_MASK ) << RHI_HANDLE_INDEX_BITS ) };
 }
 
 
-struct RHI_TAG_BUFFER {};
-struct RHI_TAG_TEXTURE {};
-struct RHI_TAG_SHADER {};
-struct RHI_TAG_PIPELINE {};
-struct RHI_TAG_COMPUTE_PIPELINE {};
-struct RHI_TAG_RENDER_PASS {};
-struct RHI_TAG_BIND_GROUP_LAYOUT {};
-struct RHI_TAG_BIND_GROUP {};
-struct RHI_TAG_SURFACE {};
-struct RHI_TAG_SWAPCHAIN {};
-struct RHI_TAG_FRAMEBUFFER {};
+struct RHI_TAG_BUFFER
+{
+};
+struct RHI_TAG_TEXTURE
+{
+};
+struct RHI_TAG_SHADER
+{
+};
+struct RHI_TAG_PIPELINE
+{
+};
+struct RHI_TAG_COMPUTE_PIPELINE
+{
+};
+struct RHI_TAG_RENDER_PASS
+{
+};
+struct RHI_TAG_BIND_GROUP_LAYOUT
+{
+};
+struct RHI_TAG_BIND_GROUP
+{
+};
+struct RHI_TAG_SURFACE
+{
+};
+struct RHI_TAG_SWAPCHAIN
+{
+};
+struct RHI_TAG_FRAMEBUFFER
+{
+};
 
-using RHI_BufferHandle          = RHI_HANDLE<RHI_TAG_BUFFER>;
-using RHI_TextureHandle         = RHI_HANDLE<RHI_TAG_TEXTURE>;
-using RHI_ShaderHandle          = RHI_HANDLE<RHI_TAG_SHADER>;
-using RHI_PipelineHandle        = RHI_HANDLE<RHI_TAG_PIPELINE>;
+using RHI_BufferHandle = RHI_HANDLE<RHI_TAG_BUFFER>;
+using RHI_TextureHandle = RHI_HANDLE<RHI_TAG_TEXTURE>;
+using RHI_ShaderHandle = RHI_HANDLE<RHI_TAG_SHADER>;
+using RHI_PipelineHandle = RHI_HANDLE<RHI_TAG_PIPELINE>;
 using RHI_ComputePipelineHandle = RHI_HANDLE<RHI_TAG_COMPUTE_PIPELINE>;
-using RHI_RenderPassHandle      = RHI_HANDLE<RHI_TAG_RENDER_PASS>;
+using RHI_RenderPassHandle = RHI_HANDLE<RHI_TAG_RENDER_PASS>;
 using RHI_BindGroupLayoutHandle = RHI_HANDLE<RHI_TAG_BIND_GROUP_LAYOUT>;
-using RHI_BindGroupHandle       = RHI_HANDLE<RHI_TAG_BIND_GROUP>;
-using RHI_SurfaceHandle         = RHI_HANDLE<RHI_TAG_SURFACE>;
-using RHI_SwapchainHandle       = RHI_HANDLE<RHI_TAG_SWAPCHAIN>;
-using RHI_FramebufferHandle     = RHI_HANDLE<RHI_TAG_FRAMEBUFFER>;
+using RHI_BindGroupHandle = RHI_HANDLE<RHI_TAG_BIND_GROUP>;
+using RHI_SurfaceHandle = RHI_HANDLE<RHI_TAG_SURFACE>;
+using RHI_SwapchainHandle = RHI_HANDLE<RHI_TAG_SWAPCHAIN>;
+using RHI_FramebufferHandle = RHI_HANDLE<RHI_TAG_FRAMEBUFFER>;
 
 
 /**
@@ -180,11 +201,10 @@ public:
     }
 
 private:
-
     struct Entry
     {
-        uint32_t generation     = 0;
-        bool     alive          = false;
+        uint32_t generation = 0;
+        bool     alive = false;
         bool     pendingDestroy = false;
     };
 

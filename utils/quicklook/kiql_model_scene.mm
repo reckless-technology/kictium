@@ -154,26 +154,25 @@ KIQL_PRESENTATION KIQL_BuildScene( const S3DMODEL& aModel )
     {
         const SMESH& mesh = aModel.m_Meshes[meshIndex];
 
-        if( !mesh.m_Positions || !mesh.m_Normals || !mesh.m_FaceIdx || !mesh.m_VertexSize
-            || !mesh.m_FaceIdxSize || mesh.m_FaceIdxSize % 3 || mesh.m_MaterialIdx >= aModel.m_MaterialsSize )
+        if( !mesh.m_Positions || !mesh.m_Normals || !mesh.m_FaceIdx || !mesh.m_VertexSize || !mesh.m_FaceIdxSize
+            || mesh.m_FaceIdxSize % 3 || mesh.m_MaterialIdx >= aModel.m_MaterialsSize )
         {
             continue;
         }
 
-        NSMutableArray<SCNGeometrySource*>* sources = [NSMutableArray arrayWithObjects:
-                vectorSource( mesh.m_Positions, mesh.m_VertexSize, SCNGeometrySourceSemanticVertex ),
-                vectorSource( mesh.m_Normals, mesh.m_VertexSize, SCNGeometrySourceSemanticNormal ), nil];
+        NSMutableArray<SCNGeometrySource*>* sources = [NSMutableArray
+                arrayWithObjects:vectorSource( mesh.m_Positions, mesh.m_VertexSize, SCNGeometrySourceSemanticVertex ),
+                                 vectorSource( mesh.m_Normals, mesh.m_VertexSize, SCNGeometrySourceSemanticNormal ),
+                                 nil];
 
         if( mesh.m_Color )
             [sources addObject:vectorSource( mesh.m_Color, mesh.m_VertexSize, SCNGeometrySourceSemanticColor )];
 
-        NSData* indexData = [NSData dataWithBytes:mesh.m_FaceIdx
-                                           length:mesh.m_FaceIdxSize * sizeof( unsigned int )];
-        SCNGeometryElement* element =
-                [SCNGeometryElement geometryElementWithData:indexData
-                                              primitiveType:SCNGeometryPrimitiveTypeTriangles
-                                             primitiveCount:mesh.m_FaceIdxSize / 3
-                                              bytesPerIndex:sizeof( unsigned int )];
+        NSData* indexData = [NSData dataWithBytes:mesh.m_FaceIdx length:mesh.m_FaceIdxSize * sizeof( unsigned int )];
+        SCNGeometryElement* element = [SCNGeometryElement geometryElementWithData:indexData
+                                                                    primitiveType:SCNGeometryPrimitiveTypeTriangles
+                                                                   primitiveCount:mesh.m_FaceIdxSize / 3
+                                                                    bytesPerIndex:sizeof( unsigned int )];
 
         SCNGeometry* geometry = [SCNGeometry geometryWithSources:sources elements:@[ element ]];
         geometry.materials = @[ toMaterial( aModel.m_Materials[mesh.m_MaterialIdx], mesh.m_Color != nullptr ) ];

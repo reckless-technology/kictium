@@ -32,22 +32,21 @@
 #include <sim/sim_plot_tab.h>
 
 
-void SIMULATOR_FRAME_UI::parseTraceParams( SIM_PLOT_TAB* aPlotTab, TRACE* aTrace,
-                                           const wxString& aSignalName, const wxString& aParams )
+void SIMULATOR_FRAME_UI::parseTraceParams( SIM_PLOT_TAB* aPlotTab, TRACE* aTrace, const wxString& aSignalName,
+                                           const wxString& aParams )
 {
-    auto addCursor =
-            [&]( int aCursorId, double x )
-            {
-                CURSOR* cursor = new CURSOR( aTrace, aPlotTab );
+    auto addCursor = [&]( int aCursorId, double x )
+    {
+        CURSOR* cursor = new CURSOR( aTrace, aPlotTab );
 
-                cursor->SetName( aSignalName );
-                cursor->SetCoordX( x );
+        cursor->SetName( aSignalName );
+        cursor->SetCoordX( x );
 
-                aTrace->SetCursor( aCursorId, cursor );
+        aTrace->SetCursor( aCursorId, cursor );
 
-                if( SIM_VIEW* view = aTrace->GetView() )
-                    view->AddLayer( cursor );
-            };
+        if( SIM_VIEW* view = aTrace->GetView() )
+            view->AddLayer( cursor );
+    };
 
     wxArrayString items = wxSplit( aParams, '|' );
 
@@ -112,10 +111,9 @@ bool SIMULATOR_FRAME_UI::loadLegacyWorkbook( const wxString& aPath )
 {
     wxTextFile file( aPath );
 
-#define EXPECTING( msg )                                                                          \
-        DisplayErrorMessage( this, wxString::Format( _( "Error loading workbook: line %d: %s." ), \
-                                                     file.GetCurrentLine()+1,                     \
-                                                     msg ) )
+#define EXPECTING( msg )                                                                                               \
+    DisplayErrorMessage(                                                                                               \
+            this, wxString::Format( _( "Error loading workbook: line %d: %s." ), file.GetCurrentLine() + 1, msg ) )
 
     if( !file.Open() )
         return false;
@@ -216,7 +214,7 @@ bool SIMULATOR_FRAME_UI::loadLegacyWorkbook( const wxString& aPath )
 
         for( long j = 0; j < tracesCount; ++j )
         {
-            long traceType;
+            long     traceType;
             wxString name, param;
 
             if( !file.GetNextLine().ToLong( &traceType ) )
@@ -263,7 +261,7 @@ bool SIMULATOR_FRAME_UI::loadLegacyWorkbook( const wxString& aPath )
                 return false;
             }
 
-            for( int ii = 0; ii < (int) measurementCount; ++ ii )
+            for( int ii = 0; ii < (int) measurementCount; ++ii )
             {
                 wxString measurement = file.GetNextLine();
 
@@ -296,12 +294,12 @@ bool SIMULATOR_FRAME_UI::loadLegacyWorkbook( const wxString& aPath )
     if( file.GetNextLine().ToLong( &userDefinedSignalCount ) )
     {
         for( int ii = 0; ii < (int) userDefinedSignalCount; ++ii )
-            m_userDefinedSignals[ ii ] = file.GetNextLine();
+            m_userDefinedSignals[ii] = file.GetNextLine();
     }
 
-    for( const auto& [ plotTab, traceInfoVector ] : traceInfo )
+    for( const auto& [plotTab, traceInfoVector] : traceInfo )
     {
-        for( const auto& [ traceType, signalName, param ] : traceInfoVector )
+        for( const auto& [traceType, signalName, param] : traceInfoVector )
         {
             if( traceType == SPT_UNKNOWN && signalName == wxS( "$LEGEND" ) )
             {
@@ -348,5 +346,3 @@ bool SIMULATOR_FRAME_UI::loadLegacyWorkbook( const wxString& aPath )
     file.Close();
     return true;
 }
-
-

@@ -306,8 +306,7 @@ bool COUPLED_STRIPLINE::Synthesize( const SYNTHESIZE_OPTS aOpts )
 void COUPLED_STRIPLINE::publishResults( const ResultSink aSink, const TRANSLINE_STATUS aImpedanceFailure,
                                         const TRANSLINE_STATUS aGeometryFailure )
 {
-    auto write = [this, aSink]( const TRANSLINE_PARAMETERS aParam, const double aValue,
-                                const TRANSLINE_STATUS aStatus )
+    auto write = [this, aSink]( const TRANSLINE_PARAMETERS aParam, const double aValue, const TRANSLINE_STATUS aStatus )
     {
         if( aSink == ResultSink::ANALYSIS )
             SetAnalysisResult( aParam, aValue, aStatus );
@@ -412,8 +411,7 @@ bool COUPLED_STRIPLINE::isOffsetWithinFiniteThicknessLimits( const double a, con
 
 
 std::pair<double, double> COUPLED_STRIPLINE::calcOffsetVirtualBranch( const double aVirtualH, const double w,
-                                                                      const double s, const double t,
-                                                                      const double er )
+                                                                      const double s, const double t, const double er )
 {
     SetParameter( TCP::H, aVirtualH );
     calcZeroThicknessCoupledImpedances( aVirtualH, w, s, er );

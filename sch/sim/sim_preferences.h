@@ -65,10 +65,10 @@ struct SIM_MOUSE_WHEEL_ACTION_SET
 
         SIM_MOUSE_WHEEL_ACTION_SET actions;
         actions.vertical_unmodified = SIM_MOUSE_WHEEL_ACTION::ZOOM;
-        actions.vertical_with_ctrl  = SIM_MOUSE_WHEEL_ACTION::PAN_LEFT_RIGHT;
+        actions.vertical_with_ctrl = SIM_MOUSE_WHEEL_ACTION::PAN_LEFT_RIGHT;
         actions.vertical_with_shift = SIM_MOUSE_WHEEL_ACTION::PAN_UP_DOWN;
-        actions.vertical_with_alt   = SIM_MOUSE_WHEEL_ACTION::NONE;
-        actions.horizontal          = SIM_MOUSE_WHEEL_ACTION::NONE;
+        actions.vertical_with_alt = SIM_MOUSE_WHEEL_ACTION::NONE;
+        actions.horizontal = SIM_MOUSE_WHEEL_ACTION::NONE;
         return actions;
     }
 
@@ -78,10 +78,10 @@ struct SIM_MOUSE_WHEEL_ACTION_SET
 
         SIM_MOUSE_WHEEL_ACTION_SET actions;
         actions.vertical_unmodified = SIM_MOUSE_WHEEL_ACTION::PAN_UP_DOWN;
-        actions.vertical_with_ctrl  = SIM_MOUSE_WHEEL_ACTION::ZOOM;
+        actions.vertical_with_ctrl = SIM_MOUSE_WHEEL_ACTION::ZOOM;
         actions.vertical_with_shift = SIM_MOUSE_WHEEL_ACTION::PAN_LEFT_RIGHT;
-        actions.vertical_with_alt   = SIM_MOUSE_WHEEL_ACTION::NONE;
-        actions.horizontal          = SIM_MOUSE_WHEEL_ACTION::PAN_LEFT_RIGHT;
+        actions.vertical_with_alt = SIM_MOUSE_WHEEL_ACTION::NONE;
+        actions.horizontal = SIM_MOUSE_WHEEL_ACTION::PAN_LEFT_RIGHT;
         return actions;
     }
 };

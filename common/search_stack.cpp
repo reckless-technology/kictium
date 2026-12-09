@@ -25,16 +25,16 @@
 #include <wx/log.h>
 
 
-#if defined(_WIN32)
- #define PATH_SEPS          wxT( ";\r\n" )
+#if defined( _WIN32 )
+#define PATH_SEPS wxT( ";\r\n" )
 #else
- #define PATH_SEPS          wxT( ":;\r\n" )       // unix == linux | mac
+#define PATH_SEPS wxT( ":;\r\n" ) // unix == linux | mac
 #endif
 
 
 int SEARCH_STACK::Split( wxArrayString* aResult, const wxString& aPathString )
 {
-    wxStringTokenizer   tokenizer( aPathString, PATH_SEPS, wxTOKEN_STRTOK );
+    wxStringTokenizer tokenizer( aPathString, PATH_SEPS, wxTOKEN_STRTOK );
 
     while( tokenizer.HasMoreTokens() )
     {
@@ -54,8 +54,7 @@ static wxString base_dir( const wxString& aRelativePath, const wxString& aBaseDi
 
     if( !fn.IsAbsolute() && !!aBaseDir )
     {
-        wxASSERT_MSG( wxFileName( aBaseDir ).IsAbsolute(),
-                      wxT( "Must pass absolute path in aBaseDir" ) );
+        wxASSERT_MSG( wxFileName( aBaseDir ).IsAbsolute(), wxT( "Must pass absolute path in aBaseDir" ) );
         fn.MakeRelativeTo( aBaseDir );
     }
 
@@ -63,29 +62,28 @@ static wxString base_dir( const wxString& aRelativePath, const wxString& aBaseDi
 }
 
 
-wxString SEARCH_STACK::FilenameWithRelativePathInSearchList(
-        const wxString& aFullFilename, const wxString& aBaseDir )
+wxString SEARCH_STACK::FilenameWithRelativePathInSearchList( const wxString& aFullFilename, const wxString& aBaseDir )
 {
     wxFileName fn = aFullFilename;
     wxString   filename = aFullFilename;
 
-    unsigned   pathlen  = fn.GetPath().Len();   // path len, used to find the better (shortest)
-                                                // subpath within defaults paths
+    unsigned pathlen = fn.GetPath().Len(); // path len, used to find the better (shortest)
+                                           // subpath within defaults paths
 
     for( unsigned kk = 0; kk < GetCount(); kk++ )
     {
         fn = aFullFilename;
 
         // Search for the shortest subpath within 'this':
-        if( fn.MakeRelativeTo( base_dir( (*this)[kk], aBaseDir ) ) )
+        if( fn.MakeRelativeTo( base_dir( ( *this )[kk], aBaseDir ) ) )
         {
-            if( fn.GetPathWithSep().StartsWith( wxT("..") ) )  // Path outside KiCad libs paths
+            if( fn.GetPathWithSep().StartsWith( wxT( ".." ) ) ) // Path outside KiCad libs paths
                 continue;
 
-            if( pathlen > fn.GetPath().Len() )    // A better (shortest) subpath is found
+            if( pathlen > fn.GetPath().Len() ) // A better (shortest) subpath is found
             {
                 filename = fn.GetPathWithSep() + fn.GetFullName();
-                pathlen  = fn.GetPath().Len();
+                pathlen = fn.GetPath().Len();
             }
         }
     }
@@ -96,12 +94,12 @@ wxString SEARCH_STACK::FilenameWithRelativePathInSearchList(
 
 void SEARCH_STACK::RemovePaths( const wxString& aPaths )
 {
-    bool            isCS = wxFileName::IsCaseSensitive();
-    wxArrayString   paths;
+    bool          isCS = wxFileName::IsCaseSensitive();
+    wxArrayString paths;
 
     Split( &paths, aPaths );
 
-    for( unsigned i=0; i<paths.GetCount();  ++i )
+    for( unsigned i = 0; i < paths.GetCount(); ++i )
     {
         wxString path = paths[i];
 
@@ -115,20 +113,19 @@ void SEARCH_STACK::RemovePaths( const wxString& aPaths )
 
 void SEARCH_STACK::AddPaths( const wxString& aPaths, int aIndex )
 {
-    bool            isCS = wxFileName::IsCaseSensitive();
-    wxArrayString   paths;
+    bool          isCS = wxFileName::IsCaseSensitive();
+    wxArrayString paths;
 
     Split( &paths, aPaths );
 
     // appending all of them, on large or negative aIndex
     if( unsigned( aIndex ) >= GetCount() )
     {
-        for( unsigned i=0; i<paths.GetCount();  ++i )
+        for( unsigned i = 0; i < paths.GetCount(); ++i )
         {
             wxString path = paths[i];
 
-            if( wxFileName::IsDirReadable( path )
-                && Index( path, isCS ) == wxNOT_FOUND )
+            if( wxFileName::IsDirReadable( path ) && Index( path, isCS ) == wxNOT_FOUND )
             {
                 Add( path );
             }
@@ -138,12 +135,11 @@ void SEARCH_STACK::AddPaths( const wxString& aPaths, int aIndex )
     // inserting all of them:
     else
     {
-        for( unsigned i=0; i<paths.GetCount();  ++i )
+        for( unsigned i = 0; i < paths.GetCount(); ++i )
         {
             wxString path = paths[i];
 
-            if( wxFileName::IsDirReadable( path )
-                && Index( path, isCS ) == wxNOT_FOUND )
+            if( wxFileName::IsDirReadable( path ) && Index( path, isCS ) == wxNOT_FOUND )
             {
                 Insert( path, aIndex );
                 aIndex++;
@@ -153,7 +149,7 @@ void SEARCH_STACK::AddPaths( const wxString& aPaths, int aIndex )
 }
 
 
-#if 1       // this function is too convoluted for words.
+#if 1 // this function is too convoluted for words.
 
 const wxString SEARCH_STACK::LastVisitedPath( const wxString& aSubPathToSearch )
 {
@@ -167,21 +163,21 @@ const wxString SEARCH_STACK::LastVisitedPath( const wxString& aSubPathToSearch )
     {
         unsigned ipath = 0;
 
-        if( (*this)[0] == wxGetCwd() )
+        if( ( *this )[0] == wxGetCwd() )
             ipath = 1;
 
         // First choice of path:
         if( ipath < pcount )
-            path = (*this)[ipath];
+            path = ( *this )[ipath];
 
         // Search a sub path matching this SEARCH_PATH
         if( !IsEmpty() )
         {
             for( ; ipath < pcount; ipath++ )
             {
-                if( (*this)[ipath].Contains( aSubPathToSearch ) )
+                if( ( *this )[ipath].Contains( aSubPathToSearch ) )
                 {
-                    path = (*this)[ipath];
+                    path = ( *this )[ipath];
                     break;
                 }
             }

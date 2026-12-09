@@ -60,8 +60,8 @@ class KICOMMON_API GRID_CELL_ESCAPED_TEXT_RENDERER : public wxGridCellStringRend
 public:
     GRID_CELL_ESCAPED_TEXT_RENDERER();
 
-    void Draw( wxGrid& aGrid, wxGridCellAttr& aAttr, wxDC& aDC, const wxRect& aRect, int aRow,
-               int aCol, bool isSelected ) override;
+    void Draw( wxGrid& aGrid, wxGridCellAttr& aAttr, wxDC& aDC, const wxRect& aRect, int aRow, int aCol,
+               bool isSelected ) override;
 
     wxSize GetBestSize( wxGrid& grid, wxGridCellAttr& attr, wxDC& dc, int row, int col ) override;
 };
@@ -84,7 +84,7 @@ public:
     wxString GetValue() const override;
 
     void StartingKey( wxKeyEvent& event ) override;
-    void Show( bool aShow, wxGridCellAttr *aAttr = nullptr ) override;
+    void Show( bool aShow, wxGridCellAttr* aAttr = nullptr ) override;
     void BeginEdit( int aRow, int aCol, wxGrid* aGrid ) override;
     bool EndEdit( int aRow, int aCol, const wxGrid*, const wxString&, wxString* aNewVal ) override;
     void ApplyEdit( int aRow, int aCol, wxGrid* aGrid ) override;
@@ -111,8 +111,7 @@ public:
     GRID_CELL_TEXT_BUTTON() :
             m_grid( nullptr ),
             m_row( -1 ),
-            m_col( -1 )
-    {};
+            m_col( -1 ) {};
 
     wxString GetValue() const override;
 
@@ -120,7 +119,7 @@ public:
 
     void StartingKey( wxKeyEvent& event ) override;
     void BeginEdit( int aRow, int aCol, wxGrid* aGrid ) override;
-    bool EndEdit( int , int , const wxGrid* , const wxString& , wxString *aNewVal ) override;
+    bool EndEdit( int, int, const wxGrid*, const wxString&, wxString* aNewVal ) override;
     void ApplyEdit( int aRow, int aCol, wxGrid* aGrid ) override;
     void Reset() override;
 
@@ -135,7 +134,7 @@ protected:
 
 protected:
 #if wxUSE_VALIDATORS
-    std::unique_ptr< wxValidator > m_validator;
+    std::unique_ptr<wxValidator> m_validator;
 #endif
 
     wxGrid*  m_grid;

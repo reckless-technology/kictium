@@ -34,12 +34,12 @@
 #define ARG_LAYER_MAP "--layer-map"
 
 
-CLI::PCB_IMPORT_COMMAND::PCB_IMPORT_COMMAND() : COMMAND( "import" )
+CLI::PCB_IMPORT_COMMAND::PCB_IMPORT_COMMAND() :
+        COMMAND( "import" )
 {
     addCommonArgs( true, true, IO_TYPE::FILE, IO_TYPE::FILE );
 
-    m_argParser.add_description(
-            UTF8STDSTR( _( "Import a non-KiCad PCB file to KiCad format" ) ) );
+    m_argParser.add_description( UTF8STDSTR( _( "Import a non-KiCad PCB file to KiCad format" ) ) );
 
     m_argParser.add_argument( ARG_FORMAT )
             .default_value( std::string( "auto" ) )

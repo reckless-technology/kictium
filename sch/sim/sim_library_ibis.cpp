@@ -31,8 +31,7 @@ void SIM_LIBRARY_IBIS::ReadFile( const wxString& aFilePath, REPORTER& aReporter 
 
     if( !m_kibis.m_valid )
     {
-        aReporter.Report( wxString::Format( _( "Invalid IBIS file '%s'" ), aFilePath ),
-                          RPT_SEVERITY_ERROR );
+        aReporter.Report( wxString::Format( _( "Invalid IBIS file '%s'" ), aFilePath ), RPT_SEVERITY_ERROR );
         return;
     }
 
@@ -45,7 +44,7 @@ void SIM_LIBRARY_IBIS::ReadFile( const wxString& aFilePath, REPORTER& aReporter 
 
         SIM_MODEL_IBIS* libcomp = dynamic_cast<SIM_MODEL_IBIS*>( m_models.back().get() );
 
-        if ( libcomp )
+        if( libcomp )
             InitModel( *libcomp, kcomp.m_name );
     }
 }

@@ -58,11 +58,10 @@ TRACKS_CLEANER::TRACKS_CLEANER( BOARD* aPcb, BOARD_COMMIT& aCommit ) :
  * - vias on pad
  * - null length segments
  */
-void TRACKS_CLEANER::CleanupBoard( bool aDryRun,
-                                   std::vector<std::shared_ptr<CLEANUP_ITEM> >* aItemsList,
+void TRACKS_CLEANER::CleanupBoard( bool aDryRun, std::vector<std::shared_ptr<CLEANUP_ITEM>>* aItemsList,
                                    bool aRemoveMisConnected, bool aCleanVias, bool aMergeSegments,
-                                   bool aDeleteUnconnected, bool aDeleteTracksinPad,
-                                   bool aDeleteDanglingVias, REPORTER* aReporter )
+                                   bool aDeleteUnconnected, bool aDeleteTracksinPad, bool aDeleteDanglingVias,
+                                   REPORTER* aReporter )
 {
     m_reporter = aReporter;
     bool has_deleted = false;
@@ -77,7 +76,7 @@ void TRACKS_CLEANER::CleanupBoard( bool aDryRun,
         else
             m_reporter->Report( _( "Removing null tracks and vias..." ) );
 
-        wxSafeYield();      // Timeslice to update UI
+        wxSafeYield(); // Timeslice to update UI
     }
 
     bool removeNullSegments = aMergeSegments || aRemoveMisConnected;
@@ -90,7 +89,7 @@ void TRACKS_CLEANER::CleanupBoard( bool aDryRun,
         else
             m_reporter->Report( _( "Removing redundant tracks..." ) );
 
-        wxSafeYield();      // Timeslice to update UI
+        wxSafeYield(); // Timeslice to update UI
     }
 
     // If we didn't remove duplicates above, do it now
@@ -106,7 +105,7 @@ void TRACKS_CLEANER::CleanupBoard( bool aDryRun,
             else
                 m_reporter->Report( _( "Removing shorting tracks..." ) );
 
-            wxSafeYield();      // Timeslice to update UI
+            wxSafeYield(); // Timeslice to update UI
         }
 
         removeShortingTrackSegments();
@@ -121,7 +120,7 @@ void TRACKS_CLEANER::CleanupBoard( bool aDryRun,
             else
                 m_reporter->Report( _( "Removing tracks in pads..." ) );
 
-            wxSafeYield();      // Timeslice to update UI
+            wxSafeYield(); // Timeslice to update UI
         }
 
         deleteTracksInPads();
@@ -144,7 +143,7 @@ void TRACKS_CLEANER::CleanupBoard( bool aDryRun,
                     m_reporter->Report( _( "Removing dangling vias..." ) );
             }
 
-            wxSafeYield();      // Timeslice to update UI
+            wxSafeYield(); // Timeslice to update UI
         }
 
         has_deleted = deleteDanglingTracks( aDeleteUnconnected, aDeleteDanglingVias );
@@ -159,7 +158,7 @@ void TRACKS_CLEANER::CleanupBoard( bool aDryRun,
             else
                 m_reporter->Report( _( "Merging collinear tracks..." ) );
 
-            wxSafeYield();      // Timeslice to update UI
+            wxSafeYield(); // Timeslice to update UI
         }
 
         cleanup( false, false, false, true );
@@ -180,7 +179,7 @@ bool TRACKS_CLEANER::filterItem( BOARD_CONNECTED_ITEM* aItem )
     if( !m_filter )
         return false;
 
-    return (m_filter)( aItem );
+    return (m_filter) ( aItem );
 }
 
 
@@ -188,7 +187,7 @@ void TRACKS_CLEANER::removeShortingTrackSegments()
 {
     std::shared_ptr<CONNECTIVITY_DATA> connectivity = m_brd->GetConnectivity();
 
-    std::set<BOARD_ITEM *> toRemove;
+    std::set<BOARD_ITEM*> toRemove;
 
     for( PCB_TRACK* segment : m_brd->Tracks() )
     {
@@ -244,8 +243,7 @@ bool TRACKS_CLEANER::testTrackEndpointIsNode( PCB_TRACK* aTrack, bool aTstStart,
 
     // A node is a point where more than 2 items are connected.  However, we elide tracks that are
     // collinear with the track being tested.
-    const std::list<CN_ITEM*>& items =
-                m_brd->GetConnectivity()->GetConnectivityAlgo()->ItemEntry( aTrack ).GetItems();
+    const std::list<CN_ITEM*>& items = m_brd->GetConnectivity()->GetConnectivityAlgo()->ItemEntry( aTrack ).GetItems();
 
     if( items.empty() )
         return false;
@@ -257,8 +255,8 @@ bool TRACKS_CLEANER::testTrackEndpointIsNode( PCB_TRACK* aTrack, bool aTstStart,
         if( !item->Valid() || item->Parent() == aTrack || item->Parent()->HasFlag( IS_DELETED ) )
             continue;
 
-        if( item->Parent()->Type() == PCB_TRACE_T &&
-            static_cast<PCB_TRACK*>( item->Parent() )->ApproxCollinear( aTrack ) )
+        if( item->Parent()->Type() == PCB_TRACE_T
+            && static_cast<PCB_TRACK*>( item->Parent() )->ApproxCollinear( aTrack ) )
         {
             continue;
         }
@@ -359,8 +357,7 @@ void TRACKS_CLEANER::deleteTracksInPads()
             if( pad->HitTest( track->GetStart() ) && pad->HitTest( track->GetEnd() ) )
             {
                 SHAPE_POLY_SET poly;
-                track->TransformShapeToPolygon( poly, track->GetLayer(), 0, track->GetMaxError(),
-                                                ERROR_INSIDE );
+                track->TransformShapeToPolygon( poly, track->GetLayer(), 0, track->GetMaxError(), ERROR_INSIDE );
 
                 poly.BooleanSubtract( *pad->GetEffectivePolygon( track->GetLayer(), ERROR_INSIDE ) );
 
@@ -385,8 +382,8 @@ void TRACKS_CLEANER::deleteTracksInPads()
 /**
  * Geometry-based cleanup: duplicate items, null items, colinear items.
  */
-void TRACKS_CLEANER::cleanup( bool aDeleteDuplicateVias, bool aDeleteNullSegments,
-                              bool aDeleteDuplicateSegments, bool aMergeSegments )
+void TRACKS_CLEANER::cleanup( bool aDeleteDuplicateVias, bool aDeleteNullSegments, bool aDeleteDuplicateSegments,
+                              bool aMergeSegments )
 {
     DRC_RTREE rtree;
 
@@ -412,22 +409,21 @@ void TRACKS_CLEANER::cleanup( bool aDeleteDuplicateVias, bool aDeleteNullSegment
             if( via->GetStart() != via->GetEnd() )
                 via->SetEnd( via->GetStart() );
 
-            rtree.QueryColliding( via, via->GetLayer(), via->GetLayer(),
+            rtree.QueryColliding(
+                    via, via->GetLayer(), via->GetLayer(),
                     // Filter:
                     [&]( BOARD_ITEM* aItem ) -> bool
                     {
-                        return aItem->Type() == PCB_VIA_T
-                                  && !aItem->HasFlag( SKIP_STRUCT )
-                                  && !aItem->HasFlag( IS_DELETED );
+                        return aItem->Type() == PCB_VIA_T && !aItem->HasFlag( SKIP_STRUCT )
+                               && !aItem->HasFlag( IS_DELETED );
                     },
                     // Visitor:
                     [&]( BOARD_ITEM* aItem ) -> bool
                     {
                         PCB_VIA* other = static_cast<PCB_VIA*>( aItem );
 
-                        if( via->GetPosition() == other->GetPosition()
-                                && via->GetViaType() == other->GetViaType()
-                                && via->GetLayerSet() == other->GetLayerSet() )
+                        if( via->GetPosition() == other->GetPosition() && via->GetViaType() == other->GetViaType()
+                            && via->GetLayerSet() == other->GetLayerSet() )
                         {
                             auto item = std::make_shared<CLEANUP_ITEM>( CLEANUP_REDUNDANT_VIA );
                             item->SetItems( via );
@@ -476,24 +472,21 @@ void TRACKS_CLEANER::cleanup( bool aDeleteDuplicateVias, bool aDeleteNullSegment
 
         if( aDeleteDuplicateSegments && track->Type() == PCB_TRACE_T && !track->IsNull() )
         {
-            rtree.QueryColliding( track, track->GetLayer(), track->GetLayer(),
+            rtree.QueryColliding(
+                    track, track->GetLayer(), track->GetLayer(),
                     // Filter:
                     [&]( BOARD_ITEM* aItem ) -> bool
                     {
-                        return aItem->Type() == PCB_TRACE_T
-                                  && !aItem->HasFlag( SKIP_STRUCT )
-                                  && !aItem->HasFlag( IS_DELETED )
-                                  && !static_cast<PCB_TRACK*>( aItem )->IsNull();
+                        return aItem->Type() == PCB_TRACE_T && !aItem->HasFlag( SKIP_STRUCT )
+                               && !aItem->HasFlag( IS_DELETED ) && !static_cast<PCB_TRACK*>( aItem )->IsNull();
                     },
                     // Visitor:
                     [&]( BOARD_ITEM* aItem ) -> bool
                     {
                         PCB_TRACK* other = static_cast<PCB_TRACK*>( aItem );
 
-                        if( track->IsPointOnEnds( other->GetStart() )
-                                && track->IsPointOnEnds( other->GetEnd() )
-                                && track->GetWidth() == other->GetWidth()
-                                && track->GetLayer() == other->GetLayer() )
+                        if( track->IsPointOnEnds( other->GetStart() ) && track->IsPointOnEnds( other->GetEnd() )
+                            && track->GetWidth() == other->GetWidth() && track->GetLayer() == other->GetLayer() )
                         {
                             auto item = std::make_shared<CLEANUP_ITEM>( CLEANUP_DUPLICATE_TRACK );
                             item->SetItems( track );
@@ -512,8 +505,6 @@ void TRACKS_CLEANER::cleanup( bool aDeleteDuplicateVias, bool aDeleteNullSegment
 
     if( !m_dryRun )
         removeItems( toRemove );
-
-
 
 
     auto mergeSegments = [&]( std::shared_ptr<CN_CONNECTIVITY_ALGO> connectivity ) -> bool
@@ -578,8 +569,7 @@ void TRACKS_CLEANER::cleanup( bool aDeleteDuplicateVias, bool aDeleteNullSegment
                         if( candidate < segment ) // avoid duplicate merges
                             continue;
 
-                        if( segment->ApproxCollinear( *candidate )
-                            && testMergeCollinearSegments( segment, candidate ) )
+                        if( segment->ApproxCollinear( *candidate ) && testMergeCollinearSegments( segment, candidate ) )
                         {
                             tracks.emplace_back( segment, candidate );
                             break;
@@ -595,8 +585,8 @@ void TRACKS_CLEANER::cleanup( bool aDeleteDuplicateVias, bool aDeleteNullSegment
         // and extract all of the pairs of segments that might be merged.  Then, perform
         // the actual merge in the main loop.
         thread_pool& tp = GetKiCadThreadPool();
-        auto merge_returns = tp.submit_blocks( 0, m_brd->Tracks().size(), track_loop );
-        bool retval = false;
+        auto         merge_returns = tp.submit_blocks( 0, m_brd->Tracks().size(), track_loop );
+        bool         retval = false;
 
         // Drain every worker before mutating any track flags.  mergeCollinearSegments writes
         // IS_DELETED on aSeg2, and worker threads still in track_loop read the same flags via
@@ -665,66 +655,62 @@ bool TRACKS_CLEANER::testMergeCollinearSegments( PCB_TRACK* aSeg1, PCB_TRACK* aS
         return false;
 
     // Collect the unique points where the two tracks are connected to other items
-    const unsigned p1s = 1 << 0;
-    const unsigned p1e = 1 << 1;
-    const unsigned p2s = 1 << 2;
-    const unsigned p2e = 1 << 3;
+    const unsigned        p1s = 1 << 0;
+    const unsigned        p1e = 1 << 1;
+    const unsigned        p2s = 1 << 2;
+    const unsigned        p2e = 1 << 3;
     std::vector<VECTOR2I> pts = { aSeg1->GetStart(), aSeg1->GetEnd(), aSeg2->GetStart(), aSeg2->GetEnd() };
     std::atomic<unsigned> flags = 0;
 
-    auto collectPtsSeg1 =
-            [&]( BOARD_CONNECTED_ITEM* citem )
-            {
-                if( std::popcount( flags.load() ) > 2 )
-                    return;
+    auto collectPtsSeg1 = [&]( BOARD_CONNECTED_ITEM* citem )
+    {
+        if( std::popcount( flags.load() ) > 2 )
+            return;
 
-                if( citem->Type() == PCB_TRACE_T || citem->Type() == PCB_ARC_T
-                        || citem->Type() == PCB_VIA_T )
-                {
-                    PCB_TRACK* track = static_cast<PCB_TRACK*>( citem );
+        if( citem->Type() == PCB_TRACE_T || citem->Type() == PCB_ARC_T || citem->Type() == PCB_VIA_T )
+        {
+            PCB_TRACK* track = static_cast<PCB_TRACK*>( citem );
 
-                    if( track->IsPointOnEnds( aSeg1->GetStart() ) )
-                        flags |= p1s;
+            if( track->IsPointOnEnds( aSeg1->GetStart() ) )
+                flags |= p1s;
 
-                    if( track->IsPointOnEnds( aSeg1->GetEnd() ) )
-                        flags |= p1e;
-                }
-                else
-                {
-                    if( !( flags & p1s ) && citem->HitTest( aSeg1->GetStart(), ( aSeg1->GetWidth() + 1 ) / 2 ) )
-                        flags |= p1s;
+            if( track->IsPointOnEnds( aSeg1->GetEnd() ) )
+                flags |= p1e;
+        }
+        else
+        {
+            if( !( flags & p1s ) && citem->HitTest( aSeg1->GetStart(), ( aSeg1->GetWidth() + 1 ) / 2 ) )
+                flags |= p1s;
 
-                    if( !( flags & p1e ) && citem->HitTest( aSeg1->GetEnd(), ( aSeg1->GetWidth() + 1 ) / 2 ) )
-                        flags |= p1e;
-                }
-            };
+            if( !( flags & p1e ) && citem->HitTest( aSeg1->GetEnd(), ( aSeg1->GetWidth() + 1 ) / 2 ) )
+                flags |= p1e;
+        }
+    };
 
-    auto collectPtsSeg2 =
-            [&]( BOARD_CONNECTED_ITEM* citem )
-            {
-                if( std::popcount( flags.load() ) > 2 )
-                    return;
+    auto collectPtsSeg2 = [&]( BOARD_CONNECTED_ITEM* citem )
+    {
+        if( std::popcount( flags.load() ) > 2 )
+            return;
 
-                if( citem->Type() == PCB_TRACE_T || citem->Type() == PCB_ARC_T
-                        || citem->Type() == PCB_VIA_T )
-                {
-                    PCB_TRACK* track = static_cast<PCB_TRACK*>( citem );
+        if( citem->Type() == PCB_TRACE_T || citem->Type() == PCB_ARC_T || citem->Type() == PCB_VIA_T )
+        {
+            PCB_TRACK* track = static_cast<PCB_TRACK*>( citem );
 
-                    if( track->IsPointOnEnds( aSeg2->GetStart() ) )
-                        flags |= p2s;
+            if( track->IsPointOnEnds( aSeg2->GetStart() ) )
+                flags |= p2s;
 
-                    if( track->IsPointOnEnds( aSeg2->GetEnd() ) )
-                        flags |= p2e;
-                }
-                else
-                {
-                    if( !( flags & p2s ) && citem->HitTest( aSeg2->GetStart(), ( aSeg2->GetWidth() + 1 ) / 2 ) )
-                        flags |= p2s;
+            if( track->IsPointOnEnds( aSeg2->GetEnd() ) )
+                flags |= p2e;
+        }
+        else
+        {
+            if( !( flags & p2s ) && citem->HitTest( aSeg2->GetStart(), ( aSeg2->GetWidth() + 1 ) / 2 ) )
+                flags |= p2s;
 
-                    if( !( flags & p2e ) && citem->HitTest( aSeg2->GetEnd(), ( aSeg2->GetWidth() + 1 ) / 2 ) )
-                        flags |= p2e;
-                }
-            };
+            if( !( flags & p2e ) && citem->HitTest( aSeg2->GetEnd(), ( aSeg2->GetWidth() + 1 ) / 2 ) )
+                flags |= p2e;
+        }
+    };
 
     for( BOARD_CONNECTED_ITEM* item : getConnectedItems( aSeg1 ) )
     {
@@ -758,16 +744,15 @@ bool TRACKS_CLEANER::testMergeCollinearSegments( PCB_TRACK* aSeg1, PCB_TRACK* aS
 
     // Calculate the new ends of the segment to merge, and store them to dummy_seg:
     int min_x = std::min( aSeg1->GetStart().x,
-            std::min( aSeg1->GetEnd().x, std::min( aSeg2->GetStart().x, aSeg2->GetEnd().x ) ) );
+                          std::min( aSeg1->GetEnd().x, std::min( aSeg2->GetStart().x, aSeg2->GetEnd().x ) ) );
     int min_y = std::min( aSeg1->GetStart().y,
-            std::min( aSeg1->GetEnd().y, std::min( aSeg2->GetStart().y, aSeg2->GetEnd().y ) ) );
+                          std::min( aSeg1->GetEnd().y, std::min( aSeg2->GetStart().y, aSeg2->GetEnd().y ) ) );
     int max_x = std::max( aSeg1->GetStart().x,
-            std::max( aSeg1->GetEnd().x, std::max( aSeg2->GetStart().x, aSeg2->GetEnd().x ) ) );
+                          std::max( aSeg1->GetEnd().x, std::max( aSeg2->GetStart().x, aSeg2->GetEnd().x ) ) );
     int max_y = std::max( aSeg1->GetStart().y,
-            std::max( aSeg1->GetEnd().y, std::max( aSeg2->GetStart().y, aSeg2->GetEnd().y ) ) );
+                          std::max( aSeg1->GetEnd().y, std::max( aSeg2->GetStart().y, aSeg2->GetEnd().y ) ) );
 
-    if( ( aSeg1->GetStart().x > aSeg1->GetEnd().x )
-            == ( aSeg1->GetStart().y > aSeg1->GetEnd().y ) )
+    if( ( aSeg1->GetStart().x > aSeg1->GetEnd().x ) == ( aSeg1->GetStart().y > aSeg1->GetEnd().y ) )
     {
         aDummySeg->SetStart( VECTOR2I( min_x, min_y ) );
         aDummySeg->SetEnd( VECTOR2I( max_x, max_y ) );
@@ -788,7 +773,7 @@ bool TRACKS_CLEANER::testMergeCollinearSegments( PCB_TRACK* aSeg1, PCB_TRACK* aS
 
     // Now find the removed end(s) and stop merging if it is a node:
     return !testTrackEndpointIsNode( aSeg1, aDummySeg->IsPointOnEnds( aSeg1->GetStart() ),
-                                aDummySeg->IsPointOnEnds( aSeg1->GetEnd() ) );
+                                     aDummySeg->IsPointOnEnds( aSeg1->GetEnd() ) );
 }
 
 bool TRACKS_CLEANER::mergeCollinearSegments( PCB_TRACK* aSeg1, PCB_TRACK* aSeg2 )

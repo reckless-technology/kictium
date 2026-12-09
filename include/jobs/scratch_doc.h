@@ -57,8 +57,7 @@ class SCRATCH_PROJECT
 public:
     SCRATCH_PROJECT() = default;
 
-    SCRATCH_PROJECT( SETTINGS_MANAGER& aMgr, const wxString& aDocOrProjectPath,
-                     bool aRequireProjectFile = false ) :
+    SCRATCH_PROJECT( SETTINGS_MANAGER& aMgr, const wxString& aDocOrProjectPath, bool aRequireProjectFile = false ) :
             m_mgr( &aMgr )
     {
         wxFileName pro( aDocOrProjectPath );
@@ -79,7 +78,7 @@ public:
             // Someone else already loaded this slot; don't UnloadProject in
             // our dtor or we'd pull the rug out from under them.
             m_project = existing;
-            m_owned   = false;
+            m_owned = false;
             return;
         }
 
@@ -102,7 +101,7 @@ public:
 
     ~SCRATCH_PROJECT() { release(); }
 
-    SCRATCH_PROJECT( const SCRATCH_PROJECT& )            = delete;
+    SCRATCH_PROJECT( const SCRATCH_PROJECT& ) = delete;
     SCRATCH_PROJECT& operator=( const SCRATCH_PROJECT& ) = delete;
 
     SCRATCH_PROJECT( SCRATCH_PROJECT&& aOther ) noexcept { *this = std::move( aOther ); }
@@ -113,9 +112,9 @@ public:
         {
             release();
 
-            m_mgr     = std::exchange( aOther.m_mgr, nullptr );
+            m_mgr = std::exchange( aOther.m_mgr, nullptr );
             m_project = std::exchange( aOther.m_project, nullptr );
-            m_owned   = std::exchange( aOther.m_owned, false );
+            m_owned = std::exchange( aOther.m_owned, false );
         }
 
         return *this;
@@ -136,9 +135,9 @@ private:
         m_owned = false;
     }
 
-    SETTINGS_MANAGER* m_mgr     = nullptr;
+    SETTINGS_MANAGER* m_mgr = nullptr;
     PROJECT*          m_project = nullptr;
-    bool              m_owned   = false;
+    bool              m_owned = false;
 };
 
 
@@ -161,12 +160,12 @@ private:
  * Construct via the factory `LoadScratchDoc()` so the call site doesn't
  * have to spell the LoadProject/GetProject dance.
  */
-template<typename DOC>
+template <typename DOC>
 struct SCRATCH_DOC
 {
     using CLEAR_FN = std::function<void( DOC* )>;
 
-    SETTINGS_MANAGER*    mgr     = nullptr;
+    SETTINGS_MANAGER*    mgr = nullptr;
     std::unique_ptr<DOC> doc;
     PROJECT*             project = nullptr;
     CLEAR_FN             clearProject;
@@ -177,11 +176,11 @@ struct SCRATCH_DOC
     /// path, or the caller is diffing against the active editor's project).
     /// Only owners unload — otherwise two SCRATCH_DOCs holding the same
     /// PROJECT* would double-unload it and the second would dangle.
-    bool                 ownsProject = false;
+    bool ownsProject = false;
 
     SCRATCH_DOC() = default;
 
-    SCRATCH_DOC( const SCRATCH_DOC& )            = delete;
+    SCRATCH_DOC( const SCRATCH_DOC& ) = delete;
     SCRATCH_DOC& operator=( const SCRATCH_DOC& ) = delete;
 
     SCRATCH_DOC( SCRATCH_DOC&& aOther ) noexcept { *this = std::move( aOther ); }
@@ -192,10 +191,10 @@ struct SCRATCH_DOC
         {
             release();
 
-            mgr          = std::exchange( aOther.mgr, nullptr );
-            doc          = std::move( aOther.doc );
-            project      = std::exchange( aOther.project, nullptr );
-            ownsProject  = std::exchange( aOther.ownsProject, false );
+            mgr = std::exchange( aOther.mgr, nullptr );
+            doc = std::move( aOther.doc );
+            project = std::exchange( aOther.project, nullptr );
+            ownsProject = std::exchange( aOther.ownsProject, false );
             clearProject = std::move( aOther.clearProject );
         }
 
@@ -215,8 +214,8 @@ private:
         if( mgr && project && ownsProject && project != &mgr->Prj() )
             mgr->UnloadProject( project, false );
 
-        mgr         = nullptr;
-        project     = nullptr;
+        mgr = nullptr;
+        project = nullptr;
         ownsProject = false;
     }
 };
@@ -228,12 +227,11 @@ private:
  * return a unique_ptr<DOC> (nullptr on failure). The clear callback severs
  * the document's project back-pointer in the destructor.
  */
-template<typename DOC, typename Loader, typename ClearFn>
-SCRATCH_DOC<DOC> LoadScratchDoc( SETTINGS_MANAGER& aMgr, const wxString& aDocPath,
-                                 Loader aLoader, ClearFn aClearFn )
+template <typename DOC, typename Loader, typename ClearFn>
+SCRATCH_DOC<DOC> LoadScratchDoc( SETTINGS_MANAGER& aMgr, const wxString& aDocPath, Loader aLoader, ClearFn aClearFn )
 {
     SCRATCH_DOC<DOC> out;
-    out.mgr          = &aMgr;
+    out.mgr = &aMgr;
     out.clearProject = aClearFn;
 
     if( aDocPath.IsEmpty() )
@@ -275,7 +273,7 @@ SCRATCH_DOC<DOC> LoadScratchDoc( SETTINGS_MANAGER& aMgr, const wxString& aDocPat
         if( out.ownsProject && out.project != &aMgr.Prj() )
             aMgr.UnloadProject( out.project, false );
 
-        out.project     = nullptr;
+        out.project = nullptr;
         out.ownsProject = false;
         return out;
     }

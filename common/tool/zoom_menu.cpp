@@ -57,7 +57,7 @@ void ZOOM_MENU::update()
 {
     Clear();
 
-    int ii = ID_POPUP_ZOOM_LEVEL_START + 1;  // 0 reserved for menus which support auto-zoom
+    int ii = ID_POPUP_ZOOM_LEVEL_START + 1; // 0 reserved for menus which support auto-zoom
 
     for( double factor : m_parent->config()->m_Window.zoom_factors )
         Append( ii++, wxString::Format( _( "Zoom: %.2f" ), factor ), wxEmptyString, wxITEM_CHECK );

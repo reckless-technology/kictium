@@ -67,10 +67,10 @@ public:
     bool Show( bool aShow ) override;
 
 private:
-    void prepareCanvas();       // Initialize the canvases (legacy or gal) to display the pad
+    void prepareCanvas(); // Initialize the canvases (legacy or gal) to display the pad
     void initValues();
     void initPadstackLayerValues();
-    bool padValuesOK();         ///< test if all values are acceptable for the pad
+    bool padValuesOK(); ///< test if all values are acceptable for the pad
     void redraw();
     void updateRoundRectCornerValues();
     void afterPadstackModeChanged();
@@ -93,7 +93,7 @@ private:
     // event handlers:
     void OnInitDialog( wxInitDialogEvent& event ) override;
     void OnResize( wxSizeEvent& event );
-	void OnCancel( wxCommandEvent& event ) override;
+    void OnCancel( wxCommandEvent& event ) override;
     void OnUpdateUI( wxUpdateUIEvent& event ) override;
     void onTeardropsUpdateUi( wxUpdateUIEvent& event ) override;
     void OnPadstackModeChanged( wxCommandEvent& event ) override;
@@ -109,9 +109,9 @@ private:
     void OnPadShapeSelection( wxCommandEvent& event ) override;
     void OnDrillShapeSelected( wxCommandEvent& event ) override;
     void OnHoleSizeCalculator( wxCommandEvent& event ) override;
-	void onChangePadDrawMode( wxCommandEvent& event ) override;
-	void OnOffsetCheckbox( wxCommandEvent& event ) override;
-	void OnPadToDieCheckbox( wxCommandEvent& event ) override;
+    void onChangePadDrawMode( wxCommandEvent& event ) override;
+    void OnOffsetCheckbox( wxCommandEvent& event ) override;
+    void OnPadToDieCheckbox( wxCommandEvent& event ) override;
     void OnPadToDieDelayCheckbox( wxCommandEvent& event ) override;
 
     void PadOrientEvent( wxCommandEvent& event ) override;
@@ -155,53 +155,53 @@ private:
 
 private:
     PCB_BASE_FRAME* m_parent;
-    PAD*            m_currentPad;       // pad currently being edited
-    PAD*            m_previewPad;       // a working copy used to show changes
-    BOARD*          m_board;            // the main board: this is the board handled by the PCB
-                                        //    editor or the dummy board used by the FP editor
-    bool            m_initialized;
-    bool            m_canEditNetName;   // true only if the caller is the board editor
-    bool            m_isFpEditor;       // true if the caller is the footprint editor
-    PCB_LAYER_ID    m_editLayer;        // Which copper layer of the padstack is being edited
+    PAD*            m_currentPad; // pad currently being edited
+    PAD*            m_previewPad; // a working copy used to show changes
+    BOARD*          m_board;      // the main board: this is the board handled by the PCB
+                                  //    editor or the dummy board used by the FP editor
+    bool                        m_initialized;
+    bool                        m_canEditNetName; // true only if the caller is the board editor
+    bool                        m_isFpEditor;     // true if the caller is the footprint editor
+    PCB_LAYER_ID                m_editLayer;      // Which copper layer of the padstack is being edited
     std::map<int, PCB_LAYER_ID> m_editLayerCtrlMap;
     /// Enabled copper layers offered for NON_COMPONENT pads
-    std::vector<PCB_LAYER_ID>   m_nonComponentLayers;
+    std::vector<PCB_LAYER_ID> m_nonComponentLayers;
 
-    std::vector<std::shared_ptr<PCB_SHAPE>> m_primitives;     // the custom shape primitives in
-                                                              // local coords, orient 0
-                                                              // must define a single copper area
-    COLOR4D                  m_selectedColor; // color used to draw selected primitives when
-                                              //     editing a custom pad shape
+    std::vector<std::shared_ptr<PCB_SHAPE>> m_primitives; // the custom shape primitives in
+                                                          // local coords, orient 0
+                                                          // must define a single copper area
+    COLOR4D m_selectedColor;                              // color used to draw selected primitives when
+                                                          //     editing a custom pad shape
 
-    std::vector<PCB_SHAPE*>  m_highlight;     // shapes highlighted in GAL mode
-    PCB_DRAW_PANEL_GAL*      m_padPreviewGAL;
-    KIGFX::ORIGIN_VIEWITEM*  m_axisOrigin;    // origin of the preview canvas
+    std::vector<PCB_SHAPE*> m_highlight; // shapes highlighted in GAL mode
+    PCB_DRAW_PANEL_GAL*     m_padPreviewGAL;
+    KIGFX::ORIGIN_VIEWITEM* m_axisOrigin; // origin of the preview canvas
 
-    static bool              m_sketchPreview; // session storage
-    static int               m_page;          // remember the last open page during session
+    static bool m_sketchPreview; // session storage
+    static int  m_page;          // remember the last open page during session
 
 
-    UNIT_BINDER m_posX, m_posY;
-    UNIT_BINDER m_sizeX, m_sizeY;
-    UNIT_BINDER m_offsetX, m_offsetY;
-    UNIT_BINDER m_padToDie;
-    UNIT_BINDER m_padToDieDelay;
-    UNIT_BINDER m_trapDelta;
-    UNIT_BINDER m_cornerRadius;
-    UNIT_BINDER m_cornerRatio;
-    UNIT_BINDER m_chamferRatio;
-    UNIT_BINDER m_mixedCornerRatio;
-    UNIT_BINDER m_mixedChamferRatio;
-    UNIT_BINDER m_holeX, m_holeY;
-    UNIT_BINDER m_clearance;
-    UNIT_BINDER m_maskMargin;
+    UNIT_BINDER          m_posX, m_posY;
+    UNIT_BINDER          m_sizeX, m_sizeY;
+    UNIT_BINDER          m_offsetX, m_offsetY;
+    UNIT_BINDER          m_padToDie;
+    UNIT_BINDER          m_padToDieDelay;
+    UNIT_BINDER          m_trapDelta;
+    UNIT_BINDER          m_cornerRadius;
+    UNIT_BINDER          m_cornerRatio;
+    UNIT_BINDER          m_chamferRatio;
+    UNIT_BINDER          m_mixedCornerRatio;
+    UNIT_BINDER          m_mixedChamferRatio;
+    UNIT_BINDER          m_holeX, m_holeY;
+    UNIT_BINDER          m_clearance;
+    UNIT_BINDER          m_maskMargin;
     MARGIN_OFFSET_BINDER m_pasteMargin;
-    UNIT_BINDER m_thermalGap;
-    UNIT_BINDER m_spokeWidth;
-    UNIT_BINDER m_spokeAngle;
-    UNIT_BINDER m_pad_orientation;
-    UNIT_BINDER m_teardropMaxLenSetting;
-    UNIT_BINDER m_teardropMaxHeightSetting;
+    UNIT_BINDER          m_thermalGap;
+    UNIT_BINDER          m_spokeWidth;
+    UNIT_BINDER          m_spokeAngle;
+    UNIT_BINDER          m_pad_orientation;
+    UNIT_BINDER          m_teardropMaxLenSetting;
+    UNIT_BINDER          m_teardropMaxHeightSetting;
 
     UNIT_BINDER m_topPostMachineSize1Binder;
     UNIT_BINDER m_topPostMachineSize2Binder;
@@ -213,4 +213,4 @@ private:
 };
 
 
-#endif      // #ifndef _DIALOG_PAD_PROPERTIES_H_
+#endif // #ifndef _DIALOG_PAD_PROPERTIES_H_

@@ -51,9 +51,8 @@
 #include "wx/dcclient.h"
 #include "string_utils.h"
 
-DIALOG_SHEET_PROPERTIES::DIALOG_SHEET_PROPERTIES( SCH_EDIT_FRAME* aParent, SCH_SHEET* aSheet,
-                                                  bool* aIsUndoable, bool* aClearAnnotationNewItems,
-                                                  bool* aUpdateHierarchyNavigator,
+DIALOG_SHEET_PROPERTIES::DIALOG_SHEET_PROPERTIES( SCH_EDIT_FRAME* aParent, SCH_SHEET* aSheet, bool* aIsUndoable,
+                                                  bool* aClearAnnotationNewItems, bool* aUpdateHierarchyNavigator,
                                                   wxString* aSourceSheetFilename ) :
         DIALOG_SHEET_PROPERTIES_BASE( aParent ),
         m_frame( aParent ),
@@ -176,7 +175,7 @@ bool DIALOG_SHEET_PROPERTIES::TransferDataToWindow()
     m_borderWidth.SetValue( m_sheet->GetBorderWidth() );
 
     // set up color swatches
-    KIGFX::COLOR4D borderColor     = m_sheet->GetBorderColor();
+    KIGFX::COLOR4D borderColor = m_sheet->GetBorderColor();
     KIGFX::COLOR4D backgroundColor = m_sheet->GetBackgroundColor();
 
     m_borderSwatch->SetDefaultColor( COLOR4D::UNSPECIFIED );
@@ -220,7 +219,7 @@ bool DIALOG_SHEET_PROPERTIES::Validate()
         return false;
 
     // Check for missing field names.
-    for( size_t i = 0;  i < m_fields->size(); ++i )
+    for( size_t i = 0; i < m_fields->size(); ++i )
     {
         SCH_FIELD& field = m_fields->at( i );
 
@@ -276,7 +275,7 @@ bool DIALOG_SHEET_PROPERTIES::TransferDataFromWindow()
 {
     wxCHECK( m_sheet && m_frame, false );
 
-    if( !wxDialog::TransferDataFromWindow() )  // Calls our Validate() method.
+    if( !wxDialog::TransferDataFromWindow() ) // Calls our Validate() method.
         return false;
 
     if( m_isUndoable )
@@ -347,8 +346,7 @@ bool DIALOG_SHEET_PROPERTIES::TransferDataFromWindow()
 
         if( fn.IsAbsolute() && fn.MakeRelativeTo( screenFileName.GetPath() ) )
         {
-            KICAD_MESSAGE_DIALOG makeRelDlg( this, _( "Use relative path for sheet file?" ),
-                                             _( "Sheet File Path" ),
+            KICAD_MESSAGE_DIALOG makeRelDlg( this, _( "Use relative path for sheet file?" ), _( "Sheet File Path" ),
                                              wxYES_NO | wxYES_DEFAULT | wxICON_QUESTION | wxCENTER );
 
             makeRelDlg.SetExtendedMessage( _( "Using relative hierarchical sheet file name paths improves "
@@ -359,10 +357,10 @@ bool DIALOG_SHEET_PROPERTIES::TransferDataFromWindow()
 
             if( makeRelDlg.ShowModal() == wxID_YES )
             {
-                wxLogTrace( tracePathsAndFiles, "\n    Converted absolute path: '%s'"
-                                                "\n    to relative path: '%s'",
-                                                tmp.GetPath(),
-                                                fn.GetPath() );
+                wxLogTrace( tracePathsAndFiles,
+                            "\n    Converted absolute path: '%s'"
+                            "\n    to relative path: '%s'",
+                            tmp.GetPath(), fn.GetPath() );
                 m_fields->GetField( FIELD_T::SHEET_FILENAME )->SetText( fn.GetFullPath() );
                 newRelativeFilename = fn.GetFullPath();
             }
@@ -414,16 +412,16 @@ bool DIALOG_SHEET_PROPERTIES::TransferDataFromWindow()
         m_frame->Prj().GetProjectFile().NetSettings()->RenameNetPathPrefix( oldNetPrefix, newNetPrefix );
 
     // change all field positions from relative to absolute
-    for( SCH_FIELD& m_field : *m_fields)
+    for( SCH_FIELD& m_field : *m_fields )
         m_field.Offset( m_sheet->GetPosition() );
 
     if( positioningChanged( m_fields, m_sheet ) )
         m_sheet->SetFieldsAutoplaced( AUTOPLACE_NONE );
 
     SCH_SHEET_PATH instance = m_frame->GetCurrentSheet();
-    wxString variantName = m_frame->Schematic().GetCurrentVariant();
+    wxString       variantName = m_frame->Schematic().GetCurrentVariant();
 
-    int ordinal = 42;   // Arbitrarily larger than any mandatory FIELD_T ids.
+    int ordinal = 42; // Arbitrarily larger than any mandatory FIELD_T ids.
 
     for( SCH_FIELD& field : *m_fields )
     {
@@ -499,16 +497,15 @@ bool DIALOG_SHEET_PROPERTIES::TransferDataFromWindow()
     COLOR_SETTINGS* colorSettings = m_frame->GetColorSettings();
 
     if( colorSettings->GetOverrideSchItemColors()
-            && ( m_sheet->GetBorderColor()     != m_borderSwatch->GetSwatchColor() ||
-                 m_sheet->GetBackgroundColor() != m_backgroundSwatch->GetSwatchColor() ) )
+        && ( m_sheet->GetBorderColor() != m_borderSwatch->GetSwatchColor()
+             || m_sheet->GetBackgroundColor() != m_backgroundSwatch->GetSwatchColor() ) )
     {
         wxPanel temp( this );
         temp.Hide();
         PANEL_EESCHEMA_COLOR_SETTINGS prefs( &temp );
-        wxString checkboxLabel = prefs.m_optOverrideColors->GetLabel();
+        wxString                      checkboxLabel = prefs.m_optOverrideColors->GetLabel();
 
-        KIDIALOG dlg( this, _( "Note: item colors are overridden in the current color theme." ),
-                      KIDIALOG::KD_WARNING );
+        KIDIALOG dlg( this, _( "Note: item colors are overridden in the current color theme." ), KIDIALOG::KD_WARNING );
         dlg.ShowDetailedText( wxString::Format( _( "To see individual item colors uncheck '%s'\n"
                                                    "in Preferences > Schematic Editor > Colors." ),
                                                 checkboxLabel ) );
@@ -697,8 +694,8 @@ void DIALOG_SHEET_PROPERTIES::OnUpdateUI( wxUpdateUIEvent& event [[maybe_unused]
     }
 
     // Propagate changes in sheetname to displayed hierarchical path
-    int       sheetnameRow = m_fields->GetFieldRow( FIELD_T::SHEET_NAME );
-    wxString  path = m_frame->GetCurrentSheet().PathHumanReadable( false );
+    int      sheetnameRow = m_fields->GetFieldRow( FIELD_T::SHEET_NAME );
+    wxString path = m_frame->GetCurrentSheet().PathHumanReadable( false );
 
     if( path.Last() != '/' )
         path.Append( '/' );
@@ -720,9 +717,8 @@ void DIALOG_SHEET_PROPERTIES::OnUpdateUI( wxUpdateUIEvent& event [[maybe_unused]
     editor->DecRef();
 
     wxClientDC dc( m_hierarchicalPathLabel );
-    int        width = m_sizerBottom->GetSize().x - m_stdDialogButtonSizer->GetSize().x
-                                                  - m_hierarchicalPathLabel->GetSize().x
-                                                  - 30;
+    int width = m_sizerBottom->GetSize().x - m_stdDialogButtonSizer->GetSize().x - m_hierarchicalPathLabel->GetSize().x
+                - 30;
 
     path = wxControl::Ellipsize( path, dc, wxELLIPSIZE_START, width, wxELLIPSIZE_FLAGS_NONE );
 

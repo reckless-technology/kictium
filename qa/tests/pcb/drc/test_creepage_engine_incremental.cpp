@@ -97,8 +97,7 @@ BOOST_FIXTURE_TEST_CASE( CreepageIncrementalEqualsFull, CREEPAGE_INCREMENTAL_FIX
         for( size_t j = i + 1; j < netcodes.size(); ++j )
         {
             std::optional<CREEPAGE_RESULT> r =
-                    reference.SolveNetPairWholeBoard( netcodes[i], netcodes[j], layer,
-                                                      LARGE_CONSTRAINT );
+                    reference.SolveNetPairWholeBoard( netcodes[i], netcodes[j], layer, LARGE_CONSTRAINT );
 
             if( r && r->m_distance < bestDist )
             {
@@ -109,10 +108,8 @@ BOOST_FIXTURE_TEST_CASE( CreepageIncrementalEqualsFull, CREEPAGE_INCREMENTAL_FIX
         }
     }
 
-    BOOST_REQUIRE_MESSAGE( bestA > 0 && bestB > 0,
-                           "No finite creepage net pair found on F_Cu" );
-    BOOST_TEST_MESSAGE( wxString::Format( "Tracking nets %d vs %d, base creepage %.0f nm", bestA,
-                                          bestB, bestDist ) );
+    BOOST_REQUIRE_MESSAGE( bestA > 0 && bestB > 0, "No finite creepage net pair found on F_Cu" );
+    BOOST_TEST_MESSAGE( wxString::Format( "Tracking nets %d vs %d, base creepage %.0f nm", bestA, bestB, bestDist ) );
 
     std::set<const BOARD_ITEM*> movingItems;
     std::vector<BOARD_ITEM*>    movable;
@@ -128,15 +125,15 @@ BOOST_FIXTURE_TEST_CASE( CreepageIncrementalEqualsFull, CREEPAGE_INCREMENTAL_FIX
 
     BOOST_REQUIRE_MESSAGE( !movable.empty(), "Dragged net has no movable items" );
 
-    auto constraintFn = []( int, int ) -> double { return LARGE_CONSTRAINT; };
+    auto constraintFn = []( int, int ) -> double
+    {
+        return LARGE_CONSTRAINT;
+    };
 
     CREEPAGE_ENGINE engine( *m_board );
     engine.BeginInteractive( layer, { bestA }, movingItems, LARGE_CONSTRAINT, constraintFn );
 
-    const std::vector<VECTOR2I> deltas = { { 0, 0 },
-                                           { 500000, 0 },
-                                           { 0, 400000 },
-                                           { -300000, -200000 } };
+    const std::vector<VECTOR2I> deltas = { { 0, 0 }, { 500000, 0 }, { 0, 400000 }, { -300000, -200000 } };
 
     VECTOR2I applied( 0, 0 );
 
@@ -150,29 +147,25 @@ BOOST_FIXTURE_TEST_CASE( CreepageIncrementalEqualsFull, CREEPAGE_INCREMENTAL_FIX
 
         std::vector<CREEPAGE_RESULT> updated = engine.Update( LARGE_CONSTRAINT );
 
-        std::optional<CREEPAGE_RESULT> full =
-                reference.SolveNetPairWholeBoard( bestA, bestB, layer, LARGE_CONSTRAINT );
+        std::optional<CREEPAGE_RESULT> full = reference.SolveNetPairWholeBoard( bestA, bestB, layer, LARGE_CONSTRAINT );
 
         double updateDist = std::numeric_limits<double>::infinity();
 
         for( const CREEPAGE_RESULT& r : updated )
         {
-            if( ( r.m_netA == bestA && r.m_netB == bestB )
-                || ( r.m_netA == bestB && r.m_netB == bestA ) )
+            if( ( r.m_netA == bestA && r.m_netB == bestB ) || ( r.m_netA == bestB && r.m_netB == bestA ) )
             {
                 updateDist = r.m_distance;
                 break;
             }
         }
 
-        BOOST_TEST_MESSAGE( wxString::Format( "  delta (%d,%d): update=%.0f full=%s", applied.x,
-                                              applied.y, updateDist,
-                                              full ? wxString::Format( "%.0f", full->m_distance )
-                                                   : wxString( "none" ) ) );
+        BOOST_TEST_MESSAGE(
+                wxString::Format( "  delta (%d,%d): update=%.0f full=%s", applied.x, applied.y, updateDist,
+                                  full ? wxString::Format( "%.0f", full->m_distance ) : wxString( "none" ) ) );
 
         BOOST_REQUIRE_MESSAGE( full.has_value(), "Reference solve found no path" );
-        BOOST_REQUIRE_MESSAGE( std::isfinite( updateDist ),
-                               "Incremental Update found no path for the tracked pair" );
+        BOOST_REQUIRE_MESSAGE( std::isfinite( updateDist ), "Incremental Update found no path for the tracked pair" );
 
         // Same geometry through both code paths must agree to within rounding
         BOOST_CHECK_LE( std::abs( updateDist - full->m_distance ), 2000.0 );
@@ -246,8 +239,7 @@ BOOST_FIXTURE_TEST_CASE( CreepageWholeBoardSolveDeterministic, CREEPAGE_INCREMEN
 
     for( int trial = 0; trial < 1000; ++trial )
     {
-        std::optional<CREEPAGE_RESULT> r =
-                engine.SolveNetPairWholeBoard( bestA, bestB, layer, LARGE_CONSTRAINT );
+        std::optional<CREEPAGE_RESULT> r = engine.SolveNetPairWholeBoard( bestA, bestB, layer, LARGE_CONSTRAINT );
 
         BOOST_REQUIRE_MESSAGE( r.has_value(), "Reference solve found no path" );
 
@@ -256,6 +248,5 @@ BOOST_FIXTURE_TEST_CASE( CreepageWholeBoardSolveDeterministic, CREEPAGE_INCREMEN
     }
 
     BOOST_TEST_MESSAGE( wxString::Format( "spread lo=%.0f hi=%.0f", lo, hi ) );
-    BOOST_REQUIRE_MESSAGE( hi - lo <= 1.0,
-                           wxString::Format( "Solve is non-deterministic: lo=%.0f hi=%.0f", lo, hi ) );
+    BOOST_REQUIRE_MESSAGE( hi - lo <= 1.0, wxString::Format( "Solve is non-deterministic: lo=%.0f hi=%.0f", lo, hi ) );
 }

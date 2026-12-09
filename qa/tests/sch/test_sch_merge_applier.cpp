@@ -63,8 +63,8 @@ BOOST_FIXTURE_TEST_SUITE( SchMergeApplier, SCH_APPLIER_FIXTURE )
 
 BOOST_AUTO_TEST_CASE( EmptyPlanIsNoOp )
 {
-    SCH_DIFFER    ourDiffer(   m_ancestor.get(), m_ours.get() );
-    SCH_DIFFER    theirDiffer( m_ancestor.get(), m_theirs.get() );
+    SCH_DIFFER ourDiffer( m_ancestor.get(), m_ours.get() );
+    SCH_DIFFER theirDiffer( m_ancestor.get(), m_theirs.get() );
 
     KICAD_MERGE_ENGINE engine;
     MERGE_PLAN         plan = engine.Plan( ourDiffer.Diff(), theirDiffer.Diff() );
@@ -114,7 +114,7 @@ BOOST_AUTO_TEST_CASE( TakeOursAppliesOurChange )
     {
         for( SCH_ITEM* item : path.LastScreen()->Items().OfType( SCH_SYMBOL_T ) )
         {
-            subject     = static_cast<SCH_SYMBOL*>( item );
+            subject = static_cast<SCH_SYMBOL*>( item );
             subjectUuid = subject->m_Uuid;
             break;
         }
@@ -127,8 +127,8 @@ BOOST_AUTO_TEST_CASE( TakeOursAppliesOurChange )
     VECTOR2I origPos = subject->GetPosition();
     subject->SetPosition( origPos + VECTOR2I( 5000, 0 ) );
 
-    SCH_DIFFER    ourDiffer(   m_ancestor.get(), m_ours.get() );
-    SCH_DIFFER    theirDiffer( m_ancestor.get(), m_theirs.get() );
+    SCH_DIFFER ourDiffer( m_ancestor.get(), m_ours.get() );
+    SCH_DIFFER theirDiffer( m_ancestor.get(), m_theirs.get() );
 
     KICAD_MERGE_ENGINE engine;
     MERGE_PLAN         plan = engine.Plan( ourDiffer.Diff(), theirDiffer.Diff() );
@@ -191,11 +191,11 @@ BOOST_AUTO_TEST_CASE( DeleteRemovesItem )
         }
     };
 
-    removeByUuid( m_ours.get(),   victimUuid );
+    removeByUuid( m_ours.get(), victimUuid );
     removeByUuid( m_theirs.get(), victimUuid );
 
-    SCH_DIFFER    ourDiffer(   m_ancestor.get(), m_ours.get() );
-    SCH_DIFFER    theirDiffer( m_ancestor.get(), m_theirs.get() );
+    SCH_DIFFER ourDiffer( m_ancestor.get(), m_ours.get() );
+    SCH_DIFFER theirDiffer( m_ancestor.get(), m_theirs.get() );
 
     KICAD_MERGE_ENGINE engine;
     MERGE_PLAN         plan = engine.Plan( ourDiffer.Diff(), theirDiffer.Diff() );
@@ -258,7 +258,7 @@ BOOST_AUTO_TEST_CASE( OrthogonalSymbolPositionEditsSpliceViaMergeProps )
         }
     }
 
-    SCH_DIFFER         ourDiffer(   m_ancestor.get(), m_ours.get() );
+    SCH_DIFFER         ourDiffer( m_ancestor.get(), m_ours.get() );
     SCH_DIFFER         theirDiffer( m_ancestor.get(), m_theirs.get() );
     KICAD_MERGE_ENGINE engine;
     MERGE_PLAN         plan = engine.Plan( ourDiffer.Diff(), theirDiffer.Diff() );

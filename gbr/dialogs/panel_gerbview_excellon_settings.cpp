@@ -37,11 +37,11 @@ PANEL_GERBVIEW_EXCELLON_SETTINGS::PANEL_GERBVIEW_EXCELLON_SETTINGS( wxWindow* aP
 }
 
 
-bool PANEL_GERBVIEW_EXCELLON_SETTINGS::TransferDataToWindow( )
+bool PANEL_GERBVIEW_EXCELLON_SETTINGS::TransferDataToWindow()
 {
     if( GERBVIEW_SETTINGS* cfg = GetAppSettings<GERBVIEW_SETTINGS>( "gbr" ) )
     {
-        EXCELLON_DEFAULTS  curr_settings;
+        EXCELLON_DEFAULTS curr_settings;
 
         cfg->GetExcellonDefaults( curr_settings );
         applySettingsToPanel( curr_settings );
@@ -57,12 +57,12 @@ bool PANEL_GERBVIEW_EXCELLON_SETTINGS::TransferDataFromWindow()
     {
         cfg->m_ExcellonDefaults.m_UnitsMM = m_rbMM->GetValue();
         cfg->m_ExcellonDefaults.m_LeadingZero = m_rbLZ->GetValue();
-        // The first value of these param is 2, not 0
-        #define FIRST_VALUE 2
-        cfg->m_ExcellonDefaults.m_MmIntegerLen = m_choiceIntegerMM->GetSelection()+FIRST_VALUE;
-        cfg->m_ExcellonDefaults.m_MmMantissaLen = m_choiceMantissaMM->GetSelection()+FIRST_VALUE;
-        cfg->m_ExcellonDefaults.m_InchIntegerLen = m_choiceIntegerInch->GetSelection()+FIRST_VALUE;
-        cfg->m_ExcellonDefaults.m_InchMantissaLen = m_choiceMantissaInch->GetSelection()+FIRST_VALUE;
+// The first value of these param is 2, not 0
+#define FIRST_VALUE 2
+        cfg->m_ExcellonDefaults.m_MmIntegerLen = m_choiceIntegerMM->GetSelection() + FIRST_VALUE;
+        cfg->m_ExcellonDefaults.m_MmMantissaLen = m_choiceMantissaMM->GetSelection() + FIRST_VALUE;
+        cfg->m_ExcellonDefaults.m_InchIntegerLen = m_choiceIntegerInch->GetSelection() + FIRST_VALUE;
+        cfg->m_ExcellonDefaults.m_InchMantissaLen = m_choiceMantissaInch->GetSelection() + FIRST_VALUE;
     }
 
     return true;
@@ -88,11 +88,10 @@ void PANEL_GERBVIEW_EXCELLON_SETTINGS::applySettingsToPanel( const EXCELLON_DEFA
     else
         m_rbTZ->SetValue( true );
 
-    // The first value of these param is 2, not 0
-    #define FIRST_VALUE 2
-    m_choiceIntegerMM->SetSelection( aSettings.m_MmIntegerLen-FIRST_VALUE );
-    m_choiceMantissaMM->SetSelection( aSettings.m_MmMantissaLen-FIRST_VALUE );
-    m_choiceIntegerInch->SetSelection( aSettings.m_InchIntegerLen-FIRST_VALUE );
-    m_choiceMantissaInch->SetSelection( aSettings.m_InchMantissaLen-FIRST_VALUE );
+// The first value of these param is 2, not 0
+#define FIRST_VALUE 2
+    m_choiceIntegerMM->SetSelection( aSettings.m_MmIntegerLen - FIRST_VALUE );
+    m_choiceMantissaMM->SetSelection( aSettings.m_MmMantissaLen - FIRST_VALUE );
+    m_choiceIntegerInch->SetSelection( aSettings.m_InchIntegerLen - FIRST_VALUE );
+    m_choiceMantissaInch->SetSelection( aSettings.m_InchMantissaLen - FIRST_VALUE );
 }
-

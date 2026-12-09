@@ -44,120 +44,118 @@ void unfracture( SHAPE_POLY_SET::POLYGON* aPoly, SHAPE_POLY_SET::POLYGON* aResul
 
     struct EDGE
     {
-        int m_index = 0;
+        int               m_index = 0;
         SHAPE_LINE_CHAIN* m_poly = nullptr;
-        bool m_duplicate = false;
+        bool              m_duplicate = false;
 
-        EDGE( SHAPE_LINE_CHAIN *aPolygon, int aIndex ) :
-            m_index(aIndex),
-            m_poly(aPolygon)
-            {}
-
-        bool compareSegs( const SEG& s1, const SEG& s2) const
+        EDGE( SHAPE_LINE_CHAIN* aPolygon, int aIndex ) :
+                m_index( aIndex ),
+                m_poly( aPolygon )
         {
-            return (s1.A == s2.A && s1.B == s2.B) || (s1.A == s2.B && s1.B == s2.A);
+        }
+
+        bool compareSegs( const SEG& s1, const SEG& s2 ) const
+        {
+            return ( s1.A == s2.A && s1.B == s2.B ) || ( s1.A == s2.B && s1.B == s2.A );
         }
 
         bool operator==( const EDGE& aOther ) const
         {
-            return compareSegs(
-                    m_poly->Segment( m_index ), aOther.m_poly->Segment( aOther.m_index ) );
+            return compareSegs( m_poly->Segment( m_index ), aOther.m_poly->Segment( aOther.m_index ) );
         }
 
         bool operator!=( const EDGE& aOther ) const
         {
-            return !compareSegs(
-                    m_poly->Segment( m_index ), aOther.m_poly->Segment( aOther.m_index ) );
+            return !compareSegs( m_poly->Segment( m_index ), aOther.m_poly->Segment( aOther.m_index ) );
         }
 
         struct HASH
         {
-            std::size_t operator()(  const EDGE& aEdge ) const
+            std::size_t operator()( const EDGE& aEdge ) const
             {
                 const auto& a = aEdge.m_poly->Segment( aEdge.m_index );
                 return (std::size_t) ( a.A.x + a.B.x + a.A.y + a.B.y );
             }
         };
-
     };
 
     struct EDGE_LIST_ENTRY
     {
-        int index;
-        EDGE_LIST_ENTRY *next;
+        int              index;
+        EDGE_LIST_ENTRY* next;
     };
 
     std::unordered_set<EDGE, EDGE::HASH> uniqueEdges;
 
-    auto lc = (*aPoly)[0];
+    auto lc = ( *aPoly )[0];
     lc.Simplify();
 
-    auto edgeList = std::make_unique<EDGE_LIST_ENTRY []>( lc.SegmentCount() );
+    auto edgeList = std::make_unique<EDGE_LIST_ENTRY[]>( lc.SegmentCount() );
 
-    for(int i = 0; i < lc.SegmentCount(); i++)
+    for( int i = 0; i < lc.SegmentCount(); i++ )
     {
         edgeList[i].index = i;
-        edgeList[i].next = &edgeList[ (i != lc.SegmentCount() - 1) ? i + 1 : 0 ];
+        edgeList[i].next = &edgeList[( i != lc.SegmentCount() - 1 ) ? i + 1 : 0];
     }
 
     std::unordered_set<EDGE_LIST_ENTRY*> queue;
 
-    for(int i = 0; i < lc.SegmentCount(); i++)
+    for( int i = 0; i < lc.SegmentCount(); i++ )
     {
-        EDGE e ( &lc, i );
+        EDGE e( &lc, i );
         uniqueEdges.insert( e );
     }
 
-    for(int i = 0; i < lc.SegmentCount(); i++)
+    for( int i = 0; i < lc.SegmentCount(); i++ )
     {
-        EDGE e ( &lc, i );
-        auto it = uniqueEdges.find(e);
-        if (it != uniqueEdges.end() && it->m_index != i )
+        EDGE e( &lc, i );
+        auto it = uniqueEdges.find( e );
+        if( it != uniqueEdges.end() && it->m_index != i )
         {
             int e1 = it->m_index;
             int e2 = i;
             if( e1 > e2 )
-                std::swap(e1, e2);
+                std::swap( e1, e2 );
 
             int e1_prev = e1 - 1;
-            if (e1_prev < 0)
+            if( e1_prev < 0 )
                 e1_prev = lc.SegmentCount() - 1;
 
             int e2_prev = e2 - 1;
-            if (e2_prev < 0)
+            if( e2_prev < 0 )
                 e2_prev = lc.SegmentCount() - 1;
 
             int e1_next = e1 + 1;
-            if (e1_next == lc.SegmentCount() )
+            if( e1_next == lc.SegmentCount() )
                 e1_next = 0;
 
             int e2_next = e2 + 1;
-                if (e2_next == lc.SegmentCount() )
-                    e2_next = 0;
+            if( e2_next == lc.SegmentCount() )
+                e2_next = 0;
 
-            edgeList[e1_prev].next = &edgeList[ e2_next ];
-            edgeList[e2_prev].next = &edgeList[ e1_next ];
+            edgeList[e1_prev].next = &edgeList[e2_next];
+            edgeList[e2_prev].next = &edgeList[e1_next];
             edgeList[i].next = nullptr;
             edgeList[it->m_index].next = nullptr;
         }
     }
 
-    for(int i = 0; i < lc.SegmentCount(); i++)
+    for( int i = 0; i < lc.SegmentCount(); i++ )
     {
-        if ( edgeList[i].next )
-            queue.insert ( &edgeList[i] );
+        if( edgeList[i].next )
+            queue.insert( &edgeList[i] );
     }
 
-    auto edgeBuf = std::make_unique<EDGE_LIST_ENTRY* []>( lc.SegmentCount() );
+    auto edgeBuf = std::make_unique<EDGE_LIST_ENTRY*[]>( lc.SegmentCount() );
 
     int n = 0;
     int outline = -1;
-aResult->clear();
-    while (queue.size())
+    aResult->clear();
+    while( queue.size() )
     {
-        auto e_first = (*queue.begin());
+        auto e_first = ( *queue.begin() );
         auto e = e_first;
-        int cnt=0;
+        int  cnt = 0;
 
         do
         {
@@ -167,9 +165,9 @@ aResult->clear();
 
         SHAPE_LINE_CHAIN outl;
 
-        for(int i = 0; i < cnt ;i++)
+        for( int i = 0; i < cnt; i++ )
         {
-            auto p = lc.CPoint(edgeBuf[i]->index);
+            auto p = lc.CPoint( edgeBuf[i]->index );
             outl.Append( p );
             queue.erase( edgeBuf[i] );
         }
@@ -177,21 +175,21 @@ aResult->clear();
         //        auto p_last = lc.Point( edgeBuf[cnt-1]->index + 1 );
         //        outl.Append( p_last );
 
-        outl.SetClosed(true);
+        outl.SetClosed( true );
 
         bool cw = outl.Area() > 0.0;
 
-        if(cw)
+        if( cw )
             outline = n;
 
-        aResult->push_back(outl);
+        aResult->push_back( outl );
         n++;
     }
 
-    assert(outline >= 0);
+    assert( outline >= 0 );
 
-    if(outline !=0 )
-        std::swap( (*aResult) [0], (*aResult)[outline] );
+    if( outline != 0 )
+        std::swap( ( *aResult )[0], ( *aResult )[outline] );
 }
 
 
@@ -201,7 +199,7 @@ enum POLY_TRI_RET_CODES
 };
 
 
-int polygon_triangulation_main( int argc, char *argv[] )
+int polygon_triangulation_main( int argc, char* argv[] )
 {
     std::string filename;
 
@@ -223,23 +221,25 @@ int polygon_triangulation_main( int argc, char *argv[] )
     size_t parallelThreadCount = std::max<size_t>( std::thread::hardware_concurrency(), 2 );
     for( size_t ii = 0; ii < parallelThreadCount; ++ii )
     {
-        std::thread t = std::thread( [&brd, &zonesToTriangulate, &threadsFinished]() {
-            for( size_t areaId = zonesToTriangulate.fetch_add( 1 );
-                        areaId < static_cast<size_t>( brd->GetAreaCount() );
-                        areaId = zonesToTriangulate.fetch_add( 1 ) )
-            {
-                auto zone = brd->GetArea( areaId );
-
-                // NOTE: this could be refactored to do multiple layers from the same zone in
-                // parallel, but since the test case doesn't have any of these, I'm not bothering
-                // to do that right now.
-                for( PCB_LAYER_ID layer : zone->GetLayerSet().Seq() )
+        std::thread t = std::thread(
+                [&brd, &zonesToTriangulate, &threadsFinished]()
                 {
-                    SHAPE_POLY_SET poly = *zone->GetFilledPolysList( layer );
+                    for( size_t areaId = zonesToTriangulate.fetch_add( 1 );
+                         areaId < static_cast<size_t>( brd->GetAreaCount() );
+                         areaId = zonesToTriangulate.fetch_add( 1 ) )
+                    {
+                        auto zone = brd->GetArea( areaId );
 
-                    poly.CacheTriangulation();
+                        // NOTE: this could be refactored to do multiple layers from the same zone in
+                        // parallel, but since the test case doesn't have any of these, I'm not bothering
+                        // to do that right now.
+                        for( PCB_LAYER_ID layer : zone->GetLayerSet().Seq() )
+                        {
+                            SHAPE_POLY_SET poly = *zone->GetFilledPolysList( layer );
 
-                    ignore_unused( poly );
+                            poly.CacheTriangulation();
+
+                            ignore_unused( poly );
 #if 0
                 PROF_TIMER unfrac("unfrac");
                 poly.Unfracture();
@@ -253,11 +253,11 @@ int polygon_triangulation_main( int argc, char *argv[] )
                 }
                 triangulate.Show();
 #endif
-                }
-            }
+                        }
+                    }
 
-            threadsFinished++;
-        } );
+                    threadsFinished++;
+                } );
 
         t.detach();
     }

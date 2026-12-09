@@ -64,8 +64,8 @@ size_t runDrc( const std::string& aDru, const std::string& aSubdir )
     sig->SetNetChain( wxS( "RN" ) );
 
     BOARD_DESIGN_SETTINGS& bds = board->GetDesignSettings();
-    auto drcEngine = std::make_shared<DRC_ENGINE>( board.get(), &bds );
-    wxFileName ruleFile( druPath.string() );
+    auto                   drcEngine = std::make_shared<DRC_ENGINE>( board.get(), &bds );
+    wxFileName             ruleFile( druPath.string() );
     drcEngine->InitEngine( ruleFile );
     bds.m_DRCEngine = drcEngine;
 
@@ -91,7 +91,7 @@ size_t runDrc( const std::string& aDru, const std::string& aSubdir )
     fs::remove( druPath );
     return markerCount;
 }
-}
+} // namespace
 
 
 BOOST_AUTO_TEST_SUITE( DRCReturnPathReferenceNet )

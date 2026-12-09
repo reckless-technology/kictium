@@ -45,9 +45,7 @@ public:
      * @param aDestLibrary Name of the destination library
      * @param aPluginType The file type/plugin to use for reading
      */
-    DIALOG_IMPORT_SYMBOL_SELECT( SYMBOL_EDIT_FRAME* aParent,
-                                 const wxString& aFilePath,
-                                 const wxString& aDestLibrary,
+    DIALOG_IMPORT_SYMBOL_SELECT( SYMBOL_EDIT_FRAME* aParent, const wxString& aFilePath, const wxString& aDestLibrary,
                                  SCH_IO_MGR::SCH_FILE_T aPluginType );
 
     ~DIALOG_IMPORT_SYMBOL_SELECT() override;
@@ -63,10 +61,7 @@ public:
      * Get the conflict resolutions chosen by the user.
      * @return Map of symbol name to resolution choice
      */
-    const std::map<wxString, CONFLICT_RESOLUTION>& GetConflictResolutions() const
-    {
-        return m_conflictResolutions;
-    }
+    const std::map<wxString, CONFLICT_RESOLUTION>& GetConflictResolutions() const { return m_conflictResolutions; }
 
 protected:
     void OnFilterTextChanged( wxCommandEvent& event ) override;
@@ -131,12 +126,12 @@ private:
     bool resolveConflicts();
 
 private:
-    SYMBOL_EDIT_FRAME*    m_frame;
-    wxString              m_filePath;
-    wxString              m_destLibrary;
+    SYMBOL_EDIT_FRAME* m_frame;
+    wxString           m_filePath;
+    wxString           m_destLibrary;
 
     /// Plugin kept alive for symbol access during dialog lifetime
-    IO_RELEASER<SCH_IO>   m_plugin;
+    IO_RELEASER<SCH_IO> m_plugin;
 
     SYMBOL_PREVIEW_WIDGET* m_preview;
 

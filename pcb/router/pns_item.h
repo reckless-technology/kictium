@@ -36,15 +36,17 @@
 
 class BOARD_ITEM;
 
-namespace PNS {
+namespace PNS
+{
 
 class NODE;
 
-enum LineMarker {
-    MK_HEAD         = ( 1 << 0 ),
-    MK_VIOLATION    = ( 1 << 3 ),
-    MK_LOCKED       = ( 1 << 4 ),
-    MK_DP_COUPLED   = ( 1 << 5 )
+enum LineMarker
+{
+    MK_HEAD = ( 1 << 0 ),
+    MK_VIOLATION = ( 1 << 3 ),
+    MK_LOCKED = ( 1 << 4 ),
+    MK_DP_COUPLED = ( 1 << 5 )
 };
 
 
@@ -55,7 +57,8 @@ struct COLLISION_SEARCH_CONTEXT;
 // An opaque net identifier.  The internal workings are owned by the ROUTER_IFACE.
 typedef void* NET_HANDLE;
 
-class ITEM_OWNER {
+class ITEM_OWNER
+{
 public:
     virtual ~ITEM_OWNER() {};
 
@@ -67,8 +70,9 @@ class OWNABLE_ITEM
 {
 public:
     OWNABLE_ITEM() :
-        m_owner( nullptr )
-    {}
+            m_owner( nullptr )
+    {
+    }
 
     /**
      * Return the owner of this item, or NULL if there's none.
@@ -83,13 +87,10 @@ public:
     /**
      * @return true if the item is owned by the node aNode.
      */
-    bool BelongsTo( const ITEM_OWNER* aNode ) const
-    {
-        return m_owner == aNode;
-    }
+    bool BelongsTo( const ITEM_OWNER* aNode ) const { return m_owner == aNode; }
 
 protected:
-    const ITEM_OWNER *m_owner;
+    const ITEM_OWNER* m_owner;
 };
 
 /**
@@ -133,16 +134,16 @@ public:
     /// Supported item types
     enum PnsKind
     {
-        INVALID_T   =    0,
-        SOLID_T     =    1,
-        LINE_T      =    2,
-        JOINT_T     =    4,
-        SEGMENT_T   =    8,
-        ARC_T       =   16,
-        VIA_T       =   32,
-        DIFF_PAIR_T =   64,
-        HOLE_T      =   128,
-        ANY_T       =   0xffff,
+        INVALID_T = 0,
+        SOLID_T = 1,
+        LINE_T = 2,
+        JOINT_T = 4,
+        SEGMENT_T = 8,
+        ARC_T = 16,
+        VIA_T = 32,
+        DIFF_PAIR_T = 64,
+        HOLE_T = 128,
+        ANY_T = 0xffff,
         LINKED_ITEM_MASK_T = SOLID_T | SEGMENT_T | ARC_T | VIA_T | HOLE_T
     };
 
@@ -194,7 +195,8 @@ public:
      * @param aLayer is the layer to build a hull for (the item may have different shapes on each
      *               layer).  If aLayer is -1, the hull will be a merged hull from all layers.
      */
-    virtual const SHAPE_LINE_CHAIN Hull( int aClearance [[maybe_unused]] = 0, int aWalkaroundThickness [[maybe_unused]] = 0,
+    virtual const SHAPE_LINE_CHAIN Hull( int aClearance [[maybe_unused]] = 0,
+                                         int aWalkaroundThickness [[maybe_unused]] = 0,
                                          int aLayer [[maybe_unused]] = -1 ) const
     {
         return SHAPE_LINE_CHAIN();
@@ -203,18 +205,12 @@ public:
     /**
      * Return the type (kind) of the item.
      */
-    PnsKind Kind() const
-    {
-        return m_kind;
-    }
+    PnsKind Kind() const { return m_kind; }
 
     /**
      * @return true if the item's type matches the mask \a aKindMask.
      */
-    bool OfKind( int aKindMask ) const
-    {
-        return ( aKindMask & m_kind ) != 0;
-    }
+    bool OfKind( int aKindMask ) const { return ( aKindMask & m_kind ) != 0; }
 
     /**
      * @return the kind of the item, as string
@@ -231,7 +227,7 @@ public:
 
     BOARD_ITEM* Parent() const { return m_parent; }
 
-    void SetSourceItem( BOARD_ITEM* aSourceItem ) { m_sourceItem = aSourceItem; }
+    void        SetSourceItem( BOARD_ITEM* aSourceItem ) { m_sourceItem = aSourceItem; }
     BOARD_ITEM* GetSourceItem() const { return m_sourceItem; }
 
     /**
@@ -239,22 +235,19 @@ public:
      */
     virtual BOARD_ITEM* BoardItem() const { return m_parent; }
 
-    void SetNet( NET_HANDLE aNet ) { m_net = aNet; }
-    virtual NET_HANDLE Net() const { return m_net;  }
+    void               SetNet( NET_HANDLE aNet ) { m_net = aNet; }
+    virtual NET_HANDLE Net() const { return m_net; }
 
     const PNS_LAYER_RANGE& Layers() const { return m_layers; }
-    void SetLayers( const PNS_LAYER_RANGE& aLayers ) { m_layers = aLayers; }
+    void                   SetLayers( const PNS_LAYER_RANGE& aLayers ) { m_layers = aLayers; }
 
-    void SetLayer( int aLayer ) { m_layers = PNS_LAYER_RANGE( aLayer, aLayer ); }
+    void        SetLayer( int aLayer ) { m_layers = PNS_LAYER_RANGE( aLayer, aLayer ); }
     virtual int Layer() const { return Layers().Start(); }
 
     /**
      * Return true if the set of layers spanned by aOther overlaps our layers.
      */
-    bool LayersOverlap( const ITEM* aOther ) const
-    {
-        return Layers().Overlaps( aOther->Layers() );
-    }
+    bool LayersOverlap( const ITEM* aOther ) const { return Layers().Overlaps( aOther->Layers() ); }
 
     /**
      * Check for a collision (clearance violation) with between us and item \a aOther.
@@ -269,17 +262,13 @@ public:
      *
      * @return true, if a collision was found.
      */
-    bool Collide( const ITEM* aHead, const NODE* aNode, int aLayer,
-                  COLLISION_SEARCH_CONTEXT* aCtx = nullptr ) const;
+    bool Collide( const ITEM* aHead, const NODE* aNode, int aLayer, COLLISION_SEARCH_CONTEXT* aCtx = nullptr ) const;
 
     /**
      * Return the geometrical shape of the item. Used for collision detection and spatial indexing.
      * @param aLayer is the layer to query shape for (items may have different shapes on different layers)
      */
-    virtual const SHAPE* Shape( int aLayer [[maybe_unused]] ) const
-    {
-        return nullptr;
-    }
+    virtual const SHAPE* Shape( int aLayer [[maybe_unused]] ) const { return nullptr; }
 
     /**
      * Return a list of layers that have unique (potentially different) shapes
@@ -297,49 +286,34 @@ public:
 
     virtual void Mark( int aMarker ) const { m_marker = aMarker; }
     virtual void Unmark( int aMarker = -1 ) const { m_marker &= ~aMarker; }
-    virtual int Marker() const { return m_marker; }
+    virtual int  Marker() const { return m_marker; }
 
     virtual void SetRank( int aRank ) { m_rank = aRank; }
-    virtual int Rank() const { return m_rank; }
+    virtual int  Rank() const { return m_rank; }
 
-    virtual VECTOR2I Anchor( int n [[maybe_unused]] ) const
-    {
-        return VECTOR2I();
-    }
+    virtual VECTOR2I Anchor( int n [[maybe_unused]] ) const { return VECTOR2I(); }
 
-    virtual int AnchorCount() const
-    {
-        return 0;
-    }
+    virtual int AnchorCount() const { return 0; }
 
-    bool IsLocked() const
-    {
-        return Marker() & MK_LOCKED;
-    }
+    bool IsLocked() const { return Marker() & MK_LOCKED; }
 
     void SetRoutable( bool aRoutable ) { m_routable = aRoutable; }
     bool IsRoutable() const { return m_routable; }
 
     void SetIsFreePad( bool aIsFreePad = true ) { m_isFreePad = aIsFreePad; }
 
-    bool IsFreePad() const
-    {
-        return m_isFreePad || ( ParentPadVia() && ParentPadVia()->m_isFreePad );
-    }
+    bool IsFreePad() const { return m_isFreePad || ( ParentPadVia() && ParentPadVia()->m_isFreePad ); }
 
     virtual ITEM* ParentPadVia() const { return nullptr; }
 
-    bool IsVirtual() const
-    {
-        return m_isVirtual;
-    }
+    bool IsVirtual() const { return m_isVirtual; }
 
     void SetIsCompoundShapePrimitive() { m_isCompoundShapePrimitive = true; }
     bool IsCompoundShapePrimitive() const { return m_isCompoundShapePrimitive; }
 
-    virtual bool HasHole() const { return false; }
-    virtual HOLE *Hole() const { return nullptr; }
-    virtual void SetHole( HOLE* aHole [[maybe_unused]] ) {};
+    virtual bool  HasHole() const { return false; }
+    virtual HOLE* Hole() const { return nullptr; }
+    virtual void  SetHole( HOLE* aHole [[maybe_unused]] ) {};
 
     virtual const std::string Format() const;
 
@@ -352,33 +326,32 @@ public:
     uint64_t SerialNumber() const { return m_serialNumber.Value(); }
 
 private:
-    bool collideSimple( const ITEM* aHead, const NODE* aNode, int aLayer,
-                        COLLISION_SEARCH_CONTEXT* aCtx ) const;
+    bool collideSimple( const ITEM* aHead, const NODE* aNode, int aLayer, COLLISION_SEARCH_CONTEXT* aCtx ) const;
 
 protected:
-    PnsKind         m_kind;
-    BOARD_ITEM*     m_parent;       // The parent BOARD_ITEM, used when there is a 1:1 map
-                                    //   between the PNS::ITEM and the BOARD_ITEM.
-    BOARD_ITEM*     m_sourceItem;   // The progenitor BOARD_ITEM for when there is NOT a 1:1 map.
-                                    //   For instance, dragging a track might produce multiple
-                                    //   segments, none of which can be directly mapped to the
-                                    //   track.
+    PnsKind     m_kind;
+    BOARD_ITEM* m_parent;     // The parent BOARD_ITEM, used when there is a 1:1 map
+                              //   between the PNS::ITEM and the BOARD_ITEM.
+    BOARD_ITEM* m_sourceItem; // The progenitor BOARD_ITEM for when there is NOT a 1:1 map.
+                              //   For instance, dragging a track might produce multiple
+                              //   segments, none of which can be directly mapped to the
+                              //   track.
     PNS_LAYER_RANGE m_layers;
 
-    bool            m_movable;
-    NET_HANDLE      m_net;
-    mutable int     m_marker;
-    int             m_rank;
-    bool            m_routable;
-    bool            m_isVirtual;
-    bool            m_isFreePad;
-    bool            m_isCompoundShapePrimitive;
+    bool        m_movable;
+    NET_HANDLE  m_net;
+    mutable int m_marker;
+    int         m_rank;
+    bool        m_routable;
+    bool        m_isVirtual;
+    bool        m_isFreePad;
+    bool        m_isCompoundShapePrimitive;
 
 private:
     ITEM_SERIAL_NUMBER m_serialNumber;
 };
 
-template<typename T, typename S>
+template <typename T, typename S>
 std::unique_ptr<T> ItemCast( std::unique_ptr<S> aPtr )
 {
     static_assert( std::is_base_of<ITEM, S>::value, "Need to be handed a ITEM!" );
@@ -386,13 +359,13 @@ std::unique_ptr<T> ItemCast( std::unique_ptr<S> aPtr )
     return std::unique_ptr<T>( static_cast<T*>( aPtr.release() ) );
 }
 
-template<typename T>
-std::unique_ptr< typename std::remove_const<T>::type > Clone( const T& aItem )
+template <typename T>
+std::unique_ptr<typename std::remove_const<T>::type> Clone( const T& aItem )
 {
     static_assert( std::is_base_of<ITEM, T>::value, "Need to be handed an ITEM!" );
     return std::unique_ptr<typename std::remove_const<T>::type>( aItem.Clone() );
 }
 
-}
+} // namespace PNS
 
-#endif    // PNS_ITEM_H
+#endif // PNS_ITEM_H

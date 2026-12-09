@@ -29,8 +29,7 @@
 
 
 LAYER_ITEM_2D::LAYER_ITEM_2D( const OBJECT_2D* aObjectA, std::vector<const OBJECT_2D*>* aObjectB,
-                              const OBJECT_2D* aObjectC [[maybe_unused]],
-                              const BOARD_ITEM& aBoardItem ) :
+                              const OBJECT_2D* aObjectC [[maybe_unused]], const BOARD_ITEM& aBoardItem ) :
         OBJECT_2D( OBJECT_2D_TYPE::CSG, aBoardItem ),
         m_objectA( aObjectA ),
         m_objectB( aObjectB )
@@ -110,8 +109,7 @@ bool LAYER_ITEM_2D::Intersect( const RAYSEG2D& aSegRay, float* aOutT, SFVEC2F* a
                     float   hitDist;
                     SFVEC2F tmpNormal;
 
-                    if( !( (const OBJECT_2D*) ( *m_objectB )[i] )
-                                 ->Intersect( currentRay, &hitDist, &tmpNormal ) )
+                    if( !( (const OBJECT_2D*) ( *m_objectB )[i] )->Intersect( currentRay, &hitDist, &tmpNormal ) )
                         return false; // ray hit main object but did not leave subtracted volume
 
                     wxASSERT( hitDist <= 1.0f );
@@ -120,8 +118,7 @@ bool LAYER_ITEM_2D::Intersect( const RAYSEG2D& aSegRay, float* aOutT, SFVEC2F* a
                     {
                         wasCrossedSubVol = true;
 
-                        currentRayPos =
-                                currentRay.atNormalized( glm::min( hitDist + 0.0001f, 1.0f ) );
+                        currentRayPos = currentRay.atNormalized( glm::min( hitDist + 0.0001f, 1.0f ) );
 
                         currentRay = RAYSEG2D( currentRayPos, aSegRay.m_End );
 
@@ -139,9 +136,7 @@ bool LAYER_ITEM_2D::Intersect( const RAYSEG2D& aSegRay, float* aOutT, SFVEC2F* a
         *aNormalOut = currentNormal;
 
     if( aOutT )
-        *aOutT = glm::min(
-                glm::max( glm::length( currentRayPos - aSegRay.m_Start ) / aSegRay.m_Length, 0.0f ),
-                1.0f );
+        *aOutT = glm::min( glm::max( glm::length( currentRayPos - aSegRay.m_Start ) / aSegRay.m_Length, 0.0f ), 1.0f );
 
     return true;
 }
@@ -149,7 +144,6 @@ bool LAYER_ITEM_2D::Intersect( const RAYSEG2D& aSegRay, float* aOutT, SFVEC2F* a
 
 INTERSECTION_RESULT LAYER_ITEM_2D::IsBBoxInside( const BBOX_2D& aBBox [[maybe_unused]] ) const
 {
-
     // !TODO:
 
     return INTERSECTION_RESULT::MISSES;
@@ -161,7 +155,6 @@ bool LAYER_ITEM_2D::IsPointInside( const SFVEC2F& aPoint ) const
     // Perform the operation (A - B) /\ C
     if( m_objectA->IsPointInside( aPoint ) )
     {
-
         if( m_objectB != CSGITEM_EMPTY )
         {
             for( unsigned int i = 0; i < m_objectB->size(); i++ )

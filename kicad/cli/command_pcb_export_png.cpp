@@ -54,13 +54,9 @@ CLI::PCB_EXPORT_PNG_COMMAND::PCB_EXPORT_PNG_COMMAND() :
             .help( UTF8STDSTR( _( "Color theme to use (will default to PCB editor settings)" ) ) )
             .metavar( "THEME_NAME" );
 
-    m_argParser.add_argument( ARG_NEGATIVE_SHORT, ARG_NEGATIVE )
-            .help( UTF8STDSTR( _( ARG_NEGATIVE_DESC ) ) )
-            .flag();
+    m_argParser.add_argument( ARG_NEGATIVE_SHORT, ARG_NEGATIVE ).help( UTF8STDSTR( _( ARG_NEGATIVE_DESC ) ) ).flag();
 
-    m_argParser.add_argument( ARG_BLACKANDWHITE )
-            .help( UTF8STDSTR( _( ARG_BLACKANDWHITE_DESC ) ) )
-            .flag();
+    m_argParser.add_argument( ARG_BLACKANDWHITE ).help( UTF8STDSTR( _( ARG_BLACKANDWHITE_DESC ) ) ).flag();
 
     m_argParser.add_argument( "--sp", ARG_SKETCH_PADS_ON_FAB_LAYERS )
             .help( UTF8STDSTR( _( ARG_SKETCH_PADS_ON_FAB_LAYERS_DESC ) ) )
@@ -99,8 +95,7 @@ CLI::PCB_EXPORT_PNG_COMMAND::PCB_EXPORT_PNG_COMMAND() :
             .metavar( "SCALE" );
 
     m_argParser.add_argument( ARG_DPI )
-            .help( UTF8STDSTR( wxString::Format( _( "Resolution in dots per inch (default %d)" ),
-                                                 DEFAULT_PNG_DPI ) ) )
+            .help( UTF8STDSTR( wxString::Format( _( "Resolution in dots per inch (default %d)" ), DEFAULT_PNG_DPI ) ) )
             .scan<'i', int>()
             .default_value( DEFAULT_PNG_DPI )
             .metavar( "DPI" );
@@ -109,13 +104,9 @@ CLI::PCB_EXPORT_PNG_COMMAND::PCB_EXPORT_PNG_COMMAND() :
             .help( UTF8STDSTR( _( ARG_USE_THEME_BACKGROUND_DESC ) ) )
             .flag();
 
-    m_argParser.add_argument( ARG_NO_ANTIALIAS )
-            .help( UTF8STDSTR( _( "Disable anti-aliasing" ) ) )
-            .flag();
+    m_argParser.add_argument( ARG_NO_ANTIALIAS ).help( UTF8STDSTR( _( "Disable anti-aliasing" ) ) ).flag();
 
-    m_argParser.add_argument( ARG_CHECK_ZONES )
-            .help( UTF8STDSTR( _( ARG_CHECK_ZONES_DESC ) ) )
-            .flag();
+    m_argParser.add_argument( ARG_CHECK_ZONES ).help( UTF8STDSTR( _( ARG_CHECK_ZONES_DESC ) ) ).flag();
 
     addVariantsArg();
 }

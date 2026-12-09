@@ -32,8 +32,7 @@
 class PCB_REFERENCE_IMAGE : public BOARD_ITEM
 {
 public:
-    PCB_REFERENCE_IMAGE( BOARD_ITEM* aParent, const VECTOR2I& pos = VECTOR2I( 0, 0 ),
-                         PCB_LAYER_ID aLayer = F_Cu );
+    PCB_REFERENCE_IMAGE( BOARD_ITEM* aParent, const VECTOR2I& pos = VECTOR2I( 0, 0 ), PCB_LAYER_ID aLayer = F_Cu );
 
     PCB_REFERENCE_IMAGE( const PCB_REFERENCE_IMAGE& aPcbBitmap );
 
@@ -49,10 +48,7 @@ public:
     REFERENCE_IMAGE&       GetReferenceImage() { return m_referenceImage; }
     const REFERENCE_IMAGE& GetReferenceImage() const { return m_referenceImage; }
 
-    static inline bool ClassOf( const EDA_ITEM* aItem )
-    {
-        return aItem && PCB_REFERENCE_IMAGE_T == aItem->Type();
-    }
+    static inline bool ClassOf( const EDA_ITEM* aItem ) { return aItem && PCB_REFERENCE_IMAGE_T == aItem->Type(); }
 
     wxString GetClass() const override { return wxT( "PCB_REFERENCE_IMAGE" ); }
 
@@ -60,8 +56,8 @@ public:
 
     const BOX2I GetBoundingBox() const override;
 
-    std::shared_ptr<SHAPE> GetEffectiveShape( PCB_LAYER_ID aLayer = UNDEFINED_LAYER,
-                                              FLASHING aFlash = FLASHING::DEFAULT,
+    std::shared_ptr<SHAPE> GetEffectiveShape( PCB_LAYER_ID     aLayer = UNDEFINED_LAYER,
+                                              FLASHING         aFlash = FLASHING::DEFAULT,
                                               DRC_CONSTRAINT_T aUsage = NULL_CONSTRAINT ) const override;
 
     //void Print( const RENDER_SETTINGS* aSettings, const VECTOR2I& aOffset ) override;
@@ -78,7 +74,8 @@ public:
     void Mirror( const VECTOR2I& aMirrorRef, FLIP_DIRECTION aFlipDirection ) override;
     void Mirror( const SEG& aAxis ) override;
 
-    wxString GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]], bool aFull [[maybe_unused]] ) const override
+    wxString GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]],
+                                 bool            aFull [[maybe_unused]] ) const override
     {
         return wxString( _( "Reference Image" ) );
     }

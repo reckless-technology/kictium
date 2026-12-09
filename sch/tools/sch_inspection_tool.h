@@ -43,7 +43,7 @@ public:
 
     void Reset( RESET_REASON aReason ) override;
 
-    int RunERC( const TOOL_EVENT& aEvent );
+    int  RunERC( const TOOL_EVENT& aEvent );
     void ShowERCDialog();
 
     int PrevMarker( const TOOL_EVENT& aEvent );
@@ -55,14 +55,14 @@ public:
     void CrossProbe( const SCH_MARKER* aMarker );
 
     wxString InspectERCErrorMenuText( const std::shared_ptr<RC_ITEM>& aERCItem );
-    void InspectERCError( const std::shared_ptr<RC_ITEM>& aERCItem );
+    void     InspectERCError( const std::shared_ptr<RC_ITEM>& aERCItem );
 
     int ExcludeMarker( const TOOL_EVENT& aEvent );
 
     int ShowBusSyntaxHelp( const TOOL_EVENT& aEvent );
 
-    int CheckSymbol( const TOOL_EVENT& aEvent );
-    int DiffSymbol( const TOOL_EVENT& aEvent );
+    int  CheckSymbol( const TOOL_EVENT& aEvent );
+    int  DiffSymbol( const TOOL_EVENT& aEvent );
     void DiffSymbol( SCH_SYMBOL* aSymbol );
 
     /// Diff the current schematic against a user-selected .kicad_sch file.

@@ -56,9 +56,8 @@ public:
 
     std::unique_ptr<SCH_LINE> CreateWire( int x1, int y1, int x2, int y2 )
     {
-        auto wire = std::make_unique<SCH_LINE>(
-                VECTOR2I( schIUScale.MilsToIU( x1 ), schIUScale.MilsToIU( y1 ) ),
-                LAYER_WIRE );
+        auto wire = std::make_unique<SCH_LINE>( VECTOR2I( schIUScale.MilsToIU( x1 ), schIUScale.MilsToIU( y1 ) ),
+                                                LAYER_WIRE );
         wire->SetEndPoint( VECTOR2I( schIUScale.MilsToIU( x2 ), schIUScale.MilsToIU( y2 ) ) );
         m_items.push_back( wire.get() );
         return wire;
@@ -66,9 +65,8 @@ public:
 
     std::unique_ptr<SCH_LINE> CreateBus( int x1, int y1, int x2, int y2 )
     {
-        auto bus = std::make_unique<SCH_LINE>(
-                VECTOR2I( schIUScale.MilsToIU( x1 ), schIUScale.MilsToIU( y1 ) ),
-                LAYER_BUS );
+        auto bus = std::make_unique<SCH_LINE>( VECTOR2I( schIUScale.MilsToIU( x1 ), schIUScale.MilsToIU( y1 ) ),
+                                               LAYER_BUS );
         bus->SetEndPoint( VECTOR2I( schIUScale.MilsToIU( x2 ), schIUScale.MilsToIU( y2 ) ) );
         m_items.push_back( bus.get() );
         return bus;
@@ -76,32 +74,32 @@ public:
 
     std::unique_ptr<SCH_JUNCTION> CreateJunction( int x, int y )
     {
-        auto junction = std::make_unique<SCH_JUNCTION>(
-                VECTOR2I( schIUScale.MilsToIU( x ), schIUScale.MilsToIU( y ) ) );
+        auto junction =
+                std::make_unique<SCH_JUNCTION>( VECTOR2I( schIUScale.MilsToIU( x ), schIUScale.MilsToIU( y ) ) );
         m_items.push_back( junction.get() );
         return junction;
     }
 
     std::unique_ptr<SCH_NO_CONNECT> CreateNoConnect( int x, int y )
     {
-        auto noConnect = std::make_unique<SCH_NO_CONNECT>(
-                VECTOR2I( schIUScale.MilsToIU( x ), schIUScale.MilsToIU( y ) ) );
+        auto noConnect =
+                std::make_unique<SCH_NO_CONNECT>( VECTOR2I( schIUScale.MilsToIU( x ), schIUScale.MilsToIU( y ) ) );
         m_items.push_back( noConnect.get() );
         return noConnect;
     }
 
     std::unique_ptr<SCH_BUS_WIRE_ENTRY> CreateBusEntry( int x, int y )
     {
-        auto entry = std::make_unique<SCH_BUS_WIRE_ENTRY>(
-                VECTOR2I( schIUScale.MilsToIU( x ), schIUScale.MilsToIU( y ) ) );
+        auto entry =
+                std::make_unique<SCH_BUS_WIRE_ENTRY>( VECTOR2I( schIUScale.MilsToIU( x ), schIUScale.MilsToIU( y ) ) );
         m_items.push_back( entry.get() );
         return entry;
     }
 
     std::unique_ptr<SCH_TEXT> CreateText( int x, int y, const wxString& text )
     {
-        auto schText = std::make_unique<SCH_TEXT>(
-                VECTOR2I( schIUScale.MilsToIU( x ), schIUScale.MilsToIU( y ) ), text );
+        auto schText =
+                std::make_unique<SCH_TEXT>( VECTOR2I( schIUScale.MilsToIU( x ), schIUScale.MilsToIU( y ) ), text );
         schText->SetTextSize( VECTOR2I( schIUScale.MilsToIU( 50 ), schIUScale.MilsToIU( 50 ) ) );
         m_items.push_back( schText.get() );
         return schText;
@@ -109,24 +107,24 @@ public:
 
     std::unique_ptr<SCH_LABEL> CreateLabel( int x, int y, const wxString& text )
     {
-        auto label = std::make_unique<SCH_LABEL>(
-                VECTOR2I( schIUScale.MilsToIU( x ), schIUScale.MilsToIU( y ) ), text );
+        auto label =
+                std::make_unique<SCH_LABEL>( VECTOR2I( schIUScale.MilsToIU( x ), schIUScale.MilsToIU( y ) ), text );
         m_items.push_back( label.get() );
         return label;
     }
 
     std::unique_ptr<SCH_GLOBALLABEL> CreateGlobalLabel( int x, int y, const wxString& text )
     {
-        auto label = std::make_unique<SCH_GLOBALLABEL>(
-                VECTOR2I( schIUScale.MilsToIU( x ), schIUScale.MilsToIU( y ) ), text );
+        auto label = std::make_unique<SCH_GLOBALLABEL>( VECTOR2I( schIUScale.MilsToIU( x ), schIUScale.MilsToIU( y ) ),
+                                                        text );
         m_items.push_back( label.get() );
         return label;
     }
 
     std::unique_ptr<SCH_HIERLABEL> CreateHierLabel( int x, int y, const wxString& text )
     {
-        auto label = std::make_unique<SCH_HIERLABEL>(
-                VECTOR2I( schIUScale.MilsToIU( x ), schIUScale.MilsToIU( y ) ), text );
+        auto label =
+                std::make_unique<SCH_HIERLABEL>( VECTOR2I( schIUScale.MilsToIU( x ), schIUScale.MilsToIU( y ) ), text );
         m_items.push_back( label.get() );
         return label;
     }
@@ -163,10 +161,7 @@ public:
         return poly;
     }
 
-    void ClearItems()
-    {
-        m_items.clear();
-    }
+    void ClearItems() { m_items.clear(); }
 
     std::vector<SCH_ITEM*> m_items;
 };
@@ -340,7 +335,7 @@ BOOST_AUTO_TEST_CASE( Rectangle_Dimensions )
  */
 BOOST_AUTO_TEST_CASE( Circle_Creation )
 {
-    int radius = 100;
+    int  radius = 100;
     auto circle = CreateCircle( 0, 0, radius );
 
     // Verify circle center and end point (which determines radius)

@@ -97,33 +97,33 @@ private:
     LSET getCustomLayersFromControls() const;
 
 private:
-    FOOTPRINT_EDIT_FRAME*      m_frame;
-    FOOTPRINT*                 m_footprint;
-    bool                       m_initialized;
+    FOOTPRINT_EDIT_FRAME* m_frame;
+    FOOTPRINT*            m_footprint;
+    bool                  m_initialized;
 
-    static NOTEBOOK_PAGES      m_page;       // remember the last open page during session
+    static NOTEBOOK_PAGES m_page; // remember the last open page during session
 
-    PCB_FIELDS_GRID_TABLE*     m_fields;
-    LAYERS_GRID_TABLE*         m_customUserLayers;
-    LAYERS_GRID_TABLE*         m_privateLayers;
+    PCB_FIELDS_GRID_TABLE* m_fields;
+    LAYERS_GRID_TABLE*     m_customUserLayers;
+    LAYERS_GRID_TABLE*     m_privateLayers;
 
-    UNIT_BINDER                m_netClearance;
-    UNIT_BINDER                m_solderMask;
-    MARGIN_OFFSET_BINDER       m_solderPaste;
-    UNIT_BINDER                m_height;
+    UNIT_BINDER          m_netClearance;
+    UNIT_BINDER          m_solderMask;
+    MARGIN_OFFSET_BINDER m_solderPaste;
+    UNIT_BINDER          m_height;
 
-    wxControl*                 m_delayedFocusCtrl;
-    NOTEBOOK_PAGES             m_delayedFocusPage;
+    wxControl*     m_delayedFocusCtrl;
+    NOTEBOOK_PAGES m_delayedFocusPage;
 
-    WX_GRID*                   m_delayedFocusGrid;
-    int                        m_delayedFocusRow;
-    int                        m_delayedFocusColumn;
-    wxString                   m_delayedErrorMessage;
+    WX_GRID* m_delayedFocusGrid;
+    int      m_delayedFocusRow;
+    int      m_delayedFocusColumn;
+    wxString m_delayedErrorMessage;
 
     PANEL_FP_PROPERTIES_3D_MODEL* m_3dPanel;
 
-    PANEL_EMBEDDED_FILES*      m_embeddedFiles;
+    PANEL_EMBEDDED_FILES* m_embeddedFiles;
 };
 
 
-#endif      //  DIALOG_FOOTPRINT_PROPERTIES_FP_EDITOR_H
+#endif //  DIALOG_FOOTPRINT_PROPERTIES_FP_EDITOR_H

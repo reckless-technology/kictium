@@ -69,8 +69,7 @@ enum class GERBER_ORDER_ENUM : int
  *  But a GERBER_FILE_IMAGE can use more than one GERBER_LAYER.
  */
 
-typedef bool( LayerSortFunction )( const GERBER_FILE_IMAGE* const& ref,
-                                   const GERBER_FILE_IMAGE* const& test );
+typedef bool( LayerSortFunction )( const GERBER_FILE_IMAGE* const& ref, const GERBER_FILE_IMAGE* const& test );
 
 class GERBER_FILE_IMAGE;
 
@@ -99,7 +98,7 @@ public:
                                             wxString& matchedExtension );
 
     static GERBER_FILE_IMAGE_LIST& GetImagesList();
-    GERBER_FILE_IMAGE* GetGbrImage( int aIdx );
+    GERBER_FILE_IMAGE*             GetGbrImage( int aIdx );
 
     unsigned ImagesMaxCount() { return m_GERBER_List.size(); }
 
@@ -202,4 +201,4 @@ private:
     std::vector<GERBER_FILE_IMAGE*> m_GERBER_List;
 };
 
-#endif  // ifndef GERBER_FILE_IMAGE_LIST_H
+#endif // ifndef GERBER_FILE_IMAGE_LIST_H

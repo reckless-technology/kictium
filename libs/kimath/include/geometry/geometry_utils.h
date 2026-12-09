@@ -26,8 +26,8 @@
 #pragma once
 
 #include <algorithm>
-#include <math.h>           // for copysign
-#include <stdlib.h>         // for abs
+#include <math.h>   // for copysign
+#include <stdlib.h> // for abs
 #include <math/box2.h>
 #include <geometry/eda_angle.h>
 #include <geometry/shape_line_chain.h>
@@ -104,7 +104,7 @@ int GetCircleToPolyCorrection( int aMaxError );
  * @param only45 is a flag to limit snapping to 45 degrees.
  * @return the snapped vector
  */
-template<typename T>
+template <typename T>
 VECTOR2<T> GetVectorSnapped45( const VECTOR2<T>& aVec, bool only45 = false )
 {
     using ext_type = typename VECTOR2<T>::extended_type;
@@ -199,8 +199,7 @@ VECTOR2<ret_type> GetClampedCoords( const VECTOR2<in_type>& aCoords, pad_type aP
 
     if constexpr( !std::is_integral_v<in_type> && std::is_integral_v<ret_type> )
     {
-        return VECTOR2<ret_type>( KiROUND<in_type, ret_type>( x, true ),
-                                  KiROUND<in_type, ret_type>( y, true ) );
+        return VECTOR2<ret_type>( KiROUND<in_type, ret_type>( x, true ), KiROUND<in_type, ret_type>( y, true ) );
     }
     else
     {
@@ -235,7 +234,7 @@ inline bool IsVec2SafeXY( const VECTOR2<T>& aVec )
  *
  * @return - False if any part of the line lies within the rectangle.
  */
-bool ClipLine( const BOX2I *aClipBox, int &x1, int &y1, int &x2, int &y2 );
+bool ClipLine( const BOX2I* aClipBox, int& x1, int& y1, int& x2, int& y2 );
 
 
 namespace KIGEOM

@@ -68,12 +68,10 @@ public:
 
     /// Non-job entry points (reached via the kiface KIFACE_MERGE_DOCUMENT /
     /// KIFACE_OPEN_DIFF_DIALOG function exports, not the JOB system).
-    int RunMerge( KICAD_DIFF::DOC_KIND aKind, const wxString& aAncestor, const wxString& aOurs,
-                  const wxString& aTheirs, const wxString& aOutput, bool aInteractive,
-                  bool aSingleFile, REPORTER* aReporter );
+    int RunMerge( KICAD_DIFF::DOC_KIND aKind, const wxString& aAncestor, const wxString& aOurs, const wxString& aTheirs,
+                  const wxString& aOutput, bool aInteractive, bool aSingleFile, REPORTER* aReporter );
     int OpenDiffDialog( KICAD_DIFF::DOC_KIND aKind, const wxString& aFileA, const wxString& aFileB,
-                        const wxString& aLabelA, const wxString& aLabelB, wxWindow* aParent,
-                        REPORTER* aReporter );
+                        const wxString& aLabelA, const wxString& aLabelB, wxWindow* aParent, REPORTER* aReporter );
 
     /// Diff two schematics for a window outside the kiface, drawing the first on aBefore and
     /// the second on aAfter. The result keeps both loaded while the canvases show them.
@@ -90,13 +88,12 @@ private:
      */
     int linkImportedFootprints( JOB_SCH_IMPORT& aJob );
 
-    int runSchMerge( const wxString& aAncestor, const wxString& aOurs, const wxString& aTheirs,
-                     const wxString& aOutput, bool aInteractive );
+    int runSchMerge( const wxString& aAncestor, const wxString& aOurs, const wxString& aTheirs, const wxString& aOutput,
+                     bool aInteractive );
     int runSymLibMerge( const wxString& aAncestor, const wxString& aOurs, const wxString& aTheirs,
                         const wxString& aOutput, bool aInteractive );
 
 public:
-
     /**
      * Clear the cached CLI schematic so the next job reloads from the current project.
      * Called when the API server switches documents.
@@ -115,15 +112,13 @@ public:
      * @param aSch The schematic to further copy settings from to be put into aRenderSettings.
      * @param aDrawingSheetOverride
      */
-    void InitRenderSettings( SCH_RENDER_SETTINGS* aRenderSettings, const wxString& aTheme,
-                             SCHEMATIC* aSch,
+    void InitRenderSettings( SCH_RENDER_SETTINGS* aRenderSettings, const wxString& aTheme, SCHEMATIC* aSch,
                              const wxString& aDrawingSheetOverride = wxEmptyString );
 
 private:
     SCHEMATIC* getSchematic( const wxString& aPath, bool aRequireRoot = true );
 
-    int doSymExportSvg( JOB_SYM_EXPORT_SVG* aSvgJob, SCH_RENDER_SETTINGS* aRenderSettings,
-                        LIB_SYMBOL* symbol );
+    int doSymExportSvg( JOB_SYM_EXPORT_SVG* aSvgJob, SCH_RENDER_SETTINGS* aRenderSettings, LIB_SYMBOL* symbol );
 
     DS_PROXY_VIEW_ITEM* getDrawingSheetProxyView( SCHEMATIC* aSch );
 

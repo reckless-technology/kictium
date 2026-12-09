@@ -370,15 +370,15 @@ LOAD_TASK SOURCE_LAYER::Load( ARCHIVE& aAr )
     {
         // A colour map with a plain int32 count, then the bias
         aAr.Skip( 8 * size_t( aAr.U32() ) + 4 );
-        Net = co_await       aAr.Object();
-        co_await             SkipFields( aAr, "b3 i b" );
+        Net = co_await aAr.Object();
+        co_await SkipFields( aAr, "b3 i b" );
         Terminals = co_await aAr.Object();
     }
     else
     {
         aAr.Skip( 40 ); // nine colours and the bias
         Net = co_await aAr.Object();
-        co_await       SkipRows( aAr, v, OLD_LAYER_TAIL );
+        co_await SkipRows( aAr, v, OLD_LAYER_TAIL );
 
         if( v > 0x3a99 )
             Terminals = co_await aAr.Object();
@@ -408,7 +408,7 @@ LOAD_TASK SOURCE_LAYER_SPAN::Load( ARCHIVE& aAr )
 {
     co_await SOURCE_LAYER::Load( aAr );
 
-    TopLayer = co_await    aAr.ObjectAs<SOURCE_LAYER>();
+    TopLayer = co_await aAr.ObjectAs<SOURCE_LAYER>();
     BottomLayer = co_await aAr.ObjectAs<SOURCE_LAYER>();
 }
 
@@ -443,7 +443,7 @@ LOAD_TASK SOURCE_NET_CLASS::Load( ARCHIVE& aAr )
     Type = aAr.I32();
     TrackStyle1 = co_await aAr.ObjectAs<SOURCE_TRACK_STYLE>();
     TrackStyle2 = co_await aAr.ObjectAs<SOURCE_TRACK_STYLE>();
-    ViaStyle = co_await    aAr.ObjectAs<SOURCE_PAD_STYLE>();
+    ViaStyle = co_await aAr.ObjectAs<SOURCE_PAD_STYLE>();
 
     const int v = ItemFormat( aAr );
 

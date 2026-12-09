@@ -38,7 +38,7 @@ extern const wxChar* const traceVrmlPlugin;
 // version of the VRML file being parsed
 enum class WRLVERSION
 {
-    VRML_INVALID = 0,   // not a valid VRML file
+    VRML_INVALID = 0, // not a valid VRML file
     VRML_V1,
     VRML_V2
 };
@@ -50,7 +50,7 @@ enum class WRLVERSION
 // a file.
 enum class WRL1NODES
 {
-    WRL1_BASE = 0,  // not really a VRML node but we need a top level virtual node
+    WRL1_BASE = 0, // not really a VRML node but we need a top level virtual node
     WRL1_BEGIN,
     WRL1_ASCIITEXT = WRL1_BEGIN,
     WRL1_CONE,
@@ -119,7 +119,7 @@ enum class WRL1_ORDER
 // a file.
 enum class WRL2NODES
 {
-    WRL2_BASE = 0,  // not really a VRML node but we need a top level virtual node
+    WRL2_BASE = 0, // not really a VRML node but we need a top level virtual node
     WRL2_BEGIN,
     WRL2_ANCHOR = WRL2NODES::WRL2_BEGIN,
     WRL2_APPEARANCE,
@@ -184,4 +184,4 @@ typedef glm::vec2 WRLVEC2F;
 typedef glm::vec3 WRLVEC3F;
 typedef glm::vec4 WRLROTATION;
 
-#endif  // WRLTYPES_H
+#endif // WRLTYPES_H

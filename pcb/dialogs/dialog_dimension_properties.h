@@ -49,8 +49,8 @@ protected:
     bool TransferDataFromWindow() override;
 
 private:
-    void onFontSelected( wxCommandEvent &aEvent ) override;
-    void onAlignButton( wxCommandEvent &aEvent ) override;
+    void onFontSelected( wxCommandEvent& aEvent ) override;
+    void onAlignButton( wxCommandEvent& aEvent ) override;
     void onAutoTextThickness( wxCommandEvent& aEvent ) override;
     void onTextSize( wxCommandEvent& aEvent );
 
@@ -85,30 +85,30 @@ private:
     void resolveDrivingConstraint( PCB_CONSTRAINT* aConstraint );
 
 private:
-    PCB_BASE_EDIT_FRAME*    m_frame;
+    PCB_BASE_EDIT_FRAME* m_frame;
 
-    PCB_DIMENSION_BASE*     m_dimension;
-    PCB_DIMENSION_BASE*     m_previewDimension;
+    PCB_DIMENSION_BASE* m_dimension;
+    PCB_DIMENSION_BASE* m_previewDimension;
 
-    PCB_LAYER_BOX_SELECTOR* m_cbLayerActual;       // The active layer box control
-    wxTextCtrl*             m_txtValueActual;      // The active value control
+    PCB_LAYER_BOX_SELECTOR* m_cbLayerActual;  // The active layer box control
+    wxTextCtrl*             m_txtValueActual; // The active value control
 
     // Units the value field is shown in captured on open not reformatted when units dropdown changes
-    EDA_UNITS               m_valueFieldUnits;
+    EDA_UNITS m_valueFieldUnits;
 
     // True when choice includes Driving entry with both endpoints bound indices shift when absent
-    bool                    m_valueModeHasDriving = false;
+    bool m_valueModeHasDriving = false;
 
-    UNIT_BINDER             m_textWidth;
-    UNIT_BINDER             m_textHeight;
-    UNIT_BINDER             m_textThickness;
-    UNIT_BINDER             m_textPosX;
-    UNIT_BINDER             m_textPosY;
-    UNIT_BINDER             m_orientation;         // rotation in degrees
-    UNIT_BINDER             m_lineThickness;
-    UNIT_BINDER             m_arrowLength;
-    UNIT_BINDER             m_extensionOffset;
-    UNIT_BINDER             m_extensionOvershoot;
+    UNIT_BINDER m_textWidth;
+    UNIT_BINDER m_textHeight;
+    UNIT_BINDER m_textThickness;
+    UNIT_BINDER m_textPosX;
+    UNIT_BINDER m_textPosY;
+    UNIT_BINDER m_orientation; // rotation in degrees
+    UNIT_BINDER m_lineThickness;
+    UNIT_BINDER m_arrowLength;
+    UNIT_BINDER m_extensionOffset;
+    UNIT_BINDER m_extensionOvershoot;
 };
 
 

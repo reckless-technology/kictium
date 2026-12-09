@@ -37,8 +37,7 @@ namespace
 {
 struct DRC_REGRESSION_TEST_FIXTURE
 {
-    DRC_REGRESSION_TEST_FIXTURE()
-    { }
+    DRC_REGRESSION_TEST_FIXTURE() {}
 
     SETTINGS_MANAGER       m_settingsManager;
     std::unique_ptr<BOARD> m_board;
@@ -83,17 +82,18 @@ BOOST_FIXTURE_TEST_CASE( DRCFalsePositiveRegressions, DRC_REGRESSION_TEST_FIXTUR
         BOARD_DESIGN_SETTINGS& bds = m_board->GetDesignSettings();
 
         // Disable DRC tests not useful or not handled in this testcase
-        bds.m_DRCSeverities[ DRCE_INVALID_OUTLINE ] = SEVERITY::RPT_SEVERITY_IGNORE;
-        bds.m_DRCSeverities[ DRCE_UNCONNECTED_ITEMS ] = SEVERITY::RPT_SEVERITY_IGNORE;
-        bds.m_DRCSeverities[ DRCE_COPPER_SLIVER ] = SEVERITY::RPT_SEVERITY_IGNORE;
-        bds.m_DRCSeverities[ DRCE_STARVED_THERMAL ] = SEVERITY::RPT_SEVERITY_IGNORE;
+        bds.m_DRCSeverities[DRCE_INVALID_OUTLINE] = SEVERITY::RPT_SEVERITY_IGNORE;
+        bds.m_DRCSeverities[DRCE_UNCONNECTED_ITEMS] = SEVERITY::RPT_SEVERITY_IGNORE;
+        bds.m_DRCSeverities[DRCE_COPPER_SLIVER] = SEVERITY::RPT_SEVERITY_IGNORE;
+        bds.m_DRCSeverities[DRCE_STARVED_THERMAL] = SEVERITY::RPT_SEVERITY_IGNORE;
         // These DRC tests are not useful and do not work because they need a footprint library
         // associated to the board
-        bds.m_DRCSeverities[ DRCE_LIB_FOOTPRINT_ISSUES ] = SEVERITY::RPT_SEVERITY_IGNORE;
-        bds.m_DRCSeverities[ DRCE_LIB_FOOTPRINT_MISMATCH ] = SEVERITY::RPT_SEVERITY_IGNORE;
+        bds.m_DRCSeverities[DRCE_LIB_FOOTPRINT_ISSUES] = SEVERITY::RPT_SEVERITY_IGNORE;
+        bds.m_DRCSeverities[DRCE_LIB_FOOTPRINT_MISMATCH] = SEVERITY::RPT_SEVERITY_IGNORE;
 
         bds.m_DRCEngine->SetViolationHandler(
-                [&]( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos [[maybe_unused]], int aLayer [[maybe_unused]],
+                [&]( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos [[maybe_unused]],
+                     int                                       aLayer [[maybe_unused]],
                      const std::function<void( PCB_MARKER* )>& aPathGenerator [[maybe_unused]] )
                 {
                     if( bds.GetSeverity( aItem->GetErrorCode() ) == SEVERITY::RPT_SEVERITY_ERROR )
@@ -104,14 +104,14 @@ BOOST_FIXTURE_TEST_CASE( DRCFalsePositiveRegressions, DRC_REGRESSION_TEST_FIXTUR
 
         if( violations.empty() )
         {
-            BOOST_CHECK_EQUAL( 1, 1 );  // quiet "did not check any assertions" warning
+            BOOST_CHECK_EQUAL( 1, 1 ); // quiet "did not check any assertions" warning
             BOOST_TEST_MESSAGE( wxString::Format( "DRC regression: %s, passed", relPath ) );
         }
         else
         {
             UNITS_PROVIDER unitsProvider( pcbIUScale, EDA_UNITS::INCH );
 
-            wxString report;
+            wxString               report;
             BOARD_RC_ITEM_RESOLVER resolver( *m_board );
 
             for( const DRC_ITEM& item : violations )
@@ -120,9 +120,7 @@ BOOST_FIXTURE_TEST_CASE( DRCFalsePositiveRegressions, DRC_REGRESSION_TEST_FIXTUR
             BOOST_ERROR( wxString::Format( "DRC regression: %s\n"
                                            "%d violations found (expected 0)\n"
                                            "%s",
-                                           relPath,
-                                           (int) violations.size(),
-                                           report ) );
+                                           relPath, (int) violations.size(), report ) );
         }
     }
 }
@@ -148,7 +146,7 @@ BOOST_FIXTURE_TEST_CASE( DRCFalseNegativeRegressions, DRC_REGRESSION_TEST_FIXTUR
         { "issue6879", 6, {} },
         { "issue6945", 2, {} },
         { "issue7241", 1, {} },
-        { "issue7267", 6, {} },                            // One track sits wholly inside a footprint slot
+        { "issue7267", 6, {} }, // One track sits wholly inside a footprint slot
         { "issue7325", 2, {} },
         { "issue8003", 2, {} },
         { "issue9081", 2, {} },
@@ -180,7 +178,7 @@ BOOST_FIXTURE_TEST_CASE( DRCFalseNegativeRegressions, DRC_REGRESSION_TEST_FIXTUR
         bds.m_DRCSeverities[DRCE_LIB_FOOTPRINT_MISMATCH] = SEVERITY::RPT_SEVERITY_IGNORE;
         bds.m_DRCSeverities[DRCE_TRACK_NOT_CENTERED_ON_VIA] = SEVERITY::RPT_SEVERITY_IGNORE;
 
-        for(const auto [test, severity] : customSeverities)
+        for( const auto [test, severity] : customSeverities )
             bds.m_DRCSeverities[test] = severity;
 
         bds.m_DRCEngine->SetViolationHandler(
@@ -207,7 +205,7 @@ BOOST_FIXTURE_TEST_CASE( DRCFalseNegativeRegressions, DRC_REGRESSION_TEST_FIXTUR
         {
             UNITS_PROVIDER unitsProvider( pcbIUScale, EDA_UNITS::INCH );
 
-            wxString report;
+            wxString               report;
             BOARD_RC_ITEM_RESOLVER resolver( *m_board );
 
             for( const DRC_ITEM& item : violations )
@@ -216,10 +214,7 @@ BOOST_FIXTURE_TEST_CASE( DRCFalseNegativeRegressions, DRC_REGRESSION_TEST_FIXTUR
             BOOST_ERROR( wxString::Format( "DRC regression: %s\n"
                                            "%d violations found (expected %d)\n"
                                            "%s",
-                                           testName,
-                                           (int) violations.size(),
-                                           expectedErrors,
-                                           report ) );
+                                           testName, (int) violations.size(), expectedErrors, report ) );
         }
     }
 }
@@ -230,10 +225,9 @@ BOOST_FIXTURE_TEST_CASE( DRCZoneFalsePositiveRegressions, DRC_REGRESSION_TEST_FI
     // These documents at one time flagged DRC errors that they shouldn't have.
     // These tests require zone filling to properly test the DRC checks.
 
-    std::vector<wxString> tests =
-    {
-        "issue19090/issue19090",  // Copper graphic shapes count as thermal spoke connections
-        "issue23467/issue23467",  // Zones must respect clearance from NPTH pads with no copper layers
+    std::vector<wxString> tests = {
+        "issue19090/issue19090", // Copper graphic shapes count as thermal spoke connections
+        "issue23467/issue23467", // Zones must respect clearance from NPTH pads with no copper layers
     };
 
     for( const wxString& relPath : tests )
@@ -245,17 +239,18 @@ BOOST_FIXTURE_TEST_CASE( DRCZoneFalsePositiveRegressions, DRC_REGRESSION_TEST_FI
         BOARD_DESIGN_SETTINGS& bds = m_board->GetDesignSettings();
 
         // Disable DRC tests not useful or not handled in this testcase
-        bds.m_DRCSeverities[ DRCE_INVALID_OUTLINE ] = SEVERITY::RPT_SEVERITY_IGNORE;
-        bds.m_DRCSeverities[ DRCE_UNCONNECTED_ITEMS ] = SEVERITY::RPT_SEVERITY_IGNORE;
-        bds.m_DRCSeverities[ DRCE_COPPER_SLIVER ] = SEVERITY::RPT_SEVERITY_IGNORE;
-        bds.m_DRCSeverities[ DRCE_LIB_FOOTPRINT_ISSUES ] = SEVERITY::RPT_SEVERITY_IGNORE;
-        bds.m_DRCSeverities[ DRCE_LIB_FOOTPRINT_MISMATCH ] = SEVERITY::RPT_SEVERITY_IGNORE;
+        bds.m_DRCSeverities[DRCE_INVALID_OUTLINE] = SEVERITY::RPT_SEVERITY_IGNORE;
+        bds.m_DRCSeverities[DRCE_UNCONNECTED_ITEMS] = SEVERITY::RPT_SEVERITY_IGNORE;
+        bds.m_DRCSeverities[DRCE_COPPER_SLIVER] = SEVERITY::RPT_SEVERITY_IGNORE;
+        bds.m_DRCSeverities[DRCE_LIB_FOOTPRINT_ISSUES] = SEVERITY::RPT_SEVERITY_IGNORE;
+        bds.m_DRCSeverities[DRCE_LIB_FOOTPRINT_MISMATCH] = SEVERITY::RPT_SEVERITY_IGNORE;
 
         // Ensure starved thermal is enabled for this test
-        bds.m_DRCSeverities[ DRCE_STARVED_THERMAL ] = SEVERITY::RPT_SEVERITY_ERROR;
+        bds.m_DRCSeverities[DRCE_STARVED_THERMAL] = SEVERITY::RPT_SEVERITY_ERROR;
 
         bds.m_DRCEngine->SetViolationHandler(
-                [&]( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos [[maybe_unused]], int aLayer [[maybe_unused]],
+                [&]( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos [[maybe_unused]],
+                     int                                       aLayer [[maybe_unused]],
                      const std::function<void( PCB_MARKER* )>& aPathGenerator [[maybe_unused]] )
                 {
                     if( bds.GetSeverity( aItem->GetErrorCode() ) == SEVERITY::RPT_SEVERITY_ERROR )
@@ -266,14 +261,14 @@ BOOST_FIXTURE_TEST_CASE( DRCZoneFalsePositiveRegressions, DRC_REGRESSION_TEST_FI
 
         if( violations.empty() )
         {
-            BOOST_CHECK_EQUAL( 1, 1 );  // quiet "did not check any assertions" warning
+            BOOST_CHECK_EQUAL( 1, 1 ); // quiet "did not check any assertions" warning
             BOOST_TEST_MESSAGE( wxString::Format( "DRC zone regression: %s, passed", relPath ) );
         }
         else
         {
             UNITS_PROVIDER unitsProvider( pcbIUScale, EDA_UNITS::INCH );
 
-            wxString report;
+            wxString               report;
             BOARD_RC_ITEM_RESOLVER resolver( *m_board );
 
             for( const DRC_ITEM& item : violations )
@@ -282,9 +277,7 @@ BOOST_FIXTURE_TEST_CASE( DRCZoneFalsePositiveRegressions, DRC_REGRESSION_TEST_FI
             BOOST_ERROR( wxString::Format( "DRC zone regression: %s\n"
                                            "%d violations found (expected 0)\n"
                                            "%s",
-                                           relPath,
-                                           (int) violations.size(),
-                                           report ) );
+                                           relPath, (int) violations.size(), report ) );
         }
     }
 }
@@ -307,11 +300,11 @@ BOOST_FIXTURE_TEST_CASE( DRCTeardropOverCopperField, DRC_REGRESSION_TEST_FIXTURE
 
     // The bare test board has unconnected fills by design; suppress checks unrelated to the
     // short under test.
-    bds.m_DRCSeverities[ DRCE_UNCONNECTED_ITEMS ] = SEVERITY::RPT_SEVERITY_IGNORE;
-    bds.m_DRCSeverities[ DRCE_ISOLATED_COPPER ] = SEVERITY::RPT_SEVERITY_IGNORE;
-    bds.m_DRCSeverities[ DRCE_COPPER_SLIVER ] = SEVERITY::RPT_SEVERITY_IGNORE;
-    bds.m_DRCSeverities[ DRCE_LIB_FOOTPRINT_ISSUES ] = SEVERITY::RPT_SEVERITY_IGNORE;
-    bds.m_DRCSeverities[ DRCE_LIB_FOOTPRINT_MISMATCH ] = SEVERITY::RPT_SEVERITY_IGNORE;
+    bds.m_DRCSeverities[DRCE_UNCONNECTED_ITEMS] = SEVERITY::RPT_SEVERITY_IGNORE;
+    bds.m_DRCSeverities[DRCE_ISOLATED_COPPER] = SEVERITY::RPT_SEVERITY_IGNORE;
+    bds.m_DRCSeverities[DRCE_COPPER_SLIVER] = SEVERITY::RPT_SEVERITY_IGNORE;
+    bds.m_DRCSeverities[DRCE_LIB_FOOTPRINT_ISSUES] = SEVERITY::RPT_SEVERITY_IGNORE;
+    bds.m_DRCSeverities[DRCE_LIB_FOOTPRINT_MISMATCH] = SEVERITY::RPT_SEVERITY_IGNORE;
 
     bds.m_DRCEngine->SetViolationHandler(
             [&]( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I&, int,
@@ -324,19 +317,18 @@ BOOST_FIXTURE_TEST_CASE( DRCTeardropOverCopperField, DRC_REGRESSION_TEST_FIXTURE
 
     BOARD_RC_ITEM_RESOLVER resolver( *m_board );
 
-    auto involvesCopperField =
-            [&]( const DRC_ITEM& aItem )
-            {
-                for( const KIID& id : { aItem.GetMainItemID(), aItem.GetAuxItemID() } )
-                {
-                    const EDA_ITEM* resolved = resolver.ResolveItemById( id );
+    auto involvesCopperField = [&]( const DRC_ITEM& aItem )
+    {
+        for( const KIID& id : { aItem.GetMainItemID(), aItem.GetAuxItemID() } )
+        {
+            const EDA_ITEM* resolved = resolver.ResolveItemById( id );
 
-                    if( resolved && resolved->Type() == PCB_FIELD_T )
-                        return true;
-                }
+            if( resolved && resolved->Type() == PCB_FIELD_T )
+                return true;
+        }
 
-                return false;
-            };
+        return false;
+    };
 
     int fieldShorts = 0;
 
@@ -355,10 +347,9 @@ BOOST_FIXTURE_TEST_CASE( DRCTeardropOverCopperField, DRC_REGRESSION_TEST_FIXTURE
     }
 
     // Exactly one short: the visible field bridges the two nets; the hidden field does not.
-    BOOST_CHECK_MESSAGE( fieldShorts == 1,
-                         "Expected exactly one shorting-items violation involving a visible "
-                         "knockout copper reference field; found "
-                                 << fieldShorts );
+    BOOST_CHECK_MESSAGE( fieldShorts == 1, "Expected exactly one shorting-items violation involving a visible "
+                                           "knockout copper reference field; found "
+                                                   << fieldShorts );
 }
 
 
@@ -374,9 +365,9 @@ BOOST_FIXTURE_TEST_CASE( DRCHoleToHoleReportsRuleValue, DRC_REGRESSION_TEST_FIXT
     std::vector<DRC_ITEM>  violations;
     BOARD_DESIGN_SETTINGS& bds = m_board->GetDesignSettings();
 
-    bds.m_DRCSeverities[ DRCE_UNCONNECTED_ITEMS ] = SEVERITY::RPT_SEVERITY_IGNORE;
-    bds.m_DRCSeverities[ DRCE_LIB_FOOTPRINT_ISSUES ] = SEVERITY::RPT_SEVERITY_IGNORE;
-    bds.m_DRCSeverities[ DRCE_LIB_FOOTPRINT_MISMATCH ] = SEVERITY::RPT_SEVERITY_IGNORE;
+    bds.m_DRCSeverities[DRCE_UNCONNECTED_ITEMS] = SEVERITY::RPT_SEVERITY_IGNORE;
+    bds.m_DRCSeverities[DRCE_LIB_FOOTPRINT_ISSUES] = SEVERITY::RPT_SEVERITY_IGNORE;
+    bds.m_DRCSeverities[DRCE_LIB_FOOTPRINT_MISMATCH] = SEVERITY::RPT_SEVERITY_IGNORE;
 
     bds.m_DRCEngine->SetViolationHandler(
             [&]( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I&, int,
@@ -392,8 +383,7 @@ BOOST_FIXTURE_TEST_CASE( DRCHoleToHoleReportsRuleValue, DRC_REGRESSION_TEST_FIXT
 
     UNITS_PROVIDER unitsProvider( pcbIUScale, EDA_UNITS::MM );
     wxString       ruleValue = unitsProvider.MessageTextFromValue( bds.m_HoleToHoleMin );
-    wxString       relaxedValue = unitsProvider.MessageTextFromValue( bds.m_HoleToHoleMin
-                                                                     - bds.GetDRCEpsilon() );
+    wxString       relaxedValue = unitsProvider.MessageTextFromValue( bds.m_HoleToHoleMin - bds.GetDRCEpsilon() );
 
     BOOST_REQUIRE( ruleValue != relaxedValue );
 
@@ -403,11 +393,9 @@ BOOST_FIXTURE_TEST_CASE( DRCHoleToHoleReportsRuleValue, DRC_REGRESSION_TEST_FIXT
         wxString msg = item.GetErrorMessage( false );
 
         BOOST_CHECK_MESSAGE( msg.Contains( ruleValue ),
-                             wxString::Format( "Expected the configured minimum '%s' but got: %s",
-                                               ruleValue, msg ) );
+                             wxString::Format( "Expected the configured minimum '%s' but got: %s", ruleValue, msg ) );
 
         BOOST_CHECK_MESSAGE( !msg.Contains( relaxedValue ),
-                             wxString::Format( "Reported the epsilon-relaxed minimum '%s': %s",
-                                               relaxedValue, msg ) );
+                             wxString::Format( "Reported the epsilon-relaxed minimum '%s': %s", relaxedValue, msg ) );
     }
 }

@@ -29,10 +29,10 @@
 enum class RHI_DISPLAY_TYPE
 {
     UNKNOWN = 0,
-    X11     = 1,
+    X11 = 1,
     WAYLAND = 2,
     WINDOWS = 3,
-    COCOA   = 4
+    COCOA = 4
 };
 
 /**
@@ -43,9 +43,9 @@ enum class RHI_DISPLAY_TYPE
  */
 struct RHI_NATIVE_WINDOW_HANDLE
 {
-    void*            nativeHandle  = nullptr;
+    void*            nativeHandle = nullptr;
     void*            nativeDisplay = nullptr;
-    RHI_DISPLAY_TYPE displayType   = RHI_DISPLAY_TYPE::UNKNOWN;
+    RHI_DISPLAY_TYPE displayType = RHI_DISPLAY_TYPE::UNKNOWN;
 
     /**
      * A handle is usable only once the window is realized. X11 and Wayland also need the display
@@ -77,8 +77,8 @@ struct RHI_SURFACE_DESC
  */
 struct RHI_SWAPCHAIN_DESC
 {
-    RHI_SurfaceHandle  surface;
-    uint32_t           width       = 0;
-    uint32_t           height      = 0;
-    float              dpiScale    = 1.0f;
+    RHI_SurfaceHandle surface;
+    uint32_t          width = 0;
+    uint32_t          height = 0;
+    float             dpiScale = 1.0f;
 };

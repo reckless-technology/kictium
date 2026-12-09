@@ -33,9 +33,13 @@
 
 namespace KI_TEST
 {
-WX_ASSERT_ERROR::WX_ASSERT_ERROR( const wxString& aFile, int aLine, const wxString& aFunc,
-        const wxString& aCond, const wxString& aMsg )
-        : m_file( aFile ), m_line( aLine ), m_func( aFunc ), m_cond( aCond ), m_msg( aMsg )
+WX_ASSERT_ERROR::WX_ASSERT_ERROR( const wxString& aFile, int aLine, const wxString& aFunc, const wxString& aCond,
+                                  const wxString& aMsg ) :
+        m_file( aFile ),
+        m_line( aLine ),
+        m_func( aFunc ),
+        m_cond( aCond ),
+        m_msg( aMsg )
 {
     std::ostringstream ss;
 
@@ -56,8 +60,8 @@ const char* WX_ASSERT_ERROR::what() const noexcept
 }
 
 
-void ReportAssertOffMainThread( const wxString& aFile, int aLine, const wxString& aFunc,
-                                const wxString& aCond, const wxString& aMsg )
+void ReportAssertOffMainThread( const wxString& aFile, int aLine, const wxString& aFunc, const wxString& aCond,
+                                const wxString& aMsg )
 {
     WX_ASSERT_ERROR error( aFile, aLine, aFunc, aCond, aMsg );
 

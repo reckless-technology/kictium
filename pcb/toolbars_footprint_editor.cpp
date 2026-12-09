@@ -252,18 +252,17 @@ void FOOTPRINT_EDIT_FRAME::configureToolbars()
     // IPC/Scripting plugin control
     // TODO (ISM): Clean this up to make IPC actions just normal tool actions to get rid of this
     // entire control
-    auto pluginControlFactory =
-            [this]( ACTION_TOOLBAR* aToolbar )
-            {
-                bool haveApiPlugins = Pgm().GetCommonSettings()->m_Api.enable_server
-                                        && !Pgm().GetPluginManager().GetActionsForScope( PluginActionScope() ).empty();
+    auto pluginControlFactory = [this]( ACTION_TOOLBAR* aToolbar )
+    {
+        bool haveApiPlugins = Pgm().GetCommonSettings()->m_Api.enable_server
+                              && !Pgm().GetPluginManager().GetActionsForScope( PluginActionScope() ).empty();
 
-                if( haveApiPlugins )
-                {
-                    aToolbar->AddScaledSeparator( aToolbar->GetParent() );
-                    AddApiPluginTools( aToolbar );
-                }
-            };
+        if( haveApiPlugins )
+        {
+            aToolbar->AddScaledSeparator( aToolbar->GetParent() );
+            AddApiPluginTools( aToolbar );
+        }
+    };
 
     RegisterCustomToolbarControlFactory( ACTION_TOOLBAR_CONTROLS::ipcScripting, pluginControlFactory );
 }

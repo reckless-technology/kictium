@@ -33,8 +33,7 @@
 BOOST_AUTO_TEST_SUITE( LineEnding )
 
 
-static std::string formatLineEnding( LINE_ENDING_STYLE aStyle, int aLength = 0,
-                                     int aWidth = 0 )
+static std::string formatLineEnding( LINE_ENDING_STYLE aStyle, int aLength = 0, int aWidth = 0 )
 {
     LINE_ENDING ending( aStyle, aLength, aWidth );
 
@@ -68,8 +67,7 @@ static void checkEffectiveSize( int aLength, int aWidth, const VECTOR2I& aExpect
 }
 
 
-static void checkShortenDepth( LINE_ENDING_STYLE aStyle, int aLength, int aWidth,
-                               int aStrokeWidth, int aExpected )
+static void checkShortenDepth( LINE_ENDING_STYLE aStyle, int aLength, int aWidth, int aStrokeWidth, int aExpected )
 {
     const int lineWidth = 100;
 
@@ -79,8 +77,8 @@ static void checkShortenDepth( LINE_ENDING_STYLE aStyle, int aLength, int aWidth
 }
 
 
-static void checkCurveOrientationDepth( LINE_ENDING_STYLE aStyle, int aLength, int aWidth,
-                                        int aStrokeWidth, int aExpected )
+static void checkCurveOrientationDepth( LINE_ENDING_STYLE aStyle, int aLength, int aWidth, int aStrokeWidth,
+                                        int aExpected )
 {
     const int lineWidth = 100;
 
@@ -111,15 +109,13 @@ BOOST_AUTO_TEST_CASE( FormatDoesNotWriteFill )
 
 BOOST_AUTO_TEST_CASE( FormatPreservesExplicitEqualLengthWidth )
 {
-    const std::string explicitSquare = formatLineEnding( LINE_ENDING_STYLE::SQUARE,
-                                                         pcbIUScale.mmToIU( 2.0 ),
-                                                         pcbIUScale.mmToIU( 2.0 ) );
+    const std::string explicitSquare =
+            formatLineEnding( LINE_ENDING_STYLE::SQUARE, pcbIUScale.mmToIU( 2.0 ), pcbIUScale.mmToIU( 2.0 ) );
 
     BOOST_CHECK_NE( explicitSquare.find( "(length " ), std::string::npos );
     BOOST_CHECK_NE( explicitSquare.find( "(width " ), std::string::npos );
 
-    const std::string autoWidthArrow = formatLineEnding( LINE_ENDING_STYLE::ARROW,
-                                                         pcbIUScale.mmToIU( 2.0 ), 0 );
+    const std::string autoWidthArrow = formatLineEnding( LINE_ENDING_STYLE::ARROW, pcbIUScale.mmToIU( 2.0 ), 0 );
 
     BOOST_CHECK_NE( autoWidthArrow.find( "(length " ), std::string::npos );
     BOOST_CHECK_EQUAL( autoWidthArrow.find( "(width " ), std::string::npos );
@@ -137,8 +133,8 @@ BOOST_AUTO_TEST_CASE( GetEffectiveSizeUsesConfiguredAndAutoAxes )
 
 BOOST_AUTO_TEST_CASE( GetShapesProducesStyleGeometry )
 {
-    const VECTOR2I  endpoint( 1000, 2000 );
-    const EDA_ANGLE tangent( 0.0, DEGREES_T );
+    const VECTOR2I        endpoint( 1000, 2000 );
+    const EDA_ANGLE       tangent( 0.0, DEGREES_T );
     std::vector<VECTOR2I> polygon;
 
     LINE_ENDING none( LINE_ENDING_STYLE::NONE, 300, 200 );

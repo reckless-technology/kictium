@@ -86,54 +86,51 @@ int PL_DRAWING_TOOLS::PlaceItem( const TOOL_EVENT& aEvent )
 
     m_toolMgr->RunAction( ACTIONS::selectionClear );
 
-    TOOL_EVENT         originalEvent = aEvent;          // This can change out from under us when the event loop runs
+    TOOL_EVENT         originalEvent = aEvent; // This can change out from under us when the event loop runs
     SCOPED_TOOL_PUSHER raii( m_frame, originalEvent );
 
-    auto setCursor =
-            [&]()
-            {
-                if( item )
-                    m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::PLACE );
-                else if( isText )
-                {
-                    m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::TEXT );
-                }
-                else if( aEvent.IsAction( &PL_ACTIONS::placeImage ) )
-                {
-                    m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::ARROW );
-                }
-                else
-                {
-                    m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::PENCIL );
-                }
-            };
+    auto setCursor = [&]()
+    {
+        if( item )
+            m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::PLACE );
+        else if( isText )
+        {
+            m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::TEXT );
+        }
+        else if( aEvent.IsAction( &PL_ACTIONS::placeImage ) )
+        {
+            m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::ARROW );
+        }
+        else
+        {
+            m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::PENCIL );
+        }
+    };
 
-    auto cleanup =
-            [&]()
-            {
-                getView()->Remove( item->GetDrawItems()[0] );
-                item = nullptr;
-                m_pendingItem.reset();
-            };
+    auto cleanup = [&]()
+    {
+        getView()->Remove( item->GetDrawItems()[0] );
+        item = nullptr;
+        m_pendingItem.reset();
+    };
 
-    auto createPending =
-            [&]() -> bool
-            {
-                m_pendingItem.reset( m_frame->CreateDrawingSheetItem( type ) );
-                item = m_pendingItem.get();
+    auto createPending = [&]() -> bool
+    {
+        m_pendingItem.reset( m_frame->CreateDrawingSheetItem( type ) );
+        item = m_pendingItem.get();
 
-                if( !item )
-                    return false;
+        if( !item )
+            return false;
 
-                item->MoveToIU( getViewControls()->GetCursorPosition() );
+        item->MoveToIU( getViewControls()->GetCursorPosition() );
 
-                DS_DRAW_ITEM_BASE* drawItem = item->GetDrawItems()[0];
-                drawItem->SetFlags( IS_NEW | IS_MOVING );
-                getView()->Update( drawItem );
+        DS_DRAW_ITEM_BASE* drawItem = item->GetDrawItems()[0];
+        drawItem->SetFlags( IS_NEW | IS_MOVING );
+        getView()->Update( drawItem );
 
-                setCursor();
-                return true;
-            };
+        setCursor();
+        return true;
+    };
 
     Activate();
     // Must be done after Activate() so that it gets set into the correct context
@@ -267,14 +264,13 @@ int PL_DRAWING_TOOLS::DrawShape( const TOOL_EVENT& aEvent )
 
     m_toolMgr->RunAction( ACTIONS::selectionClear );
 
-    TOOL_EVENT         originalEvent = aEvent;          // This can change out from under us when the event loop runs
+    TOOL_EVENT         originalEvent = aEvent; // This can change out from under us when the event loop runs
     SCOPED_TOOL_PUSHER raii( m_frame, originalEvent );
 
-    auto setCursor =
-            [&]()
-            {
-                m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::PENCIL );
-            };
+    auto setCursor = [&]()
+    {
+        m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::PENCIL );
+    };
 
     Activate();
     // Must be done after Activate() so that it gets set into the correct context
@@ -292,7 +288,7 @@ int PL_DRAWING_TOOLS::DrawShape( const TOOL_EVENT& aEvent )
 
         VECTOR2I cursorPos = getViewControls()->GetCursorPosition( !evt->DisableGridSnapping() );
 
-        if( evt->IsCancelInteractive() || ( item && evt->IsAction( &ACTIONS::undo ) )  )
+        if( evt->IsCancelInteractive() || ( item && evt->IsAction( &ACTIONS::undo ) ) )
         {
             m_toolMgr->RunAction( ACTIONS::selectionClear );
 
@@ -343,7 +339,7 @@ int PL_DRAWING_TOOLS::DrawShape( const TOOL_EVENT& aEvent )
                 // panel from updating the item before it has been placed)
                 m_selectionTool->AddItemToSel( item, true );
             }
-            else    // finish drawing
+            else // finish drawing
             {
                 // Now we re-select and inform other tools, so that the Properties panel
                 // is updated.
@@ -454,9 +450,9 @@ int PL_DRAWING_TOOLS::PlaceImportedGraphics( const TOOL_EVENT& aEvent )
 
 void PL_DRAWING_TOOLS::setTransitions()
 {
-    Go( &PL_DRAWING_TOOLS::DrawShape,           PL_ACTIONS::drawLine.MakeEvent() );
-    Go( &PL_DRAWING_TOOLS::DrawShape,           PL_ACTIONS::drawRectangle.MakeEvent() );
-    Go( &PL_DRAWING_TOOLS::PlaceItem,           PL_ACTIONS::placeText.MakeEvent() );
-    Go( &PL_DRAWING_TOOLS::PlaceItem,           PL_ACTIONS::placeImage.MakeEvent() );
+    Go( &PL_DRAWING_TOOLS::DrawShape, PL_ACTIONS::drawLine.MakeEvent() );
+    Go( &PL_DRAWING_TOOLS::DrawShape, PL_ACTIONS::drawRectangle.MakeEvent() );
+    Go( &PL_DRAWING_TOOLS::PlaceItem, PL_ACTIONS::placeText.MakeEvent() );
+    Go( &PL_DRAWING_TOOLS::PlaceItem, PL_ACTIONS::placeImage.MakeEvent() );
     Go( &PL_DRAWING_TOOLS::PlaceImportedGraphics, PL_ACTIONS::placeImportedGraphics.MakeEvent() );
 }

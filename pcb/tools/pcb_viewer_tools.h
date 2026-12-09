@@ -40,7 +40,8 @@ public:
             TOOL_INTERACTIVE( "pcb.PCBViewerTools" ),
             m_footprintFrame( false ),
             m_isDefaultTool( false )
-    {}
+    {
+    }
 
     ~PCB_VIEWER_TOOLS() override {}
 
@@ -76,55 +77,28 @@ public:
      *
      * @param aIsFrame decides if the mode should be enabled.
      */
-    void SetFootprintFrame( bool aIsFrame )
-    {
-        m_footprintFrame = aIsFrame;
-    }
+    void SetFootprintFrame( bool aIsFrame ) { m_footprintFrame = aIsFrame; }
 
-    void SetIsDefaultTool( bool aIsDefaultTool )
-    {
-        m_isDefaultTool = aIsDefaultTool;
-    }
+    void SetIsDefaultTool( bool aIsDefaultTool ) { m_isDefaultTool = aIsDefaultTool; }
 
-    bool IsFootprintFrame() const
-    {
-        return m_footprintFrame;
-    }
+    bool IsFootprintFrame() const { return m_footprintFrame; }
 
 protected:
-    PCB_BASE_FRAME* frame() const
-    {
-        return getEditFrame<PCB_BASE_FRAME>();
-    }
+    PCB_BASE_FRAME* frame() const { return getEditFrame<PCB_BASE_FRAME>(); }
 
-    KIGFX::PCB_VIEW* view() const
-    {
-        return static_cast<KIGFX::PCB_VIEW*>( getView() );
-    }
+    KIGFX::PCB_VIEW* view() const { return static_cast<KIGFX::PCB_VIEW*>( getView() ); }
 
-    PCBNEW_SETTINGS::DISPLAY_OPTIONS& displayOptions() const
-    {
-        return frame()->GetPcbNewSettings()->m_Display;
-    }
+    PCBNEW_SETTINGS::DISPLAY_OPTIONS& displayOptions() const { return frame()->GetPcbNewSettings()->m_Display; }
 
-    PCB_DRAW_PANEL_GAL* canvas() const
-    {
-        return static_cast<PCB_DRAW_PANEL_GAL*>( frame()->GetCanvas() );
-    }
+    PCB_DRAW_PANEL_GAL* canvas() const { return static_cast<PCB_DRAW_PANEL_GAL*>( frame()->GetCanvas() ); }
 
-    BOARD* board() const
-    {
-        return getModel<BOARD>();
-    }
+    BOARD* board() const { return getModel<BOARD>(); }
 
-    FOOTPRINT* footprint() const
-    {
-        return board()->GetFirstFootprint();
-    }
+    FOOTPRINT* footprint() const { return board()->GetFirstFootprint(); }
 
 protected:
-    bool m_footprintFrame;  ///< Is this tool associated with a footprint frame
-    bool m_isDefaultTool;   ///< Indicates no selection tool is present in the current toolset
+    bool m_footprintFrame; ///< Is this tool associated with a footprint frame
+    bool m_isDefaultTool;  ///< Indicates no selection tool is present in the current toolset
 };
 
 #endif

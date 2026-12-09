@@ -29,6 +29,6 @@ public:
     PG_CELL_RENDERER();
     virtual ~PG_CELL_RENDERER() = default;
 
-    bool Render( wxDC &aDC, const wxRect &aRect, const wxPropertyGrid *aGrid,
-                 wxPGProperty *aProperty, int aColumn, int aItem, int aFlags ) const override;
+    bool Render( wxDC& aDC, const wxRect& aRect, const wxPropertyGrid* aGrid, wxPGProperty* aProperty, int aColumn,
+                 int aItem, int aFlags ) const override;
 };

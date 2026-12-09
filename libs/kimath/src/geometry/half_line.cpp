@@ -94,8 +94,7 @@ OPT_VECTOR2I HALF_LINE::Intersect( const HALF_LINE& aOther ) const
     // Check that the intersection is on the right side of both
     // rays' start points (i.e. equal quadrants)
     if( !VectorsInSameQuadrant( m_seg.B - m_seg.A, *intersection - m_seg.A )
-        || !VectorsInSameQuadrant( aOther.m_seg.B - aOther.m_seg.A,
-                                   *intersection - aOther.m_seg.A ) )
+        || !VectorsInSameQuadrant( aOther.m_seg.B - aOther.m_seg.A, *intersection - aOther.m_seg.A ) )
     {
         return std::nullopt;
     }

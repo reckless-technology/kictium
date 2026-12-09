@@ -53,7 +53,7 @@
 #include <pcb_track.h>
 #include <reporter.h>
 #include <widgets/wx_infobar.h>
-#include <core/profile.h>        // To use GetRunningMicroSecs or another profiling utility
+#include <core/profile.h> // To use GetRunningMicroSecs or another profiling utility
 #include <bitmaps.h>
 #include <kiway_holder.h>
 #include <kiway.h>
@@ -87,64 +87,61 @@ wxDEFINE_EVENT( wxEVT_REFRESH_CUSTOM_COMMAND, wxCommandEvent );
 
 
 BEGIN_EVENT_TABLE( EDA_3D_CANVAS, HIDPI_GL_3D_CANVAS )
-    EVT_PAINT( EDA_3D_CANVAS::OnPaint )
+EVT_PAINT( EDA_3D_CANVAS::OnPaint )
 
-    // mouse events
-    EVT_LEFT_DOWN( EDA_3D_CANVAS::OnLeftDown )
-    EVT_LEFT_UP( EDA_3D_CANVAS::OnLeftUp )
-    EVT_MIDDLE_UP( EDA_3D_CANVAS::OnMiddleUp )
-    EVT_MIDDLE_DOWN( EDA_3D_CANVAS::OnMiddleDown)
-    EVT_RIGHT_DOWN( EDA_3D_CANVAS::OnRightDown )
-    EVT_RIGHT_UP( EDA_3D_CANVAS::OnRightUp )
-    EVT_MOUSEWHEEL( EDA_3D_CANVAS::OnMouseWheel )
-    EVT_MOTION( EDA_3D_CANVAS::OnMouseMove )
-    EVT_LEAVE_WINDOW( EDA_3D_CANVAS::OnMouseLeave )
-    EVT_MAGNIFY( EDA_3D_CANVAS::OnMagnify )
+// mouse events
+EVT_LEFT_DOWN( EDA_3D_CANVAS::OnLeftDown )
+EVT_LEFT_UP( EDA_3D_CANVAS::OnLeftUp )
+EVT_MIDDLE_UP( EDA_3D_CANVAS::OnMiddleUp )
+EVT_MIDDLE_DOWN( EDA_3D_CANVAS::OnMiddleDown )
+EVT_RIGHT_DOWN( EDA_3D_CANVAS::OnRightDown )
+EVT_RIGHT_UP( EDA_3D_CANVAS::OnRightUp )
+EVT_MOUSEWHEEL( EDA_3D_CANVAS::OnMouseWheel )
+EVT_MOTION( EDA_3D_CANVAS::OnMouseMove )
+EVT_LEAVE_WINDOW( EDA_3D_CANVAS::OnMouseLeave )
+EVT_MAGNIFY( EDA_3D_CANVAS::OnMagnify )
 
-    // touch gesture events
-    EVT_GESTURE_ZOOM( wxID_ANY, EDA_3D_CANVAS::OnZoomGesture )
-    EVT_GESTURE_PAN( wxID_ANY, EDA_3D_CANVAS::OnPanGesture )
-    EVT_GESTURE_ROTATE( wxID_ANY, EDA_3D_CANVAS::OnRotateGesture )
+// touch gesture events
+EVT_GESTURE_ZOOM( wxID_ANY, EDA_3D_CANVAS::OnZoomGesture )
+EVT_GESTURE_PAN( wxID_ANY, EDA_3D_CANVAS::OnPanGesture )
+EVT_GESTURE_ROTATE( wxID_ANY, EDA_3D_CANVAS::OnRotateGesture )
 
-    // other events
-    EVT_ERASE_BACKGROUND( EDA_3D_CANVAS::OnEraseBackground )
-    EVT_CUSTOM(wxEVT_REFRESH_CUSTOM_COMMAND, ID_CUSTOM_EVENT_1, EDA_3D_CANVAS::OnRefreshRequest )
+// other events
+EVT_ERASE_BACKGROUND( EDA_3D_CANVAS::OnEraseBackground )
+EVT_CUSTOM( wxEVT_REFRESH_CUSTOM_COMMAND, ID_CUSTOM_EVENT_1, EDA_3D_CANVAS::OnRefreshRequest )
 
-    EVT_CLOSE( EDA_3D_CANVAS::OnCloseWindow )
-    EVT_SIZE(  EDA_3D_CANVAS::OnResize )
+EVT_CLOSE( EDA_3D_CANVAS::OnCloseWindow )
+EVT_SIZE( EDA_3D_CANVAS::OnResize )
 END_EVENT_TABLE()
 
 
-EDA_3D_CANVAS::EDA_3D_CANVAS( wxWindow* aParent, const wxGLAttributes& aGLAttribs,
-                              BOARD_ADAPTER& aBoardAdapter, CAMERA& aCamera,
-                              S3D_CACHE* a3DCachePointer ) :
-    HIDPI_GL_3D_CANVAS( EDA_DRAW_PANEL_GAL::GetVcSettings(), aCamera, aParent, aGLAttribs,
-                EDA_3D_CANVAS_ID, wxDefaultPosition,
-                wxDefaultSize, wxFULL_REPAINT_ON_RESIZE ),
-    m_editing_timeout_timer( this, wxID_HIGHEST + 1 ),
-    m_redraw_trigger_timer( this, wxID_HIGHEST + 2 ),
-    m_boardAdapter( aBoardAdapter )
+EDA_3D_CANVAS::EDA_3D_CANVAS( wxWindow* aParent, const wxGLAttributes& aGLAttribs, BOARD_ADAPTER& aBoardAdapter,
+                              CAMERA& aCamera, S3D_CACHE* a3DCachePointer ) :
+        HIDPI_GL_3D_CANVAS( EDA_DRAW_PANEL_GAL::GetVcSettings(), aCamera, aParent, aGLAttribs, EDA_3D_CANVAS_ID,
+                            wxDefaultPosition, wxDefaultSize, wxFULL_REPAINT_ON_RESIZE ),
+        m_editing_timeout_timer( this, wxID_HIGHEST + 1 ),
+        m_redraw_trigger_timer( this, wxID_HIGHEST + 2 ),
+        m_boardAdapter( aBoardAdapter )
 {
     wxLogTrace( m_logTrace, wxT( "EDA_3D_CANVAS::EDA_3D_CANVAS" ) );
 
     m_editing_timeout_timer.SetOwner( this );
-    Connect( m_editing_timeout_timer.GetId(), wxEVT_TIMER,
-             wxTimerEventHandler( EDA_3D_CANVAS::OnTimerTimeout_Editing ), nullptr, this );
+    Connect( m_editing_timeout_timer.GetId(), wxEVT_TIMER, wxTimerEventHandler( EDA_3D_CANVAS::OnTimerTimeout_Editing ),
+             nullptr, this );
 
     m_redraw_trigger_timer.SetOwner( this );
-    Connect( m_redraw_trigger_timer.GetId(), wxEVT_TIMER,
-             wxTimerEventHandler( EDA_3D_CANVAS::OnTimerTimeout_Redraw ), nullptr, this );
+    Connect( m_redraw_trigger_timer.GetId(), wxEVT_TIMER, wxTimerEventHandler( EDA_3D_CANVAS::OnTimerTimeout_Redraw ),
+             nullptr, this );
 
     m_is_currently_painting.clear();
 
     m_3d_render_raytracing = std::make_unique<RENDER_3D_RAYTRACE_GL>( this, m_boardAdapter, m_camera );
     m_3d_render_opengl = std::make_unique<RENDER_3D_OPENGL>( this, m_boardAdapter, m_camera );
 
-    auto busy_indicator_factory =
-            []()
-            {
-                return std::make_unique<WX_BUSY_INDICATOR>();
-            };
+    auto busy_indicator_factory = []()
+    {
+        return std::make_unique<WX_BUSY_INDICATOR>();
+    };
 
     m_3d_render_raytracing->SetBusyIndicatorFactory( busy_indicator_factory );
     m_3d_render_opengl->SetBusyIndicatorFactory( busy_indicator_factory );
@@ -164,18 +161,15 @@ EDA_3D_CANVAS::EDA_3D_CANVAS( wxWindow* aParent, const wxGLAttributes& aGLAttrib
     EnableTouchEvents( wxTOUCH_ZOOM_GESTURE | wxTOUCH_ROTATE_GESTURE );
 #endif
 
-    const wxEventType events[] =
-    {
-        // Binding both EVT_CHAR and EVT_CHAR_HOOK ensures that all key events,
-        // especially special key like arrow keys, are handled by the GAL event dispatcher,
-        // and not sent to GUI without filtering, because they have a default action (scroll)
-        // that must not be called.
-        wxEVT_LEFT_UP, wxEVT_LEFT_DOWN, wxEVT_LEFT_DCLICK,
-        wxEVT_RIGHT_UP, wxEVT_RIGHT_DOWN, wxEVT_RIGHT_DCLICK,
-        wxEVT_MIDDLE_UP, wxEVT_MIDDLE_DOWN, wxEVT_MIDDLE_DCLICK,
-        wxEVT_MOTION, wxEVT_MOUSEWHEEL, wxEVT_CHAR, wxEVT_CHAR_HOOK,
-        wxEVT_MAGNIFY,
-        wxEVT_MENU_OPEN, wxEVT_MENU_CLOSE, wxEVT_MENU_HIGHLIGHT
+    const wxEventType events[] = { // Binding both EVT_CHAR and EVT_CHAR_HOOK ensures that all key events,
+                                   // especially special key like arrow keys, are handled by the GAL event dispatcher,
+                                   // and not sent to GUI without filtering, because they have a default action (scroll)
+                                   // that must not be called.
+                                   wxEVT_LEFT_UP,       wxEVT_LEFT_DOWN,    wxEVT_LEFT_DCLICK, wxEVT_RIGHT_UP,
+                                   wxEVT_RIGHT_DOWN,    wxEVT_RIGHT_DCLICK, wxEVT_MIDDLE_UP,   wxEVT_MIDDLE_DOWN,
+                                   wxEVT_MIDDLE_DCLICK, wxEVT_MOTION,       wxEVT_MOUSEWHEEL,  wxEVT_CHAR,
+                                   wxEVT_CHAR_HOOK,     wxEVT_MAGNIFY,      wxEVT_MENU_OPEN,   wxEVT_MENU_CLOSE,
+                                   wxEVT_MENU_HIGHLIGHT
     };
 
     for( wxEventType eventType : events )
@@ -251,7 +245,7 @@ void EDA_3D_CANVAS::OnResize( wxSizeEvent& event [[maybe_unused]] )
 }
 
 
-bool  EDA_3D_CANVAS::initializeOpenGL()
+bool EDA_3D_CANVAS::initializeOpenGL()
 {
     wxLogTrace( m_logTrace, wxT( "EDA_3D_CANVAS::initializeOpenGL" ) );
 
@@ -274,10 +268,9 @@ bool  EDA_3D_CANVAS::initializeOpenGL()
     SetOpenGLInfo( (const char*) glGetString( GL_VENDOR ), (const char*) glGetString( GL_RENDERER ),
                    (const char*) glGetString( GL_VERSION ) );
 
-    wxString version = From_UTF8( (char *) glGetString( GL_VERSION ) );
+    wxString version = From_UTF8( (char*) glGetString( GL_VERSION ) );
 
-    wxLogTrace( m_logTrace, wxT( "EDA_3D_CANVAS::%s OpenGL version string %s." ),
-                __WXFUNCTION__, version );
+    wxLogTrace( m_logTrace, wxT( "EDA_3D_CANVAS::%s OpenGL version string %s." ), __WXFUNCTION__, version );
 
     // Extract OpenGL version from string.  This method is used because prior to OpenGL 2,
     // getting the OpenGL major and minor version as integers didn't exist.
@@ -302,8 +295,7 @@ bool  EDA_3D_CANVAS::initializeOpenGL()
 
         if( major < 2 || ( ( major == 2 ) && ( minor < 1 ) ) )
         {
-            wxLogTrace( m_logTrace, wxT( "EDA_3D_CANVAS::%s OpenGL ray tracing not supported." ),
-                        __WXFUNCTION__ );
+            wxLogTrace( m_logTrace, wxT( "EDA_3D_CANVAS::%s OpenGL ray tracing not supported." ), __WXFUNCTION__ );
 
             if( GetParent() )
             {
@@ -316,8 +308,7 @@ bool  EDA_3D_CANVAS::initializeOpenGL()
 
         if( ( major == 1 ) && ( minor < 5 ) )
         {
-            wxLogTrace( m_logTrace, wxT( "EDA_3D_CANVAS::%s OpenGL not supported." ),
-                        __WXFUNCTION__ );
+            wxLogTrace( m_logTrace, wxT( "EDA_3D_CANVAS::%s OpenGL not supported." ), __WXFUNCTION__ );
 
             m_is_opengl_version_supported = false;
         }
@@ -348,7 +339,7 @@ void EDA_3D_CANVAS::JoinBgWorker()
 }
 
 
-void EDA_3D_CANVAS::ReloadRequest( BOARD* aBoard , S3D_CACHE* aCachePointer )
+void EDA_3D_CANVAS::ReloadRequest( BOARD* aBoard, S3D_CACHE* aCachePointer )
 {
     if( m_3d_render_opengl )
         m_3d_render_opengl->StopBgWorker();
@@ -411,8 +402,7 @@ void EDA_3D_CANVAS::DisplayStatus()
         m_parentStatusBar->SetStatusText( msg, static_cast<int>( EDA_3D_VIEWER_STATUSBAR::Y_POS ) );
 
         msg.Printf( wxT( "zoom %3.2f" ), 1 / m_camera.GetZoom() );
-        m_parentStatusBar->SetStatusText( msg,
-                                          static_cast<int>( EDA_3D_VIEWER_STATUSBAR::ZOOM_LEVEL ) );
+        m_parentStatusBar->SetStatusText( msg, static_cast<int>( EDA_3D_VIEWER_STATUSBAR::ZOOM_LEVEL ) );
     }
 }
 
@@ -454,8 +444,8 @@ void EDA_3D_CANVAS::DoRePaint()
 
     if( !m_activityReporterSync || !m_warningReporterSync )
     {
-        m_statusBarReporter = std::make_unique<STATUSBAR_REPORTER>( m_parentStatusBar,
-                                                                    EDA_3D_VIEWER_STATUSBAR::ACTIVITY );
+        m_statusBarReporter =
+                std::make_unique<STATUSBAR_REPORTER>( m_parentStatusBar, EDA_3D_VIEWER_STATUSBAR::ACTIVITY );
         m_infoBarReporter = std::make_unique<INFOBAR_REPORTER>( m_parentInfoBar );
 
         m_activityReporterSync = std::make_shared<SYNC_REPORTER>( *m_statusBarReporter );
@@ -558,7 +548,7 @@ void EDA_3D_CANVAS::DoRePaint()
         // It reverts back to OpenGL mode if it was requested a raytracing
         // render of the current scene. AND the mouse / camera is moving
         if( ( m_mouse_is_moving || m_camera_is_moving || was_camera_changed || windows_size_changed )
-          && m_render_raytracing_was_requested )
+            && m_render_raytracing_was_requested )
         {
             m_render_raytracing_was_requested = false;
             m_3d_render = m_3d_render_opengl.get();
@@ -603,8 +593,8 @@ void EDA_3D_CANVAS::DoRePaint()
         catch( std::runtime_error& )
         {
             m_is_opengl_version_supported = false;
-            m_opengl_supports_raytracing  = false;
-            m_is_opengl_initialized       = false;
+            m_opengl_supports_raytracing = false;
+            m_is_opengl_initialized = false;
             gl_mgr->UnlockCtx( m_glRC );
             m_is_currently_painting.clear();
             return;
@@ -749,12 +739,11 @@ void EDA_3D_CANVAS::RenderToFrameBuffer( unsigned char* buffer, int width, int h
     glGenRenderbuffers( 1, &depthStencilBuffer );
     glBindRenderbuffer( GL_RENDERBUFFER, depthStencilBuffer );
     glRenderbufferStorage( GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, width, height );
-    glFramebufferRenderbuffer( GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER,
-                               depthStencilBuffer );
+    glFramebufferRenderbuffer( GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, depthStencilBuffer );
 
-    auto resetState =
-            std::unique_ptr<void, std::function<void(void*)>>( reinterpret_cast<void*>(1),
-            [&](void*)
+    auto resetState = std::unique_ptr<void, std::function<void( void* )>>(
+            reinterpret_cast<void*>( 1 ),
+            [&]( void* )
             {
                 glBindFramebuffer( GL_FRAMEBUFFER, oldFramebuffer );
                 glViewport( oldViewport[0], oldViewport[1], oldViewport[2], oldViewport[3] );
@@ -833,8 +822,7 @@ void EDA_3D_CANVAS::RenderToFrameBuffer( unsigned char* buffer, int width, int h
     if( m_camera_is_moving )
     {
         const int64_t curtime_delta = GetRunningMicroSecs() - m_strtime_camera_movement;
-        curtime_delta_s = static_cast<float>( static_cast<double>( curtime_delta ) / 1e6 )
-                          * m_camera_moving_speed;
+        curtime_delta_s = static_cast<float>( static_cast<double>( curtime_delta ) / 1e6 ) * m_camera_moving_speed;
         m_camera.Interpolate( curtime_delta_s );
 
         if( curtime_delta_s > 1.0f )
@@ -1050,13 +1038,11 @@ void EDA_3D_CANVAS::OnMouseMove( wxMouseEvent& event )
         RAY                mouseRay = getRayAtCurrentMousePosition();
         BOARD_ITEM*        rollOverItem = m_3d_render_raytracing->IntersectBoardItem( mouseRay );
 
-        auto printNetInfo =
-                []( BOARD_CONNECTED_ITEM* aItem )
-                {
-                    return wxString::Format( _( "Net %s\tNet class %s" ),
-                                             aItem->GetNet()->GetNetname(),
-                                             aItem->GetNet()->GetNetClass()->GetHumanReadableName() );
-                };
+        auto printNetInfo = []( BOARD_CONNECTED_ITEM* aItem )
+        {
+            return wxString::Format( _( "Net %s\tNet class %s" ), aItem->GetNet()->GetNetname(),
+                                     aItem->GetNet()->GetNetClass()->GetHumanReadableName() );
+        };
 
         if( rollOverItem )
         {
@@ -1119,16 +1105,14 @@ void EDA_3D_CANVAS::OnMouseMove( wxMouseEvent& event )
                 break;
             }
 
-            default:
-                break;
+            default: break;
             }
 
             reporter.Report( msg );
         }
         else
         {
-            if( m_currentRollOverItem
-                    && m_boardAdapter.m_Cfg->m_Render.engine == RENDER_ENGINE::OPENGL )
+            if( m_currentRollOverItem && m_boardAdapter.m_Cfg->m_Render.engine == RENDER_ENGINE::OPENGL )
             {
                 m_3d_render_opengl->SetCurrentRollOverItem( nullptr );
                 Request_refresh();
@@ -1379,7 +1363,7 @@ void EDA_3D_CANVAS::Request_refresh( bool aRedrawImmediately )
     else
     {
         // Schedule a timed redraw
-        m_redraw_trigger_timer.Start( 10 , wxTIMER_ONE_SHOT );
+        m_redraw_trigger_timer.Start( 10, wxTIMER_ONE_SHOT );
     }
 }
 
@@ -1444,9 +1428,7 @@ bool EDA_3D_CANVAS::SetView3D( VIEW3D_TYPE aRequestedView )
 
     switch( aRequestedView )
     {
-    case VIEW3D_TYPE::VIEW3D_PIVOT_CENTER:
-        move_pivot_based_on_cur_mouse_position();
-        return true;
+    case VIEW3D_TYPE::VIEW3D_PIVOT_CENTER: move_pivot_based_on_cur_mouse_position(); return true;
 
     case VIEW3D_TYPE::VIEW3D_PAN_LEFT:
         m_camera.SetInterpolateMode( CAMERA_INTERPOLATION::LINEAR );
@@ -1487,7 +1469,7 @@ bool EDA_3D_CANVAS::SetView3D( VIEW3D_TYPE aRequestedView )
         m_camera.SetInterpolateMode( CAMERA_INTERPOLATION::BEZIER );
         m_camera.SetT0_and_T1_current_T();
 
-        if( m_camera.Zoom_T1( 1.26f ) )   // 3 steps per doubling
+        if( m_camera.Zoom_T1( 1.26f ) ) // 3 steps per doubling
             request_start_moving_camera( 3.0f );
 
         return true;
@@ -1496,7 +1478,7 @@ bool EDA_3D_CANVAS::SetView3D( VIEW3D_TYPE aRequestedView )
         m_camera.SetInterpolateMode( CAMERA_INTERPOLATION::BEZIER );
         m_camera.SetT0_and_T1_current_T();
 
-        if( m_camera.Zoom_T1( 1/1.26f ) ) // 3 steps per halving
+        if( m_camera.Zoom_T1( 1 / 1.26f ) ) // 3 steps per halving
             request_start_moving_camera( 3.0f );
 
         return true;
@@ -1522,8 +1504,7 @@ bool EDA_3D_CANVAS::SetView3D( VIEW3D_TYPE aRequestedView )
         request_start_moving_camera( glm::min( glm::max( m_camera.GetZoom(), 0.5f ), 1.125f ) );
         return true;
 
-    default:
-        return false;
+    default: return false;
     }
 }
 
@@ -1534,9 +1515,9 @@ void EDA_3D_CANVAS::RenderEngineChanged()
     {
         switch( cfg->m_Render.engine )
         {
-        case RENDER_ENGINE::OPENGL:     m_3d_render = m_3d_render_opengl.get();     break;
+        case RENDER_ENGINE::OPENGL: m_3d_render = m_3d_render_opengl.get(); break;
         case RENDER_ENGINE::RAYTRACING: m_3d_render = m_3d_render_raytracing.get(); break;
-        default:                        m_3d_render = nullptr;                      break;
+        default: m_3d_render = nullptr; break;
         }
     }
 
@@ -1603,23 +1584,23 @@ void EDA_3D_CANVAS::render_overlays()
 }
 
 
-std::optional<EDA_3D_CANVAS::MODEL_HIT> EDA_3D_CANVAS::PickModel(
-        const RAY& aRay, const S3DMODEL& aGeometry, const FP_3DMODEL& aModel,
-        const FOOTPRINT& aFootprint ) const
+std::optional<EDA_3D_CANVAS::MODEL_HIT> EDA_3D_CANVAS::PickModel( const RAY& aRay, const S3DMODEL& aGeometry,
+                                                                  const FP_3DMODEL& aModel,
+                                                                  const FOOTPRINT&  aFootprint ) const
 {
-    glm::mat4 world = m_boardAdapter.GetFootprintMatrix( aFootprint ) * CalcModelMatrix(
-            SFVEC3F( aModel.m_Offset.x, aModel.m_Offset.y, aModel.m_Offset.z ),
-            SFVEC3F( aModel.m_Rotation.x, aModel.m_Rotation.y, aModel.m_Rotation.z ),
-            SFVEC3F( aModel.m_Scale.x, aModel.m_Scale.y, aModel.m_Scale.z ) );
+    glm::mat4    world = m_boardAdapter.GetFootprintMatrix( aFootprint )
+                         * CalcModelMatrix( SFVEC3F( aModel.m_Offset.x, aModel.m_Offset.y, aModel.m_Offset.z ),
+                                            SFVEC3F( aModel.m_Rotation.x, aModel.m_Rotation.y, aModel.m_Rotation.z ),
+                                            SFVEC3F( aModel.m_Scale.x, aModel.m_Scale.y, aModel.m_Scale.z ) );
     const double determinant = glm::determinant( glm::dmat4( world ) );
 
     if( !aGeometry.m_Meshes || !std::isfinite( determinant ) || determinant == 0.0 )
         return std::nullopt;
 
-    const glm::dmat4 inverse = glm::inverse( glm::dmat4( world ) );
-    const glm::dvec3 origin( inverse * glm::dvec4( aRay.m_Origin, 1.0 ) );
-    const glm::dvec3 direction( inverse * glm::dvec4( aRay.m_Dir, 0.0 ) );
-    double nearest = std::numeric_limits<double>::infinity();
+    const glm::dmat4         inverse = glm::inverse( glm::dmat4( world ) );
+    const glm::dvec3         origin( inverse * glm::dvec4( aRay.m_Origin, 1.0 ) );
+    const glm::dvec3         direction( inverse * glm::dvec4( aRay.m_Dir, 0.0 ) );
+    double                   nearest = std::numeric_limits<double>::infinity();
     std::optional<MODEL_HIT> hit;
 
     for( unsigned int i = 0; i < aGeometry.m_MeshesSize; ++i )
@@ -1638,17 +1619,17 @@ std::optional<EDA_3D_CANVAS::MODEL_HIT> EDA_3D_CANVAS::PickModel(
             const glm::dvec3 edge1 = glm::dvec3( mesh.m_Positions[mesh.m_FaceIdx[j + 1]] ) - a;
             const glm::dvec3 edge2 = glm::dvec3( mesh.m_Positions[mesh.m_FaceIdx[j + 2]] ) - a;
             const glm::dvec3 p = glm::cross( direction, edge2 );
-            const double det = glm::dot( edge1, p );
-            const double tolerance = 1e-12 * glm::length( edge1 ) * glm::length( p );
+            const double     det = glm::dot( edge1, p );
+            const double     tolerance = 1e-12 * glm::length( edge1 ) * glm::length( p );
 
             if( !std::isfinite( det ) || std::abs( det ) <= tolerance )
                 continue;
 
             const glm::dvec3 delta = origin - a;
-            const double u = glm::dot( delta, p ) / det;
+            const double     u = glm::dot( delta, p ) / det;
             const glm::dvec3 q = glm::cross( delta, edge1 );
-            const double v = glm::dot( direction, q ) / det;
-            const double distance = glm::dot( edge2, q ) / det;
+            const double     v = glm::dot( direction, q ) / det;
+            const double     distance = glm::dot( edge2, q ) / det;
 
             if( u >= 0.0 && v >= 0.0 && u + v <= 1.0 && distance >= 0.0 && distance < nearest )
             {
@@ -1674,14 +1655,13 @@ PAD* EDA_3D_CANVAS::PickFootprintPad( const RAY& aRay, const FOOTPRINT& aFootpri
     const double x = ( aRay.m_Origin.x + distance * aRay.m_Dir.x ) / units;
     const double y = -( aRay.m_Origin.y + distance * aRay.m_Dir.y ) / units;
 
-    if( distance < 0.0 || !std::isfinite( x ) || !std::isfinite( y )
-        || std::abs( x ) > std::numeric_limits<int>::max()
+    if( distance < 0.0 || !std::isfinite( x ) || !std::isfinite( y ) || std::abs( x ) > std::numeric_limits<int>::max()
         || std::abs( y ) > std::numeric_limits<int>::max() )
     {
         return nullptr;
     }
 
-    const VECTOR2I point( KiROUND( x ), KiROUND( y ) );
+    const VECTOR2I     point( KiROUND( x ), KiROUND( y ) );
     const PCB_LAYER_ID copper = aFootprint.IsFlipped() ? B_Cu : F_Cu;
 
     for( PAD* pad : aFootprint.Pads() )

@@ -22,7 +22,8 @@
 
 
 DIALOG_IBIS_PARSER_REPORTER::DIALOG_IBIS_PARSER_REPORTER( wxWindow* aParent ) :
-        DIALOG_IBIS_PARSER_REPORTER_BASE( aParent ), m_frame( aParent )
+        DIALOG_IBIS_PARSER_REPORTER_BASE( aParent ),
+        m_frame( aParent )
 {
     m_messagePanel->SetLabel( _( "Ibis parser log" ) );
     m_messagePanel->SetFileName( Prj().GetProjectPath() + wxT( "report.txt" ) );

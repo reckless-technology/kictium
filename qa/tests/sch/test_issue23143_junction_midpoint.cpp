@@ -60,7 +60,7 @@ BOOST_AUTO_TEST_CASE( JunctionAtWireMidpointConnectsNet )
     SCH_SHEET* defaultSheet = schematic.GetTopLevelSheet( 0 );
 
     SCH_SCREEN* screen = new SCH_SCREEN( nullptr );
-    SCH_SHEET*  sheet  = new SCH_SHEET( nullptr, VECTOR2I( 0, 0 ), VECTOR2I( 2000, 2000 ) );
+    SCH_SHEET*  sheet = new SCH_SHEET( nullptr, VECTOR2I( 0, 0 ), VECTOR2I( 2000, 2000 ) );
     sheet->SetScreen( screen );
     schematic.AddTopLevelSheet( sheet );
     schematic.RemoveTopLevelSheet( defaultSheet );
@@ -98,9 +98,7 @@ BOOST_AUTO_TEST_CASE( JunctionAtWireMidpointConnectsNet )
     BOOST_REQUIRE( sgJ );
     BOOST_REQUIRE( sgV );
 
-    BOOST_CHECK_MESSAGE( sgH == sgV,
-                         "Vertical wire should be in the same subgraph as the horizontal wire "
-                         "when a junction exists at the wire midpoint (issue #23143)" );
-    BOOST_CHECK_MESSAGE( sgJ == sgH,
-                         "Junction should be in the same subgraph as the horizontal wire" );
+    BOOST_CHECK_MESSAGE( sgH == sgV, "Vertical wire should be in the same subgraph as the horizontal wire "
+                                     "when a junction exists at the wire midpoint (issue #23143)" );
+    BOOST_CHECK_MESSAGE( sgJ == sgH, "Junction should be in the same subgraph as the horizontal wire" );
 }

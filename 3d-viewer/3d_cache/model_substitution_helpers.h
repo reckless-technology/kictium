@@ -84,4 +84,4 @@ private:
     std::unordered_map<wxString, std::vector<wxString>> m_byStem;
 };
 
-}  // namespace MODEL_SUBSTITUTION
+} // namespace MODEL_SUBSTITUTION

@@ -43,7 +43,7 @@ FT_Library OUTLINE_FONT::m_freeType = nullptr;
 std::mutex OUTLINE_FONT::m_freeTypeMutex;
 
 OUTLINE_FONT::OUTLINE_FONT() :
-        m_face(NULL),
+        m_face( NULL ),
         m_faceSize( 16 ),
         m_fakeBold( false ),
         m_fakeItal( false ),
@@ -115,7 +115,7 @@ OUTLINE_FONT* OUTLINE_FONT::LoadFont( const wxString& aFontName, bool aBold, boo
     if( font->loadFace( fontFile, faceIndex ) != 0 )
         return nullptr;
 
-    font->m_fontName = aFontName;       // Keep asked-for name, even if we substituted.
+    font->m_fontName = aFontName; // Keep asked-for name, even if we substituted.
     font->m_fontFileName = fontFile;
     font->m_forDrawingSheet = aForDrawingSheet;
 
@@ -258,9 +258,9 @@ static bool contourIsFilled( const CONTOUR& c )
 {
     switch( c.m_Orientation )
     {
-    case FT_ORIENTATION_TRUETYPE:   return c.m_Winding == 1;
+    case FT_ORIENTATION_TRUETYPE: return c.m_Winding == 1;
     case FT_ORIENTATION_POSTSCRIPT: return c.m_Winding == -1;
-    default:                        return false;
+    default: return false;
     }
 }
 
@@ -319,8 +319,8 @@ void OUTLINE_FONT::GetLinesAsGlyphs( std::vector<std::unique_ptr<GLYPH>>* aGlyph
 
     for( size_t i = 0; i < strings.GetCount(); i++ )
     {
-        (void) drawMarkup( nullptr, aGlyphs, strings.Item( i ), positions[i], aAttrs.m_Size,
-                           aAttrs.m_Angle.GetAngle(), aAttrs.m_Mirrored, aPosition, textStyle, aFontMetrics );
+        (void) drawMarkup( nullptr, aGlyphs, strings.Item( i ), positions[i], aAttrs.m_Size, aAttrs.m_Angle.GetAngle(),
+                           aAttrs.m_Mirrored, aPosition, textStyle, aFontMetrics );
     }
 }
 
@@ -384,16 +384,15 @@ VECTOR2I OUTLINE_FONT::getTextAsGlyphs( BOX2I* aBBox, std::vector<std::unique_pt
 }
 
 
-struct HARFBUZZ_CACHE_KEY {
+struct HARFBUZZ_CACHE_KEY
+{
     FT_Face     face;
     std::string text;
     int         scaler;
 
-    bool operator==(const HARFBUZZ_CACHE_KEY& rhs ) const
+    bool operator==( const HARFBUZZ_CACHE_KEY& rhs ) const
     {
-        return face == rhs.face
-                && scaler == rhs.scaler
-                && text == rhs.text;
+        return face == rhs.face && scaler == rhs.scaler && text == rhs.text;
     }
 };
 
@@ -408,22 +407,19 @@ struct HARFBUZZ_CACHE_ENTRY
 
 namespace std
 {
-    template <>
-    struct hash<HARFBUZZ_CACHE_KEY>
-    {
-        std::size_t operator()( const HARFBUZZ_CACHE_KEY& k ) const
-        {
-            return hash_val( k.face, k.scaler, k.text );
-        }
-    };
-}
+template <>
+struct hash<HARFBUZZ_CACHE_KEY>
+{
+    std::size_t operator()( const HARFBUZZ_CACHE_KEY& k ) const { return hash_val( k.face, k.scaler, k.text ); }
+};
+} // namespace std
 
 
 static const HARFBUZZ_CACHE_ENTRY& getHarfbuzzShape( FT_Face aFace, const wxString& aText, int aScaler )
 {
     static std::unordered_map<HARFBUZZ_CACHE_KEY, HARFBUZZ_CACHE_ENTRY> s_harfbuzzCache;
 
-    std::string textUtf8 = UTF8( aText );
+    std::string        textUtf8 = UTF8( aText );
     HARFBUZZ_CACHE_KEY key = { aFace, textUtf8, aScaler };
 
     HARFBUZZ_CACHE_ENTRY& entry = s_harfbuzzCache[key];
@@ -432,8 +428,8 @@ static const HARFBUZZ_CACHE_ENTRY& getHarfbuzzShape( FT_Face aFace, const wxStri
     {
         hb_buffer_t* buf = hb_buffer_create();
         hb_buffer_add_utf8( buf, textUtf8.c_str(), -1, 0, -1 );
-        hb_buffer_guess_segment_properties( buf );  // guess direction, script, and language based on
-                                                    // contents
+        hb_buffer_guess_segment_properties( buf ); // guess direction, script, and language based on
+                                                   // contents
 
         hb_font_t* referencedFont = hb_ft_font_create_referenced( aFace );
 
@@ -455,7 +451,8 @@ static const HARFBUZZ_CACHE_ENTRY& getHarfbuzzShape( FT_Face aFace, const wxStri
 }
 
 
-struct GLYPH_CACHE_KEY {
+struct GLYPH_CACHE_KEY
+{
     FT_Face        face;
     hb_codepoint_t codepoint;
     VECTOR2D       scale;
@@ -466,33 +463,27 @@ struct GLYPH_CACHE_KEY {
     bool           supersub;
     EDA_ANGLE      angle;
 
-    bool operator==(const GLYPH_CACHE_KEY& rhs ) const
+    bool operator==( const GLYPH_CACHE_KEY& rhs ) const
     {
-        return face == rhs.face
-                && codepoint == rhs.codepoint
-                && scale == rhs.scale
-                && forDrawingSheet == rhs.forDrawingSheet
-                && fakeItalic == rhs.fakeItalic
-                && fakeBold == rhs.fakeBold
-                && mirror == rhs.mirror
-                && supersub == rhs.supersub
-                && angle == rhs.angle;
+        return face == rhs.face && codepoint == rhs.codepoint && scale == rhs.scale
+               && forDrawingSheet == rhs.forDrawingSheet && fakeItalic == rhs.fakeItalic && fakeBold == rhs.fakeBold
+               && mirror == rhs.mirror && supersub == rhs.supersub && angle == rhs.angle;
     }
 };
 
 
 namespace std
 {
-    template <>
-    struct hash<GLYPH_CACHE_KEY>
+template <>
+struct hash<GLYPH_CACHE_KEY>
+{
+    std::size_t operator()( const GLYPH_CACHE_KEY& k ) const
     {
-        std::size_t operator()( const GLYPH_CACHE_KEY& k ) const
-        {
-            return hash_val( k.face, k.codepoint, k.scale.x, k.scale.y, k.forDrawingSheet,
-                             k.fakeItalic, k.fakeBold, k.mirror, k.supersub, k.angle.AsDegrees() );
-        }
-    };
-}
+        return hash_val( k.face, k.codepoint, k.scale.x, k.scale.y, k.forDrawingSheet, k.fakeItalic, k.fakeBold,
+                         k.mirror, k.supersub, k.angle.AsDegrees() );
+    }
+};
+} // namespace std
 
 
 bool OUTLINE_FONT::LoadGlyphContours( unsigned int aGlyphIndex, std::vector<CONTOUR>& aContours ) const
@@ -506,7 +497,7 @@ bool OUTLINE_FONT::LoadGlyphContours( unsigned int aGlyphIndex, std::vector<CONT
         const float angle = (float) ( -M_PI * 12.0f ) / 180.0f;
         matrix.xx = (FT_Fixed) ( cos( angle ) * 0x10000L );
         matrix.xy = (FT_Fixed) ( -sin( angle ) * 0x10000L );
-        matrix.yx = 0;  // Don't rotate in the y direction
+        matrix.yx = 0; // Don't rotate in the y direction
         matrix.yy = 0x10000L;
 
         FT_Set_Transform( m_face, &matrix, nullptr );
@@ -538,9 +529,9 @@ bool OUTLINE_FONT::LoadGlyphContours( unsigned int aGlyphIndex, std::vector<CONT
 
 
 VECTOR2I OUTLINE_FONT::getTextAsGlyphsUnlocked( BOX2I* aBBox, std::vector<std::unique_ptr<GLYPH>>* aGlyphs,
-                                                const wxString& aText, const VECTOR2I& aSize,
-                                                const VECTOR2I& aPosition, const EDA_ANGLE& aAngle, bool aMirror,
-                                                const VECTOR2I& aOrigin, TEXT_STYLE_FLAGS aTextStyle ) const
+                                                const wxString& aText, const VECTOR2I& aSize, const VECTOR2I& aPosition,
+                                                const EDA_ANGLE& aAngle, bool aMirror, const VECTOR2I& aOrigin,
+                                                TEXT_STYLE_FLAGS aTextStyle ) const
 {
     VECTOR2D glyphSize = aSize;
     FT_Face  face = m_face;
@@ -555,8 +546,8 @@ VECTOR2I OUTLINE_FONT::getTextAsGlyphsUnlocked( BOX2I* aBBox, std::vector<std::u
 
     const HARFBUZZ_CACHE_ENTRY& hbShape = getHarfbuzzShape( face, aText, scaler );
 
-    unsigned int glyphCount = static_cast<unsigned int>( hbShape.m_GlyphInfo.size() );
-    const hb_glyph_info_t* glyphInfo = hbShape.m_GlyphInfo.data();
+    unsigned int               glyphCount = static_cast<unsigned int>( hbShape.m_GlyphInfo.size() );
+    const hb_glyph_info_t*     glyphInfo = hbShape.m_GlyphInfo.data();
     const hb_glyph_position_t* glyphPos = hbShape.m_GlyphPositions.data();
 
     VECTOR2D scaleFactor( glyphSize.x / faceSize(), -glyphSize.y / faceSize() );
@@ -580,9 +571,12 @@ VECTOR2I OUTLINE_FONT::getTextAsGlyphsUnlocked( BOX2I* aBBox, std::vector<std::u
     {
         if( aGlyphs )
         {
-            GLYPH_CACHE_KEY key = { face, glyphInfo[i].codepoint, scaleFactor, m_forDrawingSheet, m_fakeItal,
-                                    m_fakeBold, aMirror, supersub, aAngle };
-            GLYPH_DATA&     glyphData = s_glyphCache[ key ];
+            GLYPH_CACHE_KEY key = { face,        glyphInfo[i].codepoint,
+                                    scaleFactor, m_forDrawingSheet,
+                                    m_fakeItal,  m_fakeBold,
+                                    aMirror,     supersub,
+                                    aAngle };
+            GLYPH_DATA&     glyphData = s_glyphCache[key];
 
             if( !glyphData.m_Loaded )
             {
@@ -590,8 +584,8 @@ VECTOR2I OUTLINE_FONT::getTextAsGlyphsUnlocked( BOX2I* aBBox, std::vector<std::u
 
                 if( !LoadGlyphContours( glyphInfo[i].codepoint, glyphData.m_Contours ) )
                 {
-                    double  hb_advance = glyphPos[i].x_advance * GLYPH_SIZE_SCALER;
-                    BOX2D   tofuBox( { scaler * 0.03, 0.0 }, { hb_advance - scaler * 0.02, scaler * 0.72 } );
+                    double hb_advance = glyphPos[i].x_advance * GLYPH_SIZE_SCALER;
+                    BOX2D  tofuBox( { scaler * 0.03, 0.0 }, { hb_advance - scaler * 0.02, scaler * 0.72 } );
 
                     CONTOUR outline;
                     outline.m_Winding = 1;

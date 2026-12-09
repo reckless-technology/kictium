@@ -64,8 +64,7 @@ public:
         fs::path projectDir = m_tempDir / aProjectName;
         fs::create_directories( projectDir );
 
-        fs::path prlPath = projectDir
-                           / ( aProjectName + "." + FILEEXT::ProjectLocalSettingsFileExtension );
+        fs::path prlPath = projectDir / ( aProjectName + "." + FILEEXT::ProjectLocalSettingsFileExtension );
 
         {
             std::ofstream prlFile( prlPath );
@@ -149,17 +148,14 @@ BOOST_AUTO_TEST_CASE( V8PrlFootprintTextStaysVisible )
 
     PROJECT_LOCAL_SETTINGS& localSettings = settingsManager.Prj().GetLocalSettings();
 
-    BOOST_CHECK_MESSAGE(
-            localSettings.m_VisibleItems.test( GAL_LAYER_INDEX( LAYER_FP_REFERENCES ) ),
-            "LAYER_FP_REFERENCES should be visible after migrating a V8 PRL" );
+    BOOST_CHECK_MESSAGE( localSettings.m_VisibleItems.test( GAL_LAYER_INDEX( LAYER_FP_REFERENCES ) ),
+                         "LAYER_FP_REFERENCES should be visible after migrating a V8 PRL" );
 
-    BOOST_CHECK_MESSAGE(
-            localSettings.m_VisibleItems.test( GAL_LAYER_INDEX( LAYER_FP_VALUES ) ),
-            "LAYER_FP_VALUES should be visible after migrating a V8 PRL" );
+    BOOST_CHECK_MESSAGE( localSettings.m_VisibleItems.test( GAL_LAYER_INDEX( LAYER_FP_VALUES ) ),
+                         "LAYER_FP_VALUES should be visible after migrating a V8 PRL" );
 
-    BOOST_CHECK_MESSAGE(
-            localSettings.m_VisibleItems.test( GAL_LAYER_INDEX( LAYER_FP_TEXT ) ),
-            "LAYER_FP_TEXT should be visible after migrating a V8 PRL" );
+    BOOST_CHECK_MESSAGE( localSettings.m_VisibleItems.test( GAL_LAYER_INDEX( LAYER_FP_TEXT ) ),
+                         "LAYER_FP_TEXT should be visible after migrating a V8 PRL" );
 }
 
 
@@ -210,7 +206,7 @@ BOOST_AUTO_TEST_CASE( FirstPrlWriterKeepsUserOpacityDefaults )
     })";
 
     {
-        SETTINGS_MANAGER settingsManager;
+        SETTINGS_MANAGER        settingsManager;
         BOARD_OPACITY_DEFAULTS& userDefaults = settingsManager.GetCommonSettings()->m_BoardOpacityDefaults;
 
         // The user turned the transparent 2D look off, so their own defaults apply

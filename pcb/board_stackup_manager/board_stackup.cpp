@@ -26,7 +26,7 @@
 #include <layer_ids.h>
 #include <board_design_settings.h>
 #include <board.h>
-#include <i18n_utility.h>       // For _HKI definition
+#include <i18n_utility.h> // For _HKI definition
 #include <io/kicad/kicad_io_utils.h>
 #include "stackup_predefined_prms.h"
 #include <richio.h>
@@ -38,14 +38,22 @@
 
 bool DIELECTRIC_PRMS::operator==( const DIELECTRIC_PRMS& aOther ) const
 {
-    if( m_Material        != aOther.m_Material ) return false;
-    if( m_Thickness       != aOther.m_Thickness ) return false;
-    if( m_ThicknessLocked != aOther.m_ThicknessLocked ) return false;
-    if( m_EpsilonR        != aOther.m_EpsilonR ) return false;
-    if( m_LossTangent     != aOther.m_LossTangent ) return false;
-    if( m_SpecFreq        != aOther.m_SpecFreq ) return false;
-    if( m_DielectricModel != aOther.m_DielectricModel ) return false;
-    if( m_Color           != aOther.m_Color ) return false;
+    if( m_Material != aOther.m_Material )
+        return false;
+    if( m_Thickness != aOther.m_Thickness )
+        return false;
+    if( m_ThicknessLocked != aOther.m_ThicknessLocked )
+        return false;
+    if( m_EpsilonR != aOther.m_EpsilonR )
+        return false;
+    if( m_LossTangent != aOther.m_LossTangent )
+        return false;
+    if( m_SpecFreq != aOther.m_SpecFreq )
+        return false;
+    if( m_DielectricModel != aOther.m_DielectricModel )
+        return false;
+    if( m_Color != aOther.m_Color )
+        return false;
 
     return true;
 }
@@ -69,18 +77,16 @@ BOARD_STACKUP_ITEM::BOARD_STACKUP_ITEM( BOARD_STACKUP_ITEM_TYPE aType )
         break;
 
     case BS_ITEM_TYPE_DIELECTRIC:
-        m_TypeName = KEY_CORE;          // or prepreg
+        m_TypeName = KEY_CORE; // or prepreg
         SetColor( NotSpecifiedPrm() );
-        SetMaterial( wxT( "FR4" ) );    // or other dielectric name
-        SetLossTangent( 0.02 ); // for FR4
-        SetEpsilonR( 4.5 );         // for FR4
-        SetSpecFreq( 1e9 );         // for FR4
+        SetMaterial( wxT( "FR4" ) ); // or other dielectric name
+        SetLossTangent( 0.02 );      // for FR4
+        SetEpsilonR( 4.5 );          // for FR4
+        SetSpecFreq( 1e9 );          // for FR4
         SetDielectricModel( DIELECTRIC_MODEL::CONSTANT );
         break;
 
-    case BS_ITEM_TYPE_SOLDERPASTE:
-        m_TypeName = wxT( "solderpaste" );
-        break;
+    case BS_ITEM_TYPE_SOLDERPASTE: m_TypeName = wxT( "solderpaste" ); break;
 
     case BS_ITEM_TYPE_SOLDERMASK:
         m_TypeName = wxT( "soldermask" );
@@ -97,8 +103,7 @@ BOARD_STACKUP_ITEM::BOARD_STACKUP_ITEM( BOARD_STACKUP_ITEM_TYPE aType )
         SetEpsilonR( DEFAULT_EPSILON_R_SILKSCREEN );
         break;
 
-    case BS_ITEM_TYPE_UNDEFINED:
-        break;
+    case BS_ITEM_TYPE_UNDEFINED: break;
     }
 }
 
@@ -117,12 +122,18 @@ BOARD_STACKUP_ITEM::BOARD_STACKUP_ITEM( const BOARD_STACKUP_ITEM& aOther )
 
 bool BOARD_STACKUP_ITEM::operator==( const BOARD_STACKUP_ITEM& aOther ) const
 {
-    if( m_Type              != aOther.m_Type ) return false;
-    if( m_LayerName         != aOther.m_LayerName ) return false;
-    if( m_TypeName          != aOther.m_TypeName ) return false;
-    if( m_LayerId           != aOther.m_LayerId ) return false;
-    if( m_DielectricLayerId != aOther.m_DielectricLayerId ) return false;
-    if( m_enabled           != aOther.m_enabled ) return false;
+    if( m_Type != aOther.m_Type )
+        return false;
+    if( m_LayerName != aOther.m_LayerName )
+        return false;
+    if( m_TypeName != aOther.m_TypeName )
+        return false;
+    if( m_LayerId != aOther.m_LayerId )
+        return false;
+    if( m_DielectricLayerId != aOther.m_DielectricLayerId )
+        return false;
+    if( m_enabled != aOther.m_enabled )
+        return false;
 
     if( !std::equal( std::begin( m_DielectricPrmsList ), std::end( m_DielectricPrmsList ),
                      std::begin( aOther.m_DielectricPrmsList ),
@@ -151,16 +162,13 @@ void BOARD_STACKUP_ITEM::RemoveDielectricPrms( int aDielectricPrmsIdx )
 {
     // Remove a DIELECTRIC_PRMS item from m_DielectricPrmsList if possible
 
-    if( GetSublayersCount() < 2
-            || aDielectricPrmsIdx < 0
-            || aDielectricPrmsIdx >= GetSublayersCount() )
+    if( GetSublayersCount() < 2 || aDielectricPrmsIdx < 0 || aDielectricPrmsIdx >= GetSublayersCount() )
     {
         return;
     }
 
     m_DielectricPrmsList.erase( m_DielectricPrmsList.begin() + aDielectricPrmsIdx );
 }
-
 
 
 int BOARD_STACKUP_ITEM::GetCopperDefaultThickness()
@@ -242,7 +250,7 @@ wxString BOARD_STACKUP_ITEM::GetMaterial( int aDielectricSubLayer ) const
 
 
 // Setters:
-void BOARD_STACKUP_ITEM::SetColor(  const wxString& aColorName , int aDielectricSubLayer )
+void BOARD_STACKUP_ITEM::SetColor( const wxString& aColorName, int aDielectricSubLayer )
 {
     wxASSERT( aDielectricSubLayer >= 0 && aDielectricSubLayer < GetSublayersCount() );
 
@@ -316,15 +324,13 @@ void BOARD_STACKUP_ITEM::SetMaterial( const wxString& aName, int aDielectricSubL
 
 bool BOARD_STACKUP_ITEM::HasEpsilonRValue() const
 {
-    return m_Type == BS_ITEM_TYPE_DIELECTRIC
-            || m_Type == BS_ITEM_TYPE_SOLDERMASK;
+    return m_Type == BS_ITEM_TYPE_DIELECTRIC || m_Type == BS_ITEM_TYPE_SOLDERMASK;
 };
 
 
 bool BOARD_STACKUP_ITEM::HasLossTangentValue() const
 {
-    return m_Type == BS_ITEM_TYPE_DIELECTRIC
-            || m_Type == BS_ITEM_TYPE_SOLDERMASK;
+    return m_Type == BS_ITEM_TYPE_DIELECTRIC || m_Type == BS_ITEM_TYPE_SOLDERMASK;
 };
 
 
@@ -343,25 +349,19 @@ bool BOARD_STACKUP_ITEM::HasMaterialValue( int aDielectricSubLayer ) const
 
 bool BOARD_STACKUP_ITEM::IsMaterialEditable() const
 {
-    return m_Type == BS_ITEM_TYPE_DIELECTRIC
-            || m_Type == BS_ITEM_TYPE_SOLDERMASK
-            || m_Type == BS_ITEM_TYPE_SILKSCREEN;
+    return m_Type == BS_ITEM_TYPE_DIELECTRIC || m_Type == BS_ITEM_TYPE_SOLDERMASK || m_Type == BS_ITEM_TYPE_SILKSCREEN;
 }
 
 
 bool BOARD_STACKUP_ITEM::IsColorEditable() const
 {
-    return m_Type == BS_ITEM_TYPE_DIELECTRIC
-            || m_Type == BS_ITEM_TYPE_SOLDERMASK
-            || m_Type == BS_ITEM_TYPE_SILKSCREEN;
+    return m_Type == BS_ITEM_TYPE_DIELECTRIC || m_Type == BS_ITEM_TYPE_SOLDERMASK || m_Type == BS_ITEM_TYPE_SILKSCREEN;
 }
 
 
 bool BOARD_STACKUP_ITEM::IsThicknessEditable() const
 {
-    return m_Type == BS_ITEM_TYPE_COPPER
-            || m_Type == BS_ITEM_TYPE_DIELECTRIC
-            || m_Type == BS_ITEM_TYPE_SOLDERMASK;
+    return m_Type == BS_ITEM_TYPE_COPPER || m_Type == BS_ITEM_TYPE_DIELECTRIC || m_Type == BS_ITEM_TYPE_SOLDERMASK;
 }
 
 
@@ -395,22 +395,22 @@ wxString BOARD_STACKUP_ITEM::FormatDielectricLayerName() const
 
 BOARD_STACKUP::BOARD_STACKUP()
 {
-    m_HasDielectricConstrains = false;  // True if some dielectric layers have constrains
-                                        // (Loss tg and Epison R)
-    m_HasThicknessConstrains = false;   // True if some dielectric or copper layers have constrains
+    m_HasDielectricConstrains = false; // True if some dielectric layers have constrains
+                                       // (Loss tg and Epison R)
+    m_HasThicknessConstrains = false;  // True if some dielectric or copper layers have constrains
     m_EdgeConnectorConstraints = BS_EDGE_CONNECTOR_NONE;
-    m_EdgePlating = false;              // True if edge board is plated
-    m_FinishType = wxT( "None" );       // undefined finish type
+    m_EdgePlating = false;        // True if edge board is plated
+    m_FinishType = wxT( "None" ); // undefined finish type
 }
 
 
 BOARD_STACKUP::BOARD_STACKUP( const BOARD_STACKUP& aOther )
 {
-    m_HasDielectricConstrains  = aOther.m_HasDielectricConstrains;
-    m_HasThicknessConstrains   = aOther.m_HasThicknessConstrains;
+    m_HasDielectricConstrains = aOther.m_HasDielectricConstrains;
+    m_HasThicknessConstrains = aOther.m_HasThicknessConstrains;
     m_EdgeConnectorConstraints = aOther.m_EdgeConnectorConstraints;
-    m_EdgePlating              = aOther.m_EdgePlating;
-    m_FinishType               = aOther.m_FinishType;
+    m_EdgePlating = aOther.m_EdgePlating;
+    m_FinishType = aOther.m_FinishType;
 
     // All items in aOther.m_list have to be duplicated, because aOther.m_list
     // manage pointers to these items
@@ -424,11 +424,11 @@ BOARD_STACKUP::BOARD_STACKUP( const BOARD_STACKUP& aOther )
 
 BOARD_STACKUP& BOARD_STACKUP::operator=( const BOARD_STACKUP& aOther )
 {
-    m_HasDielectricConstrains  = aOther.m_HasDielectricConstrains;
-    m_HasThicknessConstrains   = aOther.m_HasThicknessConstrains;
+    m_HasDielectricConstrains = aOther.m_HasDielectricConstrains;
+    m_HasThicknessConstrains = aOther.m_HasThicknessConstrains;
     m_EdgeConnectorConstraints = aOther.m_EdgeConnectorConstraints;
-    m_EdgePlating              = aOther.m_EdgePlating;
-    m_FinishType               = aOther.m_FinishType;
+    m_EdgePlating = aOther.m_EdgePlating;
+    m_FinishType = aOther.m_FinishType;
 
     RemoveAll();
 
@@ -446,11 +446,16 @@ BOARD_STACKUP& BOARD_STACKUP::operator=( const BOARD_STACKUP& aOther )
 
 bool BOARD_STACKUP::operator==( const BOARD_STACKUP& aOther ) const
 {
-    if( m_HasDielectricConstrains  != aOther.m_HasDielectricConstrains ) return false;
-    if( m_HasThicknessConstrains   != aOther.m_HasThicknessConstrains ) return false;
-    if( m_EdgeConnectorConstraints != aOther.m_EdgeConnectorConstraints ) return false;
-    if( m_EdgePlating              != aOther.m_EdgePlating ) return false;
-    if( m_FinishType               != aOther.m_FinishType ) return false;
+    if( m_HasDielectricConstrains != aOther.m_HasDielectricConstrains )
+        return false;
+    if( m_HasThicknessConstrains != aOther.m_HasThicknessConstrains )
+        return false;
+    if( m_EdgeConnectorConstraints != aOther.m_EdgeConnectorConstraints )
+        return false;
+    if( m_EdgePlating != aOther.m_EdgePlating )
+        return false;
+    if( m_FinishType != aOther.m_FinishType )
+        return false;
 
     if( m_list.size() != aOther.m_list.size() )
         return false;
@@ -551,8 +556,7 @@ void BOARD_STACKUP::Serialize( kiapi::board::BoardStackup& stackup ) const
             break;
         }
 
-        default:
-            break;
+        default: break;
         }
     }
 
@@ -563,7 +567,6 @@ void BOARD_STACKUP::Serialize( kiapi::board::BoardStackup& stackup ) const
     edge->mutable_connector()->set_type(
             ToProtoEnum<BS_EDGE_CONNECTOR_CONSTRAINTS, BoardEdgeConnectorType>( m_EdgeConnectorConstraints ) );
     edge->mutable_plating()->set_has_edge_plating( m_EdgePlating );
-
 }
 
 
@@ -645,16 +648,15 @@ bool BOARD_STACKUP::SynchronizeWithBoard( const BOARD_DESIGN_SETTINGS* aSettings
     BOARD_STACKUP stackup;
     stackup.BuildDefaultStackupList( aSettings );
 
-    auto sameLayer =
-            []( const BOARD_STACKUP_ITEM* aFirst, const BOARD_STACKUP_ITEM* aSecond )
-            {
-                return aFirst->GetBrdLayerId() == aSecond->GetBrdLayerId()
-                       && ( aFirst->GetBrdLayerId() != UNDEFINED_LAYER
-                            || aFirst->GetDielectricLayerId() == aSecond->GetDielectricLayerId() );
-            };
+    auto sameLayer = []( const BOARD_STACKUP_ITEM* aFirst, const BOARD_STACKUP_ITEM* aSecond )
+    {
+        return aFirst->GetBrdLayerId() == aSecond->GetBrdLayerId()
+               && ( aFirst->GetBrdLayerId() != UNDEFINED_LAYER
+                    || aFirst->GetDielectricLayerId() == aSecond->GetDielectricLayerId() );
+    };
 
     // First, find removed layers:
-    for( BOARD_STACKUP_ITEM* curr_item: m_list )
+    for( BOARD_STACKUP_ITEM* curr_item : m_list )
     {
         if( std::ranges::none_of( stackup.GetList(),
                                   [&]( const BOARD_STACKUP_ITEM* aItem )
@@ -687,10 +689,10 @@ bool BOARD_STACKUP::SynchronizeWithBoard( const BOARD_DESIGN_SETTINGS* aSettings
 
     // Transfer other stackup settings from aSettings
     const BOARD_STACKUP& source_stackup = aSettings->GetStackupDescriptor();
-    m_HasDielectricConstrains  = source_stackup.m_HasDielectricConstrains;
+    m_HasDielectricConstrains = source_stackup.m_HasDielectricConstrains;
     m_EdgeConnectorConstraints = source_stackup.m_EdgeConnectorConstraints;
-    m_EdgePlating     = source_stackup.m_EdgePlating;
-    m_FinishType      = source_stackup.m_FinishType;
+    m_EdgePlating = source_stackup.m_EdgePlating;
+    m_FinishType = source_stackup.m_FinishType;
 
     return change;
 }
@@ -704,7 +706,7 @@ void BOARD_STACKUP::BuildDefaultStackupList( const BOARD_DESIGN_SETTINGS* aSetti
     // It will be used as this in files, and can be translated only in dialog
     // if aSettings == NULL, build a full stackup (with 32 copper layers)
     LSET enabledLayer = aSettings ? aSettings->GetEnabledLayers() : StackupAllowedBrdLayers();
-    int copperLayerCount = aSettings ? aSettings->GetCopperLayerCount() : 32;
+    int  copperLayerCount = aSettings ? aSettings->GetCopperLayerCount() : 32;
 
     // We need to calculate a suitable dielectric layer thickness.
     // If no settings, and if aActiveCopperLayersCount is given, use it
@@ -766,7 +768,7 @@ void BOARD_STACKUP::BuildDefaultStackupList( const BOARD_DESIGN_SETTINGS* aSetti
         item->SetDielectricLayerId( dielectric_idx + 1 );
 
         // Display a dielectric default layer name:
-        if( (dielectric_idx & 1) == 0 )
+        if( ( dielectric_idx & 1 ) == 0 )
         {
             item->SetTypeName( KEY_CORE );
             item->SetMaterial( wxT( "FR4" ) );
@@ -812,8 +814,8 @@ void BOARD_STACKUP::BuildDefaultStackupList( const BOARD_DESIGN_SETTINGS* aSetti
         const BOARD_STACKUP& source_stackup = aSettings->GetStackupDescriptor();
         m_EdgeConnectorConstraints = source_stackup.m_EdgeConnectorConstraints;
         m_HasDielectricConstrains = source_stackup.m_HasDielectricConstrains;
-        m_EdgePlating     = source_stackup.m_EdgePlating;
-        m_FinishType      = source_stackup.m_FinishType;
+        m_EdgePlating = source_stackup.m_EdgePlating;
+        m_FinishType = source_stackup.m_FinishType;
     }
 }
 
@@ -829,7 +831,7 @@ void BOARD_STACKUP::FormatBoardStackup( OUTPUTFORMATTER* aFormatter, const BOARD
 
     // Note:
     // Unspecified parameters are not stored in file.
-    for( BOARD_STACKUP_ITEM* item: m_list )
+    for( BOARD_STACKUP_ITEM* item : m_list )
     {
         wxString layer_name;
 
@@ -838,26 +840,25 @@ void BOARD_STACKUP::FormatBoardStackup( OUTPUTFORMATTER* aFormatter, const BOARD
         else
             layer_name = LSET::Name( item->GetBrdLayerId() );
 
-        aFormatter->Print( "(layer %s (type %s)",
-                           aFormatter->Quotew( layer_name ).c_str(),
+        aFormatter->Print( "(layer %s (type %s)", aFormatter->Quotew( layer_name ).c_str(),
                            aFormatter->Quotew( item->GetTypeName() ).c_str() );
 
         // Output other parameters (in sub layer list there is at least one item)
         for( int idx = 0; idx < item->GetSublayersCount(); idx++ )
         {
-            if( idx )    // not for the main (first) layer.
+            if( idx ) // not for the main (first) layer.
                 aFormatter->Print( " addsublayer" );
 
             if( item->IsColorEditable() && IsPrmSpecified( item->GetColor( idx ) ) )
             {
-                aFormatter->Print( "(color %s)",
-                                   aFormatter->Quotew( item->GetColor( idx ) ).c_str() );
+                aFormatter->Print( "(color %s)", aFormatter->Quotew( item->GetColor( idx ) ).c_str() );
             }
 
             if( item->IsThicknessEditable() )
             {
-                aFormatter->Print( "(thickness %s",
-                                   EDA_UNIT_UTILS::FormatInternalUnits( pcbIUScale, item->GetThickness( idx ) ).c_str() );
+                aFormatter->Print(
+                        "(thickness %s",
+                        EDA_UNIT_UTILS::FormatInternalUnits( pcbIUScale, item->GetThickness( idx ) ).c_str() );
 
                 if( item->GetType() == BS_ITEM_TYPE_DIELECTRIC && item->IsThicknessLocked( idx ) )
                     aFormatter->Print( " locked" );
@@ -867,8 +868,7 @@ void BOARD_STACKUP::FormatBoardStackup( OUTPUTFORMATTER* aFormatter, const BOARD
 
             if( item->HasMaterialValue( idx ) )
             {
-                aFormatter->Print( "(material %s)",
-                                   aFormatter->Quotew( item->GetMaterial( idx ) ).c_str() );
+                aFormatter->Print( "(material %s)", aFormatter->Quotew( item->GetMaterial( idx ) ).c_str() );
             }
 
             if( item->HasEpsilonRValue() && item->HasMaterialValue( idx ) )
@@ -876,8 +876,7 @@ void BOARD_STACKUP::FormatBoardStackup( OUTPUTFORMATTER* aFormatter, const BOARD
 
             if( item->HasLossTangentValue() && item->HasMaterialValue( idx ) )
             {
-                aFormatter->Print( "(loss_tangent %s)",
-                                   FormatDouble2Str( item->GetLossTangent( idx ) ).c_str() );
+                aFormatter->Print( "(loss_tangent %s)", FormatDouble2Str( item->GetLossTangent( idx ) ).c_str() );
             }
 
             if( item->HasSpecFreqValue() && item->HasMaterialValue( idx ) )
@@ -904,8 +903,7 @@ void BOARD_STACKUP::FormatBoardStackup( OUTPUTFORMATTER* aFormatter, const BOARD
 
     if( m_EdgeConnectorConstraints > 0 )
     {
-        aFormatter->Print( "(edge_connector %s)",
-                           m_EdgeConnectorConstraints > 1 ? "bevelled": "yes" );
+        aFormatter->Print( "(edge_connector %s)", m_EdgeConnectorConstraints > 1 ? "bevelled" : "yes" );
     }
 
     if( m_EdgePlating )
@@ -936,7 +934,7 @@ int BOARD_STACKUP::GetLayerDistance( PCB_LAYER_ID aFirstLayer, PCB_LAYER_ID aSec
         const PCB_LAYER_ID layer = item->GetBrdLayerId();
 
         if( layer != UNDEFINED_LAYER && !IsCopperLayer( layer ) )
-            continue;   // Silk/mask layer
+            continue; // Silk/mask layer
 
         // Reached the start copper layer?  Start counting the next dielectric after it
         if( !start && ( layer != UNDEFINED_LAYER && layer == aFirstLayer ) )
@@ -982,33 +980,32 @@ int BOARD_STACKUP::GetDrillDepth( PCB_LAYER_ID aFirstLayer, PCB_LAYER_ID aSecond
     bool half = false;
     bool done = false;
 
-    auto processStackupItem =
-            [&]( const BOARD_STACKUP_ITEM* item )
+    auto processStackupItem = [&]( const BOARD_STACKUP_ITEM* item )
+    {
+        // Will be UNDEFINED_LAYER for dielectrics
+        const PCB_LAYER_ID layer = item->GetBrdLayerId();
+
+        if( layer != UNDEFINED_LAYER && !IsCopperLayer( layer ) )
+            return; // Silk/mask layer
+
+        if( item->GetSublayersCount() > 0 )
+        {
+            for( int sublayer = 0; sublayer < item->GetSublayersCount(); sublayer++ )
             {
-                // Will be UNDEFINED_LAYER for dielectrics
-                const PCB_LAYER_ID layer = item->GetBrdLayerId();
+                const int subThickness = item->GetThickness( sublayer );
+                total += half ? ( subThickness / 2 ) : subThickness;
+            }
+        }
+        else if( IsCopperLayer( layer ) )
+        {
+            total += BOARD_STACKUP_ITEM::GetCopperDefaultThickness();
+        }
 
-                if( layer != UNDEFINED_LAYER && !IsCopperLayer( layer ) )
-                    return;   // Silk/mask layer
-
-                if( item->GetSublayersCount() > 0 )
-                {
-                    for( int sublayer = 0; sublayer < item->GetSublayersCount(); sublayer++ )
-                    {
-                        const int subThickness = item->GetThickness( sublayer );
-                        total += half ? ( subThickness / 2 ) : subThickness;
-                    }
-                }
-                else if( IsCopperLayer( layer ) )
-                {
-                    total += BOARD_STACKUP_ITEM::GetCopperDefaultThickness();
-                }
-
-                if( half )
-                    done = true;
-                else if( layer == aSecondLayer )
-                    half = true;
-            };
+        if( half )
+            done = true;
+        else if( layer == aSecondLayer )
+            half = true;
+    };
 
     if( IsCopperLayerLowerThan( aSecondLayer, aFirstLayer ) )
     {
@@ -1039,8 +1036,7 @@ bool IsPrmSpecified( const wxString& aPrmValue )
 {
     // return true if the param value is specified:
 
-    if( !aPrmValue.IsEmpty()
-        && ( aPrmValue.CmpNoCase( NotSpecifiedPrm() ) != 0 )
+    if( !aPrmValue.IsEmpty() && ( aPrmValue.CmpNoCase( NotSpecifiedPrm() ) != 0 )
         && aPrmValue != wxGetTranslation( NotSpecifiedPrm() ) )
     {
         return true;

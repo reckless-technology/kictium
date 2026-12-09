@@ -47,13 +47,9 @@ JOB_EXPORT_PCB_IPC2581::JOB_EXPORT_PCB_IPC2581() :
 {
     m_params.emplace_back( new JOB_PARAM<IPC2581_VERSION>( "version", &m_version, m_version ) );
     m_params.emplace_back( new JOB_PARAM<bool>( "compress", &m_compress, m_compress ) );
-    m_params.emplace_back( new JOB_PARAM<wxString>( "field_bom_map.internal_id",
-                                                    &m_colInternalId,
-                                                    m_colInternalId ) );
+    m_params.emplace_back( new JOB_PARAM<wxString>( "field_bom_map.internal_id", &m_colInternalId, m_colInternalId ) );
     m_params.emplace_back( new JOB_PARAM<wxString>( "field_bom_map.mfg", &m_colMfg, m_colMfg ) );
-    m_params.emplace_back( new JOB_PARAM<wxString>( "field_bom_map.dist_pn",
-                                                    &m_colDistPn,
-                                                    m_colDistPn ) );
+    m_params.emplace_back( new JOB_PARAM<wxString>( "field_bom_map.dist_pn", &m_colDistPn, m_colDistPn ) );
     m_params.emplace_back( new JOB_PARAM<wxString>( "field_bom_map.dist", &m_colDist, m_colDist ) );
     m_params.emplace_back( new JOB_PARAM<wxString>( "bom_rev", &m_bomRev, m_bomRev ) );
     m_params.emplace_back( new JOB_PARAM<REF_DES>( "ref_des", &m_refDes, m_refDes ) );
@@ -98,5 +94,4 @@ void JOB_EXPORT_PCB_IPC2581::SetDefaultOutputPath( const wxString& aReferenceNam
     SetConfiguredOutputPath( fn.GetFullName() );
 }
 
-REGISTER_JOB( pcb_export_ipc2581, _HKI( "PCB: Export IPC-2581" ), KIWAY::FACE_PCB,
-              JOB_EXPORT_PCB_IPC2581 );
+REGISTER_JOB( pcb_export_ipc2581, _HKI( "PCB: Export IPC-2581" ), KIWAY::FACE_PCB, JOB_EXPORT_PCB_IPC2581 );

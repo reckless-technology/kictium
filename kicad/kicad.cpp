@@ -84,11 +84,10 @@ KIFACE_BASE& Kiface()
     // and abort — throwing here lets wxApp's top-level exception handler
     // pop a second modal dialog, which defeats the point of moving the
     // diagnostic to the terminal in the first place.
-    wxFprintf( stderr,
-               wxT( "Unexpected call to Kiface() in kicad/kicad.cpp — a "
-                    "project-manager-process code path is reaching into a "
-                    "kiface stub. Re-run with KICAD_TRACE=KICAD for a "
-                    "backtrace.\n" ) );
+    wxFprintf( stderr, wxT( "Unexpected call to Kiface() in kicad/kicad.cpp — a "
+                            "project-manager-process code path is reaching into a "
+                            "kiface stub. Re-run with KICAD_TRACE=KICAD for a "
+                            "backtrace.\n" ) );
     std::abort();
 }
 
@@ -105,7 +104,7 @@ bool PGM_KICAD::OnPgmInit()
 {
     App().SetAppDisplayName( GetProductName() );
 
-#if defined(DEBUG)
+#if defined( DEBUG )
     wxString absoluteArgv0 = wxStandardPaths::Get().GetExecutablePath();
 
     if( !wxIsAbsolutePath( absoluteArgv0 ) )
@@ -249,8 +248,8 @@ bool PGM_KICAD::OnPgmInit()
         };
 
         // The versioned TEMPLATE_DIR takes precedence over the search stack template path.
-        if( std::optional<wxString> v = ENV_VAR::GetVersionedEnvVarValue( GetLocalEnvVariables(),
-                                                                          wxT( "TEMPLATE_DIR" ) ) )
+        if( std::optional<wxString> v =
+                    ENV_VAR::GetVersionedEnvVarValue( GetLocalEnvVariables(), wxT( "TEMPLATE_DIR" ) ) )
         {
             if( !v->IsEmpty() )
                 insertExpanded( *v );
@@ -268,10 +267,10 @@ bool PGM_KICAD::OnPgmInit()
             insertExpanded( it->second.GetValue() );
     }
 
-    wxFrame*              frame         = nullptr;
-    KIWAY_PLAYER*         playerFrame   = nullptr;
-    KICAD_MANAGER_FRAME*  managerFrame  = nullptr;
-    MERGETOOL_FRAME*      mergetoolFrame = nullptr;
+    wxFrame*             frame = nullptr;
+    KIWAY_PLAYER*        playerFrame = nullptr;
+    KICAD_MANAGER_FRAME* managerFrame = nullptr;
+    MERGETOOL_FRAME*     mergetoolFrame = nullptr;
 
     // Editor frames register their API handlers in their constructors, so the API server must
     // be live before any frame is built.  The short-lived --mergetool driver skips it to avoid
@@ -281,8 +280,7 @@ bool PGM_KICAD::OnPgmInit()
         m_api_server = std::make_unique<KICAD_API_SERVER>();
         m_api_common_handler = std::make_unique<API_HANDLER_COMMON>();
         m_api_server->RegisterHandler( m_api_common_handler.get() );
-        m_api_libraries_handler = std::make_unique<API_HANDLER_LIBRARIES>(
-                LIBRARY_TABLE_TYPE::DESIGN_BLOCK );
+        m_api_libraries_handler = std::make_unique<API_HANDLER_LIBRARIES>( LIBRARY_TABLE_TYPE::DESIGN_BLOCK );
         m_api_server->RegisterHandler( m_api_libraries_handler.get() );
     }
 
@@ -298,7 +296,7 @@ bool PGM_KICAD::OnPgmInit()
 
         MERGETOOL_PATHS paths{ absolute( 0 ), absolute( 1 ), absolute( 2 ), absolute( 3 ) };
         mergetoolFrame = new MERGETOOL_FRAME( &Kiway, nullptr, paths );
-        frame          = mergetoolFrame;
+        frame = mergetoolFrame;
     }
     else if( appType == KICAD_MAIN_FRAME_T )
     {
@@ -426,8 +424,9 @@ bool PGM_KICAD::OnPgmInit()
         {
             wxFileName fn( projToLoad );
 
-            if( fn.Exists() && (   fn.GetExt() == FILEEXT::ProjectFileExtension
-                                || fn.GetExt() == FILEEXT::LegacyProjectFileExtension ) )
+            if( fn.Exists()
+                && ( fn.GetExt() == FILEEXT::ProjectFileExtension
+                     || fn.GetExt() == FILEEXT::LegacyProjectFileExtension ) )
             {
                 fn.MakeAbsolute();
 
@@ -476,7 +475,11 @@ bool PGM_KICAD::OnPgmInit()
         frame->Raise();
 
 #if defined( KICAD_NATIVE_MODEL_PREVIEW ) && defined( __WINDOWS__ )
-        frame->CallAfter( [frame] { MaybeShowModelPreviewSetupPrompt( frame ); } );
+        frame->CallAfter(
+                [frame]
+                {
+                    MaybeShowModelPreviewSetupPrompt( frame );
+                } );
 #endif
     }
 
@@ -531,7 +534,7 @@ void PGM_KICAD::OnPgmExit()
 
 void PGM_KICAD::MacOpenFile( const wxString& aFileName [[maybe_unused]] )
 {
-#if defined(__WXMAC__)
+#if defined( __WXMAC__ )
 
     KICAD_MANAGER_FRAME* frame = (KICAD_MANAGER_FRAME*) App().GetTopWindow();
 
@@ -553,15 +556,12 @@ void PGM_KICAD::Destroy()
 }
 
 
-KIWAY  Kiway( KFCTL_CPP_PROJECT_SUITE );
+KIWAY Kiway( KFCTL_CPP_PROJECT_SUITE );
 
 #ifdef NDEBUG
 // Define a custom assertion handler
-void CustomAssertHandler(const wxString& file,
-                         int line,
-                         const wxString& func,
-                         const wxString& cond,
-                         const wxString& msg)
+void CustomAssertHandler( const wxString& file, int line, const wxString& func, const wxString& cond,
+                          const wxString& msg )
 {
     Pgm().HandleAssert( file, line, func, cond, msg );
 }
@@ -572,7 +572,8 @@ void CustomAssertHandler(const wxString& file,
  */
 struct APP_KICAD : public wxApp
 {
-    APP_KICAD() : wxApp()
+    APP_KICAD() :
+            wxApp()
     {
         SetPgm( &program );
 
@@ -581,7 +582,7 @@ struct APP_KICAD : public wxApp
     }
 
 
-    bool OnInit()           override
+    bool OnInit() override
     {
 #ifdef NDEBUG
         // These checks generate extra assert noise
@@ -647,7 +648,7 @@ struct APP_KICAD : public wxApp
         {
             ret = wxApp::OnRun();
         }
-        catch(...)
+        catch( ... )
         {
             Pgm().HandleException( std::current_exception() );
         }
@@ -658,16 +659,10 @@ struct APP_KICAD : public wxApp
     }
 
 
-    void OnUnhandledException() override
-    {
-        Pgm().HandleException( std::current_exception(), true );
-    }
+    void OnUnhandledException() override { Pgm().HandleException( std::current_exception(), true ); }
 
 
-    int FilterEvent( wxEvent& aEvent ) override
-    {
-        return Pgm().FilterAppEvent( aEvent );
-    }
+    int FilterEvent( wxEvent& aEvent ) override { return Pgm().FilterAppEvent( aEvent ); }
 
 #if defined( DEBUG )
     /**
@@ -701,12 +696,12 @@ struct APP_KICAD : public wxApp
         {
             throw;
         }
-        catch(...)
+        catch( ... )
         {
             Pgm().HandleException( std::current_exception() );
         }
 
-        return false;   // continue on. Return false to abort program
+        return false; // continue on. Return false to abort program
     }
 #endif
 
@@ -716,10 +711,7 @@ struct APP_KICAD : public wxApp
      * @see http://wiki.wxwidgets.org/WxMac-specific_topics
      */
 #if defined( __WXMAC__ )
-    void MacOpenFile( const wxString& aFileName ) override
-    {
-        Pgm().MacOpenFile( aFileName );
-    }
+    void MacOpenFile( const wxString& aFileName ) override { Pgm().MacOpenFile( aFileName ); }
 #endif
 };
 

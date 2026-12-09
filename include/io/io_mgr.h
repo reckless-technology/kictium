@@ -36,7 +36,6 @@ using IO_RELEASER = std::unique_ptr<T>;
 class IO_MGR
 {
 public:
-
 };
 
 

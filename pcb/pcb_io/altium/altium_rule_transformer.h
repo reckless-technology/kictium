@@ -76,28 +76,47 @@ struct ALTIUM_RULE_TOKEN
     wxString sValue;
 
     ALTIUM_RULE_TOKEN() :
-            kind( ALTIUM_RULE_TOKEN_KIND::UNKNOWN ), pos( 0 ), iValue( 0 ), fValue( 0. ),
+            kind( ALTIUM_RULE_TOKEN_KIND::UNKNOWN ),
+            pos( 0 ),
+            iValue( 0 ),
+            fValue( 0. ),
             sValue( "" )
     {
     }
 
     ALTIUM_RULE_TOKEN( ALTIUM_RULE_TOKEN_KIND aKind, size_t aPos ) :
-            kind( aKind ), pos( aPos ), iValue( 0 ), fValue( 0. ), sValue( "" )
+            kind( aKind ),
+            pos( aPos ),
+            iValue( 0 ),
+            fValue( 0. ),
+            sValue( "" )
     {
     }
 
     ALTIUM_RULE_TOKEN( ALTIUM_RULE_TOKEN_KIND aKind, size_t aPos, long aValue ) :
-            kind( aKind ), pos( aPos ), iValue( aValue ), fValue( 0. ), sValue( "" )
+            kind( aKind ),
+            pos( aPos ),
+            iValue( aValue ),
+            fValue( 0. ),
+            sValue( "" )
     {
     }
 
     ALTIUM_RULE_TOKEN( ALTIUM_RULE_TOKEN_KIND aKind, size_t aPos, float aValue ) :
-            kind( aKind ), pos( aPos ), iValue( 0 ), fValue( aValue ), sValue( "" )
+            kind( aKind ),
+            pos( aPos ),
+            iValue( 0 ),
+            fValue( aValue ),
+            sValue( "" )
     {
     }
 
     ALTIUM_RULE_TOKEN( ALTIUM_RULE_TOKEN_KIND aKind, size_t aPos, wxString aValue ) :
-            kind( aKind ), pos( aPos ), iValue( 0 ), fValue( 0. ), sValue( aValue )
+            kind( aKind ),
+            pos( aPos ),
+            iValue( 0 ),
+            fValue( 0. ),
+            sValue( aValue )
     {
     }
 };
@@ -105,7 +124,9 @@ struct ALTIUM_RULE_TOKEN
 class ALTIUM_RULE_TOKENIZER
 {
 public:
-    ALTIUM_RULE_TOKENIZER( const wxString& aExpr ) : m_pos( 0 ), m_expr( aExpr )
+    ALTIUM_RULE_TOKENIZER( const wxString& aExpr ) :
+            m_pos( 0 ),
+            m_expr( aExpr )
     {
         m_it = m_expr.begin();
         Next();

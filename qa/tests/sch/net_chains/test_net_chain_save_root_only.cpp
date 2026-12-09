@@ -36,8 +36,7 @@
 
 // Test backdoor to push a fully-formed committed net chain into the graph without
 // needing a real RebuildNetChains() pass.  Friend-declared in connection_graph.h.
-void boost_test_inject_committed_net_chain( CONNECTION_GRAPH& aGraph,
-                                            std::unique_ptr<SCH_NETCHAIN> aChain )
+void boost_test_inject_committed_net_chain( CONNECTION_GRAPH& aGraph, std::unique_ptr<SCH_NETCHAIN> aChain )
 {
     aGraph.m_netChains->m_committedNetChains.push_back( std::move( aChain ) );
 }
@@ -49,8 +48,7 @@ struct NETCHAIN_SAVE_ROOT_FIXTURE
             m_settingsManager()
     {
         wxString tempDir = wxStandardPaths::Get().GetTempDir();
-        wxString projectPath =
-                tempDir + wxFileName::GetPathSeparator() + wxT( "test_netchain_save.kicad_pro" );
+        wxString projectPath = tempDir + wxFileName::GetPathSeparator() + wxT( "test_netchain_save.kicad_pro" );
         m_tempFiles.push_back( projectPath );
 
         m_settingsManager.LoadProject( projectPath.ToStdString() );
@@ -73,8 +71,7 @@ struct NETCHAIN_SAVE_ROOT_FIXTURE
     wxString GetTempFileName( const wxString& aPrefix )
     {
         wxString tempDir = wxStandardPaths::Get().GetTempDir();
-        wxString fileName = wxFileName::CreateTempFileName(
-                tempDir + wxFileName::GetPathSeparator() + aPrefix );
+        wxString fileName = wxFileName::CreateTempFileName( tempDir + wxFileName::GetPathSeparator() + aPrefix );
         m_tempFiles.push_back( fileName );
         return fileName;
     }
@@ -102,11 +99,11 @@ BOOST_FIXTURE_TEST_CASE( NetChainSavedOnlyOnRootSheetFile, NETCHAIN_SAVE_ROOT_FI
     std::vector<SCH_SHEET*> topSheets = m_schematic->GetTopLevelSheets();
     BOOST_REQUIRE( !topSheets.empty() );
 
-    SCH_SHEET*  topSheet  = topSheets[0];
+    SCH_SHEET*  topSheet = topSheets[0];
     SCH_SCREEN* topScreen = topSheet->GetScreen();
     BOOST_REQUIRE( topScreen );
 
-    SCH_SHEET*  subSheet  = new SCH_SHEET( m_schematic.get() );
+    SCH_SHEET*  subSheet = new SCH_SHEET( m_schematic.get() );
     SCH_SCREEN* subScreen = new SCH_SCREEN( m_schematic.get() );
     subSheet->SetName( "SubSheet" );
     subSheet->SetScreen( subScreen );
@@ -135,10 +132,8 @@ BOOST_FIXTURE_TEST_CASE( NetChainSavedOnlyOnRootSheetFile, NETCHAIN_SAVE_ROOT_FI
     m_tempFiles.push_back( subFileName );
 
     SCH_IO_KICAD_SEXPR io;
-    BOOST_CHECK_NO_THROW(
-            io.SaveSchematicFile( topFileName, topSheet, m_schematic.get() ) );
-    BOOST_CHECK_NO_THROW(
-            io.SaveSchematicFile( subFileName, subSheet, m_schematic.get() ) );
+    BOOST_CHECK_NO_THROW( io.SaveSchematicFile( topFileName, topSheet, m_schematic.get() ) );
+    BOOST_CHECK_NO_THROW( io.SaveSchematicFile( subFileName, subSheet, m_schematic.get() ) );
 
     BOOST_REQUIRE( wxFileExists( topFileName ) );
     BOOST_REQUIRE( wxFileExists( subFileName ) );

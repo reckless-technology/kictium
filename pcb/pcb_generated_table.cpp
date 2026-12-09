@@ -87,7 +87,8 @@ PCB_GENERATED_TABLE::PCB_GENERATED_TABLE( const PCB_GENERATED_TABLE& aOther ) :
         m_precision( aOther.m_precision ),
         m_rowKeys( aOther.m_rowKeys ),
         m_hidden( aOther.m_hidden )
-{}
+{
+}
 
 
 void PCB_GENERATED_TABLE::swapData( BOARD_ITEM* aImage )
@@ -141,8 +142,7 @@ void PCB_GENERATED_TABLE::ApplySettings( const PCB_GENERATED_TABLE& aOther )
 bool PCB_GENERATED_TABLE::generatedEquals( const PCB_GENERATED_TABLE& aOther ) const
 {
     return m_columns == aOther.m_columns && m_units == aOther.m_units && m_precision == aOther.m_precision
-           && m_rowKeys == aOther.m_rowKeys && m_hidden == aOther.m_hidden
-           && PCB_TABLE::operator==( aOther );
+           && m_rowKeys == aOther.m_rowKeys && m_hidden == aOther.m_hidden && PCB_TABLE::operator==( aOther );
 }
 
 
@@ -171,9 +171,9 @@ std::vector<GENERATED_TABLE_COLUMN> PCB_GENERATED_TABLE::AllColumns() const
 
     for( size_t pos = 0; pos < total; ++pos )
     {
-        const bool hiddenHere = hidden < m_hidden.size()
-                                && ( m_hidden[hidden].m_Position == static_cast<int>( pos )
-                                     || shown == m_columns.size() );
+        const bool hiddenHere =
+                hidden < m_hidden.size()
+                && ( m_hidden[hidden].m_Position == static_cast<int>( pos ) || shown == m_columns.size() );
 
         if( hiddenHere )
             all.push_back( m_hidden[hidden++].m_Column );
@@ -363,9 +363,9 @@ int PCB_GENERATED_TABLE::minRowHeight( int aRow ) const
         // Centred text ignores the vertical margins, while top and bottom text sits one margin in
         switch( cell->GetVertJustify() )
         {
-        case GR_TEXT_V_ALIGN_TOP:    height = std::max( height, cell->GetMarginTop() + below ); break;
+        case GR_TEXT_V_ALIGN_TOP: height = std::max( height, cell->GetMarginTop() + below ); break;
         case GR_TEXT_V_ALIGN_BOTTOM: height = std::max( height, cell->GetMarginBottom() + above ); break;
-        default:                     height = std::max( height, 2 * std::max( above, below ) ); break;
+        default: height = std::max( height, 2 * std::max( above, below ) ); break;
         }
     }
 
@@ -620,9 +620,9 @@ void PCB_GENERATED_TABLE::placeCells( COLUMN_REMAP& aRemap )
     {
         for( int col = 0; col < aRemap.m_NewCols; ++col )
         {
-            const size_t    idx = static_cast<size_t>( row ) * aRemap.m_NewCols + col;
-            const SLOT&     slot = slots[static_cast<size_t>( row ) * aRemap.m_OldCols
-                                     + std::min( col, aRemap.m_OldCols - 1 )];
+            const size_t idx = static_cast<size_t>( row ) * aRemap.m_NewCols + col;
+            const SLOT&  slot =
+                    slots[static_cast<size_t>( row ) * aRemap.m_OldCols + std::min( col, aRemap.m_OldCols - 1 )];
             PCB_TABLECELL*& cell = aRemap.m_Cells[idx];
 
             // Moved rather than given new corners, since a rotated cell can be a polygon
@@ -659,8 +659,8 @@ void PCB_GENERATED_TABLE::styleCreatedCells( const std::vector<CELL_ORIGIN>& aOr
         if( aOrigin[idx] != CELL_ORIGIN::CREATED )
             continue;
 
-        const int row = static_cast<int>( idx ) / cols;
-        const int col = static_cast<int>( idx ) % cols;
+        const int            row = static_cast<int>( idx ) / cols;
+        const int            col = static_cast<int>( idx ) % cols;
         const PCB_TABLECELL* donor = nullptr;
 
         for( int dist = 1; dist < cols && !donor; ++dist )
@@ -916,13 +916,12 @@ bool PCB_GENERATED_TABLE::IsStale( const BOARD& aBoard ) const
     if( GetColCount() != cols || GetRowCount() != rows )
         return true;
 
-    const auto differs =
-            [&]( int aRow, int aCol, const wxString& aText )
-            {
-                const PCB_TABLECELL* cell = GetCell( aRow, aCol );
+    const auto differs = [&]( int aRow, int aCol, const wxString& aText )
+    {
+        const PCB_TABLECELL* cell = GetCell( aRow, aCol );
 
-                return !cell || cell->GetText() != aText;
-            };
+        return !cell || cell->GetText() != aText;
+    };
 
     for( int col = 0; col < cols; ++col )
     {
@@ -1000,23 +999,22 @@ void PCB_GENERATED_TABLE::RebuildCells( const BOARD& aBoard, GENERATED_TABLE_REF
             m_rowKeys[ii] = newRowKeys[ii];
     }
 
-    const auto setCell =
-            [&]( int aRow, int aCol, const wxString& aText )
-            {
-                PCB_TABLECELL* cell = GetCell( aRow, aCol );
+    const auto setCell = [&]( int aRow, int aCol, const wxString& aText )
+    {
+        PCB_TABLECELL* cell = GetCell( aRow, aCol );
 
-                if( !cell )
-                    return;
+        if( !cell )
+            return;
 
-                if( !existing.count( cell->m_Uuid ) )
-                    styleFromColumn( cell, aRow, aCol, existing );
+        if( !existing.count( cell->m_Uuid ) )
+            styleFromColumn( cell, aRow, aCol, existing );
 
-                cell->SetText( aText );
+        cell->SetText( aText );
 
-                // The column's alignment, which was otherwise editable, serialized and
-                // ignored
-                cell->SetHorizJustify( toHorizJustify( m_columns[aCol].m_Align ) );
-            };
+        // The column's alignment, which was otherwise editable, serialized and
+        // ignored
+        cell->SetHorizJustify( toHorizJustify( m_columns[aCol].m_Align ) );
+    };
 
     for( int col = 0; col < cols; ++col )
         setCell( 0, col, m_columns[col].m_Heading );
@@ -1133,15 +1131,14 @@ static struct PCB_GENERATED_TABLE_DESC
         // Registered again below so it sits beside Column Separators
         propMgr.Mask( TYPE_HASH( PCB_GENERATED_TABLE ), TYPE_HASH( PCB_TABLE ), _HKI( "Row Separators" ) );
 
-        auto differs =
-                []( bool ( PCB_GENERATED_TABLE::*aTest )() const )
-                {
-                    return [aTest]( INSPECTABLE* aItem ) -> bool
-                    {
-                        PCB_GENERATED_TABLE* table = dynamic_cast<PCB_GENERATED_TABLE*>( aItem );
-                        return table && ( table->*aTest )();
-                    };
-                };
+        auto differs = []( bool ( PCB_GENERATED_TABLE::*aTest )() const )
+        {
+            return [aTest]( INSPECTABLE* aItem ) -> bool
+            {
+                PCB_GENERATED_TABLE* table = dynamic_cast<PCB_GENERATED_TABLE*>( aItem );
+                return table && ( table->*aTest )();
+            };
+        };
 
         const wxString tableProps = _( "Table Properties" );
 

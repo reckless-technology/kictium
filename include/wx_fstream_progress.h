@@ -25,27 +25,24 @@
 class wxFileOutputStreamWithProgress : public wxFileOutputStream
 {
 public:
-    wxFileOutputStreamWithProgress( const wxString& aFileName )
-        : wxFileOutputStream( aFileName )
+    wxFileOutputStreamWithProgress( const wxString& aFileName ) :
+            wxFileOutputStream( aFileName )
     {
     }
 
-    wxFileOutputStreamWithProgress( wxFile& aFile )
-        : wxFileOutputStream( aFile )
+    wxFileOutputStreamWithProgress( wxFile& aFile ) :
+            wxFileOutputStream( aFile )
     {
     }
 
-    wxFileOutputStreamWithProgress( int aFd )
-        : wxFileOutputStream( aFd )
+    wxFileOutputStreamWithProgress( int aFd ) :
+            wxFileOutputStream( aFd )
     {
     }
 
     virtual ~wxFileOutputStreamWithProgress() = default;
 
-    void SetProgressCallback( std::function<void( size_t )> aCallback )
-    {
-        m_callback = std::move( aCallback );
-    }
+    void SetProgressCallback( std::function<void( size_t )> aCallback ) { m_callback = std::move( aCallback ); }
 
     virtual size_t OnSysWrite( const void* aBuffer, size_t aSize ) override
     {

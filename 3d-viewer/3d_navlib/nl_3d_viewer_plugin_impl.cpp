@@ -77,8 +77,7 @@ bool equals( glm::mat<L, C, T, Q> const& aFirst, glm::mat<L, C, T, Q> const& aSe
 }
 
 
-NL_3D_VIEWER_PLUGIN_IMPL::NL_3D_VIEWER_PLUGIN_IMPL( EDA_3D_CANVAS* aCanvas,
-                                                    const std::string& aProfileHint ) :
+NL_3D_VIEWER_PLUGIN_IMPL::NL_3D_VIEWER_PLUGIN_IMPL( EDA_3D_CANVAS* aCanvas, const std::string& aProfileHint ) :
         NAV_3D( false, false ),
         m_canvas( aCanvas ),
         m_capIsMoving( false )
@@ -111,12 +110,13 @@ EDA_3D_CANVAS* NL_3D_VIEWER_PLUGIN_IMPL::GetCanvas() const
 
 void NL_3D_VIEWER_PLUGIN_IMPL::Connect()
 {
-    SafeNavlibInit( [this]()
-    {
-        EnableNavigation( true );
-        PutFrameTimingSource( TimingSource::SpaceMouse );
-        exportCommandsAndImages();
-    } );
+    SafeNavlibInit(
+            [this]()
+            {
+                EnableNavigation( true );
+                PutFrameTimingSource( TimingSource::SpaceMouse );
+                exportCommandsAndImages();
+            } );
 }
 
 
@@ -139,8 +139,7 @@ CATEGORY_STORE::iterator add_category( std::string aCategoryPath, CATEGORY_STORE
     }
 
     std::string                name = aCategoryPath.substr( pos + 1 );
-    std::unique_ptr<CCategory> categoryNode =
-            std::make_unique<CCategory>( aCategoryPath.c_str(), name.c_str() );
+    std::unique_ptr<CCategory> categoryNode = std::make_unique<CCategory>( aCategoryPath.c_str(), name.c_str() );
 
     CATEGORY_STORE::iterator iter = aCategoryStore.insert(
             aCategoryStore.end(), CATEGORY_STORE::value_type( aCategoryPath, categoryNode.get() ) );
@@ -221,8 +220,7 @@ void NL_3D_VIEWER_PLUGIN_IMPL::exportCommandsAndImages()
             {
                 wxStreamBuffer* streamBuffer = imageStream.GetOutputStreamBuffer();
                 TDx::CImage     tdxImage = TDx::CImage::FromData( "", 0, name.c_str() );
-                tdxImage.AssignImage( std::string( reinterpret_cast<const char*>(
-                                                           streamBuffer->GetBufferStart() ),
+                tdxImage.AssignImage( std::string( reinterpret_cast<const char*>( streamBuffer->GetBufferStart() ),
                                                    streamBuffer->GetBufferSize() ),
                                       0 );
 
@@ -231,11 +229,10 @@ void NL_3D_VIEWER_PLUGIN_IMPL::exportCommandsAndImages()
             }
         }
 
-        wxLogTrace( m_logTrace, wxT( "Inserting command: %s,  description: %s,  in category:  %s" ),
-                    name, description, iter->first );
+        wxLogTrace( m_logTrace, wxT( "Inserting command: %s,  description: %s,  in category:  %s" ), name, description,
+                    iter->first );
 
-        iter->second->push_back(
-                CCommand( std::move( name ), std::move( label ), std::move( description ) ) );
+        iter->second->push_back( CCommand( std::move( name ), std::move( label ), std::move( description ) ) );
     }
 
     NAV_3D::AddCommandSet( commandSet );

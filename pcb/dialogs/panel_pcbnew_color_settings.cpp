@@ -122,19 +122,24 @@ std::string g_previewBoard =
         "  (footprint \"Wire_Pads:SolderWirePad_single_1-2mmDrill\" (layer \"F.Cu\")\n"
         "    (tstamp 196cc548-e42d-4d1f-b07f-f00a85d6308b)\n"
         "    (at 22.7 34.09)\n"
-        "    (property \"Reference\" \"\" (at 0 -3.81 0) (layer \"F.SilkS\") hide (tstamp 6d50c232-866c-4b86-8aff-b6f4f27af92c)\n"
+        "    (property \"Reference\" \"\" (at 0 -3.81 0) (layer \"F.SilkS\") hide (tstamp "
+        "6d50c232-866c-4b86-8aff-b6f4f27af92c)\n"
         "      (effects (font (size 1 1) (thickness 0.15)))\n"
         "    )\n"
-        "    (property \"Value\" \"SolderWirePad_single_1-2mmDrill\" (at 11.4 2.81 0) (layer \"F.Fab\") (tstamp b7a15261-2581-4434-810f-55e348906d24)\n"
+        "    (property \"Value\" \"SolderWirePad_single_1-2mmDrill\" (at 11.4 2.81 0) (layer \"F.Fab\") (tstamp "
+        "b7a15261-2581-4434-810f-55e348906d24)\n"
         "      (effects (font (size 1 1) (thickness 0.15)))\n"
         "    )\n"
-        "    (property \"Footprint\" \"\" (at 0 0 0 unlocked) (layer \"F.Fab\") hide (tstamp a6b3c7f8-29ac-4f13-86a1-b0dd4581afbe)\n"
+        "    (property \"Footprint\" \"\" (at 0 0 0 unlocked) (layer \"F.Fab\") hide (tstamp "
+        "a6b3c7f8-29ac-4f13-86a1-b0dd4581afbe)\n"
         "      (effects (font (size 1.27 1.27)))\n"
         "    )\n"
-        "    (property \"Datasheet\" \"\" (at 0 0 0 unlocked) (layer \"F.Fab\") hide (tstamp 0adf18bc-873a-45c5-ba4c-e9c8b29d0909)\n"
+        "    (property \"Datasheet\" \"\" (at 0 0 0 unlocked) (layer \"F.Fab\") hide (tstamp "
+        "0adf18bc-873a-45c5-ba4c-e9c8b29d0909)\n"
         "      (effects (font (size 1.27 1.27)))\n"
         "    )\n"
-        "    (property \"Description\" \"\" (at 0 0 0 unlocked) (layer \"F.Fab\") hide (tstamp 60e1a8b7-e355-4adf-b996-956d4525cff6)\n"
+        "    (property \"Description\" \"\" (at 0 0 0 unlocked) (layer \"F.Fab\") hide (tstamp "
+        "60e1a8b7-e355-4adf-b996-956d4525cff6)\n"
         "      (effects (font (size 1.27 1.27)))\n"
         "    )\n"
         "    (attr through_hole)\n"
@@ -149,19 +154,24 @@ std::string g_previewBoard =
         "    (at 21.675 27.9525)\n"
         "    (descr \"CP, Radial series, Radial, pin pitch=2.00mm, , diameter=5mm, Electrolytic Capacitor\")\n"
         "    (tags \"CP Radial series Radial pin pitch 2.00mm  diameter 5mm Electrolytic Capacitor\")\n"
-        "    (property \"Reference\" \"C48\" (at 0.9525 -3.33375 0) (layer \"F.SilkS\") (tstamp dfc53a4c-91a2-4c4c-b399-a47b59d95339)\n"
+        "    (property \"Reference\" \"C48\" (at 0.9525 -3.33375 0) (layer \"F.SilkS\") (tstamp "
+        "dfc53a4c-91a2-4c4c-b399-a47b59d95339)\n"
         "      (effects (font (size 1 1.2) (thickness 0.22)))\n"
         "    )\n"
-        "    (property \"Value\" \"47uF\" (at 4.775 -0.00125 90) (layer \"F.Fab\") (tstamp 2d0cb149-f436-43e7-b1eb-c65c4629a1f1)\n"
+        "    (property \"Value\" \"47uF\" (at 4.775 -0.00125 90) (layer \"F.Fab\") (tstamp "
+        "2d0cb149-f436-43e7-b1eb-c65c4629a1f1)\n"
         "      (effects (font (size 1 1) (thickness 0.15)))\n"
         "    )\n"
-        "    (property \"Footprint\" \"\" (at 0 0 0 unlocked) (layer \"F.Fab\") hide (tstamp 1d00ae27-ea08-4947-a007-a9df95b34a71)\n"
+        "    (property \"Footprint\" \"\" (at 0 0 0 unlocked) (layer \"F.Fab\") hide (tstamp "
+        "1d00ae27-ea08-4947-a007-a9df95b34a71)\n"
         "      (effects (font (size 1.27 1.27)))\n"
         "    )\n"
-        "    (property \"Datasheet\" \"\" (at 0 0 0 unlocked) (layer \"F.Fab\") hide (tstamp fc15f046-980f-4738-8b14-d405039da18e)\n"
+        "    (property \"Datasheet\" \"\" (at 0 0 0 unlocked) (layer \"F.Fab\") hide (tstamp "
+        "fc15f046-980f-4738-8b14-d405039da18e)\n"
         "      (effects (font (size 1.27 1.27)))\n"
         "    )\n"
-        "    (property \"Description\" \"\" (at 0 0 0 unlocked) (layer \"F.Fab\") hide (tstamp e6704392-962c-47bc-b177-1ab07d70310f)\n"
+        "    (property \"Description\" \"\" (at 0 0 0 unlocked) (layer \"F.Fab\") hide (tstamp "
+        "e6704392-962c-47bc-b177-1ab07d70310f)\n"
         "      (effects (font (size 1.27 1.27)))\n"
         "    )\n"
         "    (attr through_hole)\n"
@@ -188,7 +198,8 @@ std::string g_previewBoard =
         "    (fp_line (start -1.6 -0.65) (end -1.6 0.65)\n"
         "      (stroke (width 0.1) (type solid)) (layer \"F.Fab\") (tstamp 8b6277e9-17a1-4f65-80cc-586ab7b3f75b))\n"
         "    (fp_circle (center 1 0) (end 3.5 0)\n"
-        "      (stroke (width 0.1) (type solid)) (fill none) (layer \"F.Fab\") (tstamp 2bce3e04-d9c6-4eff-84a1-edabbb01864d))\n"
+        "      (stroke (width 0.1) (type solid)) (fill none) (layer \"F.Fab\") (tstamp "
+        "2bce3e04-d9c6-4eff-84a1-edabbb01864d))\n"
         "    (pad \"1\" thru_hole rect (at 0 0) (size 1.4 1.4) (drill 0.8) (layers \"*.Cu\" \"*.Mask\")\n"
         "      (net 1 \"GND\")\n"
         "      (tstamp 7920b7f9-55c4-4584-bf5c-436e8ef95e74)\n"
@@ -207,26 +218,33 @@ std::string g_previewBoard =
         "  (footprint \"Wire_Pads:SolderWirePad_single_1mmDrill\" locked (layer \"F.Cu\")\n"
         "    (tstamp 473e3291-e4a8-4615-824b-1aa98b60e481)\n"
         "    (at 44.8525 24.46)\n"
-        "    (property \"Reference\" \"Hidden RefDes\" (at -0.2835 7.47025 180) (layer \"F.SilkS\") hide (tstamp 02d2fb75-3428-4538-b599-cd811796b4d9)\n"
+        "    (property \"Reference\" \"Hidden RefDes\" (at -0.2835 7.47025 180) (layer \"F.SilkS\") hide (tstamp "
+        "02d2fb75-3428-4538-b599-cd811796b4d9)\n"
         "      (effects (font (size 1 1) (thickness 0.15)))\n"
         "    )\n"
-        "    (property \"Value\" \"Hidden Value\" (at -0.2135 9.05025 0) (layer \"F.Fab\") hide (tstamp 2b366321-55c2-4e5a-8a51-2cf0a1c7c64e)\n"
+        "    (property \"Value\" \"Hidden Value\" (at -0.2135 9.05025 0) (layer \"F.Fab\") hide (tstamp "
+        "2b366321-55c2-4e5a-8a51-2cf0a1c7c64e)\n"
         "      (effects (font (size 1 1) (thickness 0.15)))\n"
         "    )\n"
-        "    (property \"Footprint\" \"\" (at 0 0 0 unlocked) (layer \"F.Fab\") hide (tstamp ca97624b-7df3-4ad8-a2a6-60d0a02d3efd)\n"
+        "    (property \"Footprint\" \"\" (at 0 0 0 unlocked) (layer \"F.Fab\") hide (tstamp "
+        "ca97624b-7df3-4ad8-a2a6-60d0a02d3efd)\n"
         "      (effects (font (size 1.27 1.27)))\n"
         "    )\n"
-        "    (property \"Datasheet\" \"\" (at 0 0 0 unlocked) (layer \"F.Fab\") hide (tstamp 62bc6f1f-e188-4e61-93bb-5273bf6d230c)\n"
+        "    (property \"Datasheet\" \"\" (at 0 0 0 unlocked) (layer \"F.Fab\") hide (tstamp "
+        "62bc6f1f-e188-4e61-93bb-5273bf6d230c)\n"
         "      (effects (font (size 1.27 1.27)))\n"
         "    )\n"
-        "    (property \"Description\" \"\" (at 0 0 0 unlocked) (layer \"F.Fab\") hide (tstamp 5f3ff16c-b3ca-4ec3-a748-1d3730f9efd6)\n"
+        "    (property \"Description\" \"\" (at 0 0 0 unlocked) (layer \"F.Fab\") hide (tstamp "
+        "5f3ff16c-b3ca-4ec3-a748-1d3730f9efd6)\n"
         "      (effects (font (size 1.27 1.27)))\n"
         "    )\n"
         "    (attr through_hole)\n"
-        "    (fp_text user \"LED\" (at 0.15875 3.33375 90) (layer \"F.SilkS\") (tstamp f36fd79c-0dff-4a81-b4b4-9e222e82814f)\n"
+        "    (fp_text user \"LED\" (at 0.15875 3.33375 90) (layer \"F.SilkS\") (tstamp "
+        "f36fd79c-0dff-4a81-b4b4-9e222e82814f)\n"
         "      (effects (font (size 1 1.1) (thickness 0.25)))\n"
         "    )\n"
-        "    (pad \"1\" thru_hole circle locked (at 0 0) (size 2.49936 2.49936) (drill 1.00076) (layers \"*.Cu\" \"*.Mask\")\n"
+        "    (pad \"1\" thru_hole circle locked (at 0 0) (size 2.49936 2.49936) (drill 1.00076) (layers \"*.Cu\" "
+        "\"*.Mask\")\n"
         "      (tstamp ec712720-3eda-4621-ad13-dc832c80aef6)\n"
         "    )\n"
         "  )\n"
@@ -234,23 +252,29 @@ std::string g_previewBoard =
         "  (footprint \"Wire_Pads:SolderWirePad_single_1mmDrill\" (layer \"F.Cu\")\n"
         "    (tstamp 621d7aa9-bc19-436a-9ebe-ef9cdda47103)\n"
         "    (at 44.8525 20.9675)\n"
-        "    (property \"Reference\" \"\" (at 2.2225 0 90) (layer \"F.SilkS\") hide (tstamp dc982b23-a764-4ef4-924b-4c90cf7e51bc)\n"
+        "    (property \"Reference\" \"\" (at 2.2225 0 90) (layer \"F.SilkS\") hide (tstamp "
+        "dc982b23-a764-4ef4-924b-4c90cf7e51bc)\n"
         "      (effects (font (size 1.3 1.5) (thickness 0.25)))\n"
         "    )\n"
-        "    (property \"Value\" \"Front Panel PWR\" (at 2.4575 1.72375 90) (layer \"F.Fab\") (tstamp a89dd8b8-81fc-41a9-a224-79f778e145ca)\n"
+        "    (property \"Value\" \"Front Panel PWR\" (at 2.4575 1.72375 90) (layer \"F.Fab\") (tstamp "
+        "a89dd8b8-81fc-41a9-a224-79f778e145ca)\n"
         "      (effects (font (size 1 1) (thickness 0.15)))\n"
         "    )\n"
-        "    (property \"Footprint\" \"\" (at 0 0 0 unlocked) (layer \"F.Fab\") hide (tstamp 274a983a-eb53-4c65-82c2-2d345192516a)\n"
+        "    (property \"Footprint\" \"\" (at 0 0 0 unlocked) (layer \"F.Fab\") hide (tstamp "
+        "274a983a-eb53-4c65-82c2-2d345192516a)\n"
         "      (effects (font (size 1.27 1.27)))\n"
         "    )\n"
-        "    (property \"Datasheet\" \"\" (at 0 0 0 unlocked) (layer \"F.Fab\") hide (tstamp 66d93d94-d821-4b6e-8c39-af797ff3e592)\n"
+        "    (property \"Datasheet\" \"\" (at 0 0 0 unlocked) (layer \"F.Fab\") hide (tstamp "
+        "66d93d94-d821-4b6e-8c39-af797ff3e592)\n"
         "      (effects (font (size 1.27 1.27)))\n"
         "    )\n"
-        "    (property \"Description\" \"\" (at 0 0 0 unlocked) (layer \"F.Fab\") hide (tstamp 3c027815-7b5d-4456-994c-abd93403f141)\n"
+        "    (property \"Description\" \"\" (at 0 0 0 unlocked) (layer \"F.Fab\") hide (tstamp "
+        "3c027815-7b5d-4456-994c-abd93403f141)\n"
         "      (effects (font (size 1.27 1.27)))\n"
         "    )\n"
         "    (attr through_hole)\n"
-        "    (fp_text user \"12V\" (at 0.15875 -3.33375 90) (layer \"F.SilkS\") (tstamp 2ca6df83-f367-4aad-b4c2-1c3d5fe3b65e)\n"
+        "    (fp_text user \"12V\" (at 0.15875 -3.33375 90) (layer \"F.SilkS\") (tstamp "
+        "2ca6df83-f367-4aad-b4c2-1c3d5fe3b65e)\n"
         "      (effects (font (size 1 1.1) (thickness 0.25)))\n"
         "    )\n"
         "    (pad \"1\" thru_hole circle (at 0 0) (size 2.49936 2.49936) (drill 1.00076) (layers \"*.Cu\" \"*.Mask\")\n"
@@ -262,21 +286,28 @@ std::string g_previewBoard =
         "  (footprint \"Resistors_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal\" (layer \"F.Cu\")\n"
         "    (tstamp 90b0a5fc-e8b0-4fa0-a8bd-198c1d756a29)\n"
         "    (at 28.9775 20.9675)\n"
-        "    (descr \"Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf\")\n"
-        "    (tags \"Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm\")\n"
-        "    (property \"Reference\" \"R74\" (at 5.08 0 0) (layer \"F.SilkS\") (tstamp 9a6b9e83-9fea-4ae3-a69d-0de871c2078e)\n"
+        "    (descr \"Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, "
+        "length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf\")\n"
+        "    (tags \"Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm "
+        "diameter 2.5mm\")\n"
+        "    (property \"Reference\" \"R74\" (at 5.08 0 0) (layer \"F.SilkS\") (tstamp "
+        "9a6b9e83-9fea-4ae3-a69d-0de871c2078e)\n"
         "      (effects (font (size 1.4 1.6) (thickness 0.3)))\n"
         "    )\n"
-        "    (property \"Value\" \"10K\" (at 12.2925 3.50375 90) (layer \"F.Fab\") (tstamp d73aa2bc-2e81-4c7a-8f14-4de04daa74aa)\n"
+        "    (property \"Value\" \"10K\" (at 12.2925 3.50375 90) (layer \"F.Fab\") (tstamp "
+        "d73aa2bc-2e81-4c7a-8f14-4de04daa74aa)\n"
         "      (effects (font (size 1 1) (thickness 0.15)))\n"
         "    )\n"
-        "    (property \"Footprint\" \"\" (at 0 0 0 unlocked) (layer \"F.Fab\") hide (tstamp 8964928e-5ea8-4294-9c67-2d6d21142692)\n"
+        "    (property \"Footprint\" \"\" (at 0 0 0 unlocked) (layer \"F.Fab\") hide (tstamp "
+        "8964928e-5ea8-4294-9c67-2d6d21142692)\n"
         "      (effects (font (size 1.27 1.27)))\n"
         "    )\n"
-        "    (property \"Datasheet\" \"\" (at 0 0 0 unlocked) (layer \"F.Fab\") hide (tstamp 11bd1bc4-f7c3-4227-93c2-84186af404bf)\n"
+        "    (property \"Datasheet\" \"\" (at 0 0 0 unlocked) (layer \"F.Fab\") hide (tstamp "
+        "11bd1bc4-f7c3-4227-93c2-84186af404bf)\n"
         "      (effects (font (size 1.27 1.27)))\n"
         "    )\n"
-        "    (property \"Description\" \"\" (at 0 0 0 unlocked) (layer \"F.Fab\") hide (tstamp 55bd9566-29a3-4408-88d8-16b844b1b553)\n"
+        "    (property \"Description\" \"\" (at 0 0 0 unlocked) (layer \"F.Fab\") hide (tstamp "
+        "55bd9566-29a3-4408-88d8-16b844b1b553)\n"
         "      (effects (font (size 1.27 1.27)))\n"
         "    )\n"
         "    (attr through_hole)\n"
@@ -319,7 +350,8 @@ std::string g_previewBoard =
         "    (pad \"2\" thru_hole circle (at 10.16 0) (size 1.8 1.8) (drill 0.85) (layers \"*.Cu\" \"*.Mask\")\n"
         "      (tstamp 6386fdb7-f3d1-4839-9830-ab733b3e8d94)\n"
         "    )\n"
-        "    (model \"${KICAD7_3DMODEL_DIR}/Resistors_THT.3dshapes/R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal.wrl\"\n"
+        "    (model "
+        "\"${KICAD7_3DMODEL_DIR}/Resistors_THT.3dshapes/R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal.wrl\"\n"
         "      (offset (xyz 0 0 0))\n"
         "      (scale (xyz 0.393701 0.393701 0.393701))\n"
         "      (rotate (xyz 0 0 0))\n"
@@ -329,21 +361,28 @@ std::string g_previewBoard =
         "  (footprint \"Resistors_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal\" (layer \"F.Cu\")\n"
         "    (tstamp c3f66ae9-669e-4889-915f-2cccae13db42)\n"
         "    (at 28.9775 27.9525)\n"
-        "    (descr \"Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf\")\n"
-        "    (tags \"Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm\")\n"
-        "    (property \"Reference\" \"R75\" (at 5.08 0 0) (layer \"F.SilkS\") (tstamp ef6e671a-a5ac-4bc4-8077-708c1a429470)\n"
+        "    (descr \"Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, "
+        "length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf\")\n"
+        "    (tags \"Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm "
+        "diameter 2.5mm\")\n"
+        "    (property \"Reference\" \"R75\" (at 5.08 0 0) (layer \"F.SilkS\") (tstamp "
+        "ef6e671a-a5ac-4bc4-8077-708c1a429470)\n"
         "      (effects (font (size 1.4 1.6) (thickness 0.3)))\n"
         "    )\n"
-        "    (property \"Value\" \"4K7\" (at 12.2925 0.06875 90) (layer \"F.Fab\") (tstamp 2c71cca7-0f57-4ce3-b3f4-64c98749588d)\n"
+        "    (property \"Value\" \"4K7\" (at 12.2925 0.06875 90) (layer \"F.Fab\") (tstamp "
+        "2c71cca7-0f57-4ce3-b3f4-64c98749588d)\n"
         "      (effects (font (size 1 1) (thickness 0.15)))\n"
         "    )\n"
-        "    (property \"Footprint\" \"\" (at 0 0 0 unlocked) (layer \"F.Fab\") hide (tstamp ee2af228-77e9-4aea-8ccc-eabd18245aee)\n"
+        "    (property \"Footprint\" \"\" (at 0 0 0 unlocked) (layer \"F.Fab\") hide (tstamp "
+        "ee2af228-77e9-4aea-8ccc-eabd18245aee)\n"
         "      (effects (font (size 1.27 1.27)))\n"
         "    )\n"
-        "    (property \"Datasheet\" \"\" (at 0 0 0 unlocked) (layer \"F.Fab\") hide (tstamp 71692634-84a4-4f4d-a683-67f68f7bd38d)\n"
+        "    (property \"Datasheet\" \"\" (at 0 0 0 unlocked) (layer \"F.Fab\") hide (tstamp "
+        "71692634-84a4-4f4d-a683-67f68f7bd38d)\n"
         "      (effects (font (size 1.27 1.27)))\n"
         "    )\n"
-        "    (property \"Description\" \"\" (at 0 0 0 unlocked) (layer \"F.Fab\") hide (tstamp 44965976-d154-424e-b008-3052b4a3aede)\n"
+        "    (property \"Description\" \"\" (at 0 0 0 unlocked) (layer \"F.Fab\") hide (tstamp "
+        "44965976-d154-424e-b008-3052b4a3aede)\n"
         "      (effects (font (size 1.27 1.27)))\n"
         "    )\n"
         "    (attr through_hole)\n"
@@ -386,7 +425,8 @@ std::string g_previewBoard =
         "    (pad \"2\" thru_hole circle (at 10.16 0) (size 1.8 1.8) (drill 0.85) (layers \"*.Cu\" \"*.Mask\")\n"
         "      (tstamp b2b0d740-b086-433e-90f5-ffe119efdd07)\n"
         "    )\n"
-        "    (model \"${KICAD7_3DMODEL_DIR}/Resistors_THT.3dshapes/R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal.wrl\"\n"
+        "    (model "
+        "\"${KICAD7_3DMODEL_DIR}/Resistors_THT.3dshapes/R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal.wrl\"\n"
         "      (offset (xyz 0 0 0))\n"
         "      (scale (xyz 0.393701 0.393701 0.393701))\n"
         "      (rotate (xyz 0 0 0))\n"
@@ -396,21 +436,28 @@ std::string g_previewBoard =
         "  (footprint \"Resistors_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal\" (layer \"F.Cu\")\n"
         "    (tstamp e072334e-f411-41c9-ade0-5444e440897b)\n"
         "    (at 39.1375 24.46 180)\n"
-        "    (descr \"Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf\")\n"
-        "    (tags \"Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm\")\n"
-        "    (property \"Reference\" \"R73\" (at 5.08 0 180) (layer \"F.SilkS\") (tstamp 014cf222-f3a5-4b8e-8488-4309307a6bdc)\n"
+        "    (descr \"Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, "
+        "length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf\")\n"
+        "    (tags \"Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm "
+        "diameter 2.5mm\")\n"
+        "    (property \"Reference\" \"R73\" (at 5.08 0 180) (layer \"F.SilkS\") (tstamp "
+        "014cf222-f3a5-4b8e-8488-4309307a6bdc)\n"
         "      (effects (font (size 1.3 1.5) (thickness 0.25)))\n"
         "    )\n"
-        "    (property \"Value\" \"10K\" (at -2.0825 3.53875 -90) (layer \"F.Fab\") (tstamp 2deddb35-a3f9-4993-a1ed-8c3208648d4e)\n"
+        "    (property \"Value\" \"10K\" (at -2.0825 3.53875 -90) (layer \"F.Fab\") (tstamp "
+        "2deddb35-a3f9-4993-a1ed-8c3208648d4e)\n"
         "      (effects (font (size 1 1) (thickness 0.15)))\n"
         "    )\n"
-        "    (property \"Footprint\" \"\" (at 0 0 180 unlocked) (layer \"F.Fab\") hide (tstamp 5deb9256-369a-47c4-9483-b523df7a348d)\n"
+        "    (property \"Footprint\" \"\" (at 0 0 180 unlocked) (layer \"F.Fab\") hide (tstamp "
+        "5deb9256-369a-47c4-9483-b523df7a348d)\n"
         "      (effects (font (size 1.27 1.27)))\n"
         "    )\n"
-        "    (property \"Datasheet\" \"\" (at 0 0 180 unlocked) (layer \"F.Fab\") hide (tstamp 1549b932-fa71-4a3d-b905-325ff0cc5e7b)\n"
+        "    (property \"Datasheet\" \"\" (at 0 0 180 unlocked) (layer \"F.Fab\") hide (tstamp "
+        "1549b932-fa71-4a3d-b905-325ff0cc5e7b)\n"
         "      (effects (font (size 1.27 1.27)))\n"
         "    )\n"
-        "    (property \"Description\" \"\" (at 0 0 180 unlocked) (layer \"F.Fab\") hide (tstamp 7e3b28e4-b9cb-43a6-a317-f239e8ff0ca9)\n"
+        "    (property \"Description\" \"\" (at 0 0 180 unlocked) (layer \"F.Fab\") hide (tstamp "
+        "7e3b28e4-b9cb-43a6-a317-f239e8ff0ca9)\n"
         "      (effects (font (size 1.27 1.27)))\n"
         "    )\n"
         "    (attr through_hole)\n"
@@ -452,7 +499,8 @@ std::string g_previewBoard =
         "    (pad \"2\" thru_hole circle (at 10.16 0 180) (size 1.8 1.8) (drill 0.85) (layers \"*.Cu\" \"*.Mask\")\n"
         "      (tstamp d8e786d3-14bf-403c-80db-810abc9eda53)\n"
         "    )\n"
-        "    (model \"${KICAD7_3DMODEL_DIR}/Resistors_THT.3dshapes/R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal.wrl\"\n"
+        "    (model "
+        "\"${KICAD7_3DMODEL_DIR}/Resistors_THT.3dshapes/R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal.wrl\"\n"
         "      (offset (xyz 0 0 0))\n"
         "      (scale (xyz 0.393701 0.393701 0.393701))\n"
         "      (rotate (xyz 0 0 0))\n"
@@ -464,19 +512,24 @@ std::string g_previewBoard =
         "    (at 21.675 20.9675)\n"
         "    (descr \"CP, Radial series, Radial, pin pitch=2.00mm, , diameter=5mm, Electrolytic Capacitor\")\n"
         "    (tags \"CP Radial series Radial pin pitch 2.00mm  diameter 5mm Electrolytic Capacitor\")\n"
-        "    (property \"Reference\" \"C47\" (at 0.9525 -3.33375 0) (layer \"F.SilkS\") (tstamp f13eb790-c841-466d-a0c1-07116ebc1073)\n"
+        "    (property \"Reference\" \"C47\" (at 0.9525 -3.33375 0) (layer \"F.SilkS\") (tstamp "
+        "f13eb790-c841-466d-a0c1-07116ebc1073)\n"
         "      (effects (font (size 1 1.2) (thickness 0.22)))\n"
         "    )\n"
-        "    (property \"Value\" \"47uF\" (at 4.775 -0.01625 90) (layer \"F.Fab\") (tstamp 027137f5-363d-41b8-8495-34c7a18a7117)\n"
+        "    (property \"Value\" \"47uF\" (at 4.775 -0.01625 90) (layer \"F.Fab\") (tstamp "
+        "027137f5-363d-41b8-8495-34c7a18a7117)\n"
         "      (effects (font (size 1 1) (thickness 0.15)))\n"
         "    )\n"
-        "    (property \"Footprint\" \"\" (at 0 0 0 unlocked) (layer \"F.Fab\") hide (tstamp 63aab932-9fb6-4e00-9306-6580e57bedf0)\n"
+        "    (property \"Footprint\" \"\" (at 0 0 0 unlocked) (layer \"F.Fab\") hide (tstamp "
+        "63aab932-9fb6-4e00-9306-6580e57bedf0)\n"
         "      (effects (font (size 1.27 1.27)))\n"
         "    )\n"
-        "    (property \"Datasheet\" \"\" (at 0 0 0 unlocked) (layer \"F.Fab\") hide (tstamp 0b3af576-09fa-4f29-a8d1-210aff851036)\n"
+        "    (property \"Datasheet\" \"\" (at 0 0 0 unlocked) (layer \"F.Fab\") hide (tstamp "
+        "0b3af576-09fa-4f29-a8d1-210aff851036)\n"
         "      (effects (font (size 1.27 1.27)))\n"
         "    )\n"
-        "    (property \"Description\" \"\" (at 0 0 0 unlocked) (layer \"F.Fab\") hide (tstamp 054366ad-a326-49c2-a4f4-117002916f89)\n"
+        "    (property \"Description\" \"\" (at 0 0 0 unlocked) (layer \"F.Fab\") hide (tstamp "
+        "054366ad-a326-49c2-a4f4-117002916f89)\n"
         "      (effects (font (size 1.27 1.27)))\n"
         "    )\n"
         "    (attr through_hole)\n"
@@ -503,7 +556,8 @@ std::string g_previewBoard =
         "    (fp_line (start -1.6 -0.65) (end -1.6 0.65)\n"
         "      (stroke (width 0.1) (type solid)) (layer \"F.Fab\") (tstamp 900d1364-baa6-4fae-a49a-97678ffcc675))\n"
         "    (fp_circle (center 1 0) (end 3.5 0)\n"
-        "      (stroke (width 0.1) (type solid)) (fill none) (layer \"F.Fab\") (tstamp e572501a-055a-4591-8f6b-f3bf2e7ee86b))\n"
+        "      (stroke (width 0.1) (type solid)) (fill none) (layer \"F.Fab\") (tstamp "
+        "e572501a-055a-4591-8f6b-f3bf2e7ee86b))\n"
         "    (pad \"1\" thru_hole rect (at 0 0) (size 1.4 1.4) (drill 0.8) (layers \"*.Cu\" \"*.Mask\")\n"
         "      (net 1 \"GND\")\n"
         "      (tstamp 7ef87fdc-802f-4acb-9867-18732d4a7e7a)\n"
@@ -520,33 +574,51 @@ std::string g_previewBoard =
         "  )\n"
         "\n"
         "  (gr_rect (start 15.65 13.74) (end 52.5 38.8)\n"
-        "    (stroke (width 0.05) (type solid)) (fill none) (layer \"Edge.Cuts\") (tstamp a879b274-bf89-4c34-8db0-6e2a7291f014))\n"
+        "    (stroke (width 0.05) (type solid)) (fill none) (layer \"Edge.Cuts\") (tstamp "
+        "a879b274-bf89-4c34-8db0-6e2a7291f014))\n"
         "  (dimension (type aligned) (layer \"Margin\") (tstamp 6db437a2-8229-43a5-8bd8-1a58ddb201b9)\n"
         "    (pts (xy 44.88 24.5) (xy 44.88 20.9))\n"
         "    (height 9.59)\n"
-        "    (gr_text \"0.1417 in\" (at 53.581 22.7 90) (layer \"Margin\") (tstamp 6db437a2-8229-43a5-8bd8-1a58ddb201b9)\n"
+        "    (gr_text \"0.1417 in\" (at 53.581 22.7 90) (layer \"Margin\") (tstamp "
+        "6db437a2-8229-43a5-8bd8-1a58ddb201b9)\n"
         "      (effects (font (size 0.762 0.762) (thickness 0.127)))\n"
         "    )\n"
         "    (format (prefix \"\") (suffix \"\") (units 0) (units_format 1) (precision 4))\n"
-        "    (style (thickness 0.0508) (arrow_length 1.27) (text_position_mode 0) (extension_height 0.58642) (extension_offset 0) keep_text_aligned)\n"
+        "    (style (thickness 0.0508) (arrow_length 1.27) (text_position_mode 0) (extension_height 0.58642) "
+        "(extension_offset 0) keep_text_aligned)\n"
         "  )\n"
         "\n"
-        "  (segment (start 44.8525 24.46) (end 39.1375 24.46) (width 0.381) (layer \"F.Cu\") (net 0) (tstamp 7ca12133-777b-47ba-bbd3-cb8a544b2671))\n"
-        "  (segment (start 33.105 32.74025) (end 33.105 27.9525) (width 0.381) (layer \"F.Cu\") (net 1) (tstamp 069bdf66-094e-4225-a62a-5e9ac38209e5))\n"
-        "  (segment (start 33.105 27.9525) (end 28.9775 27.9525) (width 0.381) (layer \"F.Cu\") (net 1) (tstamp 6fd4daae-acd4-44ce-bc05-d098c9a39286))\n"
-        "  (segment (start 34.0575 32.74025) (end 34.0575 20.9675) (width 0.381) (layer \"F.Cu\") (net 1) (tstamp 730eecf7-4831-459b-b926-557f809e0c1c))\n"
-        "  (segment (start 35.01 19.22125) (end 35.01 32.74025) (width 0.381) (layer \"F.Cu\") (net 1) (tstamp c69ca14f-e0e6-485f-a878-4f0a683c3915))\n"
-        "  (segment (start 34.0575 20.9675) (end 28.9775 20.9675) (width 0.381) (layer \"F.Cu\") (net 1) (tstamp e5e766f6-987a-4192-9c34-760f17795c27))\n"
-        "  (via (at 35.01 19.22125) (size 0.75) (drill 0.35) (layers \"F.Cu\" \"B.Cu\") (net 1) (tstamp a3ff2347-4667-4dde-8969-ef5af9da726e))\n"
-        "  (segment (start 35.01 19.22125) (end 44.8525 19.22125) (width 0.762) (layer \"B.Cu\") (net 1) (tstamp 236da8c8-0850-4652-aecc-efa2304d6271))\n"
-        "  (segment (start 44.8525 19.22125) (end 44.8525 20.9675) (width 0.762) (layer \"B.Cu\") (net 1) (tstamp 351a1a87-af11-41b0-80e3-ad556442a4d5))\n"
-        "  (segment (start 21.68 27.9475) (end 21.675 27.9525) (width 0.762) (layer \"B.Cu\") (net 1) (tstamp 353c08b1-5615-4291-a96c-91924dfe8626))\n"
-        "  (segment (start 35.01 19.22125) (end 21.68 19.22125) (width 0.762) (layer \"B.Cu\") (net 1) (tstamp 41941280-cdfb-4779-bd2b-633d67a413a7))\n"
-        "  (segment (start 21.68 19.22125) (end 21.68 27.9475) (width 0.762) (layer \"B.Cu\") (net 1) (tstamp 5b37df1f-f5c1-4c27-b720-6f0e5bc0eb66))\n"
-        "  (segment (start 28.9775 20.9675) (end 23.675 20.9675) (width 0.381) (layer \"B.Cu\") (net 1) (tstamp e365420e-bf4e-4c36-a39f-b4aac3c33817))\n"
-        "  (segment (start 28.9775 27.9525) (end 23.675 27.9525) (width 0.381) (layer \"B.Cu\") (net 1) (tstamp fa7580a1-979a-4da5-a6ea-fde491f0a6aa))\n"
+        "  (segment (start 44.8525 24.46) (end 39.1375 24.46) (width 0.381) (layer \"F.Cu\") (net 0) (tstamp "
+        "7ca12133-777b-47ba-bbd3-cb8a544b2671))\n"
+        "  (segment (start 33.105 32.74025) (end 33.105 27.9525) (width 0.381) (layer \"F.Cu\") (net 1) (tstamp "
+        "069bdf66-094e-4225-a62a-5e9ac38209e5))\n"
+        "  (segment (start 33.105 27.9525) (end 28.9775 27.9525) (width 0.381) (layer \"F.Cu\") (net 1) (tstamp "
+        "6fd4daae-acd4-44ce-bc05-d098c9a39286))\n"
+        "  (segment (start 34.0575 32.74025) (end 34.0575 20.9675) (width 0.381) (layer \"F.Cu\") (net 1) (tstamp "
+        "730eecf7-4831-459b-b926-557f809e0c1c))\n"
+        "  (segment (start 35.01 19.22125) (end 35.01 32.74025) (width 0.381) (layer \"F.Cu\") (net 1) (tstamp "
+        "c69ca14f-e0e6-485f-a878-4f0a683c3915))\n"
+        "  (segment (start 34.0575 20.9675) (end 28.9775 20.9675) (width 0.381) (layer \"F.Cu\") (net 1) (tstamp "
+        "e5e766f6-987a-4192-9c34-760f17795c27))\n"
+        "  (via (at 35.01 19.22125) (size 0.75) (drill 0.35) (layers \"F.Cu\" \"B.Cu\") (net 1) (tstamp "
+        "a3ff2347-4667-4dde-8969-ef5af9da726e))\n"
+        "  (segment (start 35.01 19.22125) (end 44.8525 19.22125) (width 0.762) (layer \"B.Cu\") (net 1) (tstamp "
+        "236da8c8-0850-4652-aecc-efa2304d6271))\n"
+        "  (segment (start 44.8525 19.22125) (end 44.8525 20.9675) (width 0.762) (layer \"B.Cu\") (net 1) (tstamp "
+        "351a1a87-af11-41b0-80e3-ad556442a4d5))\n"
+        "  (segment (start 21.68 27.9475) (end 21.675 27.9525) (width 0.762) (layer \"B.Cu\") (net 1) (tstamp "
+        "353c08b1-5615-4291-a96c-91924dfe8626))\n"
+        "  (segment (start 35.01 19.22125) (end 21.68 19.22125) (width 0.762) (layer \"B.Cu\") (net 1) (tstamp "
+        "41941280-cdfb-4779-bd2b-633d67a413a7))\n"
+        "  (segment (start 21.68 19.22125) (end 21.68 27.9475) (width 0.762) (layer \"B.Cu\") (net 1) (tstamp "
+        "5b37df1f-f5c1-4c27-b720-6f0e5bc0eb66))\n"
+        "  (segment (start 28.9775 20.9675) (end 23.675 20.9675) (width 0.381) (layer \"B.Cu\") (net 1) (tstamp "
+        "e365420e-bf4e-4c36-a39f-b4aac3c33817))\n"
+        "  (segment (start 28.9775 27.9525) (end 23.675 27.9525) (width 0.381) (layer \"B.Cu\") (net 1) (tstamp "
+        "fa7580a1-979a-4da5-a6ea-fde491f0a6aa))\n"
         "\n"
-        "  (zone (net 1) (net_name \"GND\") (layer \"F.Cu\") (tstamp b32d7e64-2aaa-46f7-a99f-f3198188b35a) (hatch edge 0.508)\n"
+        "  (zone (net 1) (net_name \"GND\") (layer \"F.Cu\") (tstamp b32d7e64-2aaa-46f7-a99f-f3198188b35a) (hatch edge "
+        "0.508)\n"
         "    (connect_pads (clearance 0.508))\n"
         "    (min_thickness 0.254) (filled_areas_thickness no)\n"
         "    (fill yes (thermal_gap 0.508) (thermal_bridge_width 0.508))\n"
@@ -652,31 +724,28 @@ std::string g_previewBoard =
         "  )\n"
         ")\n";
 
-std::set<int> g_excludedLayers =
-        {
-            LAYER_VIAS,
-            LAYER_VIA_THROUGH,
-            LAYER_VIA_BLIND,
-            LAYER_VIA_BURIED,
-            LAYER_VIA_MICROVIA,
-            LAYER_FOOTPRINTS_FR,
-            LAYER_FOOTPRINTS_BK,
-            LAYER_FP_VALUES,
-            LAYER_FP_REFERENCES,
-            LAYER_TRACKS,
-            LAYER_FP_TEXT,
-            GAL_LAYER_ID_START + 6,     // where LAYER_MOD_TEXT_BK (deprecated) used to be
-            GAL_LAYER_ID_START + 7,     // where LAYER_HIDDEN_TEXT (deprecated) used to be
-            GAL_LAYER_ID_START + 9,    // where LAYER_PADS_SMD_FR (deprecated) used to be
-            GAL_LAYER_ID_START + 10,    // where LAYER_PADS_SMD_BK (deprecated) used to be
-            GAL_LAYER_ID_START + 14,    // where LAYER_NO_CONNECTS (deprecated) used to be
-            GAL_LAYER_ID_START + 20,    // where LAYER_PADS_TH (deprecated) used to be
-            LAYER_PAD_PLATEDHOLES,
-            LAYER_PAD_HOLEWALLS,
-            LAYER_GP_OVERLAY,
-            LAYER_DRAW_BITMAPS,
-            LAYER_MARKER_SHADOWS
-        };
+std::set<int> g_excludedLayers = { LAYER_VIAS,
+                                   LAYER_VIA_THROUGH,
+                                   LAYER_VIA_BLIND,
+                                   LAYER_VIA_BURIED,
+                                   LAYER_VIA_MICROVIA,
+                                   LAYER_FOOTPRINTS_FR,
+                                   LAYER_FOOTPRINTS_BK,
+                                   LAYER_FP_VALUES,
+                                   LAYER_FP_REFERENCES,
+                                   LAYER_TRACKS,
+                                   LAYER_FP_TEXT,
+                                   GAL_LAYER_ID_START + 6,  // where LAYER_MOD_TEXT_BK (deprecated) used to be
+                                   GAL_LAYER_ID_START + 7,  // where LAYER_HIDDEN_TEXT (deprecated) used to be
+                                   GAL_LAYER_ID_START + 9,  // where LAYER_PADS_SMD_FR (deprecated) used to be
+                                   GAL_LAYER_ID_START + 10, // where LAYER_PADS_SMD_BK (deprecated) used to be
+                                   GAL_LAYER_ID_START + 14, // where LAYER_NO_CONNECTS (deprecated) used to be
+                                   GAL_LAYER_ID_START + 20, // where LAYER_PADS_TH (deprecated) used to be
+                                   LAYER_PAD_PLATEDHOLES,
+                                   LAYER_PAD_HOLEWALLS,
+                                   LAYER_GP_OVERLAY,
+                                   LAYER_DRAW_BITMAPS,
+                                   LAYER_MARKER_SHADOWS };
 
 
 PANEL_PCBNEW_COLOR_SETTINGS::PANEL_PCBNEW_COLOR_SETTINGS( wxWindow* aParent, BOARD* aBoard ) :
@@ -804,7 +873,7 @@ void PANEL_PCBNEW_COLOR_SETTINGS::onNewThemeSelected()
 
 void PANEL_PCBNEW_COLOR_SETTINGS::createPreviewItems()
 {
-    m_page       = new PAGE_INFO( PAGE_SIZE_TYPE::User );
+    m_page = new PAGE_INFO( PAGE_SIZE_TYPE::User );
     m_titleBlock = new TITLE_BLOCK;
     m_titleBlock->SetTitle( _( "Color Preview" ) );
     m_titleBlock->SetDate( wxDateTime::Now().FormatDate() );
@@ -813,7 +882,7 @@ void PANEL_PCBNEW_COLOR_SETTINGS::createPreviewItems()
     m_page->SetWidthMils( 6000 );
 
     STRING_LINE_READER reader( g_previewBoard, wxT( "preview" ) );
-    PCB_IO_KICAD_SEXPR         pi;
+    PCB_IO_KICAD_SEXPR pi;
 
     try
     {
@@ -829,8 +898,7 @@ void PANEL_PCBNEW_COLOR_SETTINGS::createPreviewItems()
     m_preview->GetBoard()->SetBoardUse( BOARD_USE::NORMAL );
     m_preview->DisplayBoard( m_preview->GetBoard() );
 
-    DS_PROXY_VIEW_ITEM* drawingSheet = new DS_PROXY_VIEW_ITEM( pcbIUScale, m_page, nullptr,
-                                                               m_titleBlock, nullptr );
+    DS_PROXY_VIEW_ITEM* drawingSheet = new DS_PROXY_VIEW_ITEM( pcbIUScale, m_page, nullptr, m_titleBlock, nullptr );
     drawingSheet->SetIsFirstPage( true );
     drawingSheet->SetColorLayer( LAYER_DRAWINGSHEET );
     drawingSheet->SetPageBorderColorLayer( LAYER_PAGE_LIMITS );
@@ -859,7 +927,7 @@ void PANEL_PCBNEW_COLOR_SETTINGS::updatePreview()
         return;
 
     KIGFX::VIEW* view = m_preview->GetView();
-    auto settings = static_cast<KIGFX::PCB_RENDER_SETTINGS*>( view->GetPainter()->GetSettings() );
+    auto         settings = static_cast<KIGFX::PCB_RENDER_SETTINGS*>( view->GetPainter()->GetSettings() );
     settings->LoadColors( m_currentSettings );
 
     m_preview->GetGAL()->SetClearColor( settings->GetBackgroundColor() );
@@ -885,8 +953,7 @@ void PANEL_PCBNEW_COLOR_SETTINGS::zoomFitPreview()
             bBox = defaultBox;
 
         VECTOR2D vsize = bBox.GetSize();
-        double scale = view->GetScale() / std::max( fabs( vsize.x / screenSize.x ),
-                                                    fabs( vsize.y / screenSize.y ) );
+        double   scale = view->GetScale() / std::max( fabs( vsize.x / screenSize.x ), fabs( vsize.y / screenSize.y ) );
 
         view->SetScale( scale / 1.1 );
         view->SetCenter( bBox.Centre() );
@@ -900,5 +967,3 @@ void PANEL_PCBNEW_COLOR_SETTINGS::OnSize( wxSizeEvent& aEvent )
     zoomFitPreview();
     aEvent.Skip();
 }
-
-

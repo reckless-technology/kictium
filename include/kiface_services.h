@@ -39,7 +39,7 @@ namespace KICAD_DIFF
 {
 class DIFF_CANVAS_CONTEXT;
 struct DOCUMENT_DIFF;
-}
+} // namespace KICAD_DIFF
 
 /**
  * Describes an object or function exported by a KIFACE through IfaceOrAddress()
@@ -54,52 +54,44 @@ struct KIFACE_SERVICE
 using KIFACE_FOOTPRINT_LIBRARY_ADAPTER_SERVICE =
         KIFACE_SERVICE<KIFACE_FOOTPRINT_LIBRARY_ADAPTER, FOOTPRINT_LIBRARY_ADAPTER*>;
 
-using KIFACE_FILTER_FOOTPRINTS_SERVICE =
-        KIFACE_SERVICE<KIFACE_FILTER_FOOTPRINTS, wxString (*)( const wxString& )>;
+using KIFACE_FILTER_FOOTPRINTS_SERVICE = KIFACE_SERVICE<KIFACE_FILTER_FOOTPRINTS, wxString ( * )( const wxString& )>;
 
-using KIFACE_TRIGGER_FOOTPRINTS_LOAD_SERVICE =
-        KIFACE_SERVICE<KIFACE_TRIGGER_FOOTPRINTS_LOAD, bool (*)()>;
+using KIFACE_TRIGGER_FOOTPRINTS_LOAD_SERVICE = KIFACE_SERVICE<KIFACE_TRIGGER_FOOTPRINTS_LOAD, bool ( * )()>;
 
-using KIFACE_FOOTPRINTS_LOAD_PROGRESS_SERVICE =
-        KIFACE_SERVICE<KIFACE_FOOTPRINTS_LOAD_PROGRESS, float (*)()>;
+using KIFACE_FOOTPRINTS_LOAD_PROGRESS_SERVICE = KIFACE_SERVICE<KIFACE_FOOTPRINTS_LOAD_PROGRESS, float ( * )()>;
 
 using KIFACE_FILTER_FOOTPRINT_USERS_SERVICE =
-        KIFACE_SERVICE<KIFACE_FILTER_FOOTPRINT_USERS, wxString (*)( const wxString& )>;
+        KIFACE_SERVICE<KIFACE_FILTER_FOOTPRINT_USERS, wxString ( * )( const wxString& )>;
 
-using KIFACE_TRIGGER_SYMBOLS_LOAD_SERVICE =
-        KIFACE_SERVICE<KIFACE_TRIGGER_SYMBOLS_LOAD, bool (*)()>;
+using KIFACE_TRIGGER_SYMBOLS_LOAD_SERVICE = KIFACE_SERVICE<KIFACE_TRIGGER_SYMBOLS_LOAD, bool ( * )()>;
 
-using KIFACE_SYMBOLS_LOAD_PROGRESS_SERVICE =
-        KIFACE_SERVICE<KIFACE_SYMBOLS_LOAD_PROGRESS, float (*)()>;
+using KIFACE_SYMBOLS_LOAD_PROGRESS_SERVICE = KIFACE_SERVICE<KIFACE_SYMBOLS_LOAD_PROGRESS, float ( * )()>;
 
 using KIFACE_NETLIST_SCHEMATIC_SERVICE =
-        KIFACE_SERVICE<KIFACE_NETLIST_SCHEMATIC, bool (*)( const wxString&, std::string&, KIWAY* )>;
+        KIFACE_SERVICE<KIFACE_NETLIST_SCHEMATIC, bool ( * )( const wxString&, std::string&, KIWAY* )>;
 
 using KIFACE_MERGE_DOCUMENT_SERVICE =
-        KIFACE_SERVICE<KIFACE_MERGE_DOCUMENT, int (*)( int, const wxString&, const wxString&,
-                                                       const wxString&, const wxString&, bool, bool,
-                                                       REPORTER* )>;
+        KIFACE_SERVICE<KIFACE_MERGE_DOCUMENT, int ( * )( int, const wxString&, const wxString&, const wxString&,
+                                                         const wxString&, bool, bool, REPORTER* )>;
 
 using KIFACE_OPEN_DIFF_DIALOG_SERVICE =
-        KIFACE_SERVICE<KIFACE_OPEN_DIFF_DIALOG, int (*)( int, const wxString&, const wxString&,
-                                                         const wxString&, const wxString&, wxWindow*,
-                                                         REPORTER* )>;
+        KIFACE_SERVICE<KIFACE_OPEN_DIFF_DIALOG, int ( * )( int, const wxString&, const wxString&, const wxString&,
+                                                           const wxString&, wxWindow*, REPORTER* )>;
 
 using KIFACE_ATTACH_DIFF_CANVASES_SERVICE =
         KIFACE_SERVICE<KIFACE_ATTACH_DIFF_CANVASES,
-                       KICAD_DIFF::DIFF_CANVAS_CONTEXT* (*)( int, const wxString&, const wxString&,
-                                                            WIDGET_DIFF_CANVAS*, WIDGET_DIFF_CANVAS*,
-                                                            KICAD_DIFF::DOCUMENT_DIFF*, REPORTER* )>;
+                       KICAD_DIFF::DIFF_CANVAS_CONTEXT* ( * )( int, const wxString&, const wxString&,
+                                                               WIDGET_DIFF_CANVAS*, WIDGET_DIFF_CANVAS*,
+                                                               KICAD_DIFF::DOCUMENT_DIFF*, REPORTER* )>;
 
 using KIFACE_TEST_FOOTPRINT_LINK_SERVICE =
-        KIFACE_SERVICE<KIFACE_TEST_FOOTPRINT_LINK, int (*)( const wxString&, PROJECT* )>;
+        KIFACE_SERVICE<KIFACE_TEST_FOOTPRINT_LINK, int ( * )( const wxString&, PROJECT* )>;
 
 using KIFACE_FOOTPRINT_PAD_NUMBERS_SERVICE =
-        KIFACE_SERVICE<KIFACE_FOOTPRINT_PAD_NUMBERS,
-                       void (*)( const wxString&, PROJECT*, std::set<wxString>& )>;
+        KIFACE_SERVICE<KIFACE_FOOTPRINT_PAD_NUMBERS, void ( * )( const wxString&, PROJECT*, std::set<wxString>& )>;
 
 using KIFACE_FIND_FOOTPRINT_LIB_ID_SERVICE =
-        KIFACE_SERVICE<KIFACE_FIND_FOOTPRINT_LIB_ID, wxString (*)( const wxString&, PROJECT* )>;
+        KIFACE_SERVICE<KIFACE_FIND_FOOTPRINT_LIB_ID, wxString ( * )( const wxString&, PROJECT* )>;
 
 /**
  * Return a service address for IfaceOrAddress().

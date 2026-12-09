@@ -74,34 +74,34 @@ enum class RHI_DYNAMIC_STATE
 
 struct RHI_VERTEX_ATTRIBUTE_DESC
 {
-    uint32_t         location   = 0;
-    RHI_VERTEX_FORMAT format    = RHI_VERTEX_FORMAT::FLOAT32X4;
-    uint32_t         offset     = 0;
+    uint32_t          location = 0;
+    RHI_VERTEX_FORMAT format = RHI_VERTEX_FORMAT::FLOAT32X4;
+    uint32_t          offset = 0;
 };
 
 struct RHI_VERTEX_BUFFER_LAYOUT_DESC
 {
-    uint32_t                                stride   = 0;
-    RHI_VERTEX_STEP_MODE                    stepMode = RHI_VERTEX_STEP_MODE::VERTEX;
-    std::vector<RHI_VERTEX_ATTRIBUTE_DESC>  attributes;
+    uint32_t                               stride = 0;
+    RHI_VERTEX_STEP_MODE                   stepMode = RHI_VERTEX_STEP_MODE::VERTEX;
+    std::vector<RHI_VERTEX_ATTRIBUTE_DESC> attributes;
 };
 
 struct RHI_BLEND_STATE
 {
-    bool              enabled      = false;
-    RHI_BLEND_FACTOR  srcColor     = RHI_BLEND_FACTOR::ONE;
-    RHI_BLEND_FACTOR  dstColor     = RHI_BLEND_FACTOR::ZERO;
-    RHI_BLEND_OP      colorOp      = RHI_BLEND_OP::ADD;
-    RHI_BLEND_FACTOR  srcAlpha     = RHI_BLEND_FACTOR::ONE;
-    RHI_BLEND_FACTOR  dstAlpha     = RHI_BLEND_FACTOR::ZERO;
-    RHI_BLEND_OP      alphaOp      = RHI_BLEND_OP::ADD;
+    bool             enabled = false;
+    RHI_BLEND_FACTOR srcColor = RHI_BLEND_FACTOR::ONE;
+    RHI_BLEND_FACTOR dstColor = RHI_BLEND_FACTOR::ZERO;
+    RHI_BLEND_OP     colorOp = RHI_BLEND_OP::ADD;
+    RHI_BLEND_FACTOR srcAlpha = RHI_BLEND_FACTOR::ONE;
+    RHI_BLEND_FACTOR dstAlpha = RHI_BLEND_FACTOR::ZERO;
+    RHI_BLEND_OP     alphaOp = RHI_BLEND_OP::ADD;
 };
 
 struct RHI_DEPTH_STENCIL_STATE
 {
-    bool            depthTestEnable  = false;
-    bool            depthWriteEnable = false;
-    RHI_COMPARE_OP  depthCompareOp   = RHI_COMPARE_OP::LESS;
+    bool           depthTestEnable = false;
+    bool           depthWriteEnable = false;
+    RHI_COMPARE_OP depthCompareOp = RHI_COMPARE_OP::LESS;
 };
 
 /**

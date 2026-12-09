@@ -114,12 +114,11 @@ bool EDA_LIST_DIALOG::Show( bool show )
 
 
 void EDA_LIST_DIALOG::initDialog( const wxArrayString& aItemHeaders, const std::vector<wxArrayString>& aItemList,
-                                  const wxString&  aPreselectText )
+                                  const wxString& aPreselectText )
 {
     if( aItemHeaders.Count() == 1 )
     {
-        m_listBox->InsertColumn( 0, aItemHeaders.Item( 0 ), wxLIST_FORMAT_LEFT,
-                                 FromDIP( DEFAULT_SINGLE_COL_WIDTH ) );
+        m_listBox->InsertColumn( 0, aItemHeaders.Item( 0 ), wxLIST_FORMAT_LEFT, FromDIP( DEFAULT_SINGLE_COL_WIDTH ) );
 
         m_listBox->SetMinClientSize( FromDIP( wxSize( DEFAULT_SINGLE_COL_WIDTH, 200 ) ) );
         SetMinClientSize( FromDIP( wxSize( DEFAULT_COL_WIDTHS[0], 220 ) ) );
@@ -128,8 +127,7 @@ void EDA_LIST_DIALOG::initDialog( const wxArrayString& aItemHeaders, const std::
     {
         for( unsigned i = 0; i < aItemHeaders.Count(); i++ )
         {
-            m_listBox->InsertColumn( i, aItemHeaders.Item( i ), wxLIST_FORMAT_LEFT,
-                                     FromDIP( defaultColWidth( i ) ) );
+            m_listBox->InsertColumn( i, aItemHeaders.Item( i ), wxLIST_FORMAT_LEFT, FromDIP( defaultColWidth( i ) ) );
         }
 
         int minWidth = DEFAULT_COL_WIDTHS[0] * std::max( 3, static_cast<int>( aItemHeaders.Count() ) );
@@ -215,7 +213,7 @@ wxString EDA_LIST_DIALOG::GetTextSelection( int aColumn )
     long     item = m_listBox->GetNextItem( -1, wxLIST_NEXT_ALL, wxLIST_STATE_SELECTED );
     wxString text;
 
-    if( item >= 0 )     // if something is selected.
+    if( item >= 0 ) // if something is selected.
     {
         wxListItem info;
 
@@ -253,7 +251,7 @@ void EDA_LIST_DIALOG::Append( const wxArrayString& itemList )
 }
 
 
-void EDA_LIST_DIALOG::InsertItems( const std::vector< wxArrayString >& itemList, int position )
+void EDA_LIST_DIALOG::InsertItems( const std::vector<wxArrayString>& itemList, int position )
 {
     for( unsigned row = 0; row < itemList.size(); row++ )
     {

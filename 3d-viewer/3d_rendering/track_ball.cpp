@@ -35,7 +35,8 @@
 #include <algorithm>
 
 
-TRACK_BALL::TRACK_BALL( float aInitialDistance ) : CAMERA( aInitialDistance )
+TRACK_BALL::TRACK_BALL( float aInitialDistance ) :
+        CAMERA( aInitialDistance )
 {
     wxLogTrace( m_logTrace, wxT( "TRACK_BALL::TRACK_BALL" ) );
     initQuat();
@@ -90,17 +91,14 @@ void TRACK_BALL::Pan( const wxPoint& aNewMousePosition )
 
     if( m_projectionType == PROJECTION_TYPE::ORTHO )
     {
-        m_camera_pos.x -= m_frustum.nw *
-                ( m_lastPosition.x - aNewMousePosition.x ) / m_windowSize.x;
-        m_camera_pos.y -= m_frustum.nh *
-                ( aNewMousePosition.y - m_lastPosition.y ) / m_windowSize.y;
+        m_camera_pos.x -= m_frustum.nw * ( m_lastPosition.x - aNewMousePosition.x ) / m_windowSize.x;
+        m_camera_pos.y -= m_frustum.nh * ( aNewMousePosition.y - m_lastPosition.y ) / m_windowSize.y;
     }
     else // PROJECTION_TYPE::PERSPECTIVE
     {
         // Unproject the coordinates using the precomputed frustum tangent (zoom level dependent)
         const float panFactor = -m_camera_pos.z * m_frustum.tang * 2;
-        m_camera_pos.x -= panFactor * m_frustum.ratio *
-                ( m_lastPosition.x - aNewMousePosition.x ) / m_windowSize.x;
+        m_camera_pos.x -= panFactor * m_frustum.ratio * ( m_lastPosition.x - aNewMousePosition.x ) / m_windowSize.x;
         m_camera_pos.y -= panFactor * ( aNewMousePosition.y - m_lastPosition.y ) / m_windowSize.y;
     }
 
@@ -154,17 +152,12 @@ void TRACK_BALL::Interpolate( float t )
 
     switch( m_interpolation_mode )
     {
-    case CAMERA_INTERPOLATION::BEZIER:
-        t = BezierBlend( t );
-        break;
+    case CAMERA_INTERPOLATION::BEZIER: t = BezierBlend( t ); break;
 
-    case CAMERA_INTERPOLATION::EASING_IN_OUT:
-        t = QuadricEasingInOut( t );
-        break;
+    case CAMERA_INTERPOLATION::EASING_IN_OUT: t = QuadricEasingInOut( t ); break;
 
     case CAMERA_INTERPOLATION::LINEAR:
-    default:
-        break;
+    default: break;
     }
 
     glm::quat q0( (float) m_quat_t0[3], (float) m_quat_t0[0], (float) m_quat_t0[1], (float) m_quat_t0[2] );

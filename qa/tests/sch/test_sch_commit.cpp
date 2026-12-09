@@ -42,10 +42,10 @@ BOOST_AUTO_TEST_SUITE( SchCommit )
 BOOST_AUTO_TEST_CASE( RecursesThroughGroups )
 {
     TOOL_MANAGER mgr;
-    SCH_COMMIT commit( &mgr );
+    SCH_COMMIT   commit( &mgr );
 
-    SCH_TEXT t1;
-    SCH_TEXT t2;
+    SCH_TEXT  t1;
+    SCH_TEXT  t2;
     SCH_GROUP group;
     group.AddItem( &t1 );
     group.AddItem( &t2 );
@@ -59,7 +59,7 @@ BOOST_AUTO_TEST_CASE( RecursesThroughGroups )
 BOOST_AUTO_TEST_CASE( ClearsSelectedByDragFlag )
 {
     TOOL_MANAGER mgr;
-    SCH_COMMIT commit( &mgr );
+    SCH_COMMIT   commit( &mgr );
 
     SCH_TEXT text;
     text.SetFlags( SELECTED_BY_DRAG );
@@ -73,7 +73,7 @@ BOOST_AUTO_TEST_CASE( ClearsSelectedByDragFlag )
 
 BOOST_AUTO_TEST_CASE( CommitCanDeferConnectivityUntilExplicitRebuild )
 {
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    auto&            enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
     SCOPED_SET_RESET restore( enabled, enabled );
 
     for( bool useEngine : { false, true } )
@@ -81,12 +81,12 @@ BOOST_AUTO_TEST_CASE( CommitCanDeferConnectivityUntilExplicitRebuild )
         BOOST_TEST_CONTEXT( "engine=" << useEngine )
         {
             enabled = false;
-            SETTINGS_MANAGER settings;
+            SETTINGS_MANAGER           settings;
             std::unique_ptr<SCHEMATIC> schematic;
             KI_TEST::LoadSchematic( settings, "netlists/multinetclasses/multinetclasses", schematic );
             const SCH_SHEET_PATH path = schematic->Hierarchy().front();
-            SCH_SCREEN* screen = path.LastScreen();
-            SCH_LABEL* label = nullptr;
+            SCH_SCREEN*          screen = path.LastScreen();
+            SCH_LABEL*           label = nullptr;
 
             for( SCH_ITEM* item : screen->Items().OfType( SCH_LABEL_T ) )
             {
@@ -119,18 +119,18 @@ BOOST_AUTO_TEST_CASE( CommitCanDeferConnectivityUntilExplicitRebuild )
 
 BOOST_AUTO_TEST_CASE( RevertingCleanupRestoresMergedWireBeforeItsMove )
 {
-    SETTINGS_MANAGER settings;
+    SETTINGS_MANAGER           settings;
     std::unique_ptr<SCHEMATIC> schematic;
     KI_TEST::LoadSchematic( settings, "issue12505", schematic );
     SCH_SCREEN* screen = schematic->GetCurrentScreen();
-    auto* wire = dynamic_cast<SCH_LINE*>(
-            screen->GetConnectivityItem( KIID( "8d2c5f9b-5bc9-4d6f-9ddd-e2fce9531195" ) ) );
-    auto* other = dynamic_cast<SCH_LINE*>(
-            screen->GetConnectivityItem( KIID( "06af46a6-6f60-4f17-95ae-2a85a89f02a6" ) ) );
+    auto*       wire =
+            dynamic_cast<SCH_LINE*>( screen->GetConnectivityItem( KIID( "8d2c5f9b-5bc9-4d6f-9ddd-e2fce9531195" ) ) );
+    auto* other =
+            dynamic_cast<SCH_LINE*>( screen->GetConnectivityItem( KIID( "06af46a6-6f60-4f17-95ae-2a85a89f02a6" ) ) );
     BOOST_REQUIRE( wire && other );
     const VECTOR2I start = wire->GetStartPoint();
     const VECTOR2I end = wire->GetEndPoint();
-    TOOL_MANAGER manager;
+    TOOL_MANAGER   manager;
     manager.SetEnvironment( schematic.get(), nullptr, nullptr, nullptr, nullptr );
     SCH_COMMIT move( &manager );
     move.Modify( wire, screen );
@@ -149,20 +149,20 @@ BOOST_AUTO_TEST_CASE( RevertingCleanupRestoresMergedWireBeforeItsMove )
 
 BOOST_AUTO_TEST_CASE( HeadlessCommitsRetainDirtyScreensAfterCleanup )
 {
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    auto&            enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
     SCOPED_SET_RESET restore( enabled, enabled );
 
-    for( const auto& [backend, skipDirty] : { std::pair{ false, false }, std::pair{ true, false },
-                                             std::pair{ false, true }, std::pair{ true, true } } )
+    for( const auto& [backend, skipDirty] :
+         { std::pair{ false, false }, std::pair{ true, false }, std::pair{ false, true }, std::pair{ true, true } } )
     {
         BOOST_TEST_CONTEXT( "engine=" << backend << ", skip dirty=" << skipDirty )
         {
             enabled = backend;
-            SETTINGS_MANAGER settings;
+            SETTINGS_MANAGER           settings;
             std::unique_ptr<SCHEMATIC> schematic;
             KI_TEST::LoadSchematic( settings, "net_chains_four_nets", schematic );
             SCH_SCREEN* screen = schematic->Hierarchy().front().LastScreen();
-            auto* wire = new SCH_LINE( VECTOR2I( -10000000, -10000000 ), LAYER_WIRE );
+            auto*       wire = new SCH_LINE( VECTOR2I( -10000000, -10000000 ), LAYER_WIRE );
             wire->SetEndPoint( VECTOR2I( -9000000, -10000000 ) );
             screen->Append( wire );
             schematic->RebuildConnectivity();
@@ -180,7 +180,7 @@ BOOST_AUTO_TEST_CASE( HeadlessCommitsRetainDirtyScreensAfterCleanup )
 
 BOOST_AUTO_TEST_CASE( NoOpWireCommitRestoresConnectivityFlags )
 {
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    auto&            enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
     SCOPED_SET_RESET restore( enabled, enabled );
 
     for( bool useEngine : { false, true } )
@@ -249,9 +249,9 @@ BOOST_AUTO_TEST_CASE( NoOpWireCommitRestoresConnectivityFlags )
             }
 
             BOOST_REQUIRE( symbol );
-            const auto position = symbol->GetPosition();
+            const auto        position = symbol->GetPosition();
             std::vector<bool> dangling;
-            SCH_COMMIT symbolCommit( &manager );
+            SCH_COMMIT        symbolCommit( &manager );
             symbolCommit.Modify( symbol, screen );
 
             for( SCH_PIN* pin : symbol->GetGraphicalPins( ALL_UNITS, ALL_BODY_STYLES ) )
@@ -305,10 +305,10 @@ BOOST_AUTO_TEST_CASE( NoOpWireCommitRestoresConnectivityFlags )
 
 BOOST_AUTO_TEST_CASE( SheetPinCommitMatchesFullRebuild )
 {
-    auto& config = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() );
+    auto&            config = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() );
     SCOPED_SET_RESET restoreEngine( config.m_ConnectivityEngine, config.m_ConnectivityEngine );
     SCOPED_SET_RESET restoreIncremental( config.m_IncrementalConnectivity, config.m_IncrementalConnectivity );
-    const auto check = [&]( const char* fixture, const wxString& pinText, size_t expectedParentInstances )
+    const auto       check = [&]( const char* fixture, const wxString& pinText, size_t expectedParentInstances )
     {
         BOOST_TEST_CONTEXT( fixture )
         {
@@ -318,14 +318,14 @@ BOOST_AUTO_TEST_CASE( SheetPinCommitMatchesFullRebuild )
                 {
                     config.m_ConnectivityEngine = useEngine;
                     config.m_IncrementalConnectivity = true;
-                    SETTINGS_MANAGER settings;
+                    SETTINGS_MANAGER           settings;
                     std::unique_ptr<SCHEMATIC> schematic;
                     KI_TEST::LoadSchematic( settings, fixture, schematic );
                     TOOL_MANAGER manager;
                     manager.SetEnvironment( schematic.get(), nullptr, nullptr, nullptr, nullptr );
-                    SCH_SCREEN* screen = nullptr;
+                    SCH_SCREEN*    screen = nullptr;
                     SCH_SHEET_PIN* pin = nullptr;
-                    size_t parentInstances = 0;
+                    size_t         parentInstances = 0;
 
                     for( const SCH_SHEET_PATH& path : schematic->Hierarchy() )
                     {
@@ -355,17 +355,16 @@ BOOST_AUTO_TEST_CASE( SheetPinCommitMatchesFullRebuild )
                     const wxString       originalText = pin->GetText();
                     const SCH_SHEET_LIST hierarchy = schematic->Hierarchy();
 
-                    const auto dump =
-                            [&]()
-                            {
-                                return useEngine ? SCH_CONNECTIVITY::Dump( *schematic, schematic->Connectivity() )
-                                                 : SCH_CONNECTIVITY::Dump( *schematic );
-                            };
+                    const auto dump = [&]()
+                    {
+                        return useEngine ? SCH_CONNECTIVITY::Dump( *schematic, schematic->Connectivity() )
+                                         : SCH_CONNECTIVITY::Dump( *schematic );
+                    };
 
                     const auto baseline = dump();
 
                     const VECTOR2I originalPosition = pin->GetPosition();
-                    bool connectedEndpoint = false;
+                    bool           connectedEndpoint = false;
 
                     for( SCH_ITEM* item : screen->Items().OfType( SCH_LINE_T ) )
                     {
@@ -380,14 +379,19 @@ BOOST_AUTO_TEST_CASE( SheetPinCommitMatchesFullRebuild )
                     }
 
                     BOOST_REQUIRE( connectedEndpoint );
-                    enum OPERATION { RENAME, MOVE, ADD_PIN };
+                    enum OPERATION
+                    {
+                        RENAME,
+                        MOVE,
+                        ADD_PIN
+                    };
 
                     for( OPERATION operation : { RENAME, MOVE, ADD_PIN } )
                     {
                         if( operation == ADD_PIN && ( !useEngine || expectedParentInstances != 1 ) )
                             continue;
 
-                        SCH_SHEET_PIN* addedPin = nullptr;
+                        SCH_SHEET_PIN*                 addedPin = nullptr;
                         std::unique_ptr<SCH_SHEET_PIN> removedPin;
                         BOOST_TEST_CONTEXT( "operation=" << operation )
                         {
@@ -400,8 +404,7 @@ BOOST_AUTO_TEST_CASE( SheetPinCommitMatchesFullRebuild )
 
                                     if( operation == RENAME )
                                     {
-                                        pin->SetText( restoring ? originalText
-                                                                : wxString( "UNMATCHED_NATIVE_PORT" ) );
+                                        pin->SetText( restoring ? originalText : wxString( "UNMATCHED_NATIVE_PORT" ) );
                                     }
                                     else if( operation == MOVE )
                                     {

@@ -53,8 +53,7 @@ NETLIST_EXPORTER_BASE::CONNECTIVITY_SCOPE::~CONNECTIVITY_SCOPE()
     --m_exporter.m_connectivityDepth;
 }
 
-bool NETLIST_EXPORTER_BASE::WriteNetlist( const wxString& aOutFileName, unsigned aNetlistOptions,
-                                          REPORTER& aReporter )
+bool NETLIST_EXPORTER_BASE::WriteNetlist( const wxString& aOutFileName, unsigned aNetlistOptions, REPORTER& aReporter )
 {
     try
     {
@@ -68,8 +67,7 @@ bool NETLIST_EXPORTER_BASE::WriteNetlist( const wxString& aOutFileName, unsigned
     }
     catch( const std::exception& error )
     {
-        aReporter.Report( wxString::Format( _( "Failed to export schematic: %s" ), error.what() ),
-                          RPT_SEVERITY_ERROR );
+        aReporter.Report( wxString::Format( _( "Failed to export schematic: %s" ), error.what() ), RPT_SEVERITY_ERROR );
         return false;
     }
 }
@@ -83,7 +81,7 @@ void NETLIST_EXPORTER_BASE::rebuildConnectivity()
 
     if( ADVANCED_CFG::GetCfg().m_ConnectivityEngine )
     {
-        auto& facade = m_schematic->Connectivity();
+        auto&                                      facade = m_schematic->Connectivity();
         std::map<KIID_PATH, const SCH_SHEET_PATH*> paths;
 
         for( const SCH_SHEET_PATH& path : m_exportSheets )
@@ -92,7 +90,7 @@ void NETLIST_EXPORTER_BASE::rebuildConnectivity()
         for( const auto& [key, row] : facade.Published().Rows() )
         {
             const auto& path = facade.Keys().Instance( key.inst );
-            const auto view = facade.Connection( key.item, path );
+            const auto  view = facade.Connection( key.item, path );
 
             if( !view )
                 THROW_IO_ERROR( _( "Connectivity changed while preparing the netlist." ) );
@@ -138,12 +136,11 @@ void NETLIST_EXPORTER_BASE::rebuildConnectivity()
     {
         std::unordered_map<KIID, wxString>& itemNets = m_exportItemNets[path];
 
-        auto collect =
-                [&]( SCH_ITEM* item )
-                {
-                    if( SCH_CONNECTION* connection = item->Connection( &path ) )
-                        itemNets.emplace( item->m_Uuid, connection->Name() );
-                };
+        auto collect = [&]( SCH_ITEM* item )
+        {
+            if( SCH_CONNECTION* connection = item->Connection( &path ) )
+                itemNets.emplace( item->m_Uuid, connection->Name() );
+        };
 
         for( SCH_ITEM* item : path.LastScreen()->Items() )
         {
@@ -158,8 +155,7 @@ void NETLIST_EXPORTER_BASE::rebuildConnectivity()
 
         for( CONNECTION_SUBGRAPH* subgraph : subgraphs )
         {
-            result.hasNoConnect |= subgraph->GetNoConnect()
-                                   && subgraph->GetNoConnect()->Type() == SCH_NO_CONNECT_T;
+            result.hasNoConnect |= subgraph->GetNoConnect() && subgraph->GetNoConnect()->Type() == SCH_NO_CONNECT_T;
             const SCH_SHEET_PATH& path = subgraph->GetSheet();
 
             for( SCH_ITEM* item : subgraph->GetItems() )
@@ -173,8 +169,7 @@ void NETLIST_EXPORTER_BASE::rebuildConnectivity()
     }
 }
 
-std::optional<wxString> NETLIST_EXPORTER_BASE::itemNetName( const SCH_ITEM& aItem,
-                                                            const SCH_SHEET_PATH& aPath ) const
+std::optional<wxString> NETLIST_EXPORTER_BASE::itemNetName( const SCH_ITEM& aItem, const SCH_SHEET_PATH& aPath ) const
 {
     const auto sheet = m_exportItemNets.find( aPath );
 
@@ -203,9 +198,9 @@ wxString NETLIST_EXPORTER_BASE::MakeCommandLine( const wxString& aFormatString, 
     // %I => full filename of the input file (the intermediate net file).
     // %O => complete filename and path (but without extension) of the user chosen output file.
 
-    wxString   ret     = aFormatString;
-    wxFileName in      = aNetlistFile;
-    wxFileName out     = aFinalFile;
+    wxString   ret = aFormatString;
+    wxFileName in = aNetlistFile;
+    wxFileName out = aFinalFile;
     wxString   str_out = out.GetFullPath();
 
     ret.Replace( "%P", aProjectPath, true );
@@ -285,9 +280,9 @@ SCH_SYMBOL* NETLIST_EXPORTER_BASE::findNextSymbol( EDA_ITEM* aItem, const SCH_SH
 EXPORT_EXCLUSION NETLIST_EXPORTER_BASE::boardExclusion() const
 {
     return [this]( const SCH_SYMBOL* aSymbol, const SCH_SHEET_PATH& aSheet )
-           {
-               return excludedFromBoard( aSymbol, aSheet );
-           };
+    {
+        return excludedFromBoard( aSymbol, aSheet );
+    };
 }
 
 
@@ -357,8 +352,8 @@ bool NETLIST_EXPORTER_BASE::packageOwnedElsewhere( const SCH_SYMBOL* aSymbol, co
             const SCH_SYMBOL* other = static_cast<const SCH_SYMBOL*>( item );
 
             if( other->GetLibId() == aSymbol->GetLibId() && other->GetBaseRef( &path ) == base
-                    && schematic->GetPackageRefSuffix( other, path ) == suffix
-                    && !( aExcluded && aExcluded( other, path ) ) )
+                && schematic->GetPackageRefSuffix( other, path ) == suffix
+                && !( aExcluded && aExcluded( other, path ) ) )
             {
                 return true;
             }
@@ -524,10 +519,8 @@ void NETLIST_EXPORTER_BASE::eraseDuplicatePins( std::vector<PIN_INFO>& aPins )
             // the same pad on *different* nets - must survive so it stays visible and is flagged
             // by ERC (issue #2282).  Shared multi-unit pins and jumpers carry the same source pin
             // number, so they still collapse below as before.
-            if( aPins[idxBest].netName != aPins[jj].netName
-                    && !aPins[idxBest].srcPin.IsEmpty()
-                    && !aPins[jj].srcPin.IsEmpty()
-                    && aPins[idxBest].srcPin != aPins[jj].srcPin )
+            if( aPins[idxBest].netName != aPins[jj].netName && !aPins[idxBest].srcPin.IsEmpty()
+                && !aPins[jj].srcPin.IsEmpty() && aPins[idxBest].srcPin != aPins[jj].srcPin )
             {
                 continue;
             }

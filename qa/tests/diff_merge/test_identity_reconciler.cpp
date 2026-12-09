@@ -34,15 +34,14 @@ using namespace KICAD_DIFF;
 namespace
 {
 
-ITEM_DESCRIPTOR make( const wxString& aType, const KIID& aUuid,
-                     int aX = 0, int aY = 0,
-                     std::vector<std::pair<wxString, std::string>> aProps = {} )
+ITEM_DESCRIPTOR make( const wxString& aType, const KIID& aUuid, int aX = 0, int aY = 0,
+                      std::vector<std::pair<wxString, std::string>> aProps = {} )
 {
     ITEM_DESCRIPTOR d;
     d.id.push_back( aUuid );
-    d.type     = aType;
+    d.type = aType;
     d.position = VECTOR2I( aX, aY );
-    d.bbox     = BOX2I( VECTOR2I( aX, aY ), VECTOR2I( 10, 10 ) );
+    d.bbox = BOX2I( VECTOR2I( aX, aY ), VECTOR2I( 10, 10 ) );
     d.keyProps = std::move( aProps );
     return d;
 }
@@ -58,11 +57,9 @@ BOOST_AUTO_TEST_CASE( DirectUuidMatch )
     KIID::SeedGenerator( 1 );
     KIID id1, id2;
 
-    std::vector<ITEM_DESCRIPTOR> a = { make( wxS( "PCB_TRACK" ), id1 ),
-                                       make( wxS( "PCB_VIA" ),   id2 ) };
+    std::vector<ITEM_DESCRIPTOR> a = { make( wxS( "PCB_TRACK" ), id1 ), make( wxS( "PCB_VIA" ), id2 ) };
 
-    std::vector<ITEM_DESCRIPTOR> b = { make( wxS( "PCB_TRACK" ), id1 ),
-                                       make( wxS( "PCB_VIA" ),   id2 ) };
+    std::vector<ITEM_DESCRIPTOR> b = { make( wxS( "PCB_TRACK" ), id1 ), make( wxS( "PCB_VIA" ), id2 ) };
 
     IDENTITY_RECONCILER r;
     RECONCILIATION      result = r.Reconcile( a, b );
@@ -79,15 +76,13 @@ BOOST_AUTO_TEST_CASE( UnmatchedItems )
     KIID::SeedGenerator( 2 );
     KIID id1, id2, id3;
 
-    std::vector<ITEM_DESCRIPTOR> a = { make( wxS( "PCB_TRACK" ), id1 ),
-                                       make( wxS( "PCB_VIA" ),   id2 ) };
+    std::vector<ITEM_DESCRIPTOR> a = { make( wxS( "PCB_TRACK" ), id1 ), make( wxS( "PCB_VIA" ), id2 ) };
 
-    std::vector<ITEM_DESCRIPTOR> b = { make( wxS( "PCB_TRACK" ), id1 ),
-                                       make( wxS( "ZONE" ),      id3 ) };
+    std::vector<ITEM_DESCRIPTOR> b = { make( wxS( "PCB_TRACK" ), id1 ), make( wxS( "ZONE" ), id3 ) };
 
-    IDENTITY_RECONCILER r;
+    IDENTITY_RECONCILER         r;
     IDENTITY_RECONCILER::CONFIG cfg;
-    cfg.enableSimilarity = false;   // pure UUID match for this test
+    cfg.enableSimilarity = false; // pure UUID match for this test
     r.SetConfig( cfg );
 
     RECONCILIATION result = r.Reconcile( a, b );
@@ -103,8 +98,7 @@ BOOST_AUTO_TEST_CASE( DuplicateUuidDetection )
     KIID::SeedGenerator( 3 );
     KIID id;
 
-    std::vector<ITEM_DESCRIPTOR> a = { make( wxS( "PCB_TRACK" ), id ),
-                                       make( wxS( "PCB_TRACK" ), id ) };
+    std::vector<ITEM_DESCRIPTOR> a = { make( wxS( "PCB_TRACK" ), id ), make( wxS( "PCB_TRACK" ), id ) };
     std::vector<ITEM_DESCRIPTOR> b;
 
     IDENTITY_RECONCILER r;
@@ -121,8 +115,8 @@ BOOST_AUTO_TEST_CASE( SimilarityFallback )
 
     // Same item, but UUID has churned (e.g., from import). Both have identical
     // position, bbox, and a matching key property.
-    std::vector<std::pair<wxString, std::string>> props =
-        { { wxS( "lib_id" ), "Device:R" }, { wxS( "reference" ), "R1" } };
+    std::vector<std::pair<wxString, std::string>> props = { { wxS( "lib_id" ), "Device:R" },
+                                                            { wxS( "reference" ), "R1" } };
 
     std::vector<ITEM_DESCRIPTOR> a = { make( wxS( "FOOTPRINT" ), idOld, 100, 200, props ) };
     std::vector<ITEM_DESCRIPTOR> b = { make( wxS( "FOOTPRINT" ), idNew, 100, 200, props ) };
@@ -146,7 +140,7 @@ BOOST_AUTO_TEST_CASE( SimilarityRespectsTypeMismatch )
     std::vector<std::pair<wxString, std::string>> p2 = p1;
 
     std::vector<ITEM_DESCRIPTOR> a = { make( wxS( "PCB_TRACK" ), id1, 0, 0, p1 ) };
-    std::vector<ITEM_DESCRIPTOR> b = { make( wxS( "PCB_VIA" ),   id2, 0, 0, p2 ) };
+    std::vector<ITEM_DESCRIPTOR> b = { make( wxS( "PCB_VIA" ), id2, 0, 0, p2 ) };
 
     IDENTITY_RECONCILER r;
     RECONCILIATION      result = r.Reconcile( a, b );
@@ -163,19 +157,19 @@ BOOST_AUTO_TEST_CASE( ScoreSimilarityBreakdown )
     KIID::SeedGenerator( 6 );
     KIID id1, id2;
 
-    auto p = std::vector<std::pair<wxString, std::string>>{ { wxS( "k" ), "v" } };
+    auto            p = std::vector<std::pair<wxString, std::string>>{ { wxS( "k" ), "v" } };
     ITEM_DESCRIPTOR a = make( wxS( "PCB_TRACK" ), id1, 100, 200, p );
     ITEM_DESCRIPTOR b = make( wxS( "PCB_TRACK" ), id2, 100, 200, p );
 
     IDENTITY_RECONCILER r;
-    double score = r.ScoreSimilarity( a, b );
+    double              score = r.ScoreSimilarity( a, b );
     // Position (0.4) + bbox (0.2) + full key prop overlap (0.4) = 1.0
     BOOST_CHECK_CLOSE( score, 1.0, 0.001 );
 
     // Move position; bbox originates from position above so this perturbs both.
     b.position = VECTOR2I( 999, 999 );
-    b.bbox     = BOX2I( VECTOR2I( 999, 999 ), VECTOR2I( 10, 10 ) );
-    score      = r.ScoreSimilarity( a, b );
+    b.bbox = BOX2I( VECTOR2I( 999, 999 ), VECTOR2I( 10, 10 ) );
+    score = r.ScoreSimilarity( a, b );
     // Only keyProps match now: 0.4
     BOOST_CHECK_CLOSE( score, 0.4, 0.001 );
 }
@@ -211,11 +205,9 @@ BOOST_AUTO_TEST_CASE( DeterministicOutput )
     KIID::SeedGenerator( 8 );
     KIID id1, id2, id3, id4;
 
-    std::vector<ITEM_DESCRIPTOR> a = { make( wxS( "PCB_TRACK" ), id1 ),
-                                       make( wxS( "PCB_TRACK" ), id2 ),
+    std::vector<ITEM_DESCRIPTOR> a = { make( wxS( "PCB_TRACK" ), id1 ), make( wxS( "PCB_TRACK" ), id2 ),
                                        make( wxS( "PCB_TRACK" ), id3 ) };
-    std::vector<ITEM_DESCRIPTOR> b = { make( wxS( "PCB_TRACK" ), id1 ),
-                                       make( wxS( "PCB_TRACK" ), id4 ) };
+    std::vector<ITEM_DESCRIPTOR> b = { make( wxS( "PCB_TRACK" ), id1 ), make( wxS( "PCB_TRACK" ), id4 ) };
 
     IDENTITY_RECONCILER r;
     RECONCILIATION      one = r.Reconcile( a, b );
@@ -240,7 +232,7 @@ BOOST_AUTO_TEST_CASE( EmptyKeyPropsScoreZero )
     b.keyProps.clear();
 
     IDENTITY_RECONCILER r;
-    double score = r.ScoreSimilarity( a, b );
+    double              score = r.ScoreSimilarity( a, b );
 
     // Position (0.4) + bbox (0.2) = 0.6; keyProps contribute 0.
     BOOST_CHECK_CLOSE( score, 0.6, 0.001 );
@@ -256,15 +248,14 @@ BOOST_AUTO_TEST_CASE( DuplicatesExcludedFromMatching )
     // Two items in A with the same UUID, one item in B with the same UUID.
     // Without the duplicate-exclude logic, the first-seen A entry would match
     // B normally — masking the duplicate from the report.
-    std::vector<ITEM_DESCRIPTOR> a = { make( wxS( "PCB_TRACK" ), id ),
-                                       make( wxS( "PCB_TRACK" ), id ) };
+    std::vector<ITEM_DESCRIPTOR> a = { make( wxS( "PCB_TRACK" ), id ), make( wxS( "PCB_TRACK" ), id ) };
     std::vector<ITEM_DESCRIPTOR> b = { make( wxS( "PCB_TRACK" ), id ) };
 
     IDENTITY_RECONCILER r;
     RECONCILIATION      result = r.Reconcile( a, b );
 
     BOOST_CHECK_EQUAL( result.duplicatesA.size(), 1u );
-    BOOST_CHECK_EQUAL( result.aToB.size(), 0u );   // duplicates not matched
+    BOOST_CHECK_EQUAL( result.aToB.size(), 0u ); // duplicates not matched
     BOOST_CHECK_EQUAL( result.bOnly.size(), 1u );
 }
 
@@ -277,8 +268,7 @@ BOOST_AUTO_TEST_CASE( DuplicatesOnBSide )
     KIID id;
 
     std::vector<ITEM_DESCRIPTOR> a = { make( wxS( "PCB_TRACK" ), id ) };
-    std::vector<ITEM_DESCRIPTOR> b = { make( wxS( "PCB_TRACK" ), id ),
-                                       make( wxS( "PCB_TRACK" ), id ) };
+    std::vector<ITEM_DESCRIPTOR> b = { make( wxS( "PCB_TRACK" ), id ), make( wxS( "PCB_TRACK" ), id ) };
 
     IDENTITY_RECONCILER r;
     RECONCILIATION      result = r.Reconcile( a, b );
@@ -298,8 +288,7 @@ BOOST_AUTO_TEST_CASE( DetectDuplicatesDisabledSkipsReporting )
     KIID::SeedGenerator( 103 );
     KIID id;
 
-    std::vector<ITEM_DESCRIPTOR> a = { make( wxS( "PCB_TRACK" ), id ),
-                                       make( wxS( "PCB_TRACK" ), id ) };
+    std::vector<ITEM_DESCRIPTOR> a = { make( wxS( "PCB_TRACK" ), id ), make( wxS( "PCB_TRACK" ), id ) };
     std::vector<ITEM_DESCRIPTOR> b = { make( wxS( "PCB_TRACK" ), id ) };
 
     IDENTITY_RECONCILER::CONFIG cfg;
@@ -321,7 +310,7 @@ BOOST_AUTO_TEST_CASE( EnableSimilarityFalseSkipsFallback )
     KIID::SeedGenerator( 104 );
     KIID idA, idB;
 
-    auto props = std::vector<std::pair<wxString, std::string>>{ { wxS( "k" ), "v" } };
+    auto                         props = std::vector<std::pair<wxString, std::string>>{ { wxS( "k" ), "v" } };
     std::vector<ITEM_DESCRIPTOR> a = { make( wxS( "FOOTPRINT" ), idA, 0, 0, props ) };
     std::vector<ITEM_DESCRIPTOR> b = { make( wxS( "FOOTPRINT" ), idB, 0, 0, props ) };
 
@@ -349,7 +338,7 @@ BOOST_AUTO_TEST_CASE( SimilarityThresholdGatesMatch )
     std::vector<ITEM_DESCRIPTOR> bVec = { make( wxS( "FOOTPRINT" ), idB, 100, 200 ) };
 
     {
-        IDENTITY_RECONCILER r;   // default threshold 0.85
+        IDENTITY_RECONCILER r; // default threshold 0.85
         BOOST_CHECK_EQUAL( r.Reconcile( aVec, bVec ).similarityMatches, 0u );
     }
 
@@ -382,8 +371,7 @@ BOOST_AUTO_TEST_CASE( OneSideEmptyOtherFullyUnmatched )
     KIID::SeedGenerator( 106 );
     KIID id1, id2;
 
-    std::vector<ITEM_DESCRIPTOR> a = { make( wxS( "PCB_TRACK" ), id1 ),
-                                       make( wxS( "PCB_TRACK" ), id2 ) };
+    std::vector<ITEM_DESCRIPTOR> a = { make( wxS( "PCB_TRACK" ), id1 ), make( wxS( "PCB_TRACK" ), id2 ) };
 
     IDENTITY_RECONCILER r;
     RECONCILIATION      result = r.Reconcile( a, {} );
@@ -400,8 +388,7 @@ BOOST_AUTO_TEST_CASE( ReverseLookupBToAMirrorsAToB_DirectMatch )
     KIID::SeedGenerator( 107 );
     KIID id1, id2;
 
-    std::vector<ITEM_DESCRIPTOR> a = { make( wxS( "PCB_TRACK" ), id1 ),
-                                       make( wxS( "PCB_VIA" ),   id2 ) };
+    std::vector<ITEM_DESCRIPTOR> a = { make( wxS( "PCB_TRACK" ), id1 ), make( wxS( "PCB_VIA" ), id2 ) };
     std::vector<ITEM_DESCRIPTOR> b = a;
 
     IDENTITY_RECONCILER r;
@@ -426,20 +413,19 @@ BOOST_AUTO_TEST_CASE( ReverseLookupBToAMirrorsAToB_SimilarityPath )
     KIID::SeedGenerator( 108 );
     KIID idA1, idA2, idB1, idB2;
 
-    auto props = std::vector<std::pair<wxString, std::string>>{
-        { wxS( "lib_id" ), "Device:R" },
-        { wxS( "reference" ), "R1" } };
+    auto props = std::vector<std::pair<wxString, std::string>>{ { wxS( "lib_id" ), "Device:R" },
+                                                                { wxS( "reference" ), "R1" } };
 
-    std::vector<ITEM_DESCRIPTOR> a = { make( wxS( "FOOTPRINT" ), idA1, 0,   0,   props ),
+    std::vector<ITEM_DESCRIPTOR> a = { make( wxS( "FOOTPRINT" ), idA1, 0, 0, props ),
                                        make( wxS( "FOOTPRINT" ), idA2, 100, 100, props ) };
-    std::vector<ITEM_DESCRIPTOR> b = { make( wxS( "FOOTPRINT" ), idB1, 0,   0,   props ),
+    std::vector<ITEM_DESCRIPTOR> b = { make( wxS( "FOOTPRINT" ), idB1, 0, 0, props ),
                                        make( wxS( "FOOTPRINT" ), idB2, 100, 100, props ) };
 
     IDENTITY_RECONCILER r;
     RECONCILIATION      result = r.Reconcile( a, b );
 
-    BOOST_REQUIRE_EQUAL( result.aToB.size(),              2u );
-    BOOST_REQUIRE_EQUAL( result.similarityMatches,        2u );
+    BOOST_REQUIRE_EQUAL( result.aToB.size(), 2u );
+    BOOST_REQUIRE_EQUAL( result.similarityMatches, 2u );
     for( const auto& [aId, bId] : result.aToB )
     {
         BOOST_REQUIRE( result.bToA.count( bId ) == 1 );
@@ -459,9 +445,8 @@ BOOST_AUTO_TEST_CASE( TieBreakDeterminismWithManyEqualScoreCandidates )
     std::vector<KIID> aIds( N );
     std::vector<KIID> bIds( N );
 
-    auto props = std::vector<std::pair<wxString, std::string>>{
-            { wxS( "lib_id" ), "Device:R" },
-            { wxS( "reference" ), "R1" } };
+    auto props = std::vector<std::pair<wxString, std::string>>{ { wxS( "lib_id" ), "Device:R" },
+                                                                { wxS( "reference" ), "R1" } };
 
     std::vector<ITEM_DESCRIPTOR> a;
     std::vector<ITEM_DESCRIPTOR> b;
@@ -478,7 +463,7 @@ BOOST_AUTO_TEST_CASE( TieBreakDeterminismWithManyEqualScoreCandidates )
     }
 
     IDENTITY_RECONCILER r;
-    RECONCILIATION      first  = r.Reconcile( a, b );
+    RECONCILIATION      first = r.Reconcile( a, b );
     RECONCILIATION      second = r.Reconcile( a, b );
 
     BOOST_REQUIRE_EQUAL( first.aToB.size(), second.aToB.size() );
@@ -515,17 +500,18 @@ BOOST_AUTO_TEST_CASE( LargeInputPerformanceSmoke )
             idB = idA;
 
         auto props = std::vector<std::pair<wxString, std::string>>{
-                { wxS( "lib_id" ), wxString::Format( "Device:R%d", i ).ToStdString() },
-                { wxS( "reference" ), wxString::Format( "R%d", i ).ToStdString() } };
+            { wxS( "lib_id" ), wxString::Format( "Device:R%d", i ).ToStdString() },
+            { wxS( "reference" ), wxString::Format( "R%d", i ).ToStdString() }
+        };
 
         a.push_back( make( wxS( "FOOTPRINT" ), idA, i, i, props ) );
         b.push_back( make( wxS( "FOOTPRINT" ), idB, i, i, props ) );
     }
 
     IDENTITY_RECONCILER r;
-    const auto start = std::chrono::steady_clock::now();
-    RECONCILIATION result = r.Reconcile( a, b );
-    const auto elapsed = std::chrono::steady_clock::now() - start;
+    const auto          start = std::chrono::steady_clock::now();
+    RECONCILIATION      result = r.Reconcile( a, b );
+    const auto          elapsed = std::chrono::steady_clock::now() - start;
 
     const double seconds = std::chrono::duration<double>( elapsed ).count();
 
@@ -550,12 +536,11 @@ BOOST_AUTO_TEST_CASE( PositionToleranceAllowsNearMatches )
     KIID::SeedGenerator( 400 );
     KIID idA1, idB1;
 
-    auto props = std::vector<std::pair<wxString, std::string>>{
-            { wxS( "lib_id" ), "Device:R" },
-            { wxS( "reference" ), "R1" } };
+    auto props = std::vector<std::pair<wxString, std::string>>{ { wxS( "lib_id" ), "Device:R" },
+                                                                { wxS( "reference" ), "R1" } };
 
     // A at (0,0), B at (500, 500) -- 500nm apart, within 1000nm tolerance.
-    std::vector<ITEM_DESCRIPTOR> a = { make( wxS( "FOOTPRINT" ), idA1, 0,   0,   props ) };
+    std::vector<ITEM_DESCRIPTOR> a = { make( wxS( "FOOTPRINT" ), idA1, 0, 0, props ) };
     std::vector<ITEM_DESCRIPTOR> b = { make( wxS( "FOOTPRINT" ), idB1, 500, 500, props ) };
 
     IDENTITY_RECONCILER::CONFIG config;

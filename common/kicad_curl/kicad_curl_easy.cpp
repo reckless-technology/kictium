@@ -33,7 +33,7 @@
 #include <wx/app.h>
 
 #include <build_version.h>
-#include <ki_exception.h>   // THROW_IO_ERROR
+#include <ki_exception.h> // THROW_IO_ERROR
 #include <kiplatform/app.h>
 #include <kiplatform/environment.h>
 
@@ -83,14 +83,13 @@ static size_t stream_write_callback( void* aContents, size_t aSize, size_t aNmem
 
 #if LIBCURL_VERSION_NUM >= 0x072000 // 7.32.0
 
-static int xferinfo( void* aProgress, curl_off_t aDLtotal, curl_off_t aDLnow, curl_off_t aULtotal,
-                     curl_off_t aULnow )
+static int xferinfo( void* aProgress, curl_off_t aDLtotal, curl_off_t aDLnow, curl_off_t aULtotal, curl_off_t aULnow )
 {
     if( KICAD_CURL::IsShuttingDown() )
         return 1; // Should abort the operation
 
     CURL_PROGRESS* progress = static_cast<CURL_PROGRESS*>( aProgress );
-    curl_off_t     curtime  = 0;
+    curl_off_t     curtime = 0;
 
     curl_easy_getinfo( progress->m_Curl->GetCurl(), CURLINFO_TOTAL_TIME, &curtime );
 
@@ -105,12 +104,10 @@ static int xferinfo( void* aProgress, curl_off_t aDLtotal, curl_off_t aDLnow, cu
 
 #else
 
-static int progressinfo( void* aProgress, double aDLtotal, double aDLnow, double aULtotal,
-                         double aULnow )
+static int progressinfo( void* aProgress, double aDLtotal, double aDLnow, double aULtotal, double aULnow )
 {
-    return xferinfo( aProgress, static_cast<curl_off_t>( aDLtotal ),
-                     static_cast<curl_off_t>( aDLnow ), static_cast<curl_off_t>( aULtotal ),
-                     static_cast<curl_off_t>( aULnow ) );
+    return xferinfo( aProgress, static_cast<curl_off_t>( aDLtotal ), static_cast<curl_off_t>( aDLnow ),
+                     static_cast<curl_off_t>( aULtotal ), static_cast<curl_off_t>( aULnow ) );
 }
 
 #endif
@@ -129,8 +126,8 @@ KICAD_CURL_EASY::KICAD_CURL_EASY() :
     curl_easy_setopt( m_CURL, CURLOPT_WRITEDATA, static_cast<void*>( &m_buffer ) );
 
     // Only allow HTTP and HTTPS protocols
-#if LIBCURL_VERSION_NUM >= 0x075500     // version 7.85.0
-    curl_easy_setopt(m_CURL, CURLOPT_PROTOCOLS_STR, "http,https");
+#if LIBCURL_VERSION_NUM >= 0x075500 // version 7.85.0
+    curl_easy_setopt( m_CURL, CURLOPT_PROTOCOLS_STR, "http,https" );
 #else
     curl_easy_setopt( m_CURL, CURLOPT_PROTOCOLS, CURLPROTO_HTTP | CURLPROTO_HTTPS );
 #endif
@@ -156,7 +153,7 @@ KICAD_CURL_EASY::KICAD_CURL_EASY() :
     }
     else
     {
-        // Some networks/countries may restrict access to revocation servers, 
+        // Some networks/countries may restrict access to revocation servers,
         // so use best-effort policy if not configured
         sslOpts |= CURLSSLOPT_REVOKE_BEST_EFFORT;
     }
@@ -293,14 +290,12 @@ bool KICAD_CURL_EASY::SetURL( const std::string& aURL )
 
             if( !cfg.username.empty() )
             {
-                curl_easy_setopt( m_CURL, CURLOPT_PROXYUSERNAME,
-                                  static_cast<const char*>( cfg.username.c_str() ) );
+                curl_easy_setopt( m_CURL, CURLOPT_PROXYUSERNAME, static_cast<const char*>( cfg.username.c_str() ) );
             }
 
             if( !cfg.password.empty() )
             {
-                curl_easy_setopt( m_CURL, CURLOPT_PROXYPASSWORD,
-                                  static_cast<const char*>( cfg.password.c_str() ) );
+                curl_easy_setopt( m_CURL, CURLOPT_PROXYPASSWORD, static_cast<const char*>( cfg.password.c_str() ) );
             }
         }
 
@@ -381,7 +376,7 @@ int KICAD_CURL_EASY::GetTransferTotal( uint64_t& aDownloadedBytes ) const
 #if LIBCURL_VERSION_NUM >= 0x073700 // 7.55.0
     curl_off_t dl;
     int        result = curl_easy_getinfo( m_CURL, CURLINFO_SIZE_DOWNLOAD_T, &dl );
-    aDownloadedBytes  = static_cast<uint64_t>( dl );
+    aDownloadedBytes = static_cast<uint64_t>( dl );
 #else
     double dl;
     int    result = curl_easy_getinfo( m_CURL, CURLINFO_SIZE_DOWNLOAD, &dl );

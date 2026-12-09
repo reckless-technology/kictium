@@ -53,8 +53,7 @@ BOOST_FIXTURE_TEST_CASE( HierarchyDriverRanking, HIERARCHY_DRIVER_RANKING_FIXTUR
 {
     LOCALE_IO dummy;
 
-    KI_TEST::LoadSchematic( m_settingsManager, "hierarchy_driver_ranking/hierarchy_driver_ranking",
-                            m_schematic );
+    KI_TEST::LoadSchematic( m_settingsManager, "hierarchy_driver_ranking/hierarchy_driver_ranking", m_schematic );
 
     std::map<wxString, wxString> pinNets;
 
@@ -80,19 +79,15 @@ BOOST_FIXTURE_TEST_CASE( HierarchyDriverRanking, HIERARCHY_DRIVER_RANKING_FIXTUR
     }
 
     const std::vector<std::pair<wxString, wxString>> expected = {
-        { wxT( "R1-1" ),  wxT( "EXT_RST" ) },
-        { wxT( "R11-1" ), wxT( "EXT_RST" ) },
+        { wxT( "R1-1" ), wxT( "EXT_RST" ) },      { wxT( "R11-1" ), wxT( "EXT_RST" ) },
         { wxT( "R21-1" ), wxT( "EXT_RST" ) },
 
-        { wxT( "R2-1" ),  wxT( "+5V" ) },
-        { wxT( "R12-1" ), wxT( "+5V" ) },
+        { wxT( "R2-1" ), wxT( "+5V" ) },          { wxT( "R12-1" ), wxT( "+5V" ) },
 
-        { wxT( "R3-1" ),  wxT( "VBUS" ) },
-        { wxT( "R13-1" ), wxT( "VBUS" ) },
+        { wxT( "R3-1" ), wxT( "VBUS" ) },         { wxT( "R13-1" ), wxT( "VBUS" ) },
         { wxT( "R22-1" ), wxT( "VBUS" ) },
 
-        { wxT( "R4-1" ),  wxT( "ZZZ_SHALLOW" ) },
-        { wxT( "R31-1" ), wxT( "ZZZ_SHALLOW" ) },
+        { wxT( "R4-1" ), wxT( "ZZZ_SHALLOW" ) },  { wxT( "R31-1" ), wxT( "ZZZ_SHALLOW" ) },
         { wxT( "R41-1" ), wxT( "ZZZ_SHALLOW" ) },
     };
 
@@ -102,7 +97,6 @@ BOOST_FIXTURE_TEST_CASE( HierarchyDriverRanking, HIERARCHY_DRIVER_RANKING_FIXTUR
 
         BOOST_REQUIRE_MESSAGE( it != pinNets.end(), pin + wxT( " is missing from the netlist" ) );
         BOOST_CHECK_MESSAGE( it->second == netName,
-                             pin + wxT( " resolved to " ) + it->second + wxT( " instead of " )
-                                     + netName );
+                             pin + wxT( " resolved to " ) + it->second + wxT( " instead of " ) + netName );
     }
 }

@@ -118,7 +118,8 @@ bool PCB_IO_EASYPC::FootprintExists( const wxString& aLibraryPath, const wxStrin
 
 
 const FOOTPRINT* PCB_IO_EASYPC::GetEnumeratedFootprint( const wxString& aLibraryPath, const wxString& aFootprintName,
-                                                        const std::map<std::string, UTF8>* aProperties [[maybe_unused]] )
+                                                        const std::map<std::string, UTF8>* aProperties
+                                                        [[maybe_unused]] )
 {
     LIBRARY& lib = library( aLibraryPath );
 
@@ -161,7 +162,8 @@ const FOOTPRINT* PCB_IO_EASYPC::GetEnumeratedFootprint( const wxString& aLibrary
 
 std::unique_ptr<FOOTPRINT> PCB_IO_EASYPC::FootprintLoad( const wxString& aLibraryPath, const wxString& aFootprintName,
                                                          bool                               aKeepUUID,
-                                                         const std::map<std::string, UTF8>* aProperties [[maybe_unused]] )
+                                                         const std::map<std::string, UTF8>* aProperties
+                                                         [[maybe_unused]] )
 {
     const FOOTPRINT* cached = GetEnumeratedFootprint( aLibraryPath, aFootprintName );
 

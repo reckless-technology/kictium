@@ -28,7 +28,8 @@ struct EXPORT_SLOT
             m_Start( aStart ),
             m_End( aEnd ),
             m_Width( aWidth )
-    { }
+    {
+    }
 
     VECTOR2I m_Start;
     VECTOR2I m_End;
@@ -42,7 +43,8 @@ struct EXPORT_VIA
             m_Pos( aPos ),
             m_Size( aSize ),
             m_Drill( aDrill )
-    { }
+    {
+    }
 
     VECTOR2I m_Pos;
     int      m_Size;
@@ -143,8 +145,7 @@ private:
      * @param aLayer is the technical layer to use.
      * @param aOffset is the optional polygon offset.
      */
-    void writePcbPolygon( const SHAPE_POLY_SET& aPolys, int aLayer,
-                          const VECTOR2I& aOffset = { 0, 0 } );
+    void writePcbPolygon( const SHAPE_POLY_SET& aPolys, int aLayer, const VECTOR2I& aOffset = { 0, 0 } );
 
     /**
      * Write a filled circle to the board file (with line thickness = 0).
@@ -206,8 +207,7 @@ private:
     /**
      * Basic write function to write a a #PCB_TRACK to the board file from a non flashed item.
      */
-    void writeCopperLineItem( const VECTOR2I& aStart, const VECTOR2I& aEnd, int aWidth,
-                              int aLayer );
+    void writeCopperLineItem( const VECTOR2I& aStart, const VECTOR2I& aEnd, int aWidth, int aLayer );
 
     /**
      * Write a very basic header to the board file.
@@ -219,16 +219,13 @@ private:
      *
      * @param aValue is a coordinate value to convert in mm.
      */
-    double MapToPcbUnits( int aValue ) const
-    {
-        return aValue / gerbIUScale.IU_PER_MM;
-    }
+    double MapToPcbUnits( int aValue ) const { return aValue / gerbIUScale.IU_PER_MM; }
 
 private:
-    GERBER_FILE_IMAGE_LIST*  m_images;           // the loaded Gerber layers
-    wxWindow*                m_parent;           // parent for error dialogs
-    wxString                 m_pcb_file_name;    // BOARD file to write to
-    FILE*                    m_fp;               // the board file
+    GERBER_FILE_IMAGE_LIST*  m_images;        // the loaded Gerber layers
+    wxWindow*                m_parent;        // parent for error dialogs
+    wxString                 m_pcb_file_name; // BOARD file to write to
+    FILE*                    m_fp;            // the board file
     int                      m_pcbCopperLayersCount;
     std::vector<EXPORT_VIA>  m_vias;
     std::vector<EXPORT_SLOT> m_slots;

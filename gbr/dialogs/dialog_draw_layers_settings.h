@@ -39,8 +39,7 @@ private:
 
     GERBVIEW_FRAME* m_parent;
 
-    UNIT_BINDER       m_offsetX;
-    UNIT_BINDER       m_offsetY;
-    UNIT_BINDER       m_rotation;
-
+    UNIT_BINDER m_offsetX;
+    UNIT_BINDER m_offsetY;
+    UNIT_BINDER m_rotation;
 };

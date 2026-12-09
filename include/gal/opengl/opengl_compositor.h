@@ -29,7 +29,7 @@
 #ifndef OPENGL_COMPOSITOR_H_
 #define OPENGL_COMPOSITOR_H_
 
-#include <kicad_gl/kiglad.h>    // Must be included first
+#include <kicad_gl/kiglad.h> // Must be included first
 
 #include <gal/compositor.h>
 #include <gal/opengl/antialiasing.h>
@@ -104,14 +104,14 @@ public:
      * @param aSourceHandle Source buffer (new layer)
      * @param aDestHandle Destination buffer (existing content)
      */
-    void     DrawBufferDifference( unsigned int aSourceHandle, unsigned int aDestHandle );
+    void DrawBufferDifference( unsigned int aSourceHandle, unsigned int aDestHandle );
 
     unsigned int CreateBuffer( VECTOR2I aDimensions );
 
-    void SetAntialiasingMode( GAL_ANTIALIASING_MODE aMode ); // clears all buffers
+    void                  SetAntialiasingMode( GAL_ANTIALIASING_MODE aMode ); // clears all buffers
     GAL_ANTIALIASING_MODE GetAntialiasingMode() const;
 
-    int GetAntialiasSupersamplingFactor() const;
+    int      GetAntialiasSupersamplingFactor() const;
     VECTOR2D GetAntialiasRenderingOffset() const;
 
 protected:
@@ -124,39 +124,36 @@ protected:
     void clean();
 
     /// Returns number of used buffers
-    inline unsigned int usedBuffers()
-    {
-        return m_buffers.size();
-    }
+    inline unsigned int usedBuffers() { return m_buffers.size(); }
 
     // Buffers are simply textures storing a result of certain target rendering.
     struct OPENGL_BUFFER
     {
         VECTOR2I dimensions;
-        GLuint textureTarget;                ///< Main texture handle
-        GLuint attachmentPoint;              ///< Point to which an image from texture is attached
+        GLuint   textureTarget;   ///< Main texture handle
+        GLuint   attachmentPoint; ///< Point to which an image from texture is attached
     };
 
-    bool            m_initialized;            ///< Initialization status flag
-    unsigned int    m_curBuffer;              ///< Currently used buffer handle
-    GLuint          m_mainFbo;                ///< Main FBO handle (storing all target textures)
-    GLuint          m_depthBuffer;            ///< Depth buffer handle
+    bool                              m_initialized; ///< Initialization status flag
+    unsigned int                      m_curBuffer;   ///< Currently used buffer handle
+    GLuint                            m_mainFbo;     ///< Main FBO handle (storing all target textures)
+    GLuint                            m_depthBuffer; ///< Depth buffer handle
     typedef std::deque<OPENGL_BUFFER> OPENGL_BUFFERS;
 
     /// Stores information about initialized buffers
-    OPENGL_BUFFERS  m_buffers;
+    OPENGL_BUFFERS m_buffers;
 
     /// Store the used FBO name in case there was more than one compositor used
-    GLuint          m_curFbo;
+    GLuint m_curFbo;
 
-    GAL_ANTIALIASING_MODE m_currentAntialiasingMode;
+    GAL_ANTIALIASING_MODE             m_currentAntialiasingMode;
     std::unique_ptr<OPENGL_PRESENTOR> m_antialiasing;
 
     // Difference shader for XOR-style compositing
-    GLuint          m_differenceShader;        ///< Difference shader program
-    GLint           m_diffSrcTexUniform;       ///< Source texture uniform location
-    GLint           m_diffDstTexUniform;       ///< Destination texture uniform location
-    bool            m_differenceShaderInitialized;
+    GLuint m_differenceShader;  ///< Difference shader program
+    GLint  m_diffSrcTexUniform; ///< Source texture uniform location
+    GLint  m_diffDstTexUniform; ///< Destination texture uniform location
+    bool   m_differenceShaderInitialized;
 
     /**
      * Initialize the difference shader program.

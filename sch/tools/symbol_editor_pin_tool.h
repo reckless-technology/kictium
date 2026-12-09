@@ -32,7 +32,7 @@ class SYMBOL_EDITOR_PIN_TOOL : public SCH_TOOL_BASE<SYMBOL_EDIT_FRAME>
 {
 public:
     SYMBOL_EDITOR_PIN_TOOL();
-    ~SYMBOL_EDITOR_PIN_TOOL() override { }
+    ~SYMBOL_EDITOR_PIN_TOOL() override {}
 
     /// @copydoc TOOL_INTERACTIVE::Init()
     bool Init() override;
@@ -44,7 +44,7 @@ public:
     void CreateImagePins( SCH_COMMIT* aCommit, SCH_PIN* aPin );
 
     bool EditPinProperties( SCH_PIN* aPin, bool aFocusPinNumber );
-    int PushPinProperties( const TOOL_EVENT& aEvent );
+    int  PushPinProperties( const TOOL_EVENT& aEvent );
 
     /**
      * Propagate the edits made to \a aPin to the matching pins of the other units.
@@ -55,8 +55,7 @@ public:
      *
      * @return the number of pins deleted from \a aSymbol.
      */
-    static int SynchronizeOtherUnits( LIB_SYMBOL* aSymbol, SCH_PIN* aPin,
-                                      const SCH_PIN& aOriginalPin );
+    static int SynchronizeOtherUnits( LIB_SYMBOL* aSymbol, SCH_PIN* aPin, const SCH_PIN& aOriginalPin );
 
 private:
     /// Set up handlers for various events.

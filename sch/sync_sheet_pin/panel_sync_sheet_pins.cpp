@@ -40,9 +40,8 @@
 // sch_label.cpp
 extern wxString getElectricalTypeLabel( LABEL_FLAG_SHAPE aType );
 
-PANEL_SYNC_SHEET_PINS::PANEL_SYNC_SHEET_PINS( wxWindow* aParent, SCH_SHEET* aSheet, wxNotebook* aNoteBook,
-                                              int aIndex, SHEET_SYNCHRONIZATION_AGENT& aAgent,
-                                              const SCH_SHEET_PATH& aPath ) :
+PANEL_SYNC_SHEET_PINS::PANEL_SYNC_SHEET_PINS( wxWindow* aParent, SCH_SHEET* aSheet, wxNotebook* aNoteBook, int aIndex,
+                                              SHEET_SYNCHRONIZATION_AGENT& aAgent, const SCH_SHEET_PATH& aPath ) :
         PANEL_SYNC_SHEET_PINS_BASE( aParent ),
         m_sheet( aSheet ),
         m_noteBook( aNoteBook ),
@@ -76,12 +75,12 @@ PANEL_SYNC_SHEET_PINS::PANEL_SYNC_SHEET_PINS( wxWindow* aParent, SCH_SHEET* aShe
             switch( col )
             {
             case SHEET_SYNCHRONIZATION_MODEL::NAME:
-                view->AppendIconTextColumn( SHEET_SYNCHRONIZATION_MODEL::GetColName( col ), col,
-                                            wxDATAVIEW_CELL_INERT, wxCOL_WIDTH_AUTOSIZE );
+                view->AppendIconTextColumn( SHEET_SYNCHRONIZATION_MODEL::GetColName( col ), col, wxDATAVIEW_CELL_INERT,
+                                            wxCOL_WIDTH_AUTOSIZE );
                 break;
             case SHEET_SYNCHRONIZATION_MODEL::SHAPE:
-                view->AppendTextColumn( SHEET_SYNCHRONIZATION_MODEL::GetColName( col ), col,
-                                        wxDATAVIEW_CELL_INERT, wxCOL_WIDTH_AUTOSIZE );
+                view->AppendTextColumn( SHEET_SYNCHRONIZATION_MODEL::GetColName( col ), col, wxDATAVIEW_CELL_INERT,
+                                        wxCOL_WIDTH_AUTOSIZE );
                 break;
             }
         }
@@ -95,8 +94,8 @@ PANEL_SYNC_SHEET_PINS::PANEL_SYNC_SHEET_PINS( wxWindow* aParent, SCH_SHEET* aShe
 void PANEL_SYNC_SHEET_PINS::UpdateForms()
 {
     SHEET_SYNCHRONIZATION_ITEM_LIST labels_list, pins_list, associated_list;
-    auto labels_ori = m_sheet->GetScreen()->Items().OfType( SCH_HIER_LABEL_T );
-    std::vector<SCH_SHEET_PIN*> pins_ori = m_sheet->GetPins();
+    auto                            labels_ori = m_sheet->GetScreen()->Items().OfType( SCH_HIER_LABEL_T );
+    std::vector<SCH_SHEET_PIN*>     pins_ori = m_sheet->GetPins();
 
     // De-duplicate the hierarchical labels list
     std::set<wxString>          dedup_labels_ori_text;
@@ -127,23 +126,21 @@ void PANEL_SYNC_SHEET_PINS::UpdateForms()
 
             if( label->GetText() == cur_pin->GetText() && label->GetShape() == cur_pin->GetShape() )
             {
-                associated_list.push_back(
-                        std::make_shared<ASSOCIATED_SCH_LABEL_PIN>( label, cur_pin ) );
+                associated_list.push_back( std::make_shared<ASSOCIATED_SCH_LABEL_PIN>( label, cur_pin ) );
                 pins_ori.erase( pins_ori.begin() + i );
                 return;
             }
         }
 
-        labels_list.push_back(
-                std::make_shared<SCH_HIERLABEL_SYNCHRONIZATION_ITEM>( label, m_sheet ) );
+        labels_list.push_back( std::make_shared<SCH_HIERLABEL_SYNCHRONIZATION_ITEM>( label, m_sheet ) );
     };
 
     for( const auto& item : dedup_labels_ori )
         check_matched( static_cast<SCH_HIERLABEL*>( item ) );
 
     for( const auto& pin : pins_ori )
-        pins_list.push_back( std::make_shared<SCH_SHEET_PIN_SYNCHRONIZATION_ITEM>(
-                static_cast<SCH_SHEET_PIN*>( pin ), m_sheet ) );
+        pins_list.push_back(
+                std::make_shared<SCH_SHEET_PIN_SYNCHRONIZATION_ITEM>( static_cast<SCH_SHEET_PIN*>( pin ), m_sheet ) );
 
     m_models[SHEET_SYNCHRONIZATION_MODEL::HIRE_LABEL]->UpdateItems( std::move( labels_list ) );
     m_models[SHEET_SYNCHRONIZATION_MODEL::SHEET_PIN]->UpdateItems( std::move( pins_list ) );
@@ -209,8 +206,7 @@ void PANEL_SYNC_SHEET_PINS::OnBtnAddSheetPinsClicked( wxCommandEvent& aEvent [[m
     for( const auto& it : selected_items )
     {
         if( SHEET_SYNCHRONIZATION_ITE_PTR item =
-                    m_models[SHEET_SYNCHRONIZATION_MODEL::HIRE_LABEL]->GetSynchronizationItem(
-                            it ) )
+                    m_models[SHEET_SYNCHRONIZATION_MODEL::HIRE_LABEL]->GetSynchronizationItem( it ) )
             selected_items_set.insert( item->GetItem() );
     }
 
@@ -232,10 +228,8 @@ void PANEL_SYNC_SHEET_PINS::GenericSync( SYNC_DIRECTION direction )
             return;
     }
 
-    SHEET_SYNCHRONIZATION_ITE_PTR labelItem =
-            m_models[SHEET_SYNCHRONIZATION_MODEL::HIRE_LABEL]->TakeItem( labelIdx );
-    SHEET_SYNCHRONIZATION_ITE_PTR pinItem =
-            m_models[SHEET_SYNCHRONIZATION_MODEL::SHEET_PIN]->TakeItem( pinIdx );
+    SHEET_SYNCHRONIZATION_ITE_PTR labelItem = m_models[SHEET_SYNCHRONIZATION_MODEL::HIRE_LABEL]->TakeItem( labelIdx );
+    SHEET_SYNCHRONIZATION_ITE_PTR pinItem = m_models[SHEET_SYNCHRONIZATION_MODEL::SHEET_PIN]->TakeItem( pinIdx );
 
     for( const auto& item : { labelItem, pinItem } )
     {
@@ -243,10 +237,8 @@ void PANEL_SYNC_SHEET_PINS::GenericSync( SYNC_DIRECTION direction )
             return;
     }
 
-    auto label_ptr =
-            std::static_pointer_cast<SCH_HIERLABEL_SYNCHRONIZATION_ITEM>( labelItem )->GetLabel();
-    auto pin_ptr =
-            std::static_pointer_cast<SCH_SHEET_PIN_SYNCHRONIZATION_ITEM>( pinItem )->GetPin();
+    auto label_ptr = std::static_pointer_cast<SCH_HIERLABEL_SYNCHRONIZATION_ITEM>( labelItem )->GetLabel();
+    auto pin_ptr = std::static_pointer_cast<SCH_SHEET_PIN_SYNCHRONIZATION_ITEM>( pinItem )->GetPin();
 
     switch( direction )
     {
@@ -276,8 +268,7 @@ void PANEL_SYNC_SHEET_PINS::GenericSync( SYNC_DIRECTION direction )
             std::make_shared<ASSOCIATED_SCH_LABEL_PIN>( label_ptr, pin_ptr ) );
     UpdatePageImage();
 
-    for( auto idx :
-         { SHEET_SYNCHRONIZATION_MODEL::HIRE_LABEL, SHEET_SYNCHRONIZATION_MODEL::SHEET_PIN } )
+    for( auto idx : { SHEET_SYNCHRONIZATION_MODEL::HIRE_LABEL, SHEET_SYNCHRONIZATION_MODEL::SHEET_PIN } )
     {
         PostProcessModelSelection( idx, {} );
     }
@@ -288,9 +279,8 @@ void PANEL_SYNC_SHEET_PINS::GenericSync( SYNC_DIRECTION direction )
 
 void PANEL_SYNC_SHEET_PINS::UpdatePageImage() const
 {
-    m_noteBook->SetPageImage( m_index, HasUndefinedSheetPing()
-                                               ? SYNC_SHEET_PIN_PREFERENCE::HAS_UNMATCHED
-                                               : SYNC_SHEET_PIN_PREFERENCE::ALL_MATCHED );
+    m_noteBook->SetPageImage( m_index, HasUndefinedSheetPing() ? SYNC_SHEET_PIN_PREFERENCE::HAS_UNMATCHED
+                                                               : SYNC_SHEET_PIN_PREFERENCE::ALL_MATCHED );
 }
 
 
@@ -344,11 +334,9 @@ void PANEL_SYNC_SHEET_PINS::OnBtnUndoClicked( wxCommandEvent& aEvent [[maybe_unu
     {
         auto associated = std::static_pointer_cast<ASSOCIATED_SCH_LABEL_PIN>( item );
         m_models[SHEET_SYNCHRONIZATION_MODEL::HIRE_LABEL]->AppendItem(
-                std::make_shared<SCH_HIERLABEL_SYNCHRONIZATION_ITEM>( associated->GetLabel(),
-                                                                      m_sheet ) );
+                std::make_shared<SCH_HIERLABEL_SYNCHRONIZATION_ITEM>( associated->GetLabel(), m_sheet ) );
         m_models[SHEET_SYNCHRONIZATION_MODEL::SHEET_PIN]->AppendItem(
-                std::make_shared<SCH_SHEET_PIN_SYNCHRONIZATION_ITEM>( associated->GetPin(),
-                                                                      m_sheet ) );
+                std::make_shared<SCH_SHEET_PIN_SYNCHRONIZATION_ITEM>( associated->GetPin(), m_sheet ) );
     }
 
     PostProcessModelSelection( SHEET_SYNCHRONIZATION_MODEL::ASSOCIATED, {} );
@@ -386,8 +374,7 @@ void PANEL_SYNC_SHEET_PINS::PostProcessModelSelection( int aIdex, wxDataViewItem
         m_btnUndo->Enable( has_selected_row );
         break;
     }
-    default:
-        break;
+    default: break;
     }
 
     if( aIdex != SHEET_SYNCHRONIZATION_MODEL::ASSOCIATED )

@@ -49,7 +49,7 @@ DIALOG_GIT_MR_REVIEW::DIALOG_GIT_MR_REVIEW( wxWindow* aParent, KIGIT_COMMON* aCo
         m_common( aCommon ),
         m_repo( aCommon ? aCommon->GetRepo() : nullptr )
 {
-    m_listFiles->AppendColumn( _( "Path" ),   wxLIST_FORMAT_LEFT, 400 );
+    m_listFiles->AppendColumn( _( "Path" ), wxLIST_FORMAT_LEFT, 400 );
     m_listFiles->AppendColumn( _( "Status" ), wxLIST_FORMAT_LEFT, 100 );
     m_listFiles->AppendColumn( _( "Old Path" ), wxLIST_FORMAT_LEFT, 200 );
 
@@ -95,8 +95,7 @@ void DIALOG_GIT_MR_REVIEW::populateFileList()
 
     if( !m_repo )
     {
-        wxMessageBox( _( "No git repository available." ), _( "Compare Branches" ),
-                      wxOK | wxICON_ERROR, this );
+        wxMessageBox( _( "No git repository available." ), _( "Compare Branches" ), wxOK | wxICON_ERROR, this );
         return;
     }
 
@@ -105,8 +104,8 @@ void DIALOG_GIT_MR_REVIEW::populateFileList()
 
     if( base.IsEmpty() || head.IsEmpty() )
     {
-        wxMessageBox( _( "Select base and head refs to compare." ),
-                      _( "Compare Branches" ), wxOK | wxICON_INFORMATION, this );
+        wxMessageBox( _( "Select base and head refs to compare." ), _( "Compare Branches" ), wxOK | wxICON_INFORMATION,
+                      this );
         return;
     }
 
@@ -118,22 +117,19 @@ void DIALOG_GIT_MR_REVIEW::populateFileList()
 
     // Validate each ref resolves and peels to a tree; CompareRefs needs a
     // tree on both sides.
-    auto validateRef =
-            [this]( const wxString& aRef ) -> bool
-            {
-                KIGIT::GitTreePtr treePtr( KIGIT::ResolveRefToTree( m_repo, aRef ) );
+    auto validateRef = [this]( const wxString& aRef ) -> bool
+    {
+        KIGIT::GitTreePtr treePtr( KIGIT::ResolveRefToTree( m_repo, aRef ) );
 
-                if( !treePtr )
-                {
-                    wxMessageBox(
-                            wxString::Format( _( "Could not resolve ref '%s' to a commit or tree." ),
-                                              aRef ),
-                            _( "Compare Branches" ), wxOK | wxICON_ERROR, this );
-                    return false;
-                }
+        if( !treePtr )
+        {
+            wxMessageBox( wxString::Format( _( "Could not resolve ref '%s' to a commit or tree." ), aRef ),
+                          _( "Compare Branches" ), wxOK | wxICON_ERROR, this );
+            return false;
+        }
 
-                return true;
-            };
+        return true;
+    };
 
     if( !validateRef( base ) || !validateRef( head ) )
         return;
@@ -153,8 +149,7 @@ void DIALOG_GIT_MR_REVIEW::populateFileList()
     for( const KIGIT::CHANGED_FILE& f : m_changedFiles )
     {
         long idx = m_listFiles->InsertItem( row++, f.path );
-        m_listFiles->SetItem( idx, 1,
-                              wxString::FromUTF8( KIGIT::FileChangeStatusToString( f.status ) ) );
+        m_listFiles->SetItem( idx, 1, wxString::FromUTF8( KIGIT::FileChangeStatusToString( f.status ) ) );
 
         if( !f.oldPath.IsEmpty() )
             m_listFiles->SetItem( idx, 2, f.oldPath );
@@ -173,7 +168,7 @@ bool isPrettyFootprintChange( const wxString& aPath )
     if( KICAD_DIFF::DocKindFromExtension( aPath ) != KICAD_DIFF::DOC_KIND::FOOTPRINT )
         return false;
 
-    wxFileName fn( aPath );
+    wxFileName           fn( aPath );
     const wxArrayString& dirs = fn.GetDirs();
 
     return !dirs.IsEmpty() && dirs.Last().EndsWith( wxS( ".pretty" ) );
@@ -190,7 +185,7 @@ void DIALOG_GIT_MR_REVIEW::openFileDiff( long aListIndex )
 
     const KIGIT::CHANGED_FILE& file = m_changedFiles[aListIndex];
 
-    KICAD_DIFF::DOC_KIND kind            = KICAD_DIFF::DocKindFromExtension( file.path );
+    KICAD_DIFF::DOC_KIND kind = KICAD_DIFF::DocKindFromExtension( file.path );
     bool                 prettyFootprint = isPrettyFootprintChange( file.path );
 
     if( prettyFootprint )
@@ -198,8 +193,8 @@ void DIALOG_GIT_MR_REVIEW::openFileDiff( long aListIndex )
 
     if( kind == KICAD_DIFF::DOC_KIND::UNKNOWN || kind == KICAD_DIFF::DOC_KIND::FOOTPRINT )
     {
-        wxMessageBox( wxString::Format( _( "No diff handler for '%s'." ), file.path ),
-                      _( "Compare File" ), wxOK | wxICON_INFORMATION, this );
+        wxMessageBox( wxString::Format( _( "No diff handler for '%s'." ), file.path ), _( "Compare File" ),
+                      wxOK | wxICON_INFORMATION, this );
         return;
     }
 
@@ -212,8 +207,7 @@ void DIALOG_GIT_MR_REVIEW::openFileDiff( long aListIndex )
 
     if( !workspace.IsOk() )
     {
-        wxMessageBox( _( "Could not create a temporary directory." ), _( "Compare File" ),
-                      wxOK | wxICON_ERROR, this );
+        wxMessageBox( _( "Could not create a temporary directory." ), _( "Compare File" ), wxOK | wxICON_ERROR, this );
         return;
     }
 
@@ -223,8 +217,8 @@ void DIALOG_GIT_MR_REVIEW::openFileDiff( long aListIndex )
     if( !lock.owns_lock() )
         return;
 
-    const bool     hasBase  = file.status != KIGIT::FILE_CHANGE_STATUS::ADDED;
-    const bool     hasHead  = file.status != KIGIT::FILE_CHANGE_STATUS::REMOVED;
+    const bool     hasBase = file.status != KIGIT::FILE_CHANGE_STATUS::ADDED;
+    const bool     hasHead = file.status != KIGIT::FILE_CHANGE_STATUS::REMOVED;
     const wxString basePath = !file.oldPath.IsEmpty() ? file.oldPath : file.path;
 
     wxString pathA;
@@ -305,10 +299,8 @@ void DIALOG_GIT_MR_REVIEW::openFileDiff( long aListIndex )
     const wxString labelB = wxString::Format( wxS( "%s:%s" ), head, file.path );
 
     WX_STRING_REPORTER reporter;
-    KICAD_DIFF::DispatchOpenDiffDialog( Kiway(), kind, pathA, pathB, labelA, labelB, this,
-                                        &reporter );
+    KICAD_DIFF::DispatchOpenDiffDialog( Kiway(), kind, pathA, pathB, labelA, labelB, this, &reporter );
 
     if( reporter.HasMessage() )
-        wxMessageBox( reporter.GetMessages(), _( "Compare File" ),
-                      wxOK | wxICON_INFORMATION, this );
+        wxMessageBox( reporter.GetMessages(), _( "Compare File" ), wxOK | wxICON_INFORMATION, this );
 }

@@ -26,40 +26,45 @@
 class GAL_API CALLBACK_GAL : public KIGFX::GAL
 {
 public:
-    CALLBACK_GAL( KIGFX::GAL_DISPLAY_OPTIONS& aDisplayOptions,
-                  std::function<void( const VECTOR2I& aPt1,
-                                      const VECTOR2I& aPt2 )> aStrokeCallback,
-                  std::function<void( const VECTOR2I& aPt1,
-                                      const VECTOR2I& aPt2,
-                                      const VECTOR2I& aPt3 )> aTriangleCallback ) :
-        GAL( aDisplayOptions )
+    CALLBACK_GAL( KIGFX::GAL_DISPLAY_OPTIONS&                                       aDisplayOptions,
+                  std::function<void( const VECTOR2I& aPt1, const VECTOR2I& aPt2 )> aStrokeCallback,
+                  std::function<void( const VECTOR2I& aPt1, const VECTOR2I& aPt2, const VECTOR2I& aPt3 )>
+                          aTriangleCallback ) :
+            GAL( aDisplayOptions )
     {
         m_strokeCallback = std::move( aStrokeCallback );
         m_triangleCallback = std::move( aTriangleCallback );
-        m_outlineCallback = []( const SHAPE_LINE_CHAIN& ) {};
+        m_outlineCallback = []( const SHAPE_LINE_CHAIN& )
+        {
+        };
         m_stroke = true;
         m_triangulate = true;
     }
 
-    CALLBACK_GAL( KIGFX::GAL_DISPLAY_OPTIONS& aDisplayOptions,
-                  std::function<void( const VECTOR2I& aPt1,
-                                      const VECTOR2I& aPt2 )> aStrokeCallback,
-                  std::function<void( const SHAPE_LINE_CHAIN& aPoly )> aOutlineCallback ) :
-        GAL( aDisplayOptions )
+    CALLBACK_GAL( KIGFX::GAL_DISPLAY_OPTIONS&                                       aDisplayOptions,
+                  std::function<void( const VECTOR2I& aPt1, const VECTOR2I& aPt2 )> aStrokeCallback,
+                  std::function<void( const SHAPE_LINE_CHAIN& aPoly )>              aOutlineCallback ) :
+            GAL( aDisplayOptions )
     {
         m_strokeCallback = std::move( aStrokeCallback );
-        m_triangleCallback = []( const VECTOR2I&, const VECTOR2I&, const VECTOR2I& ) {};
+        m_triangleCallback = []( const VECTOR2I&, const VECTOR2I&, const VECTOR2I& )
+        {
+        };
         m_outlineCallback = std::move( aOutlineCallback );
         m_stroke = true;
         m_triangulate = false;
     }
 
-    CALLBACK_GAL( KIGFX::GAL_DISPLAY_OPTIONS& aDisplayOptions,
+    CALLBACK_GAL( KIGFX::GAL_DISPLAY_OPTIONS&                          aDisplayOptions,
                   std::function<void( const SHAPE_LINE_CHAIN& aPoly )> aOutlineCallback ) :
-        GAL( aDisplayOptions )
+            GAL( aDisplayOptions )
     {
-        m_strokeCallback = []( const VECTOR2I& aPt1 [[maybe_unused]], const VECTOR2I& aPt2 [[maybe_unused]] ) {};
-        m_triangleCallback = []( const VECTOR2I&, const VECTOR2I&, const VECTOR2I& ) {};
+        m_strokeCallback = []( const VECTOR2I& aPt1 [[maybe_unused]], const VECTOR2I& aPt2 [[maybe_unused]] )
+        {
+        };
+        m_triangleCallback = []( const VECTOR2I&, const VECTOR2I&, const VECTOR2I& )
+        {
+        };
         m_outlineCallback = std::move( aOutlineCallback );
         m_stroke = false;
         m_triangulate = false;
@@ -71,12 +76,9 @@ public:
     void DrawGlyph( const KIFONT::GLYPH& aGlyph, int aNth, int aTotal ) override;
 
 private:
-    std::function<void( const VECTOR2I& aPt1,
-                        const VECTOR2I& aPt2 )> m_strokeCallback;
+    std::function<void( const VECTOR2I& aPt1, const VECTOR2I& aPt2 )> m_strokeCallback;
 
-    std::function<void( const VECTOR2I& aPt1,
-                        const VECTOR2I& aPt2,
-                        const VECTOR2I& aPt3 )> m_triangleCallback;
+    std::function<void( const VECTOR2I& aPt1, const VECTOR2I& aPt2, const VECTOR2I& aPt3 )> m_triangleCallback;
 
     std::function<void( const SHAPE_LINE_CHAIN& aPoly )> m_outlineCallback;
 

@@ -40,16 +40,14 @@ class wxStaticText;
 class DRC_RE_VIA_STYLE_OVERLAY_PANEL : public DRC_RE_BITMAP_OVERLAY_PANEL
 {
 public:
-    DRC_RE_VIA_STYLE_OVERLAY_PANEL( wxWindow* aParent,
-                                    DRC_RE_VIA_STYLE_CONSTRAINT_DATA* aData,
-                                    EDA_UNITS aUnits );
+    DRC_RE_VIA_STYLE_OVERLAY_PANEL( wxWindow* aParent, DRC_RE_VIA_STYLE_CONSTRAINT_DATA* aData, EDA_UNITS aUnits );
 
     ~DRC_RE_VIA_STYLE_OVERLAY_PANEL() override = default;
 
     bool TransferDataToWindow() override;
     bool TransferDataFromWindow() override;
 
-    bool ValidateInputs( int* aErrorCount, wxString* aValidationMessage ) override;
+    bool     ValidateInputs( int* aErrorCount, wxString* aValidationMessage ) override;
     wxString GenerateRule( const RULE_GENERATION_CONTEXT& aContext ) override;
 
 private:
@@ -57,7 +55,7 @@ private:
 
     UNITS_PROVIDER m_unitsProvider;
 
-    wxChoice*     m_viaTypeChoice;
+    wxChoice* m_viaTypeChoice;
 
     // Unit binders for via diameter fields
     std::unique_ptr<UNIT_BINDER> m_minViaDiameterBinder;

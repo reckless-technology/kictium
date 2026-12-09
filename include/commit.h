@@ -34,23 +34,24 @@ class EDA_GROUP;
 class BASE_SCREEN;
 
 /// Types of changes
-enum CHANGE_TYPE {
-    CHT_ADD     = 1,
-    CHT_REMOVE  = 2,
-    CHT_MODIFY  = 4,
-    CHT_TYPE    = CHT_ADD | CHT_REMOVE | CHT_MODIFY,
+enum CHANGE_TYPE
+{
+    CHT_ADD = 1,
+    CHT_REMOVE = 2,
+    CHT_MODIFY = 4,
+    CHT_TYPE = CHT_ADD | CHT_REMOVE | CHT_MODIFY,
 
-    CHT_DONE    = 32,             ///< Flag to indicate the change is already applied
-    CHT_FLAGS   = CHT_DONE
+    CHT_DONE = 32, ///< Flag to indicate the change is already applied
+    CHT_FLAGS = CHT_DONE
 };
 
-template<typename T>
+template <typename T>
 CHANGE_TYPE operator|( CHANGE_TYPE aTypeA, T aTypeB )
 {
     return CHANGE_TYPE( (int) aTypeA | (int) aTypeB );
 }
 
-template<typename T>
+template <typename T>
 CHANGE_TYPE operator&( CHANGE_TYPE aTypeA, T aTypeB )
 {
     return CHANGE_TYPE( (int) aTypeA & (int) aTypeB );
@@ -71,25 +72,19 @@ public:
     virtual ~COMMIT();
 
     /// Add a new item to the model.
-    COMMIT& Add( EDA_ITEM* aItem, BASE_SCREEN *aScreen = nullptr )
-    {
-        return Stage( aItem, CHT_ADD, aScreen );
-    }
+    COMMIT& Add( EDA_ITEM* aItem, BASE_SCREEN* aScreen = nullptr ) { return Stage( aItem, CHT_ADD, aScreen ); }
 
     /// Notify observers that aItem has been added.
-    COMMIT& Added( EDA_ITEM* aItem, BASE_SCREEN *aScreen = nullptr )
+    COMMIT& Added( EDA_ITEM* aItem, BASE_SCREEN* aScreen = nullptr )
     {
         return Stage( aItem, CHT_ADD | CHT_DONE, aScreen );
     }
 
     /// Remove a new item from the model.
-    COMMIT& Remove( EDA_ITEM* aItem, BASE_SCREEN *aScreen = nullptr )
-    {
-        return Stage( aItem, CHT_REMOVE, aScreen );
-    }
+    COMMIT& Remove( EDA_ITEM* aItem, BASE_SCREEN* aScreen = nullptr ) { return Stage( aItem, CHT_REMOVE, aScreen ); }
 
     /// Notify observers that aItem has been removed
-    COMMIT& Removed( EDA_ITEM* aItem, BASE_SCREEN *aScreen = nullptr )
+    COMMIT& Removed( EDA_ITEM* aItem, BASE_SCREEN* aScreen = nullptr )
     {
         return Stage( aItem, CHT_REMOVE | CHT_DONE, aScreen );
     }
@@ -99,8 +94,7 @@ public:
      *
      * @note Must be called before modification is performed.
      */
-    COMMIT& Modify( EDA_ITEM* aItem, BASE_SCREEN *aScreen = nullptr,
-                    RECURSE_MODE aRecurse = RECURSE_MODE::NO_RECURSE )
+    COMMIT& Modify( EDA_ITEM* aItem, BASE_SCREEN* aScreen = nullptr, RECURSE_MODE aRecurse = RECURSE_MODE::NO_RECURSE )
     {
         return Stage( aItem, CHT_MODIFY, aScreen, aRecurse );
     }
@@ -110,17 +104,16 @@ public:
      *
      * @note Requires a copy done before the modification.
      */
-    COMMIT& Modified( EDA_ITEM* aItem, EDA_ITEM* aCopy, BASE_SCREEN *aScreen = nullptr );
+    COMMIT& Modified( EDA_ITEM* aItem, EDA_ITEM* aCopy, BASE_SCREEN* aScreen = nullptr );
 
     /// Add a change of the item aItem of type aChangeType to the change list.
-    virtual COMMIT& Stage( EDA_ITEM* aItem, CHANGE_TYPE aChangeType, BASE_SCREEN *aScreen = nullptr,
+    virtual COMMIT& Stage( EDA_ITEM* aItem, CHANGE_TYPE aChangeType, BASE_SCREEN* aScreen = nullptr,
                            RECURSE_MODE aRecurse = RECURSE_MODE::NO_RECURSE );
 
-    virtual COMMIT& Stage( std::vector<EDA_ITEM*>& container, CHANGE_TYPE aChangeType,
-                           BASE_SCREEN *aScreen = nullptr );
+    virtual COMMIT& Stage( std::vector<EDA_ITEM*>& container, CHANGE_TYPE aChangeType, BASE_SCREEN* aScreen = nullptr );
 
     virtual COMMIT& Stage( const PICKED_ITEMS_LIST& aItems, UNDO_REDO aModFlag = UNDO_REDO::UNSPECIFIED,
-                           BASE_SCREEN *aScreen = nullptr );
+                           BASE_SCREEN* aScreen = nullptr );
 
     void Unstage( EDA_ITEM* aItem, BASE_SCREEN* aScreen );
     void Unmodify( EDA_ITEM* aItem, BASE_SCREEN* aScreen );
@@ -131,7 +124,7 @@ public:
     /// Revert the commit by restoring the modified items state.
     virtual void Revert() = 0;
 
-    int Checkpoint() { return (int) m_entries.size(); }
+    int          Checkpoint() { return (int) m_entries.size(); }
     virtual void RevertToCheckpoint( int aCheckpoint ) = 0;
 
     /**
@@ -142,13 +135,10 @@ public:
      */
     virtual EDA_ITEM* ResolveItem( KIID& aID ) = 0;
 
-    bool Empty() const
-    {
-        return m_entries.empty();
-    }
+    bool Empty() const { return m_entries.empty(); }
 
     /// Returns status of an item.
-    int GetStatus( EDA_ITEM* aItem, BASE_SCREEN *aScreen = nullptr );
+    int GetStatus( EDA_ITEM* aItem, BASE_SCREEN* aScreen = nullptr );
 
     EDA_ITEM* GetFirst() const { return m_entries.empty() ? nullptr : m_entries[0].m_item; }
 
@@ -166,9 +156,9 @@ public:
 protected:
     struct COMMIT_LINE
     {
-        EDA_ITEM*    m_item;                ///< Main item that is added/deleted/modified
-        EDA_ITEM*    m_copy;                ///< Optional copy of the item
-        CHANGE_TYPE  m_type;                ///< Modification type
+        EDA_ITEM*    m_item; ///< Main item that is added/deleted/modified
+        EDA_ITEM*    m_copy; ///< Optional copy of the item
+        CHANGE_TYPE  m_type; ///< Modification type
         BASE_SCREEN* m_screen;
     };
 
@@ -202,21 +192,21 @@ protected:
     }
 
     virtual void makeEntry( EDA_ITEM* aItem, CHANGE_TYPE aType, EDA_ITEM* aCopy = nullptr,
-                            BASE_SCREEN *aScreen = nullptr );
+                            BASE_SCREEN* aScreen = nullptr );
 
     /**
      * Search for an entry describing change for a particular item.
      *
      * @return null if there is no related entry.
      */
-    COMMIT_LINE* findEntry( EDA_ITEM* aItem, BASE_SCREEN *aScreen = nullptr );
+    COMMIT_LINE* findEntry( EDA_ITEM* aItem, BASE_SCREEN* aScreen = nullptr );
 
     virtual EDA_ITEM* undoLevelItem( EDA_ITEM* aItem ) const = 0;
 
     virtual EDA_ITEM* makeImage( EDA_ITEM* aItem ) const = 0;
 
     CHANGE_TYPE convert( UNDO_REDO aType ) const;
-    UNDO_REDO convert( CHANGE_TYPE aType ) const;
+    UNDO_REDO   convert( CHANGE_TYPE aType ) const;
 
 protected:
     std::set<std::pair<EDA_ITEM*, BASE_SCREEN*>> m_addedItems;

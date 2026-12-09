@@ -40,16 +40,16 @@ public:
     WRL1FACESET( NAMEREGISTER* aDictionary, WRL1NODE* aParent );
     virtual ~WRL1FACESET();
 
-    bool Read( WRLPROC& proc, WRL1BASE* aTopNode ) override;
-    bool AddRefNode( WRL1NODE* aNode ) override;
-    bool AddChildNode( WRL1NODE* aNode ) override;
+    bool    Read( WRLPROC& proc, WRL1BASE* aTopNode ) override;
+    bool    AddRefNode( WRL1NODE* aNode ) override;
+    bool    AddChildNode( WRL1NODE* aNode ) override;
     SGNODE* TranslateToSG( SGNODE* aParent, WRL1STATUS* sp ) override;
 
 private:
-    std::vector< int > coordIndex;
-    std::vector< int > matIndex;
-    std::vector< int > normIndex;
-    std::vector< int > texIndex;
+    std::vector<int> coordIndex;
+    std::vector<int> matIndex;
+    std::vector<int> normIndex;
+    std::vector<int> texIndex;
 };
 
-#endif  // VRML1_FACESET_H
+#endif // VRML1_FACESET_H

@@ -30,8 +30,7 @@
 #include <kiplatform/ui.h>
 
 
-
-bool RecreateCmpFile( BOARD * aBrd, const wxString& aFullCmpFileName )
+bool RecreateCmpFile( BOARD* aBrd, const wxString& aFullCmpFileName )
 {
     FILE* cmpFile = wxFopen( aFullCmpFileName, wxT( "wt" ) );
 
@@ -47,8 +46,7 @@ bool RecreateCmpFile( BOARD * aBrd, const wxString& aFullCmpFileName )
         fprintf( cmpFile, "Path = %s\n", TO_UTF8( fp->GetPath().AsString() ) );
         fprintf( cmpFile, "Reference = %s;\n",
                  !fp->GetReference().IsEmpty() ? TO_UTF8( fp->GetReference() ) : "[NoRef]" );
-        fprintf( cmpFile, "ValeurCmp = %s;\n",
-                 !fp->GetValue().IsEmpty() ? TO_UTF8( fp->GetValue() ) : "[NoVal]" );
+        fprintf( cmpFile, "ValeurCmp = %s;\n", !fp->GetValue().IsEmpty() ? TO_UTF8( fp->GetValue() ) : "[NoVal]" );
         fprintf( cmpFile, "IdModule  = %s;\n", fp->GetFPID().Format().c_str() );
         fprintf( cmpFile, "EndCmp\n" );
     }
@@ -70,8 +68,7 @@ int BOARD_EDITOR_CONTROL::ExportCmpFile( const TOOL_EVENT& aEvent [[maybe_unused
     fn.SetExt( FILEEXT::FootprintAssignmentFileExtension );
 
     wxFileDialog dlg( m_frame, _( "Save Footprint Association File" ), projectDir, fn.GetFullName(),
-                      FILEEXT::FootprintAssignmentFileWildcard(),
-                      wxFD_SAVE | wxFD_OVERWRITE_PROMPT );
+                      FILEEXT::FootprintAssignmentFileWildcard(), wxFD_SAVE | wxFD_OVERWRITE_PROMPT );
 
     KIPLATFORM::UI::AllowNetworkFileSystems( &dlg );
 
@@ -85,4 +82,3 @@ int BOARD_EDITOR_CONTROL::ExportCmpFile( const TOOL_EVENT& aEvent [[maybe_unused
 
     return 0;
 }
-

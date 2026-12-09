@@ -261,8 +261,8 @@ public:
 
     struct CLASS_INFO
     {
-        wxString name;
-        TYPE_ID type;
+        wxString                    name;
+        TYPE_ID                     type;
         std::vector<PROPERTY_BASE*> properties;
     };
 
@@ -281,8 +281,8 @@ public:
      * the listening object — when the object is destroyed the subscription
      * lapses on its own.
      */
-    [[nodiscard]] class PROPERTY_LISTENER_SUBSCRIPTION
-            RegisterListener( TYPE_ID aType, PROPERTY_LISTENER aListenerFunc );
+    [[nodiscard]] class PROPERTY_LISTENER_SUBSCRIPTION RegisterListener( TYPE_ID           aType,
+                                                                         PROPERTY_LISTENER aListenerFunc );
 
     /// Remove a single listener registration by its handle. Prefer the
     /// PROPERTY_LISTENER_SUBSCRIPTION returned by RegisterListener; this entry
@@ -373,9 +373,8 @@ private:
 
         /// Traverses the class inheritance hierarchy bottom-to-top, gathering
         /// all properties available to a type
-        void collectPropsRecur( std::vector<PROPERTY_BASE*>& aResult,
-                                std::set<std::pair<size_t, wxString>>& aReplaced,
-                                std::map<PROPERTY_BASE*, int>& aDisplayOrder,
+        void collectPropsRecur( std::vector<PROPERTY_BASE*>& aResult, std::set<std::pair<size_t, wxString>>& aReplaced,
+                                std::map<PROPERTY_BASE*, int>&         aDisplayOrder,
                                 std::set<std::pair<size_t, wxString>>& aMasked ) const;
     };
 
@@ -390,8 +389,7 @@ private:
     /// Flag indicating that the list of properties needs to be rebuild (RebuildProperties())
     bool m_dirty;
 
-    std::map<TYPE_ID,
-             std::vector<std::pair<PROPERTY_LISTENER_HANDLE, PROPERTY_LISTENER>>> m_listeners;
+    std::map<TYPE_ID, std::vector<std::pair<PROPERTY_LISTENER_HANDLE, PROPERTY_LISTENER>>> m_listeners;
 
     PROPERTY_LISTENER_HANDLE m_nextListenerHandle = 0;
 
@@ -400,7 +398,7 @@ private:
 
 
 /// Helper macro to map type hashes to names
-#define REGISTER_TYPE(x) PROPERTY_MANAGER::Instance().RegisterType(TYPE_HASH(x), TYPE_NAME(x))
+#define REGISTER_TYPE( x ) PROPERTY_MANAGER::Instance().RegisterType( TYPE_HASH( x ), TYPE_NAME( x ) )
 
 
 /**
@@ -443,7 +441,7 @@ public:
     void reset();
 
 private:
-    TYPE_ID                  m_type   = 0;
+    TYPE_ID                  m_type = 0;
     PROPERTY_LISTENER_HANDLE m_handle = 0;
 };
 

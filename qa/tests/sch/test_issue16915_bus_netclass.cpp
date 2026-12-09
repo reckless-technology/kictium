@@ -36,7 +36,8 @@
 
 
 class TEST_ISSUE16915_FIXTURE : public KI_TEST::SCHEMATIC_TEST_FIXTURE
-{};
+{
+};
 
 
 BOOST_FIXTURE_TEST_SUITE( Issue16915BusNetclass, TEST_ISSUE16915_FIXTURE )
@@ -57,11 +58,9 @@ BOOST_AUTO_TEST_CASE( ForEachBusMemberExpansion )
                                         collected.push_back( member );
                                     } );
 
-    std::vector<wxString> expected = { wxS( "DATA0" ), wxS( "DATA1" ), wxS( "DATA2" ),
-                                       wxS( "DATA3" ) };
+    std::vector<wxString> expected = { wxS( "DATA0" ), wxS( "DATA1" ), wxS( "DATA2" ), wxS( "DATA3" ) };
 
-    BOOST_CHECK_EQUAL_COLLECTIONS( collected.begin(), collected.end(), expected.begin(),
-                                   expected.end() );
+    BOOST_CHECK_EQUAL_COLLECTIONS( collected.begin(), collected.end(), expected.begin(), expected.end() );
 
     // Test bus group with nested vector buses
     collected.clear();
@@ -72,8 +71,7 @@ BOOST_AUTO_TEST_CASE( ForEachBusMemberExpansion )
                                     } );
 
     expected = { wxS( "A0" ), wxS( "A1" ), wxS( "B2" ), wxS( "B3" ) };
-    BOOST_CHECK_EQUAL_COLLECTIONS( collected.begin(), collected.end(), expected.begin(),
-                                   expected.end() );
+    BOOST_CHECK_EQUAL_COLLECTIONS( collected.begin(), collected.end(), expected.begin(), expected.end() );
 
     // Test non-bus pattern (should return as-is)
     collected.clear();
@@ -84,8 +82,7 @@ BOOST_AUTO_TEST_CASE( ForEachBusMemberExpansion )
                                     } );
 
     expected = { wxS( "SIMPLE_NET" ) };
-    BOOST_CHECK_EQUAL_COLLECTIONS( collected.begin(), collected.end(), expected.begin(),
-                                   expected.end() );
+    BOOST_CHECK_EQUAL_COLLECTIONS( collected.begin(), collected.end(), expected.begin(), expected.end() );
 }
 
 
@@ -125,8 +122,7 @@ BOOST_AUTO_TEST_CASE( BusPatternMatchesBusMembers )
 {
     LoadSchematic( SchematicQAPath( "issue16915" ) );
 
-    std::shared_ptr<NET_SETTINGS>& netSettings =
-            m_schematic->Project().GetProjectFile().m_NetSettings;
+    std::shared_ptr<NET_SETTINGS>& netSettings = m_schematic->Project().GetProjectFile().m_NetSettings;
 
     // The project has patterns:
     //   "/IN[0..7]" -> "Input" netclass
@@ -136,7 +132,7 @@ BOOST_AUTO_TEST_CASE( BusPatternMatchesBusMembers )
     // Input bus members should get "Input" netclass
     for( int i = 0; i <= 7; i++ )
     {
-        wxString netName = wxString::Format( "/IN%d", i );
+        wxString                  netName = wxString::Format( "/IN%d", i );
         std::shared_ptr<NETCLASS> nc = netSettings->GetEffectiveNetClass( netName );
 
         BOOST_TEST_INFO( "Checking netclass for " << netName );
@@ -146,7 +142,7 @@ BOOST_AUTO_TEST_CASE( BusPatternMatchesBusMembers )
     // Output bus members should get "Output" netclass
     for( int i = 0; i <= 7; i++ )
     {
-        wxString netName = wxString::Format( "/OUT%d", i );
+        wxString                  netName = wxString::Format( "/OUT%d", i );
         std::shared_ptr<NETCLASS> nc = netSettings->GetEffectiveNetClass( netName );
 
         BOOST_TEST_INFO( "Checking netclass for " << netName );
@@ -165,12 +161,11 @@ BOOST_AUTO_TEST_CASE( BusMemberNetclassHasCorrectColor )
 {
     LoadSchematic( SchematicQAPath( "issue16915" ) );
 
-    std::shared_ptr<NET_SETTINGS>& netSettings =
-            m_schematic->Project().GetProjectFile().m_NetSettings;
+    std::shared_ptr<NET_SETTINGS>& netSettings = m_schematic->Project().GetProjectFile().m_NetSettings;
 
     // Check that the Input netclass has the expected color (magenta: rgb(255, 0, 255))
     std::shared_ptr<NETCLASS> inputNc = netSettings->GetEffectiveNetClass( "/IN0" );
-    KIGFX::COLOR4D inputColor = inputNc->GetSchematicColor();
+    KIGFX::COLOR4D            inputColor = inputNc->GetSchematicColor();
 
     // The project defines Input netclass with schematic_color "rgb(255, 0, 255)"
     BOOST_CHECK_EQUAL( inputColor.r, 1.0 );
@@ -179,11 +174,11 @@ BOOST_AUTO_TEST_CASE( BusMemberNetclassHasCorrectColor )
 
     // Check that the Output netclass has the expected color (orange: rgb(255, 153, 0))
     std::shared_ptr<NETCLASS> outputNc = netSettings->GetEffectiveNetClass( "/OUT0" );
-    KIGFX::COLOR4D outputColor = outputNc->GetSchematicColor();
+    KIGFX::COLOR4D            outputColor = outputNc->GetSchematicColor();
 
     // The project defines Output netclass with schematic_color "rgb(255, 153, 0)"
     BOOST_CHECK_EQUAL( outputColor.r, 1.0 );
-    BOOST_CHECK_CLOSE( outputColor.g, 0.6, 1.0 );  // 153/255 ≈ 0.6
+    BOOST_CHECK_CLOSE( outputColor.g, 0.6, 1.0 ); // 153/255 ≈ 0.6
     BOOST_CHECK_EQUAL( outputColor.b, 0.0 );
 }
 
@@ -199,8 +194,7 @@ BOOST_AUTO_TEST_CASE( BusWireInheritsNetclassFromMembers )
 {
     LoadSchematic( SchematicQAPath( "issue16915" ) );
 
-    std::shared_ptr<NET_SETTINGS>& netSettings =
-            m_schematic->Project().GetProjectFile().m_NetSettings;
+    std::shared_ptr<NET_SETTINGS>& netSettings = m_schematic->Project().GetProjectFile().m_NetSettings;
 
     // The bus "/IN[0..7]" should inherit the "Input" netclass since all its members
     // (/IN0, /IN1, ..., /IN7) have the "Input" netclass assigned via the pattern.
@@ -220,7 +214,7 @@ BOOST_AUTO_TEST_CASE( BusWireInheritsNetclassFromMembers )
     // Verify the bus has the correct color (orange)
     busColor = busNc->GetSchematicColor();
     BOOST_CHECK_EQUAL( busColor.r, 1.0 );
-    BOOST_CHECK_CLOSE( busColor.g, 0.6, 1.0 );  // 153/255 ≈ 0.6
+    BOOST_CHECK_CLOSE( busColor.g, 0.6, 1.0 ); // 153/255 ≈ 0.6
     BOOST_CHECK_EQUAL( busColor.b, 0.0 );
 }
 
@@ -235,18 +229,16 @@ BOOST_AUTO_TEST_CASE( BusGroupPatternExpansion )
 {
     LoadSchematic( SchematicQAPath( "issue16915" ) );
 
-    std::shared_ptr<NET_SETTINGS>& netSettings =
-            m_schematic->Project().GetProjectFile().m_NetSettings;
+    std::shared_ptr<NET_SETTINGS>& netSettings = m_schematic->Project().GetProjectFile().m_NetSettings;
 
     // Add a bus group pattern - members are vector buses that need expansion
-    netSettings->SetNetclassPatternAssignment( wxS( "PCI{North[0..2] South[3..5]}" ),
-                                                wxS( "Input" ) );
+    netSettings->SetNetclassPatternAssignment( wxS( "PCI{North[0..2] South[3..5]}" ), wxS( "Input" ) );
 
     // Check that individual member nets from the expanded group get the netclass
     // North[0..2] should expand to North0, North1, North2
     for( int i = 0; i <= 2; i++ )
     {
-        wxString netName = wxString::Format( "North%d", i );
+        wxString                  netName = wxString::Format( "North%d", i );
         std::shared_ptr<NETCLASS> nc = netSettings->GetEffectiveNetClass( netName );
 
         BOOST_TEST_INFO( "Checking netclass for " << netName );
@@ -256,7 +248,7 @@ BOOST_AUTO_TEST_CASE( BusGroupPatternExpansion )
     // South[3..5] should expand to South3, South4, South5
     for( int i = 3; i <= 5; i++ )
     {
-        wxString netName = wxString::Format( "South%d", i );
+        wxString                  netName = wxString::Format( "South%d", i );
         std::shared_ptr<NETCLASS> nc = netSettings->GetEffectiveNetClass( netName );
 
         BOOST_TEST_INFO( "Checking netclass for " << netName );
@@ -274,8 +266,7 @@ BOOST_AUTO_TEST_CASE( BusWithMixedNetclassesFallsBackToDefault )
 {
     LoadSchematic( SchematicQAPath( "issue16915" ) );
 
-    std::shared_ptr<NET_SETTINGS>& netSettings =
-            m_schematic->Project().GetProjectFile().m_NetSettings;
+    std::shared_ptr<NET_SETTINGS>& netSettings = m_schematic->Project().GetProjectFile().m_NetSettings;
 
     // Assign only some members of a test bus to a netclass
     netSettings->SetNetclassPatternAssignment( wxS( "MIXED0" ), wxS( "Input" ) );
@@ -297,8 +288,7 @@ BOOST_AUTO_TEST_CASE( NonBusPatternsStillWork )
 {
     LoadSchematic( SchematicQAPath( "issue16915" ) );
 
-    std::shared_ptr<NET_SETTINGS>& netSettings =
-            m_schematic->Project().GetProjectFile().m_NetSettings;
+    std::shared_ptr<NET_SETTINGS>& netSettings = m_schematic->Project().GetProjectFile().m_NetSettings;
 
     // Add a simple wildcard pattern for testing
     netSettings->SetNetclassPatternAssignment( wxS( "/TEST*" ), wxS( "Input" ) );
@@ -323,8 +313,7 @@ BOOST_AUTO_TEST_CASE( NetclassCacheInvalidation )
 {
     LoadSchematic( SchematicQAPath( "issue16915" ) );
 
-    std::shared_ptr<NET_SETTINGS>& netSettings =
-            m_schematic->Project().GetProjectFile().m_NetSettings;
+    std::shared_ptr<NET_SETTINGS>& netSettings = m_schematic->Project().GetProjectFile().m_NetSettings;
 
     // Initial lookup - should get "Input" netclass from the pattern "/IN[0..7]"
     std::shared_ptr<NETCLASS> nc = netSettings->GetEffectiveNetClass( "/IN0" );

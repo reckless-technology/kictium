@@ -169,10 +169,10 @@ void PCB_BARCODE::Serialize( google::protobuf::Any& aContainer ) const
 
     switch( m_kind )
     {
-    case BARCODE_T::CODE_39:       barcode.set_kind( BK_CODE_39 );       break;
-    case BARCODE_T::CODE_128:      barcode.set_kind( BK_CODE_128 );      break;
-    case BARCODE_T::DATA_MATRIX:   barcode.set_kind( BK_DATA_MATRIX );   break;
-    case BARCODE_T::QR_CODE:       barcode.set_kind( BK_QR_CODE );       break;
+    case BARCODE_T::CODE_39: barcode.set_kind( BK_CODE_39 ); break;
+    case BARCODE_T::CODE_128: barcode.set_kind( BK_CODE_128 ); break;
+    case BARCODE_T::DATA_MATRIX: barcode.set_kind( BK_DATA_MATRIX ); break;
+    case BARCODE_T::QR_CODE: barcode.set_kind( BK_QR_CODE ); break;
     case BARCODE_T::MICRO_QR_CODE: barcode.set_kind( BK_MICRO_QR_CODE ); break;
     }
 
@@ -227,12 +227,12 @@ bool PCB_BARCODE::Deserialize( const google::protobuf::Any& aContainer )
 
     switch( barcode.kind() )
     {
-    case BK_CODE_39:       SetKind( BARCODE_T::CODE_39 );       break;
-    case BK_CODE_128:      SetKind( BARCODE_T::CODE_128 );      break;
-    case BK_DATA_MATRIX:   SetKind( BARCODE_T::DATA_MATRIX );   break;
-    case BK_QR_CODE:       SetKind( BARCODE_T::QR_CODE );       break;
+    case BK_CODE_39: SetKind( BARCODE_T::CODE_39 ); break;
+    case BK_CODE_128: SetKind( BARCODE_T::CODE_128 ); break;
+    case BK_DATA_MATRIX: SetKind( BARCODE_T::DATA_MATRIX ); break;
+    case BK_QR_CODE: SetKind( BARCODE_T::QR_CODE ); break;
     case BK_MICRO_QR_CODE: SetKind( BARCODE_T::MICRO_QR_CODE ); break;
-    default:               SetKind( BARCODE_T::QR_CODE );       break;
+    default: SetKind( BARCODE_T::QR_CODE ); break;
     }
 
     switch( barcode.error_correction() )
@@ -241,7 +241,7 @@ bool PCB_BARCODE::Deserialize( const google::protobuf::Any& aContainer )
     case BEC_M: SetErrorCorrection( BARCODE_ECC_T::M ); break;
     case BEC_Q: SetErrorCorrection( BARCODE_ECC_T::Q ); break;
     case BEC_H: SetErrorCorrection( BARCODE_ECC_T::H ); break;
-    default:    SetErrorCorrection( BARCODE_ECC_T::L ); break;
+    default: SetErrorCorrection( BARCODE_ECC_T::L ); break;
     }
 
     SetPosition( kiapi::common::UnpackVector2( barcode.position() ) );
@@ -419,10 +419,10 @@ void PCB_BARCODE::AssembleBarcode() const
         bbox.Inflate( std::max( m_margin.x, tenPercentRounded ), std::max( m_margin.y, tenPercentRounded ) );
 
         SHAPE_LINE_CHAIN rect;
-        rect.Append( bbox.GetLeft(),  bbox.GetTop() );
+        rect.Append( bbox.GetLeft(), bbox.GetTop() );
         rect.Append( bbox.GetRight(), bbox.GetTop() );
         rect.Append( bbox.GetRight(), bbox.GetBottom() );
-        rect.Append( bbox.GetLeft(),  bbox.GetBottom() );
+        rect.Append( bbox.GetLeft(), bbox.GetBottom() );
         rect.SetClosed( true );
 
         SHAPE_POLY_SET ko;
@@ -481,10 +481,10 @@ void PCB_BARCODE::ComputeTextPoly() const
     if( m_cache->symbolPoly.OutlineCount() == 0 )
         return;
 
-    BOX2I textBBox = textPoly.BBox();
+    BOX2I    textBBox = textPoly.BBox();
     BOX2I    symbolBBox = m_cache->symbolPoly.BBox();
     VECTOR2I textPos;
-    int textOffset = pcbIUScale.mmToIU( 1 );
+    int      textOffset = pcbIUScale.mmToIU( 1 );
     textPos.x = symbolBBox.GetCenter().x - textBBox.GetCenter().x;
     textPos.y = symbolBBox.GetBottom() - textBBox.GetTop() + textOffset;
 
@@ -516,12 +516,8 @@ void PCB_BARCODE::ComputeBarcode() const
 
     switch( m_kind )
     {
-    case BARCODE_T::CODE_39:
-        symbol->symbology = BARCODE_CODE39;
-        break;
-    case BARCODE_T::CODE_128:
-        symbol->symbology = BARCODE_CODE128;
-        break;
+    case BARCODE_T::CODE_39: symbol->symbology = BARCODE_CODE39; break;
+    case BARCODE_T::CODE_128: symbol->symbology = BARCODE_CODE128; break;
     case BARCODE_T::QR_CODE:
         symbol->symbology = BARCODE_QRCODE;
         symbol->option_1 = to_underlying( m_errorCorrection );
@@ -530,18 +526,14 @@ void PCB_BARCODE::ComputeBarcode() const
         symbol->symbology = BARCODE_MICROQR;
         symbol->option_1 = to_underlying( m_errorCorrection );
         break;
-    case BARCODE_T::DATA_MATRIX:
-        symbol->symbology = BARCODE_DATAMATRIX;
-        break;
-    default:
-        wxLogError( wxT( "Zint: invalid barcode type" ) );
-        return;
+    case BARCODE_T::DATA_MATRIX: symbol->symbology = BARCODE_DATAMATRIX; break;
+    default: wxLogError( wxT( "Zint: invalid barcode type" ) ); return;
     }
 
-    wxString text = GetShownText( FOR_CANVAS );
+    wxString           text = GetShownText( FOR_CANVAS );
     wxScopedCharBuffer utf8Text = text.ToUTF8();
-    size_t length = utf8Text.length();
-    unsigned char* dataPtr = reinterpret_cast<unsigned char*>( utf8Text.data() );
+    size_t             length = utf8Text.length();
+    unsigned char*     dataPtr = reinterpret_cast<unsigned char*>( utf8Text.data() );
 
     if( text.empty() )
         return;
@@ -592,7 +584,7 @@ void PCB_BARCODE::ComputeBarcode() const
     for( zint_vector_hexagon* hex = symbol->vector->hexagons; hex != nullptr; hex = hex->next )
     {
         // Compute vertices from center using minimal-diameter (inscribed circle) radius.
-        double r  = hex->diameter / 2.0; // minimal radius
+        double r = hex->diameter / 2.0; // minimal radius
         double cx = hex->x;
         double cy = hex->y;
 
@@ -605,8 +597,8 @@ void PCB_BARCODE::ComputeBarcode() const
         for( int k = 0; k < 6; ++k )
         {
             double ang = ( baseAngles[k] + rot ) * M_PI / 180.0;
-            int vx = KiROUND( cx + r * cos( ang ) );
-            int vy = KiROUND( cy + r * sin( ang ) );
+            int    vx = KiROUND( cx + r * cos( ang ) );
+            int    vy = KiROUND( cy + r * sin( ang ) );
             poly.Append( vx, vy );
         }
         poly.SetClosed( true );
@@ -684,12 +676,12 @@ void PCB_BARCODE::rescaleSymbolPoly( const VECTOR2I& aTopLeft, const VECTOR2I& a
 {
     // Rescale only the symbol polygon to the requested rectangle
     BOX2I bbox = m_cache->symbolPoly.BBox();
-    int oldW = bbox.GetWidth();
-    int oldH = bbox.GetHeight();
+    int   oldW = bbox.GetWidth();
+    int   oldH = bbox.GetHeight();
 
     VECTOR2I newPosition = ( aTopLeft + aBotRight ) / 2;
-    int newW = aBotRight.x - aTopLeft.x;
-    int newH = aBotRight.y - aTopLeft.y;
+    int      newW = aBotRight.x - aTopLeft.x;
+    int      newH = aBotRight.y - aTopLeft.y;
     // Guard against zero/negative sizes from interactive edits; enforce a tiny minimum
     int minIU = std::max( 1, pcbIUScale.mmToIU( 0.01 ) );
     newW = std::max( newW, minIU );
@@ -717,7 +709,8 @@ const BOX2I PCB_BARCODE::GetBoundingBox() const
 }
 
 
-wxString PCB_BARCODE::GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]], bool aFull [[maybe_unused]] ) const
+wxString PCB_BARCODE::GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]],
+                                          bool            aFull [[maybe_unused]] ) const
 {
     return wxString::Format( _( "Barcode '%s' on %s" ), GetText(), GetLayerName() );
 }
@@ -760,8 +753,7 @@ double PCB_BARCODE::ViewGetLOD( int aLayer, const KIGFX::VIEW* aView ) const
 }
 
 
-void PCB_BARCODE::TransformShapeToPolygon( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aLayer,
-                                           int aClearance, int aMaxError,
+void PCB_BARCODE::TransformShapeToPolygon( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aLayer, int aClearance, int aMaxError,
                                            ERROR_LOC aErrorLoc, bool ignoreLineWidth [[maybe_unused]] ) const
 {
     if( aLayer != m_layer && aLayer != UNDEFINED_LAYER )
@@ -796,32 +788,31 @@ void PCB_BARCODE::GetBoundingHull( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aLayer,
 {
     AssembleBarcode();
 
-    auto getBoundingHull =
-            [this]( SHAPE_POLY_SET& aLocBuffer, const SHAPE_POLY_SET& aSource, int aLocClearance )
-            {
-                BOX2I    rect = aSource.BBox( aLocClearance );
-                VECTOR2I corners[4];
+    auto getBoundingHull = [this]( SHAPE_POLY_SET& aLocBuffer, const SHAPE_POLY_SET& aSource, int aLocClearance )
+    {
+        BOX2I    rect = aSource.BBox( aLocClearance );
+        VECTOR2I corners[4];
 
-                corners[0].x = rect.GetOrigin().x;
-                corners[0].y = rect.GetOrigin().y;
-                corners[1].y = corners[0].y;
-                corners[1].x = rect.GetRight();
-                corners[2].x = corners[1].x;
-                corners[2].y = rect.GetBottom();
-                corners[3].y = corners[2].y;
-                corners[3].x = corners[0].x;
+        corners[0].x = rect.GetOrigin().x;
+        corners[0].y = rect.GetOrigin().y;
+        corners[1].y = corners[0].y;
+        corners[1].x = rect.GetRight();
+        corners[2].x = corners[1].x;
+        corners[2].y = rect.GetBottom();
+        corners[3].y = corners[2].y;
+        corners[3].x = corners[0].x;
 
-                aLocBuffer.NewOutline();
+        aLocBuffer.NewOutline();
 
-                const VECTOR2I  pos = GetPosition();
-                const EDA_ANGLE angle = GetAngle();
+        const VECTOR2I  pos = GetPosition();
+        const EDA_ANGLE angle = GetAngle();
 
-                for( VECTOR2I& corner : corners )
-                {
-                    RotatePoint( corner, pos, angle );
-                    aLocBuffer.Append( corner.x, corner.y );
-                }
-            };
+        for( VECTOR2I& corner : corners )
+        {
+            RotatePoint( corner, pos, angle );
+            aLocBuffer.Append( corner.x, corner.y );
+        }
+    };
 
     if( aLayer == m_layer || aLayer == UNDEFINED_LAYER )
     {
@@ -900,8 +891,7 @@ EDA_ITEM* PCB_BARCODE::Clone() const
 
 void PCB_BARCODE::swapData( BOARD_ITEM* aImage )
 {
-    wxCHECK_RET( aImage && aImage->Type() == PCB_BARCODE_T,
-                 wxT( "Cannot swap data with non-barcode item." ) );
+    wxCHECK_RET( aImage && aImage->Type() == PCB_BARCODE_T, wxT( "Cannot swap data with non-barcode item." ) );
 
     PCB_BARCODE* other = static_cast<PCB_BARCODE*>( aImage );
 
@@ -931,7 +921,7 @@ double PCB_BARCODE::Similarity( const BOARD_ITEM& aItem ) const
     const PCB_BARCODE* other = static_cast<const PCB_BARCODE*>( &aItem );
 
     // Compare text, width, height, text height, position, and kind
-    double similarity = 0.0;
+    double       similarity = 0.0;
     const double weight = 1.0 / 6.0;
 
     if( GetText() == other->GetText() )
@@ -999,12 +989,9 @@ bool PCB_BARCODE::operator==( const BOARD_ITEM& aItem ) const
 bool PCB_BARCODE::operator==( const PCB_BARCODE& aOther ) const
 {
     // Compare text, width, height, text height, position, and kind
-    return ( GetText() == aOther.GetText()
-            && m_width == aOther.m_width
-            && m_height == aOther.m_height
-            && GetTextSize() == aOther.GetTextSize()
-            && GetPosition() == aOther.GetPosition()
-            && m_kind == aOther.m_kind );
+    return ( GetText() == aOther.GetText() && m_width == aOther.m_width && m_height == aOther.m_height
+             && GetTextSize() == aOther.GetTextSize() && GetPosition() == aOther.GetPosition()
+             && m_kind == aOther.m_kind );
 }
 
 // ---- Property registration ----
@@ -1022,11 +1009,11 @@ static struct PCB_BARCODE_DESC
         if( kindMap.Choices().GetCount() == 0 )
         {
             kindMap.Undefined( BARCODE_T::QR_CODE );
-            kindMap.Map( BARCODE_T::CODE_39,       _HKI( "CODE_39" ) )
-                   .Map( BARCODE_T::CODE_128,      _HKI( "CODE_128" ) )
-                   .Map( BARCODE_T::DATA_MATRIX,   _HKI( "DATA_MATRIX" ) )
-                   .Map( BARCODE_T::QR_CODE,       _HKI( "QR_CODE" ) )
-                   .Map( BARCODE_T::MICRO_QR_CODE, _HKI( "MICRO_QR_CODE" ) );
+            kindMap.Map( BARCODE_T::CODE_39, _HKI( "CODE_39" ) )
+                    .Map( BARCODE_T::CODE_128, _HKI( "CODE_128" ) )
+                    .Map( BARCODE_T::DATA_MATRIX, _HKI( "DATA_MATRIX" ) )
+                    .Map( BARCODE_T::QR_CODE, _HKI( "QR_CODE" ) )
+                    .Map( BARCODE_T::MICRO_QR_CODE, _HKI( "MICRO_QR_CODE" ) );
         }
 
         ENUM_MAP<BARCODE_ECC_T>& eccMap = ENUM_MAP<BARCODE_ECC_T>::Instance();
@@ -1034,92 +1021,93 @@ static struct PCB_BARCODE_DESC
         {
             eccMap.Undefined( BARCODE_ECC_T::L );
             eccMap.Map( BARCODE_ECC_T::L, _HKI( "L (Low)" ) )
-                  .Map( BARCODE_ECC_T::M, _HKI( "M (Medium)" ) )
-                  .Map( BARCODE_ECC_T::Q, _HKI( "Q (Quartile)" ) )
-                  .Map( BARCODE_ECC_T::H, _HKI( "H (High)" ) );
+                    .Map( BARCODE_ECC_T::M, _HKI( "M (Medium)" ) )
+                    .Map( BARCODE_ECC_T::Q, _HKI( "Q (Quartile)" ) )
+                    .Map( BARCODE_ECC_T::H, _HKI( "H (High)" ) );
         }
 
-        auto hasKnockout =
-                []( INSPECTABLE* aItem ) -> bool
-                {
-                    if( PCB_BARCODE* bc = dynamic_cast<PCB_BARCODE*>( aItem ) )
-                        return bc->IsKnockout();
-                    return false;
-                };
+        auto hasKnockout = []( INSPECTABLE* aItem ) -> bool
+        {
+            if( PCB_BARCODE* bc = dynamic_cast<PCB_BARCODE*>( aItem ) )
+                return bc->IsKnockout();
+            return false;
+        };
 
-        propMgr.AddProperty( new PROPERTY<PCB_BARCODE, wxString>( _HKI( "Text" ),
-                    &PCB_BARCODE::SetBarcodeText, &PCB_BARCODE::GetText ),
-                    groupBarcode );
+        propMgr.AddProperty( new PROPERTY<PCB_BARCODE, wxString>( _HKI( "Text" ), &PCB_BARCODE::SetBarcodeText,
+                                                                  &PCB_BARCODE::GetText ),
+                             groupBarcode );
 
-        propMgr.AddProperty( new PROPERTY<PCB_BARCODE, bool>( _HKI( "Show Text" ),
-                    &PCB_BARCODE::SetShowText, &PCB_BARCODE::GetShowText ),
-                    groupBarcode )
+        propMgr.AddProperty( new PROPERTY<PCB_BARCODE, bool>( _HKI( "Show Text" ), &PCB_BARCODE::SetShowText,
+                                                              &PCB_BARCODE::GetShowText ),
+                             groupBarcode )
                 .SetIsCopyable();
 
-        propMgr.AddProperty( new PROPERTY<PCB_BARCODE, int>( _HKI( "Text Size" ),
-                    &PCB_BARCODE::SetTextSize, &PCB_BARCODE::GetTextSize, PROPERTY_DISPLAY::PT_COORD ),
-                    groupBarcode );
+        propMgr.AddProperty( new PROPERTY<PCB_BARCODE, int>( _HKI( "Text Size" ), &PCB_BARCODE::SetTextSize,
+                                                             &PCB_BARCODE::GetTextSize, PROPERTY_DISPLAY::PT_COORD ),
+                             groupBarcode );
 
-        propMgr.AddProperty( new PROPERTY<PCB_BARCODE, int>( _HKI( "Width" ),
-                    &PCB_BARCODE::SetBarcodeWidth, &PCB_BARCODE::GetWidth, PROPERTY_DISPLAY::PT_COORD ),
-                    groupBarcode )
+        propMgr.AddProperty( new PROPERTY<PCB_BARCODE, int>( _HKI( "Width" ), &PCB_BARCODE::SetBarcodeWidth,
+                                                             &PCB_BARCODE::GetWidth, PROPERTY_DISPLAY::PT_COORD ),
+                             groupBarcode )
                 .SetIsCopyable();
 
-        propMgr.AddProperty( new PROPERTY<PCB_BARCODE, int>( _HKI( "Height" ),
-                    &PCB_BARCODE::SetBarcodeHeight, &PCB_BARCODE::GetHeight, PROPERTY_DISPLAY::PT_COORD ),
-                    groupBarcode )
+        propMgr.AddProperty( new PROPERTY<PCB_BARCODE, int>( _HKI( "Height" ), &PCB_BARCODE::SetBarcodeHeight,
+                                                             &PCB_BARCODE::GetHeight, PROPERTY_DISPLAY::PT_COORD ),
+                             groupBarcode )
                 .SetIsCopyable();
 
-        propMgr.AddProperty( new PROPERTY<PCB_BARCODE, double>( _HKI( "Orientation" ),
-                    &PCB_BARCODE::SetOrientation, &PCB_BARCODE::GetOrientation ),
-                    groupBarcode );
+        propMgr.AddProperty( new PROPERTY<PCB_BARCODE, double>( _HKI( "Orientation" ), &PCB_BARCODE::SetOrientation,
+                                                                &PCB_BARCODE::GetOrientation ),
+                             groupBarcode );
 
-        propMgr.AddProperty( new PROPERTY_ENUM<PCB_BARCODE, BARCODE_T>( _HKI( "Barcode Type" ),
-                    &PCB_BARCODE::SetBarcodeKind, &PCB_BARCODE::GetKind ),
-                    groupBarcode );
+        propMgr.AddProperty( new PROPERTY_ENUM<PCB_BARCODE, BARCODE_T>(
+                                     _HKI( "Barcode Type" ), &PCB_BARCODE::SetBarcodeKind, &PCB_BARCODE::GetKind ),
+                             groupBarcode );
 
         propMgr.AddProperty( new PROPERTY_ENUM<PCB_BARCODE, BARCODE_ECC_T>( _HKI( "Error Correction" ),
-                     &PCB_BARCODE::SetBarcodeErrorCorrection, &PCB_BARCODE::GetErrorCorrection ),
-                     groupBarcode )
-                .SetAvailableFunc( []( INSPECTABLE* aItem ) -> bool
-                                   {
-                                       if( PCB_BARCODE* bc = dynamic_cast<PCB_BARCODE*>( aItem ) )
-                                       {
-                                           return bc->GetKind() == BARCODE_T::QR_CODE
-                                                    || bc->GetKind() == BARCODE_T::MICRO_QR_CODE;
-                                       }
+                                                                            &PCB_BARCODE::SetBarcodeErrorCorrection,
+                                                                            &PCB_BARCODE::GetErrorCorrection ),
+                             groupBarcode )
+                .SetAvailableFunc(
+                        []( INSPECTABLE* aItem ) -> bool
+                        {
+                            if( PCB_BARCODE* bc = dynamic_cast<PCB_BARCODE*>( aItem ) )
+                            {
+                                return bc->GetKind() == BARCODE_T::QR_CODE || bc->GetKind() == BARCODE_T::MICRO_QR_CODE;
+                            }
 
-                                       return false;
-                                   } )
-                .SetChoicesFunc( []( INSPECTABLE* aItem )
-                                 {
-                                     PCB_BARCODE* barcode = static_cast<PCB_BARCODE*>( aItem );
-                                     wxPGChoices  choices;
+                            return false;
+                        } )
+                .SetChoicesFunc(
+                        []( INSPECTABLE* aItem )
+                        {
+                            PCB_BARCODE* barcode = static_cast<PCB_BARCODE*>( aItem );
+                            wxPGChoices  choices;
 
-                                     choices.Add( _( "L (Low)" ), static_cast<int>( BARCODE_ECC_T::L ) );
-                                     choices.Add( _( "M (Medium)" ), static_cast<int>( BARCODE_ECC_T::M ) );
-                                     choices.Add( _( "Q (Quartile)" ), static_cast<int>( BARCODE_ECC_T::Q ) );
+                            choices.Add( _( "L (Low)" ), static_cast<int>( BARCODE_ECC_T::L ) );
+                            choices.Add( _( "M (Medium)" ), static_cast<int>( BARCODE_ECC_T::M ) );
+                            choices.Add( _( "Q (Quartile)" ), static_cast<int>( BARCODE_ECC_T::Q ) );
 
-                                     // Only QR_CODE has High
-                                     if( barcode->GetKind() == BARCODE_T::QR_CODE )
-                                         choices.Add( _( "H (High)" ), static_cast<int>( BARCODE_ECC_T::H ) );
+                            // Only QR_CODE has High
+                            if( barcode->GetKind() == BARCODE_T::QR_CODE )
+                                choices.Add( _( "H (High)" ), static_cast<int>( BARCODE_ECC_T::H ) );
 
-                                     return choices;
-                                 } );
+                            return choices;
+                        } );
 
-        propMgr.AddProperty( new PROPERTY<PCB_BARCODE, bool>( _HKI( "Knockout" ),
-                    &PCB_BARCODE::SetIsKnockout, &PCB_BARCODE::IsKnockout ),
-                    groupBarcode )
+        propMgr.AddProperty( new PROPERTY<PCB_BARCODE, bool>( _HKI( "Knockout" ), &PCB_BARCODE::SetIsKnockout,
+                                                              &PCB_BARCODE::IsKnockout ),
+                             groupBarcode )
                 .SetIsCopyable();
 
-        propMgr.AddProperty( new PROPERTY<PCB_BARCODE, int>( _HKI( "Margin X" ),
-                    &PCB_BARCODE::SetMarginX, &PCB_BARCODE::GetMarginX, PROPERTY_DISPLAY::PT_COORD ),
-                    groupBarcode )
+        propMgr.AddProperty( new PROPERTY<PCB_BARCODE, int>( _HKI( "Margin X" ), &PCB_BARCODE::SetMarginX,
+                                                             &PCB_BARCODE::GetMarginX, PROPERTY_DISPLAY::PT_COORD ),
+                             groupBarcode )
                 .SetAvailableFunc( hasKnockout );
 
-        propMgr.AddProperty( new PROPERTY<PCB_BARCODE, int>( _HKI( "Margin Y" ),
-                    &PCB_BARCODE::SetMarginY, &PCB_BARCODE::GetMarginY, PROPERTY_DISPLAY::PT_COORD ),
-                    groupBarcode )
+        propMgr.AddProperty( new PROPERTY<PCB_BARCODE, int>( _HKI( "Margin Y" ), &PCB_BARCODE::SetMarginY,
+                                                             &PCB_BARCODE::GetMarginY, PROPERTY_DISPLAY::PT_COORD ),
+                             groupBarcode )
                 .SetAvailableFunc( hasKnockout );
     }
 } _PCB_BARCODE_DESC;

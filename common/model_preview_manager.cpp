@@ -48,8 +48,8 @@ bool ShouldPromptForModelPreviewSetup( const MODEL_PREVIEW_STATUS&  aStatus,
                                        const std::vector<wxString>& aDeclinedRequirements )
 {
     if( aStatus.enablement != MODEL_PREVIEW_ENABLEMENT_STATE::SETUP_REQUIRED
-        || aStatus.guidance != MODEL_PREVIEW_GUIDANCE::REPAIR_REGISTRATION
-        || !aStatus.canRepairRegistration || aStatus.requirementId.IsEmpty() )
+        || aStatus.guidance != MODEL_PREVIEW_GUIDANCE::REPAIR_REGISTRATION || !aStatus.canRepairRegistration
+        || aStatus.requirementId.IsEmpty() )
     {
         return false;
     }

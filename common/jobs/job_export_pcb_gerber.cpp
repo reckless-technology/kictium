@@ -24,32 +24,29 @@
 
 
 JOB_EXPORT_PCB_GERBER::JOB_EXPORT_PCB_GERBER( const std::string& aType ) :
-    JOB_EXPORT_PCB_PLOT( JOB_EXPORT_PCB_PLOT::PLOT_FORMAT::GERBER, aType, false ),
-    m_includeNetlistAttributes( true ),
-    m_useX2Format( true ),
-    m_disableApertureMacros( false ),
-    m_useProtelFileExtension( true ),
-    m_precision( 5 )
+        JOB_EXPORT_PCB_PLOT( JOB_EXPORT_PCB_PLOT::PLOT_FORMAT::GERBER, aType, false ),
+        m_includeNetlistAttributes( true ),
+        m_useX2Format( true ),
+        m_disableApertureMacros( false ),
+        m_useProtelFileExtension( true ),
+        m_precision( 5 )
 {
     m_plotDrawingSheet = false;
 
-    m_params.emplace_back( new JOB_PARAM<bool>( "include_netlist_attributes",
-                                                &m_includeNetlistAttributes,
+    m_params.emplace_back( new JOB_PARAM<bool>( "include_netlist_attributes", &m_includeNetlistAttributes,
                                                 m_includeNetlistAttributes ) );
 
     m_params.emplace_back( new JOB_PARAM<bool>( "use_x2_format", &m_useX2Format, m_useX2Format ) );
-    m_params.emplace_back( new JOB_PARAM<bool>( "disable_aperture_macros",
-                                                &m_disableApertureMacros,
-                                                m_disableApertureMacros ) );
-    m_params.emplace_back( new JOB_PARAM<bool>( "use_protel_file_extension",
-                                                &m_useProtelFileExtension,
-                                                m_useProtelFileExtension ) );
+    m_params.emplace_back(
+            new JOB_PARAM<bool>( "disable_aperture_macros", &m_disableApertureMacros, m_disableApertureMacros ) );
+    m_params.emplace_back(
+            new JOB_PARAM<bool>( "use_protel_file_extension", &m_useProtelFileExtension, m_useProtelFileExtension ) );
     m_params.emplace_back( new JOB_PARAM<int>( "precision", &m_precision, m_precision ) );
 }
 
 
 JOB_EXPORT_PCB_GERBER::JOB_EXPORT_PCB_GERBER() :
-    JOB_EXPORT_PCB_GERBER( "gerber" )
+        JOB_EXPORT_PCB_GERBER( "gerber" )
 {
 }
 

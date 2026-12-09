@@ -39,21 +39,21 @@ public:
     ~GRID_CELL_COLOR_RENDERER() override;
 
     wxGridCellRenderer* Clone() const override;
-    wxSize GetBestSize( wxGrid& grid, wxGridCellAttr& attr, wxDC& dc, int row, int col ) override;
+    wxSize              GetBestSize( wxGrid& grid, wxGridCellAttr& attr, wxDC& dc, int row, int col ) override;
 
-    void Draw( wxGrid& aGrid, wxGridCellAttr& aAttr, wxDC& aDC, const wxRect& aRect, int aRow,
-               int aCol, bool isSelected ) override;
+    void Draw( wxGrid& aGrid, wxGridCellAttr& aAttr, wxDC& aDC, const wxRect& aRect, int aRow, int aCol,
+               bool isSelected ) override;
 
     void OnDarkModeToggle();
 
 private:
-    wxWindow*       m_parent;
+    wxWindow* m_parent;
 
-    KIGFX::COLOR4D  m_background;
+    KIGFX::COLOR4D m_background;
 
-    wxSize          m_size;
-    wxSize          m_checkerboardSize;
-    KIGFX::COLOR4D  m_checkerboardBg;
+    wxSize         m_size;
+    wxSize         m_checkerboardSize;
+    KIGFX::COLOR4D m_checkerboardBg;
 };
 
 
@@ -67,12 +67,12 @@ public:
     GRID_CELL_COLOR_SELECTOR( wxWindow* aParent, wxGrid* aGrid );
 
     wxGridCellEditor* Clone() const override;
-    void Create( wxWindow* aParent, wxWindowID aId, wxEvtHandler* aEventHandler ) override;
+    void              Create( wxWindow* aParent, wxWindowID aId, wxEvtHandler* aEventHandler ) override;
 
     wxString GetValue() const override;
 
     void BeginEdit( int aRow, int aCol, wxGrid* aGrid ) override;
-    bool EndEdit( int , int , const wxGrid* , const wxString& , wxString *newval ) override;
+    bool EndEdit( int, int, const wxGrid*, const wxString&, wxString* newval ) override;
     void ApplyEdit( int aRow, int aCol, wxGrid* aGrid ) override;
     void Reset() override;
 
@@ -84,4 +84,4 @@ protected:
     wxDECLARE_NO_COPY_CLASS( GRID_CELL_COLOR_SELECTOR );
 };
 
-#endif  // GRID_COLOR_SWATCH_HELPERS
+#endif // GRID_COLOR_SWATCH_HELPERS

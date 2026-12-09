@@ -27,7 +27,8 @@ class TEST_SIM_MODEL_NGSPICE_FIXTURE : public SIM_MODEL_NGSPICE
 public:
     TEST_SIM_MODEL_NGSPICE_FIXTURE() :
             SIM_MODEL_NGSPICE( TYPE::NONE )
-    {}
+    {
+    }
 
     static std::string defaultOf( MODEL_TYPE aType, const std::string& aName )
     {
@@ -64,7 +65,7 @@ BOOST_AUTO_TEST_CASE( ParamDuplicates )
                                                [&modelParam]( const auto& aOtherModelParam )
                                                {
                                                    return modelParam.id != aOtherModelParam.id
-                                                       && modelParam.name == aOtherModelParam.name;
+                                                          && modelParam.name == aOtherModelParam.name;
                                                } ) );
 
                     // Ensure there's no model parameters that have the same name as an
@@ -82,11 +83,11 @@ BOOST_AUTO_TEST_CASE( ParamDuplicates )
                         // We append an "_" to model parameters to disambiguate from these
                         // corresponding instance parameters.
                         BOOST_CHECK( std::any_of( instanceParams.begin(), instanceParams.end(),
-                                [&modelParam]( const auto& aInstanceParam )
-                                {
-                                    return modelParam.name.substr( 0, modelParam.name.length() - 1 )
-                                        == aInstanceParam.name;
-                                } ) );
+                                                  [&modelParam]( const auto& aInstanceParam )
+                                                  {
+                                                      return modelParam.name.substr( 0, modelParam.name.length() - 1 )
+                                                             == aInstanceParam.name;
+                                                  } ) );
                     }
                 }
             }
@@ -100,9 +101,9 @@ BOOST_AUTO_TEST_CASE( ParamDuplicates )
                                                [&instanceParam]( const auto& aOtherInstanceParam )
                                                {
                                                    return instanceParam.id != aOtherInstanceParam.id
-                                                       && instanceParam.dir != SIM_MODEL::PARAM::DIR_OUT
-                                                       && aOtherInstanceParam.dir != SIM_MODEL::PARAM::DIR_OUT
-                                                       && instanceParam.name == aOtherInstanceParam.name;
+                                                          && instanceParam.dir != SIM_MODEL::PARAM::DIR_OUT
+                                                          && aOtherInstanceParam.dir != SIM_MODEL::PARAM::DIR_OUT
+                                                          && instanceParam.name == aOtherInstanceParam.name;
                                                } ) );
                 }
             }
@@ -197,7 +198,7 @@ BOOST_AUTO_TEST_CASE( ParamCount )
         case MODEL_TYPE::_ENUM_END:
             break;
 
-        /*case MODEL_TYPE::RESISTOR:
+            /*case MODEL_TYPE::RESISTOR:
             BOOST_CHECK_EQUAL( modelParams.size(), 22 );
             BOOST_CHECK_EQUAL( instanceParams.size(), 25 );
             break;
@@ -212,7 +213,7 @@ BOOST_AUTO_TEST_CASE( ParamCount )
             BOOST_CHECK_EQUAL( instanceParams.size(), 20 );
             break;*/
 
-        /*case MODEL_TYPE::LTRA:
+            /*case MODEL_TYPE::LTRA:
             BOOST_CHECK_EQUAL( modelParams.size(), 18 );
             BOOST_CHECK_EQUAL( instanceParams.size(), 9 );
             break;
@@ -227,12 +228,12 @@ BOOST_AUTO_TEST_CASE( ParamCount )
             BOOST_CHECK_EQUAL( instanceParams.size(), 5 );
             break;*/
 
-        /*case MODEL_TYPE::TRANSLINE:
+            /*case MODEL_TYPE::TRANSLINE:
             BOOST_CHECK_EQUAL( modelParams.size(), 6 );
             BOOST_CHECK_EQUAL( instanceParams.size(), 3 );
             break;*/
 
-        /*case MODEL_TYPE::SWITCH:
+            /*case MODEL_TYPE::SWITCH:
             BOOST_CHECK_EQUAL( modelParams.size(), 7 );
             BOOST_CHECK_EQUAL( instanceParams.size(), 8 );
             break;
@@ -378,11 +379,10 @@ BOOST_AUTO_TEST_CASE( ParamCount )
             break;
 
         default:
-            BOOST_FAIL( wxString::Format(
-                        "Unhandled type: %d "
-                        "(if you created a new type you need to handle it in this switch "
-                        "statement)",
-                        type ) );
+            BOOST_FAIL( wxString::Format( "Unhandled type: %d "
+                                          "(if you created a new type you need to handle it in this switch "
+                                          "statement)",
+                                          type ) );
         }
     }
 }

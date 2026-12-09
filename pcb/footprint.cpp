@@ -27,7 +27,7 @@
 #include <algorithm>
 #include <cmath>
 #include <unordered_set>
-#include <utility>   // std::as_const
+#include <utility> // std::as_const
 
 #include <wx/log.h>
 #include <wx/debug.h>
@@ -133,7 +133,7 @@ public:
     wxAny getter( const void* obj ) const override
     {
         const FOOTPRINT* footprint = reinterpret_cast<const FOOTPRINT*>( obj );
-        PCB_FIELD* field = footprint->GetField( m_name );
+        PCB_FIELD*       field = footprint->GetField( m_name );
 
         if( !field )
             return wxAny();
@@ -166,16 +166,15 @@ static std::vector<wxString> parseNetTiePadGroup( const wxString& aGroup )
     wxString              pad;
     bool                  esc = false;
 
-    auto addPad =
-            [&]()
-            {
-                pad.Trim( true ).Trim( false );
+    auto addPad = [&]()
+    {
+        pad.Trim( true ).Trim( false );
 
-                if( !pad.IsEmpty() )
-                    padNumbers.push_back( pad );
+        if( !pad.IsEmpty() )
+            padNumbers.push_back( pad );
 
-                pad.Clear();
-            };
+        pad.Clear();
+    };
 
     for( wxUniChar ch : aGroup )
     {
@@ -219,22 +218,21 @@ FOOTPRINT::FOOTPRINT( BOARD* parent ) :
         m_initial_comments( nullptr ),
         m_componentClassCacheProxy( std::make_unique<COMPONENT_CLASS_CACHE_PROXY>( this ) )
 {
-    m_layer      = F_Cu;
+    m_layer = F_Cu;
     m_embedFonts = false;
 
-    auto addField =
-            [this]( FIELD_T id, PCB_LAYER_ID layer, bool visible )
-            {
-                PCB_FIELD* field = new PCB_FIELD( this, id );
-                field->SetLayer( layer );
-                field->SetVisible( visible );
-                m_fields.push_back( field );
-            };
+    auto addField = [this]( FIELD_T id, PCB_LAYER_ID layer, bool visible )
+    {
+        PCB_FIELD* field = new PCB_FIELD( this, id );
+        field->SetLayer( layer );
+        field->SetVisible( visible );
+        m_fields.push_back( field );
+    };
 
-    addField( FIELD_T::REFERENCE,   F_SilkS, true  );
-    addField( FIELD_T::VALUE,       F_Fab,   true  );
-    addField( FIELD_T::DATASHEET,   F_Fab,   false );
-    addField( FIELD_T::DESCRIPTION, F_Fab,   false );
+    addField( FIELD_T::REFERENCE, F_SilkS, true );
+    addField( FIELD_T::VALUE, F_Fab, true );
+    addField( FIELD_T::DATASHEET, F_Fab, false );
+    addField( FIELD_T::DESCRIPTION, F_Fab, false );
 
     m_3D_Drawings.clear();
 }
@@ -245,53 +243,52 @@ FOOTPRINT::FOOTPRINT( const FOOTPRINT& aFootprint ) :
         EMBEDDED_FILES( aFootprint ),
         m_componentClassCacheProxy( std::make_unique<COMPONENT_CLASS_CACHE_PROXY>( this ) )
 {
-    m_transform               = aFootprint.m_transform;
-    m_flipped                 = aFootprint.m_flipped;
-    m_fpid                    = aFootprint.m_fpid;
-    m_attributes              = aFootprint.m_attributes;
-    m_fpStatus                = aFootprint.m_fpStatus;
+    m_transform = aFootprint.m_transform;
+    m_flipped = aFootprint.m_flipped;
+    m_fpid = aFootprint.m_fpid;
+    m_attributes = aFootprint.m_attributes;
+    m_fpStatus = aFootprint.m_fpStatus;
     m_fileFormatVersionAtLoad = aFootprint.m_fileFormatVersionAtLoad;
 
     m_geometry_cache.reset();
 
-    m_netTiePadGroups                = aFootprint.m_netTiePadGroups;
-    m_jumperPadGroups                = aFootprint.m_jumperPadGroups;
-    m_unitInfo                       = aFootprint.m_unitInfo;
-    m_duplicatePadNumbersAreJumpers  = aFootprint.m_duplicatePadNumbersAreJumpers;
-    m_allowMissingCourtyard          = aFootprint.m_allowMissingCourtyard;
-    m_allowSolderMaskBridges         = aFootprint.m_allowSolderMaskBridges;
+    m_netTiePadGroups = aFootprint.m_netTiePadGroups;
+    m_jumperPadGroups = aFootprint.m_jumperPadGroups;
+    m_unitInfo = aFootprint.m_unitInfo;
+    m_duplicatePadNumbersAreJumpers = aFootprint.m_duplicatePadNumbersAreJumpers;
+    m_allowMissingCourtyard = aFootprint.m_allowMissingCourtyard;
+    m_allowSolderMaskBridges = aFootprint.m_allowSolderMaskBridges;
 
-    m_zoneConnection         = aFootprint.m_zoneConnection;
-    m_clearance              = aFootprint.m_clearance;
-    m_solderMaskMargin       = aFootprint.m_solderMaskMargin;
-    m_solderPasteMargin      = aFootprint.m_solderPasteMargin;
+    m_zoneConnection = aFootprint.m_zoneConnection;
+    m_clearance = aFootprint.m_clearance;
+    m_solderMaskMargin = aFootprint.m_solderMaskMargin;
+    m_solderPasteMargin = aFootprint.m_solderPasteMargin;
     m_solderPasteMarginRatio = aFootprint.m_solderPasteMarginRatio;
 
-    m_stackupLayers    = aFootprint.m_stackupLayers;
-    m_stackupMode      = aFootprint.m_stackupMode;
+    m_stackupLayers = aFootprint.m_stackupLayers;
+    m_stackupMode = aFootprint.m_stackupMode;
 
-    m_libDescription   = aFootprint.m_libDescription;
-    m_keywords         = aFootprint.m_keywords;
-    m_path             = aFootprint.m_path;
-    m_sheetname        = aFootprint.m_sheetname;
-    m_sheetfile        = aFootprint.m_sheetfile;
-    m_filters          = aFootprint.m_filters;
-    m_lastEditTime     = aFootprint.m_lastEditTime;
-    m_arflag           = 0;
-    m_link             = aFootprint.m_link;
-    m_privateLayers    = aFootprint.m_privateLayers;
+    m_libDescription = aFootprint.m_libDescription;
+    m_keywords = aFootprint.m_keywords;
+    m_path = aFootprint.m_path;
+    m_sheetname = aFootprint.m_sheetname;
+    m_sheetfile = aFootprint.m_sheetfile;
+    m_filters = aFootprint.m_filters;
+    m_lastEditTime = aFootprint.m_lastEditTime;
+    m_arflag = 0;
+    m_link = aFootprint.m_link;
+    m_privateLayers = aFootprint.m_privateLayers;
 
-    m_3D_Drawings      = aFootprint.m_3D_Drawings;
-    m_height           = aFootprint.m_height;
+    m_3D_Drawings = aFootprint.m_3D_Drawings;
+    m_height = aFootprint.m_height;
 
     for( PCB_3D_BODY* body : aFootprint.m_bodies )
         Add( static_cast<PCB_3D_BODY*>( body->Clone() ), ADD_MODE::APPEND );
 
-    m_initial_comments = aFootprint.m_initial_comments ? new wxArrayString( *aFootprint.m_initial_comments )
-                                                       : nullptr;
+    m_initial_comments = aFootprint.m_initial_comments ? new wxArrayString( *aFootprint.m_initial_comments ) : nullptr;
 
-    m_embedFonts       = aFootprint.m_embedFonts;
-    m_variants         = aFootprint.m_variants;
+    m_embedFonts = aFootprint.m_embedFonts;
+    m_variants = aFootprint.m_variants;
 
     m_componentClassCacheProxy->SetStaticComponentClass(
             aFootprint.m_componentClassCacheProxy->GetStaticComponentClass() );
@@ -323,7 +320,7 @@ FOOTPRINT::FOOTPRINT( const FOOTPRINT& aFootprint ) :
     for( PAD* pad : aFootprint.Pads() )
     {
         PAD* newPad = static_cast<PAD*>( pad->Clone() );
-        ptrMap[ pad ] = newPad;
+        ptrMap[pad] = newPad;
         Add( newPad, ADD_MODE::APPEND ); // Append to ensure indexes are identical
     }
 
@@ -331,7 +328,7 @@ FOOTPRINT::FOOTPRINT( const FOOTPRINT& aFootprint ) :
     for( ZONE* zone : aFootprint.Zones() )
     {
         ZONE* newZone = static_cast<ZONE*>( zone->Clone() );
-        ptrMap[ zone ] = newZone;
+        ptrMap[zone] = newZone;
         Add( newZone, ADD_MODE::APPEND ); // Append to ensure indexes are identical
 
         // Ensure the net info is OK and especially uses the net info list
@@ -345,7 +342,7 @@ FOOTPRINT::FOOTPRINT( const FOOTPRINT& aFootprint ) :
     for( BOARD_ITEM* item : aFootprint.GraphicalItems() )
     {
         BOARD_ITEM* newItem = static_cast<BOARD_ITEM*>( item->Clone() );
-        ptrMap[ item ] = newItem;
+        ptrMap[item] = newItem;
         Add( newItem, ADD_MODE::APPEND ); // Append to ensure indexes are identical
     }
 
@@ -353,7 +350,7 @@ FOOTPRINT::FOOTPRINT( const FOOTPRINT& aFootprint ) :
     for( PCB_GROUP* group : aFootprint.Groups() )
     {
         PCB_GROUP* newGroup = static_cast<PCB_GROUP*>( group->Clone() );
-        ptrMap[ group ] = newGroup;
+        ptrMap[group] = newGroup;
         Add( newGroup, ADD_MODE::APPEND ); // Append to ensure indexes are identical
     }
 
@@ -365,21 +362,21 @@ FOOTPRINT::FOOTPRINT( const FOOTPRINT& aFootprint ) :
     for( PCB_POINT* point : aFootprint.Points() )
     {
         PCB_POINT* newPoint = static_cast<PCB_POINT*>( point->Clone() );
-        ptrMap[ point ] = newPoint;
+        ptrMap[point] = newPoint;
         Add( newPoint, ADD_MODE::APPEND ); // Append to ensure indexes are identical
     }
 
     // Rebuild groups
     for( PCB_GROUP* group : aFootprint.Groups() )
     {
-        PCB_GROUP* newGroup = static_cast<PCB_GROUP*>( ptrMap[ group ] );
+        PCB_GROUP* newGroup = static_cast<PCB_GROUP*>( ptrMap[group] );
 
         newGroup->GetItems().clear();
 
         for( EDA_ITEM* member : group->GetItems() )
         {
             if( ptrMap.count( member ) )
-                newGroup->AddItem( ptrMap[ member ] );
+                newGroup->AddItem( ptrMap[member] );
         }
     }
 
@@ -390,8 +387,8 @@ FOOTPRINT::FOOTPRINT( const FOOTPRINT& aFootprint ) :
 
 
 FOOTPRINT::FOOTPRINT( FOOTPRINT&& aFootprint ) :
-    BOARD_ITEM_CONTAINER( aFootprint ),
-    m_componentClassCacheProxy( std::make_unique<COMPONENT_CLASS_CACHE_PROXY>( this ) )
+        BOARD_ITEM_CONTAINER( aFootprint ),
+        m_componentClassCacheProxy( std::make_unique<COMPONENT_CLASS_CACHE_PROXY>( this ) )
 {
     *this = std::move( aFootprint );
 }
@@ -444,22 +441,21 @@ FOOTPRINT::~FOOTPRINT()
 std::vector<PROPERTY_BASE*> FOOTPRINT::GetDynamicProperties() const
 {
     std::vector<PROPERTY_BASE*> props;
-    const BOARD* board = GetBoard();
-    bool isFPedit = board && board->IsFootprintHolder();
+    const BOARD*                board = GetBoard();
+    bool                        isFPedit = board && board->IsFootprintHolder();
 
-    auto getOrCreate =
-            [&]( const wxString& aName )
-            {
-                auto it = m_fieldPropsStorageCache.find( aName );
+    auto getOrCreate = [&]( const wxString& aName )
+    {
+        auto it = m_fieldPropsStorageCache.find( aName );
 
-                if( it == m_fieldPropsStorageCache.end() )
-                {
-                    auto prop = std::make_unique<PCB_FOOTPRINT_FIELD_PROPERTY>( aName );
-                    it = m_fieldPropsStorageCache.emplace( aName, std::move( prop ) ).first;
-                }
+        if( it == m_fieldPropsStorageCache.end() )
+        {
+            auto prop = std::make_unique<PCB_FOOTPRINT_FIELD_PROPERTY>( aName );
+            it = m_fieldPropsStorageCache.emplace( aName, std::move( prop ) ).first;
+        }
 
-                return it->second.get();
-            };
+        return it->second.get();
+    };
 
     for( PCB_FIELD* field : GetFields() )
     {
@@ -506,7 +502,7 @@ std::vector<PROPERTY_BASE*> FOOTPRINT::GetDynamicProperties() const
 }
 
 
-void FOOTPRINT::Serialize( google::protobuf::Any &aContainer ) const
+void FOOTPRINT::Serialize( google::protobuf::Any& aContainer ) const
 {
     using namespace kiapi::board;
     types::FootprintInstance footprint;
@@ -558,7 +554,8 @@ void FOOTPRINT::Serialize( google::protobuf::Any &aContainer ) const
         overrides->mutable_solder_paste()->mutable_solder_paste_margin()->set_value_nm( *GetLocalSolderPasteMargin() );
 
     if( GetLocalSolderPasteMarginRatio().has_value() )
-        overrides->mutable_solder_paste()->mutable_solder_paste_margin_ratio()->set_value( *GetLocalSolderPasteMarginRatio() );
+        overrides->mutable_solder_paste()->mutable_solder_paste_margin_ratio()->set_value(
+                *GetLocalSolderPasteMarginRatio() );
 
     overrides->set_zone_connection(
             ToProtoEnum<ZONE_CONNECTION, types::ZoneConnectionStyle>( GetLocalZoneConnection() ) );
@@ -584,8 +581,8 @@ void FOOTPRINT::Serialize( google::protobuf::Any &aContainer ) const
 
         for( const auto& [fieldName, fieldValue] : variant.GetFields() )
         {
-            variantMsg->mutable_fields()->insert( { std::string( fieldName.ToUTF8() ),
-                                                    std::string( fieldValue.ToUTF8() ) } );
+            variantMsg->mutable_fields()->insert(
+                    { std::string( fieldName.ToUTF8() ), std::string( fieldValue.ToUTF8() ) } );
         }
     }
 
@@ -683,7 +680,7 @@ void FOOTPRINT::SerializeDefinition( kiapi::board::types::Footprint* aOutput ) c
 
     for( const FP_3DMODEL& model : Models() )
     {
-        google::protobuf::Any* itemMsg = aOutput->add_items();
+        google::protobuf::Any*  itemMsg = aOutput->add_items();
         types::Footprint3DModel modelMsg;
         modelMsg.set_filename( model.m_Filename.ToUTF8() );
         kiapi::common::PackVector3D( *modelMsg.mutable_scale(), model.m_Scale );
@@ -759,7 +756,7 @@ bool FOOTPRINT::DeserializeDefinition( const kiapi::board::types::Footprint& aIn
     SetPrivateLayers( privateLayers );
 
     if( int height = kiapi::common::UnpackDistance( aInput.height() ); height > 0 )
-        SetHeight( height  );
+        SetHeight( height );
 
     // Footprint items
     for( PCB_FIELD* field : m_fields )
@@ -829,7 +826,7 @@ bool FOOTPRINT::DeserializeDefinition( const kiapi::board::types::Footprint& aIn
 }
 
 
-bool FOOTPRINT::Deserialize( const google::protobuf::Any &aContainer )
+bool FOOTPRINT::Deserialize( const google::protobuf::Any& aContainer )
 {
     using namespace kiapi::board;
     types::FootprintInstance footprint;
@@ -844,7 +841,7 @@ bool FOOTPRINT::Deserialize( const google::protobuf::Any &aContainer )
     SetLocked( footprint.locked() == kiapi::common::types::LockedState::LS_LOCKED );
 
     google::protobuf::Any buf;
-    types::Field mandatoryField;
+    types::Field          mandatoryField;
 
     if( footprint.has_reference_field() )
     {
@@ -894,16 +891,11 @@ bool FOOTPRINT::Deserialize( const google::protobuf::Any &aContainer )
 
     switch( footprint.attributes().mounting_style() )
     {
-    case types::FootprintMountingStyle::FMS_THROUGH_HOLE:
-        m_attributes |= FP_THROUGH_HOLE;
-        break;
+    case types::FootprintMountingStyle::FMS_THROUGH_HOLE: m_attributes |= FP_THROUGH_HOLE; break;
 
-    case types::FootprintMountingStyle::FMS_SMD:
-        m_attributes |= FP_SMD;
-        break;
+    case types::FootprintMountingStyle::FMS_SMD: m_attributes |= FP_SMD; break;
 
-    default:
-        break;
+    default: break;
     }
 
     SetBoardOnly( footprint.attributes().not_in_schematic() );
@@ -1067,24 +1059,23 @@ void FOOTPRINT::UpdateFields( const std::vector<PCB_FIELD>& aFields, std::vector
     std::deque<PCB_FIELD*> updatedFieldSet;
     std::vector<wxString>  assignedFields;
 
-    auto assignOrAdd =
-            [&]( PCB_FIELD* existingField, const PCB_FIELD& sourceField )
-            {
-                if( existingField )
-                {
-                    *existingField = sourceField;
-                    existingField->ClearEditFlags();
-                    existingField->SetParent( this );
-                    updatedFieldSet.push_back( existingField );
-                    assignedFields.push_back( sourceField.GetName() );
-                }
-                else
-                {
-                    PCB_FIELD* destField = sourceField.CloneField();
-                    aAdded.push_back( destField );
-                    updatedFieldSet.push_back( destField );
-                }
-            };
+    auto assignOrAdd = [&]( PCB_FIELD* existingField, const PCB_FIELD& sourceField )
+    {
+        if( existingField )
+        {
+            *existingField = sourceField;
+            existingField->ClearEditFlags();
+            existingField->SetParent( this );
+            updatedFieldSet.push_back( existingField );
+            assignedFields.push_back( sourceField.GetName() );
+        }
+        else
+        {
+            PCB_FIELD* destField = sourceField.CloneField();
+            aAdded.push_back( destField );
+            updatedFieldSet.push_back( destField );
+        }
+    };
 
     for( const PCB_FIELD& field : aFields )
     {
@@ -1117,7 +1108,7 @@ void FOOTPRINT::UpdateFields( const std::vector<PCB_FIELD>& aFields, std::vector
 
 int FOOTPRINT::GetNextFieldOrdinal() const
 {
-    int ordinal = 42;     // Arbitrarily larger than any mandatory FIELD_T id
+    int ordinal = 42; // Arbitrarily larger than any mandatory FIELD_T id
 
     for( const PCB_FIELD* field : m_fields )
         ordinal = std::max( ordinal, field->GetOrdinal() + 1 );
@@ -1126,8 +1117,8 @@ int FOOTPRINT::GetNextFieldOrdinal() const
 }
 
 
-void FOOTPRINT::ApplyDefaultSettings( const BOARD& board, bool aStyleFields, bool aStyleText,
-                                      bool aStyleShapes, bool aStyleDimensions, bool aStyleBarcodes )
+void FOOTPRINT::ApplyDefaultSettings( const BOARD& board, bool aStyleFields, bool aStyleText, bool aStyleShapes,
+                                      bool aStyleDimensions, bool aStyleBarcodes )
 {
     if( aStyleFields )
     {
@@ -1168,8 +1159,7 @@ void FOOTPRINT::ApplyDefaultSettings( const BOARD& board, bool aStyleFields, boo
 
             break;
 
-        default:
-            break;
+        default: break;
         }
     }
 }
@@ -1178,7 +1168,7 @@ void FOOTPRINT::ApplyDefaultSettings( const BOARD& board, bool aStyleFields, boo
 bool FOOTPRINT::FixUuids()
 {
     // replace null UUIDs if any by a valid uuid
-    std::vector< BOARD_ITEM* > item_list;
+    std::vector<BOARD_ITEM*> item_list;
 
     for( PCB_FIELD* field : m_fields )
         item_list.push_back( field );
@@ -1224,25 +1214,25 @@ FOOTPRINT& FOOTPRINT::operator=( FOOTPRINT&& aOther )
     m_courtyard_cache.reset();
     m_geometry_cache.reset();
 
-    m_fpid          = aOther.m_fpid;
-    m_attributes    = aOther.m_attributes;
-    m_fpStatus      = aOther.m_fpStatus;
-    m_transform     = aOther.m_transform;
-    m_flipped       = aOther.m_flipped;
-    m_lastEditTime  = aOther.m_lastEditTime;
-    m_link          = aOther.m_link;
-    m_path          = aOther.m_path;
-    m_variants      = std::move( aOther.m_variants );
+    m_fpid = aOther.m_fpid;
+    m_attributes = aOther.m_attributes;
+    m_fpStatus = aOther.m_fpStatus;
+    m_transform = aOther.m_transform;
+    m_flipped = aOther.m_flipped;
+    m_lastEditTime = aOther.m_lastEditTime;
+    m_link = aOther.m_link;
+    m_path = aOther.m_path;
+    m_variants = std::move( aOther.m_variants );
 
-    m_clearance                      = aOther.m_clearance;
-    m_solderMaskMargin               = aOther.m_solderMaskMargin;
-    m_solderPasteMargin              = aOther.m_solderPasteMargin;
-    m_solderPasteMarginRatio         = aOther.m_solderPasteMarginRatio;
-    m_zoneConnection                 = aOther.m_zoneConnection;
-    m_netTiePadGroups                = aOther.m_netTiePadGroups;
-    m_duplicatePadNumbersAreJumpers  = aOther.m_duplicatePadNumbersAreJumpers;
-    m_jumperPadGroups                = aOther.m_jumperPadGroups;
-    m_unitInfo                       = aOther.m_unitInfo;
+    m_clearance = aOther.m_clearance;
+    m_solderMaskMargin = aOther.m_solderMaskMargin;
+    m_solderPasteMargin = aOther.m_solderPasteMargin;
+    m_solderPasteMarginRatio = aOther.m_solderPasteMarginRatio;
+    m_zoneConnection = aOther.m_zoneConnection;
+    m_netTiePadGroups = aOther.m_netTiePadGroups;
+    m_duplicatePadNumbersAreJumpers = aOther.m_duplicatePadNumbersAreJumpers;
+    m_jumperPadGroups = aOther.m_jumperPadGroups;
+    m_unitInfo = aOther.m_unitInfo;
 
     // If this footprint is on a board, uncache all items before deleting them
     if( BOARD* board = GetBoard() )
@@ -1336,16 +1326,15 @@ FOOTPRINT& FOOTPRINT::operator=( FOOTPRINT&& aOther )
     EMBEDDED_FILES::operator=( std::move( aOther ) );
 
     // Copy auxiliary data
-    m_3D_Drawings      = aOther.m_3D_Drawings;
-    m_height           = aOther.m_height;
-    m_libDescription   = aOther.m_libDescription;
-    m_keywords         = aOther.m_keywords;
-    m_privateLayers    = aOther.m_privateLayers;
+    m_3D_Drawings = aOther.m_3D_Drawings;
+    m_height = aOther.m_height;
+    m_libDescription = aOther.m_libDescription;
+    m_keywords = aOther.m_keywords;
+    m_privateLayers = aOther.m_privateLayers;
 
     m_initial_comments = aOther.m_initial_comments;
 
-    m_componentClassCacheProxy->SetStaticComponentClass(
-            aOther.m_componentClassCacheProxy->GetStaticComponentClass() );
+    m_componentClassCacheProxy->SetStaticComponentClass( aOther.m_componentClassCacheProxy->GetStaticComponentClass() );
 
     // Clear the other item's containers since this is a move
 
@@ -1375,25 +1364,25 @@ FOOTPRINT& FOOTPRINT::operator=( const FOOTPRINT& aOther )
     m_courtyard_cache.reset();
     m_geometry_cache.reset();
 
-    m_fpid          = aOther.m_fpid;
-    m_attributes    = aOther.m_attributes;
-    m_fpStatus      = aOther.m_fpStatus;
-    m_transform     = aOther.m_transform;
-    m_flipped       = aOther.m_flipped;
-    m_lastEditTime  = aOther.m_lastEditTime;
-    m_link          = aOther.m_link;
-    m_path          = aOther.m_path;
+    m_fpid = aOther.m_fpid;
+    m_attributes = aOther.m_attributes;
+    m_fpStatus = aOther.m_fpStatus;
+    m_transform = aOther.m_transform;
+    m_flipped = aOther.m_flipped;
+    m_lastEditTime = aOther.m_lastEditTime;
+    m_link = aOther.m_link;
+    m_path = aOther.m_path;
 
-    m_clearance                      = aOther.m_clearance;
-    m_solderMaskMargin               = aOther.m_solderMaskMargin;
-    m_solderPasteMargin              = aOther.m_solderPasteMargin;
-    m_solderPasteMarginRatio         = aOther.m_solderPasteMarginRatio;
-    m_zoneConnection                 = aOther.m_zoneConnection;
-    m_netTiePadGroups                = aOther.m_netTiePadGroups;
-    m_duplicatePadNumbersAreJumpers  = aOther.m_duplicatePadNumbersAreJumpers;
-    m_jumperPadGroups                = aOther.m_jumperPadGroups;
-    m_unitInfo                       = aOther.m_unitInfo;
-    m_variants                       = aOther.m_variants;
+    m_clearance = aOther.m_clearance;
+    m_solderMaskMargin = aOther.m_solderMaskMargin;
+    m_solderPasteMargin = aOther.m_solderPasteMargin;
+    m_solderPasteMarginRatio = aOther.m_solderPasteMarginRatio;
+    m_zoneConnection = aOther.m_zoneConnection;
+    m_netTiePadGroups = aOther.m_netTiePadGroups;
+    m_duplicatePadNumbersAreJumpers = aOther.m_duplicatePadNumbersAreJumpers;
+    m_jumperPadGroups = aOther.m_jumperPadGroups;
+    m_unitInfo = aOther.m_unitInfo;
+    m_variants = aOther.m_variants;
 
     // If this footprint is on a board, uncache all items before deleting them
     if( BOARD* board = GetBoard() )
@@ -1423,7 +1412,7 @@ FOOTPRINT& FOOTPRINT::operator=( const FOOTPRINT& aOther )
     for( PAD* pad : aOther.Pads() )
     {
         PAD* newPad = new PAD( *pad );
-        ptrMap[ pad ] = newPad;
+        ptrMap[pad] = newPad;
         Add( newPad );
     }
 
@@ -1436,7 +1425,7 @@ FOOTPRINT& FOOTPRINT::operator=( const FOOTPRINT& aOther )
     for( ZONE* zone : aOther.Zones() )
     {
         ZONE* newZone = static_cast<ZONE*>( zone->Clone() );
-        ptrMap[ zone ] = newZone;
+        ptrMap[zone] = newZone;
         Add( newZone );
 
         // Ensure the net info is OK and especially uses the net info list
@@ -1455,7 +1444,7 @@ FOOTPRINT& FOOTPRINT::operator=( const FOOTPRINT& aOther )
     for( BOARD_ITEM* item : aOther.GraphicalItems() )
     {
         BOARD_ITEM* newItem = static_cast<BOARD_ITEM*>( item->Clone() );
-        ptrMap[ item ] = newItem;
+        ptrMap[item] = newItem;
         Add( newItem );
     }
 
@@ -1471,7 +1460,7 @@ FOOTPRINT& FOOTPRINT::operator=( const FOOTPRINT& aOther )
         newGroup->GetItems().clear();
 
         for( EDA_ITEM* member : group->GetItems() )
-            newGroup->AddItem( ptrMap[ member ] );
+            newGroup->AddItem( ptrMap[member] );
 
         Add( newGroup );
     }
@@ -1495,13 +1484,13 @@ FOOTPRINT& FOOTPRINT::operator=( const FOOTPRINT& aOther )
     for( PCB_POINT* point : aOther.Points() )
     {
         BOARD_ITEM* newItem = static_cast<BOARD_ITEM*>( point->Clone() );
-        ptrMap[ point ] = newItem;
+        ptrMap[point] = newItem;
         Add( newItem );
     }
 
     // Copy auxiliary data
-    m_3D_Drawings   = aOther.m_3D_Drawings;
-    m_height        = aOther.m_height;
+    m_3D_Drawings = aOther.m_3D_Drawings;
+    m_height = aOther.m_height;
 
     // Clear the other item's containers since this is a move
 
@@ -1514,14 +1503,12 @@ FOOTPRINT& FOOTPRINT::operator=( const FOOTPRINT& aOther )
         Add( static_cast<PCB_3D_BODY*>( body->Clone() ), ADD_MODE::APPEND );
 
     m_libDescription = aOther.m_libDescription;
-    m_keywords      = aOther.m_keywords;
+    m_keywords = aOther.m_keywords;
     m_privateLayers = aOther.m_privateLayers;
 
-    m_initial_comments = aOther.m_initial_comments ?
-                            new wxArrayString( *aOther.m_initial_comments ) : nullptr;
+    m_initial_comments = aOther.m_initial_comments ? new wxArrayString( *aOther.m_initial_comments ) : nullptr;
 
-    m_componentClassCacheProxy->SetStaticComponentClass(
-            aOther.m_componentClassCacheProxy->GetStaticComponentClass() );
+    m_componentClassCacheProxy->SetStaticComponentClass( aOther.m_componentClassCacheProxy->GetStaticComponentClass() );
 
     EMBEDDED_FILES::operator=( aOther );
 
@@ -1638,10 +1625,8 @@ bool FOOTPRINT::ResolveTextVar( wxString* token, const wxString& aVariantName, i
         *token = m_fpid.GetUniStringLibItemName();
         return true;
     }
-    else if( token->StartsWith( wxT( "SHORT_NET_NAME(" ) )
-                 || token->StartsWith( wxT( "NET_NAME(" ) )
-                 || token->StartsWith( wxT( "NET_CLASS(" ) )
-                 || token->StartsWith( wxT( "PIN_NAME(" ) ) )
+    else if( token->StartsWith( wxT( "SHORT_NET_NAME(" ) ) || token->StartsWith( wxT( "NET_NAME(" ) )
+             || token->StartsWith( wxT( "NET_CLASS(" ) ) || token->StartsWith( wxT( "PIN_NAME(" ) ) )
     {
         wxString padNumber = token->AfterFirst( '(' );
         padNumber = padNumber.BeforeLast( ')' );
@@ -1765,8 +1750,7 @@ FOOTPRINT_VARIANT* FOOTPRINT::GetVariant( const wxString& aVariantName )
 
 void FOOTPRINT::SetVariant( const FOOTPRINT_VARIANT& aVariant )
 {
-    if( aVariant.GetName().IsEmpty()
-        || aVariant.GetName().CmpNoCase( GetDefaultVariantName() ) == 0 )
+    if( aVariant.GetName().IsEmpty() || aVariant.GetName().CmpNoCase( GetDefaultVariantName() ) == 0 )
     {
         return;
     }
@@ -1787,8 +1771,7 @@ void FOOTPRINT::SetVariant( const FOOTPRINT_VARIANT& aVariant )
 
 FOOTPRINT_VARIANT* FOOTPRINT::AddVariant( const wxString& aVariantName )
 {
-    if( aVariantName.IsEmpty()
-        || aVariantName.CmpNoCase( GetDefaultVariantName() ) == 0 )
+    if( aVariantName.IsEmpty() || aVariantName.CmpNoCase( GetDefaultVariantName() ) == 0 )
     {
         wxASSERT_MSG( false, wxT( "Variant name cannot be empty or default." ) );
         return nullptr;
@@ -1818,8 +1801,7 @@ void FOOTPRINT::DeleteVariant( const wxString& aVariantName )
 
 void FOOTPRINT::RenameVariant( const wxString& aOldName, const wxString& aNewName )
 {
-    if( aNewName.IsEmpty()
-        || aNewName.CmpNoCase( GetDefaultVariantName() ) == 0 )
+    if( aNewName.IsEmpty() || aNewName.CmpNoCase( GetDefaultVariantName() ) == 0 )
     {
         return;
     }
@@ -1953,9 +1935,7 @@ void FOOTPRINT::Add( BOARD_ITEM* aBoardItem, ADD_MODE aMode, bool aSkipConnectiv
 {
     switch( aBoardItem->Type() )
     {
-    case PCB_FIELD_T:
-        m_fields.push_back( static_cast<PCB_FIELD*>( aBoardItem ) );
-        break;
+    case PCB_FIELD_T: m_fields.push_back( static_cast<PCB_FIELD*>( aBoardItem ) ); break;
 
     case PCB_BARCODE_T:
     case PCB_TEXT_T:
@@ -2011,9 +1991,7 @@ void FOOTPRINT::Add( BOARD_ITEM* aBoardItem, ADD_MODE aMode, bool aSkipConnectiv
         wxFAIL_MSG( wxT( "FOOTPRINT::Add(): Markers go at the board level, even in the footprint editor" ) );
         return;
 
-    case PCB_FOOTPRINT_T:
-        wxFAIL_MSG( wxT( "FOOTPRINT::Add(): Nested footprints not supported" ) );
-        return;
+    case PCB_FOOTPRINT_T: wxFAIL_MSG( wxT( "FOOTPRINT::Add(): Nested footprints not supported" ) ); return;
 
     case PCB_POINT_T:
         if( aMode == ADD_MODE::APPEND )
@@ -2032,8 +2010,8 @@ void FOOTPRINT::Add( BOARD_ITEM* aBoardItem, ADD_MODE aMode, bool aSkipConnectiv
         break;
 
     default:
-        wxFAIL_MSG( wxString::Format( wxT( "FOOTPRINT::Add(): BOARD_ITEM type (%d) not handled" ),
-                                      aBoardItem->Type() ) );
+        wxFAIL_MSG(
+                wxString::Format( wxT( "FOOTPRINT::Add(): BOARD_ITEM type (%d) not handled" ), aBoardItem->Type() ) );
 
         return;
     }
@@ -2155,9 +2133,7 @@ void FOOTPRINT::Remove( BOARD_ITEM* aBoardItem, REMOVE_MODE aMode [[maybe_unused
         wxFAIL_MSG( wxT( "FOOTPRINT::Remove(): Markers go at the board level, even in the footprint editor" ) );
         break;
 
-    case PCB_FOOTPRINT_T:
-        wxFAIL_MSG( wxT( "FOOTPRINT::Remove(): Nested footprints not supported" ) );
-        break;
+    case PCB_FOOTPRINT_T: wxFAIL_MSG( wxT( "FOOTPRINT::Remove(): Nested footprints not supported" ) ); break;
 
     case PCB_POINT_T:
         for( auto it = m_points.begin(); it != m_points.end(); ++it )
@@ -2171,9 +2147,7 @@ void FOOTPRINT::Remove( BOARD_ITEM* aBoardItem, REMOVE_MODE aMode [[maybe_unused
 
         break;
 
-    case PCB_3D_BODY_T:
-        std::erase( m_bodies, static_cast<PCB_3D_BODY*>( aBoardItem ) );
-        break;
+    case PCB_3D_BODY_T: std::erase( m_bodies, static_cast<PCB_3D_BODY*>( aBoardItem ) ); break;
 
     default:
         wxFAIL_MSG( wxString::Format( wxT( "FOOTPRINT::Remove() needs work: BOARD_ITEM type (%d) not handled" ),
@@ -2219,26 +2193,21 @@ int FOOTPRINT::GetLikelyAttribute() const
         switch( pad->GetProperty() )
         {
         case PAD_PROP::FIDUCIAL_GLBL:
-        case PAD_PROP::FIDUCIAL_LOCAL:
-            continue;
+        case PAD_PROP::FIDUCIAL_LOCAL: continue;
 
         case PAD_PROP::HEATSINK:
         case PAD_PROP::CASTELLATED:
-        case PAD_PROP::MECHANICAL:
-            continue;
+        case PAD_PROP::MECHANICAL: continue;
 
         case PAD_PROP::NONE:
         case PAD_PROP::BGA:
         case PAD_PROP::TESTPOINT:
-        case PAD_PROP::PRESSFIT:
-            break;
+        case PAD_PROP::PRESSFIT: break;
         }
 
         switch( pad->GetAttribute() )
         {
-        case PAD_ATTRIB::PTH:
-            tht_count++;
-            break;
+        case PAD_ATTRIB::PTH: tht_count++; break;
 
         case PAD_ATTRIB::SMD:
             if( pad->IsOnCopperLayer() )
@@ -2248,8 +2217,7 @@ int FOOTPRINT::GetLikelyAttribute() const
 
         case PAD_ATTRIB::NON_COMPONENT:
         case PAD_ATTRIB::CONN:
-        case PAD_ATTRIB::NPTH:
-            break;
+        case PAD_ATTRIB::NPTH: break;
         }
     }
 
@@ -2390,7 +2358,7 @@ const BOX2I FOOTPRINT::GetBoundingBox( bool aIncludeText ) const
     bool                   isFPEdit = board && board->IsFootprintHolder();
 
     BOX2I bbox( m_transform.GetTranslate() );
-    bbox.Inflate( pcbIUScale.mmToIU( 0.25 ) );   // Give a min size to the bbox
+    bbox.Inflate( pcbIUScale.mmToIU( 0.25 ) ); // Give a min size to the bbox
 
     // Calculate the footprint side
     PCB_LAYER_ID footprintSide = GetSide();
@@ -2419,8 +2387,8 @@ const BOX2I FOOTPRINT::GetBoundingBox( bool aIncludeText ) const
             if( BaseType( item->Type() ) == PCB_DIMENSION_T )
                 continue;
 
-            if( item->GetLayer() == Cmts_User || item->GetLayer() == Dwgs_User
-                || item->GetLayer() == Eco1_User || item->GetLayer() == Eco2_User )
+            if( item->GetLayer() == Cmts_User || item->GetLayer() == Dwgs_User || item->GetLayer() == Eco1_User
+                || item->GetLayer() == Eco2_User )
             {
                 continue;
             }
@@ -2473,8 +2441,8 @@ const BOX2I FOOTPRINT::GetBoundingBox( bool aIncludeText ) const
 
         // This can be further optimized when aIncludeInvisibleText is true, but currently
         // leaving this as is until it's determined there is a noticeable speed hit.
-        bool   valueLayerIsVisible = true;
-        bool   refLayerIsVisible   = true;
+        bool valueLayerIsVisible = true;
+        bool refLayerIsVisible = true;
 
         if( board )
         {
@@ -2531,8 +2499,8 @@ const BOX2I FOOTPRINT::GetBoundingBox( bool aIncludeText ) const
 const BOX2I FOOTPRINT::GetLayerBoundingBox( const LSET& aLayers ) const
 {
     std::vector<PCB_TEXT*> texts;
-    const BOARD* board = GetBoard();
-    bool         isFPEdit = board && board->IsFootprintHolder();
+    const BOARD*           board = GetBoard();
+    bool                   isFPEdit = board && board->IsFootprintHolder();
 
     // Start with an uninitialized bounding box
     BOX2I bbox;
@@ -2647,10 +2615,10 @@ SHAPE_POLY_SET FOOTPRINT::GetBoundingHull() const
         rawPolys.NewOutline();
 
         // add a square:
-        rawPolys.Append( GetPosition().x - halfsize,  GetPosition().y - halfsize );
-        rawPolys.Append( GetPosition().x + halfsize,  GetPosition().y - halfsize );
-        rawPolys.Append( GetPosition().x + halfsize,  GetPosition().y + halfsize );
-        rawPolys.Append( GetPosition().x - halfsize,  GetPosition().y + halfsize );
+        rawPolys.Append( GetPosition().x - halfsize, GetPosition().y - halfsize );
+        rawPolys.Append( GetPosition().x + halfsize, GetPosition().y - halfsize );
+        rawPolys.Append( GetPosition().x + halfsize, GetPosition().y + halfsize );
+        rawPolys.Append( GetPosition().x - halfsize, GetPosition().y + halfsize );
     }
 
     std::vector<VECTOR2I> convex_hull;
@@ -2739,12 +2707,11 @@ void FOOTPRINT::GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame, std::vector<MSG_PANEL_I
         variant = board->GetCurrentVariant();
 
     // Don't use GetShownText(); we want to see the variable references here
-    aList.emplace_back( UnescapeString( Reference().GetText() ),
-                        UnescapeString( GetFieldValueForVariant( variant, GetDefaultFieldName( FIELD_T::VALUE,
-                                                                                               UNTRANSLATED ) ) ) );
+    aList.emplace_back(
+            UnescapeString( Reference().GetText() ),
+            UnescapeString( GetFieldValueForVariant( variant, GetDefaultFieldName( FIELD_T::VALUE, UNTRANSLATED ) ) ) );
 
-    if( aFrame->IsType( FRAME_FOOTPRINT_VIEWER )
-        || aFrame->IsType( FRAME_FOOTPRINT_CHOOSER )
+    if( aFrame->IsType( FRAME_FOOTPRINT_VIEWER ) || aFrame->IsType( FRAME_FOOTPRINT_CHOOSER )
         || aFrame->IsType( FRAME_FOOTPRINT_EDITOR ) )
     {
         aList.emplace_back( _( "Library" ), GetFPID().GetLibNickname().wx_str() );
@@ -2763,20 +2730,20 @@ void FOOTPRINT::GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame, std::vector<MSG_PANEL_I
 
     switch( GetSide() )
     {
-    case F_Cu: aList.emplace_back( _( "Board Side" ), _( "Front" ) );          break;
+    case F_Cu: aList.emplace_back( _( "Board Side" ), _( "Front" ) ); break;
     case B_Cu: aList.emplace_back( _( "Board Side" ), _( "Back (Flipped)" ) ); break;
-    default:   /* unsided: user-layers only, etc. */                           break;
+    default: /* unsided: user-layers only, etc. */ break;
     }
 
     aList.emplace_back( _( "Rotation" ), wxString::Format( wxT( "%.4g" ), GetOrientation().AsDegrees() ) );
 
     auto addToken = []( wxString* aStr, const wxString& aAttr )
-                    {
-                        if( !aStr->IsEmpty() )
-                            *aStr += wxT( ", " );
+    {
+        if( !aStr->IsEmpty() )
+            *aStr += wxT( ", " );
 
-                        *aStr += aAttr;
-                    };
+        *aStr += aAttr;
+    };
 
     wxString status;
     wxString attrs;
@@ -2853,16 +2820,13 @@ PCB_LAYER_ID FOOTPRINT::GetSide() const
 
 bool FOOTPRINT::IsOnLayer( PCB_LAYER_ID aLayer ) const
 {
-    auto isOnLayer =
-            [aLayer]( const BOARD_ITEM* aItem )
-            {
-                return aItem->IsOnLayer( aLayer );
-            };
+    auto isOnLayer = [aLayer]( const BOARD_ITEM* aItem )
+    {
+        return aItem->IsOnLayer( aLayer );
+    };
 
-    return std::ranges::any_of( m_pads, isOnLayer )
-           || std::ranges::any_of( m_zones, isOnLayer )
-           || std::ranges::any_of( m_fields, isOnLayer )
-           || std::ranges::any_of( m_drawings, isOnLayer );
+    return std::ranges::any_of( m_pads, isOnLayer ) || std::ranges::any_of( m_zones, isOnLayer )
+           || std::ranges::any_of( m_fields, isOnLayer ) || std::ranges::any_of( m_drawings, isOnLayer );
 }
 
 
@@ -2882,8 +2846,7 @@ bool FOOTPRINT::HitTestOnLayer( const VECTOR2I& aPosition, PCB_LAYER_ID aLayer, 
 
     for( BOARD_ITEM* item : m_drawings )
     {
-        if( item->Type() != PCB_TEXT_T && item->IsOnLayer( aLayer )
-            && item->HitTest( aPosition, aAccuracy ) )
+        if( item->Type() != PCB_TEXT_T && item->IsOnLayer( aLayer ) && item->HitTest( aPosition, aAccuracy ) )
         {
             return true;
         }
@@ -3013,19 +2976,20 @@ bool FOOTPRINT::HitTest( const SHAPE_LINE_CHAIN& aPoly, bool aContained ) const
     if( m_pads.empty() && m_zones.empty() && m_drawings.empty() )
         return KIGEOM::BoxHitTest( aPoly, GetBoundingBox( true ), aContained );
 
-    auto hitTest =
-            [&]( const auto* aItem )
-            {
-                return aItem && aItem->HitTest( aPoly, aContained );
-            };
+    auto hitTest = [&]( const auto* aItem )
+    {
+        return aItem && aItem->HitTest( aPoly, aContained );
+    };
 
     // Filter out text items from the drawings, since they are selectable on their own,
     // and we don't want to select the whole footprint when text is hit. TextBox items are NOT
     // selectable on their own, so they are not excluded here.
-    auto drawings = m_drawings | std::views::filter( []( const auto* aItem )
-                                                     {
-                                                         return aItem && aItem->Type() != PCB_TEXT_T;
-                                                     } );
+    auto drawings = m_drawings
+                    | std::views::filter(
+                            []( const auto* aItem )
+                            {
+                                return aItem && aItem->Type() != PCB_TEXT_T;
+                            } );
 
     // Test pads, zones and drawings with text excluded. PCB fields are also selectable
     // on their own, so they don't get tested. Groups are not hit-tested, only their members.
@@ -3033,16 +2997,12 @@ bool FOOTPRINT::HitTest( const SHAPE_LINE_CHAIN& aPoly, bool aContained ) const
     if( aContained )
     {
         // All items must be contained in the selection poly.
-        return all_of( drawings, hitTest )
-            && all_of( m_pads,   hitTest )
-            && all_of( m_zones,  hitTest );
+        return all_of( drawings, hitTest ) && all_of( m_pads, hitTest ) && all_of( m_zones, hitTest );
     }
     else
     {
         // Any item intersecting the selection poly is sufficient.
-        return any_of( drawings, hitTest )
-            || any_of( m_pads,   hitTest )
-            || any_of( m_zones,  hitTest );
+        return any_of( drawings, hitTest ) || any_of( m_pads, hitTest ) || any_of( m_zones, hitTest );
     }
 }
 
@@ -3159,33 +3119,32 @@ unsigned FOOTPRINT::GetNumberedPadCount() const
     //
     // Mounting-pad designators such as "MP" do not end in a digit typically and are
     // intentionally excluded.
-    auto isElectricalPadNumber =
-            []( const wxString& num ) -> bool
-            {
-                if( num.IsEmpty() )
-                    return false;
+    auto isElectricalPadNumber = []( const wxString& num ) -> bool
+    {
+        if( num.IsEmpty() )
+            return false;
 
-                // Walk past an optional alphabetic prefix of at most two characters.
-                size_t i = 0;
-                while( i < num.size() && wxIsalpha( num[i] ) )
-                    ++i;
+        // Walk past an optional alphabetic prefix of at most two characters.
+        size_t i = 0;
+        while( i < num.size() && wxIsalpha( num[i] ) )
+            ++i;
 
-                // Prefix must be 0–2 letters; anything longer is not a pin number.
-                if( i > 2 )
-                    return false;
+        // Prefix must be 0–2 letters; anything longer is not a pin number.
+        if( i > 2 )
+            return false;
 
-                // The remainder must be non-empty and consist entirely of digits.
-                if( i == num.size() )
-                    return false;   // no digits at all (e.g. "MP", "GND")
+        // The remainder must be non-empty and consist entirely of digits.
+        if( i == num.size() )
+            return false; // no digits at all (e.g. "MP", "GND")
 
-                for( size_t j = i; j < num.size(); ++j )
-                {
-                    if( !wxIsdigit( num[j] ) )
-                        return false;
-                }
+        for( size_t j = i; j < num.size(); ++j )
+        {
+            if( !wxIsdigit( num[j] ) )
+                return false;
+        }
 
-                return true;
-            };
+        return true;
+    };
 
     std::set<wxString> counted;
 
@@ -3268,10 +3227,9 @@ bool FOOTPRINT::Matches( const EDA_SEARCH_DATA& aSearchData, void* aAuxData [[ma
 
 
 // see footprint.h
-INSPECT_RESULT FOOTPRINT::Visit( INSPECTOR inspector, void* testData,
-                                 const std::vector<KICAD_T>& aScanTypes )
+INSPECT_RESULT FOOTPRINT::Visit( INSPECTOR inspector, void* testData, const std::vector<KICAD_T>& aScanTypes )
 {
-#if 0 && defined(DEBUG)
+#if 0 && defined( DEBUG )
     std::cout << GetClass().mb_str() << ' ';
 #endif
 
@@ -3334,7 +3292,7 @@ INSPECT_RESULT FOOTPRINT::Visit( INSPECTOR inspector, void* testData,
 
         case PCB_CONSTRAINT_T:
             if( IterateForward<PCB_CONSTRAINT*>( m_constraints, inspector, testData, { scanType } )
-                    == INSPECT_RESULT::QUIT )
+                == INSPECT_RESULT::QUIT )
             {
                 return INSPECT_RESULT::QUIT;
             }
@@ -3348,16 +3306,14 @@ INSPECT_RESULT FOOTPRINT::Visit( INSPECTOR inspector, void* testData,
             break;
 
         case PCB_3D_BODY_T:
-            if( IterateForward<PCB_3D_BODY*>( m_bodies, inspector, testData, { scanType } )
-                    == INSPECT_RESULT::QUIT )
+            if( IterateForward<PCB_3D_BODY*>( m_bodies, inspector, testData, { scanType } ) == INSPECT_RESULT::QUIT )
             {
                 return INSPECT_RESULT::QUIT;
             }
 
             break;
 
-        default:
-            break;
+        default: break;
         }
     }
 
@@ -3365,7 +3321,8 @@ INSPECT_RESULT FOOTPRINT::Visit( INSPECTOR inspector, void* testData,
 }
 
 
-wxString FOOTPRINT::GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]], bool aFull [[maybe_unused]] ) const
+wxString FOOTPRINT::GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]],
+                                        bool            aFull [[maybe_unused]] ) const
 {
     wxString reference = GetReference();
 
@@ -3378,9 +3335,7 @@ wxString FOOTPRINT::GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_u
 
 wxString FOOTPRINT::DisambiguateItemDescription( UNITS_PROVIDER* aUnitsProvider, bool aFull ) const
 {
-    return wxString::Format( wxT( "%s (%s)" ),
-                             GetItemDescription( aUnitsProvider, aFull ),
-                             GetFPIDAsString() );
+    return wxString::Format( wxT( "%s (%s)" ), GetItemDescription( aUnitsProvider, aFull ), GetFPIDAsString() );
 }
 
 
@@ -3407,7 +3362,7 @@ void FOOTPRINT::RunOnChildren( const std::function<void( BOARD_ITEM* )>& aFuncti
             aFunction( pad );
 
         for( ZONE* zone : m_zones )
-            aFunction( zone  );
+            aFunction( zone );
 
         for( PCB_GROUP* group : m_groups )
             aFunction( group );
@@ -3446,17 +3401,13 @@ std::vector<int> FOOTPRINT::ViewGetLayers() const
     switch( m_layer )
     {
     default:
-        wxASSERT_MSG( false, wxT( "Illegal layer" ) );   // do you really have footprints placed
-                                                         // on other layers?
+        wxASSERT_MSG( false, wxT( "Illegal layer" ) ); // do you really have footprints placed
+                                                       // on other layers?
         KI_FALLTHROUGH;
 
-    case F_Cu:
-        layers.push_back( LAYER_FOOTPRINTS_FR );
-        break;
+    case F_Cu: layers.push_back( LAYER_FOOTPRINTS_FR ); break;
 
-    case B_Cu:
-        layers.push_back( LAYER_FOOTPRINTS_BK );
-        break;
+    case B_Cu: layers.push_back( LAYER_FOOTPRINTS_BK ); break;
     }
 
     layers.push_back( LAYER_CONFLICTS_SHADOW );
@@ -3510,8 +3461,7 @@ double FOOTPRINT::ViewGetLOD( int aLayer, const KIGFX::VIEW* aView ) const
     if( aLayer == LAYER_ANCHOR && !aView->IsLayerVisible( m_layer ) )
         return LOD_HIDE;
 
-    int layer = ( m_layer == F_Cu ) ? LAYER_FOOTPRINTS_FR :
-                ( m_layer == B_Cu ) ? LAYER_FOOTPRINTS_BK : LAYER_ANCHOR;
+    int layer = ( m_layer == F_Cu ) ? LAYER_FOOTPRINTS_FR : ( m_layer == B_Cu ) ? LAYER_FOOTPRINTS_BK : LAYER_ANCHOR;
 
     // Currently this is only pertinent for the anchor layer; everything else is drawn from the
     // children.
@@ -3540,9 +3490,9 @@ const BOX2I FOOTPRINT::ViewBBox() const
 }
 
 
-bool FOOTPRINT::IsLibNameValid( const wxString & aName )
+bool FOOTPRINT::IsLibNameValid( const wxString& aName )
 {
-    const wxChar * invalids = StringLibNameInvalidChars( false );
+    const wxChar* invalids = StringLibNameInvalidChars( false );
 
     if( aName.find_first_of( invalids ) != std::string::npos )
         return false;
@@ -3556,7 +3506,7 @@ const wxChar* FOOTPRINT::StringLibNameInvalidChars( bool aUserReadable )
     // Filename rules are a superset of LIB_ID rules; the machine-readable list is the shared
     // source of truth, while the human-readable spelling stays local.
     static const wxString invalidChars = GetLibFilenameForbiddenChars();
-    static const wxChar invalidCharsReadable[] = wxT("% $ < > 'tab' 'return' 'line feed' \\ \" / :");
+    static const wxChar   invalidCharsReadable[] = wxT( "% $ < > 'tab' 'return' 'line feed' \\ \" / :" );
 
     if( aUserReadable )
         return invalidCharsReadable;
@@ -3621,7 +3571,7 @@ void FOOTPRINT::Flip( const VECTOR2I& aCentre, FLIP_DIRECTION aFlipDirection )
     // When flipped around the Y axis (X coordinates changed) orientation is 180 - old orient.
     // Because it is specific to a footprint, we flip around the X axis, and after rotate 180 deg
 
-    MIRROR( finalPos.y, aCentre.y );     /// Mirror the Y position (around the X axis)
+    MIRROR( finalPos.y, aCentre.y ); /// Mirror the Y position (around the X axis)
 
     SetPosition( finalPos );
 
@@ -3876,7 +3826,7 @@ void FOOTPRINT::MoveAnchorPosition( const VECTOR2I& aMoveVector )
 
 void FOOTPRINT::SetOrientation( const EDA_ANGLE& aNewAngle )
 {
-    EDA_ANGLE angleChange = aNewAngle - m_transform.GetRotate();  // change in rotation
+    EDA_ANGLE angleChange = aNewAngle - m_transform.GetRotate(); // change in rotation
 
     EDA_ANGLE newAngle = aNewAngle;
     newAngle.Normalize180();
@@ -3951,8 +3901,8 @@ BOARD_ITEM* FOOTPRINT::Duplicate( bool addToParentGroup, BOARD_COMMIT* aCommit )
 }
 
 
-BOARD_ITEM* FOOTPRINT::DuplicateItem( bool addToParentGroup, BOARD_COMMIT* aCommit,
-                                      const BOARD_ITEM* aItem, bool addToFootprint )
+BOARD_ITEM* FOOTPRINT::DuplicateItem( bool addToParentGroup, BOARD_COMMIT* aCommit, const BOARD_ITEM* aItem,
+                                      bool addToFootprint )
 {
     BOARD_ITEM* new_item = nullptr;
 
@@ -4002,9 +3952,9 @@ BOARD_ITEM* FOOTPRINT::DuplicateItem( bool addToParentGroup, BOARD_COMMIT* aComm
         switch( static_cast<const PCB_FIELD*>( aItem )->GetId() )
         {
         case FIELD_T::REFERENCE: new_field->SetText( wxT( "${REFERENCE}" ) ); break;
-        case FIELD_T::VALUE:     new_field->SetText( wxT( "${VALUE}" ) );     break;
+        case FIELD_T::VALUE: new_field->SetText( wxT( "${VALUE}" ) ); break;
         case FIELD_T::DATASHEET: new_field->SetText( wxT( "${DATASHEET}" ) ); break;
-        default:                                                              break;
+        default: break;
         }
 
         if( addToFootprint )
@@ -4080,8 +4030,8 @@ BOARD_ITEM* FOOTPRINT::DuplicateItem( bool addToParentGroup, BOARD_COMMIT* aComm
     case PCB_DIM_RADIAL_T:
     case PCB_DIM_ORTHOGONAL_T:
     {
-        PCB_DIMENSION_BASE* dimension = static_cast<PCB_DIMENSION_BASE*>( aItem->Duplicate( addToParentGroup,
-                                                                                            aCommit ) );
+        PCB_DIMENSION_BASE* dimension =
+                static_cast<PCB_DIMENSION_BASE*>( aItem->Duplicate( addToParentGroup, aCommit ) );
 
         if( addToFootprint )
             Add( dimension );
@@ -4190,9 +4140,8 @@ void FOOTPRINT::IncrementReference( int aDelta )
 {
     const wxString& refdes = GetReference();
 
-    SetReference( wxString::Format( wxT( "%s%i" ),
-                                    UTIL::GetRefDesPrefix( refdes ),
-                                    GetTrailingInt( refdes ) + aDelta ) );
+    SetReference(
+            wxString::Format( wxT( "%s%i" ), UTIL::GetRefDesPrefix( refdes ), GetTrailingInt( refdes ) + aDelta ) );
 }
 
 
@@ -4212,11 +4161,10 @@ double FOOTPRINT::CoverageRatio( const GENERAL_COLLECTOR& aCollector ) const
 
     TransformPadsToPolySet( coveredRegion, UNDEFINED_LAYER, 0, ARC_LOW_DEF, ERROR_OUTSIDE );
 
-    TransformFPShapesToPolySet( coveredRegion, UNDEFINED_LAYER, textMargin, ARC_LOW_DEF,
-                                ERROR_OUTSIDE,
+    TransformFPShapesToPolySet( coveredRegion, UNDEFINED_LAYER, textMargin, ARC_LOW_DEF, ERROR_OUTSIDE,
                                 true,  /* include text */
                                 false, /* include shapes */
-                                false  /* include private items */ );
+                                false /* include private items */ );
 
     for( int i = 0; i < aCollector.GetCount(); ++i )
     {
@@ -4234,8 +4182,7 @@ double FOOTPRINT::CoverageRatio( const GENERAL_COLLECTOR& aCollector ) const
         case PCB_VIA_T:
             if( item->GetParent() != this )
             {
-                item->TransformShapeToPolygon( coveredRegion, UNDEFINED_LAYER, 0, ARC_LOW_DEF,
-                                               ERROR_OUTSIDE );
+                item->TransformShapeToPolygon( coveredRegion, UNDEFINED_LAYER, 0, ARC_LOW_DEF, ERROR_OUTSIDE );
             }
             break;
 
@@ -4247,8 +4194,7 @@ double FOOTPRINT::CoverageRatio( const GENERAL_COLLECTOR& aCollector ) const
             }
             break;
 
-        default:
-            break;
+        default: break;
         }
     }
 
@@ -4289,7 +4235,7 @@ std::shared_ptr<SHAPE> FOOTPRINT::GetEffectiveShape( PCB_LAYER_ID aLayer, FLASHI
     {
         const SHAPE_POLY_SET& courtyard = GetCourtyard( aLayer );
 
-        if( courtyard.OutlineCount() == 0 )    // malformed/empty polygon
+        if( courtyard.OutlineCount() == 0 ) // malformed/empty polygon
             return shape;
 
         shape->AddShape( new SHAPE_SIMPLE( courtyard.COutline( 0 ) ) );
@@ -4316,11 +4262,10 @@ const SHAPE_POLY_SET& FOOTPRINT::GetCourtyard( PCB_LAYER_ID aLayer ) const
 {
     std::lock_guard<std::mutex> lock( m_courtyard_cache_mutex );
 
-    if( !m_courtyard_cache
-        || m_courtyard_cache->front_hash != m_courtyard_cache->front.GetHash()
+    if( !m_courtyard_cache || m_courtyard_cache->front_hash != m_courtyard_cache->front.GetHash()
         || m_courtyard_cache->back_hash != m_courtyard_cache->back.GetHash() )
     {
-        const_cast<FOOTPRINT*>(this)->BuildCourtyardCaches();
+        const_cast<FOOTPRINT*>( this )->BuildCourtyardCaches();
     }
 
     return GetCachedCourtyard( aLayer );
@@ -4362,25 +4307,25 @@ void FOOTPRINT::BuildCourtyardCaches( OUTLINE_ERROR_HANDLER* aErrorHandler )
         {
             PCB_SHAPE* shape = static_cast<PCB_SHAPE*>( item );
             list_back.push_back( shape );
-            back_width_histogram[ shape->GetStroke().GetWidth() ]++;
+            back_width_histogram[shape->GetStroke().GetWidth()]++;
         }
 
         if( item->GetLayer() == F_CrtYd && item->Type() == PCB_SHAPE_T )
         {
             PCB_SHAPE* shape = static_cast<PCB_SHAPE*>( item );
             list_front.push_back( shape );
-            front_width_histogram[ shape->GetStroke().GetWidth() ]++;
+            front_width_histogram[shape->GetStroke().GetWidth()]++;
         }
     }
 
     if( !list_front.size() && !list_back.size() )
         return;
 
-    int maxError = pcbIUScale.mmToIU( 0.005 );        // max error for polygonization
-    int chainingEpsilon = pcbIUScale.mmToIU( 0.02 );  // max dist from one endPt to next startPt
+    int maxError = pcbIUScale.mmToIU( 0.005 );       // max error for polygonization
+    int chainingEpsilon = pcbIUScale.mmToIU( 0.02 ); // max dist from one endPt to next startPt
 
-    if( ConvertOutlineToPolygon( list_front, m_courtyard_cache->front, maxError, chainingEpsilon,
-                                 true, aErrorHandler ) )
+    if( ConvertOutlineToPolygon( list_front, m_courtyard_cache->front, maxError, chainingEpsilon, true,
+                                 aErrorHandler ) )
     {
         int width = 0;
 
@@ -4410,8 +4355,7 @@ void FOOTPRINT::BuildCourtyardCaches( OUTLINE_ERROR_HANDLER* aErrorHandler )
         SetFlags( MALFORMED_F_COURTYARD );
     }
 
-    if( ConvertOutlineToPolygon( list_back, m_courtyard_cache->back, maxError, chainingEpsilon, true,
-                                 aErrorHandler ) )
+    if( ConvertOutlineToPolygon( list_back, m_courtyard_cache->back, maxError, chainingEpsilon, true, aErrorHandler ) )
     {
         int width = 0;
 
@@ -4447,9 +4391,9 @@ void FOOTPRINT::BuildCourtyardCaches( OUTLINE_ERROR_HANDLER* aErrorHandler )
 void FOOTPRINT::BuildNetTieCache()
 {
     m_netTieCache.clear();
-    std::map<wxString, int> map = MapPadNumbersToNetTieGroups();
+    std::map<wxString, int>                         map = MapPadNumbersToNetTieGroups();
     std::map<PCB_LAYER_ID, std::vector<PCB_SHAPE*>> layer_shapes;
-    BOARD* board = GetBoard();
+    BOARD*                                          board = GetBoard();
 
     std::for_each( m_drawings.begin(), m_drawings.end(),
                    [&]( BOARD_ITEM* item )
@@ -4471,7 +4415,7 @@ void FOOTPRINT::BuildNetTieCache()
 
     for( size_t ii = 0; ii < m_pads.size(); ++ii )
     {
-        PAD* pad = m_pads[ ii ];
+        PAD* pad = m_pads[ii];
         bool has_nettie = false;
 
         auto it = map.find( pad->GetNumber() );
@@ -4484,7 +4428,7 @@ void FOOTPRINT::BuildNetTieCache()
             if( jj == ii )
                 continue;
 
-            PAD* other = m_pads[ jj ];
+            PAD* other = m_pads[jj];
 
             auto it2 = map.find( other->GetNumber() );
 
@@ -4504,7 +4448,7 @@ void FOOTPRINT::BuildNetTieCache()
         if( !has_nettie )
             continue;
 
-        for( auto& [ layer, shapes ] : layer_shapes )
+        for( auto& [layer, shapes] : layer_shapes )
         {
             auto pad_shape = pad->GetEffectiveShape( layer );
 
@@ -4528,7 +4472,7 @@ std::map<wxString, int> FOOTPRINT::MapPadNumbersToNetTieGroups() const
     std::map<wxString, int> padNumberToGroupIdxMap;
 
     for( const PAD* pad : m_pads )
-        padNumberToGroupIdxMap[ pad->GetNumber() ] = -1;
+        padNumberToGroupIdxMap[pad->GetNumber()] = -1;
 
     for( int ii = 0; ii < (int) m_netTiePadGroups.size(); ++ii )
     {
@@ -4546,14 +4490,14 @@ std::vector<PAD*> FOOTPRINT::GetNetTiePads( PAD* aPad ) const
     // something like O(3n), but it still beats O(n^2) for large numbers of pads.
 
     std::map<wxString, int> padToNetTieGroupMap = MapPadNumbersToNetTieGroups();
-    int                     groupIdx = padToNetTieGroupMap[ aPad->GetNumber() ];
+    int                     groupIdx = padToNetTieGroupMap[aPad->GetNumber()];
     std::vector<PAD*>       otherPads;
 
     if( groupIdx >= 0 )
     {
         for( PAD* pad : m_pads )
         {
-            if( padToNetTieGroupMap[ pad->GetNumber() ] == groupIdx )
+            if( padToNetTieGroupMap[pad->GetNumber()] == groupIdx )
                 otherPads.push_back( pad );
         }
     }
@@ -4613,11 +4557,10 @@ bool FOOTPRINT::operator==( const BOARD_ITEM& aOther ) const
 
 bool FOOTPRINT::operator==( const FOOTPRINT& aOther ) const
 {
-    auto equalItems =
-            []( const auto* aLeft, const auto* aRight )
-            {
-                return *aLeft == *aRight;
-            };
+    auto equalItems = []( const auto* aLeft, const auto* aRight )
+    {
+        return *aLeft == *aRight;
+    };
 
     if( !std::ranges::equal( m_pads, aOther.m_pads, equalItems ) )
         return false;
@@ -4683,7 +4626,7 @@ double FOOTPRINT::Similarity( const BOARD_ITEM& aOther ) const
 
     double similarity = 1.0;
 
-    for( const PAD* pad : m_pads)
+    for( const PAD* pad : m_pads )
     {
         const PAD* otherPad = other.FindPadByNumber( pad->GetNumber() );
 
@@ -4860,22 +4803,22 @@ bool FOOTPRINT::cmp_pads::operator()( const PAD* aFirst, const PAD* aSecond ) co
     const PAD* checkPad = aFirst;
 
     if( aSecond->Padstack().Mode() == PADSTACK::MODE::CUSTOM
-        || ( aSecond->Padstack().Mode() == PADSTACK::MODE::FRONT_INNER_BACK &&
-             aFirst->Padstack().Mode() == PADSTACK::MODE::NORMAL ) )
+        || ( aSecond->Padstack().Mode() == PADSTACK::MODE::FRONT_INNER_BACK
+             && aFirst->Padstack().Mode() == PADSTACK::MODE::NORMAL ) )
     {
         checkPad = aSecond;
     }
 
     checkPad->Padstack().ForEachUniqueLayer(
-        [&]( PCB_LAYER_ID aLayer )
-        {
-            if( aFirst->GetSize( aLayer ).x != aSecond->GetSize( aLayer ).x )
-                padCopperMatches = aFirst->GetSize( aLayer ).x < aSecond->GetSize( aLayer ).x;
-            else if( aFirst->GetSize( aLayer ).y != aSecond->GetSize( aLayer ).y )
-                padCopperMatches = aFirst->GetSize( aLayer ).y < aSecond->GetSize( aLayer ).y;
-            else if( aFirst->GetShape( aLayer ) != aSecond->GetShape( aLayer ) )
-                padCopperMatches = aFirst->GetShape( aLayer ) < aSecond->GetShape( aLayer );
-        } );
+            [&]( PCB_LAYER_ID aLayer )
+            {
+                if( aFirst->GetSize( aLayer ).x != aSecond->GetSize( aLayer ).x )
+                    padCopperMatches = aFirst->GetSize( aLayer ).x < aSecond->GetSize( aLayer ).x;
+                else if( aFirst->GetSize( aLayer ).y != aSecond->GetSize( aLayer ).y )
+                    padCopperMatches = aFirst->GetSize( aLayer ).y < aSecond->GetSize( aLayer ).y;
+                else if( aFirst->GetShape( aLayer ) != aSecond->GetShape( aLayer ) )
+                    padCopperMatches = aFirst->GetShape( aLayer ) < aSecond->GetShape( aLayer );
+            } );
 
     if( padCopperMatches.has_value() )
         return *padCopperMatches;
@@ -4974,54 +4917,49 @@ bool FOOTPRINT::cmp_zones::operator()( const ZONE* aFirst, const ZONE* aSecond )
 }
 
 
-void FOOTPRINT::TransformPadsToPolySet( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aLayer, int aClearance,
-                                        int aMaxError, ERROR_LOC aErrorLoc ) const
+void FOOTPRINT::TransformPadsToPolySet( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aLayer, int aClearance, int aMaxError,
+                                        ERROR_LOC aErrorLoc ) const
 {
-    auto processPad =
-        [&]( const PAD* pad, PCB_LAYER_ID padLayer )
+    auto processPad = [&]( const PAD* pad, PCB_LAYER_ID padLayer )
+    {
+        VECTOR2I clearance( aClearance, aClearance );
+
+        switch( aLayer )
         {
-            VECTOR2I clearance( aClearance, aClearance );
+        case F_Mask:
+        case B_Mask:
+            clearance.x += pad->GetSolderMaskExpansion( padLayer );
+            clearance.y += pad->GetSolderMaskExpansion( padLayer );
+            break;
 
-            switch( aLayer )
-            {
-            case F_Mask:
-            case B_Mask:
-                clearance.x += pad->GetSolderMaskExpansion( padLayer );
-                clearance.y += pad->GetSolderMaskExpansion( padLayer );
-                break;
+        case F_Paste:
+        case B_Paste: clearance += pad->GetSolderPasteMargin( padLayer ); break;
 
-            case F_Paste:
-            case B_Paste:
-                clearance += pad->GetSolderPasteMargin( padLayer );
-                break;
+        default: break;
+        }
 
-            default:
-                break;
-            }
+        // Our standard TransformShapeToPolygon() routines can't handle differing x:y clearance
+        // values (which get generated when a relative paste margin is used with an oblong pad).
+        // So we apply this huge hack and fake a larger pad to run the transform on.
+        // Of course being a hack it falls down when dealing with custom shape pads (where the
+        // size is only the size of the anchor), so for those we punt and just use clearance.x.
 
-            // Our standard TransformShapeToPolygon() routines can't handle differing x:y clearance
-            // values (which get generated when a relative paste margin is used with an oblong pad).
-            // So we apply this huge hack and fake a larger pad to run the transform on.
-            // Of course being a hack it falls down when dealing with custom shape pads (where the
-            // size is only the size of the anchor), so for those we punt and just use clearance.x.
+        if( ( clearance.x < 0 || clearance.x != clearance.y ) && pad->GetShape( padLayer ) != PAD_SHAPE::CUSTOM )
+        {
+            VECTOR2I dummySize = pad->GetSize( padLayer ) + clearance + clearance;
 
-            if( ( clearance.x < 0 || clearance.x != clearance.y )
-                    && pad->GetShape( padLayer ) != PAD_SHAPE::CUSTOM )
-            {
-                VECTOR2I dummySize = pad->GetSize( padLayer ) + clearance + clearance;
+            if( dummySize.x <= 0 || dummySize.y <= 0 )
+                return;
 
-                if( dummySize.x <= 0 || dummySize.y <= 0 )
-                    return;
-
-                PAD dummy( *pad );
-                dummy.SetSize( padLayer, dummySize );
-                dummy.TransformShapeToPolygon( aBuffer, padLayer, 0, aMaxError, aErrorLoc );
-            }
-            else
-            {
-                pad->TransformShapeToPolygon( aBuffer, padLayer, clearance.x, aMaxError, aErrorLoc );
-            }
-        };
+            PAD dummy( *pad );
+            dummy.SetSize( padLayer, dummySize );
+            dummy.TransformShapeToPolygon( aBuffer, padLayer, 0, aMaxError, aErrorLoc );
+        }
+        else
+        {
+            pad->TransformShapeToPolygon( aBuffer, padLayer, clearance.x, aMaxError, aErrorLoc );
+        }
+    };
 
     for( const PAD* pad : m_pads )
     {
@@ -5044,9 +4982,9 @@ void FOOTPRINT::TransformPadsToPolySet( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aL
 }
 
 
-void FOOTPRINT::TransformFPShapesToPolySet( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aLayer, int aClearance,
-                                            int aError, ERROR_LOC aErrorLoc, bool aIncludeText,
-                                            bool aIncludeShapes, bool aIncludePrivateItems ) const
+void FOOTPRINT::TransformFPShapesToPolySet( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aLayer, int aClearance, int aError,
+                                            ERROR_LOC aErrorLoc, bool aIncludeText, bool aIncludeShapes,
+                                            bool aIncludePrivateItems ) const
 {
     for( BOARD_ITEM* item : GraphicalItems() )
     {
@@ -5110,23 +5048,22 @@ std::set<KIFONT::OUTLINE_FONT*> FOOTPRINT::GetFonts() const
 
     std::set<KIFONT::OUTLINE_FONT*> fonts;
 
-    auto processItem =
-            [&]( BOARD_ITEM* item )
+    auto processItem = [&]( BOARD_ITEM* item )
+    {
+        if( EDA_TEXT* text = dynamic_cast<EDA_TEXT*>( item ) )
+        {
+            KIFONT::FONT* font = text->GetFont();
+
+            if( font && font->IsOutline() )
             {
-                if( EDA_TEXT* text = dynamic_cast<EDA_TEXT*>( item ) )
-                {
-                    KIFONT::FONT* font = text->GetFont();
+                KIFONT::OUTLINE_FONT* outlineFont = static_cast<KIFONT::OUTLINE_FONT*>( font );
+                PERMISSION            permission = outlineFont->GetEmbeddingPermission();
 
-                    if( font && font->IsOutline() )
-                    {
-                        KIFONT::OUTLINE_FONT* outlineFont = static_cast<KIFONT::OUTLINE_FONT*>( font );
-                        PERMISSION            permission = outlineFont->GetEmbeddingPermission();
-
-                        if( permission == PERMISSION::EDITABLE || permission == PERMISSION::INSTALLABLE )
-                            fonts.insert( outlineFont );
-                    }
-                }
-            };
+                if( permission == PERMISSION::EDITABLE || permission == PERMISSION::INSTALLABLE )
+                    fonts.insert( outlineFont );
+            }
+        }
+    };
 
     for( BOARD_ITEM* item : GraphicalItems() )
         processItem( item );
@@ -5188,8 +5125,7 @@ wxString FOOTPRINT::GetComponentClassAsString() const
 }
 
 
-void FOOTPRINT::ResolveComponentClassNames( BOARD* aBoard,
-                                            const std::unordered_set<wxString>& aComponentClassNames )
+void FOOTPRINT::ResolveComponentClassNames( BOARD* aBoard, const std::unordered_set<wxString>& aComponentClassNames )
 {
     const COMPONENT_CLASS* componentClass =
             aBoard->GetComponentClassManager().GetEffectiveStaticComponentClass( aComponentClassNames );
@@ -5252,19 +5188,19 @@ static struct FOOTPRINT_DESC
     {
         ENUM_MAP<FOOTPRINT_TYPE>::Instance()
                 .Map( FOOTPRINT_TYPE::THROUGH_HOLE, _HKI( "Through hole" ) )
-                .Map( FOOTPRINT_TYPE::SMD,          _HKI( "SMD" ) )
-                .Map( FOOTPRINT_TYPE::UNSPECIFIED,  _HKI( "Unspecified" ) );
+                .Map( FOOTPRINT_TYPE::SMD, _HKI( "SMD" ) )
+                .Map( FOOTPRINT_TYPE::UNSPECIFIED, _HKI( "Unspecified" ) );
 
         ENUM_MAP<ZONE_CONNECTION>& zcMap = ENUM_MAP<ZONE_CONNECTION>::Instance();
 
         if( zcMap.Choices().GetCount() == 0 )
         {
             zcMap.Undefined( ZONE_CONNECTION::INHERITED );
-            zcMap.Map( ZONE_CONNECTION::INHERITED,   _HKI( "Inherited" ) )
-                 .Map( ZONE_CONNECTION::NONE,        _HKI( "None" ) )
-                 .Map( ZONE_CONNECTION::THERMAL,     _HKI( "Thermal reliefs" ) )
-                 .Map( ZONE_CONNECTION::FULL,        _HKI( "Solid" ) )
-                 .Map( ZONE_CONNECTION::THT_THERMAL, _HKI( "Thermal reliefs for PTH" ) );
+            zcMap.Map( ZONE_CONNECTION::INHERITED, _HKI( "Inherited" ) )
+                    .Map( ZONE_CONNECTION::NONE, _HKI( "None" ) )
+                    .Map( ZONE_CONNECTION::THERMAL, _HKI( "Thermal reliefs" ) )
+                    .Map( ZONE_CONNECTION::FULL, _HKI( "Solid" ) )
+                    .Map( ZONE_CONNECTION::THT_THERMAL, _HKI( "Thermal reliefs for PTH" ) );
         }
 
         ENUM_MAP<PCB_LAYER_ID>& layerEnum = ENUM_MAP<PCB_LAYER_ID>::Instance();
@@ -5277,7 +5213,7 @@ static struct FOOTPRINT_DESC
                 layerEnum.Map( layer, LSET::Name( layer ) );
         }
 
-        wxPGChoices fpLayers;       // footprints might be placed only on F.Cu & B.Cu
+        wxPGChoices fpLayers; // footprints might be placed only on F.Cu & B.Cu
         fpLayers.Add( LSET::Name( F_Cu ), F_Cu );
         fpLayers.Add( LSET::Name( B_Cu ), B_Cu );
 
@@ -5288,107 +5224,118 @@ static struct FOOTPRINT_DESC
         propMgr.InheritsAfter( TYPE_HASH( FOOTPRINT ), TYPE_HASH( BOARD_ITEM ) );
         propMgr.InheritsAfter( TYPE_HASH( FOOTPRINT ), TYPE_HASH( BOARD_ITEM_CONTAINER ) );
 
-        auto isNotFootprintHolder =
-                []( INSPECTABLE* aItem ) -> bool
-                {
-                    if( FOOTPRINT* footprint = dynamic_cast<FOOTPRINT*>( aItem ) )
-                    {
-                        if( BOARD* board = footprint->GetBoard() )
-                            return !board->IsFootprintHolder();
-                    }
-                    return true;
-                };
+        auto isNotFootprintHolder = []( INSPECTABLE* aItem ) -> bool
+        {
+            if( FOOTPRINT* footprint = dynamic_cast<FOOTPRINT*>( aItem ) )
+            {
+                if( BOARD* board = footprint->GetBoard() )
+                    return !board->IsFootprintHolder();
+            }
+            return true;
+        };
 
         propMgr.ReplaceProperty( TYPE_HASH( BOARD_ITEM ), _HKI( "Layer" ),
-                    new PROPERTY_ENUM<FOOTPRINT, PCB_LAYER_ID>( _HKI( "Layer" ),
-                                &FOOTPRINT::SetLayerAndFlip, &FOOTPRINT::GetLayer ) )
-                            .SetAvailableFunc( isNotFootprintHolder )
-                            .SetChoices( fpLayers );
+                                 new PROPERTY_ENUM<FOOTPRINT, PCB_LAYER_ID>(
+                                         _HKI( "Layer" ), &FOOTPRINT::SetLayerAndFlip, &FOOTPRINT::GetLayer ) )
+                .SetAvailableFunc( isNotFootprintHolder )
+                .SetChoices( fpLayers );
 
-        propMgr.AddProperty( new PROPERTY<FOOTPRINT, double>( _HKI( "Orientation" ),
-                    &FOOTPRINT::SetOrientationDegrees, &FOOTPRINT::GetOrientationDegrees,
-                    PROPERTY_DISPLAY::PT_DEGREE ) )
-               .SetAvailableFunc( isNotFootprintHolder );
-
-        propMgr.AddProperty( new PROPERTY<FOOTPRINT, double>( _HKI( "Scale X" ),
-                    &FOOTPRINT::SetScaleX, &FOOTPRINT::GetScaleX ) )
+        propMgr.AddProperty( new PROPERTY<FOOTPRINT, double>( _HKI( "Orientation" ), &FOOTPRINT::SetOrientationDegrees,
+                                                              &FOOTPRINT::GetOrientationDegrees,
+                                                              PROPERTY_DISPLAY::PT_DEGREE ) )
                 .SetAvailableFunc( isNotFootprintHolder );
 
-        propMgr.AddProperty( new PROPERTY<FOOTPRINT, double>( _HKI( "Scale Y" ),
-                    &FOOTPRINT::SetScaleY, &FOOTPRINT::GetScaleY ) )
+        propMgr.AddProperty( new PROPERTY<FOOTPRINT, double>( _HKI( "Scale X" ), &FOOTPRINT::SetScaleX,
+                                                              &FOOTPRINT::GetScaleX ) )
+                .SetAvailableFunc( isNotFootprintHolder );
+
+        propMgr.AddProperty( new PROPERTY<FOOTPRINT, double>( _HKI( "Scale Y" ), &FOOTPRINT::SetScaleY,
+                                                              &FOOTPRINT::GetScaleY ) )
                 .SetAvailableFunc( isNotFootprintHolder );
 
         const wxString groupFields = _HKI( "Fields" );
 
-        propMgr.AddProperty( new PROPERTY<FOOTPRINT, wxString>( _HKI( "Reference" ),
-                    &FOOTPRINT::SetReference, &FOOTPRINT::GetReferenceAsString ),
-                    groupFields );
+        propMgr.AddProperty( new PROPERTY<FOOTPRINT, wxString>( _HKI( "Reference" ), &FOOTPRINT::SetReference,
+                                                                &FOOTPRINT::GetReferenceAsString ),
+                             groupFields );
 
         const wxString propertyFields = _HKI( "Footprint Properties" );
 
         propMgr.AddProperty( new PROPERTY<FOOTPRINT, wxString>( _HKI( "Library Link" ),
-                    NO_SETTER( FOOTPRINT, wxString ), &FOOTPRINT::GetFPIDAsString ),
-                    propertyFields );
+                                                                NO_SETTER( FOOTPRINT, wxString ),
+                                                                &FOOTPRINT::GetFPIDAsString ),
+                             propertyFields );
         propMgr.AddProperty( new PROPERTY<FOOTPRINT, wxString>( _HKI( "Library Description" ),
-                    NO_SETTER( FOOTPRINT, wxString ), &FOOTPRINT::GetLibDescription ),
-                    propertyFields );
-        propMgr.AddProperty( new PROPERTY<FOOTPRINT, wxString>( _HKI( "Keywords" ),
-                    NO_SETTER( FOOTPRINT, wxString ), &FOOTPRINT::GetKeywords ),
-                    propertyFields );
+                                                                NO_SETTER( FOOTPRINT, wxString ),
+                                                                &FOOTPRINT::GetLibDescription ),
+                             propertyFields );
+        propMgr.AddProperty( new PROPERTY<FOOTPRINT, wxString>( _HKI( "Keywords" ), NO_SETTER( FOOTPRINT, wxString ),
+                                                                &FOOTPRINT::GetKeywords ),
+                             propertyFields );
 
-        propMgr.AddProperty( new PROPERTY<FOOTPRINT, int>( _HKI( "Height" ),
-                    &FOOTPRINT::SetHeight, &FOOTPRINT::GetHeight, PROPERTY_DISPLAY::PT_SIZE ),
-                    propertyFields )
+        propMgr.AddProperty( new PROPERTY<FOOTPRINT, int>( _HKI( "Height" ), &FOOTPRINT::SetHeight,
+                                                           &FOOTPRINT::GetHeight, PROPERTY_DISPLAY::PT_SIZE ),
+                             propertyFields )
                 .SetIsCopyable();
 
         // Note: Also used by DRC engine
         propMgr.AddProperty( new PROPERTY<FOOTPRINT, wxString>( _HKI( "Component Class" ),
-                    NO_SETTER( FOOTPRINT, wxString ), &FOOTPRINT::GetComponentClassAsString ),
-                    propertyFields )
+                                                                NO_SETTER( FOOTPRINT, wxString ),
+                                                                &FOOTPRINT::GetComponentClassAsString ),
+                             propertyFields )
                 .SetIsHiddenFromLibraryEditors();
 
         const wxString groupAttributes = _HKI( "Attributes" );
 
         propMgr.AddProperty( new PROPERTY_ENUM<FOOTPRINT, FOOTPRINT_TYPE>( _HKI( "Footprint Type" ),
-                    &FOOTPRINT::SetFootprintType, &FOOTPRINT::GetFootprintType ),
-                    groupAttributes );
-        propMgr.AddProperty( new PROPERTY<FOOTPRINT, bool>( _HKI( "Not in Schematic" ),
-                    &FOOTPRINT::SetBoardOnly, &FOOTPRINT::IsBoardOnly ), groupAttributes );
+                                                                           &FOOTPRINT::SetFootprintType,
+                                                                           &FOOTPRINT::GetFootprintType ),
+                             groupAttributes );
+        propMgr.AddProperty( new PROPERTY<FOOTPRINT, bool>( _HKI( "Not in Schematic" ), &FOOTPRINT::SetBoardOnly,
+                                                            &FOOTPRINT::IsBoardOnly ),
+                             groupAttributes );
         propMgr.AddProperty( new PROPERTY<FOOTPRINT, bool>( _HKI( "Exclude From Position Files" ),
-                    &FOOTPRINT::SetExcludedFromPosFiles, &FOOTPRINT::IsExcludedFromPosFiles ),
-                    groupAttributes );
+                                                            &FOOTPRINT::SetExcludedFromPosFiles,
+                                                            &FOOTPRINT::IsExcludedFromPosFiles ),
+                             groupAttributes );
         propMgr.AddProperty( new PROPERTY<FOOTPRINT, bool>( _HKI( "Exclude From Bill of Materials" ),
-                    &FOOTPRINT::SetExcludedFromBOM, &FOOTPRINT::IsExcludedFromBOM ),
-                    groupAttributes );
+                                                            &FOOTPRINT::SetExcludedFromBOM,
+                                                            &FOOTPRINT::IsExcludedFromBOM ),
+                             groupAttributes );
         propMgr.AddProperty( new PROPERTY<FOOTPRINT, bool>( _HKI( "Exclude From Simulation" ),
-                    &FOOTPRINT::SetExcludedFromSim, &FOOTPRINT::IsExcludedFromSim ),
-                    groupAttributes );
-        propMgr.AddProperty( new PROPERTY<FOOTPRINT, bool>( _HKI( "Do not Populate" ),
-                    &FOOTPRINT::SetDNP, &FOOTPRINT::IsDNP ),
-                    groupAttributes );
+                                                            &FOOTPRINT::SetExcludedFromSim,
+                                                            &FOOTPRINT::IsExcludedFromSim ),
+                             groupAttributes );
+        propMgr.AddProperty(
+                new PROPERTY<FOOTPRINT, bool>( _HKI( "Do not Populate" ), &FOOTPRINT::SetDNP, &FOOTPRINT::IsDNP ),
+                groupAttributes );
 
         const wxString groupOverrides = _HKI( "Overrides" );
 
         propMgr.AddProperty( new PROPERTY<FOOTPRINT, bool>( _HKI( "Exempt From Courtyard Requirement" ),
-                    &FOOTPRINT::SetAllowMissingCourtyard, &FOOTPRINT::AllowMissingCourtyard ),
-                    groupOverrides );
-        propMgr.AddProperty( new PROPERTY<FOOTPRINT, std::optional<int>>( _HKI( "Clearance Override" ),
-                    &FOOTPRINT::SetLocalClearance, &FOOTPRINT::GetLocalClearance, PROPERTY_DISPLAY::PT_SIZE ),
-                    groupOverrides )
+                                                            &FOOTPRINT::SetAllowMissingCourtyard,
+                                                            &FOOTPRINT::AllowMissingCourtyard ),
+                             groupOverrides );
+        propMgr.AddProperty( new PROPERTY<FOOTPRINT, std::optional<int>>(
+                                     _HKI( "Clearance Override" ), &FOOTPRINT::SetLocalClearance,
+                                     &FOOTPRINT::GetLocalClearance, PROPERTY_DISPLAY::PT_SIZE ),
+                             groupOverrides )
                 .SetIsCopyable();
-        propMgr.AddProperty( new PROPERTY<FOOTPRINT, std::optional<int>>( _HKI( "Solderpaste Margin Override" ),
-                    &FOOTPRINT::SetLocalSolderPasteMargin, &FOOTPRINT::GetLocalSolderPasteMargin,
-                    PROPERTY_DISPLAY::PT_SIZE ),
-                    groupOverrides )
+        propMgr.AddProperty( new PROPERTY<FOOTPRINT, std::optional<int>>(
+                                     _HKI( "Solderpaste Margin Override" ), &FOOTPRINT::SetLocalSolderPasteMargin,
+                                     &FOOTPRINT::GetLocalSolderPasteMargin, PROPERTY_DISPLAY::PT_SIZE ),
+                             groupOverrides )
                 .SetIsCopyable();
-        propMgr.AddProperty( new PROPERTY<FOOTPRINT, std::optional<double>>( _HKI( "Solderpaste Margin Ratio Override" ),
-                    &FOOTPRINT::SetLocalSolderPasteMarginRatio, &FOOTPRINT::GetLocalSolderPasteMarginRatio,
-                    PROPERTY_DISPLAY::PT_RATIO ),
-                    groupOverrides )
+        propMgr.AddProperty( new PROPERTY<FOOTPRINT, std::optional<double>>(
+                                     _HKI( "Solderpaste Margin Ratio Override" ),
+                                     &FOOTPRINT::SetLocalSolderPasteMarginRatio,
+                                     &FOOTPRINT::GetLocalSolderPasteMarginRatio, PROPERTY_DISPLAY::PT_RATIO ),
+                             groupOverrides )
                 .SetIsCopyable();
         propMgr.AddProperty( new PROPERTY_ENUM<FOOTPRINT, ZONE_CONNECTION>( _HKI( "Zone Connection Style" ),
-                    &FOOTPRINT::SetLocalZoneConnection, &FOOTPRINT::GetLocalZoneConnection ),
-                    groupOverrides )
+                                                                            &FOOTPRINT::SetLocalZoneConnection,
+                                                                            &FOOTPRINT::GetLocalZoneConnection ),
+                             groupOverrides )
                 .SetIsCopyable();
     }
 } _FOOTPRINT_DESC;

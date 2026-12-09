@@ -26,7 +26,7 @@
 #include <confirm.h>
 #include <dialogs/dialog_text_entry.h>
 #include <geometry/geometry_utils.h>
-#include <math/util.h>      // for KiROUND
+#include <math/util.h> // for KiROUND
 #include <microwave/microwave_tool.h>
 #include <tool/tool_manager.h>
 #include <tools/pcb_actions.h>
@@ -55,9 +55,9 @@ static void gen_arc( std::vector<VECTOR2I>& aBuffer, const VECTOR2I& aStartPoint
     // Creates nb_seg point to approximate arc by segments:
     for( int ii = 1; ii <= seg_count; ii++ )
     {
-        double  rot_angle = increment_angle * ii;
-        double  fcos = cos( rot_angle );
-        double  fsin = sin( rot_angle );
+        double   rot_angle = increment_angle * ii;
+        double   fcos = cos( rot_angle );
+        double   fsin = sin( rot_angle );
         VECTOR2I currpt;
 
         // Rotate current point:
@@ -88,9 +88,8 @@ enum class INDUCTOR_S_SHAPE_RESULT
  * @param  aLength = full length of the path
  * @param  aWidth = segment width
  */
-static INDUCTOR_S_SHAPE_RESULT BuildCornersList_S_Shape( std::vector<VECTOR2I>& aBuffer,
-                                                         const VECTOR2I& aStartPoint, const VECTOR2I& aEndPoint,
-                                                         int aLength, int aWidth )
+static INDUCTOR_S_SHAPE_RESULT BuildCornersList_S_Shape( std::vector<VECTOR2I>& aBuffer, const VECTOR2I& aStartPoint,
+                                                         const VECTOR2I& aEndPoint, int aLength, int aWidth )
 {
     /*
      * We must determine:
@@ -124,21 +123,21 @@ static INDUCTOR_S_SHAPE_RESULT BuildCornersList_S_Shape( std::vector<VECTOR2I>& 
      */
     wxPoint size;
 
-    // This scale factor adjusts the arc length to handle
-    // the arc to segment approximation.
-    // because we use SEGM_COUNT_PER_360DEG segment to approximate a circle,
-    // the trace len must be corrected when calculated using arcs
-    // this factor adjust calculations and must be changed if SEGM_COUNT_PER_360DEG is modified
-    // because trace using segment is shorter the corresponding arc
-    // ADJUST_SIZE is the ratio between tline len and the arc len for an arc
-    // of 360/ADJUST_SIZE angle
-    #define ADJUST_SIZE 0.988
+// This scale factor adjusts the arc length to handle
+// the arc to segment approximation.
+// because we use SEGM_COUNT_PER_360DEG segment to approximate a circle,
+// the trace len must be corrected when calculated using arcs
+// this factor adjust calculations and must be changed if SEGM_COUNT_PER_360DEG is modified
+// because trace using segment is shorter the corresponding arc
+// ADJUST_SIZE is the ratio between tline len and the arc len for an arc
+// of 360/ADJUST_SIZE angle
+#define ADJUST_SIZE 0.988
 
-    auto      pt  = aEndPoint - aStartPoint;
+    auto      pt = aEndPoint - aStartPoint;
     EDA_ANGLE angle( pt );
     int       min_len = pt.EuclideanNorm();
-    int       segm_len = 0;       // length of segments
-    int       full_len;           // full len of shape (sum of length of all segments + arcs)
+    int       segm_len = 0; // length of segments
+    int       full_len;     // full len of shape (sum of length of all segments + arcs)
 
     angle = -angle;
 
@@ -157,18 +156,18 @@ static INDUCTOR_S_SHAPE_RESULT BuildCornersList_S_Shape( std::vector<VECTOR2I>& 
     // Choose a reasonable starting value for the radius of the arcs.
     int radius = std::min( aWidth * 5, size.x / 4 );
 
-    int segm_count;     // number of full len segments
-                        // the half size segments (first and last segment) are not counted here
-    int stubs_len = 0;  // length of first or last segment (half size of others segments)
+    int segm_count;    // number of full len segments
+                       // the half size segments (first and last segment) are not counted here
+    int stubs_len = 0; // length of first or last segment (half size of others segments)
 
-    for( segm_count = 0; ; segm_count++ )
+    for( segm_count = 0;; segm_count++ )
     {
-        stubs_len = ( size.y - ( radius * 2 * (segm_count + 2 ) ) ) / 2;
+        stubs_len = ( size.y - ( radius * 2 * ( segm_count + 2 ) ) ) / 2;
 
         if( stubs_len < size.y / 10 ) // Reduce radius.
         {
             stubs_len = size.y / 10;
-            radius    = ( size.y - (2 * stubs_len) ) / ( 2 * (segm_count + 2) );
+            radius = ( size.y - ( 2 * stubs_len ) ) / ( 2 * ( segm_count + 2 ) );
 
             if( radius < aWidth ) // Radius too small.
             {
@@ -177,12 +176,12 @@ static INDUCTOR_S_SHAPE_RESULT BuildCornersList_S_Shape( std::vector<VECTOR2I>& 
             }
         }
 
-        segm_len  = size.x - ( radius * 2 );
-        full_len  = 2 * stubs_len;               // Length of coil connections.
-        full_len += segm_len * segm_count;       // Length of full length segments.
-        full_len += KiROUND( ( segm_count + 2 ) * M_PI * ADJUST_SIZE * radius );    // Ard arcs len
-        full_len += segm_len - (2 * radius);     // Length of first and last segments
-                                                 // (half size segments len = segm_len/2 - radius).
+        segm_len = size.x - ( radius * 2 );
+        full_len = 2 * stubs_len;                                                // Length of coil connections.
+        full_len += segm_len * segm_count;                                       // Length of full length segments.
+        full_len += KiROUND( ( segm_count + 2 ) * M_PI * ADJUST_SIZE * radius ); // Ard arcs len
+        full_len += segm_len - ( 2 * radius );                                   // Length of first and last segments
+        // (half size segments len = segm_len/2 - radius).
 
         if( full_len >= aLength )
             break;
@@ -192,7 +191,7 @@ static INDUCTOR_S_SHAPE_RESULT BuildCornersList_S_Shape( std::vector<VECTOR2I>& 
     int delta_size = full_len - aLength;
 
     // reduce len of the segm_count segments + 2 half size segments (= 1 full size segment)
-    segm_len -= delta_size / (segm_count + 1);
+    segm_len -= delta_size / ( segm_count + 1 );
 
     // at this point, it could still be that the requested length is too
     // short (because 4 quarter-circles are too long)
@@ -240,7 +239,7 @@ static INDUCTOR_S_SHAPE_RESULT BuildCornersList_S_Shape( std::vector<VECTOR2I>& 
     // Create shape.
     int ii;
     int sign = 1;
-    segm_count += 1;    // increase segm_count to create the last half_size segment
+    segm_count += 1; // increase segm_count to create the last half_size segment
 
     for( ii = 0; ii < segm_count; ii++ )
     {
@@ -249,10 +248,10 @@ static INDUCTOR_S_SHAPE_RESULT BuildCornersList_S_Shape( std::vector<VECTOR2I>& 
         else
             sign = 1;
 
-        centre    = pt;
+        centre = pt;
         centre.y += radius;
         gen_arc( aBuffer, pt, centre, ANGLE_180 * sign );
-        pt    = aBuffer.back();
+        pt = aBuffer.back();
         pt.x += segm_len * sign;
         aBuffer.push_back( pt );
     }
@@ -264,8 +263,8 @@ static INDUCTOR_S_SHAPE_RESULT BuildCornersList_S_Shape( std::vector<VECTOR2I>& 
     aBuffer.back().x = aStartPoint.x + radius * sign;
 
     // create last arc
-    pt        = aBuffer.back();
-    centre    = pt;
+    pt = aBuffer.back();
+    centre = pt;
     centre.y += radius;
     gen_arc( aBuffer, pt, centre, ANGLE_90 * sign );
 
@@ -298,9 +297,9 @@ void MICROWAVE_TOOL::createInductorBetween( const VECTOR2I& aStart, const VECTOR
     auto inductorFP = std::unique_ptr<FOOTPRINT>( createMicrowaveInductor( pattern, errorMessage ) );
 
     // on any error, report if we can
-    if ( !inductorFP || !errorMessage.IsEmpty() )
+    if( !inductorFP || !errorMessage.IsEmpty() )
     {
-        if ( !errorMessage.IsEmpty() )
+        if( !errorMessage.IsEmpty() )
             editFrame.ShowInfoBarError( errorMessage );
     }
     else
@@ -310,13 +309,13 @@ void MICROWAVE_TOOL::createInductorBetween( const VECTOR2I& aStart, const VECTOR
 
         BOARD_COMMIT commit( this );
         commit.Add( inductorFP.release() );
-        commit.Push( _("Add Microwave Inductor" ) );
+        commit.Push( _( "Add Microwave Inductor" ) );
     }
 }
 
 
 FOOTPRINT* MICROWAVE_TOOL::createMicrowaveInductor( MICROWAVE_INDUCTOR_PATTERN& aInductorPattern,
-                                                    wxString& aErrorMessage )
+                                                    wxString&                   aErrorMessage )
 {
     /* Build a microwave inductor footprint.
      * - Length Mself.lng
@@ -377,24 +376,16 @@ FOOTPRINT* MICROWAVE_TOOL::createMicrowaveInductor( MICROWAVE_INDUCTOR_PATTERN& 
 
     // Calculate the elements.
     std::vector<VECTOR2I>         buffer;
-    const INDUCTOR_S_SHAPE_RESULT res = BuildCornersList_S_Shape( buffer, aInductorPattern.m_Start,
-                                                                  aInductorPattern.m_End,
-                                                                  aInductorPattern.m_Length,
-                                                                  aInductorPattern.m_Width );
+    const INDUCTOR_S_SHAPE_RESULT res =
+            BuildCornersList_S_Shape( buffer, aInductorPattern.m_Start, aInductorPattern.m_End,
+                                      aInductorPattern.m_Length, aInductorPattern.m_Width );
 
     switch( res )
     {
-    case INDUCTOR_S_SHAPE_RESULT::TOO_LONG:
-        aErrorMessage = _( "Requested length too large" );
-        return nullptr;
-    case INDUCTOR_S_SHAPE_RESULT::TOO_SHORT:
-        aErrorMessage = _( "Requested length too small" );
-        return nullptr;
-    case INDUCTOR_S_SHAPE_RESULT::NO_REPR:
-        aErrorMessage = _( "Requested length can't be represented" );
-        return nullptr;
-    case INDUCTOR_S_SHAPE_RESULT::OK:
-        break;
+    case INDUCTOR_S_SHAPE_RESULT::TOO_LONG: aErrorMessage = _( "Requested length too large" ); return nullptr;
+    case INDUCTOR_S_SHAPE_RESULT::TOO_SHORT: aErrorMessage = _( "Requested length too small" ); return nullptr;
+    case INDUCTOR_S_SHAPE_RESULT::NO_REPR: aErrorMessage = _( "Requested length can't be represented" ); return nullptr;
+    case INDUCTOR_S_SHAPE_RESULT::OK: break;
     }
 
     // Generate footprint. the value is also used as footprint name.
@@ -404,7 +395,7 @@ FOOTPRINT* MICROWAVE_TOOL::createMicrowaveInductor( MICROWAVE_INDUCTOR_PATTERN& 
 
     // TODO: why is this QuasiModal?
     if( ( cmpdlg.ShowQuasiModal() != wxID_OK ) || msg.IsEmpty() )
-        return nullptr;    //  Aborted by user
+        return nullptr; //  Aborted by user
 
     FOOTPRINT* footprint = editFrame->CreateNewFootprint( msg, wxEmptyString );
 

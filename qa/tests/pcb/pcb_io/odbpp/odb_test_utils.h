@@ -41,7 +41,8 @@ class REPORTER;
 class SCOPED_C_CTYPE
 {
 public:
-    SCOPED_C_CTYPE() : m_previous( std::setlocale( LC_CTYPE, nullptr ) )
+    SCOPED_C_CTYPE() :
+            m_previous( std::setlocale( LC_CTYPE, nullptr ) )
     {
 #ifndef _WIN32
         m_ok = std::setlocale( LC_CTYPE, "C" ) != nullptr;

@@ -24,9 +24,8 @@ class SHAPE_POLY_SET;
 class wxString;
 class wxPoint;
 
-typedef
-const std::function<void( const wxString& msg, BOARD_ITEM* itemA, BOARD_ITEM* itemB,
-                          const VECTOR2I& pt )> OUTLINE_ERROR_HANDLER;
+typedef const std::function<void( const wxString& msg, BOARD_ITEM* itemA, BOARD_ITEM* itemB, const VECTOR2I& pt )>
+        OUTLINE_ERROR_HANDLER;
 
 /**
  * Test a board graphic items on edge cut layer for validity.
@@ -36,8 +35,7 @@ const std::function<void( const wxString& msg, BOARD_ITEM* itemA, BOARD_ITEM* it
  *        to be valid.
  * @param aErrorHandler is an optional error handler.
  */
-bool TestBoardOutlinesGraphicItems( BOARD* aBoard, int aMinDist,
-                                    OUTLINE_ERROR_HANDLER* aErrorHandler );
+bool TestBoardOutlinesGraphicItems( BOARD* aBoard, int aMinDist, OUTLINE_ERROR_HANDLER* aErrorHandler );
 
 /**
  * Build a polygon set with holes from a #PCB_SHAPE list.
@@ -56,9 +54,8 @@ bool TestBoardOutlinesGraphicItems( BOARD* aBoard, int aMinDist,
  *                                This is mainly for export to STEP files.
  * @return true if success, false if a contour is not valid (self intersecting).
  */
-bool ConvertOutlineToPolygon( std::vector<PCB_SHAPE*>& aShapeList, SHAPE_POLY_SET& aPolygons,
-                              int aErrorMax, int aChainingEpsilon, bool aAllowDisjoint,
-                              OUTLINE_ERROR_HANDLER* aErrorHandler,
+bool ConvertOutlineToPolygon( std::vector<PCB_SHAPE*>& aShapeList, SHAPE_POLY_SET& aPolygons, int aErrorMax,
+                              int aChainingEpsilon, bool aAllowDisjoint, OUTLINE_ERROR_HANDLER* aErrorHandler,
                               bool aAllowUseArcsInPolygons = false );
 
 
@@ -81,9 +78,8 @@ bool ConvertOutlineToPolygon( std::vector<PCB_SHAPE*>& aShapeList, SHAPE_POLY_SE
  *                                This is mainly for export to STEP files.
  * @return true if success, false if a contour is not valid.
  */
-extern bool BuildBoardPolygonOutlines( BOARD* aBoard, SHAPE_POLY_SET& aOutlines,
-                                       int aErrorMax, int aChainingEpsilon, bool aInferOutlineIfNecessary,
-                                       OUTLINE_ERROR_HANDLER* aErrorHandler = nullptr,
+extern bool BuildBoardPolygonOutlines( BOARD* aBoard, SHAPE_POLY_SET& aOutlines, int aErrorMax, int aChainingEpsilon,
+                                       bool aInferOutlineIfNecessary, OUTLINE_ERROR_HANDLER* aErrorHandler = nullptr,
                                        bool aAllowUseArcsInPolygons = false );
 
 
@@ -97,6 +93,5 @@ extern bool BuildBoardPolygonOutlines( BOARD* aBoard, SHAPE_POLY_SET& aOutlines,
  * * If copper is located outside a closed outline, then that outline will be treated as a hole,
  *   and the outer edge will be formed using the bounding box.
  */
-bool BuildFootprintPolygonOutlines( BOARD* aBoard, SHAPE_POLY_SET& aOutlines,
-                                    int aErrorMax, int aChainingEpsilon,
+bool BuildFootprintPolygonOutlines( BOARD* aBoard, SHAPE_POLY_SET& aOutlines, int aErrorMax, int aChainingEpsilon,
                                     OUTLINE_ERROR_HANDLER* aErrorHandler = nullptr );

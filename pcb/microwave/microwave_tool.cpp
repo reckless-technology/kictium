@@ -41,7 +41,8 @@ MICROWAVE_TOOL::MICROWAVE_TOOL() :
 
 
 MICROWAVE_TOOL::~MICROWAVE_TOOL()
-{}
+{
+}
 
 
 void MICROWAVE_TOOL::Reset( RESET_REASON aReason [[maybe_unused]] )
@@ -55,12 +56,9 @@ int MICROWAVE_TOOL::addMicrowaveFootprint( const TOOL_EVENT& aEvent )
     {
         MICROWAVE_PLACER( MICROWAVE_TOOL* aTool, MICROWAVE_FOOTPRINT_SHAPE aType ) :
                 m_tool( aTool ),
-                m_itemType( aType )
-        { };
+                m_itemType( aType ) {};
 
-        virtual ~MICROWAVE_PLACER()
-        {
-        }
+        virtual ~MICROWAVE_PLACER() {}
 
         std::unique_ptr<BOARD_ITEM> CreateItem() override
         {
@@ -74,8 +72,7 @@ int MICROWAVE_TOOL::addMicrowaveFootprint( const TOOL_EVENT& aEvent )
             case MICROWAVE_FOOTPRINT_SHAPE::FUNCTION_SHAPE:
                 return std::unique_ptr<FOOTPRINT>( m_tool->createPolygonShape() );
 
-            default:
-                return std::unique_ptr<FOOTPRINT>();
+            default: return std::unique_ptr<FOOTPRINT>();
             };
         }
 
@@ -86,8 +83,7 @@ int MICROWAVE_TOOL::addMicrowaveFootprint( const TOOL_EVENT& aEvent )
 
     MICROWAVE_PLACER placer( this, aEvent.Parameter<MICROWAVE_FOOTPRINT_SHAPE>() );
 
-    doInteractiveItemPlacement( aEvent, &placer, _( "Place microwave feature" ),
-                                IPO_REPEAT | IPO_ROTATE | IPO_FLIP );
+    doInteractiveItemPlacement( aEvent, &placer, _( "Place microwave feature" ), IPO_REPEAT | IPO_ROTATE | IPO_FLIP );
 
     return 0;
 }
@@ -99,7 +95,7 @@ static const double  inductorAreaStrokeWidth = 1.0;
 
 /// Aspect of the preview rectangle - this is hardcoded in the
 /// microwave backend for now
-static const double  inductorAreaAspect = 0.5;
+static const double inductorAreaAspect = 0.5;
 
 
 int MICROWAVE_TOOL::drawMicrowaveInductor( const TOOL_EVENT& aEvent )
@@ -110,14 +106,13 @@ int MICROWAVE_TOOL::drawMicrowaveInductor( const TOOL_EVENT& aEvent )
     KIGFX::VIEW_CONTROLS& controls = *getViewControls();
     PCB_EDIT_FRAME&       frame = *getEditFrame<PCB_EDIT_FRAME>();
 
-    TOOL_EVENT         originalEvent = aEvent;          // This can change out from under us when the event loop runs
+    TOOL_EVENT         originalEvent = aEvent; // This can change out from under us when the event loop runs
     SCOPED_TOOL_PUSHER raii( &frame, originalEvent );
 
-    auto setCursor =
-            [&]()
-            {
-                frame.GetCanvas()->SetCurrentCursor( KICURSOR::PENCIL );
-            };
+    auto setCursor = [&]()
+    {
+        frame.GetCanvas()->SetCurrentCursor( KICURSOR::PENCIL );
+    };
 
     Activate();
     // Must be done after Activate() so that it gets set into the correct context
@@ -141,15 +136,14 @@ int MICROWAVE_TOOL::drawMicrowaveInductor( const TOOL_EVENT& aEvent )
         setCursor();
         VECTOR2I cursorPos = controls.GetCursorPosition();
 
-        auto cleanup =
-                [&] ()
-                {
-                    originSet = false;
-                    controls.CaptureCursor( false );
-                    controls.SetAutoPan( false );
-                    view.SetVisible( &previewRect, false );
-                    view.Update( &previewRect, KIGFX::GEOMETRY );
-                };
+        auto cleanup = [&]()
+        {
+            originSet = false;
+            controls.CaptureCursor( false );
+            controls.SetAutoPan( false );
+            view.SetVisible( &previewRect, false );
+            view.Update( &previewRect, KIGFX::GEOMETRY );
+        };
 
         if( evt->IsCancelInteractive() )
         {
@@ -157,7 +151,7 @@ int MICROWAVE_TOOL::drawMicrowaveInductor( const TOOL_EVENT& aEvent )
                 cleanup();
             else
                 break;
-    }
+        }
         else if( evt->IsActivate() )
         {
             if( originSet )
@@ -172,9 +166,8 @@ int MICROWAVE_TOOL::drawMicrowaveInductor( const TOOL_EVENT& aEvent )
             break;
         }
         // A click or drag starts
-        else if( !originSet && (   evt->IsClick( BUT_LEFT )
-                                || evt->IsAction( &ACTIONS::cursorClick )
-                                || evt->IsDrag( BUT_LEFT ) ) )
+        else if( !originSet
+                 && ( evt->IsClick( BUT_LEFT ) || evt->IsAction( &ACTIONS::cursorClick ) || evt->IsDrag( BUT_LEFT ) ) )
         {
             tpGeomMgr.SetOrigin( cursorPos );
             tpGeomMgr.SetEnd( cursorPos );
@@ -185,9 +178,9 @@ int MICROWAVE_TOOL::drawMicrowaveInductor( const TOOL_EVENT& aEvent )
         }
         // another click after origin set is the end
         // left up is also the end, as you'll only get that after a drag
-        else if( originSet && (   evt->IsClick( BUT_LEFT )
-                               || evt->IsAction( &ACTIONS::cursorClick )
-                               || evt->IsMouseUp( BUT_LEFT ) ) )
+        else if( originSet
+                 && ( evt->IsClick( BUT_LEFT ) || evt->IsAction( &ACTIONS::cursorClick )
+                      || evt->IsMouseUp( BUT_LEFT ) ) )
         {
             // second click, we're done:
             // delegate to the point-to-point inductor creator function
@@ -202,9 +195,8 @@ int MICROWAVE_TOOL::drawMicrowaveInductor( const TOOL_EVENT& aEvent )
             view.Update( &previewRect, KIGFX::GEOMETRY );
         }
         // any move or drag once the origin was set updates the end point
-        else if( originSet && (   evt->IsMotion()
-                               || evt->IsAction( &ACTIONS::refreshPreview )
-                               || evt->IsDrag( BUT_LEFT ) ) )
+        else if( originSet
+                 && ( evt->IsMotion() || evt->IsAction( &ACTIONS::refreshPreview ) || evt->IsDrag( BUT_LEFT ) ) )
         {
             tpGeomMgr.SetAngleSnap( GetAngleSnapMode() );
             tpGeomMgr.SetEnd( cursorPos );
@@ -231,14 +223,12 @@ int MICROWAVE_TOOL::drawMicrowaveInductor( const TOOL_EVENT& aEvent )
 }
 
 
-
 void MICROWAVE_TOOL::setTransitions()
 {
     Go( &MICROWAVE_TOOL::addMicrowaveFootprint, PCB_ACTIONS::microwaveCreateGap.MakeEvent() );
     Go( &MICROWAVE_TOOL::addMicrowaveFootprint, PCB_ACTIONS::microwaveCreateStub.MakeEvent() );
     Go( &MICROWAVE_TOOL::addMicrowaveFootprint, PCB_ACTIONS::microwaveCreateStubArc.MakeEvent() );
-    Go( &MICROWAVE_TOOL::addMicrowaveFootprint,
-        PCB_ACTIONS::microwaveCreateFunctionShape.MakeEvent() );
+    Go( &MICROWAVE_TOOL::addMicrowaveFootprint, PCB_ACTIONS::microwaveCreateFunctionShape.MakeEvent() );
 
     Go( &MICROWAVE_TOOL::drawMicrowaveInductor, PCB_ACTIONS::microwaveCreateLine.MakeEvent() );
 }

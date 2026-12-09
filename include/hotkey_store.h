@@ -36,7 +36,8 @@ struct HOTKEY
     HOTKEY() :
             m_EditKeycode( 0 ),
             m_EditKeycodeAlt( 0 )
-    { }
+    {
+    }
 
     HOTKEY( TOOL_ACTION* aAction ) :
             m_EditKeycode( aAction->GetHotKey() ),
@@ -49,7 +50,7 @@ struct HOTKEY
 
 struct HOTKEY_SECTION
 {
-    wxString            m_SectionName;   // The displayed, translated, name of the section
+    wxString            m_SectionName; // The displayed, translated, name of the section
     std::vector<HOTKEY> m_HotKeys;
 };
 
@@ -61,7 +62,6 @@ struct HOTKEY_SECTION
 class HOTKEY_STORE
 {
 public:
-
     /**
      * Construct a HOTKEY_STORE from a list of hotkey sections
      */

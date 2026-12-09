@@ -48,20 +48,20 @@ protected:
     void AppendSearchTerms( size_t aPage, std::vector<wxString>& aTerms ) const override;
 
 protected:
-    SCH_EDIT_FRAME*           m_frame;
+    SCH_EDIT_FRAME* m_frame;
 
     std::shared_ptr<ERC_ITEM> m_pinToPinError;
 
-    size_t                    m_formattingPage;
-    size_t                    m_annotationPage;
-    size_t                    m_fieldNameTemplatesPage;
-    size_t                    m_bomPresetsPage;
-    size_t                    m_pinMapPage;
-    size_t                    m_busesPage;
-    size_t                    m_netChainsPage;
-    size_t                    m_textVarsPage;
-    size_t                    m_symbolParityPage;
-    size_t                    m_severitiesPage;
-    size_t                    m_netclassesPage;
-    size_t                    m_embeddedFilesPage;
+    size_t m_formattingPage;
+    size_t m_annotationPage;
+    size_t m_fieldNameTemplatesPage;
+    size_t m_bomPresetsPage;
+    size_t m_pinMapPage;
+    size_t m_busesPage;
+    size_t m_netChainsPage;
+    size_t m_textVarsPage;
+    size_t m_symbolParityPage;
+    size_t m_severitiesPage;
+    size_t m_netclassesPage;
+    size_t m_embeddedFilesPage;
 };

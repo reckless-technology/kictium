@@ -65,8 +65,8 @@ enum
 };
 
 
-static wxString   g_referenceFilter;
-static wxString   g_footprintFilter;
+static wxString g_referenceFilter;
+static wxString g_footprintFilter;
 
 
 class DIALOG_GLOBAL_EDIT_TEXT_AND_GRAPHICS : public DIALOG_GLOBAL_EDIT_TEXT_AND_GRAPHICS_BASE
@@ -82,10 +82,7 @@ protected:
     void onAutoTextThickness( wxCommandEvent& aEvent ) override;
     void onTextSize( wxCommandEvent& aEvent ) override;
 
-    void OnLayerFilterSelect( wxCommandEvent& event [[maybe_unused]] ) override
-    {
-        m_layerFilterOpt->SetValue( true );
-    }
+    void OnLayerFilterSelect( wxCommandEvent& event [[maybe_unused]] ) override { m_layerFilterOpt->SetValue( true ); }
     void OnReferenceFilterText( wxCommandEvent& event [[maybe_unused]] ) override
     {
         m_referenceFilterOpt->SetValue( true );
@@ -107,10 +104,10 @@ private:
     PCB_SELECTION          m_selection;
     bool                   m_isBoardEditor;
 
-    UNIT_BINDER            m_lineWidth;
-    UNIT_BINDER            m_textWidth;
-    UNIT_BINDER            m_textHeight;
-    UNIT_BINDER            m_thickness;
+    UNIT_BINDER m_lineWidth;
+    UNIT_BINDER m_textWidth;
+    UNIT_BINDER m_textHeight;
+    UNIT_BINDER m_thickness;
 };
 
 
@@ -161,8 +158,7 @@ DIALOG_GLOBAL_EDIT_TEXT_AND_GRAPHICS::DIALOG_GLOBAL_EDIT_TEXT_AND_GRAPHICS( PCB_
     m_grid->SetDefaultCellFont( KIUI::GetInfoFont( this ) );
     m_grid->SetDefaultRowSize( m_grid->GetDefaultRowSize() - FromDIP( 2 ) );
 
-    SetupStandardButtons( { { wxID_OK, _( "Apply and Close" ) },
-                            { wxID_CANCEL, _( "Close" ) } } );
+    SetupStandardButtons( { { wxID_OK, _( "Apply and Close" ) }, { wxID_CANCEL, _( "Close" ) } } );
 
     finishDialogSettings();
 }
@@ -181,7 +177,7 @@ DIALOG_GLOBAL_EDIT_TEXT_AND_GRAPHICS::~DIALOG_GLOBAL_EDIT_TEXT_AND_GRAPHICS()
 bool DIALOG_GLOBAL_EDIT_TEXT_AND_GRAPHICS::TransferDataToWindow()
 {
     PCB_SELECTION_TOOL* selTool = m_parent->GetToolManager()->GetTool<PCB_SELECTION_TOOL>();
-    m_selection                 = selTool->GetSelection();
+    m_selection = selTool->GetSelection();
 
     if( m_isBoardEditor )
     {
@@ -208,70 +204,70 @@ bool DIALOG_GLOBAL_EDIT_TEXT_AND_GRAPHICS::TransferDataToWindow()
     wxCommandEvent dummy;
     onActionButtonChange( dummy );
 
-#define SET_INT_VALUE( aRow, aCol, aValue ) \
-        m_grid->SetCellValue( aRow, aCol, m_parent->StringFromValue( aValue, true ) )
+#define SET_INT_VALUE( aRow, aCol, aValue )                                                                            \
+    m_grid->SetCellValue( aRow, aCol, m_parent->StringFromValue( aValue, true ) )
 
-#define SET_BOOL_VALUE( aRow, aCol, aValue ) \
-        attr = new wxGridCellAttr; \
-        attr->SetRenderer( new wxGridCellBoolRenderer() ); \
-        attr->SetAlignment( wxALIGN_CENTER, wxALIGN_CENTER ); \
-        attr->SetReadOnly(); \
-        m_grid->SetAttr( aRow, aCol, attr ); \
-        m_grid->SetCellValue( aRow, aCol, ( aValue ) ? wxT( "1" ) : wxT( "" ) )
+#define SET_BOOL_VALUE( aRow, aCol, aValue )                                                                           \
+    attr = new wxGridCellAttr;                                                                                         \
+    attr->SetRenderer( new wxGridCellBoolRenderer() );                                                                 \
+    attr->SetAlignment( wxALIGN_CENTER, wxALIGN_CENTER );                                                              \
+    attr->SetReadOnly();                                                                                               \
+    m_grid->SetAttr( aRow, aCol, attr );                                                                               \
+    m_grid->SetCellValue( aRow, aCol, ( aValue ) ? wxT( "1" ) : wxT( "" ) )
 
     const BOARD_DESIGN_SETTINGS& bds = m_parent->GetBoard()->GetDesignSettings();
-    wxGridCellAttr* attr;
+    wxGridCellAttr*              attr;
 
-    m_grid->SetCellValue( ROW_SILK,      COL_CLASS_NAME, _( "Silk Layers" ) );
-    m_grid->SetCellValue( ROW_COPPER,    COL_CLASS_NAME, _( "Copper Layers" ) );
-    m_grid->SetCellValue( ROW_EDGES,     COL_CLASS_NAME, _( "Edge Cuts" ) );
+    m_grid->SetCellValue( ROW_SILK, COL_CLASS_NAME, _( "Silk Layers" ) );
+    m_grid->SetCellValue( ROW_COPPER, COL_CLASS_NAME, _( "Copper Layers" ) );
+    m_grid->SetCellValue( ROW_EDGES, COL_CLASS_NAME, _( "Edge Cuts" ) );
     m_grid->SetCellValue( ROW_COURTYARD, COL_CLASS_NAME, _( "Courtyards" ) );
-    m_grid->SetCellValue( ROW_FAB,       COL_CLASS_NAME, _( "Fab Layers" ) );
-    m_grid->SetCellValue( ROW_OTHERS,    COL_CLASS_NAME, _( "Other Layers" ) );
+    m_grid->SetCellValue( ROW_FAB, COL_CLASS_NAME, _( "Fab Layers" ) );
+    m_grid->SetCellValue( ROW_OTHERS, COL_CLASS_NAME, _( "Other Layers" ) );
 
     m_grid->SetCellValue( ROW_HEADER, COL_LINE_THICKNESS, _( "Line Thickness" ) );
-    SET_INT_VALUE( ROW_SILK,      COL_LINE_THICKNESS, bds.m_LineThickness[ LAYER_CLASS_SILK ] );
-    SET_INT_VALUE( ROW_COPPER,    COL_LINE_THICKNESS, bds.m_LineThickness[ LAYER_CLASS_COPPER ] );
-    SET_INT_VALUE( ROW_EDGES,     COL_LINE_THICKNESS, bds.m_LineThickness[ LAYER_CLASS_EDGES ] );
-    SET_INT_VALUE( ROW_COURTYARD, COL_LINE_THICKNESS, bds.m_LineThickness[ LAYER_CLASS_COURTYARD ] );
-    SET_INT_VALUE( ROW_FAB,       COL_LINE_THICKNESS, bds.m_LineThickness[ LAYER_CLASS_FAB ] );
-    SET_INT_VALUE( ROW_OTHERS,    COL_LINE_THICKNESS, bds.m_LineThickness[ LAYER_CLASS_OTHERS ] );
+    SET_INT_VALUE( ROW_SILK, COL_LINE_THICKNESS, bds.m_LineThickness[LAYER_CLASS_SILK] );
+    SET_INT_VALUE( ROW_COPPER, COL_LINE_THICKNESS, bds.m_LineThickness[LAYER_CLASS_COPPER] );
+    SET_INT_VALUE( ROW_EDGES, COL_LINE_THICKNESS, bds.m_LineThickness[LAYER_CLASS_EDGES] );
+    SET_INT_VALUE( ROW_COURTYARD, COL_LINE_THICKNESS, bds.m_LineThickness[LAYER_CLASS_COURTYARD] );
+    SET_INT_VALUE( ROW_FAB, COL_LINE_THICKNESS, bds.m_LineThickness[LAYER_CLASS_FAB] );
+    SET_INT_VALUE( ROW_OTHERS, COL_LINE_THICKNESS, bds.m_LineThickness[LAYER_CLASS_OTHERS] );
 
     m_grid->SetCellValue( ROW_HEADER, COL_TEXT_WIDTH, _( "Text Width" ) );
-    SET_INT_VALUE( ROW_SILK,   COL_TEXT_WIDTH, bds.m_TextSize[ LAYER_CLASS_SILK ].x );
-    SET_INT_VALUE( ROW_COPPER, COL_TEXT_WIDTH, bds.m_TextSize[ LAYER_CLASS_COPPER ].x );
-    SET_INT_VALUE( ROW_FAB,    COL_TEXT_WIDTH, bds.m_TextSize[ LAYER_CLASS_FAB ].x );
-    SET_INT_VALUE( ROW_OTHERS, COL_TEXT_WIDTH, bds.m_TextSize[ LAYER_CLASS_OTHERS ].x );
+    SET_INT_VALUE( ROW_SILK, COL_TEXT_WIDTH, bds.m_TextSize[LAYER_CLASS_SILK].x );
+    SET_INT_VALUE( ROW_COPPER, COL_TEXT_WIDTH, bds.m_TextSize[LAYER_CLASS_COPPER].x );
+    SET_INT_VALUE( ROW_FAB, COL_TEXT_WIDTH, bds.m_TextSize[LAYER_CLASS_FAB].x );
+    SET_INT_VALUE( ROW_OTHERS, COL_TEXT_WIDTH, bds.m_TextSize[LAYER_CLASS_OTHERS].x );
 
     m_grid->SetCellValue( ROW_HEADER, COL_TEXT_HEIGHT, _( "Text Height" ) );
-    SET_INT_VALUE( ROW_SILK,   COL_TEXT_HEIGHT, bds.m_TextSize[ LAYER_CLASS_SILK ].y );
-    SET_INT_VALUE( ROW_COPPER, COL_TEXT_HEIGHT, bds.m_TextSize[ LAYER_CLASS_COPPER ].y );
-    SET_INT_VALUE( ROW_FAB,    COL_TEXT_HEIGHT, bds.m_TextSize[ LAYER_CLASS_FAB ].y );
-    SET_INT_VALUE( ROW_OTHERS, COL_TEXT_HEIGHT, bds.m_TextSize[ LAYER_CLASS_OTHERS ].y );
+    SET_INT_VALUE( ROW_SILK, COL_TEXT_HEIGHT, bds.m_TextSize[LAYER_CLASS_SILK].y );
+    SET_INT_VALUE( ROW_COPPER, COL_TEXT_HEIGHT, bds.m_TextSize[LAYER_CLASS_COPPER].y );
+    SET_INT_VALUE( ROW_FAB, COL_TEXT_HEIGHT, bds.m_TextSize[LAYER_CLASS_FAB].y );
+    SET_INT_VALUE( ROW_OTHERS, COL_TEXT_HEIGHT, bds.m_TextSize[LAYER_CLASS_OTHERS].y );
 
     m_grid->SetCellValue( ROW_HEADER, COL_TEXT_THICKNESS, _( "Text Thickness" ) );
-    SET_INT_VALUE( ROW_SILK,   COL_TEXT_THICKNESS, bds.m_TextThickness[ LAYER_CLASS_SILK ] );
-    SET_INT_VALUE( ROW_COPPER, COL_TEXT_THICKNESS, bds.m_TextThickness[ LAYER_CLASS_COPPER ] );
-    SET_INT_VALUE( ROW_FAB,    COL_TEXT_THICKNESS, bds.m_TextThickness[ LAYER_CLASS_FAB ] );
-    SET_INT_VALUE( ROW_OTHERS, COL_TEXT_THICKNESS, bds.m_TextThickness[ LAYER_CLASS_OTHERS ] );
+    SET_INT_VALUE( ROW_SILK, COL_TEXT_THICKNESS, bds.m_TextThickness[LAYER_CLASS_SILK] );
+    SET_INT_VALUE( ROW_COPPER, COL_TEXT_THICKNESS, bds.m_TextThickness[LAYER_CLASS_COPPER] );
+    SET_INT_VALUE( ROW_FAB, COL_TEXT_THICKNESS, bds.m_TextThickness[LAYER_CLASS_FAB] );
+    SET_INT_VALUE( ROW_OTHERS, COL_TEXT_THICKNESS, bds.m_TextThickness[LAYER_CLASS_OTHERS] );
 
     attr = new wxGridCellAttr;
-    attr->SetAlignment( wxALIGN_CENTER, wxALIGN_CENTER ); \
-    m_grid->SetAttr( ROW_HEADER, COL_TEXT_ITALIC, attr ); \
-    m_grid->SetCellValue(  ROW_HEADER, COL_TEXT_ITALIC, _( "Italic" ) );
-    SET_BOOL_VALUE(  ROW_SILK,   COL_TEXT_ITALIC, bds.m_TextItalic[ LAYER_CLASS_SILK ] );
-    SET_BOOL_VALUE(  ROW_COPPER, COL_TEXT_ITALIC, bds.m_TextItalic[ LAYER_CLASS_COPPER ] );
-    SET_BOOL_VALUE(  ROW_FAB,    COL_TEXT_ITALIC, bds.m_TextItalic[ LAYER_CLASS_FAB ] );
-    SET_BOOL_VALUE(  ROW_OTHERS, COL_TEXT_ITALIC, bds.m_TextItalic[ LAYER_CLASS_OTHERS ] );
+    attr->SetAlignment( wxALIGN_CENTER, wxALIGN_CENTER );
+    m_grid->SetAttr( ROW_HEADER, COL_TEXT_ITALIC, attr );
+    m_grid->SetCellValue( ROW_HEADER, COL_TEXT_ITALIC, _( "Italic" ) );
+    SET_BOOL_VALUE( ROW_SILK, COL_TEXT_ITALIC, bds.m_TextItalic[LAYER_CLASS_SILK] );
+    SET_BOOL_VALUE( ROW_COPPER, COL_TEXT_ITALIC, bds.m_TextItalic[LAYER_CLASS_COPPER] );
+    SET_BOOL_VALUE( ROW_FAB, COL_TEXT_ITALIC, bds.m_TextItalic[LAYER_CLASS_FAB] );
+    SET_BOOL_VALUE( ROW_OTHERS, COL_TEXT_ITALIC, bds.m_TextItalic[LAYER_CLASS_OTHERS] );
 
     attr = new wxGridCellAttr;
-    attr->SetAlignment( wxALIGN_CENTER, wxALIGN_CENTER ); \
-    m_grid->SetAttr( ROW_HEADER, COL_TEXT_UPRIGHT, attr ); \
-    m_grid->SetCellValue(  ROW_HEADER, COL_TEXT_UPRIGHT, _( "Keep Upright" ) );
-    SET_BOOL_VALUE(  ROW_SILK,   COL_TEXT_UPRIGHT, bds.m_TextUpright[ LAYER_CLASS_SILK ] );
-    SET_BOOL_VALUE(  ROW_COPPER, COL_TEXT_UPRIGHT, bds.m_TextUpright[ LAYER_CLASS_COPPER ] );
-    SET_BOOL_VALUE(  ROW_FAB,    COL_TEXT_UPRIGHT, bds.m_TextUpright[ LAYER_CLASS_FAB ] );
-    SET_BOOL_VALUE(  ROW_OTHERS, COL_TEXT_UPRIGHT, bds.m_TextUpright[ LAYER_CLASS_OTHERS ] );
+    attr->SetAlignment( wxALIGN_CENTER, wxALIGN_CENTER );
+    m_grid->SetAttr( ROW_HEADER, COL_TEXT_UPRIGHT, attr );
+    m_grid->SetCellValue( ROW_HEADER, COL_TEXT_UPRIGHT, _( "Keep Upright" ) );
+    SET_BOOL_VALUE( ROW_SILK, COL_TEXT_UPRIGHT, bds.m_TextUpright[LAYER_CLASS_SILK] );
+    SET_BOOL_VALUE( ROW_COPPER, COL_TEXT_UPRIGHT, bds.m_TextUpright[LAYER_CLASS_COPPER] );
+    SET_BOOL_VALUE( ROW_FAB, COL_TEXT_UPRIGHT, bds.m_TextUpright[LAYER_CLASS_FAB] );
+    SET_BOOL_VALUE( ROW_OTHERS, COL_TEXT_UPRIGHT, bds.m_TextUpright[LAYER_CLASS_OTHERS] );
 
     return true;
 
@@ -396,13 +392,12 @@ void DIALOG_GLOBAL_EDIT_TEXT_AND_GRAPHICS::processItem( BOARD_COMMIT& aCommit, B
             {
                 text->SetFont( m_fontCtrl->GetFontSelection( text->IsBold(), text->IsItalic() ) );
             }
-            else if(( m_italic->Get3StateValue() != wxCHK_UNDETERMINED
-                    || m_bold->Get3StateValue() != wxCHK_UNDETERMINED ) )
+            else if( ( m_italic->Get3StateValue() != wxCHK_UNDETERMINED
+                       || m_bold->Get3StateValue() != wxCHK_UNDETERMINED ) )
             {
                 if( !text->GetFontName().IsEmpty() )
                 {
-                    text->SetFont( KIFONT::FONT::GetFont( text->GetFontName(), text->IsBold(),
-                                                          text->IsItalic(),
+                    text->SetFont( KIFONT::FONT::GetFont( text->GetFontName(), text->IsBold(), text->IsItalic(),
                                                           m_parent->GetBoard()->GetEmbeddedFiles()->GetFontFiles() ) );
                 }
             }
@@ -511,8 +506,7 @@ bool DIALOG_GLOBAL_EDIT_TEXT_AND_GRAPHICS::TransferDataFromWindow()
     int minTextSize = pcbIUScale.mmToIU( TEXT_MIN_SIZE_MM );
     int maxTextSize = pcbIUScale.mmToIU( TEXT_MAX_SIZE_MM );
 
-    if( !m_textWidth.Validate( minTextSize, maxTextSize )
-        || !m_textHeight.Validate( minTextSize, maxTextSize ) )
+    if( !m_textWidth.Validate( minTextSize, maxTextSize ) || !m_textHeight.Validate( minTextSize, maxTextSize ) )
     {
         return false;
     }
@@ -629,7 +623,7 @@ bool DIALOG_GLOBAL_EDIT_TEXT_AND_GRAPHICS::TransferDataFromWindow()
 
 int GLOBAL_EDIT_TOOL::EditTextAndGraphics( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
-    PCB_EDIT_FRAME* editFrame = getEditFrame<PCB_EDIT_FRAME>();
+    PCB_EDIT_FRAME*                      editFrame = getEditFrame<PCB_EDIT_FRAME>();
     DIALOG_GLOBAL_EDIT_TEXT_AND_GRAPHICS dlg( editFrame );
 
     dlg.ShowModal();
@@ -639,11 +633,9 @@ int GLOBAL_EDIT_TOOL::EditTextAndGraphics( const TOOL_EVENT& aEvent [[maybe_unus
 
 int FOOTPRINT_EDITOR_CONTROL::EditTextAndGraphics( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
-    FOOTPRINT_EDIT_FRAME* editFrame = getEditFrame<FOOTPRINT_EDIT_FRAME>();
+    FOOTPRINT_EDIT_FRAME*                editFrame = getEditFrame<FOOTPRINT_EDIT_FRAME>();
     DIALOG_GLOBAL_EDIT_TEXT_AND_GRAPHICS dlg( editFrame );
 
     dlg.ShowModal();
     return 0;
 }
-
-

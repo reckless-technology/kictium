@@ -54,8 +54,7 @@ void CLI::PCB_EXPORT_BASE_COMMAND::addCommonLayersArg()
 }
 
 
-void CLI::PCB_EXPORT_BASE_COMMAND::addFabExportArgs( const JOB_EXPORT_PCB_FAB& aJob,
-                                                    const std::string&        aDataSetAlias )
+void CLI::PCB_EXPORT_BASE_COMMAND::addFabExportArgs( const JOB_EXPORT_PCB_FAB& aJob, const std::string& aDataSetAlias )
 {
     m_argParser.add_argument( ARG_BOM_COL_MFG_PN )
             .default_value( std::string() )
@@ -114,8 +113,8 @@ void CLI::PCB_EXPORT_BASE_COMMAND::applyFabExportArgs( JOB_EXPORT_PCB_FAB& aJob 
     std::string units = m_argParser.get<std::string>( ARG_FAB_UNITS );
     aJob.m_units = units == "in" ? JOB_EXPORT_PCB_FAB::UNITS::INCH : JOB_EXPORT_PCB_FAB::UNITS::MM;
 
-    aJob.m_dataSet = JOB_EXPORT_PCB_FAB::DataSetFromToken(
-            From_UTF8( m_argParser.get<std::string>( ARG_DATA_SET ).c_str() ) );
+    aJob.m_dataSet =
+            JOB_EXPORT_PCB_FAB::DataSetFromToken( From_UTF8( m_argParser.get<std::string>( ARG_DATA_SET ).c_str() ) );
 
     wxString sections = From_UTF8( m_argParser.get<std::string>( ARG_SECTIONS ).c_str() );
     aJob.m_sections = sections.IsEmpty() ? std::nullopt : std::optional<wxString>( sections );

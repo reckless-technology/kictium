@@ -691,8 +691,7 @@ EDA_TEXT::GetRenderCache( const KIFONT::FONT* aFont, const wxString& forResolved
         if( !m_render_cache )
             m_render_cache = std::make_unique<EDA_TEXT_RENDER_CACHE_DATA>();
 
-        if( m_render_cache->glyphs.empty() || m_render_cache->font != aFont
-            || m_render_cache->text != forResolvedText
+        if( m_render_cache->glyphs.empty() || m_render_cache->font != aFont || m_render_cache->text != forResolvedText
             || m_render_cache->angle != resolvedAngle || m_render_cache->offset != aOffset
             || m_render_cache->mirrored != mirrored )
         {
@@ -747,8 +746,7 @@ void EDA_TEXT::AddRenderCacheGlyph( const SHAPE_POLY_SET& aPoly )
 
 int EDA_TEXT::GetInterline( const RENDER_SETTINGS* aSettings ) const
 {
-    return KiROUND( GetDrawFont( aSettings )->GetInterline( GetTextHeight(), getFontMetrics() )
-                    * GetLineSpacing() );
+    return KiROUND( GetDrawFont( aSettings )->GetInterline( GetTextHeight(), getFontMetrics() ) * GetLineSpacing() );
 }
 
 
@@ -842,9 +840,7 @@ BOX2I EDA_TEXT::GetTextBox( const RENDER_SETTINGS* aSettings, int aLine ) const
 
         break;
 
-    case GR_TEXT_H_ALIGN_CENTER:
-        bbox.SetX( bbox.GetX() - ( bbox.GetWidth() - italicOffset ) / 2 );
-        break;
+    case GR_TEXT_H_ALIGN_CENTER: bbox.SetX( bbox.GetX() - ( bbox.GetWidth() - italicOffset ) / 2 ); break;
 
     case GR_TEXT_H_ALIGN_RIGHT:
         if( !IsMirrored() )
@@ -852,29 +848,21 @@ BOX2I EDA_TEXT::GetTextBox( const RENDER_SETTINGS* aSettings, int aLine ) const
 
         break;
 
-    case GR_TEXT_H_ALIGN_INDETERMINATE:
-        wxFAIL_MSG( wxT( "Indeterminate state legal only in dialogs." ) );
-        break;
+    case GR_TEXT_H_ALIGN_INDETERMINATE: wxFAIL_MSG( wxT( "Indeterminate state legal only in dialogs." ) ); break;
     }
 
     switch( GetVertJustify() )
     {
-    case GR_TEXT_V_ALIGN_TOP:
-        bbox.Offset( 0, -fudgeFactor );
-        break;
+    case GR_TEXT_V_ALIGN_TOP: bbox.Offset( 0, -fudgeFactor ); break;
 
-    case GR_TEXT_V_ALIGN_CENTER:
-        bbox.SetY( bbox.GetY() - bbox.GetHeight() / 2 );
-        break;
+    case GR_TEXT_V_ALIGN_CENTER: bbox.SetY( bbox.GetY() - bbox.GetHeight() / 2 ); break;
 
     case GR_TEXT_V_ALIGN_BOTTOM:
         bbox.SetY( bbox.GetY() - bbox.GetHeight() );
         bbox.Offset( 0, fudgeFactor );
         break;
 
-    case GR_TEXT_V_ALIGN_INDETERMINATE:
-        wxFAIL_MSG( wxT( "Indeterminate state legal only in dialogs." ) );
-        break;
+    case GR_TEXT_V_ALIGN_INDETERMINATE: wxFAIL_MSG( wxT( "Indeterminate state legal only in dialogs." ) ); break;
     }
 
     bbox.Normalize(); // Make h and v sizes always >= 0
@@ -943,20 +931,13 @@ void EDA_TEXT::GetLinePositions( const RENDER_SETTINGS* aSettings, std::vector<V
     {
         switch( GetVertJustify() )
         {
-        case GR_TEXT_V_ALIGN_TOP:
-            break;
+        case GR_TEXT_V_ALIGN_TOP: break;
 
-        case GR_TEXT_V_ALIGN_CENTER:
-            pos.y -= ( aLineCount - 1 ) * offset.y / 2;
-            break;
+        case GR_TEXT_V_ALIGN_CENTER: pos.y -= ( aLineCount - 1 ) * offset.y / 2; break;
 
-        case GR_TEXT_V_ALIGN_BOTTOM:
-            pos.y -= ( aLineCount - 1 ) * offset.y;
-            break;
+        case GR_TEXT_V_ALIGN_BOTTOM: pos.y -= ( aLineCount - 1 ) * offset.y; break;
 
-        case GR_TEXT_V_ALIGN_INDETERMINATE:
-            wxFAIL_MSG( wxT( "Indeterminate state legal only in dialogs." ) );
-            break;
+        case GR_TEXT_V_ALIGN_INDETERMINATE: wxFAIL_MSG( wxT( "Indeterminate state legal only in dialogs." ) ); break;
         }
     }
 
@@ -1009,7 +990,7 @@ bool recursiveDescent( const std::unique_ptr<MARKUP::NODE>& aNode )
 
 bool EDA_TEXT::containsURL() const
 {
-    wxString showntext = GetShownText( FOR_GUI );
+    wxString              showntext = GetShownText( FOR_GUI );
     MARKUP::MARKUP_PARSER markupParser( TO_UTF8( showntext ) );
     return recursiveDescent( markupParser.Parse() );
 }
@@ -1374,18 +1355,18 @@ static struct EDA_TEXT_DESC
         PROPERTY_MANAGER& propMgr = PROPERTY_MANAGER::Instance();
         REGISTER_TYPE( EDA_TEXT );
 
-        propMgr.AddProperty( new PROPERTY<EDA_TEXT, double>( _HKI( "Orientation" ),
-                    &EDA_TEXT::SetTextAngleDegrees, &EDA_TEXT::GetTextAngleDegrees, PROPERTY_DISPLAY::PT_DEGREE ) );
+        propMgr.AddProperty( new PROPERTY<EDA_TEXT, double>( _HKI( "Orientation" ), &EDA_TEXT::SetTextAngleDegrees,
+                                                             &EDA_TEXT::GetTextAngleDegrees,
+                                                             PROPERTY_DISPLAY::PT_DEGREE ) );
 
         const wxString textProps = _HKI( "Text Properties" );
 
-        propMgr.AddProperty( new PROPERTY<EDA_TEXT, wxString>( _HKI( "Text" ),
-                    &EDA_TEXT::SetText, &EDA_TEXT::GetText ),
-                    textProps );
+        propMgr.AddProperty( new PROPERTY<EDA_TEXT, wxString>( _HKI( "Text" ), &EDA_TEXT::SetText, &EDA_TEXT::GetText ),
+                             textProps );
 
-        propMgr.AddProperty( new PROPERTY<EDA_TEXT, wxString>( _HKI( "Font" ),
-                    &EDA_TEXT::SetFontProp, &EDA_TEXT::GetFontProp ),
-                    textProps )
+        propMgr.AddProperty( new PROPERTY<EDA_TEXT, wxString>( _HKI( "Font" ), &EDA_TEXT::SetFontProp,
+                                                               &EDA_TEXT::GetFontProp ),
+                             textProps )
                 .SetIsHiddenFromRulesEditor()
                 .SetChoicesFunc(
                         []( INSPECTABLE* aItem )
@@ -1409,66 +1390,67 @@ static struct EDA_TEXT_DESC
                         } )
                 .SetIsCopyable();
 
-        propMgr.AddProperty( new PROPERTY<EDA_TEXT, bool>( _HKI( "Auto Thickness" ),
-                    &EDA_TEXT::SetAutoThickness, &EDA_TEXT::GetAutoThickness ),
-                    textProps );
-        propMgr.AddProperty( new PROPERTY<EDA_TEXT, int>( _HKI( "Thickness" ),
-                    &EDA_TEXT::SetTextThickness, &EDA_TEXT::GetTextThicknessProperty, PROPERTY_DISPLAY::PT_SIZE ),
-                    textProps )
+        propMgr.AddProperty( new PROPERTY<EDA_TEXT, bool>( _HKI( "Auto Thickness" ), &EDA_TEXT::SetAutoThickness,
+                                                           &EDA_TEXT::GetAutoThickness ),
+                             textProps );
+        propMgr.AddProperty( new PROPERTY<EDA_TEXT, int>( _HKI( "Thickness" ), &EDA_TEXT::SetTextThickness,
+                                                          &EDA_TEXT::GetTextThicknessProperty,
+                                                          PROPERTY_DISPLAY::PT_SIZE ),
+                             textProps )
                 .SetIsCopyable();
-        propMgr.AddProperty( new PROPERTY<EDA_TEXT, bool>( _HKI( "Italic" ),
-                    &EDA_TEXT::SetItalic, &EDA_TEXT::IsItalic ),
-                    textProps )
+        propMgr.AddProperty(
+                       new PROPERTY<EDA_TEXT, bool>( _HKI( "Italic" ), &EDA_TEXT::SetItalic, &EDA_TEXT::IsItalic ),
+                       textProps )
                 .SetIsCopyable();
-        propMgr.AddProperty( new PROPERTY<EDA_TEXT, bool>( _HKI( "Bold" ),
-                    &EDA_TEXT::SetBold, &EDA_TEXT::IsBold ),
-                    textProps )
+        propMgr.AddProperty( new PROPERTY<EDA_TEXT, bool>( _HKI( "Bold" ), &EDA_TEXT::SetBold, &EDA_TEXT::IsBold ),
+                             textProps )
                 .SetIsCopyable();
-        propMgr.AddProperty( new PROPERTY<EDA_TEXT, bool>( _HKI( "Mirrored" ),
-                    &EDA_TEXT::SetMirrored, &EDA_TEXT::IsMirrored ),
-                    textProps );
+        propMgr.AddProperty(
+                new PROPERTY<EDA_TEXT, bool>( _HKI( "Mirrored" ), &EDA_TEXT::SetMirrored, &EDA_TEXT::IsMirrored ),
+                textProps );
 
-        auto isField =
-                []( INSPECTABLE* aItem ) -> bool
-                {
-                    if( EDA_ITEM* item = dynamic_cast<EDA_ITEM*>( aItem ) )
-                        return item->Type() == SCH_FIELD_T || item->Type() == PCB_FIELD_T;
+        auto isField = []( INSPECTABLE* aItem ) -> bool
+        {
+            if( EDA_ITEM* item = dynamic_cast<EDA_ITEM*>( aItem ) )
+                return item->Type() == SCH_FIELD_T || item->Type() == PCB_FIELD_T;
 
-                    return false;
-                };
+            return false;
+        };
 
-        propMgr.AddProperty( new PROPERTY<EDA_TEXT, bool>( _HKI( "Visible" ),
-                    &EDA_TEXT::SetVisible, &EDA_TEXT::IsVisible ),
-                    textProps )
+        propMgr.AddProperty(
+                       new PROPERTY<EDA_TEXT, bool>( _HKI( "Visible" ), &EDA_TEXT::SetVisible, &EDA_TEXT::IsVisible ),
+                       textProps )
                 .SetAvailableFunc( isField )
                 .SetIsCopyable();
 
-        propMgr.AddProperty( new PROPERTY<EDA_TEXT, int>( _HKI( "Width" ),
-                    &EDA_TEXT::SetTextWidth, &EDA_TEXT::GetTextWidth, PROPERTY_DISPLAY::PT_SIZE ),
-                    textProps )
+        propMgr.AddProperty( new PROPERTY<EDA_TEXT, int>( _HKI( "Width" ), &EDA_TEXT::SetTextWidth,
+                                                          &EDA_TEXT::GetTextWidth, PROPERTY_DISPLAY::PT_SIZE ),
+                             textProps )
                 .SetIsCopyable();
 
-        propMgr.AddProperty( new PROPERTY<EDA_TEXT, int>( _HKI( "Height" ),
-                    &EDA_TEXT::SetTextHeight, &EDA_TEXT::GetTextHeight, PROPERTY_DISPLAY::PT_SIZE ),
-                    textProps )
+        propMgr.AddProperty( new PROPERTY<EDA_TEXT, int>( _HKI( "Height" ), &EDA_TEXT::SetTextHeight,
+                                                          &EDA_TEXT::GetTextHeight, PROPERTY_DISPLAY::PT_SIZE ),
+                             textProps )
                 .SetIsCopyable();
 
         propMgr.AddProperty( new PROPERTY_ENUM<EDA_TEXT, GR_TEXT_H_ALIGN_T>( _HKI( "Horizontal Justification" ),
-                    &EDA_TEXT::SetHorizJustify, &EDA_TEXT::GetHorizJustify ),
-                    textProps )
+                                                                             &EDA_TEXT::SetHorizJustify,
+                                                                             &EDA_TEXT::GetHorizJustify ),
+                             textProps )
                 .SetIsCopyable();
         propMgr.AddProperty( new PROPERTY_ENUM<EDA_TEXT, GR_TEXT_V_ALIGN_T>( _HKI( "Vertical Justification" ),
-                    &EDA_TEXT::SetVertJustify, &EDA_TEXT::GetVertJustify ),
-                    textProps )
+                                                                             &EDA_TEXT::SetVertJustify,
+                                                                             &EDA_TEXT::GetVertJustify ),
+                             textProps )
                 .SetIsCopyable();
 
-        propMgr.AddProperty( new PROPERTY<EDA_TEXT, COLOR4D>( _HKI( "Color" ),
-                    &EDA_TEXT::SetTextColor, &EDA_TEXT::GetTextColor ),
-                    textProps );
+        propMgr.AddProperty(
+                new PROPERTY<EDA_TEXT, COLOR4D>( _HKI( "Color" ), &EDA_TEXT::SetTextColor, &EDA_TEXT::GetTextColor ),
+                textProps );
 
-        propMgr.AddProperty( new PROPERTY<EDA_TEXT, wxString>( _HKI( "Hyperlink" ),
-                    &EDA_TEXT::SetHyperlink, &EDA_TEXT::GetHyperlink ),
-                    textProps );
+        propMgr.AddProperty( new PROPERTY<EDA_TEXT, wxString>( _HKI( "Hyperlink" ), &EDA_TEXT::SetHyperlink,
+                                                               &EDA_TEXT::GetHyperlink ),
+                             textProps );
     }
 } _EDA_TEXT_DESC;
 

@@ -56,22 +56,20 @@ public:
     const SIM_MODEL::PARAM& GetParam() const { return m_model.GetParam( m_paramIndex ); }
 
 protected:
-    SIM_MODEL&                   m_model;
-    int                          m_paramIndex;
+    SIM_MODEL& m_model;
+    int        m_paramIndex;
 
-    bool                         m_needsEval;
-    mutable NUMERIC_EVALUATOR    m_eval;
+    bool                      m_needsEval;
+    mutable NUMERIC_EVALUATOR m_eval;
 
-    bool                         m_disabled;   ///< If true, never access the models.
+    bool m_disabled; ///< If true, never access the models.
 };
 
 
 class SIM_BOOL_PROPERTY : public wxBoolProperty, public SIM_PROPERTY
 {
 public:
-    SIM_BOOL_PROPERTY( const wxString& aLabel, const wxString& aName,
-                       SIM_MODEL& aModel,
-                       int aParamIndex );
+    SIM_BOOL_PROPERTY( const wxString& aLabel, const wxString& aName, SIM_MODEL& aModel, int aParamIndex );
 
     wxValidator* DoGetValidator() const override;
 
@@ -84,10 +82,8 @@ class SIM_STRING_PROPERTY : public wxStringProperty, public SIM_PROPERTY
 public:
     // We pass shared_ptrs because we need to make sure they are destroyed only after the last time
     // SIM_PROPERTY uses them.
-    SIM_STRING_PROPERTY( const wxString& aLabel, const wxString& aName,
-                         SIM_MODEL& aModel,
-                         int aParamIndex,
-                         SIM_VALUE::TYPE aValueType = SIM_VALUE::TYPE_FLOAT,
+    SIM_STRING_PROPERTY( const wxString& aLabel, const wxString& aName, SIM_MODEL& aModel, int aParamIndex,
+                         SIM_VALUE::TYPE             aValueType = SIM_VALUE::TYPE_FLOAT,
                          SIM_VALUE_GRAMMAR::NOTATION aNotation = SIM_VALUE_GRAMMAR::NOTATION::SI );
 
     wxValidator* DoGetValidator() const override;
@@ -112,12 +108,12 @@ protected:
 class SIM_ENUM_PROPERTY : public wxEnumProperty, public SIM_PROPERTY
 {
 public:
-    SIM_ENUM_PROPERTY( const wxString& aLabel, const wxString& aName, SIM_MODEL& aModel,
-                       int aParamIndex, const wxArrayString& aValues );
+    SIM_ENUM_PROPERTY( const wxString& aLabel, const wxString& aName, SIM_MODEL& aModel, int aParamIndex,
+                       const wxArrayString& aValues );
 
 #if wxCHECK_VERSION( 3, 3, 0 )
     bool IntToValue( wxVariant& aVariant, int aNumber,
-            wxPGPropValFormatFlags aArgFlags = wxPGPropValFormatFlags::Null ) const override;
+                     wxPGPropValFormatFlags aArgFlags = wxPGPropValFormatFlags::Null ) const override;
 #else
     bool IntToValue( wxVariant& aVariant, int aNumber, int aArgFlags = 0 ) const override;
 #endif

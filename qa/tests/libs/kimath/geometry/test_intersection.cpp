@@ -59,9 +59,9 @@ BOOST_AUTO_TEST_CASE( SegmentsWithoutASharedExtentDoNotOverlap )
 {
     const SEG source( { 0, 0 }, { 100, 0 } );
 
-    BOOST_CHECK( !contactOf( source, SEG( { 100, 0 }, { 200, 0 } ) ).m_Overlapping );  // meeting at one end
-    BOOST_CHECK( !contactOf( source, SEG( { 200, 0 }, { 300, 0 } ) ).m_Overlapping );  // elsewhere on the line
-    BOOST_CHECK( !contactOf( source, SEG( { 0, 10 }, { 100, 10 } ) ).m_Overlapping );  // parallel, off the line
+    BOOST_CHECK( !contactOf( source, SEG( { 100, 0 }, { 200, 0 } ) ).m_Overlapping ); // meeting at one end
+    BOOST_CHECK( !contactOf( source, SEG( { 200, 0 }, { 300, 0 } ) ).m_Overlapping ); // elsewhere on the line
+    BOOST_CHECK( !contactOf( source, SEG( { 0, 10 }, { 100, 10 } ) ).m_Overlapping ); // parallel, off the line
 }
 
 

@@ -59,23 +59,23 @@ class FILEDLG_HOOK_NEW_LIBRARY;
 
 namespace KIGFX
 {
-    class GAL_DISPLAY_OPTIONS;
-    class RENDER_SETTINGS;
-}
+class GAL_DISPLAY_OPTIONS;
+class RENDER_SETTINGS;
+} // namespace KIGFX
 
 using KIGFX::COLOR4D;
 using KIGFX::RENDER_SETTINGS;
 
-#define LIB_EDIT_FRAME_NAME           wxT( "LibeditFrame" )
-#define LIB_VIEW_FRAME_NAME           wxT( "ViewlibFrame" )
-#define SCH_EDIT_FRAME_NAME           wxT( "SchematicFrame" )
-#define SYMBOL_CHOOSER_FRAME_NAME     wxT( "SymbolChooserFrame" )
-#define PL_EDITOR_FRAME_NAME          wxT( "PlEditorFrame" )
-#define FOOTPRINT_WIZARD_FRAME_NAME   wxT( "FootprintWizard" )
-#define FOOTPRINT_CHOOSER_FRAME_NAME  wxT( "FootprintChooserFrame" )
-#define FOOTPRINT_EDIT_FRAME_NAME     wxT( "ModEditFrame" )
-#define FOOTPRINT_VIEWER_FRAME_NAME   wxT( "ModViewFrame" )
-#define PCB_EDIT_FRAME_NAME           wxT( "PcbFrame" )
+#define LIB_EDIT_FRAME_NAME wxT( "LibeditFrame" )
+#define LIB_VIEW_FRAME_NAME wxT( "ViewlibFrame" )
+#define SCH_EDIT_FRAME_NAME wxT( "SchematicFrame" )
+#define SYMBOL_CHOOSER_FRAME_NAME wxT( "SymbolChooserFrame" )
+#define PL_EDITOR_FRAME_NAME wxT( "PlEditorFrame" )
+#define FOOTPRINT_WIZARD_FRAME_NAME wxT( "FootprintWizard" )
+#define FOOTPRINT_CHOOSER_FRAME_NAME wxT( "FootprintChooserFrame" )
+#define FOOTPRINT_EDIT_FRAME_NAME wxT( "ModEditFrame" )
+#define FOOTPRINT_VIEWER_FRAME_NAME wxT( "ModViewFrame" )
+#define PCB_EDIT_FRAME_NAME wxT( "PcbFrame" )
 
 
 /**
@@ -87,9 +87,8 @@ using KIGFX::RENDER_SETTINGS;
 class EDA_DRAW_FRAME : public KIWAY_PLAYER
 {
 public:
-    EDA_DRAW_FRAME( KIWAY* aKiway, wxWindow* aParent, FRAME_T aFrameType, const wxString& aTitle,
-                    const wxPoint& aPos, const wxSize& aSize, long aStyle,
-                    const wxString& aFrameName, const EDA_IU_SCALE& aIuScale );
+    EDA_DRAW_FRAME( KIWAY* aKiway, wxWindow* aParent, FRAME_T aFrameType, const wxString& aTitle, const wxPoint& aPos,
+                    const wxSize& aSize, long aStyle, const wxString& aFrameName, const EDA_IU_SCALE& aIuScale );
 
     ~EDA_DRAW_FRAME();
 
@@ -109,10 +108,10 @@ public:
     void ReleaseFile();
 
     EDA_SEARCH_DATA& GetFindReplaceData();
-    wxArrayString& GetFindHistoryList() { return m_findStringHistoryList; }
-    wxArrayString& GetReplaceHistoryList() { return m_replaceStringHistoryList; }
+    wxArrayString&   GetFindHistoryList() { return m_findStringHistoryList; }
+    wxArrayString&   GetReplaceHistoryList() { return m_replaceStringHistoryList; }
 
-    virtual void SetPageSettings( const PAGE_INFO& aPageSettings ) = 0;
+    virtual void             SetPageSettings( const PAGE_INFO& aPageSettings ) = 0;
     virtual const PAGE_INFO& GetPageSettings() const = 0;
 
     /**
@@ -168,12 +167,12 @@ public:
     VECTOR2I GetNearestHalfGridPosition( const VECTOR2I& aPosition ) const;
 
     virtual const TITLE_BLOCK& GetTitleBlock() const = 0;
-    virtual void SetTitleBlock( const TITLE_BLOCK& aTitleBlock ) = 0;
+    virtual void               SetTitleBlock( const TITLE_BLOCK& aTitleBlock ) = 0;
 
     // the background color of the draw canvas:
     // Virtual because some frames can have a specific way to get/set the bg color
     virtual COLOR4D GetDrawBgColor() const { return m_drawBgColor; }
-    virtual void SetDrawBgColor( const COLOR4D& aColor) { m_drawBgColor= aColor ; }
+    virtual void    SetDrawBgColor( const COLOR4D& aColor ) { m_drawBgColor = aColor; }
 
     /// Returns a pointer to the active color theme settings
     virtual COLOR_SETTINGS* GetColorSettings( bool aForceRefresh = false ) const;
@@ -189,9 +188,8 @@ public:
      * @param aFileDlgHook optional; adds customized controls to dialog
      * @return true for OK; false for Cancel.
      */
-    bool LibraryFileBrowser( const wxString& aTitle, bool doOpen, wxFileName& aFilename,
-                             const wxString& wildcard, const wxString& ext, bool isDirectory,
-                             FILEDLG_HOOK_NEW_LIBRARY* aFileDlgHook = nullptr );
+    bool LibraryFileBrowser( const wxString& aTitle, bool doOpen, wxFileName& aFilename, const wxString& wildcard,
+                             const wxString& ext, bool isDirectory, FILEDLG_HOOK_NEW_LIBRARY* aFileDlgHook = nullptr );
 
     void CommonSettingsChanged( int aFlags ) override;
 
@@ -219,29 +217,29 @@ public:
      *
      * It is overloaded by derived classes to return #SCH_SCREEN or #PCB_SCREEN.
      */
-    virtual BASE_SCREEN* GetScreen() const  { return m_currentScreen; }
+    virtual BASE_SCREEN* GetScreen() const { return m_currentScreen; }
 
     void EraseMsgBox();
 
     // Toolbar-related functions
-    virtual void ReCreateHToolbar() { };
-    virtual void ReCreateVToolbar() { };
-    virtual void ReCreateLeftToolbar() { };
-    virtual void ReCreateAuxiliaryToolbar() { }
+    virtual void ReCreateHToolbar() {};
+    virtual void ReCreateVToolbar() {};
+    virtual void ReCreateLeftToolbar() {};
+    virtual void ReCreateAuxiliaryToolbar() {}
 
     /*
      * These 4 functions provide a basic way to show/hide grid and /get/set grid color.
      *
      * These parameters are saved in KiCad config for each main frame.
      */
-    bool IsGridVisible();
+    bool         IsGridVisible();
     virtual void SetGridVisibility( bool aVisible );
 
     bool         IsGridOverridden();
     virtual void SetGridOverrides( bool aOverride );
 
     virtual COLOR4D GetGridColor() { return m_gridColor; }
-    virtual void SetGridColor( const COLOR4D& aColor ) { m_gridColor = aColor; }
+    virtual void    SetGridColor( const COLOR4D& aColor ) { m_gridColor = aColor; }
 
     /**
      * Command event handler for selecting grid sizes.
@@ -363,8 +361,7 @@ public:
      * @param aSheetLayer The layer displayed from PcbNew.
      */
     void PrintDrawingSheet( const RENDER_SETTINGS* aSettings, BASE_SCREEN* aScreen,
-                            const std::map<wxString, wxString>* aProperties, double aMils2Iu,
-                            const wxString& aFilename,
+                            const std::map<wxString, wxString>* aProperties, double aMils2Iu, const wxString& aFilename,
                             const wxString& aSheetLayer = wxEmptyString );
 
     void DisplayToolMsg( const wxString& msg ) override;
@@ -383,8 +380,7 @@ public:
      * the specified number of fields is the extra number of fields, not the full field count.
      * @return a KISTATUSBAR (derived from wxStatusBar)
      */
-    wxStatusBar* OnCreateStatusBar( int number, long style, wxWindowID id,
-                                    const wxString& name ) override;
+    wxStatusBar* OnCreateStatusBar( int number, long style, wxWindowID id, const wxString& name ) override;
 
     /**
      * Update the status bar information.
@@ -432,7 +428,7 @@ public:
      *
      * @param aList is the list of #MSG_PANEL_ITEM objects to fill the message panel.
      */
-    void SetMsgPanel( const std::vector< MSG_PANEL_ITEM >& aList );
+    void SetMsgPanel( const std::vector<MSG_PANEL_ITEM>& aList );
     void SetMsgPanel( EDA_ITEM* aItem );
 
     /**
@@ -450,7 +446,7 @@ public:
     virtual void UpdateMsgPanel();
 
     virtual LIB_TREE* GetLibTree() const { return nullptr; }
-    virtual LIB_ID GetTargetLibId() const { return LIB_ID(); }
+    virtual LIB_ID    GetTargetLibId() const { return LIB_ID(); }
 
     virtual bool IsLibraryTreeShown() const { return false; }
     virtual void ToggleLibraryTree() {};
@@ -534,7 +530,8 @@ public:
     /**
      * Fetch an item by KIID.  Frame-type-specific implementation.
      */
-    virtual EDA_ITEM* ResolveItem( const KIID& aId [[maybe_unused]], bool aAllowNullptrReturn [[maybe_unused]] = false ) const
+    virtual EDA_ITEM* ResolveItem( const KIID& aId [[maybe_unused]],
+                                   bool        aAllowNullptrReturn [[maybe_unused]] = false ) const
     {
         return nullptr;
     }
@@ -562,7 +559,7 @@ public:
      * @return Pointer to GAL-based canvas.
      */
     virtual EDA_DRAW_PANEL_GAL* GetCanvas() const { return m_canvas; }
-    void SetCanvas( EDA_DRAW_PANEL_GAL* aPanel ) { m_canvas = aPanel; }
+    void                        SetCanvas( EDA_DRAW_PANEL_GAL* aPanel ) { m_canvas = aPanel; }
 
     wxWindow* GetToolCanvas() const override { return GetCanvas(); }
 
@@ -580,10 +577,7 @@ public:
      */
     GAL_DISPLAY_OPTIONS_IMPL& GetGalDisplayOptions() { return m_galDisplayOptions; }
 
-    void RefreshCanvas() override
-    {
-        GetCanvas()->Refresh();
-    }
+    void RefreshCanvas() override { GetCanvas()->Refresh(); }
 
     /**
      * Return bounding box of document with option to not include some items.
@@ -625,8 +619,7 @@ public:
 
     virtual PLUGIN_ACTION_SCOPE PluginActionScope() const { return PLUGIN_ACTION_SCOPE::INVALID; }
 
-    static bool IsPluginActionButtonVisible( const PLUGIN_ACTION& aAction,
-                                             APP_SETTINGS_BASE* aCfg );
+    static bool IsPluginActionButtonVisible( const PLUGIN_ACTION& aAction, APP_SETTINGS_BASE* aCfg );
 
     /**
      * Return ordered list of plugin actions for display in the toolbar.
@@ -638,7 +631,7 @@ public:
      * @param aCfg is the settings to read the plugin ordering from.
      */
     static std::vector<const PLUGIN_ACTION*> GetOrderedPluginActions( PLUGIN_ACTION_SCOPE aScope,
-                                                                      APP_SETTINGS_BASE* aCfg );
+                                                                      APP_SETTINGS_BASE*  aCfg );
 
     /**
      * Append actions from API plugins to the given menu.
@@ -674,7 +667,7 @@ protected:
 
     void configureToolbars() override;
 
-    virtual void SetScreen( BASE_SCREEN* aScreen )  { m_currentScreen = aScreen; }
+    virtual void SetScreen( BASE_SCREEN* aScreen ) { m_currentScreen = aScreen; }
 
     void unitsChangeRefresh() override;
 
@@ -718,34 +711,34 @@ protected:
      * Handle a window activation event.
      */
     virtual void handleActivateEvent( wxActivateEvent& aEvent );
-    void onActivate( wxActivateEvent& aEvent );
+    void         onActivate( wxActivateEvent& aEvent );
 
-    wxSocketServer*             m_socketServer;
+    wxSocketServer* m_socketServer;
 
     /// Prevents opening same file multiple times.
     std::unique_ptr<LOCKFILE> m_file_checker;
 
-    COLOR4D              m_gridColor;         // Grid color
-    COLOR4D              m_drawBgColor;       // The background color of the draw canvas; BLACK for
-                                              // Pcbnew, BLACK or WHITE for Eeschema
-    int                  m_undoRedoCountMax;  // Default Undo/Redo command Max depth, to be handed
-                                              // to screens
-    bool                 m_polarCoords;       // For those frames that support polar coordinates
+    COLOR4D m_gridColor;    // Grid color
+    COLOR4D m_drawBgColor;  // The background color of the draw canvas; BLACK for
+                            // Pcbnew, BLACK or WHITE for Eeschema
+    int m_undoRedoCountMax; // Default Undo/Redo command Max depth, to be handed
+                            // to screens
+    bool m_polarCoords;     // For those frames that support polar coordinates
 
     // Show the drawing sheet (border & title block).
-    bool                 m_showBorderAndTitleBlock;
+    bool m_showBorderAndTitleBlock;
 
-    wxChoice*            m_gridSelectBox;
-    wxChoice*            m_zoomSelectBox;
-    int                  m_zoomCustomEntry; // index of the non-preset zoom entry, or wxNOT_FOUND
-    wxCheckBox*          m_overrideLocksCb;
+    wxChoice*   m_gridSelectBox;
+    wxChoice*   m_zoomSelectBox;
+    int         m_zoomCustomEntry; // index of the non-preset zoom entry, or wxNOT_FOUND
+    wxCheckBox* m_overrideLocksCb;
 
     std::unique_ptr<EDA_SEARCH_DATA> m_findReplaceData;
-    wxArrayString        m_findStringHistoryList;
-    wxArrayString        m_replaceStringHistoryList;
+    wxArrayString                    m_findStringHistoryList;
+    wxArrayString                    m_replaceStringHistoryList;
 
-    EDA_MSG_PANEL*       m_messagePanel;
-    int                  m_msgFrameHeight;
+    EDA_MSG_PANEL* m_messagePanel;
+    int            m_msgFrameHeight;
 
     COLOR_SETTINGS*      m_colorSettings;
     SEARCH_PANE*         m_searchPane;
@@ -756,7 +749,7 @@ protected:
     HOTKEY_CYCLE_POPUP* m_hotkeyPopup;
 
     /// The current canvas type.
-    EDA_DRAW_PANEL_GAL::GAL_TYPE    m_canvasType;
+    EDA_DRAW_PANEL_GAL::GAL_TYPE m_canvasType;
 
     /** The canvases that have failed in any EDA_DRAW_FRAME this session */
     static std::set<EDA_DRAW_PANEL_GAL::GAL_TYPE> m_failedCanvases;
@@ -774,17 +767,17 @@ private:
     /// Sends Ctrl+\a aKey, which the menu loop took (#MenuBarChordKey), where a chord typed with the same focus goes
     void forwardMenuBarChord( int aKey, bool aIsShiftDown );
 
-    BASE_SCREEN*                m_currentScreen;      ///< current used SCREEN
-    EDA_DRAW_PANEL_GAL*         m_canvas;
+    BASE_SCREEN*        m_currentScreen; ///< current used SCREEN
+    EDA_DRAW_PANEL_GAL* m_canvas;
 
     /// This the frame's interface to setting GAL display options.
-    GAL_DISPLAY_OPTIONS_IMPL  m_galDisplayOptions;
+    GAL_DISPLAY_OPTIONS_IMPL m_galDisplayOptions;
 
     int m_lastToolbarIconSize;
 
-    std::set<wxString> m_panesHiddenByToggle; ///< the panels the last #ToggleAllPanes hid, by pane name
+    std::set<wxString>  m_panesHiddenByToggle; ///< the panels the last #ToggleAllPanes hid, by pane name
     wxString            m_lastFocusedPaneName; ///< the panel that last had the focus
     wxWeakRef<wxWindow> m_lastFocusedControl;  ///< the control in it that had the focus
 };
 
-#endif  // DRAW_FRAME_H_
+#endif // DRAW_FRAME_H_

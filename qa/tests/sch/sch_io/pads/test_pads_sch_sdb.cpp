@@ -134,7 +134,6 @@ BOOST_AUTO_TEST_CASE( PhysicalStreamPartitionsCorpus )
 
     for( const nlohmann::json& fixture : publicManifest.at( "fixtures" ) )
         checkPhysicalPartition( publicRoot + fixture.at( "binary" ).get<std::string>() );
-
 }
 
 

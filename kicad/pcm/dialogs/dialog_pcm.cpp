@@ -50,10 +50,8 @@
 // Notes: These strings are static, so wxGetTranslation must be called to display the
 // transalted text
 static std::vector<std::pair<PCM_PACKAGE_TYPE, wxString>> PACKAGE_TYPE_LIST = {
-    { PT_PLUGIN,     _( "Plugins (%d)" ) },
-    { PT_FAB,        _( "Fabrication plugins (%d)" ) },
-    { PT_LIBRARY,    _( "Libraries (%d)" ) },
-    { PT_DATASOURCE, _( "Data sources (%d)" ) },
+    { PT_PLUGIN, _( "Plugins (%d)" ) },          { PT_FAB, _( "Fabrication plugins (%d)" ) },
+    { PT_LIBRARY, _( "Libraries (%d)" ) },       { PT_DATASOURCE, _( "Data sources (%d)" ) },
     { PT_COLORTHEME, _( "Color themes (%d)" ) },
 };
 
@@ -78,8 +76,7 @@ DIALOG_PCM::DIALOG_PCM( EDA_BASE_FRAME* parent, std::shared_ptr<PLUGIN_CONTENT_M
     m_discardActionButton->SetBitmap( KiBitmapBundle( BITMAPS::small_trash ) );
     m_panelPending->Layout();
 
-    m_actionCallback = [this]( const PACKAGE_VIEW_DATA& aData, PCM_PACKAGE_ACTION aAction,
-                               const wxString& aVersion )
+    m_actionCallback = [this]( const PACKAGE_VIEW_DATA& aData, PCM_PACKAGE_ACTION aAction, const wxString& aVersion )
     {
         if( aAction == PPA_UPDATE && m_pcm->IsPackagePinned( aData.package.identifier ) )
         {
@@ -87,7 +84,7 @@ DIALOG_PCM::DIALOG_PCM( EDA_BASE_FRAME* parent, std::shared_ptr<PLUGIN_CONTENT_M
                                                    "from version %s to %s?" ),
                                                 aData.current_version, aVersion ),
                               _( "Confirm update" ), wxICON_QUESTION | wxYES_NO, this )
-                    == wxNO )
+                == wxNO )
             {
                 return;
             }
@@ -114,10 +111,9 @@ DIALOG_PCM::DIALOG_PCM( EDA_BASE_FRAME* parent, std::shared_ptr<PLUGIN_CONTENT_M
 
         case PPA_UPDATE:
             m_gridPendingActions->SetCellValue( row, PENDING_COL_ACTION, _( "Update" ) );
-            m_gridPendingActions->SetCellValue( row, PENDING_COL_VERSION,
-                                                wxString::Format( wxT( "%s \u279C %s" ),
-                                                                  aData.current_version,
-                                                                  aVersion ) );
+            m_gridPendingActions->SetCellValue(
+                    row, PENDING_COL_VERSION,
+                    wxString::Format( wxT( "%s \u279C %s" ), aData.current_version, aVersion ) );
             new_state = PPS_PENDING_UPDATE;
             break;
 
@@ -138,13 +134,12 @@ DIALOG_PCM::DIALOG_PCM( EDA_BASE_FRAME* parent, std::shared_ptr<PLUGIN_CONTENT_M
         updatePackageState( aData.package.identifier, new_state );
     };
 
-    m_pinCallback =
-            [this]( const wxString& aPackageId, const PCM_PACKAGE_STATE aState, const bool aPinned )
-            {
-                m_pcm->SetPinned( aPackageId, aPinned );
+    m_pinCallback = [this]( const wxString& aPackageId, const PCM_PACKAGE_STATE aState, const bool aPinned )
+    {
+        m_pcm->SetPinned( aPackageId, aPinned );
 
-                updatePackageState( aPackageId, aState );
-            };
+        updatePackageState( aPackageId, aState );
+    };
 
     m_installedPanel = new PANEL_PACKAGES_VIEW( m_panelInstalledHolder, m_pcm, m_actionCallback, m_pinCallback );
     m_panelInstalledHolder->GetSizer()->Add( m_installedPanel, 1, wxEXPAND );
@@ -152,9 +147,9 @@ DIALOG_PCM::DIALOG_PCM( EDA_BASE_FRAME* parent, std::shared_ptr<PLUGIN_CONTENT_M
 
     for( const std::pair<PCM_PACKAGE_TYPE, wxString>& entry : PACKAGE_TYPE_LIST )
     {
-        PANEL_PACKAGES_VIEW* panel = new PANEL_PACKAGES_VIEW( m_contentNotebook, m_pcm, m_actionCallback,
-                                                              m_pinCallback );
-        wxString             label = wxGetTranslation( entry.second );
+        PANEL_PACKAGES_VIEW* panel =
+                new PANEL_PACKAGES_VIEW( m_contentNotebook, m_pcm, m_actionCallback, m_pinCallback );
+        wxString label = wxGetTranslation( entry.second );
         m_contentNotebook->AddPage( panel, wxString::Format( label, 0 ) );
         m_repositoryContentPanels.insert( { entry.first, panel } );
     }
@@ -166,8 +161,8 @@ DIALOG_PCM::DIALOG_PCM( EDA_BASE_FRAME* parent, std::shared_ptr<PLUGIN_CONTENT_M
 
     m_dialogNotebook->SetSelection( 0 );
 
-    SetupStandardButtons( { { wxID_OK,     _( "Close" ) },
-                            { wxID_APPLY,  _( "Apply Pending Changes" ) },
+    SetupStandardButtons( { { wxID_OK, _( "Close" ) },
+                            { wxID_APPLY, _( "Apply Pending Changes" ) },
                             { wxID_CANCEL, _( "Discard Pending Changes" ) } } );
 
     Bind( wxEVT_CLOSE_WINDOW, &DIALOG_PCM::OnCloseWindow, this );
@@ -566,8 +561,7 @@ void DIALOG_PCM::OnPendingActionsCellClicked( wxGridEvent& event )
 
 void DIALOG_PCM::updatePendingActionsTab()
 {
-    m_dialogNotebook->SetPageText( 2, wxString::Format( _( "Pending (%d)" ),
-                                                        (int) m_pendingActions.size() ) );
+    m_dialogNotebook->SetPageText( 2, wxString::Format( _( "Pending (%d)" ), (int) m_pendingActions.size() ) );
 
     for( int col = 0; col < m_gridPendingActions->GetNumberCols(); col++ )
     {
@@ -599,8 +593,7 @@ void DIALOG_PCM::setInstalledPackages()
         else
             package_data.bitmap = &m_defaultBitmap;
 
-        package_data.state = m_pcm->GetPackageState( entry.repository_id,
-                                                     entry.package.identifier );
+        package_data.state = m_pcm->GetPackageState( entry.repository_id, entry.package.identifier );
 
         package_data.swig_warning = m_pcm->UsesSWIGRuntime( entry.package, entry.current_version );
 
@@ -612,8 +605,7 @@ void DIALOG_PCM::setInstalledPackages()
 
     m_installedPanel->SetData( package_list );
 
-    m_dialogNotebook->SetPageText( 1, wxString::Format( _( "Installed (%d)" ),
-                                                        (int) package_list.size() ) );
+    m_dialogNotebook->SetPageText( 1, wxString::Format( _( "Installed (%d)" ), (int) package_list.size() ) );
 }
 
 
@@ -698,8 +690,7 @@ void DIALOG_PCM::discardAction( int aIndex )
 
     PENDING_ACTION action = m_pendingActions[aIndex];
 
-    PCM_PACKAGE_STATE state = m_pcm->GetPackageState( action.repository_id,
-                                                      action.package.identifier );
+    PCM_PACKAGE_STATE state = m_pcm->GetPackageState( action.repository_id, action.package.identifier );
 
     updatePackageState( action.package.identifier, state );
 
@@ -713,7 +704,7 @@ void DIALOG_PCM::updatePackageState( const wxString& aPackageId, const PCM_PACKA
 
     m_installedPanel->SetPackageState( aPackageId, aState, pinned );
 
-    for( const auto& [ packageType, packagesView ] : m_repositoryContentPanels )
+    for( const auto& [packageType, packagesView] : m_repositoryContentPanels )
         packagesView->SetPackageState( aPackageId, aState, pinned );
 }
 

@@ -36,9 +36,8 @@ class TOOL_MANAGER;
 class HEADLESS_SYMBOL_EDITOR_CONTEXT : public SYMBOL_EDITOR_CONTEXT
 {
 public:
-    HEADLESS_SYMBOL_EDITOR_CONTEXT( std::unique_ptr<LIB_SYMBOL> aSymbol, const LIB_ID& aLibId,
-                                    PROJECT* aProject, APP_SETTINGS_BASE* aSettings,
-                                    KIWAY* aKiway = nullptr );
+    HEADLESS_SYMBOL_EDITOR_CONTEXT( std::unique_ptr<LIB_SYMBOL> aSymbol, const LIB_ID& aLibId, PROJECT* aProject,
+                                    APP_SETTINGS_BASE* aSettings, KIWAY* aKiway = nullptr );
 
     ~HEADLESS_SYMBOL_EDITOR_CONTEXT() override;
 

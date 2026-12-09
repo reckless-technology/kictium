@@ -160,8 +160,7 @@ void DIALOG_IMPORT_SETTINGS::OnBrowseClicked( wxCommandEvent& event [[maybe_unus
     if( !fn.DirExists() )
         fn = m_frame->GetBoard()->GetFileName();
 
-    wxFileDialog dlg( this, _( "Import Settings From" ), fn.GetPath(), fn.GetFullName(),
-                      FILEEXT::PcbFileWildcard(),
+    wxFileDialog dlg( this, _( "Import Settings From" ), fn.GetPath(), fn.GetFullName(), FILEEXT::PcbFileWildcard(),
                       wxFD_OPEN | wxFD_FILE_MUST_EXIST );
 
     KIPLATFORM::UI::AllowNetworkFileSystems( &dlg );
@@ -175,7 +174,7 @@ bool DIALOG_IMPORT_SETTINGS::TransferDataFromWindow()
 {
     if( !wxFileExists( m_filePathCtrl->GetValue() ) )
     {
-        DisplayError( this, wxString::Format( _( "File not found." )  ) );
+        DisplayError( this, wxString::Format( _( "File not found." ) ) );
         m_filePathCtrl->SetFocus();
         return false;
     }

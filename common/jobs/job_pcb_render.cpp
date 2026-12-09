@@ -44,48 +44,36 @@ struct adl_serializer<VECTOR3D>
 } // namespace nlohmann
 
 
-std::map<JOB_PCB_RENDER::FORMAT, wxString> outputFormatNameMap = {
-    { JOB_PCB_RENDER::FORMAT::JPEG, wxT( "JPEG" ) },
-    { JOB_PCB_RENDER::FORMAT::PNG, wxT( "PNG" ) }
-};
+std::map<JOB_PCB_RENDER::FORMAT, wxString> outputFormatNameMap = { { JOB_PCB_RENDER::FORMAT::JPEG, wxT( "JPEG" ) },
+                                                                   { JOB_PCB_RENDER::FORMAT::PNG, wxT( "PNG" ) } };
 
 
 NLOHMANN_JSON_SERIALIZE_ENUM( JOB_PCB_RENDER::FORMAT,
-                              {
-                                    { JOB_PCB_RENDER::FORMAT::JPEG, "jpeg" },
-                                    { JOB_PCB_RENDER::FORMAT::PNG, "png" }
-                              } )
+                              { { JOB_PCB_RENDER::FORMAT::JPEG, "jpeg" }, { JOB_PCB_RENDER::FORMAT::PNG, "png" } } )
 
-NLOHMANN_JSON_SERIALIZE_ENUM( JOB_PCB_RENDER::QUALITY,
-                              {
-                                    { JOB_PCB_RENDER::QUALITY::BASIC, "basic" },
-                                    { JOB_PCB_RENDER::QUALITY::HIGH, "high" },
-                                    { JOB_PCB_RENDER::QUALITY::USER, "user" }
-                              } )
+NLOHMANN_JSON_SERIALIZE_ENUM( JOB_PCB_RENDER::QUALITY, { { JOB_PCB_RENDER::QUALITY::BASIC, "basic" },
+                                                         { JOB_PCB_RENDER::QUALITY::HIGH, "high" },
+                                                         { JOB_PCB_RENDER::QUALITY::USER, "user" } } )
 
-NLOHMANN_JSON_SERIALIZE_ENUM( JOB_PCB_RENDER::SIDE,
-                              {
-                                    { JOB_PCB_RENDER::SIDE::BACK, "back" },
-                                    { JOB_PCB_RENDER::SIDE::BOTTOM, "bottom" },
-                                    { JOB_PCB_RENDER::SIDE::FRONT, "front" },
-                                    { JOB_PCB_RENDER::SIDE::LEFT, "left" },
-                                    { JOB_PCB_RENDER::SIDE::RIGHT, "right" },
-                                    { JOB_PCB_RENDER::SIDE::TOP, "top" }
-                              } )
+NLOHMANN_JSON_SERIALIZE_ENUM( JOB_PCB_RENDER::SIDE, { { JOB_PCB_RENDER::SIDE::BACK, "back" },
+                                                      { JOB_PCB_RENDER::SIDE::BOTTOM, "bottom" },
+                                                      { JOB_PCB_RENDER::SIDE::FRONT, "front" },
+                                                      { JOB_PCB_RENDER::SIDE::LEFT, "left" },
+                                                      { JOB_PCB_RENDER::SIDE::RIGHT, "right" },
+                                                      { JOB_PCB_RENDER::SIDE::TOP, "top" } } )
 
-NLOHMANN_JSON_SERIALIZE_ENUM( JOB_PCB_RENDER::BG_STYLE,
-                            {
-                                    { JOB_PCB_RENDER::BG_STYLE::DEFAULT, "default" },
-                                    { JOB_PCB_RENDER::BG_STYLE::OPAQUE, "opaque" },
-                                    { JOB_PCB_RENDER::BG_STYLE::TRANSPARENT, "transparent" }
-                            } )
+NLOHMANN_JSON_SERIALIZE_ENUM( JOB_PCB_RENDER::BG_STYLE, { { JOB_PCB_RENDER::BG_STYLE::DEFAULT, "default" },
+                                                          { JOB_PCB_RENDER::BG_STYLE::OPAQUE, "opaque" },
+                                                          { JOB_PCB_RENDER::BG_STYLE::TRANSPARENT, "transparent" } } )
 
 JOB_PCB_RENDER::JOB_PCB_RENDER() :
-        JOB( "render", false ), m_filename()
+        JOB( "render", false ),
+        m_filename()
 {
     m_params.emplace_back( new JOB_PARAM<FORMAT>( "format", &m_format, m_format ) );
     m_params.emplace_back( new JOB_PARAM<std::string>( "preset", &m_appearancePreset, m_appearancePreset ) );
-    m_params.emplace_back( new JOB_PARAM<bool>( "use_board_stackup_colors", &m_useBoardStackupColors, m_useBoardStackupColors ) );
+    m_params.emplace_back(
+            new JOB_PARAM<bool>( "use_board_stackup_colors", &m_useBoardStackupColors, m_useBoardStackupColors ) );
     m_params.emplace_back( new JOB_PARAM<QUALITY>( "quality", &m_quality, m_quality ) );
     m_params.emplace_back( new JOB_PARAM<BG_STYLE>( "bg_style", &m_bgStyle, m_bgStyle ) );
     m_params.emplace_back( new JOB_PARAM<SIDE>( "side", &m_side, m_side ) );
@@ -112,10 +100,14 @@ JOB_PCB_RENDER::JOB_PCB_RENDER() :
     m_params.emplace_back( new JOB_PARAM<double>( "rotation_y", &m_rotation.y, m_rotation.y ) );
     m_params.emplace_back( new JOB_PARAM<double>( "rotation_z", &m_rotation.z, m_rotation.z ) );
 
-    m_params.emplace_back( new JOB_PARAM<VECTOR3D>( "light_top_intensity", &m_lightTopIntensity, m_lightTopIntensity ) );
-    m_params.emplace_back( new JOB_PARAM<VECTOR3D>( "light_bottom_intensity", &m_lightBottomIntensity, m_lightBottomIntensity ) );
-    m_params.emplace_back( new JOB_PARAM<VECTOR3D>( "light_side_intensity", &m_lightSideIntensity, m_lightSideIntensity ) );
-    m_params.emplace_back( new JOB_PARAM<VECTOR3D>( "light_camera_intensity", &m_lightCameraIntensity, m_lightCameraIntensity ) );
+    m_params.emplace_back(
+            new JOB_PARAM<VECTOR3D>( "light_top_intensity", &m_lightTopIntensity, m_lightTopIntensity ) );
+    m_params.emplace_back(
+            new JOB_PARAM<VECTOR3D>( "light_bottom_intensity", &m_lightBottomIntensity, m_lightBottomIntensity ) );
+    m_params.emplace_back(
+            new JOB_PARAM<VECTOR3D>( "light_side_intensity", &m_lightSideIntensity, m_lightSideIntensity ) );
+    m_params.emplace_back(
+            new JOB_PARAM<VECTOR3D>( "light_camera_intensity", &m_lightCameraIntensity, m_lightCameraIntensity ) );
 
     m_params.emplace_back( new JOB_PARAM<int>( "light_side_elevation", &m_lightSideElevation, m_lightSideElevation ) );
 

@@ -25,13 +25,13 @@ class PINSHAPE_COMBOBOX : public WX_BITMAP_COMBOBOX
 {
 public:
     PINSHAPE_COMBOBOX( wxWindow* parent, wxWindowID id = wxID_ANY, const wxString& value = wxEmptyString,
-                       const wxPoint& pos = wxDefaultPosition, const wxSize& size = wxDefaultSize,
-                       int n = 0, const wxString choices[] = nullptr, long style = 0,
+                       const wxPoint& pos = wxDefaultPosition, const wxSize& size = wxDefaultSize, int n = 0,
+                       const wxString choices[] = nullptr, long style = 0,
                        const wxValidator& validator = wxDefaultValidator,
-                       const wxString& name = wxBitmapComboBoxNameStr );
+                       const wxString&    name = wxBitmapComboBoxNameStr );
 
     GRAPHIC_PINSHAPE GetPinShapeSelection();
-    void SetSelection( GRAPHIC_PINSHAPE aShape );
+    void             SetSelection( GRAPHIC_PINSHAPE aShape );
 
 private:
     // fixes hidden overloaded virtual function warnings

@@ -64,11 +64,9 @@ wxString ERC_REPORT::GetTextReport()
     LOCALE_IO      locale;
     UNITS_PROVIDER unitsProvider( schIUScale, m_reportUnits );
 
-    wxString msg = wxString::Format( wxT( "ERC report (%s, Encoding UTF8)\n" ),
-                                     GetISO8601CurrentDateTime() );
+    wxString msg = wxString::Format( wxT( "ERC report (%s, Encoding UTF8)\n" ), GetISO8601CurrentDateTime() );
 
-    msg += wxString::Format( wxT( "Report includes: %s\n" ),
-                             formatSeverities( m_reportedSeverities ) );
+    msg += wxString::Format( wxT( "Report includes: %s\n" ), formatSeverities( m_reportedSeverities ) );
 
     int            err_count = 0;
     int            warn_count = 0;
@@ -106,18 +104,16 @@ wxString ERC_REPORT::GetTextReport()
 
             switch( severity )
             {
-            case RPT_SEVERITY_ERROR:   err_count++;  break;
+            case RPT_SEVERITY_ERROR: err_count++; break;
             case RPT_SEVERITY_WARNING: warn_count++; break;
-            default:                                 break;
+            default: break;
             }
 
             msg << item->ShowReport( &unitsProvider, severity, itemResolver );
         }
     }
 
-    msg << wxString::Format( wxT( "\n ** ERC messages: %d  Errors %d  Warnings %d\n" ),
-                             total_count,
-                             err_count,
+    msg << wxString::Format( wxT( "\n ** ERC messages: %d  Errors %d  Warnings %d\n" ), total_count, err_count,
                              warn_count );
 
     msg << wxT( "\n ** Ignored checks:\n" );
@@ -160,7 +156,7 @@ bool ERC_REPORT::WriteJsonReport( const wxString& aFullFileName )
 {
     std::ofstream jsonFileStream( aFullFileName.fn_str() );
 
-    UNITS_PROVIDER            unitsProvider( schIUScale, m_reportUnits );
+    UNITS_PROVIDER unitsProvider( schIUScale, m_reportUnits );
 
     RC_JSON::ERC_REPORT reportHead;
     wxFileName          fn( m_sch->GetFileName() );

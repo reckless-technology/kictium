@@ -35,27 +35,25 @@
 
 
 // Lists containing the scaling factors to apply for the junction/hop over sizes
-const std::vector<double> hopover_size_mult_list  = { 0.0, 1.7, 4.0, 6.0, 9.0, 12.0 };
+const std::vector<double> hopover_size_mult_list = { 0.0, 1.7, 4.0, 6.0, 9.0, 12.0 };
 const std::vector<double> junction_size_mult_list = { 0.0, 1.7, 4.0, 6.0, 9.0, 12.0 };
 
 const int schSettingsSchemaVersion = 1;
 
 
 SYMBOL_PARITY_SETTINGS::SYMBOL_PARITY_SETTINGS() :
-    m_MissingFields( true ),
-    m_ExtraFields( false ),
-    m_FieldTexts( true ),
-    m_FieldVisibilities( false ),
-    m_FieldStyles( false ),
-    m_FieldPositions( false ),
-    m_PinVisibilities( false ),
-    m_PinAltFunctions( true ),
-    m_ExcludeFromBoardFlags( true ),
-    m_DNPFlags( false ),
-    m_ExcludeFromBOMFlags( false ),
-    m_ExcludeFromPosFileFlags( true )
-{
-};
+        m_MissingFields( true ),
+        m_ExtraFields( false ),
+        m_FieldTexts( true ),
+        m_FieldVisibilities( false ),
+        m_FieldStyles( false ),
+        m_FieldPositions( false ),
+        m_PinVisibilities( false ),
+        m_PinAltFunctions( true ),
+        m_ExcludeFromBoardFlags( true ),
+        m_DNPFlags( false ),
+        m_ExcludeFromBOMFlags( false ),
+        m_ExcludeFromPosFileFlags( true ) {};
 
 
 SCHEMATIC_SETTINGS::SCHEMATIC_SETTINGS( JSON_SETTINGS* aParent, const std::string& aPath ) :
@@ -91,166 +89,148 @@ SCHEMATIC_SETTINGS::SCHEMATIC_SETTINGS( JSON_SETTINGS* aParent, const std::strin
 {
     EESCHEMA_SETTINGS* cfg = GetAppSettings<EESCHEMA_SETTINGS>( "sch" );
 
-    int defaultLineThickness = cfg ? cfg->m_Drawing.default_line_thickness : DEFAULT_LINE_WIDTH_MILS;
-    int defaultTextSize = cfg ? cfg->m_Drawing.default_text_size : DEFAULT_TEXT_SIZE;
-    int defaultPinSymbolSize = cfg ? cfg->m_Drawing.pin_symbol_size : DEFAULT_TEXT_SIZE / 2;
-    int defaultJunctionSizeChoice = cfg ? cfg->m_Drawing.junction_size_choice : 3;
-    int defaultHopOverSizeChoice = cfg ? cfg->m_Drawing.hop_over_size_choice : 0;
-    bool defaultIntersheetsRefShow = cfg ? cfg->m_Drawing.intersheets_ref_show : false;
-    bool defaultIntersheetsRefOwnPage = cfg ? cfg->m_Drawing.intersheets_ref_own_page : true;
-    bool defaultIntersheetsRefFormatShort = cfg ? cfg->m_Drawing.intersheets_ref_short : false;
-    wxString defaultIntersheetsRefPrefix = cfg ? cfg->m_Drawing.intersheets_ref_prefix
-                                               : wxString( wxS( DEFAULT_IREF_PREFIX ) );
-    wxString defaultIntersheetsRefSuffix = cfg ? cfg->m_Drawing.intersheets_ref_suffix
-                                               : wxString( wxS( DEFAULT_IREF_SUFFIX ) );
+    int      defaultLineThickness = cfg ? cfg->m_Drawing.default_line_thickness : DEFAULT_LINE_WIDTH_MILS;
+    int      defaultTextSize = cfg ? cfg->m_Drawing.default_text_size : DEFAULT_TEXT_SIZE;
+    int      defaultPinSymbolSize = cfg ? cfg->m_Drawing.pin_symbol_size : DEFAULT_TEXT_SIZE / 2;
+    int      defaultJunctionSizeChoice = cfg ? cfg->m_Drawing.junction_size_choice : 3;
+    int      defaultHopOverSizeChoice = cfg ? cfg->m_Drawing.hop_over_size_choice : 0;
+    bool     defaultIntersheetsRefShow = cfg ? cfg->m_Drawing.intersheets_ref_show : false;
+    bool     defaultIntersheetsRefOwnPage = cfg ? cfg->m_Drawing.intersheets_ref_own_page : true;
+    bool     defaultIntersheetsRefFormatShort = cfg ? cfg->m_Drawing.intersheets_ref_short : false;
+    wxString defaultIntersheetsRefPrefix =
+            cfg ? cfg->m_Drawing.intersheets_ref_prefix : wxString( wxS( DEFAULT_IREF_PREFIX ) );
+    wxString defaultIntersheetsRefSuffix =
+            cfg ? cfg->m_Drawing.intersheets_ref_suffix : wxString( wxS( DEFAULT_IREF_SUFFIX ) );
 
-    m_params.emplace_back( new PARAM<bool>( "drawing.intersheets_ref_show",
-            &m_IntersheetRefsShow, defaultIntersheetsRefShow ) );
+    m_params.emplace_back(
+            new PARAM<bool>( "drawing.intersheets_ref_show", &m_IntersheetRefsShow, defaultIntersheetsRefShow ) );
 
-    m_params.emplace_back( new PARAM<bool>( "drawing.intersheets_ref_own_page",
-            &m_IntersheetRefsListOwnPage, defaultIntersheetsRefOwnPage ) );
+    m_params.emplace_back( new PARAM<bool>( "drawing.intersheets_ref_own_page", &m_IntersheetRefsListOwnPage,
+                                            defaultIntersheetsRefOwnPage ) );
 
-    m_params.emplace_back( new PARAM<bool>( "drawing.intersheets_ref_short",
-            &m_IntersheetRefsFormatShort, defaultIntersheetsRefFormatShort ) );
+    m_params.emplace_back( new PARAM<bool>( "drawing.intersheets_ref_short", &m_IntersheetRefsFormatShort,
+                                            defaultIntersheetsRefFormatShort ) );
 
-    m_params.emplace_back( new PARAM<wxString>( "drawing.intersheets_ref_prefix",
-            &m_IntersheetRefsPrefix, defaultIntersheetsRefPrefix ) );
+    m_params.emplace_back( new PARAM<wxString>( "drawing.intersheets_ref_prefix", &m_IntersheetRefsPrefix,
+                                                defaultIntersheetsRefPrefix ) );
 
-    m_params.emplace_back( new PARAM<wxString>( "drawing.intersheets_ref_suffix",
-            &m_IntersheetRefsSuffix, defaultIntersheetsRefSuffix ) );
+    m_params.emplace_back( new PARAM<wxString>( "drawing.intersheets_ref_suffix", &m_IntersheetRefsSuffix,
+                                                defaultIntersheetsRefSuffix ) );
 
-    m_params.emplace_back( new PARAM<double>( "drawing.dashed_lines_dash_length_ratio",
-            &m_DashedLineDashRatio, 12.0 ) );   // Default from ISO 128-2
+    m_params.emplace_back( new PARAM<double>( "drawing.dashed_lines_dash_length_ratio", &m_DashedLineDashRatio,
+                                              12.0 ) ); // Default from ISO 128-2
 
-    m_params.emplace_back( new PARAM<double>( "drawing.dashed_lines_gap_length_ratio",
-            &m_DashedLineGapRatio, 3.0 ) );     // Default from ISO 128-2
+    m_params.emplace_back( new PARAM<double>( "drawing.dashed_lines_gap_length_ratio", &m_DashedLineGapRatio,
+                                              3.0 ) ); // Default from ISO 128-2
 
     m_params.emplace_back( new PARAM<bool>( "drawing.show_dnp_markers", &m_ShowDNPMarkers, true ) );
 
-    m_params.emplace_back( new PARAM<int>( "drawing.operating_point_overlay_v_precision",
-            &m_OPO_VPrecision, 3 ) );
+    m_params.emplace_back( new PARAM<int>( "drawing.operating_point_overlay_v_precision", &m_OPO_VPrecision, 3 ) );
 
-    m_params.emplace_back( new PARAM<wxString>( "drawing.operating_point_overlay_v_range",
-            &m_OPO_VRange, wxS( "~V" ) ) );
+    m_params.emplace_back(
+            new PARAM<wxString>( "drawing.operating_point_overlay_v_range", &m_OPO_VRange, wxS( "~V" ) ) );
 
-    m_params.emplace_back( new PARAM<int>( "drawing.operating_point_overlay_i_precision",
-            &m_OPO_IPrecision, 3 ) );
+    m_params.emplace_back( new PARAM<int>( "drawing.operating_point_overlay_i_precision", &m_OPO_IPrecision, 3 ) );
 
-    m_params.emplace_back( new PARAM<wxString>( "drawing.operating_point_overlay_i_range",
-            &m_OPO_IRange, wxS( "~A" ) ) );
+    m_params.emplace_back(
+            new PARAM<wxString>( "drawing.operating_point_overlay_i_range", &m_OPO_IRange, wxS( "~A" ) ) );
 
-    m_params.emplace_back( new PARAM_SCALED<int>( "drawing.default_line_thickness",
-            &m_DefaultLineWidth, schIUScale.MilsToIU( defaultLineThickness ),
-            schIUScale.MilsToIU( 5 ), schIUScale.MilsToIU( 1000 ), 1 / schIUScale.IU_PER_MILS ) );
+    m_params.emplace_back( new PARAM_SCALED<int>( "drawing.default_line_thickness", &m_DefaultLineWidth,
+                                                  schIUScale.MilsToIU( defaultLineThickness ), schIUScale.MilsToIU( 5 ),
+                                                  schIUScale.MilsToIU( 1000 ), 1 / schIUScale.IU_PER_MILS ) );
 
-    m_params.emplace_back( new PARAM_SCALED<int>( "drawing.default_text_size",
-            &m_DefaultTextSize, schIUScale.MilsToIU( defaultTextSize ),
-            schIUScale.MilsToIU( 5 ), schIUScale.MilsToIU( 1000 ), 1 / schIUScale.IU_PER_MILS ) );
+    m_params.emplace_back( new PARAM_SCALED<int>( "drawing.default_text_size", &m_DefaultTextSize,
+                                                  schIUScale.MilsToIU( defaultTextSize ), schIUScale.MilsToIU( 5 ),
+                                                  schIUScale.MilsToIU( 1000 ), 1 / schIUScale.IU_PER_MILS ) );
 
-    m_params.emplace_back( new PARAM<double>( "drawing.text_offset_ratio",
-            &m_TextOffsetRatio, DEFAULT_TEXT_OFFSET_RATIO, 0.0, 2.0 ) );
+    m_params.emplace_back(
+            new PARAM<double>( "drawing.text_offset_ratio", &m_TextOffsetRatio, DEFAULT_TEXT_OFFSET_RATIO, 0.0, 2.0 ) );
 
-    m_params.emplace_back( new PARAM<double>( "drawing.label_size_ratio",
-            &m_LabelSizeRatio, DEFAULT_LABEL_SIZE_RATIO, 0.0, 2.0 ) );
+    m_params.emplace_back(
+            new PARAM<double>( "drawing.label_size_ratio", &m_LabelSizeRatio, DEFAULT_LABEL_SIZE_RATIO, 0.0, 2.0 ) );
 
-    m_params.emplace_back( new PARAM<double>( "drawing.overbar_offset_ratio",
-            &m_FontMetrics.m_OverbarHeight, m_FontMetrics.m_OverbarHeight ) );
+    m_params.emplace_back( new PARAM<double>( "drawing.overbar_offset_ratio", &m_FontMetrics.m_OverbarHeight,
+                                              m_FontMetrics.m_OverbarHeight ) );
 
-    m_params.emplace_back( new PARAM_SCALED<int>( "drawing.pin_symbol_size",
-            &m_PinSymbolSize, schIUScale.MilsToIU( defaultPinSymbolSize ),
-            schIUScale.MilsToIU( 0 ), schIUScale.MilsToIU( 1000 ), 1 / schIUScale.IU_PER_MILS ) );
+    m_params.emplace_back( new PARAM_SCALED<int>( "drawing.pin_symbol_size", &m_PinSymbolSize,
+                                                  schIUScale.MilsToIU( defaultPinSymbolSize ), schIUScale.MilsToIU( 0 ),
+                                                  schIUScale.MilsToIU( 1000 ), 1 / schIUScale.IU_PER_MILS ) );
 
-    m_params.emplace_back( new PARAM_SCALED<int>( "connection_grid_size",
-            &m_ConnectionGridSize, schIUScale.MilsToIU( DEFAULT_CONNECTION_GRID_MILS ),
-            schIUScale.MilsToIU( MIN_CONNECTION_GRID_MILS ), schIUScale.MilsToIU( 10000 ),
-            1 / schIUScale.IU_PER_MILS ) );
+    m_params.emplace_back( new PARAM_SCALED<int>( "connection_grid_size", &m_ConnectionGridSize,
+                                                  schIUScale.MilsToIU( DEFAULT_CONNECTION_GRID_MILS ),
+                                                  schIUScale.MilsToIU( MIN_CONNECTION_GRID_MILS ),
+                                                  schIUScale.MilsToIU( 10000 ), 1 / schIUScale.IU_PER_MILS ) );
 
     // User choice for junction dot size ( e.g. none = 0, smallest = 1, small = 2, etc )
-    m_params.emplace_back( new PARAM<int>( "drawing.junction_size_choice",
-            &m_JunctionSizeChoice, defaultJunctionSizeChoice, 0, 5 ) );
+    m_params.emplace_back(
+            new PARAM<int>( "drawing.junction_size_choice", &m_JunctionSizeChoice, defaultJunctionSizeChoice, 0, 5 ) );
 
-    m_params.emplace_back( new PARAM<int>( "drawing.hop_over_size_choice",
-            &m_HopOverSizeChoice, defaultHopOverSizeChoice, 0, 5 ) );
+    m_params.emplace_back(
+            new PARAM<int>( "drawing.hop_over_size_choice", &m_HopOverSizeChoice, defaultHopOverSizeChoice, 0, 5 ) );
 
-    m_params.emplace_back( new PARAM<bool>( "compare_symbols.missing_fields",
-            &m_SymbolParity.m_MissingFields, true ) );
+    m_params.emplace_back( new PARAM<bool>( "compare_symbols.missing_fields", &m_SymbolParity.m_MissingFields, true ) );
 
-    m_params.emplace_back( new PARAM<bool>( "compare_symbols.extra_fields",
-            &m_SymbolParity.m_ExtraFields, false ) );
+    m_params.emplace_back( new PARAM<bool>( "compare_symbols.extra_fields", &m_SymbolParity.m_ExtraFields, false ) );
 
-    m_params.emplace_back( new PARAM<bool>( "compare_symbols.field_texts",
-            &m_SymbolParity.m_FieldTexts, true ) );
+    m_params.emplace_back( new PARAM<bool>( "compare_symbols.field_texts", &m_SymbolParity.m_FieldTexts, true ) );
 
-    m_params.emplace_back( new PARAM<bool>( "compare_symbols.field_visibilities",
-            &m_SymbolParity.m_FieldVisibilities, false ) );
+    m_params.emplace_back(
+            new PARAM<bool>( "compare_symbols.field_visibilities", &m_SymbolParity.m_FieldVisibilities, false ) );
 
-    m_params.emplace_back( new PARAM<bool>( "compare_symbols.field_styles",
-            &m_SymbolParity.m_FieldStyles, false ) );
+    m_params.emplace_back( new PARAM<bool>( "compare_symbols.field_styles", &m_SymbolParity.m_FieldStyles, false ) );
 
-    m_params.emplace_back( new PARAM<bool>( "compare_symbols.field_positions",
-            &m_SymbolParity.m_FieldPositions, false ) );
+    m_params.emplace_back(
+            new PARAM<bool>( "compare_symbols.field_positions", &m_SymbolParity.m_FieldPositions, false ) );
 
     m_params.emplace_back( new PARAM<bool>( "compare_symbols.pin_name_number_visibilities",
-            &m_SymbolParity.m_PinVisibilities, false ) );
+                                            &m_SymbolParity.m_PinVisibilities, false ) );
 
     m_params.emplace_back( new PARAM<bool>( "compare_symbols.pin_alt_function_definitions",
-            &m_SymbolParity.m_PinAltFunctions, true ) );
+                                            &m_SymbolParity.m_PinAltFunctions, true ) );
 
     m_params.emplace_back( new PARAM<bool>( "compare_symbols.exclude_from_board_flags",
-            &m_SymbolParity.m_ExcludeFromBoardFlags, true ) );
+                                            &m_SymbolParity.m_ExcludeFromBoardFlags, true ) );
 
-    m_params.emplace_back( new PARAM<bool>( "compare_symbols.dnp_flags",
-            &m_SymbolParity.m_DNPFlags, false ) );
+    m_params.emplace_back( new PARAM<bool>( "compare_symbols.dnp_flags", &m_SymbolParity.m_DNPFlags, false ) );
 
-    m_params.emplace_back( new PARAM<bool>( "compare_symbols.exclude_from_bom_flags",
-            &m_SymbolParity.m_ExcludeFromBOMFlags, false ) );
+    m_params.emplace_back(
+            new PARAM<bool>( "compare_symbols.exclude_from_bom_flags", &m_SymbolParity.m_ExcludeFromBOMFlags, false ) );
 
     m_params.emplace_back( new PARAM<bool>( "compare_symbols.exclude_from_position_file_flags",
-            &m_SymbolParity.m_ExcludeFromPosFileFlags, true ) );
+                                            &m_SymbolParity.m_ExcludeFromPosFileFlags, true ) );
 
-    m_params.emplace_back( new PARAM<wxString>( "bom_export_filename",
-            &m_BomExportFileName, "${PROJECTNAME}.csv" ) );
+    m_params.emplace_back( new PARAM<wxString>( "bom_export_filename", &m_BomExportFileName, "${PROJECTNAME}.csv" ) );
 
-    m_params.emplace_back( new PARAM<BOM_PRESET>( "bom_settings",
-            &m_BomSettings, BOM_PRESET::DefaultEditing() ) );
-    m_params.emplace_back( new PARAM_LIST<BOM_PRESET>( "bom_presets",
-            &m_BomPresets, {} ) );
+    m_params.emplace_back( new PARAM<BOM_PRESET>( "bom_settings", &m_BomSettings, BOM_PRESET::DefaultEditing() ) );
+    m_params.emplace_back( new PARAM_LIST<BOM_PRESET>( "bom_presets", &m_BomPresets, {} ) );
 
-    m_params.emplace_back( new PARAM<BOM_FMT_PRESET>( "bom_fmt_settings",
-            &m_BomFmtSettings, BOM_FMT_PRESET::CSV() ) );
-    m_params.emplace_back( new PARAM_LIST<BOM_FMT_PRESET>( "bom_fmt_presets",
-            &m_BomFmtPresets, {} ) );
+    m_params.emplace_back( new PARAM<BOM_FMT_PRESET>( "bom_fmt_settings", &m_BomFmtSettings, BOM_FMT_PRESET::CSV() ) );
+    m_params.emplace_back( new PARAM_LIST<BOM_FMT_PRESET>( "bom_fmt_presets", &m_BomFmtPresets, {} ) );
 
-    m_params.emplace_back( new PARAM<wxString>( "page_layout_descr_file",
-            &m_SchDrawingSheetFileName, "" ) );
+    m_params.emplace_back( new PARAM<wxString>( "page_layout_descr_file", &m_SchDrawingSheetFileName, "" ) );
 
-    m_params.emplace_back( new PARAM<wxString>( "plot_directory",
-            &m_PlotDirectoryName, "" ) );
+    m_params.emplace_back( new PARAM<wxString>( "plot_directory", &m_PlotDirectoryName, "" ) );
 
-    m_params.emplace_back( new PARAM<int>( "subpart_id_separator",
-            &m_SubpartIdSeparator, 0, 0, 126 ) );
+    m_params.emplace_back( new PARAM<int>( "subpart_id_separator", &m_SubpartIdSeparator, 0, 0, 126 ) );
 
-    m_params.emplace_back( new PARAM<int>( "subpart_first_id",
-            &m_SubpartFirstId, 'A', '1', 'z' ) );
+    m_params.emplace_back( new PARAM<int>( "subpart_first_id", &m_SubpartFirstId, 'A', '1', 'z' ) );
 
-    m_params.emplace_back( new PARAM<int>( "annotate_start_num",
-            &m_AnnotateStartNum, 0 ) );
+    m_params.emplace_back( new PARAM<int>( "annotate_start_num", &m_AnnotateStartNum, 0 ) );
 
     m_params.emplace_back( new PARAM<int>( "annotation.sort_order", &m_AnnotateSortOrder, 1, 0,
                                            4 ) ); // ANNOTATE_ORDER_T: across then down is Altium's default
 
-    m_params.emplace_back( new PARAM<int>( "annotation.method",
-            &m_AnnotateMethod, 0, 0, 2 ) );
+    m_params.emplace_back( new PARAM<int>( "annotation.method", &m_AnnotateMethod, 0, 0, 2 ) );
 
-    m_params.emplace_back( new PARAM<bool>( "annotation.reused_sheet_suffixes",
-            &m_AnnotateReusedSheetSuffixes, false ) );
+    m_params.emplace_back(
+            new PARAM<bool>( "annotation.reused_sheet_suffixes", &m_AnnotateReusedSheetSuffixes, false ) );
 
-    m_params.emplace_back( new PARAM<bool>( "annotation.increment_pasted_suffix",
-            &m_IncrementPastedSuffix, true ) );
+    m_params.emplace_back( new PARAM<bool>( "annotation.increment_pasted_suffix", &m_IncrementPastedSuffix, true ) );
 
     m_NgspiceSettings = std::make_shared<NGSPICE_SETTINGS>( this, "ngspice" );
 
-    m_params.emplace_back( new PARAM_LAMBDA<bool>( "reuse_designators",
+    m_params.emplace_back( new PARAM_LAMBDA<bool>(
+            "reuse_designators",
             [&]() -> bool
             {
                 return m_refDesTracker ? m_refDesTracker->GetReuseRefDes() : false;
@@ -261,9 +241,11 @@ SCHEMATIC_SETTINGS::SCHEMATIC_SETTINGS( JSON_SETTINGS* aParent, const std::strin
                     m_refDesTracker = std::make_shared<REFDES_TRACKER>();
 
                 m_refDesTracker->SetReuseRefDes( aReuse );
-            }, true ) );
+            },
+            true ) );
 
-    m_params.emplace_back( new PARAM_LAMBDA<std::string>( "used_designators",
+    m_params.emplace_back( new PARAM_LAMBDA<std::string>(
+            "used_designators",
             [&]() -> std::string
             {
                 if( m_refDesTracker )
@@ -277,9 +259,11 @@ SCHEMATIC_SETTINGS::SCHEMATIC_SETTINGS( JSON_SETTINGS* aParent, const std::strin
                     m_refDesTracker = std::make_shared<REFDES_TRACKER>();
 
                 m_refDesTracker->Deserialize( aData );
-            }, {} ) );
+            },
+            {} ) );
 
-    m_params.emplace_back( new PARAM_LAMBDA<nlohmann::json>( "variants",
+    m_params.emplace_back( new PARAM_LAMBDA<nlohmann::json>(
+            "variants",
             [&]() -> nlohmann::json
             {
                 nlohmann::json ret = nlohmann::json::array();
@@ -317,18 +301,19 @@ SCHEMATIC_SETTINGS::SCHEMATIC_SETTINGS( JSON_SETTINGS* aParent, const std::strin
                         }
                     }
                 }
-            }, nlohmann::json::array() ) );
+            },
+            nlohmann::json::array() ) );
 
     registerMigration( 0, 1,
-            [&]() -> bool
-            {
-                std::optional<double> tor = Get<double>( "drawing.text_offset_ratio" );
+                       [&]() -> bool
+                       {
+                           std::optional<double> tor = Get<double>( "drawing.text_offset_ratio" );
 
-                if( tor )
-                    Set( "drawing.label_size_ratio", *tor );
+                           if( tor )
+                               Set( "drawing.label_size_ratio", *tor );
 
-                return true;
-            } );
+                           return true;
+                       } );
 }
 
 
@@ -368,8 +353,8 @@ int SCHEMATIC_SETTINGS::GetJunctionSize()
 {
     PROJECT_FILE& projectFile = Pgm().GetSettingsManager().Prj().GetProjectFile();
 
-    double        multiplier = junction_size_mult_list[m_JunctionSizeChoice];
-    int           dotSize = KiROUND( projectFile.NetSettings()->GetDefaultNetclass()->GetWireWidth() * multiplier );
+    double multiplier = junction_size_mult_list[m_JunctionSizeChoice];
+    int    dotSize = KiROUND( projectFile.NetSettings()->GetDefaultNetclass()->GetWireWidth() * multiplier );
 
     return std::max( dotSize, 1 );
 }

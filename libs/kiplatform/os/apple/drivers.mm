@@ -26,13 +26,14 @@
 
 bool KIPLATFORM::DRIVERS::Valid3DConnexionDriverVersion()
 {
-    NSArray *searchPaths = NSSearchPathForDirectoriesInDomains(NSLibraryDirectory, NSLocalDomainMask, YES);
-    NSString *libraryDirectory = searchPaths.firstObject;
-    NSString *frameworkPath = [libraryDirectory stringByAppendingPathComponent:@"Frameworks/3DconnexionNavlib.framework"];
+    NSArray*  searchPaths = NSSearchPathForDirectoriesInDomains( NSLibraryDirectory, NSLocalDomainMask, YES );
+    NSString* libraryDirectory = searchPaths.firstObject;
+    NSString* frameworkPath =
+            [libraryDirectory stringByAppendingPathComponent:@"Frameworks/3DconnexionNavlib.framework"];
 
-    NSBundle *frameworkBundle = [NSBundle bundleWithPath:frameworkPath];
-    NSDictionary *infoDictionary = [frameworkBundle infoDictionary];
-    NSString *version = infoDictionary[@"CFBundleShortVersionString"];
+    NSBundle*     frameworkBundle = [NSBundle bundleWithPath:frameworkPath];
+    NSDictionary* infoDictionary = [frameworkBundle infoDictionary];
+    NSString*     version = infoDictionary[@"CFBundleShortVersionString"];
 
     if( !version )
         return false;

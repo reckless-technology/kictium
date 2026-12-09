@@ -55,4 +55,4 @@ public:
     bool SetTranslation( const SGPOINT& aTranslation ) noexcept;
 };
 
-#endif  // IFSG_TRANSFORM_H
+#endif // IFSG_TRANSFORM_H

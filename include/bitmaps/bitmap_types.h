@@ -27,7 +27,7 @@
 //FIXME: cannot include only this file in wxWidgets 2.9.3
 // test if it works under stable release
 // #include <wx/bitmap.h>   // only to define wxBitmap
-class wxBitmap;     // only to define wxBitmap
+class wxBitmap; // only to define wxBitmap
 class wxBitmapBundle;
 class wxWindow;
 class wxString;
@@ -85,8 +85,7 @@ KICOMMON_API void ClearScaledBitmapCache();
  * @param aHeight is the requested image height for the source bitmap, or -1 for any height
  * @param aQuantized if true scaling will be rounded to integers (2X, 3X, etc.).
  */
-KICOMMON_API wxBitmap KiScaledBitmap( BITMAPS aBitmap, wxWindow* aWindow, int aHeight = -1,
-                                      bool aQuantized = false );
+KICOMMON_API wxBitmap KiScaledBitmap( BITMAPS aBitmap, wxWindow* aWindow, int aHeight = -1, bool aQuantized = false );
 
 /**
  * Overload of the above function that takes another wxBitmap as a parameter.
@@ -110,4 +109,4 @@ KICOMMON_API int KiIconScale( wxWindow* aWindow );
  */
 KICOMMON_API wxBitmap* KiBitmapNew( BITMAPS aBitmap );
 
-#endif  // BITMAP_TYPES_H_
+#endif // BITMAP_TYPES_H_

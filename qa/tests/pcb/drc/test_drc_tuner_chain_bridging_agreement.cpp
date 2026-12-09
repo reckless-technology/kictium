@@ -53,7 +53,7 @@ namespace
 {
 
 constexpr double EPS_IU = 1.0;
-constexpr int    PAD_SIZE_NM = 500'000;  // 0.5 mm in nm
+constexpr int    PAD_SIZE_NM = 500'000; // 0.5 mm in nm
 
 
 PAD* addPad( FOOTPRINT* aFp, NETINFO_ITEM* aNet, const VECTOR2I& aPos )
@@ -95,7 +95,7 @@ long long tunerBridging( BOARD* aBoard, const wxString& aChain )
     return tuner.GetCachedBridgingLength( aBoard, aChain, nullptr );
 }
 
-}  // namespace
+} // namespace
 
 
 BOOST_AUTO_TEST_SUITE( DRCTunerChainBridgingAgreement )
@@ -111,10 +111,10 @@ BOOST_AUTO_TEST_CASE( TwoPadTwoNetFootprintAgrees )
     NETINFO_ITEM* netB = addNet( &board, wxS( "/B" ), 2, wxS( "SIG" ) );
 
     FOOTPRINT* fp = addFootprint( &board );
-    addPad( fp, netA, VECTOR2I( -1'000'000, 0 ) );  // -1 mm
-    addPad( fp, netB, VECTOR2I(  1'000'000, 0 ) );  // +1 mm
+    addPad( fp, netA, VECTOR2I( -1'000'000, 0 ) ); // -1 mm
+    addPad( fp, netB, VECTOR2I( 1'000'000, 0 ) );  // +1 mm
 
-    double drcLen = BoardChainBridgingLength( &board, wxS( "SIG" ) );
+    double    drcLen = BoardChainBridgingLength( &board, wxS( "SIG" ) );
     long long tunerLen = tunerBridging( &board, wxS( "SIG" ) );
 
     BOOST_CHECK_CLOSE( drcLen, 2'000'000.0, 0.001 );
@@ -133,11 +133,11 @@ BOOST_AUTO_TEST_CASE( ThreePadTwoNetFootprintAgrees )
     NETINFO_ITEM* netB = addNet( &board, wxS( "/B" ), 2, wxS( "SIG" ) );
 
     FOOTPRINT* fp = addFootprint( &board );
-    addPad( fp, netA, VECTOR2I( -2'500'000, 0 ) );  // -2.5 mm  net A
-    addPad( fp, netA, VECTOR2I(          0, 0 ) );  //    0 mm  net A
-    addPad( fp, netB, VECTOR2I(  2'500'000, 0 ) );  // +2.5 mm  net B
+    addPad( fp, netA, VECTOR2I( -2'500'000, 0 ) ); // -2.5 mm  net A
+    addPad( fp, netA, VECTOR2I( 0, 0 ) );          //    0 mm  net A
+    addPad( fp, netB, VECTOR2I( 2'500'000, 0 ) );  // +2.5 mm  net B
 
-    double drcLen = BoardChainBridgingLength( &board, wxS( "SIG" ) );
+    double    drcLen = BoardChainBridgingLength( &board, wxS( "SIG" ) );
     long long tunerLen = tunerBridging( &board, wxS( "SIG" ) );
 
     // Max pairwise cross-net span is from -2.5 mm (A) to +2.5 mm (B) = 5 mm.
@@ -158,11 +158,11 @@ BOOST_AUTO_TEST_CASE( ThreePadThreeNetFootprintAgrees )
     NETINFO_ITEM* netC = addNet( &board, wxS( "/C" ), 3, wxS( "SIG" ) );
 
     FOOTPRINT* fp = addFootprint( &board );
-    addPad( fp, netA, VECTOR2I( -2'500'000, 0 ) );  // -2.5 mm  net A
-    addPad( fp, netB, VECTOR2I(          0, 0 ) );  //    0 mm  net B
-    addPad( fp, netC, VECTOR2I(  2'500'000, 0 ) );  // +2.5 mm  net C
+    addPad( fp, netA, VECTOR2I( -2'500'000, 0 ) ); // -2.5 mm  net A
+    addPad( fp, netB, VECTOR2I( 0, 0 ) );          //    0 mm  net B
+    addPad( fp, netC, VECTOR2I( 2'500'000, 0 ) );  // +2.5 mm  net C
 
-    double drcLen = BoardChainBridgingLength( &board, wxS( "SIG" ) );
+    double    drcLen = BoardChainBridgingLength( &board, wxS( "SIG" ) );
     long long tunerLen = tunerBridging( &board, wxS( "SIG" ) );
 
     // Max pairwise cross-net span is -2.5 mm (A) to +2.5 mm (C) = 5 mm.  Pre-fix the
@@ -186,10 +186,10 @@ BOOST_AUTO_TEST_CASE( FourPadTwoNetFootprintAgrees )
     FOOTPRINT* fp = addFootprint( &board );
     addPad( fp, netA, VECTOR2I( -3'000'000, 0 ) );
     addPad( fp, netA, VECTOR2I( -1'000'000, 0 ) );
-    addPad( fp, netB, VECTOR2I(  1'000'000, 0 ) );
-    addPad( fp, netB, VECTOR2I(  3'000'000, 0 ) );
+    addPad( fp, netB, VECTOR2I( 1'000'000, 0 ) );
+    addPad( fp, netB, VECTOR2I( 3'000'000, 0 ) );
 
-    double drcLen = BoardChainBridgingLength( &board, wxS( "SIG" ) );
+    double    drcLen = BoardChainBridgingLength( &board, wxS( "SIG" ) );
     long long tunerLen = tunerBridging( &board, wxS( "SIG" ) );
 
     BOOST_CHECK_CLOSE( drcLen, 6'000'000.0, 0.001 );
@@ -207,10 +207,10 @@ BOOST_AUTO_TEST_CASE( ThreePadSingleNetFootprintAgreesAtZero )
 
     FOOTPRINT* fp = addFootprint( &board );
     addPad( fp, netA, VECTOR2I( -2'000'000, 0 ) );
-    addPad( fp, netA, VECTOR2I(          0, 0 ) );
-    addPad( fp, netA, VECTOR2I(  2'000'000, 0 ) );
+    addPad( fp, netA, VECTOR2I( 0, 0 ) );
+    addPad( fp, netA, VECTOR2I( 2'000'000, 0 ) );
 
-    double drcLen = BoardChainBridgingLength( &board, wxS( "SIG" ) );
+    double    drcLen = BoardChainBridgingLength( &board, wxS( "SIG" ) );
     long long tunerLen = tunerBridging( &board, wxS( "SIG" ) );
 
     BOOST_CHECK_EQUAL( drcLen, 0.0 );

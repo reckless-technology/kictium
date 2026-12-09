@@ -36,13 +36,16 @@ class wxAuiToolBar;
 class wxStaticText;
 class DISPLAY_FOOTPRINTS_FRAME;
 
-namespace CV { struct IFACE; }
+namespace CV
+{
+struct IFACE;
+}
 
 // The undo/redo list is composed of vectors of associations
-typedef std::vector< CVPCB_ASSOCIATION >       CVPCB_UNDO_REDO_ENTRIES;
+typedef std::vector<CVPCB_ASSOCIATION> CVPCB_UNDO_REDO_ENTRIES;
 
 // The undo list is a vector of undo entries
-typedef std::vector< CVPCB_UNDO_REDO_ENTRIES > CVPCB_UNDO_REDO_LIST;
+typedef std::vector<CVPCB_UNDO_REDO_ENTRIES> CVPCB_UNDO_REDO_LIST;
 
 
 /**
@@ -53,7 +56,7 @@ class CVPCB_MAINFRAME : public KIWAY_PLAYER
 public:
     ~CVPCB_MAINFRAME();
 
-    bool OpenProjectFiles( const std::vector<wxString>& aFileSet, int aCtl=0 ) override;
+    bool OpenProjectFiles( const std::vector<wxString>& aFileSet, int aCtl = 0 ) override;
 
     void KiwayMailIn( KIWAY_MAIL_EVENT& aEvent ) override;
 
@@ -62,9 +65,9 @@ public:
      */
     enum CVPCB_FILTER_ACTION
     {
-        FILTER_DISABLE,     ///< Turn off the filter
-        FILTER_ENABLE,      ///< Turn on the filter
-        FILTER_TOGGLE       ///< Toggle the filter state
+        FILTER_DISABLE, ///< Turn off the filter
+        FILTER_ENABLE,  ///< Turn on the filter
+        FILTER_TOGGLE   ///< Toggle the filter state
     };
 
     /**
@@ -72,10 +75,10 @@ public:
      */
     enum CONTROL_TYPE
     {
-        CONTROL_NONE,            ///< No controls have focus
-        CONTROL_LIBRARY,         ///< Library listbox
-        CONTROL_COMPONENT,       ///< Component listbox
-        CONTROL_FOOTPRINT        ///< Footprint listbox
+        CONTROL_NONE,      ///< No controls have focus
+        CONTROL_LIBRARY,   ///< Library listbox
+        CONTROL_COMPONENT, ///< Component listbox
+        CONTROL_FOOTPRINT  ///< Footprint listbox
     };
 
     /**
@@ -92,8 +95,8 @@ public:
      */
     enum ITEM_DIR
     {
-        ITEM_NEXT,  ///< The next item
-        ITEM_PREV   ///< The previous item
+        ITEM_NEXT, ///< The next item
+        ITEM_PREV  ///< The previous item
     };
 
     /**
@@ -101,10 +104,7 @@ public:
      *
      * @return true if the any changes have not been saved
      */
-    bool IsContentModified() const override
-    {
-        return m_modified;
-    }
+    bool IsContentModified() const override { return m_modified; }
 
     /**
      * @return a pointer on the Footprint Viewer frame, if exists, or NULL
@@ -153,8 +153,7 @@ public:
      * @param aFilter The filter to modify
      * @param aAction What action (on, off or toggle) to take
      */
-    void SetFootprintFilter( FOOTPRINTS_LISTBOX::FP_FILTER_T aFilter,
-                             CVPCB_MAINFRAME::CVPCB_FILTER_ACTION aAction );
+    void SetFootprintFilter( FOOTPRINTS_LISTBOX::FP_FILTER_T aFilter, CVPCB_MAINFRAME::CVPCB_FILTER_ACTION aAction );
 
     /**
      * Undo the most recent associations that were performed.
@@ -166,27 +165,15 @@ public:
      */
     void RedoAssociation();
 
-    int GetUndoCommandCount() const override
-    {
-        return m_undoList.size();
-    }
+    int GetUndoCommandCount() const override { return m_undoList.size(); }
 
-    int GetRedoCommandCount() const override
-    {
-        return m_redoList.size();
-    }
+    int GetRedoCommandCount() const override { return m_redoList.size(); }
 
     // Cvpcb does not handle a undo/redo description (it does not use a UNDO_REDO_CONTAINER,
     // but a CVPCB_UNDO_REDO_LIST to store the undo/redo commands)
-    wxString GetUndoActionDescription() const override
-    {
-        return wxEmptyString;
-    }
+    wxString GetUndoActionDescription() const override { return wxEmptyString; }
 
-    wxString GetRedoActionDescription() const override
-    {
-        return wxEmptyString;
-    }
+    wxString GetRedoActionDescription() const override { return wxEmptyString; }
 
     /**
      * Associate a footprint with a specific component in the list.
@@ -199,8 +186,7 @@ public:
      * @param aNewEntry specifies if this association should be a new entry in the undo list
      * @param aAddUndoItem specifies if an undo item should be created for this association
      */
-    void AssociateFootprint( const CVPCB_ASSOCIATION& aAssociation, bool aNewEntry = true,
-                             bool aAddUndoItem = true );
+    void AssociateFootprint( const CVPCB_ASSOCIATION& aAssociation, bool aNewEntry = true, bool aAddUndoItem = true );
 
     /*
      * Functions to build the listbox contents
@@ -275,10 +261,10 @@ public:
      */
     enum CRITERIA
     {
-        ALL_COMPONENTS,     ///< All components
-        SEL_COMPONENTS,     ///< Selected components
-        NA_COMPONENTS,      ///< Not associated components
-        ASSOC_COMPONENTS    ///< Associated components
+        ALL_COMPONENTS,  ///< All components
+        SEL_COMPONENTS,  ///< Selected components
+        NA_COMPONENTS,   ///< Not associated components
+        ASSOC_COMPONENTS ///< Associated components
     };
 
     /**
@@ -288,8 +274,8 @@ public:
      * @param aCriteria is the criteria to use for finding the indices
      * @return a vector containing all the indices
      */
-    std::vector<unsigned int> GetComponentIndices(
-            CVPCB_MAINFRAME::CRITERIA aCriteria = CVPCB_MAINFRAME::ALL_COMPONENTS );
+    std::vector<unsigned int>
+    GetComponentIndices( CVPCB_MAINFRAME::CRITERIA aCriteria = CVPCB_MAINFRAME::ALL_COMPONENTS );
 
     /**
      * @return the LIB_ID of the selected footprint in footprint listview
@@ -359,8 +345,7 @@ private:
      *  (can be NULL)
      * @return the error count ( 0 = no error)
      */
-    int buildEquivalenceList( FOOTPRINT_EQUIVALENCE_LIST& aList,
-                              wxString* aErrorMessages = nullptr );
+    int buildEquivalenceList( FOOTPRINT_EQUIVALENCE_LIST& aList, wxString* aErrorMessages = nullptr );
 
     void refreshAfterSymbolSearch( COMPONENT* aSymbol );
 
@@ -368,40 +353,39 @@ public:
     FOOTPRINT_LIST* m_FootprintsList;
 
 protected:
-    bool            m_modified;
-    bool            m_skipComponentSelect;  // skip component selection event during
-                                            // automatic selection/deletion of associations
+    bool m_modified;
+    bool m_skipComponentSelect; // skip component selection event during
+                                // automatic selection/deletion of associations
 
-    bool            m_initialized;          // true after creating widgets.
-    bool            m_cannotClose;          // true when the cvpcb frame cannot be closed
-                                            // (mainly during reading a netlist sent by Eeschema)
+    bool m_initialized; // true after creating widgets.
+    bool m_cannotClose; // true when the cvpcb frame cannot be closed
+                        // (mainly during reading a netlist sent by Eeschema)
 
 private:
     friend struct CV::IFACE;
 
-    NETLIST                   m_netlist;
-    int                       m_filteringOptions;
-    FOOTPRINTS_LISTBOX*       m_footprintListBox;
-    LIBRARY_LISTBOX*          m_librariesListBox;
-    SYMBOLS_LISTBOX*          m_symbolsListBox;
-    wxTextCtrl*               m_tcFilterString;
-    wxStaticText*             m_statusLine1;
-    wxStaticText*             m_statusLine2;
-    wxStaticText*             m_statusLine3;
-    wxButton*                 m_saveAndContinue;
+    NETLIST             m_netlist;
+    int                 m_filteringOptions;
+    FOOTPRINTS_LISTBOX* m_footprintListBox;
+    LIBRARY_LISTBOX*    m_librariesListBox;
+    SYMBOLS_LISTBOX*    m_symbolsListBox;
+    wxTextCtrl*         m_tcFilterString;
+    wxStaticText*       m_statusLine1;
+    wxStaticText*       m_statusLine2;
+    wxStaticText*       m_statusLine3;
+    wxButton*           m_saveAndContinue;
 
-    TOOL_DISPATCHER*          m_toolDispatcher;
+    TOOL_DISPATCHER* m_toolDispatcher;
 
     // Context menus for the list boxes
-    ACTION_MENU*              m_footprintContextMenu;
-    ACTION_MENU*              m_symbolsContextMenu;
+    ACTION_MENU* m_footprintContextMenu;
+    ACTION_MENU* m_symbolsContextMenu;
 
-    CVPCB_UNDO_REDO_LIST      m_undoList;
-    CVPCB_UNDO_REDO_LIST      m_redoList;
+    CVPCB_UNDO_REDO_LIST m_undoList;
+    CVPCB_UNDO_REDO_LIST m_redoList;
 
-    wxTimer*                  m_filterTimer;
-    bool                      m_viewerPendingUpdate;
-
+    wxTimer* m_filterTimer;
+    bool     m_viewerPendingUpdate;
 };
 
-#endif  //#ifndef _CVPCB_MAINFRAME_H_
+#endif //#ifndef _CVPCB_MAINFRAME_H_

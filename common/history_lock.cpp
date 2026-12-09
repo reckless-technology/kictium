@@ -64,8 +64,8 @@ HISTORY_LOCK_MANAGER::HISTORY_LOCK_MANAGER( const wxString& aProjectPath, const 
         m_indexOwned( false ),
         m_staleTimeoutSec( aStaleTimeoutSec <= 0 ? ADVANCED_CFG::GetCfg().m_HistoryLockStaleTimeout : aStaleTimeoutSec )
 {
-    wxLogTrace( HISTORY_LOCK_TRACE, "Attempting to acquire lock for project: %s (timeout: %d sec)",
-               aProjectPath, m_staleTimeoutSec );
+    wxLogTrace( HISTORY_LOCK_TRACE, "Attempting to acquire lock for project: %s (timeout: %d sec)", aProjectPath,
+                m_staleTimeoutSec );
 
     // Layer 1: Acquire file-based lock to prevent cross-instance conflicts
     if( !acquireFileLock() )
@@ -129,9 +129,7 @@ wxString HISTORY_LOCK_MANAGER::GetLockHolder() const
 {
     if( m_fileLock && !m_fileLock->Locked() )
     {
-        return wxString::Format( wxS( "%s@%s" ),
-                                m_fileLock->GetUsername(),
-                                m_fileLock->GetHostname() );
+        return wxString::Format( wxS( "%s@%s" ), m_fileLock->GetUsername(), m_fileLock->GetHostname() );
     }
     return wxEmptyString;
 }
@@ -146,8 +144,7 @@ bool HISTORY_LOCK_MANAGER::acquireFileLock()
 
         if( !wxFileName::Mkdir( m_historyPath, 0777, wxPATH_MKDIR_FULL ) )
         {
-            m_lockError = wxString::Format(
-                _( "Cannot create history directory: %s" ), m_historyPath );
+            m_lockError = wxString::Format( _( "Cannot create history directory: %s" ), m_historyPath );
             return false;
         }
     }
@@ -156,10 +153,8 @@ bool HISTORY_LOCK_MANAGER::acquireFileLock()
 
     if( !m_fileLock->Locked() )
     {
-        m_lockError = wxString::Format(
-            _( "History repository is locked by %s@%s" ),
-            m_fileLock->GetUsername(),
-            m_fileLock->GetHostname() );
+        m_lockError = wxString::Format( _( "History repository is locked by %s@%s" ), m_fileLock->GetUsername(),
+                                        m_fileLock->GetHostname() );
         return false;
     }
 
@@ -179,8 +174,7 @@ bool HISTORY_LOCK_MANAGER::openRepository()
 {
     if( !wxDirExists( m_historyPath ) )
     {
-        m_lockError = wxString::Format(
-            _( "History directory does not exist: %s" ), m_historyPath );
+        m_lockError = wxString::Format( _( "History directory does not exist: %s" ), m_historyPath );
         return false;
     }
 
@@ -262,11 +256,10 @@ bool HISTORY_LOCK_MANAGER::IsLockStale( const wxString& aProjectPath, int aStale
     wxDateTime now = wxDateTime::Now();
     wxTimeSpan age = now - modTime;
 
-    wxLogTrace( HISTORY_LOCK_TRACE, "Lock file age: %d seconds (stale threshold: %d)",
-               (int)age.GetSeconds().ToLong(), aStaleTimeoutSec );
+    wxLogTrace( HISTORY_LOCK_TRACE, "Lock file age: %d seconds (stale threshold: %d)", (int) age.GetSeconds().ToLong(),
+                aStaleTimeoutSec );
 
-    return age.GetSeconds().ToLong() > aStaleTimeoutSec
-           && LOCKFILE::Inspect( historyLockPath( aProjectPath ) ).Valid();
+    return age.GetSeconds().ToLong() > aStaleTimeoutSec && LOCKFILE::Inspect( historyLockPath( aProjectPath ) ).Valid();
 }
 
 

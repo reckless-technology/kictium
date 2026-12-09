@@ -102,8 +102,8 @@ void DESIGN_BLOCK_PANE::RefreshLibs()
 }
 
 
-DESIGN_BLOCK* DESIGN_BLOCK_PANE::GetDesignBlock( const LIB_ID& aLibId, bool aUseCacheLib [[maybe_unused]], bool aShowErrorMsg,
-                                                 wxString* aErrorMsg )
+DESIGN_BLOCK* DESIGN_BLOCK_PANE::GetDesignBlock( const LIB_ID& aLibId, bool aUseCacheLib [[maybe_unused]],
+                                                 bool aShowErrorMsg, wxString* aErrorMsg )
 {
     DESIGN_BLOCK_LIBRARY_ADAPTER* prjLibs = m_frame->Prj().DesignBlockLibs();
 
@@ -170,12 +170,12 @@ wxString DESIGN_BLOCK_PANE::createNewDesignBlockLibrary( const wxString& aDialog
         IO_RELEASER<DESIGN_BLOCK_IO> pi( DESIGN_BLOCK_IO_MGR::FindPlugin( piType ) );
 
         bool writable = false;
-        bool exists   = false;
+        bool exists = false;
 
         try
         {
             writable = pi->IsLibraryWritable( libPath );
-            exists   = fn.Exists();
+            exists = fn.Exists();
         }
         catch( const IO_ERROR& )
         {
@@ -232,8 +232,8 @@ bool DESIGN_BLOCK_PANE::AddDesignBlockLibrary( const wxString& aDialogTitle, con
         return false;
 
     // Open a dialog to ask for a description
-    wxString description = wxGetTextFromUser( _( "Enter a description for the library:" ), aDialogTitle,
-                                              wxEmptyString, m_frame );
+    wxString description =
+            wxGetTextFromUser( _( "Enter a description for the library:" ), aDialogTitle, wxEmptyString, m_frame );
 
     DESIGN_BLOCK_IO_MGR::DESIGN_BLOCK_FILE_T lib_type = DESIGN_BLOCK_IO_MGR::GuessPluginTypeFromLibPath( libPath );
 
@@ -347,8 +347,8 @@ bool DESIGN_BLOCK_PANE::DeleteDesignBlockFromLibrary( const LIB_ID& aLibId, bool
     }
 
     // Confirmation
-    wxString msg = wxString::Format( _( "Delete design block '%s' in library '%s' from disk?" ),
-                                     dbname.GetData(), libname.GetData() );
+    wxString msg = wxString::Format( _( "Delete design block '%s' in library '%s' from disk?" ), dbname.GetData(),
+                                     libname.GetData() );
 
     if( aConfirm && !IsOK( m_frame, msg ) )
         return false;
@@ -433,8 +433,8 @@ bool DESIGN_BLOCK_PANE::EditDesignBlockProperties( const LIB_ID& aLibId )
 
 bool DESIGN_BLOCK_PANE::checkOverwrite( wxWindow* aFrame, wxString& libname, wxString& newName )
 {
-    wxString msg = wxString::Format( _( "Design block '%s' already exists in library '%s'." ),
-                                     newName.GetData(), libname.GetData() );
+    wxString msg = wxString::Format( _( "Design block '%s' already exists in library '%s'." ), newName.GetData(),
+                                     libname.GetData() );
 
     if( OKOrCancelDialog( aFrame, _( "Confirmation" ), msg, _( "Overwrite existing design block?" ), _( "Overwrite" ) )
         != wxID_OK )

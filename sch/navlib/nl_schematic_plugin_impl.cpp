@@ -85,12 +85,13 @@ void NL_SCHEMATIC_PLUGIN_IMPL::SetCanvas( EDA_DRAW_PANEL_GAL* aViewport )
 
         if( init )
         {
-            SafeNavlibInit( [this]()
-            {
-                EnableNavigation( true );
-                PutFrameTimingSource( TimingSource::SpaceMouse );
-                exportCommandsAndImages();
-            } );
+            SafeNavlibInit(
+                    [this]()
+                    {
+                        EnableNavigation( true );
+                        PutFrameTimingSource( TimingSource::SpaceMouse );
+                        exportCommandsAndImages();
+                    } );
         }
     }
 }
@@ -210,8 +211,7 @@ void NL_SCHEMATIC_PLUGIN_IMPL::exportCommandsAndImages()
             {
                 wxStreamBuffer* streamBuffer = imageStream.GetOutputStreamBuffer();
                 TDx::CImage     tdxImage = TDx::CImage::FromData( "", 0, name.c_str() );
-                tdxImage.AssignImage( std::string( reinterpret_cast<const char*>(
-                                                           streamBuffer->GetBufferStart() ),
+                tdxImage.AssignImage( std::string( reinterpret_cast<const char*>( streamBuffer->GetBufferStart() ),
                                                    streamBuffer->GetBufferSize() ),
                                       0 );
 
@@ -222,8 +222,8 @@ void NL_SCHEMATIC_PLUGIN_IMPL::exportCommandsAndImages()
 
         if( iter != categoryStore.end() )
         {
-            wxLogTrace( m_logTrace, wxT( "Inserting command: %s,  description: %s,  in category:  %s" ),
-                        name, description, iter->first );
+            wxLogTrace( m_logTrace, wxT( "Inserting command: %s,  description: %s,  in category:  %s" ), name,
+                        description, iter->first );
 
             iter->second->push_back( CCommand( name, label, description ) );
         }

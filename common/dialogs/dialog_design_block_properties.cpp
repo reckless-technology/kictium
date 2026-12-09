@@ -30,10 +30,10 @@
 
 #include <design_block.h>
 
-DIALOG_DESIGN_BLOCK_PROPERTIES::DIALOG_DESIGN_BLOCK_PROPERTIES( wxWindow*     aParent,
-                                                                DESIGN_BLOCK* aDesignBlock,
-                                                                bool          aDisableName ) :
-        DIALOG_DESIGN_BLOCK_PROPERTIES_BASE( aParent ), m_designBlock( aDesignBlock )
+DIALOG_DESIGN_BLOCK_PROPERTIES::DIALOG_DESIGN_BLOCK_PROPERTIES( wxWindow* aParent, DESIGN_BLOCK* aDesignBlock,
+                                                                bool aDisableName ) :
+        DIALOG_DESIGN_BLOCK_PROPERTIES_BASE( aParent ),
+        m_designBlock( aDesignBlock )
 {
     m_textName->SetEditable( !aDisableName );
 
@@ -95,9 +95,8 @@ bool DIALOG_DESIGN_BLOCK_PROPERTIES::TransferDataFromWindow()
 
     if( illegalCh )
     {
-        wxString msg = wxString::Format( _( "Illegal character '%c' in name '%s'." ),
-                                         illegalCh,
-                                         m_textName->GetValue() );
+        wxString msg =
+                wxString::Format( _( "Illegal character '%c' in name '%s'." ), illegalCh, m_textName->GetValue() );
 
         KICAD_MESSAGE_DIALOG errdlg( this, msg, _( "Error" ) );
         errdlg.ShowModal();
@@ -211,5 +210,3 @@ bool DIALOG_DESIGN_BLOCK_PROPERTIES::TransferDataFromGrid()
 
     return true;
 }
-
-

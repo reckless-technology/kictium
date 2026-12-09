@@ -23,7 +23,7 @@
 
 #include "dialog_sch_find_base.h"
 
-#include <wx/fdrepdlg.h>          // Use the wxFindReplaceDialog events, data, and enums.
+#include <wx/fdrepdlg.h> // Use the wxFindReplaceDialog events, data, and enums.
 
 class SCH_BASE_FRAME;
 class SCH_FIND_REPLACE_TOOL;
@@ -33,15 +33,14 @@ struct SCH_SEARCH_DATA;
 class DIALOG_SCH_FIND : public DIALOG_SCH_FIND_BASE
 {
 public:
-    DIALOG_SCH_FIND( SCH_BASE_FRAME* aParent, SCH_SEARCH_DATA* aData,
-                     const wxPoint& aPosition = wxDefaultPosition,
+    DIALOG_SCH_FIND( SCH_BASE_FRAME* aParent, SCH_SEARCH_DATA* aData, const wxPoint& aPosition = wxDefaultPosition,
                      const wxSize& aSize = wxDefaultSize, int aStyle = 0 );
     ~DIALOG_SCH_FIND() override = default;
 
-    void SetFindEntries( const wxArrayString& aEntries, const wxString& aFindString );
+    void          SetFindEntries( const wxArrayString& aEntries, const wxString& aFindString );
     wxArrayString GetFindEntries() const;
 
-    void SetReplaceEntries( const wxArrayString& aEntries );
+    void          SetReplaceEntries( const wxArrayString& aEntries );
     wxArrayString GetReplaceEntries() const { return m_comboReplace->GetStrings(); }
 
 protected:

@@ -65,7 +65,8 @@ bool X3D::ReadTransform( wxXmlNode* aNode, X3DNODE* aParent, X3D_DICT& aDict )
 }
 
 
-bool X3D::ReadSwitch( wxXmlNode* aNode [[maybe_unused]], X3DNODE* aParent [[maybe_unused]], X3D_DICT& aDict [[maybe_unused]] )
+bool X3D::ReadSwitch( wxXmlNode* aNode [[maybe_unused]], X3DNODE* aParent [[maybe_unused]],
+                      X3D_DICT& aDict [[maybe_unused]] )
 {
     // XXX - TO BE IMPLEMENTED
     return false;
@@ -227,7 +228,7 @@ bool X3D::ReadCoordinates( wxXmlNode* aNode, X3DNODE* aParent, X3D_DICT& aDict )
 bool X3D::ParseSFBool( const wxString& aSource, bool& aResult )
 {
     wxStringTokenizer tokens( aSource );
-    wxString val = tokens.GetNextToken();
+    wxString          val = tokens.GetNextToken();
 
     if( val == wxT( "TRUE" ) || val == wxT( "1" ) )
     {
@@ -250,7 +251,7 @@ bool X3D::ParseSFFloat( const wxString& aSource, float& aResult )
     wxStringTokenizer tokens( aSource );
 
     double x = 0;
-    bool ret = tokens.GetNextToken().ToCDouble( &x );
+    bool   ret = tokens.GetNextToken().ToCDouble( &x );
 
     aResult = x;
     return ret;
@@ -265,8 +266,7 @@ bool X3D::ParseSFVec3( const wxString& aSource, WRLVEC3F& aResult )
     double y = 0;
     double z = 0;
 
-    bool ret = tokens.GetNextToken().ToCDouble( &x )
-               && tokens.GetNextToken().ToCDouble( &y )
+    bool ret = tokens.GetNextToken().ToCDouble( &x ) && tokens.GetNextToken().ToCDouble( &y )
                && tokens.GetNextToken().ToCDouble( &z );
 
     aResult.x = x;
@@ -286,10 +286,8 @@ bool X3D::ParseSFRotation( const wxString& aSource, WRLROTATION& aResult )
     double z = 0;
     double w = 0;
 
-    bool ret = tokens.GetNextToken().ToCDouble( &x )
-               && tokens.GetNextToken().ToCDouble( &y )
-               && tokens.GetNextToken().ToCDouble( &z )
-               && tokens.GetNextToken().ToCDouble( &w );
+    bool ret = tokens.GetNextToken().ToCDouble( &x ) && tokens.GetNextToken().ToCDouble( &y )
+               && tokens.GetNextToken().ToCDouble( &z ) && tokens.GetNextToken().ToCDouble( &w );
 
     aResult.x = x;
     aResult.y = y;

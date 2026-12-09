@@ -40,9 +40,9 @@ public:
     {
     }
 
-    void Draw( wxGrid& grid, wxGridCellAttr& attr, wxDC& dc, const wxRect& rect,
-               int row, int col, bool isSelected ) override;
+    void Draw( wxGrid& grid, wxGridCellAttr& attr, wxDC& dc, const wxRect& rect, int row, int col,
+               bool isSelected ) override;
 };
 
 
-#endif  // GRID_CELL_CHECKBOX_H
+#endif // GRID_CELL_CHECKBOX_H

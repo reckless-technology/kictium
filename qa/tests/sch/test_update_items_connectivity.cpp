@@ -41,7 +41,7 @@ void boost_test_update_symbol_connectivity()
 {
     // Create schematic
     SCHEMATIC schematic( nullptr );
-    
+
     // Create root sheet and screen
     SCH_SCREEN* screen = new SCH_SCREEN( nullptr );
     SCH_SHEET*  sheet = new SCH_SHEET( nullptr, VECTOR2I( 0, 0 ), VECTOR2I( 1000, 1000 ) );
@@ -134,8 +134,7 @@ void boost_test_update_symbol_connectivity()
     BOOST_CHECK_EQUAL( graph.m_items.size(), 5 );
     for( SCH_PIN* pin : { powerPin, dupA, dupB, jumpC, jumpD } )
     {
-        BOOST_CHECK( std::find( graph.m_items.begin(), graph.m_items.end(), pin )
-                     != graph.m_items.end() );
+        BOOST_CHECK( std::find( graph.m_items.begin(), graph.m_items.end(), pin ) != graph.m_items.end() );
     }
 
     delete sheet; // deletes screen
@@ -148,7 +147,7 @@ void boost_test_update_generic_connectivity()
 
     // Create schematic
     SCHEMATIC schematic( nullptr );
-    
+
     // Create root sheet and screen
     SCH_SCREEN* screen = new SCH_SCREEN( nullptr );
     SCH_SHEET*  sheet = new SCH_SHEET( nullptr, VECTOR2I( 0, 0 ), VECTOR2I( 1000, 1000 ) );

@@ -41,17 +41,17 @@ public:
 
 private:
     void PopulateBranchList();
-    void OnBranchListSelection(wxListEvent& event);
-    void OnBranchListDClick(wxListEvent& event);
-    void OnSwitchButton(wxCommandEvent& event);
-    void OnCancelButton(wxCommandEvent& event);
-    void OnTextChanged(wxCommandEvent& event);
+    void OnBranchListSelection( wxListEvent& event );
+    void OnBranchListDClick( wxListEvent& event );
+    void OnSwitchButton( wxCommandEvent& event );
+    void OnCancelButton( wxCommandEvent& event );
+    void OnTextChanged( wxCommandEvent& event );
     void updateSwitchButton();
     bool branchExists( const wxString& aName ) const;
 
-    wxListView* m_branchList;
-    wxTextCtrl* m_branchNameText;
-    wxButton* m_switchButton;
+    wxListView*         m_branchList;
+    wxTextCtrl*         m_branchNameText;
+    wxButton*           m_switchButton;
     WX_DEBOUNCED_ACTION m_branchNameDebounce;
 
     wxString m_currentBranch;

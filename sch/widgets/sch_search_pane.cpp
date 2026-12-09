@@ -91,19 +91,22 @@ void SCH_SEARCH_PANE::onSchChanged( wxCommandEvent& event )
 }
 
 
-void SCH_SEARCH_PANE::OnSchItemsAdded( SCHEMATIC& aBoard [[maybe_unused]], std::vector<SCH_ITEM*>& aBoardItems [[maybe_unused]] )
+void SCH_SEARCH_PANE::OnSchItemsAdded( SCHEMATIC&              aBoard [[maybe_unused]],
+                                       std::vector<SCH_ITEM*>& aBoardItems [[maybe_unused]] )
 {
     queueSearchRefresh();
 }
 
 
-void SCH_SEARCH_PANE::OnSchItemsRemoved( SCHEMATIC& aBoard [[maybe_unused]], std::vector<SCH_ITEM*>& aBoardItems [[maybe_unused]] )
+void SCH_SEARCH_PANE::OnSchItemsRemoved( SCHEMATIC&              aBoard [[maybe_unused]],
+                                         std::vector<SCH_ITEM*>& aBoardItems [[maybe_unused]] )
 {
     queueSearchRefresh();
 }
 
 
-void SCH_SEARCH_PANE::OnSchItemsChanged( SCHEMATIC& aBoard [[maybe_unused]], std::vector<SCH_ITEM*>& aBoardItems [[maybe_unused]] )
+void SCH_SEARCH_PANE::OnSchItemsChanged( SCHEMATIC&              aBoard [[maybe_unused]],
+                                         std::vector<SCH_ITEM*>& aBoardItems [[maybe_unused]] )
 {
     queueSearchRefresh();
 }
@@ -126,13 +129,14 @@ void SCH_SEARCH_PANE::queueSearchRefresh()
     m_refreshPending = true;
 
     // Item notifications precede cleanup and connectivity publication; search their final state once.
-    CallAfter( [this]()
-    {
-        m_refreshPending = false;
+    CallAfter(
+            [this]()
+            {
+                m_refreshPending = false;
 
-        if( !m_sch || m_schFrame->IsClosing() || !IsShownOnScreen() )
-            return;
+                if( !m_sch || m_schFrame->IsClosing() || !IsShownOnScreen() )
+                    return;
 
-        RefreshSearch();
-    } );
+                RefreshSearch();
+            } );
 }

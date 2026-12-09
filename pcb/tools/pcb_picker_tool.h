@@ -53,9 +53,9 @@ public:
 
     struct INTERACTIVE_PARAMS
     {
-        RECEIVER* m_Receiver = nullptr;
-        wxString  m_Prompt;
-        std::function<bool(EDA_ITEM*)> m_ItemFilter = nullptr;
+        RECEIVER*                        m_Receiver = nullptr;
+        wxString                         m_Prompt;
+        std::function<bool( EDA_ITEM* )> m_ItemFilter = nullptr;
     };
 
     PCB_PICKER_TOOL();
@@ -81,10 +81,7 @@ public:
      * Only the rubber-band drag uses it, so it lives here rather than on the generic picker.
      * Pairs with SetAreaHandler(), which runs once the drag is over.
      */
-    inline void SetAreaPreviewHandler( PCB_SELECTION_TOOL::AREA_PREVIEW aHandler )
-    {
-        m_areaPreviewHandler = aHandler;
-    }
+    inline void SetAreaPreviewHandler( PCB_SELECTION_TOOL::AREA_PREVIEW aHandler ) { m_areaPreviewHandler = aHandler; }
 
     /// Whether the snap system may draw its explanatory geometry over the board this run.
     inline void SetConstructionGeometry( bool aEnable ) { m_constructionGeometry = aEnable; }
@@ -116,13 +113,13 @@ protected:
 
 private:
     /// The layer set to use for optional snapping.
-    LSET                              m_layerMask;
+    LSET m_layerMask;
 
-    PCB_SELECTION_TOOL::AREA_PREVIEW  m_areaPreviewHandler;
+    PCB_SELECTION_TOOL::AREA_PREVIEW m_areaPreviewHandler;
 
-    bool                              m_constructionGeometry = true;
+    bool m_constructionGeometry = true;
 
-    std::set<SNAP_CANDIDATE_SUBTYPE>  m_suppressedSnaps;
+    std::set<SNAP_CANDIDATE_SUBTYPE> m_suppressedSnaps;
 };
 
 #endif /* PCB_PICKER_TOOL_H */

@@ -25,8 +25,8 @@
  * @brief Base window classes and related definitions.
  */
 
-#ifndef  EDA_BASE_FRAME_H_
-#define  EDA_BASE_FRAME_H_
+#ifndef EDA_BASE_FRAME_H_
+#define EDA_BASE_FRAME_H_
 
 
 #include <functional>
@@ -59,10 +59,9 @@
 
 
 #define VIEWER3D_FRAMENAME wxT( "Viewer3DFrameName" )
-#define QUALIFIED_VIEWER3D_FRAMENAME( parent ) \
-                    ( wxString( VIEWER3D_FRAMENAME ) + wxT( ":" ) + parent->GetName() )
+#define QUALIFIED_VIEWER3D_FRAMENAME( parent ) ( wxString( VIEWER3D_FRAMENAME ) + wxT( ":" ) + parent->GetName() )
 
-#define KICAD_MANAGER_FRAME_NAME   wxT( "KicadFrame" )
+#define KICAD_MANAGER_FRAME_NAME wxT( "KicadFrame" )
 
 
 class wxChoice;
@@ -99,19 +98,19 @@ class WX_INFOBAR;
 using ACTION_TOOLBAR_CONTROL_FACTORY = std::function<void( ACTION_TOOLBAR* )>;
 
 #define DEFAULT_MAX_UNDO_ITEMS 0
-#define ABS_MAX_UNDO_ITEMS (INT_MAX / 2)
+#define ABS_MAX_UNDO_ITEMS ( INT_MAX / 2 )
 
 /// This is the handler functor for the update UI events
-typedef std::function< void( wxUpdateUIEvent& ) > UIUpdateHandler;
+typedef std::function<void( wxUpdateUIEvent& )> UIUpdateHandler;
 
 
 /// What refuses a frame's close, and so which window the refusal raises
 enum class FRAME_CLOSE_BLOCK
 {
     NONE,
-    QUASI_MODAL,    ///< A quasi-modal dialog under the frame
-    MODAL_DIALOG,   ///< A modal dialog from the registry in PGM_BASE
-    NESTED_LOOP     ///< A nested event loop, owned by a shown modal window when there is one
+    QUASI_MODAL,  ///< A quasi-modal dialog under the frame
+    MODAL_DIALOG, ///< A modal dialog from the registry in PGM_BASE
+    NESTED_LOOP   ///< A nested event loop, owned by a shown modal window when there is one
 };
 
 
@@ -140,8 +139,7 @@ FRAME_CLOSE_BLOCK GetFrameCloseBlock( bool aFrameIsModal, bool aCanVeto, bool aN
  * calling it from the derived class's SaveSettings().  This class is not a #KIWAY_PLAYER
  * because #KICAD_MANAGER_FRAME is derived from it and that class is not a player.
  */
-class EDA_BASE_FRAME : public wxFrame, public TOOLS_HOLDER, public KIWAY_HOLDER,
-                       public UNITS_PROVIDER
+class EDA_BASE_FRAME : public wxFrame, public TOOLS_HOLDER, public KIWAY_HOLDER, public UNITS_PROVIDER
 {
 public:
     /**
@@ -153,9 +151,9 @@ public:
         REDO_LIST
     };
 
-    EDA_BASE_FRAME( wxWindow* aParent, FRAME_T aFrameType, const wxString& aTitle,
-                    const wxPoint& aPos, const wxSize& aSize, long aStyle,
-                    const wxString& aFrameName, KIWAY* aKiway, const EDA_IU_SCALE& aIuScale );
+    EDA_BASE_FRAME( wxWindow* aParent, FRAME_T aFrameType, const wxString& aTitle, const wxPoint& aPos,
+                    const wxSize& aSize, long aStyle, const wxString& aFrameName, KIWAY* aKiway,
+                    const EDA_IU_SCALE& aIuScale );
 
     ~EDA_BASE_FRAME();
 
@@ -165,15 +163,12 @@ public:
 
     void ChangeUserUnits( EDA_UNITS aUnits );
 
-    virtual void ToggleUserUnits() { }
+    virtual void ToggleUserUnits() {}
 
     /**
      * Return a reference to the default ORIGIN_TRANSFORMS object
      */
-    ORIGIN_TRANSFORMS& GetOriginTransforms() override
-    {
-        return m_originTransforms;
-    }
+    ORIGIN_TRANSFORMS& GetOriginTransforms() override { return m_originTransforms; }
 
 
     SETTINGS_MANAGER* GetSettingsManager() const { return m_settingsManager; }
@@ -226,13 +221,9 @@ public:
      * @param aFrame is the frame to get the selection from
      * @param aCond are the UI #ACTION_CONDITIONS used.
      */
-    static void HandleUpdateUIEvent( wxUpdateUIEvent& aEvent, EDA_BASE_FRAME* aFrame,
-                                     ACTION_CONDITIONS& aCond );
+    static void HandleUpdateUIEvent( wxUpdateUIEvent& aEvent, EDA_BASE_FRAME* aFrame, ACTION_CONDITIONS& aCond );
 
-    virtual void OnMove( wxMoveEvent& aEvent )
-    {
-        aEvent.Skip();
-    }
+    virtual void OnMove( wxMoveEvent& aEvent ) { aEvent.Skip(); }
 
     virtual void OnSize( wxSizeEvent& aEvent );
 
@@ -252,7 +243,7 @@ public:
 
     int GetAutoSaveInterval() const;
 
-    bool IsType( FRAME_T aType ) const { return m_ident == aType; }
+    bool    IsType( FRAME_T aType ) const { return m_ident == aType; }
     FRAME_T GetFrameType() const { return m_ident; }
 
     /**
@@ -314,8 +305,7 @@ public:
      * @param aShowCloseButton true to show a close button on the right of the #WX_INFOBAR.
      * @param aCallback a callback to be called when the infobar is dismissed.
      */
-    void ShowInfoBarError( const wxString& aErrorMsg, bool aShowCloseButton,
-                           std::function<void(void)> aCallback );
+    void ShowInfoBarError( const wxString& aErrorMsg, bool aShowCloseButton, std::function<void( void )> aCallback );
 
     /**
      * Show the #WX_INFOBAR displayed on the top of the canvas with a message and a warning
@@ -430,7 +420,7 @@ public:
      *                          Eeschema, KiCad...
      */
     void ImportHotkeyConfigFromFile( std::map<std::string, TOOL_ACTION*> aActionMap,
-                                     const wxString& aDefaultShortname );
+                                     const wxString&                     aDefaultShortname );
 
     /**
      * Fetch the file name from the file history list.
@@ -444,8 +434,7 @@ public:
      *                     history is used
      * @return a wxString containing the selected filename
      */
-    wxString GetFileFromHistory( int cmdId, const wxString& type,
-                                 FILE_HISTORY* aFileHistory = nullptr );
+    wxString GetFileFromHistory( int cmdId, const wxString& type, FILE_HISTORY* aFileHistory = nullptr );
 
     /**
      * Remove all files from the file history.
@@ -468,10 +457,7 @@ public:
      *
      * @return the main file history
      */
-    FILE_HISTORY& GetFileHistory()
-    {
-        return *m_fileHistory;
-    }
+    FILE_HISTORY& GetFileHistory() { return *m_fileHistory; }
 
     void SetMruPath( const wxString& aPath ) { m_mruPath = aPath; }
 
@@ -511,7 +497,7 @@ public:
      * @param aControlDesc is the control descriptor
      * @param aControlFactory A functor that creates the custom controls and then adds them to the toolbar
      */
-    void RegisterCustomToolbarControlFactory( const ACTION_TOOLBAR_CONTROL& aControlDesc,
+    void RegisterCustomToolbarControlFactory( const ACTION_TOOLBAR_CONTROL&         aControlDesc,
                                               const ACTION_TOOLBAR_CONTROL_FACTORY& aControlFactory );
 
     /**
@@ -557,7 +543,7 @@ public:
      * updates lines of text held by the components within the status bar which is owned
      * by the wxFrame.
      */
-    virtual void UpdateStatusBar() { }
+    virtual void UpdateStatusBar() {}
 
     /**
      * Redraw the menus and what not in current language.
@@ -616,8 +602,7 @@ public:
      * @param aItemCount number of old commands to delete. -1 to remove all old commands
      *                   this will empty the list of commands.
      */
-    virtual void ClearUndoORRedoList( UNDO_REDO_LIST aList [[maybe_unused]], int aItemCount [[maybe_unused]] = -1 )
-    { }
+    virtual void ClearUndoORRedoList( UNDO_REDO_LIST aList [[maybe_unused]], int aItemCount [[maybe_unused]] = -1 ) {}
 
     /**
      * Clear the undo and redo list using #ClearUndoORRedoList()
@@ -674,7 +659,7 @@ public:
         return Close( aForce );
     }
 
-    virtual void ClearToolbarControl( int aId [[maybe_unused]] ) { }
+    virtual void ClearToolbarControl( int aId [[maybe_unused]] ) {}
 
     /**
      * Update the UI in response to a change in the system colors.
@@ -761,7 +746,7 @@ protected:
     void CheckForAutosaveFiles( const wxString& aProjectPath, const std::vector<wxString>& aExtensions, int aCtl );
 
     virtual bool canCloseWindow( wxCloseEvent& aCloseEvent [[maybe_unused]] ) { return true; }
-    virtual void doCloseWindow() { }
+    virtual void doCloseWindow() {}
 
     /**
      * Return true when the session is ending on a platform that shows a shutdown block reason.
@@ -779,7 +764,7 @@ protected:
      * The default version only updates the status bar.  Don't forget to call the default
      * in your derived class or the status bar will not get updated properly.
      */
-    virtual void unitsChangeRefresh() { }
+    virtual void unitsChangeRefresh() {}
 
     /**
      * Setup the UI conditions for the various actions and their controls in this frame.
@@ -875,48 +860,48 @@ protected:
     WXLRESULT MSWWindowProc( WXUINT message, WXWPARAM wParam, WXLPARAM lParam ) override;
 #endif
 
-    FRAME_T         m_ident;                // Id Type (pcb, schematic, library..)
-    wxPoint         m_framePos;
-    wxSize          m_frameSize;
-    bool            m_maximizeByDefault;
-    int             m_displayIndex;
+    FRAME_T m_ident; // Id Type (pcb, schematic, library..)
+    wxPoint m_framePos;
+    wxSize  m_frameSize;
+    bool    m_maximizeByDefault;
+    int     m_displayIndex;
 
     // These contain the frame size and position for when it is not maximized
-    wxPoint         m_normalFramePos;
-    wxSize          m_normalFrameSize;
+    wxPoint m_normalFramePos;
+    wxSize  m_normalFrameSize;
 
-    wxString                m_aboutTitle;        // Name of program displayed in About.
+    wxString m_aboutTitle; // Name of program displayed in About.
 
-    wxAuiManager            m_auimgr;
-    wxString                m_perspective;       // wxAuiManager perspective.
+    wxAuiManager                    m_auimgr;
+    wxString                        m_perspective; // wxAuiManager perspective.
     std::unique_ptr<nlohmann::json> m_auiLayoutState;
-    WX_INFOBAR*             m_infoBar;           // Infobar for the frame
-    APPEARANCE_CONTROLS_3D* m_appearancePanel;
-    wxString                m_configName;        // Prefix used to identify some params (frame
-                                                 // size) and to name some config files (legacy
-                                                 // hotkey files)
-    SETTINGS_MANAGER*       m_settingsManager;
+    WX_INFOBAR*                     m_infoBar; // Infobar for the frame
+    APPEARANCE_CONTROLS_3D*         m_appearancePanel;
+    wxString                        m_configName; // Prefix used to identify some params (frame
+                                                  // size) and to name some config files (legacy
+                                                  // hotkey files)
+    SETTINGS_MANAGER* m_settingsManager;
 
-    FILE_HISTORY*           m_fileHistory;       // The frame's recently opened file list
-    bool                    m_supportsAutoSave;
-    bool                    m_autoSavePending;
-    bool                    m_autoSaveRequired;
-    wxTimer*                m_autoSaveTimer;
-    bool                    m_autoSavePermissionError;
+    FILE_HISTORY* m_fileHistory; // The frame's recently opened file list
+    bool          m_supportsAutoSave;
+    bool          m_autoSavePending;
+    bool          m_autoSaveRequired;
+    wxTimer*      m_autoSaveTimer;
+    bool          m_autoSavePermissionError;
 
     // Wall-clock of the first autosave deferred by canRunAutoSave(), or an invalid time when no
     // deferral is outstanding.  Used to bound how long an interactive operation may starve the
     // snapshot so a long routing session can't leave the document unsnapshotted forever.
-    wxDateTime              m_autoSaveDeferredSince;
+    wxDateTime m_autoSaveDeferredSince;
 
-    int                     m_undoRedoCountMax;  // undo/Redo command Max depth
+    int m_undoRedoCountMax; // undo/Redo command Max depth
 
-    UNDO_REDO_CONTAINER     m_undoList;          // Objects list for the undo command (old data)
-    UNDO_REDO_CONTAINER     m_redoList;          // Objects list for the redo command (old data)
+    UNDO_REDO_CONTAINER m_undoList; // Objects list for the undo command (old data)
+    UNDO_REDO_CONTAINER m_redoList; // Objects list for the redo command (old data)
 
-    wxString                m_mruPath;           // Most recently used path.
+    wxString m_mruPath; // Most recently used path.
 
-    ORIGIN_TRANSFORMS       m_originTransforms;  // Default display origin transforms object.
+    ORIGIN_TRANSFORMS m_originTransforms; // Default display origin transforms object.
 
     /// Map containing the UI update handlers registered with wx for each action.
     std::map<int, UIUpdateHandler> m_uiUpdateMap;
@@ -926,15 +911,15 @@ protected:
 
     /// Set by the close window event handler after frames are asked if they can close.
     /// Allows other functions when called to know our state is cleanup.
-    bool            m_isClosing;
+    bool m_isClosing;
 
     /// Set while windowClosing() is deciding whether the frame may close.  The unsaved-changes
     /// prompt pumps messages, so a second close event can be dispatched before m_isClosing is
     /// set; running the teardown re-entrantly corrupts the frame.
-    bool            m_closeInProgress;
+    bool m_closeInProgress;
 
     /// Set by #NonUserClose() to indicate that the user did not request the current close.
-    bool            m_isNonUserClose;
+    bool m_isNonUserClose;
 
     /**
      * Associate file extensions with action to execute.
@@ -942,13 +927,13 @@ protected:
     std::map<const wxString, TOOL_ACTION*> m_acceptedExts;
 
     // Toolbar Settings - this is not owned by the frame
-    TOOLBAR_SETTINGS*    m_toolbarSettings;
+    TOOLBAR_SETTINGS* m_toolbarSettings;
 
     // Toolbar UI elements
-    ACTION_TOOLBAR*      m_tbTopMain;
-    ACTION_TOOLBAR*      m_tbTopAux;  // Additional tools under main toolbar
-    ACTION_TOOLBAR*      m_tbRight;       // Drawing tools (typically on right edge of window)
-    ACTION_TOOLBAR*      m_tbLeft;    // Options (typically on left edge of window)
+    ACTION_TOOLBAR* m_tbTopMain;
+    ACTION_TOOLBAR* m_tbTopAux; // Additional tools under main toolbar
+    ACTION_TOOLBAR* m_tbRight;  // Drawing tools (typically on right edge of window)
+    ACTION_TOOLBAR* m_tbLeft;   // Options (typically on left edge of window)
 
     std::map<std::string, ACTION_TOOLBAR_CONTROL_FACTORY> m_toolbarControlFactories;
 };
@@ -995,7 +980,7 @@ public:
         TopDockable().BottomDockable();
         DockFixed( true );
         Movable( false );
-        Resizable( true );      // expand to fit available space
+        Resizable( true ); // expand to fit available space
         return *this;
     }
 
@@ -1009,7 +994,7 @@ public:
         LeftDockable().RightDockable();
         DockFixed( true );
         Movable( false );
-        Resizable( true );      // expand to fit available space
+        Resizable( true ); // expand to fit available space
         return *this;
     }
 
@@ -1031,7 +1016,7 @@ public:
         CaptionVisible( false );
         Layer( 0 );
         PaneBorder( true );
-        Resizable( true );      // expand to fit available space
+        Resizable( true ); // expand to fit available space
         return *this;
     }
 
@@ -1044,9 +1029,9 @@ public:
         BottomDockable( true );
         DockFixed( true );
         Movable( false );
-        Resizable( true );      // expand to fit available space
+        Resizable( true ); // expand to fit available space
         return *this;
     }
 };
 
-#endif  // EDA_BASE_FRAME_H_
+#endif // EDA_BASE_FRAME_H_

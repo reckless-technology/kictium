@@ -37,9 +37,9 @@
 #define L1_CACHE_LINE_SIZE 64
 
 #ifdef FASTMATH_USE
-#define INTFLOORF(s) (lrintf( (s) - (0.5f - FLT_EPSILON) ))
+#define INTFLOORF( s ) ( lrintf( ( s ) - ( 0.5f - FLT_EPSILON ) ) )
 #else
-#define INTFLOORF(s) ((int)( floor(s) ))
+#define INTFLOORF( s ) ( (int) ( floor( s ) ) )
 #endif
 
 
@@ -48,7 +48,7 @@
 // This is not thread safe
 float Fast_RandFloat();
 
-int Fast_rand( void );
+int  Fast_rand( void );
 void Fast_srand( unsigned int seed );
 
 /**
@@ -103,7 +103,7 @@ inline float BitsToFloat( uint32_t ui )
 {
     float f;
 
-    memcpy( &f, &ui, sizeof (uint32_t ) );
+    memcpy( &f, &ui, sizeof( uint32_t ) );
 
     return f;
 }
@@ -132,7 +132,7 @@ inline double BitsToFloat( uint64_t ui )
 inline float NextFloatUp( float v )
 {
     // Handle infinity and negative zero for _NextFloatUp()_
-    if( std::isinf( v ) && (v > 0.) )
+    if( std::isinf( v ) && ( v > 0. ) )
         return v;
 
     if( v == -0.f )
@@ -153,7 +153,7 @@ inline float NextFloatUp( float v )
 inline float NextFloatDown( float v )
 {
     // Handle infinity and positive zero for _NextFloatDown()_
-    if( std::isinf( v ) && (v < 0.) )
+    if( std::isinf( v ) && ( v < 0. ) )
         return v;
 
     if( v == 0.f )

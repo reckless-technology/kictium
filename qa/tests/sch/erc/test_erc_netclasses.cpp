@@ -35,18 +35,18 @@
 
 BOOST_AUTO_TEST_CASE( ERCMissingNetclassesIncludeSheetsWithoutElectricalIslands )
 {
-    LOCALE_IO locale;
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    LOCALE_IO        locale;
+    auto&            enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
     SCOPED_SET_RESET restore( enabled, enabled );
 
     for( bool backend : { false, true } )
     {
         enabled = backend;
-        SETTINGS_MANAGER settings;
+        SETTINGS_MANAGER           settings;
         std::unique_ptr<SCHEMATIC> schematic;
         KI_TEST::LoadSchematic( settings, "legacy_hierarchy/legacy_hierarchy", schematic );
-        SCH_SCREEN* screen = schematic->RootScreen();
-        SCH_SHEET* child = nullptr;
+        SCH_SCREEN*            screen = schematic->RootScreen();
+        SCH_SHEET*             child = nullptr;
         std::vector<SCH_ITEM*> removed;
 
         for( SCH_ITEM* item : screen->Items() )
@@ -84,7 +84,7 @@ BOOST_AUTO_TEST_CASE( ERCMissingNetclassesIncludeSheetsWithoutElectricalIslands 
         for( SCH_ITEM* item : screen->Items().OfType( SCH_MARKER_T ) )
         {
             const auto* marker = static_cast<SCH_MARKER*>( item );
-            const auto error = std::static_pointer_cast<ERC_ITEM>( marker->GetRCItem() );
+            const auto  error = std::static_pointer_cast<ERC_ITEM>( marker->GetRCItem() );
 
             if( error->GetErrorCode() != ERCE_UNDEFINED_NETCLASS )
                 continue;
@@ -104,8 +104,8 @@ BOOST_AUTO_TEST_CASE( ERCMissingNetclassesIncludeSheetsWithoutElectricalIslands 
 
 BOOST_AUTO_TEST_CASE( ERCMissingNetclassesUseActiveVariantPerInstance )
 {
-    LOCALE_IO locale;
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    LOCALE_IO        locale;
+    auto&            enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
     SCOPED_SET_RESET restore( enabled, enabled );
 
     for( bool backend : { false, true } )
@@ -113,7 +113,7 @@ BOOST_AUTO_TEST_CASE( ERCMissingNetclassesUseActiveVariantPerInstance )
         BOOST_TEST_CONTEXT( "new engine=" << backend )
         {
             enabled = backend;
-            SETTINGS_MANAGER settings;
+            SETTINGS_MANAGER           settings;
             std::unique_ptr<SCHEMATIC> schematic;
             KI_TEST::LoadSchematic( settings, "legacy_hierarchy/legacy_hierarchy", schematic );
             std::vector<SCH_SHEET_PATH> paths;
@@ -160,7 +160,7 @@ BOOST_AUTO_TEST_CASE( ERCMissingNetclassesUseActiveVariantPerInstance )
             for( SCH_ITEM* item : screen->Items().OfType( SCH_MARKER_T ) )
             {
                 const auto* marker = static_cast<SCH_MARKER*>( item );
-                const auto error = std::static_pointer_cast<ERC_ITEM>( marker->GetRCItem() );
+                const auto  error = std::static_pointer_cast<ERC_ITEM>( marker->GetRCItem() );
 
                 if( error->GetErrorCode() != ERCE_UNDEFINED_NETCLASS )
                     continue;

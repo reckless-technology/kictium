@@ -109,8 +109,7 @@ BOOST_FIXTURE_TEST_CASE( CreepageOversizedHoleIssue25439, DRC_CREEPAGE_ISSUE2543
     std::vector<double> actuals = runCreepage( "issue25439/issue25439" );
 
     BOOST_REQUIRE_MESSAGE( actuals.size() == 1,
-                           "Expected one creepage violation around the NPTH, got "
-                                   << actuals.size() );
+                           "Expected one creepage violation around the NPTH, got " << actuals.size() );
 
     BOOST_TEST_MESSAGE( wxString::Format( "npth: actual = %.4f mm", actuals[0] ) );
     BOOST_CHECK_MESSAGE( actuals[0] > 3.5 && actuals[0] < 4.0,

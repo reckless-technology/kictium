@@ -24,8 +24,8 @@
 #include <widgets/std_bitmap_button.h>
 #include <widgets/wx_grid.h>
 #include <bitmaps.h>
-#include <project.h>            // For PROJECT_VAR_NAME definition
-#include <footprint_library_adapter.h>       // For KICAD7_FOOTPRINT_DIR definition
+#include <project.h>                   // For PROJECT_VAR_NAME definition
+#include <footprint_library_adapter.h> // For KICAD7_FOOTPRINT_DIR definition
 
 #include <dialog_config_equfiles.h>
 #include <project/project_file.h>
@@ -39,7 +39,7 @@
 
 
 DIALOG_CONFIG_EQUFILES::DIALOG_CONFIG_EQUFILES( wxWindow* aParent ) :
-    DIALOG_CONFIG_EQUFILES_BASE( aParent )
+        DIALOG_CONFIG_EQUFILES_BASE( aParent )
 {
     SetTitle( wxString::Format( _( "Project file: '%s'" ), Prj().GetProjectFullName() ) );
 
@@ -128,10 +128,10 @@ void DIALOG_CONFIG_EQUFILES::OnButtonMoveUp( wxCommandEvent& event [[maybe_unuse
     wxArrayInt selections;
     m_filesListBox->GetSelections( selections );
 
-    if ( selections.GetCount() <= 0 )   // No selection.
+    if( selections.GetCount() <= 0 ) // No selection.
         return;
 
-    if( selections[0] == 0 )            // The first lib is selected. cannot move up it
+    if( selections[0] == 0 ) // The first lib is selected. cannot move up it
         return;
 
     wxArrayString libnames = m_filesListBox->GetStrings();
@@ -139,7 +139,7 @@ void DIALOG_CONFIG_EQUFILES::OnButtonMoveUp( wxCommandEvent& event [[maybe_unuse
     for( size_t ii = 0; ii < selections.GetCount(); ii++ )
     {
         int jj = selections[ii];
-        std::swap( libnames[jj],  libnames[jj-1] );
+        std::swap( libnames[jj], libnames[jj - 1] );
     }
 
     m_filesListBox->Set( libnames );
@@ -148,7 +148,7 @@ void DIALOG_CONFIG_EQUFILES::OnButtonMoveUp( wxCommandEvent& event [[maybe_unuse
     for( size_t ii = 0; ii < selections.GetCount(); ii++ )
     {
         int jj = selections[ii];
-        m_filesListBox->SetSelection( jj-1 );
+        m_filesListBox->SetSelection( jj - 1 );
     }
 }
 
@@ -158,19 +158,19 @@ void DIALOG_CONFIG_EQUFILES::OnButtonMoveDown( wxCommandEvent& event [[maybe_unu
     wxArrayInt selections;
     m_filesListBox->GetSelections( selections );
 
-    if ( selections.GetCount() <= 0 )   // No selection.
+    if( selections.GetCount() <= 0 ) // No selection.
         return;
 
     // The last lib is selected. cannot move down it
-    if( selections.Last() == int( m_filesListBox->GetCount()-1 ) )
+    if( selections.Last() == int( m_filesListBox->GetCount() - 1 ) )
         return;
 
     wxArrayString libnames = m_filesListBox->GetStrings();
 
-    for( int ii = selections.GetCount()-1; ii >= 0; ii-- )
+    for( int ii = selections.GetCount() - 1; ii >= 0; ii-- )
     {
         int jj = selections[ii];
-        std::swap( libnames[jj],  libnames[jj+1] );
+        std::swap( libnames[jj], libnames[jj + 1] );
     }
 
     m_filesListBox->Set( libnames );
@@ -179,7 +179,7 @@ void DIALOG_CONFIG_EQUFILES::OnButtonMoveDown( wxCommandEvent& event [[maybe_unu
     for( size_t ii = 0; ii < selections.GetCount(); ii++ )
     {
         int jj = selections[ii];
-        m_filesListBox->SetSelection( jj+1 );
+        m_filesListBox->SetSelection( jj + 1 );
     }
 }
 
@@ -205,12 +205,12 @@ void DIALOG_CONFIG_EQUFILES::OnRemoveFiles( wxCommandEvent& event [[maybe_unused
 void DIALOG_CONFIG_EQUFILES::OnAddFiles( wxCommandEvent& event [[maybe_unused]] )
 {
     // Get a default path to open the file dialog:
-    wxArrayInt selectedRows	= m_gridEnvVars->GetSelectedRows();
+    wxArrayInt selectedRows = m_gridEnvVars->GetSelectedRows();
     int        row = selectedRows.GetCount() ? selectedRows[0] : m_gridEnvVars->GetGridCursorRow();
     wxString   libpath = m_gridEnvVars->GetCellValue( wxGridCellCoords( row, 1 ) );
 
-    wxFileDialog dlg( this, _( "Footprint Association File" ), libpath, wxEmptyString,
-                      FILEEXT::EquFileWildcard(), wxFD_DEFAULT_STYLE | wxFD_MULTIPLE );
+    wxFileDialog dlg( this, _( "Footprint Association File" ), libpath, wxEmptyString, FILEEXT::EquFileWildcard(),
+                      wxFD_DEFAULT_STYLE | wxFD_MULTIPLE );
 
     KIPLATFORM::UI::AllowNetworkFileSystems( &dlg );
 
@@ -231,10 +231,8 @@ void DIALOG_CONFIG_EQUFILES::OnAddFiles( wxCommandEvent& event [[maybe_unused]] 
 
             if( fn.MakeRelativeTo( libpath ) )
             {
-                filepath.Printf( wxT( "${%s}%c%s" ),
-                                    m_gridEnvVars->GetCellValue( wxGridCellCoords( row, 0 ) ),
-                                    wxFileName::GetPathSeparator(),
-                                    fn.GetFullPath() );
+                filepath.Printf( wxT( "${%s}%c%s" ), m_gridEnvVars->GetCellValue( wxGridCellCoords( row, 0 ) ),
+                                 wxFileName::GetPathSeparator(), fn.GetFullPath() );
                 break;
             }
         }
@@ -245,13 +243,13 @@ void DIALOG_CONFIG_EQUFILES::OnAddFiles( wxCommandEvent& event [[maybe_unused]] 
         // Add or insert new library name, if not already in list
         if( m_filesListBox->FindString( filepath, wxFileName::IsCaseSensitive() ) == wxNOT_FOUND )
         {
-            filepath.Replace( wxT( "\\" ), wxT( "/" ) );     // Use unix separators only.
+            filepath.Replace( wxT( "\\" ), wxT( "/" ) ); // Use unix separators only.
             m_filesListBox->Append( filepath );
         }
         else
         {
-            DisplayErrorMessage( this, wxString::Format( _( "File '%s' already exists in list." ),
-                                                         filepath.GetData() ) );
+            DisplayErrorMessage( this,
+                                 wxString::Format( _( "File '%s' already exists in list." ), filepath.GetData() ) );
         }
     }
 }

@@ -23,8 +23,7 @@
 #include <i18n_utility.h>
 
 
-std::map<JOB_EXPORT_SCH_NETLIST::FORMAT, wxString> jobNetlistNameLookup =
-{
+std::map<JOB_EXPORT_SCH_NETLIST::FORMAT, wxString> jobNetlistNameLookup = {
     { JOB_EXPORT_SCH_NETLIST::FORMAT::KICADSEXPR, wxT( "KiCad" ) },
     { JOB_EXPORT_SCH_NETLIST::FORMAT::KICADXML, wxT( "XML" ) },
     { JOB_EXPORT_SCH_NETLIST::FORMAT::ORCADPCB2, wxT( "OrcadPCB2" ) },
@@ -49,27 +48,26 @@ NLOHMANN_JSON_SERIALIZE_ENUM( JOB_EXPORT_SCH_NETLIST::FORMAT,
                               } )
 
 JOB_EXPORT_SCH_NETLIST::JOB_EXPORT_SCH_NETLIST() :
-    JOB( "netlist", false ),
-    m_filename(),
-    format( FORMAT::KICADSEXPR ),
-    m_spiceSaveAllVoltages( false ),
-    m_spiceSaveAllCurrents( false ),
-    m_spiceSaveAllDissipations( false ),
-    m_spiceSaveAllEvents( false ),
-    m_variantNames()
+        JOB( "netlist", false ),
+        m_filename(),
+        format( FORMAT::KICADSEXPR ),
+        m_spiceSaveAllVoltages( false ),
+        m_spiceSaveAllCurrents( false ),
+        m_spiceSaveAllDissipations( false ),
+        m_spiceSaveAllEvents( false ),
+        m_variantNames()
 {
     m_params.emplace_back( new JOB_PARAM<FORMAT>( "format", &format, format ) );
-    m_params.emplace_back( new JOB_PARAM<bool>( "spice.save_all_voltages", &m_spiceSaveAllVoltages,
-                                                m_spiceSaveAllVoltages ) );
-    m_params.emplace_back( new JOB_PARAM<bool>( "spice.save_all_currents", &m_spiceSaveAllCurrents,
-                                                m_spiceSaveAllCurrents ) );
-    m_params.emplace_back( new JOB_PARAM<bool>( "spice.save_all_events", &m_spiceSaveAllEvents,
-                                                m_spiceSaveAllEvents ) );
+    m_params.emplace_back(
+            new JOB_PARAM<bool>( "spice.save_all_voltages", &m_spiceSaveAllVoltages, m_spiceSaveAllVoltages ) );
+    m_params.emplace_back(
+            new JOB_PARAM<bool>( "spice.save_all_currents", &m_spiceSaveAllCurrents, m_spiceSaveAllCurrents ) );
+    m_params.emplace_back(
+            new JOB_PARAM<bool>( "spice.save_all_events", &m_spiceSaveAllEvents, m_spiceSaveAllEvents ) );
     m_params.emplace_back( new JOB_PARAM<bool>( "spice.save_all_dissipations", &m_spiceSaveAllDissipations,
                                                 m_spiceSaveAllDissipations ) );
 
-    m_params.emplace_back( new JOB_PARAM_LIST<wxString>( "variant_names", &m_variantNames,
-                                                         m_variantNames ) );
+    m_params.emplace_back( new JOB_PARAM_LIST<wxString>( "variant_names", &m_variantNames, m_variantNames ) );
 }
 
 
@@ -91,5 +89,4 @@ wxString JOB_EXPORT_SCH_NETLIST::GetSettingsDialogTitle() const
 }
 
 
-REGISTER_JOB( sch_export_netlist, _HKI( "Schematic: Export Netlist" ), KIWAY::FACE_SCH,
-              JOB_EXPORT_SCH_NETLIST );
+REGISTER_JOB( sch_export_netlist, _HKI( "Schematic: Export Netlist" ), KIWAY::FACE_SCH, JOB_EXPORT_SCH_NETLIST );

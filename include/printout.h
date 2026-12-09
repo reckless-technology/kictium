@@ -30,20 +30,18 @@ class COLOR_SETTINGS;
  */
 struct PRINTOUT_SETTINGS
 {
-    PRINTOUT_SETTINGS( const PAGE_INFO& aPageInfo )
-        : m_pageInfo( aPageInfo )
+    PRINTOUT_SETTINGS( const PAGE_INFO& aPageInfo ) :
+            m_pageInfo( aPageInfo )
     {
-        m_scale         = 1.0;
-        m_titleBlock    = false;
-        m_blackWhite    = true;
-        m_pageCount     = 0;
-        m_background    = false;
+        m_scale = 1.0;
+        m_titleBlock = false;
+        m_blackWhite = true;
+        m_pageCount = 0;
+        m_background = false;
         m_colorSettings = nullptr;
     }
 
-    virtual ~PRINTOUT_SETTINGS()
-    {
-    }
+    virtual ~PRINTOUT_SETTINGS() {}
 
     virtual void Save( APP_SETTINGS_BASE* aConfig );
 
@@ -55,11 +53,11 @@ struct PRINTOUT_SETTINGS
     bool PrintBorderAndTitleBlock() const { return m_titleBlock; }
 
 
-    double m_scale;         ///< Printing scale
-    bool   m_titleBlock;    ///< Print frame and title block
-    bool   m_blackWhite;    ///< Print in B&W or Color
-    int    m_pageCount;     ///< Number of pages to print
-    bool   m_background;    ///< Print background color
+    double           m_scale;      ///< Printing scale
+    bool             m_titleBlock; ///< Print frame and title block
+    bool             m_blackWhite; ///< Print in B&W or Color
+    int              m_pageCount;  ///< Number of pages to print
+    bool             m_background; ///< Print background color
     const PAGE_INFO& m_pageInfo;
 
     /// The color settings to be used for printing

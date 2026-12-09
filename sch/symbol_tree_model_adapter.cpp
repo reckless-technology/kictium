@@ -39,8 +39,8 @@
 #include <libraries/symbol_library_adapter.h>
 
 
-wxObjectDataPtr<LIB_TREE_MODEL_ADAPTER>
-SYMBOL_TREE_MODEL_ADAPTER::Create( SCH_BASE_FRAME* aParent, SYMBOL_LIBRARY_ADAPTER* aManager )
+wxObjectDataPtr<LIB_TREE_MODEL_ADAPTER> SYMBOL_TREE_MODEL_ADAPTER::Create( SCH_BASE_FRAME*         aParent,
+                                                                           SYMBOL_LIBRARY_ADAPTER* aManager )
 {
     auto* adapter = new SYMBOL_TREE_MODEL_ADAPTER( aParent, aManager );
     return wxObjectDataPtr<LIB_TREE_MODEL_ADAPTER>( adapter );
@@ -61,7 +61,8 @@ SYMBOL_TREE_MODEL_ADAPTER::SYMBOL_TREE_MODEL_ADAPTER( SCH_BASE_FRAME* aParent, S
 
 
 SYMBOL_TREE_MODEL_ADAPTER::~SYMBOL_TREE_MODEL_ADAPTER()
-{}
+{
+}
 
 
 void SYMBOL_TREE_MODEL_ADAPTER::loadColumnConfig()
@@ -73,8 +74,7 @@ void SYMBOL_TREE_MODEL_ADAPTER::loadColumnConfig()
 
     if( m_shownColumns.empty() )
     {
-        m_shownColumns = { _HKI( "Item" ), _HKI( "Description" ),
-                           GetDefaultFieldName( FIELD_T::VALUE, UNTRANSLATED ) };
+        m_shownColumns = { _HKI( "Item" ), _HKI( "Description" ), GetDefaultFieldName( FIELD_T::VALUE, UNTRANSLATED ) };
     }
 
     if( m_shownColumns[0] != _HKI( "Item" ) )
@@ -94,20 +94,18 @@ void SYMBOL_TREE_MODEL_ADAPTER::AddLibraries( SCH_BASE_FRAME* aFrame )
     std::ranges::copy( project.m_PinnedSymbolLibs, std::inserter( pinned, pinned.begin() ) );
 
     auto addFunc =
-            [&]( const wxString& aLibName, const std::vector<LIB_SYMBOL*>& aSymbolList,
-                 const wxString& aDescription )
-            {
-                LIB_TREE_NODE_LIBRARY& lib_node =
-                        DoAddLibraryNode( aLibName, aDescription, pinned.contains( aLibName ) );
+            [&]( const wxString& aLibName, const std::vector<LIB_SYMBOL*>& aSymbolList, const wxString& aDescription )
+    {
+        LIB_TREE_NODE_LIBRARY& lib_node = DoAddLibraryNode( aLibName, aDescription, pinned.contains( aLibName ) );
 
-                for( LIB_TREE_ITEM* item: aSymbolList )
-                {
-                    if( item )
-                        lib_node.AddItem( item );
-                }
+        for( LIB_TREE_ITEM* item : aSymbolList )
+        {
+            if( item )
+                lib_node.AddItem( item );
+        }
 
-                lib_node.AssignIntrinsicRanks( m_shownColumns, false );
-            };
+        lib_node.AssignIntrinsicRanks( m_shownColumns, false );
+    };
 
     LIBRARY_MANAGER& manager = Pgm().GetLibraryManager();
 
@@ -161,24 +159,20 @@ void SYMBOL_TREE_MODEL_ADAPTER::AddLibraries( SCH_BASE_FRAME* aFrame )
         {
             for( const auto& [nickname, description] : m_adapter->GetSubLibraries( lib ) )
             {
-                wxString suffix = lib.IsEmpty() ? wxString( wxT( "" ) )
-                                                : wxString::Format( wxT( " - %s" ), nickname );
+                wxString suffix = lib.IsEmpty() ? wxString( wxT( "" ) ) : wxString::Format( wxT( " - %s" ), nickname );
                 wxString name = wxString::Format( wxT( "%s%s" ), lib, suffix );
                 wxString desc = description;
 
                 if( !libDescription.IsEmpty() )
                 {
-                    desc = wxString::Format( wxT( "%s (%s)" ),
-                                             libDescription,
-                                             desc.IsEmpty() ? lib : desc );
+                    desc = wxString::Format( wxT( "%s (%s)" ), libDescription, desc.IsEmpty() ? lib : desc );
                 }
 
                 UTF8 utf8Lib( nickname );
 
                 std::vector<LIB_SYMBOL*> symbols;
 
-                std::copy_if( libSymbols.begin(), libSymbols.end(),
-                              std::back_inserter( symbols ),
+                std::copy_if( libSymbols.begin(), libSymbols.end(), std::back_inserter( symbols ),
                               [&utf8Lib]( LIB_SYMBOL* aSym )
                               {
                                   return utf8Lib == aSym->GetLibId().GetSubLibraryName();
@@ -199,7 +193,8 @@ void SYMBOL_TREE_MODEL_ADAPTER::AddLibraries( SCH_BASE_FRAME* aFrame )
 
         wxLogTrace( traceLibraries, "%zu pending libraries, starting lazy load...", m_pending_load_libraries.size() );
 
-        aFrame->Bind( wxEVT_TIMER,
+        aFrame->Bind(
+                wxEVT_TIMER,
                 [&, aFrame]( wxTimerEvent& )
                 {
                     AddLibraries( aFrame );
@@ -231,9 +226,9 @@ void SYMBOL_TREE_MODEL_ADAPTER::AddLibrary( wxString const& aLibNickname, bool p
     SYMBOL_LIBRARY_ADAPTER::SYMBOL_TYPE     type = GetFilter() ? SYMBOL_LIBRARY_ADAPTER::SYMBOL_TYPE::POWER_ONLY
                                                                : SYMBOL_LIBRARY_ADAPTER::SYMBOL_TYPE::ALL_SYMBOLS;
     std::vector<LIB_SYMBOL*>                symbols = m_adapter->GetSymbols( aLibNickname, type );
-    std::optional<const LIBRARY_TABLE_ROW*> row = Pgm().GetLibraryManager().GetRow( LIBRARY_TABLE_TYPE::SYMBOL,
-                                                                                    aLibNickname );
-    std::vector<LIB_TREE_ITEM*>             comp_list;
+    std::optional<const LIBRARY_TABLE_ROW*> row =
+            Pgm().GetLibraryManager().GetRow( LIBRARY_TABLE_TYPE::SYMBOL, aLibNickname );
+    std::vector<LIB_TREE_ITEM*> comp_list;
 
     if( row && symbols.size() > 0 )
     {

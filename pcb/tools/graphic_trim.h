@@ -36,6 +36,6 @@ namespace GRAPHIC_TRIM_PLANNER
 GRAPHIC_EDIT_RESULT Plan( const BOARD_ITEM& aSource, const VECTOR2I& aPointer,
                           const std::vector<const BOARD_ITEM*>& aBoundaries );
 
-}
+} // namespace GRAPHIC_TRIM_PLANNER
 
 #endif

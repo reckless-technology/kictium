@@ -46,10 +46,8 @@
 #define DEPRECATED_ARG_HPGL_PEN_SIZE "--pen-size"
 #define DEPRECATED_ARG_HPGL_ORIGIN "--origin"
 
-CLI::SCH_EXPORT_PLOT_COMMAND::SCH_EXPORT_PLOT_COMMAND( const std::string& aName,
-                                                       const std::string& aDescription,
-                                                       SCH_PLOT_FORMAT    aPlotFormat,
-                                                       IO_TYPE            aOutputType ) :
+CLI::SCH_EXPORT_PLOT_COMMAND::SCH_EXPORT_PLOT_COMMAND( const std::string& aName, const std::string& aDescription,
+                                                       SCH_PLOT_FORMAT aPlotFormat, IO_TYPE aOutputType ) :
         COMMAND( aName ),
         m_plotFormat( aPlotFormat )
 {
@@ -64,21 +62,15 @@ CLI::SCH_EXPORT_PLOT_COMMAND::SCH_EXPORT_PLOT_COMMAND( const std::string& aName,
             .default_value( std::string() )
             .help( UTF8STDSTR( _( "Color theme to use (will default to schematic settings)" ) ) )
             .metavar( "THEME_NAME" );
-    m_argParser.add_argument( "-b", ARG_BLACKANDWHITE )
-            .help( UTF8STDSTR( _( ARG_BLACKANDWHITE_DESC ) ) )
-            .flag();
+    m_argParser.add_argument( "-b", ARG_BLACKANDWHITE ).help( UTF8STDSTR( _( ARG_BLACKANDWHITE_DESC ) ) ).flag();
 
-    m_argParser.add_argument( "-e", ARG_EXCLUDE_DRAWING_SHEET )
-            .help( UTF8STDSTR( _( "No drawing sheet" ) ) )
-            .flag();
+    m_argParser.add_argument( "-e", ARG_EXCLUDE_DRAWING_SHEET ).help( UTF8STDSTR( _( "No drawing sheet" ) ) ).flag();
 
     m_argParser.add_argument( ARG_FONT_NAME )
             .help( UTF8STDSTR( _( "Default font name" ) ) )
             .default_value( wxString( "" ).ToStdString() );
 
-    m_argParser.add_argument( ARG_DRAW_HOP_OVER )
-            .help( UTF8STDSTR( _( "Draw hop over at wire crossings" ) ) )
-            .flag();
+    m_argParser.add_argument( ARG_DRAW_HOP_OVER ).help( UTF8STDSTR( _( "Draw hop over at wire crossings" ) ) ).flag();
 
     if( aPlotFormat == SCH_PLOT_FORMAT::PDF )
     {
@@ -95,10 +87,8 @@ CLI::SCH_EXPORT_PLOT_COMMAND::SCH_EXPORT_PLOT_COMMAND( const std::string& aName,
                 .flag();
     }
 
-    if( aPlotFormat == SCH_PLOT_FORMAT::PDF
-            || aPlotFormat == SCH_PLOT_FORMAT::POST
-            || aPlotFormat == SCH_PLOT_FORMAT::SVG
-            || aPlotFormat == SCH_PLOT_FORMAT::PNG )
+    if( aPlotFormat == SCH_PLOT_FORMAT::PDF || aPlotFormat == SCH_PLOT_FORMAT::POST
+        || aPlotFormat == SCH_PLOT_FORMAT::SVG || aPlotFormat == SCH_PLOT_FORMAT::PNG )
     {
         m_argParser.add_argument( "-n", ARG_NO_BACKGROUND_COLOR )
                 .help( UTF8STDSTR( _( "Avoid setting a background color (regardless of theme)" ) ) )
@@ -108,15 +98,13 @@ CLI::SCH_EXPORT_PLOT_COMMAND::SCH_EXPORT_PLOT_COMMAND( const std::string& aName,
     if( aPlotFormat == SCH_PLOT_FORMAT::PNG )
     {
         m_argParser.add_argument( ARG_DPI )
-                .help( UTF8STDSTR( wxString::Format( _( "Resolution in dots per inch (default %d)" ),
-                                                     DEFAULT_PNG_DPI ) ) )
+                .help( UTF8STDSTR(
+                        wxString::Format( _( "Resolution in dots per inch (default %d)" ), DEFAULT_PNG_DPI ) ) )
                 .scan<'i', int>()
                 .default_value( DEFAULT_PNG_DPI )
                 .metavar( "DPI" );
 
-        m_argParser.add_argument( ARG_NO_ANTIALIAS )
-                .help( UTF8STDSTR( _( "Disable anti-aliasing" ) ) )
-                .flag();
+        m_argParser.add_argument( ARG_NO_ANTIALIAS ).help( UTF8STDSTR( _( "Disable anti-aliasing" ) ) ).flag();
     }
 
     m_argParser.add_argument( ARG_PAGES )
@@ -169,12 +157,12 @@ int CLI::SCH_EXPORT_PLOT_COMMAND::doPerform( KIWAY& aKiway )
 
     switch( m_plotFormat )
     {
-    case SCH_PLOT_FORMAT::PDF:  plotJob = std::make_unique<JOB_EXPORT_SCH_PLOT_PDF>( false ); break;
-    case SCH_PLOT_FORMAT::DXF:  plotJob = std::make_unique<JOB_EXPORT_SCH_PLOT_DXF>();        break;
-    case SCH_PLOT_FORMAT::SVG:  plotJob = std::make_unique<JOB_EXPORT_SCH_PLOT_SVG>();        break;
-    case SCH_PLOT_FORMAT::POST: plotJob = std::make_unique<JOB_EXPORT_SCH_PLOT_PS>();         break;
-    case SCH_PLOT_FORMAT::PNG:  plotJob = std::make_unique<JOB_EXPORT_SCH_PLOT_PNG>();        break;
-    case SCH_PLOT_FORMAT::HPGL: /* no longer supported */                                     break;
+    case SCH_PLOT_FORMAT::PDF: plotJob = std::make_unique<JOB_EXPORT_SCH_PLOT_PDF>( false ); break;
+    case SCH_PLOT_FORMAT::DXF: plotJob = std::make_unique<JOB_EXPORT_SCH_PLOT_DXF>(); break;
+    case SCH_PLOT_FORMAT::SVG: plotJob = std::make_unique<JOB_EXPORT_SCH_PLOT_SVG>(); break;
+    case SCH_PLOT_FORMAT::POST: plotJob = std::make_unique<JOB_EXPORT_SCH_PLOT_PS>(); break;
+    case SCH_PLOT_FORMAT::PNG: plotJob = std::make_unique<JOB_EXPORT_SCH_PLOT_PNG>(); break;
+    case SCH_PLOT_FORMAT::HPGL: /* no longer supported */ break;
     }
 
     plotJob->m_filename = filename;
@@ -185,10 +173,8 @@ int CLI::SCH_EXPORT_PLOT_COMMAND::doPerform( KIWAY& aKiway )
     plotJob->m_defaultFont = From_UTF8( m_argParser.get<std::string>( ARG_FONT_NAME ).c_str() );
     plotJob->m_show_hop_over = m_argParser.get<bool>( ARG_DRAW_HOP_OVER );
 
-    if( m_plotFormat == SCH_PLOT_FORMAT::PDF
-            || m_plotFormat == SCH_PLOT_FORMAT::POST
-            || m_plotFormat == SCH_PLOT_FORMAT::SVG
-            || m_plotFormat == SCH_PLOT_FORMAT::PNG )
+    if( m_plotFormat == SCH_PLOT_FORMAT::PDF || m_plotFormat == SCH_PLOT_FORMAT::POST
+        || m_plotFormat == SCH_PLOT_FORMAT::SVG || m_plotFormat == SCH_PLOT_FORMAT::PNG )
     {
         plotJob->m_useBackgroundColor = !m_argParser.get<bool>( ARG_NO_BACKGROUND_COLOR );
     }

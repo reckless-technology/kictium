@@ -23,27 +23,27 @@
 
 namespace CLI
 {
-    namespace EXIT_CODES
-    {
-        static const int AVOID_CLOSING = -1;
-        static const int SUCCESS = 0;
-        static const int OK = 0;
-        static const int ERR_ARGS = 1;
-        static const int ERR_UNKNOWN = 2;
-        static const int ERR_INVALID_INPUT_FILE = 3;
-        static const int ERR_INVALID_OUTPUT_CONFLICT = 4;
+namespace EXIT_CODES
+{
+    static const int AVOID_CLOSING = -1;
+    static const int SUCCESS = 0;
+    static const int OK = 0;
+    static const int ERR_ARGS = 1;
+    static const int ERR_UNKNOWN = 2;
+    static const int ERR_INVALID_INPUT_FILE = 3;
+    static const int ERR_INVALID_OUTPUT_CONFLICT = 4;
 
-        /// Rules check violation count was greater than 0.
-        static const int ERR_RC_VIOLATIONS = 5;
-        static const int ERR_JOBS_RUN_FAILED = 6;
+    /// Rules check violation count was greater than 0.
+    static const int ERR_RC_VIOLATIONS = 5;
+    static const int ERR_JOBS_RUN_FAILED = 6;
 
-        /// No plugin for the requested face recognized the input file format.  Used quietly by the
-        /// import jobs so the top-level import command can probe the other face before failing.
-        static const int ERR_UNKNOWN_FILE_FORMAT = 7;
+    /// No plugin for the requested face recognized the input file format.  Used quietly by the
+    /// import jobs so the top-level import command can probe the other face before failing.
+    static const int ERR_UNKNOWN_FILE_FORMAT = 7;
 
-        /// The user cancelled the operation.
-        static const int ERR_CANCELLED = 8;
-    };
-}
+    /// The user cancelled the operation.
+    static const int ERR_CANCELLED = 8;
+}; // namespace EXIT_CODES
+} // namespace CLI
 
 #endif

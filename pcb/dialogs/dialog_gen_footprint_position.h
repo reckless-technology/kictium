@@ -32,8 +32,7 @@ class DIALOG_GEN_FOOTPRINT_POSITION : public DIALOG_GEN_FOOTPRINT_POSITION_BASE
 {
 public:
     DIALOG_GEN_FOOTPRINT_POSITION( PCB_EDIT_FRAME* aEditFrame );
-    DIALOG_GEN_FOOTPRINT_POSITION( JOB_EXPORT_PCB_POS* aJob, PCB_EDIT_FRAME* aEditFrame,
-                                   wxWindow* aParent );
+    DIALOG_GEN_FOOTPRINT_POSITION( JOB_EXPORT_PCB_POS* aJob, PCB_EDIT_FRAME* aEditFrame, wxWindow* aParent );
 
     bool TransferDataToWindow() override;
 
@@ -67,12 +66,12 @@ private:
     bool CreateGerberFiles();
 
     // accessors to options:
-    bool UnitsMM()      { return m_unitsCtrl->GetSelection() == 1; }
-    bool OneFileOnly()  { return m_singleFile->GetValue(); }
-    bool OnlySMD()      { return m_onlySMD->GetValue(); }
+    bool UnitsMM() { return m_unitsCtrl->GetSelection() == 1; }
+    bool OneFileOnly() { return m_singleFile->GetValue(); }
+    bool OnlySMD() { return m_onlySMD->GetValue(); }
     bool ExcludeAllTH() { return m_excludeTH->GetValue(); }
-    bool ExcludeDNP()   { return m_excludeDNP->GetValue(); }
-    bool ExcludeBOM()   { return m_excludeBOM->GetValue(); }
+    bool ExcludeDNP() { return m_excludeDNP->GetValue(); }
+    bool ExcludeBOM() { return m_excludeBOM->GetValue(); }
 
     wxString getSelectedVariant() const;
 

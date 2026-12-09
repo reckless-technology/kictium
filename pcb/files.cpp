@@ -87,7 +87,7 @@
 #include <widgets/filedlg_import_non_kicad.h>
 #include <widgets/kistatusbar.h>
 #include <widgets/wx_html_report_box.h>
-#include <wx_filename.h>  // For ::ResolvePossibleSymlinks()
+#include <wx_filename.h> // For ::ResolvePossibleSymlinks()
 #include <kiplatform/io.h>
 
 #include <wx/stdpaths.h>
@@ -102,7 +102,7 @@
 #include "widgets/filedlg_hook_save_project.h"
 
 //#define     USE_INSTRUMENTATION     1
-#define     USE_INSTRUMENTATION     0
+#define USE_INSTRUMENTATION 0
 
 static const wxChar* const traceAllegroPerf = wxT( "KICAD_ALLEGRO_PERF" );
 
@@ -169,8 +169,7 @@ bool AskLoadBoardFileName( PCB_EDIT_FRAME* aParent, wxString* aFileName, int aCt
     }
     else
     {
-        fileFiltersStr = _( "All supported formats" ) + wxT( "|" ) + allWildcardsStr + wxT( "|" )
-                         + fileFiltersStr;
+        fileFiltersStr = _( "All supported formats" ) + wxT( "|" ) + allWildcardsStr + wxT( "|" ) + fileFiltersStr;
     }
 
     wxFileName fileName( *aFileName );
@@ -193,8 +192,8 @@ bool AskLoadBoardFileName( PCB_EDIT_FRAME* aParent, wxString* aFileName, int aCt
 
     bool kicadFormat = ( aCtl & KICTL_KICAD_ONLY );
 
-    wxFileDialog dlg( aParent, kicadFormat ? _( "Open Board File" ) : _( "Import Non KiCad Board File" ),
-                      path, name, fileFiltersStr, wxFD_OPEN | wxFD_FILE_MUST_EXIST );
+    wxFileDialog dlg( aParent, kicadFormat ? _( "Open Board File" ) : _( "Import Non KiCad Board File" ), path, name,
+                      fileFiltersStr, wxFD_OPEN | wxFD_FILE_MUST_EXIST );
 
     FILEDLG_IMPORT_NON_KICAD importOptions( aParent->config()->m_System.show_import_issues );
 
@@ -232,14 +231,14 @@ bool AskLoadBoardFileName( PCB_EDIT_FRAME* aParent, wxString* aFileName, int aCt
 bool AskSaveBoardFileName( PCB_EDIT_FRAME* aParent, wxString* aFileName, bool* aCreateProject )
 {
     wxString   wildcard = FILEEXT::PcbFileWildcard();
-    wxFileName  fn = *aFileName;
+    wxFileName fn = *aFileName;
 
     fn.SetExt( FILEEXT::KiCadPcbFileExtension );
 
     wxFileDialog dlg( aParent, _( "Save Board File As" ), fn.GetPath(), fn.GetFullName(), wildcard,
                       wxFD_SAVE | wxFD_OVERWRITE_PROMPT );
 
-// Add a "Create a project" checkbox in standalone mode and one isn't loaded
+    // Add a "Create a project" checkbox in standalone mode and one isn't loaded
     FILEDLG_HOOK_SAVE_PROJECT newProjectHook;
 
     if( Kiface().IsSingle() && aParent->Prj().IsNullProject() )
@@ -308,7 +307,7 @@ int BOARD_EDITOR_CONTROL::OpenNonKicadBoard( const TOOL_EVENT& aEvent [[maybe_un
     wxString fileName; // = Prj().AbsolutePath( GetBoard()->GetFileName() );
 
     if( AskLoadBoardFileName( m_frame, &fileName, open_ctl ) )
-           m_frame->OpenProjectFiles( std::vector<wxString>( 1, fileName ), open_ctl );
+        m_frame->OpenProjectFiles( std::vector<wxString>( 1, fileName ), open_ctl );
 
     return 0;
 }
@@ -341,7 +340,7 @@ int BOARD_EDITOR_CONTROL::New( const TOOL_EVENT& aEvent [[maybe_unused]] )
                                 "continuing?" );
 
         if( !HandleUnsavedChanges( m_frame, wxString::Format( saveMsg, fileName.GetFullName() ),
-                                   [&]()->bool
+                                   [&]() -> bool
                                    {
                                        return m_frame->SaveBoard();
                                    } ) )
@@ -415,10 +414,10 @@ bool PCB_EDIT_FRAME::SaveBoard( bool aSaveAs, bool aSaveCopy )
             savePath = PATHS::MadeIfMissing( PATHS::GetDefaultUserProjectsPath() );
     }
 
-    wxFileName  fn( savePath.GetPath(), orig_name, FILEEXT::KiCadPcbFileExtension );
-    wxString    filename = fn.GetFullPath();
-    bool        createProject = false;
-    bool        success = false;
+    wxFileName fn( savePath.GetPath(), orig_name, FILEEXT::KiCadPcbFileExtension );
+    wxString   filename = fn.GetFullPath();
+    bool       createProject = false;
+    bool       success = false;
 
     if( AskSaveBoardFileName( this, &filename, &createProject ) )
     {
@@ -447,12 +446,11 @@ int PCB_EDIT_FRAME::inferLegacyEdgeClearance( BOARD* aBoard, bool aShowUserMsg )
     if( mixed && aShowUserMsg )
     {
         // If they had different widths then we can't ensure that fills will be the same.
-        DisplayInfoMessage( this,
-                            _( "If the zones on this board are refilled the Copper Edge "
-                               "Clearance setting will be used (see Board Setup > Design "
-                               "Rules > Constraints).\n This may result in different fills "
-                               "from previous KiCad versions which used the line thicknesses "
-                               "of the board boundary on the Edge Cuts layer." ) );
+        DisplayInfoMessage( this, _( "If the zones on this board are refilled the Copper Edge "
+                                     "Clearance setting will be used (see Board Setup > Design "
+                                     "Rules > Constraints).\n This may result in different fills "
+                                     "from previous KiCad versions which used the line thicknesses "
+                                     "of the board boundary on the Edge Cuts layer." ) );
     }
 
     return edgeClearance;
@@ -508,10 +506,8 @@ bool PCB_EDIT_FRAME::OpenProjectFiles( const std::vector<wxString>& aFileSet, in
         }
         else
         {
-            msg.Printf( _( "PCB '%s' is already open by '%s' at '%s'." ),
-                        wx_filename.GetFullName(),
-                        lock->GetUsername(),
-                        lock->GetHostname() );
+            msg.Printf( _( "PCB '%s' is already open by '%s' at '%s'." ), wx_filename.GetFullName(),
+                        lock->GetUsername(), lock->GetHostname() );
 
             if( !AskOverrideLock( this, msg ) )
                 return false;
@@ -559,8 +555,8 @@ bool PCB_EDIT_FRAME::OpenProjectFiles( const std::vector<wxString>& aFileSet, in
     if( KISTATUSBAR* statusBar = dynamic_cast<KISTATUSBAR*>( GetStatusBar() ) )
         statusBar->ClearWarningMessages( "load" );
 
-    WX_PROGRESS_REPORTER progressReporter( this, is_new ? _( "Create PCB" ) : _( "Load PCB" ), 1, PR_CAN_ABORT );
-    WX_STRING_REPORTER loadReporter;
+    WX_PROGRESS_REPORTER     progressReporter( this, is_new ? _( "Create PCB" ) : _( "Load PCB" ), 1, PR_CAN_ABORT );
+    WX_STRING_REPORTER       loadReporter;
     LOAD_INFO_REPORTER_SCOPE loadReporterScope( &loadReporter );
 
     // No save prompt (we already prompted above), and only reset to a new blank board if new
@@ -578,7 +574,7 @@ bool PCB_EDIT_FRAME::OpenProjectFiles( const std::vector<wxString>& aFileSet, in
         return false;
     }
 
-    bool converted =  pluginType != PCB_IO_MGR::LEGACY && pluginType != PCB_IO_MGR::KICAD_SEXP;
+    bool converted = pluginType != PCB_IO_MGR::LEGACY && pluginType != PCB_IO_MGR::KICAD_SEXP;
 
     // Loading a project should only be done under carefully considered circumstances.
 
@@ -637,8 +633,8 @@ bool PCB_EDIT_FRAME::OpenProjectFiles( const std::vector<wxString>& aFileSet, in
     }
     else
     {
-        BOARD* loadedBoard = nullptr;   // it will be set to non-NULL if loaded OK
-        bool   failedLoad = false;
+        BOARD*                           loadedBoard = nullptr; // it will be set to non-NULL if loaded OK
+        bool                             failedLoad = false;
         std::map<PCB_LAYER_ID, wxString> renamedLayers;
 
         // importer template footprints, captured at load for reconciliation
@@ -663,72 +659,67 @@ bool PCB_EDIT_FRAME::OpenProjectFiles( const std::vector<wxString>& aFileSet, in
             loaderOptions.properties = &props;
             loaderOptions.progress_reporter = &progressReporter;
             loaderOptions.reporter = config()->m_System.show_import_issues
-                                                ? static_cast<REPORTER*>( &loadReporter )
-                                                : static_cast<REPORTER*>( &NULL_REPORTER::GetInstance() );
+                                             ? static_cast<REPORTER*>( &loadReporter )
+                                             : static_cast<REPORTER*>( &NULL_REPORTER::GetInstance() );
             loaderOptions.initialize_after_load = false;
 
-            loaderOptions.post_load_hook =
-                    [&]( PCB_IO& aPlugin )
+            loaderOptions.post_load_hook = [&]( PCB_IO& aPlugin )
+            {
+                importedRules = aPlugin.GetImportedDesignRules();
+
+                if( !( aCtl & KICTL_IMPORT_LIB ) )
+                    return;
+
+                try
+                {
+                    for( FOOTPRINT* fp : aPlugin.GetImportedCachedLibraryFootprints() )
+                        importedLibFootprints.emplace_back( fp );
+                }
+                catch( const IO_ERROR& )
+                {
+                    // no cached library, reconcile from placed only
+                }
+            };
+
+            loaderOptions.plugin_configurator = [&]( PCB_IO& aPlugin )
+            {
+                if( LAYER_MAPPABLE_PLUGIN* mappable_pi = dynamic_cast<LAYER_MAPPABLE_PLUGIN*>( &aPlugin ) )
+                {
+                    if( !ADVANCED_CFG::GetCfg().m_ImportSkipLayerMapping )
                     {
-                        importedRules = aPlugin.GetImportedDesignRules();
-
-                        if( !( aCtl & KICTL_IMPORT_LIB ) )
-                            return;
-
-                        try
+                        const auto layerMapCallback =
+                                [this, &renamedLayers]( const std::vector<INPUT_LAYER_DESC>& aLayers )
                         {
-                            for( FOOTPRINT* fp : aPlugin.GetImportedCachedLibraryFootprints() )
-                                importedLibFootprints.emplace_back( fp );
-                        }
-                        catch( const IO_ERROR& )
-                        {
-                            // no cached library, reconcile from placed only
-                        }
+                            return DIALOG_MAP_LAYERS::RunModal( this, aLayers, &renamedLayers );
+                        };
+
+                        mappable_pi->RegisterCallback( layerMapCallback );
+                    }
+                }
+
+                if( PROJECT_CHOOSER_PLUGIN* chooser_pi = dynamic_cast<PROJECT_CHOOSER_PLUGIN*>( &aPlugin ) )
+                {
+                    const auto chooseProjectCallback = [this]( const std::vector<IMPORT_PROJECT_DESC>& aProjects )
+                    {
+                        return DIALOG_IMPORT_CHOOSE_PROJECT::RunModal( this, aProjects );
                     };
 
-            loaderOptions.plugin_configurator =
-                    [&]( PCB_IO& aPlugin )
-                    {
-                        if( LAYER_MAPPABLE_PLUGIN* mappable_pi =
-                                    dynamic_cast<LAYER_MAPPABLE_PLUGIN*>( &aPlugin ) )
+                    chooser_pi->RegisterCallback( chooseProjectCallback );
+                }
+
+                aPlugin.SetQueryUserCallback(
+                        [&]( wxString aTitle, int aIcon, wxString aMessage, wxString aAction ) -> bool
                         {
-                            if( !ADVANCED_CFG::GetCfg().m_ImportSkipLayerMapping )
-                            {
-                                const auto layerMapCallback =
-                                        [this, &renamedLayers]( const std::vector<INPUT_LAYER_DESC>& aLayers )
-                                {
-                                    return DIALOG_MAP_LAYERS::RunModal( this, aLayers, &renamedLayers );
-                                };
+                            KIDIALOG dlg( nullptr, aMessage, aTitle, wxOK | wxCANCEL | aIcon );
 
-                                mappable_pi->RegisterCallback( layerMapCallback );
-                            }
-                        }
+                            if( !aAction.IsEmpty() )
+                                dlg.SetOKLabel( aAction );
 
-                        if( PROJECT_CHOOSER_PLUGIN* chooser_pi =
-                                    dynamic_cast<PROJECT_CHOOSER_PLUGIN*>( &aPlugin ) )
-                        {
-                            const auto chooseProjectCallback =
-                                    [this]( const std::vector<IMPORT_PROJECT_DESC>& aProjects )
-                                    {
-                                        return DIALOG_IMPORT_CHOOSE_PROJECT::RunModal( this, aProjects );
-                                    };
+                            dlg.DoNotShowCheckbox( aMessage, 0 );
 
-                            chooser_pi->RegisterCallback( chooseProjectCallback );
-                        }
-
-                        aPlugin.SetQueryUserCallback(
-                                [&]( wxString aTitle, int aIcon, wxString aMessage, wxString aAction ) -> bool
-                                {
-                                    KIDIALOG dlg( nullptr, aMessage, aTitle, wxOK | wxCANCEL | aIcon );
-
-                                    if( !aAction.IsEmpty() )
-                                        dlg.SetOKLabel( aAction );
-
-                                    dlg.DoNotShowCheckbox( aMessage, 0 );
-
-                                    return dlg.ShowModal() == wxID_OK;
-                                } );
-                    };
+                            return dlg.ShowModal() == wxID_OK;
+                        } );
+            };
 
             std::unique_ptr<BOARD> loaded = BOARD_LOADER::Load( fullFileName, pluginType, &Prj(), loaderOptions );
 
@@ -840,8 +831,7 @@ bool PCB_EDIT_FRAME::OpenProjectFiles( const std::vector<wxString>& aFileSet, in
 
         PROF_TIMER postLoadTimer;
         SetBoard( loadedBoard, false, &progressReporter );
-        wxLogTrace( traceAllegroPerf, wxT( "Post-load SetBoard: %.3f ms" ),
-                    postLoadTimer.msecs( true ) );
+        wxLogTrace( traceAllegroPerf, wxT( "Post-load SetBoard: %.3f ms" ), postLoadTimer.msecs( true ) );
 
         if( loadedBoard->m_LegacyDesignSettingsLoaded )
         {
@@ -880,26 +870,23 @@ bool PCB_EDIT_FRAME::OpenProjectFiles( const std::vector<wxString>& aFileSet, in
         {
             m_infoBar->RemoveAllButtons();
             m_infoBar->AddCloseButton();
-            m_infoBar->ShowMessage( _( "Could not load component class assignment rules" ),
-                                    wxICON_WARNING, WX_INFOBAR::MESSAGE_TYPE::GENERIC );
+            m_infoBar->ShowMessage( _( "Could not load component class assignment rules" ), wxICON_WARNING,
+                                    WX_INFOBAR::MESSAGE_TYPE::GENERIC );
         }
 
         // we should not ask PCB_IOs to do these items:
         loadedBoard->BuildListOfNets();
-        wxLogTrace( traceAllegroPerf, wxT( "Post-load BuildListOfNets: %.3f ms" ),
-                    postLoadTimer.msecs( true ) );
+        wxLogTrace( traceAllegroPerf, wxT( "Post-load BuildListOfNets: %.3f ms" ), postLoadTimer.msecs( true ) );
 
         progressReporter.KeepRefreshing();
 
-        m_toolManager->RunAction( PCB_ACTIONS::repairBoard, true);
-        wxLogTrace( traceAllegroPerf, wxT( "Post-load repairBoard: %.3f ms" ),
-                    postLoadTimer.msecs( true ) );
+        m_toolManager->RunAction( PCB_ACTIONS::repairBoard, true );
+        wxLogTrace( traceAllegroPerf, wxT( "Post-load repairBoard: %.3f ms" ), postLoadTimer.msecs( true ) );
 
         progressReporter.KeepRefreshing();
 
         m_toolManager->RunAction( PCB_ACTIONS::rehatchShapes );
-        wxLogTrace( traceAllegroPerf, wxT( "Post-load rehatchShapes: %.3f ms" ),
-                    postLoadTimer.msecs( true ) );
+        wxLogTrace( traceAllegroPerf, wxT( "Post-load rehatchShapes: %.3f ms" ), postLoadTimer.msecs( true ) );
 
         progressReporter.KeepRefreshing();
 
@@ -909,9 +896,9 @@ bool PCB_EDIT_FRAME::OpenProjectFiles( const std::vector<wxString>& aFileSet, in
             GetScreen()->SetContentModified( false );
 
         if( ( pluginType == PCB_IO_MGR::LEGACY )
-         || ( pluginType == PCB_IO_MGR::KICAD_SEXP
-                && loadedBoard->GetFileFormatVersionAtLoad() < SEXPR_BOARD_FILE_VERSION
-                && loadedBoard->GetGenerator().Lower() != wxT( "gerbview" ) ) )
+            || ( pluginType == PCB_IO_MGR::KICAD_SEXP
+                 && loadedBoard->GetFileFormatVersionAtLoad() < SEXPR_BOARD_FILE_VERSION
+                 && loadedBoard->GetGenerator().Lower() != wxT( "gerbview" ) ) )
         {
             m_infoBar->RemoveAllButtons();
             m_infoBar->AddCloseButton();
@@ -923,7 +910,11 @@ bool PCB_EDIT_FRAME::OpenProjectFiles( const std::vector<wxString>& aFileSet, in
                 m_infoBar->AddLink( _( "Upgrade Format Now" ),
                                     [this]( wxHyperlinkEvent& )
                                     {
-                                        CallAfter( [this]() { SaveBoard(); } );
+                                        CallAfter(
+                                                [this]()
+                                                {
+                                                    SaveBoard();
+                                                } );
                                     } );
             }
 
@@ -973,8 +964,7 @@ bool PCB_EDIT_FRAME::OpenProjectFiles( const std::vector<wxString>& aFileSet, in
     // Rebuild list of nets (full ratsnest rebuild)
     PROF_TIMER connectivityTimer;
     GetBoard()->BuildConnectivity( &progressReporter );
-    wxLogTrace( traceAllegroPerf, wxT( "Post-load BuildConnectivity: %.3f ms" ),
-                connectivityTimer.msecs( true ) );
+    wxLogTrace( traceAllegroPerf, wxT( "Post-load BuildConnectivity: %.3f ms" ), connectivityTimer.msecs( true ) );
 
     // Load project settings after setting up board; some of them depend on the nets list
     LoadProjectSettings();
@@ -995,16 +985,14 @@ bool PCB_EDIT_FRAME::OpenProjectFiles( const std::vector<wxString>& aFileSet, in
 
     // Syncs the UI (appearance panel, etc) with the loaded board and project
     OnBoardLoaded();
-    wxLogTrace( traceAllegroPerf, wxT( "Post-load OnBoardLoaded: %.3f ms" ),
-                connectivityTimer.msecs( true ) );
-    wxLogTrace( traceAllegroPerf, wxT( "=== Post-load pipeline total: %.3f ms ===" ),
-                connectivityTimer.msecs() );
+    wxLogTrace( traceAllegroPerf, wxT( "Post-load OnBoardLoaded: %.3f ms" ), connectivityTimer.msecs( true ) );
+    wxLogTrace( traceAllegroPerf, wxT( "=== Post-load pipeline total: %.3f ms ===" ), connectivityTimer.msecs() );
 
     // Refresh the 3D view, if any
     if( EDA_3D_VIEWER_FRAME* our3DViewer = GetOur3DViewerFrame() )
         our3DViewer->NewDisplay();
 
-#if 0 && defined(DEBUG)
+#if 0 && defined( DEBUG )
     // Output the board object tree to stdout, but please run from command prompt:
     GetBoard()->Show( 0, std::cout );
 #endif
@@ -1036,8 +1024,7 @@ bool PCB_EDIT_FRAME::OpenProjectFiles( const std::vector<wxString>& aFileSet, in
 }
 
 
-bool PCB_EDIT_FRAME::SavePcbFile( const wxString& aFileName, bool addToHistory,
-                                  bool aChangeProject )
+bool PCB_EDIT_FRAME::SavePcbFile( const wxString& aFileName, bool addToHistory, bool aChangeProject )
 {
     // please, keep it simple.  prompting goes elsewhere.
     wxFileName pcbFileName = aFileName;
@@ -1050,8 +1037,8 @@ bool PCB_EDIT_FRAME::SavePcbFile( const wxString& aFileName, bool addToHistory,
 
     if( !IsWritable( pcbFileName ) )
     {
-        wxString msg = wxString::Format( _( "Insufficient permissions to write file '%s'." ),
-                                         pcbFileName.GetFullPath() );
+        wxString msg =
+                wxString::Format( _( "Insufficient permissions to write file '%s'." ), pcbFileName.GetFullPath() );
 
         DisplayError( this, msg );
         return false;
@@ -1082,8 +1069,7 @@ bool PCB_EDIT_FRAME::SavePcbFile( const wxString& aFileName, bool addToHistory,
 
     if( !msg.IsEmpty() )
     {
-        DisplayError( this, wxString::Format( _( "Error saving custom rules file '%s'." ),
-                                              rulesFile.GetFullPath() ) );
+        DisplayError( this, wxString::Format( _( "Error saving custom rules file '%s'." ), rulesFile.GetFullPath() ) );
     }
 
     if( projectFile.FileExists() )
@@ -1098,7 +1084,7 @@ bool PCB_EDIT_FRAME::SavePcbFile( const wxString& aFileName, bool addToHistory,
 
     RefreshGeneratedTables( *GetBoard() );
 
-    wxString   lowerTxt;
+    wxString lowerTxt;
 
     // On Windows, ensure the target file is writeable by clearing problematic attributes like
     // hidden or read-only. This can happen when files are synced via cloud services.
@@ -1113,8 +1099,7 @@ bool PCB_EDIT_FRAME::SavePcbFile( const wxString& aFileName, bool addToHistory,
     }
     catch( const IO_ERROR& ioe )
     {
-        DisplayError( this, wxString::Format( _( "Error saving board file '%s'.\n%s" ),
-                                              pcbFileName.GetFullPath(),
+        DisplayError( this, wxString::Format( _( "Error saving board file '%s'.\n%s" ), pcbFileName.GetFullPath(),
                                               ioe.What() ) );
         return false;
     }
@@ -1223,8 +1208,7 @@ bool PCB_EDIT_FRAME::SavePcbCopy( const wxString& aFileName, bool aCreateProject
     {
         if( !aHeadless )
         {
-            DisplayError( this, wxString::Format( _( "Error saving board file '%s'.\n%s" ),
-                                                  pcbFileName.GetFullPath(),
+            DisplayError( this, wxString::Format( _( "Error saving board file '%s'.\n%s" ), pcbFileName.GetFullPath(),
                                                   ioe.What() ) );
         }
 
@@ -1248,8 +1232,7 @@ bool PCB_EDIT_FRAME::SavePcbCopy( const wxString& aFileName, bool aCreateProject
 
     if( !msg.IsEmpty() && !aHeadless )
     {
-        DisplayError( this, wxString::Format( _( "Error saving custom rules file '%s'." ),
-                                              rulesFile.GetFullPath() ) );
+        DisplayError( this, wxString::Format( _( "Error saving custom rules file '%s'." ), rulesFile.GetFullPath() ) );
     }
 
     return true;
@@ -1289,19 +1272,18 @@ bool PCB_EDIT_FRAME::importFile( const wxString& aFileName, int aFileType,
         return OpenProjectFiles( std::vector<wxString>( 1, aFileName ), ctl );
     }
 
-    default:
-        return false;
+    default: return false;
     }
 }
 
 
-void PCB_EDIT_FRAME::reconcileImportedFootprintLibraries(
-        std::vector<std::unique_ptr<FOOTPRINT>> aDefinitions, const wxString& aBoardPath )
+void PCB_EDIT_FRAME::reconcileImportedFootprintLibraries( std::vector<std::unique_ptr<FOOTPRINT>> aDefinitions,
+                                                          const wxString&                         aBoardPath )
 {
     WX_STRING_REPORTER reporter;
 
-    ReconcileImportedFootprints( std::move( aDefinitions ), *GetBoard(), Prj(), aBoardPath,
-                                 m_importProperties, reporter );
+    ReconcileImportedFootprints( std::move( aDefinitions ), *GetBoard(), Prj(), aBoardPath, m_importProperties,
+                                 reporter );
 
     if( reporter.HasMessage() )
     {

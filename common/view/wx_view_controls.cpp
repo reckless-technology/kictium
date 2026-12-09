@@ -101,59 +101,45 @@ WX_VIEW_CONTROLS::WX_VIEW_CONTROLS( VIEW* aView, EDA_DRAW_PANEL_GAL* aParentPane
 
     m_MotionEventCounter = std::make_unique<PROF_COUNTER>( "Mouse motion events" );
 
-    m_parentPanel->Connect( wxEVT_MOTION,
-                            wxMouseEventHandler( WX_VIEW_CONTROLS::onMotion ), nullptr, this );
-    m_parentPanel->Connect( wxEVT_MAGNIFY,
-                            wxMouseEventHandler( WX_VIEW_CONTROLS::onMagnify ), nullptr, this );
-    m_parentPanel->Connect( wxEVT_MOUSEWHEEL,
-                            wxMouseEventHandler( WX_VIEW_CONTROLS::onWheel ), nullptr, this );
-    m_parentPanel->Connect( wxEVT_MIDDLE_UP,
-                            wxMouseEventHandler( WX_VIEW_CONTROLS::onButton ), nullptr, this );
-    m_parentPanel->Connect( wxEVT_MIDDLE_DOWN,
-                            wxMouseEventHandler( WX_VIEW_CONTROLS::onButton ), nullptr, this );
-    m_parentPanel->Connect( wxEVT_LEFT_UP,
-                            wxMouseEventHandler( WX_VIEW_CONTROLS::onButton ), nullptr, this );
-    m_parentPanel->Connect( wxEVT_LEFT_DOWN,
-                            wxMouseEventHandler( WX_VIEW_CONTROLS::onButton ), nullptr, this );
-    m_parentPanel->Connect( wxEVT_RIGHT_UP,
-                            wxMouseEventHandler( WX_VIEW_CONTROLS::onButton ), nullptr, this );
-    m_parentPanel->Connect( wxEVT_RIGHT_DOWN,
-                            wxMouseEventHandler( WX_VIEW_CONTROLS::onButton ), nullptr, this );
+    m_parentPanel->Connect( wxEVT_MOTION, wxMouseEventHandler( WX_VIEW_CONTROLS::onMotion ), nullptr, this );
+    m_parentPanel->Connect( wxEVT_MAGNIFY, wxMouseEventHandler( WX_VIEW_CONTROLS::onMagnify ), nullptr, this );
+    m_parentPanel->Connect( wxEVT_MOUSEWHEEL, wxMouseEventHandler( WX_VIEW_CONTROLS::onWheel ), nullptr, this );
+    m_parentPanel->Connect( wxEVT_MIDDLE_UP, wxMouseEventHandler( WX_VIEW_CONTROLS::onButton ), nullptr, this );
+    m_parentPanel->Connect( wxEVT_MIDDLE_DOWN, wxMouseEventHandler( WX_VIEW_CONTROLS::onButton ), nullptr, this );
+    m_parentPanel->Connect( wxEVT_LEFT_UP, wxMouseEventHandler( WX_VIEW_CONTROLS::onButton ), nullptr, this );
+    m_parentPanel->Connect( wxEVT_LEFT_DOWN, wxMouseEventHandler( WX_VIEW_CONTROLS::onButton ), nullptr, this );
+    m_parentPanel->Connect( wxEVT_RIGHT_UP, wxMouseEventHandler( WX_VIEW_CONTROLS::onButton ), nullptr, this );
+    m_parentPanel->Connect( wxEVT_RIGHT_DOWN, wxMouseEventHandler( WX_VIEW_CONTROLS::onButton ), nullptr, this );
 #if defined __WXMSW__
-    m_parentPanel->Connect( wxEVT_ENTER_WINDOW,
-                            wxMouseEventHandler( WX_VIEW_CONTROLS::onEnter ), nullptr, this );
+    m_parentPanel->Connect( wxEVT_ENTER_WINDOW, wxMouseEventHandler( WX_VIEW_CONTROLS::onEnter ), nullptr, this );
 #endif
-    m_parentPanel->Connect( wxEVT_LEAVE_WINDOW,
-                            wxMouseEventHandler( WX_VIEW_CONTROLS::onLeave ), nullptr, this );
-    m_parentPanel->Connect( wxEVT_SCROLLWIN_THUMBTRACK,
-                            wxScrollWinEventHandler( WX_VIEW_CONTROLS::onScroll ), nullptr, this );
-    m_parentPanel->Connect( wxEVT_SCROLLWIN_PAGEUP,
-                            wxScrollWinEventHandler( WX_VIEW_CONTROLS::onScroll ), nullptr, this );
-    m_parentPanel->Connect( wxEVT_SCROLLWIN_PAGEDOWN,
-                            wxScrollWinEventHandler( WX_VIEW_CONTROLS::onScroll ), nullptr, this );
+    m_parentPanel->Connect( wxEVT_LEAVE_WINDOW, wxMouseEventHandler( WX_VIEW_CONTROLS::onLeave ), nullptr, this );
+    m_parentPanel->Connect( wxEVT_SCROLLWIN_THUMBTRACK, wxScrollWinEventHandler( WX_VIEW_CONTROLS::onScroll ), nullptr,
+                            this );
+    m_parentPanel->Connect( wxEVT_SCROLLWIN_PAGEUP, wxScrollWinEventHandler( WX_VIEW_CONTROLS::onScroll ), nullptr,
+                            this );
+    m_parentPanel->Connect( wxEVT_SCROLLWIN_PAGEDOWN, wxScrollWinEventHandler( WX_VIEW_CONTROLS::onScroll ), nullptr,
+                            this );
 
-    m_parentPanel->Connect( wxEVT_SCROLLWIN_BOTTOM,
-                            wxScrollWinEventHandler( WX_VIEW_CONTROLS::onScroll ), nullptr, this );
-    m_parentPanel->Connect( wxEVT_SCROLLWIN_TOP,
-                            wxScrollWinEventHandler( WX_VIEW_CONTROLS::onScroll ), nullptr, this );
-    m_parentPanel->Connect( wxEVT_SCROLLWIN_LINEUP,
-                            wxScrollWinEventHandler( WX_VIEW_CONTROLS::onScroll ), nullptr, this );
-    m_parentPanel->Connect( wxEVT_SCROLLWIN_LINEDOWN,
-                            wxScrollWinEventHandler( WX_VIEW_CONTROLS::onScroll ), nullptr, this );
+    m_parentPanel->Connect( wxEVT_SCROLLWIN_BOTTOM, wxScrollWinEventHandler( WX_VIEW_CONTROLS::onScroll ), nullptr,
+                            this );
+    m_parentPanel->Connect( wxEVT_SCROLLWIN_TOP, wxScrollWinEventHandler( WX_VIEW_CONTROLS::onScroll ), nullptr, this );
+    m_parentPanel->Connect( wxEVT_SCROLLWIN_LINEUP, wxScrollWinEventHandler( WX_VIEW_CONTROLS::onScroll ), nullptr,
+                            this );
+    m_parentPanel->Connect( wxEVT_SCROLLWIN_LINEDOWN, wxScrollWinEventHandler( WX_VIEW_CONTROLS::onScroll ), nullptr,
+                            this );
 #if defined USE_MOUSE_CAPTURE
-    m_parentPanel->Connect( wxEVT_MOUSE_CAPTURE_LOST,
-                            wxMouseEventHandler( WX_VIEW_CONTROLS::onCaptureLost ), nullptr, this );
+    m_parentPanel->Connect( wxEVT_MOUSE_CAPTURE_LOST, wxMouseEventHandler( WX_VIEW_CONTROLS::onCaptureLost ), nullptr,
+                            this );
 #endif
 
 #ifndef __WXOSX__
     if( m_parentPanel->EnableTouchEvents( wxTOUCH_ZOOM_GESTURE | wxTOUCH_PAN_GESTURES ) )
     {
-        m_parentPanel->Connect( wxEVT_GESTURE_ZOOM,
-                                wxZoomGestureEventHandler( WX_VIEW_CONTROLS::onZoomGesture ),
+        m_parentPanel->Connect( wxEVT_GESTURE_ZOOM, wxZoomGestureEventHandler( WX_VIEW_CONTROLS::onZoomGesture ),
                                 nullptr, this );
 
-        m_parentPanel->Connect( wxEVT_GESTURE_PAN,
-                                wxPanGestureEventHandler( WX_VIEW_CONTROLS::onPanGesture ), nullptr,
+        m_parentPanel->Connect( wxEVT_GESTURE_PAN, wxPanGestureEventHandler( WX_VIEW_CONTROLS::onPanGesture ), nullptr,
                                 this );
     }
 #endif
@@ -182,23 +168,23 @@ void WX_VIEW_CONTROLS::LoadSettings()
 {
     COMMON_SETTINGS* cfg = Pgm().GetCommonSettings();
 
-    m_settings.m_warpCursor            = cfg->m_Input.center_on_zoom;
-    m_settings.m_focusFollowSchPcb     = cfg->m_Input.focus_follow_sch_pcb;
+    m_settings.m_warpCursor = cfg->m_Input.center_on_zoom;
+    m_settings.m_focusFollowSchPcb = cfg->m_Input.focus_follow_sch_pcb;
     m_settings.m_autoPanSettingEnabled = cfg->m_Input.auto_pan;
     m_settings.m_autoPanPixelsPerSecond = static_cast<float>( cfg->m_Input.auto_pan_speed );
-    m_settings.m_horizontalPan         = cfg->m_Input.horizontal_pan;
-    m_settings.m_zoomAcceleration      = cfg->m_Input.zoom_acceleration;
-    m_settings.m_zoomSpeed             = cfg->m_Input.zoom_speed;
-    m_settings.m_zoomSpeedAuto         = cfg->m_Input.zoom_speed_auto;
-    m_settings.m_scrollModifierZoom    = cfg->m_Input.scroll_modifier_zoom;
-    m_settings.m_scrollModifierPanH    = cfg->m_Input.scroll_modifier_pan_h;
-    m_settings.m_scrollModifierPanV    = cfg->m_Input.scroll_modifier_pan_v;
-    m_settings.m_dragLeft              = cfg->m_Input.drag_left;
-    m_settings.m_dragMiddle            = cfg->m_Input.drag_middle;
-    m_settings.m_dragRight             = cfg->m_Input.drag_right;
-    m_settings.m_scrollReverseZoom     = cfg->m_Input.reverse_scroll_zoom;
-    m_settings.m_scrollReversePanH     = cfg->m_Input.reverse_scroll_pan_h;
-    m_settings.m_motionPanModifier     = cfg->m_Input.motion_pan_modifier;
+    m_settings.m_horizontalPan = cfg->m_Input.horizontal_pan;
+    m_settings.m_zoomAcceleration = cfg->m_Input.zoom_acceleration;
+    m_settings.m_zoomSpeed = cfg->m_Input.zoom_speed;
+    m_settings.m_zoomSpeedAuto = cfg->m_Input.zoom_speed_auto;
+    m_settings.m_scrollModifierZoom = cfg->m_Input.scroll_modifier_zoom;
+    m_settings.m_scrollModifierPanH = cfg->m_Input.scroll_modifier_pan_h;
+    m_settings.m_scrollModifierPanV = cfg->m_Input.scroll_modifier_pan_v;
+    m_settings.m_dragLeft = cfg->m_Input.drag_left;
+    m_settings.m_dragMiddle = cfg->m_Input.drag_middle;
+    m_settings.m_dragRight = cfg->m_Input.drag_right;
+    m_settings.m_scrollReverseZoom = cfg->m_Input.reverse_scroll_zoom;
+    m_settings.m_scrollReversePanH = cfg->m_Input.reverse_scroll_pan_h;
+    m_settings.m_motionPanModifier = cfg->m_Input.motion_pan_modifier;
 
     m_zoomController.reset();
 
@@ -210,8 +196,7 @@ void WX_VIEW_CONTROLS::LoadSettings()
     {
         if( cfg->m_Input.zoom_acceleration )
         {
-            m_zoomController =
-                    std::make_unique<ACCELERATING_ZOOM_CONTROLLER>( cfg->m_Input.zoom_speed );
+            m_zoomController = std::make_unique<ACCELERATING_ZOOM_CONTROLLER>( cfg->m_Input.zoom_speed );
         }
         else
         {
@@ -240,7 +225,7 @@ void WX_VIEW_CONTROLS::onMotion( wxMouseEvent& aEvent )
     }
 
 #ifdef KICAD_GAL_PROFILE
-    latencyProbeRepaintToMotion.Checkpoint("motion-event");
+    latencyProbeRepaintToMotion.Checkpoint( "motion-event" );
     wxLogTrace( traceGalProfile, "%s", latencyProbeRepaintToMotion.to_string() );
     latencyProbeZoomToRender.Reset();
 #endif
@@ -292,8 +277,7 @@ void WX_VIEW_CONTROLS::onMotion( wxMouseEvent& aEvent )
                 otherFrame = frame->Kiway().Player( FRAME_PCB_EDITOR, false );
             }
 
-            if( otherFrame && KIPLATFORM::UI::IsWindowActive( otherFrame )
-                && !KIPLATFORM::UI::IsWindowActive( frame ) )
+            if( otherFrame && KIPLATFORM::UI::IsWindowActive( otherFrame ) && !KIPLATFORM::UI::IsWindowActive( frame ) )
             {
                 frame->Raise();
             }
@@ -371,7 +355,7 @@ void WX_VIEW_CONTROLS::onMotion( wxMouseEvent& aEvent )
                 m_dragStartPoint = mousePos;
                 VECTOR2D delta = m_view->ToWorld( d, false );
 #ifdef KICAD_GAL_PROFILE
-                latencyProbeZoomToRender.Checkpoint("mouse-mb-pan");
+                latencyProbeZoomToRender.Checkpoint( "mouse-mb-pan" );
 #endif
                 m_view->SetCenter( m_view->GetCenter() + delta );
                 aEvent.StopPropagation();
@@ -443,7 +427,7 @@ void WX_VIEW_CONTROLS::onMotion( wxMouseEvent& aEvent )
         }
     }
 
-    if( m_updateCursor )        // do not update the cursor position if it was explicitly set
+    if( m_updateCursor ) // do not update the cursor position if it was explicitly set
         m_cursorPos = GetClampedCoords( m_view->ToWorld( mousePos ) );
     else
         m_updateCursor = true;
@@ -518,7 +502,7 @@ void WX_VIEW_CONTROLS::onWheel( wxMouseEvent& aEvent )
         // as vertical scroll events and confuse the user.
         if( modifiers == m_settings.m_scrollModifierZoom && axis == wxMOUSE_WHEEL_VERTICAL )
         {
-            const int    rotation = aEvent.GetWheelRotation() * ( m_settings.m_scrollReverseZoom ? -1 : 1 );
+            const int rotation = aEvent.GetWheelRotation() * ( m_settings.m_scrollReverseZoom ? -1 : 1 );
 
             // macOS reports a scroll distance rather than notches, so its rotation is never compounded
 #ifdef __WXMAC__
@@ -531,8 +515,8 @@ void WX_VIEW_CONTROLS::onWheel( wxMouseEvent& aEvent )
 
 
 #ifdef KICAD_GAL_PROFILE
-            wxLogTrace( traceGalProfile, "Zoom: %.5f",  m_view->GetScale() * zoomScale );
-            latencyProbeZoomToRender.Checkpoint("mouse-wheel-zoom");
+            wxLogTrace( traceGalProfile, "Zoom: %.5f", m_view->GetScale() * zoomScale );
+            latencyProbeZoomToRender.Checkpoint( "mouse-wheel-zoom" );
 #endif
 
             if( IsCursorWarpingEnabled() )
@@ -556,9 +540,9 @@ void WX_VIEW_CONTROLS::onWheel( wxMouseEvent& aEvent )
             // Scrolling
             VECTOR2D scrollVec = m_view->ToWorld( m_view->GetGAL()->GetLayoutPixelSize(), false )
                                  * ( (double) aEvent.GetWheelRotation() * wheelPanSpeed );
-            double scrollX = 0.0;
-            double scrollY = 0.0;
-            bool   hReverse = m_settings.m_scrollReversePanH;
+            double   scrollX = 0.0;
+            double   scrollY = 0.0;
+            bool     hReverse = m_settings.m_scrollReversePanH;
 
             if( modifiers == m_settings.m_scrollModifierPanH )
             {
@@ -816,8 +800,7 @@ void WX_VIEW_CONTROLS::onZoomGesture( wxZoomGestureEvent& aEvent )
     }
 
     VECTOR2D evtPos( aEvent.GetPosition().x, aEvent.GetPosition().y );
-    ApplyPanAndZoomGesture( evtPos - m_gestureLastPos,
-                           aEvent.GetZoomFactor() / m_gestureLastZoomFactor, evtPos );
+    ApplyPanAndZoomGesture( evtPos - m_gestureLastPos, aEvent.GetZoomFactor() / m_gestureLastZoomFactor, evtPos );
 
     m_gestureLastZoomFactor = aEvent.GetZoomFactor();
     m_gestureLastPos = evtPos;

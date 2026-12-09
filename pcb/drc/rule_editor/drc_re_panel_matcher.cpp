@@ -66,157 +66,90 @@ void DRC_PANEL_MATCHER::initClaims()
                            std::set<DRC_CONSTRAINT_T>{ MAX_UNCOUPLED_CONSTRAINT, SKEW_CONSTRAINT }, 100 );
 
     // Priority 90: VIA_STYLE claims via_diameter + hole_size
-    m_claims.emplace_back(
-            VIA_STYLE,
-            std::set<DRC_CONSTRAINT_T>{ VIA_DIAMETER_CONSTRAINT, HOLE_SIZE_CONSTRAINT },
-            std::set<DRC_CONSTRAINT_T>{},
-            90 );
+    m_claims.emplace_back( VIA_STYLE, std::set<DRC_CONSTRAINT_T>{ VIA_DIAMETER_CONSTRAINT, HOLE_SIZE_CONSTRAINT },
+                           std::set<DRC_CONSTRAINT_T>{}, 90 );
 
     // Priority 80: MINIMUM_TEXT_HEIGHT_THICKNESS claims text_height + line_width
-    m_claims.emplace_back(
-            MINIMUM_TEXT_HEIGHT_AND_THICKNESS,
-            std::set<DRC_CONSTRAINT_T>{ TEXT_HEIGHT_CONSTRAINT, LINE_WIDTH_CONSTRAINT },
-            std::set<DRC_CONSTRAINT_T>{},
-            80 );
+    m_claims.emplace_back( MINIMUM_TEXT_HEIGHT_AND_THICKNESS,
+                           std::set<DRC_CONSTRAINT_T>{ TEXT_HEIGHT_CONSTRAINT, LINE_WIDTH_CONSTRAINT },
+                           std::set<DRC_CONSTRAINT_T>{}, 80 );
 
     // Priority 70: ROUTING_WIDTH claims track_width (single constraint, min/opt/max values)
-    m_claims.emplace_back(
-            ROUTING_WIDTH,
-            std::set<DRC_CONSTRAINT_T>{ TRACK_WIDTH_CONSTRAINT },
-            std::set<DRC_CONSTRAINT_T>{},
-            70 );
+    m_claims.emplace_back( ROUTING_WIDTH, std::set<DRC_CONSTRAINT_T>{ TRACK_WIDTH_CONSTRAINT },
+                           std::set<DRC_CONSTRAINT_T>{}, 70 );
 
     // Priority 60: ABSOLUTE_LENGTH claims length (single constraint, min/opt/max values)
-    m_claims.emplace_back(
-            ABSOLUTE_LENGTH,
-            std::set<DRC_CONSTRAINT_T>{ LENGTH_CONSTRAINT },
-            std::set<DRC_CONSTRAINT_T>{},
-            60 );
+    m_claims.emplace_back( ABSOLUTE_LENGTH, std::set<DRC_CONSTRAINT_T>{ LENGTH_CONSTRAINT },
+                           std::set<DRC_CONSTRAINT_T>{}, 60 );
 
     // Priority 50: PERMITTED_LAYERS claims assertion for layer-based rules
-    m_claims.emplace_back(
-            PERMITTED_LAYERS,
-            std::set<DRC_CONSTRAINT_T>{ ASSERTION_CONSTRAINT },
-            std::set<DRC_CONSTRAINT_T>{},
-            50 );
+    m_claims.emplace_back( PERMITTED_LAYERS, std::set<DRC_CONSTRAINT_T>{ ASSERTION_CONSTRAINT },
+                           std::set<DRC_CONSTRAINT_T>{}, 50 );
 
     // Priority 40: ALLOWED_ORIENTATION claims assertion for orientation-based rules
     // Note that both PERMITTED_LAYERS and ALLOWED_ORIENTATION claim ASSERTION_CONSTRAINT.
     // The UI must differentiate based on assertion content.
-    m_claims.emplace_back(
-            ALLOWED_ORIENTATION,
-            std::set<DRC_CONSTRAINT_T>{ ASSERTION_CONSTRAINT },
-            std::set<DRC_CONSTRAINT_T>{},
-            40 );
+    m_claims.emplace_back( ALLOWED_ORIENTATION, std::set<DRC_CONSTRAINT_T>{ ASSERTION_CONSTRAINT },
+                           std::set<DRC_CONSTRAINT_T>{}, 40 );
 
     // Priority 30: Generic single-constraint panels
 
     // Clearance constraints
-    m_claims.emplace_back(
-            MINIMUM_CLEARANCE,
-            std::set<DRC_CONSTRAINT_T>{ CLEARANCE_CONSTRAINT },
-            std::set<DRC_CONSTRAINT_T>{},
-            30 );
+    m_claims.emplace_back( MINIMUM_CLEARANCE, std::set<DRC_CONSTRAINT_T>{ CLEARANCE_CONSTRAINT },
+                           std::set<DRC_CONSTRAINT_T>{}, 30 );
 
-    m_claims.emplace_back(
-            COPPER_TO_EDGE_CLEARANCE,
-            std::set<DRC_CONSTRAINT_T>{ EDGE_CLEARANCE_CONSTRAINT },
-            std::set<DRC_CONSTRAINT_T>{},
-            30 );
+    m_claims.emplace_back( COPPER_TO_EDGE_CLEARANCE, std::set<DRC_CONSTRAINT_T>{ EDGE_CLEARANCE_CONSTRAINT },
+                           std::set<DRC_CONSTRAINT_T>{}, 30 );
 
-    m_claims.emplace_back(
-            COPPER_TO_HOLE_CLEARANCE,
-            std::set<DRC_CONSTRAINT_T>{ HOLE_CLEARANCE_CONSTRAINT },
-            std::set<DRC_CONSTRAINT_T>{},
-            30 );
+    m_claims.emplace_back( COPPER_TO_HOLE_CLEARANCE, std::set<DRC_CONSTRAINT_T>{ HOLE_CLEARANCE_CONSTRAINT },
+                           std::set<DRC_CONSTRAINT_T>{}, 30 );
 
-   m_claims.emplace_back(
-            HOLE_TO_HOLE_DISTANCE,
-            std::set<DRC_CONSTRAINT_T>{ HOLE_TO_HOLE_CONSTRAINT },
-            std::set<DRC_CONSTRAINT_T>{},
-            30 );
+    m_claims.emplace_back( HOLE_TO_HOLE_DISTANCE, std::set<DRC_CONSTRAINT_T>{ HOLE_TO_HOLE_CONSTRAINT },
+                           std::set<DRC_CONSTRAINT_T>{}, 30 );
 
-   m_claims.emplace_back(
-            COURTYARD_CLEARANCE,
-            std::set<DRC_CONSTRAINT_T>{ COURTYARD_CLEARANCE_CONSTRAINT },
-            std::set<DRC_CONSTRAINT_T>{},
-            30 );
+    m_claims.emplace_back( COURTYARD_CLEARANCE, std::set<DRC_CONSTRAINT_T>{ COURTYARD_CLEARANCE_CONSTRAINT },
+                           std::set<DRC_CONSTRAINT_T>{}, 30 );
 
-   m_claims.emplace_back(
-            MINIMUM_SOLDERMASK_SLIVER,
-            std::set<DRC_CONSTRAINT_T>{ SOLDER_MASK_SLIVER_CONSTRAINT },
-            std::set<DRC_CONSTRAINT_T>{},
-            30 );
+    m_claims.emplace_back( MINIMUM_SOLDERMASK_SLIVER, std::set<DRC_CONSTRAINT_T>{ SOLDER_MASK_SLIVER_CONSTRAINT },
+                           std::set<DRC_CONSTRAINT_T>{}, 30 );
 
-    m_claims.emplace_back(
-            PHYSICAL_CLEARANCE,
-            std::set<DRC_CONSTRAINT_T>{ PHYSICAL_CLEARANCE_CONSTRAINT },
-            std::set<DRC_CONSTRAINT_T>{},
-            30 );
+    m_claims.emplace_back( PHYSICAL_CLEARANCE, std::set<DRC_CONSTRAINT_T>{ PHYSICAL_CLEARANCE_CONSTRAINT },
+                           std::set<DRC_CONSTRAINT_T>{}, 30 );
 
-    m_claims.emplace_back(
-            SILK_TO_SILK_CLEARANCE,
-            std::set<DRC_CONSTRAINT_T>{ SILK_CLEARANCE_CONSTRAINT },
-            std::set<DRC_CONSTRAINT_T>{},
-            30 );
+    m_claims.emplace_back( SILK_TO_SILK_CLEARANCE, std::set<DRC_CONSTRAINT_T>{ SILK_CLEARANCE_CONSTRAINT },
+                           std::set<DRC_CONSTRAINT_T>{}, 30 );
 
-    m_claims.emplace_back(
-            CREEPAGE_DISTANCE,
-            std::set<DRC_CONSTRAINT_T>{ CREEPAGE_CONSTRAINT },
-            std::set<DRC_CONSTRAINT_T>{},
-            30 );
+    m_claims.emplace_back( CREEPAGE_DISTANCE, std::set<DRC_CONSTRAINT_T>{ CREEPAGE_CONSTRAINT },
+                           std::set<DRC_CONSTRAINT_T>{}, 30 );
 
     // Size constraints
-    m_claims.emplace_back(
-            HOLE_SIZE,
-            std::set<DRC_CONSTRAINT_T>{ HOLE_SIZE_CONSTRAINT },
-            std::set<DRC_CONSTRAINT_T>{},
-            20 );
+    m_claims.emplace_back( HOLE_SIZE, std::set<DRC_CONSTRAINT_T>{ HOLE_SIZE_CONSTRAINT }, std::set<DRC_CONSTRAINT_T>{},
+                           20 );
 
-    m_claims.emplace_back(
-            MINIMUM_VIA_DIAMETER,
-            std::set<DRC_CONSTRAINT_T>{ VIA_DIAMETER_CONSTRAINT },
-            std::set<DRC_CONSTRAINT_T>{},
-            20 );
+    m_claims.emplace_back( MINIMUM_VIA_DIAMETER, std::set<DRC_CONSTRAINT_T>{ VIA_DIAMETER_CONSTRAINT },
+                           std::set<DRC_CONSTRAINT_T>{}, 20 );
 
-    m_claims.emplace_back(
-            MINIMUM_ANNULAR_WIDTH,
-            std::set<DRC_CONSTRAINT_T>{ ANNULAR_WIDTH_CONSTRAINT },
-            std::set<DRC_CONSTRAINT_T>{},
-            20 );
+    m_claims.emplace_back( MINIMUM_ANNULAR_WIDTH, std::set<DRC_CONSTRAINT_T>{ ANNULAR_WIDTH_CONSTRAINT },
+                           std::set<DRC_CONSTRAINT_T>{}, 20 );
 
-    m_claims.emplace_back(
-            MINIMUM_CONNECTION_WIDTH,
-            std::set<DRC_CONSTRAINT_T>{ CONNECTION_WIDTH_CONSTRAINT },
-            std::set<DRC_CONSTRAINT_T>{},
-            20 );
+    m_claims.emplace_back( MINIMUM_CONNECTION_WIDTH, std::set<DRC_CONSTRAINT_T>{ CONNECTION_WIDTH_CONSTRAINT },
+                           std::set<DRC_CONSTRAINT_T>{}, 20 );
 
     // Via count
-    m_claims.emplace_back(
-            MAXIMUM_VIA_COUNT,
-            std::set<DRC_CONSTRAINT_T>{ VIA_COUNT_CONSTRAINT },
-            std::set<DRC_CONSTRAINT_T>{},
-            20 );
+    m_claims.emplace_back( MAXIMUM_VIA_COUNT, std::set<DRC_CONSTRAINT_T>{ VIA_COUNT_CONSTRAINT },
+                           std::set<DRC_CONSTRAINT_T>{}, 20 );
 
     // Solder mask/paste
-    m_claims.emplace_back(
-            SOLDERMASK_EXPANSION,
-            std::set<DRC_CONSTRAINT_T>{ SOLDER_MASK_EXPANSION_CONSTRAINT },
-            std::set<DRC_CONSTRAINT_T>{},
-            20 );
+    m_claims.emplace_back( SOLDERMASK_EXPANSION, std::set<DRC_CONSTRAINT_T>{ SOLDER_MASK_EXPANSION_CONSTRAINT },
+                           std::set<DRC_CONSTRAINT_T>{}, 20 );
 
-    m_claims.emplace_back(
-            SOLDERPASTE_EXPANSION,
-            std::set<DRC_CONSTRAINT_T>{ SOLDER_PASTE_ABS_MARGIN_CONSTRAINT },
-            std::set<DRC_CONSTRAINT_T>{},
-            20 );
+    m_claims.emplace_back( SOLDERPASTE_EXPANSION, std::set<DRC_CONSTRAINT_T>{ SOLDER_PASTE_ABS_MARGIN_CONSTRAINT },
+                           std::set<DRC_CONSTRAINT_T>{}, 20 );
 
     // Thermal relief
-    m_claims.emplace_back(
-            MINIMUM_THERMAL_RELIEF_SPOKE_COUNT,
-            std::set<DRC_CONSTRAINT_T>{ MIN_RESOLVED_SPOKES_CONSTRAINT },
-            std::set<DRC_CONSTRAINT_T>{},
-            20 );
+    m_claims.emplace_back( MINIMUM_THERMAL_RELIEF_SPOKE_COUNT,
+                           std::set<DRC_CONSTRAINT_T>{ MIN_RESOLVED_SPOKES_CONSTRAINT }, std::set<DRC_CONSTRAINT_T>{},
+                           20 );
 
     // Microvia stack limits
     m_claims.emplace_back( MICROVIA_STACK_DEPTH, std::set<DRC_CONSTRAINT_T>{ MICROVIA_STACK_DEPTH_CONSTRAINT },
@@ -228,39 +161,24 @@ void DRC_PANEL_MATCHER::initClaims()
     // Diff pair length matching requires both length and skew.
     // Without this, LENGTH_CONSTRAINT alone would match here at priority 65
     // instead of falling through to ABSOLUTE_LENGTH at priority 60.
-    m_claims.emplace_back(
-            MATCHED_LENGTH_DIFF_PAIR,
-            std::set<DRC_CONSTRAINT_T>{ LENGTH_CONSTRAINT, SKEW_CONSTRAINT },
-            std::set<DRC_CONSTRAINT_T>{ },
-            65 );
+    m_claims.emplace_back( MATCHED_LENGTH_DIFF_PAIR, std::set<DRC_CONSTRAINT_T>{ LENGTH_CONSTRAINT, SKEW_CONSTRAINT },
+                           std::set<DRC_CONSTRAINT_T>{}, 65 );
 
     // Skew-only (when not combined with length) still goes to matched length diff pair
-    m_claims.emplace_back(
-            MATCHED_LENGTH_DIFF_PAIR,
-            std::set<DRC_CONSTRAINT_T>{ SKEW_CONSTRAINT },
-            std::set<DRC_CONSTRAINT_T>{},
-            55 );
+    m_claims.emplace_back( MATCHED_LENGTH_DIFF_PAIR, std::set<DRC_CONSTRAINT_T>{ SKEW_CONSTRAINT },
+                           std::set<DRC_CONSTRAINT_T>{}, 55 );
 
     // Diff pair gap only (when not combined with track_width)
-    m_claims.emplace_back(
-            ROUTING_DIFF_PAIR,
-            std::set<DRC_CONSTRAINT_T>{ DIFF_PAIR_GAP_CONSTRAINT },
-            std::set<DRC_CONSTRAINT_T>{ MAX_UNCOUPLED_CONSTRAINT },
-            15 );
+    m_claims.emplace_back( ROUTING_DIFF_PAIR, std::set<DRC_CONSTRAINT_T>{ DIFF_PAIR_GAP_CONSTRAINT },
+                           std::set<DRC_CONSTRAINT_T>{ MAX_UNCOUPLED_CONSTRAINT }, 15 );
 
-    // Diff pair uncoupled only (when not combined with track_width or gap)                                           
-    m_claims.emplace_back(
-            ROUTING_DIFF_PAIR,
-            std::set<DRC_CONSTRAINT_T>{ MAX_UNCOUPLED_CONSTRAINT },
-            std::set<DRC_CONSTRAINT_T>{},
-            10 );
+    // Diff pair uncoupled only (when not combined with track_width or gap)
+    m_claims.emplace_back( ROUTING_DIFF_PAIR, std::set<DRC_CONSTRAINT_T>{ MAX_UNCOUPLED_CONSTRAINT },
+                           std::set<DRC_CONSTRAINT_T>{}, 10 );
 
     // Priority 5: Bool constraints
-    m_claims.emplace_back(
-            VIAS_UNDER_SMD,
-            std::set<DRC_CONSTRAINT_T>{ DISALLOW_CONSTRAINT },
-            std::set<DRC_CONSTRAINT_T>{},
-            5 );
+    m_claims.emplace_back( VIAS_UNDER_SMD, std::set<DRC_CONSTRAINT_T>{ DISALLOW_CONSTRAINT },
+                           std::set<DRC_CONSTRAINT_T>{}, 5 );
 
     // Sort claims by priority descending
     std::sort( m_claims.begin(), m_claims.end(),
@@ -271,9 +189,8 @@ void DRC_PANEL_MATCHER::initClaims()
 }
 
 
-bool DRC_PANEL_MATCHER::matchesClaim( const DRC_PANEL_CLAIM&            aClaim,
-                                       const std::set<DRC_CONSTRAINT_T>& aConstraints,
-                                       std::set<DRC_CONSTRAINT_T>*       aClaimedOut )
+bool DRC_PANEL_MATCHER::matchesClaim( const DRC_PANEL_CLAIM& aClaim, const std::set<DRC_CONSTRAINT_T>& aConstraints,
+                                      std::set<DRC_CONSTRAINT_T>* aClaimedOut )
 {
     // Check that all required constraints are present
     for( DRC_CONSTRAINT_T required : aClaim.requiredConstraints )
@@ -351,7 +268,7 @@ std::vector<DRC_PANEL_MATCH> DRC_PANEL_MATCHER::MatchRule( const DRC_RULE& aRule
 
 
 bool DRC_PANEL_MATCHER::CanPanelLoad( DRC_RULE_EDITOR_CONSTRAINT_NAME   aPanel,
-                                       const std::set<DRC_CONSTRAINT_T>& aConstraints )
+                                      const std::set<DRC_CONSTRAINT_T>& aConstraints )
 {
     for( const DRC_PANEL_CLAIM& claim : m_claims )
     {
@@ -383,9 +300,8 @@ DRC_RULE_EDITOR_CONSTRAINT_NAME DRC_PANEL_MATCHER::GetPanelForConstraint( DRC_CO
     for( const DRC_PANEL_CLAIM& claim : m_claims )
     {
         // Only match claims with exactly one required constraint and no optional
-        if( claim.requiredConstraints.size() == 1 &&
-            claim.optionalConstraints.empty() &&
-            claim.requiredConstraints.count( aConstraintType ) > 0 )
+        if( claim.requiredConstraints.size() == 1 && claim.optionalConstraints.empty()
+            && claim.requiredConstraints.count( aConstraintType ) > 0 )
         {
             return claim.panelType;
         }

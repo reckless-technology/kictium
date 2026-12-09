@@ -31,7 +31,7 @@
 // specialized, but we don't translate on initialization and instead do it in the getters.
 
 #undef _
-#define _(s) s
+#define _( s ) s
 
 
 // No description, it is not supposed to be shown anywhere
@@ -103,14 +103,14 @@ TOOL_ACTION CVPCB_ACTIONS::gotoNextNA( TOOL_ACTION_ARGS()
                                                .Parameter( CVPCB_MAINFRAME::ITEM_NEXT ) );
 
 TOOL_ACTION
-        CVPCB_ACTIONS::gotoPreviousNA( TOOL_ACTION_ARGS()
-                                               .Name( "fp.Control.GotoPreviousNA" )
-                                               .Scope( AS_GLOBAL )
-                                               .FriendlyName( _( "Select Previous Unassigned Symbol" ) )
-                                               .Tooltip( _( "Select previous symbol with no footprint assignment" ) )
-                                               .Icon( BITMAPS::left )
-                                               .Flags( AF_NONE )
-                                               .Parameter( CVPCB_MAINFRAME::ITEM_PREV ) );
+CVPCB_ACTIONS::gotoPreviousNA( TOOL_ACTION_ARGS()
+                                       .Name( "fp.Control.GotoPreviousNA" )
+                                       .Scope( AS_GLOBAL )
+                                       .FriendlyName( _( "Select Previous Unassigned Symbol" ) )
+                                       .Tooltip( _( "Select previous symbol with no footprint assignment" ) )
+                                       .Icon( BITMAPS::left )
+                                       .Flags( AF_NONE )
+                                       .Parameter( CVPCB_MAINFRAME::ITEM_PREV ) );
 
 
 // Actions to modify component associations

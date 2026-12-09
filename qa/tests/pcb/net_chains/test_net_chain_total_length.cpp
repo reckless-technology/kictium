@@ -30,29 +30,35 @@ BOOST_AUTO_TEST_CASE( SignalAggregatePlusNetEqualsPadSpacing )
 {
     std::unique_ptr<BOARD> board = std::make_unique<BOARD>();
     // Create 4 nets making a 30 mm chain (0-8, 8-18, 18-23, 23-30)
-    NETINFO_ITEM* n1 = new NETINFO_ITEM( board.get(), wxS("N1"), 1 ); board->Add( n1 );
-    NETINFO_ITEM* n2 = new NETINFO_ITEM( board.get(), wxS("N2"), 2 ); board->Add( n2 );
-    NETINFO_ITEM* n3 = new NETINFO_ITEM( board.get(), wxS("N3"), 3 ); board->Add( n3 );
-    NETINFO_ITEM* n4 = new NETINFO_ITEM( board.get(), wxS("N4"), 4 ); board->Add( n4 );
-    for( NETINFO_ITEM* n : { n1, n2, n3, n4 } ) n->SetNetChain( wxS("Signal1") );
+    NETINFO_ITEM* n1 = new NETINFO_ITEM( board.get(), wxS( "N1" ), 1 );
+    board->Add( n1 );
+    NETINFO_ITEM* n2 = new NETINFO_ITEM( board.get(), wxS( "N2" ), 2 );
+    board->Add( n2 );
+    NETINFO_ITEM* n3 = new NETINFO_ITEM( board.get(), wxS( "N3" ), 3 );
+    board->Add( n3 );
+    NETINFO_ITEM* n4 = new NETINFO_ITEM( board.get(), wxS( "N4" ), 4 );
+    board->Add( n4 );
+    for( NETINFO_ITEM* n : { n1, n2, n3, n4 } )
+        n->SetNetChain( wxS( "Signal1" ) );
 
     auto addSeg = [&]( NETINFO_ITEM* net, double x1mm, double x2mm )
     {
         PCB_TRACK* t = new PCB_TRACK( board.get() );
         t->SetNetCode( net->GetNetCode() );
-        t->SetStart( VECTOR2I( (long long)( x1mm * MM ), 0 ) );
-        t->SetEnd( VECTOR2I( (long long)( x2mm * MM ), 0 ) );
+        t->SetStart( VECTOR2I( (long long) ( x1mm * MM ), 0 ) );
+        t->SetEnd( VECTOR2I( (long long) ( x2mm * MM ), 0 ) );
         t->SetWidth( 100000 );
         board->Add( t );
     };
-    addSeg( n1, 0.0, 8.0 );      // 8 mm
-    addSeg( n2, 8.0, 18.0 );     // 10 mm
-    addSeg( n3, 18.0, 23.0 );    // 5 mm
-    addSeg( n4, 23.0, 30.0 );    // 7 mm
+    addSeg( n1, 0.0, 8.0 );   // 8 mm
+    addSeg( n2, 8.0, 18.0 );  // 10 mm
+    addSeg( n3, 18.0, 23.0 ); // 5 mm
+    addSeg( n4, 23.0, 30.0 ); // 7 mm
 
-    PNS_KICAD_IFACE_BASE ifaceBase; ifaceBase.SetBoard( board.get() );
+    PNS_KICAD_IFACE_BASE ifaceBase;
+    ifaceBase.SetBoard( board.get() );
     long long extraLen = 0, extraDelay = 0;
-    bool ok = ifaceBase.GetSignalAggregate( n1, n1, extraLen, extraDelay ); // all other nets
+    bool      ok = ifaceBase.GetSignalAggregate( n1, n1, extraLen, extraDelay ); // all other nets
     BOOST_CHECK( ok );
 
     // Compute routed length for net1 summing track+pad contributions per segment
@@ -76,8 +82,9 @@ BOOST_AUTO_TEST_CASE( SignalAggregatePlusNetEqualsPadSpacing )
 
     // Allow small tolerance (1 micron) for rounding
     long long tol = 1000; // 0.001 mm
-    BOOST_CHECK_MESSAGE( llabs( total - expected ) <= tol,
-        "Total signal length " << total << " differs from expected " << expected << " (extra=" << extraLen << " net1=" << net1Len << ")" );
+    BOOST_CHECK_MESSAGE( llabs( total - expected ) <= tol, "Total signal length " << total << " differs from expected "
+                                                                                  << expected << " (extra=" << extraLen
+                                                                                  << " net1=" << net1Len << ")" );
 }
 
 BOOST_AUTO_TEST_SUITE_END()

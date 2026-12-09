@@ -37,21 +37,18 @@ class SEARCH_HANDLER
 public:
     SEARCH_HANDLER( const wxString& aName ) :
             m_name( aName )
-    {}
+    {
+    }
 
-    virtual ~SEARCH_HANDLER()
-    {}
+    virtual ~SEARCH_HANDLER() {}
 
     wxString GetName() const { return m_name; }
 
-    std::vector<std::tuple<wxString, int, wxListColumnFormat>> GetColumns() const
-    {
-        return m_columns;
-    }
+    std::vector<std::tuple<wxString, int, wxListColumnFormat>> GetColumns() const { return m_columns; }
 
-    virtual int Search( const wxString& string ) = 0;
+    virtual int      Search( const wxString& string ) = 0;
     virtual wxString GetResultCell( int row, int col ) = 0;
-    virtual void Sort( int aCol, bool aAscending, std::vector<long>* aSelection ) = 0;
+    virtual void     Sort( int aCol, bool aAscending, std::vector<long>* aSelection ) = 0;
 
     virtual void SelectItems( std::vector<long>& aItemRows [[maybe_unused]] ) {}
     virtual void ActivateItem( long aItemRow [[maybe_unused]] ) {}

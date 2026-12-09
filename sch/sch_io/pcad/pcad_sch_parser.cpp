@@ -71,8 +71,7 @@ wxString PCAD_SCH_PARSER::NodeText( XNODE* aNode )
 }
 
 
-wxString PCAD_SCH_PARSER::childStr( XNODE* aNode, const wxString& aTag,
-                                    const wxString& aDefault )
+wxString PCAD_SCH_PARSER::childStr( XNODE* aNode, const wxString& aTag, const wxString& aDefault )
 {
     XNODE* child = FindChild( aNode, aTag );
 
@@ -133,15 +132,14 @@ double PCAD_SCH_PARSER::toMils( const wxString& aValue ) const
 // suffixes ("0.19843 mm" is one value).
 static std::vector<wxString> splitMeasureTokens( const wxString& aContent )
 {
-    std::vector<wxString>  result;
-    wxStringTokenizer      tokenizer( aContent, wxT( " \t\r\n" ), wxTOKEN_STRTOK );
+    std::vector<wxString> result;
+    wxStringTokenizer     tokenizer( aContent, wxT( " \t\r\n" ), wxTOKEN_STRTOK );
 
     while( tokenizer.HasMoreTokens() )
     {
         wxString tok = tokenizer.GetNextToken();
 
-        if( !result.empty()
-            && ( tok.CmpNoCase( wxT( "mm" ) ) == 0 || tok.CmpNoCase( wxT( "mil" ) ) == 0 ) )
+        if( !result.empty() && ( tok.CmpNoCase( wxT( "mm" ) ) == 0 || tok.CmpNoCase( wxT( "mil" ) ) == 0 ) )
             result.back() += tok;
         else
             result.push_back( tok );
@@ -225,15 +223,15 @@ std::vector<std::pair<double, double>> PCAD_SCH_PARSER::collectPts( XNODE* aNode
 JUSTIFY PCAD_SCH_PARSER::parseJustify( const wxString& aValue )
 {
     static const std::map<wxString, JUSTIFY> justifyMap = {
-        { wxT( "LowerLeft" ),   JUSTIFY::LOWER_LEFT },
+        { wxT( "LowerLeft" ), JUSTIFY::LOWER_LEFT },
         { wxT( "LowerCenter" ), JUSTIFY::LOWER_CENTER },
-        { wxT( "LowerRight" ),  JUSTIFY::LOWER_RIGHT },
-        { wxT( "UpperLeft" ),   JUSTIFY::UPPER_LEFT },
+        { wxT( "LowerRight" ), JUSTIFY::LOWER_RIGHT },
+        { wxT( "UpperLeft" ), JUSTIFY::UPPER_LEFT },
         { wxT( "UpperCenter" ), JUSTIFY::UPPER_CENTER },
-        { wxT( "UpperRight" ),  JUSTIFY::UPPER_RIGHT },
-        { wxT( "Center" ),      JUSTIFY::CENTER },
-        { wxT( "Right" ),       JUSTIFY::RIGHT },
-        { wxT( "Left" ),        JUSTIFY::LEFT },
+        { wxT( "UpperRight" ), JUSTIFY::UPPER_RIGHT },
+        { wxT( "Center" ), JUSTIFY::CENTER },
+        { wxT( "Right" ), JUSTIFY::RIGHT },
+        { wxT( "Left" ), JUSTIFY::LEFT },
     };
 
     auto it = justifyMap.find( aValue );
@@ -664,13 +662,20 @@ IEEE_SYMBOL PCAD_SCH_PARSER::parseIeeeSymbol( XNODE* aNode )
 
     wxString kind = NodeText( aNode );
 
-    if( kind == wxT( "Adder" ) )           sym.kind = IEEE_KIND::ADDER;
-    else if( kind == wxT( "Amplifier" ) )  sym.kind = IEEE_KIND::AMPLIFIER;
-    else if( kind == wxT( "Astable" ) )    sym.kind = IEEE_KIND::ASTABLE;
-    else if( kind == wxT( "Complex" ) )    sym.kind = IEEE_KIND::COMPLEX;
-    else if( kind == wxT( "Generator" ) )  sym.kind = IEEE_KIND::GENERATOR;
-    else if( kind == wxT( "Hysteresis" ) ) sym.kind = IEEE_KIND::HYSTERESIS;
-    else if( kind == wxT( "Multiplier" ) ) sym.kind = IEEE_KIND::MULTIPLIER;
+    if( kind == wxT( "Adder" ) )
+        sym.kind = IEEE_KIND::ADDER;
+    else if( kind == wxT( "Amplifier" ) )
+        sym.kind = IEEE_KIND::AMPLIFIER;
+    else if( kind == wxT( "Astable" ) )
+        sym.kind = IEEE_KIND::ASTABLE;
+    else if( kind == wxT( "Complex" ) )
+        sym.kind = IEEE_KIND::COMPLEX;
+    else if( kind == wxT( "Generator" ) )
+        sym.kind = IEEE_KIND::GENERATOR;
+    else if( kind == wxT( "Hysteresis" ) )
+        sym.kind = IEEE_KIND::HYSTERESIS;
+    else if( kind == wxT( "Multiplier" ) )
+        sym.kind = IEEE_KIND::MULTIPLIER;
 
     parsePt( aNode, sym.x, sym.y );
     sym.height = childDouble( aNode, wxT( "height" ) );
@@ -773,17 +778,9 @@ void PCAD_SCH_PARSER::parseSchematicDesign( XNODE* aNode, SCHEMATIC& aSchematic 
 // ---------------------------------------------------------------------------
 
 static const wxChar* const TITLE_FIELD_NAMES[] = {
-    wxT( "Approved By" ),
-    wxT( "Checked By" ),
-    wxT( "Company Name" ),
-    wxT( "Current Date" ),
-    wxT( "Current Time" ),
-    wxT( "Drawing Number" ),
-    wxT( "Drawn By" ),
-    wxT( "Sheet Number" ),
-    wxT( "Number Of Sheets" ),
-    wxT( "Variant Description" ),
-    wxT( "Variant Name" ),
+    wxT( "Approved By" ),      wxT( "Checked By" ),          wxT( "Company Name" ), wxT( "Current Date" ),
+    wxT( "Current Time" ),     wxT( "Drawing Number" ),      wxT( "Drawn By" ),     wxT( "Sheet Number" ),
+    wxT( "Number Of Sheets" ), wxT( "Variant Description" ), wxT( "Variant Name" ),
 };
 
 
@@ -840,8 +837,8 @@ void PCAD_SCH_PARSER::parseFieldSets( XNODE* aNode, SCHEMATIC& aSchematic )
     // nodes skips the geometry that dominates large files
     const wxString& tag = aNode->GetName();
 
-    if( tag != wxT( "www.lura.sk" ) && tag != wxT( "schematicDesign" )
-        && tag != wxT( "schDesignHeader" ) && tag != wxT( "designInfo" ) )
+    if( tag != wxT( "www.lura.sk" ) && tag != wxT( "schematicDesign" ) && tag != wxT( "schDesignHeader" )
+        && tag != wxT( "designInfo" ) )
     {
         return;
     }

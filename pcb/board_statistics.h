@@ -39,8 +39,8 @@ struct DRILL_LINE_ITEM
         COL_STOP_LAYER
     };
 
-    DRILL_LINE_ITEM( int aXSize, int aYSize, PAD_DRILL_SHAPE aShape, bool aIsPlated,
-                     bool aIsPad, PCB_LAYER_ID aStartLayer, PCB_LAYER_ID aStopLayer ) :
+    DRILL_LINE_ITEM( int aXSize, int aYSize, PAD_DRILL_SHAPE aShape, bool aIsPlated, bool aIsPad,
+                     PCB_LAYER_ID aStartLayer, PCB_LAYER_ID aStopLayer ) :
             xSize( aXSize ),
             ySize( aYSize ),
             shape( aShape ),
@@ -54,13 +54,8 @@ struct DRILL_LINE_ITEM
 
     bool operator==( const DRILL_LINE_ITEM& other ) const
     {
-        return xSize == other.xSize
-                && ySize == other.ySize
-                && shape == other.shape
-                && isPlated == other.isPlated
-                && isPad == other.isPad
-                && startLayer == other.startLayer
-                && stopLayer == other.stopLayer;
+        return xSize == other.xSize && ySize == other.ySize && shape == other.shape && isPlated == other.isPlated
+               && isPad == other.isPad && startLayer == other.startLayer && stopLayer == other.stopLayer;
     }
 
     struct COMPARE
@@ -68,37 +63,28 @@ struct DRILL_LINE_ITEM
         COMPARE( COL_ID aColId, bool aAscending ) :
                 colId( aColId ),
                 ascending( aAscending )
-        {}
+        {
+        }
 
         bool operator()( const DRILL_LINE_ITEM& aLeft, const DRILL_LINE_ITEM& aRight )
         {
             switch( colId )
             {
-            case COL_COUNT:
-                return compareDrillParameters( aLeft.m_Qty, aRight.m_Qty );
+            case COL_COUNT: return compareDrillParameters( aLeft.m_Qty, aRight.m_Qty );
             case COL_SHAPE:
                 return compareDrillParameters( static_cast<int>( aLeft.shape ), static_cast<int>( aRight.shape ) );
-            case COL_X_SIZE:
-                return compareDrillParameters( aLeft.xSize, aRight.xSize );
-            case COL_Y_SIZE:
-                return compareDrillParameters( aLeft.ySize, aRight.ySize );
-            case COL_PLATED:
-                return compareDrillParameters( aLeft.isPlated, aRight.isPlated );
-            case COL_VIA_PAD:
-                return compareDrillParameters( aLeft.isPad, aRight.isPad );
-            case COL_START_LAYER:
-                return compareDrillParameters( aLeft.startLayer, aRight.startLayer );
-            case COL_STOP_LAYER:
-                return compareDrillParameters( aLeft.stopLayer, aRight.stopLayer );
+            case COL_X_SIZE: return compareDrillParameters( aLeft.xSize, aRight.xSize );
+            case COL_Y_SIZE: return compareDrillParameters( aLeft.ySize, aRight.ySize );
+            case COL_PLATED: return compareDrillParameters( aLeft.isPlated, aRight.isPlated );
+            case COL_VIA_PAD: return compareDrillParameters( aLeft.isPad, aRight.isPad );
+            case COL_START_LAYER: return compareDrillParameters( aLeft.startLayer, aRight.startLayer );
+            case COL_STOP_LAYER: return compareDrillParameters( aLeft.stopLayer, aRight.stopLayer );
             }
 
             return false;
         }
 
-        bool compareDrillParameters( int aLeft, int aRight )
-        {
-            return ascending ? aLeft < aRight : aLeft > aRight;
-        }
+        bool compareDrillParameters( int aLeft, int aRight ) { return ascending ? aLeft < aRight : aLeft > aRight; }
 
         COL_ID colId;
         bool   ascending;

@@ -24,10 +24,10 @@
  */
 
 #include <cstdint>
-#include <algorithm>         // for max, min
+#include <algorithm> // for max, min
 
 #include <geometry/geometry_utils.h>
-#include <math/util.h>      // for KiROUND
+#include <math/util.h> // for KiROUND
 
 // To approximate a circle by segments, a minimal seg count is mandatory.
 // Note that this is rarely used as the maxError constraint will yield a higher
@@ -45,13 +45,13 @@ int GetArcToSegmentCount( int aRadius, int aErrorMax, const EDA_ANGLE& aArcAngle
     aErrorMax = std::max( 1, aErrorMax );
 
     // error relative to the radius value:
-    double rel_error = (double)aErrorMax / aRadius;
+    double rel_error = (double) aErrorMax / aRadius;
     // minimal arc increment in degrees:
     double arc_increment = 180 / M_PI * acos( 1.0 - rel_error ) * 2;
 
     // Ensure a minimal arc increment reasonable value for a circle
     // (360.0 degrees). For very small radius values, this is mandatory.
-    arc_increment = std::min( 360.0/MIN_SEGCOUNT_FOR_CIRCLE, arc_increment );
+    arc_increment = std::min( 360.0 / MIN_SEGCOUNT_FOR_CIRCLE, arc_increment );
 
     int segCount = KiROUND( fabs( aArcAngle.AsDegrees() ) / arc_increment );
 
@@ -73,7 +73,7 @@ int CircleToEndSegmentDeltaRadius( int aRadius, int aSegCount )
 
     // aRadius is the radius of the circle tangent to the middle of each segment
     // and aRadius/cos(aplha) is the radius of the circle defined by seg ends
-    int delta = KiROUND( std::abs( aRadius * ( 1 - 1/cos( alpha ) ) ) );
+    int delta = KiROUND( std::abs( aRadius * ( 1 - 1 / cos( alpha ) ) ) );
 
     return delta;
 }
@@ -110,7 +110,7 @@ int GetCircleToPolyCorrection( int aMaxError )
  * Utility for the line clipping code, returns the boundary code of
  * a point. Bit allocation is arbitrary
  */
-inline int clipOutCode( const BOX2I *aClipBox, int x, int y )
+inline int clipOutCode( const BOX2I* aClipBox, int x, int y )
 {
     int code;
 
@@ -130,7 +130,7 @@ inline int clipOutCode( const BOX2I *aClipBox, int x, int y )
 }
 
 
-bool ClipLine( const BOX2I *aClipBox, int &x1, int &y1, int &x2, int &y2 )
+bool ClipLine( const BOX2I* aClipBox, int& x1, int& y1, int& x2, int& y2 )
 {
     // Stock Cohen-Sutherland algorithm; check *any* CG book for details
     int outcode1 = clipOutCode( aClipBox, x1, y1 );
@@ -157,7 +157,7 @@ bool ClipLine( const BOX2I *aClipBox, int &x1, int &y1, int &x2, int &y2 )
         if( thisoutcode & 1 ) // Clip the bottom
         {
             y = aClipBox->GetBottom();
-            x = x1 + (x2 - x1) * std::int64_t(y - y1) / (y2 - y1);
+            x = x1 + ( x2 - x1 ) * std::int64_t( y - y1 ) / ( y2 - y1 );
         }
         else if( thisoutcode & 2 ) // Clip the top
         {
@@ -202,8 +202,7 @@ bool KIGEOM::BoxHitTest( const VECTOR2I& aHitter, const BOX2I& aHittee, int aAcc
 }
 
 
-bool KIGEOM::BoxHitTest( const BOX2I& aHitter, const BOX2I& aHittee, bool aHitteeContained,
-                         int aAccuracy )
+bool KIGEOM::BoxHitTest( const BOX2I& aHitter, const BOX2I& aHittee, bool aHitteeContained, int aAccuracy )
 {
     const BOX2I hitter = aHitter.GetInflated( aAccuracy );
 
@@ -237,13 +236,8 @@ bool KIGEOM::BoxHitTest( const SHAPE_LINE_CHAIN& aHitter, const BOX2I& aHittee, 
     }
 
     // Non-cardinal angle: convert to simple polygon and rotate
-    const std::vector<VECTOR2I> corners =
-    {
-        aHittee.GetOrigin(),
-        VECTOR2I( aHittee.GetRight(), aHittee.GetTop() ),
-        aHittee.GetEnd(),
-        VECTOR2I( aHittee.GetLeft(), aHittee.GetBottom() )
-    };
+    const std::vector<VECTOR2I> corners = { aHittee.GetOrigin(), VECTOR2I( aHittee.GetRight(), aHittee.GetTop() ),
+                                            aHittee.GetEnd(), VECTOR2I( aHittee.GetLeft(), aHittee.GetBottom() ) };
 
     SHAPE_SIMPLE shape( corners );
     shape.Rotate( aHitteeRotation, aHitteeRotationCenter );
@@ -255,47 +249,43 @@ bool KIGEOM::BoxHitTest( const SHAPE_LINE_CHAIN& aHitter, const BOX2I& aHittee, 
 bool KIGEOM::ShapeHitTest( const SHAPE_LINE_CHAIN& aHitter, const SHAPE& aHittee, bool aHitteeContained )
 {
     // Check if the selection polygon collides with any of the hittee's subshapes.
-    auto collidesAny =
-            [&]()
-            {
-                return aHittee.Collide( &aHitter );
-            };
+    auto collidesAny = [&]()
+    {
+        return aHittee.Collide( &aHitter );
+    };
 
     // Check if the selection polygon collides with all of the hittee's subshapes.
-    auto collidesAll =
-            [&]()
-            {
-                if( const auto compoundHittee = dynamic_cast<const SHAPE_COMPOUND*>( &aHittee ) )
-                {
-                    // If the hittee is a compound shape, all subshapes must collide.
-                    return std::ranges::all_of(
-                                compoundHittee->Shapes(),
-                                [&]( const SHAPE* subshape )
-                                {
-                                    return subshape && subshape->Collide( &aHitter );
-                                } );
-                }
-                else
-                {
-                    // If the hittee is a simple shape, we can check it directly.
-                    return aHittee.Collide( &aHitter );
-                }
-            };
+    auto collidesAll = [&]()
+    {
+        if( const auto compoundHittee = dynamic_cast<const SHAPE_COMPOUND*>( &aHittee ) )
+        {
+            // If the hittee is a compound shape, all subshapes must collide.
+            return std::ranges::all_of( compoundHittee->Shapes(),
+                                        [&]( const SHAPE* subshape )
+                                        {
+                                            return subshape && subshape->Collide( &aHitter );
+                                        } );
+        }
+        else
+        {
+            // If the hittee is a simple shape, we can check it directly.
+            return aHittee.Collide( &aHitter );
+        }
+    };
 
     // Check if the selection polygon outline collides with the hittee's shape.
-    auto intersectsAny =
-            [&]()
-            {
-                const int count = aHitter.SegmentCount();
+    auto intersectsAny = [&]()
+    {
+        const int count = aHitter.SegmentCount();
 
-                for( int i = 0; i < count; ++i )
-                {
-                    if( aHittee.Collide( aHitter.CSegment( i ) ) )
-                        return true;
-                }
+        for( int i = 0; i < count; ++i )
+        {
+            if( aHittee.Collide( aHitter.CSegment( i ) ) )
+                return true;
+        }
 
-                return false;
-            };
+        return false;
+    };
 
     if( aHitter.IsClosed() )
     {

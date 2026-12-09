@@ -128,8 +128,8 @@ ODB_EXPORT_OPTIONS odbJobOptions( const JOB_EXPORT_PCB_ODB& aJob, const wxString
 }
 
 
-bool canReplaceOdbDirectory( const wxString& aTarget, const wxString& aBoardFile,
-                             const wxString& aJobFile, wxString& aError )
+bool canReplaceOdbDirectory( const wxString& aTarget, const wxString& aBoardFile, const wxString& aJobFile,
+                             wxString& aError )
 {
     namespace fs = std::filesystem;
     fs::path        target = ToFsPath( aTarget );
@@ -170,10 +170,9 @@ bool canReplaceOdbDirectory( const wxString& aTarget, const wxString& aBoardFile
         return false;
     }
 
-    static const std::array<fs::path, 9> allowed = {
-        fs::path( "ext" ), fs::path( "fonts" ), fs::path( "input" ), fs::path( "matrix" ), fs::path( "misc" ),
-        fs::path( "steps" ), fs::path( "symbols" ), fs::path( "user" ), fs::path( "wheels" )
-    };
+    static const std::array<fs::path, 9> allowed = { fs::path( "ext" ),     fs::path( "fonts" ), fs::path( "input" ),
+                                                     fs::path( "matrix" ),  fs::path( "misc" ),  fs::path( "steps" ),
+                                                     fs::path( "symbols" ), fs::path( "user" ),  fs::path( "wheels" ) };
 
     fs::directory_iterator child( target, ec );
     fs::directory_iterator end;
@@ -220,11 +219,11 @@ bool canReplaceOdbDirectory( const wxString& aTarget, const wxString& aBoardFile
         {
             wxString extension = FromFsPath( nested->path().extension() ).Lower();
 
-            if( extension.StartsWith( wxS( ".kicad_" ) ) || extension == wxS( ".pro" )
-                || extension == wxS( ".sch" ) || extension == wxS( ".pcb" ) )
+            if( extension.StartsWith( wxS( ".kicad_" ) ) || extension == wxS( ".pro" ) || extension == wxS( ".sch" )
+                || extension == wxS( ".pcb" ) )
             {
                 aError = wxString::Format( _( "Output directory contains project file '%s'" ),
-                                            FromFsPath( nested->path().filename() ) );
+                                           FromFsPath( nested->path().filename() ) );
                 return false;
             }
         }
@@ -239,9 +238,8 @@ bool canReplaceOdbDirectory( const wxString& aTarget, const wxString& aBoardFile
 }
 
 
-bool CommitOdbDirectory( const wxString& aSource, const wxString& aTarget,
-                         const wxString& aBoardFile, const wxString& aJobFile,
-                         REPORTER* aReporter, wxString& aError )
+bool CommitOdbDirectory( const wxString& aSource, const wxString& aTarget, const wxString& aBoardFile,
+                         const wxString& aJobFile, REPORTER* aReporter, wxString& aError )
 {
     namespace fs = std::filesystem;
     fs::path        source = ToFsPath( aSource );
@@ -302,8 +300,9 @@ bool CommitOdbDirectory( const wxString& aSource, const wxString& aTarget,
 
     if( ec && aReporter )
     {
-        aReporter->Report( wxString::Format( _( "Cannot remove previous ODB++ directory '%s': %s" ),
-                                             backup, wxString::FromUTF8( ec.message() ) ), RPT_SEVERITY_WARNING );
+        aReporter->Report( wxString::Format( _( "Cannot remove previous ODB++ directory '%s': %s" ), backup,
+                                             wxString::FromUTF8( ec.message() ) ),
+                           RPT_SEVERITY_WARNING );
     }
 
     return true;
@@ -343,9 +342,8 @@ bool OdbVariantFileTokensCollide( const std::vector<wxString>&                  
 
 
 static ODB_EXPORT_RESULT generateOneODBPackage( const JOB_EXPORT_PCB_ODB& aJob, BOARD* aBoard,
-                                                PCB_EDIT_FRAME* aParentFrame,
-                                                PROGRESS_REPORTER* aProgressReporter, REPORTER* aReporter,
-                                                wxString outputPath, const wxString& aVariant,
+                                                PCB_EDIT_FRAME* aParentFrame, PROGRESS_REPORTER* aProgressReporter,
+                                                REPORTER* aReporter, wxString outputPath, const wxString& aVariant,
                                                 const wxString& aProductName )
 {
     LOCALE_IO         toggle;
@@ -430,13 +428,13 @@ static ODB_EXPORT_RESULT generateOneODBPackage( const JOB_EXPORT_PCB_ODB& aJob, 
     {
         wxString replaceError;
 
-        if( !canReplaceOdbDirectory( outputFn.GetFullPath(), aBoard->GetFileName(),
-                                     aJob.m_filename, replaceError ) )
+        if( !canReplaceOdbDirectory( outputFn.GetFullPath(), aBoard->GetFileName(), aJob.m_filename, replaceError ) )
         {
             if( aReporter )
             {
                 aReporter->Report( wxString::Format( _( "Cannot use ODB++ directory '%s'.\n%s" ),
-                                                     outputFn.GetFullPath(), replaceError ), RPT_SEVERITY_ERROR );
+                                                     outputFn.GetFullPath(), replaceError ),
+                                   RPT_SEVERITY_ERROR );
             }
 
             return result;
@@ -458,8 +456,7 @@ static ODB_EXPORT_RESULT generateOneODBPackage( const JOB_EXPORT_PCB_ODB& aJob, 
     }
 
     SCOPED_TEMP_PATH temporary;
-    wxString         prefix = compressed ? wxString( wxS( "kicad-odb" ) )
-                                         : outputFn.GetFullPath() + wxS( ".kicad-temp-" );
+    wxString prefix = compressed ? wxString( wxS( "kicad-odb" ) ) : outputFn.GetFullPath() + wxS( ".kicad-temp-" );
 
     if( !temporary.MakeDirectory( prefix ) )
     {
@@ -532,8 +529,9 @@ static ODB_EXPORT_RESULT generateOneODBPackage( const JOB_EXPORT_PCB_ODB& aJob, 
             aProgressReporter->AdvancePhase( _( "Compressing output" ) );
 
         ARCHIVE_FORMAT format = aJob.m_compressionMode == JOB_EXPORT_PCB_ODB::ODB_COMPRESSION::TGZ
-                                ? ARCHIVE_FORMAT::TGZ : ARCHIVE_FORMAT::ZIP;
-        wxString archiveError;
+                                        ? ARCHIVE_FORMAT::TGZ
+                                        : ARCHIVE_FORMAT::ZIP;
+        wxString       archiveError;
 
         if( !WriteDirectoryArchive( treePath, outputFn.GetFullPath(), format, product, &archiveError ) )
         {
@@ -551,13 +549,14 @@ static ODB_EXPORT_RESULT generateOneODBPackage( const JOB_EXPORT_PCB_ODB& aJob, 
     {
         wxString commitError;
 
-        if( !CommitOdbDirectory( treePath, outputFn.GetFullPath(), aBoard->GetFileName(),
-                                 aJob.m_filename, aReporter, commitError ) )
+        if( !CommitOdbDirectory( treePath, outputFn.GetFullPath(), aBoard->GetFileName(), aJob.m_filename, aReporter,
+                                 commitError ) )
         {
             if( aReporter )
             {
                 aReporter->Report( wxString::Format( _( "Cannot replace ODB++ directory '%s'.\n%s" ),
-                                                     outputFn.GetFullPath(), commitError ), RPT_SEVERITY_ERROR );
+                                                     outputFn.GetFullPath(), commitError ),
+                                   RPT_SEVERITY_ERROR );
             }
 
             return result;
@@ -579,8 +578,8 @@ ODB_EXPORT_RESULT GenerateODBPPFiles( const JOB_EXPORT_PCB_ODB& aJob, BOARD* aBo
     ODB_EXPORT_RESULT result;
 
     if( !aBoard )
-        return generateOneODBPackage( aJob, aBoard, aParentFrame, aProgressReporter, aReporter,
-                                      wxString(), wxString(), wxString() );
+        return generateOneODBPackage( aJob, aBoard, aParentFrame, aProgressReporter, aReporter, wxString(), wxString(),
+                                      wxString() );
 
     if( !aJob.SupportsDataSet( aJob.m_dataSet ) )
     {
@@ -600,17 +599,16 @@ ODB_EXPORT_RESULT GenerateODBPPFiles( const JOB_EXPORT_PCB_ODB& aJob, BOARD* aBo
         return result;
     }
 
-    std::vector<wxString> variants = aJob.m_variantNames.empty()
-                                     ? std::vector<wxString>{ aBoard->GetCurrentVariant() } : aJob.m_variantNames;
-    wxString rawPath = aJob.GetWorkingOutputPath().IsEmpty() ? aJob.GetConfiguredOutputPath()
-                                                            : aJob.GetWorkingOutputPath();
-    bool separate = aJob.m_variantPackaging == JOB_EXPORT_PCB_ODB::VARIANT_PACKAGING::SEPARATE
-                    && variants.size() > 1;
-    std::set<wxString> productNames;
+    std::vector<wxString> variants =
+            aJob.m_variantNames.empty() ? std::vector<wxString>{ aBoard->GetCurrentVariant() } : aJob.m_variantNames;
+    wxString rawPath =
+            aJob.GetWorkingOutputPath().IsEmpty() ? aJob.GetConfiguredOutputPath() : aJob.GetWorkingOutputPath();
+    bool separate = aJob.m_variantPackaging == JOB_EXPORT_PCB_ODB::VARIANT_PACKAGING::SEPARATE && variants.size() > 1;
+    std::set<wxString>    productNames;
     std::vector<wxString> separateProducts;
     std::vector<wxString> separateTokens;
-    ODB::VARIANT_NAMES legalNames = ODB::VARIANT_NAMES::Build( aBoard->GetVariantNames() );
-    wxString productBase = odbProductBase( aJob, aBoard );
+    ODB::VARIANT_NAMES    legalNames = ODB::VARIANT_NAMES::Build( aBoard->GetVariantNames() );
+    wxString              productBase = odbProductBase( aJob, aBoard );
 
     if( aReporter && !legalNames.m_renamed.empty() )
     {
@@ -659,10 +657,9 @@ ODB_EXPORT_RESULT GenerateODBPPFiles( const JOB_EXPORT_PCB_ODB& aJob, BOARD* aBo
 
             separateTokens.push_back( token );
 
-            wxString legal = variant.IsEmpty() ? wxString( wxS( "default" ) )
-                                                : legalNames.LegalName( variant );
+            wxString legal = variant.IsEmpty() ? wxString( wxS( "default" ) ) : legalNames.LegalName( variant );
             wxString suffix = legal.Left( 62 );
-            auto productFor = [&]( const wxString& aSuffix )
+            auto     productFor = [&]( const wxString& aSuffix )
             {
                 return productBase.Left( 63 - aSuffix.length() ) + wxS( "_" ) + aSuffix;
             };
@@ -695,11 +692,11 @@ ODB_EXPORT_RESULT GenerateODBPPFiles( const JOB_EXPORT_PCB_ODB& aJob, BOARD* aBo
 
     if( !separate )
     {
-        wxString path = aJob.ResolveOutputPath( ExpandVariantOutputPath( rawPath,
-                                                                        GetVariantFileToken( variants.front() ) ),
-                                               aJob.GetOutputPathIsDirectory(), aBoard->GetProject() );
-        return generateOneODBPackage( aJob, aBoard, aParentFrame, aProgressReporter, aReporter,
-                                      path, variants.front(), wxString() );
+        wxString path =
+                aJob.ResolveOutputPath( ExpandVariantOutputPath( rawPath, GetVariantFileToken( variants.front() ) ),
+                                        aJob.GetOutputPathIsDirectory(), aBoard->GetProject() );
+        return generateOneODBPackage( aJob, aBoard, aParentFrame, aProgressReporter, aReporter, path, variants.front(),
+                                      wxString() );
     }
 
     if( rawPath.IsEmpty() )
@@ -727,8 +724,8 @@ ODB_EXPORT_RESULT GenerateODBPPFiles( const JOB_EXPORT_PCB_ODB& aJob, BOARD* aBo
         }
 
         path = aJob.ResolveOutputPath( path, aJob.GetOutputPathIsDirectory(), aBoard->GetProject() );
-        ODB_EXPORT_RESULT one = generateOneODBPackage( aJob, aBoard, aParentFrame, aProgressReporter,
-                                                       aReporter, path, variant, separateProducts[index] );
+        ODB_EXPORT_RESULT one = generateOneODBPackage( aJob, aBoard, aParentFrame, aProgressReporter, aReporter, path,
+                                                       variant, separateProducts[index] );
         result.m_outputs.insert( result.m_outputs.end(), one.m_outputs.begin(), one.m_outputs.end() );
 
         if( !one.m_ok )

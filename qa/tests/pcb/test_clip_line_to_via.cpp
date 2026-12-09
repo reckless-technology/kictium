@@ -42,7 +42,7 @@ struct CLIP_LINE_TO_VIA_FIXTURE
         via->SetPadstackMode( PADSTACK::MODE::NORMAL );
         via->SetPosition( aCenter );
         via->SetLayerPair( F_Cu, B_Cu );
-        via->SetDrill( 400000 );  // 0.4 mm
+        via->SetDrill( 400000 );                        // 0.4 mm
         via->SetWidth( PADSTACK::ALL_LAYERS, 1270000 ); // 1.27 mm -> radius 0.635 mm
         return via;
     }

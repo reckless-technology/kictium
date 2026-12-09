@@ -37,8 +37,7 @@
 class DRC_TEST_PROVIDER_TRACK_ANGLE : public DRC_TEST_PROVIDER
 {
 public:
-    DRC_TEST_PROVIDER_TRACK_ANGLE()
-    {}
+    DRC_TEST_PROVIDER_TRACK_ANGLE() {}
 
     virtual ~DRC_TEST_PROVIDER_TRACK_ANGLE() = default;
 
@@ -53,122 +52,117 @@ bool DRC_TEST_PROVIDER_TRACK_ANGLE::Run()
     if( m_drcEngine->IsErrorLimitExceeded( DRCE_TRACK_ANGLE ) )
     {
         REPORT_AUX( wxT( "Track angle violations ignored. Tests not run." ) );
-        return true;        // continue with other tests
+        return true; // continue with other tests
     }
 
     if( !m_drcEngine->HasRulesForConstraintType( TRACK_ANGLE_CONSTRAINT ) )
     {
         REPORT_AUX( wxT( "No track angle constraints found. Tests not run." ) );
-        return true;        // continue with other tests
+        return true; // continue with other tests
     }
 
     if( !reportPhase( _( "Checking track angles..." ) ) )
-        return false;       // DRC cancelled
+        return false; // DRC cancelled
 
-    auto checkTrackAngle =
-            [&]( const int ind ) -> bool
+    auto checkTrackAngle = [&]( const int ind ) -> bool
+    {
+        if( m_drcEngine->IsErrorLimitExceeded( DRCE_TRACK_ANGLE ) )
+            return false;
+
+        PCB_TRACK* item = m_drcEngine->GetBoard()->Tracks()[ind];
+
+        if( item->Type() != PCB_TRACE_T )
+            return true;
+
+        SEG segment = SEG( item->GetStart(), item->GetEnd() );
+
+        std::shared_ptr<CONNECTIVITY_DATA> connectivity = m_drcEngine->GetBoard()->GetConnectivity();
+
+        for( PCB_TRACK* other : connectivity->GetConnectedTracks( item ) )
+        {
+            if( other->Type() != PCB_TRACE_T )
+                continue;
+
+            SEG other_segment = SEG( other->GetStart(), other->GetEnd() );
+
+            OPT_VECTOR2I intersection_opt = segment.Intersect( other_segment );
+
+            if( !intersection_opt.has_value() )
+                continue;
+
+            VECTOR2I p0 = intersection_opt.value();
+
+            if( m_drcEngine->GetBoard()->GetPad( p0, { item->GetLayer() } ) )
+                continue;
+
+            auto constraint = m_drcEngine->EvalRules( TRACK_ANGLE_CONSTRAINT, item, other, item->GetLayer() );
+
+            VECTOR2D  direction = VECTOR2D( item->GetEnd() - item->GetStart() ).Resize( 1 );
+            VECTOR2D  other_direction = VECTOR2D( other->GetEnd() - other->GetStart() ).Resize( 1 );
+            EDA_ANGLE actual;
+            bool      angle_below_90 = false;
+
+            if( segment.B == p0 )
+                direction *= -1;
+            else if( segment.A != p0 )
+                angle_below_90 = true;
+
+            if( other_segment.B == p0 )
+                other_direction *= -1;
+            else if( other_segment.A != p0 )
+                angle_below_90 = true;
+
+            actual = EDA_ANGLE::Arccos( direction.Dot( other_direction ) );
+
+            if( angle_below_90 && actual > ANGLE_90 )
+                actual -= ANGLE_90;
+
+            bool      fail_min = false;
+            bool      fail_max = false;
+            EDA_ANGLE constraintAngle = ANGLE_0;
+
+            if( constraint.GetSeverity() != RPT_SEVERITY_IGNORE )
             {
-                if( m_drcEngine->IsErrorLimitExceeded( DRCE_TRACK_ANGLE ) )
-                    return false;
-
-                PCB_TRACK* item = m_drcEngine->GetBoard()->Tracks()[ind];
-
-                if( item->Type() != PCB_TRACE_T )
-                    return true;
-
-                SEG      segment   = SEG( item->GetStart(), item->GetEnd() );
-
-                std::shared_ptr<CONNECTIVITY_DATA> connectivity = m_drcEngine->GetBoard()->GetConnectivity();
-
-                for( PCB_TRACK* other : connectivity->GetConnectedTracks( item ) )
+                if( constraint.Value().HasMin() && actual.AsDegrees() < constraint.Value().Min() )
                 {
-                    if( other->Type() != PCB_TRACE_T )
-                        continue;
-
-                    SEG other_segment = SEG( other->GetStart(), other->GetEnd() );
-
-                    OPT_VECTOR2I intersection_opt = segment.Intersect( other_segment );
-
-                    if( !intersection_opt.has_value() )
-                        continue;
-
-                    VECTOR2I p0 = intersection_opt.value();
-
-                    if( m_drcEngine->GetBoard()->GetPad( p0, { item->GetLayer() } ) )
-                        continue;
-
-                    auto constraint = m_drcEngine->EvalRules( TRACK_ANGLE_CONSTRAINT, item, other, item->GetLayer() );
-
-                    VECTOR2D  direction       = VECTOR2D( item->GetEnd() - item->GetStart() ).Resize( 1 );
-                    VECTOR2D  other_direction = VECTOR2D( other->GetEnd() - other->GetStart() ).Resize( 1 );
-                    EDA_ANGLE actual;
-                    bool angle_below_90 = false;
-
-                    if( segment.B == p0 )
-                        direction *= -1;
-                    else if( segment.A != p0 )
-                        angle_below_90 = true;
-
-                    if( other_segment.B == p0 )
-                        other_direction *= -1;
-                    else if( other_segment.A != p0 )
-                        angle_below_90 = true;
-
-                    actual = EDA_ANGLE::Arccos( direction.Dot( other_direction ) );
-
-                    if( angle_below_90 && actual > ANGLE_90 )
-                        actual -= ANGLE_90;
-
-                    bool fail_min = false;
-                    bool fail_max = false;
-                    EDA_ANGLE constraintAngle = ANGLE_0;
-
-                    if( constraint.GetSeverity() != RPT_SEVERITY_IGNORE )
-                    {
-                        if( constraint.Value().HasMin() && actual.AsDegrees() < constraint.Value().Min() )
-                        {
-                            fail_min        = true;
-                            constraintAngle = EDA_ANGLE( constraint.Value().Min(), DEGREES_T );
-                        }
-
-                        if( constraint.Value().HasMax() && actual.AsDegrees() > constraint.Value().Max() )
-                        {
-                            fail_max        = true;
-                            constraintAngle = EDA_ANGLE( constraint.Value().Max(), DEGREES_T );
-                        }
-                    }
-
-                    if( fail_min || fail_max )
-                    {
-                        std::shared_ptr<DRC_ITEM> drcItem = DRC_ITEM::Create( DRCE_TRACK_ANGLE );
-                        wxString constraintName = constraint.GetName();
-
-                        if( fail_min )
-                        {
-                            drcItem->SetErrorDetail( formatMsg( _( "(%s min angle %s; actual %s)" ),
-                                                                constraintName,
-                                                                constraintAngle,
-                                                                actual ) );
-                            drcItem->SetMeasurement( DRC_MEASUREMENT( constraintAngle, actual ) );
-                        }
-                        else
-                        {
-                            drcItem->SetErrorDetail( formatMsg( _( "(%s max angle %s; actual %s)" ),
-                                                                constraintName,
-                                                                constraintAngle,
-                                                                actual ) );
-                            drcItem->SetMeasurement( DRC_MEASUREMENT( constraintAngle, actual ) );
-                        }
-
-                        drcItem->SetItems( item , other );
-                        drcItem->SetViolatingRule( constraint.GetParentRule() );
-
-                        reportViolation( drcItem, p0, item->GetLayer() );
-                    }
+                    fail_min = true;
+                    constraintAngle = EDA_ANGLE( constraint.Value().Min(), DEGREES_T );
                 }
 
-                return true;
-            };
+                if( constraint.Value().HasMax() && actual.AsDegrees() > constraint.Value().Max() )
+                {
+                    fail_max = true;
+                    constraintAngle = EDA_ANGLE( constraint.Value().Max(), DEGREES_T );
+                }
+            }
+
+            if( fail_min || fail_max )
+            {
+                std::shared_ptr<DRC_ITEM> drcItem = DRC_ITEM::Create( DRCE_TRACK_ANGLE );
+                wxString                  constraintName = constraint.GetName();
+
+                if( fail_min )
+                {
+                    drcItem->SetErrorDetail(
+                            formatMsg( _( "(%s min angle %s; actual %s)" ), constraintName, constraintAngle, actual ) );
+                    drcItem->SetMeasurement( DRC_MEASUREMENT( constraintAngle, actual ) );
+                }
+                else
+                {
+                    drcItem->SetErrorDetail(
+                            formatMsg( _( "(%s max angle %s; actual %s)" ), constraintName, constraintAngle, actual ) );
+                    drcItem->SetMeasurement( DRC_MEASUREMENT( constraintAngle, actual ) );
+                }
+
+                drcItem->SetItems( item, other );
+                drcItem->SetViolatingRule( constraint.GetParentRule() );
+
+                reportViolation( drcItem, p0, item->GetLayer() );
+            }
+        }
+
+        return true;
+    };
 
     const int progressDelta = 250;
     int       ii = 0;

@@ -57,7 +57,7 @@ public:
     }
 
     const COLOR4D& GetBackgroundColor() const override { return m_backgroundColor; }
-    void SetBackgroundColor( const COLOR4D& aColor ) override { m_backgroundColor = aColor; }
+    void           SetBackgroundColor( const COLOR4D& aColor ) override { m_backgroundColor = aColor; }
 
     void SetNormalColor( const COLOR4D& aColor ) { m_normalColor = aColor; }
     void SetSelectedColor( const COLOR4D& aColor ) { m_selectedColor = aColor; }
@@ -95,7 +95,8 @@ class DS_PAINTER : public PAINTER
 public:
     DS_PAINTER( GAL* aGal ) :
             PAINTER( aGal )
-    { }
+    {
+    }
 
     /// @copydoc PAINTER::Draw()
     virtual bool Draw( const VIEW_ITEM*, int ) override;
@@ -142,11 +143,10 @@ private:
  * - the LTmargin The left top margin of the drawing sheet.
  * - the RBmargin The right bottom margin of the drawing sheet.
  */
-void PrintDrawingSheet( const RENDER_SETTINGS* aSettings, const PAGE_INFO& aPageInfo,
-                        const wxString& aSheetName, const wxString& aSheetPath,
-                        const wxString& aFileName, const TITLE_BLOCK& aTitleBlock,
-                        const std::map<wxString, wxString>* aProperties, int aSheetCount,
-                        const wxString& aPageNumber, double aScalar, const PROJECT* aProject,
-                        const wxString& aSheetLayer = wxEmptyString, bool aIsFirstPage = true );
+void PrintDrawingSheet( const RENDER_SETTINGS* aSettings, const PAGE_INFO& aPageInfo, const wxString& aSheetName,
+                        const wxString& aSheetPath, const wxString& aFileName, const TITLE_BLOCK& aTitleBlock,
+                        const std::map<wxString, wxString>* aProperties, int aSheetCount, const wxString& aPageNumber,
+                        double aScalar, const PROJECT* aProject, const wxString& aSheetLayer = wxEmptyString,
+                        bool aIsFirstPage = true );
 
 #endif // DS_PAINTER_H

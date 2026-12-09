@@ -55,28 +55,28 @@ struct RULE_AREA_COMPAT_DATA
     std::unordered_set<BOARD_ITEM*> m_affectedItems;
     /// Filled in by copyRuleAreaContents with affected items that can be grouped together.
     std::unordered_set<BOARD_ITEM*> m_groupableItems;
-    TMATCH::COMPONENT_MATCHES m_discovered;      ///< Pairing found by discovery
-    std::set<FOOTPRINT*>      m_unmatched;       ///< Selected footprints the channel lacks
-    bool                      m_searchLimit = false;
+    TMATCH::COMPONENT_MATCHES       m_discovered; ///< Pairing found by discovery
+    std::set<FOOTPRINT*>            m_unmatched;  ///< Selected footprints the channel lacks
+    bool                            m_searchLimit = false;
 };
 
 struct RULE_AREA
 {
-    PLACEMENT_SOURCE_T        m_sourceType = PLACEMENT_SOURCE_T::SHEETNAME;
+    PLACEMENT_SOURCE_T m_sourceType = PLACEMENT_SOURCE_T::SHEETNAME;
     /// The reference of a plain selection, copied as given with its footprint area deciding what else comes along
-    bool                      m_fromSelection = false;
-    ZONE*                     m_zone = nullptr;
-    std::set<FOOTPRINT*>      m_components;
-    std::unordered_set<EDA_ITEM*> m_designBlockItems;
+    bool                              m_fromSelection = false;
+    ZONE*                             m_zone = nullptr;
+    std::set<FOOTPRINT*>              m_components;
+    std::unordered_set<EDA_ITEM*>     m_designBlockItems;
     std::unordered_set<NETINFO_ITEM*> m_temporaryNets;
-    PCB_GROUP*                    m_group = nullptr;
-    bool                      m_generateEnabled = false;
-    wxString                  m_sheetPath;
-    wxString                  m_sheetName;
-    wxString                  m_ruleName;
-    wxString                  m_componentClass;
-    wxString                  m_groupName;
-    VECTOR2I                  m_center;
+    PCB_GROUP*                        m_group = nullptr;
+    bool                              m_generateEnabled = false;
+    wxString                          m_sheetPath;
+    wxString                          m_sheetName;
+    wxString                          m_ruleName;
+    wxString                          m_componentClass;
+    wxString                          m_groupName;
+    VECTOR2I                          m_center;
 
     /// True when the contents are scanned from the area rather than taken from an exact item list
     bool ScansContents() const { return m_sourceType != PLACEMENT_SOURCE_T::DESIGN_BLOCK || m_fromSelection; }
@@ -86,7 +86,7 @@ struct RULE_AREA
 struct RULE_AREAS_DATA
 {
     bool                  m_replaceExisting = false;
-    bool                  m_linkAreas = false;    ///< Link the ticked targets to the reference
+    bool                  m_linkAreas = false; ///< Link the ticked targets to the reference
     RULE_AREA*            m_refRA = nullptr;
     REPEAT_LAYOUT_OPTIONS m_options;
 
@@ -98,7 +98,7 @@ struct RULE_AREAS_DATA
 
     std::set<BOARD_ITEM*>                    m_selectedItems;
     std::set<FOOTPRINT*>                     m_selectedFootprints;
-    std::vector<std::unique_ptr<BOARD_ITEM>> m_scratchItems;    ///< Areas and groups not yet on the board
+    std::vector<std::unique_ptr<BOARD_ITEM>> m_scratchItems; ///< Areas and groups not yet on the board
 };
 
 
@@ -209,33 +209,31 @@ private:
      */
     std::set<BOARD_CONNECTED_ITEM*> findRepeatRouting( RULE_AREA* aArea, const std::set<int>& aNets,
                                                        const REPEAT_LAYOUT_OPTIONS& aOpts );
-    void hideMovedRatsnest();
-    void setPreviewHidden( bool aHide );
-    void closeRepeatDialog();
-    void onRepeatDialogClosed( wxCloseEvent& aEvent );
-    int  applyRepeat( BOARD_COMMIT& aCommit );
+    void                            hideMovedRatsnest();
+    void                            setPreviewHidden( bool aHide );
+    void                            closeRepeatDialog();
+    void                            onRepeatDialogClosed( wxCloseEvent& aEvent );
+    int                             applyRepeat( BOARD_COMMIT& aCommit );
 
 
     bool findComponentsInRuleArea( RULE_AREA* aRuleArea, std::set<FOOTPRINT*>& aComponents );
     bool findOtherItemsInRuleArea( RULE_AREA* aRuleArea, std::set<BOARD_ITEM*>& aItems );
     int  findRoutingInRuleArea( RULE_AREA* aRuleArea, std::set<BOARD_CONNECTED_ITEM*>& aOutput ) const;
-    void copyRuleAreaContents( RULE_AREA* aRefArea, RULE_AREA* aTargetArea,
-                               BOARD_COMMIT* aCommit, REPEAT_LAYOUT_OPTIONS aOpts,
-                               RULE_AREA_COMPAT_DATA& aCompatData );
+    void copyRuleAreaContents( RULE_AREA* aRefArea, RULE_AREA* aTargetArea, BOARD_COMMIT* aCommit,
+                               REPEAT_LAYOUT_OPTIONS aOpts, RULE_AREA_COMPAT_DATA& aCompatData );
 
     const SHAPE_LINE_CHAIN buildRAOutline( std::set<FOOTPRINT*>& aFootprints, int aMargin );
     const SHAPE_LINE_CHAIN buildRAOutline( const std::set<BOARD_ITEM*>& aItems, int aMargin );
 
-    std::set<FOOTPRINT*> queryComponentsInSheet( wxString aSheetName ) const;
-    std::set<FOOTPRINT*> queryComponentsInComponentClass( const wxString& aComponentClassName ) const;
-    std::set<FOOTPRINT*> queryComponentsInGroup( const wxString& aGroupName ) const;
+    std::set<FOOTPRINT*>  queryComponentsInSheet( wxString aSheetName ) const;
+    std::set<FOOTPRINT*>  queryComponentsInComponentClass( const wxString& aComponentClassName ) const;
+    std::set<FOOTPRINT*>  queryComponentsInGroup( const wxString& aGroupName ) const;
     std::set<BOARD_ITEM*> queryBoardItemsInGroup( const wxString& aGroupName ) const;
     PCB_GROUP*            findPlacementGroup( const wxString& aGroupName ) const;
 
-    bool       resolveConnectionTopology( RULE_AREA* aRefArea, RULE_AREA* aTargetArea,
-                                          RULE_AREA_COMPAT_DATA& aMatches,
-                                          const TMATCH::ISOMORPHISM_PARAMS& aParams = {},
-                                          const std::unordered_set<int>& aExtraGlobalNets = {} );
+    bool resolveConnectionTopology( RULE_AREA* aRefArea, RULE_AREA* aTargetArea, RULE_AREA_COMPAT_DATA& aMatches,
+                                    const TMATCH::ISOMORPHISM_PARAMS& aParams = {},
+                                    const std::unordered_set<int>&    aExtraGlobalNets = {} );
 
     struct TOPOLOGY_JOB
     {
@@ -253,17 +251,17 @@ private:
      *
      * @return false if the user cancelled.
      */
-    bool       resolveTopologies( const wxString& aTitle, const std::vector<TOPOLOGY_JOB>& aJobs );
-    bool       pruneExistingGroups( COMMIT& aCommit, const std::unordered_set<BOARD_ITEM*>& aItemsToCheck );
+    bool resolveTopologies( const wxString& aTitle, const std::vector<TOPOLOGY_JOB>& aJobs );
+    bool pruneExistingGroups( COMMIT& aCommit, const std::unordered_set<BOARD_ITEM*>& aItemsToCheck );
 
-    std::unique_ptr<REPORTER> m_reporter;
-    RULE_AREAS_DATA           m_areas;
-    DIALOG_MULTICHANNEL_REPEAT_LAYOUT* m_dialog = nullptr;
-    std::vector<KIID>         m_previewHidden;
+    std::unique_ptr<REPORTER>            m_reporter;
+    RULE_AREAS_DATA                      m_areas;
+    DIALOG_MULTICHANNEL_REPEAT_LAYOUT*   m_dialog = nullptr;
+    std::vector<KIID>                    m_previewHidden;
     std::shared_ptr<KIGFX::VIEW_OVERLAY> m_highlight;
-    const RULE_AREA*          m_focusArea = nullptr;
-    std::map<FOOTPRINT*, BOX2I> m_previewBoxes;
-    std::vector<SEG>          m_previewRatsnest;
+    const RULE_AREA*                     m_focusArea = nullptr;
+    std::map<FOOTPRINT*, BOX2I>          m_previewBoxes;
+    std::vector<SEG>                     m_previewRatsnest;
 };
 
 

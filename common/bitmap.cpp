@@ -45,9 +45,10 @@
 static std::unique_ptr<BITMAP_STORE> s_BitmapStore;
 
 
-struct SCALED_BITMAP_ID {
+struct SCALED_BITMAP_ID
+{
     BITMAPS bitmap;
-    int scale;
+    int     scale;
 
     bool operator==( SCALED_BITMAP_ID const& other ) const noexcept
     {
@@ -56,28 +57,28 @@ struct SCALED_BITMAP_ID {
 };
 
 
-namespace std {
-    template<> struct hash<SCALED_BITMAP_ID>
+namespace std
+{
+template <>
+struct hash<SCALED_BITMAP_ID>
+{
+    typedef SCALED_BITMAP_ID argument_type;
+    typedef std::size_t      result_type;
+
+    result_type operator()( argument_type const& id ) const noexcept
     {
-        typedef SCALED_BITMAP_ID argument_type;
-        typedef std::size_t result_type;
+        static const bool   sz64 = sizeof( uintptr_t ) == 8;
+        static const size_t mask = sz64 ? 0xF000000000000000uLL : 0xF0000000uL;
+        static const size_t offset = sz64 ? 60 : 28;
 
-        result_type operator()( argument_type const& id ) const noexcept
-        {
-            static const bool sz64 = sizeof( uintptr_t ) == 8;
-            static const size_t mask = sz64 ? 0xF000000000000000uLL : 0xF0000000uL;
-            static const size_t offset = sz64 ? 60 : 28;
-
-            // The hash only needs to be fast and simple, not necessarily accurate - a collision
-            // only makes things slower, not broken. BITMAPS is a pointer, so the most
-            // significant several bits are generally going to be the same for all. Just convert
-            // it to an integer and stuff the scale factor into those bits.
-            return
-                ( (uintptr_t)( id.bitmap ) & ~mask ) |
-                ( ( (uintptr_t)( id.scale ) & 0xF ) << offset );
-        }
-    };
-}
+        // The hash only needs to be fast and simple, not necessarily accurate - a collision
+        // only makes things slower, not broken. BITMAPS is a pointer, so the most
+        // significant several bits are generally going to be the same for all. Just convert
+        // it to an integer and stuff the scale factor into those bits.
+        return ( (uintptr_t) ( id.bitmap ) & ~mask ) | ( ( (uintptr_t) ( id.scale ) & 0xF ) << offset );
+    }
+};
+} // namespace std
 
 
 static std::unordered_map<SCALED_BITMAP_ID, wxBitmap> s_ScaledBitmapCache;
@@ -131,7 +132,7 @@ int KiIconScale( wxWindow* aWindow [[maybe_unused]] )
 {
     // For historical reasons, "4" here means unity (no scaling)
 
-#if defined( __WXMSW__)
+#if defined( __WXMSW__ )
     // Basically don't try and scale within KiCad and let wx do its thing
     // with wx introducing bitmap bundles, it will auto scale automatically with dpi
     // the issue is, none of the scaling factors have any tie to system scaling
@@ -144,10 +145,14 @@ int KiIconScale( wxWindow* aWindow [[maybe_unused]] )
     // because we don't want the icons to look obviously scaled on a system
     // where it's easy to see it.
 
-    if( vert_size > 34 )        return 8;
-    else if( vert_size > 29 )   return 7;
-    else if( vert_size > 24 )   return 6;
-    else                        return 4;
+    if( vert_size > 34 )
+        return 8;
+    else if( vert_size > 29 )
+        return 7;
+    else if( vert_size > 24 )
+        return 6;
+    else
+        return 4;
 #endif
 }
 
@@ -163,7 +168,7 @@ wxBitmap KiScaledBitmap( BITMAPS aBitmap, wxWindow* aWindow, int aHeight, bool a
     SCALED_BITMAP_ID id = { static_cast<BITMAPS>( aBitmap ), scale };
 
     std::lock_guard<std::mutex> guard( s_BitmapCacheMutex );
-    auto it = s_ScaledBitmapCache.find( id );
+    auto                        it = s_ScaledBitmapCache.find( id );
 
     if( it != s_ScaledBitmapCache.end() )
     {
@@ -195,8 +200,7 @@ wxBitmap KiScaledBitmap( const wxBitmap& aBitmap, wxWindow* aWindow )
     else
     {
         wxImage image = aBitmap.ConvertToImage();
-        image.Rescale( scale * image.GetWidth() / 4, scale * image.GetHeight() / 4,
-                       wxIMAGE_QUALITY_BILINEAR );
+        image.Rescale( scale * image.GetWidth() / 4, scale * image.GetHeight() / 4, wxIMAGE_QUALITY_BILINEAR );
 
         return wxBitmap( image );
     }

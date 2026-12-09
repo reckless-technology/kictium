@@ -25,8 +25,7 @@
 class TEST_SIM_MODEL_INFERENCE
 {
 public:
-    TEST_SIM_MODEL_INFERENCE()
-    {}
+    TEST_SIM_MODEL_INFERENCE() {}
 };
 
 
@@ -42,40 +41,39 @@ BOOST_AUTO_TEST_CASE( InferPassiveValues )
         wxString result;
     };
 
-    const std::vector<PASSIVE_VALUE_TEST_CASE> testCases =
-    {
-        { wxString( "C1" ),  wxString( "33M" ),          wxString( "c=\"33Meg\"" )     },
-        { wxString( "C2" ),  wxString( "33m" ),          wxString( "c=\"33m\"" )       },
-        { wxString( "C3" ),  wxString( "33Meg" ),        wxString( "c=\"33Meg\"" )     },
+    const std::vector<PASSIVE_VALUE_TEST_CASE> testCases = {
+        { wxString( "C1" ), wxString( "33M" ), wxString( "c=\"33Meg\"" ) },
+        { wxString( "C2" ), wxString( "33m" ), wxString( "c=\"33m\"" ) },
+        { wxString( "C3" ), wxString( "33Meg" ), wxString( "c=\"33Meg\"" ) },
 
-        { wxString( "C4" ),  wxString( "33,000uF" ),     wxString( "c=\"33000u\"" )    },
-        { wxString( "C5" ),  wxString( "3,300uF" ),      wxString( "c=\"3300u\"" )     },
-        { wxString( "C6" ),  wxString( "33000uF" ),      wxString( "c=\"33000u\"" )    },
-        { wxString( "C7" ),  wxString( "3300uF" ),       wxString( "c=\"3300u\"" )     },
-        { wxString( "C8" ),  wxString( "3.3uF" ),        wxString( "c=\"3.3u\"" )      },
-        { wxString( "C9" ),  wxString( "3,3uF" ),        wxString( "c=\"3.3u\"" )      },
-        { wxString( "C10" ), wxString( "3,32uF" ),       wxString( "c=\"3.32u\"" )     },
+        { wxString( "C4" ), wxString( "33,000uF" ), wxString( "c=\"33000u\"" ) },
+        { wxString( "C5" ), wxString( "3,300uF" ), wxString( "c=\"3300u\"" ) },
+        { wxString( "C6" ), wxString( "33000uF" ), wxString( "c=\"33000u\"" ) },
+        { wxString( "C7" ), wxString( "3300uF" ), wxString( "c=\"3300u\"" ) },
+        { wxString( "C8" ), wxString( "3.3uF" ), wxString( "c=\"3.3u\"" ) },
+        { wxString( "C9" ), wxString( "3,3uF" ), wxString( "c=\"3.3u\"" ) },
+        { wxString( "C10" ), wxString( "3,32uF" ), wxString( "c=\"3.32u\"" ) },
 
-        { wxString( "C11" ), wxString( "3u3" ),          wxString( "c=\"3.3u\"" )      },
-        { wxString( "C12" ), wxString( "3p3" ),          wxString( "c=\"3.3p\"" )      },
-        { wxString( "C13" ), wxString( "3u32" ),         wxString( "c=\"3.32u\"" )     },
+        { wxString( "C11" ), wxString( "3u3" ), wxString( "c=\"3.3u\"" ) },
+        { wxString( "C12" ), wxString( "3p3" ), wxString( "c=\"3.3p\"" ) },
+        { wxString( "C13" ), wxString( "3u32" ), wxString( "c=\"3.32u\"" ) },
 
-        { wxString( "R1" ),  wxString( "3R3" ),          wxString( "r=\"3.3\"" )       },
-        { wxString( "R2" ),  wxString( "3K3" ),          wxString( "r=\"3.3K\"" )      },
-        { wxString( "R3" ),  wxString( "3K32" ),         wxString( "r=\"3.32K\"" )     },
+        { wxString( "R1" ), wxString( "3R3" ), wxString( "r=\"3.3\"" ) },
+        { wxString( "R2" ), wxString( "3K3" ), wxString( "r=\"3.3K\"" ) },
+        { wxString( "R3" ), wxString( "3K32" ), wxString( "r=\"3.32K\"" ) },
 
-        { wxString( "R4" ),  wxString( "3,000.5" ),      wxString( "r=\"3000.5\"" )    },
-        { wxString( "R5" ),  wxString( "3.000,5" ),      wxString( "r=\"3000.5\"" )    },
-        { wxString( "R6" ),  wxString( "3000.5" ),       wxString( "r=\"3000.5\"" )    },
-        { wxString( "R7" ),  wxString( "3,000K" ),       wxString( "r=\"3000K\"" )     },
-        { wxString( "R8" ),  wxString( "3.000K" ),       wxString( "r=\"3.000K\"" )    },
-        { wxString( "R9" ),  wxString( "3.0,000,000" ),  wxString( "" )                },
+        { wxString( "R4" ), wxString( "3,000.5" ), wxString( "r=\"3000.5\"" ) },
+        { wxString( "R5" ), wxString( "3.000,5" ), wxString( "r=\"3000.5\"" ) },
+        { wxString( "R6" ), wxString( "3000.5" ), wxString( "r=\"3000.5\"" ) },
+        { wxString( "R7" ), wxString( "3,000K" ), wxString( "r=\"3000K\"" ) },
+        { wxString( "R8" ), wxString( "3.000K" ), wxString( "r=\"3.000K\"" ) },
+        { wxString( "R9" ), wxString( "3.0,000,000" ), wxString( "" ) },
 
-        { wxString( "X1" ),  wxString( "3.3K" ),         wxString( "" )                },
+        { wxString( "X1" ), wxString( "3.3K" ), wxString( "" ) },
 
         { wxString( "C14" ), wxString( "33,000,000uF" ), wxString( "c=\"33000000u\"" ) },
         { wxString( "C15" ), wxString( "33 000 000uF" ), wxString( "c=\"33000000u\"" ) },
-        { wxString( "C16" ), wxString( "33.000,000uF" ), wxString( "c=\"33000.000u\"" )},
+        { wxString( "C16" ), wxString( "33.000,000uF" ), wxString( "c=\"33000.000u\"" ) },
     };
 
     std::unique_ptr<LIB_SYMBOL> symbol = std::make_unique<LIB_SYMBOL>( "symbol", nullptr );
@@ -97,15 +95,12 @@ BOOST_AUTO_TEST_CASE( InferPassiveValues )
         fields.emplace_back( symbol->GetReferenceField() );
         fields.emplace_back( symbol->GetValueField() );
 
-        SIM_MODEL::InferSimModel( *symbol, &fields, false, 0, SIM_VALUE_GRAMMAR::NOTATION::SPICE,
-                                  &deviceType, &modelType, &modelParams, &pinMap );
+        SIM_MODEL::InferSimModel( *symbol, &fields, false, 0, SIM_VALUE_GRAMMAR::NOTATION::SPICE, &deviceType,
+                                  &modelType, &modelParams, &pinMap );
 
-        msg.Printf( "Passive model inference %s %s failed [%s != %s]",
-                    testCase.reference,
-                    testCase.value,
-                    modelParams,
+        msg.Printf( "Passive model inference %s %s failed [%s != %s]", testCase.reference, testCase.value, modelParams,
                     testCase.result );
-        BOOST_CHECK_MESSAGE( modelParams == testCase.result,  msg.ToStdString() );
+        BOOST_CHECK_MESSAGE( modelParams == testCase.result, msg.ToStdString() );
     }
 }
 

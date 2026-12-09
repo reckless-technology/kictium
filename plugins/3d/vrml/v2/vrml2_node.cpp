@@ -32,11 +32,11 @@
 #include "vrml2_node.h"
 
 
-static std::set< std::string > badNames;
+static std::set<std::string> badNames;
 
-typedef std::pair< std::string, WRL2NODES > NODEITEM;
-typedef std::map< std::string, WRL2NODES > NODEMAP;
-static NODEMAP nodenames;
+typedef std::pair<std::string, WRL2NODES> NODEITEM;
+typedef std::map<std::string, WRL2NODES>  NODEMAP;
+static NODEMAP                            nodenames;
 
 
 WRL2NODE::WRL2NODE()
@@ -76,8 +76,7 @@ WRL2NODE::WRL2NODE()
         nodenames.emplace( NODEITEM( "ColorInterpolator", WRL2NODES::WRL2_COLORINTERPOLATOR ) );
         nodenames.emplace( NODEITEM( "Cone", WRL2NODES::WRL2_CONE ) );
         nodenames.emplace( NODEITEM( "Coordinate", WRL2NODES::WRL2_COORDINATE ) );
-        nodenames.emplace( NODEITEM( "CoordinateInterpolator",
-                                    WRL2NODES::WRL2_COORDINATEINTERPOLATOR ) );
+        nodenames.emplace( NODEITEM( "CoordinateInterpolator", WRL2NODES::WRL2_COORDINATEINTERPOLATOR ) );
         nodenames.emplace( NODEITEM( "Cylinder", WRL2NODES::WRL2_CYLINDER ) );
         nodenames.emplace( NODEITEM( "CylinderSensor", WRL2NODES::WRL2_CYLINDERSENSOR ) );
         nodenames.emplace( NODEITEM( "DirectionalLight", WRL2NODES::WRL2_DIRECTIONALLIGHT ) );
@@ -96,14 +95,12 @@ WRL2NODE::WRL2NODE()
         nodenames.emplace( NODEITEM( "NavigationInfo", WRL2NODES::WRL2_NAVIGATIONINFO ) );
         nodenames.emplace( NODEITEM( "Normal", WRL2NODES::WRL2_NORMAL ) );
         nodenames.emplace( NODEITEM( "NormalInterpolator", WRL2NODES::WRL2_NORMALINTERPOLATOR ) );
-        nodenames.emplace( NODEITEM( "OrientationInterpolator",
-                                    WRL2NODES::WRL2_ORIENTATIONINTERPOLATOR ) );
+        nodenames.emplace( NODEITEM( "OrientationInterpolator", WRL2NODES::WRL2_ORIENTATIONINTERPOLATOR ) );
         nodenames.emplace( NODEITEM( "PixelTexture", WRL2NODES::WRL2_PIXELTEXTURE ) );
         nodenames.emplace( NODEITEM( "PlaneSensor", WRL2NODES::WRL2_PLANESENSOR ) );
         nodenames.emplace( NODEITEM( "PointLight", WRL2NODES::WRL2_POINTLIGHT ) );
         nodenames.emplace( NODEITEM( "PointSet", WRL2NODES::WRL2_POINTSET ) );
-        nodenames.emplace( NODEITEM( "PositionInterpolator",
-                                    WRL2NODES::WRL2_POSITIONINTERPOLATOR ) );
+        nodenames.emplace( NODEITEM( "PositionInterpolator", WRL2NODES::WRL2_POSITIONINTERPOLATOR ) );
         nodenames.emplace( NODEITEM( "ProximitySensor", WRL2NODES::WRL2_PROXIMITYSENSOR ) );
         nodenames.emplace( NODEITEM( "ScalarInterpolator", WRL2NODES::WRL2_SCALARINTERPOLATOR ) );
         nodenames.emplace( NODEITEM( "Script", WRL2NODES::WRL2_SCRIPT ) );
@@ -131,21 +128,21 @@ WRL2NODE::~WRL2NODE()
     if( m_Parent )
         m_Parent->unlinkChildNode( this );
 
-    std::list< WRL2NODE* >::iterator sBP = m_BackPointers.begin();
-    std::list< WRL2NODE* >::iterator eBP = m_BackPointers.end();
+    std::list<WRL2NODE*>::iterator sBP = m_BackPointers.begin();
+    std::list<WRL2NODE*>::iterator eBP = m_BackPointers.end();
 
     while( sBP != eBP )
     {
-        (*sBP)->unlinkRefNode( this );
+        ( *sBP )->unlinkRefNode( this );
         ++sBP;
     }
 
-    std::list< WRL2NODE* >::iterator sC = m_Refs.begin();
-    std::list< WRL2NODE* >::iterator eC = m_Refs.end();
+    std::list<WRL2NODE*>::iterator sC = m_Refs.begin();
+    std::list<WRL2NODE*>::iterator eC = m_Refs.end();
 
     while( sC != eC )
     {
-        (*sC)->delNodeRef( this );
+        ( *sC )->delNodeRef( this );
         ++sC;
     }
 
@@ -155,7 +152,7 @@ WRL2NODE::~WRL2NODE()
 
     while( sC != eC )
     {
-        (*sC)->SetParent( nullptr, false );
+        ( *sC )->SetParent( nullptr, false );
         delete *sC;
         ++sC;
     }
@@ -170,8 +167,7 @@ void WRL2NODE::addNodeRef( WRL2NODE* aNode )
     if( aNode == m_Parent )
         return;
 
-    std::list< WRL2NODE* >::iterator np =
-        std::find( m_BackPointers.begin(), m_BackPointers.end(), aNode );
+    std::list<WRL2NODE*>::iterator np = std::find( m_BackPointers.begin(), m_BackPointers.end(), aNode );
 
     if( np != m_BackPointers.end() )
         return;
@@ -182,8 +178,7 @@ void WRL2NODE::addNodeRef( WRL2NODE* aNode )
 
 void WRL2NODE::delNodeRef( WRL2NODE* aNode )
 {
-    std::list< WRL2NODE* >::iterator np =
-        std::find( m_BackPointers.begin(), m_BackPointers.end(), aNode );
+    std::list<WRL2NODE*>::iterator np = std::find( m_BackPointers.begin(), m_BackPointers.end(), aNode );
 
     if( np != m_BackPointers.end() )
     {
@@ -191,8 +186,9 @@ void WRL2NODE::delNodeRef( WRL2NODE* aNode )
         return;
     }
 
-    wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                      " * [BUG] delNodeRef() did not find its target." ),
+    wxLogTrace( traceVrmlPlugin,
+                wxT( "%s:%s:%d\n"
+                     " * [BUG] delNodeRef() did not find its target." ),
                 __FILE__, __FUNCTION__, __LINE__ );
 }
 
@@ -220,7 +216,7 @@ bool WRL2NODE::SetName( const std::string& aName )
     if( aName.empty() )
         return false;
 
-    std::set< std::string >::iterator item = badNames.find( aName );
+    std::set<std::string>::iterator item = badNames.find( aName );
 
     if( item != badNames.end() )
     {
@@ -235,19 +231,20 @@ bool WRL2NODE::SetName( const std::string& aName )
 
     if( isdigit( aName[0] ) )
     {
-        wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                          " * [INFO] invalid node name '%s' (begins with digit)" ),
+        wxLogTrace( traceVrmlPlugin,
+                    wxT( "%s:%s:%d\n"
+                         " * [INFO] invalid node name '%s' (begins with digit)" ),
                     __FILE__, __FUNCTION__, __LINE__, aName );
 
         return false;
     }
 
-    // The characters '+' and '-' are not allowed in names as per the VRML2 specification;
-    // however many parsers accept them and many bad generators use them so the rules
-    // have been relaxed here.
-    // #define BAD_CHARS1 "\"\'#+,-.\\[]{}\x00\x01\x02\x03\x04\x05\x06\x09\x0A\x0B\x0C\x0D\x0E\x0F"
-    #define BAD_CHARS1 "\"\'#,.\\[]{}\x00\x01\x02\x03\x04\x05\x06\x09\x0A\x0B\x0C\x0D\x0E\x0F"
-    #define BAD_CHARS2 "\x11\x12\x13\x14\x15\x16\x17\x18\x19\x1A\x1B\x1C\x1D\x1E\x1F"
+// The characters '+' and '-' are not allowed in names as per the VRML2 specification;
+// however many parsers accept them and many bad generators use them so the rules
+// have been relaxed here.
+// #define BAD_CHARS1 "\"\'#+,-.\\[]{}\x00\x01\x02\x03\x04\x05\x06\x09\x0A\x0B\x0C\x0D\x0E\x0F"
+#define BAD_CHARS1 "\"\'#,.\\[]{}\x00\x01\x02\x03\x04\x05\x06\x09\x0A\x0B\x0C\x0D\x0E\x0F"
+#define BAD_CHARS2 "\x11\x12\x13\x14\x15\x16\x17\x18\x19\x1A\x1B\x1C\x1D\x1E\x1F"
 
     if( std::string::npos != aName.find_first_of( BAD_CHARS1 )
         || std::string::npos != aName.find_first_of( BAD_CHARS2 ) )
@@ -275,7 +272,7 @@ const char* WRL2NODE::GetNodeTypeName( WRL2NODES aNodeType ) const
         return "*VIRTUAL_BASE*";
 
     NODEMAP::iterator it = nodenames.begin();
-    advance( it, (static_cast<int>( aNodeType ) - static_cast<int>( WRL2NODES::WRL2_BEGIN ) ) );
+    advance( it, ( static_cast<int>( aNodeType ) - static_cast<int>( WRL2NODES::WRL2_BEGIN ) ) );
 
     return it->first.c_str();
 }
@@ -298,7 +295,7 @@ std::string WRL2NODE::GetError( void )
 }
 
 
-WRL2NODE* WRL2NODE::FindNode( const std::string& aNodeName, const WRL2NODE *aCaller )
+WRL2NODE* WRL2NODE::FindNode( const std::string& aNodeName, const WRL2NODE* aCaller )
 {
     if( aNodeName.empty() )
         return nullptr;
@@ -306,8 +303,8 @@ WRL2NODE* WRL2NODE::FindNode( const std::string& aNodeName, const WRL2NODE *aCal
     if( !m_Name.compare( aNodeName ) )
         return this;
 
-    std::list< WRL2NODE* >::iterator sLA = m_Children.begin();
-    std::list< WRL2NODE* >::iterator eLA = m_Children.end();
+    std::list<WRL2NODE*>::iterator sLA = m_Children.begin();
+    std::list<WRL2NODE*>::iterator eLA = m_Children.end();
 
     WRL2NODE* psg = nullptr;
 
@@ -315,11 +312,10 @@ WRL2NODE* WRL2NODE::FindNode( const std::string& aNodeName, const WRL2NODE *aCal
     {
         if( *sLA != aCaller )
         {
-            psg = (*sLA)->FindNode( aNodeName, this );
+            psg = ( *sLA )->FindNode( aNodeName, this );
 
             if( nullptr != psg )
                 return psg;
-
         }
 
         ++sLA;
@@ -351,13 +347,13 @@ bool WRL2NODE::SetParent( WRL2NODE* aParent, bool doUnlink )
 
 bool WRL2NODE::AddChildNode( WRL2NODE* aNode )
 {
-    wxCHECK_MSG( aNode, false, wxT( "Invalid node pointer." )  );
+    wxCHECK_MSG( aNode, false, wxT( "Invalid node pointer." ) );
     wxCHECK_MSG( aNode->GetNodeType() != WRL2NODES::WRL2_BASE, false,
                  wxT( "Attempting to add a base node to another node." ) );
 
 
-    std::list< WRL2NODE* >::iterator sC = m_Children.begin();
-    std::list< WRL2NODE* >::iterator eC = m_Children.end();
+    std::list<WRL2NODE*>::iterator sC = m_Children.begin();
+    std::list<WRL2NODE*>::iterator eC = m_Children.end();
 
     while( sC != eC )
     {
@@ -378,12 +374,12 @@ bool WRL2NODE::AddChildNode( WRL2NODE* aNode )
 
 bool WRL2NODE::AddRefNode( WRL2NODE* aNode )
 {
-    wxCHECK_MSG( aNode, false, wxT( "Invalid node pointer." )  );
+    wxCHECK_MSG( aNode, false, wxT( "Invalid node pointer." ) );
     wxCHECK_MSG( aNode->GetNodeType() != WRL2NODES::WRL2_BASE, false,
                  wxT( "Attempt to add a base node reference to another base node" ) );
 
-    std::list< WRL2NODE* >::iterator sR = m_Refs.begin();
-    std::list< WRL2NODE* >::iterator eR = m_Refs.end();
+    std::list<WRL2NODE*>::iterator sR = m_Refs.begin();
+    std::list<WRL2NODE*>::iterator eR = m_Refs.end();
 
     while( sR != eR )
     {
@@ -402,8 +398,8 @@ bool WRL2NODE::AddRefNode( WRL2NODE* aNode )
 
 void WRL2NODE::unlinkChildNode( const WRL2NODE* aNode )
 {
-    std::list< WRL2NODE* >::iterator sL = m_Children.begin();
-    std::list< WRL2NODE* >::iterator eL = m_Children.end();
+    std::list<WRL2NODE*>::iterator sL = m_Children.begin();
+    std::list<WRL2NODE*>::iterator eL = m_Children.end();
 
     while( sL != eL )
     {
@@ -420,8 +416,8 @@ void WRL2NODE::unlinkChildNode( const WRL2NODE* aNode )
 
 void WRL2NODE::unlinkRefNode( const WRL2NODE* aNode )
 {
-    std::list< WRL2NODE* >::iterator sL = m_Refs.begin();
-    std::list< WRL2NODE* >::iterator eL = m_Refs.end();
+    std::list<WRL2NODE*>::iterator sL = m_Refs.begin();
+    std::list<WRL2NODE*>::iterator eL = m_Refs.end();
 
     while( sL != eL )
     {

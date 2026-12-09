@@ -31,15 +31,10 @@ static int arcEditModeToComboIndex( ARC_EDIT_MODE aMode )
 {
     switch( aMode )
     {
-    case ARC_EDIT_MODE::KEEP_CENTER_ADJUST_ANGLE_RADIUS:
-        return 0;
-    case ARC_EDIT_MODE::KEEP_ENDPOINTS_OR_START_DIRECTION:
-        return 1;
-    case ARC_EDIT_MODE::KEEP_CENTER_ENDS_ADJUST_ANGLE:
-        return 2;
-    default:
-        wxFAIL_MSG( "Invalid ARC_EDIT_MODE" );
-        return 0;
+    case ARC_EDIT_MODE::KEEP_CENTER_ADJUST_ANGLE_RADIUS: return 0;
+    case ARC_EDIT_MODE::KEEP_ENDPOINTS_OR_START_DIRECTION: return 1;
+    case ARC_EDIT_MODE::KEEP_CENTER_ENDS_ADJUST_ANGLE: return 2;
+    default: wxFAIL_MSG( "Invalid ARC_EDIT_MODE" ); return 0;
     }
 };
 
@@ -48,12 +43,9 @@ static ARC_EDIT_MODE arcEditModeToEnum( int aIndex )
 {
     switch( aIndex )
     {
-    case 0:
-        return ARC_EDIT_MODE::KEEP_CENTER_ADJUST_ANGLE_RADIUS;
-    case 1:
-        return ARC_EDIT_MODE::KEEP_ENDPOINTS_OR_START_DIRECTION;
-    case 2:
-        return ARC_EDIT_MODE::KEEP_CENTER_ENDS_ADJUST_ANGLE;
+    case 0: return ARC_EDIT_MODE::KEEP_CENTER_ADJUST_ANGLE_RADIUS;
+    case 1: return ARC_EDIT_MODE::KEEP_ENDPOINTS_OR_START_DIRECTION;
+    case 2: return ARC_EDIT_MODE::KEEP_CENTER_ENDS_ADJUST_ANGLE;
     default:
         wxFAIL_MSG( wxString::Format( "Invalid index for ARC_EDIT_MODE: %d", aIndex ) );
         return ARC_EDIT_MODE::KEEP_CENTER_ADJUST_ANGLE_RADIUS;
@@ -61,8 +53,7 @@ static ARC_EDIT_MODE arcEditModeToEnum( int aIndex )
 };
 
 
-PANEL_EESCHEMA_EDITING_OPTIONS::PANEL_EESCHEMA_EDITING_OPTIONS( wxWindow* aWindow,
-                                                                UNITS_PROVIDER* aUnitsProvider,
+PANEL_EESCHEMA_EDITING_OPTIONS::PANEL_EESCHEMA_EDITING_OPTIONS( wxWindow* aWindow, UNITS_PROVIDER* aUnitsProvider,
                                                                 wxWindow* aEventSource ) :
         PANEL_EESCHEMA_EDITING_OPTIONS_BASE( aWindow ),
         m_hPitch( aUnitsProvider, aEventSource, m_hPitchLabel, m_hPitchCtrl, m_hPitchUnits ),
@@ -158,8 +149,8 @@ bool PANEL_EESCHEMA_EDITING_OPTIONS::TransferDataFromWindow()
         cfg->m_AutoplaceFields.allow_rejustify = m_checkAutoplaceJustify->GetValue();
         cfg->m_AutoplaceFields.align_to_grid = m_checkAutoplaceAlign->GetValue();
 
-    cfg->m_Input.drag_is_move = !m_mouseDragIsDrag->GetValue();
-    cfg->m_Selection.select_pin_selects_symbol = m_cbPinSelectionOpt->GetValue();
+        cfg->m_Input.drag_is_move = !m_mouseDragIsDrag->GetValue();
+        cfg->m_Selection.select_pin_selects_symbol = m_cbPinSelectionOpt->GetValue();
 
         cfg->m_Drawing.auto_start_wires = m_cbAutoStartWires->GetValue();
         cfg->m_Input.esc_clears_net_highlight = m_escClearsNetHighlight->GetValue();
@@ -179,7 +170,7 @@ bool PANEL_EESCHEMA_EDITING_OPTIONS::TransferDataFromWindow()
 void PANEL_EESCHEMA_EDITING_OPTIONS::ResetPanel()
 {
     EESCHEMA_SETTINGS cfg;
-    cfg.Load();             // Loading without a file will init to defaults
+    cfg.Load(); // Loading without a file will init to defaults
 
     loadEEschemaSettings( &cfg );
 }

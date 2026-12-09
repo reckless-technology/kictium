@@ -25,19 +25,18 @@
 class WX_SPLITTER_WINDOW : public wxSplitterWindow
 {
 public:
-    WX_SPLITTER_WINDOW( wxWindow *parent, wxWindowID id = wxID_ANY,
-                        const wxPoint& pos = wxDefaultPosition, const wxSize& size = wxDefaultSize,
-                        long style = wxSP_3D, const wxString& name = wxT( "splitter" ) ) :
-        wxSplitterWindow( parent, id, pos, size, style, name ),
-        m_minFirstPane( -1 ),
-        m_minSecondPane( -1 )
+    WX_SPLITTER_WINDOW( wxWindow* parent, wxWindowID id = wxID_ANY, const wxPoint& pos = wxDefaultPosition,
+                        const wxSize& size = wxDefaultSize, long style = wxSP_3D,
+                        const wxString& name = wxT( "splitter" ) ) :
+            wxSplitterWindow( parent, id, pos, size, style, name ),
+            m_minFirstPane( -1 ),
+            m_minSecondPane( -1 )
     {
         this->Connect( wxEVT_SIZE, wxSizeEventHandler( WX_SPLITTER_WINDOW::OnSize ) );
     }
 
 
-    ~WX_SPLITTER_WINDOW() override
-    { }
+    ~WX_SPLITTER_WINDOW() override {}
 
     bool OnSashPositionChange( int newSashPosition ) override;
 

@@ -23,10 +23,10 @@
 #include <settings/bom_settings.h>
 
 // Columns for the View Fields grid
-#define DISPLAY_NAME_COLUMN   0     // The field name in the data model (translated)
-#define LABEL_COLUMN          1     // The field name's label for exporting (CSV, etc.)
-#define SHOW_FIELD_COLUMN     2
-#define GROUP_BY_COLUMN       3
+#define DISPLAY_NAME_COLUMN 0 // The field name in the data model (translated)
+#define LABEL_COLUMN 1        // The field name's label for exporting (CSV, etc.)
+#define SHOW_FIELD_COLUMN 2
+#define GROUP_BY_COLUMN 3
 #define VIEW_FIELDS_COL_COUNT 4
 
 
@@ -36,7 +36,8 @@ class VIEW_CONTROLS_GRID_DATA_MODEL : public WX_GRID_TABLE_BASE
 public:
     VIEW_CONTROLS_GRID_DATA_MODEL( bool aForBOM ) :
             m_forBOM( aForBOM )
-    {}
+    {
+    }
 
     ~VIEW_CONTROLS_GRID_DATA_MODEL() override = default;
 
@@ -55,12 +56,12 @@ public:
         switch( aCol )
         {
         case DISPLAY_NAME_COLUMN:
-        case LABEL_COLUMN:        return aTypeName == wxGRID_VALUE_STRING;
+        case LABEL_COLUMN: return aTypeName == wxGRID_VALUE_STRING;
 
         case SHOW_FIELD_COLUMN:
-        case GROUP_BY_COLUMN:     return aTypeName == wxGRID_VALUE_BOOL;
+        case GROUP_BY_COLUMN: return aTypeName == wxGRID_VALUE_BOOL;
 
-        default:                  wxFAIL; return false;
+        default: wxFAIL; return false;
         }
     }
 

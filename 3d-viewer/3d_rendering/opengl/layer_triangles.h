@@ -31,14 +31,12 @@
 #include <mutex>
 
 
-
 /**
  * Container to manage a vector of triangles.
  */
 class TRIANGLE_LIST
 {
 public:
-
     /**
      * @param aNrReservedTriangles is number of triangles expected to be used.
      * @param aReserveNormals if you use normals, set it to bool to  reserve space.
@@ -56,15 +54,14 @@ public:
 
     void AddNormal( const SFVEC3F& aN1, const SFVEC3F& aN2, const SFVEC3F& aN3 );
 
-    void AddNormal( const SFVEC3F& aN1, const SFVEC3F& aN2, const SFVEC3F& aN3,
-                    const SFVEC3F& aN4 );
+    void AddNormal( const SFVEC3F& aN1, const SFVEC3F& aN2, const SFVEC3F& aN3, const SFVEC3F& aN4 );
 
     /**
      * Get the array of vertices.
      *
      * @return a pointer to the start of array vertex.
      */
-    const float* GetVertexPointer() const { return (const float *)&m_vertexs[0].x; }
+    const float* GetVertexPointer() const { return (const float*) &m_vertexs[0].x; }
 
     /**
      * Get the array of normals.
@@ -78,8 +75,8 @@ public:
     unsigned int GetNormalsSize() const { return (unsigned int) m_normals.size(); }
 
 private:
-    std::vector<SFVEC3F> m_vertexs;  ///< vertex array
-    std::vector<SFVEC3F> m_normals;  ///< normals array
+    std::vector<SFVEC3F> m_vertexs; ///< vertex array
+    std::vector<SFVEC3F> m_normals; ///< normals array
 };
 
 
@@ -106,17 +103,14 @@ public:
     bool IsLayersSizeValid();
 
 
-    void AddToMiddleContours( const SHAPE_LINE_CHAIN& outlinePath, float zBot, float zTop,
-                              double aBiuTo3Du, bool aInvertFaceDirection,
-                              const BVH_CONTAINER_2D* aThroughHoles = nullptr );
+    void AddToMiddleContours( const SHAPE_LINE_CHAIN& outlinePath, float zBot, float zTop, double aBiuTo3Du,
+                              bool aInvertFaceDirection, const BVH_CONTAINER_2D* aThroughHoles = nullptr );
 
-    void AddToMiddleContours( const SHAPE_POLY_SET& aPolySet, float zBot, float zTop,
-                              double aBiuTo3Du, bool aInvertFaceDirection,
-                              const BVH_CONTAINER_2D* aThroughHoles = nullptr );
+    void AddToMiddleContours( const SHAPE_POLY_SET& aPolySet, float zBot, float zTop, double aBiuTo3Du,
+                              bool aInvertFaceDirection, const BVH_CONTAINER_2D* aThroughHoles = nullptr );
 
-    void AddToMiddleContours( const std::vector< SFVEC2F >& aContourPoints, float zBot,
-                              float zTop, bool aInvertFaceDirection,
-                              const BVH_CONTAINER_2D* aThroughHoles = nullptr );
+    void AddToMiddleContours( const std::vector<SFVEC2F>& aContourPoints, float zBot, float zTop,
+                              bool aInvertFaceDirection, const BVH_CONTAINER_2D* aThroughHoles = nullptr );
 
     std::mutex m_middle_layer_lock;
 
@@ -145,8 +139,8 @@ public:
      * @param aZBot
      * @param aZTop
      */
-    OPENGL_RENDER_LIST( const TRIANGLE_DISPLAY_LIST& aLayerTriangles,
-                        GLuint aTextureIndexForSegEnds, float aZBot, float aZTop );
+    OPENGL_RENDER_LIST( const TRIANGLE_DISPLAY_LIST& aLayerTriangles, GLuint aTextureIndexForSegEnds, float aZBot,
+                        float aZTop );
 
     /**
      * Destroy this class while free the display lists from GPU memory.
@@ -205,11 +199,10 @@ public:
     float GetZTop() const { return m_zTop; }
 
 private:
-    GLuint generate_top_or_bot_seg_ends( const TRIANGLE_LIST* aTriangleContainer,
-                                         bool aIsNormalUp, GLuint aTextureId ) const;
+    GLuint generate_top_or_bot_seg_ends( const TRIANGLE_LIST* aTriangleContainer, bool aIsNormalUp,
+                                         GLuint aTextureId ) const;
 
-    GLuint generate_top_or_bot_triangles( const TRIANGLE_LIST* aTriangleContainer,
-                                          bool aIsNormalUp ) const;
+    GLuint generate_top_or_bot_triangles( const TRIANGLE_LIST* aTriangleContainer, bool aIsNormalUp ) const;
 
     GLuint generate_middle_triangles( const TRIANGLE_LIST* aTriangleContainer ) const;
 
@@ -219,19 +212,19 @@ private:
     void setBlendfunction() const;
 
 private:
-    float   m_zBot;
-    float   m_zTop;
-    GLuint  m_layer_top_segment_ends;
-    GLuint  m_layer_top_triangles;
-    GLuint  m_layer_middle_contours_quads;
-    GLuint  m_layer_bot_triangles;
-    GLuint  m_layer_bot_segment_ends;
+    float  m_zBot;
+    float  m_zTop;
+    GLuint m_layer_top_segment_ends;
+    GLuint m_layer_top_triangles;
+    GLuint m_layer_middle_contours_quads;
+    GLuint m_layer_bot_triangles;
+    GLuint m_layer_bot_segment_ends;
 
-    bool    m_haveTransformation;
-    float   m_zPositionTransformation;
-    float   m_zScaleTransformation;
+    bool  m_haveTransformation;
+    float m_zPositionTransformation;
+    float m_zScaleTransformation;
 
-    bool    m_draw_it_transparent;
+    bool m_draw_it_transparent;
 };
 
 
@@ -264,8 +257,8 @@ public:
 
         if( !m_openglRenderList )
         {
-            m_openglRenderList = std::make_shared<OPENGL_RENDER_LIST>( *m_layerTriangles, m_textureIndexForSegEnds,
-                                                                       m_zBot, m_zTop );
+            m_openglRenderList =
+                    std::make_shared<OPENGL_RENDER_LIST>( *m_layerTriangles, m_textureIndexForSegEnds, m_zBot, m_zTop );
 
             m_openglRenderList->SetItIsTransparent( m_defaultTransparent );
         }

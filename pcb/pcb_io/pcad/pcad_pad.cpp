@@ -31,16 +31,17 @@
 
 #include <wx/string.h>
 
-namespace PCAD2KICAD {
+namespace PCAD2KICAD
+{
 
 
 PCAD_PAD::PCAD_PAD( PCAD_CALLBACKS* aCallbacks, BOARD* aBoard ) :
         PCAD_PCB_COMPONENT( aCallbacks, aBoard )
 {
     m_ObjType = wxT( 'P' );
-    m_Number        = 0;
-    m_Hole          = 0;
-    m_IsHolePlated  = true;
+    m_Number = 0;
+    m_Hole = 0;
+    m_IsHolePlated = true;
     m_defaultPinDes = wxEmptyString;
 }
 
@@ -54,8 +55,7 @@ PCAD_PAD::~PCAD_PAD()
 }
 
 
-void PCAD_PAD::Parse( XNODE* aNode, const wxString& aDefaultUnits,
-                      const wxString& aActualConversion )
+void PCAD_PAD::Parse( XNODE* aNode, const wxString& aDefaultUnits, const wxString& aActualConversion )
 {
     XNODE*          lNode;
     XNODE*          cNode;
@@ -85,8 +85,7 @@ void PCAD_PAD::Parse( XNODE* aNode, const wxString& aDefaultUnits,
 
     if( lNode )
     {
-        SetPosition( lNode->GetNodeContent(), aDefaultUnits, &m_PositionX, &m_PositionY,
-                     aActualConversion );
+        SetPosition( lNode->GetNodeContent(), aDefaultUnits, &m_PositionX, &m_PositionY, aActualConversion );
     }
 
     lNode = FindNode( aNode, wxT( "rotation" ) );
@@ -124,24 +123,24 @@ void PCAD_PAD::Parse( XNODE* aNode, const wxString& aDefaultUnits,
     while( lNode && lNode->GetName() != wxT( "www.lura.sk" ) )
         lNode = lNode->GetParent();
 
-    lNode   = FindNode( lNode, wxT( "library" ) );
+    lNode = FindNode( lNode, wxT( "library" ) );
 
-    if ( !lNode )
+    if( !lNode )
         THROW_IO_ERROR( wxT( "Unable to find library section" ) );
 
-    lNode   = FindNode( lNode, wxT( "padStyleDef" ) );
+    lNode = FindNode( lNode, wxT( "padStyleDef" ) );
 
     while( lNode )
     {
         lNode->GetAttribute( wxT( "Name" ), &propValue );
 
-        if( propValue.IsSameAs( m_Name.text, false) )
+        if( propValue.IsSameAs( m_Name.text, false ) )
             break;
 
         lNode = lNode->GetNext();
     }
 
-    if ( !lNode )
+    if( !lNode )
         THROW_IO_ERRORF( wxT( "Unable to find padStyleDef %s" ), m_Name.text );
 
     cNode = FindNode( lNode, wxT( "holeDiam" ) );
@@ -152,7 +151,7 @@ void PCAD_PAD::Parse( XNODE* aNode, const wxString& aDefaultUnits,
     if( FindNodeGetContent( lNode, wxT( "isHolePlated" ) ).IsSameAs( wxT( "False" ), false ) )
         m_IsHolePlated = false;
 
-    cNode   = FindNode( lNode, wxT( "padShape" ) );
+    cNode = FindNode( lNode, wxT( "padShape" ) );
 
     while( cNode )
     {
@@ -182,27 +181,26 @@ void PCAD_PAD::Flip()
     if( m_ObjType == wxT( 'P' ) )
         m_Rotation = -m_Rotation;
 
-    for( i = 0; i < (int)m_Shapes.GetCount(); i++ )
+    for( i = 0; i < (int) m_Shapes.GetCount(); i++ )
         m_Shapes[i]->m_KiCadLayer = m_board->FlipLayer( m_Shapes[i]->m_KiCadLayer );
 }
 
 
-void PCAD_PAD::AddToFootprint( FOOTPRINT* aFootprint, const EDA_ANGLE& aRotation,
-                               bool aEncapsulatedPad )
+void PCAD_PAD::AddToFootprint( FOOTPRINT* aFootprint, const EDA_ANGLE& aRotation, bool aEncapsulatedPad )
 {
-    PCAD_PAD_SHAPE*  padShape;
-    wxString         padShapeName = wxT( "Ellipse" );
-    PAD_ATTRIB       padType;
-    int              i;
-    int              width = 0;
-    int              height = 0;
+    PCAD_PAD_SHAPE* padShape;
+    wxString        padShapeName = wxT( "Ellipse" );
+    PAD_ATTRIB      padType;
+    int             i;
+    int             width = 0;
+    int             height = 0;
 
     PAD* pad = new PAD( aFootprint );
 
     if( !m_IsHolePlated && m_Hole )
     {
         // mechanical hole
-        pad->SetPadstackMode( PADSTACK::MODE::NORMAL );     // PCAD doesn't have complex padstacks
+        pad->SetPadstackMode( PADSTACK::MODE::NORMAL ); // PCAD doesn't have complex padstacks
         pad->SetShape( PADSTACK::ALL_LAYERS, PAD_SHAPE::CIRCLE );
         pad->SetAttribute( PAD_ATTRIB::NPTH );
 
@@ -232,8 +230,7 @@ void PCAD_PAD::AddToFootprint( FOOTPRINT* aFootprint, const EDA_ANGLE& aRotation
 
             if( padShape->m_Width > 0 && padShape->m_Height > 0 )
             {
-                if( padShape->m_KiCadLayer == F_Cu ||
-                    padShape->m_KiCadLayer == B_Cu )
+                if( padShape->m_KiCadLayer == F_Cu || padShape->m_KiCadLayer == B_Cu )
                 {
                     padShapeName = padShape->m_Shape;
                     width = padShape->m_Width;
@@ -261,10 +258,9 @@ void PCAD_PAD::AddToFootprint( FOOTPRINT* aFootprint, const EDA_ANGLE& aRotation
             pad->SetLayerSet( LSET::AllCuMask() | LSET( { B_Mask, F_Mask } ) );
 
         pad->SetNumber( m_Name.text );
-        pad->SetPadstackMode( PADSTACK::MODE::NORMAL );     // PCAD doesn't have complex padstacks
+        pad->SetPadstackMode( PADSTACK::MODE::NORMAL ); // PCAD doesn't have complex padstacks
 
-        if( padShapeName.IsSameAs( wxT( "Oval" ), false )
-            || padShapeName.IsSameAs( wxT( "Ellipse" ), false )
+        if( padShapeName.IsSameAs( wxT( "Oval" ), false ) || padShapeName.IsSameAs( wxT( "Ellipse" ), false )
             || padShapeName.IsSameAs( wxT( "MtHole" ), false ) )
         {
             if( width != height )
@@ -276,7 +272,7 @@ void PCAD_PAD::AddToFootprint( FOOTPRINT* aFootprint, const EDA_ANGLE& aRotation
         {
             pad->SetShape( PADSTACK::ALL_LAYERS, PAD_SHAPE::RECTANGLE );
         }
-        else if(  padShapeName.IsSameAs( wxT( "RndRect" ), false ) )
+        else if( padShapeName.IsSameAs( wxT( "RndRect" ), false ) )
         {
             pad->SetShape( PADSTACK::ALL_LAYERS, PAD_SHAPE::ROUNDRECT );
         }
@@ -298,7 +294,7 @@ void PCAD_PAD::AddToFootprint( FOOTPRINT* aFootprint, const EDA_ANGLE& aRotation
         // Set the proper net code
         NETINFO_ITEM* netinfo = m_board->FindNet( m_Net );
 
-        if( netinfo == nullptr )   // I believe this should not happen, but just in case
+        if( netinfo == nullptr ) // I believe this should not happen, but just in case
         {
             // It is a new net
             netinfo = new NETINFO_ITEM( m_board, m_Net );
@@ -321,7 +317,7 @@ void PCAD_PAD::AddToFootprint( FOOTPRINT* aFootprint, const EDA_ANGLE& aRotation
 
 void PCAD_PAD::AddToBoard( FOOTPRINT* aFootprint )
 {
-    PCAD_PAD_SHAPE*  padShape;
+    PCAD_PAD_SHAPE* padShape;
     int             i;
     int             width = 0;
     int             height = 0;
@@ -335,8 +331,7 @@ void PCAD_PAD::AddToBoard( FOOTPRINT* aFootprint )
 
             if( padShape->m_Width > 0 && padShape->m_Height > 0 )
             {
-                if( padShape->m_KiCadLayer == F_Cu
-                    || padShape->m_KiCadLayer == B_Cu )
+                if( padShape->m_KiCadLayer == F_Cu || padShape->m_KiCadLayer == B_Cu )
                 {
                     width = padShape->m_Width;
                     height = padShape->m_Height;
@@ -357,7 +352,7 @@ void PCAD_PAD::AddToBoard( FOOTPRINT* aFootprint )
             via->SetPosition( VECTOR2I( m_PositionX, m_PositionY ) );
             via->SetEnd( VECTOR2I( m_PositionX, m_PositionY ) );
 
-            via->SetPadstackMode( PADSTACK::MODE::NORMAL );     // PCAD doesn't have complex padstacks
+            via->SetPadstackMode( PADSTACK::MODE::NORMAL ); // PCAD doesn't have complex padstacks
             via->SetWidth( PADSTACK::ALL_LAYERS, height );
             via->SetViaType( VIATYPE::THROUGH );
             via->SetLayerPair( F_Cu, B_Cu );

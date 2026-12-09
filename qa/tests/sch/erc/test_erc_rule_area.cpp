@@ -38,9 +38,7 @@
 
 struct ERC_RULE_AREA_TEST_FIXTURE
 {
-    ERC_RULE_AREA_TEST_FIXTURE()
-    {
-    }
+    ERC_RULE_AREA_TEST_FIXTURE() {}
 
     SETTINGS_MANAGER           m_settingsManager;
     std::unique_ptr<SCHEMATIC> m_schematic;

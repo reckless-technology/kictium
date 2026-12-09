@@ -37,10 +37,8 @@ public:
 
     bool Plot( const wxString& aOutputPath, const LSEQ& aLayersToPlot, const LSEQ& aCommonLayers,
                bool aUseGerberFileExtensions, bool aPlotAllLayersToSingleFile, bool aForceAllLayersToSinglePage,
-               std::optional<wxString> aLayerName = std::nullopt,
-               std::optional<wxString> aSheetName = std::nullopt,
-               std::optional<wxString> aSheetPath = std::nullopt,
-               std::vector<wxString>* aOutputFiles = nullptr );
+               std::optional<wxString> aLayerName = std::nullopt, std::optional<wxString> aSheetName = std::nullopt,
+               std::optional<wxString> aSheetPath = std::nullopt, std::vector<wxString>* aOutputFiles = nullptr );
 
     /**
      * All copper layers that are disabled are actually selected
@@ -80,8 +78,7 @@ public:
     /**
      * Translate a JOB to PCB_PLOT_PARAMS
      */
-    static void PlotJobToPlotOpts( PCB_PLOT_PARAMS& aOpts, JOB_EXPORT_PCB_PLOT* aJob,
-                                   REPORTER& aReporter );
+    static void PlotJobToPlotOpts( PCB_PLOT_PARAMS& aOpts, JOB_EXPORT_PCB_PLOT* aJob, REPORTER& aReporter );
 
 protected:
     BOARD*          m_board;
@@ -93,7 +90,6 @@ private:
      * Generates a final LSEQ for plotting by removing duplicates
      */
     LSEQ getPlotSequence( PCB_LAYER_ID aLayerToPlot, LSEQ aPlotWithAllLayersSeq );
-
 };
 
 

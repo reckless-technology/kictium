@@ -88,8 +88,7 @@ static void formatMaterial( SMATERIAL& mat, SGAPPEARANCE const* app )
 }
 
 
-bool S3D::WriteVRML( const char* filename, bool overwrite, SGNODE* aTopNode,
-                     bool reuse, bool renameNodes )
+bool S3D::WriteVRML( const char* filename, bool overwrite, SGNODE* aTopNode, bool reuse, bool renameNodes )
 {
     std::lock_guard<std::recursive_mutex> guard( modelImportMutex );
 
@@ -114,8 +113,8 @@ bool S3D::WriteVRML( const char* filename, bool overwrite, SGNODE* aTopNode,
 
     if( op.fail() )
     {
-        wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d  * [INFO] failed to open file '%s'" ),
-                    __FILE__, __FUNCTION__, __LINE__, filename );
+        wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d  * [INFO] failed to open file '%s'" ), __FILE__, __FUNCTION__, __LINE__,
+                    filename );
 
         return false;
     }
@@ -139,8 +138,8 @@ bool S3D::WriteVRML( const char* filename, bool overwrite, SGNODE* aTopNode,
 
     CLOSE_STREAM( op );
 
-    wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d  * [INFO] problems encountered writing file '%s'" ),
-                __FILE__, __FUNCTION__, __LINE__, filename );
+    wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d  * [INFO] problems encountered writing file '%s'" ), __FILE__, __FUNCTION__,
+                __LINE__, filename );
 
     return false;
 }
@@ -174,8 +173,7 @@ void S3D::DestroyNode( SGNODE* aNode ) noexcept
 }
 
 
-bool S3D::WriteCache( const char* aFileName, bool overwrite, SGNODE* aNode,
-                      const char* aPluginInfo )
+bool S3D::WriteCache( const char* aFileName, bool overwrite, SGNODE* aNode, const char* aPluginInfo )
 {
     std::lock_guard<std::recursive_mutex> guard( modelImportMutex );
 
@@ -190,8 +188,8 @@ bool S3D::WriteCache( const char* aFileName, bool overwrite, SGNODE* aNode,
     {
         if( !overwrite )
         {
-            wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] file exists not overwriting '%s'" ),
-                        __FILE__, __FUNCTION__, __LINE__, aFileName );
+            wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] file exists not overwriting '%s'" ), __FILE__, __FUNCTION__,
+                        __LINE__, aFileName );
 
             return false;
         }
@@ -199,8 +197,8 @@ bool S3D::WriteCache( const char* aFileName, bool overwrite, SGNODE* aNode,
         // make sure we make no attempt to write a directory
         if( !wxFileName::FileExists( aFileName ) )
         {
-            wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] specified path is a directory '%s'" ),
-                        __FILE__, __FUNCTION__, __LINE__, aFileName );
+            wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] specified path is a directory '%s'" ), __FILE__,
+                        __FUNCTION__, __LINE__, aFileName );
 
             return false;
         }
@@ -210,8 +208,8 @@ bool S3D::WriteCache( const char* aFileName, bool overwrite, SGNODE* aNode,
 
     if( output.fail() )
     {
-        wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] failed to open file '%s'" ),
-                    __FILE__, __FUNCTION__, __LINE__, aFileName );
+        wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] failed to open file '%s'" ), __FILE__, __FUNCTION__, __LINE__,
+                    aFileName );
 
         return false;
     }
@@ -228,9 +226,8 @@ bool S3D::WriteCache( const char* aFileName, bool overwrite, SGNODE* aNode,
 
     if( !rval )
     {
-        wxLogTrace( MASK_3D_SG,
-                    wxT( "%s:%s:%d * [INFO] problems encountered writing cache file '%s'" ),
-                    __FILE__, __FUNCTION__, __LINE__, aFileName );
+        wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] problems encountered writing cache file '%s'" ), __FILE__,
+                    __FUNCTION__, __LINE__, aFileName );
 
         // delete the defective file
         wxRemoveFile( ofile );
@@ -240,8 +237,7 @@ bool S3D::WriteCache( const char* aFileName, bool overwrite, SGNODE* aNode,
 }
 
 
-SGNODE* S3D::ReadCache( const char* aFileName, void* aPluginMgr,
-                        bool (*aTagCheck)( const char*, void* ) )
+SGNODE* S3D::ReadCache( const char* aFileName, void* aPluginMgr, bool ( *aTagCheck )( const char*, void* ) )
 {
     std::lock_guard<std::recursive_mutex> guard( modelImportMutex );
 
@@ -252,8 +248,8 @@ SGNODE* S3D::ReadCache( const char* aFileName, void* aPluginMgr,
 
     if( !wxFileName::FileExists( aFileName ) )
     {
-        wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] no such file '%s'" ),
-                    __FILE__, __FUNCTION__, __LINE__, aFileName );
+        wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] no such file '%s'" ), __FILE__, __FUNCTION__, __LINE__,
+                    aFileName );
 
         return nullptr;
     }
@@ -264,8 +260,8 @@ SGNODE* S3D::ReadCache( const char* aFileName, void* aPluginMgr,
 
     if( file.fail() )
     {
-        wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] failed to open file '%s'" ),
-                    __FILE__, __FUNCTION__, __LINE__, aFileName );
+        wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] failed to open file '%s'" ), __FILE__, __FUNCTION__, __LINE__,
+                    aFileName );
 
         return nullptr;
     }
@@ -275,15 +271,15 @@ SGNODE* S3D::ReadCache( const char* aFileName, void* aPluginMgr,
     do
     {
         std::string name;
-        char schar;
+        char        schar;
         file.get( schar );
 
         if( '(' != schar )
         {
-            wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] corrupt data; missing left parenthesis"
-                                         " at position '%d'" ),
-                        __FILE__, __FUNCTION__, __LINE__,
-                        static_cast<int>( file.tellg() ) );
+            wxLogTrace( MASK_3D_SG,
+                        wxT( "%s:%s:%d * [INFO] corrupt data; missing left parenthesis"
+                             " at position '%d'" ),
+                        __FILE__, __FUNCTION__, __LINE__, static_cast<int>( file.tellg() ) );
 
             CLOSE_STREAM( file );
             return nullptr;
@@ -310,15 +306,15 @@ SGNODE* S3D::ReadCache( const char* aFileName, void* aPluginMgr,
     do
     {
         std::string name;
-        char schar;
+        char        schar;
         file.get( schar );
 
         if( '(' != schar )
         {
-            wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] corrupt data; missing left parenthesis"
-                                         " at position '%d'" ),
-                        __FILE__, __FUNCTION__, __LINE__,
-                        static_cast<int>( file.tellg() ) );
+            wxLogTrace( MASK_3D_SG,
+                        wxT( "%s:%s:%d * [INFO] corrupt data; missing left parenthesis"
+                             " at position '%d'" ),
+                        __FILE__, __FUNCTION__, __LINE__, static_cast<int>( file.tellg() ) );
 
             CLOSE_STREAM( file );
             return nullptr;
@@ -333,8 +329,7 @@ SGNODE* S3D::ReadCache( const char* aFileName, void* aPluginMgr,
         }
 
         // check the plugin tag
-        if( nullptr != aTagCheck && nullptr != aPluginMgr
-          && !aTagCheck( name.c_str(), aPluginMgr ) )
+        if( nullptr != aTagCheck && nullptr != aPluginMgr && !aTagCheck( name.c_str(), aPluginMgr ) )
         {
             CLOSE_STREAM( file );
             return nullptr;
@@ -347,10 +342,10 @@ SGNODE* S3D::ReadCache( const char* aFileName, void* aPluginMgr,
 
     if( !rval )
     {
-        wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] problems encountered reading cache file "
-                                     "'%s'" ),
-                    __FILE__, __FUNCTION__, __LINE__,
-                    aFileName );
+        wxLogTrace( MASK_3D_SG,
+                    wxT( "%s:%s:%d * [INFO] problems encountered reading cache file "
+                         "'%s'" ),
+                    __FILE__, __FUNCTION__, __LINE__, aFileName );
 
         return nullptr;
     }
@@ -367,8 +362,8 @@ S3DMODEL* S3D::GetModel( SCENEGRAPH* aNode )
     if( aNode->GetNodeType() != S3D::SGTYPE_TRANSFORM )
         return nullptr;
 
-    S3D::MATLIST materials;
-    std::vector< SMESH > meshes;
+    S3D::MATLIST       materials;
+    std::vector<SMESH> meshes;
 
     // the materials list shall have a default color; although the VRML
     // default is an opaque black, the default used here shall be a median
@@ -393,7 +388,7 @@ S3DMODEL* S3D::GetModel( SCENEGRAPH* aNode )
         S3DMODEL* model = S3D::New3DModel();
 
         // add all the materials
-        size_t j = materials.matorder.size();
+        size_t     j = materials.matorder.size();
         SMATERIAL* lmat = new SMATERIAL[j];
 
         for( size_t i = 0; i < j; ++i )
@@ -500,7 +495,7 @@ SGVECTOR S3D::CalcTriNorm( const SGPOINT& p1, const SGPOINT& p2, const SGPOINT& 
 
     // normal
     tri = glm::cross( pts[1] - pts[0], pts[2] - pts[0] );
-    (void)glm::normalize( tri );
+    (void) glm::normalize( tri );
 
     return SGVECTOR( tri.x, tri.y, tri.z );
 }

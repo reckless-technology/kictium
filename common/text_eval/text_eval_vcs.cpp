@@ -58,7 +58,7 @@ namespace
         tl_context.path = aPath;
         tl_context.isFile = aIsFile;
     }
-}
+} // namespace
 
 
 void SetContextPath( const wxString& aPath )
@@ -120,20 +120,16 @@ namespace
     using VCS_QUERY = TEXT_EVAL::ENVIRONMENT::VCS_QUERY;
     using VCS_VALUE = TEXT_EVAL::ENVIRONMENT::VCS_VALUE;
 
-    VCS_VALUE Capture( VCS_QUERY aQuery, const std::string& aPath, const std::string& aArgument,
-                       int aOptions, const std::function<VCS_VALUE()>& aRead )
+    VCS_VALUE Capture( VCS_QUERY aQuery, const std::string& aPath, const std::string& aArgument, int aOptions,
+                       const std::function<VCS_VALUE()>& aRead )
     {
         if( TEXT_EVAL::ENVIRONMENT* environment = TEXT_EVAL::ENVIRONMENT::Current() )
         {
             wxFileName path = wxFileName::DirName( ResolveEffectivePath( aPath ) );
             path.MakeAbsolute();
             const bool contextFile = GetContextIsFile() && ( aPath.empty() || aPath == "." );
-            return environment->VcsValue( { aQuery,
-                                            path.GetPath( (int) wxPATH_GET_VOLUME ),
-                                            aArgument,
-                                            aOptions,
-                                            contextFile },
-                                          aRead );
+            return environment->VcsValue(
+                    { aQuery, path.GetPath( (int) wxPATH_GET_VOLUME ), aArgument, aOptions, contextFile }, aRead );
         }
 
         return aRead();
@@ -471,7 +467,8 @@ namespace
                         [&]() -> VCS_VALUE
                         {
                             return { ReadCommitSignatureField( aPath, aUseCommitter, aGetEmail ) };
-                        } ).text;
+                        } )
+                .text;
     }
 
 } // anonymous namespace
@@ -556,7 +553,9 @@ bool IsDirty( bool aIncludeUntracked )
                     [&]() -> VCS_VALUE
                     {
                         return { {}, ReadIsDirty( aIncludeUntracked ) };
-                    } ).number != 0;
+                    } )
+                   .number
+           != 0;
 }
 
 
@@ -605,7 +604,8 @@ std::string GetBranch()
                     []() -> VCS_VALUE
                     {
                         return { ReadBranch() };
-                    } ).text;
+                    } )
+            .text;
 }
 
 
@@ -644,7 +644,8 @@ int64_t GetCommitTimestamp( const std::string& aPath )
                     [&]() -> VCS_VALUE
                     {
                         return { {}, ReadCommitTimestamp( aPath ) };
-                    } ).number;
+                    } )
+            .number;
 }
 
 
@@ -657,72 +658,64 @@ std::string GetCommitDate( const std::string& aPath )
 
 TEXT_EVAL::ENVIRONMENT::VCS_VALUE ReadSource( const TEXT_EVAL::ENVIRONMENT::VCS_KEY& aKey )
 {
-    const auto read =
-            [&]() -> VCS_VALUE
-            {
-                const auto& [query, path, argument, options, contextFile] = aKey;
+    const auto read = [&]() -> VCS_VALUE
+    {
+        const auto& [query, path, argument, options, contextFile] = aKey;
 
-                if( query == VCS_QUERY::HEAD )
-                {
-                    if( !GetGitBackend() )
-                        return {};
-
-                    git_repository* raw = nullptr;
-
-                    // Discovery could select the main repository instead of this linked worktree's HEAD.
-                    if( git_repository_open( &raw, path.ToUTF8().data() ) != 0 )
-                        return {};
-
-                    KIGIT::GitRepositoryPtr repo( raw );
-                    git_oid oid{};
-
-                    if( git_reference_name_to_id( &oid, repo.get(), "HEAD" ) != 0 )
-                        return {};
-
-                    char hash[GIT_OID_HEXSZ + 1];
-                    git_oid_tostr( hash, sizeof( hash ), &oid );
-                    return { hash };
-                }
-
-                const bool fileQuery = ( query == VCS_QUERY::HASH
-                                         || query == VCS_QUERY::SIGNATURE
-                                         || query == VCS_QUERY::TIMESTAMP )
-                                       && !argument.empty()
-                                       && argument != ".";
-                const CONTEXT_PATH_SCOPE context( fileQuery || contextFile ? wxFileName( path ).GetPath() : path );
-                const std::string file = fileQuery ? path.ToStdString( wxConvUTF8 ) : std::string();
-
-                switch( query )
-                {
-                case VCS_QUERY::HASH:
-                    return { ReadCommitHash( file ) };
-
-                case VCS_QUERY::DESCRIPTION:
-                {
-                    const DESCRIBE_INFO description = ReadDescribeInfo( argument, options != 0 );
-                    return { description.tag, description.distance };
-                }
-
-                case VCS_QUERY::SIGNATURE:
-                    return { ReadCommitSignatureField( file, ( options & 2 ) != 0, ( options & 1 ) != 0 ) };
-
-                case VCS_QUERY::BRANCH:
-                    return { ReadBranch() };
-
-                case VCS_QUERY::DIRTY:
-                    return { {}, ReadIsDirty( options != 0 ) };
-
-                case VCS_QUERY::TIMESTAMP:
-                    return { {}, ReadCommitTimestamp( file ) };
-
-                case VCS_QUERY::HEAD:
-                    break;
-                }
-
+        if( query == VCS_QUERY::HEAD )
+        {
+            if( !GetGitBackend() )
                 return {};
-            };
 
-    if(TEXT_EVAL::ENVIRONMENT* environment = TEXT_EVAL::ENVIRONMENT::Current() )
+            git_repository* raw = nullptr;
+
+            // Discovery could select the main repository instead of this linked worktree's HEAD.
+            if( git_repository_open( &raw, path.ToUTF8().data() ) != 0 )
+                return {};
+
+            KIGIT::GitRepositoryPtr repo( raw );
+            git_oid                 oid{};
+
+            if( git_reference_name_to_id( &oid, repo.get(), "HEAD" ) != 0 )
+                return {};
+
+            char hash[GIT_OID_HEXSZ + 1];
+            git_oid_tostr( hash, sizeof( hash ), &oid );
+            return { hash };
+        }
+
+        const bool fileQuery =
+                ( query == VCS_QUERY::HASH || query == VCS_QUERY::SIGNATURE || query == VCS_QUERY::TIMESTAMP )
+                && !argument.empty() && argument != ".";
+        const CONTEXT_PATH_SCOPE context( fileQuery || contextFile ? wxFileName( path ).GetPath() : path );
+        const std::string        file = fileQuery ? path.ToStdString( wxConvUTF8 ) : std::string();
+
+        switch( query )
+        {
+        case VCS_QUERY::HASH: return { ReadCommitHash( file ) };
+
+        case VCS_QUERY::DESCRIPTION:
+        {
+            const DESCRIBE_INFO description = ReadDescribeInfo( argument, options != 0 );
+            return { description.tag, description.distance };
+        }
+
+        case VCS_QUERY::SIGNATURE:
+            return { ReadCommitSignatureField( file, ( options & 2 ) != 0, ( options & 1 ) != 0 ) };
+
+        case VCS_QUERY::BRANCH: return { ReadBranch() };
+
+        case VCS_QUERY::DIRTY: return { {}, ReadIsDirty( options != 0 ) };
+
+        case VCS_QUERY::TIMESTAMP: return { {}, ReadCommitTimestamp( file ) };
+
+        case VCS_QUERY::HEAD: break;
+        }
+
+        return {};
+    };
+
+    if( TEXT_EVAL::ENVIRONMENT* environment = TEXT_EVAL::ENVIRONMENT::Current() )
         return environment->VcsValue( aKey, read );
 
     return read();

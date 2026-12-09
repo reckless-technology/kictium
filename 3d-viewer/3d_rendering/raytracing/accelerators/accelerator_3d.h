@@ -32,16 +32,14 @@
 class ACCELERATOR_3D
 {
 public:
-    ACCELERATOR_3D( );
+    ACCELERATOR_3D();
     virtual ~ACCELERATOR_3D();
 
     virtual bool Intersect( const RAY& aRay, HITINFO& aHitInfo ) const = 0;
 
-    virtual bool Intersect( const RAY& aRay, HITINFO& aHitInfo,
-                            unsigned int aAccNodeInfo ) const = 0;
+    virtual bool Intersect( const RAY& aRay, HITINFO& aHitInfo, unsigned int aAccNodeInfo ) const = 0;
 
-    virtual bool Intersect( const RAYPACKET& aRayPacket,
-                            HITINFO_PACKET* aHitInfoPacket ) const = 0;
+    virtual bool Intersect( const RAYPACKET& aRayPacket, HITINFO_PACKET* aHitInfoPacket ) const = 0;
 
     virtual bool IntersectP( const RAY& aRay, float aMaxDistance ) const = 0;
 

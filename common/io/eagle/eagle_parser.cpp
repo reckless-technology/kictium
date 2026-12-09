@@ -58,15 +58,15 @@ wxString interpretText( const wxString& aText )
         return token;
 
     wxString text;
-    bool sectionOpen = false;
+    bool     sectionOpen = false;
 
     for( wxString::size_type i = 0; i < aText.size(); i++ )
     {
         // Interpret escaped characters
         if( aText[i] == '\\' )
         {
-            if( i+1 < aText.size() )
-                text.Append( aText[i+1] );
+            if( i + 1 < aText.size() )
+                text.Append( aText[i + 1] );
 
             i++;
             continue;
@@ -75,8 +75,8 @@ wxString interpretText( const wxString& aText )
         // Escape ~ for KiCAD when it would otherwise be interpreted as markup
         if( aText[i] == '~' )
         {
-            if(   ( i+1 < aText.size() && aText[i+1] == '{' )   // overbar opening sequence
-               || ( aText == "~" ) )                            // legacy empty string token
+            if( ( i + 1 < aText.size() && aText[i + 1] == '{' ) // overbar opening sequence
+                || ( aText == "~" ) )                           // legacy empty string token
             {
                 text.Append( '~' );
                 text.Append( '~' );
@@ -95,7 +95,7 @@ wxString interpretText( const wxString& aText )
 
             static wxString escapeChars( wxT( " )]}'\"" ) );
 
-            if( i+1 < aText.size() && escapeChars.Find( aText[i+1] ) == wxNOT_FOUND )
+            if( i + 1 < aText.size() && escapeChars.Find( aText[i + 1] ) == wxNOT_FOUND )
             {
                 sectionOpen = true;
                 text.Append( '~' );
@@ -127,24 +127,42 @@ bool substituteVariable( wxString* aText )
     {
         wxString token = aText->Upper();
 
-        if     ( token == wxT( ">NAME" ) )             *aText = wxT( "${REFERENCE}" );
-        else if( token == wxT( ">VALUE" ) )            *aText = wxT( "${VALUE}" );
-        else if( token == wxT( ">PART" ) )             *aText = wxT( "${REFERENCE}" );
-        else if( token == wxT( ">GATE" ) )             *aText = wxT( "${UNIT}" );
-        else if( token == wxT( ">MODULE" ) )           *aText = wxT( "${FOOTPRINT_NAME}" );
-        else if( token == wxT( ">SHEETNR" ) )          *aText = wxT( "${#}" );
-        else if( token == wxT( ">SHEETS" ) )           *aText = wxT( "${##}" );
-        else if( token == wxT( ">SHEET" ) )            *aText = wxT( "${#}/${##}" );
-        else if( token == wxT( ">SHEETNR_TOTAL" ) )    *aText = wxT( "${#}" );
-        else if( token == wxT( ">SHEETS_TOTAL" ) )     *aText = wxT( "${##}" );
-        else if( token == wxT( ">SHEET_TOTAL" ) )      *aText = wxT( "${#}/${##}" );
-        else if( token == wxT( ">SHEET_HEADLINE" ) )   *aText = wxT( "${SHEETNAME}" );
-        else if( token == wxT( ">ASSEMBLY_VARIANT" ) ) *aText = wxT( "${ASSEMBLY_VARIANT}" );
-        else if( token == wxT( ">DRAWING_NAME" ) )     *aText = wxT( "${PROJECTNAME}" );
-        else if( token == wxT( ">LAST_DATE_TIME" ) )   *aText = wxT( "${CURRENT_DATE}" );
-        else if( token == wxT( ">PLOT_DATE_TIME" ) )   *aText = wxT( "${CURRENT_DATE}" );
-        else if( token == wxT( ">DATE" ) )             *aText = wxT( "${ISSUE_DATE}" );
-        else *aText = wxString::Format( wxS( "${%s}" ), aText->Mid( 1 ).Trim() );
+        if( token == wxT( ">NAME" ) )
+            *aText = wxT( "${REFERENCE}" );
+        else if( token == wxT( ">VALUE" ) )
+            *aText = wxT( "${VALUE}" );
+        else if( token == wxT( ">PART" ) )
+            *aText = wxT( "${REFERENCE}" );
+        else if( token == wxT( ">GATE" ) )
+            *aText = wxT( "${UNIT}" );
+        else if( token == wxT( ">MODULE" ) )
+            *aText = wxT( "${FOOTPRINT_NAME}" );
+        else if( token == wxT( ">SHEETNR" ) )
+            *aText = wxT( "${#}" );
+        else if( token == wxT( ">SHEETS" ) )
+            *aText = wxT( "${##}" );
+        else if( token == wxT( ">SHEET" ) )
+            *aText = wxT( "${#}/${##}" );
+        else if( token == wxT( ">SHEETNR_TOTAL" ) )
+            *aText = wxT( "${#}" );
+        else if( token == wxT( ">SHEETS_TOTAL" ) )
+            *aText = wxT( "${##}" );
+        else if( token == wxT( ">SHEET_TOTAL" ) )
+            *aText = wxT( "${#}/${##}" );
+        else if( token == wxT( ">SHEET_HEADLINE" ) )
+            *aText = wxT( "${SHEETNAME}" );
+        else if( token == wxT( ">ASSEMBLY_VARIANT" ) )
+            *aText = wxT( "${ASSEMBLY_VARIANT}" );
+        else if( token == wxT( ">DRAWING_NAME" ) )
+            *aText = wxT( "${PROJECTNAME}" );
+        else if( token == wxT( ">LAST_DATE_TIME" ) )
+            *aText = wxT( "${CURRENT_DATE}" );
+        else if( token == wxT( ">PLOT_DATE_TIME" ) )
+            *aText = wxT( "${CURRENT_DATE}" );
+        else if( token == wxT( ">DATE" ) )
+            *aText = wxT( "${ISSUE_DATE}" );
+        else
+            *aText = wxString::Format( wxS( "${%s}" ), aText->Mid( 1 ).Trim() );
 
         return true;
     }
@@ -188,23 +206,22 @@ size_t GetNodeCount( const wxXmlNode* aNode )
 
     PROF_TIMER timer;
 
-    std::function<size_t( const wxXmlNode* )> countNodes =
-            [&]( const wxXmlNode* node )
-            {
-                size_t count = 0;
+    std::function<size_t( const wxXmlNode* )> countNodes = [&]( const wxXmlNode* node )
+    {
+        size_t count = 0;
 
-                while( node )
-                {
-                    if( const wxXmlNode* child =  node->GetChildren() )
-                        count += countNodes( child );
-                    else
-                        count++;
+        while( node )
+        {
+            if( const wxXmlNode* child = node->GetChildren() )
+                count += countNodes( child );
+            else
+                count++;
 
-                    node = node->GetNext();
-                }
+            node = node->GetNext();
+        }
 
-                return count;
-            };
+        return count;
+    };
 
     cnt = countNodes( aNode );
 
@@ -222,7 +239,7 @@ ECOORD::ECOORD( const wxString& aValue, enum ECOORD::EAGLE_UNIT aUnit )
     // in the fraction.
     static std::array<int, 9> DIVIDERS = { 1, 10, 100, 1000, 10000, 100000, 1000000, 10000000, 100000000 };
 
-    int integer, pre_fraction, post_fraction;
+    int                integer, pre_fraction, post_fraction;
     long long unsigned fraction;
 
     // The following check is needed to handle correctly negative fractions where the integer
@@ -267,11 +284,11 @@ long long int ECOORD::ConvertToNm( int aValue, enum EAGLE_UNIT aUnit )
 
     switch( aUnit )
     {
-        default:
-        case EU_NM:    ret = aValue;                         break;
-        case EU_MM:    ret = (long long) aValue * 1000000;   break;
-        case EU_INCH:  ret = (long long) aValue * 25400000;  break;
-        case EU_MIL:   ret = (long long) aValue * 25400;     break;
+    default:
+    case EU_NM: ret = aValue; break;
+    case EU_MM: ret = (long long) aValue * 1000000; break;
+    case EU_INCH: ret = (long long) aValue * 25400000; break;
+    case EU_MIL: ret = (long long) aValue * 25400; break;
     }
 
     if( ( ret > 0 ) != ( aValue > 0 ) )
@@ -311,15 +328,7 @@ bool EURN::IsValid() const
     if( path.IsEmpty() )
         return false;
 
-    static std::set<wxString> validAssetTypes =
-    {
-        "component",
-        "footprint",
-        "library",
-        "package",
-        "symbol",
-        "fs.file"
-    };
+    static std::set<wxString> validAssetTypes = { "component", "footprint", "library", "package", "symbol", "fs.file" };
 
     if( validAssetTypes.count( assetType ) == 0 )
         return false;
@@ -381,8 +390,8 @@ bool Convert<bool>( const wxString& aValue )
 {
     if( aValue != "yes" && aValue != "no" )
     {
-        throw XML_PARSER_ERROR( "Conversion to bool failed. Original value, '" + aValue.ToStdString() +
-                                "', is neither 'yes' nor 'no'." );
+        throw XML_PARSER_ERROR( "Conversion to bool failed. Original value, '" + aValue.ToStdString()
+                                + "', is neither 'yes' nor 'no'." );
     }
 
     return aValue == "yes";
@@ -391,13 +400,13 @@ bool Convert<bool>( const wxString& aValue )
 
 /// parse an Eagle XML "rot" field.  Unfortunately the DTD seems not to explain
 /// this format very well.  [S][M]R<degrees>.   Examples: "R90", "MR180", "SR180"
-template<>
+template <>
 EROT Convert<EROT>( const wxString& aRot )
 {
     EROT value;
 
-    value.spin    = aRot.find( 'S' ) != aRot.npos;
-    value.mirror  = aRot.find( 'M' ) != aRot.npos;
+    value.spin = aRot.find( 'S' ) != aRot.npos;
+    value.mirror = aRot.find( 'M' ) != aRot.npos;
 
     size_t rPos = aRot.find( 'R' );
 
@@ -426,7 +435,7 @@ EROT Convert<EROT>( const wxString& aRot )
 }
 
 
-template<>
+template <>
 ECOORD Convert<ECOORD>( const wxString& aCoord )
 {
     // Eagle uses millimeters as the default unit
@@ -434,7 +443,7 @@ ECOORD Convert<ECOORD>( const wxString& aCoord )
 }
 
 
-template<>
+template <>
 EURN Convert<EURN>( const wxString& aUrn )
 {
     return EURN( aUrn );
@@ -449,7 +458,7 @@ EURN Convert<EURN>( const wxString& aUrn )
  * @throw  XML_PARSER_ERROR - exception thrown if the required attribute is missing
  * @return T - the attributed parsed as the specified type.
  */
-template<typename T>
+template <typename T>
 T parseRequiredAttribute( wxXmlNode* aNode, const wxString& aAttribute )
 {
     wxString value;
@@ -460,8 +469,10 @@ T parseRequiredAttribute( wxXmlNode* aNode, const wxString& aAttribute )
     }
     else
     {
-        throw XML_PARSER_ERROR( "The required attribute " + aAttribute + " is missing at "
-                                "line " + wxString::Format( "%d", aNode->GetLineNumber() ) + "." );
+        throw XML_PARSER_ERROR( "The required attribute " + aAttribute
+                                + " is missing at "
+                                  "line "
+                                + wxString::Format( "%d", aNode->GetLineNumber() ) + "." );
     }
 }
 
@@ -473,7 +484,7 @@ T parseRequiredAttribute( wxXmlNode* aNode, const wxString& aAttribute )
  * @param  aAttribute is the attribute that will be parsed.
  * @return std::optional<T> - an optional XML attribute, parsed as the specified type if found.
  */
-template<typename T>
+template <typename T>
 std::optional<T> parseOptionalAttribute( wxXmlNode* aNode, const wxString& aAttribute )
 {
     wxString value = aNode->GetAttribute( aAttribute );
@@ -513,10 +524,10 @@ VECTOR2I ConvertArcCenter( const VECTOR2I& aStart, const VECTOR2I& aEnd, double 
 {
     // Eagle give us start and end.
     // S_ARC wants start to give the center, and end to give the start.
-    double dx = aEnd.x - aStart.x, dy = aEnd.y - aStart.y;
+    double   dx = aEnd.x - aStart.x, dy = aEnd.y - aStart.y;
     VECTOR2I mid = ( aStart + aEnd ) / 2;
 
-    double dlen = sqrt( dx*dx + dy*dy );
+    double dlen = sqrt( dx * dx + dy * dy );
 
     if( !std::isnormal( dlen ) || !std::isnormal( aAngle ) )
     {
@@ -528,10 +539,7 @@ VECTOR2I ConvertArcCenter( const VECTOR2I& aStart, const VECTOR2I& aEnd, double 
 
     double dist = dlen / ( 2 * tan( DEG2RAD( aAngle ) / 2 ) );
 
-    VECTOR2I center(
-        mid.x + dist * ( dy / dlen ),
-        mid.y - dist * ( dx / dlen )
-    );
+    VECTOR2I center( mid.x + dist * ( dy / dlen ), mid.y - dist * ( dx / dlen ) );
 
     return center;
 }
@@ -583,7 +591,7 @@ void EAGLE_BASE::AdvanceProgressPhase()
 
 
 EWIRE::EWIRE( wxXmlNode* aWire, IO_BASE* aIo ) :
-    EAGLE_BASE( aIo )
+        EAGLE_BASE( aIo )
 {
     /*
      * <!ELEMENT wire EMPTY>
@@ -601,10 +609,10 @@ EWIRE::EWIRE( wxXmlNode* aWire, IO_BASE* aIo ) :
      *           >
      */
 
-    x1    = parseRequiredAttribute<ECOORD>( aWire, "x1" );
-    y1    = parseRequiredAttribute<ECOORD>( aWire, "y1" );
-    x2    = parseRequiredAttribute<ECOORD>( aWire, "x2" );
-    y2    = parseRequiredAttribute<ECOORD>( aWire, "y2" );
+    x1 = parseRequiredAttribute<ECOORD>( aWire, "x1" );
+    y1 = parseRequiredAttribute<ECOORD>( aWire, "y1" );
+    x2 = parseRequiredAttribute<ECOORD>( aWire, "x2" );
+    y2 = parseRequiredAttribute<ECOORD>( aWire, "y2" );
     width = parseRequiredAttribute<ECOORD>( aWire, "width" );
     layer = parseRequiredAttribute<int>( aWire, "layer" );
     curve = parseOptionalAttribute<double>( aWire, "curve" );
@@ -638,7 +646,7 @@ EWIRE::EWIRE( wxXmlNode* aWire, IO_BASE* aIo ) :
 
 
 ESEGMENT::ESEGMENT( wxXmlNode* aSegment, IO_BASE* aIo ) :
-    EAGLE_BASE( aIo )
+        EAGLE_BASE( aIo )
 {
     /*
      * <!ELEMENT segment (pinref | portref | wire | junction | label | probe)*>
@@ -665,7 +673,7 @@ ESEGMENT::ESEGMENT( wxXmlNode* aSegment, IO_BASE* aIo ) :
 
 
 EBUS::EBUS( wxXmlNode* aBus, IO_BASE* aIo ) :
-    EAGLE_BASE( aIo )
+        EAGLE_BASE( aIo )
 {
     /*
      * <!ELEMENT bus (segment)*>
@@ -686,7 +694,7 @@ EBUS::EBUS( wxXmlNode* aBus, IO_BASE* aIo ) :
 
 
 EJUNCTION::EJUNCTION( wxXmlNode* aJunction, IO_BASE* aIo ) :
-    EAGLE_BASE( aIo )
+        EAGLE_BASE( aIo )
 {
     /*
      *    <!ELEMENT junction EMPTY>
@@ -696,15 +704,15 @@ EJUNCTION::EJUNCTION( wxXmlNode* aJunction, IO_BASE* aIo ) :
      *              >
      */
 
-    x    = parseRequiredAttribute<ECOORD>( aJunction, "x" );
-    y    = parseRequiredAttribute<ECOORD>( aJunction, "y" );
+    x = parseRequiredAttribute<ECOORD>( aJunction, "x" );
+    y = parseRequiredAttribute<ECOORD>( aJunction, "y" );
 
     AdvanceProgressPhase();
 }
 
 
 ELABEL::ELABEL( wxXmlNode* aLabel, IO_BASE* aIo ) :
-    EAGLE_BASE( aIo )
+        EAGLE_BASE( aIo )
 {
     /*
      * <!ELEMENT label EMPTY>
@@ -723,22 +731,22 @@ ELABEL::ELABEL( wxXmlNode* aLabel, IO_BASE* aIo ) :
      *           <!-- rot:  Only 0, 90, 180 or 270 -->
      *           <!-- xref: Only in <net> context -->
      */
-    x    = parseRequiredAttribute<ECOORD>( aLabel, "x" );
-    y    = parseRequiredAttribute<ECOORD>( aLabel, "y" );
+    x = parseRequiredAttribute<ECOORD>( aLabel, "x" );
+    y = parseRequiredAttribute<ECOORD>( aLabel, "y" );
     size = parseRequiredAttribute<ECOORD>( aLabel, "size" );
     layer = parseRequiredAttribute<int>( aLabel, "layer" );
-    font  = parseOptionalAttribute<wxString>( aLabel, "font" );
+    font = parseOptionalAttribute<wxString>( aLabel, "font" );
     ratio = parseOptionalAttribute<int>( aLabel, "ratio" );
-    rot   = parseOptionalAttribute<EROT>( aLabel, "rot" );
-    xref  = parseOptionalAttribute<bool>( aLabel, "xref" );
-    align  = parseOptionalAttribute<wxString>( aLabel, "align" );
+    rot = parseOptionalAttribute<EROT>( aLabel, "rot" );
+    xref = parseOptionalAttribute<bool>( aLabel, "xref" );
+    align = parseOptionalAttribute<wxString>( aLabel, "align" );
 
     AdvanceProgressPhase();
 }
 
 
 ENET::ENET( wxXmlNode* aNet, IO_BASE* aIo ) :
-    EAGLE_BASE( aIo )
+        EAGLE_BASE( aIo )
 {
     /*
      * <!ELEMENT net (segment)*>
@@ -758,7 +766,7 @@ ENET::ENET( wxXmlNode* aNet, IO_BASE* aIo ) :
 
 
 EVIA::EVIA( wxXmlNode* aVia, IO_BASE* aIo ) :
-    EAGLE_BASE( aIo )
+        EAGLE_BASE( aIo )
 {
     /*
      * <!ELEMENT via EMPTY>
@@ -780,7 +788,7 @@ EVIA::EVIA( wxXmlNode* aVia, IO_BASE* aIo ) :
     sscanf( ext.c_str(), "%d-%d", &layer_front_most, &layer_back_most );
 
     drill = parseRequiredAttribute<ECOORD>( aVia, "drill" );
-    diam  = parseOptionalAttribute<ECOORD>( aVia, "diameter" );
+    diam = parseOptionalAttribute<ECOORD>( aVia, "diameter" );
     shape = parseOptionalAttribute<wxString>( aVia, "shape" );
 
     AdvanceProgressPhase();
@@ -788,7 +796,7 @@ EVIA::EVIA( wxXmlNode* aVia, IO_BASE* aIo ) :
 
 
 ECIRCLE::ECIRCLE( wxXmlNode* aCircle, IO_BASE* aIo ) :
-    EAGLE_BASE( aIo )
+        EAGLE_BASE( aIo )
 {
     /*
      * <!ELEMENT circle EMPTY>
@@ -801,18 +809,18 @@ ECIRCLE::ECIRCLE( wxXmlNode* aCircle, IO_BASE* aIo ) :
      *           >
      */
 
-    x      = parseRequiredAttribute<ECOORD>( aCircle, "x" );
-    y      = parseRequiredAttribute<ECOORD>( aCircle, "y" );
+    x = parseRequiredAttribute<ECOORD>( aCircle, "x" );
+    y = parseRequiredAttribute<ECOORD>( aCircle, "y" );
     radius = parseRequiredAttribute<ECOORD>( aCircle, "radius" );
-    width  = parseRequiredAttribute<ECOORD>( aCircle, "width" );
-    layer  = parseRequiredAttribute<int>( aCircle, "layer" );
+    width = parseRequiredAttribute<ECOORD>( aCircle, "width" );
+    layer = parseRequiredAttribute<int>( aCircle, "layer" );
 
     AdvanceProgressPhase();
 }
 
 
 ERECT::ERECT( wxXmlNode* aRect, IO_BASE* aIo ) :
-    EAGLE_BASE( aIo )
+        EAGLE_BASE( aIo )
 {
     /*
      * <!ELEMENT rectangle EMPTY>
@@ -826,19 +834,19 @@ ERECT::ERECT( wxXmlNode* aRect, IO_BASE* aIo ) :
      *           >
      */
 
-    x1    = parseRequiredAttribute<ECOORD>( aRect, "x1" );
-    y1    = parseRequiredAttribute<ECOORD>( aRect, "y1" );
-    x2    = parseRequiredAttribute<ECOORD>( aRect, "x2" );
-    y2    = parseRequiredAttribute<ECOORD>( aRect, "y2" );
+    x1 = parseRequiredAttribute<ECOORD>( aRect, "x1" );
+    y1 = parseRequiredAttribute<ECOORD>( aRect, "y1" );
+    x2 = parseRequiredAttribute<ECOORD>( aRect, "x2" );
+    y2 = parseRequiredAttribute<ECOORD>( aRect, "y2" );
     layer = parseRequiredAttribute<int>( aRect, "layer" );
-    rot   = parseOptionalAttribute<EROT>( aRect, "rot" );
+    rot = parseOptionalAttribute<EROT>( aRect, "rot" );
 
     AdvanceProgressPhase();
 }
 
 
 EDESCRIPTION::EDESCRIPTION( wxXmlNode* aDescription, IO_BASE* aIo ) :
-    EAGLE_BASE( aIo )
+        EAGLE_BASE( aIo )
 {
     /*
      * <!ELEMENT description (#PCDATA)>
@@ -855,7 +863,7 @@ EDESCRIPTION::EDESCRIPTION( wxXmlNode* aDescription, IO_BASE* aIo ) :
 
 
 EATTR::EATTR( wxXmlNode* aTree, IO_BASE* aIo ) :
-    EAGLE_BASE( aIo )
+        EAGLE_BASE( aIo )
 {
     /*
      * <!ELEMENT attribute EMPTY>
@@ -874,20 +882,20 @@ EATTR::EATTR( wxXmlNode* aTree, IO_BASE* aIo ) :
      *           >
      */
 
-    name  = parseRequiredAttribute<wxString>( aTree, "name" );
+    name = parseRequiredAttribute<wxString>( aTree, "name" );
     value = parseOptionalAttribute<wxString>( aTree, "value" );
 
-    x     = parseOptionalAttribute<ECOORD>( aTree, "x" );
-    y     = parseOptionalAttribute<ECOORD>( aTree, "y" );
-    size  = parseOptionalAttribute<ECOORD>( aTree, "size" );
+    x = parseOptionalAttribute<ECOORD>( aTree, "x" );
+    y = parseOptionalAttribute<ECOORD>( aTree, "y" );
+    size = parseOptionalAttribute<ECOORD>( aTree, "size" );
 
     layer = parseOptionalAttribute<int>( aTree, "layer" );
     ratio = parseOptionalAttribute<double>( aTree, "ratio" );
-    rot   = parseOptionalAttribute<EROT>( aTree, "rot" );
+    rot = parseOptionalAttribute<EROT>( aTree, "rot" );
 
     std::optional<wxString> stemp = parseOptionalAttribute<wxString>( aTree, "display" );
 
-    display = EATTR::VALUE;  // "value" is the default
+    display = EATTR::VALUE; // "value" is the default
 
     if( stemp.has_value() )
     {
@@ -905,14 +913,15 @@ EATTR::EATTR( wxXmlNode* aTree, IO_BASE* aIo ) :
     align = DEFAULT_ALIGNMENT;
 
     if( stemp.has_value() )
-        align = parseAlignment( stemp.value() );;
+        align = parseAlignment( stemp.value() );
+    ;
 
     AdvanceProgressPhase();
 }
 
 
 EPINREF::EPINREF( wxXmlNode* aPinRef, IO_BASE* aIo ) :
-    EAGLE_BASE( aIo )
+        EAGLE_BASE( aIo )
 {
     /*
      * <!ELEMENT pinref EMPTY>
@@ -931,7 +940,7 @@ EPINREF::EPINREF( wxXmlNode* aPinRef, IO_BASE* aIo ) :
 
 
 EPORTREF::EPORTREF( wxXmlNode* aPortRef, IO_BASE* aIo ) :
-    EAGLE_BASE( aIo )
+        EAGLE_BASE( aIo )
 {
     /*
      * <!ELEMENT portref EMPTY>
@@ -948,7 +957,7 @@ EPORTREF::EPORTREF( wxXmlNode* aPortRef, IO_BASE* aIo ) :
 
 
 EPROBE::EPROBE( wxXmlNode* aProbe, IO_BASE* aIo ) :
-    EAGLE_BASE( aIo )
+        EAGLE_BASE( aIo )
 {
     /*
      * <!ELEMENT probe EMPTY>
@@ -980,7 +989,7 @@ EPROBE::EPROBE( wxXmlNode* aProbe, IO_BASE* aIo ) :
 
 
 EDIMENSION::EDIMENSION( wxXmlNode* aDimension, IO_BASE* aIo ) :
-    EAGLE_BASE( aIo )
+        EAGLE_BASE( aIo )
 {
     /*
      * <!ELEMENT dimension EMPTY>
@@ -997,14 +1006,14 @@ EDIMENSION::EDIMENSION( wxXmlNode* aDimension, IO_BASE* aIo ) :
      *           >
      */
 
-    x1            = parseRequiredAttribute<ECOORD>( aDimension, wxT( "x1" ) );
-    y1            = parseRequiredAttribute<ECOORD>( aDimension, wxT( "y1" ) );
-    x2            = parseRequiredAttribute<ECOORD>( aDimension, wxT( "x2" ) );
-    y2            = parseRequiredAttribute<ECOORD>( aDimension, wxT( "y2" ) );
-    x3            = parseRequiredAttribute<ECOORD>( aDimension, wxT( "x3" ) );
-    y3            = parseRequiredAttribute<ECOORD>( aDimension, wxT( "y3" ) );
-    textsize      = parseOptionalAttribute<ECOORD>( aDimension, wxT( "textsize" ) );
-    layer         = parseRequiredAttribute<int>( aDimension, wxT( "layer" ) );
+    x1 = parseRequiredAttribute<ECOORD>( aDimension, wxT( "x1" ) );
+    y1 = parseRequiredAttribute<ECOORD>( aDimension, wxT( "y1" ) );
+    x2 = parseRequiredAttribute<ECOORD>( aDimension, wxT( "x2" ) );
+    y2 = parseRequiredAttribute<ECOORD>( aDimension, wxT( "y2" ) );
+    x3 = parseRequiredAttribute<ECOORD>( aDimension, wxT( "x3" ) );
+    y3 = parseRequiredAttribute<ECOORD>( aDimension, wxT( "y3" ) );
+    textsize = parseOptionalAttribute<ECOORD>( aDimension, wxT( "textsize" ) );
+    layer = parseRequiredAttribute<int>( aDimension, wxT( "layer" ) );
     dimensionType = parseOptionalAttribute<wxString>( aDimension, wxT( "dtype" ) );
 
     AdvanceProgressPhase();
@@ -1012,7 +1021,7 @@ EDIMENSION::EDIMENSION( wxXmlNode* aDimension, IO_BASE* aIo ) :
 
 
 ETEXT::ETEXT( wxXmlNode* aText, IO_BASE* aIo ) :
-    EAGLE_BASE( aIo )
+        EAGLE_BASE( aIo )
 {
     /*
     <!ELEMENT text (#PCDATA)>
@@ -1028,15 +1037,15 @@ ETEXT::ETEXT( wxXmlNode* aText, IO_BASE* aIo ) :
           >
     */
 
-    text  = aText->GetNodeContent();
-    x     = parseRequiredAttribute<ECOORD>( aText, "x" );
-    y     = parseRequiredAttribute<ECOORD>( aText, "y" );
-    size  = parseRequiredAttribute<ECOORD>( aText, "size" );
+    text = aText->GetNodeContent();
+    x = parseRequiredAttribute<ECOORD>( aText, "x" );
+    y = parseRequiredAttribute<ECOORD>( aText, "y" );
+    size = parseRequiredAttribute<ECOORD>( aText, "size" );
     layer = parseRequiredAttribute<int>( aText, "layer" );
 
-    font  = parseOptionalAttribute<wxString>( aText, "font" );
+    font = parseOptionalAttribute<wxString>( aText, "font" );
     ratio = parseOptionalAttribute<double>( aText, "ratio" );
-    rot   = parseOptionalAttribute<EROT>( aText, "rot" );
+    rot = parseOptionalAttribute<EROT>( aText, "rot" );
 
     std::optional<wxString> stemp = parseOptionalAttribute<wxString>( aText, "align" );
 
@@ -1086,7 +1095,7 @@ VECTOR2I ETEXT::ConvertSize() const
 
 
 EFRAME::EFRAME( wxXmlNode* aFrameNode, IO_BASE* aIo ) :
-    EAGLE_BASE( aIo )
+        EAGLE_BASE( aIo )
 {
     /*
      * <!ELEMENT frame EMPTY>
@@ -1126,20 +1135,20 @@ EFRAME::EFRAME( wxXmlNode* aFrameNode, IO_BASE* aIo ) :
 
 
 EPAD_COMMON::EPAD_COMMON( wxXmlNode* aPad, IO_BASE* aIo ) :
-    EAGLE_BASE( aIo )
+        EAGLE_BASE( aIo )
 {
     // #REQUIRED says DTD, throw exception if not found
-    name      = parseRequiredAttribute<wxString>( aPad, "name" );
-    x         = parseRequiredAttribute<ECOORD>( aPad, "x" );
-    y         = parseRequiredAttribute<ECOORD>( aPad, "y" );
-    rot      = parseOptionalAttribute<EROT>( aPad, "rot" );
-    stop     = parseOptionalAttribute<bool>( aPad, "stop" );
+    name = parseRequiredAttribute<wxString>( aPad, "name" );
+    x = parseRequiredAttribute<ECOORD>( aPad, "x" );
+    y = parseRequiredAttribute<ECOORD>( aPad, "y" );
+    rot = parseOptionalAttribute<EROT>( aPad, "rot" );
+    stop = parseOptionalAttribute<bool>( aPad, "stop" );
     thermals = parseOptionalAttribute<bool>( aPad, "thermals" );
 }
 
 
 EPAD::EPAD( wxXmlNode* aPad, IO_BASE* aIo ) :
-    EPAD_COMMON( aPad, aIo )
+        EPAD_COMMON( aPad, aIo )
 {
     /*
     <!ELEMENT pad EMPTY>
@@ -1189,7 +1198,7 @@ EPAD::EPAD( wxXmlNode* aPad, IO_BASE* aIo ) :
 
 
 ESMD::ESMD( wxXmlNode* aSMD, IO_BASE* aIo ) :
-    EPAD_COMMON( aSMD, aIo )
+        EPAD_COMMON( aSMD, aIo )
 {
     /*
     <!ATTLIST smd
@@ -1208,19 +1217,19 @@ ESMD::ESMD( wxXmlNode* aSMD, IO_BASE* aIo ) :
     */
 
     // DTD #REQUIRED, throw exception if not found
-    dx        = parseRequiredAttribute<ECOORD>( aSMD, "dx" );
-    dy        = parseRequiredAttribute<ECOORD>( aSMD, "dy" );
-    layer     = parseRequiredAttribute<int>( aSMD, "layer" );
+    dx = parseRequiredAttribute<ECOORD>( aSMD, "dx" );
+    dy = parseRequiredAttribute<ECOORD>( aSMD, "dy" );
+    layer = parseRequiredAttribute<int>( aSMD, "layer" );
 
     roundness = parseOptionalAttribute<int>( aSMD, "roundness" );
-    cream     = parseOptionalAttribute<bool>( aSMD, "cream" );
+    cream = parseOptionalAttribute<bool>( aSMD, "cream" );
 
     AdvanceProgressPhase();
 }
 
 
 EPIN::EPIN( wxXmlNode* aPin, IO_BASE* aIo ) :
-    EAGLE_BASE( aIo )
+        EAGLE_BASE( aIo )
 {
     /*
     <!ELEMENT pin EMPTY>
@@ -1238,23 +1247,23 @@ EPIN::EPIN( wxXmlNode* aPin, IO_BASE* aIo ) :
     */
 
     // DTD #REQUIRED, throw exception if not found
-    name      = parseRequiredAttribute<wxString>( aPin, "name" );
-    x         = parseRequiredAttribute<ECOORD>( aPin, "x" );
-    y         = parseRequiredAttribute<ECOORD>( aPin, "y" );
+    name = parseRequiredAttribute<wxString>( aPin, "name" );
+    x = parseRequiredAttribute<ECOORD>( aPin, "x" );
+    y = parseRequiredAttribute<ECOORD>( aPin, "y" );
 
-    visible   = parseOptionalAttribute<wxString>( aPin, "visible" );
-    length    = parseOptionalAttribute<wxString>( aPin, "length" );
+    visible = parseOptionalAttribute<wxString>( aPin, "visible" );
+    length = parseOptionalAttribute<wxString>( aPin, "length" );
     direction = parseOptionalAttribute<wxString>( aPin, "direction" );
-    function  = parseOptionalAttribute<wxString>( aPin, "function" );
+    function = parseOptionalAttribute<wxString>( aPin, "function" );
     swaplevel = parseOptionalAttribute<int>( aPin, "swaplevel" );
-    rot       = parseOptionalAttribute<EROT>( aPin, "rot" );
+    rot = parseOptionalAttribute<EROT>( aPin, "rot" );
 
     AdvanceProgressPhase();
 }
 
 
 EVERTEX::EVERTEX( wxXmlNode* aVertex, IO_BASE* aIo ) :
-    EAGLE_BASE( aIo )
+        EAGLE_BASE( aIo )
 {
     /*
      * <!ELEMENT vertex EMPTY>
@@ -1274,7 +1283,7 @@ EVERTEX::EVERTEX( wxXmlNode* aVertex, IO_BASE* aIo ) :
 
 
 EPOLYGON::EPOLYGON( wxXmlNode* aPolygon, IO_BASE* aIo ) :
-    EAGLE_BASE( aIo )
+        EAGLE_BASE( aIo )
 {
     /*
      * <!ELEMENT polygon (vertex)*>
@@ -1316,9 +1325,9 @@ EPOLYGON::EPOLYGON( wxXmlNode* aPolygon, IO_BASE* aIo ) :
             pour = EPOLYGON::ECUTOUT;
     }
 
-    orphans  = parseOptionalAttribute<bool>( aPolygon, "orphans" );
+    orphans = parseOptionalAttribute<bool>( aPolygon, "orphans" );
     thermals = parseOptionalAttribute<bool>( aPolygon, "thermals" );
-    rank     = parseOptionalAttribute<int>( aPolygon, "rank" );
+    rank = parseOptionalAttribute<int>( aPolygon, "rank" );
 
     for( wxXmlNode* child = aPolygon->GetChildren(); child; child = child->GetNext() )
     {
@@ -1331,7 +1340,7 @@ EPOLYGON::EPOLYGON( wxXmlNode* aPolygon, IO_BASE* aIo ) :
 
 
 ESPLINE::ESPLINE( wxXmlNode* aSpline, IO_BASE* aIo ) :
-    EAGLE_BASE( aIo )
+        EAGLE_BASE( aIo )
 {
     /*
      * <!ELEMENT spline (vertex)*>
@@ -1354,7 +1363,7 @@ ESPLINE::ESPLINE( wxXmlNode* aSpline, IO_BASE* aIo ) :
 
 
 EVARIANT::EVARIANT( wxXmlNode* aVariant, IO_BASE* aIo ) :
-    EAGLE_BASE( aIo )
+        EAGLE_BASE( aIo )
 {
     /*
      * <!ELEMENT variant EMPTY>
@@ -1376,7 +1385,7 @@ EVARIANT::EVARIANT( wxXmlNode* aVariant, IO_BASE* aIo ) :
 
 
 EMODEL::EMODEL( wxXmlNode* aModel, IO_BASE* aIo ) :
-    EAGLE_BASE( aIo )
+        EAGLE_BASE( aIo )
 {
     /*
      * <!ELEMENT model (#PCDATA)>
@@ -1392,7 +1401,7 @@ EMODEL::EMODEL( wxXmlNode* aModel, IO_BASE* aIo ) :
 
 
 EPINMAP::EPINMAP( wxXmlNode* aPinMap, IO_BASE* aIo ) :
-    EAGLE_BASE( aIo )
+        EAGLE_BASE( aIo )
 {
     /*
      * <!ELEMENT pinmap EMPTY>
@@ -1411,7 +1420,7 @@ EPINMAP::EPINMAP( wxXmlNode* aPinMap, IO_BASE* aIo ) :
 
 
 EPINMAPPING::EPINMAPPING( wxXmlNode* aPinMapping, IO_BASE* aIo ) :
-    EAGLE_BASE( aIo )
+        EAGLE_BASE( aIo )
 {
     /*
      * <!ELEMENT pinmapping (pinmap+)>
@@ -1436,7 +1445,7 @@ EPINMAPPING::EPINMAPPING( wxXmlNode* aPinMapping, IO_BASE* aIo ) :
 
 
 ESPICE::ESPICE( wxXmlNode* aSpice, IO_BASE* aIo ) :
-    EAGLE_BASE( aIo )
+        EAGLE_BASE( aIo )
 {
     /*
      * <!ELEMENT spice (pinmapping, model)>
@@ -1451,7 +1460,7 @@ ESPICE::ESPICE( wxXmlNode* aSpice, IO_BASE* aIo ) :
 
 
 EHOLE::EHOLE( wxXmlNode* aHole, IO_BASE* aIo ) :
-    EAGLE_BASE( aIo )
+        EAGLE_BASE( aIo )
 {
     /*
     <!ELEMENT hole EMPTY>
@@ -1463,8 +1472,8 @@ EHOLE::EHOLE( wxXmlNode* aHole, IO_BASE* aIo ) :
     */
 
     // #REQUIRED:
-    x     = parseRequiredAttribute<ECOORD>( aHole, "x" );
-    y     = parseRequiredAttribute<ECOORD>( aHole, "y" );
+    x = parseRequiredAttribute<ECOORD>( aHole, "x" );
+    y = parseRequiredAttribute<ECOORD>( aHole, "y" );
     drill = parseRequiredAttribute<ECOORD>( aHole, "drill" );
 
     AdvanceProgressPhase();
@@ -1472,7 +1481,7 @@ EHOLE::EHOLE( wxXmlNode* aHole, IO_BASE* aIo ) :
 
 
 EELEMENT::EELEMENT( wxXmlNode* aElement, IO_BASE* aIo ) :
-    EAGLE_BASE( aIo )
+        EAGLE_BASE( aIo )
 {
     /*
     <!ELEMENT element (attribute*, variant*)>
@@ -1497,33 +1506,33 @@ EELEMENT::EELEMENT( wxXmlNode* aElement, IO_BASE* aIo ) :
     */
 
     // #REQUIRED
-    name    = parseRequiredAttribute<wxString>( aElement, "name" );
+    name = parseRequiredAttribute<wxString>( aElement, "name" );
     library = parseRequiredAttribute<wxString>( aElement, "library" );
-    value   = parseRequiredAttribute<wxString>( aElement, "value" );
+    value = parseRequiredAttribute<wxString>( aElement, "value" );
     std::string p = parseRequiredAttribute<std::string>( aElement, "package" );
     ReplaceIllegalFileNameChars( p, '_' );
     package = wxString::FromUTF8( p.c_str() );
 
-    x       = parseRequiredAttribute<ECOORD>( aElement, "x" );
-    y       = parseRequiredAttribute<ECOORD>( aElement, "y" );
+    x = parseRequiredAttribute<ECOORD>( aElement, "x" );
+    y = parseRequiredAttribute<ECOORD>( aElement, "y" );
 
     // optional
     library_urn = parseOptionalAttribute<EURN>( aElement, "library_urn" );
-    locked  = parseOptionalAttribute<bool>( aElement, "locked" );
+    locked = parseOptionalAttribute<bool>( aElement, "locked" );
     smashed = parseOptionalAttribute<bool>( aElement, "smashed" );
-    rot     = parseOptionalAttribute<EROT>( aElement, "rot" );
+    rot = parseOptionalAttribute<EROT>( aElement, "rot" );
 
     for( wxXmlNode* child = aElement->GetChildren(); child; child = child->GetNext() )
     {
         if( child->GetName() == "attribute" )
         {
             std::unique_ptr<EATTR> attr = std::make_unique<EATTR>( child, aIo );
-            attributes[ attr->name ] = std::move( attr );
+            attributes[attr->name] = std::move( attr );
         }
         else if( child->GetName() == "variant" )
         {
             std::unique_ptr<EVARIANT> variant = std::make_unique<EVARIANT>( child, aIo );
-            variants[ variant->name ] = std::move( variant );
+            variants[variant->name] = std::move( variant );
         }
     }
 
@@ -1532,7 +1541,7 @@ EELEMENT::EELEMENT( wxXmlNode* aElement, IO_BASE* aIo ) :
 
 
 ELAYER::ELAYER( wxXmlNode* aLayer, IO_BASE* aIo ) :
-    EAGLE_BASE( aIo )
+        EAGLE_BASE( aIo )
 {
     /*
     <!ELEMENT layer EMPTY>
@@ -1546,19 +1555,19 @@ ELAYER::ELAYER( wxXmlNode* aLayer, IO_BASE* aIo ) :
           >
     */
 
-    number  = parseRequiredAttribute<int>( aLayer, "number" );
-    name    = parseRequiredAttribute<wxString>( aLayer, "name" );
-    color   = parseRequiredAttribute<int>( aLayer, "color" );
-    fill    = parseRequiredAttribute<int>( aLayer, "fill" );
+    number = parseRequiredAttribute<int>( aLayer, "number" );
+    name = parseRequiredAttribute<wxString>( aLayer, "name" );
+    color = parseRequiredAttribute<int>( aLayer, "color" );
+    fill = parseRequiredAttribute<int>( aLayer, "fill" );
     visible = parseOptionalAttribute<bool>( aLayer, "visible" );
-    active  = parseOptionalAttribute<bool>( aLayer, "active" );
+    active = parseOptionalAttribute<bool>( aLayer, "active" );
 
     AdvanceProgressPhase();
 }
 
 
 EPART::EPART( wxXmlNode* aPart, IO_BASE* aIo ) :
-    EAGLE_BASE( aIo )
+        EAGLE_BASE( aIo )
 {
     /*
      *  <!ELEMENT part (attribute*, variant*)>
@@ -1588,12 +1597,12 @@ EPART::EPART( wxXmlNode* aPart, IO_BASE* aIo ) :
         if( child->GetName() == "attribute" )
         {
             std::unique_ptr<EATTR> attr = std::make_unique<EATTR>( child, aIo );
-            attributes[ attr->name ] = std::move( attr );
+            attributes[attr->name] = std::move( attr );
         }
         else if( child->GetName() == "variant" )
         {
             std::unique_ptr<EVARIANT> variant = std::make_unique<EVARIANT>( child, aIo );
-            variants[ variant->name ] = std::move( variant );
+            variants[variant->name] = std::move( variant );
         }
         else if( child->GetName() == "spice" )
         {
@@ -1606,7 +1615,7 @@ EPART::EPART( wxXmlNode* aPart, IO_BASE* aIo ) :
 
 
 EINSTANCE::EINSTANCE( wxXmlNode* aInstance, IO_BASE* aIo ) :
-    EAGLE_BASE( aIo )
+        EAGLE_BASE( aIo )
 {
     /*
      *  <!ELEMENT instance (attribute)*>
@@ -1619,11 +1628,11 @@ EINSTANCE::EINSTANCE( wxXmlNode* aInstance, IO_BASE* aIo ) :
      *     rot           %Rotation;     "R0"
      *     >
      */
-    part    = parseRequiredAttribute<wxString>( aInstance, "part" );
-    gate    = parseRequiredAttribute<wxString>( aInstance, "gate" );
+    part = parseRequiredAttribute<wxString>( aInstance, "part" );
+    gate = parseRequiredAttribute<wxString>( aInstance, "gate" );
 
-    x   = parseRequiredAttribute<ECOORD>( aInstance, "x" );
-    y   = parseRequiredAttribute<ECOORD>( aInstance, "y" );
+    x = parseRequiredAttribute<ECOORD>( aInstance, "x" );
+    y = parseRequiredAttribute<ECOORD>( aInstance, "y" );
 
     // optional
     smashed = parseOptionalAttribute<bool>( aInstance, "smashed" );
@@ -1634,7 +1643,7 @@ EINSTANCE::EINSTANCE( wxXmlNode* aInstance, IO_BASE* aIo ) :
         if( child->GetName() == "attribute" )
         {
             std::unique_ptr<EATTR> attr = std::make_unique<EATTR>( child, aIo );
-            attributes[ attr->name ] = std::move( attr );
+            attributes[attr->name] = std::move( attr );
         }
     }
 
@@ -1643,7 +1652,7 @@ EINSTANCE::EINSTANCE( wxXmlNode* aInstance, IO_BASE* aIo ) :
 
 
 EGATE::EGATE( wxXmlNode* aGate, IO_BASE* aIo ) :
-    EAGLE_BASE( aIo )
+        EAGLE_BASE( aIo )
 {
     /*
      *   <!ELEMENT gate EMPTY>
@@ -1660,8 +1669,8 @@ EGATE::EGATE( wxXmlNode* aGate, IO_BASE* aIo ) :
     name = parseRequiredAttribute<wxString>( aGate, "name" );
     symbol = parseRequiredAttribute<wxString>( aGate, "symbol" );
 
-    x   = parseRequiredAttribute<ECOORD>( aGate, "x" );
-    y   = parseRequiredAttribute<ECOORD>( aGate, "y" );
+    x = parseRequiredAttribute<ECOORD>( aGate, "x" );
+    y = parseRequiredAttribute<ECOORD>( aGate, "y" );
 
     std::optional<wxString> stemp = parseOptionalAttribute<wxString>( aGate, "addlevel" );
 
@@ -1689,7 +1698,7 @@ EGATE::EGATE( wxXmlNode* aGate, IO_BASE* aIo ) :
 
 
 ECONNECT::ECONNECT( wxXmlNode* aConnect, IO_BASE* aIo ) :
-    EAGLE_BASE( aIo )
+        EAGLE_BASE( aIo )
 {
     /*
      * <!ELEMENT connect EMPTY>
@@ -1710,7 +1719,7 @@ ECONNECT::ECONNECT( wxXmlNode* aConnect, IO_BASE* aIo ) :
 
 
 ETECHNOLOGY::ETECHNOLOGY( wxXmlNode* aTechnology, IO_BASE* aIo ) :
-    EAGLE_BASE( aIo )
+        EAGLE_BASE( aIo )
 {
     /*
      * <!ELEMENT technology (attribute)*>
@@ -1731,7 +1740,7 @@ ETECHNOLOGY::ETECHNOLOGY( wxXmlNode* aTechnology, IO_BASE* aIo ) :
 
 
 EPACKAGE3DINST::EPACKAGE3DINST( wxXmlNode* aPackage3dInst, IO_BASE* aIo ) :
-    EAGLE_BASE( aIo )
+        EAGLE_BASE( aIo )
 {
     /*
      * <!ELEMENT package3dinstance EMPTY>
@@ -1746,7 +1755,7 @@ EPACKAGE3DINST::EPACKAGE3DINST( wxXmlNode* aPackage3dInst, IO_BASE* aIo ) :
 
 
 EDEVICE::EDEVICE( wxXmlNode* aDevice, IO_BASE* aIo ) :
-    EAGLE_BASE( aIo )
+        EAGLE_BASE( aIo )
 {
     /*
      * <!ELEMENT device (connects?, package3dinstances?, technologies?)>
@@ -1807,7 +1816,7 @@ EDEVICE::EDEVICE( wxXmlNode* aDevice, IO_BASE* aIo ) :
 
 
 EDEVICE_SET::EDEVICE_SET( wxXmlNode* aDeviceSet, IO_BASE* aIo ) :
-    EAGLE_BASE( aIo )
+        EAGLE_BASE( aIo )
 {
     /*
      * <!ELEMENT deviceset (description?, gates, devices, spice?)>
@@ -1868,7 +1877,7 @@ EDEVICE_SET::EDEVICE_SET( wxXmlNode* aDeviceSet, IO_BASE* aIo ) :
 
 
 ECLASS::ECLASS( wxXmlNode* aClass, IO_BASE* aIo ) :
-    EAGLE_BASE( aIo )
+        EAGLE_BASE( aIo )
 {
     /*
      * <!ELEMENT class (clearance)*>
@@ -1880,16 +1889,16 @@ ECLASS::ECLASS( wxXmlNode* aClass, IO_BASE* aIo ) :
      *           >
      */
     number = parseRequiredAttribute<wxString>( aClass, "number" );
-    name   = parseRequiredAttribute<wxString>( aClass, "name" );
-    width  = parseOptionalAttribute<ECOORD>( aClass, "width" );
-    drill  = parseOptionalAttribute<ECOORD>( aClass, "drill" );
+    name = parseRequiredAttribute<wxString>( aClass, "name" );
+    width = parseOptionalAttribute<ECOORD>( aClass, "width" );
+    drill = parseOptionalAttribute<ECOORD>( aClass, "drill" );
 
     for( wxXmlNode* child = aClass->GetChildren(); child; child = child->GetNext() )
     {
         if( child->GetName() == "clearance" )
         {
             wxString to = parseRequiredAttribute<wxString>( child, "class" );
-            ECOORD value = parseRequiredAttribute<ECOORD>( child, "value" );
+            ECOORD   value = parseRequiredAttribute<ECOORD>( child, "value" );
 
             clearanceMap[to] = value;
 
@@ -1902,7 +1911,7 @@ ECLASS::ECLASS( wxXmlNode* aClass, IO_BASE* aIo ) :
 
 
 EPLAIN::EPLAIN( wxXmlNode* aPlain, IO_BASE* aIo ) :
-    EAGLE_BASE( aIo )
+        EAGLE_BASE( aIo )
 {
     /*
      * <!ELEMENT plain (polygon | wire | text | dimension | circle | spline | rectangle |
@@ -1935,7 +1944,7 @@ EPLAIN::EPLAIN( wxXmlNode* aPlain, IO_BASE* aIo ) :
 
 
 EMODULEINST::EMODULEINST( wxXmlNode* aModuleInst, IO_BASE* aIo ) :
-    EAGLE_BASE( aIo )
+        EAGLE_BASE( aIo )
 {
     /*
      * <!ELEMENT moduleinst (attribute)*>
@@ -1965,7 +1974,7 @@ EMODULEINST::EMODULEINST( wxXmlNode* aModuleInst, IO_BASE* aIo ) :
 
 
 ESHEET::ESHEET( wxXmlNode* aSheet, IO_BASE* aIo ) :
-    EAGLE_BASE( aIo )
+        EAGLE_BASE( aIo )
 {
     /*
      * <!ELEMENT sheet (description?, plain?, moduleinsts?, instances?, busses?, nets?)>
@@ -1982,13 +1991,12 @@ ESHEET::ESHEET( wxXmlNode* aSheet, IO_BASE* aIo ) :
         }
         else if( child->GetName() == "moduleinsts" )
         {
-            for( wxXmlNode* moduleinst = child->GetChildren(); moduleinst;
-                 moduleinst = moduleinst->GetNext() )
+            for( wxXmlNode* moduleinst = child->GetChildren(); moduleinst; moduleinst = moduleinst->GetNext() )
             {
                 if( moduleinst->GetName() == "moduleinst" )
                 {
                     std::unique_ptr<EMODULEINST> inst = std::make_unique<EMODULEINST>( moduleinst, aIo );
-                    moduleinsts[ inst->name ] = std::move( inst );
+                    moduleinsts[inst->name] = std::move( inst );
                 }
             }
 
@@ -2031,7 +2039,7 @@ ESHEET::ESHEET( wxXmlNode* aSheet, IO_BASE* aIo ) :
 
 
 ESCHEMATIC_GROUP::ESCHEMATIC_GROUP( wxXmlNode* aSchematicGroup, IO_BASE* aIo ) :
-    EAGLE_BASE( aIo )
+        EAGLE_BASE( aIo )
 {
     /*
      * <!ELEMENT schematic_group (attribute*, description?)>
@@ -2074,7 +2082,7 @@ ESCHEMATIC_GROUP::ESCHEMATIC_GROUP( wxXmlNode* aSchematicGroup, IO_BASE* aIo ) :
 
 
 EMODULE::EMODULE( wxXmlNode* aModule, IO_BASE* aIo ) :
-    EAGLE_BASE( aIo )
+        EAGLE_BASE( aIo )
 {
     /*
      * <!ELEMENT module (description?, ports?, variantdefs?, groups?, parts?, sheets?)>
@@ -2100,10 +2108,10 @@ EMODULE::EMODULE( wxXmlNode* aModule, IO_BASE* aIo ) :
         {
             for( wxXmlNode* port = child->GetChildren(); port; port = port->GetNext() )
             {
-                if( port->GetName() == "port"  )
+                if( port->GetName() == "port" )
                 {
                     std::unique_ptr<EPORT> tmp = std::make_unique<EPORT>( port, aIo );
-                    ports[ tmp->name ] = std::move( tmp );
+                    ports[tmp->name] = std::move( tmp );
                 }
             }
 
@@ -2111,14 +2119,12 @@ EMODULE::EMODULE( wxXmlNode* aModule, IO_BASE* aIo ) :
         }
         else if( child->GetName() == "variantdefs" )
         {
-            for( wxXmlNode* variantdef = child->GetChildren(); variantdef;
-                 variantdef = variantdef->GetNext() )
+            for( wxXmlNode* variantdef = child->GetChildren(); variantdef; variantdef = variantdef->GetNext() )
             {
-                if( variantdef->GetName() == "variantdef"  )
+                if( variantdef->GetName() == "variantdef" )
                 {
-                    std::unique_ptr<EVARIANTDEF> tmp = std::make_unique<EVARIANTDEF>( variantdef,
-                                                                                      aIo );
-                    variantdefs[ tmp->name ] = std::move( tmp );
+                    std::unique_ptr<EVARIANTDEF> tmp = std::make_unique<EVARIANTDEF>( variantdef, aIo );
+                    variantdefs[tmp->name] = std::move( tmp );
                 }
             }
 
@@ -2128,11 +2134,10 @@ EMODULE::EMODULE( wxXmlNode* aModule, IO_BASE* aIo ) :
         {
             for( wxXmlNode* group = child->GetChildren(); group; group = group->GetNext() )
             {
-                if( group->GetName() == "schematic_group"  )
+                if( group->GetName() == "schematic_group" )
                 {
-                    std::unique_ptr<ESCHEMATIC_GROUP> tmp =
-                            std::make_unique<ESCHEMATIC_GROUP>( group, aIo );
-                    groups[ tmp->name ] = std::move( tmp );
+                    std::unique_ptr<ESCHEMATIC_GROUP> tmp = std::make_unique<ESCHEMATIC_GROUP>( group, aIo );
+                    groups[tmp->name] = std::move( tmp );
                 }
             }
 
@@ -2142,10 +2147,10 @@ EMODULE::EMODULE( wxXmlNode* aModule, IO_BASE* aIo ) :
         {
             for( wxXmlNode* part = child->GetChildren(); part; part = part->GetNext() )
             {
-                if( part->GetName() == "part"  )
+                if( part->GetName() == "part" )
                 {
                     std::unique_ptr<EPART> tmp = std::make_unique<EPART>( part, aIo );
-                    parts[ tmp->name ] = std::move( tmp );
+                    parts[tmp->name] = std::move( tmp );
                 }
             }
 
@@ -2155,7 +2160,7 @@ EMODULE::EMODULE( wxXmlNode* aModule, IO_BASE* aIo ) :
         {
             for( wxXmlNode* sheet = child->GetChildren(); sheet; sheet = sheet->GetNext() )
             {
-                if( sheet->GetName() == "sheet"  )
+                if( sheet->GetName() == "sheet" )
                     sheets.emplace_back( std::make_unique<ESHEET>( sheet, aIo ) );
             }
 
@@ -2168,7 +2173,7 @@ EMODULE::EMODULE( wxXmlNode* aModule, IO_BASE* aIo ) :
 
 
 EPORT::EPORT( wxXmlNode* aPort, IO_BASE* aIo ) :
-    EAGLE_BASE( aIo )
+        EAGLE_BASE( aIo )
 {
     /*
      * <!ELEMENT port EMPTY>
@@ -2189,7 +2194,7 @@ EPORT::EPORT( wxXmlNode* aPort, IO_BASE* aIo ) :
 
 
 EVARIANTDEF::EVARIANTDEF( wxXmlNode* aVariantDef, IO_BASE* aIo ) :
-    EAGLE_BASE( aIo )
+        EAGLE_BASE( aIo )
 {
     /*
      * <!ELEMENT variantdef EMPTY>
@@ -2206,7 +2211,7 @@ EVARIANTDEF::EVARIANTDEF( wxXmlNode* aVariantDef, IO_BASE* aIo ) :
 
 
 ENOTE::ENOTE( wxXmlNode* aNote, IO_BASE* aIo ) :
-    EAGLE_BASE( aIo )
+        EAGLE_BASE( aIo )
 {
     /*
      * <!ELEMENT note (#PCDATA)>
@@ -2226,7 +2231,7 @@ ENOTE::ENOTE( wxXmlNode* aNote, IO_BASE* aIo ) :
 
 
 ECOMPATIBILITY::ECOMPATIBILITY( wxXmlNode* aCompatibility, IO_BASE* aIo ) :
-    EAGLE_BASE( aIo )
+        EAGLE_BASE( aIo )
 {
     /*
      * <!ELEMENT compatibility (note)*>
@@ -2242,7 +2247,7 @@ ECOMPATIBILITY::ECOMPATIBILITY( wxXmlNode* aCompatibility, IO_BASE* aIo ) :
 
 
 ESETTING::ESETTING( wxXmlNode* aSetting, IO_BASE* aIo ) :
-    EAGLE_BASE( aIo )
+        EAGLE_BASE( aIo )
 {
     /*
      * <!ELEMENT setting EMPTY>
@@ -2261,7 +2266,7 @@ ESETTING::ESETTING( wxXmlNode* aSetting, IO_BASE* aIo ) :
 
 
 EGRID::EGRID( wxXmlNode* aGrid, IO_BASE* aIo ) :
-    EAGLE_BASE( aIo )
+        EAGLE_BASE( aIo )
 {
     /*
      * <!ELEMENT grid EMPTY>
@@ -2292,7 +2297,7 @@ EGRID::EGRID( wxXmlNode* aGrid, IO_BASE* aIo ) :
 
 
 EFILTER::EFILTER( wxXmlNode* aFilter, IO_BASE* aIo ) :
-    EAGLE_BASE( aIo )
+        EAGLE_BASE( aIo )
 {
     /*
      * <!ELEMENT filter EMPTY>
@@ -2309,7 +2314,7 @@ EFILTER::EFILTER( wxXmlNode* aFilter, IO_BASE* aIo ) :
 
 
 EPACKAGE::EPACKAGE( wxXmlNode* aPackage, IO_BASE* aIo ) :
-    EAGLE_BASE( aIo )
+        EAGLE_BASE( aIo )
 {
     /*
      * <!ELEMENT package (description?, (polygon | wire | text | dimension | circle |
@@ -2383,7 +2388,7 @@ EPACKAGE::EPACKAGE( wxXmlNode* aPackage, IO_BASE* aIo ) :
 
 
 EPACKAGEINSTANCE::EPACKAGEINSTANCE( wxXmlNode* aPackageInstance, IO_BASE* aIo ) :
-    EAGLE_BASE( aIo )
+        EAGLE_BASE( aIo )
 {
     /*
      * <!ELEMENT packageinstance EMPTY>
@@ -2398,7 +2403,7 @@ EPACKAGEINSTANCE::EPACKAGEINSTANCE( wxXmlNode* aPackageInstance, IO_BASE* aIo ) 
 
 
 EPACKAGE3D::EPACKAGE3D( wxXmlNode* aPackage3d, IO_BASE* aIo ) :
-    EAGLE_BASE( aIo )
+        EAGLE_BASE( aIo )
 {
     /*
      * <!ELEMENT package3d (description?, packageinstances?)>
@@ -2426,8 +2431,7 @@ EPACKAGE3D::EPACKAGE3D( wxXmlNode* aPackage3d, IO_BASE* aIo ) :
         }
         else if( child->GetName() == "packageinstances" )
         {
-            for( wxXmlNode* instance = child->GetChildren(); instance;
-                 instance = instance->GetNext() )
+            for( wxXmlNode* instance = child->GetChildren(); instance; instance = instance->GetNext() )
                 packageinstances.emplace_back( std::make_unique<EPACKAGEINSTANCE>( instance, aIo ) );
 
             AdvanceProgressPhase();
@@ -2439,7 +2443,7 @@ EPACKAGE3D::EPACKAGE3D( wxXmlNode* aPackage3d, IO_BASE* aIo ) :
 
 
 ESYMBOL::ESYMBOL( wxXmlNode* aSymbol, IO_BASE* aIo ) :
-    EAGLE_BASE( aIo )
+        EAGLE_BASE( aIo )
 {
     /*
      * <!ELEMENT symbol (description?, (polygon | wire | text | dimension | pin | circle |
@@ -2506,7 +2510,7 @@ ESYMBOL::ESYMBOL( wxXmlNode* aSymbol, IO_BASE* aIo ) :
 
 
 ELIBRARY::ELIBRARY( wxXmlNode* aLibrary, IO_BASE* aIo ) :
-    EAGLE_BASE( aIo )
+        EAGLE_BASE( aIo )
 {
     /*
      * <!ELEMENT library (description?, packages?, packages3d?, symbols?, devicesets?)>
@@ -2540,10 +2544,10 @@ ELIBRARY::ELIBRARY( wxXmlNode* aLibrary, IO_BASE* aIo ) :
         {
             for( wxXmlNode* package = child->GetChildren(); package; package = package->GetNext() )
             {
-                if( package->GetName() == "package"  )
+                if( package->GetName() == "package" )
                 {
                     std::unique_ptr<EPACKAGE> tmp = std::make_unique<EPACKAGE>( package, aIo );
-                    packages[ tmp->name ] = std::move( tmp );
+                    packages[tmp->name] = std::move( tmp );
                 }
             }
 
@@ -2551,14 +2555,12 @@ ELIBRARY::ELIBRARY( wxXmlNode* aLibrary, IO_BASE* aIo ) :
         }
         else if( child->GetName() == "packages3d" )
         {
-            for( wxXmlNode* package3d = child->GetChildren(); package3d;
-                 package3d = package3d->GetNext() )
+            for( wxXmlNode* package3d = child->GetChildren(); package3d; package3d = package3d->GetNext() )
             {
-                if( package3d->GetName() == "package3d"  )
+                if( package3d->GetName() == "package3d" )
                 {
-                    std::unique_ptr<EPACKAGE3D> tmp = std::make_unique<EPACKAGE3D>( package3d,
-                                                                                    aIo );
-                    packages3d[ tmp->name ] = std::move( tmp );
+                    std::unique_ptr<EPACKAGE3D> tmp = std::make_unique<EPACKAGE3D>( package3d, aIo );
+                    packages3d[tmp->name] = std::move( tmp );
                 }
             }
 
@@ -2568,10 +2570,10 @@ ELIBRARY::ELIBRARY( wxXmlNode* aLibrary, IO_BASE* aIo ) :
         {
             for( wxXmlNode* symbol = child->GetChildren(); symbol; symbol = symbol->GetNext() )
             {
-                if( symbol->GetName() == "symbol"  )
+                if( symbol->GetName() == "symbol" )
                 {
                     std::unique_ptr<ESYMBOL> tmp = std::make_unique<ESYMBOL>( symbol, aIo );
-                    symbols[ tmp->name ] = std::move( tmp );
+                    symbols[tmp->name] = std::move( tmp );
                 }
             }
 
@@ -2579,14 +2581,12 @@ ELIBRARY::ELIBRARY( wxXmlNode* aLibrary, IO_BASE* aIo ) :
         }
         else if( child->GetName() == "devicesets" )
         {
-            for( wxXmlNode* deviceset = child->GetChildren(); deviceset;
-                 deviceset = deviceset->GetNext() )
+            for( wxXmlNode* deviceset = child->GetChildren(); deviceset; deviceset = deviceset->GetNext() )
             {
-                if( deviceset->GetName() == "deviceset"  )
+                if( deviceset->GetName() == "deviceset" )
                 {
-                    std::unique_ptr<EDEVICE_SET> tmp = std::make_unique<EDEVICE_SET>( deviceset,
-                                                                                      aIo );
-                    devicesets[ tmp->name ] = std::move( tmp );
+                    std::unique_ptr<EDEVICE_SET> tmp = std::make_unique<EDEVICE_SET>( deviceset, aIo );
+                    devicesets[tmp->name] = std::move( tmp );
                 }
             }
 
@@ -2617,7 +2617,7 @@ wxString ELIBRARY::GetName() const
 
 
 EAPPROVED::EAPPROVED( wxXmlNode* aApproved, IO_BASE* aIo ) :
-    EAGLE_BASE( aIo )
+        EAGLE_BASE( aIo )
 {
     /*
      * <!ELEMENT approved EMPTY>
@@ -2632,7 +2632,7 @@ EAPPROVED::EAPPROVED( wxXmlNode* aApproved, IO_BASE* aIo ) :
 
 
 ESCHEMATIC::ESCHEMATIC( wxXmlNode* aSchematic, IO_BASE* aIo ) :
-    EAGLE_BASE( aIo )
+        EAGLE_BASE( aIo )
 {
     /*
      * <!ELEMENT schematic (description?, libraries?, attributes?, variantdefs?, classes?,
@@ -2655,7 +2655,7 @@ ESCHEMATIC::ESCHEMATIC( wxXmlNode* aSchematic, IO_BASE* aIo ) :
         {
             for( wxXmlNode* library = child->GetChildren(); library; library = library->GetNext() )
             {
-                if( library->GetName() == "library"  )
+                if( library->GetName() == "library" )
                 {
                     std::unique_ptr<ELIBRARY> tmp = std::make_unique<ELIBRARY>( library, aIo );
 
@@ -2665,7 +2665,7 @@ ESCHEMATIC::ESCHEMATIC( wxXmlNode* aSchematic, IO_BASE* aIo ) :
                     // file has an invalid format.
                     if( libraries.find( libName ) != libraries.end() )
                     {
-                        wxString uniqueName;
+                        wxString           uniqueName;
                         std::set<wxString> usedNames;
 
                         for( const auto& [setName, setLibrary] : libraries )
@@ -2685,7 +2685,7 @@ ESCHEMATIC::ESCHEMATIC( wxXmlNode* aSchematic, IO_BASE* aIo ) :
                         libName = uniqueName;
                     }
 
-                    libraries[ libName ] = std::move( tmp );
+                    libraries[libName] = std::move( tmp );
                 }
             }
 
@@ -2693,13 +2693,12 @@ ESCHEMATIC::ESCHEMATIC( wxXmlNode* aSchematic, IO_BASE* aIo ) :
         }
         else if( child->GetName() == "attributes" )
         {
-            for( wxXmlNode* attribute = child->GetChildren(); attribute;
-                 attribute = attribute->GetNext() )
+            for( wxXmlNode* attribute = child->GetChildren(); attribute; attribute = attribute->GetNext() )
             {
-                if( attribute->GetName() == "attribute"  )
+                if( attribute->GetName() == "attribute" )
                 {
                     std::unique_ptr<EATTR> tmp = std::make_unique<EATTR>( attribute, aIo );
-                    attributes[ tmp->name ] = std::move( tmp );
+                    attributes[tmp->name] = std::move( tmp );
                 }
             }
 
@@ -2707,14 +2706,12 @@ ESCHEMATIC::ESCHEMATIC( wxXmlNode* aSchematic, IO_BASE* aIo ) :
         }
         else if( child->GetName() == "variantdefs" )
         {
-            for( wxXmlNode* variantdef = child->GetChildren(); variantdef;
-                 variantdef = variantdef->GetNext() )
+            for( wxXmlNode* variantdef = child->GetChildren(); variantdef; variantdef = variantdef->GetNext() )
             {
-                if( variantdef->GetName() == "variantdef"  )
+                if( variantdef->GetName() == "variantdef" )
                 {
-                    std::unique_ptr<EVARIANTDEF> tmp = std::make_unique<EVARIANTDEF>( variantdef,
-                                                                                      aIo );
-                    variantdefs[ tmp->name ] = std::move( tmp );
+                    std::unique_ptr<EVARIANTDEF> tmp = std::make_unique<EVARIANTDEF>( variantdef, aIo );
+                    variantdefs[tmp->name] = std::move( tmp );
                 }
             }
 
@@ -2724,10 +2721,10 @@ ESCHEMATIC::ESCHEMATIC( wxXmlNode* aSchematic, IO_BASE* aIo ) :
         {
             for( wxXmlNode* eclass = child->GetChildren(); eclass; eclass = eclass->GetNext() )
             {
-                if( eclass->GetName() == "class"  )
+                if( eclass->GetName() == "class" )
                 {
                     std::unique_ptr<ECLASS> tmp = std::make_unique<ECLASS>( eclass, aIo );
-                    classes[ tmp->number ] = std::move( tmp );
+                    classes[tmp->number] = std::move( tmp );
                 }
             }
 
@@ -2737,10 +2734,10 @@ ESCHEMATIC::ESCHEMATIC( wxXmlNode* aSchematic, IO_BASE* aIo ) :
         {
             for( wxXmlNode* mod = child->GetChildren(); mod; mod = mod->GetNext() )
             {
-                if( mod->GetName() == "module"  )
+                if( mod->GetName() == "module" )
                 {
                     std::unique_ptr<EMODULE> tmp = std::make_unique<EMODULE>( mod, aIo );
-                    modules[ tmp->name ] = std::move( tmp );
+                    modules[tmp->name] = std::move( tmp );
                 }
             }
 
@@ -2750,11 +2747,10 @@ ESCHEMATIC::ESCHEMATIC( wxXmlNode* aSchematic, IO_BASE* aIo ) :
         {
             for( wxXmlNode* group = child->GetChildren(); group; group = group->GetNext() )
             {
-                if( group->GetName() == "schematic_group"  )
+                if( group->GetName() == "schematic_group" )
                 {
-                    std::unique_ptr<ESCHEMATIC_GROUP> tmp =
-                            std::make_unique<ESCHEMATIC_GROUP>( group, aIo );
-                    groups[ tmp->name ] = std::move( tmp );
+                    std::unique_ptr<ESCHEMATIC_GROUP> tmp = std::make_unique<ESCHEMATIC_GROUP>( group, aIo );
+                    groups[tmp->name] = std::move( tmp );
                 }
             }
 
@@ -2764,10 +2760,10 @@ ESCHEMATIC::ESCHEMATIC( wxXmlNode* aSchematic, IO_BASE* aIo ) :
         {
             for( wxXmlNode* part = child->GetChildren(); part; part = part->GetNext() )
             {
-                if( part->GetName() == "part"  )
+                if( part->GetName() == "part" )
                 {
                     std::unique_ptr<EPART> tmp = std::make_unique<EPART>( part, aIo );
-                    parts[ tmp->name ] = std::move( tmp );
+                    parts[tmp->name] = std::move( tmp );
                 }
             }
 
@@ -2777,7 +2773,7 @@ ESCHEMATIC::ESCHEMATIC( wxXmlNode* aSchematic, IO_BASE* aIo ) :
         {
             for( wxXmlNode* sheet = child->GetChildren(); sheet; sheet = sheet->GetNext() )
             {
-                if( sheet->GetName() == "sheet"  )
+                if( sheet->GetName() == "sheet" )
                     sheets.emplace_back( std::make_unique<ESHEET>( sheet, aIo ) );
             }
 
@@ -2787,7 +2783,7 @@ ESCHEMATIC::ESCHEMATIC( wxXmlNode* aSchematic, IO_BASE* aIo ) :
         {
             for( wxXmlNode* error = child->GetChildren(); error; error = error->GetNext() )
             {
-                if( error->GetName() == "approved"  )
+                if( error->GetName() == "approved" )
                     errors.emplace_back( std::make_unique<EAPPROVED>( error, aIo ) );
             }
 
@@ -2800,7 +2796,7 @@ ESCHEMATIC::ESCHEMATIC( wxXmlNode* aSchematic, IO_BASE* aIo ) :
 
 
 EDRAWING::EDRAWING( wxXmlNode* aDrawing, IO_BASE* aIo ) :
-    EAGLE_BASE( aIo )
+        EAGLE_BASE( aIo )
 {
     /*
      * <!ELEMENT drawing (settings?, grid?, filters?, layers, (library | schematic | board))>
@@ -2855,7 +2851,7 @@ EDRAWING::EDRAWING( wxXmlNode* aDrawing, IO_BASE* aIo ) :
 
 
 EAGLE_DOC::EAGLE_DOC( wxXmlNode* aEagleDoc, IO_BASE* aIo ) :
-    EAGLE_BASE( aIo )
+        EAGLE_BASE( aIo )
 {
     /*
      * <!ELEMENT eagle (compatibility?, drawing, compatibility?)>

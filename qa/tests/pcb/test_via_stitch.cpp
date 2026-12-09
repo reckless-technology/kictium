@@ -64,8 +64,8 @@ static SHAPE_POLY_SET makeRectPoly( int aX1, int aY1, int aX2, int aY2 )
 
 static void configureStitch( PCB_VIA_STITCH* aStitch )
 {
-    aStitch->SetOutline( makeRectPoly( pcbIUScale.mmToIU( 2 ), pcbIUScale.mmToIU( 2 ),
-                                       pcbIUScale.mmToIU( 18 ), pcbIUScale.mmToIU( 18 ) ) );
+    aStitch->SetOutline( makeRectPoly( pcbIUScale.mmToIU( 2 ), pcbIUScale.mmToIU( 2 ), pcbIUScale.mmToIU( 18 ),
+                                       pcbIUScale.mmToIU( 18 ) ) );
     aStitch->SetPitch( pcbIUScale.mmToIU( 2 ) );
     aStitch->SetLayout( PCB_VIA_STITCH_LAYOUT::STAGGERED );
     aStitch->SetMode( PCB_VIA_STITCH_MODE::STITCH );
@@ -106,16 +106,17 @@ BOOST_AUTO_TEST_CASE( GuardEnvelopeSampling )
     const int pitch = pcbIUScale.mmToIU( 2 );
 
     // 20mm x 10mm rectangle: a 60mm perimeter, so ~30 samples before the spacing filter.
-    SHAPE_POLY_SET envelope = makeRectPoly( 0, 0, pcbIUScale.mmToIU( 20 ),
-                                            pcbIUScale.mmToIU( 10 ) );
+    SHAPE_POLY_SET envelope = makeRectPoly( 0, 0, pcbIUScale.mmToIU( 20 ), pcbIUScale.mmToIU( 10 ) );
 
-    auto acceptAll = []( const VECTOR2I& ) { return true; };
+    auto acceptAll = []( const VECTOR2I& )
+    {
+        return true;
+    };
 
     // Nothing inside the rectangle to guard, so no pair is exempt from the spacing minimum.
     SHAPE_POLY_SET noGuarded;
 
-    std::vector<VECTOR2I> samples =
-            PCB_VIA_STITCH::SampleGuardEnvelope( envelope, noGuarded, pitch, acceptAll );
+    std::vector<VECTOR2I> samples = PCB_VIA_STITCH::SampleGuardEnvelope( envelope, noGuarded, pitch, acceptAll );
 
     // A 60mm perimeter walked every 2mm can't produce many fewer than 30 without the
     // spacing filter having gone haywire; the corners are the only place it can bite.
@@ -144,12 +145,11 @@ BOOST_AUTO_TEST_CASE( GuardEnvelopeSampling )
     // Positions the caller rejects are dropped rather than nudged elsewhere.
     const int midX = pcbIUScale.mmToIU( 10 );
 
-    std::vector<VECTOR2I> leftHalf = PCB_VIA_STITCH::SampleGuardEnvelope(
-            envelope, noGuarded, pitch,
-            [&]( const VECTOR2I& aPt )
-            {
-                return aPt.x < midX;
-            } );
+    std::vector<VECTOR2I> leftHalf = PCB_VIA_STITCH::SampleGuardEnvelope( envelope, noGuarded, pitch,
+                                                                          [&]( const VECTOR2I& aPt )
+                                                                          {
+                                                                              return aPt.x < midX;
+                                                                          } );
 
     BOOST_CHECK( !leftHalf.empty() );
     BOOST_CHECK_LT( leftHalf.size(), samples.size() );
@@ -169,26 +169,26 @@ BOOST_AUTO_TEST_CASE( GuardEnvelopeCoversBothSidesAtCoarsePitch )
     // (trackWidth + viaSize + 2 * clearance), which a coarse pitch's 0.7 * pitch spacing
     // minimum swallows whole.  Culling on that alone leaves one side of the trace bare.
     const int trackWidth = pcbIUScale.mmToIU( 0.2 );
-    const int envelopeOffset = pcbIUScale.mmToIU( 0.607 );   // via radius + clearance + slop
+    const int envelopeOffset = pcbIUScale.mmToIU( 0.607 ); // via radius + clearance + slop
     const int traceLen = pcbIUScale.mmToIU( 20 );
     const int centreY = pcbIUScale.mmToIU( 10 );
 
     // Horizontal trace, and the slab standing off it on both sides.
-    SHAPE_POLY_SET guarded = makeRectPoly( 0, centreY - trackWidth / 2, traceLen,
-                                           centreY + trackWidth / 2 );
-    SHAPE_POLY_SET envelope = makeRectPoly( -envelopeOffset, centreY - envelopeOffset,
-                                            traceLen + envelopeOffset,
+    SHAPE_POLY_SET guarded = makeRectPoly( 0, centreY - trackWidth / 2, traceLen, centreY + trackWidth / 2 );
+    SHAPE_POLY_SET envelope = makeRectPoly( -envelopeOffset, centreY - envelopeOffset, traceLen + envelopeOffset,
                                             centreY + envelopeOffset );
 
-    auto acceptAll = []( const VECTOR2I& ) { return true; };
+    auto acceptAll = []( const VECTOR2I& )
+    {
+        return true;
+    };
 
     // 2mm is the default pitch, and 0.7 * 2mm = 1.4mm overshoots the 1.214mm gap between
     // the facing rows.
     const int pitch = pcbIUScale.mmToIU( 2 );
     BOOST_REQUIRE_GT( pitch * 0.7, 2.0 * envelopeOffset );
 
-    std::vector<VECTOR2I> samples =
-            PCB_VIA_STITCH::SampleGuardEnvelope( envelope, guarded, pitch, acceptAll );
+    std::vector<VECTOR2I> samples = PCB_VIA_STITCH::SampleGuardEnvelope( envelope, guarded, pitch, acceptAll );
 
     int above = 0;
     int below = 0;
@@ -315,8 +315,7 @@ BOOST_AUTO_TEST_CASE( SexprSaveLoad )
     BOOST_CHECK_EQUAL( loadedCells->front(), VECTOR2I( 3, 3 ) );
 
     std::ifstream in( path );
-    std::string   text( ( std::istreambuf_iterator<char>( in ) ),
-                        std::istreambuf_iterator<char>() );
+    std::string   text( ( std::istreambuf_iterator<char>( in ) ), std::istreambuf_iterator<char>() );
 
     BOOST_CHECK( text.find( "excluded_grid_cells" ) != std::string::npos );
     BOOST_CHECK( text.find( "(ij 3 3)" ) != std::string::npos );
@@ -498,10 +497,10 @@ struct STITCH_FIXTURE_BASE
         return positions;
     }
 
-    std::unique_ptr<BOARD>  m_board;
-    PCB_VIA_STITCH*         m_stitch = nullptr;
-    TOOL_MANAGER            m_toolMgr;
-    KI_TEST::DUMMY_TOOL*    m_dummyTool = nullptr;
+    std::unique_ptr<BOARD> m_board;
+    PCB_VIA_STITCH*        m_stitch = nullptr;
+    TOOL_MANAGER           m_toolMgr;
+    KI_TEST::DUMMY_TOOL*   m_dummyTool = nullptr;
 };
 
 
@@ -514,8 +513,7 @@ struct STITCH_SYNTHETIC_FIXTURE : public STITCH_FIXTURE_BASE
         m_board = std::make_unique<BOARD>();
         m_board->Add( new NETINFO_ITEM( m_board.get(), wxT( "GND" ), 1 ) );
 
-        auto drcEngine =
-                std::make_shared<DRC_ENGINE>( m_board.get(), &m_board->GetDesignSettings() );
+        auto drcEngine = std::make_shared<DRC_ENGINE>( m_board.get(), &m_board->GetDesignSettings() );
         drcEngine->InitEngine( wxFileName() );
         m_board->GetDesignSettings().m_DRCEngine = drcEngine;
     }
@@ -691,8 +689,7 @@ BOOST_FIXTURE_TEST_CASE( UpdateDeltaStability, STITCH_UPDATE_FIXTURE )
             positions.push_back( item->GetPosition() );
     }
 
-    const int64_t minDistSq =
-            (int64_t) pcbIUScale.mmToIU( 2 ) * pcbIUScale.mmToIU( 2 ) - 1;
+    const int64_t minDistSq = (int64_t) pcbIUScale.mmToIU( 2 ) * pcbIUScale.mmToIU( 2 ) - 1;
 
     for( size_t i = 0; i < positions.size(); ++i )
     {
@@ -701,8 +698,7 @@ BOOST_FIXTURE_TEST_CASE( UpdateDeltaStability, STITCH_UPDATE_FIXTURE )
             VECTOR2I d = positions[i] - positions[j];
             int64_t  distSq = (int64_t) d.x * d.x + (int64_t) d.y * d.y;
 
-            BOOST_CHECK_MESSAGE( distSq >= minDistSq,
-                                 "vias " << i << " and " << j << " closer than the pitch" );
+            BOOST_CHECK_MESSAGE( distSq >= minDistSq, "vias " << i << " and " << j << " closer than the pitch" );
         }
     }
 
@@ -828,8 +824,8 @@ BOOST_FIXTURE_TEST_CASE( PartialOuterPourStillStitchesInnerPlanes, STITCH_PARTIA
     std::set<VECTOR2I> positions = childViaPositions();
     BOOST_REQUIRE_GT( positions.size(), 10 );
 
-    bool overThreeLayers = false;   // F_Cu plus both planes
-    bool overTwoLayers = false;     // the planes alone
+    bool overThreeLayers = false; // F_Cu plus both planes
+    bool overTwoLayers = false;   // the planes alone
 
     for( const VECTOR2I& pos : positions )
     {
@@ -840,8 +836,7 @@ BOOST_FIXTURE_TEST_CASE( PartialOuterPourStillStitchesInnerPlanes, STITCH_PARTIA
     }
 
     BOOST_CHECK( overThreeLayers );
-    BOOST_CHECK_MESSAGE( overTwoLayers,
-                         "no vias placed where only the two inner planes overlap" );
+    BOOST_CHECK_MESSAGE( overTwoLayers, "no vias placed where only the two inner planes overlap" );
 }
 
 
@@ -919,15 +914,13 @@ BOOST_FIXTURE_TEST_CASE( PadsBlockStitchingWithSolidZoneConnections, STITCH_BOAR
 
     for( PAD* pad : pads )
     {
-        if( pad->GetNetCode() == m_stitch->GetNetCode()
-                && m_stitch->Outline().Contains( pad->GetPosition() ) )
+        if( pad->GetNetCode() == m_stitch->GetNetCode() && m_stitch->Outline().Contains( pad->GetPosition() ) )
         {
             sameNetPadsInside++;
         }
     }
 
-    BOOST_REQUIRE_MESSAGE( sameNetPadsInside > 0,
-                           "no pads on the stitch net sit inside the stitch outline" );
+    BOOST_REQUIRE_MESSAGE( sameNetPadsInside > 0, "no pads on the stitch net sit inside the stitch outline" );
 
     regenerate();
 
@@ -948,14 +941,12 @@ BOOST_FIXTURE_TEST_CASE( PadsBlockStitchingWithSolidZoneConnections, STITCH_BOAR
                 if( !pad->FlashLayer( layer ) )
                     continue;
 
-                BOOST_CHECK_MESSAGE(
-                        !pad->GetEffectiveShape( layer )->Collide( &viaCopper ),
-                        wxString::Format( "Via at (%.3f, %.3f) sits on pad %s of %s (net %s)",
-                                          pcbIUScale.IUTomm( via->GetPosition().x ),
-                                          pcbIUScale.IUTomm( via->GetPosition().y ),
-                                          pad->GetNumber(),
-                                          pad->GetParentFootprint()->GetReferenceAsString(),
-                                          pad->GetNetname() ) );
+                BOOST_CHECK_MESSAGE( !pad->GetEffectiveShape( layer )->Collide( &viaCopper ),
+                                     wxString::Format( "Via at (%.3f, %.3f) sits on pad %s of %s (net %s)",
+                                                       pcbIUScale.IUTomm( via->GetPosition().x ),
+                                                       pcbIUScale.IUTomm( via->GetPosition().y ), pad->GetNumber(),
+                                                       pad->GetParentFootprint()->GetReferenceAsString(),
+                                                       pad->GetNetname() ) );
             }
         }
     }
@@ -990,14 +981,12 @@ BOOST_FIXTURE_TEST_CASE( FootprintRuleAreaBlocksStitchVias, STITCH_BOARD_FIXTURE
     SHAPE_POLY_SET outsideStitch = keepout;
     outsideStitch.BooleanSubtract( m_stitch->Outline() );
 
-    BOOST_REQUIRE_MESSAGE( outsideStitch.IsEmpty(),
-                           "keepout is not wholly inside the stitch outline" );
+    BOOST_REQUIRE_MESSAGE( outsideStitch.IsEmpty(), "keepout is not wholly inside the stitch outline" );
 
     // Sanity: The footprint-frame outline has to land somewhere else entirely, or reading the
     // wrong frame would happen to give the right answer and the test would prove nothing.
-    BOOST_REQUIRE_MESSAGE(
-            !keepout.BBox().Intersects( ruleArea->GetLibraryOutline().BBox() ),
-            "footprint frame and board frame overlap; test can't discriminate" );
+    BOOST_REQUIRE_MESSAGE( !keepout.BBox().Intersects( ruleArea->GetLibraryOutline().BBox() ),
+                           "footprint frame and board frame overlap; test can't discriminate" );
 
     regenerate();
 
@@ -1007,10 +996,9 @@ BOOST_FIXTURE_TEST_CASE( FootprintRuleAreaBlocksStitchVias, STITCH_BOARD_FIXTURE
 
     for( const VECTOR2I& pos : positions )
     {
-        BOOST_CHECK_MESSAGE(
-                !keepout.Contains( pos, -1, 0, true ),
-                wxString::Format( "Via at (%.3f, %.3f) sits inside the footprint via keepout",
-                                  pcbIUScale.IUTomm( pos.x ), pcbIUScale.IUTomm( pos.y ) ) );
+        BOOST_CHECK_MESSAGE( !keepout.Contains( pos, -1, 0, true ),
+                             wxString::Format( "Via at (%.3f, %.3f) sits inside the footprint via keepout",
+                                               pcbIUScale.IUTomm( pos.x ), pcbIUScale.IUTomm( pos.y ) ) );
     }
 }
 

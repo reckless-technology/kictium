@@ -425,9 +425,8 @@ wxString DRC_RULE_LOADER::cleanStrippedCondition( const wxString& aCondition )
 
 
 std::shared_ptr<DRC_RE_BASE_CONSTRAINT_DATA>
-DRC_RULE_LOADER::createConstraintData( DRC_RULE_EDITOR_CONSTRAINT_NAME   aPanel,
-                                        const DRC_RULE&                   aRule,
-                                        const std::set<DRC_CONSTRAINT_T>& aClaimedConstraints )
+DRC_RULE_LOADER::createConstraintData( DRC_RULE_EDITOR_CONSTRAINT_NAME aPanel, const DRC_RULE& aRule,
+                                       const std::set<DRC_CONSTRAINT_T>& aClaimedConstraints )
 {
     switch( aPanel )
     {
@@ -626,8 +625,8 @@ DRC_RULE_LOADER::createConstraintData( DRC_RULE_EDITOR_CONSTRAINT_NAME   aPanel,
             double maxMM = toMM( length->GetValue().Max() );
 
             // A rule without an optimum gets the window center, so saving keeps its min and max
-            double optMM = length->GetValue().HasOpt() ? toMM( length->GetValue().PinnedOpt() )
-                                                       : ( minMM + maxMM ) / 2.0;
+            double optMM =
+                    length->GetValue().HasOpt() ? toMM( length->GetValue().PinnedOpt() ) : ( minMM + maxMM ) / 2.0;
 
             data->SetOptimumLength( optMM );
             data->SetTolerance( ( maxMM - minMM ) / 2.0 );
@@ -794,8 +793,7 @@ DRC_RULE_LOADER::createConstraintData( DRC_RULE_EDITOR_CONSTRAINT_NAME   aPanel,
 }
 
 
-std::vector<DRC_RE_LOADED_PANEL_ENTRY> DRC_RULE_LOADER::LoadRule( const DRC_RULE& aRule,
-                                                                   const wxString& aOriginalText )
+std::vector<DRC_RE_LOADED_PANEL_ENTRY> DRC_RULE_LOADER::LoadRule( const DRC_RULE& aRule, const wxString& aOriginalText )
 {
     std::vector<DRC_RE_LOADED_PANEL_ENTRY> entries;
 
@@ -1195,12 +1193,8 @@ wxString DRC_RULE_LOADER::ExtractRuleText( const wxString& aContent, const wxStr
         {
             size_t afterMatch = pos + unquotedSearch.length();
 
-            if( afterMatch >= aContent.length()
-                || aContent[afterMatch] == ')'
-                || aContent[afterMatch] == ' '
-                || aContent[afterMatch] == '\n'
-                || aContent[afterMatch] == '\r'
-                || aContent[afterMatch] == '\t' )
+            if( afterMatch >= aContent.length() || aContent[afterMatch] == ')' || aContent[afterMatch] == ' '
+                || aContent[afterMatch] == '\n' || aContent[afterMatch] == '\r' || aContent[afterMatch] == '\t' )
             {
                 startPos = pos;
                 break;

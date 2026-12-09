@@ -43,8 +43,8 @@ static void IterateOverPositionsAndReferences( T* aItem, void ( *aCallback )( T*
             {
                 for( int refY = YMIN; refY <= YMAX; refY += YSTEP )
                 {
-                    BOOST_TEST_CONTEXT( wxString::Format( "Position: %d %d, Reference: %d %d",
-                                                          posX, posY, refX, refY ) )
+                    BOOST_TEST_CONTEXT(
+                            wxString::Format( "Position: %d %d, Reference: %d %d", posX, posY, refX, refY ) )
                     {
                         aItem->SetPosition( VECTOR2I( posX, posY ) );
                         aCallback( aItem, VECTOR2I( refX, refY ) );

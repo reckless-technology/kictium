@@ -44,8 +44,7 @@ int mm( double aMillimetres )
 
 
 /// Add a footprint with a single rectangular front courtyard centred on its origin.
-FOOTPRINT* addFootprint( BOARD& aBoard, const wxString& aRef, const VECTOR2I& aPos,
-                         const VECTOR2I& aCourtyardSize )
+FOOTPRINT* addFootprint( BOARD& aBoard, const wxString& aRef, const VECTOR2I& aPos, const VECTOR2I& aCourtyardSize )
 {
     std::unique_ptr<FOOTPRINT> footprint = std::make_unique<FOOTPRINT>( &aBoard );
 
@@ -102,11 +101,11 @@ std::set<FOOTPRINT*> indexOverlap( const FOOTPRINT_COURTYARD_INDEX& aIndex, cons
     std::set<FOOTPRINT*> result;
 
     aIndex.QueryOverlapping( aBox,
-            [&]( FOOTPRINT* aFootprint ) -> bool
-            {
-                result.insert( aFootprint );
-                return true;
-            } );
+                             [&]( FOOTPRINT* aFootprint ) -> bool
+                             {
+                                 result.insert( aFootprint );
+                                 return true;
+                             } );
 
     return result;
 }
@@ -138,9 +137,9 @@ BOOST_AUTO_TEST_CASE( MatchesBruteForceScan )
     FOOTPRINT_COURTYARD_INDEX index( &board );
 
     const std::vector<BOX2I> queries = {
-        BOX2I( VECTOR2I( mm( -5 ), mm( -5 ) ), VECTOR2I( mm( 10 ), mm( 10 ) ) ),   // around U1 only
-        BOX2I( VECTOR2I( mm( 200 ), mm( 200 ) ), VECTOR2I( mm( 10 ), mm( 10 ) ) ), // empty region
-        BOX2I( VECTOR2I( mm( 20 ), mm( 40 ) ), VECTOR2I( mm( 5 ), mm( 5 ) ) ),     // only U4's large courtyard
+        BOX2I( VECTOR2I( mm( -5 ), mm( -5 ) ), VECTOR2I( mm( 10 ), mm( 10 ) ) ),    // around U1 only
+        BOX2I( VECTOR2I( mm( 200 ), mm( 200 ) ), VECTOR2I( mm( 10 ), mm( 10 ) ) ),  // empty region
+        BOX2I( VECTOR2I( mm( 20 ), mm( 40 ) ), VECTOR2I( mm( 5 ), mm( 5 ) ) ),      // only U4's large courtyard
         BOX2I( VECTOR2I( mm( -50 ), mm( -50 ) ), VECTOR2I( mm( 250 ), mm( 250 ) ) ) // everything
     };
 

@@ -200,10 +200,10 @@ MODEL3D_FORMAT_TYPE fileType( const char* aFileName )
         return FMT_WRZ;
 
     if( ext == wxT( "idf" ) )
-        return FMT_IDF;     // component outline
+        return FMT_IDF; // component outline
 
     if( ext == wxT( "emn" ) )
-        return FMT_EMN;     // PCB assembly
+        return FMT_EMN; // PCB assembly
 
     if( ext == wxT( "stpz" ) || ext == wxT( "gz" ) )
         return FMT_STEPZ;
@@ -213,7 +213,7 @@ MODEL3D_FORMAT_TYPE fileType( const char* aFileName )
     if( ifile.fail() )
         return FMT_NONE;
 
-    char iline[82];
+    char                iline[82];
     MODEL3D_FORMAT_TYPE format_type = FMT_NONE;
 
     // The expected header should be the first line.
@@ -226,7 +226,7 @@ MODEL3D_FORMAT_TYPE fileType( const char* aFileName )
         memset( iline, 0, 82 );
         ifile.getline( iline, 82 );
 
-        iline[81] = 0;  // ensure NULL termination when string is too long
+        iline[81] = 0; // ensure NULL termination when string is too long
 
         // check for STEP in Part 21 format
         // (this can give false positives since Part 21 is not exclusively STEP)
@@ -256,8 +256,8 @@ MODEL3D_FORMAT_TYPE fileType( const char* aFileName )
         }
 
         // Only a comment (starting by "/*") is allowed as header
-        if( strncmp( iline, "/*", 2 ) != 0 )    // not a comment
-             break;
+        if( strncmp( iline, "/*", 2 ) != 0 ) // not a comment
+            break;
     }
 
     CLOSE_STREAM( ifile );
@@ -266,8 +266,7 @@ MODEL3D_FORMAT_TYPE fileType( const char* aFileName )
 }
 
 
-static VECTOR2D CircleCenterFrom3Points( const VECTOR2D& p1, const VECTOR2D& p2,
-                                         const VECTOR2D& p3 )
+static VECTOR2D CircleCenterFrom3Points( const VECTOR2D& p1, const VECTOR2D& p2, const VECTOR2D& p3 )
 {
     VECTOR2D center;
 
@@ -327,9 +326,9 @@ static SHAPE_LINE_CHAIN approximateLineChainWithArcs( const SHAPE_LINE_CHAIN& aS
         VECTOR2D p1 = aSrc.CPoint( i - 2 );
         VECTOR2D p2 = aSrc.CPoint( i - 1 );
 
-        APPROX_DBG( std::cout << i << " " << aSrc.CPoint( i ) << " " << ( i - 3 ) << " "
-                              << VECTOR2I( p0 ) << " " << ( i - 2 ) << " " << VECTOR2I( p1 ) << " "
-                              << ( i - 1 ) << " " << VECTOR2I( p2 ) << std::endl );
+        APPROX_DBG( std::cout << i << " " << aSrc.CPoint( i ) << " " << ( i - 3 ) << " " << VECTOR2I( p0 ) << " "
+                              << ( i - 2 ) << " " << VECTOR2I( p1 ) << " " << ( i - 1 ) << " " << VECTOR2I( p2 )
+                              << std::endl );
 
         VECTOR2D v01 = p1 - p0;
         VECTOR2D v12 = p2 - p1;
@@ -373,34 +372,30 @@ static SHAPE_LINE_CHAIN approximateLineChainWithArcs( const SHAPE_LINE_CHAIN& aS
                 double    d_tl = ( p_test - p_prev ).EuclideanNorm();
                 double    rad_dev = std::abs( radius - rad_test );
 
-                APPROX_DBG( std::cout << " " << j << " " << aSrc.CPoint( j ) << " rad "
-                                      << int64_t( rad_test ) << " ref " << int64_t( radius )
-                                      << std::endl );
+                APPROX_DBG( std::cout << " " << j << " " << aSrc.CPoint( j ) << " rad " << int64_t( rad_test )
+                                      << " ref " << int64_t( radius ) << std::endl );
 
                 if( rad_dev > c_radiusDeviation )
                 {
-                    APPROX_DBG( std::cout << "  " << j
-                                          << " Radius deviation too large: " << int64_t( rad_dev )
-                                          << " > " << c_radiusDeviation << std::endl );
+                    APPROX_DBG( std::cout << "  " << j << " Radius deviation too large: " << int64_t( rad_dev ) << " > "
+                                          << c_radiusDeviation << std::endl );
                     break;
                 }
 
                 // Larger angles are allowed for smaller geometry
-                double maxAngleDiff =
-                        std::max( std::max( d01, d12 ), d_tl ) < c_smallSize ? 46.0 : 30.0;
+                double maxAngleDiff = std::max( std::max( d01, d12 ), d_tl ) < c_smallSize ? 46.0 : 30.0;
 
                 double a_diff_test = ( a_prev - a_test ).Normalize180().AsDegrees();
                 if( std::abs( a_diff_test ) >= maxAngleDiff )
                 {
-                    APPROX_DBG( std::cout << "  " << j << " Angles differ too much " << a_diff_test
-                                          << std::endl );
+                    APPROX_DBG( std::cout << "  " << j << " Angles differ too much " << a_diff_test << std::endl );
                     break;
                 }
 
                 if( std::abs( d_tl - d01 ) > ( std::max( d_tl, d01 ) * c_relLengthDeviation ) )
                 {
-                    APPROX_DBG( std::cout << "  " << j << " Lengths differ too much " << d_tl
-                                          << "; " << d01 << std::endl );
+                    APPROX_DBG( std::cout << "  " << j << " Lengths differ too much " << d_tl << "; " << d01
+                                          << std::endl );
                     break;
                 }
 
@@ -413,8 +408,7 @@ static SHAPE_LINE_CHAIN approximateLineChainWithArcs( const SHAPE_LINE_CHAIN& aS
         if( last != c_last_none )
         {
             // Try to add an arc, testing for self-interference
-            SHAPE_ARC arc( aSrc.CPoint( first ), aSrc.CPoint( ( first + last ) / 2 ),
-                           aSrc.CPoint( last ), 0 );
+            SHAPE_ARC arc( aSrc.CPoint( first ), aSrc.CPoint( ( first + last ) / 2 ), aSrc.CPoint( last ), 0 );
 
             // Reject arcs with small central angles as they represent nearly-straight segments.
             // A large-radius arc through nearly-collinear points should remain as line segments.
@@ -422,8 +416,7 @@ static SHAPE_LINE_CHAIN approximateLineChainWithArcs( const SHAPE_LINE_CHAIN& aS
 
             if( std::abs( centralAngle.AsDegrees() ) < c_minArcCentralAngle.AsDegrees() )
             {
-                APPROX_DBG( std::cout << "  Arc central angle too small: "
-                                      << centralAngle.AsDegrees() << " < "
+                APPROX_DBG( std::cout << "  Arc central angle too small: " << centralAngle.AsDegrees() << " < "
                                       << c_minArcCentralAngle.AsDegrees() << std::endl );
                 last = c_last_none;
             }
@@ -438,8 +431,8 @@ static SHAPE_LINE_CHAIN approximateLineChainWithArcs( const SHAPE_LINE_CHAIN& aS
 
                 if( dist > c_radiusDeviation )
                 {
-                    APPROX_DBG( std::cout << "  Point " << k << " too far from arc: " << dist
-                                          << " > " << c_radiusDeviation << std::endl );
+                    APPROX_DBG( std::cout << "  Point " << k << " too far from arc: " << dist << " > "
+                                          << c_radiusDeviation << std::endl );
                     last = c_last_none;
                 }
             }
@@ -469,8 +462,8 @@ static SHAPE_LINE_CHAIN approximateLineChainWithArcs( const SHAPE_LINE_CHAIN& aS
                     // Add arc
                     dst.Append( arc );
 
-                    APPROX_DBG( std::cout << " Add arc start " << arc.GetP0() << " mid "
-                                          << arc.GetArcMid() << " end " << arc.GetP1() << std::endl );
+                    APPROX_DBG( std::cout << " Add arc start " << arc.GetP0() << " mid " << arc.GetArcMid() << " end "
+                                          << arc.GetP1() << std::endl );
 
                     i = last + 3;
                 }
@@ -531,8 +524,7 @@ static SHAPE_LINE_CHAIN approximateLineChainWithArcs( const SHAPE_LINE_CHAIN& aS
             double ar0 = arc0.GetRadius();
             double ar1 = arc1.GetRadius();
 
-            if( std::abs( ar0 - ar1 ) <= c_radiusDeviation
-                && ( ac0 - ac1 ).EuclideanNorm() <= c_arcCenterDeviation )
+            if( std::abs( ar0 - ar1 ) <= c_radiusDeviation && ( ac0 - ac1 ).EuclideanNorm() <= c_arcCenterDeviation )
             {
                 dst.RemoveShape( 0 );
                 dst.RemoveShape( -1 );
@@ -688,7 +680,8 @@ static bool rescaleShapes( const TDF_Label& theLabel, const gp_XYZ& aScale )
 }
 
 
-static bool fuseShapes( const NCollection_List<TopoDS_Shape>& aInputShapes, TopoDS_Shape& aOutShape, REPORTER* aReporter )
+static bool fuseShapes( const NCollection_List<TopoDS_Shape>& aInputShapes, TopoDS_Shape& aOutShape,
+                        REPORTER* aReporter )
 {
     BRepAlgoAPI_Fuse               mkFuse;
     NCollection_List<TopoDS_Shape> shapeArguments, shapeTools;
@@ -722,7 +715,7 @@ static bool fuseShapes( const NCollection_List<TopoDS_Shape>& aInputShapes, Topo
     {
         aReporter->Report( _( "Out of memory while fusing shapes. Consider disabling shape fusing, "
                               "reducing the number of objects (e.g., vias), or freeing system memory." ),
-                          RPT_SEVERITY_ERROR );
+                           RPT_SEVERITY_ERROR );
         return false;
     }
     catch( const Standard_Failure& e )
@@ -731,7 +724,7 @@ static bool fuseShapes( const NCollection_List<TopoDS_Shape>& aInputShapes, Topo
                                                 "This may indicate insufficient memory. Consider "
                                                 "disabling shape fusing or reducing board complexity." ),
                                              OccFailureMessage( e ) ),
-                          RPT_SEVERITY_ERROR );
+                           RPT_SEVERITY_ERROR );
         return false;
     }
 
@@ -739,7 +732,7 @@ static bool fuseShapes( const NCollection_List<TopoDS_Shape>& aInputShapes, Topo
     {
         aReporter->Report( _( "Problems encountered while fusing shapes. This operation is "
                               "memory-intensive; insufficient memory may cause failures." ),
-                          RPT_SEVERITY_ERROR );
+                           RPT_SEVERITY_ERROR );
 
         if( mkFuse.HasErrors() )
         {
@@ -777,8 +770,7 @@ static bool fuseShapes( const NCollection_List<TopoDS_Shape>& aInputShapes, Topo
 
             if( unifiedShapes.IsNull() )
             {
-                aReporter->Report( _( "ShapeUpgrade_UnifySameDomain produced a null shape." ),
-                                   RPT_SEVERITY_ERROR );
+                aReporter->Report( _( "ShapeUpgrade_UnifySameDomain produced a null shape." ), RPT_SEVERITY_ERROR );
             }
             else
             {
@@ -790,14 +782,14 @@ static bool fuseShapes( const NCollection_List<TopoDS_Shape>& aInputShapes, Topo
         {
             aReporter->Report( _( "Out of memory while unifying shape domains. Consider disabling "
                                   "shape fusing or reducing the number of objects." ),
-                              RPT_SEVERITY_ERROR );
+                               RPT_SEVERITY_ERROR );
             return false;
         }
         catch( const Standard_Failure& e )
         {
-            aReporter->Report( wxString::Format( _( "OpenCASCADE error while unifying shapes: %s" ),
-                                                 OccFailureMessage( e ) ),
-                              RPT_SEVERITY_ERROR );
+            aReporter->Report(
+                    wxString::Format( _( "OpenCASCADE error while unifying shapes: %s" ), OccFailureMessage( e ) ),
+                    RPT_SEVERITY_ERROR );
             return false;
         }
     }
@@ -849,8 +841,7 @@ static TopoDS_Shape fuseShapesOrCompound( const NCollection_List<TopoDS_Shape>& 
 
 
 // Sets names in assembly to <aPrefix> (<old name>), or to <aPrefix>
-static bool prefixNames( const TDF_Label&                  aLabel,
-                                     const TCollection_ExtendedString& aPrefix )
+static bool prefixNames( const TDF_Label& aLabel, const TCollection_ExtendedString& aPrefix )
 {
     Handle( KI_XCAFDoc_AssemblyGraph ) aG = new KI_XCAFDoc_AssemblyGraph( aLabel );
 
@@ -902,7 +893,7 @@ STEP_PCB_MODEL::STEP_PCB_MODEL( const wxString& aPcbName, REPORTER* aReporter ) 
     m_precision = USER_PREC;
     m_angleprec = USER_ANGLE_PREC;
     m_mergeOCCMaxDist = OCC_MAX_DISTANCE_TO_MERGE_POINTS;
-    m_minx = 1.0e10;    // absurdly large number; any valid PCB X value will be smaller
+    m_minx = 1.0e10; // absurdly large number; any valid PCB X value will be smaller
     m_pcbName = aPcbName;
     m_fuseShapes = false;
     m_extraPadThickness = true;
@@ -917,13 +908,12 @@ STEP_PCB_MODEL::~STEP_PCB_MODEL()
 }
 
 
-bool STEP_PCB_MODEL::AddPadShape( const PAD* aPad, const VECTOR2D& aOrigin, bool aVia,
-                                  SHAPE_POLY_SET* aClipPolygon )
+bool STEP_PCB_MODEL::AddPadShape( const PAD* aPad, const VECTOR2D& aOrigin, bool aVia, SHAPE_POLY_SET* aClipPolygon )
 {
     const double              c_padExtraThickness = 0.005;
     bool                      success = true;
     std::vector<TopoDS_Shape> padShapes;
-    bool castellated = aClipPolygon && aPad->GetProperty() == PAD_PROP::CASTELLATED;
+    bool                      castellated = aClipPolygon && aPad->GetProperty() == PAD_PROP::CASTELLATED;
 
     for( PCB_LAYER_ID pcb_layer : aPad->GetLayerSet().Seq() )
     {
@@ -985,8 +975,8 @@ bool STEP_PCB_MODEL::AddPadShape( const PAD* aPad, const VECTOR2D& aOrigin, bool
                 else if( pcb_layer == B_Cu )
                     name << 'B' << '_';
 
-                name << aPad->GetParentFootprint()->GetReferenceAsString() << '_'
-                     << aPad->GetNumber() << '_' << aPad->GetShortNetname();
+                name << aPad->GetParentFootprint()->GetReferenceAsString() << '_' << aPad->GetNumber() << '_'
+                     << aPad->GetShortNetname();
 
                 gp_Pnt point( pcbIUScale.IUTomm( aPad->GetX() - aOrigin.x ),
                               -pcbIUScale.IUTomm( aPad->GetY() - aOrigin.y ), Zpos + thickness );
@@ -1037,8 +1027,8 @@ bool STEP_PCB_MODEL::AddPadShape( const PAD* aPad, const VECTOR2D& aOrigin, bool
         }
         else if( !castellated )
         {
-            if( MakeShapeAsThickSegment( plating, seg_hole->GetSeg().A, seg_hole->GetSeg().B, width,
-                                         hole_height, bottom, aOrigin ) )
+            if( MakeShapeAsThickSegment( plating, seg_hole->GetSeg().A, seg_hole->GetSeg().B, width, hole_height,
+                                         bottom, aOrigin ) )
             {
                 padShapes.push_back( plating );
             }
@@ -1054,11 +1044,10 @@ bool STEP_PCB_MODEL::AddPadShape( const PAD* aPad, const VECTOR2D& aOrigin, bool
             // will be removed later, when all holes are removed from the board
             SHAPE_POLY_SET polyHole;
 
-            if( seg_hole->GetSeg().A == seg_hole->GetSeg().B )  // Hole is a circle
+            if( seg_hole->GetSeg().A == seg_hole->GetSeg().B ) // Hole is a circle
             {
-                TransformCircleToPolygon( polyHole, seg_hole->GetSeg().A, width/2,
-                                          aPad->GetMaxError(), ERROR_OUTSIDE );
-
+                TransformCircleToPolygon( polyHole, seg_hole->GetSeg().A, width / 2, aPad->GetMaxError(),
+                                          ERROR_OUTSIDE );
             }
             else
             {
@@ -1106,16 +1095,16 @@ bool STEP_PCB_MODEL::AddPadShape( const PAD* aPad, const VECTOR2D& aOrigin, bool
 }
 
 
-bool STEP_PCB_MODEL::AddHole( const SHAPE_SEGMENT& aShape, int aPlatingThickness,
-                              PCB_LAYER_ID aLayerTop, PCB_LAYER_ID aLayerBot, bool aVia,
-                              const VECTOR2D& aOrigin, bool aCutCopper, bool aCutBody )
+bool STEP_PCB_MODEL::AddHole( const SHAPE_SEGMENT& aShape, int aPlatingThickness, PCB_LAYER_ID aLayerTop,
+                              PCB_LAYER_ID aLayerBot, bool aVia, const VECTOR2D& aOrigin, bool aCutCopper,
+                              bool aCutBody )
 {
     double margin = 0.001; // a small margin on the Z axix to be sure the hole
                            // is bigger than the board with copper
                            // must be > OCC_MAX_DISTANCE_TO_MERGE_POINTS
 
     // Pads are taller by 0.01 mm
-    if( !aVia && m_extraPadThickness)
+    if( !aVia && m_extraPadThickness )
         margin += 0.01;
 
     double f_pos, f_thickness;
@@ -1134,8 +1123,8 @@ bool STEP_PCB_MODEL::AddHole( const SHAPE_SEGMENT& aShape, int aPlatingThickness
 
     if( aCutCopper )
     {
-        if( MakeShapeAsThickSegment( copperHole, aShape.GetSeg().A, aShape.GetSeg().B, copperDrill,
-                                     holeZsize, bottom - margin, aOrigin ) )
+        if( MakeShapeAsThickSegment( copperHole, aShape.GetSeg().A, aShape.GetSeg().B, copperDrill, holeZsize,
+                                     bottom - margin, aOrigin ) )
         {
             m_copperCutouts.push_back( copperHole );
         }
@@ -1147,8 +1136,8 @@ bool STEP_PCB_MODEL::AddHole( const SHAPE_SEGMENT& aShape, int aPlatingThickness
 
     if( aCutBody )
     {
-        if( MakeShapeAsThickSegment( boardHole, aShape.GetSeg().A, aShape.GetSeg().B, boardDrill,
-                                     holeZsize, bottom - margin, aOrigin ) )
+        if( MakeShapeAsThickSegment( boardHole, aShape.GetSeg().A, aShape.GetSeg().B, boardDrill, holeZsize,
+                                     bottom - margin, aOrigin ) )
         {
             m_boardCutouts.push_back( boardHole );
         }
@@ -1197,9 +1186,8 @@ bool STEP_PCB_MODEL::AddHole( const PAD& aPad, int aPlatingThickness, const VECT
 }
 
 
-bool STEP_PCB_MODEL::AddBarrel( const SHAPE_SEGMENT& aShape, PCB_LAYER_ID aLayerTop,
-                                PCB_LAYER_ID aLayerBot, bool aVia, const VECTOR2D& aOrigin,
-                                const wxString& aNetname )
+bool STEP_PCB_MODEL::AddBarrel( const SHAPE_SEGMENT& aShape, PCB_LAYER_ID aLayerTop, PCB_LAYER_ID aLayerBot, bool aVia,
+                                const VECTOR2D& aOrigin, const wxString& aNetname )
 {
     double f_pos, f_thickness;
     double b_pos, b_thickness;
@@ -1210,8 +1198,8 @@ bool STEP_PCB_MODEL::AddBarrel( const SHAPE_SEGMENT& aShape, PCB_LAYER_ID aLayer
 
     TopoDS_Shape plating;
 
-    if( !MakeShapeAsThickSegment( plating, aShape.GetSeg().A, aShape.GetSeg().B, aShape.GetWidth(),
-                                  ( top - bottom ), bottom, aOrigin ) )
+    if( !MakeShapeAsThickSegment( plating, aShape.GetSeg().A, aShape.GetSeg().B, aShape.GetWidth(), ( top - bottom ),
+                                  bottom, aOrigin ) )
     {
         return false;
     }
@@ -1225,8 +1213,8 @@ bool STEP_PCB_MODEL::AddBarrel( const SHAPE_SEGMENT& aShape, PCB_LAYER_ID aLayer
 }
 
 
-bool STEP_PCB_MODEL::AddBackdrill( const SHAPE_SEGMENT& aShape, PCB_LAYER_ID aLayerStart,
-                                   PCB_LAYER_ID aLayerEnd, const VECTOR2D& aOrigin )
+bool STEP_PCB_MODEL::AddBackdrill( const SHAPE_SEGMENT& aShape, PCB_LAYER_ID aLayerStart, PCB_LAYER_ID aLayerEnd,
+                                   const VECTOR2D& aOrigin )
 {
     // A backdrill removes board material and copper plating between two layers.
     // The backdrill typically starts from an outer layer and drills into an inner layer.
@@ -1237,7 +1225,7 @@ bool STEP_PCB_MODEL::AddBackdrill( const SHAPE_SEGMENT& aShape, PCB_LAYER_ID aLa
                            // is bigger than the board section being removed
 
     // Extra margin to extend past outer copper layers to ensure complete annular ring removal
-    double copperMargin = 0.5;  // 0.5mm extra to cut through any copper/pad thickness
+    double copperMargin = 0.5; // 0.5mm extra to cut through any copper/pad thickness
 
     double start_pos, start_thickness;
     double end_pos, end_thickness;
@@ -1245,10 +1233,8 @@ bool STEP_PCB_MODEL::AddBackdrill( const SHAPE_SEGMENT& aShape, PCB_LAYER_ID aLa
     getLayerZPlacement( aLayerEnd, end_pos, end_thickness );
 
     // Calculate the Z extent of the backdrill
-    double top = std::max( { start_pos, start_pos + start_thickness,
-                             end_pos, end_pos + end_thickness } );
-    double bottom = std::min( { start_pos, start_pos + start_thickness,
-                                end_pos, end_pos + end_thickness } );
+    double top = std::max( { start_pos, start_pos + start_thickness, end_pos, end_pos + end_thickness } );
+    double bottom = std::min( { start_pos, start_pos + start_thickness, end_pos, end_pos + end_thickness } );
 
     // Extend past outer copper layers if the backdrill reaches them
     if( aLayerStart == F_Cu || aLayerEnd == F_Cu )
@@ -1264,8 +1250,8 @@ bool STEP_PCB_MODEL::AddBackdrill( const SHAPE_SEGMENT& aShape, PCB_LAYER_ID aLa
     TopoDS_Shape backdrillHole;
 
     // Create the backdrill hole shape - this cuts the board body
-    if( MakeShapeAsThickSegment( backdrillHole, aShape.GetSeg().A, aShape.GetSeg().B,
-                                 backdrillDiameter, holeZsize, holeZpos, aOrigin ) )
+    if( MakeShapeAsThickSegment( backdrillHole, aShape.GetSeg().A, aShape.GetSeg().B, backdrillDiameter, holeZsize,
+                                 holeZpos, aOrigin ) )
     {
         m_boardCutouts.push_back( backdrillHole );
 
@@ -1281,8 +1267,8 @@ bool STEP_PCB_MODEL::AddBackdrill( const SHAPE_SEGMENT& aShape, PCB_LAYER_ID aLa
 }
 
 
-bool STEP_PCB_MODEL::AddCounterbore( const VECTOR2I& aPosition, int aDiameter, int aDepth,
-                                     bool aFrontSide, const VECTOR2D& aOrigin )
+bool STEP_PCB_MODEL::AddCounterbore( const VECTOR2I& aPosition, int aDiameter, int aDepth, bool aFrontSide,
+                                     const VECTOR2D& aOrigin )
 {
     wxLogTrace( traceKiCad2Step, wxT( "AddCounterbore: pos=(%d,%d) diameter=%d depth=%d frontSide=%d origin=(%f,%f)" ),
                 aPosition.x, aPosition.y, aDiameter, aDepth, aFrontSide ? 1 : 0, aOrigin.x, aOrigin.y );
@@ -1290,15 +1276,15 @@ bool STEP_PCB_MODEL::AddCounterbore( const VECTOR2I& aPosition, int aDiameter, i
     // A counterbore is a cylindrical recess from the top or bottom of the board
     if( aDiameter <= 0 || aDepth <= 0 )
     {
-        wxLogTrace( traceKiCad2Step, wxT( "AddCounterbore: REJECTED - invalid diameter=%d or depth=%d" ),
-                    aDiameter, aDepth );
+        wxLogTrace( traceKiCad2Step, wxT( "AddCounterbore: REJECTED - invalid diameter=%d or depth=%d" ), aDiameter,
+                    aDepth );
         return false;
     }
 
-    double margin = 0.001;  // small margin to ensure clean cuts
+    double margin = 0.001; // small margin to ensure clean cuts
 
     // Extra margin to extend past outer copper layers to ensure complete annular ring removal
-    double copperMargin = 0.5;  // 0.5mm extra to cut through any copper/pad thickness
+    double copperMargin = 0.5; // 0.5mm extra to cut through any copper/pad thickness
 
     // Get board body position (between copper layers)
     double boardZpos, boardThickness;
@@ -1315,16 +1301,18 @@ bool STEP_PCB_MODEL::AddCounterbore( const VECTOR2I& aPosition, int aDiameter, i
     double topOuterSurface = std::max( f_pos, f_pos + f_thickness );
     double bottomOuterSurface = std::min( b_pos, b_pos + b_thickness );
 
-    wxLogTrace( traceKiCad2Step, wxT( "AddCounterbore: boardZpos=%f boardThickness=%f f_pos=%f f_thickness=%f topOuter=%f bottomOuter=%f" ),
-                boardZpos, boardThickness, f_pos, f_thickness, topOuterSurface, bottomOuterSurface );
+    wxLogTrace(
+            traceKiCad2Step,
+            wxT( "AddCounterbore: boardZpos=%f boardThickness=%f f_pos=%f f_thickness=%f topOuter=%f bottomOuter=%f" ),
+            boardZpos, boardThickness, f_pos, f_thickness, topOuterSurface, bottomOuterSurface );
 
     // Convert dimensions to mm
     double diameter_mm = pcbIUScale.IUTomm( aDiameter );
     double depth_mm = pcbIUScale.IUTomm( aDepth );
     double radius_mm = diameter_mm / 2.0;
 
-    wxLogTrace( traceKiCad2Step, wxT( "AddCounterbore: diameter_mm=%f depth_mm=%f radius_mm=%f" ),
-                diameter_mm, depth_mm, radius_mm );
+    wxLogTrace( traceKiCad2Step, wxT( "AddCounterbore: diameter_mm=%f depth_mm=%f radius_mm=%f" ), diameter_mm,
+                depth_mm, radius_mm );
 
     // Calculate cylinder position based on which side
     // The cylinder must extend past the outer surface to ensure complete copper removal
@@ -1364,8 +1352,7 @@ bool STEP_PCB_MODEL::AddCounterbore( const VECTOR2I& aPosition, int aDiameter, i
         if( cylinder.IsNull() )
         {
             wxLogTrace( traceKiCad2Step, wxT( "AddCounterbore: FAILED - cylinder shape is null" ) );
-            m_reporter->Report( _( "Failed to create counterbore cylinder shape" ),
-                                RPT_SEVERITY_ERROR );
+            m_reporter->Report( _( "Failed to create counterbore cylinder shape" ), RPT_SEVERITY_ERROR );
             return false;
         }
 
@@ -1373,14 +1360,14 @@ bool STEP_PCB_MODEL::AddCounterbore( const VECTOR2I& aPosition, int aDiameter, i
         m_boardCutouts.push_back( cylinder );
         m_copperCutouts.push_back( cylinder );
 
-        wxLogTrace( traceKiCad2Step, wxT( "AddCounterbore: SUCCESS - added cylinder. boardCutouts=%zu copperCutouts=%zu" ),
+        wxLogTrace( traceKiCad2Step,
+                    wxT( "AddCounterbore: SUCCESS - added cylinder. boardCutouts=%zu copperCutouts=%zu" ),
                     m_boardCutouts.size(), m_copperCutouts.size() );
     }
     catch( const Standard_Failure& e )
     {
         wxLogTrace( traceKiCad2Step, wxT( "AddCounterbore: EXCEPTION - %s" ), OccFailureMessage( e ) );
-        m_reporter->Report( wxString::Format( _( "OCC exception creating counterbore: %s" ),
-                                              OccFailureMessage( e ) ),
+        m_reporter->Report( wxString::Format( _( "OCC exception creating counterbore: %s" ), OccFailureMessage( e ) ),
                             RPT_SEVERITY_ERROR );
         return false;
     }
@@ -1389,10 +1376,11 @@ bool STEP_PCB_MODEL::AddCounterbore( const VECTOR2I& aPosition, int aDiameter, i
 }
 
 
-bool STEP_PCB_MODEL::AddCountersink( const VECTOR2I& aPosition, int aDiameter, int aDepth,
-                                     int aAngle, bool aFrontSide, const VECTOR2D& aOrigin )
+bool STEP_PCB_MODEL::AddCountersink( const VECTOR2I& aPosition, int aDiameter, int aDepth, int aAngle, bool aFrontSide,
+                                     const VECTOR2D& aOrigin )
 {
-    wxLogTrace( traceKiCad2Step, wxT( "AddCountersink: pos=(%d,%d) diameter=%d depth=%d angle=%d frontSide=%d origin=(%f,%f)" ),
+    wxLogTrace( traceKiCad2Step,
+                wxT( "AddCountersink: pos=(%d,%d) diameter=%d depth=%d angle=%d frontSide=%d origin=(%f,%f)" ),
                 aPosition.x, aPosition.y, aDiameter, aDepth, aAngle, aFrontSide ? 1 : 0, aOrigin.x, aOrigin.y );
 
     // A countersink is a conical recess from the top or bottom of the board
@@ -1400,15 +1388,15 @@ bool STEP_PCB_MODEL::AddCountersink( const VECTOR2I& aPosition, int aDiameter, i
     // (angle between opposite sides of the cone)
     if( aDiameter <= 0 || aAngle <= 0 )
     {
-        wxLogTrace( traceKiCad2Step, wxT( "AddCountersink: REJECTED - invalid diameter=%d or angle=%d" ),
-                    aDiameter, aAngle );
+        wxLogTrace( traceKiCad2Step, wxT( "AddCountersink: REJECTED - invalid diameter=%d or angle=%d" ), aDiameter,
+                    aAngle );
         return false;
     }
 
-    double margin = 0.001;  // small margin to ensure clean cuts
+    double margin = 0.001; // small margin to ensure clean cuts
 
     // Extra margin to extend past outer copper layers to ensure complete annular ring removal
-    double copperMargin = 0.5;  // 0.5mm extra to cut through any copper/pad thickness
+    double copperMargin = 0.5; // 0.5mm extra to cut through any copper/pad thickness
 
     // Get board body position (between copper layers)
     double boardZpos, boardThickness;
@@ -1423,8 +1411,10 @@ bool STEP_PCB_MODEL::AddCountersink( const VECTOR2I& aPosition, int aDiameter, i
     double topOuterSurface = std::max( f_pos, f_pos + f_thickness );
     double bottomOuterSurface = std::min( b_pos, b_pos + b_thickness );
 
-    wxLogTrace( traceKiCad2Step, wxT( "AddCountersink: boardZpos=%f boardThickness=%f f_pos=%f f_thickness=%f topOuter=%f bottomOuter=%f" ),
-                boardZpos, boardThickness, f_pos, f_thickness, topOuterSurface, bottomOuterSurface );
+    wxLogTrace(
+            traceKiCad2Step,
+            wxT( "AddCountersink: boardZpos=%f boardThickness=%f f_pos=%f f_thickness=%f topOuter=%f bottomOuter=%f" ),
+            boardZpos, boardThickness, f_pos, f_thickness, topOuterSurface, bottomOuterSurface );
 
     // Convert dimensions to mm
     double diameter_mm = pcbIUScale.IUTomm( aDiameter );
@@ -1441,7 +1431,8 @@ bool STEP_PCB_MODEL::AddCountersink( const VECTOR2I& aPosition, int aDiameter, i
     {
         // Calculate depth from diameter and angle
         depth_mm = radius_mm / tan( halfAngleRad );
-        wxLogTrace( traceKiCad2Step, wxT( "AddCountersink: depth not specified, calculated depth_mm=%f from radius=%f and angle" ),
+        wxLogTrace( traceKiCad2Step,
+                    wxT( "AddCountersink: depth not specified, calculated depth_mm=%f from radius=%f and angle" ),
                     depth_mm, radius_mm );
     }
     else
@@ -1449,8 +1440,9 @@ bool STEP_PCB_MODEL::AddCountersink( const VECTOR2I& aPosition, int aDiameter, i
         depth_mm = pcbIUScale.IUTomm( aDepth );
     }
 
-    wxLogTrace( traceKiCad2Step, wxT( "AddCountersink: diameter_mm=%f depth_mm=%f radius_mm=%f halfAngleRad=%f (deg=%f)" ),
-                diameter_mm, depth_mm, radius_mm, halfAngleRad, halfAngleRad * 180.0 / M_PI );
+    wxLogTrace( traceKiCad2Step,
+                wxT( "AddCountersink: diameter_mm=%f depth_mm=%f radius_mm=%f halfAngleRad=%f (deg=%f)" ), diameter_mm,
+                depth_mm, radius_mm, halfAngleRad, halfAngleRad * 180.0 / M_PI );
 
     // Calculate the cone geometry
     // For a countersink, R1 (bottom radius) may be 0 (sharp point) or non-zero
@@ -1467,13 +1459,13 @@ bool STEP_PCB_MODEL::AddCountersink( const VECTOR2I& aPosition, int aDiameter, i
                 bottomRadius_mm, tan( halfAngleRad ) );
 
     if( bottomRadius_mm < 0 )
-        bottomRadius_mm = 0;  // Cone comes to a point before reaching full depth
+        bottomRadius_mm = 0; // Cone comes to a point before reaching full depth
 
     // Calculate position based on which side
     // Extend the cone past the outer surface by copperMargin to ensure complete copper removal
     double coneZpos;
     double coneHeight = depth_mm + copperMargin + margin;
-    double r1, r2;  // bottom and top radii for BRepPrimAPI_MakeCone
+    double r1, r2; // bottom and top radii for BRepPrimAPI_MakeCone
 
     // Convert position to mm
     double posX_mm = pcbIUScale.IUTomm( aPosition.x - aOrigin.x );
@@ -1489,7 +1481,7 @@ bool STEP_PCB_MODEL::AddCountersink( const VECTOR2I& aPosition, int aDiameter, i
             // In OCC, cone is built from z=0 to z=H with R1 at z=0 and R2 at z=H
             // For a top countersink, we want large radius at top, small at bottom
             coneZpos = topOuterSurface - depth_mm - margin;
-            r1 = bottomRadius_mm;  // smaller radius at bottom (deeper into board)
+            r1 = bottomRadius_mm; // smaller radius at bottom (deeper into board)
             // Extend the top radius to account for the copperMargin extension above the surface
             r2 = radius_mm + ( copperMargin + margin ) * tan( halfAngleRad );
 
@@ -1507,7 +1499,7 @@ bool STEP_PCB_MODEL::AddCountersink( const VECTOR2I& aPosition, int aDiameter, i
             coneZpos = bottomOuterSurface - copperMargin - margin;
             // Extend the bottom radius to account for the copperMargin extension below the surface
             r1 = radius_mm + ( copperMargin + margin ) * tan( halfAngleRad );
-            r2 = bottomRadius_mm;  // smaller radius at top (deeper into board)
+            r2 = bottomRadius_mm; // smaller radius at top (deeper into board)
 
             wxLogTrace( traceKiCad2Step, wxT( "AddCountersink: BACK - coneZpos=%f r1=%f r2=%f coneHeight=%f" ),
                         coneZpos, r1, r2, coneHeight );
@@ -1519,8 +1511,7 @@ bool STEP_PCB_MODEL::AddCountersink( const VECTOR2I& aPosition, int aDiameter, i
         if( cone.IsNull() )
         {
             wxLogTrace( traceKiCad2Step, wxT( "AddCountersink: FAILED - cone shape is null" ) );
-            m_reporter->Report( _( "Failed to create countersink cone shape" ),
-                                RPT_SEVERITY_ERROR );
+            m_reporter->Report( _( "Failed to create countersink cone shape" ), RPT_SEVERITY_ERROR );
             return false;
         }
 
@@ -1534,8 +1525,7 @@ bool STEP_PCB_MODEL::AddCountersink( const VECTOR2I& aPosition, int aDiameter, i
     catch( const Standard_Failure& e )
     {
         wxLogTrace( traceKiCad2Step, wxT( "AddCountersink: EXCEPTION - %s" ), OccFailureMessage( e ) );
-        m_reporter->Report( wxString::Format( _( "OCC exception creating countersink: %s" ),
-                                              OccFailureMessage( e ) ),
+        m_reporter->Report( wxString::Format( _( "OCC exception creating countersink: %s" ), OccFailureMessage( e ) ),
                             RPT_SEVERITY_ERROR );
         return false;
     }
@@ -1544,8 +1534,8 @@ bool STEP_PCB_MODEL::AddCountersink( const VECTOR2I& aPosition, int aDiameter, i
 }
 
 
-std::map<PCB_LAYER_ID, int> STEP_PCB_MODEL::GetCopperLayerKnockouts( int aDiameter, int aDepth,
-                                                                     int aAngle, bool aFrontSide )
+std::map<PCB_LAYER_ID, int> STEP_PCB_MODEL::GetCopperLayerKnockouts( int aDiameter, int aDepth, int aAngle,
+                                                                     bool aFrontSide )
 {
     std::map<PCB_LAYER_ID, int> knockouts;
 
@@ -1596,8 +1586,9 @@ std::map<PCB_LAYER_ID, int> STEP_PCB_MODEL::GetCopperLayerKnockouts( int aDiamet
         featureTop = bottomOuterSurface + depth_mm;
     }
 
-    wxLogTrace( traceKiCad2Step, wxT( "GetCopperLayerKnockouts: featureTop=%f featureBottom=%f depth_mm=%f frontSide=%d" ),
-                featureTop, featureBottom, depth_mm, aFrontSide ? 1 : 0 );
+    wxLogTrace( traceKiCad2Step,
+                wxT( "GetCopperLayerKnockouts: featureTop=%f featureBottom=%f depth_mm=%f frontSide=%d" ), featureTop,
+                featureBottom, depth_mm, aFrontSide ? 1 : 0 );
 
     // Iterate through all copper layers and check if they fall within the feature range
     for( const BOARD_STACKUP_ITEM* item : m_stackup.GetList() )
@@ -1606,7 +1597,7 @@ std::map<PCB_LAYER_ID, int> STEP_PCB_MODEL::GetCopperLayerKnockouts( int aDiamet
             continue;
 
         PCB_LAYER_ID layer = item->GetBrdLayerId();
-        double layerZ, layerThickness;
+        double       layerZ, layerThickness;
         getLayerZPlacement( layer, layerZ, layerThickness );
 
         // Get the Z range of this copper layer (both inner and outer surfaces)
@@ -1653,13 +1644,16 @@ std::map<PCB_LAYER_ID, int> STEP_PCB_MODEL::GetCopperLayerKnockouts( int aDiamet
 
             if( radiusAtLayer_mm <= 0 )
             {
-                wxLogTrace( traceKiCad2Step, wxT( "GetCopperLayerKnockouts: layer %d - countersink tapers to point before this layer" ),
+                wxLogTrace( traceKiCad2Step,
+                            wxT( "GetCopperLayerKnockouts: layer %d - countersink tapers to point before this layer" ),
                             static_cast<int>( layer ) );
-                continue;  // Cone tapers to a point before reaching this layer
+                continue; // Cone tapers to a point before reaching this layer
             }
 
             knockoutDiameter = pcbIUScale.mmToIU( radiusAtLayer_mm * 2.0 );
-            wxLogTrace( traceKiCad2Step, wxT( "GetCopperLayerKnockouts: layer %d (countersink) - distFromSurface=%f radiusAtLayer=%f diameter=%d" ),
+            wxLogTrace( traceKiCad2Step,
+                        wxT( "GetCopperLayerKnockouts: layer %d (countersink) - distFromSurface=%f radiusAtLayer=%f "
+                             "diameter=%d" ),
                         static_cast<int>( layer ), distanceFromSurface, radiusAtLayer_mm, knockoutDiameter );
         }
         else
@@ -1677,8 +1671,7 @@ std::map<PCB_LAYER_ID, int> STEP_PCB_MODEL::GetCopperLayerKnockouts( int aDiamet
 }
 
 
-void STEP_PCB_MODEL::getLayerZPlacement( const PCB_LAYER_ID aLayer, double& aZPos,
-                                         double& aThickness )
+void STEP_PCB_MODEL::getLayerZPlacement( const PCB_LAYER_ID aLayer, double& aZPos, double& aThickness )
 {
     // Offsets above copper in mm
     static const double c_silkscreenAboveCopper = 0.04;
@@ -1717,8 +1710,7 @@ void STEP_PCB_MODEL::getLayerZPlacement( const PCB_LAYER_ID aLayer, double& aZPo
 }
 
 
-void STEP_PCB_MODEL::getCopperLayerZPlacement( const PCB_LAYER_ID aLayer, double& aZPos,
-                                               double& aThickness )
+void STEP_PCB_MODEL::getCopperLayerZPlacement( const PCB_LAYER_ID aLayer, double& aZPos, double& aThickness )
 {
     int  z = 0;
     int  thickness = 0;
@@ -1790,8 +1782,7 @@ double STEP_PCB_MODEL::getStackupBodyThickness() const
             for( int sublayer = 0; sublayer < item->GetSublayersCount(); sublayer++ )
                 thickness += item->GetThickness( sublayer );
         }
-        else if( item->GetType() == BS_ITEM_TYPE_COPPER
-                 && IsInnerCopperLayer( item->GetBrdLayerId() ) )
+        else if( item->GetType() == BS_ITEM_TYPE_COPPER && IsInnerCopperLayer( item->GetBrdLayerId() ) )
         {
             thickness += item->GetThickness();
         }
@@ -1925,8 +1916,8 @@ bool STEP_PCB_MODEL::AddExtrudedPins( const FOOTPRINT* aFootprint, const EXTRUDE
 }
 
 
-bool STEP_PCB_MODEL::AddPolygonShapes( const SHAPE_POLY_SET* aPolyShapes, PCB_LAYER_ID aLayer,
-                                       const VECTOR2D& aOrigin, const wxString& aNetname )
+bool STEP_PCB_MODEL::AddPolygonShapes( const SHAPE_POLY_SET* aPolyShapes, PCB_LAYER_ID aLayer, const VECTOR2D& aOrigin,
+                                       const wxString& aNetname )
 {
     bool success = true;
 
@@ -1955,8 +1946,7 @@ bool STEP_PCB_MODEL::AddPolygonShapes( const SHAPE_POLY_SET* aPolyShapes, PCB_LA
     if( !MakeShapes( *targetVec, *aPolyShapes, m_simplifyShapes, thickness, z_pos, aOrigin ) )
     {
         m_reporter->Report( wxString::Format( _( "Could not add shape (%d points) to copper layer %s." ),
-                                              aPolyShapes->FullPointCount(),
-                                              LayerName( aLayer ) ),
+                                              aPolyShapes->FullPointCount(), LayerName( aLayer ) ),
                             RPT_SEVERITY_ERROR );
 
         success = false;
@@ -1967,15 +1957,13 @@ bool STEP_PCB_MODEL::AddPolygonShapes( const SHAPE_POLY_SET* aPolyShapes, PCB_LA
 
 
 bool STEP_PCB_MODEL::AddComponent( const wxString& aBaseName, const wxString& aFileName,
-                                   const std::vector<wxString>& aAltFilenames,
-                                   const wxString& aRefDes, bool aBottom, VECTOR2D aPosition,
-                                   double aRotation, VECTOR3D aOffset, VECTOR3D aOrientation,
+                                   const std::vector<wxString>& aAltFilenames, const wxString& aRefDes, bool aBottom,
+                                   VECTOR2D aPosition, double aRotation, VECTOR3D aOffset, VECTOR3D aOrientation,
                                    VECTOR3D aScale, bool aSubstituteModels )
 {
     if( aFileName.empty() )
     {
-        m_reporter->Report( wxString::Format( _( "No model defined for %s." ), aRefDes ),
-                            RPT_SEVERITY_WARNING );
+        m_reporter->Report( wxString::Format( _( "No model defined for %s." ), aRefDes ), RPT_SEVERITY_WARNING );
         return false;
     }
 
@@ -1985,8 +1973,7 @@ bool STEP_PCB_MODEL::AddComponent( const wxString& aBaseName, const wxString& aF
     TDF_Label lmodel;
     wxString  errorMessage;
 
-    if( !getModelLabel( aBaseName, aFileName, aAltFilenames, aScale, lmodel, aSubstituteModels,
-                        &errorMessage ) )
+    if( !getModelLabel( aBaseName, aFileName, aAltFilenames, aScale, lmodel, aSubstituteModels, &errorMessage ) )
     {
         if( errorMessage.IsEmpty() )
             errorMessage.Printf( _( "No model for filename '%s'." ), aFileName );
@@ -2000,8 +1987,7 @@ bool STEP_PCB_MODEL::AddComponent( const wxString& aBaseName, const wxString& aF
 
     if( !getModelLocation( aBottom, aPosition, aRotation, aOffset, aOrientation, toploc ) )
     {
-        m_reporter->Report(
-                wxString::Format( _( "No location data for filename '%s'." ), aFileName ),
+        m_reporter->Report( wxString::Format( _( "No location data for filename '%s'." ), aFileName ),
                             RPT_SEVERITY_ERROR );
         return false;
     }
@@ -2011,8 +1997,7 @@ bool STEP_PCB_MODEL::AddComponent( const wxString& aBaseName, const wxString& aF
 
     if( llabel.IsNull() )
     {
-        m_reporter->Report(
-                wxString::Format( _( "Could not add component with filename '%s'." ), aFileName ),
+        m_reporter->Report( wxString::Format( _( "Could not add component with filename '%s'." ), aFileName ),
                             RPT_SEVERITY_ERROR );
         return false;
     }
@@ -2113,7 +2098,7 @@ bool STEP_PCB_MODEL::MakeShapeAsThickSegment( TopoDS_Shape& aShape, const VECTOR
 
     // We build a horizontal segment, and after rotate it
     double len = ( aEndPoint - aStartPoint ).EuclideanNorm();
-    double h_width = aWidth/2.0;
+    double h_width = aWidth / 2.0;
     // First is end point of first arc, and also start point of first line
     coords[0] = VECTOR2D{ 0.0, h_width };
 
@@ -2137,13 +2122,12 @@ bool STEP_PCB_MODEL::MakeShapeAsThickSegment( TopoDS_Shape& aShape, const VECTOR
 
     for( int ii = 0; ii < 6; ii++ )
     {
-        RotatePoint( coords[ii], VECTOR2D{ 0, 0 }, -seg_angle ),
-        coords[ii] += aStartPoint;
+        RotatePoint( coords[ii], VECTOR2D{ 0, 0 }, -seg_angle ), coords[ii] += aStartPoint;
     }
 
 
     // Convert to 3D points
-    gp_Pnt coords3D[ 6 ];
+    gp_Pnt coords3D[6];
 
     for( int ii = 0; ii < 6; ii++ )
     {
@@ -2153,7 +2137,7 @@ bool STEP_PCB_MODEL::MakeShapeAsThickSegment( TopoDS_Shape& aShape, const VECTOR
 
     // Build OpenCascade shape outlines
     BRepBuilderAPI_MakeWire wire;
-    bool success = true;
+    bool                    success = true;
 
     // Short segments (distance between end points < m_mergeOCCMaxDist(in mm)) must be
     // skipped because OCC merge end points, and a null shape is created
@@ -2178,30 +2162,27 @@ bool STEP_PCB_MODEL::MakeShapeAsThickSegment( TopoDS_Shape& aShape, const VECTOR
             edge = BRepBuilderAPI_MakeEdge( coords3D[0], coords3D[1] );
             wire.Add( edge );
 
-            Handle( Geom_TrimmedCurve ) arcOfCircle =
-                    GC_MakeArcOfCircle( coords3D[1], // start point
-                                        coords3D[2], // mid point
-                                        coords3D[3]  // end point
-                    );
+            Handle( Geom_TrimmedCurve ) arcOfCircle = GC_MakeArcOfCircle( coords3D[1], // start point
+                                                                          coords3D[2], // mid point
+                                                                          coords3D[3]  // end point
+            );
             edge = BRepBuilderAPI_MakeEdge( arcOfCircle );
             wire.Add( edge );
 
             edge = BRepBuilderAPI_MakeEdge( coords3D[3], coords3D[4] );
             wire.Add( edge );
 
-            Handle( Geom_TrimmedCurve ) arcOfCircle2 =
-                    GC_MakeArcOfCircle( coords3D[4], // start point
-                                        coords3D[5], // mid point
-                                        coords3D[0]  // end point
-                    );
+            Handle( Geom_TrimmedCurve ) arcOfCircle2 = GC_MakeArcOfCircle( coords3D[4], // start point
+                                                                           coords3D[5], // mid point
+                                                                           coords3D[0]  // end point
+            );
             edge = BRepBuilderAPI_MakeEdge( arcOfCircle2 );
             wire.Add( edge );
         }
     }
     catch( const Standard_Failure& e )
     {
-        m_reporter->Report( wxString::Format( _( "OCC exception building shape segment: %s" ),
-                                              OccFailureMessage( e ) ),
+        m_reporter->Report( wxString::Format( _( "OCC exception building shape segment: %s" ), OccFailureMessage( e ) ),
                             RPT_SEVERITY_ERROR );
         return false;
     }
@@ -2215,8 +2196,7 @@ bool STEP_PCB_MODEL::MakeShapeAsThickSegment( TopoDS_Shape& aShape, const VECTOR
     }
     catch( const Standard_Failure& e )
     {
-        m_reporter->Report( wxString::Format( _( "OCC exception building face: %s" ),
-                                              OccFailureMessage( e ) ),
+        m_reporter->Report( wxString::Format( _( "OCC exception building face: %s" ), OccFailureMessage( e ) ),
                             RPT_SEVERITY_ERROR );
         return false;
     }
@@ -2227,8 +2207,7 @@ bool STEP_PCB_MODEL::MakeShapeAsThickSegment( TopoDS_Shape& aShape, const VECTOR
 
         if( aShape.IsNull() )
         {
-            m_reporter->Report( _( "Failed to create a prismatic shape" ),
-                                RPT_SEVERITY_ERROR );
+            m_reporter->Report( _( "Failed to create a prismatic shape" ), RPT_SEVERITY_ERROR );
             return false;
         }
     }
@@ -2241,15 +2220,12 @@ bool STEP_PCB_MODEL::MakeShapeAsThickSegment( TopoDS_Shape& aShape, const VECTOR
 }
 
 
-bool STEP_PCB_MODEL::MakePolygonAsWall( TopoDS_Shape& aShape,
-                                        SHAPE_POLY_SET& aPolySet,
-                                        double aHeight,
+bool STEP_PCB_MODEL::MakePolygonAsWall( TopoDS_Shape& aShape, SHAPE_POLY_SET& aPolySet, double aHeight,
                                         double aZposition, const VECTOR2D& aOrigin )
 {
     std::vector<TopoDS_Shape> testShapes;
 
-    bool success = MakeShapes( testShapes, aPolySet, m_simplifyShapes,
-                               aHeight, aZposition, aOrigin );
+    bool success = MakeShapes( testShapes, aPolySet, m_simplifyShapes, aHeight, aZposition, aOrigin );
 
     if( testShapes.size() > 0 )
         aShape = testShapes.front();
@@ -2278,12 +2254,11 @@ static bool makeWireFromChain( BRepLib_MakeWire& aMkWire, const SHAPE_LINE_CHAIN
                                double aMergeOCCMaxDist [[maybe_unused]], double aZposition, const VECTOR2D& aOrigin,
                                REPORTER* aReporter )
 {
-    auto toPoint =
-            [&]( const VECTOR2D& aKiCoords ) -> gp_Pnt
-            {
-                return gp_Pnt( pcbIUScale.IUTomm( aKiCoords.x - aOrigin.x ),
-                               -pcbIUScale.IUTomm( aKiCoords.y - aOrigin.y ), aZposition );
-            };
+    auto toPoint = [&]( const VECTOR2D& aKiCoords ) -> gp_Pnt
+    {
+        return gp_Pnt( pcbIUScale.IUTomm( aKiCoords.x - aOrigin.x ), -pcbIUScale.IUTomm( aKiCoords.y - aOrigin.y ),
+                       aZposition );
+    };
 
     try
     {
@@ -2301,8 +2276,7 @@ static bool makeWireFromChain( BRepLib_MakeWire& aMkWire, const SHAPE_LINE_CHAIN
             {
                 aReporter->Report( wxString::Format( _( "Failed to make segment edge (%d %d) -> (%d %d), "
                                                         "skipping" ),
-                                                     aPt0.x, aPt0.y,
-                                                     aPt1.x, aPt1.y ),
+                                                     aPt0.x, aPt0.y, aPt1.x, aPt1.y ),
                                    RPT_SEVERITY_ERROR );
             }
             else
@@ -2311,9 +2285,8 @@ static bool makeWireFromChain( BRepLib_MakeWire& aMkWire, const SHAPE_LINE_CHAIN
 
                 if( aMkWire.Error() != BRepLib_WireDone )
                 {
-                    aReporter->Report( wxString::Format( _( "Failed to add segment edge (%d %d) -> (%d %d)" ),
-                                                         aPt0.x, aPt0.y,
-                                                         aPt1.x, aPt1.y ),
+                    aReporter->Report( wxString::Format( _( "Failed to add segment edge (%d %d) -> (%d %d)" ), aPt0.x,
+                                                         aPt0.y, aPt1.x, aPt1.y ),
                                        RPT_SEVERITY_ERROR );
                     return false;
                 }
@@ -2336,8 +2309,8 @@ static bool makeWireFromChain( BRepLib_MakeWire& aMkWire, const SHAPE_LINE_CHAIN
             }
             else
             {
-                curve = GC_MakeArcOfCircle( toPoint( aPt0 ), toPoint( aArc.GetArcMid() ),
-                                            toPoint( aArc.GetP1() ) ).Value();
+                curve = GC_MakeArcOfCircle( toPoint( aPt0 ), toPoint( aArc.GetArcMid() ), toPoint( aArc.GetP1() ) )
+                                .Value();
             }
 
             if( curve.IsNull() )
@@ -2349,10 +2322,8 @@ static bool makeWireFromChain( BRepLib_MakeWire& aMkWire, const SHAPE_LINE_CHAIN
             {
                 aReporter->Report( wxString::Format( _( "Failed to add arc curve from (%d %d), arc p0 "
                                                         "(%d %d), mid (%d %d), p1 (%d %d)" ),
-                                                     aPt0.x, aPt0.y,
-                                                     aArc.GetP0().x, aArc.GetP0().y,
-                                                     aArc.GetArcMid().x, aArc.GetArcMid().y,
-                                                     aArc.GetP1().x, aArc.GetP1().y ),
+                                                     aPt0.x, aPt0.y, aArc.GetP0().x, aArc.GetP0().y, aArc.GetArcMid().x,
+                                                     aArc.GetArcMid().y, aArc.GetP1().x, aArc.GetP1().y ),
                                    RPT_SEVERITY_ERROR );
                 return false;
             }
@@ -2423,8 +2394,7 @@ static bool makeWireFromChain( BRepLib_MakeWire& aMkWire, const SHAPE_LINE_CHAIN
 
         if( lastPt != firstPt && !addSegment( lastPt, firstPt ) )
         {
-            aReporter->Report( wxString::Format( _( "Failed to close wire at %d, %d -> %d, %d **" ),
-                                                 lastPt.x, lastPt.y,
+            aReporter->Report( wxString::Format( _( "Failed to close wire at %d, %d -> %d, %d **" ), lastPt.x, lastPt.y,
                                                  firstPt.x, firstPt.y ),
                                RPT_SEVERITY_ERROR );
 
@@ -2433,8 +2403,7 @@ static bool makeWireFromChain( BRepLib_MakeWire& aMkWire, const SHAPE_LINE_CHAIN
     }
     catch( const Standard_Failure& e )
     {
-        aReporter->Report( wxString::Format( _( "OCC exception creating wire: %s" ),
-                                             OccFailureMessage( e ) ),
+        aReporter->Report( wxString::Format( _( "OCC exception creating wire: %s" ), OccFailureMessage( e ) ),
                            RPT_SEVERITY_ERROR );
         return false;
     }
@@ -2444,8 +2413,7 @@ static bool makeWireFromChain( BRepLib_MakeWire& aMkWire, const SHAPE_LINE_CHAIN
 
 
 bool STEP_PCB_MODEL::MakeShapes( std::vector<TopoDS_Shape>& aShapes, const SHAPE_POLY_SET& aPolySet,
-                                 bool aConvertToArcs, double aThickness, double aZposition,
-                                 const VECTOR2D& aOrigin )
+                                 bool aConvertToArcs, double aThickness, double aZposition, const VECTOR2D& aOrigin )
 {
     SHAPE_POLY_SET workingPoly = aPolySet;
     workingPoly.Simplify();
@@ -2483,7 +2451,7 @@ bool STEP_PCB_MODEL::MakeShapes( std::vector<TopoDS_Shape>& aShapes, const SHAPE
         }*/
     }
 
-#if 0   // No longer in use
+#if 0 // No longer in use
     auto toPoint = [&]( const VECTOR2D& aKiCoords ) -> gp_Pnt
     {
         return gp_Pnt( pcbIUScale.IUTomm( aKiCoords.x - aOrigin.x ),
@@ -2491,15 +2459,14 @@ bool STEP_PCB_MODEL::MakeShapes( std::vector<TopoDS_Shape>& aShapes, const SHAPE
     };
 #endif
 
-    gp_Pln basePlane( gp_Pnt( 0.0, 0.0, aZposition ),
-                      std::signbit( aThickness ) ? -gp::DZ() : gp::DZ() );
+    gp_Pln basePlane( gp_Pnt( 0.0, 0.0, aZposition ), std::signbit( aThickness ) ? -gp::DZ() : gp::DZ() );
 
     for( size_t polyId = 0; polyId < workingPoly.CPolygons().size(); polyId++ )
     {
         SHAPE_POLY_SET::POLYGON& polygon = workingPoly.Polygon( polyId );
 
-        auto tryMakeWire = [this, &aZposition,
-                            &aOrigin]( const SHAPE_LINE_CHAIN& aContour, bool aAllowRetry [[maybe_unused]] ) -> TopoDS_Wire
+        auto tryMakeWire = [this, &aZposition, &aOrigin]( const SHAPE_LINE_CHAIN& aContour,
+                                                          bool aAllowRetry [[maybe_unused]] ) -> TopoDS_Wire
         {
             TopoDS_Wire      wire;
             BRepLib_MakeWire mkWire;
@@ -2512,14 +2479,12 @@ bool STEP_PCB_MODEL::MakeShapes( std::vector<TopoDS_Shape>& aShapes, const SHAPE
             }
             else
             {
-                m_reporter->Report(
-                        wxString::Format( _( "Wire not done (contour points %d): OCC error %d\n"
-                                             "z: %g; bounding box: %s" ),
-                                          static_cast<int>( aContour.PointCount() ),
-                                          static_cast<int>( mkWire.Error() ),
-                                          aZposition,
-                                          formatBBox( aContour.BBox() ) ),
-                        RPT_SEVERITY_WARNING );
+                m_reporter->Report( wxString::Format( _( "Wire not done (contour points %d): OCC error %d\n"
+                                                         "z: %g; bounding box: %s" ),
+                                                      static_cast<int>( aContour.PointCount() ),
+                                                      static_cast<int>( mkWire.Error() ), aZposition,
+                                                      formatBBox( aContour.BBox() ) ),
+                                    RPT_SEVERITY_WARNING );
             }
 
             if( !wire.IsNull() )
@@ -2530,8 +2495,7 @@ bool STEP_PCB_MODEL::MakeShapes( std::vector<TopoDS_Shape>& aShapes, const SHAPE
                 {
                     m_reporter->Report( wxString::Format( _( "Wire self-interference check failed\n"
                                                              "z: %g; bounding box: %s" ),
-                                                          aZposition,
-                                                          formatBBox( aContour.BBox() ) ),
+                                                          aZposition, formatBBox( aContour.BBox() ) ),
                                         RPT_SEVERITY_WARNING );
 
                     wire.Nullify();
@@ -2555,8 +2519,7 @@ bool STEP_PCB_MODEL::MakeShapes( std::vector<TopoDS_Shape>& aShapes, const SHAPE
 
                 if( aConvertToArcs && wire.IsNull() )
                 {
-                    m_reporter->Report( wxString::Format( _( "Using non-simplified polygon." ) ),
-                                        RPT_SEVERITY_DEBUG );
+                    m_reporter->Report( wxString::Format( _( "Using non-simplified polygon." ) ), RPT_SEVERITY_DEBUG );
 
                     // Fall back to original shape. Do not allow retry
                     allow_retry = false;
@@ -2576,8 +2539,7 @@ bool STEP_PCB_MODEL::MakeShapes( std::vector<TopoDS_Shape>& aShapes, const SHAPE
                     {
                         m_reporter->Report( wxString::Format( wxT( "** Outline skipped **\n"
                                                                    "z: %g; bounding box: %s" ),
-                                                              aZposition,
-                                                              formatBBox( polygon[contId].BBox() ) ),
+                                                              aZposition, formatBBox( polygon[contId].BBox() ) ),
                                             RPT_SEVERITY_DEBUG );
                         break;
                     }
@@ -2595,8 +2557,7 @@ bool STEP_PCB_MODEL::MakeShapes( std::vector<TopoDS_Shape>& aShapes, const SHAPE
                     {
                         m_reporter->Report( wxString::Format( wxT( "** Hole skipped **\n"
                                                                    "z: %g; bounding box: %s" ),
-                                                              aZposition,
-                                                              formatBBox( polygon[contId].BBox() ) ),
+                                                              aZposition, formatBBox( polygon[contId].BBox() ) ),
                                             RPT_SEVERITY_DEBUG );
                     }
                 }
@@ -2604,8 +2565,7 @@ bool STEP_PCB_MODEL::MakeShapes( std::vector<TopoDS_Shape>& aShapes, const SHAPE
             catch( const Standard_Failure& e )
             {
                 m_reporter->Report( wxString::Format( _( "OCC exception creating contour %d: %s" ),
-                                                      static_cast<int>( contId ),
-                                                      OccFailureMessage( e ) ),
+                                                      static_cast<int>( contId ), OccFailureMessage( e ) ),
                                     RPT_SEVERITY_ERROR );
                 return false;
             }
@@ -2655,8 +2615,7 @@ static std::vector<FAB_LAYER_COLOR> s_soldermaskColors = {
 };
 
 
-static bool colorFromStackup( BOARD_STACKUP_ITEM_TYPE aType, const wxString& aColorStr,
-                              COLOR4D& aColorOut )
+static bool colorFromStackup( BOARD_STACKUP_ITEM_TYPE aType, const wxString& aColorStr, COLOR4D& aColorOut )
 {
     if( !IsPrmSpecified( aColorStr ) )
         return false;
@@ -2669,9 +2628,8 @@ static bool colorFromStackup( BOARD_STACKUP_ITEM_TYPE aType, const wxString& aCo
     else
     {
         const std::vector<FAB_LAYER_COLOR>& colors =
-                ( aType == BS_ITEM_TYPE_SOLDERMASK || aType == BS_ITEM_TYPE_SILKSCREEN )
-                        ? s_soldermaskColors
-                        : GetStandardColors( aType );
+                ( aType == BS_ITEM_TYPE_SOLDERMASK || aType == BS_ITEM_TYPE_SILKSCREEN ) ? s_soldermaskColors
+                                                                                         : GetStandardColors( aType );
 
         for( const FAB_LAYER_COLOR& fabColor : colors )
         {
@@ -2705,8 +2663,7 @@ bool STEP_PCB_MODEL::CreatePCB( SHAPE_POLY_SET& aOutline, const VECTOR2D& aOrigi
 
     // Support for more than one main outline (more than one board)
     m_reporter->Report( wxString::Format( wxT( "Build board outlines (%d outlines) with %d points." ),
-                                          aOutline.OutlineCount(),
-                                          aOutline.FullPointCount() ),
+                                          aOutline.OutlineCount(), aOutline.FullPointCount() ),
                         RPT_SEVERITY_DEBUG );
 
     double boardThickness;
@@ -2737,20 +2694,16 @@ bool STEP_PCB_MODEL::CreatePCB( SHAPE_POLY_SET& aOutline, const VECTOR2D& aOrigi
 
             if( contId == 0 ) // main Outline
             {
-                if( !MakeShapes( m_board_outlines, polyset, false, boardThickness, boardZPos,
-                                 aOrigin ) )
+                if( !MakeShapes( m_board_outlines, polyset, false, boardThickness, boardZPos, aOrigin ) )
                 {
-                    m_reporter->Report( _( "OCC error creating main outline." ),
-                                        RPT_SEVERITY_ERROR );
+                    m_reporter->Report( _( "OCC error creating main outline." ), RPT_SEVERITY_ERROR );
                 }
             }
             else // Hole inside the main outline
             {
-                if( !MakeShapes( m_boardCutouts, polyset, false, boardThickness, boardZPos,
-                                 aOrigin ) )
+                if( !MakeShapes( m_boardCutouts, polyset, false, boardThickness, boardZPos, aOrigin ) )
                 {
-                    m_reporter->Report( _( "OCC error creating hole in main outline." ),
-                                        RPT_SEVERITY_ERROR );
+                    m_reporter->Report( _( "OCC error creating hole in main outline." ), RPT_SEVERITY_ERROR );
                 }
             }
         }
@@ -2768,169 +2721,164 @@ bool STEP_PCB_MODEL::CreatePCB( SHAPE_POLY_SET& aOutline, const VECTOR2D& aOrigi
                                           (int) ( m_boardCutouts.size() + m_copperCutouts.size() ) ),
                         RPT_SEVERITY_DEBUG );
 
-    auto buildBSB =
-            [&brdBndBox]( std::vector<TopoDS_Shape>& input, Bnd_BoundSortBox& bsbHoles,
-                          std::vector<Bnd_Box>& holeBoxes )
-            {
-                // We need to encompass every location we'll need to test in the global bbox,
-                // otherwise Bnd_BoundSortBox doesn't work near the boundaries.
-                Bnd_Box brdWithHolesBndBox = brdBndBox;
+    auto buildBSB = [&brdBndBox]( std::vector<TopoDS_Shape>& input, Bnd_BoundSortBox& bsbHoles,
+                                  std::vector<Bnd_Box>& holeBoxes )
+    {
+        // We need to encompass every location we'll need to test in the global bbox,
+        // otherwise Bnd_BoundSortBox doesn't work near the boundaries.
+        Bnd_Box brdWithHolesBndBox = brdBndBox;
 
 #if OCC_VERSION_HEX >= 0x080000
-                Handle( NCollection_HArray1<Bnd_Box> ) holeBoxSet =
-                        new NCollection_HArray1<Bnd_Box>( 0, input.size() - 1 );
+        Handle( NCollection_HArray1<Bnd_Box> ) holeBoxSet = new NCollection_HArray1<Bnd_Box>( 0, input.size() - 1 );
 #else
-                Handle( Bnd_HArray1OfBox ) holeBoxSet = new Bnd_HArray1OfBox( 0, input.size() - 1 );
+        Handle( Bnd_HArray1OfBox ) holeBoxSet = new Bnd_HArray1OfBox( 0, input.size() - 1 );
 #endif
-                holeBoxes.resize( input.size() );
+        holeBoxes.resize( input.size() );
 
-                for( size_t i = 0; i < input.size(); i++ )
+        for( size_t i = 0; i < input.size(); i++ )
+        {
+            Bnd_Box bbox;
+            BRepBndLib::Add( input[i], bbox );
+            brdWithHolesBndBox.Add( bbox );
+            ( *holeBoxSet )[i] = bbox;
+            holeBoxes[i] = bbox;
+        }
+
+        bsbHoles.Initialize( brdWithHolesBndBox, holeBoxSet );
+    };
+
+    auto subtractShapesMap = [this, &tp]( const wxString&                                aWhat,
+                                          std::map<wxString, std::vector<TopoDS_Shape>>& aShapesMap,
+                                          std::vector<TopoDS_Shape>& aHolesList, Bnd_BoundSortBox& aBSBHoles,
+                                          const std::vector<Bnd_Box>& aHoleBoxes )
+    {
+        m_reporter->Report( wxString::Format( _( "Subtracting holes for %s" ), aWhat ), RPT_SEVERITY_DEBUG );
+
+        for( auto& [netname, vec] : aShapesMap )
+        {
+            // Cuts share the hole TShapes as tools across threads.  SetNonDestructive keeps
+            // OCC from mutating those shared inputs, so the cuts are safe to run in parallel.
+            // Bnd_BoundSortBox::Compare is not reentrant (it overwrites internal scratch and
+            // returns a reference to it), so the hole lookup is serialized with a mutex.
+            std::mutex mutex;
+
+            auto subtractLoopFn = [&]( const int shapeId )
+            {
+                TopoDS_Shape& shape = vec[shapeId];
+
+                Bnd_Box shapeBbox;
+                BRepBndLib::Add( shape, shapeBbox );
+
+                NCollection_List<TopoDS_Shape> holelist;
+
                 {
-                    Bnd_Box bbox;
-                    BRepBndLib::Add( input[i], bbox );
-                    brdWithHolesBndBox.Add( bbox );
-                    ( *holeBoxSet )[i] = bbox;
-                    holeBoxes[i] = bbox;
+                    std::unique_lock lock( mutex );
+
+                    const NCollection_List<int>& indices = aBSBHoles.Compare( shapeBbox );
+
+                    // OCCT's own iterator: its STL adapter derives from the deprecated std::iterator
+                    for( NCollection_List<int>::Iterator indexIt( indices ); indexIt.More(); indexIt.Next() )
+                        holelist.Append( aHolesList[indexIt.Value()] );
+
+                    // Workaround for OCCT bug (https://github.com/Open-Cascade-SAS/OCCT/issues/506)
+                    // Bnd_BoundSortBox::Compare can fail to detect intersections in certain edge
+                    // cases (e.g., single item). Fall back to direct bounding box intersection
+                    // checks when Compare returns empty but intersections may exist.
+                    if( holelist.IsEmpty() )
+                    {
+                        for( size_t i = 0; i < aHoleBoxes.size(); i++ )
+                        {
+                            if( !shapeBbox.IsOut( aHoleBoxes[i] ) )
+                                holelist.Append( aHolesList[i] );
+                        }
+                    }
                 }
 
-                bsbHoles.Initialize( brdWithHolesBndBox, holeBoxSet );
-            };
+                if( holelist.IsEmpty() )
+                    return; // nothing to cut for this shape
 
-    auto subtractShapesMap =
-            [this, &tp]( const wxString& aWhat, std::map<wxString, std::vector<TopoDS_Shape>>& aShapesMap,
-                         std::vector<TopoDS_Shape>& aHolesList, Bnd_BoundSortBox& aBSBHoles,
-                         const std::vector<Bnd_Box>& aHoleBoxes )
-            {
-                m_reporter->Report( wxString::Format( _( "Subtracting holes for %s" ), aWhat ),
-                                    RPT_SEVERITY_DEBUG );
+                NCollection_List<TopoDS_Shape> cutArgs;
+                cutArgs.Append( shape );
 
-                for( auto& [netname, vec] : aShapesMap )
+                BRepAlgoAPI_Cut cut;
+
+                // Non-destructive protects the shared hole tools.  Parallelism comes from the
+                // outer thread pool, so this op runs single-threaded to avoid oversubscribing.
+                cut.SetNonDestructive( true );
+                cut.SetRunParallel( false );
+                cut.SetToFillHistory( false );
+
+                cut.SetArguments( cutArgs );
+                cut.SetTools( holelist );
+                cut.Build();
+
+                if( cut.HasErrors() || cut.HasWarnings() )
                 {
-                    // Cuts share the hole TShapes as tools across threads.  SetNonDestructive keeps
-                    // OCC from mutating those shared inputs, so the cuts are safe to run in parallel.
-                    // Bnd_BoundSortBox::Compare is not reentrant (it overwrites internal scratch and
-                    // returns a reference to it), so the hole lookup is serialized with a mutex.
-                    std::mutex mutex;
+                    m_reporter->Report( wxString::Format( _( "** Got problems while cutting "
+                                                             "%s net '%s' **" ),
+                                                          aWhat, UnescapeString( netname ) ),
+                                        RPT_SEVERITY_WARNING );
 
-                    auto subtractLoopFn = [&]( const int shapeId )
                     {
-                        TopoDS_Shape& shape = vec[shapeId];
-
-                        Bnd_Box shapeBbox;
-                        BRepBndLib::Add( shape, shapeBbox );
-
-                        NCollection_List<TopoDS_Shape> holelist;
-
-                        {
-                            std::unique_lock lock( mutex );
-
-                            const NCollection_List<int>& indices = aBSBHoles.Compare( shapeBbox );
-
-                            // OCCT's own iterator: its STL adapter derives from the deprecated std::iterator
-                            for( NCollection_List<int>::Iterator indexIt( indices ); indexIt.More(); indexIt.Next() )
-                                holelist.Append( aHolesList[indexIt.Value()] );
-
-                            // Workaround for OCCT bug (https://github.com/Open-Cascade-SAS/OCCT/issues/506)
-                            // Bnd_BoundSortBox::Compare can fail to detect intersections in certain edge
-                            // cases (e.g., single item). Fall back to direct bounding box intersection
-                            // checks when Compare returns empty but intersections may exist.
-                            if( holelist.IsEmpty() )
-                            {
-                                for( size_t i = 0; i < aHoleBoxes.size(); i++ )
-                                {
-                                    if( !shapeBbox.IsOut( aHoleBoxes[i] ) )
-                                        holelist.Append( aHolesList[i] );
-                                }
-                            }
-                        }
-
-                        if( holelist.IsEmpty() )
-                            return; // nothing to cut for this shape
-
-                        NCollection_List<TopoDS_Shape> cutArgs;
-                        cutArgs.Append( shape );
-
-                        BRepAlgoAPI_Cut cut;
-
-                        // Non-destructive protects the shared hole tools.  Parallelism comes from the
-                        // outer thread pool, so this op runs single-threaded to avoid oversubscribing.
-                        cut.SetNonDestructive( true );
-                        cut.SetRunParallel( false );
-                        cut.SetToFillHistory( false );
-
-                        cut.SetArguments( cutArgs );
-                        cut.SetTools( holelist );
-                        cut.Build();
-
-                        if( cut.HasErrors() || cut.HasWarnings() )
-                        {
-                            m_reporter->Report( wxString::Format( _( "** Got problems while cutting "
-                                                                        "%s net '%s' **" ),
-                                                                    aWhat,
-                                                                    UnescapeString( netname ) ),
-                                                RPT_SEVERITY_WARNING );
-
-                            {
-                                // Dump writes to std::cout; serialize it so parallel cuts do not
-                                // interleave their output.
-                                std::unique_lock lock( mutex );
-                                shapeBbox.Dump();
-                            }
-
-                            if( cut.HasErrors() )
-                            {
-                                wxString             msg = _( "Errors:\n" );
-                                wxStringOutputStream os_stream( &msg );
-                                wxStdOutputStream    out( os_stream );
-
-                                cut.DumpErrors( out );
-                                m_reporter->Report( msg, RPT_SEVERITY_WARNING);
-                            }
-
-                            if( cut.HasWarnings() )
-                            {
-                                wxString             msg = _( "Warnings:\n" );
-                                wxStringOutputStream os_stream( &msg );
-                                wxStdOutputStream    out( os_stream );
-
-                                cut.DumpWarnings( out );
-                                m_reporter->Report( msg, RPT_SEVERITY_WARNING );
-                            }
-                        }
-
-                        shape = cut.Shape();
-                    };
-
-                    // submit_loop can throw mid-submission after queueing some blocks.  Drain the
-                    // pool before unwinding so no queued block outlives the captured mutex and
-                    // vector.  get() then re-raises any worker exception.
-                    BS::multi_future<void> cutFutures;
-
-                    try
-                    {
-                        cutFutures = tp.submit_loop( 0, vec.size(), subtractLoopFn );
-                    }
-                    catch( ... )
-                    {
-                        tp.wait();
-                        throw;
+                        // Dump writes to std::cout; serialize it so parallel cuts do not
+                        // interleave their output.
+                        std::unique_lock lock( mutex );
+                        shapeBbox.Dump();
                     }
 
-                    cutFutures.wait();
-                    cutFutures.get();
+                    if( cut.HasErrors() )
+                    {
+                        wxString             msg = _( "Errors:\n" );
+                        wxStringOutputStream os_stream( &msg );
+                        wxStdOutputStream    out( os_stream );
+
+                        cut.DumpErrors( out );
+                        m_reporter->Report( msg, RPT_SEVERITY_WARNING );
+                    }
+
+                    if( cut.HasWarnings() )
+                    {
+                        wxString             msg = _( "Warnings:\n" );
+                        wxStringOutputStream os_stream( &msg );
+                        wxStdOutputStream    out( os_stream );
+
+                        cut.DumpWarnings( out );
+                        m_reporter->Report( msg, RPT_SEVERITY_WARNING );
+                    }
                 }
+
+                shape = cut.Shape();
             };
 
-    auto subtractShapes =
-            [subtractShapesMap]( const wxString& aWhat, std::vector<TopoDS_Shape>& aShapesList,
-                                 std::vector<TopoDS_Shape>& aHolesList, Bnd_BoundSortBox& aBSBHoles,
-                                 const std::vector<Bnd_Box>& aHoleBoxes )
+            // submit_loop can throw mid-submission after queueing some blocks.  Drain the
+            // pool before unwinding so no queued block outlives the captured mutex and
+            // vector.  get() then re-raises any worker exception.
+            BS::multi_future<void> cutFutures;
+
+            try
             {
-                std::map<wxString, std::vector<TopoDS_Shape>> aShapesMap{ { wxEmptyString, aShapesList } };
+                cutFutures = tp.submit_loop( 0, vec.size(), subtractLoopFn );
+            }
+            catch( ... )
+            {
+                tp.wait();
+                throw;
+            }
 
-                subtractShapesMap( aWhat, aShapesMap, aHolesList, aBSBHoles, aHoleBoxes );
-                aShapesList = aShapesMap[wxEmptyString];
-            };
+            cutFutures.wait();
+            cutFutures.get();
+        }
+    };
+
+    auto subtractShapes = [subtractShapesMap]( const wxString& aWhat, std::vector<TopoDS_Shape>& aShapesList,
+                                               std::vector<TopoDS_Shape>& aHolesList, Bnd_BoundSortBox& aBSBHoles,
+                                               const std::vector<Bnd_Box>& aHoleBoxes )
+    {
+        std::map<wxString, std::vector<TopoDS_Shape>> aShapesMap{ { wxEmptyString, aShapesList } };
+
+        subtractShapesMap( aWhat, aShapesMap, aHolesList, aBSBHoles, aHoleBoxes );
+        aShapesList = aShapesMap[wxEmptyString];
+    };
 
 
     if( m_boardCutouts.size() )
@@ -2956,8 +2904,7 @@ bool STEP_PCB_MODEL::CreatePCB( SHAPE_POLY_SET& aOutline, const VECTOR2D& aOrigi
     {
         std::map<wxString, NCollection_List<TopoDS_Shape>> shapesToFuseMap;
 
-        auto addShapes = [&shapesToFuseMap]( const wxString&                  aNetname,
-                                             const std::vector<TopoDS_Shape>& aShapes )
+        auto addShapes = [&shapesToFuseMap]( const wxString& aNetname, const std::vector<TopoDS_Shape>& aShapes )
         {
             for( const TopoDS_Shape& shape : aShapes )
                 shapesToFuseMap[aNetname].Append( shape );
@@ -3037,107 +2984,104 @@ bool STEP_PCB_MODEL::CreatePCB( SHAPE_POLY_SET& aOutline, const VECTOR2D& aOrigi
 
     // aCompoundNets will place all geometry within a net into one compound.
     // aCompoundAll will place all geometry into one compound.
-    auto pushToAssemblyMap =
-            [&]( const std::map<wxString, std::vector<TopoDS_Shape>>& aShapesMap,
-                 const TDF_Label& aVisMatLabel, const wxString& aShapeName, bool aCompoundNets,
-                 bool aCompoundAll, const wxString& aNiceName )
+    auto pushToAssemblyMap = [&]( const std::map<wxString, std::vector<TopoDS_Shape>>& aShapesMap,
+                                  const TDF_Label& aVisMatLabel, const wxString& aShapeName, bool aCompoundNets,
+                                  bool aCompoundAll, const wxString& aNiceName )
+    {
+        std::map<wxString, std::vector<TopoDS_Shape>> shapesMap;
+
+        if( aCompoundAll )
+        {
+            std::vector<TopoDS_Shape> allShapes;
+
+            for( const auto& [netname, shapesList] : aShapesMap )
+                allShapes.insert( allShapes.end(), shapesList.begin(), shapesList.end() );
+
+            if( !allShapes.empty() )
+                shapesMap[wxEmptyString].emplace_back( makeCompound( allShapes ) );
+        }
+        else
+        {
+            shapesMap = aShapesMap;
+        }
+
+        for( const auto& [netname, shapesList] : shapesMap )
+        {
+            std::vector<TopoDS_Shape> newList;
+
+            if( aCompoundNets )
+                newList.emplace_back( makeCompound( shapesList ) );
+            else
+                newList = shapesList;
+
+            int i = 1;
+
+            for( TopoDS_Shape& shape : newList )
             {
-                std::map<wxString, std::vector<TopoDS_Shape>> shapesMap;
+                Handle( TDataStd_TreeNode ) node;
 
-                if( aCompoundAll )
+                // Dont expand the component or else coloring it gets hard
+                TDF_Label lbl = m_assy->AddComponent( m_assy_label, shape, false );
+                KICAD3D_INFO::Set( lbl, KICAD3D_MODEL_TYPE::BOARD, aNiceName.ToStdString() );
+                m_pcb_labels.push_back( lbl );
+
+                if( m_pcb_labels.back().IsNull() )
+                    return;
+
+                lbl.FindAttribute( XCAFDoc::ShapeRefGUID(), node );
+                TDF_Label shpLbl = node->Father()->Label();
+
+                if( !shpLbl.IsNull() )
                 {
-                    std::vector<TopoDS_Shape> allShapes;
+                    if( visMatTool && !aVisMatLabel.IsNull() )
+                        visMatTool->SetShapeMaterial( shpLbl, aVisMatLabel );
 
-                    for( const auto& [netname, shapesList] : aShapesMap )
-                        allShapes.insert( allShapes.end(), shapesList.begin(), shapesList.end() );
+                    wxString shapeName;
 
-                    if( !allShapes.empty() )
-                        shapesMap[wxEmptyString].emplace_back( makeCompound( allShapes ) );
-                }
-                else
-                {
-                    shapesMap = aShapesMap;
-                }
+                    shapeName << m_pcbName;
+                    shapeName << '_';
+                    shapeName << aShapeName;
 
-                for( const auto& [netname, shapesList] : shapesMap )
-                {
-                    std::vector<TopoDS_Shape> newList;
-
-                    if( aCompoundNets )
-                        newList.emplace_back( makeCompound( shapesList ) );
-                    else
-                        newList = shapesList;
-
-                    int i = 1;
-
-                    for( TopoDS_Shape& shape : newList )
+                    if( !netname.empty() )
                     {
-                        Handle( TDataStd_TreeNode ) node;
-
-                        // Dont expand the component or else coloring it gets hard
-                        TDF_Label lbl = m_assy->AddComponent( m_assy_label, shape, false );
-                        KICAD3D_INFO::Set( lbl, KICAD3D_MODEL_TYPE::BOARD, aNiceName.ToStdString() );
-                        m_pcb_labels.push_back( lbl );
-
-                        if( m_pcb_labels.back().IsNull() )
-                            return;
-
-                        lbl.FindAttribute( XCAFDoc::ShapeRefGUID(), node );
-                        TDF_Label shpLbl = node->Father()->Label();
-
-                        if( !shpLbl.IsNull() )
-                        {
-                            if( visMatTool && !aVisMatLabel.IsNull() )
-                                visMatTool->SetShapeMaterial( shpLbl, aVisMatLabel );
-
-                            wxString shapeName;
-
-                            shapeName << m_pcbName;
-                            shapeName << '_';
-                            shapeName << aShapeName;
-
-                            if( !netname.empty() )
-                            {
-                                shapeName << '_';
-                                shapeName << netname;
-                            }
-
-                            if( newList.size() > 1 )
-                            {
-                                shapeName << '_';
-                                shapeName << i;
-                            }
-
-                            TCollection_ExtendedString partname( shapeName.ToUTF8().data() );
-                            TDataStd_Name::Set( shpLbl, partname );
-                        }
-
-                        i++;
+                        shapeName << '_';
+                        shapeName << netname;
                     }
+
+                    if( newList.size() > 1 )
+                    {
+                        shapeName << '_';
+                        shapeName << i;
+                    }
+
+                    TCollection_ExtendedString partname( shapeName.ToUTF8().data() );
+                    TDataStd_Name::Set( shpLbl, partname );
                 }
-            };
 
-    auto pushToAssembly =
-            [&]( const std::vector<TopoDS_Shape>& aShapesList, const TDF_Label& aVisMatLabel,
-                 const wxString& aShapeName, bool aCompound, const wxString& aNiceName )
-            {
-                const std::map<wxString, std::vector<TopoDS_Shape>> shapesMap{ { wxEmptyString, aShapesList } };
+                i++;
+            }
+        }
+    };
 
-                pushToAssemblyMap( shapesMap, aVisMatLabel, aShapeName, aCompound, aCompound, aNiceName );
-            };
+    auto pushToAssembly = [&]( const std::vector<TopoDS_Shape>& aShapesList, const TDF_Label& aVisMatLabel,
+                               const wxString& aShapeName, bool aCompound, const wxString& aNiceName )
+    {
+        const std::map<wxString, std::vector<TopoDS_Shape>> shapesMap{ { wxEmptyString, aShapesList } };
 
-    auto makeMaterial =
-            [&]( const TCollection_AsciiString& aName, const Quantity_ColorRGBA& aBaseColor,
-                 double aMetallic, double aRoughness ) -> TDF_Label
-            {
-                Handle( XCAFDoc_VisMaterial ) vismat = new XCAFDoc_VisMaterial;
-                XCAFDoc_VisMaterialPBR pbr;
-                pbr.BaseColor = aBaseColor;
-                pbr.Metallic = aMetallic;
-                pbr.Roughness = aRoughness;
-                vismat->SetPbrMaterial( pbr );
-                return visMatTool->AddMaterial( vismat, aName );
-            };
+        pushToAssemblyMap( shapesMap, aVisMatLabel, aShapeName, aCompound, aCompound, aNiceName );
+    };
+
+    auto makeMaterial = [&]( const TCollection_AsciiString& aName, const Quantity_ColorRGBA& aBaseColor,
+                             double aMetallic, double aRoughness ) -> TDF_Label
+    {
+        Handle( XCAFDoc_VisMaterial ) vismat = new XCAFDoc_VisMaterial;
+        XCAFDoc_VisMaterialPBR pbr;
+        pbr.BaseColor = aBaseColor;
+        pbr.Metallic = aMetallic;
+        pbr.Roughness = aRoughness;
+        vismat->SetPbrMaterial( pbr );
+        return visMatTool->AddMaterial( vismat, aName );
+    };
 
     // Init colors for the board items
     Quantity_ColorRGBA copper_color( m_copperColor[0], m_copperColor[1], m_copperColor[2], 1.0 );
@@ -3291,7 +3235,7 @@ bool STEP_PCB_MODEL::CreatePCB( SHAPE_POLY_SET& aOutline, const VECTOR2D& aOrigi
         m_pcb_labels.push_back( fpCompLbl );
     }
 
-#if( defined OCC_VERSION_HEX ) && ( OCC_VERSION_HEX > 0x070101 )
+#if ( defined OCC_VERSION_HEX ) && ( OCC_VERSION_HEX > 0x070101 )
     m_assy->UpdateAssemblies();
 #endif
 
@@ -3305,9 +3249,9 @@ bool STEP_PCB_MODEL::WriteIGES( const wxString& aFileName )
 {
     if( !isBoardOutlineValid() )
     {
-        m_reporter->Report( wxString::Format( _( "No valid PCB assembly; cannot create output file '%s'." ),
-                                              aFileName ),
-                            RPT_SEVERITY_ERROR );
+        m_reporter->Report(
+                wxString::Format( _( "No valid PCB assembly; cannot create output file '%s'." ), aFileName ),
+                RPT_SEVERITY_ERROR );
         return false;
     }
 
@@ -3376,9 +3320,9 @@ bool STEP_PCB_MODEL::WriteSTEP( const wxString& aFileName, bool aOptimize, bool 
 {
     if( !isBoardOutlineValid() )
     {
-        m_reporter->Report( wxString::Format( _( "No valid PCB assembly; cannot create output file '%s'." ),
-                                              aFileName ),
-                            RPT_SEVERITY_ERROR );
+        m_reporter->Report(
+                wxString::Format( _( "No valid PCB assembly; cannot create output file '%s'." ), aFileName ),
+                RPT_SEVERITY_ERROR );
         return false;
     }
 
@@ -3454,16 +3398,14 @@ bool STEP_PCB_MODEL::WriteSTEP( const wxString& aFileName, bool aOptimize, bool 
 
     if( success )
     {
-
         // Preserve the permissions of the current file
         KIPLATFORM::IO::DuplicatePermissions( fn.GetFullPath(), tmpfname.c_str() );
 
         if( !wxRenameFile( tmpfname, fn.GetFullName(), true ) )
         {
-            m_reporter->Report( wxString::Format( _( "Cannot rename temporary file '%s' to '%s'." ),
-                                                  tmpfname,
-                                                  fn.GetFullName() ),
-                                RPT_SEVERITY_ERROR );
+            m_reporter->Report(
+                    wxString::Format( _( "Cannot rename temporary file '%s' to '%s'." ), tmpfname, fn.GetFullName() ),
+                    RPT_SEVERITY_ERROR );
             success = false;
         }
     }
@@ -3478,9 +3420,9 @@ bool STEP_PCB_MODEL::WriteBREP( const wxString& aFileName )
 {
     if( !isBoardOutlineValid() )
     {
-        m_reporter->Report( wxString::Format( _( "No valid PCB assembly; cannot create output file '%s'." ),
-                                              aFileName ),
-                            RPT_SEVERITY_ERROR );
+        m_reporter->Report(
+                wxString::Format( _( "No valid PCB assembly; cannot create output file '%s'." ), aFileName ),
+                RPT_SEVERITY_ERROR );
         return false;
     }
 
@@ -3516,8 +3458,7 @@ bool STEP_PCB_MODEL::WriteXAO( const wxString& aFileName )
 
     if( !ffStream.IsOk() )
     {
-        m_reporter->Report( wxString::Format( "Could not open file '%s'", fn.GetFullPath() ),
-                            RPT_SEVERITY_ERROR );
+        m_reporter->Report( wxString::Format( "Could not open file '%s'", fn.GetFullPath() ), RPT_SEVERITY_ERROR );
         return false;
     }
 
@@ -3595,8 +3536,7 @@ bool STEP_PCB_MODEL::WriteXAO( const wxString& aFileName )
     TopExp::MapShapes( shape, mainMap );
     std::set<int> topo[4];
 
-    static const TopAbs_ShapeEnum c_dimShapeTypes[] = { TopAbs_VERTEX, TopAbs_EDGE, TopAbs_FACE,
-                                                        TopAbs_SOLID };
+    static const TopAbs_ShapeEnum c_dimShapeTypes[] = { TopAbs_VERTEX, TopAbs_EDGE, TopAbs_FACE, TopAbs_SOLID };
 
     static const std::string c_dimLabel[] = { "vertex", "edge", "face", "solid" };
     static const std::string c_dimLabels[] = { "vertices", "edges", "faces", "solids" };
@@ -3635,8 +3575,7 @@ bool STEP_PCB_MODEL::WriteXAO( const wxString& aFileName )
 
     file << "    </topology>" << std::endl;
     file << "  </geometry>" << std::endl;
-    file << "  <groups count=\""
-         << groups[0].size() + groups[1].size() + groups[2].size() + groups[3].size() << "\">"
+    file << "  <groups count=\"" << groups[0].size() + groups[1].size() + groups[2].size() + groups[3].size() << "\">"
          << std::endl;
 
     int groupNumber = 1;
@@ -3660,11 +3599,11 @@ bool STEP_PCB_MODEL::WriteXAO( const wxString& aFileName )
                 name = gs.str();
             }
             file << "    <group name=\"" << name << "\" dimension=\"" << label;
-//#if 1
-//            // Gmsh XAO extension: also save the physical tag, so that XAO can be used
-//            // to serialize OCC geometries, ready to be used by GetDP, GmshFEM & co
-//            file << "\" tag=\"" << g.first;
-//#endif
+            //#if 1
+            //            // Gmsh XAO extension: also save the physical tag, so that XAO can be used
+            //            // to serialize OCC geometries, ready to be used by GetDP, GmshFEM & co
+            //            file << "\" tag=\"" << g.first;
+            //#endif
             file << "\" count=\"" << g.second.size() << "\">" << std::endl;
 
             for( auto index : g.second )
@@ -3672,10 +3611,7 @@ bool STEP_PCB_MODEL::WriteXAO( const wxString& aFileName )
 
             file << "    </group>" << std::endl;
 
-            m_reporter->Report( wxString::Format( "%d\t%s\t%g",
-                                                  groupNumber,
-                                                  name,
-                                                  groupAreas[name] ),
+            m_reporter->Report( wxString::Format( "%d\t%s\t%g", groupNumber, name, groupAreas[name] ),
                                 RPT_SEVERITY_DEBUG );
 
             groupNumber++;
@@ -3693,14 +3629,13 @@ bool STEP_PCB_MODEL::WriteXAO( const wxString& aFileName )
 
 
 bool STEP_PCB_MODEL::getModelLabel( const wxString& aBaseName, const wxString& aFileName,
-                                    const std::vector<wxString>& aAltFilenames, VECTOR3D aScale,
-                                    TDF_Label& aLabel, bool aSubstituteModels,
-                                    wxString* aErrorMessage )
+                                    const std::vector<wxString>& aAltFilenames, VECTOR3D aScale, TDF_Label& aLabel,
+                                    bool aSubstituteModels, wxString* aErrorMessage )
 {
     std::string fileNameUTF8 = aFileName.utf8_string();
 
-    std::string model_key = fileNameUTF8 + "_" + std::to_string( aScale.x ) + "_"
-                            + std::to_string( aScale.y ) + "_" + std::to_string( aScale.z );
+    std::string model_key = fileNameUTF8 + "_" + std::to_string( aScale.x ) + "_" + std::to_string( aScale.y ) + "_"
+                            + std::to_string( aScale.z );
 
     MODEL_MAP::const_iterator mm = m_models.find( model_key );
 
@@ -3712,10 +3647,10 @@ bool STEP_PCB_MODEL::getModelLabel( const wxString& aBaseName, const wxString& a
 
     aLabel.Nullify();
 
-    Handle( TDocStd_Document )  doc;
+    Handle( TDocStd_Document ) doc;
     m_app->NewDocument( "MDTV-XCAF", doc );
 
-    MODEL3D_FORMAT_TYPE modelFmt = fileType( fileNameUTF8.c_str() );
+    MODEL3D_FORMAT_TYPE        modelFmt = fileType( fileNameUTF8.c_str() );
     TCollection_ExtendedString partname( aBaseName.utf8_str() );
 
     switch( modelFmt )
@@ -3753,8 +3688,7 @@ bool STEP_PCB_MODEL::getModelLabel( const wxString& aBaseName, const wxString& a
 
         if( size == wxInvalidOffset )
         {
-            m_reporter->Report( wxString::Format( wxT( "getModelLabel() failed on filename '%s'." ),
-                                                  aFileName ),
+            m_reporter->Report( wxString::Format( wxT( "getModelLabel() failed on filename '%s'." ), aFileName ),
                                 RPT_SEVERITY_ERROR );
             return false;
         }
@@ -3811,8 +3745,8 @@ bool STEP_PCB_MODEL::getModelLabel( const wxString& aBaseName, const wxString& a
 
             if( success )
             {
-                success = getModelLabel( aBaseName, outFile.GetFullPath(), aAltFilenames,
-                                         VECTOR3D( 1.0, 1.0, 1.0 ), aLabel, false );
+                success = getModelLabel( aBaseName, outFile.GetFullPath(), aAltFilenames, VECTOR3D( 1.0, 1.0, 1.0 ),
+                                         aLabel, false );
             }
 
             return success;
@@ -3895,8 +3829,8 @@ bool STEP_PCB_MODEL::getModelLabel( const wxString& aBaseName, const wxString& a
                     // named "model.wrl" and "model.stp" referring to different parts.
                     // TODO: Fix model handling in v7.  Default models should only be STP.
                     //       Have option to override this in DISPLAY.
-                    if( getModelLabel( aBaseName, altFile.GetFullPath(), {},
-                                       VECTOR3D( 1.0, 1.0, 1.0 ), aLabel, false ) )
+                    if( getModelLabel( aBaseName, altFile.GetFullPath(), {}, VECTOR3D( 1.0, 1.0, 1.0 ), aLabel,
+                                       false ) )
                     {
                         return true;
                     }
@@ -3907,22 +3841,19 @@ bool STEP_PCB_MODEL::getModelLabel( const wxString& aBaseName, const wxString& a
         // VRML models only work when exporting to mesh formats
         // Also OCCT < 7.9.0 fails to load most VRML 2.0 models because of Switch nodes
         if( m_outFmt == OUTPUT_FORMAT::FMT_OUT_GLTF || m_outFmt == OUTPUT_FORMAT::FMT_OUT_STL
-            || m_outFmt == OUTPUT_FORMAT::FMT_OUT_PLY  || m_outFmt == OUTPUT_FORMAT::FMT_OUT_U3D
+            || m_outFmt == OUTPUT_FORMAT::FMT_OUT_PLY || m_outFmt == OUTPUT_FORMAT::FMT_OUT_U3D
             || m_outFmt == OUTPUT_FORMAT::FMT_OUT_PDF )
         {
             if( readVRML( doc, fileNameUTF8.c_str() ) )
             {
-                Handle( XCAFDoc_ShapeTool ) shapeTool =
-                        XCAFDoc_DocumentTool::ShapeTool( doc->Main() );
+                Handle( XCAFDoc_ShapeTool ) shapeTool = XCAFDoc_DocumentTool::ShapeTool( doc->Main() );
 
                 prefixNames( shapeTool->Label(), partname );
             }
             else
             {
-                m_reporter->Report(
-                        wxString::Format( wxT( "readVRML() failed on filename '%s'." ),
-                                            aFileName ),
-                        RPT_SEVERITY_ERROR );
+                m_reporter->Report( wxString::Format( wxT( "readVRML() failed on filename '%s'." ), aFileName ),
+                                    RPT_SEVERITY_ERROR );
 
                 return false;
             }
@@ -3999,7 +3930,7 @@ bool STEP_PCB_MODEL::getModelLocation( bool aBottom, const VECTOR2D& aPosition, 
     getLayerZPlacement( F_Cu, f_pos, f_thickness );
     top += f_thickness;
     getLayerZPlacement( B_Cu, f_pos, f_thickness );
-    bottom += f_thickness;      // f_thickness is < 0 for B_Cu layer
+    bottom += f_thickness; // f_thickness is < 0 for B_Cu layer
 
     gp_Trsf lRot;
 
@@ -4035,11 +3966,11 @@ bool STEP_PCB_MODEL::getModelLocation( bool aBottom, const VECTOR2D& aPosition, 
 }
 
 
-bool STEP_PCB_MODEL::readIGES( Handle( TDocStd_Document )& doc, const char* fname )
+bool STEP_PCB_MODEL::readIGES( Handle( TDocStd_Document ) & doc, const char* fname )
 {
     IGESControl_Controller::Init();
     IGESCAFControl_Reader reader;
-    IFSelect_ReturnStatus stat  = reader.ReadFile( fname );
+    IFSelect_ReturnStatus stat = reader.ReadFile( fname );
 
     if( stat != IFSelect_RetDone )
         return false;
@@ -4078,10 +4009,10 @@ bool STEP_PCB_MODEL::readIGES( Handle( TDocStd_Document )& doc, const char* fnam
 }
 
 
-bool STEP_PCB_MODEL::readSTEP( Handle( TDocStd_Document )& doc, const char* fname )
+bool STEP_PCB_MODEL::readSTEP( Handle( TDocStd_Document ) & doc, const char* fname )
 {
     STEPCAFControl_Reader reader;
-    IFSelect_ReturnStatus stat  = reader.ReadFile( fname );
+    IFSelect_ReturnStatus stat = reader.ReadFile( fname );
 
     if( stat != IFSelect_RetDone )
         return false;
@@ -4096,7 +4027,7 @@ bool STEP_PCB_MODEL::readSTEP( Handle( TDocStd_Document )& doc, const char* fnam
 
     // set other translation options
     reader.SetColorMode( true );  // use model colors
-    reader.SetNameMode( true );  // use label names
+    reader.SetNameMode( true );   // use label names
     reader.SetLayerMode( false ); // ignore LAYER data
 
     if( !reader.Transfer( doc ) )
@@ -4139,8 +4070,8 @@ bool STEP_PCB_MODEL::readVRML( Handle( TDocStd_Document ) & doc [[maybe_unused]]
 }
 
 
-TDF_Label STEP_PCB_MODEL::transferModel( Handle( TDocStd_Document ) & source,
-                                         Handle( TDocStd_Document ) & dest, const VECTOR3D& aScale )
+TDF_Label STEP_PCB_MODEL::transferModel( Handle( TDocStd_Document ) & source, Handle( TDocStd_Document ) & dest,
+                                         const VECTOR3D& aScale )
 {
     Handle( XCAFDoc_ShapeTool ) s_assy = XCAFDoc_DocumentTool::ShapeTool( source->Main() );
 
@@ -4189,10 +4120,9 @@ bool STEP_PCB_MODEL::performMeshing( Handle( XCAFDoc_ShapeTool ) & aShapeTool )
         // These deflection values basically affect the accuracy of the mesh generated, a tighter
         // deflection will result in larger meshes
         // We could make this a tunable parameter, but for now fix it
-        const double      linearDeflection = 0.14;
-        const double      angularDeflection = DEG2RAD( 30.0 );
-        BRepMesh_IncrementalMesh mesh( shape, linearDeflection, false, angularDeflection,
-                                       true );
+        const double             linearDeflection = 0.14;
+        const double             angularDeflection = DEG2RAD( 30.0 );
+        BRepMesh_IncrementalMesh mesh( shape, linearDeflection, false, angularDeflection, true );
     }
 
     return true;
@@ -4215,13 +4145,12 @@ bool STEP_PCB_MODEL::WriteGLTF( const wxString& aFileName )
 
     wxFileName fn( aFileName );
 
-    const char* tmpGltfname = "$tempfile$.glb";
+    const char*      tmpGltfname = "$tempfile$.glb";
     RWGltf_CafWriter cafWriter( tmpGltfname, true );
 
     cafWriter.SetTransformationFormat( RWGltf_WriterTrsfFormat_Compact );
     cafWriter.ChangeCoordinateSystemConverter().SetInputLengthUnit( 0.001 );
-    cafWriter.ChangeCoordinateSystemConverter().SetInputCoordinateSystem(
-            RWMesh_CoordinateSystem_Zup );
+    cafWriter.ChangeCoordinateSystemConverter().SetInputCoordinateSystem( RWMesh_CoordinateSystem_Zup );
 #if OCC_VERSION_HEX >= 0x070700
     cafWriter.SetParallel( true );
 #endif
@@ -4232,8 +4161,7 @@ bool STEP_PCB_MODEL::WriteGLTF( const wxString& aFileName )
     TColStd_IndexedDataMapOfStringString metadata;
 #endif
 
-    metadata.Add( TCollection_AsciiString( "pcb_name" ),
-                  TCollection_ExtendedString( fn.GetName().wc_str() ) );
+    metadata.Add( TCollection_AsciiString( "pcb_name" ), TCollection_ExtendedString( fn.GetName().wc_str() ) );
     metadata.Add( TCollection_AsciiString( "source_pcb_file" ),
                   TCollection_ExtendedString( fn.GetFullName().wc_str() ) );
     metadata.Add( TCollection_AsciiString( "generator" ), TCollection_AsciiString( GetGeneratorText().ToAscii() ) );
@@ -4268,8 +4196,7 @@ bool STEP_PCB_MODEL::WriteGLTF( const wxString& aFileName )
 
         if( !wxRenameFile( tmpGltfname, fn.GetFullName(), true ) )
         {
-            m_reporter->Report( wxString::Format( _( "Cannot rename temporary file '%s' to '%s'." ),
-                                                  tmpGltfname,
+            m_reporter->Report( wxString::Format( _( "Cannot rename temporary file '%s' to '%s'." ), tmpGltfname,
                                                   fn.GetFullName() ),
                                 RPT_SEVERITY_ERROR );
             success = false;
@@ -4291,9 +4218,9 @@ bool STEP_PCB_MODEL::WritePLY( const wxString& aFileName [[maybe_unused]] )
 
     if( !isBoardOutlineValid() )
     {
-        m_reporter->Report( wxString::Format( _( "No valid PCB assembly; cannot create output file '%s'." ),
-                                              aFileName ),
-                            RPT_SEVERITY_ERROR );
+        m_reporter->Report(
+                wxString::Format( _( "No valid PCB assembly; cannot create output file '%s'." ), aFileName ),
+                RPT_SEVERITY_ERROR );
         return false;
     }
 
@@ -4316,8 +4243,7 @@ bool STEP_PCB_MODEL::WritePLY( const wxString& aFileName [[maybe_unused]] )
     TColStd_IndexedDataMapOfStringString metadata;
 #endif
 
-    metadata.Add( TCollection_AsciiString( "pcb_name" ),
-                  TCollection_ExtendedString( fn.GetName().wc_str() ) );
+    metadata.Add( TCollection_AsciiString( "pcb_name" ), TCollection_ExtendedString( fn.GetName().wc_str() ) );
     metadata.Add( TCollection_AsciiString( "source_pcb_file" ),
                   TCollection_ExtendedString( fn.GetFullName().wc_str() ) );
     metadata.Add( TCollection_AsciiString( "generator" ), TCollection_AsciiString( GetGeneratorText().ToAscii() ) );
@@ -4342,10 +4268,9 @@ bool STEP_PCB_MODEL::WritePLY( const wxString& aFileName [[maybe_unused]] )
 
         if( !wxRenameFile( tmpFname, fn.GetFullName(), true ) )
         {
-            m_reporter->Report( wxString::Format( _( "Cannot rename temporary file '%s' to '%s'." ),
-                                                  tmpFname,
-                                                  fn.GetFullName() ),
-                                RPT_SEVERITY_ERROR );
+            m_reporter->Report(
+                    wxString::Format( _( "Cannot rename temporary file '%s' to '%s'." ), tmpFname, fn.GetFullName() ),
+                    RPT_SEVERITY_ERROR );
             success = false;
         }
     }
@@ -4361,9 +4286,9 @@ bool STEP_PCB_MODEL::WriteSTL( const wxString& aFileName )
 {
     if( !isBoardOutlineValid() )
     {
-        m_reporter->Report( wxString::Format( _( "No valid PCB assembly; cannot create output file '%s'." ),
-                                              aFileName ),
-                            RPT_SEVERITY_ERROR );
+        m_reporter->Report(
+                wxString::Format( _( "No valid PCB assembly; cannot create output file '%s'." ), aFileName ),
+                RPT_SEVERITY_ERROR );
         return false;
     }
 
@@ -4391,10 +4316,9 @@ bool STEP_PCB_MODEL::WriteSTL( const wxString& aFileName )
 
         if( !wxRenameFile( tmpFname, fn.GetFullName(), true ) )
         {
-            m_reporter->Report( wxString::Format( _( "Cannot rename temporary file '%s' to '%s'." ),
-                                                  tmpFname,
-                                                  fn.GetFullName() ),
-                                RPT_SEVERITY_ERROR );
+            m_reporter->Report(
+                    wxString::Format( _( "Cannot rename temporary file '%s' to '%s'." ), tmpFname, fn.GetFullName() ),
+                    RPT_SEVERITY_ERROR );
             success = false;
         }
     }
@@ -4403,7 +4327,6 @@ bool STEP_PCB_MODEL::WriteSTL( const wxString& aFileName )
 
     return success;
 }
-
 
 
 bool STEP_PCB_MODEL::WriteU3D( const wxString& aFileName )
@@ -4432,7 +4355,7 @@ bool STEP_PCB_MODEL::WriteU3D( const wxString& aFileName )
         wxSetWorkingDirectory( workCWD );
 
     U3D::WRITER writer( tmpFname );
-    bool success = writer.Perform( m_doc );
+    bool        success = writer.Perform( m_doc );
     if( success )
     {
         // Preserve the permissions of the current file
@@ -4442,7 +4365,7 @@ bool STEP_PCB_MODEL::WriteU3D( const wxString& aFileName )
         {
             m_reporter->Report( wxString::Format( wxT( "Cannot rename temporary file '%s' to '%s'.\n" ), tmpFname,
                                                   fn.GetFullName() ),
-                    RPT_SEVERITY_ERROR );
+                                RPT_SEVERITY_ERROR );
             success = false;
         }
     }
@@ -4469,8 +4392,8 @@ bool STEP_PCB_MODEL::WritePDF( const wxString& aFileName )
 
     wxFileName fn( aFileName );
 
-    wxFileName  u3dTmpfn = wxFileName::CreateTempFileName( "" );
-    wxFileName  pdfTmpfn = wxFileName::CreateTempFileName( "" );
+    wxFileName u3dTmpfn = wxFileName::CreateTempFileName( "" );
+    wxFileName pdfTmpfn = wxFileName::CreateTempFileName( "" );
 
     U3D::WRITER writer( u3dTmpfn.GetFullPath().ToStdString() );
     bool        success = writer.Perform( m_doc );
@@ -4487,7 +4410,7 @@ bool STEP_PCB_MODEL::WritePDF( const wxString& aFileName )
     if( !plotter->OpenFile( pdfTmpfn.GetFullPath() ) )
     {
         m_reporter->Report( wxString::Format( wxT( "Cannot open temporary file '%s'.\n" ), pdfTmpfn.GetFullPath() ),
-                RPT_SEVERITY_ERROR );
+                            RPT_SEVERITY_ERROR );
         success = false;
     }
     else
@@ -4514,7 +4437,6 @@ bool STEP_PCB_MODEL::WritePDF( const wxString& aFileName )
         } );
 
 
-
         c2wMatrix = PDF_PLOTTER::CreateC2WMatrixFromAngles( camTarget, distance, 180.0, 0.0f, 0.0f );
 
         views.emplace_back( PDF_3D_VIEW{
@@ -4525,7 +4447,6 @@ bool STEP_PCB_MODEL::WritePDF( const wxString& aFileName )
         } );
 
 
-
         c2wMatrix = PDF_PLOTTER::CreateC2WMatrixFromAngles( camTarget, distance, 0.0, 0.0f, 0.0f );
 
         views.emplace_back( PDF_3D_VIEW{
@@ -4534,7 +4455,6 @@ bool STEP_PCB_MODEL::WritePDF( const wxString& aFileName )
                 .m_cameraCenter = (float) distance,
                 .m_fov = (float) fov_degrees,
         } );
-
 
 
         c2wMatrix = PDF_PLOTTER::CreateC2WMatrixFromAngles( camTarget, distance, 90.0f, -90.0f, 90.0f );
@@ -4557,8 +4477,8 @@ bool STEP_PCB_MODEL::WritePDF( const wxString& aFileName )
 
         if( !wxRenameFile( pdfTmpfn.GetFullPath(), fn.GetFullPath(), true ) )
         {
-            m_reporter->Report(  wxString::Format( wxT( "Cannot rename temporary file '%s' to '%s'.\n" ),
-                                             pdfTmpfn.GetFullPath(), fn.GetFullPath() ),
+            m_reporter->Report( wxString::Format( wxT( "Cannot rename temporary file '%s' to '%s'.\n" ),
+                                                  pdfTmpfn.GetFullPath(), fn.GetFullPath() ),
                                 RPT_SEVERITY_ERROR );
             success = false;
         }

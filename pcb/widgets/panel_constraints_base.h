@@ -30,24 +30,22 @@
 ///////////////////////////////////////////////////////////////////////////////
 class PANEL_CONSTRAINTS_BASE : public wxPanel
 {
-	private:
+private:
+protected:
+    wxListCtrl* m_list;
+    wxButton*   m_refreshButton;
+    wxButton*   m_deleteButton;
 
-	protected:
-		wxListCtrl* m_list;
-		wxButton* m_refreshButton;
-		wxButton* m_deleteButton;
-
-		// Virtual event handlers, override them in your derived class
-		virtual void onRowActivated( wxListEvent& event ) { event.Skip(); }
-		virtual void onRefresh( wxCommandEvent& event ) { event.Skip(); }
-		virtual void onDelete( wxCommandEvent& event ) { event.Skip(); }
+    // Virtual event handlers, override them in your derived class
+    virtual void onRowActivated( wxListEvent& event ) { event.Skip(); }
+    virtual void onRefresh( wxCommandEvent& event ) { event.Skip(); }
+    virtual void onDelete( wxCommandEvent& event ) { event.Skip(); }
 
 
-	public:
+public:
+    PANEL_CONSTRAINTS_BASE( wxWindow* parent, wxWindowID id = wxID_ANY, const wxPoint& pos = wxDefaultPosition,
+                            const wxSize& size = wxSize( -1, -1 ), long style = wxTAB_TRAVERSAL,
+                            const wxString& name = wxEmptyString );
 
-		PANEL_CONSTRAINTS_BASE( wxWindow* parent, wxWindowID id = wxID_ANY, const wxPoint& pos = wxDefaultPosition, const wxSize& size = wxSize( -1,-1 ), long style = wxTAB_TRAVERSAL, const wxString& name = wxEmptyString );
-
-		~PANEL_CONSTRAINTS_BASE();
-
+    ~PANEL_CONSTRAINTS_BASE();
 };
-

@@ -40,9 +40,9 @@ public:
     WRL2POINTSET( WRL2NODE* aParent );
     virtual ~WRL2POINTSET();
 
-    bool Read( WRLPROC& proc, WRL2BASE* aTopNode ) override;
-    bool AddRefNode( WRL2NODE* aNode ) override;
-    bool AddChildNode( WRL2NODE* aNode ) override;
+    bool    Read( WRLPROC& proc, WRL2BASE* aTopNode ) override;
+    bool    AddRefNode( WRL2NODE* aNode ) override;
+    bool    AddChildNode( WRL2NODE* aNode ) override;
     SGNODE* TranslateToSG( SGNODE* aParent ) override;
 
     /**
@@ -67,4 +67,4 @@ private:
     WRL2NODE* coord;
 };
 
-#endif  // VRML2_POINTSET_H
+#endif // VRML2_POINTSET_H

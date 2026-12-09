@@ -68,7 +68,7 @@ void SEARCH_PANE_LISTVIEW::GetSelectRowsList( std::vector<long>& aSelectedList )
 {
     long idx = GetFirstSelected();
 
-    if( idx < 0 )   // Nothing selected
+    if( idx < 0 ) // Nothing selected
         return;
 
     aSelectedList.emplace_back( idx );
@@ -159,77 +159,77 @@ void SEARCH_PANE_LISTVIEW::OnChar( wxKeyEvent& aEvent )
 
     switch( aEvent.GetKeyCode() )
     {
-        case WXK_CONTROL_A:
+    case WXK_CONTROL_A:
+    {
+        // Select All
+        for( int row = 0; row < GetItemCount(); row++ )
+            SetItemState( row, wxLIST_STATE_SELECTED, wxLIST_STATE_SELECTED );
+
+        handled = true;
+        break;
+    }
+
+    case WXK_CONTROL_C:
+    {
+        CopySelectionToClipboard();
+
+        handled = true;
+        break;
+    }
+
+    case WXK_DOWN:
+    case WXK_NUMPAD_DOWN:
+    {
+        // Move selection down
+        long focused = GetFocusedItem();
+        if( focused < 0 )
+            focused = 0;
+
+        if( focused < GetItemCount() - 1 )
         {
-            // Select All
-            for( int row = 0; row < GetItemCount(); row++ )
-                SetItemState( row, wxLIST_STATE_SELECTED, wxLIST_STATE_SELECTED );
-
-            handled = true;
-            break;
-        }
-
-        case WXK_CONTROL_C:
-        {
-            CopySelectionToClipboard();
-
-            handled = true;
-            break;
-        }
-
-        case WXK_DOWN:
-        case WXK_NUMPAD_DOWN:
-        {
-            // Move selection down
-            long focused = GetFocusedItem();
-            if( focused < 0 )
-                focused = 0;
-
-            if( focused < GetItemCount() - 1 )
+            if( !( aEvent.GetModifiers() & wxMOD_SHIFT ) )
             {
-                if( !(aEvent.GetModifiers() & wxMOD_SHIFT) )
-                {
-                    int next = -1;
+                int next = -1;
 
-                    while( ( next = GetNextSelected( next ) ) != wxNOT_FOUND )
-                        Select( next, false );
-                }
-
-                ++focused;
-                Focus( focused );
-                Select( focused );
+                while( ( next = GetNextSelected( next ) ) != wxNOT_FOUND )
+                    Select( next, false );
             }
 
-            handled = true;
-            break;
+            ++focused;
+            Focus( focused );
+            Select( focused );
         }
-        case WXK_UP:
-        case WXK_NUMPAD_UP:
+
+        handled = true;
+        break;
+    }
+    case WXK_UP:
+    case WXK_NUMPAD_UP:
+    {
+        // Move selection up
+        long focused = GetFocusedItem();
+
+        if( focused < 0 )
+            focused = 0;
+
+        if( focused > 0 )
         {
-            // Move selection up
-            long focused = GetFocusedItem();
-
-            if( focused < 0 )
-                focused = 0;
-
-            if( focused > 0 )
+            if( !( aEvent.GetModifiers() & wxMOD_SHIFT ) )
             {
-                if( !(aEvent.GetModifiers() & wxMOD_SHIFT) )
-                {
-                    int next = -1;
+                int next = -1;
 
-                    while( ( next = GetNextSelected( next ) ) != wxNOT_FOUND )
-                        Select( next, false );
-                }
-
-                --focused;
-                Focus( focused );
-                Select( focused );
+                while( ( next = GetNextSelected( next ) ) != wxNOT_FOUND )
+                    Select( next, false );
             }
 
-            handled = true;
-            break;
+            --focused;
+            Focus( focused );
+            Select( focused );
         }
+
+        handled = true;
+        break;
+    }
     }
 
     if( !handled )
@@ -304,13 +304,13 @@ void SEARCH_PANE_LISTVIEW::RefreshColumnNames()
 
     std::vector<std::tuple<wxString, int, wxListColumnFormat>> columns = m_handler->GetColumns();
 
-    for( auto& [ columnName, colProportion, colAlign ] : columns )
+    for( auto& [columnName, colProportion, colAlign] : columns )
         AppendColumn( wxGetTranslation( columnName ), colAlign );
 
     int widthUnit = GetClientSize().GetWidth() / 10;
 
     for( int ii = 0; ii < (int) columns.size(); ++ii )
-        SetColumnWidth( ii, widthUnit * std::get<1>( columns[ ii ] ) );
+        SetColumnWidth( ii, widthUnit * std::get<1>( columns[ii] ) );
 }
 
 

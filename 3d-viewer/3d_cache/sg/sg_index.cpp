@@ -25,16 +25,17 @@
 #include "3d_cache/sg/sg_index.h"
 
 
-SGINDEX::SGINDEX( SGNODE* aParent ) : SGNODE( aParent )
+SGINDEX::SGINDEX( SGNODE* aParent ) :
+        SGNODE( aParent )
 {
     if( nullptr != aParent && S3D::SGTYPE_FACESET != aParent->GetNodeType() )
     {
         m_Parent = nullptr;
 
-        wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [BUG] inappropriate parent to SGINDEX (type "
-                                     "'%d')" ),
-                    __FILE__, __FUNCTION__, __LINE__,
-                    aParent->GetNodeType() );
+        wxLogTrace( MASK_3D_SG,
+                    wxT( "%s:%s:%d * [BUG] inappropriate parent to SGINDEX (type "
+                         "'%d')" ),
+                    __FILE__, __FUNCTION__, __LINE__, aParent->GetNodeType() );
     }
 }
 
@@ -75,7 +76,7 @@ bool SGINDEX::SetParent( SGNODE* aParent, bool notify )
 }
 
 
-SGNODE* SGINDEX::FindNode(const char *aNodeName, const SGNODE *aCaller [[maybe_unused]]) noexcept
+SGNODE* SGINDEX::FindNode( const char* aNodeName, const SGNODE* aCaller [[maybe_unused]] ) noexcept
 {
     if( nullptr == aNodeName || 0 == aNodeName[0] )
         return nullptr;
@@ -129,7 +130,7 @@ bool SGINDEX::GetIndices( size_t& nIndices, int*& aIndexList )
     }
 
     nIndices = index.size();
-    aIndexList = & index[0];
+    aIndexList = &index[0];
     return true;
 }
 
@@ -180,8 +181,9 @@ bool SGINDEX::writeCoordIndex( std::ostream& aFile )
 {
     size_t n = index.size();
 
-    wxCHECK_MSG( n % 3 == 0, false, wxT( "Coordinate index is not divisible by three (violates "
-                                         "triangle constraint)" ) );
+    wxCHECK_MSG( n % 3 == 0, false,
+                 wxT( "Coordinate index is not divisible by three (violates "
+                      "triangle constraint)" ) );
 
     aFile << " coordIndex [\n  ";
 
@@ -229,7 +231,7 @@ bool SGINDEX::writeColorIndex( std::ostream& aFile )
 bool SGINDEX::writeIndexList( std::ostream& aFile )
 {
     // index to control formatting
-    int nv = 0;
+    int    nv = 0;
     size_t n = index.size();
 
     for( size_t i = 0; i < n; )
@@ -279,18 +281,17 @@ bool SGINDEX::WriteCache( std::ostream& aFile, SGNODE* parentNode )
 
     if( !aFile.good() )
     {
-        wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] bad stream" ),
-                    __FILE__, __FUNCTION__, __LINE__ );
+        wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] bad stream" ), __FILE__, __FUNCTION__, __LINE__ );
 
         return false;
     }
 
     aFile << "[" << GetName() << "]";
     size_t npts = index.size();
-    aFile.write( (char*)&npts, sizeof(size_t) );
+    aFile.write( (char*) &npts, sizeof( size_t ) );
 
     for( size_t i = 0; i < npts; ++i )
-        aFile.write( (char*)&index[i], sizeof(int) );
+        aFile.write( (char*) &index[i], sizeof( int ) );
 
     if( aFile.fail() )
         return false;
@@ -305,7 +306,7 @@ bool SGINDEX::ReadCache( std::istream& aFile, SGNODE* parentNode [[maybe_unused]
     wxCHECK( index.empty(), false );
 
     size_t npts;
-    aFile.read( (char*)&npts, sizeof(size_t) );
+    aFile.read( (char*) &npts, sizeof( size_t ) );
     int tmp;
 
     if( aFile.fail() )

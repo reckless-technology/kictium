@@ -474,10 +474,7 @@ private:
         }
     }
 
-    static bool nameMatches( const wxString& aName, const std::string& aPattern )
-    {
-        return aName.Matches( aPattern );
-    }
+    static bool nameMatches( const wxString& aName, const std::string& aPattern ) { return aName.Matches( aPattern ); }
 
     std::vector<const NETCLASS*> findMatchingNetclasses( const BOARD& aBrd ) const
     {

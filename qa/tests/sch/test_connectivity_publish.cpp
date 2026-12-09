@@ -26,16 +26,15 @@ BOOST_AUTO_TEST_SUITE( ConnectivityPublish )
 
 BOOST_AUTO_TEST_CASE( GroupSuffixPreservesQuotedAndEscapedPrefixes )
 {
-    const std::vector<std::pair<wxString, wxString>> cases{
-        { "MY\\ BUS{A B}", "MY\\ BUS_1{A B}" },
-        { "\"MY BUS\"{A B}", "\"MY BUS\"_1{A B}" },
-        { "R{slash}W\\ BUS{A}", "R{slash}W\\ BUS_1{A}" },
-        { "I^{2}C\\ BUS{A}", "I^{2}C\\ BUS_1{A}" },
-        { "G{lt}H{A}", "G{lt}H_1{A}" },
-        { "G{return}{A}", "G{return}_1{A}" },
-        { "{dblquote}MY BUS{dblquote}{A}", "{dblquote}MY BUS{dblquote}_1{A}" },
-        { "G{A}", "G_1{A}" }
-    };
+    const std::vector<std::pair<wxString, wxString>> cases{ { "MY\\ BUS{A B}", "MY\\ BUS_1{A B}" },
+                                                            { "\"MY BUS\"{A B}", "\"MY BUS\"_1{A B}" },
+                                                            { "R{slash}W\\ BUS{A}", "R{slash}W\\ BUS_1{A}" },
+                                                            { "I^{2}C\\ BUS{A}", "I^{2}C\\ BUS_1{A}" },
+                                                            { "G{lt}H{A}", "G{lt}H_1{A}" },
+                                                            { "G{return}{A}", "G{return}_1{A}" },
+                                                            { "{dblquote}MY BUS{dblquote}{A}",
+                                                              "{dblquote}MY BUS{dblquote}_1{A}" },
+                                                            { "G{A}", "G_1{A}" } };
 
     for( const auto& [text, expected] : cases )
     {
@@ -53,8 +52,7 @@ BOOST_AUTO_TEST_CASE( GroupSuffixPreservesQuotedAndEscapedPrefixes )
 
             for( size_t i = 0; i < schema->leaves.size(); ++i )
             {
-                const wxString name = schema->prefix + "_1"
-                                      + schema->leaves[i].name.Mid( schema->prefix.length() );
+                const wxString name = schema->prefix + "_1" + schema->leaves[i].name.Mid( schema->prefix.length() );
                 BOOST_CHECK_EQUAL( parsed->leaves[i].name, name );
             }
         }

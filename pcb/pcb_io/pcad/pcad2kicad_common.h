@@ -38,15 +38,15 @@ namespace PCAD2KICAD
 
 enum TTEXT_JUSTIFY
 {
-   LowerLeft,
-   LowerCenter,
-   LowerRight,
-   UpperLeft,
-   UpperCenter,
-   UpperRight,
-   Left,
-   Center,
-   Right
+    LowerLeft,
+    LowerCenter,
+    LowerRight,
+    UpperLeft,
+    UpperCenter,
+    UpperRight,
+    Left,
+    Center,
+    Right
 };
 
 struct TTEXTVALUE
@@ -63,47 +63,33 @@ struct TTEXTVALUE
     bool          isTrueType;
 };
 
-extern wxString     GetWord( wxString* aStr );
-extern XNODE*       FindPinMap( XNODE* aNode );
-extern int          StrToIntUnits( const wxString& aStr, char aAxe,
-                                   const wxString& aActualConversion );
-extern wxString     GetAndCutWordWithMeasureUnits( wxString*       aStr,
-                                                   const wxString& aDefaultMeasurementUnit );
-extern int          StrToInt1Units( const wxString& aStr );
-extern wxString     ValidateName( const wxString& aName );
-extern wxString     ValidateReference( const wxString& aRef );
-extern void         SetWidth( const wxString& aStr,
-                              const wxString& aDefaultMeasurementUnit,
-                              int*            aWidth,
-                              const wxString& aActualConversion );
-extern void         SetPosition( const wxString& aStr,
-                                 const wxString& aDefaultMeasurementUnit,
-                                 int*            aX,
-                                 int*            aY,
-                                 const wxString& aActualConversion );
-extern void         SetDoublePrecisionPosition( const wxString& aStr,
-                                                const wxString& aDefaultMeasurementUnit,
-                                                double*         aX,
-                                                double*         aY,
-                                                const wxString& aActualConversion );
+extern wxString GetWord( wxString* aStr );
+extern XNODE*   FindPinMap( XNODE* aNode );
+extern int      StrToIntUnits( const wxString& aStr, char aAxe, const wxString& aActualConversion );
+extern wxString GetAndCutWordWithMeasureUnits( wxString* aStr, const wxString& aDefaultMeasurementUnit );
+extern int      StrToInt1Units( const wxString& aStr );
+extern wxString ValidateName( const wxString& aName );
+extern wxString ValidateReference( const wxString& aRef );
+extern void     SetWidth( const wxString& aStr, const wxString& aDefaultMeasurementUnit, int* aWidth,
+                          const wxString& aActualConversion );
+extern void     SetPosition( const wxString& aStr, const wxString& aDefaultMeasurementUnit, int* aX, int* aY,
+                             const wxString& aActualConversion );
+extern void     SetDoublePrecisionPosition( const wxString& aStr, const wxString& aDefaultMeasurementUnit, double* aX,
+                                            double* aY, const wxString& aActualConversion );
 extern TTEXT_JUSTIFY GetJustifyIdentificator( const wxString& aJustify );
-extern void         SetTextParameters( XNODE*          aNode,
-                                       TTEXTVALUE*     aTextValue,
-                                       const wxString& aDefaultMeasurementUnit,
-                                       const wxString& aActualConversion );
-extern void         SetFontProperty( XNODE*          aNode,
-                                     TTEXTVALUE*     aTextValue,
-                                     const wxString& aDefaultMeasurementUnit,
-                                     const wxString& aActualConversion );
-extern void         SetTextJustify( EDA_TEXT* aText, TTEXT_JUSTIFY aJustify );
-extern int          CalculateTextLengthSize( TTEXTVALUE* aText );
-extern void         CorrectTextPosition( TTEXTVALUE* aValue );
-extern void         SetTextSizeFromStrokeFontHeight( EDA_TEXT* aText, int aTextHeight );
-extern void         SetTextSizeFromTrueTypeFontHeight( EDA_TEXT* aText, int aTextHeight );
-extern XNODE*       FindNode( XNODE* aChild, const wxString& aTag );
-extern wxString     FindNodeGetContent( XNODE* aChild, const wxString& aTag );
-extern void         InitTTextValue( TTEXTVALUE* aTextValue );
+extern void          SetTextParameters( XNODE* aNode, TTEXTVALUE* aTextValue, const wxString& aDefaultMeasurementUnit,
+                                        const wxString& aActualConversion );
+extern void          SetFontProperty( XNODE* aNode, TTEXTVALUE* aTextValue, const wxString& aDefaultMeasurementUnit,
+                                      const wxString& aActualConversion );
+extern void          SetTextJustify( EDA_TEXT* aText, TTEXT_JUSTIFY aJustify );
+extern int           CalculateTextLengthSize( TTEXTVALUE* aText );
+extern void          CorrectTextPosition( TTEXTVALUE* aValue );
+extern void          SetTextSizeFromStrokeFontHeight( EDA_TEXT* aText, int aTextHeight );
+extern void          SetTextSizeFromTrueTypeFontHeight( EDA_TEXT* aText, int aTextHeight );
+extern XNODE*        FindNode( XNODE* aChild, const wxString& aTag );
+extern wxString      FindNodeGetContent( XNODE* aChild, const wxString& aTag );
+extern void          InitTTextValue( TTEXTVALUE* aTextValue );
 
 } // namespace PCAD2KICAD
 
-#endif    // PCAD2KICAD_COMMON_H_
+#endif // PCAD2KICAD_COMMON_H_

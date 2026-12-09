@@ -45,11 +45,17 @@ class PCB_IO_ODBPP;
 class ODB_ENTITY_BASE
 {
 public:
-    ODB_ENTITY_BASE( BOARD* aBoard, PCB_IO_ODBPP* aPlugin ) : m_board( aBoard ), m_plugin( aPlugin )
+    ODB_ENTITY_BASE( BOARD* aBoard, PCB_IO_ODBPP* aPlugin ) :
+            m_board( aBoard ),
+            m_plugin( aPlugin )
     {
     }
 
-    ODB_ENTITY_BASE() : m_board( nullptr ), m_plugin( nullptr ) {}
+    ODB_ENTITY_BASE() :
+            m_board( nullptr ),
+            m_plugin( nullptr )
+    {
+    }
 
     virtual ~ODB_ENTITY_BASE() = default;
     virtual void        GenerateFiles( ODB_TREE_WRITER& writer [[maybe_unused]] ) {}
@@ -80,13 +86,14 @@ struct ODB_LAYER_NAME
     int                               m_sublayer = 0;
     std::optional<DRILL_SPAN>         m_drillSpan;
     // F_Cu or B_Cu for a component row, which has no board layer of its own
-    PCB_LAYER_ID                      m_componentSide = PCB_LAYER_ID::UNDEFINED_LAYER;
+    PCB_LAYER_ID m_componentSide = PCB_LAYER_ID::UNDEFINED_LAYER;
 };
 
 class ODB_MATRIX_ENTITY : public ODB_ENTITY_BASE
 {
 public:
-    ODB_MATRIX_ENTITY( BOARD* aBoard, PCB_IO_ODBPP* aPlugin ) : ODB_ENTITY_BASE( aBoard, aPlugin )
+    ODB_MATRIX_ENTITY( BOARD* aBoard, PCB_IO_ODBPP* aPlugin ) :
+            ODB_ENTITY_BASE( aBoard, aPlugin )
     {
     }
 
@@ -107,14 +114,15 @@ public:
 
         uint32_t     m_rowNumber;
         wxString     m_layerName;
-        ODB_CONTEXT  m_context  = ODB_CONTEXT::BOARD;
-        ODB_TYPE     m_type     = ODB_TYPE::UNDEFINED;
+        ODB_CONTEXT  m_context = ODB_CONTEXT::BOARD;
+        ODB_TYPE     m_type = ODB_TYPE::UNDEFINED;
         ODB_POLARITY m_polarity = ODB_POLARITY::POSITIVE;
 
         ODB_LAYER_NAME m_info;
 
         MATRIX_LAYER( uint32_t aRow, const wxString& aLayerName ) :
-                m_rowNumber( aRow ), m_layerName( ODB::GenLegalEntityName( aLayerName ) )
+                m_rowNumber( aRow ),
+                m_layerName( ODB::GenLegalEntityName( aLayerName ) )
         {
         }
     };
@@ -137,11 +145,11 @@ public:
 
 private:
     std::map<wxString, std::pair<unsigned int, uint32_t>> m_matrixSteps;
-    std::vector<MATRIX_LAYER>        m_matrixLayers;
-    unsigned int                     m_row = 1;
-    unsigned int                     m_col = 1;
-    bool                             m_hasTopComp = false;
-    bool                             m_hasBotComp = false;
+    std::vector<MATRIX_LAYER>                             m_matrixLayers;
+    unsigned int                                          m_row = 1;
+    unsigned int                                          m_col = 1;
+    bool                                                  m_hasTopComp = false;
+    bool                                                  m_hasBotComp = false;
 };
 
 class ODB_MISC_ENTITY : public ODB_ENTITY_BASE
@@ -154,9 +162,9 @@ public:
     //TODO
     // bool AddSysAttrFiles();
     virtual void GenerateFiles( ODB_TREE_WRITER& writer ) override;
-    void GenerateUserAttrFile( ODB_TREE_WRITER& writer );
-    void GenerateAttrListFile( ODB_TREE_WRITER& writer );
-    void GenerateMetadataFile( ODB_TREE_WRITER& writer );
+    void         GenerateUserAttrFile( ODB_TREE_WRITER& writer );
+    void         GenerateAttrListFile( ODB_TREE_WRITER& writer );
+    void         GenerateMetadataFile( ODB_TREE_WRITER& writer );
 
 private:
     std::vector<std::pair<wxString, wxString>> m_info;
@@ -170,7 +178,9 @@ public:
     static constexpr const char* STEP_NAME = "pcb";
 
     ODB_STEP_ENTITY( BOARD* aBoard, PCB_IO_ODBPP* aPlugin ) :
-            ODB_ENTITY_BASE( aBoard, aPlugin ), m_profile( nullptr ), m_netlist( aBoard, aPlugin )
+            ODB_ENTITY_BASE( aBoard, aPlugin ),
+            m_profile( nullptr ),
+            m_netlist( aBoard, aPlugin )
     {
     }
 
@@ -212,8 +222,7 @@ private:
 class ODB_LAYER_ENTITY : public ODB_ENTITY_BASE
 {
 public:
-    ODB_LAYER_ENTITY( BOARD* aBoard, PCB_IO_ODBPP* aPlugin,
-                      const std::map<int, std::vector<BOARD_ITEM*>>& aMap,
+    ODB_LAYER_ENTITY( BOARD* aBoard, PCB_IO_ODBPP* aPlugin, const std::map<int, std::vector<BOARD_ITEM*>>& aMap,
                       const ODB_LAYER_NAME& aLayer );
 
     virtual ~ODB_LAYER_ENTITY() = default;

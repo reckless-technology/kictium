@@ -38,9 +38,9 @@ public:
     WRL2APPEARANCE( WRL2NODE* aParent );
     virtual ~WRL2APPEARANCE();
 
-    bool Read( WRLPROC& proc, WRL2BASE* aTopNode ) override;
-    bool AddRefNode( WRL2NODE* aNode ) override;
-    bool AddChildNode( WRL2NODE* aNode ) override;
+    bool    Read( WRLPROC& proc, WRL2BASE* aTopNode ) override;
+    bool    AddRefNode( WRL2NODE* aNode ) override;
+    bool    AddChildNode( WRL2NODE* aNode ) override;
     SGNODE* TranslateToSG( SGNODE* aParent ) override;
 
     bool isDangling( void ) override;
@@ -59,4 +59,4 @@ private:
     WRL2NODE* textureTransform;
 };
 
-#endif  // VRML2_APPEARANCE_H
+#endif // VRML2_APPEARANCE_H

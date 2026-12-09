@@ -134,14 +134,13 @@ void GERBVIEW_FRAME::OnClearJobFileHistory( wxCommandEvent& aEvent [[maybe_unuse
 }
 
 
-bool GERBVIEW_FRAME::LoadFileOrShowDialog( const wxString& aFileName,
-                                           const wxString& dialogFiletypes,
+bool GERBVIEW_FRAME::LoadFileOrShowDialog( const wxString& aFileName, const wxString& dialogFiletypes,
                                            const wxString& dialogTitle, const int filetype )
 {
-    static int lastGerberFileWildcard = 0;
+    static int    lastGerberFileWildcard = 0;
     wxArrayString filenamesList;
     wxFileName    filename = aFileName;
-    wxString currentPath;
+    wxString      currentPath;
 
     if( !filename.IsOk() )
     {
@@ -164,7 +163,7 @@ bool GERBVIEW_FRAME::LoadFileOrShowDialog( const wxString& aFileName,
         KIPLATFORM::UI::AllowNetworkFileSystems( &dlg );
 
         wxArrayString dummy1, dummy2;
-        const int nWildcards = wxParseCommonDialogsFilter( dialogFiletypes, dummy1, dummy2 );
+        const int     nWildcards = wxParseCommonDialogsFilter( dialogFiletypes, dummy1, dummy2 );
 
         if( lastGerberFileWildcard >= 0 && lastGerberFileWildcard < nWildcards )
             dlg.SetFilterIndex( lastGerberFileWildcard );
@@ -189,7 +188,7 @@ bool GERBVIEW_FRAME::LoadFileOrShowDialog( const wxString& aFileName,
     bool isFirstFile = GetImagesList()->GetLoadedImageCount() == 0;
 
     std::vector<int> fileTypesVec( filenamesList.Count(), filetype );
-    bool success = LoadListOfGerberAndDrillFiles( currentPath, filenamesList, &fileTypesVec );
+    bool             success = LoadListOfGerberAndDrillFiles( currentPath, filenamesList, &fileTypesVec );
 
     // Auto zoom / sort is only applied when no other files have been loaded
     if( isFirstFile )
@@ -210,8 +209,7 @@ bool GERBVIEW_FRAME::LoadFileOrShowDialog( const wxString& aFileName,
 bool GERBVIEW_FRAME::LoadAutodetectedFiles( const wxString& aFileName )
 {
     // 2 = autodetect files
-    return LoadFileOrShowDialog( aFileName, FILEEXT::AllFilesWildcard(), _( "Open Autodetected File(s)" ),
-                                 2 );
+    return LoadFileOrShowDialog( aFileName, FILEEXT::AllFilesWildcard(), _( "Open Autodetected File(s)" ), 2 );
 }
 
 
@@ -249,8 +247,7 @@ bool GERBVIEW_FRAME::LoadGerberFiles( const wxString& aFileName )
     filetypes += _( "Top paste" ) + AddFileExtListToFilter( { "gtp" } ) + wxT( "|" );
     filetypes += _( "Keep-out layer" ) + AddFileExtListToFilter( { "gko" } ) + wxT( "|" );
     filetypes += _( "Mechanical layers" )
-                 + AddFileExtListToFilter(
-                         { "gm1", "gm2", "gm3", "gm4", "gm5", "gm6", "gm7", "gm8", "gm9" } )
+                 + AddFileExtListToFilter( { "gm1", "gm2", "gm3", "gm4", "gm5", "gm6", "gm7", "gm8", "gm9" } )
                  + wxT( "|" );
     filetypes += _( "Top Pad Master" ) + AddFileExtListToFilter( { "gpt" } ) + wxT( "|" );
     filetypes += _( "Bottom Pad Master" ) + AddFileExtListToFilter( { "gpb" } ) + wxT( "|" );
@@ -274,18 +271,16 @@ bool GERBVIEW_FRAME::LoadExcellonFiles( const wxString& aFileName )
 }
 
 
-bool GERBVIEW_FRAME::LoadListOfGerberAndDrillFiles( const wxString&      aPath,
-                                                    const wxArrayString& aFilenameList,
-                                                    std::vector<int>*    aFileType )
+bool GERBVIEW_FRAME::LoadListOfGerberAndDrillFiles( const wxString& aPath, const wxArrayString& aFilenameList,
+                                                    std::vector<int>* aFileType )
 {
-    wxCHECK_MSG( aFilenameList.Count() == aFileType->size(), false,
-                 "Mismatch in file names and file types count" );
+    wxCHECK_MSG( aFilenameList.Count() == aFileType->size(), false, "Mismatch in file names and file types count" );
 
     wxFileName filename;
 
     // Read gerber files: each file is loaded on a new GerbView layer
     bool success = true;
-    int layer = GetActiveLayer();
+    int  layer = GetActiveLayer();
     int  firstLoadedLayer = NO_AVAILABLE_LAYERS;
     LSET visibility = GetVisibleLayers();
 
@@ -307,8 +302,8 @@ bool GERBVIEW_FRAME::LoadListOfGerberAndDrillFiles( const wxString&      aPath,
         if( !filename.FileExists() )
         {
             wxString warning;
-            warning << wxT( "<b>" ) << _( "File not found:" ) << wxT( "</b><br>" )
-                    << filename.GetFullPath() << wxT( "<br>" );
+            warning << wxT( "<b>" ) << _( "File not found:" ) << wxT( "</b><br>" ) << filename.GetFullPath()
+                    << wxT( "<br>" );
             reporter.Report( warning, RPT_SEVERITY_WARNING );
             success = false;
             continue;
@@ -333,17 +328,13 @@ bool GERBVIEW_FRAME::LoadListOfGerberAndDrillFiles( const wxString&      aPath,
         {
             progress = std::make_unique<WX_PROGRESS_REPORTER>( this, _( "Load Files" ), 1, PR_CAN_ABORT );
             progress->SetMaxProgress( aFilenameList.GetCount() - 1 );
-            progress->Report( wxString::Format( _("Loading %u/%zu %s..." ),
-                                                ii+1,
-                                                aFilenameList.GetCount(),
-                                                m_lastFileName ) );
+            progress->Report(
+                    wxString::Format( _( "Loading %u/%zu %s..." ), ii + 1, aFilenameList.GetCount(), m_lastFileName ) );
         }
         else if( progress )
         {
-            progress->Report( wxString::Format( _("Loading %u/%zu %s..." ),
-                                                ii+1,
-                                                aFilenameList.GetCount(),
-                                                m_lastFileName ) );
+            progress->Report(
+                    wxString::Format( _( "Loading %u/%zu %s..." ), ii + 1, aFilenameList.GetCount(), m_lastFileName ) );
             progress->KeepRefreshing();
         }
 
@@ -367,7 +358,7 @@ bool GERBVIEW_FRAME::LoadListOfGerberAndDrillFiles( const wxString&      aPath,
         }
 
         SetActiveLayer( layer, false );
-        visibility[ layer ] = true;
+        visibility[layer] = true;
 
         try
         {
@@ -421,8 +412,7 @@ bool GERBVIEW_FRAME::LoadListOfGerberAndDrillFiles( const wxString&      aPath,
                 }
 
                 break;
-            default:
-                break;
+            default: break;
             }
 
             if( !read_ok )
@@ -446,8 +436,8 @@ bool GERBVIEW_FRAME::LoadListOfGerberAndDrillFiles( const wxString&      aPath,
 
     if( !success )
     {
-        wxSafeYield();  // Allows slice of time to redraw the screen
-                        // to refresh widgets, before displaying messages
+        wxSafeYield(); // Allows slice of time to redraw the screen
+                       // to refresh widgets, before displaying messages
         HTML_MESSAGE_BOX mbox( this, _( "Errors" ) );
         mbox.ListSet( reporter.GetMessages() );
         mbox.ShowModal();
@@ -520,7 +510,7 @@ bool GERBVIEW_FRAME::unarchiveFiles( const wxString& aFullFileName, REPORTER* aR
         if( entry->IsDir() )
             continue;
 
-        wxString   fname = entry->GetName();
+        wxString fname = entry->GetName();
 
         if( aMembers && aMembers->Index( fname ) == wxNOT_FOUND )
             continue;
@@ -556,7 +546,7 @@ bool GERBVIEW_FRAME::unarchiveFiles( const wxString& aFullFileName, REPORTER* aR
             if( aReporter )
             {
                 if( !reported_no_more_layer )
-                    aReporter->Report( MSG_NO_MORE_LAYER,  RPT_SEVERITY_ERROR );
+                    aReporter->Report( MSG_NO_MORE_LAYER, RPT_SEVERITY_ERROR );
 
                 reported_no_more_layer = true;
 
@@ -580,8 +570,7 @@ bool GERBVIEW_FRAME::unarchiveFiles( const wxString& aFullFileName, REPORTER* aR
 
                 if( aReporter )
                 {
-                    msg.Printf( _( "<b>Unable to create temporary file '%s'.</b>" ),
-                                unzipped_tempfile );
+                    msg.Printf( _( "<b>Unable to create temporary file '%s'.</b>" ), unzipped_tempfile );
                     aReporter->Report( msg, RPT_SEVERITY_ERROR );
                 }
 
@@ -602,8 +591,7 @@ bool GERBVIEW_FRAME::unarchiveFiles( const wxString& aFullFileName, REPORTER* aR
 
                 if( aReporter )
                 {
-                    msg.Printf( _( "<b>Unable to write temporary file '%s'.</b>" ),
-                                unzipped_tempfile );
+                    msg.Printf( _( "<b>Unable to write temporary file '%s'.</b>" ), unzipped_tempfile );
                     aReporter->Report( msg, RPT_SEVERITY_ERROR );
                 }
 
@@ -671,7 +659,7 @@ bool GERBVIEW_FRAME::unarchiveFiles( const wxString& aFullFileName, REPORTER* aR
         else
         {
             GERBER_FILE_IMAGE* gerber_image = GetGbrImage( layer );
-            visibility[ layer ] = true;
+            visibility[layer] = true;
 
             if( gerber_image )
             {
@@ -708,7 +696,7 @@ bool GERBVIEW_FRAME::LoadZipArchiveFile( const wxString& aFullFileName, const wx
 #define ZipFileExtension "zip"
 
     wxFileName filename = aFullFileName;
-    wxString currentPath;
+    wxString   currentPath;
 
     if( !filename.IsOk() )
     {
@@ -718,8 +706,7 @@ bool GERBVIEW_FRAME::LoadZipArchiveFile( const wxString& aFullFileName, const wx
         else
             currentPath = m_mruPath;
 
-        wxFileDialog dlg( this, _( "Open Zip File" ), currentPath, filename.GetFullName(),
-                          FILEEXT::ZipFileWildcard(),
+        wxFileDialog dlg( this, _( "Open Zip File" ), currentPath, filename.GetFullName(), FILEEXT::ZipFileWildcard(),
                           wxFD_OPEN | wxFD_FILE_MUST_EXIST | wxFD_CHANGE_DIR );
 
         KIPLATFORM::UI::AllowNetworkFileSystems( &dlg );
@@ -752,8 +739,8 @@ bool GERBVIEW_FRAME::LoadZipArchiveFile( const wxString& aFullFileName, const wx
 
     if( reporter.HasMessage() )
     {
-        wxSafeYield();  // Allows slice of time to redraw the screen
-                        // to refresh widgets, before displaying messages
+        wxSafeYield(); // Allows slice of time to redraw the screen
+                       // to refresh widgets, before displaying messages
         HTML_MESSAGE_BOX mbox( this, _( "Messages" ) );
         mbox.ListSet( reporter.GetMessages() );
         mbox.ShowModal();

@@ -58,20 +58,16 @@ public:
 
     enum OPTIONS
     {
-        OPTION_ADJUST_INCLUDE_PATHS  = 0x0010,
-        OPTION_ADJUST_PASSIVE_VALS   = 0x0020,
-        OPTION_SAVE_ALL_VOLTAGES     = 0x0040,
-        OPTION_SAVE_ALL_CURRENTS     = 0x0080,
+        OPTION_ADJUST_INCLUDE_PATHS = 0x0010,
+        OPTION_ADJUST_PASSIVE_VALS = 0x0020,
+        OPTION_SAVE_ALL_VOLTAGES = 0x0040,
+        OPTION_SAVE_ALL_CURRENTS = 0x0080,
         OPTION_SAVE_ALL_DISSIPATIONS = 0x0100,
-        OPTION_CUR_SHEET_AS_ROOT     = 0x0200,
-        OPTION_SIM_COMMAND           = 0x0400,
-        OPTION_SAVE_ALL_EVENTS       = 0x0800,
-        OPTION_DEFAULT_FLAGS =   OPTION_ADJUST_INCLUDE_PATHS
-                               | OPTION_ADJUST_PASSIVE_VALS
-                               | OPTION_SAVE_ALL_VOLTAGES
-                               | OPTION_SAVE_ALL_CURRENTS
-                               | OPTION_SAVE_ALL_DISSIPATIONS
-                               | OPTION_SAVE_ALL_EVENTS
+        OPTION_CUR_SHEET_AS_ROOT = 0x0200,
+        OPTION_SIM_COMMAND = 0x0400,
+        OPTION_SAVE_ALL_EVENTS = 0x0800,
+        OPTION_DEFAULT_FLAGS = OPTION_ADJUST_INCLUDE_PATHS | OPTION_ADJUST_PASSIVE_VALS | OPTION_SAVE_ALL_VOLTAGES
+                | OPTION_SAVE_ALL_CURRENTS | OPTION_SAVE_ALL_DISSIPATIONS | OPTION_SAVE_ALL_EVENTS
     };
 
     NETLIST_EXPORTER_SPICE( SCHEMATIC* aSchematic, KIWAY* aKiway );
@@ -79,14 +75,13 @@ public:
     /**
      * Write to specified output file.
      */
-    bool writeNetlist( const wxString& aOutFileName, unsigned aNetlistOptions,
-                       REPORTER& aReporter ) override;
+    bool writeNetlist( const wxString& aOutFileName, unsigned aNetlistOptions, REPORTER& aReporter ) override;
 
     /**
      * Write the netlist in aFormatter.
      */
-    bool DoWriteNetlist( const wxString& aSimCommand, unsigned aSimOptions,
-                         OUTPUTFORMATTER& aFormatter, REPORTER& aReporter );
+    bool DoWriteNetlist( const wxString& aSimCommand, unsigned aSimOptions, OUTPUTFORMATTER& aFormatter,
+                         REPORTER& aReporter );
 
     /**
      * Write the netlist head (title and so on).
@@ -141,9 +136,8 @@ public:
     const std::vector<wxString>& GetDirectives() { return m_directives; }
 
 protected:
-    void ReadDirectives( unsigned aNetlistOptions );
-    virtual void WriteDirectives( const wxString& aSimCommand, unsigned aSimOptions,
-                                  OUTPUTFORMATTER& candidate ) const;
+    void         ReadDirectives( unsigned aNetlistOptions );
+    virtual void WriteDirectives( const wxString& aSimCommand, unsigned aSimOptions, OUTPUTFORMATTER& candidate ) const;
 
     virtual wxString GenerateItemPinNetName( const wxString& aNetName, int& aNcCounter ) const;
 
@@ -168,8 +162,7 @@ private:
      * @param aVariantName is the variant name or empty if the default variant.
      * @return The merged Sim.Pins string, or empty string if symbol is not multi-unit
      */
-    wxString collectMergedSimPins( SCH_SYMBOL& aSymbol, const SCH_SHEET_PATH& aSheet,
-                                   const wxString& aVariantName );
+    wxString collectMergedSimPins( SCH_SYMBOL& aSymbol, const SCH_SHEET_PATH& aSheet, const wxString& aVariantName );
 
     /**
      * Gather every unit's Sim.Pins mapping for a multi-unit symbol, one entry per unit.
@@ -195,32 +188,29 @@ private:
     SIM_DECOMPOSITION getDecomposition( SCH_SYMBOL& aSymbol, const SCH_SHEET_PATH& aSheet,
                                         const wxString& aVariantName ) const;
 
-    void readModel( SCH_SHEET_PATH& aSheet, SCH_SYMBOL& aSymbol, SPICE_ITEM& aItem,
-                    const wxString& aVariantName, REPORTER& aReporter );
-    void readPinNumbers( SCH_SYMBOL& aSymbol, SPICE_ITEM& aItem,
-                         const std::vector<PIN_INFO>& aPins );
-    void readPinNetNames( SCH_SYMBOL& aSymbol, SPICE_ITEM& aItem,
-                          const std::vector<PIN_INFO>& aPins, int& aNcCounter );
+    void readModel( SCH_SHEET_PATH& aSheet, SCH_SYMBOL& aSymbol, SPICE_ITEM& aItem, const wxString& aVariantName,
+                    REPORTER& aReporter );
+    void readPinNumbers( SCH_SYMBOL& aSymbol, SPICE_ITEM& aItem, const std::vector<PIN_INFO>& aPins );
+    void readPinNetNames( SCH_SYMBOL& aSymbol, SPICE_ITEM& aItem, const std::vector<PIN_INFO>& aPins, int& aNcCounter );
     void getNodePattern( SPICE_ITEM& aItem, std::vector<std::string>& aModifiers );
     void readNodePattern( SPICE_ITEM& aItem );
 
-    void writeInclude( OUTPUTFORMATTER& aFormatter, unsigned aNetlistOptions,
-                       const wxString& aPath );
+    void writeInclude( OUTPUTFORMATTER& aFormatter, unsigned aNetlistOptions, const wxString& aPath );
 
     void writeIncludes( OUTPUTFORMATTER& aFormatter, unsigned aNetlistOptions );
     void writeModels( OUTPUTFORMATTER& aFormatter );
     void writeItems( OUTPUTFORMATTER& aFormatter );
 
 private:
-    SIM_LIB_MGR             m_libMgr;             ///< Holds libraries and models
-    NAME_GENERATOR          m_modelNameGenerator; ///< Generates unique model names
+    SIM_LIB_MGR    m_libMgr;             ///< Holds libraries and models
+    NAME_GENERATOR m_modelNameGenerator; ///< Generates unique model names
 
-    std::vector<wxString>   m_directives;         ///< Spice directives found in the schematic sheet
-    std::set<wxString>      m_rawIncludes;        ///< include directives found in symbols
-    std::set<wxString>      m_nets;
+    std::vector<wxString> m_directives;  ///< Spice directives found in the schematic sheet
+    std::set<wxString>    m_rawIncludes; ///< include directives found in symbols
+    std::set<wxString>    m_nets;
 
     /// Items representing schematic symbols in Spice world.
-    std::list<SPICE_ITEM>   m_items;
+    std::list<SPICE_ITEM> m_items;
 
     /// Owns the synthesized repeat-per-unit wrappers referenced by m_items.
     std::vector<std::unique_ptr<SIM_MODEL_MULTIUNIT>> m_multiunitModels;

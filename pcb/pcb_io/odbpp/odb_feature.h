@@ -64,7 +64,8 @@ public:
             m_role( aRole ),
             m_auxType( aAuxType ),
             m_drillSpan( aDrillSpan )
-    {}
+    {
+    }
 
     void AddPad( PCB_LAYER_ID aLayer, PAD* pad );
     void AddDimension( PCB_LAYER_ID aLayer, PCB_DIMENSION_BASE* dimension );
@@ -77,8 +78,8 @@ public:
 
     void AddFeatureLine( const VECTOR2I& aStart, const VECTOR2I& aEnd, uint64_t aWidth );
 
-    void AddFeatureArc( const VECTOR2I& aStart, const VECTOR2I& aEnd, const VECTOR2I& aCenter,
-                        uint64_t aWidth, ODB_DIRECTION aDirection );
+    void AddFeatureArc( const VECTOR2I& aStart, const VECTOR2I& aEnd, const VECTOR2I& aCenter, uint64_t aWidth,
+                        ODB_DIRECTION aDirection );
 
     void AddRoutContour( const SHAPE_LINE_CHAIN& aContour, int aChain, bool aPlated );
     void AddRoutSlot( const PAD& aPad, int aChain );
@@ -99,11 +100,9 @@ public:
 
     void AddViaProtection( const PCB_VIA* aVia, bool drill, PCB_LAYER_ID aLayer );
 
-    bool AddContour( const SHAPE_POLY_SET& aPolySet, int aOutline = 0,
-                     FILL_T aFillType = FILL_T::FILLED_SHAPE );
+    bool AddContour( const SHAPE_POLY_SET& aPolySet, int aOutline = 0, FILL_T aFillType = FILL_T::FILLED_SHAPE );
 
-    bool AddPolygon( const SHAPE_POLY_SET::POLYGON& aPolygon, FILL_T aFillType, int aWidth,
-                     LINE_STYLE aDashType );
+    bool AddPolygon( const SHAPE_POLY_SET::POLYGON& aPolygon, FILL_T aFillType, int aWidth, LINE_STYLE aDashType );
 
     bool AddPolygonCutouts( const SHAPE_POLY_SET::POLYGON& aPolygon );
 
@@ -135,8 +134,7 @@ private:
         return GetSymbolIndex( m_ovalSymMap, sym );
     }
 
-    uint32_t AddRoundRectSymbol( const wxString& aWidth, const wxString& aHeight,
-                                 const wxString& aRadius )
+    uint32_t AddRoundRectSymbol( const wxString& aWidth, const wxString& aHeight, const wxString& aRadius )
     {
         wxString sym = "rect" + aWidth + ODB_DIM_X + aHeight + ODB_DIM_X + ODB_DIM_R + aRadius;
         return GetSymbolIndex( m_roundRectSymMap, sym );
@@ -145,13 +143,13 @@ private:
     uint32_t AddRoundRectDonutSymbol( const wxString& aOuterWidth, const wxString& aOuterHeight,
                                       const wxString& aLineWidth, const wxString& aRadius )
     {
-        wxString sym = "donut_rc" + aOuterWidth + ODB_DIM_X + aOuterHeight + ODB_DIM_X + aLineWidth
-                       + ODB_DIM_X + ODB_DIM_R + aRadius;
+        wxString sym = "donut_rc" + aOuterWidth + ODB_DIM_X + aOuterHeight + ODB_DIM_X + aLineWidth + ODB_DIM_X
+                       + ODB_DIM_R + aRadius;
         return GetSymbolIndex( m_roundRectDonutSymMap, sym );
     }
 
-    uint32_t AddChamferRectSymbol( const wxString& aWidth, const wxString& aHeight,
-                                   const wxString& aRadius, int aPositions )
+    uint32_t AddChamferRectSymbol( const wxString& aWidth, const wxString& aHeight, const wxString& aRadius,
+                                   int aPositions )
     {
         wxString sym = "rect" + aWidth + ODB_DIM_X + aHeight + ODB_DIM_X + ODB_DIM_C + aRadius;
 
@@ -230,7 +228,7 @@ private:
     std::optional<DRILL_SPAN>         m_drillSpan;
     uint32_t                          m_symIndex = 0;
 
-    std::list<std::unique_ptr<ODB_FEATURE>>      m_featuresList;
+    std::list<std::unique_ptr<ODB_FEATURE>> m_featuresList;
 };
 
 
@@ -238,7 +236,10 @@ class ODB_FEATURE : public ATTR_RECORD_WRITER
 {
 public:
     // template <typename T> using check_type = attribute::is_feature<T>;
-    ODB_FEATURE( uint32_t aIndex ) : m_index( aIndex ) {}
+    ODB_FEATURE( uint32_t aIndex ) :
+            m_index( aIndex )
+    {
+    }
     virtual void WriteFeatures( std::ostream& ost, const ODB_FORMAT& aFormat );
 
     virtual ~ODB_FEATURE() = default;
@@ -262,13 +263,14 @@ protected:
 class ODB_LINE : public ODB_FEATURE
 {
 public:
-    ODB_LINE( uint32_t aIndex, const std::pair<wxString, wxString>& aStart,
-              const std::pair<wxString, wxString>& aEnd, uint32_t aSym ) :
+    ODB_LINE( uint32_t aIndex, const std::pair<wxString, wxString>& aStart, const std::pair<wxString, wxString>& aEnd,
+              uint32_t aSym ) :
             ODB_FEATURE( aIndex ),
             m_start( aStart ),
             m_end( aEnd ),
             m_symIndex( aSym )
-    {}
+    {
+    }
 
     inline virtual FEATURE_TYPE GetFeatureType() override { return FEATURE_TYPE::LINE; }
 
@@ -288,17 +290,16 @@ public:
     inline virtual FEATURE_TYPE GetFeatureType() override { return FEATURE_TYPE::ARC; }
 
 
-    ODB_ARC( uint32_t aIndex, const std::pair<wxString, wxString>& aStart,
-             const std::pair<wxString, wxString>& aEnd,
-             const std::pair<wxString, wxString>& aCenter, uint32_t aSym,
-             ODB_DIRECTION aDirection ) :
+    ODB_ARC( uint32_t aIndex, const std::pair<wxString, wxString>& aStart, const std::pair<wxString, wxString>& aEnd,
+             const std::pair<wxString, wxString>& aCenter, uint32_t aSym, ODB_DIRECTION aDirection ) :
             ODB_FEATURE( aIndex ),
             m_start( aStart ),
             m_end( aEnd ),
             m_center( aCenter ),
             m_symIndex( aSym ),
             m_direction( aDirection )
-    {}
+    {
+    }
 
 protected:
     virtual void WriteRecordContent( std::ostream& ost, const ODB_FORMAT& aFormat ) override;
@@ -338,8 +339,7 @@ class ODB_SURFACE_DATA;
 class ODB_SURFACE : public ODB_FEATURE
 {
 public:
-    ODB_SURFACE( uint32_t aIndex, const SHAPE_POLY_SET::POLYGON& aPolygon,
-                 FILL_T aFillType = FILL_T::FILLED_SHAPE );
+    ODB_SURFACE( uint32_t aIndex, const SHAPE_POLY_SET::POLYGON& aPolygon, FILL_T aFillType = FILL_T::FILLED_SHAPE );
 
     virtual ~ODB_SURFACE() = default;
 
@@ -369,14 +369,16 @@ public:
 
         SURFACE_LINE( const VECTOR2I& aEnd ) :
                 m_end( aEnd )
-        {}
+        {
+        }
 
         SURFACE_LINE( const VECTOR2I& aEnd, const VECTOR2I& aCenter, ODB_DIRECTION aDirection ) :
                 m_end( aEnd ),
                 m_type( LINE_TYPE::ARC ),
                 m_center( aCenter ),
                 m_direction( aDirection )
-        {}
+        {
+        }
 
         VECTOR2I  m_end;
         LINE_TYPE m_type = LINE_TYPE::SEGMENT;

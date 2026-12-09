@@ -41,16 +41,16 @@ BOOST_AUTO_TEST_SUITE( ConnectivityNavigation )
 
 BOOST_AUTO_TEST_CASE( AliasMemberQueriesMatchNativeMembership )
 {
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
-    SCOPED_SET_RESET restore( enabled, false );
-    SETTINGS_MANAGER settings;
+    auto&                      enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    SCOPED_SET_RESET           restore( enabled, false );
+    SETTINGS_MANAGER           settings;
     std::unique_ptr<SCHEMATIC> schematic;
     KI_TEST::LoadSchematic( settings, "netlists/hierarchy_aliases/hierarchy_aliases", schematic );
     schematic->RebuildConnectivity();
     const wxString name = wxS( "/S0.BOOT.SDA" );
-    const auto legacyNames = NAVIGATION_QUERY( *schematic ).NetNames();
-    const auto direct = NAVIGATION_QUERY( *schematic ).NetItems( name, false );
-    const auto withBuses = NAVIGATION_QUERY( *schematic ).NetItems( name, true );
+    const auto     legacyNames = NAVIGATION_QUERY( *schematic ).NetNames();
+    const auto     direct = NAVIGATION_QUERY( *schematic ).NetItems( name, false );
+    const auto     withBuses = NAVIGATION_QUERY( *schematic ).NetItems( name, true );
     BOOST_REQUIRE( !direct.empty() );
     BOOST_REQUIRE( !withBuses.empty() );
     size_t directCount = 0;
@@ -66,7 +66,7 @@ BOOST_AUTO_TEST_CASE( AliasMemberQueriesMatchNativeMembership )
     }
 
     BOOST_REQUIRE_GT( expandedCount, directCount );
-    const auto root = schematic->Hierarchy().front();
+    const auto              root = schematic->Hierarchy().front();
     std::optional<wxString> busName;
 
     for( SCH_ITEM* item : root.LastScreen()->Items().OfType( SCH_LABEL_T ) )
@@ -90,13 +90,13 @@ BOOST_AUTO_TEST_CASE( AliasMemberQueriesMatchNativeMembership )
 
 BOOST_AUTO_TEST_CASE( SharedScreenLocalNetsKeepTheirInstanceMembership )
 {
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
-    SCOPED_SET_RESET restore( enabled, false );
-    SETTINGS_MANAGER settings;
+    auto&                      enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    SCOPED_SET_RESET           restore( enabled, false );
+    SETTINGS_MANAGER           settings;
     std::unique_ptr<SCHEMATIC> schematic;
     KI_TEST::LoadSchematic( settings, "net_chains_four_nets_labeled", schematic );
     auto* original = schematic->GetTopLevelSheet();
-    auto copy = std::unique_ptr<SCH_SHEET>( static_cast<SCH_SHEET*>( original->Clone() ) );
+    auto  copy = std::unique_ptr<SCH_SHEET>( static_cast<SCH_SHEET*>( original->Clone() ) );
     const_cast<KIID&>( copy->m_Uuid ) = KIID();
     copy->SetName( wxS( "Second" ) );
     schematic->AddTopLevelSheet( copy.release() );
@@ -135,9 +135,9 @@ BOOST_AUTO_TEST_CASE( SharedScreenLocalNetsKeepTheirInstanceMembership )
 
 BOOST_AUTO_TEST_CASE( UnprefixedAliasAndExpandedBusReachTheSamePhysicalItems )
 {
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
-    SCOPED_SET_RESET restore( enabled, false );
-    SETTINGS_MANAGER settings;
+    auto&                      enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    SCOPED_SET_RESET           restore( enabled, false );
+    SETTINGS_MANAGER           settings;
     std::unique_ptr<SCHEMATIC> schematic;
     KI_TEST::LoadSchematic( settings, "issue9673/issue9673", schematic );
     NET_ITEMS_BY_SHEET legacy;
@@ -147,10 +147,10 @@ BOOST_AUTO_TEST_CASE( UnprefixedAliasAndExpandedBusReachTheSamePhysicalItems )
         enabled = backend;
         schematic->RebuildConnectivity();
         const NAVIGATION_QUERY query( *schematic );
-        const wxString aliasName = wxS( "/{MIXED_BUS}" );
-        const auto alias = query.NetItems( aliasName, true );
-        const auto expanded = query.NetItems( wxS( "/{FOO BAR HAM EGGS}" ), true );
-        const auto direct = query.NetItems( aliasName, false );
+        const wxString         aliasName = wxS( "/{MIXED_BUS}" );
+        const auto             alias = query.NetItems( aliasName, true );
+        const auto             expanded = query.NetItems( wxS( "/{FOO BAR HAM EGGS}" ), true );
+        const auto             direct = query.NetItems( aliasName, false );
         BOOST_REQUIRE( !direct.empty() );
         BOOST_CHECK_GT( alias.size(), direct.size() );
         BOOST_CHECK( alias == expanded );
@@ -164,15 +164,15 @@ BOOST_AUTO_TEST_CASE( UnprefixedAliasAndExpandedBusReachTheSamePhysicalItems )
 
 BOOST_AUTO_TEST_CASE( StaleRootPreservesLiveChildMembership )
 {
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
-    SCOPED_SET_RESET restore( enabled, true );
-    SETTINGS_MANAGER settings;
+    auto&                      enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    SCOPED_SET_RESET           restore( enabled, true );
+    SETTINGS_MANAGER           settings;
     std::unique_ptr<SCHEMATIC> schematic;
     KI_TEST::LoadSchematic( settings, "netlists/hierarchy_aliases/hierarchy_aliases", schematic );
     schematic->RebuildConnectivity();
     const wxString name = wxS( "/S0.BOOT.SDA" );
-    auto expected = NAVIGATION_QUERY( *schematic ).NetItems( name, false );
-    const auto root = schematic->Hierarchy().front();
+    auto           expected = NAVIGATION_QUERY( *schematic ).NetItems( name, false );
+    const auto     root = schematic->Hierarchy().front();
     BOOST_REQUIRE_EQUAL( expected.erase( root ), 1u );
     BOOST_REQUIRE( !expected.empty() );
     root.LastScreen()->BumpConnectivityRevision();
@@ -184,13 +184,13 @@ BOOST_AUTO_TEST_CASE( StaleRootPreservesLiveChildMembership )
 
 BOOST_AUTO_TEST_CASE( SharedScreenGlobalNetKeepsBothSheetRows )
 {
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
-    SCOPED_SET_RESET restore( enabled, false );
-    SETTINGS_MANAGER settings;
+    auto&                      enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    SCOPED_SET_RESET           restore( enabled, false );
+    SETTINGS_MANAGER           settings;
     std::unique_ptr<SCHEMATIC> schematic;
     KI_TEST::LoadSchematic( settings, "NoConnectOnLineWithGlobalLabel", schematic );
     auto* original = schematic->GetTopLevelSheet();
-    auto copy = std::unique_ptr<SCH_SHEET>( static_cast<SCH_SHEET*>( original->Clone() ) );
+    auto  copy = std::unique_ptr<SCH_SHEET>( static_cast<SCH_SHEET*>( original->Clone() ) );
     const_cast<KIID&>( copy->m_Uuid ) = KIID();
     copy->SetName( wxS( "Second" ) );
     schematic->AddTopLevelSheet( copy.release() );
@@ -225,14 +225,14 @@ BOOST_AUTO_TEST_CASE( SharedScreenGlobalNetKeepsBothSheetRows )
 
 BOOST_AUTO_TEST_CASE( BusHighlightAndCrossProbeResolveMembersWithoutLegacyRows )
 {
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
-    SCOPED_SET_RESET restore( enabled, false );
-    SETTINGS_MANAGER settings;
+    auto&                      enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    SCOPED_SET_RESET           restore( enabled, false );
+    SETTINGS_MANAGER           settings;
     std::unique_ptr<SCHEMATIC> schematic;
     KI_TEST::LoadSchematic( settings, "netlists/hierarchy_aliases/hierarchy_aliases", schematic );
     schematic->RebuildConnectivity();
     const auto root = schematic->Hierarchy().front();
-    SCH_ITEM* busLabel = nullptr;
+    SCH_ITEM*  busLabel = nullptr;
 
     for( SCH_ITEM* item : root.LastScreen()->Items().OfType( SCH_LABEL_T ) )
     {
@@ -244,7 +244,7 @@ BOOST_AUTO_TEST_CASE( BusHighlightAndCrossProbeResolveMembersWithoutLegacyRows )
     const auto busName = busLabel->GetConnectionName( &root );
     BOOST_REQUIRE( busName );
     const std::vector<wxString> expectedSignals{ wxS( "/S0.BOOT.SCL" ), wxS( "/S0.BOOT.SDA" ) };
-    const NAVIGATION_QUERY legacyQuery( *schematic );
+    const NAVIGATION_QUERY      legacyQuery( *schematic );
     BOOST_CHECK( legacyQuery.SignalNames( *busName ) == expectedSignals );
     const auto expectedItems = legacyQuery.NetItems( *busName, true, true );
     const auto busItems = legacyQuery.NetItems( *busName, true );
@@ -255,19 +255,18 @@ BOOST_AUTO_TEST_CASE( BusHighlightAndCrossProbeResolveMembersWithoutLegacyRows )
     const NAVIGATION_QUERY query( *schematic );
     BOOST_CHECK( query.SignalNames( *busName ) == expectedSignals );
     BOOST_CHECK( query.NetItems( *busName, true, true ) == expectedItems );
-    BOOST_CHECK( query.SignalNames( expectedSignals.front() )
-                 == std::vector<wxString>{ expectedSignals.front() } );
+    BOOST_CHECK( query.SignalNames( expectedSignals.front() ) == std::vector<wxString>{ expectedSignals.front() } );
 }
 
 BOOST_AUTO_TEST_CASE( DisplayingSharedScreenReferencesPreservesPublishedConnectivity )
 {
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
-    SCOPED_SET_RESET restore( enabled, true );
-    SETTINGS_MANAGER settings;
+    auto&                      enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    SCOPED_SET_RESET           restore( enabled, true );
+    SETTINGS_MANAGER           settings;
     std::unique_ptr<SCHEMATIC> schematic;
     KI_TEST::LoadSchematic( settings, "net_chains_four_nets_labeled", schematic );
     auto* original = schematic->GetTopLevelSheet();
-    auto copy = std::unique_ptr<SCH_SHEET>( static_cast<SCH_SHEET*>( original->Clone() ) );
+    auto  copy = std::unique_ptr<SCH_SHEET>( static_cast<SCH_SHEET*>( original->Clone() ) );
     const_cast<KIID&>( copy->m_Uuid ) = KIID();
     copy->SetName( wxS( "Second" ) );
     schematic->AddTopLevelSheet( copy.release() );
@@ -302,19 +301,19 @@ BOOST_AUTO_TEST_CASE( DisplayingSharedScreenReferencesPreservesPublishedConnecti
 
 BOOST_AUTO_TEST_CASE( NetclassAssignmentCandidatesUsePublishedNets )
 {
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    auto&            enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
     SCOPED_SET_RESET restore( enabled, enabled );
 
-    for( const wxString& fixture : { wxString( "net_chains_four_nets_labeled" ),
-                                    wxString( "netlists/hierarchy_aliases/hierarchy_aliases" ) } )
+    for( const wxString& fixture :
+         { wxString( "net_chains_four_nets_labeled" ), wxString( "netlists/hierarchy_aliases/hierarchy_aliases" ) } )
     {
         enabled = false;
-        SETTINGS_MANAGER settings;
+        SETTINGS_MANAGER           settings;
         std::unique_ptr<SCHEMATIC> schematic;
         KI_TEST::LoadSchematic( settings, fixture, schematic );
         SCH_SCREEN* screen = schematic->Hierarchy().front().LastScreen();
-        SCH_LINE* wire = nullptr;
-        SCH_LABEL* label = nullptr;
+        SCH_LINE*   wire = nullptr;
+        SCH_LABEL*  label = nullptr;
 
         for( SCH_ITEM* item : screen->Items().OfType( SCH_LINE_T ) )
         {

@@ -56,8 +56,7 @@ static wxXmlNode* find_child( wxXmlNode* parent, const wxString& name )
 }
 
 
-static bool writeAndLoad( SCHEMATIC* aSch, const wxString& aSuffix, unsigned aOptions,
-                          wxXmlDocument& aDoc )
+static bool writeAndLoad( SCHEMATIC* aSch, const wxString& aSuffix, unsigned aOptions, wxXmlDocument& aDoc )
 {
     wxFileName netFile = aSch->Project().GetProjectFullName();
     netFile.SetName( netFile.GetName() + aSuffix );
@@ -69,8 +68,7 @@ static bool writeAndLoad( SCHEMATIC* aSch, const wxString& aSuffix, unsigned aOp
     WX_STRING_REPORTER                    reporter;
     std::unique_ptr<NETLIST_EXPORTER_XML> exporter = std::make_unique<NETLIST_EXPORTER_XML>( aSch, nullptr );
 
-    bool ok = exporter->WriteNetlist( netFile.GetFullPath(), aOptions, reporter )
-              && reporter.GetMessages().IsEmpty();
+    bool ok = exporter->WriteNetlist( netFile.GetFullPath(), aOptions, reporter ) && reporter.GetMessages().IsEmpty();
 
     if( !ok )
         return false;
@@ -81,8 +79,7 @@ static bool writeAndLoad( SCHEMATIC* aSch, const wxString& aSuffix, unsigned aOp
 }
 
 
-BOOST_FIXTURE_TEST_CASE( NetlistExporterXML_NetChainsAbsentForGenericFormat,
-                         XML_NETCHAIN_GATING_FIXTURE )
+BOOST_FIXTURE_TEST_CASE( NetlistExporterXML_NetChainsAbsentForGenericFormat, XML_NETCHAIN_GATING_FIXTURE )
 {
     // Schematic with committed chains; generic-XML export must NOT include <net_chains>.
     LOCALE_IO dummy;
@@ -122,8 +119,7 @@ BOOST_FIXTURE_TEST_CASE( NetlistExporterXML_NetChainsAbsentForGenericFormat,
         BOOST_REQUIRE( xdoc.GetRoot() );
 
         wxXmlNode* netChains = find_child( xdoc.GetRoot(), wxT( "net_chains" ) );
-        BOOST_REQUIRE_MESSAGE( netChains,
-                               "KiCad-internal export must contain <net_chains>" );
+        BOOST_REQUIRE_MESSAGE( netChains, "KiCad-internal export must contain <net_chains>" );
 
         bool foundCommitted = false;
 
@@ -139,14 +135,12 @@ BOOST_FIXTURE_TEST_CASE( NetlistExporterXML_NetChainsAbsentForGenericFormat,
             }
         }
 
-        BOOST_CHECK_MESSAGE( foundCommitted,
-                             "KiCad-internal export must list the committed chain" );
+        BOOST_CHECK_MESSAGE( foundCommitted, "KiCad-internal export must list the committed chain" );
     }
 }
 
 
-BOOST_FIXTURE_TEST_CASE( NetlistExporterXML_NoNetChainsElementWhenEmpty,
-                         XML_NETCHAIN_GATING_FIXTURE )
+BOOST_FIXTURE_TEST_CASE( NetlistExporterXML_NoNetChainsElementWhenEmpty, XML_NETCHAIN_GATING_FIXTURE )
 {
     // A schematic with no committed chains must not emit a stray <net_chains/> wrapper,
     // even under the KiCad-internal flag.
@@ -157,8 +151,7 @@ BOOST_FIXTURE_TEST_CASE( NetlistExporterXML_NoNetChainsElementWhenEmpty,
     CONNECTION_GRAPH* graph = m_schematic->ConnectionGraph();
     graph->Recalculate( sheets, /*aUnconditional=*/true );
 
-    BOOST_REQUIRE_MESSAGE( graph->GetCommittedNetChains().empty(),
-                           "fresh fixture must have no committed chains" );
+    BOOST_REQUIRE_MESSAGE( graph->GetCommittedNetChains().empty(), "fresh fixture must have no committed chains" );
 
     wxXmlDocument xdocGeneric;
     BOOST_REQUIRE( writeAndLoad( m_schematic.get(), wxT( "_empty_generic" ), 0, xdocGeneric ) );
@@ -166,8 +159,7 @@ BOOST_FIXTURE_TEST_CASE( NetlistExporterXML_NoNetChainsElementWhenEmpty,
     BOOST_CHECK( find_child( xdocGeneric.GetRoot(), wxT( "net_chains" ) ) == nullptr );
 
     wxXmlDocument xdocKicad;
-    BOOST_REQUIRE( writeAndLoad( m_schematic.get(), wxT( "_empty_kicad" ),
-                                 GNL_OPT_KICAD, xdocKicad ) );
+    BOOST_REQUIRE( writeAndLoad( m_schematic.get(), wxT( "_empty_kicad" ), GNL_OPT_KICAD, xdocKicad ) );
     BOOST_REQUIRE( xdocKicad.GetRoot() );
     BOOST_CHECK_MESSAGE( find_child( xdocKicad.GetRoot(), wxT( "net_chains" ) ) == nullptr,
                          "Empty chain set must not produce a stray <net_chains/> element" );

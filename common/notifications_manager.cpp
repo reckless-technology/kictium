@@ -161,8 +161,8 @@ public:
         wxBoxSizer* bSizer1;
         bSizer1 = new wxBoxSizer( wxVERTICAL );
 
-        m_scrolledWindow = new wxScrolledWindow( this, wxID_ANY, wxDefaultPosition,
-                                                 wxSize( -1, -1 ), wxVSCROLL | wxBORDER_SIMPLE );
+        m_scrolledWindow = new wxScrolledWindow( this, wxID_ANY, wxDefaultPosition, wxSize( -1, -1 ),
+                                                 wxVSCROLL | wxBORDER_SIMPLE );
         wxColour fg, bg;
         KIPLATFORM::UI::GetInfoBarColours( fg, bg );
         m_scrolledWindow->SetBackgroundColour( bg );
@@ -176,10 +176,9 @@ public:
         m_contentSizer->Fit( m_scrolledWindow );
         bSizer1->Add( m_scrolledWindow, 1, wxEXPAND | wxALL, 0 );
 
-        m_noNotificationsText = new wxStaticText( m_scrolledWindow, wxID_ANY,
-                                                  _( "There are no notifications available" ),
-                                                  wxDefaultPosition, wxDefaultSize,
-                                                  wxALIGN_CENTER_HORIZONTAL );
+        m_noNotificationsText =
+                new wxStaticText( m_scrolledWindow, wxID_ANY, _( "There are no notifications available" ),
+                                  wxDefaultPosition, wxDefaultSize, wxALIGN_CENTER_HORIZONTAL );
         m_noNotificationsText->Wrap( -1 );
         m_contentSizer->Add( m_noNotificationsText, 1, wxALL | wxEXPAND, 5 );
 
@@ -228,7 +227,7 @@ public:
     }
 
 private:
-    wxScrolledWindow*                                      m_scrolledWindow;
+    wxScrolledWindow* m_scrolledWindow;
 
     /// Inner content of the scrolled window, add panels here.
     wxBoxSizer*                                            m_contentSizer;
@@ -237,7 +236,7 @@ private:
 
     /// Text to be displayed when no notifications are present, this gets a Show/Hide call as
     /// needed.
-    wxStaticText*                                          m_noNotificationsText;
+    wxStaticText* m_noNotificationsText;
 };
 
 
@@ -283,9 +282,7 @@ void NOTIFICATIONS_MANAGER::Save()
 }
 
 
-void NOTIFICATIONS_MANAGER::CreateOrUpdate( const wxString& aKey,
-                                            const wxString& aTitle,
-                                            const wxString& aDescription,
+void NOTIFICATIONS_MANAGER::CreateOrUpdate( const wxString& aKey, const wxString& aTitle, const wxString& aDescription,
                                             const wxString& aHref )
 {
     wxCHECK_RET( !aKey.IsEmpty(), wxS( "Notification key must not be empty" ) );
@@ -307,8 +304,7 @@ void NOTIFICATIONS_MANAGER::CreateOrUpdate( const wxString& aKey,
     }
     else
     {
-        noti = &m_notifications.emplace_back( NOTIFICATION{ aTitle, aDescription, aHref,
-                                                            aKey, wxEmptyString } );
+        noti = &m_notifications.emplace_back( NOTIFICATION{ aTitle, aDescription, aHref, aKey, wxEmptyString } );
     }
 
     // Replace an updated notification's panel rather than add a second one
@@ -341,7 +337,7 @@ void NOTIFICATIONS_MANAGER::Remove( const wxString& aKey )
         // update dialogs
 
         for( NOTIFICATIONS_LIST* list : m_shownDialogs )
-            list->Remove( &(*it) );
+            list->Remove( &( *it ) );
     }
 
     m_notifications.erase( it );
@@ -356,10 +352,11 @@ void NOTIFICATIONS_MANAGER::Remove( const wxString& aKey )
 void NOTIFICATIONS_MANAGER::onListWindowDestroyed( wxWindowDestroyEvent& aEvent )
 {
     // dynamic_cast fails during base destruction so compare the upcast address
-    std::erase_if( m_shownDialogs, [&]( NOTIFICATIONS_LIST* dialog )
-                                    {
-                                        return static_cast<wxObject*>( dialog ) == aEvent.GetEventObject();
-                                    } );
+    std::erase_if( m_shownDialogs,
+                   [&]( NOTIFICATIONS_LIST* dialog )
+                   {
+                       return static_cast<wxObject*>( dialog ) == aEvent.GetEventObject();
+                   } );
 
     aEvent.Skip();
 }
@@ -394,8 +391,9 @@ void NOTIFICATIONS_MANAGER::RegisterStatusBar( KISTATUSBAR* aStatusBar )
 
 void NOTIFICATIONS_MANAGER::UnregisterStatusBar( KISTATUSBAR* aStatusBar )
 {
-    std::erase_if( m_statusBars, [&]( KISTATUSBAR* statusBar )
-                                  {
-                                      return statusBar == aStatusBar;
-                                  } );
+    std::erase_if( m_statusBars,
+                   [&]( KISTATUSBAR* statusBar )
+                   {
+                       return statusBar == aStatusBar;
+                   } );
 }

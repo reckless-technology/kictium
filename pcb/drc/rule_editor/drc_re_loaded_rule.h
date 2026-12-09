@@ -47,12 +47,12 @@ struct DRC_RE_LOADED_PANEL_ENTRY
     wxString                                     condition;
     SEVERITY                                     severity = RPT_SEVERITY_UNDEFINED;
     LSET                                         layerCondition;
-    wxString                                     layerSource;  ///< Original layer text: "inner", "outer", or layer name
+    wxString                                     layerSource; ///< Original layer text: "inner", "outer", or layer name
 
     wxString originalRuleText;
     bool     wasEdited = false;
     int      originalEntryCount = 1;
-    int      sourceRule = -1;  ///< Index of the rule in the loaded file, or -1 for a new rule
+    int      sourceRule = -1; ///< Index of the rule in the loaded file, or -1 for a new rule
 
     /// Shared by entries split out of one rule. Zero when the entry stands alone.
     int ruleGroupId = 0;
@@ -63,11 +63,8 @@ struct DRC_RE_LOADED_PANEL_ENTRY
     DRC_RE_LOADED_PANEL_ENTRY() = default;
 
     DRC_RE_LOADED_PANEL_ENTRY( DRC_RULE_EDITOR_CONSTRAINT_NAME              aPanel,
-                               std::shared_ptr<DRC_RE_BASE_CONSTRAINT_DATA> aData,
-                               const wxString&                              aRuleName,
-                               const wxString&                              aCondition,
-                               SEVERITY                                     aSeverity,
-                               const LSET&                                  aLayers ) :
+                               std::shared_ptr<DRC_RE_BASE_CONSTRAINT_DATA> aData, const wxString& aRuleName,
+                               const wxString& aCondition, SEVERITY aSeverity, const LSET& aLayers ) :
             panelType( aPanel ),
             constraintData( std::move( aData ) ),
             ruleName( aRuleName ),
@@ -88,9 +85,9 @@ inline const wxChar* const DRC_RE_DISABLED_MARKER = wxT( "#@kictium disabled" );
  */
 struct DRC_RE_FILE_TRIVIA
 {
-    wxString              header;         ///< Everything through the version expression, empty for a new file
-    std::vector<wxString> leadingTrivia;  ///< Comments and blank lines before each rule, by sourceRule
-    wxString              trailer;        ///< Everything after the last rule
+    wxString              header;        ///< Everything through the version expression, empty for a new file
+    std::vector<wxString> leadingTrivia; ///< Comments and blank lines before each rule, by sourceRule
+    wxString              trailer;       ///< Everything after the last rule
 };
 
 

@@ -32,7 +32,7 @@
 
 
 RHI_GAL_PIPELINES::RHI_GAL_PIPELINES( RHI_DEVICE& aDevice ) :
-    m_device( aDevice )
+        m_device( aDevice )
 {
 }
 
@@ -52,8 +52,8 @@ RHI_GAL_PIPELINES::ShaderPair RHI_GAL_PIPELINES::loadShaderPair( const RHI_SHADE
     auto create = [&]( RHI_SHADER_TYPE aType, const RHI_SHADER_BLOB& aBlob )
     {
         RHI_SHADER_DESC desc;
-        desc.type      = aType;
-        desc.bytecode  = useSource ? reinterpret_cast<const uint8_t*>( aBlob.msl ) : aBlob.spirv;
+        desc.type = aType;
+        desc.bytecode = useSource ? reinterpret_cast<const uint8_t*>( aBlob.msl ) : aBlob.spirv;
         desc.sizeBytes = useSource ? aBlob.mslSize : aBlob.spirvSize;
         return m_device.CreateShader( desc );
     };
@@ -62,19 +62,16 @@ RHI_GAL_PIPELINES::ShaderPair RHI_GAL_PIPELINES::loadShaderPair( const RHI_SHADE
 }
 
 
-RHI_PipelineHandle RHI_GAL_PIPELINES::createInstancedPipeline( const ShaderPair& aShaders,
-                                                               bool aNegativeBlend,
-                                                               bool aHasInstanceBinding,
-                                                               bool aSingleCoverage,
-                                                               bool aKnockoutMark,
-                                                               bool aSquareAlpha,
+RHI_PipelineHandle RHI_GAL_PIPELINES::createInstancedPipeline( const ShaderPair& aShaders, bool aNegativeBlend,
+                                                               bool aHasInstanceBinding, bool aSingleCoverage,
+                                                               bool aKnockoutMark, bool aSquareAlpha,
                                                                bool aPremultiplied )
 {
     if( !aShaders.vert || !aShaders.frag )
         return {};
 
     RHI_PIPELINE_DESC desc;
-    desc.vertexShader   = aShaders.vert;
+    desc.vertexShader = aShaders.vert;
     desc.fragmentShader = aShaders.frag;
 
     desc.vertexBuffers.push_back( RhiStandardVertexLayout() );
@@ -94,37 +91,37 @@ RHI_PipelineHandle RHI_GAL_PIPELINES::createInstancedPipeline( const ShaderPair&
         // Colour stays as it is, only depth is written
         blend.srcColor = RHI_BLEND_FACTOR::ZERO;
         blend.dstColor = RHI_BLEND_FACTOR::ONE;
-        blend.colorOp  = RHI_BLEND_OP::ADD;
+        blend.colorOp = RHI_BLEND_OP::ADD;
         blend.srcAlpha = RHI_BLEND_FACTOR::ZERO;
         blend.dstAlpha = RHI_BLEND_FACTOR::ONE;
-        blend.alphaOp  = RHI_BLEND_OP::ADD;
+        blend.alphaOp = RHI_BLEND_OP::ADD;
     }
     else if( aNegativeBlend )
     {
         // Erases the destination under the source like CAIRO_OPERATOR_CLEAR for negative gerber polarity
         blend.srcColor = RHI_BLEND_FACTOR::ZERO;
         blend.dstColor = RHI_BLEND_FACTOR::ONE_MINUS_SRC_ALPHA;
-        blend.colorOp  = RHI_BLEND_OP::ADD;
+        blend.colorOp = RHI_BLEND_OP::ADD;
         blend.srcAlpha = RHI_BLEND_FACTOR::ZERO;
         blend.dstAlpha = RHI_BLEND_FACTOR::ONE_MINUS_SRC_ALPHA;
-        blend.alphaOp  = RHI_BLEND_OP::ADD;
+        blend.alphaOp = RHI_BLEND_OP::ADD;
     }
     else
     {
         blend.srcColor = aPremultiplied ? RHI_BLEND_FACTOR::ONE : RHI_BLEND_FACTOR::SRC_ALPHA;
         blend.dstColor = RHI_BLEND_FACTOR::ONE_MINUS_SRC_ALPHA;
-        blend.colorOp  = RHI_BLEND_OP::ADD;
+        blend.colorOp = RHI_BLEND_OP::ADD;
         blend.srcAlpha = aSquareAlpha ? RHI_BLEND_FACTOR::SRC_ALPHA : RHI_BLEND_FACTOR::ONE;
         blend.dstAlpha = RHI_BLEND_FACTOR::ONE_MINUS_SRC_ALPHA;
-        blend.alphaOp  = RHI_BLEND_OP::ADD;
+        blend.alphaOp = RHI_BLEND_OP::ADD;
     }
 
     desc.blendStates.push_back( blend );
 
     // Depth test and write enabled for layer ordering
-    desc.depthStencil.depthTestEnable  = true;
+    desc.depthStencil.depthTestEnable = true;
     desc.depthStencil.depthWriteEnable = true;
-    desc.depthStencil.depthCompareOp    = RHI_COMPARE_OP::LESS_EQUAL;
+    desc.depthStencil.depthCompareOp = RHI_COMPARE_OP::LESS_EQUAL;
 
     // The first fragment of a layer writes the layer's depth, which a second one then fails
     if( aSingleCoverage )
@@ -184,16 +181,17 @@ RHI_PipelineHandle RHI_GAL_PIPELINES::GetPremultipliedVariant( RHI_PipelineHandl
 }
 
 
-RHI_PipelineHandle RHI_GAL_PIPELINES::createFullscreenPipeline(
-        const ShaderPair& aShaders, bool aBlendEnabled,
-        const std::vector<RHI_BIND_GROUP_LAYOUT_DESC>& aBindGroupLayouts,
-        bool aPremultipliedAlpha, bool aRenderPassHasDepthStencil, bool aSquareAlpha )
+RHI_PipelineHandle
+RHI_GAL_PIPELINES::createFullscreenPipeline( const ShaderPair& aShaders, bool aBlendEnabled,
+                                             const std::vector<RHI_BIND_GROUP_LAYOUT_DESC>& aBindGroupLayouts,
+                                             bool aPremultipliedAlpha, bool aRenderPassHasDepthStencil,
+                                             bool aSquareAlpha )
 {
     if( !aShaders.vert || !aShaders.frag )
         return {};
 
     RHI_PIPELINE_DESC desc;
-    desc.vertexShader   = aShaders.vert;
+    desc.vertexShader = aShaders.vert;
     desc.fragmentShader = aShaders.frag;
 
     // Fullscreen quads use slot 0 only
@@ -206,18 +204,17 @@ RHI_PipelineHandle RHI_GAL_PIPELINES::createFullscreenPipeline(
 
     if( aBlendEnabled )
     {
-        blend.srcColor = aPremultipliedAlpha ? RHI_BLEND_FACTOR::ONE
-                                             : RHI_BLEND_FACTOR::SRC_ALPHA;
+        blend.srcColor = aPremultipliedAlpha ? RHI_BLEND_FACTOR::ONE : RHI_BLEND_FACTOR::SRC_ALPHA;
         blend.dstColor = RHI_BLEND_FACTOR::ONE_MINUS_SRC_ALPHA;
-        blend.colorOp  = RHI_BLEND_OP::ADD;
+        blend.colorOp = RHI_BLEND_OP::ADD;
         blend.srcAlpha = aSquareAlpha ? RHI_BLEND_FACTOR::SRC_ALPHA : RHI_BLEND_FACTOR::ONE;
         blend.dstAlpha = RHI_BLEND_FACTOR::ONE_MINUS_SRC_ALPHA;
-        blend.alphaOp  = RHI_BLEND_OP::ADD;
+        blend.alphaOp = RHI_BLEND_OP::ADD;
     }
 
     desc.blendStates.push_back( blend );
 
-    desc.depthStencil.depthTestEnable  = false;
+    desc.depthStencil.depthTestEnable = false;
     desc.depthStencil.depthWriteEnable = false;
 
     desc.colorFormat = RHI_TEXTURE_FORMAT::RGBA8;
@@ -240,8 +237,7 @@ bool RHI_GAL_PIPELINES::Initialize()
 
     RHI_BIND_GROUP_LAYOUT_DESC uboLayoutDesc;
     uboLayoutDesc.frequency = RHI_BIND_FREQUENCY::PER_FRAME;
-    uboLayoutDesc.entries.push_back(
-            { RHI_UBO_BINDING, RHI_BINDING_TYPE::UNIFORM_BUFFER, RHI_SHADER_STAGE::ALL } );
+    uboLayoutDesc.entries.push_back( { RHI_UBO_BINDING, RHI_BINDING_TYPE::UNIFORM_BUFFER, RHI_SHADER_STAGE::ALL } );
 
     m_frameUBOLayoutDesc = uboLayoutDesc;
     m_frameUBOLayout = m_device.CreateBindGroupLayout( uboLayoutDesc );
@@ -304,11 +300,10 @@ bool RHI_GAL_PIPELINES::Initialize()
             m_device.DestroyPipeline( aVariant );
     };
 
-    auto addPremultipliedVariant = [&]( RHI_PipelineHandle aPipeline, const ShaderPair& aShaders,
-                                        bool aSingleCoverage )
+    auto addPremultipliedVariant = [&]( RHI_PipelineHandle aPipeline, const ShaderPair& aShaders, bool aSingleCoverage )
     {
-        RHI_PipelineHandle variant = createInstancedPipeline( aShaders, false, true, aSingleCoverage, false, false,
-                                                              true );
+        RHI_PipelineHandle variant =
+                createInstancedPipeline( aShaders, false, true, aSingleCoverage, false, false, true );
 
         if( aPipeline && variant )
             m_premultipliedVariants.emplace_back( aPipeline, variant );
@@ -317,8 +312,8 @@ bool RHI_GAL_PIPELINES::Initialize()
     };
 
     // Overlay content blends its alpha by its alpha as well, see GetOverlayVariant
-    auto addOverlayVariants = [&]( RHI_PipelineHandle aBlend, RHI_PipelineHandle aOnce, const ShaderPair& aShaders,
-                                   bool aInstanced )
+    auto addOverlayVariants =
+            [&]( RHI_PipelineHandle aBlend, RHI_PipelineHandle aOnce, const ShaderPair& aShaders, bool aInstanced )
     {
         addOverlayVariant( aBlend, createInstancedPipeline( aShaders, false, aInstanced, false, false, true ) );
         addOverlayVariant( aOnce, createInstancedPipeline( aShaders, false, aInstanced, true, false, true ) );
@@ -373,8 +368,7 @@ bool RHI_GAL_PIPELINES::Initialize()
         return false;
     }
 
-    m_gridPipeline = createFullscreenPipeline( m_shaderPairs[5], true, { fsUboLayoutDesc },
-                                               false, true );
+    m_gridPipeline = createFullscreenPipeline( m_shaderPairs[5], true, { fsUboLayoutDesc }, false, true );
 
     if( !m_gridPipeline )
         fprintf( stderr, "RHI: grid pipeline creation FAILED\n" );
@@ -384,8 +378,7 @@ bool RHI_GAL_PIPELINES::Initialize()
     // Post-process pipelines read their input texture at set 0
     RHI_BIND_GROUP_LAYOUT_DESC texLayoutDesc;
     texLayoutDesc.frequency = RHI_BIND_FREQUENCY::PER_FRAME;
-    texLayoutDesc.entries.push_back(
-            { 0, RHI_BINDING_TYPE::COMBINED_TEXTURE_SAMPLER, RHI_SHADER_STAGE::FRAGMENT } );
+    texLayoutDesc.entries.push_back( { 0, RHI_BINDING_TYPE::COMBINED_TEXTURE_SAMPLER, RHI_SHADER_STAGE::FRAGMENT } );
 
     m_textureSamplerLayout = m_device.CreateBindGroupLayout( texLayoutDesc );
 
@@ -396,14 +389,12 @@ bool RHI_GAL_PIPELINES::Initialize()
         return false;
     }
 
-    m_compositorPipeline = createFullscreenPipeline( m_shaderPairs[7], true, { texLayoutDesc },
-                                                     true, false );
+    m_compositorPipeline = createFullscreenPipeline( m_shaderPairs[7], true, { texLayoutDesc }, true, false );
 
-    m_inlineCompositorPipeline = createFullscreenPipeline( m_shaderPairs[7], true,
-                                                           { texLayoutDesc }, true, true );
+    m_inlineCompositorPipeline = createFullscreenPipeline( m_shaderPairs[7], true, { texLayoutDesc }, true, true );
 
-    if( RHI_PipelineHandle variant = createFullscreenPipeline( m_shaderPairs[7], true, { texLayoutDesc }, true,
-                                                               true, true ) )
+    if( RHI_PipelineHandle variant =
+                createFullscreenPipeline( m_shaderPairs[7], true, { texLayoutDesc }, true, true, true ) )
     {
         if( m_inlineCompositorPipeline )
             m_overlayVariants.emplace_back( m_inlineCompositorPipeline, variant );
@@ -435,25 +426,25 @@ bool RHI_GAL_PIPELINES::Initialize()
         if( bmpShaders.vert && bmpShaders.frag )
         {
             RHI_PIPELINE_DESC desc;
-            desc.vertexShader   = bmpShaders.vert;
+            desc.vertexShader = bmpShaders.vert;
             desc.fragmentShader = bmpShaders.frag;
 
             desc.vertexBuffers.push_back( RhiStandardVertexLayout() );
             desc.topology = RHI_PRIMITIVE_TOPOLOGY::TRIANGLE_LIST;
 
             RHI_BLEND_STATE blend;
-            blend.enabled  = true;
+            blend.enabled = true;
             blend.srcColor = RHI_BLEND_FACTOR::SRC_ALPHA;
             blend.dstColor = RHI_BLEND_FACTOR::ONE_MINUS_SRC_ALPHA;
-            blend.colorOp  = RHI_BLEND_OP::ADD;
+            blend.colorOp = RHI_BLEND_OP::ADD;
             blend.srcAlpha = RHI_BLEND_FACTOR::ONE;
             blend.dstAlpha = RHI_BLEND_FACTOR::ONE_MINUS_SRC_ALPHA;
-            blend.alphaOp  = RHI_BLEND_OP::ADD;
+            blend.alphaOp = RHI_BLEND_OP::ADD;
             desc.blendStates.push_back( blend );
 
-            desc.depthStencil.depthTestEnable  = true;
+            desc.depthStencil.depthTestEnable = true;
             desc.depthStencil.depthWriteEnable = true;
-            desc.depthStencil.depthCompareOp   = RHI_COMPARE_OP::LESS_EQUAL;
+            desc.depthStencil.depthCompareOp = RHI_COMPARE_OP::LESS_EQUAL;
 
             desc.bindGroupLayouts.push_back( m_frameUBOLayoutDesc );
             desc.bindGroupLayouts.push_back( texLayoutDesc );
@@ -485,8 +476,8 @@ bool RHI_GAL_PIPELINES::Initialize()
     {
         for( int mode = 0; mode < DRAW_MODES; ++mode )
         {
-            const bool wanted = shape != KIGFX::RHI_SHAPE_POLYGON
-                                || mode != static_cast<int>( KIGFX::LAYER_DRAW_MODE::MARK );
+            const bool wanted =
+                    shape != KIGFX::RHI_SHAPE_POLYGON || mode != static_cast<int>( KIGFX::LAYER_DRAW_MODE::MARK );
 
             complete = complete && ( m_shapePipelines[shape][mode] || !wanted );
         }
@@ -511,9 +502,9 @@ void RHI_GAL_PIPELINES::Destroy()
             m_device.Release( pipeline );
     }
 
-    for( RHI_PipelineHandle* pipeline : { &m_wirePipeline, &m_wireOncePipeline, &m_gridPipeline,
-                                          &m_cursorCompositePipeline, &m_compositorPipeline,
-                                          &m_inlineCompositorPipeline, &m_differencePipeline, &m_bitmapPipeline } )
+    for( RHI_PipelineHandle* pipeline :
+         { &m_wirePipeline, &m_wireOncePipeline, &m_gridPipeline, &m_cursorCompositePipeline, &m_compositorPipeline,
+           &m_inlineCompositorPipeline, &m_differencePipeline, &m_bitmapPipeline } )
     {
         m_device.Release( *pipeline );
     }
@@ -530,8 +521,8 @@ void RHI_GAL_PIPELINES::Destroy()
         m_device.Release( pair.frag );
     }
 
-    for( RHI_BindGroupLayoutHandle* layout : { &m_glyphLayout, &m_fullscreenUBOLayout, &m_textureSamplerLayout,
-                                               &m_differenceLayout, &m_frameUBOLayout } )
+    for( RHI_BindGroupLayoutHandle* layout :
+         { &m_glyphLayout, &m_fullscreenUBOLayout, &m_textureSamplerLayout, &m_differenceLayout, &m_frameUBOLayout } )
     {
         m_device.Release( *layout );
     }

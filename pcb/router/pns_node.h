@@ -36,7 +36,8 @@
 #include "pns_itemset.h"
 
 class ZONE;
-namespace PNS {
+namespace PNS
+{
 
 class ARC;
 class SEGMENT;
@@ -96,20 +97,17 @@ struct CONSTRAINT
  */
 struct OBSTACLE
 {
-    ITEM*            m_head = nullptr;           ///< Line we search collisions against
-    ITEM*            m_item = nullptr;           ///< Item found to be colliding with m_head
-    VECTOR2I         m_ipFirst;        ///< First intersection between m_head and m_hull
-    int              m_clearance;
-    VECTOR2I         m_pos;
-    int              m_distFirst;      ///< ... and the distance thereof
-    int              m_maxFanoutWidth; ///< worst case (largest) width of the tracks connected to the item
-    uint64_t         m_headSerialNumber = 0; ///< m_head's ITEM::SerialNumber(), kept as the head may be a temporary
-    uint64_t         m_itemSerialNumber = 0; ///< m_item's ITEM::SerialNumber()
+    ITEM*    m_head = nullptr; ///< Line we search collisions against
+    ITEM*    m_item = nullptr; ///< Item found to be colliding with m_head
+    VECTOR2I m_ipFirst;        ///< First intersection between m_head and m_hull
+    int      m_clearance;
+    VECTOR2I m_pos;
+    int      m_distFirst;            ///< ... and the distance thereof
+    int      m_maxFanoutWidth;       ///< worst case (largest) width of the tracks connected to the item
+    uint64_t m_headSerialNumber = 0; ///< m_head's ITEM::SerialNumber(), kept as the head may be a temporary
+    uint64_t m_itemSerialNumber = 0; ///< m_item's ITEM::SerialNumber()
 
-    bool operator==(const OBSTACLE& other) const
-    {
-        return m_head == other.m_head && m_item == other.m_item;
-    }
+    bool operator==( const OBSTACLE& other ) const { return m_head == other.m_head && m_item == other.m_item; }
 
     /**
      * Order by the item, then the head, by their serial numbers. A set of obstacles is visited in this order, and the
@@ -125,12 +123,12 @@ struct OBSTACLE
     }
 };
 
-typedef std::function<bool(const ITEM*, const ITEM*)> COLLISION_FILTER_FUNC;
-typedef std::function<int(const ITEM*, const ITEM*, CLEARANCE_ASPECT)> CLEARANCE_OVERRIDE_FUNC;
+typedef std::function<bool( const ITEM*, const ITEM* )>                  COLLISION_FILTER_FUNC;
+typedef std::function<int( const ITEM*, const ITEM*, CLEARANCE_ASPECT )> CLEARANCE_OVERRIDE_FUNC;
 
 static CLEARANCE_OVERRIDE_FUNC FixedClearanceOverrideLambda( int aFixedValue )
 {
-    return [ aFixedValue ] ( const ITEM*, const ITEM*, CLEARANCE_ASPECT ) -> int
+    return [aFixedValue]( const ITEM*, const ITEM*, CLEARANCE_ASPECT ) -> int
     {
         return aFixedValue;
     };
@@ -138,38 +136,37 @@ static CLEARANCE_OVERRIDE_FUNC FixedClearanceOverrideLambda( int aFixedValue )
 
 struct COLLISION_SEARCH_OPTIONS
 {
-    bool m_differentNetsOnly = true;
-    int m_limitCount = -1;
-    int m_kindMask = -1;
-    bool m_useClearanceEpsilon = true;
-    COLLISION_FILTER_FUNC m_filter = nullptr;
+    bool                    m_differentNetsOnly = true;
+    int                     m_limitCount = -1;
+    int                     m_kindMask = -1;
+    bool                    m_useClearanceEpsilon = true;
+    COLLISION_FILTER_FUNC   m_filter = nullptr;
     CLEARANCE_OVERRIDE_FUNC m_overrideClearance = nullptr;
 
     /// Apply m_overrideClearance even to pairs the resolver exempts, such as same-net items
     bool m_overrideExemptPairs = false;
 
     int m_layer = -1;
-    
+
     void SetFixedClearanceOverride( int aClearance )
     {
         m_overrideClearance = FixedClearanceOverrideLambda( aClearance );
     }
 
 private:
-    
 };
 
 
 struct COLLISION_SEARCH_CONTEXT
 {
-    COLLISION_SEARCH_CONTEXT( std::set<OBSTACLE>& aObs,
+    COLLISION_SEARCH_CONTEXT( std::set<OBSTACLE>&            aObs,
                               const COLLISION_SEARCH_OPTIONS aOpts = COLLISION_SEARCH_OPTIONS() ) :
-        obstacles( aObs ),
-        options( aOpts )
+            obstacles( aObs ),
+            options( aOpts )
     {
     }
 
-    std::set<OBSTACLE>& obstacles;
+    std::set<OBSTACLE>&            obstacles;
     const COLLISION_SEARCH_OPTIONS options;
 };
 
@@ -179,19 +176,18 @@ class RULE_RESOLVER
 public:
     virtual ~RULE_RESOLVER() {}
 
-    virtual int Clearance( const ITEM* aA, const ITEM* aB, bool aUseClearanceEpsilon = true ) = 0;
+    virtual int  Clearance( const ITEM* aA, const ITEM* aB, bool aUseClearanceEpsilon = true ) = 0;
     virtual bool HasUserDefinedPhysicalConstraint() { return false; }
 
     virtual NET_HANDLE DpCoupledNet( NET_HANDLE aNet ) = 0;
-    virtual int DpNetPolarity( NET_HANDLE aNet ) = 0;
-    virtual bool DpNetPair( const ITEM* aItem, NET_HANDLE& aNetP, NET_HANDLE& aNetN ) = 0;
+    virtual int        DpNetPolarity( NET_HANDLE aNet ) = 0;
+    virtual bool       DpNetPair( const ITEM* aItem, NET_HANDLE& aNetP, NET_HANDLE& aNetN ) = 0;
 
-    virtual int NetCode( NET_HANDLE aNet ) = 0;
+    virtual int      NetCode( NET_HANDLE aNet ) = 0;
     virtual wxString NetName( NET_HANDLE aNet ) = 0;
 
     virtual bool IsInNetTie( const ITEM* aA ) = 0;
-    virtual bool IsNetTieExclusion( const ITEM* aItem, const VECTOR2I& aCollisionPos,
-                                    const ITEM* aCollidingItem ) = 0;
+    virtual bool IsNetTieExclusion( const ITEM* aItem, const VECTOR2I& aCollisionPos, const ITEM* aCollidingItem ) = 0;
 
     virtual bool IsDrilledHole( const PNS::ITEM* aItem ) = 0;
     virtual bool IsNonPlatedSlot( const PNS::ITEM* aItem ) = 0;
@@ -202,8 +198,8 @@ public:
      */
     virtual bool IsKeepout( const ITEM* aObstacle, const ITEM* aItem, bool* aEnforce ) = 0;
 
-    virtual bool QueryConstraint( CONSTRAINT_TYPE aType, const ITEM* aItemA, const ITEM* aItemB,
-                                  int aLayer, CONSTRAINT* aConstraint ) = 0;
+    virtual bool QueryConstraint( CONSTRAINT_TYPE aType, const ITEM* aItemA, const ITEM* aItemB, int aLayer,
+                                  CONSTRAINT* aConstraint ) = 0;
 
     virtual void ClearCacheForItems( std::vector<const ITEM*>& aItems [[maybe_unused]] ) {}
     virtual void ClearCaches() {}
@@ -211,8 +207,7 @@ public:
 
     virtual int ClearanceEpsilon() const { return 0; }
 
-    virtual const SHAPE_LINE_CHAIN& HullCache( const ITEM* aItem, int aClearance,
-                                               int aWalkaroundThickness, int aLayer )
+    virtual const SHAPE_LINE_CHAIN& HullCache( const ITEM* aItem, int aClearance, int aWalkaroundThickness, int aLayer )
     {
         static SHAPE_LINE_CHAIN empty;
         empty = aItem->Hull( aClearance, aWalkaroundThickness, aLayer );
@@ -226,9 +221,7 @@ class OBSTACLE_VISITOR
 public:
     OBSTACLE_VISITOR( const ITEM* aItem );
 
-    virtual ~OBSTACLE_VISITOR()
-    {
-    }
+    virtual ~OBSTACLE_VISITOR() {}
 
     void SetWorld( const NODE* aNode, const NODE* aOverride = nullptr );
 
@@ -241,10 +234,10 @@ protected:
     bool visit( ITEM* aCandidate );
 
 protected:
-    const ITEM* m_item;             ///< the item we are looking for collisions with
+    const ITEM* m_item; ///< the item we are looking for collisions with
 
-    const NODE* m_node;             ///< node we are searching in (either root or a branch)
-    const NODE* m_override;         ///< node that overrides root entries
+    const NODE*        m_node;     ///< node we are searching in (either root or a branch)
+    const NODE*        m_override; ///< node that overrides root entries
     std::optional<int> m_layerContext;
 };
 
@@ -258,10 +251,7 @@ public:
         m_visitor.SetLayerContext( aLayer );
     }
 
-    ~LAYER_CONTEXT_SETTER()
-    {
-        m_visitor.ClearLayerContext();
-    }
+    ~LAYER_CONTEXT_SETTER() { m_visitor.ClearLayerContext(); }
 
 private:
     OBSTACLE_VISITOR& m_visitor;
@@ -279,17 +269,16 @@ private:
 class NODE : public ITEM_OWNER
 {
 public:
-
     /// Supported item types
     enum COLLISION_QUERY_SCOPE
     {
-        CQS_ALL_RULES               =    1, ///< check all rules
-        CQS_IGNORE_HOLE_CLEARANCE   =    2  ///< check everything except hole2hole / hole2copper
+        CQS_ALL_RULES = 1,            ///< check all rules
+        CQS_IGNORE_HOLE_CLEARANCE = 2 ///< check everything except hole2hole / hole2copper
     };
 
-    typedef std::optional<OBSTACLE>         OPT_OBSTACLE;
-    typedef std::vector<ITEM*>    ITEM_VECTOR;
-    typedef std::set<OBSTACLE>    OBSTACLES;
+    typedef std::optional<OBSTACLE> OPT_OBSTACLE;
+    typedef std::vector<ITEM*>      ITEM_VECTOR;
+    typedef std::set<OBSTACLE>      OBSTACLES;
 
     NODE();
     ~NODE();
@@ -297,13 +286,11 @@ public:
     bool IsNode() const override { return true; }
 
     /// Return the expected clearance between items a and b.
-    int GetClearance( const ITEM* aA, const ITEM* aB, bool aUseClearanceEpsilon = true, const COLLISION_SEARCH_OPTIONS& aOpts = COLLISION_SEARCH_OPTIONS() ) const;
+    int GetClearance( const ITEM* aA, const ITEM* aB, bool aUseClearanceEpsilon = true,
+                      const COLLISION_SEARCH_OPTIONS& aOpts = COLLISION_SEARCH_OPTIONS() ) const;
 
     /// Return the pre-set worst case clearance between any pair of items.
-    int GetMaxClearance() const
-    {
-        return m_maxClearance;
-    }
+    int GetMaxClearance() const { return m_maxClearance; }
 
     /**
      * Defer spatial index insertion during bulk population. Call
@@ -317,33 +304,18 @@ public:
     void FinalizeBulkAdd();
 
     /// Set the worst-case clearance between any pair of items.
-    void SetMaxClearance( int aClearance )
-    {
-        m_maxClearance = aClearance;
-    }
+    void SetMaxClearance( int aClearance ) { m_maxClearance = aClearance; }
 
     /// Assign a clearance resolution function object.
-    void SetRuleResolver( RULE_RESOLVER* aFunc )
-    {
-        m_ruleResolver = aFunc;
-    }
+    void SetRuleResolver( RULE_RESOLVER* aFunc ) { m_ruleResolver = aFunc; }
 
-    RULE_RESOLVER* GetRuleResolver() const
-    {
-        return m_ruleResolver;
-    }
+    RULE_RESOLVER* GetRuleResolver() const { return m_ruleResolver; }
 
     /// Return the number of joints.
-    int JointCount() const
-    {
-        return m_joints.size();
-    }
+    int JointCount() const { return m_joints.size(); }
 
     /// Return the number of nodes in the inheritance chain (wrs to the root node).
-    int Depth() const
-    {
-        return m_depth;
-    }
+    int Depth() const { return m_depth; }
 
     /**
      * Find items colliding (closer than clearance) with the item \a aItem.
@@ -368,7 +340,7 @@ public:
      * @param aOpts options for the search
      * @return the obstacle, if found, otherwise empty.
      */
-    OPT_OBSTACLE NearestObstacle( const LINE* aLine,
+    OPT_OBSTACLE NearestObstacle( const LINE*                     aLine,
                                   const COLLISION_SEARCH_OPTIONS& aOpts = COLLISION_SEARCH_OPTIONS() );
 
     /**
@@ -390,7 +362,7 @@ public:
      * @param aKindMask mask of obstacle types to take into account.
      * @return the obstacle, if found, otherwise empty.
      */
-    OPT_OBSTACLE CheckColliding( const ITEM_SET&  aSet, int aKindMask = ITEM::ANY_T );
+    OPT_OBSTACLE CheckColliding( const ITEM_SET& aSet, int aKindMask = ITEM::ANY_T );
 
     /**
      * Check if the item collides with anything else in the world, and if found, returns the
@@ -419,9 +391,9 @@ public:
      * @return true if added
      */
     bool Add( std::unique_ptr<SEGMENT> aSegment, bool aAllowRedundant = false );
-    void Add( std::unique_ptr<SOLID>   aSolid );
-    void Add( std::unique_ptr<VIA>     aVia );
-    bool Add( std::unique_ptr<ARC>     aArc, bool aAllowRedundant = false );
+    void Add( std::unique_ptr<SOLID> aSolid );
+    void Add( std::unique_ptr<VIA> aVia );
+    bool Add( std::unique_ptr<ARC> aArc, bool aAllowRedundant = false );
 
     void Add( LINE& aLine, bool aAllowRedundant = false );
 
@@ -450,7 +422,7 @@ public:
      * @param aOldItem item to be removed
      * @param aNewItem item add instead
      */
-    void Replace( ITEM* aOldItem, std::unique_ptr< ITEM > aNewItem );
+    void Replace( ITEM* aOldItem, std::unique_ptr<ITEM> aNewItem );
     void Replace( LINE& aOldLine, LINE& aNewLine, bool aAllowRedundantSegments = false );
 
     /**
@@ -475,10 +447,8 @@ public:
      * @param aAllowSegmentSizeMismatch will allow segments of different widths to be connected
      * @return the line
      */
-    const LINE AssembleLine( LINKED_ITEM* aSeg, int* aOriginSegmentIndex = nullptr,
-                             bool aStopAtLockedJoints = false,
-                             bool aFollowLockedSegments = false,
-                             bool aAllowSegmentSizeMismatch = true );
+    const LINE AssembleLine( LINKED_ITEM* aSeg, int* aOriginSegmentIndex = nullptr, bool aStopAtLockedJoints = false,
+                             bool aFollowLockedSegments = false, bool aAllowSegmentSizeMismatch = true );
 
     /// Print the contents and joints structure.
     void Dump( bool aLong = false );
@@ -539,35 +509,20 @@ public:
 
     std::vector<ITEM*> FindItemsByParent( const BOARD_ITEM* aParent );
 
-    bool HasChildren() const
-    {
-        return !m_children.empty();
-    }
+    bool HasChildren() const { return !m_children.empty(); }
 
-    NODE* GetParent() const
-    {
-        return m_parent;
-    }
+    NODE* GetParent() const { return m_parent; }
 
     /// Check if this branch contains an updated version of the m_item from the root branch.
-    bool Overrides( ITEM* aItem ) const
-    {
-        return m_override.find( aItem ) != m_override.end();
-    }
+    bool Overrides( ITEM* aItem ) const { return m_override.find( aItem ) != m_override.end(); }
 
     void FixupVirtualVias();
 
-    void AddRaw( ITEM* aItem, bool aAllowRedundant = false )
-    {
-        add( aItem, aAllowRedundant );
-    }
+    void AddRaw( ITEM* aItem, bool aAllowRedundant = false ) { add( aItem, aAllowRedundant ); }
 
-    const std::unordered_set<ITEM*>& GetOverrides() const
-    {
-        return m_override;
-    }
+    const std::unordered_set<ITEM*>& GetOverrides() const { return m_override; }
 
-    VIA* FindViaByHandle ( const VIA_HANDLE& handle ) const;
+    VIA* FindViaByHandle( const VIA_HANDLE& handle ) const;
 
 private:
     void add( ITEM* aItem, bool aAllowRedundant = false );
@@ -580,12 +535,10 @@ private:
     JOINT& touchJoint( const VECTOR2I& aPos, const PNS_LAYER_RANGE& aLayers, NET_HANDLE aNet );
 
     /// Touch a joint and links it to an m_item.
-    void linkJoint( const VECTOR2I& aPos, const PNS_LAYER_RANGE& aLayers, NET_HANDLE aNet,
-                    ITEM* aWhere );
+    void linkJoint( const VECTOR2I& aPos, const PNS_LAYER_RANGE& aLayers, NET_HANDLE aNet, ITEM* aWhere );
 
     /// Unlink an item from a joint.
-    void unlinkJoint( const VECTOR2I& aPos, const PNS_LAYER_RANGE& aLayers, NET_HANDLE aNet,
-                      ITEM* aWhere );
+    void unlinkJoint( const VECTOR2I& aPos, const PNS_LAYER_RANGE& aLayers, NET_HANDLE aNet, ITEM* aWhere );
 
     /// Helpers for adding/removing items.
     void addSolid( SOLID* aSeg );
@@ -605,51 +558,45 @@ private:
     void releaseGarbage();
     void rebuildJoint( const JOINT* aJoint, const ITEM* aItem );
 
-    bool isRoot() const
-    {
-        return m_parent == nullptr;
-    }
+    bool isRoot() const { return m_parent == nullptr; }
 
-    SEGMENT* findRedundantSegment( const VECTOR2I& A, const VECTOR2I& B, const PNS_LAYER_RANGE& lr,
-                                   NET_HANDLE aNet );
+    SEGMENT* findRedundantSegment( const VECTOR2I& A, const VECTOR2I& B, const PNS_LAYER_RANGE& lr, NET_HANDLE aNet );
     SEGMENT* findRedundantSegment( SEGMENT* aSeg );
 
-    ARC* findRedundantArc( const VECTOR2I& A, const VECTOR2I& B, const PNS_LAYER_RANGE& lr,
-                           NET_HANDLE aNet );
+    ARC* findRedundantArc( const VECTOR2I& A, const VECTOR2I& B, const PNS_LAYER_RANGE& lr, NET_HANDLE aNet );
     ARC* findRedundantArc( ARC* aSeg );
 
     /// Scan the joint map, forming a line starting from segment (current).
-    void followLine( LINKED_ITEM* aCurrent, bool aScanDirection, int& aPos, int aLimit,
-                     VECTOR2I* aCorners, LINKED_ITEM** aSegments, bool* aArcReversed,
-                     bool& aGuardHit, bool aStopAtLockedJoints, bool aFollowLockedSegments,
-                     bool aAllowSegmentSizeMismatch );
+    void followLine( LINKED_ITEM* aCurrent, bool aScanDirection, int& aPos, int aLimit, VECTOR2I* aCorners,
+                     LINKED_ITEM** aSegments, bool* aArcReversed, bool& aGuardHit, bool aStopAtLockedJoints,
+                     bool aFollowLockedSegments, bool aAllowSegmentSizeMismatch );
 
 private:
     struct DEFAULT_OBSTACLE_VISITOR;
     typedef std::unordered_multimap<JOINT::HASH_TAG, JOINT, JOINT::JOINT_TAG_HASH> JOINT_MAP;
-    typedef JOINT_MAP::value_type TagJointPair;
+    typedef JOINT_MAP::value_type                                                  TagJointPair;
 
-    JOINT_MAP       m_joints;           ///< hash table with the joints, linking the items. Joints
-                                        ///< are hashed by their position, layer set and net.
+    JOINT_MAP m_joints; ///< hash table with the joints, linking the items. Joints
+                        ///< are hashed by their position, layer set and net.
 
-    NODE*           m_parent;           ///< node this node was branched from
-    NODE*           m_root;             ///< root node of the whole hierarchy
-    std::set<NODE*> m_children;         ///< list of nodes branched from this one
+    NODE*           m_parent;   ///< node this node was branched from
+    NODE*           m_root;     ///< root node of the whole hierarchy
+    std::set<NODE*> m_children; ///< list of nodes branched from this one
 
-    std::unordered_set<ITEM*> m_override;   ///< hash of root's items that have been changed
-                                            ///< in this node
+    std::unordered_set<ITEM*> m_override; ///< hash of root's items that have been changed
+                                          ///< in this node
 
-    int             m_maxClearance;     ///< worst case item-item clearance
-    RULE_RESOLVER*  m_ruleResolver;     ///< Design rules resolver
-    INDEX*          m_index;            ///< Geometric/Net index of the items
-    int             m_depth;            ///< depth of the node (number of parent nodes in the
-                                        ///< inheritance chain)
+    int            m_maxClearance; ///< worst case item-item clearance
+    RULE_RESOLVER* m_ruleResolver; ///< Design rules resolver
+    INDEX*         m_index;        ///< Geometric/Net index of the items
+    int            m_depth;        ///< depth of the node (number of parent nodes in the
+                                   ///< inheritance chain)
 
-    std::vector< std::unique_ptr<SHAPE> > m_edgeExclusions;
+    std::vector<std::unique_ptr<SHAPE>> m_edgeExclusions;
 
     std::unordered_set<ITEM*> m_garbageItems;
 };
 
-}
+} // namespace PNS
 
 #endif

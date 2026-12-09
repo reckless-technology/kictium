@@ -477,12 +477,14 @@ public:
             aVariant = node->value;
     }
 
-    bool SetValue( const wxVariant& aVariant [[maybe_unused]], const wxDataViewItem& aItem [[maybe_unused]], unsigned int aCol [[maybe_unused]] ) override
+    bool SetValue( const wxVariant& aVariant [[maybe_unused]], const wxDataViewItem& aItem [[maybe_unused]],
+                   unsigned int aCol [[maybe_unused]] ) override
     {
         return false; // the tree is driven by its context menu, never edited in place
     }
 
-    bool GetAttr( const wxDataViewItem& aItem, unsigned int aCol [[maybe_unused]], wxDataViewItemAttr& aAttr ) const override
+    bool GetAttr( const wxDataViewItem& aItem, unsigned int aCol [[maybe_unused]],
+                  wxDataViewItemAttr& aAttr ) const override
     {
         NODE* node = ToNode( aItem );
 
@@ -580,16 +582,15 @@ void CURSORS_GRID_TRICKS::showPopupMenu( wxMenu& menu, wxGridEvent& aEvent )
 
 void CURSORS_GRID_TRICKS::doPopupSelection( wxCommandEvent& event )
 {
-    auto getSignalName =
-            [this]( int row ) -> wxString
-            {
-                wxString signal = m_grid->GetCellValue( row, COL_CURSOR_SIGNAL );
+    auto getSignalName = [this]( int row ) -> wxString
+    {
+        wxString signal = m_grid->GetCellValue( row, COL_CURSOR_SIGNAL );
 
-                if( signal.EndsWith( "[2 - 1]" ) )
-                    signal = signal.Left( signal.length() - 7 );
+        if( signal.EndsWith( "[2 - 1]" ) )
+            signal = signal.Left( signal.length() - 7 );
 
-                return signal;
-            };
+        return signal;
+    };
 
     if( event.GetId() == MYID_FORMAT_VALUE )
     {
@@ -708,8 +709,7 @@ SIMULATOR_FRAME_UI::SIMULATOR_FRAME_UI( SIMULATOR_FRAME* aSimulatorFrame, SCH_ED
                               {
                                   int key = aEvent.GetKeyCode();
 
-                                  if( aEvent.GetModifiers() == wxMOD_NONE
-                                      && ( key == WXK_DELETE || key == WXK_BACK ) )
+                                  if( aEvent.GetModifiers() == wxMOD_NONE && ( key == WXK_DELETE || key == WXK_BACK ) )
                                   {
                                       deleteMeasurements( getSelectedMeasurements( wxDataViewItem() ) );
                                   }
@@ -770,7 +770,8 @@ SIMULATOR_FRAME_UI::SIMULATOR_FRAME_UI( SIMULATOR_FRAME* aSimulatorFrame, SCH_ED
               updateSignalsTree();
           } );
 
-    Bind( wxEVT_TIMER,
+    Bind(
+            wxEVT_TIMER,
             [&]( wxTimerEvent& aEvent [[maybe_unused]] )
             {
                 OnSimRefresh( false );
@@ -1003,7 +1004,7 @@ void SIMULATOR_FRAME_UI::InitWorkbook()
         {
             WX_INFOBAR* infobar = m_simulatorFrame->GetInfoBar();
             wxString    msg = wxString::Format( _( "Workbook file '%s' not found. Loading simulation settings from "
-                                                    "schematic." ),
+                                                   "schematic." ),
                                                 filename.GetFullPath() );
             infobar->ShowMessageFor( msg, 8000, wxICON_WARNING );
 
@@ -1064,20 +1065,20 @@ void SIMULATOR_FRAME_UI::SetSubWindowsSashSize()
 void sortSignals( std::vector<wxString>& signals )
 {
     std::sort( signals.begin(), signals.end(),
-            []( const wxString& lhs, const wxString& rhs )
-            {
-                // Sort voltages first
-                if( lhs.Upper().StartsWith( 'V' ) && !rhs.Upper().StartsWith( 'V' ) )
-                    return true;
-                else if( !lhs.Upper().StartsWith( 'V' ) && rhs.Upper().StartsWith( 'V' ) )
-                    return false;
+               []( const wxString& lhs, const wxString& rhs )
+               {
+                   // Sort voltages first
+                   if( lhs.Upper().StartsWith( 'V' ) && !rhs.Upper().StartsWith( 'V' ) )
+                       return true;
+                   else if( !lhs.Upper().StartsWith( 'V' ) && rhs.Upper().StartsWith( 'V' ) )
+                       return false;
 
-                return StrNumCmp( lhs, rhs, CMP_T::IGNORE_CASE ) < 0;
-            } );
+                   return StrNumCmp( lhs, rhs, CMP_T::IGNORE_CASE ) < 0;
+               } );
 }
 
 
-wxString vectorNameFromSignalId( int aUserDefinedSignalId );
+wxString        vectorNameFromSignalId( int aUserDefinedSignalId );
 static wxString deviceVectorName( int aDeviceVoltageId );
 
 
@@ -1901,7 +1902,7 @@ void SIMULATOR_FRAME_UI::rebuildSignalsList()
             wxString directiveParams;
 
             if( line.StartsWith( wxS( ".SAVE" ), &directiveParams )
-                    || line.StartsWith( wxS( ".PROBE" ), &directiveParams ) )
+                || line.StartsWith( wxS( ".PROBE" ), &directiveParams ) )
             {
                 wxStringTokenizer paramsTokenizer( directiveParams, " \t", wxTOKEN_STRTOK );
 
@@ -1949,7 +1950,7 @@ void SIMULATOR_FRAME_UI::OnFilterMouseMoved( wxMouseEvent& aEvent [[maybe_unused
 #if defined( __WXOSX__ ) // Doesn't work properly on other ports
     wxPoint pos = aEvent.GetPosition();
     wxRect  ctrlRect = m_filter->GetScreenRect();
-    int     buttonWidth = ctrlRect.GetHeight();         // Presume buttons are square
+    int     buttonWidth = ctrlRect.GetHeight(); // Presume buttons are square
 
     if( m_filter->IsSearchButtonVisible() && pos.x < buttonWidth )
         SetCursor( wxCURSOR_ARROW );
@@ -1965,8 +1966,6 @@ wxString vectorNameFromSignalId( int aUserDefinedSignalId )
 {
     return wxString::Format( wxS( "user%d" ), aUserDefinedSignalId );
 }
-
-
 
 
 static wxString deviceVectorName( int aDeviceVoltageId )
@@ -2149,7 +2148,7 @@ void SIMULATOR_FRAME_UI::onSignalsTreeActivated( wxDataViewEvent& aEvent )
 
 
 static const std::vector<wxString>& measurementFunctions();
-static wxString measurementFunctionLabel( const wxString& aFunc, SIM_TYPE aSimType );
+static wxString                     measurementFunctionLabel( const wxString& aFunc, SIM_TYPE aSimType );
 
 
 void SIMULATOR_FRAME_UI::onSignalsTreeContextMenu( wxDataViewEvent& aEvent )
@@ -3151,7 +3150,7 @@ void SIMULATOR_FRAME_UI::UpdateMeasurement( int aRow )
             switch( plotTab->GetSimType() )
             {
             case ST_TRAN:
-                if ( signalType.StartsWith( 'P' ) )
+                if( signalType.StartsWith( 'P' ) )
                     units = wxS( "J" );
                 else
                     units += wxS( ".s" );
@@ -3163,17 +3162,15 @@ void SIMULATOR_FRAME_UI::UpdateMeasurement( int aRow )
             case ST_DISTO:
             case ST_NOISE:
             case ST_FFT:
-            case ST_SENS:       // If there is a vector, it is frequency
+            case ST_SENS: // If there is a vector, it is frequency
                 units += wxS( "·Hz" );
                 break;
 
-            case ST_DC:         // Could be a lot of things : V, A, deg C, ohm, ...
-            case ST_OP:         // There is no vector for integration
-            case ST_PZ:         // There is no vector for integration
-            case ST_TF:         // There is no vector for integration
-            default:
-                units += wxS( "·?" );
-                break;
+            case ST_DC: // Could be a lot of things : V, A, deg C, ohm, ...
+            case ST_OP: // There is no vector for integration
+            case ST_PZ: // There is no vector for integration
+            case ST_TF: // There is no vector for integration
+            default: units += wxS( "·?" ); break;
             }
         }
 
@@ -3240,8 +3237,7 @@ void SIMULATOR_FRAME_UI::UpdateMeasurement( int aRow )
         }
         else
         {
-            appendConsoleText( wxString::Format( _( "Cannot evaluate measurement '%s'.\n" ),
-                                                 measurements[aRow].first ),
+            appendConsoleText( wxString::Format( _( "Cannot evaluate measurement '%s'.\n" ), measurements[aRow].first ),
                                RPT_SEVERITY_ERROR );
         }
     }
@@ -3442,7 +3438,7 @@ void SIMULATOR_FRAME_UI::RemoveTuner( TUNER_SLIDER* aTuner )
     m_tuners.remove( aTuner );
 
     if( std::find( m_multiRunState.tuners.begin(), m_multiRunState.tuners.end(), aTuner )
-            != m_multiRunState.tuners.end() )
+        != m_multiRunState.tuners.end() )
     {
         clearMultiRunState( true );
     }
@@ -3690,8 +3686,7 @@ double SIMULATOR_FRAME_UI::getSmithPortImpedance( const wxString& aVectorName )
         const SIM_MODEL::PARAM* portnumParam = item.model->FindParam( "portnum" );
         long                    portnum = 0;
 
-        if( !portnumParam
-            || !wxString( SIM_VALUE::ToSpice( portnumParam->value ) ).ToLong( &portnum )
+        if( !portnumParam || !wxString( SIM_VALUE::ToSpice( portnumParam->value ) ).ToLong( &portnum )
             || portnum != responsePort )
         {
             continue;
@@ -3831,9 +3826,8 @@ void SIMULATOR_FRAME_UI::updateTrace( const wxString& aVectorName, int aTraceTyp
     int             sweepCount = 1;
     size_t          sweepSize = std::numeric_limits<size_t>::max();
 
-    if( simType == ST_DC
-            && circuitModel()->ParseDCCommand( aPlotTab->GetSimCommand(), &source1, &source2 )
-            && !source2.m_source.IsEmpty() )
+    if( simType == ST_DC && circuitModel()->ParseDCCommand( aPlotTab->GetSimCommand(), &source1, &source2 )
+        && !source2.m_source.IsEmpty() )
     {
         SPICE_VALUE v = ( source2.m_vend - source2.m_vstart ) / source2.m_vincrement;
 
@@ -4193,13 +4187,13 @@ bool SIMULATOR_FRAME_UI::loadJsonWorkbook( const wxString& aPath )
         for( const nlohmann::json& tab_js : js["tabs"] )
         {
             wxString simCommand;
-            int      simOptions = NETLIST_EXPORTER_SPICE::OPTION_ADJUST_PASSIVE_VALS
-                                    | NETLIST_EXPORTER_SPICE::OPTION_SAVE_ALL_EVENTS;
+            int      simOptions =
+                    NETLIST_EXPORTER_SPICE::OPTION_ADJUST_PASSIVE_VALS | NETLIST_EXPORTER_SPICE::OPTION_SAVE_ALL_EVENTS;
 
             if( !tab_js.contains( "commands" ) || !tab_js["commands"].is_array() )
                 continue;
 
-            for( const nlohmann::json& cmd : tab_js[ "commands" ] )
+            for( const nlohmann::json& cmd : tab_js["commands"] )
             {
                 if( cmd == ".kicad adjustpaths" )
                     simOptions |= NETLIST_EXPORTER_SPICE::OPTION_ADJUST_INCLUDE_PATHS;
@@ -4232,7 +4226,7 @@ bool SIMULATOR_FRAME_UI::loadJsonWorkbook( const wxString& aPath )
 
                 if( tab_js.contains( "measurements" ) && tab_js["measurements"].is_array() )
                 {
-                    for( const nlohmann::json& m_js : tab_js[ "measurements" ] )
+                    for( const nlohmann::json& m_js : tab_js["measurements"] )
                     {
                         plotTab->Measurements().emplace_back( wxString( m_js.value( "expr", "" ) ),
                                                               wxString( m_js.value( "format", "" ) ) );
@@ -4247,8 +4241,7 @@ bool SIMULATOR_FRAME_UI::loadJsonWorkbook( const wxString& aPath )
                 if( tab_js.value( "smithMode", false ) )
                 {
                     plotTab->SetSmithMode( true );
-                    plotTab->SetSmithView( tab_js.value( "smithZoom", 1.0 ),
-                                           tab_js.value( "smithPanX", 0.0 ),
+                    plotTab->SetSmithView( tab_js.value( "smithZoom", 1.0 ), tab_js.value( "smithPanX", 0.0 ),
                                            tab_js.value( "smithPanY", 0.0 ) );
 
                     if( tab_js.contains( "smithStashedTraces" ) && tab_js["smithStashedTraces"].is_array() )
@@ -4261,9 +4254,8 @@ bool SIMULATOR_FRAME_UI::loadJsonWorkbook( const wxString& aPath )
                             if( vector.IsEmpty() )
                                 continue;
 
-                            plotTab->SmithStashedTraces().push_back( { vector,
-                                                                       name.IsEmpty() ? vector : name,
-                                                                       stash_js.value( "base_type", 0 ) } );
+                            plotTab->SmithStashedTraces().push_back(
+                                    { vector, name.IsEmpty() ? vector : name, stash_js.value( "base_type", 0 ) } );
                         }
                     }
 
@@ -4277,35 +4269,31 @@ bool SIMULATOR_FRAME_UI::loadJsonWorkbook( const wxString& aPath )
                             if( vector.IsEmpty() || ( id < 1 && id != -1 ) )
                                 continue;
 
-                            plotTab->SmithStashedCursors().push_back( { id,
-                                                                        vector,
-                                                                        stash_js.value( "base_type", 0 ),
-                                                                        stash_js.value( "sub_type", 0 ),
-                                                                        stash_js.value( "frequency",
-                                                                        std::nan( "" ) ) } );
+                            plotTab->SmithStashedCursors().push_back(
+                                    { id, vector, stash_js.value( "base_type", 0 ), stash_js.value( "sub_type", 0 ),
+                                      stash_js.value( "frequency", std::nan( "" ) ) } );
                         }
                     }
                 }
 
-                auto loadScale =
-                        [&]( const char* aKey, auto&& aSetter )
-                        {
-                            if( !tab_js.contains( aKey ) )
-                                return;
+                auto loadScale = [&]( const char* aKey, auto&& aSetter )
+                {
+                    if( !tab_js.contains( aKey ) )
+                        return;
 
-                            // older workbooks can hold null here (non-finite bounds saved as json null)
-                            nlohmann::json min_js = tab_js[aKey].value( "min", nlohmann::json() );
-                            nlohmann::json max_js = tab_js[aKey].value( "max", nlohmann::json() );
+                    // older workbooks can hold null here (non-finite bounds saved as json null)
+                    nlohmann::json min_js = tab_js[aKey].value( "min", nlohmann::json() );
+                    nlohmann::json max_js = tab_js[aKey].value( "max", nlohmann::json() );
 
-                            if( !min_js.is_number() || !max_js.is_number() )
-                                return;
+                    if( !min_js.is_number() || !max_js.is_number() )
+                        return;
 
-                            double min = min_js.get<double>();
-                            double max = max_js.get<double>();
+                    double min = min_js.get<double>();
+                    double max = max_js.get<double>();
 
-                            if( min < max )
-                                aSetter( min, max );
-                        };
+                    if( min < max )
+                        aSetter( min, max );
+                };
 
                 loadScale( "fixedY1scale",
                            [&]( double min, double max )
@@ -4328,7 +4316,7 @@ bool SIMULATOR_FRAME_UI::loadJsonWorkbook( const wxString& aPath )
 
                 if( tab_js.contains( "legend" ) )
                 {
-                    const nlohmann::json& legend_js = tab_js[ "legend" ];
+                    const nlohmann::json& legend_js = tab_js["legend"];
                     plotTab->SetLegendPosition( wxPoint( legend_js.value( "x", 0 ), legend_js.value( "y", 0 ) ) );
                     plotTab->ShowLegend( true );
                 }
@@ -4465,8 +4453,7 @@ bool SIMULATOR_FRAME_UI::loadJsonWorkbook( const wxString& aPath )
 
                     trace->SetName( traceName );
 
-                    int yScaleIndex = trace_js.contains( "yScaleView" ) ? (int) trace_js["yScaleView"]
-                                                                        : viewIndex;
+                    int yScaleIndex = trace_js.contains( "yScaleView" ) ? (int) trace_js["yScaleView"] : viewIndex;
 
                     if( SIM_VIEW* yScaleView = plotTab->GetView( yScaleIndex ) )
                         trace->SetYScaleView( yScaleView );
@@ -4608,8 +4595,8 @@ bool SIMULATOR_FRAME_UI::SaveWorkbook( const wxString& aPath )
         if( !( options & NETLIST_EXPORTER_SPICE::OPTION_SAVE_ALL_EVENTS ) )
             commands_js.push_back( ".kicad esavenone" );
 
-        nlohmann::json tab_js = nlohmann::json( { { "analysis", SPICE_SIMULATOR::TypeToName( simType, true ) },
-                                                  { "commands", commands_js } } );
+        nlohmann::json tab_js = nlohmann::json(
+                { { "analysis", SPICE_SIMULATOR::TypeToName( simType, true ) }, { "commands", commands_js } } );
 
         if( SIM_PLOT_TAB* plotTab = dynamic_cast<SIM_PLOT_TAB*>( simTab ) )
         {
@@ -4640,8 +4627,7 @@ bool SIMULATOR_FRAME_UI::SaveWorkbook( const wxString& aPath )
 
             for( const auto& [measurement, format] : plotTab->Measurements() )
             {
-                measurements_js.push_back( nlohmann::json( { { "expr",   measurement },
-                                                             { "format", format } } ) );
+                measurements_js.push_back( nlohmann::json( { { "expr", measurement }, { "format", format } } ) );
             }
 
             tab_js["traces"] = traces_js;
@@ -4663,8 +4649,8 @@ bool SIMULATOR_FRAME_UI::SaveWorkbook( const wxString& aPath )
 
                 for( const SMITH_STASHED_TRACE& stashed : plotTab->SmithStashedTraces() )
                 {
-                    stashedTraces_js.push_back( nlohmann::json( { { "vector",    stashed.vectorName },
-                                                                  { "name",      stashed.displayName },
+                    stashedTraces_js.push_back( nlohmann::json( { { "vector", stashed.vectorName },
+                                                                  { "name", stashed.displayName },
                                                                   { "base_type", stashed.baseType } } ) );
                 }
 
@@ -4675,10 +4661,10 @@ bool SIMULATOR_FRAME_UI::SaveWorkbook( const wxString& aPath )
 
                 for( const SMITH_STASHED_CURSOR& stashed : plotTab->SmithStashedCursors() )
                 {
-                    nlohmann::json cursor_js = nlohmann::json( { { "id",        stashed.id },
-                                                                 { "vector",    stashed.vectorName },
+                    nlohmann::json cursor_js = nlohmann::json( { { "id", stashed.id },
+                                                                 { "vector", stashed.vectorName },
                                                                  { "base_type", stashed.baseType },
-                                                                 { "sub_type",  stashed.subType } } );
+                                                                 { "sub_type", stashed.subType } } );
 
                     if( std::isfinite( stashed.frequency ) )
                         cursor_js["frequency"] = stashed.frequency;
@@ -4696,12 +4682,11 @@ bool SIMULATOR_FRAME_UI::SaveWorkbook( const wxString& aPath )
             double min, max;
 
             // json serializes a non-finite double as null, which would poison the load
-            auto saveScale =
-                    [&]( const char* aKey, double aMin, double aMax )
-                    {
-                        if( std::isfinite( aMin ) && std::isfinite( aMax ) )
-                            tab_js[aKey] = nlohmann::json( { { "min", aMin }, { "max", aMax } } );
-                    };
+            auto saveScale = [&]( const char* aKey, double aMin, double aMax )
+            {
+                if( std::isfinite( aMin ) && std::isfinite( aMax ) )
+                    tab_js[aKey] = nlohmann::json( { { "min", aMin }, { "max", aMax } } );
+            };
 
             if( plotTab->GetY1Scale( &min, &max ) )
                 saveScale( "fixedY1scale", min, max );
@@ -4714,15 +4699,15 @@ bool SIMULATOR_FRAME_UI::SaveWorkbook( const wxString& aPath )
 
             if( plotTab->IsLegendShown() )
             {
-                tab_js["legend"] = nlohmann::json( { { "x", plotTab->GetLegendPosition().x },
-                                                     { "y", plotTab->GetLegendPosition().y } } );
+                tab_js["legend"] = nlohmann::json(
+                        { { "x", plotTab->GetLegendPosition().x }, { "y", plotTab->GetLegendPosition().y } } );
             }
 
             mpWindow* plotWin = plotTab->GetPlotWin();
 
-            tab_js["margins"] = nlohmann::json( { { "left",   plotWin->GetMarginLeft() },
-                                                  { "right",  plotWin->GetMarginRight() },
-                                                  { "top",    plotWin->GetMarginTop() },
+            tab_js["margins"] = nlohmann::json( { { "left", plotWin->GetMarginLeft() },
+                                                  { "right", plotWin->GetMarginRight() },
+                                                  { "top", plotWin->GetMarginTop() },
                                                   { "bottom", plotWin->GetMarginBottom() } } );
 
             // "margins" is what older versions read; "userMargins" holds only what the user entered.
@@ -4783,16 +4768,14 @@ SIM_TRACE_TYPE SIMULATOR_FRAME_UI::getXAxisType( SIM_TYPE aType ) const
     switch( aType )
     {
     /// @todo SPT_LOG_FREQUENCY
-    case ST_AC:    return SPT_LIN_FREQUENCY;
-    case ST_SP:    return SPT_LIN_FREQUENCY;
-    case ST_FFT:   return SPT_LIN_FREQUENCY;
-    case ST_DC:    return SPT_SWEEP;
-    case ST_TRAN:  return SPT_TIME;
+    case ST_AC: return SPT_LIN_FREQUENCY;
+    case ST_SP: return SPT_LIN_FREQUENCY;
+    case ST_FFT: return SPT_LIN_FREQUENCY;
+    case ST_DC: return SPT_SWEEP;
+    case ST_TRAN: return SPT_TIME;
     case ST_NOISE: return SPT_LIN_FREQUENCY;
 
-    default:
-        wxFAIL_MSG( wxString::Format( wxS( "Unhandled simulation type: %d" ), (int) aType ) );
-        return SPT_UNKNOWN;
+    default: wxFAIL_MSG( wxString::Format( wxS( "Unhandled simulation type: %d" ), (int) aType ) ); return SPT_UNKNOWN;
     }
 }
 
@@ -4948,16 +4931,15 @@ void SIMULATOR_FRAME_UI::ToggleSmithChart()
     }
 
     // a transmission S-parameter (S_i_j, i != j) is not an impedance, drop it from the chart
-    auto isReflection =
-            []( const wxString& aName ) -> bool
-            {
-                long response, drive;
+    auto isReflection = []( const wxString& aName ) -> bool
+    {
+        long response, drive;
 
-                if( SMITH_MATH::ParseSParamPorts( aName, &response, &drive ) )
-                    return response == drive;
+        if( SMITH_MATH::ParseSParamPorts( aName, &response, &drive ) )
+            return response == drive;
 
-                return true;
-            };
+        return true;
+    };
 
     std::vector<SMITH_STASHED_TRACE>&  stashedTraces = plotTab->SmithStashedTraces();
     std::vector<SMITH_STASHED_CURSOR>& stashedCursors = plotTab->SmithStashedCursors();
@@ -4989,8 +4971,8 @@ void SIMULATOR_FRAME_UI::ToggleSmithChart()
 
             if( !seen )
             {
-                shownVectors.push_back( { stashed.vectorName, stashed.displayName, stashed.baseType,
-                                          plotTab->GetDefaultView() } );
+                shownVectors.push_back(
+                        { stashed.vectorName, stashed.displayName, stashed.baseType, plotTab->GetDefaultView() } );
             }
         }
     }
@@ -5051,39 +5033,38 @@ void SIMULATOR_FRAME_UI::ToggleSmithChart()
     }
     else
     {
-        auto findStashed =
-                [&]( int aId, const wxString& aVectorName ) -> const SMITH_STASHED_CURSOR*
+        auto findStashed = [&]( int aId, const wxString& aVectorName ) -> const SMITH_STASHED_CURSOR*
+        {
+            for( const SMITH_STASHED_CURSOR& stashed : stashedCursors )
+            {
+                if( stashed.id == aId && stashed.vectorName == aVectorName )
+                    return &stashed;
+            }
+
+            return nullptr;
+        };
+
+        auto restoreCursor = [&]( int aId, const wxString& aVectorName, int aBaseType, int aSubType,
+                                  double aFreq ) -> bool
+        {
+            int wantSubType = aSubType == SPT_AC_PHASE ? SPT_AC_PHASE : SPT_SP_AMP;
+
+            if( TRACE* trace = plotTab->GetTrace( aVectorName, aBaseType | wantSubType ) )
+            {
+                plotTab->EnableCursor( trace, aId, trace->GetName() );
+
+                // a stash entry without a usable frequency keeps the default placement
+                if( std::isfinite( aFreq ) )
                 {
-                    for( const SMITH_STASHED_CURSOR& stashed : stashedCursors )
-                    {
-                        if( stashed.id == aId && stashed.vectorName == aVectorName )
-                            return &stashed;
-                    }
+                    if( CURSOR* cursor = trace->GetCursor( aId ) )
+                        cursor->SetCoordX( aFreq );
+                }
 
-                    return nullptr;
-                };
+                return true;
+            }
 
-        auto restoreCursor =
-                [&]( int aId, const wxString& aVectorName, int aBaseType, int aSubType, double aFreq ) -> bool
-                {
-                    int wantSubType = aSubType == SPT_AC_PHASE ? SPT_AC_PHASE : SPT_SP_AMP;
-
-                    if( TRACE* trace = plotTab->GetTrace( aVectorName, aBaseType | wantSubType ) )
-                    {
-                        plotTab->EnableCursor( trace, aId, trace->GetName() );
-
-                        // a stash entry without a usable frequency keeps the default placement
-                        if( std::isfinite( aFreq ) )
-                        {
-                            if( CURSOR* cursor = trace->GetCursor( aId ) )
-                                cursor->SetCoordX( aFreq );
-                        }
-
-                        return true;
-                    }
-
-                    return false;
-                };
+            return false;
+        };
 
         std::vector<int> restoredIds;
 
@@ -5092,8 +5073,8 @@ void SIMULATOR_FRAME_UI::ToggleSmithChart()
         {
             const SMITH_STASHED_CURSOR* stashed = findStashed( saved.id, saved.vectorName );
 
-            if( restoreCursor( saved.id, saved.vectorName, saved.baseType,
-                               stashed ? stashed->subType : SPT_SP_AMP, saved.coordX ) )
+            if( restoreCursor( saved.id, saved.vectorName, saved.baseType, stashed ? stashed->subType : SPT_SP_AMP,
+                               saved.coordX ) )
             {
                 restoredIds.push_back( saved.id );
             }
@@ -5362,63 +5343,60 @@ void SIMULATOR_FRAME_UI::updatePlotCursors()
     wxString cursor2Name;
     wxString cursor2Units;
 
-    auto getUnitsY =
-            [&]( TRACE* aTrace ) -> wxString
-            {
-                // a smith cursor's y is the reflection coefficient magnitude, unitless
-                if( aTrace->GetType() & SPT_SP_SMITH )
-                    return wxString();
+    auto getUnitsY = [&]( TRACE* aTrace ) -> wxString
+    {
+        // a smith cursor's y is the reflection coefficient magnitude, unitless
+        if( aTrace->GetType() & SPT_SP_SMITH )
+            return wxString();
 
-                if( plotTab->GetSimType() == ST_AC )
-                {
-                    if( aTrace->GetType() & SPT_AC_PHASE )
-                        return plotTab->GetUnitsY2();
-                    else
-                        return plotTab->GetUnitsY1();
-                }
-                else
-                {
-                    if( aTrace->GetType() & SPT_POWER )
-                        return plotTab->GetUnitsY3();
-                    else if( aTrace->GetType() & SPT_CURRENT )
-                        return plotTab->GetUnitsY2();
-                    else
-                        return plotTab->GetUnitsY1();
-                }
-            };
+        if( plotTab->GetSimType() == ST_AC )
+        {
+            if( aTrace->GetType() & SPT_AC_PHASE )
+                return plotTab->GetUnitsY2();
+            else
+                return plotTab->GetUnitsY1();
+        }
+        else
+        {
+            if( aTrace->GetType() & SPT_POWER )
+                return plotTab->GetUnitsY3();
+            else if( aTrace->GetType() & SPT_CURRENT )
+                return plotTab->GetUnitsY2();
+            else
+                return plotTab->GetUnitsY1();
+        }
+    };
 
-    auto getNameY =
-            [&]( TRACE* aTrace ) -> wxString
-            {
-                if( aTrace->GetType() & SPT_SP_SMITH )
-                    return _( "Refl. Coeff." );
+    auto getNameY = [&]( TRACE* aTrace ) -> wxString
+    {
+        if( aTrace->GetType() & SPT_SP_SMITH )
+            return _( "Refl. Coeff." );
 
-                if( plotTab->GetSimType() == ST_AC )
-                {
-                    if( aTrace->GetType() & SPT_AC_PHASE )
-                        return plotTab->GetLabelY2();
-                    else
-                        return plotTab->GetLabelY1();
-                }
-                else
-                {
-                    if( aTrace->GetType() & SPT_POWER )
-                        return plotTab->GetLabelY3();
-                    else if( aTrace->GetType() & SPT_CURRENT )
-                        return plotTab->GetLabelY2();
-                    else
-                        return plotTab->GetLabelY1();
-                }
-            };
+        if( plotTab->GetSimType() == ST_AC )
+        {
+            if( aTrace->GetType() & SPT_AC_PHASE )
+                return plotTab->GetLabelY2();
+            else
+                return plotTab->GetLabelY1();
+        }
+        else
+        {
+            if( aTrace->GetType() & SPT_POWER )
+                return plotTab->GetLabelY3();
+            else if( aTrace->GetType() & SPT_CURRENT )
+                return plotTab->GetLabelY2();
+            else
+                return plotTab->GetLabelY1();
+        }
+    };
 
-    auto formatValue =
-            [this]( double aValue, int aCursorId, int aCol ) -> wxString
-            {
-                if( ( !m_simulatorFrame->SimFinished() && aCol == 1 ) || std::isnan( aValue ) )
-                    return wxS( "--" );
-                else
-                    return SPICE_VALUE( aValue ).ToString( m_cursorFormatsDyn[aCursorId][aCol] );
-            };
+    auto formatValue = [this]( double aValue, int aCursorId, int aCol ) -> wxString
+    {
+        if( ( !m_simulatorFrame->SimFinished() && aCol == 1 ) || std::isnan( aValue ) )
+            return wxS( "--" );
+        else
+            return SPICE_VALUE( aValue ).ToString( m_cursorFormatsDyn[aCursorId][aCol] );
+    };
 
     for( const auto& [name, trace] : plotTab->GetTraces() )
     {
@@ -5885,13 +5863,11 @@ void SIMULATOR_FRAME_UI::OnSimRefresh( bool aFinal )
             {
             case SPT_VOLTAGE: value.Append( wxS( "V" ) ); break;
             case SPT_CURRENT: value.Append( wxS( "A" ) ); break;
-            case SPT_POWER:   value.Append( wxS( "W" ) ); break;
-            default:          value.Append( wxS( "?" ) ); break;
+            case SPT_POWER: value.Append( wxS( "W" ) ); break;
+            default: value.Append( wxS( "?" ) ); break;
             }
 
-            msg.Printf( wxT( "%s%s\n" ),
-                        ( signal + wxT( ":" ) ).Pad( padding, wxUniChar( ' ' ) ),
-                        value );
+            msg.Printf( wxT( "%s%s\n" ), ( signal + wxT( ":" ) ).Pad( padding, wxUniChar( ' ' ) ), value );
 
             appendConsoleText( msg );
 
@@ -6073,32 +6049,31 @@ SIMULATOR_FRAME_UI::calculateMultiRunSteps( const std::vector<TUNER_SLIDER*>& aT
 
     std::vector<double> currentValues( aTuners.size(), 0.0 );
 
-    auto generate =
-            [&]( auto&& self, size_t depth ) -> void
-            {
-                if( steps.size() >= static_cast<size_t>( limit ) )
-                    return;
+    auto generate = [&]( auto&& self, size_t depth ) -> void
+    {
+        if( steps.size() >= static_cast<size_t>( limit ) )
+            return;
 
-                if( depth == aTuners.size() )
-                {
-                    MULTI_RUN_STEP step;
+        if( depth == aTuners.size() )
+        {
+            MULTI_RUN_STEP step;
 
-                    for( size_t ii = 0; ii < aTuners.size(); ++ii )
-                        step.overrides.emplace( aTuners[ii], currentValues[ii] );
+            for( size_t ii = 0; ii < aTuners.size(); ++ii )
+                step.overrides.emplace( aTuners[ii], currentValues[ii] );
 
-                    steps.push_back( std::move( step ) );
-                    return;
-                }
+            steps.push_back( std::move( step ) );
+            return;
+        }
 
-                for( double value : tunerValues[depth] )
-                {
-                    currentValues[depth] = value;
-                    self( self, depth + 1 );
+        for( double value : tunerValues[depth] )
+        {
+            currentValues[depth] = value;
+            self( self, depth + 1 );
 
-                    if( steps.size() >= static_cast<size_t>( limit ) )
-                        return;
-                }
-            };
+            if( steps.size() >= static_cast<size_t>( limit ) )
+                return;
+        }
+    };
 
     generate( generate, 0 );
 

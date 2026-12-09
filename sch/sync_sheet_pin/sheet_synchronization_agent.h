@@ -55,36 +55,31 @@ public:
 
     using DO_MODIFY_ITEM = std::function<void( EDA_ITEM*, SCH_SHEET_PATH, MODIFICATION const& )>;
 
-    using DO_PLACE_ITEM =
-            std::function<void( SCH_SHEET*, SCH_SHEET_PATH, SHEET_SYNCHRONIZATION_PLACEMENT,
-                                std::set<EDA_ITEM*> const& )>;
+    using DO_PLACE_ITEM = std::function<void( SCH_SHEET*, SCH_SHEET_PATH, SHEET_SYNCHRONIZATION_PLACEMENT,
+                                              std::set<EDA_ITEM*> const& )>;
 
 
-    SHEET_SYNCHRONIZATION_AGENT( DO_MODIFY_ITEM aDoModify, DO_DELETE_ITEM aDoDelete,
-                                 DO_PLACE_ITEM aPlaceItem, TOOL_MANAGER* aToolManager,
-                                 SCH_EDIT_FRAME* a_frame );
+    SHEET_SYNCHRONIZATION_AGENT( DO_MODIFY_ITEM aDoModify, DO_DELETE_ITEM aDoDelete, DO_PLACE_ITEM aPlaceItem,
+                                 TOOL_MANAGER* aToolManager, SCH_EDIT_FRAME* a_frame );
     ~SHEET_SYNCHRONIZATION_AGENT();
 
     void ModifyItem( SHEET_SYNCHRONIZATION_ITEM& aItem, std::function<void()> const& aDoModify,
                      const SCH_SHEET_PATH& aPath );
 
-    void ModifyItem( SCH_ITEM* aItem, std::function<void()> const& aDoModify,
-                     const SCH_SHEET_PATH& aPath, SHEET_SYNCHRONIZATION_ITEM_KIND aKind );
+    void ModifyItem( SCH_ITEM* aItem, std::function<void()> const& aDoModify, const SCH_SHEET_PATH& aPath,
+                     SHEET_SYNCHRONIZATION_ITEM_KIND aKind );
 
-    void RemoveItem( SHEET_SYNCHRONIZATION_ITEM& aItem, SCH_SHEET* aSheet,
-                     SCH_SHEET_PATH const& aPath );
+    void RemoveItem( SHEET_SYNCHRONIZATION_ITEM& aItem, SCH_SHEET* aSheet, SCH_SHEET_PATH const& aPath );
 
-    void PlaceSheetPin( SCH_SHEET* aSheet, SCH_SHEET_PATH const& aPath,
-                        std::set<EDA_ITEM*> const& aLabels );
+    void PlaceSheetPin( SCH_SHEET* aSheet, SCH_SHEET_PATH const& aPath, std::set<EDA_ITEM*> const& aLabels );
 
-    void PlaceHieraLable( SCH_SHEET* aSheet, SCH_SHEET_PATH const& aPath,
-                          std::set<EDA_ITEM*> const& aPins );
+    void PlaceHieraLable( SCH_SHEET* aSheet, SCH_SHEET_PATH const& aPath, std::set<EDA_ITEM*> const& aPins );
 
 
 private:
-    DO_MODIFY_ITEM  m_doModify;
-    DO_DELETE_ITEM  m_doDelete;
-    DO_PLACE_ITEM   m_doPlaceItem;
+    DO_MODIFY_ITEM m_doModify;
+    DO_DELETE_ITEM m_doDelete;
+    DO_PLACE_ITEM  m_doPlaceItem;
 };
 
 #endif

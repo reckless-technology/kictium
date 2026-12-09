@@ -43,8 +43,7 @@
 
 struct DRC_SOLDER_MASK_BRIDGE_ALL_TRACKS_FIXTURE
 {
-    DRC_SOLDER_MASK_BRIDGE_ALL_TRACKS_FIXTURE()
-    { }
+    DRC_SOLDER_MASK_BRIDGE_ALL_TRACKS_FIXTURE() {}
 
     SETTINGS_MANAGER       m_settingsManager;
     std::unique_ptr<BOARD> m_board;
@@ -69,14 +68,15 @@ BOOST_FIXTURE_TEST_CASE( DRCSolderMaskBridgeAllTracksTest, DRC_SOLDER_MASK_BRIDG
     BOARD_DESIGN_SETTINGS& bds = m_board->GetDesignSettings();
 
     // Disable DRC tests not relevant to this test
-    bds.m_DRCSeverities[ DRCE_LIB_FOOTPRINT_ISSUES ] = SEVERITY::RPT_SEVERITY_IGNORE;
-    bds.m_DRCSeverities[ DRCE_LIB_FOOTPRINT_MISMATCH ] = SEVERITY::RPT_SEVERITY_IGNORE;
-    bds.m_DRCSeverities[ DRCE_COPPER_SLIVER ] = SEVERITY::RPT_SEVERITY_IGNORE;
-    bds.m_DRCSeverities[ DRCE_STARVED_THERMAL ] = SEVERITY::RPT_SEVERITY_IGNORE;
-    bds.m_DRCSeverities[ DRCE_SILK_CLEARANCE ] = SEVERITY::RPT_SEVERITY_IGNORE;
+    bds.m_DRCSeverities[DRCE_LIB_FOOTPRINT_ISSUES] = SEVERITY::RPT_SEVERITY_IGNORE;
+    bds.m_DRCSeverities[DRCE_LIB_FOOTPRINT_MISMATCH] = SEVERITY::RPT_SEVERITY_IGNORE;
+    bds.m_DRCSeverities[DRCE_COPPER_SLIVER] = SEVERITY::RPT_SEVERITY_IGNORE;
+    bds.m_DRCSeverities[DRCE_STARVED_THERMAL] = SEVERITY::RPT_SEVERITY_IGNORE;
+    bds.m_DRCSeverities[DRCE_SILK_CLEARANCE] = SEVERITY::RPT_SEVERITY_IGNORE;
 
     bds.m_DRCEngine->SetViolationHandler(
-            [&]( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos [[maybe_unused]], int aLayer [[maybe_unused]],
+            [&]( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos [[maybe_unused]],
+                 int                                       aLayer [[maybe_unused]],
                  const std::function<void( PCB_MARKER* )>& aPathGenerator [[maybe_unused]] )
             {
                 if( aItem->GetErrorCode() == DRCE_SOLDERMASK_BRIDGE )
@@ -95,8 +95,7 @@ BOOST_FIXTURE_TEST_CASE( DRCSolderMaskBridgeAllTracksTest, DRC_SOLDER_MASK_BRIDG
             netB_tracks++;
     }
 
-    BOOST_TEST_MESSAGE( wxString::Format( "Net A has %d tracks, Net B has %d tracks",
-                                          netA_tracks, netB_tracks ) );
+    BOOST_TEST_MESSAGE( wxString::Format( "Net A has %d tracks, Net B has %d tracks", netA_tracks, netB_tracks ) );
 
     // Run DRC with "report all track errors" = true
     bds.m_DRCEngine->RunTests( EDA_UNITS::MM, true /* aReportAllTrackErrors */, false );
@@ -123,8 +122,7 @@ BOOST_FIXTURE_TEST_CASE( DRCSolderMaskBridgeAllTracksTest, DRC_SOLDER_MASK_BRIDG
     // - All track items from net A are reported (when option is set) against each net B collision
     BOOST_CHECK_GT( violations.size(), 5 );
 
-    BOOST_TEST_MESSAGE( wxString::Format( "Found %zu soldermask bridge violations",
-                                          violations.size() ) );
+    BOOST_TEST_MESSAGE( wxString::Format( "Found %zu soldermask bridge violations", violations.size() ) );
 
     // Verify that we're reporting different items from net A (not just the first cached one)
     std::set<KIID> netAItemIds;
@@ -138,8 +136,7 @@ BOOST_FIXTURE_TEST_CASE( DRCSolderMaskBridgeAllTracksTest, DRC_SOLDER_MASK_BRIDG
     // With 4 tracks + 1 pad on net A, we should see multiple different items reported
     BOOST_CHECK_GE( netAItemIds.size(), 4 );
 
-    BOOST_TEST_MESSAGE( wxString::Format( "Found %zu different net A items in violations",
-                                          netAItemIds.size() ) );
+    BOOST_TEST_MESSAGE( wxString::Format( "Found %zu different net A items in violations", netAItemIds.size() ) );
 }
 
 
@@ -154,14 +151,15 @@ BOOST_FIXTURE_TEST_CASE( DRCSolderMaskBridgeSingleErrorTest, DRC_SOLDER_MASK_BRI
     std::vector<DRC_ITEM>  violations;
     BOARD_DESIGN_SETTINGS& bds = m_board->GetDesignSettings();
 
-    bds.m_DRCSeverities[ DRCE_LIB_FOOTPRINT_ISSUES ] = SEVERITY::RPT_SEVERITY_IGNORE;
-    bds.m_DRCSeverities[ DRCE_LIB_FOOTPRINT_MISMATCH ] = SEVERITY::RPT_SEVERITY_IGNORE;
-    bds.m_DRCSeverities[ DRCE_COPPER_SLIVER ] = SEVERITY::RPT_SEVERITY_IGNORE;
-    bds.m_DRCSeverities[ DRCE_STARVED_THERMAL ] = SEVERITY::RPT_SEVERITY_IGNORE;
-    bds.m_DRCSeverities[ DRCE_SILK_CLEARANCE ] = SEVERITY::RPT_SEVERITY_IGNORE;
+    bds.m_DRCSeverities[DRCE_LIB_FOOTPRINT_ISSUES] = SEVERITY::RPT_SEVERITY_IGNORE;
+    bds.m_DRCSeverities[DRCE_LIB_FOOTPRINT_MISMATCH] = SEVERITY::RPT_SEVERITY_IGNORE;
+    bds.m_DRCSeverities[DRCE_COPPER_SLIVER] = SEVERITY::RPT_SEVERITY_IGNORE;
+    bds.m_DRCSeverities[DRCE_STARVED_THERMAL] = SEVERITY::RPT_SEVERITY_IGNORE;
+    bds.m_DRCSeverities[DRCE_SILK_CLEARANCE] = SEVERITY::RPT_SEVERITY_IGNORE;
 
     bds.m_DRCEngine->SetViolationHandler(
-            [&]( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos [[maybe_unused]], int aLayer [[maybe_unused]],
+            [&]( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos [[maybe_unused]],
+                 int                                       aLayer [[maybe_unused]],
                  const std::function<void( PCB_MARKER* )>& aPathGenerator [[maybe_unused]] )
             {
                 if( aItem->GetErrorCode() == DRCE_SOLDERMASK_BRIDGE )
@@ -173,8 +171,8 @@ BOOST_FIXTURE_TEST_CASE( DRCSolderMaskBridgeSingleErrorTest, DRC_SOLDER_MASK_BRI
 
     size_t singleErrorViolations = violations.size();
 
-    BOOST_TEST_MESSAGE( wxString::Format( "Single error mode: Found %zu soldermask bridge violations",
-                                          singleErrorViolations ) );
+    BOOST_TEST_MESSAGE(
+            wxString::Format( "Single error mode: Found %zu soldermask bridge violations", singleErrorViolations ) );
 
     // Run again with "report all track errors" = true for comparison
     violations.clear();
@@ -182,8 +180,8 @@ BOOST_FIXTURE_TEST_CASE( DRCSolderMaskBridgeSingleErrorTest, DRC_SOLDER_MASK_BRI
 
     size_t allErrorsViolations = violations.size();
 
-    BOOST_TEST_MESSAGE( wxString::Format( "All errors mode: Found %zu soldermask bridge violations",
-                                          allErrorsViolations ) );
+    BOOST_TEST_MESSAGE(
+            wxString::Format( "All errors mode: Found %zu soldermask bridge violations", allErrorsViolations ) );
 
     // When reporting all errors, we should have at least as many (likely more) violations
     BOOST_CHECK_GE( allErrorsViolations, singleErrorViolations );

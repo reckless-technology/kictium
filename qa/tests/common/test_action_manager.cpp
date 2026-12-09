@@ -173,15 +173,18 @@ BOOST_AUTO_TEST_CASE( HotkeyCondition_DivergesFromEnableWhenSet )
     // The #13366 fix greys out the menu (enableCondition) on an empty selection while
     // immediate-mode rotate/mirror still fire (hotkeyCondition). The two conditions must
     // be evaluated independently for the same selection.
-    auto alwaysTrue = []( const SELECTION& ) { return true; };
+    auto alwaysTrue = []( const SELECTION& )
+    {
+        return true;
+    };
 
     ACTION_CONDITIONS cond;
     cond.Enable( SELECTION_CONDITIONS::NotEmpty ).HotkeyEnable( alwaysTrue );
 
     SELECTION empty;
 
-    BOOST_CHECK( !cond.enableCondition( empty ) );  // menu item greyed out
-    BOOST_CHECK( cond.GetHotkeyCondition()( empty ) );  // hotkey still fires
+    BOOST_CHECK( !cond.enableCondition( empty ) );     // menu item greyed out
+    BOOST_CHECK( cond.GetHotkeyCondition()( empty ) ); // hotkey still fires
 }
 
 BOOST_AUTO_TEST_SUITE_END()

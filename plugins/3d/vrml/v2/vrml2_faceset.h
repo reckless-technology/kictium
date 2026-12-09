@@ -40,9 +40,9 @@ public:
     WRL2FACESET( WRL2NODE* aParent );
     virtual ~WRL2FACESET();
 
-    bool Read( WRLPROC& proc, WRL2BASE* aTopNode ) override;
-    bool AddRefNode( WRL2NODE* aNode ) override;
-    bool AddChildNode( WRL2NODE* aNode ) override;
+    bool    Read( WRLPROC& proc, WRL2BASE* aTopNode ) override;
+    bool    AddRefNode( WRL2NODE* aNode ) override;
+    bool    AddChildNode( WRL2NODE* aNode ) override;
     SGNODE* TranslateToSG( SGNODE* aParent ) override;
 
     /**
@@ -74,12 +74,12 @@ private:
     bool normalPerVertex;
     bool solid;
 
-    std::vector< int > colorIndex;
-    std::vector< int > coordIndex;
-    std::vector< int > normalIndex;
+    std::vector<int> colorIndex;
+    std::vector<int> coordIndex;
+    std::vector<int> normalIndex;
 
     float creaseAngle;
     float creaseLimit;
 };
 
-#endif  // VRML2_FACESET_H
+#endif // VRML2_FACESET_H

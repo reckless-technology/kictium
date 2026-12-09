@@ -74,8 +74,8 @@ const BA_COEFFICIENTS& coefficients( bool aUseInternalLayer, double aThicknessMi
 } // namespace
 
 
-double TRACK_WIDTH_CALCULATIONS::CurrentFromWidth( double aWidthMils, double aThicknessMils,
-                                                   double aDeltaT_C, bool aUseInternalLayer )
+double TRACK_WIDTH_CALCULATIONS::CurrentFromWidth( double aWidthMils, double aThicknessMils, double aDeltaT_C,
+                                                   bool aUseInternalLayer )
 {
     const BA_COEFFICIENTS& k = coefficients( aUseInternalLayer, aThicknessMils );
 
@@ -86,8 +86,8 @@ double TRACK_WIDTH_CALCULATIONS::CurrentFromWidth( double aWidthMils, double aTh
 }
 
 
-double TRACK_WIDTH_CALCULATIONS::WidthFromCurrent( double aCurrentA, double aThicknessMils,
-                                                   double aDeltaT_C, bool aUseInternalLayer )
+double TRACK_WIDTH_CALCULATIONS::WidthFromCurrent( double aCurrentA, double aThicknessMils, double aDeltaT_C,
+                                                   bool aUseInternalLayer )
 {
     const BA_COEFFICIENTS& k = coefficients( aUseInternalLayer, aThicknessMils );
 

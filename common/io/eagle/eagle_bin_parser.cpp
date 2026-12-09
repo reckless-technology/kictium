@@ -107,13 +107,13 @@ namespace
 {
 enum ATTR_TYPE
 {
-    T_BMB, // bit-mask-bool: apply mask in len to byte at offs, result is a boolean
-    T_UBF, // unsigned bitfield, len is a BITFIELD() descriptor
-    T_INT, // signed little-endian integer
+    T_BMB,  // bit-mask-bool: apply mask in len to byte at offs, result is a boolean
+    T_UBF,  // unsigned bitfield, len is a BITFIELD() descriptor
+    T_INT,  // signed little-endian integer
     T_UINT, // unsigned little-endian integer
-    T_DBL, // 8-byte IEEE double
-    T_STR, // fixed-length NUL-padded string
-    T_RAW  // len bytes kept as a hex string
+    T_DBL,  // 8-byte IEEE double
+    T_STR,  // fixed-length NUL-padded string
+    T_RAW   // len bytes kept as a hex string
 };
 
 enum SS_TYPE
@@ -162,18 +162,9 @@ struct SCRIPT_ROW
     ATTR        attrs[32];
 };
 
-#define TERM_F                                                                                                         \
-    {                                                                                                                  \
-        0, 0, 0                                                                                                        \
-    }
-#define TERM_S                                                                                                         \
-    {                                                                                                                  \
-        0, 0, SS_DIRECT, nullptr                                                                                       \
-    }
-#define TERM_A                                                                                                         \
-    {                                                                                                                  \
-        nullptr, T_INT, 0, 0                                                                                           \
-    }
+#define TERM_F { 0, 0, 0 }
+#define TERM_S { 0, 0, SS_DIRECT, nullptr }
+#define TERM_A { nullptr, T_INT, 0, 0 }
 
 // The format spec. Each row decodes one record kind; every offset is exact.
 const SCRIPT_ROW g_script[] = {
@@ -1091,9 +1082,7 @@ int EAGLE_BIN_PARSER::readBlock( long& aNumBlocks, EGB_NODE* aParent )
     if( sc == nullptr )
     {
         THROW_IO_ERRORF( _( "Unknown Eagle binary block id 0x%02x%02x at offset %zu." ),
-                         (unsigned) ( *m_buf )[blockStart],
-                         (unsigned) ( *m_buf )[blockStart + 1],
-                         blockStart );
+                         (unsigned) ( *m_buf )[blockStart], (unsigned) ( *m_buf )[blockStart + 1], blockStart );
     }
 
     EGB_NODE* node = aParent->AddChild( static_cast<int>( sc->cmd ),
@@ -1216,8 +1205,7 @@ bool EAGLE_BIN_PARSER::readNotes()
         while( cur < end && ( *m_buf )[cur] != '\0' )
             cur++;
 
-        wxString str = wxString::FromUTF8( reinterpret_cast<const char*>( m_buf->data() + s ),
-                                           cur - s );
+        wxString str = wxString::FromUTF8( reinterpret_cast<const char*>( m_buf->data() + s ), cur - s );
         m_freeText.push_back( str );
         cur++; // skip the NUL
     }
@@ -1403,8 +1391,7 @@ void EAGLE_BIN_PARSER::arcDecode( EGB_NODE* aElem, int aArcType, int aLineType )
         // endpoints, then reconcile its sign with the negflags bit the same way. The
         // low byte of each decoded field is the stored byte; masking recovers it
         // whether the field was read as signed or not.
-        long c = ( aElem->PropLong( wxS( "arc_c1" ) ) & 0xFF )
-                 | ( ( aElem->PropLong( wxS( "arc_c2" ) ) & 0xFF ) << 8 )
+        long c = ( aElem->PropLong( wxS( "arc_c1" ) ) & 0xFF ) | ( ( aElem->PropLong( wxS( "arc_c2" ) ) & 0xFF ) << 8 )
                  | ( ( aElem->PropLong( wxS( "arc_c3" ) ) & 0xFF ) << 16 );
 
         if( c & 0x800000 )
@@ -1781,9 +1768,11 @@ void EAGLE_BIN_PARSER::postprocPadShapes( EGB_NODE* aRoot )
     // dropped so the reader's own round default applies rather than a wrong shape.
     if( aRoot->id == EGKW_SECT_PAD && aRoot->HasProp( wxS( "shape" ) ) )
     {
-        static const std::map<long, wxString> names = {
-            { 0, wxS( "square" ) }, { 1, wxS( "round" ) }, { 2, wxS( "octagon" ) },
-            { 3, wxS( "long" ) }, { 4, wxS( "offset" ) } };
+        static const std::map<long, wxString> names = { { 0, wxS( "square" ) },
+                                                        { 1, wxS( "round" ) },
+                                                        { 2, wxS( "octagon" ) },
+                                                        { 3, wxS( "long" ) },
+                                                        { 4, wxS( "offset" ) } };
 
         auto it = names.find( aRoot->PropLong( wxS( "shape" ) ) );
 
@@ -2602,8 +2591,7 @@ void EAGLE_BIN_PARSER::postProcessSchematic( EGB_NODE* aRoot )
 }
 
 
-std::vector<EAGLE_BIN_PARSER::EGB_NODE*>
-EAGLE_BIN_PARSER::childrenById( EGB_NODE* aParent, int aChildId )
+std::vector<EAGLE_BIN_PARSER::EGB_NODE*> EAGLE_BIN_PARSER::childrenById( EGB_NODE* aParent, int aChildId )
 {
     std::vector<EGB_NODE*> out;
 
@@ -2656,9 +2644,8 @@ void EAGLE_BIN_PARSER::postprocSchAttrs( EGB_NODE* aRoot )
                 // needs it as the required name attribute.
                 if( aNode->id == EGKW_SECT_ATTRIBUTE && !aNode->HasProp( wxS( "name" ) ) )
                 {
-                    aNode->props[wxS( "name" )] = aNode->HasProp( wxS( "textfield" ) )
-                                                          ? aNode->Prop( wxS( "textfield" ) )
-                                                          : aNode->content;
+                    aNode->props[wxS( "name" )] =
+                            aNode->HasProp( wxS( "textfield" ) ) ? aNode->Prop( wxS( "textfield" ) ) : aNode->content;
                 }
 
                 switch( aNode->id )
@@ -2699,13 +2686,13 @@ void EAGLE_BIN_PARSER::renameSchSections( EGB_NODE* aSchematic )
             {
                 switch( aNode->id )
                 {
-                case EGKW_SECT_DEVICES:        aNode->name = wxS( "devicesets" ); break;
-                case EGKW_SECT_DEVICE:         aNode->name = wxS( "deviceset" );  break;
-                case EGKW_SECT_SCHEMASHEET:    aNode->name = wxS( "sheet" );      break;
-                case EGKW_SECT_SCHEMANET:      aNode->name = wxS( "net" );        break;
-                case EGKW_SECT_PACKAGEVARIANT: aNode->name = wxS( "device" );     break;
+                case EGKW_SECT_DEVICES: aNode->name = wxS( "devicesets" ); break;
+                case EGKW_SECT_DEVICE: aNode->name = wxS( "deviceset" ); break;
+                case EGKW_SECT_SCHEMASHEET: aNode->name = wxS( "sheet" ); break;
+                case EGKW_SECT_SCHEMANET: aNode->name = wxS( "net" ); break;
+                case EGKW_SECT_PACKAGEVARIANT: aNode->name = wxS( "device" ); break;
                 // segment reader wants <label> not <netbuslabel> or it gets dropped
-                case EGKW_SECT_NETBUSLABEL:    aNode->name = wxS( "label" );      break;
+                case EGKW_SECT_NETBUSLABEL: aNode->name = wxS( "label" ); break;
                 default:
                     if( aNode->name == wxS( "variants" ) )
                         aNode->name = wxS( "devices" );
@@ -2716,8 +2703,7 @@ void EAGLE_BIN_PARSER::renameSchSections( EGB_NODE* aSchematic )
 }
 
 
-std::vector<EAGLE_BIN_PARSER::EGB_NODE*>
-EAGLE_BIN_PARSER::resolveSchLibraries( EGB_NODE* aSchematic )
+std::vector<EAGLE_BIN_PARSER::EGB_NODE*> EAGLE_BIN_PARSER::resolveSchLibraries( EGB_NODE* aSchematic )
 {
     auto wrapChildren = []( EGB_NODE* aParent, const wxString& aContainer,
                             const std::function<bool( const EGB_NODE* )>& aPred ) -> EGB_NODE*
@@ -2751,7 +2737,10 @@ EAGLE_BIN_PARSER::resolveSchLibraries( EGB_NODE* aSchematic )
     // a sheet rather than containing it, so they are re-segmented afterwards in
     // stream order.
     wrapChildren( aSchematic, wxS( "libraries" ),
-                  []( const EGB_NODE* n ) { return n->id == EGKW_SECT_LIBRARY; } );
+                  []( const EGB_NODE* n )
+                  {
+                      return n->id == EGKW_SECT_LIBRARY;
+                  } );
 
     EGB_NODE* libraries = aSchematic->FindChildByName( wxS( "libraries" ) );
 
@@ -2812,11 +2801,12 @@ EAGLE_BIN_PARSER::resolveSchLibraries( EGB_NODE* aSchematic )
 
         // Footprint packages are irrelevant to schematic import and only drag in
         // board-only required attributes (dx/dy on smd/pad). Drop them.
-        lib->children.erase(
-                std::remove_if( lib->children.begin(), lib->children.end(),
-                                []( const std::unique_ptr<EGB_NODE>& n )
-                                { return n->id == EGKW_SECT_PACKAGES; } ),
-                lib->children.end() );
+        lib->children.erase( std::remove_if( lib->children.begin(), lib->children.end(),
+                                             []( const std::unique_ptr<EGB_NODE>& n )
+                                             {
+                                                 return n->id == EGKW_SECT_PACKAGES;
+                                             } ),
+                             lib->children.end() );
     }
 
     return libList;
@@ -2874,7 +2864,9 @@ void EAGLE_BIN_PARSER::resolveSchConnects( EGB_NODE* aDeviceSet, const std::vect
 
         variant->children.erase( std::remove_if( variant->children.begin(), variant->children.end(),
                                                  []( const std::unique_ptr<EGB_NODE>& n )
-                                                 { return n->id == EGKW_SECT_VARIANTCONNECTIONS; } ),
+                                                 {
+                                                     return n->id == EGKW_SECT_VARIANTCONNECTIONS;
+                                                 } ),
                                  variant->children.end() );
 
         if( package == nullptr || bytes.empty() || maxPins == 0 )
@@ -2945,11 +2937,9 @@ void EAGLE_BIN_PARSER::resolveSchConnects( EGB_NODE* aDeviceSet, const std::vect
 }
 
 
-void EAGLE_BIN_PARSER::resegmentSchSheets( EGB_NODE*                     aSchematic,
-                                           const std::vector<EGB_NODE*>& aLibList )
+void EAGLE_BIN_PARSER::resegmentSchSheets( EGB_NODE* aSchematic, const std::vector<EGB_NODE*>& aLibList )
 {
-    auto adopt = []( EGB_NODE* aParent, EGB_NODE*& aSlot, const wxString& aName,
-                     std::unique_ptr<EGB_NODE> aNode )
+    auto adopt = []( EGB_NODE* aParent, EGB_NODE*& aSlot, const wxString& aName, std::unique_ptr<EGB_NODE> aNode )
     {
         if( aSlot == nullptr )
             aSlot = aParent->AddChild( 0, aName );
@@ -3010,19 +3000,14 @@ void EAGLE_BIN_PARSER::resegmentSchSheets( EGB_NODE*                     aSchema
             long      devno = part->PropLong( wxS( "device" ) );
             long      varno = part->PropLong( wxS( "variant" ) );
 
-            EGB_NODE* lib = ( libno >= 1 && libno <= (long) aLibList.size() ) ? aLibList[libno - 1]
-                                                                              : nullptr;
+            EGB_NODE* lib = ( libno >= 1 && libno <= (long) aLibList.size() ) ? aLibList[libno - 1] : nullptr;
             std::vector<EGB_NODE*> devicesets =
-                    childrenById( lib ? lib->FindChildById( EGKW_SECT_DEVICES ) : nullptr,
-                                  EGKW_SECT_DEVICE );
-            EGB_NODE* ds = ( devno >= 1 && devno <= (long) devicesets.size() ) ? devicesets[devno - 1]
-                                                                              : nullptr;
+                    childrenById( lib ? lib->FindChildById( EGKW_SECT_DEVICES ) : nullptr, EGKW_SECT_DEVICE );
+            EGB_NODE* ds = ( devno >= 1 && devno <= (long) devicesets.size() ) ? devicesets[devno - 1] : nullptr;
             std::vector<EGB_NODE*> variants =
-                    childrenById( ds ? ds->FindChildByName( wxS( "devices" ) ) : nullptr,
-                                  EGKW_SECT_PACKAGEVARIANT );
+                    childrenById( ds ? ds->FindChildByName( wxS( "devices" ) ) : nullptr, EGKW_SECT_PACKAGEVARIANT );
             std::vector<EGB_NODE*> gates =
-                    childrenById( ds ? ds->FindChildByName( wxS( "gates" ) ) : nullptr,
-                                  EGKW_SECT_GATE );
+                    childrenById( ds ? ds->FindChildByName( wxS( "gates" ) ) : nullptr, EGKW_SECT_GATE );
 
             wxString partName = part->Prop( wxS( "name" ) );
 

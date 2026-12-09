@@ -36,18 +36,22 @@
 class REGULATOR_DATA
 {
 public:
-    REGULATOR_DATA( const wxString& aName, double aVrefMin, double aVrefTyp, double aVrefMax,
-                    int aType, double aIadjTyp = 0, double aIadjMax = 0 ) :
+    REGULATOR_DATA( const wxString& aName, double aVrefMin, double aVrefTyp, double aVrefMax, int aType,
+                    double aIadjTyp = 0, double aIadjMax = 0 ) :
             m_Name( aName ),
-            m_Type( aType ), m_VrefMin( aVrefMin ), m_VrefTyp( aVrefTyp ), m_VrefMax( aVrefMax ),
-            m_IadjTyp( aIadjTyp ), m_IadjMax( aIadjMax )
+            m_Type( aType ),
+            m_VrefMin( aVrefMin ),
+            m_VrefTyp( aVrefTyp ),
+            m_VrefMax( aVrefMax ),
+            m_IadjTyp( aIadjTyp ),
+            m_IadjMax( aIadjMax )
     {
     }
 
 public:
-    wxString m_Name;        // Regulator name
-    int m_Type;             // type: with separate sense pin (normal) (=0)
-                            // or adjustable 3 pins reg (=1)
+    wxString m_Name;  // Regulator name
+    int      m_Type;  // type: with separate sense pin (normal) (=0)
+                      // or adjustable 3 pins reg (=1)
     double m_VrefMin; // min Vreference in volt
     double m_VrefTyp; // typ Vreference in volt
     double m_VrefMax; // max Vreference in volt
@@ -66,10 +70,7 @@ public:
             delete regulator;
     }
 
-    unsigned int GetCount()
-    {
-        return m_List.size();
-    }
+    unsigned int GetCount() { return m_List.size(); }
 
     void Add( REGULATOR_DATA* aItem )
     {
@@ -142,7 +143,7 @@ public:
 
     void Clear() { m_List.clear(); }
 
-    std::vector <REGULATOR_DATA*> m_List;
+    std::vector<REGULATOR_DATA*> m_List;
 };
 
-#endif  // CLASS_REGULATOR_DATA_H
+#endif // CLASS_REGULATOR_DATA_H

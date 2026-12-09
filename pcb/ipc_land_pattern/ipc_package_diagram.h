@@ -51,10 +51,10 @@ private:
         LAND_PATTERN
     };
 
-    SHOWING                  m_showing = SHOWING::FAMILY;
-    IPC7351::PACKAGE_FAMILY  m_family = IPC7351::PACKAGE_FAMILY::CHIP;
-    bool                     m_labels = false;
-    IPC7351::LAND_PATTERN    m_pattern;
+    SHOWING                 m_showing = SHOWING::FAMILY;
+    IPC7351::PACKAGE_FAMILY m_family = IPC7351::PACKAGE_FAMILY::CHIP;
+    bool                    m_labels = false;
+    IPC7351::LAND_PATTERN   m_pattern;
 };
 
 #endif

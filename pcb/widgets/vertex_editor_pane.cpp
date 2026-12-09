@@ -122,7 +122,7 @@ void PCB_VERTEX_EDITOR_PANE::OnSelectionChanged( BOARD_ITEM* aNewItem )
     // Check if the new item is a polygon or zone
     if( aNewItem )
     {
-        ZONE* zone = dynamic_cast<ZONE*>( aNewItem );
+        ZONE*      zone = dynamic_cast<ZONE*>( aNewItem );
         PCB_SHAPE* shape = dynamic_cast<PCB_SHAPE*>( aNewItem );
 
         bool isPolygon = ( zone != nullptr ) || ( shape && shape->GetShape() == SHAPE_T::POLY );
@@ -180,7 +180,7 @@ void PCB_VERTEX_EDITOR_PANE::updateRow( int aRow )
         return;
 
     const SHAPE_POLY_SET::VERTEX_INDEX& idx = m_rows[aRow];
-    VECTOR2I vertex = poly->CVertex( idx );
+    VECTOR2I                            vertex = poly->CVertex( idx );
 
     m_updatingGrid = true;
     m_grid->SetCellValue( aRow, 0, formatCoord( vertex.x, ORIGIN_TRANSFORMS::ABS_X_COORD ) );
@@ -216,8 +216,7 @@ void PCB_VERTEX_EDITOR_PANE::onPolygonModified()
     }
 }
 
-bool PCB_VERTEX_EDITOR_PANE::parseCellValue( const wxString& aText,
-                                             ORIGIN_TRANSFORMS::COORD_TYPES_T aCoordType,
+bool PCB_VERTEX_EDITOR_PANE::parseCellValue( const wxString& aText, ORIGIN_TRANSFORMS::COORD_TYPES_T aCoordType,
                                              int& aResult ) const
 {
     // ValueFromString() returns 0 both for a literal "0" and for unparseable input, so it cannot
@@ -252,8 +251,7 @@ bool PCB_VERTEX_EDITOR_PANE::parseCellValue( const wxString& aText,
     return true;
 }
 
-wxString PCB_VERTEX_EDITOR_PANE::formatCoord( int aValue,
-                                              ORIGIN_TRANSFORMS::COORD_TYPES_T aCoordType ) const
+wxString PCB_VERTEX_EDITOR_PANE::formatCoord( int aValue, ORIGIN_TRANSFORMS::COORD_TYPES_T aCoordType ) const
 {
     int displayValue = m_frame->GetOriginTransforms().ToDisplay( aValue, aCoordType );
     return m_frame->MessageTextFromValue( displayValue );
@@ -302,8 +300,8 @@ void PCB_VERTEX_EDITOR_PANE::OnGridCellChange( wxGridEvent& aEvent )
         return;
 
     const SHAPE_POLY_SET::VERTEX_INDEX& idx = m_rows[row];
-    VECTOR2I vertex = poly->CVertex( idx );
-    int newValue;
+    VECTOR2I                            vertex = poly->CVertex( idx );
+    int                                 newValue;
 
     ORIGIN_TRANSFORMS::COORD_TYPES_T coordType =
             ( col == 0 ) ? ORIGIN_TRANSFORMS::ABS_X_COORD : ORIGIN_TRANSFORMS::ABS_Y_COORD;

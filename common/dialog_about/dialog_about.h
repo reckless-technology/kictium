@@ -30,7 +30,8 @@
 #include "dialog_about_base.h"
 
 // Used for the notebook image list
-enum class IMAGES {
+enum class IMAGES
+{
     INFORMATION,
     VERSION,
     DEVELOPERS,
@@ -66,19 +67,18 @@ private:
 
     // Notebook pages
     void createNotebooks();
-    void createNotebookPageByCategory( wxNotebook* aParent, const wxString& aCaption,
-                                       IMAGES aIconIndex, const CONTRIBUTORS& aContributors );
-    void createNotebookHtmlPage( wxNotebook* aParent, const wxString& aCaption,
-                                 IMAGES aIconIndex, const wxString& aHtmlMessage,
-                                 bool aSelection = false );
+    void createNotebookPageByCategory( wxNotebook* aParent, const wxString& aCaption, IMAGES aIconIndex,
+                                       const CONTRIBUTORS& aContributors );
+    void createNotebookHtmlPage( wxNotebook* aParent, const wxString& aCaption, IMAGES aIconIndex,
+                                 const wxString& aHtmlMessage, bool aSelection = false );
 
-    wxStaticText* wxStaticTextRef( wxScrolledWindow* aParent, const wxString& aReference );
-    wxStaticBitmap*  createStaticBitmap( wxScrolledWindow* aParent, wxBitmap* icon );
+    wxStaticText*   wxStaticTextRef( wxScrolledWindow* aParent, const wxString& aReference );
+    wxStaticBitmap* createStaticBitmap( wxScrolledWindow* aParent, wxBitmap* icon );
 
 private:
-    wxImageList*    m_images;
-    wxString        m_titleName;
-    wxString        m_untranslatedTitleName;
+    wxImageList* m_images;
+    wxString     m_titleName;
+    wxString     m_untranslatedTitleName;
 
     ABOUT_APP_INFO& m_info;
 };

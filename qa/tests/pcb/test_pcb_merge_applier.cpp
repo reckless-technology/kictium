@@ -73,7 +73,7 @@ BOOST_AUTO_TEST_CASE( IdenticalInputsProduceIdenticalOutput )
 {
     PCB_DIFFER    ourDiffer( m_ancestor.get(), m_ours.get() );
     PCB_DIFFER    theirDiffer( m_ancestor.get(), m_theirs.get() );
-    DOCUMENT_DIFF ourD   = ourDiffer.Diff();
+    DOCUMENT_DIFF ourD = ourDiffer.Diff();
     DOCUMENT_DIFF theirD = theirDiffer.Diff();
 
     KICAD_MERGE_ENGINE engine;
@@ -81,13 +81,12 @@ BOOST_AUTO_TEST_CASE( IdenticalInputsProduceIdenticalOutput )
     BOOST_CHECK( plan.Resolved() );
     BOOST_CHECK( plan.actions.empty() );
 
-    PCB_MERGE_APPLIER  applier( m_ancestor.get(), m_ours.get(), m_theirs.get(), plan );
+    PCB_MERGE_APPLIER      applier( m_ancestor.get(), m_ours.get(), m_theirs.get(), plan );
     std::unique_ptr<BOARD> merged = applier.Apply();
     BOOST_REQUIRE( merged );
 
     // Item counts should match.
-    BOOST_CHECK_EQUAL( merged->GetItemSet().size(),
-                       m_ancestor->GetItemSet().size() );
+    BOOST_CHECK_EQUAL( merged->GetItemSet().size(), m_ancestor->GetItemSet().size() );
 }
 
 
@@ -136,7 +135,7 @@ BOOST_AUTO_TEST_CASE( OneSidedAddedItemFlowsThroughToMerge )
     m_ancestor->Remove( victim, REMOVE_MODE::NORMAL );
     delete victim;
 
-    PCB_DIFFER ourDiffer(   m_ancestor.get(), m_ours.get() );
+    PCB_DIFFER ourDiffer( m_ancestor.get(), m_ours.get() );
     PCB_DIFFER theirDiffer( m_ancestor.get(), m_theirs.get() );
 
     KICAD_MERGE_ENGINE engine;
@@ -178,12 +177,12 @@ BOOST_AUTO_TEST_CASE( TakeOursAppliesOurChange )
 
     BOOST_REQUIRE( subject );
     int  originalWidth = subject->GetWidth();
-    int  newWidth      = originalWidth + 75000;
-    KIID subjectUuid   = subject->m_Uuid;
+    int  newWidth = originalWidth + 75000;
+    KIID subjectUuid = subject->m_Uuid;
     subject->SetWidth( newWidth );
 
-    PCB_DIFFER         ourDiffer(   m_ancestor.get(), m_ours.get() );
-    PCB_DIFFER         theirDiffer( m_ancestor.get(), m_theirs.get() );
+    PCB_DIFFER ourDiffer( m_ancestor.get(), m_ours.get() );
+    PCB_DIFFER theirDiffer( m_ancestor.get(), m_theirs.get() );
 
     KICAD_MERGE_ENGINE engine;
     MERGE_PLAN         plan = engine.Plan( ourDiffer.Diff(), theirDiffer.Diff() );
@@ -245,8 +244,8 @@ BOOST_AUTO_TEST_CASE( DeleteRemovesItemFromMergedBoard )
     m_theirs->Remove( victimTheirs, REMOVE_MODE::NORMAL );
     delete victimTheirs;
 
-    PCB_DIFFER         ourDiffer(   m_ancestor.get(), m_ours.get() );
-    PCB_DIFFER         theirDiffer( m_ancestor.get(), m_theirs.get() );
+    PCB_DIFFER ourDiffer( m_ancestor.get(), m_ours.get() );
+    PCB_DIFFER theirDiffer( m_ancestor.get(), m_theirs.get() );
 
     KICAD_MERGE_ENGINE engine;
     MERGE_PLAN         plan = engine.Plan( ourDiffer.Diff(), theirDiffer.Diff() );
@@ -267,8 +266,8 @@ BOOST_AUTO_TEST_CASE( DeleteRemovesItemFromMergedBoard )
 
 BOOST_AUTO_TEST_CASE( ApplierReportTracksZoneRefillFlag )
 {
-    PCB_DIFFER         ourDiffer(   m_ancestor.get(), m_ours.get() );
-    PCB_DIFFER         theirDiffer( m_ancestor.get(), m_theirs.get() );
+    PCB_DIFFER ourDiffer( m_ancestor.get(), m_ours.get() );
+    PCB_DIFFER theirDiffer( m_ancestor.get(), m_theirs.get() );
 
     KICAD_MERGE_ENGINE engine;
     MERGE_PLAN         plan = engine.Plan( ourDiffer.Diff(), theirDiffer.Diff() );
@@ -277,10 +276,8 @@ BOOST_AUTO_TEST_CASE( ApplierReportTracksZoneRefillFlag )
     std::unique_ptr<BOARD> merged = applier.Apply();
     BOOST_REQUIRE( merged );
 
-    BOOST_CHECK_EQUAL( applier.GetReport().requiresZoneRefill,
-                       plan.requiresZoneRefill );
-    BOOST_CHECK_EQUAL( applier.GetReport().requiresConnectivityRebuild,
-                       plan.requiresConnectivityRebuild );
+    BOOST_CHECK_EQUAL( applier.GetReport().requiresZoneRefill, plan.requiresZoneRefill );
+    BOOST_CHECK_EQUAL( applier.GetReport().requiresConnectivityRebuild, plan.requiresConnectivityRebuild );
 }
 
 
@@ -314,7 +311,7 @@ BOOST_AUTO_TEST_CASE( TakeTheirsZonePreservesTheirsPriorityAndKeepout )
     victim->SetAssignedPriority( originalPri + 7 );
     victim->SetDoNotAllowTracks( !originalKeepoutTracks );
 
-    PCB_DIFFER         ourDiffer(   m_ancestor.get(), m_ours.get() );
+    PCB_DIFFER         ourDiffer( m_ancestor.get(), m_ours.get() );
     PCB_DIFFER         theirDiffer( m_ancestor.get(), m_theirs.get() );
     KICAD_MERGE_ENGINE engine;
     MERGE_PLAN         plan = engine.Plan( ourDiffer.Diff(), theirDiffer.Diff() );
@@ -361,7 +358,7 @@ BOOST_AUTO_TEST_CASE( MergePropsFallsBackToOursOnConflictingFields )
     }
 
     BOOST_REQUIRE( subject );
-    int  oursWidth  = subject->GetWidth() + 50000;
+    int  oursWidth = subject->GetWidth() + 50000;
     int  theirsWidth = subject->GetWidth() + 75000;
     KIID subjectUuid = subject->m_Uuid;
 
@@ -379,7 +376,7 @@ BOOST_AUTO_TEST_CASE( MergePropsFallsBackToOursOnConflictingFields )
         }
     }
 
-    PCB_DIFFER         ourDiffer(   m_ancestor.get(), m_ours.get() );
+    PCB_DIFFER         ourDiffer( m_ancestor.get(), m_ours.get() );
     PCB_DIFFER         theirDiffer( m_ancestor.get(), m_theirs.get() );
     KICAD_MERGE_ENGINE engine;
     MERGE_PLAN         plan = engine.Plan( ourDiffer.Diff(), theirDiffer.Diff() );
@@ -439,17 +436,17 @@ BOOST_AUTO_TEST_CASE( MergePropsResolutionKindsAndFailedCount )
         return nullptr;
     };
 
-    PCB_TRACK* oursTrack   = trackByUuid( m_ours.get() );
+    PCB_TRACK* oursTrack = trackByUuid( m_ours.get() );
     PCB_TRACK* theirsTrack = trackByUuid( m_theirs.get() );
     BOOST_REQUIRE( oursTrack );
     BOOST_REQUIRE( theirsTrack );
 
     // Distinct width / start-x / end-x on each side so the chosen source is
     // unambiguous in the merged output.
-    const int oursWidth   = ancTrack->GetWidth() + 11000;
+    const int oursWidth = ancTrack->GetWidth() + 11000;
     const int theirsStart = ancTrack->GetStartX() + 22000;
-    const int ancEndX     = ancTrack->GetEndX();
-    const int customEndY  = ancTrack->GetEndY() + 33000;
+    const int ancEndX = ancTrack->GetEndX();
+    const int customEndY = ancTrack->GetEndY() + 33000;
 
     oursTrack->SetWidth( oursWidth );
     theirsTrack->SetStartX( theirsStart );
@@ -470,13 +467,13 @@ BOOST_AUTO_TEST_CASE( MergePropsResolutionKindsAndFailedCount )
         action.props.push_back( res );
     };
 
-    addProp( wxS( "Width" ),   PROP_RES::OURS );
+    addProp( wxS( "Width" ), PROP_RES::OURS );
     addProp( wxS( "Start X" ), PROP_RES::THEIRS );
-    addProp( wxS( "End X" ),   PROP_RES::ANCESTOR );
+    addProp( wxS( "End X" ), PROP_RES::ANCESTOR );
 
     PROPERTY_RESOLUTION customRes;
-    customRes.name        = wxS( "End Y" );
-    customRes.kind        = PROP_RES::CUSTOM;
+    customRes.name = wxS( "End Y" );
+    customRes.kind = PROP_RES::CUSTOM;
     customRes.customValue = DIFF_VALUE::FromInt( customEndY );
     action.props.push_back( customRes );
 
@@ -501,15 +498,15 @@ BOOST_AUTO_TEST_CASE( MergePropsResolutionKindsAndFailedCount )
     }
 
     BOOST_REQUIRE( mergedTrack );
-    BOOST_CHECK_EQUAL( mergedTrack->GetWidth(),  oursWidth );
+    BOOST_CHECK_EQUAL( mergedTrack->GetWidth(), oursWidth );
     BOOST_CHECK_EQUAL( mergedTrack->GetStartX(), theirsStart );
-    BOOST_CHECK_EQUAL( mergedTrack->GetEndX(),   ancEndX );
-    BOOST_CHECK_EQUAL( mergedTrack->GetEndY(),   customEndY );
+    BOOST_CHECK_EQUAL( mergedTrack->GetEndX(), ancEndX );
+    BOOST_CHECK_EQUAL( mergedTrack->GetEndY(), customEndY );
 
     // Four real properties applied (Width, Start X, End X, End Y); the bogus
     // property name lands in the failed tally.
     BOOST_CHECK_EQUAL( applier.GetReport().propertiesApplied, 4u );
-    BOOST_CHECK_EQUAL( applier.GetReport().propertiesFailed,  1u );
+    BOOST_CHECK_EQUAL( applier.GetReport().propertiesFailed, 1u );
 }
 
 
@@ -524,7 +521,7 @@ BOOST_AUTO_TEST_CASE( ResolvesFootprintChildByKiid )
 {
     // Find a footprint with a copper pad in ours.  The "Pad Number" property
     // is only available on copper pads.
-    FOOTPRINT* fp  = nullptr;
+    FOOTPRINT* fp = nullptr;
     PAD*       pad = nullptr;
 
     for( FOOTPRINT* candidate : m_ours->Footprints() )
@@ -536,7 +533,7 @@ BOOST_AUTO_TEST_CASE( ResolvesFootprintChildByKiid )
         {
             if( candidatePad && candidatePad->IsOnCopperLayer() )
             {
-                fp  = candidate;
+                fp = candidate;
                 pad = candidatePad;
                 break;
             }
@@ -549,7 +546,7 @@ BOOST_AUTO_TEST_CASE( ResolvesFootprintChildByKiid )
     BOOST_REQUIRE( fp );
     BOOST_REQUIRE( pad );
 
-    const KIID fpUuid  = fp->m_Uuid;
+    const KIID fpUuid = fp->m_Uuid;
     const KIID padUuid = pad->m_Uuid;
 
     // Distinct pad number on ours so the resolved source is unambiguous.
@@ -608,14 +605,14 @@ BOOST_AUTO_TEST_CASE( ResolvesFootprintChildByKiid )
 // resolution must clone it in rather than silently dropping it.
 BOOST_AUTO_TEST_CASE( ChildAddedOnTheirsSurvivesMerge )
 {
-    FOOTPRINT* ancFp     = nullptr;
-    PAD*       victimPad  = nullptr;
+    FOOTPRINT* ancFp = nullptr;
+    PAD*       victimPad = nullptr;
 
     for( FOOTPRINT* candidate : m_ancestor->Footprints() )
     {
         if( candidate && !candidate->Pads().empty() )
         {
-            ancFp     = candidate;
+            ancFp = candidate;
             victimPad = candidate->Pads().front();
             break;
         }
@@ -624,7 +621,7 @@ BOOST_AUTO_TEST_CASE( ChildAddedOnTheirsSurvivesMerge )
     BOOST_REQUIRE( ancFp );
     BOOST_REQUIRE( victimPad );
 
-    const KIID fpUuid  = ancFp->m_Uuid;
+    const KIID fpUuid = ancFp->m_Uuid;
     const KIID padUuid = victimPad->m_Uuid;
 
     // Drop the pad from the ancestor (= the merge base) so the same pad, still
@@ -668,7 +665,7 @@ BOOST_AUTO_TEST_CASE( ChildAddedOnTheirsSurvivesMerge )
 // child-resolution post-pass.
 BOOST_AUTO_TEST_CASE( ChildTakeOursResolutionReplacesAncestorChild )
 {
-    FOOTPRINT* fp  = nullptr;
+    FOOTPRINT* fp = nullptr;
     PAD*       pad = nullptr;
 
     for( FOOTPRINT* candidate : m_ours->Footprints() )
@@ -680,7 +677,7 @@ BOOST_AUTO_TEST_CASE( ChildTakeOursResolutionReplacesAncestorChild )
         {
             if( candidatePad && candidatePad->IsOnCopperLayer() )
             {
-                fp  = candidate;
+                fp = candidate;
                 pad = candidatePad;
                 break;
             }
@@ -693,8 +690,8 @@ BOOST_AUTO_TEST_CASE( ChildTakeOursResolutionReplacesAncestorChild )
     BOOST_REQUIRE( fp );
     BOOST_REQUIRE( pad );
 
-    const KIID     fpUuid        = fp->m_Uuid;
-    const KIID     padUuid       = pad->m_Uuid;
+    const KIID     fpUuid = fp->m_Uuid;
+    const KIID     padUuid = pad->m_Uuid;
     const wxString oursPadNumber = wxS( "QA_CHILD_TAKE_OURS" );
     pad->SetNumber( oursPadNumber );
 
@@ -739,14 +736,14 @@ BOOST_AUTO_TEST_CASE( ChildTakeOursResolutionReplacesAncestorChild )
 // still has the child), so the post-pass has to drop it explicitly.
 BOOST_AUTO_TEST_CASE( ChildDeleteResolutionRemovesChildFromMerge )
 {
-    FOOTPRINT* ancFp     = nullptr;
-    PAD*       victimPad  = nullptr;
+    FOOTPRINT* ancFp = nullptr;
+    PAD*       victimPad = nullptr;
 
     for( FOOTPRINT* candidate : m_ancestor->Footprints() )
     {
         if( candidate && !candidate->Pads().empty() )
         {
-            ancFp     = candidate;
+            ancFp = candidate;
             victimPad = candidate->Pads().front();
             break;
         }
@@ -755,7 +752,7 @@ BOOST_AUTO_TEST_CASE( ChildDeleteResolutionRemovesChildFromMerge )
     BOOST_REQUIRE( ancFp );
     BOOST_REQUIRE( victimPad );
 
-    const KIID fpUuid  = ancFp->m_Uuid;
+    const KIID fpUuid = ancFp->m_Uuid;
     const KIID padUuid = victimPad->m_Uuid;
 
     ITEM_RESOLUTION action;

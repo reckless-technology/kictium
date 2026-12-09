@@ -72,9 +72,8 @@ void ELLIPSE_ASSISTANT::ViewDraw( int aLayer, KIGFX::VIEW* aView ) const
         // Bbox phase: draw bbox rectangle and fitted ellipse outline.
 
         const VECTOR2I c1 = m_constructMan.GetBboxCorner1();
-        const VECTOR2I c2 = ( step == ELLIPSE_GEOM_MANAGER::SET_BBOX_C1 )
-                                ? m_constructMan.GetLastPoint()
-                                : m_constructMan.GetBboxCorner2();
+        const VECTOR2I c2 = ( step == ELLIPSE_GEOM_MANAGER::SET_BBOX_C1 ) ? m_constructMan.GetLastPoint()
+                                                                          : m_constructMan.GetBboxCorner2();
 
         // Draw bbox
         preview_ctx.DrawRectangle( c1, c2, false );

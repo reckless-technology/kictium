@@ -39,9 +39,9 @@
 #include <wx/panel.h>
 
 
-SCH_DESIGN_BLOCK_PREVIEW_WIDGET::SCH_DESIGN_BLOCK_PREVIEW_WIDGET( wxWindow* aParent,
-                                                                 EDA_DRAW_PANEL_GAL::GAL_TYPE aCanvasType,
-                                                                 bool aIncludeStatus ) :
+SCH_DESIGN_BLOCK_PREVIEW_WIDGET::SCH_DESIGN_BLOCK_PREVIEW_WIDGET( wxWindow*                    aParent,
+                                                                  EDA_DRAW_PANEL_GAL::GAL_TYPE aCanvasType,
+                                                                  bool                         aIncludeStatus ) :
         DESIGN_BLOCK_PREVIEW_WIDGET( aParent ),
         m_preview( nullptr ),
         m_status( nullptr ),
@@ -204,8 +204,8 @@ void SCH_DESIGN_BLOCK_PREVIEW_WIDGET::DisplayDesignBlock( DESIGN_BLOCK* aDesignB
 
     if( aDesignBlock && wxFileExists( aDesignBlock->GetSchematicFile() ) )
     {
-        m_previewItem = EESCHEMA_HELPERS::LoadSchematic( aDesignBlock->GetSchematicFile(), SCH_IO_MGR::SCH_KICAD,
-                                                         false, true, nullptr, false );
+        m_previewItem = EESCHEMA_HELPERS::LoadSchematic( aDesignBlock->GetSchematicFile(), SCH_IO_MGR::SCH_KICAD, false,
+                                                         true, nullptr, false );
         BOX2I bBox;
 
         if( m_previewItem )

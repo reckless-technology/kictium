@@ -31,7 +31,7 @@
 
 using namespace KIGFX::PREVIEW;
 
-static const double maxTickDensity = 10.0;       // min pixels between tick marks
+static const double maxTickDensity = 10.0; // min pixels between tick marks
 static const double midTickLengthFactor = 1.5;
 static const double majorTickLengthFactor = 2.5;
 
@@ -69,20 +69,19 @@ static double getTickLineWidth( const TEXT_DIMS& textDims, bool aDrawingDropShad
  */
 struct TICK_FORMAT
 {
-    double divisionBase;    ///< multiple from the last scale
-    int majorStep;          ///< ticks between major ticks
-    int midStep;            ///< ticks between medium ticks (0 if no medium ticks)
+    double divisionBase; ///< multiple from the last scale
+    int    majorStep;    ///< ticks between major ticks
+    int    midStep;      ///< ticks between medium ticks (0 if no medium ticks)
 };
 
 
 static TICK_FORMAT getTickFormatForScale( double aScale, double& aTickSpace, EDA_UNITS aUnits )
 {
     // simple 1/2/5 scales per decade
-    static std::vector<TICK_FORMAT> tickFormats =
-    {
-        { 2,    10,     5 },    // |....:....|
-        { 2,     5,     0 },    // |....|
-        { 2.5,   2,     0 },    // |.|.|
+    static std::vector<TICK_FORMAT> tickFormats = {
+        { 2, 10, 5 },  // |....:....|
+        { 2, 5, 0 },   // |....|
+        { 2.5, 2, 0 }, // |.|.|
     };
 
     // could start at a set number of MM, but that's not available in common
@@ -121,9 +120,8 @@ static TICK_FORMAT getTickFormatForScale( double aScale, double& aTickSpace, EDA
  * @param aUnits
  * @param aDrawingDropShadows flags if drop shadows should be drawn on the ticks.
  */
-void drawTicksAlongLine( KIGFX::VIEW* aView, const VECTOR2D& aOrigin, const VECTOR2D& aLine,
-                         double aMinorTickLen, const EDA_IU_SCALE& aIuScale, EDA_UNITS aUnits,
-                         bool aDrawingDropShadows )
+void drawTicksAlongLine( KIGFX::VIEW* aView, const VECTOR2D& aOrigin, const VECTOR2D& aLine, double aMinorTickLen,
+                         const EDA_IU_SCALE& aIuScale, EDA_UNITS aUnits, bool aDrawingDropShadows )
 {
     KIGFX::GAL*   gal = aView->GetGAL();
     KIFONT::FONT* font = GetLabelFont( gal );
@@ -138,34 +136,32 @@ void drawTicksAlongLine( KIGFX::VIEW* aView, const VECTOR2D& aOrigin, const VECT
 
     // A degenerate or non-finite ruler makes the unit-axis vectors below divide by zero and the
     // tick-index casts below undefined; bail before either.
-    if( !( rulerLen > 0.0 ) || !( tickSpace > 0.0 ) || !std::isfinite( rulerLen )
-        || !std::isfinite( tickSpace ) )
+    if( !( rulerLen > 0.0 ) || !( tickSpace > 0.0 ) || !std::isfinite( rulerLen ) || !std::isfinite( tickSpace ) )
         return;
 
     // Convert a tick-index double to int64_t without undefined behaviour. The int64_t bounds are
     // not exactly representable as double, so compare and return the sentinels directly rather
     // than casting a rounded boundary back to int64_t.
-    auto toTick =
-            []( double aValue ) -> int64_t
-            {
-                constexpr double lo = static_cast<double>( std::numeric_limits<int64_t>::min() );
-                constexpr double hi = static_cast<double>( std::numeric_limits<int64_t>::max() );
+    auto toTick = []( double aValue ) -> int64_t
+    {
+        constexpr double lo = static_cast<double>( std::numeric_limits<int64_t>::min() );
+        constexpr double hi = static_cast<double>( std::numeric_limits<int64_t>::max() );
 
-                if( aValue <= lo )
-                    return std::numeric_limits<int64_t>::min();
+        if( aValue <= lo )
+            return std::numeric_limits<int64_t>::min();
 
-                if( aValue >= hi )
-                    return std::numeric_limits<int64_t>::max();
+        if( aValue >= hi )
+            return std::numeric_limits<int64_t>::max();
 
-                return static_cast<int64_t>( aValue );
-            };
+        return static_cast<int64_t>( aValue );
+    };
 
     const int64_t lastRulerTick = std::max<int64_t>( 0, toTick( std::ceil( rulerLen / tickSpace ) ) - 1 );
 
     // work out which way up the tick labels go
-    TEXT_DIMS     labelDims = GetConstantGlyphHeight( gal, -1 );
-    EDA_ANGLE     labelAngle = - EDA_ANGLE( tickLine );
-    VECTOR2D      labelOffset = tickLine.Resize( majorTickLen );
+    TEXT_DIMS labelDims = GetConstantGlyphHeight( gal, -1 );
+    EDA_ANGLE labelAngle = -EDA_ANGLE( tickLine );
+    VECTOR2D  labelOffset = tickLine.Resize( majorTickLen );
 
     // text is left (or right) aligned, so shadow text need a small offset to be draw
     // around the basic text
@@ -183,7 +179,7 @@ void drawTicksAlongLine( KIGFX::VIEW* aView, const VECTOR2D& aOrigin, const VECT
         // it needs an offset = shadowXoffset to be drawn at the same place as normal text
         // But for some reason we need to slightly modify this offset
         // for a better look for KiCad font (better alignment of shadow shape)
-        const double adjust = 1.2;      // Value chosen after tests
+        const double adjust = 1.2; // Value chosen after tests
         shadowXoffset *= adjust;
     }
 
@@ -196,7 +192,7 @@ void drawTicksAlongLine( KIGFX::VIEW* aView, const VECTOR2D& aOrigin, const VECT
     TEXT_ATTRIBUTES labelAttrs;
     labelAttrs.m_Size = labelDims.GlyphSize;
     labelAttrs.m_StrokeWidth = labelDims.StrokeWidth;
-    labelAttrs.m_Mirrored = aView->IsMirroredX();   // Prevent text mirrored when view is mirrored
+    labelAttrs.m_Mirrored = aView->IsMirroredX(); // Prevent text mirrored when view is mirrored
 
     if( EDA_ANGLE( aLine ) > ANGLE_0 )
     {
@@ -218,20 +214,20 @@ void drawTicksAlongLine( KIGFX::VIEW* aView, const VECTOR2D& aOrigin, const VECT
     }
 
     BOX2D viewportD = aView->GetViewport();
-    viewportD.Inflate( majorTickLen * 2 );  // Doesn't have to be accurate, just big enough not
-                                            // to exclude anything that should be partially drawn
+    viewportD.Inflate( majorTickLen * 2 ); // Doesn't have to be accurate, just big enough not
+                                           // to exclude anything that should be partially drawn
 
     // Project the inflated viewport onto the ruler axis to skip off-screen ticks.
     // At extreme zoom tickSpace can be tiny, causing millions of iterations without this cull.
     // Projecting an AABB onto a unit axis gives center.axis +/- sum( abs( halfExtent_i * axis_i ) ).
-    const VECTOR2D unitLine   = aLine / rulerLen;
-    const VECTOR2D center     = viewportD.Centre();
-    const double   halfWidth  = viewportD.GetWidth() / 2;
+    const VECTOR2D unitLine = aLine / rulerLen;
+    const VECTOR2D center = viewportD.Centre();
+    const double   halfWidth = viewportD.GetWidth() / 2;
     const double   halfHeight = viewportD.GetHeight() / 2;
     const double   centerProj = ( center - aOrigin ).Dot( unitLine );
-    const double   halfProj   = std::abs( halfWidth * unitLine.x ) + std::abs( halfHeight * unitLine.y );
-    const double   minProj    = centerProj - halfProj;
-    const double   maxProj    = centerProj + halfProj;
+    const double   halfProj = std::abs( halfWidth * unitLine.x ) + std::abs( halfHeight * unitLine.y );
+    const double   minProj = centerProj - halfProj;
+    const double   maxProj = centerProj + halfProj;
 
     // Guard the float-to-int casts below against a NaN/inf viewport.
     if( !std::isfinite( minProj ) || !std::isfinite( maxProj ) )
@@ -240,18 +236,17 @@ void drawTicksAlongLine( KIGFX::VIEW* aView, const VECTOR2D& aOrigin, const VECT
     // The -1/+1 pad is a one-tick safety margin; saturate so it cannot overflow the sentinels.
     const int64_t minTick = toTick( std::floor( minProj / tickSpace ) );
     const int64_t maxTick = toTick( std::ceil( maxProj / tickSpace ) );
-    const int64_t firstTick = std::max<int64_t>( 0, minTick > std::numeric_limits<int64_t>::min()
-                                                            ? minTick - 1 : minTick );
-    const int64_t lastTick = std::min<int64_t>( lastRulerTick,
-                                                maxTick < std::numeric_limits<int64_t>::max()
-                                                        ? maxTick + 1 : maxTick );
+    const int64_t firstTick =
+            std::max<int64_t>( 0, minTick > std::numeric_limits<int64_t>::min() ? minTick - 1 : minTick );
+    const int64_t lastTick =
+            std::min<int64_t>( lastRulerTick, maxTick < std::numeric_limits<int64_t>::max() ? maxTick + 1 : maxTick );
 
     if( firstTick > lastTick )
         return;
 
     int isign = aView->IsMirroredX() ? -1 : 1;
 
-    const VECTOR2D tickDir = tickLine / rulerLen;   // unit perpendicular to ruler axis
+    const VECTOR2D tickDir = tickLine / rulerLen; // unit perpendicular to ruler axis
 
     for( int64_t i = firstTick; i <= lastTick; ++i )
     {
@@ -294,21 +289,21 @@ void drawTicksAlongLine( KIGFX::VIEW* aView, const VECTOR2D& aOrigin, const VECT
  * @param aNumDivisions number of parts to divide the line into
  * @param aDrawingDropShadows flags if drop shadows should be drawn on the ticks.
  */
-void drawBacksideTicks( KIGFX::VIEW* aView, const VECTOR2D& aOrigin, const VECTOR2D& aLine,
-                        double aTickLen, int aNumDivisions, bool aDrawingDropShadows )
+void drawBacksideTicks( KIGFX::VIEW* aView, const VECTOR2D& aOrigin, const VECTOR2D& aLine, double aTickLen,
+                        int aNumDivisions, bool aDrawingDropShadows )
 {
     KIGFX::GAL*  gal = aView->GetGAL();
     TEXT_DIMS    textDims = GetConstantGlyphHeight( gal, -1 );
     const double backTickSpace = aLine.EuclideanNorm() / aNumDivisions;
     VECTOR2D     backTickVec = aLine;
-    int isign                = aView->IsMirroredX() ? -1 : 1;
+    int          isign = aView->IsMirroredX() ? -1 : 1;
 
     RotatePoint( backTickVec, -ANGLE_90 );
     backTickVec = backTickVec.Resize( aTickLen * isign );
 
     BOX2D viewportD = aView->GetViewport();
-    viewportD.Inflate( aTickLen * 4 );  // Doesn't have to be accurate, just big enough not to
-                                        // exclude anything that should be partially drawn
+    viewportD.Inflate( aTickLen * 4 ); // Doesn't have to be accurate, just big enough not to
+                                       // exclude anything that should be partially drawn
 
     for( int i = 0; i < aNumDivisions + 1; ++i )
     {
@@ -323,14 +318,14 @@ void drawBacksideTicks( KIGFX::VIEW* aView, const VECTOR2D& aOrigin, const VECTO
 }
 
 
-RULER_ITEM::RULER_ITEM( const TWO_POINT_GEOMETRY_MANAGER& aGeomMgr, const EDA_IU_SCALE& aIuScale,
-                        EDA_UNITS userUnits, bool aFlipX, bool aFlipY )
-        : EDA_ITEM( NOT_USED ), // Never added to anything - just a preview
-          m_geomMgr( aGeomMgr ),
-          m_userUnits( userUnits ),
-          m_iuScale( aIuScale ),
-          m_flipX( aFlipX ),
-          m_flipY( aFlipY )
+RULER_ITEM::RULER_ITEM( const TWO_POINT_GEOMETRY_MANAGER& aGeomMgr, const EDA_IU_SCALE& aIuScale, EDA_UNITS userUnits,
+                        bool aFlipX, bool aFlipY ) :
+        EDA_ITEM( NOT_USED ), // Never added to anything - just a preview
+        m_geomMgr( aGeomMgr ),
+        m_userUnits( userUnits ),
+        m_iuScale( aIuScale ),
+        m_flipX( aFlipX ),
+        m_flipY( aFlipY )
 {
 }
 
@@ -394,10 +389,10 @@ void RULER_ITEM::ViewDraw( int aLayer, KIGFX::VIEW* aView ) const
     // Choose a text quadrant that keeps the measurement text on-screen while avoiding
     // overlapping the ruler geometry.  Start with the preferred direction (away from the
     // origin) and fall back to other quadrants as needed to keep the label visible.
-    int      prefX = rulerVec.y < 0.0 ? -1 : 1;
-    int      prefY = rulerVec.x < 0.0 ? 1 : -1;
+    int prefX = rulerVec.y < 0.0 ? -1 : 1;
+    int prefY = rulerVec.x < 0.0 ? 1 : -1;
 
-    double      scale = gal->GetWorldScale();
+    double scale = gal->GetWorldScale();
 
     TEXT_DIMS     dims = GetConstantGlyphHeight( gal );
     KIFONT::FONT* font = GetLabelFont( gal );
@@ -418,42 +413,40 @@ void RULER_ITEM::ViewDraw( int aLayer, KIGFX::VIEW* aView ) const
     double   offsetX = 15.0;                   // same as DrawTextNextToCursor()
     double   offsetY = dims.LinePitch * scale; // vertical spacing from cursor
 
-    auto fits =
-            [&]( int sx, int sy )
-            {
-                double left, right, top, bottom;
-                double xStart = cursorScreen.x + ( sx < 0 ? offsetX : -offsetX );
+    auto fits = [&]( int sx, int sy )
+    {
+        double left, right, top, bottom;
+        double xStart = cursorScreen.x + ( sx < 0 ? offsetX : -offsetX );
 
-                if( sx < 0 )
-                {
-                    left = xStart;
-                    right = left + width * scale;
-                }
-                else
-                {
-                    right = xStart;
-                    left = right - width * scale;
-                }
+        if( sx < 0 )
+        {
+            left = xStart;
+            right = left + width * scale;
+        }
+        else
+        {
+            right = xStart;
+            left = right - width * scale;
+        }
 
-                if( sy > 0 ) // above cursor
-                {
-                    bottom = cursorScreen.y - offsetY;
-                    top = bottom - height * scale;
-                }
-                else // below cursor
-                {
-                    top = cursorScreen.y + offsetY;
-                    bottom = top + height * scale;
-                }
+        if( sy > 0 ) // above cursor
+        {
+            bottom = cursorScreen.y - offsetY;
+            top = bottom - height * scale;
+        }
+        else // below cursor
+        {
+            top = cursorScreen.y + offsetY;
+            bottom = top + height * scale;
+        }
 
-                return left >= 0 && right <= screenSize.x && top >= 0 && bottom <= screenSize.y;
-            };
+        return left >= 0 && right <= screenSize.x && top >= 0 && bottom <= screenSize.y;
+    };
 
-    std::vector<VECTOR2I> candidates = { { prefX, prefY }, { -prefX, prefY },
-                                         { prefX, -prefY }, { -prefX, -prefY } };
+    std::vector<VECTOR2I> candidates = { { prefX, prefY }, { -prefX, prefY }, { prefX, -prefY }, { -prefX, -prefY } };
 
-    VECTOR2I  chosen = candidates[0];
-    double    bestDot = -1.0;
+    VECTOR2I chosen = candidates[0];
+    double   bestDot = -1.0;
 
     for( const VECTOR2I& c : candidates )
     {
@@ -524,7 +517,7 @@ wxArrayString RULER_ITEM::GetDimensionStrings() const
     cursorStrings.push_back( DimensionLabel( "r", rulerVec.EuclideanNorm(), m_iuScale, m_userUnits ) );
 
     EDA_ANGLE angle = -EDA_ANGLE( rulerVec );
-    cursorStrings.push_back( DimensionLabel( wxString::FromUTF8( "θ" ), angle.AsDegrees(), m_iuScale,
-                                             EDA_UNITS::DEGREES ) );
+    cursorStrings.push_back(
+            DimensionLabel( wxString::FromUTF8( "θ" ), angle.AsDegrees(), m_iuScale, EDA_UNITS::DEGREES ) );
     return cursorStrings;
 }

@@ -39,7 +39,7 @@ struct EDA_IU_SCALE;
 
 namespace kiapi::common::types
 {
-    class Text;
+class Text;
 }
 
 
@@ -58,30 +58,30 @@ struct EDA_TEXT_RENDER_CACHE_DATA
 // PL_EDITOR has the least resolution (its internal units are microns), so the min size is chosen
 // to yield 1 in PL_EDITOR.
 // The max size chosen is somewhat arbitrary, but no one has complained yet.
-#define TEXT_MIN_SIZE_MM  0.001    ///< Minimum text size (1 micron).
-#define TEXT_MAX_SIZE_MM  250.0    ///< Maximum text size in mm (~10 inches)
+#define TEXT_MIN_SIZE_MM 0.001 ///< Minimum text size (1 micron).
+#define TEXT_MAX_SIZE_MM 250.0 ///< Maximum text size in mm (~10 inches)
 
 
 namespace KIGFX
 {
-    class RENDER_SETTINGS;
-    class COLOR4D;
-}
+class RENDER_SETTINGS;
+class COLOR4D;
+} // namespace KIGFX
 
 namespace KIFONT
 {
-    class METRICS;
-    }
+class METRICS;
+}
 
-using KIGFX::RENDER_SETTINGS;
 using KIGFX::COLOR4D;
+using KIGFX::RENDER_SETTINGS;
 
 
 /**
  * This is the "default-of-the-default" hardcoded text size; individual application define their
  * own default policy starting with this (usually with a user option or project).
  */
-#define DEFAULT_SIZE_TEXT   50     // default text height (in mils, i.e. 1/1000")
+#define DEFAULT_SIZE_TEXT 50 // default text height (in mils, i.e. 1/1000")
 
 
 /**
@@ -101,11 +101,11 @@ public:
 
     EDA_TEXT& operator=( const EDA_TEXT& aItem );
 
-    void Serialize( google::protobuf::Any &aContainer ) const override;
-    bool Deserialize( const google::protobuf::Any &aContainer ) override;
+    void Serialize( google::protobuf::Any& aContainer ) const override;
+    bool Deserialize( const google::protobuf::Any& aContainer ) override;
 
-    void Serialize( google::protobuf::Any &aContainer, const EDA_IU_SCALE& aScale ) const;
-    bool Deserialize( const google::protobuf::Any &aContainer, const EDA_IU_SCALE& aScale );
+    void Serialize( google::protobuf::Any& aContainer, const EDA_IU_SCALE& aScale ) const;
+    bool Deserialize( const google::protobuf::Any& aContainer, const EDA_IU_SCALE& aScale );
 
     void Serialize( kiapi::common::types::Text& aOutput, const EDA_IU_SCALE& aScale ) const;
     bool Deserialize( const kiapi::common::types::Text& aInput, const EDA_IU_SCALE& aScale );
@@ -167,7 +167,7 @@ public:
     }
 
     void SetAutoThickness( bool aAuto );
-    bool GetAutoThickness() const               { return GetTextThickness() == 0; };
+    bool GetAutoThickness() const { return GetTextThickness() == 0; };
 
     /**
      * The EffectiveTextPenWidth uses the text thickness if > 1 or aDefaultPenWidth.
@@ -178,11 +178,8 @@ public:
     virtual EDA_ANGLE GetTextAngle() const { return m_attributes.m_Angle.GetAngle(); }
 
     // For property system:
-    void SetTextAngleDegrees( double aOrientation )
-    {
-        SetTextAngle( EDA_ANGLE( aOrientation, DEGREES_T ) );
-    }
-    double GetTextAngleDegrees() const          { return m_attributes.m_Angle.GetAngle().AsDegrees(); }
+    void   SetTextAngleDegrees( double aOrientation ) { SetTextAngle( EDA_ANGLE( aOrientation, DEGREES_T ) ); }
+    double GetTextAngleDegrees() const { return m_attributes.m_Angle.GetAngle().AsDegrees(); }
 
     /**
      * Set the text to be italic - this will also update the font if needed.
@@ -197,7 +194,7 @@ public:
      * Used when bulk-changing text attributes (e.g. from a dialog or import).
      */
     void SetItalicFlag( bool aItalic );
-    bool IsItalic() const                       { return m_attributes.m_Italic; }
+    bool IsItalic() const { return m_attributes.m_Italic; }
 
     /**
      * Set the text to be bold - this will also update the font if needed.
@@ -212,7 +209,7 @@ public:
      * Used when bulk-changing text attributes (e.g. from a dialog or import).
      */
     void SetBoldFlag( bool aBold );
-    bool IsBold() const                         { return m_attributes.m_Bold; }
+    bool IsBold() const { return m_attributes.m_Bold; }
 
     /**
      * Migrate a pre-v11 bold stroke text so its stored thickness holds the base (non-bold)
@@ -223,26 +220,26 @@ public:
     void MigrateLegacyBoldStrokeWidth();
 
     virtual void SetVisible( bool aVisible );
-    virtual bool IsVisible() const              { return m_visible; }
+    virtual bool IsVisible() const { return m_visible; }
 
     void SetMirrored( bool isMirrored );
-    bool IsMirrored() const                     { return m_attributes.m_Mirrored; }
+    bool IsMirrored() const { return m_attributes.m_Mirrored; }
 
     /**
      * @param aAllow true if ok to use multiline option, false if ok to use only single line
      *               text.  (Single line is faster in calculations than multiline.)
      */
     void SetMultilineAllowed( bool aAllow );
-    bool IsMultilineAllowed() const             { return m_attributes.m_Multiline; }
+    bool IsMultilineAllowed() const { return m_attributes.m_Multiline; }
 
-    void SetHorizJustify( GR_TEXT_H_ALIGN_T aType );
-    GR_TEXT_H_ALIGN_T GetHorizJustify() const   { return m_attributes.m_Halign; };
+    void              SetHorizJustify( GR_TEXT_H_ALIGN_T aType );
+    GR_TEXT_H_ALIGN_T GetHorizJustify() const { return m_attributes.m_Halign; };
 
-    void SetVertJustify( GR_TEXT_V_ALIGN_T aType );
-    GR_TEXT_V_ALIGN_T GetVertJustify() const    { return m_attributes.m_Valign; };
+    void              SetVertJustify( GR_TEXT_V_ALIGN_T aType );
+    GR_TEXT_V_ALIGN_T GetVertJustify() const { return m_attributes.m_Valign; };
 
     void SetKeepUpright( bool aKeepUpright );
-    bool IsKeepUpright() const                  { return m_attributes.m_KeepUpright; }
+    bool IsKeepUpright() const { return m_attributes.m_KeepUpright; }
 
     void FlipHJustify()
     {
@@ -266,7 +263,7 @@ public:
 
     void CopyText( const EDA_TEXT& aSrc );
 
-    void SetAttributes( const TEXT_ATTRIBUTES& aTextAttrs );
+    void                   SetAttributes( const TEXT_ATTRIBUTES& aTextAttrs );
     const TEXT_ATTRIBUTES& GetAttributes() const { return m_attributes; }
 
     /**
@@ -282,20 +279,20 @@ public:
 
     bool IsDefaultFormatting() const;
 
-    void SetFont( KIFONT::FONT* aFont );
-    KIFONT::FONT* GetFont() const               { return m_attributes.m_Font; }
+    void          SetFont( KIFONT::FONT* aFont );
+    KIFONT::FONT* GetFont() const { return m_attributes.m_Font; }
 
-    void SetUnresolvedFontName( const wxString& aFontName ) { m_unresolvedFontName = aFontName; }
+    void     SetUnresolvedFontName( const wxString& aFontName ) { m_unresolvedFontName = aFontName; }
     wxString GetUnresolvedFontName() const { return m_unresolvedFontName; }
-    bool ResolveFont( const std::vector<wxString>* aEmbeddedFonts );
+    bool     ResolveFont( const std::vector<wxString>* aEmbeddedFonts );
 
     wxString GetFontName() const;
 
-    void SetFontProp( const wxString& aFontName );
+    void     SetFontProp( const wxString& aFontName );
     wxString GetFontProp() const;
 
-    void SetLineSpacing( double aLineSpacing );
-    double GetLineSpacing() const               { return m_attributes.m_LineSpacing; }
+    void   SetLineSpacing( double aLineSpacing );
+    double GetLineSpacing() const { return m_attributes.m_LineSpacing; }
 
     virtual void     SetTextSize( VECTOR2I aNewSize, bool aEnforceMinTextSize = true );
     virtual VECTOR2I GetTextSize() const { return m_attributes.m_Size; }
@@ -306,8 +303,8 @@ public:
     virtual void SetTextHeight( int aHeight );
     virtual int  GetTextHeight() const { return GetTextSize().y; }
 
-    void SetTextColor( const COLOR4D& aColor )  { m_attributes.m_Color = aColor; }
-    COLOR4D GetTextColor() const                { return m_attributes.m_Color; }
+    void    SetTextColor( const COLOR4D& aColor ) { m_attributes.m_Color = aColor; }
+    COLOR4D GetTextColor() const { return m_attributes.m_Color; }
 
     virtual void     SetTextPos( const VECTOR2I& aPoint );
     virtual VECTOR2I GetTextPos() const { return m_pos; }
@@ -340,8 +337,7 @@ public:
      * @param aBBox is the bounding box that contains the text.
      * @param aAngle is the angle of the text.
      */
-    std::shared_ptr<SHAPE_COMPOUND> GetEffectiveTextShape( bool aTriangulate = true,
-                                                           const BOX2I& aBBox = BOX2I(),
+    std::shared_ptr<SHAPE_COMPOUND> GetEffectiveTextShape( bool aTriangulate = true, const BOX2I& aBBox = BOX2I(),
                                                            const EDA_ANGLE& aAngle = ANGLE_0 ) const;
 
     /**
@@ -400,8 +396,7 @@ public:
      * @param aPositions is the list to populate by the VECTOR2I positions.
      * @param aLineCount is the number of lines (not recalculated here for efficiency reasons.
      */
-    void GetLinePositions( const RENDER_SETTINGS* aSettings, std::vector<VECTOR2I>& aPositions,
-                           int aLineCount ) const;
+    void GetLinePositions( const RENDER_SETTINGS* aSettings, std::vector<VECTOR2I>& aPositions, int aLineCount ) const;
 
     /**
      * Return the levenstein distance between two texts.
@@ -422,21 +417,21 @@ public:
      */
     virtual void Format( OUTPUTFORMATTER* aFormatter, int aControlBits ) const;
 
-    virtual EDA_ANGLE GetDrawRotation() const               { return GetTextAngle(); }
-    virtual VECTOR2I GetDrawPos() const                     { return GetTextPos(); }
+    virtual EDA_ANGLE GetDrawRotation() const { return GetTextAngle(); }
+    virtual VECTOR2I  GetDrawPos() const { return GetTextPos(); }
 
     virtual KIFONT::FONT* GetDrawFont( const RENDER_SETTINGS* aSettings ) const;
 
     virtual void ClearRenderCache();
     virtual void ClearBoundingBoxCache();
 
-    std::vector<std::unique_ptr<KIFONT::GLYPH>>*
-    GetRenderCache( const KIFONT::FONT* aFont, const wxString& forResolvedText,
-                    const VECTOR2I& aOffset = { 0, 0 } ) const;
+    std::vector<std::unique_ptr<KIFONT::GLYPH>>* GetRenderCache( const KIFONT::FONT* aFont,
+                                                                 const wxString&     forResolvedText,
+                                                                 const VECTOR2I&     aOffset = { 0, 0 } ) const;
 
     // Support for reading the cache from disk.
-    void SetupRenderCache( const wxString& aResolvedText, const KIFONT::FONT* aFont,
-                           const EDA_ANGLE& aAngle, const VECTOR2I& aOffset );
+    void SetupRenderCache( const wxString& aResolvedText, const KIFONT::FONT* aFont, const EDA_ANGLE& aAngle,
+                           const VECTOR2I& aOffset );
     void AddRenderCacheGlyph( const SHAPE_POLY_SET& aPoly );
 
     int Compare( const EDA_TEXT* aOther ) const;
@@ -445,10 +440,10 @@ public:
     bool operator<( const EDA_TEXT& aRhs ) const { return Compare( &aRhs ) < 0; }
     bool operator>( const EDA_TEXT& aRhs ) const { return Compare( &aRhs ) > 0; }
 
-    virtual bool HasHyperlink() const           { return !m_hyperlink.IsEmpty(); }
-    wxString     GetHyperlink() const           { return m_hyperlink; }
+    virtual bool HasHyperlink() const { return !m_hyperlink.IsEmpty(); }
+    wxString     GetHyperlink() const { return m_hyperlink; }
     void         SetHyperlink( wxString aLink ) { m_hyperlink = aLink; }
-    void         RemoveHyperlink()              { m_hyperlink = wxEmptyString; }
+    void         RemoveHyperlink() { m_hyperlink = wxEmptyString; }
 
     /**
      * Check if aURL is a valid hyperlink.
@@ -490,8 +485,8 @@ protected:
      * @param aText the single line of text to draw.
      * @param aPos the position of this line ).
      */
-    void printOneLineOfText( const RENDER_SETTINGS* aSettings, const VECTOR2I& aOffset,
-                             const COLOR4D& aColor, const wxString& aText, const VECTOR2I& aPos );
+    void printOneLineOfText( const RENDER_SETTINGS* aSettings, const VECTOR2I& aOffset, const COLOR4D& aColor,
+                             const wxString& aText, const VECTOR2I& aPos );
 
     bool containsURL() const;
 
@@ -505,22 +500,22 @@ protected:
     /**
      * A hyperlink URL.  If empty, this text object is not a hyperlink.
      */
-    wxString         m_hyperlink;
+    wxString m_hyperlink;
 
     mutable wxString m_activeUrl;
 
 private:
-    wxString         m_text;
-    wxString         m_shown_text;           // Cache of unescaped text for efficient access
-    bool             m_shown_text_has_text_var_refs = false;
+    wxString m_text;
+    wxString m_shown_text; // Cache of unescaped text for efficient access
+    bool     m_shown_text_has_text_var_refs = false;
 
     // Populated eagerly in cacheShownText() so reads from concurrent workers
     // (connection graph, API server, painters) see immutable storage without a
     // lock. Extracted from raw m_text (not m_shown_text) so backslash-escaped
     // ${...} literals do not fabricate dependency edges.
-    std::vector<TEXT_VAR_REF_KEY>                       m_text_var_refs;
+    std::vector<TEXT_VAR_REF_KEY> m_text_var_refs;
 
-    std::reference_wrapper<const EDA_IU_SCALE>          m_IuScale;
+    std::reference_wrapper<const EDA_IU_SCALE> m_IuScale;
 
     mutable std::unique_ptr<EDA_TEXT_RENDER_CACHE_DATA> m_render_cache;
 
@@ -533,22 +528,21 @@ private:
     mutable std::map<int, BBOX_CACHE_ENTRY> m_bbox_cache;
     mutable std::mutex                      m_bbox_cacheMutex;
 
-    TEXT_ATTRIBUTES  m_attributes;
-    wxString         m_unresolvedFontName;
-    VECTOR2I         m_pos;
-    bool             m_visible;                 // For SCH_FIELDs and PCB_FIELDs
+    TEXT_ATTRIBUTES m_attributes;
+    wxString        m_unresolvedFontName;
+    VECTOR2I        m_pos;
+    bool            m_visible; // For SCH_FIELDs and PCB_FIELDs
 };
 
 
 extern std::ostream& operator<<( std::ostream& aStream, const EDA_TEXT& aAttributes );
 
 
-template<>
+template <>
 struct std::hash<EDA_TEXT>
 {
     std::size_t operator()( const EDA_TEXT& aText ) const
     {
-        return hash_val( aText.GetText(), aText.GetAttributes(), aText.GetTextPos().x,
-                         aText.GetTextPos().y );
+        return hash_val( aText.GetText(), aText.GetAttributes(), aText.GetTextPos().x, aText.GetTextPos().y );
     }
 };

@@ -22,11 +22,10 @@
 #include <magic_enum.hpp>
 
 
-NLOHMANN_JSON_SERIALIZE_ENUM( JOB_EXPORT_PCB_FAB::UNITS,
-                              {
-                                      { JOB_EXPORT_PCB_FAB::UNITS::INCH, "in" },
-                                      { JOB_EXPORT_PCB_FAB::UNITS::MM, "mm" },
-                              } )
+NLOHMANN_JSON_SERIALIZE_ENUM( JOB_EXPORT_PCB_FAB::UNITS, {
+                                                                 { JOB_EXPORT_PCB_FAB::UNITS::INCH, "in" },
+                                                                 { JOB_EXPORT_PCB_FAB::UNITS::MM, "mm" },
+                                                         } )
 
 
 // The null entry comes first so that an unknown token loads as COUNT
@@ -50,16 +49,15 @@ NLOHMANN_JSON_SERIALIZE_ENUM( JOB_EXPORT_PCB_FAB::NET_NAMES,
                               } )
 
 
-JOB_EXPORT_PCB_FAB::JOB_EXPORT_PCB_FAB( const std::string& aType ) : JOB( aType, false )
+JOB_EXPORT_PCB_FAB::JOB_EXPORT_PCB_FAB( const std::string& aType ) :
+        JOB( aType, false )
 {
     m_params.emplace_back( new JOB_PARAM<wxString>( "drawing_sheet", &m_drawingSheet, m_drawingSheet ) );
     m_params.emplace_back( new JOB_PARAM<UNITS>( "units", &m_units, m_units ) );
     m_params.emplace_back( new JOB_PARAM<int>( "precision", &m_precision, m_precision ) );
     m_params.emplace_back( new JOB_PARAM_LIST<wxString>( "variant_names", &m_variantNames, m_variantNames ) );
-    m_params.emplace_back( new JOB_PARAM<bool>( "check_zones", &m_checkZonesBeforeExport,
-                                                 m_checkZonesBeforeExport ) );
-    m_params.emplace_back( new JOB_PARAM<wxString>( "field_bom_map.mfg_pn", &m_colMfgPn,
-                                                     m_colMfgPn ) );
+    m_params.emplace_back( new JOB_PARAM<bool>( "check_zones", &m_checkZonesBeforeExport, m_checkZonesBeforeExport ) );
+    m_params.emplace_back( new JOB_PARAM<wxString>( "field_bom_map.mfg_pn", &m_colMfgPn, m_colMfgPn ) );
     m_params.emplace_back( new JOB_PARAM<DATA_SET>( "data_set", &m_dataSet, m_dataSet ) );
     m_params.emplace_back( new JOB_PARAM<NET_NAMES>( "net_names", &m_netNames, m_netNames ) );
 }

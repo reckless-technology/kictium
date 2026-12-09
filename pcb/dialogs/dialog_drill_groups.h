@@ -48,18 +48,29 @@ public:
      */
     void Reload();
 
-    void OnBoardItemAdded( BOARD& aBoard [[maybe_unused]], BOARD_ITEM* aItem [[maybe_unused]] ) override { scheduleReload(); }
+    void OnBoardItemAdded( BOARD& aBoard [[maybe_unused]], BOARD_ITEM* aItem [[maybe_unused]] ) override
+    {
+        scheduleReload();
+    }
     void OnBoardItemsAdded( BOARD& aBoard [[maybe_unused]], std::vector<BOARD_ITEM*>& aItems [[maybe_unused]] ) override
     {
         scheduleReload();
     }
-    void OnBoardItemRemoved( BOARD& aBoard [[maybe_unused]], BOARD_ITEM* aItem [[maybe_unused]] ) override { scheduleReload(); }
-    void OnBoardItemsRemoved( BOARD& aBoard [[maybe_unused]], std::vector<BOARD_ITEM*>& aItems [[maybe_unused]] ) override
+    void OnBoardItemRemoved( BOARD& aBoard [[maybe_unused]], BOARD_ITEM* aItem [[maybe_unused]] ) override
     {
         scheduleReload();
     }
-    void OnBoardItemChanged( BOARD& aBoard [[maybe_unused]], BOARD_ITEM* aItem [[maybe_unused]] ) override { scheduleReload(); }
-    void OnBoardItemsChanged( BOARD& aBoard [[maybe_unused]], std::vector<BOARD_ITEM*>& aItems [[maybe_unused]] ) override
+    void OnBoardItemsRemoved( BOARD&                    aBoard [[maybe_unused]],
+                              std::vector<BOARD_ITEM*>& aItems [[maybe_unused]] ) override
+    {
+        scheduleReload();
+    }
+    void OnBoardItemChanged( BOARD& aBoard [[maybe_unused]], BOARD_ITEM* aItem [[maybe_unused]] ) override
+    {
+        scheduleReload();
+    }
+    void OnBoardItemsChanged( BOARD&                    aBoard [[maybe_unused]],
+                              std::vector<BOARD_ITEM*>& aItems [[maybe_unused]] ) override
     {
         scheduleReload();
     }
@@ -101,7 +112,6 @@ private:
     int m_detailRow;
 
     bool m_reloadPending;
-
 };
 
 #endif // DIALOG_DRILL_GROUPS_H

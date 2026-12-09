@@ -196,11 +196,9 @@ static bool affectsDrillModel( const BOARD_ITEM* aItem )
     {
     case PCB_PAD_T:
     case PCB_VIA_T:
-    case PCB_FOOTPRINT_T:
-        return true;
+    case PCB_FOOTPRINT_T: return true;
 
-    default:
-        return false;
+    default: return false;
     }
 }
 
@@ -259,7 +257,6 @@ void BOARD::RefreshDrillSymbolLayers()
 
     m_drillSymbolLayers = layers;
     m_drillSymbolPlacements = std::move( placements );
-
 }
 
 
@@ -463,26 +460,14 @@ void BOARD::incrementTimeStamp( bool aKeepDrcTrees )
 
     m_footprintCourtyardIndex.reset();
 
-    if( !m_IntersectsAreaCache.Empty()
-        || !m_IntersectsKeepoutCache.Empty()
-        || !m_EnclosedByAreaCache.Empty()
-        || !m_IntersectsCourtyardCache.Empty()
-        || !m_IntersectsFCourtyardCache.Empty()
-        || !m_IntersectsBCourtyardCache.Empty()
-        || !m_IntersectsCourtyardResultCache.Empty()
-        || !m_IntersectsFCourtyardResultCache.Empty()
-        || !m_IntersectsBCourtyardResultCache.Empty()
-        || !m_IntersectsAreaResultCache.Empty()
-        || !m_IntersectsKeepoutResultCache.Empty()
-        || !m_EnclosedByAreaResultCache.Empty()
-        || !m_LayerExpressionCache.empty()
-        || !m_ZoneBBoxCache.empty()
-        || m_CopperItemRTreeCache
-        || m_maxClearanceValue.has_value()
-        || !m_ZonesByNameCache.empty()
-        || !m_DeflatedZoneOutlineCache.empty()
-        || !m_ItemFieldCache.Empty()
-        || m_StackedMicroviaCache.has_value() )
+    if( !m_IntersectsAreaCache.Empty() || !m_IntersectsKeepoutCache.Empty() || !m_EnclosedByAreaCache.Empty()
+        || !m_IntersectsCourtyardCache.Empty() || !m_IntersectsFCourtyardCache.Empty()
+        || !m_IntersectsBCourtyardCache.Empty() || !m_IntersectsCourtyardResultCache.Empty()
+        || !m_IntersectsFCourtyardResultCache.Empty() || !m_IntersectsBCourtyardResultCache.Empty()
+        || !m_IntersectsAreaResultCache.Empty() || !m_IntersectsKeepoutResultCache.Empty()
+        || !m_EnclosedByAreaResultCache.Empty() || !m_LayerExpressionCache.empty() || !m_ZoneBBoxCache.empty()
+        || m_CopperItemRTreeCache || m_maxClearanceValue.has_value() || !m_ZonesByNameCache.empty()
+        || !m_DeflatedZoneOutlineCache.empty() || !m_ItemFieldCache.Empty() || m_StackedMicroviaCache.has_value() )
     {
         m_IntersectsAreaCache.Clear();
         m_IntersectsKeepoutCache.Clear();
@@ -930,8 +915,7 @@ bool BOARD::ResolveTextVar( wxString* token, const wxString& aVariantName, int a
         *token = GetProject()->GetProjectName();
         return true;
     }
-    else if( token->IsSameAs( wxT( "DRILL_OPERATIONS" ) )
-             || token->IsSameAs( wxT( "DRILL_SITES" ) )
+    else if( token->IsSameAs( wxT( "DRILL_OPERATIONS" ) ) || token->IsSameAs( wxT( "DRILL_SITES" ) )
              || token->IsSameAs( wxT( "DRILL_GROUPS" ) ) )
     {
         // Cached, because this resolves on every redraw of every text item and the model
@@ -1544,11 +1528,10 @@ void BOARD::CacheTriangulation( PROGRESS_REPORTER* aReporter, const std::vector<
 
     thread_pool& tp = GetKiCadThreadPool();
 
-    SHAPE_POLY_SET::TASK_SUBMITTER submitter =
-            [&tp]( std::function<void()> aTask )
-            {
-                tp.detach_task( std::move( aTask ) );
-            };
+    SHAPE_POLY_SET::TASK_SUBMITTER submitter = [&tp]( std::function<void()> aTask )
+    {
+        tp.detach_task( std::move( aTask ) );
+    };
 
     // Per layer, not per zone; a plane repeated across inner layers is otherwise one thread
     std::vector<std::pair<ZONE*, PCB_LAYER_ID>> work;
@@ -1639,17 +1622,16 @@ void BOARD::FixupEmbeddedData()
 
 wxString BOARD::GetUniqueZoneName( const wxString& aBaseName, const ZONE* aExclude ) const
 {
-    auto inUse =
-            [&]( const wxString& aName )
-            {
-                for( const ZONE* zone : m_zones )
-                {
-                    if( zone != aExclude && zone->GetZoneName() == aName )
-                        return true;
-                }
+    auto inUse = [&]( const wxString& aName )
+    {
+        for( const ZONE* zone : m_zones )
+        {
+            if( zone != aExclude && zone->GetZoneName() == aName )
+                return true;
+        }
 
-                return false;
-            };
+        return false;
+    };
 
     return MakeUniqueZoneName( aBaseName, inUse );
 }
@@ -1710,28 +1692,18 @@ void BOARD::Add( BOARD_ITEM* aBoardItem, ADD_MODE aMode, bool aSkipConnectivity 
         break;
 
     // this one uses a vector
-    case PCB_MARKER_T:
-        m_markers.push_back( (PCB_MARKER*) aBoardItem );
-        break;
+    case PCB_MARKER_T: m_markers.push_back( (PCB_MARKER*) aBoardItem ); break;
 
     // this one uses a vector
-    case PCB_GROUP_T:
-        m_groups.push_back( (PCB_GROUP*) aBoardItem );
-        break;
+    case PCB_GROUP_T: m_groups.push_back( (PCB_GROUP*) aBoardItem ); break;
 
-    case PCB_CONSTRAINT_T:
-        m_constraints.push_back( (PCB_CONSTRAINT*) aBoardItem );
-        break;
+    case PCB_CONSTRAINT_T: m_constraints.push_back( (PCB_CONSTRAINT*) aBoardItem ); break;
 
     // this one uses a vector
-    case PCB_GENERATOR_T:
-        m_generators.push_back( (PCB_GENERATOR*) aBoardItem );
-        break;
+    case PCB_GENERATOR_T: m_generators.push_back( (PCB_GENERATOR*) aBoardItem ); break;
 
     // this one uses a vector
-    case PCB_ZONE_T:
-        m_zones.push_back( (ZONE*) aBoardItem );
-        break;
+    case PCB_ZONE_T: m_zones.push_back( (ZONE*) aBoardItem ); break;
 
     case PCB_VIA_T:
         if( aMode == ADD_MODE::APPEND || aMode == ADD_MODE::BULK_APPEND )
@@ -1902,29 +1874,17 @@ void BOARD::Remove( BOARD_ITEM* aBoardItem, REMOVE_MODE aRemoveMode )
         break;
     }
 
-    case PCB_MARKER_T:
-        std::erase( m_markers, aBoardItem );
-        break;
+    case PCB_MARKER_T: std::erase( m_markers, aBoardItem ); break;
 
-    case PCB_GROUP_T:
-        std::erase( m_groups, aBoardItem );
-        break;
+    case PCB_GROUP_T: std::erase( m_groups, aBoardItem ); break;
 
-    case PCB_CONSTRAINT_T:
-        std::erase( m_constraints, aBoardItem );
-        break;
+    case PCB_CONSTRAINT_T: std::erase( m_constraints, aBoardItem ); break;
 
-    case PCB_ZONE_T:
-        std::erase( m_zones, aBoardItem );
-        break;
+    case PCB_ZONE_T: std::erase( m_zones, aBoardItem ); break;
 
-    case PCB_POINT_T:
-        std::erase( m_points, aBoardItem );
-        break;
+    case PCB_POINT_T: std::erase( m_points, aBoardItem ); break;
 
-    case PCB_GENERATOR_T:
-        std::erase( m_generators, aBoardItem );
-        break;
+    case PCB_GENERATOR_T: std::erase( m_generators, aBoardItem ); break;
 
     case PCB_FOOTPRINT_T:
         std::erase( m_footprints, aBoardItem );
@@ -1934,9 +1894,7 @@ void BOARD::Remove( BOARD_ITEM* aBoardItem, REMOVE_MODE aRemoveMode )
 
     case PCB_TRACE_T:
     case PCB_ARC_T:
-    case PCB_VIA_T:
-        std::erase( m_tracks, aBoardItem );
-        break;
+    case PCB_VIA_T: std::erase( m_tracks, aBoardItem ); break;
 
     case PCB_BARCODE_T:
     case PCB_DIM_ALIGNED_T:
@@ -2085,9 +2043,7 @@ void BOARD::RemoveAll( std::initializer_list<KICAD_T> aTypes )
             break;
 
         case PCB_ARC_T:
-        case PCB_VIA_T:
-            wxFAIL_MSG( wxT( "Use PCB_TRACE_T to remove all tracks, arcs, and vias" ) );
-            break;
+        case PCB_VIA_T: wxFAIL_MSG( wxT( "Use PCB_TRACE_T to remove all tracks, arcs, and vias" ) ); break;
 
         case PCB_SHAPE_T:
             std::copy( m_drawings.begin(), m_drawings.end(), std::back_inserter( removed ) );
@@ -2108,12 +2064,9 @@ void BOARD::RemoveAll( std::initializer_list<KICAD_T> aTypes )
         case PCB_STACKUP_TABLE_T:
         case PCB_DRILL_MAP_T:
         case PCB_TARGET_T:
-        case PCB_BARCODE_T:
-            wxFAIL_MSG( wxT( "Use PCB_SHAPE_T to remove all graphics and text" ) );
-            break;
+        case PCB_BARCODE_T: wxFAIL_MSG( wxT( "Use PCB_SHAPE_T to remove all graphics and text" ) ); break;
 
-        default:
-            wxFAIL_MSG( wxT( "BOARD::RemoveAll() needs more ::Type() support" ) );
+        default: wxFAIL_MSG( wxT( "BOARD::RemoveAll() needs more ::Type() support" ) );
         }
     }
 
@@ -2371,14 +2324,13 @@ BOARD_ITEM* BOARD::ResolveItem( const KIID& aID, bool aAllowNullptrReturn ) cons
 
     // Cache the item and return it.
     // The item MUST match the requested UUID.
-    const auto cacheAndReturn =
-            [&]( BOARD_ITEM& aItem ) -> BOARD_ITEM*
-            {
-                wxASSERT_MSG( aItem.m_Uuid == aID,
-                              wxT( "BOARD::ResolveItem() must only return an item that carries the requested UUID" ) );
-                CacheItemById( aItem );
-                return &aItem;
-            };
+    const auto cacheAndReturn = [&]( BOARD_ITEM& aItem ) -> BOARD_ITEM*
+    {
+        wxASSERT_MSG( aItem.m_Uuid == aID,
+                      wxT( "BOARD::ResolveItem() must only return an item that carries the requested UUID" ) );
+        CacheItemById( aItem );
+        return &aItem;
+    };
 
     // Linear scan fallback for items not in the cache.  Any hit is cached so
     // subsequent lookups for the same item are O(1).
@@ -2510,25 +2462,23 @@ BOARD_ITEM* BOARD::ResolveItem( const KIID& aID, bool aAllowNullptrReturn ) cons
 }
 
 
-
 int BOARD::RepairDuplicateItemUuids()
 {
     std::set<KIID> ids;
     int            duplicates = 0;
 
-    auto processItem =
-            [&]( BOARD_ITEM* aItem )
-            {
-                wxCHECK2( aItem, return );
+    auto processItem = [&]( BOARD_ITEM* aItem )
+    {
+        wxCHECK2( aItem, return );
 
-                if( ids.count( aItem->m_Uuid ) )
-                {
-                    duplicates++;
-                    RebindItemUuid( *aItem, KIID() );
-                }
+        if( ids.count( aItem->m_Uuid ) )
+        {
+            duplicates++;
+            RebindItemUuid( *aItem, KIID() );
+        }
 
-                ids.insert( aItem->m_Uuid );
-            };
+        ids.insert( aItem->m_Uuid );
+    };
 
     // Footprint IDs are the most important, so give them the first crack at "claiming" a
     // particular KIID.
@@ -2574,12 +2524,9 @@ int BOARD::RepairDuplicateItemUuids()
         case PCB_FOOTPRINT_T:
         case PCB_TRACE_T:
         case PCB_ARC_T:
-        case PCB_VIA_T:
-            break;
+        case PCB_VIA_T: break;
 
-        default:
-            processItem( item );
-            break;
+        default: processItem( item ); break;
         }
     }
 
@@ -2596,8 +2543,8 @@ wxString BOARD::ConvertCrossReferencesToKIIDs( const wxString& aSource ) const
     {
         // Check for escaped expressions: \${ or \@{
         // These should be copied verbatim without any ref→KIID conversion
-        if( aSource[i] == '\\' && i + 2 < sourceLen && aSource[i + 2] == '{' &&
-            ( aSource[i + 1] == '$' || aSource[i + 1] == '@' ) )
+        if( aSource[i] == '\\' && i + 2 < sourceLen && aSource[i + 2] == '{'
+            && ( aSource[i + 1] == '$' || aSource[i + 1] == '@' ) )
         {
             // Copy the escape sequence and the entire escaped expression
             newbuf.append( aSource[i] );     // backslash
@@ -2676,8 +2623,8 @@ wxString BOARD::ConvertKIIDsToCrossReferences( const wxString& aSource ) const
     {
         // Check for escaped expressions: \${ or \@{
         // These should be copied verbatim without any KIID→ref conversion
-        if( aSource[i] == '\\' && i + 2 < sourceLen && aSource[i + 2] == '{' &&
-            ( aSource[i + 1] == '$' || aSource[i + 1] == '@' ) )
+        if( aSource[i] == '\\' && i + 2 < sourceLen && aSource[i + 2] == '{'
+            && ( aSource[i + 1] == '$' || aSource[i + 1] == '@' ) )
         {
             // Copy the escape sequence and the entire escaped expression
             newbuf.append( aSource[i] );     // backslash
@@ -3009,8 +2956,7 @@ INSPECT_RESULT BOARD::Visit( INSPECTOR inspector, void* testData, const std::vec
 
             break;
 
-        default:
-            break;
+        default: break;
         }
     }
 
@@ -3188,8 +3134,7 @@ void BOARD::SynchronizeProperties()
 }
 
 
-static wxString FindVariantNameCaseInsensitive( const std::vector<wxString>& aNames,
-                                                const wxString& aVariantName )
+static wxString FindVariantNameCaseInsensitive( const std::vector<wxString>& aNames, const wxString& aVariantName )
 {
     for( const wxString& name : aNames )
     {
@@ -3235,9 +3180,7 @@ bool BOARD::HasVariant( const wxString& aVariantName ) const
 
 void BOARD::AddVariant( const wxString& aVariantName )
 {
-    if( aVariantName.IsEmpty()
-        || aVariantName.CmpNoCase( GetDefaultVariantName() ) == 0
-        || HasVariant( aVariantName ) )
+    if( aVariantName.IsEmpty() || aVariantName.CmpNoCase( GetDefaultVariantName() ) == 0 || HasVariant( aVariantName ) )
     {
         return;
     }
@@ -3324,8 +3267,7 @@ void BOARD::RenameVariant( const wxString& aOldName, const wxString& aNewName )
 
 void BOARD::CopyVariant( const wxString& aOldName, const wxString& aNewName, const wxString& aNewDescription )
 {
-    if( aOldName.IsEmpty() || aNewName.IsEmpty()
-        || aNewName.CmpNoCase( GetDefaultVariantName() ) == 0 )
+    if( aOldName.IsEmpty() || aNewName.IsEmpty() || aNewName.CmpNoCase( GetDefaultVariantName() ) == 0 )
     {
         return;
     }
@@ -3401,7 +3343,7 @@ wxArrayString BOARD::GetVariantNamesForUI() const
     for( const wxString& name : m_variantNames )
         names.Add( name );
 
-    names.Sort( SortVariantNames );  // SortVariantNames ensures the default is always first
+    names.Sort( SortVariantNames ); // SortVariantNames ensures the default is always first
 
     return names;
 }
@@ -3427,8 +3369,7 @@ void BOARD::ApplyNetChainNetclasses()
 
     // Nothing to derive and nothing left from a prior pass, so skip the cache wipe a rebuild
     // would cost on every resync of a board without chain overrides.
-    if( chainNetclasses.empty()
-            && !netSettings->HasChainPatternAssignments( NET_CHAIN_SOURCE::BOARD ) )
+    if( chainNetclasses.empty() && !netSettings->HasChainPatternAssignments( NET_CHAIN_SOURCE::BOARD ) )
     {
         return;
     }
@@ -3447,8 +3388,7 @@ void BOARD::ApplyNetChainNetclasses()
         if( it == chainNetclasses.end() || !netSettings->HasNetclass( it->second ) )
             continue;
 
-        netSettings->SetChainPatternAssignment( NET_CHAIN_SOURCE::BOARD, net->GetNetname(),
-                                                it->second );
+        netSettings->SetChainPatternAssignment( NET_CHAIN_SOURCE::BOARD, net->GetNetname(), it->second );
     }
 }
 
@@ -3508,9 +3448,8 @@ bool BOARD::SynchronizeComponentClasses( const std::unordered_set<wxString>& aNe
 {
     COMPONENT_CLASS_SETTINGS* settings = GetProject()->GetProjectFile().ComponentClassSettings().get();
 
-    return m_componentClassManager->SyncDynamicComponentClassAssignments( settings->GetComponentClassAssignments(),
-                                                                          settings->GetEnableSheetComponentClasses(),
-                                                                          aNewSheetPaths );
+    return m_componentClassManager->SyncDynamicComponentClassAssignments(
+            settings->GetComponentClassAssignments(), settings->GetEnableSheetComponentClasses(), aNewSheetPaths );
 }
 
 
@@ -4417,8 +4356,7 @@ void BOARD::ConvertBrdLayerToPolygonalContours( PCB_LAYER_ID aLayer, SHAPE_POLY_
         }
 
         // Configuration only. The symbols it asks for are drawn by the holes themselves
-        case PCB_DRILL_MAP_T:
-            break;
+        case PCB_DRILL_MAP_T: break;
 
         case PCB_DIM_ALIGNED_T:
         case PCB_DIM_CENTER_T:
@@ -4432,8 +4370,7 @@ void BOARD::ConvertBrdLayerToPolygonalContours( PCB_LAYER_ID aLayer, SHAPE_POLY_
             break;
         }
 
-        default:
-            break;
+        default: break;
         }
     }
 }
@@ -4443,9 +4380,8 @@ std::vector<BOARD_ITEM*> BOARD::collectOwnedItems() const
 {
     std::vector<BOARD_ITEM*> items;
 
-    items.reserve( m_tracks.size() + m_zones.size() + m_generators.size() + m_footprints.size()
-                   + m_drawings.size() + m_markers.size() + m_groups.size() + m_constraints.size()
-                   + m_points.size() );
+    items.reserve( m_tracks.size() + m_zones.size() + m_generators.size() + m_footprints.size() + m_drawings.size()
+                   + m_markers.size() + m_groups.size() + m_constraints.size() + m_points.size() );
 
     items.insert( items.end(), m_tracks.begin(), m_tracks.end() );
     items.insert( items.end(), m_zones.begin(), m_zones.end() );

@@ -31,14 +31,14 @@ public:
      */
     struct OPTIONS
     {
-        bool includeFootprints        = true;
-        bool includeLockedFootprints  = true;
-        bool includeTracks            = true;
-        bool includeVias              = true;
-        bool includeZones             = true;
+        bool includeFootprints = true;
+        bool includeLockedFootprints = true;
+        bool includeTracks = true;
+        bool includeVias = true;
+        bool includeZones = true;
         bool includeItemsOnTechLayers = true;
         bool includeBoardOutlineLayer = true;
-        bool includePcbTexts          = true;
+        bool includePcbTexts = true;
     };
 
     /**
@@ -59,7 +59,7 @@ private:
     void checkBoxClicked( wxCommandEvent& aEvent ) override;
     void allItemsClicked( wxCommandEvent& aEvent ) override;
 
-    void forceCheckboxStates( bool aNewState );
+    void            forceCheckboxStates( bool aNewState );
     wxCheckBoxState GetSuggestedAllItemsState( void );
 
     /// Reference to the options struct to fill.

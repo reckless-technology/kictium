@@ -25,12 +25,11 @@
 #include <widgets/html_window.h>
 
 
-HTML_WINDOW::HTML_WINDOW( wxWindow* aParent, wxWindowID aId, const wxPoint& aPos,
-                          const wxSize& aSize, long aStyle, const wxString& aName ) :
+HTML_WINDOW::HTML_WINDOW( wxWindow* aParent, wxWindowID aId, const wxPoint& aPos, const wxSize& aSize, long aStyle,
+                          const wxString& aName ) :
         wxHtmlWindow( aParent, aId, aPos, aSize, aStyle, aName )
 {
-    Bind( wxEVT_SYS_COLOUR_CHANGED,
-          wxSysColourChangedEventHandler( HTML_WINDOW::onThemeChanged ), this );
+    Bind( wxEVT_SYS_COLOUR_CHANGED, wxSysColourChangedEventHandler( HTML_WINDOW::onThemeChanged ), this );
 
     Connect( wxEVT_RIGHT_UP, wxMouseEventHandler( HTML_WINDOW::onRightClick ), nullptr, this );
     Connect( wxEVT_COMMAND_MENU_SELECTED, wxMenuEventHandler( HTML_WINDOW::onMenuEvent ), nullptr, this );
@@ -40,8 +39,8 @@ HTML_WINDOW::HTML_WINDOW( wxWindow* aParent, wxWindowID aId, const wxPoint& aPos
 
 HTML_WINDOW::~HTML_WINDOW()
 {
-	// Disconnect Events
-	Disconnect( wxEVT_RIGHT_UP, wxMouseEventHandler( HTML_WINDOW::onRightClick ), nullptr, this );
+    // Disconnect Events
+    Disconnect( wxEVT_RIGHT_UP, wxMouseEventHandler( HTML_WINDOW::onRightClick ), nullptr, this );
     Disconnect( wxEVT_COMMAND_MENU_SELECTED, wxMenuEventHandler( HTML_WINDOW::onMenuEvent ), nullptr, this );
     Unbind( wxEVT_CHAR_HOOK, wxKeyEventHandler( HTML_WINDOW::onCharHook ), this );
 }
@@ -51,14 +50,13 @@ bool HTML_WINDOW::SetPage( const wxString& aSource )
 {
     m_pageSource = aSource;
 
-    wxColour fgColor   = wxSystemSettings::GetColour( wxSYS_COLOUR_WINDOWTEXT );
-    wxColour bgColor   = wxSystemSettings::GetColour( wxSYS_COLOUR_WINDOW );
+    wxColour fgColor = wxSystemSettings::GetColour( wxSYS_COLOUR_WINDOWTEXT );
+    wxColour bgColor = wxSystemSettings::GetColour( wxSYS_COLOUR_WINDOW );
     wxColour linkColor = wxSystemSettings::GetColour( wxSYS_COLOUR_HOTLIGHT );
 
-    wxString html = wxString::Format( wxT( "<html>\n<body text='%s' bgcolor='%s' link='%s'>\n" ),
-                                      fgColor.GetAsString( wxC2S_HTML_SYNTAX ),
-                                      bgColor.GetAsString( wxC2S_HTML_SYNTAX ),
-                                      linkColor.GetAsString( wxC2S_HTML_SYNTAX ) );
+    wxString html = wxString::Format(
+            wxT( "<html>\n<body text='%s' bgcolor='%s' link='%s'>\n" ), fgColor.GetAsString( wxC2S_HTML_SYNTAX ),
+            bgColor.GetAsString( wxC2S_HTML_SYNTAX ), linkColor.GetAsString( wxC2S_HTML_SYNTAX ) );
     html.Append( aSource );
     html.Append( wxT( "\n</body>\n</html>" ) );
 
@@ -90,7 +88,7 @@ bool HTML_WINDOW::ScrollToAnchor( const wxString& aAnchor )
 }
 
 
-void HTML_WINDOW::onThemeChanged( wxSysColourChangedEvent &aEvent [[maybe_unused]] )
+void HTML_WINDOW::onThemeChanged( wxSysColourChangedEvent& aEvent [[maybe_unused]] )
 {
     ThemeChanged();
 }
@@ -120,16 +118,11 @@ void HTML_WINDOW::onCharHook( wxKeyEvent& aEvent )
     {
         switch( aEvent.GetKeyCode() )
         {
-        case 'A':
-            SelectAll();
-            return;
+        case 'A': SelectAll(); return;
 
-        case 'C':
-            doCopySelection();
-            return;
+        case 'C': doCopySelection(); return;
 
-        default:
-            break;
+        default: break;
         }
     }
 #ifdef __WXMAC__
@@ -161,12 +154,10 @@ void HTML_WINDOW::doCopySelection()
     if( wxTheClipboard->Open() )
     {
         bool primarySelection = wxTheClipboard->IsUsingPrimarySelection();
-        wxTheClipboard->UsePrimarySelection( false );   // required to use the main clipboard
+        wxTheClipboard->UsePrimarySelection( false ); // required to use the main clipboard
         wxTheClipboard->SetData( new wxTextDataObject( selectedText ) );
         wxTheClipboard->Flush(); // Allow data to be available after closing KiCad
         wxTheClipboard->Close();
         wxTheClipboard->UsePrimarySelection( primarySelection );
     }
 }
-
-

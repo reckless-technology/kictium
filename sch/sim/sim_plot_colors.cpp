@@ -52,15 +52,13 @@ inline bool operator>=( SIM_PLOT_COLORS::COLOR_SET& x, int y )
 }
 
 
-inline SIM_PLOT_COLORS::COLOR_SET operator+( SIM_PLOT_COLORS::COLOR_SET x,
-                                             SIM_PLOT_COLORS::COLOR_SET y )
+inline SIM_PLOT_COLORS::COLOR_SET operator+( SIM_PLOT_COLORS::COLOR_SET x, SIM_PLOT_COLORS::COLOR_SET y )
 {
     return static_cast<SIM_PLOT_COLORS::COLOR_SET>( static_cast<int>( x ) + static_cast<int>( y ) );
 }
 
 
-inline SIM_PLOT_COLORS::COLOR_SET operator-( SIM_PLOT_COLORS::COLOR_SET x,
-                                             SIM_PLOT_COLORS::COLOR_SET y )
+inline SIM_PLOT_COLORS::COLOR_SET operator-( SIM_PLOT_COLORS::COLOR_SET x, SIM_PLOT_COLORS::COLOR_SET y )
 {
     return static_cast<SIM_PLOT_COLORS::COLOR_SET>( static_cast<int>( x ) - static_cast<int>( y ) );
 }
@@ -131,7 +129,7 @@ wxColour SIM_PLOT_COLORS::GenerateColor( std::map<wxString, wxColour> aTraceColo
     {
         bool hasColor = false;
 
-        for( const auto& [ vectorName, traceColor ] : aTraceColors )
+        for( const auto& [vectorName, traceColor] : aTraceColors )
         {
             if( traceColor == GetPlotColor( i ) )
             {

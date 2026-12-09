@@ -41,10 +41,9 @@ SPICE_SETTINGS::SPICE_SETTINGS( JSON_SETTINGS* aParent, const std::string& aPath
 }
 
 
-bool SPICE_SETTINGS::operator==( const SPICE_SETTINGS&aRhs ) const
+bool SPICE_SETTINGS::operator==( const SPICE_SETTINGS& aRhs ) const
 {
-    return m_workbookFilename == aRhs.m_workbookFilename
-            && m_fixIncludePaths == aRhs.m_fixIncludePaths;
+    return m_workbookFilename == aRhs.m_workbookFilename && m_fixIncludePaths == aRhs.m_fixIncludePaths;
 }
 
 
@@ -52,8 +51,8 @@ NGSPICE_SETTINGS::NGSPICE_SETTINGS( JSON_SETTINGS* aParent, const std::string& a
         SPICE_SETTINGS( aParent, aPath ),
         m_compatibilityMode( NGSPICE_COMPATIBILITY_MODE::LT_PSPICE )
 {
-    m_params.emplace_back( new PARAM_ENUM<NGSPICE_COMPATIBILITY_MODE>( "model_mode",
-            &m_compatibilityMode, NGSPICE_COMPATIBILITY_MODE::LT_PSPICE,
+    m_params.emplace_back( new PARAM_ENUM<NGSPICE_COMPATIBILITY_MODE>(
+            "model_mode", &m_compatibilityMode, NGSPICE_COMPATIBILITY_MODE::LT_PSPICE,
             NGSPICE_COMPATIBILITY_MODE::USER_CONFIG, NGSPICE_COMPATIBILITY_MODE::HSPICE ) );
 
     m_params.emplace_back( new PARAM_MAP<wxString>( "options", &m_options, {} ) );
@@ -165,9 +164,8 @@ wxString NGSPICE_SETTINGS::GetOptionsDirective() const
 
 const std::vector<std::string>& NGSPICE_SETTINGS::SupportedOptions()
 {
-    static const std::vector<std::string> options = { "method", "reltol", "abstol", "vntol", "chgtol",
-                                                      "trtol",  "gmin",   "gshunt", "rshunt", "itl1",
-                                                      "itl4",   "temp",   "tnom" };
+    static const std::vector<std::string> options = { "method", "reltol", "abstol", "vntol", "chgtol", "trtol", "gmin",
+                                                      "gshunt", "rshunt", "itl1",   "itl4",  "temp",   "tnom" };
 
     return options;
 }

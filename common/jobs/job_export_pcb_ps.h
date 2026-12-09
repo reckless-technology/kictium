@@ -41,12 +41,12 @@ public:
         MULTI
     };
 
-    GEN_MODE  m_genMode;
-    double    m_trackWidthCorrection;
-    double    m_XScaleAdjust;
-    double    m_YScaleAdjust;
-    bool      m_forceA4;
-    bool      m_useGlobalSettings;
+    GEN_MODE m_genMode;
+    double   m_trackWidthCorrection;
+    double   m_XScaleAdjust;
+    double   m_YScaleAdjust;
+    bool     m_forceA4;
+    bool     m_useGlobalSettings;
 };
 
 #endif

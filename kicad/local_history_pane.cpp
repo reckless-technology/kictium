@@ -103,7 +103,7 @@ void LOCAL_HISTORY_PANE::RefreshHistory( const wxString& aProjectPath )
 
         // Calculate relative time
         wxTimeSpan elapsed = now - info.date;
-        wxString timeStr;
+        wxString   timeStr;
 
         if( elapsed.GetMinutes() < 1 )
         {
@@ -175,14 +175,15 @@ void LOCAL_HISTORY_PANE::OnRightClick( wxListEvent& aEvent )
     if( item < 0 || item >= static_cast<long>( m_commits.size() ) )
         return;
 
-    wxMenu menu;
+    wxMenu      menu;
     wxMenuItem* restore = menu.Append( wxID_ANY, _( "Restore Commit" ) );
-    menu.Bind( wxEVT_MENU,
-               [this, item]( wxCommandEvent& )
-               {
-                   m_frame->RestoreCommitFromHistory( m_commits[item].hash );
-               },
-               restore->GetId() );
+    menu.Bind(
+            wxEVT_MENU,
+            [this, item]( wxCommandEvent& )
+            {
+                m_frame->RestoreCommitFromHistory( m_commits[item].hash );
+            },
+            restore->GetId() );
     PopupMenu( &menu );
 }
 

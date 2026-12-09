@@ -38,7 +38,7 @@ public:
      *                  that reaches the board only when the dialog is accepted.
      */
     PANEL_SETUP_MASK_AND_PASTE( wxWindow* aParentWindow, PCB_EDIT_FRAME* aFrame, BOARD_DESIGN_SETTINGS& aSettings );
-    ~PANEL_SETUP_MASK_AND_PASTE( ) { };
+    ~PANEL_SETUP_MASK_AND_PASTE() {};
 
     bool TransferDataToWindow() override;
     bool TransferDataFromWindow() override;
@@ -79,13 +79,13 @@ private:
     /// Writes the shared fields changed since they were read, returning true when one was
     bool writeEditedDefaults();
 
-    PCB_EDIT_FRAME*         m_Frame;
-    BOARD_DESIGN_SETTINGS*  m_BrdSettings;
+    PCB_EDIT_FRAME*        m_Frame;
+    BOARD_DESIGN_SETTINGS* m_BrdSettings;
 
-    UNIT_BINDER             m_maskExpansion;
-    UNIT_BINDER             m_maskMinWidth;
-    UNIT_BINDER             m_maskToCopperClearance;
-    MARGIN_OFFSET_BINDER    m_pasteMargin;
+    UNIT_BINDER          m_maskExpansion;
+    UNIT_BINDER          m_maskMinWidth;
+    UNIT_BINDER          m_maskToCopperClearance;
+    MARGIN_OFFSET_BINDER m_pasteMargin;
 
     /// The rule pages that also hold these values, where they do
     wxString m_maskExpansionPage;
@@ -98,5 +98,3 @@ private:
     int m_maskMinWidthLoaded = 0;
     int m_pasteMarginLoaded = 0;
 };
-
-

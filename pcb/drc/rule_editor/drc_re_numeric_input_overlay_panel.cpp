@@ -30,9 +30,9 @@
 #include <wx/textctrl.h>
 
 
-DRC_RE_NUMERIC_INPUT_OVERLAY_PANEL::DRC_RE_NUMERIC_INPUT_OVERLAY_PANEL( wxWindow* aParent,
+DRC_RE_NUMERIC_INPUT_OVERLAY_PANEL::DRC_RE_NUMERIC_INPUT_OVERLAY_PANEL( wxWindow*                             aParent,
                                                                         DRC_RE_NUMERIC_INPUT_CONSTRAINT_DATA* aData,
-                                                                        EDA_UNITS aUnits ) :
+                                                                        EDA_UNITS                             aUnits ) :
         DRC_RE_BITMAP_OVERLAY_PANEL( aParent ),
         m_data( aData ),
         m_unitsProvider( pcbIUScale, aUnits )
@@ -127,8 +127,7 @@ bool DRC_RE_NUMERIC_INPUT_OVERLAY_PANEL::TransferDataFromWindow()
 }
 
 
-bool DRC_RE_NUMERIC_INPUT_OVERLAY_PANEL::ValidateInputs( int* aErrorCount,
-                                                         wxString* aValidationMessage )
+bool DRC_RE_NUMERIC_INPUT_OVERLAY_PANEL::ValidateInputs( int* aErrorCount, wxString* aValidationMessage )
 {
     ClearFieldErrors();
 
@@ -148,9 +147,7 @@ bool DRC_RE_NUMERIC_INPUT_OVERLAY_PANEL::ValidateInputs( int* aErrorCount,
 
                 switch( numValidator->GetValidationState() )
                 {
-                case VALIDATOR_NUMERIC_CTRL::VALIDATION_STATE::Empty:
-                    errorMsg = _( "Value is required." );
-                    break;
+                case VALIDATOR_NUMERIC_CTRL::VALIDATION_STATE::Empty: errorMsg = _( "Value is required." ); break;
                 case VALIDATOR_NUMERIC_CTRL::VALIDATION_STATE::NotNumeric:
                     errorMsg = _( "Value must be a number." );
                     break;
@@ -160,8 +157,7 @@ bool DRC_RE_NUMERIC_INPUT_OVERLAY_PANEL::ValidateInputs( int* aErrorCount,
                 case VALIDATOR_NUMERIC_CTRL::VALIDATION_STATE::NotGreaterThanZero:
                     errorMsg = _( "Value must be greater than 0." );
                     break;
-                default:
-                    break;
+                default: break;
                 }
 
                 if( !errorMsg.IsEmpty() )

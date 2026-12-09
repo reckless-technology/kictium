@@ -32,15 +32,12 @@ class DIALOG_LIB_NEW_SYMBOL : public DIALOG_LIB_NEW_SYMBOL_BASE
 public:
     DIALOG_LIB_NEW_SYMBOL( EDA_DRAW_FRAME* aParent, const wxArrayString& aSymbolNames,
                            const std::function<int( const wxString& aItem )>& aDisplayStyleCallback,
-                           const wxString& aInheritFromSymbolName,
-                           std::function<bool( const wxString& newName )> aValidator );
+                           const wxString&                                    aInheritFromSymbolName,
+                           std::function<bool( const wxString& newName )>     aValidator );
 
     ~DIALOG_LIB_NEW_SYMBOL();
 
-    void SetName( const wxString& name ) override
-    {
-        m_textName->SetValue( UnescapeString( name ) );
-    }
+    void SetName( const wxString& name ) override { m_textName->SetValue( UnescapeString( name ) ); }
 
     wxString GetName() const override
     {
@@ -52,19 +49,16 @@ public:
         return name;
     }
 
-    wxString GetParentSymbolName() const
-    {
-        return EscapeString( m_comboInheritanceSelect->GetValue(), CTX_LIBID );
-    }
+    wxString GetParentSymbolName() const { return EscapeString( m_comboInheritanceSelect->GetValue(), CTX_LIBID ); }
 
-    void SetReference( const wxString& reference ) { m_textReference->SetValue( reference ); }
+    void     SetReference( const wxString& reference ) { m_textReference->SetValue( reference ); }
     wxString GetReference() { return m_textReference->GetValue(); }
 
     void SetPartCount( int count ) { m_spinPartCount->SetValue( count ); }
-    int GetUnitCount() { return m_spinPartCount->GetValue(); }
+    int  GetUnitCount() { return m_spinPartCount->GetValue(); }
 
     void SetAlternateBodyStyle( bool enable ) { m_checkHasAlternateBodyStyle->SetValue( enable ); }
-    bool GetAlternateBodyStyle()  { return m_checkHasAlternateBodyStyle->GetValue(); }
+    bool GetAlternateBodyStyle() { return m_checkHasAlternateBodyStyle->GetValue(); }
 
     void SetPowerSymbol( bool enable ) { m_checkIsPowerSymbol->SetValue( enable ); }
     bool GetPowerSymbol() { return m_checkIsPowerSymbol->GetValue(); }
@@ -79,7 +73,7 @@ public:
     bool GetIncludeOnBoard() const { return !m_excludeFromBoardCheckBox->GetValue(); }
 
     void SetPinTextPosition( int position ) { m_pinTextPosition.SetValue( position ); }
-    int GetPinTextPosition() { return m_pinTextPosition.GetValue(); }
+    int  GetPinTextPosition() { return m_pinTextPosition.GetValue(); }
 
     void SetKeepDatasheet( bool keep ) { m_checkKeepDatasheet->SetValue( keep ); }
     bool GetKeepDatasheet() { return m_checkKeepDatasheet->GetValue(); }

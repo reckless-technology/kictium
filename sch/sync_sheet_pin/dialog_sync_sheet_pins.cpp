@@ -36,15 +36,17 @@
 #include <sch_drawing_tools.h>
 
 
-DIALOG_SYNC_SHEET_PINS::DIALOG_SYNC_SHEET_PINS(
-        wxWindow* aParent, std::list<SCH_SHEET_PATH> aSheetPath,
-        std::shared_ptr<SHEET_SYNCHRONIZATION_AGENT> aAgent, SCH_SHEET* aInitialSheet ) :
-        DIALOG_SYNC_SHEET_PINS_BASE( aParent ), m_agent( std::move( aAgent ) ),
-        m_lastEditSheet( nullptr ), m_placeItemKind( PlaceItemKind::UNDEFINED ),
+DIALOG_SYNC_SHEET_PINS::DIALOG_SYNC_SHEET_PINS( wxWindow* aParent, std::list<SCH_SHEET_PATH> aSheetPath,
+                                                std::shared_ptr<SHEET_SYNCHRONIZATION_AGENT> aAgent,
+                                                SCH_SHEET*                                   aInitialSheet ) :
+        DIALOG_SYNC_SHEET_PINS_BASE( aParent ),
+        m_agent( std::move( aAgent ) ),
+        m_lastEditSheet( nullptr ),
+        m_placeItemKind( PlaceItemKind::UNDEFINED ),
         m_currentTemplate( nullptr )
 {
-    wxImageList* imageList = new wxImageList( SYNC_SHEET_PIN_PREFERENCE::NORMAL_WIDTH,
-                                              SYNC_SHEET_PIN_PREFERENCE::NORMAL_HEIGHT );
+    wxImageList* imageList =
+            new wxImageList( SYNC_SHEET_PIN_PREFERENCE::NORMAL_WIDTH, SYNC_SHEET_PIN_PREFERENCE::NORMAL_HEIGHT );
 
     for( const auto& [icon_idx, bitmap] : SYNC_SHEET_PIN_PREFERENCE::GetBookctrlPageIcon() )
     {
@@ -61,8 +63,8 @@ DIALOG_SYNC_SHEET_PINS::DIALOG_SYNC_SHEET_PINS(
     {
         auto                   sheet = sheet_path.Last();
         wxString               fileName = sheet->GetFileName();
-        PANEL_SYNC_SHEET_PINS* page = new PANEL_SYNC_SHEET_PINS( m_notebook, sheet, m_notebook,
-                                                                 ++count, *m_agent, sheet_path );
+        PANEL_SYNC_SHEET_PINS* page =
+                new PANEL_SYNC_SHEET_PINS( m_notebook, sheet, m_notebook, ++count, *m_agent, sheet_path );
         bool hasUndefined = page->HasUndefinedSheetPing();
         m_notebook->AddPage( page, sheet->GetShownName( FOR_GUI ), {}, hasUndefined );
         page->UpdateForms();
@@ -94,11 +96,9 @@ DIALOG_SYNC_SHEET_PINS::DIALOG_SYNC_SHEET_PINS(
 
             for( auto& panel : panel_list )
             {
-                SHEET_SYNCHRONIZATION_MODEL* model =
-                        panel->GetModel( SHEET_SYNCHRONIZATION_MODEL::HIRE_LABEL ).get();
+                SHEET_SYNCHRONIZATION_MODEL* model = panel->GetModel( SHEET_SYNCHRONIZATION_MODEL::HIRE_LABEL ).get();
                 sheet_sync_models.push_back( model );
-                sheet_change_notifiers.push_back(
-                        std::make_shared<SHEET_FILE_CHANGE_NOTIFIER>( model, panel ) );
+                sheet_change_notifiers.push_back( std::make_shared<SHEET_FILE_CHANGE_NOTIFIER>( model, panel ) );
             }
 
             for( auto& notifier : sheet_change_notifiers )
@@ -142,21 +142,21 @@ void DIALOG_SYNC_SHEET_PINS::EndPlaceItem( EDA_ITEM* aNewItem )
     if( !aNewItem )
         return;
 
-    auto post_end_place_item =
-            std::shared_ptr<std::nullptr_t>( nullptr,
-                                             [&]( std::nullptr_t )
-                                             {
-                                                 m_placementTemplateSet.erase( m_currentTemplate );
+    auto post_end_place_item = std::shared_ptr<std::nullptr_t>( nullptr,
+                                                                [&]( std::nullptr_t )
+                                                                {
+                                                                    m_placementTemplateSet.erase( m_currentTemplate );
 
-                                                 if( m_placementTemplateSet.empty() )
-                                                 {
-                                                     EndPlacement();
-                                                 }
-                                                 else
-                                                 {
-                                                     m_currentTemplate = *m_placementTemplateSet.begin();
-                                                 }
-                                             } );
+                                                                    if( m_placementTemplateSet.empty() )
+                                                                    {
+                                                                        EndPlacement();
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        m_currentTemplate =
+                                                                                *m_placementTemplateSet.begin();
+                                                                    }
+                                                                } );
 
 
     if( m_lastEditSheet && m_panels.find( m_lastEditSheet ) != m_panels.end() )
@@ -166,8 +166,7 @@ void DIALOG_SYNC_SHEET_PINS::EndPlaceItem( EDA_ITEM* aNewItem )
         auto  new_item = static_cast<SCH_HIERLABEL*>( aNewItem );
 
         //Usr may edit the name or shape while placing the new item , do sync if either differs
-        if( template_item->GetText() != new_item->GetText()
-            || template_item->GetShape() != new_item->GetShape() )
+        if( template_item->GetText() != new_item->GetText() || template_item->GetShape() != new_item->GetShape() )
         {
             m_agent->ModifyItem(
                     template_item,
@@ -177,9 +176,8 @@ void DIALOG_SYNC_SHEET_PINS::EndPlaceItem( EDA_ITEM* aNewItem )
                         template_item->SetShape( new_item->GetShape() );
                     },
                     panel->GetSheetPath(),
-                    PlaceItemKind::SHEET_PIN == m_placeItemKind
-                            ? SHEET_SYNCHRONIZATION_ITEM_KIND::HIERLABEL
-                            : SHEET_SYNCHRONIZATION_ITEM_KIND::SHEET_PIN );
+                    PlaceItemKind::SHEET_PIN == m_placeItemKind ? SHEET_SYNCHRONIZATION_ITEM_KIND::HIERLABEL
+                                                                : SHEET_SYNCHRONIZATION_ITEM_KIND::SHEET_PIN );
         }
 
         panel->UpdateForms();

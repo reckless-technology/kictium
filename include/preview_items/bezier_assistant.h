@@ -34,15 +34,14 @@ namespace PREVIEW
     class BEZIER_ASSISTANT : public EDA_ITEM
     {
     public:
-        BEZIER_ASSISTANT( const BEZIER_GEOM_MANAGER& aManager, const EDA_IU_SCALE& aIuScale,
-                          EDA_UNITS aUnits );
+        BEZIER_ASSISTANT( const BEZIER_GEOM_MANAGER& aManager, const EDA_IU_SCALE& aIuScale, EDA_UNITS aUnits );
 
         const BOX2I ViewBBox() const override;
 
         std::vector<int> ViewGetLayers() const override
         {
-            return { LAYER_SELECT_OVERLAY,      // Assistant graphics
-                     LAYER_GP_OVERLAY };        // Drop shadows
+            return { LAYER_SELECT_OVERLAY, // Assistant graphics
+                     LAYER_GP_OVERLAY };   // Drop shadows
         }
 
         /**

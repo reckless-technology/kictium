@@ -52,8 +52,7 @@
 static constexpr int PREVIEW_TILE_PITCHES = 6;
 
 
-DIALOG_VIA_STITCH_PROPERTIES::DIALOG_VIA_STITCH_PROPERTIES( PCB_BASE_EDIT_FRAME* aFrame,
-                                                            PCB_VIA_STITCH*      aStitch ) :
+DIALOG_VIA_STITCH_PROPERTIES::DIALOG_VIA_STITCH_PROPERTIES( PCB_BASE_EDIT_FRAME* aFrame, PCB_VIA_STITCH* aStitch ) :
         DIALOG_VIA_STITCH_PROPERTIES_BASE( aFrame ),
         m_frame( aFrame ),
         m_stitch( aStitch )
@@ -62,20 +61,16 @@ DIALOG_VIA_STITCH_PROPERTIES::DIALOG_VIA_STITCH_PROPERTIES( PCB_BASE_EDIT_FRAME*
 
     SetTitle( _( "Via Stitching Properties" ) );
 
-    m_pitchBinder = std::make_unique<UNIT_BINDER>( m_frame, m_pitchLabel, m_pitchCtrl,
-                                                   m_textSizeUnits );
-    m_posXBinder  = std::make_unique<UNIT_BINDER>( m_frame, m_posXLabel, m_posXCtrl,
-                                                   m_posXUnits );
-    m_posYBinder  = std::make_unique<UNIT_BINDER>( m_frame, m_posYLabel, m_posYCtrl,
-                                                   m_posYUnits );
+    m_pitchBinder = std::make_unique<UNIT_BINDER>( m_frame, m_pitchLabel, m_pitchCtrl, m_textSizeUnits );
+    m_posXBinder = std::make_unique<UNIT_BINDER>( m_frame, m_posXLabel, m_posXCtrl, m_posXUnits );
+    m_posYBinder = std::make_unique<UNIT_BINDER>( m_frame, m_posYLabel, m_posYCtrl, m_posYUnits );
 
-    auto onNetChanged =
-            [this]( wxCommandEvent& aEvt )
-            {
-                updateWorkingCopyFromUI();
-                redrawPreview();
-                aEvt.Skip();
-            };
+    auto onNetChanged = [this]( wxCommandEvent& aEvt )
+    {
+        updateWorkingCopyFromUI();
+        redrawPreview();
+        aEvt.Skip();
+    };
 
     m_netSelector->SetNetInfo( &m_frame->GetBoard()->GetNetInfo() );
     m_netSelector->Bind( FILTERED_ITEM_SELECTED, onNetChanged );
@@ -156,8 +151,7 @@ bool DIALOG_VIA_STITCH_PROPERTIES::TransferDataFromWindow()
 
     m_stitch->SetPitch( m_pitchBinder->GetIntValue() );
     m_stitch->SetMode( static_cast<PCB_VIA_STITCH_MODE>( m_modeCombo->GetSelection() ) );
-    m_stitch->SetLayout(
-            static_cast<PCB_VIA_STITCH_LAYOUT>( m_patternCombo->GetSelection() ) );
+    m_stitch->SetLayout( static_cast<PCB_VIA_STITCH_LAYOUT>( m_patternCombo->GetSelection() ) );
 
     unsigned long seedVal = 0;
     if( m_seedCtrl->GetValue().ToULong( &seedVal ) )
@@ -171,8 +165,7 @@ bool DIALOG_VIA_STITCH_PROPERTIES::TransferDataFromWindow()
         m_stitch->Move( delta );
 
     // Propagate any via-template edits the user made via the Configure button.
-    m_stitch->SetTemplateItem( wxS( "via" ),
-                               std::make_unique<PCB_VIA>( *m_workingCopy->ViaTemplate() ) );
+    m_stitch->SetTemplateItem( wxS( "via" ), std::make_unique<PCB_VIA>( *m_workingCopy->ViaTemplate() ) );
 
     return true;
 }
@@ -218,9 +211,8 @@ void DIALOG_VIA_STITCH_PROPERTIES::OnUpdateUI( wxUpdateUIEvent& event [[maybe_un
     m_guardNetSelector->Enable( !stitching );
 
     // The seed control is only used for the Poisson layout.
-    PCB_VIA_STITCH_LAYOUT layout =
-            static_cast<PCB_VIA_STITCH_LAYOUT>( m_patternCombo->GetSelection() );
-    bool poisson = stitching && ( layout == PCB_VIA_STITCH_LAYOUT::POISSON );
+    PCB_VIA_STITCH_LAYOUT layout = static_cast<PCB_VIA_STITCH_LAYOUT>( m_patternCombo->GetSelection() );
+    bool                  poisson = stitching && ( layout == PCB_VIA_STITCH_LAYOUT::POISSON );
 
     m_seedLabel->Enable( poisson );
     m_seedCtrl->Enable( poisson );
@@ -242,8 +234,7 @@ void DIALOG_VIA_STITCH_PROPERTIES::updateWorkingCopyFromUI()
 
     m_workingCopy->SetPitch( m_pitchBinder->GetIntValue() );
     m_workingCopy->SetMode( static_cast<PCB_VIA_STITCH_MODE>( m_modeCombo->GetSelection() ) );
-    m_workingCopy->SetLayout(
-            static_cast<PCB_VIA_STITCH_LAYOUT>( m_patternCombo->GetSelection() ) );
+    m_workingCopy->SetLayout( static_cast<PCB_VIA_STITCH_LAYOUT>( m_patternCombo->GetSelection() ) );
 
     unsigned long seedVal = 0;
     if( m_seedCtrl->GetValue().ToULong( &seedVal ) )
@@ -270,10 +261,8 @@ void DIALOG_VIA_STITCH_PROPERTIES::prepareCanvas()
     view->GetGAL()->SetAxesEnabled( false );
 
     // A faint crosshair at the tile origin as a reference point
-    COLOR4D axisColor =
-            m_frame->GetColorSettings()->GetColor( LAYER_GRID );
-    m_axisOrigin = new KIGFX::ORIGIN_VIEWITEM( axisColor, KIGFX::ORIGIN_VIEWITEM::CROSS,
-                                               100000, VECTOR2D( 0, 0 ) );
+    COLOR4D axisColor = m_frame->GetColorSettings()->GetColor( LAYER_GRID );
+    m_axisOrigin = new KIGFX::ORIGIN_VIEWITEM( axisColor, KIGFX::ORIGIN_VIEWITEM::CROSS, 100000, VECTOR2D( 0, 0 ) );
     m_axisOrigin->SetDrawAtZero( true );
     view->Add( m_axisOrigin );
 
@@ -329,8 +318,7 @@ void DIALOG_VIA_STITCH_PROPERTIES::redrawPreview()
 
     for( const VECTOR2I& pt : samples )
     {
-        std::unique_ptr<PCB_VIA> via(
-                static_cast<PCB_VIA*>( m_workingCopy->ViaTemplate()->Clone() ) );
+        std::unique_ptr<PCB_VIA> via( static_cast<PCB_VIA*>( m_workingCopy->ViaTemplate()->Clone() ) );
         via->ResetUuidDirect();
         via->SetParent( m_frame->GetBoard() );
         via->SetPosition( pt );
@@ -359,22 +347,20 @@ int DIALOG_VIA_STITCH_PROPERTIES::buildStitchPreview( std::vector<VECTOR2I>& aSa
         // effect the preview has to span more than one tile.  Show a 2x2 grid of
         // tiles with the seed-driven shift applied, matching what buildPlacementCells
         // does for the real placement.
-        const std::vector<VECTOR2D>& tile     = PCB_VIA_STITCH::bakedPoissonTile();
+        const std::vector<VECTOR2D>& tile = PCB_VIA_STITCH::bakedPoissonTile();
         const int                    tileSize = pitch * PCB_VIA_STITCH::POISSON_TILE_PITCHES;
         const int                    numTiles = 2;
         const int                    previewExtent = tileSize * numTiles;
 
         boost::random::mt19937                           seedRng( m_workingCopy->GetSeed() );
         boost::random::uniform_real_distribution<double> uniform( 0.0, 1.0 );
-        const double offsetX = uniform( seedRng ) * tileSize;
-        const double offsetY = uniform( seedRng ) * tileSize;
+        const double                                     offsetX = uniform( seedRng ) * tileSize;
+        const double                                     offsetY = uniform( seedRng ) * tileSize;
 
         const int firstTileX = (int) std::floor( ( 0.0 - offsetX ) / (double) tileSize );
         const int firstTileY = (int) std::floor( ( 0.0 - offsetY ) / (double) tileSize );
-        const int lastTileX  = (int) std::floor( ( (double) previewExtent - offsetX )
-                                                 / (double) tileSize );
-        const int lastTileY  = (int) std::floor( ( (double) previewExtent - offsetY )
-                                                 / (double) tileSize );
+        const int lastTileX = (int) std::floor( ( (double) previewExtent - offsetX ) / (double) tileSize );
+        const int lastTileY = (int) std::floor( ( (double) previewExtent - offsetY ) / (double) tileSize );
 
         for( int ty = firstTileY; ty <= lastTileY; ++ty )
         {
@@ -387,8 +373,7 @@ int DIALOG_VIA_STITCH_PROPERTIES::buildStitchPreview( std::vector<VECTOR2I>& aSa
 
                     // Clip to the preview window so we don't draw far-off vias that
                     // would force the autozoom out.
-                    if( pt.x < 0 || pt.x > previewExtent
-                            || pt.y < 0 || pt.y > previewExtent )
+                    if( pt.x < 0 || pt.x > previewExtent || pt.y < 0 || pt.y > previewExtent )
                         continue;
 
                     aSamples.push_back( pt );
@@ -401,8 +386,7 @@ int DIALOG_VIA_STITCH_PROPERTIES::buildStitchPreview( std::vector<VECTOR2I>& aSa
 
     for( int row = 0; row < PREVIEW_TILE_PITCHES; ++row )
     {
-        int xShift = ( layout == PCB_VIA_STITCH_LAYOUT::STAGGERED && ( row % 2 ) ) ? pitch / 2
-                                                                                   : 0;
+        int xShift = ( layout == PCB_VIA_STITCH_LAYOUT::STAGGERED && ( row % 2 ) ) ? pitch / 2 : 0;
 
         for( int col = 0; col < PREVIEW_TILE_PITCHES; ++col )
             aSamples.emplace_back( col * pitch + xShift, row * pitch );
@@ -414,7 +398,7 @@ int DIALOG_VIA_STITCH_PROPERTIES::buildStitchPreview( std::vector<VECTOR2I>& aSa
 
 int DIALOG_VIA_STITCH_PROPERTIES::buildGuardPreview( std::vector<VECTOR2I>& aSamples )
 {
-    const int pitch  = m_workingCopy->GetPitch();
+    const int pitch = m_workingCopy->GetPitch();
     const int extent = pitch * PREVIEW_TILE_PITCHES;
 
     int viaSize = m_workingCopy->ViaTemplate()->GetWidth( PADSTACK::ALL_LAYERS );
@@ -423,7 +407,7 @@ int DIALOG_VIA_STITCH_PROPERTIES::buildGuardPreview( std::vector<VECTOR2I>& aSam
         viaSize = pcbIUScale.mmToIU( 0.6 );
 
     BOARD*                 board = m_frame->GetBoard();
-    BOARD_DESIGN_SETTINGS& bds   = board->GetDesignSettings();
+    BOARD_DESIGN_SETTINGS& bds = board->GetDesignSettings();
 
     const int trackWidth = std::max( bds.GetCurrentTrackWidth(), pcbIUScale.mmToIU( 0.05 ) );
     // Determine the clearance for a semi-accurate preview
@@ -448,8 +432,8 @@ int DIALOG_VIA_STITCH_PROPERTIES::buildGuardPreview( std::vector<VECTOR2I>& aSam
     };
 
     const int polyApproxError = bds.m_MaxError;
-    const int safetyMargin    = polyApproxError + pcbIUScale.mmToIU( 0.002 );
-    const int margin          = viaSize / 2 + clearance + safetyMargin;
+    const int safetyMargin = polyApproxError + pcbIUScale.mmToIU( 0.002 );
+    const int margin = viaSize / 2 + clearance + safetyMargin;
 
     KIGFX::VIEW*   view = m_panelShowPreview->GetView();
     SHAPE_POLY_SET envelope;
@@ -491,8 +475,7 @@ void DIALOG_VIA_STITCH_PROPERTIES::fitPreview()
     KIGFX::VIEW* view = m_panelShowPreview->GetView();
 
     // Make sure we don't try fit too early
-    if( view->GetGAL()->GetScreenPixelSize().x <= 0
-            || view->GetGAL()->GetScreenPixelSize().y <= 0 )
+    if( view->GetGAL()->GetScreenPixelSize().x <= 0 || view->GetGAL()->GetScreenPixelSize().y <= 0 )
     {
         return;
     }

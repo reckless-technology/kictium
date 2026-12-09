@@ -231,7 +231,7 @@ public:
     /**
      * @return the internal list of comments.
      */
-    std::list< std::string >* GetComments( void );
+    std::list<std::string>* GetComments( void );
 
     /**
      * @return indexed comment or NULL if the index is out of bounds.
@@ -250,10 +250,7 @@ public:
      */
     void ClearComments( void );
 
-    const std::string& GetError( void )
-    {
-        return errormsg;
-    }
+    const std::string& GetError( void ) { return errormsg; }
 
 protected:
     // Read outline data from a BOARD or LIBRARY file's outline section
@@ -269,7 +266,7 @@ protected:
     void writeOutline( std::ostream& aBoardFile, IDF_OUTLINE* aOutline, size_t aIndex );
 
     // Iterate through the outlines and write out all data
-    void writeOutlines( std::ostream& aBoardFile );  // write outline data (no headers)
+    void writeOutlines( std::ostream& aBoardFile ); // write outline data (no headers)
 
     // Clear internal list of outlines
     void clearOutlines( void );
@@ -280,7 +277,7 @@ protected:
     void setParent( IDF3_BOARD* aParent );
 
     // Shadow routines used by friends to bypass ownership checks
-    bool addOutline( IDF_OUTLINE* aOutline );
+    bool         addOutline( IDF_OUTLINE* aOutline );
     virtual bool setThickness( double aThickness );
     virtual void clear( void );
 
@@ -293,8 +290,7 @@ protected:
      * @param aBoardFile is an IDFv3 file opened for reading.
      * @param aHeader is the ".BOARD_OUTLINE" header line as read by FetchIDFLine.
      */
-    virtual void readData( std::istream& aBoardFile, const std::string& aHeader,
-                           IDF3::IDF_VERSION aIdfVersion );
+    virtual void readData( std::istream& aBoardFile, const std::string& aHeader, IDF3::IDF_VERSION aIdfVersion );
 
     /**
      * Write the comments and .BOARD_OUTLINE section to an IDFv3 file.
@@ -304,17 +300,17 @@ protected:
      */
     virtual void writeData( std::ostream& aBoardFile );
 
-    std::string                 errormsg;
-    std::list< IDF_OUTLINE* >   outlines;
+    std::string             errormsg;
+    std::list<IDF_OUTLINE*> outlines;
 
     // indicates the owner of this outline (MCAD, ECAD, UNOWNED).
-    IDF3::KEY_OWNER             owner;
-    IDF3::OUTLINE_TYPE          outlineType;  // type of IDF outline
-    bool                        single;       // true if only a single outline is accepted
-    std::list< std::string >    comments;     // associated comment list
-    IDF3::IDF_UNIT              unit;         // outline's native unit (MM or THOU)
-    IDF3_BOARD*                 parent;       // BOARD which contains this outline
-    double                      thickness;    // Board/Extrude Thickness or Height (IDF spec)
+    IDF3::KEY_OWNER        owner;
+    IDF3::OUTLINE_TYPE     outlineType; // type of IDF outline
+    bool                   single;      // true if only a single outline is accepted
+    std::list<std::string> comments;    // associated comment list
+    IDF3::IDF_UNIT         unit;        // outline's native unit (MM or THOU)
+    IDF3_BOARD*            parent;      // BOARD which contains this outline
+    double                 thickness;   // Board/Extrude Thickness or Height (IDF spec)
 
 private:
     friend class IDF3_BOARD;
@@ -384,8 +380,8 @@ private:
 
     friend class IDF3_BOARD;
 
-    std::string uniqueID;   // Outline Identifier (IDF spec)
-    IDF3::IDF_LAYER side;   // Board Side [TOP/BOTTOM ONLY] (IDF spec)
+    std::string     uniqueID; // Outline Identifier (IDF spec)
+    IDF3::IDF_LAYER side;     // Board Side [TOP/BOTTOM ONLY] (IDF spec)
 };
 
 
@@ -505,7 +501,7 @@ private:
     virtual void writeData( std::ostream& aBoardFile ) override;
 
 protected:
-    IDF3::IDF_LAYER side;   // Board Side [TOP/BOTTOM/BOTH ONLY] (IDF spec)
+    IDF3::IDF_LAYER side; // Board Side [TOP/BOTTOM/BOTH ONLY] (IDF spec)
 };
 
 
@@ -604,8 +600,8 @@ private:
      */
     virtual void writeData( std::ostream& aBoardFile ) override;
 
-    IDF3::IDF_LAYER side;   // Board Side [TOP/BOTTOM/BOTH ONLY] (IDF spec)
-    std::string groupName;  // non-unique string
+    IDF3::IDF_LAYER side;      // Board Side [TOP/BOTTOM/BOTH ONLY] (IDF spec)
+    std::string     groupName; // non-unique string
 };
 
 
@@ -665,7 +661,7 @@ public:
      *
      * This outline is a star with outer radius 5mm and inner radius 2.5mm.
      */
-    bool CreateDefaultOutline( const std::string &aGeom, const std::string &aPart );
+    bool CreateDefaultOutline( const std::string& aGeom, const std::string& aPart );
 
     // XXX: property manipulators
 
@@ -684,8 +680,7 @@ private:
      * @param aLibFile is an open IDFv3 Library file.
      * @param aHeader is the .ELECTRICAL or .MECHANICAL header as returned by FetchIDFLine.
      */
-    virtual void readData( std::istream& aLibFile, const std::string& aHeader,
-                           IDF3::IDF_VERSION aIdfVersion ) override;
+    virtual void readData( std::istream& aLibFile, const std::string& aHeader, IDF3::IDF_VERSION aIdfVersion ) override;
 
     /**
      * Write comments and component outline data to an IDFv3 Library file.
@@ -712,13 +707,13 @@ private:
      */
     int decrementRef( void );
 
-    std::string     uid;        // unique ID
-    std::string     geometry;   // geometry name (IDF)
-    std::string     part;       // part name (IDF)
-    IDF3::COMP_TYPE compType;   // component type
-    int             refNum;     // number of components referring to this outline
+    std::string     uid;      // unique ID
+    std::string     geometry; // geometry name (IDF)
+    std::string     part;     // part name (IDF)
+    IDF3::COMP_TYPE compType; // component type
+    int             refNum;   // number of components referring to this outline
 
-    std::map< std::string, std::string >    props;      // properties list
+    std::map<std::string, std::string> props; // properties list
 };
 
 #endif // IDF_OUTLINES_H

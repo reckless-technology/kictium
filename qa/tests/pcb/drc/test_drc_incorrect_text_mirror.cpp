@@ -39,10 +39,7 @@ struct DRC_INCORRECT_TEXT_MIRROR_TEST_FIXTURE
 
 BOOST_FIXTURE_TEST_CASE( DRCIncorrectTextMirror, DRC_INCORRECT_TEXT_MIRROR_TEST_FIXTURE )
 {
-    std::vector<std::pair<wxString, int>> tests =
-    {
-        { "incorrect_text_mirroring_drc", 8 }
-    };
+    std::vector<std::pair<wxString, int>> tests = { { "incorrect_text_mirroring_drc", 8 } };
 
     for( const std::pair<wxString, int>& test : tests )
     {
@@ -61,7 +58,8 @@ BOOST_FIXTURE_TEST_CASE( DRCIncorrectTextMirror, DRC_INCORRECT_TEXT_MIRROR_TEST_
         bds.m_DRCSeverities[DRCE_UNMIRRORED_TEXT_ON_BACK_LAYER] = SEVERITY::RPT_SEVERITY_ERROR;
 
         bds.m_DRCEngine->SetViolationHandler(
-                [&]( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos [[maybe_unused]], int aLayer [[maybe_unused]],
+                [&]( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos [[maybe_unused]],
+                     int                                       aLayer [[maybe_unused]],
                      const std::function<void( PCB_MARKER* )>& aPathGenerator [[maybe_unused]] )
                 {
                     if( bds.GetSeverity( aItem->GetErrorCode() ) == SEVERITY::RPT_SEVERITY_ERROR )
@@ -83,12 +81,12 @@ BOOST_FIXTURE_TEST_CASE( DRCIncorrectTextMirror, DRC_INCORRECT_TEXT_MIRROR_TEST_
 
             for( const DRC_ITEM& item : violations )
             {
-                BOOST_TEST_MESSAGE( item.ShowReport( &unitsProvider, RPT_SEVERITY_ERROR,
-                                                     resolver ) );
+                BOOST_TEST_MESSAGE( item.ShowReport( &unitsProvider, RPT_SEVERITY_ERROR, resolver ) );
             }
 
-            BOOST_ERROR( wxString::Format( "DRC incorrect text mirror test: %s, failed (violations found %d expected %d)",
-                                            test.first, (int)violations.size(), test.second ) );
+            BOOST_ERROR(
+                    wxString::Format( "DRC incorrect text mirror test: %s, failed (violations found %d expected %d)",
+                                      test.first, (int) violations.size(), test.second ) );
         }
     }
 }

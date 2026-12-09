@@ -93,24 +93,23 @@ BOOST_FIXTURE_TEST_CASE( CreepageTwoNPTHSlotsIssue24523, DRC_CREEPAGE_TWO_SLOTS_
 
     bds.m_DRCSeverities[DRCE_CREEPAGE] = SEVERITY::RPT_SEVERITY_ERROR;
 
-    auto parseActual =
-            []( const wxString& aMsg ) -> double
-            {
-                int actualPos = aMsg.Find( wxT( "actual " ) );
+    auto parseActual = []( const wxString& aMsg ) -> double
+    {
+        int actualPos = aMsg.Find( wxT( "actual " ) );
 
-                if( actualPos == wxNOT_FOUND )
-                    return -1.0;
+        if( actualPos == wxNOT_FOUND )
+            return -1.0;
 
-                wxString tail = aMsg.Mid( actualPos + 7 );
-                int      spacePos = tail.Find( ' ' );
+        wxString tail = aMsg.Mid( actualPos + 7 );
+        int      spacePos = tail.Find( ' ' );
 
-                if( spacePos != wxNOT_FOUND )
-                    tail = tail.Left( spacePos );
+        if( spacePos != wxNOT_FOUND )
+            tail = tail.Left( spacePos );
 
-                double value = -1.0;
-                tail.ToDouble( &value );
-                return value;
-            };
+        double value = -1.0;
+        tail.ToDouble( &value );
+        return value;
+    };
 
     bds.m_DRCEngine->SetViolationHandler(
             [&]( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos, int aLayer,
@@ -139,16 +138,15 @@ BOOST_FIXTURE_TEST_CASE( CreepageTwoNPTHSlotsIssue24523, DRC_CREEPAGE_TWO_SLOTS_
 
     bds.m_DRCEngine->ClearViolationHandler();
 
-    BOOST_TEST_MESSAGE( wxString::Format( "Found %d creepage violations",
-                                          (int) violations.size() ) );
+    BOOST_TEST_MESSAGE( wxString::Format( "Found %d creepage violations", (int) violations.size() ) );
 
     double shortestActual = std::numeric_limits<double>::max();
 
     for( const ViolationInfo& vi : violations )
     {
-        BOOST_TEST_MESSAGE( wxString::Format( "  layer=%d arrow=(%.4f,%.4f) shapes=%d actual=%.4f",
-                                              vi.layer, vi.pos.x / 1e6, vi.pos.y / 1e6,
-                                              (int) vi.pathShapes.size(), vi.reportedActual ) );
+        BOOST_TEST_MESSAGE( wxString::Format( "  layer=%d arrow=(%.4f,%.4f) shapes=%d actual=%.4f", vi.layer,
+                                              vi.pos.x / 1e6, vi.pos.y / 1e6, (int) vi.pathShapes.size(),
+                                              vi.reportedActual ) );
 
         if( vi.reportedActual >= 0.0 )
             shortestActual = std::min( shortestActual, vi.reportedActual );
@@ -157,17 +155,17 @@ BOOST_FIXTURE_TEST_CASE( CreepageTwoNPTHSlotsIssue24523, DRC_CREEPAGE_TWO_SLOTS_
     // The two nets violate the 5 mm rule because the true surface path that winds
     // around the two NPTH slots is only ~3 mm. The path search must find it.
     BOOST_REQUIRE_MESSAGE( !violations.empty(),
-            "No creepage violation reported; the path search failed to find the ~3 mm route "
-            "winding around the two NPTH slots and overestimated the creepage distance." );
+                           "No creepage violation reported; the path search failed to find the ~3 mm route "
+                           "winding around the two NPTH slots and overestimated the creepage distance." );
 
-    BOOST_TEST_MESSAGE( wxString::Format( "Shortest reported creepage actual: %.4f mm",
-                                          shortestActual ) );
+    BOOST_TEST_MESSAGE( wxString::Format( "Shortest reported creepage actual: %.4f mm", shortestActual ) );
 
     // A violation is only emitted when the computed distance is below the 5 mm rule, so any
     // reported actual is already < 5 mm. Guard against a future regression that lets a grossly
     // overestimated (but still sub-5 mm) path through: the real path is ~3 mm.
     BOOST_CHECK_MESSAGE( shortestActual < 4.0,
-            wxString::Format( "Shortest reported creepage %.4f mm is far longer than the true "
-                              "~3 mm winding path, indicating the search is still missing the "
-                              "shortest route around the two slots.", shortestActual ) );
+                         wxString::Format( "Shortest reported creepage %.4f mm is far longer than the true "
+                                           "~3 mm winding path, indicating the search is still missing the "
+                                           "shortest route around the two slots.",
+                                           shortestActual ) );
 }

@@ -31,8 +31,7 @@ class SYMBOL_EDIT_FRAME;
 class DIALOG_LIB_FIELDS_TABLE : public DIALOG_FIELDS_TABLE
 {
 public:
-    DIALOG_LIB_FIELDS_TABLE( SYMBOL_EDIT_FRAME* aParent,
-                             LIB_FIELDS_EDITOR_GRID_DATA_MODEL::SCOPE aScope );
+    DIALOG_LIB_FIELDS_TABLE( SYMBOL_EDIT_FRAME* aParent, LIB_FIELDS_EDITOR_GRID_DATA_MODEL::SCOPE aScope );
     ~DIALOG_LIB_FIELDS_TABLE() override;
 
     bool TransferDataToWindow() override;
@@ -47,7 +46,7 @@ private:
 
     // Don't mark the frame modified for lib tables, we're not modifying the library,
     // just the application settings for the library editor.
-    void              onBomSettingsChanged() override {}
+    void onBomSettingsChanged() override {}
 
     void setScope( LIB_FIELDS_EDITOR_GRID_DATA_MODEL::SCOPE aScope );
 

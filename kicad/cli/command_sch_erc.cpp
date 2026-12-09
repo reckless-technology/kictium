@@ -37,7 +37,8 @@
 #define ARG_SEVERITY_EXCLUSIONS "--severity-exclusions"
 #define ARG_EXIT_CODE_VIOLATIONS "--exit-code-violations"
 
-CLI::SCH_ERC_COMMAND::SCH_ERC_COMMAND() : COMMAND( "erc" )
+CLI::SCH_ERC_COMMAND::SCH_ERC_COMMAND() :
+        COMMAND( "erc" )
 {
     addCommonArgs( true, true, IO_TYPE::FILE, IO_TYPE::FILE );
     addDefineArg();
@@ -51,8 +52,7 @@ CLI::SCH_ERC_COMMAND::SCH_ERC_COMMAND() : COMMAND( "erc" )
 
     m_argParser.add_argument( ARG_UNITS )
             .default_value( std::string( "mm" ) )
-            .help( UTF8STDSTR(
-                    _( "Report units; valid options: in, mm, mils" ) ) );
+            .help( UTF8STDSTR( _( "Report units; valid options: in, mm, mils" ) ) );
 
     m_argParser.add_argument( ARG_SEVERITY_ALL )
             .help( UTF8STDSTR( _( "Report all ERC violations, this is equivalent to including "

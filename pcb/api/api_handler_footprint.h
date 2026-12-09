@@ -34,25 +34,21 @@ class API_HANDLER_FOOTPRINT : public API_HANDLER_BOARD
 {
 public:
     API_HANDLER_FOOTPRINT( FOOTPRINT_EDIT_FRAME* aFrame );
-    API_HANDLER_FOOTPRINT( std::shared_ptr<FOOTPRINT_CONTEXT> aContext,
-                           FOOTPRINT_EDIT_FRAME* aFrame = nullptr );
+    API_HANDLER_FOOTPRINT( std::shared_ptr<FOOTPRINT_CONTEXT> aContext, FOOTPRINT_EDIT_FRAME* aFrame = nullptr );
 
 private:
     HANDLER_RESULT<Empty> handleOpenLibraryItem( const HANDLER_CONTEXT<commands::OpenLibraryItem>& aCtx );
 
-    HANDLER_RESULT<commands::GetOpenDocumentsResponse> handleGetOpenDocuments(
-            const HANDLER_CONTEXT<commands::GetOpenDocuments>& aCtx );
+    HANDLER_RESULT<commands::GetOpenDocumentsResponse>
+    handleGetOpenDocuments( const HANDLER_CONTEXT<commands::GetOpenDocuments>& aCtx );
 
     HANDLER_RESULT<Empty> handleSaveDocument( const HANDLER_CONTEXT<commands::SaveDocument>& aCtx );
 
-    HANDLER_RESULT<Empty> handleSaveCopyOfDocument(
-            const HANDLER_CONTEXT<commands::SaveCopyOfDocument>& aCtx );
+    HANDLER_RESULT<Empty> handleSaveCopyOfDocument( const HANDLER_CONTEXT<commands::SaveCopyOfDocument>& aCtx );
 
-    HANDLER_RESULT<Empty> handleRevertDocument(
-            const HANDLER_CONTEXT<commands::RevertDocument>& aCtx );
+    HANDLER_RESULT<Empty> handleRevertDocument( const HANDLER_CONTEXT<commands::RevertDocument>& aCtx );
 
-    HANDLER_RESULT<commands::GetItemsResponse> handleGetItems(
-            const HANDLER_CONTEXT<commands::GetItems>& aCtx );
+    HANDLER_RESULT<commands::GetItemsResponse> handleGetItems( const HANDLER_CONTEXT<commands::GetItems>& aCtx );
 
 protected:
     kiapi::common::types::DocumentType thisDocumentType() const override
@@ -65,10 +61,7 @@ protected:
     BOARD_ITEM_CONTAINER* getDefaultContainer() override;
 
 private:
-    FOOTPRINT_CONTEXT* footprintContext() const
-    {
-        return static_cast<FOOTPRINT_CONTEXT*>( context() );
-    }
+    FOOTPRINT_CONTEXT* footprintContext() const { return static_cast<FOOTPRINT_CONTEXT*>( context() ); }
 
     FOOTPRINT_EDIT_FRAME* frame() const;
 

@@ -38,9 +38,9 @@ public:
     WRL2SHAPE( WRL2NODE* aParent );
     virtual ~WRL2SHAPE();
 
-    bool Read( WRLPROC& proc, WRL2BASE* aTopNode ) override;
-    bool AddRefNode( WRL2NODE* aNode ) override;
-    bool AddChildNode( WRL2NODE* aNode ) override;
+    bool    Read( WRLPROC& proc, WRL2BASE* aTopNode ) override;
+    bool    AddRefNode( WRL2NODE* aNode ) override;
+    bool    AddChildNode( WRL2NODE* aNode ) override;
     SGNODE* TranslateToSG( SGNODE* aParent ) override;
 
     bool isDangling( void ) override;
@@ -58,4 +58,4 @@ private:
     WRL2NODE* geometry;
 };
 
-#endif  // VRML2_SHAPE_H
+#endif // VRML2_SHAPE_H

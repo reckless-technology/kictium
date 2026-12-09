@@ -29,9 +29,12 @@ namespace
 class TEST_EDA_ITEM : public EDA_ITEM
 {
 public:
-    TEST_EDA_ITEM( KICAD_T aType ) : EDA_ITEM( aType ) {}
+    TEST_EDA_ITEM( KICAD_T aType ) :
+            EDA_ITEM( aType )
+    {
+    }
 
-    wxString GetClass() const override { return wxT("TEST_EDA_ITEM"); }
+    wxString GetClass() const override { return wxT( "TEST_EDA_ITEM" ); }
 
     // Minimal required implementations for abstract methods
     EDA_ITEM* Clone() const override { return new TEST_EDA_ITEM( Type() ); }
@@ -42,7 +45,11 @@ public:
 class TEST_COLLECTOR : public COLLECTOR
 {
 public:
-    TEST_COLLECTOR() : m_inspectCalls( 0 ), m_shouldCollect( true ) {}
+    TEST_COLLECTOR() :
+            m_inspectCalls( 0 ),
+            m_shouldCollect( true )
+    {
+    }
 
     INSPECT_RESULT Inspect( EDA_ITEM* aTestItem, void* aTestData [[maybe_unused]] ) override
     {
@@ -71,11 +78,11 @@ public:
         return INSPECT_RESULT::CONTINUE;
     }
 
-    int GetInspectCalls() const { return m_inspectCalls; }
+    int  GetInspectCalls() const { return m_inspectCalls; }
     void SetShouldCollect( bool aShouldCollect ) { m_shouldCollect = aShouldCollect; }
 
 private:
-    int m_inspectCalls;
+    int  m_inspectCalls;
     bool m_shouldCollect;
 };
 
@@ -84,9 +91,9 @@ std::ostream& operator<<( std::ostream& os, const INSPECT_RESULT& result )
 {
     switch( result )
     {
-        case INSPECT_RESULT::CONTINUE: os << "CONTINUE"; break;
-        case INSPECT_RESULT::QUIT:     os << "QUIT"; break;
-        default:                       os << "UNKNOWN"; break;
+    case INSPECT_RESULT::CONTINUE: os << "CONTINUE"; break;
+    case INSPECT_RESULT::QUIT: os << "QUIT"; break;
+    default: os << "UNKNOWN"; break;
     }
     return os;
 }
@@ -105,7 +112,7 @@ BOOST_AUTO_TEST_CASE( Constructor_DefaultValues )
 
 BOOST_AUTO_TEST_CASE( Append_SingleItem )
 {
-    COLLECTOR collector;
+    COLLECTOR     collector;
     TEST_EDA_ITEM item( PCB_T );
 
     collector.Append( &item );
@@ -116,7 +123,7 @@ BOOST_AUTO_TEST_CASE( Append_SingleItem )
 
 BOOST_AUTO_TEST_CASE( Append_MultipleItems )
 {
-    COLLECTOR collector;
+    COLLECTOR     collector;
     TEST_EDA_ITEM item1( PCB_T );
     TEST_EDA_ITEM item2( PCB_VIA_T );
     TEST_EDA_ITEM item3( PCB_TRACE_T );
@@ -143,7 +150,7 @@ BOOST_AUTO_TEST_CASE( Append_NullItem )
 
 BOOST_AUTO_TEST_CASE( Empty_ClearsList )
 {
-    COLLECTOR collector;
+    COLLECTOR     collector;
     TEST_EDA_ITEM item1( PCB_T );
     TEST_EDA_ITEM item2( PCB_VIA_T );
 
@@ -158,7 +165,7 @@ BOOST_AUTO_TEST_CASE( Empty_ClearsList )
 
 BOOST_AUTO_TEST_CASE( Remove_ByIndex_ValidIndex )
 {
-    COLLECTOR collector;
+    COLLECTOR     collector;
     TEST_EDA_ITEM item1( PCB_T );
     TEST_EDA_ITEM item2( PCB_VIA_T );
     TEST_EDA_ITEM item3( PCB_TRACE_T );
@@ -167,7 +174,7 @@ BOOST_AUTO_TEST_CASE( Remove_ByIndex_ValidIndex )
     collector.Append( &item2 );
     collector.Append( &item3 );
 
-    collector.Remove( 1 );  // Remove middle item
+    collector.Remove( 1 ); // Remove middle item
 
     BOOST_CHECK_EQUAL( collector.GetCount(), 2 );
     BOOST_CHECK_EQUAL( collector[0], &item1 );
@@ -176,7 +183,7 @@ BOOST_AUTO_TEST_CASE( Remove_ByIndex_ValidIndex )
 
 BOOST_AUTO_TEST_CASE( Remove_ByIndex_FirstItem )
 {
-    COLLECTOR collector;
+    COLLECTOR     collector;
     TEST_EDA_ITEM item1( PCB_T );
     TEST_EDA_ITEM item2( PCB_VIA_T );
 
@@ -191,7 +198,7 @@ BOOST_AUTO_TEST_CASE( Remove_ByIndex_FirstItem )
 
 BOOST_AUTO_TEST_CASE( Remove_ByIndex_LastItem )
 {
-    COLLECTOR collector;
+    COLLECTOR     collector;
     TEST_EDA_ITEM item1( PCB_T );
     TEST_EDA_ITEM item2( PCB_VIA_T );
 
@@ -206,7 +213,7 @@ BOOST_AUTO_TEST_CASE( Remove_ByIndex_LastItem )
 
 BOOST_AUTO_TEST_CASE( Remove_ByPointer_ExistingItem )
 {
-    COLLECTOR collector;
+    COLLECTOR     collector;
     TEST_EDA_ITEM item1( PCB_T );
     TEST_EDA_ITEM item2( PCB_VIA_T );
     TEST_EDA_ITEM item3( PCB_TRACE_T );
@@ -224,7 +231,7 @@ BOOST_AUTO_TEST_CASE( Remove_ByPointer_ExistingItem )
 
 BOOST_AUTO_TEST_CASE( Remove_ByPointer_NonExistingItem )
 {
-    COLLECTOR collector;
+    COLLECTOR     collector;
     TEST_EDA_ITEM item1( PCB_T );
     TEST_EDA_ITEM item2( PCB_VIA_T );
     TEST_EDA_ITEM item3( PCB_TRACE_T );
@@ -232,7 +239,7 @@ BOOST_AUTO_TEST_CASE( Remove_ByPointer_NonExistingItem )
     collector.Append( &item1 );
     collector.Append( &item2 );
 
-    collector.Remove( &item3 );  // Not in collection
+    collector.Remove( &item3 ); // Not in collection
 
     BOOST_CHECK_EQUAL( collector.GetCount(), 2 );
     BOOST_CHECK_EQUAL( collector[0], &item1 );
@@ -241,7 +248,7 @@ BOOST_AUTO_TEST_CASE( Remove_ByPointer_NonExistingItem )
 
 BOOST_AUTO_TEST_CASE( Remove_ByPointer_DuplicateItems )
 {
-    COLLECTOR collector;
+    COLLECTOR     collector;
     TEST_EDA_ITEM item1( PCB_T );
 
     collector.Append( &item1 );
@@ -250,12 +257,12 @@ BOOST_AUTO_TEST_CASE( Remove_ByPointer_DuplicateItems )
 
     collector.Remove( &item1 );
 
-    BOOST_CHECK_EQUAL( collector.GetCount(), 0 );  // All instances should be removed
+    BOOST_CHECK_EQUAL( collector.GetCount(), 0 ); // All instances should be removed
 }
 
 BOOST_AUTO_TEST_CASE( Transfer_ByIndex_ValidIndex )
 {
-    COLLECTOR collector;
+    COLLECTOR     collector;
     TEST_EDA_ITEM item1( PCB_T );
     TEST_EDA_ITEM item2( PCB_VIA_T );
     TEST_EDA_ITEM item3( PCB_TRACE_T );
@@ -274,7 +281,7 @@ BOOST_AUTO_TEST_CASE( Transfer_ByIndex_ValidIndex )
 
 BOOST_AUTO_TEST_CASE( Transfer_ByPointer_ExistingItem )
 {
-    COLLECTOR collector;
+    COLLECTOR     collector;
     TEST_EDA_ITEM item1( PCB_T );
     TEST_EDA_ITEM item2( PCB_VIA_T );
     TEST_EDA_ITEM item3( PCB_TRACE_T );
@@ -293,7 +300,7 @@ BOOST_AUTO_TEST_CASE( Transfer_ByPointer_ExistingItem )
 
 BOOST_AUTO_TEST_CASE( Transfer_ByPointer_NonExistingItem )
 {
-    COLLECTOR collector;
+    COLLECTOR     collector;
     TEST_EDA_ITEM item1( PCB_T );
     TEST_EDA_ITEM item2( PCB_VIA_T );
     TEST_EDA_ITEM item3( PCB_TRACE_T );
@@ -301,7 +308,7 @@ BOOST_AUTO_TEST_CASE( Transfer_ByPointer_NonExistingItem )
     collector.Append( &item1 );
     collector.Append( &item2 );
 
-    collector.Transfer( &item3 );  // Not in collection
+    collector.Transfer( &item3 ); // Not in collection
 
     BOOST_CHECK_EQUAL( collector.GetCount(), 2 );
     BOOST_CHECK( !collector.HasAdditionalItems() );
@@ -309,7 +316,7 @@ BOOST_AUTO_TEST_CASE( Transfer_ByPointer_NonExistingItem )
 
 BOOST_AUTO_TEST_CASE( Combine_RestoresBackupItems )
 {
-    COLLECTOR collector;
+    COLLECTOR     collector;
     TEST_EDA_ITEM item1( PCB_T );
     TEST_EDA_ITEM item2( PCB_VIA_T );
     TEST_EDA_ITEM item3( PCB_TRACE_T );
@@ -335,7 +342,7 @@ BOOST_AUTO_TEST_CASE( Combine_RestoresBackupItems )
 
 BOOST_AUTO_TEST_CASE( Combine_EmptyBackupList )
 {
-    COLLECTOR collector;
+    COLLECTOR     collector;
     TEST_EDA_ITEM item1( PCB_T );
 
     collector.Append( &item1 );
@@ -350,7 +357,7 @@ BOOST_AUTO_TEST_CASE( Combine_EmptyBackupList )
 
 BOOST_AUTO_TEST_CASE( OperatorBrackets_ValidIndex )
 {
-    COLLECTOR collector;
+    COLLECTOR     collector;
     TEST_EDA_ITEM item1( PCB_T );
     TEST_EDA_ITEM item2( PCB_VIA_T );
 
@@ -363,7 +370,7 @@ BOOST_AUTO_TEST_CASE( OperatorBrackets_ValidIndex )
 
 BOOST_AUTO_TEST_CASE( OperatorBrackets_InvalidIndex )
 {
-    COLLECTOR collector;
+    COLLECTOR     collector;
     TEST_EDA_ITEM item1( PCB_T );
 
     collector.Append( &item1 );
@@ -382,7 +389,7 @@ BOOST_AUTO_TEST_CASE( OperatorBrackets_EmptyCollector )
 
 BOOST_AUTO_TEST_CASE( HasItem_ExistingItem )
 {
-    COLLECTOR collector;
+    COLLECTOR     collector;
     TEST_EDA_ITEM item1( PCB_T );
     TEST_EDA_ITEM item2( PCB_VIA_T );
 
@@ -395,7 +402,7 @@ BOOST_AUTO_TEST_CASE( HasItem_ExistingItem )
 
 BOOST_AUTO_TEST_CASE( HasItem_NonExistingItem )
 {
-    COLLECTOR collector;
+    COLLECTOR     collector;
     TEST_EDA_ITEM item1( PCB_T );
     TEST_EDA_ITEM item2( PCB_VIA_T );
     TEST_EDA_ITEM item3( PCB_TRACE_T );
@@ -408,7 +415,7 @@ BOOST_AUTO_TEST_CASE( HasItem_NonExistingItem )
 
 BOOST_AUTO_TEST_CASE( HasItem_NullItem )
 {
-    COLLECTOR collector;
+    COLLECTOR     collector;
     TEST_EDA_ITEM item1( PCB_T );
 
     collector.Append( &item1 );
@@ -419,7 +426,7 @@ BOOST_AUTO_TEST_CASE( HasItem_NullItem )
 
 BOOST_AUTO_TEST_CASE( HasItem_EmptyCollector )
 {
-    COLLECTOR collector;
+    COLLECTOR     collector;
     TEST_EDA_ITEM item1( PCB_T );
 
     BOOST_CHECK( !collector.HasItem( &item1 ) );
@@ -427,7 +434,7 @@ BOOST_AUTO_TEST_CASE( HasItem_EmptyCollector )
 
 BOOST_AUTO_TEST_CASE( CountType_SingleType )
 {
-    COLLECTOR collector;
+    COLLECTOR     collector;
     TEST_EDA_ITEM item1( PCB_T );
     TEST_EDA_ITEM item2( PCB_T );
     TEST_EDA_ITEM item3( PCB_VIA_T );
@@ -450,7 +457,7 @@ BOOST_AUTO_TEST_CASE( CountType_EmptyCollector )
 
 BOOST_AUTO_TEST_CASE( SetScanTypes_Basic )
 {
-    COLLECTOR collector;
+    COLLECTOR            collector;
     std::vector<KICAD_T> types = { PCB_T, PCB_VIA_T };
 
     collector.SetScanTypes( types );
@@ -462,7 +469,7 @@ BOOST_AUTO_TEST_CASE( SetScanTypes_Basic )
 BOOST_AUTO_TEST_CASE( SetRefPos_Basic )
 {
     COLLECTOR collector;
-    VECTOR2I refPos( 100, 200 );
+    VECTOR2I  refPos( 100, 200 );
 
     collector.SetRefPos( refPos );
 
@@ -472,7 +479,7 @@ BOOST_AUTO_TEST_CASE( SetRefPos_Basic )
 
 BOOST_AUTO_TEST_CASE( Iterator_BeginEnd )
 {
-    COLLECTOR collector;
+    COLLECTOR     collector;
     TEST_EDA_ITEM item1( PCB_T );
     TEST_EDA_ITEM item2( PCB_VIA_T );
     TEST_EDA_ITEM item3( PCB_TRACE_T );
@@ -495,7 +502,7 @@ BOOST_AUTO_TEST_CASE( Iterator_BeginEnd )
 
 BOOST_AUTO_TEST_CASE( Iterator_RangeBasedFor )
 {
-    COLLECTOR collector;
+    COLLECTOR     collector;
     TEST_EDA_ITEM item1( PCB_T );
     TEST_EDA_ITEM item2( PCB_VIA_T );
 
@@ -515,12 +522,12 @@ BOOST_AUTO_TEST_CASE( Iterator_RangeBasedFor )
 
 BOOST_AUTO_TEST_CASE( Iterator_ConstIterator )
 {
-    COLLECTOR collector;
+    COLLECTOR     collector;
     TEST_EDA_ITEM item1( PCB_T );
 
     collector.Append( &item1 );
 
-    const COLLECTOR& constCollector = collector;
+    const COLLECTOR&             constCollector = collector;
     std::vector<const EDA_ITEM*> items;
 
     for( auto iter = constCollector.begin(); iter != constCollector.end(); ++iter )
@@ -535,7 +542,7 @@ BOOST_AUTO_TEST_CASE( Iterator_ConstIterator )
 BOOST_AUTO_TEST_CASE( Inspect_BasicFunctionality )
 {
     TEST_COLLECTOR collector;
-    TEST_EDA_ITEM item1( PCB_T );
+    TEST_EDA_ITEM  item1( PCB_T );
 
     INSPECT_RESULT result = collector.Inspect( &item1, nullptr );
 
@@ -547,16 +554,16 @@ BOOST_AUTO_TEST_CASE( Inspect_BasicFunctionality )
 BOOST_AUTO_TEST_CASE( Inspect_WithScanTypes )
 {
     TEST_COLLECTOR collector;
-    TEST_EDA_ITEM item1( PCB_T );
-    TEST_EDA_ITEM item2( PCB_VIA_T );
-    TEST_EDA_ITEM item3( PCB_TRACE_T );
+    TEST_EDA_ITEM  item1( PCB_T );
+    TEST_EDA_ITEM  item2( PCB_VIA_T );
+    TEST_EDA_ITEM  item3( PCB_TRACE_T );
 
     std::vector<KICAD_T> scanTypes = { PCB_T, PCB_VIA_T };
     collector.SetScanTypes( scanTypes );
 
-    collector.Inspect( &item1, nullptr );  // Should be collected
-    collector.Inspect( &item2, nullptr );  // Should be collected
-    collector.Inspect( &item3, nullptr );  // Should NOT be collected
+    collector.Inspect( &item1, nullptr ); // Should be collected
+    collector.Inspect( &item2, nullptr ); // Should be collected
+    collector.Inspect( &item3, nullptr ); // Should NOT be collected
 
     BOOST_CHECK_EQUAL( collector.GetCount(), 2 );
     BOOST_CHECK( collector.HasItem( &item1 ) );
@@ -566,7 +573,7 @@ BOOST_AUTO_TEST_CASE( Inspect_WithScanTypes )
 
 BOOST_AUTO_TEST_CASE( ComplexWorkflow_TransferAndCombine )
 {
-    COLLECTOR collector;
+    COLLECTOR     collector;
     TEST_EDA_ITEM item1( PCB_T );
     TEST_EDA_ITEM item2( PCB_VIA_T );
     TEST_EDA_ITEM item3( PCB_TRACE_T );
@@ -595,10 +602,10 @@ BOOST_AUTO_TEST_CASE( ComplexWorkflow_TransferAndCombine )
     BOOST_CHECK( !collector.HasAdditionalItems() );
 
     // Check final state
-    BOOST_CHECK( !collector.HasItem( &item1 ) );  // Was removed
-    BOOST_CHECK( collector.HasItem( &item2 ) );   // Was transferred back
-    BOOST_CHECK( collector.HasItem( &item3 ) );   // Was never moved
-    BOOST_CHECK( collector.HasItem( &item4 ) );   // Was transferred back
+    BOOST_CHECK( !collector.HasItem( &item1 ) ); // Was removed
+    BOOST_CHECK( collector.HasItem( &item2 ) );  // Was transferred back
+    BOOST_CHECK( collector.HasItem( &item3 ) );  // Was never moved
+    BOOST_CHECK( collector.HasItem( &item4 ) );  // Was transferred back
 }
 
 BOOST_AUTO_TEST_SUITE_END()

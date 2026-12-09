@@ -22,9 +22,9 @@
 #include <widgets/text_ctrl_eval.h>
 
 
-TEXT_CTRL_EVAL::TEXT_CTRL_EVAL( wxWindow* aParent, wxWindowID aId, const wxString& aValue,
-                                const wxPoint& aPos, const wxSize& aSize, long aStyle,
-                                const wxValidator& aValidator, const wxString& aName ) :
+TEXT_CTRL_EVAL::TEXT_CTRL_EVAL( wxWindow* aParent, wxWindowID aId, const wxString& aValue, const wxPoint& aPos,
+                                const wxSize& aSize, long aStyle, const wxValidator& aValidator,
+                                const wxString& aName ) :
         wxTextCtrl( aParent, aId, aValue, aPos, aSize, aStyle | wxTE_PROCESS_ENTER, aValidator, aName ),
         m_eval( EDA_UNITS::UNSCALED ),
         m_deferToBinder( false )

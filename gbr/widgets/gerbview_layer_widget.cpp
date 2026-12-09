@@ -43,19 +43,18 @@
 
 
 GERBER_LAYER_WIDGET::GERBER_LAYER_WIDGET( GERBVIEW_FRAME* aParent, wxWindow* aFocusOwner ) :
-    LAYER_WIDGET( aParent, aFocusOwner ),
-    m_frame( aParent )
+        LAYER_WIDGET( aParent, aFocusOwner ),
+        m_frame( aParent )
 {
     m_alwaysShowActiveLayer = false;
 
     ReFillRender();
 
     // Update default tabs labels for GerbView
-    SetLayersManagerTabsText( );
+    SetLayersManagerTabsText();
 
     // handle the popup menu over the layer window.
-    m_LayerScrolledWindow->Connect( wxEVT_RIGHT_DOWN,
-                                    wxMouseEventHandler( GERBER_LAYER_WIDGET::onRightDownLayers ),
+    m_LayerScrolledWindow->Connect( wxEVT_RIGHT_DOWN, wxMouseEventHandler( GERBER_LAYER_WIDGET::onRightDownLayers ),
                                     nullptr, this );
 
     // since Popupmenu() calls this->ProcessEvent() we must call this->Connect()
@@ -78,13 +77,16 @@ void GERBER_LAYER_WIDGET::SetLayersManagerTabsText()
 }
 
 
-void GERBER_LAYER_WIDGET::CollectCurrentColorSettings(  COLOR_SETTINGS* aColorSettings )
+void GERBER_LAYER_WIDGET::CollectCurrentColorSettings( COLOR_SETTINGS* aColorSettings )
 {
-    std::vector<int>render_layers{ LAYER_DCODES, LAYER_NEGATIVE_OBJECTS, LAYER_GERBVIEW_GRID,
-                            LAYER_GERBVIEW_DRAWINGSHEET, LAYER_GERBVIEW_PAGE_LIMITS,
-                            LAYER_GERBVIEW_BACKGROUND };
+    std::vector<int> render_layers{ LAYER_DCODES,
+                                    LAYER_NEGATIVE_OBJECTS,
+                                    LAYER_GERBVIEW_GRID,
+                                    LAYER_GERBVIEW_DRAWINGSHEET,
+                                    LAYER_GERBVIEW_PAGE_LIMITS,
+                                    LAYER_GERBVIEW_BACKGROUND };
 
-    for( int layer: render_layers )
+    for( int layer : render_layers )
     {
         int row = findRenderRow( layer );
 
@@ -101,7 +103,7 @@ void GERBER_LAYER_WIDGET::CollectCurrentColorSettings(  COLOR_SETTINGS* aColorSe
     {
         int row = findLayerRow( layer - GERBVIEW_LAYER_ID_START );
 
-        if( row < 0 )   // Not existing in layer list
+        if( row < 0 ) // Not existing in layer list
             continue;
 
         COLOR4D color = GetLayerColor( row );
@@ -122,82 +124,69 @@ void GERBER_LAYER_WIDGET::ReFillRender()
     // on the stack.
     LAYER_WIDGET::ROW renderRows[7] = {
 
-#define RR  LAYER_WIDGET::ROW   // Render Row abbreviation to reduce source width
+#define RR LAYER_WIDGET::ROW // Render Row abbreviation to reduce source width
 
-        RR( _( "DCodes" ),           LAYER_DCODES,                WHITE,
-            _( "Show DCodes identification" ) ),
-        RR( _( "Negative Objects" ), LAYER_NEGATIVE_OBJECTS,      DARKGRAY,
-            _( "Show negative objects in this color" ) ),
+        RR( _( "DCodes" ), LAYER_DCODES, WHITE, _( "Show DCodes identification" ) ),
+        RR( _( "Negative Objects" ), LAYER_NEGATIVE_OBJECTS, DARKGRAY, _( "Show negative objects in this color" ) ),
         RR(),
-        RR( _( "Grid" ),             LAYER_GERBVIEW_GRID,         WHITE,
-            _( "Show the (x,y) grid dots" ) ),
-        RR( _( "Drawing Sheet" ),    LAYER_GERBVIEW_DRAWINGSHEET, DARKRED,
-            _( "Show drawing sheet border and title block") ),
-        RR( _( "Page Limits" ),      LAYER_GERBVIEW_PAGE_LIMITS,  WHITE,
-            _( "Show drawing sheet page limits" ) ),
-        RR( _( "Background" ),       LAYER_GERBVIEW_BACKGROUND,   BLACK,
-            _( "PCB Background" ), true, false )
+        RR( _( "Grid" ), LAYER_GERBVIEW_GRID, WHITE, _( "Show the (x,y) grid dots" ) ),
+        RR( _( "Drawing Sheet" ), LAYER_GERBVIEW_DRAWINGSHEET, DARKRED,
+            _( "Show drawing sheet border and title block" ) ),
+        RR( _( "Page Limits" ), LAYER_GERBVIEW_PAGE_LIMITS, WHITE, _( "Show drawing sheet page limits" ) ),
+        RR( _( "Background" ), LAYER_GERBVIEW_BACKGROUND, BLACK, _( "PCB Background" ), true, false )
     };
 
     for( unsigned row = 0; row < arrayDim( renderRows ); ++row )
     {
-        if( renderRows[row].color != COLOR4D::UNSPECIFIED )       // does this row show a color?
+        if( renderRows[row].color != COLOR4D::UNSPECIFIED ) // does this row show a color?
             renderRows[row].color = m_frame->GetVisibleElementColor( renderRows[row].id );
 
-        if( renderRows[row].id )    // if not the separator
+        if( renderRows[row].id ) // if not the separator
             renderRows[row].state = m_frame->IsElementVisible( renderRows[row].id );
     }
 
-    AppendRenderRows( renderRows, arrayDim(renderRows) );
+    AppendRenderRows( renderRows, arrayDim( renderRows ) );
 }
 
 
 void GERBER_LAYER_WIDGET::AddRightClickMenuItems( wxMenu* aMenu )
 {
     // Remember: menu text is capitalized (see our rules_for_capitalization_in_Kicad_UI.txt)
-    KIUI::AddMenuItem( aMenu, ID_SHOW_ALL_LAYERS, _( "Show All Layers" ),
-                       KiBitmap( BITMAPS::show_all_layers ) );
+    KIUI::AddMenuItem( aMenu, ID_SHOW_ALL_LAYERS, _( "Show All Layers" ), KiBitmap( BITMAPS::show_all_layers ) );
 
     KIUI::AddMenuItem( aMenu, ID_SHOW_NO_LAYERS_BUT_ACTIVE, _( "Hide All Layers But Active" ),
                        KiBitmap( BITMAPS::select_w_layer ) );
 
-    KIUI::AddMenuItem( aMenu, ID_ALWAYS_SHOW_NO_LAYERS_BUT_ACTIVE,
-                       _( "Always Hide All Layers But Active" ),
+    KIUI::AddMenuItem( aMenu, ID_ALWAYS_SHOW_NO_LAYERS_BUT_ACTIVE, _( "Always Hide All Layers But Active" ),
                        KiBitmap( BITMAPS::select_w_layer ) );
 
-    KIUI::AddMenuItem( aMenu, ID_SHOW_NO_LAYERS, _( "Hide All Layers" ),
-                       KiBitmap( BITMAPS::show_no_layers ) );
+    KIUI::AddMenuItem( aMenu, ID_SHOW_NO_LAYERS, _( "Hide All Layers" ), KiBitmap( BITMAPS::show_no_layers ) );
 
     aMenu->AppendSeparator();
 
-    KIUI::AddMenuItem( aMenu, ID_SORT_GBR_LAYERS_X2, _( "Sort Layers if X2 Mode" ),
-                       KiBitmap( BITMAPS::reload ) );
+    KIUI::AddMenuItem( aMenu, ID_SORT_GBR_LAYERS_X2, _( "Sort Layers if X2 Mode" ), KiBitmap( BITMAPS::reload ) );
 
     KIUI::AddMenuItem( aMenu, ID_SORT_GBR_LAYERS_FILE_EXT, _( "Sort Layers by File Extension" ),
                        KiBitmap( BITMAPS::reload ) );
 
     aMenu->AppendSeparator();
 
-    KIUI::AddMenuItem( aMenu, ID_SET_GBR_LAYERS_DRAW_PRMS,
-                       _( "Layers Display Parameters: Offset and Rotation" ),
+    KIUI::AddMenuItem( aMenu, ID_SET_GBR_LAYERS_DRAW_PRMS, _( "Layers Display Parameters: Offset and Rotation" ),
                        KiBitmap( BITMAPS::tools ) );
 
     aMenu->AppendSeparator();
 
-    KIUI::AddMenuItem( aMenu, ID_LAYER_MOVE_UP, _( "Move Current Layer Up" ),
-                       KiBitmap( BITMAPS::up ) );
+    KIUI::AddMenuItem( aMenu, ID_LAYER_MOVE_UP, _( "Move Current Layer Up" ), KiBitmap( BITMAPS::up ) );
 
-    KIUI::AddMenuItem( aMenu, ID_LAYER_MOVE_DOWN, _( "Move Current Layer Down" ),
-                       KiBitmap( BITMAPS::down ) );
+    KIUI::AddMenuItem( aMenu, ID_LAYER_MOVE_DOWN, _( "Move Current Layer Down" ), KiBitmap( BITMAPS::down ) );
 
-    KIUI::AddMenuItem( aMenu, ID_LAYER_DELETE, _( "Clear Current Layer..." ),
-                       KiBitmap( BITMAPS::delete_gerber ) );
+    KIUI::AddMenuItem( aMenu, ID_LAYER_DELETE, _( "Clear Current Layer..." ), KiBitmap( BITMAPS::delete_gerber ) );
 }
 
 
 void GERBER_LAYER_WIDGET::onRightDownLayers( wxMouseEvent& event [[maybe_unused]] )
 {
-    wxMenu          menu;
+    wxMenu menu;
 
     AddRightClickMenuItems( &menu );
     PopupMenu( &menu );
@@ -211,7 +200,7 @@ void GERBER_LAYER_WIDGET::onPopupSelection( wxCommandEvent& event )
     int  layer;
     int  rowCount;
     int  menuId = event.GetId();
-    bool visible = (menuId == ID_SHOW_ALL_LAYERS) ? true : false;
+    bool visible = ( menuId == ID_SHOW_ALL_LAYERS ) ? true : false;
     LSET visibleLayers;
     bool force_active_layer_visible;
 
@@ -223,8 +212,8 @@ void GERBER_LAYER_WIDGET::onPopupSelection( wxCommandEvent& event )
     case ID_SHOW_NO_LAYERS_BUT_ACTIVE:
         // Set the display layers options. Sorting layers has no effect to these options
         m_alwaysShowActiveLayer = ( menuId == ID_ALWAYS_SHOW_NO_LAYERS_BUT_ACTIVE );
-        force_active_layer_visible = ( menuId == ID_SHOW_NO_LAYERS_BUT_ACTIVE ||
-                                       menuId == ID_ALWAYS_SHOW_NO_LAYERS_BUT_ACTIVE );
+        force_active_layer_visible =
+                ( menuId == ID_SHOW_NO_LAYERS_BUT_ACTIVE || menuId == ID_ALWAYS_SHOW_NO_LAYERS_BUT_ACTIVE );
 
         // Update icons and check boxes
         rowCount = GetLayerRowCount();
@@ -235,45 +224,32 @@ void GERBER_LAYER_WIDGET::onPopupSelection( wxCommandEvent& event )
             layer = getDecodedId( cb->GetId() );
             bool loc_visible = visible;
 
-            if( force_active_layer_visible && (layer == m_frame->GetActiveLayer() ) )
+            if( force_active_layer_visible && ( layer == m_frame->GetActiveLayer() ) )
                 loc_visible = true;
 
             cb->SetValue( loc_visible );
-            visibleLayers[ layer ] = loc_visible;
+            visibleLayers[layer] = loc_visible;
         }
 
         m_frame->SetVisibleLayers( visibleLayers );
         m_frame->GetCanvas()->Refresh();
         break;
 
-    case ID_SORT_GBR_LAYERS_X2:
-        m_frame->SortLayersByX2Attributes();
-        break;
+    case ID_SORT_GBR_LAYERS_X2: m_frame->SortLayersByX2Attributes(); break;
 
-    case ID_SORT_GBR_LAYERS_FILE_EXT:
-        m_frame->SortLayersByFileExtension();
-        break;
+    case ID_SORT_GBR_LAYERS_FILE_EXT: m_frame->SortLayersByFileExtension(); break;
 
-    case ID_SET_GBR_LAYERS_DRAW_PRMS:
-        m_frame->SetLayerDrawPrms();
-        break;
+    case ID_SET_GBR_LAYERS_DRAW_PRMS: m_frame->SetLayerDrawPrms(); break;
 
-    case ID_LAYER_MOVE_UP:
-        m_frame->GetToolManager()->RunAction( GERBVIEW_ACTIONS::moveLayerUp );
-        break;
+    case ID_LAYER_MOVE_UP: m_frame->GetToolManager()->RunAction( GERBVIEW_ACTIONS::moveLayerUp ); break;
 
-    case ID_LAYER_MOVE_DOWN:
-        m_frame->GetToolManager()->RunAction( GERBVIEW_ACTIONS::moveLayerDown );
-        break;
+    case ID_LAYER_MOVE_DOWN: m_frame->GetToolManager()->RunAction( GERBVIEW_ACTIONS::moveLayerDown ); break;
 
-    case ID_LAYER_DELETE:
-        m_frame->Erase_Current_DrawLayer( false );
-
-        break;
+    case ID_LAYER_DELETE: m_frame->Erase_Current_DrawLayer( false ); break;
     }
 }
 
-bool  GERBER_LAYER_WIDGET::OnLayerSelected()
+bool GERBER_LAYER_WIDGET::OnLayerSelected()
 {
     if( !m_alwaysShowActiveLayer )
         return false;
@@ -295,8 +271,8 @@ void GERBER_LAYER_WIDGET::ReFill()
     for( int layer = 0; layer < GERBER_DRAWLAYERS_COUNT; ++layer )
     {
         // Don't show inactive layers
-        if ( GetImagesList()->GetGbrImage(layer) == nullptr )
-                continue;
+        if( GetImagesList()->GetGbrImage( layer ) == nullptr )
+            continue;
 
         int      aRow = findLayerRow( layer );
         bool     visible = true;
@@ -338,7 +314,7 @@ void GERBER_LAYER_WIDGET::OnLayerColorChange( int aLayer, const COLOR4D& aColor 
     //       stored according to the GERBER_DRAW_LAYER() offset.
     m_frame->SetLayerColor( GERBER_DRAW_LAYER( aLayer ), aColor );
 
-    KIGFX::VIEW* view = m_frame->GetCanvas()->GetView();
+    KIGFX::VIEW*    view = m_frame->GetCanvas()->GetView();
     COLOR_SETTINGS* color_settings = m_frame->GetColorSettings();
     color_settings->SetColor( aLayer, aColor );
 
@@ -360,11 +336,11 @@ bool GERBER_LAYER_WIDGET::OnLayerSelect( int aLayer )
 
     if( layer != m_frame->GetActiveLayer() )
     {
-        if( ! OnLayerSelected() )
+        if( !OnLayerSelected() )
         {
-            auto settings = static_cast<KIGFX::GERBVIEW_PAINTER*>
-                                ( m_frame->GetCanvas()->GetView()->GetPainter() )->GetSettings();
-            int dcodeSelected = m_frame->m_DCodeSelector->GetSelectedDCodeId();
+            auto settings = static_cast<KIGFX::GERBVIEW_PAINTER*>( m_frame->GetCanvas()->GetView()->GetPainter() )
+                                    ->GetSettings();
+            int  dcodeSelected = m_frame->m_DCodeSelector->GetSelectedDCodeId();
             settings->m_dcodeHighlightValue = dcodeSelected;
             m_frame->GetCanvas()->GetView()->UpdateAllItems( KIGFX::COLOR );
             m_frame->GetCanvas()->Refresh();
@@ -379,7 +355,7 @@ void GERBER_LAYER_WIDGET::OnLayerVisible( int aLayer, bool isVisible, bool isFin
 {
     LSET visibleLayers = m_frame->GetVisibleLayers();
 
-    visibleLayers[ aLayer ] = isVisible;
+    visibleLayers[aLayer] = isVisible;
 
     m_frame->SetVisibleLayers( visibleLayers );
 

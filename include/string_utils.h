@@ -67,7 +67,7 @@ enum ESCAPE_CONTEXT
     CTX_LINE,
     CTX_CSV,
     CTX_FILENAME,
-    CTX_NO_SPACE,        // to replace spaces in names that do not accept spaces
+    CTX_NO_SPACE, // to replace spaces in names that do not accept spaces
     CTX_REGEX
 };
 
@@ -300,7 +300,7 @@ KICOMMON_API bool IsFullFileNameValid( const wxString& aFullFilename );
  * @return true if any characters have been replaced in \a aName.
  */
 KICOMMON_API bool ReplaceIllegalFileNameChars( std::string& aName, int aReplaceChar = 0 );
-KICOMMON_API bool  ReplaceIllegalFileNameChars( wxString& aName, int aReplaceChar = 0 );
+KICOMMON_API bool ReplaceIllegalFileNameChars( wxString& aName, int aReplaceChar = 0 );
 
 
 /**
@@ -310,7 +310,7 @@ KICOMMON_API bool  ReplaceIllegalFileNameChars( wxString& aName, int aReplaceCha
  */
 struct rsort_wxString
 {
-    bool operator() ( const wxString& strA, const wxString& strB ) const
+    bool operator()( const wxString& strA, const wxString& strB ) const
     {
         wxString::const_reverse_iterator sA = strA.rbegin();
         wxString::const_reverse_iterator eA = strA.rend();
@@ -480,7 +480,7 @@ KICOMMON_API wxString FormatTrimmedDecimal( double aValue, int aPrecision );
  * If still fails, return the initial string (can be already a converted string)
  */
 KICOMMON_API wxString From_UTF8( const std::string& aString );
-KICOMMON_API wxString  From_UTF8( const char* cstring );
+KICOMMON_API wxString From_UTF8( const char* cstring );
 
 /**
  * Normalize file path \a aFileUri to URI convention.
@@ -527,8 +527,7 @@ KICOMMON_API wxString ConvertPathToFileUri( const wxString& aPath, const PROJECT
  * @param aValid is optionally set to indicate whether the notation was valid
  * @return vector of individual pin numbers
  */
-KICOMMON_API std::vector<wxString> ExpandStackedPinNotation( const wxString& aPinName,
-                                                            bool* aValid = nullptr );
+KICOMMON_API std::vector<wxString> ExpandStackedPinNotation( const wxString& aPinName, bool* aValid = nullptr );
 
 /**
  * Escape the characters that carry structural meaning inside stacked pin notation ('[', ']', ',',
@@ -576,4 +575,4 @@ KICOMMON_API wxString ExpandVariantOutputPath( const wxString& aPath, const wxSt
 
 KICOMMON_API int SortVariantNames( const wxString& aLhs, const wxString& aRhs );
 
-#endif  // STRING_UTILS_H
+#endif // STRING_UTILS_H

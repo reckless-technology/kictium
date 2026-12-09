@@ -34,11 +34,12 @@ class wxImage;
 
 namespace std
 {
-    template<> struct KICOMMON_API hash<std::pair<BITMAPS, int>>
-    {
-        size_t operator()( const std::pair<BITMAPS, int>& aPair ) const;
-    };
-}
+template <>
+struct KICOMMON_API hash<std::pair<BITMAPS, int>>
+{
+    size_t operator()( const std::pair<BITMAPS, int>& aPair ) const;
+};
+} // namespace std
 
 /**
  * Helper to retrieve bitmaps while handling icon themes and scaling
@@ -128,7 +129,6 @@ public:
     bool IsDarkTheme() const { return m_theme == BITMAP_INFO::THEME::DARK || m_theme == BITMAP_INFO::THEME::RECKLESS; }
 
 private:
-
     wxImage getImage( BITMAPS aBitmapId, int aHeight = -1 );
 
     const wxString& bitmapName( BITMAPS aBitmapId, int aHeight = -1 );

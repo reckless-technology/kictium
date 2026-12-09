@@ -161,16 +161,15 @@ private:
     /**
      * Rename all sheets in a hierarchial desing which has the same source renamed sheet
      */
-    void renameIdenticalSheets( const SCH_SHEET_PATH& renamedSheet, const wxString newName,
-                                SCH_COMMIT* commit );
+    void renameIdenticalSheets( const SCH_SHEET_PATH& renamedSheet, const wxString newName, SCH_COMMIT* commit );
 
 private:
     SCH_SHEET_PATH  m_list;
     SCH_EDIT_FRAME* m_frame;
     HIERARCHY_TREE* m_tree;
 
-    bool            m_events_bound;
-    bool            m_contextMenuOpen;
+    bool               m_events_bound;
+    bool               m_contextMenuOpen;
     std::set<wxString> m_collapsedPaths;
     wxString           m_highlightedNet;
 };

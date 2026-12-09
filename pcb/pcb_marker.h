@@ -42,10 +42,7 @@ public:
 
     ~PCB_MARKER();
 
-    static inline bool ClassOf( const EDA_ITEM* aItem )
-    {
-        return aItem && PCB_MARKER_T == aItem->Type();
-    }
+    static inline bool ClassOf( const EDA_ITEM* aItem ) { return aItem && PCB_MARKER_T == aItem->Type(); }
 
     const KIID GetUUID() const override { return m_Uuid; }
 
@@ -58,10 +55,7 @@ public:
 
     static PCB_MARKER* FromLegacyString( const wxString& aData );
 
-    void Move( const VECTOR2I& aMoveVector ) override
-    {
-        m_Pos += aMoveVector;
-    }
+    void Move( const VECTOR2I& aMoveVector ) override { m_Pos += aMoveVector; }
 
     void Rotate( const VECTOR2I& aRotCentre, const EDA_ANGLE& aAngle ) override;
 
@@ -70,10 +64,7 @@ public:
     VECTOR2I GetPosition() const override { return m_Pos; }
     void     SetPosition( const VECTOR2I& aPos ) override { m_Pos = aPos; }
 
-    VECTOR2I GetCenter() const override
-    {
-        return GetPosition();
-    }
+    VECTOR2I GetCenter() const override { return GetPosition(); }
 
     bool HitTest( const VECTOR2I& aPosition, int aAccuracy = 0 ) const override
     {
@@ -103,14 +94,14 @@ public:
 
     GAL_LAYER_ID GetColorLayer() const;
 
-    std::shared_ptr<SHAPE> GetEffectiveShape( PCB_LAYER_ID aLayer = UNDEFINED_LAYER,
-                                              FLASHING aFlash = FLASHING::DEFAULT,
+    std::shared_ptr<SHAPE> GetEffectiveShape( PCB_LAYER_ID     aLayer = UNDEFINED_LAYER,
+                                              FLASHING         aFlash = FLASHING::DEFAULT,
                                               DRC_CONSTRAINT_T aUsage = NULL_CONSTRAINT ) const override;
 
     double GetCoverageArea( int aTextMargin ) const override;
 
-    void TransformShapeToPolygon( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aLayer, int aClearance,
-                                  int aError, ERROR_LOC aErrorLoc, bool ignoreLineWidth ) const override;
+    void TransformShapeToPolygon( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aLayer, int aClearance, int aError,
+                                  ERROR_LOC aErrorLoc, bool ignoreLineWidth ) const override;
 
 
     void GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame, std::vector<MSG_PANEL_ITEM>& aList ) override;
@@ -134,27 +125,18 @@ public:
 
     SEVERITY GetSeverity() const override;
 
-    double Similarity( const BOARD_ITEM& aBoardItem [[maybe_unused]] ) const override
-    {
-        return 0.0;
-    }
+    double Similarity( const BOARD_ITEM& aBoardItem [[maybe_unused]] ) const override { return 0.0; }
 
-    bool operator==( const BOARD_ITEM& aBoardItem [[maybe_unused]] ) const override
-    {
-        return false;
-    }
+    bool operator==( const BOARD_ITEM& aBoardItem [[maybe_unused]] ) const override { return false; }
 
-#if defined(DEBUG)
+#if defined( DEBUG )
     void Show( int nestLevel, std::ostream& os ) const override { ShowDummy( os ); }
 #endif
 
     /** Get class name
      * @return  string "PCB_MARKER"
      */
-    virtual wxString GetClass() const override
-    {
-        return wxT( "PCB_MARKER" );
-    }
+    virtual wxString GetClass() const override { return wxT( "PCB_MARKER" ); }
 
     std::vector<PCB_SHAPE> GetErrorLegendShapes() const;
 

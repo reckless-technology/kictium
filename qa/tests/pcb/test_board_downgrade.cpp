@@ -105,7 +105,7 @@ BOOST_AUTO_TEST_CASE( EllipseIsLoweredForKicad10 )
     BOARD board;
     board.Add( new PCB_SHAPE( &board, SHAPE_T::ELLIPSE ) );
 
-    COMPATIBILITY_REPORT    report = ClassifyBoardForDowngrade( &board, kicad10 );
+    COMPATIBILITY_REPORT report = ClassifyBoardForDowngrade( &board, kicad10 );
 
     BOOST_CHECK( report.IsLossy() );
     BOOST_CHECK_EQUAL( report.Count( DOWNGRADE_BUCKET::LOWER ), 1 );
@@ -423,7 +423,7 @@ BOOST_AUTO_TEST_CASE( ScaledFootprintBlocksExport )
     fp->SetTransformScale( 2.0, 1.0 );
     board.Add( fp );
 
-    COMPATIBILITY_REPORT    report = ClassifyBoardForDowngrade( &board, kicad10 );
+    COMPATIBILITY_REPORT report = ClassifyBoardForDowngrade( &board, kicad10 );
 
     BOOST_CHECK( report.IsBlocked() );
     BOOST_CHECK_EQUAL( report.Count( DOWNGRADE_BUCKET::BLOCK ), 1 );
@@ -542,8 +542,7 @@ BOOST_AUTO_TEST_CASE( BoardExportIgnoresAPredictableStagingSymlink )
         file.Write( wxT( "untouched" ) );
     }
 
-    const wxString decoy =
-            dest + wxString::Format( wxT( ".downgrade_tmp.%lu" ), (unsigned long) wxGetProcessId() );
+    const wxString  decoy = dest + wxString::Format( wxT( ".downgrade_tmp.%lu" ), (unsigned long) wxGetProcessId() );
     std::error_code ec;
     std::filesystem::create_symlink( victim.ToStdString(), decoy.ToStdString(), ec );
     BOOST_REQUIRE( !ec );
@@ -1865,8 +1864,7 @@ BOOST_AUTO_TEST_CASE( WrongShapeProjectFileDoesNotThrow )
     };
 
     nlohmann::json profilesWrong = {
-        { "tuning_profiles",
-          { { "meta", 7 }, { "tuning_profiles_impedance_geometric", { "just", "strings" } } } },
+        { "tuning_profiles", { { "meta", 7 }, { "tuning_profiles_impedance_geometric", { "just", "strings" } } } },
     };
 
     COMPATIBILITY_REPORT report;
@@ -2332,8 +2330,8 @@ BOOST_AUTO_TEST_CASE( DropApproximationsKeepsHatchedCopperAsSolidFill )
             std::vector<PCB_SHAPE*> copper;
             std::vector<PCB_SHAPE*> silk;
 
-            for( BOARD_ITEM_CONTAINER* parent : { static_cast<BOARD_ITEM_CONTAINER*>( &board ),
-                                                  static_cast<BOARD_ITEM_CONTAINER*>( fp ) } )
+            for( BOARD_ITEM_CONTAINER* parent :
+                 { static_cast<BOARD_ITEM_CONTAINER*>( &board ), static_cast<BOARD_ITEM_CONTAINER*>( fp ) } )
             {
                 PCB_SHAPE* onCopper = new PCB_SHAPE( parent, SHAPE_T::RECTANGLE );
                 onCopper->SetLayer( F_Cu );
@@ -3561,8 +3559,8 @@ BOOST_AUTO_TEST_CASE( HistoricalWritersRejectDirectViaGeneratorsAtomically )
 
 BOOST_AUTO_TEST_CASE( NativeGroupPlacementFixtureKeepsGeometryAndOwnershipForBothPolicies )
 {
-    SETTINGS_MANAGER       settingsManager;
-    const std::string      src =
+    SETTINGS_MANAGER  settingsManager;
+    const std::string src =
             KI_TEST::GetPcbnewTestDataDir() + "../downgrade/regressions/group_placement/group_placement.kicad_pcb";
     wxFileName projectFile( wxString::FromUTF8( src ) );
     projectFile.SetExt( wxT( "kicad_pro" ) );
@@ -4442,22 +4440,22 @@ BOOST_AUTO_TEST_CASE( CurrentProjectSchemasAndSupportedDrcExclusionsMigrateForBo
 // Schema 4 renamed the text thickness keys and enum to line width, released targets read the old names
 BOOST_AUTO_TEST_CASE( LineWidthSettingsDowngradeToTextThickness )
 {
-    const nlohmann::json exclusion = { { "marker",
-                                         { { "error_type", "DRCET_LINE_WIDTH" },
-                                           { "position", { { "x_nm", "1" }, { "y_nm", "2" } } },
-                                           { "items", { { { "value", "11111111-1111-1111-1111-111111111111" } } } } } } };
+    const nlohmann::json exclusion = {
+        { "marker",
+          { { "error_type", "DRCET_LINE_WIDTH" },
+            { "position", { { "x_nm", "1" }, { "y_nm", "2" } } },
+            { "items", { { { "value", "11111111-1111-1111-1111-111111111111" } } } } } }
+    };
 
     for( const DOWNGRADE_TARGET& target : { kicad9, kicad10 } )
     {
-        nlohmann::json doc = {
-            { "meta", { { "version", 4 } } },
-            { "board",
-              { { "design_settings",
-                  { { "meta", { { "version", 4 } } },
-                    { "rule_severities", { { "line_width", "ignore" } } },
-                    { "rules", { { "min_silk_line_width", 0.2 } } },
-                    { "drc_exclusions", { exclusion } } } } } }
-        };
+        nlohmann::json       doc = { { "meta", { { "version", 4 } } },
+                                     { "board",
+                                       { { "design_settings",
+                                           { { "meta", { { "version", 4 } } },
+                                             { "rule_severities", { { "line_width", "ignore" } } },
+                                             { "rules", { { "min_silk_line_width", 0.2 } } },
+                                             { "drc_exclusions", { exclusion } } } } } } };
         COMPATIBILITY_REPORT report;
         DowngradeProjectFileJson( doc, target, report );
 
@@ -4633,8 +4631,8 @@ BOOST_AUTO_TEST_CASE( PropertiesTheReleaseCannotEvaluateAreDropped )
 {
     for( const DOWNGRADE_TARGET& target : { kicad9, kicad10 } )
     {
-        for( const wxString& property : { wxT( "A.Priority > 1" ), wxT( "A.Hatch_Orientation == 0" ),
-                                          wxT( "A.Line_Color == 'red'" ) } )
+        for( const wxString& property :
+             { wxT( "A.Priority > 1" ), wxT( "A.Hatch_Orientation == 0" ), wxT( "A.Line_Color == 'red'" ) } )
         {
             const auto result = FilterDrcRulesForTarget( wxT( "(version 1)(rule \"typed\" (condition \"" ) + property
                                                                  + wxT( "\") (constraint clearance (min 0.2mm)))" ),
@@ -4661,8 +4659,8 @@ BOOST_AUTO_TEST_CASE( SpacedUnitsAreNotMistakenForKeywords )
         BOOST_CHECK_MESSAGE( kept.m_dropped.empty(), target.m_id + " dropped a rule with a spaced unit" );
 
         // A unit the target cannot read is still caught when it stands apart.
-        const auto dropped = FilterDrcRulesForTarget(
-                wxT( "(version 1)(rule \"delay\" (constraint skew (max 5 ps)))" ), target );
+        const auto dropped =
+                FilterDrcRulesForTarget( wxT( "(version 1)(rule \"delay\" (constraint skew (max 5 ps)))" ), target );
         BOOST_CHECK_EQUAL( dropped.m_dropped.size(), target.m_id == wxT( "9.0" ) ? 1 : 0 );
     }
 }
@@ -4675,8 +4673,8 @@ BOOST_AUTO_TEST_CASE( UnitsAndTextVariablesFollowWhatTheReleaseParses )
     {
         const bool old = target.m_id == wxT( "9.0" );
 
-        auto angle = FilterDrcRulesForTarget(
-                wxT( "(version 1)(rule \"a\" (constraint track_angle (max 45deg)))" ), target );
+        auto angle = FilterDrcRulesForTarget( wxT( "(version 1)(rule \"a\" (constraint track_angle (max 45deg)))" ),
+                                              target );
         BOOST_CHECK_EQUAL( angle.m_dropped.size(), old ? 1 : 0 );
 
         auto delay = FilterDrcRulesForTarget( wxT( "(version 1)(rule \"d\" (constraint skew (max 5ps)))" ), target );
@@ -4695,8 +4693,8 @@ BOOST_AUTO_TEST_CASE( UnitsAndTextVariablesFollowWhatTheReleaseParses )
 
 BOOST_AUTO_TEST_CASE( WordsAddedInAPointReleaseAreNotInTheSeriesVocabulary )
 {
-    for( const wxString& expression : { wxT( "A.hasExactNetclass('x')" ), wxT( "A.Column_Width == 1" ),
-                                        wxT( "A.Visible == 1" ) } )
+    for( const wxString& expression :
+         { wxT( "A.hasExactNetclass('x')" ), wxT( "A.Column_Width == 1" ), wxT( "A.Visible == 1" ) } )
     {
         const wxString rule = wxT( "(version 1)(rule \"r\" (condition \"" ) + expression
                               + wxT( "\") (constraint clearance (min 0.2mm)))" );

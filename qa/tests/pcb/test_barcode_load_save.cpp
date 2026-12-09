@@ -136,13 +136,13 @@ BOOST_AUTO_TEST_CASE( BarcodePositioningAlignment )
     struct TestCase
     {
         BARCODE_T kind;
-        VECTOR2I position;
-        int width;
-        int height;
-        bool withText;
-        bool knockout;
-        double angle;
-        wxString text;
+        VECTOR2I  position;
+        int       width;
+        int       height;
+        bool      withText;
+        bool      knockout;
+        double    angle;
+        wxString  text;
     };
 
     std::vector<TestCase> testCases = {
@@ -212,9 +212,10 @@ BOOST_AUTO_TEST_CASE( BarcodePositioningAlignment )
             noHolesPoly.Inflate( 1, CORNER_STRATEGY::ROUND_ALL_CORNERS, ARC_LOW_DEF );
 
         canonicalPoly.BooleanSubtract( noHolesPoly );
-        BOOST_CHECK_MESSAGE( canonicalPoly.IsEmpty(),
-                             "Test case " << i << " (" << tc.text.ToStdString() << "): "
-                             "barcode poly isn't aligned with canonical shape" );
+        BOOST_CHECK_MESSAGE( canonicalPoly.IsEmpty(), "Test case "
+                                                              << i << " (" << tc.text.ToStdString()
+                                                              << "): "
+                                                                 "barcode poly isn't aligned with canonical shape" );
 
         board->Add( barcode, ADD_MODE::APPEND, true );
     }
@@ -269,8 +270,7 @@ BOOST_AUTO_TEST_CASE( BarcodeTextVariableExpansion )
 
     // The symbol polygons should have the same structure since they encode the same content.
     // Compare the number of outlines as a proxy for encoding the same data.
-    BOOST_CHECK_EQUAL( barcode->GetSymbolPoly().OutlineCount(),
-                       refBarcode->GetSymbolPoly().OutlineCount() );
+    BOOST_CHECK_EQUAL( barcode->GetSymbolPoly().OutlineCount(), refBarcode->GetSymbolPoly().OutlineCount() );
 
     // The bounding boxes should be the same size since they encode the same content
     BOX2I varBbox = barcode->GetSymbolPoly().BBox();

@@ -35,8 +35,9 @@ ZOOM_TOOL::ZOOM_TOOL() :
 }
 
 
-ZOOM_TOOL::~ZOOM_TOOL() {}
-
+ZOOM_TOOL::~ZOOM_TOOL()
+{
+}
 
 
 bool ZOOM_TOOL::Init()
@@ -64,11 +65,10 @@ int ZOOM_TOOL::Main( const TOOL_EVENT& aEvent )
 {
     SCOPED_TOOL_PUSHER raii( m_frame, aEvent );
 
-    auto setCursor =
-        [&]()
-        {
-            m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::ZOOM_IN );
-        };
+    auto setCursor = [&]()
+    {
+        m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::ZOOM_IN );
+    };
 
     // Set initial cursor
     setCursor();
@@ -143,8 +143,8 @@ bool ZOOM_TOOL::selectRegion()
             {
                 VECTOR2D sSize = view->ToWorld( ToVECTOR2I( canvas->GetClientSize() ), false );
                 VECTOR2D vSize = selectionBox.GetSize();
-                double scale;
-                double ratio = std::max( fabs( vSize.x / sSize.x ), fabs( vSize.y / sSize.y ) );
+                double   scale;
+                double   ratio = std::max( fabs( vSize.x / sSize.x ), fabs( vSize.y / sSize.y ) );
 
                 if( evt->IsMouseUp( BUT_LEFT ) )
                     scale = view->GetScale() / ratio;

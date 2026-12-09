@@ -25,18 +25,17 @@
 #include <wx/wfstream.h>
 
 
-static bool CopyStreamData( wxInputStream& inputStream, wxOutputStream& outputStream,
-                            wxFileOffset size )
+static bool CopyStreamData( wxInputStream& inputStream, wxOutputStream& outputStream, wxFileOffset size )
 {
-    constexpr size_t bufSize = 128 * 1024;
+    constexpr size_t    bufSize = 128 * 1024;
     std::vector<wxChar> buf( bufSize );
 
     wxFileOffset copiedData = 0;
-    wxFileOffset readSize   = bufSize;
+    wxFileOffset readSize = bufSize;
 
-    for( ; ; )
+    for( ;; )
     {
-        if(size != -1 && copiedData + readSize > size )
+        if( size != -1 && copiedData + readSize > size )
             readSize = size - copiedData;
 
         inputStream.Read( buf.data(), readSize );
@@ -46,7 +45,7 @@ static bool CopyStreamData( wxInputStream& inputStream, wxOutputStream& outputSt
 
         if( outputStream.LastWrite() != actuallyRead )
         {
-            wxLogError( _("Failed to output data") );
+            wxLogError( _( "Failed to output data" ) );
             //return false;
         }
 

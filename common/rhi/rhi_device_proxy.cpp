@@ -36,7 +36,7 @@ RHI_BufferHandle RHI_DEVICE_PROXY::CreateBuffer( const RHI_BUFFER_DESC& aDesc )
 
     RHI_BUFFER_CREATE cmd;
     cmd.handle = handle;
-    cmd.desc   = aDesc;
+    cmd.desc = aDesc;
     m_renderThread.SubmitUpload( cmd );
 
     return handle;
@@ -52,7 +52,7 @@ RHI_TextureHandle RHI_DEVICE_PROXY::CreateTexture( const RHI_TEXTURE_DESC& aDesc
 
     RHI_TEXTURE_CREATE cmd;
     cmd.handle = handle;
-    cmd.desc   = aDesc;
+    cmd.desc = aDesc;
     m_renderThread.SubmitUpload( cmd );
 
     return handle;

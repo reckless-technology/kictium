@@ -53,12 +53,9 @@ public:
      * @param aXRef = X position of board (in mm)
      * @param aYRef = Y position of board (in mm)
      */
-    bool ExportVRML_File( PROJECT* aProject, wxString *aMessages,
-                                  const wxString& aFullFileName, double aMMtoWRMLunit,
-                                  bool aIncludeUnspecified, bool aIncludeDNP,
-                                  bool aExport3DFiles, bool aUseRelativePaths,
-                                  const wxString& a3D_Subdir,
-                                  double aXRef, double aYRef );
+    bool ExportVRML_File( PROJECT* aProject, wxString* aMessages, const wxString& aFullFileName, double aMMtoWRMLunit,
+                          bool aIncludeUnspecified, bool aIncludeDNP, bool aExport3DFiles, bool aUseRelativePaths,
+                          const wxString& a3D_Subdir, double aXRef, double aYRef );
 
 private:
     EXPORTER_PCB_VRML* pcb_exporter;

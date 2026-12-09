@@ -115,20 +115,16 @@ BOOST_FIXTURE_TEST_CASE( Issue24044ExpressionNetNames, ISSUE_24044_FIXTURE )
         {
             wxString pinText = pin->GetShownText( &childPath, INTERNAL );
 
-            BOOST_CHECK_MESSAGE( !pinText.Contains( wxT( "@{" ) )
-                                         && !pinText.Contains( wxT( "${" ) ),
+            BOOST_CHECK_MESSAGE( !pinText.Contains( wxT( "@{" ) ) && !pinText.Contains( wxT( "${" ) ),
                                  wxString::Format( "Sheet pin '%s' on path '%s' did not fully "
                                                    "resolve expression variables",
-                                                   pinText,
-                                                   childPath.PathHumanReadable() ) );
+                                                   pinText, childPath.PathHumanReadable() ) );
 
             BOOST_CHECK_MESSAGE( labelTexts.count( pinText ) == 1,
                                  wxString::Format( "Sheet pin '%s' on path '%s' has no matching "
                                                    "hierarchical label inside the child sheet. "
                                                    "Labels: [%s]",
-                                                   pinText,
-                                                   childPath.PathHumanReadable(),
-                                                   labelList ) );
+                                                   pinText, childPath.PathHumanReadable(), labelList ) );
         }
     }
 
@@ -150,10 +146,8 @@ BOOST_FIXTURE_TEST_CASE( Issue24044ExpressionNetNames, ISSUE_24044_FIXTURE )
         long page = 0;
         BOOST_REQUIRE( childPath.GetPageNumber().ToLong( &page ) );
 
-        std::set<wxString> expected = {
-            wxString::Format( "Ch%ld", ( page - 2 ) * 2 + 0 ),
-            wxString::Format( "Ch%ld", ( page - 2 ) * 2 + 1 )
-        };
+        std::set<wxString> expected = { wxString::Format( "Ch%ld", ( page - 2 ) * 2 + 0 ),
+                                        wxString::Format( "Ch%ld", ( page - 2 ) * 2 + 1 ) };
 
         std::set<wxString> actual;
 
@@ -171,11 +165,8 @@ BOOST_FIXTURE_TEST_CASE( Issue24044ExpressionNetNames, ISSUE_24044_FIXTURE )
         }
 
         BOOST_CHECK_MESSAGE( actual == expected,
-                             wxString::Format( "Page %ld expected {Ch%ld, Ch%ld} but got {%s}",
-                                               page,
-                                               ( page - 2 ) * 2 + 0,
-                                               ( page - 2 ) * 2 + 1,
-                                               actualList ) );
+                             wxString::Format( "Page %ld expected {Ch%ld, Ch%ld} but got {%s}", page,
+                                               ( page - 2 ) * 2 + 0, ( page - 2 ) * 2 + 1, actualList ) );
     }
 }
 
@@ -223,14 +214,13 @@ BOOST_FIXTURE_TEST_CASE( Issue24044PathFormEquivalence, ISSUE_24044_FIXTURE )
 
         for( SCH_SHEET_PIN* pin : childSheet->GetPins() )
         {
-            wxString fromChildPath  = pin->GetShownText( &childPath, INTERNAL );
+            wxString fromChildPath = pin->GetShownText( &childPath, INTERNAL );
             wxString fromParentPath = pin->GetShownText( &parentPath, INTERNAL );
 
             BOOST_CHECK_MESSAGE( fromChildPath == fromParentPath,
                                  wxString::Format( "Sheet pin resolution diverged between "
                                                    "path forms: child='%s' parent='%s'",
-                                                   fromChildPath,
-                                                   fromParentPath ) );
+                                                   fromChildPath, fromParentPath ) );
         }
     }
 }
@@ -251,10 +241,11 @@ BOOST_FIXTURE_TEST_CASE( IntersheetReferencesUseTheRequestedInstance, ISSUE_2404
     BOOST_REQUIRE_EQUAL( paths.size(), 2u );
     BOOST_REQUIRE( paths[0].LastScreen() == paths[1].LastScreen() );
     BOOST_REQUIRE( paths[0].GetPageNumber() != paths[1].GetPageNumber() );
-    std::ranges::sort( paths, []( const auto& first, const auto& second )
-    {
-        return first.GetVirtualPageNumber() < second.GetVirtualPageNumber();
-    } );
+    std::ranges::sort( paths,
+                       []( const auto& first, const auto& second )
+                       {
+                           return first.GetVirtualPageNumber() < second.GetVirtualPageNumber();
+                       } );
     auto sources = m_schematic->RootScreen()->Items().OfType( SCH_GLOBAL_LABEL_T );
     BOOST_REQUIRE( sources.begin() != sources.end() );
     auto* label = static_cast<SCH_GLOBALLABEL*>( ( *sources.begin() )->Duplicate( false ) );
@@ -281,14 +272,13 @@ BOOST_FIXTURE_TEST_CASE( IntersheetReferencesUseTheRequestedInstance, ISSUE_2404
                 for( const auto& requested : paths )
                 {
                     BOOST_TEST_CONTEXT( "per-page=" << perPage << " own-page=" << ownPage
-                                        << " requested=" << requested.GetPageNumber()
-                                        << " displayed=" << displayed.GetPageNumber() )
+                                                    << " requested=" << requested.GetPageNumber()
+                                                    << " displayed=" << displayed.GetPageNumber() )
                     {
-                        const wxString name = perPage ? "R21_" + requested.GetPageNumber()
-                                                      : wxString( "R21_SHARED" );
+                        const wxString name = perPage ? "R21_" + requested.GetPageNumber() : wxString( "R21_SHARED" );
                         BOOST_REQUIRE_EQUAL( label->GetShownText( &requested, FOR_GUI ), name );
                         std::vector<wxString> expected;
-                        wxString expectedText;
+                        wxString              expectedText;
 
                         for( const auto& other : paths )
                         {

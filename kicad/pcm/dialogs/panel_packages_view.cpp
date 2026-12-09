@@ -50,21 +50,17 @@ std::unordered_map<PCM_PACKAGE_VERSION_STATUS, wxString> PANEL_PACKAGES_VIEW::ST
 };
 
 
-PANEL_PACKAGES_VIEW::PANEL_PACKAGES_VIEW( wxWindow*                               parent,
-                                          std::shared_ptr<PLUGIN_CONTENT_MANAGER> aPcm,
-                                          const ActionCallback&                   aActionCallback,
-                                          const PinCallback&                      aPinCallback ) :
+PANEL_PACKAGES_VIEW::PANEL_PACKAGES_VIEW( wxWindow* parent, std::shared_ptr<PLUGIN_CONTENT_MANAGER> aPcm,
+                                          const ActionCallback& aActionCallback, const PinCallback& aPinCallback ) :
         PANEL_PACKAGES_VIEW_BASE( parent ),
         m_actionCallback( aActionCallback ),
         m_pinCallback( aPinCallback ),
         m_pcm( aPcm )
 {
     // Replace wxFormBuilder's sash initializer with one which will respect m_initialSashPos.
-    m_splitter1->Disconnect( wxEVT_IDLE,
-                             wxIdleEventHandler( PANEL_PACKAGES_VIEW_BASE::m_splitter1OnIdle ),
-                             NULL, this );
-    m_splitter1->Connect( wxEVT_IDLE, wxIdleEventHandler( PANEL_PACKAGES_VIEW::SetSashOnIdle ),
-                          NULL, this );
+    m_splitter1->Disconnect( wxEVT_IDLE, wxIdleEventHandler( PANEL_PACKAGES_VIEW_BASE::m_splitter1OnIdle ), NULL,
+                             this );
+    m_splitter1->Connect( wxEVT_IDLE, wxIdleEventHandler( PANEL_PACKAGES_VIEW::SetSashOnIdle ), NULL, this );
 
     m_splitter1->SetPaneMinimums( FromDIP( 350 ), FromDIP( 450 ) );
 
@@ -135,11 +131,10 @@ void PANEL_PACKAGES_VIEW::SetData( const std::vector<PACKAGE_VIEW_DATA>& aPackag
 
     for( const PACKAGE_VIEW_DATA& data : aPackageData )
     {
-        PANEL_PACKAGE* package_panel = new PANEL_PACKAGE( m_packageListWindow, m_actionCallback,
-                                                          m_pinCallback, data );
+        PANEL_PACKAGE* package_panel = new PANEL_PACKAGE( m_packageListWindow, m_actionCallback, m_pinCallback, data );
 
         package_panel->SetSelectCallback(
-                [package_panel, this] ()
+                [package_panel, this]()
                 {
                     if( m_currentSelected && m_currentSelected != package_panel )
                         m_currentSelected->SetSelected( false );
@@ -166,13 +161,13 @@ void PANEL_PACKAGES_VIEW::SetData( const std::vector<PACKAGE_VIEW_DATA>& aPackag
 void PANEL_PACKAGES_VIEW::setPackageDetails( const PACKAGE_VIEW_DATA& aPackageData )
 {
     const PCM_PACKAGE& package = aPackageData.package;
-    bool supportsIpc = std::any_of( package.versions.begin(), package.versions.end(),
-                                    []( const PACKAGE_VERSION& aVersion )
-                                    {
+    bool               supportsIpc = std::any_of( package.versions.begin(), package.versions.end(),
+                                                  []( const PACKAGE_VERSION& aVersion )
+                                                  {
                                         return aVersion.runtime.value_or( PCM_PACKAGE_RUNTIME::PPR_SWIG )
                                                == PCM_PACKAGE_RUNTIME::PPR_IPC;
-                                    } );
-    bool legacyRuntimeOnly = ( package.type == PT_PLUGIN || package.type == PT_FAB ) && !supportsIpc;
+                                                  } );
+    bool               legacyRuntimeOnly = ( package.type == PT_PLUGIN || package.type == PT_FAB ) && !supportsIpc;
 
     // Details
     wxString details;
@@ -187,55 +182,53 @@ void PANEL_PACKAGES_VIEW::setPackageDetails( const PACKAGE_VIEW_DATA& aPackageDa
                            + wxT( "</b></p>" );
     }
 
-    auto format_desc =
-            []( const wxString& text ) -> wxString
+    auto format_desc = []( const wxString& text ) -> wxString
+    {
+        wxString result;
+        bool     inURL = false;
+        wxString url;
+
+        for( unsigned i = 0; i < text.length(); ++i )
+        {
+            wxUniChar c = text[i];
+
+            if( inURL )
             {
-                wxString result;
-                bool     inURL = false;
-                wxString url;
-
-                for( unsigned i = 0; i < text.length(); ++i )
+                if( c == ' ' || c == '\n' )
                 {
-                    wxUniChar c = text[i];
-
-                    if( inURL )
-                    {
-                        if( c == ' ' || c == '\n')
-                        {
-                            result += wxString::Format( wxT( "<a href='%s'>%s</a>" ), url, url );
-                            inURL = false;
-
-                            if( c == '\n' )
-                                result += wxT( "</p><p>" );
-                            else
-                                result += c;
-                        }
-                        else
-                        {
-                            url += c;
-                        }
-                    }
-                    else if( text.Mid( i, 5 ) == wxT( "http:" )
-                                || text.Mid( i, 6 ) == wxT( "https:" ) )
-                    {
-                        url = c;
-                        inURL = true;
-                    }
-                    else if( c == '\n' )
-                    {
-                        result += wxT( "</p><p>" );
-                    }
-                    else
-                    {
-                        result += c;
-                    }
-                }
-
-                if( inURL )
                     result += wxString::Format( wxT( "<a href='%s'>%s</a>" ), url, url );
+                    inURL = false;
 
-                return result;
-            };
+                    if( c == '\n' )
+                        result += wxT( "</p><p>" );
+                    else
+                        result += c;
+                }
+                else
+                {
+                    url += c;
+                }
+            }
+            else if( text.Mid( i, 5 ) == wxT( "http:" ) || text.Mid( i, 6 ) == wxT( "https:" ) )
+            {
+                url = c;
+                inURL = true;
+            }
+            else if( c == '\n' )
+            {
+                result += wxT( "</p><p>" );
+            }
+            else
+            {
+                result += c;
+            }
+        }
+
+        if( inURL )
+            result += wxString::Format( wxT( "<a href='%s'>%s</a>" ), url, url );
+
+        return result;
+    };
 
     wxString desc = package.description_full;
     details << wxT( "<p>" ) + format_desc( desc ) + wxT( "</p>" );
@@ -260,34 +253,32 @@ void PANEL_PACKAGES_VIEW::setPackageDetails( const PACKAGE_VIEW_DATA& aPackageDa
         details << wxT( "<li>" ) + _( "Tags: " ) + tags_str + wxT( "</li>" );
     }
 
-    auto format_entry =
-            []( const std::pair<const std::string, wxString>& entry ) -> wxString
-            {
-                wxString name = entry.first;
-                wxString url = EscapeHTML( entry.second );
+    auto format_entry = []( const std::pair<const std::string, wxString>& entry ) -> wxString
+    {
+        wxString name = entry.first;
+        wxString url = EscapeHTML( entry.second );
 
-                if( name == wxT( "email" ) )
-                    return wxString::Format( wxT( "<a href='mailto:%s'>%s</a>" ), url, url );
-                else if( url.StartsWith( wxT( "http:" ) ) || url.StartsWith( wxT( "https:" ) ) )
-                    return wxString::Format( wxT( "<a href='%s'>%s</a>" ), url, url );
-                else
-                    return entry.second;
-            };
+        if( name == wxT( "email" ) )
+            return wxString::Format( wxT( "<a href='mailto:%s'>%s</a>" ), url, url );
+        else if( url.StartsWith( wxT( "http:" ) ) || url.StartsWith( wxT( "https:" ) ) )
+            return wxString::Format( wxT( "<a href='%s'>%s</a>" ), url, url );
+        else
+            return entry.second;
+    };
 
-    auto write_contact =
-            [&]( const wxString& type, const PCM_CONTACT& contact )
-            {
-                details << wxT( "<li>" ) + type + wxT( ": " ) + contact.name + wxT( "<ul>" );
+    auto write_contact = [&]( const wxString& type, const PCM_CONTACT& contact )
+    {
+        details << wxT( "<li>" ) + type + wxT( ": " ) + contact.name + wxT( "<ul>" );
 
-                for( const std::pair<const std::string, wxString>& entry : contact.contact )
-                {
-                    details << wxT( "<li>" );
-                    details << entry.first << wxT( ": " ) + format_entry( entry );
-                    details << wxT( "</li>" );
-                }
+        for( const std::pair<const std::string, wxString>& entry : contact.contact )
+        {
+            details << wxT( "<li>" );
+            details << entry.first << wxT( ": " ) + format_entry( entry );
+            details << wxT( "</li>" );
+        }
 
-                details << wxT( "</ul>" );
-            };
+        details << wxT( "</ul>" );
+    };
 
     write_contact( _( "Author" ), package.author );
 
@@ -450,11 +441,9 @@ bool PANEL_PACKAGES_VIEW::canRunAction() const
     {
     case PPS_PENDING_INSTALL:
     case PPS_PENDING_UNINSTALL:
-    case PPS_PENDING_UPDATE:
-        return false;
+    case PPS_PENDING_UPDATE: return false;
 
-    default:
-        break;
+    default: break;
     }
 
     return m_gridVersions->GetNumberRows() == 1 || m_gridVersions->GetSelectedRows().size() == 1;
@@ -529,7 +518,7 @@ void PANEL_PACKAGES_VIEW::OnDownloadVersionClicked( wxCommandEvent& event [[mayb
     const wxString& url = *ver_it->download_url;
     KICAD_SETTINGS* cfg = GetAppSettings<KICAD_SETTINGS>( "kicad" );
 
-    wxWindow* topLevelParent = wxGetTopLevelParent( this );
+    wxWindow*    topLevelParent = wxGetTopLevelParent( this );
     wxFileDialog dialog( topLevelParent, _( "Save Package" ), cfg->m_PcmLastDownloadDir,
                          wxString::Format( wxT( "%s_v%s.zip" ), package.identifier, version ),
                          wxT( "ZIP files (*.zip)|*.zip" ), wxFD_SAVE | wxFD_OVERWRITE_PROMPT );
@@ -560,11 +549,12 @@ void PANEL_PACKAGES_VIEW::OnDownloadVersionClicked( wxCommandEvent& event [[mayb
 
             stream.close();
 
-            if( !matches && wxMessageBox( _( "Integrity of the downloaded package could not be verified, hash "
-                                             "does not match. Are you sure you want to keep this file?" ),
-                                          _( "Keep downloaded file" ), wxICON_EXCLAMATION | wxYES_NO,
-                                          wxGetTopLevelParent( this ) )
-                                == wxNO )
+            if( !matches
+                && wxMessageBox( _( "Integrity of the downloaded package could not be verified, hash "
+                                    "does not match. Are you sure you want to keep this file?" ),
+                                 _( "Keep downloaded file" ), wxICON_EXCLAMATION | wxYES_NO,
+                                 wxGetTopLevelParent( this ) )
+                           == wxNO )
             {
                 wxRemoveFile( path );
             }
@@ -720,9 +710,9 @@ void PANEL_PACKAGES_VIEW::updateDetailsButtons()
 
         switch( action )
         {
-        case PPA_INSTALL:   m_buttonAction->SetLabel( _( "Install" ) );   break;
+        case PPA_INSTALL: m_buttonAction->SetLabel( _( "Install" ) ); break;
         case PPA_UNINSTALL: m_buttonAction->SetLabel( _( "Uninstall" ) ); break;
-        case PPA_UPDATE:    m_buttonAction->SetLabel( _( "Update" ) );    break;
+        case PPA_UPDATE: m_buttonAction->SetLabel( _( "Update" ) ); break;
         }
     }
     else
@@ -749,16 +739,14 @@ PCM_PACKAGE_ACTION PANEL_PACKAGES_VIEW::getAction() const
     switch( package.state )
     {
     case PPS_AVAILABLE:
-    case PPS_UNAVAILABLE:
-        return PPA_INSTALL; // Only action for not installed package is to install it
+    case PPS_UNAVAILABLE: return PPA_INSTALL; // Only action for not installed package is to install it
     case PPS_INSTALLED:
     case PPS_UPDATE_AVAILABLE:
         if( version == package.current_version )
             return PPA_UNINSTALL;
         else
             return PPA_UPDATE;
-    default:
-        return PPA_INSTALL; // For pending states return value does not matter as button will be disabled
+    default: return PPA_INSTALL; // For pending states return value does not matter as button will be disabled
     }
 }
 

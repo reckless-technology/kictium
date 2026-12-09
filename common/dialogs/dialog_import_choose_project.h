@@ -27,8 +27,7 @@
 class DIALOG_IMPORT_CHOOSE_PROJECT : public DIALOG_IMPORT_CHOOSE_PROJECT_BASE
 {
 public:
-    DIALOG_IMPORT_CHOOSE_PROJECT( wxWindow*                               aParent,
-                                  const std::vector<IMPORT_PROJECT_DESC>& aProjectDesc );
+    DIALOG_IMPORT_CHOOSE_PROJECT( wxWindow* aParent, const std::vector<IMPORT_PROJECT_DESC>& aProjectDesc );
 
     /**
      * Create and show a dialog (modal) and returns the data from it after completion. If the
@@ -37,8 +36,8 @@ public:
      * @param aParent Parent window for the invoked dialog.
      * @param aProjectDesc are project descriptors.
      */
-    static std::vector<IMPORT_PROJECT_DESC>
-    RunModal( wxWindow* aParent, const std::vector<IMPORT_PROJECT_DESC>& aProjectDesc );
+    static std::vector<IMPORT_PROJECT_DESC> RunModal( wxWindow*                               aParent,
+                                                      const std::vector<IMPORT_PROJECT_DESC>& aProjectDesc );
 
     void onItemActivated( wxListEvent& event ) override;
 

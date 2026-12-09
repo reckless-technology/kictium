@@ -64,8 +64,8 @@ struct DB_COLUMN
 
 struct DB_TABLE_INFO
 {
-    std::string             name; ///< The table's name as the backend spells it
-    std::vector<DB_COLUMN>  columns;
+    std::string            name; ///< The table's name as the backend spells it
+    std::vector<DB_COLUMN> columns;
 
     /// True when the table exists but the backend could not read its column list, so only SELECT * works
     bool columnsUnavailable = false;
@@ -167,9 +167,10 @@ public:
      *
      * @return nullopt if the backend has no indexed lookup, otherwise true when aRow was filled
      */
-    virtual std::optional<bool> ReadRow( const DB_TABLE_INFO& aTable [[maybe_unused]], const std::vector<std::string>& aColumns [[maybe_unused]],
-                                         const std::string& aKeyColumn [[maybe_unused]], const std::string& aKey [[maybe_unused]],
-                                         std::vector<std::string>& aLabels [[maybe_unused]], std::vector<DB_VALUE>& aRow [[maybe_unused]] )
+    virtual std::optional<bool>
+    ReadRow( const DB_TABLE_INFO& aTable [[maybe_unused]], const std::vector<std::string>& aColumns [[maybe_unused]],
+             const std::string& aKeyColumn [[maybe_unused]], const std::string& aKey [[maybe_unused]],
+             std::vector<std::string>& aLabels [[maybe_unused]], std::vector<DB_VALUE>& aRow [[maybe_unused]] )
     {
         return std::nullopt;
     }

@@ -273,8 +273,7 @@ public:
      * @return byte offset of the first match, or @c std::string::npos if not
      *         found.
      */
-    size_t FindPattern( const uint8_t* aPattern, size_t aPatternLen,
-                        size_t aStart, size_t aEnd ) const;
+    size_t FindPattern( const uint8_t* aPattern, size_t aPatternLen, size_t aStart, size_t aEnd ) const;
 
     /**
      * Search for a UTF-16-BE encoded string in the file data, including its
@@ -342,9 +341,9 @@ private:
      */
     void ThrowEOFError( size_t aBytesNeeded ) const;
 
-    std::vector<uint8_t> m_data;      ///< Entire file contents loaded into memory.
-    size_t               m_offset;    ///< Current read position (byte offset).
-    int                  m_version;   ///< DipTrace format version.
+    std::vector<uint8_t> m_data;           ///< Entire file contents loaded into memory.
+    size_t               m_offset;         ///< Current read position (byte offset).
+    int                  m_version;        ///< DipTrace format version.
     STRING_ENCODING      m_stringEncoding; ///< Explicit string encoding override.
 };
 

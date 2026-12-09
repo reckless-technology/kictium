@@ -69,16 +69,15 @@ std::set<int> GetUnplacedUnitsForSymbol( const SCH_SYMBOL& aSym );
  *
  * @return true when an existing same-LIB_ID, same-reference symbol already occupies aUnit.
  */
-bool IsUnannotatedUnitOccupied( const SCH_REFERENCE_LIST& aRefs, const wxString& aRef,
-                                const LIB_ID& aLibId, int aUnit );
+bool IsUnannotatedUnitOccupied( const SCH_REFERENCE_LIST& aRefs, const wxString& aRef, const LIB_ID& aLibId,
+                                int aUnit );
 
 /**
  * Find a symbol by reference and unit.
  *
  * @return A SCH_REFERENCE to the found symbol, or std::nullopt if not found.
  */
-std::optional<SCH_REFERENCE> FindSymbolByRefAndUnit( const SCHEMATIC& aSheet, const wxString& aRef,
-                                                     int aUnit );
+std::optional<SCH_REFERENCE> FindSymbolByRefAndUnit( const SCHEMATIC& aSheet, const wxString& aRef, int aUnit );
 
 /**
  * Validates and gathers a selection containing multiple symbol units that all belong to the

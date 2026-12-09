@@ -29,7 +29,7 @@
 #include <geometry/shape_ellipse.h>
 #include <geometry/shape_line_chain.h>
 
-#include <math/util.h>      // for KiROUND
+#include <math/util.h> // for KiROUND
 
 #include <algorithm>
 #include <deque>
@@ -224,8 +224,7 @@ bool GAL::updatedGalDisplayOptions( const GAL_DISPLAY_OPTIONS& aOptions [[maybe_
 }
 
 
-void GAL::DrawTrack( const VECTOR2D& aStart, const VECTOR2D& aEnd,
-                     double aWidth, const COLOR4D& aColor )
+void GAL::DrawTrack( const VECTOR2D& aStart, const VECTOR2D& aEnd, double aWidth, const COLOR4D& aColor )
 {
     SetFillColor( aColor );
     SetStrokeColor( aColor );
@@ -237,8 +236,8 @@ void GAL::DrawTrack( const VECTOR2D& aStart, const VECTOR2D& aEnd,
 
 void GAL::ResetTextAttributes()
 {
-     // Tiny but non-zero - this will always need setting
-     // there is no built-in default
+    // Tiny but non-zero - this will always need setting
+    // there is no built-in default
     SetGlyphSize( { 1, 1 } );
 
     SetHorizontalJustify( GR_TEXT_H_ALIGN_CENTER );
@@ -286,8 +285,8 @@ BOX2D GAL::GetVisibleWorldExtents() const
 {
     const MATRIX3x3D& matrix = GetScreenWorldMatrix();
 
-    VECTOR2D halfSize = VECTOR2D( matrix.GetScale().x * m_screenSize.x * 0.5,
-                                  matrix.GetScale().y * m_screenSize.y * 0.5 );
+    VECTOR2D halfSize =
+            VECTOR2D( matrix.GetScale().x * m_screenSize.x * 0.5, matrix.GetScale().y * m_screenSize.y * 0.5 );
 
     BOX2D extents;
     extents.SetOrigin( GetLookAtPoint() - halfSize );
@@ -447,12 +446,12 @@ VECTOR2D GAL::GetGridPoint( const VECTOR2D& aPoint ) const
     }
 
     // Display-grid fallback.  Grid size 0 = no grid, return aPoint unchanged.
-    double cx = m_gridSize.x > 0.0 ? KiROUND( ( aPoint.x - m_gridOffset.x ) / m_gridSize.x ) *
-                m_gridSize.x + m_gridOffset.x
-                                   : aPoint.x;
-    double cy = m_gridSize.y > 0.0 ? KiROUND( ( aPoint.y - m_gridOffset.y ) / m_gridSize.y ) *
-                                     m_gridSize.y + m_gridOffset.y
-                                   : aPoint.y;
+    double cx = m_gridSize.x > 0.0
+                        ? KiROUND( ( aPoint.x - m_gridOffset.x ) / m_gridSize.x ) * m_gridSize.x + m_gridOffset.x
+                        : aPoint.x;
+    double cy = m_gridSize.y > 0.0
+                        ? KiROUND( ( aPoint.y - m_gridOffset.y ) / m_gridSize.y ) * m_gridSize.y + m_gridOffset.y
+                        : aPoint.y;
 
     return VECTOR2D( cx, cy );
 }
@@ -463,8 +462,8 @@ VECTOR2D GAL::GetGridPoint( const VECTOR2D& aPoint ) const
 // VIEW_MAX_LAYERS and TOP_LAYER_MODIFIER are defined in view.h.
 // TOP_LAYER_MODIFIER is set as -VIEW_MAX_LAYERS
 // Currently KIGFX::VIEW::VIEW_MAX_LAYERS = MAX_LAYERS_FOR_VIEW
-const int GAL::MIN_DEPTH = -2*MAX_LAYERS_FOR_VIEW;
-const int GAL::MAX_DEPTH = 2*MAX_LAYERS_FOR_VIEW - 1;
+const int GAL::MIN_DEPTH = -2 * MAX_LAYERS_FOR_VIEW;
+const int GAL::MAX_DEPTH = 2 * MAX_LAYERS_FOR_VIEW - 1;
 const int GAL::GRID_DEPTH = MAX_DEPTH - 1;
 
 
@@ -498,7 +497,7 @@ void GAL::BitmapText( const wxString& aText, const VECTOR2I& aPosition, const ED
 
     TEXT_ATTRIBUTES attrs = m_attributes;
     attrs.m_Angle = aAngle;
-    attrs.m_Mirrored = m_globalFlipX;    // Prevent text flipping when view is flipped
+    attrs.m_Mirrored = m_globalFlipX; // Prevent text flipping when view is flipped
 
     // Bitmap font has different metrics than the stroke font so we compensate a bit before
     // stroking

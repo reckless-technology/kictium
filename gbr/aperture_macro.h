@@ -65,8 +65,9 @@ class APERTURE_MACRO
 {
 public:
     APERTURE_MACRO() :
-        m_paramLevelEval( 0 )
-    {}
+            m_paramLevelEval( 0 )
+    {
+    }
     /**
      * Usually, parameters are defined inside the aperture primitive using immediate mode or
      * deferred mode.
@@ -113,13 +114,12 @@ public:
      * @param aParent is the parent #GERBER_DRAW_ITEM which is actually drawn.
      * @param aShapePos is the position of the shape to build.
      */
-    SHAPE_POLY_SET* GetApertureMacroShape( const GERBER_DRAW_ITEM* aParent,
-                                           const VECTOR2I& aShapePos );
+    SHAPE_POLY_SET* GetApertureMacroShape( const GERBER_DRAW_ITEM* aParent, const VECTOR2I& aShapePos );
 
     /**
      * The name of the aperture macro as defined like %AMVB_RECTANGLE* (name is VB_RECTANGLE)
      */
-     wxString      m_AmName;
+    wxString m_AmName;
 
     /**
      * Add a new ptimitive (  AMP_CIRCLE, AMP_LINE2 ...) to the list of primitives
@@ -133,7 +133,7 @@ public:
      *  %AMRECTHERM*
      *  $4=$3/2*    parameter $4 is half value of parameter $3
      */
-    void AddLocalParamDefToStack();
+    void      AddLocalParamDefToStack();
     AM_PARAM& GetLastLocalParamDefFromStack();
 
 private:
@@ -161,7 +161,7 @@ private:
      */
     int m_paramLevelEval;
 
-    SHAPE_POLY_SET m_shape;         ///< The shape of the item, calculated by GetApertureMacroShape
+    SHAPE_POLY_SET m_shape; ///< The shape of the item, calculated by GetApertureMacroShape
 };
 
 
@@ -173,7 +173,7 @@ struct APERTURE_MACRO_less_than
     // a "less than" test on two APERTURE_MACROs (.name wxStrings)
     bool operator()( const APERTURE_MACRO& am1, const APERTURE_MACRO& am2 ) const
     {
-        return am1.m_AmName.Cmp( am2.m_AmName ) < 0;  // case specific wxString compare
+        return am1.m_AmName.Cmp( am2.m_AmName ) < 0; // case specific wxString compare
     }
 };
 
@@ -185,4 +185,4 @@ typedef std::set<APERTURE_MACRO, APERTURE_MACRO_less_than> APERTURE_MACRO_SET;
 typedef std::pair<APERTURE_MACRO_SET::iterator, bool>      APERTURE_MACRO_SET_PAIR;
 
 
-#endif  // ifndef APERTURE_MACRO_H
+#endif // ifndef APERTURE_MACRO_H

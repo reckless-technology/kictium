@@ -82,10 +82,7 @@ struct SETTINGS_MANAGER_FIXTURE
         fs::remove_all( m_tempDir, ec );
     }
 
-    wxString Path( const std::string& aName ) const
-    {
-        return wxString( ( m_tempDir / aName ).string() );
-    }
+    wxString Path( const std::string& aName ) const { return wxString( ( m_tempDir / aName ).string() ); }
 
     fs::path m_originalDir;
     fs::path m_tempDir;
@@ -104,8 +101,7 @@ BOOST_AUTO_TEST_CASE( LoadFlushesDirtySettings )
     // Drop the auto-registered common settings so Load() only touches the scratch object
     mgr.FlushAndRelease( mgr.GetCommonSettings(), false );
 
-    FLUSH_TEST_SETTINGS* cfg =
-            mgr.RegisterSettings( new FLUSH_TEST_SETTINGS( Path( "dirty" ) ), false );
+    FLUSH_TEST_SETTINGS* cfg = mgr.RegisterSettings( new FLUSH_TEST_SETTINGS( Path( "dirty" ) ), false );
 
     cfg->SaveToFile();
     cfg->m_value = 42;
@@ -134,8 +130,7 @@ BOOST_AUTO_TEST_CASE( LoadDoesNotFlushNeverSyncedSettings )
     SETTINGS_MANAGER mgr;
     mgr.FlushAndRelease( mgr.GetCommonSettings(), false );
 
-    FLUSH_TEST_SETTINGS* cfg =
-            mgr.RegisterSettings( new FLUSH_TEST_SETTINGS( Path( "cold" ) ), false );
+    FLUSH_TEST_SETTINGS* cfg = mgr.RegisterSettings( new FLUSH_TEST_SETTINGS( Path( "cold" ) ), false );
 
     mgr.Load();
 
@@ -163,7 +158,7 @@ BOOST_AUTO_TEST_CASE( ColorThemeNotRewrittenWhenUnchanged )
 
     auto readFile = []( const fs::path& aPath )
     {
-        std::ifstream in( aPath );
+        std::ifstream     in( aPath );
         std::stringstream buffer;
         buffer << in.rdbuf();
         return buffer.str();
@@ -213,8 +208,7 @@ BOOST_AUTO_TEST_CASE( GetProjectMatchesAnySpellingOfTheLoadedPath )
 
 
 // Writes a loadable project plus a lock file owned by aOwner, and returns the project path.
-static wxString seedLockedProject( const fs::path& aDir, const std::string& aName,
-                                   const nlohmann::json& aOwner )
+static wxString seedLockedProject( const fs::path& aDir, const std::string& aName, const nlohmann::json& aOwner )
 {
     fs::path pro = aDir / ( aName + ".kicad_pro" );
 

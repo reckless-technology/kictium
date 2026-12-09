@@ -88,49 +88,49 @@
 #include <wx/msw/wrapwin.h>
 #endif
 
-#define FR_HISTORY_LIST_CNT     10   ///< Maximum size of the find/replace history stacks.
+#define FR_HISTORY_LIST_CNT 10 ///< Maximum size of the find/replace history stacks.
 
 
 BEGIN_EVENT_TABLE( EDA_DRAW_FRAME, KIWAY_PLAYER )
-    EVT_UPDATE_UI( ID_ON_GRID_SELECT, EDA_DRAW_FRAME::OnUpdateSelectGrid )
-    EVT_UPDATE_UI( ID_ON_ZOOM_SELECT, EDA_DRAW_FRAME::OnUpdateSelectZoom )
+EVT_UPDATE_UI( ID_ON_GRID_SELECT, EDA_DRAW_FRAME::OnUpdateSelectGrid )
+EVT_UPDATE_UI( ID_ON_ZOOM_SELECT, EDA_DRAW_FRAME::OnUpdateSelectZoom )
 
-    EVT_ACTIVATE( EDA_DRAW_FRAME::onActivate )
+EVT_ACTIVATE( EDA_DRAW_FRAME::onActivate )
 END_EVENT_TABLE()
 
 
 std::set<EDA_DRAW_PANEL_GAL::GAL_TYPE> EDA_DRAW_FRAME::m_failedCanvases;
 
 
-EDA_DRAW_FRAME::EDA_DRAW_FRAME( KIWAY* aKiway, wxWindow* aParent, FRAME_T aFrameType,
-                                const wxString& aTitle, const wxPoint& aPos, const wxSize& aSize,
-                                long aStyle, const wxString& aFrameName, const EDA_IU_SCALE& aIuScale ) :
+EDA_DRAW_FRAME::EDA_DRAW_FRAME( KIWAY* aKiway, wxWindow* aParent, FRAME_T aFrameType, const wxString& aTitle,
+                                const wxPoint& aPos, const wxSize& aSize, long aStyle, const wxString& aFrameName,
+                                const EDA_IU_SCALE& aIuScale ) :
         KIWAY_PLAYER( aKiway, aParent, aFrameType, aTitle, aPos, aSize, aStyle, aFrameName, aIuScale ),
         m_socketServer( nullptr ),
         m_lastToolbarIconSize( 0 )
 {
-    m_gridSelectBox       = nullptr;
-    m_zoomSelectBox       = nullptr;
-    m_zoomCustomEntry     = wxNOT_FOUND;
-    m_overrideLocksCb     = nullptr;
-    m_searchPane          = nullptr;
-    m_undoRedoCountMax    = DEFAULT_MAX_UNDO_ITEMS;
+    m_gridSelectBox = nullptr;
+    m_zoomSelectBox = nullptr;
+    m_zoomCustomEntry = wxNOT_FOUND;
+    m_overrideLocksCb = nullptr;
+    m_searchPane = nullptr;
+    m_undoRedoCountMax = DEFAULT_MAX_UNDO_ITEMS;
 
-    m_canvasType          = EDA_DRAW_PANEL_GAL::GAL_TYPE_NONE;
-    m_canvas              = nullptr;
-    m_toolDispatcher      = nullptr;
-    m_messagePanel        = nullptr;
-    m_currentScreen       = nullptr;
-    m_showBorderAndTitleBlock = false;  // true to display reference sheet.
-    m_gridColor           = COLOR4D( DARKGRAY );   // Default grid color
-    m_drawBgColor         = COLOR4D( BLACK );   // the background color of the draw canvas:
-                                                // BLACK for Pcbnew, BLACK or WHITE for Eeschema
-    m_colorSettings       = nullptr;
-    m_polarCoords         = false;
-    m_findReplaceData     = std::make_unique<EDA_SEARCH_DATA>();
-    m_hotkeyPopup         = nullptr;
-    m_propertiesPanel     = nullptr;
-    m_netInspectorPanel   = nullptr;
+    m_canvasType = EDA_DRAW_PANEL_GAL::GAL_TYPE_NONE;
+    m_canvas = nullptr;
+    m_toolDispatcher = nullptr;
+    m_messagePanel = nullptr;
+    m_currentScreen = nullptr;
+    m_showBorderAndTitleBlock = false; // true to display reference sheet.
+    m_gridColor = COLOR4D( DARKGRAY ); // Default grid color
+    m_drawBgColor = COLOR4D( BLACK );  // the background color of the draw canvas:
+                                       // BLACK for Pcbnew, BLACK or WHITE for Eeschema
+    m_colorSettings = nullptr;
+    m_polarCoords = false;
+    m_findReplaceData = std::make_unique<EDA_SEARCH_DATA>();
+    m_hotkeyPopup = nullptr;
+    m_propertiesPanel = nullptr;
+    m_netInspectorPanel = nullptr;
     m_gitCommitPane = nullptr;
 
     SetUserUnits( EDA_UNITS::MM );
@@ -153,7 +153,7 @@ EDA_DRAW_FRAME::EDA_DRAW_FRAME( KIWAY* aKiway, wxWindow* aParent, FRAME_T aFrame
 
     // Create child subwindows.
     GetClientSize( &m_frameSize.x, &m_frameSize.y );
-    m_framePos.x   = m_framePos.y = 0;
+    m_framePos.x = m_framePos.y = 0;
     m_frameSize.y -= m_msgFrameHeight;
 
     m_messagePanel->SetSize( m_frameSize.x, m_msgFrameHeight );
@@ -237,55 +237,52 @@ void EDA_DRAW_FRAME::configureToolbars()
     EDA_BASE_FRAME::configureToolbars();
 
     // Grid selection
-    auto gridSelectorFactory =
-            [this]( ACTION_TOOLBAR* aToolbar )
-            {
-                if( !m_gridSelectBox )
-                    m_gridSelectBox = new wxChoice( aToolbar, ID_ON_GRID_SELECT );
+    auto gridSelectorFactory = [this]( ACTION_TOOLBAR* aToolbar )
+    {
+        if( !m_gridSelectBox )
+            m_gridSelectBox = new wxChoice( aToolbar, ID_ON_GRID_SELECT );
 
-                UpdateGridSelectBox();
+        UpdateGridSelectBox();
 
-                aToolbar->Add( m_gridSelectBox );
-            };
+        aToolbar->Add( m_gridSelectBox );
+    };
 
     RegisterCustomToolbarControlFactory( ACTION_TOOLBAR_CONTROLS::gridSelect, gridSelectorFactory );
 
     // Zoom selection
-    auto zoomSelectorFactory =
-            [this]( ACTION_TOOLBAR* aToolbar )
-            {
-                if( !m_zoomSelectBox )
-                    m_zoomSelectBox = new wxChoice( aToolbar, ID_ON_ZOOM_SELECT );
+    auto zoomSelectorFactory = [this]( ACTION_TOOLBAR* aToolbar )
+    {
+        if( !m_zoomSelectBox )
+            m_zoomSelectBox = new wxChoice( aToolbar, ID_ON_ZOOM_SELECT );
 
-                UpdateZoomSelectBox();
-                aToolbar->Add( m_zoomSelectBox );
-            };
+        UpdateZoomSelectBox();
+        aToolbar->Add( m_zoomSelectBox );
+    };
 
     RegisterCustomToolbarControlFactory( ACTION_TOOLBAR_CONTROLS::zoomSelect, zoomSelectorFactory );
 
-    auto overrideLocksFactory =
-            [this]( ACTION_TOOLBAR* aToolbar )
-            {
-                if( !m_overrideLocksCb )
-                {
-                    m_overrideLocksCb = new wxCheckBox( aToolbar, ID_ON_OVERRIDE_LOCKS, _( "Override locks" ) );
+    auto overrideLocksFactory = [this]( ACTION_TOOLBAR* aToolbar )
+    {
+        if( !m_overrideLocksCb )
+        {
+            m_overrideLocksCb = new wxCheckBox( aToolbar, ID_ON_OVERRIDE_LOCKS, _( "Override locks" ) );
 
-                    // Clicking the checkbox takes focus off the canvas, so return it
-                    m_overrideLocksCb->Bind( wxEVT_CHECKBOX,
-                                             [this]( wxCommandEvent& aEvent )
-                                             {
-                                                 if( m_toolManager )
-                                                     m_toolManager->PostEvent( EVENTS::SelectedEvent );
+            // Clicking the checkbox takes focus off the canvas, so return it
+            m_overrideLocksCb->Bind( wxEVT_CHECKBOX,
+                                     [this]( wxCommandEvent& aEvent )
+                                     {
+                                         if( m_toolManager )
+                                             m_toolManager->PostEvent( EVENTS::SelectedEvent );
 
-                                                 if( m_canvas )
-                                                     m_canvas->SetFocus();
+                                         if( m_canvas )
+                                             m_canvas->SetFocus();
 
-                                                 aEvent.Skip();
-                                             } );
-                }
+                                         aEvent.Skip();
+                                     } );
+        }
 
-                aToolbar->Add( m_overrideLocksCb );
-            };
+        aToolbar->Add( m_overrideLocksCb );
+    };
 
     RegisterCustomToolbarControlFactory( ACTION_TOOLBAR_CONTROLS::overrideLocks, overrideLocksFactory );
 }
@@ -295,8 +292,8 @@ void EDA_DRAW_FRAME::ClearToolbarControl( int aId )
 {
     switch( aId )
     {
-    case ID_ON_GRID_SELECT:    m_gridSelectBox = nullptr;   break;
-    case ID_ON_ZOOM_SELECT:    m_zoomSelectBox = nullptr;   break;
+    case ID_ON_GRID_SELECT: m_gridSelectBox = nullptr; break;
+    case ID_ON_ZOOM_SELECT: m_zoomSelectBox = nullptr; break;
     case ID_ON_OVERRIDE_LOCKS: m_overrideLocksCb = nullptr; break;
     }
 }
@@ -336,9 +333,9 @@ void EDA_DRAW_FRAME::unitsChangeRefresh()
     switch( GetUserUnits() )
     {
     default:
-    case EDA_UNITS::MM:   SelectToolbarAction( ACTIONS::millimetersUnits ); break;
-    case EDA_UNITS::INCH: SelectToolbarAction( ACTIONS::inchesUnits );      break;
-    case EDA_UNITS::MILS: SelectToolbarAction( ACTIONS::milsUnits );        break;
+    case EDA_UNITS::MM: SelectToolbarAction( ACTIONS::millimetersUnits ); break;
+    case EDA_UNITS::INCH: SelectToolbarAction( ACTIONS::inchesUnits ); break;
+    case EDA_UNITS::MILS: SelectToolbarAction( ACTIONS::milsUnits ); break;
     }
 }
 
@@ -428,8 +425,7 @@ void EDA_DRAW_FRAME::CommonSettingsChanged( int aFlags )
     GetToolManager()->RunAction( ACTIONS::gridPreset, GetWindowSettings( config() )->grid.last_size_idx );
     UpdateGridSelectBox();
 
-    if( m_lastToolbarIconSize == 0
-        || m_lastToolbarIconSize != settings->m_Appearance.toolbar_icon_size )
+    if( m_lastToolbarIconSize == 0 || m_lastToolbarIconSize != settings->m_Appearance.toolbar_icon_size )
     {
         OnToolbarSizeChanged();
         m_lastToolbarIconSize = settings->m_Appearance.toolbar_icon_size;
@@ -498,7 +494,6 @@ void EDA_DRAW_FRAME::OnUpdateSelectGrid( wxUpdateUIEvent& aEvent [[maybe_unused]
     if( idx != m_gridSelectBox->GetSelection() )
         m_gridSelectBox->SetSelection( idx );
 }
-
 
 
 void EDA_DRAW_FRAME::OnUpdateSelectZoom( wxUpdateUIEvent& aEvent [[maybe_unused]] )
@@ -677,7 +672,7 @@ void EDA_DRAW_FRAME::UpdateZoomSelectBox()
 
     wxCHECK( config(), /* void */ );
 
-    for( unsigned ii = 0;  ii < GetWindowSettings( config() )->zoom_factors.size();  ++ii )
+    for( unsigned ii = 0; ii < GetWindowSettings( config() )->zoom_factors.size(); ++ii )
     {
         double current = GetWindowSettings( config() )->zoom_factors[ii];
 
@@ -729,7 +724,11 @@ void EDA_DRAW_FRAME::OnMove( wxMoveEvent& aEvent )
         // reached its final size
         EDA_DRAW_PANEL_GAL* canvas = GetCanvas();
 
-        canvas->CallAfter( [canvas]() { canvas->ResizeGal( true ); } );
+        canvas->CallAfter(
+                [canvas]()
+                {
+                    canvas->ResizeGal( true );
+                } );
     }
 
     aEvent.Skip();
@@ -800,9 +799,9 @@ void EDA_DRAW_FRAME::DisplayUnitsMsg()
     switch( GetUserUnits() )
     {
     case EDA_UNITS::INCH: msg = _( "inches" ); break;
-    case EDA_UNITS::MILS: msg = _( "mils" );   break;
-    case EDA_UNITS::MM:   msg = _( "mm" );     break;
-    default:              msg = _( "Units" );  break;
+    case EDA_UNITS::MILS: msg = _( "mils" ); break;
+    case EDA_UNITS::MM: msg = _( "mm" ); break;
+    default: msg = _( "Units" ); break;
     }
 
     SetStatusText( msg, 5 );
@@ -813,7 +812,7 @@ void EDA_DRAW_FRAME::OnSize( wxSizeEvent& SizeEv )
 {
     EDA_BASE_FRAME::OnSize( SizeEv );
 
-    m_frameSize = GetClientSize( );
+    m_frameSize = GetClientSize();
 
     SizeEv.Skip();
 }
@@ -824,7 +823,7 @@ void EDA_DRAW_FRAME::updateStatusBarWidths()
     constexpr int numLocalFields = 8;
 
     wxStatusBar* stsbar = GetStatusBar();
-    int spacer = KIUI::GetTextSize( wxT( "M" ), stsbar ).x;
+    int          spacer = KIUI::GetTextSize( wxT( "M" ), stsbar ).x;
 
     // Note this is a KISTATUSBAR and there are fields to the right of the ones we know about
     int totalFields = stsbar->GetFieldsCount();
@@ -855,7 +854,7 @@ void EDA_DRAW_FRAME::updateStatusBarWidths()
         -1,
 
         // constraint mode
-        KIUI::GetTextSize(  _( "Constrain to H, V, 45" ), stsbar).x + spacer
+        KIUI::GetTextSize( _( "Constrain to H, V, 45" ), stsbar ).x + spacer
     };
 
     for( int idx = numLocalFields; idx < totalFields; ++idx )
@@ -865,7 +864,8 @@ void EDA_DRAW_FRAME::updateStatusBarWidths()
 }
 
 
-wxStatusBar* EDA_DRAW_FRAME::OnCreateStatusBar( int number, long style [[maybe_unused]], wxWindowID id, const wxString& name [[maybe_unused]] )
+wxStatusBar* EDA_DRAW_FRAME::OnCreateStatusBar( int number, long style [[maybe_unused]], wxWindowID id,
+                                                const wxString& name [[maybe_unused]] )
 {
     return new KISTATUSBAR( number, this, id, KISTATUSBAR::STYLE_FLAGS::WARNING_ICON );
 }
@@ -949,10 +949,10 @@ void EDA_DRAW_FRAME::SaveSettings( APP_SETTINGS_BASE* aCfg )
     aCfg->m_FindReplace.replace_history.clear();
 
     for( size_t i = 0; i < m_findStringHistoryList.GetCount() && i < FR_HISTORY_LIST_CNT; i++ )
-        aCfg->m_FindReplace.find_history.push_back( m_findStringHistoryList[ i ].ToStdString() );
+        aCfg->m_FindReplace.find_history.push_back( m_findStringHistoryList[i].ToStdString() );
 
     for( size_t i = 0; i < m_replaceStringHistoryList.GetCount() && i < FR_HISTORY_LIST_CNT; i++ )
-        aCfg->m_FindReplace.replace_history.push_back( m_replaceStringHistoryList[ i ].ToStdString() );
+        aCfg->m_FindReplace.replace_history.push_back( m_replaceStringHistoryList[i].ToStdString() );
 
     // Save the units used in this frame
     if( m_toolManager )
@@ -1044,8 +1044,7 @@ EDA_DRAW_PANEL_GAL::GAL_TYPE EDA_DRAW_FRAME::loadCanvasTypeSetting()
 
     if( wxGetEnv( "KICAD_SOFTWARE_RENDERING", &envCanvasType ) )
     {
-        if( envCanvasType.CmpNoCase( "1" ) == 0
-            || envCanvasType.CmpNoCase( "true" ) == 0
+        if( envCanvasType.CmpNoCase( "1" ) == 0 || envCanvasType.CmpNoCase( "true" ) == 0
             || envCanvasType.CmpNoCase( "yes" ) == 0 )
         {
             // Force software rendering if the environment variable is set
@@ -1068,12 +1067,9 @@ bool EDA_DRAW_FRAME::saveCanvasTypeSetting( EDA_DRAW_PANEL_GAL::GAL_TYPE aCanvas
     // Not all classes derived from EDA_DRAW_FRAME can save the canvas type, because some
     // have a fixed type, or do not have a option to set the canvas type (they inherit from
     // a parent frame)
-    static std::vector<FRAME_T> s_allowedFrames = { FRAME_SCH,
-                                                    FRAME_SCH_SYMBOL_EDITOR,
-                                                    FRAME_PCB_EDITOR,
-                                                    FRAME_FOOTPRINT_EDITOR,
-                                                    FRAME_GERBER,
-                                                    FRAME_PL_EDITOR };
+    static std::vector<FRAME_T> s_allowedFrames = { FRAME_SCH,        FRAME_SCH_SYMBOL_EDITOR,
+                                                    FRAME_PCB_EDITOR, FRAME_FOOTPRINT_EDITOR,
+                                                    FRAME_GERBER,     FRAME_PL_EDITOR };
 
     if( !alg::contains( s_allowedFrames, m_ident ) )
         return false;
@@ -1106,9 +1102,9 @@ VECTOR2I EDA_DRAW_FRAME::GetNearestGridPosition( const VECTOR2I& aPosition ) con
     VECTOR2D        gridSize = GetCanvas()->GetGAL()->GetGridSize();
 
     double xOffset = fmod( gridOrigin.x, gridSize.x );
-    int    x = KiROUND( (aPosition.x - xOffset) / gridSize.x );
+    int    x = KiROUND( ( aPosition.x - xOffset ) / gridSize.x );
     double yOffset = fmod( gridOrigin.y, gridSize.y );
-    int    y = KiROUND( (aPosition.y - yOffset) / gridSize.y );
+    int    y = KiROUND( ( aPosition.y - yOffset ) / gridSize.y );
 
     return KiROUND( x * gridSize.x + xOffset, y * gridSize.y + yOffset );
 }
@@ -1120,9 +1116,9 @@ VECTOR2I EDA_DRAW_FRAME::GetNearestHalfGridPosition( const VECTOR2I& aPosition )
     VECTOR2D        gridSize = GetCanvas()->GetGAL()->GetGridSize() / 2.0;
 
     double xOffset = fmod( gridOrigin.x, gridSize.x );
-    int    x = KiROUND( (aPosition.x - xOffset) / gridSize.x );
+    int    x = KiROUND( ( aPosition.x - xOffset ) / gridSize.x );
     double yOffset = fmod( gridOrigin.y, gridSize.y );
-    int    y = KiROUND( (aPosition.y - yOffset) / gridSize.y );
+    int    y = KiROUND( ( aPosition.y - yOffset ) / gridSize.y );
 
     return KiROUND( x * gridSize.x + xOffset, y * gridSize.y + yOffset );
 }
@@ -1170,7 +1166,7 @@ void EDA_DRAW_FRAME::FocusOnLocation( const VECTOR2I& aPos, bool aAllowScroll )
         BOX2D r = GetCanvas()->GetView()->GetViewport();
 
         // Center if we're off the current view, or within 10% of its edge
-        r.Inflate( - r.GetWidth() / 10.0 );
+        r.Inflate( -r.GetWidth() / 10.0 );
 
         if( !r.Contains( aPos ) )
             centerView = true;
@@ -1231,12 +1227,10 @@ void EDA_DRAW_FRAME::CenterViewOn( const VECTOR2I& aPos )
 }
 
 
-void PrintDrawingSheet( const RENDER_SETTINGS* aSettings, const PAGE_INFO& aPageInfo,
-                        const wxString& aSheetName, const wxString& aSheetPath,
-                        const wxString& aFileName, const TITLE_BLOCK& aTitleBlock,
-                        const std::map<wxString, wxString>* aProperties, int aSheetCount,
-                        const wxString& aPageNumber, double aMils2Iu, const PROJECT* aProject,
-                        const wxString& aSheetLayer, bool aIsFirstPage )
+void PrintDrawingSheet( const RENDER_SETTINGS* aSettings, const PAGE_INFO& aPageInfo, const wxString& aSheetName,
+                        const wxString& aSheetPath, const wxString& aFileName, const TITLE_BLOCK& aTitleBlock,
+                        const std::map<wxString, wxString>* aProperties, int aSheetCount, const wxString& aPageNumber,
+                        double aMils2Iu, const PROJECT* aProject, const wxString& aSheetLayer, bool aIsFirstPage )
 {
     DS_DRAW_ITEM_LIST drawList( unityScale, FOR_CANVAS );
 
@@ -1260,9 +1254,8 @@ void PrintDrawingSheet( const RENDER_SETTINGS* aSettings, const PAGE_INFO& aPage
 
 
 void EDA_DRAW_FRAME::PrintDrawingSheet( const RENDER_SETTINGS* aSettings, BASE_SCREEN* aScreen,
-                                        const std::map<wxString, wxString>* aProperties,
-                                        double aMils2Iu, const wxString &aFilename,
-                                        const wxString &aSheetLayer )
+                                        const std::map<wxString, wxString>* aProperties, double aMils2Iu,
+                                        const wxString& aFilename, const wxString& aSheetLayer )
 {
     if( !m_showBorderAndTitleBlock )
         return;
@@ -1276,9 +1269,8 @@ void EDA_DRAW_FRAME::PrintDrawingSheet( const RENDER_SETTINGS* aSettings, BASE_S
         DC->SetAxisOrientation( true, false );
     }
 
-    ::PrintDrawingSheet( aSettings, GetPageSettings(), GetScreenDesc(), GetFullScreenDesc(),
-                         aFilename, GetTitleBlock(), aProperties, aScreen->GetPageCount(),
-                         aScreen->GetPageNumber(), aMils2Iu, &Prj(), aSheetLayer,
+    ::PrintDrawingSheet( aSettings, GetPageSettings(), GetScreenDesc(), GetFullScreenDesc(), aFilename, GetTitleBlock(),
+                         aProperties, aScreen->GetPageCount(), aScreen->GetPageNumber(), aMils2Iu, &Prj(), aSheetLayer,
                          aScreen->GetVirtualPageNumber() == 1 );
 
     if( origin.y > 0 )
@@ -1304,8 +1296,8 @@ wxString EDA_DRAW_FRAME::GetFullScreenDesc() const
 
 
 bool EDA_DRAW_FRAME::LibraryFileBrowser( const wxString& aTitle, bool doOpen, wxFileName& aFilename,
-                                         const wxString& wildcard, const wxString& ext,
-                                         bool isDirectory, FILEDLG_HOOK_NEW_LIBRARY* aFileDlgHook )
+                                         const wxString& wildcard, const wxString& ext, bool isDirectory,
+                                         FILEDLG_HOOK_NEW_LIBRARY* aFileDlgHook )
 {
     aFilename.SetExt( ext );
 
@@ -1733,35 +1725,33 @@ void EDA_DRAW_FRAME::setupUIConditions()
     wxCHECK2( mgr, return );
 
     mgr->SetConditions( ACTIONS::millimetersUnits, ACTION_CONDITIONS().Check( cond.Units( EDA_UNITS::MM ) ) );
-    mgr->SetConditions( ACTIONS::inchesUnits,      ACTION_CONDITIONS().Check( cond.Units( EDA_UNITS::INCH ) ) );
-    mgr->SetConditions( ACTIONS::milsUnits,        ACTION_CONDITIONS().Check( cond.Units( EDA_UNITS::MILS ) ) );
+    mgr->SetConditions( ACTIONS::inchesUnits, ACTION_CONDITIONS().Check( cond.Units( EDA_UNITS::INCH ) ) );
+    mgr->SetConditions( ACTIONS::milsUnits, ACTION_CONDITIONS().Check( cond.Units( EDA_UNITS::MILS ) ) );
 }
 
 
-void EDA_DRAW_FRAME::setArcModeConditions( const TOOL_ACTION&                                 aDrawArc,
+void EDA_DRAW_FRAME::setArcModeConditions( const TOOL_ACTION&                             aDrawArc,
                                            const std::function<bool( const SELECTION& )>& aEnable )
 {
     ACTION_MANAGER*   mgr = m_toolManager->GetActionManager();
     const std::string arcToolPrefix = aDrawArc.GetName();
 
     // Every arc tool action extends the plain action's name, so one compare covers them all
-    const SELECTION_CONDITION arcToolActive =
-            [this, arcToolPrefix]( const SELECTION& )
-            {
-                return CurrentToolName().starts_with( arcToolPrefix );
-            };
+    const SELECTION_CONDITION arcToolActive = [this, arcToolPrefix]( const SELECTION& )
+    {
+        return CurrentToolName().starts_with( arcToolPrefix );
+    };
 
     ARC_DRAW_MODE mode = ARC_DRAW_MODE::CENTER_START_END;
 
     do
     {
-        const SELECTION_CONDITION inMode =
-                [this, mode]( const SELECTION& )
-                {
-                    APP_SETTINGS_BASE* cfg = config();
+        const SELECTION_CONDITION inMode = [this, mode]( const SELECTION& )
+        {
+            APP_SETTINGS_BASE* cfg = config();
 
-                    return cfg && cfg->m_ArcDrawMode == mode;
-                };
+            return cfg && cfg->m_ArcDrawMode == mode;
+        };
 
         if( const TOOL_ACTION* action = drawArcAction( mode ) )
             mgr->SetConditions( *action, ACTION_CONDITIONS().Enable( aEnable ).Check( inMode && arcToolActive ) );
@@ -1796,9 +1786,9 @@ void EDA_DRAW_FRAME::setupUnits( APP_SETTINGS_BASE* aCfg )
     switch( static_cast<EDA_UNITS>( aCfg->m_System.units ) )
     {
     default:
-    case EDA_UNITS::MM:   m_toolManager->RunAction( ACTIONS::millimetersUnits ); break;
-    case EDA_UNITS::INCH: m_toolManager->RunAction( ACTIONS::inchesUnits );      break;
-    case EDA_UNITS::MILS: m_toolManager->RunAction( ACTIONS::milsUnits );        break;
+    case EDA_UNITS::MM: m_toolManager->RunAction( ACTIONS::millimetersUnits ); break;
+    case EDA_UNITS::INCH: m_toolManager->RunAction( ACTIONS::inchesUnits ); break;
+    case EDA_UNITS::MILS: m_toolManager->RunAction( ACTIONS::milsUnits ); break;
     }
 }
 
@@ -1807,7 +1797,7 @@ void EDA_DRAW_FRAME::GetUnitPair( EDA_UNITS& aPrimaryUnit, EDA_UNITS& aSecondary
 {
     COMMON_TOOLS* cmnTool = m_toolManager->GetTool<COMMON_TOOLS>();
 
-    aPrimaryUnit    = GetUserUnits();
+    aPrimaryUnit = GetUserUnits();
     aSecondaryUnits = EDA_UNITS::MILS;
 
     if( EDA_UNIT_UTILS::IsImperialUnit( aPrimaryUnit ) )
@@ -1891,8 +1881,8 @@ bool EDA_DRAW_FRAME::SaveCanvasImageToFile( const wxString& aFileName, BITMAP_TY
     wxBitmapType type = wxBITMAP_TYPE_PNG;
     switch( aBitmapType )
     {
-    case BITMAP_TYPE::PNG: type = wxBITMAP_TYPE_PNG;  break;
-    case BITMAP_TYPE::BMP: type = wxBITMAP_TYPE_BMP;  break;
+    case BITMAP_TYPE::PNG: type = wxBITMAP_TYPE_PNG; break;
+    case BITMAP_TYPE::BMP: type = wxBITMAP_TYPE_BMP; break;
     case BITMAP_TYPE::JPG: type = wxBITMAP_TYPE_JPEG; break;
     }
 
@@ -1918,15 +1908,15 @@ bool EDA_DRAW_FRAME::IsPluginActionButtonVisible( const PLUGIN_ACTION& aAction, 
 
 
 std::vector<const PLUGIN_ACTION*> EDA_DRAW_FRAME::GetOrderedPluginActions( PLUGIN_ACTION_SCOPE aScope,
-                                                                           APP_SETTINGS_BASE* aCfg )
+                                                                           APP_SETTINGS_BASE*  aCfg )
 {
     std::vector<const PLUGIN_ACTION*> actions;
     wxCHECK( aCfg, actions );
 
-    API_PLUGIN_MANAGER& mgr = Pgm().GetPluginManager();
-    std::vector<const PLUGIN_ACTION*> unsorted = mgr.GetActionsForScope( aScope );
+    API_PLUGIN_MANAGER&                      mgr = Pgm().GetPluginManager();
+    std::vector<const PLUGIN_ACTION*>        unsorted = mgr.GetActionsForScope( aScope );
     std::map<wxString, const PLUGIN_ACTION*> actionMap;
-    std::set<const PLUGIN_ACTION*> handled;
+    std::set<const PLUGIN_ACTION*>           handled;
 
     for( const PLUGIN_ACTION* action : unsorted )
         actionMap[action->identifier] = action;
@@ -1935,7 +1925,7 @@ std::vector<const PLUGIN_ACTION*> EDA_DRAW_FRAME::GetOrderedPluginActions( PLUGI
     {
         if( actionMap.contains( identifier ) )
         {
-            const PLUGIN_ACTION* action = actionMap[ identifier ];
+            const PLUGIN_ACTION* action = actionMap[identifier];
             actions.emplace_back( action );
             handled.insert( action );
         }
@@ -2017,9 +2007,8 @@ void EDA_DRAW_FRAME::AddApiPluginTools( ACTION_TOOLBAR* aToolbar )
         if( !IsPluginActionButtonVisible( *action, config() ) )
             continue;
 
-        const std::vector<wxImage>& images = KIPLATFORM::UI::IsDarkTheme() && !action->icon_dark.empty()
-                                                ? action->icon_dark
-                                                : action->icon_light;
+        const std::vector<wxImage>& images =
+                KIPLATFORM::UI::IsDarkTheme() && !action->icon_dark.empty() ? action->icon_dark : action->icon_light;
 
         if( images.empty() )
             continue;

@@ -39,87 +39,84 @@ BOOST_AUTO_TEST_SUITE( PolySimplify )
  */
 BOOST_AUTO_TEST_CASE( Issue22597SimplifyPolygon )
 {
-    const auto doBoardTest =
-            [&]( BOARD& aBoard )
+    const auto doBoardTest = [&]( BOARD& aBoard )
+    {
+        PCB_SHAPE* xyPolygon = nullptr;
+        PCB_SHAPE* arcPolygon = nullptr;
+
+        for( BOARD_ITEM* item : aBoard.Drawings() )
+        {
+            if( item->Type() == PCB_SHAPE_T )
             {
-                PCB_SHAPE* xyPolygon = nullptr;
-                PCB_SHAPE* arcPolygon = nullptr;
+                PCB_SHAPE* shape = static_cast<PCB_SHAPE*>( item );
 
-                for( BOARD_ITEM* item : aBoard.Drawings() )
+                if( shape->GetShape() == SHAPE_T::POLY )
                 {
-                    if( item->Type() == PCB_SHAPE_T )
+                    SHAPE_POLY_SET& poly = shape->GetPolyShape();
+
+                    if( poly.OutlineCount() > 0 )
                     {
-                        PCB_SHAPE* shape = static_cast<PCB_SHAPE*>( item );
+                        SHAPE_LINE_CHAIN& outline = poly.Outline( 0 );
 
-                        if( shape->GetShape() == SHAPE_T::POLY )
-                        {
-                            SHAPE_POLY_SET& poly = shape->GetPolyShape();
-
-                            if( poly.OutlineCount() > 0 )
-                            {
-                                SHAPE_LINE_CHAIN& outline = poly.Outline( 0 );
-
-                                if( outline.ArcCount() == 0 )
-                                    xyPolygon = shape;
-                                else if( outline.ArcCount() == 4 )
-                                    arcPolygon = shape;
-                            }
-                        }
+                        if( outline.ArcCount() == 0 )
+                            xyPolygon = shape;
+                        else if( outline.ArcCount() == 4 )
+                            arcPolygon = shape;
                     }
                 }
+            }
+        }
 
-                BOOST_REQUIRE_MESSAGE( xyPolygon != nullptr,
-                                       "Could not find the xy-point polygon in the test file" );
-                BOOST_REQUIRE_MESSAGE( arcPolygon != nullptr,
-                                       "Could not find the 4-arc polygon in the test file" );
+        BOOST_REQUIRE_MESSAGE( xyPolygon != nullptr, "Could not find the xy-point polygon in the test file" );
+        BOOST_REQUIRE_MESSAGE( arcPolygon != nullptr, "Could not find the 4-arc polygon in the test file" );
 
-                // Test the xy-point polygon - this is the original problematic case
-                {
-                    SHAPE_POLY_SET& poly = xyPolygon->GetPolyShape();
-                    SHAPE_LINE_CHAIN& outline = poly.Outline( 0 );
+        // Test the xy-point polygon - this is the original problematic case
+        {
+            SHAPE_POLY_SET&   poly = xyPolygon->GetPolyShape();
+            SHAPE_LINE_CHAIN& outline = poly.Outline( 0 );
 
-                    int originalPointCount = outline.PointCount();
+            int originalPointCount = outline.PointCount();
 
-                    BOOST_TEST_MESSAGE( "XY polygon original: " << originalPointCount
-                                        << " points, " << outline.ArcCount() << " arcs" );
-                    BOOST_CHECK_EQUAL( originalPointCount, 164 );
+            BOOST_TEST_MESSAGE( "XY polygon original: " << originalPointCount << " points, " << outline.ArcCount()
+                                                        << " arcs" );
+            BOOST_CHECK_EQUAL( originalPointCount, 164 );
 
-                    poly.SimplifyOutlines( 2000000 );
+            poly.SimplifyOutlines( 2000000 );
 
-                    int simplifiedCount = outline.PointCount();
+            int simplifiedCount = outline.PointCount();
 
-                    BOOST_TEST_MESSAGE( "XY polygon simplified: " << simplifiedCount
-                                        << " points, " << outline.ArcCount() << " arcs" );
+            BOOST_TEST_MESSAGE( "XY polygon simplified: " << simplifiedCount << " points, " << outline.ArcCount()
+                                                          << " arcs" );
 
-                    BOOST_CHECK_LT( simplifiedCount, originalPointCount );
-                    BOOST_CHECK_LE( simplifiedCount, 20 );
-                }
+            BOOST_CHECK_LT( simplifiedCount, originalPointCount );
+            BOOST_CHECK_LE( simplifiedCount, 20 );
+        }
 
-                // Test the arc-based polygon - arcs should be preserved
-                {
-                    SHAPE_POLY_SET& poly = arcPolygon->GetPolyShape();
-                    SHAPE_LINE_CHAIN& outline = poly.Outline( 0 );
+        // Test the arc-based polygon - arcs should be preserved
+        {
+            SHAPE_POLY_SET&   poly = arcPolygon->GetPolyShape();
+            SHAPE_LINE_CHAIN& outline = poly.Outline( 0 );
 
-                    int originalPointCount = outline.PointCount();
-                    int originalArcCount = outline.ArcCount();
+            int originalPointCount = outline.PointCount();
+            int originalArcCount = outline.ArcCount();
 
-                    BOOST_TEST_MESSAGE( "Arc polygon original: " << originalPointCount
-                                        << " points, " << originalArcCount << " arcs" );
-                    BOOST_CHECK_EQUAL( originalArcCount, 4 );
+            BOOST_TEST_MESSAGE( "Arc polygon original: " << originalPointCount << " points, " << originalArcCount
+                                                         << " arcs" );
+            BOOST_CHECK_EQUAL( originalArcCount, 4 );
 
-                    poly.SimplifyOutlines( 2000000 );
+            poly.SimplifyOutlines( 2000000 );
 
-                    int simplifiedPointCount = outline.PointCount();
-                    int simplifiedArcCount = outline.ArcCount();
+            int simplifiedPointCount = outline.PointCount();
+            int simplifiedArcCount = outline.ArcCount();
 
-                    BOOST_TEST_MESSAGE( "Arc polygon simplified: " << simplifiedPointCount
-                                        << " points, " << simplifiedArcCount << " arcs" );
+            BOOST_TEST_MESSAGE( "Arc polygon simplified: " << simplifiedPointCount << " points, " << simplifiedArcCount
+                                                           << " arcs" );
 
-                    // Arc polygon should remain valid and arcs should be preserved
-                    BOOST_CHECK_EQUAL( simplifiedArcCount, originalArcCount );
-                    BOOST_CHECK( poly.OutlineCount() > 0 );
-                }
-            };
+            // Arc polygon should remain valid and arcs should be preserved
+            BOOST_CHECK_EQUAL( simplifiedArcCount, originalArcCount );
+            BOOST_CHECK( poly.OutlineCount() > 0 );
+        }
+    };
 
     KI_TEST::LoadAndTestBoardFile( "issue22597/issue22597", false, doBoardTest, std::nullopt );
 }

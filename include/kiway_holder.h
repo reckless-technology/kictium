@@ -37,12 +37,18 @@ class wxWindow;
 class KICOMMON_API KIWAY_HOLDER
 {
 public:
-    enum HOLDER_TYPE { DIALOG, FRAME, PANEL };
+    enum HOLDER_TYPE
+    {
+        DIALOG,
+        FRAME,
+        PANEL
+    };
 
     KIWAY_HOLDER( KIWAY* aKiway, HOLDER_TYPE aType ) :
-        m_kiway( aKiway ),
-        m_type( aType )
-    {}
+            m_kiway( aKiway ),
+            m_type( aType )
+    {
+    }
 
     HOLDER_TYPE GetType() const { return m_type; }
 
@@ -53,7 +59,7 @@ public:
      */
     KIWAY& Kiway() const
     {
-        wxASSERT( m_kiway );    // smoke out bugs in Debug build, then Release runs fine.
+        wxASSERT( m_kiway ); // smoke out bugs in Debug build, then Release runs fine.
         return *m_kiway;
     }
 
@@ -61,10 +67,7 @@ public:
      * Safety check before asking for the Kiway reference
      * @return true if kiway is non-null
      */
-    bool HasKiway() const
-    {
-        return m_kiway != nullptr;
-    }
+    bool HasKiway() const { return m_kiway != nullptr; }
 
     /**
      * Return a reference to the #PROJECT associated with this #KIWAY.
@@ -82,8 +85,8 @@ public:
 
 private:
     // private, all setting is done through SetKiway().
-    KIWAY*          m_kiway;            // no ownership.
-    HOLDER_TYPE     m_type;
+    KIWAY*      m_kiway; // no ownership.
+    HOLDER_TYPE m_type;
 };
 
 

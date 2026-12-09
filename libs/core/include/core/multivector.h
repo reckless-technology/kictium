@@ -38,7 +38,7 @@
  * FIRST_TYPE_VAL is the lower boundary value of the types stored in the container.
  * LAST_TYPE_VAL is the upper boundary value of the types stored in the container.
  */
-template<typename T, int FIRST_TYPE_VAL, int LAST_TYPE_VAL>
+template <typename T, int FIRST_TYPE_VAL, int LAST_TYPE_VAL>
 class MULTIVECTOR
 {
 public:
@@ -47,10 +47,8 @@ public:
      * or to return data for the whole container.
      */
     static constexpr int UNDEFINED_TYPE = 0;
-    static_assert( FIRST_TYPE_VAL > UNDEFINED_TYPE,
-                   "FIRST_TYPE_VAL must be greater than UNDEFINED_TYPE" );
-    static_assert( FIRST_TYPE_VAL < LAST_TYPE_VAL,
-                   "FIRST_TYPE_VAL must be greater than LAST_TYPE_VAL" );
+    static_assert( FIRST_TYPE_VAL > UNDEFINED_TYPE, "FIRST_TYPE_VAL must be greater than UNDEFINED_TYPE" );
+    static_assert( FIRST_TYPE_VAL < LAST_TYPE_VAL, "FIRST_TYPE_VAL must be greater than LAST_TYPE_VAL" );
 
     /**
     * Helper for defining a list of library draw object pointers.
@@ -63,23 +61,17 @@ public:
     /**
      * Generic implementation of a flat const/non-const iterator over contained items.
      */
-    template<typename ITEM_TYPE, typename ITEM_CONTAINER, typename ITEM_CONTAINER_IT>
+    template <typename ITEM_TYPE, typename ITEM_CONTAINER, typename ITEM_CONTAINER_IT>
     class ITERATOR_BASE
     {
     public:
-        ITEM_TYPE& operator*()
-        {
-            return *m_it;
-        }
+        ITEM_TYPE& operator*() { return *m_it; }
 
-        ITEM_TYPE* operator->()
-        {
-            return &( *m_it );
-        }
+        ITEM_TYPE* operator->() { return &( *m_it ); }
 
         ITERATOR_BASE& operator++()
         {
-            if( m_it != (*m_parent)[ m_curType ].end() )
+            if( m_it != ( *m_parent )[m_curType].end() )
                 ++m_it;
 
             validate();
@@ -110,9 +102,10 @@ public:
          * @param aType enables item type filtering. When aType is UNDEFINED_TYPE, there is no
          * filtering and all item types are accessible by the iterator.
          */
-        ITERATOR_BASE( ITEM_CONTAINER* aItems, ITEM_CONTAINER_IT aIt,
-                       int aBucket, int aType = UNDEFINED_TYPE )
-            : m_parent( aItems ), m_it( aIt ), m_curType( aBucket )
+        ITERATOR_BASE( ITEM_CONTAINER* aItems, ITEM_CONTAINER_IT aIt, int aBucket, int aType = UNDEFINED_TYPE ) :
+                m_parent( aItems ),
+                m_it( aIt ),
+                m_curType( aBucket )
         {
             m_filter = ( aType != UNDEFINED_TYPE );
         }
@@ -122,21 +115,21 @@ public:
         {
             // for all-items iterators (unfiltered): check if this is the end of the
             // current type container, if so switch to the next non-empty container
-            if( !m_filter && m_it == (*m_parent)[ m_curType ].end() )
+            if( !m_filter && m_it == ( *m_parent )[m_curType].end() )
             {
                 // switch to the next type (look for a not empty container)
                 int nextType = m_curType;
 
                 do
                     ++nextType;
-                while( ( nextType <= LAST_TYPE ) && (*m_parent)[ nextType ].empty() );
+                while( ( nextType <= LAST_TYPE ) && ( *m_parent )[nextType].empty() );
 
                 // there is another not empty container, so make the iterator point to it,
                 // otherwise it means the iterator points to the last item
                 if( nextType <= LAST_TYPE )
                 {
                     m_curType = nextType;
-                    m_it = (*m_parent)[ m_curType ].begin();
+                    m_it = ( *m_parent )[m_curType].begin();
                 }
             }
         }
@@ -157,26 +150,22 @@ public:
     };
 
     /// The non-const iterator
-    typedef ITERATOR_BASE<T, MULTIVECTOR<T, FIRST_TYPE_VAL, LAST_TYPE_VAL>,
-                          typename ITEM_PTR_VECTOR::iterator> ITERATOR;
+    typedef ITERATOR_BASE<T, MULTIVECTOR<T, FIRST_TYPE_VAL, LAST_TYPE_VAL>, typename ITEM_PTR_VECTOR::iterator>
+            ITERATOR;
     /// The const iterator
     typedef ITERATOR_BASE<const T, const MULTIVECTOR<T, FIRST_TYPE_VAL, LAST_TYPE_VAL>,
-                          typename ITEM_PTR_VECTOR::const_iterator> CONST_ITERATOR;
+                          typename ITEM_PTR_VECTOR::const_iterator>
+            CONST_ITERATOR;
 
 
-    MULTIVECTOR()
-    {
-    }
+    MULTIVECTOR() {}
 
-    void push_back( T* aItem )
-    {
-        operator[]( aItem->Type() ).push_back( aItem );
-    }
+    void push_back( T* aItem ) { operator[]( aItem->Type() ).push_back( aItem ); }
 
     ITERATOR erase( const ITERATOR& aIterator )
     {
         ITERATOR it( aIterator );
-        it.m_it = (*aIterator.m_parent)[ aIterator.m_curType ].erase( aIterator.m_it );
+        it.m_it = ( *aIterator.m_parent )[aIterator.m_curType].erase( aIterator.m_it );
         it.validate();
 
         return it;
@@ -214,8 +203,8 @@ public:
         }
         else
         {
-            for( int i = 0; i < TYPES_COUNT; ++i)
-                m_data[ i ].clear();
+            for( int i = 0; i < TYPES_COUNT; ++i )
+                m_data[i].clear();
         }
     }
 
@@ -229,22 +218,19 @@ public:
         {
             size_t cnt = 0;
 
-            for( int i = 0; i < TYPES_COUNT; ++i)
-                cnt += m_data[ i ].size();
+            for( int i = 0; i < TYPES_COUNT; ++i )
+                cnt += m_data[i].size();
 
             return cnt;
         }
     }
 
-    bool empty( int aType = UNDEFINED_TYPE ) const
-    {
-        return ( size( aType ) == 0 );
-    }
+    bool empty( int aType = UNDEFINED_TYPE ) const { return ( size( aType ) == 0 ); }
 
     void sort()
     {
         for( int i = 0; i < TYPES_COUNT; ++i )
-            m_data[ i ].sort();
+            m_data[i].sort();
     }
 
     /**
@@ -254,8 +240,8 @@ public:
     {
         for( int i = 0; i < TYPES_COUNT; ++i )
         {
-            if( m_data[ i ].size() > 1 )
-                m_data[ i ].unique();
+            if( m_data[i].size() > 1 )
+                m_data[i].unique();
         }
     }
 
@@ -269,7 +255,7 @@ public:
             aType = FIRST_TYPE;
         }
 
-        return m_data[ aType - FIRST_TYPE ];
+        return m_data[aType - FIRST_TYPE];
     }
 
     const ITEM_PTR_VECTOR& operator[]( int aType ) const
@@ -282,7 +268,7 @@ public:
             aType = FIRST_TYPE;
         }
 
-        return m_data[ aType - FIRST_TYPE ];
+        return m_data[aType - FIRST_TYPE];
     }
 
     // Range of valid types handled by the iterator
@@ -296,7 +282,7 @@ private:
     {
         int i = 0;
 
-        while( ( i < TYPES_COUNT ) && ( m_data[ i ].empty() ) )
+        while( ( i < TYPES_COUNT ) && ( m_data[i].empty() ) )
             ++i;
 
         return ( i == TYPES_COUNT ) ? FIRST_TYPE : FIRST_TYPE + i;
@@ -307,7 +293,7 @@ private:
     {
         int i = TYPES_COUNT - 1;
 
-        while( ( i >= 0 ) && ( m_data[ i ].empty() ) )
+        while( ( i >= 0 ) && ( m_data[i].empty() ) )
             --i;
 
         return ( i < 0 ) ? FIRST_TYPE : FIRST_TYPE + i;

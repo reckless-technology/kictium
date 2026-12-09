@@ -61,7 +61,7 @@
 #ifdef mathplot_EXPORTS
 #define WXDLLIMPEXP_MATHPLOT WXEXPORT
 #define WXDLLIMPEXP_DATA_MATHPLOT( type ) WXEXPORT type
-#else    // not making DLL
+#else // not making DLL
 #define WXDLLIMPEXP_MATHPLOT
 #define WXDLLIMPEXP_DATA_MATHPLOT( type ) type
 #endif
@@ -89,11 +89,11 @@
 #ifdef _WINDOWS
 #ifdef _DEBUG
 #include <crtdbg.h>
-#define DEBUG_NEW   new (_NORMAL_BLOCK, __FILE__, __LINE__)
+#define DEBUG_NEW new( _NORMAL_BLOCK, __FILE__, __LINE__ )
 #else
-#define DEBUG_NEW   new
-#endif      // _DEBUG
-#endif      // _WINDOWS
+#define DEBUG_NEW new
+#endif // _DEBUG
+#endif // _WINDOWS
 
 // Separation for axes when set close to border
 #define X_BORDER_SEPARATION 40
@@ -152,18 +152,17 @@ inline void mpPadDegenerateRange( double& aMin, double& aMax )
  * @param aMax receives the largest finite value.
  * @return false if \a aValues holds no finite value, in which case aMin and aMax are untouched.
  */
-bool WXDLLIMPEXP_MATHPLOT mpFiniteRange( const std::vector<double>& aValues, double& aMin,
-                                         double& aMax );
+bool WXDLLIMPEXP_MATHPLOT mpFiniteRange( const std::vector<double>& aValues, double& aMin, double& aMax );
 
 /** Command IDs used by mpWindow */
 enum
 {
-    mpID_FIT = 2000,    // !< Fit view to match bounding box of all layers
+    mpID_FIT = 2000, // !< Fit view to match bounding box of all layers
     mpID_ZOOM_UNDO,
     mpID_ZOOM_REDO,
-    mpID_ZOOM_IN,       // !< Zoom into view at clickposition / window center
-    mpID_ZOOM_OUT,      // !< Zoom out
-    mpID_CENTER,        // !< Center view on click position
+    mpID_ZOOM_IN,  // !< Zoom into view at clickposition / window center
+    mpID_ZOOM_OUT, // !< Zoom out
+    mpID_CENTER,   // !< Center view on click position
 };
 
 // -----------------------------------------------------------------------------
@@ -172,11 +171,11 @@ enum
 
 typedef enum __mp_Layer_Type
 {
-    mpLAYER_UNDEF,      // !< Layer type undefined
-    mpLAYER_AXIS,       // !< Axis type layer
-    mpLAYER_PLOT,       // !< Plot type layer
-    mpLAYER_INFO,       // !< Info box type layer
-    mpLAYER_BITMAP      // !< Bitmap type layer
+    mpLAYER_UNDEF, // !< Layer type undefined
+    mpLAYER_AXIS,  // !< Axis type layer
+    mpLAYER_PLOT,  // !< Plot type layer
+    mpLAYER_INFO,  // !< Info box type layer
+    mpLAYER_BITMAP // !< Bitmap type layer
 } mpLayerType;
 
 /** Plot layer, abstract base class.
@@ -284,10 +283,7 @@ public:
      */
     const wxString& GetName() const { return m_name; }
 
-    const wxString& GetDisplayName() const
-    {
-        return m_displayName.IsEmpty() ? m_name : m_displayName;
-    }
+    const wxString& GetDisplayName() const { return m_displayName.IsEmpty() ? m_name : m_displayName; }
 
     /** Get font set for this layer.  Invalid if none was set.
      *  @return Font
@@ -337,12 +333,12 @@ public:
     /** Set layer font
      *  @param font Font, will be copied to internal class member
      */
-    void SetFont( const wxFont& font )  { m_font = font; }
+    void SetFont( const wxFont& font ) { m_font = font; }
 
     /** Set layer pen
      *  @param pen Pen, will be copied to internal class member
      */
-    void SetPen( const wxPen& pen )     { m_pen = pen;  }
+    void SetPen( const wxPen& pen ) { m_pen = pen; }
 
     /** Get layer type: a Layer can be of different types: plot lines, axis, info boxes, etc, this method returns the right value.
      *  @return An integer indicating layer type */
@@ -365,16 +361,15 @@ public:
     void SetBrush( const wxBrush& brush ) { m_brush = brush; };
 
 protected:
-
-    wxFont      m_font;               ///< Layer's font
-    wxPen       m_pen;                ///< Layer's pen
-    wxBrush     m_brush;              ///< Layer's brush
-    wxString    m_name;               ///< Layer's name
+    wxFont      m_font;  ///< Layer's font
+    wxPen       m_pen;   ///< Layer's pen
+    wxBrush     m_brush; ///< Layer's brush
+    wxString    m_name;  ///< Layer's name
     wxString    m_displayName;
-    bool        m_continuous;         ///< Specify if the layer will be plotted as a continuous line or a set of points.
-    bool        m_showName;           ///< States whether the name of the layer must be shown (default is true).
-    mpLayerType m_type;               ///< Define layer type, which is assigned by constructor
-    bool        m_visible;            ///< Toggles layer visibility
+    bool        m_continuous; ///< Specify if the layer will be plotted as a continuous line or a set of points.
+    bool        m_showName;   ///< States whether the name of the layer must be shown (default is true).
+    mpLayerType m_type;       ///< Define layer type, which is assigned by constructor
+    bool        m_visible;    ///< Toggles layer visibility
 
     DECLARE_DYNAMIC_CLASS( mpLayer )
 };
@@ -441,12 +436,12 @@ public:
     wxSize GetSize() const;
 
 protected:
-    wxRect  m_dim;          // !< The bounding rectangle of the box. It may be resized dynamically
-                            //    by the Plot method.
-    wxPoint m_reference;    // !< Holds the reference point for movements
-                            // The background brush is mpLayer::m_brush.
-    int     m_winX;         // !< Holds the mpWindow size. Used to rescale position when window is
-    int     m_winY;         //    resized.
+    wxRect m_dim;        // !< The bounding rectangle of the box. It may be resized dynamically
+                         //    by the Plot method.
+    wxPoint m_reference; // !< Holds the reference point for movements
+                         // The background brush is mpLayer::m_brush.
+    int m_winX;          // !< Holds the mpWindow size. Used to rescale position when window is
+    int m_winY;          //    resized.
 
     DECLARE_DYNAMIC_CLASS( mpInfoLayer )
 };
@@ -488,46 +483,46 @@ protected:
  *  @{*/
 
 /** @internal */
-#define mpALIGNMASK             0x03
+#define mpALIGNMASK 0x03
 /** Aligns label to the right. For use with mpFX. */
-#define mpALIGN_RIGHT           0x00
+#define mpALIGN_RIGHT 0x00
 /** Aligns label to the center. For use with mpFX and mpFY. */
-#define mpALIGN_CENTER          0x01
+#define mpALIGN_CENTER 0x01
 /** Aligns label to the left. For use with mpFX. */
-#define mpALIGN_LEFT            0x02
+#define mpALIGN_LEFT 0x02
 /** Aligns label to the top. For use with mpFY. */
-#define mpALIGN_TOP             mpALIGN_RIGHT
+#define mpALIGN_TOP mpALIGN_RIGHT
 /** Aligns label to the bottom. For use with mpFY. */
-#define mpALIGN_BOTTOM          mpALIGN_LEFT
+#define mpALIGN_BOTTOM mpALIGN_LEFT
 /** Aligns X axis to bottom border. For mpScaleX */
-#define mpALIGN_BORDER_BOTTOM   0x04
+#define mpALIGN_BORDER_BOTTOM 0x04
 /** Aligns X axis to top border. For mpScaleX */
-#define mpALIGN_BORDER_TOP      0x05
+#define mpALIGN_BORDER_TOP 0x05
 /** Aligns label to the right of mpALIGN_RIGHT */
-#define mpALIGN_FAR_RIGHT       0x06
+#define mpALIGN_FAR_RIGHT 0x06
 /** Set label for X axis in normal mode */
-#define mpX_NORMAL              0x00
+#define mpX_NORMAL 0x00
 /** Set label for X axis in time mode: the value is represented as minutes:seconds.milliseconds if time is less
  *  than 2 minutes, hours:minutes:seconds otherwise. */
-#define mpX_TIME                0x01
+#define mpX_TIME 0x01
 /** Set label for X axis in hours mode: the value is always represented as hours:minutes:seconds. */
-#define mpX_HOURS               0x02
+#define mpX_HOURS 0x02
 /** Set label for X axis in date mode: the value is always represented as yyyy-mm-dd. */
-#define mpX_DATE                0x03
+#define mpX_DATE 0x03
 /** Set label for X axis in datetime mode: the value is always represented as yyyy-mm-ddThh:mm:ss. */
-#define mpX_DATETIME            0x04
+#define mpX_DATETIME 0x04
 /** Aligns Y axis to left border. For mpScaleY */
-#define mpALIGN_BORDER_LEFT     mpALIGN_BORDER_BOTTOM
+#define mpALIGN_BORDER_LEFT mpALIGN_BORDER_BOTTOM
 /** Aligns Y axis to right border. For mpScaleY */
-#define mpALIGN_BORDER_RIGHT    mpALIGN_BORDER_TOP
+#define mpALIGN_BORDER_RIGHT mpALIGN_BORDER_TOP
 /** Aligns label to north-east. For use with mpFXY. */
-#define mpALIGN_NE              0x00
+#define mpALIGN_NE 0x00
 /** Aligns label to north-west. For use with mpFXY. */
-#define mpALIGN_NW              0x01
+#define mpALIGN_NW 0x01
 /** Aligns label to south-west. For use with mpFXY. */
-#define mpALIGN_SW              0x02
+#define mpALIGN_SW 0x02
 /** Aligns label to south-east. For use with mpFXY. */
-#define mpALIGN_SE              0x03
+#define mpALIGN_SE 0x03
 
 /**@}*/
 
@@ -561,7 +556,7 @@ public:
     virtual void Plot( wxDC& dc, mpWindow& w ) override;
 
 protected:
-    int m_flags;     // !< Holds label alignment
+    int m_flags; // !< Holds label alignment
 
     DECLARE_DYNAMIC_CLASS( mpFX )
 };
@@ -593,7 +588,7 @@ public:
     virtual void Plot( wxDC& dc, mpWindow& w ) override;
 
 protected:
-    int m_flags;     // !< Holds label alignment
+    int m_flags; // !< Holds label alignment
 
     DECLARE_DYNAMIC_CLASS( mpFY )
 };
@@ -627,7 +622,7 @@ public:
     virtual bool GetNextXY( double& x, double& y ) = 0;
 
     virtual size_t GetCount() const = 0;
-    virtual int GetSweepCount() const { return 1; }
+    virtual int    GetSweepCount() const { return 1; }
 
     /** Layer plot handler.
      *  This implementation will plot the locus in the visible area and put a label according to
@@ -639,19 +634,19 @@ public:
 
     void UpdateScales();
 
-    double  s2x( double plotCoordX ) const;
-    double  s2y( double plotCoordY ) const;
+    double s2x( double plotCoordX ) const;
+    double s2y( double plotCoordY ) const;
 
-    double  x2s( double x ) const;
-    double  y2s( double y ) const;
+    double x2s( double x ) const;
+    double y2s( double y ) const;
 
 protected:
-    int m_flags;     // !< Holds label alignment
+    int m_flags; // !< Holds label alignment
 
     // Data to calculate label positioning
     wxCoord maxDrawX, minDrawX, maxDrawY, minDrawY;
     // int drawnPoints;
-    mpScaleBase* m_scaleX, * m_scaleY;
+    mpScaleBase *m_scaleX, *m_scaleY;
 
     /** Update label positioning data
      *  @param xnew New x coordinate
@@ -741,23 +736,14 @@ public:
         updateDisplayRange();
     }
 
-    virtual void ResetDataRange()
-    {
-        m_rangeSet = false;
-    }
+    virtual void ResetDataRange() { m_rangeSet = false; }
 
     ///< True once ExtendDataRange()/SetDataRange() has established a real data range.
     bool IsRangeSet() const { return m_rangeSet; }
 
-    double AbsMaxValue() const
-    {
-        return std::max( std::abs( m_maxV ), std::abs( m_minV ) );
-    }
+    double AbsMaxValue() const { return std::max( std::abs( m_maxV ), std::abs( m_minV ) ); }
 
-    double AbsVisibleMaxValue() const
-    {
-        return m_absVisibleMaxV;
-    }
+    double AbsVisibleMaxValue() const { return m_absVisibleMaxV; }
 
     int GetMaxLabelWidth() const { return m_maxLabelWidth; }
 
@@ -793,7 +779,8 @@ public:
                 pos( pos_ ),
                 label( label_ ),
                 visible( true )
-        {}
+        {
+        }
 
         double   pos;
         wxString label;
@@ -801,12 +788,12 @@ public:
     };
 
 protected:
-
     void updateTickLabels( wxDC& dc, mpWindow& w );
     void computeLabelExtents( wxDC& dc, mpWindow& w );
 
     // virtual int getLabelDecimalDigits(int maxDigits) const;
-    virtual void getVisibleDataRange( mpWindow& w [[maybe_unused]], double& minV [[maybe_unused]], double& maxV [[maybe_unused]] ) {};
+    virtual void getVisibleDataRange( mpWindow& w [[maybe_unused]], double& minV [[maybe_unused]],
+                                      double& maxV [[maybe_unused]] ) {};
     virtual void recalculateTicks( wxDC& dc [[maybe_unused]], mpWindow& w [[maybe_unused]] ) {};
 
     virtual void formatLabels() {};
@@ -825,20 +812,20 @@ protected:
     std::vector<double>     m_tickValues;
     std::vector<TICK_LABEL> m_tickLabels;
 
-    double                  m_offset, m_scale;
-    double                  m_absVisibleMaxV;
-    int                     m_flags;            // !< Flag for axis alignment
-    int                     m_nameFlags;
-    bool                    m_ticks;            // !< Flag to toggle between ticks or grid
-    double                  m_minV, m_maxV;     // !< Display range, padded when degenerate
-    bool                    m_rangeSet;
-    double                  m_dataMinV = 0.0;   // !< Hull of the data, never padded
-    double                  m_dataMaxV = 0.0;
-    bool                    m_axisLocked;
-    double                  m_axisMin;
-    double                  m_axisMax;
-    int                     m_maxLabelHeight;
-    int                     m_maxLabelWidth;
+    double m_offset, m_scale;
+    double m_absVisibleMaxV;
+    int    m_flags; // !< Flag for axis alignment
+    int    m_nameFlags;
+    bool   m_ticks;        // !< Flag to toggle between ticks or grid
+    double m_minV, m_maxV; // !< Display range, padded when degenerate
+    bool   m_rangeSet;
+    double m_dataMinV = 0.0; // !< Hull of the data, never padded
+    double m_dataMaxV = 0.0;
+    bool   m_axisLocked;
+    double m_axisMin;
+    double m_axisMax;
+    int    m_maxLabelHeight;
+    int    m_maxLabelWidth;
 };
 
 /**@}*/
@@ -900,8 +887,8 @@ public:
      *               drawing the grid.
      *  @param type mpX_NORMAL for normal labels, mpX_TIME for time axis in hours, minutes, seconds.
      */
-    mpScaleXLog( const wxString& name = wxT( "log(X)" ), int flags = mpALIGN_CENTER,
-                 bool ticks = true, unsigned int type = mpX_NORMAL );
+    mpScaleXLog( const wxString& name = wxT( "log(X)" ), int flags = mpALIGN_CENTER, bool ticks = true,
+                 unsigned int type = mpX_NORMAL );
 
     virtual double TransformToPlot( double x ) const override;
     virtual double TransformFromPlot( double xplot ) const override;
@@ -943,20 +930,20 @@ public:
      */
     virtual bool HasBBox() const override { return false; }
 
-    virtual double  TransformToPlot( double x ) const override;
-    virtual double  TransformFromPlot( double xplot ) const override;
+    virtual double TransformToPlot( double x ) const override;
+    virtual double TransformFromPlot( double xplot ) const override;
 
     void SetMasterScale( mpScaleY* masterScale ) { m_masterScale = masterScale; }
 
 protected:
-    virtual void    getVisibleDataRange( mpWindow& w, double& minV, double& maxV ) override;
-    virtual void    recalculateTicks( wxDC& dc, mpWindow& w ) override;
+    virtual void getVisibleDataRange( mpWindow& w, double& minV, double& maxV ) override;
+    virtual void recalculateTicks( wxDC& dc, mpWindow& w ) override;
 
-    void    computeSlaveTicks( mpWindow& w );
+    void computeSlaveTicks( mpWindow& w );
 
     mpScaleY* m_masterScale;
-    int       m_flags;        // !< Flag for axis alignment
-    bool      m_ticks;       // !< Flag to toggle between ticks or grid
+    int       m_flags; // !< Flag for axis alignment
+    bool      m_ticks; // !< Flag to toggle between ticks or grid
 
     DECLARE_DYNAMIC_CLASS( mpScaleY )
 };
@@ -969,7 +956,7 @@ protected:
  *  @{*/
 
 /** Mouse panning drags the view. Mouse mode for mpWindow. */
-#define mpMOUSEMODE_DRAG    0
+#define mpMOUSEMODE_DRAG 0
 /** Mouse panning creates a zoom box. Mouse mode for mpWindow. */
 #define mpMOUSEMODE_ZOOMBOX 1
 
@@ -1088,7 +1075,7 @@ public:
      *  @return A pointer to the mpLayer object, or NULL if not found.
      */
     const mpLayer* GetLayerByName( const wxString& name ) const;
-    mpLayer* GetLayerByName( const wxString& name )
+    mpLayer*       GetLayerByName( const wxString& name )
     {
         return const_cast<mpLayer*>( static_cast<const mpWindow*>( this )->GetLayerByName( name ) );
     }
@@ -1154,25 +1141,42 @@ public:
     /** Set current view's X position and refresh display.
      *  @param posX New position that corresponds to the center point of the view.
      */
-    void SetPosX( double posX ) { m_posX = posX; UpdateAll(); }
+    void SetPosX( double posX )
+    {
+        m_posX = posX;
+        UpdateAll();
+    }
 
     /** Set current view's Y position and refresh display.
      *  @param posY New position that corresponds to the center point of the view.
      */
-    void SetPosY( double posY ) { m_posY = posY; UpdateAll(); }
+    void SetPosY( double posY )
+    {
+        m_posY = posY;
+        UpdateAll();
+    }
 
     /** Set current view's X and Y position and refresh display.
      *  @param posX New position that corresponds to the center point of the view.
      *  @param posY New position that corresponds to the center point of the view.
      */
-    void SetPos( double posX, double posY ) { m_posX = posX; m_posY = posY; UpdateAll(); }
+    void SetPos( double posX, double posY )
+    {
+        m_posX = posX;
+        m_posY = posY;
+        UpdateAll();
+    }
 
     /** Set current view's dimensions in device context units.
      *  Needed by plotting functions. It doesn't refresh display.
      *  @param scrX New position that corresponds to the center point of the view.
      *  @param scrY New position that corresponds to the center point of the view.
      */
-    void SetScr( int scrX, int scrY ) { m_scrX = scrX; m_scrY = scrY; }
+    void SetScr( int scrX, int scrY )
+    {
+        m_scrX = scrX;
+        m_scrY = scrY;
+    }
 
     /** Converts mpWindow (screen) pixel coordinates into graph (floating point) coordinates, using current mpWindow
      *  position and scale.
@@ -1187,12 +1191,12 @@ public:
     /** Converts graph (floating point) coordinates into mpWindow (screen) pixel coordinates, using current mpWindow
      *  position and scale.
      * @sa p2x,p2y,y2p */
-    inline wxCoord x2p( double x ) { return (wxCoord) ( (x - m_posX) * m_scaleX ); }
+    inline wxCoord x2p( double x ) { return (wxCoord) ( ( x - m_posX ) * m_scaleX ); }
 
     /** Converts graph (floating point) coordinates into mpWindow (screen) pixel coordinates, using current mpWindow
      *  position and scale.
      * @sa p2x,p2y,x2p */
-    inline wxCoord y2p( double y ) { return (wxCoord) ( (m_posY - y) * m_scaleY ); }
+    inline wxCoord y2p( double y ) { return (wxCoord) ( ( m_posY - y ) * m_scaleY ); }
 
 
     /** Enable/disable the double-buffering of the window, eliminating the flicker (default=disabled).
@@ -1218,9 +1222,8 @@ public:
      *  pixel scales are computed accordingly. Also, in this case the passed borders are not saved
      *  as the "desired borders", since this use will be invoked only when printing.
      */
-    void Fit( double xMin, double xMax, double yMin, double yMax,
-              const wxCoord* printSizeX = nullptr, const wxCoord* printSizeY = nullptr,
-              wxOrientation directions = wxBOTH );
+    void Fit( double xMin, double xMax, double yMin, double yMax, const wxCoord* printSizeX = nullptr,
+              const wxCoord* printSizeY = nullptr, wxOrientation directions = wxBOTH );
 
     /** Zoom into current view and refresh display
      * @param centerPoint The point (pixel coordinates) that will stay in the same
@@ -1234,8 +1237,7 @@ public:
      * position on the screen after the zoom (by default, the center of the mpWindow).
      */
     void ZoomOut( const wxPoint& centerPoint = wxDefaultPosition );
-    void ZoomOut( const wxPoint& centerPoint, double zoomFactor,
-                  wxOrientation directions = wxBOTH );
+    void ZoomOut( const wxPoint& centerPoint, double zoomFactor, wxOrientation directions = wxBOTH );
 
     /** Zoom view fitting given coordinates to the window (p0 and p1 do not need to be in any specific order)
      */
@@ -1284,8 +1286,7 @@ public:
      *  @param aImageSize Set a size for the output image. Default is the same as the screen size
      *  @param aFit Decide whether to fit the plot into the size
      */
-    bool SaveScreenshot( wxImage& aImage,
-                         wxSize aImageSize = wxDefaultSize, bool aFit = false );
+    bool SaveScreenshot( wxImage& aImage, wxSize aImageSize = wxDefaultSize, bool aFit = false );
 
     /** This value sets the zoom steps whenever the user clicks "Zoom in/out" or performs zoom with the mouse wheel.
      *  It must be a number above unity. This number is used for zoom in, and its inverse for zoom out.
@@ -1348,23 +1349,19 @@ public:
      *  @param bgColour Background colour
      *  @param drawColour The colour used to draw all elements in foreground, axes excluded
      *  @param axesColour The colour used to draw axes (but not their labels) */
-    void SetColourTheme( const wxColour& bgColour, const wxColour& drawColour,
-                         const wxColour& axesColour );
+    void SetColourTheme( const wxColour& bgColour, const wxColour& drawColour, const wxColour& axesColour );
 
     /** Get axes draw colour
      *  @return reference to axis colour used in theme */
     const wxColour& GetAxesColour() { return m_axColour; };
 
     /** Enable limiting of zooming & panning to the area used by the plots */
-    void LimitView( bool aEnable )
-    {
-        m_enableLimitedView = aEnable;
-    }
+    void LimitView( bool aEnable ) { m_enableLimitedView = aEnable; }
 
     void ZoomUndo();
     void ZoomRedo();
-    int UndoZoomStackSize() const { return m_undoZoomStack.size(); }
-    int RedoZoomStackSize() const { return m_redoZoomStack.size(); }
+    int  UndoZoomStackSize() const { return m_undoZoomStack.size(); }
+    int  RedoZoomStackSize() const { return m_redoZoomStack.size(); }
 
     /** Limits the zoomed or panned view to the area used by the plots. */
     void AdjustLimitedView( wxOrientation directions = wxBOTH );
@@ -1377,31 +1374,31 @@ protected:
 
     void pushZoomUndo( const std::array<double, 4>& aZoom );
 
-    void OnPaint( wxPaintEvent& event );             // !< Paint handler, will plot all attached layers
+    void OnPaint( wxPaintEvent& event ); // !< Paint handler, will plot all attached layers
 
     /// Called at the end of OnPaint(), once the scales have measured their labels.
     virtual void onPaintFinished() {}
 
-    void OnSize( wxSizeEvent& event );               // !< Size handler, will update scroll bar sizes
+    void OnSize( wxSizeEvent& event ); // !< Size handler, will update scroll bar sizes
 
-    void OnShowPopupMenu( wxMouseEvent& event );     // !< Mouse handler, will show context menu
-    void OnMouseMiddleDown( wxMouseEvent& event );   // !< Mouse handler, for detecting when the user
+    void OnShowPopupMenu( wxMouseEvent& event );   // !< Mouse handler, will show context menu
+    void OnMouseMiddleDown( wxMouseEvent& event ); // !< Mouse handler, for detecting when the user
 
     // !< drags with the middle button or just "clicks" for the menu
-    void onZoomIn( wxCommandEvent& event );          // !< Context menu handler
-    void onZoomOut( wxCommandEvent& event );         // !< Context menu handler
-    void onZoomUndo( wxCommandEvent& event );        // !< Context menu handler
-    void onZoomRedo( wxCommandEvent& event );        // !< Context menu handler
-    void onMouseWheel( wxMouseEvent& event );        // !< Mouse handler for the wheel
-    void onMagnify( wxMouseEvent& event );           // !< Pinch zoom handler
-    void onMouseMove( wxMouseEvent& event );         // !< Mouse handler for mouse motion (for pan)
-    void onMouseLeftDown( wxMouseEvent& event );     // !< Mouse left click (for rect zoom)
+    void onZoomIn( wxCommandEvent& event );      // !< Context menu handler
+    void onZoomOut( wxCommandEvent& event );     // !< Context menu handler
+    void onZoomUndo( wxCommandEvent& event );    // !< Context menu handler
+    void onZoomRedo( wxCommandEvent& event );    // !< Context menu handler
+    void onMouseWheel( wxMouseEvent& event );    // !< Mouse handler for the wheel
+    void onMagnify( wxMouseEvent& event );       // !< Pinch zoom handler
+    void onMouseMove( wxMouseEvent& event );     // !< Mouse handler for mouse motion (for pan)
+    void onMouseLeftDown( wxMouseEvent& event ); // !< Mouse left click (for rect zoom)
     void onMouseLeftDClick( wxMouseEvent& event );
-    void onMouseLeftRelease( wxMouseEvent& event );  // !< Mouse left click (for rect zoom)
+    void onMouseLeftRelease( wxMouseEvent& event ); // !< Mouse left click (for rect zoom)
 
-    void DoZoom( const wxPoint& centerPoint, double zoomFactor, wxOrientation directions );
-    void RecomputeDesiredX( double& min, double& max );
-    void RecomputeDesiredY( double& min, double& max );
+    void          DoZoom( const wxPoint& centerPoint, double zoomFactor, wxOrientation directions );
+    void          RecomputeDesiredX( double& min, double& max );
+    void          RecomputeDesiredY( double& min, double& max );
     wxOrientation ViewNeedsRefitting( wxOrientation directions ) const;
 
     void PerformMouseWheelAction( wxMouseEvent& event, MouseWheelAction action );
@@ -1429,23 +1426,23 @@ protected:
 
     // wxList m_layers;    //!< List of attached plot layers
     wxLayerList m_layers;   // !< List of attached plot layers
-    wxMenu m_popmenu;       // !< Canvas' context menu
-    wxColour m_bgColour;    // !< Background Colour
-    wxColour m_fgColour;    // !< Foreground Colour
-    wxColour m_axColour;    // !< Axes Colour
+    wxMenu      m_popmenu;  // !< Canvas' context menu
+    wxColour    m_bgColour; // !< Background Colour
+    wxColour    m_fgColour; // !< Foreground Colour
+    wxColour    m_axColour; // !< Axes Colour
 
-    double m_minX;          // !< Global layer bounding box, left border incl.
-    double m_maxX;          // !< Global layer bounding box, right border incl.
-    double m_minY;          // !< Global layer bounding box, bottom border incl.
-    double m_maxY;          // !< Global layer bounding box, top border incl.
-    double m_scaleX;        // !< Current view's X scale
-    double m_scaleY;        // !< Current view's Y scale
-    double m_posX;          // !< Current view's X position
-    double m_posY;          // !< Current view's Y position
-    int m_scrX;             // !< Current view's X dimension
-    int m_scrY;             // !< Current view's Y dimension
-    int m_clickedX;         // !< Last mouse click X position, for centering and zooming the view
-    int m_clickedY;         // !< Last mouse click Y position, for centering and zooming the view
+    double m_minX;     // !< Global layer bounding box, left border incl.
+    double m_maxX;     // !< Global layer bounding box, right border incl.
+    double m_minY;     // !< Global layer bounding box, bottom border incl.
+    double m_maxY;     // !< Global layer bounding box, top border incl.
+    double m_scaleX;   // !< Current view's X scale
+    double m_scaleY;   // !< Current view's Y scale
+    double m_posX;     // !< Current view's X position
+    double m_posY;     // !< Current view's Y position
+    int    m_scrX;     // !< Current view's X dimension
+    int    m_scrY;     // !< Current view's Y dimension
+    int    m_clickedX; // !< Last mouse click X position, for centering and zooming the view
+    int    m_clickedY; // !< Last mouse click Y position, for centering and zooming the view
 
     /** These are updated in Fit, ZoomIn, ZoomOut, ZoomRect, SetXView, SetYView and may be different
      *  from the real borders (layer coordinates) only if lock aspect ratio is true.
@@ -1462,18 +1459,18 @@ protected:
 
     int m_marginTop, m_marginRight, m_marginBottom, m_marginLeft;
 
-    int m_last_lx, m_last_ly;               // !< For double buffering
-    wxMemoryDC m_buff_dc;                   // !< For double buffering
-    wxBitmap*   m_buff_bmp;                 // !< For double buffering
-    bool    m_enableDoubleBuffer;           // !< For double buffering
-    bool    m_enableMouseNavigation;        // !< For pan/zoom with the mouse.
-    bool    m_enableLimitedView;
-    MouseWheelActionSet m_mouseWheelActions;
-    wxPoint m_mouseMClick;                  // !< For the middle button "drag" feature
-    wxPoint m_mouseLClick;                  // !< Starting coords for rectangular zoom selection
-    mpInfoLayer* m_movingInfoLayer;         // !< For moving info layers over the window area
-    bool m_zooming;
-    wxRect m_zoomRect;
+    int                               m_last_lx, m_last_ly;    // !< For double buffering
+    wxMemoryDC                        m_buff_dc;               // !< For double buffering
+    wxBitmap*                         m_buff_bmp;              // !< For double buffering
+    bool                              m_enableDoubleBuffer;    // !< For double buffering
+    bool                              m_enableMouseNavigation; // !< For pan/zoom with the mouse.
+    bool                              m_enableLimitedView;
+    MouseWheelActionSet               m_mouseWheelActions;
+    wxPoint                           m_mouseMClick;     // !< For the middle button "drag" feature
+    wxPoint                           m_mouseLClick;     // !< Starting coords for rectangular zoom selection
+    mpInfoLayer*                      m_movingInfoLayer; // !< For moving info layers over the window area
+    bool                              m_zooming;
+    wxRect                            m_zoomRect;
     std::stack<std::array<double, 4>> m_undoZoomStack;
     std::stack<std::array<double, 4>> m_redoZoomStack;
 
@@ -1481,7 +1478,9 @@ protected:
     DECLARE_EVENT_TABLE()
 
 private:
-    struct DelegatingContructorTag {};
+    struct DelegatingContructorTag
+    {
+    };
 
     template <typename... Ts>
     mpWindow( DelegatingContructorTag, Ts&&... windowArgs );
@@ -1528,8 +1527,8 @@ public:
      */
     virtual void SetData( const std::vector<double>& xs, const std::vector<double>& ys );
 
-    void SetSweepCount( int aSweepCount ) { m_sweepCount = aSweepCount; }
-    void SetSweepSize( size_t aSweepSize ) { m_sweepSize = aSweepSize; }
+    void   SetSweepCount( int aSweepCount ) { m_sweepCount = aSweepCount; }
+    void   SetSweepSize( size_t aSweepSize ) { m_sweepSize = aSweepSize; }
     size_t GetSweepSize() const { return m_sweepSize; }
 
     /** Clears all the data, leaving the layer empty.
@@ -1554,21 +1553,21 @@ public:
     double GetMaxY() const override { return m_maxY; }
 
     size_t GetCount() const override { return m_xs.size(); }
-    int GetSweepCount() const override { return m_sweepCount; }
+    int    GetSweepCount() const override { return m_sweepCount; }
 
 protected:
     /** The internal copy of the set of data to draw.
      */
     std::vector<double> m_xs, m_ys;
 
-    size_t m_index;           // internal counter for the "GetNextXY" interface
-    size_t m_sweepWindow;     // last m_index of the current sweep
+    size_t m_index;       // internal counter for the "GetNextXY" interface
+    size_t m_sweepWindow; // last m_index of the current sweep
 
     /** Loaded at SetData
      */
     double m_minX, m_maxX, m_minY, m_maxY;
-    int    m_sweepCount = 1;                                   // sweeps to split data into
-    size_t m_sweepSize = std::numeric_limits<size_t>::max();   // data-points in each sweep
+    int    m_sweepCount = 1;                                 // sweeps to split data into
+    size_t m_sweepSize = std::numeric_limits<size_t>::max(); // data-points in each sweep
 
     /** Rewind value enumeration with mpFXY::GetNextXY.
      *  Overridden in this implementation.
@@ -1584,9 +1583,8 @@ protected:
     bool GetNextXY( double& x, double& y ) override;
 
 protected:
-
     DECLARE_DYNAMIC_CLASS( mpFXYVector )
 };
 
 
-#endif    // _MP_MATHPLOT_H_
+#endif // _MP_MATHPLOT_H_

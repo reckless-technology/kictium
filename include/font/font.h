@@ -40,12 +40,12 @@ class GAL;
 
 enum TEXT_STYLE
 {
-    BOLD        = 1,
-    ITALIC      = 1 << 1,
-    SUBSCRIPT   = 1 << 2,
+    BOLD = 1,
+    ITALIC = 1 << 1,
+    SUBSCRIPT = 1 << 2,
     SUPERSCRIPT = 1 << 3,
-    OVERBAR     = 1 << 4,
-    UNDERLINE   = 1 << 5
+    OVERBAR = 1 << 4,
+    UNDERLINE = 1 << 5
 };
 
 
@@ -95,21 +95,18 @@ class GAL_API FONT
 public:
     explicit FONT();
 
-    virtual ~FONT()
-    { }
+    virtual ~FONT() {}
 
-    virtual bool IsStroke() const  { return false; }
+    virtual bool IsStroke() const { return false; }
     virtual bool IsOutline() const { return false; }
-    virtual bool IsBold() const    { return false; }
-    virtual bool IsItalic() const  { return false; }
+    virtual bool IsBold() const { return false; }
+    virtual bool IsItalic() const { return false; }
 
-    static FONT* GetFont( const wxString& aFontName = wxEmptyString, bool aBold = false,
-                          bool aItalic = false,
-                          const std::vector<wxString>* aEmbeddedFiles = nullptr,
-                          bool aForDrawingSheet = false );
-    static bool IsStroke( const wxString& aFontName );
+    static FONT* GetFont( const wxString& aFontName = wxEmptyString, bool aBold = false, bool aItalic = false,
+                          const std::vector<wxString>* aEmbeddedFiles = nullptr, bool aForDrawingSheet = false );
+    static bool  IsStroke( const wxString& aFontName );
 
-    const wxString& GetName() const { return m_fontName; };
+    const wxString&    GetName() const { return m_fontName; };
     inline const char* NameAsToken() const { return GetName().utf8_str().data(); }
 
     /**
@@ -125,14 +122,13 @@ public:
      * @param aMousePos optional parameter for highlighting urls in text
      * @param aActiveUrl optional [out] parameter for returning highlighted url
      */
-    void Draw( KIGFX::GAL* aGal, const wxString& aText, const VECTOR2I& aPosition,
-               const VECTOR2I& aCursor, const TEXT_ATTRIBUTES& aAttributes,
-               const METRICS& aFontMetrics, std::optional<VECTOR2I> aMousePos = std::nullopt,
-               wxString* aActiveUrl = nullptr ) const;
-
-    void Draw( KIGFX::GAL* aGal, const wxString& aText, const VECTOR2I& aPosition,
+    void Draw( KIGFX::GAL* aGal, const wxString& aText, const VECTOR2I& aPosition, const VECTOR2I& aCursor,
                const TEXT_ATTRIBUTES& aAttributes, const METRICS& aFontMetrics,
-               std::optional<VECTOR2I> aMousePos = std::nullopt, wxString* aActiveUrl = nullptr ) const
+               std::optional<VECTOR2I> aMousePos = std::nullopt, wxString* aActiveUrl = nullptr ) const;
+
+    void Draw( KIGFX::GAL* aGal, const wxString& aText, const VECTOR2I& aPosition, const TEXT_ATTRIBUTES& aAttributes,
+               const METRICS& aFontMetrics, std::optional<VECTOR2I> aMousePos = std::nullopt,
+               wxString* aActiveUrl = nullptr ) const
     {
         Draw( aGal, aText, aPosition, VECTOR2I( 0, 0 ), aAttributes, aFontMetrics, aMousePos, aActiveUrl );
     }
@@ -142,8 +138,8 @@ public:
      *
      * @return a VECTOR2I giving the width and height of text.
      */
-    VECTOR2I StringBoundaryLimits( const wxString& aText, const VECTOR2I& aSize, int aThickness,
-                                   bool aBold, bool aItalic, const METRICS& aFontMetrics ) const;
+    VECTOR2I StringBoundaryLimits( const wxString& aText, const VECTOR2I& aSize, int aThickness, bool aBold,
+                                   bool aItalic, const METRICS& aFontMetrics ) const;
 
     /**
      * Return the draw position for the first line of text, using the same alignment rules as
@@ -165,8 +161,8 @@ public:
      * The results of the linebreaking are the addition of \n in the text.  It is presumed that this
      * function is called on m_shownText (or equivalent) rather than the original source text.
      */
-    void LinebreakText( wxString& aText, int aColumnWidth, const VECTOR2I& aGlyphSize,
-                        int aThickness, bool aBold, bool aItalic ) const;
+    void LinebreakText( wxString& aText, int aColumnWidth, const VECTOR2I& aGlyphSize, int aThickness, bool aBold,
+                        bool aItalic ) const;
 
     /**
      * Compute the distance (interline) between 2 lines of text (for multiline texts).  This is
@@ -199,11 +195,9 @@ public:
      * @param aTextStyle text style flags
      * @return text cursor position after this text
      */
-    virtual VECTOR2I GetTextAsGlyphs( BOX2I* aBBox, std::vector<std::unique_ptr<GLYPH>>* aGlyphs,
-                                      const wxString& aText, const VECTOR2I& aSize,
-                                      const VECTOR2I& aPosition, const EDA_ANGLE& aAngle,
-                                      bool aMirror, const VECTOR2I& aOrigin,
-                                      TEXT_STYLE_FLAGS aTextStyle ) const = 0;
+    virtual VECTOR2I GetTextAsGlyphs( BOX2I* aBBox, std::vector<std::unique_ptr<GLYPH>>* aGlyphs, const wxString& aText,
+                                      const VECTOR2I& aSize, const VECTOR2I& aPosition, const EDA_ANGLE& aAngle,
+                                      bool aMirror, const VECTOR2I& aOrigin, TEXT_STYLE_FLAGS aTextStyle ) const = 0;
 
 protected:
     /**
@@ -240,9 +234,8 @@ protected:
      * @param aMousePos is the optional cursor position for new text
      * @param aActiveUrl
      */
-    void drawSingleLineText( KIGFX::GAL* aGal, BOX2I* aBoundingBox, const wxString& aText,
-                             const VECTOR2I& aPosition, const VECTOR2I& aSize,
-                             const EDA_ANGLE& aAngle, bool aMirror, const VECTOR2I& aOrigin,
+    void drawSingleLineText( KIGFX::GAL* aGal, BOX2I* aBoundingBox, const wxString& aText, const VECTOR2I& aPosition,
+                             const VECTOR2I& aSize, const EDA_ANGLE& aAngle, bool aMirror, const VECTOR2I& aOrigin,
                              bool aItalic, bool aUnderline, bool aHover, const METRICS& aFontMetrics,
                              std::optional<VECTOR2I> aMousePos, wxString* aActiveUrl ) const;
 
@@ -260,41 +253,37 @@ protected:
      * @return new cursor position
      */
     VECTOR2I boundingBoxSingleLine( BOX2I* aBBox, const wxString& aText, const VECTOR2I& aPosition,
-                                    const VECTOR2I& aSize, bool aItalic,
-                                    const METRICS& aFontMetrics ) const;
+                                    const VECTOR2I& aSize, bool aItalic, const METRICS& aFontMetrics ) const;
 
-    void getLinePositions( const wxString& aText, const VECTOR2I& aPosition,
-                           wxArrayString& aTextLines, std::vector<VECTOR2I>& aPositions,
-                           std::vector<VECTOR2I>& aExtents, const TEXT_ATTRIBUTES& aAttrs,
-                           const METRICS& aFontMetrics ) const;
+    void getLinePositions( const wxString& aText, const VECTOR2I& aPosition, wxArrayString& aTextLines,
+                           std::vector<VECTOR2I>& aPositions, std::vector<VECTOR2I>& aExtents,
+                           const TEXT_ATTRIBUTES& aAttrs, const METRICS& aFontMetrics ) const;
 
-    VECTOR2I drawMarkup( BOX2I* aBoundingBox, std::vector<std::unique_ptr<GLYPH>>* aGlyphs,
-                         const wxString& aText, const VECTOR2I& aPosition,
-                         const VECTOR2I& aSize, const EDA_ANGLE& aAngle, bool aMirror,
-                         const VECTOR2I& aOrigin, TEXT_STYLE_FLAGS aTextStyle,
-                         const METRICS& aFontMetrics, std::optional<VECTOR2I> aMousePos = std::nullopt,
-                         wxString* aActiveUrl = nullptr ) const;
+    VECTOR2I drawMarkup( BOX2I* aBoundingBox, std::vector<std::unique_ptr<GLYPH>>* aGlyphs, const wxString& aText,
+                         const VECTOR2I& aPosition, const VECTOR2I& aSize, const EDA_ANGLE& aAngle, bool aMirror,
+                         const VECTOR2I& aOrigin, TEXT_STYLE_FLAGS aTextStyle, const METRICS& aFontMetrics,
+                         std::optional<VECTOR2I> aMousePos = std::nullopt, wxString* aActiveUrl = nullptr ) const;
 
-    void wordbreakMarkup( std::vector<std::pair<wxString, int>>* aWords, const wxString& aText,
-                          const VECTOR2I& aSize, TEXT_STYLE_FLAGS aTextStyle ) const;
+    void wordbreakMarkup( std::vector<std::pair<wxString, int>>* aWords, const wxString& aText, const VECTOR2I& aSize,
+                          TEXT_STYLE_FLAGS aTextStyle ) const;
 
 private:
     static FONT* getDefaultFont();
 
 protected:
-    wxString     m_fontName;         ///< Font name
-    wxString     m_fontFileName;     ///< Font file name
+    wxString m_fontName;     ///< Font name
+    wxString m_fontFileName; ///< Font file name
 
 private:
     static FONT* s_defaultFont;
 
-    static std::map< std::tuple<wxString, bool, bool, bool>, FONT* > s_fontMap;
+    static std::map<std::tuple<wxString, bool, bool, bool>, FONT*> s_fontMap;
 };
 
 } //namespace KIFONT
 
 
-inline std::ostream& operator<<(std::ostream& os, const KIFONT::FONT& aFont)
+inline std::ostream& operator<<( std::ostream& os, const KIFONT::FONT& aFont )
 {
     os << "[Font \"" << aFont.GetName() << "\"" << ( aFont.IsStroke() ? " stroke" : "" )
        << ( aFont.IsOutline() ? " outline" : "" ) << ( aFont.IsBold() ? " bold" : "" )
@@ -303,7 +292,7 @@ inline std::ostream& operator<<(std::ostream& os, const KIFONT::FONT& aFont)
 }
 
 
-inline std::ostream& operator<<(std::ostream& os, const KIFONT::FONT* aFont)
+inline std::ostream& operator<<( std::ostream& os, const KIFONT::FONT* aFont )
 {
     os << *aFont;
     return os;

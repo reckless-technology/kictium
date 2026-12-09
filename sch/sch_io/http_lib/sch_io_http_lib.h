@@ -71,7 +71,7 @@ public:
     void EnumerateSymbolLib( std::vector<LIB_SYMBOL*>& aSymbolList, const wxString& aLibraryPath,
                              const std::map<std::string, UTF8>* aProperties = nullptr ) override;
 
-    void CheckLibrary( const wxString& aLibraryPath,
+    void CheckLibrary( const wxString&                    aLibraryPath,
                        const std::map<std::string, UTF8>* aProperties = nullptr ) override;
 
     LIB_SYMBOL* LoadSymbol( const wxString& aLibraryPath, const wxString& aAliasName,
@@ -89,10 +89,7 @@ public:
 
     bool IsLibraryWritable( const wxString& aLibraryPath [[maybe_unused]] ) override { return false; }
 
-    void SetLibraryManagerAdapter( SYMBOL_LIBRARY_ADAPTER* aAdapter ) override
-    {
-        m_adapter = aAdapter;
-    }
+    void SetLibraryManagerAdapter( SYMBOL_LIBRARY_ADAPTER* aAdapter ) override { m_adapter = aAdapter; }
 
     bool UsesOtherLibraries() const override { return true; }
 
@@ -100,18 +97,12 @@ public:
 
     using CONNECTION_BUILDER = std::function<std::unique_ptr<HTTP_LIB_CONNECTION>( const HTTP_LIB_SOURCE& )>;
 
-    void SetConnectionBuilder( CONNECTION_BUILDER aFactory )
-    {
-        m_connectionFactory = std::move( aFactory );
-    }
+    void SetConnectionBuilder( CONNECTION_BUILDER aFactory ) { m_connectionFactory = std::move( aFactory ); }
 
     using SOURCE_PATCHER = std::function<void( HTTP_LIB_SOURCE& )>;
 
     /// Allows updating a source after initial load; used for QA testing
-    void SetSourcePatcher( SOURCE_PATCHER aOverride )
-    {
-        m_sourcePatcher = std::move( aOverride );
-    }
+    void SetSourcePatcher( SOURCE_PATCHER aOverride ) { m_sourcePatcher = std::move( aOverride ); }
 
     void SaveSymbol( const wxString& aLibraryPath, std::unique_ptr<LIB_SYMBOL> aSymbol,
                      const std::map<std::string, UTF8>* aProperties = nullptr ) override;
@@ -133,7 +124,7 @@ private:
 
     size_t computeSignature( const std::map<std::string, HTTP_LIB_CATEGORY>& aCategoryData ) const;
 
-    void materializeCache( const wxString& aLibraryPath,
+    void materializeCache( const wxString&                                 aLibraryPath,
                            const std::map<std::string, HTTP_LIB_CATEGORY>& aCategoryData );
 
     void startBackgroundRefresh();
@@ -141,12 +132,12 @@ private:
     void backgroundRefreshWorker();
 
 private:
-    SYMBOL_LIBRARY_ADAPTER*              m_adapter;
+    SYMBOL_LIBRARY_ADAPTER* m_adapter;
 
     /// Allows replacing actual HTTP connection for QA tests
-    CONNECTION_BUILDER                   m_connectionFactory;
+    CONNECTION_BUILDER m_connectionFactory;
 
-    SOURCE_PATCHER                       m_sourcePatcher;
+    SOURCE_PATCHER m_sourcePatcher;
 
     /// Generally will be null if no valid connection is established
     std::unique_ptr<HTTP_LIB_CONNECTION> m_conn;
@@ -170,8 +161,8 @@ private:
     std::map<wxString, std::pair<std::string, std::string>> m_partIdMap;
 
     std::atomic<bool> m_cachePopulated{ false };
-    size_t m_cacheSignature = 0;
-    int m_modifyHash = 0;
+    size_t            m_cacheSignature = 0;
+    int               m_modifyHash = 0;
 
     /// Protects m_symbolCache, m_partIdMap, and m_customFields.
     std::shared_mutex m_cacheMutex;

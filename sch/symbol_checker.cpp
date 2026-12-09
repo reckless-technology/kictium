@@ -41,7 +41,7 @@ void CheckDuplicatePins( LIB_SYMBOL* aSymbol, std::vector<wxString>& aMessages, 
 
     for( SCH_PIN* pin : pinList )
     {
-        bool valid = false;
+        bool                  valid = false;
         std::vector<wxString> numbers = pin->GetStackedPinNumbers( &valid );
 
         if( !valid || numbers.empty() )
@@ -55,21 +55,21 @@ void CheckDuplicatePins( LIB_SYMBOL* aSymbol, std::vector<wxString>& aMessages, 
     }
 
     sort( logicalPins.begin(), logicalPins.end(),
-            []( const LIB_SYMBOL::LOGICAL_PIN& lhs, const LIB_SYMBOL::LOGICAL_PIN& rhs )
-            {
-                int result = lhs.number.Cmp( rhs.number );
+          []( const LIB_SYMBOL::LOGICAL_PIN& lhs, const LIB_SYMBOL::LOGICAL_PIN& rhs )
+          {
+              int result = lhs.number.Cmp( rhs.number );
 
-                if( result == 0 )
-                    result = lhs.pin->GetBodyStyle() - rhs.pin->GetBodyStyle();
+              if( result == 0 )
+                  result = lhs.pin->GetBodyStyle() - rhs.pin->GetBodyStyle();
 
-                if( result == 0 )
-                    result = lhs.pin->GetUnit() - rhs.pin->GetUnit();
+              if( result == 0 )
+                  result = lhs.pin->GetUnit() - rhs.pin->GetUnit();
 
-                if( result == 0 && lhs.pin != rhs.pin )
-                    return lhs.pin < rhs.pin;
+              if( result == 0 && lhs.pin != rhs.pin )
+                  return lhs.pin < rhs.pin;
 
-                return result < 0;
-            } );
+              return result < 0;
+          } );
 
     for( unsigned ii = 1; ii < logicalPins.size(); ii++ )
     {
@@ -118,13 +118,9 @@ void CheckDuplicatePins( LIB_SYMBOL* aSymbol, std::vector<wxString>& aMessages, 
                 msg.Printf( _( "<b>Duplicate pin %s</b> %s at location <b>(%s, %s)</b>"
                                " conflicts with pin %s%s at location <b>(%s, %s)</b>"
                                " in %s body style." ),
-                            nextNumber,
-                            nextName,
-                            aUnitsProvider->MessageTextFromValue( next.pin->GetPosition().x ),
-                            aUnitsProvider->MessageTextFromValue( -next.pin->GetPosition().y ),
-                            prevNumber,
-                            prev.pin->GetName(),
-                            aUnitsProvider->MessageTextFromValue( prev.pin->GetPosition().x ),
+                            nextNumber, nextName, aUnitsProvider->MessageTextFromValue( next.pin->GetPosition().x ),
+                            aUnitsProvider->MessageTextFromValue( -next.pin->GetPosition().y ), prevNumber,
+                            prev.pin->GetName(), aUnitsProvider->MessageTextFromValue( prev.pin->GetPosition().x ),
                             aUnitsProvider->MessageTextFromValue( -prev.pin->GetPosition().y ),
                             aSymbol->GetBodyStyleDescription( prev.pin->GetBodyStyle(), true ).Lower() );
             }
@@ -133,12 +129,8 @@ void CheckDuplicatePins( LIB_SYMBOL* aSymbol, std::vector<wxString>& aMessages, 
                 msg.Printf( _( "<b>Duplicate pin %s</b> %s at location <b>(%s, %s)</b>"
                                " conflicts with pin %s%s at location <b>(%s, %s)</b>"
                                " in units %s and %s of %s body style." ),
-                            nextNumber,
-                            nextName,
-                            aUnitsProvider->MessageTextFromValue( next.pin->GetPosition().x ),
-                            aUnitsProvider->MessageTextFromValue( -next.pin->GetPosition().y ),
-                            prevNumber,
-                            pinName,
+                            nextNumber, nextName, aUnitsProvider->MessageTextFromValue( next.pin->GetPosition().x ),
+                            aUnitsProvider->MessageTextFromValue( -next.pin->GetPosition().y ), prevNumber, pinName,
                             aUnitsProvider->MessageTextFromValue( prev.pin->GetPosition().x ),
                             aUnitsProvider->MessageTextFromValue( -prev.pin->GetPosition().y ),
                             aSymbol->GetUnitDisplayName( next.pin->GetUnit(), false ),
@@ -152,12 +144,8 @@ void CheckDuplicatePins( LIB_SYMBOL* aSymbol, std::vector<wxString>& aMessages, 
             {
                 msg.Printf( _( "<b>Duplicate pin %s</b> %s at location <b>(%s, %s)</b>"
                                " conflicts with pin %s%s at location <b>(%s, %s)</b>." ),
-                            nextNumber,
-                            nextName,
-                            aUnitsProvider->MessageTextFromValue( next.pin->GetPosition().x ),
-                            aUnitsProvider->MessageTextFromValue( -next.pin->GetPosition().y ),
-                            prevNumber,
-                            pinName,
+                            nextNumber, nextName, aUnitsProvider->MessageTextFromValue( next.pin->GetPosition().x ),
+                            aUnitsProvider->MessageTextFromValue( -next.pin->GetPosition().y ), prevNumber, pinName,
                             aUnitsProvider->MessageTextFromValue( prev.pin->GetPosition().x ),
                             aUnitsProvider->MessageTextFromValue( -prev.pin->GetPosition().y ) );
             }
@@ -166,12 +154,8 @@ void CheckDuplicatePins( LIB_SYMBOL* aSymbol, std::vector<wxString>& aMessages, 
                 msg.Printf( _( "<b>Duplicate pin %s</b> %s at location <b>(%s, %s)</b>"
                                " conflicts with pin %s%s at location <b>(%s, %s)</b>"
                                " in units %s and %s." ),
-                            nextNumber,
-                            nextName,
-                            aUnitsProvider->MessageTextFromValue( next.pin->GetPosition().x ),
-                            aUnitsProvider->MessageTextFromValue( -next.pin->GetPosition().y ),
-                            prevNumber,
-                            pinName,
+                            nextNumber, nextName, aUnitsProvider->MessageTextFromValue( next.pin->GetPosition().x ),
+                            aUnitsProvider->MessageTextFromValue( -next.pin->GetPosition().y ), prevNumber, pinName,
                             aUnitsProvider->MessageTextFromValue( prev.pin->GetPosition().x ),
                             aUnitsProvider->MessageTextFromValue( -prev.pin->GetPosition().y ),
                             aSymbol->GetUnitDisplayName( next.pin->GetUnit(), false ),
@@ -200,8 +184,8 @@ void CheckDuplicatePins( LIB_SYMBOL* aSymbol, std::vector<wxString>& aMessages, 
  * should be 25, 50 or 100 mils (converted to IUs).
  * @param aUnitsProvider a frame to format coordinates in messages.
  */
-void CheckLibSymbol( LIB_SYMBOL* aSymbol, std::vector<wxString>& aMessages,
-                     int aGridForPins, UNITS_PROVIDER* aUnitsProvider )
+void CheckLibSymbol( LIB_SYMBOL* aSymbol, std::vector<wxString>& aMessages, int aGridForPins,
+                     UNITS_PROVIDER* aUnitsProvider )
 {
     if( !aSymbol )
         return;
@@ -219,7 +203,7 @@ void CheckLibSymbol( LIB_SYMBOL* aSymbol, std::vector<wxString>& aMessages,
     }
     else
     {
-        wxString illegal_end( wxT( "0123456789?" ) );
+        wxString  illegal_end( wxT( "0123456789?" ) );
         wxUniChar last_char = reference_base.Last();
 
         if( illegal_end.Find( last_char ) != wxNOT_FOUND )
@@ -273,7 +257,7 @@ void CheckLibSymbol( LIB_SYMBOL* aSymbol, std::vector<wxString>& aMessages,
             SCH_PIN* pin = pinList[0];
 
             if( pin->GetType() != ELECTRICAL_PINTYPE::PT_POWER_IN
-                    && pin->GetType() != ELECTRICAL_PINTYPE::PT_POWER_OUT )
+                && pin->GetType() != ELECTRICAL_PINTYPE::PT_POWER_OUT )
             {
                 msg.Printf( _( "<b>Suspicious Power Symbol</b><br>"
                                "Only an input or output power pin has meaning<br><br>" ) );
@@ -299,9 +283,7 @@ void CheckLibSymbol( LIB_SYMBOL* aSymbol, std::vector<wxString>& aMessages,
         else
             pinName = "'" + pinName + "'";
 
-        if( !aSymbol->IsGlobalPower()
-                && pin->GetType() == ELECTRICAL_PINTYPE::PT_POWER_IN
-                && !pin->IsVisible() )
+        if( !aSymbol->IsGlobalPower() && pin->GetType() == ELECTRICAL_PINTYPE::PT_POWER_IN && !pin->IsVisible() )
         {
             // hidden power pin
             if( aSymbol->IsMultiBodyStyle() && pin->GetBodyStyle() )
@@ -310,9 +292,7 @@ void CheckLibSymbol( LIB_SYMBOL* aSymbol, std::vector<wxString>& aMessages,
                 {
                     msg.Printf( _( "Info: <b>Hidden power pin %s</b> %s at location <b>(%s, %s)</b>"
                                    " in %s body style." ),
-                                pin->GetNumber(),
-                                pinName,
-                                aUnitsProvider->MessageTextFromValue( pin->GetPosition().x ),
+                                pin->GetNumber(), pinName, aUnitsProvider->MessageTextFromValue( pin->GetPosition().x ),
                                 aUnitsProvider->MessageTextFromValue( -pin->GetPosition().y ),
                                 aSymbol->GetBodyStyleDescription( pin->GetBodyStyle(), true ).Lower() );
                 }
@@ -320,11 +300,8 @@ void CheckLibSymbol( LIB_SYMBOL* aSymbol, std::vector<wxString>& aMessages,
                 {
                     msg.Printf( _( "Info: <b>Hidden power pin %s</b> %s at location <b>(%s, %s)</b>"
                                    " in unit %c of %s body style." ),
-                                pin->GetNumber(),
-                                pinName,
-                                aUnitsProvider->MessageTextFromValue( pin->GetPosition().x ),
-                                aUnitsProvider->MessageTextFromValue( -pin->GetPosition().y ),
-                                'A' + pin->GetUnit() - 1,
+                                pin->GetNumber(), pinName, aUnitsProvider->MessageTextFromValue( pin->GetPosition().x ),
+                                aUnitsProvider->MessageTextFromValue( -pin->GetPosition().y ), 'A' + pin->GetUnit() - 1,
                                 aSymbol->GetBodyStyleDescription( pin->GetBodyStyle(), true ).Lower() );
                 }
             }
@@ -334,18 +311,14 @@ void CheckLibSymbol( LIB_SYMBOL* aSymbol, std::vector<wxString>& aMessages,
                 {
                     msg.Printf( _( "Info: <b>Hidden power pin %s</b> %s at location <b>"
                                    "(%s, %s)</b>." ),
-                                pin->GetNumber(),
-                                pinName,
-                                aUnitsProvider->MessageTextFromValue( pin->GetPosition().x ),
+                                pin->GetNumber(), pinName, aUnitsProvider->MessageTextFromValue( pin->GetPosition().x ),
                                 aUnitsProvider->MessageTextFromValue( -pin->GetPosition().y ) );
                 }
                 else
                 {
                     msg.Printf( _( "Info: <b>Hidden power pin %s</b> %s at location <b>(%s, %s)</b>"
                                    " in unit %c." ),
-                                pin->GetNumber(),
-                                pinName,
-                                aUnitsProvider->MessageTextFromValue( pin->GetPosition().x ),
+                                pin->GetNumber(), pinName, aUnitsProvider->MessageTextFromValue( pin->GetPosition().x ),
                                 aUnitsProvider->MessageTextFromValue( -pin->GetPosition().y ),
                                 'A' + pin->GetUnit() - 1 );
                 }
@@ -357,8 +330,8 @@ void CheckLibSymbol( LIB_SYMBOL* aSymbol, std::vector<wxString>& aMessages,
             aMessages.push_back( msg );
         }
 
-        if( ( (pin->GetPosition().x % clamped_grid_size) != 0 )
-                || ( (pin->GetPosition().y % clamped_grid_size) != 0 ) )
+        if( ( ( pin->GetPosition().x % clamped_grid_size ) != 0 )
+            || ( ( pin->GetPosition().y % clamped_grid_size ) != 0 ) )
         {
             // pin is off grid
             msg.Empty();
@@ -369,9 +342,7 @@ void CheckLibSymbol( LIB_SYMBOL* aSymbol, std::vector<wxString>& aMessages,
                 {
                     msg.Printf( _( "<b>Off grid pin %s</b> %s at location <b>(%s, %s)</b>"
                                    " of %s body style." ),
-                                pin->GetNumber(),
-                                pinName,
-                                aUnitsProvider->MessageTextFromValue( pin->GetPosition().x ),
+                                pin->GetNumber(), pinName, aUnitsProvider->MessageTextFromValue( pin->GetPosition().x ),
                                 aUnitsProvider->MessageTextFromValue( -pin->GetPosition().y ),
                                 aSymbol->GetBodyStyleDescription( pin->GetBodyStyle(), true ).Lower() );
                 }
@@ -379,31 +350,24 @@ void CheckLibSymbol( LIB_SYMBOL* aSymbol, std::vector<wxString>& aMessages,
                 {
                     msg.Printf( _( "<b>Off grid pin %s</b> %s at location <b>(%s, %s)</b>"
                                    " in unit %c of %s body style." ),
-                                pin->GetNumber(),
-                                pinName,
-                                aUnitsProvider->MessageTextFromValue( pin->GetPosition().x ),
-                                aUnitsProvider->MessageTextFromValue( -pin->GetPosition().y ),
-                                'A' + pin->GetUnit() - 1,
+                                pin->GetNumber(), pinName, aUnitsProvider->MessageTextFromValue( pin->GetPosition().x ),
+                                aUnitsProvider->MessageTextFromValue( -pin->GetPosition().y ), 'A' + pin->GetUnit() - 1,
                                 aSymbol->GetBodyStyleDescription( pin->GetBodyStyle(), true ).Lower() );
-                 }
+                }
             }
             else
             {
                 if( aSymbol->GetUnitCount() <= 1 )
                 {
-                    msg.Printf( _( "<b>Off grid pin %s</b> %s at location <b>(%s, %s)</b>." ),
-                                pin->GetNumber(),
-                                pinName,
-                                aUnitsProvider->MessageTextFromValue( pin->GetPosition().x ),
+                    msg.Printf( _( "<b>Off grid pin %s</b> %s at location <b>(%s, %s)</b>." ), pin->GetNumber(),
+                                pinName, aUnitsProvider->MessageTextFromValue( pin->GetPosition().x ),
                                 aUnitsProvider->MessageTextFromValue( -pin->GetPosition().y ) );
                 }
                 else
                 {
                     msg.Printf( _( "<b>Off grid pin %s</b> %s at location <b>(%s, %s)</b>"
                                    " in unit %c." ),
-                                pin->GetNumber(),
-                                pinName,
-                                aUnitsProvider->MessageTextFromValue( pin->GetPosition().x ),
+                                pin->GetNumber(), pinName, aUnitsProvider->MessageTextFromValue( pin->GetPosition().x ),
                                 aUnitsProvider->MessageTextFromValue( -pin->GetPosition().y ),
                                 'A' + pin->GetUnit() - 1 );
                 }
@@ -414,12 +378,11 @@ void CheckLibSymbol( LIB_SYMBOL* aSymbol, std::vector<wxString>& aMessages,
         }
     }
 
-    CheckLibSymbolGraphics( aSymbol, aMessages,  aUnitsProvider );
+    CheckLibSymbolGraphics( aSymbol, aMessages, aUnitsProvider );
 }
 
 
-void CheckLibSymbolGraphics( LIB_SYMBOL* aSymbol, std::vector<wxString>& aMessages,
-                             UNITS_PROVIDER* aUnitsProvider )
+void CheckLibSymbolGraphics( LIB_SYMBOL* aSymbol, std::vector<wxString>& aMessages, UNITS_PROVIDER* aUnitsProvider )
 {
     if( !aSymbol )
         return;
@@ -435,15 +398,14 @@ void CheckLibSymbolGraphics( LIB_SYMBOL* aSymbol, std::vector<wxString>& aMessag
 
         switch( shape->GetShape() )
         {
-        case SHAPE_T::ARC:
-            break;
+        case SHAPE_T::ARC: break;
 
         case SHAPE_T::CIRCLE:
             if( shape->GetRadius() <= 0 )
             {
                 msg.Printf( _( "<b>Graphic circle has radius = 0</b> at location "
-                             "<b>(%s, %s)</b>." ),
-                            aUnitsProvider->MessageTextFromValue(shape->GetPosition().x ),
+                               "<b>(%s, %s)</b>." ),
+                            aUnitsProvider->MessageTextFromValue( shape->GetPosition().x ),
                             aUnitsProvider->MessageTextFromValue( -shape->GetPosition().y ) );
                 msg += wxT( "<br>" );
                 aMessages.push_back( msg );
@@ -454,18 +416,16 @@ void CheckLibSymbolGraphics( LIB_SYMBOL* aSymbol, std::vector<wxString>& aMessag
             if( shape->GetPosition() == shape->GetEnd() )
             {
                 msg.Printf( _( "<b>Graphic rectangle has size 0</b> at location <b>(%s, %s)</b>." ),
-                            aUnitsProvider->MessageTextFromValue(shape->GetPosition().x ),
+                            aUnitsProvider->MessageTextFromValue( shape->GetPosition().x ),
                             aUnitsProvider->MessageTextFromValue( -shape->GetPosition().y ) );
                 msg += wxT( "<br>" );
                 aMessages.push_back( msg );
             }
             break;
 
-        case SHAPE_T::POLY:
-            break;
+        case SHAPE_T::POLY: break;
 
-        case SHAPE_T::BEZIER:
-            break;
+        case SHAPE_T::BEZIER: break;
 
         case SHAPE_T::ELLIPSE:
         case SHAPE_T::ELLIPSE_ARC:
@@ -492,8 +452,7 @@ void CheckLibSymbolGraphics( LIB_SYMBOL* aSymbol, std::vector<wxString>& aMessag
             break;
 
 
-        default:
-            UNIMPLEMENTED_FOR( shape->SHAPE_T_asString() );
+        default: UNIMPLEMENTED_FOR( shape->SHAPE_T_asString() );
         }
     }
 }

@@ -28,9 +28,9 @@ class GERBVIEW_SETTINGS : public APP_SETTINGS_BASE
 public:
     struct APPEARANCE
     {
-        bool show_border_and_titleblock;
-        bool show_dcodes;
-        bool show_negative_objects;
+        bool     show_border_and_titleblock;
+        bool     show_dcodes;
+        bool     show_negative_objects;
         wxString page_type;
     };
 
@@ -45,15 +45,12 @@ public:
      * return the Excellon default values to read a drill file
      * @param aNCDefaults is the EXCELLON_DEFAULTS to store these prms
      */
-    void GetExcellonDefaults( EXCELLON_DEFAULTS& aNCDefaults )
-    {
-        aNCDefaults = m_ExcellonDefaults;
-    }
+    void GetExcellonDefaults( EXCELLON_DEFAULTS& aNCDefaults ) { aNCDefaults = m_ExcellonDefaults; }
 
 public:
-    APPEARANCE            m_Appearance;
-    GBR_DISPLAY_OPTIONS   m_Display;
-    int                   m_BoardLayersCount;
+    APPEARANCE          m_Appearance;
+    GBR_DISPLAY_OPTIONS m_Display;
+    int                 m_BoardLayersCount;
 
     std::vector<wxString> m_DrillFileHistory;
     std::vector<wxString> m_ZipFileHistory;
@@ -69,5 +66,4 @@ public:
 
 protected:
     virtual std::string getLegacyFrameName() const override { return "GerberFrame"; }
-
 };

@@ -56,15 +56,13 @@ struct PREPARED_CANDIDATES_FIXTURE
 void insertCopperItems( DRC_RTREE& aTree, BOARD* aBoard, PCB_LAYER_ID aLayer, int aPadding,
                         BOARD_ITEM* aExceptItem = nullptr, int aExceptPadding = 0 )
 {
-    auto insert =
-            [&]( BOARD_ITEM* aItem )
-            {
-                if( !aItem->IsOnLayer( aLayer ) )
-                    return;
+    auto insert = [&]( BOARD_ITEM* aItem )
+    {
+        if( !aItem->IsOnLayer( aLayer ) )
+            return;
 
-                aTree.Insert( aItem, aLayer, CLEARANCE_CONSTRAINT,
-                              aItem == aExceptItem ? aExceptPadding : aPadding );
-            };
+        aTree.Insert( aItem, aLayer, CLEARANCE_CONSTRAINT, aItem == aExceptItem ? aExceptPadding : aPadding );
+    };
 
     for( PCB_TRACK* track : aBoard->Tracks() )
         insert( track );
@@ -130,7 +128,7 @@ std::vector<BOARD_ITEM*> copperReferences( BOARD* aBoard, size_t aLimit )
 
 std::vector<std::string> legacyCandidates( DRC_RTREE& aTree, BOARD_ITEM* aRef, PCB_LAYER_ID aLayer, int aClearance,
                                            std::vector<std::string>* aFilterLog = nullptr,
-                                           const std::string& aReject = std::string() )
+                                           const std::string&        aReject = std::string() )
 {
     std::vector<std::string> hits;
 
@@ -156,12 +154,10 @@ std::vector<std::string> legacyCandidates( DRC_RTREE& aTree, BOARD_ITEM* aRef, P
 }
 
 
-std::vector<std::string> preparedCandidates( DRC_RTREE& aTree, BOARD_ITEM* aRef,
-                                             const std::shared_ptr<SHAPE>& aRefShape, PCB_LAYER_ID aLayer,
-                                             int aClearance, bool aCredit,
-                                             std::vector<std::string>* aFilterLog = nullptr,
-                                             const std::string& aReject = std::string(),
-                                             bool aCheckParentShapes = false )
+std::vector<std::string>
+preparedCandidates( DRC_RTREE& aTree, BOARD_ITEM* aRef, const std::shared_ptr<SHAPE>& aRefShape, PCB_LAYER_ID aLayer,
+                    int aClearance, bool aCredit, std::vector<std::string>* aFilterLog = nullptr,
+                    const std::string& aReject = std::string(), bool aCheckParentShapes = false )
 {
     std::vector<std::string> hits;
 
@@ -229,8 +225,8 @@ BOOST_FIXTURE_TEST_CASE( DRCPreparedCopperQueryMatchesLegacy, PREPARED_CANDIDATE
                     std::vector<std::string> legacy =
                             legacyCandidates( *m_board->m_CopperItemRTreeCache, ref, layer, clearance );
                     std::vector<std::string> prepared =
-                            preparedCandidates( *m_board->m_CopperItemRTreeCache, ref, refShape, layer, clearance,
-                                                true, nullptr, std::string(), true );
+                            preparedCandidates( *m_board->m_CopperItemRTreeCache, ref, refShape, layer, clearance, true,
+                                                nullptr, std::string(), true );
 
                     BOOST_CHECK_EQUAL_COLLECTIONS( legacy.begin(), legacy.end(), prepared.begin(), prepared.end() );
 
@@ -256,7 +252,7 @@ BOOST_FIXTURE_TEST_CASE( DRCPreparedCopperFilterInvocationParity, PREPARED_CANDI
 {
     Load( wxT( "issue6443" ) );
 
-    const int maxClearance = m_board->m_DRCMaxClearance;
+    const int  maxClearance = m_board->m_DRCMaxClearance;
     DRC_RTREE& tree = *m_board->m_CopperItemRTreeCache;
 
     size_t plainInvocations = 0;
@@ -284,12 +280,11 @@ BOOST_FIXTURE_TEST_CASE( DRCPreparedCopperFilterInvocationParity, PREPARED_CANDI
             std::vector<std::string> plainLog;
             std::vector<std::string> creditLog;
 
-            std::vector<std::string> legacy =
-                    legacyCandidates( tree, ref, layer, maxClearance, &legacyLog, reject );
-            std::vector<std::string> plain = preparedCandidates( tree, ref, refShape, layer, maxClearance, false,
-                                                                 &plainLog, reject );
-            std::vector<std::string> credit = preparedCandidates( tree, ref, refShape, layer, maxClearance, true,
-                                                                  &creditLog, reject );
+            std::vector<std::string> legacy = legacyCandidates( tree, ref, layer, maxClearance, &legacyLog, reject );
+            std::vector<std::string> plain =
+                    preparedCandidates( tree, ref, refShape, layer, maxClearance, false, &plainLog, reject );
+            std::vector<std::string> credit =
+                    preparedCandidates( tree, ref, refShape, layer, maxClearance, true, &creditLog, reject );
 
             // Without credit the broad phase is the legacy one, so the filter has to be asked the
             // same questions in the same order
@@ -323,8 +318,8 @@ BOOST_FIXTURE_TEST_CASE( DRCPreparedCopperCreditUsesMinimumPadding, PREPARED_CAN
 {
     // The falsifying case needs two real copper items whose bounding boxes are disjoint but which
     // still collide within the board's worst clearance.  Not every fixture has one, so scan.
-    const wxString candidates[] = { wxT( "issue12609" ), wxT( "issue6443" ), wxT( "issue22102" ),
-                                    wxT( "issue5978" ), wxT( "issue14008" ) };
+    const wxString candidates[] = { wxT( "issue12609" ), wxT( "issue6443" ), wxT( "issue22102" ), wxT( "issue5978" ),
+                                    wxT( "issue14008" ) };
 
     const PCB_LAYER_ID layer = F_Cu;
 
@@ -358,8 +353,8 @@ BOOST_FIXTURE_TEST_CASE( DRCPreparedCopperCreditUsesMinimumPadding, PREPARED_CAN
                 if( ref->GetBoundingBox().Intersects( candidate->GetBoundingBox() ) )
                     continue;
 
-                if( std::find( reachable.begin(), reachable.end(),
-                               candidate->m_Uuid.AsString().ToStdString() ) == reachable.end() )
+                if( std::find( reachable.begin(), reachable.end(), candidate->m_Uuid.AsString().ToStdString() )
+                    == reachable.end() )
                 {
                     continue;
                 }
@@ -373,8 +368,8 @@ BOOST_FIXTURE_TEST_CASE( DRCPreparedCopperCreditUsesMinimumPadding, PREPARED_CAN
                 break;
         }
 
-        BOOST_TEST_MESSAGE( wxString::Format( "MINPAD %s maxClearance=%d qualifyingPair=%s", boardName,
-                                              maxClearance, reference ? "yes" : "no" ) );
+        BOOST_TEST_MESSAGE( wxString::Format( "MINPAD %s maxClearance=%d qualifyingPair=%s", boardName, maxClearance,
+                                              reference ? "yes" : "no" ) );
 
         if( reference )
             break;
@@ -388,10 +383,9 @@ BOOST_FIXTURE_TEST_CASE( DRCPreparedCopperCreditUsesMinimumPadding, PREPARED_CAN
     DRC_RTREE mixed;
     insertCopperItems( mixed, m_board.get(), layer, maxClearance, farCandidate, 0 );
 
-    std::shared_ptr<SHAPE> refShape = reference->GetEffectiveShape( layer );
+    std::shared_ptr<SHAPE>   refShape = reference->GetEffectiveShape( layer );
     std::vector<std::string> expected = legacyCandidates( mixed, reference, layer, maxClearance );
-    std::vector<std::string> credit =
-            preparedCandidates( mixed, reference, refShape, layer, maxClearance, true );
+    std::vector<std::string> credit = preparedCandidates( mixed, reference, refShape, layer, maxClearance, true );
 
     BOOST_CHECK_EQUAL_COLLECTIONS( expected.begin(), expected.end(), credit.begin(), credit.end() );
     BOOST_CHECK( std::find( credit.begin(), credit.end(), farCandidate->m_Uuid.AsString().ToStdString() )
@@ -409,10 +403,9 @@ BOOST_FIXTURE_TEST_CASE( DRCPreparedCopperCreditUsesMinimumPadding, PREPARED_CAN
         if( !ref->IsOnLayer( B_Cu ) )
             continue;
 
-        std::shared_ptr<SHAPE> backShape = ref->GetEffectiveShape( B_Cu );
+        std::shared_ptr<SHAPE>   backShape = ref->GetEffectiveShape( B_Cu );
         std::vector<std::string> legacy = legacyCandidates( mixed, ref, B_Cu, maxClearance );
-        std::vector<std::string> rebuilt =
-                preparedCandidates( mixed, ref, backShape, B_Cu, maxClearance, true );
+        std::vector<std::string> rebuilt = preparedCandidates( mixed, ref, backShape, B_Cu, maxClearance, true );
 
         BOOST_CHECK_EQUAL_COLLECTIONS( legacy.begin(), legacy.end(), rebuilt.begin(), rebuilt.end() );
     }
@@ -426,8 +419,8 @@ BOOST_FIXTURE_TEST_CASE( DRCCreditCallSitesSatisfyContainment, PREPARED_CANDIDAT
     // Nothing in the type system enforces that, so assert it directly: PAD::GetBoundingBox()
     // contains the hole only because BuildEffectiveShapes() merges it in, and a refactor to a
     // copper-only box would break DRC with no other test noticing.
-    const wxString boards[] = { wxT( "issue12609" ), wxT( "issue6443" ), wxT( "issue22102" ),
-                                wxT( "issue14008" ), wxT( "reverse_via" ) };
+    const wxString boards[] = { wxT( "issue12609" ), wxT( "issue6443" ), wxT( "issue22102" ), wxT( "issue14008" ),
+                                wxT( "reverse_via" ) };
 
     size_t examined = 0;
 
@@ -437,22 +430,21 @@ BOOST_FIXTURE_TEST_CASE( DRCCreditCallSitesSatisfyContainment, PREPARED_CANDIDAT
 
         LSET copper = LSET::AllCuMask( m_board->GetCopperLayerCount() );
 
-        auto check =
-                [&]( BOARD_ITEM* aItem )
-                {
-                    for( PCB_LAYER_ID layer : LSET( aItem->GetLayerSet() & copper ) )
-                    {
-                        std::shared_ptr<SHAPE> shape = aItem->GetEffectiveShape( layer );
+        auto check = [&]( BOARD_ITEM* aItem )
+        {
+            for( PCB_LAYER_ID layer : LSET( aItem->GetLayerSet() & copper ) )
+            {
+                std::shared_ptr<SHAPE> shape = aItem->GetEffectiveShape( layer );
 
-                        if( !shape )
-                            continue;
+                if( !shape )
+                    continue;
 
-                        ++examined;
-                        BOOST_CHECK_MESSAGE( aItem->GetBoundingBox().Contains( shape->BBox() ),
-                                             boardName + wxT( " " ) + aItem->m_Uuid.AsString()
-                                                     + wxT( " does not contain its own shape" ) );
-                    }
-                };
+                ++examined;
+                BOOST_CHECK_MESSAGE( aItem->GetBoundingBox().Contains( shape->BBox() ),
+                                     boardName + wxT( " " ) + aItem->m_Uuid.AsString()
+                                             + wxT( " does not contain its own shape" ) );
+            }
+        };
 
         for( PCB_TRACK* track : m_board->Tracks() )
             check( track );
@@ -593,14 +585,13 @@ BOOST_FIXTURE_TEST_CASE( DRCZonePairEnumerationMatchesNestedLoop, PREPARED_CANDI
 
         for( const auto& [layer, indices] : zoneIdxByLayer )
         {
-            auto fillBox =
-                    [&]( size_t aIndex ) -> std::optional<BOX2I>
-                    {
-                        if( SHAPE_POLY_SET* poly = m_board->m_DRCCopperZones[aIndex]->GetFill( layer ) )
-                            return poly->BBoxFromCaches();
+            auto fillBox = [&]( size_t aIndex ) -> std::optional<BOX2I>
+            {
+                if( SHAPE_POLY_SET* poly = m_board->m_DRCCopperZones[aIndex]->GetFill( layer ) )
+                    return poly->BBoxFromCaches();
 
-                        return std::nullopt;
-                    };
+                return std::nullopt;
+            };
 
             std::vector<std::string> expected;
 
@@ -677,4 +668,3 @@ BOOST_FIXTURE_TEST_CASE( DRCZonePairEnumerationMatchesNestedLoop, PREPARED_CANDI
                                           "defaultBoxes=%zu noFillEntries=%zu",
                                           defaultBoxes, noFillEntries ) );
 }
-

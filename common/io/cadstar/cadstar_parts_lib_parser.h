@@ -29,8 +29,8 @@
 class CADSTAR_PARTS_LIB_PARSER
 {
 public:
-    CADSTAR_PARTS_LIB_PARSER(){};
-    ~CADSTAR_PARTS_LIB_PARSER(){};
+    CADSTAR_PARTS_LIB_PARSER() {};
+    ~CADSTAR_PARTS_LIB_PARSER() {};
 
     bool CheckContentHeader( const std::string& aSource ) const;
 
@@ -53,4 +53,3 @@ public:
 };
 
 #endif //CADSTAR_PARTS_LIB_PARSER_H
-

@@ -105,18 +105,18 @@
 #include <i18n_utility.h>
 
 BEGIN_EVENT_TABLE( FOOTPRINT_EDIT_FRAME, PCB_BASE_FRAME )
-    EVT_MENU( wxID_CLOSE, FOOTPRINT_EDIT_FRAME::CloseFootprintEditor )
-    EVT_MENU( wxID_EXIT, FOOTPRINT_EDIT_FRAME::OnExitKiCad )
+EVT_MENU( wxID_CLOSE, FOOTPRINT_EDIT_FRAME::CloseFootprintEditor )
+EVT_MENU( wxID_EXIT, FOOTPRINT_EDIT_FRAME::OnExitKiCad )
 
-    EVT_SIZE( FOOTPRINT_EDIT_FRAME::OnSize )
+EVT_SIZE( FOOTPRINT_EDIT_FRAME::OnSize )
 
-    EVT_CHOICE( ID_ON_ZOOM_SELECT, FOOTPRINT_EDIT_FRAME::OnSelectZoom )
-    EVT_CHOICE( ID_ON_GRID_SELECT, FOOTPRINT_EDIT_FRAME::OnSelectGrid )
+EVT_CHOICE( ID_ON_ZOOM_SELECT, FOOTPRINT_EDIT_FRAME::OnSelectZoom )
+EVT_CHOICE( ID_ON_GRID_SELECT, FOOTPRINT_EDIT_FRAME::OnSelectGrid )
 
-    EVT_TOOL( ID_FPEDIT_SAVE_PNG, FOOTPRINT_EDIT_FRAME::OnSaveFootprintAsPng )
+EVT_TOOL( ID_FPEDIT_SAVE_PNG, FOOTPRINT_EDIT_FRAME::OnSaveFootprintAsPng )
 
-    // Drop files event
-    EVT_DROP_FILES( FOOTPRINT_EDIT_FRAME::OnDropFiles )
+// Drop files event
+EVT_DROP_FILES( FOOTPRINT_EDIT_FRAME::OnDropFiles )
 
 END_EVENT_TABLE()
 
@@ -132,12 +132,12 @@ FOOTPRINT_EDIT_FRAME::FOOTPRINT_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
         m_protectedBorrowedBoard( nullptr ),
         m_silentFootprintTabClose( false )
 {
-    m_showBorderAndTitleBlock = false;   // true to show the frame references
+    m_showBorderAndTitleBlock = false; // true to show the frame references
     m_aboutTitle = _HKI( "{product} Footprint Editor" );
     m_editorSettings = nullptr;
 
     // Give an icon
-    wxIcon icon;
+    wxIcon       icon;
     wxIconBundle icon_bundle;
 
     icon.CopyFromBitmap( KiBitmap( BITMAPS::icon_modedit, 48 ) );
@@ -156,8 +156,8 @@ FOOTPRINT_EDIT_FRAME::FOOTPRINT_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
     // Create GAL canvas
     m_canvasType = loadCanvasTypeSetting();
 
-    PCB_DRAW_PANEL_GAL* drawPanel = new PCB_DRAW_PANEL_GAL( this, -1, wxPoint( 0, 0 ), m_frameSize,
-                                                            GetGalDisplayOptions(), m_canvasType );
+    PCB_DRAW_PANEL_GAL* drawPanel =
+            new PCB_DRAW_PANEL_GAL( this, -1, wxPoint( 0, 0 ), m_frameSize, GetGalDisplayOptions(), m_canvasType );
     SetCanvas( drawPanel );
 
     SetBoard( new BOARD() );
@@ -199,8 +199,7 @@ FOOTPRINT_EDIT_FRAME::FOOTPRINT_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
 
     ReCreateMenuBar();
 
-    wxTheApp->Bind( EDA_EVT_PLUGIN_AVAILABILITY_CHANGED,
-                    &FOOTPRINT_EDIT_FRAME::onPluginAvailabilityChanged, this );
+    wxTheApp->Bind( EDA_EVT_PLUGIN_AVAILABILITY_CHANGED, &FOOTPRINT_EDIT_FRAME::onPluginAvailabilityChanged, this );
 
     m_selectionFilterPanel = new PANEL_SELECTION_FILTER( this );
     m_appearancePanel = new APPEARANCE_CONTROLS( this, GetCanvas(), true );
@@ -250,19 +249,21 @@ FOOTPRINT_EDIT_FRAME::FOOTPRINT_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
     m_auimgr.SetFlags( auiFlags );
 
     // Rows; layers 4 - 6
-    m_auimgr.AddPane( m_tbTopMain, EDA_PANE().HToolbar().Name( "TopMainToolbar" )
-                      .Top().Layer( 6 ) );
+    m_auimgr.AddPane( m_tbTopMain, EDA_PANE().HToolbar().Name( "TopMainToolbar" ).Top().Layer( 6 ) );
 
-    m_auimgr.AddPane( m_messagePanel, EDA_PANE().Messages().Name( "MsgPanel" )
-                      .Bottom().Layer( 6 ) );
+    m_auimgr.AddPane( m_messagePanel, EDA_PANE().Messages().Name( "MsgPanel" ).Bottom().Layer( 6 ) );
 
     // Columns; layers 1 - 3
-    m_auimgr.AddPane( m_treePane, EDA_PANE().Palette().Name( "Footprints" )
-                      .Left().Layer( 4 )
-                      .Caption( _( "Libraries" ) )
-                      // Don't use -1 for don't-change-height on a growable panel; it has side-effects.
-                      .MinSize( FromDIP( 250 ), FromDIP( 80 ) )
-                      .BestSize( FromDIP( 250 ), -1 ) );
+    m_auimgr.AddPane( m_treePane,
+                      EDA_PANE()
+                              .Palette()
+                              .Name( "Footprints" )
+                              .Left()
+                              .Layer( 4 )
+                              .Caption( _( "Libraries" ) )
+                              // Don't use -1 for don't-change-height on a growable panel; it has side-effects.
+                              .MinSize( FromDIP( 250 ), FromDIP( 80 ) )
+                              .BestSize( FromDIP( 250 ), -1 ) );
     m_pcbLibraryPanel = new PANEL_PCB_LIBRARY( this );
     m_auimgr.AddPane( m_pcbLibraryPanel, EDA_PANE()
                                                  .Palette()
@@ -285,70 +286,73 @@ FOOTPRINT_EDIT_FRAME::FOOTPRINT_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
                                                  .PaneBorder( false )
                                                  .MinSize( FromDIP( wxSize( 240, 60 ) ) )
                                                  .BestSize( FromDIP( wxSize( 300, 200 ) ) ) );
-    m_auimgr.AddPane( m_tbLeft, EDA_PANE().VToolbar().Name( "LeftToolbar" )
-                      .Left().Layer( 2 ) );
+    m_auimgr.AddPane( m_tbLeft, EDA_PANE().VToolbar().Name( "LeftToolbar" ).Left().Layer( 2 ) );
 
-    m_auimgr.AddPane( m_tbRight, EDA_PANE().VToolbar().Name( "RightToolbar" )
-                      .Right().Layer(2) );
-    m_auimgr.AddPane( m_appearancePanel, EDA_PANE().Name( "LayersManager" )
-                      .Right().Layer( 3 )
-                      .Caption( _( "Appearance" ) ).PaneBorder( false )
-                      // Don't use -1 for don't-change-height on a growable panel; it has side-effects.
-                      .MinSize( FromDIP( 180 ), FromDIP( 80 ) )
-                      .BestSize( FromDIP( 180 ), -1 ) );
-    m_auimgr.AddPane( m_selectionFilterPanel, EDA_PANE().Palette().Name( "SelectionFilter" )
-                      .Right().Layer( 3 ).Position( 2 )
-                      .Caption( _( "Selection Filter" ) ).PaneBorder( false )
-                      // Fixed-size pane; -1 for MinSize height is required
-                      .MinSize( FromDIP( 180 ), -1 )
-                      .BestSize( FromDIP( 180 ), -1 ) );
+    m_auimgr.AddPane( m_tbRight, EDA_PANE().VToolbar().Name( "RightToolbar" ).Right().Layer( 2 ) );
+    m_auimgr.AddPane( m_appearancePanel,
+                      EDA_PANE()
+                              .Name( "LayersManager" )
+                              .Right()
+                              .Layer( 3 )
+                              .Caption( _( "Appearance" ) )
+                              .PaneBorder( false )
+                              // Don't use -1 for don't-change-height on a growable panel; it has side-effects.
+                              .MinSize( FromDIP( 180 ), FromDIP( 80 ) )
+                              .BestSize( FromDIP( 180 ), -1 ) );
+    m_auimgr.AddPane( m_selectionFilterPanel, EDA_PANE()
+                                                      .Palette()
+                                                      .Name( "SelectionFilter" )
+                                                      .Right()
+                                                      .Layer( 3 )
+                                                      .Position( 2 )
+                                                      .Caption( _( "Selection Filter" ) )
+                                                      .PaneBorder( false )
+                                                      // Fixed-size pane; -1 for MinSize height is required
+                                                      .MinSize( FromDIP( 180 ), -1 )
+                                                      .BestSize( FromDIP( 180 ), -1 ) );
 
     // Center: the tabbed-document strip owns the tab bar above a single, never-reparented canvas.
     // The panel borrows the canvas; the frame keeps ownership through GetCanvas().
     m_tabsPanel = new EDITOR_TABS_PANEL( this, GetCanvas() );
 
-    m_tabsPanel->onActivateTab =
-            [this]( int aIdx )
-            {
-                // Ignore activation during a full clear, when each tab close re-selects a fallback
-                // that would re-borrow a tab-owned board into m_pcb just before it is freed.
-                if( m_suppressTabActivation )
-                    return;
+    m_tabsPanel->onActivateTab = [this]( int aIdx )
+    {
+        // Ignore activation during a full clear, when each tab close re-selects a fallback
+        // that would re-borrow a tab-owned board into m_pcb just before it is freed.
+        if( m_suppressTabActivation )
+            return;
 
-                if( aIdx >= 0 && aIdx < static_cast<int>( m_tabContexts.size() ) )
-                    activateFootprintTab( m_tabContexts[aIdx].get() );
-            };
+        if( aIdx >= 0 && aIdx < static_cast<int>( m_tabContexts.size() ) )
+            activateFootprintTab( m_tabContexts[aIdx].get() );
+    };
 
-    m_tabsPanel->onCloseTabRequested =
-            [this]( int aIdx ) -> bool
-            {
-                return promptAndCloseFootprintTab( aIdx );
-            };
+    m_tabsPanel->onCloseTabRequested = [this]( int aIdx ) -> bool
+    {
+        return promptAndCloseFootprintTab( aIdx );
+    };
 
     // onCloseTabRequested installs the successor board atomically, so the panel must not re-activate
     // the fallback after a close and re-borrow a just-installed or just-freed index.
     m_tabsPanel->SetSuppressActivateOnClose( true );
 
-    m_tabsPanel->onQueryVisualState =
-            [this]( int aIdx ) -> TAB_VISUAL_STATE
-            {
-                // The panel model owns preview, but the live dirty flag lives on the shared frame
-                // screen folded into the context, so read modified from the context.
-                const std::vector<EDITOR_TABS_MODEL::ENTRY>& entries = m_tabsPanel->Model().Entries();
+    m_tabsPanel->onQueryVisualState = [this]( int aIdx ) -> TAB_VISUAL_STATE
+    {
+        // The panel model owns preview, but the live dirty flag lives on the shared frame
+        // screen folded into the context, so read modified from the context.
+        const std::vector<EDITOR_TABS_MODEL::ENTRY>& entries = m_tabsPanel->Model().Entries();
 
-                if( aIdx < 0 || aIdx >= static_cast<int>( entries.size() ) )
-                    return TAB_VISUAL_STATE{};
+        if( aIdx < 0 || aIdx >= static_cast<int>( entries.size() ) )
+            return TAB_VISUAL_STATE{};
 
-                bool modified = entries[aIdx].modified;
+        bool modified = entries[aIdx].modified;
 
-                if( aIdx < (int) m_tabContexts.size() && m_tabContexts[aIdx].get() )
-                    modified = m_tabContexts[aIdx]->IsModified();
+        if( aIdx < (int) m_tabContexts.size() && m_tabContexts[aIdx].get() )
+            modified = m_tabContexts[aIdx]->IsModified();
 
-                return ResolveTabVisualState( entries[aIdx].preview, modified );
-            };
+        return ResolveTabVisualState( entries[aIdx].preview, modified );
+    };
 
-    m_auimgr.AddPane( m_tabsPanel, EDA_PANE().Canvas().Name( "DrawFrame" )
-                      .Center() );
+    m_auimgr.AddPane( m_tabsPanel, EDA_PANE().Canvas().Name( "DrawFrame" ).Center() );
 
     CreateLayerTabBar( 1 );
 
@@ -408,8 +412,7 @@ FOOTPRINT_EDIT_FRAME::FOOTPRINT_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
     {
         m_apiHandlerCommon = std::make_unique<API_HANDLER_COMMON>();
         Pgm().GetApiServer().RegisterHandler( m_apiHandlerCommon.get() );
-        m_apiHandlerFpLibs = std::make_unique<API_HANDLER_LIBRARIES>(
-                LIBRARY_TABLE_TYPE::DESIGN_BLOCK );
+        m_apiHandlerFpLibs = std::make_unique<API_HANDLER_LIBRARIES>( LIBRARY_TABLE_TYPE::DESIGN_BLOCK );
         Pgm().GetApiServer().RegisterHandler( m_apiHandlerFpLibs.get() );
     }
 
@@ -508,9 +511,7 @@ void FOOTPRINT_EDIT_FRAME::UpdateMsgPanel()
 
 bool FOOTPRINT_EDIT_FRAME::IsContentModified() const
 {
-    return GetScreen()
-                && GetScreen()->IsContentModified()
-                && GetBoard() && GetBoard()->GetFirstFootprint();
+    return GetScreen() && GetScreen()->IsContentModified() && GetBoard() && GetBoard()->GetFirstFootprint();
 }
 
 
@@ -651,8 +652,7 @@ void FOOTPRINT_EDIT_FRAME::ClearModify()
 {
     if( GetBoard() && GetBoard()->GetFirstFootprint() )
     {
-        m_footprintNameWhenLoaded =
-                GetBoard()->GetFirstFootprint()->GetFPID().GetUniStringLibItemName();
+        m_footprintNameWhenLoaded = GetBoard()->GetFirstFootprint()->GetFPID().GetUniStringLibItemName();
     }
 
     GetScreen()->SetContentModified( false );
@@ -702,29 +702,27 @@ void FOOTPRINT_EDIT_FRAME::restoreLastFootprint()
     {
         const wxString activeKey = cfg->m_ActiveTab;
 
-        const auto loadTab =
-                [this]( const FOOTPRINT_EDITOR_SETTINGS::OPEN_TAB& aTab ) -> bool
-                {
-                    LIB_ID id;
-                    id.SetLibNickname( aTab.m_lib );
-                    id.SetLibItemName( aTab.m_fpName );
+        const auto loadTab = [this]( const FOOTPRINT_EDITOR_SETTINGS::OPEN_TAB& aTab ) -> bool
+        {
+            LIB_ID id;
+            id.SetLibNickname( aTab.m_lib );
+            id.SetLibItemName( aTab.m_fpName );
 
-                    if( FOOTPRINT* footprint = LoadFootprint( id ) )
-                    {
-                        AddFootprintToBoard( footprint );
-                        findOrCreateFootprintTab( id, aTab.m_preview );
+            if( FOOTPRINT* footprint = LoadFootprint( id ) )
+            {
+                AddFootprintToBoard( footprint );
+                findOrCreateFootprintTab( id, aTab.m_preview );
 
-                        return true;
-                    }
+                return true;
+            }
 
-                    // LoadFootprint swallows the IO_ERROR when the library no longer resolves, so
-                    // log the dropped tab to keep a failed restore diagnosable.
-                    wxLogTrace( wxT( "KICAD_FP_TABS" ),
-                                wxT( "Dropping persisted footprint tab '%s:%s' (failed to load)" ),
-                                aTab.m_lib, aTab.m_fpName );
+            // LoadFootprint swallows the IO_ERROR when the library no longer resolves, so
+            // log the dropped tab to keep a failed restore diagnosable.
+            wxLogTrace( wxT( "KICAD_FP_TABS" ), wxT( "Dropping persisted footprint tab '%s:%s' (failed to load)" ),
+                        aTab.m_lib, aTab.m_fpName );
 
-                    return false;
-                };
+            return false;
+        };
 
         const FOOTPRINT_EDITOR_SETTINGS::OPEN_TAB* activeTab = nullptr;
 
@@ -746,7 +744,7 @@ void FOOTPRINT_EDIT_FRAME::restoreLastFootprint()
     }
 
     const wxString& footprintName = Prj().GetRString( PROJECT::PCB_FOOTPRINT_EDITOR_FP_NAME );
-    const wxString& libNickname =  Prj().GetRString( PROJECT::PCB_FOOTPRINT_EDITOR_LIB_NICKNAME );
+    const wxString& libNickname = Prj().GetRString( PROJECT::PCB_FOOTPRINT_EDITOR_LIB_NICKNAME );
 
     if( libNickname.Length() && footprintName.Length() )
     {
@@ -770,34 +768,33 @@ void FOOTPRINT_EDIT_FRAME::restoreLastFootprint()
 void FOOTPRINT_EDIT_FRAME::updateEnabledLayers()
 {
     FOOTPRINT* footprint = static_cast<FOOTPRINT*>( GetModel() );
-    BOARD& board = *GetBoard();
+    BOARD&     board = *GetBoard();
 
     // All FPs have these layers enabled
     LSET enabledLayers = LSET::AllTechMask() | LSET::UserMask();
 
-    const auto configureStackup =
-            [&]( FOOTPRINT_STACKUP aMode, const LSET& aLayerSet )
-            {
-                const LSET cuLayers = aLayerSet & LSET::AllCuMask();
-                board.SetCopperLayerCount( cuLayers.count() );
+    const auto configureStackup = [&]( FOOTPRINT_STACKUP aMode, const LSET& aLayerSet )
+    {
+        const LSET cuLayers = aLayerSet & LSET::AllCuMask();
+        board.SetCopperLayerCount( cuLayers.count() );
 
-                switch( aMode )
-                {
-                case FOOTPRINT_STACKUP::EXPAND_INNER_LAYERS:
-                    enabledLayers |= LSET{ F_Cu, In1_Cu, B_Cu };
-                    board.SetLayerName( In1_Cu, _( "Inner layers" ) );
-                    break;
+        switch( aMode )
+        {
+        case FOOTPRINT_STACKUP::EXPAND_INNER_LAYERS:
+            enabledLayers |= LSET{ F_Cu, In1_Cu, B_Cu };
+            board.SetLayerName( In1_Cu, _( "Inner layers" ) );
+            break;
 
-                case FOOTPRINT_STACKUP::CUSTOM_LAYERS:
-                    // Nothing extra to add
+        case FOOTPRINT_STACKUP::CUSTOM_LAYERS:
+            // Nothing extra to add
 
-                    // Clear layer name defaults
-                    board.SetLayerName( In1_Cu, wxEmptyString );
-                    break;
-                }
+            // Clear layer name defaults
+            board.SetLayerName( In1_Cu, wxEmptyString );
+            break;
+        }
 
-                enabledLayers |= aLayerSet;
-            };
+        enabledLayers |= aLayerSet;
+    };
 
     if( footprint )
     {
@@ -864,34 +861,33 @@ void FOOTPRINT_EDIT_FRAME::updateInfoBar()
                                                       footprint->GetReference() ) );
 
                     infobar.AddLink( wxString::Format( _( "Open footprint from library %s" ), UnescapeString( lib ) ),
-                            [this]( wxHyperlinkEvent& aEvent [[maybe_unused]] )
-                            {
-                                GetToolManager()->RunAction( PCB_ACTIONS::editLibFpInFpEditor );
-                            } );
+                                     [this]( wxHyperlinkEvent& aEvent [[maybe_unused]] )
+                                     {
+                                         GetToolManager()->RunAction( PCB_ACTIONS::editLibFpInFpEditor );
+                                     } );
                 }
 
-                if( footprint
-                        && !IsCurrentFPFromBoard()
-                        && !PROJECT_PCB::FootprintLibAdapter( &Prj() )->IsFootprintLibWritable( lib ) )
+                if( footprint && !IsCurrentFPFromBoard()
+                    && !PROJECT_PCB::FootprintLibAdapter( &Prj() )->IsFootprintLibWritable( lib ) )
                 {
                     msgs.push_back( _( "Library is read-only.  Changes cannot be saved to this library." ) );
 
                     infobar.AddLink( _( "Save as editable copy" ),
-                            [this]( wxHyperlinkEvent& aEvent [[maybe_unused]] )
-                            {
-                                SaveFootprintAs( GetBoard()->GetFirstFootprint() );
-                                GetCanvas()->GetView()->Update( GetBoard()->GetFirstFootprint() );
-                                ClearModify();
+                                     [this]( wxHyperlinkEvent& aEvent [[maybe_unused]] )
+                                     {
+                                         SaveFootprintAs( GetBoard()->GetFirstFootprint() );
+                                         GetCanvas()->GetView()->Update( GetBoard()->GetFirstFootprint() );
+                                         ClearModify();
 
-                                // Get rid of the save-will-update-board-only (or any other dismissable warning)
-                                WX_INFOBAR* local_infobar = GetInfoBar();
+                                         // Get rid of the save-will-update-board-only (or any other dismissable warning)
+                                         WX_INFOBAR* local_infobar = GetInfoBar();
 
-                                if( local_infobar->IsShownOnScreen() && local_infobar->HasCloseButton() )
-                                    local_infobar->Dismiss();
+                                         if( local_infobar->IsShownOnScreen() && local_infobar->HasCloseButton() )
+                                             local_infobar->Dismiss();
 
-                                GetCanvas()->ForceRefresh();
-                                SyncLibraryTree( true );
-                            } );
+                                         GetCanvas()->ForceRefresh();
+                                         SyncLibraryTree( true );
+                                     } );
                 }
 
                 if( msgs.empty() )
@@ -1118,8 +1114,8 @@ void FOOTPRINT_EDIT_FRAME::installFootprintTabBoard( FOOTPRINT_EDITOR_TAB_CONTEX
     }
 
     m_originalFootprintCopy.reset( aCtx && aCtx->GetOriginalFootprintCopy()
-                                               ? static_cast<FOOTPRINT*>( aCtx->GetOriginalFootprintCopy()->Clone() )
-                                               : nullptr );
+                                           ? static_cast<FOOTPRINT*>( aCtx->GetOriginalFootprintCopy()->Clone() )
+                                           : nullptr );
     m_footprintNameWhenLoaded = aCtx ? aCtx->GetFootprintNameWhenLoaded() : wxString();
 
     // Mirror the incoming tab's board-uuid remap onto the frame so SaveFootprintToBoard saves an
@@ -1134,8 +1130,7 @@ void FOOTPRINT_EDIT_FRAME::installFootprintTabBoard( FOOTPRINT_EDITOR_TAB_CONTEX
 
     // Point the tool environment at the incoming board before ResetTools so tools never dereference
     // a freed model.
-    m_toolManager->SetEnvironment( GetBoard(), GetCanvas()->GetView(), GetCanvas()->GetViewControls(), config(),
-                                   this );
+    m_toolManager->SetEnvironment( GetBoard(), GetCanvas()->GetView(), GetCanvas()->GetViewControls(), config(), this );
 
     GetCanvas()->DisplayBoard( GetBoard() );
     GetCanvas()->UpdateColors();
@@ -1216,7 +1211,7 @@ static std::unique_ptr<BOARD> makeFpHolderBoard( FOOTPRINT_EDITOR_SETTINGS* aCfg
 
         for( auto& [source_name, dest_name] : aCfg->m_DesignSettings.m_UserLayerNames )
         {
-            wxString wx_source_name = source_name;
+            wxString     wx_source_name = source_name;
             PCB_LAYER_ID layer = static_cast<PCB_LAYER_ID>( LSET::NameToLayer( wx_source_name ) );
 
             if( IsUserLayer( layer ) )
@@ -1264,11 +1259,12 @@ FOOTPRINT_EDITOR_TAB_CONTEXT* FOOTPRINT_EDIT_FRAME::findOrCreateFootprintTab( co
         }
 
         return placeReusedTabContext( m_tabContexts, reuseSlot, std::move( ctx ),
-                [&]( const FOOTPRINT_EDITOR_TAB_CONTEXT& aDisplaced )
-                {
-                    SCOPED_SET_RESET<BOARD*> protectedBoard( m_protectedBorrowedBoard, aDisplaced.GetBoard() );
-                    m_tabsPanel->ActivateOrCreateTab( key, name, aAsPreview );
-                } );
+                                      [&]( const FOOTPRINT_EDITOR_TAB_CONTEXT& aDisplaced )
+                                      {
+                                          SCOPED_SET_RESET<BOARD*> protectedBoard( m_protectedBorrowedBoard,
+                                                                                   aDisplaced.GetBoard() );
+                                          m_tabsPanel->ActivateOrCreateTab( key, name, aAsPreview );
+                                      } );
     }
 
     m_tabContexts.push_back( std::move( ctx ) );
@@ -1281,7 +1277,7 @@ FOOTPRINT_EDITOR_TAB_CONTEXT* FOOTPRINT_EDIT_FRAME::findOrCreateFootprintTab( co
 
 FOOTPRINT_EDITOR_TAB_CONTEXT* FOOTPRINT_EDIT_FRAME::placeReusedTabContext(
         std::vector<std::unique_ptr<FOOTPRINT_EDITOR_TAB_CONTEXT>>& aContexts, int aSlot,
-        std::unique_ptr<FOOTPRINT_EDITOR_TAB_CONTEXT> aNew,
+        std::unique_ptr<FOOTPRINT_EDITOR_TAB_CONTEXT>                     aNew,
         const std::function<void( const FOOTPRINT_EDITOR_TAB_CONTEXT& )>& aInstallSuccessor )
 {
     // Hold the displaced context, and its still-displayed board, alive across aInstallSuccessor, which
@@ -1317,18 +1313,17 @@ FOOTPRINT_EDITOR_TAB_CONTEXT* FOOTPRINT_EDIT_FRAME::findOrCreateFootprintInstanc
     std::unique_ptr<BOARD> board = makeFpHolderBoard( GetSettings() );
     board->GetDesignSettings().m_DRCSeverities[DRCE_MISSING_COURTYARD] = RPT_SEVERITY_WARNING;
 
-    auto ctx = std::make_unique<FOOTPRINT_EDITOR_TAB_CONTEXT>( sourceUuid, reference, std::move( board ) );
-    BOARD*                        ctxBoard = ctx->GetBoard();
+    auto   ctx = std::make_unique<FOOTPRINT_EDITOR_TAB_CONTEXT>( sourceUuid, reference, std::move( board ) );
+    BOARD* ctxBoard = ctx->GetBoard();
     std::map<KIID, KIID>&         uuidMap = ctx->BoardFootprintUuids();
     FOOTPRINT_EDITOR_TAB_CONTEXT* raw = ctx.get();
 
-    const auto recordAndUpdateUuid =
-            [&]( BOARD_ITEM* aItem )
-            {
-                KIID newId;
-                uuidMap[newId] = aItem->m_Uuid;
-                aItem->SetUuid( newId );
-            };
+    const auto recordAndUpdateUuid = [&]( BOARD_ITEM* aItem )
+    {
+        KIID newId;
+        uuidMap[newId] = aItem->m_Uuid;
+        aItem->SetUuid( newId );
+    };
 
     // Clone keeps the existing uuids, which the remap then swaps for fresh editor-local ones so
     // SaveFootprintToBoard can map them back to the original board items.
@@ -1470,12 +1465,10 @@ bool FOOTPRINT_EDIT_FRAME::promptAndCloseFootprintTab( int aIdx )
             break;
         }
 
-        case wxID_NO:
-            break;
+        case wxID_NO: break;
 
         default:
-        case wxID_CANCEL:
-            return false;
+        case wxID_CANCEL: return false;
         }
     }
 
@@ -1696,7 +1689,7 @@ bool FOOTPRINT_EDIT_FRAME::HandleUnsavedChanges( bool aFromBoardOnly )
 
         if( m_tabContexts[ii].get() == m_activeTab )
         {
-            wxSafeYield( this, true );      // Allow frame to come to front before showing "Save Changes?"
+            wxSafeYield( this, true ); // Allow frame to come to front before showing "Save Changes?"
 
             if( !m_tabsPanel->CloseTab( ii ) )
                 return false;
@@ -1710,7 +1703,7 @@ bool FOOTPRINT_EDIT_FRAME::HandleUnsavedChanges( bool aFromBoardOnly )
             continue;
 
         activateFootprintTab( m_tabContexts[ii].get() );
-        wxSafeYield( this, true );      // Allow tab to come to front before showing "Save Changes?"
+        wxSafeYield( this, true ); // Allow tab to come to front before showing "Save Changes?"
 
         if( !m_tabsPanel->CloseTab( ii ) )
             return false;
@@ -1737,11 +1730,10 @@ void FOOTPRINT_EDIT_FRAME::detachTabsForFullClear( BOARD* aReplacement )
     // Tear the strip down without re-prompting to save, since unsaved changes were already handled.
     // Suppress the host close callback and tab activation so CloseAll only does panel bookkeeping.
     std::function<bool( int )> savedCb = std::move( m_tabsPanel->onCloseTabRequested );
-    m_tabsPanel->onCloseTabRequested =
-            []( int )
-            {
-                return true;
-            };
+    m_tabsPanel->onCloseTabRequested = []( int )
+    {
+        return true;
+    };
 
     m_suppressTabActivation = true;
     m_tabsPanel->CloseAll();
@@ -1837,13 +1829,12 @@ void FOOTPRINT_EDIT_FRAME::LoadSettings( APP_SETTINGS_BASE* aCfg [[maybe_unused]
 
         for( auto& [source_name, dest_name] : cfg->m_DesignSettings.m_UserLayerNames )
         {
-            wxString wx_source_name = source_name;
+            wxString     wx_source_name = source_name;
             PCB_LAYER_ID layer = static_cast<PCB_LAYER_ID>( LSET::NameToLayer( wx_source_name ) );
 
             if( IsUserLayer( layer ) )
                 GetBoard()->SetLayerName( layer, dest_name );
         }
-
     }
 }
 
@@ -1860,9 +1851,9 @@ void FOOTPRINT_EDIT_FRAME::SaveSettings( APP_SETTINGS_BASE* aCfg [[maybe_unused]
     {
         PCB_BASE_FRAME::SaveSettings( cfg );
 
-        cfg->m_DesignSettings  = GetDesignSettings();
-        cfg->m_Display         = m_displayOptions;
-        cfg->m_LibWidth        = m_treePane->GetSize().x;
+        cfg->m_DesignSettings = GetDesignSettings();
+        cfg->m_Display = m_displayOptions;
+        cfg->m_LibWidth = m_treePane->GetSize().x;
 
         if( TOOL_MANAGER* toolMgr = GetToolManager() )
         {
@@ -1874,19 +1865,19 @@ void FOOTPRINT_EDIT_FRAME::SaveSettings( APP_SETTINGS_BASE* aCfg [[maybe_unused]
 
         if( m_propertiesPanel )
         {
-            cfg->m_AuiPanels.show_properties        = m_propertiesPanel->IsShownOnScreen();
+            cfg->m_AuiPanels.show_properties = m_propertiesPanel->IsShownOnScreen();
             cfg->m_AuiPanels.properties_panel_width = m_propertiesPanel->GetSize().x;
-            cfg->m_AuiPanels.properties_splitter    = m_propertiesPanel->SplitterProportion();
+            cfg->m_AuiPanels.properties_splitter = m_propertiesPanel->SplitterProportion();
         }
 
         cfg->m_LibrarySortMode = GetLibTree()->GetSortMode();
 
         if( m_appearancePanel )
         {
-            cfg->m_AuiPanels.right_panel_width    = m_appearancePanel->GetSize().x;
+            cfg->m_AuiPanels.right_panel_width = m_appearancePanel->GetSize().x;
             cfg->m_AuiPanels.appearance_panel_tab = m_appearancePanel->GetTabIndex();
-            cfg->m_LayerPresets                   = m_appearancePanel->GetUserLayerPresets();
-            cfg->m_ActiveLayerPreset              = m_appearancePanel->GetActiveLayerPreset();
+            cfg->m_LayerPresets = m_appearancePanel->GetUserLayerPresets();
+            cfg->m_ActiveLayerPreset = m_appearancePanel->GetActiveLayerPreset();
         }
 
         cfg->m_OpenTabs.clear();
@@ -1913,14 +1904,12 @@ void FOOTPRINT_EDIT_FRAME::SaveSettings( APP_SETTINGS_BASE* aCfg [[maybe_unused]
 }
 
 
-
 EDA_ANGLE FOOTPRINT_EDIT_FRAME::GetRotationAngle() const
 {
     FOOTPRINT_EDITOR_SETTINGS* cfg = const_cast<FOOTPRINT_EDIT_FRAME*>( this )->GetSettings();
 
     return cfg ? cfg->m_RotationAngle : ANGLE_90;
 }
-
 
 
 COLOR_SETTINGS* FOOTPRINT_EDIT_FRAME::GetColorSettings( bool aForceRefresh [[maybe_unused]] ) const
@@ -2012,8 +2001,7 @@ void FOOTPRINT_EDIT_FRAME::doCloseWindow()
     GetCanvas()->StopDrawing();
 
     Pgm().DeregisterApiHandler( m_apiHandler.get() );
-    wxTheApp->Unbind( EDA_EVT_PLUGIN_AVAILABILITY_CHANGED,
-                      &FOOTPRINT_EDIT_FRAME::onPluginAvailabilityChanged, this );
+    wxTheApp->Unbind( EDA_EVT_PLUGIN_AVAILABILITY_CHANGED, &FOOTPRINT_EDIT_FRAME::onPluginAvailabilityChanged, this );
 
     if( GetLibTree() )
         GetLibTree()->ShutdownPreviews();
@@ -2049,11 +2037,11 @@ void FOOTPRINT_EDIT_FRAME::ShowChangedLanguage()
     // For some obscure reason, the AUI manager hides the first modified pane.
     // So force show panes
     wxAuiPaneInfo& tree_pane_info = m_auimgr.GetPane( m_treePane );
-    bool tree_shown = tree_pane_info.IsShown();
+    bool           tree_shown = tree_pane_info.IsShown();
     tree_pane_info.Caption( _( "Libraries" ) );
 
     wxAuiPaneInfo& lm_pane_info = m_auimgr.GetPane( m_appearancePanel );
-    bool lm_shown = lm_pane_info.IsShown();
+    bool           lm_shown = lm_pane_info.IsShown();
     lm_pane_info.Caption( _( "Appearance" ) );
     wxAuiPaneInfo& sf_pane_info = m_auimgr.GetPane( m_selectionFilterPanel );
     sf_pane_info.Caption( _( "Selection Filter" ) );
@@ -2135,9 +2123,8 @@ void FOOTPRINT_EDIT_FRAME::SyncLibraryTree( [[maybe_unused]] bool aProgress )
     FOOTPRINT_LIBRARY_ADAPTER*     footprints = PROJECT_PCB::FootprintLibAdapter( &Prj() );
     FP_TREE_SYNCHRONIZING_ADAPTER* adapter = static_cast<FP_TREE_SYNCHRONIZING_ADAPTER*>( m_adapter.get() );
     LIB_ID                         target = GetTargetFPID();
-    bool                           targetSelected = !target.GetLibNickname().empty()
-                                                    && target == GetLibTree()->GetSelectedLibId();
-    std::vector<LIB_ID>            expanded = GetLibTree()->GetExpandedLibraries();
+    bool                targetSelected = !target.GetLibNickname().empty() && target == GetLibTree()->GetSelectedLibId();
+    std::vector<LIB_ID> expanded = GetLibTree()->GetExpandedLibraries();
 
     // Unselect before syncing to avoid null reference in the adapter
     // if a selected item is removed during the sync
@@ -2219,7 +2206,7 @@ void FOOTPRINT_EDIT_FRAME::setupTools()
     m_toolManager->RegisterTool( new PAD_TOOL );
     m_toolManager->RegisterTool( new DRAWING_TOOL );
     m_toolManager->RegisterTool( new PCB_POINT_EDITOR );
-    m_toolManager->RegisterTool( new PCB_CONTROL );            // copy/paste
+    m_toolManager->RegisterTool( new PCB_CONTROL ); // copy/paste
     m_toolManager->RegisterTool( new LIBRARY_EDITOR_CONTROL );
     m_toolManager->RegisterTool( new FOOTPRINT_EDITOR_CONTROL );
     m_toolManager->RegisterTool( new ALIGN_DISTRIBUTE_TOOL );
@@ -2277,68 +2264,62 @@ void FOOTPRINT_EDIT_FRAME::setupUIConditions()
     mgr->SetConditions( ACTIONS::show3DViewer, ACTION_CONDITIONS().HotkeyEnable( mayRunIdleKey ) );
 
 #define ENABLE( x ) ACTION_CONDITIONS().Enable( x )
-#define CHECK( x )  ACTION_CONDITIONS().Check( x )
+#define CHECK( x ) ACTION_CONDITIONS().Check( x )
 
-    auto haveFootprintCond =
-            [this]( const SELECTION& )
+    auto haveFootprintCond = [this]( const SELECTION& )
+    {
+        return GetBoard() && GetBoard()->GetFirstFootprint() != nullptr;
+    };
+
+    auto footprintTargettedCond = [this]( const SELECTION& )
+    {
+        return !GetTargetFPID().GetLibItemName().empty();
+    };
+
+    auto footprintSelectedInTreeCond = [this]( const SELECTION& )
+    {
+        LIB_ID sel = GetLibTree()->GetSelectedLibId();
+        return !sel.GetLibNickname().empty() && !sel.GetLibItemName().empty();
+    };
+
+    const auto footprintFromBoardCond = [this]( const SELECTION& )
+    {
+        return IsCurrentFPFromBoard();
+    };
+
+    auto pcbFrameExistsCond = [this]( const SELECTION& )
+    {
+        PCB_EDIT_FRAME* frame = dynamic_cast<PCB_EDIT_FRAME*>( Kiway().Player( FRAME_PCB_EDITOR, false ) );
+
+        return ( frame != nullptr );
+    };
+
+    auto boardFootprintExistsCond = [this]( const SELECTION& )
+    {
+        PCB_EDIT_FRAME* frame = dynamic_cast<PCB_EDIT_FRAME*>( Kiway().Player( FRAME_PCB_EDITOR, false ) );
+
+        FOOTPRINT* editorFootprint = GetBoard()->GetFirstFootprint();
+        bool       canInsert = frame && editorFootprint && editorFootprint->GetLink() == niluuid;
+
+        // If the source was deleted, the footprint can inserted but not updated in the board.
+        if( frame && editorFootprint && editorFootprint->GetLink() != niluuid )
+        {
+            BOARD* mainpcb = frame->GetBoard();
+            canInsert = true;
+
+            // search if the source footprint was not deleted:
+            for( FOOTPRINT* candidate : mainpcb->Footprints() )
             {
-                return GetBoard() && GetBoard()->GetFirstFootprint() != nullptr;
-            };
-
-    auto footprintTargettedCond =
-            [this]( const SELECTION& )
-            {
-                return !GetTargetFPID().GetLibItemName().empty();
-            };
-
-    auto footprintSelectedInTreeCond =
-            [this]( const SELECTION& )
-            {
-                LIB_ID sel = GetLibTree()->GetSelectedLibId();
-                return !sel.GetLibNickname().empty() && !sel.GetLibItemName().empty();
-            };
-
-    const auto footprintFromBoardCond =
-            [this]( const SELECTION& )
-            {
-                return IsCurrentFPFromBoard();
-            };
-
-    auto pcbFrameExistsCond =
-            [this]( const SELECTION& )
-            {
-                PCB_EDIT_FRAME* frame = dynamic_cast<PCB_EDIT_FRAME*>( Kiway().Player( FRAME_PCB_EDITOR, false ) );
-
-                return ( frame != nullptr );
-            };
-
-    auto boardFootprintExistsCond =
-            [this]( const SELECTION& )
-            {
-                PCB_EDIT_FRAME* frame = dynamic_cast<PCB_EDIT_FRAME*>( Kiway().Player( FRAME_PCB_EDITOR, false ) );
-
-                FOOTPRINT* editorFootprint = GetBoard()->GetFirstFootprint();
-                bool       canInsert = frame && editorFootprint && editorFootprint->GetLink() == niluuid;
-
-                // If the source was deleted, the footprint can inserted but not updated in the board.
-                if( frame && editorFootprint && editorFootprint->GetLink() != niluuid )
+                if( editorFootprint->GetLink() == candidate->m_Uuid )
                 {
-                    BOARD*  mainpcb = frame->GetBoard();
-                    canInsert = true;
-
-                    // search if the source footprint was not deleted:
-                    for( FOOTPRINT* candidate : mainpcb->Footprints() )
-                    {
-                        if( editorFootprint->GetLink() == candidate->m_Uuid )
-                        {
-                            canInsert = false;
-                            break;
-                        }
-                    }
+                    canInsert = false;
+                    break;
                 }
+            }
+        }
 
-                return canInsert;
-            };
+        return canInsert;
+    };
 
     // clang-format off
     mgr->SetConditions( ACTIONS::saveAs,                 ENABLE( footprintTargettedCond ) );
@@ -2386,11 +2367,10 @@ void FOOTPRINT_EDIT_FRAME::setupUIConditions()
     mgr->SetConditions( ACTIONS::selectSetLasso,         CHECK( cond.CurrentTool( ACTIONS::selectionTool ) ) );
     // clang-format on
 
-    auto highContrastCond =
-            [this]( const SELECTION& )
-            {
-                return GetDisplayOptions().m_ContrastModeDisplay != HIGH_CONTRAST_MODE::NORMAL;
-            };
+    auto highContrastCond = [this]( const SELECTION& )
+    {
+        return GetDisplayOptions().m_ContrastModeDisplay != HIGH_CONTRAST_MODE::NORMAL;
+    };
 
     auto autoConstraintsCond = [this]( const SELECTION& )
     {
@@ -2405,81 +2385,74 @@ void FOOTPRINT_EDIT_FRAME::setupUIConditions()
         return GetDisplayOptions().m_FlipBoardView;
     };
 
-    auto libraryTreeCond =
-            [this](const SELECTION& )
-            {
-                return IsLibraryTreeShown();
-            };
+    auto libraryTreeCond = [this]( const SELECTION& )
+    {
+        return IsLibraryTreeShown();
+    };
 
-    auto layerManagerCond =
-            [this]( const SELECTION& )
-            {
-                return m_auimgr.GetPane( "LayersManager" ).IsShown();
-            };
+    auto layerManagerCond = [this]( const SELECTION& )
+    {
+        return m_auimgr.GetPane( "LayersManager" ).IsShown();
+    };
 
     auto pcbLibraryPanelCond = [this]( const SELECTION& )
     {
         return IsPcbLibraryPanelShown();
     };
 
-    auto layerTabBarCond =
-            [this] ( const SELECTION& )
-            {
-                return IsLayerTabBarShown();
-            };
+    auto layerTabBarCond = [this]( const SELECTION& )
+    {
+        return IsLayerTabBarShown();
+    };
 
     auto headsUpCond = [this]( const SELECTION& )
     {
         return IsHeadsUpShown();
     };
 
-    auto propertiesCond =
-            [this] ( const SELECTION& )
-            {
-                return m_auimgr.GetPane( PropertiesPaneName() ).IsShown();
-            };
+    auto propertiesCond = [this]( const SELECTION& )
+    {
+        return m_auimgr.GetPane( PropertiesPaneName() ).IsShown();
+    };
 
-    mgr->SetConditions( ACTIONS::highContrastMode,          CHECK( highContrastCond ) );
-    mgr->SetConditions( PCB_ACTIONS::flipBoard,             CHECK( boardFlippedCond ) );
-    mgr->SetConditions( ACTIONS::toggleBoundingBoxes,       CHECK( cond.BoundingBoxes() ) );
+    mgr->SetConditions( ACTIONS::highContrastMode, CHECK( highContrastCond ) );
+    mgr->SetConditions( PCB_ACTIONS::flipBoard, CHECK( boardFlippedCond ) );
+    mgr->SetConditions( ACTIONS::toggleBoundingBoxes, CHECK( cond.BoundingBoxes() ) );
 
-    mgr->SetConditions( ACTIONS::showLibraryTree,           CHECK( libraryTreeCond ) );
+    mgr->SetConditions( ACTIONS::showLibraryTree, CHECK( libraryTreeCond ) );
     mgr->SetConditions( PCB_ACTIONS::showPcbLibraryPanel, CHECK( pcbLibraryPanelCond ) );
-    mgr->SetConditions( PCB_ACTIONS::showLayersManager,     CHECK( layerManagerCond ) );
-    mgr->SetConditions( PCB_ACTIONS::showLayerTabBar,       CHECK( layerTabBarCond ) );
+    mgr->SetConditions( PCB_ACTIONS::showLayersManager, CHECK( layerManagerCond ) );
+    mgr->SetConditions( PCB_ACTIONS::showLayerTabBar, CHECK( layerTabBarCond ) );
     mgr->SetConditions( PCB_ACTIONS::toggleHeadsUp, CHECK( headsUpCond ) );
-    mgr->SetConditions( ACTIONS::showProperties,            CHECK( propertiesCond ) );
+    mgr->SetConditions( ACTIONS::showProperties, CHECK( propertiesCond ) );
 
-    mgr->SetConditions( ACTIONS::print,                     ENABLE( haveFootprintCond ) );
-    mgr->SetConditions( PCB_ACTIONS::exportFootprint,       ENABLE( haveFootprintCond ) );
+    mgr->SetConditions( ACTIONS::print, ENABLE( haveFootprintCond ) );
+    mgr->SetConditions( PCB_ACTIONS::exportFootprint, ENABLE( haveFootprintCond ) );
     mgr->SetConditions( PCB_ACTIONS::placeImportedGraphics, ENABLE( haveFootprintCond ) );
 
-    mgr->SetConditions( PCB_ACTIONS::footprintProperties,   ENABLE( footprintSelectedInTreeCond || haveFootprintCond ) );
-    mgr->SetConditions( PCB_ACTIONS::padTable,              ENABLE( haveFootprintCond ) );
+    mgr->SetConditions( PCB_ACTIONS::footprintProperties, ENABLE( footprintSelectedInTreeCond || haveFootprintCond ) );
+    mgr->SetConditions( PCB_ACTIONS::padTable, ENABLE( haveFootprintCond ) );
     mgr->SetConditions( PCB_ACTIONS::manage3DBodies, ENABLE( haveFootprintCond ) );
-    mgr->SetConditions( PCB_ACTIONS::editTextAndGraphics,   ENABLE( haveFootprintCond ) );
-    mgr->SetConditions( PCB_ACTIONS::checkFootprint,        ENABLE( haveFootprintCond ) );
-    mgr->SetConditions( PCB_ACTIONS::repairFootprint,       ENABLE( haveFootprintCond ) );
-    mgr->SetConditions( PCB_ACTIONS::cleanupGraphics,       ENABLE( haveFootprintCond ) );
-    mgr->SetConditions( ACTIONS::showDatasheet,             ENABLE( haveFootprintCond ) );
+    mgr->SetConditions( PCB_ACTIONS::editTextAndGraphics, ENABLE( haveFootprintCond ) );
+    mgr->SetConditions( PCB_ACTIONS::checkFootprint, ENABLE( haveFootprintCond ) );
+    mgr->SetConditions( PCB_ACTIONS::repairFootprint, ENABLE( haveFootprintCond ) );
+    mgr->SetConditions( PCB_ACTIONS::cleanupGraphics, ENABLE( haveFootprintCond ) );
+    mgr->SetConditions( ACTIONS::showDatasheet, ENABLE( haveFootprintCond ) );
 
-    const auto isArcKeepCenterMode =
-            [this]( const SELECTION& )
-            {
-                return GetSettings()->m_ArcEditMode == ARC_EDIT_MODE::KEEP_CENTER_ADJUST_ANGLE_RADIUS;
-            };
+    const auto isArcKeepCenterMode = [this]( const SELECTION& )
+    {
+        return GetSettings()->m_ArcEditMode == ARC_EDIT_MODE::KEEP_CENTER_ADJUST_ANGLE_RADIUS;
+    };
 
-    const auto isArcKeepEndpointMode =
-            [this]( const SELECTION& )
-            {
-                return GetSettings()->m_ArcEditMode == ARC_EDIT_MODE::KEEP_ENDPOINTS_OR_START_DIRECTION;
-            };
+    const auto isArcKeepEndpointMode = [this]( const SELECTION& )
+    {
+        return GetSettings()->m_ArcEditMode == ARC_EDIT_MODE::KEEP_ENDPOINTS_OR_START_DIRECTION;
+    };
 
-    const auto isArcKeepRadiusMode =
-            [this]( const SELECTION& )
-            {
-                return GetSettings()->m_ArcEditMode == ARC_EDIT_MODE::KEEP_CENTER_ENDS_ADJUST_ANGLE;
-            };
+    const auto isArcKeepRadiusMode = [this]( const SELECTION& )
+    {
+        return GetSettings()->m_ArcEditMode == ARC_EDIT_MODE::KEEP_CENTER_ENDS_ADJUST_ANGLE;
+    };
 
     // clang-format off
     mgr->SetConditions( ACTIONS::pointEditorArcKeepCenter,   CHECK( isArcKeepCenterMode ) );
@@ -2488,9 +2461,8 @@ void FOOTPRINT_EDIT_FRAME::setupUIConditions()
     // clang-format on
 
 // Only enable a tool if the part is edtable
-#define CURRENT_EDIT_TOOL( action ) mgr->SetConditions( action, ACTION_CONDITIONS()    \
-                                                .Enable( haveFootprintCond )           \
-                                                .Check( cond.CurrentTool( action ) ) )
+#define CURRENT_EDIT_TOOL( action )                                                                                    \
+    mgr->SetConditions( action, ACTION_CONDITIONS().Enable( haveFootprintCond ).Check( cond.CurrentTool( action ) ) )
 
     CURRENT_EDIT_TOOL( ACTIONS::deleteTool );
     CURRENT_EDIT_TOOL( ACTIONS::measureTool );

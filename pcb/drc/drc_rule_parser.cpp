@@ -54,11 +54,7 @@ void DRC_RULES_PARSER::reportErrorAt( const wxString& aMessage, int aLine, int a
 
     if( m_reporter )
     {
-        wxString msg = wxString::Format( _( "ERROR: <a href='%d:%d'>%s</a>%s" ),
-                                         aLine,
-                                         aOffset,
-                                         first,
-                                         rest );
+        wxString msg = wxString::Format( _( "ERROR: <a href='%d:%d'>%s</a>%s" ), aLine, aOffset, first, rest );
 
         m_reporter->Report( msg, RPT_SEVERITY_ERROR );
     }
@@ -76,8 +72,7 @@ void DRC_RULES_PARSER::reportDeprecation( const wxString& oldToken, const wxStri
     if( m_reporter )
     {
         wxString msg = wxString::Format( _( "The '%s' keyword has been deprecated.  Please use '%s' instead." ),
-                                         oldToken,
-                                         newToken);
+                                         oldToken, newToken );
 
         m_reporter->Report( msg, RPT_SEVERITY_WARNING );
     }
@@ -86,8 +81,7 @@ void DRC_RULES_PARSER::reportDeprecation( const wxString& oldToken, const wxStri
 
 bool DRC_RULES_PARSER::checkUnresolvedTextVariable()
 {
-    for( size_t pos = curText.find( "${" ); pos != std::string::npos;
-         pos = curText.find( "${", pos + 2 ) )
+    for( size_t pos = curText.find( "${" ); pos != std::string::npos; pos = curText.find( "${", pos + 2 ) )
     {
         size_t end = curText.find( '}', pos + 2 );
 
@@ -113,7 +107,7 @@ void DRC_RULES_PARSER::parseUnknown()
 {
     int depth = 1;
 
-    for( T token = NextTok();  token != T_EOF;  token = NextTok() )
+    for( T token = NextTok(); token != T_EOF; token = NextTok() )
     {
         if( token == T_LEFT )
             depth++;
@@ -146,7 +140,7 @@ wxString DRC_RULES_PARSER::parseExpression()
     wxString expr;
     int      depth = 1;
 
-    for( T token = NextTok();  token != T_EOF;  token = NextTok() )
+    for( T token = NextTok(); token != T_EOF; token = NextTok() )
     {
         if( token == T_LEFT )
             depth++;
@@ -170,7 +164,7 @@ wxString DRC_RULES_PARSER::parseExpression()
 
 void DRC_RULES_PARSER::Parse( std::vector<std::shared_ptr<DRC_RULE>>& aRules, REPORTER* aReporter )
 {
-    bool     haveVersion = false;
+    bool haveVersion = false;
 
     m_reporter = aReporter;
 
@@ -187,7 +181,7 @@ void DRC_RULES_PARSER::Parse( std::vector<std::shared_ptr<DRC_RULE>>& aRules, RE
         if( !haveVersion && token != T_version )
         {
             reportError( _( "Missing version statement." ) );
-            haveVersion = true;     // don't keep on reporting it
+            haveVersion = true; // don't keep on reporting it
         }
 
         switch( token )
@@ -202,7 +196,7 @@ void DRC_RULES_PARSER::Parse( std::vector<std::shared_ptr<DRC_RULE>>& aRules, RE
             }
             else if( (int) token == DSN_NUMBER )
             {
-                m_requiredVersion = (int)strtol( CurText(), nullptr, 10 );
+                m_requiredVersion = (int) strtol( CurText(), nullptr, 10 );
                 m_tooRecent = ( m_requiredVersion > DRC_RULE_FILE_VERSION );
 
                 if( (int) NextTok() != DSN_RIGHT )
@@ -210,21 +204,16 @@ void DRC_RULES_PARSER::Parse( std::vector<std::shared_ptr<DRC_RULE>>& aRules, RE
             }
             else
             {
-                expected( _( "version number" ) );  // translate "version number"; it is not a token
+                expected( _( "version number" ) ); // translate "version number"; it is not a token
             }
 
             break;
 
-        case T_rule:
-            aRules.emplace_back( parseDRC_RULE() );
-            break;
+        case T_rule: aRules.emplace_back( parseDRC_RULE() ); break;
 
-        case T_EOF:
-            reportError( _( "Incomplete statement." ) );
-            break;
+        case T_EOF: reportError( _( "Incomplete statement." ) ); break;
 
-        default:
-            expected( wxT( "rule or version" ) );
+        default: expected( wxT( "rule or version" ) );
         }
     }
 
@@ -238,7 +227,7 @@ void DRC_RULES_PARSER::Parse( std::vector<std::shared_ptr<DRC_RULE>>& aRules, RE
 void DRC_RULES_PARSER::ParseComponentClassAssignmentRules(
         std::vector<std::shared_ptr<COMPONENT_CLASS_ASSIGNMENT_RULE>>& aRules, REPORTER* aReporter )
 {
-    bool     haveVersion = false;
+    bool haveVersion = false;
 
     m_reporter = aReporter;
 
@@ -275,21 +264,16 @@ void DRC_RULES_PARSER::ParseComponentClassAssignmentRules(
             }
             else
             {
-                expected( _( "version number" ) );  // translate "version number"; it is not a token
+                expected( _( "version number" ) ); // translate "version number"; it is not a token
             }
 
             break;
 
-        case T_assign_component_class:
-            aRules.emplace_back( parseComponentClassAssignment() );
-            break;
+        case T_assign_component_class: aRules.emplace_back( parseComponentClassAssignment() ); break;
 
-        case T_EOF:
-            reportError( _( "Incomplete statement." ) );
-            break;
+        case T_EOF: reportError( _( "Incomplete statement." ) ); break;
 
-        default:
-            expected( wxT( "assign_component_class or version" ) );
+        default: expected( wxT( "assign_component_class or version" ) );
         }
     }
 
@@ -327,9 +311,7 @@ std::shared_ptr<DRC_RULE> DRC_RULES_PARSER::parseDRC_RULE()
 
         switch( token )
         {
-        case T_constraint:
-            parseConstraint( rule.get() );
-            break;
+        case T_constraint: parseConstraint( rule.get() ); break;
 
         case T_condition:
             token = NextTok();
@@ -354,7 +336,7 @@ std::shared_ptr<DRC_RULE> DRC_RULES_PARSER::parseDRC_RULE()
             }
             else
             {
-                expected( _( "quoted expression" ) );   // translate "quoted expression"; it is not a token
+                expected( _( "quoted expression" ) ); // translate "quoted expression"; it is not a token
             }
 
             break;
@@ -366,16 +348,11 @@ std::shared_ptr<DRC_RULE> DRC_RULES_PARSER::parseDRC_RULE()
             rule->m_LayerCondition = parseLayer( &rule->m_LayerSource );
             break;
 
-        case T_severity:
-            rule->m_Severity = parseSeverity();
-            break;
+        case T_severity: rule->m_Severity = parseSeverity(); break;
 
-        case T_EOF:
-            reportError( _( "Incomplete statement." ) );
-            return rule;
+        case T_EOF: reportError( _( "Incomplete statement." ) ); return rule;
 
-        default:
-            expected( wxT( "constraint, condition, or disallow" ) );
+        default: expected( wxT( "constraint, condition, or disallow" ) );
         }
     }
 
@@ -388,9 +365,8 @@ std::shared_ptr<DRC_RULE> DRC_RULES_PARSER::parseDRC_RULE()
         {
             // isCoupledDiffPair() can identify the pair from A's net for these constraints
             if( !rule->m_Condition->ReferencesItemB()
-                    && ( constraint.m_Type == LENGTH_CONSTRAINT
-                         || constraint.m_Type == NET_CHAIN_LENGTH_CONSTRAINT
-                         || constraint.m_Type == SKEW_CONSTRAINT ) )
+                && ( constraint.m_Type == LENGTH_CONSTRAINT || constraint.m_Type == NET_CHAIN_LENGTH_CONSTRAINT
+                     || constraint.m_Type == SKEW_CONSTRAINT ) )
             {
                 continue;
             }
@@ -458,17 +434,14 @@ std::shared_ptr<COMPONENT_CLASS_ASSIGNMENT_RULE> DRC_RULES_PARSER::parseComponen
             }
             else
             {
-                expected( _( "quoted expression" ) );   // translate "quoted expression"; it is not a token
+                expected( _( "quoted expression" ) ); // translate "quoted expression"; it is not a token
             }
 
             break;
 
-        case T_EOF:
-            reportError( _( "Incomplete statement." ) );
-            return nullptr;
+        case T_EOF: reportError( _( "Incomplete statement." ) ); return nullptr;
 
-        default:
-            expected( wxT( "condition" ) );
+        default: expected( wxT( "condition" ) );
         }
     }
 
@@ -490,35 +463,34 @@ void DRC_RULES_PARSER::parseConstraint( DRC_RULE* aRule )
 
     auto validateAndSetValueWithUnits =
             [this, &allowsTimeDomain, &unitsType, &c]( int aValue, const EDA_UNITS aUnits, auto aSetter )
+    {
+        const EDA_DATA_TYPE unitsTypeTmp = UNITS_PROVIDER::GetTypeFromUnits( aUnits );
+
+        if( !allowsTimeDomain && unitsTypeTmp == EDA_DATA_TYPE::TIME )
+            reportError( _( "Time based units not allowed for constraint type." ) );
+
+        if( ( c.m_Value.HasMin() || c.m_Value.HasMax() || c.m_Value.HasOpt() ) && unitsType != unitsTypeTmp )
+        {
+            reportError( _( "Mixed units for constraint values." ) );
+        }
+
+        unitsType = unitsTypeTmp;
+        aSetter( aValue );
+
+        if( allowsTimeDomain )
+        {
+            if( unitsType == EDA_DATA_TYPE::TIME )
             {
-                const EDA_DATA_TYPE unitsTypeTmp = UNITS_PROVIDER::GetTypeFromUnits( aUnits );
-
-                if( !allowsTimeDomain && unitsTypeTmp == EDA_DATA_TYPE::TIME )
-                    reportError( _( "Time based units not allowed for constraint type." ) );
-
-                if( ( c.m_Value.HasMin() || c.m_Value.HasMax() || c.m_Value.HasOpt() )
-                    && unitsType != unitsTypeTmp )
-                {
-                    reportError( _( "Mixed units for constraint values." ) );
-                }
-
-                unitsType = unitsTypeTmp;
-                aSetter( aValue );
-
-                if( allowsTimeDomain )
-                {
-                    if( unitsType == EDA_DATA_TYPE::TIME )
-                    {
-                        c.SetOption( DRC_CONSTRAINT::OPTIONS::TIME_DOMAIN );
-                        c.ClearOption( DRC_CONSTRAINT::OPTIONS::SPACE_DOMAIN );
-                    }
-                    else
-                    {
-                        c.SetOption( DRC_CONSTRAINT::OPTIONS::SPACE_DOMAIN );
-                        c.ClearOption( DRC_CONSTRAINT::OPTIONS::TIME_DOMAIN );
-                    }
-                }
-            };
+                c.SetOption( DRC_CONSTRAINT::OPTIONS::TIME_DOMAIN );
+                c.ClearOption( DRC_CONSTRAINT::OPTIONS::SPACE_DOMAIN );
+            }
+            else
+            {
+                c.SetOption( DRC_CONSTRAINT::OPTIONS::SPACE_DOMAIN );
+                c.ClearOption( DRC_CONSTRAINT::OPTIONS::TIME_DOMAIN );
+            }
+        }
+    };
 
     T token = NextTok();
 
@@ -558,47 +530,47 @@ void DRC_RULES_PARSER::parseConstraint( DRC_RULE* aRule )
 
     switch( token )
     {
-    case T_assertion:                 c.m_Type = ASSERTION_CONSTRAINT;                 break;
-    case T_clearance:                 c.m_Type = CLEARANCE_CONSTRAINT;                 break;
-    case T_creepage:                  c.m_Type = CREEPAGE_CONSTRAINT;                  break;
-    case T_hole_clearance:            c.m_Type = HOLE_CLEARANCE_CONSTRAINT;            break;
-    case T_edge_clearance:            c.m_Type = EDGE_CLEARANCE_CONSTRAINT;            break;
-    case T_hole_size:                 c.m_Type = HOLE_SIZE_CONSTRAINT;                 break;
-    case T_hole_to_hole:              c.m_Type = HOLE_TO_HOLE_CONSTRAINT;              break;
-    case T_courtyard_clearance:       c.m_Type = COURTYARD_CLEARANCE_CONSTRAINT;       break;
-    case T_silk_clearance:            c.m_Type = SILK_CLEARANCE_CONSTRAINT;            break;
-    case T_line_width:                c.m_Type = LINE_WIDTH_CONSTRAINT;                break;
-    case T_text_height:               c.m_Type = TEXT_HEIGHT_CONSTRAINT;               break;
-    case T_text_thickness:            c.m_Type = LINE_WIDTH_CONSTRAINT;                break;
-    case T_track_width:               c.m_Type = TRACK_WIDTH_CONSTRAINT;               break;
-    case T_track_angle:               c.m_Type = TRACK_ANGLE_CONSTRAINT;               break;
-    case T_track_segment_length:      c.m_Type = TRACK_SEGMENT_LENGTH_CONSTRAINT;      break;
-    case T_connection_width:          c.m_Type = CONNECTION_WIDTH_CONSTRAINT;          break;
-    case T_annular_width:             c.m_Type = ANNULAR_WIDTH_CONSTRAINT;             break;
-    case T_via_diameter:              c.m_Type = VIA_DIAMETER_CONSTRAINT;              break;
-    case T_via_dangling:              c.m_Type = VIA_DANGLING_CONSTRAINT;              break;
-    case T_zone_connection:           c.m_Type = ZONE_CONNECTION_CONSTRAINT;           break;
-    case T_thermal_relief_gap:        c.m_Type = THERMAL_RELIEF_GAP_CONSTRAINT;        break;
-    case T_thermal_spoke_width:       c.m_Type = THERMAL_SPOKE_WIDTH_CONSTRAINT;       break;
-    case T_microvia_stack_depth:      c.m_Type = MICROVIA_STACK_DEPTH_CONSTRAINT;      break;
-    case T_hole_aspect_ratio:         c.m_Type = HOLE_ASPECT_RATIO_CONSTRAINT;         break;
-    case T_min_resolved_spokes:       c.m_Type = MIN_RESOLVED_SPOKES_CONSTRAINT;       break;
-    case T_solder_mask_expansion:     c.m_Type = SOLDER_MASK_EXPANSION_CONSTRAINT;     break;
-    case T_solder_mask_sliver:        c.m_Type = SOLDER_MASK_SLIVER_CONSTRAINT;        break;
-    case T_solder_paste_abs_margin:   c.m_Type = SOLDER_PASTE_ABS_MARGIN_CONSTRAINT;   break;
-    case T_solder_paste_rel_margin:   c.m_Type = SOLDER_PASTE_REL_MARGIN_CONSTRAINT;   break;
-    case T_disallow:                  c.m_Type = DISALLOW_CONSTRAINT;                  break;
-    case T_length:                    c.m_Type = LENGTH_CONSTRAINT;                    break;
-    case T_net_chain_length:          c.m_Type = NET_CHAIN_LENGTH_CONSTRAINT;          break;
-    case T_stub_length:               c.m_Type = NET_CHAIN_STUB_LENGTH_CONSTRAINT;     break;
-    case T_return_path:               c.m_Type = NET_CHAIN_RETURN_PATH_CONSTRAINT;     break;
-    case T_skew:                      c.m_Type = SKEW_CONSTRAINT;                      break;
-    case T_via_count:                 c.m_Type = VIA_COUNT_CONSTRAINT;                 break;
-    case T_diff_pair_gap:             c.m_Type = DIFF_PAIR_GAP_CONSTRAINT;             break;
-    case T_diff_pair_uncoupled:       c.m_Type = MAX_UNCOUPLED_CONSTRAINT;             break;
-    case T_physical_clearance:        c.m_Type = PHYSICAL_CLEARANCE_CONSTRAINT;        break;
-    case T_physical_hole_clearance:   c.m_Type = PHYSICAL_HOLE_CLEARANCE_CONSTRAINT;   break;
-    case T_bridged_mask:              c.m_Type = BRIDGED_MASK_CONSTRAINT;              break;
+    case T_assertion: c.m_Type = ASSERTION_CONSTRAINT; break;
+    case T_clearance: c.m_Type = CLEARANCE_CONSTRAINT; break;
+    case T_creepage: c.m_Type = CREEPAGE_CONSTRAINT; break;
+    case T_hole_clearance: c.m_Type = HOLE_CLEARANCE_CONSTRAINT; break;
+    case T_edge_clearance: c.m_Type = EDGE_CLEARANCE_CONSTRAINT; break;
+    case T_hole_size: c.m_Type = HOLE_SIZE_CONSTRAINT; break;
+    case T_hole_to_hole: c.m_Type = HOLE_TO_HOLE_CONSTRAINT; break;
+    case T_courtyard_clearance: c.m_Type = COURTYARD_CLEARANCE_CONSTRAINT; break;
+    case T_silk_clearance: c.m_Type = SILK_CLEARANCE_CONSTRAINT; break;
+    case T_line_width: c.m_Type = LINE_WIDTH_CONSTRAINT; break;
+    case T_text_height: c.m_Type = TEXT_HEIGHT_CONSTRAINT; break;
+    case T_text_thickness: c.m_Type = LINE_WIDTH_CONSTRAINT; break;
+    case T_track_width: c.m_Type = TRACK_WIDTH_CONSTRAINT; break;
+    case T_track_angle: c.m_Type = TRACK_ANGLE_CONSTRAINT; break;
+    case T_track_segment_length: c.m_Type = TRACK_SEGMENT_LENGTH_CONSTRAINT; break;
+    case T_connection_width: c.m_Type = CONNECTION_WIDTH_CONSTRAINT; break;
+    case T_annular_width: c.m_Type = ANNULAR_WIDTH_CONSTRAINT; break;
+    case T_via_diameter: c.m_Type = VIA_DIAMETER_CONSTRAINT; break;
+    case T_via_dangling: c.m_Type = VIA_DANGLING_CONSTRAINT; break;
+    case T_zone_connection: c.m_Type = ZONE_CONNECTION_CONSTRAINT; break;
+    case T_thermal_relief_gap: c.m_Type = THERMAL_RELIEF_GAP_CONSTRAINT; break;
+    case T_thermal_spoke_width: c.m_Type = THERMAL_SPOKE_WIDTH_CONSTRAINT; break;
+    case T_microvia_stack_depth: c.m_Type = MICROVIA_STACK_DEPTH_CONSTRAINT; break;
+    case T_hole_aspect_ratio: c.m_Type = HOLE_ASPECT_RATIO_CONSTRAINT; break;
+    case T_min_resolved_spokes: c.m_Type = MIN_RESOLVED_SPOKES_CONSTRAINT; break;
+    case T_solder_mask_expansion: c.m_Type = SOLDER_MASK_EXPANSION_CONSTRAINT; break;
+    case T_solder_mask_sliver: c.m_Type = SOLDER_MASK_SLIVER_CONSTRAINT; break;
+    case T_solder_paste_abs_margin: c.m_Type = SOLDER_PASTE_ABS_MARGIN_CONSTRAINT; break;
+    case T_solder_paste_rel_margin: c.m_Type = SOLDER_PASTE_REL_MARGIN_CONSTRAINT; break;
+    case T_disallow: c.m_Type = DISALLOW_CONSTRAINT; break;
+    case T_length: c.m_Type = LENGTH_CONSTRAINT; break;
+    case T_net_chain_length: c.m_Type = NET_CHAIN_LENGTH_CONSTRAINT; break;
+    case T_stub_length: c.m_Type = NET_CHAIN_STUB_LENGTH_CONSTRAINT; break;
+    case T_return_path: c.m_Type = NET_CHAIN_RETURN_PATH_CONSTRAINT; break;
+    case T_skew: c.m_Type = SKEW_CONSTRAINT; break;
+    case T_via_count: c.m_Type = VIA_COUNT_CONSTRAINT; break;
+    case T_diff_pair_gap: c.m_Type = DIFF_PAIR_GAP_CONSTRAINT; break;
+    case T_diff_pair_uncoupled: c.m_Type = MAX_UNCOUPLED_CONSTRAINT; break;
+    case T_physical_clearance: c.m_Type = PHYSICAL_CLEARANCE_CONSTRAINT; break;
+    case T_physical_hole_clearance: c.m_Type = PHYSICAL_HOLE_CLEARANCE_CONSTRAINT; break;
+    case T_bridged_mask: c.m_Type = BRIDGED_MASK_CONSTRAINT; break;
     default:
         expected( wxT( "assertion, clearance, hole_clearance, edge_clearance, physical_clearance, "
                        "physical_hole_clearance, courtyard_clearance, silk_clearance, hole_size, "
@@ -620,50 +592,43 @@ void DRC_RULES_PARSER::parseConstraint( DRC_RULE* aRule )
 
     bool ratio = c.m_Type == HOLE_ASPECT_RATIO_CONSTRAINT;
 
-    bool unitless = ratio
-                    || c.m_Type == VIA_COUNT_CONSTRAINT
-                    || c.m_Type == MIN_RESOLVED_SPOKES_CONSTRAINT
-                    || c.m_Type == MICROVIA_STACK_DEPTH_CONSTRAINT
-                    || c.m_Type == VIA_DANGLING_CONSTRAINT
+    bool unitless = ratio || c.m_Type == VIA_COUNT_CONSTRAINT || c.m_Type == MIN_RESOLVED_SPOKES_CONSTRAINT
+                    || c.m_Type == MICROVIA_STACK_DEPTH_CONSTRAINT || c.m_Type == VIA_DANGLING_CONSTRAINT
                     || c.m_Type == BRIDGED_MASK_CONSTRAINT;
 
     // Because previous versions allowed non-united values (in fact, required them), we have to interpret
     // a track angle constraint value with no units as degrees.
     bool impliedDegrees = c.m_Type == TRACK_ANGLE_CONSTRAINT;
 
-    allowsTimeDomain = c.m_Type == LENGTH_CONSTRAINT
-                       || c.m_Type == NET_CHAIN_LENGTH_CONSTRAINT
-                       || c.m_Type == NET_CHAIN_STUB_LENGTH_CONSTRAINT
-                       || c.m_Type == SKEW_CONSTRAINT;
+    allowsTimeDomain = c.m_Type == LENGTH_CONSTRAINT || c.m_Type == NET_CHAIN_LENGTH_CONSTRAINT
+                       || c.m_Type == NET_CHAIN_STUB_LENGTH_CONSTRAINT || c.m_Type == SKEW_CONSTRAINT;
 
     if( c.m_Type == DISALLOW_CONSTRAINT )
     {
-        for( token = NextTok();  token != T_RIGHT;  token = NextTok() )
+        for( token = NextTok(); token != T_RIGHT; token = NextTok() )
         {
             if( (int) token == DSN_STRING )
                 token = GetCurStrAsToken();
 
             switch( token )
             {
-            case T_track:       c.m_DisallowFlags |= DRC_DISALLOW_TRACKS;       break;
-            case T_via:         c.m_DisallowFlags |= DRC_DISALLOW_THROUGH_VIAS
-                                                   | DRC_DISALLOW_BLIND_VIAS
-                                                   | DRC_DISALLOW_BURIED_VIAS
-                                                   | DRC_DISALLOW_MICRO_VIAS;   break;
+            case T_track: c.m_DisallowFlags |= DRC_DISALLOW_TRACKS; break;
+            case T_via:
+                c.m_DisallowFlags |= DRC_DISALLOW_THROUGH_VIAS | DRC_DISALLOW_BLIND_VIAS | DRC_DISALLOW_BURIED_VIAS
+                                     | DRC_DISALLOW_MICRO_VIAS;
+                break;
             case T_through_via: c.m_DisallowFlags |= DRC_DISALLOW_THROUGH_VIAS; break;
-            case T_blind_via:   c.m_DisallowFlags |= DRC_DISALLOW_BLIND_VIAS;   break;
-            case T_buried_via:  c.m_DisallowFlags |= DRC_DISALLOW_BURIED_VIAS;  break;
-            case T_micro_via:   c.m_DisallowFlags |= DRC_DISALLOW_MICRO_VIAS;   break;
-            case T_pad:         c.m_DisallowFlags |= DRC_DISALLOW_PADS;         break;
-            case T_zone:        c.m_DisallowFlags |= DRC_DISALLOW_ZONES;        break;
-            case T_text:        c.m_DisallowFlags |= DRC_DISALLOW_TEXTS;        break;
-            case T_graphic:     c.m_DisallowFlags |= DRC_DISALLOW_GRAPHICS;     break;
-            case T_hole:        c.m_DisallowFlags |= DRC_DISALLOW_HOLES;        break;
-            case T_footprint:   c.m_DisallowFlags |= DRC_DISALLOW_FOOTPRINTS;   break;
+            case T_blind_via: c.m_DisallowFlags |= DRC_DISALLOW_BLIND_VIAS; break;
+            case T_buried_via: c.m_DisallowFlags |= DRC_DISALLOW_BURIED_VIAS; break;
+            case T_micro_via: c.m_DisallowFlags |= DRC_DISALLOW_MICRO_VIAS; break;
+            case T_pad: c.m_DisallowFlags |= DRC_DISALLOW_PADS; break;
+            case T_zone: c.m_DisallowFlags |= DRC_DISALLOW_ZONES; break;
+            case T_text: c.m_DisallowFlags |= DRC_DISALLOW_TEXTS; break;
+            case T_graphic: c.m_DisallowFlags |= DRC_DISALLOW_GRAPHICS; break;
+            case T_hole: c.m_DisallowFlags |= DRC_DISALLOW_HOLES; break;
+            case T_footprint: c.m_DisallowFlags |= DRC_DISALLOW_FOOTPRINTS; break;
 
-            case T_EOF:
-                reportError( _( "Missing ')'." ) );
-                return;
+            case T_EOF: reportError( _( "Missing ')'." ) ); return;
 
             default:
                 expected( wxT( "track, via, through_via, blind_via, micro_via, buried_via, pad, zone, text, "
@@ -700,9 +665,7 @@ void DRC_RULES_PARSER::parseConstraint( DRC_RULE* aRule )
                 NeedRIGHT();
                 break;
 
-            case T_EOF:
-                reportError( _( "Missing ')'." ) );
-                return;
+            case T_EOF: reportError( _( "Missing ')'." ) ); return;
 
             default:
                 // Unknown sub-option; skip its subtree.
@@ -724,17 +687,13 @@ void DRC_RULES_PARSER::parseConstraint( DRC_RULE* aRule )
 
         switch( token )
         {
-        case T_solid:           c.m_ZoneConnection = ZONE_CONNECTION::FULL;    break;
+        case T_solid: c.m_ZoneConnection = ZONE_CONNECTION::FULL; break;
         case T_thermal_reliefs: c.m_ZoneConnection = ZONE_CONNECTION::THERMAL; break;
-        case T_none:            c.m_ZoneConnection = ZONE_CONNECTION::NONE;    break;
+        case T_none: c.m_ZoneConnection = ZONE_CONNECTION::NONE; break;
 
-        case T_EOF:
-            reportError( _( "Missing ')'." ) );
-            return;
+        case T_EOF: reportError( _( "Missing ')'." ) ); return;
 
-        default:
-            expected( wxT( "solid, thermal_reliefs or none." ) );
-            return;
+        default: expected( wxT( "solid, thermal_reliefs or none." ) ); return;
         }
 
         if( (int) NextTok() != DSN_RIGHT )
@@ -762,7 +721,7 @@ void DRC_RULES_PARSER::parseConstraint( DRC_RULE* aRule )
         }
         else
         {
-            expected( _( "number" ) );  // translate "number"; it is not a token
+            expected( _( "number" ) ); // translate "number"; it is not a token
         }
 
         aRule->AddConstraint( c );
@@ -798,7 +757,7 @@ void DRC_RULES_PARSER::parseConstraint( DRC_RULE* aRule )
         }
         else
         {
-            expected( _( "quoted expression" ) );   // translate "quoted expression"; it is not a token
+            expected( _( "quoted expression" ) ); // translate "quoted expression"; it is not a token
         }
 
         aRule->AddConstraint( c );
@@ -888,12 +847,9 @@ void DRC_RULES_PARSER::parseConstraint( DRC_RULE* aRule )
             break;
         }
 
-        case T_EOF:
-            reportError( _( "Incomplete statement." ) );
-            return;
+        case T_EOF: reportError( _( "Incomplete statement." ) ); return;
 
-        default:
-            expected( wxT( "min, max, opt, or within_diff_pairs" ) );
+        default: expected( wxT( "min, max, opt, or within_diff_pairs" ) );
         }
     }
 
@@ -907,30 +863,25 @@ void DRC_RULES_PARSER::parseValueWithUnits( int aOffset, const wxString& aExpr, 
     aResult = 0.0;
     aUnits = EDA_UNITS::UNSCALED;
 
-    auto errorHandler =
-            [&]( const wxString& message, int offset )
-            {
-                wxString rest;
-                wxString first = message.BeforeFirst( '|', &rest );
+    auto errorHandler = [&]( const wxString& message, int offset )
+    {
+        wxString rest;
+        wxString first = message.BeforeFirst( '|', &rest );
 
-                if( m_reporter )
-                {
-                    wxString msg = wxString::Format( _( "ERROR: <a href='%d:%d'>%s</a>%s" ),
-                                                     CurLineNumber(),
-                                                     aOffset + offset,
-                                                     first,
-                                                     rest );
+        if( m_reporter )
+        {
+            wxString msg = wxString::Format( _( "ERROR: <a href='%d:%d'>%s</a>%s" ), CurLineNumber(), aOffset + offset,
+                                             first, rest );
 
-                    m_reporter->Report( msg, RPT_SEVERITY_ERROR );
-                }
-                else
-                {
-                    wxString msg = wxString::Format( _( "ERROR: %s%s" ), first, rest );
+            m_reporter->Report( msg, RPT_SEVERITY_ERROR );
+        }
+        else
+        {
+            wxString msg = wxString::Format( _( "ERROR: %s%s" ), first, rest );
 
-                    THROW_PARSE_ERROR( msg, CurSource(), CurLine(), CurLineNumber(),
-                                       CurOffset() + aOffset );
-                }
-            };
+            THROW_PARSE_ERROR( msg, CurSource(), CurLine(), CurLineNumber(), CurOffset() + aOffset );
+        }
+    };
 
     PCBEXPR_EVALUATOR evaluator( aUnitless ? (LIBEVAL::UNIT_RESOLVER*) new PCBEXPR_UNITLESS_RESOLVER()
                                            : (LIBEVAL::UNIT_RESOLVER*) new PCBEXPR_UNIT_RESOLVER( aImpliedDegrees ) );
@@ -1011,13 +962,12 @@ SEVERITY DRC_RULES_PARSER::parseSeverity()
 
     switch( token )
     {
-    case T_ignore:    retVal = RPT_SEVERITY_IGNORE;    break;
-    case T_warning:   retVal = RPT_SEVERITY_WARNING;   break;
-    case T_error:     retVal = RPT_SEVERITY_ERROR;     break;
+    case T_ignore: retVal = RPT_SEVERITY_IGNORE; break;
+    case T_warning: retVal = RPT_SEVERITY_WARNING; break;
+    case T_error: retVal = RPT_SEVERITY_ERROR; break;
     case T_exclusion: retVal = RPT_SEVERITY_EXCLUSION; break;
 
-    default:
-        expected( wxT( "ignore, warning, error, or exclusion" ) );
+    default: expected( wxT( "ignore, warning, error, or exclusion" ) );
     }
 
     if( (int) NextTok() != DSN_RIGHT )

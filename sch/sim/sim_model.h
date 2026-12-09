@@ -81,43 +81,25 @@ public:
     struct PARAM;
 
     // There's a trailing '_' because `DEVICE_TYPE` collides with something in Windows headers.
-    DEFINE_ENUM_CLASS_WITH_ITERATOR( DEVICE_T,
-        NONE,
+    DEFINE_ENUM_CLASS_WITH_ITERATOR( DEVICE_T, NONE,
 
-        R,
-        C,
-        L,
-        K,
-        TLINE,
-        SW,
+                                     R, C, L, K, TLINE, SW,
 
-        D,
-        NPN,
-        PNP,
+                                     D, NPN, PNP,
 
-        NJFET,
-        PJFET,
+                                     NJFET, PJFET,
 
-        NMES,
-        PMES,
+                                     NMES, PMES,
 
-        NMOS,
-        PMOS,
+                                     NMOS, PMOS,
 
-        V,
-        I,
-        E,
-        F,
-        G,
-        H,
+                                     V, I, E, F, G, H,
 
-        SUBCKT,
-        XSPICE,
+                                     SUBCKT, XSPICE,
 
-        KIBIS,
+                                     KIBIS,
 
-        SPICE
-    )
+                                     SPICE )
 
     struct DEVICE_INFO
     {
@@ -127,167 +109,100 @@ public:
     };
 
 
-    DEFINE_ENUM_CLASS_WITH_ITERATOR( TYPE,
-        NONE,
+    DEFINE_ENUM_CLASS_WITH_ITERATOR( TYPE, NONE,
 
-        R,
-        R_POT,
-        R_BEHAVIORAL,
+                                     R, R_POT, R_BEHAVIORAL,
 
-        C,
-        C_BEHAVIORAL,
+                                     C, C_BEHAVIORAL,
 
-        L,
-        L_BEHAVIORAL,
+                                     L, L_BEHAVIORAL,
 
-        K,
+                                     K,
 
-        TLINE_Z0,
-        TLINE_RLGC,
+                                     TLINE_Z0, TLINE_RLGC,
 
-        SW_V,
-        SW_I,
+                                     SW_V, SW_I,
 
-        D,
+                                     D,
 
-        NPN_VBIC,
-        PNP_VBIC,
-        NPN_GUMMELPOON,
-        PNP_GUMMELPOON,
-        //NPN_MEXTRAM,
-        //PNP_MEXTRAM,
-        NPN_HICUM2,
-        PNP_HICUM2,
-        //NPN_HICUM_L0,
-        //PNP_HICUM_L0,
+                                     NPN_VBIC, PNP_VBIC, NPN_GUMMELPOON, PNP_GUMMELPOON,
+                                     //NPN_MEXTRAM,
+                                     //PNP_MEXTRAM,
+                                     NPN_HICUM2, PNP_HICUM2,
+                                     //NPN_HICUM_L0,
+                                     //PNP_HICUM_L0,
 
-        NJFET_SHICHMANHODGES,
-        PJFET_SHICHMANHODGES,
+                                     NJFET_SHICHMANHODGES, PJFET_SHICHMANHODGES,
 
-        NJFET_PARKERSKELLERN,
-        PJFET_PARKERSKELLERN,
+                                     NJFET_PARKERSKELLERN, PJFET_PARKERSKELLERN,
 
 
-        NMES_STATZ,
-        PMES_STATZ,
+                                     NMES_STATZ, PMES_STATZ,
 
-        NMES_YTTERDAL,
-        PMES_YTTERDAL,
+                                     NMES_YTTERDAL, PMES_YTTERDAL,
 
-        NMES_HFET1,
-        PMES_HFET1,
+                                     NMES_HFET1, PMES_HFET1,
 
-        NMES_HFET2,
-        PMES_HFET2,
+                                     NMES_HFET2, PMES_HFET2,
 
 
-        NMOS_VDMOS,
-        PMOS_VDMOS,
+                                     NMOS_VDMOS, PMOS_VDMOS,
 
-        NMOS_MOS1,
-        PMOS_MOS1,
+                                     NMOS_MOS1, PMOS_MOS1,
 
-        NMOS_MOS2,
-        PMOS_MOS2,
+                                     NMOS_MOS2, PMOS_MOS2,
 
-        NMOS_MOS3,
-        PMOS_MOS3,
+                                     NMOS_MOS3, PMOS_MOS3,
 
-        NMOS_BSIM1,
-        PMOS_BSIM1,
+                                     NMOS_BSIM1, PMOS_BSIM1,
 
-        NMOS_BSIM2,
-        PMOS_BSIM2,
+                                     NMOS_BSIM2, PMOS_BSIM2,
 
-        NMOS_MOS6,
-        PMOS_MOS6,
+                                     NMOS_MOS6, PMOS_MOS6,
 
-        NMOS_MOS9,
-        PMOS_MOS9,
+                                     NMOS_MOS9, PMOS_MOS9,
 
-        NMOS_BSIM3,
-        PMOS_BSIM3,
+                                     NMOS_BSIM3, PMOS_BSIM3,
 
-        NMOS_B4SOI,
-        PMOS_B4SOI,
+                                     NMOS_B4SOI, PMOS_B4SOI,
 
-        NMOS_BSIM4,
-        PMOS_BSIM4,
+                                     NMOS_BSIM4, PMOS_BSIM4,
 
-        //NMOS_EKV2_6,
-        //PMOS_EKV2_6,
+                                     //NMOS_EKV2_6,
+                                     //PMOS_EKV2_6,
 
-        //NMOS_PSP,
-        //PMOS_PSP,
+                                     //NMOS_PSP,
+                                     //PMOS_PSP,
 
-        NMOS_B3SOIFD,
-        PMOS_B3SOIFD,
+                                     NMOS_B3SOIFD, PMOS_B3SOIFD,
 
-        NMOS_B3SOIDD,
-        PMOS_B3SOIDD,
+                                     NMOS_B3SOIDD, PMOS_B3SOIDD,
 
-        NMOS_B3SOIPD,
-        PMOS_B3SOIPD,
+                                     NMOS_B3SOIPD, PMOS_B3SOIPD,
 
-        //NMOS_STAG,
-        //PMOS_STAG,
+                                     //NMOS_STAG,
+                                     //PMOS_STAG,
 
-        NMOS_HISIM2,
-        PMOS_HISIM2,
+                                     NMOS_HISIM2, PMOS_HISIM2,
 
-        NMOS_HISIMHV1,
-        PMOS_HISIMHV1,
+                                     NMOS_HISIMHV1, PMOS_HISIMHV1,
 
-        NMOS_HISIMHV2,
-        PMOS_HISIMHV2,
+                                     NMOS_HISIMHV2, PMOS_HISIMHV2,
 
 
-        V,
-        V_SIN,
-        V_PULSE,
-        V_EXP,
-        V_AM,
-        V_SFFM,
-        V_VCL,
-        V_CCL,
-        V_PWL,
-        V_WHITENOISE,
-        V_PINKNOISE,
-        V_BURSTNOISE,
-        V_RANDUNIFORM,
-        V_RANDGAUSSIAN,
-        V_RANDEXP,
-        V_RANDPOISSON,
-        V_BEHAVIORAL,
+                                     V, V_SIN, V_PULSE, V_EXP, V_AM, V_SFFM, V_VCL, V_CCL, V_PWL, V_WHITENOISE,
+                                     V_PINKNOISE, V_BURSTNOISE, V_RANDUNIFORM, V_RANDGAUSSIAN, V_RANDEXP, V_RANDPOISSON,
+                                     V_BEHAVIORAL,
 
-        I,
-        I_SIN,
-        I_PULSE,
-        I_EXP,
-        I_AM,
-        I_SFFM,
-        I_VCL,
-        I_CCL,
-        I_PWL,
-        I_WHITENOISE,
-        I_PINKNOISE,
-        I_BURSTNOISE,
-        I_RANDUNIFORM,
-        I_RANDGAUSSIAN,
-        I_RANDEXP,
-        I_RANDPOISSON,
-        I_BEHAVIORAL,
+                                     I, I_SIN, I_PULSE, I_EXP, I_AM, I_SFFM, I_VCL, I_CCL, I_PWL, I_WHITENOISE,
+                                     I_PINKNOISE, I_BURSTNOISE, I_RANDUNIFORM, I_RANDGAUSSIAN, I_RANDEXP, I_RANDPOISSON,
+                                     I_BEHAVIORAL,
 
-        SUBCKT,
-        XSPICE,
+                                     SUBCKT, XSPICE,
 
-        KIBIS_DEVICE,
-        KIBIS_DRIVER_DC,
-        KIBIS_DRIVER_RECT,
-        KIBIS_DRIVER_PRBS,
+                                     KIBIS_DEVICE, KIBIS_DRIVER_DC, KIBIS_DRIVER_RECT, KIBIS_DRIVER_PRBS,
 
-        RAWSPICE
-    )
+                                     RAWSPICE )
 
     struct INFO
     {
@@ -340,34 +255,28 @@ public:
 
         struct INFO
         {
-            INFO( const std::string& aName = "",
-                  unsigned                 aId = 0,
-                  DIR                      aDir = DIR_INOUT,
-                  SIM_VALUE::TYPE          aType = SIM_VALUE::TYPE_FLOAT,
-                  const std::string&       aUnit = "",
-                  CATEGORY                 aCategory = CATEGORY::PRINCIPAL,
-                  const std::string&       aDefaultValue = "",
-                  const std::string&       legacy_unused_value [[maybe_unused]] = "",
-                  const std::string&       aDescription = "",
-                  bool                     aIsSpiceInstanceParam = false,
-                  bool                     aIsInstanceParam = false,
-                  const std::string&       aSpiceModelName = "",
-                  const std::string&       aSpiceInstanceName = "",
+            INFO( const std::string& aName = "", unsigned aId = 0, DIR aDir = DIR_INOUT,
+                  SIM_VALUE::TYPE aType = SIM_VALUE::TYPE_FLOAT, const std::string& aUnit = "",
+                  CATEGORY aCategory = CATEGORY::PRINCIPAL, const std::string& aDefaultValue = "",
+                  const std::string& legacy_unused_value [[maybe_unused]] = "", const std::string& aDescription = "",
+                  bool aIsSpiceInstanceParam = false, bool aIsInstanceParam = false,
+                  const std::string& aSpiceModelName = "", const std::string& aSpiceInstanceName = "",
                   std::vector<std::string> aEnumValues = {} ) :
-                name( aName ),
-                id( aId ),
-                dir( aDir ),
-                type( aType ),
-                unit( aUnit ),
-                category( aCategory ),
-                defaultValue( aDefaultValue ),
-                description( aDescription ),
-                isSpiceInstanceParam( aIsSpiceInstanceParam ),
-                isInstanceParam( aIsInstanceParam ),
-                spiceModelName( aSpiceModelName ),
-                spiceInstanceName( aSpiceInstanceName ),
-                enumValues( std::move( aEnumValues ) )
-            {}
+                    name( aName ),
+                    id( aId ),
+                    dir( aDir ),
+                    type( aType ),
+                    unit( aUnit ),
+                    category( aCategory ),
+                    defaultValue( aDefaultValue ),
+                    description( aDescription ),
+                    isSpiceInstanceParam( aIsSpiceInstanceParam ),
+                    isInstanceParam( aIsInstanceParam ),
+                    spiceModelName( aSpiceModelName ),
+                    spiceInstanceName( aSpiceInstanceName ),
+                    enumValues( std::move( aEnumValues ) )
+            {
+            }
 
             bool Matches( const std::string& aName ) const;
 
@@ -388,21 +297,19 @@ public:
 
         PARAM( const INFO& aInfo ) :
                 info( aInfo )
-        {}
-
-        bool Matches( const std::string& aName ) const
         {
-            return info.Matches( aName );
         }
 
-        std::string  value;
-        const INFO&  info;
+        bool Matches( const std::string& aName ) const { return info.Matches( aName ); }
+
+        std::string value;
+        const INFO& info;
     };
 
 
     static DEVICE_INFO DeviceInfo( DEVICE_T aDeviceType );
-    static INFO TypeInfo( TYPE aType );
-    static SPICE_INFO SpiceInfo( TYPE aType );
+    static INFO        TypeInfo( TYPE aType );
+    static SPICE_INFO  SpiceInfo( TYPE aType );
 
 
     static TYPE ReadTypeFromFields( const std::vector<SCH_FIELD>& aFields, bool aResolve, int aDepth,
@@ -426,7 +333,7 @@ public:
                                               std::span<const wxString> aPins, REPORTER& aReporter,
                                               bool aAllowRawFallback );
 
-    const SPICE_GENERATOR& SpiceGenerator() const { return *m_spiceGenerator; }
+    const SPICE_GENERATOR&      SpiceGenerator() const { return *m_spiceGenerator; }
     const SIM_MODEL_SERIALIZER& Serializer() const { return *m_serializer; }
 
     /**
@@ -435,8 +342,9 @@ public:
      * library file and IBIS models emit a per-reference device cache; every other model
      * contributes nothing.  Overrides that resolve library paths need a non-null aSchematic.
      */
-    virtual std::vector<wxString> GetSpiceIncludes( const SPICE_ITEM& aItem [[maybe_unused]], SCHEMATIC* aSchematic [[maybe_unused]],
-                                                    REPORTER& aReporter [[maybe_unused]] ) const
+    virtual std::vector<wxString> GetSpiceIncludes( const SPICE_ITEM& aItem [[maybe_unused]],
+                                                    SCHEMATIC*        aSchematic [[maybe_unused]],
+                                                    REPORTER&         aReporter [[maybe_unused]] ) const
     {
         return {};
     }
@@ -448,7 +356,7 @@ public:
     SIM_MODEL() = delete;
     SIM_MODEL( const SIM_MODEL& aOther ) = delete;
     SIM_MODEL( SIM_MODEL&& aOther ) = default;
-    SIM_MODEL& operator=(SIM_MODEL&& aOther ) = delete;
+    SIM_MODEL& operator=( SIM_MODEL&& aOther ) = delete;
 
     void ReadDataFields( const std::vector<SCH_FIELD>* aFields, bool aResolve, int aDepth,
                          std::span<const wxString> aPins );
@@ -461,31 +369,30 @@ public:
     void AddPin( const SIM_MODEL_PIN& aPin );
     void ClearPins();
 
-    int FindModelPinIndex( const std::string& aSymbolPinNumber );
+    int  FindModelPinIndex( const std::string& aSymbolPinNumber );
     void AddParam( const PARAM::INFO& aInfo );
 
     DEVICE_INFO GetDeviceInfo() const { return DeviceInfo( GetDeviceType() ); }
-    INFO GetTypeInfo() const { return TypeInfo( GetType() ); }
+    INFO        GetTypeInfo() const { return TypeInfo( GetType() ); }
 
     DEVICE_T GetDeviceType() const { return GetTypeInfo().deviceType; }
-    TYPE GetType() const { return m_type; }
+    TYPE     GetType() const { return m_type; }
 
     const SIM_MODEL* GetBaseModel() const { return m_baseModel; }
-    virtual void SetBaseModel( const SIM_MODEL& aBaseModel );
+    virtual void     SetBaseModel( const SIM_MODEL& aBaseModel );
 
     virtual std::vector<std::string> GetPinNames() const { return {}; }
 
-    int GetPinCount() const { return static_cast<int>( m_modelPins.size() ); }
+    int                  GetPinCount() const { return static_cast<int>( m_modelPins.size() ); }
     const SIM_MODEL_PIN& GetPin( unsigned aIndex ) const { return m_modelPins.at( aIndex ); }
 
     std::vector<std::reference_wrapper<const SIM_MODEL_PIN>> GetPins() const;
 
-    void AssignSymbolPinNumberToModelPin( int aPinIndex, const wxString& aSymbolPinNumber );
-    virtual void AssignSymbolPinNumberToModelPin( const std::string& aPinName,
-                                                  const wxString& aSymbolPinNumber );
+    void         AssignSymbolPinNumberToModelPin( int aPinIndex, const wxString& aSymbolPinNumber );
+    virtual void AssignSymbolPinNumberToModelPin( const std::string& aPinName, const wxString& aSymbolPinNumber );
 
 
-    int GetParamCount() const { return static_cast<int>( m_params.size() ); }
+    int                  GetParamCount() const { return static_cast<int>( m_params.size() ); }
     virtual const PARAM& GetParam( unsigned aParamIndex ) const; // Return base parameter unless it's overridden.
 
     virtual const PARAM* GetTunerParam() const { return nullptr; }
@@ -493,7 +400,7 @@ public:
     const PARAM* FindParam( const std::string& aParamName ) const;
 
     const PARAM& GetParamOverride( unsigned aParamIndex ) const; // Return the actual parameter.
-    const PARAM& GetBaseParam( unsigned aParamIndex ) const; // Always return base parameter if it exists.
+    const PARAM& GetBaseParam( unsigned aParamIndex ) const;     // Always return base parameter if it exists.
 
 
     void SetParamValue( int aParamIndex, const std::string& aValue,
@@ -515,19 +422,18 @@ public:
     }
     bool IsStoredInValue() const { return m_isStoredInValue; }
 
-    virtual void SwitchSingleEndedDiff( bool aDiff [[maybe_unused]] ) { };
+    virtual void SwitchSingleEndedDiff( bool aDiff [[maybe_unused]] ) {};
 
     /** aPins follows lexical symbol-pin number order, including duplicate numbers. */
     static bool InferSimModel( const wxString& aPrefix, std::span<const wxString> aPins,
                                std::vector<SCH_FIELD>* aFields, bool aResolve, int aDepth,
-                               SIM_VALUE_GRAMMAR::NOTATION aNotation, wxString* aDeviceType,
-                               wxString* aModelType, wxString* aModelParams, wxString* aPinMap );
+                               SIM_VALUE_GRAMMAR::NOTATION aNotation, wxString* aDeviceType, wxString* aModelType,
+                               wxString* aModelParams, wxString* aPinMap );
 
     template <class T>
     static bool InferSimModel( T& aSymbol, std::vector<SCH_FIELD>* aFields, bool aResolve, int aDepth,
-                               SIM_VALUE_GRAMMAR::NOTATION aNotation, wxString* aDeviceType,
-                               wxString* aModelType, wxString* aModelParams, wxString* aPinMap,
-                               const SCH_SHEET_PATH* aSheetPath = nullptr );
+                               SIM_VALUE_GRAMMAR::NOTATION aNotation, wxString* aDeviceType, wxString* aModelType,
+                               wxString* aModelParams, wxString* aPinMap, const SCH_SHEET_PATH* aSheetPath = nullptr );
 
     template <class T>
     static void MigrateSimModel( T& aSymbol, const PROJECT* aProject );
@@ -542,7 +448,7 @@ protected:
 
     void createPins( std::span<const wxString> aSymbolPins );
 
-    virtual int doFindParam( const std::string& aParamName ) const;
+    virtual int  doFindParam( const std::string& aParamName ) const;
     virtual void doSetParamValue( int aParamIndex, const std::string& aValue );
 
 private:
@@ -555,9 +461,9 @@ protected:
     std::unique_ptr<SIM_MODEL_SERIALIZER> m_serializer;
 
 private:
-    std::unique_ptr<SPICE_GENERATOR>      m_spiceGenerator;
+    std::unique_ptr<SPICE_GENERATOR> m_spiceGenerator;
 
-    const TYPE                            m_type;
-    bool                                  m_isEnabled;
-    bool                                  m_isStoredInValue;
+    const TYPE m_type;
+    bool       m_isEnabled;
+    bool       m_isStoredInValue;
 };

@@ -34,21 +34,19 @@ class PAGED_DIALOG;
 class RESETTABLE_PANEL : public wxPanel
 {
 public:
-    RESETTABLE_PANEL( wxWindow* aParent, wxWindowID aId = wxID_ANY,
-                      const wxPoint& aPos = wxDefaultPosition,
-                      const wxSize& aSize = wxSize( -1,-1 ),
-                      long aStyle = wxTAB_TRAVERSAL,
-                      const wxString& aName = wxEmptyString )
-        : wxPanel( aParent, aId, aPos, aSize, aStyle | wxRESETTABLE, aName )
+    RESETTABLE_PANEL( wxWindow* aParent, wxWindowID aId = wxID_ANY, const wxPoint& aPos = wxDefaultPosition,
+                      const wxSize& aSize = wxSize( -1, -1 ), long aStyle = wxTAB_TRAVERSAL,
+                      const wxString& aName = wxEmptyString ) :
+            wxPanel( aParent, aId, aPos, aSize, aStyle | wxRESETTABLE, aName )
     {
         Bind( wxEVT_COMMAND_BUTTON_CLICKED,
-                [&]( wxCommandEvent& aCmd )
-                {
-                    if( aCmd.GetId() == ID_RESET_PANEL )
-                        ResetPanel();
-                    else
-                        aCmd.Skip();
-                } );
+              [&]( wxCommandEvent& aCmd )
+              {
+                  if( aCmd.GetId() == ID_RESET_PANEL )
+                      ResetPanel();
+                  else
+                      aCmd.Skip();
+              } );
     }
 
     /**
@@ -61,10 +59,7 @@ public:
      *
      * @return the tooltip
      */
-    virtual wxString GetResetTooltip() const
-    {
-        return _( "Reset all settings on this page to their default" );
-    }
+    virtual wxString GetResetTooltip() const { return _( "Reset all settings on this page to their default" ); }
 
     /**
      * Overridden to supply the reset button tooltip when queried with { -INT_MAX, INT_MAX }.

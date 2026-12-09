@@ -95,8 +95,8 @@ public:
      */
     RHI_FramebufferHandle Composite( RHI_FramebufferHandle aAccumulationFBO, uint32_t aWidth, uint32_t aHeight,
                                      const std::vector<COMPOSITOR_LAYER>& aLayers,
-                                     const float* aBackgroundColor = nullptr,
-                                     const std::function<void()>& aDrawOnTop = {} );
+                                     const float*                         aBackgroundColor = nullptr,
+                                     const std::function<void()>&         aDrawOnTop = {} );
 
     RHI_BindGroupLayoutHandle GetSingleTexLayout() const { return m_singleTexLayout; }
     RHI_BufferHandle          GetQuadVB() const { return m_quadVB; }
@@ -112,8 +112,7 @@ public:
 private:
     void compositeLayer( const COMPOSITOR_LAYER& aLayer );
 
-    RHI_BindGroupHandle bindFBOTexture( RHI_FramebufferHandle aFBO,
-                                        RHI_BindGroupLayoutHandle aLayout,
+    RHI_BindGroupHandle bindFBOTexture( RHI_FramebufferHandle aFBO, RHI_BindGroupLayoutHandle aLayout,
                                         uint32_t aGroupIndex );
 
     RHI_DEVICE& m_device;

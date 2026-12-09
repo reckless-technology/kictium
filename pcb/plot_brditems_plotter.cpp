@@ -17,29 +17,29 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#include <algorithm>                          // for min
-#include <cmath>                              // for abs
+#include <algorithm> // for min
+#include <cmath>     // for abs
 
-#include <geometry/seg.h>                     // for SEG
+#include <geometry/seg.h> // for SEG
 #include <geometry/shape_circle.h>
 #include <geometry/shape_ellipse.h>
-#include <geometry/shape_line_chain.h>        // for SHAPE_LINE_CHAIN
-#include <geometry/shape_poly_set.h>          // for SHAPE_POLY_SET, SHAPE_P...
+#include <geometry/shape_line_chain.h> // for SHAPE_LINE_CHAIN
+#include <geometry/shape_poly_set.h>   // for SHAPE_POLY_SET, SHAPE_P...
 #include <geometry/shape_rect.h>
 #include <geometry/shape_segment.h>
 #include <string_utils.h>
 #include <macros.h>
-#include <math/util.h>                        // for KiROUND
-#include <math/vector2d.h>                    // for VECTOR2I
+#include <math/util.h>     // for KiROUND
+#include <math/vector2d.h> // for VECTOR2I
 #include <plotters/plotter_gerber.h>
 #include <trigo.h>
 #include <font/stroke_font.h>
 #include <gal/gal_display_options.h>
 #include <callback_gal.h>
-#include <core/typeinfo.h>                    // for dyn_cast, PCB_DIMENSION_T
+#include <core/typeinfo.h> // for dyn_cast, PCB_DIMENSION_T
 #include <gbr_metadata.h>
-#include <gbr_netlist_metadata.h>             // for GBR_NETLIST_METADATA
-#include <layer_ids.h>                        // for LSET, IsCopperLayer
+#include <gbr_netlist_metadata.h> // for GBR_NETLIST_METADATA
+#include <layer_ids.h>            // for LSET, IsCopperLayer
 #include <lset.h>
 #include <drill/drill_enumerator.h>
 #include <drill/drill_chart_model.h>
@@ -49,7 +49,7 @@
 #include <pcb_drill_chart.h>
 #include <pcb_drill_map.h>
 #include <pcbplot.h>
-#include <pcb_plot_params.h>                  // for PCB_PLOT_PARAMS, PCB_PL...
+#include <pcb_plot_params.h> // for PCB_PLOT_PARAMS, PCB_PL...
 #include <advanced_config.h>
 
 #include <line_ending.h>
@@ -66,7 +66,7 @@
 #include <zone.h>
 #include <pcb_barcode.h>
 
-#include <wx/debug.h>                         // for wxASSERT_MSG
+#include <wx/debug.h> // for wxASSERT_MSG
 
 
 COLOR4D BRDITEMS_PLOTTER::getColor( int aLayer ) const
@@ -115,8 +115,9 @@ void BRDITEMS_PLOTTER::PlotPadNumber( const PAD* aPad, const COLOR4D& aColor ) c
     if( aPad->GetShape( PADSTACK::TEMP_ALL_LAYERS ) != PAD_SHAPE::CUSTOM )
     {
         // Don't allow a 45° rotation to bloat a pad's bounding box unnecessarily
-        int limit = KiROUND( std::min( aPad->GetSize( PADSTACK::TEMP_ALL_LAYERS ).x,
-                                       aPad->GetSize( PADSTACK::TEMP_ALL_LAYERS ).y ) * 1.1 );
+        int limit = KiROUND(
+                std::min( aPad->GetSize( PADSTACK::TEMP_ALL_LAYERS ).x, aPad->GetSize( PADSTACK::TEMP_ALL_LAYERS ).y )
+                * 1.1 );
 
         if( padsize.x > limit && padsize.y > limit )
         {
@@ -203,9 +204,7 @@ void BRDITEMS_PLOTTER::PlotPad( const PAD* aPad, PCB_LAYER_ID aLayer, const COLO
             // Currently, Pcbnew does not handle embedded component, so we disable the .P
             // attribute on internal layers
             // Note the Gerber doc is not really clear about through holes pads about the .P
-            metadata.SetNetAttribType( GBR_NETLIST_METADATA::GBR_NETINFO_NET
-                                            | GBR_NETLIST_METADATA::GBR_NETINFO_CMP );
-
+            metadata.SetNetAttribType( GBR_NETLIST_METADATA::GBR_NETINFO_NET | GBR_NETLIST_METADATA::GBR_NETINFO_CMP );
         }
 
         // Some attributes are reserved to the external copper layers:
@@ -215,15 +214,15 @@ void BRDITEMS_PLOTTER::PlotPad( const PAD* aPad, PCB_LAYER_ID aLayer, const COLO
         // has its aperture attribute set to GBR_APERTURE_ATTRIB_CONDUCTOR
         switch( aPad->GetAttribute() )
         {
-        case PAD_ATTRIB::NPTH:       // Mechanical pad through hole
+        case PAD_ATTRIB::NPTH: // Mechanical pad through hole
             metadata.SetApertureAttrib( GBR_APERTURE_METADATA::GBR_APERTURE_ATTRIB_WASHERPAD );
             break;
 
-        case PAD_ATTRIB::PTH :       // Pad through hole, a hole is also expected
+        case PAD_ATTRIB::PTH: // Pad through hole, a hole is also expected
             metadata.SetApertureAttrib( GBR_APERTURE_METADATA::GBR_APERTURE_ATTRIB_COMPONENTPAD );
             break;
 
-        case PAD_ATTRIB::CONN:       // Connector pads, no solder paste but with solder mask.
+        case PAD_ATTRIB::CONN: // Connector pads, no solder paste but with solder mask.
             if( plotOnExternalCopperLayer )
                 metadata.SetApertureAttrib( GBR_APERTURE_METADATA::GBR_APERTURE_ATTRIB_CONNECTORPAD );
             break;
@@ -234,8 +233,8 @@ void BRDITEMS_PLOTTER::PlotPad( const PAD* aPad, PCB_LAYER_ID aLayer, const COLO
             // metadata.SetApertureAttrib( "internal" );
             break;
 
-        case PAD_ATTRIB::SMD:        // SMD pads (on external copper layer only)
-                                     // with solder paste and mask
+        case PAD_ATTRIB::SMD: // SMD pads (on external copper layer only)
+                              // with solder paste and mask
             if( plotOnExternalCopperLayer )
                 metadata.SetApertureAttrib( GBR_APERTURE_METADATA::GBR_APERTURE_ATTRIB_SMDPAD_CUDEF );
             break;
@@ -245,7 +244,7 @@ void BRDITEMS_PLOTTER::PlotPad( const PAD* aPad, PCB_LAYER_ID aLayer, const COLO
         // that replace previous aperture attribute:
         switch( aPad->GetProperty() )
         {
-        case PAD_PROP::BGA:          // Only applicable to outer layers
+        case PAD_PROP::BGA: // Only applicable to outer layers
             if( plotOnExternalCopperLayer )
                 metadata.SetApertureAttrib( GBR_APERTURE_METADATA::GBR_APERTURE_ATTRIB_BGAPAD_CUDEF );
             break;
@@ -258,7 +257,7 @@ void BRDITEMS_PLOTTER::PlotPad( const PAD* aPad, PCB_LAYER_ID aLayer, const COLO
             metadata.SetApertureAttrib( GBR_APERTURE_METADATA::GBR_APERTURE_ATTRIB_FIDUCIAL_LOCAL );
             break;
 
-        case PAD_PROP::TESTPOINT:    // Only applicable to outer layers
+        case PAD_PROP::TESTPOINT: // Only applicable to outer layers
             if( plotOnExternalCopperLayer )
                 metadata.SetApertureAttrib( GBR_APERTURE_METADATA::GBR_APERTURE_ATTRIB_TESTPOINT );
             break;
@@ -271,10 +270,9 @@ void BRDITEMS_PLOTTER::PlotPad( const PAD* aPad, PCB_LAYER_ID aLayer, const COLO
             metadata.SetApertureAttrib( GBR_APERTURE_METADATA::GBR_APERTURE_ATTRIB_CASTELLATEDPAD );
             break;
 
-        case PAD_PROP::PRESSFIT:    // used only in drill files
+        case PAD_PROP::PRESSFIT: // used only in drill files
         case PAD_PROP::NONE:
-        case PAD_PROP::MECHANICAL:
-            break;
+        case PAD_PROP::MECHANICAL: break;
         }
 
         // Ensure NPTH pads have *always* the GBR_APERTURE_ATTRIB_WASHERPAD attribute
@@ -295,14 +293,13 @@ void BRDITEMS_PLOTTER::PlotPad( const PAD* aPad, PCB_LAYER_ID aLayer, const COLO
         switch( aPad->GetShape( aLayer ) )
         {
         case PAD_SHAPE::CIRCLE:
-            m_plotter->ThickCircle( shape_pos, aPad->GetSize( aLayer ).x, GetSketchPadLineWidth(),
-                                    nullptr );
+            m_plotter->ThickCircle( shape_pos, aPad->GetSize( aLayer ).x, GetSketchPadLineWidth(), nullptr );
             break;
 
         case PAD_SHAPE::OVAL:
         {
-            m_plotter->ThickOval( shape_pos, aPad->GetSize( aLayer ), aPad->GetOrientation(),
-                                  GetSketchPadLineWidth(), nullptr );
+            m_plotter->ThickOval( shape_pos, aPad->GetSize( aLayer ), aPad->GetOrientation(), GetSketchPadLineWidth(),
+                                  nullptr );
             break;
         }
 
@@ -313,15 +310,13 @@ void BRDITEMS_PLOTTER::PlotPad( const PAD* aPad, PCB_LAYER_ID aLayer, const COLO
         case PAD_SHAPE::CUSTOM:
         {
             SHAPE_POLY_SET outline;
-            aPad->TransformShapeToPolygon( outline, aLayer, 0, m_plotter->GetPlotterArcHighDef(),
-                                           ERROR_INSIDE, false );
+            aPad->TransformShapeToPolygon( outline, aLayer, 0, m_plotter->GetPlotterArcHighDef(), ERROR_INSIDE, false );
 
             m_plotter->ThickPoly( outline, GetSketchPadLineWidth(), nullptr );
             break;
         }
 
-        default:
-            UNIMPLEMENTED_FOR( aPad->ShowPadShape( PADSTACK::TEMP_ALL_LAYERS ) );
+        default: UNIMPLEMENTED_FOR( aPad->ShowPadShape( PADSTACK::TEMP_ALL_LAYERS ) );
         }
 
         return;
@@ -329,9 +324,7 @@ void BRDITEMS_PLOTTER::PlotPad( const PAD* aPad, PCB_LAYER_ID aLayer, const COLO
 
     switch( aPad->GetShape( aLayer ) )
     {
-    case PAD_SHAPE::CIRCLE:
-        m_plotter->FlashPadCircle( shape_pos, aPad->GetSize( aLayer ).x, &metadata );
-        break;
+    case PAD_SHAPE::CIRCLE: m_plotter->FlashPadCircle( shape_pos, aPad->GetSize( aLayer ).x, &metadata ); break;
 
     case PAD_SHAPE::OVAL:
         m_plotter->FlashPadOval( shape_pos, aPad->GetSize( aLayer ), aPad->GetOrientation(), &metadata );
@@ -342,8 +335,7 @@ void BRDITEMS_PLOTTER::PlotPad( const PAD* aPad, PCB_LAYER_ID aLayer, const COLO
         break;
 
     case PAD_SHAPE::ROUNDRECT:
-        m_plotter->FlashPadRoundRect( shape_pos, aPad->GetSize( aLayer ),
-                                      aPad->GetRoundRectCornerRadius( aLayer ),
+        m_plotter->FlashPadRoundRect( shape_pos, aPad->GetSize( aLayer ), aPad->GetRoundRectCornerRadius( aLayer ),
                                       aPad->GetOrientation(), &metadata );
         break;
 
@@ -372,11 +364,10 @@ void BRDITEMS_PLOTTER::PlotPad( const PAD* aPad, PCB_LAYER_ID aLayer, const COLO
         {
             GERBER_PLOTTER* gerberPlotter = static_cast<GERBER_PLOTTER*>( m_plotter );
 
-            gerberPlotter->FlashPadChamferRoundRect( shape_pos, aPad->GetSize( aLayer ),
-                                                     aPad->GetRoundRectCornerRadius( aLayer ),
-                                                     aPad->GetChamferRectRatio( aLayer ),
-                                                     aPad->GetChamferPositions( aLayer ),
-                                                     aPad->GetOrientation(), &metadata );
+            gerberPlotter->FlashPadChamferRoundRect(
+                    shape_pos, aPad->GetSize( aLayer ), aPad->GetRoundRectCornerRadius( aLayer ),
+                    aPad->GetChamferRectRatio( aLayer ), aPad->GetChamferPositions( aLayer ), aPad->GetOrientation(),
+                    &metadata );
             break;
         }
 
@@ -389,11 +380,11 @@ void BRDITEMS_PLOTTER::PlotPad( const PAD* aPad, PCB_LAYER_ID aLayer, const COLO
 
         if( polygons->OutlineCount() )
         {
-            m_plotter->FlashPadCustom( shape_pos, aPad->GetSize( aLayer ), aPad->GetOrientation(),
-                                       polygons.get(), &metadata );
+            m_plotter->FlashPadCustom( shape_pos, aPad->GetSize( aLayer ), aPad->GetOrientation(), polygons.get(),
+                                       &metadata );
         }
     }
-        break;
+    break;
     }
 }
 
@@ -410,23 +401,17 @@ void BRDITEMS_PLOTTER::PlotFootprintTextItems( const FOOTPRINT* aFootprint ) con
     PCB_LAYER_ID    refLayer = reference->GetLayer();
 
     // Reference and value have special controls for forcing their plotting
-    if( GetPlotReference()
-            && m_layerMask[refLayer]
-            && reference->IsVisible()
-            && !( dnp && hideDNPItems( refLayer ) ) )
+    if( GetPlotReference() && m_layerMask[refLayer] && reference->IsVisible() && !( dnp && hideDNPItems( refLayer ) ) )
     {
         m_plotter->MarkFootprintPlotted( aFootprint );
         PlotText( reference, refLayer, reference->IsKnockout(), reference->GetFontMetrics(),
                   dnp && crossoutDNPItems( refLayer ) );
     }
 
-    const PCB_TEXT* value  = &aFootprint->Value();
+    const PCB_TEXT* value = &aFootprint->Value();
     PCB_LAYER_ID    valueLayer = value->GetLayer();
 
-    if( GetPlotValue()
-            && m_layerMask[valueLayer]
-            && value->IsVisible()
-            && !( dnp && hideDNPItems( valueLayer ) ) )
+    if( GetPlotValue() && m_layerMask[valueLayer] && value->IsVisible() && !( dnp && hideDNPItems( valueLayer ) ) )
     {
         m_plotter->MarkFootprintPlotted( aFootprint );
         PlotText( value, valueLayer, value->IsKnockout(), value->GetFontMetrics(), false );
@@ -490,9 +475,7 @@ void BRDITEMS_PLOTTER::PlotBoardGraphicItem( const BOARD_ITEM* item ) const
 {
     switch( item->Type() )
     {
-    case PCB_SHAPE_T:
-        PlotShape( static_cast<const PCB_SHAPE*>( item ) );
-        break;
+    case PCB_SHAPE_T: PlotShape( static_cast<const PCB_SHAPE*>( item ) ); break;
 
     case PCB_TEXT_T:
     {
@@ -520,9 +503,7 @@ void BRDITEMS_PLOTTER::PlotBoardGraphicItem( const BOARD_ITEM* item ) const
         break;
     }
 
-    case PCB_BARCODE_T:
-        PlotBarCode( static_cast<const PCB_BARCODE*>( item ) );
-        break;
+    case PCB_BARCODE_T: PlotBarCode( static_cast<const PCB_BARCODE*>( item ) ); break;
 
     case PCB_TABLE_T:
     case PCB_DRILL_CHART_T:
@@ -556,12 +537,9 @@ void BRDITEMS_PLOTTER::PlotBoardGraphicItem( const BOARD_ITEM* item ) const
         m_plotter->SetTextMode( GetTextMode() );
         break;
 
-    case PCB_TARGET_T:
-        PlotPcbTarget( static_cast<const PCB_TARGET*>( item ) );
-        break;
+    case PCB_TARGET_T: PlotPcbTarget( static_cast<const PCB_TARGET*>( item ) ); break;
 
-    default:
-        break;
+    default: break;
     }
 }
 
@@ -575,7 +553,7 @@ void BRDITEMS_PLOTTER::PlotDimension( const PCB_DIMENSION_BASE* aDim ) const
 
     // Set plot color (change WHITE to LIGHTGRAY because
     // the white items are not seen on a white paper or screen
-    m_plotter->SetColor( color != WHITE ? color : LIGHTGRAY);
+    m_plotter->SetColor( color != WHITE ? color : LIGHTGRAY );
 
     PlotText( aDim, aDim->GetLayer(), false, aDim->GetFontMetrics() );
 
@@ -603,7 +581,7 @@ void BRDITEMS_PLOTTER::PlotDimension( const PCB_DIMENSION_BASE* aDim ) const
         case SH_CIRCLE:
         {
             VECTOR2I start( shape->Centre() );
-            int radius = static_cast<const SHAPE_CIRCLE*>( shape.get() )->GetRadius();
+            int      radius = static_cast<const SHAPE_CIRCLE*>( shape.get() )->GetRadius();
 
             temp_item.SetShape( SHAPE_T::CIRCLE );
             temp_item.SetFilled( false );
@@ -614,8 +592,7 @@ void BRDITEMS_PLOTTER::PlotDimension( const PCB_DIMENSION_BASE* aDim ) const
             break;
         }
 
-        default:
-            break;
+        default: break;
         }
     }
 }
@@ -639,7 +616,7 @@ void BRDITEMS_PLOTTER::PlotPcbTarget( const PCB_TARGET* aMire ) const
     temp_item.SetStart( aMire->GetPosition() );
     radius = aMire->GetSize() / 3;
 
-    if( aMire->GetShape() )   // temp_item X
+    if( aMire->GetShape() ) // temp_item X
         radius = aMire->GetSize() / 2;
 
     // Draw the circle
@@ -650,12 +627,12 @@ void BRDITEMS_PLOTTER::PlotPcbTarget( const PCB_TARGET* aMire ) const
     temp_item.SetShape( SHAPE_T::SEGMENT );
 
     radius = aMire->GetSize() / 2;
-    dx1    = radius;
-    dy1    = 0;
-    dx2    = 0;
-    dy2    = radius;
+    dx1 = radius;
+    dy1 = 0;
+    dx2 = 0;
+    dy2 = radius;
 
-    if( aMire->GetShape() )    // Shape X
+    if( aMire->GetShape() ) // Shape X
     {
         dx1 = dy1 = radius;
         dx2 = dx1;
@@ -697,9 +674,7 @@ void BRDITEMS_PLOTTER::PlotFootprintGraphicItems( const FOOTPRINT* aFootprint ) 
 
         switch( item->Type() )
         {
-        case PCB_SHAPE_T:
-            PlotShape( static_cast<const PCB_SHAPE*>( item ) );
-            break;
+        case PCB_SHAPE_T: PlotShape( static_cast<const PCB_SHAPE*>( item ) ); break;
 
         case PCB_TEXTBOX_T:
         {
@@ -707,8 +682,7 @@ void BRDITEMS_PLOTTER::PlotFootprintGraphicItems( const FOOTPRINT* aFootprint ) 
 
             m_plotter->SetTextMode( PLOT_TEXT_MODE::STROKE );
 
-            PlotText( textbox, textbox->GetLayer(), textbox->IsKnockout(),
-                      textbox->GetFontMetrics() );
+            PlotText( textbox, textbox->GetLayer(), textbox->IsKnockout(), textbox->GetFontMetrics() );
 
             if( textbox->IsBorderEnabled() )
             {
@@ -722,9 +696,7 @@ void BRDITEMS_PLOTTER::PlotFootprintGraphicItems( const FOOTPRINT* aFootprint ) 
             break;
         }
 
-        case PCB_BARCODE_T:
-            PlotBarCode( static_cast<const PCB_BARCODE*>( item ) );
-            break;
+        case PCB_BARCODE_T: PlotBarCode( static_cast<const PCB_BARCODE*>( item ) ); break;
 
         case PCB_TABLE_T:
         case PCB_DRILL_CHART_T:
@@ -747,9 +719,7 @@ void BRDITEMS_PLOTTER::PlotFootprintGraphicItems( const FOOTPRINT* aFootprint ) 
         case PCB_DIM_CENTER_T:
         case PCB_DIM_RADIAL_T:
         case PCB_DIM_ORTHOGONAL_T:
-        case PCB_DIM_LEADER_T:
-            PlotDimension( static_cast<const PCB_DIMENSION_BASE*>( item ) );
-            break;
+        case PCB_DIM_LEADER_T: PlotDimension( static_cast<const PCB_DIMENSION_BASE*>( item ) ); break;
 
         case PCB_TEXT_T:
             // Plotted in PlotFootprintTextItems()
@@ -759,8 +729,7 @@ void BRDITEMS_PLOTTER::PlotFootprintGraphicItems( const FOOTPRINT* aFootprint ) 
             // Not plotted at all
             break;
 
-        default:
-            UNIMPLEMENTED_FOR( item->GetClass() );
+        default: UNIMPLEMENTED_FOR( item->GetClass() );
         }
     }
 }
@@ -773,9 +742,9 @@ static void* plotMetadata( PLOTTER* aPlotter, GBR_METADATA& aMetadata, const PLO
     // never writes to them, which is what lets a const plot hand them over at all.
     switch( aPlotter->GetPlotterType() )
     {
-    case PLOT_FORMAT::GERBER:   return &aMetadata;
-    case PLOT_FORMAT::DXF:      return const_cast<PLOT_PARAMS*>( aPlotOptions );
-    default:                    return nullptr;
+    case PLOT_FORMAT::GERBER: return &aMetadata;
+    case PLOT_FORMAT::DXF: return const_cast<PLOT_PARAMS*>( aPlotOptions );
+    default: return nullptr;
     }
 }
 
@@ -816,29 +785,26 @@ void BRDITEMS_PLOTTER::PlotText( const EDA_TEXT* aText, PCB_LAYER_ID aLayer, boo
 
     m_plotter->SetCurrentLineWidth( attrs.m_StrokeWidth );
 
-    const auto strikeoutText =
-            [&]( const PCB_TEXT* text )
-            {
-                SHAPE_POLY_SET  textPoly;
+    const auto strikeoutText = [&]( const PCB_TEXT* text )
+    {
+        SHAPE_POLY_SET textPoly;
 
-                text->TransformTextToPolySet( textPoly, 0, ARC_LOW_DEF, ERROR_INSIDE );
-                textPoly.Rotate( -text->GetDrawRotation(), text->GetDrawPos() );
+        text->TransformTextToPolySet( textPoly, 0, ARC_LOW_DEF, ERROR_INSIDE );
+        textPoly.Rotate( -text->GetDrawRotation(), text->GetDrawPos() );
 
-                BOX2I    rect = textPoly.BBox();
-                VECTOR2I start( rect.GetLeft() - attrs.m_StrokeWidth,
-                                ( rect.GetTop() + rect.GetBottom() ) / 2 );
-                VECTOR2I end( rect.GetRight() + attrs.m_StrokeWidth,
-                              ( rect.GetTop() + rect.GetBottom() ) / 2 );
+        BOX2I    rect = textPoly.BBox();
+        VECTOR2I start( rect.GetLeft() - attrs.m_StrokeWidth, ( rect.GetTop() + rect.GetBottom() ) / 2 );
+        VECTOR2I end( rect.GetRight() + attrs.m_StrokeWidth, ( rect.GetTop() + rect.GetBottom() ) / 2 );
 
-                RotatePoint( start, text->GetDrawPos(), text->GetDrawRotation() );
-                RotatePoint( end, text->GetDrawPos(), text->GetDrawRotation() );
+        RotatePoint( start, text->GetDrawPos(), text->GetDrawRotation() );
+        RotatePoint( end, text->GetDrawPos(), text->GetDrawRotation() );
 
-                m_plotter->ThickSegment( start, end, attrs.m_StrokeWidth, getMetadata() );
-            };
+        m_plotter->ThickSegment( start, end, attrs.m_StrokeWidth, getMetadata() );
+    };
 
     if( aIsKnockout )
     {
-        SHAPE_POLY_SET  finalPoly;
+        SHAPE_POLY_SET finalPoly;
 
         if( knockoutBox )
             knockoutBox->TransformTextToPolySet( finalPoly, 0, maxError, ERROR_INSIDE );
@@ -856,7 +822,8 @@ void BRDITEMS_PLOTTER::PlotText( const EDA_TEXT* aText, PCB_LAYER_ID aLayer, boo
         {
             KIGFX::GAL_DISPLAY_OPTIONS empty_opts;
 
-            CALLBACK_GAL callback_gal( empty_opts,
+            CALLBACK_GAL callback_gal(
+                    empty_opts,
                     // Stroke callback
                     [&]( const VECTOR2I& aPt1, const VECTOR2I& aPt2 )
                     {
@@ -873,15 +840,15 @@ void BRDITEMS_PLOTTER::PlotText( const EDA_TEXT* aText, PCB_LAYER_ID aLayer, boo
         else if( aText->IsMultilineAllowed() )
         {
             std::vector<VECTOR2I> positions;
-            wxArrayString strings_list;
+            wxArrayString         strings_list;
             wxStringSplit( shownText, strings_list, '\n' );
-            positions.reserve(  strings_list.Count() );
+            positions.reserve( strings_list.Count() );
 
             aText->GetLinePositions( m_plotter->RenderSettings(), positions, (int) strings_list.Count() );
 
             for( unsigned ii = 0; ii < strings_list.Count(); ii++ )
             {
-                wxString& txt =  strings_list.Item( ii );
+                wxString& txt = strings_list.Item( ii );
                 m_plotter->PlotText( positions[ii], color, txt, attrs, font, aFontMetrics, getMetadata() );
             }
 
@@ -927,7 +894,7 @@ void BRDITEMS_PLOTTER::PlotZone( const ZONE* aZone, PCB_LAYER_ID aLayer, const S
 
     m_plotter->SetColor( getColor( aLayer ) );
 
-    m_plotter->StartBlock( nullptr );    // Clean current object attributes
+    m_plotter->StartBlock( nullptr ); // Clean current object attributes
 
     /*
      * In non filled mode the outline is plotted, but not the filling items
@@ -953,7 +920,7 @@ void BRDITEMS_PLOTTER::PlotZone( const ZONE* aZone, PCB_LAYER_ID aLayer, const S
         }
     }
 
-    m_plotter->EndBlock( nullptr );    // Clear object attributes
+    m_plotter->EndBlock( nullptr ); // Clear object attributes
 }
 
 
@@ -962,17 +929,15 @@ void BRDITEMS_PLOTTER::PlotShape( const PCB_SHAPE* aShape ) const
     if( !( m_layerMask & aShape->GetLayerSet() ).any() )
         return;
 
-    int          thickness = aShape->GetWidth();
-    int          margin = thickness; // unclamped thickness (can be negative)
-    LINE_STYLE   lineStyle = aShape->GetStroke().GetLineStyle();
-    bool         onCopperLayer = ( LSET::AllCuMask() & m_layerMask ).any();
-    bool         onSolderMaskLayer = ( LSET( { F_Mask, B_Mask } ) & m_layerMask ).any();
-    bool         isSolidFill = aShape->IsSolidFill();
-    bool         isHatchedFill = aShape->IsHatchedFill();
+    int        thickness = aShape->GetWidth();
+    int        margin = thickness; // unclamped thickness (can be negative)
+    LINE_STYLE lineStyle = aShape->GetStroke().GetLineStyle();
+    bool       onCopperLayer = ( LSET::AllCuMask() & m_layerMask ).any();
+    bool       onSolderMaskLayer = ( LSET( { F_Mask, B_Mask } ) & m_layerMask ).any();
+    bool       isSolidFill = aShape->IsSolidFill();
+    bool       isHatchedFill = aShape->IsHatchedFill();
 
-    if( onSolderMaskLayer
-        && aShape->HasSolderMask()
-        && IsExternalCopperLayer( aShape->GetLayer() ) )
+    if( onSolderMaskLayer && aShape->HasSolderMask() && IsExternalCopperLayer( aShape->GetLayer() ) )
     {
         margin += 2 * aShape->GetSolderMaskExpansion();
         thickness = std::max( margin, 0 );
@@ -1120,33 +1085,32 @@ void BRDITEMS_PLOTTER::PlotShape( const PCB_SHAPE* aShape ) const
         case SHAPE_T::POLY:
             if( aShape->IsPolyShapeValid() )
             {
-                auto plotStrokeOutline =
-                        [&]( const SHAPE_LINE_CHAIN& aOutline, int aOutlineIdx )
-                        {
-                            if( aOutline.PointCount() < 2 )
-                                return;
+                auto plotStrokeOutline = [&]( const SHAPE_LINE_CHAIN& aOutline, int aOutlineIdx )
+                {
+                    if( aOutline.PointCount() < 2 )
+                        return;
 
-                            if( aShape->GetStartEnding().GetShortenDepth( thickness ) > 0
-                                || aShape->GetEndEnding().GetShortenDepth( thickness ) > 0 )
-                            {
-                                std::vector<VECTOR2I> pts;
+                    if( aShape->GetStartEnding().GetShortenDepth( thickness ) > 0
+                        || aShape->GetEndEnding().GetShortenDepth( thickness ) > 0 )
+                    {
+                        std::vector<VECTOR2I> pts;
 
-                                if( !aShape->GetShortenedBodyPolyPoints( aOutline, aOutlineIdx, pts, thickness ) )
-                                    return;
+                        if( !aShape->GetShortenedBodyPolyPoints( aOutline, aOutlineIdx, pts, thickness ) )
+                            return;
 
-                                SHAPE_LINE_CHAIN shortened;
+                        SHAPE_LINE_CHAIN shortened;
 
-                                for( const VECTOR2I& pt : pts )
-                                    shortened.Append( pt );
+                        for( const VECTOR2I& pt : pts )
+                            shortened.Append( pt );
 
-                                shortened.SetClosed( aOutline.IsClosed() );
-                                m_plotter->PlotPoly( shortened, FILL_T::NO_FILL, thickness, getMetadata() );
-                            }
-                            else
-                            {
-                                m_plotter->PlotPoly( aOutline, FILL_T::NO_FILL, thickness, getMetadata() );
-                            }
-                        };
+                        shortened.SetClosed( aOutline.IsClosed() );
+                        m_plotter->PlotPoly( shortened, FILL_T::NO_FILL, thickness, getMetadata() );
+                    }
+                    else
+                    {
+                        m_plotter->PlotPoly( aOutline, FILL_T::NO_FILL, thickness, getMetadata() );
+                    }
+                };
 
                 if( m_plotter->GetPlotterType() == PLOT_FORMAT::DXF && GetDXFPlotMode() == SKETCH )
                 {
@@ -1240,7 +1204,7 @@ void BRDITEMS_PLOTTER::PlotShape( const PCB_SHAPE* aShape ) const
                 rect.SetRadius( radius );
 
                 SHAPE_LINE_CHAIN outline = rect.Outline();
-                SHAPE_POLY_SET  poly( outline );
+                SHAPE_POLY_SET   poly( outline );
 
                 FILL_T fill_mode = isSolidFill ? FILL_T::FILLED_SHAPE : FILL_T::NO_FILL;
 
@@ -1293,8 +1257,7 @@ void BRDITEMS_PLOTTER::PlotShape( const PCB_SHAPE* aShape ) const
             break;
         }
 
-        default:
-            UNIMPLEMENTED_FOR( aShape->SHAPE_T_asString() );
+        default: UNIMPLEMENTED_FOR( aShape->SHAPE_T_asString() );
         }
     }
     else
@@ -1303,8 +1266,7 @@ void BRDITEMS_PLOTTER::PlotShape( const PCB_SHAPE* aShape ) const
 
         for( SHAPE* shape : shapes )
         {
-            STROKE_PARAMS::Stroke( shape, lineStyle, aShape->GetWidth(),
-                                   m_plotter->RenderSettings(),
+            STROKE_PARAMS::Stroke( shape, lineStyle, aShape->GetWidth(), m_plotter->RenderSettings(),
                                    [&]( const VECTOR2I& a, const VECTOR2I& b )
                                    {
                                        m_plotter->ThickSegment( a, b, thickness, getMetadata() );
@@ -1397,10 +1359,10 @@ void BRDITEMS_PLOTTER::PlotTableBorders( const PCB_TABLE* aTable ) const
                     SHAPE_SEGMENT seg( ptA, ptB );
 
                     STROKE_PARAMS::Stroke( &seg, lineStyle, lineWidth, m_plotter->RenderSettings(),
-                            [&]( const VECTOR2I& a, const VECTOR2I& b )
-                            {
-                                m_plotter->ThickSegment( a, b, lineWidth, getMetadata() );
-                            } );
+                                           [&]( const VECTOR2I& a, const VECTOR2I& b )
+                                           {
+                                               m_plotter->ThickSegment( a, b, lineWidth, getMetadata() );
+                                           } );
                 }
             } );
 }
@@ -1454,7 +1416,7 @@ void BRDITEMS_PLOTTER::PlotDrillMarks() const
        - In DXF they go into the 'WHITE' layer. This could be useful.
      */
     if( m_plotter->GetPlotterType() != PLOT_FORMAT::DXF || GetDXFPlotMode() == FILLED )
-         m_plotter->SetColor( WHITE );
+        m_plotter->SetColor( WHITE );
 
     for( PCB_TRACK* track : m_board->Tracks() )
     {
@@ -1466,10 +1428,8 @@ void BRDITEMS_PLOTTER::PlotDrillMarks() const
             if( ( via->GetLayerSet() & m_layerMask ).none() )
                 continue;
 
-            plotOneDrillMark( PAD_DRILL_SHAPE::CIRCLE, via->GetStart(),
-                              VECTOR2I( via->GetDrillValue(), 0 ),
-                              VECTOR2I( via->GetWidth( PADSTACK::TEMP_ALL_LAYERS ), 0 ),
-                              ANGLE_0, smallDrill );
+            plotOneDrillMark( PAD_DRILL_SHAPE::CIRCLE, via->GetStart(), VECTOR2I( via->GetDrillValue(), 0 ),
+                              VECTOR2I( via->GetWidth( PADSTACK::TEMP_ALL_LAYERS ), 0 ), ANGLE_0, smallDrill );
         }
     }
 
@@ -1542,13 +1502,11 @@ void BRDITEMS_PLOTTER::PlotDrillSymbols( PCB_LAYER_ID aLayer ) const
     // API-created board need not
     for( const PCB_DRILL_MAP* map : maps )
     {
-
         const std::shared_ptr<const SHAPE_POLY_SET> outlines = map->GetBoardOutlines();
 
         for( int ii = 0; ii < outlines->OutlineCount(); ++ii )
         {
-            m_plotter->PlotPoly( outlines->COutline( ii ), FILL_T::NO_FILL, profile.GetSymbolWidth(),
-                                 getMetadata() );
+            m_plotter->PlotPoly( outlines->COutline( ii ), FILL_T::NO_FILL, profile.GetSymbolWidth(), getMetadata() );
 
             for( int jj = 0; jj < outlines->HoleCount( ii ); ++jj )
             {
@@ -1588,8 +1546,7 @@ void BRDITEMS_PLOTTER::PlotDrillSymbols( PCB_LAYER_ID aLayer ) const
                     const wxString text =
                             assignment.m_MarkMode == DRILL_MARK_MODE::LETTER
                                     ? assignment.m_Letter
-                                    : wxString::Format( wxT( "%.2f" ),
-                                                        pcbIUScale.IUTomm( op.m_Diameter ) );
+                                    : wxString::Format( wxT( "%.2f" ), pcbIUScale.IUTomm( op.m_Diameter ) );
 
                     TEXT_ATTRIBUTES attrs;
                     attrs.m_Size = VECTOR2I( map->GetSymbolSize(), map->GetSymbolSize() );
@@ -1597,19 +1554,16 @@ void BRDITEMS_PLOTTER::PlotDrillSymbols( PCB_LAYER_ID aLayer ) const
                     attrs.m_Halign = GR_TEXT_H_ALIGN_CENTER;
                     attrs.m_Valign = GR_TEXT_V_ALIGN_CENTER;
 
-                    m_plotter->PlotText( pos, getColor( aLayer ), text, attrs, nullptr,
-                                         KIFONT::METRICS::Default() );
+                    m_plotter->PlotText( pos, getColor( aLayer ), text, attrs, nullptr, KIFONT::METRICS::Default() );
                 }
 
                 if( map->GetGuideCross() )
                 {
                     const int reach = map->GetSymbolSize();
 
-                    m_plotter->ThickSegment( pos - VECTOR2I( reach, 0 ),
-                                             pos + VECTOR2I( reach, 0 ),
+                    m_plotter->ThickSegment( pos - VECTOR2I( reach, 0 ), pos + VECTOR2I( reach, 0 ),
                                              profile.GetSymbolWidth(), getMetadata() );
-                    m_plotter->ThickSegment( pos - VECTOR2I( 0, reach ),
-                                             pos + VECTOR2I( 0, reach ),
+                    m_plotter->ThickSegment( pos - VECTOR2I( 0, reach ), pos + VECTOR2I( 0, reach ),
                                              profile.GetSymbolWidth(), getMetadata() );
                 }
 
@@ -1621,8 +1575,7 @@ void BRDITEMS_PLOTTER::PlotDrillSymbols( PCB_LAYER_ID aLayer ) const
                 }
                 else if( map->GetOutlineSlots() && op.m_IsSlot )
                 {
-                    m_plotter->ThickOval( pos, op.m_SizeXY, op.m_Orientation,
-                                          profile.GetSymbolWidth(), getMetadata() );
+                    m_plotter->ThickOval( pos, op.m_SizeXY, op.m_Orientation, profile.GetSymbolWidth(), getMetadata() );
                 }
             }
         }
@@ -1634,7 +1587,6 @@ void BRDITEMS_PLOTTER::PlotDrillSymbols( PCB_LAYER_ID aLayer ) const
 
 void BRDITEMS_PLOTTER::PlotChartSymbols( const PCB_DRILL_CHART* aChart ) const
 {
-
     if( aChart->GetSymbolColumn() < 0 || aChart->RowShapes().empty() )
         return;
 
@@ -1653,8 +1605,7 @@ void BRDITEMS_PLOTTER::PlotChartSymbols( const PCB_DRILL_CHART* aChart ) const
         const BOX2I box = cell->GetBoundingBox();
 
         // Same fit as the painter, so the plotted chart matches what was on screen
-        const int size = std::min<int>( profile.GetSymbolSize(),
-                                        std::min( box.GetWidth(), box.GetHeight() ) * 2 / 3 );
+        const int size = std::min<int>( profile.GetSymbolSize(), std::min( box.GetWidth(), box.GetHeight() ) * 2 / 3 );
 
         if( size > 0 )
             m_plotter->Marker( box.GetCenter(), size, DRILL_MARKERS::CuratedShape( shapeIndex ) );

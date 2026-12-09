@@ -69,8 +69,7 @@ void SYMBOL_EDIT_FRAME::ImportSymbol()
             allWildcardsStr << wxT( "*." ) << formatWildcardExt( ext ) << wxT( ";" );
     }
 
-    fileFiltersStr = _( "All supported formats" ) + wxT( "|" ) + allWildcardsStr + wxT( "|" )
-                     + fileFiltersStr;
+    fileFiltersStr = _( "All supported formats" ) + wxT( "|" ) + allWildcardsStr + wxT( "|" ) + fileFiltersStr;
 
     wxFileDialog fileDlg( this, _( "Import Symbol" ), m_mruPath, wxEmptyString, fileFiltersStr,
                           wxFD_OPEN | wxFD_FILE_MUST_EXIST );
@@ -107,16 +106,15 @@ void SYMBOL_EDIT_FRAME::ImportSymbol()
 
     // Load and import each selected symbol
     IO_RELEASER<SCH_IO> pi( SCH_IO_MGR::FindPlugin( piType ) );
-    wxString firstImported;
-    int importedCount = 0;
-    int skippedCount = 0;
+    wxString            firstImported;
+    int                 importedCount = 0;
+    int                 skippedCount = 0;
 
     for( const wxString& symbolName : selectedSymbols )
     {
         auto conflictIt = conflictResolutions.find( symbolName );
 
-        if( conflictIt != conflictResolutions.end()
-            && conflictIt->second == CONFLICT_RESOLUTION::SKIP )
+        if( conflictIt != conflictResolutions.end() && conflictIt->second == CONFLICT_RESOLUTION::SKIP )
         {
             skippedCount++;
             continue;
@@ -156,5 +154,3 @@ void SYMBOL_EDIT_FRAME::ImportSymbol()
         }
     }
 }
-
-

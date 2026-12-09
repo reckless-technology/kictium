@@ -69,10 +69,10 @@ private:
     void onPDFColorChoice( wxCommandEvent& event ) override;
 
     // other functions
-    void reInitDialog();     // initialization after calling drill dialog
-    void applyPlotSettings();
-    PLOT_FORMAT getPlotFormat();
-    wxString    getSelectedVariant() const;
+    void            reInitDialog(); // initialization after calling drill dialog
+    void            applyPlotSettings();
+    PLOT_FORMAT     getPlotFormat();
+    wxString        getSelectedVariant() const;
     COLOR_SETTINGS* getColorSettings() const;
     COLOR_SETTINGS* getEditorColorSettings() const;
 
@@ -89,32 +89,32 @@ private:
     void syncAllCopperLayers();
 
 private:
-    PCB_EDIT_FRAME*     m_editFrame;
-    LSEQ                m_layerList;                // List to hold CheckListBox layer numbers
-    double              m_XScaleAdjust;             // X scale factor adjust to compensate
-                                                    // plotter X scaling error
-    double              m_YScaleAdjust;             // X scale factor adjust to compensate
-                                                    // plotter Y scaling error
-    int                 m_PSWidthAdjust;            // Global width correction for exact line width
-                                                    // in postscript output.
-                                                    // this is a correction factor for tracks width
-                                                    // when plotted
-    int                 m_widthAdjustMinValue;      // Global track width limits
-    int                 m_widthAdjustMaxValue;      // tracks width will be "clipped" whenever the
-                                                    // m_PSWidthAdjust to these limits.
-    UNIT_BINDER         m_trackWidthCorrection;
+    PCB_EDIT_FRAME* m_editFrame;
+    LSEQ            m_layerList;    // List to hold CheckListBox layer numbers
+    double          m_XScaleAdjust; // X scale factor adjust to compensate
+                                    // plotter X scaling error
+    double m_YScaleAdjust;          // X scale factor adjust to compensate
+                                    // plotter Y scaling error
+    int m_PSWidthAdjust;            // Global width correction for exact line width
+                                    // in postscript output.
+                                    // this is a correction factor for tracks width
+                                    // when plotted
+    int m_widthAdjustMinValue;      // Global track width limits
+    int m_widthAdjustMaxValue;      // tracks width will be "clipped" whenever the
+                                    // m_PSWidthAdjust to these limits.
+    UNIT_BINDER m_trackWidthCorrection;
 
-    wxString            m_DRCWarningTemplate;
+    wxString m_DRCWarningTemplate;
 
-    PCB_PLOT_PARAMS     m_plotOpts;
+    PCB_PLOT_PARAMS m_plotOpts;
 
-    wxRearrangeList*    m_plotAllLayersList;
+    wxRearrangeList* m_plotAllLayersList;
 
-    STD_BITMAP_BUTTON*  m_bpMoveUp;
-    STD_BITMAP_BUTTON*  m_bpMoveDown;
+    STD_BITMAP_BUTTON* m_bpMoveUp;
+    STD_BITMAP_BUTTON* m_bpMoveDown;
 
     JOB_EXPORT_PCB_PLOT* m_job;
 
     /// The plot on all layers ordering the last time the dialog was opened.
-    static LSEQ         s_lastAllLayersOrder;
+    static LSEQ s_lastAllLayersOrder;
 };

@@ -35,7 +35,7 @@ namespace PADS_IO
 {
 class PARSER;
 struct ARC_POINT;
-}
+} // namespace PADS_IO
 
 class PCB_IO_PADS : public PCB_IO, public LAYER_MAPPABLE_PLUGIN
 {
@@ -45,7 +45,7 @@ public:
 
     const IO_FILE_DESC GetBoardFileDesc() const override;
     const IO_FILE_DESC GetLibraryDesc() const override;
-    long long GetLibraryTimestamp( const wxString& aLibraryPath ) const override;
+    long long          GetLibraryTimestamp( const wxString& aLibraryPath ) const override;
 
     bool CanReadBoard( const wxString& aFileName ) const override;
 
@@ -53,8 +53,8 @@ public:
      * Return the automapped layers. Non-static because copper layer mapping depends on the
      * current board, so the callback is bound to a PCB_IO_PADS instance.
      */
-    std::map<wxString, PCB_LAYER_ID> DefaultLayerMappingCallback(
-            const std::vector<INPUT_LAYER_DESC>& aInputLayerDescriptionVector );
+    std::map<wxString, PCB_LAYER_ID>
+    DefaultLayerMappingCallback( const std::vector<INPUT_LAYER_DESC>& aInputLayerDescriptionVector );
 
 protected:
     void loadBoard( const wxString& aFileName, BOARD& aBoard, bool aIsNewLoad,
@@ -69,32 +69,31 @@ private:
     /// Resolve a PADS decal/part UNITS letter to a nm-per-unit scale factor, or 0.0 to use
     /// the file's primary unit. The PADS letters are counterintuitive: `I` is Imperial
     /// (mils, not inches), `M` is Metric (mm, not mils).
-    double      decalUnitScale( const std::string& aUnits ) const;
+    double decalUnitScale( const std::string& aUnits ) const;
 
     /// Configure a PCB_SHAPE as an arc from two consecutive PADS points, applying the
     /// Y-axis winding fix.
-    void setPcbShapeArc( PCB_SHAPE* aShape, const PADS_IO::ARC_POINT& aPrev,
-                         const PADS_IO::ARC_POINT& aCurr );
+    void setPcbShapeArc( PCB_SHAPE* aShape, const PADS_IO::ARC_POINT& aPrev, const PADS_IO::ARC_POINT& aCurr );
 
-    void        loadBoardSetup();
-    void        loadNets();
-    void        loadFootprints();
-    void        loadReuseBlockGroups();
-    void        loadTestPoints();
-    void        loadTracksAndVias();
-    void        loadCopperShapes();
-    void        loadClusterGroups();
-    void        loadZones();
-    void        loadBoardOutline();
-    void        loadGraphicLines();
-    void        clearLoadingState();
+    void loadBoardSetup();
+    void loadNets();
+    void loadFootprints();
+    void loadReuseBlockGroups();
+    void loadTestPoints();
+    void loadTracksAndVias();
+    void loadCopperShapes();
+    void loadClusterGroups();
+    void loadZones();
+    void loadBoardOutline();
+    void loadGraphicLines();
+    void clearLoadingState();
 
     // Valid only during LoadBoard, cleared by clearLoadingState().
-    BOARD*                                      m_loadBoard = nullptr;
-    const PADS_IO::PARSER*                      m_parser = nullptr;
-    std::unique_ptr<PADS_PCB_CONVERTER>         m_converter;
-    std::map<std::string, std::string>          m_pinToNetMap;
-    std::map<std::string, std::string>          m_partToBlockMap;
-    int                                         m_testPointIndex = 1;
-    int                                         m_minObjectSize = 1000;
+    BOARD*                              m_loadBoard = nullptr;
+    const PADS_IO::PARSER*              m_parser = nullptr;
+    std::unique_ptr<PADS_PCB_CONVERTER> m_converter;
+    std::map<std::string, std::string>  m_pinToNetMap;
+    std::map<std::string, std::string>  m_partToBlockMap;
+    int                                 m_testPointIndex = 1;
+    int                                 m_minObjectSize = 1000;
 };

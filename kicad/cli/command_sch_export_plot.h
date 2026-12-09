@@ -29,10 +29,8 @@ namespace CLI
 class SCH_EXPORT_PLOT_COMMAND : public COMMAND
 {
 public:
-    SCH_EXPORT_PLOT_COMMAND( const std::string& aName,
-                             const std::string& aDescription,
-                             SCH_PLOT_FORMAT aPlotFormat,
-                             IO_TYPE         aOutputType );
+    SCH_EXPORT_PLOT_COMMAND( const std::string& aName, const std::string& aDescription, SCH_PLOT_FORMAT aPlotFormat,
+                             IO_TYPE aOutputType );
 
     SCH_PLOT_FORMAT m_plotFormat;
 

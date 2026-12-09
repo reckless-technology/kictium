@@ -21,19 +21,22 @@
 
 COLOR4D_VARIANT_DATA::COLOR4D_VARIANT_DATA() :
         wxVariantData()
-{}
+{
+}
 
 
 COLOR4D_VARIANT_DATA::COLOR4D_VARIANT_DATA( const wxString& aColorStr ) :
         wxVariantData(),
         m_color( aColorStr )
-{}
+{
+}
 
 
 COLOR4D_VARIANT_DATA::COLOR4D_VARIANT_DATA( const KIGFX::COLOR4D& aColor ) :
         wxVariantData(),
         m_color( aColor )
-{}
+{
+}
 
 
 bool COLOR4D_VARIANT_DATA::Eq( wxVariantData& aOther ) const

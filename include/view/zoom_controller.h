@@ -98,21 +98,15 @@ public:
      *                       which is the main steady_clock (this is probably what you want
      *                       for real usage).
      */
-    ACCELERATING_ZOOM_CONTROLLER( double aScale = DEFAULT_ACCELERATION_SCALE,
-                                  const TIMEOUT& aAccTimeout = DEFAULT_TIMEOUT,
+    ACCELERATING_ZOOM_CONTROLLER( double              aScale = DEFAULT_ACCELERATION_SCALE,
+                                  const TIMEOUT&      aAccTimeout = DEFAULT_TIMEOUT,
                                   TIMESTAMP_PROVIDER* aTimestampProv = nullptr );
 
     double GetScaleForRotation( int aRotation, int aWheelDelta = 0 ) override;
 
-    TIMEOUT GetTimeout() const
-    {
-        return m_accTimeout;
-    }
+    TIMEOUT GetTimeout() const { return m_accTimeout; }
 
-    void SetTimeout( const TIMEOUT& aNewTimeout )
-    {
-        m_accTimeout = aNewTimeout;
-    }
+    void SetTimeout( const TIMEOUT& aNewTimeout ) { m_accTimeout = aNewTimeout; }
 
 private:
     /// The timestamp provider to use (might be provided externally).

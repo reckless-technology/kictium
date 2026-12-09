@@ -73,104 +73,98 @@ bool SYMBOL_EDITOR_CONTROL::Init()
         LIBRARY_EDITOR_CONTROL* libraryTreeTool = m_toolMgr->GetTool<LIBRARY_EDITOR_CONTROL>();
         CONDITIONAL_MENU&       ctxMenu = m_menu->GetMenu();
 
-        auto libSelectedCondition =
-                [this]( const SELECTION& aSel [[maybe_unused]] )
-                {
-                    if( SYMBOL_EDIT_FRAME* editFrame = getEditFrame<SYMBOL_EDIT_FRAME>() )
-                    {
-                        LIB_ID sel = editFrame->GetTreeLIBID();
-                        return !sel.GetLibNickname().empty() && sel.GetLibItemName().empty();
-                    }
+        auto libSelectedCondition = [this]( const SELECTION& aSel [[maybe_unused]] )
+        {
+            if( SYMBOL_EDIT_FRAME* editFrame = getEditFrame<SYMBOL_EDIT_FRAME>() )
+            {
+                LIB_ID sel = editFrame->GetTreeLIBID();
+                return !sel.GetLibNickname().empty() && sel.GetLibItemName().empty();
+            }
 
-                    return false;
-                };
+            return false;
+        };
 
         // The libInferredCondition allows you to do things like New Symbol and Paste with a
         // symbol selected (in other words, when we know the library context even if the library
         // itself isn't selected.
-        auto libInferredCondition =
-                [this]( const SELECTION& aSel [[maybe_unused]] )
-                {
-                    if( SYMBOL_EDIT_FRAME* editFrame = getEditFrame<SYMBOL_EDIT_FRAME>() )
-                    {
-                        LIB_ID sel = editFrame->GetTreeLIBID();
-                        return !sel.GetLibNickname().empty();
-                    }
+        auto libInferredCondition = [this]( const SELECTION& aSel [[maybe_unused]] )
+        {
+            if( SYMBOL_EDIT_FRAME* editFrame = getEditFrame<SYMBOL_EDIT_FRAME>() )
+            {
+                LIB_ID sel = editFrame->GetTreeLIBID();
+                return !sel.GetLibNickname().empty();
+            }
 
+            return false;
+        };
+
+        auto symbolSelectedCondition = [this]( const SELECTION& aSel [[maybe_unused]] )
+        {
+            if( SYMBOL_EDIT_FRAME* editFrame = getEditFrame<SYMBOL_EDIT_FRAME>() )
+            {
+                LIB_ID sel = editFrame->GetTargetLibId();
+                return !sel.GetLibNickname().empty() && !sel.GetLibItemName().empty();
+            }
+
+            return false;
+        };
+
+        auto derivedSymbolSelectedCondition = [this]( const SELECTION& aSel [[maybe_unused]] )
+        {
+            if( SYMBOL_EDIT_FRAME* editFrame = getEditFrame<SYMBOL_EDIT_FRAME>() )
+            {
+                LIB_ID sel = editFrame->GetTargetLibId();
+
+                if( sel.GetLibNickname().empty() || sel.GetLibItemName().empty() )
                     return false;
-                };
 
-        auto symbolSelectedCondition =
-                [this]( const SELECTION& aSel [[maybe_unused]] )
-                {
-                    if( SYMBOL_EDIT_FRAME* editFrame = getEditFrame<SYMBOL_EDIT_FRAME>() )
-                    {
-                        LIB_ID sel = editFrame->GetTargetLibId();
-                        return !sel.GetLibNickname().empty() && !sel.GetLibItemName().empty();
-                    }
+                LIB_SYMBOL_LIBRARY_MANAGER& libMgr = editFrame->GetLibManager();
+                const LIB_SYMBOL*           sym = libMgr.GetSymbol( sel.GetLibItemName(), sel.GetLibNickname() );
 
+                return sym && sym->IsDerived();
+            }
+
+            return false;
+        };
+
+        auto relatedSymbolSelectedCondition = [this]( const SELECTION& aSel [[maybe_unused]] )
+        {
+            if( SYMBOL_EDIT_FRAME* editFrame = getEditFrame<SYMBOL_EDIT_FRAME>() )
+            {
+                LIB_ID sel = editFrame->GetTargetLibId();
+
+                if( sel.GetLibNickname().empty() || sel.GetLibItemName().empty() )
                     return false;
-                };
 
-        auto derivedSymbolSelectedCondition =
-                [this]( const SELECTION& aSel [[maybe_unused]] )
+                LIB_SYMBOL_LIBRARY_MANAGER& libMgr = editFrame->GetLibManager();
+                const LIB_SYMBOL*           sym = libMgr.GetSymbol( sel.GetLibItemName(), sel.GetLibNickname() );
+
+                // This runs on every menu evaluation, so ask for the answer and not the list
+                return ( sym && sym->IsDerived() )
+                       || libMgr.HasDerivedSymbols( sel.GetLibItemName(), sel.GetLibNickname() );
+            }
+
+            return false;
+        };
+
+        auto multiSymbolSelectedCondition = [this]( const SELECTION& aSel [[maybe_unused]] )
+        {
+            SYMBOL_EDIT_FRAME* editFrame = getEditFrame<SYMBOL_EDIT_FRAME>();
+
+            if( editFrame && editFrame->GetTreeSelectionCount() > 1 )
+            {
+                for( LIB_ID& sel : editFrame->GetSelectedLibIds() )
                 {
-                    if( SYMBOL_EDIT_FRAME* editFrame = getEditFrame<SYMBOL_EDIT_FRAME>() )
-                    {
-                        LIB_ID sel = editFrame->GetTargetLibId();
+                    if( !sel.IsValid() )
+                        return false;
+                }
 
-                        if( sel.GetLibNickname().empty() || sel.GetLibItemName().empty() )
-                            return false;
+                return true;
+            }
 
-                        LIB_SYMBOL_LIBRARY_MANAGER& libMgr = editFrame->GetLibManager();
-                        const LIB_SYMBOL* sym = libMgr.GetSymbol( sel.GetLibItemName(), sel.GetLibNickname() );
-
-                        return sym && sym->IsDerived();
-                    }
-
-                    return false;
-                };
-
-        auto relatedSymbolSelectedCondition =
-                [this]( const SELECTION& aSel [[maybe_unused]] )
-                {
-                    if( SYMBOL_EDIT_FRAME* editFrame = getEditFrame<SYMBOL_EDIT_FRAME>() )
-                    {
-                        LIB_ID sel = editFrame->GetTargetLibId();
-
-                        if( sel.GetLibNickname().empty() || sel.GetLibItemName().empty() )
-                            return false;
-
-                        LIB_SYMBOL_LIBRARY_MANAGER& libMgr = editFrame->GetLibManager();
-                        const LIB_SYMBOL* sym = libMgr.GetSymbol( sel.GetLibItemName(), sel.GetLibNickname() );
-
-                        // This runs on every menu evaluation, so ask for the answer and not the list
-                        return ( sym && sym->IsDerived() )
-                               || libMgr.HasDerivedSymbols( sel.GetLibItemName(), sel.GetLibNickname() );
-                    }
-
-                    return false;
-                };
-
-        auto multiSymbolSelectedCondition =
-                [this]( const SELECTION& aSel [[maybe_unused]] )
-                {
-                    SYMBOL_EDIT_FRAME* editFrame = getEditFrame<SYMBOL_EDIT_FRAME>();
-
-                    if( editFrame && editFrame->GetTreeSelectionCount() > 1 )
-                    {
-                        for( LIB_ID& sel : editFrame->GetSelectedLibIds() )
-                        {
-                            if( !sel.IsValid() )
-                                return false;
-                        }
-
-                        return true;
-                    }
-
-                    return false;
-                };
-/* not used, yet
+            return false;
+        };
+        /* not used, yet
         auto multiLibrarySelectedCondition =
                 [this]( const SELECTION& aSel )
                 {
@@ -190,71 +184,68 @@ bool SYMBOL_EDITOR_CONTROL::Init()
                     return false;
                 };
 */
-        auto canOpenExternally =
-                [this]( const SELECTION& aSel [[maybe_unused]] )
-                {
-                    // The option is shown if the lib has no current edits
-                    if( SYMBOL_EDIT_FRAME* editFrame = getEditFrame<SYMBOL_EDIT_FRAME>() )
-                    {
-                        LIB_SYMBOL_LIBRARY_MANAGER& libMgr = editFrame->GetLibManager();
-                        wxString                    libName = editFrame->GetTargetLibId().GetLibNickname();
-                        return !libMgr.IsLibraryModified( libName );
-                    }
+        auto canOpenExternally = [this]( const SELECTION& aSel [[maybe_unused]] )
+        {
+            // The option is shown if the lib has no current edits
+            if( SYMBOL_EDIT_FRAME* editFrame = getEditFrame<SYMBOL_EDIT_FRAME>() )
+            {
+                LIB_SYMBOL_LIBRARY_MANAGER& libMgr = editFrame->GetLibManager();
+                wxString                    libName = editFrame->GetTargetLibId().GetLibNickname();
+                return !libMgr.IsLibraryModified( libName );
+            }
 
+            return false;
+        };
+
+        auto isPackedLibraryCondition = [this]( const SELECTION& aSel [[maybe_unused]] )
+        {
+            // The option is shown if the lib has no current edits
+            if( SYMBOL_EDIT_FRAME* editFrame = getEditFrame<SYMBOL_EDIT_FRAME>() )
+            {
+                wxString                libName = editFrame->GetTargetLibId().GetLibNickname();
+                SYMBOL_LIBRARY_ADAPTER* adapter = PROJECT_SCH::SymbolLibAdapter( &editFrame->Prj() );
+
+                if( !adapter )
                     return false;
-                };
 
-        auto isPackedLibraryCondition =
-                [this]( const SELECTION& aSel [[maybe_unused]] )
-                {
-                    // The option is shown if the lib has no current edits
-                    if( SYMBOL_EDIT_FRAME* editFrame = getEditFrame<SYMBOL_EDIT_FRAME>() )
-                    {
-                        wxString                          libName = editFrame->GetTargetLibId().GetLibNickname();
-                        SYMBOL_LIBRARY_ADAPTER* adapter = PROJECT_SCH::SymbolLibAdapter( &editFrame->Prj() );
+                std::optional<LIBRARY_TABLE_ROW*> row = adapter->GetRow( libName );
 
-                        if( !adapter )
-                            return false;
-
-                        std::optional<LIBRARY_TABLE_ROW*> row = adapter->GetRow( libName );
-
-                        if( !row )
-                            return false;
-
-                        wxString uri = LIBRARY_MANAGER::ExpandURI( row.value()->URI(), editFrame->Prj() );
-
-                        return wxFileName::FileExists( uri );
-                    }
-
+                if( !row )
                     return false;
-                };
 
-        auto isUnpackedLibraryCondition =
-                [this]( const SELECTION& aSel [[maybe_unused]] )
-                {
-                    // The option is shown if the lib has no current edits
-                    if( SYMBOL_EDIT_FRAME* editFrame = getEditFrame<SYMBOL_EDIT_FRAME>() )
-                    {
-                        wxString                          libName = editFrame->GetTargetLibId().GetLibNickname();
-                        SYMBOL_LIBRARY_ADAPTER* adapter = PROJECT_SCH::SymbolLibAdapter( &editFrame->Prj() );
+                wxString uri = LIBRARY_MANAGER::ExpandURI( row.value()->URI(), editFrame->Prj() );
 
-                        if( !adapter )
-                            return false;
+                return wxFileName::FileExists( uri );
+            }
 
-                        std::optional<LIBRARY_TABLE_ROW*> row = adapter->GetRow( libName );
+            return false;
+        };
 
-                        if( !row )
-                            return false;
+        auto isUnpackedLibraryCondition = [this]( const SELECTION& aSel [[maybe_unused]] )
+        {
+            // The option is shown if the lib has no current edits
+            if( SYMBOL_EDIT_FRAME* editFrame = getEditFrame<SYMBOL_EDIT_FRAME>() )
+            {
+                wxString                libName = editFrame->GetTargetLibId().GetLibNickname();
+                SYMBOL_LIBRARY_ADAPTER* adapter = PROJECT_SCH::SymbolLibAdapter( &editFrame->Prj() );
 
-                        wxString uri = LIBRARY_MANAGER::ExpandURI( row.value()->URI(), editFrame->Prj() );
-
-                        return wxFileName::DirExists( uri );
-                    }
-
+                if( !adapter )
                     return false;
-                };
 
-// clang-format off
+                std::optional<LIBRARY_TABLE_ROW*> row = adapter->GetRow( libName );
+
+                if( !row )
+                    return false;
+
+                wxString uri = LIBRARY_MANAGER::ExpandURI( row.value()->URI(), editFrame->Prj() );
+
+                return wxFileName::DirExists( uri );
+            }
+
+            return false;
+        };
+
+        // clang-format off
         ctxMenu.AddItem( SCH_ACTIONS::newSymbol,                libInferredCondition, 10 );
         ctxMenu.AddItem( SCH_ACTIONS::deriveFromExistingSymbol, symbolSelectedCondition, 10 );
 
@@ -298,7 +289,7 @@ bool SYMBOL_EDITOR_CONTROL::Init()
 
         libraryTreeTool->AddContextMenuItems( &ctxMenu );
     }
-// clang-format on
+    // clang-format on
 
     return true;
 }
@@ -363,10 +354,9 @@ int SYMBOL_EDITOR_CONTROL::EditLibrarySymbol( const TOOL_EVENT& aEvent [[maybe_u
         const wxString libName = libId.GetLibNickname();
         const wxString symbolName = libId.GetLibItemName();
 
-        DisplayError( editFrame,
-                      wxString::Format( _( "Failed to load symbol %s from "
-                                           "library %s." ),
-                                        UnescapeString( symbolName ), UnescapeString( libName ) ) );
+        DisplayError( editFrame, wxString::Format( _( "Failed to load symbol %s from "
+                                                      "library %s." ),
+                                                   UnescapeString( symbolName ), UnescapeString( libName ) ) );
     }
     return 0;
 }
@@ -461,14 +451,13 @@ int SYMBOL_EDITOR_CONTROL::OpenDirectory( const TOOL_EVENT& aEvent [[maybe_unuse
     if( !m_isSymbolEditor )
         return 0;
 
-    LIBRARY_MANAGER& manager = Pgm().GetLibraryManager();
+    LIBRARY_MANAGER&   manager = Pgm().GetLibraryManager();
     SYMBOL_EDIT_FRAME* editFrame = getEditFrame<SYMBOL_EDIT_FRAME>();
 
     LIB_ID libId = editFrame->GetTreeLIBID();
 
-    wxString libName = libId.GetLibNickname();
-    std::optional<wxString> libItemName =
-        manager.GetFullURI( LIBRARY_TABLE_TYPE::SYMBOL, libName, true );
+    wxString                libName = libId.GetLibNickname();
+    std::optional<wxString> libItemName = manager.GetFullURI( LIBRARY_TABLE_TYPE::SYMBOL, libName, true );
 
     wxCHECK( libItemName, 0 );
 
@@ -529,8 +518,7 @@ int SYMBOL_EDITOR_CONTROL::OpenWithTextEditor( const TOOL_EVENT& aEvent [[maybe_
     LIB_ID   libId = editFrame->GetTreeLIBID();
     wxString libName = libId.GetLibNickname();
 
-    std::optional<wxString> optUri =
-        manager.GetFullURI( LIBRARY_TABLE_TYPE::SYMBOL, libName, true );
+    std::optional<wxString> optUri = manager.GetFullURI( LIBRARY_TABLE_TYPE::SYMBOL, libName, true );
 
     wxCHECK( optUri, 0 );
 
@@ -555,7 +543,7 @@ int SYMBOL_EDITOR_CONTROL::CutCopyDelete( const TOOL_EVENT& aEvt )
 
     if( aEvt.IsAction( &SCH_ACTIONS::cutSymbol ) || aEvt.IsAction( &SCH_ACTIONS::deleteSymbol ) )
     {
-        bool hasWritableLibs = false;
+        bool     hasWritableLibs = false;
         wxString msg;
 
         for( LIB_ID& sel : editFrame->GetSelectedLibIds() )
@@ -592,8 +580,8 @@ int SYMBOL_EDITOR_CONTROL::DuplicateSymbol( const TOOL_EVENT& aEvent )
     LIB_ID             sel = editFrame->GetTargetLibId();
     // DuplicateSymbol() is called to duplicate a symbol, or to paste a previously
     // saved symbol in clipboard
-    bool               isPasteAction = aEvent.IsAction( &SCH_ACTIONS::pasteSymbol );
-    wxString           msg;
+    bool     isPasteAction = aEvent.IsAction( &SCH_ACTIONS::pasteSymbol );
+    wxString msg;
 
     if( !sel.IsValid() && !isPasteAction )
     {
@@ -630,8 +618,8 @@ int SYMBOL_EDITOR_CONTROL::RenameSymbol( const TOOL_EVENT& aEvent [[maybe_unused
         return 0;
 
     SYMBOL_EDIT_FRAME*          editFrame = getEditFrame<SYMBOL_EDIT_FRAME>();
-    LIB_SYMBOL_LIBRARY_MANAGER& libMgr    = editFrame->GetLibManager();
-    LIBRARY_EDITOR_CONTROL*     libTool   = m_toolMgr->GetTool<LIBRARY_EDITOR_CONTROL>();
+    LIB_SYMBOL_LIBRARY_MANAGER& libMgr = editFrame->GetLibManager();
+    LIBRARY_EDITOR_CONTROL*     libTool = m_toolMgr->GetTool<LIBRARY_EDITOR_CONTROL>();
 
     LIB_ID   libId = editFrame->GetTreeLIBID();
     wxString libName = libId.GetLibNickname();
@@ -643,35 +631,34 @@ int SYMBOL_EDITOR_CONTROL::RenameSymbol( const TOOL_EVENT& aEvent [[maybe_unused
         return 0;
 
     if( !libTool->RenameLibrary( _( "Change Symbol Name" ), oldName,
-            [&]( const wxString& aNewName )
-            {
-                newName = EscapeString( aNewName, CTX_LIBID );
+                                 [&]( const wxString& aNewName )
+                                 {
+                                     newName = EscapeString( aNewName, CTX_LIBID );
 
-                if( newName.IsEmpty() )
-                {
-                    wxMessageBox( _( "Symbol must have a name." ) );
-                    return false;
-                }
+                                     if( newName.IsEmpty() )
+                                     {
+                                         wxMessageBox( _( "Symbol must have a name." ) );
+                                         return false;
+                                     }
 
-                // If no change, accept it without prompting
-                if( newName != oldName && libMgr.SymbolNameInUse( newName, libName ) )
-                {
-                    msg.Printf( _( "Symbol '%s' already exists in library '%s'." ),
-                                UnescapeString( newName ),
-                                libName );
+                                     // If no change, accept it without prompting
+                                     if( newName != oldName && libMgr.SymbolNameInUse( newName, libName ) )
+                                     {
+                                         msg.Printf( _( "Symbol '%s' already exists in library '%s'." ),
+                                                     UnescapeString( newName ), libName );
 
-                    KIDIALOG errorDlg( m_frame, msg, _( "Confirmation" ),
-                                       wxOK | wxCANCEL | wxICON_WARNING );
+                                         KIDIALOG errorDlg( m_frame, msg, _( "Confirmation" ),
+                                                            wxOK | wxCANCEL | wxICON_WARNING );
 
-                    errorDlg.SetOKLabel( _( "Overwrite" ) );
+                                         errorDlg.SetOKLabel( _( "Overwrite" ) );
 
-                    return errorDlg.ShowModal() == wxID_OK;
-                }
+                                         return errorDlg.ShowModal() == wxID_OK;
+                                     }
 
-                return true;
-            } ) )
+                                     return true;
+                                 } ) )
     {
-        return 0;   // cancelled by user
+        return 0; // cancelled by user
     }
 
     if( newName == oldName )
@@ -851,8 +838,8 @@ int SYMBOL_EDITOR_CONTROL::ExportView( const TOOL_EVENT& aEvent [[maybe_unused]]
 
     wxString projectPath = wxPathOnly( m_frame->Prj().GetProjectFullName() );
 
-    wxFileDialog dlg( editFrame, _( "Export View as PNG" ), projectPath, fn.GetFullName(),
-                      FILEEXT::PngFileWildcard(), wxFD_SAVE | wxFD_OVERWRITE_PROMPT );
+    wxFileDialog dlg( editFrame, _( "Export View as PNG" ), projectPath, fn.GetFullName(), FILEEXT::PngFileWildcard(),
+                      wxFD_SAVE | wxFD_OVERWRITE_PROMPT );
 
     KIPLATFORM::UI::AllowNetworkFileSystems( &dlg );
 
@@ -995,10 +982,8 @@ int SYMBOL_EDITOR_CONTROL::ExportSymbolAsSVG( const TOOL_EVENT& aEvent [[maybe_u
 
     wxString pro_dir = wxPathOnly( m_frame->Prj().GetProjectFullName() );
 
-    wxString fullFileName = wxFileSelector( _( "SVG File Name" ), pro_dir, fn.GetFullName(),
-                                            FILEEXT::SVGFileExtension, FILEEXT::SVGFileWildcard(),
-                                            wxFD_SAVE,
-                                            m_frame );
+    wxString fullFileName = wxFileSelector( _( "SVG File Name" ), pro_dir, fn.GetFullName(), FILEEXT::SVGFileExtension,
+                                            FILEEXT::SVGFileWildcard(), wxFD_SAVE, m_frame );
 
     if( !fullFileName.IsEmpty() )
     {
@@ -1053,7 +1038,7 @@ int SYMBOL_EDITOR_CONTROL::AddSymbolToSchematic( const TOOL_EVENT& aEvent [[mayb
         SYMBOL_EDIT_FRAME* editFrame = getEditFrame<SYMBOL_EDIT_FRAME>();
 
         libSymbol = editFrame->GetCurSymbol();
-        unit      = editFrame->GetUnit();
+        unit = editFrame->GetUnit();
         bodyStyle = editFrame->GetBodyStyle();
 
         if( libSymbol )
@@ -1064,7 +1049,7 @@ int SYMBOL_EDITOR_CONTROL::AddSymbolToSchematic( const TOOL_EVENT& aEvent [[mayb
         SYMBOL_VIEWER_FRAME* viewerFrame = getEditFrame<SYMBOL_VIEWER_FRAME>();
 
         libSymbol = viewerFrame->GetSelectedSymbol();
-        unit      = viewerFrame->GetUnit();
+        unit = viewerFrame->GetUnit();
         bodyStyle = viewerFrame->GetBodyStyle();
 
         if( libSymbol )
@@ -1075,7 +1060,7 @@ int SYMBOL_EDITOR_CONTROL::AddSymbolToSchematic( const TOOL_EVENT& aEvent [[mayb
     {
         SCH_EDIT_FRAME* schframe = (SCH_EDIT_FRAME*) m_frame->Kiway().Player( FRAME_SCH, false );
 
-        if( !schframe )      // happens when the schematic editor is not active (or closed)
+        if( !schframe ) // happens when the schematic editor is not active (or closed)
         {
             DisplayErrorMessage( m_frame, _( "No schematic currently open." ) );
             return 0;
@@ -1090,8 +1075,7 @@ int SYMBOL_EDITOR_CONTROL::AddSymbolToSchematic( const TOOL_EVENT& aEvent [[mayb
             return 0;
         }
 
-        SCH_SYMBOL* symbol = new SCH_SYMBOL( *libSymbol, libId, &schframe->GetCurrentSheet(),
-                                             unit, bodyStyle );
+        SCH_SYMBOL* symbol = new SCH_SYMBOL( *libSymbol, libId, &schframe->GetCurrentSheet(), unit, bodyStyle );
 
         symbol->SetParent( schframe->GetScreen() );
 
@@ -1242,9 +1226,8 @@ int SYMBOL_EDITOR_CONTROL::CompareLibraryWithFile( const TOOL_EVENT& aEvent [[ma
         return 0;
     }
 
-    wxFileDialog dlg( editFrame, _( "Choose Library to Compare With" ), wxEmptyString,
-                      wxEmptyString, FILEEXT::KiCadSymbolLibFileWildcard(),
-                      wxFD_OPEN | wxFD_FILE_MUST_EXIST );
+    wxFileDialog dlg( editFrame, _( "Choose Library to Compare With" ), wxEmptyString, wxEmptyString,
+                      FILEEXT::KiCadSymbolLibFileWildcard(), wxFD_OPEN | wxFD_FILE_MUST_EXIST );
 
     if( dlg.ShowModal() != wxID_OK )
         return 0;
@@ -1254,8 +1237,7 @@ int SYMBOL_EDITOR_CONTROL::CompareLibraryWithFile( const TOOL_EVENT& aEvent [[ma
 
     if( !otherFn.GetExt().IsSameAs( FILEEXT::KiCadSymbolLibFileExtension, false ) )
     {
-        editFrame->ShowInfoBarError(
-                _( "Select a KiCad symbol library file (.kicad_sym)." ) );
+        editFrame->ShowInfoBarError( _( "Select a KiCad symbol library file (.kicad_sym)." ) );
         return 0;
     }
 
@@ -1282,19 +1264,17 @@ int SYMBOL_EDITOR_CONTROL::CompareLibraryWithFile( const TOOL_EVENT& aEvent [[ma
     {
         auto loaded = KICAD_DIFF::SYM_LIB_DIFFER::LoadLibrary( otherPath );
         afterStorage = std::move( loaded.first );
-        afterMap     = std::move( loaded.second );
+        afterMap = std::move( loaded.second );
     }
     catch( const IO_ERROR& ioe )
     {
-        editFrame->ShowInfoBarError( wxString::Format( _( "Failed to load %s: %s" ),
-                                                       otherPath, ioe.What() ) );
+        editFrame->ShowInfoBarError( wxString::Format( _( "Failed to load %s: %s" ), otherPath, ioe.What() ) );
         return 0;
     }
     catch( const std::exception& e )
     {
-        editFrame->ShowInfoBarError( wxString::Format( _( "Failed to load %s: %s" ),
-                                                       otherPath,
-                                                       wxString::FromUTF8( e.what() ) ) );
+        editFrame->ShowInfoBarError(
+                wxString::Format( _( "Failed to load %s: %s" ), otherPath, wxString::FromUTF8( e.what() ) ) );
         return 0;
     }
 
@@ -1318,64 +1298,63 @@ void SYMBOL_EDITOR_CONTROL::setTransitions()
 {
     Go( &SYMBOL_EDITOR_CONTROL::ExportForOlderVersion, ACTIONS::exportForOlderVersion.MakeEvent() );
     Go( &SYMBOL_EDITOR_CONTROL::ExportToAltium, ACTIONS::exportToAltium.MakeEvent() );
-    Go( &SYMBOL_EDITOR_CONTROL::AddLibrary,            ACTIONS::newLibrary.MakeEvent() );
-    Go( &SYMBOL_EDITOR_CONTROL::AddLibrary,            ACTIONS::addLibrary.MakeEvent() );
-    Go( &SYMBOL_EDITOR_CONTROL::AddSymbol,             SCH_ACTIONS::newSymbol.MakeEvent() );
-    Go( &SYMBOL_EDITOR_CONTROL::AddSymbol,             SCH_ACTIONS::deriveFromExistingSymbol.MakeEvent() );
-    Go( &SYMBOL_EDITOR_CONTROL::AddSymbol,             SCH_ACTIONS::importSymbol.MakeEvent() );
-    Go( &SYMBOL_EDITOR_CONTROL::EditSymbol,            SCH_ACTIONS::editSymbol.MakeEvent() );
-    Go( &SYMBOL_EDITOR_CONTROL::EditLibrarySymbol,     SCH_ACTIONS::editLibSymbolWithLibEdit.MakeEvent() );
+    Go( &SYMBOL_EDITOR_CONTROL::AddLibrary, ACTIONS::newLibrary.MakeEvent() );
+    Go( &SYMBOL_EDITOR_CONTROL::AddLibrary, ACTIONS::addLibrary.MakeEvent() );
+    Go( &SYMBOL_EDITOR_CONTROL::AddSymbol, SCH_ACTIONS::newSymbol.MakeEvent() );
+    Go( &SYMBOL_EDITOR_CONTROL::AddSymbol, SCH_ACTIONS::deriveFromExistingSymbol.MakeEvent() );
+    Go( &SYMBOL_EDITOR_CONTROL::AddSymbol, SCH_ACTIONS::importSymbol.MakeEvent() );
+    Go( &SYMBOL_EDITOR_CONTROL::EditSymbol, SCH_ACTIONS::editSymbol.MakeEvent() );
+    Go( &SYMBOL_EDITOR_CONTROL::EditLibrarySymbol, SCH_ACTIONS::editLibSymbolWithLibEdit.MakeEvent() );
 
-    Go( &SYMBOL_EDITOR_CONTROL::DdAddLibrary,          ACTIONS::ddAddLibrary.MakeEvent() );
+    Go( &SYMBOL_EDITOR_CONTROL::DdAddLibrary, ACTIONS::ddAddLibrary.MakeEvent() );
 
-    Go( &SYMBOL_EDITOR_CONTROL::Save,                  ACTIONS::save.MakeEvent() );
-    Go( &SYMBOL_EDITOR_CONTROL::Save,                  SCH_ACTIONS::saveLibraryAs.MakeEvent() );
-    Go( &SYMBOL_EDITOR_CONTROL::Save,                  SCH_ACTIONS::saveSymbolAs.MakeEvent() );
-    Go( &SYMBOL_EDITOR_CONTROL::Save,                  SCH_ACTIONS::saveLibraryAsPacked.MakeEvent() );
-    Go( &SYMBOL_EDITOR_CONTROL::Save,                  SCH_ACTIONS::saveLibraryAsUnpacked.MakeEvent() );
-    Go( &SYMBOL_EDITOR_CONTROL::Save,                  SCH_ACTIONS::saveSymbolCopyAs.MakeEvent() );
-    Go( &SYMBOL_EDITOR_CONTROL::Save,                  ACTIONS::saveAll.MakeEvent() );
-    Go( &SYMBOL_EDITOR_CONTROL::Revert,                ACTIONS::revert.MakeEvent() );
+    Go( &SYMBOL_EDITOR_CONTROL::Save, ACTIONS::save.MakeEvent() );
+    Go( &SYMBOL_EDITOR_CONTROL::Save, SCH_ACTIONS::saveLibraryAs.MakeEvent() );
+    Go( &SYMBOL_EDITOR_CONTROL::Save, SCH_ACTIONS::saveSymbolAs.MakeEvent() );
+    Go( &SYMBOL_EDITOR_CONTROL::Save, SCH_ACTIONS::saveLibraryAsPacked.MakeEvent() );
+    Go( &SYMBOL_EDITOR_CONTROL::Save, SCH_ACTIONS::saveLibraryAsUnpacked.MakeEvent() );
+    Go( &SYMBOL_EDITOR_CONTROL::Save, SCH_ACTIONS::saveSymbolCopyAs.MakeEvent() );
+    Go( &SYMBOL_EDITOR_CONTROL::Save, ACTIONS::saveAll.MakeEvent() );
+    Go( &SYMBOL_EDITOR_CONTROL::Revert, ACTIONS::revert.MakeEvent() );
 
-    Go( &SYMBOL_EDITOR_CONTROL::DuplicateSymbol,       SCH_ACTIONS::duplicateSymbol.MakeEvent() );
-    Go( &SYMBOL_EDITOR_CONTROL::RenameSymbol,          SCH_ACTIONS::renameSymbol.MakeEvent() );
-    Go( &SYMBOL_EDITOR_CONTROL::CutCopyDelete,         SCH_ACTIONS::deleteSymbol.MakeEvent() );
-    Go( &SYMBOL_EDITOR_CONTROL::CutCopyDelete,         SCH_ACTIONS::cutSymbol.MakeEvent() );
-    Go( &SYMBOL_EDITOR_CONTROL::CutCopyDelete,         SCH_ACTIONS::copySymbol.MakeEvent() );
-    Go( &SYMBOL_EDITOR_CONTROL::DuplicateSymbol,       SCH_ACTIONS::pasteSymbol.MakeEvent() );
-    Go( &SYMBOL_EDITOR_CONTROL::ExportSymbol,          SCH_ACTIONS::exportSymbol.MakeEvent() );
+    Go( &SYMBOL_EDITOR_CONTROL::DuplicateSymbol, SCH_ACTIONS::duplicateSymbol.MakeEvent() );
+    Go( &SYMBOL_EDITOR_CONTROL::RenameSymbol, SCH_ACTIONS::renameSymbol.MakeEvent() );
+    Go( &SYMBOL_EDITOR_CONTROL::CutCopyDelete, SCH_ACTIONS::deleteSymbol.MakeEvent() );
+    Go( &SYMBOL_EDITOR_CONTROL::CutCopyDelete, SCH_ACTIONS::cutSymbol.MakeEvent() );
+    Go( &SYMBOL_EDITOR_CONTROL::CutCopyDelete, SCH_ACTIONS::copySymbol.MakeEvent() );
+    Go( &SYMBOL_EDITOR_CONTROL::DuplicateSymbol, SCH_ACTIONS::pasteSymbol.MakeEvent() );
+    Go( &SYMBOL_EDITOR_CONTROL::ExportSymbol, SCH_ACTIONS::exportSymbol.MakeEvent() );
 
-    Go( &SYMBOL_EDITOR_CONTROL::FlattenSymbol,         SCH_ACTIONS::flattenSymbol.MakeEvent() );
+    Go( &SYMBOL_EDITOR_CONTROL::FlattenSymbol, SCH_ACTIONS::flattenSymbol.MakeEvent() );
 
-    Go( &SYMBOL_EDITOR_CONTROL::NextTab,               SCH_ACTIONS::nextSymbolTab.MakeEvent() );
-    Go( &SYMBOL_EDITOR_CONTROL::PrevTab,               SCH_ACTIONS::prevSymbolTab.MakeEvent() );
-    Go( &SYMBOL_EDITOR_CONTROL::CloseTab,              SCH_ACTIONS::closeSymbolTab.MakeEvent() );
+    Go( &SYMBOL_EDITOR_CONTROL::NextTab, SCH_ACTIONS::nextSymbolTab.MakeEvent() );
+    Go( &SYMBOL_EDITOR_CONTROL::PrevTab, SCH_ACTIONS::prevSymbolTab.MakeEvent() );
+    Go( &SYMBOL_EDITOR_CONTROL::CloseTab, SCH_ACTIONS::closeSymbolTab.MakeEvent() );
 
-    Go( &SYMBOL_EDITOR_CONTROL::OpenWithTextEditor,    ACTIONS::openWithTextEditor.MakeEvent() );
-    Go( &SYMBOL_EDITOR_CONTROL::OpenDirectory,         ACTIONS::openDirectory.MakeEvent() );
+    Go( &SYMBOL_EDITOR_CONTROL::OpenWithTextEditor, ACTIONS::openWithTextEditor.MakeEvent() );
+    Go( &SYMBOL_EDITOR_CONTROL::OpenDirectory, ACTIONS::openDirectory.MakeEvent() );
 
-    Go( &SYMBOL_EDITOR_CONTROL::ExportView,            SCH_ACTIONS::exportSymbolView.MakeEvent() );
-    Go( &SYMBOL_EDITOR_CONTROL::ExportSymbolAsSVG,     SCH_ACTIONS::exportSymbolAsSVG.MakeEvent() );
-    Go( &SYMBOL_EDITOR_CONTROL::AddSymbolToSchematic,  SCH_ACTIONS::addSymbolToSchematic.MakeEvent() );
+    Go( &SYMBOL_EDITOR_CONTROL::ExportView, SCH_ACTIONS::exportSymbolView.MakeEvent() );
+    Go( &SYMBOL_EDITOR_CONTROL::ExportSymbolAsSVG, SCH_ACTIONS::exportSymbolAsSVG.MakeEvent() );
+    Go( &SYMBOL_EDITOR_CONTROL::AddSymbolToSchematic, SCH_ACTIONS::addSymbolToSchematic.MakeEvent() );
 
-    Go( &SYMBOL_EDITOR_CONTROL::ShowElectricalTypes,   SCH_ACTIONS::showElectricalTypes.MakeEvent() );
-    Go( &SYMBOL_EDITOR_CONTROL::ShowPinNumbers,        SCH_ACTIONS::showPinNumbers.MakeEvent() );
-    Go( &SYMBOL_EDITOR_CONTROL::ToggleSyncedPinsMode,  SCH_ACTIONS::toggleSyncedPinsMode.MakeEvent() );
+    Go( &SYMBOL_EDITOR_CONTROL::ShowElectricalTypes, SCH_ACTIONS::showElectricalTypes.MakeEvent() );
+    Go( &SYMBOL_EDITOR_CONTROL::ShowPinNumbers, SCH_ACTIONS::showPinNumbers.MakeEvent() );
+    Go( &SYMBOL_EDITOR_CONTROL::ToggleSyncedPinsMode, SCH_ACTIONS::toggleSyncedPinsMode.MakeEvent() );
 
-    Go( &SYMBOL_EDITOR_CONTROL::ToggleProperties,      ACTIONS::showProperties.MakeEvent() );
-    Go( &SYMBOL_EDITOR_CONTROL::ToggleHiddenPins,      SCH_ACTIONS::showHiddenPins.MakeEvent() );
-    Go( &SYMBOL_EDITOR_CONTROL::ToggleHiddenFields,    SCH_ACTIONS::showHiddenFields.MakeEvent() );
-    Go( &SYMBOL_EDITOR_CONTROL::TogglePinAltIcons,     SCH_ACTIONS::togglePinAltIcons.MakeEvent() );
+    Go( &SYMBOL_EDITOR_CONTROL::ToggleProperties, ACTIONS::showProperties.MakeEvent() );
+    Go( &SYMBOL_EDITOR_CONTROL::ToggleHiddenPins, SCH_ACTIONS::showHiddenPins.MakeEvent() );
+    Go( &SYMBOL_EDITOR_CONTROL::ToggleHiddenFields, SCH_ACTIONS::showHiddenFields.MakeEvent() );
+    Go( &SYMBOL_EDITOR_CONTROL::TogglePinAltIcons, SCH_ACTIONS::togglePinAltIcons.MakeEvent() );
 
-    Go( &SYMBOL_EDITOR_CONTROL::ShowLibraryTable,      SCH_ACTIONS::showLibFieldsTable.MakeEvent() );
-    Go( &SYMBOL_EDITOR_CONTROL::ShowLibraryTable,      SCH_ACTIONS::showRelatedLibFieldsTable.MakeEvent() );
+    Go( &SYMBOL_EDITOR_CONTROL::ShowLibraryTable, SCH_ACTIONS::showLibFieldsTable.MakeEvent() );
+    Go( &SYMBOL_EDITOR_CONTROL::ShowLibraryTable, SCH_ACTIONS::showRelatedLibFieldsTable.MakeEvent() );
 
-    Go( &SYMBOL_EDITOR_CONTROL::CompareLibraryWithFile,
-        SCH_ACTIONS::compareLibraryWithFile.MakeEvent() );
+    Go( &SYMBOL_EDITOR_CONTROL::CompareLibraryWithFile, SCH_ACTIONS::compareLibraryWithFile.MakeEvent() );
 
-    Go( &SYMBOL_EDITOR_CONTROL::ChangeUnit,            SCH_ACTIONS::previousUnit.MakeEvent() );
-    Go( &SYMBOL_EDITOR_CONTROL::ChangeUnit,            SCH_ACTIONS::nextUnit.MakeEvent() );
+    Go( &SYMBOL_EDITOR_CONTROL::ChangeUnit, SCH_ACTIONS::previousUnit.MakeEvent() );
+    Go( &SYMBOL_EDITOR_CONTROL::ChangeUnit, SCH_ACTIONS::nextUnit.MakeEvent() );
 
-    Go( &SYMBOL_EDITOR_CONTROL::PreviousSymbol,        SCH_ACTIONS::previousSymbol.MakeEvent() );
-    Go( &SYMBOL_EDITOR_CONTROL::NextSymbol,            SCH_ACTIONS::nextSymbol.MakeEvent() );
+    Go( &SYMBOL_EDITOR_CONTROL::PreviousSymbol, SCH_ACTIONS::previousSymbol.MakeEvent() );
+    Go( &SYMBOL_EDITOR_CONTROL::NextSymbol, SCH_ACTIONS::nextSymbol.MakeEvent() );
 }

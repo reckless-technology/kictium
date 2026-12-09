@@ -48,7 +48,7 @@ static void configureFR4Microstrip( MICROSTRIP& aCalc )
     aCalc.SetParameter( TCP::FREQUENCY, 10.0e9 );    // 10 GHz operating
     aCalc.SetParameter( TCP::MUR, 1.0 );
     aCalc.SetParameter( TCP::MURC, 1.0 );
-    aCalc.SetParameter( TCP::SIGMA, 5.8e7 );         // copper
+    aCalc.SetParameter( TCP::SIGMA, 5.8e7 ); // copper
     aCalc.SetParameter( TCP::ROUGH, 0.0 );
 }
 
@@ -62,20 +62,17 @@ BOOST_AUTO_TEST_CASE( MicrostripFR4Z0Shift )
     configureFR4Microstrip( calc );
 
     // CONSTANT mode baseline
-    calc.SetParameter( TCP::DIELECTRIC_MODEL_SEL,
-                       static_cast<double>( DIELECTRIC_MODEL::CONSTANT ) );
+    calc.SetParameter( TCP::DIELECTRIC_MODEL_SEL, static_cast<double>( DIELECTRIC_MODEL::CONSTANT ) );
     calc.Analyse();
     const double z0_const = calc.GetParameter( TCP::Z0 );
 
     // DJORDJEVIC_SARKAR mode
     calc.SetParameter( TCP::EPSILONR_SPEC_FREQ, 1.0e9 );
-    calc.SetParameter( TCP::DIELECTRIC_MODEL_SEL,
-                       static_cast<double>( DIELECTRIC_MODEL::DJORDJEVIC_SARKAR ) );
+    calc.SetParameter( TCP::DIELECTRIC_MODEL_SEL, static_cast<double>( DIELECTRIC_MODEL::DJORDJEVIC_SARKAR ) );
     calc.Analyse();
     const double z0_ds = calc.GetParameter( TCP::Z0 );
 
-    BOOST_TEST_MESSAGE( "FR-4 microstrip 10 GHz: Z0_const=" << z0_const << " ohm, Z0_ds="
-                                                             << z0_ds << " ohm" );
+    BOOST_TEST_MESSAGE( "FR-4 microstrip 10 GHz: Z0_const=" << z0_const << " ohm, Z0_ds=" << z0_ds << " ohm" );
 
     const double shift = std::fabs( z0_ds - z0_const );
     BOOST_TEST( shift > 0.3 );
@@ -96,21 +93,18 @@ BOOST_AUTO_TEST_CASE( MicrostripFR4DielectricLossShift )
     configureFR4Microstrip( calc );
 
     // CONSTANT baseline alpha_d
-    calc.SetParameter( TCP::DIELECTRIC_MODEL_SEL,
-                       static_cast<double>( DIELECTRIC_MODEL::CONSTANT ) );
+    calc.SetParameter( TCP::DIELECTRIC_MODEL_SEL, static_cast<double>( DIELECTRIC_MODEL::CONSTANT ) );
     calc.Analyse();
     const double atten_d_const = calc.GetParameter( TCP::ATTEN_DILECTRIC );
 
     // DS mode alpha_d
     calc.SetParameter( TCP::EPSILONR_SPEC_FREQ, 1.0e9 );
-    calc.SetParameter( TCP::DIELECTRIC_MODEL_SEL,
-                       static_cast<double>( DIELECTRIC_MODEL::DJORDJEVIC_SARKAR ) );
+    calc.SetParameter( TCP::DIELECTRIC_MODEL_SEL, static_cast<double>( DIELECTRIC_MODEL::DJORDJEVIC_SARKAR ) );
     calc.Analyse();
     const double atten_d_ds = calc.GetParameter( TCP::ATTEN_DILECTRIC );
 
-    BOOST_TEST_MESSAGE( "FR-4 microstrip 10 GHz: atten_d_const=" << atten_d_const
-                                                                  << " dB, atten_d_ds="
-                                                                  << atten_d_ds << " dB" );
+    BOOST_TEST_MESSAGE( "FR-4 microstrip 10 GHz: atten_d_const=" << atten_d_const << " dB, atten_d_ds=" << atten_d_ds
+                                                                 << " dB" );
 
     BOOST_TEST( atten_d_const > 0.0 );
     BOOST_TEST( atten_d_ds > 0.0 );
@@ -142,22 +136,19 @@ BOOST_AUTO_TEST_CASE( CoaxFR4DispersionShift )
     calc.SetParameter( TCP::PHYS_LEN, 100.0e-3 );
     calc.SetParameter( TCP::FREQUENCY, 10.0e9 );
 
-    calc.SetParameter( TCP::DIELECTRIC_MODEL_SEL,
-                       static_cast<double>( DIELECTRIC_MODEL::CONSTANT ) );
+    calc.SetParameter( TCP::DIELECTRIC_MODEL_SEL, static_cast<double>( DIELECTRIC_MODEL::CONSTANT ) );
     calc.Analyse();
     const double z0_const = calc.GetParameter( TCP::Z0 );
     const double loss_d_const = calc.GetParameter( TCP::LOSS_DIELECTRIC );
 
     calc.SetParameter( TCP::EPSILONR_SPEC_FREQ, 1.0e9 );
-    calc.SetParameter( TCP::DIELECTRIC_MODEL_SEL,
-                       static_cast<double>( DIELECTRIC_MODEL::DJORDJEVIC_SARKAR ) );
+    calc.SetParameter( TCP::DIELECTRIC_MODEL_SEL, static_cast<double>( DIELECTRIC_MODEL::DJORDJEVIC_SARKAR ) );
     calc.Analyse();
     const double z0_ds = calc.GetParameter( TCP::Z0 );
     const double loss_d_ds = calc.GetParameter( TCP::LOSS_DIELECTRIC );
 
-    BOOST_TEST_MESSAGE( "Coax 10 GHz: Z0_const=" << z0_const << " Z0_ds=" << z0_ds
-                                                  << " loss_d_const=" << loss_d_const
-                                                  << " loss_d_ds=" << loss_d_ds );
+    BOOST_TEST_MESSAGE( "Coax 10 GHz: Z0_const=" << z0_const << " Z0_ds=" << z0_ds << " loss_d_const=" << loss_d_const
+                                                 << " loss_d_ds=" << loss_d_ds );
 
     // Z0 rises because eps_r drops at 10 GHz.  Z0 = ZF0 / (2 pi sqrt(eps_r)) * ln(Dout/Din).
     BOOST_TEST( z0_ds > z0_const );
@@ -167,8 +158,7 @@ BOOST_AUTO_TEST_CASE( CoaxFR4DispersionShift )
     // Loss is proportional to sqrt(eps_r) * tan d.  Expected ratio 1.0094.
     BOOST_TEST( loss_d_ds > loss_d_const );
     const double loss_ratio_expected = std::sqrt( 4.270924 / 4.4 ) * ( 0.020486 / 0.02 );
-    BOOST_TEST( loss_d_ds / loss_d_const == loss_ratio_expected,
-                boost::test_tools::tolerance( 0.005 ) );
+    BOOST_TEST( loss_d_ds / loss_d_const == loss_ratio_expected, boost::test_tools::tolerance( 0.005 ) );
 
     // Raw parameters must survive the swap-and-restore
     BOOST_TEST( calc.GetParameter( TCP::EPSILONR ) == 4.4 );
@@ -198,8 +188,7 @@ BOOST_AUTO_TEST_CASE( CoaxFR4SynthesizeDispersion )
     COAX calcConst;
     configure( calcConst );
     calcConst.SetSynthesizeTarget( TCP::PHYS_DIAM_OUT );
-    calcConst.SetParameter( TCP::DIELECTRIC_MODEL_SEL,
-                            static_cast<double>( DIELECTRIC_MODEL::CONSTANT ) );
+    calcConst.SetParameter( TCP::DIELECTRIC_MODEL_SEL, static_cast<double>( DIELECTRIC_MODEL::CONSTANT ) );
     BOOST_TEST( calcConst.Synthesize( SYNTHESIZE_OPTS::DEFAULT ) );
     const double dOut_const = calcConst.GetParameter( TCP::PHYS_DIAM_OUT );
     const double len_const = calcConst.GetParameter( TCP::PHYS_LEN );
@@ -208,16 +197,13 @@ BOOST_AUTO_TEST_CASE( CoaxFR4SynthesizeDispersion )
     configure( calcDs );
     calcDs.SetSynthesizeTarget( TCP::PHYS_DIAM_OUT );
     calcDs.SetParameter( TCP::EPSILONR_SPEC_FREQ, 1.0e9 );
-    calcDs.SetParameter( TCP::DIELECTRIC_MODEL_SEL,
-                         static_cast<double>( DIELECTRIC_MODEL::DJORDJEVIC_SARKAR ) );
+    calcDs.SetParameter( TCP::DIELECTRIC_MODEL_SEL, static_cast<double>( DIELECTRIC_MODEL::DJORDJEVIC_SARKAR ) );
     BOOST_TEST( calcDs.Synthesize( SYNTHESIZE_OPTS::DEFAULT ) );
     const double dOut_ds = calcDs.GetParameter( TCP::PHYS_DIAM_OUT );
     const double len_ds = calcDs.GetParameter( TCP::PHYS_LEN );
 
-    BOOST_TEST_MESSAGE( "Coax synth 10 GHz: Dout_const=" << dOut_const
-                                                         << " Dout_ds=" << dOut_ds
-                                                         << " len_const=" << len_const
-                                                         << " len_ds=" << len_ds );
+    BOOST_TEST_MESSAGE( "Coax synth 10 GHz: Dout_const=" << dOut_const << " Dout_ds=" << dOut_ds
+                                                         << " len_const=" << len_const << " len_ds=" << len_ds );
 
     // Dout = Din * exp(Z0 * sqrt(eps_r) / ZF0 * 2 pi).  Lower eps_r at 10 GHz shrinks
     // the exponent, so DS-mode Dout sits below the CONSTANT-mode Dout for identical
@@ -254,8 +240,7 @@ BOOST_AUTO_TEST_CASE( RectWaveguideFR4SynthesizeDispersion )
 
     RECTWAVEGUIDE calcConst;
     configure( calcConst );
-    calcConst.SetParameter( TCP::DIELECTRIC_MODEL_SEL,
-                            static_cast<double>( DIELECTRIC_MODEL::CONSTANT ) );
+    calcConst.SetParameter( TCP::DIELECTRIC_MODEL_SEL, static_cast<double>( DIELECTRIC_MODEL::CONSTANT ) );
     BOOST_TEST( calcConst.Synthesize( SYNTHESIZE_OPTS::DEFAULT ) );
     const double a_const = calcConst.GetParameter( TCP::PHYS_WIDTH );
     const double len_const = calcConst.GetParameter( TCP::PHYS_LEN );
@@ -263,15 +248,13 @@ BOOST_AUTO_TEST_CASE( RectWaveguideFR4SynthesizeDispersion )
     RECTWAVEGUIDE calcDs;
     configure( calcDs );
     calcDs.SetParameter( TCP::EPSILONR_SPEC_FREQ, 1.0e9 );
-    calcDs.SetParameter( TCP::DIELECTRIC_MODEL_SEL,
-                         static_cast<double>( DIELECTRIC_MODEL::DJORDJEVIC_SARKAR ) );
+    calcDs.SetParameter( TCP::DIELECTRIC_MODEL_SEL, static_cast<double>( DIELECTRIC_MODEL::DJORDJEVIC_SARKAR ) );
     BOOST_TEST( calcDs.Synthesize( SYNTHESIZE_OPTS::DEFAULT ) );
     const double a_ds = calcDs.GetParameter( TCP::PHYS_WIDTH );
     const double len_ds = calcDs.GetParameter( TCP::PHYS_LEN );
 
-    BOOST_TEST_MESSAGE( "Rectwg synth 10 GHz: a_const=" << a_const << " a_ds=" << a_ds
-                                                         << " len_const=" << len_const
-                                                         << " len_ds=" << len_ds );
+    BOOST_TEST_MESSAGE( "Rectwg synth 10 GHz: a_const=" << a_const << " a_ds=" << a_ds << " len_const=" << len_const
+                                                        << " len_ds=" << len_ds );
 
     BOOST_TEST( std::isfinite( a_const ) );
     BOOST_TEST( a_const > 0.0 );

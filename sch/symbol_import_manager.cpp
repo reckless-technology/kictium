@@ -39,8 +39,8 @@ void SYMBOL_IMPORT_MANAGER::Clear()
 }
 
 
-void SYMBOL_IMPORT_MANAGER::AddSymbol( const wxString& aName, const wxString& aParentName,
-                                       bool aIsPower, LIB_SYMBOL* aSymbol )
+void SYMBOL_IMPORT_MANAGER::AddSymbol( const wxString& aName, const wxString& aParentName, bool aIsPower,
+                                       LIB_SYMBOL* aSymbol )
 {
     SYMBOL_IMPORT_INFO info;
     info.m_name = aName;
@@ -109,7 +109,7 @@ const SYMBOL_IMPORT_INFO* SYMBOL_IMPORT_MANAGER::GetSymbolInfo( const wxString& 
 std::set<wxString> SYMBOL_IMPORT_MANAGER::GetAncestors( const wxString& aSymbolName ) const
 {
     std::set<wxString> ancestors;
-    wxString current = aSymbolName;
+    wxString           current = aSymbolName;
 
     while( true )
     {
@@ -133,7 +133,7 @@ std::set<wxString> SYMBOL_IMPORT_MANAGER::GetAncestors( const wxString& aSymbolN
 
 std::set<wxString> SYMBOL_IMPORT_MANAGER::GetDescendants( const wxString& aSymbolName ) const
 {
-    std::set<wxString> descendants;
+    std::set<wxString>    descendants;
     std::vector<wxString> toProcess = { aSymbolName };
 
     while( !toProcess.empty() )
@@ -185,8 +185,7 @@ bool SYMBOL_IMPORT_MANAGER::IsDerived( const wxString& aSymbolName ) const
 }
 
 
-std::vector<wxString> SYMBOL_IMPORT_MANAGER::SetSymbolSelected( const wxString& aSymbolName,
-                                                                bool aSelected )
+std::vector<wxString> SYMBOL_IMPORT_MANAGER::SetSymbolSelected( const wxString& aSymbolName, bool aSelected )
 {
     std::vector<wxString> changedSymbols;
 
@@ -235,7 +234,7 @@ std::vector<wxString> SYMBOL_IMPORT_MANAGER::SetSymbolSelected( const wxString& 
 std::vector<wxString> SYMBOL_IMPORT_MANAGER::GetSelectedDescendants( const wxString& aSymbolName ) const
 {
     std::vector<wxString> selectedDescendants;
-    std::set<wxString> descendants = GetDescendants( aSymbolName );
+    std::set<wxString>    descendants = GetDescendants( aSymbolName );
 
     for( const wxString& desc : descendants )
     {

@@ -37,7 +37,7 @@ bool NAMEREGISTER::AddName( const std::string& aName, WRL1NODE* aNode )
     if( aName.empty() )
         return false;
 
-    std::map< std::string, WRL1NODE* >::iterator ir = reg.find( aName );
+    std::map<std::string, WRL1NODE*>::iterator ir = reg.find( aName );
 
     if( ir != reg.end() )
         reg.erase( ir );
@@ -53,7 +53,7 @@ bool NAMEREGISTER::DelName( const std::string& aName, WRL1NODE* aNode )
     if( aName.empty() )
         return false;
 
-    std::map< std::string, WRL1NODE* >::iterator ir = reg.find( aName );
+    std::map<std::string, WRL1NODE*>::iterator ir = reg.find( aName );
 
     if( ir != reg.end() && ir->second == aNode )
     {
@@ -70,7 +70,7 @@ WRL1NODE* NAMEREGISTER::FindName( const std::string& aName )
     if( aName.empty() )
         return nullptr;
 
-    std::map< std::string, WRL1NODE* >::iterator ir = reg.find( aName );
+    std::map<std::string, WRL1NODE*>::iterator ir = reg.find( aName );
 
     if( ir != reg.end() )
         return ir->second;
@@ -79,9 +79,9 @@ WRL1NODE* NAMEREGISTER::FindName( const std::string& aName )
 }
 
 
-typedef std::pair< std::string, WRL1NODES > NODEITEM;
-typedef std::map< std::string, WRL1NODES > NODEMAP;
-static NODEMAP nodenames;
+typedef std::pair<std::string, WRL1NODES> NODEITEM;
+typedef std::map<std::string, WRL1NODES>  NODEMAP;
+static NODEMAP                            nodenames;
 
 
 WRL1NODE::WRL1NODE( NAMEREGISTER* aDictionary )
@@ -147,42 +147,42 @@ WRL1NODE::~WRL1NODE()
     if( m_Parent )
         m_Parent->unlinkChildNode( this );
 
-    std::list< WRL1NODE* >::iterator sBP = m_BackPointers.begin();
-    std::list< WRL1NODE* >::iterator eBP = m_BackPointers.end();
+    std::list<WRL1NODE*>::iterator sBP = m_BackPointers.begin();
+    std::list<WRL1NODE*>::iterator eBP = m_BackPointers.end();
 
     while( sBP != eBP )
     {
         wxLogTrace( traceVrmlPlugin, wxT( " * [INFO]%sType %d is unlinking ref #%d" ),
-                    wxString( ' ', (size_t) std::distance( sBP, m_BackPointers.begin() ) * 2 ),
-                    m_Type, std::distance( sBP, m_BackPointers.begin() ) );
+                    wxString( ' ', (size_t) std::distance( sBP, m_BackPointers.begin() ) * 2 ), m_Type,
+                    std::distance( sBP, m_BackPointers.begin() ) );
 
-        (*sBP)->unlinkRefNode( this );
+        ( *sBP )->unlinkRefNode( this );
 
         wxLogTrace( traceVrmlPlugin, wxT( " * [INFO]%sType %d has unlinked ref #%d" ),
-                    wxString( ' ', (size_t) std::distance( sBP, m_BackPointers.begin() ) * 2 ),
-                    m_Type, std::distance( sBP, m_BackPointers.begin() ) );
+                    wxString( ' ', (size_t) std::distance( sBP, m_BackPointers.begin() ) * 2 ), m_Type,
+                    std::distance( sBP, m_BackPointers.begin() ) );
 
         ++sBP;
     }
 
     m_Refs.clear();
 
-    std::list< WRL1NODE* >::iterator sC = m_Children.begin();
-    std::list< WRL1NODE* >::iterator eC = m_Children.end();
+    std::list<WRL1NODE*>::iterator sC = m_Children.begin();
+    std::list<WRL1NODE*>::iterator eC = m_Children.end();
 
     while( sC != eC )
     {
-        (*sC)->SetParent( nullptr, false );
+        ( *sC )->SetParent( nullptr, false );
 
         wxLogTrace( traceVrmlPlugin, wxT( " * [INFO]%sType %d has unlinked child  #%d" ),
-                    wxString( ' ', (size_t) std::distance( sC, m_Children.begin() ) * 2 ),
-                    m_Type, std::distance( sC, m_Children.begin() ) );
+                    wxString( ' ', (size_t) std::distance( sC, m_Children.begin() ) * 2 ), m_Type,
+                    std::distance( sC, m_Children.begin() ) );
 
         delete *sC;
 
         wxLogTrace( traceVrmlPlugin, wxT( " * [INFO]%sType %d has deleted child  #%d" ),
-                    wxString( ' ', (size_t) std::distance( sC, m_Children.begin() ) * 2 ),
-                    m_Type, std::distance( sC, m_Children.begin() ) );
+                    wxString( ' ', (size_t) std::distance( sC, m_Children.begin() ) * 2 ), m_Type,
+                    std::distance( sC, m_Children.begin() ) );
 
         ++sC;
     }
@@ -193,12 +193,12 @@ WRL1NODE::~WRL1NODE()
 
 void WRL1NODE::cancelDict( void )
 {
-    std::list< WRL1NODE* >::iterator sC = m_Children.begin();
-    std::list< WRL1NODE* >::iterator eC = m_Children.end();
+    std::list<WRL1NODE*>::iterator sC = m_Children.begin();
+    std::list<WRL1NODE*>::iterator eC = m_Children.end();
 
     while( sC != eC )
     {
-        (*sC)->cancelDict();
+        ( *sC )->cancelDict();
         ++sC;
     }
 
@@ -215,8 +215,8 @@ void WRL1NODE::addNodeRef( WRL1NODE* aNode )
     if( aNode == m_Parent )
         return;
 
-    std::list< WRL1NODE* >::iterator sR = m_BackPointers.begin();
-    std::list< WRL1NODE* >::iterator eR = m_BackPointers.end();
+    std::list<WRL1NODE*>::iterator sR = m_BackPointers.begin();
+    std::list<WRL1NODE*>::iterator eR = m_BackPointers.end();
 
     while( sR != eR )
     {
@@ -232,8 +232,7 @@ void WRL1NODE::addNodeRef( WRL1NODE* aNode )
 
 void WRL1NODE::delNodeRef( WRL1NODE* aNode )
 {
-    std::list< WRL1NODE* >::iterator np = std::find( m_BackPointers.begin(),
-                                                     m_BackPointers.end(), aNode );
+    std::list<WRL1NODE*>::iterator np = std::find( m_BackPointers.begin(), m_BackPointers.end(), aNode );
 
     if( np != m_BackPointers.end() )
     {
@@ -241,8 +240,9 @@ void WRL1NODE::delNodeRef( WRL1NODE* aNode )
         return;
     }
 
-    wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                      " * [BUG] delNodeRef() did not find its target." ),
+    wxLogTrace( traceVrmlPlugin,
+                wxT( "%s:%s:%d\n"
+                     " * [BUG] delNodeRef() did not find its target." ),
                 __FILE__, __FUNCTION__, __LINE__ );
 }
 
@@ -272,18 +272,19 @@ bool WRL1NODE::SetName( const std::string& aName )
 
     if( isdigit( aName[0] ) )
     {
-        wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                          " * [INFO] invalid node name '%s' (begins with digit)" ),
+        wxLogTrace( traceVrmlPlugin,
+                    wxT( "%s:%s:%d\n"
+                         " * [INFO] invalid node name '%s' (begins with digit)" ),
                     __FILE__, __FUNCTION__, __LINE__, aName );
 
         return false;
     }
 
-    // The character '+' is not allowed in names as per the VRML1 specification;
-    // however many parsers accept them and many bad generators use them so the rules
-    // have been relaxed here.
-    #define BAD_CHARS1 "\"\'#,.\\[]{}\x00\x01\x02\x03\x04\x05\x06\x09\x0A\x0B\x0C\x0D\x0E\x0F"
-    #define BAD_CHARS2 "\x11\x12\x13\x14\x15\x16\x17\x18\x19\x1A\x1B\x1C\x1D\x1E\x1F"
+// The character '+' is not allowed in names as per the VRML1 specification;
+// however many parsers accept them and many bad generators use them so the rules
+// have been relaxed here.
+#define BAD_CHARS1 "\"\'#,.\\[]{}\x00\x01\x02\x03\x04\x05\x06\x09\x0A\x0B\x0C\x0D\x0E\x0F"
+#define BAD_CHARS2 "\x11\x12\x13\x14\x15\x16\x17\x18\x19\x1A\x1B\x1C\x1D\x1E\x1F"
 
     if( std::string::npos != aName.find_first_of( BAD_CHARS1 )
         || std::string::npos != aName.find_first_of( BAD_CHARS2 ) )
@@ -314,7 +315,7 @@ const char* WRL1NODE::GetNodeTypeName( WRL1NODES aNodeType ) const
         return "*VIRTUAL_BASE*";
 
     NODEMAP::iterator it = nodenames.begin();
-    advance( it, ( static_cast<int>( aNodeType  ) - static_cast<int>( WRL1NODES::WRL1_BEGIN ) ) );
+    advance( it, ( static_cast<int>( aNodeType ) - static_cast<int>( WRL1NODES::WRL1_BEGIN ) ) );
 
     return it->first.c_str();
 }
@@ -371,12 +372,12 @@ bool WRL1NODE::SetParent( WRL1NODE* aParent, bool doUnlink )
 
 bool WRL1NODE::AddChildNode( WRL1NODE* aNode )
 {
-    wxCHECK_MSG( aNode, false, wxT( "Invalid node pointer." )  );
+    wxCHECK_MSG( aNode, false, wxT( "Invalid node pointer." ) );
     wxCHECK_MSG( aNode->GetNodeType() != WRL1NODES::WRL1_BASE, false,
                  wxT( "Attempting to add a base node to another node." ) );
 
-    std::list< WRL1NODE* >::iterator sC = m_Children.begin();
-    std::list< WRL1NODE* >::iterator eC = m_Children.end();
+    std::list<WRL1NODE*>::iterator sC = m_Children.begin();
+    std::list<WRL1NODE*>::iterator eC = m_Children.end();
 
     while( sC != eC )
     {
@@ -398,7 +399,7 @@ bool WRL1NODE::AddChildNode( WRL1NODE* aNode )
 
 bool WRL1NODE::AddRefNode( WRL1NODE* aNode )
 {
-    wxCHECK_MSG( aNode, false, wxT( "Invalid node pointer." )  );
+    wxCHECK_MSG( aNode, false, wxT( "Invalid node pointer." ) );
     wxCHECK_MSG( aNode->GetNodeType() != WRL1NODES::WRL1_BASE, false,
                  wxT( "Attempt to add a base node reference to another base node" ) );
 
@@ -415,8 +416,8 @@ bool WRL1NODE::AddRefNode( WRL1NODE* aNode )
 
 void WRL1NODE::unlinkChildNode( const WRL1NODE* aNode )
 {
-    std::list< WRL1NODE* >::iterator sL = m_Children.begin();
-    std::list< WRL1NODE* >::iterator eL = m_Children.end();
+    std::list<WRL1NODE*>::iterator sL = m_Children.begin();
+    std::list<WRL1NODE*>::iterator eL = m_Children.end();
 
     while( sL != eL )
     {
@@ -434,8 +435,8 @@ void WRL1NODE::unlinkChildNode( const WRL1NODE* aNode )
 
 void WRL1NODE::unlinkRefNode( const WRL1NODE* aNode )
 {
-    std::list< WRL1NODE* >::iterator sL = m_Refs.begin();
-    std::list< WRL1NODE* >::iterator eL = m_Refs.end();
+    std::list<WRL1NODE*>::iterator sL = m_Refs.begin();
+    std::list<WRL1NODE*>::iterator eL = m_Refs.end();
 
     while( sL != eL )
     {
@@ -459,8 +460,8 @@ void WRL1NODE::addItem( WRL1NODE* aNode )
 
 void WRL1NODE::delItem( const WRL1NODE* aNode )
 {
-    std::list< WRL1NODE* >::iterator sL = m_Items.begin();
-    std::list< WRL1NODE* >::iterator eL = m_Items.end();
+    std::list<WRL1NODE*>::iterator sL = m_Items.begin();
+    std::list<WRL1NODE*>::iterator eL = m_Items.end();
 
     while( sL != eL )
     {

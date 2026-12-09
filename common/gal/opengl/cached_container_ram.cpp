@@ -88,9 +88,8 @@ void CACHED_CONTAINER_RAM::Unmap()
 
 bool CACHED_CONTAINER_RAM::defragmentResize( unsigned int aNewSize )
 {
-    wxLogTrace( traceGalCachedContainer,
-                wxT( "Resizing & defragmenting container (memcpy) from %d to %d" ), m_currentSize,
-                aNewSize );
+    wxLogTrace( traceGalCachedContainer, wxT( "Resizing & defragmenting container (memcpy) from %d to %d" ),
+                m_currentSize, aNewSize );
 
     // No shrinking if we cannot fit all the data
     if( usedSpace() > aNewSize )

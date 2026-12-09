@@ -44,8 +44,7 @@ public:
         m_lib_pin->SetPosition( VECTOR2I( 1, 2 ) );
 
         SCH_SHEET_PATH path;
-        m_parent_symbol = new SCH_SYMBOL( *m_parent_part, m_parent_part->GetLibId(), &path, 0, 0,
-                                          VECTOR2I( 1, 2 ) );
+        m_parent_symbol = new SCH_SYMBOL( *m_parent_part, m_parent_part->GetLibId(), &path, 0, 0, VECTOR2I( 1, 2 ) );
         m_parent_symbol->SetRef( &path, "U2" );
         m_parent_symbol->UpdatePins();
 
@@ -62,7 +61,7 @@ public:
     SCH_PIN*    m_lib_pin;
 
     SCH_SYMBOL* m_parent_symbol;
-    SCH_PIN*    m_sch_pin;       // owned by m_parent_symbol, not us
+    SCH_PIN*    m_sch_pin; // owned by m_parent_symbol, not us
 };
 
 
@@ -117,7 +116,7 @@ BOOST_AUTO_TEST_CASE( Copy )
     alt.m_Name = wxS( "alt" );
     alt.m_Shape = GRAPHIC_PINSHAPE::INVERTED;
     alt.m_Type = ELECTRICAL_PINTYPE::PT_OUTPUT;
-    copied.GetAlternates()[ wxS( "alt" ) ] = alt;
+    copied.GetAlternates()[wxS( "alt" )] = alt;
 
     // Set some non-default values
     copied.SetAlt( "alt" );
@@ -172,8 +171,7 @@ BOOST_AUTO_TEST_CASE( PinNumberingPower )
     // and update symbol from library...
     SCH_SHEET_PATH path;
     delete m_parent_symbol;
-    m_parent_symbol = new SCH_SYMBOL( *m_parent_part, m_parent_part->GetLibId(), &path, 0, 0,
-                                      VECTOR2I( 1, 2 ) );
+    m_parent_symbol = new SCH_SYMBOL( *m_parent_part, m_parent_part->GetLibId(), &path, 0, 0, VECTOR2I( 1, 2 ) );
     m_parent_symbol->SetRef( &path, "U2" );
     m_parent_symbol->SetValueFieldText( "voltage_value" );
     m_parent_symbol->UpdatePins();
@@ -191,7 +189,7 @@ BOOST_AUTO_TEST_CASE( AlternatePinRenameUpdates )
     alt.m_Name = wxS( "ALT1" );
     alt.m_Shape = GRAPHIC_PINSHAPE::INVERTED;
     alt.m_Type = ELECTRICAL_PINTYPE::PT_INPUT;
-    m_lib_pin->GetAlternates()[ wxS( "ALT1" ) ] = alt;
+    m_lib_pin->GetAlternates()[wxS( "ALT1" )] = alt;
 
     m_parent_symbol->SetLibSymbol( m_parent_part->Flatten().release() );
     m_sch_pin = m_parent_symbol->GetGraphicalPins( ALL_UNITS, ALL_BODY_STYLES )[0];
@@ -200,7 +198,7 @@ BOOST_AUTO_TEST_CASE( AlternatePinRenameUpdates )
     SCH_PIN::ALT altNew = alt;
     m_lib_pin->GetAlternates().erase( wxS( "ALT1" ) );
     altNew.m_Name = wxS( "ALT1_NEW" );
-    m_lib_pin->GetAlternates()[ wxS( "ALT1_NEW" ) ] = altNew;
+    m_lib_pin->GetAlternates()[wxS( "ALT1_NEW" )] = altNew;
 
     m_parent_symbol->SetLibSymbol( m_parent_part->Flatten().release() );
 
@@ -224,7 +222,7 @@ BOOST_AUTO_TEST_CASE( AlternatePinTypeReturnsCorrectType )
     powerAlt.m_Name = wxS( "8.pow" );
     powerAlt.m_Shape = GRAPHIC_PINSHAPE::LINE;
     powerAlt.m_Type = ELECTRICAL_PINTYPE::PT_POWER_IN;
-    m_lib_pin->GetAlternates()[ wxS( "8.pow" ) ] = powerAlt;
+    m_lib_pin->GetAlternates()[wxS( "8.pow" )] = powerAlt;
 
     // Flatten and update the symbol to get a fresh schematic pin
     m_parent_symbol->SetLibSymbol( m_parent_part->Flatten().release() );
@@ -260,7 +258,7 @@ BOOST_AUTO_TEST_CASE( AlternatePinTypePersistsThroughSymbolUpdate )
     powerAlt.m_Name = wxS( "8.pow" );
     powerAlt.m_Shape = GRAPHIC_PINSHAPE::LINE;
     powerAlt.m_Type = ELECTRICAL_PINTYPE::PT_POWER_IN;
-    m_lib_pin->GetAlternates()[ wxS( "8.pow" ) ] = powerAlt;
+    m_lib_pin->GetAlternates()[wxS( "8.pow" )] = powerAlt;
 
     // First flatten to set up the symbol
     m_parent_symbol->SetLibSymbol( m_parent_part->Flatten().release() );
@@ -297,7 +295,7 @@ BOOST_AUTO_TEST_CASE( ParserCreatedPinWithAlternate )
     SCH_PIN* libPin = new SCH_PIN( libSymbol );
     libPin->SetNumber( "8" );
     libPin->SetName( "PIN8" );
-    libPin->SetType( ELECTRICAL_PINTYPE::PT_NC );  // Default type is NC
+    libPin->SetType( ELECTRICAL_PINTYPE::PT_NC ); // Default type is NC
     libPin->SetPosition( VECTOR2I( 0, 0 ) );
 
     // Add an alternate with power_in type
@@ -305,21 +303,19 @@ BOOST_AUTO_TEST_CASE( ParserCreatedPinWithAlternate )
     powerAlt.m_Name = wxS( "8.pow" );
     powerAlt.m_Shape = GRAPHIC_PINSHAPE::LINE;
     powerAlt.m_Type = ELECTRICAL_PINTYPE::PT_POWER_IN;
-    libPin->GetAlternates()[ wxS( "8.pow" ) ] = powerAlt;
+    libPin->GetAlternates()[wxS( "8.pow" )] = powerAlt;
 
     libSymbol->AddDrawItem( libPin );
 
     // Create a schematic symbol
     SCH_SHEET_PATH path;
-    SCH_SYMBOL* symbol = new SCH_SYMBOL( *libSymbol, libSymbol->GetLibId(), &path, 0, 0,
-                                          VECTOR2I( 0, 0 ) );
+    SCH_SYMBOL*    symbol = new SCH_SYMBOL( *libSymbol, libSymbol->GetLibId(), &path, 0, 0, VECTOR2I( 0, 0 ) );
     symbol->SetRef( &path, "J1" );
 
     // Simulate what the parser does: create a raw pin with alternate set
     // This bypasses SetAlt() validation by using the constructor directly
-    symbol->GetRawPins().clear();  // Remove auto-created pins
-    symbol->GetRawPins().emplace_back(
-        std::make_unique<SCH_PIN>( symbol, wxS( "8" ), wxS( "8.pow" ), KIID() ) );
+    symbol->GetRawPins().clear(); // Remove auto-created pins
+    symbol->GetRawPins().emplace_back( std::make_unique<SCH_PIN>( symbol, wxS( "8" ), wxS( "8.pow" ), KIID() ) );
 
     SCH_PIN* parserPin = symbol->GetRawPins()[0].get();
 
@@ -374,8 +370,8 @@ BOOST_AUTO_TEST_CASE( LibraryPinAlternatesPreservedThroughCopy )
 
     SCH_PIN* origLibPin = new SCH_PIN( origLibSymbol );
     origLibPin->SetNumber( "8" );
-    origLibPin->SetName( "8" );  // Default name matches number
-    origLibPin->SetType( ELECTRICAL_PINTYPE::PT_NC );  // Default type is NC
+    origLibPin->SetName( "8" );                       // Default name matches number
+    origLibPin->SetType( ELECTRICAL_PINTYPE::PT_NC ); // Default type is NC
     origLibPin->SetPosition( VECTOR2I( 0, 0 ) );
 
     // Add alternate with power_in type
@@ -383,7 +379,7 @@ BOOST_AUTO_TEST_CASE( LibraryPinAlternatesPreservedThroughCopy )
     powerAlt.m_Name = wxS( "8.pow" );
     powerAlt.m_Shape = GRAPHIC_PINSHAPE::LINE;
     powerAlt.m_Type = ELECTRICAL_PINTYPE::PT_POWER_IN;
-    origLibPin->GetAlternates()[ wxS( "8.pow" ) ] = powerAlt;
+    origLibPin->GetAlternates()[wxS( "8.pow" )] = powerAlt;
 
     origLibSymbol->AddDrawItem( origLibPin );
 
@@ -405,29 +401,25 @@ BOOST_AUTO_TEST_CASE( LibraryPinAlternatesPreservedThroughCopy )
         SCH_PIN* copiedLibPin = copiedLibPins[0];
 
         // This is the critical check - does the copied lib pin have alternates?
-        BOOST_CHECK_MESSAGE( !copiedLibPin->GetAlternates().empty(),
-                             "Copied library pin should have alternates" );
+        BOOST_CHECK_MESSAGE( !copiedLibPin->GetAlternates().empty(), "Copied library pin should have alternates" );
         BOOST_CHECK_MESSAGE( copiedLibPin->GetAlternates().count( wxS( "8.pow" ) ) > 0,
                              "Copied library pin should have '8.pow' alternate" );
 
         // Check if the alternate has the correct type
         if( copiedLibPin->GetAlternates().count( wxS( "8.pow" ) ) > 0 )
         {
-            BOOST_CHECK( copiedLibPin->GetAlternates().at( wxS( "8.pow" ) ).m_Type
-                         == ELECTRICAL_PINTYPE::PT_POWER_IN );
+            BOOST_CHECK( copiedLibPin->GetAlternates().at( wxS( "8.pow" ) ).m_Type == ELECTRICAL_PINTYPE::PT_POWER_IN );
         }
     }
 
     // Now create a schematic symbol with parser-created raw pins
     SCH_SHEET_PATH path;
-    SCH_SYMBOL* symbol = new SCH_SYMBOL( *origLibSymbol, origLibSymbol->GetLibId(), &path, 0, 0,
-                                          VECTOR2I( 0, 0 ) );
+    SCH_SYMBOL*    symbol = new SCH_SYMBOL( *origLibSymbol, origLibSymbol->GetLibId(), &path, 0, 0, VECTOR2I( 0, 0 ) );
     symbol->SetRef( &path, "J1" );
 
     // Clear auto-created pins and add parser-style raw pin
     symbol->GetRawPins().clear();
-    symbol->GetRawPins().emplace_back(
-        std::make_unique<SCH_PIN>( symbol, wxS( "8" ), wxS( "8.pow" ), KIID() ) );
+    symbol->GetRawPins().emplace_back( std::make_unique<SCH_PIN>( symbol, wxS( "8" ), wxS( "8.pow" ), KIID() ) );
 
     // Verify raw pin state before SetLibSymbol
     SCH_PIN* rawPin = symbol->GetRawPins()[0].get();
@@ -435,7 +427,7 @@ BOOST_AUTO_TEST_CASE( LibraryPinAlternatesPreservedThroughCopy )
     BOOST_CHECK( rawPin->GetLibPin() == nullptr );
 
     // Call SetLibSymbol with the COPIED library symbol (like UpdateLocalLibSymbolLinks does)
-    symbol->SetLibSymbol( copiedLibSymbol );  // Takes ownership
+    symbol->SetLibSymbol( copiedLibSymbol ); // Takes ownership
 
     // Get the pin after UpdatePins() was called
     std::vector<SCH_PIN*> schPins = symbol->GetPins( &path );
@@ -450,8 +442,7 @@ BOOST_AUTO_TEST_CASE( LibraryPinAlternatesPreservedThroughCopy )
                              "Schematic pin should have m_libPin set after UpdatePins" );
 
         // Check that the alternate is still set
-        BOOST_CHECK_MESSAGE( schPin->GetAlt() == "8.pow",
-                             "Alternate should be preserved as '8.pow'" );
+        BOOST_CHECK_MESSAGE( schPin->GetAlt() == "8.pow", "Alternate should be preserved as '8.pow'" );
 
         // Check that GetType() returns the alternate's type
         BOOST_CHECK_MESSAGE( schPin->GetType() == ELECTRICAL_PINTYPE::PT_POWER_IN,
@@ -481,7 +472,7 @@ BOOST_AUTO_TEST_CASE( GetTypeBeforeLibPinSet )
 {
     // Create a schematic symbol with parser-created raw pin
     SCH_SHEET_PATH path;
-    LIB_SYMBOL* libSymbol = new LIB_SYMBOL( "test_symbol", nullptr );
+    LIB_SYMBOL*    libSymbol = new LIB_SYMBOL( "test_symbol", nullptr );
 
     SCH_PIN* libPin = new SCH_PIN( libSymbol );
     libPin->SetNumber( "8" );
@@ -493,7 +484,7 @@ BOOST_AUTO_TEST_CASE( GetTypeBeforeLibPinSet )
     powerAlt.m_Name = wxS( "8.pow" );
     powerAlt.m_Shape = GRAPHIC_PINSHAPE::LINE;
     powerAlt.m_Type = ELECTRICAL_PINTYPE::PT_POWER_IN;
-    libPin->GetAlternates()[ wxS( "8.pow" ) ] = powerAlt;
+    libPin->GetAlternates()[wxS( "8.pow" )] = powerAlt;
     libSymbol->AddDrawItem( libPin );
 
     // Create symbol using default constructor (like parser does)
@@ -501,8 +492,7 @@ BOOST_AUTO_TEST_CASE( GetTypeBeforeLibPinSet )
     symbol->SetLibId( libSymbol->GetLibId() );
 
     // Add parser-style raw pin with alternate set but no m_libPin
-    symbol->GetRawPins().emplace_back(
-        std::make_unique<SCH_PIN>( symbol, wxS( "8" ), wxS( "8.pow" ), KIID() ) );
+    symbol->GetRawPins().emplace_back( std::make_unique<SCH_PIN>( symbol, wxS( "8" ), wxS( "8.pow" ), KIID() ) );
 
     SCH_PIN* rawPin = symbol->GetRawPins()[0].get();
 
@@ -569,8 +559,7 @@ BOOST_AUTO_TEST_CASE( ChangeSymbolFewerPinsNoCrash )
     multiPinPart->AddDrawItem( pin3 );
 
     SCH_SHEET_PATH path;
-    SCH_SYMBOL* symbol = new SCH_SYMBOL( *multiPinPart, multiPinPart->GetLibId(), &path, 0, 0,
-                                          VECTOR2I( 0, 0 ) );
+    SCH_SYMBOL*    symbol = new SCH_SYMBOL( *multiPinPart, multiPinPart->GetLibId(), &path, 0, 0, VECTOR2I( 0, 0 ) );
     symbol->SetRef( &path, "U1" );
     symbol->UpdatePins();
 
@@ -624,13 +613,12 @@ BOOST_AUTO_TEST_CASE( HasConnectivityChangesForPowerPinVisibility )
     libPin->SetName( "VCC" );
     libPin->SetType( ELECTRICAL_PINTYPE::PT_POWER_IN );
     libPin->SetPosition( VECTOR2I( 0, 0 ) );
-    libPin->SetVisible( false );  // Hidden power pin
+    libPin->SetVisible( false ); // Hidden power pin
     libSymbol->AddDrawItem( libPin );
 
     // Create a schematic symbol
     SCH_SHEET_PATH path;
-    SCH_SYMBOL* symbol1 = new SCH_SYMBOL( *libSymbol, libSymbol->GetLibId(), &path, 0, 0,
-                                          VECTOR2I( 0, 0 ) );
+    SCH_SYMBOL*    symbol1 = new SCH_SYMBOL( *libSymbol, libSymbol->GetLibId(), &path, 0, 0, VECTOR2I( 0, 0 ) );
     symbol1->SetRef( &path, "U1" );
     symbol1->UpdatePins();
 
@@ -642,9 +630,8 @@ BOOST_AUTO_TEST_CASE( HasConnectivityChangesForPowerPinVisibility )
     BOOST_CHECK( schPin1->IsGlobalPower() );
 
     // Create a second symbol with the same pin made visible
-    libPin->SetVisible( true );  // Make pin visible
-    SCH_SYMBOL* symbol2 = new SCH_SYMBOL( *libSymbol, libSymbol->GetLibId(), &path, 0, 0,
-                                          VECTOR2I( 0, 0 ) );
+    libPin->SetVisible( true ); // Make pin visible
+    SCH_SYMBOL* symbol2 = new SCH_SYMBOL( *libSymbol, libSymbol->GetLibId(), &path, 0, 0, VECTOR2I( 0, 0 ) );
     symbol2->SetRef( &path, "U2" );
     symbol2->UpdatePins();
 
@@ -663,19 +650,17 @@ BOOST_AUTO_TEST_CASE( HasConnectivityChangesForPowerPinVisibility )
                          "HasConnectivityChanges should detect visibility change for power input pins (reverse)" );
 
     // Verify that regular (non-power) pins don't trigger connectivity changes on visibility change
-    libPin->SetType( ELECTRICAL_PINTYPE::PT_INPUT );  // Change to regular input
+    libPin->SetType( ELECTRICAL_PINTYPE::PT_INPUT ); // Change to regular input
     libPin->SetVisible( false );
 
-    SCH_SYMBOL* symbol3 = new SCH_SYMBOL( *libSymbol, libSymbol->GetLibId(), &path, 0, 0,
-                                          VECTOR2I( 0, 0 ) );
+    SCH_SYMBOL* symbol3 = new SCH_SYMBOL( *libSymbol, libSymbol->GetLibId(), &path, 0, 0, VECTOR2I( 0, 0 ) );
     symbol3->SetRef( &path, "U3" );
     symbol3->UpdatePins();
     SCH_PIN* schPin3 = symbol3->GetPins( &path )[0];
 
-    libPin->SetVisible( true );  // Change visibility
+    libPin->SetVisible( true ); // Change visibility
 
-    SCH_SYMBOL* symbol4 = new SCH_SYMBOL( *libSymbol, libSymbol->GetLibId(), &path, 0, 0,
-                                          VECTOR2I( 0, 0 ) );
+    SCH_SYMBOL* symbol4 = new SCH_SYMBOL( *libSymbol, libSymbol->GetLibId(), &path, 0, 0, VECTOR2I( 0, 0 ) );
     symbol4->SetRef( &path, "U4" );
     symbol4->UpdatePins();
     SCH_PIN* schPin4 = symbol4->GetPins( &path )[0];
@@ -710,8 +695,7 @@ BOOST_AUTO_TEST_CASE( HasConnectivityChangesForPinTypeChange )
 
     // Create first schematic symbol with regular input pin
     SCH_SHEET_PATH path;
-    SCH_SYMBOL* symbol1 = new SCH_SYMBOL( *libSymbol, libSymbol->GetLibId(), &path, 0, 0,
-                                          VECTOR2I( 0, 0 ) );
+    SCH_SYMBOL*    symbol1 = new SCH_SYMBOL( *libSymbol, libSymbol->GetLibId(), &path, 0, 0, VECTOR2I( 0, 0 ) );
     symbol1->SetRef( &path, "U1" );
     symbol1->UpdatePins();
     SCH_PIN* schPin1 = symbol1->GetPins( &path )[0];
@@ -719,8 +703,7 @@ BOOST_AUTO_TEST_CASE( HasConnectivityChangesForPinTypeChange )
     // Change pin type to power input
     libPin->SetType( ELECTRICAL_PINTYPE::PT_POWER_IN );
 
-    SCH_SYMBOL* symbol2 = new SCH_SYMBOL( *libSymbol, libSymbol->GetLibId(), &path, 0, 0,
-                                          VECTOR2I( 0, 0 ) );
+    SCH_SYMBOL* symbol2 = new SCH_SYMBOL( *libSymbol, libSymbol->GetLibId(), &path, 0, 0, VECTOR2I( 0, 0 ) );
     symbol2->SetRef( &path, "U2" );
     symbol2->UpdatePins();
     SCH_PIN* schPin2 = symbol2->GetPins( &path )[0];

@@ -32,7 +32,7 @@
 
 void S3D::FormatFloat( std::string& result, double value )
 {
-    if( value < 1e-8 &&  value > -1e-8 )
+    if( value < 1e-8 && value > -1e-8 )
     {
         result = "0";
         return;
@@ -195,10 +195,10 @@ S3D::SGTYPES S3D::ReadTag( std::istream& aFile, std::string& aName )
 
     if( '[' != schar )
     {
-        wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] corrupt data; missing left bracket at "
-                                     "position %d" ),
-                    __FILE__, __FUNCTION__, __LINE__,
-                    static_cast<int>( aFile.tellg() ) );
+        wxLogTrace( MASK_3D_SG,
+                    wxT( "%s:%s:%d * [INFO] corrupt data; missing left bracket at "
+                         "position %d" ),
+                    __FILE__, __FUNCTION__, __LINE__, static_cast<int>( aFile.tellg() ) );
 
         return S3D::SGTYPE_END;
     }
@@ -214,8 +214,9 @@ S3D::SGTYPES S3D::ReadTag( std::istream& aFile, std::string& aName )
 
     if( schar != ']' )
     {
-        wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] corrupt data; could not find right "
-                                     "bracket" ),
+        wxLogTrace( MASK_3D_SG,
+                    wxT( "%s:%s:%d * [INFO] corrupt data; could not find right "
+                         "bracket" ),
                     __FILE__, __FUNCTION__, __LINE__ );
 
         return S3D::SGTYPE_END;
@@ -226,25 +227,16 @@ S3D::SGTYPES S3D::ReadTag( std::istream& aFile, std::string& aName )
 
     if( std::string::npos == upos )
     {
-        wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] corrupt data; no underscore in name '%s'" ),
-                    __FILE__, __FUNCTION__, __LINE__,
-                    name );
+        wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] corrupt data; no underscore in name '%s'" ), __FILE__,
+                    __FUNCTION__, __LINE__, name );
 
         return S3D::SGTYPE_END;
     }
 
     name = name.substr( 0, upos );
-    S3D::SGTYPES types[S3D::SGTYPE_END] = {
-        SGTYPE_TRANSFORM,
-        SGTYPE_APPEARANCE,
-        SGTYPE_COLORS,
-        SGTYPE_COLORINDEX,
-        SGTYPE_FACESET,
-        SGTYPE_COORDS,
-        SGTYPE_COORDINDEX,
-        SGTYPE_NORMALS,
-        SGTYPE_SHAPE
-    };
+    S3D::SGTYPES types[S3D::SGTYPE_END] = { SGTYPE_TRANSFORM,  SGTYPE_APPEARANCE, SGTYPE_COLORS,
+                                            SGTYPE_COLORINDEX, SGTYPE_FACESET,    SGTYPE_COORDS,
+                                            SGTYPE_COORDINDEX, SGTYPE_NORMALS,    SGTYPE_SHAPE };
 
     for( int i = 0; i < S3D::SGTYPE_END; ++i )
     {
@@ -252,9 +244,8 @@ S3D::SGTYPES S3D::ReadTag( std::istream& aFile, std::string& aName )
             return types[i];
     }
 
-    wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] corrupt data; no node type matching '%s'" ),
-                __FILE__, __FUNCTION__, __LINE__,
-                name );
+    wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] corrupt data; no node type matching '%s'" ), __FILE__, __FUNCTION__,
+                __LINE__, name );
 
     return S3D::SGTYPE_END;
 }
@@ -311,21 +302,21 @@ bool S3D::degenerate( glm::dvec3* pts ) noexcept
     dy = pts[1].y - pts[0].y;
     dz = pts[1].z - pts[0].z;
 
-    if( ( dx*dx + dy*dy + dz*dz ) < 1e-15 )
+    if( ( dx * dx + dy * dy + dz * dz ) < 1e-15 )
         return true;
 
     dx = pts[2].x - pts[0].x;
     dy = pts[2].y - pts[0].y;
     dz = pts[2].z - pts[0].z;
 
-    if( ( dx*dx + dy*dy + dz*dz ) < 1e-15 )
+    if( ( dx * dx + dy * dy + dz * dz ) < 1e-15 )
         return true;
 
     dx = pts[2].x - pts[1].x;
     dy = pts[2].y - pts[1].y;
     dz = pts[2].z - pts[1].z;
 
-    if( ( dx*dx + dy*dy + dz*dz ) < 1e-15 )
+    if( ( dx * dx + dy * dy + dz * dz ) < 1e-15 )
         return true;
 
     return false;
@@ -346,15 +337,15 @@ static void calcTriad( glm::dvec3* pts, glm::dvec3& tri )
 }
 
 
-bool S3D::CalcTriangleNormals( std::vector< SGPOINT > coords, std::vector< int >& index,
-                               std::vector< SGVECTOR >& norms )
+bool S3D::CalcTriangleNormals( std::vector<SGPOINT> coords, std::vector<int>& index, std::vector<SGVECTOR>& norms )
 {
     size_t vsize = coords.size();
 
     if( vsize < 3 )
     {
-        wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] invalid vertex set (fewer than 3 "
-                                     "vertices)" ),
+        wxLogTrace( MASK_3D_SG,
+                    wxT( "%s:%s:%d * [INFO] invalid vertex set (fewer than 3 "
+                         "vertices)" ),
                     __FILE__, __FUNCTION__, __LINE__ );
 
         return false;
@@ -364,21 +355,20 @@ bool S3D::CalcTriangleNormals( std::vector< SGPOINT > coords, std::vector< int >
 
     if( 0 != isize % 3 || index.empty() )
     {
-        wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] invalid index set (not multiple of 3)" ),
-                    __FILE__, __FUNCTION__, __LINE__ );
+        wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] invalid index set (not multiple of 3)" ), __FILE__,
+                    __FUNCTION__, __LINE__ );
 
         return false;
     }
 
     if( !norms.empty() )
     {
-        wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] normals set is not empty" ),
-                    __FILE__, __FUNCTION__, __LINE__ );
+        wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] normals set is not empty" ), __FILE__, __FUNCTION__, __LINE__ );
 
         return false;
     }
 
-    std::map< int, std::list< glm::dvec3 > >vmap;
+    std::map<int, std::list<glm::dvec3>> vmap;
 
     int p1, p2, p3;
 
@@ -389,7 +379,7 @@ bool S3D::CalcTriangleNormals( std::vector< SGPOINT > coords, std::vector< int >
         p2 = index[i++];
         p3 = index[i++];
 
-        if( p1 < 0 || p1 >= (int)vsize || p2 < 0 || p2 >= (int)vsize || p3 < 0 || p3 >= (int)vsize )
+        if( p1 < 0 || p1 >= (int) vsize || p2 < 0 || p2 >= (int) vsize || p3 < 0 || p3 >= (int) vsize )
         {
 #ifdef DEBUG
             std::ostringstream ostr;
@@ -408,7 +398,7 @@ bool S3D::CalcTriangleNormals( std::vector< SGPOINT > coords, std::vector< int >
         trip[2] = glm::dvec3( coords[p3].x, coords[p3].y, coords[p3].z );
         calcTriad( trip, tri );
 
-        std::map< int, std::list< glm::dvec3 > >::iterator ip = vmap.find( p1 );
+        std::map<int, std::list<glm::dvec3>>::iterator ip = vmap.find( p1 );
 
         if( ip != vmap.end() )
         {
@@ -416,7 +406,7 @@ bool S3D::CalcTriangleNormals( std::vector< SGPOINT > coords, std::vector< int >
         }
         else
         {
-            vmap.emplace( p1, std::list < glm::dvec3 >( 1, tri ) );
+            vmap.emplace( p1, std::list<glm::dvec3>( 1, tri ) );
         }
 
         ip = vmap.find( p2 );
@@ -427,7 +417,7 @@ bool S3D::CalcTriangleNormals( std::vector< SGPOINT > coords, std::vector< int >
         }
         else
         {
-            vmap.emplace( p2, std::list < glm::dvec3 >( 1, tri ) );
+            vmap.emplace( p2, std::list<glm::dvec3>( 1, tri ) );
         }
 
         ip = vmap.find( p3 );
@@ -438,13 +428,13 @@ bool S3D::CalcTriangleNormals( std::vector< SGPOINT > coords, std::vector< int >
         }
         else
         {
-            vmap.emplace( p3, std::list < glm::dvec3 >( 1, tri ) );
+            vmap.emplace( p3, std::list<glm::dvec3>( 1, tri ) );
         }
     }
 
-    std::map< int, std::list< glm::dvec3 > >::iterator sM = vmap.begin();
-    std::map< int, std::list< glm::dvec3 > >::iterator eM = vmap.end();
-    size_t idx = 0;
+    std::map<int, std::list<glm::dvec3>>::iterator sM = vmap.begin();
+    std::map<int, std::list<glm::dvec3>>::iterator eM = vmap.end();
+    size_t                                         idx = 0;
 
     while( sM != eM )
     {
@@ -457,9 +447,9 @@ bool S3D::CalcTriangleNormals( std::vector< SGPOINT > coords, std::vector< int >
             ++idx;
         }
 
-        std::list< glm::dvec3 >::iterator sT = sM->second.begin();
-        std::list< glm::dvec3 >::iterator eT = sM->second.end();
-        glm::dvec3 norm( 0.0, 0.0, 0.0 );
+        std::list<glm::dvec3>::iterator sT = sM->second.begin();
+        std::list<glm::dvec3>::iterator eT = sM->second.end();
+        glm::dvec3                      norm( 0.0, 0.0, 0.0 );
 
         while( sT != eT )
         {
@@ -475,8 +465,9 @@ bool S3D::CalcTriangleNormals( std::vector< SGPOINT > coords, std::vector< int >
 
     if( norms.size() != coords.size() )
     {
-        wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [BUG] number of normals does not equal number "
-                                     "of vertices" ),
+        wxLogTrace( MASK_3D_SG,
+                    wxT( "%s:%s:%d * [BUG] number of normals does not equal number "
+                         "of vertices" ),
                     __FILE__, __FUNCTION__, __LINE__ );
 
         return false;

@@ -57,13 +57,11 @@ class PROJECT;
 struct KICOMMON_API LIBRARY_ERROR
 {
     LIBRARY_ERROR( const wxString& aMessage ) :
-        message( aMessage )
-    {};
+            message( aMessage ) {};
 
     LIBRARY_ERROR( const wxString& aMessage, const wxString& aExtraDetails ) :
-        message( aMessage ),
-        details( aExtraDetails )
-    {};
+            message( aMessage ),
+            details( aExtraDetails ) {};
 
     wxString message;
     wxString details;
@@ -74,11 +72,12 @@ struct KICOMMON_API LIBRARY_TABLE_OK : public LIBRARY_ERROR
 {
     LIBRARY_TABLE_OK() :
             LIBRARY_ERROR( wxT( "Table_OK" ) )
-    {}
+    {
+    }
 };
 
 
-template<typename ResultType>
+template <typename ResultType>
 using LIBRARY_RESULT = tl::expected<ResultType, LIBRARY_ERROR>;
 
 
@@ -93,22 +92,22 @@ public:
 
     bool operator==( const LIBRARY_TABLE_ROW& aOther ) const;
 
-    void SetNickname( const wxString& aNickname ) { m_nickname = aNickname; }
+    void            SetNickname( const wxString& aNickname ) { m_nickname = aNickname; }
     const wxString& Nickname() const { return m_nickname; }
 
-    void SetURI( const wxString& aUri ) { m_uri = aUri; }
+    void            SetURI( const wxString& aUri ) { m_uri = aUri; }
     const wxString& URI() const { return m_uri; }
 
-    void SetType( const wxString& aType ) { m_type = aType; }
+    void            SetType( const wxString& aType ) { m_type = aType; }
     const wxString& Type() const { return m_type; }
 
-    void SetOptions( const wxString& aOptions ) { m_options = aOptions; }
+    void            SetOptions( const wxString& aOptions ) { m_options = aOptions; }
     const wxString& Options() const { return m_options; }
 
-    void SetDescription( const wxString& aDescription ) { m_description = aDescription; }
+    void            SetDescription( const wxString& aDescription ) { m_description = aDescription; }
     const wxString& Description() const { return m_description; }
 
-    void SetScope( LIBRARY_TABLE_SCOPE aScope ) { m_scope = aScope; }
+    void                SetScope( LIBRARY_TABLE_SCOPE aScope ) { m_scope = aScope; }
     LIBRARY_TABLE_SCOPE Scope() const { return m_scope; }
 
     void SetDisabled( bool aDisabled = true ) { m_disabled = aDisabled; }
@@ -122,7 +121,7 @@ public:
     void SetOk( bool aOk = true ) { m_ok = aOk; }
     bool IsOk() const { return m_ok; }
 
-    void SetErrorDescription( const wxString& aDescription ) { m_errorDescription = aDescription; }
+    void            SetErrorDescription( const wxString& aDescription ) { m_errorDescription = aDescription; }
     const wxString& ErrorDescription() const { return m_errorDescription; }
 
 private:
@@ -131,11 +130,11 @@ private:
     wxString m_type;
     wxString m_options;
     wxString m_description;
-    bool m_disabled = false;
-    bool m_hidden = false;
+    bool     m_disabled = false;
+    bool     m_hidden = false;
 
-    bool m_ok = false;
-    wxString m_errorDescription;
+    bool                m_ok = false;
+    wxString            m_errorDescription;
     LIBRARY_TABLE_SCOPE m_scope = LIBRARY_TABLE_SCOPE::UNINITIALIZED;
 };
 
@@ -157,7 +156,7 @@ public:
      * @param aScope is the scope of this table (is it global or part of a project)
      * @param aExpectedType is expected library type.
      */
-    LIBRARY_TABLE( const wxFileName &aPath, LIBRARY_TABLE_SCOPE aScope,
+    LIBRARY_TABLE( const wxFileName& aPath, LIBRARY_TABLE_SCOPE aScope,
                    LIBRARY_TABLE_TYPE aExpectedType = LIBRARY_TABLE_TYPE::UNINITIALIZED );
 
     /**
@@ -171,7 +170,7 @@ public:
      * @param aBuffer is a string containing data to parse
      * @param aScope is the scope of this table (is it global or part of a project)
      */
-    LIBRARY_TABLE( bool aFromClipboard, const wxString &aBuffer, LIBRARY_TABLE_SCOPE aScope );
+    LIBRARY_TABLE( bool aFromClipboard, const wxString& aBuffer, LIBRARY_TABLE_SCOPE aScope );
 
     ~LIBRARY_TABLE() = default;
 
@@ -194,15 +193,15 @@ public:
     bool DiskChanged() const;
 
     LIBRARY_TABLE_TYPE Type() const { return m_type; }
-    void SetType( const LIBRARY_TABLE_TYPE aType ) { m_type = aType; }
+    void               SetType( const LIBRARY_TABLE_TYPE aType ) { m_type = aType; }
 
-    void SetScope( LIBRARY_TABLE_SCOPE aScope ) { m_scope = aScope; }
+    void                SetScope( LIBRARY_TABLE_SCOPE aScope ) { m_scope = aScope; }
     LIBRARY_TABLE_SCOPE Scope() const { return m_scope; }
 
-    std::optional<int> Version() const{ return m_version; }
-    void SetVersion( const std::optional<int> &aVersion ) { m_version = aVersion; }
+    std::optional<int> Version() const { return m_version; }
+    void               SetVersion( const std::optional<int>& aVersion ) { m_version = aVersion; }
 
-    bool IsOk() const { return m_ok; }
+    bool            IsOk() const { return m_ok; }
     const wxString& ErrorDescription() const { return m_errorDescription; }
 
     /// Marks a table valid that was built for a file that does not exist yet
@@ -212,7 +211,7 @@ public:
     bool IsReadOnly() const;
 
     const std::deque<LIBRARY_TABLE_ROW>& Rows() const { return m_rows; }
-    std::deque<LIBRARY_TABLE_ROW>& Rows() { return m_rows; }
+    std::deque<LIBRARY_TABLE_ROW>&       Rows() { return m_rows; }
 
     void Format( OUTPUTFORMATTER* aOutput ) const;
 
@@ -226,21 +225,20 @@ public:
      * @param aSubstituted is true if the URI should be compared with full (expanded/substituted)
      *                     versions of the row URIs
      */
-    bool HasRowWithURI( const wxString& aUri, const PROJECT& aProject,
-                        bool aSubstituted = false ) const;
+    bool HasRowWithURI( const wxString& aUri, const PROJECT& aProject, bool aSubstituted = false ) const;
 
-    std::optional<LIBRARY_TABLE_ROW*> Row( const wxString& aNickname );
+    std::optional<LIBRARY_TABLE_ROW*>       Row( const wxString& aNickname );
     std::optional<const LIBRARY_TABLE_ROW*> Row( const wxString& aNickname ) const;
 
     /// @param aOverwriteChanged writes even when the file changed on disk since it was loaded
     LIBRARY_RESULT<void> Save( bool aOverwriteChanged = false );
 
     static std::map<std::string, UTF8> ParseOptions( const std::string& aOptionsList );
-    static UTF8 FormatOptions( const std::map<std::string, UTF8>* aProperties );
+    static UTF8                        FormatOptions( const std::map<std::string, UTF8>* aProperties );
 
 private:
-    bool initFromIR( const LIBRARY_TABLE_IR& aIR );
-    bool addRowFromIR( const LIBRARY_TABLE_ROW_IR& aIR );
+    bool     initFromIR( const LIBRARY_TABLE_IR& aIR );
+    bool     addRowFromIR( const LIBRARY_TABLE_ROW_IR& aIR );
     wxString diskStamp() const;
 
     /// The full path to the file this table was parsed from, if any
@@ -257,7 +255,7 @@ private:
     /// The format version, if present in the parsed file
     std::optional<int> m_version;
 
-    bool m_ok = false;
+    bool     m_ok = false;
     wxString m_errorDescription;
 
     std::deque<LIBRARY_TABLE_ROW> m_rows;

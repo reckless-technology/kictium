@@ -92,9 +92,9 @@ private:
         /// Move an existing node in as a child, repointing its parent link.
         EGB_NODE* AdoptChild( std::unique_ptr<EGB_NODE> aChild );
 
-        bool      HasProp( const wxString& aKey ) const { return props.count( aKey ) != 0; }
-        wxString  Prop( const wxString& aKey ) const;
-        long      PropLong( const wxString& aKey ) const;
+        bool     HasProp( const wxString& aKey ) const { return props.count( aKey ) != 0; }
+        wxString Prop( const wxString& aKey ) const;
+        long     PropLong( const wxString& aKey ) const;
 
         /// Format a property doubled in 64-bit so the half-to-full widening
         /// cannot overflow a 32-bit long.
@@ -134,47 +134,47 @@ private:
 
     // Each 0x7F-marked string field holds a heap pointer with no stored base, so it cannot
     // locate its text. The free-text blob is written in record order instead.
-    void resolveLongPointers();
+    void                  resolveLongPointers();
     std::vector<wxString> matchLongRefsInRecordOrder() const;
 
     void postProcess( EGB_NODE* aRoot, const DRC_CTX& aDrc );
 
     // Schematic assembly, split into ordered steps. resolveSchLibraries returns the
     // library list that resegmentSchSheets needs to resolve part references.
-    void postProcessSchematic( EGB_NODE* aRoot );
-    void postprocRequiredAttrs( EGB_NODE* aRoot );
-    void postprocSchAttrs( EGB_NODE* aRoot );
-    void renameSchSections( EGB_NODE* aSchematic );
+    void                   postProcessSchematic( EGB_NODE* aRoot );
+    void                   postprocRequiredAttrs( EGB_NODE* aRoot );
+    void                   postprocSchAttrs( EGB_NODE* aRoot );
+    void                   renameSchSections( EGB_NODE* aSchematic );
     std::vector<EGB_NODE*> resolveSchLibraries( EGB_NODE* aSchematic );
-    void resolveSchConnects( EGB_NODE* aDeviceSet, const std::vector<EGB_NODE*>& aSymbols,
-                             const std::vector<EGB_NODE*>& aPackages );
-    void resegmentSchSheets( EGB_NODE* aSchematic, const std::vector<EGB_NODE*>& aLibList );
+    void                   resolveSchConnects( EGB_NODE* aDeviceSet, const std::vector<EGB_NODE*>& aSymbols,
+                                               const std::vector<EGB_NODE*>& aPackages );
+    void                   resegmentSchSheets( EGB_NODE* aSchematic, const std::vector<EGB_NODE*>& aLibList );
 
     static std::vector<EGB_NODE*> childrenById( EGB_NODE* aParent, int aChildId );
     static wxString               nameByOrdinal( const std::vector<EGB_NODE*>& aList, long aIdx );
-    void postprocLayers( EGB_NODE* aDrawing, EGB_NODE* aLayers );
-    void postprocDrc( EGB_NODE* aDrcNode, const DRC_CTX& aDrc );
-    void postprocLibs( EGB_NODE* aLibraries );
-    void postprocElements( EGB_NODE* aElements );
-    void postprocAttributes( EGB_NODE* aRoot );
-    void postprocNames( EGB_NODE* aLibraries, EGB_NODE* aElements );
-    void postprocContactRefs( EGB_NODE* aSignals, EGB_NODE* aElements, EGB_NODE* aLibraries );
-    void postprocWires( EGB_NODE* aRoot );
-    void postprocArcs( EGB_NODE* aRoot );
-    void postprocPolygons( EGB_NODE* aRoot );
-    void postprocVias( EGB_NODE* aRoot );
-    void postprocUnits( EGB_NODE* aRoot );
-    void postprocCircles( EGB_NODE* aRoot );
-    void postprocSmd( EGB_NODE* aRoot );
-    void postprocPadShapes( EGB_NODE* aRoot );
-    void postprocDimensions( EGB_NODE* aRoot );
-    void postprocFreeText( EGB_NODE* aRoot );
-    void postprocLongText( EGB_NODE* aRoot );
-    void postprocTextContent( EGB_NODE* aRoot );
-    void postprocRotation( EGB_NODE* aRoot );
-    void postprocPins( EGB_NODE* aRoot );
-    bool isRotatable( int aId ) const;
-    bool isLongTextHost( int aId ) const;
+    void                          postprocLayers( EGB_NODE* aDrawing, EGB_NODE* aLayers );
+    void                          postprocDrc( EGB_NODE* aDrcNode, const DRC_CTX& aDrc );
+    void                          postprocLibs( EGB_NODE* aLibraries );
+    void                          postprocElements( EGB_NODE* aElements );
+    void                          postprocAttributes( EGB_NODE* aRoot );
+    void                          postprocNames( EGB_NODE* aLibraries, EGB_NODE* aElements );
+    void                          postprocContactRefs( EGB_NODE* aSignals, EGB_NODE* aElements, EGB_NODE* aLibraries );
+    void                          postprocWires( EGB_NODE* aRoot );
+    void                          postprocArcs( EGB_NODE* aRoot );
+    void                          postprocPolygons( EGB_NODE* aRoot );
+    void                          postprocVias( EGB_NODE* aRoot );
+    void                          postprocUnits( EGB_NODE* aRoot );
+    void                          postprocCircles( EGB_NODE* aRoot );
+    void                          postprocSmd( EGB_NODE* aRoot );
+    void                          postprocPadShapes( EGB_NODE* aRoot );
+    void                          postprocDimensions( EGB_NODE* aRoot );
+    void                          postprocFreeText( EGB_NODE* aRoot );
+    void                          postprocLongText( EGB_NODE* aRoot );
+    void                          postprocTextContent( EGB_NODE* aRoot );
+    void                          postprocRotation( EGB_NODE* aRoot );
+    void                          postprocPins( EGB_NODE* aRoot );
+    bool                          isRotatable( int aId ) const;
+    bool                          isLongTextHost( int aId ) const;
 
     void arcDecode( EGB_NODE* aElem, int aArcType, int aLineType );
     void fixLongText( EGB_NODE* aNode, const wxString& aField );

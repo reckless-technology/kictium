@@ -61,11 +61,12 @@ public:
     };
 
     GBR_CMP_PNP_METADATA() :
-        m_Orientation( 0.0 ),
-        m_MountType( MOUNT_TYPE_UNSPECIFIED )
-    {}
+            m_Orientation( 0.0 ),
+            m_MountType( MOUNT_TYPE_UNSPECIFIED )
+    {
+    }
 
-    void ClearData();           // Clear all strings
+    void ClearData(); // Clear all strings
 
     /**
      * One line by non empty data the orientation (.CRot) and mount type (.CMnt) are always
@@ -76,15 +77,15 @@ public:
     wxString FormatCmpPnPMetadata();
 
 
-    double m_Orientation;       // orientation in degree
-    wxString m_Manufacturer;    // Manufacturer name
-    wxString m_MPN;             // Manufacturer part number
-    wxString m_Package;         // Package, as per IPC-7351
-    wxString m_Footprint;       // Footprint name, from library
-    wxString m_LibraryName;     // Library name, containing the footprint
-    wxString m_LibraryDescr;    // Library description
-    wxString m_Value;           // Component value
-    MOUNT_TYPE m_MountType;     // SMD|TH|Other
+    double     m_Orientation;  // orientation in degree
+    wxString   m_Manufacturer; // Manufacturer name
+    wxString   m_MPN;          // Manufacturer part number
+    wxString   m_Package;      // Package, as per IPC-7351
+    wxString   m_Footprint;    // Footprint name, from library
+    wxString   m_LibraryName;  // Library name, containing the footprint
+    wxString   m_LibraryDescr; // Library description
+    wxString   m_Value;        // Component value
+    MOUNT_TYPE m_MountType;    // SMD|TH|Other
 };
 
 /**
@@ -98,8 +99,11 @@ public:
 class GBR_DATA_FIELD
 {
 public:
-    GBR_DATA_FIELD() : m_useUTF8( false ), m_escapeString( false )
-    {}
+    GBR_DATA_FIELD() :
+            m_useUTF8( false ),
+            m_escapeString( false )
+    {
+    }
 
     void clear()
     {
@@ -124,10 +128,10 @@ public:
     std::string GetGerberString() const;
 
 private:
-    wxString m_field;       ///< the Unicode text to print in Gbr file
-                            ///< (after escape and quoting)
-    bool m_useUTF8;         ///< true to use UTF8, false to escape non ASCII7 chars
-    bool m_escapeString;    ///< true to quote the field in gbr file
+    wxString m_field;    ///< the Unicode text to print in Gbr file
+                         ///< (after escape and quoting)
+    bool m_useUTF8;      ///< true to use UTF8, false to escape non ASCII7 chars
+    bool m_escapeString; ///< true to quote the field in gbr file
 };
 
 
@@ -152,32 +156,28 @@ public:
     // (A flashed pad has all allowed attributes)
     enum GBR_NETINFO_TYPE
     {
-        GBR_NETINFO_UNSPECIFIED,    ///< idle command (no command)
-        GBR_NETINFO_PAD = 1,        ///< print info associated to a flashed pad (TO.P attribute)
-        GBR_NETINFO_NET = 2,        ///< print info associated to a net (TO.N attribute)
-        GBR_NETINFO_CMP = 4         ///< print info associated to a component (TO.C attribute)
+        GBR_NETINFO_UNSPECIFIED, ///< idle command (no command)
+        GBR_NETINFO_PAD = 1,     ///< print info associated to a flashed pad (TO.P attribute)
+        GBR_NETINFO_NET = 2,     ///< print info associated to a net (TO.N attribute)
+        GBR_NETINFO_CMP = 4      ///< print info associated to a component (TO.C attribute)
     };
 
-    GBR_NETLIST_METADATA(): m_NetAttribType( GBR_NETINFO_UNSPECIFIED ),
-            m_NotInNet( false ), m_TryKeepPreviousAttributes( false )
+    GBR_NETLIST_METADATA() :
+            m_NetAttribType( GBR_NETINFO_UNSPECIFIED ),
+            m_NotInNet( false ),
+            m_TryKeepPreviousAttributes( false )
     {
     }
 
     /**
      * Clear the extra data string printed at end of net attributes.
      */
-    void ClearExtraData()
-    {
-        m_ExtraData.Clear();
-    }
+    void ClearExtraData() { m_ExtraData.Clear(); }
 
     /**
      * Set the extra data string printed at end of net attributes
      */
-    void SetExtraData( const wxString& aExtraData)
-    {
-        m_ExtraData = aExtraData;
-    }
+    void SetExtraData( const wxString& aExtraData ) { m_ExtraData = aExtraData; }
 
     /**
      * Remove the net attribute specified by \a aName.
@@ -231,31 +231,31 @@ public:
     }
 
     // these members are used in the %TO object attributes command.
-    int      m_NetAttribType;   ///< the type of net info
-                                ///< (used to define the gerber string to create)
-    bool     m_NotInNet;        ///< true if a pad of a footprint cannot be connected
-                                ///< (for instance a mechanical NPTH, ot a not named pad)
-                                ///< in this case the pad net name is empty in gerber file
-    GBR_DATA_FIELD m_Padname;   ///< for a flashed pad: the pad name ((TO.P attribute)
-    GBR_DATA_FIELD m_PadPinFunction;  ///< for a pad: the pin function (defined in schematic)
-    wxString m_Cmpref;    ///< the component reference parent of the data
-    wxString m_Netname;   ///< for items associated to a net: the netname
+    int m_NetAttribType;             ///< the type of net info
+                                     ///< (used to define the gerber string to create)
+    bool m_NotInNet;                 ///< true if a pad of a footprint cannot be connected
+                                     ///< (for instance a mechanical NPTH, ot a not named pad)
+                                     ///< in this case the pad net name is empty in gerber file
+    GBR_DATA_FIELD m_Padname;        ///< for a flashed pad: the pad name ((TO.P attribute)
+    GBR_DATA_FIELD m_PadPinFunction; ///< for a pad: the pin function (defined in schematic)
+    wxString       m_Cmpref;         ///< the component reference parent of the data
+    wxString       m_Netname;        ///< for items associated to a net: the netname
 
-    wxString m_ExtraData;       ///< a string to print after \%TO object attributes, if not empty
-                                ///< it is printed "as this"
+    wxString m_ExtraData; ///< a string to print after \%TO object attributes, if not empty
+                          ///< it is printed "as this"
     /**
      * If true, do not clear all attributes when a attribute has changed.  This is useful
      * when some attributes need to be persistent.   If false, attributes will be cleared
      * if only one attribute cleared.  This is a more secure way to set attributes, when
      * all attribute changes are not safely managed.
      */
-    bool     m_TryKeepPreviousAttributes;
+    bool m_TryKeepPreviousAttributes;
 };
 
 
 // Flashed pads use the full attribute set: this is a helper for flashed pads
-#define GBR_NETINFO_ALL                                                               \
-    ( GBR_NETLIST_METADATA::GBR_NETINFO_PAD | GBR_NETLIST_METADATA::GBR_NETINFO_NET   \
+#define GBR_NETINFO_ALL                                                                                                \
+    ( GBR_NETLIST_METADATA::GBR_NETINFO_PAD | GBR_NETLIST_METADATA::GBR_NETINFO_NET                                    \
       | GBR_NETLIST_METADATA::GBR_NETINFO_CMP )
 
-#endif      // GBR_NETLIST_METADATA_H
+#endif // GBR_NETLIST_METADATA_H

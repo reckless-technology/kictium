@@ -252,7 +252,7 @@ size_t SCH_IO_HTTP_LIB::computeSignature( const std::map<std::string, HTTP_LIB_C
 }
 
 
-void SCH_IO_HTTP_LIB::materializeCache( const wxString& aLibraryPath,
+void SCH_IO_HTTP_LIB::materializeCache( const wxString&                                 aLibraryPath,
                                         const std::map<std::string, HTTP_LIB_CATEGORY>& aCategoryData )
 {
     std::map<wxString, std::unique_ptr<LIB_SYMBOL>>         newSymbolCache;
@@ -400,7 +400,7 @@ void SCH_IO_HTTP_LIB::EnumerateSymbolLib( std::vector<LIB_SYMBOL*>& aSymbolList,
 }
 
 
-void SCH_IO_HTTP_LIB::CheckLibrary( const wxString& aLibraryPath,
+void SCH_IO_HTTP_LIB::CheckLibrary( const wxString&                    aLibraryPath,
                                     const std::map<std::string, UTF8>* aProperties [[maybe_unused]] )
 {
     ensureSettings( aLibraryPath );
@@ -469,14 +469,13 @@ LIB_SYMBOL* SCH_IO_HTTP_LIB::LoadSymbol( const wxString& aLibraryPath, const wxS
 
     if( !m_conn->SelectOne( partId, result ) )
     {
-        wxLogTrace( traceHTTPLib, wxT( "LoadSymbol: SelectOne (%s) failed for category %s" ),
-                    partId, foundCategory->name );
-        THROW_IO_ERROR( wxString::Format( _( "Error retrieving part %s from HTTP library: %s" ),
-                                          partId, m_conn->GetLastError() ) );
+        wxLogTrace( traceHTTPLib, wxT( "LoadSymbol: SelectOne (%s) failed for category %s" ), partId,
+                    foundCategory->name );
+        THROW_IO_ERROR( wxString::Format( _( "Error retrieving part %s from HTTP library: %s" ), partId,
+                                          m_conn->GetLastError() ) );
     }
 
-    wxLogTrace( traceHTTPLib, wxT( "LoadSymbol: SelectOne (%s) found in %s" ),
-                partId, foundCategory->name );
+    wxLogTrace( traceHTTPLib, wxT( "LoadSymbol: SelectOne (%s) found in %s" ), partId, foundCategory->name );
 
     // This transient symbol is not placed in the shared cache; collect its custom fields into a
     // local set so the background materializer's m_customFields is never mutated off-thread.
@@ -539,45 +538,42 @@ void SCH_IO_HTTP_LIB::GetDefaultSymbolFields( std::vector<wxString>& aNames )
 
 void SCH_IO_HTTP_LIB::ensureSettings( const wxString& aSettingsPath )
 {
-    auto tryLoad =
-            [&]()
-            {
-                if( !m_settings->LoadFromFile() )
-                    THROW_IO_ERRORF( _( "HTTP library settings file %s missing or invalid." ), aSettingsPath );
+    auto tryLoad = [&]()
+    {
+        if( !m_settings->LoadFromFile() )
+            THROW_IO_ERRORF( _( "HTTP library settings file %s missing or invalid." ), aSettingsPath );
 
-                if( m_settings->m_Source.api_version.empty() )
-                {
-                    THROW_IO_ERRORF( _( "HTTP library settings file %s is missing the API version number." ),
-                                     aSettingsPath );
-                }
+        if( m_settings->m_Source.api_version.empty() )
+        {
+            THROW_IO_ERRORF( _( "HTTP library settings file %s is missing the API version number." ), aSettingsPath );
+        }
 
-                if( m_settings->getSupportedAPIVersion() != m_settings->m_Source.api_version )
-                {
-                    THROW_IO_ERRORF(
-                            _PRODUCT( "HTTP library settings file %s uses API version %s, but {product} requires "
-                                      "version %s." ),
-                            aSettingsPath, m_settings->m_Source.api_version, m_settings->getSupportedAPIVersion() );
-                }
+        if( m_settings->getSupportedAPIVersion() != m_settings->m_Source.api_version )
+        {
+            THROW_IO_ERRORF( _PRODUCT( "HTTP library settings file %s uses API version %s, but {product} requires "
+                                       "version %s." ),
+                             aSettingsPath, m_settings->m_Source.api_version, m_settings->getSupportedAPIVersion() );
+        }
 
-                if( m_settings->m_Source.root_url.empty() )
-                    THROW_IO_ERRORF( _( "HTTP library settings file %s is missing the root URL." ), aSettingsPath );
+        if( m_settings->m_Source.root_url.empty() )
+            THROW_IO_ERRORF( _( "HTTP library settings file %s is missing the root URL." ), aSettingsPath );
 
-                // map lib source type
-                m_settings->m_Source.type = m_settings->get_HTTP_LIB_SOURCE_TYPE();
+        // map lib source type
+        m_settings->m_Source.type = m_settings->get_HTTP_LIB_SOURCE_TYPE();
 
-                if( m_settings->m_Source.type == HTTP_LIB_SOURCE_TYPE::INVALID )
-                    THROW_IO_ERRORF( _( "HTTP library settings file %s has invalid library type." ), aSettingsPath );
+        if( m_settings->m_Source.type == HTTP_LIB_SOURCE_TYPE::INVALID )
+            THROW_IO_ERRORF( _( "HTTP library settings file %s has invalid library type." ), aSettingsPath );
 
-                // make sure that the root url finishes with a forward slash
-                if( m_settings->m_Source.root_url.at( m_settings->m_Source.root_url.length() - 1 ) != '/' )
-                    m_settings->m_Source.root_url += "/";
+        // make sure that the root url finishes with a forward slash
+        if( m_settings->m_Source.root_url.at( m_settings->m_Source.root_url.length() - 1 ) != '/' )
+            m_settings->m_Source.root_url += "/";
 
-                // Append api version to root URL
-                m_settings->m_Source.root_url += m_settings->m_Source.api_version + "/";
+        // Append api version to root URL
+        m_settings->m_Source.root_url += m_settings->m_Source.api_version + "/";
 
-                if( m_sourcePatcher )
-                    m_sourcePatcher( m_settings->m_Source );
-            };
+        if( m_sourcePatcher )
+            m_sourcePatcher( m_settings->m_Source );
+    };
 
     if( !m_settings && !aSettingsPath.IsEmpty() )
     {
@@ -637,10 +633,8 @@ void SCH_IO_HTTP_LIB::connect()
 }
 
 
-LIB_SYMBOL* SCH_IO_HTTP_LIB::loadSymbolFromPart( const wxString& aLibraryPath,
-                                                 const wxString& aSymbolName,
-                                                 const HTTP_LIB_CATEGORY& aCategory,
-                                                 const HTTP_LIB_PART& aPart,
+LIB_SYMBOL* SCH_IO_HTTP_LIB::loadSymbolFromPart( const wxString& aLibraryPath, const wxString& aSymbolName,
+                                                 const HTTP_LIB_CATEGORY& aCategory, const HTTP_LIB_PART& aPart,
                                                  std::set<wxString>& aCustomFields )
 {
     LIB_SYMBOL* symbol = nullptr;
@@ -698,8 +692,7 @@ LIB_SYMBOL* SCH_IO_HTTP_LIB::loadSymbolFromPart( const wxString& aLibraryPath,
 
         if( originalSymbol )
         {
-            wxLogTrace( traceHTTPLib, wxT( "loadSymbolFromPart: found original symbol '%s'" ),
-                        symbolIdStr );
+            wxLogTrace( traceHTTPLib, wxT( "loadSymbolFromPart: found original symbol '%s'" ), symbolIdStr );
 
             symbol = originalSymbol->Duplicate();
             symbol->SetSourceLibId( symbolId );
@@ -712,19 +705,24 @@ LIB_SYMBOL* SCH_IO_HTTP_LIB::loadSymbolFromPart( const wxString& aLibraryPath,
         }
         else if( cycle )
         {
-            wxLogTrace( traceHTTPLib, wxT( "loadSymbolFromPart: source symbol '%s' is a "
-                                           "self-reference, will create empty symbol" ),
+            wxLogTrace( traceHTTPLib,
+                        wxT( "loadSymbolFromPart: source symbol '%s' is a "
+                             "self-reference, will create empty symbol" ),
                         symbolIdStr );
         }
         else if( !symbolId.IsValid() )
         {
-            wxLogTrace( traceHTTPLib, wxT( "loadSymbolFromPart: source symbol id '%s' is invalid, "
-                                           "will create empty symbol" ), symbolIdStr );
+            wxLogTrace( traceHTTPLib,
+                        wxT( "loadSymbolFromPart: source symbol id '%s' is invalid, "
+                             "will create empty symbol" ),
+                        symbolIdStr );
         }
         else
         {
-            wxLogTrace( traceHTTPLib, wxT( "loadSymbolFromPart: source symbol '%s' not found, "
-                                           "will create empty symbol" ), symbolIdStr );
+            wxLogTrace( traceHTTPLib,
+                        wxT( "loadSymbolFromPart: source symbol '%s' not found, "
+                             "will create empty symbol" ),
+                        symbolIdStr );
         }
     }
 
@@ -862,7 +860,8 @@ LIB_SYMBOL* SCH_IO_HTTP_LIB::loadSymbolFromPart( const wxString& aLibraryPath,
     return symbol;
 }
 
-void SCH_IO_HTTP_LIB::SaveSymbol( const wxString& aLibraryPath [[maybe_unused]], std::unique_ptr<LIB_SYMBOL> aSymbol [[maybe_unused]],
+void SCH_IO_HTTP_LIB::SaveSymbol( const wxString&                    aLibraryPath [[maybe_unused]],
+                                  std::unique_ptr<LIB_SYMBOL>        aSymbol [[maybe_unused]],
                                   const std::map<std::string, UTF8>* aProperties [[maybe_unused]] )
 {
     // TODO: Implement this sometime;

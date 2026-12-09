@@ -66,14 +66,14 @@ struct DRILL_SYMBOL_ENTRY
      * Where the mark is drawn, which is the hole itself. Kept so a drill map can be hit
      * tested against its marks without walking the board.
      */
-    VECTOR2I                m_Position;
+    VECTOR2I m_Position;
 
-    DRILL_OP_KIND           m_Kind = DRILL_OP_KIND::PRIMARY_DRILL;
-    int                     m_Diameter = 0;
-    VECTOR2I                m_SizeXY;
-    EDA_ANGLE               m_Orientation;
-    bool                    m_IsSlot = false;
-    bool                    m_IsRectangle = false;
+    DRILL_OP_KIND m_Kind = DRILL_OP_KIND::PRIMARY_DRILL;
+    int           m_Diameter = 0;
+    VECTOR2I      m_SizeXY;
+    EDA_ANGLE     m_Orientation;
+    bool          m_IsSlot = false;
+    bool          m_IsRectangle = false;
 };
 
 /**
@@ -86,7 +86,7 @@ struct DRILL_SYMBOL_ENTRY
  * backdrills, and they carry different symbols. Keeping only the primary would silently
  * drop the marks a backdrill map exists to show.
  */
-std::map<KIID, std::vector<DRILL_SYMBOL_ENTRY>> ResolveDrillSymbolsByItem(
-        const BOARD& aBoard, const std::map<std::string, DRILL_SYMBOL_ASSIGNMENT>& aResolved );
+std::map<KIID, std::vector<DRILL_SYMBOL_ENTRY>>
+ResolveDrillSymbolsByItem( const BOARD& aBoard, const std::map<std::string, DRILL_SYMBOL_ASSIGNMENT>& aResolved );
 
 #endif // DRILL_SYMBOL_ASSIGNER_H

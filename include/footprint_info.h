@@ -62,10 +62,7 @@ public:
 
     int GetPinCount() const override { return GetNumberedPadCount(); }
 
-    LIB_ID GetLIB_ID() const override
-    {
-        return LIB_ID( m_nickname, m_fpname );
-    }
+    LIB_ID GetLIB_ID() const override { return LIB_ID( m_nickname, m_fpname ); }
 
     wxString GetDesc() override
     {
@@ -128,7 +125,7 @@ protected:
     }
 
     /// lazily load stuff not filled in by constructor.  This may throw IO_ERRORS.
-    virtual void load() { };
+    virtual void load() {};
 
     /**
      * Safe to build once and keep.  Name fields come from the constructor.  Keyword and description fields
@@ -136,16 +133,16 @@ protected:
      */
     void cacheSearchTerms();
 
-    FOOTPRINT_LIST* m_owner;              ///< provides access to FP_LIB_TABLE
+    FOOTPRINT_LIST* m_owner; ///< provides access to FP_LIB_TABLE
 
-    bool            m_loaded;
+    bool m_loaded;
 
-    wxString        m_nickname;           ///< library as known in FP_LIB_TABLE
-    wxString        m_fpname;             ///< Module name.
-    int             m_num;                ///< Order number in the display list.
-    unsigned        m_numbered_pad_count; ///< Number of unique electrical pads (numeric or BGA-style numbers)
-    wxString        m_doc;                ///< Footprint description.
-    wxString        m_keywords;           ///< Footprint keywords.
+    wxString m_nickname;           ///< library as known in FP_LIB_TABLE
+    wxString m_fpname;             ///< Module name.
+    int      m_num;                ///< Order number in the display list.
+    unsigned m_numbered_pad_count; ///< Number of unique electrical pads (numeric or BGA-style numbers)
+    wxString m_doc;                ///< Footprint description.
+    wxString m_keywords;           ///< Footprint keywords.
 
     std::vector<SEARCH_TERM> m_searchTerms;
 };
@@ -193,15 +190,9 @@ public:
      * @param aIdx index of the given item.
      * @return the aIdx item in list.
      */
-    FOOTPRINT_INFO& GetItem( unsigned aIdx ) const
-    {
-        return *m_list[aIdx];
-    }
+    FOOTPRINT_INFO& GetItem( unsigned aIdx ) const { return *m_list[aIdx]; }
 
-    unsigned GetErrorCount() const
-    {
-        return m_errors.size();
-    }
+    unsigned GetErrorCount() const { return m_errors.size(); }
 
     std::unique_ptr<IO_ERROR> PopError()
     {
@@ -211,10 +202,7 @@ public:
         return error;
     }
 
-    void PushError( std::unique_ptr<IO_ERROR> aError )
-    {
-        m_errors.move_push( std::move( aError ) );
-    }
+    void PushError( std::unique_ptr<IO_ERROR> aError ) { m_errors.move_push( std::move( aError ) ); }
 
     /**
      * Read all the footprints provided by the combination of aTable and aNickname.
@@ -240,7 +228,7 @@ public:
     FOOTPRINT_LIBRARY_ADAPTER* GetAdapter() const { return m_adapter; }
 
 protected:
-    FOOTPRINT_LIBRARY_ADAPTER*                   m_adapter; ///< no ownership
+    FOOTPRINT_LIBRARY_ADAPTER* m_adapter; ///< no ownership
 
     std::vector<std::unique_ptr<FOOTPRINT_INFO>> m_list;
     SYNC_QUEUE<std::unique_ptr<IO_ERROR>>        m_errors; ///< some can be PARSE_ERRORs also

@@ -45,8 +45,8 @@
 using namespace KIGFX;
 
 
-ROUTER_PREVIEW_ITEM::ROUTER_PREVIEW_ITEM( const PNS::ITEM* aItem, PNS::ROUTER_IFACE* aIface,
-                                          KIGFX::VIEW* aView, int aFlags, DISPLAY_MODE aMode ) :
+ROUTER_PREVIEW_ITEM::ROUTER_PREVIEW_ITEM( const PNS::ITEM* aItem, PNS::ROUTER_IFACE* aIface, KIGFX::VIEW* aView,
+                                          int aFlags, DISPLAY_MODE aMode ) :
         EDA_ITEM( NOT_USED ),
         m_view( aView ),
         m_iface( aIface ),
@@ -65,10 +65,10 @@ ROUTER_PREVIEW_ITEM::ROUTER_PREVIEW_ITEM( const PNS::ITEM* aItem, PNS::ROUTER_IF
 
         switch( m_shape->Type() )
         {
-        case SH_SEGMENT:    static_cast<SHAPE_SEGMENT*>( m_shape )->SetWidth( 0 );    break;
-        case SH_ARC:        static_cast<SHAPE_ARC*>( m_shape )->SetWidth( 0 );        break;
+        case SH_SEGMENT: static_cast<SHAPE_SEGMENT*>( m_shape )->SetWidth( 0 ); break;
+        case SH_ARC: static_cast<SHAPE_ARC*>( m_shape )->SetWidth( 0 ); break;
         case SH_LINE_CHAIN: static_cast<SHAPE_LINE_CHAIN*>( m_shape )->SetWidth( 0 ); break;
-        default:            /* remaining shapes don't have width */                   break;
+        default: /* remaining shapes don't have width */ break;
         }
     }
     else if( aItem )
@@ -97,8 +97,7 @@ ROUTER_PREVIEW_ITEM::ROUTER_PREVIEW_ITEM( const PNS::ITEM* aItem, PNS::ROUTER_IF
 }
 
 
-ROUTER_PREVIEW_ITEM::ROUTER_PREVIEW_ITEM( const SHAPE& aShape, PNS::ROUTER_IFACE* aIface,
-                                          KIGFX::VIEW* aView ) :
+ROUTER_PREVIEW_ITEM::ROUTER_PREVIEW_ITEM( const SHAPE& aShape, PNS::ROUTER_IFACE* aIface, KIGFX::VIEW* aView ) :
         EDA_ITEM( NOT_USED ),
         m_view( aView ),
         m_iface( aIface ),
@@ -152,7 +151,7 @@ void ROUTER_PREVIEW_ITEM::Update( const PNS::ITEM* aItem )
     switch( aItem->Kind() )
     {
     case PNS::ITEM::LINE_T:
-        m_type  = PR_SHAPE;
+        m_type = PR_SHAPE;
         m_width = static_cast<const PNS::LINE*>( aItem )->Width();
         break;
 
@@ -162,7 +161,7 @@ void ROUTER_PREVIEW_ITEM::Update( const PNS::ITEM* aItem )
         break;
 
     case PNS::ITEM::SEGMENT_T:
-        m_type  = PR_SHAPE;
+        m_type = PR_SHAPE;
         m_width = static_cast<const PNS::SEGMENT*>( aItem )->Width();
         break;
 
@@ -178,8 +177,8 @@ void ROUTER_PREVIEW_ITEM::Update( const PNS::ITEM* aItem )
         m_shape = nullptr;
 
         auto via = static_cast<const PNS::VIA*>( aItem );
-        int shapeLayer = -1;
-        int largestDiameter = 0;
+        int  shapeLayer = -1;
+        int  largestDiameter = 0;
 
         for( int layer : via->UniqueShapeLayers() )
         {
@@ -202,12 +201,9 @@ void ROUTER_PREVIEW_ITEM::Update( const PNS::ITEM* aItem )
         break;
     }
 
-    case PNS::ITEM::SOLID_T:
-        m_type = PR_SHAPE;
-        break;
+    case PNS::ITEM::SOLID_T: m_type = PR_SHAPE; break;
 
-    default:
-        break;
+    default: break;
     }
 
     if( aItem->Marker() & PNS::MK_VIOLATION )
@@ -257,12 +253,9 @@ const BOX2I ROUTER_PREVIEW_ITEM::ViewBBox() const
 
         return bbox;
 
-    case PR_POINT:
-        bbox = BOX2I ( m_pos - VECTOR2I( 100000, 100000 ), VECTOR2I( 200000, 200000 ) );
-        return bbox;
+    case PR_POINT: bbox = BOX2I( m_pos - VECTOR2I( 100000, 100000 ), VECTOR2I( 200000, 200000 ) ); return bbox;
 
-    default:
-        break;
+    default: break;
     }
 
     return bbox;
@@ -301,7 +294,7 @@ void ROUTER_PREVIEW_ITEM::drawLineChain( const SHAPE_LINE_CHAIN_BASE* aL, KIGFX:
         EDA_ANGLE        start_angle = arc.GetStartAngle();
         EDA_ANGLE        angle = arc.GetCentralAngle();
 
-        gal->DrawArc( arc.GetCenter(), arc.GetRadius(), start_angle, angle);
+        gal->DrawArc( arc.GetCenter(), arc.GetRadius(), start_angle, angle );
     }
 
     if( aL->IsClosed() )
@@ -367,8 +360,7 @@ void ROUTER_PREVIEW_ITEM::drawClearanceHalo( const SHAPE* aShape, KIGFX::GAL* ga
         gal->SetIsFill( false );
         gal->SetIsStroke( true );
         gal->SetLineWidth( arc->GetWidth() + 2 * m_clearance );
-        gal->DrawArc( arc->GetCenter(), arc->GetRadius(), arc->GetStartAngle(),
-                      arc->GetCentralAngle() );
+        gal->DrawArc( arc->GetCenter(), arc->GetRadius(), arc->GetStartAngle(), arc->GetCentralAngle() );
         break;
     }
 
@@ -394,8 +386,7 @@ void ROUTER_PREVIEW_ITEM::drawClearanceHalo( const SHAPE* aShape, KIGFX::GAL* ga
         break;
     }
 
-    default:
-        break;
+    default: break;
     }
 }
 
@@ -495,8 +486,7 @@ void ROUTER_PREVIEW_ITEM::drawShape( const SHAPE* aShape, KIGFX::GAL* gal ) cons
         gal->SetStrokeColor( m_color );
         gal->SetFillColor( m_color );
         gal->SetLineWidth( arc->GetWidth() );
-        gal->DrawArc( arc->GetCenter(), arc->GetRadius(), arc->GetStartAngle(),
-                      arc->GetCentralAngle() );
+        gal->DrawArc( arc->GetCenter(), arc->GetRadius(), arc->GetStartAngle(), arc->GetCentralAngle() );
         break;
     }
 
@@ -525,16 +515,11 @@ void ROUTER_PREVIEW_ITEM::drawShape( const SHAPE* aShape, KIGFX::GAL* gal ) cons
         break;
     }
 
-    case SH_COMPOUND:
-        wxFAIL_MSG( wxT( "Router preview item: nested compound shapes not supported" ) );
-        break;
+    case SH_COMPOUND: wxFAIL_MSG( wxT( "Router preview item: nested compound shapes not supported" ) ); break;
 
-    case SH_POLY_SET:
-        wxFAIL_MSG( wxT( "Router preview item: SHAPE_POLY_SET not supported" ) );
-        break;
+    case SH_POLY_SET: wxFAIL_MSG( wxT( "Router preview item: SHAPE_POLY_SET not supported" ) ); break;
 
-    case SH_NULL:
-        break;
+    case SH_NULL: break;
     }
 
     if( m_hole && !holeDrawn )

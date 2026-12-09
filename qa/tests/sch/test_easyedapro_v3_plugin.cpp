@@ -33,9 +33,8 @@
 
 static wxString getEasyEdaProV3ArchivePath()
 {
-    return wxString::FromUTF8(
-            KI_TEST::GetTestDataRootDir()
-            + "pcb/plugins/easyedapro/ProProject_LS2K0300Core_2025-11-14.epro2" );
+    return wxString::FromUTF8( KI_TEST::GetTestDataRootDir()
+                               + "pcb/plugins/easyedapro/ProProject_LS2K0300Core_2025-11-14.epro2" );
 }
 
 

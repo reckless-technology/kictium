@@ -34,11 +34,10 @@
 
 void SCH_EDIT_FRAME::TestDanglingEnds()
 {
-    std::function<void( SCH_ITEM* )> changeHandler =
-            [&]( SCH_ITEM* aChangedItem ) -> void
-            {
-                GetCanvas()->GetView()->Update( aChangedItem, KIGFX::REPAINT );
-            };
+    std::function<void( SCH_ITEM* )> changeHandler = [&]( SCH_ITEM* aChangedItem ) -> void
+    {
+        GetCanvas()->GetView()->Update( aChangedItem, KIGFX::REPAINT );
+    };
 
     GetScreen()->TestDanglingEnds( nullptr, &changeHandler );
 }
@@ -72,8 +71,8 @@ bool SCH_EDIT_FRAME::TrimWire( SCH_COMMIT* aCommit, const VECTOR2I& aStart, cons
         if( line->GetEditFlags() & ( STRUCT_DELETED | IS_MOVING | SKIP_STRUCT ) )
             continue;
 
-        if( !IsPointOnSegment( line->GetStartPoint(), line->GetEndPoint(), aStart ) ||
-                !IsPointOnSegment( line->GetStartPoint(), line->GetEndPoint(), aEnd ) )
+        if( !IsPointOnSegment( line->GetStartPoint(), line->GetEndPoint(), aStart )
+            || !IsPointOnSegment( line->GetStartPoint(), line->GetEndPoint(), aEnd ) )
         {
             continue;
         }
@@ -128,46 +127,45 @@ void SCH_EDIT_FRAME::DeleteJunction( SCH_COMMIT* aCommit, SCH_ITEM* aJunction )
     {
         SCH_LINE* line = static_cast<SCH_LINE*>( item );
 
-        if( ( line->IsWire() || line->IsBus() )
-                && line->IsEndPoint( aJunction->GetPosition() )
-                && !( line->GetEditFlags() & STRUCT_DELETED ) )
+        if( ( line->IsWire() || line->IsBus() ) && line->IsEndPoint( aJunction->GetPosition() )
+            && !( line->GetEditFlags() & STRUCT_DELETED ) )
         {
             lines.push_back( line );
         }
     }
 
     alg::for_all_pairs( lines.begin(), lines.end(),
-            [&]( SCH_LINE* firstLine, SCH_LINE* secondLine )
-            {
-                if( ( firstLine->GetEditFlags() & STRUCT_DELETED )
-                        || ( secondLine->GetEditFlags() & STRUCT_DELETED )
-                        || !secondLine->IsParallel( firstLine ) )
-                {
-                    return;
-                }
+                        [&]( SCH_LINE* firstLine, SCH_LINE* secondLine )
+                        {
+                            if( ( firstLine->GetEditFlags() & STRUCT_DELETED )
+                                || ( secondLine->GetEditFlags() & STRUCT_DELETED )
+                                || !secondLine->IsParallel( firstLine ) )
+                            {
+                                return;
+                            }
 
-                // Remove identical lines
-                if( firstLine->IsEndPoint( secondLine->GetStartPoint() )
-                        && firstLine->IsEndPoint( secondLine->GetEndPoint() ) )
-                {
-                    firstLine->SetFlags( STRUCT_DELETED );
-                    return;
-                }
+                            // Remove identical lines
+                            if( firstLine->IsEndPoint( secondLine->GetStartPoint() )
+                                && firstLine->IsEndPoint( secondLine->GetEndPoint() ) )
+                            {
+                                firstLine->SetFlags( STRUCT_DELETED );
+                                return;
+                            }
 
-                // Try to merge the remaining lines
-                if( SCH_LINE* new_line = secondLine->MergeOverlap( screen, firstLine, false ) )
-                {
-                    firstLine->SetFlags( STRUCT_DELETED );
-                    secondLine->SetFlags( STRUCT_DELETED );
-                    AddToScreen( new_line, screen );
-                    aCommit->Added( new_line, screen );
+                            // Try to merge the remaining lines
+                            if( SCH_LINE* new_line = secondLine->MergeOverlap( screen, firstLine, false ) )
+                            {
+                                firstLine->SetFlags( STRUCT_DELETED );
+                                secondLine->SetFlags( STRUCT_DELETED );
+                                AddToScreen( new_line, screen );
+                                aCommit->Added( new_line, screen );
 
-                    if( new_line->IsSelected() )
-                        selectionTool->AddItemToSel( new_line, true /*quiet mode*/ );
+                                if( new_line->IsSelected() )
+                                    selectionTool->AddItemToSel( new_line, true /*quiet mode*/ );
 
-                    lines.push_back( new_line );
-                }
-            } );
+                                lines.push_back( new_line );
+                            }
+                        } );
 
     for( SCH_LINE* line : lines )
     {

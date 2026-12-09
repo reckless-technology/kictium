@@ -42,11 +42,11 @@ bool PANEL_SETUP_FORMATTING::TransferDataToWindow()
 {
     const PCB_PLOT_PARAMS& settings = m_frame->GetBoard()->GetPlotOptions();
 
-    m_dashLengthCtrl->SetValue( EDA_UNIT_UTILS::UI::StringFromValue( unityScale, EDA_UNITS::UNSCALED,
-                                                                     settings.GetDashedLineDashRatio() ) );
+    m_dashLengthCtrl->SetValue(
+            EDA_UNIT_UTILS::UI::StringFromValue( unityScale, EDA_UNITS::UNSCALED, settings.GetDashedLineDashRatio() ) );
 
-    m_gapLengthCtrl->SetValue( EDA_UNIT_UTILS::UI::StringFromValue( unityScale, EDA_UNITS::UNSCALED,
-                                                                    settings.GetDashedLineGapRatio() ) );
+    m_gapLengthCtrl->SetValue(
+            EDA_UNIT_UTILS::UI::StringFromValue( unityScale, EDA_UNITS::UNSCALED, settings.GetDashedLineGapRatio() ) );
 
     BOARD_DESIGN_SETTINGS& bds = m_frame->GetBoard()->GetDesignSettings();
 
@@ -83,11 +83,11 @@ bool PANEL_SETUP_FORMATTING::TransferDataFromWindow()
     view->GetPainter()->GetSettings()->SetGapLengthRatio( settings.GetDashedLineGapRatio() );
 
     view->UpdateAllItemsConditionally( KIGFX::REPAINT,
-            [] ( KIGFX::VIEW_ITEM* aItem ) -> bool
-            {
-                const EDA_ITEM* item = dynamic_cast<const EDA_ITEM*>( aItem );
-                return item && item->Type() == PCB_SHAPE_T;
-            } );
+                                       []( KIGFX::VIEW_ITEM* aItem ) -> bool
+                                       {
+                                           const EDA_ITEM* item = dynamic_cast<const EDA_ITEM*>( aItem );
+                                           return item && item->Type() == PCB_SHAPE_T;
+                                       } );
     m_frame->GetCanvas()->Refresh();
 
     return true;

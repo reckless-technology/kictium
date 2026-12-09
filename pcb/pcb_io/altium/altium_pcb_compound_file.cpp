@@ -24,13 +24,13 @@
 #include <compoundfilereader.h>
 #include <map>
 
-ALTIUM_PCB_COMPOUND_FILE::ALTIUM_PCB_COMPOUND_FILE( const wxString& aFilePath )
-    : ALTIUM_COMPOUND_FILE( aFilePath )
+ALTIUM_PCB_COMPOUND_FILE::ALTIUM_PCB_COMPOUND_FILE( const wxString& aFilePath ) :
+        ALTIUM_COMPOUND_FILE( aFilePath )
 {
 }
 
-ALTIUM_PCB_COMPOUND_FILE::ALTIUM_PCB_COMPOUND_FILE( const void* aBuffer, size_t aLen )
-    : ALTIUM_COMPOUND_FILE( aBuffer, aLen )
+ALTIUM_PCB_COMPOUND_FILE::ALTIUM_PCB_COMPOUND_FILE( const void* aBuffer, size_t aLen ) :
+        ALTIUM_COMPOUND_FILE( aBuffer, aLen )
 {
 }
 
@@ -88,35 +88,37 @@ void ALTIUM_PCB_COMPOUND_FILE::cacheLibFootprintNames()
         return;
 
     m_reader->EnumFiles( root, 1,
-        [this]( const CFB::COMPOUND_FILE_ENTRY* tentry, const CFB::utf16string& dir [[maybe_unused]], int level [[maybe_unused]] ) -> int
-        {
-            if( m_reader->IsStream( tentry ) )
-                return 0;
+                         [this]( const CFB::COMPOUND_FILE_ENTRY* tentry, const CFB::utf16string& dir [[maybe_unused]],
+                                 int level [[maybe_unused]] ) -> int
+                         {
+                             if( m_reader->IsStream( tentry ) )
+                                 return 0;
 
-            m_reader->EnumFiles( tentry, 1,
-                        [&]( const CFB::COMPOUND_FILE_ENTRY* entry, const CFB::utf16string&, int ) -> int
-                        {
-                            std::wstring fileName = UTF16ToWstring( entry->name, entry->nameLen / 2 - 1 );
+                             m_reader->EnumFiles(
+                                     tentry, 1,
+                                     [&]( const CFB::COMPOUND_FILE_ENTRY* entry, const CFB::utf16string&, int ) -> int
+                                     {
+                                         std::wstring fileName = UTF16ToWstring( entry->name, entry->nameLen / 2 - 1 );
 
-                            if( m_reader->IsStream( entry ) && fileName == L"Parameters" )
-                            {
-                                ALTIUM_BINARY_PARSER         parametersReader( *this, entry );
-                                std::map<wxString, wxString> parameterProperties =
-                                        parametersReader.ReadProperties();
+                                         if( m_reader->IsStream( entry ) && fileName == L"Parameters" )
+                                         {
+                                             ALTIUM_BINARY_PARSER         parametersReader( *this, entry );
+                                             std::map<wxString, wxString> parameterProperties =
+                                                     parametersReader.ReadProperties();
 
-                                wxString key = ALTIUM_PROPS_UTILS::ReadString(
-                                        parameterProperties, wxT( "PATTERN" ), wxT( "" ) );
-                                wxString fpName = ALTIUM_PROPS_UTILS::ReadUnicodeString(
-                                        parameterProperties, wxT( "PATTERN" ), wxT( "" ) );
+                                             wxString key = ALTIUM_PROPS_UTILS::ReadString(
+                                                     parameterProperties, wxT( "PATTERN" ), wxT( "" ) );
+                                             wxString fpName = ALTIUM_PROPS_UTILS::ReadUnicodeString(
+                                                     parameterProperties, wxT( "PATTERN" ), wxT( "" ) );
 
-                                m_libFootprintDirNameCache[key] = fpName;
-                                m_libFootprintNameCache[fpName] = tentry;
-                            }
+                                             m_libFootprintDirNameCache[key] = fpName;
+                                             m_libFootprintNameCache[fpName] = tentry;
+                                         }
 
-                            return 0;
-                        } );
-            return 0;
-            } );
+                                         return 0;
+                                     } );
+                             return 0;
+                         } );
 }
 
 
@@ -124,7 +126,7 @@ bool ALTIUM_PCB_COMPOUND_FILE::CacheLibModels()
 {
     const CFB::COMPOUND_FILE_ENTRY* models_root = nullptr;
     const CFB::COMPOUND_FILE_ENTRY* models_data = nullptr;
-    bool found = false;
+    bool                            found = false;
 
     if( !m_reader || !m_libModelsCache.empty() )
         return false;
@@ -149,61 +151,61 @@ bool ALTIUM_PCB_COMPOUND_FILE::CacheLibModels()
     }
 
     // Next, we need the model directory entry to read the compressed model streams
-    m_reader->EnumFiles( m_reader->GetRootEntry(), 2, [&]( const CFB::COMPOUND_FILE_ENTRY* entry, const CFB::utf16string& dir, int ) -> int
-    {
-        if( found )
-            return 1;
+    m_reader->EnumFiles( m_reader->GetRootEntry(), 2,
+                         [&]( const CFB::COMPOUND_FILE_ENTRY* entry, const CFB::utf16string& dir, int ) -> int
+                         {
+                             if( found )
+                                 return 1;
 
-        if( m_reader->IsStream( entry ) )
-            return 0;
+                             if( m_reader->IsStream( entry ) )
+                                 return 0;
 
-        std::string dir_str = UTF16ToUTF8( dir.c_str() );
-        std::string entry_str = UTF16ToUTF8( entry->name );
+                             std::string dir_str = UTF16ToUTF8( dir.c_str() );
+                             std::string entry_str = UTF16ToUTF8( entry->name );
 
-        if( dir_str.compare( "Library" ) == 0 && entry_str.compare( "Models" ) == 0 )
-        {
-            models_root = entry;
-            found = true;
-            return 1;
-        }
+                             if( dir_str.compare( "Library" ) == 0 && entry_str.compare( "Models" ) == 0 )
+                             {
+                                 models_root = entry;
+                                 found = true;
+                                 return 1;
+                             }
 
-        return 0;
-    });
+                             return 0;
+                         } );
 
     if( !models_root )
         return false;
 
-    m_reader->EnumFiles(
-        models_root, 1,
-        [&]( const CFB::COMPOUND_FILE_ENTRY* stepEntry, const CFB::utf16string&, int ) -> int
-        {
-            long     fileNumber;
-            wxString fileName = UTF16ToUTF8( stepEntry->name, stepEntry->nameLen / 2 - 1 );
+    m_reader->EnumFiles( models_root, 1,
+                         [&]( const CFB::COMPOUND_FILE_ENTRY* stepEntry, const CFB::utf16string&, int ) -> int
+                         {
+                             long     fileNumber;
+                             wxString fileName = UTF16ToUTF8( stepEntry->name, stepEntry->nameLen / 2 - 1 );
 
-            if( !fileName.ToLong( &fileNumber ) )
-                return 0;
+                             if( !fileName.ToLong( &fileNumber ) )
+                                 return 0;
 
-            if( !m_reader->IsStream( stepEntry ) || fileNumber < 0
-                || static_cast<size_t>( fileNumber ) >= models.size() )
-                return 0;
+                             if( !m_reader->IsStream( stepEntry ) || fileNumber < 0
+                                 || static_cast<size_t>( fileNumber ) >= models.size() )
+                                 return 0;
 
-            size_t            stepSize = static_cast<size_t>( stepEntry->size );
-            std::vector<char> stepContent( stepSize );
+                             size_t            stepSize = static_cast<size_t>( stepEntry->size );
+                             std::vector<char> stepContent( stepSize );
 
-            // read file into buffer
-            m_reader->ReadFile( stepEntry, 0, stepContent.data(), stepSize );
+                             // read file into buffer
+                             m_reader->ReadFile( stepEntry, 0, stepContent.data(), stepSize );
 
-            if( stepContent.empty() )
-                return 0;
+                             if( stepContent.empty() )
+                                 return 0;
 
-            // We store the models in their original compressed form so as to speed the caching process
-            // When we parse an individual footprint, we decompress and recompress the model data into
-            // our format
-            wxString modelName = models[fileNumber].id;
-            m_libModelsCache.emplace( modelName, std::make_pair( std::move( models[fileNumber] ),
-                                                                 std::move( stepContent ) ) );
-            return 0;
-        } );
+                             // We store the models in their original compressed form so as to speed the caching process
+                             // When we parse an individual footprint, we decompress and recompress the model data into
+                             // our format
+                             wxString modelName = models[fileNumber].id;
+                             m_libModelsCache.emplace( modelName, std::make_pair( std::move( models[fileNumber] ),
+                                                                                  std::move( stepContent ) ) );
+                             return 0;
+                         } );
 
     return true;
 }

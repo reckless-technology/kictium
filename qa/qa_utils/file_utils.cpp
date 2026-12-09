@@ -248,8 +248,7 @@ void SCOPED_TEMP_DIR::Retain()
     m_keep = true;
     s_anyTempDirRetained = true;
 
-    reportTempDir(
-            wxString::Format( wxT( "Keeping temporary directory '%s'" ), ToWxPath( m_path ) ) );
+    reportTempDir( wxString::Format( wxT( "Keeping temporary directory '%s'" ), ToWxPath( m_path ) ) );
 }
 
 
@@ -308,8 +307,7 @@ wxString SCOPED_TEMP_DIR::CreateChildFileStr( const wxString& aName ) const
 }
 
 
-SCOPED_TEMP_PROJECT::SCOPED_TEMP_PROJECT( SETTINGS_MANAGER& aManager, const wxString& aPrefix,
-                                          const wxString& aName ) :
+SCOPED_TEMP_PROJECT::SCOPED_TEMP_PROJECT( SETTINGS_MANAGER& aManager, const wxString& aPrefix, const wxString& aName ) :
         m_dir( aPrefix ),
         m_manager( aManager ),
         m_project( nullptr )

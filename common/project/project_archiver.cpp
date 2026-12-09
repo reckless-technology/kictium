@@ -46,8 +46,9 @@ class PROJECT_ARCHIVER_DIR_ZIP_TRAVERSER : public wxDirTraverser
 {
 public:
     PROJECT_ARCHIVER_DIR_ZIP_TRAVERSER( const wxString& aPrjDir ) :
-        m_prjDir( aPrjDir )
-    {}
+            m_prjDir( aPrjDir )
+    {
+    }
 
     virtual wxDirTraverseResult OnFile( const wxString& aFilename ) override
     {
@@ -56,15 +57,9 @@ public:
         return wxDIR_CONTINUE;
     }
 
-    virtual wxDirTraverseResult OnDir( const wxString& aDirname [[maybe_unused]] ) override
-    {
-        return wxDIR_CONTINUE;
-    }
+    virtual wxDirTraverseResult OnDir( const wxString& aDirname [[maybe_unused]] ) override { return wxDIR_CONTINUE; }
 
-    const std::vector<wxString>& GetFilesToArchive() const
-    {
-        return m_files;
-    }
+    const std::vector<wxString>& GetFilesToArchive() const { return m_files; }
 
 private:
     wxString              m_prjDir;
@@ -77,8 +72,8 @@ PROJECT_ARCHIVER::PROJECT_ARCHIVER()
 }
 
 
-bool PROJECT_ARCHIVER::AreZipArchivesIdentical( const wxString& aZipFileA,
-                                                const wxString& aZipFileB, REPORTER& aReporter )
+bool PROJECT_ARCHIVER::AreZipArchivesIdentical( const wxString& aZipFileA, const wxString& aZipFileB,
+                                                REPORTER& aReporter )
 {
     wxFFileInputStream streamA( aZipFileA );
     wxFFileInputStream streamB( aZipFileB );
@@ -111,8 +106,7 @@ bool PROJECT_ARCHIVER::AreZipArchivesIdentical( const wxString& aZipFileA,
 
 
 // Unarchive Files code comes from wxWidgets sample/archive/archive.cpp
-bool PROJECT_ARCHIVER::Unarchive( const wxString& aSrcFile, const wxString& aDestDir,
-                                  REPORTER& aReporter )
+bool PROJECT_ARCHIVER::Unarchive( const wxString& aSrcFile, const wxString& aDestDir, REPORTER& aReporter )
 {
     wxFFileInputStream stream( aSrcFile );
 
@@ -122,8 +116,7 @@ bool PROJECT_ARCHIVER::Unarchive( const wxString& aSrcFile, const wxString& aDes
         return false;
     }
 
-    const wxArchiveClassFactory* archiveClassFactory =
-            wxArchiveClassFactory::Find( aSrcFile, wxSTREAM_FILEEXT );
+    const wxArchiveClassFactory* archiveClassFactory = wxArchiveClassFactory::Find( aSrcFile, wxSTREAM_FILEEXT );
 
     if( !archiveClassFactory )
     {
@@ -135,8 +128,7 @@ bool PROJECT_ARCHIVER::Unarchive( const wxString& aSrcFile, const wxString& aDes
 
     wxString fileStatus;
 
-    for( wxArchiveEntry* entry = archiveStream->GetNextEntry(); entry;
-         entry = archiveStream->GetNextEntry() )
+    for( wxArchiveEntry* entry = archiveStream->GetNextEntry(); entry; entry = archiveStream->GetNextEntry() )
     {
         fileStatus.Printf( _( "Extracting file '%s'." ), entry->GetName() );
         aReporter.Report( fileStatus, RPT_SEVERITY_INFO );
@@ -190,12 +182,11 @@ bool PROJECT_ARCHIVER::Unarchive( const wxString& aSrcFile, const wxString& aDes
 }
 
 
-bool PROJECT_ARCHIVER::Archive( const wxString& aSrcDir, const wxString& aDestFile,
-                                REPORTER& aReporter, bool aVerbose, bool aIncludeExtraFiles )
+bool PROJECT_ARCHIVER::Archive( const wxString& aSrcDir, const wxString& aDestFile, REPORTER& aReporter, bool aVerbose,
+                                bool aIncludeExtraFiles )
 {
-
     std::set<wxString> extensions;
-    std::set<wxString> files;                // File names without extensions such as fp-lib-table.
+    std::set<wxString> files; // File names without extensions such as fp-lib-table.
 
     extensions.emplace( FILEEXT::ProjectFileExtension );
     extensions.emplace( FILEEXT::ProjectLocalSettingsFileExtension );
@@ -206,7 +197,7 @@ bool PROJECT_ARCHIVER::Archive( const wxString& aSrcDir, const wxString& aDestFi
     extensions.emplace( FILEEXT::DesignRulesFileExtension );
     extensions.emplace( FILEEXT::DrawingSheetFileExtension );
     extensions.emplace( FILEEXT::KiCadJobSetFileExtension );
-    extensions.emplace( FILEEXT::JsonFileExtension );                  // for design blocks
+    extensions.emplace( FILEEXT::JsonFileExtension ); // for design blocks
     extensions.emplace( FILEEXT::WorkbookFileExtension );
 
     files.emplace( FILEEXT::FootprintLibraryTableFileName );
@@ -224,22 +215,22 @@ bool PROJECT_ARCHIVER::Archive( const wxString& aSrcDir, const wxString& aDestFi
         extensions.emplace( FILEEXT::LegacyPcbFileExtension );
         extensions.emplace( FILEEXT::LegacyFootprintLibPathExtension );
         extensions.emplace( FILEEXT::StepFileAbrvExtension );
-        extensions.emplace( FILEEXT::StepFileExtension );                       // 3d files
-        extensions.emplace( FILEEXT::VrmlFileExtension );                       // 3d files
-        extensions.emplace( FILEEXT::GerberJobFileExtension );                  // Gerber job files
-        extensions.emplace( FILEEXT::FootprintPlaceFileExtension );             // Our position files
-        extensions.emplace( FILEEXT::DrillFileExtension );                      // Fab drill files
-        extensions.emplace( "nc" );                                             // Fab drill files
-        extensions.emplace( "xnc" );                                            // Fab drill files
+        extensions.emplace( FILEEXT::StepFileExtension );           // 3d files
+        extensions.emplace( FILEEXT::VrmlFileExtension );           // 3d files
+        extensions.emplace( FILEEXT::GerberJobFileExtension );      // Gerber job files
+        extensions.emplace( FILEEXT::FootprintPlaceFileExtension ); // Our position files
+        extensions.emplace( FILEEXT::DrillFileExtension );          // Fab drill files
+        extensions.emplace( "nc" );                                 // Fab drill files
+        extensions.emplace( "xnc" );                                // Fab drill files
         extensions.emplace( FILEEXT::IpcD356FileExtension );
         extensions.emplace( FILEEXT::ReportFileExtension );
         extensions.emplace( FILEEXT::NetlistFileExtension );
         extensions.emplace( FILEEXT::PythonFileExtension );
         extensions.emplace( FILEEXT::PdfFileExtension );
         extensions.emplace( FILEEXT::TextFileExtension );
-        extensions.emplace( FILEEXT::SpiceFileExtension );                      // SPICE files
-        extensions.emplace( FILEEXT::SpiceSubcircuitFileExtension );            // SPICE files
-        extensions.emplace( FILEEXT::SpiceModelFileExtension );                 // SPICE files
+        extensions.emplace( FILEEXT::SpiceFileExtension );           // SPICE files
+        extensions.emplace( FILEEXT::SpiceSubcircuitFileExtension ); // SPICE files
+        extensions.emplace( FILEEXT::SpiceModelFileExtension );      // SPICE files
         extensions.emplace( FILEEXT::IbisFileExtension );
         extensions.emplace( "pkg" );
         extensions.emplace( FILEEXT::GencadFileExtension );
@@ -260,7 +251,7 @@ bool PROJECT_ARCHIVER::Archive( const wxString& aSrcDir, const wxString& aDestFi
 
     wxFFileOutputStream ostream( aDestFile );
 
-    if( !ostream.IsOk() )   // issue to create the file. Perhaps not writable dir
+    if( !ostream.IsOk() ) // issue to create the file. Perhaps not writable dir
     {
         msg.Printf( _( "Failed to create file '%s'." ), aDestFile );
         aReporter.Report( msg, RPT_SEVERITY_ERROR );
@@ -284,7 +275,7 @@ bool PROJECT_ARCHIVER::Archive( const wxString& aSrcDir, const wxString& aDestFi
         return false;
     }
 
-    size_t uncompressedBytes = 0;
+    size_t                             uncompressedBytes = 0;
     PROJECT_ARCHIVER_DIR_ZIP_TRAVERSER traverser( aSrcDir );
 
     // Do not include hidden directories (e.g. .git, .history) or files.
@@ -294,19 +285,19 @@ bool PROJECT_ARCHIVER::Archive( const wxString& aSrcDir, const wxString& aDestFi
     for( const wxString& fileName : traverser.GetFilesToArchive() )
     {
         wxFileName fn( fileName );
-        wxString extLower = fn.GetExt().Lower();
-        wxString fileNameLower = fn.GetName().Lower();
-        bool archive = false;
+        wxString   extLower = fn.GetExt().Lower();
+        wxString   fileNameLower = fn.GetName().Lower();
+        bool       archive = false;
 
         if( !extLower.IsEmpty() )
         {
             if( ( extensions.find( extLower ) != extensions.end() )
-              || ( aIncludeExtraFiles && gerberFiles.Matches( extLower ) ) )
+                || ( aIncludeExtraFiles && gerberFiles.Matches( extLower ) ) )
                 archive = true;
         }
         else if( !fileNameLower.IsEmpty() && ( files.find( fileNameLower ) != files.end() ) )
         {
-                archive = true;
+            archive = true;
         }
 
         if( !archive )
@@ -360,19 +351,18 @@ bool PROJECT_ARCHIVER::Archive( const wxString& aSrcDir, const wxString& aDestFi
         }
     }
 
-    auto reportSize =
-            []( size_t aSize ) -> wxString
-            {
-                constexpr float KB = 1024.0;
-                constexpr float MB = KB * 1024.0;
+    auto reportSize = []( size_t aSize ) -> wxString
+    {
+        constexpr float KB = 1024.0;
+        constexpr float MB = KB * 1024.0;
 
-                if( aSize >= MB )
-                    return wxString::Format( wxT( "%0.2f MB" ), aSize / MB );
-                else if( aSize >= KB )
-                    return wxString::Format( wxT( "%0.2f KB" ), aSize / KB );
-                else
-                    return wxString::Format( wxT( "%zu bytes" ), aSize );
-            };
+        if( aSize >= MB )
+            return wxString::Format( wxT( "%0.2f MB" ), aSize / MB );
+        else if( aSize >= KB )
+            return wxString::Format( wxT( "%0.2f KB" ), aSize / KB );
+        else
+            return wxString::Format( wxT( "%zu bytes" ), aSize );
+    };
 
     if( zipstream.Close() )
     {

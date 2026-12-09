@@ -125,10 +125,10 @@ int GERBVIEW_CONTROL::ExportToPcbnew( const TOOL_EVENT& aEvent [[maybe_unused]] 
     }
 
     wxString fileDialogName( NAMELESS_PROJECT + wxT( "." ) + FILEEXT::KiCadPcbFileExtension );
-    wxString     path = m_frame->GetMruPath();
+    wxString path = m_frame->GetMruPath();
 
-    wxFileDialog filedlg( m_frame, _( "Export as KiCad Board File" ), path, fileDialogName,
-                          FILEEXT::PcbFileWildcard(), wxFD_SAVE | wxFD_OVERWRITE_PROMPT );
+    wxFileDialog filedlg( m_frame, _( "Export as KiCad Board File" ), path, fileDialogName, FILEEXT::PcbFileWildcard(),
+                          wxFD_SAVE | wxFD_OVERWRITE_PROMPT );
 
     KIPLATFORM::UI::AllowNetworkFileSystems( &filedlg );
 
@@ -154,8 +154,8 @@ int GERBVIEW_CONTROL::ExportToPcbnew( const TOOL_EVENT& aEvent [[maybe_unused]] 
 
 int GERBVIEW_CONTROL::HighlightControl( const TOOL_EVENT& aEvent )
 {
-    auto settings = static_cast<KIGFX::GERBVIEW_PAINTER*>( getView()->GetPainter() )->GetSettings();
-    const auto& selection = m_toolMgr->GetTool<GERBVIEW_SELECTION_TOOL>()->GetSelection();
+    auto              settings = static_cast<KIGFX::GERBVIEW_PAINTER*>( getView()->GetPainter() )->GetSettings();
+    const auto&       selection = m_toolMgr->GetTool<GERBVIEW_SELECTION_TOOL>()->GetSelection();
     GERBER_DRAW_ITEM* item = nullptr;
 
     if( selection.Size() == 1 )
@@ -205,7 +205,7 @@ int GERBVIEW_CONTROL::HighlightControl( const TOOL_EVENT& aEvent )
 
         if( apertDescr )
         {
-            int dcodeSelected = -1;
+            int                dcodeSelected = -1;
             GERBER_FILE_IMAGE* gerber = m_frame->GetGbrImage( m_frame->GetActiveLayer() );
 
             if( gerber )
@@ -237,62 +237,58 @@ int GERBVIEW_CONTROL::DisplayControl( const TOOL_EVENT& aEvent )
         cfg->m_Display.m_DisplayLinesFill = !cfg->m_Display.m_DisplayLinesFill;
 
         view->UpdateAllItemsConditionally( KIGFX::REPAINT,
-                []( KIGFX::VIEW_ITEM* aItem )
-                {
-                    GERBER_DRAW_ITEM* item = dynamic_cast<GERBER_DRAW_ITEM*>( aItem );
+                                           []( KIGFX::VIEW_ITEM* aItem )
+                                           {
+                                               GERBER_DRAW_ITEM* item = dynamic_cast<GERBER_DRAW_ITEM*>( aItem );
 
-                    if( !item )
-                        return false;
+                                               if( !item )
+                                                   return false;
 
-                    switch( item->m_ShapeType )
-                    {
-                    case GBR_CIRCLE:
-                    case GBR_ARC:
-                    case GBR_SEGMENT:
-                        return true;
+                                               switch( item->m_ShapeType )
+                                               {
+                                               case GBR_CIRCLE:
+                                               case GBR_ARC:
+                                               case GBR_SEGMENT: return true;
 
-                    default:
-                        return false;
-                    }
-                } );
+                                               default: return false;
+                                               }
+                                           } );
     }
     else if( aEvent.IsAction( &GERBVIEW_ACTIONS::flashedDisplayOutlines ) )
     {
         cfg->m_Display.m_DisplayFlashedItemsFill = !cfg->m_Display.m_DisplayFlashedItemsFill;
 
         view->UpdateAllItemsConditionally( KIGFX::REPAINT,
-                []( KIGFX::VIEW_ITEM* aItem )
-                {
-                    GERBER_DRAW_ITEM* item = dynamic_cast<GERBER_DRAW_ITEM*>( aItem );
+                                           []( KIGFX::VIEW_ITEM* aItem )
+                                           {
+                                               GERBER_DRAW_ITEM* item = dynamic_cast<GERBER_DRAW_ITEM*>( aItem );
 
-                    if( !item )
-                        return false;
+                                               if( !item )
+                                                   return false;
 
-                    switch( item->m_ShapeType )
-                    {
-                    case GBR_SPOT_CIRCLE:
-                    case GBR_SPOT_RECT:
-                    case GBR_SPOT_OVAL:
-                    case GBR_SPOT_POLY:
-                    case GBR_SPOT_MACRO:
-                        return true;
+                                               switch( item->m_ShapeType )
+                                               {
+                                               case GBR_SPOT_CIRCLE:
+                                               case GBR_SPOT_RECT:
+                                               case GBR_SPOT_OVAL:
+                                               case GBR_SPOT_POLY:
+                                               case GBR_SPOT_MACRO: return true;
 
-                    default:
-                        return false;
-                    }
-                } );
+                                               default: return false;
+                                               }
+                                           } );
     }
     else if( aEvent.IsAction( &GERBVIEW_ACTIONS::polygonsDisplayOutlines ) )
     {
         cfg->m_Display.m_DisplayPolygonsFill = !cfg->m_Display.m_DisplayPolygonsFill;
 
         view->UpdateAllItemsConditionally( KIGFX::REPAINT,
-                []( KIGFX::VIEW_ITEM* aItem )
-                {
-                    GERBER_DRAW_ITEM* item = dynamic_cast<GERBER_DRAW_ITEM*>( aItem );
+                                           []( KIGFX::VIEW_ITEM* aItem )
+                                           {
+                                               GERBER_DRAW_ITEM* item = dynamic_cast<GERBER_DRAW_ITEM*>( aItem );
 
-                    return ( item && item->m_ShapeType == GBR_POLYGON );
-                } );
+                                               return ( item && item->m_ShapeType == GBR_POLYGON );
+                                           } );
     }
     else if( aEvent.IsAction( &GERBVIEW_ACTIONS::negativeObjectDisplay ) )
     {
@@ -419,7 +415,7 @@ int GERBVIEW_CONTROL::LayerPrev( const TOOL_EVENT& aEvent [[maybe_unused]] )
 
 int GERBVIEW_CONTROL::MoveLayerUp( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
-    int layer = m_frame->GetActiveLayer();
+    int                     layer = m_frame->GetActiveLayer();
     GERBER_FILE_IMAGE_LIST& list = GERBER_FILE_IMAGE_LIST::GetImagesList();
 
     if( layer > 0 && list.GetGbrImage( layer ) && list.GetGbrImage( layer - 1 ) )
@@ -437,8 +433,7 @@ int GERBVIEW_CONTROL::MoveLayerDown( const TOOL_EVENT& aEvent [[maybe_unused]] )
     int                     layer = m_frame->GetActiveLayer();
     GERBER_FILE_IMAGE_LIST& list = GERBER_FILE_IMAGE_LIST::GetImagesList();
 
-    if( layer < ( (int) list.GetLoadedImageCount() - 1 )
-        && list.GetGbrImage( layer ) && list.GetGbrImage( layer + 1 ) )
+    if( layer < ( (int) list.GetLoadedImageCount() - 1 ) && list.GetGbrImage( layer ) && list.GetGbrImage( layer + 1 ) )
     {
         m_frame->RemapLayers( list.SwapImages( layer, layer + 1 ) );
         m_frame->SetActiveLayer( layer + 1 );
@@ -486,13 +481,13 @@ int GERBVIEW_CONTROL::ReloadAllLayers( const TOOL_EVENT& aEvent [[maybe_unused]]
     };
 
     // Store filenames and display settings before clearing the images.
-    wxArrayString                listOfGerberFiles;
-    std::vector<int>             fileType;
-    wxArrayString                archiveFiles;
-    std::vector<wxArrayString>   archiveMembers;
-    std::vector<SAVED_LAYER>     savedLayers;
-    GERBER_FILE_IMAGE_LIST*      list = m_frame->GetImagesList();
-    LSET                         oldVisibility = m_frame->GetVisibleLayers();
+    wxArrayString              listOfGerberFiles;
+    std::vector<int>           fileType;
+    wxArrayString              archiveFiles;
+    std::vector<wxArrayString> archiveMembers;
+    std::vector<SAVED_LAYER>   savedLayers;
+    GERBER_FILE_IMAGE_LIST*    list = m_frame->GetImagesList();
+    LSET                       oldVisibility = m_frame->GetVisibleLayers();
 
     for( unsigned i = 0; i < list->ImagesMaxCount(); i++ )
     {
@@ -645,48 +640,48 @@ int GERBVIEW_CONTROL::LoadGerbFiles( const TOOL_EVENT& aEvent )
 
 void GERBVIEW_CONTROL::setTransitions()
 {
-    Go( &GERBVIEW_CONTROL::OpenAutodetected,   GERBVIEW_ACTIONS::openAutodetected.MakeEvent() );
-    Go( &GERBVIEW_CONTROL::OpenGerber,         GERBVIEW_ACTIONS::openGerber.MakeEvent() );
-    Go( &GERBVIEW_CONTROL::OpenDrillFile,      GERBVIEW_ACTIONS::openDrillFile.MakeEvent() );
-    Go( &GERBVIEW_CONTROL::OpenJobFile,        GERBVIEW_ACTIONS::openJobFile.MakeEvent() );
-    Go( &GERBVIEW_CONTROL::OpenZipFile,        GERBVIEW_ACTIONS::openZipFile.MakeEvent() );
+    Go( &GERBVIEW_CONTROL::OpenAutodetected, GERBVIEW_ACTIONS::openAutodetected.MakeEvent() );
+    Go( &GERBVIEW_CONTROL::OpenGerber, GERBVIEW_ACTIONS::openGerber.MakeEvent() );
+    Go( &GERBVIEW_CONTROL::OpenDrillFile, GERBVIEW_ACTIONS::openDrillFile.MakeEvent() );
+    Go( &GERBVIEW_CONTROL::OpenJobFile, GERBVIEW_ACTIONS::openJobFile.MakeEvent() );
+    Go( &GERBVIEW_CONTROL::OpenZipFile, GERBVIEW_ACTIONS::openZipFile.MakeEvent() );
     Go( &GERBVIEW_CONTROL::ToggleLayerManager, GERBVIEW_ACTIONS::toggleLayerManager.MakeEvent() );
-    Go( &GERBVIEW_CONTROL::ExportToPcbnew,     GERBVIEW_ACTIONS::exportToPcbnew.MakeEvent() );
-    Go( &GERBVIEW_CONTROL::Print,              ACTIONS::print.MakeEvent() );
+    Go( &GERBVIEW_CONTROL::ExportToPcbnew, GERBVIEW_ACTIONS::exportToPcbnew.MakeEvent() );
+    Go( &GERBVIEW_CONTROL::Print, ACTIONS::print.MakeEvent() );
 
-    Go( &GERBVIEW_CONTROL::HighlightControl,   GERBVIEW_ACTIONS::highlightClear.MakeEvent() );
-    Go( &GERBVIEW_CONTROL::HighlightControl,   GERBVIEW_ACTIONS::highlightNet.MakeEvent() );
-    Go( &GERBVIEW_CONTROL::HighlightControl,   GERBVIEW_ACTIONS::highlightComponent.MakeEvent() );
-    Go( &GERBVIEW_CONTROL::HighlightControl,   GERBVIEW_ACTIONS::highlightAttribute.MakeEvent() );
-    Go( &GERBVIEW_CONTROL::HighlightControl,   GERBVIEW_ACTIONS::highlightDCode.MakeEvent() );
+    Go( &GERBVIEW_CONTROL::HighlightControl, GERBVIEW_ACTIONS::highlightClear.MakeEvent() );
+    Go( &GERBVIEW_CONTROL::HighlightControl, GERBVIEW_ACTIONS::highlightNet.MakeEvent() );
+    Go( &GERBVIEW_CONTROL::HighlightControl, GERBVIEW_ACTIONS::highlightComponent.MakeEvent() );
+    Go( &GERBVIEW_CONTROL::HighlightControl, GERBVIEW_ACTIONS::highlightAttribute.MakeEvent() );
+    Go( &GERBVIEW_CONTROL::HighlightControl, GERBVIEW_ACTIONS::highlightDCode.MakeEvent() );
 
-    Go( &GERBVIEW_CONTROL::LayerNext,          GERBVIEW_ACTIONS::layerNext.MakeEvent() );
-    Go( &GERBVIEW_CONTROL::LayerPrev,          GERBVIEW_ACTIONS::layerPrev.MakeEvent() );
-    Go( &GERBVIEW_CONTROL::MoveLayerUp,        GERBVIEW_ACTIONS::moveLayerUp.MakeEvent() );
-    Go( &GERBVIEW_CONTROL::MoveLayerDown,      GERBVIEW_ACTIONS::moveLayerDown.MakeEvent() );
-    Go( &GERBVIEW_CONTROL::ClearLayer,         GERBVIEW_ACTIONS::clearLayer.MakeEvent() );
-    Go( &GERBVIEW_CONTROL::ClearAllLayers,     GERBVIEW_ACTIONS::clearAllLayers.MakeEvent() );
-    Go( &GERBVIEW_CONTROL::ReloadAllLayers,    GERBVIEW_ACTIONS::reloadAllLayers.MakeEvent() );
+    Go( &GERBVIEW_CONTROL::LayerNext, GERBVIEW_ACTIONS::layerNext.MakeEvent() );
+    Go( &GERBVIEW_CONTROL::LayerPrev, GERBVIEW_ACTIONS::layerPrev.MakeEvent() );
+    Go( &GERBVIEW_CONTROL::MoveLayerUp, GERBVIEW_ACTIONS::moveLayerUp.MakeEvent() );
+    Go( &GERBVIEW_CONTROL::MoveLayerDown, GERBVIEW_ACTIONS::moveLayerDown.MakeEvent() );
+    Go( &GERBVIEW_CONTROL::ClearLayer, GERBVIEW_ACTIONS::clearLayer.MakeEvent() );
+    Go( &GERBVIEW_CONTROL::ClearAllLayers, GERBVIEW_ACTIONS::clearAllLayers.MakeEvent() );
+    Go( &GERBVIEW_CONTROL::ReloadAllLayers, GERBVIEW_ACTIONS::reloadAllLayers.MakeEvent() );
 
-    Go( &GERBVIEW_CONTROL::DisplayControl,     GERBVIEW_ACTIONS::linesDisplayOutlines.MakeEvent() );
-    Go( &GERBVIEW_CONTROL::DisplayControl,     GERBVIEW_ACTIONS::flashedDisplayOutlines.MakeEvent() );
-    Go( &GERBVIEW_CONTROL::DisplayControl,     GERBVIEW_ACTIONS::polygonsDisplayOutlines.MakeEvent() );
-    Go( &GERBVIEW_CONTROL::DisplayControl,     GERBVIEW_ACTIONS::negativeObjectDisplay.MakeEvent() );
-    Go( &GERBVIEW_CONTROL::DisplayControl,     GERBVIEW_ACTIONS::dcodeDisplay.MakeEvent() );
-    Go( &GERBVIEW_CONTROL::DisplayControl,     ACTIONS::highContrastMode.MakeEvent() );
-    Go( &GERBVIEW_CONTROL::DisplayControl,     ACTIONS::highContrastModeCycle.MakeEvent() );
-    Go( &GERBVIEW_CONTROL::DisplayControl,     GERBVIEW_ACTIONS::showInactiveLayers.MakeEvent() );
-    Go( &GERBVIEW_CONTROL::DisplayControl,     GERBVIEW_ACTIONS::dimInactiveLayers.MakeEvent() );
-    Go( &GERBVIEW_CONTROL::DisplayControl,     GERBVIEW_ACTIONS::hideInactiveLayers.MakeEvent() );
-    Go( &GERBVIEW_CONTROL::DisplayControl,     GERBVIEW_ACTIONS::toggleForceOpacityMode.MakeEvent() );
-    Go( &GERBVIEW_CONTROL::DisplayControl,     GERBVIEW_ACTIONS::toggleXORMode.MakeEvent() );
-    Go( &GERBVIEW_CONTROL::DisplayControl,     GERBVIEW_ACTIONS::flipGerberView.MakeEvent() );
+    Go( &GERBVIEW_CONTROL::DisplayControl, GERBVIEW_ACTIONS::linesDisplayOutlines.MakeEvent() );
+    Go( &GERBVIEW_CONTROL::DisplayControl, GERBVIEW_ACTIONS::flashedDisplayOutlines.MakeEvent() );
+    Go( &GERBVIEW_CONTROL::DisplayControl, GERBVIEW_ACTIONS::polygonsDisplayOutlines.MakeEvent() );
+    Go( &GERBVIEW_CONTROL::DisplayControl, GERBVIEW_ACTIONS::negativeObjectDisplay.MakeEvent() );
+    Go( &GERBVIEW_CONTROL::DisplayControl, GERBVIEW_ACTIONS::dcodeDisplay.MakeEvent() );
+    Go( &GERBVIEW_CONTROL::DisplayControl, ACTIONS::highContrastMode.MakeEvent() );
+    Go( &GERBVIEW_CONTROL::DisplayControl, ACTIONS::highContrastModeCycle.MakeEvent() );
+    Go( &GERBVIEW_CONTROL::DisplayControl, GERBVIEW_ACTIONS::showInactiveLayers.MakeEvent() );
+    Go( &GERBVIEW_CONTROL::DisplayControl, GERBVIEW_ACTIONS::dimInactiveLayers.MakeEvent() );
+    Go( &GERBVIEW_CONTROL::DisplayControl, GERBVIEW_ACTIONS::hideInactiveLayers.MakeEvent() );
+    Go( &GERBVIEW_CONTROL::DisplayControl, GERBVIEW_ACTIONS::toggleForceOpacityMode.MakeEvent() );
+    Go( &GERBVIEW_CONTROL::DisplayControl, GERBVIEW_ACTIONS::toggleXORMode.MakeEvent() );
+    Go( &GERBVIEW_CONTROL::DisplayControl, GERBVIEW_ACTIONS::flipGerberView.MakeEvent() );
 
     Go( &GERBVIEW_CONTROL::UpdateMessagePanel, EVENTS::SelectedEvent );
     Go( &GERBVIEW_CONTROL::UpdateMessagePanel, EVENTS::UnselectedEvent );
     Go( &GERBVIEW_CONTROL::UpdateMessagePanel, EVENTS::ClearedEvent );
     Go( &GERBVIEW_CONTROL::UpdateMessagePanel, ACTIONS::updateUnits.MakeEvent() );
 
-    Go( &GERBVIEW_CONTROL::LoadZipfile,        GERBVIEW_ACTIONS::loadZipFile.MakeEvent() );
-    Go( &GERBVIEW_CONTROL::LoadGerbFiles,      GERBVIEW_ACTIONS::loadGerbFiles.MakeEvent() );
+    Go( &GERBVIEW_CONTROL::LoadZipfile, GERBVIEW_ACTIONS::loadZipFile.MakeEvent() );
+    Go( &GERBVIEW_CONTROL::LoadGerbFiles, GERBVIEW_ACTIONS::loadGerbFiles.MakeEvent() );
 }

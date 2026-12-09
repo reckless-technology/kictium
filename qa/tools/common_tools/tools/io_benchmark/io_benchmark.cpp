@@ -53,14 +53,14 @@ struct BENCH_REPORT
 };
 
 
-using BENCH_FUNC = std::function<void(const wxFileName&, int, BENCH_REPORT&)>;
+using BENCH_FUNC = std::function<void( const wxFileName&, int, BENCH_REPORT& )>;
 
 
 struct BENCHMARK
 {
-    char triggerChar;
+    char       triggerChar;
     BENCH_FUNC func;
-    wxString name;
+    wxString   name;
 };
 
 
@@ -72,7 +72,7 @@ static void bench_fstream( const wxFileName& aFile, int aReps, BENCH_REPORT& rep
 {
     std::string line;
 
-    for( int i = 0; i < aReps; ++i)
+    for( int i = 0; i < aReps; ++i )
     {
         std::ifstream fstr( aFile.GetFullPath().fn_str() );
 
@@ -93,18 +93,18 @@ static void bench_fstream( const wxFileName& aFile, int aReps, BENCH_REPORT& rep
  */
 static void bench_fstream_reuse( const wxFileName& aFile, int aReps, BENCH_REPORT& report )
 {
-    std::string line;
+    std::string   line;
     std::ifstream fstr( aFile.GetFullPath().fn_str() );
 
-    for( int i = 0; i < aReps; ++i)
+    for( int i = 0; i < aReps; ++i )
     {
         while( getline( fstr, line ) )
         {
             report.linesRead++;
             report.charAcc += (unsigned char) line[0];
         }
-        fstr.clear() ;
-        fstr.seekg(0, std::ios::beg) ;
+        fstr.clear();
+        fstr.seekg( 0, std::ios::beg );
     }
 
     fstr.close();
@@ -115,10 +115,10 @@ static void bench_fstream_reuse( const wxFileName& aFile, int aReps, BENCH_REPOR
  * Benchmark using a given LINE_READER implementation.
  * The LINE_READER is recreated for each cycle.
  */
-template<typename LR>
+template <typename LR>
 static void bench_line_reader( const wxFileName& aFile, int aReps, BENCH_REPORT& report )
 {
-    for( int i = 0; i < aReps; ++i)
+    for( int i = 0; i < aReps; ++i )
     {
         LR fstr( aFile.GetFullPath() );
         while( fstr.ReadLine() )
@@ -134,13 +134,12 @@ static void bench_line_reader( const wxFileName& aFile, int aReps, BENCH_REPORT&
  * Benchmark using a given LINE_READER implementation.
  * The LINE_READER is rewound for each cycle, not recreated.
  */
-template<typename LR>
+template <typename LR>
 static void bench_line_reader_reuse( const wxFileName& aFile, int aReps, BENCH_REPORT& report )
 {
     LR fstr( aFile.GetFullPath() );
-    for( int i = 0; i < aReps; ++i)
+    for( int i = 0; i < aReps; ++i )
     {
-
         while( fstr.ReadLine() )
         {
             report.linesRead++;
@@ -158,11 +157,10 @@ static void bench_line_reader_reuse( const wxFileName& aFile, int aReps, BENCH_R
  */
 static void bench_string_lr( const wxFileName& aFile, int aReps, BENCH_REPORT& report )
 {
-    for( int i = 0; i < aReps; ++i)
+    for( int i = 0; i < aReps; ++i )
     {
         std::ifstream ifs( aFile.GetFullPath().ToStdString() );
-        std::string content((std::istreambuf_iterator<char>(ifs)),
-            std::istreambuf_iterator<char>());
+        std::string   content( ( std::istreambuf_iterator<char>( ifs ) ), std::istreambuf_iterator<char>() );
 
         STRING_LINE_READER fstr( content, aFile.GetFullPath() );
         while( fstr.ReadLine() )
@@ -184,10 +182,9 @@ static void bench_string_lr( const wxFileName& aFile, int aReps, BENCH_REPORT& r
 static void bench_string_lr_reuse( const wxFileName& aFile, int aReps, BENCH_REPORT& report )
 {
     std::ifstream ifs( aFile.GetFullPath().ToStdString() );
-    std::string content((std::istreambuf_iterator<char>(ifs)),
-        std::istreambuf_iterator<char>());
+    std::string   content( ( std::istreambuf_iterator<char>( ifs ) ), std::istreambuf_iterator<char>() );
 
-    for( int i = 0; i < aReps; ++i)
+    for( int i = 0; i < aReps; ++i )
     {
         STRING_LINE_READER fstr( content, aFile.GetFullPath() );
         while( fstr.ReadLine() )
@@ -204,12 +201,12 @@ static void bench_string_lr_reuse( const wxFileName& aFile, int aReps, BENCH_REP
  * wxInputStream implementation.
  * The wxInputStream is recreated for each cycle.
  */
-template<typename S>
+template <typename S>
 static void bench_wxis( const wxFileName& aFile, int aReps, BENCH_REPORT& report )
 {
     S fileStream( aFile.GetFullPath() );
 
-    for( int i = 0; i < aReps; ++i)
+    for( int i = 0; i < aReps; ++i )
     {
         INPUTSTREAM_LINE_READER istr( &fileStream, aFile.GetFullPath() );
 
@@ -229,13 +226,13 @@ static void bench_wxis( const wxFileName& aFile, int aReps, BENCH_REPORT& report
  * wxInputStream implementation.
  * The wxInputStream is reset for each cycle.
  */
-template<typename S>
+template <typename S>
 static void bench_wxis_reuse( const wxFileName& aFile, int aReps, BENCH_REPORT& report )
 {
-    S fileStream( aFile.GetFullPath() );
+    S                       fileStream( aFile.GetFullPath() );
     INPUTSTREAM_LINE_READER istr( &fileStream, aFile.GetFullPath() );
 
-    for( int i = 0; i < aReps; ++i)
+    for( int i = 0; i < aReps; ++i )
     {
         while( istr.ReadLine() )
         {
@@ -253,13 +250,13 @@ static void bench_wxis_reuse( const wxFileName& aFile, int aReps, BENCH_REPORT& 
  * wxInputStream implementation, buffered with wxBufferedInputStream.
  * The wxInputStream is recreated for each cycle.
  */
-template<typename WXIS>
+template <typename WXIS>
 static void bench_wxbis( const wxFileName& aFile, int aReps, BENCH_REPORT& report )
 {
-    WXIS fileStream( aFile.GetFullPath() );
+    WXIS                  fileStream( aFile.GetFullPath() );
     wxBufferedInputStream bufferedStream( fileStream );
 
-    for( int i = 0; i < aReps; ++i)
+    for( int i = 0; i < aReps; ++i )
     {
         INPUTSTREAM_LINE_READER istr( &bufferedStream, aFile.GetFullPath() );
 
@@ -279,15 +276,15 @@ static void bench_wxbis( const wxFileName& aFile, int aReps, BENCH_REPORT& repor
  * wxInputStream implementation, buffered with wxBufferedInputStream.
  * The wxInputStream is reset for each cycle.
  */
-template<typename WXIS>
+template <typename WXIS>
 static void bench_wxbis_reuse( const wxFileName& aFile, int aReps, BENCH_REPORT& report )
 {
-    WXIS fileStream( aFile.GetFullPath() );
+    WXIS                  fileStream( aFile.GetFullPath() );
     wxBufferedInputStream bufferedStream( fileStream );
 
     INPUTSTREAM_LINE_READER istr( &bufferedStream, aFile.GetFullPath() );
 
-    for( int i = 0; i < aReps; ++i)
+    for( int i = 0; i < aReps; ++i )
     {
         while( istr.ReadLine() )
         {
@@ -302,16 +299,15 @@ static void bench_wxbis_reuse( const wxFileName& aFile, int aReps, BENCH_REPORT&
 /**
  * List of available benchmarks
  */
-static std::vector<BENCHMARK> benchmarkList =
-{
+static std::vector<BENCHMARK> benchmarkList = {
     { 'f', bench_fstream, "std::fstream" },
     { 'F', bench_fstream_reuse, "std::fstream, reused" },
     { 'r', bench_line_reader<FILE_LINE_READER>, "RichIO FILE_L_R" },
     { 'R', bench_line_reader_reuse<FILE_LINE_READER>, "RichIO FILE_L_R, reused" },
     { 'n', bench_line_reader<IFSTREAM_LINE_READER>, "std::ifstream L_R" },
     { 'N', bench_line_reader_reuse<IFSTREAM_LINE_READER>, "std::ifstream L_R, reused" },
-    { 's', bench_string_lr, "RichIO STRING_L_R"},
-    { 'S', bench_string_lr_reuse, "RichIO STRING_L_R, reused"},
+    { 's', bench_string_lr, "RichIO STRING_L_R" },
+    { 'S', bench_string_lr_reuse, "RichIO STRING_L_R, reused" },
     { 'w', bench_wxis<wxFileInputStream>, "wxFileIStream" },
     { 'W', bench_wxis<wxFileInputStream>, "wxFileIStream, reused" },
     { 'g', bench_wxis<wxFFileInputStream>, "wxFFileIStream" },
@@ -356,8 +352,7 @@ static wxString getBenchDescriptions()
 }
 
 
-BENCH_REPORT executeBenchMark( const BENCHMARK& aBenchmark, int aReps,
-        const wxFileName& aFilename )
+BENCH_REPORT executeBenchMark( const BENCHMARK& aBenchmark, int aReps, const wxFileName& aFilename )
 {
     BENCH_REPORT report = {};
 
@@ -365,8 +360,8 @@ BENCH_REPORT executeBenchMark( const BENCHMARK& aBenchmark, int aReps,
     aBenchmark.func( aFilename, aReps, report );
     TIME_PT end = CLOCK::now();
 
-    using std::chrono::milliseconds;
     using std::chrono::duration_cast;
+    using std::chrono::milliseconds;
 
     report.benchDurMs = duration_cast<milliseconds>( end - start );
 
@@ -378,7 +373,7 @@ int io_benchmark_func( int argc, char* argv[] )
 {
     auto& os = std::cout;
 
-    if (argc < 3)
+    if( argc < 3 )
     {
         os << "Usage: " << argv[0] << " <FILE> <REPS> [" << getBenchFlags() << "]\n\n";
         os << "Benchmarks:\n";
@@ -393,7 +388,7 @@ int io_benchmark_func( int argc, char* argv[] )
 
     // get the benchmark to do, or all of them if nothing given
     wxString bench;
-    if ( argc == 4 )
+    if( argc == 4 )
         bench = argv[3];
 
     os << "IO Bench Mark Util" << std::endl;
@@ -409,9 +404,10 @@ int io_benchmark_func( int argc, char* argv[] )
 
         BENCH_REPORT report = executeBenchMark( bmark, reps, inFile );
 
-        os << wxString::Format( "%-30s %u lines, acc: %u in %u ms",
-                bmark.name, report.linesRead, report.charAcc, (int) report.benchDurMs.count() )
-            << std::endl;;
+        os << wxString::Format( "%-30s %u lines, acc: %u in %u ms", bmark.name, report.linesRead, report.charAcc,
+                                (int) report.benchDurMs.count() )
+           << std::endl;
+        ;
     }
 
     return KI_TEST::RET_CODES::OK;

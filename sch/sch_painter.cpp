@@ -85,23 +85,9 @@ EESCHEMA_SETTINGS* eeconfig()
 
 
 std::vector<KICAD_T> SCH_PAINTER::g_ScaledSelectionTypes = {
-    SCH_MARKER_T,
-    SCH_JUNCTION_T,
-    SCH_NO_CONNECT_T,
-    SCH_BUS_WIRE_ENTRY_T,
-    SCH_BUS_BUS_ENTRY_T,
-    SCH_LINE_T,
-    SCH_SHAPE_T,
-    SCH_RULE_AREA_T,
-    SCH_BITMAP_T,
-    SCH_TEXT_T,
-    SCH_GLOBAL_LABEL_T,
-    SCH_DIRECTIVE_LABEL_T,
-    SCH_FIELD_T,
-    SCH_HIER_LABEL_T,
-    SCH_SHEET_PIN_T,
-    LIB_SYMBOL_T, SCH_SYMBOL_T,
-    SCH_SHEET_T,
+    SCH_MARKER_T, SCH_JUNCTION_T,   SCH_NO_CONNECT_T, SCH_BUS_WIRE_ENTRY_T, SCH_BUS_BUS_ENTRY_T, SCH_LINE_T,
+    SCH_SHAPE_T,  SCH_RULE_AREA_T,  SCH_BITMAP_T,     SCH_TEXT_T,           SCH_GLOBAL_LABEL_T,  SCH_DIRECTIVE_LABEL_T,
+    SCH_FIELD_T,  SCH_HIER_LABEL_T, SCH_SHEET_PIN_T,  LIB_SYMBOL_T,         SCH_SYMBOL_T,        SCH_SHEET_T,
     SCH_PIN_T
 };
 
@@ -109,7 +95,8 @@ std::vector<KICAD_T> SCH_PAINTER::g_ScaledSelectionTypes = {
 SCH_PAINTER::SCH_PAINTER( GAL* aGal ) :
         KIGFX::PAINTER( aGal ),
         m_schematic( nullptr )
-{ }
+{
+}
 
 
 bool SCH_PAINTER::Draw( const VIEW_ITEM* aItem, int aLayer )
@@ -132,7 +119,6 @@ bool SCH_PAINTER::Draw( const VIEW_ITEM* aItem, int aLayer )
 
 void SCH_PAINTER::draw( const EDA_ITEM* aItem, int aLayer, bool aDimmed )
 {
-
 #ifdef CONNECTIVITY_DEBUG
 
     auto sch_item = dynamic_cast<const SCH_ITEM*>( aItem );
@@ -158,78 +144,33 @@ void SCH_PAINTER::draw( const EDA_ITEM* aItem, int aLayer, bool aDimmed )
 
     switch( aItem->Type() )
     {
-    case LIB_SYMBOL_T:
-        draw( static_cast<const LIB_SYMBOL*>( aItem ), aLayer );
-        break;
+    case LIB_SYMBOL_T: draw( static_cast<const LIB_SYMBOL*>( aItem ), aLayer ); break;
     case SCH_PIN_T:
         drawBoundingBox = false;
-        draw( static_cast<const SCH_PIN*>( aItem ), aLayer, aDimmed  );
+        draw( static_cast<const SCH_PIN*>( aItem ), aLayer, aDimmed );
         break;
-    case SCH_SYMBOL_T:
-        draw( static_cast<const SCH_SYMBOL*>( aItem ), aLayer );
-        break;
-    case SCH_JUNCTION_T:
-        draw( static_cast<const SCH_JUNCTION*>( aItem ), aLayer );
-        break;
-    case SCH_LINE_T:
-        draw( static_cast<const SCH_LINE*>( aItem ), aLayer );
-        break;
-    case SCH_SHAPE_T:
-        draw( static_cast<const SCH_SHAPE*>( aItem ), aLayer, aDimmed );
-        break;
-    case SCH_RULE_AREA_T:
-        draw( static_cast<const SCH_SHAPE*>( aItem ), aLayer, aDimmed );
-        break;
-    case SCH_TEXT_T:
-        draw( static_cast<const SCH_TEXT*>( aItem ), aLayer, aDimmed );
-        break;
-    case SCH_TEXTBOX_T:
-        draw( static_cast<const SCH_TEXTBOX*>( aItem ), aLayer, aDimmed );
-        break;
-    case SCH_TABLE_T:
-        draw( static_cast<const SCH_TABLE*>( aItem ), aLayer, aDimmed );
-        break;
-    case SCH_LABEL_T:
-        draw( static_cast<const SCH_LABEL*>( aItem ), aLayer, aDimmed );
-        break;
-    case SCH_DIRECTIVE_LABEL_T:
-        draw( static_cast<const SCH_DIRECTIVE_LABEL*>( aItem ), aLayer, aDimmed );
-        break;
-    case SCH_FIELD_T:
-        draw( static_cast<const SCH_FIELD*>( aItem ), aLayer, aDimmed );
-        break;
-    case SCH_HIER_LABEL_T:
-        draw( static_cast<const SCH_HIERLABEL*>( aItem ), aLayer, aDimmed );
-        break;
-    case SCH_GLOBAL_LABEL_T:
-        draw( static_cast<const SCH_GLOBALLABEL*>( aItem ), aLayer, aDimmed );
-        break;
-    case SCH_SHEET_T:
-        draw( static_cast<const SCH_SHEET*>( aItem ), aLayer );
-        break;
-    case SCH_SHEET_PIN_T:
-        draw( static_cast<const SCH_HIERLABEL*>( aItem ), aLayer, aDimmed );
-        break;
-    case SCH_NO_CONNECT_T:
-        draw( static_cast<const SCH_NO_CONNECT*>( aItem ), aLayer );
-        break;
-    case SCH_BUS_WIRE_ENTRY_T:
-        draw( static_cast<const SCH_BUS_ENTRY_BASE*>( aItem ), aLayer );
-        break;
-    case SCH_BUS_BUS_ENTRY_T:
-        draw( static_cast<const SCH_BUS_ENTRY_BASE*>( aItem ), aLayer );
-        break;
-    case SCH_BITMAP_T:
-        draw( static_cast<const SCH_BITMAP*>( aItem ), aLayer );
-        break;
-    case SCH_MARKER_T:
-        draw( static_cast<const SCH_MARKER*>( aItem ), aLayer );
-        break;
-    case SCH_GROUP_T:
-        draw( static_cast<const SCH_GROUP*>( aItem ), aLayer );
-        break;
-    default:
-        return;
+    case SCH_SYMBOL_T: draw( static_cast<const SCH_SYMBOL*>( aItem ), aLayer ); break;
+    case SCH_JUNCTION_T: draw( static_cast<const SCH_JUNCTION*>( aItem ), aLayer ); break;
+    case SCH_LINE_T: draw( static_cast<const SCH_LINE*>( aItem ), aLayer ); break;
+    case SCH_SHAPE_T: draw( static_cast<const SCH_SHAPE*>( aItem ), aLayer, aDimmed ); break;
+    case SCH_RULE_AREA_T: draw( static_cast<const SCH_SHAPE*>( aItem ), aLayer, aDimmed ); break;
+    case SCH_TEXT_T: draw( static_cast<const SCH_TEXT*>( aItem ), aLayer, aDimmed ); break;
+    case SCH_TEXTBOX_T: draw( static_cast<const SCH_TEXTBOX*>( aItem ), aLayer, aDimmed ); break;
+    case SCH_TABLE_T: draw( static_cast<const SCH_TABLE*>( aItem ), aLayer, aDimmed ); break;
+    case SCH_LABEL_T: draw( static_cast<const SCH_LABEL*>( aItem ), aLayer, aDimmed ); break;
+    case SCH_DIRECTIVE_LABEL_T: draw( static_cast<const SCH_DIRECTIVE_LABEL*>( aItem ), aLayer, aDimmed ); break;
+    case SCH_FIELD_T: draw( static_cast<const SCH_FIELD*>( aItem ), aLayer, aDimmed ); break;
+    case SCH_HIER_LABEL_T: draw( static_cast<const SCH_HIERLABEL*>( aItem ), aLayer, aDimmed ); break;
+    case SCH_GLOBAL_LABEL_T: draw( static_cast<const SCH_GLOBALLABEL*>( aItem ), aLayer, aDimmed ); break;
+    case SCH_SHEET_T: draw( static_cast<const SCH_SHEET*>( aItem ), aLayer ); break;
+    case SCH_SHEET_PIN_T: draw( static_cast<const SCH_HIERLABEL*>( aItem ), aLayer, aDimmed ); break;
+    case SCH_NO_CONNECT_T: draw( static_cast<const SCH_NO_CONNECT*>( aItem ), aLayer ); break;
+    case SCH_BUS_WIRE_ENTRY_T: draw( static_cast<const SCH_BUS_ENTRY_BASE*>( aItem ), aLayer ); break;
+    case SCH_BUS_BUS_ENTRY_T: draw( static_cast<const SCH_BUS_ENTRY_BASE*>( aItem ), aLayer ); break;
+    case SCH_BITMAP_T: draw( static_cast<const SCH_BITMAP*>( aItem ), aLayer ); break;
+    case SCH_MARKER_T: draw( static_cast<const SCH_MARKER*>( aItem ), aLayer ); break;
+    case SCH_GROUP_T: draw( static_cast<const SCH_GROUP*>( aItem ), aLayer ); break;
+    default: return;
     }
 
     if( drawBoundingBox )
@@ -252,8 +193,7 @@ void SCH_PAINTER::drawItemBoundingBox( const EDA_ITEM* aItem )
 
     m_gal->SetIsFill( false );
     m_gal->SetIsStroke( true );
-    m_gal->SetStrokeColor( aItem->IsSelected() ? COLOR4D( 1.0, 0.2, 0.2, 1 )
-                                              : COLOR4D( 0.2, 0.2, 0.2, 1 ) );
+    m_gal->SetStrokeColor( aItem->IsSelected() ? COLOR4D( 1.0, 0.2, 0.2, 1 ) : COLOR4D( 0.2, 0.2, 0.2, 1 ) );
     m_gal->SetLineWidth( schIUScale.MilsToIU( 3 ) );
     m_gal->DrawRectangle( box.GetOrigin(), box.GetEnd() );
 }
@@ -269,16 +209,13 @@ bool SCH_PAINTER::nonCached( const EDA_ITEM* aItem )
 
 bool SCH_PAINTER::isUnitAndConversionShown( const SCH_ITEM* aItem ) const
 {
-    if( m_schSettings.m_ShowUnit
-            && aItem->GetUnit() != ALL_UNITS
-            && aItem->GetUnit() != m_schSettings.m_ShowUnit )
+    if( m_schSettings.m_ShowUnit && aItem->GetUnit() != ALL_UNITS && aItem->GetUnit() != m_schSettings.m_ShowUnit )
     {
         return false;
     }
 
-    if( m_schSettings.m_ShowBodyStyle
-            && aItem->GetBodyStyle() != ALL_BODY_STYLES
-            && aItem->GetBodyStyle() != m_schSettings.m_ShowBodyStyle )
+    if( m_schSettings.m_ShowBodyStyle && aItem->GetBodyStyle() != ALL_BODY_STYLES
+        && aItem->GetBodyStyle() != m_schSettings.m_ShowBodyStyle )
     {
         return false;
     }
@@ -307,8 +244,8 @@ bool SCH_PAINTER::renderAsBitmap( const SCH_ITEM* aItem ) const
 
 float SCH_PAINTER::getShadowWidth( bool aForHighlight ) const
 {
-    int milsWidth = aForHighlight ? eeconfig()->m_Selection.highlight_thickness
-                                  : eeconfig()->m_Selection.selection_thickness;
+    int milsWidth =
+            aForHighlight ? eeconfig()->m_Selection.highlight_thickness : eeconfig()->m_Selection.selection_thickness;
 
     // The canvas adds the pixel part, so a zoom need not redraw the shadow
     if( m_gal->SupportsStrokePixelPad() )
@@ -325,15 +262,14 @@ float SCH_PAINTER::getShadowWidth( bool aForHighlight ) const
 }
 
 
-COLOR4D SCH_PAINTER::getRenderColor( const SCH_ITEM* aItem, int aLayer, bool aDrawingShadows,
-                                     bool aDimmed, bool aIgnoreNets ) const
+COLOR4D SCH_PAINTER::getRenderColor( const SCH_ITEM* aItem, int aLayer, bool aDrawingShadows, bool aDimmed,
+                                     bool aIgnoreNets ) const
 {
-    auto isBackgroundLayer =
-            []( int layer )
-            {
-                return layer == LAYER_DEVICE_BACKGROUND || layer == LAYER_NOTES_BACKGROUND
-                    || layer == LAYER_SHAPES_BACKGROUND || layer == LAYER_SHEET_BACKGROUND;
-            };
+    auto isBackgroundLayer = []( int layer )
+    {
+        return layer == LAYER_DEVICE_BACKGROUND || layer == LAYER_NOTES_BACKGROUND || layer == LAYER_SHAPES_BACKGROUND
+               || layer == LAYER_SHEET_BACKGROUND;
+    };
 
     COLOR4D color = m_schSettings.GetLayerColor( aLayer );
 
@@ -372,26 +308,20 @@ COLOR4D SCH_PAINTER::getRenderColor( const SCH_ITEM* aItem, int aLayer, bool aDr
             {
                 switch( shape->GetFillMode() )
                 {
-                case FILL_T::NO_FILL:
-                    break;
+                case FILL_T::NO_FILL: break;
 
-                case FILL_T::FILLED_SHAPE:
-                    color = shape->GetStroke().GetColor();
-                    break;
+                case FILL_T::FILLED_SHAPE: color = shape->GetStroke().GetColor(); break;
 
                 case FILL_T::HATCH:
                 case FILL_T::REVERSE_HATCH:
                 case FILL_T::CROSS_HATCH:
-                case FILL_T::FILLED_WITH_COLOR:
-                    color = shape->GetFillColor();
-                    break;
+                case FILL_T::FILLED_WITH_COLOR: color = shape->GetFillColor(); break;
 
                 case FILL_T::FILLED_WITH_BG_BODYCOLOR:
                     color = m_schSettings.GetLayerColor( LAYER_DEVICE_BACKGROUND );
                     break;
 
-                default:
-                    wxFAIL_MSG( wxT( "Unsupported fill type" ) );
+                default: wxFAIL_MSG( wxT( "Unsupported fill type" ) );
                 }
 
                 // A filled shape means filled; if they didn't specify a fill colour then use
@@ -416,11 +346,11 @@ COLOR4D SCH_PAINTER::getRenderColor( const SCH_ITEM* aItem, int aLayer, bool aDr
             const SCH_LABEL_BASE* label = static_cast<const SCH_LABEL_BASE*>( aItem );
 
             if( label->GetTextColor() != COLOR4D::UNSPECIFIED )
-                color = label->GetTextColor();                      // override color
+                color = label->GetTextColor(); // override color
             else if( aIgnoreNets )
-                color = m_schSettings.GetLayerColor( aLayer );      // layer color
+                color = m_schSettings.GetLayerColor( aLayer ); // layer color
             else
-                color = label->GetLabelColor();                     // net/netclass color
+                color = label->GetLabelColor(); // net/netclass color
         }
         else if( aItem->Type() == SCH_FIELD_T )
         {
@@ -444,12 +374,12 @@ COLOR4D SCH_PAINTER::getRenderColor( const SCH_ITEM* aItem, int aLayer, bool aDr
         if( color.m_text && m_schematic )
             color = COLOR4D( aItem->ResolveText( *color.m_text, &m_schematic->CurrentSheet() ) );
     }
-    else  /* overrideItemColors */
+    else /* overrideItemColors */
     {
         // If we ARE overriding the item colors, what do we do with non-item-color fills?
         // There are two theories: we should leave them untouched, or we should drop them entirely.
         // We currently implment the first.
-        if( isBackgroundLayer( aLayer) )
+        if( isBackgroundLayer( aLayer ) )
         {
             if( aItem->Type() == SCH_SHAPE_T || aItem->Type() == SCH_RULE_AREA_T )
             {
@@ -497,8 +427,7 @@ COLOR4D SCH_PAINTER::getRenderColor( const SCH_ITEM* aItem, int aLayer, bool aDr
         color = color.WithAlpha( 0.5 );
     }
 
-    if( m_schSettings.m_ShowDisabled
-            || ( m_schSettings.m_ShowGraphicsDisabled && aItem->Type() != SCH_FIELD_T ) )
+    if( m_schSettings.m_ShowDisabled || ( m_schSettings.m_ShowGraphicsDisabled && aItem->Type() != SCH_FIELD_T ) )
     {
         color = color.Darken( 0.5f );
     }
@@ -535,8 +464,7 @@ COLOR4D SCH_PAINTER::getRenderColor( const SCH_ITEM* aItem, int aLayer, bool aDr
 }
 
 
-float SCH_PAINTER::getLineWidth( const SCH_ITEM* aItem, bool aDrawingShadows,
-                                 bool aDrawingWireColorHighlights ) const
+float SCH_PAINTER::getLineWidth( const SCH_ITEM* aItem, bool aDrawingShadows, bool aDrawingWireColorHighlights ) const
 {
     wxCHECK( aItem, static_cast<float>( schIUScale.MilsToIU( DEFAULT_LINE_WIDTH_MILS ) ) );
 
@@ -570,29 +498,20 @@ float SCH_PAINTER::getTextThickness( const SCH_ITEM* aItem ) const
 
     switch( aItem->Type() )
     {
-    case SCH_FIELD_T:
-        pen = static_cast<const SCH_FIELD*>( aItem )->GetEffectiveTextPenWidth( pen );
-        break;
+    case SCH_FIELD_T: pen = static_cast<const SCH_FIELD*>( aItem )->GetEffectiveTextPenWidth( pen ); break;
 
-    case SCH_TEXT_T:
-        pen = static_cast<const SCH_TEXT*>( aItem )->GetEffectiveTextPenWidth( pen );
-        break;
+    case SCH_TEXT_T: pen = static_cast<const SCH_TEXT*>( aItem )->GetEffectiveTextPenWidth( pen ); break;
 
     case SCH_LABEL_T:
     case SCH_DIRECTIVE_LABEL_T:
     case SCH_GLOBAL_LABEL_T:
     case SCH_HIER_LABEL_T:
-    case SCH_SHEET_PIN_T:
-        pen = static_cast<const SCH_LABEL_BASE*>( aItem )->GetEffectiveTextPenWidth( pen );
-        break;
+    case SCH_SHEET_PIN_T: pen = static_cast<const SCH_LABEL_BASE*>( aItem )->GetEffectiveTextPenWidth( pen ); break;
 
     case SCH_TEXTBOX_T:
-    case SCH_TABLECELL_T:
-        pen = static_cast<const SCH_TEXTBOX*>( aItem )->GetEffectiveTextPenWidth( pen );
-        break;
+    case SCH_TABLECELL_T: pen = static_cast<const SCH_TEXTBOX*>( aItem )->GetEffectiveTextPenWidth( pen ); break;
 
-    default:
-        UNIMPLEMENTED_FOR( aItem->GetClass() );
+    default: UNIMPLEMENTED_FOR( aItem->GetClass() );
     }
 
     return (float) pen;
@@ -611,19 +530,14 @@ int SCH_PAINTER::getOperatingPointTextSize() const
 
 static bool isFieldsLayer( int aLayer )
 {
-    return aLayer == LAYER_REFERENCEPART
-        || aLayer == LAYER_VALUEPART
-        || aLayer == LAYER_INTERSHEET_REFS
-        || aLayer == LAYER_NETCLASS_REFS
-        || aLayer == LAYER_FIELDS
-        || aLayer == LAYER_SHEETNAME
-        || aLayer == LAYER_SHEETFILENAME
-        || aLayer == LAYER_SHEETFIELDS;
+    return aLayer == LAYER_REFERENCEPART || aLayer == LAYER_VALUEPART || aLayer == LAYER_INTERSHEET_REFS
+           || aLayer == LAYER_NETCLASS_REFS || aLayer == LAYER_FIELDS || aLayer == LAYER_SHEETNAME
+           || aLayer == LAYER_SHEETFILENAME || aLayer == LAYER_SHEETFIELDS;
 }
 
 
-static void drawText( KIGFX::GAL& aGal, const wxString& aText, const VECTOR2D& aPosition,
-                      const TEXT_ATTRIBUTES& aAttrs, float aShadowWidth, const KIFONT::METRICS& aFontMetrics,
+static void drawText( KIGFX::GAL& aGal, const wxString& aText, const VECTOR2D& aPosition, const TEXT_ATTRIBUTES& aAttrs,
+                      float aShadowWidth, const KIFONT::METRICS& aFontMetrics,
                       std::optional<VECTOR2I> aMousePos = std::nullopt, wxString* aActiveUrl = nullptr )
 {
     KIFONT::FONT* font = aAttrs.m_Font;
@@ -635,7 +549,8 @@ static void drawText( KIGFX::GAL& aGal, const wxString& aText, const VECTOR2D& a
     {
         KIGFX::GAL_DISPLAY_OPTIONS empty_opts;
 
-        CALLBACK_GAL callback_gal( empty_opts,
+        CALLBACK_GAL callback_gal(
+                empty_opts,
                 // Stroke callback
                 [&]( const VECTOR2I& aPt1, const VECTOR2I& aPt2 )
                 {
@@ -715,19 +630,18 @@ static void knockoutText( KIGFX::GAL& aGal, const wxString& aText, const VECTOR2
 
     if( !font )
     {
-        font = KIFONT::FONT::GetFont( eeconfig()->m_Appearance.default_font, attrs.m_Bold,
-                                      attrs.m_Italic );
+        font = KIFONT::FONT::GetFont( eeconfig()->m_Appearance.default_font, attrs.m_Bold, attrs.m_Italic );
     }
 
     KIGFX::GAL_DISPLAY_OPTIONS empty_opts;
     SHAPE_POLY_SET             knockouts;
 
     CALLBACK_GAL callback_gal( empty_opts,
-            // Polygon callback
-            [&]( const SHAPE_LINE_CHAIN& aPoly )
-            {
-                knockouts.AddOutline( aPoly );
-            } );
+                               // Polygon callback
+                               [&]( const SHAPE_LINE_CHAIN& aPoly )
+                               {
+                                   knockouts.AddOutline( aPoly );
+                               } );
 
     callback_gal.SetIsFill( false );
     callback_gal.SetIsStroke( true );
@@ -738,10 +652,10 @@ static void knockoutText( KIGFX::GAL& aGal, const wxString& aText, const VECTOR2
     SHAPE_POLY_SET finalPoly;
 
     finalPoly.NewOutline();
-    finalPoly.Append( bbox.GetLeft(),  bbox.GetTop() );
+    finalPoly.Append( bbox.GetLeft(), bbox.GetTop() );
     finalPoly.Append( bbox.GetRight(), bbox.GetTop() );
     finalPoly.Append( bbox.GetRight(), bbox.GetBottom() );
-    finalPoly.Append( bbox.GetLeft(),  bbox.GetBottom() );
+    finalPoly.Append( bbox.GetLeft(), bbox.GetBottom() );
 
     finalPoly.BooleanSubtract( knockouts );
     finalPoly.Fracture();
@@ -760,8 +674,8 @@ void SCH_PAINTER::triLine( const VECTOR2D& a, const VECTOR2D& b, const VECTOR2D&
 }
 
 
-void SCH_PAINTER::draw( const LIB_SYMBOL* aSymbol, int aLayer, bool aDrawFields, int aUnit,
-                        int aBodyStyle, bool aDimmed )
+void SCH_PAINTER::draw( const LIB_SYMBOL* aSymbol, int aLayer, bool aDrawFields, int aUnit, int aBodyStyle,
+                        bool aDimmed )
 {
     if( !aUnit )
         aUnit = m_schSettings.m_ShowUnit;
@@ -769,8 +683,8 @@ void SCH_PAINTER::draw( const LIB_SYMBOL* aSymbol, int aLayer, bool aDrawFields,
     if( !aBodyStyle )
         aBodyStyle = m_schSettings.m_ShowBodyStyle;
 
-    std::unique_ptr< LIB_SYMBOL > tmpSymbol;
-    const LIB_SYMBOL* drawnSymbol = aSymbol;
+    std::unique_ptr<LIB_SYMBOL> tmpSymbol;
+    const LIB_SYMBOL*           drawnSymbol = aSymbol;
 
     if( aSymbol->IsDerived() )
     {
@@ -780,11 +694,10 @@ void SCH_PAINTER::draw( const LIB_SYMBOL* aSymbol, int aLayer, bool aDrawFields,
 
     // The parent must exist on the union of all its children's draw layers.  But that doesn't
     // mean we want to draw each child on the union.
-    auto childOnLayer =
-            []( const SCH_ITEM& item, int layer )
-            {
-                return alg::contains( item.ViewGetLayers(), layer );
-            };
+    auto childOnLayer = []( const SCH_ITEM& item, int layer )
+    {
+        return alg::contains( item.ViewGetLayers(), layer );
+    };
 
     for( const SCH_ITEM& item : drawnSymbol->GetDrawItems() )
     {
@@ -794,16 +707,13 @@ void SCH_PAINTER::draw( const LIB_SYMBOL* aSymbol, int aLayer, bool aDrawFields,
         if( !childOnLayer( item, aLayer ) )
             continue;
 
-        if( aUnit != ALL_UNITS
-                && item.GetUnit() != ALL_UNITS
-                && aUnit != item.GetUnit() )
+        if( aUnit != ALL_UNITS && item.GetUnit() != ALL_UNITS && aUnit != item.GetUnit() )
         {
             continue;
         }
 
-        if( aBodyStyle != ALL_BODY_STYLES
-                && item.GetBodyStyle() != ALL_BODY_STYLES
-                && aBodyStyle != item.GetBodyStyle() )
+        if( aBodyStyle != ALL_BODY_STYLES && item.GetBodyStyle() != ALL_BODY_STYLES
+            && aBodyStyle != item.GetBodyStyle() )
         {
             continue;
         }
@@ -813,7 +723,7 @@ void SCH_PAINTER::draw( const LIB_SYMBOL* aSymbol, int aLayer, bool aDrawFields,
 }
 
 
-int SCH_PAINTER::internalPinDecoSize( const SCH_PIN &aPin )
+int SCH_PAINTER::internalPinDecoSize( const SCH_PIN& aPin )
 {
     if( m_schSettings.m_PinSymbolSize > 0 )
         return m_schSettings.m_PinSymbolSize;
@@ -824,7 +734,7 @@ int SCH_PAINTER::internalPinDecoSize( const SCH_PIN &aPin )
 
 // Utility for getting the size of the 'external' pin decorators (as a radius)
 // i.e. the negation circle, the polarity 'slopes' and the nonlogic marker
-int SCH_PAINTER::externalPinDecoSize( const SCH_PIN &aPin )
+int SCH_PAINTER::externalPinDecoSize( const SCH_PIN& aPin )
 {
     if( m_schSettings.m_PinSymbolSize > 0 )
         return m_schSettings.m_PinSymbolSize;
@@ -834,14 +744,13 @@ int SCH_PAINTER::externalPinDecoSize( const SCH_PIN &aPin )
 
 
 // Draw the target (an open circle) for a pin which has no connection or is being moved.
-void SCH_PAINTER::drawPinDanglingIndicator( const SCH_PIN& aPin, const COLOR4D& aColor,
-                                            bool aDrawingShadows, bool aBrightened )
+void SCH_PAINTER::drawPinDanglingIndicator( const SCH_PIN& aPin, const COLOR4D& aColor, bool aDrawingShadows,
+                                            bool aBrightened )
 {
     const PIN_LAYOUT_CACHE& plc = aPin.GetLayoutCache();
     const CIRCLE            c = plc.GetDanglingIndicator();
 
-    float lineWidth = aDrawingShadows ? getShadowWidth( aBrightened )
-                                      : m_schSettings.GetDanglingIndicatorThickness();
+    float lineWidth = aDrawingShadows ? getShadowWidth( aBrightened ) : m_schSettings.GetDanglingIndicatorThickness();
 
     // Dangling symbols must be drawn in a slightly different colour so they can be seen when
     // they overlap with a junction dot.
@@ -857,9 +766,8 @@ void SCH_PAINTER::drawPinDanglingIndicator( const SCH_PIN& aPin, const COLOR4D& 
 /**
  * Draw an local power pin indicator icon.
  */
-void SCH_PAINTER::drawLocalPowerIcon( const VECTOR2D& aPos, double aSize, bool aRotate,
-                                      const COLOR4D& aColor, bool aDrawingShadows,
-                                      bool aBrightened )
+void SCH_PAINTER::drawLocalPowerIcon( const VECTOR2D& aPos, double aSize, bool aRotate, const COLOR4D& aColor,
+                                      bool aDrawingShadows, bool aBrightened )
 {
     double lineWidth = aSize / 10.0;
 
@@ -890,8 +798,8 @@ void SCH_PAINTER::drawLocalPowerIcon( const VECTOR2D& aPos, double aSize, bool a
 /**
  * Draw an alternate pin mode indicator icon.
  */
-static void drawAltPinModesIcon( GAL& aGal, const VECTOR2D& aPos, double aSize, bool aBaseSelected,
-                                 bool aRotate, int aExtraLineWidth, const COLOR4D& aColor )
+static void drawAltPinModesIcon( GAL& aGal, const VECTOR2D& aPos, double aSize, bool aBaseSelected, bool aRotate,
+                                 int aExtraLineWidth, const COLOR4D& aColor )
 {
     aGal.Save();
 
@@ -935,8 +843,7 @@ static void drawAltPinModesIcon( GAL& aGal, const VECTOR2D& aPos, double aSize, 
     {
         // Line with a gap
         aGal.DrawLine( topLineREnd, topLineREnd - VECTOR2D{ aSize / 2, 0 } );
-        aGal.DrawLine( topLineREnd - VECTOR2D{ aSize, 0 },
-                       topLineREnd - VECTOR2D{ aSize * 0.7, 0 } );
+        aGal.DrawLine( topLineREnd - VECTOR2D{ aSize, 0 }, topLineREnd - VECTOR2D{ aSize * 0.7, 0 } );
     }
 
     aGal.DrawLine( topLineREnd, topLineREnd - VECTOR2D{ arrowHead * 1.2, arrowHead } );
@@ -950,12 +857,10 @@ static void drawAltPinModesIcon( GAL& aGal, const VECTOR2D& aPos, double aSize, 
     // Top and bottom 'S' arcs
     if( !aBaseSelected )
     {
-        aGal.DrawArc( topLineREnd - VECTOR2D{ aSize, -lineYOffset },
-                      lineYOffset, ANGLE_0, -ANGLE_90 );
+        aGal.DrawArc( topLineREnd - VECTOR2D{ aSize, -lineYOffset }, lineYOffset, ANGLE_0, -ANGLE_90 );
     }
 
-    aGal.DrawArc( topLineREnd - VECTOR2D{ aSize - lineYOffset * 2, -lineYOffset },
-                  lineYOffset, ANGLE_180, -ANGLE_90 );
+    aGal.DrawArc( topLineREnd - VECTOR2D{ aSize - lineYOffset * 2, -lineYOffset }, lineYOffset, ANGLE_180, -ANGLE_90 );
 
     aGal.Restore();
 };
@@ -984,15 +889,14 @@ void SCH_PAINTER::draw( const SCH_PIN* aPin, int aLayer, bool aDimmed )
         return;
 
     const VECTOR2I pos = aPin->GetPosition();
-    COLOR4D  color = getRenderColor( aPin, LAYER_PIN, drawingShadows, aDimmed );
+    COLOR4D        color = getRenderColor( aPin, LAYER_PIN, drawingShadows, aDimmed );
 
     if( !aPin->IsVisible() )
     {
         if( m_schSettings.IsPrinting() )
             return;
 
-        bool force_show = m_schematic ? eeconfig()->m_Appearance.show_hidden_pins
-                                      : m_schSettings.m_ShowHiddenPins;
+        bool force_show = m_schematic ? eeconfig()->m_Appearance.show_hidden_pins : m_schSettings.m_ShowHiddenPins;
 
         if( force_show )
         {
@@ -1045,7 +949,7 @@ void SCH_PAINTER::draw( const SCH_PIN* aPin, int aLayer, bool aDimmed )
             attrs.m_Halign = GR_TEXT_H_ALIGN_LEFT;
             attrs.m_Valign = GR_TEXT_V_ALIGN_CENTER;
 
-            attrs.m_Font = KIFONT::FONT::GetFont();  // always use stroke font for performance
+            attrs.m_Font = KIFONT::FONT::GetFont(); // always use stroke font for performance
             attrs.m_Size = VECTOR2I( textSize, textSize );
             attrs.m_StrokeWidth = GetPenSizeForDemiBold( textSize );
             attrs.m_Color = m_schSettings.GetLayerColor( LAYER_OP_CURRENTS );
@@ -1068,26 +972,22 @@ void SCH_PAINTER::draw( const SCH_PIN* aPin, int aLayer, bool aDimmed )
     m_gal->SetFontItalic( false );
 
     const int radius = externalPinDecoSize( *aPin );
-    const int diam = radius*2;
+    const int diam = radius * 2;
     const int clock_size = internalPinDecoSize( *aPin );
 
     if( aPin->GetType() == ELECTRICAL_PINTYPE::PT_NC ) // Draw a N.C. symbol
     {
         m_gal->DrawLine( p0, pos );
 
-        m_gal->DrawLine( pos + VECTOR2D( -1, -1 ) * TARGET_PIN_RADIUS,
-                         pos + VECTOR2D(  1,  1 ) * TARGET_PIN_RADIUS );
-        m_gal->DrawLine( pos + VECTOR2D(  1, -1 ) * TARGET_PIN_RADIUS ,
-                         pos + VECTOR2D( -1,  1 ) * TARGET_PIN_RADIUS );
+        m_gal->DrawLine( pos + VECTOR2D( -1, -1 ) * TARGET_PIN_RADIUS, pos + VECTOR2D( 1, 1 ) * TARGET_PIN_RADIUS );
+        m_gal->DrawLine( pos + VECTOR2D( 1, -1 ) * TARGET_PIN_RADIUS, pos + VECTOR2D( -1, 1 ) * TARGET_PIN_RADIUS );
     }
     else
     {
         switch( aPin->GetShape() )
         {
         default:
-        case GRAPHIC_PINSHAPE::LINE:
-            m_gal->DrawLine( p0, pos );
-            break;
+        case GRAPHIC_PINSHAPE::LINE: m_gal->DrawLine( p0, pos ); break;
 
         case GRAPHIC_PINSHAPE::INVERTED:
             m_gal->DrawCircle( p0 + dir * radius, radius );
@@ -1095,11 +995,9 @@ void SCH_PAINTER::draw( const SCH_PIN* aPin, int aLayer, bool aDimmed )
             break;
 
         case GRAPHIC_PINSHAPE::INVERTED_CLOCK:
-            pc = p0 - dir * clock_size ;
+            pc = p0 - dir * clock_size;
 
-            triLine( p0 + VECTOR2D( dir.y, -dir.x) * clock_size,
-                     pc,
-                     p0 + VECTOR2D( -dir.y, dir.x) * clock_size );
+            triLine( p0 + VECTOR2D( dir.y, -dir.x ) * clock_size, pc, p0 + VECTOR2D( -dir.y, dir.x ) * clock_size );
 
             m_gal->DrawCircle( p0 + dir * radius, radius );
             m_gal->DrawLine( p0 + dir * ( diam ), pos );
@@ -1107,23 +1005,17 @@ void SCH_PAINTER::draw( const SCH_PIN* aPin, int aLayer, bool aDimmed )
 
         case GRAPHIC_PINSHAPE::CLOCK_LOW:
         case GRAPHIC_PINSHAPE::FALLING_EDGE_CLOCK:
-            pc = p0 - dir * clock_size ;
+            pc = p0 - dir * clock_size;
 
-            triLine( p0 + VECTOR2D( dir.y, -dir.x) * clock_size,
-                     pc,
-                     p0 + VECTOR2D( -dir.y, dir.x) * clock_size );
+            triLine( p0 + VECTOR2D( dir.y, -dir.x ) * clock_size, pc, p0 + VECTOR2D( -dir.y, dir.x ) * clock_size );
 
             if( !dir.y )
             {
-                triLine( p0 + VECTOR2D(dir.x, 0) * diam,
-                         p0 + VECTOR2D(dir.x, -1) * diam,
-                         p0 );
+                triLine( p0 + VECTOR2D( dir.x, 0 ) * diam, p0 + VECTOR2D( dir.x, -1 ) * diam, p0 );
             }
-            else    /* MapX1 = 0 */
+            else /* MapX1 = 0 */
             {
-                triLine( p0 + VECTOR2D( 0, dir.y) * diam,
-                         p0 + VECTOR2D(-1, dir.y) * diam,
-                         p0 );
+                triLine( p0 + VECTOR2D( 0, dir.y ) * diam, p0 + VECTOR2D( -1, dir.y ) * diam, p0 );
             }
 
             m_gal->DrawLine( p0, pos );
@@ -1134,14 +1026,12 @@ void SCH_PAINTER::draw( const SCH_PIN* aPin, int aLayer, bool aDimmed )
 
             if( !dir.y )
             {
-                triLine( p0 + VECTOR2D( 0, clock_size ),
-                         p0 + VECTOR2D( -dir.x * clock_size, 0 ),
+                triLine( p0 + VECTOR2D( 0, clock_size ), p0 + VECTOR2D( -dir.x * clock_size, 0 ),
                          p0 + VECTOR2D( 0, -clock_size ) );
             }
             else
             {
-                triLine( p0 + VECTOR2D( clock_size, 0 ),
-                         p0 + VECTOR2D( 0, -dir.y * clock_size ),
+                triLine( p0 + VECTOR2D( clock_size, 0 ), p0 + VECTOR2D( 0, -dir.y * clock_size ),
                          p0 + VECTOR2D( -clock_size, 0 ) );
             }
             break;
@@ -1151,24 +1041,20 @@ void SCH_PAINTER::draw( const SCH_PIN* aPin, int aLayer, bool aDimmed )
 
             if( !dir.y )
             {
-                triLine( p0 + VECTOR2D(dir.x, 0) * diam,
-                         p0 + VECTOR2D(dir.x, -1) * diam,
-                         p0 );
+                triLine( p0 + VECTOR2D( dir.x, 0 ) * diam, p0 + VECTOR2D( dir.x, -1 ) * diam, p0 );
             }
-            else    /* MapX1 = 0 */
+            else /* MapX1 = 0 */
             {
-                triLine( p0 + VECTOR2D( 0, dir.y) * diam,
-                         p0 + VECTOR2D(-1, dir.y) * diam,
-                         p0 );
+                triLine( p0 + VECTOR2D( 0, dir.y ) * diam, p0 + VECTOR2D( -1, dir.y ) * diam, p0 );
             }
             break;
 
         case GRAPHIC_PINSHAPE::OUTPUT_LOW: // IEEE symbol "Active Low Output"
             m_gal->DrawLine( p0, pos );
 
-            if( !dir.y )    // Horizontal pin
+            if( !dir.y ) // Horizontal pin
                 m_gal->DrawLine( p0 - VECTOR2D( 0, diam ), p0 + VECTOR2D( dir.x, 0 ) * diam );
-            else            // Vertical pin
+            else // Vertical pin
                 m_gal->DrawLine( p0 - VECTOR2D( diam, 0 ), p0 + VECTOR2D( 0, dir.y ) * diam );
             break;
 
@@ -1187,8 +1073,8 @@ void SCH_PAINTER::draw( const SCH_PIN* aPin, int aLayer, bool aDimmed )
         return;
 
     // Draw the labels
-    float         nameStrokeWidth = getLineWidth( aPin, false );
-    float         numStrokeWidth = getLineWidth( aPin, false );
+    float nameStrokeWidth = getLineWidth( aPin, false );
+    float numStrokeWidth = getLineWidth( aPin, false );
 
     nameStrokeWidth = ClampTextPenSize( nameStrokeWidth, aPin->GetNameTextSize(), true );
     numStrokeWidth = ClampTextPenSize( numStrokeWidth, aPin->GetNumberTextSize(), true );
@@ -1202,366 +1088,360 @@ void SCH_PAINTER::draw( const SCH_PIN* aPin, int aLayer, bool aDimmed )
     cache.SetRenderParameters( nameStrokeWidth, numStrokeWidth, m_schSettings.m_ShowPinsElectricalType,
                                m_schSettings.m_ShowPinAltIcons );
 
-    const auto textRendersAsBitmap =
-            [&]( KIGFX::GAL& aGal, int aTextSize )
-            {
-                // Rendering text is expensive (particularly when using outline fonts).  At small effective
-                // sizes (ie: zoomed out) the visual differences between outline and/or stroke fonts and the
-                // bitmap font becomes immaterial, and there's often more to draw when zoomed out so the
-                // performance gain becomes more significant.
-                static const float BITMAP_FONT_SIZE_THRESHOLD = 3.5;
+    const auto textRendersAsBitmap = [&]( KIGFX::GAL& aGal, int aTextSize )
+    {
+        // Rendering text is expensive (particularly when using outline fonts).  At small effective
+        // sizes (ie: zoomed out) the visual differences between outline and/or stroke fonts and the
+        // bitmap font becomes immaterial, and there's often more to draw when zoomed out so the
+        // performance gain becomes more significant.
+        static const float BITMAP_FONT_SIZE_THRESHOLD = 3.5;
 
-                // Any text non bitmappable?
-                return aTextSize > 0 && aGal.WorldScaleBelow( BITMAP_FONT_SIZE_THRESHOLD / aTextSize );
-            };
+        // Any text non bitmappable?
+        return aTextSize > 0 && aGal.WorldScaleBelow( BITMAP_FONT_SIZE_THRESHOLD / aTextSize );
+    };
 
     // Helper function for drawing braces around multi-line text
-    const auto drawBrace =
-            [&]( KIGFX::GAL& aGal, const VECTOR2D& aTop, const VECTOR2D& aBottom, int aBraceWidth, bool aLeftBrace,
-                 const TEXT_ATTRIBUTES& aAttrs, float aShadowWidth )
+    const auto drawBrace = [&]( KIGFX::GAL& aGal, const VECTOR2D& aTop, const VECTOR2D& aBottom, int aBraceWidth,
+                                bool aLeftBrace, const TEXT_ATTRIBUTES& aAttrs, float aShadowWidth )
+    {
+        // Draw a simple brace using line segments, accounting for text rotation
+        VECTOR2D mid = ( aTop + aBottom ) / 2.0;
+
+        aGal.SetLineWidth( (float) aAttrs.m_StrokeWidth + aShadowWidth );
+        aGal.SetIsFill( false );
+        aGal.SetIsStroke( true );
+
+        // Calculate brace points in text coordinate system
+        VECTOR2D p1 = aTop;
+        VECTOR2D p2 = aTop;
+        VECTOR2D p3 = mid;
+        VECTOR2D p4 = aBottom;
+        VECTOR2D p5 = aBottom;
+
+        // Apply brace offset based on text orientation
+        if( aAttrs.m_Angle.GetAngle() == ANGLE_VERTICAL )
+        {
+            // For vertical text, braces extend in the Y direction
+            // "Left" brace is actually towards negative Y, "right" towards positive Y
+            double braceOffset = aLeftBrace ? -aBraceWidth : aBraceWidth;
+            p2.y += braceOffset / 2;
+            p3.y += braceOffset;
+            p4.y += braceOffset / 2;
+        }
+        else
+        {
+            // For horizontal text, braces extend in the X direction
+            double braceOffset = aLeftBrace ? -aBraceWidth : aBraceWidth;
+            p2.x += braceOffset / 2;
+            p3.x += braceOffset;
+            p4.x += braceOffset / 2;
+        }
+
+        // Draw the brace segments
+        aGal.DrawLine( p1, p2 );
+        aGal.DrawLine( p2, p3 );
+        aGal.DrawLine( p3, p4 );
+        aGal.DrawLine( p4, p5 );
+    };
+
+    const auto drawBracesAroundText = [&]( KIGFX::GAL& aGal, const wxArrayString& aLines, const VECTOR2D& aStartPos,
+                                           int aLineSpacing, const TEXT_ATTRIBUTES& aAttrs, float aShadowWidth )
+    {
+        if( aLines.size() <= 1 )
+            return;
+
+        // Calculate brace dimensions
+        int braceWidth = aAttrs.m_Size.x / 3; // Make braces a bit larger
+
+        // Find the maximum line width to position braces
+        int           maxLineWidth = 0;
+        KIFONT::FONT* font = aAttrs.m_Font;
+
+        if( !font )
+            font = KIFONT::FONT::GetFont( eeconfig()->m_Appearance.default_font );
+
+        for( const wxString& line : aLines )
+        {
+            wxString trimmedLine = line;
+            trimmedLine.Trim( true ).Trim( false );
+            VECTOR2I lineExtents = font->StringBoundaryLimits( trimmedLine, aAttrs.m_Size, aAttrs.m_StrokeWidth, false,
+                                                               false, KIFONT::METRICS() );
+            maxLineWidth = std::max( maxLineWidth, lineExtents.x );
+        }
+
+        // Calculate brace positions based on text vertical alignment and rotation
+        VECTOR2D braceStart = aStartPos;
+        VECTOR2D braceEnd = aStartPos;
+
+        // Extend braces beyond the text bounds
+        int textHeight = aAttrs.m_Size.y;
+        int extraHeight = textHeight / 3; // Extend braces by 1/3 of text height beyond text
+
+        if( aAttrs.m_Angle.GetAngle() == ANGLE_VERTICAL )
+        {
+            // For vertical text, lines are spaced horizontally and braces are horizontal
+            braceEnd.x += ( (int) aLines.size() - 1 ) * aLineSpacing;
+
+            // Extend braces horizontally to encompass all lines plus extra space
+            braceStart.x -= 2 * extraHeight;
+
+            // Position braces in the perpendicular direction (Y) with proper spacing
+            int braceSpacing = maxLineWidth / 2 + braceWidth;
+
+            VECTOR2D topBraceStart = braceStart;
+            topBraceStart.y -= braceSpacing;
+
+            VECTOR2D topBraceEnd = braceEnd;
+            topBraceEnd.y -= braceSpacing;
+
+            drawBrace( aGal, topBraceStart, topBraceEnd, braceWidth, true, aAttrs, aShadowWidth );
+
+            VECTOR2D bottomBraceStart = braceStart;
+            bottomBraceStart.y += braceSpacing;
+
+            VECTOR2D bottomBraceEnd = braceEnd;
+            bottomBraceEnd.y += braceSpacing;
+
+            drawBrace( aGal, bottomBraceStart, bottomBraceEnd, braceWidth, false, aAttrs, aShadowWidth );
+        }
+        else
+        {
+            // For horizontal text, lines are spaced vertically and braces are vertical
+            braceEnd.y += ( (int) aLines.size() - 1 ) * aLineSpacing;
+
+            // Extend braces vertically to encompass all lines plus extra space
+            braceStart.y -= 2 * extraHeight;
+
+            // Position braces in the perpendicular direction (X) with proper spacing
+            int braceSpacing = maxLineWidth / 2 + braceWidth;
+
+            // Draw left brace
+            VECTOR2D leftTop = braceStart;
+            leftTop.x -= braceSpacing;
+
+            VECTOR2D leftBottom = braceEnd;
+            leftBottom.x -= braceSpacing;
+
+            drawBrace( aGal, leftTop, leftBottom, braceWidth, true, aAttrs, aShadowWidth );
+
+            // Draw right brace
+            VECTOR2D rightTop = braceStart;
+            rightTop.x += braceSpacing;
+
+            VECTOR2D rightBottom = braceEnd;
+            rightBottom.x += braceSpacing;
+
+            drawBrace( aGal, rightTop, rightBottom, braceWidth, false, aAttrs, aShadowWidth );
+        }
+    };
+
+    const auto drawBracesAroundTextBitmap = [&]( KIGFX::GAL& aGal, const wxArrayString& aLines,
+                                                 const VECTOR2D& aStartPos, int aLineSpacing,
+                                                 const TEXT_ATTRIBUTES& aAttrs )
+    {
+        // Simplified brace drawing for bitmap text
+        if( aLines.size() <= 1 )
+            return;
+
+        int braceWidth = aAttrs.m_Size.x / 4;
+
+        // Estimate max line width (less precise for bitmap text)
+        int maxLineWidth = aAttrs.m_Size.x * 4; // Conservative estimate
+
+        // Calculate brace positions based on rotation
+        VECTOR2D braceStart = aStartPos;
+        VECTOR2D braceEnd = aStartPos;
+
+        int textHalfHeight = aAttrs.m_Size.y / 2;
+
+        if( aAttrs.m_Angle.GetAngle() == ANGLE_VERTICAL )
+        {
+            // For vertical text, lines are spaced horizontally
+            braceEnd.x += ( (int) aLines.size() - 1 ) * aLineSpacing;
+
+            VECTOR2D leftStart = braceStart;
+            leftStart.y -= maxLineWidth / 2.0 + braceWidth / 2.0;
+
+            VECTOR2D leftEnd = braceEnd;
+            leftEnd.y -= maxLineWidth / 2.0 + braceWidth / 2.0;
+
+            drawBrace( aGal, leftStart, leftEnd, braceWidth, true, aAttrs, 0.0f );
+
+            VECTOR2D rightStart = braceStart;
+            rightStart.y += maxLineWidth / 2.0 + braceWidth / 2.0;
+
+            VECTOR2D rightEnd = braceEnd;
+            rightEnd.y += maxLineWidth / 2.0 + braceWidth / 2.0;
+
+            drawBrace( aGal, rightStart, rightEnd, braceWidth, false, aAttrs, 0.0f );
+        }
+        else
+        {
+            // For horizontal text, lines are spaced vertically
+            braceEnd.y += ( (int) aLines.size() - 1 ) * aLineSpacing;
+
+            VECTOR2D braceTop = braceStart;
+            braceTop.y -= textHalfHeight;
+
+            VECTOR2D braceBottom = braceEnd;
+            braceBottom.y += textHalfHeight;
+
+            VECTOR2D leftTop = braceTop;
+            leftTop.x -= maxLineWidth / 2.0 + braceWidth / 2.0;
+
+            VECTOR2D leftBottom = braceBottom;
+            leftBottom.x -= maxLineWidth / 2.0 + braceWidth / 2.0;
+
+            drawBrace( aGal, leftTop, leftBottom, braceWidth, true, aAttrs, 0.0f );
+
+            VECTOR2D rightTop = braceTop;
+            rightTop.x += maxLineWidth / 2.0 + braceWidth / 2.0;
+
+            VECTOR2D rightBottom = braceBottom;
+            rightBottom.x += maxLineWidth / 2.0 + braceWidth / 2.0;
+
+            drawBrace( aGal, rightTop, rightBottom, braceWidth, false, aAttrs, 0.0f );
+        }
+    };
+
+    // Helper functions for drawing multi-line pin text with braces
+    const auto drawMultiLineText = [&]( KIGFX::GAL& aGal, const wxString& aText, const VECTOR2D& aPosition,
+                                        const TEXT_ATTRIBUTES& aAttrs, bool aRenderTextAsBitmap, float aShadowWidth,
+                                        const KIFONT::METRICS& aFontMetrics )
+    {
+        // Check if this is multi-line stacked pin text with braces
+        if( aText.StartsWith( "[" ) && aText.EndsWith( "]" ) && aText.Contains( "\n" ) )
+        {
+            // Extract content between braces and split into lines
+            wxString      content = aText.Mid( 1, aText.Length() - 2 );
+            wxArrayString lines;
+            wxStringSplit( content, lines, '\n' );
+
+            if( lines.size() > 1 )
             {
-                // Draw a simple brace using line segments, accounting for text rotation
-                VECTOR2D mid = ( aTop + aBottom ) / 2.0;
+                // Calculate line spacing (similar to EDA_TEXT::GetInterline)
+                int lineSpacing = KiROUND( aAttrs.m_Size.y * 1.3 ); // 130% of text height
 
-                aGal.SetLineWidth( (float) aAttrs.m_StrokeWidth + aShadowWidth );
-                aGal.SetIsFill( false );
-                aGal.SetIsStroke( true );
-
-                // Calculate brace points in text coordinate system
-                VECTOR2D p1 = aTop;
-                VECTOR2D p2 = aTop;
-                VECTOR2D p3 = mid;
-                VECTOR2D p4 = aBottom;
-                VECTOR2D p5 = aBottom;
-
-                // Apply brace offset based on text orientation
-                if( aAttrs.m_Angle.GetAngle() == ANGLE_VERTICAL )
-                {
-                    // For vertical text, braces extend in the Y direction
-                    // "Left" brace is actually towards negative Y, "right" towards positive Y
-                    double braceOffset = aLeftBrace ? -aBraceWidth : aBraceWidth;
-                    p2.y += braceOffset / 2;
-                    p3.y += braceOffset;
-                    p4.y += braceOffset / 2;
-                }
-                else
-                {
-                    // For horizontal text, braces extend in the X direction
-                    double braceOffset = aLeftBrace ? -aBraceWidth : aBraceWidth;
-                    p2.x += braceOffset / 2;
-                    p3.x += braceOffset;
-                    p4.x += braceOffset / 2;
-                }
-
-                // Draw the brace segments
-                aGal.DrawLine( p1, p2 );
-                aGal.DrawLine( p2, p3 );
-                aGal.DrawLine( p3, p4 );
-                aGal.DrawLine( p4, p5 );
-            };
-
-    const auto drawBracesAroundText =
-            [&]( KIGFX::GAL& aGal, const wxArrayString& aLines, const VECTOR2D& aStartPos, int aLineSpacing,
-                 const TEXT_ATTRIBUTES& aAttrs, float aShadowWidth )
-            {
-                if( aLines.size() <= 1 )
-                    return;
-
-                // Calculate brace dimensions
-                int braceWidth = aAttrs.m_Size.x / 3; // Make braces a bit larger
-
-                // Find the maximum line width to position braces
-                int           maxLineWidth = 0;
-                KIFONT::FONT* font = aAttrs.m_Font;
-
-                if( !font )
-                    font = KIFONT::FONT::GetFont( eeconfig()->m_Appearance.default_font );
-
-                for( const wxString& line : aLines )
-                {
-                    wxString trimmedLine = line;
-                    trimmedLine.Trim( true ).Trim( false );
-                    VECTOR2I lineExtents = font->StringBoundaryLimits( trimmedLine, aAttrs.m_Size,
-                                                                       aAttrs.m_StrokeWidth, false, false,
-                                                                       KIFONT::METRICS() );
-                    maxLineWidth = std::max( maxLineWidth, lineExtents.x );
-                }
-
-                // Calculate brace positions based on text vertical alignment and rotation
-                VECTOR2D braceStart = aStartPos;
-                VECTOR2D braceEnd = aStartPos;
-
-                // Extend braces beyond the text bounds
-                int textHeight = aAttrs.m_Size.y;
-                int extraHeight = textHeight / 3; // Extend braces by 1/3 of text height beyond text
-
-                if( aAttrs.m_Angle.GetAngle() == ANGLE_VERTICAL )
-                {
-                    // For vertical text, lines are spaced horizontally and braces are horizontal
-                    braceEnd.x += ( (int) aLines.size() - 1 ) * aLineSpacing;
-
-                    // Extend braces horizontally to encompass all lines plus extra space
-                    braceStart.x -= 2 * extraHeight;
-
-                    // Position braces in the perpendicular direction (Y) with proper spacing
-                    int braceSpacing = maxLineWidth / 2 + braceWidth;
-
-                    VECTOR2D topBraceStart = braceStart;
-                    topBraceStart.y -= braceSpacing;
-
-                    VECTOR2D topBraceEnd = braceEnd;
-                    topBraceEnd.y -= braceSpacing;
-
-                    drawBrace( aGal, topBraceStart, topBraceEnd, braceWidth, true, aAttrs, aShadowWidth );
-
-                    VECTOR2D bottomBraceStart = braceStart;
-                    bottomBraceStart.y += braceSpacing;
-
-                    VECTOR2D bottomBraceEnd = braceEnd;
-                    bottomBraceEnd.y += braceSpacing;
-
-                    drawBrace( aGal, bottomBraceStart, bottomBraceEnd, braceWidth, false, aAttrs, aShadowWidth );
-                }
-                else
-                {
-                    // For horizontal text, lines are spaced vertically and braces are vertical
-                    braceEnd.y += ( (int) aLines.size() - 1 ) * aLineSpacing;
-
-                    // Extend braces vertically to encompass all lines plus extra space
-                    braceStart.y -= 2 * extraHeight;
-
-                    // Position braces in the perpendicular direction (X) with proper spacing
-                    int braceSpacing = maxLineWidth / 2 + braceWidth;
-
-                    // Draw left brace
-                    VECTOR2D leftTop = braceStart;
-                    leftTop.x -= braceSpacing;
-
-                    VECTOR2D leftBottom = braceEnd;
-                    leftBottom.x -= braceSpacing;
-
-                    drawBrace( aGal, leftTop, leftBottom, braceWidth, true, aAttrs, aShadowWidth );
-
-                    // Draw right brace
-                    VECTOR2D rightTop = braceStart;
-                    rightTop.x += braceSpacing;
-
-                    VECTOR2D rightBottom = braceEnd;
-                    rightBottom.x += braceSpacing;
-
-                    drawBrace( aGal, rightTop, rightBottom, braceWidth, false, aAttrs, aShadowWidth );
-                }
-            };
-
-    const auto drawBracesAroundTextBitmap =
-            [&]( KIGFX::GAL& aGal, const wxArrayString& aLines, const VECTOR2D& aStartPos,
-                 int aLineSpacing, const TEXT_ATTRIBUTES& aAttrs )
-            {
-                // Simplified brace drawing for bitmap text
-                if( aLines.size() <= 1 )
-                    return;
-
-                int braceWidth = aAttrs.m_Size.x / 4;
-
-                // Estimate max line width (less precise for bitmap text)
-                int maxLineWidth = aAttrs.m_Size.x * 4;  // Conservative estimate
-
-                // Calculate brace positions based on rotation
-                VECTOR2D braceStart = aStartPos;
-                VECTOR2D braceEnd = aStartPos;
-
-                int textHalfHeight = aAttrs.m_Size.y / 2;
+                // Calculate positioning based on text alignment and rotation
+                VECTOR2D startPos = aPosition;
 
                 if( aAttrs.m_Angle.GetAngle() == ANGLE_VERTICAL )
                 {
                     // For vertical text, lines are spaced horizontally
-                    braceEnd.x += ( (int) aLines.size() - 1 ) * aLineSpacing;
+                    // Adjust start position based on horizontal alignment
+                    if( aAttrs.m_Halign == GR_TEXT_H_ALIGN_RIGHT )
+                    {
+                        int totalWidth = ( (int) lines.size() - 1 ) * lineSpacing;
+                        startPos.x -= totalWidth;
+                    }
+                    else if( aAttrs.m_Halign == GR_TEXT_H_ALIGN_CENTER )
+                    {
+                        int totalWidth = ( (int) lines.size() - 1 ) * lineSpacing;
+                        startPos.x -= totalWidth / 2.0;
+                    }
 
-                    VECTOR2D leftStart = braceStart;
-                    leftStart.y -= maxLineWidth / 2.0 + braceWidth / 2.0;
+                    // Draw each line
+                    for( size_t i = 0; i < lines.size(); i++ )
+                    {
+                        VECTOR2D linePos = startPos;
+                        linePos.x += (int) i * lineSpacing;
 
-                    VECTOR2D leftEnd = braceEnd;
-                    leftEnd.y -= maxLineWidth / 2.0 + braceWidth / 2.0;
+                        wxString line = lines[i];
+                        line.Trim( true ).Trim( false );
 
-                    drawBrace( aGal, leftStart, leftEnd, braceWidth, true, aAttrs, 0.0f );
-
-                    VECTOR2D rightStart = braceStart;
-                    rightStart.y += maxLineWidth / 2.0 + braceWidth / 2.0;
-
-                    VECTOR2D rightEnd = braceEnd;
-                    rightEnd.y += maxLineWidth / 2.0 + braceWidth / 2.0;
-
-                    drawBrace( aGal, rightStart, rightEnd, braceWidth, false, aAttrs, 0.0f );
+                        if( aRenderTextAsBitmap )
+                            bitmapText( aGal, line, linePos, aAttrs );
+                        else
+                            drawText( aGal, line, linePos, aAttrs, aShadowWidth, aFontMetrics );
+                    }
                 }
                 else
                 {
                     // For horizontal text, lines are spaced vertically
-                    braceEnd.y += ( (int) aLines.size() - 1 ) * aLineSpacing;
-
-                    VECTOR2D braceTop = braceStart;
-                    braceTop.y -= textHalfHeight;
-
-                    VECTOR2D braceBottom = braceEnd;
-                    braceBottom.y += textHalfHeight;
-
-                    VECTOR2D leftTop = braceTop;
-                    leftTop.x -= maxLineWidth / 2.0 + braceWidth / 2.0;
-
-                    VECTOR2D leftBottom = braceBottom;
-                    leftBottom.x -= maxLineWidth / 2.0 + braceWidth / 2.0;
-
-                    drawBrace( aGal, leftTop, leftBottom, braceWidth, true, aAttrs, 0.0f );
-
-                    VECTOR2D rightTop = braceTop;
-                    rightTop.x += maxLineWidth / 2.0 + braceWidth / 2.0;
-
-                    VECTOR2D rightBottom = braceBottom;
-                    rightBottom.x += maxLineWidth / 2.0 + braceWidth / 2.0;
-
-                    drawBrace( aGal, rightTop, rightBottom, braceWidth, false, aAttrs, 0.0f );
-                }
-            };
-
-    // Helper functions for drawing multi-line pin text with braces
-    const auto drawMultiLineText =
-            [&]( KIGFX::GAL& aGal, const wxString& aText, const VECTOR2D& aPosition, const TEXT_ATTRIBUTES& aAttrs,
-                 bool aRenderTextAsBitmap, float aShadowWidth, const KIFONT::METRICS& aFontMetrics )
-            {
-                // Check if this is multi-line stacked pin text with braces
-                if( aText.StartsWith( "[" ) && aText.EndsWith( "]" ) && aText.Contains( "\n" ) )
-                {
-                    // Extract content between braces and split into lines
-                    wxString content = aText.Mid( 1, aText.Length() - 2 );
-                    wxArrayString lines;
-                    wxStringSplit( content, lines, '\n' );
-
-                    if( lines.size() > 1 )
+                    // Adjust start position based on vertical alignment
+                    if( aAttrs.m_Valign == GR_TEXT_V_ALIGN_BOTTOM )
                     {
-                        // Calculate line spacing (similar to EDA_TEXT::GetInterline)
-                        int lineSpacing = KiROUND( aAttrs.m_Size.y * 1.3 );  // 130% of text height
+                        int totalHeight = ( (int) lines.size() - 1 ) * lineSpacing;
+                        startPos.y -= totalHeight;
+                    }
+                    else if( aAttrs.m_Valign == GR_TEXT_V_ALIGN_CENTER )
+                    {
+                        int totalHeight = ( (int) lines.size() - 1 ) * lineSpacing;
+                        startPos.y -= totalHeight / 2.0;
+                    }
 
-                        // Calculate positioning based on text alignment and rotation
-                        VECTOR2D startPos = aPosition;
+                    // Draw each line
+                    for( size_t i = 0; i < lines.size(); i++ )
+                    {
+                        VECTOR2D linePos = startPos;
+                        linePos.y += (int) i * lineSpacing;
 
-                        if( aAttrs.m_Angle.GetAngle() == ANGLE_VERTICAL )
-                        {
-                            // For vertical text, lines are spaced horizontally
-                            // Adjust start position based on horizontal alignment
-                            if( aAttrs.m_Halign == GR_TEXT_H_ALIGN_RIGHT )
-                            {
-                                int totalWidth = ( (int) lines.size() - 1 ) * lineSpacing;
-                                startPos.x -= totalWidth;
-                            }
-                            else if( aAttrs.m_Halign == GR_TEXT_H_ALIGN_CENTER )
-                            {
-                                int totalWidth = ( (int) lines.size() - 1 ) * lineSpacing;
-                                startPos.x -= totalWidth / 2.0;
-                            }
+                        wxString line = lines[i];
+                        line.Trim( true ).Trim( false );
 
-                            // Draw each line
-                            for( size_t i = 0; i < lines.size(); i++ )
-                            {
-                                VECTOR2D linePos = startPos;
-                                linePos.x += (int) i * lineSpacing;
-
-                                wxString line = lines[i];
-                                line.Trim( true ).Trim( false );
-
-                                if( aRenderTextAsBitmap )
-                                    bitmapText( aGal, line, linePos, aAttrs );
-                                else
-                                    drawText( aGal, line, linePos, aAttrs, aShadowWidth, aFontMetrics );
-                            }
-                        }
-                        else
-                        {
-                            // For horizontal text, lines are spaced vertically
-                            // Adjust start position based on vertical alignment
-                            if( aAttrs.m_Valign == GR_TEXT_V_ALIGN_BOTTOM )
-                            {
-                                int totalHeight = ( (int) lines.size() - 1 ) * lineSpacing;
-                                startPos.y -= totalHeight;
-                            }
-                            else if( aAttrs.m_Valign == GR_TEXT_V_ALIGN_CENTER )
-                            {
-                                int totalHeight = ( (int) lines.size() - 1 ) * lineSpacing;
-                                startPos.y -= totalHeight / 2.0;
-                            }
-
-                            // Draw each line
-                            for( size_t i = 0; i < lines.size(); i++ )
-                            {
-                                VECTOR2D linePos = startPos;
-                                linePos.y += (int) i * lineSpacing;
-
-                                wxString line = lines[i];
-                                line.Trim( true ).Trim( false );
-
-                                if( aRenderTextAsBitmap )
-                                    bitmapText( aGal, line, linePos, aAttrs );
-                                else
-                                    drawText( aGal, line, linePos, aAttrs, aShadowWidth, aFontMetrics );
-                            }
-                        }
-
-                        // Draw braces around the text
                         if( aRenderTextAsBitmap )
-                            drawBracesAroundTextBitmap( aGal, lines, startPos, lineSpacing, aAttrs );
+                            bitmapText( aGal, line, linePos, aAttrs );
                         else
-                            drawBracesAroundText( aGal, lines, startPos, lineSpacing, aAttrs, aShadowWidth );
-
-                        return;
+                            drawText( aGal, line, linePos, aAttrs, aShadowWidth, aFontMetrics );
                     }
                 }
 
-                // Fallback to regular single-line text
+                // Draw braces around the text
                 if( aRenderTextAsBitmap )
-                    bitmapText( aGal, aText, aPosition, aAttrs );
+                    drawBracesAroundTextBitmap( aGal, lines, startPos, lineSpacing, aAttrs );
                 else
-                    drawText( aGal, aText, aPosition, aAttrs, aShadowWidth, aFontMetrics );
-            };
+                    drawBracesAroundText( aGal, lines, startPos, lineSpacing, aAttrs, aShadowWidth );
 
-    const auto drawTextInfo =
-            [&]( const PIN_LAYOUT_CACHE::TEXT_INFO& aTextInfo, const COLOR4D& aColor )
-            {
-                // const double iconSize = std::min( aPin->GetNameTextSize(), schIUScale.mmToIU( 1.5 ) );
-                const bool renderTextAsBitmap = textRendersAsBitmap( *m_gal, aTextInfo.m_TextSize );
+                return;
+            }
+        }
 
-                // Which of these gets used depends on the font technology, so set both
-                m_gal->SetStrokeColor( aColor );
-                m_gal->SetFillColor( aColor );
+        // Fallback to regular single-line text
+        if( aRenderTextAsBitmap )
+            bitmapText( aGal, aText, aPosition, aAttrs );
+        else
+            drawText( aGal, aText, aPosition, aAttrs, aShadowWidth, aFontMetrics );
+    };
 
-                TEXT_ATTRIBUTES attrs;
-                attrs.m_Font = KIFONT::FONT::GetFont( eeconfig()->m_Appearance.default_font );
-                attrs.m_Size = VECTOR2I( aTextInfo.m_TextSize, aTextInfo.m_TextSize );
-                attrs.m_Halign = aTextInfo.m_HAlign;
-                attrs.m_Valign = aTextInfo.m_VAlign;
-                attrs.m_Angle = aTextInfo.m_Angle;
-                attrs.m_StrokeWidth = aTextInfo.m_Thickness;
+    const auto drawTextInfo = [&]( const PIN_LAYOUT_CACHE::TEXT_INFO& aTextInfo, const COLOR4D& aColor )
+    {
+        // const double iconSize = std::min( aPin->GetNameTextSize(), schIUScale.mmToIU( 1.5 ) );
+        const bool renderTextAsBitmap = textRendersAsBitmap( *m_gal, aTextInfo.m_TextSize );
 
-                if( nonCached( aPin ) && renderTextAsBitmap )
-                {
-                    attrs.m_StrokeWidth += KiROUND( shadowWidth );
-                    drawMultiLineText( *m_gal, aTextInfo.m_Text, aTextInfo.m_TextPosition, attrs, true, shadowWidth,
-                                       aPin->GetFontMetrics() );
-                    const_cast<SCH_PIN*>( aPin )->SetFlags( IS_SHOWN_AS_BITMAP );
-                }
-                else
-                {
-                    drawMultiLineText( *m_gal, aTextInfo.m_Text, aTextInfo.m_TextPosition, attrs, false, shadowWidth,
-                                       aPin->GetFontMetrics() );
-                    const_cast<SCH_PIN*>( aPin )->ClearFlags( IS_SHOWN_AS_BITMAP );
-                }
-            };
+        // Which of these gets used depends on the font technology, so set both
+        m_gal->SetStrokeColor( aColor );
+        m_gal->SetFillColor( aColor );
 
-    const auto getColorForLayer =
-            [&]( int aDrawnLayer )
-            {
-                if( !aPin->IsVisible() )
-                    return getRenderColor( aPin, LAYER_HIDDEN, drawingShadows, aDimmed );
+        TEXT_ATTRIBUTES attrs;
+        attrs.m_Font = KIFONT::FONT::GetFont( eeconfig()->m_Appearance.default_font );
+        attrs.m_Size = VECTOR2I( aTextInfo.m_TextSize, aTextInfo.m_TextSize );
+        attrs.m_Halign = aTextInfo.m_HAlign;
+        attrs.m_Valign = aTextInfo.m_VAlign;
+        attrs.m_Angle = aTextInfo.m_Angle;
+        attrs.m_StrokeWidth = aTextInfo.m_Thickness;
 
-                return getRenderColor( aPin, aDrawnLayer, drawingShadows, aDimmed );
-            };
+        if( nonCached( aPin ) && renderTextAsBitmap )
+        {
+            attrs.m_StrokeWidth += KiROUND( shadowWidth );
+            drawMultiLineText( *m_gal, aTextInfo.m_Text, aTextInfo.m_TextPosition, attrs, true, shadowWidth,
+                               aPin->GetFontMetrics() );
+            const_cast<SCH_PIN*>( aPin )->SetFlags( IS_SHOWN_AS_BITMAP );
+        }
+        else
+        {
+            drawMultiLineText( *m_gal, aTextInfo.m_Text, aTextInfo.m_TextPosition, attrs, false, shadowWidth,
+                               aPin->GetFontMetrics() );
+            const_cast<SCH_PIN*>( aPin )->ClearFlags( IS_SHOWN_AS_BITMAP );
+        }
+    };
+
+    const auto getColorForLayer = [&]( int aDrawnLayer )
+    {
+        if( !aPin->IsVisible() )
+            return getRenderColor( aPin, LAYER_HIDDEN, drawingShadows, aDimmed );
+
+        return getRenderColor( aPin, aDrawnLayer, drawingShadows, aDimmed );
+    };
 
     // Request text layout info and draw it
 
@@ -1582,9 +1462,8 @@ void SCH_PAINTER::draw( const SCH_PIN* aPin, int aLayer, bool aDimmed )
 
                 KIFONT::FONT* font = KIFONT::FONT::GetFont( eeconfig()->m_Appearance.default_font );
                 VECTOR2I      fontSize( origInfo->m_TextSize, origInfo->m_TextSize );
-                VECTOR2I      labelExtents = font->StringBoundaryLimits( origInfo->m_Text, fontSize,
-                                                                         origInfo->m_Thickness, false, false,
-                                                                         aPin->GetFontMetrics() );
+                VECTOR2I labelExtents = font->StringBoundaryLimits( origInfo->m_Text, fontSize, origInfo->m_Thickness,
+                                                                    false, false, aPin->GetFontMetrics() );
 
                 if( numInfo->m_Angle == ANGLE_VERTICAL )
                 {
@@ -1635,9 +1514,8 @@ void SCH_PAINTER::draw( const SCH_PIN* aPin, int aLayer, bool aDimmed )
     {
         if( SCH_NETCHAIN* sig = m_schematic->NetChains().GetNetChainByName( m_schematic->GetHighlightedNetChain() ) )
         {
-            CIRCLE c = cache.GetDanglingIndicator();
-            COLOR4D emphasis = sig->GetColor() != COLOR4D::UNSPECIFIED ? sig->GetColor()
-                                                                       : color.Brightened( 0.5 );
+            CIRCLE  c = cache.GetDanglingIndicator();
+            COLOR4D emphasis = sig->GetColor() != COLOR4D::UNSPECIFIED ? sig->GetColor() : color.Brightened( 0.5 );
             m_gal->SetStrokeColor( emphasis );
             m_gal->SetIsFill( false );
             m_gal->SetIsStroke( true );
@@ -1674,8 +1552,7 @@ void SCH_PAINTER::drawAnchor( const VECTOR2I& aPos, bool aDrawingShadows )
 
     m_gal->SetStrokeColor( color );
     m_gal->SetIsStroke( true );
-    m_gal->SetLineWidth( aDrawingShadows ? getShadowWidth( false )
-                                         : m_schSettings.GetDanglingIndicatorThickness() );
+    m_gal->SetLineWidth( aDrawingShadows ? getShadowWidth( false ) : m_schSettings.GetDanglingIndicatorThickness() );
 
     m_gal->DrawLine( aPos - VECTOR2I( radius, 0 ), aPos + VECTOR2I( radius, 0 ) );
     m_gal->DrawLine( aPos - VECTOR2I( 0, radius ), aPos + VECTOR2I( 0, radius ) );
@@ -1685,8 +1562,8 @@ void SCH_PAINTER::drawAnchor( const VECTOR2I& aPos, bool aDrawingShadows )
 }
 
 
-void SCH_PAINTER::drawDanglingIndicator( const VECTOR2I& aPos, const COLOR4D& aColor, int aWidth,
-                                         bool aDangling, bool aDrawingShadows, bool aBrightened )
+void SCH_PAINTER::drawDanglingIndicator( const VECTOR2I& aPos, const COLOR4D& aColor, int aWidth, bool aDangling,
+                                         bool aDrawingShadows, bool aBrightened )
 {
     if( m_schSettings.IsPrinting() )
         return;
@@ -1696,8 +1573,7 @@ void SCH_PAINTER::drawDanglingIndicator( const VECTOR2I& aPos, const COLOR4D& aC
     if( !aDangling )
         aWidth /= 2;
 
-    VECTOR2I radius( aWidth + schIUScale.MilsToIU( size / 2 ),
-                     aWidth + schIUScale.MilsToIU( size / 2 ) );
+    VECTOR2I radius( aWidth + schIUScale.MilsToIU( size / 2 ), aWidth + schIUScale.MilsToIU( size / 2 ) );
 
     // Dangling symbols must be drawn in a slightly different colour so they can be seen when
     // they overlap with a junction dot.
@@ -1760,7 +1636,7 @@ void SCH_PAINTER::draw( const SCH_LINE* aLine, int aLayer )
     double hopOverScale = 0.0;
     int    defaultLineWidth = schIUScale.MilsToIU( DEFAULT_LINE_WIDTH_MILS );
 
-    if( aLine->Schematic() )    // Can be nullptr when run from the color selection panel
+    if( aLine->Schematic() ) // Can be nullptr when run from the color selection panel
     {
         hopOverScale = aLine->Schematic()->Settings().GetHopOverScale();
         defaultLineWidth = aLine->Schematic()->Settings().m_DefaultLineWidth;
@@ -1810,9 +1686,8 @@ void SCH_PAINTER::draw( const SCH_LINE* aLine, int aLayer )
     // highlighted chain is immediately visible.
     if( drawingWires && !drawingShadows && m_schematic && !m_schematic->GetHighlightedNetChain().IsEmpty() )
     {
-        const auto net = !aLine->IsConnectivityDirty()
-                                 ? aLine->GetConnectionName( &m_schematic->CurrentSheet() )
-                                 : std::nullopt;
+        const auto net =
+                !aLine->IsConnectivityDirty() ? aLine->GetConnectionName( &m_schematic->CurrentSheet() ) : std::nullopt;
 
         if( net && !net->IsEmpty() )
         {
@@ -1850,8 +1725,7 @@ void SCH_PAINTER::draw( const SCH_LINE* aLine, int aLayer )
                 indicatorColor.Invert();
 
             drawDanglingIndicator( aLine->GetStartPoint(), indicatorColor, KiROUND( width ),
-                                   aLine->IsWire() && aLine->IsStartDangling(), drawingShadows,
-                                   aLine->IsBrightened() );
+                                   aLine->IsWire() && aLine->IsStartDangling(), drawingShadows, aLine->IsBrightened() );
         }
 
         if( ( aLine->IsWire() && aLine->IsEndDangling() )
@@ -1863,8 +1737,7 @@ void SCH_PAINTER::draw( const SCH_LINE* aLine, int aLayer )
                 indicatorColor.Invert();
 
             drawDanglingIndicator( aLine->GetEndPoint(), indicatorColor, KiROUND( width ),
-                                   aLine->IsWire() && aLine->IsEndDangling(), drawingShadows,
-                                   aLine->IsBrightened() );
+                                   aLine->IsWire() && aLine->IsEndDangling(), drawingShadows, aLine->IsBrightened() );
         }
     }
 
@@ -1891,7 +1764,7 @@ void SCH_PAINTER::draw( const SCH_LINE* aLine, int aLayer )
             attrs.m_Valign = GR_TEXT_V_ALIGN_CENTER;
         }
 
-        attrs.m_Font = KIFONT::FONT::GetFont();  // always use stroke font for performance
+        attrs.m_Font = KIFONT::FONT::GetFont(); // always use stroke font for performance
         attrs.m_Size = VECTOR2I( textSize, textSize );
         attrs.m_StrokeWidth = GetPenSizeForDemiBold( textSize );
         attrs.m_Color = m_schSettings.GetLayerColor( LAYER_OP_VOLTAGES );
@@ -1935,15 +1808,15 @@ void SCH_PAINTER::draw( const SCH_LINE* aLine, int aLayer )
 
     for( size_t ii = 1; ii < curr_wire_shape.size(); ii++ )
     {
-        VECTOR2I start( curr_wire_shape[ii-1].x, curr_wire_shape[ii-1].y );
+        VECTOR2I start( curr_wire_shape[ii - 1].x, curr_wire_shape[ii - 1].y );
 
-        if( curr_wire_shape[ii-1].z == 0 )  // This is the start point of a segment
-                                            // there are always 2 points in list for a segment
+        if( curr_wire_shape[ii - 1].z == 0 ) // This is the start point of a segment
+                                             // there are always 2 points in list for a segment
         {
             VECTOR2I end( curr_wire_shape[ii].x, curr_wire_shape[ii].y );
             drawLine( start, end, lineStyle, ( lineStyle <= LINE_STYLE::FIRST_TYPE || drawingShadows ), width );
         }
-        else   // This is the start point of a arc. there are always 3 points in list for an arc
+        else // This is the start point of a arc. there are always 3 points in list for an arc
         {
             // Hop are a small arc, so use a solid line style gives best results
             VECTOR2I arc_middle( curr_wire_shape[ii].x, curr_wire_shape[ii].y );
@@ -1993,8 +1866,7 @@ void SCH_PAINTER::draw( const SCH_SHAPE* aShape, int aLayer, bool aDimmed )
     // A rule area that exists solely to carry attached directive labels follows the visibility of
     // those labels.  Rule areas which also apply DNP or exclude-from rules always remain visible
     // since they have a design effect of their own.
-    if( aShape->Type() == SCH_RULE_AREA_T && !eeconfig()->m_Appearance.show_directive_labels
-            && !aShape->IsSelected() )
+    if( aShape->Type() == SCH_RULE_AREA_T && !eeconfig()->m_Appearance.show_directive_labels && !aShape->IsSelected() )
     {
         if( static_cast<const SCH_RULE_AREA*>( aShape )->IsDirectiveLabelOnlyArea() )
             return;
@@ -2011,124 +1883,119 @@ void SCH_PAINTER::draw( const SCH_SHAPE* aShape, int aLayer, bool aDimmed )
     if( drawingShadows && !( aShape->IsBrightened() || aShape->IsSelected() ) )
         return;
 
-    auto drawShape =
-            [&]( const SCH_SHAPE* shape )
+    auto drawShape = [&]( const SCH_SHAPE* shape )
+    {
+        int lineWidth = KiROUND( getLineWidth( shape, false ) );
+
+        switch( shape->GetShape() )
+        {
+        case SHAPE_T::ARC:
+        {
+            SHAPE_ARC arc( shape->GetStart(), shape->GetArcMid(), shape->GetEnd(), 0 );
+            EDA_ANGLE startAngle = arc.GetStartAngle();
+            EDA_ANGLE arcAngle = arc.GetCentralAngle();
+
+            if( shape->ShortenArcForEndings( startAngle, arcAngle, arc.GetRadius(), lineWidth ) )
+                m_gal->DrawArc( arc.GetCenter(), arc.GetRadius(), startAngle, arcAngle );
+
+            break;
+        }
+
+        case SHAPE_T::CIRCLE: m_gal->DrawCircle( shape->GetPosition(), shape->GetRadius() ); break;
+
+        case SHAPE_T::RECTANGLE:
+            if( shape->GetCornerRadius() > 0 )
             {
-                int  lineWidth = KiROUND( getLineWidth( shape, false ) );
+                // Creates a normalized ROUNDRECT item
+                // (GetRectangleWidth() and GetRectangleHeight() can be < 0 with transforms
+                ROUNDRECT rr(
+                        SHAPE_RECT( shape->GetPosition(), shape->GetRectangleWidth(), shape->GetRectangleHeight() ),
+                        shape->GetCornerRadius(), true /* normalize */ );
+                SHAPE_POLY_SET poly;
+                rr.TransformToPolygon( poly, shape->GetMaxError() );
+                m_gal->DrawPolygon( poly );
+            }
+            else
+            {
+                m_gal->DrawRectangle( shape->GetPosition(), shape->GetEnd() );
+            }
+            break;
 
-                switch( shape->GetShape() )
+        case SHAPE_T::POLY:
+        {
+            if( shape->GetPolyShape().OutlineCount() == 0 )
+                break;
+
+            const SHAPE_LINE_CHAIN& outline = shape->GetPolyShape().COutline( 0 );
+            std::deque<VECTOR2D>    drawPts;
+
+            if( shape->GetStartEnding().GetShortenDepth( lineWidth ) > 0
+                || shape->GetEndEnding().GetShortenDepth( lineWidth ) > 0 )
+            {
+                std::vector<VECTOR2I> pts;
+
+                if( shape->GetShortenedBodyPolyPoints( outline, 0, pts, lineWidth ) )
                 {
-                case SHAPE_T::ARC:
-                {
-                    SHAPE_ARC arc( shape->GetStart(), shape->GetArcMid(), shape->GetEnd(), 0 );
-                    EDA_ANGLE startAngle = arc.GetStartAngle();
-                    EDA_ANGLE arcAngle = arc.GetCentralAngle();
-
-                    if( shape->ShortenArcForEndings( startAngle, arcAngle, arc.GetRadius(), lineWidth ) )
-                        m_gal->DrawArc( arc.GetCenter(), arc.GetRadius(), startAngle, arcAngle );
-
-                    break;
+                    for( const VECTOR2I& pt : pts )
+                        drawPts.emplace_back( pt );
                 }
+            }
+            else
+            {
+                for( const VECTOR2I& pt : outline.CPoints() )
+                    drawPts.emplace_back( pt );
 
-                case SHAPE_T::CIRCLE:
-                    m_gal->DrawCircle( shape->GetPosition(), shape->GetRadius() );
-                    break;
+                if( shape->IsClosed() )
+                    drawPts.emplace_back( outline.CPoint( 0 ) );
+            }
 
-                case SHAPE_T::RECTANGLE:
-                    if( shape->GetCornerRadius() > 0 )
-                    {
-                        // Creates a normalized ROUNDRECT item
-                        // (GetRectangleWidth() and GetRectangleHeight() can be < 0 with transforms
-                        ROUNDRECT rr( SHAPE_RECT( shape->GetPosition(),
-                                                  shape->GetRectangleWidth(),
-                                                  shape->GetRectangleHeight() ),
-                                      shape->GetCornerRadius(), true /* normalize */ );
-                        SHAPE_POLY_SET poly;
-                        rr.TransformToPolygon( poly, shape->GetMaxError() );
-                        m_gal->DrawPolygon( poly );
-                    }
-                    else
-                    {
-                        m_gal->DrawRectangle( shape->GetPosition(), shape->GetEnd() );
-                    }
-                    break;
+            if( drawPts.size() >= 2 )
+                m_gal->DrawPolygon( drawPts );
 
-                case SHAPE_T::POLY:
-                {
-                    if( shape->GetPolyShape().OutlineCount() == 0 )
-                        break;
+            break;
+        }
 
-                    const SHAPE_LINE_CHAIN& outline = shape->GetPolyShape().COutline( 0 );
-                    std::deque<VECTOR2D>    drawPts;
+        case SHAPE_T::BEZIER:
+            if( std::optional<BEZIER<double>> curve = shape->ShortenedBezierCurve( lineWidth ) )
+                m_gal->DrawCurve( curve->Start, curve->C1, curve->C2, curve->End, shape->GetMaxError() );
 
-                    if( shape->GetStartEnding().GetShortenDepth( lineWidth ) > 0
-                        || shape->GetEndEnding().GetShortenDepth( lineWidth ) > 0 )
-                    {
-                        std::vector<VECTOR2I> pts;
+            break;
 
-                        if( shape->GetShortenedBodyPolyPoints( outline, 0, pts, lineWidth ) )
-                        {
-                            for( const VECTOR2I& pt : pts )
-                                drawPts.emplace_back( pt );
-                        }
-                    }
-                    else
-                    {
-                        for( const VECTOR2I& pt : outline.CPoints() )
-                            drawPts.emplace_back( pt );
+        case SHAPE_T::ELLIPSE:
+            m_gal->DrawEllipse( shape->GetEllipseCenter(), shape->GetEllipseMajorRadius(),
+                                shape->GetEllipseMinorRadius(), shape->GetEllipseRotation() );
+            break;
 
-                        if( shape->IsClosed() )
-                            drawPts.emplace_back( outline.CPoint( 0 ) );
-                    }
+        case SHAPE_T::ELLIPSE_ARC:
+        {
+            const VECTOR2D        center( aShape->GetEllipseCenter() );
+            const int             majorR = aShape->GetEllipseMajorRadius();
+            const int             minorR = aShape->GetEllipseMinorRadius();
+            const EDA_ANGLE&      rot = aShape->GetEllipseRotation();
+            const EDA_ANGLE&      start = aShape->GetEllipseStartAngle();
+            const EDA_ANGLE&      end = aShape->GetEllipseEndAngle();
+            SHAPE_ELLIPSE         ellipse( center, majorR, minorR, rot, start, end );
+            SHAPE_LINE_CHAIN      chain = ellipse.ConvertToPolyline( aShape->GetMaxError() );
+            std::vector<VECTOR2I> pts;
 
-                    if( drawPts.size() >= 2 )
-                        m_gal->DrawPolygon( drawPts );
+            if( aShape->GetShortenedBodyPolyPoints( chain, 0, pts, lineWidth ) )
+            {
+                chain.Clear();
 
-                    break;
-                }
+                for( const VECTOR2I& pt : pts )
+                    chain.Append( pt );
 
-                case SHAPE_T::BEZIER:
-                    if( std::optional<BEZIER<double>> curve = shape->ShortenedBezierCurve( lineWidth ) )
-                        m_gal->DrawCurve( curve->Start, curve->C1, curve->C2, curve->End, shape->GetMaxError() );
+                chain.SetClosed( false );
 
-                    break;
+                m_gal->DrawSegmentChain( chain, lineWidth );
+            }
 
-                case SHAPE_T::ELLIPSE:
-                    m_gal->DrawEllipse( shape->GetEllipseCenter(), shape->GetEllipseMajorRadius(),
-                                        shape->GetEllipseMinorRadius(), shape->GetEllipseRotation() );
-                    break;
+            break;
+        }
 
-                case SHAPE_T::ELLIPSE_ARC:
-                {
-                    const VECTOR2D        center( aShape->GetEllipseCenter() );
-                    const int             majorR = aShape->GetEllipseMajorRadius();
-                    const int             minorR = aShape->GetEllipseMinorRadius();
-                    const EDA_ANGLE&      rot = aShape->GetEllipseRotation();
-                    const EDA_ANGLE&      start = aShape->GetEllipseStartAngle();
-                    const EDA_ANGLE&      end = aShape->GetEllipseEndAngle();
-                    SHAPE_ELLIPSE         ellipse( center, majorR, minorR, rot, start, end );
-                    SHAPE_LINE_CHAIN      chain = ellipse.ConvertToPolyline( aShape->GetMaxError() );
-                    std::vector<VECTOR2I> pts;
-
-                    if( aShape->GetShortenedBodyPolyPoints( chain, 0, pts, lineWidth ) )
-                    {
-                        chain.Clear();
-
-                        for( const VECTOR2I& pt : pts )
-                            chain.Append( pt );
-
-                        chain.SetClosed( false );
-
-                        m_gal->DrawSegmentChain( chain, lineWidth );
-                    }
-
-                    break;
-                }
-
-                default:
-                    UNIMPLEMENTED_FOR( shape->SHAPE_T_asString() );
-                }
-            };
+        default: UNIMPLEMENTED_FOR( shape->SHAPE_T_asString() );
+        }
+    };
 
     if( aLayer == LAYER_SELECTION_SHADOWS )
     {
@@ -2161,8 +2028,7 @@ void SCH_PAINTER::draw( const SCH_SHAPE* aShape, int aLayer, bool aDimmed )
     {
         switch( aShape->GetFillMode() )
         {
-        case FILL_T::NO_FILL:
-            break;
+        case FILL_T::NO_FILL: break;
 
         case FILL_T::FILLED_SHAPE:
             // Fill in the foreground layer
@@ -2195,8 +2061,7 @@ void SCH_PAINTER::draw( const SCH_SHAPE* aShape, int aLayer, bool aDimmed )
             }
             break;
 
-        default:
-            wxFAIL_MSG( wxT( "Unsupported fill type" ) );
+        default: wxFAIL_MSG( wxT( "Unsupported fill type" ) );
         }
     }
     else if( aLayer == LAYER_DEVICE || aLayer == LAYER_NOTES || aLayer == LAYER_PRIVATE_NOTES
@@ -2250,7 +2115,7 @@ void SCH_PAINTER::draw( const SCH_SHAPE* aShape, int aLayer, bool aDimmed )
 
         // Line endings
         if( aShape->GetStartEnding().GetStyle() != LINE_ENDING_STYLE::NONE
-             || aShape->GetEndEnding().GetStyle() != LINE_ENDING_STYLE::NONE )
+            || aShape->GetEndEnding().GetStyle() != LINE_ENDING_STYLE::NONE )
         {
             EDA_ANGLE startTangent, endTangent;
             aShape->GetEndingTangents( startTangent, endTangent, KiROUND( lineWidth ) );
@@ -2285,20 +2150,18 @@ void SCH_PAINTER::draw( const SCH_TEXT* aText, int aLayer, bool aDimmed )
 
     switch( aText->Type() )
     {
-    case SCH_SHEET_PIN_T:       aLayer = LAYER_SHEETLABEL;                        break;
-    case SCH_HIER_LABEL_T:      aLayer = LAYER_HIERLABEL;                         break;
-    case SCH_GLOBAL_LABEL_T:    aLayer = LAYER_GLOBLABEL;                         break;
-    case SCH_DIRECTIVE_LABEL_T: aLayer = LAYER_NETCLASS_REFS;                     break;
-    case SCH_LABEL_T:           aLayer = LAYER_LOCLABEL;                          break;
-    case SCH_TEXT_T:            aLayer = aText->GetParentSymbol() ? LAYER_DEVICE
-                                                                  : LAYER_NOTES;  break;
-    default:                    aLayer = LAYER_NOTES;                             break;
+    case SCH_SHEET_PIN_T: aLayer = LAYER_SHEETLABEL; break;
+    case SCH_HIER_LABEL_T: aLayer = LAYER_HIERLABEL; break;
+    case SCH_GLOBAL_LABEL_T: aLayer = LAYER_GLOBLABEL; break;
+    case SCH_DIRECTIVE_LABEL_T: aLayer = LAYER_NETCLASS_REFS; break;
+    case SCH_LABEL_T: aLayer = LAYER_LOCLABEL; break;
+    case SCH_TEXT_T: aLayer = aText->GetParentSymbol() ? LAYER_DEVICE : LAYER_NOTES; break;
+    default: aLayer = LAYER_NOTES; break;
     }
 
     COLOR4D color = getRenderColor( aText, aLayer, drawingShadows, aDimmed );
 
-    if( m_schematic && !aText->IsConnectivityDirty()
-        && aText->HasBusConnection( &m_schematic->CurrentSheet() ) )
+    if( m_schematic && !aText->IsConnectivityDirty() && aText->HasBusConnection( &m_schematic->CurrentSheet() ) )
     {
         color = getRenderColor( aText, LAYER_BUS, drawingShadows, aDimmed );
     }
@@ -2353,15 +2216,9 @@ void SCH_PAINTER::draw( const SCH_TEXT* aText, int aLayer, bool aDimmed )
         {
             switch( attrs.m_Halign )
             {
-            case GR_TEXT_H_ALIGN_LEFT:
-                pos.y = bBox.GetBottom() + shadowOffset;
-                break;
-            case GR_TEXT_H_ALIGN_CENTER:
-                pos.y = ( bBox.GetTop() + bBox.GetBottom() ) / 2.0;
-                break;
-            case GR_TEXT_H_ALIGN_RIGHT:
-                pos.y = bBox.GetTop() - shadowOffset;
-                break;
+            case GR_TEXT_H_ALIGN_LEFT: pos.y = bBox.GetBottom() + shadowOffset; break;
+            case GR_TEXT_H_ALIGN_CENTER: pos.y = ( bBox.GetTop() + bBox.GetBottom() ) / 2.0; break;
+            case GR_TEXT_H_ALIGN_RIGHT: pos.y = bBox.GetTop() - shadowOffset; break;
             case GR_TEXT_H_ALIGN_INDETERMINATE:
                 wxFAIL_MSG( wxT( "Indeterminate state legal only in dialogs." ) );
                 break;
@@ -2371,15 +2228,9 @@ void SCH_PAINTER::draw( const SCH_TEXT* aText, int aLayer, bool aDimmed )
         {
             switch( attrs.m_Halign )
             {
-            case GR_TEXT_H_ALIGN_LEFT:
-                pos.x = bBox.GetLeft() - shadowOffset;
-                break;
-            case GR_TEXT_H_ALIGN_CENTER:
-                pos.x = ( bBox.GetLeft() + bBox.GetRight() ) / 2.0;
-                break;
-            case GR_TEXT_H_ALIGN_RIGHT:
-                pos.x = bBox.GetRight() + shadowOffset;
-                break;
+            case GR_TEXT_H_ALIGN_LEFT: pos.x = bBox.GetLeft() - shadowOffset; break;
+            case GR_TEXT_H_ALIGN_CENTER: pos.x = ( bBox.GetLeft() + bBox.GetRight() ) / 2.0; break;
+            case GR_TEXT_H_ALIGN_RIGHT: pos.x = bBox.GetRight() + shadowOffset; break;
             case GR_TEXT_H_ALIGN_INDETERMINATE:
                 wxFAIL_MSG( wxT( "Indeterminate state legal only in dialogs." ) );
                 break;
@@ -2413,8 +2264,7 @@ void SCH_PAINTER::draw( const SCH_TEXT* aText, int aLayer, bool aDimmed )
         if( aText->Type() == SCH_TEXT_T )
             text_offset += aText->GetOffsetToMatchSCH_FIELD( nullptr );
 
-        if( nonCached( aText ) && renderAsBitmap( aText )
-                               && !shownText.Contains( wxT( "\n" ) ) )
+        if( nonCached( aText ) && renderAsBitmap( aText ) && !shownText.Contains( wxT( "\n" ) ) )
         {
             attrs.m_StrokeWidth += shadowWidth;
             bitmapText( *m_gal, shownText, aText->GetDrawPos() + text_offset, attrs );
@@ -2434,7 +2284,7 @@ void SCH_PAINTER::draw( const SCH_TEXT* aText, int aLayer, bool aDimmed )
             else
             {
                 drawText( *m_gal, shownText, aText->GetDrawPos() + text_offset, attrs, shadowWidth,
-                            aText->GetFontMetrics(), aText->GetRolloverPos(), &activeUrl );
+                          aText->GetFontMetrics(), aText->GetRolloverPos(), &activeUrl );
             }
 
             const_cast<SCH_TEXT*>( aText )->ClearFlags( IS_SHOWN_AS_BITMAP );
@@ -2450,9 +2300,7 @@ void SCH_PAINTER::draw( const SCH_TEXT* aText, int aLayer, bool aDimmed )
 
         switch( aText->Type() )
         {
-        case SCH_TEXT_T:
-            showAnchor = true;
-            break;
+        case SCH_TEXT_T: showAnchor = true; break;
 
         case SCH_LABEL_T:
             // Don't clutter things up if we're already showing a dangling indicator
@@ -2467,9 +2315,7 @@ void SCH_PAINTER::draw( const SCH_TEXT* aText, int aLayer, bool aDimmed )
             showAnchor = false;
             break;
 
-        default:
-            showAnchor = false;
-            break;
+        default: showAnchor = false; break;
         }
 
         if( showAnchor )
@@ -2588,8 +2434,7 @@ void SCH_PAINTER::draw( const SCH_TEXTBOX* aTextBox, int aLayer, bool aDimmed )
             LINE_STYLE borderStyle = aTextBox->GetEffectiveLineStyle();
             double     transparency = aTextBox->GetForcedTransparency();
 
-            if( m_schSettings.m_OverrideItemColors || aTextBox->IsBrightened()
-                    || borderColor == COLOR4D::UNSPECIFIED )
+            if( m_schSettings.m_OverrideItemColors || aTextBox->IsBrightened() || borderColor == COLOR4D::UNSPECIFIED )
             {
                 borderColor = m_schSettings.GetLayerColor( aLayer );
             }
@@ -2600,7 +2445,7 @@ void SCH_PAINTER::draw( const SCH_TEXTBOX* aTextBox, int aLayer, bool aDimmed )
             if( aDimmed )
             {
                 borderColor = borderColor.Mix( bg, 0.5f );
-                borderColor.Desaturate( );
+                borderColor.Desaturate();
             }
 
             m_gal->SetIsFill( false );
@@ -2618,16 +2463,15 @@ void SCH_PAINTER::draw( const SCH_TEXTBOX* aTextBox, int aLayer, bool aDimmed )
 
                 for( SHAPE* shape : shapes )
                 {
-                    STROKE_PARAMS::Stroke( shape, borderStyle, KiROUND( borderWidth ),
-                            &m_schSettings,
-                            [this]( const VECTOR2I& a, const VECTOR2I& b )
-                            {
-                                // DrawLine has problem with 0 length lines so enforce minimum
-                                if( a == b )
-                                    m_gal->DrawLine( a+1, b );
-                                else
-                                    m_gal->DrawLine( a, b );
-                            } );
+                    STROKE_PARAMS::Stroke( shape, borderStyle, KiROUND( borderWidth ), &m_schSettings,
+                                           [this]( const VECTOR2I& a, const VECTOR2I& b )
+                                           {
+                                               // DrawLine has problem with 0 length lines so enforce minimum
+                                               if( a == b )
+                                                   m_gal->DrawLine( a + 1, b );
+                                               else
+                                                   m_gal->DrawLine( a, b );
+                                           } );
                 }
 
                 for( SHAPE* shape : shapes )
@@ -2680,14 +2524,14 @@ void SCH_PAINTER::draw( const SCH_TABLE* aTable, int aLayer, bool aDimmed )
                     {
                         SHAPE_SEGMENT seg( ptA, ptB );
                         STROKE_PARAMS::Stroke( &seg, lineStyle, lineWidth, &m_schSettings,
-                                [&]( const VECTOR2I& a, const VECTOR2I& b )
-                                {
-                                    // DrawLine has problem with 0 length lines so enforce minimum
-                                    if( a == b )
-                                        m_gal->DrawLine( a+1, b );
-                                    else
-                                        m_gal->DrawLine( a, b );
-                                } );
+                                               [&]( const VECTOR2I& a, const VECTOR2I& b )
+                                               {
+                                                   // DrawLine has problem with 0 length lines so enforce minimum
+                                                   if( a == b )
+                                                       m_gal->DrawLine( a + 1, b );
+                                                   else
+                                                       m_gal->DrawLine( a, b );
+                                               } );
                     }
                 } );
     }
@@ -2696,14 +2540,13 @@ void SCH_PAINTER::draw( const SCH_TABLE* aTable, int aLayer, bool aDimmed )
 
 wxString SCH_PAINTER::expandLibItemTextVars( const wxString& aSourceText, const SCH_SYMBOL* aSymbolContext )
 {
-    std::function<bool( wxString* )> symbolResolver =
-            [&]( wxString* token ) -> bool
-            {
-                if( !m_schematic )
-                    return false;
+    std::function<bool( wxString* )> symbolResolver = [&]( wxString* token ) -> bool
+    {
+        if( !m_schematic )
+            return false;
 
-                return aSymbolContext->ResolveTextVar( &m_schematic->CurrentSheet(), token );
-            };
+        return aSymbolContext->ResolveTextVar( &m_schematic->CurrentSheet(), token );
+    };
 
     int      depth = 0;
     wxString text = ResolveTextVars( aSourceText, &symbolResolver, depth );
@@ -2747,17 +2590,14 @@ void SCH_PAINTER::draw( const SCH_SYMBOL* aSymbol, int aLayer )
         variantName = m_schematic->GetCurrentVariant();
         wxLogTrace( traceSchPainter,
                     "SCH_PAINTER::draw symbol %s: Current sheet path='%s', variant='%s', size=%zu, empty=%d",
-                    aSymbol->m_Uuid.AsString(),
-                    variantName.IsEmpty() ? GetDefaultVariantName() : variantName,
-                    optSheetPath->Path().AsString(),
-                    optSheetPath->size(),
-                    optSheetPath->empty() ? 1 : 0 );
+                    aSymbol->m_Uuid.AsString(), variantName.IsEmpty() ? GetDefaultVariantName() : variantName,
+                    optSheetPath->Path().AsString(), optSheetPath->size(), optSheetPath->empty() ? 1 : 0 );
     }
 
     SCH_SHEET_PATH* sheetPath = optSheetPath ? &optSheetPath.value() : nullptr;
-    bool DNP = aSymbol->GetDNP( sheetPath, variantName );
-    bool markExclusion = eeconfig()->m_Appearance.mark_sim_exclusions && aSymbol->GetExcludedFromSim( sheetPath,
-                                                                                                      variantName );
+    bool            DNP = aSymbol->GetDNP( sheetPath, variantName );
+    bool            markExclusion =
+            eeconfig()->m_Appearance.mark_sim_exclusions && aSymbol->GetExcludedFromSim( sheetPath, variantName );
 
     if( m_schSettings.IsPrinting() && drawingShadows )
         return;
@@ -2787,8 +2627,8 @@ void SCH_PAINTER::draw( const SCH_SYMBOL* aSymbol, int aLayer )
     if( !originalSymbol )
         originalSymbol = LIB_SYMBOL::GetDummy();
 
-    bool usingAlternateSymbol = ( originalSymbol != aSymbol->GetLibSymbolRef().get()
-                                  && originalSymbol != LIB_SYMBOL::GetDummy() );
+    bool usingAlternateSymbol =
+            ( originalSymbol != aSymbol->GetLibSymbolRef().get() && originalSymbol != LIB_SYMBOL::GetDummy() );
 
     std::vector<SCH_PIN*> originalPins = originalSymbol->GetGraphicalPins( unit, bodyStyle );
 
@@ -2817,7 +2657,7 @@ void SCH_PAINTER::draw( const SCH_SYMBOL* aSymbol, int aLayer )
 
     for( SCH_ITEM& tempItem : tempSymbol.GetDrawItems() )
     {
-        tempItem.SetFlags( aSymbol->GetFlags() );     // SELECTED, HIGHLIGHTED, BRIGHTENED,
+        tempItem.SetFlags( aSymbol->GetFlags() ); // SELECTED, HIGHLIGHTED, BRIGHTENED,
         tempItem.SetNetHighlighted( aSymbol->IsNetHighlighted() );
         tempItem.Move( aSymbol->GetPosition() );
 
@@ -2844,11 +2684,11 @@ void SCH_PAINTER::draw( const SCH_SYMBOL* aSymbol, int aLayer )
     if( m_schematic && !m_schematic->GetHighlightedNetChain().IsEmpty() )
         highlightedChain = m_schematic->NetChains().GetNetChainByName( m_schematic->GetHighlightedNetChain() );
 
-    for( unsigned i = 0; i < tempPins.size(); ++ i )
+    for( unsigned i = 0; i < tempPins.size(); ++i )
     {
-        SCH_PIN* symbolPin = symbolPins[ i ];
+        SCH_PIN* symbolPin = symbolPins[i];
 
-        SCH_PIN* tempPin = tempPins[ i ];
+        SCH_PIN* tempPin = tempPins[i];
 
         tempPin->SetFlipStackedTextSide( originalPins[i]->StackedTextSideFlipped( aSymbol->GetTransform() ) );
 
@@ -2856,8 +2696,8 @@ void SCH_PAINTER::draw( const SCH_SYMBOL* aSymbol, int aLayer )
             continue;
 
         tempPin->ClearFlags();
-        tempPin->SetFlags( symbolPin->GetFlags() );     // SELECTED, HIGHLIGHTED, BRIGHTENED,
-                                                        // IS_SHOWN_AS_BITMAP
+        tempPin->SetFlags( symbolPin->GetFlags() ); // SELECTED, HIGHLIGHTED, BRIGHTENED,
+                                                    // IS_SHOWN_AS_BITMAP
         tempPin->SetNetHighlighted( symbolPin->IsNetHighlighted() );
 
         // Terminal markers match the schematic pin, not its library definition
@@ -2908,17 +2748,17 @@ void SCH_PAINTER::draw( const SCH_SYMBOL* aSymbol, int aLayer )
 
     for( unsigned i = 0; i < tempPins.size(); ++i )
     {
-        SCH_PIN* symbolPin = symbolPins[ i ];
+        SCH_PIN* symbolPin = symbolPins[i];
 
-        SCH_PIN* tempPin = tempPins[ i ];
+        SCH_PIN* tempPin = tempPins[i];
 
         if( !symbolPin )
             continue;
 
         symbolPin->ClearFlags();
-        tempPin->ClearFlags( IS_DANGLING );             // Clear this temporary flag
-        symbolPin->SetFlags( tempPin->GetFlags() );     // SELECTED, HIGHLIGHTED, BRIGHTENED,
-                                                        // IS_SHOWN_AS_BITMAP
+        tempPin->ClearFlags( IS_DANGLING );         // Clear this temporary flag
+        symbolPin->SetFlags( tempPin->GetFlags() ); // SELECTED, HIGHLIGHTED, BRIGHTENED,
+                                                    // IS_SHOWN_AS_BITMAP
         symbolPin->SetNetHighlighted( tempPin->IsNetHighlighted() );
     }
 
@@ -2956,8 +2796,8 @@ void SCH_PAINTER::draw( const SCH_SYMBOL* aSymbol, int aLayer )
     if( markExclusion && aLayer == LAYER_DEVICE )
     {
         COLOR4D marker_color = m_schSettings.GetLayerColor( LAYER_EXCLUDED_FROM_SIM );
-        BOX2I bbox = aSymbol->GetBodyBoundingBox();
-        int   strokeWidth = schIUScale.MilsToIU( ADVANCED_CFG::GetCfg().m_ExcludeFromSimulationLineWidth );
+        BOX2I   bbox = aSymbol->GetBodyBoundingBox();
+        int     strokeWidth = schIUScale.MilsToIU( ADVANCED_CFG::GetCfg().m_ExcludeFromSimulationLineWidth );
 
         bbox.Inflate( KiROUND( strokeWidth * 0.5 ) );
 
@@ -2973,7 +2813,7 @@ void SCH_PAINTER::draw( const SCH_SYMBOL* aSymbol, int aLayer )
         m_gal->DrawSegment( bbox.GetEnd(), VECTOR2D( bbox.GetX(), bbox.GetEnd().y ), strokeWidth );
         m_gal->DrawSegment( VECTOR2D( bbox.GetX(), bbox.GetEnd().y ), bbox.GetPosition(), strokeWidth );
 
-        int offset = 2 * strokeWidth;
+        int      offset = 2 * strokeWidth;
         VECTOR2D center = bbox.GetEnd() + VECTOR2D( offset + strokeWidth, -offset );
         VECTOR2D left = center + VECTOR2D( -offset, 0 );
         VECTOR2D right = center + VECTOR2D( offset, 0 );
@@ -3026,8 +2866,7 @@ void SCH_PAINTER::draw( const SCH_FIELD* aField, int aLayer, bool aDimmed )
 
     if( !( aField->IsVisible() || aField->IsForceVisible() ) )
     {
-        bool force_show = m_schematic ? eeconfig()->m_Appearance.show_hidden_fields
-                                      : m_schSettings.m_ShowHiddenFields;
+        bool force_show = m_schematic ? eeconfig()->m_Appearance.show_hidden_fields : m_schSettings.m_ShowHiddenFields;
 
         if( force_show )
             color = getRenderColor( aField, LAYER_HIDDEN, drawingShadows, aDimmed );
@@ -3159,21 +2998,19 @@ void SCH_PAINTER::draw( const SCH_FIELD* aField, int aLayer, bool aDimmed )
     if( aField->GetParent() && aField->GetParent()->Type() == SCH_SYMBOL_T )
     {
         SCH_SYMBOL* parent = static_cast<SCH_SYMBOL*>( aField->GetParent() );
-        bool rotated = !orient.IsHorizontal();
+        bool        rotated = !orient.IsHorizontal();
 
-        VECTOR2D    pos;
-        double      size = bbox.GetHeight() / 1.5;
+        VECTOR2D pos;
+        double   size = bbox.GetHeight() / 1.5;
 
         if( rotated )
         {
-            pos = VECTOR2D( bbox.GetRight() - bbox.GetWidth() / 6.0,
-                            bbox.GetBottom() + bbox.GetWidth() / 2.0 );
+            pos = VECTOR2D( bbox.GetRight() - bbox.GetWidth() / 6.0, bbox.GetBottom() + bbox.GetWidth() / 2.0 );
             size = bbox.GetWidth() / 1.5;
         }
         else
         {
-            pos = VECTOR2D( bbox.GetLeft() - bbox.GetHeight() / 2.0,
-                            bbox.GetBottom() - bbox.GetHeight() / 6.0 );
+            pos = VECTOR2D( bbox.GetLeft() - bbox.GetHeight() / 2.0, bbox.GetBottom() - bbox.GetHeight() / 6.0 );
         }
 
         if( !transparentColor && parent->IsSymbolLikePowerLocalLabel() && aField->GetId() == FIELD_T::VALUE )
@@ -3228,8 +3065,7 @@ void SCH_PAINTER::draw( const SCH_GLOBALLABEL* aLabel, int aLayer, bool aDimmed 
     {
         if( aLabel->IsDangling() )
         {
-            drawDanglingIndicator( aLabel->GetTextPos(), color,
-                                   schIUScale.MilsToIU( DANGLING_SYMBOL_SIZE / 2 ), true,
+            drawDanglingIndicator( aLabel->GetTextPos(), color, schIUScale.MilsToIU( DANGLING_SYMBOL_SIZE / 2 ), true,
                                    drawingShadows, aLabel->IsBrightened() );
         }
 
@@ -3243,7 +3079,7 @@ void SCH_PAINTER::draw( const SCH_GLOBALLABEL* aLabel, int aLayer, bool aDimmed 
     if( !transparentColor )
     {
         std::vector<VECTOR2I> pts;
-        std::deque<VECTOR2D> pts2;
+        std::deque<VECTOR2D>  pts2;
 
         aLabel->CreateGraphicShape( &m_schSettings, pts, aLabel->GetTextPos() );
 
@@ -3298,8 +3134,8 @@ void SCH_PAINTER::draw( const SCH_LABEL* aLabel, int aLayer, bool aDimmed )
     {
         if( aLabel->IsDangling() )
         {
-            drawDanglingIndicator( aLabel->GetTextPos(), color, schIUScale.MilsToIU( DANGLING_SYMBOL_SIZE / 2 ),
-                                   true, drawingShadows, aLabel->IsBrightened() );
+            drawDanglingIndicator( aLabel->GetTextPos(), color, schIUScale.MilsToIU( DANGLING_SYMBOL_SIZE / 2 ), true,
+                                   drawingShadows, aLabel->IsBrightened() );
         }
 
         return;
@@ -3338,8 +3174,8 @@ void SCH_PAINTER::draw( const SCH_HIERLABEL* aLabel, int aLayer, bool aDimmed )
     {
         if( aLabel->IsDangling() )
         {
-            drawDanglingIndicator( aLabel->GetTextPos(), color, schIUScale.MilsToIU( DANGLING_SYMBOL_SIZE / 2 ),
-                                   true, drawingShadows, aLabel->IsBrightened() );
+            drawDanglingIndicator( aLabel->GetTextPos(), color, schIUScale.MilsToIU( DANGLING_SYMBOL_SIZE / 2 ), true,
+                                   drawingShadows, aLabel->IsBrightened() );
         }
 
         return;
@@ -3354,7 +3190,7 @@ void SCH_PAINTER::draw( const SCH_HIERLABEL* aLabel, int aLayer, bool aDimmed )
         std::vector<VECTOR2I> i_pts;
         std::deque<VECTOR2D>  d_pts;
 
-        aLabel->CreateGraphicShape( &m_schSettings, i_pts, (VECTOR2I)aLabel->GetTextPos() );
+        aLabel->CreateGraphicShape( &m_schSettings, i_pts, (VECTOR2I) aLabel->GetTextPos() );
 
         for( const VECTOR2I& i_pt : i_pts )
             d_pts.emplace_back( VECTOR2D( i_pt.x, i_pt.y ) );
@@ -3399,8 +3235,7 @@ void SCH_PAINTER::draw( const SCH_DIRECTIVE_LABEL* aLabel, int aLayer, bool aDim
     {
         if( aLabel->IsDangling() )
         {
-            drawDanglingIndicator( aLabel->GetTextPos(), color,
-                                   schIUScale.MilsToIU( DANGLING_SYMBOL_SIZE / 2 ), true,
+            drawDanglingIndicator( aLabel->GetTextPos(), color, schIUScale.MilsToIU( DANGLING_SYMBOL_SIZE / 2 ), true,
                                    drawingShadows, aLabel->IsBrightened() );
         }
 
@@ -3411,7 +3246,7 @@ void SCH_PAINTER::draw( const SCH_DIRECTIVE_LABEL* aLabel, int aLayer, bool aDim
         return;
 
     std::vector<VECTOR2I> pts;
-    std::deque<VECTOR2D> pts2;
+    std::deque<VECTOR2D>  pts2;
 
     aLabel->CreateGraphicShape( &m_schSettings, pts, aLabel->GetTextPos() );
 
@@ -3456,9 +3291,8 @@ void SCH_PAINTER::draw( const SCH_SHEET* aSheet, int aLayer )
     }
 
     bool drawingShadows = aLayer == LAYER_SELECTION_SHADOWS;
-    bool markExclusion = eeconfig()->m_Appearance.mark_sim_exclusions
-                            && !m_schSettings.IsPrinting()
-                            && aSheet->GetExcludedFromSim( sheetPath, variant );
+    bool markExclusion = eeconfig()->m_Appearance.mark_sim_exclusions && !m_schSettings.IsPrinting()
+                         && aSheet->GetExcludedFromSim( sheetPath, variant );
 
     if( m_schSettings.IsPrinting() && drawingShadows )
         return;
@@ -3475,7 +3309,7 @@ void SCH_PAINTER::draw( const SCH_SHEET* aSheet, int aLayer )
     if( isFieldsLayer( aLayer ) )
         return;
 
-    VECTOR2D pos  = aSheet->GetPosition();
+    VECTOR2D pos = aSheet->GetPosition();
     VECTOR2D size = aSheet->GetSize();
 
     if( aLayer == LAYER_SHEET_BACKGROUND )
@@ -3559,7 +3393,7 @@ void SCH_PAINTER::draw( const SCH_SHEET* aSheet, int aLayer )
         m_gal->DrawSegment( bbox.GetEnd(), VECTOR2D( bbox.GetX(), bbox.GetEnd().y ), strokeWidth );
         m_gal->DrawSegment( VECTOR2D( bbox.GetX(), bbox.GetEnd().y ), bbox.GetPosition(), strokeWidth );
 
-        int offset = 2 * strokeWidth;
+        int      offset = 2 * strokeWidth;
         VECTOR2D center = bbox.GetEnd() + VECTOR2D( offset + strokeWidth, -offset );
         VECTOR2D left = center + VECTOR2D( -offset, 0 );
         VECTOR2D right = center + VECTOR2D( offset, 0 );
@@ -3598,7 +3432,7 @@ void SCH_PAINTER::draw( const SCH_NO_CONNECT* aNC, int aLayer )
 }
 
 
-void SCH_PAINTER::draw( const SCH_BUS_ENTRY_BASE *aEntry, int aLayer )
+void SCH_PAINTER::draw( const SCH_BUS_ENTRY_BASE* aEntry, int aLayer )
 {
     SCH_LAYER_ID layer = aEntry->Type() == SCH_BUS_WIRE_ENTRY_T ? LAYER_WIRE : LAYER_BUS;
     SCH_LINE     line( VECTOR2I(), layer );
@@ -3659,8 +3493,8 @@ void SCH_PAINTER::draw( const SCH_BUS_ENTRY_BASE *aEntry, int aLayer )
     if( drawingNetColorHighlights )
     {
         // Don't draw highlights for default-colored nets
-        if(   ( aEntry->Type() == SCH_BUS_WIRE_ENTRY_T && color == m_schSettings.GetLayerColor( LAYER_WIRE ) )
-           || ( aEntry->Type() == SCH_BUS_BUS_ENTRY_T  && color == m_schSettings.GetLayerColor( LAYER_BUS ) ) )
+        if( ( aEntry->Type() == SCH_BUS_WIRE_ENTRY_T && color == m_schSettings.GetLayerColor( LAYER_WIRE ) )
+            || ( aEntry->Type() == SCH_BUS_BUS_ENTRY_T && color == m_schSettings.GetLayerColor( LAYER_BUS ) ) )
         {
             return;
         }
@@ -3730,7 +3564,7 @@ void SCH_PAINTER::draw( const SCH_BITMAP* aBitmap, int aLayer )
             const COLOR4D color = getRenderColor( aBitmap, LAYER_DRAW_BITMAPS, true );
             m_gal->SetIsStroke( true );
             m_gal->SetStrokeColor( color );
-            m_gal->SetLineWidth ( getShadowWidth( aBitmap->IsBrightened() ) );
+            m_gal->SetLineWidth( getShadowWidth( aBitmap->IsBrightened() ) );
             m_gal->SetIsFill( false );
 
             // Draws a bounding box.
@@ -3860,8 +3694,8 @@ void SCH_PAINTER::draw( const SCH_GROUP* aGroup, int aLayer )
 }
 
 
-void SCH_PAINTER::drawLine( const VECTOR2I& aStartPoint, const VECTOR2I& aEndPoint,
-                            LINE_STYLE aLineStyle, bool aDrawDirectLine, int aWidth )
+void SCH_PAINTER::drawLine( const VECTOR2I& aStartPoint, const VECTOR2I& aEndPoint, LINE_STYLE aLineStyle,
+                            bool aDrawDirectLine, int aWidth )
 {
     if( aDrawDirectLine )
     {

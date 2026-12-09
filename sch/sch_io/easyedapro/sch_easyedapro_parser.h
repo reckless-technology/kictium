@@ -54,7 +54,6 @@ struct SYM_INFO
 
 class SCH_EASYEDAPRO_PARSER
 {
-
 public:
     explicit SCH_EASYEDAPRO_PARSER( SCHEMATIC* aSchematic, PROGRESS_REPORTER* aProgressReporter );
     ~SCH_EASYEDAPRO_PARSER();
@@ -93,8 +92,7 @@ public:
     EASYEDAPRO::SYM_INFO ParseSymbol( const std::vector<nlohmann::json>&  aLines,
                                       const std::map<wxString, wxString>& aDeviceAttributes );
 
-    void ParseSchematic( SCHEMATIC* aSchematic, SCH_SHEET* aRootSheet,
-                         const nlohmann::json&                       aProject,
+    void ParseSchematic( SCHEMATIC* aSchematic, SCH_SHEET* aRootSheet, const nlohmann::json& aProject,
                          std::map<wxString, EASYEDAPRO::SYM_INFO>&   aSymbolMap,
                          const std::map<wxString, EASYEDAPRO::BLOB>& aBlobMap,
                          const std::vector<nlohmann::json>& aLines, const wxString& aLibName );
@@ -103,18 +101,15 @@ protected:
     SCHEMATIC* m_schematic;
 
     template <typename T>
-    void ApplyFontStyle( const std::map<wxString, nlohmann::json>& fontStyles, T& text,
-                         const wxString& styleStr );
+    void ApplyFontStyle( const std::map<wxString, nlohmann::json>& fontStyles, T& text, const wxString& styleStr );
 
     template <typename T>
-    void ApplyLineStyle( const std::map<wxString, nlohmann::json>& lineStyles, T& shape,
-                         const wxString& styleStr );
+    void ApplyLineStyle( const std::map<wxString, nlohmann::json>& lineStyles, T& shape, const wxString& styleStr );
 
     template <typename T>
     void ApplyAttrToField( const std::map<wxString, nlohmann::json>& fontStyles, T* text,
                            const EASYEDAPRO::SCH_ATTR& aAttr, bool aIsSym, bool aToSym,
-                           const std::map<wxString, wxString>& aDeviceAttributes = {},
-                           SCH_SYMBOL*                         aParent = nullptr );
+                           const std::map<wxString, wxString>& aDeviceAttributes = {}, SCH_SYMBOL* aParent = nullptr );
 };
 
 

@@ -57,32 +57,26 @@ enum class RAY_CLASSIFICATION
 
 struct RAY
 {
-    SFVEC3F m_Origin;
+    SFVEC3F      m_Origin;
     unsigned int rayID; ///< unique ray ID - not used - dummy
 
-    SFVEC3F m_Dir;
-    RAY_CLASSIFICATION  m_Classification;
+    SFVEC3F            m_Dir;
+    RAY_CLASSIFICATION m_Classification;
 
     SFVEC3F m_InvDir;
 
-    float ibyj, jbyi, kbyj, jbyk, ibyk, kbyi;   // slope
+    float ibyj, jbyi, kbyj, jbyk, ibyk, kbyi; // slope
     float c_xy, c_xz, c_yx, c_yz, c_zx, c_zy;
 
     unsigned int m_dirIsNeg[3];
 
     void Init( const SFVEC3F& o, const SFVEC3F& d );
 
-    bool IntersectSphere( const SFVEC3F &aCenter,
-                          float aRadius,
-                          float &aOutT0,
-                          float &aOutT1 ) const;
+    bool IntersectSphere( const SFVEC3F& aCenter, float aRadius, float& aOutT0, float& aOutT1 ) const;
 
     SFVEC3F at( float t ) const { return m_Origin + m_Dir * t; }
 
-    SFVEC2F at2D( float t ) const
-    {
-        return SFVEC2F( m_Origin.x + m_Dir.x * t, m_Origin.y + m_Dir.y * t );
-    }
+    SFVEC2F at2D( float t ) const { return SFVEC2F( m_Origin.x + m_Dir.x * t, m_Origin.y + m_Dir.y * t ); }
 };
 
 
@@ -92,7 +86,12 @@ struct RAY2D
     SFVEC2F m_Dir;
     SFVEC2F m_InvDir;
 
-    RAY2D( const SFVEC2F& o, const SFVEC2F& d ) { m_Origin = o; m_Dir = d; m_InvDir = (1.0f / d); }
+    RAY2D( const SFVEC2F& o, const SFVEC2F& d )
+    {
+        m_Origin = o;
+        m_Dir = d;
+        m_InvDir = ( 1.0f / d );
+    }
 
     SFVEC2F at( float t ) const { return m_Origin + m_Dir * t; }
 };
@@ -110,18 +109,12 @@ struct RAYSEG2D
 
     RAYSEG2D( const SFVEC2F& s, const SFVEC2F& e );
 
-    bool IntersectSegment( const SFVEC2F &aStart,
-                           const SFVEC2F &aEnd_minus_start,
-                           float *aOutT ) const;
+    bool IntersectSegment( const SFVEC2F& aStart, const SFVEC2F& aEnd_minus_start, float* aOutT ) const;
 
-    bool IntersectCircle( const SFVEC2F &aCenter,
-                          float aRadius,
-                          float *aOutT0,
-                          float *aOutT1,
-                          SFVEC2F *aOutNormalT0,
-                          SFVEC2F *aOutNormalT1 ) const;
+    bool IntersectCircle( const SFVEC2F& aCenter, float aRadius, float* aOutT0, float* aOutT1, SFVEC2F* aOutNormalT0,
+                          SFVEC2F* aOutNormalT1 ) const;
 
-    float DistanceToPointSquared( const SFVEC2F &aPoint ) const;
+    float DistanceToPointSquared( const SFVEC2F& aPoint ) const;
 
     /**
      * Return the position at \a t.
@@ -134,8 +127,8 @@ struct RAYSEG2D
 };
 
 
-bool IntersectSegment( const SFVEC2F &aStartA, const SFVEC2F &aEnd_minus_startA,
-                       const SFVEC2F &aStartB, const SFVEC2F &aEnd_minus_startB );
+bool IntersectSegment( const SFVEC2F& aStartA, const SFVEC2F& aEnd_minus_startA, const SFVEC2F& aStartB,
+                       const SFVEC2F& aEnd_minus_startB );
 
 /*
 #if(GLM_ARCH != GLM_ARCH_PURE)

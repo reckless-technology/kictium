@@ -42,10 +42,7 @@ public:
     SYMBOL_TREE_PANE( SYMBOL_EDIT_FRAME* aParent, LIB_SYMBOL_LIBRARY_MANAGER* aLibMgr );
     ~SYMBOL_TREE_PANE();
 
-    LIB_TREE* GetLibTree() const
-    {
-        return m_tree;
-    }
+    LIB_TREE* GetLibTree() const { return m_tree; }
 
 protected:
     void onSymbolSelected( wxCommandEvent& aEvent );
@@ -58,7 +55,7 @@ protected:
     void onMenuClose( wxMenuEvent& aEvent );
 
     SYMBOL_EDIT_FRAME*          m_symbolEditFrame;
-    LIB_TREE*                   m_tree;             ///< symbol search tree widget
+    LIB_TREE*                   m_tree; ///< symbol search tree widget
     LIB_SYMBOL_LIBRARY_MANAGER* m_libMgr;
 
     std::function<bool( LIB_TREE_NODE& )> m_filter;

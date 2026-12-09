@@ -91,8 +91,8 @@ static LINE_STYLE ConvertStrokeStyle( int aStyle )
 
 
 template <typename T>
-void SCH_EASYEDAPRO_PARSER::ApplyFontStyle( const std::map<wxString, nlohmann::json>& fontStyles,
-                                            T& text, const wxString& styleStr )
+void SCH_EASYEDAPRO_PARSER::ApplyFontStyle( const std::map<wxString, nlohmann::json>& fontStyles, T& text,
+                                            const wxString& styleStr )
 {
     auto it = fontStyles.find( styleStr );
 
@@ -171,8 +171,8 @@ void SCH_EASYEDAPRO_PARSER::ApplyFontStyle( const std::map<wxString, nlohmann::j
 
 
 template <typename T>
-void SCH_EASYEDAPRO_PARSER::ApplyLineStyle( const std::map<wxString, nlohmann::json>& lineStyles,
-                                            T& shape, const wxString& styleStr )
+void SCH_EASYEDAPRO_PARSER::ApplyLineStyle( const std::map<wxString, nlohmann::json>& lineStyles, T& shape,
+                                            const wxString& styleStr )
 {
     auto it = lineStyles.find( styleStr );
 
@@ -217,9 +217,9 @@ void SCH_EASYEDAPRO_PARSER::ApplyLineStyle( const std::map<wxString, nlohmann::j
 
 
 template <typename T>
-void SCH_EASYEDAPRO_PARSER::ApplyAttrToField( const std::map<wxString, nlohmann::json>& fontStyles,
-                                              T* field, const EASYEDAPRO::SCH_ATTR& aAttr,
-                                              bool aIsSym, bool aToSym [[maybe_unused]],
+void SCH_EASYEDAPRO_PARSER::ApplyAttrToField( const std::map<wxString, nlohmann::json>& fontStyles, T* field,
+                                              const EASYEDAPRO::SCH_ATTR& aAttr, bool aIsSym,
+                                              bool                                aToSym [[maybe_unused]],
                                               const std::map<wxString, wxString>& aDeviceAttributes,
                                               SCH_SYMBOL*                         aParent )
 {
@@ -232,8 +232,7 @@ void SCH_EASYEDAPRO_PARSER::ApplyAttrToField( const std::map<wxString, nlohmann:
 
     if( aAttr.position )
     {
-        field->SetPosition( !aIsSym ? ScalePos( *aAttr.position )
-                                    : ScalePosSym( *aAttr.position ) );
+        field->SetPosition( !aIsSym ? ScalePos( *aAttr.position ) : ScalePosSym( *aAttr.position ) );
     }
 
     ApplyFontStyle( fontStyles, text, aAttr.fontStyle );
@@ -317,9 +316,8 @@ void SCH_EASYEDAPRO_PARSER::ApplyAttrToField( const std::map<wxString, nlohmann:
 }
 
 
-EASYEDAPRO::SYM_INFO
-SCH_EASYEDAPRO_PARSER::ParseSymbol( const std::vector<nlohmann::json>&  aLines,
-                                    const std::map<wxString, wxString>& aDeviceAttributes )
+EASYEDAPRO::SYM_INFO SCH_EASYEDAPRO_PARSER::ParseSymbol( const std::vector<nlohmann::json>&  aLines,
+                                                         const std::map<wxString, wxString>& aDeviceAttributes )
 {
     EASYEDAPRO::SYM_INFO symInfo;
 
@@ -420,8 +418,7 @@ SCH_EASYEDAPRO_PARSER::ParseSymbol( const std::vector<nlohmann::json>&  aLines,
             std::vector<double> points = line.at( 2 );
             wxString            styleStr = line.at( 3 );
 
-            std::unique_ptr<SCH_SHAPE> shape =
-                    std::make_unique<SCH_SHAPE>( SHAPE_T::BEZIER, LAYER_DEVICE );
+            std::unique_ptr<SCH_SHAPE> shape = std::make_unique<SCH_SHAPE>( SHAPE_T::BEZIER, LAYER_DEVICE );
 
             for( size_t i = 1; i < points.size(); i += 2 )
             {
@@ -429,10 +426,10 @@ SCH_EASYEDAPRO_PARSER::ParseSymbol( const std::vector<nlohmann::json>&  aLines,
 
                 switch( i )
                 {
-                case 1: shape->SetStart( pt );    break;
+                case 1: shape->SetStart( pt ); break;
                 case 3: shape->SetBezierC1( pt ); break;
                 case 5: shape->SetBezierC2( pt ); break;
-                case 7: shape->SetEnd( pt );      break;
+                case 7: shape->SetEnd( pt ); break;
                 }
             }
 
@@ -467,8 +464,7 @@ SCH_EASYEDAPRO_PARSER::ParseSymbol( const std::vector<nlohmann::json>&  aLines,
             wxString textStr = line.at( 5 );
             wxString fontStyleStr = line.at( 6 );
 
-            auto text = std::make_unique<SCH_TEXT>( ScalePosSym( pos ), UnescapeHTML( textStr ),
-                                                    LAYER_DEVICE );
+            auto text = std::make_unique<SCH_TEXT>( ScalePosSym( pos ), UnescapeHTML( textStr ), LAYER_DEVICE );
 
             text->SetHorizJustify( GR_TEXT_H_ALIGN_LEFT );
             text->SetVertJustify( GR_TEXT_V_ALIGN_TOP );
@@ -484,7 +480,7 @@ SCH_EASYEDAPRO_PARSER::ParseSymbol( const std::vector<nlohmann::json>&  aLines,
             VECTOR2D start, size;
             wxString mimeType, data;
             //double   angle = 0;
-            int      upsideDown = 0;
+            int upsideDown = 0;
 
             if( line.at( 3 ).is_number() )
             {
@@ -497,8 +493,7 @@ SCH_EASYEDAPRO_PARSER::ParseSymbol( const std::vector<nlohmann::json>&  aLines,
 
                 if( imageUrl.BeforeFirst( ':' ) == wxS( "data" ) )
                 {
-                    wxArrayString paramsArr =
-                            wxSplit( imageUrl.AfterFirst( ':' ).BeforeFirst( ',' ), ';', '\0' );
+                    wxArrayString paramsArr = wxSplit( imageUrl.AfterFirst( ':' ).BeforeFirst( ',' ), ';', '\0' );
 
                     data = imageUrl.AfterFirst( ',' );
 
@@ -533,8 +528,7 @@ SCH_EASYEDAPRO_PARSER::ParseSymbol( const std::vector<nlohmann::json>&  aLines,
                 svgImportPlugin.SetImporter( &libsymImporter );
                 svgImportPlugin.LoadFromMemory( buf );
 
-                VECTOR2D imSize( svgImportPlugin.GetImageWidth(),
-                                 svgImportPlugin.GetImageHeight() );
+                VECTOR2D imSize( svgImportPlugin.GetImageWidth(), svgImportPlugin.GetImageHeight() );
 
                 VECTOR2D pixelScale( schIUScale.IUTomm( ScaleSize( size.x ) ) / imSize.x,
                                      schIUScale.IUTomm( ScaleSize( size.y ) ) / imSize.y );
@@ -558,8 +552,7 @@ SCH_EASYEDAPRO_PARSER::ParseSymbol( const std::vector<nlohmann::json>&  aLines,
             {
                 wxMemoryInputStream memis( buf.GetData(), buf.GetDataLen() );
 
-                wxImage::SetDefaultLoadFlags( wxImage::GetDefaultLoadFlags()
-                                              & ~wxImage::Load_Verbose );
+                wxImage::SetDefaultLoadFlags( wxImage::GetDefaultLoadFlags() & ~wxImage::Load_Verbose );
                 wxImage img;
                 if( img.LoadFile( memis, mimeType ) )
                 {
@@ -572,8 +565,7 @@ SCH_EASYEDAPRO_PARSER::ParseSymbol( const std::vector<nlohmann::json>&  aLines,
                         img.Rescale( img.GetWidth() * scale, img.GetHeight() * scale );
                     }
 
-                    VECTOR2D pixelScale( ScaleSize( size.x ) / img.GetWidth(),
-                                         ScaleSize( size.y ) / img.GetHeight() );
+                    VECTOR2D pixelScale( ScaleSize( size.x ) / img.GetWidth(), ScaleSize( size.y ) / img.GetHeight() );
 
                     // TODO: rotation
                     ConvertImageToLibShapes( ksymbol, 0, img, pixelScale, ScalePosSym( start ) );
@@ -623,9 +615,8 @@ SCH_EASYEDAPRO_PARSER::ParseSymbol( const std::vector<nlohmann::json>&  aLines,
 
             if( !globalNetname.empty() )
             {
-                ksymbol->SetDescription( wxString::Format(
-                        _( "Power symbol creates a global label with name '%s'" ),
-                        globalNetname ) );
+                ksymbol->SetDescription(
+                        wxString::Format( _( "Power symbol creates a global label with name '%s'" ), globalNetname ) );
             }
         }
     }
@@ -643,21 +634,20 @@ SCH_EASYEDAPRO_PARSER::ParseSymbol( const std::vector<nlohmann::json>&  aLines,
             ksymbol->GetReferenceField().SetText( symbolPrefix );
         }
 
-        EASYEDAPRO::ForEachImportedDeviceField(
-                aDeviceAttributes, true,
-                [&]( const wxString& attrName, const wxString& value )
-                {
-                    SCH_FIELD* fd = ksymbol->FindFieldCaseInsensitive( attrName );
+        EASYEDAPRO::ForEachImportedDeviceField( aDeviceAttributes, true,
+                                                [&]( const wxString& attrName, const wxString& value )
+                                                {
+                                                    SCH_FIELD* fd = ksymbol->FindFieldCaseInsensitive( attrName );
 
-                    if( !fd )
-                    {
-                        fd = new SCH_FIELD( ksymbol, FIELD_T::USER, attrName );
-                        ksymbol->AddField( fd );
-                    }
+                                                    if( !fd )
+                                                    {
+                                                        fd = new SCH_FIELD( ksymbol, FIELD_T::USER, attrName );
+                                                        ksymbol->AddField( fd );
+                                                    }
 
-                    fd->SetText( value );
-                    fd->SetVisible( false );
-                } );
+                                                    fd->SetText( value );
+                                                    fd->SetVisible( false );
+                                                } );
     }
 
     for( auto& [unitId, parentedLines] : unitParentedLines )
@@ -792,8 +782,7 @@ void SCH_EASYEDAPRO_PARSER::ParseSchematic( SCHEMATIC* aSchematic, SCH_SHEET* aR
                                             const nlohmann::json&                       aProject,
                                             std::map<wxString, EASYEDAPRO::SYM_INFO>&   aSymbolMap,
                                             const std::map<wxString, EASYEDAPRO::BLOB>& aBlobMap,
-                                            const std::vector<nlohmann::json>&          aLines,
-                                            const wxString&                             aLibName )
+                                            const std::vector<nlohmann::json>& aLines, const wxString& aLibName )
 {
     std::vector<std::unique_ptr<SCH_ITEM>> createdItems;
 
@@ -861,8 +850,7 @@ void SCH_EASYEDAPRO_PARSER::ParseSchematic( SCHEMATIC* aSchematic, SCH_SHEET* aR
             {
                 const SEG& seg = chain.CSegment( segId );
 
-                std::unique_ptr<SCH_LINE> schLine =
-                        std::make_unique<SCH_LINE>( seg.A, LAYER_NOTES );
+                std::unique_ptr<SCH_LINE> schLine = std::make_unique<SCH_LINE>( seg.A, LAYER_NOTES );
                 schLine->SetEndPoint( seg.B );
 
                 ApplyLineStyle( lineStyles, schLine, styleStr );
@@ -881,8 +869,7 @@ void SCH_EASYEDAPRO_PARSER::ParseSchematic( SCHEMATIC* aSchematic, SCH_SHEET* aR
             wxString textStr = line.at( 5 );
             wxString fontStyleStr = line.at( 6 );
 
-            std::unique_ptr<SCH_TEXT> text =
-                    std::make_unique<SCH_TEXT>( ScalePos( pos ), UnescapeHTML( textStr ) );
+            std::unique_ptr<SCH_TEXT> text = std::make_unique<SCH_TEXT>( ScalePos( pos ), UnescapeHTML( textStr ) );
 
             text->SetHorizJustify( GR_TEXT_H_ALIGN_LEFT );
             text->SetVertJustify( GR_TEXT_V_ALIGN_TOP );
@@ -911,8 +898,7 @@ void SCH_EASYEDAPRO_PARSER::ParseSchematic( SCHEMATIC* aSchematic, SCH_SHEET* aR
 
                 if( imageUrl.BeforeFirst( ':' ) == wxS( "data" ) )
                 {
-                    wxArrayString paramsArr =
-                            wxSplit( imageUrl.AfterFirst( ':' ).BeforeFirst( ',' ), ';', '\0' );
+                    wxArrayString paramsArr = wxSplit( imageUrl.AfterFirst( ':' ).BeforeFirst( ',' ), ';', '\0' );
 
                     base64Data = imageUrl.AfterFirst( ',' );
 
@@ -929,8 +915,8 @@ void SCH_EASYEDAPRO_PARSER::ParseSchematic( SCHEMATIC* aSchematic, SCH_SHEET* aR
 
                         if( blobUrl.BeforeFirst( ':' ) == wxS( "data" ) )
                         {
-                            wxArrayString paramsArr = wxSplit(
-                                    blobUrl.AfterFirst( ':' ).BeforeFirst( ',' ), ';', '\0' );
+                            wxArrayString paramsArr =
+                                    wxSplit( blobUrl.AfterFirst( ':' ).BeforeFirst( ',' ), ';', '\0' );
 
                             base64Data = blobUrl.AfterFirst( ',' );
 
@@ -966,8 +952,7 @@ void SCH_EASYEDAPRO_PARSER::ParseSchematic( SCHEMATIC* aSchematic, SCH_SHEET* aR
                 svgImportPlugin.SetImporter( &schImporter );
                 svgImportPlugin.LoadFromMemory( buf );
 
-                VECTOR2D imSize( svgImportPlugin.GetImageWidth(),
-                                 svgImportPlugin.GetImageHeight() );
+                VECTOR2D imSize( svgImportPlugin.GetImageWidth(), svgImportPlugin.GetImageHeight() );
 
                 VECTOR2D pixelScale( schIUScale.IUTomm( ScaleSize( size.x ) ) / imSize.x,
                                      schIUScale.IUTomm( ScaleSize( size.y ) ) / imSize.y );
@@ -1023,8 +1008,7 @@ void SCH_EASYEDAPRO_PARSER::ParseSchematic( SCHEMATIC* aSchematic, SCH_SHEET* aR
                 std::unique_ptr<SCH_BITMAP> bitmap = std::make_unique<SCH_BITMAP>();
                 REFERENCE_IMAGE&            refImage = bitmap->GetReferenceImage();
 
-                wxImage::SetDefaultLoadFlags( wxImage::GetDefaultLoadFlags()
-                                              & ~wxImage::Load_Verbose );
+                wxImage::SetDefaultLoadFlags( wxImage::GetDefaultLoadFlags() & ~wxImage::Load_Verbose );
 
                 if( refImage.ReadImageFile( buf ) )
                 {
@@ -1123,11 +1107,9 @@ void SCH_EASYEDAPRO_PARSER::ParseSchematic( SCHEMATIC* aSchematic, SCH_SHEET* aR
 
             wxString unitName = component->name;
 
-            LIB_ID libId = EASYEDAPRO::ToKiCadLibID( aLibName,
-                                                     newLibSymbol.GetLibId().GetLibItemName() );
+            LIB_ID libId = EASYEDAPRO::ToKiCadLibID( aLibName, newLibSymbol.GetLibId().GetLibItemName() );
 
-            auto schSym = std::make_unique<SCH_SYMBOL>( newLibSymbol, libId,
-                                                        &aSchematic->CurrentSheet(),
+            auto schSym = std::make_unique<SCH_SYMBOL>( newLibSymbol, libId, &aSchematic->CurrentSheet(),
                                                         esymInfo.partUnits[unitName] );
 
             schSym->SetFootprintFieldText( newLibSymbol.GetFootprint() );
@@ -1186,8 +1168,8 @@ void SCH_EASYEDAPRO_PARSER::ParseSchematic( SCHEMATIC* aSchematic, SCH_SHEET* aR
                 else
                     netName = prjCompAttrs.at( "Name" );
 
-                std::unique_ptr<SCH_GLOBALLABEL> label = std::make_unique<SCH_GLOBALLABEL>(
-                        ScalePos( component->position ), netName );
+                std::unique_ptr<SCH_GLOBALLABEL> label =
+                        std::make_unique<SCH_GLOBALLABEL>( ScalePos( component->position ), netName );
 
                 std::vector<SCH_PIN*> pins = schSym->GetPins( &aSchematic->CurrentSheet() );
 
@@ -1195,17 +1177,10 @@ void SCH_EASYEDAPRO_PARSER::ParseSchematic( SCHEMATIC* aSchematic, SCH_SHEET* aR
                 {
                     switch( pins[0]->GetType() )
                     {
-                    case ELECTRICAL_PINTYPE::PT_INPUT:
-                        label->SetShape( LABEL_FLAG_SHAPE::L_INPUT );
-                        break;
-                    case ELECTRICAL_PINTYPE::PT_OUTPUT:
-                        label->SetShape( LABEL_FLAG_SHAPE::L_OUTPUT );
-                        break;
-                    case ELECTRICAL_PINTYPE::PT_BIDI:
-                        label->SetShape( LABEL_FLAG_SHAPE::L_BIDI );
-                        break;
-                    default:
-                        break;
+                    case ELECTRICAL_PINTYPE::PT_INPUT: label->SetShape( LABEL_FLAG_SHAPE::L_INPUT ); break;
+                    case ELECTRICAL_PINTYPE::PT_OUTPUT: label->SetShape( LABEL_FLAG_SHAPE::L_OUTPUT ); break;
+                    case ELECTRICAL_PINTYPE::PT_BIDI: label->SetShape( LABEL_FLAG_SHAPE::L_BIDI ); break;
+                    default: break;
                     }
                 }
 
@@ -1284,30 +1259,29 @@ void SCH_EASYEDAPRO_PARSER::ParseSchematic( SCHEMATIC* aSchematic, SCH_SHEET* aR
 
                 if( targetValueAttr )
                 {
-                    ApplyAttrToField( fontStyles, schSym->GetField( FIELD_T::VALUE ),
-                                      *targetValueAttr, false, true, mergedAttrValues, schSym.get() );
+                    ApplyAttrToField( fontStyles, schSym->GetField( FIELD_T::VALUE ), *targetValueAttr, false, true,
+                                      mergedAttrValues, schSym.get() );
                 }
 
                 if( auto descrAttr = get_opt( attributes, "Description" ) )
                 {
-                    ApplyAttrToField( fontStyles, schSym->GetField( FIELD_T::DESCRIPTION ),
-                                      *descrAttr, false, true, mergedAttrValues, schSym.get() );
+                    ApplyAttrToField( fontStyles, schSym->GetField( FIELD_T::DESCRIPTION ), *descrAttr, false, true,
+                                      mergedAttrValues, schSym.get() );
                 }
 
                 if( auto designatorAttr = get_opt( attributes, "Designator" ) )
                 {
-                    ApplyAttrToField( fontStyles, schSym->GetField( FIELD_T::REFERENCE ),
-                                      *designatorAttr, false, true, mergedAttrValues, schSym.get() );
+                    ApplyAttrToField( fontStyles, schSym->GetField( FIELD_T::REFERENCE ), *designatorAttr, false, true,
+                                      mergedAttrValues, schSym.get() );
 
                     schSym->SetRef( &aSchematic->CurrentSheet(), designatorAttr->value );
                 }
 
                 for( auto& [attrKey, attr] : attributes )
                 {
-                    if( attrKey == wxS( "Name" ) || attrKey == wxS( "Value" )
-                        || attrKey == wxS( "Global Net Name" ) || attrKey == wxS( "Designator" )
-                        || attrKey == wxS( "Description" ) || attrKey == wxS( "Device" )
-                        || attrKey == wxS( "Footprint" ) || attrKey == wxS( "Symbol" )
+                    if( attrKey == wxS( "Name" ) || attrKey == wxS( "Value" ) || attrKey == wxS( "Global Net Name" )
+                        || attrKey == wxS( "Designator" ) || attrKey == wxS( "Description" )
+                        || attrKey == wxS( "Device" ) || attrKey == wxS( "Footprint" ) || attrKey == wxS( "Symbol" )
                         || attrKey == wxS( "Unique ID" ) )
                     {
                         continue;
@@ -1323,8 +1297,7 @@ void SCH_EASYEDAPRO_PARSER::ParseSchematic( SCHEMATIC* aSchematic, SCH_SHEET* aR
 
                     text->SetPosition( schSym->GetPosition() );
 
-                    ApplyAttrToField( fontStyles, text, attr, false, true, mergedAttrValues,
-                                      schSym.get() );
+                    ApplyAttrToField( fontStyles, text, attr, false, true, mergedAttrValues, schSym.get() );
                 }
             }
 
@@ -1350,8 +1323,7 @@ void SCH_EASYEDAPRO_PARSER::ParseSchematic( SCHEMATIC* aSchematic, SCH_SHEET* aR
                     {
                         VECTOR2I pos = schSym->GetPinPhysicalPosition( schPin->GetLibPin() );
 
-                        std::unique_ptr<SCH_NO_CONNECT> noConn =
-                                std::make_unique<SCH_NO_CONNECT>( pos );
+                        std::unique_ptr<SCH_NO_CONNECT> noConn = std::make_unique<SCH_NO_CONNECT>( pos );
 
                         createdItems.push_back( std::move( noConn ) );
                     }
@@ -1382,8 +1354,7 @@ void SCH_EASYEDAPRO_PARSER::ParseSchematic( SCHEMATIC* aSchematic, SCH_SHEET* aR
                     {
                         const SEG& seg = chain.CSegment( segId );
 
-                        std::unique_ptr<SCH_LINE> schLine =
-                                std::make_unique<SCH_LINE>( seg.A, LAYER_WIRE );
+                        std::unique_ptr<SCH_LINE> schLine = std::make_unique<SCH_LINE>( seg.A, LAYER_WIRE );
                         schLine->SetEndPoint( seg.B );
 
                         createdItems.push_back( std::move( schLine ) );

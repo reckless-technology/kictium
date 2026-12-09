@@ -91,8 +91,7 @@ DIALOG_EXPORT_ODBPP::DIALOG_EXPORT_ODBPP( PCB_EDIT_FRAME* aParent ) :
 }
 
 
-DIALOG_EXPORT_ODBPP::DIALOG_EXPORT_ODBPP( JOB_EXPORT_PCB_ODB* aJob, PCB_EDIT_FRAME* aEditFrame,
-                                          wxWindow* aParent ) :
+DIALOG_EXPORT_ODBPP::DIALOG_EXPORT_ODBPP( JOB_EXPORT_PCB_ODB* aJob, PCB_EDIT_FRAME* aEditFrame, wxWindow* aParent ) :
         DIALOG_EXPORT_ODBPP_BASE( aParent ),
         m_parent( aEditFrame ),
         m_job( aJob )
@@ -244,11 +243,11 @@ void DIALOG_EXPORT_ODBPP::refreshLayerRows()
 
     for( const ODB_MATRIX_PREVIEW_ROW& row : m_previewRows )
     {
-        auto it = std::find_if( m_layerOverrides.begin(), m_layerOverrides.end(),
-                                [&]( const ODB_LAYER_OVERRIDE& aCandidate )
-                                {
+        auto                      it = std::find_if( m_layerOverrides.begin(), m_layerOverrides.end(),
+                                                     [&]( const ODB_LAYER_OVERRIDE& aCandidate )
+                                                     {
                                     return row.m_editable && aCandidate.m_layer == row.m_boardLayer;
-                                } );
+                                                     } );
         const ODB_LAYER_OVERRIDE* override = it == m_layerOverrides.end() ? nullptr : &*it;
 
         wxString name = override && !override->m_odbName.IsEmpty() ? override->m_odbName : row.m_matrix.m_name;
@@ -414,17 +413,10 @@ void DIALOG_EXPORT_ODBPP::OnFmtChoiceOptionChanged()
 
     switch( compressionMode )
     {
-    case JOB_EXPORT_PCB_ODB::ODB_COMPRESSION::ZIP:
-        fn = fn + '.' + FILEEXT::ArchiveFileExtension;
-        break;
-    case JOB_EXPORT_PCB_ODB::ODB_COMPRESSION::TGZ:
-        fn += ".tgz";
-        break;
-    case JOB_EXPORT_PCB_ODB::ODB_COMPRESSION::NONE:
-        fn = wxFileName( fn, "" ).GetFullPath();
-        break;
-    default:
-        break;
+    case JOB_EXPORT_PCB_ODB::ODB_COMPRESSION::ZIP: fn = fn + '.' + FILEEXT::ArchiveFileExtension; break;
+    case JOB_EXPORT_PCB_ODB::ODB_COMPRESSION::TGZ: fn += ".tgz"; break;
+    case JOB_EXPORT_PCB_ODB::ODB_COMPRESSION::NONE: fn = wxFileName( fn, "" ).GetFullPath(); break;
+    default: break;
     };
 
     m_outputFileName->SetValue( fn );

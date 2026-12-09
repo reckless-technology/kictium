@@ -42,20 +42,47 @@ static const wxChar traceSpiceModelParser[] = wxT( "KICAD_SPICE_MODEL_PARSER" );
 
 namespace SIM_MODEL_SPICE_PARSER
 {
-    using namespace SPICE_GRAMMAR;
+using namespace SPICE_GRAMMAR;
 
-    template <typename Rule> struct spiceUnitSelector : std::false_type {};
+template <typename Rule>
+struct spiceUnitSelector : std::false_type
+{
+};
 
-    template <> struct spiceUnitSelector<dotModelAko> : std::true_type {};
-    template <> struct spiceUnitSelector<dotModelCPL> : std::true_type {};
-    template <> struct spiceUnitSelector<dotModel> : std::true_type {};
-    template <> struct spiceUnitSelector<modelName> : std::true_type {};
-    template <> struct spiceUnitSelector<dotModelType> : std::true_type {};
-    template <> struct spiceUnitSelector<param> : std::true_type {};
-    template <> struct spiceUnitSelector<paramValue> : std::true_type {};
+template <>
+struct spiceUnitSelector<dotModelAko> : std::true_type
+{
+};
+template <>
+struct spiceUnitSelector<dotModelCPL> : std::true_type
+{
+};
+template <>
+struct spiceUnitSelector<dotModel> : std::true_type
+{
+};
+template <>
+struct spiceUnitSelector<modelName> : std::true_type
+{
+};
+template <>
+struct spiceUnitSelector<dotModelType> : std::true_type
+{
+};
+template <>
+struct spiceUnitSelector<param> : std::true_type
+{
+};
+template <>
+struct spiceUnitSelector<paramValue> : std::true_type
+{
+};
 
-    template <> struct spiceUnitSelector<dotSubckt> : std::true_type {};
-}
+template <>
+struct spiceUnitSelector<dotSubckt> : std::true_type
+{
+};
+} // namespace SIM_MODEL_SPICE_PARSER
 
 
 bool SPICE_MODEL_PARSER::ReadType( const SIM_LIBRARY_SPICE& aLibrary, const std::string& aSpiceCode,
@@ -63,16 +90,14 @@ bool SPICE_MODEL_PARSER::ReadType( const SIM_LIBRARY_SPICE& aLibrary, const std:
 {
     *aType = SIM_MODEL::TYPE::NONE;
 
-    tao::pegtl::string_input<> in( aSpiceCode, "Spice_Code" );
+    tao::pegtl::string_input<>                    in( aSpiceCode, "Spice_Code" );
     std::unique_ptr<tao::pegtl::parse_tree::node> root;
 
     try
     {
         root = tao::pegtl::parse_tree::parse<SIM_MODEL_SPICE_PARSER::spiceUnitGrammar,
-                                             SIM_MODEL_SPICE_PARSER::spiceUnitSelector,
-                                             tao::pegtl::nothing,
-                                             SIM_MODEL_SPICE_PARSER::control>
-            ( in );
+                                             SIM_MODEL_SPICE_PARSER::spiceUnitSelector, tao::pegtl::nothing,
+                                             SIM_MODEL_SPICE_PARSER::control>( in );
     }
     catch( const tao::pegtl::parse_error& e )
     {
@@ -91,15 +116,14 @@ bool SPICE_MODEL_PARSER::ReadType( const SIM_LIBRARY_SPICE& aLibrary, const std:
             if( aFirstPass )
                 return false;
 
-            std::string modelName = node->children.at( 0 )->string();
-            std::string akoName = node->children.at( 1 )->string();
+            std::string      modelName = node->children.at( 0 )->string();
+            std::string      akoName = node->children.at( 1 )->string();
             const SIM_MODEL* sourceModel = aLibrary.FindModel( akoName );
 
             if( !sourceModel )
             {
                 THROW_IO_ERROR( wxString::Format( _( "Could not find parent model '%s' for \"A Kind Of\" model '%s'" ),
-                                                  akoName,
-                                                  modelName ) );
+                                                  akoName, modelName ) );
             }
 
             *aType = sourceModel->GetType();
@@ -185,22 +209,19 @@ bool SPICE_MODEL_PARSER::ReadType( const SIM_LIBRARY_SPICE& aLibrary, const std:
 }
 
 
-void SPICE_MODEL_PARSER::ReadModel( const SIM_LIBRARY_SPICE& aLibrary,
-                                    const std::string& aSpiceCode )
+void SPICE_MODEL_PARSER::ReadModel( const SIM_LIBRARY_SPICE& aLibrary, const std::string& aSpiceCode )
 {
     // The default behavior is to treat the Spice param=value pairs as the model parameters and
     // values (for many models the correspondence is not exact, so this function is overridden).
 
-    tao::pegtl::string_input<> in( aSpiceCode, "Spice_Code" );
+    tao::pegtl::string_input<>                    in( aSpiceCode, "Spice_Code" );
     std::unique_ptr<tao::pegtl::parse_tree::node> root;
 
     try
     {
         root = tao::pegtl::parse_tree::parse<SIM_MODEL_SPICE_PARSER::spiceUnitGrammar,
-                                             SIM_MODEL_SPICE_PARSER::spiceUnitSelector,
-                                             tao::pegtl::nothing,
-                                             SIM_MODEL_SPICE_PARSER::control>
-            ( in );
+                                             SIM_MODEL_SPICE_PARSER::spiceUnitSelector, tao::pegtl::nothing,
+                                             SIM_MODEL_SPICE_PARSER::control>( in );
     }
     catch( tao::pegtl::parse_error& e )
     {
@@ -219,8 +240,7 @@ void SPICE_MODEL_PARSER::ReadModel( const SIM_LIBRARY_SPICE& aLibrary,
             if( !sourceModel )
             {
                 THROW_IO_ERROR( wxString::Format( _( "Could not find parent model '%s' for \"A Kind Of\" model '%s'" ),
-                                                  akoName,
-                                                  modelName ) );
+                                                  akoName, modelName ) );
             }
 
             for( int i = 0; i < static_cast<int>( sourceModel->GetParamCount() ); ++i )
@@ -295,10 +315,8 @@ void SPICE_MODEL_PARSER::ReadModel( const SIM_LIBRARY_SPICE& aLibrary,
 }
 
 
-SIM_MODEL::TYPE SPICE_MODEL_PARSER::ReadTypeFromSpiceStrings( const std::string& aTypeString,
-                                                              const std::string& aLevel,
-                                                              const std::string& aVersion,
-                                                              bool aSkipDefaultLevel )
+SIM_MODEL::TYPE SPICE_MODEL_PARSER::ReadTypeFromSpiceStrings( const std::string& aTypeString, const std::string& aLevel,
+                                                              const std::string& aVersion, bool aSkipDefaultLevel )
 {
     wxString input_level = wxString( aLevel ).BeforeFirst( '.' );
     wxString input_type( aTypeString );
@@ -347,4 +365,3 @@ SIM_MODEL::TYPE SPICE_MODEL_PARSER::ReadTypeFromSpiceStrings( const std::string&
     // have an error if there is a type KiCad does not recognize.
     return SIM_MODEL::TYPE::RAWSPICE;
 }
-

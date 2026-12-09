@@ -106,16 +106,16 @@ private:
 
 private:
     /// Current stack of notifications. A list, since shown panels hold pointers to its elements.
-    std::list<NOTIFICATION>          m_notifications;
+    std::list<NOTIFICATION> m_notifications;
 
     /// Currently shown notification lists.
     std::vector<NOTIFICATIONS_LIST*> m_shownDialogs;
 
     /// Status bars registered for updates.
-    std::vector<KISTATUSBAR*>        m_statusBars;
+    std::vector<KISTATUSBAR*> m_statusBars;
 
     /// The cached file path to read/write notifications on disk.
-    wxFileName                       m_destFileName;
+    wxFileName m_destFileName;
 };
 
 #endif

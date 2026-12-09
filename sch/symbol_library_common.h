@@ -41,15 +41,12 @@ enum class SCH_LIB_TYPE
  */
 struct LibSymbolMapSort
 {
-    bool operator() ( const wxString& aItem1, const wxString& aItem2 ) const
-    {
-        return aItem1 < aItem2;
-    }
+    bool operator()( const wxString& aItem1, const wxString& aItem2 ) const { return aItem1 < aItem2; }
 };
 
 
 /// Symbol library map sorted by the symbol name.
-typedef std::map< wxString, LIB_SYMBOL*, LibSymbolMapSort > LIB_SYMBOL_MAP;
+typedef std::map<wxString, LIB_SYMBOL*, LibSymbolMapSort> LIB_SYMBOL_MAP;
 
 
 /**
@@ -96,10 +93,7 @@ public:
     /**
      * Enable or disable the filtering of power symbols.
      */
-    void FilterPowerSymbols( bool aFilterEnable )
-    {
-        m_filterPowerSymbols = aFilterEnable;
-    }
+    void FilterPowerSymbols( bool aFilterEnable ) { m_filterPowerSymbols = aFilterEnable; }
 
     /**
      * @return true if the filtering of power symbols is on.
@@ -133,4 +127,4 @@ private:
 };
 
 
-#endif    // _SYMBOL_LIBRARY_COMMON_H_
+#endif // _SYMBOL_LIBRARY_COMMON_H_

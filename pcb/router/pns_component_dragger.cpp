@@ -32,7 +32,8 @@
 namespace PNS
 {
 
-COMPONENT_DRAGGER::COMPONENT_DRAGGER( ROUTER* aRouter ) : DRAG_ALGO( aRouter )
+COMPONENT_DRAGGER::COMPONENT_DRAGGER( ROUTER* aRouter ) :
+        DRAG_ALGO( aRouter )
 {
     // ensure all variables are initialized
     m_dragStatus = false;
@@ -49,68 +50,66 @@ bool COMPONENT_DRAGGER::Start( const VECTOR2I& aP, ITEM_SET& aPrimitives )
 {
     assert( m_world );
 
-    m_currentNode         = nullptr;
+    m_currentNode = nullptr;
     m_initialDraggedItems = aPrimitives;
-    m_p0                  = aP;
+    m_p0 = aP;
 
     std::unordered_set<LINKED_ITEM*> seenItems;
 
-    auto addLinked =
-            [&]( SOLID* aSolid, const JOINT* aJoint, LINKED_ITEM* aItem, VECTOR2I aOffset = {} )
+    auto addLinked = [&]( SOLID* aSolid, const JOINT* aJoint, LINKED_ITEM* aItem, VECTOR2I aOffset = {} )
+    {
+        if( seenItems.count( aItem ) )
+            return;
+
+        seenItems.insert( aItem );
+
+        // Segments that go directly between two linked pads are special-cased
+        VECTOR2I     otherEnd = ( aJoint->Pos() == aItem->Anchor( 0 ) ) ? aItem->Anchor( 1 ) : aItem->Anchor( 0 );
+        const JOINT* otherJoint = m_world->FindJoint( otherEnd, aItem->Layer(), aItem->Net() );
+
+        if( otherJoint && otherJoint->LinkCount( ITEM::SOLID_T ) )
+        {
+            for( ITEM* otherItem : otherJoint->LinkList() )
             {
-                if( seenItems.count( aItem ) )
+                if( aPrimitives.Contains( otherItem ) )
+                {
+                    m_fixedItems.insert( aItem );
                     return;
-
-                seenItems.insert( aItem );
-
-                // Segments that go directly between two linked pads are special-cased
-                VECTOR2I otherEnd = ( aJoint->Pos() == aItem->Anchor( 0 ) ) ? aItem->Anchor( 1 )
-                                                                            : aItem->Anchor( 0 );
-                const JOINT* otherJoint = m_world->FindJoint( otherEnd, aItem->Layer(), aItem->Net() );
-
-                if( otherJoint && otherJoint->LinkCount( ITEM::SOLID_T ) )
-                {
-                    for( ITEM* otherItem : otherJoint->LinkList() )
-                    {
-                        if( aPrimitives.Contains( otherItem ) )
-                        {
-                            m_fixedItems.insert( aItem );
-                            return;
-                        }
-                    }
                 }
+            }
+        }
 
-                int segIndex;
-                DRAGGED_CONNECTION cn;
+        int                segIndex;
+        DRAGGED_CONNECTION cn;
 
-                cn.origLine    = m_world->AssembleLine( aItem, &segIndex );
-                cn.attachedPad = aSolid;
-                cn.offset      = aOffset;
+        cn.origLine = m_world->AssembleLine( aItem, &segIndex );
+        cn.attachedPad = aSolid;
+        cn.offset = aOffset;
 
-                // Lines that go directly between two linked pads are also special-cased
-                const SHAPE_LINE_CHAIN& line = cn.origLine.CLine();
-                const JOINT* jA = m_world->FindJoint( line.CPoint( 0 ), aItem->Layer(), aItem->Net() );
-                const JOINT* jB = m_world->FindJoint( line.CLastPoint(), aItem->Layer(), aItem->Net() );
+        // Lines that go directly between two linked pads are also special-cased
+        const SHAPE_LINE_CHAIN& line = cn.origLine.CLine();
+        const JOINT*            jA = m_world->FindJoint( line.CPoint( 0 ), aItem->Layer(), aItem->Net() );
+        const JOINT*            jB = m_world->FindJoint( line.CLastPoint(), aItem->Layer(), aItem->Net() );
 
-                wxASSERT( jA == aJoint || jB == aJoint );
-                const JOINT* jSearch = ( jA == aJoint ) ? jB : jA;
+        wxASSERT( jA == aJoint || jB == aJoint );
+        const JOINT* jSearch = ( jA == aJoint ) ? jB : jA;
 
-                if( jSearch && jSearch->LinkCount( ITEM::SOLID_T ) )
+        if( jSearch && jSearch->LinkCount( ITEM::SOLID_T ) )
+        {
+            for( ITEM* otherItem : jSearch->LinkList() )
+            {
+                if( aPrimitives.Contains( otherItem ) )
                 {
-                    for( ITEM* otherItem : jSearch->LinkList() )
-                    {
-                        if( aPrimitives.Contains( otherItem ) )
-                        {
-                            for( ITEM* item : cn.origLine.Links() )
-                                m_fixedItems.insert( item );
+                    for( ITEM* item : cn.origLine.Links() )
+                        m_fixedItems.insert( item );
 
-                            return;
-                        }
-                    }
+                    return;
                 }
+            }
+        }
 
-                m_conns.push_back( std::move( cn ) );
-            };
+        m_conns.push_back( std::move( cn ) );
+    };
 
     for( ITEM* item : aPrimitives.Items() )
     {
@@ -134,8 +133,7 @@ bool COMPONENT_DRAGGER::Start( const VECTOR2I& aP, ITEM_SET& aPrimitives )
 
         std::vector<JOINT*> extraJoints;
 
-        m_world->QueryJoints( solid->Hull().BBox(), extraJoints, solid->Layers(),
-                              ITEM::SEGMENT_T | ITEM::ARC_T );
+        m_world->QueryJoints( solid->Hull().BBox(), extraJoints, solid->Layers(), ITEM::SEGMENT_T | ITEM::ARC_T );
 
         for( JOINT* extraJoint : extraJoints )
         {
@@ -209,7 +207,7 @@ bool COMPONENT_DRAGGER::Drag( const VECTOR2I& aP )
 
         case ITEM::ARC_T:
         {
-            ARC* a = static_cast<ARC*>( item );
+            ARC*                 a = static_cast<ARC*>( item );
             std::unique_ptr<ARC> a_new( a->Clone() );
 
             SHAPE_ARC& arc = a_new->Arc();
@@ -220,8 +218,7 @@ bool COMPONENT_DRAGGER::Drag( const VECTOR2I& aP )
             break;
         }
 
-        default:
-            wxFAIL_MSG( wxT( "Unexpected item type in COMPONENT_DRAGGER::m_fixedItems" ) );
+        default: wxFAIL_MSG( wxT( "Unexpected item type in COMPONENT_DRAGGER::m_fixedItems" ) );
         }
     }
 

@@ -33,13 +33,13 @@ class PICKER_TOOL_BASE
 {
 public:
     /// Event handler types.
-    typedef std::function<bool(const VECTOR2D&)> CLICK_HANDLER;
-    typedef std::function<void(const VECTOR2D&)> MOTION_HANDLER;
-    typedef std::function<void(void)> CANCEL_HANDLER;
-    typedef std::function<void(const int&)> FINALIZE_HANDLER;
+    typedef std::function<bool( const VECTOR2D& )> CLICK_HANDLER;
+    typedef std::function<void( const VECTOR2D& )> MOTION_HANDLER;
+    typedef std::function<void( void )>            CANCEL_HANDLER;
+    typedef std::function<void( const int& )>      FINALIZE_HANDLER;
 
     /// Called once a rubber-band drag has left its result in the selection.
-    typedef std::function<bool(void)> AREA_HANDLER;
+    typedef std::function<bool( void )> AREA_HANDLER;
 
     enum pickerEndState
     {
@@ -144,7 +144,7 @@ protected:
     std::optional<CANCEL_HANDLER>   m_cancelHandler;
     std::optional<FINALIZE_HANDLER> m_finalizeHandler;
 
-    std::optional<VECTOR2D>         m_picked;
+    std::optional<VECTOR2D> m_picked;
 };
 
 
@@ -161,7 +161,7 @@ public:
     bool Init() override;
 
     /// @copydoc TOOL_INTERACTIVE::Reset()
-    void Reset( RESET_REASON aReason [[maybe_unused]] ) override { }
+    void Reset( RESET_REASON aReason [[maybe_unused]] ) override {}
 
     /// Main event loop.
     int Main( const TOOL_EVENT& aEvent );

@@ -50,7 +50,7 @@ LEAK_AT_EXIT<std::shared_mutex> SYMBOL_LIBRARY_ADAPTER::GlobalLibraryMutex;
 
 
 SYMBOL_LIBRARY_ADAPTER::SYMBOL_LIBRARY_ADAPTER( LIBRARY_MANAGER& aManager ) :
-            LIBRARY_MANAGER_ADAPTER( aManager )
+        LIBRARY_MANAGER_ADAPTER( aManager )
 {
 }
 
@@ -157,8 +157,7 @@ std::optional<LIB_STATUS> SYMBOL_LIBRARY_ADAPTER::LoadOne( const wxString& nickn
     if( result.has_value() )
         return LoadOne( *result );
 
-    return LIB_STATUS { .load_status = LOAD_STATUS::LOAD_ERROR,
-                        .error = LIBRARY_ERROR( { result.error() } ) };
+    return LIB_STATUS{ .load_status = LOAD_STATUS::LOAD_ERROR, .error = LIBRARY_ERROR( { result.error() } ) };
 }
 
 
@@ -237,7 +236,7 @@ std::vector<LIB_SYMBOL*> SYMBOL_LIBRARY_ADAPTER::GetSymbols( const wxString& aNi
 
 std::vector<wxString> SYMBOL_LIBRARY_ADAPTER::GetSymbolNames( const wxString& aNickname, SYMBOL_TYPE aType )
 {
-    wxArrayString namesAS;
+    wxArrayString         namesAS;
     std::vector<wxString> names;
 
     if( std::optional<const LIB_DATA*> maybeLib = fetchIfLoaded( aNickname ) )
@@ -257,8 +256,7 @@ std::vector<wxString> SYMBOL_LIBRARY_ADAPTER::GetSymbolNames( const wxString& aN
         }
         catch( const IO_ERROR& e )
         {
-            wxLogTrace( traceLibraries, "Sym: Exception enumerating library %s: %s",
-                        lib->row->Nickname(), e.What() );
+            wxLogTrace( traceLibraries, "Sym: Exception enumerating library %s: %s", lib->row->Nickname(), e.What() );
         }
     }
 
@@ -294,8 +292,8 @@ LIB_SYMBOL* SYMBOL_LIBRARY_ADAPTER::LoadSymbol( const wxString& aNickname, const
 }
 
 
-SYMBOL_LIBRARY_ADAPTER::SAVE_T SYMBOL_LIBRARY_ADAPTER::SaveSymbol( const wxString& aNickname,
-                                                                   std::unique_ptr<LIB_SYMBOL> aSymbol, bool aOverwrite )
+SYMBOL_LIBRARY_ADAPTER::SAVE_T
+SYMBOL_LIBRARY_ADAPTER::SaveSymbol( const wxString& aNickname, std::unique_ptr<LIB_SYMBOL> aSymbol, bool aOverwrite )
 {
     wxCHECK( aSymbol, SAVE_SKIPPED );
 
@@ -303,8 +301,7 @@ SYMBOL_LIBRARY_ADAPTER::SAVE_T SYMBOL_LIBRARY_ADAPTER::SaveSymbol( const wxStrin
 
     if( !libResult.has_value() )
     {
-        wxLogTrace( traceLibraries, "SaveSymbol: unable to load library %s: %s", aNickname,
-                    libResult.error().message );
+        wxLogTrace( traceLibraries, "SaveSymbol: unable to load library %s: %s", aNickname, libResult.error().message );
         return SAVE_SKIPPED;
     }
 
@@ -436,15 +433,13 @@ std::vector<SUB_LIBRARY> SYMBOL_LIBRARY_ADAPTER::GetSubLibraries( const wxString
 
             for( const wxString& name : names )
             {
-                ret.emplace_back( SUB_LIBRARY {
-                        .nickname = name,
-                        .description = schplugin( rowData )->GetSubLibraryDescription( name ) } );
+                ret.emplace_back( SUB_LIBRARY{
+                        .nickname = name, .description = schplugin( rowData )->GetSubLibraryDescription( name ) } );
             }
         }
         catch( const IO_ERROR& e )
         {
-            wxLogTrace( traceLibraries, "Sym: Exception getting sub-libraries for %s: %s",
-                        aNickname, e.What() );
+            wxLogTrace( traceLibraries, "Sym: Exception getting sub-libraries for %s: %s", aNickname, e.What() );
         }
     }
 

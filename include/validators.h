@@ -71,10 +71,7 @@ public:
 
     // Make a clone of this validator (or return nullptr) - currently necessary
     // if you're passing a reference to a validator.
-    virtual wxObject *Clone() const override
-    {
-        return new ENV_VAR_NAME_VALIDATOR( *this );
-    }
+    virtual wxObject* Clone() const override { return new ENV_VAR_NAME_VALIDATOR( *this ); }
 
     void OnChar( wxKeyEvent& event );
 
@@ -97,7 +94,7 @@ public:
 
     virtual bool TransferFromWindow() override { return true; }
 
-    virtual bool Validate( wxWindow *aParent ) override;
+    virtual bool Validate( wxWindow* aParent ) override;
 
     /// @return the error message if the contents of @a aVal are invalid.
     wxString IsValid( const wxString& aVal ) const override;
@@ -164,4 +161,4 @@ private:
 wxString GetFieldValidationErrorMessage( FIELD_T aFieldId, const wxString& aValue );
 
 
-#endif  // #ifndef VALIDATORS_H
+#endif // #ifndef VALIDATORS_H

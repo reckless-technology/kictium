@@ -80,7 +80,7 @@ public:
     virtual bool SetParent( WRL2NODE* aParent, bool doUnlink = true );
 
     virtual std::string GetName( void );
-    virtual bool SetName( const std::string& aName );
+    virtual bool        SetName( const std::string& aName );
 
     const char* GetNodeTypeName( WRL2NODES aNodeType ) const;
 
@@ -92,7 +92,7 @@ public:
      * @param aCaller is a pointer to the node invoking this function.
      * @return is a valid node pointer on success or NULL.
      */
-    virtual WRL2NODE* FindNode( const std::string& aNodeName, const WRL2NODE *aCaller );
+    virtual WRL2NODE* FindNode( const std::string& aNodeName, const WRL2NODE* aCaller );
 
     virtual bool AddChildNode( WRL2NODE* aNode );
 
@@ -163,16 +163,16 @@ public:
     virtual bool isDangling( void ) = 0;
 
 protected:
-    WRL2NODE* m_Parent;     // pointer to parent node; may be NULL for top level node
-    WRL2NODES m_Type;       // type of VRML node
-    std::string m_Name;     // name to use for referencing the node by name
+    WRL2NODE*   m_Parent; // pointer to parent node; may be NULL for top level node
+    WRL2NODES   m_Type;   // type of VRML node
+    std::string m_Name;   // name to use for referencing the node by name
 
-    std::list< WRL2NODE* > m_BackPointers;  // nodes which hold a reference to this
-    std::list< WRL2NODE* > m_Children;      // nodes owned by this node
-    std::list< WRL2NODE* > m_Refs;          // nodes referenced by this node
-    std::string m_error;
+    std::list<WRL2NODE*> m_BackPointers; // nodes which hold a reference to this
+    std::list<WRL2NODE*> m_Children;     // nodes owned by this node
+    std::list<WRL2NODE*> m_Refs;         // nodes referenced by this node
+    std::string          m_error;
 
-    SGNODE* m_sgNode;  // the SGNODE representation of the display data
+    SGNODE* m_sgNode; // the SGNODE representation of the display data
 };
 
-#endif  // VRML2_NODE_H
+#endif // VRML2_NODE_H

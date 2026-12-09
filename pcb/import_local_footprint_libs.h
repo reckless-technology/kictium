@@ -43,7 +43,6 @@ class REPORTER;
  * @return the nicknames of the rows that were added.
  */
 std::vector<wxString> RegisterLocalFootprintLibraries( PROJECT& aProject, const wxString& aSourceProjectDir,
-                                                       const std::vector<wxString>& aLibraries,
-                                                       REPORTER&                    aReporter );
+                                                       const std::vector<wxString>& aLibraries, REPORTER& aReporter );
 
 #endif // IMPORT_LOCAL_FOOTPRINT_LIBS_H

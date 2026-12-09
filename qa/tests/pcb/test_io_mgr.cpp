@@ -271,11 +271,9 @@ static const std::vector<PCB_IO_PLUGIN_CASE> LibraryPluginCases = {
 
 BOOST_DATA_TEST_CASE( FindBoardPluginType, boost::unit_test::data::make( BoardPluginCases ), c )
 {
-    wxString dataPath =
-            wxString::FromUTF8( KI_TEST::GetPcbnewTestDataDir() + c.m_file_rel_path );
+    wxString dataPath = wxString::FromUTF8( KI_TEST::GetPcbnewTestDataDir() + c.m_file_rel_path );
 
-    BOOST_CHECK_EQUAL( PCB_IO_MGR::FindPluginTypeFromBoardPath( dataPath ),
-                        c.m_expected_type );
+    BOOST_CHECK_EQUAL( PCB_IO_MGR::FindPluginTypeFromBoardPath( dataPath ), c.m_expected_type );
 
     // Todo add tests to check if it still works with upper/lower case ext.
     // ( FindPluginTypeFromBoardPath should be case insensitive)
@@ -284,8 +282,7 @@ BOOST_DATA_TEST_CASE( FindBoardPluginType, boost::unit_test::data::make( BoardPl
 
 BOOST_DATA_TEST_CASE( GuessLibraryPluginType, boost::unit_test::data::make( LibraryPluginCases ), c )
 {
-    wxString dataPath =
-            wxString::FromUTF8( KI_TEST::GetPcbnewTestDataDir() + c.m_file_rel_path );
+    wxString dataPath = wxString::FromUTF8( KI_TEST::GetPcbnewTestDataDir() + c.m_file_rel_path );
 
     BOOST_CHECK_EQUAL( PCB_IO_MGR::GuessPluginTypeFromLibPath( dataPath ), c.m_expected_type );
 
@@ -296,8 +293,7 @@ BOOST_DATA_TEST_CASE( GuessLibraryPluginType, boost::unit_test::data::make( Libr
 
 BOOST_DATA_TEST_CASE( CheckCanReadBoard, boost::unit_test::data::make( BoardPluginCases ), c )
 {
-    wxString dataPath =
-            wxString::FromUTF8( KI_TEST::GetPcbnewTestDataDir() + c.m_file_rel_path );
+    wxString dataPath = wxString::FromUTF8( KI_TEST::GetPcbnewTestDataDir() + c.m_file_rel_path );
 
     auto& pluginEntries = PCB_IO_MGR::PLUGIN_REGISTRY::Instance()->AllPlugins();
 
@@ -330,17 +326,15 @@ BOOST_AUTO_TEST_CASE( NestedTableRejectedByConvertLibrary )
     {
         wxFFileOutputStream out( table.GetFullPath() );
         BOOST_REQUIRE( out.IsOk() );
-        const char* contents =
-                "(fp_lib_table\n"
-                "  (version 7)\n"
-                "  (lib (name \"Battery\") (type \"KiCad\")"
-                " (uri \"${KICAD9_FOOTPRINT_DIR}/Battery.pretty\") (options \"\") (descr \"\"))\n"
-                ")\n";
+        const char* contents = "(fp_lib_table\n"
+                               "  (version 7)\n"
+                               "  (lib (name \"Battery\") (type \"KiCad\")"
+                               " (uri \"${KICAD9_FOOTPRINT_DIR}/Battery.pretty\") (options \"\") (descr \"\"))\n"
+                               ")\n";
         out.WriteAll( contents, std::strlen( contents ) );
     }
 
-    BOOST_REQUIRE_EQUAL( PCB_IO_MGR::GuessPluginTypeFromLibPath( table.GetFullPath() ),
-                         PCB_IO_MGR::NESTED_TABLE );
+    BOOST_REQUIRE_EQUAL( PCB_IO_MGR::GuessPluginTypeFromLibPath( table.GetFullPath() ), PCB_IO_MGR::NESTED_TABLE );
 
     // Migration appends the destination name as a .pretty directory; mirror that to confirm
     // nothing is written for a nested table.
@@ -349,8 +343,7 @@ BOOST_AUTO_TEST_CASE( NestedTableRejectedByConvertLibrary )
 
     std::map<std::string, UTF8> props;
 
-    BOOST_CHECK( !PCB_IO_MGR::ConvertLibrary( props, table.GetFullPath(), outLib.GetFullPath(),
-                                              nullptr ) );
+    BOOST_CHECK( !PCB_IO_MGR::ConvertLibrary( props, table.GetFullPath(), outLib.GetFullPath(), nullptr ) );
 
     // DirExists() on a full path tests the directory portion.
     BOOST_CHECK( !wxFileName::DirExists( outLib.GetFullPath() ) );

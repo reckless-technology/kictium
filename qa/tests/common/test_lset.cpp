@@ -26,64 +26,64 @@
 // Macros for easier test specification
 #define PCB_LAYER_COUNT PCB_LAYER_ID_COUNT
 
-BOOST_AUTO_TEST_SUITE(LSETTests)
+BOOST_AUTO_TEST_SUITE( LSETTests )
 
 // Initialize an empty LSET
-BOOST_AUTO_TEST_CASE(LSETConstructorEmpty)
+BOOST_AUTO_TEST_CASE( LSETConstructorEmpty )
 {
     LSET set;
-    BOOST_CHECK_EQUAL(set.count(), 0);
+    BOOST_CHECK_EQUAL( set.count(), 0 );
 }
 
 // Initialize LSET from another BASE_SET
-BOOST_AUTO_TEST_CASE(LSETConstructorFromBaseSet)
+BOOST_AUTO_TEST_CASE( LSETConstructorFromBaseSet )
 {
     BASE_SET base( PCB_LAYER_ID_COUNT );
-    base.set(F_Cu);
-    base.set(In1_Cu);
+    base.set( F_Cu );
+    base.set( In1_Cu );
 
-    LSET set(base);
-    BOOST_CHECK_EQUAL(set.count(), 2);
-    BOOST_CHECK(set.test(F_Cu));
-    BOOST_CHECK(set.test(In1_Cu));
+    LSET set( base );
+    BOOST_CHECK_EQUAL( set.count(), 2 );
+    BOOST_CHECK( set.test( F_Cu ) );
+    BOOST_CHECK( set.test( In1_Cu ) );
 }
 
 // Initialize LSET from a specific PCB_LAYER_ID
-BOOST_AUTO_TEST_CASE(LSETConstructorFromLayer)
+BOOST_AUTO_TEST_CASE( LSETConstructorFromLayer )
 {
     LSET set( { F_Cu } );
-    BOOST_CHECK_EQUAL(set.count(), 1);
-    BOOST_CHECK(set.test(F_Cu));
+    BOOST_CHECK_EQUAL( set.count(), 1 );
+    BOOST_CHECK( set.test( F_Cu ) );
 }
 
 // Initialize LSET from an initializer list
-BOOST_AUTO_TEST_CASE(LSETConstructorFromList)
+BOOST_AUTO_TEST_CASE( LSETConstructorFromList )
 {
-    LSET set({F_Cu, In1_Cu, In2_Cu});
-    BOOST_CHECK_EQUAL(set.count(), 3);
-    BOOST_CHECK(set.test(F_Cu));
-    BOOST_CHECK(set.test(In1_Cu));
-    BOOST_CHECK(set.test(In2_Cu));
+    LSET set( { F_Cu, In1_Cu, In2_Cu } );
+    BOOST_CHECK_EQUAL( set.count(), 3 );
+    BOOST_CHECK( set.test( F_Cu ) );
+    BOOST_CHECK( set.test( In1_Cu ) );
+    BOOST_CHECK( set.test( In2_Cu ) );
 }
 
 // Initialize LSET from LSEQ
-BOOST_AUTO_TEST_CASE(LSETConstructorFromSequence)
+BOOST_AUTO_TEST_CASE( LSETConstructorFromSequence )
 {
-    LSEQ seq = {F_Cu, In1_Cu, In2_Cu};
-    LSET set(seq);
-    BOOST_CHECK_EQUAL(set.count(), 3);
-    BOOST_CHECK(set.test(F_Cu));
-    BOOST_CHECK(set.test(In1_Cu));
-    BOOST_CHECK(set.test(In2_Cu));
+    LSEQ seq = { F_Cu, In1_Cu, In2_Cu };
+    LSET set( seq );
+    BOOST_CHECK_EQUAL( set.count(), 3 );
+    BOOST_CHECK( set.test( F_Cu ) );
+    BOOST_CHECK( set.test( In1_Cu ) );
+    BOOST_CHECK( set.test( In2_Cu ) );
 }
 
 // Test Containment Check
-BOOST_AUTO_TEST_CASE(LSETContains)
+BOOST_AUTO_TEST_CASE( LSETContains )
 {
-    LSET set({F_Cu, In1_Cu, In2_Cu});
-    BOOST_CHECK(set.Contains(F_Cu));
-    BOOST_CHECK(set.Contains(In1_Cu));
-    BOOST_CHECK(!set.Contains(In30_Cu));
+    LSET set( { F_Cu, In1_Cu, In2_Cu } );
+    BOOST_CHECK( set.Contains( F_Cu ) );
+    BOOST_CHECK( set.Contains( In1_Cu ) );
+    BOOST_CHECK( !set.Contains( In30_Cu ) );
 }
 
 BOOST_AUTO_TEST_CASE( LSETContainsAllWithDifferentSizes )
@@ -104,64 +104,66 @@ BOOST_AUTO_TEST_CASE( LSETContainsAllWithDifferentSizes )
 }
 
 // Test Sequence Generation
-BOOST_AUTO_TEST_CASE(LSETSequenceGeneration)
+BOOST_AUTO_TEST_CASE( LSETSequenceGeneration )
 {
-    LSET set({F_Cu, In1_Cu, In2_Cu});
+    LSET set( { F_Cu, In1_Cu, In2_Cu } );
 
     LSEQ sequence = set.Seq();
-    BOOST_CHECK_EQUAL(sequence.size(), 3);
-    BOOST_CHECK_EQUAL(sequence[0], F_Cu);
-    BOOST_CHECK_EQUAL(sequence[1], In1_Cu);
-    BOOST_CHECK_EQUAL(sequence[2], In2_Cu);
+    BOOST_CHECK_EQUAL( sequence.size(), 3 );
+    BOOST_CHECK_EQUAL( sequence[0], F_Cu );
+    BOOST_CHECK_EQUAL( sequence[1], In1_Cu );
+    BOOST_CHECK_EQUAL( sequence[2], In2_Cu );
 }
 
 // Test Hex and Binary Formatting
-BOOST_AUTO_TEST_CASE(LSETFormatting)
+BOOST_AUTO_TEST_CASE( LSETFormatting )
 {
-    LSET set({F_Cu, In1_Cu, In2_Cu});
+    LSET set( { F_Cu, In1_Cu, In2_Cu } );
 
     std::string hexString = set.FmtHex();
     std::string expectedHexString = "00000000_00000000_00000000_00000051"; // depends on bit ordering
 
-    BOOST_CHECK_EQUAL(hexString, expectedHexString);
+    BOOST_CHECK_EQUAL( hexString, expectedHexString );
 
     std::string binString = set.FmtBin();
-    std::string expectedBinString = "0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|"
-                                    "0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0101_0001"; // depends on bit ordering
+    std::string expectedBinString = "0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_"
+                                    "0000|"
+                                    "0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0101_"
+                                    "0001"; // depends on bit ordering
 
-    BOOST_CHECK_EQUAL(binString, expectedBinString);
+    BOOST_CHECK_EQUAL( binString, expectedBinString );
 }
 // Test ExtractLayer and Flip
-BOOST_AUTO_TEST_CASE(LSETManipulations)
+BOOST_AUTO_TEST_CASE( LSETManipulations )
 {
-    LSET set({F_Cu, In1_Cu, In2_Cu});
+    LSET set( { F_Cu, In1_Cu, In2_Cu } );
 
     // Test ExtractLayer: should extract the layer set or undefined if more than one
     PCB_LAYER_ID extractedLayer = set.ExtractLayer();
-    BOOST_CHECK_EQUAL(extractedLayer, UNDEFINED_LAYER);
+    BOOST_CHECK_EQUAL( extractedLayer, UNDEFINED_LAYER );
 
     // Test Flip: should swap front and back layers
     set.FlipStandardLayers( 4 );
-    BOOST_CHECK(set.Contains(B_Cu));
-    BOOST_CHECK(set.Contains(In1_Cu)); // Internal layers remain unchanged
+    BOOST_CHECK( set.Contains( B_Cu ) );
+    BOOST_CHECK( set.Contains( In1_Cu ) ); // Internal layers remain unchanged
 
     // Test setting a single layer
-    set = {F_Cu};
+    set = { F_Cu };
     extractedLayer = set.ExtractLayer();
-    BOOST_CHECK_EQUAL(extractedLayer, F_Cu);
+    BOOST_CHECK_EQUAL( extractedLayer, F_Cu );
     set.FlipStandardLayers();
     extractedLayer = set.ExtractLayer();
-    BOOST_CHECK_EQUAL(extractedLayer, B_Cu);
+    BOOST_CHECK_EQUAL( extractedLayer, B_Cu );
 }
 
 // Test Static Mask Methods
-BOOST_AUTO_TEST_CASE(LSETStaticMasks)
+BOOST_AUTO_TEST_CASE( LSETStaticMasks )
 {
     LSET internalCuMask = LSET::InternalCuMask();
-    BOOST_CHECK(internalCuMask.Contains(PCB_LAYER_ID::In1_Cu));
-    BOOST_CHECK(internalCuMask.Contains(PCB_LAYER_ID::In30_Cu));
-    BOOST_CHECK(!internalCuMask.Contains(PCB_LAYER_ID::F_Cu));
-    BOOST_CHECK(!internalCuMask.Contains(PCB_LAYER_ID::B_Cu));
+    BOOST_CHECK( internalCuMask.Contains( PCB_LAYER_ID::In1_Cu ) );
+    BOOST_CHECK( internalCuMask.Contains( PCB_LAYER_ID::In30_Cu ) );
+    BOOST_CHECK( !internalCuMask.Contains( PCB_LAYER_ID::F_Cu ) );
+    BOOST_CHECK( !internalCuMask.Contains( PCB_LAYER_ID::B_Cu ) );
 }
 
 // Auxiliary function to compare LSEQ objects
@@ -202,8 +204,7 @@ BOOST_AUTO_TEST_CASE( LSETSeqEmptyCase )
 BOOST_AUTO_TEST_CASE( LSETSeqStackupTop2BottomBaseCase )
 {
     LSET lset( { F_Cu, B_Cu, In1_Cu, In2_Cu, F_SilkS, B_SilkS, Edge_Cuts, Margin, Dwgs_User } );
-    LSEQ expected = { Edge_Cuts, Margin, Dwgs_User, F_SilkS, F_Cu,
-                      In1_Cu,    In2_Cu, B_Cu,      B_SilkS };
+    LSEQ expected = { Edge_Cuts, Margin, Dwgs_User, F_SilkS, F_Cu, In1_Cu, In2_Cu, B_Cu, B_SilkS };
 
     LSEQ result = lset.SeqStackupTop2Bottom( UNDEFINED_LAYER );
     BOOST_CHECK( compareLSEQ( result, expected ) );

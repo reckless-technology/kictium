@@ -50,24 +50,23 @@ void AssignDrillSymbols( std::vector<DRILL_CHART_GROUP>& aGroups, DRILL_SYMBOL_P
         }
     }
 
-    auto nextLetter =
-            [&]() -> wxString
-            {
-                for( int i = 0; i < 26 * 27; ++i )
-                {
-                    wxString candidate;
+    auto nextLetter = [&]() -> wxString
+    {
+        for( int i = 0; i < 26 * 27; ++i )
+        {
+            wxString candidate;
 
-                    if( i < 26 )
-                        candidate = wxString::Format( "%c", 'A' + i );
-                    else
-                        candidate = wxString::Format( "%c%c", 'A' + ( i / 26 ) - 1, 'A' + ( i % 26 ) );
+            if( i < 26 )
+                candidate = wxString::Format( "%c", 'A' + i );
+            else
+                candidate = wxString::Format( "%c%c", 'A' + ( i / 26 ) - 1, 'A' + ( i % 26 ) );
 
-                    if( !usedLetters.count( candidate ) )
-                        return candidate;
-                }
+            if( !usedLetters.count( candidate ) )
+                return candidate;
+        }
 
-                return wxT( "?" );
-            };
+        return wxT( "?" );
+    };
 
     for( DRILL_CHART_GROUP& group : aGroups )
     {
@@ -78,9 +77,7 @@ void AssignDrillSymbols( std::vector<DRILL_CHART_GROUP>& aGroups, DRILL_SYMBOL_P
 
         switch( aProfile.GetMarkPolicy() )
         {
-        case DRILL_MARK_POLICY::SIZE_TEXT:
-            assignment.m_MarkMode = DRILL_MARK_MODE::SIZE_TEXT;
-            break;
+        case DRILL_MARK_POLICY::SIZE_TEXT: assignment.m_MarkMode = DRILL_MARK_MODE::SIZE_TEXT; break;
 
         case DRILL_MARK_POLICY::LETTERS:
             assignment.m_MarkMode = DRILL_MARK_MODE::LETTER;
@@ -151,8 +148,8 @@ std::map<std::string, DRILL_SYMBOL_ASSIGNMENT> ResolveDrillSymbols( const BOARD&
 }
 
 
-std::map<KIID, std::vector<DRILL_SYMBOL_ENTRY>> ResolveDrillSymbolsByItem(
-        const BOARD& aBoard, const std::map<std::string, DRILL_SYMBOL_ASSIGNMENT>& aResolved )
+std::map<KIID, std::vector<DRILL_SYMBOL_ENTRY>>
+ResolveDrillSymbolsByItem( const BOARD& aBoard, const std::map<std::string, DRILL_SYMBOL_ASSIGNMENT>& aResolved )
 {
     const DRILL_SYMBOL_PROFILE& profile = aBoard.GetDesignSettings().GetDrillSymbolProfile();
 

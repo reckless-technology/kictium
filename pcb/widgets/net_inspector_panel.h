@@ -40,9 +40,8 @@ class NET_INSPECTOR_PANEL : public wxPanel
 {
 public:
     NET_INSPECTOR_PANEL( wxWindow* parent, EDA_BASE_FRAME* aFrame, wxWindowID id = wxID_ANY,
-                         const wxPoint& pos = wxDefaultPosition,
-                         const wxSize& size = wxSize( -1, -1 ), long style = wxTAB_TRAVERSAL,
-                         const wxString& name = wxEmptyString );
+                         const wxPoint& pos = wxDefaultPosition, const wxSize& size = wxSize( -1, -1 ),
+                         long style = wxTAB_TRAVERSAL, const wxString& name = wxEmptyString );
 
     ~NET_INSPECTOR_PANEL();
 
@@ -85,8 +84,8 @@ protected:
 protected:
     EDA_BASE_FRAME* m_frame;
 
-    wxGridBagSizer* m_sizerOuter;
-    wxSearchCtrl*   m_searchCtrl;
-    BITMAP_BUTTON*  m_configureBtn;
+    wxGridBagSizer*  m_sizerOuter;
+    wxSearchCtrl*    m_searchCtrl;
+    BITMAP_BUTTON*   m_configureBtn;
     WX_DATAVIEWCTRL* m_netsList;
 };

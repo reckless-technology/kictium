@@ -40,11 +40,11 @@ class UTF8;
  */
 struct SYMBOL_IMPORT_RECONCILE_RESULT
 {
-    int      m_linkedToSource = 0;   ///< schematic LIB_IDs re-pointed at a provenance source library
-    int      m_linkedToCache  = 0;   ///< schematic LIB_IDs re-pointed at the generated cache
-    int      m_unresolved     = 0;   ///< schematic LIB_IDs left unresolved
-    int      m_savedToCache   = 0;   ///< distinct definitions written into the cache library
-    wxString m_cacheNickname;        ///< nickname of the generated cache, empty if none written
+    int      m_linkedToSource = 0; ///< schematic LIB_IDs re-pointed at a provenance source library
+    int      m_linkedToCache = 0;  ///< schematic LIB_IDs re-pointed at the generated cache
+    int      m_unresolved = 0;     ///< schematic LIB_IDs left unresolved
+    int      m_savedToCache = 0;   ///< distinct definitions written into the cache library
+    wxString m_cacheNickname;      ///< nickname of the generated cache, empty if none written
 };
 
 /**
@@ -85,9 +85,8 @@ public:
 private:
     /// Write the residual definitions into an atomically-published .kicad_sym and register its row.
     /// @p aCacheDefs is keyed by the item name each definition takes in the cache.
-    void writeAndRegisterCache( const wxString&                        aCacheNickname,
-                                const std::map<wxString, LIB_SYMBOL*>& aCacheDefs,
-                                SYMBOL_IMPORT_RECONCILE_RESULT&        aResult );
+    void writeAndRegisterCache( const wxString& aCacheNickname, const std::map<wxString, LIB_SYMBOL*>& aCacheDefs,
+                                SYMBOL_IMPORT_RECONCILE_RESULT& aResult );
 
     /// Insert or refresh the project symbol-library-table row for the generated cache.
     /// Returns false when no project table exists or the row could not be created.
@@ -116,8 +115,7 @@ private:
  * @param[in] aReporter is the #REPORTER object to write status information to.
  */
 SYMBOL_IMPORT_RECONCILE_RESULT
-ReconcileImportedSymbols( SCH_IO& aPlugin, SCHEMATIC& aSchematic, PROJECT& aProject,
-                          const wxString& aSchematicPath,
+ReconcileImportedSymbols( SCH_IO& aPlugin, SCHEMATIC& aSchematic, PROJECT& aProject, const wxString& aSchematicPath,
                           const std::map<std::string, UTF8>* aProperties, REPORTER& aReporter );
 
 #endif // SYMBOL_IMPORT_RECONCILER_H

@@ -39,8 +39,9 @@ class LINK_HOLDER : public ITEM
 {
 public:
     LINK_HOLDER( PnsKind aKind ) :
-        ITEM( aKind )
-    {}
+            ITEM( aKind )
+    {
+    }
 
     /// Add a reference to an item registered in a #NODE that is a part of this line.
     void Link( LINKED_ITEM* aLink )
@@ -53,26 +54,19 @@ public:
 
     void Unlink( const LINKED_ITEM* aLink )
     {
-        wxCHECK_MSG( alg::contains( m_links, aLink ), /* void */,
-                     "Trying to unlink an item that is not linked" );
+        wxCHECK_MSG( alg::contains( m_links, aLink ), /* void */, "Trying to unlink an item that is not linked" );
         std::erase( m_links, aLink );
     }
 
     /// Return the list of links from the owning node that constitute this
     /// line (or NULL if the line is not linked).
-    std::vector<LINKED_ITEM*>& Links() { return m_links; }
+    std::vector<LINKED_ITEM*>&       Links() { return m_links; }
     const std::vector<LINKED_ITEM*>& Links() const { return m_links; }
 
-    bool IsLinked() const
-    {
-        return m_links.size() != 0;
-    }
+    bool IsLinked() const { return m_links.size() != 0; }
 
     /// Check if the segment aLink is a part of the line.
-    bool ContainsLink( const LINKED_ITEM* aItem ) const
-    {
-        return alg::contains( m_links, aItem );
-    }
+    bool ContainsLink( const LINKED_ITEM* aItem ) const { return alg::contains( m_links, aItem ); }
 
     LINKED_ITEM* GetLink( int aIndex ) const
     {
@@ -83,16 +77,10 @@ public:
     }
 
     /// Erase the linking information. Used to detach the line from the owning node.
-    virtual void ClearLinks()
-    {
-        m_links.clear();
-    }
+    virtual void ClearLinks() { m_links.clear(); }
 
     /// Return the number of segments that were assembled together to form this line.
-    int LinkCount() const
-    {
-        return m_links.size();
-    }
+    int LinkCount() const { return m_links.size(); }
 
     void ShowLinks() const
     {
@@ -112,10 +100,7 @@ public:
 
 protected:
     /// Copy m_links from the line \a aParent.
-    void copyLinks( const LINK_HOLDER* aParent )
-    {
-        m_links = aParent->m_links;
-    }
+    void copyLinks( const LINK_HOLDER* aParent ) { m_links = aParent->m_links; }
 
     /// List of segments in the owning NODE (ITEM::m_owner) that constitute this line, or NULL
     /// if the line is not a part of any node.

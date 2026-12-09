@@ -24,24 +24,20 @@
 #include <project.h>
 #include <wx/filename.h>
 
-static bool normalizeAbsolutePaths( const wxFileName& aPathA, const wxFileName& aPathB,
-                                    wxString* aResultPath )
+static bool normalizeAbsolutePaths( const wxFileName& aPathA, const wxFileName& aPathB, wxString* aResultPath )
 {
-    wxCHECK_MSG( aPathA.IsAbsolute(), false,
-                 aPathA.GetPath() + wxS( " is not an absolute path." ) );
-    wxCHECK_MSG( aPathB.IsAbsolute(), false,
-                 aPathB.GetPath() + wxS( " is not an absolute path." ) );
+    wxCHECK_MSG( aPathA.IsAbsolute(), false, aPathA.GetPath() + wxS( " is not an absolute path." ) );
+    wxCHECK_MSG( aPathB.IsAbsolute(), false, aPathB.GetPath() + wxS( " is not an absolute path." ) );
 
     if( aPathA.GetPath() == aPathB.GetPath() )
         return true;
 
     // Not sure all of volume checks are necessary since wxFileName::GetVolume() returns
     // an empty string if the path has no volume.
-    if( ( aPathA.GetDirCount() > aPathB.GetDirCount() )
-      || ( aPathA.HasVolume() && !aPathB.HasVolume() )
-      || ( !aPathA.HasVolume() && aPathB.HasVolume() )
-      || ( ( aPathA.HasVolume() && aPathB.HasVolume() )
-         && ( aPathA.GetVolume().CmpNoCase( aPathB.GetVolume() ) != 0 ) ) )
+    if( ( aPathA.GetDirCount() > aPathB.GetDirCount() ) || ( aPathA.HasVolume() && !aPathB.HasVolume() )
+        || ( !aPathA.HasVolume() && aPathB.HasVolume() )
+        || ( ( aPathA.HasVolume() && aPathB.HasVolume() )
+             && ( aPathA.GetVolume().CmpNoCase( aPathB.GetVolume() ) != 0 ) ) )
         return false;
 
     wxArrayString aDirs = aPathA.GetDirs();
@@ -70,8 +66,7 @@ static bool normalizeAbsolutePaths( const wxFileName& aPathA, const wxFileName& 
 }
 
 
-wxString NormalizePath( const wxFileName& aFilePath, const ENV_VAR_MAP* aEnvVars,
-                        const wxString& aProjectPath )
+wxString NormalizePath( const wxFileName& aFilePath, const ENV_VAR_MAP* aEnvVars, const wxString& aProjectPath )
 {
     wxFileName envPath;
     wxString   varName;
@@ -85,7 +80,7 @@ wxString NormalizePath( const wxFileName& aFilePath, const ENV_VAR_MAP* aEnvVars
         {
             // Don't bother normalizing paths that don't exist or the user cannot read.
             if( !wxFileName::DirExists( entry.second.GetValue() )
-                    || !wxFileName::IsDirReadable( entry.second.GetValue() ) )
+                || !wxFileName::IsDirReadable( entry.second.GetValue() ) )
             {
                 continue;
             }
@@ -101,8 +96,8 @@ wxString NormalizePath( const wxFileName& aFilePath, const ENV_VAR_MAP* aEnvVars
                 // Only use the variable if it removes more directories than the previous ones
                 if( newDepth > pathDepth )
                 {
-                    pathDepth     = newDepth;
-                    varName       = entry.first;
+                    pathDepth = newDepth;
+                    varName = entry.first;
                     remainingPath = tmp;
                 }
 
@@ -112,8 +107,8 @@ wxString NormalizePath( const wxFileName& aFilePath, const ENV_VAR_MAP* aEnvVars
         }
     }
 
-    if( varName.IsEmpty() && !aProjectPath.IsEmpty()
-        && wxFileName( aProjectPath ).IsAbsolute() && wxFileName( aFilePath ).IsAbsolute() )
+    if( varName.IsEmpty() && !aProjectPath.IsEmpty() && wxFileName( aProjectPath ).IsAbsolute()
+        && wxFileName( aFilePath ).IsAbsolute() )
     {
         envPath.SetPath( aProjectPath );
 
@@ -139,8 +134,7 @@ wxString NormalizePath( const wxFileName& aFilePath, const ENV_VAR_MAP* aEnvVars
 }
 
 
-wxString NormalizePath( const wxFileName& aFilePath, const ENV_VAR_MAP* aEnvVars,
-                        const PROJECT* aProject )
+wxString NormalizePath( const wxFileName& aFilePath, const ENV_VAR_MAP* aEnvVars, const PROJECT* aProject )
 {
     if( aProject )
         return NormalizePath( aFilePath, aEnvVars, aProject->GetProjectPath() );
@@ -167,8 +161,8 @@ wxString MakeRelativePath( const wxString& aPath, const wxString& aBaseDir )
 }
 
 
-wxString NormalizePathForProject( const wxString& aPath, const ENV_VAR_MAP* aEnvVars,
-                                  const wxString& aProjectPath, bool aAllowParentDirs )
+wxString NormalizePathForProject( const wxString& aPath, const ENV_VAR_MAP* aEnvVars, const wxString& aProjectPath,
+                                  bool aAllowParentDirs )
 {
     wxFileName fn( aPath );
 
@@ -204,8 +198,7 @@ static wxString createFilePath( const wxString& aPath, const wxString& aFileName
 }
 
 
-wxString ResolveFile( const wxString& aFileName, const ENV_VAR_MAP* aEnvVars,
-                      const PROJECT* aProject )
+wxString ResolveFile( const wxString& aFileName, const ENV_VAR_MAP* aEnvVars, const PROJECT* aProject )
 {
     wxFileName full( aFileName );
 

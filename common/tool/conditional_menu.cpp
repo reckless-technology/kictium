@@ -41,25 +41,22 @@ ACTION_MENU* CONDITIONAL_MENU::create() const
 }
 
 
-void CONDITIONAL_MENU::AddItem( const TOOL_ACTION& aAction, const SELECTION_CONDITION& aCondition,
-                                int aOrder )
+void CONDITIONAL_MENU::AddItem( const TOOL_ACTION& aAction, const SELECTION_CONDITION& aCondition, int aOrder )
 {
     wxASSERT( aAction.GetId() > 0 ); // Check if action was previously registered in ACTION_MANAGER
     addEntry( ENTRY( &aAction, aCondition, aOrder, false ) );
 }
 
 
-void CONDITIONAL_MENU::AddCheckItem( const TOOL_ACTION& aAction,
-                                     const SELECTION_CONDITION& aCondition, int aOrder )
+void CONDITIONAL_MENU::AddCheckItem( const TOOL_ACTION& aAction, const SELECTION_CONDITION& aCondition, int aOrder )
 {
     wxASSERT( aAction.GetId() > 0 ); // Check if action was previously registered in ACTION_MANAGER
     addEntry( ENTRY( &aAction, aCondition, aOrder, true ) );
 }
 
 
-void CONDITIONAL_MENU::AddItem( int aId, const wxString& aText, const wxString& aTooltip,
-                                BITMAPS aIcon, const SELECTION_CONDITION& aCondition,
-                                int aOrder )
+void CONDITIONAL_MENU::AddItem( int aId, const wxString& aText, const wxString& aTooltip, BITMAPS aIcon,
+                                const SELECTION_CONDITION& aCondition, int aOrder )
 {
     wxMenuItem item( nullptr, aId, aText, aTooltip, wxITEM_NORMAL );
 
@@ -70,9 +67,8 @@ void CONDITIONAL_MENU::AddItem( int aId, const wxString& aText, const wxString& 
 }
 
 
-void CONDITIONAL_MENU::AddCheckItem( int aId, const wxString& aText, const wxString& aTooltip,
-                                     BITMAPS aIcon, const SELECTION_CONDITION& aCondition,
-                                     int aOrder )
+void CONDITIONAL_MENU::AddCheckItem( int aId, const wxString& aText, const wxString& aTooltip, BITMAPS aIcon,
+                                     const SELECTION_CONDITION& aCondition, int aOrder )
 {
     wxMenuItem item( nullptr, aId, aText, aTooltip, wxITEM_CHECK );
 
@@ -83,8 +79,7 @@ void CONDITIONAL_MENU::AddCheckItem( int aId, const wxString& aText, const wxStr
 }
 
 
-void CONDITIONAL_MENU::AddMenu( ACTION_MENU* aMenu, const SELECTION_CONDITION& aCondition,
-                                int aOrder )
+void CONDITIONAL_MENU::AddMenu( ACTION_MENU* aMenu, const SELECTION_CONDITION& aCondition, int aOrder )
 {
     addEntry( ENTRY( aMenu, aCondition, aOrder ) );
 }
@@ -111,7 +106,7 @@ void CONDITIONAL_MENU::Resolve()
     UpdateAll();
 
     runOnSubmenus(
-            [] ( ACTION_MENU* aMenu )
+            []( ACTION_MENU* aMenu )
             {
                 CONDITIONAL_MENU* conditionalMenu = dynamic_cast<CONDITIONAL_MENU*>( aMenu );
 
@@ -126,7 +121,7 @@ void CONDITIONAL_MENU::Evaluate( const SELECTION& aSelection )
     Clear();
 
     // We try to avoid adding useless separators (when no menuitems between separators)
-    int menu_count = 0;     // number of menus since the latest separator
+    int menu_count = 0; // number of menus since the latest separator
 
     for( const ENTRY& entry : m_entries )
     {
@@ -160,11 +155,9 @@ void CONDITIONAL_MENU::Evaluate( const SELECTION& aSelection )
             break;
 
         case ENTRY::WXITEM:
-            menuItem = new wxMenuItem( this,
-                                       entry.wxItem()->GetId(),
-                                       wxGetTranslation( entry.wxItem()->GetItemLabel() ),
-                                       wxGetTranslation( entry.wxItem()->GetHelp() ),
-                                       entry.wxItem()->GetKind() );
+            menuItem =
+                    new wxMenuItem( this, entry.wxItem()->GetId(), wxGetTranslation( entry.wxItem()->GetItemLabel() ),
+                                    wxGetTranslation( entry.wxItem()->GetHelp() ), entry.wxItem()->GetKind() );
 
             if( !!entry.GetIcon() )
                 KIUI::AddBitmapToMenuItem( menuItem, KiBitmap( entry.GetIcon() ) );
@@ -182,9 +175,7 @@ void CONDITIONAL_MENU::Evaluate( const SELECTION& aSelection )
             menu_count = 0;
             break;
 
-        default:
-            wxASSERT( false );
-            break;
+        default: wxASSERT( false ); break;
         }
     }
 
@@ -204,7 +195,7 @@ void CONDITIONAL_MENU::Evaluate( const SELECTION& aSelection )
 
 void CONDITIONAL_MENU::addEntry( ENTRY aEntry )
 {
-    if( aEntry.Order() < 0 )        // Any order, so give it any order number
+    if( aEntry.Order() < 0 ) // Any order, so give it any order number
         aEntry.SetOrder( m_entries.size() );
 
     std::list<ENTRY>::iterator it = m_entries.begin();
@@ -224,29 +215,21 @@ CONDITIONAL_MENU::ENTRY::ENTRY( const ENTRY& aEntry )
 
     switch( aEntry.m_type )
     {
-    case ACTION:
-        m_data.action = aEntry.m_data.action;
-        break;
+    case ACTION: m_data.action = aEntry.m_data.action; break;
 
-    case MENU:
-        m_data.menu = aEntry.m_data.menu;
-        break;
+    case MENU: m_data.menu = aEntry.m_data.menu; break;
 
     case WXITEM:
         // We own the wxItem, so we need to make a new one for the new object
-        m_data.wxItem = new wxMenuItem( nullptr,
-                                        aEntry.m_data.wxItem->GetId(),
-                                        aEntry.m_data.wxItem->GetItemLabel(),
-                                        aEntry.m_data.wxItem->GetHelp(),
-                                        aEntry.m_data.wxItem->GetKind() );
+        m_data.wxItem = new wxMenuItem( nullptr, aEntry.m_data.wxItem->GetId(), aEntry.m_data.wxItem->GetItemLabel(),
+                                        aEntry.m_data.wxItem->GetHelp(), aEntry.m_data.wxItem->GetKind() );
         break;
 
-    case SEPARATOR:
-        break; //No data to copy
+    case SEPARATOR: break; //No data to copy
     }
 
-    m_condition        = aEntry.m_condition;
-    m_order            = aEntry.m_order;
+    m_condition = aEntry.m_condition;
+    m_order = aEntry.m_order;
     m_isCheckmarkEntry = aEntry.m_isCheckmarkEntry;
 }
 
@@ -256,4 +239,3 @@ CONDITIONAL_MENU::ENTRY::~ENTRY()
     if( WXITEM == m_type )
         delete m_data.wxItem;
 }
-

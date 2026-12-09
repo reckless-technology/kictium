@@ -29,11 +29,9 @@
 
 namespace
 {
-bool validateAssetUrl( const REMOTE_PROVIDER_METADATA& aProvider, const wxString& aUrl,
-                       wxString& aError )
+bool validateAssetUrl( const REMOTE_PROVIDER_METADATA& aProvider, const wxString& aUrl, wxString& aError )
 {
-    if( !ValidateRemoteUrlSecurity( aUrl, aProvider.allow_insecure_localhost, aError,
-                                     _( "Remote asset URL" ) ) )
+    if( !ValidateRemoteUrlSecurity( aUrl, aProvider.allow_insecure_localhost, aError, _( "Remote asset URL" ) ) )
     {
         return false;
     }
@@ -41,9 +39,8 @@ bool validateAssetUrl( const REMOTE_PROVIDER_METADATA& aProvider, const wxString
     const wxString assetOrigin = NormalizedUrlOrigin( aUrl );
     const wxString apiOrigin = NormalizedUrlOrigin( aProvider.api_base_url );
     const wxString panelOrigin = NormalizedUrlOrigin( aProvider.panel_url );
-    const bool originAllowed =
-            ( !apiOrigin.IsEmpty() && assetOrigin == apiOrigin )
-            || ( !panelOrigin.IsEmpty() && assetOrigin == panelOrigin );
+    const bool     originAllowed = ( !apiOrigin.IsEmpty() && assetOrigin == apiOrigin )
+                                   || ( !panelOrigin.IsEmpty() && assetOrigin == panelOrigin );
 
     if( assetOrigin.IsEmpty() || !originAllowed )
     {
@@ -111,11 +108,10 @@ REMOTE_SYMBOL_DOWNLOAD_MANAGER::REMOTE_SYMBOL_DOWNLOAD_MANAGER( FETCH_HANDLER aH
 }
 
 
-bool REMOTE_SYMBOL_DOWNLOAD_MANAGER::DownloadAndVerify( const REMOTE_PROVIDER_METADATA& aProvider,
+bool REMOTE_SYMBOL_DOWNLOAD_MANAGER::DownloadAndVerify( const REMOTE_PROVIDER_METADATA&   aProvider,
                                                         const REMOTE_PROVIDER_PART_ASSET& aAsset,
-                                                        long long aRemainingBudget,
-                                                        REMOTE_SYMBOL_FETCHED_ASSET& aFetched,
-                                                        wxString& aError ) const
+                                                        long long                         aRemainingBudget,
+                                                        REMOTE_SYMBOL_FETCHED_ASSET& aFetched, wxString& aError ) const
 {
     aFetched = REMOTE_SYMBOL_FETCHED_ASSET();
     aError.clear();

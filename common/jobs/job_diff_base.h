@@ -47,8 +47,8 @@ public:
         SVG
     };
 
-    wxString      m_inputA;         ///< Reference document (file or directory)
-    wxString      m_inputB;         ///< Comparison document (file or directory)
+    wxString      m_inputA; ///< Reference document (file or directory)
+    wxString      m_inputB; ///< Comparison document (file or directory)
     OUTPUT_FORMAT m_format = OUTPUT_FORMAT::JSON;
     bool          m_exitCodeOnly = false;
 

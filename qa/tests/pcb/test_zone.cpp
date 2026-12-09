@@ -290,8 +290,8 @@ BOOST_AUTO_TEST_CASE( ZoneMergeMergeSameGeomDifferentOrder )
     BOOST_TEST( merged[0]->GetNumCorners() == 4 );
 }
 
-static PCB_VIA* AddVia( BOARD& aBoard, const VECTOR2I& aPos, int aNetCode,
-                        PCB_LAYER_ID aTopLayer = F_Cu, PCB_LAYER_ID aBotLayer = B_Cu )
+static PCB_VIA* AddVia( BOARD& aBoard, const VECTOR2I& aPos, int aNetCode, PCB_LAYER_ID aTopLayer = F_Cu,
+                        PCB_LAYER_ID aBotLayer = B_Cu )
 {
     PCB_VIA* via = new PCB_VIA( &aBoard );
     via->SetPadstackMode( PADSTACK::MODE::NORMAL );
@@ -330,14 +330,12 @@ BOOST_AUTO_TEST_CASE( AutoPriority_NonOverlapping )
     NETINFO_ITEM* netB = new NETINFO_ITEM( &m_board, wxT( "NetB" ) );
     m_board.Add( netB );
 
-    std::unique_ptr<ZONE> zoneA = CreateSquareZone( m_board, F_Cu,
-                                                    VECTOR2I( 0, 0 ),
+    std::unique_ptr<ZONE> zoneA = CreateSquareZone( m_board, F_Cu, VECTOR2I( 0, 0 ),
                                                     VECTOR2I( pcbIUScale.mmToIU( 10 ), pcbIUScale.mmToIU( 10 ) ) );
     zoneA->SetNetCode( netA->GetNetCode() );
     zoneA->SetAssignedPriority( 5 );
 
-    std::unique_ptr<ZONE> zoneB = CreateSquareZone( m_board, F_Cu,
-                                                    VECTOR2I( pcbIUScale.mmToIU( 20 ), 0 ),
+    std::unique_ptr<ZONE> zoneB = CreateSquareZone( m_board, F_Cu, VECTOR2I( pcbIUScale.mmToIU( 20 ), 0 ),
                                                     VECTOR2I( pcbIUScale.mmToIU( 10 ), pcbIUScale.mmToIU( 10 ) ) );
     zoneB->SetNetCode( netB->GetNetCode() );
     zoneB->SetAssignedPriority( 10 );
@@ -360,14 +358,13 @@ BOOST_AUTO_TEST_CASE( AutoPriority_ItemCountWins )
     NETINFO_ITEM* netB = new NETINFO_ITEM( &m_board, wxT( "NetB" ) );
     m_board.Add( netB );
 
-    std::unique_ptr<ZONE> zoneA = CreateSquareZone( m_board, F_Cu,
-                                                    VECTOR2I( 0, 0 ),
+    std::unique_ptr<ZONE> zoneA = CreateSquareZone( m_board, F_Cu, VECTOR2I( 0, 0 ),
                                                     VECTOR2I( pcbIUScale.mmToIU( 20 ), pcbIUScale.mmToIU( 20 ) ) );
     zoneA->SetNetCode( netA->GetNetCode() );
 
-    std::unique_ptr<ZONE> zoneB = CreateSquareZone( m_board, F_Cu,
-                                                    VECTOR2I( pcbIUScale.mmToIU( 5 ), pcbIUScale.mmToIU( 5 ) ),
-                                                    VECTOR2I( pcbIUScale.mmToIU( 10 ), pcbIUScale.mmToIU( 10 ) ) );
+    std::unique_ptr<ZONE> zoneB =
+            CreateSquareZone( m_board, F_Cu, VECTOR2I( pcbIUScale.mmToIU( 5 ), pcbIUScale.mmToIU( 5 ) ),
+                              VECTOR2I( pcbIUScale.mmToIU( 10 ), pcbIUScale.mmToIU( 10 ) ) );
     zoneB->SetNetCode( netB->GetNetCode() );
 
     ZONE* ptrA = zoneA.get();
@@ -393,14 +390,13 @@ BOOST_AUTO_TEST_CASE( AutoPriority_SimilarCountsSmallerWins )
     NETINFO_ITEM* netB = new NETINFO_ITEM( &m_board, wxT( "NetB" ) );
     m_board.Add( netB );
 
-    std::unique_ptr<ZONE> zoneA = CreateSquareZone( m_board, F_Cu,
-                                                    VECTOR2I( 0, 0 ),
+    std::unique_ptr<ZONE> zoneA = CreateSquareZone( m_board, F_Cu, VECTOR2I( 0, 0 ),
                                                     VECTOR2I( pcbIUScale.mmToIU( 30 ), pcbIUScale.mmToIU( 30 ) ) );
     zoneA->SetNetCode( netA->GetNetCode() );
 
-    std::unique_ptr<ZONE> zoneB = CreateSquareZone( m_board, F_Cu,
-                                                    VECTOR2I( pcbIUScale.mmToIU( 5 ), pcbIUScale.mmToIU( 5 ) ),
-                                                    VECTOR2I( pcbIUScale.mmToIU( 10 ), pcbIUScale.mmToIU( 10 ) ) );
+    std::unique_ptr<ZONE> zoneB =
+            CreateSquareZone( m_board, F_Cu, VECTOR2I( pcbIUScale.mmToIU( 5 ), pcbIUScale.mmToIU( 5 ) ),
+                              VECTOR2I( pcbIUScale.mmToIU( 10 ), pcbIUScale.mmToIU( 10 ) ) );
     zoneB->SetNetCode( netB->GetNetCode() );
 
     ZONE* ptrA = zoneA.get();
@@ -428,15 +424,14 @@ BOOST_AUTO_TEST_CASE( AutoPriority_MultiLayerAggregate )
     NETINFO_ITEM* netB = new NETINFO_ITEM( &m_board, wxT( "NetB" ) );
     m_board.Add( netB );
 
-    std::unique_ptr<ZONE> zoneA = CreateSquareZone( m_board, F_Cu,
-                                                    VECTOR2I( 0, 0 ),
+    std::unique_ptr<ZONE> zoneA = CreateSquareZone( m_board, F_Cu, VECTOR2I( 0, 0 ),
                                                     VECTOR2I( pcbIUScale.mmToIU( 20 ), pcbIUScale.mmToIU( 20 ) ) );
     zoneA->SetLayerSet( LSET( { F_Cu, B_Cu } ) );
     zoneA->SetNetCode( netA->GetNetCode() );
 
-    std::unique_ptr<ZONE> zoneB = CreateSquareZone( m_board, F_Cu,
-                                                    VECTOR2I( pcbIUScale.mmToIU( 5 ), pcbIUScale.mmToIU( 5 ) ),
-                                                    VECTOR2I( pcbIUScale.mmToIU( 10 ), pcbIUScale.mmToIU( 10 ) ) );
+    std::unique_ptr<ZONE> zoneB =
+            CreateSquareZone( m_board, F_Cu, VECTOR2I( pcbIUScale.mmToIU( 5 ), pcbIUScale.mmToIU( 5 ) ),
+                              VECTOR2I( pcbIUScale.mmToIU( 10 ), pcbIUScale.mmToIU( 10 ) ) );
     zoneB->SetLayerSet( LSET( { F_Cu, B_Cu } ) );
     zoneB->SetNetCode( netB->GetNetCode() );
 
@@ -463,14 +458,13 @@ BOOST_AUTO_TEST_CASE( AutoPriority_SameNetEqualPriority )
     NETINFO_ITEM* net = new NETINFO_ITEM( &m_board, wxT( "SharedNet" ) );
     m_board.Add( net );
 
-    std::unique_ptr<ZONE> zoneA = CreateSquareZone( m_board, F_Cu,
-                                                    VECTOR2I( 0, 0 ),
+    std::unique_ptr<ZONE> zoneA = CreateSquareZone( m_board, F_Cu, VECTOR2I( 0, 0 ),
                                                     VECTOR2I( pcbIUScale.mmToIU( 30 ), pcbIUScale.mmToIU( 30 ) ) );
     zoneA->SetNetCode( net->GetNetCode() );
 
-    std::unique_ptr<ZONE> zoneB = CreateSquareZone( m_board, F_Cu,
-                                                    VECTOR2I( pcbIUScale.mmToIU( 5 ), pcbIUScale.mmToIU( 5 ) ),
-                                                    VECTOR2I( pcbIUScale.mmToIU( 10 ), pcbIUScale.mmToIU( 10 ) ) );
+    std::unique_ptr<ZONE> zoneB =
+            CreateSquareZone( m_board, F_Cu, VECTOR2I( pcbIUScale.mmToIU( 5 ), pcbIUScale.mmToIU( 5 ) ),
+                              VECTOR2I( pcbIUScale.mmToIU( 10 ), pcbIUScale.mmToIU( 10 ) ) );
     zoneB->SetNetCode( net->GetNetCode() );
 
     ZONE* ptrA = zoneA.get();
@@ -496,14 +490,12 @@ BOOST_AUTO_TEST_CASE( AutoPriority_EqualAreaNoChange )
     m_board.Add( netB );
 
     // Two identical-sized overlapping zones with no items in the overlap
-    std::unique_ptr<ZONE> zoneA = CreateSquareZone( m_board, F_Cu,
-                                                    VECTOR2I( 0, 0 ),
+    std::unique_ptr<ZONE> zoneA = CreateSquareZone( m_board, F_Cu, VECTOR2I( 0, 0 ),
                                                     VECTOR2I( pcbIUScale.mmToIU( 20 ), pcbIUScale.mmToIU( 20 ) ) );
     zoneA->SetNetCode( netA->GetNetCode() );
     zoneA->SetAssignedPriority( 50 );
 
-    std::unique_ptr<ZONE> zoneB = CreateSquareZone( m_board, F_Cu,
-                                                    VECTOR2I( 0, 0 ),
+    std::unique_ptr<ZONE> zoneB = CreateSquareZone( m_board, F_Cu, VECTOR2I( 0, 0 ),
                                                     VECTOR2I( pcbIUScale.mmToIU( 20 ), pcbIUScale.mmToIU( 20 ) ) );
     zoneB->SetNetCode( netB->GetNetCode() );
     zoneB->SetAssignedPriority( 50 );
@@ -532,19 +524,18 @@ BOOST_AUTO_TEST_CASE( AutoPriority_SameNetGroupInheritsEdge )
     // Large GND zone (A) overlaps with small VCC zone (C).
     // Small GND zone (B) overlaps with A but NOT with C.
     // A should beat C (more items), and B should inherit A's priority.
-    std::unique_ptr<ZONE> zoneA = CreateSquareZone( m_board, F_Cu,
-                                                    VECTOR2I( 0, 0 ),
+    std::unique_ptr<ZONE> zoneA = CreateSquareZone( m_board, F_Cu, VECTOR2I( 0, 0 ),
                                                     VECTOR2I( pcbIUScale.mmToIU( 40 ), pcbIUScale.mmToIU( 40 ) ) );
     zoneA->SetNetCode( netGND->GetNetCode() );
 
-    std::unique_ptr<ZONE> zoneB = CreateSquareZone( m_board, F_Cu,
-                                                    VECTOR2I( pcbIUScale.mmToIU( 25 ), pcbIUScale.mmToIU( 25 ) ),
-                                                    VECTOR2I( pcbIUScale.mmToIU( 10 ), pcbIUScale.mmToIU( 10 ) ) );
+    std::unique_ptr<ZONE> zoneB =
+            CreateSquareZone( m_board, F_Cu, VECTOR2I( pcbIUScale.mmToIU( 25 ), pcbIUScale.mmToIU( 25 ) ),
+                              VECTOR2I( pcbIUScale.mmToIU( 10 ), pcbIUScale.mmToIU( 10 ) ) );
     zoneB->SetNetCode( netGND->GetNetCode() );
 
-    std::unique_ptr<ZONE> zoneC = CreateSquareZone( m_board, F_Cu,
-                                                    VECTOR2I( pcbIUScale.mmToIU( 5 ), pcbIUScale.mmToIU( 5 ) ),
-                                                    VECTOR2I( pcbIUScale.mmToIU( 10 ), pcbIUScale.mmToIU( 10 ) ) );
+    std::unique_ptr<ZONE> zoneC =
+            CreateSquareZone( m_board, F_Cu, VECTOR2I( pcbIUScale.mmToIU( 5 ), pcbIUScale.mmToIU( 5 ) ),
+                              VECTOR2I( pcbIUScale.mmToIU( 10 ), pcbIUScale.mmToIU( 10 ) ) );
     zoneC->SetNetCode( netVCC->GetNetCode() );
 
     ZONE* ptrA = zoneA.get();
@@ -578,8 +569,7 @@ BOOST_AUTO_TEST_CASE( AutoPriority_SameNetGroupInheritsEdge )
  */
 BOOST_AUTO_TEST_CASE( RuleAreaCoverageAreaNotZero )
 {
-    std::unique_ptr<ZONE> ruleArea = CreateSquareZone( m_board, F_Cu,
-                                                       VECTOR2I( 0, 0 ),
+    std::unique_ptr<ZONE> ruleArea = CreateSquareZone( m_board, F_Cu, VECTOR2I( 0, 0 ),
                                                        VECTOR2I( pcbIUScale.mmToIU( 20 ), pcbIUScale.mmToIU( 20 ) ) );
     ruleArea->SetIsRuleArea( true );
 
@@ -608,19 +598,17 @@ BOOST_AUTO_TEST_CASE( RuleAreaCoverageAreaNotZero )
  */
 BOOST_AUTO_TEST_CASE( FilledZoneCoverageUsesFilledPolygons )
 {
-    std::unique_ptr<ZONE> zone = CreateSquareZone( m_board, F_Cu,
-                                                   VECTOR2I( 0, 0 ),
+    std::unique_ptr<ZONE> zone = CreateSquareZone( m_board, F_Cu, VECTOR2I( 0, 0 ),
                                                    VECTOR2I( pcbIUScale.mmToIU( 20 ), pcbIUScale.mmToIU( 20 ) ) );
 
     // Fill only a small 2 mm x 2 mm island, far smaller than the 20 mm x 20 mm outline.
     SHAPE_POLY_SET fill;
-    fill.AddOutline( KIGEOM::BoxToLineChain( BOX2I( VECTOR2I( 0, 0 ),
-                                                    VECTOR2I( pcbIUScale.mmToIU( 2 ), pcbIUScale.mmToIU( 2 ) ) ) ) );
+    fill.AddOutline( KIGEOM::BoxToLineChain(
+            BOX2I( VECTOR2I( 0, 0 ), VECTOR2I( pcbIUScale.mmToIU( 2 ), pcbIUScale.mmToIU( 2 ) ) ) ) );
     zone->SetFilledPolysList( F_Cu, fill );
 
     double expected = (double) pcbIUScale.mmToIU( 2 ) * pcbIUScale.mmToIU( 2 );
-    BOOST_TEST( zone->GetCoverageArea( 0 ) == expected,
-                boost::test_tools::tolerance( 0.001 ) );
+    BOOST_TEST( zone->GetCoverageArea( 0 ) == expected, boost::test_tools::tolerance( 0.001 ) );
 }
 
 

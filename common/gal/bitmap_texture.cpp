@@ -37,8 +37,8 @@ wxImage FitImageToTexture( const wxImage& aImage, int aMaxTextureSize )
     if( aMaxTextureSize <= 0 || ( width <= aMaxTextureSize && height <= aMaxTextureSize ) )
         return aImage;
 
-    const double scale = std::min( static_cast<double>( aMaxTextureSize ) / width,
-                                   static_cast<double>( aMaxTextureSize ) / height );
+    const double scale =
+            std::min( static_cast<double>( aMaxTextureSize ) / width, static_cast<double>( aMaxTextureSize ) / height );
 
     const int newWidth = std::clamp( KiROUND( width * scale ), 1, aMaxTextureSize );
     const int newHeight = std::clamp( KiROUND( height * scale ), 1, aMaxTextureSize );

@@ -71,7 +71,8 @@ BOOST_FIXTURE_TEST_CASE( DRCLineWidth, DRC_LINE_WIDTH_FIXTURE )
     std::vector<int> codes;
 
     bds.m_DRCEngine->SetViolationHandler(
-            [&]( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos [[maybe_unused]], int aLayer [[maybe_unused]],
+            [&]( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos [[maybe_unused]],
+                 int                                       aLayer [[maybe_unused]],
                  const std::function<void( PCB_MARKER* )>& aPathGenerator [[maybe_unused]] )
             {
                 codes.push_back( aItem->GetErrorCode() );
@@ -112,7 +113,7 @@ BOOST_FIXTURE_TEST_CASE( DRCLineWidthShowMatches, DRC_LINE_WIDTH_FIXTURE )
     KI_TEST::LoadBoard( m_settingsManager, "test_drc_linewidth", m_board );
     BOOST_REQUIRE( m_board );
 
-    auto rule = std::make_shared<DRC_RULE>( wxT( "widths" ) );
+    auto           rule = std::make_shared<DRC_RULE>( wxT( "widths" ) );
     DRC_CONSTRAINT constraint( LINE_WIDTH_CONSTRAINT );
     rule->AddConstraint( constraint );
 

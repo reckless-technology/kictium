@@ -45,7 +45,7 @@
 #include <sch_io/orcad/sch_io_orcad.h>
 #include <sch_io/easypc/sch_io_easypc.h>
 #include <sch_io/target3001/sch_io_target3001.h>
-#include <common.h>     // for ExpandEnvVarSubstitutions
+#include <common.h> // for ExpandEnvVarSubstitutions
 #include <ki_exception.h>
 
 #include <wildcards_and_files_ext.h>
@@ -55,9 +55,8 @@
 #include <sch_field.h>
 #include <libraries/library_table_parser.h>
 
-#define FMT_UNIMPLEMENTED   _( "Plugin '%s' does not implement the '%s' function." )
-#define FMT_NOTFOUND        _( "Plugin type '%s' is not found." )
-
+#define FMT_UNIMPLEMENTED _( "Plugin '%s' does not implement the '%s' function." )
+#define FMT_NOTFOUND _( "Plugin type '%s' is not found." )
 
 
 // Some day plugins might be in separate DLL/DSOs, simply because of numbers of them
@@ -79,25 +78,25 @@ SCH_IO* SCH_IO_MGR::FindPlugin( SCH_FILE_T aFileType )
 
     switch( aFileType )
     {
-    case SCH_KICAD:           return new SCH_IO_KICAD_SEXPR();
-    case SCH_LEGACY:          return new SCH_IO_KICAD_LEGACY();
-    case SCH_ALTIUM:          return new SCH_IO_ALTIUM();
+    case SCH_KICAD: return new SCH_IO_KICAD_SEXPR();
+    case SCH_LEGACY: return new SCH_IO_KICAD_LEGACY();
+    case SCH_ALTIUM: return new SCH_IO_ALTIUM();
     case SCH_CADSTAR_ARCHIVE: return new SCH_IO_CADSTAR_ARCHIVE();
-    case SCH_DATABASE:        return new SCH_IO_DATABASE();
-    case SCH_EAGLE:           return new SCH_IO_EAGLE();
-    case SCH_EASYEDA:         return new SCH_IO_EASYEDA();
-    case SCH_EASYEDAPRO:      return new SCH_IO_EASYEDAPRO();
-    case SCH_EASYEDAPRO_V3:   return new SCH_IO_EASYEDAPRO_V3();
-    case SCH_GEDA:            return new SCH_IO_GEDA();
-    case SCH_LTSPICE:         return new SCH_IO_LTSPICE();
-    case SCH_HTTP:            return new SCH_IO_HTTP_LIB();
-    case SCH_PADS:            return new SCH_IO_PADS();
-    case SCH_DIPTRACE:        return new SCH_IO_DIPTRACE();
-    case SCH_PCAD:            return new SCH_IO_PCAD();
-    case SCH_ORCAD:           return new SCH_IO_ORCAD();
-    case SCH_EASYPC:          return new SCH_IO_EASYPC();
-    case SCH_TARGET3001:      return new SCH_IO_TARGET3001();
-    default:                  return nullptr;
+    case SCH_DATABASE: return new SCH_IO_DATABASE();
+    case SCH_EAGLE: return new SCH_IO_EAGLE();
+    case SCH_EASYEDA: return new SCH_IO_EASYEDA();
+    case SCH_EASYEDAPRO: return new SCH_IO_EASYEDAPRO();
+    case SCH_EASYEDAPRO_V3: return new SCH_IO_EASYEDAPRO_V3();
+    case SCH_GEDA: return new SCH_IO_GEDA();
+    case SCH_LTSPICE: return new SCH_IO_LTSPICE();
+    case SCH_HTTP: return new SCH_IO_HTTP_LIB();
+    case SCH_PADS: return new SCH_IO_PADS();
+    case SCH_DIPTRACE: return new SCH_IO_DIPTRACE();
+    case SCH_PCAD: return new SCH_IO_PCAD();
+    case SCH_ORCAD: return new SCH_IO_ORCAD();
+    case SCH_EASYPC: return new SCH_IO_EASYPC();
+    case SCH_TARGET3001: return new SCH_IO_TARGET3001();
+    default: return nullptr;
     }
 }
 
@@ -110,26 +109,26 @@ const wxString SCH_IO_MGR::ShowType( SCH_FILE_T aFileType )
 
     switch( aFileType )
     {
-    case SCH_KICAD:           return wxString( wxT( "KiCad" ) );
-    case SCH_LEGACY:          return wxString( wxT( "Legacy" ) );
-    case SCH_ALTIUM:          return wxString( wxT( "Altium" ) );
+    case SCH_KICAD: return wxString( wxT( "KiCad" ) );
+    case SCH_LEGACY: return wxString( wxT( "Legacy" ) );
+    case SCH_ALTIUM: return wxString( wxT( "Altium" ) );
     case SCH_CADSTAR_ARCHIVE: return wxString( wxT( "CADSTAR Schematic Archive" ) );
-    case SCH_DATABASE:        return wxString( wxT( "Database" ) );
-    case SCH_EAGLE:           return wxString( wxT( "EAGLE" ) );
-    case SCH_EASYEDA:         return wxString( wxT( "EasyEDA (JLCEDA) Std" ) );
-    case SCH_EASYEDAPRO:      return wxString( wxT( "EasyEDA (JLCEDA) Pro" ) );
+    case SCH_DATABASE: return wxString( wxT( "Database" ) );
+    case SCH_EAGLE: return wxString( wxT( "EAGLE" ) );
+    case SCH_EASYEDA: return wxString( wxT( "EasyEDA (JLCEDA) Std" ) );
+    case SCH_EASYEDAPRO: return wxString( wxT( "EasyEDA (JLCEDA) Pro" ) );
     case SCH_EASYEDAPRO_V3: return wxString( wxT( "EasyEDA (JLCEDA) Pro v3" ) );
-    case SCH_GEDA:            return wxString( wxT( "gEDA / Lepton EDA" ) );
-    case SCH_LTSPICE:         return wxString( wxT( "LTspice" ) );
-    case SCH_HTTP:            return wxString( wxT( "HTTP" ) );
-    case SCH_PADS:            return wxString( wxT( "PADS Logic" ) );
-    case SCH_DIPTRACE:        return wxString( wxT( "DipTrace" ) );
-    case SCH_PCAD:            return wxString( wxT( "P-CAD" ) );
-    case SCH_ORCAD:           return wxString( wxT( "OrCAD" ) );
-    case SCH_EASYPC:          return wxString( wxT( "Easy-PC" ) );
-    case SCH_TARGET3001:      return wxString( wxT( "TARGET 3001!" ) );
-    case SCH_NESTED_TABLE:    return LIBRARY_TABLE_ROW::TABLE_TYPE_NAME;
-    default:                  return wxString::Format( _( "Unknown SCH_FILE_T value: %d" ), aFileType );
+    case SCH_GEDA: return wxString( wxT( "gEDA / Lepton EDA" ) );
+    case SCH_LTSPICE: return wxString( wxT( "LTspice" ) );
+    case SCH_HTTP: return wxString( wxT( "HTTP" ) );
+    case SCH_PADS: return wxString( wxT( "PADS Logic" ) );
+    case SCH_DIPTRACE: return wxString( wxT( "DipTrace" ) );
+    case SCH_PCAD: return wxString( wxT( "P-CAD" ) );
+    case SCH_ORCAD: return wxString( wxT( "OrCAD" ) );
+    case SCH_EASYPC: return wxString( wxT( "Easy-PC" ) );
+    case SCH_TARGET3001: return wxString( wxT( "TARGET 3001!" ) );
+    case SCH_NESTED_TABLE: return LIBRARY_TABLE_ROW::TABLE_TYPE_NAME;
+    default: return wxString::Format( _( "Unknown SCH_FILE_T value: %d" ), aFileType );
     }
 }
 
@@ -211,7 +210,7 @@ SCH_IO_MGR::SCH_FILE_T SCH_IO_MGR::GuessPluginTypeFromLibPath( const wxString& a
         // of the file, just know if aLibPath file type can be handled.
         if( fileType == SCH_IO_MGR::SCH_KICAD && ( aCtl & KICTL_CREATE ) )
         {
-            if( pi->SCH_IO::CanReadLibrary( aLibPath ) )    // Test only the file ext
+            if( pi->SCH_IO::CanReadLibrary( aLibPath ) ) // Test only the file ext
                 return fileType;
         }
         else
@@ -321,7 +320,7 @@ bool SCH_IO_MGR::ConvertLibrary( std::map<std::string, UTF8>* aOldFileProps, con
             symbol->SetName( EscapeString( symbol->GetName(), CTX_LIBID ) );
 
             newSymbols.push_back( std::make_unique<LIB_SYMBOL>( *symbol ) );
-            newSymbols.back()->SetParent( symbolMap[ symbol->GetParent().lock().get() ] );
+            newSymbols.back()->SetParent( symbolMap[symbol->GetParent().lock().get()] );
         }
 
         if( aFootprintResolver )
@@ -386,8 +385,7 @@ bool SCH_IO_MGR::ConvertLibrary( std::map<std::string, UTF8>* aOldFileProps, con
         }
         catch( const std::exception& e )
         {
-            report( wxString::Format( _( "Error saving symbol '%s': %s" ), symbolName, e.what() ),
-                    RPT_SEVERITY_ERROR );
+            report( wxString::Format( _( "Error saving symbol '%s': %s" ), symbolName, e.what() ), RPT_SEVERITY_ERROR );
             ok = false;
         }
         catch( ... )

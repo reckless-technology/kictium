@@ -146,8 +146,7 @@ public:
      * The callback runs while the shared lock is held, so it must not call
      * Register/Unregister (which would deadlock on the same mutex).
      */
-    void ForEachDependent( const TEXT_VAR_REF_KEY& aKey,
-                           const std::function<void( EDA_ITEM* )>& aFn ) const;
+    void ForEachDependent( const TEXT_VAR_REF_KEY& aKey, const std::function<void( EDA_ITEM* )>& aFn ) const;
 
     /**
      * Drop every entry. Intended for teardown of the owning BOARD/SCHEMATIC.
@@ -168,9 +167,7 @@ public:
 private:
     mutable std::shared_mutex m_mutex;
 
-    std::unordered_map<TEXT_VAR_REF_KEY,
-                       std::unordered_set<EDA_ITEM*>,
-                       TEXT_VAR_REF_KEY_HASH> m_dependents;
+    std::unordered_map<TEXT_VAR_REF_KEY, std::unordered_set<EDA_ITEM*>, TEXT_VAR_REF_KEY_HASH> m_dependents;
 
     std::unordered_map<EDA_ITEM*, std::vector<TEXT_VAR_REF_KEY>> m_itemKeys;
 };
@@ -207,8 +204,7 @@ public:
      * callback runs on the thread that drove the originating edit (the
      * BOARD/SCHEMATIC main thread for commits and undo/redo).
      */
-    using InvalidateCallback = std::function<void( EDA_ITEM* aDependent,
-                                                   const TEXT_VAR_REF_KEY& aKey )>;
+    using InvalidateCallback = std::function<void( EDA_ITEM* aDependent, const TEXT_VAR_REF_KEY& aKey )>;
 
     /**
      * Opaque handle returned by AddInvalidateListener and consumed by
@@ -219,7 +215,7 @@ public:
 
     explicit TEXT_VAR_TRACKER( SourceKeyExtractor aSourceKeyExtractor = {} );
 
-    TEXT_VAR_DEPENDENCY_INDEX&       Index()       { return m_index; }
+    TEXT_VAR_DEPENDENCY_INDEX&       Index() { return m_index; }
     const TEXT_VAR_DEPENDENCY_INDEX& Index() const { return m_index; }
 
     void SetSourceKeyExtractor( SourceKeyExtractor aExtractor );
@@ -297,8 +293,8 @@ private:
     void fanOutSourceKeys( EDA_ITEM* aItem );
 
 private:
-    TEXT_VAR_DEPENDENCY_INDEX                              m_index;
-    SourceKeyExtractor                                     m_extractSourceKeys;
+    TEXT_VAR_DEPENDENCY_INDEX m_index;
+    SourceKeyExtractor        m_extractSourceKeys;
 
     // m_invalidateListeners is read from InvalidateKey (possibly re-entrantly
     // via a callback that triggers another invalidation) and mutated by

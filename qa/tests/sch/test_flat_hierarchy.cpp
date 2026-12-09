@@ -42,14 +42,11 @@ struct FLAT_HIERARCHY_FIXTURE
         m_schematic->SetProject( m_project );
     }
 
-    ~FLAT_HIERARCHY_FIXTURE()
-    {
-        m_schematic.reset();
-    }
+    ~FLAT_HIERARCHY_FIXTURE() { m_schematic.reset(); }
 
-    SETTINGS_MANAGER m_settingsManager;
+    SETTINGS_MANAGER           m_settingsManager;
     std::unique_ptr<SCHEMATIC> m_schematic;
-    PROJECT* m_project;
+    PROJECT*                   m_project;
 };
 
 
@@ -101,7 +98,7 @@ BOOST_AUTO_TEST_CASE( TestAddTopLevelSheets )
     m_schematic->CreateDefaultScreens();
 
     // Create and add a second top-level sheet
-    SCH_SHEET* sheet2 = new SCH_SHEET( m_schematic.get() );
+    SCH_SHEET*  sheet2 = new SCH_SHEET( m_schematic.get() );
     SCH_SCREEN* screen2 = new SCH_SCREEN( m_schematic.get() );
     sheet2->SetScreen( screen2 );
     sheet2->GetField( FIELD_T::SHEET_NAME )->SetText( "Sheet2" );
@@ -119,7 +116,7 @@ BOOST_AUTO_TEST_CASE( TestAddTopLevelSheets )
     BOOST_CHECK( m_schematic->IsTopLevelSheet( topLevelSheets[1] ) );
 
     // Create and add a third top-level sheet
-    SCH_SHEET* sheet3 = new SCH_SHEET( m_schematic.get() );
+    SCH_SHEET*  sheet3 = new SCH_SHEET( m_schematic.get() );
     SCH_SCREEN* screen3 = new SCH_SCREEN( m_schematic.get() );
     sheet3->SetScreen( screen3 );
     sheet3->GetField( FIELD_T::SHEET_NAME )->SetText( "Sheet3" );
@@ -141,13 +138,13 @@ BOOST_AUTO_TEST_CASE( TestRemoveTopLevelSheet )
     m_schematic->CreateDefaultScreens();
 
     // Add two more sheets
-    SCH_SHEET* sheet2 = new SCH_SHEET( m_schematic.get() );
+    SCH_SHEET*  sheet2 = new SCH_SHEET( m_schematic.get() );
     SCH_SCREEN* screen2 = new SCH_SCREEN( m_schematic.get() );
     sheet2->SetScreen( screen2 );
     sheet2->GetField( FIELD_T::SHEET_NAME )->SetText( "Sheet2" );
     m_schematic->AddTopLevelSheet( sheet2 );
 
-    SCH_SHEET* sheet3 = new SCH_SHEET( m_schematic.get() );
+    SCH_SHEET*  sheet3 = new SCH_SHEET( m_schematic.get() );
     SCH_SCREEN* screen3 = new SCH_SCREEN( m_schematic.get() );
     sheet3->SetScreen( screen3 );
     sheet3->GetField( FIELD_T::SHEET_NAME )->SetText( "Sheet3" );
@@ -177,7 +174,7 @@ BOOST_AUTO_TEST_CASE( TestBuildSheetList )
     m_schematic->CreateDefaultScreens();
 
     // Add a second top-level sheet
-    SCH_SHEET* sheet2 = new SCH_SHEET( m_schematic.get() );
+    SCH_SHEET*  sheet2 = new SCH_SHEET( m_schematic.get() );
     SCH_SCREEN* screen2 = new SCH_SCREEN( m_schematic.get() );
     sheet2->SetScreen( screen2 );
     sheet2->GetField( FIELD_T::SHEET_NAME )->SetText( "Sheet2" );
@@ -203,26 +200,17 @@ BOOST_AUTO_TEST_CASE( TestBuildSheetList )
 BOOST_AUTO_TEST_CASE( TestProjectFileSerialization )
 {
     // Create a project file
-    wxString projectPath = wxT( "/tmp/test_project.kicad_pro" );
+    wxString     projectPath = wxT( "/tmp/test_project.kicad_pro" );
     PROJECT_FILE projectFile( projectPath );
 
     // Add some top-level sheet info
     std::vector<TOP_LEVEL_SHEET_INFO>& topLevelSheets = projectFile.GetTopLevelSheets();
 
-    topLevelSheets.push_back( TOP_LEVEL_SHEET_INFO(
-        KIID(),
-        wxT( "Main Sheet" ),
-        wxT( "main.kicad_sch" ) ) );
+    topLevelSheets.push_back( TOP_LEVEL_SHEET_INFO( KIID(), wxT( "Main Sheet" ), wxT( "main.kicad_sch" ) ) );
 
-    topLevelSheets.push_back( TOP_LEVEL_SHEET_INFO(
-        KIID(),
-        wxT( "Power Sheet" ),
-        wxT( "power.kicad_sch" ) ) );
+    topLevelSheets.push_back( TOP_LEVEL_SHEET_INFO( KIID(), wxT( "Power Sheet" ), wxT( "power.kicad_sch" ) ) );
 
-    topLevelSheets.push_back( TOP_LEVEL_SHEET_INFO(
-        KIID(),
-        wxT( "Interface Sheet" ),
-        wxT( "interface.kicad_sch" ) ) );
+    topLevelSheets.push_back( TOP_LEVEL_SHEET_INFO( KIID(), wxT( "Interface Sheet" ), wxT( "interface.kicad_sch" ) ) );
 
     // Verify we have 3 entries
     BOOST_CHECK_EQUAL( projectFile.GetTopLevelSheets().size(), 3 );

@@ -68,13 +68,13 @@ enum class PCB_CONSTRAINT_TYPE
  */
 enum class CONSTRAINT_ANCHOR
 {
-    WHOLE = 0,  ///< The item as a whole (a segment as a line, a circle).
-    START,      ///< First endpoint of a segment or arc.
-    END,        ///< Second endpoint of a segment or arc.
-    MID,        ///< Midpoint of a segment or arc.
-    CENTER,     ///< Center of an arc or circle.
-    RADIUS,     ///< The radius (scalar feature) of an arc or circle.
-    VERTEX,     ///< An indexed rectangle corner or polygon outline vertex; pairs with CONSTRAINT_MEMBER::m_index.
+    WHOLE = 0, ///< The item as a whole (a segment as a line, a circle).
+    START,     ///< First endpoint of a segment or arc.
+    END,       ///< Second endpoint of a segment or arc.
+    MID,       ///< Midpoint of a segment or arc.
+    CENTER,    ///< Center of an arc or circle.
+    RADIUS,    ///< The radius (scalar feature) of an arc or circle.
+    VERTEX,    ///< An indexed rectangle corner or polygon outline vertex; pairs with CONSTRAINT_MEMBER::m_index.
 };
 
 
@@ -84,9 +84,9 @@ enum class CONSTRAINT_ANCHOR
  */
 struct CONSTRAINT_MEMBER
 {
-    KIID              m_item;        ///< Referenced board item, usually a PCB_SHAPE.
-    CONSTRAINT_ANCHOR m_anchor;      ///< Which feature of that item participates.
-    int               m_index = -1;  ///< Vertex ordinal; only meaningful for the VERTEX anchor.
+    KIID              m_item;       ///< Referenced board item, usually a PCB_SHAPE.
+    CONSTRAINT_ANCHOR m_anchor;     ///< Which feature of that item participates.
+    int               m_index = -1; ///< Vertex ordinal; only meaningful for the VERTEX anchor.
 
     CONSTRAINT_MEMBER() :
             m_item( niluuid ),
@@ -154,10 +154,7 @@ public:
     PCB_CONSTRAINT( BOARD_ITEM* aParent = nullptr );
     PCB_CONSTRAINT( BOARD_ITEM* aParent, PCB_CONSTRAINT_TYPE aType );
 
-    static inline bool ClassOf( const EDA_ITEM* aItem )
-    {
-        return aItem && PCB_CONSTRAINT_T == aItem->Type();
-    }
+    static inline bool ClassOf( const EDA_ITEM* aItem ) { return aItem && PCB_CONSTRAINT_T == aItem->Type(); }
 
     wxString GetClass() const override { return wxT( "PCB_CONSTRAINT" ); }
 
@@ -167,8 +164,7 @@ public:
     const std::vector<CONSTRAINT_MEMBER>& GetMembers() const { return m_members; }
     std::vector<CONSTRAINT_MEMBER>&       Members() { return m_members; }
 
-    void AddMember( const KIID& aItem, CONSTRAINT_ANCHOR aAnchor = CONSTRAINT_ANCHOR::WHOLE,
-                    int aIndex = -1 )
+    void AddMember( const KIID& aItem, CONSTRAINT_ANCHOR aAnchor = CONSTRAINT_ANCHOR::WHOLE, int aIndex = -1 )
     {
         m_members.emplace_back( aItem, aAnchor, aIndex );
     }
@@ -201,8 +197,12 @@ public:
 
     const BOX2I GetBoundingBox() const override { return BOX2I(); }
 
-    bool HitTest( const VECTOR2I& aPosition [[maybe_unused]], int aAccuracy [[maybe_unused]] = 0 ) const override { return false; }
-    bool HitTest( const BOX2I& aRect [[maybe_unused]], bool aContained [[maybe_unused]], int aAccuracy [[maybe_unused]] = 0 ) const override
+    bool HitTest( const VECTOR2I& aPosition [[maybe_unused]], int aAccuracy [[maybe_unused]] = 0 ) const override
+    {
+        return false;
+    }
+    bool HitTest( const BOX2I& aRect [[maybe_unused]], bool aContained [[maybe_unused]],
+                  int aAccuracy [[maybe_unused]] = 0 ) const override
     {
         return false;
     }
@@ -217,8 +217,8 @@ public:
     void Mirror( const VECTOR2I& aCentre [[maybe_unused]], FLIP_DIRECTION aFlipDirection [[maybe_unused]] ) override {}
 
     /// Empty shape so any generic GetItemSet()/RunOnChildren consumer stays safe.
-    std::shared_ptr<SHAPE> GetEffectiveShape( PCB_LAYER_ID aLayer = UNDEFINED_LAYER,
-                                              FLASHING aFlash = FLASHING::DEFAULT,
+    std::shared_ptr<SHAPE> GetEffectiveShape( PCB_LAYER_ID     aLayer = UNDEFINED_LAYER,
+                                              FLASHING         aFlash = FLASHING::DEFAULT,
                                               DRC_CONSTRAINT_T aUsage = NULL_CONSTRAINT ) const override;
 
     wxString GetItemDescription( UNITS_PROVIDER* aUnitsProvider, bool aFull ) const override;
@@ -257,8 +257,7 @@ wxString ConstraintDisplayLabel( const PCB_CONSTRAINT& aConstraint, EDA_UNITS aU
  * corner N on a rectangle or vertex N on a polygon Shared by the board panel and the footprint
  * editor dialog
  */
-wxString ConstraintMemberLabel( BOARD_ITEM* aItem, const CONSTRAINT_MEMBER& aMember,
-                                UNITS_PROVIDER* aUnitsProvider );
+wxString ConstraintMemberLabel( BOARD_ITEM* aItem, const CONSTRAINT_MEMBER& aMember, UNITS_PROVIDER* aUnitsProvider );
 
 
 /**

@@ -31,8 +31,8 @@
 
 #include "fp_tree_model_adapter.h"
 
-wxObjectDataPtr<LIB_TREE_MODEL_ADAPTER>
-FP_TREE_MODEL_ADAPTER::Create( PCB_BASE_FRAME* aParent, FOOTPRINT_LIBRARY_ADAPTER* aLibs )
+wxObjectDataPtr<LIB_TREE_MODEL_ADAPTER> FP_TREE_MODEL_ADAPTER::Create( PCB_BASE_FRAME*            aParent,
+                                                                       FOOTPRINT_LIBRARY_ADAPTER* aLibs )
 {
     auto* adapter = new FP_TREE_MODEL_ADAPTER( aParent, aLibs );
     return wxObjectDataPtr<LIB_TREE_MODEL_ADAPTER>( adapter );
@@ -40,16 +40,16 @@ FP_TREE_MODEL_ADAPTER::Create( PCB_BASE_FRAME* aParent, FOOTPRINT_LIBRARY_ADAPTE
 
 
 FP_TREE_MODEL_ADAPTER::FP_TREE_MODEL_ADAPTER( PCB_BASE_FRAME* aParent, FOOTPRINT_LIBRARY_ADAPTER* aLibs ) :
-        LIB_TREE_MODEL_ADAPTER( aParent, wxT( "pinned_footprint_libs" ),
-                                aParent->GetViewerSettingsBase()->m_LibTree ),
+        LIB_TREE_MODEL_ADAPTER( aParent, wxT( "pinned_footprint_libs" ), aParent->GetViewerSettingsBase()->m_LibTree ),
         m_libs( aLibs )
-{}
+{
+}
 
 
 void FP_TREE_MODEL_ADAPTER::AddLibraries( EDA_BASE_FRAME* aParent )
 {
-    COMMON_SETTINGS* cfg = Pgm().GetCommonSettings();
-    PROJECT_FILE&    project = aParent->Prj().GetProjectFile();
+    COMMON_SETTINGS*      cfg = Pgm().GetCommonSettings();
+    PROJECT_FILE&         project = aParent->Prj().GetProjectFile();
     std::vector<wxString> libNames = m_libs->GetLibraryNames();
 
     for( const wxString& libName : libNames )
@@ -58,9 +58,9 @@ void FP_TREE_MODEL_ADAPTER::AddLibraries( EDA_BASE_FRAME* aParent )
             continue;
 
         bool pinned = alg::contains( cfg->m_Session.pinned_fp_libs, libName )
-                        || alg::contains( project.m_PinnedFootprintLibs, libName );
+                      || alg::contains( project.m_PinnedFootprintLibs, libName );
 
-        std::vector<FOOTPRINT*> footprints = m_libs->GetFootprints( libName, true );
+        std::vector<FOOTPRINT*>     footprints = m_libs->GetFootprints( libName, true );
         std::vector<LIB_TREE_ITEM*> treeItems;
         treeItems.reserve( footprints.size() );
 

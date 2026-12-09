@@ -37,10 +37,11 @@
 class PYTHON_PROCESS : public wxProcess
 {
 public:
-    PYTHON_PROCESS( std::function<void(int, const wxString&, const wxString&)> aCallback ) :
+    PYTHON_PROCESS( std::function<void( int, const wxString&, const wxString& )> aCallback ) :
             wxProcess(),
             m_callback( std::move( aCallback ) )
-    {}
+    {
+    }
 
     void OnTerminate( int aPid [[maybe_unused]], int aStatus ) override
     {
@@ -49,14 +50,14 @@ public:
 
         if( m_callback )
         {
-            wxString output, error;
+            wxString       output, error;
             wxInputStream* processOut = GetInputStream();
-            size_t bytesRead = 0;
+            size_t         bytesRead = 0;
 
             while( processOut->CanRead() && bytesRead < MAX_OUTPUT_LEN )
             {
                 char buffer[4096];
-                buffer[ processOut->Read( buffer, sizeof( buffer ) - 1 ).LastRead() ] = '\0';
+                buffer[processOut->Read( buffer, sizeof( buffer ) - 1 ).LastRead()] = '\0';
                 output.append( buffer, processOut->LastRead() );
                 bytesRead += processOut->LastRead();
             }
@@ -67,7 +68,7 @@ public:
             while( processOut->CanRead() && bytesRead < MAX_OUTPUT_LEN )
             {
                 char buffer[4096];
-                buffer[ processOut->Read( buffer, sizeof( buffer ) - 1 ).LastRead() ] = '\0';
+                buffer[processOut->Read( buffer, sizeof( buffer ) - 1 ).LastRead()] = '\0';
                 error.append( buffer, processOut->LastRead() );
                 bytesRead += processOut->LastRead();
             }
@@ -79,7 +80,7 @@ public:
     static constexpr size_t MAX_OUTPUT_LEN = 1024L * 1024L;
 
 private:
-    std::function<void(int, const wxString&, const wxString&)> m_callback;
+    std::function<void( int, const wxString&, const wxString& )> m_callback;
 };
 
 
@@ -114,9 +115,9 @@ static wxString readAllFromStream( wxInputStream* aStream )
 };
 
 
-long PYTHON_MANAGER::Execute( const std::vector<wxString>& aArgs,
-        const std::function<void(int, const wxString&, const wxString&)>& aCallback,
-        const wxExecuteEnv* aEnv, bool aSaveOutput )
+long PYTHON_MANAGER::Execute( const std::vector<wxString>&                                        aArgs,
+                              const std::function<void( int, const wxString&, const wxString& )>& aCallback,
+                              const wxExecuteEnv* aEnv, bool aSaveOutput )
 {
     if( m_interpreterPath.IsEmpty() )
     {
@@ -127,25 +128,24 @@ long PYTHON_MANAGER::Execute( const std::vector<wxString>& aArgs,
     PYTHON_PROCESS* process = new PYTHON_PROCESS( aCallback );
     process->Redirect();
 
-    auto monitor =
-        []( PYTHON_PROCESS* aProcess )
+    auto monitor = []( PYTHON_PROCESS* aProcess )
+    {
+        wxInputStream* processOut = aProcess->GetInputStream();
+
+        while( aProcess->IsInputOpened() )
         {
-            wxInputStream* processOut = aProcess->GetInputStream();
-
-            while( aProcess->IsInputOpened() )
+            if( processOut->CanRead() )
             {
-                if( processOut->CanRead() )
-                {
-                    char buffer[4096];
-                    buffer[processOut->Read( buffer, sizeof( buffer ) - 1 ).LastRead()] = '\0';
-                    wxString stdOut( buffer, processOut->LastRead() );
-                    stdOut = stdOut.BeforeLast( '\n' );
-                    wxLogTrace( traceApi, wxString::Format( "Python: %s", stdOut ) );
-                }
+                char buffer[4096];
+                buffer[processOut->Read( buffer, sizeof( buffer ) - 1 ).LastRead()] = '\0';
+                wxString stdOut( buffer, processOut->LastRead() );
+                stdOut = stdOut.BeforeLast( '\n' );
+                wxLogTrace( traceApi, wxString::Format( "Python: %s", stdOut ) );
             }
-        };
+        }
+    };
 
-    wxString argsStr;
+    wxString                    argsStr;
     std::vector<const wchar_t*> args = { m_interpreterPath.wc_str() };
 
     for( const wxString& arg : aArgs )
@@ -182,7 +182,11 @@ long PYTHON_MANAGER::Execute( const std::vector<wxString>& aArgs,
             if( !aSaveOutput )
             {
                 thread_pool& tp = GetKiCadThreadPool();
-                auto ret = tp.submit_task( [monitor, process] { monitor( process ); } );
+                auto         ret = tp.submit_task(
+                        [monitor, process]
+                        {
+                            monitor( process );
+                        } );
             }
         }
 
@@ -190,7 +194,7 @@ long PYTHON_MANAGER::Execute( const std::vector<wxString>& aArgs,
     }
     else
     {
-        wxWCharBuffer interpreterBuf = m_interpreterPath.wc_str();
+        wxWCharBuffer              interpreterBuf = m_interpreterPath.wc_str();
         std::vector<wxWCharBuffer> argBufs;
         argBufs.reserve( aArgs.size() );
 
@@ -219,8 +223,7 @@ long PYTHON_MANAGER::Execute( const std::vector<wxString>& aArgs,
 }
 
 
-long PYTHON_MANAGER::ExecuteSync( const std::vector<wxString>& aArgs,
-                                  wxString* aStdout, wxString* aStderr,
+long PYTHON_MANAGER::ExecuteSync( const std::vector<wxString>& aArgs, wxString* aStdout, wxString* aStderr,
                                   const wxExecuteEnv* aEnv )
 {
     if( m_interpreterPath.IsEmpty() )
@@ -231,7 +234,7 @@ long PYTHON_MANAGER::ExecuteSync( const std::vector<wxString>& aArgs,
         return -1;
     }
 
-    wxWCharBuffer interpreterBuf = m_interpreterPath.wc_str();
+    wxWCharBuffer              interpreterBuf = m_interpreterPath.wc_str();
     std::vector<wxWCharBuffer> argBufs;
     argBufs.reserve( aArgs.size() );
 

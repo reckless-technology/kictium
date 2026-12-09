@@ -34,7 +34,7 @@ BOOST_AUTO_TEST_SUITE( ConnectivityPinName )
 
 BOOST_AUTO_TEST_CASE( NamesUseUnitsButPadOnlyNamesDoNot )
 {
-    PIN_NAME_FACT pin{ "IN", "3", "3", "3" };
+    PIN_NAME_FACT      pin{ "IN", "3", "3", "3" };
     PIN_NAME_REFERENCE ref{ "U2", "U2B", "symbol-id" };
     BOOST_CHECK_EQUAL( RenderPinNetName( pin, ref ), "Net-(U2B-IN)" );
     pin.name = "3";
@@ -45,7 +45,7 @@ BOOST_AUTO_TEST_CASE( NamesUseUnitsButPadOnlyNamesDoNot )
 
 BOOST_AUTO_TEST_CASE( DuplicateNamesAndNoConnectUsePadSuffix )
 {
-    PIN_NAME_FACT pin{ "IN", "3", "3", "3" };
+    PIN_NAME_FACT      pin{ "IN", "3", "3", "3" };
     PIN_NAME_REFERENCE ref{ "U2", "U2B", "symbol-id" };
     pin.hasDuplicateName = true;
     BOOST_CHECK_EQUAL( RenderPinNetName( pin, ref ), "Net-(U2B-IN-Pad3)" );
@@ -57,7 +57,7 @@ BOOST_AUTO_TEST_CASE( DuplicateNamesAndNoConnectUsePadSuffix )
 
 BOOST_AUTO_TEST_CASE( EscapingAndStackedPadSelection )
 {
-    PIN_NAME_FACT pin{ "A/B\n", "[10,2]", "[10,2]", "2" };
+    PIN_NAME_FACT      pin{ "A/B\n", "[10,2]", "[10,2]", "2" };
     PIN_NAME_REFERENCE ref{ "U2", "U2B", "symbol-id" };
     BOOST_CHECK_EQUAL( RenderPinNetName( pin, ref, true ), "unconnected-(U2B-A{slash}B-Pad2)" );
     pin.padNumber = "2/3";
@@ -66,10 +66,10 @@ BOOST_AUTO_TEST_CASE( EscapingAndStackedPadSelection )
 
 BOOST_AUTO_TEST_CASE( UnannotatedAndMissingReferencesUseUuid )
 {
-    PIN_NAME_FACT pin{ "IN", "[10,2]", "[10,2]", "2" };
+    PIN_NAME_FACT      pin{ "IN", "[10,2]", "[10,2]", "2" };
     PIN_NAME_REFERENCE ref{ "U?", "U?B", "00000000-0000-0000-0000-000000000001" };
     const wxString expected = wxString::Format( "Net-(U?-%08x-Pad2)",
-                                               static_cast<unsigned>( KIID( ref.symbolUuid ).Hash() & 0xFFFFFFFF ) );
+                                                static_cast<unsigned>( KIID( ref.symbolUuid ).Hash() & 0xFFFFFFFF ) );
     BOOST_CHECK_EQUAL( RenderPinNetName( pin, ref ), expected );
     ref.symbolUuid = "symbol-id";
     ref.reference.clear();
@@ -82,11 +82,11 @@ BOOST_AUTO_TEST_CASE( UnannotatedAndMissingReferencesUseUuid )
 
 BOOST_AUTO_TEST_CASE( OriginalAlternateFixtureUsesLibraryNumberAndReplacesCachedNcName )
 {
-    SETTINGS_MANAGER settings;
+    SETTINGS_MANAGER           settings;
     std::unique_ptr<SCHEMATIC> schematic;
     KI_TEST::LoadSchematic( settings, "issue22286/bugtest", schematic );
     const SCH_SHEET_PATH path = schematic->Hierarchy()[0];
-    SCH_PIN* target = nullptr;
+    SCH_PIN*             target = nullptr;
 
     for( SCH_ITEM* item : path.LastScreen()->Items().OfType( SCH_SYMBOL_T ) )
     {

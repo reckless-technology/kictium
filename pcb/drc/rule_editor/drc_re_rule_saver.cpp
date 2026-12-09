@@ -70,7 +70,7 @@ wxString savedCondition( const DRC_RE_LOADED_PANEL_ENTRY& aEntry )
 
     return predicate + wxS( " && " ) + aEntry.condition;
 }
-}
+} // namespace
 
 
 DRC_RULE_SAVER::DRC_RULE_SAVER()
@@ -78,10 +78,8 @@ DRC_RULE_SAVER::DRC_RULE_SAVER()
 }
 
 
-bool DRC_RULE_SAVER::SaveFile( const wxString&                               aPath,
-                                const std::vector<DRC_RE_LOADED_PANEL_ENTRY>& aEntries,
-                                const BOARD*                                  aBoard,
-                                const DRC_RE_FILE_TRIVIA&                     aTrivia )
+bool DRC_RULE_SAVER::SaveFile( const wxString& aPath, const std::vector<DRC_RE_LOADED_PANEL_ENTRY>& aEntries,
+                               const BOARD* aBoard, const DRC_RE_FILE_TRIVIA& aTrivia )
 {
     wxString    content = GenerateRulesText( aEntries, aBoard, aTrivia );
     std::string utf8 = std::string( content.mb_str( wxConvUTF8 ) );
@@ -113,9 +111,8 @@ static wxString commentOutRule( const wxString& aRuleText )
 }
 
 
-wxString DRC_RULE_SAVER::GenerateRulesText( const std::vector<DRC_RE_LOADED_PANEL_ENTRY>& aEntries,
-                                             const BOARD*                                  aBoard,
-                                             const DRC_RE_FILE_TRIVIA&                     aTrivia )
+wxString DRC_RULE_SAVER::GenerateRulesText( const std::vector<DRC_RE_LOADED_PANEL_ENTRY>& aEntries, const BOARD* aBoard,
+                                            const DRC_RE_FILE_TRIVIA& aTrivia )
 {
     wxString result = aTrivia.header;
 
@@ -127,9 +124,8 @@ wxString DRC_RULE_SAVER::GenerateRulesText( const std::vector<DRC_RE_LOADED_PANE
     // A predicate such as a via type narrows only its own part, so that part becomes its own rule
     using GroupKey = std::tuple<int, wxString, wxString, wxString>;
 
-    std::vector<std::pair<GroupKey, std::vector<const DRC_RE_LOADED_PANEL_ENTRY*>>>
-            groupedEntries;
-    std::map<GroupKey, size_t> groupIndex;
+    std::vector<std::pair<GroupKey, std::vector<const DRC_RE_LOADED_PANEL_ENTRY*>>> groupedEntries;
+    std::map<GroupKey, size_t>                                                      groupIndex;
 
     for( const DRC_RE_LOADED_PANEL_ENTRY& entry : aEntries )
     {
@@ -259,8 +255,7 @@ wxString DRC_RULE_SAVER::GenerateRulesText( const std::vector<DRC_RE_LOADED_PANE
 }
 
 
-wxString DRC_RULE_SAVER::generateRuleText( const DRC_RE_LOADED_PANEL_ENTRY& aEntry,
-                                            const BOARD*                     aBoard )
+wxString DRC_RULE_SAVER::generateRuleText( const DRC_RE_LOADED_PANEL_ENTRY& aEntry, const BOARD* aBoard )
 {
     if( !aEntry.constraintData )
         return wxEmptyString;
@@ -368,18 +363,17 @@ wxString DRC_RULE_SAVER::generateSeverityClause( SEVERITY aSeverity )
 {
     switch( aSeverity )
     {
-    case RPT_SEVERITY_IGNORE:    return "(severity ignore)";
-    case RPT_SEVERITY_WARNING:   return "(severity warning)";
-    case RPT_SEVERITY_ERROR:     return "(severity error)";
+    case RPT_SEVERITY_IGNORE: return "(severity ignore)";
+    case RPT_SEVERITY_WARNING: return "(severity warning)";
+    case RPT_SEVERITY_ERROR: return "(severity error)";
     case RPT_SEVERITY_EXCLUSION: return "(severity exclusion)";
-    default:                     return wxEmptyString;
+    default: return wxEmptyString;
     }
 }
 
 
-wxString DRC_RULE_SAVER::generateMergedRuleText(
-        const std::vector<const DRC_RE_LOADED_PANEL_ENTRY*>& aEntries,
-        const BOARD*                                         aBoard )
+wxString DRC_RULE_SAVER::generateMergedRuleText( const std::vector<const DRC_RE_LOADED_PANEL_ENTRY*>& aEntries,
+                                                 const BOARD*                                         aBoard )
 {
     if( aEntries.empty() )
         return wxEmptyString;
@@ -432,8 +426,7 @@ wxString DRC_RULE_SAVER::generateMergedRuleText(
 
     // Build the merged rule
     wxString rule;
-    rule << wxS( "(rule " ) << DRC_RE_BASE_CONSTRAINT_DATA::formatRuleName( ctx.ruleName )
-         << wxS( "\n" );
+    rule << wxS( "(rule " ) << DRC_RE_BASE_CONSTRAINT_DATA::formatRuleName( ctx.ruleName ) << wxS( "\n" );
 
     for( const wxString& line : wxSplit( ctx.comment, '\n', '\0' ) )
     {
@@ -449,8 +442,7 @@ wxString DRC_RULE_SAVER::generateMergedRuleText(
 
     if( !ctx.conditionExpression.IsEmpty() )
     {
-        rule << wxS( "\t(condition \"" )
-             << EscapeString( ctx.conditionExpression, CTX_QUOTED_STR ) << wxS( "\")\n" );
+        rule << wxS( "\t(condition \"" ) << EscapeString( ctx.conditionExpression, CTX_QUOTED_STR ) << wxS( "\")\n" );
     }
 
     // Add severity if any entry has non-default severity

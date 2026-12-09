@@ -96,7 +96,10 @@ private:
 class E1_VALUES : public ESERIES_VALUES
 {
 public:
-    E1_VALUES() : ESERIES_VALUES( E1 ) {}
+    E1_VALUES() :
+            ESERIES_VALUES( E1 )
+    {
+    }
 };
 
 /*! \brief Creates a vector of integers of the E3 series values.
@@ -105,7 +108,10 @@ public:
 class E3_VALUES : public ESERIES_VALUES
 {
 public:
-    E3_VALUES() : ESERIES_VALUES( E3 ) {}
+    E3_VALUES() :
+            ESERIES_VALUES( E3 )
+    {
+    }
 };
 
 /*! \brief Creates a vector of integers of the E6 series values.
@@ -114,7 +120,10 @@ public:
 class E6_VALUES : public ESERIES_VALUES
 {
 public:
-    E6_VALUES() : ESERIES_VALUES( E6 ) {}
+    E6_VALUES() :
+            ESERIES_VALUES( E6 )
+    {
+    }
 };
 
 /*! \brief Creates a vector of integers of the E12 series values.
@@ -123,7 +132,10 @@ public:
 class E12_VALUES : public ESERIES_VALUES
 {
 public:
-    E12_VALUES() : ESERIES_VALUES( E12 ) {}
+    E12_VALUES() :
+            ESERIES_VALUES( E12 )
+    {
+    }
 };
 
 /*! \brief Creates a vector of integers of the E24 series values.
@@ -132,7 +144,10 @@ public:
 class E24_VALUES : public ESERIES_VALUES
 {
 public:
-    E24_VALUES() : ESERIES_VALUES( E24 ) {}
+    E24_VALUES() :
+            ESERIES_VALUES( E24 )
+    {
+    }
 };
 
 /*! \brief Creates a vector of integers of the E48 series values.
@@ -141,7 +156,10 @@ public:
 class E48_VALUES : public ESERIES_VALUES
 {
 public:
-    E48_VALUES() : ESERIES_VALUES( E48 ) {}
+    E48_VALUES() :
+            ESERIES_VALUES( E48 )
+    {
+    }
 };
 
 /*! \brief Creates a vector of integers of the E96 series values.
@@ -150,7 +168,10 @@ public:
 class E96_VALUES : public ESERIES_VALUES
 {
 public:
-    E96_VALUES() : ESERIES_VALUES( E96 ) {}
+    E96_VALUES() :
+            ESERIES_VALUES( E96 )
+    {
+    }
 };
 
 /*! \brief Creates a vector of integers of the E192 series values.
@@ -159,7 +180,10 @@ public:
 class E192_VALUES : public ESERIES_VALUES
 {
 public:
-    E192_VALUES() : ESERIES_VALUES( E192 ) {}
+    E192_VALUES() :
+            ESERIES_VALUES( E192 )
+    {
+    }
 };
 
 /*! \brief Creates a vector of doubles of the values in the requested eseries and decade.

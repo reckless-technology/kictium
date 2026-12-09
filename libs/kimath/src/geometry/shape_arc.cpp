@@ -21,7 +21,7 @@
 
 #include <core/kicad_algo.h>
 #include <geometry/geometry_utils.h>
-#include <geometry/seg.h>               // for SEG
+#include <geometry/seg.h> // for SEG
 #include <geometry/shape_arc.h>
 #include <geometry/shape_circle.h>
 #include <geometry/shape_line_chain.h>
@@ -38,8 +38,8 @@ std::ostream& operator<<( std::ostream& aStream, const SHAPE_ARC& aArc )
 }
 
 
-SHAPE_ARC::SHAPE_ARC( const VECTOR2I& aArcCenter, const VECTOR2I& aArcStartPoint,
-                      const EDA_ANGLE& aCenterAngle, int aWidth ) :
+SHAPE_ARC::SHAPE_ARC( const VECTOR2I& aArcCenter, const VECTOR2I& aArcStartPoint, const EDA_ANGLE& aCenterAngle,
+                      int aWidth ) :
         SHAPE( SH_ARC ),
         m_width( aWidth )
 {
@@ -59,8 +59,7 @@ SHAPE_ARC::SHAPE_ARC( const VECTOR2I& aArcCenter, const VECTOR2I& aArcStartPoint
 }
 
 
-SHAPE_ARC::SHAPE_ARC( const VECTOR2I& aArcStart, const VECTOR2I& aArcMid,
-                      const VECTOR2I& aArcEnd, int aWidth ) :
+SHAPE_ARC::SHAPE_ARC( const VECTOR2I& aArcStart, const VECTOR2I& aArcMid, const VECTOR2I& aArcEnd, int aWidth ) :
         SHAPE( SH_ARC ),
         m_start( aArcStart ),
         m_mid( aArcMid ),
@@ -125,8 +124,8 @@ SHAPE_ARC::SHAPE_ARC( const SEG& aSegmentA, const SEG& aSegmentB, int aRadius, i
 
         // Make a 180 degree arc around aSegmentA in case we end up here in release
         m_start = aSegmentA.A;
-        m_end   = aSegmentA.B;
-        m_mid   = m_start;
+        m_end = aSegmentA.B;
+        m_mid = m_start;
 
         VECTOR2I arcCenter = aSegmentA.Center();
         RotatePoint( m_mid, arcCenter, ANGLE_90 ); // mid point at 90 degrees
@@ -148,7 +147,7 @@ SHAPE_ARC::SHAPE_ARC( const SEG& aSegmentA, const SEG& aSegmentB, int aRadius, i
         EDA_ANGLE alpha = ( pToAangle - pToBangle ).Normalize180();
 
         double    distPC = (double) aRadius / abs( sin( alpha.AsRadians() / 2 ) );
-        EDA_ANGLE angPC  = pToAangle - alpha / 2;
+        EDA_ANGLE angPC = pToAangle - alpha / 2;
         VECTOR2I  arcCenter;
 
         arcCenter.x = p->x + KiROUND( distPC * angPC.Cos() );
@@ -161,7 +160,7 @@ SHAPE_ARC::SHAPE_ARC( const SEG& aSegmentA, const SEG& aSegmentB, int aRadius, i
 
         //The mid point is rotated start point around center, half the angle of the arc.
         VECTOR2I startVector = m_start - arcCenter;
-        VECTOR2I endVector   = m_end - arcCenter;
+        VECTOR2I endVector = m_end - arcCenter;
 
         EDA_ANGLE startAngle( startVector );
         EDA_ANGLE endAngle( endVector );
@@ -195,12 +194,12 @@ SHAPE_ARC::SHAPE_ARC( const SHAPE_ARC& aOther, int aWidth ) :
 }
 
 
-SHAPE_ARC& SHAPE_ARC::ConstructFromStartEndAngle( const VECTOR2I& aStart, const VECTOR2I& aEnd,
-                                                  const EDA_ANGLE& aAngle, double aWidth )
+SHAPE_ARC& SHAPE_ARC::ConstructFromStartEndAngle( const VECTOR2I& aStart, const VECTOR2I& aEnd, const EDA_ANGLE& aAngle,
+                                                  double aWidth )
 {
     m_start = aStart;
-    m_mid   = aStart;
-    m_end   = aEnd;
+    m_mid = aStart;
+    m_end = aEnd;
     m_width = aWidth;
 
     VECTOR2I center( CalcArcCenter( aStart, aEnd, aAngle ) );
@@ -250,7 +249,7 @@ bool SHAPE_ARC::IsEffectiveLine() const
     SEG v1 = SEG( m_start, m_mid );
     SEG v2 = SEG( m_mid, m_end );
 
-    return v1.ApproxCollinear( v2 ) && (v1.B - v1.A).Dot(v2.B - v2.A) > 0;
+    return v1.ApproxCollinear( v2 ) && ( v1.B - v1.A ).Dot( v2.B - v2.A ) > 0;
 }
 
 
@@ -292,15 +291,14 @@ bool SHAPE_ARC::Collide( const SEG& aSeg, int aClearance, int* aActual, VECTOR2I
     }
 
     SHAPE_CIRCLE circle( center, radius );
-    ecoord   clearance_sq = SEG::Square( aClearance );
+    ecoord       clearance_sq = SEG::Square( aClearance );
 
     // Circle or at least an arc with less space remaining than the clearance
-    if( GetCentralAngle().AsDegrees() > 180.0
-        && ( m_start - m_end ).SquaredEuclideanNorm() < clearance_sq )
+    if( GetCentralAngle().AsDegrees() > 180.0 && ( m_start - m_end ).SquaredEuclideanNorm() < clearance_sq )
     {
-        ecoord   a_dist_sq = ( aSeg.A - center ).SquaredEuclideanNorm();
-        ecoord   b_dist_sq = ( aSeg.B - center ).SquaredEuclideanNorm();
-        ecoord   radius_sq = SEG::Square( radius - aClearance );
+        ecoord a_dist_sq = ( aSeg.A - center ).SquaredEuclideanNorm();
+        ecoord b_dist_sq = ( aSeg.B - center ).SquaredEuclideanNorm();
+        ecoord radius_sq = SEG::Square( radius - aClearance );
 
         if( a_dist_sq < radius_sq && b_dist_sq < radius_sq )
             return false;
@@ -340,7 +338,7 @@ bool SHAPE_ARC::Collide( const SEG& aSeg, int aClearance, int* aActual, VECTOR2I
 
 int SHAPE_ARC::IntersectLine( const SEG& aSeg, std::vector<VECTOR2I>* aIpsBuffer ) const
 {
-    if( aSeg.A == aSeg.B )      // One point does not define a line....
+    if( aSeg.A == aSeg.B ) // One point does not define a line....
         return 0;
 
     if( GetRadius() >= (double) std::numeric_limits<int>::max() / 2.0 )
@@ -432,7 +430,7 @@ void SHAPE_ARC::update_values()
     // very large radius means the arc is similar to a segment
     // so do not try to add more points, center cannot be handled
     // Very large is here > INT_MAX/2
-    if( m_radius < (double)INT_MAX/2.0 )
+    if( m_radius < (double) INT_MAX / 2.0 )
     {
         const int radius = KiROUND( m_radius );
 
@@ -443,12 +441,14 @@ void SHAPE_ARC::update_values()
 
             switch( quad_angle % 4 )
             {
-            case 0:          quad_pt += { radius, 0 };  break;
-            case 1: case -3: quad_pt += { 0, radius };  break;
-            case 2: case -2: quad_pt += { -radius, 0 }; break;
-            case 3: case -1: quad_pt += { 0, -radius }; break;
-            default:
-                assert( false );
+            case 0: quad_pt += { radius, 0 }; break;
+            case 1:
+            case -3: quad_pt += { 0, radius }; break;
+            case 2:
+            case -2: quad_pt += { -radius, 0 }; break;
+            case 3:
+            case -1: quad_pt += { 0, -radius }; break;
+            default: assert( false );
             }
 
             points.push_back( quad_pt );
@@ -496,8 +496,7 @@ VECTOR2I SHAPE_ARC::NearestPoint( const VECTOR2I& aP ) const
 }
 
 
-bool SHAPE_ARC::NearestPoints( const SHAPE_CIRCLE& aCircle, VECTOR2I& aPtA, VECTOR2I& aPtB,
-                               int64_t& aDistSq ) const
+bool SHAPE_ARC::NearestPoints( const SHAPE_CIRCLE& aCircle, VECTOR2I& aPtA, VECTOR2I& aPtB, int64_t& aDistSq ) const
 {
     if( GetCenter() == aCircle.GetCenter() && GetRadius() == aCircle.GetRadius() )
     {
@@ -508,8 +507,8 @@ bool SHAPE_ARC::NearestPoints( const SHAPE_CIRCLE& aCircle, VECTOR2I& aPtA, VECT
 
     aDistSq = std::numeric_limits<int64_t>::max();
 
-    CIRCLE circle1( GetCenter(), GetRadius() );
-    CIRCLE circle2( aCircle.GetCircle() );
+    CIRCLE                circle1( GetCenter(), GetRadius() );
+    CIRCLE                circle2( aCircle.GetCircle() );
     std::vector<VECTOR2I> intersections = circle1.Intersect( circle2 );
 
     for( const VECTOR2I& pt : intersections )
@@ -529,7 +528,7 @@ bool SHAPE_ARC::NearestPoints( const SHAPE_CIRCLE& aCircle, VECTOR2I& aPtA, VECT
         if( sliceContainsPoint( pt ) )
         {
             VECTOR2I nearestPt2 = circle2.NearestPoint( pt );
-            int64_t distSq = pt.SquaredDistance( nearestPt2 );
+            int64_t  distSq = pt.SquaredDistance( nearestPt2 );
 
             if( distSq < aDistSq )
             {
@@ -553,8 +552,7 @@ bool SHAPE_ARC::NearestPoints( const SHAPE_CIRCLE& aCircle, VECTOR2I& aPtA, VECT
 }
 
 
-bool SHAPE_ARC::NearestPoints( const SEG& aSeg, VECTOR2I& aPtA, VECTOR2I& aPtB,
-                               int64_t& aDistSq ) const
+bool SHAPE_ARC::NearestPoints( const SEG& aSeg, VECTOR2I& aPtA, VECTOR2I& aPtB, int64_t& aDistSq ) const
 {
     aDistSq = std::numeric_limits<int64_t>::max();
     CIRCLE circle( GetCenter(), GetRadius() );
@@ -578,7 +576,7 @@ bool SHAPE_ARC::NearestPoints( const SEG& aSeg, VECTOR2I& aPtA, VECTOR2I& aPtB,
         if( sliceContainsPoint( pt ) )
         {
             VECTOR2I nearestPt = circle.NearestPoint( pt );
-            int64_t distSq = pt.SquaredDistance( nearestPt );
+            int64_t  distSq = pt.SquaredDistance( nearestPt );
 
             if( distSq < aDistSq )
             {
@@ -593,7 +591,7 @@ bool SHAPE_ARC::NearestPoints( const SEG& aSeg, VECTOR2I& aPtA, VECTOR2I& aPtB,
     for( const VECTOR2I& pt : { m_start, m_end } )
     {
         VECTOR2I nearestPt = aSeg.NearestPoint( pt );
-        int64_t distSq = pt.SquaredDistance( nearestPt );
+        int64_t  distSq = pt.SquaredDistance( nearestPt );
 
         if( distSq < aDistSq )
         {
@@ -609,7 +607,7 @@ bool SHAPE_ARC::NearestPoints( const SEG& aSeg, VECTOR2I& aPtA, VECTOR2I& aPtB,
     if( sliceContainsPoint( segNearestPt ) )
     {
         VECTOR2I circleNearestPt = circle.NearestPoint( segNearestPt );
-        int64_t distSq = segNearestPt.SquaredDistance( circleNearestPt );
+        int64_t  distSq = segNearestPt.SquaredDistance( circleNearestPt );
 
         if( distSq < aDistSq )
         {
@@ -632,8 +630,7 @@ bool SHAPE_ARC::NearestPoints( const SEG& aSeg, VECTOR2I& aPtA, VECTOR2I& aPtB,
 }
 
 
-bool SHAPE_ARC::NearestPoints( const SHAPE_RECT& aRect, VECTOR2I& aPtA, VECTOR2I& aPtB,
-                               int64_t& aDistSq ) const
+bool SHAPE_ARC::NearestPoints( const SHAPE_RECT& aRect, VECTOR2I& aPtA, VECTOR2I& aPtB, int64_t& aDistSq ) const
 {
     aDistSq = std::numeric_limits<int64_t>::max();
 
@@ -646,25 +643,23 @@ bool SHAPE_ARC::NearestPoints( const SHAPE_RECT& aRect, VECTOR2I& aPtA, VECTOR2I
 }
 
 
-bool SHAPE_ARC::NearestPoints( const SHAPE_ARC& aArc, VECTOR2I& aPtA, VECTOR2I& aPtB,
-                               int64_t& aDistSq ) const
+bool SHAPE_ARC::NearestPoints( const SHAPE_ARC& aArc, VECTOR2I& aPtA, VECTOR2I& aPtB, int64_t& aDistSq ) const
 {
-    auto adjustForArcWidths =
-            [&]()
-            {
-                // Adjust point A by half the arc-width towards point B
-                VECTOR2I dir = ( aPtB - aPtA ).Resize( GetWidth() / 2 );
-                aPtA += dir;
+    auto adjustForArcWidths = [&]()
+    {
+        // Adjust point A by half the arc-width towards point B
+        VECTOR2I dir = ( aPtB - aPtA ).Resize( GetWidth() / 2 );
+        aPtA += dir;
 
-                // Adjust point B by half the other arc-width towards point A
-                dir = ( aPtA - aPtB ).Resize( aArc.GetWidth() / 2 );
-                aPtB += dir;
+        // Adjust point B by half the other arc-width towards point A
+        dir = ( aPtA - aPtB ).Resize( aArc.GetWidth() / 2 );
+        aPtB += dir;
 
-                if( aDistSq < SEG::Square( GetWidth() / 2 + aArc.GetWidth() / 2 ) )
-                    aDistSq = 0;
-                else
-                    aDistSq = aPtA.SquaredDistance( aPtB );
-            };
+        if( aDistSq < SEG::Square( GetWidth() / 2 + aArc.GetWidth() / 2 ) )
+            aDistSq = 0;
+        else
+            aDistSq = aPtA.SquaredDistance( aPtB );
+    };
 
     aDistSq = std::numeric_limits<int64_t>::max();
 
@@ -841,18 +836,17 @@ bool SHAPE_ARC::NearestPoints( const SHAPE_ARC& aArc, VECTOR2I& aPtA, VECTOR2I& 
 }
 
 
-bool SHAPE_ARC::Collide( const VECTOR2I& aP, int aClearance, int* aActual,
-                         VECTOR2I* aLocation ) const
+bool SHAPE_ARC::Collide( const VECTOR2I& aP, int aClearance, int* aActual, VECTOR2I* aLocation ) const
 {
-    int minDist = aClearance + m_width / 2;
+    int  minDist = aClearance + m_width / 2;
     auto bbox = BBox( minDist );
 
     // Fast check using bounding box:
     if( !bbox.Contains( aP ) )
         return false;
 
-    VECTOR2L  center = GetCenter();
-    double    radius = ( VECTOR2D( center ) - VECTOR2D( m_start ) ).EuclideanNorm();
+    VECTOR2L center = GetCenter();
+    double   radius = ( VECTOR2D( center ) - VECTOR2D( m_start ) ).EuclideanNorm();
 
     // CIRCLE stores radius as int.  When the radius exceeds representable range the arc is
     // nearly straight, so approximate it as two segments through the midpoint.
@@ -895,12 +889,11 @@ bool SHAPE_ARC::Collide( const VECTOR2I& aP, int aClearance, int* aActual,
     // If not a 360 degree arc, need to use arc angles to decide if point collides
     if( m_start != m_end )
     {
-        bool   ccw = GetCentralAngle() > ANGLE_0;
+        bool      ccw = GetCentralAngle() > ANGLE_0;
         EDA_ANGLE rotatedPtAngle = ( angleToPt.Normalize() - GetStartAngle() ).Normalize();
         EDA_ANGLE rotatedEndAngle = ( GetEndAngle() - GetStartAngle() ).Normalize();
 
-        if( ( ccw && rotatedPtAngle > rotatedEndAngle )
-            || ( !ccw && rotatedPtAngle < rotatedEndAngle ) )
+        if( ( ccw && rotatedPtAngle > rotatedEndAngle ) || ( !ccw && rotatedPtAngle < rotatedEndAngle ) )
         {
             int distStartpt = ( aP - m_start ).EuclideanNorm();
             int distEndpt = ( aP - m_end ).EuclideanNorm();
@@ -935,7 +928,7 @@ bool SHAPE_ARC::Collide( const VECTOR2I& aP, int aClearance, int* aActual,
 
 EDA_ANGLE SHAPE_ARC::GetStartAngle() const
 {
-    VECTOR2L center = GetCenter();
+    VECTOR2L  center = GetCenter();
     EDA_ANGLE angle( m_start - center );
     return angle.Normalize();
 }
@@ -943,7 +936,7 @@ EDA_ANGLE SHAPE_ARC::GetStartAngle() const
 
 EDA_ANGLE SHAPE_ARC::GetEndAngle() const
 {
-    VECTOR2L center = GetCenter();
+    VECTOR2L  center = GetCenter();
     EDA_ANGLE angle( m_end - center );
     return angle.Normalize();
 }
@@ -1013,10 +1006,10 @@ double SHAPE_ARC::GetRadius() const
 const SHAPE_LINE_CHAIN SHAPE_ARC::ConvertToPolyline( int aMaxError, int* aActualError ) const
 {
     SHAPE_LINE_CHAIN rv;
-    double    r    = GetRadius();
-    EDA_ANGLE sa   = GetStartAngle();
-    VECTOR2I  c    = GetCenter();
-    EDA_ANGLE ca   = GetCentralAngle();
+    double           r = GetRadius();
+    EDA_ANGLE        sa = GetStartAngle();
+    VECTOR2I         c = GetCenter();
+    EDA_ANGLE        ca = GetCentralAngle();
 
     SEG    startToEnd( GetP0(), GetP1() );
     double halfMaxError = std::max( 1.0, aMaxError / 2.0 );
@@ -1054,7 +1047,7 @@ const SHAPE_LINE_CHAIN SHAPE_ARC::ConvertToPolyline( int aMaxError, int* aActual
 
     rv.Append( m_start );
 
-    for( int i = 1; i < n ; i += 2 )
+    for( int i = 1; i < n; i += 2 )
     {
         EDA_ANGLE a = sa;
 

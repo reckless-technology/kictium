@@ -40,7 +40,14 @@ public:
     static void ClearDoNotShowAgainDialogs();
 
     /// Dialog type. Selects appropriate icon and default dialog title
-    enum KD_TYPE { KD_NONE, KD_INFO, KD_QUESTION, KD_WARNING, KD_ERROR };
+    enum KD_TYPE
+    {
+        KD_NONE,
+        KD_INFO,
+        KD_QUESTION,
+        KD_WARNING,
+        KD_ERROR
+    };
 
     KIDIALOG( wxWindow* aParent, const wxString& aMessage, const wxString& aCaption, long aStyle = wxOK );
     KIDIALOG( wxWindow* aParent, const wxString& aMessage, KD_TYPE aType, const wxString& aCaption = "" );
@@ -58,15 +65,15 @@ public:
     bool DoNotShowAgain() const;
 
     bool Show( bool aShow = true ) override;
-    int ShowModal() override;
+    int  ShowModal() override;
 
 protected:
     // Helper functions for wxRichMessageDialog constructor
     static wxString getCaption( KD_TYPE aType, const wxString& aCaption );
-    static long getStyle( KD_TYPE aType );
+    static long     getStyle( KD_TYPE aType );
 
 protected:
-    unsigned long m_hash;               // Unique id
-    bool          m_cancelMeansCancel;  // If the Cancel button is renamed then it should be saved by the
-                                        // DoNotShowAgain checkbox.  If it's really a cancel then it should not.
+    unsigned long m_hash;              // Unique id
+    bool          m_cancelMeansCancel; // If the Cancel button is renamed then it should be saved by the
+                                       // DoNotShowAgain checkbox.  If it's really a cancel then it should not.
 };

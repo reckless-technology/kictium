@@ -33,8 +33,7 @@
 
 using namespace KIGFX::PREVIEW;
 
-ARC_ASSISTANT::ARC_ASSISTANT( const ARC_GEOM_MANAGER& aManager, const EDA_IU_SCALE& aIuScale,
-                              EDA_UNITS aUnits ) :
+ARC_ASSISTANT::ARC_ASSISTANT( const ARC_GEOM_MANAGER& aManager, const EDA_IU_SCALE& aIuScale, EDA_UNITS aUnits ) :
         EDA_ITEM( NOT_USED ),
         m_constructMan( aManager ),
         m_iuScale( aIuScale ),
@@ -83,8 +82,7 @@ void ARC_ASSISTANT::drawCenterGuides( int aLayer, KIGFX::VIEW* aView ) const
     // draw first radius line
     bool dimFirstLine = m_constructMan.GetStep() > ARC_GEOM_MANAGER::SECOND_POINT;
 
-    preview_ctx.DrawLineWithAngleHighlight( origin, m_constructMan.GetStartRadiusEnd(),
-                                            dimFirstLine );
+    preview_ctx.DrawLineWithAngleHighlight( origin, m_constructMan.GetStartRadiusEnd(), dimFirstLine );
 
     wxArrayString cursorStrings;
 
@@ -102,11 +100,9 @@ void ARC_ASSISTANT::drawCenterGuides( int aLayer, KIGFX::VIEW* aView ) const
 
         initAngle.Normalize720();
 
+        cursorStrings.push_back( DimensionLabel( "r", m_constructMan.GetRadius(), m_iuScale, m_units ) );
         cursorStrings.push_back(
-                DimensionLabel( "r", m_constructMan.GetRadius(), m_iuScale, m_units ) );
-        cursorStrings.push_back( DimensionLabel( wxString::FromUTF8( "θ" ),
-                                                 initAngle.AsDegrees(), m_iuScale,
-                                                 EDA_UNITS::DEGREES ) );
+                DimensionLabel( wxString::FromUTF8( "θ" ), initAngle.AsDegrees(), m_iuScale, EDA_UNITS::DEGREES ) );
     }
     else
     {
@@ -119,16 +115,14 @@ void ARC_ASSISTANT::drawCenterGuides( int aLayer, KIGFX::VIEW* aView ) const
         // draw dimmed extender line to cursor
         preview_ctx.DrawLineWithAngleHighlight( origin, m_constructMan.GetLastPoint(), true );
 
-        cursorStrings.push_back( DimensionLabel( wxString::FromUTF8( "Δθ" ), subtended.AsDegrees(),
-                                                 m_iuScale, EDA_UNITS::DEGREES ) );
-        cursorStrings.push_back( DimensionLabel( wxString::FromUTF8( "θ" ),
-                                                 normalizedEnd.AsDegrees(), m_iuScale,
-                                                 EDA_UNITS::DEGREES ) );
+        cursorStrings.push_back(
+                DimensionLabel( wxString::FromUTF8( "Δθ" ), subtended.AsDegrees(), m_iuScale, EDA_UNITS::DEGREES ) );
+        cursorStrings.push_back(
+                DimensionLabel( wxString::FromUTF8( "θ" ), normalizedEnd.AsDegrees(), m_iuScale, EDA_UNITS::DEGREES ) );
     }
 
     // place the text next to cursor, on opposite side from radius
-    DrawTextNextToCursor( aView, m_constructMan.GetLastPoint(),
-                          origin - m_constructMan.GetLastPoint(), cursorStrings,
+    DrawTextNextToCursor( aView, m_constructMan.GetLastPoint(), origin - m_constructMan.GetLastPoint(), cursorStrings,
                           aLayer == LAYER_SELECT_OVERLAY );
 }
 
@@ -145,24 +139,22 @@ void ARC_ASSISTANT::drawEndpointGuides( int aLayer, KIGFX::VIEW* aView ) const
     const KIGEOM::ARC_SOLUTION& sol = m_constructMan.GetSolution();
     const VECTOR2I              start = m_constructMan.GetStartRadiusEnd();
     const VECTOR2I              cursor = m_constructMan.GetLastPoint();
-    const bool chordModes = mode == ARC_DRAW_MODE::START_END_MID || mode == ARC_DRAW_MODE::START_END_CENTER;
+    const bool   chordModes = mode == ARC_DRAW_MODE::START_END_MID || mode == ARC_DRAW_MODE::START_END_CENTER;
     const double pixel = aView->ToWorld( 1.0 );
     const int    dashSize = KiROUND( 12 * pixel );
 
     KIGFX::PREVIEW::DRAW_CONTEXT preview_ctx( *aView );
 
     // Long guides, such as the line to a far away center, are cut so the dashes stay bounded
-    auto dashedGuide =
-            [&]( const VECTOR2I& aFrom, const VECTOR2D& aTo )
-            {
-                const VECTOR2D delta = aTo - VECTOR2D( aFrom );
-                const double   length = delta.EuclideanNorm();
-                const double   limit = 400 * pixel;
-                const VECTOR2D end = length > limit ? VECTOR2D( aFrom ) + delta * ( limit / length ) : aTo;
+    auto dashedGuide = [&]( const VECTOR2I& aFrom, const VECTOR2D& aTo )
+    {
+        const VECTOR2D delta = aTo - VECTOR2D( aFrom );
+        const double   length = delta.EuclideanNorm();
+        const double   limit = 400 * pixel;
+        const VECTOR2D end = length > limit ? VECTOR2D( aFrom ) + delta * ( limit / length ) : aTo;
 
-                preview_ctx.DrawLineDashed( aFrom, KiROUND( end ), dashSize,
-                                            dashSize / 2, false );
-            };
+        preview_ctx.DrawLineDashed( aFrom, KiROUND( end ), dashSize, dashSize / 2, false );
+    };
 
     wxArrayString cursorStrings;
     VECTOR2D      labelAnchor( start );
@@ -191,8 +183,8 @@ void ARC_ASSISTANT::drawEndpointGuides( int aLayer, KIGFX::VIEW* aView ) const
             }
 
             cursorStrings.push_back( DimensionLabel( "r", sol.radius, m_iuScale, m_units ) );
-            cursorStrings.push_back( DimensionLabel( "s", ( VECTOR2D( sol.mid ) - chordMid ).EuclideanNorm(),
-                                                     m_iuScale, m_units ) );
+            cursorStrings.push_back(
+                    DimensionLabel( "s", ( VECTOR2D( sol.mid ) - chordMid ).EuclideanNorm(), m_iuScale, m_units ) );
         }
     }
     else
@@ -210,8 +202,8 @@ void ARC_ASSISTANT::drawEndpointGuides( int aLayer, KIGFX::VIEW* aView ) const
 
             EDA_ANGLE heading( dir );
 
-            cursorStrings.push_back( DimensionLabel( wxString::FromUTF8( "θ" ), heading.AsDegrees(), m_iuScale,
-                                                     EDA_UNITS::DEGREES ) );
+            cursorStrings.push_back(
+                    DimensionLabel( wxString::FromUTF8( "θ" ), heading.AsDegrees(), m_iuScale, EDA_UNITS::DEGREES ) );
         }
         else if( sol.valid )
         {

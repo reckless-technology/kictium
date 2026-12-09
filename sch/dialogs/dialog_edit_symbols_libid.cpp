@@ -56,16 +56,13 @@ class GRIDCELL_AUTOWRAP_STRINGRENDERER : public wxGridCellAutoWrapStringRenderer
 public:
     int GetHeight( wxDC& aDC, wxGrid* aGrid, int aRow, int aCol );
 
-    wxGridCellRenderer *Clone() const override
-    {
-        return new GRIDCELL_AUTOWRAP_STRINGRENDERER;
-    }
+    wxGridCellRenderer* Clone() const override { return new GRIDCELL_AUTOWRAP_STRINGRENDERER; }
 
 private:
     // HELPER ROUTINES UNCHANGED FROM wxWidgets IMPLEMENTATION
 
-    wxArrayString GetTextLines( wxGrid& grid, wxDC& dc, const wxGridCellAttr& attr,
-                                const wxRect& rect, int row, int col );
+    wxArrayString GetTextLines( wxGrid& grid, wxDC& dc, const wxGridCellAttr& attr, const wxRect& rect, int row,
+                                int col );
 
     // Helper methods of GetTextLines()
 
@@ -79,14 +76,12 @@ private:
     // is returned in line output parameter.
     //
     // Returns the width of the last line.
-    wxCoord BreakWord( wxDC& dc, const wxString& word, wxCoord maxWidth, wxArrayString& lines,
-                       wxString& line );
+    wxCoord BreakWord( wxDC& dc, const wxString& word, wxCoord maxWidth, wxArrayString& lines, wxString& line );
 };
 
 
 // PRIVATE METHOD UNCHANGED FROM wxWidgets IMPLEMENTATION
-wxArrayString GRIDCELL_AUTOWRAP_STRINGRENDERER::GetTextLines( wxGrid& grid, wxDC& dc,
-                                                              const wxGridCellAttr& attr,
+wxArrayString GRIDCELL_AUTOWRAP_STRINGRENDERER::GetTextLines( wxGrid& grid, wxDC& dc, const wxGridCellAttr& attr,
                                                               const wxRect& rect, int row, int col )
 {
     dc.SetFont( attr.GetFont() );
@@ -120,8 +115,8 @@ wxArrayString GRIDCELL_AUTOWRAP_STRINGRENDERER::GetTextLines( wxGrid& grid, wxDC
 
 
 // PRIVATE METHOD UNCHANGED FROM wxWidgets IMPLEMENTATION
-void GRIDCELL_AUTOWRAP_STRINGRENDERER::BreakLine( wxDC& dc, const wxString& logicalLine,
-                                                  wxCoord maxWidth, wxArrayString& lines )
+void GRIDCELL_AUTOWRAP_STRINGRENDERER::BreakLine( wxDC& dc, const wxString& logicalLine, wxCoord maxWidth,
+                                                  wxArrayString& lines )
 {
     wxCoord  lineWidth = 0;
     wxString line;
@@ -173,9 +168,8 @@ void GRIDCELL_AUTOWRAP_STRINGRENDERER::BreakLine( wxDC& dc, const wxString& logi
 
 
 // PRIVATE METHOD UNCHANGED FROM wxWidgets IMPLEMENTATION
-wxCoord GRIDCELL_AUTOWRAP_STRINGRENDERER::BreakWord( wxDC& dc, const wxString& word,
-                                                     wxCoord maxWidth, wxArrayString& lines,
-                                                     wxString& line )
+wxCoord GRIDCELL_AUTOWRAP_STRINGRENDERER::BreakWord( wxDC& dc, const wxString& word, wxCoord maxWidth,
+                                                     wxArrayString& lines, wxString& line )
 {
     wxArrayInt widths;
     dc.GetPartialTextExtents( word, widths );
@@ -223,18 +217,18 @@ wxCoord GRIDCELL_AUTOWRAP_STRINGRENDERER::BreakWord( wxDC& dc, const wxString& w
 }
 
 
-#define GRID_CELL_MARGIN   4
+#define GRID_CELL_MARGIN 4
 
 int GRIDCELL_AUTOWRAP_STRINGRENDERER::GetHeight( wxDC& aDC, wxGrid* aGrid, int aRow, int aCol )
 {
     wxGridCellAttr* attr = aGrid->GetOrCreateCellAttr( aRow, aCol );
-    wxRect rect;
+    wxRect          rect;
 
     aDC.SetFont( attr->GetFont() );
     rect.SetWidth( aGrid->GetColSize( aCol ) - ( 2 * GRID_CELL_MARGIN ) );
 
     const size_t numLines = GetTextLines( *aGrid, aDC, *attr, rect, aRow, aCol ).size();
-    const int textHeight = numLines * aDC.GetCharHeight();
+    const int    textHeight = numLines * aDC.GetCharHeight();
 
     attr->DecRef();
 
@@ -258,10 +252,7 @@ public:
     }
 
     // Return a string like mylib:symbol_name from the #LIB_ID of the symbol.
-    wxString GetStringLibId()
-    {
-        return m_Symbol->GetLibId().GetUniStringLibId();
-    }
+    wxString GetStringLibId() { return m_Symbol->GetLibId().GetUniStringLibId(); }
 
     SCH_SYMBOL* m_Symbol;       // the schematic symbol
     int         m_Row;          // the row index in m_grid
@@ -316,10 +307,10 @@ private:
     // Event handlers
 
     // called on a right click or a left double click:
-	void onCellBrowseLib( wxGridEvent& event ) override;
+    void onCellBrowseLib( wxGridEvent& event ) override;
 
     // Cancel all changes, and close the dialog
-	void onCancel( wxCommandEvent& event ) override
+    void onCancel( wxCommandEvent& event ) override
     {
         // Just skipping the event doesn't work after the library browser was run
         if( IsQuasiModal() || IsModal() )
@@ -329,7 +320,7 @@ private:
     }
 
     // Try to find a candidate for non existing symbols
-	void onClickOrphansButton( wxCommandEvent& event ) override;
+    void onClickOrphansButton( wxCommandEvent& event ) override;
 
     // Automatically called when click on OK button
     bool TransferDataFromWindow() override;
@@ -338,10 +329,10 @@ private:
 
     void OnSizeGrid( wxSizeEvent& event ) override;
 
-    bool             m_isModified;          // set to true if the schematic is modified
-    std::vector<int> m_OrphansRowIndexes;   // list of rows containing orphan lib_id
+    bool             m_isModified;        // set to true if the schematic is modified
+    std::vector<int> m_OrphansRowIndexes; // list of rows containing orphan lib_id
 
-    std::vector<SYMBOL_CANDIDATE>     m_symbols;
+    std::vector<SYMBOL_CANDIDATE> m_symbols;
 
     GRIDCELL_AUTOWRAP_STRINGRENDERER* m_autoWrapRenderer;
 };
@@ -398,7 +389,7 @@ void DIALOG_EDIT_SYMBOLS_LIBID::initDlg()
 
     for( unsigned ii = 0; ii < references.GetCount(); ii++ )
     {
-        SCH_REFERENCE& item = references[ii];
+        SCH_REFERENCE&   item = references[ii];
         SYMBOL_CANDIDATE candidate( item.GetSymbol() );
         candidate.m_Screen = item.GetSheetPath().LastScreen();
         SCH_SHEET_PATH sheetpath = item.GetSheetPath();
@@ -416,10 +407,10 @@ void DIALOG_EDIT_SYMBOLS_LIBID::initDlg()
 
     // Now, fill m_grid
     wxString last_str_libid = m_symbols.front().GetStringLibId();
-    int row = 0;
+    int      row = 0;
     wxString refs;
     wxString last_ref;
-    bool mark_cell = m_symbols.front().m_IsOrphan;
+    bool     mark_cell = m_symbols.front().m_IsOrphan;
 
     for( SYMBOL_CANDIDATE& symbol : m_symbols )
     {
@@ -468,12 +459,11 @@ SCH_EDIT_FRAME* DIALOG_EDIT_SYMBOLS_LIBID::GetParent()
 }
 
 
-void DIALOG_EDIT_SYMBOLS_LIBID::AddRowToGrid( bool aMarkRow, const wxString& aReferences,
-                                              const wxString& aStrLibId )
+void DIALOG_EDIT_SYMBOLS_LIBID::AddRowToGrid( bool aMarkRow, const wxString& aReferences, const wxString& aStrLibId )
 {
     int row = m_grid->GetNumberRows();
 
-    if( aMarkRow )      // An orphaned symbol exists, set m_AsOrphanCmp as true.
+    if( aMarkRow ) // An orphaned symbol exists, set m_AsOrphanCmp as true.
         m_OrphansRowIndexes.push_back( row );
 
     m_grid->AppendRows( 1 );
@@ -562,10 +552,9 @@ bool DIALOG_EDIT_SYMBOLS_LIBID::validateLibIds()
 void DIALOG_EDIT_SYMBOLS_LIBID::onCellBrowseLib( wxGridEvent& event )
 {
     int row = event.GetRow();
-    m_grid->SelectRow( row );   // only for user, to show the selected line
+    m_grid->SelectRow( row ); // only for user, to show the selected line
 
     setLibIdByBrowser( row );
-
 }
 
 
@@ -573,7 +562,7 @@ void DIALOG_EDIT_SYMBOLS_LIBID::onClickOrphansButton( wxCommandEvent& event [[ma
 {
     std::vector<wxString> libs = PROJECT_SCH::SymbolLibAdapter( &Prj() )->GetLibraryNames();
     std::vector<wxString> aliasNames;
-    wxArrayString candidateSymbNames;
+    wxArrayString         candidateSymbNames;
 
     unsigned fixesCount = 0;
 
@@ -581,7 +570,7 @@ void DIALOG_EDIT_SYMBOLS_LIBID::onClickOrphansButton( wxCommandEvent& event [[ma
     for( int orphanRow : m_OrphansRowIndexes )
     {
         wxString orphanLibid = getLibIdValue( m_grid, orphanRow, COL_CURR_LIBID );
-        int grid_row_idx = orphanRow; //row index in m_grid for the current item
+        int      grid_row_idx = orphanRow; //row index in m_grid for the current item
 
         LIB_ID curr_libid;
         curr_libid.Parse( orphanLibid, true );
@@ -594,7 +583,7 @@ void DIALOG_EDIT_SYMBOLS_LIBID::onClickOrphansButton( wxCommandEvent& event [[ma
         candidateSymbNames.Clear();
 
         // now try to find a candidate
-        for( const wxString &lib : libs )
+        for( const wxString& lib : libs )
         {
             aliasNames.clear();
 
@@ -602,7 +591,9 @@ void DIALOG_EDIT_SYMBOLS_LIBID::onClickOrphansButton( wxCommandEvent& event [[ma
             {
                 aliasNames = PROJECT_SCH::SymbolLibAdapter( &Prj() )->GetSymbolNames( lib );
             }
-            catch( const IO_ERROR& ) {}   // ignore, it is handled below
+            catch( const IO_ERROR& )
+            {
+            } // ignore, it is handled below
 
             if( aliasNames.empty() )
                 continue;
@@ -622,7 +613,7 @@ void DIALOG_EDIT_SYMBOLS_LIBID::onClickOrphansButton( wxCommandEvent& event [[ma
                     candidateSymbNames.Add( m_grid->GetCellValue( grid_row_idx, COL_NEW_LIBID ) );
                     fixesCount++;
                 }
-                else    // Store other candidates for later selection
+                else // Store other candidates for later selection
                 {
                     candidateSymbNames.Add( UnescapeString( newLibid ) );
                 }
@@ -636,23 +627,19 @@ void DIALOG_EDIT_SYMBOLS_LIBID::onClickOrphansButton( wxCommandEvent& event [[ma
             m_grid->SelectRow( grid_row_idx );
 
             wxString msg;
-            msg.Printf( _( "Available Candidates for %s " ),
-                        m_grid->GetCellValue( grid_row_idx, COL_CURR_LIBID ) );
+            msg.Printf( _( "Available Candidates for %s " ), m_grid->GetCellValue( grid_row_idx, COL_CURR_LIBID ) );
 
-            wxSingleChoiceDialog dlg ( this, msg,
-                                       wxString::Format( _( "Candidates count %d " ),
-                                                         libIdCandidateCount ),
-                                       candidateSymbNames );
+            wxSingleChoiceDialog dlg( this, msg, wxString::Format( _( "Candidates count %d " ), libIdCandidateCount ),
+                                      candidateSymbNames );
 
             if( dlg.ShowModal() == wxID_OK )
                 m_grid->SetCellValue( grid_row_idx, COL_NEW_LIBID, dlg.GetStringSelection() );
         }
     }
 
-    if( fixesCount < m_OrphansRowIndexes.size() )   // Not all orphan symbols are fixed.
+    if( fixesCount < m_OrphansRowIndexes.size() ) // Not all orphan symbols are fixed.
     {
-        wxMessageBox( wxString::Format( _( "%u link(s) mapped, %u not found" ),
-                                        fixesCount,
+        wxMessageBox( wxString::Format( _( "%u link(s) mapped, %u not found" ), fixesCount,
                                         (unsigned) m_OrphansRowIndexes.size() - fixesCount ) );
     }
     else
@@ -676,13 +663,13 @@ bool DIALOG_EDIT_SYMBOLS_LIBID::setLibIdByBrowser( int aRow )
     if( !current.IsEmpty() )
         preselected.Parse( current, true );
 
-    PICKED_SYMBOL sel = GetParent()->PickSymbolFromLibrary(
-            nullptr, dummyHistory, dummyAlreadyPlaced, false, &preselected, false );
+    PICKED_SYMBOL sel =
+            GetParent()->PickSymbolFromLibrary( nullptr, dummyHistory, dummyAlreadyPlaced, false, &preselected, false );
 
-    if( sel.LibId.empty() )     // command aborted
+    if( sel.LibId.empty() ) // command aborted
         return false;
 
-    if( !sel.LibId.IsValid() )  // Should not occur
+    if( !sel.LibId.IsValid() ) // Should not occur
     {
         wxMessageBox( _( "Invalid symbol library identifier" ) );
         return false;
@@ -705,9 +692,9 @@ bool DIALOG_EDIT_SYMBOLS_LIBID::TransferDataFromWindow()
     SCH_COMMIT commit( GetParent() );
 
     auto getName = []( const LIB_ID& aLibId )
-            {
-                return UnescapeString( aLibId.GetLibItemName().wx_str() );
-            };
+    {
+        return UnescapeString( aLibId.GetLibItemName().wx_str() );
+    };
 
     int row_max = m_grid->GetNumberRows() - 1;
 
@@ -737,10 +724,8 @@ bool DIALOG_EDIT_SYMBOLS_LIBID::TransferDataFromWindow()
             {
                 wxString msg;
 
-                msg.Printf( _( "Error loading symbol %s from library %s.\n\n%s" ),
-                            id.GetLibItemName().wx_str(),
-                            id.GetLibNickname().wx_str(),
-                            ioe.What() );
+                msg.Printf( _( "Error loading symbol %s from library %s.\n\n%s" ), id.GetLibItemName().wx_str(),
+                            id.GetLibNickname().wx_str(), ioe.What() );
 
                 DisplayErrorMessage( this, msg );
             }
@@ -774,14 +759,13 @@ bool DIALOG_EDIT_SYMBOLS_LIBID::TransferDataFromWindow()
             candidate.m_Screen->Append( candidate.m_Symbol );
             candidate.m_Screen->SetContentModified();
 
-            if ( m_checkBoxUpdateFields->IsChecked() )
+            if( m_checkBoxUpdateFields->IsChecked() )
             {
-                candidate.m_Symbol->UpdateFields( nullptr,
-                                                  false, /* update style */
-                                                  false, /* update ref */
-                                                  false, /* update other fields */
-                                                  false, /* reset ref */
-                                                  true   /* reset other fields */ );
+                candidate.m_Symbol->UpdateFields( nullptr, false, /* update style */
+                                                  false,          /* update ref */
+                                                  false,          /* update other fields */
+                                                  false,          /* reset ref */
+                                                  true /* reset other fields */ );
             }
         }
     }
@@ -808,7 +792,7 @@ void DIALOG_EDIT_SYMBOLS_LIBID::AdjustGridColumns()
     for( int row = 0; row < m_grid->GetNumberRows(); ++row )
     {
         wxString cellValue = m_grid->GetCellValue( row, COL_CURR_LIBID );
-        colWidth           = std::max( colWidth, KIUI::GetTextSize( cellValue, m_grid ).x );
+        colWidth = std::max( colWidth, KIUI::GetTextSize( cellValue, m_grid ).x );
     }
 
     colWidth += 20;
@@ -820,7 +804,7 @@ void DIALOG_EDIT_SYMBOLS_LIBID::AdjustGridColumns()
     for( int row = 0; row < m_grid->GetNumberRows(); ++row )
     {
         wxString cellValue = m_grid->GetCellValue( row, COL_NEW_LIBID );
-        colWidth           = std::max( colWidth, KIUI::GetTextSize( cellValue, m_grid ).x );
+        colWidth = std::max( colWidth, KIUI::GetTextSize( cellValue, m_grid ).x );
     }
 
     colWidth += 20;

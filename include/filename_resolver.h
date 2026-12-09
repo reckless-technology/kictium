@@ -36,10 +36,10 @@ class EMBEDDED_FILES;
 
 struct SEARCH_PATH
 {
-    wxString m_Alias;           ///< Alias to the base path.
-    wxString m_Pathvar;         ///< Base path as stored in the configuration file.
-    wxString m_Pathexp;         ///< Expanded base path.
-    wxString m_Description;     ///< Description of the aliased path.
+    wxString m_Alias;       ///< Alias to the base path.
+    wxString m_Pathvar;     ///< Base path as stored in the configuration file.
+    wxString m_Pathexp;     ///< Expanded base path.
+    wxString m_Description; ///< Description of the aliased path.
 };
 
 
@@ -139,7 +139,7 @@ public:
      *
      * This list always includes KICAD7_3DMODEL_DIR even if it is not defined locally.
      */
-    bool GetKicadPaths( std::list< wxString >& paths ) const;
+    bool GetKicadPaths( std::list<wxString>& paths ) const;
 
 private:
     /**
@@ -166,12 +166,12 @@ private:
      */
     void checkEnvVarPath( const wxString& aPath );
 
-    wxString               m_configDir;     ///< 3D configuration directory.
-    std::list<SEARCH_PATH> m_paths;         ///< List of base paths to search from.
+    wxString               m_configDir; ///< 3D configuration directory.
+    std::list<SEARCH_PATH> m_paths;     ///< List of base paths to search from.
     int                    m_errflags;
     PGM_BASE*              m_pgm;
     const PROJECT*         m_project;
     wxString               m_curProjDir;
 };
 
-#endif  // FILENAME_RESOLVER_H
+#endif // FILENAME_RESOLVER_H

@@ -43,7 +43,8 @@ class KICOMMON_API KICAD_API_REQUEST_EVENT : public wxCommandEvent
 public:
     KICAD_API_REQUEST_EVENT( wxEventType aEventType = wxEVT_NULL ) :
             wxCommandEvent( aEventType )
-    {}
+    {
+    }
 
     wxEvent* Clone() const override { return new KICAD_API_REQUEST_EVENT( *this ); }
 
@@ -79,15 +80,9 @@ public:
 
     void DeregisterHandler( API_HANDLER* aHandler );
 
-    void SetReadyToReply( bool aReady = true )
-    {
-        m_readyToReply.store( aReady, std::memory_order_release );
-    }
+    void SetReadyToReply( bool aReady = true ) { m_readyToReply.store( aReady, std::memory_order_release ); }
 
-    void SetSocketPath( const wxString& aSocketPath )
-    {
-        m_socketPathOverride = aSocketPath;
-    }
+    void SetSocketPath( const wxString& aSocketPath ) { m_socketPathOverride = aSocketPath; }
 
     std::string SocketPath() const;
 
@@ -120,14 +115,13 @@ public:
     /**
      * Installs a callback to be invoked by NotifyDocumentRenamed.
      */
-    void SetRenameListener( std::function<void( kiapi::common::types::DocumentType,
-                                                const wxString&, const wxString& )> aListener )
+    void SetRenameListener(
+            std::function<void( kiapi::common::types::DocumentType, const wxString&, const wxString& )> aListener )
     {
         m_renameListener = std::move( aListener );
     }
 
 private:
-
     /**
      * Callback that executes on the server thread and generates an event that will be handled by
      * the wxWidgets event loop to process an incoming request.  Temporarily takes ownership of the

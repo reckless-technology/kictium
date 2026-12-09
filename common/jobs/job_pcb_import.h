@@ -72,7 +72,7 @@ public:
     std::map<wxString, wxString> m_layerMap;
 
     std::map<wxString, wxString> m_netNameMap;
-    bool m_probeOnly = false;
+    bool                         m_probeOnly = false;
     /// EasyEDA Pro PCB document identifier selected by project-level import.
     wxString m_importPcbId;
     /// Avoid promoting an individual board's source settings into shared project settings.

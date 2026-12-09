@@ -34,7 +34,8 @@ class SYMBOL_EDITOR_CONTROL : public wxEvtHandler, public SCH_TOOL_BASE<SCH_BASE
 public:
     SYMBOL_EDITOR_CONTROL() :
             SCH_TOOL_BASE<SCH_BASE_FRAME>( "sch.SymbolLibraryControl" )
-    { }
+    {
+    }
 
     /// @copydoc TOOL_INTERACTIVE::Init()
     bool Init() override;

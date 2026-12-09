@@ -39,8 +39,8 @@ class SCH_NO_CONNECT;
 class SCH_SHEET_FIELD_PROPERTY;
 
 
-#define MIN_SHEET_WIDTH  500    // Units are mils.
-#define MIN_SHEET_HEIGHT 150    // Units are mils.
+#define MIN_SHEET_WIDTH 500  // Units are mils.
+#define MIN_SHEET_HEIGHT 150 // Units are mils.
 
 
 /**
@@ -66,15 +66,9 @@ public:
 
     ~SCH_SHEET();
 
-    static inline bool ClassOf( const EDA_ITEM* aItem )
-    {
-        return aItem && SCH_SHEET_T == aItem->Type();
-    }
+    static inline bool ClassOf( const EDA_ITEM* aItem ) { return aItem && SCH_SHEET_T == aItem->Type(); }
 
-    wxString GetClass() const override
-    {
-        return wxT( "SCH_SHEET" );
-    }
+    wxString GetClass() const override { return wxT( "SCH_SHEET" ); }
 
     /**
      * Return true for items which are moved with the anchor point at mouse cursor
@@ -90,14 +84,14 @@ public:
     /**
      * Return a reference to the vector holding the sheet's fields
      */
-    std::vector<SCH_FIELD>& GetFields() { return m_fields; }
+    std::vector<SCH_FIELD>&       GetFields() { return m_fields; }
     const std::vector<SCH_FIELD>& GetFields() const { return m_fields; }
 
     /**
      * Return a mandatory field in this sheet.  The const version will return nullptr if the
      * field does not exist; the non-const version will create it.
      */
-    SCH_FIELD* GetField( FIELD_T aFieldType );
+    SCH_FIELD*       GetField( FIELD_T aFieldType );
     const SCH_FIELD* GetField( FIELD_T aFieldNdx ) const;
 
     /**
@@ -107,7 +101,7 @@ public:
      *
      * @return Both non-const and const versions return nullptr if the field is not found.
      */
-    SCH_FIELD* GetField( const wxString& aFieldName );
+    SCH_FIELD*       GetField( const wxString& aFieldName );
     const SCH_FIELD* GetField( const wxString& aFieldName ) const;
 
     std::vector<PROPERTY_BASE*> GetDynamicProperties() const override;
@@ -182,21 +176,21 @@ public:
      */
     static wxString NextRefSuffix( const wxString& aSuffix, const std::set<wxString>& aInUse,
                                    const std::function<bool( const wxString& )>& aIsTaken = nullptr );
-    void SetName( const wxString& aName ) { GetField( FIELD_T::SHEET_NAME )->SetText( aName ); }
+    void            SetName( const wxString& aName ) { GetField( FIELD_T::SHEET_NAME )->SetText( aName ); }
 
     SCH_SCREEN* GetScreen() const { return m_screen; }
 
     VECTOR2I GetSize() const { return m_size; }
     void     SetSize( const VECTOR2I& aSize ) { m_size = aSize; }
 
-    int GetBorderWidth() const { return m_borderWidth; }
+    int  GetBorderWidth() const { return m_borderWidth; }
     void SetBorderWidth( int aWidth ) { m_borderWidth = aWidth; }
 
     KIGFX::COLOR4D GetBorderColor() const { return m_borderColor; }
-    void SetBorderColor( KIGFX::COLOR4D aColor ) { m_borderColor = aColor; }
+    void           SetBorderColor( KIGFX::COLOR4D aColor ) { m_borderColor = aColor; }
 
     KIGFX::COLOR4D GetBackgroundColor() const { return m_backgroundColor; }
-    void SetBackgroundColor( KIGFX::COLOR4D aColor ) { m_backgroundColor = aColor; }
+    void           SetBackgroundColor( KIGFX::COLOR4D aColor ) { m_backgroundColor = aColor; }
 
     /**
      * @return true if this sheet is the virtual root sheet.  This is a sheet with no
@@ -282,7 +276,7 @@ public:
      */
     void AddPin( SCH_SHEET_PIN* aSheetPin );
 
-    std::vector<SCH_SHEET_PIN*>& GetPins() { return m_pins; }
+    std::vector<SCH_SHEET_PIN*>&       GetPins() { return m_pins; }
     const std::vector<SCH_SHEET_PIN*>& GetPins() const { return m_pins; }
 
     /**
@@ -425,10 +419,7 @@ public:
      *
      * @return a wxString containing the filename
      */
-    wxString GetFileName() const
-    {
-        return GetField( FIELD_T::SHEET_FILENAME )->GetText();
-    }
+    wxString GetFileName() const { return GetField( FIELD_T::SHEET_FILENAME )->GetText(); }
 
     // Set a new filename without changing anything else
     void SetFileName( const wxString& aFilename )
@@ -459,7 +450,7 @@ public:
 
     void AutoplaceFields( SCH_SCREEN* aScreen, AUTOPLACE_ALGO aAlgo ) override;
 
-    void GetEndPoints( std::vector <DANGLING_END_ITEM>& aItemList ) override;
+    void GetEndPoints( std::vector<DANGLING_END_ITEM>& aItemList ) override;
 
     bool UpdateDanglingState( std::vector<DANGLING_END_ITEM>& aItemListByType,
                               std::vector<DANGLING_END_ITEM>& aItemListByPos,
@@ -467,21 +458,18 @@ public:
 
     bool IsConnectable() const override { return true; }
 
-    bool HasConnectivityChanges( const SCH_ITEM* aItem,
-                                 const SCH_SHEET_PATH* aInstance = nullptr ) const override;
+    bool HasConnectivityChanges( const SCH_ITEM* aItem, const SCH_SHEET_PATH* aInstance = nullptr ) const override;
 
     bool CanConnect( const SCH_ITEM* aItem ) const override
     {
         return ( aItem->Type() == SCH_LINE_T && aItem->GetLayer() == LAYER_WIRE )
-                || ( aItem->Type() == SCH_LINE_T && aItem->GetLayer() == LAYER_BUS )
-                || ( aItem->Type() == SCH_NO_CONNECT_T )
-                || ( aItem->Type() == SCH_SYMBOL_T );
+               || ( aItem->Type() == SCH_LINE_T && aItem->GetLayer() == LAYER_BUS )
+               || ( aItem->Type() == SCH_NO_CONNECT_T ) || ( aItem->Type() == SCH_SYMBOL_T );
     }
 
     std::vector<VECTOR2I> GetConnectionPoints() const override;
 
-    INSPECT_RESULT Visit( INSPECTOR inspector, void* testData,
-                          const std::vector<KICAD_T>& aScanTypes ) override;
+    INSPECT_RESULT Visit( INSPECTOR inspector, void* testData, const std::vector<KICAD_T>& aScanTypes ) override;
 
     void RunOnChildren( const std::function<void( SCH_ITEM* )>& aFunction, RECURSE_MODE aMode ) override;
 
@@ -491,7 +479,7 @@ public:
     void SetExcludedFromSim( bool aExcludeFromSim, const SCH_SHEET_PATH* aInstance = nullptr,
                              const wxString& aVariantName = wxEmptyString ) override;
     bool GetExcludedFromSim( const SCH_SHEET_PATH* aInstance = nullptr,
-                             const wxString& aVariantName = wxEmptyString ) const override;
+                             const wxString&       aVariantName = wxEmptyString ) const override;
 
     bool GetExcludedFromSimProp() const;
     void SetExcludedFromSimProp( bool aEnable );
@@ -502,7 +490,7 @@ public:
     void SetExcludedFromBOM( bool aExcludeFromBOM, const SCH_SHEET_PATH* aInstance = nullptr,
                              const wxString& aVariantName = wxEmptyString ) override;
     bool GetExcludedFromBOM( const SCH_SHEET_PATH* aInstance = nullptr,
-                             const wxString& aVariantName = wxEmptyString ) const override;
+                             const wxString&       aVariantName = wxEmptyString ) const override;
 
     bool GetExcludedFromBOMProp() const;
     void SetExcludedFromBOMProp( bool aEnable );
@@ -517,7 +505,7 @@ public:
     }
 
     bool GetExcludedFromBoard( const SCH_SHEET_PATH* aInstance [[maybe_unused]] = nullptr,
-                               const wxString& aVariantName [[maybe_unused]] = wxEmptyString ) const override
+                               const wxString&       aVariantName [[maybe_unused]] = wxEmptyString ) const override
     {
         return m_excludedFromBoard;
     }
@@ -529,7 +517,7 @@ public:
      * Set or clear the 'Do Not Populate' flags
      */
     bool GetDNP( const SCH_SHEET_PATH* aInstance = nullptr,
-                 const wxString& aVariantName = wxEmptyString ) const override;
+                 const wxString&       aVariantName = wxEmptyString ) const override;
     void SetDNP( bool aDNP, const SCH_SHEET_PATH* aInstance = nullptr,
                  const wxString& aVariantName = wxEmptyString ) override;
     bool GetDNPProp() const;
@@ -541,7 +529,7 @@ public:
 
     SCH_SHEET& operator=( const SCH_ITEM& aSheet );
 
-    bool operator <( const SCH_ITEM& aItem ) const override;
+    bool operator<( const SCH_ITEM& aItem ) const override;
 
     std::vector<int> ViewGetLayers() const override;
 
@@ -552,8 +540,8 @@ public:
     bool HitTest( const BOX2I& aRect, bool aContained, int aAccuracy = 0 ) const override;
     bool HitTest( const SHAPE_LINE_CHAIN& aPoly, bool aContained ) const override;
 
-    void Plot( PLOTTER* aPlotter, bool aBackground, const SCH_PLOT_OPTS& aPlotOpts,
-               int aUnit, int aBodyStyle, const VECTOR2I& aOffset, bool aDimmed ) override;
+    void Plot( PLOTTER* aPlotter, bool aBackground, const SCH_PLOT_OPTS& aPlotOpts, int aUnit, int aBodyStyle,
+               const VECTOR2I& aOffset, bool aDimmed ) override;
 
     EDA_ITEM* Clone() const override;
 
@@ -563,10 +551,7 @@ public:
     const std::vector<SCH_SHEET_INSTANCE>& GetInstances() const { return m_instances; }
 
     /// Return this sheet's placement record under @a aParentPath, or nullptr if it has none.
-    const SCH_SHEET_INSTANCE* GetInstance( const KIID_PATH& aParentPath ) const
-    {
-        return getInstance( aParentPath );
-    }
+    const SCH_SHEET_INSTANCE* GetInstance( const KIID_PATH& aParentPath ) const { return getInstance( aParentPath ); }
 
     /**
      * Check to see if this sheet has a root sheet instance.
@@ -596,13 +581,11 @@ public:
     void DeleteVariant( const KIID_PATH& aPath, const wxString& aVariantName );
 
     // Remove a variant's override of one field
-    void ClearVariantField( const KIID_PATH& aPath, const wxString& aVariantName,
-                            const wxString& aFieldName );
+    void ClearVariantField( const KIID_PATH& aPath, const wxString& aVariantName, const wxString& aFieldName );
 
     void RenameVariant( const KIID_PATH& aPath, const wxString& aOldName, const wxString& aNewName );
 
-    void CopyVariant( const KIID_PATH& aPath, const wxString& aSourceVariant,
-                      const wxString& aNewVariant );
+    void CopyVariant( const KIID_PATH& aPath, const wxString& aSourceVariant, const wxString& aNewVariant );
 
     void AddVariant( const SCH_SHEET_PATH& aInstance, const SCH_SHEET_VARIANT& aVariant );
     void DeleteVariant( const SCH_SHEET_PATH& aInstance, const wxString& aVariantName )
@@ -610,14 +593,12 @@ public:
         DeleteVariant( aInstance.Path(), aVariantName );
     }
 
-    void RenameVariant( const SCH_SHEET_PATH& aInstance, const wxString& aOldName,
-                        const wxString& aNewName )
+    void RenameVariant( const SCH_SHEET_PATH& aInstance, const wxString& aOldName, const wxString& aNewName )
     {
         RenameVariant( aInstance.Path(), aOldName, aNewName );
     }
 
-    void CopyVariant( const SCH_SHEET_PATH& aInstance, const wxString& aSourceVariant,
-                      const wxString& aNewVariant )
+    void CopyVariant( const SCH_SHEET_PATH& aInstance, const wxString& aSourceVariant, const wxString& aNewVariant )
     {
         CopyVariant( aInstance.Path(), aSourceVariant, aNewVariant );
     }
@@ -655,19 +636,16 @@ public:
 
     bool operator==( const SCH_ITEM& aOther ) const override;
 
-#if defined(DEBUG)
+#if defined( DEBUG )
     void Show( int nestLevel, std::ostream& os ) const override;
 #endif
 
 protected:
     friend SCH_SHEET_PATH;
     friend SCH_IO_KICAD_SEXPR_PARSER;
-    friend SCHEMATIC;          // Only to swap a staged screen in, see SCHEMATIC::AdoptContent().
+    friend SCHEMATIC; // Only to swap a staged screen in, see SCHEMATIC::AdoptContent().
 
-    void setInstances( const std::vector<SCH_SHEET_INSTANCE>& aInstances )
-    {
-        m_instances = aInstances;
-    }
+    void setInstances( const std::vector<SCH_SHEET_INSTANCE>& aInstances ) { m_instances = aInstances; }
 
     /**
      * Add a new instance \a aSheetPath to the instance list.
@@ -706,16 +684,15 @@ protected:
      */
     void setPageNumber( const KIID_PATH& aInstance, const wxString& aPageNumber );
 
-    bool getInstance( SCH_SHEET_INSTANCE& aInstance, const KIID_PATH& aSheetPath,
-                      bool aTestFromEnd = false ) const;
+    bool getInstance( SCH_SHEET_INSTANCE& aInstance, const KIID_PATH& aSheetPath, bool aTestFromEnd = false ) const;
 
     void setVariantAttribute( bool aEnable, const SCH_SHEET_PATH* aInstance, const wxString& aVariantName,
-                              bool SCH_SHEET::*aBase, bool SCH_SHEET_VARIANT::*aOverride );
+                              bool SCH_SHEET::* aBase, bool SCH_SHEET_VARIANT::* aOverride );
 
-    SCH_SHEET_INSTANCE* getInstance( const KIID_PATH& aPath );
+    SCH_SHEET_INSTANCE*       getInstance( const KIID_PATH& aPath );
     const SCH_SHEET_INSTANCE* getInstance( const KIID_PATH& aPath ) const;
 
-    SCH_SHEET_INSTANCE* getInstance( const SCH_SHEET_PATH& aPath ) { return getInstance( aPath.Path() ); }
+    SCH_SHEET_INSTANCE*       getInstance( const SCH_SHEET_PATH& aPath ) { return getInstance( aPath.Path() ); }
     const SCH_SHEET_INSTANCE* getInstance( const SCH_SHEET_PATH& aPath ) const { return getInstance( aPath.Path() ); }
 
     /**
@@ -743,23 +720,23 @@ private:
     friend class SCH_SHEET_LIST;
 
 private:
-    SCH_SCREEN*                 m_screen;       // Screen that contains the physical data for the
-                                                // sheet.  In complex hierarchies multiple sheets
-                                                // can share a common screen.
+    SCH_SCREEN* m_screen; // Screen that contains the physical data for the
+                          // sheet.  In complex hierarchies multiple sheets
+                          // can share a common screen.
 
-    std::vector<SCH_SHEET_PIN*> m_pins;         // The list of sheet connection points.
+    std::vector<SCH_SHEET_PIN*> m_pins; // The list of sheet connection points.
     std::vector<SCH_FIELD>      m_fields;
 
-    bool                        m_excludedFromSim;
-    bool                        m_excludedFromBOM;
-    bool                        m_excludedFromBoard;
-    bool                        m_DNP;
+    bool m_excludedFromSim;
+    bool m_excludedFromBOM;
+    bool m_excludedFromBoard;
+    bool m_DNP;
 
-    VECTOR2I                    m_pos;          // The position of the sheet.
-    VECTOR2I                    m_size;         // The size of the sheet.
-    int                         m_borderWidth;
-    KIGFX::COLOR4D              m_borderColor;
-    KIGFX::COLOR4D              m_backgroundColor;
+    VECTOR2I       m_pos;  // The position of the sheet.
+    VECTOR2I       m_size; // The size of the sheet.
+    int            m_borderWidth;
+    KIGFX::COLOR4D m_borderColor;
+    KIGFX::COLOR4D m_backgroundColor;
 
     std::vector<SCH_SHEET_INSTANCE> m_instances;
 

@@ -33,8 +33,7 @@
 class DRC_TEST_PROVIDER_TRACK_WIDTH : public DRC_TEST_PROVIDER
 {
 public:
-    DRC_TEST_PROVIDER_TRACK_WIDTH()
-    {}
+    DRC_TEST_PROVIDER_TRACK_WIDTH() {}
 
     virtual ~DRC_TEST_PROVIDER_TRACK_WIDTH() = default;
 
@@ -51,100 +50,94 @@ bool DRC_TEST_PROVIDER_TRACK_WIDTH::Run()
     if( m_drcEngine->IsErrorLimitExceeded( DRCE_TRACK_WIDTH ) )
     {
         REPORT_AUX( wxT( "Track width violations ignored. Tests not run." ) );
-        return true;        // continue with other tests
+        return true; // continue with other tests
     }
 
     if( !m_drcEngine->HasRulesForConstraintType( TRACK_WIDTH_CONSTRAINT ) )
     {
         REPORT_AUX( wxT( "No track width constraints found. Tests not run." ) );
-        return true;        // continue with other tests
+        return true; // continue with other tests
     }
 
     if( !reportPhase( _( "Checking track widths..." ) ) )
-        return false;       // DRC cancelled
+        return false; // DRC cancelled
 
-    auto checkTrackWidth =
-            [&]( BOARD_ITEM* item ) -> bool
+    auto checkTrackWidth = [&]( BOARD_ITEM* item ) -> bool
+    {
+        if( m_drcEngine->IsErrorLimitExceeded( DRCE_TRACK_WIDTH ) )
+            return false;
+
+        int      actual;
+        VECTOR2I p0;
+
+        if( item->Type() == PCB_ARC_T )
+        {
+            PCB_ARC* arc = static_cast<PCB_ARC*>( item );
+
+            actual = arc->GetWidth();
+            p0 = arc->GetStart();
+        }
+        else if( item->Type() == PCB_TRACE_T )
+        {
+            PCB_TRACK* track = static_cast<PCB_TRACK*>( item );
+
+            actual = track->GetWidth();
+            p0 = ( track->GetStart() + track->GetEnd() ) / 2;
+        }
+        else
+        {
+            return true;
+        }
+
+        auto constraint = m_drcEngine->EvalRules( TRACK_WIDTH_CONSTRAINT, item, nullptr, item->GetLayer() );
+        bool fail_min = false;
+        bool fail_max = false;
+        int  constraintWidth = 0;
+
+        if( constraint.GetSeverity() != RPT_SEVERITY_IGNORE )
+        {
+            if( constraint.Value().HasMin() && actual < constraint.Value().Min() )
             {
-                if( m_drcEngine->IsErrorLimitExceeded( DRCE_TRACK_WIDTH ) )
-                    return false;
+                fail_min = true;
+                constraintWidth = constraint.Value().Min();
+            }
 
-                int      actual;
-                VECTOR2I p0;
+            if( constraint.Value().HasMax() && actual > constraint.Value().Max() )
+            {
+                fail_max = true;
+                constraintWidth = constraint.Value().Max();
+            }
+        }
 
-                if( item->Type() == PCB_ARC_T )
-                {
-                    PCB_ARC* arc = static_cast<PCB_ARC*>( item );
+        if( fail_min || fail_max )
+        {
+            std::shared_ptr<DRC_ITEM> drcItem = DRC_ITEM::Create( DRCE_TRACK_WIDTH );
+            wxString                  constraintName = constraint.GetName();
 
-                    actual = arc->GetWidth();
-                    p0 = arc->GetStart();
-                }
-                else if( item->Type() == PCB_TRACE_T )
-                {
-                    PCB_TRACK* track = static_cast<PCB_TRACK*>( item );
+            if( fail_min )
+            {
+                if( constraint.m_ImplicitMin )
+                    constraintName = _( "board setup constraints" );
 
-                    actual = track->GetWidth();
-                    p0 = ( track->GetStart() + track->GetEnd() ) / 2;
-                }
-                else
-                {
-                    return true;
-                }
+                drcItem->SetErrorDetail(
+                        formatMsg( _( "(%s min width %s; actual %s)" ), constraintName, constraintWidth, actual ) );
+                drcItem->SetMeasurement( DRC_MEASUREMENT( constraintWidth, actual ) );
+            }
+            else
+            {
+                drcItem->SetErrorDetail(
+                        formatMsg( _( "(%s max width %s; actual %s)" ), constraintName, constraintWidth, actual ) );
+                drcItem->SetMeasurement( DRC_MEASUREMENT( constraintWidth, actual ) );
+            }
 
-                auto constraint = m_drcEngine->EvalRules( TRACK_WIDTH_CONSTRAINT, item, nullptr,
-                                                          item->GetLayer() );
-                bool fail_min = false;
-                bool fail_max = false;
-                int  constraintWidth = 0;
+            drcItem->SetItems( item );
+            drcItem->SetViolatingRule( constraint.GetParentRule() );
 
-                if( constraint.GetSeverity() != RPT_SEVERITY_IGNORE )
-                {
-                    if( constraint.Value().HasMin() && actual < constraint.Value().Min() )
-                    {
-                        fail_min        = true;
-                        constraintWidth = constraint.Value().Min();
-                    }
+            reportViolation( drcItem, p0, item->GetLayer() );
+        }
 
-                    if( constraint.Value().HasMax() && actual > constraint.Value().Max() )
-                    {
-                        fail_max        = true;
-                        constraintWidth = constraint.Value().Max();
-                    }
-                }
-
-                if( fail_min || fail_max )
-                {
-                    std::shared_ptr<DRC_ITEM> drcItem = DRC_ITEM::Create( DRCE_TRACK_WIDTH );
-                    wxString constraintName = constraint.GetName();
-
-                    if( fail_min )
-                    {
-                        if( constraint.m_ImplicitMin )
-                            constraintName = _( "board setup constraints" );
-
-                        drcItem->SetErrorDetail( formatMsg( _( "(%s min width %s; actual %s)" ),
-                                                            constraintName,
-                                                            constraintWidth,
-                                                            actual ) );
-                        drcItem->SetMeasurement( DRC_MEASUREMENT( constraintWidth, actual ) );
-                    }
-                    else
-                    {
-                        drcItem->SetErrorDetail( formatMsg( _( "(%s max width %s; actual %s)" ),
-                                                            constraintName,
-                                                            constraintWidth,
-                                                            actual ) );
-                        drcItem->SetMeasurement( DRC_MEASUREMENT( constraintWidth, actual ) );
-                    }
-
-                    drcItem->SetItems( item );
-                    drcItem->SetViolatingRule( constraint.GetParentRule() );
-
-                    reportViolation( drcItem, p0, item->GetLayer() );
-                }
-
-                return true;
-            };
+        return true;
+    };
 
     const int               progressDelta = 250;
     int                     ii = 0;

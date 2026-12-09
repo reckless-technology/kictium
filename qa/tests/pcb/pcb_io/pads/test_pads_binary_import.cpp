@@ -1345,10 +1345,10 @@ BOOST_AUTO_TEST_CASE( FreeTextUsesDeclaredSection8Ring )
         size_t binPads = 0;                                                                                            \
         size_t ascPads = 0;                                                                                            \
                                                                                                                        \
-        for( FOOTPRINT * fp : bin->Footprints() )                                                                      \
+        for( FOOTPRINT* fp : bin->Footprints() )                                                                       \
             binPads += fp->Pads().size();                                                                              \
                                                                                                                        \
-        for( FOOTPRINT * fp : asc->Footprints() )                                                                      \
+        for( FOOTPRINT* fp : asc->Footprints() )                                                                       \
             ascPads += fp->Pads().size();                                                                              \
                                                                                                                        \
         BOOST_WARN_MESSAGE( binPads == ascPads,                                                                        \
@@ -1376,13 +1376,13 @@ BOOST_AUTO_TEST_CASE( FreeTextUsesDeclaredSection8Ring )
                                                                                                                        \
         std::map<wxString, FOOTPRINT*> ascByRef;                                                                       \
                                                                                                                        \
-        for( FOOTPRINT * fp : asc->Footprints() )                                                                      \
+        for( FOOTPRINT* fp : asc->Footprints() )                                                                       \
             ascByRef[fp->GetReference()] = fp;                                                                         \
                                                                                                                        \
         int      resolved = 0, nameWrong = 0, countWrong = 0;                                                          \
         wxString wrongRefs;                                                                                            \
                                                                                                                        \
-        for( FOOTPRINT * fp : bin->Footprints() )                                                                      \
+        for( FOOTPRINT* fp : bin->Footprints() )                                                                       \
         {                                                                                                              \
             wxString binDecal = fp->GetFPID().GetLibItemName().wx_str();                                               \
                                                                                                                        \
@@ -1724,13 +1724,13 @@ STRUCTURAL_INTEGRITY_TEST( MAIS_FC, 7 )
         std::set<int> binWidths;                                                                                       \
         std::set<int> ascWidths;                                                                                       \
                                                                                                                        \
-        for( PCB_TRACK * trk : bin->Tracks() )                                                                         \
+        for( PCB_TRACK* trk : bin->Tracks() )                                                                          \
         {                                                                                                              \
             if( trk->Type() == PCB_TRACE_T )                                                                           \
                 binWidths.insert( trk->GetWidth() );                                                                   \
         }                                                                                                              \
                                                                                                                        \
-        for( PCB_TRACK * trk : asc->Tracks() )                                                                         \
+        for( PCB_TRACK* trk : asc->Tracks() )                                                                          \
         {                                                                                                              \
             if( trk->Type() == PCB_TRACE_T )                                                                           \
                 ascWidths.insert( trk->GetWidth() );                                                                   \
@@ -1852,8 +1852,7 @@ BOOST_AUTO_TEST_CASE( FixedStringKeepsHighBytes )
 
     // Net names reach the board through the inverted-name wrapper, so it has to decode as well
     BOOST_CHECK_EQUAL( PADS_COMMON::ConvertInvertedNetName( raw ), wxString::FromUTF8( "R\xC3\xA9s" ) );
-    BOOST_CHECK_EQUAL( PADS_COMMON::ConvertInvertedNetName( "/" + raw ),
-                       wxString::FromUTF8( "~{R\xC3\xA9s}" ) );
+    BOOST_CHECK_EQUAL( PADS_COMMON::ConvertInvertedNetName( "/" + raw ), wxString::FromUTF8( "~{R\xC3\xA9s}" ) );
 }
 
 
@@ -1894,8 +1893,7 @@ BOOST_AUTO_TEST_CASE( DecalNameTableRejectsOversizedCount )
     bytes[sec14CountOffset + 2] = static_cast<char>( 0xFF );
     bytes[sec14CountOffset + 3] = static_cast<char>( 0x0F );
 
-    std::filesystem::path mutated = std::filesystem::temp_directory_path()
-                                    / "kicad_pads_sec14_oversized_count.pcb";
+    std::filesystem::path mutated = std::filesystem::temp_directory_path() / "kicad_pads_sec14_oversized_count.pcb";
 
     {
         std::ofstream out( mutated, std::ios::binary );
@@ -2644,8 +2642,7 @@ BOOST_AUTO_TEST_CASE( SdbFooterStoresContainerItemBackPointer )
 
     // The offset is a size_t on a public entry point, so a near-SIZE_MAX value must be rejected
     // rather than wrap the length sum back inside the buffer and reach the memcmp
-    BOOST_CHECK_THROW( PADS_IO::ValidateSdbFooter( bytes, SIZE_MAX - 8, GUID, GUID_LENGTH ),
-                       IO_ERROR );
+    BOOST_CHECK_THROW( PADS_IO::ValidateSdbFooter( bytes, SIZE_MAX - 8, GUID, GUID_LENGTH ), IO_ERROR );
     BOOST_CHECK_THROW( PADS_IO::ValidateSdbFooter( bytes, SIZE_MAX, GUID, GUID_LENGTH ), IO_ERROR );
 
     // A buffer shorter than the footer itself must not underflow the remaining-bytes arithmetic
@@ -2868,20 +2865,18 @@ BOOST_AUTO_TEST_CASE( BinaryPadConnectionMatchesAsc )
         return keys;
     };
 
-    auto everyPourIsSolid =
-            []( const std::shared_ptr<BOARD>& aBoard )
+    auto everyPourIsSolid = []( const std::shared_ptr<BOARD>& aBoard )
+    {
+        for( ZONE* zone : aBoard->Zones() )
+        {
+            if( !zone->GetIsRuleArea() && zone->GetNetCode() > 0 && zone->GetPadConnection() != ZONE_CONNECTION::FULL )
             {
-                for( ZONE* zone : aBoard->Zones() )
-                {
-                    if( !zone->GetIsRuleArea() && zone->GetNetCode() > 0
-                            && zone->GetPadConnection() != ZONE_CONNECTION::FULL )
-                    {
-                        return false;
-                    }
-                }
+                return false;
+            }
+        }
 
-                return true;
-            };
+        return true;
+    };
 
     for( const PADS_BINARY_BOARD_INFO& board : PADS_BINARY_BOARDS )
     {
@@ -3065,22 +3060,21 @@ BOOST_AUTO_TEST_CASE( ThermalReliefRowsReachBinaryPads )
     BOOST_REQUIRE( binary != nullptr );
     BOOST_REQUIRE( ascii != nullptr );
 
-    auto thermalPadKeys =
-            []( const std::shared_ptr<BOARD>& aBoard )
+    auto thermalPadKeys = []( const std::shared_ptr<BOARD>& aBoard )
+    {
+        std::set<std::string> keys;
+
+        for( FOOTPRINT* footprint : aBoard->Footprints() )
+        {
+            for( PAD* pad : footprint->Pads() )
             {
-                std::set<std::string> keys;
+                if( pad->GetLocalZoneConnection( PADSTACK::ALL_LAYERS ) == ZONE_CONNECTION::THERMAL )
+                    keys.insert( footprint->GetReference().ToStdString() + "." + pad->GetNumber().ToStdString() );
+            }
+        }
 
-                for( FOOTPRINT* footprint : aBoard->Footprints() )
-                {
-                    for( PAD* pad : footprint->Pads() )
-                    {
-                        if( pad->GetLocalZoneConnection( PADSTACK::ALL_LAYERS ) == ZONE_CONNECTION::THERMAL )
-                            keys.insert( footprint->GetReference().ToStdString() + "." + pad->GetNumber().ToStdString() );
-                    }
-                }
-
-                return keys;
-            };
+        return keys;
+    };
 
     const std::set<std::string> binKeys = thermalPadKeys( binary );
     const std::set<std::string> ascKeys = thermalPadKeys( ascii );
@@ -3117,8 +3111,7 @@ BOOST_AUTO_TEST_CASE( DimensionLeaderWidthIsUnitModeIndependent )
             PADS_PCB_CONVERTER converter( &board, nullptr );
 
             converter.UnitConverter().SetBasicUnitsMode( basicUnits );
-            converter.SetScaleFactor( basicUnits ? PADS_UNIT_CONVERTER::BASIC_TO_NM
-                                                 : PADS_UNIT_CONVERTER::MILS_TO_NM );
+            converter.SetScaleFactor( basicUnits ? PADS_UNIT_CONVERTER::BASIC_TO_NM : PADS_UNIT_CONVERTER::MILS_TO_NM );
             converter.LoadDimensions( { dimension } );
 
             PCB_DIMENSION_BASE* built = nullptr;

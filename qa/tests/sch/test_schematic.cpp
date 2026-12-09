@@ -58,14 +58,14 @@ BOOST_FIXTURE_TEST_SUITE( Schematic, TEST_SCHEMATIC_FIXTURE )
 BOOST_AUTO_TEST_CASE( TestSchematicSharedByMultipleProjects )
 {
     LoadSchematic( SchematicQAPath( "schematic_object_tests/not_shared_by_multiple_projects/"
-                                     "not_shared_by_multiple_projects" ) );
+                                    "not_shared_by_multiple_projects" ) );
 
     std::set<const SCH_SCREEN*> sharedScreens = m_schematic->GetSchematicsSharedByMultipleProjects();
 
     BOOST_CHECK( sharedScreens.empty() );
 
     LoadSchematic( SchematicQAPath( "schematic_object_tests/shared_by_multiple_projects/"
-                                     "project_a/project_a" ) );
+                                    "project_a/project_a" ) );
 
     sharedScreens = m_schematic->GetSchematicsSharedByMultipleProjects();
 
@@ -96,8 +96,7 @@ BOOST_AUTO_TEST_CASE( BusAliasesKeepLastDefinitionAcrossReset )
     m_schematic->AddBusAlias( changed );
     BOOST_REQUIRE( m_schematic->GetBusAlias( original->GetName() ) );
     BOOST_CHECK( m_schematic->GetBusAlias( original->GetName() )->Members() == changed->Members() );
-    BOOST_CHECK( m_schematic->Project().GetProjectFile().m_BusAliases.at( original->GetName() )
-                 == changed->Members() );
+    BOOST_CHECK( m_schematic->Project().GetProjectFile().m_BusAliases.at( original->GetName() ) == changed->Members() );
     changed->SetMembers( original->Members() );
     BOOST_CHECK( m_schematic->GetBusAlias( original->GetName() )->Members() != changed->Members() );
     changed->SetMembers( { wxS( "CHANGED" ) } );

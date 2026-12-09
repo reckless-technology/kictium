@@ -47,7 +47,8 @@ struct KICOMMON_API SEARCH_TERM
             Score( aScore ),
             Normalized( false ),
             IsName( aIsName )
-    {}
+    {
+    }
 
     wxString Text;
     int      Score;
@@ -56,7 +57,7 @@ struct KICOMMON_API SEARCH_TERM
     /// True if this term is the item's own name or LIB_ID rather than an incidental field
     /// (keyword, description, footprint, etc).  Only these terms can promote a node into the
     /// exact-match sort tier; see EDA_COMBINED_MATCHER::ScoreTerms.
-    bool     IsName;
+    bool IsName;
 };
 
 
@@ -68,18 +69,12 @@ class KICOMMON_API EDA_PATTERN_MATCH
 public:
     struct FIND_RESULT
     {
-        int start  = EDA_PATTERN_NOT_FOUND;
+        int start = EDA_PATTERN_NOT_FOUND;
         int length = 0;
 
-        bool valid() const
-        {
-            return start != EDA_PATTERN_NOT_FOUND;
-        }
+        bool valid() const { return start != EDA_PATTERN_NOT_FOUND; }
 
-        explicit operator bool() const
-        {
-            return valid();
-        }
+        explicit operator bool() const { return valid(); }
     };
 
     virtual ~EDA_PATTERN_MATCH() {}
@@ -112,8 +107,7 @@ public:
 class KICOMMON_API EDA_PATTERN_MATCH_SUBSTR : public EDA_PATTERN_MATCH
 {
 public:
-
-    virtual bool SetPattern( const wxString& aPattern ) override;
+    virtual bool            SetPattern( const wxString& aPattern ) override;
     virtual wxString const& GetPattern() const override;
     virtual FIND_RESULT     Find( const wxString& aCandidate ) const override;
 
@@ -128,14 +122,13 @@ protected:
 class KICOMMON_API EDA_PATTERN_MATCH_REGEX : public EDA_PATTERN_MATCH
 {
 public:
-
-    virtual bool SetPattern( const wxString& aPattern ) override;
+    virtual bool            SetPattern( const wxString& aPattern ) override;
     virtual wxString const& GetPattern() const override;
     virtual FIND_RESULT     Find( const wxString& aCandidate ) const override;
 
 protected:
     wxString m_pattern;
-    wxRegEx m_regex;
+    wxRegEx  m_regex;
 };
 
 
@@ -149,8 +142,7 @@ public:
 class KICOMMON_API EDA_PATTERN_MATCH_WILDCARD : public EDA_PATTERN_MATCH_REGEX
 {
 public:
-
-    virtual bool SetPattern( const wxString& aPattern ) override;
+    virtual bool            SetPattern( const wxString& aPattern ) override;
     virtual wxString const& GetPattern() const override;
     virtual FIND_RESULT     Find( const wxString& aCandidate ) const override;
 
@@ -182,14 +174,21 @@ public:
 class KICOMMON_API EDA_PATTERN_MATCH_RELATIONAL : public EDA_PATTERN_MATCH
 {
 public:
-    virtual bool SetPattern( const wxString& aPattern ) override;
+    virtual bool            SetPattern( const wxString& aPattern ) override;
     virtual wxString const& GetPattern() const override;
     virtual FIND_RESULT     Find( const wxString& aCandidate ) const override;
-    int FindOne( const wxString& aCandidate ) const;
+    int                     FindOne( const wxString& aCandidate ) const;
 
 protected:
-
-    enum RELATION { LT, LE, EQ, GE, GT, ANY };
+    enum RELATION
+    {
+        LT,
+        LE,
+        EQ,
+        GE,
+        GT,
+        ANY
+    };
 
     wxString m_pattern;
     wxString m_key;
@@ -251,7 +250,7 @@ private:
     void AddMatcher( const wxString& aPattern, std::unique_ptr<EDA_PATTERN_MATCH> aMatcher );
 
     std::vector<std::unique_ptr<EDA_PATTERN_MATCH>> m_matchers;
-    wxString m_pattern;
+    wxString                                        m_pattern;
 };
 
-#endif  // EDA_PATTERN_MATCH_H
+#endif // EDA_PATTERN_MATCH_H

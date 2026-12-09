@@ -34,13 +34,14 @@ struct PCBNEW_PRINTOUT_SETTINGS : BOARD_PRINTOUT_SETTINGS
 
     enum DRILL_MARKS m_DrillMarks;
 
-    enum PAGINATION_T {
+    enum PAGINATION_T
+    {
         LAYER_PER_PAGE,
         ALL_LAYERS
     } m_Pagination;
 
-    bool m_PrintEdgeCutsOnAllPages;  ///< Print board outline on each page
-    bool m_AsItemCheckboxes;         ///< Honor checkboxes in the Items tab of the Layers Manager
+    bool m_PrintEdgeCutsOnAllPages; ///< Print board outline on each page
+    bool m_AsItemCheckboxes;        ///< Honor checkboxes in the Items tab of the Layers Manager
 
     void Load( APP_SETTINGS_BASE* aConfig ) override;
     void Save( APP_SETTINGS_BASE* aConfig ) override;
@@ -50,8 +51,8 @@ struct PCBNEW_PRINTOUT_SETTINGS : BOARD_PRINTOUT_SETTINGS
 class PCBNEW_PRINTOUT : public BOARD_PRINTOUT
 {
 public:
-    PCBNEW_PRINTOUT( BOARD* aBoard, const PCBNEW_PRINTOUT_SETTINGS& aParams,
-                     const KIGFX::VIEW* aView, const wxString& aTitle );
+    PCBNEW_PRINTOUT( BOARD* aBoard, const PCBNEW_PRINTOUT_SETTINGS& aParams, const KIGFX::VIEW* aView,
+                     const wxString& aTitle );
 
     bool OnPrintPage( int aPage ) override;
 
@@ -74,7 +75,8 @@ private:
 };
 
 
-namespace KIGFX {
+namespace KIGFX
+{
 
 /**
  * Special flavor of PCB_PAINTER that contains modifications to handle printing options.
@@ -105,8 +107,8 @@ protected:
     int getViaDrillSize( const PCB_VIA* aVia ) const override;
 
 protected:
-    bool m_drillMarkReal;    ///< Actual hole size or user-specified size for drill marks
-    int  m_drillMarkSize;    ///< User-specified size (in internal units)
+    bool m_drillMarkReal; ///< Actual hole size or user-specified size for drill marks
+    int  m_drillMarkSize; ///< User-specified size (in internal units)
 };
 
 }; // namespace KIGFX

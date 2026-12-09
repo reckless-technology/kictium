@@ -58,15 +58,9 @@ public:
 
     EDA_ITEM* AsEdaItem() override { return this; }
 
-    static inline bool ClassOf( const EDA_ITEM* aItem )
-    {
-        return aItem && PCB_GROUP_T == aItem->Type();
-    }
+    static inline bool ClassOf( const EDA_ITEM* aItem ) { return aItem && PCB_GROUP_T == aItem->Type(); }
 
-    wxString GetClass() const override
-    {
-        return wxT( "PCB_GROUP" );
-    }
+    wxString GetClass() const override { return wxT( "PCB_GROUP" ); }
 
     std::unordered_set<BOARD_ITEM*> GetBoardItems() const;
 
@@ -87,10 +81,7 @@ public:
     bool operator==( const BOARD_ITEM& aBoardItem ) const override;
 
 #if defined( DEBUG )
-    void Show( int nestLevel, std::ostream& os ) const override
-    {
-        ShowDummy( os );
-    }
+    void Show( int nestLevel, std::ostream& os ) const override { ShowDummy( os ); }
 #endif
 
     /// @copydoc EDA_ITEM::GetPosition
@@ -161,13 +152,12 @@ public:
     const BOX2I GetBoundingBox() const override;
 
     // @copydoc BOARD_ITEM::GetEffectiveShape
-    std::shared_ptr<SHAPE> GetEffectiveShape( PCB_LAYER_ID aLayer = UNDEFINED_LAYER,
-                                              FLASHING aFlash = FLASHING::DEFAULT,
+    std::shared_ptr<SHAPE> GetEffectiveShape( PCB_LAYER_ID     aLayer = UNDEFINED_LAYER,
+                                              FLASHING         aFlash = FLASHING::DEFAULT,
                                               DRC_CONSTRAINT_T aUsage = NULL_CONSTRAINT ) const override;
 
     /// @copydoc EDA_ITEM::Visit
-    INSPECT_RESULT Visit( INSPECTOR aInspector, void* aTestData,
-                          const std::vector<KICAD_T>& aScanTypes ) override;
+    INSPECT_RESULT Visit( INSPECTOR aInspector, void* aTestData, const std::vector<KICAD_T>& aScanTypes ) override;
 
     std::vector<int> ViewGetLayers() const override;
 

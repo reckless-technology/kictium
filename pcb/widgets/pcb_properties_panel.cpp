@@ -118,7 +118,7 @@ public:
         editor->Bind( FILTERED_ITEM_SELECTED,
                       [=]( wxCommandEvent& aEvt [[maybe_unused]] )
                       {
-                          auto& choices = const_cast<wxPGChoices&>( aProperty->GetChoices() );
+                          auto&    choices = const_cast<wxPGChoices&>( aProperty->GetChoices() );
                           wxString netname = editor->GetSelectedNetname();
 
                           if( choices.Index( netname ) == wxNOT_FOUND )
@@ -142,7 +142,8 @@ public:
         }
     }
 
-    bool GetValueFromControl( wxVariant& aVariant, wxPGProperty* aProperty [[maybe_unused]], wxWindow* aCtrl ) const override
+    bool GetValueFromControl( wxVariant& aVariant, wxPGProperty* aProperty [[maybe_unused]],
+                              wxWindow* aCtrl ) const override
     {
         NET_SELECTOR* editor = dynamic_cast<NET_SELECTOR*>( aCtrl );
 
@@ -153,7 +154,8 @@ public:
         return true;
     }
 
-    bool OnEvent( wxPropertyGrid* aGrid [[maybe_unused]], wxPGProperty* aProperty [[maybe_unused]], wxWindow* aWindow [[maybe_unused]], wxEvent& aEvent [[maybe_unused]] ) const override
+    bool OnEvent( wxPropertyGrid* aGrid [[maybe_unused]], wxPGProperty* aProperty [[maybe_unused]],
+                  wxWindow* aWindow [[maybe_unused]], wxEvent& aEvent [[maybe_unused]] ) const override
     {
         return false;
     }
@@ -220,15 +222,14 @@ public:
         UpdateControl( aProperty, editor );
 
         std::shared_ptr<bool> popupShown = std::make_shared<bool>( false );
-        auto commitValue =
-                [this, aGrid, aProperty, editor]()
-                {
-                    if( !m_unitBinder || editor->GetValue() == INDETERMINATE_STATE )
-                        return;
+        auto                  commitValue = [this, aGrid, aProperty, editor]()
+        {
+            if( !m_unitBinder || editor->GetValue() == INDETERMINATE_STATE )
+                return;
 
-                    wxVariant val( static_cast<long>( m_unitBinder->GetValue() ) );
-                    aGrid->ChangePropertyValue( aProperty, val );
-                };
+            wxVariant val( static_cast<long>( m_unitBinder->GetValue() ) );
+            aGrid->ChangePropertyValue( aProperty, val );
+        };
 
         editor->Bind( wxEVT_COMBOBOX_DROPDOWN,
                       [popupShown]( wxCommandEvent& aEvent )
@@ -250,10 +251,11 @@ public:
         editor->Bind( wxEVT_COMBOBOX_CLOSEUP,
                       [aGrid, popupShown]( wxCommandEvent& aEvent )
                       {
-                          aGrid->CallAfter( [popupShown]()
-                                            {
-                                                *popupShown = false;
-                                            } );
+                          aGrid->CallAfter(
+                                  [popupShown]()
+                                  {
+                                      *popupShown = false;
+                                  } );
 
                           aEvent.Skip();
                       } );
@@ -263,8 +265,7 @@ public:
                       {
                           // Pressing Enter after typing a custom value should apply the typed value,
                           // not the first preset in the dropdown.
-                          if( ( aEvent.GetKeyCode() == WXK_RETURN
-                                || aEvent.GetKeyCode() == WXK_NUMPAD_ENTER )
+                          if( ( aEvent.GetKeyCode() == WXK_RETURN || aEvent.GetKeyCode() == WXK_NUMPAD_ENTER )
                               && !*popupShown )
                           {
                               if( editor->GetValue() != INDETERMINATE_STATE )
@@ -306,7 +307,8 @@ public:
             m_unitBinder->ChangeValue( aProperty->GetValue().GetLong() );
     }
 
-    bool GetValueFromControl( wxVariant& aVariant, wxPGProperty* aProperty [[maybe_unused]], wxWindow* aCtrl ) const override
+    bool GetValueFromControl( wxVariant& aVariant, wxPGProperty* aProperty [[maybe_unused]],
+                              wxWindow* aCtrl ) const override
     {
         if( !m_unitBinder )
             return false;
@@ -329,7 +331,8 @@ public:
         return changed;
     }
 
-    bool OnEvent( wxPropertyGrid* aGrid [[maybe_unused]], wxPGProperty* aProperty [[maybe_unused]], wxWindow* aWindow [[maybe_unused]], wxEvent& aEvent [[maybe_unused]] ) const override
+    bool OnEvent( wxPropertyGrid* aGrid [[maybe_unused]], wxPGProperty* aProperty [[maybe_unused]],
+                  wxWindow* aWindow [[maybe_unused]], wxEvent& aEvent [[maybe_unused]] ) const override
     {
         return false;
     }
@@ -442,7 +445,8 @@ PCB_PROPERTIES_PANEL::PCB_PROPERTIES_PANEL( wxWindow* aParent, PCB_BASE_EDIT_FRA
     if( it == wxPGGlobalVars->m_mapEditorClasses.end() )
     {
         PG_NET_SELECTOR_EDITOR* netEditor = new PG_NET_SELECTOR_EDITOR();
-        m_netSelectorEditorInstance = static_cast<PG_NET_SELECTOR_EDITOR*>( wxPropertyGrid::RegisterEditorClass( netEditor ) );
+        m_netSelectorEditorInstance =
+                static_cast<PG_NET_SELECTOR_EDITOR*>( wxPropertyGrid::RegisterEditorClass( netEditor ) );
     }
     else
     {
@@ -462,7 +466,7 @@ PCB_PROPERTIES_PANEL::PCB_PROPERTIES_PANEL( wxWindow* aParent, PCB_BASE_EDIT_FRA
                                                        []()
                                                        {
                                                            return "";
-                                                       });
+                                                       } );
         m_fpEditorInstance = static_cast<PG_FPID_EDITOR*>( wxPropertyGrid::RegisterEditorClass( fpEditor ) );
     }
 
@@ -502,7 +506,7 @@ PCB_PROPERTIES_PANEL::~PCB_PROPERTIES_PANEL()
 const SELECTION& PCB_PROPERTIES_PANEL::getSelection( SELECTION& aFallbackSelection )
 {
     PCB_SELECTION_TOOL* selectionTool = m_frame->GetToolManager()->GetTool<PCB_SELECTION_TOOL>();
-    const SELECTION& selection = selectionTool->GetSelection();
+    const SELECTION&    selection = selectionTool->GetSelection();
 
     if( selection.Empty() && m_frame->IsType( FRAME_FOOTPRINT_EDITOR ) )
     {
@@ -523,7 +527,7 @@ const SELECTION& PCB_PROPERTIES_PANEL::getSelection( SELECTION& aFallbackSelecti
 
 EDA_ITEM* PCB_PROPERTIES_PANEL::getFrontItem()
 {
-    SELECTION fallbackSelection;
+    SELECTION        fallbackSelection;
     const SELECTION& selection = getSelection( fallbackSelection );
 
     return selection.Empty() ? nullptr : selection.Front();
@@ -537,7 +541,7 @@ void PCB_PROPERTIES_PANEL::UpdateData()
     if( !board )
         return;
 
-    SELECTION fallbackSelection;
+    SELECTION        fallbackSelection;
     const SELECTION& selection = getSelection( fallbackSelection );
 
     // TODO perhaps it could be called less often? use PROPERTIES_TOOL and catch MODEL_RELOAD?
@@ -553,7 +557,7 @@ void PCB_PROPERTIES_PANEL::AfterCommit()
     if( !m_frame->GetBoard() )
         return;
 
-    SELECTION fallbackSelection;
+    SELECTION        fallbackSelection;
     const SELECTION& selection = getSelection( fallbackSelection );
 
     rebuildProperties( selection );
@@ -597,10 +601,10 @@ bool PCB_PROPERTIES_PANEL::isKeyNameInUse( const wxString& aName ) const
 
 void PCB_PROPERTIES_PANEL::onKeyRenamed( const wxString& aOldName, const wxString& aNewName )
 {
-    SELECTION fallbackSelection;
+    SELECTION        fallbackSelection;
     const SELECTION& selection = getSelection( fallbackSelection );
 
-    BOARD_COMMIT changes( m_frame );
+    BOARD_COMMIT            changes( m_frame );
     PROPERTY_COMMIT_HANDLER handler( &changes );
 
     for( EDA_ITEM* item : selection )
@@ -613,7 +617,7 @@ void PCB_PROPERTIES_PANEL::onKeyRenamed( const wxString& aOldName, const wxStrin
         if( boardItem->Type() == PCB_FOOTPRINT_T )
         {
             FOOTPRINT* footprint = static_cast<FOOTPRINT*>( boardItem );
-            PCB_FIELD* field     = footprint->GetField( aOldName );
+            PCB_FIELD* field = footprint->GetField( aOldName );
 
             if( field && !field->IsMandatory() )
             {
@@ -677,11 +681,11 @@ void PCB_PROPERTIES_PANEL::onContextMenu( wxCommandEvent& aEvent )
 {
     switch( aEvent.GetId() )
     {
-    case ID_CTX_ADD_FIELD:              addBlankField();                                    break;
-    case ID_CTX_ADD_CUSTOM_PROPERTY:    addBlankCustomProperty();                           break;
-    case ID_CTX_REMOVE_FIELD:           removeField( m_contextMenuPropertyName );           break;
-    case ID_CTX_REMOVE_CUSTOM_PROPERTY: removeCustomProperty( m_contextMenuPropertyName );  break;
-    default:                                                                                break;
+    case ID_CTX_ADD_FIELD: addBlankField(); break;
+    case ID_CTX_ADD_CUSTOM_PROPERTY: addBlankCustomProperty(); break;
+    case ID_CTX_REMOVE_FIELD: removeField( m_contextMenuPropertyName ); break;
+    case ID_CTX_REMOVE_CUSTOM_PROPERTY: removeCustomProperty( m_contextMenuPropertyName ); break;
+    default: break;
     }
 }
 
@@ -699,9 +703,9 @@ void PCB_PROPERTIES_PANEL::addBlankField()
     // Pick a unique untranslated placeholder name that doesn't collide with an existing field.
     wxString name;
 
-    for( int n = 0; ; ++n )
+    for( int n = 0;; ++n )
     {
-        name   = GetUserFieldName( n, UNTRANSLATED );
+        name = GetUserFieldName( n, UNTRANSLATED );
         bool used = false;
 
         for( EDA_ITEM* item : editableSelection )
@@ -717,7 +721,7 @@ void PCB_PROPERTIES_PANEL::addBlankField()
             break;
     }
 
-    BOARD_COMMIT changes( m_frame );
+    BOARD_COMMIT            changes( m_frame );
     PROPERTY_COMMIT_HANDLER handler( &changes );
 
     for( EDA_ITEM* item : editableSelection )
@@ -726,7 +730,7 @@ void PCB_PROPERTIES_PANEL::addBlankField()
             continue;
 
         FOOTPRINT* footprint = static_cast<FOOTPRINT*>( item );
-        PCB_FIELD* field     = new PCB_FIELD( footprint, FIELD_T::USER, name );
+        PCB_FIELD* field = new PCB_FIELD( footprint, FIELD_T::USER, name );
 
         field->SetText( wxEmptyString );
         field->SetVisible( false );
@@ -756,9 +760,9 @@ void PCB_PROPERTIES_PANEL::addBlankCustomProperty()
 
     wxString name;
 
-    for( int n = 0; ; ++n )
+    for( int n = 0;; ++n )
     {
-        name   = wxString::Format( wxS( "Property%d" ), n );
+        name = wxString::Format( wxS( "Property%d" ), n );
         bool used = false;
 
         for( EDA_ITEM* item : editableSelection )
@@ -776,7 +780,7 @@ void PCB_PROPERTIES_PANEL::addBlankCustomProperty()
             break;
     }
 
-    BOARD_COMMIT changes( m_frame );
+    BOARD_COMMIT            changes( m_frame );
     PROPERTY_COMMIT_HANDLER handler( &changes );
 
     for( EDA_ITEM* item : editableSelection )
@@ -802,7 +806,7 @@ void PCB_PROPERTIES_PANEL::removeField( const wxString& aName )
     SELECTION fallbackSelection;
     SELECTION editableSelection = filterOutReadOnlyGenChildren( getSelection( fallbackSelection ) );
 
-    BOARD_COMMIT changes( m_frame );
+    BOARD_COMMIT            changes( m_frame );
     PROPERTY_COMMIT_HANDLER handler( &changes );
 
     for( EDA_ITEM* item : editableSelection )
@@ -811,7 +815,7 @@ void PCB_PROPERTIES_PANEL::removeField( const wxString& aName )
             continue;
 
         FOOTPRINT* footprint = static_cast<FOOTPRINT*>( item );
-        PCB_FIELD* field     = footprint->GetField( aName );
+        PCB_FIELD* field = footprint->GetField( aName );
 
         if( field && !field->IsMandatory() )
         {
@@ -832,7 +836,7 @@ void PCB_PROPERTIES_PANEL::removeCustomProperty( const wxString& aName )
     SELECTION fallbackSelection;
     SELECTION editableSelection = filterOutReadOnlyGenChildren( getSelection( fallbackSelection ) );
 
-    BOARD_COMMIT changes( m_frame );
+    BOARD_COMMIT            changes( m_frame );
     PROPERTY_COMMIT_HANDLER handler( &changes );
 
     for( EDA_ITEM* item : editableSelection )
@@ -990,7 +994,6 @@ void PCB_PROPERTIES_PANEL::rebuildProperties( const SELECTION& aRawSelection )
     const SELECTION& aSelection = editableSelection;
 
     PROPERTIES_PANEL::rebuildProperties( aSelection );
-
 }
 
 
@@ -1052,7 +1055,7 @@ PROPERTY_BASE* PCB_PROPERTIES_PANEL::getPropertyFromEvent( const wxPropertyGridE
 
     BOARD_ITEM* firstItem = static_cast<BOARD_ITEM*>( item );
 
-    wxCHECK_MSG( firstItem, nullptr, wxT( "getPropertyFromEvent for a property with nothing selected!") );
+    wxCHECK_MSG( firstItem, nullptr, wxT( "getPropertyFromEvent for a property with nothing selected!" ) );
 
     PROPERTY_BASE* property = m_propMgr.GetProperty( firstItem, aEvent.GetPropertyName() );
     wxCHECK_MSG( property, nullptr, wxT( "getPropertyFromEvent for a property not found on the selected item!" ) );
@@ -1258,7 +1261,7 @@ void PCB_PROPERTIES_PANEL::valueChanged( wxPropertyGridEvent& aEvent )
         if( !edaItem->IsBOARD_ITEM() )
             continue;
 
-        BOARD_ITEM* item = static_cast<BOARD_ITEM*>( edaItem );
+        BOARD_ITEM*    item = static_cast<BOARD_ITEM*>( edaItem );
         PROPERTY_BASE* property = m_propMgr.GetProperty( item, aEvent.GetPropertyName() );
         wxCHECK( property, /* void */ );
 
@@ -1270,13 +1273,12 @@ void PCB_PROPERTIES_PANEL::valueChanged( wxPropertyGridEvent& aEvent )
             changes.Modify( item, nullptr, RECURSE_MODE::NO_RECURSE );
 
         // In the PCB Editor, we generally restrict pad movement to the footprint (like dragging)
-        if( item->Type() == PCB_PAD_T && m_frame
-                && m_frame->IsType( FRAME_PCB_EDITOR )
-                && !m_frame->GetPcbNewSettings()->m_AllowFreePads
-                && ( aEvent.GetPropertyName() == _HKI( "Position X" )
-                     || aEvent.GetPropertyName() == _HKI( "Position Y" ) ) )
+        if( item->Type() == PCB_PAD_T && m_frame && m_frame->IsType( FRAME_PCB_EDITOR )
+            && !m_frame->GetPcbNewSettings()->m_AllowFreePads
+            && ( aEvent.GetPropertyName() == _HKI( "Position X" )
+                 || aEvent.GetPropertyName() == _HKI( "Position Y" ) ) )
         {
-            PAD* pad = static_cast<PAD*>( item );
+            PAD*       pad = static_cast<PAD*>( item );
             FOOTPRINT* fp = pad->GetParentFootprint();
 
             if( fp )
@@ -1312,8 +1314,7 @@ void PCB_PROPERTIES_PANEL::valueChanged( wxPropertyGridEvent& aEvent )
 
             if( !variantName.IsEmpty() )
             {
-                if( propName == _HKI( "Do not Populate" )
-                    || propName == _HKI( "Exclude From Bill of Materials" )
+                if( propName == _HKI( "Do not Populate" ) || propName == _HKI( "Exclude From Bill of Materials" )
                     || propName == _HKI( "Exclude From Simulation" )
                     || propName == _HKI( "Exclude From Position Files" ) )
                 {
@@ -1407,8 +1408,8 @@ void PCB_PROPERTIES_PANEL::valueChanged( wxPropertyGridEvent& aEvent )
             {
                 // Parsed in dimension own units to match display validator already blocked
                 // non positive entries other selected dims failing parse left unchanged
-                double iu = EDA_UNIT_UTILS::UI::DoubleValueFromString( pcbIUScale, dim->GetUnits(),
-                                                                       newValue.GetString() );
+                double iu =
+                        EDA_UNIT_UTILS::UI::DoubleValueFromString( pcbIUScale, dim->GetUnits(), newValue.GetString() );
 
                 if( iu > 0.0 )
                 {
@@ -1515,7 +1516,7 @@ void PCB_PROPERTIES_PANEL::updateLists( const BOARD* aBoard )
     std::vector<std::pair<wxString, int>> netNames;
     netNames.reserve( aBoard->GetNetInfo().NetsByNetcode().size() );
 
-    for( const auto& [ netCode, netInfo ] : aBoard->GetNetInfo().NetsByNetcode() )
+    for( const auto& [netCode, netInfo] : aBoard->GetNetInfo().NetsByNetcode() )
         netNames.emplace_back( UnescapeString( netInfo->GetNetname() ), netCode );
 
     std::sort( netNames.begin(), netNames.end(),
@@ -1524,7 +1525,7 @@ void PCB_PROPERTIES_PANEL::updateLists( const BOARD* aBoard )
                    return a.first.CmpNoCase( b.first ) < 0;
                } );
 
-    for( const auto& [ netName, netCode ] : netNames )
+    for( const auto& [netName, netCode] : netNames )
         nets.Add( netName, netCode );
 
     auto netProperty = m_propMgr.GetProperty( TYPE_HASH( BOARD_CONNECTED_ITEM ), _HKI( "Net" ) );
@@ -1550,16 +1551,13 @@ void PCB_PROPERTIES_PANEL::updateLists( const BOARD* aBoard )
 
         for( const DRILL_SPAN& span : EnumerateDrillSpans( *aBoard ) )
         {
-            spans.Add( wxString::Format( wxT( "%s - %s%s" ),
-                                         aBoard->GetLayerName( span.TopLayer() ),
+            spans.Add( wxString::Format( wxT( "%s - %s%s" ), aBoard->GetLayerName( span.TopLayer() ),
                                          aBoard->GetLayerName( span.BottomLayer() ),
-                                         span.m_IsBackdrill ? _( " (backdrill)" )
-                                                            : wxString( wxEmptyString ) ),
+                                         span.m_IsBackdrill ? _( " (backdrill)" ) : wxString( wxEmptyString ) ),
                        index++ );
         }
 
-        m_propMgr.GetProperty( TYPE_HASH( PCB_DRILL_MAP ), _HKI( "Hole Span" ) )
-                ->SetChoices( spans );
+        m_propMgr.GetProperty( TYPE_HASH( PCB_DRILL_MAP ), _HKI( "Hole Span" ) )->SetChoices( spans );
     }
 }
 

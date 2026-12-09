@@ -41,15 +41,15 @@ class SHAPE;
 void to_json( nlohmann::json& aJson, const VECTOR2I& aPoint );
 void from_json( const nlohmann::json& aJson, VECTOR2I& aPoint );
 
-namespace PNS {
+namespace PNS
+{
 
 class ITEM;
 
 class LOGGER
 {
 public:
-
-    enum TEST_CASE_TYPE 
+    enum TEST_CASE_TYPE
     {
         TCT_STRICT_GEOMETRY = 0,
         TCT_CONNECTIVITY_ONLY,
@@ -57,7 +57,8 @@ public:
         TCT_KNOWN_BUG
     };
 
-    enum EVENT_TYPE {
+    enum EVENT_TYPE
+    {
         EVT_START_ROUTE = 0,
         EVT_START_DRAG,
         EVT_FIX,
@@ -68,13 +69,14 @@ public:
         EVT_START_MULTIDRAG
     };
 
-    struct EVENT_ENTRY {
-        VECTOR2I p;
-        EVENT_TYPE type;
+    struct EVENT_ENTRY
+    {
+        VECTOR2I          p;
+        EVENT_TYPE        type;
         std::vector<KIID> uuids;
-        SIZES_SETTINGS sizes;
-        int layer;
-        bool useConnectedTrackWidth;
+        SIZES_SETTINGS    sizes;
+        int               layer;
+        bool              useConnectedTrackWidth;
 
         EVENT_ENTRY() :
                 type( EVT_START_ROUTE ),
@@ -99,12 +101,12 @@ public:
     {
         LOG_DATA() {};
         ~LOG_DATA() {};
-        ROUTER_MODE m_Mode = PNS_MODE_ROUTE_SINGLE;
-        std::optional<wxString> m_BoardHash;
-        std::vector<ITEM*> m_AddedItems;
-        std::set<KIID> m_RemovedItems;
-        std::vector<ITEM*> m_Heads;
-        std::vector<EVENT_ENTRY> m_Events;
+        ROUTER_MODE                   m_Mode = PNS_MODE_ROUTE_SINGLE;
+        std::optional<wxString>       m_BoardHash;
+        std::vector<ITEM*>            m_AddedItems;
+        std::set<KIID>                m_RemovedItems;
+        std::vector<ITEM*>            m_Heads;
+        std::vector<EVENT_ENTRY>      m_Events;
         std::optional<TEST_CASE_TYPE> m_TestCaseType;
     };
 
@@ -114,34 +116,30 @@ public:
     void Clear();
 
     void LogM( EVENT_TYPE evt, const VECTOR2I& pos = VECTOR2I(), std::vector<ITEM*> items = {},
-              const SIZES_SETTINGS* sizes = nullptr, int aLayer = 0 );
+               const SIZES_SETTINGS* sizes = nullptr, int aLayer = 0 );
 
     void Log( EVENT_TYPE evt, const VECTOR2I& pos = VECTOR2I(), const ITEM* item = nullptr,
               const SIZES_SETTINGS* sizes = nullptr, int aLayer = 0 );
 
-    const std::vector<EVENT_ENTRY>& GetEvents()
-    {
-        return m_events;
-    }
+    const std::vector<EVENT_ENTRY>& GetEvents() { return m_events; }
 
     static nlohmann::json FormatEventAsJSON( const EVENT_ENTRY& aEvent );
 
     static EVENT_ENTRY ParseEvent( const wxString& aLine );
     static EVENT_ENTRY ParseEventFromJSON( const nlohmann::json& aJSON );
-    static wxString FormatLogFileAsJSON( const LOG_DATA& aLogData );
+    static wxString    FormatLogFileAsJSON( const LOG_DATA& aLogData );
 
 protected:
-
     static nlohmann::json formatSizesAsJSON( const SIZES_SETTINGS& aEvent );
     static nlohmann::json formatRouterItemAsJSON( const PNS::ITEM* aItem );
     static nlohmann::json formatShapeAsJSON( const SHAPE* aShape );
     static SIZES_SETTINGS parseSizesFromJSON( const nlohmann::json& aJSON );
 
 
-    std::vector<EVENT_ENTRY> m_events;
+    std::vector<EVENT_ENTRY>      m_events;
     std::optional<TEST_CASE_TYPE> m_testCaseType;
 };
 
-}
+} // namespace PNS
 
 #endif

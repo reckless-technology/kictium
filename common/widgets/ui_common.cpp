@@ -174,7 +174,7 @@ wxFont KIUI::GetInfoFont( wxWindow* aWindow )
 
 wxFont KIUI::GetSmallInfoFont( wxWindow* aWindow )
 {
-    return getGUIFont( aWindow, - 2 );
+    return getGUIFont( aWindow, -2 );
 }
 
 
@@ -196,7 +196,7 @@ bool KIUI::EnsureTextCtrlWidth( wxTextCtrl* aCtrl, const wxString* aString )
     if( !aString )
     {
         ctrlText = aCtrl->GetValue();
-        aString  = &ctrlText;
+        aString = &ctrlText;
     }
 
     wxSize textz = GetTextSize( *aString, window );
@@ -277,11 +277,10 @@ wxString KIUI::WrapText( wxWindow* aWindow, const wxString& aText, int aWidth )
     wxClientDC dc( aWindow );
     dc.SetFont( aWindow->GetFont() );
 
-    auto measure =
-            [&]( const wxString& aLine )
-            {
-                return dc.GetTextExtent( aLine ).x;
-            };
+    auto measure = [&]( const wxString& aLine )
+    {
+        return dc.GetTextExtent( aLine ).x;
+    };
 
     wxString wrapped;
 
@@ -397,8 +396,8 @@ bool KIUI::IsInputControlFocused( wxWindow* aFocus )
     if( parent )
         dataViewCtrl = dynamic_cast<wxDataViewCtrl*>( parent );
 
-    return ( textEntry || styledText || listBox || searchCtrl || checkboxCtrl || choiceCtrl
-                || radioBtn || spinCtrl || spinDblCtrl || sliderCtl || dataViewCtrl );
+    return ( textEntry || styledText || listBox || searchCtrl || checkboxCtrl || choiceCtrl || radioBtn || spinCtrl
+             || spinDblCtrl || sliderCtl || dataViewCtrl );
 }
 
 
@@ -541,8 +540,8 @@ void KIUI::AddBitmapToMenuItem( wxMenuItem* aMenu, const wxBitmapBundle& aImage 
 }
 
 
-wxMenuItem* KIUI::AddMenuItem( wxMenu* aMenu, int aId, const wxString& aText,
-                               const wxBitmapBundle& aImage, wxItemKind aType )
+wxMenuItem* KIUI::AddMenuItem( wxMenu* aMenu, int aId, const wxString& aText, const wxBitmapBundle& aImage,
+                               wxItemKind aType )
 {
     wxMenuItem* item = new wxMenuItem( aMenu, aId, aText, wxEmptyString, aType );
     AddBitmapToMenuItem( item, aImage );
@@ -553,9 +552,8 @@ wxMenuItem* KIUI::AddMenuItem( wxMenu* aMenu, int aId, const wxString& aText,
 }
 
 
-wxMenuItem* KIUI::AddMenuItem( wxMenu* aMenu, int aId, const wxString& aText,
-                               const wxString& aHelpText, const wxBitmapBundle& aImage,
-                               wxItemKind aType )
+wxMenuItem* KIUI::AddMenuItem( wxMenu* aMenu, int aId, const wxString& aText, const wxString& aHelpText,
+                               const wxBitmapBundle& aImage, wxItemKind aType )
 {
     wxMenuItem* item = new wxMenuItem( aMenu, aId, aText, aHelpText, aType );
     AddBitmapToMenuItem( item, aImage );
@@ -599,7 +597,7 @@ int FindNotebookPage( wxNotebook* aNotebook, wxWindow* aChildWindow )
     while( candidate && candidate->GetParent() != aNotebook )
         candidate = candidate->GetParent();
 
-    if ( candidate )
+    if( candidate )
         return aNotebook->FindPage( candidate );
 
     return 0;

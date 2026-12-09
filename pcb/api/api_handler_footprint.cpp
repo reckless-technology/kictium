@@ -50,16 +50,13 @@ API_HANDLER_FOOTPRINT::API_HANDLER_FOOTPRINT( FOOTPRINT_EDIT_FRAME* aFrame ) :
 
 
 API_HANDLER_FOOTPRINT::API_HANDLER_FOOTPRINT( std::shared_ptr<FOOTPRINT_CONTEXT> aContext,
-                                              FOOTPRINT_EDIT_FRAME* aFrame ) :
+                                              FOOTPRINT_EDIT_FRAME*              aFrame ) :
         API_HANDLER_BOARD( std::move( aContext ), aFrame )
 {
-    registerHandler<OpenLibraryItem, Empty>(
-            &API_HANDLER_FOOTPRINT::handleOpenLibraryItem );
-    registerHandler<GetOpenDocuments, GetOpenDocumentsResponse>(
-            &API_HANDLER_FOOTPRINT::handleGetOpenDocuments );
+    registerHandler<OpenLibraryItem, Empty>( &API_HANDLER_FOOTPRINT::handleOpenLibraryItem );
+    registerHandler<GetOpenDocuments, GetOpenDocumentsResponse>( &API_HANDLER_FOOTPRINT::handleGetOpenDocuments );
     registerHandler<SaveDocument, Empty>( &API_HANDLER_FOOTPRINT::handleSaveDocument );
-    registerHandler<SaveCopyOfDocument, Empty>(
-            &API_HANDLER_FOOTPRINT::handleSaveCopyOfDocument );
+    registerHandler<SaveCopyOfDocument, Empty>( &API_HANDLER_FOOTPRINT::handleSaveCopyOfDocument );
     registerHandler<RevertDocument, Empty>( &API_HANDLER_FOOTPRINT::handleRevertDocument );
 
     registerHandler<GetItems, GetItemsResponse>( &API_HANDLER_FOOTPRINT::handleGetItems );
@@ -72,7 +69,8 @@ FOOTPRINT_EDIT_FRAME* API_HANDLER_FOOTPRINT::frame() const
 }
 
 
-tl::expected<bool, ApiResponseStatus> API_HANDLER_FOOTPRINT::validateDocumentInternal( const DocumentSpecifier& aDocument ) const
+tl::expected<bool, ApiResponseStatus>
+API_HANDLER_FOOTPRINT::validateDocumentInternal( const DocumentSpecifier& aDocument ) const
 {
     if( aDocument.type() != DocumentType::DOCTYPE_FOOTPRINT )
     {
@@ -107,7 +105,7 @@ tl::expected<bool, ApiResponseStatus> API_HANDLER_FOOTPRINT::validateDocumentInt
         return tl::unexpected( e );
     }
 
-    std::string actual_lib  = target_fp.GetUniStringLibNickname().ToStdString();
+    std::string actual_lib = target_fp.GetUniStringLibNickname().ToStdString();
     std::string actual_name = target_fp.GetUniStringLibItemName().ToStdString();
 
     if( 0 != aDocument.lib_id().library_nickname().compare( actual_lib ) )
@@ -115,7 +113,7 @@ tl::expected<bool, ApiResponseStatus> API_HANDLER_FOOTPRINT::validateDocumentInt
         ApiResponseStatus e;
         e.set_status( ApiStatusCode::AS_BAD_REQUEST );
         e.set_error_message( fmt::format( "the requested library is {} but the actual library is {}",
-            aDocument.lib_id().library_nickname(), actual_lib ) );
+                                          aDocument.lib_id().library_nickname(), actual_lib ) );
         return tl::unexpected( e );
     }
 
@@ -124,7 +122,7 @@ tl::expected<bool, ApiResponseStatus> API_HANDLER_FOOTPRINT::validateDocumentInt
         ApiResponseStatus e;
         e.set_status( ApiStatusCode::AS_BAD_REQUEST );
         e.set_error_message( fmt::format( "the requested footprint name is {} but the actual name is {}",
-            aDocument.lib_id().entry_name(), actual_name ) );
+                                          aDocument.lib_id().entry_name(), actual_name ) );
         return tl::unexpected( e );
     }
 
@@ -132,8 +130,7 @@ tl::expected<bool, ApiResponseStatus> API_HANDLER_FOOTPRINT::validateDocumentInt
 }
 
 
-HANDLER_RESULT<FOOTPRINT*> API_HANDLER_FOOTPRINT::validateAndGetFootprint(
-        const DocumentSpecifier& aDocument )
+HANDLER_RESULT<FOOTPRINT*> API_HANDLER_FOOTPRINT::validateAndGetFootprint( const DocumentSpecifier& aDocument )
 {
     if( HANDLER_RESULT<bool> documentValidation = validateDocument( aDocument ); !documentValidation )
         return tl::unexpected( documentValidation.error() );
@@ -155,8 +152,7 @@ HANDLER_RESULT<FOOTPRINT*> API_HANDLER_FOOTPRINT::validateAndGetFootprint(
 }
 
 
-HANDLER_RESULT<Empty> API_HANDLER_FOOTPRINT::handleOpenLibraryItem(
-    const HANDLER_CONTEXT<OpenLibraryItem>& aCtx )
+HANDLER_RESULT<Empty> API_HANDLER_FOOTPRINT::handleOpenLibraryItem( const HANDLER_CONTEXT<OpenLibraryItem>& aCtx )
 {
     if( std::optional<ApiResponseStatus> headless = checkForHeadless( "OpenLibraryItem" ) )
         return tl::unexpected( *headless );
@@ -177,8 +173,7 @@ HANDLER_RESULT<Empty> API_HANDLER_FOOTPRINT::handleOpenLibraryItem(
     // preload the footprint to make sure it exists and so that we can make a nice error
     try
     {
-        std::unique_ptr<FOOTPRINT> footprint(
-                adapter->LoadFootprintWithOptionalNickname( fpid, true ) );
+        std::unique_ptr<FOOTPRINT> footprint( adapter->LoadFootprintWithOptionalNickname( fpid, true ) );
 
         if( !footprint )
         {
@@ -192,8 +187,8 @@ HANDLER_RESULT<Empty> API_HANDLER_FOOTPRINT::handleOpenLibraryItem(
     {
         ApiResponseStatus e;
         e.set_status( ApiStatusCode::AS_BAD_REQUEST );
-        e.set_error_message( fmt::format( "could not open footprint due to IO error {}",
-                                          err.Problem().ToStdString() ) );
+        e.set_error_message(
+                fmt::format( "could not open footprint due to IO error {}", err.Problem().ToStdString() ) );
         return tl::unexpected( e );
     }
 
@@ -202,8 +197,8 @@ HANDLER_RESULT<Empty> API_HANDLER_FOOTPRINT::handleOpenLibraryItem(
 }
 
 
-HANDLER_RESULT<GetOpenDocumentsResponse> API_HANDLER_FOOTPRINT::handleGetOpenDocuments(
-        const HANDLER_CONTEXT<GetOpenDocuments>& aCtx )
+HANDLER_RESULT<GetOpenDocumentsResponse>
+API_HANDLER_FOOTPRINT::handleGetOpenDocuments( const HANDLER_CONTEXT<GetOpenDocuments>& aCtx )
 {
     if( aCtx.Request.type() != DocumentType::DOCTYPE_FOOTPRINT )
     {
@@ -212,7 +207,7 @@ HANDLER_RESULT<GetOpenDocumentsResponse> API_HANDLER_FOOTPRINT::handleGetOpenDoc
         return tl::unexpected( e );
     }
 
-    GetOpenDocumentsResponse response;
+    GetOpenDocumentsResponse         response;
     common::types::DocumentSpecifier doc;
 
     LIB_ID fpid = footprintContext()->GetLoadedFPID();
@@ -235,8 +230,7 @@ HANDLER_RESULT<GetOpenDocumentsResponse> API_HANDLER_FOOTPRINT::handleGetOpenDoc
 }
 
 
-HANDLER_RESULT<Empty> API_HANDLER_FOOTPRINT::handleSaveDocument(
-        const HANDLER_CONTEXT<SaveDocument>& aCtx )
+HANDLER_RESULT<Empty> API_HANDLER_FOOTPRINT::handleSaveDocument( const HANDLER_CONTEXT<SaveDocument>& aCtx )
 {
     HANDLER_RESULT<FOOTPRINT*> footprint = validateAndGetFootprint( aCtx.Request.document() );
 
@@ -255,8 +249,7 @@ HANDLER_RESULT<Empty> API_HANDLER_FOOTPRINT::handleSaveDocument(
 }
 
 
-HANDLER_RESULT<Empty> API_HANDLER_FOOTPRINT::handleSaveCopyOfDocument(
-        const HANDLER_CONTEXT<SaveCopyOfDocument>& aCtx )
+HANDLER_RESULT<Empty> API_HANDLER_FOOTPRINT::handleSaveCopyOfDocument( const HANDLER_CONTEXT<SaveCopyOfDocument>& aCtx )
 {
     HANDLER_RESULT<FOOTPRINT*> footprint = validateAndGetFootprint( aCtx.Request.document() );
 
@@ -293,8 +286,7 @@ HANDLER_RESULT<Empty> API_HANDLER_FOOTPRINT::handleSaveCopyOfDocument(
     {
         ApiResponseStatus e;
         e.set_status( ApiStatusCode::AS_BAD_REQUEST );
-        e.set_error_message( fmt::format( "failed to save footprint copy '{}' to library '{}'",
-                                          newName.ToStdString(),
+        e.set_error_message( fmt::format( "failed to save footprint copy '{}' to library '{}'", newName.ToStdString(),
                                           libraryName.ToStdString() ) );
         return tl::unexpected( e );
     }
@@ -303,8 +295,7 @@ HANDLER_RESULT<Empty> API_HANDLER_FOOTPRINT::handleSaveCopyOfDocument(
 }
 
 
-HANDLER_RESULT<Empty> API_HANDLER_FOOTPRINT::handleRevertDocument(
-        const HANDLER_CONTEXT<RevertDocument>& aCtx )
+HANDLER_RESULT<Empty> API_HANDLER_FOOTPRINT::handleRevertDocument( const HANDLER_CONTEXT<RevertDocument>& aCtx )
 {
     if( std::optional<ApiResponseStatus> headless = checkForHeadless( "RevertDocument" ) )
         return tl::unexpected( *headless );
@@ -322,20 +313,10 @@ HANDLER_RESULT<Empty> API_HANDLER_FOOTPRINT::handleRevertDocument(
 
 
 // Footprint types that are directly retrievable by GetItems
-static const std::vector<KICAD_T> s_allowedFootprintTypes = {
-        PCB_PAD_T,
-        PCB_SHAPE_T,
-        PCB_FIELD_T,
-        PCB_TEXT_T,
-        PCB_TEXTBOX_T,
-        PCB_TABLE_T,
-        PCB_TABLECELL_T,
-        PCB_DIMENSION_T,
-        PCB_ZONE_T,
-        PCB_GROUP_T,
-        PCB_BARCODE_T,
-        PCB_3D_BODY_T
-};
+static const std::vector<KICAD_T> s_allowedFootprintTypes = { PCB_PAD_T,       PCB_SHAPE_T,     PCB_FIELD_T,
+                                                              PCB_TEXT_T,      PCB_TEXTBOX_T,   PCB_TABLE_T,
+                                                              PCB_TABLECELL_T, PCB_DIMENSION_T, PCB_ZONE_T,
+                                                              PCB_GROUP_T,     PCB_BARCODE_T,   PCB_3D_BODY_T };
 
 
 HANDLER_RESULT<GetItemsResponse> API_HANDLER_FOOTPRINT::handleGetItems( const HANDLER_CONTEXT<GetItems>& aCtx )
@@ -353,9 +334,9 @@ HANDLER_RESULT<GetItemsResponse> API_HANDLER_FOOTPRINT::handleGetItems( const HA
 
     GetItemsResponse response;
 
-    FOOTPRINT* footprint = board()->GetFirstFootprint();
+    FOOTPRINT*               footprint = board()->GetFirstFootprint();
     std::vector<BOARD_ITEM*> items;
-    std::set<KICAD_T> typesRequested, typesHandled;
+    std::set<KICAD_T>        typesRequested, typesHandled;
 
     std::vector<KICAD_T> requestedTypes = parseRequestedItemTypes( aCtx.Request.types() );
 
@@ -433,8 +414,7 @@ HANDLER_RESULT<GetItemsResponse> API_HANDLER_FOOTPRINT::handleGetItems( const HA
             typesHandled.insert( PCB_3D_BODY_T );
             break;
 
-        default:
-            break;
+        default: break;
         }
     }
 

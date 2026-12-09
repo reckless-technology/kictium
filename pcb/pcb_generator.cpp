@@ -59,9 +59,9 @@ PCB_GENERATOR* PCB_GENERATOR::DeepClone() const
 }
 
 
-std::vector<EDA_ITEM*> PCB_GENERATOR::GetPreviewItems( GENERATOR_TOOL* aTool [[maybe_unused]],
+std::vector<EDA_ITEM*> PCB_GENERATOR::GetPreviewItems( GENERATOR_TOOL*      aTool [[maybe_unused]],
                                                        PCB_BASE_EDIT_FRAME* aFrame [[maybe_unused]],
-                                                       bool aStatusItemsOnly [[maybe_unused]] )
+                                                       bool                 aStatusItemsOnly [[maybe_unused]] )
 {
     return std::vector<EDA_ITEM*>();
 }
@@ -185,7 +185,8 @@ std::vector<std::pair<wxString, wxVariant>> PCB_GENERATOR::GetRowData()
 }
 
 
-wxString PCB_GENERATOR::GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]], bool aFull [[maybe_unused]] ) const
+wxString PCB_GENERATOR::GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]],
+                                            bool            aFull [[maybe_unused]] ) const
 {
     return wxString( _( "Generator" ) );
 }
@@ -215,9 +216,9 @@ static struct PCB_GENERATOR_DESC
 
         const wxString groupTab = _HKI( "Generator Properties" );
 
-        propMgr.AddProperty( new PROPERTY<PCB_GENERATOR, int>( _HKI( "Update Order" ),
-                    &PCB_GENERATOR::SetUpdateOrder, &PCB_GENERATOR::GetUpdateOrder ),
-                    groupTab );
+        propMgr.AddProperty( new PROPERTY<PCB_GENERATOR, int>( _HKI( "Update Order" ), &PCB_GENERATOR::SetUpdateOrder,
+                                                               &PCB_GENERATOR::GetUpdateOrder ),
+                             groupTab );
     }
 } _PCB_GENERATOR_DESC;
 #endif

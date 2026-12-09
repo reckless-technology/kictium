@@ -31,18 +31,16 @@
 class GRID_BITMAP_TOGGLE_RENDERER : public wxGridCellRenderer
 {
 public:
-    GRID_BITMAP_TOGGLE_RENDERER( const wxBitmapBundle& aCheckedBitmap,
-                                 const wxBitmapBundle& aUncheckedBitmap );
+    GRID_BITMAP_TOGGLE_RENDERER( const wxBitmapBundle& aCheckedBitmap, const wxBitmapBundle& aUncheckedBitmap );
 
     ~GRID_BITMAP_TOGGLE_RENDERER() {}
 
     GRID_BITMAP_TOGGLE_RENDERER* Clone() const override;
 
-    void Draw( wxGrid& aGrid, wxGridCellAttr& aAttr, wxDC& aDc, const wxRect& aRect,
-               int aRow, int aCol, bool aIsSelected ) override;
+    void Draw( wxGrid& aGrid, wxGridCellAttr& aAttr, wxDC& aDc, const wxRect& aRect, int aRow, int aCol,
+               bool aIsSelected ) override;
 
-    wxSize GetBestSize( wxGrid& aGrid, wxGridCellAttr& aAttr, wxDC& aDc,
-                        int aRow, int aCol ) override;
+    wxSize GetBestSize( wxGrid& aGrid, wxGridCellAttr& aAttr, wxDC& aDc, int aRow, int aCol ) override;
 
 private:
     wxBitmapBundle m_bitmapChecked;

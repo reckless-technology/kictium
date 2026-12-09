@@ -45,7 +45,7 @@
  */
 namespace TRACK_WIDTH_CALCULATIONS
 {
-    /**
+/**
      * Compute the maximum current a track can carry for a given temperature rise.
      *
      * @param aWidthMils Track width in mils.
@@ -54,10 +54,9 @@ namespace TRACK_WIDTH_CALCULATIONS
      * @param aUseInternalLayer True for an internal layer, false for an external layer.
      * @return Maximum current in amperes.
      */
-    double CurrentFromWidth( double aWidthMils, double aThicknessMils, double aDeltaT_C,
-                             bool aUseInternalLayer );
+double CurrentFromWidth( double aWidthMils, double aThicknessMils, double aDeltaT_C, bool aUseInternalLayer );
 
-    /**
+/**
      * Compute the track width required to carry a given current for a given temperature rise.
      *
      * @param aCurrentA Track current in amperes.
@@ -66,8 +65,7 @@ namespace TRACK_WIDTH_CALCULATIONS
      * @param aUseInternalLayer True for an internal layer, false for an external layer.
      * @return Required track width in mils.
      */
-    double WidthFromCurrent( double aCurrentA, double aThicknessMils, double aDeltaT_C,
-                             bool aUseInternalLayer );
-}
+double WidthFromCurrent( double aCurrentA, double aThicknessMils, double aDeltaT_C, bool aUseInternalLayer );
+} // namespace TRACK_WIDTH_CALCULATIONS
 
 #endif // TRACK_WIDTH_CALCULATIONS_H

@@ -46,10 +46,10 @@ private:
     void loadPCBSettings( PCBNEW_SETTINGS* aCfg );
 
 private:
-    bool        m_isFootprintEditor;
+    bool m_isFootprintEditor;
 
     UNIT_BINDER m_rotationAngle;
 };
 
 
-#endif	// PANEL_EDIT_OPTIONS_H
+#endif // PANEL_EDIT_OPTIONS_H

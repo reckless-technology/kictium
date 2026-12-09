@@ -39,10 +39,7 @@ public:
     FOOTPRINT_TREE_PANE( FOOTPRINT_EDIT_FRAME* aParent );
     ~FOOTPRINT_TREE_PANE();
 
-    LIB_TREE* GetLibTree() const
-    {
-        return m_tree;
-    }
+    LIB_TREE* GetLibTree() const { return m_tree; }
 
     /**
      * Focus the search widget if it exists
@@ -50,7 +47,6 @@ public:
     void FocusSearchFieldIfExists();
 
 protected:
-
     /**
      * Handle parent menu events to block preview updates while the menu is open.
      */
@@ -61,7 +57,7 @@ protected:
     void onUpdateUI( wxUpdateUIEvent& aEvent );
 
     FOOTPRINT_EDIT_FRAME* m_frame;
-    LIB_TREE*             m_tree;             ///< component search tree widget
+    LIB_TREE*             m_tree; ///< component search tree widget
 };
 
 #endif /* FOOTPRINT_TREE_PANE_H */

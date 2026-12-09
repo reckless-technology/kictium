@@ -42,8 +42,8 @@ static EDA_TEXT makeText200()
 BOOST_AUTO_TEST_CASE( Compare )
 {
     std::hash<EDA_TEXT> hasher;
-    EDA_TEXT a( unityScale );
-    EDA_TEXT b( unityScale );
+    EDA_TEXT            a( unityScale );
+    EDA_TEXT            b( unityScale );
 
     BOOST_CHECK_EQUAL( a, b );
     BOOST_CHECK_EQUAL( hasher( a ), hasher( b ) );
@@ -121,7 +121,7 @@ BOOST_AUTO_TEST_CASE( MigrateLegacyBoldStrokeWidthRecoversBase )
     bold.SetBoldFlag( true );
     bold.MigrateLegacyBoldStrokeWidth();
     BOOST_CHECK_EQUAL( bold.GetTextThickness(), 20 );
-    BOOST_CHECK_EQUAL( bold.GetEffectiveTextPenWidth(), 32 );  // rendered width preserved
+    BOOST_CHECK_EQUAL( bold.GetEffectiveTextPenWidth(), 32 ); // rendered width preserved
 
     EDA_TEXT normal = makeText200();
     normal.SetTextThickness( 32 );
@@ -185,7 +185,9 @@ BOOST_AUTO_TEST_CASE( TextVarReferences_CapturedAfterSetText )
     {
         return std::any_of( refs.begin(), refs.end(),
                             [&]( const TEXT_VAR_REF_KEY& ref )
-                            { return ref.kind == k && ref.primary == p && ref.secondary == s; } );
+                            {
+                                return ref.kind == k && ref.primary == p && ref.secondary == s;
+                            } );
     };
 
     BOOST_CHECK( hasKey( TEXT_VAR_REF_KEY::KIND::LOCAL, wxS( "VALUE" ), wxS( "" ) ) );

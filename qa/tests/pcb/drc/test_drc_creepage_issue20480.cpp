@@ -38,8 +38,7 @@
 
 struct DRC_CREEPAGE_SLOT_TEST_FIXTURE
 {
-    DRC_CREEPAGE_SLOT_TEST_FIXTURE()
-    { }
+    DRC_CREEPAGE_SLOT_TEST_FIXTURE() {}
 
     ~DRC_CREEPAGE_SLOT_TEST_FIXTURE()
     {
@@ -75,7 +74,8 @@ BOOST_FIXTURE_TEST_CASE( CreepageAroundSlotIssue20480, DRC_CREEPAGE_SLOT_TEST_FI
     bds.m_DRCSeverities[DRCE_CREEPAGE] = SEVERITY::RPT_SEVERITY_ERROR;
 
     bds.m_DRCEngine->SetViolationHandler(
-            [&]( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos [[maybe_unused]], int aLayer [[maybe_unused]],
+            [&]( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos [[maybe_unused]],
+                 int                                       aLayer [[maybe_unused]],
                  const std::function<void( PCB_MARKER* )>& aPathGenerator [[maybe_unused]] )
             {
                 if( bds.GetSeverity( aItem->GetErrorCode() ) == SEVERITY::RPT_SEVERITY_ERROR )

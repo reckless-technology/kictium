@@ -50,8 +50,7 @@
 #include <zone.h>
 
 
-#define CHECK_ENUM_CLASS_EQUAL( L, R )                                                      \
-    BOOST_CHECK_EQUAL( static_cast<int>( L ), static_cast<int>( R ) )
+#define CHECK_ENUM_CLASS_EQUAL( L, R ) BOOST_CHECK_EQUAL( static_cast<int>( L ), static_cast<int>( R ) )
 
 
 struct KICAD_SEXPR_FIXTURE
@@ -126,8 +125,7 @@ BOOST_AUTO_TEST_CASE( Issue19775_ZoneLayerWildcards )
  */
 BOOST_AUTO_TEST_CASE( Issue23125_EmptyZoneDiscarded )
 {
-    std::string dataPath = KI_TEST::GetPcbnewTestDataDir()
-                           + "plugins/kicad_sexpr/Issue23125_EmptyZone/";
+    std::string dataPath = KI_TEST::GetPcbnewTestDataDir() + "plugins/kicad_sexpr/Issue23125_EmptyZone/";
 
     std::unique_ptr<BOARD> testBoard = kicadPlugin.LoadBoard( dataPath + "EmptyZone.kicad_pcb" );
 
@@ -167,8 +165,7 @@ BOOST_AUTO_TEST_CASE( CoincidentDrawingsSurviveSave )
 
     BOOST_REQUIRE_EQUAL( board.Drawings().size(), 2u );
 
-    const wxString path =
-            ( std::filesystem::temp_directory_path() / "qa_coincident_drawings.kicad_pcb" ).string();
+    const wxString path = ( std::filesystem::temp_directory_path() / "qa_coincident_drawings.kicad_pcb" ).string();
 
     kicadPlugin.SaveBoard( path, board );
 
@@ -183,8 +180,7 @@ BOOST_AUTO_TEST_CASE( CoincidentDrawingsSurviveSave )
 
 BOOST_AUTO_TEST_CASE( ScientificNotationLoading )
 {
-    std::string dataPath = KI_TEST::GetPcbnewTestDataDir()
-                           + "plugins/kicad_sexpr/";
+    std::string dataPath = KI_TEST::GetPcbnewTestDataDir() + "plugins/kicad_sexpr/";
 
     std::unique_ptr<BOARD> testBoard = kicadPlugin.LoadBoard( dataPath + "ScientificNotation.kicad_pcb" );
 
@@ -208,15 +204,13 @@ BOOST_AUTO_TEST_CASE( ScientificNotationLoading )
  */
 BOOST_AUTO_TEST_CASE( Issue23625_CorruptedStackupCapped )
 {
-    std::string dataPath = KI_TEST::GetPcbnewTestDataDir()
-                           + "plugins/kicad_sexpr/Issue23625_CorruptedStackup/";
+    std::string dataPath = KI_TEST::GetPcbnewTestDataDir() + "plugins/kicad_sexpr/Issue23625_CorruptedStackup/";
 
     std::unique_ptr<BOARD> testBoard;
 
     BOOST_CHECK_NO_THROW( testBoard = kicadPlugin.LoadBoard( dataPath + "corrupted_stackup.kicad_pcb" ) );
 
-    const BOARD_STACKUP& stackup =
-            testBoard->GetDesignSettings().GetStackupDescriptor();
+    const BOARD_STACKUP& stackup = testBoard->GetDesignSettings().GetStackupDescriptor();
 
     // The test file has 200 dielectric layers (plus copper, silk, mask), well
     // beyond the parser's 128-item cap.  After loading, the count must be
@@ -235,8 +229,7 @@ BOOST_AUTO_TEST_CASE( Issue23625_CorruptedStackupCapped )
  */
 BOOST_AUTO_TEST_CASE( Issue24133_DuplicatedStackupNotInflated )
 {
-    std::string dataPath = KI_TEST::GetPcbnewTestDataDir()
-                           + "plugins/kicad_sexpr/Issue24133_DuplicatedStackup/";
+    std::string dataPath = KI_TEST::GetPcbnewTestDataDir() + "plugins/kicad_sexpr/Issue24133_DuplicatedStackup/";
 
     std::unique_ptr<BOARD> testBoard;
 
@@ -307,8 +300,8 @@ BOOST_AUTO_TEST_CASE( Issue23752_AppendBoardPreservesStackupAndGrowsToSixCopperL
 
     const BOARD_STACKUP&      initialStackup = testBoard->GetDesignSettings().GetStackupDescriptor();
     const BOARD_STACKUP_ITEM* initialFirstDielectric = findFirstDielectric( initialStackup );
-    const int  initialCopperLayerCount = testBoard->GetCopperLayerCount();
-    const LSET initialEnabledLayers = testBoard->GetEnabledLayers();
+    const int                 initialCopperLayerCount = testBoard->GetCopperLayerCount();
+    const LSET                initialEnabledLayers = testBoard->GetEnabledLayers();
     const wxString            initialFinishType = initialStackup.m_FinishType;
 
     BOOST_REQUIRE_EQUAL( initialCopperLayerCount, 4 );
@@ -542,8 +535,7 @@ BOOST_AUTO_TEST_CASE( FootprintSave_OmitsNetsOnAllBoardConnectedItems )
     PAD* pad = new PAD( fp );
     pad->SetPadstackMode( PADSTACK::MODE::NORMAL );
     pad->SetShape( PADSTACK::ALL_LAYERS, PAD_SHAPE::CIRCLE );
-    pad->SetSize( PADSTACK::ALL_LAYERS,
-                  VECTOR2I( pcbIUScale.mmToIU( 1 ), pcbIUScale.mmToIU( 1 ) ) );
+    pad->SetSize( PADSTACK::ALL_LAYERS, VECTOR2I( pcbIUScale.mmToIU( 1 ), pcbIUScale.mmToIU( 1 ) ) );
     pad->SetNet( net );
     fp->Add( pad );
 
@@ -570,8 +562,7 @@ BOOST_AUTO_TEST_CASE( FootprintSave_OmitsNetsOnAllBoardConnectedItems )
     BOOST_REQUIRE( std::filesystem::exists( savedFile ) );
 
     std::ifstream in( savedFile );
-    BOOST_REQUIRE_MESSAGE( in.is_open(),
-                           "Failed to open serialized footprint: " << savedFile.string() );
+    BOOST_REQUIRE_MESSAGE( in.is_open(), "Failed to open serialized footprint: " << savedFile.string() );
 
     std::stringstream ss;
     ss << in.rdbuf();
@@ -607,9 +598,9 @@ BOOST_AUTO_TEST_CASE( FootprintSave_OmitsNetsOnAllBoardConnectedItems )
             {
                 switch( aItem->Type() )
                 {
-                case PCB_PAD_T:   detachedPad   = static_cast<BOARD_CONNECTED_ITEM*>( aItem ); break;
+                case PCB_PAD_T: detachedPad = static_cast<BOARD_CONNECTED_ITEM*>( aItem ); break;
                 case PCB_SHAPE_T: detachedShape = static_cast<BOARD_CONNECTED_ITEM*>( aItem ); break;
-                case PCB_ZONE_T:  detachedZone  = static_cast<BOARD_CONNECTED_ITEM*>( aItem ); break;
+                case PCB_ZONE_T: detachedZone = static_cast<BOARD_CONNECTED_ITEM*>( aItem ); break;
                 default: break;
                 }
             },
@@ -645,18 +636,17 @@ BOOST_AUTO_TEST_CASE( CopperThievingZone_RoundTrip )
     zone->SetFillMode( ZONE_FILL_MODE::COPPER_THIEVING );
 
     THIEVING_SETTINGS thieving;
-    thieving.pattern      = THIEVING_PATTERN::HATCH;
+    thieving.pattern = THIEVING_PATTERN::HATCH;
     thieving.element_size = pcbIUScale.mmToIU( 0.42 );
-    thieving.gap        = pcbIUScale.mmToIU( 1.27 );
-    thieving.line_width   = pcbIUScale.mmToIU( 0.35 );
-    thieving.stagger      = true;
+    thieving.gap = pcbIUScale.mmToIU( 1.27 );
+    thieving.line_width = pcbIUScale.mmToIU( 0.35 );
+    thieving.stagger = true;
     thieving.orientation.SetAngle( EDA_ANGLE( 30.0, DEGREES_T ) );
     zone->SetThievingSettings( thieving );
 
     writeBoard->Add( zone );
 
-    std::filesystem::path tmpPath = std::filesystem::temp_directory_path()
-                                    / "copper_thieving_roundtrip.kicad_pcb";
+    std::filesystem::path tmpPath = std::filesystem::temp_directory_path() / "copper_thieving_roundtrip.kicad_pcb";
 
     PCB_IO_KICAD_SEXPR writer;
     writer.SaveBoard( tmpPath.string(), *writeBoard );
@@ -716,8 +706,8 @@ BOOST_AUTO_TEST_CASE( CopperThievingZone_AllPatternsRoundTrip )
 
             writeBoard->Add( zone );
 
-            std::filesystem::path tmpPath = std::filesystem::temp_directory_path()
-                                            / "copper_thieving_pattern.kicad_pcb";
+            std::filesystem::path tmpPath =
+                    std::filesystem::temp_directory_path() / "copper_thieving_pattern.kicad_pcb";
             PCB_IO_KICAD_SEXPR writer;
             writer.SaveBoard( tmpPath.string(), *writeBoard );
 
@@ -741,9 +731,8 @@ BOOST_AUTO_TEST_CASE( CopperThievingZone_AllPatternsRoundTrip )
  */
 BOOST_AUTO_TEST_CASE( CopperThievingZone_RejectedInOldFileVersion )
 {
-    std::filesystem::path tmpPath = std::filesystem::temp_directory_path()
-                                    / "copper_thieving_old_version.kicad_pcb";
-    std::ofstream out( tmpPath );
+    std::filesystem::path tmpPath = std::filesystem::temp_directory_path() / "copper_thieving_old_version.kicad_pcb";
+    std::ofstream         out( tmpPath );
     // 20260512 is the Net Chains release; thieving needs >= 20260513.  Using the
     // immediately-prior version exercises the boundary check.
     out << "(kicad_pcb (version 20260512) (generator \"test\") (generator_version \"test\")"
@@ -768,9 +757,9 @@ BOOST_AUTO_TEST_CASE( CopperThievingZone_RejectedInOldFileVersion )
 
 BOOST_AUTO_TEST_CASE( MalformedDimensionTextThrowsCleanly )
 {
-    KI_TEST::SCOPED_TEMP_DIR     tempDir( "kicad_qa_malformed_dimension_text" );
-    std::filesystem::path        tmpPath = tempDir.Path() / "malformed_dimension_text.kicad_pcb";
-    std::ofstream         out( tmpPath );
+    KI_TEST::SCOPED_TEMP_DIR tempDir( "kicad_qa_malformed_dimension_text" );
+    std::filesystem::path    tmpPath = tempDir.Path() / "malformed_dimension_text.kicad_pcb";
+    std::ofstream            out( tmpPath );
     out << "(kicad_pcb (version 20240108) (generator \"test\")"
         << " (general (thickness 1.6)) (paper \"A4\")"
         << " (layers (0 \"F.Cu\" signal) (31 \"B.Cu\" signal) (36 \"B.SilkS\" user \"b.silkscreen\"))"
@@ -792,9 +781,8 @@ BOOST_AUTO_TEST_CASE( MalformedDimensionTextThrowsCleanly )
  */
 BOOST_AUTO_TEST_CASE( CopperThievingZone_RejectsMalformedGeometry )
 {
-    std::filesystem::path tmpPath = std::filesystem::temp_directory_path()
-                                    / "copper_thieving_malformed.kicad_pcb";
-    std::ofstream out( tmpPath );
+    std::filesystem::path tmpPath = std::filesystem::temp_directory_path() / "copper_thieving_malformed.kicad_pcb";
+    std::ofstream         out( tmpPath );
     out << "(kicad_pcb (version 20260513) (generator \"test\") (generator_version \"test\")"
         << " (general (thickness 1.6)) (paper \"A4\")"
         << " (layers (0 \"F.Cu\" signal) (31 \"B.Cu\" signal))"
@@ -834,9 +822,9 @@ BOOST_AUTO_TEST_CASE( CopperThievingZone_RejectsMalformedGeometry )
  */
 BOOST_AUTO_TEST_CASE( Issue24955_AppendDoesNotInheritSessionZoneDefaults )
 {
-    KI_TEST::SCOPED_TEMP_DIR     tempDir( "kicad_qa_zone_defaults_append" );
-    std::filesystem::path        tmpPath = tempDir.Path() / "thermal_zone_block.kicad_pcb";
-    std::ofstream                out( tmpPath );
+    KI_TEST::SCOPED_TEMP_DIR tempDir( "kicad_qa_zone_defaults_append" );
+    std::filesystem::path    tmpPath = tempDir.Path() / "thermal_zone_block.kicad_pcb";
+    std::ofstream            out( tmpPath );
 
     // Two zones, first with every omitted-when-default token left out (thermal, polygon
     // fill, no smoothing, unlocked), second with the explicit tokens

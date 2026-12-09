@@ -29,20 +29,19 @@
 #include <mutex>
 
 static std::mutex mutex3D_cacheManager;
-std::mutex PROJECT_PCB::s_libAdapterMutex;
+std::mutex        PROJECT_PCB::s_libAdapterMutex;
 
 
 FOOTPRINT_LIBRARY_ADAPTER* PROJECT_PCB::FootprintLibAdapter( PROJECT* aProject [[maybe_unused]] )
 {
     std::scoped_lock lock( s_libAdapterMutex );
 
-    LIBRARY_MANAGER& mgr = Pgm().GetLibraryManager();
+    LIBRARY_MANAGER&                        mgr = Pgm().GetLibraryManager();
     std::optional<LIBRARY_MANAGER_ADAPTER*> adapter = mgr.Adapter( LIBRARY_TABLE_TYPE::FOOTPRINT );
 
     if( !adapter )
     {
-        mgr.RegisterAdapter( LIBRARY_TABLE_TYPE::FOOTPRINT,
-                             std::make_unique<FOOTPRINT_LIBRARY_ADAPTER>( mgr ) );
+        mgr.RegisterAdapter( LIBRARY_TABLE_TYPE::FOOTPRINT, std::make_unique<FOOTPRINT_LIBRARY_ADAPTER>( mgr ) );
 
         std::optional<LIBRARY_MANAGER_ADAPTER*> created = mgr.Adapter( LIBRARY_TABLE_TYPE::FOOTPRINT );
         wxCHECK( created && ( *created )->Type() == LIBRARY_TABLE_TYPE::FOOTPRINT, nullptr );

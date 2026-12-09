@@ -17,8 +17,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
- #ifndef PANEL_TOOLBAR_CUSTOMIZATION_H_
- #define PANEL_TOOLBAR_CUSTOMIZATION_H_
+#ifndef PANEL_TOOLBAR_CUSTOMIZATION_H_
+#define PANEL_TOOLBAR_CUSTOMIZATION_H_
 
 #include <dialogs/panel_toolbar_customization_base.h>
 
@@ -42,7 +42,7 @@ class TOOL_ACTION;
 class TOOLBAR_TREE : public wxTreeCtrl
 {
 public:
-    TOOLBAR_TREE( wxWindow *parent, wxWindowID id = wxID_ANY, const wxPoint& pos = wxDefaultPosition,
+    TOOLBAR_TREE( wxWindow* parent, wxWindowID id = wxID_ANY, const wxPoint& pos = wxDefaultPosition,
                   const wxSize& size = wxDefaultSize, long style = wxTR_DEFAULT_STYLE ) :
             wxTreeCtrl( parent, id, pos, size, style )
     {
@@ -114,11 +114,12 @@ protected:
 
     void removeControlFromOtherToolbars( const std::string& aControlName );
     void removeControlFromCurrentTree( const std::string& aControlName );
+
 protected:
-    wxVector<wxBitmapBundle>   m_actionImageBundleVector;
-    std::map<std::string, int> m_actionImageListMap;
+    wxVector<wxBitmapBundle>       m_actionImageBundleVector;
+    std::map<std::string, int>     m_actionImageListMap;
     std::vector<ACTION_LIST_ENTRY> m_actionEntries;
-    long m_hoveredActionEntry = -1;
+    long                           m_hoveredActionEntry = -1;
 
     // Actual settings for the frame
     APP_SETTINGS_BASE* m_appSettings;
@@ -130,10 +131,10 @@ protected:
     std::vector<TOOLBAR_LOC> m_toolbarChoices;
 
     // Shadow copy of the toolbar configurations used to store the changes in the dialog
-    std::map<TOOLBAR_LOC, TOOLBAR_CONFIGURATION>   m_toolbars;
+    std::map<TOOLBAR_LOC, TOOLBAR_CONFIGURATION> m_toolbars;
 
     std::map<std::string, TOOL_ACTION*>            m_availableTools;
     std::map<std::string, ACTION_TOOLBAR_CONTROL*> m_availableControls;
 };
 
- #endif /* PANEL_TOOLBAR_CUSTOMIZATION_H_ */
+#endif /* PANEL_TOOLBAR_CUSTOMIZATION_H_ */

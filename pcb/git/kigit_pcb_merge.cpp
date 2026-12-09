@@ -120,12 +120,12 @@ int KIGIT_PCB_MERGE::Merge()
 
     // Parse each side from its decoded blob contents. LoadMergeBlobs has freed
     // the underlying git_blob objects, so the boards are built from the strings.
-    STRING_LINE_READER         ancestor_reader( blobs.ancestor, wxS( "ancestor" ) );
-    PCB_IO_KICAD_SEXPR_PARSER  ancestor_parser( &ancestor_reader, nullptr, nullptr );
-    STRING_LINE_READER         ours_reader( blobs.ours, wxS( "ours" ) );
-    PCB_IO_KICAD_SEXPR_PARSER  ours_parser( &ours_reader, nullptr, nullptr );
-    STRING_LINE_READER         theirs_reader( blobs.theirs, wxS( "theirs" ) );
-    PCB_IO_KICAD_SEXPR_PARSER  theirs_parser( &theirs_reader, nullptr, nullptr );
+    STRING_LINE_READER        ancestor_reader( blobs.ancestor, wxS( "ancestor" ) );
+    PCB_IO_KICAD_SEXPR_PARSER ancestor_parser( &ancestor_reader, nullptr, nullptr );
+    STRING_LINE_READER        ours_reader( blobs.ours, wxS( "ours" ) );
+    PCB_IO_KICAD_SEXPR_PARSER ours_parser( &ours_reader, nullptr, nullptr );
+    STRING_LINE_READER        theirs_reader( blobs.theirs, wxS( "theirs" ) );
+    PCB_IO_KICAD_SEXPR_PARSER theirs_parser( &theirs_reader, nullptr, nullptr );
 
     std::unique_ptr<BOARD> ancestor_board;
     std::unique_ptr<BOARD> ours_board;
@@ -137,7 +137,7 @@ int KIGIT_PCB_MERGE::Merge()
         ours_board.reset( static_cast<BOARD*>( ours_parser.Parse() ) );
         theirs_board.reset( static_cast<BOARD*>( theirs_parser.Parse() ) );
     }
-    catch(const IO_ERROR& e)
+    catch( const IO_ERROR& e )
     {
         wxLogTrace( traceGit, "Could not parse board: %s", e.What() );
         return GIT_EUSER;
@@ -151,25 +151,17 @@ int KIGIT_PCB_MERGE::Merge()
     // Keep the legacy difference sets populated for any external consumer
     // (none today, but the accessors are public API). The full 3-way merge
     // logic runs through the new diff/merge engine.
-    KIGIT_PCB_MERGE_DIFFERENCES ancestor_ours_differences =
-            compareBoards( ancestor_board.get(), ours_board.get() );
-    KIGIT_PCB_MERGE_DIFFERENCES ancestor_theirs_differences =
-            compareBoards( ancestor_board.get(), theirs_board.get() );
+    KIGIT_PCB_MERGE_DIFFERENCES ancestor_ours_differences = compareBoards( ancestor_board.get(), ours_board.get() );
+    KIGIT_PCB_MERGE_DIFFERENCES ancestor_theirs_differences = compareBoards( ancestor_board.get(), theirs_board.get() );
 
-    std::set_intersection( ancestor_ours_differences.m_changed.begin(),
-                           ancestor_ours_differences.m_changed.end(),
-                           ancestor_theirs_differences.m_removed.begin(),
-                           ancestor_theirs_differences.m_removed.end(),
+    std::set_intersection( ancestor_ours_differences.m_changed.begin(), ancestor_ours_differences.m_changed.end(),
+                           ancestor_theirs_differences.m_removed.begin(), ancestor_theirs_differences.m_removed.end(),
                            std::inserter( we_modified_they_deleted, we_modified_they_deleted.begin() ) );
-    std::set_intersection( ancestor_theirs_differences.m_changed.begin(),
-                           ancestor_theirs_differences.m_changed.end(),
-                           ancestor_ours_differences.m_removed.begin(),
-                           ancestor_ours_differences.m_removed.end(),
+    std::set_intersection( ancestor_theirs_differences.m_changed.begin(), ancestor_theirs_differences.m_changed.end(),
+                           ancestor_ours_differences.m_removed.begin(), ancestor_ours_differences.m_removed.end(),
                            std::inserter( they_modified_we_deleted, they_modified_we_deleted.begin() ) );
-    std::set_intersection( ancestor_ours_differences.m_changed.begin(),
-                           ancestor_ours_differences.m_changed.end(),
-                           ancestor_theirs_differences.m_changed.begin(),
-                           ancestor_theirs_differences.m_changed.end(),
+    std::set_intersection( ancestor_ours_differences.m_changed.begin(), ancestor_ours_differences.m_changed.end(),
+                           ancestor_theirs_differences.m_changed.begin(), ancestor_theirs_differences.m_changed.end(),
                            std::inserter( both_modified, both_modified.begin() ) );
 
     // Run the structured diff/merge pipeline so we can actually emit a
@@ -186,8 +178,8 @@ int KIGIT_PCB_MERGE::Merge()
     // conflict-or-clean return below without a second Plan() recompute.
     const bool planResolved = plan.Resolved();
 
-    KICAD_DIFF::PCB_MERGE_APPLIER applier( ancestor_board.get(), ours_board.get(),
-                                           theirs_board.get(), std::move( plan ) );
+    KICAD_DIFF::PCB_MERGE_APPLIER applier( ancestor_board.get(), ours_board.get(), theirs_board.get(),
+                                           std::move( plan ) );
     std::unique_ptr<BOARD>        merged = applier.Apply();
 
     if( !merged )
@@ -231,8 +223,8 @@ int KIGIT_PCB_MERGE::Merge()
  * KIGIT_PCB_MERGE, runs Merge(), and forwards the path/mode out of the
  * libgit2 source struct.
  */
-int KIGIT_PCB_MERGE::Apply( const git_merge_driver_source* aSrc, const char** aPathOut,
-                            unsigned int* aModeOut, git_buf* aMergedOut )
+int KIGIT_PCB_MERGE::Apply( const git_merge_driver_source* aSrc, const char** aPathOut, unsigned int* aModeOut,
+                            git_buf* aMergedOut )
 {
     return KIGIT::ApplyMergeDriver<KIGIT_PCB_MERGE>( aSrc, aPathOut, aModeOut, aMergedOut );
 }

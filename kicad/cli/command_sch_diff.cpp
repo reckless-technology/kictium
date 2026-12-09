@@ -25,9 +25,8 @@
 
 
 CLI::SCH_DIFF_COMMAND::SCH_DIFF_COMMAND() :
-        DIFF_COMMAND( _( "Diff two .kicad_sch files and emit JSON, text, PNG, or SVG" ),
-                      "file1", _( "Reference schematic file" ), "FILE1",
-                      "file2", _( "Comparison schematic file" ), "FILE2",
+        DIFF_COMMAND( _( "Diff two .kicad_sch files and emit JSON, text, PNG, or SVG" ), "file1",
+                      _( "Reference schematic file" ), "FILE1", "file2", _( "Comparison schematic file" ), "FILE2",
                       KIWAY::FACE_SCH )
 {
 }

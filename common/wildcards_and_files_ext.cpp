@@ -30,8 +30,8 @@
 #include <wx/translation.h>
 #include <regex>
 
-bool compareFileExtensions( const std::string& aExtension,
-                            const std::vector<std::string>& aReference, bool aCaseSensitive )
+bool compareFileExtensions( const std::string& aExtension, const std::vector<std::string>& aReference,
+                            bool aCaseSensitive )
 {
     // Form the regular expression string by placing all possible extensions into it as alternatives
     std::string regexString = "(";
@@ -84,8 +84,7 @@ wxString AddFileExtListToFilter( const std::vector<std::string>& aExts )
     {
         // The "all files" wildcard is different on different systems
         wxString filter;
-        filter << wxS( " (" ) << wxFileSelectorDefaultWildcardStr << wxS( ")|" )
-               << wxFileSelectorDefaultWildcardStr;
+        filter << wxS( " (" ) << wxFileSelectorDefaultWildcardStr << wxS( ")|" ) << wxFileSelectorDefaultWildcardStr;
         return filter;
     }
 
@@ -171,8 +170,8 @@ const std::string FILEEXT::SVGFileExtension( "svg" );
 const std::string FILEEXT::ReportFileExtension( "rpt" );
 const std::string FILEEXT::FootprintPlaceFileExtension( "pos" );
 
-const std::string FILEEXT::KiCadFootprintLibPathExtension( "pretty" ); // this is a directory
-const std::string FILEEXT::LegacyFootprintLibPathExtension( "mod" );   // this is a file
+const std::string FILEEXT::KiCadFootprintLibPathExtension( "pretty" );  // this is a directory
+const std::string FILEEXT::LegacyFootprintLibPathExtension( "mod" );    // this is a file
 const std::string FILEEXT::AltiumFootprintLibPathExtension( "PcbLib" ); // this is a file
 const std::string FILEEXT::CadstarFootprintLibPathExtension( "cpa" );   // this is a file
 const std::string FILEEXT::EagleFootprintLibPathExtension( "lbr" );     // this is a file
@@ -238,8 +237,7 @@ wxString FILEEXT::AllFilesWildcard()
 
 wxString FILEEXT::KiCadSymbolLibFileWildcard()
 {
-    return _( "KiCad symbol library files" )
-            + AddFileExtListToFilter( { KiCadSymbolLibFileExtension } );
+    return _( "KiCad symbol library files" ) + AddFileExtListToFilter( { KiCadSymbolLibFileExtension } );
 }
 
 
@@ -251,36 +249,33 @@ wxString FILEEXT::ProjectFileWildcard()
 
 wxString FILEEXT::LegacyProjectFileWildcard()
 {
-    return _( "KiCad legacy project files" )
-            + AddFileExtListToFilter( { LegacyProjectFileExtension } );
+    return _( "KiCad legacy project files" ) + AddFileExtListToFilter( { LegacyProjectFileExtension } );
 }
 
 
 wxString FILEEXT::AllProjectFilesWildcard()
 {
     return _( "All KiCad project files" )
-            + AddFileExtListToFilter( { ProjectFileExtension, LegacyProjectFileExtension } );
+           + AddFileExtListToFilter( { ProjectFileExtension, LegacyProjectFileExtension } );
 }
 
 
 wxString FILEEXT::AllSchematicFilesWildcard()
 {
     return _( "All KiCad schematic files" )
-            + AddFileExtListToFilter( { KiCadSchematicFileExtension, LegacySchematicFileExtension } );
+           + AddFileExtListToFilter( { KiCadSchematicFileExtension, LegacySchematicFileExtension } );
 }
 
 
 wxString FILEEXT::LegacySchematicFileWildcard()
 {
-    return _( "KiCad legacy schematic files" )
-            + AddFileExtListToFilter( { LegacySchematicFileExtension } );
+    return _( "KiCad legacy schematic files" ) + AddFileExtListToFilter( { LegacySchematicFileExtension } );
 }
 
 
 wxString FILEEXT::KiCadSchematicFileWildcard()
 {
-    return _( "KiCad s-expression schematic files" )
-            + AddFileExtListToFilter( { KiCadSchematicFileExtension } );
+    return _( "KiCad s-expression schematic files" ) + AddFileExtListToFilter( { KiCadSchematicFileExtension } );
 }
 
 
@@ -322,8 +317,7 @@ wxString FILEEXT::GedaProjectFilesWildcard()
 
 wxString FILEEXT::OrCadPcb2NetlistFileWildcard()
 {
-    return _( "OrcadPCB2 netlist files" )
-            + AddFileExtListToFilter( { OrCadPcb2NetlistFileExtension } );
+    return _( "OrcadPCB2 netlist files" ) + AddFileExtListToFilter( { OrCadPcb2NetlistFileExtension } );
 }
 
 
@@ -335,8 +329,7 @@ wxString FILEEXT::NetlistFileWildcard()
 
 wxString FILEEXT::AllegroNetlistFileWildcard()
 {
-    return _( "Allegro netlist files" )
-            + AddFileExtListToFilter( { AllegroNetlistFileExtension } );
+    return _( "Allegro netlist files" ) + AddFileExtListToFilter( { AllegroNetlistFileExtension } );
 }
 
 
@@ -390,8 +383,7 @@ wxString FILEEXT::AllegroPcbFilesWildcard()
 
 wxString FILEEXT::PcbFileWildcard()
 {
-    return _( "KiCad printed circuit board files" )
-           + AddFileExtListToFilter( { KiCadPcbFileExtension } );
+    return _( "KiCad printed circuit board files" ) + AddFileExtListToFilter( { KiCadPcbFileExtension } );
 }
 
 
@@ -403,45 +395,39 @@ wxString FILEEXT::KiCadFootprintLibFileWildcard()
 
 wxString FILEEXT::KiCadFootprintLibPathWildcard()
 {
-    return _( "KiCad footprint library paths" )
-            + AddFileExtListToFilter( { KiCadFootprintLibPathExtension } );
+    return _( "KiCad footprint library paths" ) + AddFileExtListToFilter( { KiCadFootprintLibPathExtension } );
 }
 
 
 wxString FILEEXT::KiCadDesignBlockPathWildcard()
 {
-    return _( "KiCad design block path" )
-           + AddFileExtListToFilter( { KiCadDesignBlockPathExtension } );
+    return _( "KiCad design block path" ) + AddFileExtListToFilter( { KiCadDesignBlockPathExtension } );
 }
 
 
 wxString FILEEXT::KiCadDesignBlockLibPathWildcard()
 {
-    return _( "KiCad design block library paths" )
-           + AddFileExtListToFilter( { KiCadDesignBlockLibPathExtension } );
+    return _( "KiCad design block library paths" ) + AddFileExtListToFilter( { KiCadDesignBlockLibPathExtension } );
 }
 
 
 wxString FILEEXT::DrawingSheetFileWildcard()
 {
-    return _( "Drawing sheet files" )
-            + AddFileExtListToFilter( { DrawingSheetFileExtension } );
+    return _( "Drawing sheet files" ) + AddFileExtListToFilter( { DrawingSheetFileExtension } );
 }
 
 
 // Wildcard for cvpcb symbol to footprint link file
 wxString FILEEXT::FootprintAssignmentFileWildcard()
 {
-    return _( "KiCad symbol footprint link files" )
-            + AddFileExtListToFilter( { FootprintAssignmentFileExtension } );
+    return _( "KiCad symbol footprint link files" ) + AddFileExtListToFilter( { FootprintAssignmentFileExtension } );
 }
 
 
 // Wildcard for reports and fabrication documents
 wxString FILEEXT::DrillFileWildcard()
 {
-    return _( "Drill files" )
-            + AddFileExtListToFilter( { DrillFileExtension, "nc", "xnc", "txt" } );
+    return _( "Drill files" ) + AddFileExtListToFilter( { DrillFileExtension, "nc", "xnc", "txt" } );
 }
 
 
@@ -591,29 +577,25 @@ wxString FILEEXT::GerberJobFileWildcard()
 
 wxString FILEEXT::SpecctraDsnFileWildcard()
 {
-    return _( "Specctra DSN file" )
-            + AddFileExtListToFilter( { SpecctraDsnFileExtension } );
+    return _( "Specctra DSN file" ) + AddFileExtListToFilter( { SpecctraDsnFileExtension } );
 }
 
 
 wxString FILEEXT::SpecctraSessionFileWildcard()
 {
-    return _( "Specctra Session file" )
-            + AddFileExtListToFilter( { SpecctraSessionFileExtension } );
+    return _( "Specctra Session file" ) + AddFileExtListToFilter( { SpecctraSessionFileExtension } );
 }
 
 
 wxString FILEEXT::IpcD356FileWildcard()
 {
-    return _( "IPC-D-356 Test Files" )
-            + AddFileExtListToFilter( { IpcD356FileExtension } );
+    return _( "IPC-D-356 Test Files" ) + AddFileExtListToFilter( { IpcD356FileExtension } );
 }
 
 
 wxString FILEEXT::WorkbookFileWildcard()
 {
-    return _( "Workbook file" )
-            + AddFileExtListToFilter( { WorkbookFileExtension } );
+    return _( "Workbook file" ) + AddFileExtListToFilter( { WorkbookFileExtension } );
 }
 
 

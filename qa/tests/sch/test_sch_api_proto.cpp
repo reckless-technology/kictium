@@ -59,12 +59,11 @@ BOOST_AUTO_TEST_CASE( KitchenSink )
         switch( item->Type() )
         {
         case SCH_JUNCTION_T:
-            testProtoFromKiCadObject<kiapi::schematic::types::Junction>(
-                    static_cast<SCH_JUNCTION*>( item ),
-                    []()
-                    {
-                        return std::make_unique<SCH_JUNCTION>();
-                    } );
+            testProtoFromKiCadObject<kiapi::schematic::types::Junction>( static_cast<SCH_JUNCTION*>( item ),
+                                                                         []()
+                                                                         {
+                                                                             return std::make_unique<SCH_JUNCTION>();
+                                                                         } );
             break;
 
         case SCH_NO_CONNECT_T:
@@ -95,12 +94,11 @@ BOOST_AUTO_TEST_CASE( KitchenSink )
             break;
 
         case SCH_LINE_T:
-            testProtoFromKiCadObject<kiapi::schematic::types::SchematicLine>(
-                    static_cast<SCH_LINE*>( item ),
-                    []()
-                    {
-                        return std::make_unique<SCH_LINE>();
-                    } );
+            testProtoFromKiCadObject<kiapi::schematic::types::SchematicLine>( static_cast<SCH_LINE*>( item ),
+                                                                              []()
+                                                                              {
+                                                                                  return std::make_unique<SCH_LINE>();
+                                                                              } );
             break;
 
         case SCH_SHAPE_T:
@@ -131,12 +129,11 @@ BOOST_AUTO_TEST_CASE( KitchenSink )
             break;
 
         case SCH_TEXT_T:
-            testProtoFromKiCadObject<kiapi::schematic::types::SchematicText>(
-                    static_cast<SCH_TEXT*>( item ),
-                    []()
-                    {
-                        return std::make_unique<SCH_TEXT>();
-                    } );
+            testProtoFromKiCadObject<kiapi::schematic::types::SchematicText>( static_cast<SCH_TEXT*>( item ),
+                                                                              []()
+                                                                              {
+                                                                                  return std::make_unique<SCH_TEXT>();
+                                                                              } );
             break;
 
         case SCH_TEXTBOX_T:
@@ -149,12 +146,11 @@ BOOST_AUTO_TEST_CASE( KitchenSink )
             break;
 
         case SCH_LABEL_T:
-            testProtoFromKiCadObject<kiapi::schematic::types::LocalLabel>(
-                    static_cast<SCH_LABEL*>( item ),
-                    []()
-                    {
-                        return std::make_unique<SCH_LABEL>();
-                    } );
+            testProtoFromKiCadObject<kiapi::schematic::types::LocalLabel>( static_cast<SCH_LABEL*>( item ),
+                                                                           []()
+                                                                           {
+                                                                               return std::make_unique<SCH_LABEL>();
+                                                                           } );
             break;
 
         case SCH_GLOBAL_LABEL_T:
@@ -185,30 +181,29 @@ BOOST_AUTO_TEST_CASE( KitchenSink )
             break;
 
         case SCH_GROUP_T:
-            testProtoFromKiCadObject<kiapi::schematic::types::Group>(
-                    static_cast<SCH_GROUP*>( item ),
-                    [this]()
-                    {
-                        return std::make_unique<SCH_GROUP>( m_schematic->RootScreen() );
-                    } );
+            testProtoFromKiCadObject<kiapi::schematic::types::Group>( static_cast<SCH_GROUP*>( item ),
+                                                                      [this]()
+                                                                      {
+                                                                          return std::make_unique<SCH_GROUP>(
+                                                                                  m_schematic->RootScreen() );
+                                                                      } );
             break;
 
         case SCH_SHEET_T:
-            testProtoFromKiCadObject<kiapi::schematic::types::SheetSymbol>(
-                    static_cast<SCH_SHEET*>( item ),
-                    [this]()
-                    {
-                        return std::make_unique<SCH_SHEET>( m_schematic->RootScreen() );
-                    } );
+            testProtoFromKiCadObject<kiapi::schematic::types::SheetSymbol>( static_cast<SCH_SHEET*>( item ),
+                                                                            [this]()
+                                                                            {
+                                                                                return std::make_unique<SCH_SHEET>(
+                                                                                        m_schematic->RootScreen() );
+                                                                            } );
             break;
 
         case SCH_TABLE_T:
-            testProtoFromKiCadObject<kiapi::schematic::types::SchematicTable>(
-                    static_cast<SCH_TABLE*>( item ),
-                    []()
-                    {
-                        return std::make_unique<SCH_TABLE>();
-                    } );
+            testProtoFromKiCadObject<kiapi::schematic::types::SchematicTable>( static_cast<SCH_TABLE*>( item ),
+                                                                               []()
+                                                                               {
+                                                                                   return std::make_unique<SCH_TABLE>();
+                                                                               } );
             break;
 
         case SCH_SYMBOL_T:
@@ -217,8 +212,8 @@ BOOST_AUTO_TEST_CASE( KitchenSink )
 
             BOOST_TEST_CONTEXT( "symbol: " << symbol->m_Uuid.AsStdString() )
             {
-                bool result = false;
-                kiapi::common::commands::ItemStatus status;
+                bool                                             result = false;
+                kiapi::common::commands::ItemStatus              status;
                 kiapi::schematic::types::SchematicSymbolInstance symbolProto;
                 BOOST_REQUIRE_NO_THROW( result = PackSymbol( &symbolProto, symbol, path ) );
                 BOOST_REQUIRE_MESSAGE( result, "Serialization failed" );
@@ -232,8 +227,8 @@ BOOST_AUTO_TEST_CASE( KitchenSink )
                 BOOST_REQUIRE_NO_THROW( result = UnpackSymbol( output.get(), symbolProto ) );
                 BOOST_REQUIRE_MESSAGE( result, "Deserialization failed" );
 
-                BOOST_REQUIRE_NO_THROW( ApplySymbolInstance( &status, output.get(), symbolProto, path,
-                                                             m_schematic.get() ) );
+                BOOST_REQUIRE_NO_THROW(
+                        ApplySymbolInstance( &status, output.get(), symbolProto, path, m_schematic.get() ) );
 
                 kiapi::schematic::types::SchematicSymbolInstance outputProto;
                 BOOST_REQUIRE_NO_THROW( result = PackSymbol( &outputProto, output.get(), path ) );
@@ -253,8 +248,7 @@ BOOST_AUTO_TEST_CASE( KitchenSink )
             break;
         }
 
-        default:
-            break;
+        default: break;
         }
     }
 }
@@ -282,7 +276,7 @@ BOOST_AUTO_TEST_CASE( PerPlacementAttributes )
     kiapi::schematic::types::SchematicSymbolInstance proto;
     BOOST_REQUIRE( PackSymbol( &proto, symbol, path ) );
 
-    kiapi::common::commands::ItemStatus status;
+    kiapi::common::commands::ItemStatus              status;
     kiapi::schematic::types::SchematicSymbolVariant* variant = proto.mutable_variants()->add_variants();
     variant->set_name( variantName.ToUTF8() );
     variant->mutable_attributes()->set_do_not_populate( !baseDNP );
@@ -336,7 +330,7 @@ BOOST_AUTO_TEST_CASE( PerPlacementFieldOverride )
     const wxString baseValue = symbol->GetFieldText( fieldName, &path );
     const wxString overrideValue( wxS( "Override" ) );
 
-    kiapi::common::commands::ItemStatus status;
+    kiapi::common::commands::ItemStatus              status;
     kiapi::schematic::types::SchematicSymbolInstance proto;
     BOOST_REQUIRE( PackSymbol( &proto, symbol, path ) );
 
@@ -398,7 +392,7 @@ BOOST_AUTO_TEST_CASE( SheetInstanceRoundTrip )
     BOOST_CHECK_EQUAL( proto.page_number(), "2" );
     BOOST_REQUIRE_EQUAL( proto.variants().variants_size(), 1 );
 
-    kiapi::common::commands::ItemStatus status;
+    kiapi::common::commands::ItemStatus          status;
     const kiapi::schematic::types::SheetVariant& variant = proto.variants().variants( 0 );
     BOOST_CHECK_EQUAL( variant.name(), "Variant 1" );
     BOOST_CHECK( variant.exclude_from_sim() );
@@ -446,7 +440,7 @@ BOOST_AUTO_TEST_CASE( SheetVariantManagement )
     const wxString variantName( wxS( "api-sheet-variant" ) );
     const bool     baseDNP = sheet->GetDNP( &parentPath );
 
-    kiapi::common::commands::ItemStatus status;
+    kiapi::common::commands::ItemStatus  status;
     kiapi::schematic::types::SheetSymbol proto;
     BOOST_REQUIRE( PackSheet( &proto, sheet, parentPath ) );
 

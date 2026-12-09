@@ -21,10 +21,10 @@
 #include <wx/sizer.h>
 #include <wx/button.h>
 
-DIALOG_ITEMS_LIST::DIALOG_ITEMS_LIST( wxWindow* aParent, const wxString& aTitle,
-                                      const wxString& aMessage, const wxString& aDetailsLabel ) :
-    DIALOG_SHIM( aParent, wxID_ANY, aTitle, wxDefaultPosition, wxDefaultSize,
-                 wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER )
+DIALOG_ITEMS_LIST::DIALOG_ITEMS_LIST( wxWindow* aParent, const wxString& aTitle, const wxString& aMessage,
+                                      const wxString& aDetailsLabel ) :
+        DIALOG_SHIM( aParent, wxID_ANY, aTitle, wxDefaultPosition, wxDefaultSize,
+                     wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER )
 {
     wxBoxSizer* mainSizer = new wxBoxSizer( wxVERTICAL );
 
@@ -34,7 +34,7 @@ DIALOG_ITEMS_LIST::DIALOG_ITEMS_LIST( wxWindow* aParent, const wxString& aTitle,
     m_collapsiblePane = new wxCollapsiblePane( this, wxID_ANY, aDetailsLabel );
     mainSizer->Add( m_collapsiblePane, 1, wxALL | wxEXPAND, 10 );
 
-    wxWindow* pane = m_collapsiblePane->GetPane();
+    wxWindow*   pane = m_collapsiblePane->GetPane();
     wxBoxSizer* paneSizer = new wxBoxSizer( wxVERTICAL );
 
     m_listCtrl = new wxListCtrl( pane, wxID_ANY, wxDefaultPosition, wxSize( 400, 200 ),
@@ -68,7 +68,7 @@ void DIALOG_ITEMS_LIST::AddItems( const std::vector<wxString>& aItems )
     m_listCtrl->SetColumnWidth( 0, wxLIST_AUTOSIZE_USEHEADER );
 }
 
-void DIALOG_ITEMS_LIST::SetSelectionCallback( std::function<void(int)> aCallback )
+void DIALOG_ITEMS_LIST::SetSelectionCallback( std::function<void( int )> aCallback )
 {
     m_callback = aCallback;
 }

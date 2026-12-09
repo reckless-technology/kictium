@@ -60,9 +60,9 @@ namespace KICAD_DIFF
 enum class DISPLAY_HINT
 {
     NONE,
-    DISTANCE,   ///< Length in internal units (PT_SIZE)
-    COORD,      ///< Coordinate in internal units (PT_COORD)
-    ANGLE       ///< Angle in degrees (PT_DEGREE)
+    DISTANCE, ///< Length in internal units (PT_SIZE)
+    COORD,    ///< Coordinate in internal units (PT_COORD)
+    ANGLE     ///< Angle in degrees (PT_DEGREE)
 };
 
 /**
@@ -76,29 +76,29 @@ enum class CHANGE_KIND
     ADDED,
     REMOVED,
     MODIFIED,
-    COLLISION,       // independent add of same KIID on both sides
-    DUPLICATE_UUID   // same KIID appears twice in one document
+    COLLISION,     // independent add of same KIID on both sides
+    DUPLICATE_UUID // same KIID appears twice in one document
 };
 
 
 /// Property-name keys for the synthetic document-level ITEM_CHANGE (empty
 /// KIID_PATH). Shared between PCB and SCH differs / appliers so a typo on one
 /// side doesn't silently desync from the other.
-inline const wxString DOC_PROP_PAGE_FORMAT      = wxS( "Page Format" );
+inline const wxString DOC_PROP_PAGE_FORMAT = wxS( "Page Format" );
 inline const wxString DOC_PROP_PAGE_ORIENTATION = wxS( "Page Orientation" );
-inline const wxString DOC_PROP_BOARD_THICKNESS  = wxS( "Board Thickness" );
-inline const wxString DOC_PROP_LAYER_STACKUP    = wxS( "Layer Stackup" );
-inline const wxString DOC_PROP_DRC_SEVERITIES   = wxS( "DRC Severity Overrides" );
-inline const wxString DOC_PROP_ERC_SEVERITIES   = wxS( "ERC Severity Overrides" );
-inline const wxString DOC_PROP_DRAWING_SHEET    = wxS( "Drawing Sheet File" );
-inline const wxString DOC_PROP_NET_CLASSES      = wxS( "Net Classes" );
-inline const wxString DOC_PROP_CUSTOM_RULES     = wxS( "Custom DRC Rules" );
-inline const wxString DOC_PROP_FP_LIB_TABLE     = wxS( "Footprint Library Table" );
-inline const wxString DOC_PROP_SYM_LIB_TABLE    = wxS( "Symbol Library Table" );
-inline const wxString DOC_PROP_EMBED_FONTS      = wxS( "Embed Fonts" );
+inline const wxString DOC_PROP_BOARD_THICKNESS = wxS( "Board Thickness" );
+inline const wxString DOC_PROP_LAYER_STACKUP = wxS( "Layer Stackup" );
+inline const wxString DOC_PROP_DRC_SEVERITIES = wxS( "DRC Severity Overrides" );
+inline const wxString DOC_PROP_ERC_SEVERITIES = wxS( "ERC Severity Overrides" );
+inline const wxString DOC_PROP_DRAWING_SHEET = wxS( "Drawing Sheet File" );
+inline const wxString DOC_PROP_NET_CLASSES = wxS( "Net Classes" );
+inline const wxString DOC_PROP_CUSTOM_RULES = wxS( "Custom DRC Rules" );
+inline const wxString DOC_PROP_FP_LIB_TABLE = wxS( "Footprint Library Table" );
+inline const wxString DOC_PROP_SYM_LIB_TABLE = wxS( "Symbol Library Table" );
+inline const wxString DOC_PROP_EMBED_FONTS = wxS( "Embed Fonts" );
 
 /// Prefix of the property for one embedded file, followed by the file name
-inline const wxString DOC_PROP_EMBEDDED_FILE    = wxS( "Embedded File: " );
+inline const wxString DOC_PROP_EMBEDDED_FILE = wxS( "Embedded File: " );
 
 /// Title block fields. The comments are numbered from one, as the page settings dialog shows them.
 inline const wxString DOC_PROP_TITLE = wxS( "Title" );
@@ -161,7 +161,7 @@ inline KIID_PATH LibraryItemKiidPath( const wxString& aName )
 /// Format a severity-override map (DRC or ERC, keyed by error code, value is a
 /// SEVERITY enum) as a short summary with a content hash, so two maps with the
 /// same size but different contents render as distinct before/after strings.
-template<typename SeverityMap>
+template <typename SeverityMap>
 inline std::string SummarizeSeverities( const SeverityMap& aMap )
 {
     std::size_t h = 0;
@@ -169,8 +169,7 @@ inline std::string SummarizeSeverities( const SeverityMap& aMap )
     for( const auto& [code, sev] : aMap )
         h ^= std::hash<int>{}( code ) + std::hash<int>{}( static_cast<int>( sev ) );
 
-    return wxString::Format( wxS( "%zu override(s) (hash %zx)" ),
-                             aMap.size(), h ).ToStdString();
+    return wxString::Format( wxS( "%zu override(s) (hash %zx)" ), aMap.size(), h ).ToStdString();
 }
 
 
@@ -210,7 +209,11 @@ public:
     using Storage = std::variant<std::monostate, bool, int, int64_t, double, std::string, KIID, VECTOR2I, BOX2I,
                                  KIGFX::COLOR4D, PCB_LAYER_ID, EnumValue, PolygonSet>;
 
-    DIFF_VALUE() : m_type( T::NONE ), m_value( std::monostate{} ) {}
+    DIFF_VALUE() :
+            m_type( T::NONE ),
+            m_value( std::monostate{} )
+    {
+    }
 
     static DIFF_VALUE FromBool( bool aValue );
     static DIFF_VALUE FromInt( int aValue );
@@ -229,17 +232,17 @@ public:
     T              GetType() const { return m_type; }
     const Storage& GetStorage() const { return m_value; }
 
-    bool      AsBool() const;
-    int       AsInt() const;
-    int64_t   AsInt64() const;
-    double    AsDouble() const;
-    wxString  AsString() const;
-    KIID      AsKiid() const;
-    VECTOR2I  AsVector2I() const;
-    BOX2I     AsBox2I() const;
-    KIGFX::COLOR4D AsColor() const;
-    PCB_LAYER_ID   AsLayer() const;
-    EnumValue AsEnum() const;
+    bool              AsBool() const;
+    int               AsInt() const;
+    int64_t           AsInt64() const;
+    double            AsDouble() const;
+    wxString          AsString() const;
+    KIID              AsKiid() const;
+    VECTOR2I          AsVector2I() const;
+    BOX2I             AsBox2I() const;
+    KIGFX::COLOR4D    AsColor() const;
+    PCB_LAYER_ID      AsLayer() const;
+    EnumValue         AsEnum() const;
     const PolygonSet& AsPolygonSet() const;
 
     /// Tag this value with a display hint and return a copy, so call sites can
@@ -271,8 +274,8 @@ public:
     static DIFF_VALUE FromJson( const nlohmann::json& aJson );
 
 private:
-    T            m_type;
-    Storage      m_value;
+    T       m_type;
+    Storage m_value;
 
     /// Presentation aid only; excluded from operator== and JSON (see DISPLAY_HINT).
     /// Not serialized, so a value reconstructed via FromJson carries
@@ -293,7 +296,7 @@ struct KICOMMON_API PROPERTY_DELTA
     DIFF_VALUE before;
     DIFF_VALUE after;
 
-    bool operator==( const PROPERTY_DELTA& aOther ) const;
+    bool                  operator==( const PROPERTY_DELTA& aOther ) const;
     nlohmann::json        ToJson() const;
     static PROPERTY_DELTA FromJson( const nlohmann::json& aJson );
 };
@@ -325,7 +328,7 @@ struct KICOMMON_API ITEM_CHANGE
 
     const wxString& DisplayType() const { return typeLabel.IsEmpty() ? typeName : typeLabel; }
 
-    bool operator==( const ITEM_CHANGE& aOther ) const;
+    bool               operator==( const ITEM_CHANGE& aOther ) const;
     nlohmann::json     ToJson() const;
     static ITEM_CHANGE FromJson( const nlohmann::json& aJson );
 };
@@ -336,12 +339,12 @@ struct KICOMMON_API ITEM_CHANGE
  */
 struct KICOMMON_API DOCUMENT_DIFF
 {
-    wxString                 path;       // identifier for the document being diffed
-    wxString                 docType;    // "kicad_pcb", "kicad_sch", "kicad_sym", "pretty", ...
+    wxString                 path;    // identifier for the document being diffed
+    wxString                 docType; // "kicad_pcb", "kicad_sch", "kicad_sym", "pretty", ...
     std::vector<ITEM_CHANGE> changes;
 
     bool   Empty() const { return changes.empty(); }
-    size_t Size()  const { return changes.size(); }
+    size_t Size() const { return changes.size(); }
 
     nlohmann::json       ToJson() const;
     static DOCUMENT_DIFF FromJson( const nlohmann::json& aJson );
@@ -377,9 +380,8 @@ KICOMMON_API CHANGE_KIND ChangeKindFromString( const std::string& aKind );
  * raw internal units. Use IuScaleForDocKind() to pick the scale matching the
  * source document.
  */
-KICOMMON_API std::string FormatDiffAsText( const DOCUMENT_DIFF& aDiff, const wxString& aLabelA,
-                                           const wxString& aLabelB, EDA_UNITS aUnits,
-                                           const EDA_IU_SCALE& aScale );
+KICOMMON_API std::string FormatDiffAsText( const DOCUMENT_DIFF& aDiff, const wxString& aLabelA, const wxString& aLabelB,
+                                           EDA_UNITS aUnits, const EDA_IU_SCALE& aScale );
 
 
 /**
@@ -403,8 +405,7 @@ KICOMMON_API bool WriteDiffOutput( const std::string& aContent, const wxString& 
  * Pointers reference items owned by `aDiff` — the map must not outlive
  * the diff.
  */
-KICOMMON_API std::map<KIID_PATH, const ITEM_CHANGE*>
-IndexChangesByKiid( const DOCUMENT_DIFF& aDiff );
+KICOMMON_API std::map<KIID_PATH, const ITEM_CHANGE*> IndexChangesByKiid( const DOCUMENT_DIFF& aDiff );
 
 
 /**
@@ -412,8 +413,7 @@ IndexChangesByKiid( const DOCUMENT_DIFF& aDiff );
  * entry wins on duplicate names — callers must not rely on stability of
  * which entry "wins" because the differ never emits duplicates.
  */
-KICOMMON_API std::map<wxString, const PROPERTY_DELTA*>
-IndexPropertiesByName( const ITEM_CHANGE& aChange );
+KICOMMON_API std::map<wxString, const PROPERTY_DELTA*> IndexPropertiesByName( const ITEM_CHANGE& aChange );
 
 
 /**
@@ -432,12 +432,9 @@ IndexPropertiesByName( const ITEM_CHANGE& aChange );
  */
 inline bool ChangeInvalidatesZone( const ITEM_CHANGE& aChange )
 {
-    return aChange.typeName == wxS( "ZONE" )
-        || aChange.typeName == wxS( "PCB_TRACK" )
-        || aChange.typeName == wxS( "PCB_ARC" )
-        || aChange.typeName == wxS( "PCB_VIA" )
-        || aChange.typeName == wxS( "FOOTPRINT" )
-        || aChange.typeName == wxS( "PAD" );
+    return aChange.typeName == wxS( "ZONE" ) || aChange.typeName == wxS( "PCB_TRACK" )
+           || aChange.typeName == wxS( "PCB_ARC" ) || aChange.typeName == wxS( "PCB_VIA" )
+           || aChange.typeName == wxS( "FOOTPRINT" ) || aChange.typeName == wxS( "PAD" );
 }
 
 
@@ -463,25 +460,19 @@ inline bool ChangeRequiresConnectivityRebuild( const ITEM_CHANGE& aChange )
     // connection markers (junction, no-connect) all belong here — missing one
     // means the merge engine skips the connectivity recompute and the saved
     // board / schematic ships with a stale netlist.
-    return aChange.typeName == wxS( "PCB_TRACK" )
-        || aChange.typeName == wxS( "PCB_ARC" )
-        || aChange.typeName == wxS( "PCB_VIA" )
-        || aChange.typeName == wxS( "PCB_SHAPE" )    // copper-layer shapes carry nets
-        || aChange.typeName == wxS( "PAD" )
-        || aChange.typeName == wxS( "SCH_LINE" )
-        || aChange.typeName == wxS( "SCH_PIN" )
-        || aChange.typeName == wxS( "SCH_SYMBOL" )   // pin positions move with the symbol
-        || aChange.typeName == wxS( "SCH_LABEL" )
-        || aChange.typeName == wxS( "SCH_GLOBALLABEL" )
-        || aChange.typeName == wxS( "SCH_HIERLABEL" )
-        || aChange.typeName == wxS( "SCH_DIRECTIVE_LABEL" )
-        || aChange.typeName == wxS( "SCH_JUNCTION" )
-        || aChange.typeName == wxS( "SCH_NO_CONNECT" )
-        || aChange.typeName == wxS( "SCH_SHEET_PIN" )
-        || aChange.typeName == wxS( "SCH_BUS_WIRE_ENTRY" )
-        || aChange.typeName == wxS( "SCH_BUS_BUS_ENTRY" )
-        || aChange.typeName == wxS( "SCH_SHEET" )         // pin / file / pos affects nets
-        || aChange.typeName == wxS( "SCH_RULE_AREA" );    // feeds resolved netclass caches
+    return aChange.typeName == wxS( "PCB_TRACK" ) || aChange.typeName == wxS( "PCB_ARC" )
+           || aChange.typeName == wxS( "PCB_VIA" )
+           || aChange.typeName == wxS( "PCB_SHAPE" ) // copper-layer shapes carry nets
+           || aChange.typeName == wxS( "PAD" ) || aChange.typeName == wxS( "SCH_LINE" )
+           || aChange.typeName == wxS( "SCH_PIN" )
+           || aChange.typeName == wxS( "SCH_SYMBOL" ) // pin positions move with the symbol
+           || aChange.typeName == wxS( "SCH_LABEL" ) || aChange.typeName == wxS( "SCH_GLOBALLABEL" )
+           || aChange.typeName == wxS( "SCH_HIERLABEL" ) || aChange.typeName == wxS( "SCH_DIRECTIVE_LABEL" )
+           || aChange.typeName == wxS( "SCH_JUNCTION" ) || aChange.typeName == wxS( "SCH_NO_CONNECT" )
+           || aChange.typeName == wxS( "SCH_SHEET_PIN" ) || aChange.typeName == wxS( "SCH_BUS_WIRE_ENTRY" )
+           || aChange.typeName == wxS( "SCH_BUS_BUS_ENTRY" )
+           || aChange.typeName == wxS( "SCH_SHEET" )      // pin / file / pos affects nets
+           || aChange.typeName == wxS( "SCH_RULE_AREA" ); // feeds resolved netclass caches
 }
 
 } // namespace KICAD_DIFF
