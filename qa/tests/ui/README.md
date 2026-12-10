@@ -7,7 +7,8 @@ the Altium-style behavior Kictium has (`docs/reckless/altium-style.md`), so that
 pull request instead of in a hand check. It runs in `ctest` on Linux.
 
 ```sh
-ctest --test-dir build/clang20 -L ui                       # the suite (two to two and a half minutes on a busy 32-thread machine)
+ctest --test-dir build/clang20 -L ui -j 8                  # the suite, eight cases at a time (see "Running in parallel")
+ctest --test-dir build/clang20 -L ui                       # the same, one case at a time
 ctest --test-dir build/clang20 -L ui -R ui_layer_tab_bar   # one case
 KICAD_UI_UPDATE_REFERENCES=1 ctest --test-dir build/clang20 -L ui   # rewrite the reference pictures
 ```
@@ -56,6 +57,30 @@ with code 77, which `ctest` reports as **skipped** (`SKIP_RETURN_CODE`), so a ma
   waits for the editor after each of its two moves: two moves sent together can be read as one batch with no net
   motion, so the editor emits no motion event and nothing that follows a motion (a snap to a pad) happens.
 - **The house fonts as built.** The editors run from the build tree and read its fonts.
+
+## Running in parallel
+
+`ctest -L ui -j N` runs N cases side by side (since #590; before it a `RESOURCE_LOCK` ran them one at a time). A case
+shares nothing with another:
+
+- **The display**: each case starts its own Xvfb, so no outer `xvfb-run` is needed (`env -u DISPLAY ctest ...` is
+  enough). The servers' starts alone go one at a time, under a lock file in the temporary directory, because two
+  servers started in the same instant can pick the same display number.
+- **Files**: `HOME`, the XDG directories, `KICAD_CONFIG_HOME`, `KICAD_DOCUMENTS_HOME`, `KICAD_CACHE_HOME` and `TMPDIR`
+  are all inside the case's own scratch directory, and so is its copy of the demo project (and of the build tree's
+  root, for the cases that stage one). Nothing is written to the source tree or the build tree except the pictures and
+  logs of a failure, in `<build>/qa/tests/ui/output/`, named for the case (each case has a name of its own).
+- **Ports and sockets**: Xvfb listens on a Unix socket of its own (`-nolisten tcp`), and no case opens a port. No
+  session bus either: `DBUS_SESSION_BUS_ADDRESS` names a socket that does not exist, so GTK launches no `dbus-daemon`
+  that would outlive the case.
+
+A new case must keep to this: no fixed path in `/tmp` or the home directory, no fixed port, no file in the source or
+build tree, and a name of its own (`ctest -N` lists them; a script run twice with different string arguments gets the
+arguments in its name). Where sharing is the point, give the tests a `RESOURCE_LOCK` in `CMakeLists.txt`.
+
+How many at once: a case is mostly waiting (the wait for a screen to hold still polls twice a second) with bursts of
+work in the editor and in software OpenGL, so about one case per hardware thread keeps a machine busy without starving
+the editors, and every wait is a condition with a minute at least to meet it. CI uses `$(nproc)`.
 
 ## Checking
 
