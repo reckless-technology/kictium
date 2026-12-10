@@ -438,6 +438,27 @@ void LOCAL_HISTORY::RegisterSaver( const void* aSaverObject, const HISTORY_SAVER
 }
 
 
+void HISTORY_HAND_OVER::Record( HISTORY_FILE_DATA& aEntry, uint64_t aChangeCount )
+{
+    // A fresh flag for each hand-over: a late store of an earlier one must not count for this one
+    auto isStored = std::make_shared<std::atomic<bool>>( false );
+
+    m_changeCount = aChangeCount;
+    m_isStored = isStored;
+    aEntry.onStored = [isStored]()
+    {
+        isStored->store( true, std::memory_order_release );
+    };
+}
+
+
+bool HISTORY_HAND_OVER::IsStored( uint64_t aChangeCount ) const
+{
+    return m_changeCount && *m_changeCount == aChangeCount && m_isStored
+           && m_isStored->load( std::memory_order_acquire );
+}
+
+
 void LOCAL_HISTORY::RegisterProjectSaver( PROJECT* aProject )
 {
     RegisterSaver(
@@ -618,6 +639,16 @@ bool LOCAL_HISTORY::RunRegisteredSaversAndCommit( const wxString& aProjectPath, 
             {
                 SNAPSHOT_COMMIT_RESULT result = commitInBackground( projectPath, title, data, !tagFileType.IsEmpty() );
 
+                // Only a kept entry counts as stored: a failed commit leaves its savers to offer it again
+                if( result != SNAPSHOT_COMMIT_RESULT::Error )
+                {
+                    for( const HISTORY_FILE_DATA& entry : data )
+                    {
+                        if( entry.onStored )
+                            entry.onStored();
+                    }
+                }
+
                 // A save with nothing new still anchors Last_Save at HEAD, but a failed one must not
                 if( !tagFileType.IsEmpty() && result != SNAPSHOT_COMMIT_RESULT::Error )
                     TagSave( projectPath, tagFileType );
@@ -724,6 +755,9 @@ bool LOCAL_HISTORY::RunRegisteredSaversAsAutosaveFiles( const wxString& aProject
                     {
                         anyWritten = true;
                         wxLogTrace( traceAutoSave, wxS( "[autosave] wrote %zu bytes to '%s'" ), buf.size(), dst );
+
+                        if( entry.onStored )
+                            entry.onStored();
                     }
                     else
                     {
