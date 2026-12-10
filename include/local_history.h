@@ -30,6 +30,8 @@
 #include <set>
 #include <map>
 #include <functional>
+#include <cstdint>
+#include <optional>
 #include <string>
 #include <wx/arrstr.h>
 #include <wx/datetime.h>
@@ -103,6 +105,34 @@ struct KICOMMON_API HISTORY_FILE_DATA
     bool                       prettify = false;
     KICAD_FORMAT::FORMAT_MODE  formatMode = KICAD_FORMAT::FORMAT_MODE::NORMAL;
     bool                       removed = false; ///< The file no longer exists and leaves the snapshot
+
+    /**
+     * Called on the pool thread once the entry is kept: committed (or found already in the history), or written as an
+     * autosave file.  Never called for a cycle that was dropped (another saver was not ready, or nothing was left to
+     * save) or a commit or write that failed, so a saver that counts only stored hand-overs offers a lost one again.
+     */
+    std::function<void()> onStored;
+};
+
+
+/**
+ * A saver's last hand-over of a document and whether the history has stored it.  A hand-over is not a commit: the
+ * cycle may be dropped after the saver ran (another saver was not ready), or the commit may fail after the text was
+ * joined.  So a saver may answer HISTORY_SAVER_RESULT::NothingToSave only for a document unchanged since a hand-over
+ * the history stored; any other is offered again.
+ */
+class KICOMMON_API HISTORY_HAND_OVER
+{
+public:
+    /// Record \a aEntry as the hand-over of the document at \a aChangeCount: it counts once the history stores it.
+    void Record( HISTORY_FILE_DATA& aEntry, uint64_t aChangeCount );
+
+    /// The document at \a aChangeCount was handed over and the history stored it: there is nothing to save.
+    bool IsStored( uint64_t aChangeCount ) const;
+
+private:
+    std::optional<uint64_t>            m_changeCount;
+    std::shared_ptr<std::atomic<bool>> m_isStored;
 };
 
 
@@ -110,7 +140,8 @@ struct KICOMMON_API HISTORY_FILE_DATA
 enum class HISTORY_SAVER_RESULT
 {
     Produced,      ///< Entries were appended
-    NothingToSave, ///< The document is unchanged since it was last handed over: nothing is appended
+    NothingToSave, ///< The document is unchanged since it was last stored (HISTORY_FILE_DATA::onStored): nothing is
+                   ///< appended
     NotReady       ///< The document cannot be handed over yet: an autosave commits nothing this cycle and retries
 };
 

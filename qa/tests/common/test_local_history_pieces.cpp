@@ -488,6 +488,103 @@ BOOST_AUTO_TEST_CASE( AnUnchangedDocumentIsNotHandedOverAgain )
 }
 
 
+// A hand-over is not a commit.  A cycle dropped after the saver ran, and a commit that fails after the text was joined,
+// leave the hand-over unstored, so the saver offers the document again and the edit reaches the history
+BOOST_AUTO_TEST_CASE( AHandOverCountsOnlyOnceTheHistoryStoresIt )
+{
+    LIBGIT2_SCOPE          libgit;
+    SCOPED_BACKUP_SETTINGS backup( BACKUP_FORMAT::INCREMENTAL );
+    PROJECT_DIR            project( wxS( "kicad_qa_pieces_stored" ) );
+
+    LOCAL_HISTORY history;
+
+    const uint64_t    changeCount = 7;
+    HISTORY_HAND_OVER handOver;
+    auto              calls = std::make_shared<std::atomic<int>>( 0 );
+    int               handedOver = 0;
+    bool              isOtherReady = false;
+    bool              isFailing = false;
+
+    // The history asks its savers in the order of their keys, and a not-ready answer ends the cycle: the document's
+    // saver is keyed first, so the cycle is dropped after it ran
+    const char saverKeys[2] = {};
+
+    history.RegisterSaver( &saverKeys[0],
+                           [&]( const wxString&, std::vector<HISTORY_FILE_DATA>& aFileData, bool )
+                           {
+                               if( handOver.IsStored( changeCount ) )
+                                   return HISTORY_SAVER_RESULT::NothingToSave;
+
+                               HISTORY_FILE_DATA entry;
+                               entry.relativePath = wxS( "p.kicad_pcb" );
+                               entry.pieces.emplace_back( std::make_shared<const COUNTED_DEFERRED_TEXT>(
+                                       "(kicad_pcb (version 20240108) (edited yes))\n", calls ) );
+                               handOver.Record( entry, changeCount );
+                               aFileData.push_back( std::move( entry ) );
+                               ++handedOver;
+
+                               // A second file that cannot be read fails the commit after the first was joined
+                               if( isFailing )
+                               {
+                                   HISTORY_FILE_DATA missing;
+                                   missing.relativePath = wxS( "p.kicad_sch" );
+                                   missing.sourcePath = project.Path( wxS( "no such file.kicad_sch" ) );
+                                   aFileData.push_back( std::move( missing ) );
+                               }
+
+                               return HISTORY_SAVER_RESULT::Produced;
+                           } );
+    history.RegisterSaver( &saverKeys[1],
+                           [&]( const wxString&, std::vector<HISTORY_FILE_DATA>&, bool )
+                           {
+                               return isOtherReady ? HISTORY_SAVER_RESULT::NothingToSave
+                                                   : HISTORY_SAVER_RESULT::NotReady;
+                           } );
+
+    // Dropped after the saver ran: nothing is joined or committed, and the hand-over is not stored
+    bool isNotReady = false;
+    BOOST_CHECK(
+            !history.RunRegisteredSaversAndCommit( project.Root(), wxS( "Autosave" ), wxEmptyString, &isNotReady ) );
+    history.WaitForPendingSave();
+    BOOST_CHECK( isNotReady );
+    BOOST_CHECK_EQUAL( handedOver, 1 );
+    BOOST_CHECK_EQUAL( calls->load(), 0 );
+    BOOST_CHECK( !handOver.IsStored( changeCount ) );
+    BOOST_CHECK( headBlobId( project.Root(), "p.kicad_pcb" ).empty() );
+
+    // Failed after the join: the text was asked for, but the hand-over is not stored
+    isOtherReady = true;
+    isFailing = true;
+    BOOST_REQUIRE( history.RunRegisteredSaversAndCommit( project.Root(), wxS( "Autosave" ) ) );
+    history.WaitForPendingSave();
+    BOOST_CHECK_EQUAL( handedOver, 2 );
+    BOOST_CHECK_EQUAL( calls->load(), 1 );
+    BOOST_CHECK( !handOver.IsStored( changeCount ) );
+    BOOST_CHECK( headBlobId( project.Root(), "p.kicad_pcb" ).empty() );
+
+    // Offered again, it is committed and stored
+    isFailing = false;
+    BOOST_REQUIRE( history.RunRegisteredSaversAndCommit( project.Root(), wxS( "Autosave" ) ) );
+    history.WaitForPendingSave();
+    BOOST_CHECK_EQUAL( handedOver, 3 );
+    BOOST_CHECK( handOver.IsStored( changeCount ) );
+    BOOST_CHECK( !headBlobId( project.Root(), "p.kicad_pcb" ).empty() );
+
+    // Now it is unchanged since a stored hand-over: nothing to save, and no commit
+    const size_t commits = commitMessages( project.Root() ).size();
+    BOOST_CHECK( !history.RunRegisteredSaversAndCommit( project.Root(), wxS( "Autosave" ) ) );
+    history.WaitForPendingSave();
+    BOOST_CHECK_EQUAL( handedOver, 3 );
+    BOOST_CHECK_EQUAL( commitMessages( project.Root() ).size(), commits );
+
+    // A later hand-over of a changed document is not stored by the earlier one's store
+    BOOST_CHECK( !handOver.IsStored( changeCount + 1 ) );
+
+    history.UnregisterSaver( &saverKeys[0] );
+    history.UnregisterSaver( &saverKeys[1] );
+}
+
+
 // The pieces are joined on the pool thread, never on the thread that handed them over
 BOOST_AUTO_TEST_CASE( ThePiecesAreJoinedOnThePoolThread )
 {
@@ -652,6 +749,38 @@ BOOST_AUTO_TEST_CASE( ZipModeWritesNothingForANotReadyOrUnchangedDocument )
     history.WaitForPendingSave();
     BOOST_CHECK( !isNotReady );
     BOOST_CHECK( !wxFileExists( project.Path( wxS( "_autosave-p.kicad_pcb" ) ) ) );
+
+    history.UnregisterSaver( &history );
+}
+
+
+// In ZIP mode a hand-over is stored once its recovery file is written
+BOOST_AUTO_TEST_CASE( ZipModeStoresAHandOverOnceItsFileIsWritten )
+{
+    SCOPED_BACKUP_SETTINGS backup( BACKUP_FORMAT::ZIP );
+    PROJECT_DIR            project( wxS( "kicad_qa_pieces_zip_stored" ) );
+
+    SETTINGS_MANAGER&   manager = Pgm().GetSettingsManager();
+    SCOPED_PROJECT_LOAD loaded( manager, project.Path( wxS( "p.kicad_pro" ) ) );
+
+    LOCAL_HISTORY     history;
+    HISTORY_HAND_OVER handOver;
+
+    history.RegisterSaver( &history,
+                           [&]( const wxString&, std::vector<HISTORY_FILE_DATA>& aFileData, bool )
+                           {
+                               HISTORY_FILE_DATA entry;
+                               entry.relativePath = wxS( "p.kicad_pcb" );
+                               entry.content = "(kicad_pcb (version 20240108) (edited yes))\n";
+                               handOver.Record( entry, 1 );
+                               aFileData.push_back( std::move( entry ) );
+                               return HISTORY_SAVER_RESULT::Produced;
+                           } );
+
+    BOOST_REQUIRE( history.RunRegisteredSaversAsAutosaveFiles( project.Root() ) );
+    history.WaitForPendingSave();
+    BOOST_CHECK( wxFileExists( project.Path( wxS( "_autosave-p.kicad_pcb" ) ) ) );
+    BOOST_CHECK( handOver.IsStored( 1 ) );
 
     history.UnregisterSaver( &history );
 }
