@@ -427,6 +427,7 @@ gtk-xft-dpi=98304
             'messages_first_row': ( 300, 672 ),  # the first row of the Messages panel once it is shown under the canvas
             'menu_view': ( 103, 14 ),           # the View menu in the menu bar
             'menu_view_presets': ( 150, 585 ),  # the 2D View Presets entry of the View menu (Altium-style profile)
+            'via_sketch': ( 17, 611 ),          # the Sketch Vias toggle of the toolbar down the canvas's left side
         },
         'sch': {
             'infobar_close': ( -351, 77 ),
