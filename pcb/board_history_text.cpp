@@ -1,0 +1,750 @@
+/*
+ * This program source code file is part of Kictium, a free EDA CAD application derived from KiCad.
+ *
+ * Copyright Reckless Technology.
+ *
+ * This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public
+ * License as published by the Free Software Foundation, version 3 of the License.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied
+ * warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+ * details.
+ *
+ * You should have received a copy of the GNU General Public License along with this program.  If not, see
+ * <https://www.gnu.org/licenses/>.
+ *
+ * SPDX-License-Identifier: GPL-3.0-only
+ */
+
+#include <board_history_text.h>
+
+#include <wx/debug.h>
+#include <wx/log.h>
+
+#include <constraints/pcb_constraint.h>
+#include <embedded_files.h>
+#include <footprint.h>
+#include <netinfo.h>
+#include <pcb_generator.h>
+#include <pcb_group.h>
+#include <pcb_io/kicad_sexpr/pcb_io_kicad_sexpr.h>
+#include <pcb_point.h>
+#include <pcb_track.h>
+#include <richio.h>
+#include <zone.h>
+
+
+namespace
+{
+
+/// wxLogTrace mask for the cache's invalidations and scans.
+const wxChar* const traceBoardHistoryText = wxT( "KICAD_BOARD_HISTORY_TEXT" );
+
+using FILE_SECTION = PCB_IO_KICAD_SEXPR::BOARD_FILE_SECTION;
+
+/// A group, or a generator (which is a group), whose members the cache tracks.
+bool isGroup( const BOARD_ITEM* aItem )
+{
+    return aItem->Type() == PCB_GROUP_T || aItem->Type() == PCB_GENERATOR_T;
+}
+
+} // namespace
+
+
+std::string BOARD_HISTORY_TEXT::SNAPSHOT::Join() const
+{
+    std::string text;
+    text.reserve( m_size );
+
+    for( const PIECE& piece : m_pieces )
+        text += *piece;
+
+    return text;
+}
+
+
+bool BOARD_HISTORY_TEXT::ENTRY_ORDER::operator()( const ENTRY* aFirst, const ENTRY* aSecond ) const
+{
+    return PCB_IO_KICAD_SEXPR::BOARD_FILE_ORDER{ static_cast<FILE_SECTION>( m_section ) }( aFirst->m_item,
+                                                                                           aSecond->m_item );
+}
+
+
+BOARD_HISTORY_TEXT::BOARD_HISTORY_TEXT( BOARD& aBoard ) :
+        m_board( aBoard )
+{
+    for( int section = 0; section < PCB_IO_KICAD_SEXPR::BOARD_FILE_SECTION_COUNT; ++section )
+        m_sections.emplace_back( ENTRY_ORDER{ section } );
+
+    m_board.AddListener( this );
+}
+
+
+BOARD_HISTORY_TEXT::~BOARD_HISTORY_TEXT()
+{
+    m_board.RemoveListener( this );
+    clear();
+}
+
+
+void BOARD_HISTORY_TEXT::Start()
+{
+    if( m_isStarted )
+        return;
+
+    m_writer = std::make_unique<PCB_IO_KICAD_SEXPR>();
+    m_isStarted = true;
+    m_isScanPending = true;
+    m_isNoticeSinceModification = false;
+    ++m_changeCount;
+}
+
+
+void BOARD_HISTORY_TEXT::InvalidateAll()
+{
+    invalidate( REASON::REQUESTED );
+}
+
+
+void BOARD_HISTORY_TEXT::invalidate( REASON aReason )
+{
+    if( !m_isStarted )
+        return;
+
+    const char* reason = "";
+
+    switch( aReason )
+    {
+    case REASON::UNANNOUNCED_MODIFICATION:
+        ++m_counters.m_unannouncedModifications;
+        reason = "a modification no item notice preceded";
+        break;
+
+    case REASON::BOARD_STATE:
+        ++m_counters.m_boardStateChanges;
+        reason = "the board state item texts read changed";
+        break;
+
+    case REASON::UNKNOWN_ITEM:
+        ++m_counters.m_unknownItems;
+        reason = "a notice for an item the cache never heard added";
+        break;
+
+    case REASON::REQUESTED:
+        ++m_counters.m_requested;
+        reason = "asked to";
+        break;
+    }
+
+    wxLogTrace( traceBoardHistoryText, wxT( "emptied: %s" ), reason );
+
+    clear();
+    m_isScanPending = true;
+    ++m_changeCount;
+}
+
+
+void BOARD_HISTORY_TEXT::clear()
+{
+    // The sections point into the entries, so they go first
+    for( SECTION& section : m_sections )
+        section.clear();
+
+    m_entries.clear();
+    m_dirtyQueue.clear();
+    m_dirtyCount = 0;
+    m_groupOfMember.clear();
+    m_volatileItems.clear();
+}
+
+
+void BOARD_HISTORY_TEXT::scan()
+{
+    clear();
+    readBoardState( m_boardState );
+
+    auto list = [&]( const auto& aContainer, FILE_SECTION aSection )
+    {
+        for( BOARD_ITEM* item : aContainer )
+        {
+            wxASSERT_MSG( PCB_IO_KICAD_SEXPR::GetBoardFileSection( item->Type() ) == aSection,
+                          wxT( "an item's type and its board container disagree on its file section" ) );
+
+            addEntry( item, static_cast<int>( aSection ) );
+        }
+    };
+
+    m_entries.reserve( m_board.Footprints().size() + m_board.Drawings().size() + m_board.Points().size()
+                       + m_board.Tracks().size() + m_board.Zones().size() + m_board.Groups().size()
+                       + m_board.Generators().size() + m_board.Constraints().size() );
+
+    list( m_board.Footprints(), FILE_SECTION::FOOTPRINTS );
+    list( m_board.Drawings(), FILE_SECTION::DRAWINGS );
+    list( m_board.Points(), FILE_SECTION::POINTS );
+    list( m_board.Tracks(), FILE_SECTION::TRACKS );
+    list( m_board.Zones(), FILE_SECTION::ZONES );
+    list( m_board.Groups(), FILE_SECTION::GROUPS );
+    list( m_board.Generators(), FILE_SECTION::GENERATORS );
+    list( m_board.Constraints(), FILE_SECTION::CONSTRAINTS );
+
+    m_isScanPending = false;
+    ++m_counters.m_scans;
+
+    wxLogTrace( traceBoardHistoryText, wxT( "listed %zu items" ), m_entries.size() );
+}
+
+
+void BOARD_HISTORY_TEXT::OnBoardModified()
+{
+    if( !m_isStarted )
+    {
+        Start();
+        return;
+    }
+
+    if( m_isScanPending )
+    {
+        // Every item will be formatted as it is when its turn comes
+    }
+    else if( !m_isNoticeSinceModification )
+    {
+        invalidate( REASON::UNANNOUNCED_MODIFICATION );
+    }
+    else if( hasBoardStateChanged() )
+    {
+        invalidate( REASON::BOARD_STATE );
+    }
+    else
+    {
+        // Their text depends on other items' fields, through text variables
+        for( const BOARD_ITEM* item : m_volatileItems )
+            markDirtyByAddress( item );
+    }
+
+    m_isNoticeSinceModification = false;
+}
+
+
+bool BOARD_HISTORY_TEXT::IsDirty( const BOARD_ITEM* aItem ) const
+{
+    if( m_isScanPending )
+        return true;
+
+    auto position = m_entries.find( aItem );
+    return position != m_entries.end() && position->second.m_isDirty;
+}
+
+
+std::vector<const BOARD_ITEM*> BOARD_HISTORY_TEXT::GetDirtyItems() const
+{
+    std::vector<const BOARD_ITEM*> items;
+
+    for( const auto& [item, entry] : m_entries )
+    {
+        if( entry.m_isDirty )
+            items.push_back( item );
+    }
+
+    return items;
+}
+
+
+bool BOARD_HISTORY_TEXT::CatchUp( std::chrono::microseconds aBudget )
+{
+    if( !m_isStarted )
+        return false;
+
+    using CLOCK = std::chrono::steady_clock;
+
+    const CLOCK::time_point start = CLOCK::now();
+
+    ++m_counters.m_slices;
+
+    // The track order compares net names, so a rename the cache has not heard must not reach a comparison
+    if( !m_isScanPending && haveNetNamesChanged() )
+        invalidate( REASON::BOARD_STATE );
+
+    while( true )
+    {
+        if( m_isScanPending )
+        {
+            scan();
+        }
+        else
+        {
+            ENTRY* next = nullptr;
+
+            while( !m_dirtyQueue.empty() && !next )
+            {
+                auto position = m_entries.find( m_dirtyQueue.front() );
+                m_dirtyQueue.pop_front();
+
+                if( position != m_entries.end() && position->second.m_isDirty )
+                    next = &position->second;
+            }
+
+            if( !next )
+                break;
+
+            formatAndPlace( *next );
+        }
+
+        if( CLOCK::now() - start >= aBudget )
+            break;
+    }
+
+    return IsCaughtUp();
+}
+
+
+void BOARD_HISTORY_TEXT::CatchUpFully()
+{
+    while( m_isStarted && !CatchUp( std::chrono::microseconds::max() ) )
+    {
+    }
+}
+
+
+void BOARD_HISTORY_TEXT::formatAndPlace( ENTRY& aEntry )
+{
+    wxASSERT( aEntry.m_isDirty && !aEntry.m_isPlaced );
+
+    STRING_FORMATTER formatter;
+    m_writer->FormatBoardItem( &formatter, aEntry.m_item );
+    aEntry.m_text = std::make_shared<const std::string>( std::move( formatter.MutableString() ) );
+
+    aEntry.m_isDirty = false;
+    --m_dirtyCount;
+    ++m_counters.m_itemsFormatted;
+
+    if( isGroup( aEntry.m_item ) )
+        recordMembers( aEntry );
+
+    // Only an outline font keeps a render cache, made from the text with its variables resolved
+    const std::string& text = *aEntry.m_text;
+    aEntry.m_isVolatile = text.find( "(render_cache" ) != std::string::npos && text.find( "${" ) != std::string::npos;
+
+    if( aEntry.m_isVolatile )
+        m_volatileItems.insert( aEntry.m_item );
+    else
+        m_volatileItems.erase( aEntry.m_item );
+
+    // Every item placed in the section is alive and unchanged since it was placed, so the comparisons are sound
+    auto [position, isInserted] = m_sections[aEntry.m_section].insert( &aEntry );
+
+    wxASSERT_MSG( isInserted, wxT( "two items of a board file section compare equal" ) );
+
+    if( isInserted )
+    {
+        aEntry.m_position = position;
+        aEntry.m_isPlaced = true;
+    }
+}
+
+
+std::optional<BOARD_HISTORY_TEXT::SNAPSHOT> BOARD_HISTORY_TEXT::TakeSnapshot()
+{
+    if( !IsCaughtUp() )
+        return std::nullopt;
+
+    // This formats the opening, which the snapshot uses
+    if( hasBoardStateChanged() )
+    {
+        invalidate( REASON::BOARD_STATE );
+        return std::nullopt;
+    }
+
+    SNAPSHOT snapshot;
+    snapshot.m_pieces.reserve( m_entries.size() + 2 );
+    snapshot.m_pieces.push_back( std::make_shared<const std::string>( m_boardState.m_opening ) );
+
+    std::vector<const BOARD_ITEM*> footprints;
+    footprints.reserve( m_sections[static_cast<int>( FILE_SECTION::FOOTPRINTS )].size() );
+
+    for( const SECTION& section : m_sections )
+    {
+        for( const ENTRY* entry : section )
+        {
+            if( !entry->m_text->empty() )
+                snapshot.m_pieces.push_back( entry->m_text );
+        }
+    }
+
+    for( const ENTRY* entry : m_sections[static_cast<int>( FILE_SECTION::FOOTPRINTS )] )
+        footprints.push_back( entry->m_item );
+
+    STRING_FORMATTER closing;
+    m_writer->FormatBoardClosing( &closing, &m_board, footprints );
+    snapshot.m_pieces.push_back( std::make_shared<const std::string>( std::move( closing.MutableString() ) ) );
+
+    for( const PIECE& piece : snapshot.m_pieces )
+        snapshot.m_size += piece->size();
+
+    snapshot.m_changeCount = m_changeCount;
+    return snapshot;
+}
+
+
+std::optional<std::string> BOARD_HISTORY_TEXT::GetText()
+{
+    std::optional<SNAPSHOT> snapshot = TakeSnapshot();
+
+    if( !snapshot )
+        return std::nullopt;
+
+    return snapshot->Join();
+}
+
+
+BOARD_ITEM* BOARD_HISTORY_TEXT::topLevelOf( BOARD_ITEM* aItem ) const
+{
+    BOARD_ITEM* item = aItem;
+
+    // A table cell is in a table, which may be in a footprint: no chain is longer
+    for( int depth = 0; item && depth < 8; ++depth )
+    {
+        BOARD_ITEM_CONTAINER* parent = item->GetParent();
+
+        if( parent == &m_board )
+            return item;
+
+        item = parent;
+    }
+
+    return nullptr;
+}
+
+
+BOARD_HISTORY_TEXT::ENTRY& BOARD_HISTORY_TEXT::addEntry( BOARD_ITEM* aItem, int aSection )
+{
+    ENTRY& entry = m_entries[aItem];
+
+    entry.m_item = aItem;
+    entry.m_section = aSection;
+    markDirty( entry );
+    return entry;
+}
+
+
+void BOARD_HISTORY_TEXT::markDirty( ENTRY& aEntry )
+{
+    // Leaving the order needs no comparison, so an item whose sort key has already changed leaves cleanly
+    if( aEntry.m_isPlaced )
+    {
+        m_sections[aEntry.m_section].erase( aEntry.m_position );
+        aEntry.m_isPlaced = false;
+    }
+
+    if( !aEntry.m_isDirty )
+    {
+        aEntry.m_isDirty = true;
+        ++m_dirtyCount;
+        m_dirtyQueue.push_back( aEntry.m_item );
+    }
+}
+
+
+void BOARD_HISTORY_TEXT::markDirtyByAddress( const EDA_ITEM* aItem )
+{
+    // Found by address alone, so this is safe for an item that may no longer exist
+    auto position = m_entries.find( static_cast<const BOARD_ITEM*>( aItem ) );
+
+    if( position != m_entries.end() )
+        markDirty( position->second );
+}
+
+
+void BOARD_HISTORY_TEXT::eraseEntry( std::unordered_map<const BOARD_ITEM*, ENTRY>::iterator aPosition )
+{
+    ENTRY& entry = aPosition->second;
+
+    if( entry.m_isPlaced )
+        m_sections[entry.m_section].erase( entry.m_position );
+
+    if( entry.m_isDirty )
+        --m_dirtyCount;
+
+    forgetMembers( entry );
+    m_volatileItems.erase( entry.m_item );
+    m_entries.erase( aPosition );
+}
+
+
+void BOARD_HISTORY_TEXT::markGroupsDirty( BOARD_ITEM* aItem, bool aIsAlive )
+{
+    // A group's text lists its members and its place in the order follows their layers, so it changes with them.
+    // Nested groups are short chains; the visited set only guards against a cycle.
+    std::unordered_set<const EDA_ITEM*> visited;
+    const EDA_ITEM*                     member = aItem;
+
+    while( true )
+    {
+        auto position = m_groupOfMember.find( member );
+
+        if( position == m_groupOfMember.end() || !visited.insert( position->second ).second )
+            break;
+
+        markDirtyByAddress( position->second );
+        member = position->second;
+    }
+
+    if( !aIsAlive )
+        return;
+
+    for( EDA_GROUP* group = aItem->GetParentGroup(); group; )
+    {
+        EDA_ITEM* groupItem = group->AsEdaItem();
+
+        if( !visited.insert( groupItem ).second )
+            break;
+
+        markDirtyByAddress( groupItem );
+        group = groupItem->GetParentGroup();
+    }
+}
+
+
+void BOARD_HISTORY_TEXT::recordMembers( ENTRY& aGroupEntry )
+{
+    forgetMembers( aGroupEntry );
+
+    const PCB_GROUP* group = static_cast<const PCB_GROUP*>( aGroupEntry.m_item );
+
+    for( const EDA_ITEM* member : group->GetItems() )
+    {
+        m_groupOfMember[member] = aGroupEntry.m_item;
+        aGroupEntry.m_members.push_back( member );
+    }
+}
+
+
+void BOARD_HISTORY_TEXT::forgetMembers( ENTRY& aGroupEntry )
+{
+    for( const EDA_ITEM* member : aGroupEntry.m_members )
+    {
+        auto position = m_groupOfMember.find( member );
+
+        if( position != m_groupOfMember.end() && position->second == aGroupEntry.m_item )
+            m_groupOfMember.erase( position );
+    }
+
+    aGroupEntry.m_members.clear();
+}
+
+
+void BOARD_HISTORY_TEXT::noteAddedOrChanged( BOARD_ITEM* aItem, bool aIsAdded )
+{
+    // Before the start nothing is kept, and after an invalidation the next scan reads the board as it is then
+    if( !m_isStarted || m_isScanPending || !aItem )
+        return;
+
+    BOARD_ITEM* top = topLevelOf( aItem );
+
+    if( !top )
+        return;
+
+    std::optional<FILE_SECTION> section = PCB_IO_KICAD_SEXPR::GetBoardFileSection( top->Type() );
+
+    if( !section ) // a marker or a net: not in the file's items
+        return;
+
+    m_isNoticeSinceModification = true;
+    ++m_changeCount;
+
+    auto position = m_entries.find( top );
+
+    if( position != m_entries.end() )
+    {
+        markDirty( position->second );
+    }
+    else if( aIsAdded && top == aItem )
+    {
+        addEntry( top, static_cast<int>( *section ) );
+    }
+    else if( top->GetFlags() & STRUCT_DELETED )
+    {
+        // A change reported for an item already taken off the board, such as a removed footprint's
+        return;
+    }
+    else
+    {
+        // An item on the board that was never announced: the cache cannot know what else it missed
+        invalidate( REASON::UNKNOWN_ITEM );
+        return;
+    }
+
+    markGroupsDirty( top, true );
+}
+
+
+void BOARD_HISTORY_TEXT::noteRemoved( BOARD_ITEM* aItem )
+{
+    if( !m_isStarted || m_isScanPending || !aItem )
+        return;
+
+    // The item is still alive here: a commit frees what it removed only after the listeners have heard
+    auto position = m_entries.find( aItem );
+
+    if( position != m_entries.end() )
+    {
+        m_isNoticeSinceModification = true;
+        ++m_changeCount;
+        markGroupsDirty( aItem, true );
+        eraseEntry( position );
+        return;
+    }
+
+    // A child of a footprint or a table taken off on its own changes its parent's text
+    BOARD_ITEM* top = topLevelOf( aItem );
+
+    if( top && top != aItem )
+    {
+        auto parent = m_entries.find( top );
+
+        if( parent != m_entries.end() )
+        {
+            m_isNoticeSinceModification = true;
+            ++m_changeCount;
+            markDirty( parent->second );
+            markGroupsDirty( top, true );
+        }
+    }
+}
+
+
+void BOARD_HISTORY_TEXT::readBoardState( BOARD_STATE& aState )
+{
+    STRING_FORMATTER opening;
+
+    // This also binds the writer to the board, which the item texts read
+    m_writer->FormatBoardOpening( &opening, &m_board );
+    aState.m_opening = std::move( opening.MutableString() );
+
+    aState.m_netNames.clear();
+
+    for( const NETINFO_ITEM* net : m_board.GetNetInfo() )
+        aState.m_netNames[net] = net->GetNetname();
+
+    aState.m_embeddedFiles = readEmbeddedFiles();
+}
+
+
+std::string BOARD_HISTORY_TEXT::readEmbeddedFiles() const
+{
+    const EMBEDDED_FILES* files = m_board.GetEmbeddedFiles();
+    std::string           description = files->GetAreFontsEmbedded() ? "fonts embedded\n" : "fonts not embedded\n";
+
+    for( const auto& [name, file] : files->EmbeddedFileMap() )
+    {
+        description += name.ToStdString( wxConvUTF8 );
+        description += '\t';
+        description += file->data_hash;
+        description += '\t';
+        description += std::to_string( static_cast<int>( file->type ) );
+        description += '\n';
+    }
+
+    return description;
+}
+
+
+bool BOARD_HISTORY_TEXT::haveNetNamesChanged()
+{
+    bool hasChanged = false;
+
+    for( const NETINFO_ITEM* net : m_board.GetNetInfo() )
+    {
+        auto [position, isNew] = m_boardState.m_netNames.try_emplace( net, net->GetNetname() );
+
+        // A new net changes no text already kept; a kept net under another name changes every item on it
+        if( !isNew && position->second != net->GetNetname() )
+        {
+            position->second = net->GetNetname();
+            hasChanged = true;
+        }
+    }
+
+    return hasChanged;
+}
+
+
+bool BOARD_HISTORY_TEXT::hasBoardStateChanged()
+{
+    const std::string previousOpening = std::move( m_boardState.m_opening );
+    const std::string previousEmbeddedFiles = std::move( m_boardState.m_embeddedFiles );
+
+    STRING_FORMATTER opening;
+    m_writer->FormatBoardOpening( &opening, &m_board );
+    m_boardState.m_opening = std::move( opening.MutableString() );
+
+    // Read after the opening, which may embed the board's fonts
+    m_boardState.m_embeddedFiles = readEmbeddedFiles();
+
+    const bool haveNamesChanged = haveNetNamesChanged();
+
+    return haveNamesChanged || m_boardState.m_opening != previousOpening
+           || m_boardState.m_embeddedFiles != previousEmbeddedFiles;
+}
+
+
+void BOARD_HISTORY_TEXT::OnBoardItemAdded( BOARD&, BOARD_ITEM* aBoardItem )
+{
+    noteAddedOrChanged( aBoardItem, true );
+}
+
+
+void BOARD_HISTORY_TEXT::OnBoardItemsAdded( BOARD&, std::vector<BOARD_ITEM*>& aBoardItems )
+{
+    for( BOARD_ITEM* item : aBoardItems )
+        noteAddedOrChanged( item, true );
+}
+
+
+void BOARD_HISTORY_TEXT::OnBoardItemRemoved( BOARD&, BOARD_ITEM* aBoardItem )
+{
+    noteRemoved( aBoardItem );
+}
+
+
+void BOARD_HISTORY_TEXT::OnBoardItemsRemoved( BOARD&, std::vector<BOARD_ITEM*>& aBoardItems )
+{
+    for( BOARD_ITEM* item : aBoardItems )
+        noteRemoved( item );
+}
+
+
+void BOARD_HISTORY_TEXT::OnBoardItemChanged( BOARD&, BOARD_ITEM* aBoardItem )
+{
+    noteAddedOrChanged( aBoardItem, false );
+}
+
+
+void BOARD_HISTORY_TEXT::OnBoardItemsChanged( BOARD&, std::vector<BOARD_ITEM*>& aBoardItems )
+{
+    for( BOARD_ITEM* item : aBoardItems )
+        noteAddedOrChanged( item, false );
+}
+
+
+void BOARD_HISTORY_TEXT::OnBoardNetSettingsChanged( BOARD& )
+{
+    // The net settings (net classes) are in no item's text, and the DRC engine and every save announce them, so
+    // only a rename matters here
+    if( m_isStarted && !m_isScanPending && haveNetNamesChanged() )
+        invalidate( REASON::BOARD_STATE );
+}
+
+
+void BOARD_HISTORY_TEXT::OnBoardCompositeUpdate( BOARD&, std::vector<BOARD_ITEM*>& aAddedItems,
+                                                 std::vector<BOARD_ITEM*>& aRemovedItems,
+                                                 std::vector<BOARD_ITEM*>& aChangedItems )
+{
+    for( BOARD_ITEM* item : aAddedItems )
+        noteAddedOrChanged( item, true );
+
+    for( BOARD_ITEM* item : aRemovedItems )
+        noteRemoved( item );
+
+    for( BOARD_ITEM* item : aChangedItems )
+        noteAddedOrChanged( item, false );
+}

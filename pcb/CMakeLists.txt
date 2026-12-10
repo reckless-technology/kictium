@@ -454,6 +454,7 @@ set( PCBNEW_CLASS_SRCS
     autorouter/autoplace_tool.cpp
 
     array_pad_number_provider.cpp
+    board_history_text.cpp
     board_loader.cpp
     constraints/board_constraint_adapter.cpp
     constraints/constraint_system_2d.cpp

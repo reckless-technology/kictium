@@ -27,6 +27,7 @@
 
 #include <richio.h>
 #include <atomic>
+#include <core/typeinfo.h>
 #include <map>
 #include <string>
 #include <optional>
@@ -427,11 +428,51 @@ public:
     void FormatBoardClosing( OUTPUTFORMATTER* aOut, const BOARD* aBoard );
 
     /**
+     * The same as #FormatBoardClosing, for a caller that already holds the board's footprints in file order (the
+     * closing reads only the footprints, for their embedded files), so they are not sorted again.
+     */
+    void FormatBoardClosing( OUTPUTFORMATTER* aOut, const BOARD* aBoard,
+                             const std::vector<const BOARD_ITEM*>& aFootprintsInFileOrder );
+
+    /**
      * The top-level items of \a aBoard in the order the file stores them: footprints, drawings, points, tracks and
      * vias, zones, groups, generators and constraints, each in the formatter's own sort order.  Markers are not
      * saved and so are not listed.
      */
     static std::vector<const BOARD_ITEM*> GetBoardItemsInFileOrder( const BOARD* aBoard );
+
+    /// The sections of a board file that hold its top-level items, in the order the file stores them.
+    enum class BOARD_FILE_SECTION
+    {
+        FOOTPRINTS,
+        DRAWINGS,
+        POINTS,
+        TRACKS,
+        ZONES,
+        GROUPS,
+        GENERATORS,
+        CONSTRAINTS
+    };
+
+    static constexpr int BOARD_FILE_SECTION_COUNT = 8;
+
+    /**
+     * The section of a board file that holds a top-level item of type \a aType, as #BOARD::Add files it, or none
+     * for a type the file does not save at the top level (markers, nets, table cells, the children of a footprint).
+     */
+    static std::optional<BOARD_FILE_SECTION> GetBoardFileSection( KICAD_T aType );
+
+    /**
+     * The order of the items within one section of a board file.  #GetBoardItemsInFileOrder sorts by it, and so
+     * may anything that keeps a board's items in file order between saves.  Like the comparators it calls, it reads
+     * the live items, so an item must not change while a sorted container holds it.
+     */
+    struct BOARD_FILE_ORDER
+    {
+        BOARD_FILE_SECTION m_section;
+
+        bool operator()( const BOARD_ITEM* aFirst, const BOARD_ITEM* aSecond ) const;
+    };
 
     void DoLoad( LINE_READER& aReader, BOARD& aBoard, bool aIsNewLoad, const std::map<std::string, UTF8>* aProperties,
                  PROGRESS_REPORTER* aProgressReporter, unsigned aLineCount );
