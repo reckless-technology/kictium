@@ -397,10 +397,10 @@ Every Linux job's apt calls retry (`Acquire::Retries=5`, 60-second timeouts), be
 On our machines (#602, measured 2026-12-10, job start to completion; macOS on a proof branch with `KICAD_HOUSE_THEME`
 off, since the Mac had no Xcode):
 
-| Job | Cold (nothing kept) | Warm, same sources | Warm, a batch's changes (Windows 285 compiles, macOS 324) |
+| Job, minutes | Cold (nothing kept) | Warm, same sources | Warm, a batch's changes (Windows 285 compiles, macOS 324) |
 |---|---|---|---|
-| `windows` | 154.8 min: vcpkg 79.4, build 70.3, tests 3.9 | 4.8 min: build 0.4, tests 3.6 | 11.5 min: build 7.3, tests 3.5 |
-| `macos` | 15.6 min: build 11.6, tests 3.7 (wxWidgets and ngspice 3.2 more, once) | | 5.1 min: build 1.6, tests 3.2 |
+| `windows` | 154.8: vcpkg 79.4, build 70.3, tests 3.9 | 4.8: build 0.4, tests 3.6 | 11.5: build 7.3, tests 3.5 |
+| `macos` | 15.6: build 11.6, tests 3.7 (wxWidgets and ngspice 3.2 more, once) | | 5.1: build 1.6, tests 3.2 |
 
 A warm run's test step is about one test long: `qa_pcb_drc_check_board` and `qa_pcb_other` take 210 s each on Windows
 and `qa_pcb_ipc2581` 190 s on macOS, with everything else finished beside them.
