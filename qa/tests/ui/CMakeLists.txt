@@ -70,6 +70,9 @@ kicad_add_ui_test( ui_rules_editor             case_rules_editor.py )
 # the rules editor case opens the editor twice and drives forty steps, one more than a case of one dialog does
 set_tests_properties( ui_rules_editor PROPERTIES TIMEOUT ${KICAD_QA_TIMEOUT_600} )
 kicad_add_ui_test( ui_rules_settings           case_rules_settings.py )
+kicad_add_ui_test( ui_load_drawing             case_load_drawing.py )
+# the case copies and opens the Jetson baseboard demo, an 85 MB board
+set_tests_properties( ui_load_drawing PROPERTIES TIMEOUT ${KICAD_QA_TIMEOUT_600} )
 kicad_add_ui_test( ui_rules_priorities         case_rules_priorities.py )
 kicad_add_ui_test( ui_layer_stack_manager      case_layer_stack_manager.py )
 kicad_add_ui_test( ui_stackup_stale            case_stackup_stale.py )
