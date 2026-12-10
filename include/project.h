@@ -40,6 +40,7 @@
 #define NAMELESS_PROJECT _( "untitled" )
 
 struct HISTORY_FILE_DATA;
+enum class HISTORY_SAVER_RESULT;
 class DESIGN_BLOCK_LIBRARY_ADAPTER;
 class LEGACY_SYMBOL_LIBS;
 class SEARCH_STACK;
@@ -323,8 +324,11 @@ public:
      *
      * @param aProjectPath The path to check against this project's path
      * @param aFileData Output vector to append file-copy data for history inclusion
+     * @param aMustComplete True for an explicit save: the saver may not answer NotReady (this one never does)
+     * @return Produced when entries were appended, NothingToSave when none were
      */
-    void SaveToHistory( const wxString& aProjectPath, std::vector<HISTORY_FILE_DATA>& aFileData );
+    HISTORY_SAVER_RESULT SaveToHistory( const wxString& aProjectPath, std::vector<HISTORY_FILE_DATA>& aFileData,
+                                        bool aMustComplete );
 
     /**
      * Liveness token handed to LOCAL_HISTORY::RegisterSaver so a shared autosave timer skips this

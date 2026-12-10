@@ -713,6 +713,9 @@ protected:
      */
     virtual bool doAutoSave();
 
+    /// How long after a saver that was not ready the autosave asks again.
+    static constexpr int AUTO_SAVE_NOT_READY_RETRY_MILLISECONDS = 1000;
+
     /**
      * Return true when it is safe to run an autosave snapshot right now.
      *
@@ -886,6 +889,7 @@ protected:
     bool          m_supportsAutoSave;
     bool          m_autoSavePending;
     bool          m_autoSaveRequired;
+    bool          m_isAutoSaveRetryQuick; ///< The next retry follows a saver that was not ready, not a deferral
     wxTimer*      m_autoSaveTimer;
     bool          m_autoSavePermissionError;
 
