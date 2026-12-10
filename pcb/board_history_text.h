@@ -38,6 +38,7 @@
 #include <board.h>
 
 class EDA_ITEM;
+class FOOTPRINT;
 class NETINFO_ITEM;
 class PCB_IO_KICAD_SEXPR;
 
@@ -73,6 +74,13 @@ class PCB_IO_KICAD_SEXPR;
  * the live zone, and copies its fill outlines; the copy becomes a deferred piece, formatted once, by whoever first
  * joins a snapshot that holds it (the pool thread), by the static formatter function the whole-file path calls.  A
  * zone with no fill is formatted whole, as any other item.
+ *
+ * A footprint with many children (#SetFootprintPartsThreshold) is formatted in parts, over as many slices as it
+ * needs: its opening, its children in file order, its closing, each step within the slice's budget.  Nothing of a
+ * partly formatted footprint is trusted across slices but its address and how far it got: its children are listed
+ * again at each slice, a different count of them starts it again, and so does any notice for it or for any of its
+ * children, any modification, and #RestartPartialFootprint.  It stays dirty until its closing is formatted, so no
+ * snapshot is taken from part of its text.
  *
  * Everything here but #TEXT_PIECE::Text and #SNAPSHOT::Join runs on the thread that owns the board.  A #SNAPSHOT holds
  * only immutable shared pieces and copies, so it may be joined on any thread while the board goes on changing, the
@@ -139,8 +147,11 @@ public:
         uint64_t m_unknownItems = 0;             ///< a notice for an item on the board that the cache never heard of
         uint64_t m_requested = 0;                ///< #InvalidateAll called from outside
         uint64_t m_scans = 0;                    ///< every item of the board listed again as dirty
-        uint64_t m_itemsFormatted = 0;
+        uint64_t m_itemsFormatted = 0;           ///< whole or in parts
         uint64_t m_slices = 0;
+        uint64_t m_footprintSteps = 0;    ///< opening, children and closing of footprints in parts
+        uint64_t m_footprintsInParts = 0; ///< footprints whose closing was formatted, of those in parts
+        uint64_t m_footprintRestarts = 0; ///< a footprint partly formatted, thrown away to start again
 
         uint64_t WholeInvalidations() const
         {
@@ -179,6 +190,36 @@ public:
     void SetDefersZoneFills( bool aIsDeferred ) { m_isDeferringZoneFills = aIsDeferred; }
 
     bool IsDeferringZoneFills() const { return m_isDeferringZoneFills; }
+
+    /**
+     * The fewest children (pads, graphic items, points, zones, groups and constraints) for which a footprint is
+     * formatted in parts over slices; one with fewer is formatted in one step.  SIZE_MAX formats every footprint
+     * whole, as the cache did before footprints were split, and the timing tool uses it to measure the difference;
+     * 0 splits every footprint, which the tests use.  Takes effect for footprints started after the call.
+     */
+    void SetFootprintPartsThreshold( size_t aChildCount ) { m_footprintPartsThreshold = aChildCount; }
+
+    size_t GetFootprintPartsThreshold() const { return m_footprintPartsThreshold; }
+
+    /// The children of \a aFootprint that #SetFootprintPartsThreshold counts.  Cheap: the sizes of its lists.
+    static size_t CountFootprintChildren( const FOOTPRINT* aFootprint );
+
+    /**
+     * See #SetFootprintPartsThreshold.  On the largest demo board the slowest footprint with fewer children formats
+     * in about 0.6 ms, less than the largest single part of any footprint (about 1 ms) and the largest zone's fill
+     * copy (1.4 ms), so formatting it whole adds no longer step to a slice; the timing tool prints the figures for
+     * other thresholds.  A footprint that finishes in the slice it starts in costs the same either way.
+     */
+    static constexpr size_t DEFAULT_FOOTPRINT_PARTS_THRESHOLD = 32;
+
+    /// True while a footprint is partly formatted: begun in an earlier slice, its closing not yet formatted.
+    bool IsFootprintInProgress() const { return m_partialItem != nullptr && m_isPartialOpened; }
+
+    /**
+     * Throw away what a partly formatted footprint has of its text, so it starts again from its opening at the next
+     * slice.  For a tool that begins to change items in place, which tells no one until its commit.
+     */
+    void RestartPartialFootprint();
 
     bool IsStarted() const { return m_isStarted; }
 
@@ -301,6 +342,22 @@ private:
 
     void formatAndPlace( ENTRY& aEntry );
 
+    /// True if \a aEntry is a footprint to be formatted in parts: it has begun, or has enough children.
+    bool isFormattedInParts( const ENTRY& aEntry ) const;
+
+    /**
+     * Take steps on a footprint formatted in parts, at least one, until it is whole or \a aBudget has passed since
+     * \a aStart.  Return true if it is whole (and placed in the order).
+     */
+    bool formatFootprintPart( ENTRY& aEntry, std::chrono::steady_clock::time_point aStart,
+                              std::chrono::microseconds aBudget );
+
+    /// The item's text is in its pieces: it is clean now, and goes into its section's order.
+    void finishAndPlace( ENTRY& aEntry );
+
+    /// Forget the progress of the footprint in parts, keeping which one it is.
+    void resetPartialFootprint();
+
     /// Format the opening and read the net names and embedded files into \a aState.
     void        readBoardState( BOARD_STATE& aState );
     std::string readEmbeddedFiles() const;
@@ -318,6 +375,15 @@ private:
     bool m_isScanPending = false;
     bool m_isNoticeSinceModification = false;
     bool m_isDeferringZoneFills = true;
+
+    size_t m_footprintPartsThreshold = DEFAULT_FOOTPRINT_PARTS_THRESHOLD;
+
+    /// The footprint being formatted in parts, a dirty entry's key, or null: at most one at a time, taken first
+    const BOARD_ITEM*  m_partialItem = nullptr;
+    std::vector<PIECE> m_partialPieces; ///< its text so far, one piece per slice
+    size_t             m_partialNextChild = 0;
+    size_t             m_partialChildCount = 0; ///< its children when its opening was formatted
+    bool               m_isPartialOpened = false;
 
     std::unordered_map<const BOARD_ITEM*, ENTRY> m_entries;
     std::vector<SECTION>                         m_sections;
