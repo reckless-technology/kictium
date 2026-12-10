@@ -181,7 +181,7 @@ int GLOBAL_EDIT_TOOL::SwapLayers( const TOOL_EVENT& aEvent [[maybe_unused]] )
 
     if( hasChanges )
     {
-        frame()->OnModify();
+        // The push marks the board modified
         m_commit->Push( _( "Swap Layers" ) );
         frame()->GetCanvas()->Refresh();
     }

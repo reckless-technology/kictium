@@ -1148,7 +1148,10 @@ bool PCB_EDIT_FRAME::SavePcbFile( const wxString& aFileName, bool addToHistory, 
     // there is no project context for a snapshot to live under.
     if( !Prj().IsNullProject() )
     {
+        // The board's saver hands the history the file just written rather than formatting the board again
+        m_historySavedFile = pcbFileName.GetFullPath();
         Kiway().LocalHistory().RunRegisteredSaversAndCommit( Prj().GetProjectPath(), wxS( "PCB Save" ), wxS( "pcb" ) );
+        m_historySavedFile.clear();
 
         // Drop the autosave file for the board we just persisted.  Scope to the PCB
         // source so a concurrent open eeschema does not lose recovery data for an
@@ -1162,6 +1165,9 @@ bool PCB_EDIT_FRAME::SavePcbFile( const wxString& aFileName, bool addToHistory, 
 
     m_autoSavePending = false;
     m_autoSaveRequired = false;
+
+    // A notice the kept history text missed shows as a difference from the file just written
+    checkHistoryTextAgainstFile( pcbFileName.GetFullPath() );
 
     RefreshGitCommitPane();
 

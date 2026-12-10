@@ -523,6 +523,7 @@ set( PCBNEW_CLASS_SRCS
     pcb_design_block_utils.cpp
     pcb_layer_box_selector.cpp
     pcb_edit_frame.cpp
+    pcb_edit_frame_history.cpp
     net_list_key.cpp
     pad_via_drawing_key.cpp
     pcb_plotter.cpp

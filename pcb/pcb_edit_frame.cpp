@@ -37,6 +37,7 @@
 #include <connectivity/connectivity_data.h>
 #include <kiface_base.h>
 #include <kiway.h>
+#include <board_history_text.h>
 #include <board_design_settings.h>
 #include <settings/color_settings.h>
 #include <view_presets.h>
@@ -479,6 +480,9 @@ PCB_EDIT_FRAME::PCB_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
 
     // The canvas's drawing window is made at its first frame and lies above what was overlaid on it before then
     Bind( wxEVT_IDLE, &PCB_EDIT_FRAME::onIdleRaiseOverlays, this );
+
+    // The local history's kept text is brought up to date while the editor is at rest
+    Bind( wxEVT_IDLE, &PCB_EDIT_FRAME::onIdleHistoryText, this );
 
     // GTK rejects WXK_TAB as a menu accelerator, so Ctrl+Tab is taken from the key stream. Bound after the panel
     // focus handler, so it runs first and can take the keys it needs ahead of it.
@@ -931,6 +935,9 @@ PCB_EDIT_FRAME::~PCB_EDIT_FRAME()
     if( GetBoard() )
         Kiway().LocalHistory().UnregisterSaver( GetBoard() );
 
+    // The kept history text listens to the board, which PCB_BASE_FRAME's dtor deletes
+    m_historyText.reset();
+
     // PCB_BASE_FRAME's dtor deletes m_pcb; canvas children outlive it.  Drop
     // every cached TEXT_VAR_TRACKER* before the tracker is freed.
     detachTextVarTracker();
@@ -1058,7 +1065,12 @@ void PCB_EDIT_FRAME::SetBoard( BOARD* aBoard, bool aBuildConnectivity, PROGRESS_
         Kiway().LocalHistory().UnregisterSaver( m_pcb );
     }
 
+    // The kept history text listens to the board, which the base class deletes
+    m_historyText.reset();
+
     PCB_BASE_EDIT_FRAME::SetBoard( aBoard, aReporter );
+
+    makeHistoryText();
 
     if( m_board3DView )
         m_board3DView->SetBoard( aBoard );
@@ -2019,6 +2031,9 @@ void PCB_EDIT_FRAME::doCloseWindow()
     if( GetBoard() )
         Kiway().LocalHistory().UnregisterSaver( GetBoard() );
 
+    // Nothing is kept for a history that will not be saved again
+    m_historyText.reset();
+
     // On Windows 7 / 32 bits, on OpenGL mode only, Pcbnew crashes
     // when closing this frame if a footprint was selected, and the footprint editor called
     // to edit this footprint, and when closing pcbnew if this footprint is still selected
@@ -2816,9 +2831,17 @@ void PCB_EDIT_FRAME::OnModify()
     if( m_isClosing )
         return;
 
+    // The kept history text learns of the modification before the tables' notices, so that their notices cannot pass
+    // for the notice of a change that told no one
+    if( m_historyText )
+        m_historyText->OnBoardModified();
+
     // A generated table reports the board, so any edit may already have made it wrong
     // A drill chart compares a counter but a stackup table regenerates its text, ~100 us at 32 layers
-    RefreshGeneratedTables( *GetBoard() );
+    // The tables rebuilt are announced: the kept text takes that as a modification of its own, so the next one is
+    // judged by its own notices
+    if( RefreshGeneratedTables( *GetBoard() ) > 0 && m_historyText )
+        m_historyText->OnBoardModified();
 
     Update3DView( true, GetPcbNewSettings()->IsLive3DRefreshOn() );
 
@@ -3547,7 +3570,7 @@ void PCB_EDIT_FRAME::ProjectChanged()
                     if( filterClean && !IsContentModified() )
                         return HISTORY_SAVER_RESULT::NothingToSave;
 
-                    return GetBoard()->SaveToHistory( aProjectPath, aFileData, aMustComplete );
+                    return saveBoardToHistory( aProjectPath, aFileData, aMustComplete );
                 },
                 GetBoard()->GetHistoryLifetimeToken() );
     }
@@ -3606,10 +3629,8 @@ bool PCB_EDIT_FRAME::CanAcceptApiCommands()
 
 bool PCB_EDIT_FRAME::canRunAutoSave() const
 {
-    // Serializing a large board on the UI thread freezes the editor; never do it while the
-    // user is mid-operation or the deferred input gets misinterpreted (e.g. a routed track
-    // ending where the cursor lands once the editor unfreezes).
-    return !interactiveOperationInProgress();
+    // A snapshot holds the board as last committed: never take one while a tool may be changing items in place
+    return !isChangingItemsInPlace();
 }
 
 

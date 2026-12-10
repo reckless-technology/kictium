@@ -39,6 +39,7 @@
 
 class EDA_ITEM;
 class FOOTPRINT;
+struct HISTORY_PIECE;
 class NETINFO_ITEM;
 class PCB_IO_KICAD_SEXPR;
 
@@ -138,6 +139,9 @@ public:
         /// How many of the pieces are deferred, whether or not they have been made.
         size_t DeferredCount() const;
     };
+
+    /// \a aSnapshot as one piece for the local history, joined when the pool thread first asks for its text.
+    static HISTORY_PIECE MakeHistoryPiece( SNAPSHOT aSnapshot );
 
     /// Why the whole cache was emptied, counted by #GetCounters.
     struct COUNTERS
