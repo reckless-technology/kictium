@@ -18,6 +18,8 @@
 
 #include <board_history_text.h>
 
+#include <algorithm>
+
 #include <wx/debug.h>
 #include <wx/log.h>
 
@@ -51,15 +53,63 @@ bool isGroup( const BOARD_ITEM* aItem )
 } // namespace
 
 
+BOARD_HISTORY_TEXT::TEXT_PIECE::TEXT_PIECE( std::string aText ) :
+        m_text( std::move( aText ) ),
+        m_isMade( true ),
+        m_isDeferred( false )
+{
+}
+
+
+BOARD_HISTORY_TEXT::TEXT_PIECE::TEXT_PIECE( std::function<std::string()> aMaker ) :
+        m_maker( std::move( aMaker ) ),
+        m_isMade( false ),
+        m_isDeferred( true )
+{
+}
+
+
+const std::string& BOARD_HISTORY_TEXT::TEXT_PIECE::Text() const
+{
+    if( m_isDeferred )
+    {
+        std::call_once( m_once,
+                        [this]()
+                        {
+                            m_text = m_maker();
+                            m_maker = nullptr; // frees what the maker held, the copied outlines
+                            m_isMade.store( true, std::memory_order_release );
+                        } );
+    }
+
+    return m_text;
+}
+
+
 std::string BOARD_HISTORY_TEXT::SNAPSHOT::Join() const
 {
-    std::string text;
-    text.reserve( m_size );
+    size_t size = 0;
 
     for( const PIECE& piece : m_pieces )
-        text += *piece;
+        size += piece->Text().size();
+
+    std::string text;
+    text.reserve( size );
+
+    for( const PIECE& piece : m_pieces )
+        text += piece->Text();
 
     return text;
+}
+
+
+size_t BOARD_HISTORY_TEXT::SNAPSHOT::DeferredCount() const
+{
+    return static_cast<size_t>( std::count_if( m_pieces.begin(), m_pieces.end(),
+                                               []( const PIECE& aPiece )
+                                               {
+                                                   return aPiece->IsDeferred();
+                                               } ) );
 }
 
 
@@ -309,9 +359,43 @@ void BOARD_HISTORY_TEXT::formatAndPlace( ENTRY& aEntry )
 {
     wxASSERT( aEntry.m_isDirty && !aEntry.m_isPlaced );
 
-    STRING_FORMATTER formatter;
-    m_writer->FormatBoardItem( &formatter, aEntry.m_item );
-    aEntry.m_text = std::make_shared<const std::string>( std::move( formatter.MutableString() ) );
+    aEntry.m_pieces.clear();
+
+    const ZONE* zone = aEntry.m_item->Type() == PCB_ZONE_T ? static_cast<const ZONE*>( aEntry.m_item ) : nullptr;
+    PCB_IO_KICAD_SEXPR::ZONE_FILL_OUTLINES fills;
+
+    if( zone && m_isDeferringZoneFills )
+        fills = PCB_IO_KICAD_SEXPR::CopyZoneFills( zone );
+
+    if( !fills.empty() )
+    {
+        // The opening and the closing read the live zone and board; the fills, most of the text, are formatted by
+        // whoever first needs the piece, from this copy
+        STRING_FORMATTER opening;
+        m_writer->FormatZoneOpening( &opening, zone );
+
+        STRING_FORMATTER closing;
+        m_writer->FormatZoneClosing( &closing, zone );
+
+        auto sharedFills = std::make_shared<const PCB_IO_KICAD_SEXPR::ZONE_FILL_OUTLINES>( std::move( fills ) );
+
+        aEntry.m_pieces.push_back( std::make_shared<const TEXT_PIECE>( std::move( opening.MutableString() ) ) );
+        aEntry.m_pieces.push_back( std::make_shared<const TEXT_PIECE>(
+                [sharedFills = std::move( sharedFills )]() mutable
+                {
+                    STRING_FORMATTER text;
+                    PCB_IO_KICAD_SEXPR::FormatZoneFills( &text, *sharedFills );
+                    sharedFills.reset();
+                    return std::move( text.MutableString() );
+                } ) );
+        aEntry.m_pieces.push_back( std::make_shared<const TEXT_PIECE>( std::move( closing.MutableString() ) ) );
+    }
+    else
+    {
+        STRING_FORMATTER formatter;
+        m_writer->FormatBoardItem( &formatter, aEntry.m_item );
+        aEntry.m_pieces.push_back( std::make_shared<const TEXT_PIECE>( std::move( formatter.MutableString() ) ) );
+    }
 
     aEntry.m_isDirty = false;
     --m_dirtyCount;
@@ -320,9 +404,15 @@ void BOARD_HISTORY_TEXT::formatAndPlace( ENTRY& aEntry )
     if( isGroup( aEntry.m_item ) )
         recordMembers( aEntry );
 
-    // Only an outline font keeps a render cache, made from the text with its variables resolved
-    const std::string& text = *aEntry.m_text;
-    aEntry.m_isVolatile = text.find( "(render_cache" ) != std::string::npos && text.find( "${" ) != std::string::npos;
+    // Only an outline font keeps a render cache, made from the text with its variables resolved; a zone has none
+    aEntry.m_isVolatile = false;
+
+    if( !zone || aEntry.m_pieces.size() == 1 )
+    {
+        const std::string& text = aEntry.m_pieces.front()->Text();
+        aEntry.m_isVolatile =
+                text.find( "(render_cache" ) != std::string::npos && text.find( "${" ) != std::string::npos;
+    }
 
     if( aEntry.m_isVolatile )
         m_volatileItems.insert( aEntry.m_item );
@@ -356,7 +446,7 @@ std::optional<BOARD_HISTORY_TEXT::SNAPSHOT> BOARD_HISTORY_TEXT::TakeSnapshot()
 
     SNAPSHOT snapshot;
     snapshot.m_pieces.reserve( m_entries.size() + 2 );
-    snapshot.m_pieces.push_back( std::make_shared<const std::string>( m_boardState.m_opening ) );
+    snapshot.m_pieces.push_back( std::make_shared<const TEXT_PIECE>( m_boardState.m_opening ) );
 
     std::vector<const BOARD_ITEM*> footprints;
     footprints.reserve( m_sections[static_cast<int>( FILE_SECTION::FOOTPRINTS )].size() );
@@ -365,8 +455,11 @@ std::optional<BOARD_HISTORY_TEXT::SNAPSHOT> BOARD_HISTORY_TEXT::TakeSnapshot()
     {
         for( const ENTRY* entry : section )
         {
-            if( !entry->m_text->empty() )
-                snapshot.m_pieces.push_back( entry->m_text );
+            for( const PIECE& piece : entry->m_pieces )
+            {
+                if( piece->IsDeferred() || !piece->Text().empty() )
+                    snapshot.m_pieces.push_back( piece );
+            }
         }
     }
 
@@ -375,10 +468,7 @@ std::optional<BOARD_HISTORY_TEXT::SNAPSHOT> BOARD_HISTORY_TEXT::TakeSnapshot()
 
     STRING_FORMATTER closing;
     m_writer->FormatBoardClosing( &closing, &m_board, footprints );
-    snapshot.m_pieces.push_back( std::make_shared<const std::string>( std::move( closing.MutableString() ) ) );
-
-    for( const PIECE& piece : snapshot.m_pieces )
-        snapshot.m_size += piece->size();
+    snapshot.m_pieces.push_back( std::make_shared<const TEXT_PIECE>( std::move( closing.MutableString() ) ) );
 
     snapshot.m_changeCount = m_changeCount;
     return snapshot;

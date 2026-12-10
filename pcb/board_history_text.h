@@ -19,10 +19,13 @@
 #ifndef BOARD_HISTORY_TEXT_H
 #define BOARD_HISTORY_TEXT_H
 
+#include <atomic>
 #include <chrono>
 #include <cstdint>
 #include <deque>
+#include <functional>
 #include <memory>
+#include <mutex>
 #include <optional>
 #include <set>
 #include <string>
@@ -66,23 +69,66 @@ class PCB_IO_KICAD_SEXPR;
  * Items are formatted by one writer that lives as long as the cache, since an item's text reads the board the writer
  * last opened (copper layer count, group membership).
  *
- * Everything here runs on the thread that owns the board.  A #SNAPSHOT holds only immutable shared strings, so it may
- * be joined on any thread while the board goes on changing.
+ * A zone's text is mostly its fill outlines.  A dirty zone's slice formats the zone's opening and closing, which read
+ * the live zone, and copies its fill outlines; the copy becomes a deferred piece, formatted once, by whoever first
+ * joins a snapshot that holds it (the pool thread), by the static formatter function the whole-file path calls.  A
+ * zone with no fill is formatted whole, as any other item.
+ *
+ * Everything here but #TEXT_PIECE::Text and #SNAPSHOT::Join runs on the thread that owns the board.  A #SNAPSHOT holds
+ * only immutable shared pieces and copies, so it may be joined on any thread while the board goes on changing, the
+ * zones it holds refilled or deleted.
  */
 class BOARD_HISTORY_TEXT : public BOARD_LISTENER
 {
 public:
-    /// One immutable piece of the file's text.
-    using PIECE = std::shared_ptr<const std::string>;
+    /**
+     * One immutable piece of the file's text.  Most pieces are made with their text.  A deferred piece holds what is
+     * needed to make it (a zone's copied fill outlines) and makes it the first time #Text is called, whichever thread
+     * that is, exactly once; the maker is dropped then, and every later call, on any thread, returns the same string.
+     * So a piece may be shared by successive snapshots and joined on a thread that the board knows nothing of.
+     */
+    class TEXT_PIECE
+    {
+    public:
+        explicit TEXT_PIECE( std::string aText );
+
+        /// A piece whose text is made by \a aMaker, which must read nothing that can change or go away.
+        explicit TEXT_PIECE( std::function<std::string()> aMaker );
+
+        TEXT_PIECE( const TEXT_PIECE& ) = delete;
+        TEXT_PIECE& operator=( const TEXT_PIECE& ) = delete;
+
+        /// The text; a deferred piece makes it now if it has not been made.  Safe to call from any thread.
+        const std::string& Text() const;
+
+        /// True for a piece made with a maker, whether or not it has run.
+        bool IsDeferred() const { return m_isDeferred; }
+
+        /// True when the text is there: a piece made with its text, or a deferred piece whose maker has run.
+        bool IsMade() const { return m_isMade.load( std::memory_order_acquire ); }
+
+    private:
+        mutable std::string                  m_text;
+        mutable std::function<std::string()> m_maker;
+        mutable std::once_flag               m_once;
+        mutable std::atomic<bool>            m_isMade;
+        bool                                 m_isDeferred;
+    };
+
+    using PIECE = std::shared_ptr<const TEXT_PIECE>;
 
     /// The board's file at one moment, as pieces to join in order.
     struct SNAPSHOT
     {
         std::vector<PIECE> m_pieces;          ///< the opening, every non-empty item text in file order, the closing
-        size_t             m_size = 0;        ///< the joined length in bytes
         uint64_t           m_changeCount = 0; ///< #GetChangeCount when the snapshot was taken
 
+        /// The joined text.  Makes the deferred pieces not yet made, so the first call does their work; the one
+        /// place to do that is a pool thread.  Safe to call from any thread, and from several at once.
         std::string Join() const;
+
+        /// How many of the pieces are deferred, whether or not they have been made.
+        size_t DeferredCount() const;
     };
 
     /// Why the whole cache was emptied, counted by #GetCounters.
@@ -123,6 +169,16 @@ public:
 
     /// Empty the cache: every item of the board becomes dirty again.  Does nothing before the cache is started.
     void InvalidateAll();
+
+    /**
+     * Whether a dirty zone's fill outlines are copied and left to be formatted by whoever first joins a snapshot
+     * (true, the default) or formatted in the slice with the rest of the zone.  Off, it is what the cache did
+     * before fills were deferred; the timing tool uses it to measure the difference.  Takes effect for items
+     * formatted after the call.
+     */
+    void SetDefersZoneFills( bool aIsDeferred ) { m_isDeferringZoneFills = aIsDeferred; }
+
+    bool IsDeferringZoneFills() const { return m_isDeferringZoneFills; }
 
     bool IsStarted() const { return m_isStarted; }
 
@@ -195,13 +251,13 @@ private:
     /// What the cache keeps for one top-level item.
     struct ENTRY
     {
-        BOARD_ITEM*       m_item = nullptr;
-        int               m_section = 0;
-        PIECE             m_text;
-        SECTION::iterator m_position;           ///< valid while placed
-        bool              m_isPlaced = false;   ///< in its section's order
-        bool              m_isDirty = false;    ///< waits to be formatted
-        bool              m_isVolatile = false; ///< its text resolves text variables through other items
+        BOARD_ITEM*        m_item = nullptr;
+        int                m_section = 0;
+        std::vector<PIECE> m_pieces;             ///< the item's text in order; a zone's fills are one deferred piece
+        SECTION::iterator  m_position;           ///< valid while placed
+        bool               m_isPlaced = false;   ///< in its section's order
+        bool               m_isDirty = false;    ///< waits to be formatted
+        bool               m_isVolatile = false; ///< its text resolves text variables through other items
 
         /// For a group or generator, its members when it was last formatted.
         std::vector<const EDA_ITEM*> m_members;
@@ -261,6 +317,7 @@ private:
     bool m_isStarted = false;
     bool m_isScanPending = false;
     bool m_isNoticeSinceModification = false;
+    bool m_isDeferringZoneFills = true;
 
     std::unordered_map<const BOARD_ITEM*, ENTRY> m_entries;
     std::vector<SECTION>                         m_sections;

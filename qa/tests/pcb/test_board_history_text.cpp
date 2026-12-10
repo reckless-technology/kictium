@@ -30,6 +30,7 @@
 #include <pcb_utils/board_test_utils.h>
 
 #include <algorithm>
+#include <atomic>
 #include <chrono>
 #include <filesystem>
 #include <fstream>
@@ -109,6 +110,33 @@ ITEM_SET withGroups( const BOARD_ITEM* aItem )
         items.insert( static_cast<const BOARD_ITEM*>( group->AsEdaItem() ) );
 
     return items;
+}
+
+
+/// Every board file under demos/ and the QA data, sorted and without repeats
+std::vector<std::filesystem::path> findEveryBoard()
+{
+    const std::filesystem::path dataDir( KI_TEST::GetPcbnewTestDataDir() );
+    const std::filesystem::path roots[] = { dataDir / ".." / ".." / ".." / "demos", dataDir / ".." };
+
+    std::vector<std::filesystem::path> paths;
+
+    for( const std::filesystem::path& root : roots )
+    {
+        std::error_code error;
+
+        for( auto it = std::filesystem::recursive_directory_iterator( root, error );
+             !error && it != std::filesystem::recursive_directory_iterator(); it.increment( error ) )
+        {
+            if( it->is_regular_file( error ) && it->path().extension() == ".kicad_pcb" )
+                paths.push_back( std::filesystem::weakly_canonical( it->path() ) );
+        }
+    }
+
+    std::sort( paths.begin(), paths.end() );
+    paths.erase( std::unique( paths.begin(), paths.end() ), paths.end() );
+
+    return paths;
 }
 
 
@@ -916,7 +944,6 @@ BOOST_AUTO_TEST_CASE( ASnapshotKeepsItsText )
 
     const std::string firstText = first->Join();
     BOOST_CHECK_EQUAL( firstText, formatWhole( *m_board ) );
-    BOOST_CHECK_EQUAL( first->m_size, firstText.size() );
 
     for( FOOTPRINT* footprint : m_board->Footprints() )
     {
@@ -1080,25 +1107,7 @@ BOOST_AUTO_TEST_CASE( TextVariablesThroughOtherItemsFollow )
 // text of each board, caught up from the start, is the whole format
 BOOST_AUTO_TEST_CASE( KeptTextEqualsEveryBoard )
 {
-    const std::filesystem::path dataDir( KI_TEST::GetPcbnewTestDataDir() );
-    const std::filesystem::path roots[] = { dataDir / ".." / ".." / ".." / "demos", dataDir / ".." };
-
-    std::vector<std::filesystem::path> paths;
-
-    for( const std::filesystem::path& root : roots )
-    {
-        std::error_code error;
-
-        for( auto it = std::filesystem::recursive_directory_iterator( root, error );
-             !error && it != std::filesystem::recursive_directory_iterator(); it.increment( error ) )
-        {
-            if( it->is_regular_file( error ) && it->path().extension() == ".kicad_pcb" )
-                paths.push_back( std::filesystem::weakly_canonical( it->path() ) );
-        }
-    }
-
-    std::sort( paths.begin(), paths.end() );
-    paths.erase( std::unique( paths.begin(), paths.end() ), paths.end() );
+    std::vector<std::filesystem::path> paths = findEveryBoard();
 
     BOOST_REQUIRE_GT( paths.size(), 100u );
 
@@ -1137,6 +1146,279 @@ BOOST_AUTO_TEST_CASE( KeptTextEqualsEveryBoard )
 
     BOOST_TEST_MESSAGE( "boards found " << paths.size() << ", compared " << compared << ", identical " << identical );
     BOOST_CHECK_GT( identical, 100u );
+}
+
+
+// A zone's text split in three, its opening, its fill outlines copied and formatted by the static function, and its
+// closing, joined is the zone's text, for every zone on every demo board and every QA board
+BOOST_AUTO_TEST_CASE( ZoneTextSplitInThreeIsTheWholeOnEveryBoard )
+{
+    size_t boards = 0;
+    size_t zones = 0;
+    size_t filledZones = 0;
+    size_t fillOutlines = 0;
+
+    for( const std::filesystem::path& path : findEveryBoard() )
+    {
+        std::unique_ptr<BOARD> board;
+
+        try
+        {
+            board = KI_TEST::ReadBoardFromFileOrStream( path.string() );
+        }
+        catch( ... )
+        {
+        }
+
+        if( !board )
+            continue;
+
+        ++boards;
+
+        PCB_IO_KICAD_SEXPR writer;
+        STRING_FORMATTER   boardOpening;
+        writer.FormatBoardOpening( &boardOpening, board.get() );
+
+        for( const ZONE* zone : board->Zones() )
+        {
+            STRING_FORMATTER whole;
+            writer.FormatBoardItem( &whole, zone );
+
+            STRING_FORMATTER opening;
+            writer.FormatZoneOpening( &opening, zone );
+
+            PCB_IO_KICAD_SEXPR::ZONE_FILL_OUTLINES fills = PCB_IO_KICAD_SEXPR::CopyZoneFills( zone );
+
+            STRING_FORMATTER fillText;
+            PCB_IO_KICAD_SEXPR::FormatZoneFills( &fillText, fills );
+
+            STRING_FORMATTER closing;
+            writer.FormatZoneClosing( &closing, zone );
+
+            const std::string joined = opening.GetString() + fillText.GetString() + closing.GetString();
+
+            ++zones;
+            fillOutlines += fills.size();
+
+            if( !fills.empty() )
+                ++filledZones;
+
+            BOOST_CHECK_MESSAGE( joined == whole.GetString(),
+                                 path.string() << ": " << describeDifference( joined, whole.GetString() ) );
+        }
+    }
+
+    BOOST_TEST_MESSAGE( "boards " << boards << ", zones " << zones << ", with fills " << filledZones
+                                  << ", fill outlines " << fillOutlines );
+    BOOST_CHECK_GT( zones, 100u );
+    BOOST_CHECK_GT( filledZones, 20u );
+}
+
+
+// A zone's fills are a deferred piece of the snapshot, made once, on whichever thread first asks
+BOOST_AUTO_TEST_CASE( ZoneFillsAreDeferredPieces )
+{
+    load( "../../../demos/video/video", "video" );
+    m_text->Start();
+    m_text->CatchUpFully();
+
+    std::optional<BOARD_HISTORY_TEXT::SNAPSHOT> first = m_text->TakeSnapshot();
+    BOOST_REQUIRE( first );
+
+    size_t filledZones = 0;
+
+    for( const ZONE* zone : m_board->Zones() )
+    {
+        if( !PCB_IO_KICAD_SEXPR::CopyZoneFills( zone ).empty() )
+            ++filledZones;
+    }
+
+    BOOST_REQUIRE_GT( filledZones, 0u );
+    BOOST_CHECK_EQUAL( first->DeferredCount(), filledZones );
+
+    for( const BOARD_HISTORY_TEXT::PIECE& piece : first->m_pieces )
+        BOOST_CHECK_MESSAGE( !piece->IsDeferred() || !piece->IsMade(), "a fill was formatted before anyone asked" );
+
+    // Nothing moved, so the second snapshot shares the first's pieces, and what the first makes the second has
+    std::optional<BOARD_HISTORY_TEXT::SNAPSHOT> second = m_text->TakeSnapshot();
+    BOOST_REQUIRE( second );
+    BOOST_REQUIRE_EQUAL( second->m_pieces.size(), first->m_pieces.size() );
+
+    const std::string firstText = first->Join();
+    BOOST_CHECK_EQUAL( firstText, formatWhole( *m_board ) );
+
+    for( size_t ii = 0; ii < first->m_pieces.size(); ++ii )
+    {
+        if( !first->m_pieces[ii]->IsDeferred() )
+            continue;
+
+        BOOST_CHECK( first->m_pieces[ii]->IsMade() );
+
+        // The text of the shared piece is the same string object: it was made once
+        BOOST_CHECK( second->m_pieces[ii] == first->m_pieces[ii] );
+        BOOST_CHECK( &second->m_pieces[ii]->Text() == &first->m_pieces[ii]->Text() );
+    }
+
+    BOOST_CHECK_EQUAL( second->Join(), firstText );
+}
+
+
+// What a deferred fill formats is the zone at the moment of the snapshot: the live zone may be refilled, unfilled,
+// edited or deleted before and while another thread formats it
+BOOST_AUTO_TEST_CASE( DeferredFillsKeepTheMomentOfTheSnapshot )
+{
+    load( "../../../demos/video/video", "video" );
+    m_text->Start();
+    m_text->CatchUpFully();
+
+    std::optional<BOARD_HISTORY_TEXT::SNAPSHOT> snapshot = m_text->TakeSnapshot();
+    BOOST_REQUIRE( snapshot );
+    BOOST_REQUIRE_GT( snapshot->DeferredCount(), 0u );
+
+    const std::string expected = formatWhole( *m_board );
+
+    std::vector<ZONE*> zones( m_board->Zones().begin(), m_board->Zones().end() );
+    BOOST_REQUIRE_GE( zones.size(), 2u );
+
+    // Two threads start formatting while the board is changed under them; the fixture is not touched by them
+    std::atomic<bool> isGo( false );
+    std::string       joinedFirst;
+    std::string       joinedSecond;
+
+    std::thread firstThread(
+            [&]()
+            {
+                while( !isGo.load() )
+                    std::this_thread::yield();
+
+                joinedFirst = snapshot->Join();
+            } );
+
+    std::thread secondThread(
+            [&]()
+            {
+                while( !isGo.load() )
+                    std::this_thread::yield();
+
+                joinedSecond = snapshot->Join();
+            } );
+
+    isGo.store( true );
+
+    // Refill every zone (this replaces its fill polygons), then unfill one and delete another
+    {
+        BOARD_COMMIT fillCommit( &m_toolManager, true, false );
+        ZONE_FILLER  filler( m_board.get(), &fillCommit );
+
+        BOOST_CHECK( filler.Fill( zones ) );
+        push( fillCommit, ZONE_FILL_OP | SKIP_CONNECTIVITY );
+    }
+
+    zones[0]->UnFill();
+
+    {
+        BOARD_COMMIT commit( &m_toolManager, true, false );
+        commit.Remove( zones[1] );
+        push( commit );
+    }
+
+    firstThread.join();
+    secondThread.join();
+
+    BOOST_CHECK( joinedFirst == expected );
+    BOOST_CHECK( joinedSecond == expected );
+    BOOST_CHECK( snapshot->Join() == expected );
+    BOOST_CHECK( formatWhole( *m_board ) != expected );
+
+    // And the cache, told of the changes, now gives the new board, with the old snapshot untouched
+    m_text->OnBoardModified();
+    compare( "after the zones changed under a snapshot" );
+    BOOST_CHECK( snapshot->Join() == expected );
+}
+
+
+// Joining a snapshot on a pool thread while the interface thread takes later snapshots of an edited board: each
+// snapshot joins to the board at its own moment
+BOOST_AUTO_TEST_CASE( SnapshotsJoinedElsewhereWhileTheBoardChanges )
+{
+    load( "../../../demos/video/video", "video" );
+    m_text->Start();
+    m_text->CatchUpFully();
+
+    std::vector<std::string>                  expected;
+    std::vector<BOARD_HISTORY_TEXT::SNAPSHOT> snapshots;
+    std::vector<ZONE*>                        zones( m_board->Zones().begin(), m_board->Zones().end() );
+
+    for( int round = 0; round < 4; ++round )
+    {
+        if( round > 0 )
+        {
+            BOARD_COMMIT commit( &m_toolManager, true, false );
+            commit.Modify( zones[0] );
+            zones[0]->SetZoneName( wxString::Format( wxS( "round %d" ), round ) );
+            push( commit );
+            m_text->OnBoardModified();
+
+            BOARD_COMMIT       fillCommit( &m_toolManager, true, false );
+            ZONE_FILLER        filler( m_board.get(), &fillCommit );
+            std::vector<ZONE*> one = { zones[0] };
+            BOOST_CHECK( filler.Fill( one ) );
+            push( fillCommit, ZONE_FILL_OP | SKIP_CONNECTIVITY );
+            m_text->OnBoardModified();
+        }
+
+        m_text->CatchUpFully();
+
+        std::optional<BOARD_HISTORY_TEXT::SNAPSHOT> snapshot = m_text->TakeSnapshot();
+        BOOST_REQUIRE( snapshot );
+        snapshots.push_back( *snapshot );
+        expected.push_back( formatWhole( *m_board ) );
+    }
+
+    std::vector<std::string> joined( snapshots.size() );
+    std::vector<std::string> joinedAgain( snapshots.size() );
+    std::vector<std::thread> threads;
+
+    // The pool: one thread per snapshot, and a second thread racing each on the same snapshot
+    for( size_t ii = 0; ii < snapshots.size(); ++ii )
+    {
+        threads.emplace_back(
+                [&, ii]()
+                {
+                    joined[ii] = snapshots[ii].Join();
+                } );
+        threads.emplace_back(
+                [&, ii]()
+                {
+                    joinedAgain[ii] = snapshots[ii].Join();
+                } );
+    }
+
+    for( std::thread& thread : threads )
+        thread.join();
+
+    for( size_t ii = 0; ii < snapshots.size(); ++ii )
+    {
+        BOOST_CHECK_MESSAGE( joined[ii] == expected[ii], "snapshot " << ii << " joined to another moment" );
+        BOOST_CHECK_MESSAGE( joinedAgain[ii] == expected[ii], "snapshot " << ii << " joined to another moment, again" );
+    }
+
+    BOOST_CHECK( expected[0] != expected[1] );
+}
+
+
+// With the deferral off the cache formats a zone's fills in the slice, as before, and the text is the same
+BOOST_AUTO_TEST_CASE( ZoneFillsFormattedInTheSliceGiveTheSameText )
+{
+    load( "../../../demos/video/video", "video" );
+    m_text->SetDefersZoneFills( false );
+    m_text->Start();
+    m_text->CatchUpFully();
+
+    std::optional<BOARD_HISTORY_TEXT::SNAPSHOT> snapshot = m_text->TakeSnapshot();
+    BOOST_REQUIRE( snapshot );
+    BOOST_CHECK_EQUAL( snapshot->DeferredCount(), 0u );
+    BOOST_CHECK_EQUAL( snapshot->Join(), formatWhole( *m_board ) );
 }
 
 
