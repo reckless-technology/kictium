@@ -301,8 +301,11 @@ their code fails that build like any other, on MSVC as well as clang.
 
 ## CI
 
-Hosted runners only: `.github/workflows/ci.yml` and `weekly.yml`. Medians measured 2026-12-03 from the Actions run
-history (`gh run view --json jobs`, job start to completion).
+`.github/workflows/ci.yml` and `weekly.yml`. Since #581 `ci.yml`'s `linux`, `changes` and `checks` run on the
+organization's own Linux machines (`linux` on `[self-hosted, Linux, X64]`, one heavy job per machine; the other two on
+the short-job runners, `light`); `windows`, `macos` and every weekly job still run on GitHub's hosted runners. The
+medians below were measured 2026-12-03 on hosted runners, from the Actions run history (`gh run view --json jobs`, job
+start to completion), and are the baseline for the move.
 
 - **Every pull request:** `checks` (source checks, formatting of the changed lines, metadata) and `linux` (build with
   warnings as errors, every ctest test except the UI suite, then the UI smoke suite under Xvfb).
@@ -321,7 +324,8 @@ history (`gh run view --json jobs`, job start to completion).
 
 Toolchains:
 
-- `linux`: Ubuntu 24.04, clang 20, ccache, `-g1`. `KICAD_WERROR` defaults on under clang, so warnings are errors.
+- `linux`: our Linux machines (Ubuntu 24.04 based), clang 20, ccache, `-g1`. `KICAD_WERROR` defaults on under clang,
+  so warnings are errors.
 - `windows`: Windows Server 2025, MSVC `/W4` with warnings as errors (the MSVC default), vcpkg in manifest mode with
   binary archives kept in the Actions cache, ccache. It builds `RelWithDebInfo`'s optimization with no debug
   information (`CMAKE_MSVC_DEBUG_INFORMATION_FORMAT` empty: no `/Z7` or `/Zi`, no `/DEBUG` link); see "Caches" below.
@@ -332,12 +336,13 @@ Scheduling: a push run on `reckless/main` is never cancelled once running. The c
 one pending run, so a newer push replaces a pending one, which ends `cancelled` without starting a job. Quick
 successive merges therefore skip the intermediate runs.
 
-Caches: only `reckless/main` saves them. Pull requests restore what the last push saved and never save their own, since
-a cache saved by a pull request is visible to that branch alone. Each push run prunes the entries it supersedes
-(`.github/scripts/prune-caches.sh`). The repository's Actions cache is capped at 10 GB. The ccache caps are 1 GB for
-Linux, 1 GB for macOS and 3 GB for Windows. Linux and macOS objects use `-g1`, about a tenth of `-g`'s size. On
-2026-11-30 a pull request restored a full 1 GB Linux ccache and hit only 43 % of calls, so 2 GB is the size to try
-next; not yet changed.
+Caches: the `linux` job's ccache stays on the machine that ran it, in the runner's home (`~/.cache/ccache/kictium`, 20
+GB cap), outside the workspace, so every branch shares it and nothing is restored or saved. For `windows` and `macos`,
+only `reckless/main` saves them. Pull requests restore what the last push saved and never save their own, since a cache
+saved by a pull request is visible to that branch alone. Each push run prunes the entries it supersedes
+(`.github/scripts/prune-caches.sh`). The repository's Actions cache is capped at 10 GB. The ccache caps there are 1 GB
+for macOS and 3 GB for Windows. Linux and macOS objects use `-g1`, about a tenth of `-g`'s size. (On 2026-11-30 a hosted
+pull request restored a full 1 GB Linux ccache and hit only 43 % of calls, one reason for #581.)
 
 Windows debug information (#426). Until 2026-12-05 the job compiled with `/Zi`, which ccache refuses, so not one
 Windows compile was cached and a cold build ran past its step limit. With `/Z7`, which ccache takes, the object set
@@ -349,7 +354,8 @@ linker to merge there is no LNK1102 risk. The price is symbols: a Windows crash 
 build, not from CI.
 
 Every Linux job's apt calls retry (`Acquire::Retries=5`, 60-second timeouts), because run 46425132873 failed in
-"Install dependencies" on 503s from the Ubuntu security mirror.
+"Install dependencies" on 503s from the Ubuntu security mirror. The dependencies action installs only the packages
+that are missing, so on our machines, which keep them, it does not touch apt at all.
 
 | Job | Runs measured | Median | Range |
 |---|---|---|---|

@@ -1,21 +1,26 @@
-# Build and test the Reckless fork on GitHub's hosted runners (issue #207, docs in RECKLESS.md, section "CI").
+# Build and test the Reckless fork (issue #207, docs in RECKLESS.md, section "CI"): the Linux jobs on the organization's
+# own Linux machines (#581), windows and macos on GitHub's hosted runners.
 #
 # Three jobs, named for their platform so that a ruleset can require `linux`, `windows` and `macos`:
-#   linux    Ubuntu 24.04, clang 20, ccache. Builds with warnings as errors, runs every ctest test except the UI suite
-#            (qa_common, qa_sch, qa_pcb, qa_cli through pytest, the version and product-name checks), then runs
-#            the UI smoke suite under Xvfb as a gating step. Runs on every pull request and every push.
+#   linux    Our Linux machines (Ubuntu 24.04 based), clang 20, a ccache kept on the machine. Builds with warnings as
+#            errors, runs every ctest test except the UI suite (qa_common, qa_sch, qa_pcb, qa_cli through pytest, the
+#            version and product-name checks), then runs the UI smoke suite under Xvfb as a gating step. Runs on every
+#            pull request and every push.
 #   windows  Windows Server 2025, MSVC /W4 /WX, vcpkg in manifest mode (binary archives kept in GitHub's cache), ccache.
 #   macos    macOS 15 on arm64, Apple clang, Homebrew dependencies, ccache.
+# changes and checks run on the short-job runners (`light`).
 # Pull requests run the linux job only. windows and macos run on a push to reckless/main and by hand
-# (workflow_dispatch), not on pull requests: the owner's decision of 2026-11-30, Linux-first while the macOS runner's concurrency
-# is the bottleneck. A push run on reckless/main is never cancelled, so it always finishes and saves the shared caches.
-# A change of documentation or whitespace alone builds nothing: the changes job classifies it first (#563).
-# Caches (RECKLESS.md, "CI"): the repository's Actions cache is capped at 10 GB, and a cache saved on a pull request is
-# visible to that branch only. So pull requests restore the caches a push to reckless/main saved and never save their
-# own, and the push run prunes the entries it supersedes. The Linux and macOS objects are compiled with -g1: line
-# tables and function names, which backtraces and the tests need, and about a tenth of -g's size (measured: 103 MB
-# against 9 MB of objects over 24 sampled translation units), so a 1 GB ccache holds the whole object set, where a 3 GB
-# one evicted and hit 1.5 % of the time.
+# (workflow_dispatch), not on pull requests: the owner's decision of 2026-11-30, Linux-first while the macOS runner's
+# concurrency is the bottleneck. A push run on reckless/main is never cancelled, so it always finishes and saves the
+# shared caches. A change of documentation or whitespace alone builds nothing: the changes job classifies it first
+# (#563).
+# Caches (RECKLESS.md, "CI"): the linux job's ccache lives on the machine that ran it, shared by every branch, so it is
+# never restored or saved. For windows and macos, the repository's Actions cache is capped at 10 GB, and a cache saved
+# on a pull request is visible to that branch only. So pull requests restore the caches a push to reckless/main saved
+# and never save their own, and the push run prunes the entries it supersedes. The Linux and macOS objects are
+# compiled with -g1: line tables and function names, which backtraces and the tests need, and about a tenth of -g's
+# size (measured: 103 MB against 9 MB of objects over 24 sampled translation units), so a 1 GB ccache holds the whole
+# object set, where a 3 GB one evicted and hit 1.5 % of the time.
 name: CI
 
 on:
@@ -42,7 +47,7 @@ jobs:
   # runs every time; a workflow_dispatch, or a run with no base to compare against, builds everything.
   changes:
     name: changes
-    runs-on: ubuntu-24.04
+    runs-on: [light]
     timeout-minutes: 10
     outputs:
       build: ${{ steps.classify.outputs.build }}
@@ -76,7 +81,7 @@ jobs:
   # Cheap source checks, ported from upstream's GitLab pipeline: no build, one light job. A failure here is the change's.
   checks:
     name: checks
-    runs-on: ubuntu-24.04
+    runs-on: [light]
     timeout-minutes: 30
     steps:
       - name: Check out
@@ -135,12 +140,13 @@ jobs:
     name: linux
     needs: changes
     if: needs.changes.outputs.build == 'true'
-    runs-on: ubuntu-24.04
+    # Any of our Linux machines: one heavy job at a time each, all its cores and memory
+    runs-on: [self-hosted, Linux, X64]
     timeout-minutes: 360
     env:
-      CCACHE_DIR: ${{ github.workspace }}/.ccache
       CCACHE_BASEDIR: ${{ github.workspace }}
-      CCACHE_MAXSIZE: 1G
+      # The whole object set of one configuration is about 1 GB at -g1; 20 GB holds several branches' worth
+      CCACHE_MAXSIZE: 20G
       CCACHE_SLOPPINESS: pch_defines,time_macros
     steps:
       - name: Check out
@@ -149,13 +155,9 @@ jobs:
       - name: Install dependencies
         uses: ./.github/actions/linux-dependencies
 
-      - name: Restore ccache
-        id: ccache
-        uses: actions/cache/restore@v4
-        with:
-          path: .ccache
-          key: ccache-linux-${{ github.run_id }}
-          restore-keys: ccache-linux-
+      # Kept in the runner's home on each machine, outside the workspace, so the checkout's clean never removes it
+      - name: Use the machine's ccache
+        run: echo "CCACHE_DIR=$HOME/.cache/ccache/kictium" >> "$GITHUB_ENV"
 
       - name: Configure
         run: |
@@ -175,20 +177,6 @@ jobs:
         run: |
           cmake --build build -- -k 0
           ccache --show-stats -vv
-
-      - name: Save ccache
-        if: always() && steps.ccache.outcome == 'success' && github.ref == 'refs/heads/reckless/main'
-        uses: actions/cache/save@v4
-        with:
-          path: .ccache
-          key: ccache-linux-${{ github.run_id }}
-
-      - name: Prune superseded caches
-        if: always() && github.ref == 'refs/heads/reckless/main'
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: ./.github/scripts/prune-caches.sh ccache-linux-
 
       - name: Test
         # qa_kiplatform needs a display connection, so the tests run under Xvfb
