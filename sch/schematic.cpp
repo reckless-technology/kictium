@@ -3742,32 +3742,6 @@ bool SCHEMATIC::ReloadProjectVariants()
 
 namespace
 {
-/**
- * A sheet's text handed to the commit task as a piece.  Asking for the text is how the saver learns that the task
- * took it up: a cycle dropped before the task ran (another saver was not ready) never asks, and the sheet is then
- * handed over again.
- */
-class HISTORY_SHEET_PIECE : public HISTORY_DEFERRED_TEXT
-{
-public:
-    HISTORY_SHEET_PIECE( std::shared_ptr<const std::string> aText, std::shared_ptr<std::atomic<bool>> aIsConsumed ) :
-            m_text( std::move( aText ) ),
-            m_isConsumed( std::move( aIsConsumed ) )
-    {
-    }
-
-    const std::string& Text() const override
-    {
-        m_isConsumed->store( true, std::memory_order_release );
-        return *m_text;
-    }
-
-private:
-    std::shared_ptr<const std::string> m_text;
-    std::shared_ptr<std::atomic<bool>> m_isConsumed;
-};
-
-
 /// What every sheet's text reads that is not in its own screen: the hierarchy, the references' suffixes, the project.
 std::string historyContextKey( const SCHEMATIC& aSchematic, const SCH_SHEET_LIST& aSheetList )
 {
@@ -3983,7 +3957,8 @@ HISTORY_SAVER_RESULT SCHEMATIC::SaveToHistory( const wxString& aProjectPath, std
 
                 kept.text = std::make_shared<const std::string>( std::move( formatter.MutableString() ) );
                 kept.contentStamp = screen->GetContentStamp();
-                kept.isHandedOver = false;
+                kept.handOver = HISTORY_HAND_OVER();
+                ++kept.textVersion;
                 ++m_historySheetsFormatted;
 
                 // Formatting embeds the fonts in use, which the key reads
@@ -3998,22 +3973,19 @@ HISTORY_SAVER_RESULT SCHEMATIC::SaveToHistory( const wxString& aProjectPath, std
             }
         }
 
-        // A sheet the commit task has taken up at this text, under this name, is in the history already
-        if( !filterClean && kept.isHandedOver && kept.relativePath == rel && kept.isConsumed
-            && kept.isConsumed->load( std::memory_order_acquire ) )
-        {
+        // A sheet whose text the history stored, under this name, is in the history already.  A hand-over the history
+        // dropped or failed to commit is offered again.
+        if( !filterClean && kept.relativePath == rel && kept.handOver.IsStored( kept.textVersion ) )
             continue;
-        }
 
         kept.relativePath = rel;
-        kept.isHandedOver = true;
-        kept.isConsumed = std::make_shared<std::atomic<bool>>( false );
 
         HISTORY_FILE_DATA entry;
         entry.relativePath = rel;
-        entry.pieces.emplace_back( std::make_shared<const HISTORY_SHEET_PIECE>( kept.text, kept.isConsumed ) );
+        entry.pieces.emplace_back( kept.text );
         entry.prettify = true;
         entry.formatMode = mode;
+        kept.handOver.Record( entry, kept.textVersion );
         aFileData.push_back( std::move( entry ) );
 
         wxLogTrace( traceAutoSave, wxS( "[history] sch saver handed over %zu bytes for '%s' -> '%s'" ),
