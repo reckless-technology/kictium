@@ -316,8 +316,11 @@ The whole tree is formatted, not only changed lines (#567): every file `.gitattr
 
 ## CI
 
-Hosted runners only: `.github/workflows/ci.yml` and `weekly.yml`. Medians measured 2026-12-03 from the Actions run
-history (`gh run view --json jobs`, job start to completion).
+`.github/workflows/ci.yml` and `weekly.yml`. Since #602 `ci.yml`'s `windows` and `macos` run on the organization's own
+machines (`windows` on `[self-hosted, Windows, X64]`, `macos` on `[self-hosted, macOS, ARM64, mac-0]`, one heavy job
+per machine); the other jobs, and every weekly job, run on GitHub's hosted runners. The medians in the table below were
+measured 2026-12-03 on hosted runners, from the Actions run history (`gh run view --json jobs`, job start to
+completion), and are the baseline for the move.
 
 - **Every pull request:** `checks` (source checks, formatting of the whole tree, metadata) and `linux` (build with
   warnings as errors, every ctest test except the UI suite, then the UI smoke suite under Xvfb).
@@ -337,22 +340,40 @@ history (`gh run view --json jobs`, job start to completion).
 Toolchains:
 
 - `linux`: Ubuntu 24.04, clang 20, ccache, `-g1`. `KICAD_WERROR` defaults on under clang, so warnings are errors.
-- `windows`: Windows Server 2025, MSVC `/W4` with warnings as errors (the MSVC default), vcpkg in manifest mode with
-  binary archives kept in the Actions cache, ccache. It builds `RelWithDebInfo`'s optimization with no debug
-  information (`CMAKE_MSVC_DEBUG_INFORMATION_FORMAT` empty: no `/Z7` or `/Zi`, no `/DEBUG` link); see "Caches" below.
-- `macos`: macOS 15 on arm64, Apple clang, Homebrew dependencies, ccache, `-g1`. It sets `KICAD_WERROR=ON` explicitly.
-  Its deployment target is 15.0 (`MACOS_MIN_VERSION`), not the runner's own version.
+- `windows`: our Windows machine (Windows 11), Visual Studio Build Tools 2026 with MSVC 14.52, the same compiler as the
+  hosted `windows-2025-vs2026` image, `/W4` with warnings as errors (the MSVC default); vcpkg in manifest mode at a
+  pinned tool commit (`VCPKG_COMMIT`), its binary archives kept on the machine; ccache. It builds `RelWithDebInfo`'s
+  optimization with no debug information (`CMAKE_MSVC_DEBUG_INFORMATION_FORMAT` empty: no `/Z7` or `/Zi`, no `/DEBUG`
+  link); see "Caches" below.
+- `macos`: our arm64 Mac, which runs a newer macOS than the hosted `macos-15` image and has the Command Line Tools
+  rather than Xcode, so it compiles with a newer Apple clang against a newer SDK; Homebrew dependencies; ccache; `-g1`.
+  It sets `KICAD_WERROR=ON` explicitly. Its deployment target is still 15.0 (`MACOS_MIN_VERSION`), whatever the machine
+  runs. `KICAD_HOUSE_THEME` compiles the accent color with Xcode's `actool`, so the machine needs Xcode as well.
 
 Scheduling: a push run on `reckless/main` is never cancelled once running. The concurrency group holds one running and
 one pending run, so a newer push replaces a pending one, which ends `cancelled` without starting a job. Quick
 successive merges therefore skip the intermediate runs.
 
-Caches: only `reckless/main` saves them. Pull requests restore what the last push saved and never save their own, since
-a cache saved by a pull request is visible to that branch alone. Each push run prunes the entries it supersedes
-(`.github/scripts/prune-caches.sh`). The repository's Actions cache is capped at 10 GB. The ccache caps are 1 GB for
-Linux, 1 GB for macOS and 3 GB for Windows. Linux and macOS objects use `-g1`, about a tenth of `-g`'s size. On
-2026-11-30 a pull request restored a full 1 GB Linux ccache and hit only 43 % of calls, so 2 GB is the size to try
-next; not yet changed.
+Caches: `windows` and `macos` keep everything on the machine that runs them, shared by every branch, so nothing is
+restored or saved, and each install step installs only what is missing:
+
+- `windows`: ccache (a pinned release, `C:\ci-tools\ccache-<version>`) and vcpkg (`C:\vcpkg` at `VCPKG_COMMIT`), each
+  installed once; the ccache (20 GB cap), the vcpkg binary archives and the build tree beside the checkout, in the
+  runner's work directory (`<runner>\_work\kictium\{ccache,vcpkg-archives,build}`), which the machine's antivirus
+  does not scan. A failed vcpkg port's logs are in `C:\vb` until the job copies them out.
+- `macos`: on the machine's data SSD, `/Volumes/reckless-data/kictium-ci/`: the ccache (20 GB cap), nng 1.x,
+  kicad-mac-builder with its wxWidgets and ngspice, and the build tree. The last two are named for the wxWidgets fork's
+  commit, kicad-mac-builder's and the deployment target, so a change of any starts new ones and deletes the old.
+  Homebrew installs only formulas that are missing and never upgrades one (other repositories' jobs use them).
+- A run by hand with `fresh` deletes the kept build trees first; the caches stay. A kept tree keeps its CMake cache, so
+  every configure passes every setting.
+
+`linux` keeps its ccache in the Actions cache: only `reckless/main` saves it. Pull requests restore what the last push
+saved and never save their own, since a cache saved by a pull request is visible to that branch alone. Each push run
+prunes the entries it supersedes (`.github/scripts/prune-caches.sh`). The repository's Actions cache is capped at
+10 GB; the Linux ccache cap is 1 GB. Linux and macOS objects use `-g1`, about a tenth of `-g`'s size. On 2026-11-30 a
+pull request restored a full 1 GB Linux ccache and hit only 43 % of calls, so 2 GB is the size to try next; not yet
+changed.
 
 Windows debug information (#426). Until 2026-12-05 the job compiled with `/Zi`, which ccache refuses, so not one
 Windows compile was cached and a cold build ran past its step limit. With `/Z7`, which ccache takes, the object set
@@ -372,6 +393,17 @@ Every Linux job's apt calls retry (`Acquire::Retries=5`, 60-second timeouts), be
 | `checks`, pull requests | last 5 successful | 6.2 min | 3.5 to 9.4 |
 | `windows`, `reckless/main` | last 5 completed | 204.3 min | 132.1 to 204.4 (one passed, four failed) |
 | `macos`, `reckless/main` | last 5 completed | 86.7 min | 76.0 to 92.2 (all failed) |
+
+On our machines (#602, measured 2026-12-10, job start to completion; macOS on a proof branch with `KICAD_HOUSE_THEME`
+off, since the Mac had no Xcode):
+
+| Job | Cold (nothing kept) | Warm, same sources | Warm, a batch's changes (Windows 285 compiles, macOS 324) |
+|---|---|---|---|
+| `windows` | 154.8 min: vcpkg 79.4, build 70.3, tests 3.9 | 4.8 min: build 0.4, tests 3.6 | 11.5 min: build 7.3, tests 3.5 |
+| `macos` | 15.6 min: build 11.6, tests 3.7 (wxWidgets and ngspice 3.2 more, once) | | 5.1 min: build 1.6, tests 3.2 |
+
+A warm run's test step is about one test long: `qa_pcb_drc_check_board` and `qa_pcb_other` take 210 s each on Windows
+and `qa_pcb_ipc2581` 190 s on macOS, with everything else finished beside them.
 
 None of the last 50 runs on `reckless/main` passed as a whole, while the Windows test step was `continue-on-error`.
 Since #426 it gates `windows`, as the test step gates `linux`.
