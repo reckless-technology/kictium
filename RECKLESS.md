@@ -320,7 +320,7 @@ Hosted runners only: `.github/workflows/ci.yml` and `weekly.yml`. Medians measur
 history (`gh run view --json jobs`, job start to completion).
 
 - **Every pull request:** `checks` (source checks, formatting of the whole tree, metadata) and `linux` (build with
-  warnings as errors, every ctest test except the UI suite, then the UI smoke suite under Xvfb).
+  warnings as errors, every ctest test except the UI suite, then the UI smoke suite, its cases side by side, each in its own Xvfb).
 - **Every push to `reckless/main`, and by hand:** those two plus `windows` and `macos`. Neither of the last two runs on
   a pull request, so a Windows or macOS break shows after the merge.
 - **Documentation or whitespace alone builds nothing** (#563). A first job, `changes`, classifies the change with
@@ -381,9 +381,11 @@ The UI smoke suite gates pull requests on hosted Linux: its step has no `continu
 
 To reproduce a hosted Linux UI failure locally:
 
-    env -u DISPLAY xvfb-run -a ctest -L ui --output-on-failure
+    env -u DISPLAY -u WAYLAND_DISPLAY ctest -L ui -j 8 --output-on-failure
 
-`env -u DISPLAY` stops the suite reaching a real display; `xvfb-run -a` supplies a virtual one.
+`env -u DISPLAY -u WAYLAND_DISPLAY` stops the suite reaching a real display. No `xvfb-run` is needed: every case starts
+its own Xvfb, and the cases share nothing, so `-j` runs them side by side (CI uses one per hardware thread; leave `-j`
+off to run them one at a time).
 
 ## Commits
 

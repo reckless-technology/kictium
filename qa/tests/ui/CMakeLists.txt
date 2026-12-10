@@ -44,10 +44,10 @@ function( kicad_add_ui_test aName aScript )
     set_tests_properties( ${aName} PROPERTIES
         LABELS ui
         TIMEOUT ${KICAD_QA_TIMEOUT_300}
-        SKIP_RETURN_CODE 77
-        # a case runs one editor in its own Xvfb, but the editors and the 3D viewer are heavy: do not run them in
-        # parallel with each other under `ctest -j`
-        RESOURCE_LOCK kicad_ui_display )
+        SKIP_RETURN_CODE 77 )
+    # No RESOURCE_LOCK (it serialized the whole suite until #590): a case holds nothing another case holds. Its own
+    # Xvfb, its own home, configuration, cache and temporary directories, and a private copy of its demo project
+    # (qa/tests/ui/README.md, "Running in parallel"), so `ctest -j N` runs N cases side by side.
 endfunction()
 
 kicad_add_ui_test( ui_startup_pcb           case_startup.py --editor pcb )

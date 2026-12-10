@@ -283,15 +283,16 @@ class UiSession:
         self.documents_home = os.path.join( self.work_dir, 'documents' )
         cache_home = os.path.join( self.work_dir, 'cache' )
         data_home = os.path.join( self.work_dir, 'data' )
+        temporary_home = os.path.join( self.work_dir, 'tmp' )
 
-        for path in ( home, self.config_home, self.documents_home, cache_home, data_home ):
+        for path in ( home, self.config_home, self.documents_home, cache_home, data_home, temporary_home ):
             os.makedirs( path, exist_ok = True )
 
         env = {}
 
         # Keep only what the toolkits need to find their libraries, then point everything else into the scratch tree.
         # DISPLAY and WAYLAND_DISPLAY are never inherited: the suite never touches the real display.
-        for name in ( 'PATH', 'LD_LIBRARY_PATH', 'TMPDIR', 'ASAN_OPTIONS', 'UBSAN_OPTIONS', 'LSAN_OPTIONS' ):
+        for name in ( 'PATH', 'LD_LIBRARY_PATH', 'ASAN_OPTIONS', 'UBSAN_OPTIONS', 'LSAN_OPTIONS' ):
             if name in os.environ:
                 env[name] = os.environ[name]
 
@@ -302,6 +303,13 @@ class UiSession:
             'XDG_DATA_HOME': data_home,
             'XDG_CACHE_HOME': cache_home,
             'XDG_RUNTIME_DIR': home,
+            # a private temporary directory too: cases run side by side (ctest -j), and the editors, the toolkits and
+            # the sanitizers' logs must not share /tmp's names
+            'TMPDIR': temporary_home,
+            # No session bus, and none auto-launched: GTK under the case's Xvfb would start a dbus-daemon that outlives
+            # the case (one per case, piling up under ctest -j), which can in turn activate the document portal and
+            # mount a FUSE file system in the cache directory. Nothing in the suite needs a bus.
+            'DBUS_SESSION_BUS_ADDRESS': 'unix:path=' + os.path.join( home, 'no-bus' ),
             'KICAD_CONFIG_HOME': self.config_home,
             'KICAD_DOCUMENTS_HOME': self.documents_home,
             'KICAD_CACHE_HOME': cache_home,
@@ -1278,6 +1286,7 @@ gtk-xft-dpi=98304
         # behind a key or a pointer move, so a picture that differs is captured again (after waiting for the screen to
         # settle) until it matches or CHECK_SETTLE_TIME has passed; a real difference stays a difference throughout.
         actual = None
+        differing = None
 
         if not self.update_references and os.path.exists( reference ):
             deadline = time.monotonic() + self.CHECK_SETTLE_TIME * TIME_SCALE
@@ -1306,7 +1315,10 @@ gtk-xft-dpi=98304
             raise CaseFailure( 'no reference %s (generate it with KICAD_UI_UPDATE_REFERENCES=1)' % reference )
 
         diff = os.path.join( self.output_dir, '%s.%s.diff.png' % ( self.case_name, name ) )
-        differing = self.compare_files( actual, reference, fuzz, threshold, masks, diff )
+
+        # The loop above compared the picture already: only a picture that differs is compared again, for its diff
+        if differing is None or differing > threshold:
+            differing = self.compare_files( actual, reference, fuzz, threshold, masks, diff )
 
         if differing > threshold:
             raise CaseFailure( '%s differs from its reference in %d pixels (allowed %d, fuzz %s%%)\n'

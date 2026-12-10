@@ -3,7 +3,7 @@
 # Three jobs, named for their platform so that a ruleset can require `linux`, `windows` and `macos`:
 #   linux    Ubuntu 24.04, clang 20, ccache. Builds with warnings as errors, runs every ctest test except the UI suite
 #            (qa_common, qa_sch, qa_pcb, qa_cli through pytest, the version and product-name checks), then runs
-#            the UI smoke suite under Xvfb as a gating step. Runs on every pull request and every push.
+#            the UI smoke suite (each case in its own Xvfb, side by side) as a gating step. Runs on every pull request and every push.
 #   windows  Windows Server 2025, MSVC /W4 /WX, vcpkg in manifest mode (binary archives kept in GitHub's cache), ccache.
 #   macos    macOS 15 on arm64, Apple clang, Homebrew dependencies, ccache.
 # Pull requests run the linux job only. windows and macos run on a push to reckless/main and by hand
@@ -196,9 +196,14 @@ jobs:
       # Gating. The pictures are the same as a desktop's because the harness pins the fonts and the GTK theme and the
       # dependencies action installs the icon theme and the SVG loader GTK needs to draw it. The differences are
       # uploaded below when it fails. The references are never regenerated to the runner.
+      # Run side by side, one case per hardware thread (#590): a case is mostly waiting for its editor, and holds nothing
+      # another case holds (qa/tests/ui/README.md, "Running in parallel"). Every case starts its own Xvfb, so no outer
+      # xvfb-run, and env -u DISPLAY keeps the suite off any display the runner has.
       - name: UI smoke suite
         if: always()
-        run: xvfb-run -a ctest --test-dir build -L ui --output-on-failure --output-log build/ctest-ui.log
+        run: |
+          env -u DISPLAY -u WAYLAND_DISPLAY ctest --test-dir build -L ui -j "$(nproc)" \
+            --output-on-failure --output-log build/ctest-ui.log
 
       - name: Upload test logs
         if: always()
