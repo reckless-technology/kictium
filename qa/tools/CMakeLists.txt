@@ -28,6 +28,7 @@ add_subdirectory( sch_tools )
 add_subdirectory( pcb_tools )
 add_subdirectory( drc_benchmark )
 add_subdirectory( drc_scoped_timing )
+add_subdirectory( history_save_timing )
 
 if( KICAD_BUILD_PEGTL_DEBUG_TOOL )
     add_subdirectory( pegtl )
