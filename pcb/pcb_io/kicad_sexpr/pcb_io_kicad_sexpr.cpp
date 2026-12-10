@@ -311,8 +311,7 @@ void PCB_IO_KICAD_SEXPR::SaveBoard( const wxString& aFileName, BOARD& aBoard,
 }
 
 
-void PCB_IO_KICAD_SEXPR::FormatBoardToFormatter( OUTPUTFORMATTER* aOut, BOARD* aBoard,
-                                                 const std::map<std::string, UTF8>* aProperties )
+void PCB_IO_KICAD_SEXPR::beginBoard( BOARD* aBoard, const std::map<std::string, UTF8>* aProperties )
 {
     init( aProperties );
 
@@ -324,13 +323,68 @@ void PCB_IO_KICAD_SEXPR::FormatBoardToFormatter( OUTPUTFORMATTER* aOut, BOARD* a
         m_board->EmbedFonts();
     else
         m_board->GetEmbeddedFiles()->ClearEmbeddedFonts();
+}
+
+
+void PCB_IO_KICAD_SEXPR::formatFileOpening() const
+{
+    m_out->Print( "(kicad_pcb (version %d) (generator \"pcbnew\") (generator_version %s)", SEXPR_BOARD_FILE_VERSION,
+                  m_out->Quotew( GetMajorMinorVersion() ).c_str() );
+}
+
+
+void PCB_IO_KICAD_SEXPR::FormatBoardToFormatter( OUTPUTFORMATTER* aOut, BOARD* aBoard,
+                                                 const std::map<std::string, UTF8>* aProperties )
+{
+    beginBoard( aBoard, aProperties );
 
     m_out = aOut;
 
-    m_out->Print( "(kicad_pcb (version %d) (generator \"pcbnew\") (generator_version %s)", SEXPR_BOARD_FILE_VERSION,
-                  m_out->Quotew( GetMajorMinorVersion() ).c_str() );
+    formatFileOpening();
 
     Format( aBoard );
+
+    m_out->Print( ")" );
+
+    m_out = nullptr;
+}
+
+
+void PCB_IO_KICAD_SEXPR::FormatBoardOpening( OUTPUTFORMATTER* aOut, BOARD* aBoard,
+                                             const std::map<std::string, UTF8>* aProperties )
+{
+    beginBoard( aBoard, aProperties );
+
+    m_out = aOut;
+
+    formatFileOpening();
+    formatHeader( aBoard );
+
+    m_out = nullptr;
+}
+
+
+void PCB_IO_KICAD_SEXPR::FormatBoardItem( OUTPUTFORMATTER* aOut, const BOARD_ITEM* aItem )
+{
+    wxASSERT_MSG( m_board, wxT( "FormatBoardItem() needs FormatBoardOpening() first, on the same writer" ) );
+
+    m_out = aOut;
+
+    Format( aItem );
+
+    m_out = nullptr;
+}
+
+
+void PCB_IO_KICAD_SEXPR::FormatBoardClosing( OUTPUTFORMATTER* aOut, const BOARD* aBoard )
+{
+    m_out = aOut;
+
+    // Only the footprints matter to the closing (their embedded files), so sort those and no other item
+    const std::set<BOARD_ITEM*, BOARD_ITEM::ptr_cmp> sortedFootprints( aBoard->Footprints().begin(),
+                                                                       aBoard->Footprints().end() );
+
+    formatBoardTail( aBoard, std::vector<const BOARD_ITEM*>( sortedFootprints.begin(), sortedFootprints.end() ) );
 
     m_out->Print( ")" );
 
@@ -853,7 +907,7 @@ void PCB_IO_KICAD_SEXPR::formatTeardropParameters( const TEARDROP_PARAMETERS& td
 }
 
 
-void PCB_IO_KICAD_SEXPR::format( const BOARD* aBoard ) const
+std::vector<const BOARD_ITEM*> PCB_IO_KICAD_SEXPR::GetBoardItemsInFileOrder( const BOARD* aBoard )
 {
     std::set<BOARD_ITEM*, BOARD_ITEM::ptr_cmp>  sorted_footprints( aBoard->Footprints().begin(),
                                                                    aBoard->Footprints().end() );
@@ -866,42 +920,45 @@ void PCB_IO_KICAD_SEXPR::format( const BOARD* aBoard ) const
                                                                    aBoard->Generators().end() );
     std::set<BOARD_ITEM*, BOARD_ITEM::ptr_cmp>  sorted_constraints( aBoard->Constraints().begin(),
                                                                     aBoard->Constraints().end() );
+
+    std::vector<const BOARD_ITEM*> items;
+
+    items.reserve( sorted_footprints.size() + sorted_drawings.size() + sorted_tracks.size() + sorted_points.size()
+                   + sorted_zones.size() + sorted_groups.size() + sorted_generators.size()
+                   + sorted_constraints.size() );
+
+    // The footprints, then the graphical items on the board (not owned by a footprint), the points, the tracks and
+    // vias, the polygon (newer technology) zones, the groups and the generators.  Do not save PCB_MARKERs, they can
+    // be regenerated easily.  The geometric constraints come last, after every item they may reference.
+    items.insert( items.end(), sorted_footprints.begin(), sorted_footprints.end() );
+    items.insert( items.end(), sorted_drawings.begin(), sorted_drawings.end() );
+    items.insert( items.end(), sorted_points.begin(), sorted_points.end() );
+    items.insert( items.end(), sorted_tracks.begin(), sorted_tracks.end() );
+    items.insert( items.end(), sorted_zones.begin(), sorted_zones.end() );
+    items.insert( items.end(), sorted_groups.begin(), sorted_groups.end() );
+    items.insert( items.end(), sorted_generators.begin(), sorted_generators.end() );
+    items.insert( items.end(), sorted_constraints.begin(), sorted_constraints.end() );
+
+    return items;
+}
+
+
+void PCB_IO_KICAD_SEXPR::format( const BOARD* aBoard ) const
+{
     formatHeader( aBoard );
 
-    // Save the footprints.
-    for( BOARD_ITEM* footprint : sorted_footprints )
-        Format( footprint );
+    const std::vector<const BOARD_ITEM*> items = GetBoardItemsInFileOrder( aBoard );
 
-    // Save the graphical items on the board (not owned by a footprint)
-    for( BOARD_ITEM* item : sorted_drawings )
+    for( const BOARD_ITEM* item : items )
         Format( item );
 
-    // Save the points
-    for( PCB_POINT* point : sorted_points )
-        Format( point );
+    formatBoardTail( aBoard, items );
+}
 
-    // Do not save PCB_MARKERs, they can be regenerated easily.
 
-    // Save the tracks and vias.
-    for( PCB_TRACK* track : sorted_tracks )
-        Format( track );
-
-    // Save the polygon (which are the newer technology) zones.
-    for( auto zone : sorted_zones )
-        Format( zone );
-
-    // Save the groups
-    for( BOARD_ITEM* group : sorted_groups )
-        Format( group );
-
-    // Save the generators
-    for( BOARD_ITEM* gen : sorted_generators )
-        Format( gen );
-
-    // Save the geometric constraints last, after every item they may reference.
-    for( BOARD_ITEM* constraint : sorted_constraints )
-        Format( constraint );
-
+void PCB_IO_KICAD_SEXPR::formatBoardTail( const BOARD*                          aBoard,
+                                          const std::vector<const BOARD_ITEM*>& aItemsInFileOrder ) const
+{
     // After writing all items, write the aggregated net chains section (if any)
     struct CHAIN_INFO
     {
@@ -987,9 +1044,12 @@ void PCB_IO_KICAD_SEXPR::format( const BOARD* aBoard ) const
     for( auto& file : aBoard->GetEmbeddedFiles()->EmbeddedFileMap() )
         files_to_write.AddFile( file.second );
 
-    for( BOARD_ITEM* item : sorted_footprints )
+    for( const BOARD_ITEM* item : aItemsInFileOrder )
     {
-        FOOTPRINT* fp = static_cast<FOOTPRINT*>( item );
+        if( item->Type() != PCB_FOOTPRINT_T )
+            continue;
+
+        const FOOTPRINT* fp = static_cast<const FOOTPRINT*>( item );
 
         for( auto& file : fp->GetEmbeddedFiles()->EmbeddedFileMap() )
             files_to_write.AddFile( file.second );

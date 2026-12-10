@@ -27,8 +27,10 @@
 
 #include <richio.h>
 #include <atomic>
+#include <map>
 #include <string>
 #include <optional>
+#include <vector>
 #include <layer_ids.h>
 #include <zone_settings.h>
 #include <lset.h>
@@ -401,6 +403,36 @@ public:
     void FormatBoardToFormatter( OUTPUTFORMATTER* aOut, BOARD* aBoard,
                                  const std::map<std::string, UTF8>* aProperties = nullptr );
 
+    /**
+     * Serialize the start of a board file: the opening line with the version, then the general, layers, setup,
+     * properties and variants sections.  This and the next two functions split what #FormatBoardToFormatter writes
+     * as one: this opening, each top-level item of #GetBoardItemsInFileOrder through #FormatBoardItem, then
+     * #FormatBoardClosing, concatenated, are the same bytes.
+     *
+     * Like #FormatBoardToFormatter this brings the board's embedded fonts up to date.  The caller owns the
+     * formatter.  Items are formatted by the writer this was called on, so call this first and use the same
+     * writer for the items.
+     */
+    void FormatBoardOpening( OUTPUTFORMATTER* aOut, BOARD* aBoard,
+                             const std::map<std::string, UTF8>* aProperties = nullptr );
+
+    /**
+     * Serialize one top-level item of the board the writer last opened with #FormatBoardOpening.
+     */
+    void FormatBoardItem( OUTPUTFORMATTER* aOut, const BOARD_ITEM* aItem );
+
+    /**
+     * Serialize the end of a board file: the net chains, the embedded files and the closing parenthesis.
+     */
+    void FormatBoardClosing( OUTPUTFORMATTER* aOut, const BOARD* aBoard );
+
+    /**
+     * The top-level items of \a aBoard in the order the file stores them: footprints, drawings, points, tracks and
+     * vias, zones, groups, generators and constraints, each in the formatter's own sort order.  Markers are not
+     * saved and so are not listed.
+     */
+    static std::vector<const BOARD_ITEM*> GetBoardItemsInFileOrder( const BOARD* aBoard );
+
     void DoLoad( LINE_READER& aReader, BOARD& aBoard, bool aIsNewLoad, const std::map<std::string, UTF8>* aProperties,
                  PROGRESS_REPORTER* aProgressReporter, unsigned aLineCount );
 
@@ -519,6 +551,16 @@ protected:
 
 private:
     void format( const BOARD* aBoard ) const;
+
+    /// Prepare to write \a aBoard: reset the writer and bring the embedded fonts up to date.
+    void beginBoard( BOARD* aBoard, const std::map<std::string, UTF8>* aProperties );
+
+    /// The file's opening line, with its version.
+    void formatFileOpening() const;
+
+    /// What follows the items: the net chains and the embedded files.  \a aItemsInFileOrder lists the items in file
+    /// order, of which only the footprints are read.
+    void formatBoardTail( const BOARD* aBoard, const std::vector<const BOARD_ITEM*>& aItemsInFileOrder ) const;
 
     void format( const PCB_DIMENSION_BASE* aDimension ) const;
 
