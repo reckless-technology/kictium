@@ -1522,6 +1522,77 @@ void PCB_IO_KICAD_SEXPR::formatInitialComments( const FOOTPRINT* aFootprint ) co
 
 void PCB_IO_KICAD_SEXPR::format( const FOOTPRINT* aFootprint, bool aInLibFile ) const
 {
+    formatFootprintOpening( aFootprint, aInLibFile );
+
+    for( const BOARD_ITEM* child : GetFootprintChildrenInFileOrder( aFootprint ) )
+        Format( child );
+
+    formatFootprintClosing( aFootprint );
+}
+
+
+void PCB_IO_KICAD_SEXPR::FormatFootprintOpening( OUTPUTFORMATTER* aOut, const FOOTPRINT* aFootprint )
+{
+    wxASSERT_MSG( m_board, wxT( "FormatFootprintOpening() needs FormatBoardOpening() first, on the same writer" ) );
+
+    m_out = aOut;
+    formatFootprintOpening( aFootprint, false );
+    m_out = nullptr;
+}
+
+
+std::vector<const BOARD_ITEM*> PCB_IO_KICAD_SEXPR::GetFootprintChildrenInFileOrder( const FOOTPRINT* aFootprint )
+{
+    // Sets, as the footprint's text has always been written: a child equal to another under its kind's comparator is
+    // written once
+    const std::set<PAD*, FOOTPRINT::cmp_pads> sortedPads( aFootprint->Pads().begin(), aFootprint->Pads().end() );
+    const std::set<BOARD_ITEM*, FOOTPRINT::cmp_drawings> sortedDrawings( aFootprint->GraphicalItems().begin(),
+                                                                         aFootprint->GraphicalItems().end() );
+    const std::set<PCB_POINT*, PCB_POINT::cmp_points>    sortedPoints( aFootprint->Points().begin(),
+                                                                       aFootprint->Points().end() );
+    const std::set<ZONE*, FOOTPRINT::cmp_zones> sortedZones( aFootprint->Zones().begin(), aFootprint->Zones().end() );
+    const std::set<BOARD_ITEM*, PCB_GROUP::ptr_cmp> sortedGroups( aFootprint->Groups().begin(),
+                                                                  aFootprint->Groups().end() );
+    const std::set<BOARD_ITEM*, PCB_GROUP::ptr_cmp> sortedConstraints( aFootprint->Constraints().begin(),
+                                                                       aFootprint->Constraints().end() );
+
+    std::vector<const BOARD_ITEM*> children;
+    children.reserve( sortedDrawings.size() + sortedPoints.size() + sortedPads.size() + sortedZones.size()
+                      + sortedGroups.size() + sortedConstraints.size() );
+
+    // Drawings, points, pads, zones, groups, then the geometric constraints, after the items they reference
+    children.insert( children.end(), sortedDrawings.begin(), sortedDrawings.end() );
+    children.insert( children.end(), sortedPoints.begin(), sortedPoints.end() );
+    children.insert( children.end(), sortedPads.begin(), sortedPads.end() );
+    children.insert( children.end(), sortedZones.begin(), sortedZones.end() );
+    children.insert( children.end(), sortedGroups.begin(), sortedGroups.end() );
+    children.insert( children.end(), sortedConstraints.begin(), sortedConstraints.end() );
+
+    return children;
+}
+
+
+void PCB_IO_KICAD_SEXPR::FormatFootprintChild( OUTPUTFORMATTER* aOut, const BOARD_ITEM* aChild )
+{
+    wxASSERT_MSG( m_board, wxT( "FormatFootprintChild() needs FormatBoardOpening() first, on the same writer" ) );
+    wxASSERT_MSG( aChild->GetParentFootprint(), wxT( "FormatFootprintChild() is for a footprint's children" ) );
+
+    m_out = aOut;
+    Format( aChild );
+    m_out = nullptr;
+}
+
+
+void PCB_IO_KICAD_SEXPR::FormatFootprintClosing( OUTPUTFORMATTER* aOut, const FOOTPRINT* aFootprint )
+{
+    m_out = aOut;
+    formatFootprintClosing( aFootprint );
+    m_out = nullptr;
+}
+
+
+void PCB_IO_KICAD_SEXPR::formatFootprintOpening( const FOOTPRINT* aFootprint, bool aInLibFile ) const
+{
     if( !aInLibFile )
         formatInitialComments( aFootprint );
 
@@ -1754,41 +1825,11 @@ void PCB_IO_KICAD_SEXPR::format( const FOOTPRINT* aFootprint, bool aInLibFile ) 
 
     Format( &aFootprint->Reference() );
     Format( &aFootprint->Value() );
+}
 
-    std::set<PAD*, FOOTPRINT::cmp_pads>            sorted_pads( aFootprint->Pads().begin(), aFootprint->Pads().end() );
-    std::set<BOARD_ITEM*, FOOTPRINT::cmp_drawings> sorted_drawings( aFootprint->GraphicalItems().begin(),
-                                                                    aFootprint->GraphicalItems().end() );
-    std::set<PCB_POINT*, PCB_POINT::cmp_points>    sorted_points( aFootprint->Points().begin(),
-                                                                  aFootprint->Points().end() );
-    std::set<ZONE*, FOOTPRINT::cmp_zones>     sorted_zones( aFootprint->Zones().begin(), aFootprint->Zones().end() );
-    std::set<BOARD_ITEM*, PCB_GROUP::ptr_cmp> sorted_groups( aFootprint->Groups().begin(), aFootprint->Groups().end() );
-    std::set<BOARD_ITEM*, PCB_GROUP::ptr_cmp> sorted_constraints( aFootprint->Constraints().begin(),
-                                                                  aFootprint->Constraints().end() );
 
-    // Save drawing elements.
-
-    for( BOARD_ITEM* gr : sorted_drawings )
-        Format( gr );
-
-    for( PCB_POINT* point : sorted_points )
-        Format( point );
-
-    // Save pads.
-    for( PAD* pad : sorted_pads )
-        Format( pad );
-
-    // Save zones.
-    for( BOARD_ITEM* zone : sorted_zones )
-        Format( zone );
-
-    // Save groups.
-    for( BOARD_ITEM* group : sorted_groups )
-        Format( group );
-
-    // Save geometric constraints, after the items they reference.
-    for( BOARD_ITEM* constraint : sorted_constraints )
-        Format( constraint );
-
+void PCB_IO_KICAD_SEXPR::formatFootprintClosing( const FOOTPRINT* aFootprint ) const
+{
     // Save variants.
     const bool baseDnp = aFootprint->IsDNP();
     const bool baseExcludedFromBOM = aFootprint->IsExcludedFromBOM();
