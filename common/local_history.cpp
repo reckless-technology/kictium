@@ -115,6 +115,72 @@ static bool readFileContent( const wxString& aPath, std::string& aContent )
 }
 
 
+const std::string& HISTORY_PIECE::Get() const
+{
+    static const std::string empty;
+
+    if( text )
+        return *text;
+
+    return deferred ? deferred->Text() : empty;
+}
+
+
+enum class ENTRY_BYTES
+{
+    Ready,  ///< The file's bytes are in the buffer
+    Absent, ///< The entry has no source: nothing to write
+    Failed  ///< The source file could not be read
+};
+
+
+/**
+ * The bytes of one saver entry, as the background task writes them: its pieces joined, or its content, or its source
+ * file, prettified when asked.  Runs on the pool thread, where a deferred piece may do its formatting.
+ */
+static ENTRY_BYTES readEntryBytes( const HISTORY_FILE_DATA& aEntry, std::string& aBytes )
+{
+    aBytes.clear();
+
+    if( !aEntry.pieces.empty() )
+    {
+        // Each piece is asked for its text once: a deferred piece may format on the first ask
+        std::vector<const std::string*> texts;
+        size_t                          total = 0;
+
+        texts.reserve( aEntry.pieces.size() );
+
+        for( const HISTORY_PIECE& piece : aEntry.pieces )
+        {
+            texts.push_back( &piece.Get() );
+            total += texts.back()->size();
+        }
+
+        aBytes.reserve( total );
+
+        for( const std::string* text : texts )
+            aBytes.append( *text );
+    }
+    else if( !aEntry.content.empty() )
+    {
+        aBytes = aEntry.content;
+    }
+    else if( aEntry.sourcePath.IsEmpty() )
+    {
+        return ENTRY_BYTES::Absent;
+    }
+    else
+    {
+        return readFileContent( aEntry.sourcePath, aBytes ) ? ENTRY_BYTES::Ready : ENTRY_BYTES::Failed;
+    }
+
+    if( aEntry.prettify )
+        KICAD_FORMAT::Prettify( aBytes, aEntry.formatMode );
+
+    return ENTRY_BYTES::Ready;
+}
+
+
 // Older versions staged autosaves through a copy of each file beside .git.  Nothing reads those
 // copies, and they count against the size limit
 static void removeLegacyWorkingCopies( git_repository* aRepo, const wxString& aHistoryRoot )
@@ -350,9 +416,8 @@ void LOCAL_HISTORY::NoteFileChange( const wxString& aFile )
 }
 
 
-void LOCAL_HISTORY::RegisterSaver(
-        const void* aSaverObject, const std::function<void( const wxString&, std::vector<HISTORY_FILE_DATA>& )>& aSaver,
-        const std::weak_ptr<void>& aLifetime )
+void LOCAL_HISTORY::RegisterSaver( const void* aSaverObject, const HISTORY_SAVER& aSaver,
+                                   const std::weak_ptr<void>& aLifetime )
 {
     if( m_savers.find( aSaverObject ) != m_savers.end() )
     {
@@ -377,13 +442,55 @@ void LOCAL_HISTORY::RegisterProjectSaver( PROJECT* aProject )
 {
     RegisterSaver(
             aProject,
-            [aProject]( const wxString& aProjectPath, std::vector<HISTORY_FILE_DATA>& aFileData )
+            [aProject]( const wxString& aProjectPath, std::vector<HISTORY_FILE_DATA>& aFileData, bool aMustComplete )
             {
                 // ZIP-mode recovery only offers boards and schematics
-                if( Pgm().GetCommonSettings()->AutosaveUsesLocalHistory() )
-                    aProject->SaveToHistory( aProjectPath, aFileData );
+                if( !Pgm().GetCommonSettings()->AutosaveUsesLocalHistory() )
+                    return HISTORY_SAVER_RESULT::NothingToSave;
+
+                return aProject->SaveToHistory( aProjectPath, aFileData, aMustComplete );
             },
             aProject->GetHistoryLifetimeToken() );
+}
+
+
+bool LOCAL_HISTORY::collectSaverFiles( const wxString& aProjectPath, bool aMustComplete,
+                                       std::vector<HISTORY_FILE_DATA>& aFileData )
+{
+    for( const auto& [saverObject, entry] : m_savers )
+    {
+        const size_t before = aFileData.size();
+
+        switch( entry.saver( aProjectPath, aFileData, aMustComplete ) )
+        {
+        case HISTORY_SAVER_RESULT::Produced:
+            wxLogTrace( traceAutoSave, wxS( "[history] saver %p produced %zu entries (total=%zu)" ), saverObject,
+                        aFileData.size() - before, aFileData.size() );
+            break;
+
+        case HISTORY_SAVER_RESULT::NothingToSave:
+            aFileData.resize( before );
+            wxLogTrace( traceAutoSave, wxS( "[history] saver %p has nothing to save" ), saverObject );
+            break;
+
+        case HISTORY_SAVER_RESULT::NotReady:
+            aFileData.resize( before );
+
+            if( !aMustComplete )
+            {
+                wxLogTrace( traceAutoSave, wxS( "[history] saver %p is not ready; the cycle commits nothing" ),
+                            saverObject );
+                aFileData.clear();
+                return false;
+            }
+
+            wxLogTrace( traceAutoSave, wxS( "[history] saver %p answered not ready to a save that must complete" ),
+                        saverObject );
+            break;
+        }
+    }
+
+    return true;
 }
 
 
@@ -428,8 +535,11 @@ void LOCAL_HISTORY::ClearAllSavers()
 
 
 bool LOCAL_HISTORY::RunRegisteredSaversAndCommit( const wxString& aProjectPath, const wxString& aTitle,
-                                                  const wxString& aTagFileType )
+                                                  const wxString& aTagFileType, bool* aIsNotReady )
 {
+    if( aIsNotReady )
+        *aIsNotReady = false;
+
     if( !localHistoryEnabled() )
     {
         wxLogTrace( traceAutoSave, wxS( "Local history disabled, returning" ) );
@@ -467,12 +577,12 @@ bool LOCAL_HISTORY::RunRegisteredSaversAndCommit( const wxString& aProjectPath, 
     // Phase 1 (UI thread): call savers to collect serialized data
     std::vector<HISTORY_FILE_DATA> fileData;
 
-    for( const auto& [saverObject, entry] : m_savers )
+    if( !collectSaverFiles( aProjectPath, !aTagFileType.IsEmpty(), fileData ) )
     {
-        size_t before = fileData.size();
-        entry.saver( aProjectPath, fileData );
-        wxLogTrace( traceAutoSave, wxS( "[history] saver %p produced %zu entries (total=%zu)" ), saverObject,
-                    fileData.size() - before, fileData.size() );
+        if( aIsNotReady )
+            *aIsNotReady = true;
+
+        return false;
     }
 
     // Reject entries with an empty or absolute relativePath; the saver contract requires
@@ -532,14 +642,24 @@ bool LOCAL_HISTORY::RunRegisteredSaversAndCommit( const wxString& aProjectPath, 
 }
 
 
-bool LOCAL_HISTORY::RunRegisteredSaversAsAutosaveFiles( const wxString& aProjectPath )
+bool LOCAL_HISTORY::RunRegisteredSaversAsAutosaveFiles( const wxString& aProjectPath, bool* aIsNotReady )
 {
+    if( aIsNotReady )
+        *aIsNotReady = false;
+
     if( !Pgm().GetCommonSettings()->m_Backup.enabled )
         return true;
 
     if( m_savers.empty() )
     {
         wxLogTrace( traceAutoSave, wxS( "[autosave] no savers registered; skipping" ) );
+        return false;
+    }
+
+    // One task at a time, as for a commit: a cycle that finds the last one still writing is dropped
+    if( m_saveInProgress.load( std::memory_order_acquire ) )
+    {
+        wxLogTrace( traceAutoSave, wxS( "[autosave] previous save still in progress; skipping cycle" ) );
         return false;
     }
 
@@ -557,73 +677,65 @@ bool LOCAL_HISTORY::RunRegisteredSaversAsAutosaveFiles( const wxString& aProject
 
     std::vector<HISTORY_FILE_DATA> fileData;
 
-    for( const auto& [saverObject, entry] : m_savers )
-        entry.saver( aProjectPath, fileData );
-
-    bool anyWritten = false;
-
-    for( HISTORY_FILE_DATA& entry : fileData )
+    if( !collectSaverFiles( aProjectPath, false, fileData ) )
     {
-        if( entry.removed || entry.relativePath.IsEmpty() || wxFileName( entry.relativePath ).IsAbsolute() )
-            continue;
+        if( aIsNotReady )
+            *aIsNotReady = true;
 
-        wxString   dst = resolveAutosaveDestination( autosaveRoot, entry.relativePath, location );
-        wxFileName dstFn( dst );
-
-        if( !PATHS::EnsurePathExists( dstFn.GetPath() ) )
-        {
-            wxLogTrace( traceAutoSave, wxS( "[autosave] cannot create dir '%s'" ), dstFn.GetPath() );
-            continue;
-        }
-
-        std::string buf;
-
-        if( !entry.content.empty() )
-        {
-            buf = std::move( entry.content );
-
-            if( entry.prettify )
-                KICAD_FORMAT::Prettify( buf, entry.formatMode );
-        }
-        else if( !entry.sourcePath.IsEmpty() )
-        {
-            wxFFile src( entry.sourcePath, wxS( "rb" ) );
-
-            if( !src.IsOpened() )
-                continue;
-
-            wxFileOffset len = src.Length();
-
-            if( len < 0 )
-                continue;
-
-            buf.resize( static_cast<size_t>( len ) );
-
-            if( len > 0 && src.Read( buf.data(), buf.size() ) != buf.size() )
-            {
-                buf.clear();
-                continue;
-            }
-        }
-        else
-        {
-            continue;
-        }
-
-        wxString err;
-
-        if( KIPLATFORM::IO::AtomicWriteFile( dst, buf.data(), buf.size(), &err ) )
-        {
-            anyWritten = true;
-            wxLogTrace( traceAutoSave, wxS( "[autosave] wrote %zu bytes to '%s'" ), buf.size(), dst );
-        }
-        else
-        {
-            wxLogTrace( traceAutoSave, wxS( "[autosave] write failed for '%s': %s" ), dst, err );
-        }
+        return false;
     }
 
-    return anyWritten;
+    if( fileData.empty() )
+    {
+        wxLogTrace( traceAutoSave, wxS( "[autosave] saver set produced no entries; skipping" ) );
+        return false;
+    }
+
+    // Joining, prettifying and writing run on the pool thread, in the same single task slot as a commit
+    m_saveInProgress.store( true, std::memory_order_release );
+
+    m_pendingFuture = GetKiCadThreadPool().submit_task(
+            [this, location, autosaveRoot, data = std::move( fileData )]() -> bool
+            {
+                bool anyWritten = false;
+
+                for( const HISTORY_FILE_DATA& entry : data )
+                {
+                    if( entry.removed || entry.relativePath.IsEmpty() || wxFileName( entry.relativePath ).IsAbsolute() )
+                        continue;
+
+                    wxString   dst = resolveAutosaveDestination( autosaveRoot, entry.relativePath, location );
+                    wxFileName dstFn( dst );
+
+                    if( !PATHS::EnsurePathExists( dstFn.GetPath() ) )
+                    {
+                        wxLogTrace( traceAutoSave, wxS( "[autosave] cannot create dir '%s'" ), dstFn.GetPath() );
+                        continue;
+                    }
+
+                    std::string buf;
+
+                    if( readEntryBytes( entry, buf ) != ENTRY_BYTES::Ready )
+                        continue;
+
+                    wxString err;
+
+                    if( KIPLATFORM::IO::AtomicWriteFile( dst, buf.data(), buf.size(), &err ) )
+                    {
+                        anyWritten = true;
+                        wxLogTrace( traceAutoSave, wxS( "[autosave] wrote %zu bytes to '%s'" ), buf.size(), dst );
+                    }
+                    else
+                    {
+                        wxLogTrace( traceAutoSave, wxS( "[autosave] write failed for '%s': %s" ), dst, err );
+                    }
+                }
+
+                m_saveInProgress.store( false, std::memory_order_release );
+                return anyWritten;
+            } );
+
+    return true;
 }
 
 
@@ -856,19 +968,13 @@ SNAPSHOT_COMMIT_RESULT LOCAL_HISTORY::commitInBackground( const wxString& aProje
             continue;
         }
 
-        if( !entry.content.empty() )
+        switch( readEntryBytes( entry, file.content ) )
         {
-            file.content = entry.content;
+        case ENTRY_BYTES::Ready: break;
 
-            if( entry.prettify )
-                KICAD_FORMAT::Prettify( file.content, entry.formatMode );
-        }
-        else if( entry.sourcePath.IsEmpty() )
-        {
-            continue;
-        }
-        else if( !readFileContent( entry.sourcePath, file.content ) )
-        {
+        case ENTRY_BYTES::Absent: continue;
+
+        case ENTRY_BYTES::Failed:
             // Committing the rest would record a snapshot that silently lacks this file
             wxLogTrace( traceAutoSave, wxS( "[history] background: cannot read '%s'" ), entry.sourcePath );
             return SNAPSHOT_COMMIT_RESULT::Error;

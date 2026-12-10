@@ -4530,31 +4530,34 @@ int BOARD::GetPadWithCastellatedAttrCount()
 }
 
 
-void BOARD::SaveToHistory( const wxString& aProjectPath, std::vector<HISTORY_FILE_DATA>& aFileData )
+HISTORY_SAVER_RESULT BOARD::SaveToHistory( const wxString& aProjectPath, std::vector<HISTORY_FILE_DATA>& aFileData,
+                                           bool /* aMustComplete: these savers are always ready */ )
 {
+    const size_t entriesBefore = aFileData.size();
+
     // The board can transiently have no project (e.g. during a non-KiCad import while the old
     // project is being unloaded and the new one has not yet been linked). The autosave timer can
     // fire in that window, so guard against a null project here rather than dereferencing it.
     PROJECT* project = GetProject();
 
     if( !project )
-        return;
+        return HISTORY_SAVER_RESULT::NothingToSave;
 
     wxString projPath = project->GetProjectPath();
 
     if( projPath.IsEmpty() )
-        return;
+        return HISTORY_SAVER_RESULT::NothingToSave;
 
     // Verify we're saving for the correct project
     if( !projPath.IsSameAs( aProjectPath ) )
     {
         wxLogTrace( traceAutoSave, wxS( "[history] pcb saver skipping - project path mismatch: %s vs %s" ), projPath,
                     aProjectPath );
-        return;
+        return HISTORY_SAVER_RESULT::NothingToSave;
     }
 
     if( GetFileName().IsEmpty() )
-        return; // unsaved board
+        return HISTORY_SAVER_RESULT::NothingToSave; // unsaved board
 
     // A loaded board's name uses forward slashes, which never prefix a Windows project path
     wxString boardPath = wxFileName( GetFileName() ).GetFullPath();
@@ -4563,7 +4566,7 @@ void BOARD::SaveToHistory( const wxString& aProjectPath, std::vector<HISTORY_FIL
     if( !boardPath.Left( projPath.length() ).IsSameAs( projPath, wxFileName::IsCaseSensitive() ) )
     {
         wxLogTrace( traceAutoSave, wxS( "[history] pcb saver skipping - board not under project: %s" ), boardPath );
-        return; // not under project
+        return HISTORY_SAVER_RESULT::NothingToSave; // not under project
     }
 
     wxString rel = boardPath.Mid( projPath.length() );
@@ -4593,4 +4596,6 @@ void BOARD::SaveToHistory( const wxString& aProjectPath, std::vector<HISTORY_FIL
         wxLogTrace( traceAutoSave, wxS( "[history] pcb saver serialize failed: %s" ),
                     wxString::FromUTF8( ioe.What() ) );
     }
+
+    return aFileData.size() > entriesBefore ? HISTORY_SAVER_RESULT::Produced : HISTORY_SAVER_RESULT::NothingToSave;
 }
