@@ -1,21 +1,24 @@
-# Build and test the Reckless fork on GitHub's hosted runners (issue #207, docs in RECKLESS.md, section "CI").
+# Build and test the Reckless fork (issue #207, docs in RECKLESS.md, section "CI"): linux on GitHub's hosted runners,
+# windows and macos on the organization's own Windows and macOS machines (#602).
 #
 # Three jobs, named for their platform so that a ruleset can require `linux`, `windows` and `macos`:
 #   linux    Ubuntu 24.04, clang 20, ccache. Builds with warnings as errors, runs every ctest test except the UI suite
 #            (qa_common, qa_sch, qa_pcb, qa_cli through pytest, the version and product-name checks), then runs
 #            the UI smoke suite under Xvfb as a gating step. Runs on every pull request and every push.
-#   windows  Windows Server 2025, MSVC /W4 /WX, vcpkg in manifest mode (binary archives kept in GitHub's cache), ccache.
-#   macos    macOS 15 on arm64, Apple clang, Homebrew dependencies, ccache.
+#   windows  Our Windows machine, MSVC /W4 /WX, vcpkg in manifest mode, ccache.
+#   macos    Our arm64 Mac, Apple clang, Homebrew dependencies, ccache, built for macOS 15.0 whatever the machine runs.
 # Pull requests run the linux job only. windows and macos run on a push to reckless/main and by hand
-# (workflow_dispatch), not on pull requests: the owner's decision of 2026-11-30, Linux-first while the macOS runner's concurrency
-# is the bottleneck. A push run on reckless/main is never cancelled, so it always finishes and saves the shared caches.
-# A change of documentation or whitespace alone builds nothing: the changes job classifies it first (#563).
-# Caches (RECKLESS.md, "CI"): the repository's Actions cache is capped at 10 GB, and a cache saved on a pull request is
-# visible to that branch only. So pull requests restore the caches a push to reckless/main saved and never save their
-# own, and the push run prunes the entries it supersedes. The Linux and macOS objects are compiled with -g1: line
-# tables and function names, which backtraces and the tests need, and about a tenth of -g's size (measured: 103 MB
-# against 9 MB of objects over 24 sampled translation units), so a 1 GB ccache holds the whole object set, where a 3 GB
-# one evicted and hit 1.5 % of the time.
+# (workflow_dispatch), not on pull requests: the owner's decision of 2026-11-30, Linux-first while the macOS runner's
+# concurrency is the bottleneck. A push run on reckless/main is never cancelled, so it always finishes and saves the
+# shared caches. A change of documentation or whitespace alone builds nothing: the changes job classifies it first
+# (#563).
+# Caches (RECKLESS.md, "CI"): windows and macos keep their tools, caches and build trees on the machine that runs them,
+# shared by every branch, so they restore and save nothing. For linux, the repository's Actions cache is capped at
+# 10 GB, and a cache saved on a pull request is visible to that branch only. So pull requests restore the cache a push
+# to reckless/main saved and never save their own, and the push run prunes the entries it supersedes. The Linux and
+# macOS objects are compiled with -g1: line tables and function names, which backtraces and the tests need, and about
+# a tenth of -g's size (measured: 103 MB against 9 MB of objects over 24 sampled translation units), so a 1 GB ccache
+# holds the whole object set, where a 3 GB one evicted and hit 1.5 % of the time.
 name: CI
 
 on:
@@ -24,6 +27,11 @@ on:
   push:
     branches: [ reckless/main ]
   workflow_dispatch:
+    inputs:
+      fresh:
+        description: Delete the kept windows and macos build trees first (the caches stay)
+        type: boolean
+        default: false
 
 # A new pull request run supersedes the previous one for the same branch. A push to reckless/main is never cancelled,
 # so its run always finishes and saves the caches the pull requests restore.
@@ -73,7 +81,8 @@ jobs:
             python3 .github/scripts/classify-changes.py "$base" HEAD
           fi
 
-  # Cheap source checks, ported from upstream's GitLab pipeline: no build, one light job. A failure here is the change's.
+  # Cheap source checks, ported from upstream's GitLab pipeline: no build, one light job. A failure here is the
+  # change's.
   checks:
     name: checks
     runs-on: ubuntu-24.04
@@ -125,8 +134,11 @@ jobs:
         # translation site answers 403) and two deprecation notes, which upstream's own job also allowed to fail
         continue-on-error: true
         run: |
-          sudo apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=60 -o Acquire::https::Timeout=60 install -y --no-install-recommends appstream appstream-util desktop-file-utils shared-mime-info xdg-utils
-          cmake -S . -B build/metadata -G Ninja -DCMAKE_BUILD_TYPE=Debug -DKICAD_BUILD_I18N=ON -DKICAD_VERSION_EXTRA=reckless
+          sudo apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=60 -o Acquire::https::Timeout=60 \
+            install -y --no-install-recommends \
+            appstream appstream-util desktop-file-utils shared-mime-info xdg-utils
+          cmake -S . -B build/metadata -G Ninja -DCMAKE_BUILD_TYPE=Debug -DKICAD_BUILD_I18N=ON \
+            -DKICAD_VERSION_EXTRA=reckless
           cmake --build build/metadata --target metadata
           ./qa/resources/linux/verifyMetadataFiles.sh ./ ./build/metadata
 
@@ -220,29 +232,60 @@ jobs:
           if-no-files-found: ignore
           path: build/qa/tests/ui/output/
 
+  # On the organization's own Windows machine (#602), which keeps its tools, caches and build tree between runs, so a
+  # warm run restores nothing and installs nothing. Everything it keeps is beside the checkout, in the runner's work
+  # directory, which the machine's antivirus leaves unscanned: KEPT below.
   windows:
     name: windows
     needs: changes
     if: github.event_name != 'pull_request' && needs.changes.outputs.build == 'true'
-    runs-on: windows-2025
+    # The full Windows runner: one heavy job at a time, with all the machine's cores and memory
+    runs-on: [self-hosted, Windows, X64]
     timeout-minutes: 360
     env:
-      VCPKG_BINARY_SOURCES: clear;files,C:\vcpkg-archives,readwrite
-      CCACHE_DIR: C:\ccache
-      CCACHE_MAXSIZE: 3G
+      # Line endings as committed, for this job's git calls only: the runner's git is the machine's, shared with other
+      # repositories, so its configuration is not changed
+      GIT_CONFIG_COUNT: '1'
+      GIT_CONFIG_KEY_0: core.autocrlf
+      GIT_CONFIG_VALUE_0: 'false'
+      # vcpkg's tool and scripts, cloned once at this commit and moved only when it changes; the ports come from the
+      # baselines in vcpkg-configuration.json, whatever this commit is
+      VCPKG_ROOT: C:\vcpkg
+      VCPKG_COMMIT: 392104581496c1c7017466656d15120091226a37
+      CCACHE_VERSION: 4.14.4
+      CCACHE_SHA256: e3084bd3660319dd27d561edb95e33a926b11ca1617985ea50ed8a2ec24fe80e
+      # The object set took 2.3 GB of the hosted 3 GB cache; 20 GB holds it and several branches' worth more
+      CCACHE_MAXSIZE: 20G
       CCACHE_SLOPPINESS: pch_defines,time_macros
+      FRESH: ${{ inputs.fresh || false }}
     steps:
-      - name: Keep line endings as committed
-        run: git config --global core.autocrlf false
-
       - name: Check out
         uses: actions/checkout@v4
+
+      # The ccache, the vcpkg binary archives and the build tree, kept between runs beside the checkout. A run by hand
+      # with fresh deletes the build tree (never the caches), for when a kept tree is in doubt.
+      - name: Kept directories
+        run: |
+          $kept = Split-Path -Parent $env:GITHUB_WORKSPACE
+          $build = Join-Path $kept 'build'
+          if ($env:FRESH -eq 'true' -and (Test-Path $build)) { Remove-Item -Recurse -Force $build; "Deleted $build" }
+          foreach ($directory in 'ccache', 'vcpkg-archives') {
+            New-Item -ItemType Directory -Force (Join-Path $kept $directory) | Out-Null
+          }
+          "CCACHE_DIR=$(Join-Path $kept 'ccache')" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+          "VCPKG_BINARY_SOURCES=clear;files,$(Join-Path $kept 'vcpkg-archives'),readwrite" |
+            Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+          "BUILD_DIR=$build" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+          $archives = (Get-ChildItem (Join-Path $kept 'vcpkg-archives') -Recurse -File).Count
+          "Kept: $kept (build tree present: $(Test-Path $build), vcpkg archives: $archives)"
 
       # Third-party actions are not on the repository's allow-list, so the MSVC environment is imported by hand.
       - name: Set up the MSVC environment
         run: |
-          $installation = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * `
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $installation = & $vswhere -latest -products * `
             -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          "Visual Studio: $installation"
           $environmentDump = cmd /c "`"$installation\VC\Auxiliary\Build\vcvars64.bat`" >nul && set"
           foreach ($line in $environmentDump) {
             if ($line -match '^([^=]+)=(.*)$') {
@@ -258,8 +301,50 @@ jobs:
             }
           }
 
+      # Installed once into a folder named for its version, from ccache's own release, checked against its digest
       - name: Set up ccache
-        run: choco install ccache -y --no-progress
+        run: |
+          $directory = "C:\ci-tools\ccache-$env:CCACHE_VERSION"
+          if (Test-Path "$directory\ccache.exe") {
+            "ccache $env:CCACHE_VERSION is already installed"
+          } else {
+            $name = "ccache-$env:CCACHE_VERSION-windows-x86_64"
+            $zip = "$env:RUNNER_TEMP\$name.zip"
+            Invoke-WebRequest -OutFile $zip `
+              "https://github.com/ccache/ccache/releases/download/v$env:CCACHE_VERSION/$name.zip"
+            $digest = (Get-FileHash $zip -Algorithm SHA256).Hash
+            if ($digest -ne $env:CCACHE_SHA256) { throw "ccache archive digest $digest, expected $env:CCACHE_SHA256" }
+            Expand-Archive $zip -DestinationPath "$env:RUNNER_TEMP\ccache-unpacked" -Force
+            New-Item -ItemType Directory -Force "$directory.partial" | Out-Null
+            Copy-Item "$env:RUNNER_TEMP\ccache-unpacked\$name\*" "$directory.partial" -Recurse -Force
+            Rename-Item "$directory.partial" $directory
+            "Installed ccache $env:CCACHE_VERSION in $directory"
+          }
+          $directory | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
+
+      # Cloned and bootstrapped only when missing or when VCPKG_COMMIT moves. A clone interrupted part-way is never
+      # mistaken for a finished one: it is made beside the final folder and renamed into place.
+      - name: Set up vcpkg
+        run: |
+          if (-not (Test-Path "$env:VCPKG_ROOT\.git")) {
+            if (Test-Path "$env:VCPKG_ROOT.partial") { Remove-Item -Recurse -Force "$env:VCPKG_ROOT.partial" }
+            git clone --quiet https://github.com/microsoft/vcpkg.git "$env:VCPKG_ROOT.partial"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            Rename-Item "$env:VCPKG_ROOT.partial" $env:VCPKG_ROOT
+          }
+          $head = git -C $env:VCPKG_ROOT rev-parse HEAD
+          if ($head -ne $env:VCPKG_COMMIT) {
+            git -C $env:VCPKG_ROOT fetch --quiet origin $env:VCPKG_COMMIT
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            git -C $env:VCPKG_ROOT checkout --quiet --force --detach $env:VCPKG_COMMIT
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            Remove-Item -Force "$env:VCPKG_ROOT\vcpkg.exe" -ErrorAction SilentlyContinue
+          }
+          if (-not (Test-Path "$env:VCPKG_ROOT\vcpkg.exe")) {
+            & "$env:VCPKG_ROOT\bootstrap-vcpkg.bat" -disableMetrics
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          & "$env:VCPKG_ROOT\vcpkg.exe" version | Select-Object -First 1
 
       - name: Python environment for qa_cli
         run: |
@@ -267,108 +352,62 @@ jobs:
           & "$env:RUNNER_TEMP\venv\Scripts\python.exe" -m pip install -r qa/tests/requirements.txt pytest-xdist
           "$env:RUNNER_TEMP\venv\Scripts" | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
 
-      - name: Restore ccache
-        id: ccache
-        uses: actions/cache/restore@v4
-        with:
-          path: C:\ccache
-          key: ccache-windows-${{ github.run_id }}
-          restore-keys: ccache-windows-
-
-      - name: Restore vcpkg binary archives
-        id: vcpkg-cache
-        uses: actions/cache/restore@v4
-        with:
-          path: C:\vcpkg-archives
-          key: vcpkg-windows-${{ hashFiles('vcpkg.json', 'tools/custom_vcpkg_triplets/**', '.github/vcpkg-triplets/**') }}-${{ github.run_id }}
-          restore-keys: |
-            vcpkg-windows-${{ hashFiles('vcpkg.json', 'tools/custom_vcpkg_triplets/**', '.github/vcpkg-triplets/**') }}-
-            vcpkg-windows-
-
-      - name: Count restored archives
-        run: |
-          New-Item -ItemType Directory -Force C:\vcpkg-archives | Out-Null
-          $count = (Get-ChildItem C:\vcpkg-archives -Recurse -File).Count
-          "ARCHIVES_RESTORED=$count" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
-          "Restored $count vcpkg archives"
-
-      # The dependencies build here, inside the configure. The step has its own limit, below the job's, so that the
-      # archives of the ports that did finish are still saved when a cold build runs out of time.
+      # The dependencies build here, inside the configure, from the kept binary archives when they are there. Every
+      # setting is passed on every configure, because a kept tree keeps its CMake cache.
       - name: Configure (builds the vcpkg dependencies)
         timeout-minutes: 210
         run: |
-          # Records the compiler the run used (the house build is MSVC 14.52)
+          # The house build is MSVC 14.52
           cl 2>&1 | Select-Object -First 1
-          # The vcpkg triplet is the repository's own plus release libraries only (.github/vcpkg-triplets), which halves a
-          # cold dependency build and the disk it needs; the product's own flags are the house build's.
+          Remove-Item -Force "$env:BUILD_DIR/ctest.log", "$env:BUILD_DIR/Testing/Temporary/LastTest.log" `
+            -ErrorAction SilentlyContinue
+          # The vcpkg triplet is the repository's own plus release libraries only (.github/vcpkg-triplets), which
+          # halves a cold dependency build and the disk it needs; the product's own flags are the house build's.
           # RelWithDebInfo's optimization with no debug information (the empty format: no /Z7 or /Zi, no /DEBUG link),
-          # so that ccache caches every compile and the object set fits its 3 GB (RECKLESS.md, "CI", #426)
-          cmake -S . -B build -G Ninja `
+          # so that ccache caches every compile (RECKLESS.md, "CI", #426)
+          cmake -S . -B $env:BUILD_DIR -G Ninja `
             -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT= `
             -DKICAD_VERSION_EXTRA=reckless -DKICAD_DRC_PROTO=ON `
             -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl `
             -DUSE_CCACHE=ON `
-            "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" `
+            "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" `
             "-DVCPKG_OVERLAY_TRIPLETS=$env:GITHUB_WORKSPACE/.github/vcpkg-triplets" `
-            "-DVCPKG_INSTALL_OPTIONS=--x-abi-tools-use-exact-versions;--x-buildtrees-root=C:/vb;--clean-buildtrees-after-build" `
+            ("-DVCPKG_INSTALL_OPTIONS=--x-abi-tools-use-exact-versions;--x-buildtrees-root=C:/vb;" + `
+              "--clean-buildtrees-after-build") `
             "-DPYTHON_EXECUTABLE=$env:RUNNER_TEMP\venv\Scripts\python.exe" `
             -DKICAD_USE_OCC=ON -DKICAD_USE_PCH=OFF `
             -DKICAD_BUILD_QA_TESTS=ON `
             -DKICAD_BUILD_PNS_DEBUG_TOOL=ON -DKICAD_BUILD_PEGTL_DEBUG_TOOL=ON
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      - name: Save vcpkg binary archives
-        if: always() && steps.vcpkg-cache.outcome == 'success'
-        run: |
-          $count = (Get-ChildItem C:\vcpkg-archives -Recurse -File).Count
-          "ARCHIVES_NOW=$count" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
-          "Archives now: $count, restored: $env:ARCHIVES_RESTORED"
-
-      - name: Store vcpkg binary archives
-        if: always() && steps.vcpkg-cache.outcome == 'success' && env.ARCHIVES_NOW != env.ARCHIVES_RESTORED && github.ref == 'refs/heads/reckless/main'
-        uses: actions/cache/save@v4
-        with:
-          path: C:\vcpkg-archives
-          key: vcpkg-windows-${{ hashFiles('vcpkg.json', 'tools/custom_vcpkg_triplets/**', '.github/vcpkg-triplets/**') }}-${{ github.run_id }}
-
-      # The step's limit leaves the job's 360 minutes room for the steps before it (about 5 with the vcpkg archives
-      # restored) and for saving the cache and the tests after it. A cold build took 143 to over 200 minutes.
+      # Twelve compiles at a time, not ninja's default of 18 on the machine's 16 threads, to leave its 15 GB room for
+      # the largest translation units and links
       - name: Build
         timeout-minutes: 320
         run: |
-          cmake --build build -- -k 0
+          ccache --zero-stats
+          cmake --build $env:BUILD_DIR -- -k 0 -j 12
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       # After a failed or timed-out build too, so a cold cache shows as one
       - name: ccache statistics
-        if: always() && steps.ccache.outcome == 'success'
+        if: always()
         run: ccache --show-stats -vv
-
-      - name: Save ccache
-        if: always() && steps.ccache.outcome == 'success' && github.ref == 'refs/heads/reckless/main'
-        uses: actions/cache/save@v4
-        with:
-          path: C:\ccache
-          key: ccache-windows-${{ github.run_id }}
-
-      - name: Prune superseded caches
-        if: always() && github.ref == 'refs/heads/reckless/main'
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: ./.github/scripts/prune-caches.sh ccache-windows- vcpkg-windows-
 
       - name: Test
         run: |
-          ctest --test-dir build -j 4 --output-on-failure --output-log build/ctest.log
+          ctest --test-dir $env:BUILD_DIR -j 8 --output-on-failure --output-log "$env:BUILD_DIR/ctest.log"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+      # A port's build tree outlives its build only when the build failed, so these are this run's failures, and the
+      # folder is emptied once they are copied
       - name: Collect vcpkg build logs
         if: always()
         run: |
           New-Item -ItemType Directory -Force vcpkg-logs | Out-Null
           Get-ChildItem C:\vb -Recurse -Filter *.log -ErrorAction SilentlyContinue | ForEach-Object {
             Copy-Item $_.FullName ("vcpkg-logs\" + $_.Directory.Name + "-" + $_.Name) }
+          Remove-Item -Recurse -Force C:\vb -ErrorAction SilentlyContinue
 
       - name: Upload test logs
         if: always()
@@ -377,153 +416,175 @@ jobs:
           name: windows-test-logs
           if-no-files-found: ignore
           path: |
-            build/ctest.log
-            build/Testing/Temporary/LastTest.log
-            build/CMakeFiles/CMakeConfigureLog.yaml
-            build/vcpkg-manifest-install.log
+            ${{ env.BUILD_DIR }}/ctest.log
+            ${{ env.BUILD_DIR }}/Testing/Temporary/LastTest.log
+            ${{ env.BUILD_DIR }}/CMakeFiles/CMakeConfigureLog.yaml
+            ${{ env.BUILD_DIR }}/vcpkg-manifest-install.log
             vcpkg-logs/
 
+  # On mac-0 (#602), which keeps its tools, caches and build tree between runs. They live on its data SSD, since its
+  # internal disk is small, so the job names that machine. The first step proves the SSD answers: macOS guards an
+  # external volume with a privacy permission, and a process without it waits on a dialog rather than failing.
   macos:
     name: macos
     needs: changes
     if: github.event_name != 'pull_request' && needs.changes.outputs.build == 'true'
-    runs-on: macos-15
+    runs-on: [self-hosted, macOS, ARM64, mac-0]
     timeout-minutes: 360
     env:
-      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      KEPT: /Volumes/reckless-data/kictium-ci
+      CCACHE_DIR: /Volumes/reckless-data/kictium-ci/ccache
       CCACHE_BASEDIR: ${{ github.workspace }}
-      CCACHE_MAXSIZE: 1G
+      # The whole object set is about 1 GB at -g1; 20 GB holds it and several branches' worth more
+      CCACHE_MAXSIZE: 20G
       CCACHE_SLOPPINESS: pch_defines,time_macros
       HOMEBREW_NO_AUTO_UPDATE: '1'
       HOMEBREW_NO_INSTALL_CLEANUP: '1'
+      # Installing what is missing never upgrades what the machine already has, which other repositories' jobs use
+      HOMEBREW_NO_INSTALL_UPGRADE: '1'
+      HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK: '1'
+      NNG_VERSION: 1.12.5
       # kicad-mac-builder builds KiCad's own wxWidgets fork and ngspice for the house macOS build; it is used here for
       # those two only, at a pinned commit
       KICAD_MAC_BUILDER_COMMIT: 8a91159a6540a648c44e0d33e423df2c8f39a772
+      # The oldest macOS Kictium supports, fixed (#354) rather than read from the machine, so that CI builds the shipped
+      # minimum whatever macOS the machine runs. 15.0 is the oldest macOS version Apple still supports (macOS 14 left
+      # support in Nov 2026), and KiCad's policy is to support those (kicad.org system requirements).
+      # kicad-mac-builder has no default of its own: it takes the build host's version. Nothing in the fork's macOS code
+      # or its wxWidgets 3.2 fork needs more. It is part of the name of the kept wxWidgets, ngspice and build trees.
+      MACOS_MIN_VERSION: '15.0'
+      FRESH: ${{ inputs.fresh || false }}
     steps:
+      - name: The data SSD answers
+        timeout-minutes: 2
+        run: timeout 60 ls /Volumes/reckless-data
+
       - name: Check out
         uses: actions/checkout@v4
 
       # The dependency list of kicad-mac-builder's ci/src/brew_deps.sh, less what is not needed to build and test, and
       # less nng: Homebrew's is 2.x, which no longer ships the protocol headers kinng includes, so 1.x is built below.
+      # pkgconf is the hosted image's; this machine needs it named. Only what is missing is installed.
       - name: Install dependencies
         run: |
-          brew install glew bison opencascade glm boost harfbuzz cairo gettext libgit2 libtool autoconf automake \
-            openssl@3 unixodbc ninja protobuf zstd libomp glslang spirv-tools spirv-cross sqlite ccache swig
+          formulas=(glew bison opencascade glm boost harfbuzz cairo gettext libgit2 libtool autoconf automake openssl@3
+                    unixodbc ninja protobuf zstd libomp glslang spirv-tools spirv-cross sqlite ccache swig pkgconf)
+          installed=" $(brew list --formula -1 | tr '\n' ' ') "
+          missing=()
+          for formula in "${formulas[@]}"; do
+            [[ "$installed" == *" $formula "* ]] || missing+=("$formula")
+          done
+          if [ "${#missing[@]}" -eq 0 ]; then
+            echo "All ${#formulas[@]} formulas are already installed"
+          else
+            echo "Installing ${#missing[@]} of ${#formulas[@]} formulas: ${missing[*]}"
+            brew install "${missing[@]}"
+          fi
+          mkdir -p "$KEPT" "$CCACHE_DIR"
 
-      - name: Restore nng 1.x
-        id: nng
-        uses: actions/cache@v4
-        with:
-          path: ~/nng-1.12.5
-          key: nng-1.12.5-macos-arm64
-
-      - name: Build nng 1.x
-        if: steps.nng.outputs.cache-hit != 'true'
+      # Built once per version into the kept directory; the marker file says the install finished
+      - name: nng 1.x
         run: |
-          git clone --depth 1 --branch v1.12.5 https://github.com/nanomsg/nng.git "$RUNNER_TEMP/nng"
-          cmake -S "$RUNNER_TEMP/nng" -B "$RUNNER_TEMP/nng-build" -G Ninja -DCMAKE_BUILD_TYPE=Release \
-            -DBUILD_SHARED_LIBS=ON -DNNG_TESTS=OFF -DNNG_TOOLS=OFF -DCMAKE_INSTALL_PREFIX="$HOME/nng-1.12.5"
-          cmake --build "$RUNNER_TEMP/nng-build"
-          cmake --install "$RUNNER_TEMP/nng-build"
+          prefix="$KEPT/nng-$NNG_VERSION"
+          if [ -f "$prefix/.installed" ]; then
+            echo "nng $NNG_VERSION is already built"
+          else
+            rm -rf "$prefix" "$RUNNER_TEMP/nng" "$RUNNER_TEMP/nng-build"
+            git clone --quiet --depth 1 --branch "v$NNG_VERSION" https://github.com/nanomsg/nng.git "$RUNNER_TEMP/nng"
+            cmake -S "$RUNNER_TEMP/nng" -B "$RUNNER_TEMP/nng-build" -G Ninja -DCMAKE_BUILD_TYPE=Release \
+              -DBUILD_SHARED_LIBS=ON -DNNG_TESTS=OFF -DNNG_TOOLS=OFF -DCMAKE_INSTALL_PREFIX="$prefix"
+            cmake --build "$RUNNER_TEMP/nng-build"
+            cmake --install "$RUNNER_TEMP/nng-build"
+            touch "$prefix/.installed"
+          fi
+          echo "NNG_PREFIX=$prefix" >> "$GITHUB_ENV"
 
+      # The kept wxWidgets, ngspice and build trees are named for everything that changes what is in them: the
+      # wxWidgets fork's commit, kicad-mac-builder's and the deployment target. A name that moves starts new ones, and
+      # the old ones are deleted.
       - name: Get kicad-mac-builder
-        id: kmb
         run: |
-          git clone https://gitlab.com/kicad/packaging/kicad-mac-builder.git "$HOME/kmb"
-          git -C "$HOME/kmb" checkout "$KICAD_MAC_BUILDER_COMMIT"
-          wx_commit=$(git ls-remote https://gitlab.com/kicad/code/wxWidgets.git refs/heads/kicad/macos-wx-3.2 | cut -c1-12)
-          echo "wx_commit=$wx_commit" >> "$GITHUB_OUTPUT"
-          # The oldest macOS Kictium supports, fixed (#354) rather than read from the runner, so that it does not move
-          # when the runner image does and CI builds the shipped minimum. 15.0 is the oldest macOS version Apple still
-          # supports (macOS 14 left support in Nov 2026), and KiCad's policy is to support those (kicad.org system
-          # requirements). kicad-mac-builder has no default of its own: it takes the build host's version. Nothing in the
-          # fork's macOS code or its wxWidgets 3.2 fork needs more. Changing it changes the wxWidgets/ngspice cache key
-          # below (the suffix macos15), which carries the same number.
-          echo "macos_version=15.0" >> "$GITHUB_OUTPUT"
+          source="$KEPT/kicad-mac-builder"
+          if [ ! -d "$source/.git" ]; then
+            rm -rf "$source.partial"
+            git clone --quiet https://gitlab.com/kicad/packaging/kicad-mac-builder.git "$source.partial"
+            mv "$source.partial" "$source"
+          fi
+          if [ "$(git -C "$source" rev-parse HEAD)" != "$KICAD_MAC_BUILDER_COMMIT" ]; then
+            git -C "$source" fetch --quiet origin
+            git -C "$source" checkout --quiet --force --detach "$KICAD_MAC_BUILDER_COMMIT"
+          fi
+          wx_commit=$(git ls-remote https://gitlab.com/kicad/code/wxWidgets.git refs/heads/kicad/macos-wx-3.2 |
+            cut -c1-12)
           echo "wxWidgets fork commit: $wx_commit"
-
-      - name: Restore wxWidgets and ngspice
-        id: wx
-        uses: actions/cache/restore@v4
-        with:
-          path: |
-            ~/kmb-build/wxwidgets-dest
-            ~/kmb-build/ngspice-dest
-          key: kmb-wx-${{ steps.kmb.outputs.wx_commit }}-ngspice47-${{ env.KICAD_MAC_BUILDER_COMMIT }}-macos15
+          [ -n "$wx_commit" ]
+          identity="wx-$wx_commit-ngspice47-kmb-${KICAD_MAC_BUILDER_COMMIT:0:12}-macos$MACOS_MIN_VERSION"
+          for old in "$KEPT"/kmb-build-* "$KEPT"/build-*; do
+            case "$old" in
+              "$KEPT/kmb-build-$identity" | "$KEPT/build-$identity") ;;
+              *) if [ -d "$old" ]; then echo "Deleting $old"; rm -rf "$old"; fi ;;
+            esac
+          done
+          if [ "$FRESH" = "true" ] && [ -d "$KEPT/build-$identity" ]; then
+            echo "Deleting $KEPT/build-$identity (fresh)"
+            rm -rf "$KEPT/build-$identity"
+          fi
+          {
+            echo "KMB_SOURCE=$source"
+            echo "KMB_BUILD=$KEPT/kmb-build-$identity"
+            echo "BUILD_DIR=$KEPT/build-$identity"
+          } >> "$GITHUB_ENV"
 
       # Writes the toolchain file the house build configures with. The wxWidgets fork (3.2, built with its debug
-      # assertions on) and ngspice are built only when the cache is cold.
+      # assertions on) and ngspice are built only when the kept ones are missing.
       - name: Configure kicad-mac-builder, build wxWidgets and ngspice
         run: |
-          export PATH="$(brew --prefix bison)/bin:$PATH"
-          mkdir -p "$HOME/kmb-build" && cd "$HOME/kmb-build"
-          cmake -G "Unix Makefiles" -DMACOS_MIN_VERSION=${{ steps.kmb.outputs.macos_version }} \
+          bison_prefix=$(brew --prefix bison)
+          export PATH="$bison_prefix/bin:$PATH"
+          mkdir -p "$KMB_BUILD" && cd "$KMB_BUILD"
+          cmake -G "Unix Makefiles" -DMACOS_MIN_VERSION="$MACOS_MIN_VERSION" \
             -DCMAKE_APPLE_SILICON_PROCESSOR=arm64 -DKICAD_CMAKE_BUILD_TYPE=RelWithDebInfo -DWX_VERSION=3.2 \
             -DKICAD_SOURCE_DIR="$GITHUB_WORKSPACE" -DDOCS_TARBALL_URL=unused \
             -DFOOTPRINTS_TAG=unused -DPACKAGES3D_TAG=unused -DSYMBOLS_TAG=unused -DTEMPLATES_TAG=unused \
-            "$HOME/kmb/kicad-mac-builder"
-          if [ "${{ steps.wx.outputs.cache-hit }}" != "true" ]; then
+            "$KMB_SOURCE/kicad-mac-builder"
+          if [ -f "$KMB_BUILD/.wxwidgets-and-ngspice-built" ]; then
+            echo "wxWidgets and ngspice are already built"
+          else
             make -j"$(sysctl -n hw.ncpu)" wxwidgets ngspice
+            touch "$KMB_BUILD/.wxwidgets-and-ngspice-built"
           fi
-          cat "$HOME/kmb/toolchain/kicad-mac-builder.cmake"
+          cat "$KMB_SOURCE/toolchain/kicad-mac-builder.cmake"
 
-      - name: Save wxWidgets and ngspice
-        if: steps.wx.outputs.cache-hit != 'true' && github.ref == 'refs/heads/reckless/main'
-        uses: actions/cache/save@v4
-        with:
-          path: |
-            ~/kmb-build/wxwidgets-dest
-            ~/kmb-build/ngspice-dest
-          key: kmb-wx-${{ steps.kmb.outputs.wx_commit }}-ngspice47-${{ env.KICAD_MAC_BUILDER_COMMIT }}-macos15
-
+      # Homebrew's Python, not the Command Line Tools' 3.9, which is what python3 finds on this machine
       - name: Python environment for qa_cli
         run: |
-          python3 -m venv "$RUNNER_TEMP/venv"
+          python3.13 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install -r qa/tests/requirements.txt pytest-xdist
           echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
 
-      - name: Restore ccache
-        id: ccache
-        uses: actions/cache/restore@v4
-        with:
-          path: .ccache
-          key: ccache-macos-${{ github.run_id }}
-          restore-keys: ccache-macos-
-
+      # Every setting is passed on every configure, because a kept tree keeps its CMake cache
       - name: Configure
         run: |
-          ccache --zero-stats
-          cmake -S . -B build -G Ninja \
-            "-DCMAKE_TOOLCHAIN_FILE=$HOME/kmb/toolchain/kicad-mac-builder.cmake" \
+          rm -f "$BUILD_DIR/ctest.log" "$BUILD_DIR/Testing/Temporary/LastTest.log"
+          cmake -S . -B "$BUILD_DIR" -G Ninja \
+            "-DCMAKE_TOOLCHAIN_FILE=$KMB_SOURCE/toolchain/kicad-mac-builder.cmake" \
             -DCMAKE_BUILD_TYPE=RelWithDebInfo -DKICAD_WERROR=ON \
             "-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g1 -DNDEBUG" "-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g1 -DNDEBUG" \
             -DKICAD_BUILD_QA_TESTS=ON -DKICAD_SPICE_QA=ON \
             -DKICAD_VERSION_EXTRA=reckless -DKICAD_HOUSE_FONTS=ON -DKICAD_HOUSE_THEME=ON \
-            "-DCMAKE_PREFIX_PATH=$HOME/nng-1.12.5" \
+            "-DCMAKE_PREFIX_PATH=$NNG_PREFIX" \
+            "-DPYTHON_EXECUTABLE=$RUNNER_TEMP/venv/bin/python3" \
             -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
 
       - name: Build
         timeout-minutes: 270
         run: |
-          cmake --build build -- -k 0
+          ccache --zero-stats
+          cmake --build "$BUILD_DIR" -- -k 0
           ccache --show-stats -vv
 
-      - name: Save ccache
-        if: always() && steps.ccache.outcome == 'success' && github.ref == 'refs/heads/reckless/main'
-        uses: actions/cache/save@v4
-        with:
-          path: .ccache
-          key: ccache-macos-${{ github.run_id }}
-
-      - name: Prune superseded caches
-        if: always() && github.ref == 'refs/heads/reckless/main'
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: ./.github/scripts/prune-caches.sh ccache-macos-
-
       - name: Test
-        run: ctest --test-dir build -j 3 --output-on-failure --output-log build/ctest.log
+        run: ctest --test-dir "$BUILD_DIR" -j 6 --output-on-failure --output-log "$BUILD_DIR/ctest.log"
 
       - name: Upload test logs
         if: always()
@@ -532,6 +593,6 @@ jobs:
           name: macos-test-logs
           if-no-files-found: ignore
           path: |
-            build/ctest.log
-            build/Testing/Temporary/LastTest.log
-            build/CMakeFiles/CMakeConfigureLog.yaml
+            ${{ env.BUILD_DIR }}/ctest.log
+            ${{ env.BUILD_DIR }}/Testing/Temporary/LastTest.log
+            ${{ env.BUILD_DIR }}/CMakeFiles/CMakeConfigureLog.yaml
