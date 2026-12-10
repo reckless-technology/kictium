@@ -29,6 +29,10 @@
  * slices of the 4 ms budget, with the longest single slice, the check a modification runs and the snapshot.  Each
  * kept text must equal a whole format of the board at that moment, or the tool exits non-zero.
  *
+ * It also times the zone fills: copying every zone's fill outlines (what the interface thread does for a dirty zone),
+ * formatting the largest zone's fills from the copy (what the pool thread does), and the first edit of a session with
+ * the fills deferred and not, taken in alternating pairs.
+ *
  * Every figure is the median of the timed repeats after one warm-up, with the smallest and largest in brackets, so
  * the spread is always printed.  The load average and the machine's processor are printed with it: a figure from a
  * loaded machine is a size, not a baseline.
@@ -285,6 +289,210 @@ void printEditFigures( const char* aName, const EDIT_FIGURES& aFigures )
     printRow( "    slices", spreadOf( aFigures.slices ), "  " );
     printRow( "    the snapshot (opening, pieces, closing)", spreadOf( aFigures.snapshot ) );
     printRow( "    joining the snapshot (done on the pool thread)", spreadOf( aFigures.join ) );
+}
+
+
+/**
+ * The first edit of a session on a fresh cache, @a aRepeat times (after one warm-up) with the zone fills deferred and
+ * not deferred, alternating, so each pair is taken close in time.  Each catching up is sliced as the editor slices it.
+ * Returns false if a kept text differs from the whole format.
+ */
+bool timeFirstEditCatchUp( BOARD& aBoard, long aRepeat )
+{
+    struct MODE_FIGURES
+    {
+        std::vector<double> longestSlice;
+        std::vector<double> catchUp;
+        std::vector<double> slices;
+        std::vector<double> snapshot;
+        std::vector<double> join;
+    };
+
+    MODE_FIGURES      deferred;
+    MODE_FIGURES      inSlices;
+    bool              isEveryTextIdentical = true;
+    const std::string whole = formatWhole( aBoard );
+
+    std::printf( "\nthe first edit of a session, zone fills deferred and not deferred, alternating\n" );
+
+    for( long run = 0; run <= aRepeat; ++run )
+    {
+        for( bool isDeferring : { true, false } )
+        {
+            BOARD_HISTORY_TEXT text( aBoard );
+            text.SetDefersZoneFills( isDeferring );
+            text.OnBoardModified();
+
+            const CATCH_UP catchUp = catchUpInSlices( text );
+
+            auto                                        start = CLOCK::now();
+            std::optional<BOARD_HISTORY_TEXT::SNAPSHOT> snapshot = text.TakeSnapshot();
+            const double                                snapshotMilliseconds = millisecondsSince( start );
+
+            if( !snapshot )
+            {
+                std::printf( "  no snapshot after the first catching up\n" );
+                return false;
+            }
+
+            start = CLOCK::now();
+            const std::string joined = snapshot->Join();
+            const double      joinMilliseconds = millisecondsSince( start );
+
+            isEveryTextIdentical = isEveryTextIdentical && joined == whole;
+
+            if( run == 0 )
+                continue;
+
+            MODE_FIGURES& figures = isDeferring ? deferred : inSlices;
+            figures.longestSlice.push_back( catchUp.longestMilliseconds );
+            figures.catchUp.push_back( catchUp.totalMilliseconds );
+            figures.slices.push_back( static_cast<double>( catchUp.slices ) );
+            figures.snapshot.push_back( snapshotMilliseconds );
+            figures.join.push_back( joinMilliseconds );
+        }
+    }
+
+    for( bool isDeferring : { true, false } )
+    {
+        const MODE_FIGURES& figures = isDeferring ? deferred : inSlices;
+
+        std::printf( "  %s\n", isDeferring ? "fills deferred (copied in the slice, formatted when joined)"
+                                           : "fills formatted in the slice (before deferral)" );
+        printRow( "    the longest single slice", spreadOf( figures.longestSlice ) );
+        printRow( "    catching up, all slices", spreadOf( figures.catchUp ) );
+        printRow( "    slices", spreadOf( figures.slices ), "  " );
+        printRow( "    the snapshot", spreadOf( figures.snapshot ) );
+        printRow( "    joining the snapshot (done on the pool thread)", spreadOf( figures.join ) );
+    }
+
+    std::printf( "  every joined text %s the whole format\n", isEveryTextIdentical ? "equals" : "DOES NOT EQUAL" );
+    return isEveryTextIdentical;
+}
+
+
+/**
+ * What deferring the zone fills costs and saves: copying every zone's fill outlines (the interface thread's part),
+ * and formatting the largest zone's fills from the copy (the pool thread's part).  Returns false if the zone's text in
+ * three parts differs from its text whole.
+ */
+bool timeZoneFills( BOARD& aBoard, long aRepeat )
+{
+    std::printf( "\nthe zone fills\n" );
+
+    PCB_IO_KICAD_SEXPR writer;
+    STRING_FORMATTER   boardOpening;
+    writer.FormatBoardOpening( &boardOpening, &aBoard );
+
+    size_t      fillOutlines = 0;
+    size_t      fillPoints = 0;
+    size_t      fillBytes = 0;
+    const ZONE* largest = nullptr;
+    size_t      largestBytes = 0;
+    bool        isEveryZoneIdentical = true;
+
+    for( const ZONE* zone : aBoard.Zones() )
+    {
+        PCB_IO_KICAD_SEXPR::ZONE_FILL_OUTLINES fills = PCB_IO_KICAD_SEXPR::CopyZoneFills( zone );
+
+        STRING_FORMATTER fillText;
+        PCB_IO_KICAD_SEXPR::FormatZoneFills( &fillText, fills );
+
+        STRING_FORMATTER opening;
+        STRING_FORMATTER closing;
+        STRING_FORMATTER whole;
+        writer.FormatZoneOpening( &opening, zone );
+        writer.FormatZoneClosing( &closing, zone );
+        writer.FormatBoardItem( &whole, zone );
+
+        isEveryZoneIdentical = isEveryZoneIdentical
+                               && opening.GetString() + fillText.GetString() + closing.GetString() == whole.GetString();
+
+        fillOutlines += fills.size();
+        fillBytes += fillText.GetString().size();
+
+        for( const PCB_IO_KICAD_SEXPR::ZONE_FILL_OUTLINE& fill : fills )
+            fillPoints += static_cast<size_t>( fill.m_outline.PointCount() );
+
+        if( fillText.GetString().size() > largestBytes )
+        {
+            largestBytes = fillText.GetString().size();
+            largest = zone;
+        }
+    }
+
+    std::printf(
+            "  %zu zones, %zu fill outlines, %zu points, %zu bytes of fill text; the largest zone's fills %zu bytes\n",
+            aBoard.Zones().size(), fillOutlines, fillPoints, fillBytes, largestBytes );
+
+    std::vector<double> copyAll;
+    std::vector<double> copyLargest;
+    std::vector<double> formatLargest;
+    std::vector<double> formatAll;
+    std::vector<double> openingAndClosingLargest;
+
+    for( long run = 0; run <= aRepeat; ++run )
+    {
+        auto                                                start = CLOCK::now();
+        std::vector<PCB_IO_KICAD_SEXPR::ZONE_FILL_OUTLINES> copies;
+        copies.reserve( aBoard.Zones().size() );
+
+        for( const ZONE* zone : aBoard.Zones() )
+            copies.push_back( PCB_IO_KICAD_SEXPR::CopyZoneFills( zone ) );
+
+        const double copyAllMilliseconds = millisecondsSince( start );
+
+        double largestCopyMilliseconds = 0.0;
+        double largestFormatMilliseconds = 0.0;
+        double openingAndClosingMilliseconds = 0.0;
+
+        if( largest )
+        {
+            start = CLOCK::now();
+            PCB_IO_KICAD_SEXPR::ZONE_FILL_OUTLINES copy = PCB_IO_KICAD_SEXPR::CopyZoneFills( largest );
+            largestCopyMilliseconds = millisecondsSince( start );
+
+            STRING_FORMATTER text;
+            start = CLOCK::now();
+            PCB_IO_KICAD_SEXPR::FormatZoneFills( &text, copy );
+            largestFormatMilliseconds = millisecondsSince( start );
+
+            STRING_FORMATTER opening;
+            STRING_FORMATTER closing;
+            start = CLOCK::now();
+            writer.FormatZoneOpening( &opening, largest );
+            writer.FormatZoneClosing( &closing, largest );
+            openingAndClosingMilliseconds = millisecondsSince( start );
+        }
+
+        start = CLOCK::now();
+
+        for( const PCB_IO_KICAD_SEXPR::ZONE_FILL_OUTLINES& copy : copies )
+        {
+            STRING_FORMATTER text;
+            PCB_IO_KICAD_SEXPR::FormatZoneFills( &text, copy );
+        }
+
+        const double formatAllMilliseconds = millisecondsSince( start );
+
+        if( run == 0 ) // the warm-up
+            continue;
+
+        copyAll.push_back( copyAllMilliseconds );
+        copyLargest.push_back( largestCopyMilliseconds );
+        formatLargest.push_back( largestFormatMilliseconds );
+        formatAll.push_back( formatAllMilliseconds );
+        openingAndClosingLargest.push_back( openingAndClosingMilliseconds );
+    }
+
+    printRow( "  copy every zone's fills (interface thread)", spreadOf( copyAll ) );
+    printRow( "  copy the largest zone's fills (interface thread)", spreadOf( copyLargest ) );
+    printRow( "  the largest zone's opening and closing (interface)", spreadOf( openingAndClosingLargest ) );
+    printRow( "  format the largest zone's fills (pool thread)", spreadOf( formatLargest ) );
+    printRow( "  format every zone's fills (pool thread)", spreadOf( formatAll ) );
+    std::printf( "  every zone's text in three parts %s its text whole\n",
+                 isEveryZoneIdentical ? "equals" : "DOES NOT EQUAL" );
+    return isEveryZoneIdentical;
 }
 
 
@@ -741,11 +949,13 @@ int main( int argc, char** argv )
                      TO_UTF8( small->GetReference() ), small->Pads().size(),
                      largest ? TO_UTF8( largest->GetReference() ) : "none", largest ? largest->Pads().size() : 0 );
 
-    const bool isEveryKeptTextIdentical = timeKeptText( *board, repeat, itemsToMove );
+    const bool isEveryZoneIdentical = timeZoneFills( *board, repeat );
+    const bool isFirstEditIdentical = timeFirstEditCatchUp( *board, repeat );
+    const bool isEveryKeptTextIdentical = timeKeptText( *board, repeat, itemsToMove ) && isFirstEditIdentical;
 
     std::printf( "\nthe kept text %s the whole format after every catching up checked\n",
                  isEveryKeptTextIdentical ? "equals" : "DOES NOT EQUAL" );
     std::printf( "one-minute load at the end %.2f\n", readOneMinuteLoad() );
 
-    return finish( isEveryJoinIdentical && isEveryKeptTextIdentical ? 0 : 2 );
+    return finish( isEveryJoinIdentical && isEveryKeptTextIdentical && isEveryZoneIdentical ? 0 : 2 );
 }
