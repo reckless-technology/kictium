@@ -465,6 +465,14 @@ void TEARDROP_MANAGER::UpdateTeardrops( BOARD_COMMIT& aCommit, const std::vector
             if( !forceUpdate && !dirtyPadViaSet.count( pad ) )
                 continue;
 
+            // Connectivity finds a pad of another net that the track lies across (a short), but a teardrop joins
+            // a track to its own conductor only.  Built across the nets, it would never be retired either:
+            // RemoveTeardrops() asks the teardrop what it is connected to, and a zone connects only to its own net,
+            // so each later rebuild added another with the same UUID (#577).  Equal net codes keep net 0 with net 0:
+            // with no net, the geometry connectivity went by is the conductor, as collidesWithOtherNets() takes it.
+            if( pad->GetNetCode() != track->GetNetCode() )
+                continue;
+
             TEARDROP_PARAMETERS& tdParams = pad->GetTeardropParams();
             VECTOR2I             padSize = pad->GetSize( track->GetLayer() );
             int                  annularWidth = std::min( padSize.x, padSize.y );
@@ -526,6 +534,10 @@ void TEARDROP_MANAGER::UpdateTeardrops( BOARD_COMMIT& aCommit, const std::vector
         for( PCB_VIA* via : connectedVias )
         {
             if( !forceUpdate && !dirtyPadViaSet.count( via ) )
+                continue;
+
+            // As for pads: no teardrop joins a track to a via of another net
+            if( via->GetNetCode() != track->GetNetCode() )
                 continue;
 
             TEARDROP_PARAMETERS tdParams = via->GetTeardropParams();
