@@ -182,12 +182,12 @@ int GROUP_TOOL::Ungroup( const TOOL_EVENT& aEvent [[maybe_unused]] )
         }
     }
 
+    // The push marks the document modified
     m_commit->Push( _( "Ungroup Items" ) );
 
     m_toolMgr->RunAction<EDA_ITEMS*>( ACTIONS::selectItems, &toSelect );
 
     m_toolMgr->PostEvent( EVENTS::SelectedItemsModified );
-    m_frame->OnModify();
 
     return 0;
 }
@@ -248,7 +248,6 @@ int GROUP_TOOL::AddToGroup( const TOOL_EVENT& aEvent [[maybe_unused]] )
 
     m_selectionTool->AddItemToSel( group->AsEdaItem() );
     m_toolMgr->PostEvent( EVENTS::SelectedItemsModified );
-    m_frame->OnModify();
 
     if( !errorMsg.IsEmpty() )
         m_frame->ShowInfoBarWarning( errorMsg );
@@ -318,8 +317,6 @@ int GROUP_TOOL::RemoveFromGroup( const TOOL_EVENT& aEvent [[maybe_unused]] )
     // If we're editing members, then the group is entered.  However, the selected items are no
     // longer members, so they don't pass the selection filter.
     m_toolMgr->RunAction( ACTIONS::selectionClear );
-
-    m_frame->OnModify();
 
     return 0;
 }

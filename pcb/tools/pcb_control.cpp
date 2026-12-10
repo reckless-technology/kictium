@@ -2791,7 +2791,6 @@ int PCB_CONTROL::AppendBoard( PCB_IO& pi, const wxString& fileName, DESIGN_BLOCK
                 selTool->select( group );
 
                 m_toolMgr->PostEvent( EVENTS::SelectedItemsModified );
-                m_frame->OnModify();
                 m_frame->Refresh();
             }
         }
@@ -3541,9 +3540,8 @@ int PCB_CONTROL::placeGeneratedTable( std::unique_ptr<PCB_GENERATED_TABLE> aTabl
     }
 
     // Only now does the refresh's pending state become the board's. The drill profile is
-    // design settings, which KiCad does not undo, so the board is marked dirty instead
+    // design settings, which KiCad does not undo; the push marks the board modified
     refresh.Commit();
-    m_frame->OnModify();
 
     commit.Push( aUndoMessage );
 
