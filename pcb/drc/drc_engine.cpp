@@ -910,30 +910,8 @@ void DRC_ENGINE::compileRules()
 }
 
 
-void DRC_ENGINE::InitEngine( const std::shared_ptr<DRC_RULE>& rule )
+void DRC_ENGINE::resetRules()
 {
-    DRC_TEST_PROVIDER::Init();
-
-    if( m_ownedProviders.empty() || !m_ownedAreShowMatches )
-    {
-        resetOwnedProviders();
-        m_ownedProviders = DRC_SHOWMATCHES_PROVIDER_REGISTRY::Instance().CreateShowMatchesProviders();
-        m_ownedAreShowMatches = true;
-    }
-
-    m_testProviders.clear();
-
-    for( const std::unique_ptr<DRC_TEST_PROVIDER>& provider : m_ownedProviders )
-        m_testProviders.push_back( provider.get() );
-
-    for( DRC_TEST_PROVIDER* provider : m_testProviders )
-    {
-        if( m_logReporter )
-            m_logReporter->Report( wxString::Format( wxT( "Create DRC provider: '%s'" ), provider->GetName() ) );
-
-        provider->SetDRCEngine( this );
-    }
-
     // Existing markers may hold raw pointers to DRC_RULEs we're about to destroy.
     // Null them out so GetSeverity() falls back to the board design settings.
     if( m_board )
@@ -959,13 +937,47 @@ void DRC_ENGINE::InitEngine( const std::shared_ptr<DRC_RULE>& rule )
 
     m_constraintMap.clear();
 
-    // The netclass clearance cache points at the rules just destroyed
+    // Every cached answer came from the rules just destroyed: the netclass clearances point into them, and an item's
+    // own clearance kept from them would be served under the new rules until the item changed (#560)
     {
         std::unique_lock<std::shared_mutex> writeLock( m_clearanceCacheMutex );
+        m_ownClearanceCache.clear();
         m_netclassClearances.clear();
     }
 
+    m_hasExplicitClearanceRules = false;
+    m_hasDiffPairClearanceOverrides = false;
+    m_explicitConstraints.clear();
+
     m_board->IncrementTimeStamp(); // Clear board-level caches
+}
+
+
+void DRC_ENGINE::InitEngine( const std::shared_ptr<DRC_RULE>& rule )
+{
+    DRC_TEST_PROVIDER::Init();
+
+    if( m_ownedProviders.empty() || !m_ownedAreShowMatches )
+    {
+        resetOwnedProviders();
+        m_ownedProviders = DRC_SHOWMATCHES_PROVIDER_REGISTRY::Instance().CreateShowMatchesProviders();
+        m_ownedAreShowMatches = true;
+    }
+
+    m_testProviders.clear();
+
+    for( const std::unique_ptr<DRC_TEST_PROVIDER>& provider : m_ownedProviders )
+        m_testProviders.push_back( provider.get() );
+
+    for( DRC_TEST_PROVIDER* provider : m_testProviders )
+    {
+        if( m_logReporter )
+            m_logReporter->Report( wxString::Format( wxT( "Create DRC provider: '%s'" ), provider->GetName() ) );
+
+        provider->SetDRCEngine( this );
+    }
+
+    resetRules();
 
     try
     {
@@ -1008,42 +1020,7 @@ void DRC_ENGINE::InitEngine( const wxFileName& aRulePath )
         provider->SetDRCEngine( this );
     }
 
-    // Existing markers may hold raw pointers to DRC_RULEs we're about to destroy.
-    // Null them out so GetSeverity() falls back to the board design settings.
-    if( m_board )
-    {
-        for( PCB_MARKER* marker : m_board->Markers() )
-        {
-            if( DRC_ITEM* drcItem = static_cast<DRC_ITEM*>( marker->GetRCItem().get() ) )
-                drcItem->SetViolatingRule( nullptr );
-        }
-    }
-
-    m_rules.clear();
-    m_rejectedRules.clear();
-    m_rulesValid = false;
-
-    for( std::pair<DRC_CONSTRAINT_T, std::vector<DRC_ENGINE_CONSTRAINT*>*> pair : m_constraintMap )
-    {
-        for( DRC_ENGINE_CONSTRAINT* constraint : *pair.second )
-            delete constraint;
-
-        delete pair.second;
-    }
-
-    m_constraintMap.clear();
-
-    {
-        std::unique_lock<std::shared_mutex> writeLock( m_clearanceCacheMutex );
-        m_ownClearanceCache.clear();
-        m_netclassClearances.clear();
-    }
-
-    m_hasExplicitClearanceRules = false;
-    m_hasDiffPairClearanceOverrides = false;
-    m_explicitConstraints.clear();
-
-    m_board->IncrementTimeStamp(); // Clear board-level caches
+    resetRules();
 
     try // attempt to load full set of rules (implicit + user rules)
     {

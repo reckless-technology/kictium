@@ -259,6 +259,7 @@ set( QA_PCBNEW_SRCS
     drc/test_drc_scoped_run.cpp
     drc/test_drc_concurrent_engines.cpp
     drc/test_drc_kept_trees.cpp
+    drc/test_drc_own_clearance_cache.cpp
     drc/test_drc_check_board.cpp
     drc/test_drc_online_worker.cpp
     drc/test_drc_online_cancel_key.cpp
