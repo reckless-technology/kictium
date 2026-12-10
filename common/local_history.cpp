@@ -59,6 +59,8 @@
 #include <functional>
 #include <chrono>
 #include <cstring>
+#include <filesystem>
+#include <system_error>
 
 // Resolve the local-history storage directory for @p aProjectPath, honoring the
 static wxString historyPath( const wxString& aProjectPath )
@@ -1670,6 +1672,29 @@ static size_t dirSizeRecursive( const wxString& path )
     return total;
 }
 
+bool LOCAL_HISTORY::RemoveHistoryFile( const wxString& aPath )
+{
+    // wxRemoveFile reports a failure itself with wxLogSysError, which the interface shows as a modal box
+    wxLogNull suppressSysErrorPopups;
+
+    if( !wxFileExists( aPath ) )
+        return true;
+
+    std::error_code ec;
+    std::filesystem::permissions( ToFsPath( aPath ), std::filesystem::perms::owner_write,
+                                  std::filesystem::perm_options::add, ec );
+
+    if( ec )
+        wxLogTrace( traceAutoSave, wxS( "[history] could not make %s writable: %s" ), aPath, ec.message() );
+
+    if( wxRemoveFile( aPath ) )
+        return true;
+
+    wxLogTrace( traceAutoSave, wxS( "[history] could not remove %s" ), aPath );
+    return false;
+}
+
+
 static std::vector<wxString> listPackFiles( const wxString& aPackDir )
 {
     std::vector<wxString> packs;
@@ -1782,7 +1807,7 @@ static void pruneLooseObjects( const wxString& aObjectsPath, const wxString& aPa
                 && ( git_odb_exists( packOdb, &oid )
                      || wxFileModificationTime( loosePath ) < aWalkStart - UNREACHABLE_LOOSE_EXPIRY_SECONDS ) )
             {
-                wxRemoveFile( loosePath );
+                LOCAL_HISTORY::RemoveHistoryFile( loosePath );
             }
 
             contFile = looseDir.GetNext( &rest );
@@ -1936,10 +1961,7 @@ bool LOCAL_HISTORY::enforceSizeLimit( const wxString& aProjectPath, const wxStri
     lock.ReleaseRepository();
 
     for( const wxString& pack : supersededPacks )
-    {
-        if( !wxRemoveFile( pack ) )
-            wxLogTrace( traceAutoSave, wxS( "[history] could not remove %s" ), pack );
-    }
+        RemoveHistoryFile( pack );
 
     current = dirSizeRecursive( aHistoryPath );
 
@@ -2506,10 +2528,7 @@ void LOCAL_HISTORY::scheduleCompaction( const wxString& aProjectPath, size_t aLo
 
                         // Windows refuses while another handle maps the pack; the next compaction retries
                         for( const wxString& pack : supersededBy( priorPacks, stem ) )
-                        {
-                            if( !wxRemoveFile( pack ) )
-                                wxLogTrace( traceAutoSave, wxS( "[history] could not remove %s" ), pack );
-                        }
+                            RemoveHistoryFile( pack );
                     }
                     else
                     {
