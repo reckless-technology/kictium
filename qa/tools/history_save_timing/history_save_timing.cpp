@@ -30,8 +30,10 @@
  * kept text must equal a whole format of the board at that moment, or the tool exits non-zero.
  *
  * It also times the zone fills: copying every zone's fill outlines (what the interface thread does for a dirty zone),
- * formatting the largest zone's fills from the copy (what the pool thread does), and the first edit of a session with
- * the fills deferred and not, taken in alternating pairs.
+ * and formatting the largest zone's fills from the copy (what the pool thread does); the footprints, whole and by their
+ * largest single part, against their count of children, for each threshold of footprints in parts; the first edit of a
+ * session with the fills and footprints formatted in each of the cache's ways, taken in turn; and the footprint with
+ * the most pads moved, formatted whole and in parts in turn.
  *
  * Every figure is the median of the timed repeats after one warm-up, with the smallest and largest in brackets, so
  * the spread is always printed.  The load average and the machine's processor are printed with it: a figure from a
@@ -44,9 +46,11 @@
 #include <chrono>
 #include <clocale>
 #include <cstdio>
+#include <cstdint>
 #include <ctime>
 #include <fstream>
 #include <functional>
+#include <iterator>
 #include <map>
 #include <memory>
 #include <optional>
@@ -292,35 +296,53 @@ void printEditFigures( const char* aName, const EDIT_FIGURES& aFigures )
 }
 
 
+/// How the kept text formats what is large: the zone fills and the footprints with many children
+struct CACHE_MODE
+{
+    const char* name;
+    bool        isDeferringZoneFills;
+    size_t      footprintPartsThreshold;
+};
+
+
+const CACHE_MODE CACHE_MODES[] = {
+    { "fills and footprints whole in the slice (the cache as first built)", false, SIZE_MAX },
+    { "fills deferred, footprints whole (before footprints in parts)", true, SIZE_MAX },
+    { "fills deferred, large footprints in parts (now)", true, BOARD_HISTORY_TEXT::DEFAULT_FOOTPRINT_PARTS_THRESHOLD },
+};
+
+
 /**
- * The first edit of a session on a fresh cache, @a aRepeat times (after one warm-up) with the zone fills deferred and
- * not deferred, alternating, so each pair is taken close in time.  Each catching up is sliced as the editor slices it.
- * Returns false if a kept text differs from the whole format.
+ * The first edit of a session on a fresh cache, @a aRepeat times (after one warm-up) in each of #CACHE_MODES, the modes
+ * taken in turn within each repeat, so the figures of each mode are taken close in time to the others'.  Each
+ * catching up is sliced as the editor slices it.  Returns false if a kept text differs from the whole format.
  */
 bool timeFirstEditCatchUp( BOARD& aBoard, long aRepeat )
 {
     struct MODE_FIGURES
     {
         std::vector<double> longestSlice;
+        std::vector<double> secondLongestSlice;
         std::vector<double> catchUp;
         std::vector<double> slices;
         std::vector<double> snapshot;
         std::vector<double> join;
     };
 
-    MODE_FIGURES      deferred;
-    MODE_FIGURES      inSlices;
+    constexpr size_t  modeCount = std::size( CACHE_MODES );
+    MODE_FIGURES      figuresOf[modeCount];
     bool              isEveryTextIdentical = true;
     const std::string whole = formatWhole( aBoard );
 
-    std::printf( "\nthe first edit of a session, zone fills deferred and not deferred, alternating\n" );
+    std::printf( "\nthe first edit of a session, in each way of formatting the large items, in turn\n" );
 
     for( long run = 0; run <= aRepeat; ++run )
     {
-        for( bool isDeferring : { true, false } )
+        for( size_t mode = 0; mode < modeCount; ++mode )
         {
             BOARD_HISTORY_TEXT text( aBoard );
-            text.SetDefersZoneFills( isDeferring );
+            text.SetDefersZoneFills( CACHE_MODES[mode].isDeferringZoneFills );
+            text.SetFootprintPartsThreshold( CACHE_MODES[mode].footprintPartsThreshold );
             text.OnBoardModified();
 
             const CATCH_UP catchUp = catchUpInSlices( text );
@@ -344,8 +366,12 @@ bool timeFirstEditCatchUp( BOARD& aBoard, long aRepeat )
             if( run == 0 )
                 continue;
 
-            MODE_FIGURES& figures = isDeferring ? deferred : inSlices;
+            std::vector<double> longest = catchUp.sliceMilliseconds;
+            std::sort( longest.begin(), longest.end(), std::greater<double>() );
+
+            MODE_FIGURES& figures = figuresOf[mode];
             figures.longestSlice.push_back( catchUp.longestMilliseconds );
+            figures.secondLongestSlice.push_back( longest.size() > 1 ? longest[1] : 0.0 );
             figures.catchUp.push_back( catchUp.totalMilliseconds );
             figures.slices.push_back( static_cast<double>( catchUp.slices ) );
             figures.snapshot.push_back( snapshotMilliseconds );
@@ -353,13 +379,13 @@ bool timeFirstEditCatchUp( BOARD& aBoard, long aRepeat )
         }
     }
 
-    for( bool isDeferring : { true, false } )
+    for( size_t mode = 0; mode < modeCount; ++mode )
     {
-        const MODE_FIGURES& figures = isDeferring ? deferred : inSlices;
+        const MODE_FIGURES& figures = figuresOf[mode];
 
-        std::printf( "  %s\n", isDeferring ? "fills deferred (copied in the slice, formatted when joined)"
-                                           : "fills formatted in the slice (before deferral)" );
+        std::printf( "  %s\n", CACHE_MODES[mode].name );
         printRow( "    the longest single slice", spreadOf( figures.longestSlice ) );
+        printRow( "    the second longest slice", spreadOf( figures.secondLongestSlice ) );
         printRow( "    catching up, all slices", spreadOf( figures.catchUp ) );
         printRow( "    slices", spreadOf( figures.slices ), "  " );
         printRow( "    the snapshot", spreadOf( figures.snapshot ) );
@@ -367,6 +393,203 @@ bool timeFirstEditCatchUp( BOARD& aBoard, long aRepeat )
     }
 
     std::printf( "  every joined text %s the whole format\n", isEveryTextIdentical ? "equals" : "DOES NOT EQUAL" );
+    return isEveryTextIdentical;
+}
+
+
+/**
+ * What a footprint costs to format, whole and by its largest single part, against how many children it has: the
+ * figures that choose the threshold above which a footprint is formatted in parts.  Each footprint's figure is its
+ * median over @a aRepeat repeats after one warm-up.  Returns false if a footprint's parts differ from its text whole.
+ */
+bool timeFootprints( BOARD& aBoard, long aRepeat )
+{
+    std::printf( "\nthe footprints, whole and in parts\n" );
+
+    PCB_IO_KICAD_SEXPR writer;
+    STRING_FORMATTER   boardOpening;
+    writer.FormatBoardOpening( &boardOpening, &aBoard );
+
+    struct FOOTPRINT_FIGURES
+    {
+        const FOOTPRINT*    footprint = nullptr;
+        size_t              children = 0;
+        size_t              bytes = 0;
+        std::vector<double> whole;       ///< one per repeat
+        std::vector<double> largestPart; ///< one per repeat: its opening, a child or its closing
+    };
+
+    std::vector<FOOTPRINT_FIGURES> figures;
+    bool                           isEveryFootprintIdentical = true;
+
+    for( const FOOTPRINT* footprint : aBoard.Footprints() )
+    {
+        FOOTPRINT_FIGURES entry;
+        entry.footprint = footprint;
+        entry.children = PCB_IO_KICAD_SEXPR::GetFootprintChildrenInFileOrder( footprint ).size();
+        figures.push_back( entry );
+    }
+
+    for( long run = 0; run <= aRepeat; ++run )
+    {
+        for( FOOTPRINT_FIGURES& entry : figures )
+        {
+            STRING_FORMATTER whole;
+            auto             start = CLOCK::now();
+            writer.FormatBoardItem( &whole, entry.footprint );
+            const double wholeMilliseconds = millisecondsSince( start );
+
+            STRING_FORMATTER parts;
+            double           largestPart = 0.0;
+
+            start = CLOCK::now();
+            writer.FormatFootprintOpening( &parts, entry.footprint );
+            largestPart = std::max( largestPart, millisecondsSince( start ) );
+
+            for( const BOARD_ITEM* child : PCB_IO_KICAD_SEXPR::GetFootprintChildrenInFileOrder( entry.footprint ) )
+            {
+                start = CLOCK::now();
+                writer.FormatFootprintChild( &parts, child );
+                largestPart = std::max( largestPart, millisecondsSince( start ) );
+            }
+
+            start = CLOCK::now();
+            writer.FormatFootprintClosing( &parts, entry.footprint );
+            largestPart = std::max( largestPart, millisecondsSince( start ) );
+
+            isEveryFootprintIdentical = isEveryFootprintIdentical && parts.GetString() == whole.GetString();
+            entry.bytes = whole.GetString().size();
+
+            if( run == 0 ) // the warm-up
+                continue;
+
+            entry.whole.push_back( wholeMilliseconds );
+            entry.largestPart.push_back( largestPart );
+        }
+    }
+
+    std::sort( figures.begin(), figures.end(),
+               []( const FOOTPRINT_FIGURES& aFirst, const FOOTPRINT_FIGURES& aSecond )
+               {
+                   return aFirst.children > aSecond.children;
+               } );
+
+    std::printf( "  the ten with the most children (median over the repeats)\n" );
+    std::printf( "    %-12s %8s %10s %10s %14s\n", "reference", "children", "bytes", "whole ms", "largest part ms" );
+
+    for( size_t rank = 0; rank < std::min<size_t>( 10, figures.size() ); ++rank )
+    {
+        const FOOTPRINT_FIGURES& entry = figures[rank];
+        std::printf( "    %-12s %8zu %10zu %10.3f %14.3f\n", TO_UTF8( entry.footprint->GetReference() ), entry.children,
+                     entry.bytes, spreadOf( entry.whole ).median, spreadOf( entry.largestPart ).median );
+    }
+
+    // For each candidate threshold: the slowest footprint formatted whole (fewer children), how many go in parts, and
+    // the largest single part of those, which is what a slice may overrun its budget by
+    std::printf( "  by threshold: footprints with fewer children are whole, the others in parts\n" );
+    std::printf( "    %-10s %18s %14s %18s\n", "threshold", "slowest whole ms", "in parts", "largest part ms" );
+
+    for( size_t threshold : { 8, 16, 24, 32, 48, 64, 128, 256 } )
+    {
+        double slowestWhole = 0.0;
+        double largestPart = 0.0;
+        size_t inParts = 0;
+
+        for( const FOOTPRINT_FIGURES& entry : figures )
+        {
+            if( entry.children < threshold )
+            {
+                slowestWhole = std::max( slowestWhole, spreadOf( entry.whole ).median );
+            }
+            else
+            {
+                ++inParts;
+                largestPart = std::max( largestPart, spreadOf( entry.largestPart ).median );
+            }
+        }
+
+        std::printf( "    %-10zu %18.3f %14zu %18.3f\n", threshold, slowestWhole, inParts, largestPart );
+    }
+
+    std::printf( "  every footprint's parts %s its text whole\n",
+                 isEveryFootprintIdentical ? "equal" : "DO NOT EQUAL" );
+    return isEveryFootprintIdentical;
+}
+
+
+/**
+ * The footprint with the most pads moved, @a aRepeat times after one warm-up, on one cache, formatted whole and in
+ * parts in turn: how long each catching up's slices are.  Returns false if a kept text differs from the whole format.
+ */
+bool timeLargeFootprintMove( BOARD& aBoard, long aRepeat, FOOTPRINT* aFootprint )
+{
+    TOOL_MANAGER toolManager;
+    toolManager.SetEnvironment( &aBoard, nullptr, nullptr, nullptr, nullptr );
+
+    BOARD_HISTORY_TEXT text( aBoard );
+    bool               isEveryTextIdentical = true;
+
+    text.OnBoardModified();
+    text.CatchUpFully();
+
+    std::printf( "\n%s (%zu children) moved, formatted whole and in parts in turn\n",
+                 TO_UTF8( aFootprint->GetReference() ),
+                 PCB_IO_KICAD_SEXPR::GetFootprintChildrenInFileOrder( aFootprint ).size() );
+
+    struct MODE_FIGURES
+    {
+        std::vector<double> longestSlice;
+        std::vector<double> catchUp;
+        std::vector<double> slices;
+    };
+
+    MODE_FIGURES figuresOf[2];
+    int          move = 0;
+
+    for( long run = 0; run <= aRepeat; ++run )
+    {
+        for( int mode = 0; mode < 2; ++mode )
+        {
+            const bool isInParts = mode == 1;
+            const int  step = ( move++ % 2 ) ? -pcbIUScale.mmToIU( 0.1 ) : pcbIUScale.mmToIU( 0.1 );
+
+            text.SetFootprintPartsThreshold( isInParts ? BOARD_HISTORY_TEXT::DEFAULT_FOOTPRINT_PARTS_THRESHOLD
+                                                       : SIZE_MAX );
+
+            BOARD_COMMIT commit( &toolManager, true, false );
+            commit.Modify( aFootprint );
+            aFootprint->Move( VECTOR2I( step, step ) );
+            commit.Push( wxT( "Move" ), SKIP_UNDO | SKIP_TEARDROPS );
+            text.OnBoardModified();
+
+            const CATCH_UP catchUp = catchUpInSlices( text );
+
+            if( run == aRepeat )
+            {
+                std::optional<std::string> kept = text.GetText();
+                isEveryTextIdentical = isEveryTextIdentical && kept && *kept == formatWhole( aBoard );
+            }
+
+            if( run == 0 ) // the warm-up
+                continue;
+
+            figuresOf[mode].longestSlice.push_back( catchUp.longestMilliseconds );
+            figuresOf[mode].catchUp.push_back( catchUp.totalMilliseconds );
+            figuresOf[mode].slices.push_back( static_cast<double>( catchUp.slices ) );
+        }
+    }
+
+    for( int mode = 0; mode < 2; ++mode )
+    {
+        std::printf( "  %s\n", mode == 1 ? "in parts (now)" : "whole (before)" );
+        printRow( "    the longest single slice", spreadOf( figuresOf[mode].longestSlice ) );
+        printRow( "    catching up, all slices", spreadOf( figuresOf[mode].catchUp ) );
+        printRow( "    slices", spreadOf( figuresOf[mode].slices ), "  " );
+    }
+
+    std::printf( "  restarts of a footprint in parts: %llu; the kept text %s the whole format\n",
+                 static_cast<unsigned long long>( text.GetCounters().m_footprintRestarts ),
+                 isEveryTextIdentical ? "equals" : "DOES NOT EQUAL" );
     return isEveryTextIdentical;
 }
 
@@ -950,12 +1173,17 @@ int main( int argc, char** argv )
                      largest ? TO_UTF8( largest->GetReference() ) : "none", largest ? largest->Pads().size() : 0 );
 
     const bool isEveryZoneIdentical = timeZoneFills( *board, repeat );
+    const bool isEveryFootprintIdentical = timeFootprints( *board, repeat );
     const bool isFirstEditIdentical = timeFirstEditCatchUp( *board, repeat );
-    const bool isEveryKeptTextIdentical = timeKeptText( *board, repeat, itemsToMove ) && isFirstEditIdentical;
+    const bool isLargeMoveIdentical = !largest || timeLargeFootprintMove( *board, repeat, largest );
+    const bool isEveryKeptTextIdentical =
+            timeKeptText( *board, repeat, itemsToMove ) && isFirstEditIdentical && isLargeMoveIdentical;
 
     std::printf( "\nthe kept text %s the whole format after every catching up checked\n",
                  isEveryKeptTextIdentical ? "equals" : "DOES NOT EQUAL" );
     std::printf( "one-minute load at the end %.2f\n", readOneMinuteLoad() );
 
-    return finish( isEveryJoinIdentical && isEveryKeptTextIdentical && isEveryZoneIdentical ? 0 : 2 );
+    return finish( isEveryJoinIdentical && isEveryKeptTextIdentical && isEveryZoneIdentical && isEveryFootprintIdentical
+                           ? 0
+                           : 2 );
 }
