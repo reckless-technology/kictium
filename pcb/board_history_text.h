@@ -1,0 +1,282 @@
+/*
+ * This program source code file is part of Kictium, a free EDA CAD application derived from KiCad.
+ *
+ * Copyright Reckless Technology.
+ *
+ * This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public
+ * License as published by the Free Software Foundation, version 3 of the License.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied
+ * warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+ * details.
+ *
+ * You should have received a copy of the GNU General Public License along with this program.  If not, see
+ * <https://www.gnu.org/licenses/>.
+ *
+ * SPDX-License-Identifier: GPL-3.0-only
+ */
+
+#ifndef BOARD_HISTORY_TEXT_H
+#define BOARD_HISTORY_TEXT_H
+
+#include <chrono>
+#include <cstdint>
+#include <deque>
+#include <memory>
+#include <optional>
+#include <set>
+#include <string>
+#include <unordered_map>
+#include <unordered_set>
+#include <vector>
+
+#include <wx/string.h>
+
+#include <board.h>
+
+class EDA_ITEM;
+class NETINFO_ITEM;
+class PCB_IO_KICAD_SEXPR;
+
+
+/**
+ * The text of a board's file kept up to date between saves, so that a local-history save need not format the whole
+ * board.
+ *
+ * A board file is an opening, one text per top-level item in a fixed order, and a closing.  This keeps each top-level
+ * item's text and the items' file order, and hears every change to the board as a listener: an item added, changed or
+ * removed (a pad's change is its footprint's) is marked dirty and leaves the order, and catching up formats the dirty
+ * items again and places them back, a slice at a time within a time budget.  The order is kept across edits, never
+ * built again, since building it for a large board costs more than a frame.
+ *
+ * Joined, the opening, the item texts in order and the closing are byte for byte what
+ * #PCB_IO_KICAD_SEXPR::FormatBoardToFormatter writes for the board at that moment.  What keeps the kept texts honest:
+ * - the board's notices, which every commit, revert, undo, redo and zone fill sends;
+ * - #OnBoardModified, which the editor calls at each modification: one that no item notice preceded empties the
+ *   cache, since something changed that told no one;
+ * - a check, at each modification, at each snapshot and (for the net names) at each slice, of the board state that
+ *   item texts read but that sends no item notice: the opening (layers, stackup, setup), the net names and the
+ *   board's embedded files.  A change empties the cache.
+ * - a group's text and place in the order depend on its members, so a notice for a member marks its group dirty, both
+ *   the group it is in now and the one it was in when that group was last formatted.
+ *
+ * The cache costs nothing until it is started, by the first modification.  Then every item is dirty and the first
+ * catching up is a whole-board format, in slices.
+ *
+ * Items are formatted by one writer that lives as long as the cache, since an item's text reads the board the writer
+ * last opened (copper layer count, group membership).
+ *
+ * Everything here runs on the thread that owns the board.  A #SNAPSHOT holds only immutable shared strings, so it may
+ * be joined on any thread while the board goes on changing.
+ */
+class BOARD_HISTORY_TEXT : public BOARD_LISTENER
+{
+public:
+    /// One immutable piece of the file's text.
+    using PIECE = std::shared_ptr<const std::string>;
+
+    /// The board's file at one moment, as pieces to join in order.
+    struct SNAPSHOT
+    {
+        std::vector<PIECE> m_pieces;          ///< the opening, every non-empty item text in file order, the closing
+        size_t             m_size = 0;        ///< the joined length in bytes
+        uint64_t           m_changeCount = 0; ///< #GetChangeCount when the snapshot was taken
+
+        std::string Join() const;
+    };
+
+    /// Why the whole cache was emptied, counted by #GetCounters.
+    struct COUNTERS
+    {
+        uint64_t m_unannouncedModifications = 0; ///< a modification that no item notice preceded
+        uint64_t m_boardStateChanges = 0;        ///< the opening, a net's name or the embedded files changed
+        uint64_t m_unknownItems = 0;             ///< a notice for an item on the board that the cache never heard of
+        uint64_t m_requested = 0;                ///< #InvalidateAll called from outside
+        uint64_t m_scans = 0;                    ///< every item of the board listed again as dirty
+        uint64_t m_itemsFormatted = 0;
+        uint64_t m_slices = 0;
+
+        uint64_t WholeInvalidations() const
+        {
+            return m_unannouncedModifications + m_boardStateChanges + m_unknownItems + m_requested;
+        }
+    };
+
+    /// Listen to \a aBoard, which must outlive this.  The cache starts empty and stopped.
+    explicit BOARD_HISTORY_TEXT( BOARD& aBoard );
+
+    ~BOARD_HISTORY_TEXT() override;
+
+    BOARD_HISTORY_TEXT( const BOARD_HISTORY_TEXT& ) = delete;
+    BOARD_HISTORY_TEXT& operator=( const BOARD_HISTORY_TEXT& ) = delete;
+
+    /**
+     * The board was modified (the editor's OnModify).  The first call starts the cache.  Later, a call that no item
+     * notice preceded since the one before empties the cache, as does a change of the board state item texts read;
+     * an item whose text resolves text variables through other items (an outline-font text's render cache) is
+     * marked dirty at every call.
+     */
+    void OnBoardModified();
+
+    /// Start keeping the text, if not started: every item of the board becomes dirty.
+    void Start();
+
+    /// Empty the cache: every item of the board becomes dirty again.  Does nothing before the cache is started.
+    void InvalidateAll();
+
+    bool IsStarted() const { return m_isStarted; }
+
+    /// Started, and nothing is dirty: a snapshot can be taken.
+    bool IsCaughtUp() const { return m_isStarted && !m_isScanPending && m_dirtyCount == 0; }
+
+    /// The number of dirty top-level items; while every item waits to be listed again this is not known, and is 0.
+    size_t GetDirtyCount() const { return m_dirtyCount; }
+
+    /// True when every item of the board waits to be listed again (just started, or emptied).
+    bool IsEmptied() const { return m_isScanPending; }
+
+    /// True when \a aItem, a top-level item, waits to be formatted.
+    bool IsDirty( const BOARD_ITEM* aItem ) const;
+
+    /// The dirty top-level items, in no particular order.
+    std::vector<const BOARD_ITEM*> GetDirtyItems() const;
+
+    /// The number of top-level items the cache knows.
+    size_t GetItemCount() const { return m_entries.size(); }
+
+    /**
+     * Run one slice of catching up: list the board's items if the cache was emptied, then format dirty items, each
+     * placed in the order at once, until \a aBudget has passed.  A slice does at least one step, so a zero budget
+     * still makes progress.  Return true when caught up.
+     */
+    bool CatchUp( std::chrono::microseconds aBudget );
+
+    /// Catch up with no budget.
+    void CatchUpFully();
+
+    /**
+     * The board's file as pieces, or nothing while the cache is not caught up.  The opening and closing are formatted
+     * now from the board; if the board state item texts read has changed, the cache is emptied and nothing returned.
+     */
+    std::optional<SNAPSHOT> TakeSnapshot();
+
+    /// #TakeSnapshot joined into one string.
+    std::optional<std::string> GetText();
+
+    /// Counts every change the cache heard and every time it was emptied; a snapshot records it.
+    uint64_t GetChangeCount() const { return m_changeCount; }
+
+    const COUNTERS& GetCounters() const { return m_counters; }
+
+    void OnBoardItemAdded( BOARD& aBoard, BOARD_ITEM* aBoardItem ) override;
+    void OnBoardItemsAdded( BOARD& aBoard, std::vector<BOARD_ITEM*>& aBoardItems ) override;
+    void OnBoardItemRemoved( BOARD& aBoard, BOARD_ITEM* aBoardItem ) override;
+    void OnBoardItemsRemoved( BOARD& aBoard, std::vector<BOARD_ITEM*>& aBoardItems ) override;
+    void OnBoardItemChanged( BOARD& aBoard, BOARD_ITEM* aBoardItem ) override;
+    void OnBoardItemsChanged( BOARD& aBoard, std::vector<BOARD_ITEM*>& aBoardItems ) override;
+    void OnBoardNetSettingsChanged( BOARD& aBoard ) override;
+    void OnBoardCompositeUpdate( BOARD& aBoard, std::vector<BOARD_ITEM*>& aAddedItems,
+                                 std::vector<BOARD_ITEM*>& aRemovedItems,
+                                 std::vector<BOARD_ITEM*>& aChangedItems ) override;
+
+private:
+    struct ENTRY;
+
+    /// The file order within one section, over entries.
+    struct ENTRY_ORDER
+    {
+        int m_section;
+
+        bool operator()( const ENTRY* aFirst, const ENTRY* aSecond ) const;
+    };
+
+    using SECTION = std::set<ENTRY*, ENTRY_ORDER>;
+
+    /// What the cache keeps for one top-level item.
+    struct ENTRY
+    {
+        BOARD_ITEM*       m_item = nullptr;
+        int               m_section = 0;
+        PIECE             m_text;
+        SECTION::iterator m_position;           ///< valid while placed
+        bool              m_isPlaced = false;   ///< in its section's order
+        bool              m_isDirty = false;    ///< waits to be formatted
+        bool              m_isVolatile = false; ///< its text resolves text variables through other items
+
+        /// For a group or generator, its members when it was last formatted.
+        std::vector<const EDA_ITEM*> m_members;
+    };
+
+    /// What item texts read from the board without an item notice when it changes.
+    struct BOARD_STATE
+    {
+        std::string                                       m_opening;
+        std::unordered_map<const NETINFO_ITEM*, wxString> m_netNames;
+        std::string                                       m_embeddedFiles;
+    };
+
+    enum class REASON
+    {
+        UNANNOUNCED_MODIFICATION,
+        BOARD_STATE,
+        UNKNOWN_ITEM,
+        REQUESTED
+    };
+
+    void invalidate( REASON aReason );
+    void clear();
+    void scan();
+
+    void noteAddedOrChanged( BOARD_ITEM* aItem, bool aIsAdded );
+    void noteRemoved( BOARD_ITEM* aItem );
+
+    /// The item, or the footprint or table it belongs to, whose parent is the board; null if not on the board.
+    BOARD_ITEM* topLevelOf( BOARD_ITEM* aItem ) const;
+
+    ENTRY& addEntry( BOARD_ITEM* aItem, int aSection );
+    void   markDirty( ENTRY& aEntry );
+    void   markDirtyByAddress( const EDA_ITEM* aItem );
+    void   eraseEntry( std::unordered_map<const BOARD_ITEM*, ENTRY>::iterator aPosition );
+
+    /// Mark dirty the groups \a aItem was in at their last format and, if \a aIsAlive, the groups it is in now.
+    void markGroupsDirty( BOARD_ITEM* aItem, bool aIsAlive );
+    void recordMembers( ENTRY& aGroupEntry );
+    void forgetMembers( ENTRY& aGroupEntry );
+
+    void formatAndPlace( ENTRY& aEntry );
+
+    /// Format the opening and read the net names and embedded files into \a aState.
+    void        readBoardState( BOARD_STATE& aState );
+    std::string readEmbeddedFiles() const;
+
+    /// True if a net's name changed since the state was read; new nets are added to the state.
+    bool haveNetNamesChanged();
+
+    /// True if the board state changed since it was read; the state is read again either way.
+    bool hasBoardStateChanged();
+
+    BOARD&                              m_board;
+    std::unique_ptr<PCB_IO_KICAD_SEXPR> m_writer;
+
+    bool m_isStarted = false;
+    bool m_isScanPending = false;
+    bool m_isNoticeSinceModification = false;
+
+    std::unordered_map<const BOARD_ITEM*, ENTRY> m_entries;
+    std::vector<SECTION>                         m_sections;
+
+    /// Items waiting to be formatted.  Entries are checked when taken, so one may be listed after it is gone.
+    std::deque<const BOARD_ITEM*> m_dirtyQueue;
+    size_t                        m_dirtyCount = 0;
+
+    /// Each member of a group, as of that group's last format, to its group.
+    std::unordered_map<const EDA_ITEM*, const BOARD_ITEM*> m_groupOfMember;
+
+    std::unordered_set<const BOARD_ITEM*> m_volatileItems;
+
+    BOARD_STATE m_boardState;
+    uint64_t    m_changeCount = 0;
+    COUNTERS    m_counters;
+};
+
+#endif // BOARD_HISTORY_TEXT_H

@@ -378,13 +378,22 @@ void PCB_IO_KICAD_SEXPR::FormatBoardItem( OUTPUTFORMATTER* aOut, const BOARD_ITE
 
 void PCB_IO_KICAD_SEXPR::FormatBoardClosing( OUTPUTFORMATTER* aOut, const BOARD* aBoard )
 {
+    // Only the footprints matter to the closing (their embedded files), so sort those and no other item
+    const std::set<const BOARD_ITEM*, BOARD_FILE_ORDER> sortedFootprints(
+            aBoard->Footprints().begin(), aBoard->Footprints().end(),
+            BOARD_FILE_ORDER{ BOARD_FILE_SECTION::FOOTPRINTS } );
+
+    FormatBoardClosing( aOut, aBoard,
+                        std::vector<const BOARD_ITEM*>( sortedFootprints.begin(), sortedFootprints.end() ) );
+}
+
+
+void PCB_IO_KICAD_SEXPR::FormatBoardClosing( OUTPUTFORMATTER* aOut, const BOARD* aBoard,
+                                             const std::vector<const BOARD_ITEM*>& aFootprintsInFileOrder )
+{
     m_out = aOut;
 
-    // Only the footprints matter to the closing (their embedded files), so sort those and no other item
-    const std::set<BOARD_ITEM*, BOARD_ITEM::ptr_cmp> sortedFootprints( aBoard->Footprints().begin(),
-                                                                       aBoard->Footprints().end() );
-
-    formatBoardTail( aBoard, std::vector<const BOARD_ITEM*>( sortedFootprints.begin(), sortedFootprints.end() ) );
+    formatBoardTail( aBoard, aFootprintsInFileOrder );
 
     m_out->Print( ")" );
 
@@ -907,37 +916,105 @@ void PCB_IO_KICAD_SEXPR::formatTeardropParameters( const TEARDROP_PARAMETERS& td
 }
 
 
+std::optional<PCB_IO_KICAD_SEXPR::BOARD_FILE_SECTION> PCB_IO_KICAD_SEXPR::GetBoardFileSection( KICAD_T aType )
+{
+    // As BOARD::Add files each type into its containers
+    switch( aType )
+    {
+    case PCB_FOOTPRINT_T: return BOARD_FILE_SECTION::FOOTPRINTS;
+
+    case PCB_BARCODE_T:
+    case PCB_DIM_ALIGNED_T:
+    case PCB_DIM_CENTER_T:
+    case PCB_DIM_RADIAL_T:
+    case PCB_DIM_ORTHOGONAL_T:
+    case PCB_DIM_LEADER_T:
+    case PCB_SHAPE_T:
+    case PCB_REFERENCE_IMAGE_T:
+    case PCB_FIELD_T:
+    case PCB_TEXT_T:
+    case PCB_TEXTBOX_T:
+    case PCB_TABLE_T:
+    case PCB_DRILL_CHART_T:
+    case PCB_STACKUP_TABLE_T:
+    case PCB_DRILL_MAP_T:
+    case PCB_TARGET_T:
+    case PCB_GRID_ITEM_T: return BOARD_FILE_SECTION::DRAWINGS;
+
+    case PCB_POINT_T: return BOARD_FILE_SECTION::POINTS;
+
+    case PCB_TRACE_T:
+    case PCB_ARC_T:
+    case PCB_VIA_T: return BOARD_FILE_SECTION::TRACKS;
+
+    case PCB_ZONE_T: return BOARD_FILE_SECTION::ZONES;
+    case PCB_GROUP_T: return BOARD_FILE_SECTION::GROUPS;
+    case PCB_GENERATOR_T: return BOARD_FILE_SECTION::GENERATORS;
+    case PCB_CONSTRAINT_T: return BOARD_FILE_SECTION::CONSTRAINTS;
+
+    default: return std::nullopt;
+    }
+}
+
+
+bool PCB_IO_KICAD_SEXPR::BOARD_FILE_ORDER::operator()( const BOARD_ITEM* aFirst, const BOARD_ITEM* aSecond ) const
+{
+    switch( m_section )
+    {
+    case BOARD_FILE_SECTION::DRAWINGS: return BOARD::cmp_drawings()( aFirst, aSecond );
+
+    case BOARD_FILE_SECTION::POINTS:
+        return PCB_POINT::cmp_points()( static_cast<const PCB_POINT*>( aFirst ),
+                                        static_cast<const PCB_POINT*>( aSecond ) );
+
+    case BOARD_FILE_SECTION::TRACKS:
+        return PCB_TRACK::cmp_tracks()( static_cast<const PCB_TRACK*>( aFirst ),
+                                        static_cast<const PCB_TRACK*>( aSecond ) );
+
+    case BOARD_FILE_SECTION::FOOTPRINTS:
+    case BOARD_FILE_SECTION::ZONES:
+    case BOARD_FILE_SECTION::GROUPS:
+    case BOARD_FILE_SECTION::GENERATORS:
+    case BOARD_FILE_SECTION::CONSTRAINTS: break;
+    }
+
+    return BOARD_ITEM::ptr_cmp()( aFirst, aSecond );
+}
+
+
 std::vector<const BOARD_ITEM*> PCB_IO_KICAD_SEXPR::GetBoardItemsInFileOrder( const BOARD* aBoard )
 {
-    std::set<BOARD_ITEM*, BOARD_ITEM::ptr_cmp>  sorted_footprints( aBoard->Footprints().begin(),
-                                                                   aBoard->Footprints().end() );
-    std::set<BOARD_ITEM*, BOARD::cmp_drawings>  sorted_drawings( aBoard->Drawings().begin(), aBoard->Drawings().end() );
-    std::set<PCB_TRACK*, PCB_TRACK::cmp_tracks> sorted_tracks( aBoard->Tracks().begin(), aBoard->Tracks().end() );
-    std::set<PCB_POINT*, PCB_POINT::cmp_points> sorted_points( aBoard->Points().begin(), aBoard->Points().end() );
-    std::set<BOARD_ITEM*, BOARD_ITEM::ptr_cmp>  sorted_zones( aBoard->Zones().begin(), aBoard->Zones().end() );
-    std::set<BOARD_ITEM*, BOARD_ITEM::ptr_cmp>  sorted_groups( aBoard->Groups().begin(), aBoard->Groups().end() );
-    std::set<BOARD_ITEM*, BOARD_ITEM::ptr_cmp>  sorted_generators( aBoard->Generators().begin(),
-                                                                   aBoard->Generators().end() );
-    std::set<BOARD_ITEM*, BOARD_ITEM::ptr_cmp>  sorted_constraints( aBoard->Constraints().begin(),
-                                                                    aBoard->Constraints().end() );
+    using SORTED = std::set<const BOARD_ITEM*, BOARD_FILE_ORDER>;
 
-    std::vector<const BOARD_ITEM*> items;
-
-    items.reserve( sorted_footprints.size() + sorted_drawings.size() + sorted_tracks.size() + sorted_points.size()
-                   + sorted_zones.size() + sorted_groups.size() + sorted_generators.size()
-                   + sorted_constraints.size() );
+    auto sort = []( const auto& aContainer, BOARD_FILE_SECTION aSection )
+    {
+        return SORTED( aContainer.begin(), aContainer.end(), BOARD_FILE_ORDER{ aSection } );
+    };
 
     // The footprints, then the graphical items on the board (not owned by a footprint), the points, the tracks and
     // vias, the polygon (newer technology) zones, the groups and the generators.  Do not save PCB_MARKERs, they can
     // be regenerated easily.  The geometric constraints come last, after every item they may reference.
-    items.insert( items.end(), sorted_footprints.begin(), sorted_footprints.end() );
-    items.insert( items.end(), sorted_drawings.begin(), sorted_drawings.end() );
-    items.insert( items.end(), sorted_points.begin(), sorted_points.end() );
-    items.insert( items.end(), sorted_tracks.begin(), sorted_tracks.end() );
-    items.insert( items.end(), sorted_zones.begin(), sorted_zones.end() );
-    items.insert( items.end(), sorted_groups.begin(), sorted_groups.end() );
-    items.insert( items.end(), sorted_generators.begin(), sorted_generators.end() );
-    items.insert( items.end(), sorted_constraints.begin(), sorted_constraints.end() );
+    const SORTED sections[BOARD_FILE_SECTION_COUNT] = {
+        sort( aBoard->Footprints(), BOARD_FILE_SECTION::FOOTPRINTS ),
+        sort( aBoard->Drawings(), BOARD_FILE_SECTION::DRAWINGS ),
+        sort( aBoard->Points(), BOARD_FILE_SECTION::POINTS ),
+        sort( aBoard->Tracks(), BOARD_FILE_SECTION::TRACKS ),
+        sort( aBoard->Zones(), BOARD_FILE_SECTION::ZONES ),
+        sort( aBoard->Groups(), BOARD_FILE_SECTION::GROUPS ),
+        sort( aBoard->Generators(), BOARD_FILE_SECTION::GENERATORS ),
+        sort( aBoard->Constraints(), BOARD_FILE_SECTION::CONSTRAINTS ),
+    };
+
+    size_t count = 0;
+
+    for( const SORTED& section : sections )
+        count += section.size();
+
+    std::vector<const BOARD_ITEM*> items;
+    items.reserve( count );
+
+    for( const SORTED& section : sections )
+        items.insert( items.end(), section.begin(), section.end() );
 
     return items;
 }
