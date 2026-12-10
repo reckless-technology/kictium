@@ -59,7 +59,12 @@ REFERENCE = re.compile( r'\(property\s+"Reference"\s+"([^"]*)"' )
 
 def board_state( session ):
     """Save the board and read it back: what undo and redo are judged by."""
+    # A board that is not modified has no '*' in its title to wait for, so the save itself is waited for: the editor
+    # writes a new file (a rename over the old one). Reading the old file instead gave a start state with no saved
+    # positions whenever a loaded machine was slow to save (#590).
+    saved_before = os.stat( session.project_path ).st_mtime_ns
     session.key( 'ctrl+s' )
+    harness.wait_for( lambda: os.stat( session.project_path ).st_mtime_ns != saved_before, 20, 'the board to be saved' )
     session.wait_no_title( r'^\*', 20 )
 
     with open( session.project_path, 'r' ) as handle:
