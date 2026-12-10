@@ -76,11 +76,11 @@ class PCB_IO_KICAD_SEXPR;
  * zone with no fill is formatted whole, as any other item.
  *
  * A footprint with many children (#SetFootprintPartsThreshold) is formatted in parts, over as many slices as it
- * needs: its opening, its children in file order, its closing, each step within the slice's budget.  Nothing of a
- * partly formatted footprint is trusted across slices but its address and how far it got: its children are listed
- * again at each slice, a different count of them starts it again, and so does any notice for it or for any of its
- * children, any modification, and #RestartPartialFootprint.  It stays dirty until its closing is formatted, so no
- * snapshot is taken from part of its text.
+ * needs: its opening, its children in file order, its closing, each step within the slice's budget.  A partly
+ * formatted footprint starts again at any notice for it or for any of its children, at any modification, and at
+ * #RestartPartialFootprint; and at each slice its lists of children are compared, pointer by pointer, with the lists
+ * as they were at its opening, so a child added or removed with no notice starts it again too and no child that has
+ * left it is reached.  It stays dirty until its closing is formatted, so no snapshot is taken from part of its text.
  *
  * Everything here but #TEXT_PIECE::Text and #SNAPSHOT::Join runs on the thread that owns the board.  A #SNAPSHOT holds
  * only immutable shared pieces and copies, so it may be joined on any thread while the board goes on changing, the
@@ -206,8 +206,8 @@ public:
 
     /**
      * See #SetFootprintPartsThreshold.  On the largest demo board the slowest footprint with fewer children formats
-     * in about 0.6 ms, less than the largest single part of any footprint (about 1 ms) and the largest zone's fill
-     * copy (1.4 ms), so formatting it whole adds no longer step to a slice; the timing tool prints the figures for
+     * in 0.4 to 0.6 ms, less than the largest single part of any footprint (0.7 to 1 ms) and the largest zone's
+     * fill copy (1.4 ms), so formatting it whole adds no longer step to a slice; the timing tool prints the figures for
      * other thresholds.  A footprint that finishes in the slice it starts in costs the same either way.
      */
     static constexpr size_t DEFAULT_FOOTPRINT_PARTS_THRESHOLD = 32;
@@ -358,6 +358,9 @@ private:
     /// Forget the progress of the footprint in parts, keeping which one it is.
     void resetPartialFootprint();
 
+    /// The children of \a aFootprint as its own lists hold them, in no file order, into \a aMembers.
+    static void listFootprintMembers( const FOOTPRINT* aFootprint, std::vector<const BOARD_ITEM*>& aMembers );
+
     /// Format the opening and read the net names and embedded files into \a aState.
     void        readBoardState( BOARD_STATE& aState );
     std::string readEmbeddedFiles() const;
@@ -382,8 +385,14 @@ private:
     const BOARD_ITEM*  m_partialItem = nullptr;
     std::vector<PIECE> m_partialPieces; ///< its text so far, one piece per slice
     size_t             m_partialNextChild = 0;
-    size_t             m_partialChildCount = 0; ///< its children when its opening was formatted
-    bool               m_isPartialOpened = false;
+
+    /// Its children in file order, sorted when its opening was formatted, and the footprint's own lists of them as
+    /// they were then.  The order is used in a later slice only if the lists hold the same children in the same
+    /// places, so no child that has left the footprint is reached.
+    std::vector<const BOARD_ITEM*> m_partialChildren;
+    std::vector<const BOARD_ITEM*> m_partialMembers;
+    std::vector<const BOARD_ITEM*> m_membersNow; ///< reused, to compare with m_partialMembers
+    bool                           m_isPartialOpened = false;
 
     std::unordered_map<const BOARD_ITEM*, ENTRY> m_entries;
     std::vector<SECTION>                         m_sections;
