@@ -281,7 +281,9 @@ jobs:
           foreach ($line in $environmentDump) {
             if ($line -match '^([^=]+)=(.*)$') {
               $name = $Matches[1]; $value = $Matches[2]
-              if ($name -ieq 'PATH') {
+              if ($name -ieq 'VCPKG_ROOT') {
+                # Visual Studio's own vcpkg, which would replace the job's (VCPKG_ROOT above)
+              } elseif ($name -ieq 'PATH') {
                 # only the entries vcvars adds, so the order of the runner's own tools is not disturbed
                 $existing = $env:PATH -split ';'
                 $value -split ';' | Where-Object { $_ -and ($existing -notcontains $_) } |
