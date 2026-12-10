@@ -96,7 +96,8 @@ BOOST_FIXTURE_TEST_CASE( SavesLegacySheetIntoHistoryPath, HISTORY_AUTOSAVE_FIXTU
     BOOST_CHECK_EQUAL( saved.GetExt(), FILEEXT::LegacySchematicFileExtension );
     BOOST_CHECK( saved.GetPath().Contains( wxS( "legacy" ) ) );
     BOOST_CHECK( !wxFileName( fileData[0].relativePath ).IsAbsolute() );
-    BOOST_CHECK( !fileData[0].content.empty() );
+    BOOST_CHECK( !fileData[0].pieces.empty() );
+    BOOST_CHECK( !fileData[0].pieces[0].Get().empty() );
     BOOST_CHECK( fileData[0].prettify );
 }
 
