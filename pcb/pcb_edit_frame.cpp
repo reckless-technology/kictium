@@ -3537,7 +3537,7 @@ void PCB_EDIT_FRAME::ProjectChanged()
     {
         Kiway().LocalHistory().RegisterSaver(
                 GetBoard(),
-                [this]( const wxString& aProjectPath, std::vector<HISTORY_FILE_DATA>& aFileData )
+                [this]( const wxString& aProjectPath, std::vector<HISTORY_FILE_DATA>& aFileData, bool aMustComplete )
                 {
                     // See SCHEMATIC::SaveToHistory: the dirty check is only valid in ZIP
                     // mode.  In INCREMENTAL mode the manual-save flow clears the dirty
@@ -3545,9 +3545,9 @@ void PCB_EDIT_FRAME::ProjectChanged()
                     bool filterClean = !Pgm().GetCommonSettings()->AutosaveUsesLocalHistory();
 
                     if( filterClean && !IsContentModified() )
-                        return;
+                        return HISTORY_SAVER_RESULT::NothingToSave;
 
-                    GetBoard()->SaveToHistory( aProjectPath, aFileData );
+                    return GetBoard()->SaveToHistory( aProjectPath, aFileData, aMustComplete );
                 },
                 GetBoard()->GetHistoryLifetimeToken() );
     }

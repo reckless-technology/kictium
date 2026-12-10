@@ -169,7 +169,7 @@ void addViaStackPreset( BOARD_DESIGN_SETTINGS& aSettings, const wxString& aName 
 std::string snapshotProjectBytes( PROJECT& aProject )
 {
     std::vector<HISTORY_FILE_DATA> fileData;
-    aProject.SaveToHistory( aProject.GetProjectPath(), fileData );
+    aProject.SaveToHistory( aProject.GetProjectPath(), fileData, true );
 
     auto it = std::find_if( fileData.begin(), fileData.end(),
                             []( const HISTORY_FILE_DATA& aEntry )
@@ -203,7 +203,7 @@ BOOST_AUTO_TEST_CASE( SaveToHistoryWithNullProjectDoesNotCrash )
 
     BOOST_REQUIRE( board.GetProject() == nullptr );
 
-    BOOST_CHECK_NO_THROW( board.SaveToHistory( wxS( "/tmp/anywhere" ), fileData ) );
+    BOOST_CHECK_NO_THROW( board.SaveToHistory( wxS( "/tmp/anywhere" ), fileData, true ) );
     BOOST_CHECK( fileData.empty() );
 }
 
@@ -227,7 +227,7 @@ BOOST_AUTO_TEST_CASE( SaveToHistoryUnsavedBoardProducesNothing )
     std::vector<HISTORY_FILE_DATA> fileData;
 
     BOOST_REQUIRE( board.GetFileName().IsEmpty() );
-    BOOST_CHECK_NO_THROW( board.SaveToHistory( mgr.Prj().GetProjectPath(), fileData ) );
+    BOOST_CHECK_NO_THROW( board.SaveToHistory( mgr.Prj().GetProjectPath(), fileData, true ) );
     BOOST_CHECK( fileData.empty() );
 
     // Detach project before BOARD destruction so design settings ownership unwinds cleanly
@@ -596,12 +596,13 @@ BOOST_AUTO_TEST_CASE( FirstAutosaveSkipsCommitWhenStagedMatchesDisk )
     BOOST_REQUIRE_EQUAL( readTextFile( path + wxFileName::GetPathSeparator() + wxS( "p.kicad_pcb" ) ),
                          inMemoryContent );
 
-    auto saver = [&inMemoryContent]( const wxString&, std::vector<HISTORY_FILE_DATA>& aFileData )
+    auto saver = [&inMemoryContent]( const wxString&, std::vector<HISTORY_FILE_DATA>& aFileData, bool )
     {
         HISTORY_FILE_DATA entry;
         entry.relativePath = wxS( "p.kicad_pcb" );
         entry.content = inMemoryContent;
         aFileData.push_back( std::move( entry ) );
+        return HISTORY_SAVER_RESULT::Produced;
     };
 
     history.RegisterSaver( &history, saver );
@@ -657,7 +658,7 @@ BOOST_AUTO_TEST_CASE( SaverSkippedAfterOwningDocumentDestroyed )
 
     history.RegisterSaver(
             board.get(),
-            [runCount]( const wxString&, std::vector<HISTORY_FILE_DATA>& aFileData )
+            [runCount]( const wxString&, std::vector<HISTORY_FILE_DATA>& aFileData, bool )
             {
                 ++( *runCount );
 
@@ -665,6 +666,7 @@ BOOST_AUTO_TEST_CASE( SaverSkippedAfterOwningDocumentDestroyed )
                 entry.relativePath = wxS( "p.kicad_pcb" );
                 entry.content = "(kicad_pcb (version 20240108) (edited yes))\n";
                 aFileData.push_back( std::move( entry ) );
+                return HISTORY_SAVER_RESULT::Produced;
             },
             board->GetHistoryLifetimeToken() );
 
@@ -681,6 +683,7 @@ BOOST_AUTO_TEST_CASE( SaverSkippedAfterOwningDocumentDestroyed )
     BOOST_CHECK_MESSAGE( *runCount == 1, "commit runner invoked a saver whose board was destroyed" );
 
     history.RunRegisteredSaversAsAutosaveFiles( path );
+    history.WaitForPendingSave();
     BOOST_CHECK_MESSAGE( *runCount == 1, "autosave-file runner invoked a saver whose board was destroyed" );
 }
 
@@ -707,12 +710,13 @@ BOOST_AUTO_TEST_CASE( FirstManualSaveAlwaysCommitsOnFreshProject )
 
     std::string inMemoryContent = "(kicad_pcb (version 20240108))\n";
 
-    auto saver = [&inMemoryContent]( const wxString&, std::vector<HISTORY_FILE_DATA>& aFileData )
+    auto saver = [&inMemoryContent]( const wxString&, std::vector<HISTORY_FILE_DATA>& aFileData, bool )
     {
         HISTORY_FILE_DATA entry;
         entry.relativePath = wxS( "p.kicad_pcb" );
         entry.content = inMemoryContent;
         aFileData.push_back( std::move( entry ) );
+        return HISTORY_SAVER_RESULT::Produced;
     };
 
     history.RegisterSaver( &history, saver );
@@ -747,12 +751,13 @@ BOOST_AUTO_TEST_CASE( ZipFormatSkipsIncrementalAutosave )
 
     LOCAL_HISTORY history;
 
-    auto saver = []( const wxString&, std::vector<HISTORY_FILE_DATA>& aFileData )
+    auto saver = []( const wxString&, std::vector<HISTORY_FILE_DATA>& aFileData, bool )
     {
         HISTORY_FILE_DATA entry;
         entry.relativePath = wxS( "p.kicad_pcb" );
         entry.content = "(kicad_pcb (version 20240108) (edited yes))\n";
         aFileData.push_back( std::move( entry ) );
+        return HISTORY_SAVER_RESULT::Produced;
     };
 
     history.RegisterSaver( &history, saver );
@@ -786,17 +791,19 @@ BOOST_AUTO_TEST_CASE( ZipFormatWritesRecoveryFiles )
 
     LOCAL_HISTORY history;
 
-    auto saver = []( const wxString&, std::vector<HISTORY_FILE_DATA>& aFileData )
+    auto saver = []( const wxString&, std::vector<HISTORY_FILE_DATA>& aFileData, bool )
     {
         HISTORY_FILE_DATA entry;
         entry.relativePath = wxS( "p.kicad_pcb" );
         entry.content = "(kicad_pcb (version 20240108) (edited yes))\n";
         aFileData.push_back( std::move( entry ) );
+        return HISTORY_SAVER_RESULT::Produced;
     };
 
     history.RegisterSaver( &history, saver );
 
     BOOST_REQUIRE( history.RunRegisteredSaversAsAutosaveFiles( path ) );
+    history.WaitForPendingSave();
 
     wxString autosavePath = path + sep + wxS( "_autosave-p.kicad_pcb" );
     BOOST_CHECK_MESSAGE( wxFileExists( autosavePath ), "zip backup format must write autosave recovery files" );

@@ -47,6 +47,7 @@
 #include <list>
 
 struct HISTORY_FILE_DATA;
+enum class HISTORY_SAVER_RESULT;
 class BOARD_DESIGN_SETTINGS;
 class BOARD_CONNECTED_ITEM;
 class BOARD_COMMIT;
@@ -1708,8 +1709,11 @@ public:
      *
      * @param aProjectPath The path to check against this board's project path
      * @param aFileData Output vector to append serialized data for history inclusion
+     * @param aMustComplete True for an explicit save: the saver may not answer NotReady (this one never does)
+     * @return Produced when entries were appended, NothingToSave when none were
      */
-    void SaveToHistory( const wxString& aProjectPath, std::vector<HISTORY_FILE_DATA>& aFileData );
+    HISTORY_SAVER_RESULT SaveToHistory( const wxString& aProjectPath, std::vector<HISTORY_FILE_DATA>& aFileData,
+                                        bool aMustComplete );
 
     /**
      * Liveness token handed to LOCAL_HISTORY::RegisterSaver so a shared autosave timer skips this

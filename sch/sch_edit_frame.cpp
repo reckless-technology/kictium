@@ -1619,9 +1619,9 @@ void SCH_EDIT_FRAME::registerHistorySaver()
 {
     Kiway().LocalHistory().RegisterSaver(
             m_schematic,
-            [this]( const wxString& aProjectPath, std::vector<HISTORY_FILE_DATA>& aFileData )
+            [this]( const wxString& aProjectPath, std::vector<HISTORY_FILE_DATA>& aFileData, bool aMustComplete )
             {
-                m_schematic->SaveToHistory( aProjectPath, aFileData );
+                return m_schematic->SaveToHistory( aProjectPath, aFileData, aMustComplete );
             },
             m_schematic->GetHistoryLifetimeToken() );
 

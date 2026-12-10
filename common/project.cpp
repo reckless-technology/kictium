@@ -554,12 +554,15 @@ void PROJECT::SetProjectLock( LOCKFILE* aLockFile )
 }
 
 
-void PROJECT::SaveToHistory( const wxString& aProjectPath, std::vector<HISTORY_FILE_DATA>& aFileData )
+HISTORY_SAVER_RESULT PROJECT::SaveToHistory( const wxString& aProjectPath, std::vector<HISTORY_FILE_DATA>& aFileData,
+                                             bool /* aMustComplete: these savers are always ready */ )
 {
+    const size_t entriesBefore = aFileData.size();
+
     wxString projectFile = GetProjectFullName();
 
     if( projectFile.IsEmpty() )
-        return;
+        return HISTORY_SAVER_RESULT::NothingToSave;
 
     wxFileName projectFn( projectFile );
     wxFileName requestedDir = wxFileName::DirName( aProjectPath );
@@ -569,11 +572,11 @@ void PROJECT::SaveToHistory( const wxString& aProjectPath, std::vector<HISTORY_F
                    | wxPATH_NORM_SHORTCUT;
 
     if( !projectFn.Normalize( norm_opt ) || !requestedDir.Normalize( norm_opt ) )
-        return;
+        return HISTORY_SAVER_RESULT::NothingToSave;
 
     // Savers are handed the project directory, not the project file
     if( projectFn.GetPath() != requestedDir.GetPath() )
-        return;
+        return HISTORY_SAVER_RESULT::NothingToSave;
 
     HISTORY_FILE_DATA proEntry;
     proEntry.relativePath = projectFn.GetFullName();
@@ -606,4 +609,6 @@ void PROJECT::SaveToHistory( const wxString& aProjectPath, std::vector<HISTORY_F
 
         aFileData.push_back( std::move( entry ) );
     }
+
+    return aFileData.size() > entriesBefore ? HISTORY_SAVER_RESULT::Produced : HISTORY_SAVER_RESULT::NothingToSave;
 }

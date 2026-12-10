@@ -86,7 +86,7 @@ BOOST_FIXTURE_TEST_CASE( SavesLegacySheetIntoHistoryPath, HISTORY_AUTOSAVE_FIXTU
     sheet->GetScreen()->SetFileName( wxS( "legacy/legacy.sch" ) );
 
     std::vector<HISTORY_FILE_DATA> fileData;
-    m_schematic->SaveToHistory( m_settingsManager.Prj().GetProjectPath(), fileData );
+    m_schematic->SaveToHistory( m_settingsManager.Prj().GetProjectPath(), fileData, true );
 
     BOOST_REQUIRE_EQUAL( fileData.size(), 1 );
 
@@ -123,7 +123,7 @@ BOOST_FIXTURE_TEST_CASE( CleanSheetStillSavedWhenLocalHistoryEnabled, HISTORY_AU
     sheet->GetScreen()->SetContentModified( false );
 
     std::vector<HISTORY_FILE_DATA> fileData;
-    m_schematic->SaveToHistory( m_settingsManager.Prj().GetProjectPath(), fileData );
+    m_schematic->SaveToHistory( m_settingsManager.Prj().GetProjectPath(), fileData, true );
 
     BOOST_CHECK_EQUAL( fileData.size(), 1 );
 }
