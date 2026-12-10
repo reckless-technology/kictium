@@ -48,20 +48,78 @@ enum class SNAPSHOT_COMMIT_RESULT
 
 
 /**
+ * Text that is produced on demand, by the thread that joins a file's pieces rather than by the thread that handed
+ * them over.  An implementation may format on the first call and keep the result, so it must be safe to call from one
+ * thread while the thread that made it goes on; the pool thread is the only caller.
+ */
+class KICOMMON_API HISTORY_DEFERRED_TEXT
+{
+public:
+    virtual ~HISTORY_DEFERRED_TEXT() = default;
+
+    /// The text of this piece.  May block while it is formatted; the reference stays valid as long as the object.
+    virtual const std::string& Text() const = 0;
+};
+
+
+/**
+ * One immutable piece of a file's text: text that already exists (shared, so handing it over copies no bytes), or
+ * text that the pool thread asks for when it joins the pieces.  Set exactly one of the two members.
+ */
+struct KICOMMON_API HISTORY_PIECE
+{
+    HISTORY_PIECE() = default;
+    HISTORY_PIECE( std::shared_ptr<const std::string> aText ) :
+            text( std::move( aText ) )
+    {
+    }
+    HISTORY_PIECE( std::shared_ptr<const HISTORY_DEFERRED_TEXT> aDeferred ) :
+            deferred( std::move( aDeferred ) )
+    {
+    }
+
+    std::shared_ptr<const std::string>           text;
+    std::shared_ptr<const HISTORY_DEFERRED_TEXT> deferred;
+
+    /// The piece's text, asking the deferred source for it when there is one.
+    const std::string& Get() const;
+};
+
+
+/**
  * Data produced by a registered saver on the UI thread, consumed by either the background
  * local-history commit thread or the foreground autosave-file writer.  Each entry represents
- * one file to write.  The dispatcher joins @p relativePath to a destination root chosen by
+ * one file to write.  The dispatcher joins @\p relativePath to a destination root chosen by
  * the active backup format and location preferences.
+ *
+ * A file's bytes come from one of three sources, tried in this order: @\p pieces, @\p content, @\p sourcePath.
  */
 struct KICOMMON_API HISTORY_FILE_DATA
 {
-    wxString                  relativePath; ///< Destination path relative to the project root
-    std::string               content;      ///< Serialized content (mutually exclusive with sourcePath)
-    wxString                  sourcePath;   ///< For file-copy savers (small files like .kicad_pro)
-    bool                      prettify = false;
-    KICAD_FORMAT::FORMAT_MODE formatMode = KICAD_FORMAT::FORMAT_MODE::NORMAL;
-    bool                      removed = false; ///< The file no longer exists and leaves the snapshot
+    wxString                   relativePath; ///< Destination path relative to the project root
+    std::string                content;      ///< Serialized content (mutually exclusive with sourcePath)
+    std::vector<HISTORY_PIECE> pieces;       ///< The file as pieces, joined in order by the background task
+    wxString                   sourcePath;   ///< For file-copy savers (small files like .kicad_pro)
+    bool                       prettify = false;
+    KICAD_FORMAT::FORMAT_MODE  formatMode = KICAD_FORMAT::FORMAT_MODE::NORMAL;
+    bool                       removed = false; ///< The file no longer exists and leaves the snapshot
 };
+
+
+/// What a saver answers when it is asked for its files.
+enum class HISTORY_SAVER_RESULT
+{
+    Produced,      ///< Entries were appended
+    NothingToSave, ///< The document is unchanged since it was last handed over: nothing is appended
+    NotReady       ///< The document cannot be handed over yet: an autosave commits nothing this cycle and retries
+};
+
+
+/**
+ * A saver appends the files of its document to the list and answers one of #HISTORY_SAVER_RESULT.  When
+ * @\p aMustComplete is true (an explicit save) it may not answer NotReady: it finishes whatever work is owed first.
+ */
+using HISTORY_SAVER = std::function<HISTORY_SAVER_RESULT( const wxString&, std::vector<HISTORY_FILE_DATA>&, bool )>;
 
 struct KICOMMON_API LOCAL_HISTORY_SNAPSHOT_INFO
 {
@@ -98,7 +156,8 @@ public:
 
     /** Register a saver callback invoked during autosave history commits.
      *  The callback receives the project path and should populate aFileData with
-     *  serialized content or source paths for inclusion.
+     *  serialized content, pieces or source paths for inclusion, and answers whether it did
+     *  (#HISTORY_SAVER_RESULT).
      *  @param aSaverObject Unique object pointer identifier for this saver (to prevent duplicate registration)
      *  @param aSaver The saver callback function
      *  @param aLifetime Optional liveness token owned by the serialized document.  When supplied,
@@ -106,9 +165,8 @@ public:
      *         callback that would dereference a freed document.  The autosave timer is shared across
      *         editor frames, so a saver can outlive the document it captures unless its lifetime is
      *         tracked here. */
-    void RegisterSaver( const void*                                                                    aSaverObject,
-                        const std::function<void( const wxString&, std::vector<HISTORY_FILE_DATA>& )>& aSaver,
-                        const std::weak_ptr<void>&                                                     aLifetime = {} );
+    void RegisterSaver( const void* aSaverObject, const HISTORY_SAVER& aSaver,
+                        const std::weak_ptr<void>& aLifetime = {} );
 
     /** Register \a aProject's own files (project, rules and library tables) for history snapshots.
      *  Every editor may call this; the project is registered once. */
@@ -123,9 +181,14 @@ public:
 
     /** Run all registered savers and, if any staged changes differ from HEAD, create a commit.
      *  When @p aTagFileType is non-empty the new commit is tagged Save_<type>_N (manual save);
-     *  empty leaves the commit untagged (autosave). */
+     *  empty leaves the commit untagged (autosave).
+     *
+     *  A tagged save is explicit: its savers are asked to complete (never answer NotReady).  An autosave in
+     *  which any saver answers NotReady commits nothing, returns false and sets @p aIsNotReady, so the caller
+     *  can retry soon.  When every saver answers NothingToSave nothing is handed to the background task.
+     *  @param aIsNotReady Optional; set to whether a saver answered NotReady. */
     bool RunRegisteredSaversAndCommit( const wxString& aProjectPath, const wxString& aTitle,
-                                       const wxString& aTagFileType = wxEmptyString );
+                                       const wxString& aTagFileType = wxEmptyString, bool* aIsNotReady = nullptr );
 
     /**
      * Run all registered savers and write their output to autosave files instead of
@@ -138,8 +201,13 @@ public:
      *
      * Files are written via KIPLATFORM::IO::AtomicWriteFile so a crash mid-write
      * cannot leave a half-written autosave on disk.
+     *
+     * The savers run on the calling thread; joining, prettifying and writing run on one pool task, the one that
+     * orders commits too.  An autosave that finds one still running skips its cycle.  Returns whether a task was
+     * started (use #WaitForPendingSave before reading the files).  A saver's NotReady starts nothing and sets
+     * @p aIsNotReady.
      */
-    bool RunRegisteredSaversAsAutosaveFiles( const wxString& aProjectPath );
+    bool RunRegisteredSaversAsAutosaveFiles( const wxString& aProjectPath, bool* aIsNotReady = nullptr );
 
     /**
      * Enumerate autosave files newer than their corresponding source files for the
@@ -285,6 +353,13 @@ private:
      *  bytes, so the close-time size check rarely finds anything to do. */
     void scheduleCompaction( const wxString& aProjectPath, size_t aLooseLimit );
 
+    /** Ask every saver for its files, in order, on the calling thread.  The entries of a saver that answers
+     *  NothingToSave are dropped.  A NotReady answer to an autosave ends the round and returns false, with no
+     *  entries kept: the cycle commits nothing.  An explicit save may not be answered NotReady, so that answer is
+     *  logged and the saver counts as having nothing. */
+    bool collectSaverFiles( const wxString& aProjectPath, bool aMustComplete,
+                            std::vector<HISTORY_FILE_DATA>& aFileData );
+
     /** Drop tracked savers whose owning document has been freed, before any saver runs. */
     void pruneExpiredSavers();
 
@@ -293,9 +368,9 @@ private:
     // untracked one (a default-constructed weak_ptr is indistinguishable from an expired one).
     struct SAVER_ENTRY
     {
-        std::function<void( const wxString&, std::vector<HISTORY_FILE_DATA>& )> saver;
-        std::weak_ptr<void>                                                     lifetime;
-        bool                                                                    tracked = false;
+        HISTORY_SAVER       saver;
+        std::weak_ptr<void> lifetime;
+        bool                tracked = false;
     };
 
     std::set<wxString>                 m_pendingFiles;

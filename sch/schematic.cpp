@@ -3739,22 +3739,25 @@ bool SCHEMATIC::ReloadProjectVariants()
 }
 
 
-void SCHEMATIC::SaveToHistory( const wxString& aProjectPath, std::vector<HISTORY_FILE_DATA>& aFileData )
+HISTORY_SAVER_RESULT SCHEMATIC::SaveToHistory( const wxString& aProjectPath, std::vector<HISTORY_FILE_DATA>& aFileData,
+                                               bool /* aMustComplete: these savers are always ready */ )
 {
+    const size_t entriesBefore = aFileData.size();
+
     if( !IsValid() )
-        return;
+        return HISTORY_SAVER_RESULT::NothingToSave;
 
     wxString projPath = m_project->GetProjectPath();
 
     if( projPath.IsEmpty() )
-        return; // no project yet
+        return HISTORY_SAVER_RESULT::NothingToSave; // no project yet
 
     // Verify we're saving for the correct project
     if( !projPath.IsSameAs( aProjectPath ) )
     {
         wxLogTrace( traceAutoSave, wxS( "[history] sch saver skipping - project path mismatch: %s vs %s" ), projPath,
                     aProjectPath );
-        return;
+        return HISTORY_SAVER_RESULT::NothingToSave;
     }
 
     if( !projPath.EndsWith( wxFILE_SEP_PATH ) )
@@ -3830,4 +3833,6 @@ void SCHEMATIC::SaveToHistory( const wxString& aProjectPath, std::vector<HISTORY
                         wxString::FromUTF8( ioe.What() ) );
         }
     }
+
+    return aFileData.size() > entriesBefore ? HISTORY_SAVER_RESULT::Produced : HISTORY_SAVER_RESULT::NothingToSave;
 }

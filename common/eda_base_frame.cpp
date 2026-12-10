@@ -149,6 +149,7 @@ void EDA_BASE_FRAME::commonInit( FRAME_T aFrameType )
     m_isNonUserClose = false;
     m_autoSaveTimer = new wxTimer( this, ID_AUTO_SAVE_TIMER );
     m_autoSaveRequired = false;
+    m_isAutoSaveRetryQuick = false;
     m_autoSavePermissionError = false;
     m_mruPath = PATHS::GetDefaultUserProjectsPath();
     m_frameSize = defaultSize( aFrameType, this );
@@ -559,12 +560,18 @@ void EDA_BASE_FRAME::onAutoSaveTimer( wxTimerEvent& aEvent )
     if( m_isClosing )
         return;
 
+    m_isAutoSaveRetryQuick = false;
+
     // When the save is deferred (an interactive operation is in progress) keep the timer armed so
     // a later tick retries.  Maintaining m_autoSavePending here preserves the "pending == timer
     // running" invariant that ProcessEvent() relies on to avoid re-arming the timer on every event.
     if( !doAutoSave() && isAutoSaveRequired() && GetAutoSaveInterval() > 0 )
     {
-        m_autoSaveTimer->Start( GetAutoSaveInterval() * 1000, wxTIMER_ONE_SHOT );
+        // A saver that was not ready is asked again soon; an interactive deferral waits a whole interval
+        const int delayMilliseconds =
+                m_isAutoSaveRetryQuick ? AUTO_SAVE_NOT_READY_RETRY_MILLISECONDS : GetAutoSaveInterval() * 1000;
+
+        m_autoSaveTimer->Start( delayMilliseconds, wxTIMER_ONE_SHOT );
         m_autoSavePending = true;
     }
     else
@@ -693,10 +700,27 @@ bool EDA_BASE_FRAME::doAutoSave()
     if( cs->m_Backup.location == BACKUP_LOCATION::PROJECT_DIR && Prj().IsReadOnly() )
         return true;
 
+    bool isNotReady = false;
+
     if( cs->AutosaveUsesLocalHistory() )
-        Kiway().LocalHistory().RunRegisteredSaversAndCommit( Prj().GetProjectPath(), wxS( "Autosave" ) );
+    {
+        Kiway().LocalHistory().RunRegisteredSaversAndCommit( Prj().GetProjectPath(), wxS( "Autosave" ), wxEmptyString,
+                                                             &isNotReady );
+    }
     else
-        Kiway().LocalHistory().RunRegisteredSaversAsAutosaveFiles( Prj().GetProjectPath() );
+    {
+        Kiway().LocalHistory().RunRegisteredSaversAsAutosaveFiles( Prj().GetProjectPath(), &isNotReady );
+    }
+
+    if( isNotReady )
+    {
+        // A saver could not hand its document over yet (another editor's timer found it mid-catch-up): nothing
+        // was committed, so keep the work owed and let the timer ask again soon.
+        wxLogTrace( traceAutoSave, wxT( "Auto save found a saver not ready; retrying soon." ) );
+        m_autoSaveRequired = true;
+        m_isAutoSaveRetryQuick = true;
+        return false;
+    }
 
     return true;
 }
