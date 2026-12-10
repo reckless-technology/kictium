@@ -498,6 +498,12 @@ private:
 
     void compileRules();
 
+    /**
+     * Drop the compiled rules and everything computed from them, ahead of compiling a new set. Both InitEngine()
+     * overloads start here, so no answer from one rule set outlives it.
+     */
+    void resetRules();
+
     struct DRC_ENGINE_CONSTRAINT
     {
         LSET                      layerTest;
