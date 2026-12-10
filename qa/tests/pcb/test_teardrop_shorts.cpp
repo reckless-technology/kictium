@@ -170,13 +170,13 @@ BOOST_AUTO_TEST_CASE( NoTeardropAcrossNets )
     // one being built: the short needs a pad standing alone on the front
     auto hasOwnCopperNear = [&]( PAD* aPad )
     {
-        BOX2I near = aPad->GetBoundingBox();
-        near.Inflate( std::max( aPad->GetSize( shortLayer ).x, aPad->GetSize( shortLayer ).y ) * 3 );
+        BOX2I searchArea = aPad->GetBoundingBox();
+        searchArea.Inflate( std::max( aPad->GetSize( shortLayer ).x, aPad->GetSize( shortLayer ).y ) * 3 );
 
         for( PCB_TRACK* track : board->Tracks() )
         {
             if( track->GetNetCode() == aPad->GetNetCode() && track->IsOnLayer( shortLayer )
-                && near.Intersects( track->GetBoundingBox() ) )
+                && searchArea.Intersects( track->GetBoundingBox() ) )
             {
                 return true;
             }
@@ -185,7 +185,7 @@ BOOST_AUTO_TEST_CASE( NoTeardropAcrossNets )
         for( ZONE* zone : board->Zones() )
         {
             if( zone->GetNetCode() == aPad->GetNetCode() && zone->IsOnLayer( shortLayer )
-                && near.Intersects( zone->GetBoundingBox() ) )
+                && searchArea.Intersects( zone->GetBoundingBox() ) )
             {
                 return true;
             }
