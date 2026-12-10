@@ -31,6 +31,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cstdint>
 #include <cstdio>
 #include <fstream>
 #include <map>
@@ -93,6 +94,47 @@ constexpr bool isSanitized()
     return false;
 #endif
 }
+
+
+/**
+ * Random numbers that are the same on every platform.  The standard fixes std::mt19937's output bit for bit, but not
+ * what its uniform distributions make of it, and libstdc++, libc++ and MSVC differ: one seed made different edits on
+ * each (#577).  So each number here is one draw of the engine, mapped by a remainder or a scale; the remainder's bias,
+ * under 2^-11 for the widest range here, does not matter to a test.  The two coordinates of an offset are drawn in two
+ * statements, since the order a function's arguments are evaluated in is unspecified, and compilers differ in it too.
+ */
+class PORTABLE_RANDOM
+{
+public:
+    explicit PORTABLE_RANDOM( unsigned aSeed ) :
+            m_engine( aSeed )
+    {
+    }
+
+    /// An integer from \a aLow to \a aHigh, both included
+    int Between( int aLow, int aHigh )
+    {
+        uint64_t span = static_cast<uint64_t>( static_cast<int64_t>( aHigh ) - aLow + 1 );
+        return static_cast<int>( aLow + static_cast<int64_t>( m_engine() % span ) );
+    }
+
+    /// An index into a container of \a aSize items
+    size_t Index( size_t aSize ) { return static_cast<size_t>( m_engine() % aSize ); }
+
+    /// A fraction from 0 up to, not including, 1
+    double Fraction() { return m_engine() / 4294967296.0; }
+
+    /// A move of up to \a aReach each way on each axis
+    VECTOR2I Offset( int aReach )
+    {
+        int x = Between( -aReach, aReach );
+        int y = Between( -aReach, aReach );
+        return VECTOR2I( x, y );
+    }
+
+private:
+    std::mt19937 m_engine;
+};
 
 
 /// What a board listener hears of each commit, as the editor will hand it to the worker
@@ -191,14 +233,14 @@ struct ONLINE_WORKER_FIXTURE
         if( aCrowd )
         {
             // The demos are clean: crowd the board, so that there are violations of every copper kind to replace
-            std::mt19937                       random( 290 );
-            std::uniform_int_distribution<int> offset( pcbIUScale.mmToIU( -1.5 ), pcbIUScale.mmToIU( 1.5 ) );
+            PORTABLE_RANDOM random( 290 );
+            int             reach = pcbIUScale.mmToIU( 1.5 );
 
             for( FOOTPRINT* footprint : m_board->Footprints() )
-                footprint->Move( VECTOR2I( offset( random ), offset( random ) ) );
+                footprint->Move( random.Offset( reach ) );
 
             for( PCB_TRACK* track : m_board->Tracks() )
-                track->Move( VECTOR2I( offset( random ), offset( random ) ) );
+                track->Move( random.Offset( reach ) );
 
             m_board->BuildConnectivity();
             m_board->IncrementTimeStamp();
@@ -380,20 +422,15 @@ struct ONLINE_WORKER_FIXTURE
      */
     void editWhileRunning( const std::string& aName, unsigned aSeed, int aEdits )
     {
-        std::mt19937                           random( aSeed );
-        std::uniform_int_distribution<int>     offset( pcbIUScale.mmToIU( -1.0 ), pcbIUScale.mmToIU( 1.0 ) );
-        std::uniform_int_distribution<int>     kindOf( 0, 8 );
-        std::uniform_int_distribution<int>     timingOf( 0, 3 );
-        std::uniform_real_distribution<double> fractionOf( 0.0, 1.0 );
-        std::uniform_int_distribution<int>     sleepOf( 0, 20 );
-        std::vector<BOARD_ITEM*>               deleted;
-        std::vector<ZONE*>                     keepouts;
-        std::map<std::string, int>             kinds;
+        PORTABLE_RANDOM            random( aSeed );
+        int                        reach = pcbIUScale.mmToIU( 1.0 );
+        std::vector<BOARD_ITEM*>   deleted;
+        std::vector<ZONE*>         keepouts;
+        std::map<std::string, int> kinds;
 
         auto pick = [&]( auto& aContainer )
         {
-            std::uniform_int_distribution<size_t> index( 0, aContainer.size() - 1 );
-            return aContainer[index( random )];
+            return aContainer[random.Index( aContainer.size() )];
         };
 
         startWorker();
@@ -415,14 +452,14 @@ struct ONLINE_WORKER_FIXTURE
                 ++kinds["whole board"];
             }
 
-            switch( kindOf( random ) )
+            switch( random.Between( 0, 8 ) )
             {
             case 0:
             {
                 FOOTPRINT*   footprint = pick( m_board->Footprints() );
                 BOARD_COMMIT commit( &m_toolManager, true, false );
                 commit.Modify( footprint );
-                footprint->Move( VECTOR2I( offset( random ), offset( random ) ) );
+                footprint->Move( random.Offset( reach ) );
                 push( commit );
                 ++kinds["move a footprint"];
                 break;
@@ -434,7 +471,7 @@ struct ONLINE_WORKER_FIXTURE
                 PCB_TRACK*   track = pick( m_board->Tracks() );
                 BOARD_COMMIT commit( &m_toolManager, true, false );
                 commit.Modify( track );
-                track->Move( VECTOR2I( offset( random ), offset( random ) ) );
+                track->Move( random.Offset( reach ) );
                 push( commit );
                 ++kinds["move a track"];
                 break;
@@ -501,7 +538,7 @@ struct ONLINE_WORKER_FIXTURE
                 track->SetNet( existing->GetNet() );
                 track->SetWidth( existing->GetWidth() );
                 track->SetStart( existing->GetStart() );
-                track->SetEnd( existing->GetStart() + VECTOR2I( offset( random ), offset( random ) ) );
+                track->SetEnd( existing->GetStart() + random.Offset( reach ) );
 
                 BOARD_COMMIT commit( &m_toolManager, true, false );
                 commit.Add( track );
@@ -547,10 +584,10 @@ struct ONLINE_WORKER_FIXTURE
                 BOARD_COMMIT commit( &m_toolManager, true, false );
 
                 // Move it, or take it off
-                if( fractionOf( random ) < 0.5 )
+                if( random.Fraction() < 0.5 )
                 {
                     commit.Modify( keepout );
-                    keepout->Move( VECTOR2I( offset( random ), offset( random ) ) );
+                    keepout->Move( random.Offset( reach ) );
                     push( commit );
                     ++kinds["move a keepout area"];
                 }
@@ -570,15 +607,15 @@ struct ONLINE_WORKER_FIXTURE
             }
 
             // The next edit comes at once, after a moment, or once the run in flight is some way through
-            switch( timingOf( random ) )
+            switch( random.Between( 0, 3 ) )
             {
             case 0: break;
-            case 1: std::this_thread::sleep_for( std::chrono::milliseconds( sleepOf( random ) ) ); break;
-            default: waitForRunAt( fractionOf( random ), std::chrono::seconds( 5 ) ); break;
+            case 1: std::this_thread::sleep_for( std::chrono::milliseconds( random.Between( 0, 20 ) ) ); break;
+            default: waitForRunAt( random.Fraction(), std::chrono::seconds( 5 ) ); break;
             }
 
             // The interface's timer: sometimes there, sometimes not yet
-            if( fractionOf( random ) < 0.4 )
+            if( random.Fraction() < 0.4 )
                 publishWaiting();
 
             // The box reads the progress
