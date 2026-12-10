@@ -22,7 +22,8 @@
 # aligned differently from the whole file, so a changed-lines check and a whole-tree check would disagree (#567).
 #
 # Usage: tools/check_format_tree.sh [--staged]
-# Exits 0 when every file is formatted, 1 when one is not (each is listed), 2 on the wrong clang-format.
+# Exits 0 when every file is formatted, 1 when one is not (each is listed), 2 on the wrong clang-format, 3 when the check
+# itself fails.
 
 set -euo pipefail
 
@@ -85,12 +86,22 @@ check_batch() {
 export -f check_file check_batch
 export is_staged
 
+# The list is captured by a command substitution, not read from a process substitution: neither pipefail nor set -e
+# sees a failure inside a process substitution, so a failed listing, xargs or batch would read as "no unformatted
+# files" (#585). getconf, not nproc, which macOS lacks without GNU coreutils.
+job_count="$(getconf _NPROCESSORS_ONLN)"
+if ! unformatted_list="$(list_files | xargs -0 -r -n 50 -P "${job_count}" bash -c 'check_batch "$@"' check | sort)"
+then
+    echo "error: the format check could not run to the end, so nothing is known about the files' formatting" >&2
+    exit 3
+fi
+
 unformatted=()
 while IFS= read -r path; do
-    unformatted+=( "${path}" )
-done < <(list_files |
-             xargs -0 -r -n 50 -P "$(nproc)" bash -c 'check_batch "$@"' check |
-             sort)
+    if [[ -n "${path}" ]]; then
+        unformatted+=( "${path}" )
+    fi
+done <<< "${unformatted_list}"
 
 if (( ${#unformatted[@]} == 0 )); then
     exit 0
