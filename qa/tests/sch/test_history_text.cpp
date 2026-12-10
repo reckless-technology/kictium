@@ -154,6 +154,10 @@ struct HISTORY_TEXT_FIXTURE
 
             m_history[entry.relativePath] = joinPieces( entry );
 
+            // The history kept it
+            if( entry.onStored )
+                entry.onStored();
+
             if( aHandedOver )
                 aHandedOver->push_back( entry.relativePath );
         }
@@ -536,6 +540,156 @@ BOOST_AUTO_TEST_CASE( TheCommitTaskTakesTheKeptText )
         BOOST_CHECK( committed( history, secondHead ) == fresh() );
 
         history.UnregisterSaver( schematic.get() );
+        common->m_Backup.enabled = wasEnabled;
+        common->m_Backup.format = format;
+    }
+
+    git_libgit2_shutdown();
+}
+
+
+/**
+ * A hand-over is not a commit.  A cycle dropped after the schematic saver ran (another saver answered not ready), and a
+ * commit that fails after the text was joined, leave the sheet unstored, so the saver offers it again, from the kept
+ * text and without formatting it, and the next cycle commits it.
+ */
+BOOST_AUTO_TEST_CASE( ASheetCountsAsSavedOnlyOnceTheHistoryStoresIt )
+{
+    git_libgit2_init();
+
+    {
+        COMMON_SETTINGS* common = Pgm().GetCommonSettings();
+        const bool       wasEnabled = common->m_Backup.enabled;
+        const auto       format = common->m_Backup.format;
+
+        common->m_Backup.enabled = true;
+        common->m_Backup.format = BACKUP_FORMAT::INCREMENTAL;
+
+        KI_TEST::SCOPED_TEMP_DIR directory( wxS( "kicad_qa_sch_history_stored" ) );
+        const wxString&          path = directory.PathStr();
+
+        wxFFile projectFile( path + wxFileName::GetPathSeparator() + wxS( "h.kicad_pro" ), wxS( "wb" ) );
+        BOOST_REQUIRE( projectFile.IsOpened() );
+        projectFile.Write( wxS( "{}\n" ) );
+        projectFile.Close();
+
+        SETTINGS_MANAGER settings;
+        settings.LoadProject( ( path + wxFileName::GetPathSeparator() + wxS( "h.kicad_pro" ) ).ToStdString() );
+
+        auto schematic = std::make_unique<SCHEMATIC>( nullptr );
+        schematic->SetProject( &settings.Prj() );
+        schematic->CreateDefaultScreens();
+
+        SCH_SHEET*  sheet = schematic->GetTopLevelSheets().front();
+        SCH_SCREEN* screen = sheet->GetScreen();
+        sheet->SetFileName( wxS( "h.kicad_sch" ) );
+        screen->SetFileName( wxS( "h.kicad_sch" ) );
+        screen->Append( new SCH_TEXT( VECTOR2I( 0, 0 ), wxS( "first" ) ) );
+
+        const wxString projectPath = settings.Prj().GetProjectPath();
+
+        const auto fresh = [&]()
+        {
+            SCH_IO_KICAD_SEXPR pi;
+            STRING_FORMATTER   formatter;
+            pi.FormatSchematicToFormatter( &formatter, sheet, schematic.get() );
+            std::string text = formatter.GetString();
+            KICAD_FORMAT::Prettify( text );
+            return text;
+        };
+
+        const auto committed = [&]( LOCAL_HISTORY& aHistory, const wxString& aHash )
+        {
+            KI_TEST::SCOPED_TEMP_DIR out( wxS( "kicad_qa_sch_history_out" ) );
+            BOOST_REQUIRE(
+                    aHistory.ExtractAllFilesAtCommit( projectPath, aHash, out.PathStr(), { wxS( ".kicad_sch" ) } ) );
+
+            wxFFile file( out.PathStr() + wxFileName::GetPathSeparator() + wxS( "h.kicad_sch" ), wxS( "rb" ) );
+            BOOST_REQUIRE( file.IsOpened() );
+            wxString text;
+            file.ReadAll( &text, wxConvUTF8 );
+            return text.ToStdString( wxConvUTF8 );
+        };
+
+        int  handedOver = 0;
+        bool isOtherReady = false;
+        bool isFailing = false;
+
+        // The history asks its savers in the order of their keys, and a not-ready answer ends the cycle: the
+        // schematic's saver is keyed first, so a cycle is dropped after it ran
+        const char saverKeys[2] = {};
+
+        LOCAL_HISTORY history;
+        history.RegisterSaver(
+                &saverKeys[0],
+                [&]( const wxString& aProjectPath, std::vector<HISTORY_FILE_DATA>& aFileData, bool aMustComplete )
+                {
+                    const size_t         before = aFileData.size();
+                    HISTORY_SAVER_RESULT result = schematic->SaveToHistory( aProjectPath, aFileData, aMustComplete );
+
+                    if( aFileData.size() > before )
+                        ++handedOver;
+
+                    return result;
+                } );
+        history.RegisterSaver( &saverKeys[1],
+                               [&]( const wxString&, std::vector<HISTORY_FILE_DATA>& aFileData, bool )
+                               {
+                                   if( !isOtherReady )
+                                       return HISTORY_SAVER_RESULT::NotReady;
+
+                                   // A file that cannot be read fails the commit after the sheet's text was joined
+                                   if( isFailing )
+                                   {
+                                       HISTORY_FILE_DATA missing;
+                                       missing.relativePath = wxS( "missing.kicad_sch" );
+                                       missing.sourcePath = path + wxS( "/no such file.kicad_sch" );
+                                       aFileData.push_back( std::move( missing ) );
+                                       return HISTORY_SAVER_RESULT::Produced;
+                                   }
+
+                                   return HISTORY_SAVER_RESULT::NothingToSave;
+                               } );
+
+        // Dropped after the schematic's saver ran: nothing is committed
+        bool isNotReady = false;
+        BOOST_CHECK(
+                !history.RunRegisteredSaversAndCommit( projectPath, wxS( "Autosave" ), wxEmptyString, &isNotReady ) );
+        history.WaitForPendingSave();
+        BOOST_CHECK( isNotReady );
+        BOOST_CHECK_EQUAL( handedOver, 1 );
+        BOOST_CHECK( history.GetHeadHash( projectPath ).IsEmpty() );
+
+        const size_t formatted = schematic->GetHistorySheetsFormatted();
+
+        // Failed after the join: the sheet is not stored, and nothing is committed
+        isOtherReady = true;
+        isFailing = true;
+        history.RunRegisteredSaversAndCommit( projectPath, wxS( "Autosave" ), wxEmptyString, &isNotReady );
+        history.WaitForPendingSave();
+        BOOST_CHECK( !isNotReady );
+        BOOST_CHECK_EQUAL( handedOver, 2 );
+        BOOST_CHECK( history.GetHeadHash( projectPath ).IsEmpty() );
+
+        // Offered again from the kept text, committed and stored
+        isFailing = false;
+        BOOST_REQUIRE( history.RunRegisteredSaversAndCommit( projectPath, wxS( "Autosave" ) ) );
+        history.WaitForPendingSave();
+        BOOST_CHECK_EQUAL( handedOver, 3 );
+        BOOST_CHECK_EQUAL( schematic->GetHistorySheetsFormatted(), formatted );
+
+        const wxString head = history.GetHeadHash( projectPath );
+        BOOST_REQUIRE( !head.IsEmpty() );
+        BOOST_CHECK( committed( history, head ) == fresh() );
+
+        // Stored, the unchanged sheet is not handed over again
+        BOOST_CHECK( !history.RunRegisteredSaversAndCommit( projectPath, wxS( "Autosave" ) ) );
+        history.WaitForPendingSave();
+        BOOST_CHECK_EQUAL( handedOver, 3 );
+        BOOST_CHECK( history.GetHeadHash( projectPath ) == head );
+
+        history.UnregisterSaver( &saverKeys[0] );
+        history.UnregisterSaver( &saverKeys[1] );
         common->m_Backup.enabled = wasEnabled;
         common->m_Backup.format = format;
     }
