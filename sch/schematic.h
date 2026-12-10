@@ -31,6 +31,7 @@
 #include <project.h>
 #include <import_net_map.h>
 
+#include <atomic>
 #include <memory>
 #include <map>
 #include <set>
@@ -806,6 +807,10 @@ public:
      * @param aProjectPath The path to check against this schematic's project path
      * @param aFileData Output vector to append serialized data for history inclusion
      * @param aMustComplete True for an explicit save: the saver may not answer NotReady (this one never does)
+     * Each sheet's formatted text is kept with the screen's content stamp it was formatted at, and a sheet whose
+     * stamp and context are unchanged is not formatted again: its kept text is handed over as a piece.  A sheet
+     * already handed over, and taken up by the commit task, is not handed over again.
+     *
      * @return Produced when entries were appended, NothingToSave when none were
      */
     HISTORY_SAVER_RESULT SaveToHistory( const wxString& aProjectPath, std::vector<HISTORY_FILE_DATA>& aFileData,
@@ -816,6 +821,9 @@ public:
      * schematic's saver once the schematic is destroyed instead of serializing freed memory.
      */
     std::weak_ptr<void> GetHistoryLifetimeToken() const { return m_historyLifetime; }
+
+    /// How many sheet texts #SaveToHistory has formatted over this schematic's life (a test's measure).
+    size_t GetHistorySheetsFormatted() const { return m_historySheetsFormatted; }
 
 private:
     bool resolveCrossReference( wxString* aToken, int aDepth ) const;
@@ -839,6 +847,26 @@ private:
 
     /// Sentinel whose expiry signals to LOCAL_HISTORY that this schematic has been destroyed.
     std::shared_ptr<void> m_historyLifetime = std::make_shared<char>();
+
+    /**
+     * What the local-history saver keeps of one screen: the text it formatted, what that text depended on, and what
+     * became of the last time it was handed over.  Touched by the interface thread only, except @c consumed.
+     */
+    struct HISTORY_SHEET_TEXT
+    {
+        std::shared_ptr<const std::string> text;
+        uint64_t                           contentStamp = 0; ///< The screen's stamp when the text was formatted
+        std::string                        extraKey;         ///< What else the text read (the top sheet's tail)
+        wxString                           relativePath;     ///< Where it was last handed over
+
+        bool                               isHandedOver = false; ///< Handed over at the stamp and key above
+        std::shared_ptr<std::atomic<bool>> isConsumed;           ///< Set by the commit task when it reads the text
+    };
+
+    std::map<const SCH_SCREEN*, HISTORY_SHEET_TEXT> m_historySheets;
+    std::string                                     m_historyContextKey;  ///< The hierarchy the texts were made in
+    wxString                                        m_historyProjectPath; ///< The project the hand-overs went to
+    size_t                                          m_historySheetsFormatted = 0;
 
     /// The virtual root sheet (has no screen, contains all top-level sheets)
     SCH_SHEET* m_rootSheet;

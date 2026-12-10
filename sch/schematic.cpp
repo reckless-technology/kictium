@@ -53,6 +53,7 @@
 #include <sch_line.h>
 #include <sch_marker.h>
 #include <api/schematic/schematic_rules.pb.h>
+#include <sch_netchain.h>
 #include <sch_no_connect.h>
 #include <sch_rule_area.h>
 #include <sch_symbol.h>
@@ -3739,6 +3740,120 @@ bool SCHEMATIC::ReloadProjectVariants()
 }
 
 
+namespace
+{
+/**
+ * A sheet's text handed to the commit task as a piece.  Asking for the text is how the saver learns that the task
+ * took it up: a cycle dropped before the task ran (another saver was not ready) never asks, and the sheet is then
+ * handed over again.
+ */
+class HISTORY_SHEET_PIECE : public HISTORY_DEFERRED_TEXT
+{
+public:
+    HISTORY_SHEET_PIECE( std::shared_ptr<const std::string> aText, std::shared_ptr<std::atomic<bool>> aIsConsumed ) :
+            m_text( std::move( aText ) ),
+            m_isConsumed( std::move( aIsConsumed ) )
+    {
+    }
+
+    const std::string& Text() const override
+    {
+        m_isConsumed->store( true, std::memory_order_release );
+        return *m_text;
+    }
+
+private:
+    std::shared_ptr<const std::string> m_text;
+    std::shared_ptr<std::atomic<bool>> m_isConsumed;
+};
+
+
+/// What every sheet's text reads that is not in its own screen: the hierarchy, the references' suffixes, the project.
+std::string historyContextKey( const SCHEMATIC& aSchematic, const SCH_SHEET_LIST& aSheetList )
+{
+    std::string key = aSchematic.Project().GetProjectName().ToStdString( wxMBConvUTF8() );
+
+    for( const SCH_SHEET_PATH& path : aSheetList )
+    {
+        key += '\n';
+        key += path.PathAsString().ToStdString( wxMBConvUTF8() );
+        key += '|';
+        key += path.GetPageNumber().ToStdString( wxMBConvUTF8() );
+        key += '|';
+        key += aSchematic.GetRefSuffix( path ).ToStdString( wxMBConvUTF8() );
+        key += '|';
+
+        if( const SCH_SHEET* sheet = path.Last() )
+            key += sheet->GetName().ToStdString( wxMBConvUTF8() );
+    }
+
+    return key;
+}
+
+
+/**
+ * What the schematic's first top-level sheet reads beyond its own screen: the embedded files and fonts, the net
+ * chains, and, when those are derived from every sheet (net chains, embedded fonts), every screen's stamp.
+ */
+std::string historyTopSheetKey( SCHEMATIC& aSchematic, const std::vector<const SCH_SCREEN*>& aScreens )
+{
+    std::string key;
+
+    const bool areFontsEmbedded = aSchematic.GetAreFontsEmbedded();
+
+    key += areFontsEmbedded ? "fonts:1" : "fonts:0";
+
+    for( const auto& [name, file] : aSchematic.GetEmbeddedFiles()->EmbeddedFileMap() )
+    {
+        key += '\n';
+        key += name.ToStdString( wxMBConvUTF8() );
+        key += '|';
+        key += std::to_string( static_cast<int>( file->type ) ) + '|' + file->data_hash + '|'
+               + std::to_string( file->compressedEncodedData.size() );
+    }
+
+    aSchematic.NetChains().RefreshTerminalReferences();
+
+    bool hasNetChains = false;
+
+    for( const auto& chain : aSchematic.NetChains().GetCommittedNetChains() )
+    {
+        if( !chain )
+            continue;
+
+        hasNetChains = true;
+
+        key += "\nchain|" + chain->GetName().ToStdString( wxMBConvUTF8() );
+
+        for( int terminal = 0; terminal < 2; ++terminal )
+        {
+            key += '|' + chain->GetTerminalRefDes( terminal ).ToStdString( wxMBConvUTF8() );
+            key += '|' + chain->GetTerminalPinNum( terminal ).ToStdString( wxMBConvUTF8() );
+        }
+
+        const KIGFX::COLOR4D& color = chain->GetColor();
+
+        key += '|' + chain->GetNetClass().ToStdString( wxMBConvUTF8() );
+        key += '|' + std::to_string( KiROUND( color.r * 255.0 ) ) + ',' + std::to_string( KiROUND( color.g * 255.0 ) )
+               + ',' + std::to_string( KiROUND( color.b * 255.0 ) ) + ','
+               + std::to_string( KiROUND( color.a * 255.0 ) );
+
+        for( const wxString& net : chain->GetNets() )
+            key += '|' + net.ToStdString( wxMBConvUTF8() );
+    }
+
+    // The fonts embedded are those the sheets use, and a chain's nets follow the connectivity of every sheet
+    if( areFontsEmbedded || hasNetChains )
+    {
+        for( const SCH_SCREEN* screen : aScreens )
+            key += "\nstamp|" + std::to_string( screen->GetContentStamp() );
+    }
+
+    return key;
+}
+} // namespace
+
+
 HISTORY_SAVER_RESULT SCHEMATIC::SaveToHistory( const wxString& aProjectPath, std::vector<HISTORY_FILE_DATA>& aFileData,
                                                bool /* aMustComplete: these savers are always ready */ )
 {
@@ -3782,7 +3897,38 @@ HISTORY_SAVER_RESULT SCHEMATIC::SaveToHistory( const wxString& aProjectPath, std
     // avoids spurious _autosave-* files.  In INCREMENTAL mode the manual-save flow
     // clears dirty flags before calling here, so filtering would skip the whole
     // snapshot.  Git's diff-against-HEAD check rejects no-op commits there anyway.
+    // The autosave files of ZIP mode are not a history that keeps what was handed over, so a modified sheet is
+    // handed over each cycle there (from its kept text); in local-history mode the history keeps it.
     bool filterClean = !Pgm().GetCommonSettings()->AutosaveUsesLocalHistory();
+
+    // The kept texts follow the project they were handed to and the hierarchy they were formatted in
+    const std::string contextKey = historyContextKey( *this, sheetList );
+
+    if( contextKey != m_historyContextKey || !aProjectPath.IsSameAs( m_historyProjectPath ) )
+    {
+        m_historySheets.clear();
+        m_historyContextKey = contextKey;
+        m_historyProjectPath = aProjectPath;
+    }
+
+    std::vector<const SCH_SCREEN*> screens;
+
+    for( const SCH_SHEET_PATH& path : sheetList )
+    {
+        if( const SCH_SCREEN* screen = path.LastScreen(); screen && !alg::contains( screens, screen ) )
+            screens.push_back( screen );
+    }
+
+    // A screen that is gone takes its kept text with it
+    for( auto it = m_historySheets.begin(); it != m_historySheets.end(); )
+    {
+        if( alg::contains( screens, it->first ) )
+            ++it;
+        else
+            it = m_historySheets.erase( it );
+    }
+
+    std::set<const SCH_SCREEN*> doneScreens;
 
     for( const SCH_SHEET_PATH& path : sheetList )
     {
@@ -3790,6 +3936,10 @@ HISTORY_SAVER_RESULT SCHEMATIC::SaveToHistory( const wxString& aProjectPath, std
         SCH_SCREEN* screen = path.LastScreen();
 
         if( !sheet || !screen )
+            continue;
+
+        // A screen several sheets use is one file
+        if( !doneScreens.insert( screen ).second )
             continue;
 
         if( filterClean && !screen->IsContentModified() )
@@ -3812,26 +3962,62 @@ HISTORY_SAVER_RESULT SCHEMATIC::SaveToHistory( const wxString& aProjectPath, std
         if( rel.IsEmpty() )
             continue;
 
-        try
-        {
-            STRING_FORMATTER formatter;
-            pi.FormatSchematicToFormatter( &formatter, sheet, this );
+        // The first top-level sheet's file carries what belongs to the whole schematic
+        const bool  isTopSheet = GetTopLevelSheet( 0 ) == sheet;
+        std::string extraKey;
 
-            HISTORY_FILE_DATA entry;
-            entry.relativePath = rel;
-            entry.content = std::move( formatter.MutableString() );
-            entry.prettify = true;
-            entry.formatMode = mode;
-            aFileData.push_back( std::move( entry ) );
+        if( isTopSheet )
+            extraKey = historyTopSheetKey( *this, screens );
 
-            wxLogTrace( traceAutoSave, wxS( "[history] sch saver serialized %zu bytes for '%s' -> '%s'" ),
-                        aFileData.back().content.size(), absPath, rel );
-        }
-        catch( const IO_ERROR& ioe )
+        HISTORY_SHEET_TEXT& kept = m_historySheets[screen];
+
+        const bool isTextCurrent =
+                kept.text && kept.contentStamp == screen->GetContentStamp() && kept.extraKey == extraKey;
+
+        if( !isTextCurrent )
         {
-            wxLogTrace( traceAutoSave, wxS( "[history] sch saver serialize failed for '%s': %s" ), absPath,
-                        wxString::FromUTF8( ioe.What() ) );
+            try
+            {
+                STRING_FORMATTER formatter;
+                pi.FormatSchematicToFormatter( &formatter, sheet, this );
+
+                kept.text = std::make_shared<const std::string>( std::move( formatter.MutableString() ) );
+                kept.contentStamp = screen->GetContentStamp();
+                kept.isHandedOver = false;
+                ++m_historySheetsFormatted;
+
+                // Formatting embeds the fonts in use, which the key reads
+                kept.extraKey = isTopSheet ? historyTopSheetKey( *this, screens ) : std::string();
+            }
+            catch( const IO_ERROR& ioe )
+            {
+                wxLogTrace( traceAutoSave, wxS( "[history] sch saver serialize failed for '%s': %s" ), absPath,
+                            wxString::FromUTF8( ioe.What() ) );
+                m_historySheets.erase( screen );
+                continue;
+            }
         }
+
+        // A sheet the commit task has taken up at this text, under this name, is in the history already
+        if( !filterClean && kept.isHandedOver && kept.relativePath == rel && kept.isConsumed
+            && kept.isConsumed->load( std::memory_order_acquire ) )
+        {
+            continue;
+        }
+
+        kept.relativePath = rel;
+        kept.isHandedOver = true;
+        kept.isConsumed = std::make_shared<std::atomic<bool>>( false );
+
+        HISTORY_FILE_DATA entry;
+        entry.relativePath = rel;
+        entry.pieces.emplace_back( std::make_shared<const HISTORY_SHEET_PIECE>( kept.text, kept.isConsumed ) );
+        entry.prettify = true;
+        entry.formatMode = mode;
+        aFileData.push_back( std::move( entry ) );
+
+        wxLogTrace( traceAutoSave, wxS( "[history] sch saver handed over %zu bytes for '%s' -> '%s'" ),
+                    kept.text->size(), absPath, rel );
     }
 
     return aFileData.size() > entriesBefore ? HISTORY_SAVER_RESULT::Produced : HISTORY_SAVER_RESULT::NothingToSave;
