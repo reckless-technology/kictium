@@ -21,6 +21,7 @@
  * The schematic's local-history saver keeps a text per sheet and formats only the sheets that changed.
  */
 
+#include <qa_utils/file_utils.h>
 #include <qa_utils/wx_utils/unit_test_utils.h>
 #include <schematic_utils/schematic_file_util.h>
 
@@ -31,6 +32,7 @@
 #include <string>
 #include <vector>
 
+#include <io/kicad/kicad_io_utils.h>
 #include <local_history.h>
 #include <pgm_base.h>
 #include <richio.h>
@@ -44,6 +46,9 @@
 #include <settings/common_settings.h>
 #include <settings/settings_manager.h>
 
+#include <git2.h>
+
+#include <wx/ffile.h>
 #include <wx/filename.h>
 
 
@@ -430,6 +435,112 @@ BOOST_FIXTURE_TEST_CASE( ZipModeHandsOverEachModifiedSheetEveryCycle, HISTORY_TE
         BOOST_CHECK_EQUAL( m_schematic->GetHistorySheetsFormatted(), 1u );
         BOOST_CHECK( m_history[relativePath( screen )] == freshText( screen ) );
     }
+}
+
+
+/**
+ * The saver against the real commit task on the pool thread: what the history commits is a fresh format, an unchanged
+ * schematic commits nothing the second time, and an edit commits the new text.
+ */
+BOOST_AUTO_TEST_CASE( TheCommitTaskTakesTheKeptText )
+{
+    git_libgit2_init();
+
+    {
+        COMMON_SETTINGS* common = Pgm().GetCommonSettings();
+        const bool       wasEnabled = common->m_Backup.enabled;
+        const auto       format = common->m_Backup.format;
+
+        common->m_Backup.enabled = true;
+        common->m_Backup.format = BACKUP_FORMAT::INCREMENTAL;
+
+        KI_TEST::SCOPED_TEMP_DIR directory( wxS( "kicad_qa_sch_history_text" ) );
+        const wxString&          path = directory.PathStr();
+
+        wxFFile projectFile( path + wxFileName::GetPathSeparator() + wxS( "h.kicad_pro" ), wxS( "wb" ) );
+        BOOST_REQUIRE( projectFile.IsOpened() );
+        projectFile.Write( wxS( "{}\n" ) );
+        projectFile.Close();
+
+        SETTINGS_MANAGER settings;
+        settings.LoadProject( ( path + wxFileName::GetPathSeparator() + wxS( "h.kicad_pro" ) ).ToStdString() );
+
+        auto schematic = std::make_unique<SCHEMATIC>( nullptr );
+        schematic->SetProject( &settings.Prj() );
+        schematic->CreateDefaultScreens();
+
+        SCH_SHEET*  sheet = schematic->GetTopLevelSheets().front();
+        SCH_SCREEN* screen = sheet->GetScreen();
+        sheet->SetFileName( wxS( "h.kicad_sch" ) );
+        screen->SetFileName( wxS( "h.kicad_sch" ) );
+        screen->Append( new SCH_TEXT( VECTOR2I( 0, 0 ), wxS( "first" ) ) );
+
+        const wxString projectPath = settings.Prj().GetProjectPath();
+
+        const auto fresh = [&]()
+        {
+            SCH_IO_KICAD_SEXPR pi;
+            STRING_FORMATTER   formatter;
+            pi.FormatSchematicToFormatter( &formatter, sheet, schematic.get() );
+            std::string text = formatter.GetString();
+            KICAD_FORMAT::Prettify( text );
+            return text;
+        };
+
+        const auto committed = [&]( LOCAL_HISTORY& aHistory, const wxString& aHash )
+        {
+            KI_TEST::SCOPED_TEMP_DIR out( wxS( "kicad_qa_sch_history_out" ) );
+            BOOST_REQUIRE(
+                    aHistory.ExtractAllFilesAtCommit( projectPath, aHash, out.PathStr(), { wxS( ".kicad_sch" ) } ) );
+
+            wxFFile file( out.PathStr() + wxFileName::GetPathSeparator() + wxS( "h.kicad_sch" ), wxS( "rb" ) );
+            BOOST_REQUIRE( file.IsOpened() );
+            wxString text;
+            file.ReadAll( &text, wxConvUTF8 );
+            return text.ToStdString( wxConvUTF8 );
+        };
+
+        LOCAL_HISTORY history;
+        history.RegisterSaver(
+                schematic.get(),
+                [&]( const wxString& aProjectPath, std::vector<HISTORY_FILE_DATA>& aFileData, bool aMustComplete )
+                {
+                    return schematic->SaveToHistory( aProjectPath, aFileData, aMustComplete );
+                } );
+
+        BOOST_REQUIRE( history.RunRegisteredSaversAndCommit( projectPath, wxS( "Autosave" ) ) );
+        history.WaitForPendingSave();
+
+        const wxString firstHead = history.GetHeadHash( projectPath );
+        BOOST_REQUIRE( !firstHead.IsEmpty() );
+
+        // The task asked for the text: an unchanged schematic hands over nothing, and the history stays where it is
+        const size_t formatted = schematic->GetHistorySheetsFormatted();
+        BOOST_CHECK( !history.RunRegisteredSaversAndCommit( projectPath, wxS( "Autosave" ) ) );
+        history.WaitForPendingSave();
+        BOOST_CHECK( history.GetHeadHash( projectPath ) == firstHead );
+        BOOST_CHECK_EQUAL( schematic->GetHistorySheetsFormatted(), formatted );
+
+        // The text the history holds is a fresh format of the sheet, prettified as the commit does
+        BOOST_CHECK( committed( history, firstHead ) == fresh() );
+
+        screen->Append( new SCH_TEXT( VECTOR2I( 0, 100 ), wxS( "second" ) ) );
+        screen->SetContentModified();
+
+        BOOST_REQUIRE( history.RunRegisteredSaversAndCommit( projectPath, wxS( "Autosave" ) ) );
+        history.WaitForPendingSave();
+
+        const wxString secondHead = history.GetHeadHash( projectPath );
+        BOOST_CHECK( secondHead != firstHead );
+        BOOST_CHECK_EQUAL( schematic->GetHistorySheetsFormatted(), formatted + 1 );
+        BOOST_CHECK( committed( history, secondHead ) == fresh() );
+
+        history.UnregisterSaver( schematic.get() );
+        common->m_Backup.enabled = wasEnabled;
+        common->m_Backup.format = format;
+    }
+
+    git_libgit2_shutdown();
 }
 
 
