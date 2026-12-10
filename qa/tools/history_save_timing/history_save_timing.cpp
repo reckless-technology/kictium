@@ -24,6 +24,11 @@
  * measures the file as its parts: the opening, one text per top-level item in file order, and the closing.  The
  * parts joined must equal the whole text byte for byte; the tool exits non-zero if they do not.
  *
+ * It then times BOARD_HISTORY_TEXT, the text kept between saves: the first catching up of a session, and the
+ * catching up after one track moved, one small footprint moved and the footprint with the most pads moved, each in
+ * slices of the 4 ms budget, with the longest single slice, the check a modification runs and the snapshot.  Each
+ * kept text must equal a whole format of the board at that moment, or the tool exits non-zero.
+ *
  * Every figure is the median of the timed repeats after one warm-up, with the smallest and largest in brackets, so
  * the spread is always printed.  The load average and the machine's processor are printed with it: a figure from a
  * loaded machine is a size, not a baseline.
@@ -37,8 +42,10 @@
 #include <cstdio>
 #include <ctime>
 #include <fstream>
+#include <functional>
 #include <map>
 #include <memory>
+#include <optional>
 #include <string>
 #include <thread>
 #include <vector>
@@ -48,16 +55,20 @@
 #include <wx/init.h>
 
 #include <board.h>
+#include <board_commit.h>
+#include <board_history_text.h>
 #include <footprint.h>
 #include <io/kicad/kicad_io_utils.h>
 #include <pcb/pcb_io/kicad_sexpr/pcb_io_kicad_sexpr.h>
 #include <pcb_track.h>
 #include <pcb_utils/board_file_utils.h>
+#include <pcbnew_settings.h>
 #include <pgm_base.h>
 #include <properties/property_mgr.h>
 #include <richio.h>
 #include <settings/settings_manager.h>
 #include <string_utils.h>
+#include <tool/tool_manager.h>
 #include <wildcards_and_files_ext.h>
 #include <zone.h>
 
@@ -210,6 +221,191 @@ struct PARTS_PASS
 };
 
 
+/// One catching up of the kept text, sliced as the editor slices it
+struct CATCH_UP
+{
+    size_t              slices = 0;
+    double              totalMilliseconds = 0.0;
+    double              longestMilliseconds = 0.0;
+    std::vector<double> sliceMilliseconds;
+};
+
+
+const std::chrono::microseconds SLICE_BUDGET( 4000 );
+
+
+CATCH_UP catchUpInSlices( BOARD_HISTORY_TEXT& aText )
+{
+    CATCH_UP catchUp;
+
+    while( !aText.IsCaughtUp() )
+    {
+        const auto start = CLOCK::now();
+        aText.CatchUp( SLICE_BUDGET );
+        const double milliseconds = millisecondsSince( start );
+
+        ++catchUp.slices;
+        catchUp.sliceMilliseconds.push_back( milliseconds );
+        catchUp.totalMilliseconds += milliseconds;
+        catchUp.longestMilliseconds = std::max( catchUp.longestMilliseconds, milliseconds );
+    }
+
+    return catchUp;
+}
+
+
+std::string formatWhole( BOARD& aBoard )
+{
+    PCB_IO_KICAD_SEXPR writer;
+    STRING_FORMATTER   formatter;
+
+    writer.FormatBoardToFormatter( &formatter, &aBoard );
+    return std::move( formatter.MutableString() );
+}
+
+
+/// The figures of one kind of edit over the repeats
+struct EDIT_FIGURES
+{
+    std::vector<double> modification; ///< the cache's check at the editor's OnModify
+    std::vector<double> catchUp;
+    std::vector<double> longestSlice;
+    std::vector<double> slices;
+    std::vector<double> snapshot;
+    std::vector<double> join;
+};
+
+
+void printEditFigures( const char* aName, const EDIT_FIGURES& aFigures )
+{
+    std::printf( "  %s\n", aName );
+    printRow( "    the check at the modification", spreadOf( aFigures.modification ) );
+    printRow( "    catching up, all slices", spreadOf( aFigures.catchUp ) );
+    printRow( "    the longest single slice", spreadOf( aFigures.longestSlice ) );
+    printRow( "    slices", spreadOf( aFigures.slices ), "  " );
+    printRow( "    the snapshot (opening, pieces, closing)", spreadOf( aFigures.snapshot ) );
+    printRow( "    joining the snapshot (done on the pool thread)", spreadOf( aFigures.join ) );
+}
+
+
+/**
+ * Time the kept text: its first catching up, then @a aRepeat moves (after one warm-up) of each item given, each
+ * moved there and back in turn.  Returns false if a kept text differs from the whole format.
+ */
+bool timeKeptText( BOARD& aBoard, long aRepeat, const std::vector<std::pair<const char*, BOARD_ITEM*>>& aItems )
+{
+    TOOL_MANAGER toolManager;
+    toolManager.SetEnvironment( &aBoard, nullptr, nullptr, nullptr, nullptr );
+
+    BOARD_HISTORY_TEXT text( aBoard );
+    bool               isEveryTextIdentical = true;
+
+    auto checkIdentity = [&]( const std::string& aKept, const char* aContext )
+    {
+        const bool isIdentical = aKept == formatWhole( aBoard );
+
+        if( !isIdentical )
+            std::printf( "  the kept text DOES NOT EQUAL the whole format %s\n", aContext );
+
+        isEveryTextIdentical = isEveryTextIdentical && isIdentical;
+    };
+
+    std::printf( "\nthe kept text (BOARD_HISTORY_TEXT), slices of %lld ms\n",
+                 static_cast<long long>( SLICE_BUDGET.count() / 1000 ) );
+
+    // The first edit of a session starts the cache: every item is formatted, in slices
+    {
+        const auto start = CLOCK::now();
+        text.OnBoardModified();
+        const double startMilliseconds = millisecondsSince( start );
+
+        const CATCH_UP catchUp = catchUpInSlices( text );
+
+        std::printf( "  the first edit of a session: start %.3f ms; %zu slices, %.1f ms in all, the longest %.3f ms "
+                     "(one run)\n",
+                     startMilliseconds, catchUp.slices, catchUp.totalMilliseconds, catchUp.longestMilliseconds );
+
+        std::vector<double> longest = catchUp.sliceMilliseconds;
+        std::sort( longest.begin(), longest.end(), std::greater<double>() );
+        longest.resize( std::min<size_t>( 5, longest.size() ) );
+
+        std::printf( "  its first slice, which lists the board's items, %.3f ms; the five longest slices",
+                     catchUp.sliceMilliseconds.empty() ? 0.0 : catchUp.sliceMilliseconds.front() );
+
+        for( double milliseconds : longest )
+            std::printf( " %.3f", milliseconds );
+
+        std::printf( " ms\n" );
+
+        std::optional<std::string> kept = text.GetText();
+
+        if( !kept )
+        {
+            std::printf( "  no snapshot after the first catching up\n" );
+            return false;
+        }
+
+        checkIdentity( *kept, "after the first catching up" );
+    }
+
+    for( const auto& [name, item] : aItems )
+    {
+        EDIT_FIGURES figures;
+        std::string  lastText;
+
+        for( long run = 0; run <= aRepeat; ++run )
+        {
+            const int step = ( run % 2 ) ? -pcbIUScale.mmToIU( 0.1 ) : pcbIUScale.mmToIU( 0.1 );
+
+            BOARD_COMMIT commit( &toolManager, true, false );
+            commit.Modify( item );
+            item->Move( VECTOR2I( step, step ) );
+            commit.Push( wxT( "Move" ), SKIP_UNDO | SKIP_TEARDROPS );
+
+            auto start = CLOCK::now();
+            text.OnBoardModified();
+            const double modification = millisecondsSince( start );
+
+            const CATCH_UP catchUp = catchUpInSlices( text );
+
+            start = CLOCK::now();
+            std::optional<BOARD_HISTORY_TEXT::SNAPSHOT> snapshot = text.TakeSnapshot();
+            const double                                snapshotMilliseconds = millisecondsSince( start );
+
+            if( !snapshot )
+            {
+                std::printf( "  no snapshot after moving %s\n", name );
+                return false;
+            }
+
+            start = CLOCK::now();
+            lastText = snapshot->Join();
+            const double join = millisecondsSince( start );
+
+            if( run == 0 ) // the warm-up
+                continue;
+
+            figures.modification.push_back( modification );
+            figures.catchUp.push_back( catchUp.totalMilliseconds );
+            figures.longestSlice.push_back( catchUp.longestMilliseconds );
+            figures.slices.push_back( static_cast<double>( catchUp.slices ) );
+            figures.snapshot.push_back( snapshotMilliseconds );
+            figures.join.push_back( join );
+        }
+
+        printEditFigures( name, figures );
+        checkIdentity( lastText, name );
+    }
+
+    std::printf( "  the whole cache was emptied %llu times; %llu items formatted in %llu slices\n",
+                 static_cast<unsigned long long>( text.GetCounters().WholeInvalidations() ),
+                 static_cast<unsigned long long>( text.GetCounters().m_itemsFormatted ),
+                 static_cast<unsigned long long>( text.GetCounters().m_slices ) );
+
+    return isEveryTextIdentical;
+}
+
+
 PARTS_PASS timePartsPass( BOARD& aBoard, const std::vector<const BOARD_ITEM*>& aItems, const std::string& aWhole )
 {
     PARTS_PASS pass;
@@ -282,6 +478,9 @@ int main( int argc, char** argv )
     SetPgm( &g_program );
     Pgm().InitPgm( true, true );
     PROPERTY_MANAGER::Instance().Rebuild();
+
+    // A commit reads the board editor's settings, as the editor's own tests register them
+    Pgm().GetSettingsManager().RegisterSettings( new PCBNEW_SETTINGS, false );
 
     static const wxCmdLineEntryDesc commandLine[] = {
         { wxCMD_LINE_OPTION, nullptr, "repeat", "timed repeats after one warm-up (default 7)", wxCMD_LINE_VAL_NUMBER,
@@ -511,7 +710,42 @@ int main( int argc, char** argv )
 
     std::printf( "\nthe parts joined %s the whole text, byte for byte, in every one of %zu passes\n",
                  isEveryJoinIdentical ? "equal" : "DO NOT EQUAL", passes.size() + 1 );
+
+    // The items to move: the track in the middle of the list, a footprint of two pads (R105 on the Jetson board, if
+    // there is one) and the footprint with the most pads
+    std::vector<std::pair<const char*, BOARD_ITEM*>> itemsToMove;
+
+    if( !board->Tracks().empty() )
+        itemsToMove.emplace_back( "one track moved", board->Tracks()[board->Tracks().size() / 2] );
+
+    FOOTPRINT* small = board->FindFootprintByReference( wxS( "R105" ) );
+    FOOTPRINT* largest = nullptr;
+
+    for( FOOTPRINT* footprint : board->Footprints() )
+    {
+        if( !small && footprint->Pads().size() == 2 )
+            small = footprint;
+
+        if( !largest || footprint->Pads().size() > largest->Pads().size() )
+            largest = footprint;
+    }
+
+    if( small )
+        itemsToMove.emplace_back( "one small footprint moved", small );
+
+    if( largest )
+        itemsToMove.emplace_back( "the footprint with the most pads moved", largest );
+
+    if( small )
+        std::printf( "\nthe small footprint is %s (%zu pads); the largest %s (%zu pads)\n",
+                     TO_UTF8( small->GetReference() ), small->Pads().size(),
+                     largest ? TO_UTF8( largest->GetReference() ) : "none", largest ? largest->Pads().size() : 0 );
+
+    const bool isEveryKeptTextIdentical = timeKeptText( *board, repeat, itemsToMove );
+
+    std::printf( "\nthe kept text %s the whole format after every catching up checked\n",
+                 isEveryKeptTextIdentical ? "equals" : "DOES NOT EQUAL" );
     std::printf( "one-minute load at the end %.2f\n", readOneMinuteLoad() );
 
-    return finish( isEveryJoinIdentical ? 0 : 2 );
+    return finish( isEveryJoinIdentical && isEveryKeptTextIdentical ? 0 : 2 );
 }
