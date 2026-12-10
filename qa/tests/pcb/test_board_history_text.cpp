@@ -1591,7 +1591,8 @@ BOOST_AUTO_TEST_CASE( KeptTextEqualsEveryBoardWithEveryFootprintInParts )
 // A footprint partly formatted, its opening and half its children, then edited: a pad moved, a pad onto another net,
 // a pad deleted and the delete undone, the footprint's own change undone.  The notice for it or for its child throws
 // the partial text away there and then; an edit of another item leaves it until the modification; a pad added with no
-// notice changes the count of its children, which the next slice sees.  After each, the kept text is the whole format.
+// notice changes the footprint's lists of children, which the next slice sees.  After each, the kept text is the whole
+// format.
 BOOST_AUTO_TEST_CASE( EditsWhileAFootprintIsPartlyFormatted )
 {
     load( "../../../demos/cm5_minima/CM5_MINIMA_3", "CM5_MINIMA_3" );
@@ -1746,8 +1747,9 @@ BOOST_AUTO_TEST_CASE( EditsWhileAFootprintIsPartlyFormatted )
     }
 
     {
-        // A pad added with no notice: the next slice lists one child more than the opening counted and starts again,
-        // so the text has the pad.  The modification after it, announced by nothing, empties the cache.
+        // A pad added with no notice: the next slice finds the footprint's lists of children changed since its opening
+        // and starts it again, so the text has the pad.  The modification after it, announced by nothing, empties the
+        // cache.
         const uint64_t restarts = formatPartWay( "add a pad with no notice" );
         PAD*           added = static_cast<PAD*>( pad->Duplicate( IGNORE_PARENT_GROUP ) );
         added->SetNumber( pad->GetNumber() + wxS( "X" ) );

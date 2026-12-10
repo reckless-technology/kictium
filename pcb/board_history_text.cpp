@@ -27,6 +27,7 @@
 #include <embedded_files.h>
 #include <footprint.h>
 #include <netinfo.h>
+#include <pad.h>
 #include <pcb_generator.h>
 #include <pcb_group.h>
 #include <pcb_io/kicad_sexpr/pcb_io_kicad_sexpr.h>
@@ -441,6 +442,19 @@ bool BOARD_HISTORY_TEXT::isFormattedInParts( const ENTRY& aEntry ) const
 }
 
 
+void BOARD_HISTORY_TEXT::listFootprintMembers( const FOOTPRINT* aFootprint, std::vector<const BOARD_ITEM*>& aMembers )
+{
+    aMembers.clear();
+    aMembers.reserve( CountFootprintChildren( aFootprint ) );
+    aMembers.insert( aMembers.end(), aFootprint->Pads().begin(), aFootprint->Pads().end() );
+    aMembers.insert( aMembers.end(), aFootprint->GraphicalItems().begin(), aFootprint->GraphicalItems().end() );
+    aMembers.insert( aMembers.end(), aFootprint->Points().begin(), aFootprint->Points().end() );
+    aMembers.insert( aMembers.end(), aFootprint->Zones().begin(), aFootprint->Zones().end() );
+    aMembers.insert( aMembers.end(), aFootprint->Groups().begin(), aFootprint->Groups().end() );
+    aMembers.insert( aMembers.end(), aFootprint->Constraints().begin(), aFootprint->Constraints().end() );
+}
+
+
 size_t BOARD_HISTORY_TEXT::CountFootprintChildren( const FOOTPRINT* aFootprint )
 {
     return aFootprint->Pads().size() + aFootprint->GraphicalItems().size() + aFootprint->Points().size()
@@ -461,11 +475,15 @@ bool BOARD_HISTORY_TEXT::formatFootprintPart( ENTRY& aEntry, std::chrono::steady
         resetPartialFootprint();
     }
 
-    // Listed again at every slice, never kept: only the footprint's address and how far it got cross slices
-    const std::vector<const BOARD_ITEM*> children = PCB_IO_KICAD_SEXPR::GetFootprintChildrenInFileOrder( footprint );
+    // Sorting the children costs about a millisecond for a footprint of ten thousand of them, so the order is kept
+    // from the opening; comparing the footprint's own lists with theirs then is a few microseconds
+    if( m_isPartialOpened )
+    {
+        listFootprintMembers( footprint, m_membersNow );
 
-    if( m_isPartialOpened && children.size() != m_partialChildCount )
-        RestartPartialFootprint();
+        if( m_membersNow != m_partialMembers )
+            RestartPartialFootprint();
+    }
 
     STRING_FORMATTER run;
     bool             isWhole = false;
@@ -475,13 +493,14 @@ bool BOARD_HISTORY_TEXT::formatFootprintPart( ENTRY& aEntry, std::chrono::steady
         if( !m_isPartialOpened )
         {
             m_writer->FormatFootprintOpening( &run, footprint );
+            m_partialChildren = PCB_IO_KICAD_SEXPR::GetFootprintChildrenInFileOrder( footprint );
+            listFootprintMembers( footprint, m_partialMembers );
             m_isPartialOpened = true;
-            m_partialChildCount = children.size();
             m_partialNextChild = 0;
         }
-        else if( m_partialNextChild < children.size() )
+        else if( m_partialNextChild < m_partialChildren.size() )
         {
-            m_writer->FormatFootprintChild( &run, children[m_partialNextChild++] );
+            m_writer->FormatFootprintChild( &run, m_partialChildren[m_partialNextChild++] );
         }
         else
         {
@@ -526,7 +545,8 @@ void BOARD_HISTORY_TEXT::resetPartialFootprint()
 {
     m_partialPieces.clear();
     m_partialNextChild = 0;
-    m_partialChildCount = 0;
+    m_partialChildren.clear();
+    m_partialMembers.clear();
     m_isPartialOpened = false;
 }
 
