@@ -1702,6 +1702,12 @@ public:
     PROJECT::ELEM ProjectElementType() override { return PROJECT::ELEM::BOARD; }
 
     /**
+     * The board file's path relative to \a aProjectPath, for the local history, in \a aRelativePath.  False when the
+     * board has no history entry there: it has no project or no file name, or its project or its file is elsewhere.
+     */
+    bool GetHistoryRelativePath( const wxString& aProjectPath, wxString& aRelativePath ) const;
+
+    /**
      * Serialize board into HISTORY_FILE_DATA for non-blocking history commit.
      *
      * This method is used as a saver callback for LOCAL_HISTORY during autosave operations.

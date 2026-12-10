@@ -28,6 +28,9 @@
 #include <mail_type.h>
 #include <navigation.h>
 #include <settings/app_settings.h>
+#include <atomic>
+#include <chrono>
+#include <cstdint>
 #include <memory>
 #include <optional>
 #include <string>
@@ -77,6 +80,10 @@ class WX_INFOBAR;
 class PCB_DOCUMENT_HOST;
 class PCB_STACKUP_DOCUMENT;
 class PCB_3D_VIEW;
+class BOARD_HISTORY_TEXT;
+struct HISTORY_FILE_DATA;
+class HISTORY_HAND_OVER;
+enum class HISTORY_SAVER_RESULT;
 
 class KICAD_API_SERVER;
 class API_HANDLER_PCB;
@@ -874,6 +881,14 @@ protected:
     bool interactiveOperationInProgress() const;
 
     /**
+     * True while a tool may be changing items of the board in place, which it tells no one until its commit, so the
+     * local history's kept text must not be brought up to date and its save waits.  As interactiveOperationInProgress,
+     * except that the router counts only while it drags: when it routes, or waits between routes, it changes the board
+     * only by commits, and a snapshot then holds the board as last committed.
+     */
+    bool isChangingItemsInPlace() const;
+
+    /**
      * Load the given filename but sets the path to the current project path.
      *
      * @param aFileName full file path of file to be imported.
@@ -960,9 +975,44 @@ public:
     void OnCrossProbeFlashTimer( wxTimerEvent& aEvent );
     void UpdateProperties() override;
 
+public:
+    /// The board's file text kept for the local history; null while there is no board.
+    BOARD_HISTORY_TEXT* GetHistoryText() const { return m_historyText.get(); }
+
+    /// The longest a slice of bringing the kept history text up to date may take, from the idle event.
+    static constexpr std::chrono::microseconds HISTORY_SLICE_BUDGET{ 4000 };
+
 private:
     /// Raise the bars overlaid on the canvas once its drawing window exists, which is created above them.
     void onIdleRaiseOverlays( wxIdleEvent& aEvent );
+
+    /// Make the kept history text for the board now shown, or drop it when there is none.
+    void makeHistoryText();
+
+    /// Bring the kept history text up to date by a slice, when the editor is at rest and no tool is changing items.
+    void onIdleHistoryText( wxIdleEvent& aEvent );
+
+    /// The board's saver for the local history: the kept text, the file just saved, or not ready.
+    HISTORY_SAVER_RESULT saveBoardToHistory( const wxString& aProjectPath, std::vector<HISTORY_FILE_DATA>& aFileData,
+                                             bool aMustComplete );
+
+    /**
+     * After an explicit save, compare the kept history text with the file just written, on a pool thread.  A
+     * difference is traced, and the kept text is emptied at the next idle event.
+     */
+    void checkHistoryTextAgainstFile( const wxString& aFileName );
+
+    /// The board's file text, kept up to date between local-history saves; one per board.
+    std::unique_ptr<BOARD_HISTORY_TEXT> m_historyText;
+
+    /// The kept text's last hand-over to the history, and whether the history has stored it; one per board.
+    std::unique_ptr<HISTORY_HAND_OVER> m_historyHandOver;
+
+    /// Set by the explicit save while it runs the history's savers: the file it has just written.
+    wxString m_historySavedFile;
+
+    /// Set on a pool thread when the check of an explicit save found the kept text differing from the file.
+    std::shared_ptr<std::atomic<bool>> m_isHistoryTextWrong;
 
     /// Ctrl+Tab and Ctrl+F4 step through and close the document tabs.
     void onDocumentTabKey( wxKeyEvent& aEvent );

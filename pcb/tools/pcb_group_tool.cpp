@@ -230,7 +230,6 @@ int PCB_GROUP_TOOL::Group( const TOOL_EVENT& aEvent [[maybe_unused]] )
     m_toolMgr->RunAction( ACTIONS::selectItem, group->AsEdaItem() );
 
     m_toolMgr->PostEvent( EVENTS::SelectedItemsModified );
-    m_frame->OnModify();
 
     if( !errorMsg.IsEmpty() )
         m_frame->ShowInfoBarWarning( errorMsg );

@@ -26,6 +26,7 @@
 #include <constraints/pcb_constraint.h>
 #include <embedded_files.h>
 #include <footprint.h>
+#include <local_history.h>
 #include <netinfo.h>
 #include <pad.h>
 #include <pcb_generator.h>
@@ -101,6 +102,42 @@ std::string BOARD_HISTORY_TEXT::SNAPSHOT::Join() const
         text += piece->Text();
 
     return text;
+}
+
+
+namespace
+{
+/// A snapshot handed to the local history, joined by the pool thread when it asks.
+class SNAPSHOT_HISTORY_TEXT : public HISTORY_DEFERRED_TEXT
+{
+public:
+    explicit SNAPSHOT_HISTORY_TEXT( BOARD_HISTORY_TEXT::SNAPSHOT aSnapshot ) :
+            m_snapshot( std::move( aSnapshot ) )
+    {
+    }
+
+    const std::string& Text() const override
+    {
+        std::call_once( m_once,
+                        [this]()
+                        {
+                            m_text = m_snapshot.Join();
+                        } );
+
+        return m_text;
+    }
+
+private:
+    const BOARD_HISTORY_TEXT::SNAPSHOT m_snapshot;
+    mutable std::once_flag             m_once;
+    mutable std::string                m_text;
+};
+} // namespace
+
+
+HISTORY_PIECE BOARD_HISTORY_TEXT::MakeHistoryPiece( SNAPSHOT aSnapshot )
+{
+    return HISTORY_PIECE( std::make_shared<const SNAPSHOT_HISTORY_TEXT>( std::move( aSnapshot ) ) );
 }
 
 

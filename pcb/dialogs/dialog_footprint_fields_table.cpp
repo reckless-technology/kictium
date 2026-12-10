@@ -431,8 +431,8 @@ bool DIALOG_FOOTPRINT_FIELDS_TABLE::TransferDataFromWindow()
 
     if( !commit.Empty() )
     {
-        commit.Push( wxS( "Footprint Fields Table Edit" ) ); // Push clears the commit buffer.
-        m_parent->OnModify();
+        // Push clears the commit buffer and marks the board modified
+        commit.Push( wxS( "Footprint Fields Table Edit" ) );
     }
 
     // Reset the view to where we left the user

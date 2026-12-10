@@ -21,20 +21,29 @@
 #include <qa_utils/file_utils.h>
 
 #include <board.h>
+#include <board_commit.h>
 #include <board_design_settings.h>
+#include <board_history_text.h>
 #include <local_history.h>
+#include <pcb_io/kicad_sexpr/pcb_io_kicad_sexpr.h>
 #include <pcb_utils/board_file_utils.h>
+#include <pcb_utils/board_test_utils.h>
 #include <pgm_base.h>
 #include <project.h>
 #include <project/project_file.h>
 #include <scoped_set_reset.h>
 #include <settings/common_settings.h>
 #include <settings/settings_manager.h>
+#include <tool/tool_manager.h>
+#include <zone.h>
+#include <zone_filler.h>
 
 #include <git2.h>
 
 #include <algorithm>
+#include <atomic>
 #include <memory>
+#include <optional>
 #include <vector>
 
 #include <wx/datetime.h>
@@ -1090,5 +1099,173 @@ BOOST_AUTO_TEST_CASE( ProjectSnapshotTracksRulesAndLibTables )
     history.UnregisterSaver( &tc.Project() );
 }
 
+
+// The blob id of the board file in the history's HEAD under a project, or empty when there is none
+static std::string headBoardBlobId( const wxString& aProjectPath, const char* aRelativePath )
+{
+    wxString        historyPath = aProjectPath + wxFileName::GetPathSeparator() + wxS( ".history" );
+    git_repository* repo = nullptr;
+
+    if( git_repository_open( &repo, historyPath.utf8_str() ) != 0 )
+        return std::string();
+
+    std::string id;
+    git_object* object = nullptr;
+
+    if( git_revparse_single( &object, repo, ( std::string( "HEAD:" ) + aRelativePath ).c_str() ) == 0 )
+    {
+        id = git_oid_tostr_s( git_object_id( object ) );
+        git_object_free( object );
+    }
+
+    git_repository_free( repo );
+    return id;
+}
+
+
+static std::string readBytes( const wxString& aPath )
+{
+    wxFFile file( aPath, wxT( "rb" ) );
+    BOOST_REQUIRE( file.IsOpened() );
+
+    std::string bytes( static_cast<size_t>( file.Length() ), '\0' );
+    BOOST_REQUIRE_EQUAL( file.Read( bytes.data(), bytes.size() ), bytes.size() );
+    return bytes;
+}
+
+
+static std::string blobId( const std::string& aBytes )
+{
+    git_oid oid;
+    BOOST_REQUIRE_EQUAL( git_odb_hash( &oid, aBytes.data(), aBytes.size(), GIT_OBJECT_BLOB ), 0 );
+    return git_oid_tostr_s( &oid );
+}
+
+
+/**
+ * The PCB editor hands the history a snapshot of the board's kept text as one piece, joined by the pool thread.  The
+ * commit must hold, byte for byte, the file an explicit save writes at that moment, while the board goes on changing
+ * and further snapshots share the first one's pieces (a refilled zone's fills).  A hand-over dropped by a cycle that
+ * another saver found not ready is never stored, so the saver, which follows the editor's rule, offers the board again
+ * and the next cycle commits it; once stored, the unchanged board is not handed over again.
+ */
+BOOST_AUTO_TEST_CASE( AKeptSnapshotCommitsTheSavedFileWhileTheBoardChanges )
+{
+    LIBGIT2_SCOPE libgit;
+
+    SCOPED_PGM_BACKUP_SETTINGS restorePgmBackup;
+
+    SETTINGS_MANAGER       settingsManager;
+    std::unique_ptr<BOARD> board;
+    KI_TEST::LoadBoard( settingsManager, wxS( "../../../demos/video/video" ), board );
+    BOOST_REQUIRE( board && !board->Zones().empty() );
+
+    TOOL_MANAGER toolManager;
+    toolManager.SetEnvironment( board.get(), nullptr, nullptr, nullptr, nullptr );
+
+    KI_TEST::SCOPED_TEMP_DIR project( wxS( "kicad_qa_history_kept_snapshot" ) );
+    const wxString&          path = project.PathStr();
+    const wxString           boardPath = path + wxFileName::GetPathSeparator() + wxS( "p.kicad_pcb" );
+
+    writeTextFile( path + wxFileName::GetPathSeparator() + wxS( "p.kicad_pro" ), wxS( "{}\n" ) );
+
+    BOARD_HISTORY_TEXT text( *board );
+    text.Start();
+    text.CatchUpFully();
+
+    std::optional<BOARD_HISTORY_TEXT::SNAPSHOT> snapshot = text.TakeSnapshot();
+    BOOST_REQUIRE( snapshot );
+    BOOST_REQUIRE( snapshot->DeferredCount() > 0 );
+
+    // What an explicit save writes at the moment of the snapshot
+    PCB_IO_KICAD_SEXPR().SaveBoard( boardPath, *board );
+    const std::string saved = readBytes( boardPath );
+
+    // Kept as bytes only: a history with no commit yet skips a first commit that matches the files on disk
+    BOOST_REQUIRE( wxRemoveFile( boardPath ) );
+
+    // The board saver's rule: nothing to save only when unchanged since a hand-over the history stored
+    HISTORY_HAND_OVER handOver;
+    int               handedOver = 0;
+    bool              isOtherReady = false;
+
+    // The history asks its savers in the order of their keys, and a not-ready answer ends the cycle: the board saver
+    // is keyed first, so the cycle is dropped after it ran
+    const char saverKeys[2] = {};
+
+    LOCAL_HISTORY history;
+    history.RegisterSaver( &saverKeys[0],
+                           [&]( const wxString&, std::vector<HISTORY_FILE_DATA>& aFileData, bool )
+                           {
+                               if( handOver.IsStored( snapshot->m_changeCount ) )
+                                   return HISTORY_SAVER_RESULT::NothingToSave;
+
+                               HISTORY_FILE_DATA entry;
+                               entry.relativePath = wxS( "p.kicad_pcb" );
+                               entry.pieces.push_back( BOARD_HISTORY_TEXT::MakeHistoryPiece( *snapshot ) );
+                               entry.prettify = true;
+                               handOver.Record( entry, snapshot->m_changeCount );
+                               aFileData.push_back( std::move( entry ) );
+                               ++handedOver;
+                               return HISTORY_SAVER_RESULT::Produced;
+                           } );
+    history.RegisterSaver( &saverKeys[1],
+                           [&]( const wxString&, std::vector<HISTORY_FILE_DATA>&, bool )
+                           {
+                               return isOtherReady ? HISTORY_SAVER_RESULT::NothingToSave
+                                                   : HISTORY_SAVER_RESULT::NotReady;
+                           } );
+
+    bool isNotReady = false;
+    BOOST_CHECK( !history.RunRegisteredSaversAndCommit( path, wxS( "Autosave" ), wxEmptyString, &isNotReady ) );
+    history.WaitForPendingSave();
+    BOOST_CHECK( isNotReady );
+    BOOST_CHECK_EQUAL( handedOver, 1 );
+    BOOST_CHECK( !handOver.IsStored( snapshot->m_changeCount ) );
+    BOOST_CHECK( headBoardBlobId( path, "p.kicad_pcb" ).empty() );
+
+    // The dropped hand-over is offered again
+
+    isOtherReady = true;
+    BOOST_REQUIRE( history.RunRegisteredSaversAndCommit( path, wxS( "Autosave" ), wxEmptyString, &isNotReady ) );
+    BOOST_CHECK( !isNotReady );
+
+    // The board changes, and is snapshotted again, while the pool thread joins the first snapshot
+    std::vector<ZONE*> zones( board->Zones().begin(), board->Zones().end() );
+
+    for( int round = 1; round <= 3; ++round )
+    {
+        BOARD_COMMIT commit( &toolManager, true, false );
+        commit.Modify( zones[0] );
+        zones[0]->SetZoneName( wxString::Format( wxS( "round %d" ), round ) );
+        commit.Push( wxT( "Edit" ), SKIP_UNDO | SKIP_TEARDROPS );
+        text.OnBoardModified();
+
+        BOARD_COMMIT       fillCommit( &toolManager, true, false );
+        ZONE_FILLER        filler( board.get(), &fillCommit );
+        std::vector<ZONE*> one = { zones[0] };
+        BOOST_CHECK( filler.Fill( one ) );
+        fillCommit.Push( wxT( "Fill" ), SKIP_UNDO | SKIP_TEARDROPS | ZONE_FILL_OP | SKIP_CONNECTIVITY );
+        text.OnBoardModified();
+
+        text.CatchUpFully();
+        std::optional<BOARD_HISTORY_TEXT::SNAPSHOT> later = text.TakeSnapshot();
+        BOOST_REQUIRE( later );
+        BOOST_CHECK( later->Join() != snapshot->Join() );
+    }
+
+    history.WaitForPendingSave();
+    BOOST_CHECK_EQUAL( handedOver, 2 );
+    BOOST_CHECK( handOver.IsStored( snapshot->m_changeCount ) );
+    BOOST_CHECK_EQUAL( headBoardBlobId( path, "p.kicad_pcb" ), blobId( saved ) );
+
+    // Stored, the same board is not handed over again
+    BOOST_CHECK( !history.RunRegisteredSaversAndCommit( path, wxS( "Autosave" ), wxEmptyString, &isNotReady ) );
+    history.WaitForPendingSave();
+    BOOST_CHECK_EQUAL( handedOver, 2 );
+
+    history.UnregisterSaver( &saverKeys[0] );
+    history.UnregisterSaver( &saverKeys[1] );
+}
 
 BOOST_AUTO_TEST_SUITE_END()
