@@ -32,6 +32,7 @@
 #include <algorithm>
 #include <atomic>
 #include <chrono>
+#include <ctime>
 #include <filesystem>
 #include <fstream>
 #include <memory>
@@ -153,6 +154,7 @@ struct HISTORY_TEXT_FIXTURE
     int                                      m_comparisons = 0;
     int                                      m_accountedEdits = 0;
     std::set<std::string>                    m_editKinds;
+    size_t m_footprintPartsThreshold = BOARD_HISTORY_TEXT::DEFAULT_FOOTPRINT_PARTS_THRESHOLD;
 
     ~HISTORY_TEXT_FIXTURE()
     {
@@ -169,6 +171,7 @@ struct HISTORY_TEXT_FIXTURE
         KI_TEST::LoadBoard( m_settingsManager, aRelativePath, m_board );
         m_toolManager.SetEnvironment( m_board.get(), nullptr, nullptr, nullptr, nullptr );
         m_text = std::make_unique<BOARD_HISTORY_TEXT>( *m_board );
+        m_text->SetFootprintPartsThreshold( m_footprintPartsThreshold );
         m_name = aName;
         m_edit = 0;
     }
@@ -784,18 +787,23 @@ BOOST_AUTO_TEST_CASE( KeptTextEqualsTheBoardThroughEdits )
         wxString    m_path;
         std::string m_name;
         int         m_rounds;
+        size_t      m_footprintPartsThreshold = BOARD_HISTORY_TEXT::DEFAULT_FOOTPRINT_PARTS_THRESHOLD;
     };
 
+    // The last formats every footprint in parts, so every third edit, left partly caught up, leaves a footprint partly
+    // formatted, and the next edit lands in the middle of it
     const std::vector<BOARD_TO_EDIT> boards = {
         { "../../../demos/pic_programmer/pic_programmer", "pic_programmer", 2 },
         { "../../../demos/stickhub/StickHub", "StickHub", 2 },
         { "../../../demos/cm5_minima/CM5_MINIMA_3", "CM5_MINIMA_3", 1 },
+        { "../../../demos/pic_programmer/pic_programmer", "pic_programmer, every footprint in parts", 2, 0 },
     };
 
     unsigned seed = 554;
 
     for( const BOARD_TO_EDIT& board : boards )
     {
+        m_footprintPartsThreshold = board.m_footprintPartsThreshold;
         load( board.m_path, board.m_name );
 
         // Nothing is kept, and nothing is heard, until the first modification
@@ -809,7 +817,15 @@ BOOST_AUTO_TEST_CASE( KeptTextEqualsTheBoardThroughEdits )
 
         BOOST_TEST_MESSAGE( board.m_name << ": " << m_text->GetCounters().m_itemsFormatted << " items formatted in "
                                          << m_text->GetCounters().m_slices << " slices, "
-                                         << m_text->GetCounters().m_scans << " whole scans" );
+                                         << m_text->GetCounters().m_scans << " whole scans, "
+                                         << m_text->GetCounters().m_footprintsInParts << " footprints in parts, "
+                                         << m_text->GetCounters().m_footprintRestarts << " restarted" );
+
+        if( board.m_footprintPartsThreshold == 0 )
+        {
+            BOOST_CHECK_GT( m_text->GetCounters().m_footprintsInParts, 0u );
+            BOOST_CHECK_GT( m_text->GetCounters().m_footprintRestarts, 0u );
+        }
     }
 
     BOOST_TEST_MESSAGE( m_comparisons << " comparisons, " << m_accountedEdits
@@ -877,11 +893,28 @@ BOOST_AUTO_TEST_CASE( AnUnannouncedModificationEmptiesTheCache )
 
 
 // However the catching up is sliced, the text is the same: with a zero budget every slice does exactly one step (the
-// listing of the board, then one item each), and a budget of a tenth of a millisecond converges too
+// listing of the board, then one item, or one part of a footprint in parts: its opening, a child or its closing), and
+// a budget of a tenth of a millisecond converges too
 BOOST_AUTO_TEST_CASE( ZeroBudgetSlicesConverge )
 {
     load( "../../../demos/stickhub/StickHub", "StickHub" );
     m_text->Start();
+
+    size_t footprintsInParts = 0;
+    size_t footprintSteps = 0;
+
+    for( const FOOTPRINT* footprint : m_board->Footprints() )
+    {
+        const size_t children = PCB_IO_KICAD_SEXPR::GetFootprintChildrenInFileOrder( footprint ).size();
+        if( BOARD_HISTORY_TEXT::CountFootprintChildren( footprint )
+            >= BOARD_HISTORY_TEXT::DEFAULT_FOOTPRINT_PARTS_THRESHOLD )
+        {
+            ++footprintsInParts;
+            footprintSteps += children + 2;
+        }
+    }
+
+    BOOST_REQUIRE_GT( footprintsInParts, 0u );
 
     BOOST_CHECK( m_text->IsEmptied() );
     BOOST_CHECK( !m_text->CatchUp( std::chrono::microseconds( 0 ) ) );
@@ -894,16 +927,28 @@ BOOST_AUTO_TEST_CASE( ZeroBudgetSlicesConverge )
 
     size_t slices = 0;
 
+    // A step: an item formatted whole, or one part of a footprint in parts
+    auto steps = [&]()
+    {
+        const BOARD_HISTORY_TEXT::COUNTERS& counters = m_text->GetCounters();
+        return counters.m_itemsFormatted - counters.m_footprintsInParts + counters.m_footprintSteps;
+    };
+
     while( !m_text->IsCaughtUp() )
     {
-        const uint64_t formattedBefore = m_text->GetCounters().m_itemsFormatted;
+        const uint64_t stepsBefore = steps();
         BOOST_CHECK( !m_text->TakeSnapshot() );
         m_text->CatchUp( std::chrono::microseconds( 0 ) );
-        BOOST_REQUIRE_EQUAL( m_text->GetCounters().m_itemsFormatted, formattedBefore + 1 );
+        BOOST_REQUIRE_EQUAL( steps(), stepsBefore + 1 );
         ++slices;
     }
 
-    BOOST_CHECK_EQUAL( slices, itemCount );
+    BOOST_CHECK_EQUAL( slices, itemCount - footprintsInParts + footprintSteps );
+    BOOST_CHECK_EQUAL( m_text->GetCounters().m_footprintsInParts, footprintsInParts );
+    BOOST_CHECK_EQUAL( m_text->GetCounters().m_footprintSteps, footprintSteps );
+    BOOST_CHECK_EQUAL( m_text->GetCounters().m_footprintRestarts, 0u );
+    BOOST_TEST_MESSAGE( "StickHub: " << itemCount << " items, " << footprintsInParts << " footprints in parts, "
+                                     << slices << " zero-budget slices" );
     compare( "zero-budget slices" );
 
     const std::string zeroBudget = *m_text->GetText();
@@ -1419,6 +1464,389 @@ BOOST_AUTO_TEST_CASE( ZoneFillsFormattedInTheSliceGiveTheSameText )
     BOOST_REQUIRE( snapshot );
     BOOST_CHECK_EQUAL( snapshot->DeferredCount(), 0u );
     BOOST_CHECK_EQUAL( snapshot->Join(), formatWhole( *m_board ) );
+}
+
+
+// A footprint's text in parts, its opening, each child in file order and its closing, joined is the footprint's text,
+// for every footprint on every demo board and every QA board
+BOOST_AUTO_TEST_CASE( FootprintTextInPartsIsTheWholeOnEveryBoard )
+{
+    size_t boards = 0;
+    size_t footprints = 0;
+    size_t children = 0;
+
+    for( const std::filesystem::path& path : findEveryBoard() )
+    {
+        std::unique_ptr<BOARD> board;
+
+        try
+        {
+            board = KI_TEST::ReadBoardFromFileOrStream( path.string() );
+        }
+        catch( ... )
+        {
+        }
+
+        if( !board )
+            continue;
+
+        ++boards;
+
+        PCB_IO_KICAD_SEXPR writer;
+        STRING_FORMATTER   boardOpening;
+        writer.FormatBoardOpening( &boardOpening, board.get() );
+
+        for( const FOOTPRINT* footprint : board->Footprints() )
+        {
+            STRING_FORMATTER whole;
+            writer.FormatBoardItem( &whole, footprint );
+
+            // Each part into a formatter of its own, as the cache formats them in different slices
+            STRING_FORMATTER opening;
+            writer.FormatFootprintOpening( &opening, footprint );
+
+            std::string joined = opening.GetString();
+
+            for( const BOARD_ITEM* child : PCB_IO_KICAD_SEXPR::GetFootprintChildrenInFileOrder( footprint ) )
+            {
+                STRING_FORMATTER part;
+                writer.FormatFootprintChild( &part, child );
+                joined += part.GetString();
+                ++children;
+            }
+
+            STRING_FORMATTER closing;
+            writer.FormatFootprintClosing( &closing, footprint );
+            joined += closing.GetString();
+
+            ++footprints;
+            BOOST_CHECK_MESSAGE( joined == whole.GetString(),
+                                 path.string() << " " << footprint->GetReference() << ": "
+                                               << describeDifference( joined, whole.GetString() ) );
+        }
+    }
+
+    BOOST_TEST_MESSAGE( "boards " << boards << ", footprints " << footprints << ", children " << children );
+    BOOST_CHECK_GT( boards, 100u );
+    BOOST_CHECK_GT( footprints, 1000u );
+}
+
+
+// With every footprint in parts and a zero budget, so each footprint takes one slice for its opening, one for each
+// child and one for its closing, the kept text of every demo board and every QA board, caught up from the start, is
+// the whole format
+BOOST_AUTO_TEST_CASE( KeptTextEqualsEveryBoardWithEveryFootprintInParts )
+{
+    size_t compared = 0;
+    size_t identical = 0;
+    size_t footprints = 0;
+    size_t slices = 0;
+
+    for( const std::filesystem::path& path : findEveryBoard() )
+    {
+        std::unique_ptr<BOARD> board;
+
+        try
+        {
+            board = KI_TEST::ReadBoardFromFileOrStream( path.string() );
+        }
+        catch( ... )
+        {
+        }
+
+        if( !board )
+            continue;
+
+        BOARD_HISTORY_TEXT text( *board );
+        text.SetFootprintPartsThreshold( 0 );
+        text.Start();
+
+        while( !text.CatchUp( std::chrono::microseconds( 0 ) ) )
+        {
+        }
+
+        std::optional<std::string> kept = text.GetText();
+        const std::string          whole = formatWhole( *board );
+
+        ++compared;
+        footprints += board->Footprints().size();
+        slices += text.GetCounters().m_slices;
+
+        BOOST_REQUIRE_MESSAGE( kept, path.string() << ": no snapshot after catching up" );
+        BOOST_CHECK_MESSAGE( *kept == whole, path.string() << ": " << describeDifference( *kept, whole ) );
+        BOOST_CHECK_EQUAL( text.GetCounters().m_footprintsInParts, board->Footprints().size() );
+        BOOST_CHECK_EQUAL( text.GetCounters().m_footprintRestarts, 0u );
+
+        if( *kept == whole )
+            ++identical;
+    }
+
+    BOOST_TEST_MESSAGE( "boards compared " << compared << ", identical " << identical << ", footprints in parts "
+                                           << footprints << ", zero-budget slices " << slices );
+    BOOST_CHECK_GT( identical, 100u );
+    BOOST_CHECK_GT( footprints, 1000u );
+}
+
+
+// A footprint partly formatted, its opening and half its children, then edited: a pad moved, a pad onto another net,
+// a pad deleted and the delete undone, the footprint's own change undone.  The notice for it or for its child throws
+// the partial text away there and then; an edit of another item leaves it until the modification; a pad added with no
+// notice changes the count of its children, which the next slice sees.  After each, the kept text is the whole format.
+BOOST_AUTO_TEST_CASE( EditsWhileAFootprintIsPartlyFormatted )
+{
+    load( "../../../demos/cm5_minima/CM5_MINIMA_3", "CM5_MINIMA_3" );
+    m_text->OnBoardModified();
+    compare( "as loaded" );
+
+    FOOTPRINT* footprint = nullptr;
+
+    for( FOOTPRINT* candidate : m_board->Footprints() )
+    {
+        if( !candidate->GetParentGroup() && ( !footprint || candidate->Pads().size() > footprint->Pads().size() ) )
+        {
+            footprint = candidate;
+        }
+    }
+
+    BOOST_REQUIRE( footprint );
+    BOOST_REQUIRE_GE( BOARD_HISTORY_TEXT::CountFootprintChildren( footprint ),
+                      BOARD_HISTORY_TEXT::DEFAULT_FOOTPRINT_PARTS_THRESHOLD );
+
+    const size_t childCount = PCB_IO_KICAD_SEXPR::GetFootprintChildrenInFileOrder( footprint ).size();
+    int          moves = 0;
+
+    BOOST_TEST_MESSAGE( "the footprint: " << footprint->GetReference() << ", " << childCount << " children" );
+
+    // Move the footprint, then catch up one step a slice until its opening and half its children are formatted
+    auto formatPartWay = [&]( const std::string& aContext )
+    {
+        settle();
+
+        {
+            BOARD_COMMIT commit( &m_toolManager, true, false );
+            commit.Modify( footprint );
+            footprint->Move( VECTOR2I( ( moves++ % 2 ) ? -10000 : 10000, 0 ) );
+            push( commit );
+        }
+
+        m_text->OnBoardModified();
+
+        const uint64_t stepsBefore = m_text->GetCounters().m_footprintSteps;
+
+        while( m_text->GetCounters().m_footprintSteps - stepsBefore < 1 + childCount / 2 )
+            m_text->CatchUp( std::chrono::microseconds( 0 ) );
+
+        BOOST_TEST_CONTEXT( aContext )
+        {
+            BOOST_REQUIRE( m_text->IsFootprintInProgress() );
+            BOOST_CHECK( m_text->IsDirty( footprint ) );
+            BOOST_CHECK( !m_text->TakeSnapshot() );
+        }
+
+        return m_text->GetCounters().m_footprintRestarts;
+    };
+
+    auto finish = [&]( const std::string& aContext )
+    {
+        m_text->OnBoardModified();
+        BOOST_CHECK( !m_text->IsFootprintInProgress() );
+        compare( aContext );
+    };
+
+    // The last pad of the children formatted before each edit, so the edit changes text already formatted; failing
+    // that, the first pad
+    PAD*                                 pad = nullptr;
+    const std::vector<const BOARD_ITEM*> children = PCB_IO_KICAD_SEXPR::GetFootprintChildrenInFileOrder( footprint );
+
+    for( size_t index = 0; index < children.size(); ++index )
+    {
+        if( children[index]->Type() == PCB_PAD_T && ( !pad || index < children.size() / 2 ) )
+            pad = static_cast<PAD*>( const_cast<BOARD_ITEM*>( children[index] ) );
+    }
+
+    BOOST_REQUIRE( pad );
+
+    {
+        const uint64_t restarts = formatPartWay( "move a pad" );
+        BOARD_COMMIT   commit( &m_toolManager, true, false );
+        commit.Modify( pad );
+        pad->Move( VECTOR2I( 0, 5000 ) );
+        push( commit );
+        BOOST_CHECK_EQUAL( m_text->GetCounters().m_footprintRestarts, restarts + 1 );
+        BOOST_CHECK( !m_text->IsFootprintInProgress() );
+        finish( "a pad moved while its footprint was partly formatted" );
+    }
+
+    {
+        NETINFO_ITEM* other = nullptr;
+
+        for( NETINFO_ITEM* net : m_board->GetNetInfo() )
+        {
+            if( !other && net->GetNetCode() > 0 && net->GetNetCode() != pad->GetNetCode() )
+                other = net;
+        }
+
+        BOOST_REQUIRE( other );
+
+        const uint64_t restarts = formatPartWay( "change a pad's net" );
+        BOARD_COMMIT   commit( &m_toolManager, true, false );
+        commit.Modify( pad );
+        pad->SetNet( other );
+        push( commit );
+        BOOST_CHECK_EQUAL( m_text->GetCounters().m_footprintRestarts, restarts + 1 );
+        finish( "a pad onto another net while its footprint was partly formatted" );
+    }
+
+    {
+        const uint64_t restarts = formatPartWay( "delete a pad" );
+        deleteForUndo( pad );
+        BOOST_CHECK_EQUAL( m_text->GetCounters().m_footprintRestarts, restarts + 1 );
+        BOOST_CHECK_EQUAL( PCB_IO_KICAD_SEXPR::GetFootprintChildrenInFileOrder( footprint ).size(), childCount - 1 );
+        finish( "a pad deleted while its footprint was partly formatted" );
+    }
+
+    {
+        // As undo puts a deleted pad back: into its footprint, then the listeners hear it added
+        const uint64_t restarts = formatPartWay( "undo the delete of a pad" );
+
+        auto it = std::find_if( m_removed.begin(), m_removed.end(),
+                                [&]( const std::unique_ptr<BOARD_ITEM>& aRemoved )
+                                {
+                                    return aRemoved.get() == pad;
+                                } );
+
+        BOOST_REQUIRE( it != m_removed.end() );
+        it->release();
+        m_removed.erase( it );
+        pad->ClearFlags( STRUCT_DELETED | UR_TRANSIENT );
+        footprint->Add( pad );
+
+        std::vector<BOARD_ITEM*> added = { pad };
+        std::vector<BOARD_ITEM*> none;
+        m_board->OnItemsCompositeUpdate( added, none, none );
+
+        BOOST_CHECK_EQUAL( m_text->GetCounters().m_footprintRestarts, restarts + 1 );
+        BOOST_CHECK_EQUAL( PCB_IO_KICAD_SEXPR::GetFootprintChildrenInFileOrder( footprint ).size(), childCount );
+        finish( "the delete of a pad undone while its footprint was partly formatted" );
+    }
+
+    {
+        // Another item's notice leaves the footprint as it is; the modification that follows starts it again
+        const uint64_t restarts = formatPartWay( "move a track" );
+        PCB_TRACK*     track = m_board->Tracks().front();
+        BOARD_COMMIT   commit( &m_toolManager, true, false );
+        commit.Modify( track );
+        track->Move( VECTOR2I( 5000, 0 ) );
+        push( commit );
+        BOOST_CHECK_EQUAL( m_text->GetCounters().m_footprintRestarts, restarts );
+        BOOST_CHECK( m_text->IsFootprintInProgress() );
+        m_text->OnBoardModified();
+        BOOST_CHECK_EQUAL( m_text->GetCounters().m_footprintRestarts, restarts + 1 );
+        compare( "a track moved while a footprint was partly formatted" );
+    }
+
+    {
+        // A pad added with no notice: the next slice lists one child more than the opening counted and starts again,
+        // so the text has the pad.  The modification after it, announced by nothing, empties the cache.
+        const uint64_t restarts = formatPartWay( "add a pad with no notice" );
+        PAD*           added = static_cast<PAD*>( pad->Duplicate( IGNORE_PARENT_GROUP ) );
+        added->SetNumber( pad->GetNumber() + wxS( "X" ) );
+        footprint->Add( added );
+
+        m_text->CatchUp( std::chrono::microseconds( 0 ) );
+        BOOST_CHECK_EQUAL( m_text->GetCounters().m_footprintRestarts, restarts + 1 );
+
+        m_text->CatchUpFully();
+        std::optional<std::string> kept = m_text->GetText();
+        BOOST_REQUIRE( kept );
+        const std::string whole = formatWhole( *m_board );
+        BOOST_CHECK_MESSAGE( *kept == whole, "a pad added with no notice: " << describeDifference( *kept, whole ) );
+
+        const uint64_t unannounced = m_text->GetCounters().m_unannouncedModifications;
+        m_text->OnBoardModified();
+        BOOST_CHECK_EQUAL( m_text->GetCounters().m_unannouncedModifications, unannounced + 1 );
+        compare( "after the pad added with no notice" );
+    }
+
+    {
+        // Undo of the footprint's own change, its move, as the editor's undo swaps the footprint with its image.  Last,
+        // since the swap hands the footprint's children to the image, which is freed
+        std::unique_ptr<BOARD_ITEM> image( static_cast<BOARD_ITEM*>( footprint->Clone() ) );
+        const uint64_t              restarts = formatPartWay( "undo the footprint's move" );
+        swapAsUndo( footprint, image.get() );
+        BOOST_CHECK_EQUAL( m_text->GetCounters().m_footprintRestarts, restarts + 1 );
+        finish( "the footprint's move undone while it was partly formatted" );
+    }
+
+    BOOST_TEST_MESSAGE( m_comparisons << " comparisons; " << m_text->GetCounters().m_footprintRestarts
+                                      << " restarts of the footprint in parts" );
+}
+
+
+// The first edit of a session on the largest demo board, caught up in slices of the editor's 4 ms budget: no slice
+// after the first (which lists the board's items, one step that this does not split) holds the thread for more than
+// the budget plus a margin of 6 ms.  A slice overruns its budget by its last step; the largest step left on this board
+// is about 1.4 ms on a quiet machine (copying the largest zone's fills), so the margin allows that step four times
+// slower, on a loaded or slower machine, and still fails for a footprint of 500 pads or more formatted in one step
+// (15 ms or more even on a quiet machine).  The design's 8 ms on a quiet machine is the timing tool's gate.  Measured in
+// the thread's processor time, which a busy machine's other work does not add to; asserted only where that clock
+// exists, in an optimized build with no sanitizer, and reported everywhere.
+BOOST_AUTO_TEST_CASE( FirstEditSlicesOfTheLargestBoardStayWithinTheBudget )
+{
+    load( "../../../demos/jetson-agx-thor-baseboard/jetson-agx-thor-baseboard", "jetson" );
+
+    const std::chrono::microseconds budget( 4000 );
+    const double                    marginMilliseconds = 6.0;
+
+    auto threadMilliseconds = []()
+    {
+#if defined( __linux__ ) || defined( __APPLE__ )
+        timespec now;
+        clock_gettime( CLOCK_THREAD_CPUTIME_ID, &now );
+        return now.tv_sec * 1000.0 + now.tv_nsec / 1.0e6;
+#else
+        return std::chrono::duration<double, std::milli>( std::chrono::steady_clock::now().time_since_epoch() ).count();
+#endif
+    };
+
+    m_text->OnBoardModified();
+
+    std::vector<double> sliceMilliseconds;
+    std::vector<double> wallMilliseconds;
+
+    while( !m_text->IsCaughtUp() )
+    {
+        const double thread = threadMilliseconds();
+        const auto   wall = std::chrono::steady_clock::now();
+
+        m_text->CatchUp( budget );
+
+        sliceMilliseconds.push_back( threadMilliseconds() - thread );
+        wallMilliseconds.push_back(
+                std::chrono::duration<double, std::milli>( std::chrono::steady_clock::now() - wall ).count() );
+    }
+
+    BOOST_REQUIRE_GT( sliceMilliseconds.size(), 1u );
+
+    const double longestAfterFirst = *std::max_element( sliceMilliseconds.begin() + 1, sliceMilliseconds.end() );
+    const double longestWall = *std::max_element( wallMilliseconds.begin() + 1, wallMilliseconds.end() );
+
+    BOOST_TEST_MESSAGE( "jetson first edit: " << sliceMilliseconds.size() << " slices; the first (listing) "
+                                              << sliceMilliseconds.front() << " ms; the longest after it "
+                                              << longestAfterFirst << " ms of thread time, " << longestWall
+                                              << " ms of wall time; " << m_text->GetCounters().m_footprintsInParts
+                                              << " footprints in parts" );
+
+    BOOST_CHECK_GT( m_text->GetCounters().m_footprintsInParts, 0u );
+
+#if ( defined( __linux__ ) || defined( __APPLE__ ) ) && defined( NDEBUG ) && !defined( KICAD_SANITIZE_THREADS )        \
+        && !defined( KICAD_SANITIZE_ADDRESS )
+    BOOST_CHECK_LE( longestAfterFirst, budget.count() / 1000.0 + marginMilliseconds );
+#else
+    BOOST_TEST_MESSAGE( "not asserted in this build: " << marginMilliseconds << " ms margin" );
+#endif
+
+    compare( "the first edit of the largest demo board" );
 }
 
 

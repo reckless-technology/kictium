@@ -203,6 +203,8 @@ void BOARD_HISTORY_TEXT::clear()
     m_entries.clear();
     m_dirtyQueue.clear();
     m_dirtyCount = 0;
+    m_partialItem = nullptr;
+    resetPartialFootprint();
     m_groupOfMember.clear();
     m_volatileItems.clear();
 }
@@ -251,6 +253,9 @@ void BOARD_HISTORY_TEXT::OnBoardModified()
         Start();
         return;
     }
+
+    // What a partly formatted footprint has is trusted across no modification, announced or not
+    RestartPartialFootprint();
 
     if( m_isScanPending )
     {
@@ -324,6 +329,20 @@ bool BOARD_HISTORY_TEXT::CatchUp( std::chrono::microseconds aBudget )
         {
             ENTRY* next = nullptr;
 
+            // A footprint begun in parts goes on before anything else, so only one is ever partly formatted
+            if( m_partialItem )
+            {
+                auto position = m_entries.find( m_partialItem );
+
+                wxASSERT_MSG( position != m_entries.end() && position->second.m_isDirty,
+                              wxT( "the footprint in parts is not a dirty entry" ) );
+
+                if( position != m_entries.end() && position->second.m_isDirty )
+                    next = &position->second;
+                else
+                    m_partialItem = nullptr;
+            }
+
             while( !m_dirtyQueue.empty() && !next )
             {
                 auto position = m_entries.find( m_dirtyQueue.front() );
@@ -336,7 +355,16 @@ bool BOARD_HISTORY_TEXT::CatchUp( std::chrono::microseconds aBudget )
             if( !next )
                 break;
 
-            formatAndPlace( *next );
+            if( isFormattedInParts( *next ) )
+            {
+                // Not whole means the budget is spent
+                if( !formatFootprintPart( *next, start, aBudget ) )
+                    break;
+            }
+            else
+            {
+                formatAndPlace( *next );
+            }
         }
 
         if( CLOCK::now() - start >= aBudget )
@@ -397,6 +425,114 @@ void BOARD_HISTORY_TEXT::formatAndPlace( ENTRY& aEntry )
         aEntry.m_pieces.push_back( std::make_shared<const TEXT_PIECE>( std::move( formatter.MutableString() ) ) );
     }
 
+    finishAndPlace( aEntry );
+}
+
+
+bool BOARD_HISTORY_TEXT::isFormattedInParts( const ENTRY& aEntry ) const
+{
+    if( aEntry.m_item->Type() != PCB_FOOTPRINT_T )
+        return false;
+
+    if( aEntry.m_item == m_partialItem )
+        return true;
+
+    return CountFootprintChildren( static_cast<const FOOTPRINT*>( aEntry.m_item ) ) >= m_footprintPartsThreshold;
+}
+
+
+size_t BOARD_HISTORY_TEXT::CountFootprintChildren( const FOOTPRINT* aFootprint )
+{
+    return aFootprint->Pads().size() + aFootprint->GraphicalItems().size() + aFootprint->Points().size()
+           + aFootprint->Zones().size() + aFootprint->Groups().size() + aFootprint->Constraints().size();
+}
+
+
+bool BOARD_HISTORY_TEXT::formatFootprintPart( ENTRY& aEntry, std::chrono::steady_clock::time_point aStart,
+                                              std::chrono::microseconds aBudget )
+{
+    wxASSERT( aEntry.m_isDirty && !aEntry.m_isPlaced );
+
+    const FOOTPRINT* footprint = static_cast<const FOOTPRINT*>( aEntry.m_item );
+
+    if( m_partialItem != aEntry.m_item )
+    {
+        m_partialItem = aEntry.m_item;
+        resetPartialFootprint();
+    }
+
+    // Listed again at every slice, never kept: only the footprint's address and how far it got cross slices
+    const std::vector<const BOARD_ITEM*> children = PCB_IO_KICAD_SEXPR::GetFootprintChildrenInFileOrder( footprint );
+
+    if( m_isPartialOpened && children.size() != m_partialChildCount )
+        RestartPartialFootprint();
+
+    STRING_FORMATTER run;
+    bool             isWhole = false;
+
+    while( true )
+    {
+        if( !m_isPartialOpened )
+        {
+            m_writer->FormatFootprintOpening( &run, footprint );
+            m_isPartialOpened = true;
+            m_partialChildCount = children.size();
+            m_partialNextChild = 0;
+        }
+        else if( m_partialNextChild < children.size() )
+        {
+            m_writer->FormatFootprintChild( &run, children[m_partialNextChild++] );
+        }
+        else
+        {
+            m_writer->FormatFootprintClosing( &run, footprint );
+            isWhole = true;
+        }
+
+        ++m_counters.m_footprintSteps;
+
+        if( isWhole || std::chrono::steady_clock::now() - aStart >= aBudget )
+            break;
+    }
+
+    if( !run.GetString().empty() )
+        m_partialPieces.push_back( std::make_shared<const TEXT_PIECE>( std::move( run.MutableString() ) ) );
+
+    if( !isWhole )
+        return false;
+
+    aEntry.m_pieces = std::move( m_partialPieces );
+    m_partialItem = nullptr;
+    resetPartialFootprint();
+    ++m_counters.m_footprintsInParts;
+
+    finishAndPlace( aEntry );
+    return true;
+}
+
+
+void BOARD_HISTORY_TEXT::RestartPartialFootprint()
+{
+    if( !IsFootprintInProgress() )
+        return;
+
+    ++m_counters.m_footprintRestarts;
+    wxLogTrace( traceBoardHistoryText, wxT( "a footprint partly formatted starts again" ) );
+    resetPartialFootprint();
+}
+
+
+void BOARD_HISTORY_TEXT::resetPartialFootprint()
+{
+    m_partialPieces.clear();
+    m_partialNextChild = 0;
+    m_partialChildCount = 0;
+    m_isPartialOpened = false;
+}
+
+
+void BOARD_HISTORY_TEXT::finishAndPlace( ENTRY& aEntry )
+{
     aEntry.m_isDirty = false;
     --m_dirtyCount;
     ++m_counters.m_itemsFormatted;
@@ -404,15 +540,22 @@ void BOARD_HISTORY_TEXT::formatAndPlace( ENTRY& aEntry )
     if( isGroup( aEntry.m_item ) )
         recordMembers( aEntry );
 
-    // Only an outline font keeps a render cache, made from the text with its variables resolved; a zone has none
-    aEntry.m_isVolatile = false;
+    // Only an outline font keeps a render cache, made from the text with its variables resolved.  Read over the
+    // pieces made now, as one text: a zone's deferred fills hold neither.
+    bool hasRenderCache = false;
+    bool hasVariable = false;
 
-    if( !zone || aEntry.m_pieces.size() == 1 )
+    for( const PIECE& piece : aEntry.m_pieces )
     {
-        const std::string& text = aEntry.m_pieces.front()->Text();
-        aEntry.m_isVolatile =
-                text.find( "(render_cache" ) != std::string::npos && text.find( "${" ) != std::string::npos;
+        if( piece->IsDeferred() )
+            continue;
+
+        const std::string& text = piece->Text();
+        hasRenderCache = hasRenderCache || text.find( "(render_cache" ) != std::string::npos;
+        hasVariable = hasVariable || text.find( "${" ) != std::string::npos;
     }
+
+    aEntry.m_isVolatile = hasRenderCache && hasVariable;
 
     if( aEntry.m_isVolatile )
         m_volatileItems.insert( aEntry.m_item );
@@ -518,6 +661,10 @@ BOARD_HISTORY_TEXT::ENTRY& BOARD_HISTORY_TEXT::addEntry( BOARD_ITEM* aItem, int 
 
 void BOARD_HISTORY_TEXT::markDirty( ENTRY& aEntry )
 {
+    // A notice for a partly formatted footprint, or for one of its children, throws its text away
+    if( aEntry.m_item == m_partialItem )
+        RestartPartialFootprint();
+
     // Leaving the order needs no comparison, so an item whose sort key has already changed leaves cleanly
     if( aEntry.m_isPlaced )
     {
@@ -553,6 +700,12 @@ void BOARD_HISTORY_TEXT::eraseEntry( std::unordered_map<const BOARD_ITEM*, ENTRY
 
     if( entry.m_isDirty )
         --m_dirtyCount;
+
+    if( entry.m_item == m_partialItem )
+    {
+        m_partialItem = nullptr;
+        resetPartialFootprint();
+    }
 
     forgetMembers( entry );
     m_volatileItems.erase( entry.m_item );
