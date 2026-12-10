@@ -570,7 +570,14 @@ void PCB_IO_KICAD_SEXPR::formatLayer( PCB_LAYER_ID aLayer, bool aIsKnockout ) co
 
 void PCB_IO_KICAD_SEXPR::formatPolyPts( const SHAPE_LINE_CHAIN& outline, const FOOTPRINT* aParentFP ) const
 {
-    m_out->Print( "(pts" );
+    formatPolyPts( m_out, outline, aParentFP );
+}
+
+
+void PCB_IO_KICAD_SEXPR::formatPolyPts( OUTPUTFORMATTER* aOut, const SHAPE_LINE_CHAIN& outline,
+                                        const FOOTPRINT* aParentFP )
+{
+    aOut->Print( "(pts" );
 
     for( int ii = 0; ii < outline.PointCount(); ++ii )
     {
@@ -578,14 +585,14 @@ void PCB_IO_KICAD_SEXPR::formatPolyPts( const SHAPE_LINE_CHAIN& outline, const F
 
         if( ind < 0 )
         {
-            m_out->Print( "(xy %s)", formatInternalUnits( outline.CPoint( ii ), aParentFP ).c_str() );
+            aOut->Print( "(xy %s)", formatInternalUnits( outline.CPoint( ii ), aParentFP ).c_str() );
         }
         else
         {
             const SHAPE_ARC& arc = outline.Arc( ind );
-            m_out->Print( "(arc (start %s) (mid %s) (end %s))", formatInternalUnits( arc.GetP0(), aParentFP ).c_str(),
-                          formatInternalUnits( arc.GetArcMid(), aParentFP ).c_str(),
-                          formatInternalUnits( arc.GetP1(), aParentFP ).c_str() );
+            aOut->Print( "(arc (start %s) (mid %s) (end %s))", formatInternalUnits( arc.GetP0(), aParentFP ).c_str(),
+                         formatInternalUnits( arc.GetArcMid(), aParentFP ).c_str(),
+                         formatInternalUnits( arc.GetP1(), aParentFP ).c_str() );
 
             do
             {
@@ -596,7 +603,7 @@ void PCB_IO_KICAD_SEXPR::formatPolyPts( const SHAPE_LINE_CHAIN& outline, const F
         }
     }
 
-    m_out->Print( ")" );
+    aOut->Print( ")" );
 }
 
 
@@ -3459,6 +3466,76 @@ void PCB_IO_KICAD_SEXPR::format( const PCB_TRACK* aTrack ) const
 
 void PCB_IO_KICAD_SEXPR::format( const ZONE* aZone ) const
 {
+    formatZoneOpening( aZone );
+
+    // The filled areas, from the live zone: no copy
+    for( PCB_LAYER_ID layer : aZone->GetLayerSet().Seq() )
+    {
+        const std::shared_ptr<SHAPE_POLY_SET>& fv = aZone->GetFilledPolysList( layer );
+
+        for( int ii = 0; ii < fv->OutlineCount(); ++ii )
+            formatFilledPolygon( m_out, layer, aZone->IsIsland( layer, ii ), fv->COutline( ii ) );
+    }
+
+    formatZoneClosing( aZone );
+}
+
+
+void PCB_IO_KICAD_SEXPR::formatFilledPolygon( OUTPUTFORMATTER* aOut, PCB_LAYER_ID aLayer, bool aIsIsland,
+                                              const SHAPE_LINE_CHAIN& aOutline )
+{
+    aOut->Print( "(filled_polygon" );
+    aOut->Print( "(layer %s)", aOut->Quotew( LSET::Name( aLayer ) ).c_str() );
+
+    if( aIsIsland )
+        KICAD_FORMAT::FormatBool( aOut, "island", true );
+
+    formatPolyPts( aOut, aOutline );
+    aOut->Print( ")" );
+}
+
+
+void PCB_IO_KICAD_SEXPR::FormatZoneOpening( OUTPUTFORMATTER* aOut, const ZONE* aZone )
+{
+    m_out = aOut;
+    formatZoneOpening( aZone );
+    m_out = nullptr;
+}
+
+
+void PCB_IO_KICAD_SEXPR::FormatZoneClosing( OUTPUTFORMATTER* aOut, const ZONE* aZone )
+{
+    m_out = aOut;
+    formatZoneClosing( aZone );
+    m_out = nullptr;
+}
+
+
+PCB_IO_KICAD_SEXPR::ZONE_FILL_OUTLINES PCB_IO_KICAD_SEXPR::CopyZoneFills( const ZONE* aZone )
+{
+    ZONE_FILL_OUTLINES fills;
+
+    for( PCB_LAYER_ID layer : aZone->GetLayerSet().Seq() )
+    {
+        const std::shared_ptr<SHAPE_POLY_SET>& fv = aZone->GetFilledPolysList( layer );
+
+        for( int ii = 0; ii < fv->OutlineCount(); ++ii )
+            fills.push_back( { layer, aZone->IsIsland( layer, ii ), fv->COutline( ii ) } );
+    }
+
+    return fills;
+}
+
+
+void PCB_IO_KICAD_SEXPR::FormatZoneFills( OUTPUTFORMATTER* aOut, const ZONE_FILL_OUTLINES& aFills )
+{
+    for( const ZONE_FILL_OUTLINE& fill : aFills )
+        formatFilledPolygon( aOut, fill.m_layer, fill.m_isIsland, fill.m_outline );
+}
+
+
+void PCB_IO_KICAD_SEXPR::formatZoneOpening( const ZONE* aZone ) const
+{
     m_out->Print( "(zone" );
 
     if( !( m_ctl & CTL_OMIT_PAD_NETS ) && aZone->IsOnCopperLayer() && !aZone->GetIsRuleArea()
@@ -3684,27 +3761,11 @@ void PCB_IO_KICAD_SEXPR::format( const ZONE* aZone ) const
             m_out->Print( ")" );
         }
     }
+}
 
-    // Save the PolysList (filled areas)
-    for( PCB_LAYER_ID layer : aZone->GetLayerSet().Seq() )
-    {
-        const std::shared_ptr<SHAPE_POLY_SET>& fv = aZone->GetFilledPolysList( layer );
 
-        for( int ii = 0; ii < fv->OutlineCount(); ++ii )
-        {
-            m_out->Print( "(filled_polygon" );
-            m_out->Print( "(layer %s)", m_out->Quotew( LSET::Name( layer ) ).c_str() );
-
-            if( aZone->IsIsland( layer, ii ) )
-                KICAD_FORMAT::FormatBool( m_out, "island", true );
-
-            const SHAPE_LINE_CHAIN& chain = fv->COutline( ii );
-
-            formatPolyPts( chain );
-            m_out->Print( ")" );
-        }
-    }
-
+void PCB_IO_KICAD_SEXPR::formatZoneClosing( const ZONE* aZone ) const
+{
     KICAD_FORMAT::FormatCustomProperties( m_out, *aZone );
     m_out->Print( ")" );
 }
