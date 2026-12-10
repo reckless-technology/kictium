@@ -179,6 +179,17 @@ public:
     CollectAutosaveFilePairs( const wxString& aAutosaveRoot, const wxString& aProjectPath, BACKUP_LOCATION aLocation );
 
     /**
+     * Delete a file of the history repository, such as a superseded pack or a pruned loose object.
+     *
+     * Git writes those files read-only, and Windows refuses to delete a read-only file, so the
+     * attribute is cleared first.  A failure is traced and never shown: wxRemoveFile's own error
+     * report is a modal box on the interface thread.
+     *
+     * @return true when @p aPath no longer exists.
+     */
+    static bool RemoveHistoryFile( const wxString& aPath );
+
+    /**
      * Remove every autosave file under the project at @p aProjectPath regardless of
      * which source it shadowed.  Used by the project manager to sweep autosaves on
      * project close so nothing is left to prompt on next launch.  Manual-save callers
