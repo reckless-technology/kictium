@@ -470,6 +470,28 @@ public:
     void FormatZoneClosing( OUTPUTFORMATTER* aOut, const ZONE* aZone );
 
     /**
+     * A footprint's text on a board is an opening, its children in file order and a closing:
+     * #FormatFootprintOpening (the initial comments, the footprint's own settings, its fields, reference and value),
+     * #FormatFootprintChild for each item of #GetFootprintChildrenInFileOrder (graphic items, points, pads, zones,
+     * groups and constraints, each kind in the formatter's own order), then #FormatFootprintClosing (variants,
+     * embedded files, 3D bodies and models, custom properties and the closing parenthesis).  Concatenated, they are
+     * the same bytes as #FormatBoardItem of the footprint.
+     *
+     * Each part reads the live footprint and the board the writer last opened with #FormatBoardOpening, so parts
+     * formatted at different moments join into the footprint's text only if neither changed in between.
+     */
+    void FormatFootprintOpening( OUTPUTFORMATTER* aOut, const FOOTPRINT* aFootprint );
+
+    /// The children of \a aFootprint in the order its text writes them.  A child that its kind's comparator finds
+    /// equal to an earlier one is left out, as the footprint's text leaves it out.
+    static std::vector<const BOARD_ITEM*> GetFootprintChildrenInFileOrder( const FOOTPRINT* aFootprint );
+
+    /// Serialize one child of a footprint, an item of #GetFootprintChildrenInFileOrder.
+    void FormatFootprintChild( OUTPUTFORMATTER* aOut, const BOARD_ITEM* aChild );
+
+    void FormatFootprintClosing( OUTPUTFORMATTER* aOut, const FOOTPRINT* aFootprint );
+
+    /**
      * The top-level items of \a aBoard in the order the file stores them: footprints, drawings, points, tracks and
      * vias, zones, groups, generators and constraints, each in the formatter's own sort order.  Markers are not
      * saved and so are not listed.
@@ -657,6 +679,12 @@ private:
      * @param aInLibFile leaves the initial comments and version to the enclosing library file.
      */
     void format( const FOOTPRINT* aFootprint, bool aInLibFile = false ) const;
+
+    /// A footprint's text up to its first child; \a aInLibFile as for #format.
+    void formatFootprintOpening( const FOOTPRINT* aFootprint, bool aInLibFile ) const;
+
+    /// A footprint's text after its last child.
+    void formatFootprintClosing( const FOOTPRINT* aFootprint ) const;
 
     void formatInitialComments( const FOOTPRINT* aFootprint ) const;
 
