@@ -31,15 +31,21 @@ fi
 # forever in a non-GUI context with no privacy consent, so every CLI call gets temporary folders instead.
 isolated_home=$( mktemp -d )
 trap 'rm -rf "$isolated_home"' EXIT
-for folder in cache documents data state xdg-config; do
+for folder in cache documents data state xdg-config runtime; do
     mkdir "$isolated_home/$folder"
 done
+chmod 700 "$isolated_home/runtime"
 export KICAD_CACHE_HOME="$isolated_home/cache"
 export KICAD_DOCUMENTS_HOME="$isolated_home/documents"
 export XDG_CACHE_HOME="$isolated_home/cache"
 export XDG_DATA_HOME="$isolated_home/data"
 export XDG_STATE_HOME="$isolated_home/state"
 export XDG_CONFIG_HOME="$isolated_home/xdg-config"
+# A runtime folder and no session bus, and none autolaunched: under xvfb-run GTK would start a dbus-daemon that outlives
+# the test and can activate the document portal, which with no runtime folder mounts a FUSE file system in the cache
+# folder above that the cleanup cannot remove (#596)
+export XDG_RUNTIME_DIR="$isolated_home/runtime"
+export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/no-bus"
 export KICAD_QA_SCRATCH_HOME="$isolated_home"
 
 run_mergetool()
