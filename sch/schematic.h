@@ -30,8 +30,8 @@
 #include <schematic_settings.h>
 #include <project.h>
 #include <import_net_map.h>
+#include <local_history.h>
 
-#include <atomic>
 #include <memory>
 #include <map>
 #include <set>
@@ -41,8 +41,6 @@
 #include <vector>
 
 
-struct HISTORY_FILE_DATA;
-enum class HISTORY_SAVER_RESULT;
 struct TOP_LEVEL_SHEET_INFO;
 class BUS_ALIAS;
 class CONNECTION_GRAPH;
@@ -809,7 +807,7 @@ public:
      * @param aMustComplete True for an explicit save: the saver may not answer NotReady (this one never does)
      * Each sheet's formatted text is kept with the screen's content stamp it was formatted at, and a sheet whose
      * stamp and context are unchanged is not formatted again: its kept text is handed over as a piece.  A sheet
-     * already handed over, and taken up by the commit task, is not handed over again.
+     * whose hand-over the history stored is not handed over again; one the history dropped, or failed to commit, is.
      *
      * @return Produced when entries were appended, NothingToSave when none were
      */
@@ -850,7 +848,8 @@ private:
 
     /**
      * What the local-history saver keeps of one screen: the text it formatted, what that text depended on, and what
-     * became of the last time it was handed over.  Touched by the interface thread only, except @c consumed.
+     * became of the last time it was handed over.  Touched by the interface thread only, except the flag inside
+     * #HISTORY_HAND_OVER that the history's pool thread sets.
      */
     struct HISTORY_SHEET_TEXT
     {
@@ -859,8 +858,8 @@ private:
         std::string                        extraKey;         ///< What else the text read (the top sheet's tail)
         wxString                           relativePath;     ///< Where it was last handed over
 
-        bool                               isHandedOver = false; ///< Handed over at the stamp and key above
-        std::shared_ptr<std::atomic<bool>> isConsumed;           ///< Set by the commit task when it reads the text
+        uint64_t          textVersion = 0; ///< Counts the formattings of this sheet's text
+        HISTORY_HAND_OVER handOver;        ///< The last hand-over of the text and whether it was stored
     };
 
     std::map<const SCH_SCREEN*, HISTORY_SHEET_TEXT> m_historySheets;
