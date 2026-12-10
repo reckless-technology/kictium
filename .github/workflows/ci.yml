@@ -24,8 +24,10 @@
 name: CI
 
 on:
+  # A draft pull request runs nothing; marking it ready for review starts its run (#600)
   pull_request:
     branches: [ reckless/main ]
+    types: [ opened, synchronize, reopened, ready_for_review ]
   push:
     branches: [ reckless/main ]
   workflow_dispatch:
@@ -47,6 +49,7 @@ jobs:
   # runs every time; a workflow_dispatch, or a run with no base to compare against, builds everything.
   changes:
     name: changes
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: [light]
     timeout-minutes: 10
     outputs:
@@ -81,6 +84,7 @@ jobs:
   # Cheap source checks, ported from upstream's GitLab pipeline: no build, one light job. A failure here is the change's.
   checks:
     name: checks
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: [light]
     timeout-minutes: 30
     steps:
