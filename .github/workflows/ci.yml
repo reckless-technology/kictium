@@ -184,13 +184,14 @@ jobs:
       # Gating. The pictures are the same as a desktop's because the harness pins the fonts and the GTK theme and the
       # dependencies action installs the icon theme and the SVG loader GTK needs to draw it. The differences are
       # uploaded below when it fails. The references are never regenerated to the runner.
-      # Run side by side, one case per hardware thread (#590): a case is mostly waiting for its editor, and holds nothing
-      # another case holds (qa/tests/ui/README.md, "Running in parallel"). Every case starts its own Xvfb, so no outer
-      # xvfb-run, and env -u DISPLAY keeps the suite off any display the runner has.
+      # Run side by side, 8 cases at once (#590): a case is mostly waiting for its editor, and holds nothing another
+      # case holds (qa/tests/ui/README.md, "Running in parallel"). 8 is the figure measured clean; the smallest Linux
+      # runner has 14 GB for as many editors. Every case starts its own Xvfb, so no outer xvfb-run, and env -u DISPLAY
+      # keeps the suite off any display the runner has.
       - name: UI smoke suite
         if: always()
         run: |
-          env -u DISPLAY -u WAYLAND_DISPLAY ctest --test-dir build -L ui -j "$(nproc)" \
+          env -u DISPLAY -u WAYLAND_DISPLAY ctest --test-dir build -L ui -j 8 \
             --output-on-failure --output-log build/ctest-ui.log
 
       - name: Upload test logs
