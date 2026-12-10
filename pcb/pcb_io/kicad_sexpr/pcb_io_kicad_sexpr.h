@@ -32,6 +32,7 @@
 #include <string>
 #include <optional>
 #include <vector>
+#include <geometry/shape_line_chain.h>
 #include <layer_ids.h>
 #include <zone_settings.h>
 #include <lset.h>
@@ -435,6 +436,40 @@ public:
                              const std::vector<const BOARD_ITEM*>& aFootprintsInFileOrder );
 
     /**
+     * One fill outline of a zone, copied: what its text reads, and nothing of the zone or the board.
+     */
+    struct ZONE_FILL_OUTLINE
+    {
+        PCB_LAYER_ID     m_layer = UNDEFINED_LAYER;
+        bool             m_isIsland = false;
+        SHAPE_LINE_CHAIN m_outline;
+    };
+
+    /// The fill outlines of a zone in the order its text writes them: by layer, then by outline.
+    using ZONE_FILL_OUTLINES = std::vector<ZONE_FILL_OUTLINE>;
+
+    /**
+     * A zone's text is three parts in a row: the opening (the net, layers, settings and the zone's outline), one
+     * `(filled_polygon ...)` per fill outline, and the closing (custom properties and the zone's closing
+     * parenthesis).  #FormatZoneOpening, #FormatZoneFills and #FormatZoneClosing, concatenated, are the same bytes
+     * as #Format of the zone.
+     *
+     * The opening and the closing read the live zone and board, so they run on the thread that owns them.  The
+     * fills are most of a large zone's text and depend only on the layer, the island flag and the points, so
+     * #CopyZoneFills takes them off the zone (quickly) and #FormatZoneFills, a static function that touches nothing
+     * else, can run on any thread, at any later time, whatever became of the zone.
+     */
+    void FormatZoneOpening( OUTPUTFORMATTER* aOut, const ZONE* aZone );
+
+    /// Copy the fill outlines of \a aZone, in the order #FormatZoneFills writes them.  Empty if the zone is not filled.
+    static ZONE_FILL_OUTLINES CopyZoneFills( const ZONE* aZone );
+
+    /// Serialize copied fill outlines.  Reads nothing but \a aFills, so it may run on any thread.
+    static void FormatZoneFills( OUTPUTFORMATTER* aOut, const ZONE_FILL_OUTLINES& aFills );
+
+    void FormatZoneClosing( OUTPUTFORMATTER* aOut, const ZONE* aZone );
+
+    /**
      * The top-level items of \a aBoard in the order the file stores them: footprints, drawings, points, tracks and
      * vias, zones, groups, generators and constraints, each in the formatter's own sort order.  Markers are not
      * saved and so are not listed.
@@ -652,6 +687,17 @@ private:
     void format( const PCB_TRACK* aTrack ) const;
 
     void format( const ZONE* aZone ) const;
+
+    void formatZoneOpening( const ZONE* aZone ) const;
+
+    void formatZoneClosing( const ZONE* aZone ) const;
+
+    /// One fill outline of a zone; the single place that writes it, for the live zone and for a copy of its fills.
+    static void formatFilledPolygon( OUTPUTFORMATTER* aOut, PCB_LAYER_ID aLayer, bool aIsIsland,
+                                     const SHAPE_LINE_CHAIN& aOutline );
+
+    static void formatPolyPts( OUTPUTFORMATTER* aOut, const SHAPE_LINE_CHAIN& aOutline,
+                               const FOOTPRINT* aParentFP = nullptr );
 
     void format( const ZONE_LAYER_PROPERTIES& aZoneLayerProperties, int aNestLevel, PCB_LAYER_ID aLayer ) const;
 
