@@ -2705,11 +2705,13 @@ void PCB_EDIT_FRAME::OnBoardLoaded()
     // Display the loaded board:
     Zoom_Automatique( false );
 
-    // The DRC engine above makes clearances computable, so only the items that draw a
-    // clearance outline are stale; marking every item re-tessellates the whole board
+    // The board was drawn once while it was being put in place, before the DRC engine above had compiled its rules and
+    // before the board had connectivity. What that drawing read from either is stale: the clearance outlines of pads,
+    // vias and (when shown) tracks, and the copper of a pad or via that keeps it only on the layers where something
+    // connects (#560, #561). Marking every item would re-tessellate the whole board
     {
         KIGFX::VIEW* view = GetCanvas()->GetView();
-        const auto&  opts = GetPcbNewSettings()->m_Display;
+        const bool   isTrackClearanceShown = GetPcbNewSettings()->m_Display.m_TrackClearance == SHOW_WITH_VIA_ALWAYS;
 
         for( FOOTPRINT* footprint : GetBoard()->Footprints() )
         {
@@ -2717,9 +2719,9 @@ void PCB_EDIT_FRAME::OnBoardLoaded()
                 view->Update( pad, KIGFX::REPAINT );
         }
 
-        if( opts.m_TrackClearance == SHOW_WITH_VIA_ALWAYS )
+        for( PCB_TRACK* track : GetBoard()->Tracks() )
         {
-            for( PCB_TRACK* track : GetBoard()->Tracks() )
+            if( track->Type() == PCB_VIA_T || isTrackClearanceShown )
                 view->Update( track, KIGFX::REPAINT );
         }
     }
