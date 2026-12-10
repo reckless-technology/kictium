@@ -563,9 +563,12 @@ void SCH_COMMIT::pushSchEdit( const wxString& aMessage, int aCommitFlags )
     notifyModel();
 
     // Mark the touched screens dirty so that the state is tracked even in headless API server mode
-    if( !( aCommitFlags & SKIP_SET_DIRTY ) )
+    for( SCH_SCREEN* screen : touchedScreens )
     {
-        for( SCH_SCREEN* screen : touchedScreens )
+        // A commit that skips the dirty flag still changed the screen's text, which local history keeps
+        if( aCommitFlags & SKIP_SET_DIRTY )
+            screen->NoteContentChanged();
+        else
             screen->SetContentModified();
     }
 
