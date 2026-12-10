@@ -110,6 +110,21 @@ public:
     SCHEMATIC* Schematic() const;
 
     /**
+     * Mark the content modified or not.  Marking it modified also notes a content change (see #GetContentStamp).
+     */
+    void SetContentModified( bool aModified = true ) override;
+
+    /**
+     * A number that changes whenever the screen's items change or the screen is marked modified, and that no two
+     * screens, nor one screen at two moments, ever share.  Unlike the modified flag, saving does not reset it, so
+     * a copy of the screen's text kept at one stamp is the screen's text for as long as the stamp is the same.
+     */
+    uint64_t GetContentStamp() const { return m_contentStamp; }
+
+    /// Give the screen a new #GetContentStamp: its content changed, whether or not it counts as modified.
+    void NoteContentChanged();
+
+    /**
      * Get the full RTree, usually for iterating.
      *
      * @note The iteration order of the RTree is not readily apparent and will change
@@ -747,6 +762,8 @@ private:
     TITLE_BLOCK m_titles;
     VECTOR2I    m_aux_origin; // Origin used for drill & place files by Pcbnew.
     EE_RTREE    m_rtree;
+
+    uint64_t m_contentStamp; ///< See #GetContentStamp
 
     int m_modification_sync; // Inequality with SYMBOL_LIBS::GetModificationHash()
                              // will trigger ResolveAll().

@@ -53,8 +53,9 @@ public:
 
     void InitDataPoints( const VECTOR2I& aPageSizeInternalUnits );
 
-    void SetContentModified( bool aModified = true ) { m_flagModified = aModified; }
-    bool IsContentModified() const { return m_flagModified; }
+    /// Virtual so a screen that tracks its content changes (#SCH_SCREEN) sees every call, whatever the pointer's type.
+    virtual void SetContentModified( bool aModified = true ) { m_flagModified = aModified; }
+    bool         IsContentModified() const { return m_flagModified; }
 
     /**
      * Return the class name.

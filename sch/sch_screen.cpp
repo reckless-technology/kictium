@@ -95,6 +95,7 @@ SCH_SCREEN::SCH_SCREEN( EDA_ITEM* aParent ) :
         m_isReadOnly( false ),
         m_fileExists( false )
 {
+    NoteContentChanged();
     m_modification_sync = 0;
     m_refCount = 0;
     m_zoomInitialized = false;
@@ -170,8 +171,30 @@ bool SCH_SCREEN::ClassOf( const EDA_ITEM* aItem )
 }
 
 
+void SCH_SCREEN::SetContentModified( bool aModified )
+{
+    BASE_SCREEN::SetContentModified( aModified );
+
+    if( aModified )
+        NoteContentChanged();
+}
+
+
+void SCH_SCREEN::NoteContentChanged()
+{
+    // One counter for every screen, so a screen freed and another allocated at its address never share a stamp
+    static std::atomic<uint64_t> nextStamp{ 1 };
+
+    m_contentStamp = nextStamp.fetch_add( 1, std::memory_order_relaxed );
+}
+
+
 void SCH_SCREEN::Append( SCH_ITEM* aItem, bool aUpdateLibSymbol )
 {
+    // Markers are not saved in the file
+    if( aItem->Type() != SCH_MARKER_T )
+        NoteContentChanged();
+
     if( aItem->Type() != SCH_SHEET_PIN_T && aItem->Type() != SCH_FIELD_T )
     {
         // Ensure the item can reach the SCHEMATIC through this screen
@@ -305,6 +328,8 @@ void SCH_SCREEN::Append( SCH_SCREEN* aScreen )
 
 void SCH_SCREEN::Clear( bool aFree )
 {
+    NoteContentChanged();
+
     if( aFree )
     {
         FreeDrawList();
@@ -361,6 +386,9 @@ void SCH_SCREEN::UpdateDisplayBounds( SCH_ITEM* aItem )
 bool SCH_SCREEN::Remove( SCH_ITEM* aItem, bool aUpdateLibSymbol )
 {
     bool retv = m_rtree.remove( aItem );
+
+    if( retv && aItem->Type() != SCH_MARKER_T )
+        NoteContentChanged();
 
     if( retv && IsConnectivitySource( aItem ) )
         BumpConnectivityRevision( aItem->Type() );

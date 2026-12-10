@@ -260,6 +260,10 @@ void SCH_EDIT_FRAME::PutDataInPreviousState( PICKED_ITEMS_LIST* aList )
         SCH_SCREEN*    screen = dynamic_cast<SCH_SCREEN*>( aList->GetScreenForItem( ii ) );
         SCH_SHEET_PATH undoSheet = sheets.FindSheetForScreen( screen );
 
+        // The screen's text changes, whichever screen the editor is showing
+        if( screen )
+            screen->NoteContentChanged();
+
         eda_item->SetFlags( aList->GetPickerFlags( ii ) );
         eda_item->ClearEditFlags();
         eda_item->ClearTempFlags();
