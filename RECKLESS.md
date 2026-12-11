@@ -406,6 +406,10 @@ off, since the Mac had no Xcode):
 | `windows` | 154.8: vcpkg 79.4, build 70.3, tests 3.9 | 4.8: build 0.4, tests 3.6 | 11.5: build 7.3, tests 3.5 |
 | `macos` | 15.6: build 11.6, tests 3.7 (wxWidgets and ngspice 3.2 more, once) | | 5.1: build 1.6, tests 3.2 |
 
+With Xcode and the theme on (measured 2026-12-11): `macos` cold for the new compiler and SDK, 18.8 min (wxWidgets
+and ngspice 3.0, build 11.7 with 3,652 of 3,670 compiles missing, tests 3.7); warm with the same sources, 3.6 min
+(build 2 s, tests 194 s). `windows` warm with the same sources, 4.5 min.
+
 A warm run's test step is about one test long: `qa_pcb_drc_check_board` and `qa_pcb_other` take 210 s each on Windows
 and `qa_pcb_ipc2581` 190 s on macOS, with everything else finished beside them.
 
