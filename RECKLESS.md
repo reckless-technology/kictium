@@ -323,7 +323,8 @@ medians below were measured 2026-12-03 on hosted runners, from the Actions run h
 start to completion), and are the baseline for the move.
 
 - **Every pull request:** `checks` (source checks, formatting of the whole tree, metadata) and `linux` (build with
-  warnings as errors, every ctest test except the UI suite, then the UI smoke suite, its cases side by side, each in its own Xvfb).
+  warnings as errors, every ctest test except the UI suite, then the UI smoke suite, its cases side by side, each in
+  its own Xvfb).
 - **Every push to `reckless/main`, and by hand:** those two plus `windows` and `macos`. Neither of the last two runs on
   a pull request, so a Windows or macOS break shows after the merge.
 - **Documentation or whitespace alone builds nothing** (#563). A first job, `changes`, classifies the change with
