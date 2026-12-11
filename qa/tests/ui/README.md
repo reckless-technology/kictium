@@ -78,9 +78,13 @@ A new case must keep to this: no fixed path in `/tmp` or the home directory, no 
 build tree, and a name of its own (`ctest -N` lists them; a script run twice with different string arguments gets the
 arguments in its name). Where sharing is the point, give the tests a `RESOURCE_LOCK` in `CMakeLists.txt`.
 
+A case that asserts how long something takes (the pointer's waits in `case_online_drc.py` and `case_history_save.py`)
+runs alone: `RUN_SERIAL` in `CMakeLists.txt` (#608). Beside other cases its limit measures the neighbors' load, not the
+editor. A new timing case gets the same property.
+
 How many at once: a case is mostly waiting (the wait for a screen to hold still polls twice a second) with bursts of
 work in the editor and in software OpenGL, so about one case per hardware thread keeps a machine busy without starving
-the editors, and every wait is a condition with a minute at least to meet it. CI uses `$(nproc)`.
+the editors, and every wait is a condition with a minute at least to meet it. CI uses 8, the figure measured clean.
 
 ## Checking
 

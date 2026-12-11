@@ -106,6 +106,12 @@ kicad_add_ui_test( ui_online_drc_drop_undo     case_online_drc.py --scenario dro
 kicad_add_ui_test( ui_history_save             case_history_save.py )
 kicad_add_ui_test( ui_history_save_retry       case_history_save.py --scenario retry )
 kicad_add_ui_test( ui_history_save_route       case_history_save.py --scenario route )
+
+# These six assert how long the pointer waits, which means something only on a quiet machine: beside other cases the
+# limit measures the neighbors (#608). RUN_SERIAL has ctest run each one alone; the rest of the suite stays parallel.
+set_tests_properties( ui_online_drc ui_online_drc_whole_board ui_online_drc_drop_undo
+                      ui_history_save ui_history_save_retry ui_history_save_route
+                      PROPERTIES RUN_SERIAL TRUE )
 kicad_add_ui_test( ui_drc_dialog               case_drc_dialog.py )
 kicad_add_ui_test( ui_browse_violations        case_browse_violations.py )
 kicad_add_ui_test( ui_panel_keys              case_panel_keys.py )
