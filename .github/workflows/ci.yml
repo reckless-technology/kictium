@@ -446,6 +446,10 @@ jobs:
       # kicad-mac-builder has no default of its own: it takes the build host's version. Nothing in the fork's macOS code
       # or its wxWidgets 3.2 fork needs more. It is part of the name of the kept wxWidgets, ngspice and build trees.
       MACOS_MIN_VERSION: '15.0'
+      # Xcode for this job alone: KICAD_HOUSE_THEME compiles the accent color with Xcode's actool, which the Command
+      # Line Tools lack. xcrun and the /usr/bin compiler shims follow DEVELOPER_DIR, so clang and the SDK are Xcode's
+      # too. The machine's own xcode-select stays on the Command Line Tools, which other repositories' jobs use.
+      DEVELOPER_DIR: /Applications/Xcode.app/Contents/Developer
       FRESH: ${{ inputs.fresh || false }}
     steps:
       - name: The data SSD answers
@@ -511,7 +515,12 @@ jobs:
             cut -c1-12)
           echo "wxWidgets fork commit: $wx_commit"
           [ -n "$wx_commit" ]
+          # Xcode's build number names the kept trees too: a CMake cache holds the compiler and SDK it found
+          xcode_build=$(xcodebuild -version | awk '/^Build version/ {print $3}')
+          echo "Xcode: $(xcodebuild -version | head -n 1) ($xcode_build), $(clang --version | head -n 1)"
+          [ -n "$xcode_build" ]
           identity="wx-$wx_commit-ngspice47-kmb-${KICAD_MAC_BUILDER_COMMIT:0:12}-macos$MACOS_MIN_VERSION"
+          identity="$identity-xcode$xcode_build"
           for old in "$KEPT"/kmb-build-* "$KEPT"/build-*; do
             case "$old" in
               "$KEPT/kmb-build-$identity" | "$KEPT/build-$identity") ;;
