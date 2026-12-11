@@ -369,7 +369,8 @@ or saved to the Actions cache, and each install step installs only what is missi
   does not scan. A failed vcpkg port's logs are in `C:\vb` until the job copies them out.
 - `macos`: on the machine's data SSD, `/Volumes/reckless-data/kictium-ci/`: the ccache (20 GB cap), nng 1.x,
   kicad-mac-builder with its wxWidgets and ngspice, and the build tree. The last two are named for the wxWidgets fork's
-  commit, kicad-mac-builder's and the deployment target, so a change of any starts new ones and deletes the old.
+  commit, kicad-mac-builder's, the deployment target and Xcode's build number, so a change of any starts new ones and
+  deletes the old.
   Homebrew installs only formulas that are missing and never upgrades one (other repositories' jobs use them).
 - A run by hand with `fresh` deletes the kept windows and macos build trees first; the caches stay. A kept tree keeps
   its CMake cache, so every configure passes every setting.
