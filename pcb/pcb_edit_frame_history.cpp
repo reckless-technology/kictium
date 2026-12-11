@@ -45,9 +45,10 @@
 /**
  * The local history's work on the interface thread, for anyone who wants to see it:
  * WXTRACE=KICAD_HISTORY_SLICES (with KICAD_ENABLE_WXTRACE=1 in a release build).  One line per slice of bringing the
- * kept text up to date (history-slice), per answer of the board's saver (history-save) and per check of an explicit
- * save (history-check), each stamped with the monotonic clock in nanoseconds; durations are in microseconds, a slice's
- * both as wall time and as the interface thread's processor time.
+ * kept text up to date (history-slice), per list of the items' pieces prepared for the next save (history-prepare), per
+ * answer of the board's saver (history-save) and per check of an explicit save (history-check), each stamped with the
+ * monotonic clock in nanoseconds; durations are in microseconds, a slice's both as wall time and as the interface
+ * thread's processor time.
  */
 static const wxChar* const traceHistorySlices = wxT( "KICAD_HISTORY_SLICES" );
 
@@ -134,7 +135,7 @@ void PCB_EDIT_FRAME::onIdleHistoryText( wxIdleEvent& aEvent )
 #endif
     }
 
-    if( !m_historyText->IsStarted() || m_historyText->IsCaughtUp() )
+    if( !m_historyText->IsStarted() || m_historyText->IsSnapshotPrepared() )
         return;
 
     // A modal or quasi-modal dialog disables the frame; it may hold items it changes in place until its OK
@@ -149,6 +150,22 @@ void PCB_EDIT_FRAME::onIdleHistoryText( wxIdleEvent& aEvent )
     }
 
     const bool isTraced = wxLog::IsAllowedTraceMask( traceHistorySlices );
+
+    if( m_historyText->IsCaughtUp() )
+    {
+        // Caught up: list the items' pieces for the next save now, a slice of its own, so the save need not
+        const long long startPrepare = isTraced ? monotonicNanoseconds() : 0;
+
+        m_historyText->PrepareSnapshot();
+
+        if( isTraced )
+        {
+            wxLogTrace( traceHistorySlices, wxS( "history-prepare %lld wall %lld" ), startPrepare,
+                        ( monotonicNanoseconds() - startPrepare ) / 1000 );
+        }
+
+        return;
+    }
 
     const long long                     startWall = isTraced ? monotonicNanoseconds() : 0;
     const long long                     startProcessor = isTraced ? threadProcessorNanoseconds() : 0;
@@ -170,8 +187,8 @@ void PCB_EDIT_FRAME::onIdleHistoryText( wxIdleEvent& aEvent )
                     m_historyText->GetDirtyCount(), isCaughtUp ? 1 : 0 );
     }
 
-    if( !isCaughtUp )
-        aEvent.RequestMore();
+    // Caught up, the next idle event prepares the snapshot
+    aEvent.RequestMore();
 }
 
 

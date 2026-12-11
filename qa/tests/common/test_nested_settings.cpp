@@ -36,7 +36,11 @@
 #include <wx/stdpaths.h>
 #include <wx/utils.h>
 
+#include <clocale>
 #include <fstream>
+#include <functional>
+#include <string>
+#include <thread>
 
 
 /**
@@ -585,6 +589,58 @@ BOOST_AUTO_TEST_CASE( MigratedSaveDropsRenamedKey )
     BOOST_CHECK( !saved.contains( "old_key" ) );
     BOOST_CHECK_EQUAL( saved["new_key"].get<int>(), 1 );
     BOOST_CHECK( saved.contains( "unknown_key" ) );
+}
+
+
+// Settings whose text is made in two steps, as the local history does for the project file (#554)
+class LATER_SETTINGS : public JSON_SETTINGS
+{
+public:
+    LATER_SETTINGS() :
+            JSON_SETTINGS( "later", SETTINGS_LOC::NONE, 1, false, false, false )
+    {
+    }
+
+    std::string                  Format() { return formatFileContents(); }
+    std::function<std::string()> FormatLater() { return formatFileContentsLater(); }
+};
+
+
+// The text made later is the text made now, keeps the moment it was gathered, may be made on another thread, and uses
+// no locale's decimal separator
+BOOST_AUTO_TEST_CASE( TextMadeLaterIsTheTextOfItsMoment )
+{
+    LATER_SETTINGS settings;
+
+    BOOST_REQUIRE( settings.LoadFromBuffer(
+            R"({ "meta": { "version": 1 }, "width": 0.25, "nested": { "clearance": 0.1524, "name": "power" } })" ) );
+
+    const std::string            now = settings.Format();
+    std::function<std::string()> later = settings.FormatLater();
+
+    settings.Set( "width", 2.5 );
+
+    std::string madeElsewhere;
+    std::thread maker(
+            [&]()
+            {
+                madeElsewhere = later();
+            } );
+    maker.join();
+
+    BOOST_CHECK_EQUAL( madeElsewhere, now );
+    BOOST_CHECK( settings.Format() != now );
+
+    // A locale with a decimal comma, where the system has one
+    const std::string previous = std::setlocale( LC_NUMERIC, nullptr );
+
+    if( std::setlocale( LC_NUMERIC, "de_DE.UTF-8" ) || std::setlocale( LC_NUMERIC, "de-DE" ) )
+    {
+        BOOST_CHECK_EQUAL( later(), now );
+        BOOST_CHECK( settings.FormatLater()().find( "2.5" ) != std::string::npos );
+    }
+
+    std::setlocale( LC_NUMERIC, previous.c_str() );
 }
 
 

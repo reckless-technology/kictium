@@ -88,19 +88,38 @@ const std::string& BOARD_HISTORY_TEXT::TEXT_PIECE::Text() const
 }
 
 
+std::vector<BOARD_HISTORY_TEXT::PIECE> BOARD_HISTORY_TEXT::SNAPSHOT::Pieces() const
+{
+    std::vector<PIECE> pieces;
+    pieces.reserve( ( m_itemPieces ? m_itemPieces->size() : 0 ) + 2 );
+    pieces.push_back( m_opening );
+
+    if( m_itemPieces )
+        pieces.insert( pieces.end(), m_itemPieces->begin(), m_itemPieces->end() );
+
+    pieces.push_back( m_closing );
+    return pieces;
+}
+
+
 std::string BOARD_HISTORY_TEXT::SNAPSHOT::Join() const
 {
-    size_t size = 0;
+    static const std::vector<PIECE> noPieces;
+    const std::vector<PIECE>&       itemPieces = m_itemPieces ? *m_itemPieces : noPieces;
 
-    for( const PIECE& piece : m_pieces )
+    size_t size = m_opening->Text().size() + m_closing->Text().size();
+
+    for( const PIECE& piece : itemPieces )
         size += piece->Text().size();
 
     std::string text;
     text.reserve( size );
+    text += m_opening->Text();
 
-    for( const PIECE& piece : m_pieces )
+    for( const PIECE& piece : itemPieces )
         text += piece->Text();
 
+    text += m_closing->Text();
     return text;
 }
 
@@ -155,7 +174,9 @@ HISTORY_PIECE BOARD_HISTORY_TEXT::MakeHistoryPiece( SNAPSHOT aSnapshot )
 
 size_t BOARD_HISTORY_TEXT::SNAPSHOT::DeferredCount() const
 {
-    return static_cast<size_t>( std::count_if( m_pieces.begin(), m_pieces.end(),
+    const std::vector<PIECE> pieces = Pieces();
+
+    return static_cast<size_t>( std::count_if( pieces.begin(), pieces.end(),
                                                []( const PIECE& aPiece )
                                                {
                                                    return aPiece->IsDeferred();
@@ -249,6 +270,9 @@ void BOARD_HISTORY_TEXT::clear()
     // The sections point into the entries, so they go first
     for( SECTION& section : m_sections )
         section.clear();
+
+    ++m_placementCount;
+    m_preparedItemPieces.reset();
 
     m_entries.clear();
     m_dirtyQueue.clear();
@@ -640,7 +664,52 @@ void BOARD_HISTORY_TEXT::finishAndPlace( ENTRY& aEntry )
     {
         aEntry.m_position = position;
         aEntry.m_isPlaced = true;
+        ++m_placementCount;
     }
+}
+
+
+std::shared_ptr<const std::vector<BOARD_HISTORY_TEXT::PIECE>> BOARD_HISTORY_TEXT::itemPieces()
+{
+    wxASSERT( IsCaughtUp() );
+
+    if( m_preparedItemPieces && m_preparedPlacementCount == m_placementCount )
+        return m_preparedItemPieces;
+
+    auto pieces = std::make_shared<std::vector<PIECE>>();
+    pieces->reserve( m_entries.size() );
+
+    for( const SECTION& section : m_sections )
+    {
+        for( const ENTRY* entry : section )
+        {
+            for( const PIECE& piece : entry->m_pieces )
+            {
+                if( piece->IsDeferred() || !piece->Text().empty() )
+                    pieces->push_back( piece );
+            }
+        }
+    }
+
+    m_preparedItemPieces = std::move( pieces );
+    m_preparedPlacementCount = m_placementCount;
+    return m_preparedItemPieces;
+}
+
+
+bool BOARD_HISTORY_TEXT::PrepareSnapshot()
+{
+    if( !IsCaughtUp() || IsSnapshotPrepared() )
+        return false;
+
+    itemPieces();
+    return true;
+}
+
+
+bool BOARD_HISTORY_TEXT::IsSnapshotPrepared() const
+{
+    return IsCaughtUp() && m_preparedItemPieces && m_preparedPlacementCount == m_placementCount;
 }
 
 
@@ -657,30 +726,21 @@ std::optional<BOARD_HISTORY_TEXT::SNAPSHOT> BOARD_HISTORY_TEXT::TakeSnapshot()
     }
 
     SNAPSHOT snapshot;
-    snapshot.m_pieces.reserve( m_entries.size() + 2 );
-    snapshot.m_pieces.push_back( std::make_shared<const TEXT_PIECE>( m_boardState.m_opening ) );
+    snapshot.m_opening = std::make_shared<const TEXT_PIECE>( m_boardState.m_opening );
+
+    // An item's pieces change only as it leaves its place and enters it again, so a list prepared since the last
+    // change of place is the list now
+    snapshot.m_itemPieces = itemPieces();
 
     std::vector<const BOARD_ITEM*> footprints;
     footprints.reserve( m_sections[static_cast<int>( FILE_SECTION::FOOTPRINTS )].size() );
-
-    for( const SECTION& section : m_sections )
-    {
-        for( const ENTRY* entry : section )
-        {
-            for( const PIECE& piece : entry->m_pieces )
-            {
-                if( piece->IsDeferred() || !piece->Text().empty() )
-                    snapshot.m_pieces.push_back( piece );
-            }
-        }
-    }
 
     for( const ENTRY* entry : m_sections[static_cast<int>( FILE_SECTION::FOOTPRINTS )] )
         footprints.push_back( entry->m_item );
 
     STRING_FORMATTER closing;
     m_writer->FormatBoardClosing( &closing, &m_board, footprints );
-    snapshot.m_pieces.push_back( std::make_shared<const TEXT_PIECE>( std::move( closing.MutableString() ) ) );
+    snapshot.m_closing = std::make_shared<const TEXT_PIECE>( std::move( closing.MutableString() ) );
 
     snapshot.m_changeCount = m_changeCount;
     return snapshot;
@@ -739,6 +799,7 @@ void BOARD_HISTORY_TEXT::markDirty( ENTRY& aEntry )
     {
         m_sections[aEntry.m_section].erase( aEntry.m_position );
         aEntry.m_isPlaced = false;
+        ++m_placementCount;
     }
 
     if( !aEntry.m_isDirty )
@@ -765,7 +826,10 @@ void BOARD_HISTORY_TEXT::eraseEntry( std::unordered_map<const BOARD_ITEM*, ENTRY
     ENTRY& entry = aPosition->second;
 
     if( entry.m_isPlaced )
+    {
         m_sections[entry.m_section].erase( entry.m_position );
+        ++m_placementCount;
+    }
 
     if( entry.m_isDirty )
         --m_dirtyCount;

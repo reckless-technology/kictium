@@ -353,6 +353,13 @@ protected:
      */
     std::string formatFileContents();
 
+    /**
+     * #formatFileContents in two steps: the overlay now, and the text when the returned function is called.  The
+     * function holds its own copy and reads nothing of these settings, so it may run on any thread, and its text is
+     * the same in any locale.  The overlay and the function may each throw a JSON exception.
+     */
+    std::function<std::string()> formatFileContentsLater();
+
     virtual wxString getFileExt() const { return wxT( "json" ); }
 
     virtual wxString getLegacyFileExt() const { return wxEmptyString; }
