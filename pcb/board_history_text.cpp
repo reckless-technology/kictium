@@ -105,6 +105,18 @@ std::string BOARD_HISTORY_TEXT::SNAPSHOT::Join() const
 }
 
 
+std::string BOARD_HISTORY_TEXT::SNAPSHOT::FileBytes( KICAD_FORMAT::FORMAT_MODE aMode ) const
+{
+    std::string text = Join();
+
+    // As PRETTIFIED_FILE_OUTPUTFORMATTER writes the file: laid out, then in text mode, CRLF on Windows (#611, #615)
+    KICAD_FORMAT::Prettify( text, aMode );
+    KICAD_FORMAT::ToTextModeLineEndings( text );
+
+    return text;
+}
+
+
 namespace
 {
 /// A snapshot handed to the local history, joined by the pool thread when it asks.

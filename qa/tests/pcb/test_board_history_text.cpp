@@ -35,6 +35,7 @@
 #include <ctime>
 #include <filesystem>
 #include <fstream>
+#include <iterator>
 #include <memory>
 #include <optional>
 #include <random>
@@ -47,6 +48,7 @@
 #include <wx/filefn.h>
 #include <wx/filename.h>
 
+#include <advanced_config.h>
 #include <board.h>
 #include <board_commit.h>
 #include <board_design_settings.h>
@@ -1015,6 +1017,42 @@ BOOST_AUTO_TEST_CASE( ASnapshotKeepsItsText )
 
     BOOST_CHECK( joinedElsewhere == firstText );
     BOOST_CHECK( second->Join() != firstText );
+}
+
+
+// A snapshot's file bytes are the file a save of the board writes, byte for byte.  On Windows the save is in text mode,
+// so CRLF, and the check after an explicit save compares these bytes with the saved file (#615)
+BOOST_AUTO_TEST_CASE( ASnapshotsFileBytesAreTheSavedFile )
+{
+    load( "../../../demos/pic_programmer/pic_programmer", "pic_programmer" );
+    m_text->Start();
+    m_text->CatchUpFully();
+
+    std::optional<BOARD_HISTORY_TEXT::SNAPSHOT> snapshot = m_text->TakeSnapshot();
+    BOOST_REQUIRE( snapshot );
+
+    const wxString path = wxFileName::CreateTempFileName( wxS( "history_text" ) );
+    m_tempFiles.push_back( path );
+
+    PCB_IO_KICAD_SEXPR writer;
+    writer.SaveBoard( path, *m_board );
+
+    std::ifstream     in( path.fn_str(), std::ios::binary );
+    const std::string saved( ( std::istreambuf_iterator<char>( in ) ), std::istreambuf_iterator<char>() );
+    BOOST_REQUIRE( !saved.empty() );
+
+    // As PRETTIFIED_FILE_OUTPUTFORMATTER chooses it
+    const KICAD_FORMAT::FORMAT_MODE mode = ADVANCED_CFG::GetCfg().m_CompactSave
+                                                   ? KICAD_FORMAT::FORMAT_MODE::COMPACT_TEXT_PROPERTIES
+                                                   : KICAD_FORMAT::FORMAT_MODE::NORMAL;
+    const std::string               bytes = snapshot->FileBytes( mode );
+
+    BOOST_CHECK_MESSAGE( bytes == saved, describeDifference( bytes, saved ) );
+
+#ifdef _WIN32
+    // The case this guards: a save in text mode writes CRLF
+    BOOST_CHECK( saved.find( "\r\n" ) != std::string::npos );
+#endif
 }
 
 

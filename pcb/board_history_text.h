@@ -33,6 +33,8 @@
 #include <unordered_set>
 #include <vector>
 
+#include <io/kicad/kicad_io_utils.h>
+
 #include <wx/string.h>
 
 #include <board.h>
@@ -135,6 +137,10 @@ public:
         /// The joined text.  Makes the deferred pieces not yet made, so the first call does their work; the one
         /// place to do that is a pool thread.  Safe to call from any thread, and from several at once.
         std::string Join() const;
+
+        /// The bytes a save of the board writes: the joined text prettified in @a aMode, with text mode's line
+        /// endings (CRLF on Windows).  The work of #Join and more, so for a pool thread too.
+        std::string FileBytes( KICAD_FORMAT::FORMAT_MODE aMode ) const;
 
         /// How many of the pieces are deferred, whether or not they have been made.
         size_t DeferredCount() const;

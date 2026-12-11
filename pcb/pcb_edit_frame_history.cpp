@@ -301,8 +301,8 @@ void PCB_EDIT_FRAME::checkHistoryTextAgainstFile( const wxString& aFileName )
             [snapshot = std::move( *snapshot ), path = aFileName.ToStdWstring(), mode = boardFileFormatMode(),
              isWrong = m_isHistoryTextWrong]()
             {
-                std::string text = snapshot.Join();
-                KICAD_FORMAT::Prettify( text, mode );
+                // The bytes the save wrote, CRLF on Windows: plain joined text would differ at every line (#615)
+                const std::string text = snapshot.FileBytes( mode );
 
                 std::string saved;
                 wxFFile     file( wxString( path ), wxT( "rb" ) );
