@@ -26,9 +26,12 @@
 
 #include <richio.h>
 #include <io/kicad/kicad_io_utils.h>
+#include <qa_utils/file_utils.h>
 
 #define wxUSE_BASE64 1
 #include <wx/base64.h>
+#include <wx/ffile.h>
+#include <wx/filename.h>
 #include <wx/mstream.h>
 
 
@@ -135,6 +138,47 @@ BOOST_AUTO_TEST_CASE( NestedPrintIndentsItsOutput )
 
     BOOST_CHECK_EQUAL( fmt.GetString(), "      (net 42)" );
     BOOST_CHECK_EQUAL( written, 14 );
+}
+
+
+/**
+ * A board or a schematic is saved in text mode, so on Windows the C runtime writes each line feed as CRLF: the line
+ * endings ToTextModeLineEndings gives are the ones the formatter's own file has, on every platform (issue 611).
+ */
+BOOST_AUTO_TEST_CASE( TextModeLineEndingsAreWhatATextModeSaveWrites )
+{
+    std::string text = "(kicad_pcb\n\t(version 20240108)\n)\n";
+    KICAD_FORMAT::ToTextModeLineEndings( text );
+
+#ifdef _WIN32
+    BOOST_CHECK_EQUAL( text, std::string( "(kicad_pcb\r\n\t(version 20240108)\r\n)\r\n" ) );
+#else
+    BOOST_CHECK_EQUAL( text, std::string( "(kicad_pcb\n\t(version 20240108)\n)\n" ) );
+#endif
+
+    KI_TEST::SCOPED_TEMP_DIR dir( wxS( "kicad_qa_text_mode_line_endings" ) );
+    const wxString           path = dir.PathStr() + wxFileName::GetPathSeparator() + wxS( "t.kicad_pcb" );
+
+    {
+        PRETTIFIED_FILE_OUTPUTFORMATTER formatter( path );
+        formatter.Print( "%s", "(kicad_pcb (version 20240108))" );
+        formatter.Finish();
+    }
+
+    std::string expected = "(kicad_pcb (version 20240108))";
+    KICAD_FORMAT::Prettify( expected );
+    KICAD_FORMAT::ToTextModeLineEndings( expected );
+
+    wxFFile file( path, wxT( "rb" ) );
+    BOOST_REQUIRE( file.IsOpened() );
+
+    std::string saved( static_cast<size_t>( file.Length() ), '\0' );
+    BOOST_REQUIRE_EQUAL( file.Read( saved.data(), saved.size() ), saved.size() );
+    BOOST_CHECK_EQUAL( saved, expected );
+
+    std::string none;
+    KICAD_FORMAT::ToTextModeLineEndings( none );
+    BOOST_CHECK( none.empty() );
 }
 
 

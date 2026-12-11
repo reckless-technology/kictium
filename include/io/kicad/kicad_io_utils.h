@@ -107,6 +107,15 @@ enum class KICOMMON_API FORMAT_MODE
  */
 KICOMMON_API void Prettify( std::string& aSource, FORMAT_MODE aMode = FORMAT_MODE::NORMAL );
 
+/**
+ * Give text the line endings a file written in text mode has on this platform, as #PRETTIFIED_FILE_OUTPUTFORMATTER
+ * writes a board or a schematic: on Windows the C runtime writes each line feed as a carriage return and a line feed,
+ * so each "\n" becomes "\r\n"; elsewhere the text is left as it is.
+ *
+ * @param aText is the text, changed in place.
+ */
+KICOMMON_API void ToTextModeLineEndings( std::string& aText );
+
 } // namespace KICAD_FORMAT
 
 

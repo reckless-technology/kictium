@@ -102,9 +102,10 @@ struct KICOMMON_API HISTORY_FILE_DATA
     std::string                content;      ///< Serialized content (mutually exclusive with sourcePath)
     std::vector<HISTORY_PIECE> pieces;       ///< The file as pieces, joined in order by the background task
     wxString                   sourcePath;   ///< For file-copy savers (small files like .kicad_pro)
-    bool                       prettify = false;
-    KICAD_FORMAT::FORMAT_MODE  formatMode = KICAD_FORMAT::FORMAT_MODE::NORMAL;
-    bool                       removed = false; ///< The file no longer exists and leaves the snapshot
+    /// Prettified, and in text mode's line endings: the bytes a board or a schematic save writes
+    bool                      prettify = false;
+    KICAD_FORMAT::FORMAT_MODE formatMode = KICAD_FORMAT::FORMAT_MODE::NORMAL;
+    bool                      removed = false; ///< The file no longer exists and leaves the snapshot
 
     /**
      * Called on the pool thread once the entry is kept: committed (or found already in the history), or written as an

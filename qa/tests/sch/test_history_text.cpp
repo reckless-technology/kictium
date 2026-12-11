@@ -488,6 +488,7 @@ BOOST_AUTO_TEST_CASE( TheCommitTaskTakesTheKeptText )
             pi.FormatSchematicToFormatter( &formatter, sheet, schematic.get() );
             std::string text = formatter.GetString();
             KICAD_FORMAT::Prettify( text );
+            KICAD_FORMAT::ToTextModeLineEndings( text ); // as a save writes it
             return text;
         };
 
@@ -595,6 +596,7 @@ BOOST_AUTO_TEST_CASE( ASheetCountsAsSavedOnlyOnceTheHistoryStoresIt )
             pi.FormatSchematicToFormatter( &formatter, sheet, schematic.get() );
             std::string text = formatter.GetString();
             KICAD_FORMAT::Prettify( text );
+            KICAD_FORMAT::ToTextModeLineEndings( text ); // as a save writes it
             return text;
         };
 

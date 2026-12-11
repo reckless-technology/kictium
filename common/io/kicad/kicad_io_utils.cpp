@@ -111,6 +111,30 @@ void FormatStreamData( OUTPUTFORMATTER& aOut, const wxStreamBuffer& aStream )
  *  )
  * )
  */
+void ToTextModeLineEndings( [[maybe_unused]] std::string& aText )
+{
+#ifdef _WIN32
+    const size_t lineFeeds = static_cast<size_t>( std::count( aText.begin(), aText.end(), '\n' ) );
+
+    if( lineFeeds == 0 )
+        return;
+
+    std::string translated;
+    translated.reserve( aText.size() + lineFeeds );
+
+    for( char c : aText )
+    {
+        if( c == '\n' )
+            translated.push_back( '\r' );
+
+        translated.push_back( c );
+    }
+
+    aText = std::move( translated );
+#endif
+}
+
+
 void Prettify( std::string& aSource, FORMAT_MODE aMode )
 {
     // Configuration

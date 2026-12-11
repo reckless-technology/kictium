@@ -139,6 +139,17 @@ public:
     static bool BreakStaleLock( const wxString& aProjectPath );
 
     /**
+     * Have a history repository store and restore every file's bytes as they are, whatever the machine's or the
+     * project's git settings say: `core.autocrlf` off in the repository's own config, which outranks the system's
+     * and the user's, and `* -text -ident` in its `info/attributes`, which outranks any `.gitattributes` in the
+     * project folder, the repository's work tree.  Writes only what is not already so.
+     *
+     * @param aRepo is the history repository.
+     * @return true when both are in place.
+     */
+    static bool KeepBytesAsTheyAre( git_repository* aRepo );
+
+    /**
      * Release git repository and index handles early, but keep the file lock.
      */
     void ReleaseRepository();
