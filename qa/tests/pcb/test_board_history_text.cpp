@@ -1056,6 +1056,52 @@ BOOST_AUTO_TEST_CASE( ASnapshotsFileBytesAreTheSavedFile )
 }
 
 
+// The items' pieces are prepared once the text is caught up and shared by the snapshots that follow, and an item that
+// leaves its place ends the prepared list: a snapshot never hands over a list for an order that has changed (#554)
+BOOST_AUTO_TEST_CASE( APreparedSnapshotIsTheBoardAsItIs )
+{
+    load( "../../../demos/pic_programmer/pic_programmer", "pic_programmer" );
+    m_text->Start();
+
+    BOOST_CHECK( !m_text->PrepareSnapshot() );
+    m_text->CatchUpFully();
+    BOOST_CHECK( !m_text->IsSnapshotPrepared() );
+    BOOST_CHECK( m_text->PrepareSnapshot() );
+    BOOST_CHECK( m_text->IsSnapshotPrepared() );
+    BOOST_CHECK( !m_text->PrepareSnapshot() );
+
+    std::optional<BOARD_HISTORY_TEXT::SNAPSHOT> first = m_text->TakeSnapshot();
+    std::optional<BOARD_HISTORY_TEXT::SNAPSHOT> second = m_text->TakeSnapshot();
+    BOOST_REQUIRE( first && second );
+    BOOST_CHECK( first->m_itemPieces == second->m_itemPieces );
+
+    const std::string firstText = first->Join();
+    BOOST_CHECK_EQUAL( firstText, formatWhole( *m_board ) );
+
+    FOOTPRINT*   footprint = m_board->Footprints().front();
+    BOARD_COMMIT commit( &m_toolManager, true, false );
+    commit.Modify( footprint );
+    footprint->Move( VECTOR2I( pcbIUScale.mmToIU( 0.25 ), 0 ) );
+    push( commit );
+    m_text->OnBoardModified();
+
+    BOOST_CHECK( !m_text->IsSnapshotPrepared() );
+    m_text->CatchUpFully();
+    BOOST_CHECK( !m_text->IsSnapshotPrepared() );
+
+    // Not prepared, the snapshot lists the pieces itself and keeps the list for the next
+    std::optional<BOARD_HISTORY_TEXT::SNAPSHOT> third = m_text->TakeSnapshot();
+    BOOST_REQUIRE( third );
+    BOOST_CHECK( third->m_itemPieces != first->m_itemPieces );
+    BOOST_CHECK( m_text->IsSnapshotPrepared() );
+
+    const std::string thirdText = third->Join();
+    BOOST_CHECK_EQUAL( thirdText, formatWhole( *m_board ) );
+    BOOST_CHECK( thirdText != firstText );
+    BOOST_CHECK( first->Join() == firstText );
+}
+
+
 // A zone on every copper layer writes the board's enabled copper layers, so two more copper layers change its text with
 // no notice for it.  Beside an unrelated commit the catch-all does not fire, and only the check of the opening sees it.
 BOOST_AUTO_TEST_CASE( MoreCopperLayersReachAZoneOnEveryLayer )
@@ -1319,27 +1365,31 @@ BOOST_AUTO_TEST_CASE( ZoneFillsAreDeferredPieces )
     BOOST_REQUIRE_GT( filledZones, 0u );
     BOOST_CHECK_EQUAL( first->DeferredCount(), filledZones );
 
-    for( const BOARD_HISTORY_TEXT::PIECE& piece : first->m_pieces )
+    const std::vector<BOARD_HISTORY_TEXT::PIECE> firstPieces = first->Pieces();
+
+    for( const BOARD_HISTORY_TEXT::PIECE& piece : firstPieces )
         BOOST_CHECK_MESSAGE( !piece->IsDeferred() || !piece->IsMade(), "a fill was formatted before anyone asked" );
 
     // Nothing moved, so the second snapshot shares the first's pieces, and what the first makes the second has
     std::optional<BOARD_HISTORY_TEXT::SNAPSHOT> second = m_text->TakeSnapshot();
     BOOST_REQUIRE( second );
-    BOOST_REQUIRE_EQUAL( second->m_pieces.size(), first->m_pieces.size() );
+
+    const std::vector<BOARD_HISTORY_TEXT::PIECE> secondPieces = second->Pieces();
+    BOOST_REQUIRE_EQUAL( secondPieces.size(), firstPieces.size() );
 
     const std::string firstText = first->Join();
     BOOST_CHECK_EQUAL( firstText, formatWhole( *m_board ) );
 
-    for( size_t ii = 0; ii < first->m_pieces.size(); ++ii )
+    for( size_t ii = 0; ii < firstPieces.size(); ++ii )
     {
-        if( !first->m_pieces[ii]->IsDeferred() )
+        if( !firstPieces[ii]->IsDeferred() )
             continue;
 
-        BOOST_CHECK( first->m_pieces[ii]->IsMade() );
+        BOOST_CHECK( firstPieces[ii]->IsMade() );
 
         // The text of the shared piece is the same string object: it was made once
-        BOOST_CHECK( second->m_pieces[ii] == first->m_pieces[ii] );
-        BOOST_CHECK( &second->m_pieces[ii]->Text() == &first->m_pieces[ii]->Text() );
+        BOOST_CHECK( secondPieces[ii] == firstPieces[ii] );
+        BOOST_CHECK( &secondPieces[ii]->Text() == &firstPieces[ii]->Text() );
     }
 
     BOOST_CHECK_EQUAL( second->Join(), firstText );

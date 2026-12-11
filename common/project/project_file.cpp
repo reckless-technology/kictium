@@ -914,10 +914,20 @@ bool PROJECT_FILE::SaveToFile( const wxString& aDirectory, bool aForce )
 
 std::string PROJECT_FILE::SerializeToString()
 {
-    wxCHECK( m_project, "" );
+    LOCALE_IO toCLocale;
 
-    // One C locale for the whole serialization: every nested settings and the dump take one of their own, and on
-    // Windows each outermost one builds and destroys a wxLocale (milliseconds on every autosave)
+    std::function<std::string()> serialize = SerializeLater();
+
+    return serialize ? serialize() : std::string();
+}
+
+
+std::function<std::string()> PROJECT_FILE::SerializeLater()
+{
+    wxCHECK( m_project, {} );
+
+    // One C locale for the whole gathering: every nested settings takes one of its own, and on Windows each outermost
+    // one builds and destroys a wxLocale (milliseconds on every autosave)
     LOCALE_IO toCLocale;
 
     Set( "meta.filename", m_project->GetProjectName() + "." + FILEEXT::ProjectFileExtension );
@@ -926,12 +936,22 @@ std::string PROJECT_FILE::SerializeToString()
 
     try
     {
-        return formatFileContents();
+        return [format = formatFileContentsLater()]() -> std::string
+        {
+            try
+            {
+                return format();
+            }
+            catch( ... )
+            {
+                return std::string();
+            }
+        };
     }
     catch( ... )
     {
         wxLogTrace( traceSettings, wxT( "Error: could not serialize %s" ), GetFullFilename() );
-        return std::string();
+        return {};
     }
 }
 

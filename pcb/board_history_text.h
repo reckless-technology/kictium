@@ -128,11 +128,17 @@ public:
 
     using PIECE = std::shared_ptr<const TEXT_PIECE>;
 
-    /// The board's file at one moment, as pieces to join in order.
+    /// The board's file at one moment, as pieces to join in order: the opening, the items' pieces, the closing.
     struct SNAPSHOT
     {
-        std::vector<PIECE> m_pieces;          ///< the opening, every non-empty item text in file order, the closing
-        uint64_t           m_changeCount = 0; ///< #GetChangeCount when the snapshot was taken
+        PIECE m_opening;
+        /// Every non-empty item text in file order; shared, as prepared, with the cache and other snapshots
+        std::shared_ptr<const std::vector<PIECE>> m_itemPieces;
+        PIECE                                     m_closing;
+        uint64_t                                  m_changeCount = 0; ///< #GetChangeCount when the snapshot was taken
+
+        /// Every piece in order, copied into one list.
+        std::vector<PIECE> Pieces() const;
 
         /// The joined text.  Makes the deferred pieces not yet made, so the first call does their work; the one
         /// place to do that is a pool thread.  Safe to call from any thread, and from several at once.
@@ -267,6 +273,16 @@ public:
      */
     std::optional<SNAPSHOT> TakeSnapshot();
 
+    /**
+     * Prepare the list of the items' pieces a snapshot hands over, so #TakeSnapshot need not make it: one pass over
+     * every item, milliseconds on a large board, for an idle slice rather than the save.  Only while caught up; the
+     * list stays good until an item leaves or enters its place in the order.  Return true when it did the work.
+     */
+    bool PrepareSnapshot();
+
+    /// Caught up, and the items' pieces prepared for the order as it is.
+    bool IsSnapshotPrepared() const;
+
     /// #TakeSnapshot joined into one string.
     std::optional<std::string> GetText();
 
@@ -381,6 +397,9 @@ private:
     /// True if the board state changed since it was read; the state is read again either way.
     bool hasBoardStateChanged();
 
+    /// The items' pieces, prepared or listed now (and kept as prepared).  Only while caught up.
+    std::shared_ptr<const std::vector<PIECE>> itemPieces();
+
     BOARD&                              m_board;
     std::unique_ptr<PCB_IO_KICAD_SEXPR> m_writer;
 
@@ -419,6 +438,13 @@ private:
     BOARD_STATE m_boardState;
     uint64_t    m_changeCount = 0;
     COUNTERS    m_counters;
+
+    /// Moves whenever an item enters or leaves its place in a section, the only ways the items' pieces change
+    uint64_t m_placementCount = 0;
+
+    /// The items' pieces as #PrepareSnapshot or #TakeSnapshot last listed them, at #m_preparedPlacementCount
+    std::shared_ptr<const std::vector<PIECE>> m_preparedItemPieces;
+    uint64_t                                  m_preparedPlacementCount = 0;
 };
 
 #endif // BOARD_HISTORY_TEXT_H

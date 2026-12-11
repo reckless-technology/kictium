@@ -674,7 +674,13 @@ std::string JSON_SETTINGS::formatFileContents()
 {
     LOCALE_IO dummy;
 
-    nlohmann::json toSave = m_internals->m_original;
+    return formatFileContentsLater()();
+}
+
+
+std::function<std::string()> JSON_SETTINGS::formatFileContentsLater()
+{
+    auto toSave = std::make_shared<nlohmann::json>( m_internals->m_original );
 
     for( PARAM_BASE* param : m_params )
     {
@@ -682,13 +688,18 @@ std::string JSON_SETTINGS::formatFileContents()
         {
             nlohmann::json_pointer p = JSON_SETTINGS_INTERNALS::PointerFromString( param->GetJsonPath() );
 
-            toSave[p] = nlohmann::json::object();
+            ( *toSave )[p] = nlohmann::json::object();
         }
     }
 
-    toSave.update( m_internals->begin(), m_internals->end(), /* merge_objects = */ true );
+    toSave->update( m_internals->begin(), m_internals->end(), /* merge_objects = */ true );
 
-    return toSave.dump( 2 ) + '\n';
+    // nlohmann writes a floating-point number with its own conversion, not the C library's, so no locale reaches the
+    // text and the dump needs no LOCALE_IO
+    return [toSave = std::shared_ptr<const nlohmann::json>( std::move( toSave ) )]()
+    {
+        return toSave->dump( 2 ) + '\n';
+    };
 }
 
 

@@ -135,6 +135,17 @@ std::string readTextFile( const wxString& aPath )
 
 std::string historyEntryBytes( const HISTORY_FILE_DATA& aEntry )
 {
+    // In the order the history reads them: the pieces, the content, the source file
+    if( !aEntry.pieces.empty() )
+    {
+        std::string bytes;
+
+        for( const HISTORY_PIECE& piece : aEntry.pieces )
+            bytes += piece.Get();
+
+        return bytes;
+    }
+
     if( !aEntry.content.empty() )
         return aEntry.content;
 

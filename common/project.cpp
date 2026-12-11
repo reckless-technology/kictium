@@ -52,6 +52,60 @@
 #include <local_history.h>
 #include <i18n_utility.h>
 
+#include <mutex>
+#include <wx/ffile.h>
+
+
+namespace
+{
+/**
+ * The project file's text for the local history, dumped from the settings gathered on the interface thread by the pool
+ * thread when it first asks.  Should the dump fail, the file on disk, as the saver took when serializing failed.
+ */
+class PROJECT_FILE_HISTORY_TEXT : public HISTORY_DEFERRED_TEXT
+{
+public:
+    PROJECT_FILE_HISTORY_TEXT( std::function<std::string()> aSerialize, const wxString& aFile ) :
+            m_serialize( std::move( aSerialize ) ),
+            m_file( aFile.ToStdWstring() )
+    {
+    }
+
+    const std::string& Text() const override
+    {
+        std::call_once( m_once,
+                        [this]()
+                        {
+                            m_text = m_serialize();
+                            m_serialize = nullptr;
+
+                            if( m_text.empty() )
+                                m_text = readFile();
+                        } );
+
+        return m_text;
+    }
+
+private:
+    std::string readFile() const
+    {
+        wxFFile file( wxString( m_file ), wxT( "rb" ) );
+
+        if( !file.IsOpened() || file.Length() <= 0 )
+            return std::string();
+
+        std::string bytes( static_cast<size_t>( file.Length() ), '\0' );
+
+        return file.Read( bytes.data(), bytes.size() ) == bytes.size() ? bytes : std::string();
+    }
+
+    mutable std::function<std::string()> m_serialize;
+    const std::wstring                   m_file;
+    mutable std::once_flag               m_once;
+    mutable std::string                  m_text;
+};
+} // namespace
+
 
 PROJECT::PROJECT() :
         m_readOnly( false ),
@@ -594,11 +648,18 @@ HISTORY_SAVER_RESULT PROJECT::SaveToHistory( const wxString& aProjectPath, std::
     HISTORY_FILE_DATA proEntry;
     proEntry.relativePath = projectFn.GetFullName();
 
-    // Board Setup edits live only in RAM until a real save, so snapshot the live state.
+    // Board Setup edits live only in RAM until a real save, so snapshot the live state: gathered here, where the
+    // settings live, and dumped to text by the pool thread
     if( m_projectFile )
-        proEntry.content = m_projectFile->SerializeToString();
+    {
+        if( std::function<std::string()> serialize = m_projectFile->SerializeLater() )
+        {
+            proEntry.pieces.emplace_back(
+                    std::make_shared<const PROJECT_FILE_HISTORY_TEXT>( std::move( serialize ), projectFile ) );
+        }
+    }
 
-    if( proEntry.content.empty() )
+    if( proEntry.pieces.empty() )
         proEntry.sourcePath = projectFile;
 
     aFileData.push_back( std::move( proEntry ) );

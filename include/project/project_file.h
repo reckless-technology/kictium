@@ -116,6 +116,13 @@ public:
      */
     std::string SerializeToString();
 
+    /**
+     * #SerializeToString in two steps: the settings gathered now, on the thread that owns them, and the bytes when the
+     * returned function is called, on any thread.  The function returns an empty string on error; on an error now,
+     * this returns an empty function.
+     */
+    std::function<std::string()> SerializeLater();
+
     bool SaveAs( const wxString& aDirectory, const wxString& aFile );
 
     void SetProject( PROJECT* aProject ) { m_project = aProject; }
