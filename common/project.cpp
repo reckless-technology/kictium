@@ -564,19 +564,32 @@ HISTORY_SAVER_RESULT PROJECT::SaveToHistory( const wxString& aProjectPath, std::
     if( projectFile.IsEmpty() )
         return HISTORY_SAVER_RESULT::NothingToSave;
 
-    wxFileName projectFn( projectFile );
-    wxFileName requestedDir = wxFileName::DirName( aProjectPath );
-    // wxPATH_NORM_ALL is now deprecated.
-    // So define a similar option
-    int norm_opt = wxPATH_NORM_ENV_VARS | wxPATH_NORM_DOTS | wxPATH_NORM_TILDE | wxPATH_NORM_ABSOLUTE | wxPATH_NORM_LONG
-                   | wxPATH_NORM_SHORTCUT;
+    HISTORY_DIRECTORY_CHECK& check = m_historyDirectoryCheck;
 
-    if( !projectFn.Normalize( norm_opt ) || !requestedDir.Normalize( norm_opt ) )
+    // Normalizing asks the file system (long names, shortcuts), so it is done once for the same two paths, not on
+    // every autosave of the interface thread
+    if( check.m_projectFile != projectFile || check.m_requestedPath != aProjectPath )
+    {
+        wxFileName projectFn( projectFile );
+        wxFileName requestedDir = wxFileName::DirName( aProjectPath );
+        // wxPATH_NORM_ALL is now deprecated.
+        // So define a similar option
+        int norm_opt = wxPATH_NORM_ENV_VARS | wxPATH_NORM_DOTS | wxPATH_NORM_TILDE | wxPATH_NORM_ABSOLUTE
+                       | wxPATH_NORM_LONG | wxPATH_NORM_SHORTCUT;
+
+        check.m_projectFile = projectFile;
+        check.m_requestedPath = aProjectPath;
+
+        // Savers are handed the project directory, not the project file
+        check.m_isInRequestedDirectory = projectFn.Normalize( norm_opt ) && requestedDir.Normalize( norm_opt )
+                                         && projectFn.GetPath() == requestedDir.GetPath();
+        check.m_normalizedProjectFile = projectFn.GetFullPath();
+    }
+
+    if( !check.m_isInRequestedDirectory )
         return HISTORY_SAVER_RESULT::NothingToSave;
 
-    // Savers are handed the project directory, not the project file
-    if( projectFn.GetPath() != requestedDir.GetPath() )
-        return HISTORY_SAVER_RESULT::NothingToSave;
+    const wxFileName projectFn( check.m_normalizedProjectFile );
 
     HISTORY_FILE_DATA proEntry;
     proEntry.relativePath = projectFn.GetFullName();

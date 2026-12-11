@@ -26,6 +26,7 @@
 #include <settings/json_settings_internals.h>
 #include <project/project_file.h>
 #include <jobs/job_export_pcb_idf.h>
+#include <locale_io.h>
 #include <project/board_project_settings_params.h>
 #include <settings/common_settings.h>
 #include <settings/parameters.h>
@@ -914,6 +915,10 @@ bool PROJECT_FILE::SaveToFile( const wxString& aDirectory, bool aForce )
 std::string PROJECT_FILE::SerializeToString()
 {
     wxCHECK( m_project, "" );
+
+    // One C locale for the whole serialization: every nested settings and the dump take one of their own, and on
+    // Windows each outermost one builds and destroys a wxLocale (milliseconds on every autosave)
+    LOCALE_IO toCLocale;
 
     Set( "meta.filename", m_project->GetProjectName() + "." + FILEEXT::ProjectFileExtension );
 

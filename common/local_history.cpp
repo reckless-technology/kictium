@@ -420,24 +420,36 @@ void LOCAL_HISTORY::NoteFileChange( const wxString& aFile )
 }
 
 
-void LOCAL_HISTORY::RegisterSaver( const void* aSaverObject, const HISTORY_SAVER& aSaver,
-                                   const std::weak_ptr<void>& aLifetime )
+std::vector<LOCAL_HISTORY::SAVER_ENTRY>::iterator LOCAL_HISTORY::findSaver( const void* aSaverObject )
 {
-    if( m_savers.find( aSaverObject ) != m_savers.end() )
+    return std::find_if( m_savers.begin(), m_savers.end(),
+                         [aSaverObject]( const SAVER_ENTRY& aEntry )
+                         {
+                             return aEntry.object == aSaverObject;
+                         } );
+}
+
+
+void LOCAL_HISTORY::RegisterSaver( const void* aSaverObject, const HISTORY_SAVER& aSaver,
+                                   const std::weak_ptr<void>& aLifetime, bool aIsAlwaysReady )
+{
+    if( findSaver( aSaverObject ) != m_savers.end() )
     {
         wxLogTrace( traceAutoSave, wxS( "[history] Saver %p already registered, skipping" ), aSaverObject );
         return;
     }
 
     SAVER_ENTRY entry;
+    entry.object = aSaverObject;
     entry.saver = aSaver;
     entry.lifetime = aLifetime;
+    entry.isAlwaysReady = aIsAlwaysReady;
 
     // The token is alive here, so lock() succeeding marks this saver for liveness tracking.  When
     // the owning document is later freed the token expires and the saver-runner drops the saver.
     entry.tracked = aLifetime.lock() != nullptr;
 
-    m_savers[aSaverObject] = std::move( entry );
+    m_savers.push_back( std::move( entry ) );
     wxLogTrace( traceAutoSave, wxS( "[history] Registered saver %p (total=%zu)" ), aSaverObject, m_savers.size() );
 }
 
@@ -475,16 +487,31 @@ void LOCAL_HISTORY::RegisterProjectSaver( PROJECT* aProject )
 
                 return aProject->SaveToHistory( aProjectPath, aFileData, aMustComplete );
             },
-            aProject->GetHistoryLifetimeToken() );
+            aProject->GetHistoryLifetimeToken(), true );
 }
 
 
 bool LOCAL_HISTORY::collectSaverFiles( const wxString& aProjectPath, bool aMustComplete,
                                        std::vector<HISTORY_FILE_DATA>& aFileData )
 {
-    for( const auto& [saverObject, entry] : m_savers )
+    // The documents first: one that is not ready ends an autosave round before the always-ready savers (the
+    // project's files, a serialization every round) do work that would be thrown away
+    std::vector<const SAVER_ENTRY*> order;
+
+    for( const bool isAlwaysReady : { false, true } )
     {
-        const size_t before = aFileData.size();
+        for( const SAVER_ENTRY& entry : m_savers )
+        {
+            if( entry.isAlwaysReady == isAlwaysReady )
+                order.push_back( &entry );
+        }
+    }
+
+    for( const SAVER_ENTRY* entryPtr : order )
+    {
+        const SAVER_ENTRY& entry = *entryPtr;
+        const void*        saverObject = entry.object;
+        const size_t       before = aFileData.size();
 
         switch( entry.saver( aProjectPath, aFileData, aMustComplete ) )
         {
@@ -521,18 +548,13 @@ bool LOCAL_HISTORY::collectSaverFiles( const wxString& aProjectPath, bool aMustC
 
 void LOCAL_HISTORY::pruneExpiredSavers()
 {
-    std::vector<const void*> expired;
-
     // A tracked saver whose owning document has been freed must be dropped before any saver runs;
     // probing the freed object is itself the autosave-saver use-after-free we are guarding against.
-    for( const auto& [saverObject, entry] : m_savers )
-    {
-        if( entry.tracked && entry.lifetime.expired() )
-            expired.push_back( saverObject );
-    }
-
-    for( const void* obj : expired )
-        m_savers.erase( obj );
+    std::erase_if( m_savers,
+                   []( const SAVER_ENTRY& aEntry )
+                   {
+                       return aEntry.tracked && aEntry.lifetime.expired();
+                   } );
 }
 
 
@@ -540,7 +562,7 @@ void LOCAL_HISTORY::UnregisterSaver( const void* aSaverObject )
 {
     WaitForPendingSave();
 
-    auto it = m_savers.find( aSaverObject );
+    auto it = findSaver( aSaverObject );
 
     if( it != m_savers.end() )
     {
@@ -571,10 +593,10 @@ bool LOCAL_HISTORY::RunRegisteredSaversAndCommit( const wxString& aProjectPath, 
         return true;
     }
 
-    if( !isProjectDirectory( aProjectPath ) )
+    // Init answers true only for a project directory, from what it remembers once it has opened the history, so most
+    // autosaves scan the directory no more; a failed Init still saves when the directory is a project's
+    if( !Init( aProjectPath ) && !isProjectDirectory( aProjectPath ) )
         return false;
-
-    Init( aProjectPath );
 
     wxLogTrace( traceAutoSave,
                 wxS( "[history] RunRegisteredSaversAndCommit start project='%s' title='%s' savers=%zu tag='%s'" ),
@@ -1249,15 +1271,31 @@ bool LOCAL_HISTORY::CommitPending()
 }
 
 
+bool LOCAL_HISTORY::isInitialized( const wxString& aProjectPath, const wxString& aHistoryPath )
+{
+    std::lock_guard<std::mutex> lock( m_initializedHistoryMutex );
+
+    return !m_initializedHistory.IsEmpty() && aProjectPath == m_initializedProject
+           && aHistoryPath == m_initializedHistory
+           && wxDirExists( wxFileName( aHistoryPath, wxEmptyString ).GetPathWithSep() + wxS( ".git" ) );
+}
+
+
 bool LOCAL_HISTORY::Init( const wxString& aProjectPath )
 {
+    const bool isEnabled = localHistoryEnabled();
+    wxString   hist = isEnabled ? historyPath( aProjectPath ) : wxString();
+
+    // Opened or created before: a stat of its .git directory on every autosave, not a scan of the project directory
+    // and a repository open
+    if( isEnabled && isInitialized( aProjectPath, hist ) )
+        return true;
+
     if( !isProjectDirectory( aProjectPath ) )
         return false;
 
-    if( !localHistoryEnabled() )
+    if( !isEnabled )
         return true;
-
-    wxString hist = historyPath( aProjectPath );
 
     if( !wxDirExists( hist ) )
     {
@@ -1315,6 +1353,10 @@ bool LOCAL_HISTORY::Init( const wxString& aProjectPath )
     }
 
     git_repository_free( rawRepo );
+
+    std::lock_guard<std::mutex> lock( m_initializedHistoryMutex );
+    m_initializedProject = aProjectPath;
+    m_initializedHistory = hist;
 
     return true;
 }
