@@ -411,6 +411,18 @@ private:
 
     /// Sentinel whose expiry signals to LOCAL_HISTORY that this project has been destroyed.
     std::shared_ptr<void> m_historyLifetime = std::make_shared<char>();
+
+    /// SaveToHistory's check that the project file is in the directory it is asked for, kept for the same two
+    /// paths: normalizing them asks the file system for long names, too slow for every autosave
+    struct HISTORY_DIRECTORY_CHECK
+    {
+        wxString m_projectFile;           ///< #GetProjectFullName when checked
+        wxString m_requestedPath;         ///< the directory asked for
+        wxString m_normalizedProjectFile; ///< the project file, normalized
+        bool     m_isInRequestedDirectory = false;
+    };
+
+    HISTORY_DIRECTORY_CHECK m_historyDirectoryCheck;
 };
 
 

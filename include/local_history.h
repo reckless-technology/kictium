@@ -29,6 +29,7 @@
 #include <vector>
 #include <set>
 #include <map>
+#include <mutex>
 #include <functional>
 #include <cstdint>
 #include <optional>
@@ -173,7 +174,9 @@ public:
     LOCAL_HISTORY();
     ~LOCAL_HISTORY();
 
-    /** Initialize the local history repository for the given project path. */
+    /** Initialize the local history repository for the given project path.  Once a history directory has been
+     *  opened or created, a later call for it checks only that its .git directory is still there: every autosave
+     *  calls this, and opening the repository costs file-system work on the interface thread. */
     bool Init( const wxString& aProjectPath );
 
     /** Commit the given files to the local history repository. */
@@ -196,9 +199,12 @@ public:
      *         an expired token makes the saver-runner skip and drop the saver instead of invoking a
      *         callback that would dereference a freed document.  The autosave timer is shared across
      *         editor frames, so a saver can outlive the document it captures unless its lifetime is
-     *         tracked here. */
+     *         tracked here.
+     *  @param aIsAlwaysReady True for a saver that never answers HISTORY_SAVER_RESULT::NotReady (the project's
+     *         own files).  Such savers run after every other, so a document that is not ready ends an autosave
+     *         round before they do their work. */
     void RegisterSaver( const void* aSaverObject, const HISTORY_SAVER& aSaver,
-                        const std::weak_ptr<void>& aLifetime = {} );
+                        const std::weak_ptr<void>& aLifetime = {}, bool aIsAlwaysReady = false );
 
     /** Register \a aProject's own files (project, rules and library tables) for history snapshots.
      *  Every editor may call this; the project is registered once. */
@@ -385,7 +391,8 @@ private:
      *  bytes, so the close-time size check rarely finds anything to do. */
     void scheduleCompaction( const wxString& aProjectPath, size_t aLooseLimit );
 
-    /** Ask every saver for its files, in order, on the calling thread.  The entries of a saver that answers
+    /** Ask every saver for its files on the calling thread: the savers that may not be ready (the documents) in the
+     *  order they registered, then the always-ready ones.  The entries of a saver that answers
      *  NothingToSave are dropped.  A NotReady answer to an autosave ends the round and returns false, with no
      *  entries kept: the cycle commits nothing.  An explicit save may not be answered NotReady, so that answer is
      *  logged and the saver counts as having nothing. */
@@ -400,13 +407,26 @@ private:
     // untracked one (a default-constructed weak_ptr is indistinguishable from an expired one).
     struct SAVER_ENTRY
     {
+        const void*         object = nullptr;
         HISTORY_SAVER       saver;
         std::weak_ptr<void> lifetime;
         bool                tracked = false;
+        bool                isAlwaysReady = false;
     };
 
-    std::set<wxString>                 m_pendingFiles;
-    std::map<const void*, SAVER_ENTRY> m_savers;
+    std::vector<SAVER_ENTRY>::iterator findSaver( const void* aSaverObject );
+
+    std::set<wxString>       m_pendingFiles;
+    std::vector<SAVER_ENTRY> m_savers; ///< In registration order, never in the order of their addresses
+
+    /// #Init opened or created the history of @a aProjectPath at @a aHistoryPath, and its .git directory is still there
+    bool isInitialized( const wxString& aProjectPath, const wxString& aHistoryPath );
+
+    /// The project directory and history directory #Init last opened or created a repository for, so a later call
+    /// for them need neither scan the project directory nor open the repository again
+    wxString   m_initializedProject;
+    wxString   m_initializedHistory;
+    std::mutex m_initializedHistoryMutex;
 
     std::atomic<bool> m_saveInProgress{ false };
     std::future<bool> m_pendingFuture;

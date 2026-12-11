@@ -42,6 +42,7 @@
 #include <wx/filename.h>
 
 #include <atomic>
+#include <filesystem>
 #include <memory>
 #include <string>
 #include <thread>
@@ -858,6 +859,125 @@ BOOST_AUTO_TEST_CASE( AFileFromDiskIsStoredAsItIsWhateverGitIsTold )
     git_oid id;
     BOOST_REQUIRE_EQUAL( git_odb_hash( &id, bytes.data(), bytes.size(), GIT_OBJECT_BLOB ), 0 );
     BOOST_CHECK_EQUAL( headBlobId( project.Root(), "p.kicad_pcb" ), std::string( git_oid_tostr_s( &id ) ) );
+}
+
+
+// The documents run first, in the order they registered (never in the order of their addresses), and the always-ready
+// savers last: an autosave a document is not ready for costs no always-ready saver's work (#554).  An explicit save
+// still asks every saver.
+BOOST_AUTO_TEST_CASE( AnAutosaveADocumentIsNotReadyForRunsNoAlwaysReadySaver )
+{
+    LIBGIT2_SCOPE          libgit;
+    SCOPED_BACKUP_SETTINGS backup( BACKUP_FORMAT::INCREMENTAL );
+    PROJECT_DIR            project( wxS( "kicad_qa_pieces_saver_order" ) );
+
+    LOCAL_HISTORY history;
+
+    auto alwaysReadyCalls = std::make_shared<std::atomic<int>>( 0 );
+    auto laterDocumentCalls = std::make_shared<std::atomic<int>>( 0 );
+    auto isReady = std::make_shared<std::atomic<bool>>( false );
+
+    // Registered first, as the project's saver is, before any document
+    int alwaysReadyKey = 0;
+    history.RegisterSaver(
+            &alwaysReadyKey,
+            [alwaysReadyCalls]( const wxString&, std::vector<HISTORY_FILE_DATA>& aFileData, bool )
+            {
+                ++*alwaysReadyCalls;
+                HISTORY_FILE_DATA entry;
+                entry.relativePath = wxS( "p.kicad_pro" );
+                entry.content = "{ \"edited\": true }\n";
+                aFileData.push_back( std::move( entry ) );
+                return HISTORY_SAVER_RESULT::Produced;
+            },
+            {}, true );
+
+    // Two documents whose addresses run against their registration: the one registered first is the one not ready
+    int documentKeys[2] = { 0, 0 };
+    history.RegisterSaver( &documentKeys[1],
+                           [isReady]( const wxString&, std::vector<HISTORY_FILE_DATA>& aFileData, bool )
+                           {
+                               if( !*isReady )
+                                   return HISTORY_SAVER_RESULT::NotReady;
+
+                               HISTORY_FILE_DATA entry;
+                               entry.relativePath = wxS( "p.kicad_pcb" );
+                               entry.content = "(kicad_pcb (version 20240108) (edited yes))\n";
+                               aFileData.push_back( std::move( entry ) );
+                               return HISTORY_SAVER_RESULT::Produced;
+                           } );
+    history.RegisterSaver( &documentKeys[0],
+                           [laterDocumentCalls]( const wxString&, std::vector<HISTORY_FILE_DATA>&, bool )
+                           {
+                               ++*laterDocumentCalls;
+                               return HISTORY_SAVER_RESULT::NothingToSave;
+                           } );
+
+    bool isNotReady = false;
+
+    BOOST_CHECK(
+            !history.RunRegisteredSaversAndCommit( project.Root(), wxS( "Autosave" ), wxEmptyString, &isNotReady ) );
+    history.WaitForPendingSave();
+
+    BOOST_CHECK( isNotReady );
+    BOOST_CHECK_EQUAL( alwaysReadyCalls->load(), 0 );
+    BOOST_CHECK_EQUAL( laterDocumentCalls->load(), 0 );
+
+    // An explicit save asks every saver, the not-ready document included
+    BOOST_CHECK( history.RunRegisteredSaversAndCommit( project.Root(), wxS( "PCB Save" ), wxS( "pcb" ), &isNotReady ) );
+    BOOST_CHECK_EQUAL( alwaysReadyCalls->load(), 1 );
+    BOOST_CHECK_EQUAL( laterDocumentCalls->load(), 1 );
+    BOOST_CHECK( !headBlobId( project.Root(), "p.kicad_pro" ).empty() );
+
+    // Once the document is ready, an autosave runs every saver and commits
+    *isReady = true;
+
+    BOOST_CHECK(
+            history.RunRegisteredSaversAndCommit( project.Root(), wxS( "Autosave" ), wxEmptyString, &isNotReady ) );
+    history.WaitForPendingSave();
+
+    BOOST_CHECK( !isNotReady );
+    BOOST_CHECK_EQUAL( alwaysReadyCalls->load(), 2 );
+    BOOST_CHECK_EQUAL( laterDocumentCalls->load(), 2 );
+    BOOST_CHECK( !headBlobId( project.Root(), "p.kicad_pcb" ).empty() );
+
+    history.UnregisterSaver( &alwaysReadyKey );
+    history.UnregisterSaver( &documentKeys[0] );
+    history.UnregisterSaver( &documentKeys[1] );
+}
+
+
+// Init opens or creates the repository once, and does so again when it has gone (#554)
+BOOST_AUTO_TEST_CASE( InitCreatesTheRepositoryAgainOnceItHasGone )
+{
+    LIBGIT2_SCOPE          libgit;
+    SCOPED_BACKUP_SETTINGS backup( BACKUP_FORMAT::INCREMENTAL );
+    PROJECT_DIR            project( wxS( "kicad_qa_pieces_init_again" ) );
+
+    LOCAL_HISTORY  history;
+    const wxString gitDir = project.Path( wxS( ".history" ) ) + wxFileName::GetPathSeparator() + wxS( ".git" );
+
+    BOOST_REQUIRE( history.Init( project.Root() ) );
+    BOOST_REQUIRE( wxDirExists( gitDir ) );
+
+    // The second call is the one every autosave makes
+    BOOST_CHECK( history.Init( project.Root() ) );
+
+    // What it remembers is that project's: a directory without a project is still no project
+    const wxString notProject = project.Path( wxS( "not_a_project" ) );
+    BOOST_REQUIRE( wxFileName::Mkdir( notProject ) );
+    BOOST_CHECK( !history.Init( notProject ) );
+    BOOST_CHECK( history.Init( project.Root() ) );
+
+    // git writes its objects read-only, which the standard library's removal deletes on every platform
+    std::error_code removeError;
+    std::filesystem::remove_all( project.Path( wxS( ".history" ) ).ToStdWstring(), removeError );
+    BOOST_REQUIRE_MESSAGE( !removeError, removeError.message() );
+    BOOST_REQUIRE( !wxDirExists( gitDir ) );
+
+    BOOST_CHECK( history.Init( project.Root() ) );
+    BOOST_CHECK( wxDirExists( gitDir ) );
+    BOOST_CHECK( history.CommitFullProjectSnapshot( project.Root(), wxS( "After" ) ) );
 }
 
 
