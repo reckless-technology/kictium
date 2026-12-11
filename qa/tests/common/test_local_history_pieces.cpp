@@ -30,6 +30,7 @@
 #include <local_history.h>
 #include <pgm_base.h>
 #include <project.h>
+#include <richio.h>
 #include <scoped_set_reset.h>
 #include <settings/common_settings.h>
 #include <settings/settings_manager.h>
@@ -666,6 +667,7 @@ BOOST_AUTO_TEST_CASE( ZipModeWritesTheSameRecoveryFileFromPieces )
     const std::string document = sampleDocument();
     std::string       prettified = document;
     KICAD_FORMAT::Prettify( prettified );
+    KICAD_FORMAT::ToTextModeLineEndings( prettified ); // as a save writes it
 
     for( const bool isPrettified : { false, true } )
     {
@@ -783,6 +785,79 @@ BOOST_AUTO_TEST_CASE( ZipModeStoresAHandOverOnceItsFileIsWritten )
     BOOST_CHECK( handOver.IsStored( 1 ) );
 
     history.UnregisterSaver( &history );
+}
+
+
+// A prettified hand-over is stored byte for byte as a save writes the file, on every platform: in text mode, so on
+// Windows with CRLF (issue 611)
+BOOST_AUTO_TEST_CASE( APrettifiedHandOverIsStoredAsASaveWritesIt )
+{
+    LIBGIT2_SCOPE            libgit;
+    SCOPED_BACKUP_SETTINGS   backup( BACKUP_FORMAT::INCREMENTAL );
+    PROJECT_DIR              project( wxS( "kicad_qa_pieces_as_saved" ) );
+    KI_TEST::SCOPED_TEMP_DIR elsewhere( wxS( "kicad_qa_pieces_as_saved_file" ) );
+
+    const std::string document = sampleDocument();
+    const wxString    savedPath = elsewhere.PathStr() + wxFileName::GetPathSeparator() + wxS( "p.kicad_pcb" );
+
+    {
+        PRETTIFIED_FILE_OUTPUTFORMATTER formatter( savedPath );
+        formatter.Print( "%s", document.c_str() );
+        formatter.Finish();
+    }
+
+    const std::string saved = readFile( savedPath );
+
+    LOCAL_HISTORY history;
+    history.RegisterSaver( &history, saverOf(
+                                             [&]( HISTORY_FILE_DATA& aEntry )
+                                             {
+                                                 aEntry.pieces = piecesOf( document );
+                                                 aEntry.prettify = true;
+                                             } ) );
+
+    BOOST_REQUIRE( history.RunRegisteredSaversAndCommit( project.Root(), wxS( "Autosave" ) ) );
+    history.WaitForPendingSave();
+
+    git_oid id;
+    BOOST_REQUIRE_EQUAL( git_odb_hash( &id, saved.data(), saved.size(), GIT_OBJECT_BLOB ), 0 );
+    BOOST_CHECK_EQUAL( headBlobId( project.Root(), "p.kicad_pcb" ), std::string( git_oid_tostr_s( &id ) ) );
+
+    history.UnregisterSaver( &history );
+}
+
+
+// A file the history reads from disk is stored as it is, whatever git is told: a user's core.autocrlf, or the
+// project's own .gitattributes, since the project folder is the history repository's work tree (issue 611)
+BOOST_AUTO_TEST_CASE( AFileFromDiskIsStoredAsItIsWhateverGitIsTold )
+{
+    LIBGIT2_SCOPE            libgit;
+    SCOPED_BACKUP_SETTINGS   backup( BACKUP_FORMAT::INCREMENTAL );
+    PROJECT_DIR              project( wxS( "kicad_qa_history_as_it_is" ) );
+    KI_TEST::SCOPED_TEMP_DIR home( wxS( "kicad_qa_history_as_it_is_home" ) );
+
+    // In place of the user's own global config: one that converts line endings on the way in
+    writeFile( home.PathStr() + wxFileName::GetPathSeparator() + wxS( ".gitconfig" ), "[core]\n\tautocrlf = true\n" );
+    BOOST_REQUIRE_EQUAL(
+            git_libgit2_opts( GIT_OPT_SET_SEARCH_PATH, GIT_CONFIG_LEVEL_GLOBAL, home.PathStr().utf8_string().c_str() ),
+            0 );
+
+    struct DEFAULT_SEARCH_PATH_AFTER
+    {
+        ~DEFAULT_SEARCH_PATH_AFTER() { git_libgit2_opts( GIT_OPT_SET_SEARCH_PATH, GIT_CONFIG_LEVEL_GLOBAL, nullptr ); }
+    } defaultAfter;
+
+    writeFile( project.Path( wxS( ".gitattributes" ) ), "* text eol=lf\n" );
+
+    const std::string bytes = "(kicad_pcb\r\n\t(version 20240108)\r\n)\r\n";
+    writeFile( project.Path( wxS( "p.kicad_pcb" ) ), bytes );
+
+    LOCAL_HISTORY history;
+    BOOST_REQUIRE( history.CommitFullProjectSnapshot( project.Root(), wxS( "Initial" ) ) );
+
+    git_oid id;
+    BOOST_REQUIRE_EQUAL( git_odb_hash( &id, bytes.data(), bytes.size(), GIT_OBJECT_BLOB ), 0 );
+    BOOST_CHECK_EQUAL( headBlobId( project.Root(), "p.kicad_pcb" ), std::string( git_oid_tostr_s( &id ) ) );
 }
 
 

@@ -174,8 +174,12 @@ static ENTRY_BYTES readEntryBytes( const HISTORY_FILE_DATA& aEntry, std::string&
         return readFileContent( aEntry.sourcePath, aBytes ) ? ENTRY_BYTES::Ready : ENTRY_BYTES::Failed;
     }
 
+    // A prettified entry is a board or a schematic, which a save writes in text mode: on Windows with CRLF
     if( aEntry.prettify )
+    {
         KICAD_FORMAT::Prettify( aBytes, aEntry.formatMode );
+        KICAD_FORMAT::ToTextModeLineEndings( aBytes );
+    }
 
     return ENTRY_BYTES::Ready;
 }

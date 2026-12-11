@@ -197,6 +197,11 @@ bool HISTORY_LOCK_MANAGER::openRepository()
         return false;
     }
 
+    // A user's line-ending settings or the project's attributes must not change what the history stores or restores
+    if( !KeepBytesAsTheyAre( m_repo ) )
+        wxLogTrace( HISTORY_LOCK_TRACE, wxS( "Could not set the history to keep bytes as they are: %s" ),
+                    KIGIT_COMMON::GetLastGitError() );
+
     // libgit2 will not read .history/.gitignore on its own (it sits outside the workdir).
     // Inject its rules so users can edit that file and have them honoured.
     wxFileName ignoreFile( m_historyPath, wxS( ".gitignore" ) );
@@ -268,6 +273,60 @@ bool HISTORY_LOCK_MANAGER::BreakStaleLock( const wxString& aProjectPath )
     // Claim the abandoned lock before removing it, so a concurrent owner cannot be unlinked.
     LOCKFILE lock( historyLockPath( aProjectPath ), true );
     return lock.Locked();
+}
+
+
+bool HISTORY_LOCK_MANAGER::KeepBytesAsTheyAre( git_repository* aRepo )
+{
+    if( !aRepo )
+        return false;
+
+    bool        isKept = false;
+    git_config* config = nullptr;
+    git_config* local = nullptr;
+
+    if( git_repository_config( &config, aRepo ) == 0
+        && git_config_open_level( &local, config, GIT_CONFIG_LEVEL_LOCAL ) == 0 )
+    {
+        int autocrlf = 1;
+
+        // Absent from the repository's own config, the system's or the user's value would apply
+        isKept = ( git_config_get_bool( &autocrlf, local, "core.autocrlf" ) == 0 && !autocrlf )
+                 || git_config_set_bool( local, "core.autocrlf", false ) == 0;
+    }
+
+    git_config_free( local );
+    git_config_free( config );
+
+    const char* rule = "* -text -ident";
+    wxFileName  attributes( wxString::FromUTF8( git_repository_path( aRepo ) ), wxS( "attributes" ) );
+    attributes.AppendDir( wxS( "info" ) );
+
+    wxString content;
+
+    if( attributes.FileExists() )
+    {
+        wxFFile existing( attributes.GetFullPath(), wxT( "rb" ) );
+
+        if( !existing.IsOpened() || !existing.ReadAll( &content ) )
+            return false;
+    }
+
+    if( content.Contains( rule ) )
+        return isKept;
+
+    if( !attributes.DirExists() && !attributes.Mkdir( wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL ) )
+        return false;
+
+    wxFFile file( attributes.GetFullPath(), wxT( "ab" ) );
+
+    if( !file.IsOpened() )
+        return false;
+
+    if( !content.IsEmpty() && !content.EndsWith( wxS( "\n" ) ) )
+        file.Write( wxS( "\n" ) );
+
+    return file.Write( wxString::FromUTF8( rule ) + wxS( "\n" ) ) && isKept;
 }
 
 
