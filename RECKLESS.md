@@ -224,7 +224,8 @@ lands in the middle of fixes in progress (#24). When it is:
 4. Build with clang-20 and run the Altium import suites (`qa_sch` and `qa_pcb`, `Altium*`). Compare the
    warning count with the previous build.
 5. `git push --force-with-lease=reckless/main:<old head> origin rebase/YYYY-MM-DD:reckless/main`, then rebase any
-   open `fix/*` branches onto the new `reckless/main`.
+   open `fix/*` branches onto the new `reckless/main`, and run CI by hand on it (`gh workflow run ci.yml --ref
+   reckless/main`): a push runs nothing (#613).
 6. Install. Comment on the rebase's issue with the old and new upstream base, the number of our commits and the test
    results.
 
@@ -326,8 +327,12 @@ completion), and are the baseline for the move.
 - **Every pull request:** `checks` (source checks, formatting of the whole tree, metadata) and `linux` (build with
   warnings as errors, every ctest test except the UI suite, then the UI smoke suite, its cases side by side, each in
   its own Xvfb).
-- **Every push to `reckless/main`, and by hand:** those two plus `windows` and `macos`. Neither of the last two runs on
-  a pull request, so a Windows or macOS break shows after the merge.
+- **By hand** (`gh workflow run ci.yml --ref <branch>`): those two plus `windows` and `macos`. Neither of the last two
+  runs on a pull request. An integration batch gets a run by hand on its branch before it lands, so a Windows or macOS
+  break shows before the merge.
+- **A push to `reckless/main` runs nothing** (#613). A batch lands through a pull request as the identical tree its run
+  by hand passed, so a push run would only repeat it. Anything that reaches `reckless/main` another way (the upstream
+  rebase below) gets a run by hand on `reckless/main` afterward.
 - **Documentation or whitespace alone builds nothing** (#563). A first job, `changes`, classifies the change with
   `.github/scripts/classify-changes.py`; when every file is documentation or a whitespace-only edit, `linux`, `windows`
   and `macos` are skipped, which counts as passed. Documentation is `docs/`, Markdown outside `calc/`, `pcb/` and `sch/`
@@ -354,9 +359,9 @@ Toolchains:
   `KICAD_HOUSE_THEME` finds Xcode's `actool` for the accent color. Homebrew dependencies; ccache; `-g1`. It sets
   `KICAD_WERROR=ON` explicitly. Its deployment target is still 15.0 (`MACOS_MIN_VERSION`), whatever the machine runs.
 
-Scheduling: a push run on `reckless/main` is never cancelled once running. The concurrency group holds one running and
-one pending run, so a newer push replaces a pending one, which ends `cancelled` without starting a job. Quick
-successive merges therefore skip the intermediate runs.
+Scheduling: a run by hand is never cancelled once running. The concurrency group holds one running and one pending
+run per branch, so a newer run by hand replaces a pending one, which ends `cancelled` without starting a job. A new
+pull request run cancels the previous one for the same pull request.
 
 Caches: every job keeps everything on the machine that runs it, shared by every branch, so nothing is restored from
 or saved to the Actions cache, and each install step installs only what is missing:

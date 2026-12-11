@@ -5,15 +5,15 @@
 #   linux    Our Linux machines (Ubuntu 24.04 based), clang 20, a ccache kept on the machine. Builds with warnings as
 #            errors, runs every ctest test except the UI suite (qa_common, qa_sch, qa_pcb, qa_cli through pytest, the
 #            version and product-name checks), then runs the UI smoke suite (each case in its own Xvfb, side by side)
-#            as a gating step. Runs on every pull request and every push.
+#            as a gating step. Runs on every pull request and every run by hand.
 #   windows  Our Windows machine, MSVC /W4 /WX, vcpkg in manifest mode, ccache.
 #   macos    Our arm64 Mac, Xcode's Apple clang, Homebrew dependencies, ccache, built for macOS 15.0 whatever the
 #            machine runs.
 # changes and checks run on the short-job runners (`light`).
-# Pull requests run the linux job only. windows and macos run on a push to reckless/main and by hand
-# (workflow_dispatch), not on pull requests: the owner's decision of 2026-11-30, Linux-first while the macOS runner's
-# concurrency is the bottleneck. A push run on reckless/main is never cancelled. A change of documentation or
-# whitespace alone builds nothing: the changes job classifies it first (#563).
+# Pull requests run the linux job only. windows and macos run by hand (workflow_dispatch), not on pull requests: the
+# owner's decision of 2026-11-30. A push to reckless/main runs nothing (#613): a batch runs every job on its own
+# branch by hand, then lands the identical tree through a pull request, so a push run would repeat it. A change of
+# documentation or whitespace alone builds nothing: the changes job classifies it first (#563).
 # Caches (RECKLESS.md, "CI"): every job keeps its caches, and windows and macos their tools and build trees too, on the
 # machine that runs it, shared by every branch, so nothing is restored from or saved to the Actions cache. The Linux
 # and macOS objects are compiled with -g1: line tables and function names, which backtraces and the tests need, and
@@ -25,8 +25,6 @@ on:
   pull_request:
     branches: [ reckless/main ]
     types: [ opened, synchronize, reopened, ready_for_review ]
-  push:
-    branches: [ reckless/main ]
   workflow_dispatch:
     inputs:
       fresh:
@@ -34,8 +32,8 @@ on:
         type: boolean
         default: false
 
-# A new pull request run supersedes the previous one for the same branch. A push to reckless/main is never cancelled,
-# so its run always finishes.
+# A new pull request run supersedes the previous one for the same branch. A run by hand is never cancelled, so it
+# always finishes; a second one on the same branch waits for it.
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -70,8 +68,6 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" = pull_request ]; then
             base=$(git merge-base "${{ github.event.pull_request.base.sha }}" HEAD)
-          elif [ "${{ github.event_name }}" = push ]; then
-            base="${{ github.event.before }}"
           else
             base=""
           fi
@@ -96,14 +92,14 @@ jobs:
           fetch-depth: 0
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
-      # The commit the change is measured from: where the pull request left reckless/main, or what a push replaced
+      # The commit the change is measured from: where the pull request left reckless/main (a run by hand has none)
       - name: Find the base commit
         id: base
         run: |
           if [ "${{ github.event_name }}" = pull_request ]; then
             base=$(git merge-base "${{ github.event.pull_request.base.sha }}" HEAD)
           else
-            base="${{ github.event.before }}"
+            base=""
           fi
           if [ -z "${base//0/}" ] || ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
             echo "No base commit for this run; the diff checks are skipped"
