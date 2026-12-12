@@ -21,22 +21,22 @@ if( KICAD_BUILD_QUICKLOOK )
     add_dependencies( kicad kicad_model_quicklook )
 
     install( DIRECTORY "${KICAD_QUICKLOOK_PREVIEW_APPEX}"
-        DESTINATION "${OSX_BUNDLE_INSTALL_DIR}/Contents/PlugIns"
+        DESTINATION "${OSX_BUNDLE_INSTALL_DIR_DESTINATION}/Contents/PlugIns"
         USE_SOURCE_PERMISSIONS
         COMPONENT Runtime )
     install( DIRECTORY "${KICAD_QUICKLOOK_THUMBNAIL_APPEX}"
-        DESTINATION "${OSX_BUNDLE_INSTALL_DIR}/Contents/PlugIns"
+        DESTINATION "${OSX_BUNDLE_INSTALL_DIR_DESTINATION}/Contents/PlugIns"
         USE_SOURCE_PERMISSIONS
         COMPONENT Runtime )
     install( PROGRAMS
         "$<TARGET_FILE:kicad_3d_import>"
         "$<TARGET_FILE:kicad_3dsg>"
-        DESTINATION "${OSX_BUNDLE_INSTALL_DIR}/Contents/Frameworks"
+        DESTINATION "${OSX_BUNDLE_INSTALL_DIR_DESTINATION}/Contents/Frameworks"
         COMPONENT Runtime )
 
     install( CODE "
         set( KICAD_CMAKE_MODULE_PATH \"${KICAD_CMAKE_MODULE_PATH}\" )
-        set( OSX_BUNDLE_INSTALL_LIB_DIR \"${OSX_BUNDLE_INSTALL_LIB_DIR}\" )
+        set( OSX_BUNDLE_INSTALL_LIB_DIR \"${OSX_BUNDLE_INSTALL_LIB_DIR_AT_INSTALL}\" )
         include( \"${KICAD_CMAKE_MODULE_PATH}/InstallSteps/InstallMacOS.cmake\" )
         install_runtime_deps( \"\" \"$<TARGET_FILE:kicad_3d_import>;$<TARGET_FILE:kicad_3dsg>\" \"\" )
     " COMPONENT Runtime )

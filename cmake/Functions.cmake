@@ -138,11 +138,11 @@ function( translate_language LANG OUT_FILE)
 
     if( UNIX AND KICAD_I18N_UNIX_STRICT_PATH )
         install( FILES ${OUT_FILE}
-                DESTINATION ${KICAD_I18N_PATH}/${LANG}/LC_MESSAGES
+                DESTINATION ${KICAD_I18N_DESTINATION}/${LANG}/LC_MESSAGES
                 COMPONENT resources )
     else()
         install( FILES ${OUT_FILE}
-                DESTINATION ${KICAD_I18N_PATH}/${LANG}
+                DESTINATION ${KICAD_I18N_DESTINATION}/${LANG}
                 COMPONENT resources )
     endif()
 endfunction()

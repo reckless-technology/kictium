@@ -934,7 +934,9 @@ endif()
 function( kicad_install_destination output_variable path )
     string( FIND "${path}" "${CMAKE_INSTALL_PREFIX}/" prefix_position )
 
-    if( prefix_position EQUAL 0 )
+    if( "${path}" STREQUAL "${CMAKE_INSTALL_PREFIX}" )
+        set( path "." )
+    elseif( prefix_position EQUAL 0 )
         string( LENGTH "${CMAKE_INSTALL_PREFIX}/" prefix_length )
         string( SUBSTRING "${path}" ${prefix_length} -1 path )
     endif()
@@ -942,9 +944,24 @@ function( kicad_install_destination output_variable path )
     set( ${output_variable} "${path}" PARENT_SCOPE )
 endfunction()
 
-foreach( kicad_path DATA LIBRARY_DATA DOCS DEMOS TEMPLATE PLUGINS )
+foreach( kicad_path BIN KIFACE LIB USER_PLUGIN DATA LIBRARY_DATA DOCS DEMOS TEMPLATE PLUGINS )
     kicad_install_destination( KICAD_${kicad_path}_DESTINATION "${KICAD_${kicad_path}}" )
 endforeach()
+
+if( APPLE )
+    foreach( bundle_path DIR BIN_DIR LIB_DIR KIFACE_DIR PLUGIN_DIR )
+        kicad_install_destination( OSX_BUNDLE_INSTALL_${bundle_path}_DESTINATION
+                                   "${OSX_BUNDLE_INSTALL_${bundle_path}}" )
+    endforeach()
+
+    # install( CODE ) runs at install time and works on the bundle where the rules above put it, so it names the bundle
+    # by these _AT_INSTALL forms: the install script reads the prefix given then, and DESTDIR, which the rules above
+    # honor too. Each holds a literal "${CMAKE_INSTALL_PREFIX}" for the install script to expand (#490).
+    set( KICAD_BIN_AT_INSTALL "\$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}" )
+    set( OSX_BUNDLE_INSTALL_DIR_AT_INSTALL "${KICAD_BIN_AT_INSTALL}/${OSX_BUNDLE_MAIN}" )
+    set( OSX_BUNDLE_INSTALL_BIN_DIR_AT_INSTALL "${OSX_BUNDLE_INSTALL_DIR_AT_INSTALL}/${OSX_BUNDLE_BIN_DIR}" )
+    set( OSX_BUNDLE_INSTALL_LIB_DIR_AT_INSTALL "${OSX_BUNDLE_INSTALL_DIR_AT_INSTALL}/${OSX_BUNDLE_LIB_DIR}" )
+endif()
 
 mark_as_advanced( KICAD_BIN
     KICAD_KIFACE
@@ -1230,19 +1247,19 @@ if( APPLE )
     install( CODE "
             message( STATUS \"Removing existing application bundles...\" )
             # Remove links to standalone apps
-            file( REMOVE \"${KICAD_BIN}/Bitmap2Component.app\" )
-            file( REMOVE \"${KICAD_BIN}/Eeschema.app\" )
-            file( REMOVE \"${KICAD_BIN}/GerbView.app\" )
-            file( REMOVE \"${KICAD_BIN}/PCB Calculator.app\" )
-            file( REMOVE \"${KICAD_BIN}/Pcbnew.app\" )
-            file( REMOVE \"${KICAD_BIN}/Page Layout Editor.app\" )
-            file( REMOVE \"${KICAD_BIN}/${KICAD_BUNDLE_TITLE_PREFIX}Schematic Editor.app\" )
-            file( REMOVE \"${KICAD_BIN}/${KICAD_BUNDLE_TITLE_PREFIX}GerbView.app\" )
-            file( REMOVE \"${KICAD_BIN}/${KICAD_BUNDLE_TITLE_PREFIX}PCB Calculator.app\" )
-            file( REMOVE \"${KICAD_BIN}/${KICAD_BUNDLE_TITLE_PREFIX}PCB Editor.app\" )
-            file( REMOVE \"${KICAD_BIN}/${KICAD_BUNDLE_TITLE_PREFIX}Page Layout Editor.app\" )
+            file( REMOVE \"${KICAD_BIN_AT_INSTALL}/Bitmap2Component.app\" )
+            file( REMOVE \"${KICAD_BIN_AT_INSTALL}/Eeschema.app\" )
+            file( REMOVE \"${KICAD_BIN_AT_INSTALL}/GerbView.app\" )
+            file( REMOVE \"${KICAD_BIN_AT_INSTALL}/PCB Calculator.app\" )
+            file( REMOVE \"${KICAD_BIN_AT_INSTALL}/Pcbnew.app\" )
+            file( REMOVE \"${KICAD_BIN_AT_INSTALL}/Page Layout Editor.app\" )
+            file( REMOVE \"${KICAD_BIN_AT_INSTALL}/${KICAD_BUNDLE_TITLE_PREFIX}Schematic Editor.app\" )
+            file( REMOVE \"${KICAD_BIN_AT_INSTALL}/${KICAD_BUNDLE_TITLE_PREFIX}GerbView.app\" )
+            file( REMOVE \"${KICAD_BIN_AT_INSTALL}/${KICAD_BUNDLE_TITLE_PREFIX}PCB Calculator.app\" )
+            file( REMOVE \"${KICAD_BIN_AT_INSTALL}/${KICAD_BUNDLE_TITLE_PREFIX}PCB Editor.app\" )
+            file( REMOVE \"${KICAD_BIN_AT_INSTALL}/${KICAD_BUNDLE_TITLE_PREFIX}Page Layout Editor.app\" )
             # Remove main bundle
-            file( REMOVE_RECURSE ${KICAD_BIN}/${OSX_BUNDLE_MAIN} )
+            file( REMOVE_RECURSE \"${OSX_BUNDLE_INSTALL_DIR_AT_INSTALL}\" )
         " COMPONENT Runtime
         )
 endif()
@@ -1480,7 +1497,7 @@ if( APPLE )
         if( ${KICAD_APPLE_MAKE_RELOCATEABLE_BUNDLE} )
             message( STATUS \"Making the finished bundle relocateable...\" )
             include( ${KICAD_CMAKE_MODULE_PATH}/InstallSteps/RefixupMacOS.cmake )
-            refix_kicad_bundle( ${OSX_BUNDLE_INSTALL_DIR} )
+            refix_kicad_bundle( \"${OSX_BUNDLE_INSTALL_DIR_AT_INSTALL}\" )
         endif()
     " COMPONENT Runtime )
 

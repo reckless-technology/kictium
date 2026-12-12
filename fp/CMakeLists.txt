@@ -97,12 +97,12 @@ if( APPLE )
     set_target_properties( fp_kiface PROPERTIES BUILD_WITH_INSTALL_RPATH 1 )
 else()
     install( TARGETS fp_kiface
-        DESTINATION ${KICAD_KIFACE}
+        DESTINATION ${KICAD_KIFACE_DESTINATION}
         COMPONENT binary
         )
 endif()
 
 if( KICAD_WIN32_INSTALL_PDBS )
     # Get the PDBs to copy over for MSVC
-    install(FILES $<TARGET_PDB_FILE:fp_kiface> DESTINATION ${KICAD_KIFACE})
+    install(FILES $<TARGET_PDB_FILE:fp_kiface> DESTINATION ${KICAD_KIFACE_DESTINATION})
 endif()

@@ -109,12 +109,12 @@ target_link_libraries( kicad_3dsg ${KICAD_3DSG_WX_LIBRARIES} )
 # https://cmake.org/pipermail/cmake/2011-November/047746.html
 install( TARGETS
     kicad_3dsg
-    RUNTIME DESTINATION ${KICAD_LIB}
-    LIBRARY DESTINATION ${KICAD_LIB}
+    RUNTIME DESTINATION ${KICAD_LIB_DESTINATION}
+    LIBRARY DESTINATION ${KICAD_LIB_DESTINATION}
     COMPONENT binary
     )
 
 if( KICAD_WIN32_INSTALL_PDBS )
     # Get the PDBs to copy over for MSVC
-    install(FILES $<TARGET_PDB_FILE:kicad_3dsg> DESTINATION ${KICAD_BIN})
+    install(FILES $<TARGET_PDB_FILE:kicad_3dsg> DESTINATION ${KICAD_BIN_DESTINATION})
 endif()

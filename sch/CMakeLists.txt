@@ -829,15 +829,15 @@ if( APPLE )
     # put individual bundle outside of main bundle as a first step
     # will be pulled into the main bundle when creating main bundle
     install( TARGETS sch
-        DESTINATION ${KICAD_BIN}
+        DESTINATION ${KICAD_BIN_DESTINATION}
         COMPONENT binary
         )
 
     install( CODE "
         set( KICAD_CMAKE_MODULE_PATH \"${KICAD_CMAKE_MODULE_PATH}\" )
-        set( KICAD_BIN \"${KICAD_BIN}\" )
-        set( OSX_BUNDLE_INSTALL_BIN_DIR \"${OSX_BUNDLE_INSTALL_BIN_DIR}\" )
-        set( OSX_BUNDLE_INSTALL_LIB_DIR \"${OSX_BUNDLE_INSTALL_LIB_DIR}\" )
+        set( KICAD_BIN \"${KICAD_BIN_AT_INSTALL}\" )
+        set( OSX_BUNDLE_INSTALL_BIN_DIR \"${OSX_BUNDLE_INSTALL_BIN_DIR_AT_INSTALL}\" )
+        set( OSX_BUNDLE_INSTALL_LIB_DIR \"${OSX_BUNDLE_INSTALL_LIB_DIR_AT_INSTALL}\" )
         set( OSX_BUNDLE_BUILD_KIFACE_DIR \"${OSX_BUNDLE_BUILD_KIFACE_DIR}\" )
         set( KICAD_PROGRAM_EESCHEMA \"${KICAD_PROGRAM_EESCHEMA}\" )
         set( KICAD_KIFACE_PREFIX \"${KICAD_KIFACE_PREFIX}\" )
@@ -850,14 +850,14 @@ if( APPLE )
 
     file( REAL_PATH "${LIBNGSPICE_PATH}/ngspice" REAL_NGSPICE_CODEMODELS )
     install( DIRECTORY "${REAL_NGSPICE_CODEMODELS}"
-             DESTINATION "${OSX_BUNDLE_INSTALL_PLUGIN_DIR}/sim" )
+             DESTINATION "${OSX_BUNDLE_INSTALL_PLUGIN_DIR_DESTINATION}/sim" )
 
     install( CODE "
         include( \"${KICAD_CMAKE_MODULE_PATH}/InstallSteps/InstallMacOS.cmake\" )
         install_runtime_file( \"${ABS_LIBNGSPICE}\"
-            \"${OSX_BUNDLE_INSTALL_LIB_DIR}\" )
+            \"${OSX_BUNDLE_INSTALL_LIB_DIR_AT_INSTALL}\" )
         install_runtime_deps( \"\" \"${ABS_LIBNGSPICE}\"
-            \"${OSX_BUNDLE_INSTALL_LIB_DIR}\" )
+            \"${OSX_BUNDLE_INSTALL_LIB_DIR_AT_INSTALL}\" )
     " )
 
     install( CODE [[
@@ -875,13 +875,13 @@ else()
     endif()
 
     install( TARGETS sch
-        DESTINATION ${KICAD_BIN}
+        DESTINATION ${KICAD_BIN_DESTINATION}
         COMPONENT binary
         )
     install( TARGETS sch_kiface
         # actual filename subject to change at milestone C)
         # modular-kicad blueprint.
-        DESTINATION ${KICAD_KIFACE}
+        DESTINATION ${KICAD_KIFACE_DESTINATION}
         COMPONENT binary
         )
 endif()
@@ -889,8 +889,8 @@ endif()
 
 if( KICAD_WIN32_INSTALL_PDBS )
     # Get the PDBs to copy over for MSVC
-    install(FILES $<TARGET_PDB_FILE:sch> DESTINATION ${KICAD_BIN})
-    install(FILES $<TARGET_PDB_FILE:sch_kiface> DESTINATION ${KICAD_KIFACE})
+    install(FILES $<TARGET_PDB_FILE:sch> DESTINATION ${KICAD_BIN_DESTINATION})
+    install(FILES $<TARGET_PDB_FILE:sch_kiface> DESTINATION ${KICAD_KIFACE_DESTINATION})
 endif()
 
 make_lexer(

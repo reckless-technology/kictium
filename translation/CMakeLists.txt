@@ -10,6 +10,9 @@ else()
         CACHE PATH "Location of KiCad i18n files." )
 endif()
 
+# Like the other install paths, made relative to the prefix so that "cmake --install --prefix" moves it (#490)
+kicad_install_destination( KICAD_I18N_DESTINATION "${KICAD_I18N_PATH}" )
+
 file(STRINGS pofiles/LINGUAS LANG_ARRAY REGEX "^[^#].*")
 
 # Add the commands to translate each language file
