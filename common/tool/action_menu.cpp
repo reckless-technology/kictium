@@ -190,7 +190,8 @@ wxMenuItem* ACTION_MENU::Add( const wxString& aLabel, const wxString& aTooltip, 
 }
 
 
-wxMenuItem* ACTION_MENU::Add( const TOOL_ACTION& aAction, bool aIsCheckmarkEntry, const wxString& aOverrideLabel )
+wxMenuItem* ACTION_MENU::Add( const TOOL_ACTION& aAction, bool aIsCheckmarkEntry, const wxString& aOverrideLabel,
+                              const TOOL_ACTION* aKeyAction )
 {
     // ID numbers for tool actions are assigned above ACTION_BASE_UI_ID inside TOOL_EVENT
     BITMAPS icon = aAction.GetIcon();
@@ -204,6 +205,9 @@ wxMenuItem* ACTION_MENU::Add( const TOOL_ACTION& aAction, bool aIsCheckmarkEntry
         KIUI::AddBitmapToMenuItem( item, KiBitmapBundle( icon ) );
 
     m_toolActions[aAction.GetUIId()] = &aAction;
+
+    if( aKeyAction && aKeyAction != &aAction )
+        m_keyActions[aAction.GetUIId()] = aKeyAction;
 
     return Append( item );
 }
@@ -399,9 +403,7 @@ void ACTION_MENU::updateHotKeys()
 
     for( std::pair<const int, const TOOL_ACTION*>& ii : m_toolActions )
     {
-        int                id = ii.first;
-        const TOOL_ACTION& action = *ii.second;
-        int                key = toolMgr->GetHotKey( action ) & ~MD_MODIFIER_MASK;
+        int id = ii.first;
 
 #ifdef __WXMAC__
         constexpr bool isMacOS = true;
@@ -409,11 +411,23 @@ void ACTION_MENU::updateHotKeys()
         constexpr bool isMacOS = false;
 #endif
 
+        // The key shown is the key action's where the item has one (see Add())
+        const auto         keyIt = m_keyActions.find( id );
+        const bool         isKeyOfAnother = keyIt != m_keyActions.end();
+        const TOOL_ACTION& action = isKeyOfAnother ? *keyIt->second : *ii.second;
+        const int          hotKey = toolMgr->GetHotKey( action );
+        int                key = hotKey & ~MD_MODIFIER_MASK;
+
+        // Another action's key made this item's native accelerator would run this item's action, not that one's, so
+        // it is shown only where it is text (#188)
+        if( isKeyOfAnother && IsNativeMenuAccelerator( hotKey, isMacOS ) )
+            key = 0;
+
         // On macOS a bare key's native accelerator would run the action without asking RunHotKey (see
         // IsNativeMenuAccelerator), so such an item keeps the key in its label only
-        if( key > 0 && IsNativeMenuAccelerator( toolMgr->GetHotKey( action ), isMacOS ) )
+        if( key > 0 && IsNativeMenuAccelerator( hotKey, isMacOS ) )
         {
-            int         mod = toolMgr->GetHotKey( action ) & MD_MODIFIER_MASK;
+            int         mod = hotKey & MD_MODIFIER_MASK;
             int         flags = 0;
             wxMenuItem* item = FindChildItem( id );
 
@@ -437,7 +451,7 @@ void ACTION_MENU::updateHotKeys()
             if( key > 0 || m_plainLabels.count( id ) )
             {
                 auto [it, isNew] = m_plainLabels.try_emplace( id, item->GetItemLabel().BeforeFirst( '\t' ) );
-                const wxString keyName = key > 0 ? KeyNameFromKeyCode( toolMgr->GetHotKey( action ) ) : wxString();
+                const wxString keyName = key > 0 ? MenuKeyText( hotKey ) : wxString();
                 const wxString label = MenuLabelWithKeyText( it->second, keyName );
 
                 if( item->GetItemLabel() != label )
@@ -738,6 +752,7 @@ void ACTION_MENU::copyFrom( const ACTION_MENU& aMenu )
     m_selected = -1; // aMenu.m_selected;
     m_tool = aMenu.m_tool;
     m_toolActions = aMenu.m_toolActions;
+    m_keyActions = aMenu.m_keyActions;
 
     // Copy all menu entries
     for( int i = 0; i < (int) aMenu.GetMenuItemCount(); ++i )

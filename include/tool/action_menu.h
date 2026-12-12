@@ -92,9 +92,13 @@ public:
      * @param aIsCheckmarkEntry is true to indicate a check menu entry, false for normal menu entry
      * @param aOverrideLabel is the label to show in the menu (overriding the action's menu text)
      *        when non-empty
+     * @param aKeyAction is the action whose key the entry shows, when that is not aAction (a declarative menu's
+     *        ByKey()): Zoom In runs zoomInCenter and shows the key of zoomIn. Such a key is shown as text only, where
+     *        it would be text anyway (a bare key on macOS), and never made the entry's native accelerator, which would
+     *        run aAction instead.
      */
     wxMenuItem* Add( const TOOL_ACTION& aAction, bool aIsCheckmarkEntry = false,
-                     const wxString& aOverrideLabel = wxEmptyString );
+                     const wxString& aOverrideLabel = wxEmptyString, const TOOL_ACTION* aKeyAction = nullptr );
 
     /**
      * Add an action menu as a submenu.
@@ -284,6 +288,9 @@ protected:
 
     /// The label each item had before a key was added to it as text (macOS, see updateHotKeys()), by item ID.
     std::map<int, wxString> m_plainLabels;
+
+    /// The action whose key an item shows, where that is not the item's own action (see Add()), by item ID. Non-owning.
+    std::map<int, const TOOL_ACTION*> m_keyActions;
 
     struct DYNAMIC_ITEM
     {

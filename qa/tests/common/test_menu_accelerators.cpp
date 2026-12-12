@@ -15,12 +15,22 @@
  *
  * SPDX-License-Identifier: GPL-3.0-only
  */
-#include <boost/test/unit_test.hpp>
+#include <qa_utils/wx_utils/unit_test_utils.h>
 
 #include <wx/defs.h>
 
 #include <hotkeys_basic.h>
+#include <menu_def.h>
+#include <tool/action_manager.h>
+#include <tool/action_menu.h>
+#include <tool/actions.h>
 #include <tool/tool_event.h>
+#include <tool/tool_interactive.h>
+#include <tool/tool_manager.h>
+
+#include <memory>
+#include <tuple>
+#include <vector>
 
 // The menu items of the key sequences: which keys stay native accelerators on macOS, and the label of one that is
 // shown as text.
@@ -59,6 +69,154 @@ BOOST_AUTO_TEST_CASE( AKeyShownAsTextFollowsTheLabelAndReplacesAnAccelerator )
 
     // A removed key leaves the plain label
     BOOST_CHECK_EQUAL( MenuLabelWithKeyText( wxS( "3D Viewer" ), wxString() ), wxString( wxS( "3D Viewer" ) ) );
+}
+
+BOOST_AUTO_TEST_CASE( APageKeyIsSpelledOutInAMenuLabel )
+{
+    BOOST_CHECK_EQUAL( MenuKeyText( WXK_PAGEUP ), wxString( _( "Page Up" ) ) );
+    BOOST_CHECK_EQUAL( MenuKeyText( WXK_PAGEDOWN ), wxString( _( "Page Down" ) ) );
+
+    // A modifier keeps its name before the key
+    const wxString shiftPageUp = MenuKeyText( MD_SHIFT + static_cast<int>( WXK_PAGEUP ) );
+    BOOST_CHECK( shiftPageUp.EndsWith( wxS( "+" ) + _( "Page Up" ) ) );
+    BOOST_CHECK( shiftPageUp.StartsWith(
+            KeyNameFromKeyCode( MD_SHIFT + static_cast<int>( WXK_PAGEUP ) ).BeforeLast( '+' ) ) );
+
+    // Every other name is the hotkey file's
+    for( int key : { static_cast<int>( WXK_END ), static_cast<int>( WXK_HOME ), static_cast<int>( '3' ) } )
+        BOOST_CHECK_EQUAL( MenuKeyText( key ), KeyNameFromKeyCode( key ) );
+}
+
+BOOST_AUTO_TEST_SUITE_END()
+
+
+namespace
+{
+/// A tool for the menus to belong to: a menu reads its items' keys through its tool's manager
+class MENU_KEYS_TOOL : public TOOL_INTERACTIVE
+{
+public:
+    MENU_KEYS_TOOL() :
+            TOOL_INTERACTIVE( "test.MenuKeys" )
+    {
+    }
+
+    void Reset( RESET_REASON ) override {}
+
+private:
+    void setTransitions() override {}
+};
+
+
+/// The keys of the two zoom pairs for one test, put back as they were afterwards
+class ZOOM_KEYS
+{
+public:
+    ZOOM_KEYS( int aZoomIn, int aZoomOut ) :
+            m_saved{ { &ACTIONS::zoomIn, ACTIONS::zoomIn.GetHotKey() },
+                     { &ACTIONS::zoomOut, ACTIONS::zoomOut.GetHotKey() },
+                     { &ACTIONS::zoomInCenter, ACTIONS::zoomInCenter.GetHotKey() },
+                     { &ACTIONS::zoomOutCenter, ACTIONS::zoomOutCenter.GetHotKey() } }
+    {
+        ACTIONS::zoomIn.SetHotKey( aZoomIn );
+        ACTIONS::zoomOut.SetHotKey( aZoomOut );
+        ACTIONS::zoomInCenter.SetHotKey( 0 );
+        ACTIONS::zoomOutCenter.SetHotKey( 0 );
+    }
+
+    ~ZOOM_KEYS()
+    {
+        for( const auto& [action, key] : m_saved )
+            action->SetHotKey( key );
+    }
+
+private:
+    std::vector<std::pair<TOOL_ACTION*, int>> m_saved;
+};
+
+
+struct ZOOM_ITEMS
+{
+    wxString m_zoomIn;
+    wxString m_zoomOut;
+    bool     m_hasAccelerator;
+};
+
+
+/// The View menu's two zoom items as the PCB editor's menu tree defines them, built for a tool and given its keys
+ZOOM_ITEMS buildZoomItems()
+{
+    TOOL_MANAGER    toolManager;
+    MENU_KEYS_TOOL* tool = new MENU_KEYS_TOOL();
+
+    toolManager.RegisterTool( tool );
+    toolManager.GetActionManager()->UpdateHotKeys( false );
+
+    using M = MENU_DEF;
+
+    const MENU_DEF view = M::Submenu(
+            _( "&View" ), { M::Item( _( "Zoom &In" ), ACTIONS::zoomInCenter ).ByKey( ACTIONS::zoomIn ),
+                            M::Item( _( "Zoom &Out" ), ACTIONS::zoomOutCenter ).ByKey( ACTIONS::zoomOut ) } );
+
+    std::unique_ptr<ACTION_MENU> menu( BuildActionMenu( view, tool ) );
+    menu->UpdateAll();
+
+    wxMenuItem* zoomIn = menu->FindItem( ACTIONS::zoomInCenter.GetUIId() );
+    wxMenuItem* zoomOut = menu->FindItem( ACTIONS::zoomOutCenter.GetUIId() );
+    BOOST_REQUIRE( zoomIn && zoomOut );
+
+    std::unique_ptr<wxAcceleratorEntry> zoomInAccelerator( zoomIn->GetAccel() );
+    std::unique_ptr<wxAcceleratorEntry> zoomOutAccelerator( zoomOut->GetAccel() );
+
+    return { zoomIn->GetItemLabel(), zoomOut->GetItemLabel(), zoomInAccelerator || zoomOutAccelerator };
+}
+} // namespace
+
+
+// View > Zoom In and Zoom Out run zoomInCenter and zoomOutCenter and stand for zoomIn and zoomOut, whose keys the
+// profile binds (#188). The menu is built hidden, as the PCB editor's tree defines the two items.
+BOOST_AUTO_TEST_SUITE( MenuKeysOfAnotherAction )
+
+BOOST_AUTO_TEST_CASE( UnderTheProfileTheZoomItemsShowThePageKeys )
+{
+    if( !KI_TEST::CanDoDisplayTests() )
+        return;
+
+    // altium.hotkeys binds common.Control.zoomIn and zoomOut to PgUp and PgDn
+    ZOOM_KEYS        keys( WXK_PAGEUP, WXK_PAGEDOWN );
+    const ZOOM_ITEMS items = buildZoomItems();
+
+#ifdef __WXMAC__
+    // A bare key is text on macOS, and the item shows the key of the action it stands for
+    BOOST_CHECK_EQUAL( items.m_zoomIn, _( "Zoom &In" ) + wxS( " (" ) + _( "Page Up" ) + wxS( ")" ) );
+    BOOST_CHECK_EQUAL( items.m_zoomOut, _( "Zoom &Out" ) + wxS( " (" ) + _( "Page Down" ) + wxS( ")" ) );
+#else
+    // Elsewhere the key would be the item's native accelerator, which would run the item's own action instead
+    BOOST_CHECK_EQUAL( items.m_zoomIn, _( "Zoom &In" ) );
+    BOOST_CHECK_EQUAL( items.m_zoomOut, _( "Zoom &Out" ) );
+#endif
+
+    BOOST_CHECK( !items.m_hasAccelerator );
+}
+
+
+BOOST_AUTO_TEST_CASE( InStockTheZoomItemsAreUnchanged )
+{
+    if( !KI_TEST::CanDoDisplayTests() )
+        return;
+
+    // The stock keys are native accelerators (a modifier on macOS, function keys elsewhere), and made the items' own
+    // they would run zoomInCenter and zoomOutCenter, so the items keep no key, as before
+#ifdef __WXMAC__
+    ZOOM_KEYS keys( MD_CTRL + '+', MD_CTRL + '-' );
+#else
+    ZOOM_KEYS keys( WXK_F1, WXK_F2 );
+#endif
+    const ZOOM_ITEMS items = buildZoomItems();
+
+    BOOST_CHECK_EQUAL( items.m_zoomIn, _( "Zoom &In" ) );
+    BOOST_CHECK_EQUAL( items.m_zoomOut, _( "Zoom &Out" ) );
+    BOOST_CHECK( !items.m_hasAccelerator );
 }
 
 BOOST_AUTO_TEST_SUITE_END()

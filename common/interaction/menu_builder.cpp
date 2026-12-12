@@ -45,7 +45,7 @@ ACTION_MENU* BuildActionMenu( const MENU_DEF& aSubmenu, TOOL_INTERACTIVE* aTool,
         }
         else if( entry.IsAction() )
         {
-            wxMenuItem* item = menu->Add( *entry.m_action, entry.m_isCheck, entry.m_label );
+            wxMenuItem* item = menu->Add( *entry.m_action, entry.m_isCheck, entry.m_label, entry.m_keyAction );
 
             if( entry.m_caption || entry.m_isEnabled )
             {
