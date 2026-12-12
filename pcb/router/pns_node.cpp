@@ -1225,14 +1225,16 @@ void NODE::FindLineEnds( const LINE& aLine, JOINT& aA, JOINT& aB )
 }
 
 
-int NODE::FindLinesBetweenJoints( const JOINT& aA, const JOINT& aB, std::vector<LINE>& aLines )
+int NODE::FindLinesBetweenJoints( const JOINT& aA, const JOINT& aB, std::vector<LINE>& aLines, bool aFollowVirtualVias )
 {
     for( ITEM* item : aA.LinkList() )
     {
         if( item->Kind() == ITEM::SEGMENT_T || item->Kind() == ITEM::ARC_T )
         {
             LINKED_ITEM* li = static_cast<LINKED_ITEM*>( item );
-            LINE         line = AssembleLine( li );
+
+            // Following locked segments is what makes JOINT::NextSegment() pass a virtual via (#542)
+            LINE line = AssembleLine( li, nullptr, false, aFollowVirtualVias );
 
             if( !line.Layers().Overlaps( aB.Layers() ) )
                 continue;
