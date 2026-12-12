@@ -111,6 +111,7 @@ const std::vector<MENU_TREE_ROW>& tableRows()
         { "J C", "pcb.Jump.component", true },
         { "J N", "pcb.Jump.net", true },
         { "J P", "pcb.Jump.pad", true },
+        { "J S", "pcb.Jump.string", true },
         { "J A", "pcb.Jump.absoluteOrigin", true },
         { "J O", "pcb.Jump.currentOrigin", true },
         { "V I", "common.Control.zoomIn", true },

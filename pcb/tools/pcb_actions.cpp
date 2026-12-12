@@ -3662,6 +3662,12 @@ TOOL_ACTION PCB_ACTIONS::jumpToPad( TOOL_ACTION_ARGS()
         .FriendlyName( _( "Jump to Pad..." ) )
         .Tooltip( _( "Move the cursor to the pad typed as designator-pad, for example C31-1" ) ) );
 
+TOOL_ACTION PCB_ACTIONS::jumpToString( TOOL_ACTION_ARGS()
+        .Name( "pcb.Jump.string" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Jump to String..." ) )
+        .Tooltip( _( "Move the cursor to a text that shows what is typed, and select it; again, to the next" ) ) );
+
 TOOL_ACTION PCB_ACTIONS::jumpToAbsoluteOrigin( TOOL_ACTION_ARGS()
         .Name( "pcb.Jump.absoluteOrigin" )
         .Scope( AS_GLOBAL )
