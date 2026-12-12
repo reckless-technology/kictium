@@ -601,7 +601,13 @@ bool DIALOG_SHIM::Show( bool show )
         }
         else if( m_initialSize != wxDefaultSize )
         {
-            SetSize( m_initialSize );
+            // The size given at construction is where the dialog starts, not a cap: one already fitted to more
+            // content keeps its minimum. On macOS SetSize() does not hold a window to its minimum, so a paged dialog
+            // that fitted its first page before it was shown otherwise loses the height it fitted (#243).
+            wxSize initialSize = m_initialSize;
+            initialSize.IncTo( GetMinSize() );
+
+            SetSize( initialSize );
             Centre();
 
             ReloadSashPositions();
