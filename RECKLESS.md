@@ -285,6 +285,24 @@ Reconfiguring an existing tree that way rebuilds nothing. If every test that use
 `PermissionError: [WinError 5] Access is denied: '...\Temp\pytest-of-<user>'`, an elevated run left that folder owned by
 Administrators: delete it from an elevated shell, or set `PYTEST_DEBUG_TEMPROOT` to another folder for the run.
 
+### macOS: a bundle changed in place keeps the icon it first ran with
+
+macOS caches an application's icon, for the Dock and for the app's alerts, against the bundle directory. Changing files
+inside `Contents/` does not change the directory's own modification time, so a bundle that has run once keeps the icon
+it had then, whatever its `Info.plist` and `.icns` now say. Re-registering it with `lsregister -f` does not clear that;
+touching the bundle directory does (#251):
+
+```
+touch <bundle>.app
+```
+
+That is the one way found to reproduce what was seen on 2026-11-29, when Kictium's Dock icon and alerts were still
+KiCad's although its art and `CFBundleIconFile` were Kictium's. Neither the old bundle id (`org.kicad.kicad`, shared
+then with every KiCad build) nor a new bundle put where a KiCad one had run brings it back. It shows only for bundles
+changed in place. A build tree's bundles are, since CMake makes each directory once, at configure time, and only updates
+what is inside. An install makes its bundle directories afresh each time, so an installed Kictium shows its own icons:
+on 2026-12-12 the project manager showed Kt in the Dock, and the PCB editor its own icon in the Dock and in an alert.
+
 ### Warnings are errors
 
 `KICAD_WERROR` (cmake/Warnings.cmake) makes every compiler warning in KiCad's own code an error, through CMake's
