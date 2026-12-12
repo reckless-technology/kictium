@@ -2100,7 +2100,7 @@ wxString EDA_BASE_FRAME::GetRedoActionDescription() const
 
 void EDA_BASE_FRAME::OnModify()
 {
-    m_autoSaveRequired = true;
+    RequestAutoSave();
 }
 
 

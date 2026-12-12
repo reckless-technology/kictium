@@ -211,6 +211,7 @@ HANDLER_RESULT<Empty> API_HANDLER_COMMON::handleSetNetClasses( const HANDLER_CON
     netSettings->ClearNetclasses();
     netSettings->SetNetclasses( netClasses );
     requestNetSettingsNotification();
+    Pgm().GetSettingsManager().RequestAutoSave();
 
     return Empty();
 }
@@ -345,6 +346,7 @@ API_HANDLER_COMMON::handleSetNetClassAssignments( const HANDLER_CONTEXT<SetNetCl
 
     netSettings->ClearAllCaches();
     requestNetSettingsNotification();
+    Pgm().GetSettingsManager().RequestAutoSave();
 
     return Empty();
 }
@@ -607,6 +609,9 @@ HANDLER_RESULT<Empty> API_HANDLER_COMMON::handleSetTextVariables( const HANDLER_
         e.set_error_message( "failed to save project text variables" );
         return tl::unexpected( e );
     }
+
+    // The project file is written, and no editor's round follows by itself
+    Pgm().GetSettingsManager().RequestAutoSave();
 
     return Empty();
 }

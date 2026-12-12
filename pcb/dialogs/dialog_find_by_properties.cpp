@@ -1188,6 +1188,9 @@ void DIALOG_FIND_BY_PROPERTIES::saveRecentQuery( const wxString& aQuery )
     if( queries.size() > 10 )
         queries.resize( 10 );
 
+    // A query kept in the project's settings arms a round of its own (#619)
+    m_frame->RequestAutoSave();
+
     loadRecentQueries();
     m_recentQueries->SetSelection( 0 );
 }

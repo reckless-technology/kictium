@@ -1400,7 +1400,14 @@ void DIALOG_PLOT::applyPlotSettings()
     dirStr = m_outputDirectoryName->GetValue();
     dirStr.Replace( wxT( "\\" ), wxT( "/" ) );
     tempOptions.SetOutputDirectory( dirStr );
-    m_editFrame->Prj().GetProjectFile().m_PcbLastPath[LAST_PATH_PLOT] = dirStr;
+
+    // The job dialog changes this setting and no option after it, so it has no OnModify() to arm the round (#619)
+    if( wxString& lastPlotPath = m_editFrame->Prj().GetProjectFile().m_PcbLastPath[LAST_PATH_PLOT];
+        lastPlotPath != dirStr )
+    {
+        lastPlotPath = dirStr;
+        m_editFrame->RequestAutoSave();
+    }
 
     if( !m_job && !m_plotOpts.IsSameAs( tempOptions ) )
     {

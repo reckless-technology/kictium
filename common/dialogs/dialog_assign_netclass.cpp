@@ -130,6 +130,17 @@ static wxString GetNetclassPatternForSet( const std::set<wxString>& aNetNames )
 }
 
 
+void AssignNetclassPattern( NET_SETTINGS& aNetSettings, const wxString& aPattern, const wxString& aNetclass,
+                            const std::function<void()>& aOnAssigned )
+{
+    if( aPattern.IsEmpty() )
+        return;
+
+    aNetSettings.SetNetclassPatternAssignment( aPattern, aNetclass );
+    aOnAssigned();
+}
+
+
 DIALOG_ASSIGN_NETCLASS::DIALOG_ASSIGN_NETCLASS(
         EDA_BASE_FRAME* aParent, const std::set<wxString>& aNetNames, const std::set<wxString> aCandidateNetNames,
         const std::function<void( const std::vector<wxString>& )>& aPreviewer ) :
@@ -181,10 +192,11 @@ bool DIALOG_ASSIGN_NETCLASS::TransferDataFromWindow()
 {
     std::shared_ptr<NET_SETTINGS>& netSettings = m_frame->Prj().GetProjectFile().m_NetSettings;
 
-    if( m_patternCtrl->GetValue().IsEmpty() )
-        return true;
-
-    netSettings->SetNetclassPatternAssignment( m_patternCtrl->GetValue(), m_netclassCtrl->GetStringSelection() );
+    AssignNetclassPattern( *netSettings, m_patternCtrl->GetValue(), m_netclassCtrl->GetStringSelection(),
+                           [this]()
+                           {
+                               m_frame->RequestAutoSave();
+                           } );
 
     return true;
 }

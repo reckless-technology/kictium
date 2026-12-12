@@ -71,6 +71,12 @@ public:
     void SetKiway( KIWAY* aKiway ) { m_kiway = aKiway; }
 
     /**
+     * Arm an autosave round in every open editor, for a change to the project's settings made outside a frame
+     * (KIWAY::RequestAutoSave()). Does nothing with no kiway set, or no editor open (#619).
+     */
+    void RequestAutoSave();
+
+    /**
      * Take ownership of the pointer passed in.
      *
      * @param aSettings is a settings object to register.

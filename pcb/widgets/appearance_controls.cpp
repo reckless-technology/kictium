@@ -3573,6 +3573,7 @@ void APPEARANCE_CONTROLS::onNetclassColorChanged( wxCommandEvent& aEvent )
 
     nc->SetPcbColor( swatch->GetSwatchColor() );
     netSettings->RecomputeEffectiveNetclasses();
+    m_frame->RequestAutoSave(); // the project's settings, #619
 
     m_frame->GetCanvas()->GetView()->UpdateAllLayersColor();
     m_frame->GetCanvas()->RedrawRatsnest();
@@ -3682,6 +3683,7 @@ void APPEARANCE_CONTROLS::onNetclassContextMenu( wxCommandEvent& aEvent )
             {
                 netSettings->GetNetClassByName( m_contextMenuNetclass )->SetPcbColor( color );
                 netSettings->RecomputeEffectiveNetclasses();
+                m_frame->RequestAutoSave(); // the project's settings, #619
             }
 
             view->UpdateAllLayersColor();
@@ -3698,6 +3700,7 @@ void APPEARANCE_CONTROLS::onNetclassContextMenu( wxCommandEvent& aEvent )
 
             netSettings->GetNetClassByName( m_contextMenuNetclass )->SetPcbColor( COLOR4D::UNSPECIFIED );
             netSettings->RecomputeEffectiveNetclasses();
+            m_frame->RequestAutoSave(); // the project's settings, #619
 
             view->UpdateAllLayersColor();
         }
@@ -3716,6 +3719,7 @@ void APPEARANCE_CONTROLS::onNetclassContextMenu( wxCommandEvent& aEvent )
 
             netSettings->GetNetClassByName( m_contextMenuNetclass )->SetPcbColor( ncColor );
             netSettings->RecomputeEffectiveNetclasses();
+            m_frame->RequestAutoSave(); // the project's settings, #619
 
             view->UpdateAllLayersColor();
         }

@@ -1483,6 +1483,13 @@ std::vector<wxString> SETTINGS_MANAGER::GetOpenProjects() const
 }
 
 
+void SETTINGS_MANAGER::RequestAutoSave()
+{
+    if( m_kiway )
+        m_kiway->RequestAutoSave();
+}
+
+
 bool SETTINGS_MANAGER::SaveProject( const wxString& aFullPath, PROJECT* aProject )
 {
     if( !aProject )
