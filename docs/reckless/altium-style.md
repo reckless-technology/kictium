@@ -799,7 +799,9 @@ have it.
   type (Thru, Blind, Micro) is the router's sizes settings' `ViaType()`. The gloss is the router's optimizer effort, `OE_LOW`,
   `OE_MEDIUM` and `OE_FULL` as Off, Weak and Strong (`HeadsUpGlossFromEffort`). **The second line** is `Net Length(<net>) = ...`
   with `Track[<width> x <length>]`: the net's length as the board holds it, measured once when the net is first seen in a route
-  (`HeadsUpHighlight`, the length calculation of the matched-length rule, vias and pad-to-die included, so never per move), plus the
+  (`HeadsUpHighlight`, the length calculation of the matched-length rule, vias and pad-to-die included, so never per
+  move), plus what the route has fixed or moved on its net since it began (`HeadsUpFixedRouteLength`, the placer's node
+  against the board; the segments of earlier clicks are in neither the board nor the placer's trace, #218), plus the
   trace being laid (`HeadsUpRouteLengths`, the placer's trace, the first line of a pair), and the track being laid is its width and
   the length of the segment on the cursor. `Shift+G` hides the net length for the session (5.8); the track stays.
 - **Keys.** `Shift+H` (`pcb.Control.toggleHeadsUp`), `Shift+G` (`toggleHeadsUpFollow`) and `Insert`
