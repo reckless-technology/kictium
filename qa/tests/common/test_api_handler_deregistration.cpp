@@ -23,6 +23,8 @@
 #include <api/api_server.h>
 #include <pgm_base.h>
 
+#include <memory>
+
 
 BOOST_AUTO_TEST_SUITE( ApiHandlerDeregistration )
 
@@ -47,6 +49,79 @@ BOOST_AUTO_TEST_CASE( DeregisterWithoutServer )
     Pgm().DeregisterApiHandler( nullptr );
 
     BOOST_CHECK( handler.apiServer() == nullptr );
+}
+
+
+/**
+ * The program's server torn down while a frame's handler is still registered with it, as at a quit after a degraded
+ * start, and the frame's destructor deregistering afterwards (#176): the handler must not keep the freed server.
+ */
+BOOST_AUTO_TEST_CASE( AHandlerForgetsAServerTornDownBeforeIt )
+{
+    BOOST_REQUIRE_MESSAGE( Pgm().ApiServerOrNull() == nullptr, "the unit test program has no API server" );
+
+    API_HANDLER handler;
+
+    {
+        std::unique_ptr<KICAD_API_SERVER> server = std::make_unique<KICAD_API_SERVER>( false );
+        server->RegisterHandler( &handler );
+        BOOST_CHECK( handler.apiServer() == server.get() );
+    }
+
+    BOOST_CHECK( handler.apiServer() == nullptr );
+
+    // What the frame's destructor does then
+    Pgm().DeregisterApiHandler( &handler );
+    BOOST_CHECK( handler.apiServer() == nullptr );
+}
+
+
+/// A handler that counts the notifications it is given
+class COUNTING_HANDLER : public API_HANDLER
+{
+public:
+    explicit COUNTING_HANDLER( int& aCount ) :
+            m_count( aCount )
+    {
+    }
+
+protected:
+    void onNetSettingsChanged() override { ++m_count; }
+
+private:
+    int& m_count;
+};
+
+
+/**
+ * A handler destroyed while still registered, which no frame should do but nothing prevents: the server must not reach
+ * it afterwards (#176), in a notification or in its own destructor.
+ */
+BOOST_AUTO_TEST_CASE( AServerForgetsAHandlerDestroyedBeforeIt )
+{
+    int              kept = 0;
+    int              destroyed = 0;
+    COUNTING_HANDLER keptHandler( kept );
+    KICAD_API_SERVER server( false );
+
+    server.RegisterHandler( &keptHandler );
+
+    const API_HANDLER* destroyedAddress = nullptr;
+
+    {
+        COUNTING_HANDLER destroyedHandler( destroyed );
+        server.RegisterHandler( &destroyedHandler );
+        destroyedAddress = &destroyedHandler;
+        BOOST_CHECK( server.IsRegistered( destroyedAddress ) );
+    }
+
+    BOOST_CHECK( !server.IsRegistered( destroyedAddress ) );
+    BOOST_CHECK( server.IsRegistered( &keptHandler ) );
+
+    server.NotifyNetSettingsChanged();
+
+    BOOST_CHECK_EQUAL( kept, 1 );
+    BOOST_CHECK_EQUAL( destroyed, 0 );
 }
 
 

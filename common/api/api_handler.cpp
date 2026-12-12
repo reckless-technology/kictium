@@ -19,12 +19,22 @@
  */
 
 #include <api/api_handler.h>
+#include <api/api_server.h>
 #include <wx/wx.h>
 
 using kiapi::common::ApiRequest, kiapi::common::ApiResponse, kiapi::common::ApiResponseStatus;
 
 
 const wxString API_HANDLER::m_defaultCommitMessage = _( "Modification from API" );
+
+
+API_HANDLER::~API_HANDLER()
+{
+    // A handler destroyed while registered leaves its server, so the server never reaches it after it is gone; a
+    // server destroyed first has cleared m_apiServer (#176)
+    if( m_apiServer )
+        m_apiServer->DeregisterHandler( this );
+}
 
 
 API_RESULT API_HANDLER::Handle( ApiRequest& aMsg )

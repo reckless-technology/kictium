@@ -80,6 +80,12 @@ public:
 
     void DeregisterHandler( API_HANDLER* aHandler );
 
+    /// @return whether \a aHandler is registered; it is never dereferenced, so it may be a handler since destroyed
+    bool IsRegistered( const API_HANDLER* aHandler ) const
+    {
+        return m_handlers.count( const_cast<API_HANDLER*>( aHandler ) ) > 0;
+    }
+
     void SetReadyToReply( bool aReady = true ) { m_readyToReply.store( aReady, std::memory_order_release ); }
 
     void SetSocketPath( const wxString& aSocketPath ) { m_socketPathOverride = aSocketPath; }
