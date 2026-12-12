@@ -418,6 +418,11 @@ and ngspice 3.0, build 11.7 with 3,652 of 3,670 compiles missing, tests 3.7); wa
 A warm run's test step is about one test long: `qa_pcb_drc_check_board` and `qa_pcb_other` take 210 s each on Windows
 and `qa_pcb_ipc2581` 190 s on macOS, with everything else finished beside them.
 
+The `qa_pcb` cases that assert a processor-time limit (`qa/tests/pcb/CMakeLists.txt`, `add_pcb_timing_case`) are
+`qa_pcb_timing_*` entries with `RUN_SERIAL`, as the UI suite's timing cases are (#608): beside every other test
+program a thread's processor time grows with its neighbors' use of the shared caches and memory (#617). `qa_pcb_other`
+excludes them, so each runs once; a new case with a time limit is added there, and its margin is not widened.
+
 None of the last 50 runs on `reckless/main` passed as a whole, while the Windows test step was `continue-on-error`.
 Since #426 it gates `windows`, as the test step gates `linux`.
 
