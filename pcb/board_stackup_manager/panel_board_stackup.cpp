@@ -35,6 +35,7 @@
 #include <math/util.h> // for KiROUND
 
 #include "panel_board_stackup.h"
+#include "stackup_validation.h"
 #include "panel_board_finish.h"
 #include "stackup_model.h"
 #include <panel_setup_layers.h>
@@ -1215,14 +1216,14 @@ bool PANEL_SETUP_BOARD_STACKUP::transferDataFromUIToStackup()
             wxTextCtrl* textCtrl = static_cast<wxTextCtrl*>( ui_item.m_EpsilonCtrl );
             wxString    txt = textCtrl->GetValue();
 
-            if( txt.ToDouble( &value ) && value >= 0.0 )
+            if( ParseStackupNumber( txt, &value ) && IsValidStackupValue( STACKUP_VALUE::EPSILON_R, value ) )
+            {
                 item->SetEpsilonR( value, sub_item );
-            else if( txt.ToCDouble( &value ) && value >= 0.0 )
-                item->SetEpsilonR( value, sub_item );
+            }
             else
             {
                 success = false;
-                error_msg << _( "Incorrect value for Epsilon R (Epsilon R must be positive or null if not used)" );
+                error_msg << StackupValueError( STACKUP_VALUE::EPSILON_R );
             }
         }
 
@@ -1231,11 +1232,7 @@ bool PANEL_SETUP_BOARD_STACKUP::transferDataFromUIToStackup()
             wxTextCtrl* textCtrl = static_cast<wxTextCtrl*>( ui_item.m_LossTgCtrl );
             wxString    txt = textCtrl->GetValue();
 
-            if( txt.ToDouble( &value ) && value >= 0.0 )
-            {
-                item->SetLossTangent( value, sub_item );
-            }
-            else if( txt.ToCDouble( &value ) && value >= 0.0 )
+            if( ParseStackupNumber( txt, &value ) && IsValidStackupValue( STACKUP_VALUE::LOSS_TANGENT, value ) )
             {
                 item->SetLossTangent( value, sub_item );
             }
@@ -1246,7 +1243,7 @@ bool PANEL_SETUP_BOARD_STACKUP::transferDataFromUIToStackup()
                 if( !error_msg.IsEmpty() )
                     error_msg << wxT( "\n" );
 
-                error_msg << _( "Incorrect value for Loss tg (Loss tg must be positive or null if not used)" );
+                error_msg << StackupValueError( STACKUP_VALUE::LOSS_TANGENT );
             }
         }
 
@@ -1273,11 +1270,7 @@ bool PANEL_SETUP_BOARD_STACKUP::transferDataFromUIToStackup()
                 }
             };
 
-            if( txt.ToDouble( &value ) && value >= 0.0 )
-            {
-                setFreqValue( value );
-            }
-            else if( txt.ToCDouble( &value ) && value >= 0.0 )
+            if( ParseStackupNumber( txt, &value ) && IsValidStackupValue( STACKUP_VALUE::SPECIFIED_FREQUENCY, value ) )
             {
                 setFreqValue( value );
             }
@@ -1288,7 +1281,7 @@ bool PANEL_SETUP_BOARD_STACKUP::transferDataFromUIToStackup()
                 if( !error_msg.IsEmpty() )
                     error_msg << wxT( "\n" );
 
-                error_msg << _( "Incorrect value for specified frequency (must be positive or null if not used)" );
+                error_msg << StackupValueError( STACKUP_VALUE::SPECIFIED_FREQUENCY );
             }
         }
 
@@ -1326,14 +1319,14 @@ bool PANEL_SETUP_BOARD_STACKUP::transferDataFromUIToStackup()
 
             item->SetThickness( new_thickness, sub_item );
 
-            if( new_thickness < 0 )
+            if( !IsValidStackupValue( STACKUP_VALUE::THICKNESS, new_thickness ) )
             {
                 success = false;
 
                 if( !error_msg.IsEmpty() )
                     error_msg << wxT( "\n" );
 
-                error_msg << _( "A layer thickness is < 0. Fix it" );
+                error_msg << StackupValueError( STACKUP_VALUE::THICKNESS );
             }
 
             if( item->GetType() == BS_ITEM_TYPE_DIELECTRIC )

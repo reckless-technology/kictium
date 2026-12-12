@@ -18,6 +18,7 @@
 
 
 #include "stackup_model.h"
+#include "stackup_validation.h"
 
 #include <algorithm>
 #include <cmath>
@@ -541,20 +542,20 @@ bool STACKUP_MODEL::Validate( wxString* aMessage )
 
     for( const STACKUP_ROW& row : Rows() )
     {
-        badEpsilon |= row.m_hasEpsilonR && row.m_epsilonR < 0.0;
-        badLoss |= row.m_hasLossTangent && row.m_lossTangent < 0.0;
-        badThickness |= row.m_hasThickness && row.m_thickness < 0;
+        badEpsilon |= row.m_hasEpsilonR && !IsValidStackupValue( STACKUP_VALUE::EPSILON_R, row.m_epsilonR );
+        badLoss |= row.m_hasLossTangent && !IsValidStackupValue( STACKUP_VALUE::LOSS_TANGENT, row.m_lossTangent );
+        badThickness |= row.m_hasThickness && !IsValidStackupValue( STACKUP_VALUE::THICKNESS, row.m_thickness );
     }
 
-    // The same texts Board Setup's page shows
+    // Board Setup's rule and texts (stackup_validation.h)
     if( badEpsilon )
-        note( _( "Incorrect value for Epsilon R (Epsilon R must be positive or null if not used)" ) );
+        note( StackupValueError( STACKUP_VALUE::EPSILON_R ) );
 
     if( badLoss )
-        note( _( "Incorrect value for Loss tg (Loss tg must be positive or null if not used)" ) );
+        note( StackupValueError( STACKUP_VALUE::LOSS_TANGENT ) );
 
     if( badThickness )
-        note( _( "A layer thickness is < 0. Fix it" ) );
+        note( StackupValueError( STACKUP_VALUE::THICKNESS ) );
 
     if( aMessage )
         *aMessage = message;

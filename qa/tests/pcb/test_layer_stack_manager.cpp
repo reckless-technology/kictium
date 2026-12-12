@@ -30,6 +30,7 @@
 #include <board_design_settings.h>
 #include <board_stackup_manager/stackup_model.h>
 #include <board_stackup_manager/stackup_predefined_prms.h>
+#include <board_stackup_manager/stackup_validation.h>
 #include <board_stackup_manager/via_types.h>
 #include <pcb_track.h>
 #include <pcb_utils/board_file_utils.h>
@@ -532,6 +533,33 @@ BOOST_AUTO_TEST_CASE( StagedStackupStaleness )
     // Once the board is staged again, the two are equal
     BOOST_CHECK( StackupStaleness( STACKUP_MODEL( *board ), STACKUP_MODEL( *board ), true )
                  == STACKUP_STALENESS::CURRENT );
+}
+
+
+BOOST_AUTO_TEST_CASE( OneRuleAndOneTextForEveryStackupValue )
+{
+    // Board Setup's page, the Stackup tab and its Modify Layer dialog all take these (#247)
+    for( STACKUP_VALUE kind : { STACKUP_VALUE::EPSILON_R, STACKUP_VALUE::LOSS_TANGENT,
+                                STACKUP_VALUE::SPECIFIED_FREQUENCY, STACKUP_VALUE::THICKNESS } )
+    {
+        BOOST_CHECK( IsValidStackupValue( kind, 0.0 ) ); // 0 stands for "not used"
+        BOOST_CHECK( IsValidStackupValue( kind, 4.5 ) );
+        BOOST_CHECK( !IsValidStackupValue( kind, -0.001 ) );
+        BOOST_CHECK( !StackupValueError( kind ).IsEmpty() );
+    }
+
+    // The texts Board Setup has always shown, which the model's Validate() now shows too
+    BOOST_CHECK_EQUAL( StackupValueError( STACKUP_VALUE::THICKNESS ),
+                       wxString( wxS( "A layer thickness is < 0. Fix it" ) ) );
+    BOOST_CHECK( StackupValueError( STACKUP_VALUE::EPSILON_R ).StartsWith( wxS( "Incorrect value for Epsilon R" ) ) );
+    BOOST_CHECK( StackupValueError( STACKUP_VALUE::LOSS_TANGENT ).StartsWith( wxS( "Incorrect value for Loss tg" ) ) );
+
+    // A number in the C form is read whatever the locale; text is not a number
+    double value = 0.0;
+    BOOST_CHECK( ParseStackupNumber( wxS( "4.5" ), &value ) );
+    BOOST_CHECK_CLOSE( value, 4.5, 1e-9 );
+    BOOST_CHECK( !ParseStackupNumber( wxS( "four" ), &value ) );
+    BOOST_CHECK( !ParseStackupNumber( wxEmptyString, &value ) );
 }
 
 
