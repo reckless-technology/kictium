@@ -21,9 +21,10 @@
  *
  * Preferences > Common laid out whole (#243). The dialog is built as EDA_BASE_FRAME::ShowPreferences() builds it,
  * with Common as its first, lazy page, and given its data as ShowModal() gives it, but never shown. Then no two of
- * the page's controls may overlap, and no pop-up may be smaller than it needs to be. It is built twice: with the
- * editor pages collapsed, as the project manager opens it, and with them expanded, as an editor opens it. Then it is
- * built on a small display, where the dialog is held shorter than the page and the page must scroll instead.
+ * the page's controls may overlap, and no pop-up may be smaller than it needs to be, nor narrower than the platform
+ * needs to draw its widest item whole (#632). It is built twice: with the editor pages collapsed, as the project
+ * manager opens it, and with them expanded, as an editor opens it. Then it is built on a small display, where the
+ * dialog is held shorter than the page and the page must scroll instead.
  */
 
 #include <qa_utils/wx_utils/unit_test_utils.h>
@@ -34,8 +35,9 @@
 #include <widgets/paged_dialog.h>
 #include <widgets/wx_treebook.h>
 
-#ifdef KICAD_HOUSE_FONTS
 #include <kiplatform/ui.h>
+
+#ifdef KICAD_HOUSE_FONTS
 #include <paths.h>
 #endif
 
@@ -315,6 +317,13 @@ void checkCommonPageLayout( bool aIsEditorExpanded, std::optional<wxSize> aDispl
             BOOST_CHECK_MESSAGE( choice->GetSize().x >= best.x && choice->GetSize().y >= best.y,
                                  describe( choice )
                                          << " is smaller than its best size " << best.x << "x" << best.y << evidence );
+
+            // wx's best width can be narrower than the platform draws the widest item in (#632)
+            const int fittingWidth = KIPLATFORM::UI::GetChoiceFittingWidth( choice );
+
+            BOOST_CHECK_MESSAGE( choice->GetSize().x >= fittingWidth,
+                                 describe( choice )
+                                         << " cuts its widest item short: it needs " << fittingWidth << evidence );
         }
     }
 
@@ -365,6 +374,50 @@ BOOST_AUTO_TEST_CASE( OnA600HighDisplayThePageScrolls )
         return;
 
     checkCommonPageLayout( true, wxSize( 1024, 600 ), true );
+}
+
+
+BOOST_AUTO_TEST_CASE( ChoicesAreFittedToTheirWidestItem )
+{
+    if( !KI_TEST::CanDoDisplayTests() )
+        return;
+
+    // Heap-allocated and released with Destroy(), as above
+    wxDialog* dialog = new wxDialog( nullptr, wxID_ANY, wxS( "Choices" ) );
+
+#ifdef KICAD_HOUSE_FONTS
+    KIPLATFORM::UI::RegisterPrivateFonts( PATHS::GetBundledFontsPath() );
+    KIPLATFORM::UI::SetInterfaceFontFamily( "Noto Serif" );
+    KIPLATFORM::UI::ApplyInterfaceFont( dialog );
+#endif
+
+    const wxString items[] = { wxS( "No Antialiasing" ), wxS( "Fast Antialiasing" ),
+                               wxS( "High Quality Antialiasing" ) };
+    wxPanel*       panel = new wxPanel( dialog );
+    wxChoice*      fitted = new wxChoice( panel, wxID_ANY, wxDefaultPosition, wxDefaultSize, 3, items );
+    wxChoice*      narrow = new wxChoice( panel, wxID_ANY, wxDefaultPosition, wxDefaultSize, 3, items );
+
+    fitted->SetSelection( 0 );
+    narrow->SetSelection( 0 );
+    narrow->SetMinSize( wxSize( narrow->GetBestSize().x / 2, -1 ) );
+
+    const int  narrowWidth = narrow->GetMinSize().x;
+    const bool isChanged = KIPLATFORM::UI::FitChoicesToLabels( dialog );
+
+    BOOST_TEST_MESSAGE( "wx best " << fitted->GetBestSize().x << ", fitting "
+                                   << KIPLATFORM::UI::GetChoiceFittingWidth( fitted ) << ", fitted minimum "
+                                   << fitted->GetMinSize().x << ", changed " << isChanged );
+
+    // Whatever wx's best width, the choice now asks for at least the width its widest item is drawn whole in
+    BOOST_CHECK_GE( fitted->GetEffectiveMinSize().x, KIPLATFORM::UI::GetChoiceFittingWidth( fitted ) );
+
+    // A choice made narrower than its best size keeps the width it was given
+    BOOST_CHECK_EQUAL( narrow->GetMinSize().x, narrowWidth );
+
+    // A second fit finds nothing more to do
+    BOOST_CHECK( !KIPLATFORM::UI::FitChoicesToLabels( dialog ) );
+
+    dialog->Destroy();
 }
 
 

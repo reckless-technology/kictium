@@ -27,6 +27,7 @@
 #include <wx/stc/stc.h>
 #include <wx/treectrl.h>
 #include <dialog_shim.h>
+#include <kiplatform/ui.h>
 #include <scoped_set_reset.h>
 
 #include <utility>
@@ -175,6 +176,11 @@ private:
         SetContents( m_lazyCtor( this ) );
 
         Contents()->TransferDataToWindow();
+
+        // A page built after its dialog was shown missed the dialog's fit, and its choices hold their items only now
+        // (#632)
+        if( KIPLATFORM::UI::FitChoicesToLabels( Contents() ) )
+            GetSizer()->Layout();
 
         if( DIALOG_SHIM* dlg = dynamic_cast<DIALOG_SHIM*>( wxGetTopLevelParent( this ) ) )
             dlg->SelectAllInTextCtrls( GetChildren() );

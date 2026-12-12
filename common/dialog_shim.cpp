@@ -519,6 +519,25 @@ bool DIALOG_SHIM::Show( bool show )
 
     if( show )
     {
+        // Every choice now holds its items: widen any the platform would cut short, and grow the dialog to keep
+        // them (#632)
+        if( KIPLATFORM::UI::FitChoicesToLabels( this ) && GetSizer() )
+        {
+            InvalidateBestSize();
+
+            wxSize minSize = GetMinSize();
+            minSize.IncTo( GetBestSize() );
+            SetMinSize( minSize );
+
+            wxSize size = GetSize();
+            size.IncTo( minSize );
+
+            if( size != GetSize() )
+                SetSize( size );
+
+            Layout();
+        }
+
         KIPLATFORM::UI::StabilizeWindowPosition( this );
 
 #ifndef __WINDOWS__

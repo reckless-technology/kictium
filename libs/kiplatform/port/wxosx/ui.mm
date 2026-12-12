@@ -22,6 +22,7 @@
 #include <kiplatform/ui.h>
 
 #import <Cocoa/Cocoa.h>
+#include <cmath>
 
 #include <wx/dataview.h>
 #include <wx/dialog.h>
@@ -29,6 +30,7 @@
 #include <wx/nonownedwnd.h>
 #include <wx/toplevel.h>
 #include <wx/button.h>
+#include <wx/choice.h>
 #include <wx/settings.h>
 #include <wx/dir.h>
 #include <wx/filename.h>
@@ -274,6 +276,59 @@ void KIPLATFORM::UI::LargeChoiceBoxHack( wxChoice* aChoice [[maybe_unused]] )
 void KIPLATFORM::UI::EllipsizeChoiceBox( wxChoice* aChoice [[maybe_unused]] )
 {
     // Not implemented
+}
+
+
+int KIPLATFORM::UI::GetChoiceFittingWidth( const wxChoice* aChoice )
+{
+    // The pop-up's own size for its widest item in its cell's font: the label plus a fixed margin and arrow, about
+    // 48 points on macOS 27, where wx's best width budgets four average character widths (#632)
+    NSPopUpButton* button = (NSPopUpButton*) aChoice->GetHandle();
+
+    if( ![button isKindOfClass:[NSPopUpButton class]] )
+        return aChoice->GetBestSize().x;
+
+    return static_cast<int>( std::ceil( [button intrinsicContentSize].width ) );
+}
+
+
+static bool fitChoices( wxWindow* aWindow )
+{
+    bool isChanged = false;
+
+    for( wxWindow* child : aWindow->GetChildren() )
+    {
+        if( child->IsTopLevel() )
+            continue;
+
+        if( wxChoice* choice = dynamic_cast<wxChoice*>( child ) )
+        {
+            const wxSize minSize = choice->GetMinSize();
+            const wxSize bestSize = choice->GetBestSize();
+
+            // A minimum narrower than the best size is a choice made narrow on purpose, which keeps it
+            if( minSize.x != wxDefaultCoord && minSize.x < bestSize.x )
+                continue;
+
+            const int fittingWidth = KIPLATFORM::UI::GetChoiceFittingWidth( choice );
+
+            if( std::max( minSize.x, bestSize.x ) < fittingWidth )
+            {
+                choice->SetMinSize( wxSize( fittingWidth, minSize.y ) );
+                isChanged = true;
+            }
+        }
+
+        isChanged |= fitChoices( child );
+    }
+
+    return isChanged;
+}
+
+
+bool KIPLATFORM::UI::FitChoicesToLabels( wxWindow* aRoot )
+{
+    return aRoot && fitChoices( aRoot );
 }
 
 
