@@ -40,6 +40,7 @@
 #include <board_design_settings.h>
 #include <board_stackup_manager/dialog_dielectric_list_manager.h>
 #include <board_stackup_manager/stackup_predefined_prms.h>
+#include <board_stackup_manager/stackup_validation.h>
 #include <confirm.h>
 #include <i18n_utility.h>
 #include <kiway.h>
@@ -63,7 +64,7 @@ wxString decimalText( double aValue, int aDecimals )
 
 bool parseNumber( const wxString& aText, double* aValue )
 {
-    return aText.ToDouble( aValue ) || aText.ToCDouble( aValue );
+    return ParseStackupNumber( aText, aValue );
 }
 
 
@@ -256,37 +257,27 @@ private:
         double              epsilon = 0.0;
         double              loss = 0.0;
 
-        if( m_epsilon && !parseNumber( m_epsilon->GetValue(), &epsilon ) )
+        // Board Setup's rule and texts (stackup_validation.h)
+        if( m_epsilon
+            && ( !parseNumber( m_epsilon->GetValue(), &epsilon )
+                 || !IsValidStackupValue( STACKUP_VALUE::EPSILON_R, epsilon ) ) )
         {
-            DisplayErrorMessage( this, _( "Incorrect value for Epsilon R (Epsilon R must be positive or null if not "
-                                          "used)" ) );
+            DisplayErrorMessage( this, StackupValueError( STACKUP_VALUE::EPSILON_R ) );
             return false;
         }
 
-        if( m_loss && !parseNumber( m_loss->GetValue(), &loss ) )
+        if( m_loss
+            && ( !parseNumber( m_loss->GetValue(), &loss )
+                 || !IsValidStackupValue( STACKUP_VALUE::LOSS_TANGENT, loss ) ) )
         {
-            DisplayErrorMessage( this, _( "Incorrect value for Loss tg (Loss tg must be positive or null if not "
-                                          "used)" ) );
+            DisplayErrorMessage( this, StackupValueError( STACKUP_VALUE::LOSS_TANGENT ) );
             return false;
         }
 
-        if( m_epsilon && epsilon < 0.0 )
+        if( m_thickness
+            && !IsValidStackupValue( STACKUP_VALUE::THICKNESS, m_frame->ValueFromString( m_thickness->GetValue() ) ) )
         {
-            DisplayErrorMessage( this, _( "Incorrect value for Epsilon R (Epsilon R must be positive or null if not "
-                                          "used)" ) );
-            return false;
-        }
-
-        if( m_loss && loss < 0.0 )
-        {
-            DisplayErrorMessage( this, _( "Incorrect value for Loss tg (Loss tg must be positive or null if not "
-                                          "used)" ) );
-            return false;
-        }
-
-        if( m_thickness && m_frame->ValueFromString( m_thickness->GetValue() ) < 0 )
-        {
-            DisplayErrorMessage( this, _( "A layer thickness is < 0. Fix it" ) );
+            DisplayErrorMessage( this, StackupValueError( STACKUP_VALUE::THICKNESS ) );
             return false;
         }
 
