@@ -24,7 +24,10 @@
 
 #include <wx/string.h>
 
+#include <math/vector2d.h>
+
 class BOARD;
+class BOARD_ITEM;
 class FOOTPRINT;
 class PAD;
 
@@ -77,5 +80,28 @@ bool MatchesJumpFilter( const wxString& aText, const wxString& aPattern );
 /// Every footprint of the board as a row, in natural designator order, kept when \a aFilter (empty keeps all) matches
 /// the designator, the value or the row's text.
 std::vector<JUMP_COMPONENT_ROW> ComponentRows( const BOARD& aBoard, const wxString& aFilter );
+
+/// A text `J` `S` can land on
+struct JUMP_STRING
+{
+    BOARD_ITEM* m_item = nullptr;
+    VECTOR2I    m_anchor; ///< where the text is anchored, which the jump goes to
+    wxString    m_text;   ///< the text as the board shows it, variables expanded, on one line
+};
+
+/**
+ * The texts `J` `S` (Jump To String) finds for \a aPattern (#205): free texts, text boxes, the cells of tables and the
+ * texts and text boxes of footprints, but no field (`J` `C` finds designators) and no dimension. Each is matched by
+ * the text it shows, on one line (line breaks and runs of spaces taken as one space, since a text box breaks its text to
+ * its width), with MatchesJumpFilter(), and they come in reading order: top to bottom, then left to right. An empty
+ * pattern finds nothing.
+ */
+std::vector<JUMP_STRING> FindJumpStrings( const BOARD& aBoard, const wxString& aPattern );
+
+/**
+ * Which of \a aCount matches `J` `S` lands on: the first, or the one after \a aPrevious when the same text is jumped
+ * to again, back to the first after the last.
+ */
+size_t NextJumpStringIndex( size_t aCount, std::optional<size_t> aPrevious );
 
 #endif // PCB_JUMP_TARGETS_H

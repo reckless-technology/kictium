@@ -853,6 +853,20 @@ have it.
   a double-click or Enter jumps. A net lands on the pad of its first designator in natural order; a pad is `<designator>-<pad>`, split at
   every dash from the last so designators with dashes work. The lookups are in `tools/pcb_jump_targets.{h,cpp}`, with no
   window, and tested on a constructed board.
+- **`J` `S`** is `pcb.Jump.string`: a box titled "Jump To String", then the cursor moves to the text's anchor, as
+  captured (#205), and the text is selected. The capture says only that much, so these were decided on 2026-12-12, by
+  the recommendation of the session that built it, and the owner can overturn any of them:
+  - **Which texts:** free texts, text boxes, the cells of tables, and the texts and text boxes of footprints. No field
+    (designator, value and the rest: `J` `C` finds designators) and no dimension.
+  - **How it matches:** the text as the board shows it (variables expanded), on one line (a text box breaks its text to
+    its width, so line breaks and runs of spaces count as one space), with the other jumps' filter: `*` and `?`, case
+    ignored, a plain word found anywhere in the text.
+  - **Which one:** the first match in reading order, top to bottom and then left to right. `J` `S` again with the same
+    text steps to the next match and wraps around (the box offers the last text, so Enter steps at once), and the status
+    bar says "String N of M".
+  - **Selecting:** unlike the other jumps it selects what it lands on, as a text is otherwise hard to see again.
+  The search is `FindJumpStrings()` and the stepping `NextJumpStringIndex()` in `tools/pcb_jump_targets.{h,cpp}`,
+  tested on a constructed board.
 - **`J` `A`, `J` `O`** (`Ctrl+Home`, `Ctrl+End`, as in Altium) jump to (0, 0) and to the grid origin Set Origin sets.
   The PCB editor loses `Ctrl+Home` on Zoom to All Objects (`V` `F` stays); Fit Document is `V` `D`, whose key `Home`
   `zoomCenter` already holds, and `Ctrl+PgDn` stays unbound (the table leaves it out: the schematic and the PCB editor
@@ -1891,6 +1905,7 @@ they stay reachable from the right-click "Edit Main Fields" submenu, by double-c
 | Component Connections, Component Nets, Room Connections | selections of a component's connections or nets, or a room's | - (no such selection in KiCad) | - |
 | `A` `L` / `R` / `T` / `B` / `C` / `V` / `D` / `S` | Align and distribute | `AlignAndDistribute.*` | = |
 | `J` `C` / `J` `N` / `J` `P` | Jump to component, net, pad | `Jump.component`, `Jump.net`, `Jump.pad` (a small entry box) | new (part 1 of #205) |
+| `J` `S` | Jump to string | `Jump.string` (a small entry box; selects the text; again steps to the next) | new (#205) |
 | `J` `A` / `J` `O` | Jump to absolute / current origin | `Jump.absoluteOrigin`, `Jump.currentOrigin` (`Ctrl+Home`, `Ctrl+End`) | new (part 1 of #205) |
 | `V` `F` | Fit Board | `zoomFitObjects` | = |
 | `V` `D` (also `Ctrl+PgDn`) | Fit Document | `zoomFitScreen` | = |

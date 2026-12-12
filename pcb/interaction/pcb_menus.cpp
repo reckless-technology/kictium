@@ -378,7 +378,8 @@ MENU_DEF PcbMenuBar()
                             M::Item( _( "Current &Origin" ), PCB_ACTIONS::jumpToCurrentOrigin ), M::Separator(),
                             M::Item( _( "To &Component..." ), PCB_ACTIONS::jumpToComponent ),
                             M::Item( _( "To &Net..." ), PCB_ACTIONS::jumpToNet ),
-                            M::Item( _( "To &Pad..." ), PCB_ACTIONS::jumpToPad ) } ),
+                            M::Item( _( "To &Pad..." ), PCB_ACTIONS::jumpToPad ),
+                            M::Item( _( "To &String..." ), PCB_ACTIONS::jumpToString ) } ),
               M::Submenu( _( "&Origin" ), { M::Item( _( "&Set" ), ACTIONS::gridSetOrigin ),
                                             M::Item( _( "&Reset" ), ACTIONS::gridResetOrigin ) } ) } );
 

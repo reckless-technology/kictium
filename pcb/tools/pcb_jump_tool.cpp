@@ -24,6 +24,7 @@
 #include <footprint.h>
 #include <pad.h>
 #include <pcb_base_edit_frame.h>
+#include <tool/actions.h>
 #include <tool/tool_manager.h>
 #include <tools/pcb_actions.h>
 #include <view/view_controls.h>
@@ -213,6 +214,45 @@ int PCB_JUMP_TOOL::JumpToPad( const TOOL_EVENT& aEvent [[maybe_unused]] )
 }
 
 
+int PCB_JUMP_TOOL::JumpToString( const TOOL_EVENT& aEvent [[maybe_unused]] )
+{
+    // The box offers the last text, so Enter at once steps to its next match
+    WX_TEXT_ENTRY_DIALOG dialog( frame(), _( "String" ), _( "Jump To String" ), m_lastString );
+
+    if( dialog.ShowModal() != wxID_OK )
+        return 0;
+
+    const wxString                 text = dialog.GetValue().Strip( wxString::both );
+    const std::vector<JUMP_STRING> found = FindJumpStrings( *board(), text );
+
+    if( text.IsEmpty() )
+        return 0;
+
+    if( found.empty() )
+    {
+        m_lastString = text;
+        m_lastStringIndex.reset();
+        frame()->ShowInfoBarError( wxString::Format( _( "There is no text showing %s." ), text ) );
+        return 0;
+    }
+
+    const size_t index = NextJumpStringIndex( found.size(), text == m_lastString ? m_lastStringIndex : std::nullopt );
+
+    m_lastString = text;
+    m_lastStringIndex = index;
+
+    jumpTo( found[index].m_anchor );
+
+    m_toolMgr->RunAction( ACTIONS::selectionClear );
+    m_toolMgr->RunAction<EDA_ITEM*>( ACTIONS::selectItem, found[index].m_item );
+
+    frame()->SetStatusText(
+            wxString::Format( _( "String %d of %d" ), static_cast<int>( index + 1 ), static_cast<int>( found.size() ) ),
+            0 );
+    return 0;
+}
+
+
 int PCB_JUMP_TOOL::JumpToAbsoluteOrigin( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
     jumpTo( VECTOR2I( 0, 0 ) );
@@ -232,6 +272,7 @@ void PCB_JUMP_TOOL::setTransitions()
     Go( &PCB_JUMP_TOOL::JumpToComponent, PCB_ACTIONS::jumpToComponent.MakeEvent() );
     Go( &PCB_JUMP_TOOL::JumpToNet, PCB_ACTIONS::jumpToNet.MakeEvent() );
     Go( &PCB_JUMP_TOOL::JumpToPad, PCB_ACTIONS::jumpToPad.MakeEvent() );
+    Go( &PCB_JUMP_TOOL::JumpToString, PCB_ACTIONS::jumpToString.MakeEvent() );
     Go( &PCB_JUMP_TOOL::JumpToAbsoluteOrigin, PCB_ACTIONS::jumpToAbsoluteOrigin.MakeEvent() );
     Go( &PCB_JUMP_TOOL::JumpToCurrentOrigin, PCB_ACTIONS::jumpToCurrentOrigin.MakeEvent() );
 }

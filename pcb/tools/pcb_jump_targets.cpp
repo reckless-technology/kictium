@@ -23,6 +23,10 @@
 #include <board.h>
 #include <footprint.h>
 #include <pad.h>
+#include <pcb_table.h>
+#include <pcb_tablecell.h>
+#include <pcb_text.h>
+#include <pcb_textbox.h>
 #include <string_utils.h>
 
 
@@ -178,4 +182,116 @@ std::vector<JUMP_COMPONENT_ROW> ComponentRows( const BOARD& aBoard, const wxStri
                       } );
 
     return rows;
+}
+
+
+namespace
+{
+/// A text on one line: a text box breaks its text to its width, so every run of line breaks and spaces is one space
+wxString onOneLine( const wxString& aText )
+{
+    wxString line;
+    bool     isSpace = false;
+
+    for( wxUniChar character : aText )
+    {
+        if( character == ' ' || character == '\n' || character == '\r' || character == '\t' )
+        {
+            isSpace = true;
+            continue;
+        }
+
+        if( isSpace && !line.IsEmpty() )
+            line << ' ';
+
+        isSpace = false;
+        line << character;
+    }
+
+    return line;
+}
+} // namespace
+
+
+std::vector<JUMP_STRING> FindJumpStrings( const BOARD& aBoard, const wxString& aPattern )
+{
+    std::vector<JUMP_STRING> strings;
+
+    if( aPattern.Strip( wxString::both ).IsEmpty() )
+        return strings;
+
+    auto consider = [&]( BOARD_ITEM* aItem )
+    {
+        wxString shown;
+        VECTOR2I anchor;
+
+        // A field is a PCB_FIELD, not a PCB_TEXT, so the type test leaves fields out
+        if( aItem->Type() == PCB_TEXT_T )
+        {
+            const PCB_TEXT* text = static_cast<const PCB_TEXT*>( aItem );
+            shown = text->GetShownText( FOR_CANVAS );
+            anchor = text->GetTextPos();
+        }
+        else if( aItem->Type() == PCB_TEXTBOX_T || aItem->Type() == PCB_TABLECELL_T )
+        {
+            const PCB_TEXTBOX* box = static_cast<const PCB_TEXTBOX*>( aItem );
+            shown = box->GetShownText( FOR_CANVAS );
+            anchor = box->GetPosition();
+        }
+        else
+        {
+            return;
+        }
+
+        shown = onOneLine( shown );
+
+        if( MatchesJumpFilter( shown, aPattern ) )
+            strings.push_back( { aItem, anchor, shown } );
+    };
+
+    auto considerContainer = [&]( BOARD_ITEM* aItem )
+    {
+        if( aItem->Type() == PCB_TABLE_T )
+        {
+            for( PCB_TABLECELL* cell : static_cast<PCB_TABLE*>( aItem )->GetCells() )
+                consider( cell );
+        }
+        else
+        {
+            consider( aItem );
+        }
+    };
+
+    for( BOARD_ITEM* item : aBoard.Drawings() )
+        considerContainer( item );
+
+    for( FOOTPRINT* footprint : aBoard.Footprints() )
+    {
+        for( BOARD_ITEM* item : footprint->GraphicalItems() )
+            considerContainer( item );
+    }
+
+    // Reading order, and the item's id when two share an anchor, so the order never varies between runs
+    std::sort( strings.begin(), strings.end(),
+               []( const JUMP_STRING& aLeft, const JUMP_STRING& aRight )
+               {
+                   if( aLeft.m_anchor.y != aRight.m_anchor.y )
+                       return aLeft.m_anchor.y < aRight.m_anchor.y;
+
+                   if( aLeft.m_anchor.x != aRight.m_anchor.x )
+                       return aLeft.m_anchor.x < aRight.m_anchor.x;
+
+                   return aLeft.m_item->m_Uuid < aRight.m_item->m_Uuid;
+               } );
+
+    return strings;
+}
+
+
+size_t NextJumpStringIndex( size_t aCount, std::optional<size_t> aPrevious )
+{
+    if( aCount == 0 || !aPrevious )
+        return 0;
+
+    return ( *aPrevious + 1 ) % aCount;
 }

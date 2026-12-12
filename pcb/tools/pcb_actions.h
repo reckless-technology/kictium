@@ -849,6 +849,7 @@ public:
     static TOOL_ACTION jumpToComponent;
     static TOOL_ACTION jumpToNet;
     static TOOL_ACTION jumpToPad;
+    static TOOL_ACTION jumpToString;
 
     /// Move the cursor to the absolute origin (0, 0) and to the current (grid) origin
     static TOOL_ACTION jumpToAbsoluteOrigin;
