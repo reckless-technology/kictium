@@ -847,4 +847,66 @@ BOOST_AUTO_TEST_CASE( CompositeOwnsConstituents )
 }
 
 
+// The label assignments' JSON is remembered between saves, so it must follow every kind of write: after each, the
+// stored JSON is the map's made afresh (#554)
+BOOST_AUTO_TEST_CASE( LabelAssignmentsJsonFollowsEveryWrite )
+{
+    NET_SETTINGS settings( nullptr, "" );
+
+    auto fresh = [&]()
+    {
+        nlohmann::json json = nlohmann::json::object();
+
+        for( const auto& [netName, netclassNames] : settings.GetNetclassLabelAssignments() )
+        {
+            nlohmann::json names = nlohmann::json::array();
+
+            for( const wxString& name : netclassNames )
+                names.push_back( std::string( name.ToUTF8() ) );
+
+            json[std::string( netName.ToUTF8() )] = names;
+        }
+
+        return json;
+    };
+
+    auto check = [&]( const char* aWrite )
+    {
+        settings.Store();
+        const std::optional<nlohmann::json> stored = settings.GetJson( "netclass_assignments" );
+        BOOST_CHECK_MESSAGE( stored && *stored == fresh(), "after " << aWrite );
+    };
+
+    check( "nothing" );
+
+    settings.SetNetclassLabelAssignment( wxS( "/A" ), { wxS( "Power" ) } );
+    check( "a set" );
+    check( "a second save with no write" );
+
+    settings.AppendNetclassLabelAssignment( wxS( "/A" ), { wxS( "Fast" ) } );
+    check( "an append" );
+
+    settings.SetNetclassLabelAssignment( wxS( "/B" ), { wxS( "Analog" ) } );
+    check( "a set of another net" );
+
+    settings.ClearNetclassLabelAssignment( wxS( "/A" ) );
+    check( "a clear of one net" );
+
+    settings.ClearNetclassLabelAssignments();
+    check( "a clear of all" );
+
+    // A copy and a reload take the map from JSON, through the parameter's setter
+    NET_SETTINGS other( nullptr, "" );
+    other.SetNetclassLabelAssignment( wxS( "/C" ), { wxS( "Power" ), wxS( "Fast" ) } );
+    settings.CopyFrom( other );
+    BOOST_CHECK_EQUAL( settings.GetNetclassLabelAssignments().size(), 1u );
+    check( "a copy" );
+
+    settings.Internals()->SetFromString( "netclass_assignments", nlohmann::json{ { "/D", { "Analog" } } } );
+    settings.Load();
+    BOOST_CHECK_EQUAL( settings.GetNetclassLabelAssignments().count( wxS( "/D" ) ), 1u );
+    check( "a reload" );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()

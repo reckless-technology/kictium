@@ -42,7 +42,9 @@
 #include <wx/filename.h>
 
 #include <atomic>
+#include <chrono>
 #include <filesystem>
+#include <future>
 #include <memory>
 #include <string>
 #include <thread>
@@ -978,6 +980,140 @@ BOOST_AUTO_TEST_CASE( InitCreatesTheRepositoryAgainOnceItHasGone )
     BOOST_CHECK( history.Init( project.Root() ) );
     BOOST_CHECK( wxDirExists( gitDir ) );
     BOOST_CHECK( history.CommitFullProjectSnapshot( project.Root(), wxS( "After" ) ) );
+}
+
+
+// A piece whose text the pool thread waits for until the test opens the gate, holding the save's task in flight
+class GATED_DEFERRED_TEXT : public HISTORY_DEFERRED_TEXT
+{
+public:
+    GATED_DEFERRED_TEXT( std::string aText, std::shared_future<void> aGate ) :
+            m_text( std::move( aText ) ),
+            m_gate( std::move( aGate ) )
+    {
+    }
+
+    const std::string& Text() const override
+    {
+        m_gate.wait();
+        return m_text;
+    }
+
+private:
+    std::string              m_text;
+    std::shared_future<void> m_gate;
+};
+
+
+// A project with no history yet, whose board's saver hands over a different gated text at every save
+struct NEW_PROJECT_HISTORY
+{
+    NEW_PROJECT_HISTORY( const wxString& aName ) :
+            m_project( aName ),
+            m_gate( m_open.get_future().share() )
+    {
+        m_history.RegisterSaver( &m_key,
+                                 [this]( const wxString&, std::vector<HISTORY_FILE_DATA>& aFileData, bool )
+                                 {
+                                     HISTORY_FILE_DATA entry;
+                                     entry.relativePath = wxS( "p.kicad_pcb" );
+                                     entry.pieces.emplace_back( std::make_shared<const GATED_DEFERRED_TEXT>(
+                                             "(kicad_pcb (save " + std::to_string( ++m_saves ) + "))\n", m_gate ) );
+                                     aFileData.push_back( std::move( entry ) );
+                                     return HISTORY_SAVER_RESULT::Produced;
+                                 } );
+    }
+
+    ~NEW_PROJECT_HISTORY()
+    {
+        OpenGate();
+        m_history.WaitForPendingSave();
+        m_history.UnregisterSaver( &m_key );
+    }
+
+    void OpenGate()
+    {
+        if( !m_isOpen.exchange( true ) )
+            m_open.set_value();
+    }
+
+    /// Open the gate from another thread after a while, for a caller that waits for the save in flight
+    std::thread OpenGateLater()
+    {
+        return std::thread(
+                [this]()
+                {
+                    std::this_thread::sleep_for( std::chrono::milliseconds( 300 ) );
+                    OpenGate();
+                } );
+    }
+
+    PROJECT_DIR              m_project;
+    LOCAL_HISTORY            m_history;
+    std::promise<void>       m_open;
+    std::shared_future<void> m_gate;
+    std::atomic<bool>        m_isOpen{ false };
+    std::atomic<int>         m_saves{ 0 };
+    int                      m_key = 0;
+};
+
+
+// The first save of a project creates its repository in the save's pool task.  A read of the history asked for while
+// that task is in flight waits for it, and so finds the first commit, not a repository still being made (#554)
+BOOST_AUTO_TEST_CASE( AReadBeforeTheFirstCommitLandsWaitsForIt )
+{
+    LIBGIT2_SCOPE          libgit;
+    SCOPED_BACKUP_SETTINGS backup( BACKUP_FORMAT::INCREMENTAL );
+    NEW_PROJECT_HISTORY    fixture( wxS( "kicad_qa_pieces_first_read" ) );
+
+    const wxString root = fixture.m_project.Root();
+    BOOST_REQUIRE( !fixture.m_history.HistoryExists( root ) );
+
+    BOOST_REQUIRE( fixture.m_history.RunRegisteredSaversAndCommit( root, wxS( "Autosave" ), wxEmptyString ) );
+
+    std::thread opener = fixture.OpenGateLater();
+
+    // Asked while the commit waits at the gate
+    const std::vector<LOCAL_HISTORY_SNAPSHOT_INFO> snapshots = fixture.m_history.GetSnapshots( root );
+    opener.join();
+
+    BOOST_REQUIRE_EQUAL( snapshots.size(), 1u );
+    BOOST_CHECK( fixture.m_history.RestoreCommit( root, snapshots.front().hash, nullptr, false ) );
+    BOOST_CHECK_EQUAL( readFile( fixture.m_project.Path( wxS( "p.kicad_pcb" ) ) ), "(kicad_pcb (save 1))\n" );
+}
+
+
+// Two saves in a row on a project with no history: an autosave whose task creates the repository and is still in
+// flight, then an explicit save, which waits for it.  Both commits land, and what Init remembers is right (#554)
+BOOST_AUTO_TEST_CASE( TwoSavesInARowOnANewProject )
+{
+    LIBGIT2_SCOPE          libgit;
+    SCOPED_BACKUP_SETTINGS backup( BACKUP_FORMAT::INCREMENTAL );
+    NEW_PROJECT_HISTORY    fixture( wxS( "kicad_qa_pieces_two_saves" ) );
+
+    const wxString root = fixture.m_project.Root();
+
+    BOOST_REQUIRE( fixture.m_history.RunRegisteredSaversAndCommit( root, wxS( "Autosave" ), wxEmptyString ) );
+
+    // A second autosave while the first is in flight is dropped, as ever
+    BOOST_CHECK( !fixture.m_history.RunRegisteredSaversAndCommit( root, wxS( "Autosave" ), wxEmptyString ) );
+
+    std::thread opener = fixture.OpenGateLater();
+    BOOST_CHECK( fixture.m_history.RunRegisteredSaversAndCommit( root, wxS( "PCB Save" ), wxS( "pcb" ) ) );
+    opener.join();
+
+    BOOST_CHECK_EQUAL( fixture.m_history.GetSnapshots( root ).size(), 2u );
+
+    const std::string expected = "(kicad_pcb (save 2))\n";
+    git_oid           expectedId;
+    BOOST_REQUIRE( git_odb_hash( &expectedId, expected.data(), expected.size(), GIT_OBJECT_BLOB ) == 0 );
+    BOOST_CHECK_EQUAL( headBlobId( root, "p.kicad_pcb" ), std::string( git_oid_tostr_s( &expectedId ) ) );
+
+    // Init remembers the repository the pool task made, and the next save commits to it
+    BOOST_CHECK( fixture.m_history.Init( root ) );
+    BOOST_CHECK( fixture.m_history.RunRegisteredSaversAndCommit( root, wxS( "Autosave" ), wxEmptyString ) );
+    fixture.m_history.WaitForPendingSave();
+    BOOST_CHECK_EQUAL( fixture.m_history.GetSnapshots( root ).size(), 3u );
 }
 
 

@@ -1102,6 +1102,55 @@ BOOST_AUTO_TEST_CASE( APreparedSnapshotIsTheBoardAsItIs )
 }
 
 
+// The closing's list of footprints is prepared with the pieces and goes with them: a footprint added or removed
+// changes the closing, here through the embedded file it carries (#554)
+BOOST_AUTO_TEST_CASE( AFootprintAddedOrRemovedChangesTheClosing )
+{
+    load( "../../../demos/pic_programmer/pic_programmer", "pic_programmer" );
+    m_text->Start();
+    m_text->CatchUpFully();
+    BOOST_REQUIRE( m_text->PrepareSnapshot() );
+
+    const std::string fileName = "history_closing_check.txt";
+
+    std::optional<BOARD_HISTORY_TEXT::SNAPSHOT> before = m_text->TakeSnapshot();
+    BOOST_REQUIRE( before );
+    BOOST_CHECK( before->m_closing->Text().find( fileName ) == std::string::npos );
+
+    FOOTPRINT* duplicate = static_cast<FOOTPRINT*>( m_board->Footprints().front()->Duplicate( IGNORE_PARENT_GROUP ) );
+    duplicate->Move( VECTOR2I( pcbIUScale.mmToIU( 2 ), pcbIUScale.mmToIU( 2 ) ) );
+
+    auto        file = std::make_unique<EMBEDDED_FILES::EMBEDDED_FILE>();
+    std::string data = "embedded in a footprint the closing lists";
+    file->name = fileName;
+    file->decompressedData.assign( data.begin(), data.end() );
+    BOOST_REQUIRE( EMBEDDED_FILES::CompressAndEncode( *file ) == EMBEDDED_FILES::RETURN_CODE::OK );
+    duplicate->GetEmbeddedFiles()->AddFile( file.release() );
+
+    BOARD_COMMIT commit( &m_toolManager, true, false );
+    commit.Add( duplicate );
+    push( commit );
+    m_text->OnBoardModified();
+    m_text->CatchUpFully();
+    BOOST_REQUIRE( m_text->PrepareSnapshot() );
+
+    std::optional<BOARD_HISTORY_TEXT::SNAPSHOT> added = m_text->TakeSnapshot();
+    BOOST_REQUIRE( added );
+    BOOST_CHECK( added->m_closing->Text().find( fileName ) != std::string::npos );
+    BOOST_CHECK_EQUAL( added->Join(), formatWhole( *m_board ) );
+
+    deleteForUndo( duplicate );
+    m_text->OnBoardModified();
+    m_text->CatchUpFully();
+    BOOST_REQUIRE( m_text->PrepareSnapshot() );
+
+    std::optional<BOARD_HISTORY_TEXT::SNAPSHOT> removed = m_text->TakeSnapshot();
+    BOOST_REQUIRE( removed );
+    BOOST_CHECK( removed->m_closing->Text().find( fileName ) == std::string::npos );
+    BOOST_CHECK_EQUAL( removed->Join(), formatWhole( *m_board ) );
+}
+
+
 // A zone on every copper layer writes the board's enabled copper layers, so two more copper layers change its text with
 // no notice for it.  Beside an unrelated commit the catch-all does not fire, and only the check of the opening sees it.
 BOOST_AUTO_TEST_CASE( MoreCopperLayersReachAZoneOnEveryLayer )
