@@ -39,6 +39,7 @@
 #include <clocale>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <fstream>
 #include <functional>
 #include <map>
@@ -96,11 +97,13 @@ TIMING_PGM g_program;
 
 double readOneMinuteLoad()
 {
-    std::ifstream in( "/proc/loadavg" );
-    double        load = -1.0;
+    double load = -1.0;
 
-    if( in.is_open() )
-        in >> load;
+#ifndef _WIN32
+    // Linux and macOS alike (/proc/loadavg is Linux only)
+    if( getloadavg( &load, 1 ) != 1 )
+        load = -1.0;
+#endif
 
     return load;
 }
@@ -417,8 +420,8 @@ int main( int argc, char** argv )
         { wxCMD_LINE_SWITCH, nullptr, "named-only", "move only the footprints named with --footprint",
           wxCMD_LINE_VAL_NONE, wxCMD_LINE_PARAM_OPTIONAL },
         { wxCMD_LINE_SWITCH, nullptr, "online",
-          "only the on-line runs: (g) and (h), or with --named-only (k) for each --footprint", wxCMD_LINE_VAL_NONE,
-          wxCMD_LINE_PARAM_OPTIONAL },
+          "only the on-line runs: (g) and (h), or with --named-only (k) and (m) for each --footprint",
+          wxCMD_LINE_VAL_NONE, wxCMD_LINE_PARAM_OPTIONAL },
         { wxCMD_LINE_SWITCH, nullptr, "pool-priority",
           "only (l): the ratsnest recalculation beside a whole-board run, with and without pool priority",
           wxCMD_LINE_VAL_NONE, wxCMD_LINE_PARAM_OPTIONAL },
@@ -513,7 +516,11 @@ int main( int argc, char** argv )
         if( parser.Found( "named-only" ) )
         {
             for( FOOTPRINT* footprint : chooseFootprints( board.get(), references, true ) )
+            {
                 measureCollectFootprint( board.get(), *engine, footprint, static_cast<int>( repeat ) );
+                measureCommittedMove( board.get(), *engine, footprint, static_cast<int>( repeat ),
+                                      pcbIUScale.mmToIU( offsetMm ) );
+            }
         }
         else
         {
