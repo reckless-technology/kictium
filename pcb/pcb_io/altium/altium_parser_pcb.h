@@ -774,6 +774,8 @@ struct ACOMPONENTBODY6
 {
     uint16_t component = 0;
 
+    ALTIUM_LAYER layer = ALTIUM_LAYER::UNKNOWN;
+
     wxString body_name;
     int      kind = 0;
     int      subpolyindex = 0;
@@ -805,6 +807,11 @@ struct ACOMPONENTBODY6
     VECTOR3D modelPosition;
     VECTOR3D modelRotation;
     double   rotation = 0.0;
+
+    /// The body's 2D outline in board coordinates, open (the last vertex does not repeat the first). An extruded
+    /// body (modelType 0) is this outline raised from standoff_height to overall_height; a model body carries
+    /// its projection. Empty when the record stores none.
+    std::vector<ALTIUM_VERTICE> outline;
 
     explicit ACOMPONENTBODY6( ALTIUM_BINARY_PARSER& aReader );
 };

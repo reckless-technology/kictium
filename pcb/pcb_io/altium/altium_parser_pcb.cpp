@@ -1165,6 +1165,41 @@ ACOMPONENTBODY6::ACOMPONENTBODY6( ALTIUM_BINARY_PARSER& aReader )
     body_opacity_3d = ALTIUM_PROPS_UTILS::ReadDouble( properties, wxT( "BODYOPACITY3D" ), 1. );
     body_projection = ALTIUM_PROPS_UTILS::ReadInt( properties, wxT( "BODYPROJECTION" ), 0 );
 
+    layer = altium_layer_from_name( ALTIUM_PROPS_UTILS::ReadString( properties, wxT( "V7_LAYER" ), wxT( "" ) ) );
+    body_name = ALTIUM_PROPS_UTILS::ReadString( properties, wxT( "NAME" ), wxT( "" ) ).Trim();
+    kind = ALTIUM_PROPS_UTILS::ReadInt( properties, wxT( "KIND" ), 0 );
+    subpolyindex = ALTIUM_PROPS_UTILS::ReadInt( properties, wxT( "SUBPOLYINDEX" ), -1 );
+    unionindex = ALTIUM_PROPS_UTILS::ReadInt( properties, wxT( "UNIONINDEX" ), 0 );
+    arc_resolution = ALTIUM_PROPS_UTILS::ReadKicadUnit( properties, wxT( "ARCRESOLUTION" ), wxT( "0mil" ) );
+    is_shape_based = ALTIUM_PROPS_UTILS::ReadBool( properties, wxT( "ISSHAPEBASED" ), false );
+    cavity_height = ALTIUM_PROPS_UTILS::ReadKicadUnit( properties, wxT( "CAVITYHEIGHT" ), wxT( "0mil" ) );
+    standoff_height = ALTIUM_PROPS_UTILS::ReadKicadUnit( properties, wxT( "STANDOFFHEIGHT" ), wxT( "0mil" ) );
+    overall_height = ALTIUM_PROPS_UTILS::ReadKicadUnit( properties, wxT( "OVERALLHEIGHT" ), wxT( "0mil" ) );
+    body_color_3d = ALTIUM_PROPS_UTILS::ReadInt( properties, wxT( "BODYCOLOR3D" ), 0 );
+    identifier = ALTIUM_PROPS_UTILS::ReadString( properties, wxT( "IDENTIFIER" ), wxT( "" ) );
+    modelChecksum = ALTIUM_PROPS_UTILS::ReadString( properties, wxT( "MODEL.CHECKSUM" ), wxT( "" ) );
+    modelType = ALTIUM_PROPS_UTILS::ReadInt( properties, wxT( "MODEL.MODELTYPE" ), 0 );
+    modelSnapCount = ALTIUM_PROPS_UTILS::ReadInt( properties, wxT( "MODEL.SNAPCOUNT" ), 0 );
+
+    // The outline follows the properties: a vertex count, then that many pairs of doubles in Altium's internal
+    // units, as a region stores its plain vertices. A record that ends at its properties has no outline.
+    if( aReader.GetRemainingSubrecordBytes() >= sizeof( uint32_t ) )
+    {
+        uint32_t vertexCount = aReader.Read<uint32_t>();
+
+        if( vertexCount > aReader.GetRemainingSubrecordBytes() / ( 2 * sizeof( double ) ) )
+            THROW_IO_ERROR( wxT( "ComponentsBodies6 stream has an outline longer than its record" ) );
+
+        outline.reserve( vertexCount );
+
+        for( uint32_t i = 0; i < vertexCount; i++ )
+        {
+            int32_t x = ALTIUM_PROPS_UTILS::ConvertToKicadUnit( aReader.Read<double>() );
+            int32_t y = ALTIUM_PROPS_UTILS::ConvertToKicadUnit( -aReader.Read<double>() );
+            outline.emplace_back( VECTOR2I( x, y ) );
+        }
+    }
+
     aReader.SkipSubrecord();
 
     if( aReader.HasParsingError() )
