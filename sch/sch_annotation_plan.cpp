@@ -133,7 +133,21 @@ SCH_ANNOTATION_CHANGE makeResetChange( const SCH_SYMBOL& aSymbol, const SCH_SHEE
 
 
 /// Every non-power symbol instance of the hierarchy in sheet order and, on a sheet, in position order.
-std::vector<std::pair<const SCH_SYMBOL*, SCH_SHEET_PATH>> instancesInOrder( const SCH_SHEET_LIST& aSheets )
+/// Where annotation takes a symbol to be: the symbol, or its designator (#230)
+VECTOR2I annotationPosition( const SCH_SYMBOL& aSymbol, bool aIsByDesignatorLocation )
+{
+    if( aIsByDesignatorLocation )
+    {
+        if( const SCH_FIELD* designator = aSymbol.GetField( FIELD_T::REFERENCE ) )
+            return designator->GetPosition();
+    }
+
+    return aSymbol.GetPosition();
+}
+
+
+std::vector<std::pair<const SCH_SYMBOL*, SCH_SHEET_PATH>> instancesInOrder( const SCH_SHEET_LIST& aSheets,
+                                                                            bool aIsByDesignatorLocation )
 {
     std::vector<std::pair<const SCH_SYMBOL*, SCH_SHEET_PATH>> instances;
 
@@ -150,13 +164,16 @@ std::vector<std::pair<const SCH_SYMBOL*, SCH_SHEET_PATH>> instancesInOrder( cons
         }
 
         std::sort( onSheet.begin(), onSheet.end(),
-                   []( const SCH_SYMBOL* aLeft, const SCH_SYMBOL* aRight )
+                   [aIsByDesignatorLocation]( const SCH_SYMBOL* aLeft, const SCH_SYMBOL* aRight )
                    {
-                       if( aLeft->GetPosition().y != aRight->GetPosition().y )
-                           return aLeft->GetPosition().y < aRight->GetPosition().y;
+                       const VECTOR2I left = annotationPosition( *aLeft, aIsByDesignatorLocation );
+                       const VECTOR2I right = annotationPosition( *aRight, aIsByDesignatorLocation );
 
-                       if( aLeft->GetPosition().x != aRight->GetPosition().x )
-                           return aLeft->GetPosition().x < aRight->GetPosition().x;
+                       if( left.y != right.y )
+                           return left.y < right.y;
+
+                       if( left.x != right.x )
+                           return left.x < right.x;
 
                        return aLeft->m_Uuid < aRight->m_Uuid;
                    } );
@@ -253,6 +270,16 @@ std::vector<SCH_ANNOTATION_CHANGE> PlanAnnotation( SCHEMATIC& aSchematic, const 
                        } );
     }
 
+    // Annotation orders the references by where each is taken to be
+    if( aOptions.m_isByDesignatorLocation )
+    {
+        for( size_t index = 0; index < references.GetCount(); ++index )
+        {
+            SCH_REFERENCE& reference = references[static_cast<int>( index )];
+            reference.SetSymbolPos( annotationPosition( *reference.GetSymbol(), true ) );
+        }
+    }
+
     std::vector<SYMBOL_STATE> before = captureStates( sheets );
 
     // The scope only decides whether the symbols outside the list count as taken, which they do when some are left out
@@ -307,7 +334,7 @@ std::vector<SCH_ANNOTATION_CHANGE> PlanResetAll( SCHEMATIC& aSchematic, const SC
     std::vector<SCH_ANNOTATION_CHANGE> changes;
     SCH_SHEET_LIST                     sheets = aSchematic.Hierarchy();
 
-    for( const auto& [symbol, path] : instancesInOrder( sheets ) )
+    for( const auto& [symbol, path] : instancesInOrder( sheets, aOptions.m_isByDesignatorLocation ) )
     {
         if( isLeftAlone( *symbol, path, aOptions ) || isUnannotated( symbol->GetRef( &path, false ) ) )
             continue;
@@ -323,7 +350,7 @@ std::vector<SCH_ANNOTATION_CHANGE> PlanResetDuplicates( SCHEMATIC& aSchematic, c
 {
     std::vector<SCH_ANNOTATION_CHANGE> changes;
     SCH_SHEET_LIST                     sheets = aSchematic.Hierarchy();
-    auto                               instances = instancesInOrder( sheets );
+    auto                               instances = instancesInOrder( sheets, aOptions.m_isByDesignatorLocation );
     std::set<wxString>                 taken;
 
     // What is left alone owns its designators, whatever the order
@@ -374,7 +401,7 @@ PlanBackAnnotationFromRecord( SCHEMATIC& aSchematic, const std::vector<std::pair
 {
     std::vector<SCH_ANNOTATION_CHANGE> changes;
     SCH_SHEET_LIST                     sheets = aSchematic.Hierarchy();
-    auto                               instances = instancesInOrder( sheets );
+    auto                               instances = instancesInOrder( sheets, false );
     std::set<wxString>                 renamed;
 
     for( const auto& [oldDesignator, newDesignator] : aRecord )

@@ -93,6 +93,7 @@ SCH_ANNOTATE_OPTIONS rememberedOptions( SCH_EDIT_FRAME* aFrame )
         hierarchy.push_back( path.Path() );
 
     options.m_ignoredSheets = IgnoredSheetsFromProject( settings.m_AnnotateIgnoredSheets, hierarchy );
+    options.m_isByDesignatorLocation = settings.m_AnnotateByDesignatorLocation;
     return options;
 }
 } // namespace
@@ -132,6 +133,17 @@ DIALOG_ANNOTATE::DIALOG_ANNOTATE( SCH_EDIT_FRAME* aParent, const wxString& aMess
     }
 
     orderSizer->Add( orderGrid, 1, wxEXPAND | wxALL, 5 );
+
+    // Where a symbol is taken to be: Altium's "by part location" or "by designator location" (#230)
+    wxBoxSizer* locationSizer = new wxBoxSizer( wxHORIZONTAL );
+    locationSizer->Add( new wxStaticText( orderBox, wxID_ANY, _( "Location of:" ) ), 0,
+                        wxALIGN_CENTER_VERTICAL | wxRIGHT, 6 );
+    m_location = new wxChoice( orderBox, wxID_ANY );
+    m_location->Append( _( "Part" ) );
+    m_location->Append( _( "Designator" ) );
+    locationSizer->Add( m_location, 1, wxEXPAND );
+    orderSizer->Add( locationSizer, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 5 );
+
     topSizer->Add( orderSizer, 0, wxEXPAND | wxRIGHT, 8 );
 
     // The numbering and what is left alone
@@ -253,6 +265,7 @@ bool DIALOG_ANNOTATE::TransferDataToWindow()
         m_orderButtons[row]->SetValue( ORDER_ROWS[row].order == options.m_order );
 
     m_numbering->SetSelection( std::clamp<int>( options.m_numbering, 0, 2 ) );
+    m_location->SetSelection( options.m_isByDesignatorLocation ? 1 : 0 );
     m_startIndex->ChangeValue( wxString::Format( wxT( "%d" ), options.m_startIndex ) );
     m_protectLocked->SetValue( true );
 
@@ -291,6 +304,7 @@ SCH_ANNOTATE_OPTIONS DIALOG_ANNOTATE::ReadOptions() const
     m_startIndex->GetValue().ToLong( &startIndex );
     options.m_startIndex = static_cast<int>( std::max( 0L, startIndex ) );
     options.m_isProtectingLocked = m_protectLocked->GetValue();
+    options.m_isByDesignatorLocation = m_location->GetSelection() == 1;
 
     for( size_t index = 0; index < m_sheetPaths.size(); ++index )
     {
@@ -325,6 +339,12 @@ void DIALOG_ANNOTATE::storeOptions()
         ignored != settings.m_AnnotateIgnoredSheets )
     {
         settings.m_AnnotateIgnoredSheets = std::move( ignored );
+        isModified = true;
+    }
+
+    if( settings.m_AnnotateByDesignatorLocation != options.m_isByDesignatorLocation )
+    {
+        settings.m_AnnotateByDesignatorLocation = options.m_isByDesignatorLocation;
         isModified = true;
     }
 

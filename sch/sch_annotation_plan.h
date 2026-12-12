@@ -49,6 +49,11 @@ struct SCH_ANNOTATE_OPTIONS
 
     /// A locked symbol keeps its designator, and no other symbol takes it.
     bool m_isProtectingLocked = true;
+
+    /// Order the symbols by where their designators are, not where the symbols are (Altium's "by designator location"
+    /// against "by part location"). Part location is the default, as annotation was before; the capture of Altium's
+    /// dialog names both but does not give its default (#230).
+    bool m_isByDesignatorLocation = false;
 };
 
 

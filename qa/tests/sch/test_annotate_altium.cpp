@@ -125,6 +125,34 @@ BOOST_AUTO_TEST_CASE( AcrossThenDown )
 }
 
 
+BOOST_AUTO_TEST_CASE( ByDesignatorLocationOrdersByWhereTheDesignatorsAre )
+{
+    // a's designator moved past f, and f's before a: by part location nothing changes, by designator location a and f
+    // trade places in the order (#230)
+    const VECTOR2I offset( schIUScale.mmToIU( 1 ), schIUScale.mmToIU( 1 ) );
+
+    Symbol( 'a' )->GetField( FIELD_T::REFERENCE )->SetPosition( Symbol( 'f' )->GetPosition() + offset );
+    Symbol( 'f' )->GetField( FIELD_T::REFERENCE )->SetPosition( Symbol( 'a' )->GetPosition() - offset );
+
+    SCH_ANNOTATE_OPTIONS options;
+    options.m_order = SORT_BY_Y_POSITION;
+
+    // Part location is the default, as annotation was before
+    BOOST_CHECK( !options.m_isByDesignatorLocation );
+    BOOST_CHECK_EQUAL( Proposed( PlanAnnotation( *m_schematic, options ) ), "a=TP1 b=TP2 c=TP3 d=TP4 e=TP5 f=TP6" );
+
+    options.m_isByDesignatorLocation = true;
+    BOOST_CHECK_EQUAL( Proposed( PlanAnnotation( *m_schematic, options ) ), "a=TP6 b=TP2 c=TP3 d=TP4 e=TP5 f=TP1" );
+
+    // The other order goes by the designators too: down each column from the left
+    options.m_order = SORT_BY_X_POSITION;
+    SCH_ANNOTATE_OPTIONS byPartOptions;
+    byPartOptions.m_order = SORT_BY_X_POSITION;
+    const std::string byPart = Proposed( PlanAnnotation( *m_schematic, byPartOptions ) );
+    BOOST_CHECK_NE( Proposed( PlanAnnotation( *m_schematic, options ) ), byPart );
+}
+
+
 BOOST_AUTO_TEST_CASE( AcrossThenUp )
 {
     // Rows from the bottom, each from left to right
