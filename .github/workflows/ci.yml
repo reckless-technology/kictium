@@ -151,7 +151,9 @@ jobs:
       CCACHE_BASEDIR: ${{ github.workspace }}
       # The whole object set of one configuration is about 1 GB at -g1; 20 GB holds several branches' worth
       CCACHE_MAXSIZE: 20G
-      CCACHE_SLOPPINESS: pch_defines,time_macros
+      # include_file_mtime and include_file_ctime: the configure writes config.h in every run, and ccache otherwise
+      # distrusts a header that new (#610)
+      CCACHE_SLOPPINESS: pch_defines,time_macros,include_file_mtime,include_file_ctime
     steps:
       - name: Check out
         uses: actions/checkout@v4
@@ -168,7 +170,8 @@ jobs:
           ccache --zero-stats
           cmake -S . -B build -G Ninja \
             -DCMAKE_BUILD_TYPE=RelWithDebInfo \
-            "-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g1 -DNDEBUG" "-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g1 -DNDEBUG" \
+            "-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g1 -DNDEBUG" \
+            "-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g1 -DNDEBUG -Xclang -fno-pch-timestamp" \
             -DKICAD_VERSION_EXTRA=reckless \
             -DCMAKE_C_COMPILER=clang-20 -DCMAKE_CXX_COMPILER=clang++-20 \
             -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
