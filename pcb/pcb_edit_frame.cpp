@@ -620,12 +620,24 @@ PCB_EDIT_FRAME::PCB_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
                                {
                                    // Update the project file list
                                    std::span<const LAYER_PAIR_INFO> newPairInfos = m_layerPairSettings->GetLayerPairs();
-                                   Prj().GetProjectFile().m_LayerPairInfos =
+                                   std::vector<LAYER_PAIR_INFO>& oldPairInfos = Prj().GetProjectFile().m_LayerPairInfos;
+
+                                   // Loading a board sets the pairs from the project and fires this too: only a
+                                   // change to the project's settings arms the local history's round (#619)
+                                   const bool isChanged = !std::ranges::equal(
+                                           oldPairInfos, newPairInfos,
+                                           []( const LAYER_PAIR_INFO& aOld, const LAYER_PAIR_INFO& aNew )
+                                           {
+                                               return aOld.GetLayerPair().HasSameLayers( aNew.GetLayerPair() )
+                                                      && aOld.IsEnabled() == aNew.IsEnabled()
+                                                      && aOld.GetName() == aNew.GetName();
+                                           } );
+
+                                   oldPairInfos =
                                            std::vector<LAYER_PAIR_INFO>{ newPairInfos.begin(), newPairInfos.end() };
 
-                                   // The pairs are the project's settings: with no edit after them, nothing else
-                                   // arms the local history's next round (#619)
-                                   RequestAutoSave();
+                                   if( isChanged )
+                                       RequestAutoSave();
                                } );
 
     m_layerPairSettings->Bind( PCB_CURRENT_LAYER_PAIR_CHANGED,
