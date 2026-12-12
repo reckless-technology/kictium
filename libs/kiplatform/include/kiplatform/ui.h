@@ -204,6 +204,30 @@ namespace UI
     void EllipsizeChoiceBox( wxChoice* aChoice );
 
     /**
+         * The width a choice needs to show its widest item whole, as the platform draws it.
+         *
+         * wxOSX: the native pop-up's own width for its widest item in its own font. wx's best width budgets four
+         * average character widths for the pop-up's arrow and margins, and macOS needs more (#632).
+         * wxGTK, wxMSW: wx's best width.
+         *
+         * @param aChoice is the choice to measure.
+         * @return the width in the choice's own pixels.
+         */
+    int GetChoiceFittingWidth( const wxChoice* aChoice );
+
+    /**
+         * Widen each choice under a window that wx would size to its widest item but too narrow for the platform
+         * to draw it whole, to GetChoiceFittingWidth(). A choice given a minimum narrower than its best size keeps
+         * it: it is narrow by design. Call it once a window's choices hold their items, then lay the window out.
+         *
+         * wxGTK, wxMSW: nothing to do, because wx's best width already holds the widest item.
+         *
+         * @param aRoot is the window whose descendants are fitted.
+         * @return true if any choice's minimum size changed.
+         */
+    bool FitChoicesToLabels( wxWindow* aRoot );
+
+    /**
          * Tries to determine the pixel scaling factor currently in use for the window.  Under wx3.0, GTK
          * fails to properly detect the scale factor.
          * @param aWindow pointer to the window to check

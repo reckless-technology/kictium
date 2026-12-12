@@ -32,6 +32,7 @@
 #include <wx/font.h>
 #include <wx/fontenum.h>
 #include <wx/nonownedwnd.h>
+#include <wx/choice.h>
 #include <wx/window.h>
 #include <wx/msw/registry.h>
 
@@ -157,6 +158,19 @@ void KIPLATFORM::UI::LargeChoiceBoxHack( wxChoice* )
 void KIPLATFORM::UI::EllipsizeChoiceBox( wxChoice* )
 {
     // Not implemented
+}
+
+
+int KIPLATFORM::UI::GetChoiceFittingWidth( const wxChoice* aChoice )
+{
+    return aChoice->GetBestSize().x;
+}
+
+
+bool KIPLATFORM::UI::FitChoicesToLabels( wxWindow* )
+{
+    // wx's best width already holds the widest item
+    return false;
 }
 
 

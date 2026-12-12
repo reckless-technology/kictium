@@ -717,6 +717,19 @@ void KIPLATFORM::UI::EllipsizeChoiceBox( wxChoice* aChoice )
 }
 
 
+int KIPLATFORM::UI::GetChoiceFittingWidth( const wxChoice* aChoice )
+{
+    return aChoice->GetBestSize().x;
+}
+
+
+bool KIPLATFORM::UI::FitChoicesToLabels( wxWindow* )
+{
+    // wx's best width already holds the widest item
+    return false;
+}
+
+
 double KIPLATFORM::UI::GetPixelScaleFactor( const wxWindow* aWindow )
 {
     double val = 1.0;
