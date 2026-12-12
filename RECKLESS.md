@@ -440,6 +440,12 @@ or saved to the Actions cache, and each install step installs only what is missi
   commit, kicad-mac-builder's, the deployment target and Xcode's build number, so a change of any starts new ones and
   deletes the old.
   Homebrew installs only formulas that are missing and never upgrades one (other repositories' jobs use them).
+  The precompiled header is linux's fault too, and has linux's fix (#635): `-Xclang -fno-pch-timestamp` in the job's
+  `CMAKE_CXX_FLAGS_RELWITHDEBINFO`, and `include_file_mtime` and `include_file_ctime` in its `CCACHE_SLOPPINESS`.
+  Without them the Build step hit 0 to 0.5 % of its calls. Two builds from nothing at one commit and one path, of
+  kicommon's header and 60 of its objects, hit 91 of 152 calls without them (the header and the 60 missed) and 152 of
+  152 with them. Builds at two paths differ in the header's bytes by the build directory's path; the job's never
+  changes.
 - A run by hand with `fresh` deletes the kept windows and macos build trees first; the caches stay. A kept tree keeps
   its CMake cache, so every configure passes every setting.
 
