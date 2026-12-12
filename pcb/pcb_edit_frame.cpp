@@ -394,6 +394,13 @@ PCB_EDIT_FRAME::PCB_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
     m_documentHost = new PCB_DOCUMENT_HOST( this );
     m_documentHost->AddDocument( std::make_unique<PCB_BOARD_DOCUMENT>( this ) );
 
+    // A tab's Save saves the board, as Ctrl+S does with that tab shown (#443)
+    m_documentHost->SetSaveHandler(
+            [this]()
+            {
+                m_toolManager->RunAction( ACTIONS::save );
+            } );
+
     CreateInfoBar();
 
     // Secondary infobar stacked above the main one.  Load-time notices (such as

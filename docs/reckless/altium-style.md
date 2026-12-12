@@ -1733,6 +1733,47 @@ rules gave that this had to match: the rounding is to the style's grid and halve
 245.49999999999997), the root-sum-square tolerance applies to S only, and the gull-wing style changes at 0.625 mm of
 pitch. The silkscreen and the pin 1 marker are this code's own and are not compared with the library's.
 
+### 5.20 Document tabs, the Stackup tab and the docked 3D view (#443)
+
+Altium opens documents and document-like editors as tabs. Kictium has a strip of tabs inside each editor window, over
+upstream's `EDITOR_TABS_PANEL` (which the footprint and symbol editors already use); the schematic and the board stay
+in their two windows. The first build has plain tabs: no split, tile, drag-out or reordering.
+
+- **The PCB editor** (T1, #452). The strip is always shown and the Board is its first tab. A tab is a `PCB_DOCUMENT`
+  (`pcb/widgets/pcb_document.h`) in a `PCB_DOCUMENT_HOST` (`pcb_document_host.*`), which shows the active document's
+  window and hides the others. The Board tab's title and modified mark follow the frame, and closing it closes the
+  frame. Ctrl+Tab steps through the documents, most recently used first, and Ctrl+F4 closes the active one. On macOS
+  both come from View menu key equivalents (#495), and the physical Control key is meant. Starting a tool raises the
+  Board tab, Undo and Redo follow the active document, and F-keys and Ctrl chords typed in a panel still reach the
+  tools of what is shown. A tab's right-click menu has Save (which raises that tab and saves the board, as Ctrl+S does
+  with it shown) and the four Close items; the upstream editors set no save handler, so their menu is unchanged.
+- **The Stackup tab** (T2 and T3, #483 and #484; #247). `D` `K`, and the layer tab menu's Layer Stack Manager, open or
+  raise a Stackup tab holding `PANEL_LAYER_STACK_MANAGER` (`pcb/widgets/pcb_document_stackup.*`); the dialog is gone.
+  The tab shows the modified mark while it has edits not applied. Apply (under the pages) writes them, and Save with
+  the tab shown applies, then saves the board. Closing the tab or the editor with edits asks Apply, Discard or Cancel.
+  Shown again after the board's stackup changed under it (in Board Setup), a tab without edits reads the board again
+  and one with edits asks Keep My Edits or Reload. See `layer-stack-manager.md`.
+- **The docked 3D view** (T4 and T5, #466 and #482; #206, step 13). In the PCB editor `3` swaps the Board tab's content
+  for a 3D view and `2` swaps back, keeping the camera; no second window opens. View > 3D Viewer (`V` `W`,
+  `show3DViewerWindow`) still opens the separate window. The 3D canvas has its own GL context and holds it only while
+  drawing; only the panel is hidden, never the canvas, and on close the 2D canvas is shown before either is torn down.
+  A click on a footprint in the docked view selects it in the editor and cross-probes the schematic; a click on empty
+  space clears the selection; a part selected in 2D is drawn highlighted in 3D. The docked view keeps its own color
+  preset (#478).
+- **Schematic sheet tabs** (T6, #460). The schematic editor has a tab for each open sheet, the root sheet first and
+  always. Every route into a sheet ends in `SCH_EDIT_FRAME::DisplayCurrentSheet()`, which opens or raises its tab (the
+  hierarchy navigator, the navigation actions, entering a sheet symbol, find, ERC and the net navigator). A click on a
+  tab changes the sheet through the change-sheet action, so history and the hierarchy panel follow; closing a tab only
+  removes it from the strip. Tabs are named by the sheet (by the path when two share a name) and carry the modified
+  mark of the sheet's screen. The tab set is a model with no window (`SCH_SHEET_TAB_SET`) with its own tests.
+- **Ctrl+`** (#495) opens the layer-preset switcher and cycles it; Ctrl+Tab keeps the documents (and still cycles the
+  presets inside the Appearance panel).
+
+Left out, each a backlog issue: split, tile and open in a new window (#643); the root sheet's tab draws a close button
+that does nothing (#644); the schematic's `T` `H`, Up/Down Hierarchy (#645). The rules editor stays a dialog, as
+Altium's is modal. The Stackup tab's Apply stays under the pages rather than on a toolbar row (an open question for
+the owner).
+
 ## 6. Mapping tables
 
 "=" means the KiCad action exists and only its binding or menu place changes. "new" needs code, described in
@@ -2226,7 +2267,7 @@ default until step 3 is in. An umbrella issue links them.
 | 10 | 3D step 1 (5.10): `2`/`3`, camera kept, view keys, orbit modifier | S-M | `3` then `2` returns to the same 2D view; `3` again shows the same camera |
 | 11 | In-place text editing (5.9) | L | `F2` edits a value on the canvas and commits through undo |
 | 12 | Panels and toolbars (5.11) | S-M | - |
-| 13 | 3D step 2: docked 3D canvas; importer support for extruded bodies | L | decided after step 10 has been used |
+| 13 | 3D step 2: docked 3D canvas; importer support for extruded bodies | L | Docked canvas built (5.20, #443 T4 and T5); the importer for extruded bodies is not started (#206) |
 | 14 | Right-click menus rebuilt from `MENU_DEF` trees (5.4, 6.6), both editors | M | The idle right-click menu follows 6.6 for free space, a part, a wire, a label, a sheet, a footprint, a track, a pad and a zone; the action-set test passes |
 
 Step 14 is numbered last only so the earlier numbers keep matching their issues; it needs step 2 alone and belongs
@@ -2255,7 +2296,8 @@ Taken by the owner on 2026-11-26.
    default for a new project.
 3. **Menu delay.** The popup appears after the short pause of section 5.3 (300 ms), adjustable, 0 for at once.
 4. **Ports.** `P` `R` places a hierarchical label; `P` `C` places a global label.
-5. **Docked 3D.** Not decided: build step 10 (two windows, camera kept) first and decide on step 13 after using it.
+5. **Docked 3D.** Decided for, after step 10 had been used: the 3D view docks in the Board tab (#443 T4 and T5, 5.20),
+   and the separate window stays as View > 3D Viewer.
 6. **Right-click menus.** Rebuilt in Altium's structure, not just reordered (5.4, 6.6, step 14).
 7. **Default.** Altium-style is the profile a new configuration starts with in the Reckless build
    (`KICAD_HOUSE_INTERACTION` ON with the other house options), from step 3 on (2026-11-27).
