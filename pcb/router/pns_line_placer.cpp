@@ -2255,6 +2255,101 @@ void LINE_PLACER::removeAntennas( NODE* aNode, const ITEM* aEndItem, const VECTO
 }
 
 
+/**
+ * Find the old paths between two joints that change layer through vias. NODE::FindLinesBetweenJoints() cannot see
+ * them: a line is a chain on one layer and ends at a via, so an old path that goes down and back up is three lines and
+ * none of them joins the two joints (#541).
+ *
+ * A path is walked from aStart a line at a time. At the far end of each line it goes on only through a via whose joint
+ * holds that via and the two segments on either side of it, and nothing else. A pad, a branch, a third segment on
+ * another layer or a locked via ends the walk, so a path that connects anything else is never found, just as the
+ * one-layer search finds no line through another pad. Locked segments are left to the caller.
+ *
+ * @param aNewLink a link of the new route: a path that contains it is not an old path
+ * @param aPaths gains the segments, arcs and vias of each path found, all of which go if the loop is removed
+ */
+static void findPathsThroughVias( NODE* aNode, const JOINT& aStart, const JOINT& aEnd, const LINKED_ITEM* aNewLink,
+                                  std::vector<std::vector<LINKED_ITEM*>>& aPaths )
+{
+    // More vias than this is not a loop a hand router closes, and the bound ends a walk round a cycle of the net
+    const int maximumViaCount = 16;
+
+    for( ITEM* item : aStart.LinkList() )
+    {
+        if( !item->OfKind( ITEM::SEGMENT_T | ITEM::ARC_T ) || item == aNewLink )
+            continue;
+
+        std::vector<LINKED_ITEM*> path;
+        LINKED_ITEM*              link = static_cast<LINKED_ITEM*>( item );
+        VECTOR2I                  from = aStart.Pos();
+        int                       viaCount = 0;
+
+        while( link && viaCount <= maximumViaCount )
+        {
+            const LINE line = aNode->AssembleLine( link, nullptr, false, true );
+
+            if( !line.SegmentCount() || line.ContainsLink( aNewLink ) )
+                break;
+
+            const VECTOR2I& first = line.CLine().CPoint( 0 );
+            const VECTOR2I& last = line.CLine().CLastPoint();
+
+            if( first != from && last != from )
+                break;
+
+            const VECTOR2I farEnd = first == from ? last : first;
+
+            path.insert( path.end(), line.Links().begin(), line.Links().end() );
+
+            if( farEnd == aEnd.Pos() && line.Layers().Overlaps( aEnd.Layers() ) )
+            {
+                // A path with no via is one line, which NODE::FindLinesBetweenJoints() has found already
+                if( viaCount > 0 )
+                    aPaths.push_back( std::move( path ) );
+
+                break;
+            }
+
+            const JOINT* joint = aNode->FindJoint( farEnd, line.Layer(), line.Net() );
+            VIA*         via = nullptr;
+            LINKED_ITEM* next = nullptr;
+            int          trackCount = 0;
+            bool         hasOtherItem = false;
+
+            if( !joint )
+                break;
+
+            for( ITEM* jointItem : joint->LinkList() )
+            {
+                if( jointItem->OfKind( ITEM::SEGMENT_T | ITEM::ARC_T ) )
+                {
+                    trackCount++;
+
+                    if( !line.ContainsLink( static_cast<LINKED_ITEM*>( jointItem ) ) )
+                        next = static_cast<LINKED_ITEM*>( jointItem );
+                }
+                else if( jointItem->OfKind( ITEM::VIA_T ) && !jointItem->IsVirtual() && !via )
+                {
+                    via = static_cast<VIA*>( jointItem );
+                }
+                else if( !jointItem->IsVirtual() )
+                {
+                    hasOtherItem = true;
+                }
+            }
+
+            if( !via || via->IsLocked() || hasOtherItem || trackCount != 2 || !next )
+                break;
+
+            path.push_back( via );
+            viaCount++;
+            from = farEnd;
+            link = next;
+        }
+    }
+}
+
+
 bool PLACEMENT_ALGO::removeLoops( NODE* aNode, LINE& aLatest )
 {
     if( !aLatest.SegmentCount() )
@@ -2311,6 +2406,31 @@ bool PLACEMENT_ALGO::removeLoops( NODE* aNode, LINE& aLatest )
 
                     removedCount++;
                 }
+            }
+        }
+
+        std::vector<std::vector<LINKED_ITEM*>> pathsThroughVias;
+        findPathsThroughVias( aNode, a, b, seg, pathsThroughVias );
+
+        for( const std::vector<LINKED_ITEM*>& path : pathsThroughVias )
+        {
+            total++;
+
+            bool hasLockedItem = false;
+
+            for( LINKED_ITEM* pathItem : path )
+            {
+                if( pathItem->IsLocked() )
+                {
+                    hasLockedItem = true;
+                    break;
+                }
+            }
+
+            if( !hasLockedItem )
+            {
+                toErase.insert( path.begin(), path.end() );
+                removedCount++;
             }
         }
 

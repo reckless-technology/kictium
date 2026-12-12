@@ -187,6 +187,27 @@ struct LOOP_REMOVAL_FIXTURE
         return middle;
     }
 
+    /// The parts of the old path that changes layer, which a case may lock
+    struct DETOUR_THROUGH_VIAS
+    {
+        PCB_VIA*   m_firstVia;
+        PCB_TRACK* m_bottom;
+        PCB_VIA*   m_secondVia;
+    };
+
+    /// An old path that changes layer: from the left pad down through a via, along the bottom and up to the right pad
+    DETOUR_THROUGH_VIAS addDetourThroughAViaPair()
+    {
+        DETOUR_THROUGH_VIAS detour;
+
+        addTrack( point( 5, 10 ), point( 10, 15 ), 0.25 );
+        detour.m_firstVia = addVia( point( 10, 15 ) );
+        detour.m_bottom = addTrack( point( 10, 15 ), point( 30, 15 ), 0.25, B_Cu );
+        detour.m_secondVia = addVia( point( 30, 15 ) );
+        addTrack( point( 30, 15 ), point( 35, 10 ), 0.25 );
+        return detour;
+    }
+
     /**
      * Route as the tool does: start on the left pad, fix at each click, move to the end and click there, which
      * commits the route. The end item is what the cursor is over, as the tool finds it.
@@ -352,25 +373,58 @@ BOOST_AUTO_TEST_CASE( LoopThroughAnArcRemovesTheOldPath )
 
 
 /**
- * GAP: the old path through two vias stays, so the connection is left with two routes. Loop removal asks
- * NODE::FindLinesBetweenJoints (pns_node.cpp) for the lines between the two joints the new line joins, and a line is a
- * chain of segments on one layer: JOINT::NextSegment (pns_joint.h) ends it at a via. The old path is three lines
- * (top, bottom, top) and none of them runs from one joint to the other. The three checks below fail now, and the
- * expected failure count is three.
+ * The old path goes down through one via and up through another. A line is a chain of segments on one layer and ends
+ * at a via, so the old path is three lines and none joins the two joints the new line joins: loop removal walks from
+ * one joint to the other through the vias, and the vias go with the tracks (#541).
  */
-BOOST_AUTO_TEST_CASE( LoopThroughAViaPairRemovesTheOldPath, *boost::unit_test::expected_failures( 3 ) )
+BOOST_AUTO_TEST_CASE( LoopThroughAViaPairRemovesTheOldPath )
 {
-    addTrack( point( 5, 10 ), point( 10, 15 ), 0.25 );
-    addVia( point( 10, 15 ) );
-    addTrack( point( 10, 15 ), point( 30, 15 ), 0.25, B_Cu );
-    addVia( point( 30, 15 ) );
-    addTrack( point( 30, 15 ), point( 35, 10 ), 0.25 );
+    addDetourThroughAViaPair();
 
     const LEFT_ON_BOARD left = rerouteStraight();
 
     BOOST_CHECK( !left.HasViaAt( point( 10, 15 ) ) );
     BOOST_CHECK( !left.HasViaAt( point( 30, 15 ) ) );
     BOOST_CHECK_EQUAL( left.m_segments.size(), 1u );
+}
+
+
+BOOST_AUTO_TEST_CASE( LockedViaKeepsTheOldPathThroughIt )
+{
+    addDetourThroughAViaPair().m_firstVia->SetLocked( true );
+
+    const LEFT_ON_BOARD left = rerouteStraight();
+
+    BOOST_CHECK( left.HasViaAt( point( 10, 15 ) ) );
+    BOOST_CHECK( left.HasViaAt( point( 30, 15 ) ) );
+    BOOST_CHECK_EQUAL( left.m_segments.size(), 4u );
+}
+
+
+BOOST_AUTO_TEST_CASE( LockedTrackBetweenTheViasKeepsTheOldPath )
+{
+    addDetourThroughAViaPair().m_bottom->SetLocked( true );
+
+    const LEFT_ON_BOARD left = rerouteStraight();
+
+    BOOST_CHECK( left.HasViaAt( point( 10, 15 ) ) );
+    BOOST_CHECK( left.HasViaAt( point( 30, 15 ) ) );
+    BOOST_CHECK_EQUAL( left.m_segments.size(), 4u );
+}
+
+
+BOOST_AUTO_TEST_CASE( ViaThatAlsoFeedsABranchKeepsTheOldPath )
+{
+    // A track on the bottom leaves the first via for somewhere else, so the old path is not only a loop
+    addDetourThroughAViaPair();
+    addTrack( point( 10, 15 ), point( 10, 25 ), 0.25, B_Cu );
+
+    const LEFT_ON_BOARD left = rerouteStraight();
+
+    BOOST_CHECK( left.HasViaAt( point( 10, 15 ) ) );
+    BOOST_CHECK( left.HasViaAt( point( 30, 15 ) ) );
+    BOOST_CHECK( left.HasSegmentEndAt( point( 10, 25 ) ) );
+    BOOST_CHECK_EQUAL( left.m_segments.size(), 5u );
 }
 
 
