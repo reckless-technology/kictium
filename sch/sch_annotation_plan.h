@@ -69,6 +69,22 @@ struct SCH_ANNOTATION_CHANGE
 };
 
 
+/**
+ * The sheets left out of annotation as the project file keeps them: one instance path each, so the Annotate dialog
+ * and the quiet annotations find the same sheets left out next time (#230).
+ */
+std::vector<wxString> IgnoredSheetsForProject( const std::set<KIID_PATH>& aIgnored );
+
+/**
+ * The sheets left out that the project file names, of those still in the schematic: a sheet since deleted is dropped.
+ *
+ * @param aStored the project file's list.
+ * @param aHierarchy the instance paths of the schematic's sheets.
+ */
+std::set<KIID_PATH> IgnoredSheetsFromProject( const std::vector<wxString>&  aStored,
+                                              const std::vector<KIID_PATH>& aHierarchy );
+
+
 /// The changes Annotate would make to a schematic, without making them. Annotation keeps the designators it finds
 /// and numbers the symbols that have none; Reset All and Reset Duplicates are the other two ways to propose.
 std::vector<SCH_ANNOTATION_CHANGE> PlanAnnotation( SCHEMATIC& aSchematic, const SCH_ANNOTATE_OPTIONS& aOptions );

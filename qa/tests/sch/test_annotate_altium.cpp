@@ -203,6 +203,35 @@ BOOST_AUTO_TEST_CASE( SheetsLeftAloneAreNotAnnotated )
 }
 
 
+BOOST_AUTO_TEST_CASE( SheetsLeftOutAreRememberedByThePathOfEach )
+{
+    // The project keeps the sheets left out, and finds them again in the schematic (#230)
+    const KIID_PATH     kept = m_path.Path();
+    KIID_PATH           deleted = kept;
+    std::set<KIID_PATH> ignored = { kept };
+
+    deleted.push_back( KIID() );
+    ignored.insert( deleted );
+
+    const std::vector<wxString> stored = IgnoredSheetsForProject( ignored );
+    BOOST_CHECK_EQUAL( stored.size(), 2u );
+
+    // A sheet no longer in the schematic is dropped; the one still there is left out again
+    const std::set<KIID_PATH> restored = IgnoredSheetsFromProject( stored, { kept } );
+    BOOST_CHECK_EQUAL( restored.size(), 1u );
+    BOOST_CHECK( restored.contains( kept ) );
+
+    // And annotation leaves it alone, as the dialog's run would
+    SCH_ANNOTATE_OPTIONS options;
+    options.m_ignoredSheets = restored;
+    BOOST_CHECK( PlanAnnotation( *m_schematic, options ).empty() );
+
+    // Nothing kept, nothing left out
+    BOOST_CHECK( IgnoredSheetsFromProject( {}, { kept } ).empty() );
+    BOOST_CHECK( IgnoredSheetsForProject( {} ).empty() );
+}
+
+
 BOOST_AUTO_TEST_CASE( ResetAllClearsEveryDesignatorButTheLocked )
 {
     AnnotateAll();
