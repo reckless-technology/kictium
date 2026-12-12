@@ -654,6 +654,22 @@ add_pcb_test_group( drc_check_board "DRCCheckBoard" )
 # On-line DRC's worker thread: edits during runs, publishing, cancel, and destroying a worker on the largest demo
 add_pcb_test_group( drc_online_worker "DRCOnlineWorker" )
 
+# Cases that assert a processor-time budget.  The limits are tight enough (the editor's first-edit slices hold 10 ms)
+# that beside every other test program, with every hardware thread busy, the neighbors' shared caches and memory
+# bandwidth make the case measure them (#617).  Each is its own entry with RUN_SERIAL, so ctest runs it alone, and is
+# excluded from "other" below, so it runs once; the rest of the binary stays parallel.  Add a case here, with its suite,
+# when it asserts a time limit.
+function( add_pcb_timing_case GROUP_NAME FILTER )
+    add_pcb_test_group( ${GROUP_NAME} "${FILTER}" )
+    set_tests_properties( qa_pcb_${GROUP_NAME} PROPERTIES RUN_SERIAL TRUE )
+endfunction()
+
+add_pcb_timing_case( timing_history_slices
+                     "BoardHistoryText/FirstEditSlicesOfTheLargestBoardStayWithinTheBudget" )
+add_pcb_timing_case( timing_constraint_solve
+                     "ConstraintSystem2D/BoundedParameterHandlingP95StaysWithinThirtyMilliseconds" )
+add_pcb_timing_case( timing_snap_candidates "SnapInference/CandidateDensityP95StaysWithinFourMilliseconds" )
+
 # Catch-all for everything not in a named group.  New tests automatically
 # land here so they are never silently skipped.
 set( PCBNEW_EXCLUDED_FROM_OTHER
@@ -724,7 +740,10 @@ set( PCBNEW_EXCLUDED_FROM_OTHER
 :!PlanegcsSmokeSolve\
 :!ConstraintSolver*\
 :!DRCCheckBoard\
-:!DRCOnlineWorker" )
+:!DRCOnlineWorker\
+:!BoardHistoryText/FirstEditSlicesOfTheLargestBoardStayWithinTheBudget\
+:!ConstraintSystem2D/BoundedParameterHandlingP95StaysWithinThirtyMilliseconds\
+:!SnapInference/CandidateDensityP95StaysWithinFourMilliseconds" )
 
 add_pcb_test_group( other "${PCBNEW_EXCLUDED_FROM_OTHER}" )
 
