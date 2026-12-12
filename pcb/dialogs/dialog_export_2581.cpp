@@ -296,6 +296,10 @@ void DIALOG_EXPORT_2581::saveToProject()
                                        : wxS( "include" );
     prj.m_IP2581Bom.refDes =
             m_contentPanel->GetRefDes() == JOB_EXPORT_PCB_IPC2581::REF_DES::OMIT ? wxS( "omit" ) : wxS( "include" );
+
+    // The export may leave the project's settings changed with nothing else edited (#619)
+    if( m_parent )
+        m_parent->RequestAutoSave();
 }
 
 

@@ -478,6 +478,15 @@ public:
      */
     virtual void ProjectChanged();
 
+    /**
+     * Arm an autosave round in every open editor (EDA_BASE_FRAME::RequestAutoSave()).
+     *
+     * For a change to the project's settings made where no one editor owns the document: the project manager's and
+     * the symbol and footprint editors' library lists, the API (#619). Nothing happens when no editor is open, as
+     * with the command-line interface: only a frame's timer runs a round.
+     */
+    void RequestAutoSave();
+
     KIWAY( int aCtlBits, wxFrame* aTop = nullptr );
 
     /**

@@ -398,6 +398,7 @@ void PROJECT::PinLibrary( const wxString& aLibrary, enum LIB_TYPE_T aLibType )
         pinnedLibsFile->push_back( aLibrary );
 
     Pgm().GetSettingsManager().SaveProject();
+    Pgm().GetSettingsManager().RequestAutoSave();
 
     if( !alg::contains( *pinnedLibsCfg, aLibrary ) )
         pinnedLibsCfg->push_back( aLibrary );
@@ -431,6 +432,7 @@ void PROJECT::UnpinLibrary( const wxString& aLibrary, enum LIB_TYPE_T aLibType )
 
     std::erase( *pinnedLibsFile, aLibrary );
     Pgm().GetSettingsManager().SaveProject();
+    Pgm().GetSettingsManager().RequestAutoSave();
 
     std::erase( *pinnedLibsCfg, aLibrary );
     cfg->SaveToFile( Pgm().GetSettingsManager().GetPathForSettingsFile( cfg ) );

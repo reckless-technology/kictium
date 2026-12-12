@@ -622,6 +622,10 @@ PCB_EDIT_FRAME::PCB_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
                                    std::span<const LAYER_PAIR_INFO> newPairInfos = m_layerPairSettings->GetLayerPairs();
                                    Prj().GetProjectFile().m_LayerPairInfos =
                                            std::vector<LAYER_PAIR_INFO>{ newPairInfos.begin(), newPairInfos.end() };
+
+                                   // The pairs are the project's settings: with no edit after them, nothing else
+                                   // arms the local history's next round (#619)
+                                   RequestAutoSave();
                                } );
 
     m_layerPairSettings->Bind( PCB_CURRENT_LAYER_PAIR_CHANGED,

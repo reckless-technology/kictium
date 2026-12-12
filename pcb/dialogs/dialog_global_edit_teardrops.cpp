@@ -458,6 +458,10 @@ bool DIALOG_GLOBAL_EDIT_TEARDROPS::TransferDataFromWindow()
     }
 #endif
 
+    // The options above are the project's board settings. A commit with no item in it, as when nothing needed a
+    // teardrop, calls no OnModify(), so the round is armed here (#619)
+    m_parent->RequestAutoSave();
+
     m_parent->Refresh();
     return true;
 }

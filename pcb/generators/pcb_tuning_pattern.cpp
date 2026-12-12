@@ -2921,6 +2921,14 @@ int DRAWING_TOOL::PlaceTuningPattern( const TOOL_EVENT& aEvent )
     m_preview.Clear();
     m_view->Add( &m_preview );
 
+    // The defaults are in the project's board settings: a change to them with no pattern placed arms no round of its
+    // own (#619)
+    auto storeDefaults = [&]( bool aIncludeTargets )
+    {
+        PCB_TUNING_PATTERN::StoreDefaults( bds, mode, meanderSettings, aIncludeTargets );
+        m_frame->RequestAutoSave();
+    };
+
     auto applyCommonSettings = [&]( PCB_TUNING_PATTERN* aPattern )
     {
         aPattern->ApplyToolSettings( meanderSettings );
@@ -3158,7 +3166,7 @@ int DRAWING_TOOL::PlaceTuningPattern( const TOOL_EVENT& aEvent )
                     placer->SpacingStep( evt->IsAction( &PCB_ACTIONS::spacingIncrease ) ? 1 : -1 );
                     m_tuningPattern->SetSpacing( placer->MeanderSettings().m_spacing );
                     meanderSettings.m_spacing = placer->MeanderSettings().m_spacing;
-                    PCB_TUNING_PATTERN::StoreDefaults( bds, mode, meanderSettings, false );
+                    storeDefaults( false );
 
                     updateTuningPattern();
                 }
@@ -3179,7 +3187,7 @@ int DRAWING_TOOL::PlaceTuningPattern( const TOOL_EVENT& aEvent )
 
                 m_tuningPattern->SetCornerRadiusPercentage( percentage );
                 meanderSettings.m_cornerRadiusPercentage = percentage;
-                PCB_TUNING_PATTERN::StoreDefaults( bds, mode, meanderSettings, false );
+                storeDefaults( false );
 
                 updateTuningPattern();
             }
@@ -3199,7 +3207,7 @@ int DRAWING_TOOL::PlaceTuningPattern( const TOOL_EVENT& aEvent )
                     placer->AmplitudeStep( evt->IsAction( &PCB_ACTIONS::amplIncrease ) ? 1 : -1 );
                     m_tuningPattern->SetMaxAmplitude( placer->MeanderSettings().m_maxAmplitude );
                     meanderSettings.m_maxAmplitude = placer->MeanderSettings().m_maxAmplitude;
-                    PCB_TUNING_PATTERN::StoreDefaults( bds, mode, meanderSettings, false );
+                    storeDefaults( false );
 
                     updateTuningPattern();
                 }
@@ -3256,7 +3264,7 @@ int DRAWING_TOOL::PlaceTuningPattern( const TOOL_EVENT& aEvent )
                     meanderSettings.m_targetSkewDelay = priorSettings.m_targetSkewDelay;
                 }
 
-                PCB_TUNING_PATTERN::StoreDefaults( bds, mode, meanderSettings, manualTargets );
+                storeDefaults( manualTargets );
 
                 if( m_tuningPattern )
                     applyCommonSettings( m_tuningPattern );

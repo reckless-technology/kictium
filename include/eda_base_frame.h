@@ -649,6 +649,19 @@ public:
      */
     virtual void OnModify();
 
+    /**
+     * Arm an autosave round, and nothing else.
+     *
+     * The local history's rounds are armed by this flag alone. It is what OnModify() sets, but OnModify() also marks
+     * the document modified and, in the editors, tells the kept text of the document that an edit happened (the PCB
+     * editor formats the whole board again for an edit that names no item). A change that touches only the project's
+     * settings, which every round serializes from the live project file, or that has already written them, needs the
+     * round and none of that (#619).
+     *
+     * Does nothing outside an editor that autosaves: only a frame's timer runs a round.
+     */
+    void RequestAutoSave() { m_autoSaveRequired = true; }
+
     bool IsClosing() const { return m_isClosing; }
 
     bool NonUserClose( bool aForce )

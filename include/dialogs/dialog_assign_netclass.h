@@ -27,6 +27,22 @@
 
 
 class EDA_BASE_FRAME;
+class NET_SETTINGS;
+
+/**
+ * Write a net class assignment to the project's net settings, then call aOnAssigned.
+ *
+ * What Assign Netclass's OK does, apart from the window. The assignment is the project's settings and no edit follows
+ * it, so aOnAssigned arms the local history's next autosave round (#619). Nothing is written, and aOnAssigned is not
+ * called, when aPattern is empty.
+ *
+ * @param aNetSettings is the project's net settings.
+ * @param aPattern is the net name pattern to assign.
+ * @param aNetclass is the name of the net class it is assigned to.
+ * @param aOnAssigned is called once the assignment is written.
+ */
+void AssignNetclassPattern( NET_SETTINGS& aNetSettings, const wxString& aPattern, const wxString& aNetclass,
+                            const std::function<void()>& aOnAssigned );
 
 
 class DIALOG_ASSIGN_NETCLASS : public DIALOG_ASSIGN_NETCLASS_BASE

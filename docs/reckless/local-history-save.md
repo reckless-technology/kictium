@@ -37,6 +37,18 @@ after every edit. On an 89.6 MB `.kicad_pcb` (27,137 items) the pause was 1.9 to
   board as saved to the history only when the commit has been stored. A hand-over whose commit was dropped or failed
   is offered again at the next save.
 
+## What arms a round
+
+A round runs only when a frame has armed it, and the project file's settings are serialized from the live project in
+whatever round runs next, so a change to the settings is recorded only if some round is armed after it (#619).
+`EDA_BASE_FRAME::OnModify()` arms one and also marks the document modified and, in the PCB editor, makes the kept board
+text due again (a whole board, for an edit that names no item). A change that touches only the project's settings calls
+`EDA_BASE_FRAME::RequestAutoSave()` instead, which arms the round and does nothing else: Assign Netclass, the layer
+pair presets, the netclass colors, the IPC-2581 export's and Find by Properties' stored parameters, the tuning
+pattern's defaults and the teardrop dialog. The project is saved when the editor closes, so these need no modified mark.
+A change made outside a frame (library pins, the API's net classes, net class assignments and text variables) calls
+`SETTINGS_MANAGER::RequestAutoSave()`, which arms every open editor, and does nothing when none is open.
+
 ## What to expect
 
 An edit no longer stalls the editor when the history saves. The interface thread brings the board's text up to date

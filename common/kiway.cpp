@@ -692,6 +692,16 @@ void KIWAY::ProjectChanged()
 }
 
 
+void KIWAY::RequestAutoSave()
+{
+    for( unsigned i = 0; i < KIWAY_PLAYER_COUNT; ++i )
+    {
+        if( KIWAY_PLAYER* frame = GetPlayerFrame( (FRAME_T) i ) )
+            frame->RequestAutoSave();
+    }
+}
+
+
 wxWindow* KIWAY::GetBlockingDialog()
 {
     return wxWindow::FindWindowById( m_blockingDialog );
