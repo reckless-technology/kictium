@@ -1,0 +1,10 @@
+# An IPC Compliant Footprints Batch Generator file (docs/reckless/altium-style.md 5.19).
+# One footprint a row; the first line that is not a comment names the columns. Dimensions in millimeters.
+# The first four rows are the wizard's defaults for each family, which the tests compare with the wizard's own.
+Family,Name,Density,Type,Imperial,Metric,Package,Pins,PinsAcross,PinsDown,e,L_min,L_max,W_min,W_max,T_min,T_max,D_min,D_max,E1_min,E1_max,E_min,E_max,D1_min,D1_max,b_min,b_max,EP,D2,E2
+Chip,,,R,0603,1608,,,,,,1.5,1.7,0.7,0.95,0.15,0.4,,,,,,,,,,,,,
+SOIC,,,,,,SOIC,4,,,1.27,0.4,1.27,,,,,4.8,5.0,3.8,4.0,5.8,6.2,,,0.31,0.51,,,
+QFN,,,,,,QFN,,8,8,0.5,0.3,0.5,,,,,4.9,5.1,4.9,5.1,,,,,0.18,0.3,yes,3.1,3.1
+QFP,,,,,,LQFP,,12,12,0.5,0.45,0.75,,,,,7.0,7.0,7.0,7.0,9.0,9.0,9.0,9.0,0.17,0.27,,,
+Chip,,Most,C,0402,1005,,,,,,0.9,1.1,0.4,0.6,0.1,0.3,,,,,,,,,,,,,
+QFN,"QFN-16, no pad",,,,,QFN,,4,4,0.5,0.3,0.5,,,,,2.9,3.1,2.9,3.1,,,,,0.18,0.3,no,,

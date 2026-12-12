@@ -35,6 +35,7 @@
 #include <tool/library_editor_control.h>
 #include <tools/pcb_actions.h>
 #include <footprint_editor_settings.h>
+#include <dialogs/dialog_ipc_batch_generator.h>
 #include <dialogs/dialog_ipc_footprint_wizard.h>
 #include <ipc_land_pattern/ipc_footprint_builder.h>
 #include <eda_doc.h>
@@ -1149,6 +1150,90 @@ int FOOTPRINT_EDITOR_CONTROL::IpcFootprintWizard( const TOOL_EVENT& aEvent [[may
 }
 
 
+int FOOTPRINT_EDITOR_CONTROL::IpcFootprintBatchGenerator( const TOOL_EVENT& aEvent [[maybe_unused]] )
+{
+    const wxString             libraryName = m_frame->GetTargetFPID().GetUniStringLibNickname();
+    FOOTPRINT_LIBRARY_ADAPTER* adapter = PROJECT_PCB::FootprintLibAdapter( &m_frame->Prj() );
+
+    // A batch goes straight into a library, so there must be one to take it
+    if( libraryName.IsEmpty() )
+    {
+        DisplayErrorMessage( m_frame, _( "Select the library the footprints go into, in the Libraries panel." ) );
+        return 0;
+    }
+
+    if( !adapter->IsFootprintLibWritable( libraryName ) )
+    {
+        DisplayErrorMessage( m_frame, wxString::Format( _( "The library '%s' is read-only." ), libraryName ) );
+        return 0;
+    }
+
+    DIALOG_IPC_BATCH_GENERATOR dialog( m_frame, libraryName );
+
+    if( dialog.ShowModal() != wxID_OK )
+        return 0;
+
+    std::vector<const IPC_BATCH_ROW*> rows;
+    int                               existing = 0;
+
+    for( const IPC_BATCH_ROW& row : dialog.GetBatch().m_rows )
+    {
+        if( !row.IsValid() )
+            continue;
+
+        rows.push_back( &row );
+
+        if( adapter->FootprintExists( libraryName, wxString::FromUTF8( row.Name() ) ) )
+            existing++;
+    }
+
+    // Asked once for the whole batch: footprints of the same names already in the library
+    bool isReplacing = false;
+
+    if( existing > 0 )
+    {
+        wxMessageDialog question(
+                m_frame, wxString::Format( _( "%d of the footprints are already in '%s'." ), existing, libraryName ),
+                _( "IPC Compliant Footprints Batch Generator" ), wxYES_NO | wxCANCEL | wxICON_QUESTION );
+        question.SetYesNoCancelLabels( _( "Replace Them" ), _( "Skip Them" ), _( "Cancel" ) );
+
+        const int answer = question.ShowModal();
+
+        if( answer == wxID_CANCEL )
+            return 0;
+
+        isReplacing = answer == wxID_YES;
+    }
+
+    int made = 0;
+
+    for( const IPC_BATCH_ROW* row : rows )
+    {
+        const wxString name = wxString::FromUTF8( row->Name() );
+
+        if( !isReplacing && adapter->FootprintExists( libraryName, name ) )
+            continue;
+
+        // Made as the wizard makes one, with the editor's default fields, under the row's own name
+        std::unique_ptr<FOOTPRINT> footprint( m_frame->CreateNewFootprint( name, wxEmptyString ) );
+
+        if( !footprint )
+            continue;
+
+        const IPC7351::LAND_PATTERN pattern = row->m_model.Build();
+        PopulateFootprintFromLandPattern( *footprint, pattern );
+        footprint->SetFPID( LIB_ID( wxEmptyString, name ) );
+
+        if( m_frame->SaveFootprintInLibrary( footprint.get(), libraryName ) )
+            made++;
+    }
+
+    m_frame->SyncLibraryTree( true );
+    m_frame->ShowInfoBarMsg( wxString::Format( _( "%d footprints made in '%s'." ), made, libraryName ) );
+    return 0;
+}
+
+
 int FOOTPRINT_EDITOR_CONTROL::TogglePcbLibraryPanel( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
     m_frame->TogglePcbLibraryPanel();
@@ -1506,6 +1591,7 @@ void FOOTPRINT_EDITOR_CONTROL::setTransitions()
     Go( &FOOTPRINT_EDITOR_CONTROL::Properties,           PCB_ACTIONS::footprintProperties.MakeEvent() );
     Go( &FOOTPRINT_EDITOR_CONTROL::Manage3DBodies,       PCB_ACTIONS::manage3DBodies.MakeEvent() );
     Go( &FOOTPRINT_EDITOR_CONTROL::IpcFootprintWizard,   PCB_ACTIONS::ipcFootprintWizard.MakeEvent() );
+    Go( &FOOTPRINT_EDITOR_CONTROL::IpcFootprintBatchGenerator, PCB_ACTIONS::ipcFootprintBatchGenerator.MakeEvent() );
     Go( &FOOTPRINT_EDITOR_CONTROL::TogglePcbLibraryPanel, PCB_ACTIONS::showPcbLibraryPanel.MakeEvent() );
     Go( &FOOTPRINT_EDITOR_CONTROL::UpdatePcbFromFootprints, PCB_ACTIONS::updatePcbFromCurrentFootprint.MakeEvent() );
     Go( &FOOTPRINT_EDITOR_CONTROL::UpdatePcbFromFootprints, PCB_ACTIONS::updatePcbFromAllFootprints.MakeEvent() );
