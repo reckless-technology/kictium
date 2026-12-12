@@ -1,5 +1,6 @@
-// Timings of the on-line check (#340): a whole-board run (g), its cancel latency (h), one footprint's (k), and the
-// interface thread's ratsnest recalculation beside a whole-board run (l).
+// Timings of the on-line check (#340): a whole-board run (g), its cancel latency (h), one footprint's (k), a committed
+// move of one footprint with the trees kept and dropped (m), and the interface thread's ratsnest recalculation beside a
+// whole-board run (l).
 
 #include <chrono>
 #include <cstdint>
@@ -212,6 +213,94 @@ void measureCollectFootprint( BOARD* aBoard, DRC_ENGINE& aEngine, FOOTPRINT* aFo
     std::printf( "\n(k) %s\n", TO_UTF8( aFootprint->GetReference() ) );
     printRow( "  Collect (all track errors off, as on-line)", collectSamples, load );
     printRow( "  RunScopedTests (all track errors on, as (f))", engineSamples, load );
+}
+
+
+/**
+ * (m) one footprint moved as a commit moves it, then the on-line check of it: the move inside a BOARD::DRC_TREES_EDIT,
+ * whose end updates the kept copper and zone fill trees from it, then Collect.  In alternating pairs with the same move
+ * outside an edit, which drops the trees as every commit did before they were kept, so each pair is taken under the
+ * same load.  Each sample is the whole of it: the edit's end and the check.
+ */
+void measureCommittedMove( BOARD* aBoard, DRC_ENGINE& aEngine, FOOTPRINT* aFootprint, int aRepeat, int aOffset )
+{
+    std::unordered_set<int> codes = DRC_ONLINE_CHECK::OnlineCodes( aBoard->GetDesignSettings() );
+    std::vector<double>     keptSamples;
+    std::vector<double>     droppedSamples;
+    std::vector<double>     differences;
+    const double            load = readOneMinuteLoad();
+    int                     step = 0;
+
+    auto collect = [&]()
+    {
+        DRC_ONLINE_PENDING pending;
+        pending.AddEdit( { aFootprint }, {}, {} );
+        DRC_ONLINE_PROGRESS progress;
+        DRC_ONLINE_CHECK::Collect( aBoard, aEngine, EDA_UNITS::MM, pending, codes, progress, nullptr );
+    };
+
+    // Back and forth, so the board is where it started after every pair
+    auto moveKept = [&]()
+    {
+        CLOCK::time_point start = CLOCK::now();
+
+        {
+            BOARD::DRC_TREES_EDIT edit( aBoard );
+            aFootprint->Move( VECTOR2I( ( step++ % 2 ) ? -aOffset : aOffset, 0 ) );
+            edit.Changed( aFootprint );
+            aBoard->IncrementTimeStamp();
+        }
+
+        collect();
+        return millisecondsBetween( start, CLOCK::now() );
+    };
+
+    auto moveDropped = [&]()
+    {
+        CLOCK::time_point start = CLOCK::now();
+        aFootprint->Move( VECTOR2I( ( step++ % 2 ) ? -aOffset : aOffset, 0 ) );
+        aBoard->IncrementTimeStamp();
+        collect();
+        return millisecondsBetween( start, CLOCK::now() );
+    };
+
+    // A warm-up of each, then the trees built once, so the first kept sample finds a tree to keep
+    moveDropped();
+    moveKept();
+    collect();
+
+    for( int ii = 0; ii < aRepeat; ++ii )
+    {
+        // Which goes first alternates, so neither always follows the other
+        double kept = 0.0;
+        double dropped = 0.0;
+
+        if( ii % 2 == 0 )
+        {
+            kept = moveKept();
+            dropped = moveDropped();
+            collect(); // the trees again, for the next kept sample
+        }
+        else
+        {
+            dropped = moveDropped();
+            collect();
+            kept = moveKept();
+        }
+
+        keptSamples.push_back( kept );
+        droppedSamples.push_back( dropped );
+        differences.push_back( dropped - kept );
+    }
+
+    if( step % 2 )
+        aFootprint->Move( VECTOR2I( -aOffset, 0 ) );
+
+    std::printf( "\n(m) %s, %zu pads, moved %d nm as a commit moves it, then Collect\n",
+                 TO_UTF8( aFootprint->GetReference() ), aFootprint->Pads().size(), aOffset );
+    printRow( "  trees kept (in a DRC_TREES_EDIT)", keptSamples, load );
+    printRow( "  trees dropped (outside an edit)", droppedSamples, load );
+    printRow( "  dropped less kept, per pair", differences, load );
 }
 
 /// Mark every net of @p aFootprint dirty, as a commit that touches it does, and time the interface thread's
