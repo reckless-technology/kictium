@@ -377,6 +377,13 @@ or saved to the Actions cache, and each install step installs only what is missi
 
 - `linux`: the ccache in the runner's home (`~/.cache/ccache/kictium`, 20 GB cap), outside the workspace. (On
   2026-11-30 a hosted pull request restored a full 1 GB Linux ccache and hit only 43 % of calls, one reason for #581.)
+  The build compiles 1,903 of its 3,815 translation units against a precompiled header, and each build regenerates the
+  header. Without `-Xclang -fno-pch-timestamp` (in the job's `CMAKE_CXX_FLAGS_RELWITHDEBINFO`) its bytes differ every
+  time, and ccache hashes them into every compile that uses it, so those compiles missed at identical sources (1,891
+  hits and 1,910 misses of 3,801 on three runs, #610). The job's `CCACHE_SLOPPINESS` also carries `include_file_mtime`
+  and `include_file_ctime`, since the configure writes `config.h` in every run. Check a change to the flags or the
+  precompiled headers with two builds from nothing at one commit and `CCACHE_DEBUG=1`: a compile that misses twice
+  differs in its `.ccache-input-text` at `### pch_hash`.
 - `windows`: ccache (a pinned release, `C:\ci-tools\ccache-<version>`) and vcpkg (`C:\vcpkg` at `VCPKG_COMMIT`), each
   installed once; the ccache (20 GB cap), the vcpkg binary archives and the build tree beside the checkout, in the
   runner's work directory (`<runner>\_work\kictium\{ccache,vcpkg-archives,build}`), which the machine's antivirus
