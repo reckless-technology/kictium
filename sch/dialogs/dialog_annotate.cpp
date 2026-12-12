@@ -86,6 +86,13 @@ SCH_ANNOTATE_OPTIONS rememberedOptions( SCH_EDIT_FRAME* aFrame )
 
     options.m_numbering = static_cast<ANNOTATE_ALGO_T>( settings.m_AnnotateMethod );
     options.m_startIndex = settings.m_AnnotateStartNum + 1; // the project keeps the number before the first
+
+    std::vector<KIID_PATH> hierarchy;
+
+    for( const SCH_SHEET_PATH& path : aFrame->Schematic().Hierarchy() )
+        hierarchy.push_back( path.Path() );
+
+    options.m_ignoredSheets = IgnoredSheetsFromProject( settings.m_AnnotateIgnoredSheets, hierarchy );
     return options;
 }
 } // namespace
@@ -257,7 +264,8 @@ bool DIALOG_ANNOTATE::TransferDataToWindow()
         wxString name = path.PathHumanReadable( true, false );
         int      index = m_sheets->Append( name.IsEmpty() ? wxString( wxT( "/" ) ) : name );
 
-        m_sheets->Check( index, true );
+        // A sheet left out last time is left out again (#230)
+        m_sheets->Check( index, !options.m_ignoredSheets.contains( path.Path() ) );
         m_sheetPaths.push_back( path.Path() );
     }
 
@@ -312,6 +320,13 @@ void DIALOG_ANNOTATE::storeOptions()
     remember( settings.m_AnnotateSortOrder, options.m_order );
     remember( settings.m_AnnotateMethod, options.m_numbering );
     remember( settings.m_AnnotateStartNum, std::max( 0, options.m_startIndex - 1 ) );
+
+    if( std::vector<wxString> ignored = IgnoredSheetsForProject( options.m_ignoredSheets );
+        ignored != settings.m_AnnotateIgnoredSheets )
+    {
+        settings.m_AnnotateIgnoredSheets = std::move( ignored );
+        isModified = true;
+    }
 
     if( isModified )
         m_frame->OnModify();

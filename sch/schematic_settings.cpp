@@ -222,6 +222,8 @@ SCHEMATIC_SETTINGS::SCHEMATIC_SETTINGS( JSON_SETTINGS* aParent, const std::strin
 
     m_params.emplace_back( new PARAM<int>( "annotation.method", &m_AnnotateMethod, 0, 0, 2 ) );
 
+    m_params.emplace_back( new PARAM_LIST<wxString>( "annotation.ignored_sheets", &m_AnnotateIgnoredSheets, {} ) );
+
     m_params.emplace_back(
             new PARAM<bool>( "annotation.reused_sheet_suffixes", &m_AnnotateReusedSheetSuffixes, false ) );
 

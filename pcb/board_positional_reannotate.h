@@ -44,7 +44,12 @@ enum class POSITIONAL_ORDER
 };
 
 
-/// Which parts positional re-annotation renumbers.
+/**
+ * Which parts positional re-annotation renumbers.
+ *
+ * Altium's fifth scope, free pads instead of components, has no counterpart: a KiCad board has no pad outside a
+ * footprint, so there is nothing for it to renumber (#230).
+ */
 enum class POSITIONAL_SCOPE
 {
     TOP_THEN_BOTTOM, ///< Top side first, then the bottom side, one count per prefix across both (the default)

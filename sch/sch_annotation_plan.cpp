@@ -182,6 +182,33 @@ wxString duplicateKey( const SCH_SYMBOL& aSymbol, const SCH_SHEET_PATH& aPath )
 } // namespace
 
 
+std::vector<wxString> IgnoredSheetsForProject( const std::set<KIID_PATH>& aIgnored )
+{
+    std::vector<wxString> stored;
+
+    for( const KIID_PATH& path : aIgnored )
+        stored.push_back( path.AsString() );
+
+    std::sort( stored.begin(), stored.end() );
+    return stored;
+}
+
+
+std::set<KIID_PATH> IgnoredSheetsFromProject( const std::vector<wxString>&  aStored,
+                                              const std::vector<KIID_PATH>& aHierarchy )
+{
+    std::set<KIID_PATH> ignored;
+
+    for( const KIID_PATH& path : aHierarchy )
+    {
+        if( std::find( aStored.begin(), aStored.end(), path.AsString() ) != aStored.end() )
+            ignored.insert( path );
+    }
+
+    return ignored;
+}
+
+
 std::vector<SCH_ANNOTATION_CHANGE> PlanAnnotation( SCHEMATIC& aSchematic, const SCH_ANNOTATE_OPTIONS& aOptions )
 {
     SCH_SHEET_LIST sheets = aSchematic.Hierarchy();
