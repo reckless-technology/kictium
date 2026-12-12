@@ -80,7 +80,8 @@ std::vector<NET_STATUS> CollectNetStatus( const BOARD& aBoard, const std::set<in
         NET_STATUS status;
 
         status.netCode = netCode;
-        status.name = net->GetNetname();
+        // The name as a person reads it: a net name keeps a slash in a label as {slash}, and the like (#472)
+        status.name = UnescapeString( net->GetNetname() );
         status.padCount = stats.NumPads;
         status.viaCount = stats.NumVias;
         status.routedLength = stats.TotalLength();

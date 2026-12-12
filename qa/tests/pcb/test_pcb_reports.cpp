@@ -189,6 +189,41 @@ BOOST_FIXTURE_TEST_CASE( NetlistStatusReportSaysComplete, REPORTS_BOARD )
 }
 
 
+BOOST_AUTO_TEST_CASE( ReportsShowNetNamesAsTheyAreRead )
+{
+    // A slash inside a label is kept in the net name as {slash}, beside the sheet path's own slash (#472)
+    BOARD board;
+    board.SetCopperLayerCount( 2 );
+
+    NETINFO_ITEM* net = new NETINFO_ITEM( &board, wxS( "/VPP{slash}MCLR" ), 1 );
+    board.Add( net );
+    addHolePad( board, wxS( "J1" ), 0.0, 0.0, net );
+    addHolePad( board, wxS( "J2" ), 5.0, 0.0, net );
+    board.BuildConnectivity();
+
+    const wxString status = BuildNetlistStatusReport( board, EDA_UNITS::MM );
+    const wxString lengths = BuildBoardReport( board, only( BOARD_REPORT_ITEM::NET_LENGTHS ) );
+
+    BOOST_CHECK( status.Contains( wxS( "/VPP/MCLR: 2 pads" ) ) );
+    BOOST_CHECK( lengths.Contains( wxS( "/VPP/MCLR: 0mm" ) ) );
+    BOOST_CHECK( !status.Contains( wxS( "{slash}" ) ) );
+    BOOST_CHECK( !lengths.Contains( wxS( "{slash}" ) ) );
+}
+
+
+BOOST_FIXTURE_TEST_CASE( SpecificationsCountTheNetsTheOtherReportsCount, REPORTS_BOARD )
+{
+    // The board's list holds the no-net entry too, which is no net (#472)
+    BOOST_REQUIRE_EQUAL( board.GetNetCount(), 3u );
+
+    const wxString specifications = BuildBoardReport( board, only( BOARD_REPORT_ITEM::BOARD_SPECIFICATIONS ) );
+    const wxString status = BuildNetlistStatusReport( board, EDA_UNITS::MM );
+
+    BOOST_CHECK( specifications.Contains( wxS( "Nets: 2\n" ) ) );
+    BOOST_CHECK( status.Contains( wxS( "Nets with something on them: 2" ) ) );
+}
+
+
 BOOST_AUTO_TEST_CASE( NetlistStatusOfAnEmptyBoardSaysSo )
 {
     BOARD board;
