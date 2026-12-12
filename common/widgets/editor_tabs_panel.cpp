@@ -37,7 +37,8 @@ enum
     ID_TAB_CLOSE = wxID_HIGHEST + 1,
     ID_TAB_CLOSE_OTHERS,
     ID_TAB_CLOSE_TO_RIGHT,
-    ID_TAB_CLOSE_ALL
+    ID_TAB_CLOSE_ALL,
+    ID_TAB_SAVE
 };
 
 
@@ -637,6 +638,13 @@ void EDITOR_TABS_PANEL::onTabRightDown( wxAuiNotebookEvent& aEvent )
         return;
 
     wxMenu menu;
+
+    if( onSaveTabRequested )
+    {
+        menu.Append( ID_TAB_SAVE, _( "Save" ) );
+        menu.AppendSeparator();
+    }
+
     menu.Append( ID_TAB_CLOSE, _( "Close Tab" ) );
     menu.Append( ID_TAB_CLOSE_OTHERS, _( "Close Other Tabs" ) );
     menu.Append( ID_TAB_CLOSE_TO_RIGHT, _( "Close Tabs to the Right" ) );
@@ -645,6 +653,16 @@ void EDITOR_TABS_PANEL::onTabRightDown( wxAuiNotebookEvent& aEvent )
     menu.Bind( wxEVT_COMMAND_MENU_SELECTED, &EDITOR_TABS_PANEL::onContextMenu, this );
 
     PopupMenu( &menu );
+}
+
+
+bool EDITOR_TABS_PANEL::SaveTab( int aIdx )
+{
+    if( !onSaveTabRequested || aIdx < 0 || aIdx >= static_cast<int>( m_tabs->GetPageCount() ) )
+        return false;
+
+    onSaveTabRequested( aIdx );
+    return true;
 }
 
 
@@ -679,6 +697,7 @@ void EDITOR_TABS_PANEL::onContextMenu( wxCommandEvent& aEvent )
     case ID_TAB_CLOSE_OTHERS: CloseOthers( idx ); break;
     case ID_TAB_CLOSE_TO_RIGHT: CloseToRight( idx ); break;
     case ID_TAB_CLOSE_ALL: CloseAll(); break;
+    case ID_TAB_SAVE: SaveTab( idx ); break;
     default: break;
     }
 }

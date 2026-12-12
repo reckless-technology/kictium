@@ -19,6 +19,7 @@
 #ifndef PCB_DOCUMENT_HOST_H
 #define PCB_DOCUMENT_HOST_H
 
+#include <functional>
 #include <memory>
 #include <vector>
 
@@ -85,6 +86,12 @@ public:
     void ReleaseWindow( wxWindow* aWindow, wxWindow* aNewParent );
 
     EDITOR_TABS_PANEL* GetTabs() const { return m_tabs; }
+
+    /**
+     * Offer Save on the tabs' right-click menu (#443). It raises the tab's document, then runs @p aSave, so a document
+     * that applies its edits when saved while shown (the Stackup tab) does so, as Ctrl+S from that tab does.
+     */
+    void SetSaveHandler( std::function<void()> aSave );
 
 private:
     void activateDocument( int aIndex );

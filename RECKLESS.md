@@ -211,6 +211,16 @@ Shift+click selection. It goes on by default once the dim is done in a shader, p
 by default, as it does Board Insight's hover, because Shift-clicks would otherwise leave a ramp running under the next
 picture.
 
+Document tabs (#443; `docs/reckless/altium-style.md` 5.20). Each editor window has a strip of tabs over upstream's
+`EDITOR_TABS_PANEL`; the schematic and the board stay in two windows. In the PCB editor a tab is a `PCB_DOCUMENT` in
+a `PCB_DOCUMENT_HOST` (`pcb/widgets/`): the Board first, the Stackup (`D` `K`, `PANEL_LAYER_STACK_MANAGER`, with Apply,
+the modified mark and a stale-board check) beside it, and `3`/`2` swap the Board tab between 2D and a docked 3D view
+that keeps the camera and selects and cross-probes. The schematic editor has a tab per open sheet, root first
+(`SCH_SHEET_TAB_SET`, a model with its own tests). Ctrl+Tab and Ctrl+F4 step and close documents (View menu key
+equivalents on macOS), Ctrl+` opens the layer-preset switcher, and a PCB tab's right-click Save raises it and saves the
+board; upstream's editors keep their own menu. Left out: split, tile and new window (#643), the root sheet tab's inert
+close button (#644), and `T` `H` in the schematic (#645).
+
 ## Keeping up with upstream
 
 `reckless/main` is rebased onto upstream `master` only when Jonny asks for it, never on a schedule, so a rebase never

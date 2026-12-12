@@ -108,6 +108,10 @@ public:
     /// Host reports the visual state (modified/preview) for the tab at the given index.
     std::function<TAB_VISUAL_STATE( int )> onQueryVisualState;
 
+    /// When set, a tab's right-click menu offers Save, which runs this with the tab's index. A host that leaves it unset
+    /// keeps the menu as it was, as upstream's footprint and symbol editors do.
+    std::function<void( int )> onSaveTabRequested;
+
     /**
      * Hand the host-owned canvas back to its original parent.
      *
@@ -124,6 +128,10 @@ public:
 
     int  ActivateOrCreateTab( const wxString& aKey, const wxString& aLabel, bool aAsPreview );
     bool CloseTab( int aIdx );
+
+    /// Save the document of the tab at @p aIdx, as its right-click menu's Save does. @return false when there is no
+    /// such tab or the host saves none.
+    bool SaveTab( int aIdx );
     void CloseOthers( int aKeepIdx );
     void CloseToRight( int aIdx );
     void CloseAll();

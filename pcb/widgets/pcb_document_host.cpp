@@ -73,6 +73,25 @@ PCB_DOCUMENT_HOST::PCB_DOCUMENT_HOST( wxWindow* aParent ) :
 }
 
 
+void PCB_DOCUMENT_HOST::SetSaveHandler( std::function<void()> aSave )
+{
+    if( !aSave )
+    {
+        m_tabs->onSaveTabRequested = nullptr;
+        return;
+    }
+
+    m_tabs->onSaveTabRequested = [this, save = std::move( aSave )]( int aIndex )
+    {
+        if( aIndex < 0 || aIndex >= static_cast<int>( m_documents.size() ) )
+            return;
+
+        RaiseDocument( m_documents[aIndex]->GetKey() );
+        save();
+    };
+}
+
+
 PCB_DOCUMENT_HOST::~PCB_DOCUMENT_HOST()
 {
     // The strip must not call back into documents that are going away

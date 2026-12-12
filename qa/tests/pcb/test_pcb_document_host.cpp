@@ -320,4 +320,47 @@ BOOST_FIXTURE_TEST_CASE( DocumentSwapsTheWindowItShows, WINDOW_APP_FIXTURE )
 }
 
 
+BOOST_FIXTURE_TEST_CASE( SaveOnATabRaisesItsDocumentAndSaves, WINDOW_APP_FIXTURE )
+{
+    wxFrame*              frame = new wxFrame( nullptr, wxID_ANY, wxS( "parent" ) );
+    PCB_DOCUMENT_HOST*    host = new PCB_DOCUMENT_HOST( frame );
+    std::vector<wxString> log;
+
+    host->AddDocument( std::make_unique<TEST_DOCUMENT>( host, wxS( "board" ), &log ) );
+    host->AddDocument( std::make_unique<TEST_DOCUMENT>( host, wxS( "stackup" ), &log ) );
+    host->RaiseDocument( wxS( "board" ) );
+
+    // Without a handler the strip offers no Save, as in upstream's editors
+    BOOST_CHECK( !host->GetTabs()->onSaveTabRequested );
+    BOOST_CHECK( !host->GetTabs()->SaveTab( 1 ) );
+
+    std::vector<wxString> savedWithActive;
+    host->SetSaveHandler(
+            [&]()
+            {
+                savedWithActive.push_back( host->GetActiveDocument()->GetKey() );
+            } );
+
+    BOOST_CHECK( host->GetTabs()->onSaveTabRequested );
+
+    // Save on the stackup's tab while the board is shown: the stackup is raised first, so it applies its edits
+    BOOST_CHECK( host->GetTabs()->SaveTab( 1 ) );
+    BOOST_REQUIRE_EQUAL( savedWithActive.size(), 1u );
+    BOOST_CHECK_EQUAL( savedWithActive[0], wxS( "stackup" ) );
+
+    BOOST_CHECK( host->GetTabs()->SaveTab( 0 ) );
+    BOOST_REQUIRE_EQUAL( savedWithActive.size(), 2u );
+    BOOST_CHECK_EQUAL( savedWithActive[1], wxS( "board" ) );
+
+    // No tab, no save
+    BOOST_CHECK( !host->GetTabs()->SaveTab( 2 ) );
+    BOOST_CHECK_EQUAL( savedWithActive.size(), 2u );
+
+    host->SetSaveHandler( nullptr );
+    BOOST_CHECK( !host->GetTabs()->onSaveTabRequested );
+
+    frame->Destroy();
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
