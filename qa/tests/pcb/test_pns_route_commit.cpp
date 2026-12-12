@@ -39,6 +39,11 @@
 #include <router/pns_router.h>
 #include <router/pns_routing_settings.h>
 #include <router/pns_sizes_settings.h>
+#include <router/pns_placement_algo.h>
+#include <router/pns_solid.h>
+#include <router/pns_segment.h>
+#include <widgets/pcb_heads_up_model.h>
+#include <length_delay_calculation/length_delay_calculation.h>
 
 #include <memory>
 
@@ -166,6 +171,86 @@ BOOST_AUTO_TEST_CASE( ThreeFixingClicksAndAViaCommitOnce )
 
     BOOST_CHECK_EQUAL( iface.m_commits, 1 );
     BOOST_CHECK_GE( iface.m_addedItems, 5 );
+}
+
+
+/**
+ * The heads-up's net length while routing: the net as the board held it when the route began, what the route has fixed
+ * since, and the trace being laid. Just before the click on the target pad it is the length the route then has (#218).
+ * The segments fixed by earlier clicks are in the router's node, in neither the board nor the placer's trace.
+ */
+BOOST_AUTO_TEST_CASE( TheHeadsUpCountsTheSegmentsFixedEarlierInTheRoute )
+{
+    for( PNS::PNS_MODE mode : { PNS::RM_Walkaround, PNS::RM_Shove, PNS::RM_MarkObstacles } )
+    {
+        for( int fixes : { 0, 1, 2 } )
+        {
+            PNS::ROUTER           router;
+            COUNTING_ROUTER_IFACE iface;
+            PNS::ROUTING_SETTINGS routingSettings( nullptr, "" );
+
+            routingSettings.SetMode( mode );
+            iface.SetBoard( m_board.get() );
+            router.SetInterface( &iface );
+            router.ClearWorld();
+            router.SyncWorld();
+            router.LoadSettings( &routingSettings );
+            router.SetMode( PNS::PNS_MODE_ROUTE_SINGLE );
+
+            PNS::ITEM*     startItem = router.GetWorld()->FindItemByParent( m_start );
+            PNS::ITEM*     endItem = router.GetWorld()->FindItemByParent( m_end );
+            const VECTOR2I startPoint = m_start->GetPosition();
+
+            PNS::SIZES_SETTINGS sizes( router.Sizes() );
+            iface.SetStartLayerFromPCBNew( F_Cu );
+            BOOST_REQUIRE( iface.ImportSizes( sizes, startItem, nullptr, startPoint ) );
+            router.UpdateSizes( sizes );
+            BOOST_REQUIRE( router.StartRouting( startPoint, startItem, iface.GetPNSLayerFromBoardLayer( F_Cu ) ) );
+
+            const std::vector<VECTOR2I> corners = {
+                startPoint + VECTOR2I( pcbIUScale.mmToIU( 8 ), 0 ),
+                startPoint + VECTOR2I( pcbIUScale.mmToIU( 8 ), pcbIUScale.mmToIU( 6 ) )
+            };
+
+            for( int ii = 0; ii < fixes; ++ii )
+            {
+                BOOST_REQUIRE( router.Move( corners[ii], nullptr ) );
+                router.FixRoute( corners[ii], nullptr, false, false );
+            }
+
+            BOOST_REQUIRE( router.Move( m_end->GetPosition(), endItem ) );
+
+            // What the router tool adds up for the heads-up (ROUTER_TOOL::updateHeadsUpRoute)
+            const PNS::NET_HANDLE             net = router.GetCurrentNets()[0];
+            std::optional<HEADS_UP_HIGHLIGHT> board = HeadsUpHighlight( *m_board, 1 );
+            const long long                   headsUp = ( board ? board->length : 0 )
+                                                        + HeadsUpFixedRouteLength( router.Placer()->CurrentNode(), net )
+                                                        + HeadsUpRouteLengths( router.Placer()->Traces() ).laid;
+
+            router.FixRoute( m_end->GetPosition(), endItem, false, false );
+
+            if( router.RoutingInProgress() )
+                router.CommitRouting();
+
+            // The route as it was committed: no vias and no pad-to-die length here, so its segments' length is what
+            // the length tuner reports for it
+            std::set<PNS::ITEM*> routed;
+            router.GetWorld()->AllItemsInNet( net, routed, PNS::ITEM::SEGMENT_T | PNS::ITEM::ARC_T );
+            long long routedLength = 0;
+
+            for( const PNS::ITEM* item : routed )
+            {
+                if( const PNS::SEGMENT* segment = dynamic_cast<const PNS::SEGMENT*>( item ) )
+                    routedLength += segment->Seg().Length();
+            }
+
+            BOOST_TEST_CONTEXT( "mode " << static_cast<int>( mode ) << ", " << fixes << " fixing clicks" )
+            {
+                BOOST_CHECK_GT( routedLength, 0 );
+                BOOST_CHECK_EQUAL( headsUp, routedLength );
+            }
+        }
+    }
 }
 
 
