@@ -702,6 +702,13 @@ if( MSVC )
         set(CMAKE_MSVC_DEBUG_INFORMATION_FORMAT "ProgramDatabase")
     endif()
 
+    # A build with no debug information links no PDB, so there is none to install: the install rules that copy them
+    # would fail (#465)
+    if( KICAD_WIN32_INSTALL_PDBS AND NOT CMAKE_MSVC_DEBUG_INFORMATION_FORMAT )
+        message( WARNING "No debug information (empty CMAKE_MSVC_DEBUG_INFORMATION_FORMAT): PDBs are not installed" )
+        set( KICAD_WIN32_INSTALL_PDBS OFF )
+    endif()
+
     # /Zc:__cplusplus: define this macro according to C++ standard version
     string( APPEND CMAKE_CXX_FLAGS " /Zc:__cplusplus" )
     # /Zc:inline: enforces C++11 requirement that inline functions must have a definition in the same unit
