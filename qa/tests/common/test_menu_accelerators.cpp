@@ -200,6 +200,42 @@ BOOST_AUTO_TEST_CASE( UnderTheProfileTheZoomItemsShowThePageKeys )
 }
 
 
+BOOST_AUTO_TEST_CASE( AClearedMenuForgetsTheKeyActionOfAnItem )
+{
+    if( !KI_TEST::CanDoDisplayTests() )
+        return;
+
+    ZOOM_KEYS       keys( WXK_PAGEUP, WXK_PAGEDOWN );
+    TOOL_MANAGER    toolManager;
+    MENU_KEYS_TOOL* tool = new MENU_KEYS_TOOL();
+
+    toolManager.RegisterTool( tool );
+    toolManager.GetActionManager()->UpdateHotKeys( false );
+
+    ACTION_MENU menu( false, tool );
+    menu.Add( ACTIONS::zoomInCenter, false, _( "Zoom &In" ), &ACTIONS::zoomIn );
+    menu.UpdateAll();
+
+#ifdef __WXMAC__
+    BOOST_CHECK_EQUAL( menu.FindItem( ACTIONS::zoomInCenter.GetUIId() )->GetItemLabel(),
+                       _( "Zoom &In" ) + wxS( " (" ) + _( "Page Up" ) + wxS( ")" ) );
+#endif
+
+    // Rebuilt without a key action, as a menu is when the tree changes (a profile switch), the item shows its own key,
+    // and zoomInCenter has none
+    menu.Clear();
+    menu.Add( ACTIONS::zoomInCenter, false, _( "Zoom &In" ) );
+    menu.UpdateAll();
+
+    wxMenuItem* zoomIn = menu.FindItem( ACTIONS::zoomInCenter.GetUIId() );
+    BOOST_REQUIRE( zoomIn );
+    BOOST_CHECK_EQUAL( zoomIn->GetItemLabel(), _( "Zoom &In" ) );
+
+    std::unique_ptr<wxAcceleratorEntry> accelerator( zoomIn->GetAccel() );
+    BOOST_CHECK( !accelerator );
+}
+
+
 BOOST_AUTO_TEST_CASE( InStockTheZoomItemsAreUnchanged )
 {
     if( !KI_TEST::CanDoDisplayTests() )
