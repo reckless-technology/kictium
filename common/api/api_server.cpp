@@ -72,6 +72,11 @@ KICAD_API_SERVER::KICAD_API_SERVER( bool aAutoStart ) :
 KICAD_API_SERVER::~KICAD_API_SERVER()
 {
     Stop();
+
+    // A frame's handlers outlive the program's server when wxWidgets deletes the frame after the program has torn
+    // the server down (#176): none may keep pointing at it
+    for( API_HANDLER* handler : m_handlers )
+        handler->setApiServer( nullptr );
 }
 
 

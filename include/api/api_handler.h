@@ -60,7 +60,8 @@ class KICOMMON_API API_HANDLER
 public:
     API_HANDLER() {}
 
-    virtual ~API_HANDLER() {}
+    /// Leaves the server it is registered with, if that server still exists (#176)
+    virtual ~API_HANDLER();
 
     /**
      * Attempt to handle the given API request, if a handler exists in this class for the message.
