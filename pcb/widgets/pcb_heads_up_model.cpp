@@ -46,7 +46,10 @@
 #include <drc/drc_violation_text.h>
 #include <router/pns_routing_settings.h>
 #include <router/pns_itemset.h>
+#include <router/pns_arc.h>
 #include <router/pns_line.h>
+#include <router/pns_node.h>
+#include <router/pns_segment.h>
 #include <router/pns_sizes_settings.h>
 #include <wx/intl.h>
 
@@ -129,6 +132,41 @@ HEADS_UP_ROUTE_LENGTHS HeadsUpRouteLengths( const PNS::ITEM_SET& aTraces )
     }
 
     return lengths;
+}
+
+
+long long HeadsUpFixedRouteLength( PNS::NODE* aNode, PNS::NET_HANDLE aNet )
+{
+    if( !aNode || !aNet )
+        return 0;
+
+    auto lengthOf = [aNet]( const PNS::ITEM* aItem ) -> long long
+    {
+        if( aItem->Net() != aNet )
+            return 0;
+
+        if( const PNS::SEGMENT* segment = dynamic_cast<const PNS::SEGMENT*>( aItem ) )
+            return segment->Seg().Length();
+
+        if( const PNS::ARC* arc = dynamic_cast<const PNS::ARC*>( aItem ) )
+            return KiROUND( arc->CArc().GetLength() );
+
+        return 0;
+    };
+
+    PNS::NODE::ITEM_VECTOR removed;
+    PNS::NODE::ITEM_VECTOR added;
+    aNode->GetUpdatedItems( removed, added );
+
+    long long length = 0;
+
+    for( const PNS::ITEM* item : added )
+        length += lengthOf( item );
+
+    for( const PNS::ITEM* item : removed )
+        length -= lengthOf( item );
+
+    return length;
 }
 
 

@@ -49,8 +49,10 @@ class VIEW;
 namespace PNS
 {
 class ITEM_SET;
+class NODE;
 class ROUTING_SETTINGS;
 class SIZES_SETTINGS;
+typedef void* NET_HANDLE;
 } // namespace PNS
 
 /**
@@ -173,6 +175,19 @@ struct HEADS_UP_ROUTE_LENGTHS
  * @param aTraces the placer's traces. A differential pair is two lines of the same length, so the first stands for it.
  */
 HEADS_UP_ROUTE_LENGTHS HeadsUpRouteLengths( const PNS::ITEM_SET& aTraces );
+
+/**
+ * The length of copper the route being laid has already fixed, or has moved, on its own net: what the router's node
+ * holds beyond the board as it was when the route began. The fixed segments of a route are in neither the board, which
+ * the net length was measured from, nor the placer's trace, which starts at the last fixing click (#218).
+ *
+ * Tracks and arcs by their length; a via counts nothing here, as the board's measure of the net counts its vias.
+ *
+ * @param aNode the placer's current node, a branch of the router's world.
+ * @param aNet the route's net.
+ * @return the added length less the removed, in internal units; negative when the route has shortened the net.
+ */
+long long HeadsUpFixedRouteLength( PNS::NODE* aNode, PNS::NET_HANDLE aNet );
 
 /**
  * Build the routing lines' state from the router's own settings.

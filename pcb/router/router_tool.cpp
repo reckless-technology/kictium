@@ -4270,8 +4270,10 @@ void ROUTER_TOOL::updateHeadsUpRoute()
         otherLayer = sizes.GetLayerTop();
 
     // The net as it is on the board, measured once when the net is first seen: a move of the cursor must not walk
-    // every track of the net again. The route being laid is added to it.
-    wxString netName;
+    // every track of the net again. What the route has fixed or moved since it began, and the trace being laid, are
+    // added to it (#218).
+    wxString  netName;
+    long long routedNetLength = 0;
 
     if( !m_router->GetCurrentNets().empty() )
     {
@@ -4287,6 +4289,8 @@ void ROUTER_TOOL::updateHeadsUpRoute()
         }
 
         netName = net->GetNetname();
+        routedNetLength = m_measuredNetLength
+                          + HeadsUpFixedRouteLength( m_router->Placer()->CurrentNode(), m_router->GetCurrentNets()[0] );
     }
 
     const BOARD_DESIGN_SETTINGS& bds = board()->GetDesignSettings();
@@ -4302,7 +4306,7 @@ void ROUTER_TOOL::updateHeadsUpRoute()
             m_router->Settings(), sizes, isDiffPair, widthSource,
             HeadsUpWidthSource( bds.UseCustomTrackViaSize(), bds.UseNetClassVia() ),
             board()->GetLayerName( m_iface->GetBoardLayerFromPNSLayer( currentLayer ) ),
-            board()->GetLayerName( m_iface->GetBoardLayerFromPNSLayer( otherLayer ) ), netName, m_measuredNetLength,
+            board()->GetLayerName( m_iface->GetBoardLayerFromPNSLayer( otherLayer ) ), netName, routedNetLength,
             HeadsUpRouteLengths( m_router->Placer()->Traces() ), m_isLengthGaugeShown ) );
 }
 
