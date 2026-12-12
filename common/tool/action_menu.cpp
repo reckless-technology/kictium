@@ -277,6 +277,7 @@ void ACTION_MENU::Clear()
 
     m_toolActions.clear();
     m_plainLabels.clear();
+    m_keyActions.clear();
     m_submenus.clear();
 
     wxASSERT( GetMenuItemCount() == 0 );
