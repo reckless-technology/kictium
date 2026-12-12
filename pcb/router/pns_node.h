@@ -490,8 +490,17 @@ public:
         return FindJoint( aPos, aItem->Layers().Start(), aItem->Net() );
     }
 
-    /// Find all lines between a pair of joints. Used by the loop removal procedure.
-    int FindLinesBetweenJoints( const JOINT& aA, const JOINT& aB, std::vector<LINE>& aLines );
+    /**
+     * Find all lines between a pair of joints.
+     *
+     * @param aFollowVirtualVias assemble each line through the virtual vias FixupVirtualVias() put where a line's
+     *                           width or mask changes, or where it meets a locked segment, so that a line of the board
+     *                           is one line even where its width changes.  The lines then take in locked segments too,
+     *                           which a caller that removes what it finds has to leave alone.  Loop removal asks for
+     *                           this; the tracks spreader does not.
+     */
+    int FindLinesBetweenJoints( const JOINT& aA, const JOINT& aB, std::vector<LINE>& aLines,
+                                bool aFollowVirtualVias = false );
 
     /// Find the joints corresponding to the ends of line \a aLine.
     void FindLineEnds( const LINE& aLine, JOINT& aA, JOINT& aB );

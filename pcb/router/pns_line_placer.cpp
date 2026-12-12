@@ -2279,7 +2279,10 @@ bool PLACEMENT_ALGO::removeLoops( NODE* aNode, LINE& aLatest )
         if( a == b )
             aNode->FindLineEnds( aLatest, a, b );
 
-        aNode->FindLinesBetweenJoints( a, b, lines );
+        // The old path is one line even where its width changes: FixupVirtualVias() put a virtual via there when
+        // the world was read, and a line assembled the plain way ends at it (#542).  Its locked segments come with
+        // it, and the line is then kept below.
+        aNode->FindLinesBetweenJoints( a, b, lines, true );
 
         int removedCount = 0;
         int total = 0;

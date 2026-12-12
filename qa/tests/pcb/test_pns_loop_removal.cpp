@@ -375,15 +375,12 @@ BOOST_AUTO_TEST_CASE( LoopThroughAViaPairRemovesTheOldPath, *boost::unit_test::e
 
 
 /**
- * GAP: the old path stays when its width changes along the way. NODE::FixupVirtualVias (pns_node.cpp) puts a virtual
- * via at every joint where two segments differ in width, and JOINT::NextSegment (pns_joint.h) takes it for a real via
- * and ends the chain there (it skips a virtual via only when asked to follow locked segments). So the old path is
- * assembled as its first segment alone, NODE::FindLinesBetweenJoints (pns_node.cpp) does not find it between the two
- * joints, and PLACEMENT_ALGO::removeLoops (pns_line_placer.cpp) never sees it. The three checks below fail now, and
- * the expected failure count is three. A width change in the new route is not affected (the next case): the virtual
- * vias are made once, when the world is read, and the new line is added to a branch afterwards.
+ * The old path's width changes along the way. NODE::FixupVirtualVias (pns_node.cpp) puts a virtual via at every joint
+ * where two segments differ in width, and a line assembled the plain way ends at one, so loop removal assembles the
+ * old path through them (#542). A width change in the new route is the next case: the virtual vias are made once, when
+ * the world is read, and the new line is added to a branch afterwards.
  */
-BOOST_AUTO_TEST_CASE( LoopAcrossAWidthChangeInTheOldPathRemovesTheOldPath, *boost::unit_test::expected_failures( 3 ) )
+BOOST_AUTO_TEST_CASE( LoopAcrossAWidthChangeInTheOldPathRemovesTheOldPath )
 {
     addDetourOverTheTop( 0.5 );
 
