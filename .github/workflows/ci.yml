@@ -429,7 +429,9 @@ jobs:
       CCACHE_BASEDIR: ${{ github.workspace }}
       # The whole object set is about 1 GB at -g1; 20 GB holds it and several branches' worth more
       CCACHE_MAXSIZE: 20G
-      CCACHE_SLOPPINESS: pch_defines,time_macros
+      # include_file_mtime and include_file_ctime: the configure writes config.h in every run, and ccache otherwise
+      # distrusts a header that new (#610, #635)
+      CCACHE_SLOPPINESS: pch_defines,time_macros,include_file_mtime,include_file_ctime
       HOMEBREW_NO_AUTO_UPDATE: '1'
       HOMEBREW_NO_INSTALL_CLEANUP: '1'
       # Installing what is missing never upgrades what the machine already has, which other repositories' jobs use
@@ -570,7 +572,8 @@ jobs:
           cmake -S . -B "$BUILD_DIR" -G Ninja \
             "-DCMAKE_TOOLCHAIN_FILE=$KMB_SOURCE/toolchain/kicad-mac-builder.cmake" \
             -DCMAKE_BUILD_TYPE=RelWithDebInfo -DKICAD_WERROR=ON \
-            "-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g1 -DNDEBUG" "-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g1 -DNDEBUG" \
+            "-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g1 -DNDEBUG" \
+            "-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g1 -DNDEBUG -Xclang -fno-pch-timestamp" \
             -DKICAD_BUILD_QA_TESTS=ON -DKICAD_SPICE_QA=ON \
             -DKICAD_VERSION_EXTRA=reckless -DKICAD_HOUSE_FONTS=ON -DKICAD_HOUSE_THEME=ON \
             "-DCMAKE_PREFIX_PATH=$NNG_PREFIX" \
