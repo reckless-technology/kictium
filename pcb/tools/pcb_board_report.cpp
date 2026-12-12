@@ -29,6 +29,7 @@
 #include <wx/intl.h>
 
 #include <board.h>
+#include <netinfo.h>
 #include <board_design_settings.h>
 #include <board_stackup_manager/board_stackup.h>
 #include <footprint.h>
@@ -315,7 +316,16 @@ std::vector<wxString> specifications( const BOARD& aBoard, const BOARD_REPORT_OP
         lines.push_back( wxString::Format( _( "Thickness: %s" ),
                                            length( aBoard.GetDesignSettings().GetBoardThickness(), aOptions.units ) ) );
         lines.push_back( wxString::Format( _( "Copper layers: %d" ), aBoard.GetCopperLayerCount() ) );
-        lines.push_back( wxString::Format( _( "Nets: %u" ), aBoard.GetNetCount() ) );
+        // The board's list holds the no-net entry (net 0), which is no net; the other reports count named nets (#472)
+        int netCount = 0;
+
+        for( const NETINFO_ITEM* net : aBoard.GetNetInfo() )
+        {
+            if( net->GetNetCode() > 0 )
+                ++netCount;
+        }
+
+        lines.push_back( wxString::Format( _( "Nets: %d" ), netCount ) );
     }
 
     int topComponents = 0;
