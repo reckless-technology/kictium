@@ -16,12 +16,20 @@ after every edit. On an 89.6 MB `.kicad_pcb` (27,137 items) the pause was 1.9 to
   4 ms with the interface thread free between them. An edit that names no item (Board Setup's OK, for one) makes the
   whole board due again, still in slices. A footprint too large for one slice is formatted in parts over several
   (#593). No slice runs while a dialog is open or while a tool is changing items in place.
-- **The save takes the text, not the board.** When the history saves, the editor hands over the kept pieces: a copy
-  of their list, which takes a few milliseconds. If the text has not caught up yet, it answers "not ready" in well
-  under a millisecond, and the history asks again about a second later.
+- **The save takes the text, not the board.** Once the text has caught up, the editor prepares the list of the kept
+  pieces while it is idle, and the save hands that list over as it is, with the board's closing (the footprints'
+  embedded files among it) laid out from the footprint list the prepared one was made with. If the text has not
+  caught up yet, the editor answers "not ready" in well under a millisecond, and the history asks again about a second
+  later.
 - **A save that is not ready costs almost nothing.** The documents' savers run before the project file's, in the
   order they were registered, so a board that is not ready ends the save before the project file is serialized. Once
   the history's repository has been opened, a save checks only that it is still there (#554).
+- **The project file's settings are gathered on the interface thread; its text is laid out on a pool thread.** The
+  net class assignments, the one setting whose map only the net settings themselves can write, are kept as JSON
+  between changes; every write to that map, a load among them, makes it stale.
+- **A new project's history is created on a pool thread.** The first save of a project with no history checks only
+  that its folder is a project's; the pool thread creates the repository before the first commit. A read of the
+  history asked for before that commit lands waits for it.
 - **The formatting runs off the interface thread.** A pool thread joins the pieces, lays the text out as a save
   would, writes its line endings as a save does (CRLF on Windows, #611) and commits it. The history stores the bytes a
   save writes, so a restored board is the file a save would have written.
@@ -35,9 +43,10 @@ An edit no longer stalls the editor when the history saves. The interface thread
 in slices of about 4 ms; the longest measured is under 8 ms, half of one frame at 60 Hz (16.7 ms). The board's text
 catches up a few seconds after an edit, the save waits for it, and the commit follows on a pool thread.
 
-The save itself, the autosave timer's one dispatch on the interface thread that takes the snapshot, usually takes 6 to
-9 ms on the board below. It is not yet always under a frame: see the figures. The work to give it a margin continues
-under #554.
+The save itself, the autosave timer's one dispatch on the interface thread that takes the snapshot, takes 3.3 to 4.2 ms
+on the board below with the processor near 4 GHz. At a low clock it is under a frame with almost no margin: the worst
+steady save measured was 16.49 ms at 1.15 GHz. The first save of a project with no history is over a frame once:
+18.49 ms at 1.21 GHz. Most of what remains is gathering the project file's settings (#620).
 
 **Windows 11, 6 cores and 12 threads, MSVC release build, the 89.6 MB board** (2026-12-11, #554). Seven runs, each one
 Board Setup opened and closed with OK (the whole board due again).
@@ -77,6 +86,30 @@ instructions per cycle:
 
 The save's own work, in the code (two runs, wall time): the project file's settings gathered into JSON 2.3 to 2.8 ms,
 the project file's text 0.7 to 0.8 ms, the board's snapshot about 2 to 3 ms.
+
+**The same machine and board, after #554's tenth step** (2026-12-11): the save hands over a prepared piece list,
+the project file's text is laid out on a pool thread, the net class assignments are kept as JSON, the board's closing
+reuses the prepared footprint list, and a new project's history is created on a pool thread. Two runs of eight edits,
+each from a project with no history, so the first edit is the project's first save. One run moved a footprint by
+0.1 mm through the API; the other opened and closed Board Setup with OK. Wall times measured in the code, with the
+cycle counters recorded at every context switch; each save ran on one processor without a break.
+
+| | Item edits | Board Setup OK |
+|---|---|---|
+| Saves that ran near 4 GHz (3.9 to 4.2 GHz), measured | 3.70, 3.98 ms | 3.34, 4.16 ms |
+| All seven steady saves, measured | 3.70 to 16.49 ms | 3.34 to 6.72 ms |
+| The same, at the clock each ran at (GHz) | 1.15 to 4.18 | 2.85 to 4.14 |
+| The first save of a project with no history | 8.58 ms at 2.65 GHz | 18.49 ms at 1.21 GHz |
+| Of a steady save: the project file's settings gathered | 2.7 to 4.8 ms (12.7 ms at 1.15 GHz) | 2.4 to 4.9 ms |
+| Of a steady save: the board's snapshot | 0.56 to 2.07 ms | 0.49 to 1.19 ms |
+| A save whose board is not ready yet | | 0.12 to 0.22 ms (24 saves) |
+
+The 16.49 ms save is the worst steady one: it ran at 1.15 GHz, under a frame with almost no margin. The first save
+of a project with no history comes once per project; it took 28 ms before the repository was created on a pool thread,
+24 ms of it creating the repository. Scaling the saves linearly to 4.0 GHz gives 3.1 to 4.8 ms, but overstates those
+that ran at a low clock: the lower a save's clock, the higher its scaled time, because waits on memory do not shrink
+with the clock. What remains is the gathering of the project file's settings, spread over many settings with no one
+of them dominant; #620 tracks it.
 
 A restore of the autosave taken after the first edit wrote a file identical, byte for byte and with its CRLF line
 endings, to the file File > Save wrote; before the ninth step's changes and after them.
