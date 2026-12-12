@@ -231,20 +231,20 @@ target_link_libraries( kicad pcm )
 target_link_libraries( kicad-cli pcm )
 
 install( TARGETS kicad
-    DESTINATION ${KICAD_BIN}
+    DESTINATION ${KICAD_BIN_DESTINATION}
     COMPONENT binary
     )
 
 if( NOT APPLE )
     install( TARGETS kicad-cli
-        DESTINATION ${KICAD_BIN}
+        DESTINATION ${KICAD_BIN_DESTINATION}
         COMPONENT binary
         )
 endif()
 
 if( KICAD_WIN32_INSTALL_PDBS )
     # Get the PDBs to copy over for MSVC
-    install(FILES $<TARGET_PDB_FILE:kicad> DESTINATION ${KICAD_BIN})
+    install(FILES $<TARGET_PDB_FILE:kicad> DESTINATION ${KICAD_BIN_DESTINATION})
 endif()
 
 if( APPLE )
@@ -261,8 +261,8 @@ if( APPLE )
 
     install( CODE "
         set( KICAD_CMAKE_MODULE_PATH \"${KICAD_CMAKE_MODULE_PATH}\" )
-        set( OSX_BUNDLE_INSTALL_BIN_DIR \"${OSX_BUNDLE_INSTALL_BIN_DIR}\" )
-        set( OSX_BUNDLE_INSTALL_LIB_DIR \"${OSX_BUNDLE_INSTALL_LIB_DIR}\" )
+        set( OSX_BUNDLE_INSTALL_BIN_DIR \"${OSX_BUNDLE_INSTALL_BIN_DIR_AT_INSTALL}\" )
+        set( OSX_BUNDLE_INSTALL_LIB_DIR \"${OSX_BUNDLE_INSTALL_LIB_DIR_AT_INSTALL}\" )
         set( KICAD_PROGRAM_KICAD \"${KICAD_PROGRAM_KICAD}\" )
     " )
 
@@ -278,7 +278,7 @@ if( APPLE )
 
     if( KICAD_USE_SENTRY )
         install( FILES $<TARGET_FILE:crashpad_handler>
-            DESTINATION ${OSX_BUNDLE_INSTALL_BIN_DIR}
+            DESTINATION ${OSX_BUNDLE_INSTALL_BIN_DIR_DESTINATION}
             PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE GROUP_READ GROUP_EXECUTE WORLD_READ WORLD_EXECUTE
             COMPONENT binary
             )
@@ -289,15 +289,16 @@ if( APPLE )
         # helper function to move a bundle into main bundle
         function( move_to_main_bundle bundle_name symlink_name )
             message( STATUS \"Moving \${bundle_name} into main bundle...\" )
-            file( MAKE_DIRECTORY ${OSX_BUNDLE_INSTALL_DIR}/${OSX_BUNDLE_APP_DIR} )
-            file( REMOVE_RECURSE ${KICAD_BIN}/\${bundle_name}/${OSX_BUNDLE_LIB_DIR} )
-            file( RENAME ${KICAD_BIN}/\${bundle_name} ${OSX_BUNDLE_INSTALL_DIR}/${OSX_BUNDLE_APP_DIR}/\${bundle_name} )
+            file( MAKE_DIRECTORY ${OSX_BUNDLE_INSTALL_DIR_AT_INSTALL}/${OSX_BUNDLE_APP_DIR} )
+            file( REMOVE_RECURSE ${KICAD_BIN_AT_INSTALL}/\${bundle_name}/${OSX_BUNDLE_LIB_DIR} )
+            file( RENAME ${KICAD_BIN_AT_INSTALL}/\${bundle_name}
+                   ${OSX_BUNDLE_INSTALL_DIR_AT_INSTALL}/${OSX_BUNDLE_APP_DIR}/\${bundle_name} )
             execute_process( COMMAND ${CMAKE_COMMAND} -E create_symlink \"../../../Frameworks\" \"Frameworks\"
-                WORKING_DIRECTORY ${OSX_BUNDLE_INSTALL_DIR}/${OSX_BUNDLE_APP_DIR}/\${bundle_name}/Contents
+                WORKING_DIRECTORY ${OSX_BUNDLE_INSTALL_DIR_AT_INSTALL}/${OSX_BUNDLE_APP_DIR}/\${bundle_name}/Contents
             )
             # create a top-level link pointing inside main bundle
             execute_process( COMMAND ${CMAKE_COMMAND} -E create_symlink \"${OSX_BUNDLE_MAIN}/${OSX_BUNDLE_APP_DIR}/\${bundle_name}\" \"\${symlink_name}\"
-                WORKING_DIRECTORY ${KICAD_BIN}
+                WORKING_DIRECTORY ${KICAD_BIN_AT_INSTALL}
             )
         endfunction( move_to_main_bundle )
 
@@ -309,9 +310,9 @@ if( APPLE )
         move_to_main_bundle( \"${KICAD_PROGRAM_PL_EDITOR}.app\" \"${KICAD_BUNDLE_TITLE_PREFIX}Page Layout Editor.app\" )
 
         if( ${KICAD_USE_SENTRY} )
-            file( REMOVE_RECURSE ${OSX_BUNDLE_INSTALL_BIN_DIR}/crashpad_handler.dSYM )
-            file( REMOVE_RECURSE ${KICAD_BIN}/bin )
-            file( REMOVE_RECURSE ${KICAD_BIN}/lib )
+            file( REMOVE_RECURSE ${OSX_BUNDLE_INSTALL_BIN_DIR_AT_INSTALL}/crashpad_handler.dSYM )
+            file( REMOVE_RECURSE ${KICAD_BIN_AT_INSTALL}/bin )
+            file( REMOVE_RECURSE ${KICAD_BIN_AT_INSTALL}/lib )
         endif()
 
         " COMPONENT Runtime

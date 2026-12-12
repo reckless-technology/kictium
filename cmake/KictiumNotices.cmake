@@ -445,7 +445,8 @@ set( _kictium_notice_files
     ${KICTIUM_NOTICES_DIRECTORY}/LIBRARIES-NOTICE.txt ${PROJECT_SOURCE_DIR}/NOTICE ${_kictium_license_files} )
 
 if( APPLE )
-    set( _kictium_notices_destination ${OSX_BUNDLE_INSTALL_DIR}/Contents/Resources/notices )
+    set( _kictium_notices_destination ${OSX_BUNDLE_INSTALL_DIR_DESTINATION}/Contents/Resources/notices )
+    set( _kictium_notices_at_install ${OSX_BUNDLE_INSTALL_DIR_AT_INSTALL}/Contents/Resources/notices )
 else()
     set( _kictium_notices_destination ${KICAD_DOCS_DESTINATION} )
 endif()
@@ -481,13 +482,13 @@ install( FILES ${KICTIUM_NOTICES_DIRECTORY}/LIBRARIES-NOTICE.txt ${PROJECT_SOURC
 if( APPLE )
     # The disk image's root holds the offer, so it is read before the application is opened.  Unverified on macOS.
     install( FILES ${KICTIUM_NOTICES_DIRECTORY}/SOURCE-OFFER.txt ${PROJECT_SOURCE_DIR}/NOTICE
-             DESTINATION ${CMAKE_INSTALL_PREFIX} COMPONENT resources )
+             DESTINATION . COMPONENT resources )
 
     # The frameworks and libraries the bundle carries are known only once they are copied in, so their names are
     # appended to the list then, from the bundle itself.
     install( CODE "
-        file( GLOB _bundled \"${OSX_BUNDLE_INSTALL_DIR}/Contents/Frameworks/*.dylib\"
-                            \"${OSX_BUNDLE_INSTALL_DIR}/Contents/Frameworks/*.framework\" )
+        file( GLOB _bundled \"${OSX_BUNDLE_INSTALL_DIR_AT_INSTALL}/Contents/Frameworks/*.dylib\"
+                            \"${OSX_BUNDLE_INSTALL_DIR_AT_INSTALL}/Contents/Frameworks/*.framework\" )
         set( _lines \"Libraries and frameworks bundled in this application\\n\\n\" )
 
         foreach( _item \${_bundled} )
@@ -495,7 +496,7 @@ if( APPLE )
             set( _lines \"\${_lines}\${_item_name}\\n\" )
         endforeach()
 
-        file( APPEND \"${_kictium_notices_destination}/THIRD-PARTY-LICENSES.txt\" \"\\n\${_lines}\" )
+        file( APPEND \"${_kictium_notices_at_install}/THIRD-PARTY-LICENSES.txt\" \"\\n\${_lines}\" )
     " COMPONENT resources )
 endif()
 

@@ -94,8 +94,8 @@ target_link_libraries( gal
 target_compile_definitions( gal PRIVATE GAL_DLL=1 )
 
 install( TARGETS gal
-    RUNTIME DESTINATION ${KICAD_LIB}
-    LIBRARY DESTINATION ${KICAD_LIB}
+    RUNTIME DESTINATION ${KICAD_LIB_DESTINATION}
+    LIBRARY DESTINATION ${KICAD_LIB_DESTINATION}
     COMPONENT binary
     )
 

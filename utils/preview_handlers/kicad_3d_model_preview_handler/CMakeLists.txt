@@ -76,10 +76,10 @@ add_custom_command(TARGET kicad_3d_model_previewer POST_BUILD
 # The packager deploys the vcpkg DLLs and the MSVC runtime.  Resolving them here instead fails
 # the install on any host that cannot find one, such as a builder without VCRUNTIME140_1.dll
 install(TARGETS kicad_3d_model_previewer
-    RUNTIME DESTINATION ${KICAD_BIN}
+    RUNTIME DESTINATION ${KICAD_BIN_DESTINATION}
     COMPONENT binary
 )
 
 if( KICAD_WIN32_INSTALL_PDBS )
-    install( FILES $<TARGET_PDB_FILE:kicad_3d_model_previewer> DESTINATION ${KICAD_BIN} )
+    install( FILES $<TARGET_PDB_FILE:kicad_3d_model_previewer> DESTINATION ${KICAD_BIN_DESTINATION} )
 endif()

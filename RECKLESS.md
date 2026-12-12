@@ -269,6 +269,35 @@ Configure after that. A tree configured first picks up the system or Homebrew in
 fails in hundredths of a second with `No module named pytest`, however the environment is set up afterwards. The way
 back from that is to reconfigure with `-DPYTHON_EXECUTABLE=<venv>/bin/python3`.
 
+### macOS: run from the build tree with `KICAD_RUN_FROM_BUILD_DIR`, or install
+
+An editor's bundle in the build tree (`pcb/kictium-pcb.app` and the others) is not a finished application. It holds
+only the editor's launcher: every kiface is built into the main bundle, `kicad/Kictium.app`, and the install step
+assembles the application, moving each editor's bundle into `Kictium.app/Contents/Applications` and copying in the
+libraries it needs. Opened from the Finder or with a plain `open`, a build-tree bundle looks for its kiface in its own
+`Contents/PlugIns`, finds none, and says "Application cannot start" (#490). Upstream is built the same way
+(dev-docs.kicad.org, "Building on macOS"), so this is not a fault.
+
+To run from the build tree, set `KICAD_RUN_FROM_BUILD_DIR`, which sends the kiface lookup to the main bundle and the
+data lookup to the tree:
+
+```
+KICAD_RUN_FROM_BUILD_DIR=1 <build>/pcb/kictium-pcb.app/Contents/MacOS/kictium-pcb
+open --env KICAD_RUN_FROM_BUILD_DIR=1 <build>/pcb/kictium-pcb.app
+```
+
+Otherwise install, and run what the install puts together:
+
+```
+cmake --install <build>                      # to the prefix the tree was configured with
+cmake --install <build> --prefix <folder>    # or anywhere else
+```
+
+kicad-mac-builder's toolchain file sets the configured prefix (its `build/kicad-dest`). Either way the whole
+application lands in that one folder: `Kictium.app`, the links to the editors beside it, and the source offer and
+notice at its root. Until #490 only the data followed `--prefix`, and the bundle steps still wrote to the configured
+prefix.
+
 ### Windows: point `PYTHON_EXECUTABLE` at an environment with the test packages
 
 A vcpkg build finds vcpkg's own interpreter (`<vcpkg_installed>\x64-windows\tools\python3\python.exe`), which has no

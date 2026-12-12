@@ -158,15 +158,15 @@ if( APPLE )
     # put individual bundle outside of main bundle as a first step
     # will be pulled into the main bundle when creating main bundle
     install( TARGETS calc
-        DESTINATION ${KICAD_BIN}
+        DESTINATION ${KICAD_BIN_DESTINATION}
         COMPONENT binary
         )
 
     install( CODE "
         set( KICAD_CMAKE_MODULE_PATH \"${KICAD_CMAKE_MODULE_PATH}\" )
-        set( KICAD_BIN \"${KICAD_BIN}\" )
-        set( OSX_BUNDLE_INSTALL_BIN_DIR \"${OSX_BUNDLE_INSTALL_BIN_DIR}\" )
-        set( OSX_BUNDLE_INSTALL_LIB_DIR \"${OSX_BUNDLE_INSTALL_LIB_DIR}\" )
+        set( KICAD_BIN \"${KICAD_BIN_AT_INSTALL}\" )
+        set( OSX_BUNDLE_INSTALL_BIN_DIR \"${OSX_BUNDLE_INSTALL_BIN_DIR_AT_INSTALL}\" )
+        set( OSX_BUNDLE_INSTALL_LIB_DIR \"${OSX_BUNDLE_INSTALL_LIB_DIR_AT_INSTALL}\" )
         set( KICAD_PROGRAM_PCB_CALCULATOR \"${KICAD_PROGRAM_PCB_CALCULATOR}\" )
         set( KICAD_KIFACE_PREFIX \"${KICAD_KIFACE_PREFIX}\" )
     " )
@@ -186,19 +186,19 @@ else()
     endif()
 
     install( TARGETS calc
-        DESTINATION ${KICAD_BIN}
+        DESTINATION ${KICAD_BIN_DESTINATION}
         COMPONENT binary
         )
     install( TARGETS calc_kiface
-        DESTINATION ${KICAD_KIFACE}
+        DESTINATION ${KICAD_KIFACE_DESTINATION}
         COMPONENT binary
         )
 endif()
 
 if( KICAD_WIN32_INSTALL_PDBS )
     # Get the PDBs to copy over for MSVC
-    install(FILES $<TARGET_PDB_FILE:calc> DESTINATION ${KICAD_BIN})
-    install(FILES $<TARGET_PDB_FILE:calc_kiface> DESTINATION ${KICAD_KIFACE})
+    install(FILES $<TARGET_PDB_FILE:calc> DESTINATION ${KICAD_BIN_DESTINATION})
+    install(FILES $<TARGET_PDB_FILE:calc_kiface> DESTINATION ${KICAD_KIFACE_DESTINATION})
 endif()
 
 # auto-generate pcb_calculator_datafile.h and pcb_calculator_datafile_keywords.cpp
