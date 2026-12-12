@@ -646,6 +646,20 @@ wxString MenuLabelWithKeyText( const wxString& aPlainLabel, const wxString& aKey
 }
 
 
+wxString MenuKeyText( int aHotKey )
+{
+    wxString name = KeyNameFromKeyCode( aHotKey );
+
+    // The names end the text, after any modifiers ("Shift+PgUp")
+    if( name.EndsWith( wxS( "PgUp" ) ) )
+        name = name.Left( name.length() - 4 ) + _( "Page Up" );
+    else if( name.EndsWith( wxS( "PgDn" ) ) )
+        name = name.Left( name.length() - 4 ) + _( "Page Down" );
+
+    return name;
+}
+
+
 bool IsNativeMenuAccelerator( int aHotKey, bool aIsMacOS )
 {
     if( !aIsMacOS )

@@ -174,6 +174,13 @@ bool IsNativeMenuAccelerator( int aHotKey, bool aIsMacOS );
 wxString MenuLabelWithKeyText( const wxString& aPlainLabel, const wxString& aKeyName );
 
 /**
+ * The name of a key as a menu label shows it in text (see MenuLabelWithKeyText()): KeyNameFromKeyCode()'s, with the
+ * page keys spelled out as the keyboard labels them, "Page Up" and "Page Down", where the hotkey file and the hotkey
+ * editor write "PgUp" and "PgDn" (#188).
+ */
+wxString MenuKeyText( int aHotKey );
+
+/**
  * Read hotkey configuration for a given app.
  *
  * @param aFilename the filename to save the hotkeys as.
