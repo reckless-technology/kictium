@@ -161,6 +161,12 @@ wxString RestoreCaption( const COUNTS& aCounts )
 }
 
 
+wxString RepouringStatusText()
+{
+    return _( "Repouring all polygons..." );
+}
+
+
 void ApplyShelvedIds( BOARD& aBoard, const std::vector<wxString>& aIds )
 {
     std::set<wxString> shelved( aIds.begin(), aIds.end() );

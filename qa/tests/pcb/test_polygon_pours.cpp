@@ -341,4 +341,11 @@ BOOST_AUTO_TEST_CASE( AShelvedPourThatAnotherProgramRefilledIsUnfilledOnLoad )
 }
 
 
+BOOST_AUTO_TEST_CASE( RepouringSaysWhatAltiumSays )
+{
+    // The text Altium's status bar shows while Repour All or Repour Modified runs (#298)
+    BOOST_CHECK_EQUAL( POLYGON_POURS::RepouringStatusText(), wxString( wxS( "Repouring all polygons..." ) ) );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()

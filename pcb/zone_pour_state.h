@@ -83,6 +83,9 @@ wxString ShelveCaption( const COUNTS& aCounts );
 wxString RestoreCaption( const COUNTS& aCounts );
 ///@}
 
+/// The status bar's text while Repour All or Repour Modified runs, as Altium shows it beside its progress bar (#298)
+wxString RepouringStatusText();
+
 /// Shelves the pours whose ids are listed. The old home of the shelved state was the project's local settings
 /// (`board.shelved_pours`); this reads it.
 void ApplyShelvedIds( BOARD& aBoard, const std::vector<wxString>& aIds );
