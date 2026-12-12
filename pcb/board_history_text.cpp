@@ -273,6 +273,7 @@ void BOARD_HISTORY_TEXT::clear()
 
     ++m_placementCount;
     m_preparedItemPieces.reset();
+    m_preparedFootprints.clear();
 
     m_entries.clear();
     m_dirtyQueue.clear();
@@ -691,6 +692,13 @@ std::shared_ptr<const std::vector<BOARD_HISTORY_TEXT::PIECE>> BOARD_HISTORY_TEXT
         }
     }
 
+    // The closing reads the footprints in file order, which change only as their entries change place
+    m_preparedFootprints.clear();
+    m_preparedFootprints.reserve( m_sections[static_cast<int>( FILE_SECTION::FOOTPRINTS )].size() );
+
+    for( const ENTRY* entry : m_sections[static_cast<int>( FILE_SECTION::FOOTPRINTS )] )
+        m_preparedFootprints.push_back( entry->m_item );
+
     m_preparedItemPieces = std::move( pieces );
     m_preparedPlacementCount = m_placementCount;
     return m_preparedItemPieces;
@@ -732,14 +740,8 @@ std::optional<BOARD_HISTORY_TEXT::SNAPSHOT> BOARD_HISTORY_TEXT::TakeSnapshot()
     // change of place is the list now
     snapshot.m_itemPieces = itemPieces();
 
-    std::vector<const BOARD_ITEM*> footprints;
-    footprints.reserve( m_sections[static_cast<int>( FILE_SECTION::FOOTPRINTS )].size() );
-
-    for( const ENTRY* entry : m_sections[static_cast<int>( FILE_SECTION::FOOTPRINTS )] )
-        footprints.push_back( entry->m_item );
-
     STRING_FORMATTER closing;
-    m_writer->FormatBoardClosing( &closing, &m_board, footprints );
+    m_writer->FormatBoardClosing( &closing, &m_board, m_preparedFootprints );
     snapshot.m_closing = std::make_shared<const TEXT_PIECE>( std::move( closing.MutableString() ) );
 
     snapshot.m_changeCount = m_changeCount;

@@ -422,6 +422,10 @@ private:
     /// #Init opened or created the history of @a aProjectPath at @a aHistoryPath, and its .git directory is still there
     bool isInitialized( const wxString& aProjectPath, const wxString& aHistoryPath );
 
+    /// For a read of the history: wait for a save in flight while the history is not yet opened, since that save's
+    /// task creates the repository before its first commit
+    void waitForFirstCommit( const wxString& aProjectPath );
+
     /// The project directory and history directory #Init last opened or created a repository for, so a later call
     /// for them need neither scan the project directory nor open the repository again
     wxString   m_initializedProject;

@@ -445,6 +445,10 @@ private:
     /// The items' pieces as #PrepareSnapshot or #TakeSnapshot last listed them, at #m_preparedPlacementCount
     std::shared_ptr<const std::vector<PIECE>> m_preparedItemPieces;
     uint64_t                                  m_preparedPlacementCount = 0;
+
+    /// The footprints in file order, which the closing reads: listed with #m_preparedItemPieces, and good as long as
+    /// that is
+    std::vector<const BOARD_ITEM*> m_preparedFootprints;
 };
 
 #endif // BOARD_HISTORY_TEXT_H

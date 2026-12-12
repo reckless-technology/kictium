@@ -22,6 +22,7 @@
 #ifndef KICAD_NET_SETTINGS_H
 #define KICAD_NET_SETTINGS_H
 
+#include <cstdint>
 #include <functional>
 #include <map>
 #include <memory>
@@ -348,6 +349,14 @@ private:
 
     /// @brief Map of net names to resolved netclasses
     std::map<wxString, std::set<wxString>> m_netClassLabelAssignments;
+
+    /// Moves on every write of #m_netClassLabelAssignments: its JSON setter, and every member function that changes it
+    uint64_t m_labelAssignmentsChangeCount = 0;
+
+    /// The map's JSON as last made, and #m_labelAssignmentsChangeCount then: the history's save of the project file
+    /// asks for it twice on every autosave
+    std::shared_ptr<const nlohmann::json> m_labelAssignmentsJson;
+    uint64_t                              m_labelAssignmentsJsonCount = 0;
 
     /// @brief List of net class pattern assignments
     std::vector<std::pair<std::unique_ptr<EDA_COMBINED_MATCHER>, wxString>> m_netClassPatternAssignments;

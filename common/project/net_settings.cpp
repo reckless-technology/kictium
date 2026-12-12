@@ -323,26 +323,38 @@ NET_SETTINGS::NET_SETTINGS( JSON_SETTINGS* aParent, const std::string& aPath ) :
             "netclass_assignments",
             [&]() -> nlohmann::json
             {
-                nlohmann::json ret = nlohmann::json::object();
-
-                for( const auto& [netname, netclassNames] : m_netClassLabelAssignments )
+                // Made again only when the map has changed.  Of the project file's settings, this map alone can be
+                // remembered this way: it is private, its one accessor is const, so every write is a member of this
+                // class and moves the count.  The rest is written in place from outside (live NETCLASS objects, the
+                // pattern list by reference, BOARD_DESIGN_SETTINGS' public members).  On a large schematic it is most
+                // of the project file's gathering on every autosave (#554).
+                if( !m_labelAssignmentsJson || m_labelAssignmentsJsonCount != m_labelAssignmentsChangeCount )
                 {
-                    nlohmann::json netclassesJson = nlohmann::json::array();
+                    nlohmann::json ret = nlohmann::json::object();
 
-                    for( const auto& netclass : netclassNames )
+                    for( const auto& [netname, netclassNames] : m_netClassLabelAssignments )
                     {
-                        std::string netclassStr( netclass.ToUTF8() );
-                        netclassesJson.push_back( std::move( netclassStr ) );
+                        nlohmann::json netclassesJson = nlohmann::json::array();
+
+                        for( const auto& netclass : netclassNames )
+                        {
+                            std::string netclassStr( netclass.ToUTF8() );
+                            netclassesJson.push_back( std::move( netclassStr ) );
+                        }
+
+                        std::string key( netname.ToUTF8() );
+                        ret[std::move( key )] = netclassesJson;
                     }
 
-                    std::string key( netname.ToUTF8() );
-                    ret[std::move( key )] = netclassesJson;
+                    m_labelAssignmentsJson = std::make_shared<const nlohmann::json>( std::move( ret ) );
+                    m_labelAssignmentsJsonCount = m_labelAssignmentsChangeCount;
                 }
 
-                return ret;
+                return *m_labelAssignmentsJson;
             },
             [&]( const nlohmann::json& aJson )
             {
+                ++m_labelAssignmentsChangeCount;
                 m_netClassLabelAssignments.clear();
 
                 if( !aJson.is_object() )
@@ -703,24 +715,28 @@ const std::map<wxString, std::set<wxString>>& NET_SETTINGS::GetNetclassLabelAssi
 
 void NET_SETTINGS::ClearNetclassLabelAssignments()
 {
+    ++m_labelAssignmentsChangeCount;
     m_netClassLabelAssignments.clear();
 }
 
 
 void NET_SETTINGS::ClearNetclassLabelAssignment( const wxString& netName )
 {
+    ++m_labelAssignmentsChangeCount;
     m_netClassLabelAssignments.erase( netName );
 }
 
 
 void NET_SETTINGS::SetNetclassLabelAssignment( const wxString& netName, const std::set<wxString>& netclasses )
 {
+    ++m_labelAssignmentsChangeCount;
     m_netClassLabelAssignments[netName] = netclasses;
 }
 
 
 void NET_SETTINGS::AppendNetclassLabelAssignment( const wxString& netName, const std::set<wxString>& netclasses )
 {
+    ++m_labelAssignmentsChangeCount;
     m_netClassLabelAssignments[netName].insert( netclasses.begin(), netclasses.end() );
 }
 
