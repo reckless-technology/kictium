@@ -284,6 +284,10 @@ public:
     void SetSymbolExcludedFromBoard( bool aEnable );
     void SetSymbolExcludedFromPosFiles( bool aEnable, const wxString& aVariant = wxEmptyString );
 
+    /// The position annotation orders this reference by: the symbol's own unless an annotation chooses another, as
+    /// Altium's "by designator" takes the designator's (#230)
+    void SetSymbolPos( const VECTOR2I& aPosition ) { m_symbolPos = aPosition; }
+
 private:
     wxString formatRefStr( int aNumber ) const;
 

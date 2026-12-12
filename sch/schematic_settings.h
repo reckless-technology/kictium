@@ -109,6 +109,9 @@ public:
     /// The instance paths of the sheets the Annotate dialog left out, as its last run had them (#230)
     std::vector<wxString> m_AnnotateIgnoredSheets;
 
+    /// Annotation orders symbols by where their designators are, not where the symbols are (#230)
+    bool m_AnnotateByDesignatorLocation = false;
+
     int m_SubpartIdSeparator; // the separator char between the subpart id and the
                               //   reference like U1A, U1.A or U1-A
     int m_SubpartFirstId;     // the ASCII char value to calculate the subpart symbol
