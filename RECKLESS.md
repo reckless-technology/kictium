@@ -223,9 +223,18 @@ lands in the middle of fixes in progress (#24). When it is:
    naming the files and commits, and stop. Nothing is pushed.
 4. Build with clang-20 and run the Altium import suites (`qa_sch` and `qa_pcb`, `Altium*`). Compare the
    warning count with the previous build.
-5. `git push --force-with-lease=reckless/main:<old head> origin rebase/YYYY-MM-DD:reckless/main`, then rebase any
-   open `fix/*` branches onto the new `reckless/main`, and run CI by hand on it (`gh workflow run ci.yml --ref
-   reckless/main`): a push runs nothing (#613).
+5. The ruleset on `reckless/main` refuses a push whose head has not passed the `checks` and `linux` checks, and a
+   rebased head is all new commits (#622). So push `rebase/YYYY-MM-DD` first and run CI on it by hand
+   (`gh workflow run ci.yml --ref rebase/YYYY-MM-DD`; a push runs nothing, #613). Once both checks pass, push that
+   same commit: `git push --force-with-lease=reckless/main:<old head> origin rebase/YYYY-MM-DD:reckless/main`. The
+   checks belong to the commit, so the push meets the rule. Then rebase any open `fix/*` branches onto the new
+   `reckless/main`.
+
+   If GitHub still refuses the push, switch the ruleset's enforcement off for that one push and straight back on
+   (Jonny's standing approval): `gh api -X PUT repos/reckless-technology/kictium/rulesets/<id> -f
+   enforcement=disabled`, push, then the same call with `enforcement=active`. Check it reads `active` again
+   (`gh api repos/reckless-technology/kictium/rulesets/<id> --jq .enforcement`), and say in the rebase's issue that
+   it was switched off and for how long.
 6. Install. Comment on the rebase's issue with the old and new upstream base, the number of our commits and the test
    results.
 
