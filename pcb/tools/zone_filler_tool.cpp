@@ -127,6 +127,31 @@ void ZONE_FILLER_TOOL::refillAroundGenerators( const std::vector<PCB_GENERATOR*>
 }
 
 
+namespace
+{
+/// The status bar says what is being repoured while a repour runs, and is cleared after it, as Altium does (#298)
+class REPOURING_STATUS
+{
+public:
+    explicit REPOURING_STATUS( wxFrame* aFrame ) :
+            m_frame( aFrame )
+    {
+        if( m_frame && m_frame->GetStatusBar() )
+            m_frame->SetStatusText( POLYGON_POURS::RepouringStatusText(), 0 );
+    }
+
+    ~REPOURING_STATUS()
+    {
+        if( m_frame && m_frame->GetStatusBar() )
+            m_frame->SetStatusText( wxEmptyString, 0 );
+    }
+
+private:
+    wxFrame* m_frame;
+};
+} // namespace
+
+
 void ZONE_FILLER_TOOL::CheckAllZones( wxWindow* aCaller, PROGRESS_REPORTER* aReporter )
 {
     if( !getEditFrame<PCB_EDIT_FRAME>()->m_ZoneFillsDirty || m_fillInProgress )
@@ -189,6 +214,7 @@ bool ZONE_FILLER_TOOL::FillAllZones( wxWindow* aCaller, PROGRESS_REPORTER* aRepo
     if( !aHeadless )
         frame = getEditFrame<PCB_EDIT_FRAME>();
 
+    REPOURING_STATUS                      status( frame );
     BOARD_COMMIT                          commit( this );
     std::unique_ptr<WX_PROGRESS_REPORTER> reporter;
     TEARDROP_MANAGER                      teardropMgr( board(), m_toolMgr );
@@ -224,7 +250,7 @@ bool ZONE_FILLER_TOOL::FillAllZones( wxWindow* aCaller, PROGRESS_REPORTER* aRepo
     }
     else if( !aHeadless )
     {
-        reporter = std::make_unique<WX_PROGRESS_REPORTER>( aCaller, _( "Fill All Zones" ), 5, PR_CAN_ABORT );
+        reporter = std::make_unique<WX_PROGRESS_REPORTER>( aCaller, _( "Repour All" ), 5, PR_CAN_ABORT );
         m_filler->SetProgressReporter( reporter.get() );
     }
 
@@ -417,7 +443,7 @@ int ZONE_FILLER_TOOL::ZoneFill( const TOOL_EVENT& aEvent )
         }
     }
 
-    return fillZones( toFill );
+    return fillZones( toFill, _( "Repour Selected" ) );
 }
 
 
@@ -434,11 +460,12 @@ int ZONE_FILLER_TOOL::ZoneFillModified( const TOOL_EVENT& aEvent [[maybe_unused]
     if( toFill.empty() )
         return 0;
 
-    return fillZones( toFill );
+    REPOURING_STATUS status( frame() );
+    return fillZones( toFill, _( "Repour Modified" ) );
 }
 
 
-int ZONE_FILLER_TOOL::fillZones( const std::vector<ZONE*>& aZones )
+int ZONE_FILLER_TOOL::fillZones( const std::vector<ZONE*>& aZones, const wxString& aTitle )
 {
     std::vector<ZONE*> toFill = aZones;
 
@@ -456,7 +483,7 @@ int ZONE_FILLER_TOOL::fillZones( const std::vector<ZONE*>& aZones )
 
     m_filler = std::make_unique<ZONE_FILLER>( board(), &commit );
 
-    reporter = std::make_unique<WX_PROGRESS_REPORTER>( frame(), _( "Fill Zone" ), 5, PR_CAN_ABORT );
+    reporter = std::make_unique<WX_PROGRESS_REPORTER>( frame(), aTitle, 5, PR_CAN_ABORT );
     m_filler->SetProgressReporter( reporter.get() );
 
     if( m_filler->Fill( toFill ) )

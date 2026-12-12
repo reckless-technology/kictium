@@ -96,7 +96,8 @@ private:
     void singleShotRefocus( wxIdleEvent& );
 
     /// Fill \a aZones (the shelved ones are skipped) behind a progress dialog, one undo step.
-    int fillZones( const std::vector<ZONE*>& aZones );
+    /// Fill @p aZones in one commit, with a progress window titled @p aTitle.
+    int fillZones( const std::vector<ZONE*>& aZones, const wxString& aTitle );
 
     void rebuildConnectivity( bool aHeadless = false );
     void refresh();
