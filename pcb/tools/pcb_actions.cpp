@@ -1633,6 +1633,13 @@ TOOL_ACTION PCB_ACTIONS::ipcFootprintWizard( TOOL_ACTION_ARGS()
         .Tooltip( _( "Make a footprint of a chip, SOIC, QFN or QFP package from its dimensions, with the IPC-7351 land "
                      "pattern" ) ) );
 
+TOOL_ACTION PCB_ACTIONS::ipcFootprintBatchGenerator( TOOL_ACTION_ARGS()
+        .Name( "pcb.ModuleEditor.ipcFootprintBatchGenerator" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "IPC Compliant Footprints Batch Generator..." ) )
+        .Tooltip( _( "Make a footprint of each row of a batch file, as the IPC Compliant Footprint Wizard makes one, "
+                     "into the open library" ) ) );
+
 TOOL_ACTION PCB_ACTIONS::updatePcbFromCurrentFootprint( TOOL_ACTION_ARGS()
         .Name( "pcb.ModuleEditor.updatePcbFromCurrentFootprint" )
         .Scope( AS_GLOBAL )

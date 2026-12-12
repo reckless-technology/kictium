@@ -84,6 +84,7 @@ const std::vector<MENU_TREE_ROW>& tableRows()
         { "T M", "pcb.ModuleEditor.deleteFootprint", true },
         { "T R", "pcb.ModuleEditor.footprintProperties", true },
         { "T B", "pcb.ModuleEditor.manage3DBodies", true },
+        { "T H", "pcb.ModuleEditor.ipcFootprintBatchGenerator", true },
         { "T U", "pcb.ModuleEditor.updatePcbFromCurrentFootprint", true },
         { "T A", "pcb.ModuleEditor.updatePcbFromAllFootprints", true },
         { "T P", "common.SuiteControl.openPreferences", true },
@@ -188,12 +189,13 @@ BOOST_AUTO_TEST_CASE( TheToolsMenuHasAltiumsEntriesThatKiCadCanDoInTheirOrder )
     }
 
     const std::vector<std::string> expected = {
-        "pcb.ModuleEditor.newFootprint",        // New Blank Footprint
-        "pcb.ModuleEditor.createFootprint",     // Footprint Wizard
-        "pcb.ModuleEditor.ipcFootprintWizard",  // IPC Compliant Footprint Wizard
-        "pcb.ModuleEditor.deleteFootprint",     // Remove Footprint
-        "pcb.ModuleEditor.footprintProperties", // Footprint Properties
-        "pcb.ModuleEditor.manage3DBodies",      // the 3D body manager of the current footprint
+        "pcb.ModuleEditor.newFootprint",               // New Blank Footprint
+        "pcb.ModuleEditor.createFootprint",            // Footprint Wizard
+        "pcb.ModuleEditor.ipcFootprintWizard",         // IPC Compliant Footprint Wizard
+        "pcb.ModuleEditor.ipcFootprintBatchGenerator", // IPC Compliant Footprints Batch Generator (#303)
+        "pcb.ModuleEditor.deleteFootprint",            // Remove Footprint
+        "pcb.ModuleEditor.footprintProperties",        // Footprint Properties
+        "pcb.ModuleEditor.manage3DBodies",             // the 3D body manager of the current footprint
         "pcb.ModuleEditor.updatePcbFromCurrentFootprint",
         "pcb.ModuleEditor.updatePcbFromAllFootprints",
     };
@@ -230,13 +232,13 @@ BOOST_AUTO_TEST_CASE( TheEntriesWithNoKiCadCounterpartAreOnTheListOfOmissionsWit
             MENU_TREE_CHECKS::DisappearanceProblems( bar, FootprintMenuOmissions(), tableRows() ),
             "a row is lost, or its keys do not select its action" );
 
-    // The IPC wizard is built (#303, piece 2); its batch generator is named, as a later piece
+    // The IPC wizard (#303, piece 2) and its batch generator are both built, so neither is an omission
     int ipcEntries = 0;
 
     for( const MENU_OMISSION& omission : FootprintMenuOmissions() )
         ipcEntries += std::string( omission.m_sequence ).find( "IPC" ) != std::string::npos ? 1 : 0;
 
-    BOOST_CHECK_EQUAL( ipcEntries, 1 );
+    BOOST_CHECK_EQUAL( ipcEntries, 0 );
 }
 
 

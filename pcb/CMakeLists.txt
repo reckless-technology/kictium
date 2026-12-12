@@ -517,7 +517,9 @@ set( PCBNEW_CLASS_SRCS
     ipc_land_pattern/ipc_land_pattern.cpp
     ipc_land_pattern/ipc_package_diagram.cpp
     ipc_land_pattern/ipc_wizard_model.cpp
+    ipc_land_pattern/ipc_batch.cpp
     dialogs/dialog_ipc_footprint_wizard.cpp
+    dialogs/dialog_ipc_batch_generator.cpp
     interaction/pcb_menus.cpp
     menubar_pcb_editor.cpp
     padstack.cpp

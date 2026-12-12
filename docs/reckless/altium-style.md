@@ -1640,8 +1640,7 @@ KiCad has no such layer to make active, and in planning mode these objects are a
 ### 5.18 The footprint editor (#303, piece 1)
 
 Altium Designer 21.7.2's PcbLib editor, as captured (issue 303). Built here: its menu bar, the Tools entries KiCad can
-do, the PCB Library panel and (piece 2, 5.19) the IPC Compliant Footprint Wizard. Not built, and a later piece of the
-same issue: the IPC Compliant Footprints Batch generator.
+do, the PCB Library panel and (piece 2, 5.19) the IPC Compliant Footprint Wizard and its batch generator.
 
 **Menu bar.** `FootprintMenuBar()` (`pcb/interaction/footprint_menus.{h,cpp}`) is a `MENU_DEF` tree like the PCB
 editor's, built into the bar by `BuildMenuBar` in `menubar_footprint_editor.cpp` and read by the key-sequence engine
@@ -1682,8 +1681,8 @@ and a saved footprint (they read the library): the first selects the board footp
 library item and opens Update Footprints from Library on them, the second opens it with nothing selected. `P` `B`
 and `T` `B` both land on the 3D Models tab; a body is not created ahead of the dialog.
 
-*In the capture, no KiCad counterpart (listed in `FootprintMenuOmissions()`, with a test).* IPC Compliant Footprints
-Batch generator (a later piece); Manage 3D Bodies for Library, Extract 3D Models and
+*In the capture, no KiCad counterpart (listed in `FootprintMenuOmissions()`, with a test).* Manage 3D Bodies for
+Library, Extract 3D Models and
 3D Body Placement (KiCad edits the 3D models of one footprint); Convert; Add Designators for Assembly Drawing; Clear
 Server Links, Library Splitter Wizard and SVN Database Library Maker; Layer Stack Manager and Import Mechanical Layers
 (a footprint has no layer stack); `P` `O`, the 3D Model entry (the same tab as `P` `B`).
@@ -1715,8 +1714,7 @@ again whenever the tree is synchronized.
 ### 5.19 The IPC Compliant Footprint Wizard (#303, piece 2)
 
 Tools > IPC Compliant Footprint Wizard (`T` `Z`, the mnemonics of the Tools menu being taken: the capture does not say
-which letter Altium gives it), `ModuleEditor.ipcFootprintWizard`. The IPC Compliant Footprints Batch generator is a
-later piece.
+which letter Altium gives it), `ModuleEditor.ipcFootprintWizard`. Its batch generator is below.
 
 **Pages** (`DIALOG_IPC_FOOTPRINT_WIZARD`, `pcb/dialogs/`): a welcome; *Select Component Type*, a table of Name,
 Description and Included Packages with a picture of the family; the dimensions, a minimum and a maximum of each
@@ -1751,6 +1749,48 @@ courtyard's size; the largest difference is 0 mm (measured in internal units, na
 rules gave that this had to match: the rounding is to the style's grid and halves go up (a double holds 2.455 / 0.01 as
 245.49999999999997), the root-sum-square tolerance applies to S only, and the gull-wing style changes at 0.625 mm of
 pitch. The silkscreen and the pin 1 marker are this code's own and are not compared with the library's.
+
+**The batch generator** (Tools > IPC Compliant Footprints Batch Generator, `T` `H`,
+`ModuleEditor.ipcFootprintBatchGenerator`). It makes one footprint per row of a batch file, each as the wizard makes
+it, and saves them into the library selected in the Libraries panel. The dialog (`DIALOG_IPC_BATCH_GENERATOR`) lists
+what each row makes or why it can't, and Generate saves the rows that can be built. If some names are already in the
+library, it asks once whether to replace them or skip them. The reader is `pcb/ipc_land_pattern/ipc_batch.{h,cpp}`
+(`ReadIpcBatch()`, no board and no window), and every row goes through the wizard's own `Validate()`.
+
+Altium's own generator reads its spreadsheet templates; their layout isn't in the capture, so Kictium reads a CSV of
+its own (decided 2026-12-12; a reader for Altium's templates could sit beside it later, given sample files). The file:
+
+- One footprint per row. The first line that is neither blank nor a comment (`#`) names the columns, separated by
+  commas, in any order. Columns the family doesn't use, and columns not listed here, are ignored. A field may be
+  quoted (`"QFN-16, no pad"`), with `""` for a quote inside it.
+- Numbers are millimeters in the C form (`0.5`), whatever the locale. A toleranced dimension is two columns,
+  `<letter>_min` and `<letter>_max`, using the wizard's letters. Column names are matched exactly, since `e` and `E`
+  differ; the values of Family, Density, Type and EP are matched in any case.
+- A row is left out with a reason if a column it needs is missing, a value isn't a number, a minimum exceeds its
+  maximum, the wizard's checks refuse it, or its name is already given by an earlier row.
+
+| Column | Families | Meaning |
+|---|---|---|
+| `Family` | all, required | `Chip`, `SOIC`, `QFN` or `QFP` |
+| `Name` | all | the footprint's name; empty for the one the land pattern generates (`R_0603_1608Metric`, ...) |
+| `Density` | all | `Least`, `Nominal` (the default) or `Most` |
+| `F`, `P` | all | fabrication and placement tolerances, mm (default 0.1 and 0.05) |
+| `Courtyard` | all | a courtyard excess of one's own, mm; empty for IPC-7351B's |
+| `Type` | Chip | `R` (the default) or `C` |
+| `Imperial`, `Metric` | Chip | the size codes, `0603` and `1608`; required unless `Name` is given |
+| `L`, `W`, `T` | Chip | body length, body width, terminal length (`_min`, `_max`) |
+| `Package` | SOIC, QFN, QFP | the name's first part (default `SOIC`, `QFN`, `LQFP`) |
+| `Pins` | SOIC | pins on each side |
+| `PinsAcross`, `PinsDown` | QFN, QFP | pins on the top and bottom edges each, and on the left and right edges each |
+| `e` | SOIC, QFN, QFP | pitch |
+| `D`, `E1` | SOIC, QFN, QFP | body length and body width (`_min`, `_max`) |
+| `E` | SOIC, QFP | lead span across (`_min`, `_max`) |
+| `D1` | QFP | lead span down (`_min`, `_max`) |
+| `L`, `b` | SOIC, QFN, QFP | lead length and lead width (`_min`, `_max`) |
+| `EP`, `D2`, `E2` | QFN | an exposed pad (`yes` or `no`; yes when `D2` or `E2` is given) and its size across and down |
+
+`qa/data/pcb/ipc_batch/sample.csv` is an example. Its first four rows are the wizard's defaults for each family, and
+the tests hold the footprints made from them to the wizard's, pad by pad (`IpcBatch`).
 
 ### 5.20 Document tabs, the Stackup tab and the docked 3D view (#443)
 

@@ -143,6 +143,8 @@ i18n_status.csv
 
 # QA dataoutput
 qa/data/**/*.csv
+# ...but the IPC batch generator's sample is an input, not an output (#303)
+!qa/data/pcb/ipc_batch/*.csv
 qa/data/**/*.spice
 
 # Unignore variant test comparison files

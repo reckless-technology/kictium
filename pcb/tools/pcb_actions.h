@@ -714,6 +714,7 @@ public:
     static TOOL_ACTION showPcbLibraryPanel;
     static TOOL_ACTION manage3DBodies;
     static TOOL_ACTION ipcFootprintWizard;
+    static TOOL_ACTION ipcFootprintBatchGenerator;
     static TOOL_ACTION updatePcbFromCurrentFootprint;
     static TOOL_ACTION updatePcbFromAllFootprints;
 
