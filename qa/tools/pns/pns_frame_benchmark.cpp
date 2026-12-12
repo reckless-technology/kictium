@@ -33,6 +33,11 @@
  *  - `route-shove`, `route-walkaround`, `route-highlight`: single-track routing from a pad, in each router mode
  *    (shove, walk around, highlight collisions).
  *  - `drag-shove`, `drag-walkaround`, `drag-highlight`: dragging a track segment from its midpoint, in each mode.
+ *  - `retrace-shove`, `retrace-walkaround`, `retrace-highlight`: routing again a run of track the board already has,
+ *    as a person would draw it. A run starts at the center of an SMD pad and goes on, on one layer, until a via, a pad
+ *    or a branch. The runs are the `--retrace-count` nearest to the start of each counted route `--retrace-near`
+ *    names, at least 3 mm long. For each, the run is taken off the board, the route starts at its pad, and the cursor
+ *    follows the run's centerline in steps of 0.1 mm; the run is put back after. These run only when named.
  *
  * The path is deterministic. Nothing is random but a fixed seed run through SplitMix64 (the generator is written out
  * here, not taken from the standard library, so every platform draws the same numbers). The start pads (or the
@@ -78,8 +83,11 @@
 #include <cstdio>
 #include <cstring>
 #include <fstream>
+#include <map>
 #include <memory>
+#include <set>
 #include <string>
+#include <tuple>
 #include <vector>
 
 #include <wx/app.h>
@@ -144,12 +152,15 @@ constexpr int    GRID_NANOMETERS = 25000;    // 0.025 mm snap grid
 constexpr double MAX_TURN_RADIANS = 0.2;     // gentle turn, up to about 11 degrees a move
 constexpr double CORNER_PROBABILITY = 0.04;  // a 45 degree corner, now and then
 constexpr double ONE_FRAME_MILLISECONDS = 1000.0 / 60.0;
+constexpr double RETRACE_MINIMUM_NANOMETERS = 3000000.0; // a run of track worth retracing: 3 mm or longer
+constexpr int    RETRACE_MAXIMUM_MOVES = 600;            // and at most 60 mm of it
 
 
 struct SCENARIO
 {
     std::string   m_name;
     bool          m_isDrag;
+    bool          m_isRetrace; ///< routes along an existing run of track, removed for the route (see --retrace-near)
     PNS::PNS_MODE m_mode;
 };
 
@@ -157,12 +168,15 @@ struct SCENARIO
 const std::vector<SCENARIO>& allScenarios()
 {
     static const std::vector<SCENARIO> scenarios = {
-        { "route-shove", false, PNS::RM_Shove },
-        { "route-walkaround", false, PNS::RM_Walkaround },
-        { "route-highlight", false, PNS::RM_MarkObstacles },
-        { "drag-shove", true, PNS::RM_Shove },
-        { "drag-walkaround", true, PNS::RM_Walkaround },
-        { "drag-highlight", true, PNS::RM_MarkObstacles },
+        { "route-shove", false, false, PNS::RM_Shove },
+        { "route-walkaround", false, false, PNS::RM_Walkaround },
+        { "route-highlight", false, false, PNS::RM_MarkObstacles },
+        { "drag-shove", true, false, PNS::RM_Shove },
+        { "drag-walkaround", true, false, PNS::RM_Walkaround },
+        { "drag-highlight", true, false, PNS::RM_MarkObstacles },
+        { "retrace-shove", false, true, PNS::RM_Shove },
+        { "retrace-walkaround", false, true, PNS::RM_Walkaround },
+        { "retrace-highlight", false, true, PNS::RM_MarkObstacles },
     };
 
     return scenarios;
@@ -176,6 +190,9 @@ struct CURSOR_PATH
     PCB_LAYER_ID          m_layer = F_Cu;
     VECTOR2I              m_start;
     std::vector<VECTOR2I> m_moves;
+
+    /// For a retrace: the run of track it routes along, taken off the board while it is routed
+    std::vector<PCB_TRACK*> m_removedTracks;
 };
 
 
@@ -191,7 +208,9 @@ struct OPTIONS
     int                      m_repetitions = 4;
     int                      m_onlyRoute = -1; ///< replay only this counted route, and no warm-up (for profiling)
     bool                     m_listPaths = false;
-    bool                     m_noTimeLimits = false; ///< lift the move's time budget, for comparing results
+    bool                     m_noTimeLimits = false;   ///< lift the move's time budget, for comparing results
+    std::vector<int>         m_retraceNear = { 1, 4 }; ///< counted routes whose neighborhoods the retraces are in
+    int                      m_retraceCount = 4;       ///< retraces in each neighborhood
 };
 
 
@@ -453,6 +472,139 @@ CURSOR_PATH makePath( PATH_RANDOM& aRandom, BOARD_CONNECTED_ITEM* aItem, PCB_LAY
 }
 
 
+/// A routed run of track as a person draws one: track segments on one layer, end to end, starting at the center of an
+/// SMD pad of their net, and going on while exactly one other segment continues them and no via or pad is there.
+struct TRACK_RUN
+{
+    PAD*                    m_pad = nullptr;
+    PCB_LAYER_ID            m_layer = F_Cu;
+    std::vector<PCB_TRACK*> m_tracks;
+    std::vector<VECTOR2I>   m_points; ///< from the pad's center along the run
+    double                  m_length = 0.0;
+};
+
+
+/// The runs of track that start on the pads given, in their order, at least aMinimumLength long.
+std::vector<TRACK_RUN> findTrackRuns( BOARD* aBoard, const std::vector<PAD*>& aPads, double aMinimumLength )
+{
+    using END = std::tuple<int, int, int, int>; // net, layer, x, y
+
+    std::map<END, std::vector<PCB_TRACK*>> segmentsAtEnd;
+    std::set<std::tuple<int, int, int>>    stops; // net, x, y of the vias and pads, where a run ends
+
+    for( PCB_TRACK* track : aBoard->Tracks() )
+    {
+        if( track->Type() == PCB_TRACE_T )
+        {
+            for( const VECTOR2I& end : { track->GetStart(), track->GetEnd() } )
+                segmentsAtEnd[{ track->GetNetCode(), track->GetLayer(), end.x, end.y }].push_back( track );
+        }
+        else if( track->Type() == PCB_VIA_T )
+        {
+            stops.insert( { track->GetNetCode(), track->GetPosition().x, track->GetPosition().y } );
+        }
+    }
+
+    for( PAD* pad : aPads )
+        stops.insert( { pad->GetNetCode(), pad->GetPosition().x, pad->GetPosition().y } );
+
+    std::vector<TRACK_RUN> runs;
+
+    for( PAD* pad : aPads )
+    {
+        for( PCB_LAYER_ID layer : { F_Cu, B_Cu } )
+        {
+            if( !pad->IsOnLayer( layer ) )
+                continue;
+
+            auto first = segmentsAtEnd.find( { pad->GetNetCode(), layer, pad->GetPosition().x, pad->GetPosition().y } );
+
+            if( first == segmentsAtEnd.end() || first->second.size() != 1 )
+                continue;
+
+            TRACK_RUN run;
+            run.m_pad = pad;
+            run.m_layer = layer;
+            run.m_points.push_back( pad->GetPosition() );
+
+            PCB_TRACK* current = first->second.front();
+            VECTOR2I   from = pad->GetPosition();
+
+            while( current )
+            {
+                VECTOR2I to = current->GetStart() == from ? current->GetEnd() : current->GetStart();
+                run.m_tracks.push_back( current );
+                run.m_points.push_back( to );
+                run.m_length += ( to - from ).EuclideanNorm();
+                from = to;
+
+                PCB_TRACK* next = nullptr;
+                auto       here = segmentsAtEnd.find( { pad->GetNetCode(), layer, to.x, to.y } );
+
+                if( here != segmentsAtEnd.end() && here->second.size() == 2
+                    && !stops.count( { pad->GetNetCode(), to.x, to.y } ) )
+                {
+                    next = here->second[0] == current ? here->second[1] : here->second[0];
+                }
+
+                // A loop back to a segment already in the run ends it
+                if( next && std::find( run.m_tracks.begin(), run.m_tracks.end(), next ) != run.m_tracks.end() )
+                    next = nullptr;
+
+                current = next;
+            }
+
+            if( run.m_length >= aMinimumLength )
+                runs.push_back( std::move( run ) );
+        }
+    }
+
+    return runs;
+}
+
+
+/// The cursor path along a run of track: from its pad, every 0.1 mm along the run's centerline, snapped to the grid,
+/// ending at the run's end. The run's tracks are taken off the board while it is routed.
+CURSOR_PATH makeRetracePath( const TRACK_RUN& aRun, int aMaximumMoves )
+{
+    CURSOR_PATH path;
+    path.m_startItem = aRun.m_pad;
+    path.m_layer = aRun.m_layer;
+    path.m_start = aRun.m_points.front();
+    path.m_removedTracks = aRun.m_tracks;
+
+    auto snap = []( double aValue )
+    {
+        return static_cast<int>( std::llround( aValue / GRID_NANOMETERS ) ) * GRID_NANOMETERS;
+    };
+
+    double segmentStart = 0.0;         // distance along the run to the start of this segment
+    double nextMove = STEP_NANOMETERS; // distance along the run to the next move
+
+    for( size_t index = 1; index < aRun.m_points.size(); ++index )
+    {
+        VECTOR2D from( aRun.m_points[index - 1] );
+        VECTOR2D to( aRun.m_points[index] );
+        double   length = ( to - from ).EuclideanNorm();
+
+        for( ; length > 0.0 && nextMove <= segmentStart + length; nextMove += STEP_NANOMETERS )
+        {
+            VECTOR2D point = from + ( to - from ) * ( ( nextMove - segmentStart ) / length );
+            path.m_moves.emplace_back( snap( point.x ), snap( point.y ) );
+        }
+
+        segmentStart += length;
+    }
+
+    path.m_moves.emplace_back( snap( aRun.m_points.back().x ), snap( aRun.m_points.back().y ) );
+
+    if( static_cast<int>( path.m_moves.size() ) > aMaximumMoves )
+        path.m_moves.resize( static_cast<size_t>( aMaximumMoves ) );
+
+    return path;
+}
+
+
 /// Evenly spaced picks from a sorted list, so the choice does not depend on the file's item order.
 template <typename T>
 std::vector<T*> evenlySpaced( std::vector<T*> aItems, int aCount )
@@ -526,7 +678,8 @@ void printUsage()
     std::printf(
             "Usage: pns_frame_benchmark --board FILE.kicad_pcb [options]\n"
             "  --scenarios A,B,...  which scenarios to run, in this order (default: route-shove, route-walkaround,\n"
-            "                       route-highlight, drag-shove, drag-walkaround, drag-highlight)\n"
+            "                       route-highlight, drag-shove, drag-walkaround, drag-highlight; also\n"
+            "                       retrace-shove, retrace-walkaround, retrace-highlight, run only when named)\n"
             "  --repetitions N      passes over the scenarios, rotating their order each pass (default 4)\n"
             "  --routes N           routes or drags per pass (default 6)\n"
             "  --moves N            mouse moves per route or drag (default 150)\n"
@@ -534,6 +687,8 @@ void printUsage()
             "  --seed N             seed of the cursor path (default 20261208)\n"
             "  --only-route N       replay only counted route N (from 0) and skip the warm-up, for profiling; the\n"
             "                       paths stay those of the full run\n"
+            "  --retrace-near A,B   the counted routes whose neighborhoods the retraces are in (default 1,4)\n"
+            "  --retrace-count N    retraces in each neighborhood (default 4)\n"
             "  --list-paths         print where each route and drag starts\n"
             "  --no-time-limits     lift the move's time budget (see below), so results do not depend on speed\n"
             "  --csv FILE           write one line per move: scenario,repetition,route,move,milliseconds,x,y,\n"
@@ -567,6 +722,24 @@ bool parseOptions( int aArgc, char** aArgv, OPTIONS& aOptions )
             aOptions.m_repetitions = std::stoi( aArgv[++i] );
         else if( argument == "--list-paths" )
             aOptions.m_listPaths = true;
+        else if( argument == "--retrace-count" && hasValue )
+            aOptions.m_retraceCount = std::stoi( aArgv[++i] );
+        else if( argument == "--retrace-near" && hasValue )
+        {
+            std::string list = aArgv[++i];
+            aOptions.m_retraceNear.clear();
+
+            for( size_t begin = 0; begin <= list.size(); )
+            {
+                size_t end = list.find( ',', begin );
+
+                if( end == std::string::npos )
+                    end = list.size();
+
+                aOptions.m_retraceNear.push_back( std::stoi( list.substr( begin, end - begin ) ) );
+                begin = end + 1;
+            }
+        }
         else if( argument == "--no-time-limits" )
             aOptions.m_noTimeLimits = true;
         else if( argument == "--only-route" && hasValue )
@@ -592,7 +765,7 @@ bool parseOptions( int aArgc, char** aArgv, OPTIONS& aOptions )
     }
 
     return !aOptions.m_boardPath.empty() && aOptions.m_routes > 0 && aOptions.m_moves > 0 && aOptions.m_repetitions > 0
-           && aOptions.m_warmupRoutes >= 0 && aOptions.m_onlyRoute < aOptions.m_routes;
+           && aOptions.m_warmupRoutes >= 0 && aOptions.m_retraceCount >= 0;
 }
 
 } // namespace
@@ -619,7 +792,11 @@ int main( int aArgc, char** aArgv )
 
         if( options.m_scenarioNames.empty() )
         {
-            scenarios = allScenarios();
+            for( const SCENARIO& scenario : allScenarios() )
+            {
+                if( !scenario.m_isRetrace )
+                    scenarios.push_back( scenario );
+            }
         }
         else
         {
@@ -751,6 +928,63 @@ int main( int aArgc, char** aArgv )
             dragPaths.push_back( makePath( random, segment, segment->GetLayer(), middle, bounds, options.m_moves ) );
         }
 
+        // The retraces: the runs of track starting nearest to each counted route named by --retrace-near, routed
+        // again along their own centerline from their pad, with the run taken off the board. Only built when a
+        // retrace scenario runs, so the other paths and their checksum do not depend on it.
+        std::vector<CURSOR_PATH> retracePaths;
+        uint64_t                 retraceChecksum = 0xCBF29CE484222325ULL;
+
+        if( std::any_of( scenarios.begin(), scenarios.end(),
+                         []( const SCENARIO& aScenario )
+                         {
+                             return aScenario.m_isRetrace;
+                         } ) )
+        {
+            std::vector<TRACK_RUN> runs = findTrackRuns( board, pads, RETRACE_MINIMUM_NANOMETERS );
+            std::set<const PAD*>   used;
+
+            for( int nearRoute : options.m_retraceNear )
+            {
+                size_t anchorIndex = static_cast<size_t>( options.m_warmupRoutes + nearRoute );
+
+                if( nearRoute < 0 || anchorIndex >= routePaths.size() )
+                    continue;
+
+                VECTOR2D                anchor( routePaths[anchorIndex].m_start );
+                std::vector<TRACK_RUN*> nearest;
+
+                for( TRACK_RUN& run : runs )
+                {
+                    if( !used.count( run.m_pad ) )
+                        nearest.push_back( &run );
+                }
+
+                // Nearest first; runs are in the pads' sorted order, so a stable sort keeps ties deterministic
+                std::stable_sort( nearest.begin(), nearest.end(),
+                                  [&]( const TRACK_RUN* aLeft, const TRACK_RUN* aRight )
+                                  {
+                                      return ( VECTOR2D( aLeft->m_points.front() ) - anchor ).SquaredEuclideanNorm()
+                                             < ( VECTOR2D( aRight->m_points.front() ) - anchor ).SquaredEuclideanNorm();
+                                  } );
+
+                for( int index = 0; index < options.m_retraceCount && index < static_cast<int>( nearest.size() );
+                     ++index )
+                {
+                    used.insert( nearest[index]->m_pad );
+                    retracePaths.push_back( makeRetracePath( *nearest[index], RETRACE_MAXIMUM_MOVES ) );
+                }
+            }
+
+            for( const CURSOR_PATH& path : retracePaths )
+            {
+                for( const VECTOR2I& point : path.m_moves )
+                {
+                    retraceChecksum = foldChecksum( retraceChecksum, point.x );
+                    retraceChecksum = foldChecksum( retraceChecksum, point.y );
+                }
+            }
+        }
+
         for( const std::vector<CURSOR_PATH>* set : { &routePaths, &dragPaths } )
         {
             for( const CURSOR_PATH& path : *set )
@@ -779,24 +1013,38 @@ int main( int aArgc, char** aArgv )
         std::printf( "path checksum: %016llx (%zu routes, %zu drags)\n", static_cast<unsigned long long>( checksum ),
                      routePaths.size(), dragPaths.size() );
 
+        if( !retracePaths.empty() )
+        {
+            size_t retraceMoves = 0;
+
+            for( const CURSOR_PATH& path : retracePaths )
+                retraceMoves += path.m_moves.size();
+
+            std::printf( "retrace checksum: %016llx (%zu retraces, %zu moves)\n",
+                         static_cast<unsigned long long>( retraceChecksum ), retracePaths.size(), retraceMoves );
+        }
+
         if( routePaths.size() < static_cast<size_t>( pathCount )
             || dragPaths.size() < static_cast<size_t>( pathCount ) )
             std::printf( "warning: the board has too few start items for the requested routes\n" );
 
         if( options.m_listPaths )
         {
-            for( const std::vector<CURSOR_PATH>* set : { &routePaths, &dragPaths } )
+            for( const std::vector<CURSOR_PATH>* set : { &routePaths, &dragPaths, &retracePaths } )
             {
                 for( size_t index = 0; index < set->size(); ++index )
                 {
                     const CURSOR_PATH&    path = ( *set )[index];
                     BOARD_CONNECTED_ITEM* item = path.m_startItem;
-                    int                   counted = static_cast<int>( index ) - options.m_warmupRoutes;
+                    bool                  isRetrace = set == &retracePaths;
+                    int counted = static_cast<int>( index ) - ( isRetrace ? 0 : options.m_warmupRoutes );
 
                     std::printf( "%s %d (%s): start %.3f, %.3f mm on %s, net %s\n",
-                                 set == &routePaths ? "route" : "drag", counted, counted < 0 ? "warm-up" : "counted",
-                                 path.m_start.x / 1.0e6, path.m_start.y / 1.0e6,
-                                 board->GetLayerName( path.m_layer ).ToUTF8().data(),
+                                 isRetrace            ? "retrace"
+                                 : set == &routePaths ? "route"
+                                                      : "drag",
+                                 counted, counted < 0 ? "warm-up" : "counted", path.m_start.x / 1.0e6,
+                                 path.m_start.y / 1.0e6, board->GetLayerName( path.m_layer ).ToUTF8().data(),
                                  item->GetNetname().ToUTF8().data() );
                 }
             }
@@ -819,10 +1067,35 @@ int main( int aArgc, char** aArgv )
         {
             router.Settings().SetMode( aScenario.m_mode );
 
+            // A retrace routes where its run of track was: take the run off the board, and put it back after
+            if( !aPath.m_removedTracks.empty() )
+            {
+                for( PCB_TRACK* track : aPath.m_removedTracks )
+                    board->Remove( track, REMOVE_MODE::BULK );
+
+                router.ClearWorld();
+                router.SyncWorld();
+            }
+
+            auto restoreRun = [&]()
+            {
+                if( aPath.m_removedTracks.empty() )
+                    return;
+
+                for( PCB_TRACK* track : aPath.m_removedTracks )
+                    board->Add( track, ADD_MODE::BULK_APPEND, true );
+
+                router.ClearWorld();
+                router.SyncWorld();
+            };
+
             PNS::ITEM* startItem = router.GetWorld()->FindItemByParent( aPath.m_startItem );
 
             if( !startItem )
+            {
+                restoreRun();
                 return;
+            }
 
             int pnsLayer = iface.GetPNSLayerFromBoardLayer( aPath.m_layer );
 
@@ -839,6 +1112,7 @@ int main( int aArgc, char** aArgv )
                 if( aOut )
                     ++aOut->m_refusedStarts;
 
+                restoreRun();
                 return;
             }
 
@@ -882,11 +1156,15 @@ int main( int aArgc, char** aArgv )
             }
 
             router.StopRouting();
+            restoreRun();
         };
 
         // Warm-up: the first routes of each scenario, uncounted.
         for( size_t scenarioIndex = 0; scenarioIndex < scenarios.size() && options.m_onlyRoute < 0; ++scenarioIndex )
         {
+            if( scenarios[scenarioIndex].m_isRetrace )
+                continue;
+
             const std::vector<CURSOR_PATH>& paths = scenarios[scenarioIndex].m_isDrag ? dragPaths : routePaths;
 
             for( int route = 0; route < options.m_warmupRoutes && route < static_cast<int>( paths.size() ); ++route )
@@ -897,16 +1175,21 @@ int main( int aArgc, char** aArgv )
         {
             for( size_t offset = 0; offset < scenarios.size(); ++offset )
             {
-                size_t scenarioIndex = ( offset + static_cast<size_t>( repetition ) ) % scenarios.size();
-                const std::vector<CURSOR_PATH>& paths = scenarios[scenarioIndex].m_isDrag ? dragPaths : routePaths;
+                size_t          scenarioIndex = ( offset + static_cast<size_t>( repetition ) ) % scenarios.size();
+                const SCENARIO& scenario = scenarios[scenarioIndex];
+                const std::vector<CURSOR_PATH>& paths = scenario.m_isRetrace ? retracePaths
+                                                        : scenario.m_isDrag  ? dragPaths
+                                                                             : routePaths;
                 std::vector<double>             repetitionTimes;
+                int routeCount = scenario.m_isRetrace ? static_cast<int>( retracePaths.size() ) : options.m_routes;
 
-                for( int route = 0; route < options.m_routes; ++route )
+                for( int route = 0; route < routeCount; ++route )
                 {
                     if( options.m_onlyRoute >= 0 && route != options.m_onlyRoute )
                         continue;
 
-                    size_t pathIndex = static_cast<size_t>( options.m_warmupRoutes + route );
+                    size_t pathIndex =
+                            static_cast<size_t>( ( scenario.m_isRetrace ? 0 : options.m_warmupRoutes ) + route );
 
                     if( pathIndex >= paths.size() )
                         break;
@@ -915,7 +1198,8 @@ int main( int aArgc, char** aArgv )
                             repetition, route, scenarioIndex );
                 }
 
-                results[scenarioIndex].m_repetitionMedians.push_back( percentile( repetitionTimes, 0.5 ) );
+                if( !repetitionTimes.empty() )
+                    results[scenarioIndex].m_repetitionMedians.push_back( percentile( repetitionTimes, 0.5 ) );
             }
 
             std::fprintf( stderr, "repetition %d of %d done\n", repetition + 1, options.m_repetitions );
