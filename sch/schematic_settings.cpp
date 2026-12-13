@@ -70,6 +70,7 @@ SCHEMATIC_SETTINGS::SCHEMATIC_SETTINGS( JSON_SETTINGS* aParent, const std::strin
         m_AnnotateStartNum( 0 ),
         m_AnnotateSortOrder( 1 ),
         m_AnnotateMethod( 0 ),
+        m_AnnotateCompletePackages( 2 ),
         m_AnnotateReusedSheetSuffixes( false ),
         m_IncrementPastedSuffix( true ),
         m_IntersheetRefsShow( false ),
@@ -221,6 +222,9 @@ SCHEMATIC_SETTINGS::SCHEMATIC_SETTINGS( JSON_SETTINGS* aParent, const std::strin
                                            4 ) ); // ANNOTATE_ORDER_T: across then down is Altium's default
 
     m_params.emplace_back( new PARAM<int>( "annotation.method", &m_AnnotateMethod, 0, 0, 2 ) );
+
+    // PACKAGE_COMPLETION, Altium's Complete Existing Packages: the whole project by default, as KiCad has always done
+    m_params.emplace_back( new PARAM<int>( "annotation.complete_packages", &m_AnnotateCompletePackages, 2, 0, 2 ) );
 
     m_params.emplace_back(
             new PARAM<bool>( "annotation.reused_sheet_suffixes", &m_AnnotateReusedSheetSuffixes, false ) );

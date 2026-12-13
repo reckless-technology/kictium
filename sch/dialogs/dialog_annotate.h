@@ -75,6 +75,7 @@ private:
 
     std::array<wxRadioButton*, ORDER_COUNT> m_orderButtons;
     wxChoice*                               m_numbering = nullptr;
+    wxChoice*                               m_packageCompletion = nullptr;
     wxTextCtrl*                             m_startIndex = nullptr;
     wxCheckBox*                             m_protectLocked = nullptr;
     wxCheckListBox*                         m_sheets = nullptr;

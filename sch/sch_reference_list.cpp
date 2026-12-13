@@ -587,6 +587,26 @@ int SCH_REFERENCE_LIST::FindFirstUnusedReference(
 
     std::function<bool( int )> acceptNumber;
 
+    // A multi-unit symbol's unit completes an existing package only as far as the package completion allows
+    std::function<bool( int )> acceptPackage;
+
+    if( needUnits && m_packageCompletion != PACKAGE_COMPLETION::WHOLE_PROJECT )
+    {
+        acceptPackage = [this, &aRef]( int aNumber )
+        {
+            auto existing = m_existingPackages.find( { aRef.GetRef(), aNumber } );
+
+            if( existing == m_existingPackages.end() )
+                return true;
+
+            if( m_packageCompletion == PACKAGE_COMPLETION::NONE )
+                return false;
+
+            const std::set<KIID_PATH>& sheets = existing->second;
+            return sheets.size() == 1 && *sheets.begin() == aRef.GetSheetPath().Path();
+        };
+    }
+
     if( !aDestinations.empty() )
     {
         std::multimap<wxString, SCH_REFERENCE> occupied;
@@ -636,6 +656,21 @@ int SCH_REFERENCE_LIST::FindFirstUnusedReference(
 
             return true;
         };
+    }
+
+    if( acceptPackage )
+    {
+        if( acceptNumber )
+        {
+            acceptNumber = [acceptPackage, destinationsAccept = std::move( acceptNumber )]( int aNumber )
+            {
+                return acceptPackage( aNumber ) && destinationsAccept( aNumber );
+            };
+        }
+        else
+        {
+            acceptNumber = acceptPackage;
+        }
     }
 
     return m_refDesTracker->GetNextRefDesForUnits( aRef, refNumberMap, aRequiredUnits, aMinValue, acceptNumber );
@@ -830,6 +865,20 @@ void SCH_REFERENCE_LIST::Annotate( bool aUseSheetNum, int aSheetIntervalId, int 
         }
     }
 
+    // The packages a new unit may not simply join: every one that existed before this run, with its sheets
+    m_existingPackages.clear();
+
+    if( m_packageCompletion != PACKAGE_COMPLETION::WHOLE_PROJECT )
+    {
+        for( const SCH_REFERENCE& ref : m_flatList )
+        {
+            if( ref.m_isNew || ref.m_numRef < 0 || !ref.GetLibPart() || ref.GetLibPart()->GetUnitCount() <= 1 )
+                continue;
+
+            m_existingPackages[{ ref.GetRef(), ref.m_numRef }].insert( ref.GetSheetPath().Path() );
+        }
+    }
+
     int LastReferenceNumber = 0;
 
     /* calculate index of the first symbol with the same reference prefix
@@ -989,6 +1038,8 @@ void SCH_REFERENCE_LIST::Annotate( bool aUseSheetNum, int aSheetIntervalId, int 
             ref_unit.m_flag = 1;
         }
     }
+
+    m_existingPackages.clear();
 
     // Remove aAdditionalRefs references
     m_flatList.erase( m_flatList.begin() + originalSize, m_flatList.end() );

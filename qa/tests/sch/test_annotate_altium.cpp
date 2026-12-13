@@ -299,3 +299,69 @@ BOOST_AUTO_TEST_CASE( ChangeOrderRowsAndEnabling )
 
 
 BOOST_AUTO_TEST_SUITE_END()
+
+
+namespace
+{
+/**
+ * A two-unit LM2903 spread over two sheets: U1 unit A annotated on the root sheet, unit B unannotated beside it, and
+ * unit C unannotated on the sub-sheet. Symbols 1, 2 and 3 by the last digit of their ids.
+ */
+class COMPLETE_PACKAGES_FIXTURE : public KI_TEST::SCHEMATIC_TEST_FIXTURE
+{
+public:
+    COMPLETE_PACKAGES_FIXTURE()
+    {
+        LoadSchematic( wxFileName( wxString( KI_TEST::GetEeschemaTestDataDir() )
+                                   + wxS( "annotate_complete_packages/annotate_complete_packages." )
+                                   + FILEEXT::KiCadSchematicFileExtension ) );
+    }
+
+    /// The designators the plan proposes, as "2=U1B 3=U1C", with the symbols whose designators it keeps left out
+    std::string Proposed( PACKAGE_COMPLETION aCompletion )
+    {
+        SCH_ANNOTATE_OPTIONS options;
+        options.m_packageCompletion = aCompletion;
+
+        std::map<wxUniChar, wxString> byName;
+
+        for( const SCH_ANNOTATION_CHANGE& change : PlanAnnotation( *m_schematic, options ) )
+            byName[change.m_symbolId.AsString().Last()] = change.m_proposedDesignator;
+
+        std::string text;
+
+        for( const auto& [name, designator] : byName )
+            text += ( text.empty() ? "" : " " ) + wxString( name ).ToStdString() + "=" + designator.ToStdString();
+
+        return text;
+    }
+};
+} // namespace
+
+
+BOOST_FIXTURE_TEST_SUITE( AnnotateCompletePackages, COMPLETE_PACKAGES_FIXTURE )
+
+
+// KiCad's own behavior and the default: a new unit joins any package with its unit free
+BOOST_AUTO_TEST_CASE( WholeProjectCompletesThePackageOnAnotherSheet )
+{
+    BOOST_CHECK( SCH_ANNOTATE_OPTIONS().m_packageCompletion == PACKAGE_COMPLETION::WHOLE_PROJECT );
+    BOOST_CHECK_EQUAL( Proposed( PACKAGE_COMPLETION::WHOLE_PROJECT ), "2=U1B 3=U1C" );
+}
+
+
+// U1 lies wholly on the root sheet: unit B beside it joins it, unit C on the sub-sheet starts a package of its own
+BOOST_AUTO_TEST_CASE( PerSheetCompletesOnlyThePackageOnItsSheet )
+{
+    BOOST_CHECK_EQUAL( Proposed( PACKAGE_COMPLETION::PER_SHEET ), "2=U1B 3=U2C" );
+}
+
+
+// U1 is left as it is; the two new units make a new package together
+BOOST_AUTO_TEST_CASE( NoneLeavesExistingPackagesAlone )
+{
+    BOOST_CHECK_EQUAL( Proposed( PACKAGE_COMPLETION::NONE ), "2=U2B 3=U2C" );
+}
+
+
+BOOST_AUTO_TEST_SUITE_END()

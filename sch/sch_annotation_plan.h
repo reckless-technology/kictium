@@ -44,6 +44,9 @@ struct SCH_ANNOTATE_OPTIONS
     ANNOTATE_ALGO_T  m_numbering = INCREMENTAL_BY_REF;
     int              m_startIndex = 1; ///< the first number given, as Altium's Start Index
 
+    /// Which existing packages a new unit of a multi-unit symbol may complete (Altium's Complete Existing Packages)
+    PACKAGE_COMPLETION m_packageCompletion = PACKAGE_COMPLETION::WHOLE_PROJECT;
+
     /// Sheets (by their instance paths) left alone: their symbols keep their designators and no other takes them.
     std::set<KIID_PATH> m_ignoredSheets;
 
