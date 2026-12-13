@@ -6744,10 +6744,9 @@ FOOTPRINT* PCB_IO_KICAD_SEXPR_PARSER::parseFOOTPRINT_unchecked( wxArrayString* a
                 {
                     NeedRIGHT(); // close (type extruded)
 
-                    PCB_3D_BODY* bodyItem = footprint->GetBody();
-
-                    if( !bodyItem )
-                        bodyItem = &footprint->EnsureBody();
+                    // Every extruded model is a body of its own; the first no longer takes them all
+                    PCB_3D_BODY* bodyItem = new PCB_3D_BODY( footprint.get() );
+                    footprint->Add( bodyItem, ADD_MODE::APPEND );
 
                     EXTRUDED_3D_BODY& body = *bodyItem->MutableExtruded();
 
@@ -6889,9 +6888,34 @@ FOOTPRINT* PCB_IO_KICAD_SEXPR_PARSER::parseFOOTPRINT_unchecked( wxArrayString* a
                             NeedRIGHT();
                             break;
 
+                        case T_outline:
+                        {
+                            NeedLEFT();
+                            token = NextTok();
+
+                            if( token != T_pts )
+                                Expecting( T_pts );
+
+                            SHAPE_LINE_CHAIN chain;
+
+                            for( token = NextTok(); token != T_RIGHT; token = NextTok() )
+                                parseOutlinePoints( chain );
+
+                            NeedRIGHT();
+
+                            // Straight-edged: an arc in the list keeps the points it was written with
+                            chain.ClearArcs();
+                            chain.SetClosed( true );
+
+                            if( chain.PointCount() >= 3 )
+                                body.m_outline.AddOutline( chain );
+
+                            break;
+                        }
+
                         default:
                             Expecting( "hide, uuid, overall_height, body_pcb_gap, layer, material, "
-                                       "color, offset, scale, or rotate" );
+                                       "color, offset, scale, rotate, or outline" );
                         }
                     }
                 }

@@ -227,6 +227,8 @@ private:
     void ConvertArcs6ToFootprintItemOnLayer( FOOTPRINT* aFootprint, const AARC6& aElem, PCB_LAYER_ID aLayer );
     void ParseComponentsBodies6Data( const ALTIUM_PCB_COMPOUND_FILE& aAltiumPcbFile,
                                      const CFB::COMPOUND_FILE_ENTRY* aEntry );
+    /// An extruded component body as a 3D body of the footprint, with its own outline; false when it is not one
+    bool HelperCreateExtrudedBody( FOOTPRINT* aFootprint, const ACOMPONENTBODY6& aElem );
     void ConvertComponentBody6ToFootprintItem( const ALTIUM_PCB_COMPOUND_FILE& aAltiumPcbFile, FOOTPRINT* aFootprint,
                                                const ACOMPONENTBODY6& aElem );
     void ParsePads6Data( const ALTIUM_PCB_COMPOUND_FILE& aAltiumPcbFile, const CFB::COMPOUND_FILE_ENTRY* aEntry );

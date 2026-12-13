@@ -1920,6 +1920,14 @@ void PCB_IO_KICAD_SEXPR::formatFootprintClosing( const FOOTPRINT* aFootprint ) c
         m_out->Print( "(rotate (xyz %s %s %s))", FormatDouble2Str( body->m_rotation.x ).c_str(),
                       FormatDouble2Str( body->m_rotation.y ).c_str(), FormatDouble2Str( body->m_rotation.z ).c_str() );
 
+        // A body's own outline is Kictium's: KiCad refuses the token, so it is written only when there is one
+        for( int ii = 0; ii < body->m_outline.OutlineCount(); ++ii )
+        {
+            m_out->Print( "(outline" );
+            formatPolyPts( body->m_outline.COutline( ii ) );
+            m_out->Print( ")" );
+        }
+
         m_out->Print( ")" );
     }
 

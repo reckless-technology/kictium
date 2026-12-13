@@ -684,130 +684,138 @@ void RENDER_3D_OPENGL::renderExtrudedBodies()
     if( !m_boardAdapter.GetBoard() )
         return;
 
-    const float biuTo3d = m_boardAdapter.BiuTo3dUnits();
-
     for( FOOTPRINT* fp : m_boardAdapter.GetBoard()->Footprints() )
     {
-        if( !fp->HasBody() )
+        if( !m_boardAdapter.IsFootprintShown( fp ) )
             continue;
 
-        const EXTRUDED_3D_BODY* body = fp->GetBody()->GetExtruded();
+        for( const PCB_3D_BODY* bodyItem : fp->Bodies() )
+            buildExtrudedBody( fp, bodyItem );
+    }
+}
 
-        if( !body->m_show || !m_boardAdapter.IsFootprintShown( fp ) )
-            continue;
 
-        SHAPE_POLY_SET outline;
+void RENDER_3D_OPENGL::buildExtrudedBody( FOOTPRINT* aFootprint, const PCB_3D_BODY* aBodyItem )
+{
+    const float             biuTo3d = m_boardAdapter.BiuTo3dUnits();
+    const EXTRUDED_3D_BODY* body = aBodyItem->GetExtruded();
 
-        if( !GetExtrusionOutline( fp, outline ) )
-            continue;
+    // The pins through the board belong to the footprint, so its first body alone carries them
+    const bool isPinBody = aBodyItem == aFootprint->GetBody();
 
-        if( outline.OutlineCount() == 0 )
-            continue;
+    if( !body->m_show )
+        return;
 
-        outline.Simplify();
+    SHAPE_POLY_SET outline;
 
-        VECTOR2I fpPos = fp->GetPosition();
-        ApplyExtrusionTransform( outline, body, fpPos );
+    if( !GetBodyOutline( aFootprint, aBodyItem, outline ) )
+        return;
 
-        bool  isBack = fp->IsFlipped();
-        float boardSurfaceZ = m_boardAdapter.GetFootprintZPos( isBack );
-        float standoff3d = body->m_standoff * biuTo3d;
-        float bodyThickness = ( body->m_height - body->m_standoff ) * biuTo3d * body->m_scale.z;
-        float zOffset3d = pcbIUScale.mmToIU( body->m_offset.z ) * biuTo3d;
+    if( outline.OutlineCount() == 0 )
+        return;
 
-        float zBot, zTop;
+    outline.Simplify();
 
-        if( !isBack )
+    VECTOR2I fpPos = aFootprint->GetPosition();
+    ApplyExtrusionTransform( outline, body, fpPos );
+
+    bool  isBack = aFootprint->IsFlipped();
+    float boardSurfaceZ = m_boardAdapter.GetFootprintZPos( isBack );
+    float standoff3d = body->m_standoff * biuTo3d;
+    float bodyThickness = ( body->m_height - body->m_standoff ) * biuTo3d * body->m_scale.z;
+    float zOffset3d = pcbIUScale.mmToIU( body->m_offset.z ) * biuTo3d;
+
+    float zBot, zTop;
+
+    if( !isBack )
+    {
+        zBot = boardSurfaceZ + standoff3d + zOffset3d;
+        zTop = zBot + bodyThickness;
+    }
+    else
+    {
+        zTop = boardSurfaceZ - standoff3d - zOffset3d;
+        zBot = zTop - bodyThickness;
+    }
+
+    CONTAINER_2D triangleContainer;
+    ConvertPolygonToTriangles( outline, triangleContainer, biuTo3d, *aFootprint );
+
+    if( triangleContainer.GetList().empty() )
+        return;
+
+    auto triangles = std::make_shared<TRIANGLE_DISPLAY_LIST>( triangleContainer.GetList().size() );
+
+    for( const OBJECT_2D* obj : triangleContainer.GetList() )
+    {
+        const TRIANGLE_2D* tri = static_cast<const TRIANGLE_2D*>( obj );
+        addTopAndBottomTriangles( triangles, tri->GetP1(), tri->GetP2(), tri->GetP3(), zTop, zBot );
+    }
+
+    triangles->AddToMiddleContours( outline, zBot, zTop, biuTo3d, false );
+
+    auto renderList = std::make_shared<OPENGL_RENDER_LIST_DEFERRED>( triangles, m_circleTexture, zTop, zBot );
+
+    appendRenderTriangleList( triangles );
+    assignRenderMap( m_extrudedBodyLists, aBodyItem, renderList );
+
+    // Create pin extrusions for pad holes
+    // The pins move with the body, so the Z offset shifts them whole
+    if( isPinBody && standoff3d > 0.0f )
+    {
+        SHAPE_POLY_SET pinPoly;
+        SHAPE_POLY_SET pegPoly;
+
+        if( GetExtrusionPinOutlines( aFootprint, pinPoly, pegPoly ) )
         {
-            zBot = boardSurfaceZ + standoff3d + zOffset3d;
-            zTop = zBot + bodyThickness;
-        }
-        else
-        {
-            zTop = boardSurfaceZ - standoff3d - zOffset3d;
-            zBot = zTop - bodyThickness;
-        }
+            float oppositeSurfaceZ = m_boardAdapter.GetFootprintZPos( !isBack );
+            float protrusion = 1.0f * pcbIUScale.IU_PER_MM * biuTo3d;
+            float pinZBot, pinZTop;
 
-        CONTAINER_2D triangleContainer;
-        ConvertPolygonToTriangles( outline, triangleContainer, biuTo3d, *fp );
-
-        if( triangleContainer.GetList().empty() )
-            continue;
-
-        auto triangles = std::make_shared<TRIANGLE_DISPLAY_LIST>( triangleContainer.GetList().size() );
-
-        for( const OBJECT_2D* obj : triangleContainer.GetList() )
-        {
-            const TRIANGLE_2D* tri = static_cast<const TRIANGLE_2D*>( obj );
-            addTopAndBottomTriangles( triangles, tri->GetP1(), tri->GetP2(), tri->GetP3(), zTop, zBot );
-        }
-
-        triangles->AddToMiddleContours( outline, zBot, zTop, biuTo3d, false );
-
-        auto renderList = std::make_shared<OPENGL_RENDER_LIST_DEFERRED>( triangles, m_circleTexture, zTop, zBot );
-
-        appendRenderTriangleList( triangles );
-        assignRenderMap( m_extrudedBodyLists, fp, renderList );
-
-        // Create pin extrusions for pad holes
-        // The pins move with the body, so the Z offset shifts them whole
-        if( standoff3d > 0.0f )
-        {
-            SHAPE_POLY_SET pinPoly;
-            SHAPE_POLY_SET pegPoly;
-
-            if( GetExtrusionPinOutlines( fp, pinPoly, pegPoly ) )
+            if( !isBack )
             {
-                float oppositeSurfaceZ = m_boardAdapter.GetFootprintZPos( !isBack );
-                float protrusion = 1.0f * pcbIUScale.IU_PER_MM * biuTo3d;
-                float pinZBot, pinZTop;
-
-                if( !isBack )
-                {
-                    pinZBot = oppositeSurfaceZ - protrusion + zOffset3d;
-                    pinZTop = boardSurfaceZ + standoff3d + zOffset3d;
-                }
-                else
-                {
-                    pinZTop = oppositeSurfaceZ + protrusion - zOffset3d;
-                    pinZBot = boardSurfaceZ - standoff3d - zOffset3d;
-                }
-
-                auto buildPinList = [&]( SHAPE_POLY_SET& aPoly, auto& aDstMap )
-                {
-                    if( aPoly.OutlineCount() == 0 )
-                        return;
-
-                    ApplyExtrusionTransform( aPoly, body, fpPos );
-
-                    CONTAINER_2D pinTriangleContainer;
-                    ConvertPolygonToTriangles( aPoly, pinTriangleContainer, biuTo3d, *fp );
-
-                    if( pinTriangleContainer.GetList().empty() )
-                        return;
-
-                    auto pinTriangles =
-                            std::make_shared<TRIANGLE_DISPLAY_LIST>( pinTriangleContainer.GetList().size() );
-
-                    for( const OBJECT_2D* obj : pinTriangleContainer.GetList() )
-                    {
-                        const TRIANGLE_2D* tri = static_cast<const TRIANGLE_2D*>( obj );
-                        addTopAndBottomTriangles( pinTriangles, tri->GetP1(), tri->GetP2(), tri->GetP3(), pinZTop,
-                                                  pinZBot );
-                    }
-
-                    pinTriangles->AddToMiddleContours( aPoly, pinZBot, pinZTop, biuTo3d, false );
-
-                    auto pinRenderList = std::make_shared<OPENGL_RENDER_LIST_DEFERRED>( pinTriangles, m_circleTexture,
-                                                                                        pinZTop, pinZBot );
-
-                    appendRenderTriangleList( pinTriangles );
-                    assignRenderMap( aDstMap, fp, pinRenderList );
-                };
-
-                buildPinList( pinPoly, m_extrudedPadLists );
-                buildPinList( pegPoly, m_extrudedPegLists );
+                pinZBot = oppositeSurfaceZ - protrusion + zOffset3d;
+                pinZTop = boardSurfaceZ + standoff3d + zOffset3d;
             }
+            else
+            {
+                pinZTop = oppositeSurfaceZ + protrusion - zOffset3d;
+                pinZBot = boardSurfaceZ - standoff3d - zOffset3d;
+            }
+
+            auto buildPinList = [&]( SHAPE_POLY_SET& aPoly, auto& aDstMap )
+            {
+                if( aPoly.OutlineCount() == 0 )
+                    return;
+
+                ApplyExtrusionTransform( aPoly, body, fpPos );
+
+                CONTAINER_2D pinTriangleContainer;
+                ConvertPolygonToTriangles( aPoly, pinTriangleContainer, biuTo3d, *aFootprint );
+
+                if( pinTriangleContainer.GetList().empty() )
+                    return;
+
+                auto pinTriangles = std::make_shared<TRIANGLE_DISPLAY_LIST>( pinTriangleContainer.GetList().size() );
+
+                for( const OBJECT_2D* obj : pinTriangleContainer.GetList() )
+                {
+                    const TRIANGLE_2D* tri = static_cast<const TRIANGLE_2D*>( obj );
+                    addTopAndBottomTriangles( pinTriangles, tri->GetP1(), tri->GetP2(), tri->GetP3(), pinZTop,
+                                              pinZBot );
+                }
+
+                pinTriangles->AddToMiddleContours( aPoly, pinZBot, pinZTop, biuTo3d, false );
+
+                auto pinRenderList = std::make_shared<OPENGL_RENDER_LIST_DEFERRED>( pinTriangles, m_circleTexture,
+                                                                                    pinZTop, pinZBot );
+
+                appendRenderTriangleList( pinTriangles );
+                assignRenderMap( aDstMap, aFootprint, pinRenderList );
+            };
+
+            buildPinList( pinPoly, m_extrudedPadLists );
+            buildPinList( pegPoly, m_extrudedPegLists );
         }
     }
 }

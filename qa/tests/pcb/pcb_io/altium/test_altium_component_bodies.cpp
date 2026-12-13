@@ -20,7 +20,7 @@
 /**
  * @file test_altium_component_bodies.cpp
  * Reading Altium's component bodies: the extruded body's outline, heights, side and color, and every body of a
- * component, from the public boards in qa/data (#206).
+ * component, from the public boards in qa/data, and importing each as a 3D body of its footprint (#206).
  */
 
 #include <pcb_utils/board_test_utils.h>
@@ -28,6 +28,11 @@
 
 #include <pcb/pcb_io/altium/altium_parser_pcb.h>
 #include <pcb/pcb_io/altium/altium_pcb_compound_file.h>
+#include <pcb/pcb_io/altium/pcb_io_altium_designer.h>
+
+#include <board.h>
+#include <footprint.h>
+#include <pcb_3d_body.h>
 
 #include <compoundfilereader.h>
 
@@ -216,6 +221,170 @@ BOOST_AUTO_TEST_CASE( ABodyWithoutAnOutlineStillReads )
     BOOST_REQUIRE_EQUAL( bodies.size(), 1u );
     BOOST_CHECK( bodies.front().outline.empty() );
     BOOST_CHECK( bodies.front().modelName == wxT( "linked_body.step" ) );
+}
+
+
+namespace
+{
+std::unique_ptr<BOARD> importBoard( const std::string& aRelativePath )
+{
+    PCB_IO_ALTIUM_DESIGNER altium;
+    return std::unique_ptr<BOARD>(
+            altium.LoadBoard( KI_TEST::GetPcbnewTestDataDir() + "plugins/altium/" + aRelativePath, nullptr ) );
+}
+
+
+std::map<size_t, size_t> footprintsByBodyCount( const BOARD& aBoard )
+{
+    std::map<size_t, size_t> counts;
+
+    for( const FOOTPRINT* footprint : aBoard.Footprints() )
+    {
+        if( !footprint->Bodies().empty() )
+            counts[footprint->Bodies().size()]++;
+    }
+
+    return counts;
+}
+} // namespace
+
+
+BOOST_AUTO_TEST_CASE( EveryHiFiveBodyImportsWithItsOwnOutline )
+{
+    std::unique_ptr<BOARD> board = importBoard( "HiFive/HiFive1.B01.PcbDoc" );
+    BOOST_REQUIRE( board );
+
+    const std::map<size_t, size_t> counts = footprintsByBodyCount( *board );
+    BOOST_CHECK_EQUAL( counts.size(), 1u );
+    BOOST_CHECK_EQUAL( counts.count( 1 ) ? counts.at( 1 ) : 0, 112u );
+
+    for( const FOOTPRINT* footprint : board->Footprints() )
+    {
+        for( const PCB_3D_BODY* body : footprint->Bodies() )
+        {
+            BOOST_CHECK( body->GetExtruded()->HasOwnOutline() );
+            BOOST_CHECK_EQUAL( body->GetBoardOutline().COutline( 0 ).PointCount(), 4 );
+            BOOST_CHECK_GT( body->GetExtruded()->m_height, 0 );
+            BOOST_CHECK_EQUAL( body->GetExtruded()->m_standoff, 0 );
+        }
+    }
+}
+
+
+BOOST_AUTO_TEST_CASE( EveryImportedBodyLiesWhereAltiumDrewIt )
+{
+    // The bodies read straight from the file against those the import made of them. The import moves the whole board
+    // by one offset, so every body's box is its record's box moved by the same amount.
+    const std::vector<ACOMPONENTBODY6> records = readBodies( "HiFive/HiFive1.B01.PcbDoc" );
+    std::unique_ptr<BOARD>             board = importBoard( "HiFive/HiFive1.B01.PcbDoc" );
+    BOOST_REQUIRE( board );
+
+    std::vector<BOX2I> expected;
+    BOX2I              expectedAll;
+
+    for( const ACOMPONENTBODY6& record : records )
+    {
+        BOX2I box( record.outline[0].position, VECTOR2I( 0, 0 ) );
+
+        for( const ALTIUM_VERTICE& vertex : record.outline )
+            box.Merge( vertex.position );
+
+        expected.push_back( box );
+        expectedAll = expectedAll.GetWidth() == 0 ? box : expectedAll.Merge( box );
+    }
+
+    std::vector<BOX2I> imported;
+    BOX2I              importedAll;
+
+    for( const FOOTPRINT* footprint : board->Footprints() )
+    {
+        for( const PCB_3D_BODY* body : footprint->Bodies() )
+        {
+            const BOX2I box = body->GetBoardOutline().BBox();
+            imported.push_back( box );
+            importedAll = importedAll.GetWidth() == 0 ? box : importedAll.Merge( box );
+        }
+    }
+
+    BOOST_REQUIRE_EQUAL( imported.size(), expected.size() );
+
+    const VECTOR2I shift = importedAll.GetOrigin() - expectedAll.GetOrigin();
+    size_t         placed = 0;
+
+    for( const BOX2I& box : expected )
+    {
+        for( const BOX2I& candidate : imported )
+        {
+            if( std::llabs( candidate.GetLeft() - box.GetLeft() - shift.x ) <= 1
+                && std::llabs( candidate.GetTop() - box.GetTop() - shift.y ) <= 1
+                && std::llabs( candidate.GetWidth() - box.GetWidth() ) <= 1
+                && std::llabs( candidate.GetHeight() - box.GetHeight() ) <= 1 )
+            {
+                placed++;
+                break;
+            }
+        }
+    }
+
+    BOOST_CHECK_EQUAL( placed, expected.size() );
+}
+
+
+BOOST_AUTO_TEST_CASE( AnImportedBodyKeepsItsHeightAndColor )
+{
+    std::unique_ptr<BOARD> board = importBoard( "HiFive/HiFive1.B01.PcbDoc" );
+    BOOST_REQUIRE( board );
+
+    // 1.1 mm tall in Altium's default gray, 0x808080, fully opaque
+    size_t tallGray = 0;
+
+    for( const FOOTPRINT* footprint : board->Footprints() )
+    {
+        for( const PCB_3D_BODY* body : footprint->Bodies() )
+        {
+            const EXTRUDED_3D_BODY* extruded = body->GetExtruded();
+
+            if( isNear( extruded->m_height, 1100000 ) && std::abs( extruded->m_color.r - 128 / 255.0 ) < 1e-6
+                && std::abs( extruded->m_color.b - 128 / 255.0 ) < 1e-6 && extruded->m_color.a == 1.0 )
+            {
+                tallGray++;
+            }
+        }
+    }
+
+    // The HiFive's five 43.3071 mil bodies
+    BOOST_CHECK_EQUAL( tallGray, 5u );
+}
+
+
+BOOST_AUTO_TEST_CASE( FastinosTwoBodyPartsImportBothBodies )
+{
+    std::unique_ptr<BOARD> board = importBoard( "issue24456/Fastino_Ground_Isolator.PcbDoc" );
+    BOOST_REQUIRE( board );
+
+    // 73 extruded bodies on 40 footprints: 33 with two, 7 with one. One footprint has a 10 um body on each side of
+    // the board; the body on the far side cannot be extruded from the footprint's side, so it is left out with a
+    // warning, and that footprint keeps one.
+    const std::map<size_t, size_t> counts = footprintsByBodyCount( *board );
+    BOOST_CHECK_EQUAL( counts.count( 2 ) ? counts.at( 2 ) : 0, 32u );
+    BOOST_CHECK_EQUAL( counts.count( 1 ) ? counts.at( 1 ) : 0, 8u );
+
+    // A stacked pair: a base from the board to 0.45 mm and a thin cap on it, each on the footprint's own side
+    size_t stacks = 0;
+
+    for( const FOOTPRINT* footprint : board->Footprints() )
+    {
+        if( footprint->Bodies().size() != 2 )
+            continue;
+
+        const EXTRUDED_3D_BODY* first = footprint->Bodies()[0]->GetExtruded();
+        const EXTRUDED_3D_BODY* second = footprint->Bodies()[1]->GetExtruded();
+
+        if( first->m_standoff == second->m_height || second->m_standoff == first->m_height )
+            stacks++;
+    }
+
+    BOOST_CHECK_EQUAL( stacks, 32u );
 }
 
 

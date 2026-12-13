@@ -652,13 +652,18 @@ bool EXPORTER_STEP::buildFootprint3DShapes( FOOTPRINT* aFootprint, const VECTOR2
         }
     }
 
-    if( aFootprint->HasBody() && aFootprint->GetBody()->GetExtruded()->m_show )
+    for( const PCB_3D_BODY* bodyItem : aFootprint->Bodies() )
     {
-        const PCB_3D_BODY*      bodyItem = aFootprint->GetBody();
         const EXTRUDED_3D_BODY* body = bodyItem->GetExtruded();
         SHAPE_POLY_SET          outline;
 
-        if( GetExtrusionOutline( aFootprint, outline ) && outline.OutlineCount() > 0 )
+        if( !body->m_show )
+            continue;
+
+        // The pins through the board belong to the footprint, so its first body alone carries them
+        const bool isPinBody = bodyItem == aFootprint->GetBody();
+
+        if( GetBodyOutline( aFootprint, bodyItem, outline ) && outline.OutlineCount() > 0 )
         {
             VECTOR2I fpPos = aFootprint->GetPosition();
             ApplyExtrusionTransform( outline, body, fpPos );
@@ -692,7 +697,7 @@ bool EXPORTER_STEP::buildFootprint3DShapes( FOOTPRINT* aFootprint, const VECTOR2
             }
 
             // Add metallic pin extrusions for through-hole pads
-            if( standoff > 0 )
+            if( isPinBody && standoff > 0 )
             {
                 try
                 {

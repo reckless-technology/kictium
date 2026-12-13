@@ -1278,8 +1278,11 @@ void RENDER_3D_OPENGL::renderPlaceholderForFootprint( std::list<MODELTORENDER>& 
         return;
 
     // Suppress placeholder if a valid extruded body was built
-    if( m_extrudedBodyLists.count( aFootprint ) )
-        return;
+    for( const PCB_3D_BODY* body : aFootprint->Bodies() )
+    {
+        if( m_extrudedBodyLists.count( body ) )
+            return;
+    }
 
     BOX2I localBox = CalcPlaceholderLocalBox( aFootprint );
 
@@ -1362,11 +1365,12 @@ void RENDER_3D_OPENGL::renderExtrudedBodies( bool aTransparentPass )
     EDA_3D_VIEWER_SETTINGS::RENDER_SETTINGS& extCfg = m_boardAdapter.m_Cfg->m_Render;
     const SFVEC3F                            extSelColor = m_boardAdapter.GetColor( extCfg.opengl_selection_color );
 
-    for( auto& [fp, renderListDef] : m_extrudedBodyLists )
+    for( auto& [bodyItem, renderListDef] : m_extrudedBodyLists )
     {
-        const EXTRUDED_3D_BODY* body = fp->GetBody() ? fp->GetBody()->GetExtruded() : nullptr;
+        const FOOTPRINT*        fp = bodyItem->GetParentFootprint();
+        const EXTRUDED_3D_BODY* body = bodyItem->GetExtruded();
 
-        if( !body )
+        if( !fp )
             continue;
 
         if( !renderListDef )
@@ -1411,7 +1415,8 @@ void RENDER_3D_OPENGL::renderExtrudedBodies( bool aTransparentPass )
         OglSetMaterial( mat, 1.0f, highlight, extSelColor );
         renderList->DrawAll();
 
-        auto pegIt = m_extrudedPegLists.find( fp );
+        // The pegs were built with the footprint's first body and take its material
+        auto pegIt = bodyItem == fp->GetBody() ? m_extrudedPegLists.find( fp ) : m_extrudedPegLists.end();
 
         if( pegIt != m_extrudedPegLists.end() && pegIt->second )
         {

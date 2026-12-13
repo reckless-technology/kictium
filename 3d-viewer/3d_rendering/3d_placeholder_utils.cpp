@@ -261,10 +261,26 @@ static bool buildPadBoundingBox( const FOOTPRINT* aFootprint, SHAPE_POLY_SET& aO
 
 bool GetExtrusionOutline( const FOOTPRINT* aFootprint, SHAPE_POLY_SET& aOutline, PCB_LAYER_ID aLayerOverride )
 {
+    return GetBodyOutline( aFootprint, aFootprint->GetBody(), aOutline, aLayerOverride );
+}
+
+
+bool GetBodyOutline( const FOOTPRINT* aFootprint, const PCB_3D_BODY* aBody, SHAPE_POLY_SET& aOutline,
+                     PCB_LAYER_ID aLayerOverride )
+{
     aOutline.RemoveAllContours();
 
-    const EXTRUDED_3D_BODY* body = aFootprint->GetBody() ? aFootprint->GetBody()->GetExtruded() : nullptr;
-    PCB_LAYER_ID            extLayer =
+    const EXTRUDED_3D_BODY* body = aBody ? aBody->GetExtruded() : nullptr;
+
+    // A body with an outline of its own extrudes that, unless a layer is asked for by name
+    if( body && body->HasOwnOutline() && aLayerOverride == UNDEFINED_LAYER )
+    {
+        aOutline = aBody->GetBoardOutline();
+        aOutline.Simplify();
+        return aOutline.OutlineCount() > 0;
+    }
+
+    PCB_LAYER_ID extLayer =
             ( aLayerOverride != UNDEFINED_LAYER ) ? aLayerOverride : ( body ? body->m_layer : UNDEFINED_LAYER );
 
     // Explicit pin bounding box mode

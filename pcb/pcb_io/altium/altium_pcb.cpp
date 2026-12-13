@@ -34,6 +34,7 @@
 #include <board_design_settings_defaults.h>
 #include <project/net_settings.h>
 #include <footprint.h>
+#include <pcb_3d_body.h>
 #include <layer_range.h>
 #include <layer_utils.h>
 #include <pcb_dimension.h>
@@ -56,6 +57,7 @@
 
 #include <board_stackup_manager/stackup_predefined_prms.h>
 
+#include <algorithm>
 #include <cmath>
 #include <set>
 
@@ -2873,11 +2875,67 @@ double normalizeAngleDegrees( double Angle, double aMin, double aMax )
 }
 
 
+bool ALTIUM_PCB::HelperCreateExtrudedBody( FOOTPRINT* aFootprint, const ACOMPONENTBODY6& aElem )
+{
+    // MODEL.MODELTYPE 0 is an extruded outline; a STEP model is 1 and Altium's cylinder and sphere are 2 and 3
+    if( aElem.modelType != 0 )
+        return false;
+
+    if( aElem.outline.size() < 3 || aElem.overall_height <= aElem.standoff_height )
+        return false;
+
+    // Kictium extrudes a body from the side its footprint is on; one Altium projects through the board is not drawn
+    if( ( aElem.body_projection == 1 ) != aFootprint->IsFlipped() )
+    {
+        if( m_reporter )
+        {
+            m_reporter->Report( wxString::Format( _( "A 3D body of %s projects to the other side of the board and "
+                                                     "was not imported." ),
+                                                  aFootprint->GetReference() ),
+                                RPT_SEVERITY_WARNING );
+        }
+
+        return false;
+    }
+
+    SHAPE_LINE_CHAIN chain;
+
+    for( const ALTIUM_VERTICE& vertex : aElem.outline )
+        chain.Append( vertex.position );
+
+    chain.SetClosed( true );
+
+    SHAPE_POLY_SET outline;
+    outline.AddOutline( chain );
+
+    PCB_3D_BODY* body = new PCB_3D_BODY( aFootprint );
+    aFootprint->Add( body, ADD_MODE::APPEND );
+
+    // Added first, so the board outline is taken into the footprint's frame
+    body->SetBoardOutline( outline );
+
+    EXTRUDED_3D_BODY& extruded = *body->MutableExtruded();
+    extruded.m_height = aElem.overall_height;
+    extruded.m_standoff = aElem.standoff_height;
+
+    // BODYCOLOR3D is a Windows color: red in the low byte, blue in the third
+    const int color = aElem.body_color_3d;
+    extruded.m_color =
+            KIGFX::COLOR4D( ( color & 0xFF ) / 255.0, ( ( color >> 8 ) & 0xFF ) / 255.0,
+                            ( ( color >> 16 ) & 0xFF ) / 255.0, std::clamp( aElem.body_opacity_3d, 0.0, 1.0 ) );
+
+    return true;
+}
+
+
 void ALTIUM_PCB::ConvertComponentBody6ToFootprintItem( const ALTIUM_PCB_COMPOUND_FILE& aAltiumPcbFile,
                                                        FOOTPRINT* aFootprint, const ACOMPONENTBODY6& aElem )
 {
     if( m_progressReporter )
         m_progressReporter->Report( _( "Loading component 3D models..." ) );
+
+    if( HelperCreateExtrudedBody( aFootprint, aElem ) )
+        return;
 
     FP_3DMODEL modelSettings;
 
@@ -2985,6 +3043,10 @@ void ALTIUM_PCB::ParseComponentsBodies6Data( const ALTIUM_PCB_COMPOUND_FILE& aAl
         }
 
         FOOTPRINT* footprint = m_components.at( elem.component );
+
+        if( HelperCreateExtrudedBody( footprint, elem ) )
+            continue;
+
         FP_3DMODEL modelSettings;
 
         if( elem.modelIsEmbedded )

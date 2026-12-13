@@ -27,6 +27,7 @@
 class FOOTPRINT;
 class SHAPE_POLY_SET;
 class EXTRUDED_3D_BODY;
+class PCB_3D_BODY;
 enum class EXTRUSION_MATERIAL;
 
 struct EXTRUSION_MATERIAL_PROPS
@@ -55,6 +56,13 @@ BOX2I CalcPlaceholderLocalBox( const FOOTPRINT* aFootprint );
  */
 bool GetExtrusionOutline( const FOOTPRINT* aFootprint, SHAPE_POLY_SET& aOutline,
                           PCB_LAYER_ID aLayerOverride = UNDEFINED_LAYER );
+
+/**
+ * Get one body's extrusion outline in board coordinates: its own outline when it has one, otherwise the outline its
+ * layer names on the footprint, as GetExtrusionOutline() finds the first body's.
+ */
+bool GetBodyOutline( const FOOTPRINT* aFootprint, const PCB_3D_BODY* aBody, SHAPE_POLY_SET& aOutline,
+                     PCB_LAYER_ID aLayerOverride = UNDEFINED_LAYER );
 
 /**
  * Get the hole outline polygons for extruded pin rendering.
