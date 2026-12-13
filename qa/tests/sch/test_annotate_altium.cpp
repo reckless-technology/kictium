@@ -379,7 +379,11 @@ public:
     {
         SCH_ANNOTATE_OPTIONS options;
         options.m_packageCompletion = aCompletion;
+        return Proposed( options );
+    }
 
+    std::string Proposed( const SCH_ANNOTATE_OPTIONS& options )
+    {
         std::map<wxUniChar, wxString> byName;
 
         for( const SCH_ANNOTATION_CHANGE& change : PlanAnnotation( *m_schematic, options ) )
@@ -392,6 +396,9 @@ public:
 
         return text;
     }
+
+    KIID_PATH RootSheet() { return m_schematic->Hierarchy().at( 0 ).Path(); }
+    KIID_PATH SubSheet() { return m_schematic->Hierarchy().at( 1 ).Path(); }
 };
 } // namespace
 
@@ -418,6 +425,59 @@ BOOST_AUTO_TEST_CASE( PerSheetCompletesOnlyThePackageOnItsSheet )
 BOOST_AUTO_TEST_CASE( NoneLeavesExistingPackagesAlone )
 {
     BOOST_CHECK_EQUAL( Proposed( PACKAGE_COMPLETION::NONE ), "2=U2B 3=U2C" );
+}
+
+
+BOOST_AUTO_TEST_SUITE_END()
+
+
+// Altium's per-sheet Start Index, beside the numbering method: the method fills each sheet's start, and a sheet's own
+// start wins (#230)
+BOOST_FIXTURE_TEST_SUITE( AnnotateSheetStartIndexes, COMPLETE_PACKAGES_FIXTURE )
+
+
+BOOST_AUTO_TEST_CASE( ASheetStartsItsNumbersWhereItsStartIndexSays )
+{
+    SCH_ANNOTATE_OPTIONS options;
+
+    // From 50 on the sub-sheet, unit C cannot join U1 and starts U50
+    options.m_sheetStartIndexes[SubSheet()] = 50;
+    BOOST_CHECK_EQUAL( Proposed( options ), "2=U1B 3=U50C" );
+
+    // From 10 on the root sheet, unit B passes U1 by; the sub-sheet, with no start of its own, still completes U1
+    options.m_sheetStartIndexes.clear();
+    options.m_sheetStartIndexes[RootSheet()] = 10;
+    BOOST_CHECK_EQUAL( Proposed( options ), "2=U10B 3=U1C" );
+}
+
+
+BOOST_AUTO_TEST_CASE( ASheetsOwnStartWinsOverTheNumberingMethod )
+{
+    SCH_ANNOTATE_OPTIONS options;
+    options.m_numbering = SHEET_NUMBER_X_100;
+
+    // The method alone: sheet 1 from 101, sheet 2 from 201
+    BOOST_CHECK_EQUAL( Proposed( options ), "2=U101B 3=U201C" );
+
+    // The sub-sheet's own start wins
+    options.m_sheetStartIndexes[SubSheet()] = 7;
+    BOOST_CHECK_EQUAL( Proposed( options ), "2=U101B 3=U7C" );
+}
+
+
+BOOST_AUTO_TEST_CASE( TheProjectKeepsTheStartsOfTheSheetsStillThere )
+{
+    std::map<KIID_PATH, int> starts{ { RootSheet(), 10 }, { SubSheet(), 300 } };
+
+    std::vector<wxString> stored = SheetStartIndexesForProject( starts );
+    BOOST_CHECK_EQUAL( stored.size(), 2u );
+
+    // A sheet gone from the hierarchy, and a broken entry, are dropped
+    stored.push_back( wxS( "/00000000-0000-0000-0000-000000000099 5" ) );
+    stored.push_back( wxS( "nonsense" ) );
+
+    const std::map<KIID_PATH, int> read = SheetStartIndexesFromProject( stored, { RootSheet(), SubSheet() } );
+    BOOST_CHECK( read == starts );
 }
 
 

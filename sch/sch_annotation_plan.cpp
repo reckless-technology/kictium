@@ -211,6 +211,17 @@ std::vector<wxString> IgnoredSheetsForProject( const std::set<KIID_PATH>& aIgnor
 }
 
 
+std::vector<wxString> SheetStartIndexesForProject( const std::map<KIID_PATH, int>& aStarts )
+{
+    std::vector<wxString> stored;
+
+    for( const auto& [path, start] : aStarts )
+        stored.push_back( wxString::Format( wxT( "%s %d" ), path.AsString(), start ) );
+
+    return stored;
+}
+
+
 std::set<KIID_PATH> IgnoredSheetsFromProject( const std::vector<wxString>&  aStored,
                                               const std::vector<KIID_PATH>& aHierarchy )
 {
@@ -223,6 +234,30 @@ std::set<KIID_PATH> IgnoredSheetsFromProject( const std::vector<wxString>&  aSto
     }
 
     return ignored;
+}
+
+
+std::map<KIID_PATH, int> SheetStartIndexesFromProject( const std::vector<wxString>&  aStored,
+                                                       const std::vector<KIID_PATH>& aHierarchy )
+{
+    std::map<KIID_PATH, int> starts;
+
+    for( const wxString& entry : aStored )
+    {
+        wxString path = entry.BeforeLast( ' ' );
+        long     start = 0;
+
+        if( !entry.AfterLast( ' ' ).ToLong( &start ) || start < 1 )
+            continue;
+
+        for( const KIID_PATH& sheet : aHierarchy )
+        {
+            if( sheet.AsString() == path )
+                starts[sheet] = static_cast<int>( start );
+        }
+    }
+
+    return starts;
 }
 
 
@@ -283,6 +318,7 @@ std::vector<SCH_ANNOTATION_CHANGE> PlanAnnotation( SCHEMATIC& aSchematic, const 
     std::vector<SYMBOL_STATE> before = captureStates( sheets );
 
     references.SetPackageCompletion( aOptions.m_packageCompletion );
+    references.SetSheetStartIndexes( aOptions.m_sheetStartIndexes );
 
     // The scope only decides whether the symbols outside the list count as taken, which they do when some are left out
     AnnotateReferences( references, std::move( lockedUnits ), aSchematic,

@@ -891,11 +891,17 @@ void SCH_REFERENCE_LIST::Annotate( bool aUseSheetNum, int aSheetIntervalId, int 
     // calculate the last used number for this reference prefix:
     int minRefId;
 
-    // when using sheet number, ensure ref number >= sheet number* aSheetIntervalId
-    if( aUseSheetNum )
-        minRefId = m_flatList[first].m_sheetNum * aSheetIntervalId + 1;
-    else
-        minRefId = aStartNumber + 1;
+    // The first number on a sheet: the sheet's own start index when it has one (it wins), otherwise the method's.
+    // When using sheet number, ensure ref number >= sheet number * aSheetIntervalId.
+    auto startOf = [&]( const SCH_REFERENCE& aRef )
+    {
+        if( auto start = m_sheetStartIndexes.find( aRef.GetSheetPath().Path() ); start != m_sheetStartIndexes.end() )
+            return std::max( 1, start->second );
+
+        return aUseSheetNum ? aRef.m_sheetNum * aSheetIntervalId + 1 : aStartNumber + 1;
+    };
+
+    minRefId = startOf( m_flatList[first] );
 
 
     for( unsigned ii = 0; ii < m_flatList.size(); ii++ )
@@ -927,17 +933,16 @@ void SCH_REFERENCE_LIST::Annotate( bool aUseSheetNum, int aSheetIntervalId, int 
                 break;
         }
 
-        if( ( m_flatList[first].CompareRef( ref_unit ) != 0 )
-            || ( aUseSheetNum && ( m_flatList[first].m_sheetNum != ref_unit.m_sheetNum ) ) )
+        // A sheet with a start of its own starts its numbers again, whatever the method
+        const bool isNewSheet = ( aUseSheetNum || !m_sheetStartIndexes.empty() )
+                                && m_flatList[first].GetSheetPath().Path() != ref_unit.GetSheetPath().Path();
+
+        if( m_flatList[first].CompareRef( ref_unit ) != 0
+            || ( aUseSheetNum && m_flatList[first].m_sheetNum != ref_unit.m_sheetNum ) || isNewSheet )
         {
             // New reference found: we need a new ref number for this reference
             first = ii;
-
-            // when using sheet number, ensure ref number >= sheet number* aSheetIntervalId
-            if( aUseSheetNum )
-                minRefId = ref_unit.m_sheetNum * aSheetIntervalId + 1;
-            else
-                minRefId = aStartNumber + 1;
+            minRefId = startOf( ref_unit );
         }
 
         // Find references greater than current reference (unless not annotated)

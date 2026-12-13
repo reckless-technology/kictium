@@ -113,6 +113,9 @@ public:
     /// Annotation orders symbols by where their designators are, not where the symbols are (#230)
     bool m_AnnotateByDesignatorLocation = false;
 
+    /// The Annotate dialog's per-sheet start indexes, "<instance path> <index>" (#230)
+    std::vector<wxString> m_AnnotateSheetStartIndexes;
+
     int m_SubpartIdSeparator; // the separator char between the subpart id and the
                               //   reference like U1A, U1.A or U1-A
     int m_SubpartFirstId;     // the ASCII char value to calculate the subpart symbol
