@@ -39,6 +39,7 @@
 #endif
 
 #include <wx/choice.h>
+#include <wx/display.h>
 #include <wx/evtloop.h>
 #include <wx/panel.h>
 #include <wx/sizer.h>
@@ -196,6 +197,20 @@ void checkCommonPageLayout( bool aIsEditorExpanded )
                                           page->GetSize().x, page->GetSize().y, page->GetMinSize().x,
                                           page->GetMinSize().y, page->GetBestSize().x, page->GetBestSize().y,
                                           dialog->GetDPIScaleFactor(), dialog->GetContentScaleFactor() );
+
+    // A dialog's minimum is held inside the display it is on, so a small screen can make it shorter than its page
+    const int displayIndex = wxDisplay::GetFromWindow( dialog );
+
+    if( displayIndex != wxNOT_FOUND )
+    {
+        const wxRect displayArea = wxDisplay( static_cast<unsigned int>( displayIndex ) ).GetClientArea();
+        evidence << wxString::Format( wxS( ", display %d client area %d,%d %dx%d" ), displayIndex, displayArea.x,
+                                      displayArea.y, displayArea.width, displayArea.height );
+    }
+    else
+    {
+        evidence << wxS( ", on no display" );
+    }
 
     if( wxSizer* pageSizer = page->GetSizer() )
     {
