@@ -41,6 +41,7 @@
 #include <wx/choice.h>
 #include <wx/evtloop.h>
 #include <wx/panel.h>
+#include <wx/sizer.h>
 #include <wx/statbox.h>
 #include <wx/statline.h>
 
@@ -186,6 +187,43 @@ void checkCommonPageLayout( bool aIsEditorExpanded )
     std::vector<wxWindow*> controls;
     collectControls( page, controls );
 
+    // What a failure needs to tell a real layout fault from a dialog measured smaller than it would be shown: the
+    // sizes of the dialog and the page, the rendering row's sizer, and the scale (#631)
+    wxString evidence = wxString::Format( wxS( "; dialog %dx%d client %dx%d minimum %dx%d, page %dx%d minimum %dx%d "
+                                               "best %dx%d, DPI scale %.3f, content scale %.3f" ),
+                                          dialog->GetSize().x, dialog->GetSize().y, dialog->GetClientSize().x,
+                                          dialog->GetClientSize().y, dialog->GetMinSize().x, dialog->GetMinSize().y,
+                                          page->GetSize().x, page->GetSize().y, page->GetMinSize().x,
+                                          page->GetMinSize().y, page->GetBestSize().x, page->GetBestSize().y,
+                                          dialog->GetDPIScaleFactor(), dialog->GetContentScaleFactor() );
+
+    if( wxSizer* pageSizer = page->GetSizer() )
+    {
+        const wxSize pageSizerMinimum = pageSizer->GetMinSize();
+        evidence << wxString::Format( wxS( ", page sizer minimum %dx%d" ), pageSizerMinimum.x, pageSizerMinimum.y );
+    }
+
+    for( wxWindow* control : controls )
+    {
+        wxChoice* choice = dynamic_cast<wxChoice*>( control );
+
+        // The canvas type's choice, alone in the rendering row's sizer
+        if( !choice || choice->FindString( _( "Accelerated Graphics" ) ) == wxNOT_FOUND )
+            continue;
+
+        if( wxSizer* rendering = choice->GetContainingSizer() )
+        {
+            const wxPoint position = rendering->GetPosition();
+            const wxSize  size = rendering->GetSize();
+            const wxSize  minimum = rendering->GetMinSize();
+
+            evidence << wxString::Format( wxS( ", rendering sizer at %d,%d %dx%d minimum %dx%d" ), position.x,
+                                          position.y, size.x, size.y, minimum.x, minimum.y );
+        }
+    }
+
+    BOOST_TEST_MESSAGE( "layout" << evidence );
+
 
     for( size_t ii = 0; ii < controls.size(); ++ii )
     {
@@ -194,7 +232,7 @@ void checkCommonPageLayout( bool aIsEditorExpanded )
         for( size_t jj = ii + 1; jj < controls.size(); ++jj )
         {
             BOOST_CHECK_MESSAGE( !rect.Intersects( rectWithin( page, controls[jj] ) ),
-                                 describe( controls[ii] ) << " overlaps " << describe( controls[jj] ) );
+                                 describe( controls[ii] ) << " overlaps " << describe( controls[jj] ) << evidence );
         }
 
         // A pop-up smaller than its best size cuts off its text or is squashed
@@ -205,7 +243,8 @@ void checkCommonPageLayout( bool aIsEditorExpanded )
             BOOST_TEST_MESSAGE( describe( choice ) << ", best " << best.x << "x" << best.y );
 
             BOOST_CHECK_MESSAGE( choice->GetSize().x >= best.x && choice->GetSize().y >= best.y,
-                                 describe( choice ) << " is smaller than its best size " << best.x << "x" << best.y );
+                                 describe( choice )
+                                         << " is smaller than its best size " << best.x << "x" << best.y << evidence );
         }
     }
 
