@@ -192,8 +192,16 @@ KiCad's board setting, and Optimal void rotation, disabled until a capture says 
 Remove islands less than are KiCad's island choice (`POLYGON_POURS::IslandRemovalFor`): dead copper removed is Always,
 otherwise small islands removed is Below area limit, and neither is Never. KiCad's islands are copper connected to
 nothing; the capture does not say whether Altium's area rule also takes small connected islands, so it does not here.
-Remove necks less than is KiCad's minimum width: unticked, it is the smallest width the filler accepts. Keys taken: none
-(the roots `T` and `G` already existed; `O` and `E` are new second-level mnemonics inside Tools > Polygon Pours).
+Remove necks less than is KiCad's minimum width: unticked, it is the smallest width the filler accepts. The filler makes
+Altium's hatched-pour options, each a zone custom property absent for KiCad's own hatch (`ZONE::GetHatchFillLines`,
+`IsSurroundingPadsWithOctagons`, `GetMinPrimitiveLength`). Horizontal and Vertical hatch (`kictium_hatch_lines`) cut
+strips right across the fill instead of square holes, leaving lines one way along or across the hatch orientation; a
+strip is kept out of the rings around pads rather than dropped, which would leave a solid band. Surround Pads With
+Octagons (`kictium_pad_surround`) makes the ring that joins a round pad to the hatch an octagon, flats on the axes and
+diagonals, and cuts the corners of a shaped pad's ring square. Min Prim Length (`kictium_min_prim_length`) leaves out a
+piece of hatch whose longest extent is shorter than it; a stub still joined to the web is not a piece of its own, so it
+stays. Their controls come with the properties panel's Fill page. Keys taken: none (the roots `T` and `G` already
+existed; `O` and `E` are new second-level mnemonics inside Tools > Polygon Pours).
 
 Edit > Select and DeSelect (#237) have Altium's items and letters, each on the selection tool
 (`PCB_SELECTION_TOOL::selectByScope`). The commands that pick by rule (All on Layer, Free Objects, All Locked, Off Grid
