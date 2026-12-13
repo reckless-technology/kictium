@@ -224,6 +224,14 @@ void checkCommonPageLayout( bool aIsEditorExpanded )
 
     BOOST_TEST_MESSAGE( "layout" << evidence );
 
+    // The page gets the height its sizer needs: a page measured short squeezes its rows onto each other (#243)
+    if( wxSizer* pageSizer = page->GetSizer() )
+    {
+        BOOST_CHECK_MESSAGE( page->GetSize().y >= pageSizer->GetMinSize().y,
+                             "the page is " << page->GetSize().y << " high and its sizer needs "
+                                            << pageSizer->GetMinSize().y << evidence );
+    }
+
 
     for( size_t ii = 0; ii < controls.size(); ++ii )
     {
