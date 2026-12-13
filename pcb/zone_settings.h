@@ -180,6 +180,13 @@ public:
 
     bool m_isOutlineOnly = false; ///< Altium's None fill: an outline only, never filled (#298)
 
+    /// @name Altium's hatched-pour options (#298), as `ZONE::GetHatchFillLines` and the two beside it keep them
+    ///@{
+    HATCH_FILL_LINES m_hatchFillLines = HATCH_FILL_LINES::GRID;
+    bool             m_isSurroundingPadsWithOctagons = false;
+    int              m_minPrimitiveLength = 0; ///< in internal units; 0 keeps every piece
+    ///@}
+
     THIEVING_SETTINGS m_ThievingSettings; // valid when m_FillMode == COPPER_THIEVING
 
     int m_Netcode; // Net code selection for the current zone

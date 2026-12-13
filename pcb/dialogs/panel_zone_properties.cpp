@@ -251,8 +251,16 @@ bool PANEL_ZONE_PROPERTIES::TransferZoneSettingsToWindow()
         m_fillModeChoice->Enable( !m_isTeardrop );
     }
 
+    m_hatchLines = m_settings->m_hatchFillLines;
     m_gridStyleRotation.SetUnits( EDA_UNITS::DEGREES );
     m_gridStyleRotation.SetAngleValue( m_settings->m_HatchOrientation );
+    showHatchMode();
+
+    if( m_padSurroundChoice )
+        m_padSurroundChoice->SetSelection( m_settings->m_isSurroundingPadsWithOctagons ? 1 : 0 );
+
+    if( m_minPrimitiveLength )
+        m_minPrimitiveLength->SetValue( m_settings->m_minPrimitiveLength );
     m_gridStyleThickness.SetValue( m_settings->m_HatchThickness );
     m_gridStyleGap.SetValue( m_settings->m_HatchGap );
 
@@ -524,6 +532,15 @@ bool PANEL_ZONE_PROPERTIES::AcceptOptions( bool aUseExportableSetupOnly )
 
     m_settings->m_isOutlineOnly = m_fillModeChoice && m_fillModeChoice->GetSelection() == NO_FILL;
     m_settings->m_HatchOrientation = m_gridStyleRotation.GetAngleValue();
+
+    // The lines as the Hatch Mode last set them: an orientation edited by hand keeps them, and its angle with them
+    m_settings->m_hatchFillLines = m_hatchLines;
+
+    if( m_padSurroundChoice )
+        m_settings->m_isSurroundingPadsWithOctagons = m_padSurroundChoice->GetSelection() == 1;
+
+    if( m_minPrimitiveLength )
+        m_settings->m_minPrimitiveLength = std::max( 0, m_minPrimitiveLength->GetIntValue() );
     m_settings->m_HatchThickness = m_gridStyleThickness.GetIntValue();
     m_settings->m_HatchGap = m_gridStyleGap.GetIntValue();
     m_settings->m_HatchSmoothingLevel = m_spinCtrlSmoothLevel->GetValue();
@@ -549,6 +566,9 @@ void PANEL_ZONE_PROPERTIES::onHatched( wxCommandEvent& event [[maybe_unused]] )
     m_spinCtrlSmoothLevel->Enable( enable );
     m_staticTextGridSmootingVal->Enable( enable );
     m_spinCtrlSmoothValue->Enable( enable );
+
+    for( wxWindow* window : m_hatchFields )
+        window->Enable( enable );
     m_offsetOverridesLabel->Enable( enable );
     m_layerSpecificOverrides->Enable( enable );
     m_bpAddCustomLayer->Enable( enable );
@@ -616,9 +636,76 @@ void PANEL_ZONE_PROPERTIES::buildAltiumPourOptions()
         fillModeRow->Add( m_fillModeChoice, 1, wxALIGN_CENTER_VERTICAL );
         fillGrid->Add( fillModeRow, wxGBPosition( 0, 0 ), wxGBSpan( 1, 3 ), wxEXPAND | wxALL, 5 );
 
+        // Altium's Hatched tab: Hatch Mode beside the orientation it sets, KiCad's hatch rows moved down one for it,
+        // then Surround Pads With and Min Prim Length after them. Enabled for Hatched, hidden for None.
+        for( int gridRow = 5; gridRow >= 1; --gridRow )
+        {
+            for( int column = 0; column < 3; ++column )
+            {
+                if( wxGBSizerItem* item = fillGrid->FindItemAtPosition( wxGBPosition( gridRow, column ) ) )
+                    item->SetPos( wxGBPosition( gridRow + 1, column ) );
+            }
+        }
+
+        auto addHatchRow = [&]( int aRow, const wxString& aLabel, wxWindow* aControl, wxStaticText* aUnits )
+        {
+            wxStaticText* label = new wxStaticText( page, wxID_ANY, aLabel );
+
+            fillGrid->Add( label, wxGBPosition( aRow, 0 ), wxGBSpan( 1, 1 ),
+                           wxALIGN_CENTER_VERTICAL | wxBOTTOM | wxLEFT, 5 );
+            fillGrid->Add( aControl, wxGBPosition( aRow, 1 ), wxGBSpan( 1, aUnits ? 1 : 2 ),
+                           wxEXPAND | wxBOTTOM | wxRIGHT | wxLEFT | wxALIGN_CENTER_VERTICAL, 5 );
+            m_hatchFields.push_back( label );
+            m_hatchFields.push_back( aControl );
+
+            if( aUnits )
+            {
+                fillGrid->Add( aUnits, wxGBPosition( aRow, 2 ), wxGBSpan( 1, 1 ),
+                               wxALIGN_CENTER_VERTICAL | wxBOTTOM | wxRIGHT, 5 );
+                m_hatchFields.push_back( aUnits );
+            }
+
+            return label;
+        };
+
+        wxString hatchModes[] = { _( "90 Degree" ), _( "45 Degree" ), _( "Horizontal" ), _( "Vertical" ) };
+
+        m_hatchModeChoice = new wxChoice( page, wxID_ANY, wxDefaultPosition, wxDefaultSize, 4, hatchModes );
+        m_hatchModeChoice->SetToolTip( _( "90 and 45 Degree hatch both ways and set the orientation; Horizontal and "
+                                          "Vertical hatch one way, along or across it. None is chosen at any other "
+                                          "orientation" ) );
+        addHatchRow( 1, _( "Hatch mode:" ), m_hatchModeChoice, nullptr );
+
+        wxString padSurrounds[] = { _( "Arcs" ), _( "Octagons" ) };
+
+        m_padSurroundChoice = new wxChoice( page, wxID_ANY, wxDefaultPosition, wxDefaultSize, 2, padSurrounds );
+        m_padSurroundChoice->SetToolTip( _( "The shape of the ring that joins a pad to the hatch" ) );
+        addHatchRow( 7, _( "Surround pads with:" ), m_padSurroundChoice, nullptr );
+
+        wxTextCtrl*   minPrimitiveCtrl = new wxTextCtrl( page, wxID_ANY, wxEmptyString );
+        wxStaticText* minPrimitiveUnits = new wxStaticText( page, wxID_ANY, _( "mm" ) );
+        wxStaticText* minPrimitiveLabel =
+                addHatchRow( 8, _( "Min prim length:" ), minPrimitiveCtrl, minPrimitiveUnits );
+
+        minPrimitiveCtrl->SetToolTip( _( "Pieces of hatch shorter than this are left out; 0 keeps them all" ) );
+        m_minPrimitiveLength =
+                std::make_unique<UNIT_BINDER>( m_frame, minPrimitiveLabel, minPrimitiveCtrl, minPrimitiveUnits );
+
+        m_hatchModeChoice->Bind( wxEVT_CHOICE,
+                                 [this]( wxCommandEvent& )
+                                 {
+                                     onHatchMode();
+                                 } );
+        m_tcGridStyleOrientation->Bind( wxEVT_TEXT,
+                                        [this]( wxCommandEvent& aEvent )
+                                        {
+                                            showHatchMode();
+                                            aEvent.Skip();
+                                        } );
+
         // Altium's None tab has these; a pour here that is None is never filled, so they are shown greyed
         const wxString unused = _( "Not used: a pour with no fill has only its outline" );
-        int            row = 6;
+        int            row = 9;
 
         auto addGreyed = [&]( const wxString& aLabel, wxWindow* aControl )
         {
@@ -725,6 +812,33 @@ void PANEL_ZONE_PROPERTIES::buildAltiumPourOptions()
 }
 
 
+void PANEL_ZONE_PROPERTIES::onHatchMode()
+{
+    if( !m_hatchModeChoice || m_hatchModeChoice->GetSelection() == wxNOT_FOUND )
+        return;
+
+    EDA_ANGLE orientation = m_gridStyleRotation.GetAngleValue();
+
+    POLYGON_POURS::ApplyHatchMode( static_cast<POLYGON_POURS::HATCH_MODE>( m_hatchModeChoice->GetSelection() ),
+                                   m_hatchLines, orientation );
+
+    if( orientation != m_gridStyleRotation.GetAngleValue() )
+        m_gridStyleRotation.SetAngleValue( orientation );
+}
+
+
+void PANEL_ZONE_PROPERTIES::showHatchMode()
+{
+    if( !m_hatchModeChoice )
+        return;
+
+    const std::optional<POLYGON_POURS::HATCH_MODE> mode =
+            POLYGON_POURS::HatchModeFor( m_hatchLines, m_gridStyleRotation.GetAngleValue() );
+
+    m_hatchModeChoice->SetSelection( mode ? static_cast<int>( *mode ) : wxNOT_FOUND );
+}
+
+
 void PANEL_ZONE_PROPERTIES::onFillMode()
 {
     if( !m_fillModeChoice )
@@ -739,6 +853,9 @@ void PANEL_ZONE_PROPERTIES::onFillMode()
 
     for( wxWindow* window : m_noFillFields )
         window->Show( mode == NO_FILL );
+
+    for( wxWindow* window : m_hatchFields )
+        window->Show( mode != NO_FILL );
 
     if( DIALOG_SHIM* dlg = dynamic_cast<DIALOG_SHIM*>( wxGetTopLevelParent( this ) ) )
         dlg->Layout();

@@ -110,6 +110,12 @@ bool ZONE_SETTINGS::operator==( const ZONE_SETTINGS& aOther ) const
         return false;
     if( m_pourOver != aOther.m_pourOver )
         return false;
+    if( m_hatchFillLines != aOther.m_hatchFillLines )
+        return false;
+    if( m_isSurroundingPadsWithOctagons != aOther.m_isSurroundingPadsWithOctagons )
+        return false;
+    if( m_minPrimitiveLength != aOther.m_minPrimitiveLength )
+        return false;
     if( m_ZoneClearance != aOther.m_ZoneClearance )
         return false;
     if( m_ZoneMinThickness != aOther.m_ZoneMinThickness )
@@ -227,6 +233,9 @@ ZONE_SETTINGS& ZONE_SETTINGS::operator<<( const ZONE& aSource )
     m_minIslandArea = aSource.GetMinIslandArea();
     m_isOutlineOnly = aSource.IsOutlineOnly();
     m_pourOver = aSource.GetPourOver();
+    m_hatchFillLines = aSource.GetHatchFillLines();
+    m_isSurroundingPadsWithOctagons = aSource.IsSurroundingPadsWithOctagons();
+    m_minPrimitiveLength = aSource.GetMinPrimitiveLength();
     m_LayerProperties = aSource.LayerProperties();
 
     // Currently, the teardrop area type is not really a ZONE_SETTINGS parameter,
@@ -279,6 +288,9 @@ void ZONE_SETTINGS::ExportSetting( ZONE& aTarget, bool aFullExport ) const
     aTarget.SetMinIslandArea( GetMinIslandArea() );
     aTarget.SetOutlineOnly( m_isOutlineOnly );
     aTarget.SetPourOver( m_pourOver );
+    aTarget.SetHatchFillLines( m_hatchFillLines );
+    aTarget.SetSurroundingPadsWithOctagons( m_isSurroundingPadsWithOctagons );
+    aTarget.SetMinPrimitiveLength( m_minPrimitiveLength );
 
     // Currently, the teardrop area type is not imported from a ZONE_SETTINGS, because
     // it is not really a ZONE_SETTINGS parameter, but a ZONE parameter only
