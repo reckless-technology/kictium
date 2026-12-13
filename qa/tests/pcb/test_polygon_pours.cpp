@@ -230,6 +230,53 @@ BOOST_AUTO_TEST_CASE( ShelvedStateSurvivesASaveAndAReloadFromTheBoardFileAlone )
 }
 
 
+// The Polygon Pour Manager's Outline Vertices table (#298): a row per corner of each outline and hole, moving a corner,
+// adding one halfway along the edge to the next (the last corner's edge closes back to the first), and removing one,
+// but never below three corners. Each edit marks the pour modified.
+BOOST_AUTO_TEST_CASE( TheOutlineVerticesTableEditsTheCorners )
+{
+    BOARD board;
+    ZONE* pour = addPour( board, F_Cu, 0, true );
+
+    // a square hole in the middle of the square outline
+    pour->Outline()->NewHole();
+    pour->Outline()->Append( 250000, 250000, 0, 0 );
+    pour->Outline()->Append( 750000, 250000, 0, 0 );
+    pour->Outline()->Append( 750000, 750000, 0, 0 );
+
+    std::vector<POLYGON_POURS::OUTLINE_VERTEX> rows = POLYGON_POURS::OutlineVertices( *pour );
+
+    BOOST_REQUIRE_EQUAL( rows.size(), 7u );
+    BOOST_CHECK_EQUAL( rows[0].m_hole, -1 );
+    BOOST_CHECK_EQUAL( rows[3].m_index, 3 );
+    BOOST_CHECK_EQUAL( rows[4].m_hole, 0 );
+    BOOST_CHECK_EQUAL( rows[4].m_index, 0 );
+    BOOST_CHECK( rows[1].m_position == VECTOR2I( 1000000, 0 ) );
+    BOOST_CHECK( !POLYGON_POURS::IsModified( *pour ) );
+
+    BOOST_CHECK( POLYGON_POURS::MoveOutlineVertex( *pour, 1, VECTOR2I( 1200000, -100000 ) ) );
+    BOOST_CHECK( pour->Outline()->COutline( 0 ).CPoint( 1 ) == VECTOR2I( 1200000, -100000 ) );
+    BOOST_CHECK( POLYGON_POURS::IsModified( *pour ) );
+
+    // adding after the outline's last corner goes halfway back to its first, in the outline, not the hole
+    BOOST_CHECK( POLYGON_POURS::InsertOutlineVertex( *pour, 3 ) );
+    rows = POLYGON_POURS::OutlineVertices( *pour );
+    BOOST_REQUIRE_EQUAL( rows.size(), 8u );
+    BOOST_CHECK_EQUAL( rows[4].m_hole, -1 );
+    BOOST_CHECK( rows[4].m_position == VECTOR2I( 0, 500000 ) );
+    BOOST_CHECK_EQUAL( pour->Outline()->CHole( 0, 0 ).PointCount(), 3 );
+
+    // the hole has three corners, so none can go; the outline has five, so one can
+    BOOST_CHECK( !POLYGON_POURS::RemoveOutlineVertex( *pour, 6 ) );
+    BOOST_CHECK_EQUAL( pour->Outline()->CHole( 0, 0 ).PointCount(), 3 );
+    BOOST_CHECK( POLYGON_POURS::RemoveOutlineVertex( *pour, 4 ) );
+    BOOST_CHECK_EQUAL( pour->Outline()->COutline( 0 ).PointCount(), 4 );
+
+    BOOST_CHECK( !POLYGON_POURS::MoveOutlineVertex( *pour, 7, VECTOR2I( 0, 0 ) ) );
+    BOOST_CHECK( !POLYGON_POURS::InsertOutlineVertex( *pour, 7 ) );
+}
+
+
 /// The state is a custom property, which the board file format has for every item and every KiCad version reads and
 /// writes back: a board that is loaded and saved again, as any version does, keeps it byte for byte.
 BOOST_AUTO_TEST_CASE( ShelvedStateIsACustomPropertyThatRoundTrips )

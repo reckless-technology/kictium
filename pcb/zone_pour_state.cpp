@@ -22,6 +22,7 @@
 #include <set>
 
 #include <board.h>
+#include <geometry/shape_poly_set.h>
 #include <zone.h>
 #include <wx/intl.h>
 
@@ -164,6 +165,95 @@ wxString RestoreCaption( const COUNTS& aCounts )
 wxString RepouringStatusText()
 {
     return _( "Repouring all polygons..." );
+}
+
+
+std::vector<OUTLINE_VERTEX> OutlineVertices( const ZONE& aZone )
+{
+    std::vector<OUTLINE_VERTEX> vertices;
+    const SHAPE_POLY_SET*       outlines = aZone.Outline();
+
+    for( int outline = 0; outline < outlines->OutlineCount(); ++outline )
+    {
+        for( int hole = -1; hole < outlines->HoleCount( outline ); ++hole )
+        {
+            const SHAPE_LINE_CHAIN& chain = hole < 0 ? outlines->COutline( outline ) : outlines->CHole( outline, hole );
+
+            for( int index = 0; index < chain.PointCount(); ++index )
+                vertices.push_back( { outline, hole, index, chain.CPoint( index ) } );
+        }
+    }
+
+    return vertices;
+}
+
+
+namespace
+{
+    /// The outline or hole a row of the table is a corner of
+    SHAPE_LINE_CHAIN& contourOf( ZONE& aZone, const OUTLINE_VERTEX& aVertex )
+    {
+        SHAPE_POLY_SET* outlines = aZone.Outline();
+
+        return aVertex.m_hole < 0 ? outlines->Outline( aVertex.m_outline )
+                                  : outlines->Hole( aVertex.m_outline, aVertex.m_hole );
+    }
+
+
+    /// A changed outline has its hatching redrawn and its pour marked modified
+    void outlineChanged( ZONE& aZone )
+    {
+        aZone.HatchBorder();
+        aZone.SetNeedRefill( true );
+    }
+} // namespace
+
+
+bool MoveOutlineVertex( ZONE& aZone, size_t aRow, const VECTOR2I& aPosition )
+{
+    const std::vector<OUTLINE_VERTEX> vertices = OutlineVertices( aZone );
+
+    if( aRow >= vertices.size() )
+        return false;
+
+    contourOf( aZone, vertices[aRow] ).SetPoint( vertices[aRow].m_index, aPosition );
+    outlineChanged( aZone );
+    return true;
+}
+
+
+bool InsertOutlineVertex( ZONE& aZone, size_t aRow )
+{
+    const std::vector<OUTLINE_VERTEX> vertices = OutlineVertices( aZone );
+
+    if( aRow >= vertices.size() )
+        return false;
+
+    SHAPE_LINE_CHAIN& chain = contourOf( aZone, vertices[aRow] );
+    const int         index = vertices[aRow].m_index;
+    const VECTOR2I    next = chain.CPoint( ( index + 1 ) % chain.PointCount() );
+
+    chain.Insert( index + 1, ( chain.CPoint( index ) + next ) / 2 );
+    outlineChanged( aZone );
+    return true;
+}
+
+
+bool RemoveOutlineVertex( ZONE& aZone, size_t aRow )
+{
+    const std::vector<OUTLINE_VERTEX> vertices = OutlineVertices( aZone );
+
+    if( aRow >= vertices.size() )
+        return false;
+
+    SHAPE_LINE_CHAIN& chain = contourOf( aZone, vertices[aRow] );
+
+    if( chain.PointCount() <= 3 )
+        return false;
+
+    chain.Remove( vertices[aRow].m_index );
+    outlineChanged( aZone );
+    return true;
 }
 
 

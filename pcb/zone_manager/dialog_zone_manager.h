@@ -46,6 +46,7 @@ class ZONE_PREVIEW_NOTEBOOK;
 class ZONE_FILLER;
 class COMMIT;
 class ZONE_PREVIEW_CANVAS;
+class PANEL_ZONE_OUTLINE_VERTICES;
 enum class ZONE_INDEX_MOVEMENT;
 
 
@@ -121,6 +122,7 @@ private:
     PANEL_ZONE_PROPERTIES*                m_panelZoneProperties;
     wxObjectDataPtr<MODEL_ZONES_OVERVIEW> m_modelZonesOverview;
     ZONE_PREVIEW_NOTEBOOK*                m_zonePreviewNotebook;
+    PANEL_ZONE_OUTLINE_VERTICES*          m_panelOutlineVertices = nullptr;
     std::optional<unsigned>               m_priorityDragIndex;
     std::unique_ptr<ZONE_FILLER>          m_filler;
     bool                                  m_isFillingZones;

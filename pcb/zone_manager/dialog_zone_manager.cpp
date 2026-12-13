@@ -49,6 +49,7 @@
 #include <dialogs/panel_zone_properties.h>
 #include <zone_manager/zone_preview_notebook.h>
 #include "dialog_zone_manager.h"
+#include "panel_zone_outline_vertices.h"
 
 
 DIALOG_ZONE_MANAGER::DIALOG_ZONE_MANAGER( PCB_BASE_FRAME* aParent ) :
@@ -85,9 +86,27 @@ DIALOG_ZONE_MANAGER::DIALOG_ZONE_MANAGER( PCB_BASE_FRAME* aParent ) :
     m_panelZoneProperties = new PANEL_ZONE_PROPERTIES( m_zonePanel, aParent, m_zoneSettingsBag );
     m_sizerProperties->Add( m_panelZoneProperties, 1, wxEXPAND, 5 );
 
+    // The preview, and beside it the selected pour's corners (Altium's Outline Vertices, #298), so the dialog keeps
+    // its height
+    wxBoxSizer* previewRow = new wxBoxSizer( wxHORIZONTAL );
+
     m_zonePreviewNotebook = new ZONE_PREVIEW_NOTEBOOK( m_zonePanel, aParent );
-    m_sizerPreview->Add( m_zonePreviewNotebook, 1, wxBOTTOM | wxLEFT | wxRIGHT | wxEXPAND, 5 );
+    previewRow->Add( m_zonePreviewNotebook, 1, wxBOTTOM | wxLEFT | wxRIGHT | wxEXPAND, 5 );
+
+    m_panelOutlineVertices = new PANEL_ZONE_OUTLINE_VERTICES( m_zonePanel, aParent );
+    previewRow->Add( m_panelOutlineVertices, 0, wxEXPAND | wxRIGHT | wxBOTTOM, 5 );
+
+    m_sizerPreview->Add( previewRow, 1, wxEXPAND, 0 );
     m_sizerPreview->Layout();
+    m_panelOutlineVertices->SetOnChanged(
+            [this]( ZONE* aClone )
+            {
+                // The table's Area and Modified, and the preview, follow the outline
+                if( wxDataViewItem item = m_modelZonesOverview->GetItemByZone( aClone ); item.IsOk() )
+                    m_modelZonesOverview->RowChanged( m_modelZonesOverview->GetRow( item ) );
+
+                m_zonePreviewNotebook->OnZoneSelectionChanged( aClone );
+            } );
 
     // room for the Area, Shelved and Modified columns beside Name, Net and Layers
     m_listPanel->SetMinSize( wxSize( FromDIP( 470 ), -1 ) );
@@ -294,6 +313,9 @@ void DIALOG_ZONE_MANAGER::OnZoneSelectionChanged( ZONE* zone )
 
     m_panelZoneProperties->SetZone( zone );
     m_zonePreviewNotebook->OnZoneSelectionChanged( zone );
+
+    if( m_panelOutlineVertices )
+        m_panelOutlineVertices->SetZone( zone );
 
     Layout();
 

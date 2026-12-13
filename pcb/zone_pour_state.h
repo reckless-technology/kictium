@@ -23,6 +23,8 @@
 #include <wx/arrstr.h> // for MSVC to see std::vector<wxString> is exported from wx
 #include <wx/string.h>
 
+#include <math/vector2d.h>
+
 class BOARD;
 class ZONE;
 
@@ -85,6 +87,33 @@ wxString RestoreCaption( const COUNTS& aCounts );
 
 /// The status bar's text while Repour All or Repour Modified runs, as Altium shows it beside its progress bar (#298)
 wxString RepouringStatusText();
+
+/// @name The Polygon Pour Manager's Outline Vertices table (#298)
+///@{
+
+/// One corner of a pour's outline, as a row of the table lists it
+struct OUTLINE_VERTEX
+{
+    int      m_outline;  ///< which outline of the pour; a pour drawn as one shape has only outline 0
+    int      m_hole;     ///< which hole of that outline, or -1 for the outline itself
+    int      m_index;    ///< the corner's place in its outline or hole
+    VECTOR2I m_position; ///< where it is, in board units
+};
+
+/// The corners of \a aZone's outlines and holes, in order: the table's rows
+std::vector<OUTLINE_VERTEX> OutlineVertices( const ZONE& aZone );
+
+/// Move the corner of row \a aRow to \a aPosition. False, and nothing changed, for a row that is not there.
+bool MoveOutlineVertex( ZONE& aZone, size_t aRow, const VECTOR2I& aPosition );
+
+/// Add a corner after row \a aRow, halfway along the edge to the next corner of the same outline or hole ("Add").
+bool InsertOutlineVertex( ZONE& aZone, size_t aRow );
+
+/// Remove the corner of row \a aRow. False, and nothing changed, where its outline or hole would be left with fewer
+/// than three corners.
+bool RemoveOutlineVertex( ZONE& aZone, size_t aRow );
+
+///@}
 
 /// Shelves the pours whose ids are listed. The old home of the shelved state was the project's local settings
 /// (`board.shelved_pours`); this reads it.
