@@ -22,8 +22,10 @@
 #include <set>
 
 #include <board.h>
+#include <base_units.h>
 #include <geometry/shape_poly_set.h>
 #include <zone.h>
+#include <zones.h>
 #include <wx/intl.h>
 
 
@@ -38,7 +40,9 @@ bool IsPour( const ZONE& aZone )
 
 bool IsModified( const ZONE& aZone )
 {
-    return IsPour( aZone ) && !aZone.IsShelved() && ( aZone.NeedRefill() || !aZone.IsFilled() );
+    // An outline-only pour is never filled, so it is never waiting to be
+    return IsPour( aZone ) && !aZone.IsShelved() && !aZone.IsOutlineOnly()
+           && ( aZone.NeedRefill() || !aZone.IsFilled() );
 }
 
 
@@ -257,6 +261,41 @@ bool RemoveOutlineVertex( ZONE& aZone, size_t aRow )
 }
 
 
+ISLAND_REMOVAL_MODE IslandRemovalFor( bool aIsRemovingDeadCopper, bool aIsRemovingSmallIslands )
+{
+    if( aIsRemovingDeadCopper )
+        return ISLAND_REMOVAL_MODE::ALWAYS;
+
+    return aIsRemovingSmallIslands ? ISLAND_REMOVAL_MODE::AREA : ISLAND_REMOVAL_MODE::NEVER;
+}
+
+
+bool IsRemovingDeadCopper( ISLAND_REMOVAL_MODE aMode )
+{
+    return aMode == ISLAND_REMOVAL_MODE::ALWAYS;
+}
+
+
+bool IsRemovingSmallIslands( ISLAND_REMOVAL_MODE aMode )
+{
+    return aMode == ISLAND_REMOVAL_MODE::AREA;
+}
+
+
+int MinimumWidthFor( bool aIsRemovingNecks, int aNeckWidth )
+{
+    const int smallest = pcbIUScale.mmToIU( ZONE_THICKNESS_MIN_VALUE_MM );
+
+    return aIsRemovingNecks ? std::max( aNeckWidth, smallest ) : smallest;
+}
+
+
+bool IsRemovingNecks( int aMinimumWidth )
+{
+    return aMinimumWidth > pcbIUScale.mmToIU( ZONE_THICKNESS_MIN_VALUE_MM );
+}
+
+
 void ApplyShelvedIds( BOARD& aBoard, const std::vector<wxString>& aIds )
 {
     std::set<wxString> shelved( aIds.begin(), aIds.end() );
@@ -282,11 +321,14 @@ bool MigrateShelvedIds( BOARD& aBoard, const std::vector<wxString>& aIds )
 
 void UnfillShelved( BOARD& aBoard )
 {
-    for( ZONE* zone : ShelvedPours( aBoard ) )
+    for( ZONE* zone : aBoard.Zones() )
     {
-        // Another program may have refilled a shelved pour; the fill is not kept
-        if( zone->IsFilled() )
+        // Another program may have refilled a shelved or outline-only pour; the fill is not kept
+        if( IsPour( *zone ) && ( zone->IsShelved() || zone->IsOutlineOnly() ) && zone->IsFilled() )
+        {
             zone->UnFill();
+            zone->SetNeedRefill( false );
+        }
     }
 }
 

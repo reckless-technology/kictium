@@ -299,6 +299,14 @@ public:
     bool IsShelved() const;
     void SetShelved( bool aIsShelved );
 
+    /**
+     * An outline-only pour (Altium's None fill, #298) is never filled: only its outline is drawn. Saved as the custom
+     * property "kictium_outline_only", kept and hidden as the shelved state is; stock KiCad, which does not know it,
+     * fills the pour, and it is unfilled again on load here.
+     */
+    bool IsOutlineOnly() const;
+    void SetOutlineOnly( bool aIsOutlineOnly );
+
     std::vector<PROPERTY_BASE*> GetDynamicProperties() const override;
     void                        SetNeedRefill( bool aNeedRefill ) { m_needRefill = aNeedRefill; }
 

@@ -577,12 +577,12 @@ bool ZONE_FILLER::zoneKnockoutMayInteract( const ZONE* aZone, const ZONE* aKnock
  */
 bool ZONE_FILLER::Fill( const std::vector<ZONE*>& aRequestedZones, bool aCheck, wxWindow* aParent )
 {
-    // A shelved polygon pour is never filled
+    // A shelved polygon pour is never filled, nor is an outline-only one (#298)
     std::vector<ZONE*> aZones;
 
     for( ZONE* zone : aRequestedZones )
     {
-        if( !zone->IsShelved() )
+        if( !zone->IsShelved() && !zone->IsOutlineOnly() )
             aZones.push_back( zone );
     }
 
