@@ -953,6 +953,18 @@ bool livesInNode( const PNS::ITEM* aItem )
 
 
 /**
+ * True if \a aItem lives in a branch of the world rather than in the world itself: a copy a drag or a shove made in a
+ * node it branched for one step, which is deleted with that node. Each step makes such copies anew.
+ */
+bool livesInBranch( const PNS::ITEM* aItem )
+{
+    const PNS::ITEM* holder = aItem->ParentPadVia() ? aItem->ParentPadVia() : aItem;
+
+    return livesInNode( aItem ) && static_cast<const PNS::NODE*>( holder->Owner() )->Depth() > 0;
+}
+
+
+/**
  * True if \a aItem is a copy held by something other than a node: a line in an #PNS::ITEM_SET (the dragger's
  * traces), the via a line owns, or the hole of such a via. The router makes new copies of these on every move and
  * nothing removes them from a cache when they are deleted.
@@ -1001,14 +1013,21 @@ int PNS_PCBNEW_RULE_RESOLVER::Clearance( const PNS::ITEM* aA, const PNS::ITEM* a
     // cache with entries that are never used again and never removed. The properties do not describe a copy's
     // geometry, so when the rules depend on geometry such a copy is not cached at all, as it effectively was not
     // when it was cached by address.
+    //
+    // A pair with an item in a branch node goes to the temporary cache too, unless a rule depends on geometry: such an
+    // item is a copy the step made, as above, and caching it by address would miss for every copy of every step.
     const bool doBothLiveInNode = aA && aB && livesInNode( aA ) && livesInNode( aB );
     const bool isUncacheable =
             !doBothLiveInNode && ( isHeldCopy( aA ) || isHeldCopy( aB ) ) && hasGeometryDependentRules();
+    const bool isBranchPair =
+            doBothLiveInNode && ( livesInBranch( aA ) || livesInBranch( aB ) ) && !hasGeometryDependentRules();
+    const bool isAddressKeyed = doBothLiveInNode && !isBranchPair;
+    const bool isPropertyKeyed = aA && aB && !isAddressKeyed && !isUncacheable;
 
     // The temporary cache's key holds an item's end points only when a clearance rule can read geometry
     const bool isGeometryKeyed = doClearanceRulesReadGeometry();
 
-    if( doBothLiveInNode )
+    if( isAddressKeyed )
     {
         // Search cache (used for actual board items)
         auto it = m_clearanceCache.find( CLEARANCE_CACHE_KEY( aA, aB, aUseClearanceEpsilon ) );
@@ -1016,7 +1035,7 @@ int PNS_PCBNEW_RULE_RESOLVER::Clearance( const PNS::ITEM* aA, const PNS::ITEM* a
         if( it != m_clearanceCache.end() )
             return it->second;
     }
-    else if( aA && aB && !isUncacheable )
+    else if( isPropertyKeyed )
     {
         // Search cache (used for temporary items within an algorithm)
         auto it =
@@ -1116,7 +1135,7 @@ int PNS_PCBNEW_RULE_RESOLVER::Clearance( const PNS::ITEM* aA, const PNS::ITEM* a
     // Remember this result so we don't recompute it. Real board items go in the long-lived
     // cache. Temporary items the router creates while routing go in a separate cache we can
     // clear on their own.
-    if( doBothLiveInNode )
+    if( isAddressKeyed )
     {
         CLEARANCE_CACHE_KEY key( aA, aB, aUseClearanceEpsilon );
 
@@ -1126,7 +1145,7 @@ int PNS_PCBNEW_RULE_RESOLVER::Clearance( const PNS::ITEM* aA, const PNS::ITEM* a
             m_clearanceKeysByItem[key.B].insert( key );
         }
     }
-    else if( aA && aB && !isUncacheable )
+    else if( isPropertyKeyed )
         m_tempClearanceCache[TEMP_CLEARANCE_CACHE_KEY( aA, aB, aUseClearanceEpsilon, isGeometryKeyed )] = rv;
 
     return rv;
