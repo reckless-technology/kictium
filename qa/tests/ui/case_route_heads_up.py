@@ -48,8 +48,9 @@ END_POINT = ( 245, 535 )
 NET_PAD = ( 443, 331 )
 NET_POINT = ( 468, 361 )
 
-# The heads-up display at the canvas's top left, tall enough for the routing lines
-HUD_REGION = ( 38, 110, 520, 190 )
+# The heads-up display at the canvas's top left, tall enough for the routing lines and, for a route from a pad of a
+# net with copper (D1-K, as here), the line that highlights the net above them
+HUD_REGION = ( 38, 110, 520, 215 )
 
 SEGMENT = re.compile( r'\(segment\s+\(start ([-\d.]+) ([-\d.]+)\)\s+\(end ([-\d.]+) ([-\d.]+)\)' )
 
@@ -73,11 +74,18 @@ def start_tool( session ):
 
 
 def start_route( session, is_tool_started = False ):
-    """Route Single Track from the pad, with the first segment fixed and the cursor resting at the second point."""
+    """
+    Route Single Track from the pad, with the first segment fixed and the cursor resting at the second point. The key
+    starts the route where the pointer rests, so the pointer goes to the pad first: a route started with the pointer
+    elsewhere starts there, in free space with no net, and the first click fixes the long track the router lays from
+    there to the pad (188 mm, in this case's first references). The pad is on net D1-K, which has 37.204 mm of copper
+    before the route, so the display's net length is that plus the fixed segment and the head.
+    """
     if not is_tool_started:
+        session.move( *START_PAD )
+        session.wait_idle()
         start_tool( session )
 
-    session.click( *START_PAD )
     session.carry( START_PAD, FIRST_POINT )
     session.click( *FIRST_POINT )
     session.carry( FIRST_POINT, END_POINT )
@@ -100,7 +108,10 @@ def case( session, arguments ):
 
     if arguments.scenario == 'gauge':
         # With the router on the stack and no route running, Shift+G is still the heads-up display following the
-        # cursor (the display moves to the pointer), and again puts it back
+        # cursor (the display moves to the pointer), and again puts it back. The pointer is at the pad for the key,
+        # which starts the route there (start_route)
+        session.move( *START_PAD )
+        session.wait_idle()
         start_tool( session )
         is_tool_started = True
         session.move( 400, 300 )
