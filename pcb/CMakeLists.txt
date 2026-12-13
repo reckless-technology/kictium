@@ -438,6 +438,7 @@ set( ZONE_MANAGER_SRCS
     zone_manager/panel_zone_outline_vertices.cpp
     zone_manager/zone_preview_notebook.cpp
     zone_manager/zone_preview_canvas.cpp
+    zone_manager/zone_pour_rules.cpp
     )
 
 set( PCBNEW_CLASS_SRCS

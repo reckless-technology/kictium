@@ -149,6 +149,8 @@ void MODEL_ZONES_OVERVIEW::GetValueByRow( wxVariant& aVariant, unsigned aRow, un
 
     case IGNORE_ONLINE_DRC: aVariant = cur.IsIgnoringOnlineDrc(); break;
 
+    case POUR_CLASS: aVariant = cur.GetPourClass(); break;
+
     default: break;
     }
 }

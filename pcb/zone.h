@@ -342,6 +342,14 @@ public:
     bool IsIgnoringOnlineDrc() const;
     void SetIgnoringOnlineDrc( bool aIsIgnoring );
 
+    /**
+     * The pour's class (Altium's Polygon Class): a name pours share so one rule can name them all, as
+     * `A.customProperty('kictium_pour_class') == '<class>'`. Empty for none. Saved as the custom property
+     * "kictium_pour_class", kept and hidden as the shelved state is, so stock KiCad keeps it but shows no class.
+     */
+    wxString GetPourClass() const;
+    void     SetPourClass( const wxString& aClass );
+
     std::vector<PROPERTY_BASE*> GetDynamicProperties() const override;
     void                        SetNeedRefill( bool aNeedRefill ) { m_needRefill = aNeedRefill; }
 

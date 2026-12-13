@@ -50,6 +50,13 @@ class ZONE_FILLER;
 class COMMIT;
 class ZONE_PREVIEW_CANVAS;
 class PANEL_ZONE_OUTLINE_VERTICES;
+class DRC_RULE_DOCUMENT;
+class DRC_RULE_VIEW;
+
+namespace POLYGON_POURS
+{
+enum class RULE_SCOPE;
+}
 enum class ZONE_INDEX_MOVEMENT;
 
 
@@ -134,6 +141,25 @@ private:
     /// Fill the dialog's copies of \a aClones, poured around the other copies as they stand
     void repour( const std::vector<ZONE*>& aClones );
 
+    /**
+     * New Clearance Rule... and New Connect Style... (#298): a menu of the selected pour and its class, then the rule's
+     * value. The rule is added to the design rules the dialog holds, which OK saves.
+     */
+    void showRuleMenu( wxButton* aButton, bool aIsClearance );
+    void addRule( POLYGON_POURS::RULE_SCOPE aScope, bool aIsClearance );
+
+    /// Polygon Class... (#298): put the selected pour in a class, or take it out of its class
+    void showPourClassMenu();
+
+    /// The project's design rules, read when first asked for; the dialog's rules are added to this copy
+    DRC_RULE_DOCUMENT& rulesDocument();
+
+    /// A pour a rule names by its name has one: an unnamed pour is given a unique one, which lands with OK
+    void nameForRules( ZONE* aClone );
+
+    /// Save the rules added here, as the Design Rules dialog saves them, so DRC and the filler see them at once
+    bool saveRules();
+
 private:
     PCB_BASE_FRAME*                       m_pcbFrame;
     ZONE_SETTINGS_BAG                     m_zoneSettingsBag;
@@ -150,6 +176,11 @@ private:
     wxButton*                             m_btnShelving = nullptr;
     wxButton*                             m_btnLocking = nullptr;
     wxButton*                             m_btnViolations = nullptr;
+    wxButton*                             m_btnClearanceRule = nullptr;
+    wxButton*                             m_btnConnectStyle = nullptr;
+    wxButton*                             m_btnPourClass = nullptr;
+    std::unique_ptr<DRC_RULE_DOCUMENT>    m_rulesDocument; ///< null until a rule is first made here
+    std::unique_ptr<DRC_RULE_VIEW>        m_rulesView;
     std::unordered_set<ZONE*>             m_repouredClones; ///< copies repoured here, whose fills OK keeps
     bool                                  m_canvasSelectReady;
 };
