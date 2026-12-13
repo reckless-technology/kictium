@@ -123,23 +123,25 @@ def test_sch_export_png_invalid_dpi( kitest: KiTestFixture ):
     assert "DPI must be between" in stderr
 
 
-@pytest.mark.parametrize("test_file,output_fn,line_skip_count,skip_compare,cli_args",
-                            [("cli/basic_test/basic_test.kicad_sch", "basic_test.netlist.kicadsexpr", 5, True, []),
-                             ("cli/basic_test/basic_test.kicad_sch", "basic_test.netlist.kicadsexpr", 5, True,["--format=kicadsexpr"]),
-                             ("cli/basic_test/basic_test.kicad_sch", "basic_test.netlist.kicadxml", 6, True,["--format=kicadxml"]),
-                             ("cli/basic_test/basic_test.kicad_sch", "basic_test.netlist.cadstar", 3, False, ["--format=cadstar"]),
-                             ("cli/basic_test/basic_test.kicad_sch", "basic_test.netlist.orcadpcb2", 1, False, ["--format=orcadpcb2"]),
-                             ("cli/basic_test/basic_test.kicad_sch", "basic_test.netlist.pads", 0, False, ["--format=pads"]),
-                             ("cli/basic_test/basic_test.kicad_sch", "basic_test.netlist.allegro", 3, False, ["--format=allegro"]),
+# Each case writes its own output file (qa_cli runs under pytest-xdist); compare_fn names the expected file.
+@pytest.mark.parametrize("test_file,output_fn,compare_fn,line_skip_count,skip_compare,cli_args",
+                            [("cli/basic_test/basic_test.kicad_sch", "basic_test.netlist.kicadsexpr", "basic_test.netlist.kicadsexpr", 5, True, []),
+                             ("cli/basic_test/basic_test.kicad_sch", "basic_test.netlist.explicit.kicadsexpr", "basic_test.netlist.kicadsexpr", 5, True,["--format=kicadsexpr"]),
+                             ("cli/basic_test/basic_test.kicad_sch", "basic_test.netlist.kicadxml", "basic_test.netlist.kicadxml", 6, True,["--format=kicadxml"]),
+                             ("cli/basic_test/basic_test.kicad_sch", "basic_test.netlist.cadstar", "basic_test.netlist.cadstar", 3, False, ["--format=cadstar"]),
+                             ("cli/basic_test/basic_test.kicad_sch", "basic_test.netlist.orcadpcb2", "basic_test.netlist.orcadpcb2", 1, False, ["--format=orcadpcb2"]),
+                             ("cli/basic_test/basic_test.kicad_sch", "basic_test.netlist.pads", "basic_test.netlist.pads", 0, False, ["--format=pads"]),
+                             ("cli/basic_test/basic_test.kicad_sch", "basic_test.netlist.allegro", "basic_test.netlist.allegro", 3, False, ["--format=allegro"]),
                              ])
 def test_sch_export_netlist( kitest,
                              test_file: str,
                              output_fn: str,
+                             compare_fn: str,
                              line_skip_count: int,
                              skip_compare: bool,
                              cli_args: List[str] ):
     input_file = kitest.get_data_file_path( test_file )
-    compare_filepath = kitest.get_data_file_path( "cli/basic_test/{}".format( output_fn ) )
+    compare_filepath = kitest.get_data_file_path( "cli/basic_test/{}".format( compare_fn ) )
 
     output_filepath =  kitest.get_output_path( "cli/" ).joinpath( output_fn )
 
@@ -317,21 +319,24 @@ def test_sch_export_pythonbom( kitest: KiTestFixture,
 
 
 
-@pytest.mark.parametrize("test_file,output_fn,line_skip_count,skip_compare,expected_exit_code,cli_args",
-                            [("cli/basic_test/basic_test.kicad_sch", "basic_test.erc.rpt", 1, False, 0, []),
-                             ("cli/basic_test/basic_test.kicad_sch", "basic_test.erc.rpt", 1, False, 0, ["--format=report"]),
-                             ("cli/basic_test/basic_test.kicad_sch", "basic_test.erc.json", 5, False,0, ["--format=json"]),
-                             ("cli/basic_test/basic_test.kicad_sch", "basic_test.erc.unitsin.rpt", 1, False, 0, ["--format=report", "--units=in"]),
+# Each case writes its own output file (qa_cli runs under pytest-xdist, so two cases must never share one);
+# compare_fn names the expected file in cli/basic_test/, which two cases may share.
+@pytest.mark.parametrize("test_file,output_fn,compare_fn,line_skip_count,skip_compare,expected_exit_code,cli_args",
+                            [("cli/basic_test/basic_test.kicad_sch", "basic_test.erc.rpt", "basic_test.erc.rpt", 1, False, 0, []),
+                             ("cli/basic_test/basic_test.kicad_sch", "basic_test.erc.report.rpt", "basic_test.erc.rpt", 1, False, 0, ["--format=report"]),
+                             ("cli/basic_test/basic_test.kicad_sch", "basic_test.erc.json", "basic_test.erc.json", 5, False, 0, ["--format=json"]),
+                             ("cli/basic_test/basic_test.kicad_sch", "basic_test.erc.unitsin.rpt", "basic_test.erc.unitsin.rpt", 1, False, 0, ["--format=report", "--units=in"]),
                              ])
 def test_sch_export_erc( kitest: KiTestFixture,
                              test_file: str,
                              output_fn: str,
+                             compare_fn: str,
                              line_skip_count: int,
                              skip_compare: bool,
                              expected_exit_code: int,
                              cli_args: List[str] ):
     input_file = kitest.get_data_file_path( test_file )
-    compare_filepath = kitest.get_data_file_path( "cli/basic_test/{}".format( output_fn ) )
+    compare_filepath = kitest.get_data_file_path( "cli/basic_test/{}".format( compare_fn ) )
 
     output_filepath =  kitest.get_output_path( "cli/" ).joinpath( output_fn )
 
