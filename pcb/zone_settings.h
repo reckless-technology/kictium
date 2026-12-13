@@ -148,17 +148,18 @@ public:
     unsigned m_ZonePriority; // Priority (0 ... N) of the zone
 
     ZONE_FILL_MODE m_FillMode;
-    bool           m_isOutlineOnly = false; ///< Altium's None fill: an outline only, never filled (#298)
-    int            m_ZoneClearance;         // Minimal clearance value
-    int            m_ZoneMinThickness;      // Min thickness value in filled areas
-    int            m_HatchThickness;        // HatchBorder thickness of lines (if 0 -> solid shape)
-    int            m_HatchGap;              // HatchBorder clearance between lines (0 -> solid shape)
-    EDA_ANGLE      m_HatchOrientation;      // HatchBorder orientation of grid lines
-    int            m_HatchSmoothingLevel;   // HatchBorder smoothing type, similar to corner smoothing type
-                                            // 0 = no smoothing, 1 = fillet, >= 2 = arc
-    double m_HatchSmoothingValue;           // HatchBorder chamfer/fillet size as a ratio of hole size
-    double m_HatchHoleMinArea;              // min size before holes are dropped (ratio)
-    int    m_HatchBorderAlgorithm;          // 0 = use min zone thickness
+    int            m_ZoneClearance;       // Minimal clearance value
+    int            m_ZoneMinThickness;    // Min thickness value in filled areas
+    int            m_HatchThickness;      // HatchBorder thickness of lines (if 0 -> solid shape)
+    int            m_HatchGap;            // HatchBorder clearance between lines (0 -> solid shape)
+    EDA_ANGLE      m_HatchOrientation;    // HatchBorder orientation of grid lines
+    int            m_HatchSmoothingLevel; // HatchBorder smoothing type, similar to corner smoothing type
+                                          // 0 = no smoothing, 1 = fillet, >= 2 = arc
+    double m_HatchSmoothingValue;         // HatchBorder chamfer/fillet size as a ratio of hole size
+    double m_HatchHoleMinArea;            // min size before holes are dropped (ratio)
+    int    m_HatchBorderAlgorithm;        // 0 = use min zone thickness
+
+    bool m_isOutlineOnly = false; ///< Altium's None fill: an outline only, never filled (#298)
 
     THIEVING_SETTINGS m_ThievingSettings; // valid when m_FillMode == COPPER_THIEVING
 
