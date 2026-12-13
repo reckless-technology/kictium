@@ -214,6 +214,7 @@ set( QA_PCBNEW_SRCS
     test_pcb_snap_grid.cpp
     test_polygon_pours.cpp
     test_zone_filler_hatch_extras.cpp
+    test_zone_filler_pour_over.cpp
     test_pcb_jump_targets.cpp
     test_pcb_move_modes.cpp
     test_pcb_axis_alignment.cpp

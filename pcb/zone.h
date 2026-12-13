@@ -326,6 +326,14 @@ public:
     void SetMinPrimitiveLength( int aLength );
     ///@}
 
+    /**
+     * What the pour pours over of its own net (Altium's pour-over choice, #298). Saved as the custom property
+     * "kictium_pour_over" ("pours" or "nothing"; absent for all, KiCad's own fill, which stock KiCad then does), kept
+     * and hidden as the shelved state is. A change makes the pour need refilling.
+     */
+    POUR_OVER GetPourOver() const;
+    void      SetPourOver( POUR_OVER aPourOver );
+
     std::vector<PROPERTY_BASE*> GetDynamicProperties() const override;
     void                        SetNeedRefill( bool aNeedRefill ) { m_needRefill = aNeedRefill; }
 

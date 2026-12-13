@@ -100,6 +100,14 @@ private:
     void subtractHigherPriorityZones( const ZONE* aZone, PCB_LAYER_ID aLayer, SHAPE_POLY_SET& aRawFill );
 
     /**
+     * Where a pour that pours over nothing of its own net (POUR_OVER::NO_SAME_NET_OBJECTS, #298) keeps clear of a
+     * higher-priority pour of its net: the other's outline grown by the clearance between them. The outline, not the
+     * fill, so the pour waits on no other fill and comes out the same whatever order the threads fill in.
+     */
+    void appendSameNetPourClearance( const ZONE* aZone, const ZONE* aOther, PCB_LAYER_ID aLayer,
+                                     SHAPE_POLY_SET& aKnockouts ) const;
+
+    /**
      * Add non copper areas polygons (pads and tracks with clearance)
      * to a filled copper area
      * used in BuildFilledSolidAreasPolygons when calculating filled areas in a zone

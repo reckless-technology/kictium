@@ -111,6 +111,17 @@ enum class HATCH_FILL_LINES
     VERTICAL    ///< lines one way only, across the orientation
 };
 
+/**
+ * What a polygon pour pours over of its own net (Altium's pour-over choice, #298). Pads connect by the pad connection
+ * in every case.
+ */
+enum class POUR_OVER
+{
+    ALL_SAME_NET_OBJECTS, ///< over same-net tracks, arcs, shapes and pours: KiCad's own fill
+    SAME_NET_POURS_ONLY,  ///< over same-net pours, keeping clear of same-net tracks, arcs and shapes
+    NO_SAME_NET_OBJECTS   ///< keeping clear of those and of a higher-priority same-net pour's outline too
+};
+
 enum class PLACEMENT_SOURCE_T
 {
     SHEETNAME = 0,
@@ -218,6 +229,7 @@ private:
     bool m_keepoutDoNotAllowPads;
     bool m_keepoutDoNotAllowFootprints;
 
+    POUR_OVER           m_pourOver = POUR_OVER::ALL_SAME_NET_OBJECTS;
     ISLAND_REMOVAL_MODE m_removeIslands;
     long long int       m_minIslandArea;
 
@@ -300,6 +312,9 @@ public:
     void SetDoNotAllowTracks( bool aEnable ) { m_keepoutDoNotAllowTracks = aEnable; }
     void SetDoNotAllowPads( bool aEnable ) { m_keepoutDoNotAllowPads = aEnable; }
     void SetDoNotAllowFootprints( bool aEnable ) { m_keepoutDoNotAllowFootprints = aEnable; }
+
+    POUR_OVER GetPourOver() const { return m_pourOver; }
+    void      SetPourOver( POUR_OVER aPourOver ) { m_pourOver = aPourOver; }
 
     ISLAND_REMOVAL_MODE GetIslandRemovalMode() const { return m_removeIslands; }
     void                SetIslandRemovalMode( ISLAND_REMOVAL_MODE aRemove ) { m_removeIslands = aRemove; }

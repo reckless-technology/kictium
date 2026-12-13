@@ -1343,6 +1343,10 @@ bool ZONE_FILLER::Fill( const std::vector<ZONE*>& aRequestedZones, bool aCheck, 
             if( lowerZone->GetIsRuleArea() || lowerZone->IsTeardropArea() )
                 continue;
 
+            // One that keeps clear of its net's pours has no overlap to reclaim (#298)
+            if( lowerZone->GetPourOver() == POUR_OVER::NO_SAME_NET_OBJECTS )
+                continue;
+
             auto netIt = zonesByNet.find( lowerZone->GetNetCode() );
 
             if( netIt == zonesByNet.end() )
@@ -2529,6 +2533,12 @@ void ZONE_FILLER::buildCopperItemClearances( const ZONE* aZone, PCB_LAYER_ID aLa
                 if( via->GetZoneLayerOverride( aLayer ) == ZLO_FORCE_NO_ZONE_CONNECTION )
                     sameNet = false;
             }
+            else if( aZone->GetPourOver() != POUR_OVER::ALL_SAME_NET_OBJECTS )
+            {
+                // A pour that does not pour over its net's tracks and arcs keeps clear of them, as of another net's;
+                // vias still connect, as pads do (#298)
+                sameNet = false;
+            }
 
             if( !sameNet )
                 gap = std::max( gap, evalRulesForItems( CLEARANCE_CONSTRAINT, aZone, aTrack, aLayer ) );
@@ -2632,6 +2642,10 @@ void ZONE_FILLER::buildCopperItemClearances( const ZONE* aZone, PCB_LAYER_ID aLa
         bool sameNet = shapeNet == aZone->GetNetCode();
 
         if( !aZone->IsTeardropArea() && aZone->GetNetCode() == 0 )
+            sameNet = false;
+
+        // Nor over its net's shapes (#298)
+        if( aZone->GetPourOver() != POUR_OVER::ALL_SAME_NET_OBJECTS )
             sameNet = false;
 
         // A item on the Edge_Cuts or Margin is always seen as on any layer:
@@ -2906,12 +2920,16 @@ void ZONE_FILLER::subtractHigherPriorityZones( const ZONE* aZone, PCB_LAYER_ID a
     BOX2I          zoneBBox = aZone->GetBoundingBox();
     SHAPE_POLY_SET knockouts;
 
+    const bool isClearOfSameNetPours = aZone->GetPourOver() == POUR_OVER::NO_SAME_NET_OBJECTS;
+
     auto collectZoneOutline = [&]( ZONE* aKnockout )
     {
         if( !aKnockout->GetLayerSet().test( aLayer ) )
             return;
 
-        if( aKnockout->GetBoundingBox().Intersects( zoneBBox ) )
+        if( isClearOfSameNetPours )
+            appendSameNetPourClearance( aZone, aKnockout, aLayer, knockouts );
+        else if( aKnockout->GetBoundingBox().Intersects( zoneBBox ) )
             appendZoneOutlineWithoutArcs( aKnockout, knockouts );
     };
 
@@ -2936,6 +2954,39 @@ void ZONE_FILLER::subtractHigherPriorityZones( const ZONE* aZone, PCB_LAYER_ID a
 
     if( knockouts.OutlineCount() > 0 )
         aRawFill.BooleanSubtract( knockouts );
+}
+
+
+void ZONE_FILLER::appendSameNetPourClearance( const ZONE* aZone, const ZONE* aOther, PCB_LAYER_ID aLayer,
+                                              SHAPE_POLY_SET& aKnockouts ) const
+{
+    BOARD_DESIGN_SETTINGS& bds = m_board->GetDesignSettings();
+    int                    gap = 0;
+
+    for( DRC_CONSTRAINT_T constraint : { PHYSICAL_CLEARANCE_CONSTRAINT, CLEARANCE_CONSTRAINT } )
+    {
+        DRC_CONSTRAINT c = bds.m_DRCEngine->EvalRules( constraint, aZone, aOther, aLayer );
+
+        if( !c.IsNull() )
+            gap = std::max( gap, c.GetValue().Min() );
+    }
+
+    gap += pcbIUScale.mmToIU( ADVANCED_CFG::GetCfg().m_ExtraClearance );
+
+    // Grown by the clearance, the other pour's outline reaches no further than its bounding box grown as much
+    BOX2I reach = aOther->GetBoundingBox();
+    reach.Inflate( gap );
+
+    if( !reach.Intersects( aZone->GetBoundingBox() ) )
+        return;
+
+    SHAPE_POLY_SET outline;
+    appendZoneOutlineWithoutArcs( aOther, outline );
+
+    if( gap > 0 )
+        outline.Inflate( gap, CORNER_STRATEGY::ROUND_ALL_CORNERS, m_maxError );
+
+    aKnockouts.Append( outline );
 }
 
 
@@ -4652,6 +4703,13 @@ bool ZONE_FILLER::refillZoneFromCache( ZONE* aZone, PCB_LAYER_ID aLayer, SHAPE_P
         // Equal-priority zones on the same net share copper, so do not subtract their fills.
         if( otherZone->SameNet( aZone ) && otherZone->GetAssignedPriority() == aZone->GetAssignedPriority() )
             return;
+
+        // A pour that pours over nothing of its net keeps clear of the other's outline, whatever its fill (#298)
+        if( otherZone->SameNet( aZone ) && aZone->GetPourOver() == POUR_OVER::NO_SAME_NET_OBJECTS )
+        {
+            appendSameNetPourClearance( aZone, otherZone, aLayer, sameNetKnockouts );
+            return;
+        }
 
         // Same-net fills are subtracted un-inflated, so a plain bbox test suffices.
         if( otherZone->SameNet( aZone ) )
