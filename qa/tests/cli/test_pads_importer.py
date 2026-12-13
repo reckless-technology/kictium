@@ -152,12 +152,13 @@ def get_test_data_path( test_case: str ) -> Path:
 class PadsImporterHelper:
     """Helper class for PADS importer tests"""
 
-    def __init__( self, kitest: KiTestFixture, test_case: str ):
+    def __init__( self, kitest: KiTestFixture, test_case: str, output_suffix: str = "" ):
         self.kitest = kitest
         self.test_case = test_case
         self.config = load_test_config( test_case )
         self.test_data_path = get_test_data_path( test_case )
-        self.output_dir = kitest.get_output_path( f"cli/pads_importer/{test_case}/" )
+        # Each test function gets its own directory per case: pytest-xdist can run them on different workers at once.
+        self.output_dir = kitest.get_output_path( f"cli/pads_importer/{test_case}{output_suffix}/" )
 
     def import_pads_file( self ) -> tuple:
         """Import the PADS file and return (output_path, report, return_code)"""
@@ -534,7 +535,7 @@ class TestPadsImporter:
     @pytest.mark.parametrize( "test_case", PADS_TEST_CASES )
     def test_pads_import_only( self, kitest: KiTestFixture, test_case: str ):
         """Test that PADS import completes without error."""
-        helper = PadsImporterHelper( kitest, test_case )
+        helper = PadsImporterHelper( kitest, test_case, "_import_only" )
         board_path, import_report, return_code = helper.import_pads_file()
 
         assert return_code == 0, f"Import failed with return code {return_code}"
