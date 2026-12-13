@@ -217,6 +217,7 @@ set( QA_PCBNEW_SRCS
     test_zone_filler_pour_over.cpp
     test_zone_pour_rules.cpp
     test_zone_new_pour.cpp
+    test_zone_pour_order.cpp
     test_pcb_jump_targets.cpp
     test_pcb_move_modes.cpp
     test_pcb_axis_alignment.cpp
