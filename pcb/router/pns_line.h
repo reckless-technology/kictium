@@ -23,6 +23,8 @@
 #ifndef __PNS_LINE_H
 #define __PNS_LINE_H
 
+#include <optional>
+
 #include <math/box2.h>
 #include <math/vector2d.h>
 
@@ -192,6 +194,13 @@ public:
                      SHAPE_LINE_CHAIN& aPost, bool aCw ) const;
 
     bool Walkaround( const SHAPE_LINE_CHAIN& aObstacle, SHAPE_LINE_CHAIN& aPath, bool aCw ) const;
+
+    /**
+     * As Walkaround() above, given the result of CLine().SelfIntersecting(), for a caller that walks one line round
+     * many hulls and so need not test the line again for each.
+     */
+    bool Walkaround( const SHAPE_LINE_CHAIN& aObstacle, SHAPE_LINE_CHAIN& aPath, bool aCw,
+                     const std::optional<SHAPE_LINE_CHAIN::INTERSECTION>& aSelfIntersection ) const;
 
     /// Print out all linked segments.
     void ShowLinks() const;

@@ -21,6 +21,7 @@
 
 #include <chrono>
 #include <optional>
+#include <vector>
 
 #include <advanced_config.h>
 #include <core/typeinfo.h>
@@ -182,6 +183,13 @@ bool WALKAROUND::singleStep()
 
         PNS_DBG( Dbg(), BeginGroup, wxString::Format( "cluster-details [cw %d]", aCw ? 1 : 0 ), 1 );
 
+        // The line's self-intersection, and the points and closure it was found for. Most hulls of a cluster leave the
+        // line as it is, so the line need not be tested again for each.
+        bool                                          hasSelfIntersectionTest = false;
+        std::vector<VECTOR2I>                         testedPoints;
+        bool                                          wasTestedClosed = false;
+        std::optional<SHAPE_LINE_CHAIN::INTERSECTION> selfIntersection;
+
         for( auto& clItem : aCluster.m_items )
         {
             // Check for wallclock timeout
@@ -230,7 +238,17 @@ bool WALKAROUND::singleStep()
 
             aLine.Line().Simplify2();
 
-            bool stat = aLine.Walkaround( hull, tmp.Line(), aCw );
+            const SHAPE_LINE_CHAIN& walked = aLine.CLine();
+
+            if( !hasSelfIntersectionTest || walked.IsClosed() != wasTestedClosed || walked.CPoints() != testedPoints )
+            {
+                selfIntersection = walked.SelfIntersecting();
+                testedPoints = walked.CPoints();
+                wasTestedClosed = walked.IsClosed();
+                hasSelfIntersectionTest = true;
+            }
+
+            bool stat = aLine.Walkaround( hull, tmp.Line(), aCw, selfIntersection );
 
             PNS_DBG( Dbg(), AddShape, &hull, YELLOW, 10000, wxString::Format( "hull stat %d", stat ? 1 : 0 ) );
             PNS_DBG( Dbg(), AddItem, &tmp, RED, 10000, wxString::Format( "walk stat %d", stat ? 1 : 0 ) );

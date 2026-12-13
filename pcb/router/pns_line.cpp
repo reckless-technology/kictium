@@ -324,6 +324,13 @@ static bool isHullNearLine( const SHAPE_LINE_CHAIN& aHull, const SHAPE_LINE_CHAI
 
 bool LINE::Walkaround( const SHAPE_LINE_CHAIN& aObstacle, SHAPE_LINE_CHAIN& aPath, bool aCw ) const
 {
+    return Walkaround( aObstacle, aPath, aCw, CLine().SelfIntersecting() );
+}
+
+
+bool LINE::Walkaround( const SHAPE_LINE_CHAIN& aObstacle, SHAPE_LINE_CHAIN& aPath, bool aCw,
+                       const std::optional<SHAPE_LINE_CHAIN::INTERSECTION>& aSelfIntersection ) const
+{
     const SHAPE_LINE_CHAIN& line( CLine() );
 
     if( line.SegmentCount() < 1 )
@@ -385,10 +392,10 @@ bool LINE::Walkaround( const SHAPE_LINE_CHAIN& aObstacle, SHAPE_LINE_CHAIN& aPat
     };
 
     // corner case for loopy tracks: insert the end loop point back into the hull
-    if( const std::optional<SHAPE_LINE_CHAIN::INTERSECTION> isect = pnew.SelfIntersecting() )
+    if( aSelfIntersection )
     {
-        if( isect->p != pnew.CLastPoint() )
-            pnew.Split( isect->p );
+        if( aSelfIntersection->p != pnew.CLastPoint() )
+            pnew.Split( aSelfIntersection->p );
     }
 
     // A hull no segment of the line comes near leaves the line as it is: every vertex of the line is outside the hull
