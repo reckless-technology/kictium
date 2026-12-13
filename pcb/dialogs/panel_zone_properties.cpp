@@ -41,8 +41,12 @@
 #include <board.h>
 #include <board_design_settings.h>
 #include <zone_pour_state.h>
+#include <wx/checkbox.h>
+#include <wx/choice.h>
 #include <wx/gbsizer.h>
+#include <wx/sizer.h>
 #include <wx/stattext.h>
+#include <wx/textctrl.h>
 #include <grid_layer_box_helpers.h>
 
 
