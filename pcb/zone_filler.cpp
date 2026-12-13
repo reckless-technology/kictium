@@ -352,6 +352,24 @@ bool isZoneFillKeepout( const ZONE* aZone, PCB_LAYER_ID aLayer, const BOX2I& aBB
            && aZone->IsOnLayer( aLayer ) && aZone->GetBoundingBox().Intersects( aBBox );
 }
 
+/// The regular octagon whose flats, on the axes and the diagonals, are \a aApothem from \a aCenter
+SHAPE_LINE_CHAIN octagonAround( const VECTOR2I& aCenter, int aApothem )
+{
+    SHAPE_LINE_CHAIN octagon;
+    const double     radius = aApothem / std::cos( M_PI / 8 );
+
+    for( int corner = 0; corner < 8; ++corner )
+    {
+        const double angle = M_PI / 8 + corner * M_PI / 4;
+        octagon.Append( aCenter
+                        + VECTOR2I( KiROUND( radius * std::cos( angle ) ), KiROUND( radius * std::sin( angle ) ) ) );
+    }
+
+    octagon.SetClosed( true );
+    return octagon;
+}
+
+
 void appendZoneOutlineWithoutArcs( const ZONE* aZone, SHAPE_POLY_SET& aPolys )
 {
     SHAPE_POLY_SET outline = aZone->GetBoardOutline();
@@ -4038,7 +4056,17 @@ void ZONE_FILLER::buildHatchZoneThermalRings( const ZONE* aZone, PCB_LAYER_ID aL
 
         SHAPE_POLY_SET thermalRing;
 
-        if( isCircular )
+        if( isCircular && aZone->IsSurroundingPadsWithOctagons() )
+        {
+            // Altium's Surround Pads With Octagons (#298): the ring is the octagon around the pad and its gap, its
+            // flats on the axes, less the octagon around the gap alone
+            thermalRing.AddOutline( octagonAround( position, padRadius + thermalGap + spokeWidth ) );
+
+            SHAPE_POLY_SET inner;
+            inner.AddOutline( octagonAround( position, padRadius + thermalGap ) );
+            thermalRing.BooleanSubtract( inner );
+        }
+        else if( isCircular )
         {
             // For circular pads/vias: create an arc ring
             // Ring inner radius = pad radius + thermal gap
@@ -4056,8 +4084,16 @@ void ZONE_FILLER::buildHatchZoneThermalRings( const ZONE* aZone, PCB_LAYER_ID aL
             SHAPE_POLY_SET outerShape;
             SHAPE_POLY_SET innerShape;
 
-            // Outer ring edge = pad + thermal gap + spoke width
-            pad->TransformShapeToPolygon( outerShape, aLayer, thermalGap + spokeWidth, m_maxError, ERROR_OUTSIDE );
+            // Outer ring edge = pad + thermal gap + spoke width; with octagons its corners are cut square (#298)
+            if( aZone->IsSurroundingPadsWithOctagons() )
+            {
+                pad->TransformShapeToPolygon( outerShape, aLayer, 0, m_maxError, ERROR_OUTSIDE );
+                outerShape.Inflate( thermalGap + spokeWidth, CORNER_STRATEGY::CHAMFER_ALL_CORNERS, m_maxError );
+            }
+            else
+            {
+                pad->TransformShapeToPolygon( outerShape, aLayer, thermalGap + spokeWidth, m_maxError, ERROR_OUTSIDE );
+            }
 
             // Inner ring edge = pad + thermal gap (this is already knocked out)
             pad->TransformShapeToPolygon( innerShape, aLayer, thermalGap, m_maxError, ERROR_OUTSIDE );
@@ -4389,22 +4425,59 @@ bool ZONE_FILLER::addHatchFillTypeOnZone( const ZONE* aZone, PCB_LAYER_ID aLayer
     int y_offset = bbox.GetY() - ( bbox.GetY() ) % gridsize - gridsize;
 
 
-    for( int xx = x_offset; xx <= bbox.GetRight(); xx += gridsize )
+    const HATCH_FILL_LINES lines = aZone->GetHatchFillLines();
+
+    auto addHole = [&]( SHAPE_LINE_CHAIN aHole )
     {
-        for( int yy = y_offset; yy <= bbox.GetBottom(); yy += gridsize )
+        if( !aZone->GetHatchOrientation().IsZero() )
+            aHole.Rotate( aZone->GetHatchOrientation() );
+
+        aHole.Move( VECTOR2I( offset.x % gridsize, offset.y % gridsize ) );
+        holes.AddOutline( aHole );
+    };
+
+    if( lines == HATCH_FILL_LINES::GRID )
+    {
+        for( int xx = x_offset; xx <= bbox.GetRight(); xx += gridsize )
         {
-            // Generate hole
-            SHAPE_LINE_CHAIN hole( hole_base );
-            hole.Move( VECTOR2I( xx, yy ) );
-
-            if( !aZone->GetHatchOrientation().IsZero() )
+            for( int yy = y_offset; yy <= bbox.GetBottom(); yy += gridsize )
             {
-                hole.Rotate( aZone->GetHatchOrientation() );
+                // Generate hole
+                SHAPE_LINE_CHAIN hole( hole_base );
+                hole.Move( VECTOR2I( xx, yy ) );
+                addHole( hole );
             }
+        }
+    }
+    else
+    {
+        // Lines one way only (Altium's Horizontal and Vertical hatch modes, #298): each hole is a strip right across
+        // the fill, so the copper left between the strips is lines
+        const int left = x_offset - gridsize;
+        const int right = bbox.GetRight() + gridsize;
+        const int top = y_offset - gridsize;
+        const int bottom = bbox.GetBottom() + gridsize;
 
-            hole.Move( VECTOR2I( offset.x % gridsize, offset.y % gridsize ) );
+        auto strip = [&]( const VECTOR2I& aStart, const VECTOR2I& aEnd )
+        {
+            SHAPE_LINE_CHAIN hole;
+            hole.Append( aStart );
+            hole.Append( VECTOR2I( aEnd.x, aStart.y ) );
+            hole.Append( aEnd );
+            hole.Append( VECTOR2I( aStart.x, aEnd.y ) );
+            hole.SetClosed( true );
+            return hole;
+        };
 
-            holes.AddOutline( hole );
+        if( lines == HATCH_FILL_LINES::HORIZONTAL )
+        {
+            for( int yy = y_offset; yy <= bbox.GetBottom(); yy += gridsize )
+                addHole( strip( VECTOR2I( left, yy ), VECTOR2I( right, yy + hole_size ) ) );
+        }
+        else
+        {
+            for( int xx = x_offset; xx <= bbox.GetRight(); xx += gridsize )
+                addHole( strip( VECTOR2I( xx, top ), VECTOR2I( xx + hole_size, bottom ) ) );
         }
     }
 
@@ -4443,10 +4516,15 @@ bool ZONE_FILLER::addHatchFillTypeOnZone( const ZONE* aZone, PCB_LAYER_ID aLayer
             ++ii;
     }
 
+    // A strip of one-way lines runs right across the fill, so dropping one would leave a solid band: the rings are
+    // kept out of the strips instead, which joins each ring to the lines it crosses (#298)
+    if( lines != HATCH_FILL_LINES::GRID && aThermalRings.OutlineCount() > 0 )
+        holes.BooleanSubtract( aThermalRings );
+
     // Drop any holes that completely enclose a thermal ring to ensure thermal reliefs
     // stay connected to the hatch webbing. Only drop holes where the thermal ring is
     // entirely inside the hole; partial overlaps are kept to preserve the hatch pattern.
-    if( aThermalRings.OutlineCount() > 0 )
+    if( lines == HATCH_FILL_LINES::GRID && aThermalRings.OutlineCount() > 0 )
     {
         BOX2I thermalBBox = aThermalRings.BBox();
 
@@ -4498,6 +4576,18 @@ bool ZONE_FILLER::addHatchFillTypeOnZone( const ZONE* aZone, PCB_LAYER_ID aLayer
     // generate strictly simple polygons needed by Gerber files and Fracture()
     aFillPolys.BooleanSubtract( aFillPolys, holes );
     DUMP_POLYS_TO_COPPER_LAYER( aFillPolys, In14_Cu, wxT( "after-hatching" ) );
+
+    // Altium's Min Prim Length (#298): a piece of hatch whose longest extent is shorter than it is left out
+    if( const int minLength = aZone->GetMinPrimitiveLength(); minLength > 0 )
+    {
+        for( int ii = aFillPolys.OutlineCount() - 1; ii >= 0; --ii )
+        {
+            const BOX2I pieceBox = aFillPolys.COutline( ii ).BBox();
+
+            if( std::max( pieceBox.GetWidth(), pieceBox.GetHeight() ) < minLength )
+                aFillPolys.DeletePolygon( ii );
+        }
+    }
 
     return true;
 }

@@ -103,6 +103,14 @@ enum class ISLAND_REMOVAL_MODE
     AREA
 };
 
+/// The lines of a hatched pour (Altium's hatch modes, #298); the grid's angle is the hatch orientation
+enum class HATCH_FILL_LINES
+{
+    GRID,       ///< lines both ways: Altium's 90 Degree, or 45 Degree with the orientation at 45
+    HORIZONTAL, ///< lines one way only, along the orientation
+    VERTICAL    ///< lines one way only, across the orientation
+};
+
 enum class PLACEMENT_SOURCE_T
 {
     SHEETNAME = 0,

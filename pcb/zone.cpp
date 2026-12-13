@@ -20,6 +20,7 @@
  */
 
 #include <advanced_config.h>
+#include <limits>
 #include <bitmaps.h>
 #include <geometry/geometry_utils.h>
 #include <geometry/shape_null.h>
@@ -176,6 +177,97 @@ void ZONE::SetOutlineOnly( bool aIsOutlineOnly )
 }
 
 
+namespace
+{
+const wxString HATCH_LINES_PROPERTY_KEY( wxS( "kictium_hatch_lines" ) );
+const wxString PAD_SURROUND_PROPERTY_KEY( wxS( "kictium_pad_surround" ) );
+const wxString MIN_PRIMITIVE_LENGTH_PROPERTY_KEY( wxS( "kictium_min_prim_length" ) );
+} // namespace
+
+
+HATCH_FILL_LINES ZONE::GetHatchFillLines() const
+{
+    wxString value;
+
+    if( GetCustomProperty( HATCH_LINES_PROPERTY_KEY, value ) )
+    {
+        if( value == wxS( "horizontal" ) )
+            return HATCH_FILL_LINES::HORIZONTAL;
+
+        if( value == wxS( "vertical" ) )
+            return HATCH_FILL_LINES::VERTICAL;
+    }
+
+    return HATCH_FILL_LINES::GRID;
+}
+
+
+void ZONE::SetHatchFillLines( HATCH_FILL_LINES aLines )
+{
+    if( aLines == GetHatchFillLines() )
+        return;
+
+    switch( aLines )
+    {
+    case HATCH_FILL_LINES::GRID: RemoveCustomProperty( HATCH_LINES_PROPERTY_KEY ); break;
+    case HATCH_FILL_LINES::HORIZONTAL: SetCustomProperty( HATCH_LINES_PROPERTY_KEY, wxS( "horizontal" ) ); break;
+    case HATCH_FILL_LINES::VERTICAL: SetCustomProperty( HATCH_LINES_PROPERTY_KEY, wxS( "vertical" ) ); break;
+    }
+
+    SetNeedRefill( true );
+}
+
+
+bool ZONE::IsSurroundingPadsWithOctagons() const
+{
+    wxString value;
+
+    return GetCustomProperty( PAD_SURROUND_PROPERTY_KEY, value ) && value == wxS( "octagons" );
+}
+
+
+void ZONE::SetSurroundingPadsWithOctagons( bool aIsOctagons )
+{
+    if( aIsOctagons == IsSurroundingPadsWithOctagons() )
+        return;
+
+    if( aIsOctagons )
+        SetCustomProperty( PAD_SURROUND_PROPERTY_KEY, wxS( "octagons" ) );
+    else
+        RemoveCustomProperty( PAD_SURROUND_PROPERTY_KEY );
+
+    SetNeedRefill( true );
+}
+
+
+int ZONE::GetMinPrimitiveLength() const
+{
+    wxString value;
+    long     length = 0;
+
+    if( GetCustomProperty( MIN_PRIMITIVE_LENGTH_PROPERTY_KEY, value ) && value.ToCLong( &length ) && length > 0 )
+        return static_cast<int>( std::min<long>( length, std::numeric_limits<int>::max() ) );
+
+    return 0;
+}
+
+
+void ZONE::SetMinPrimitiveLength( int aLength )
+{
+    aLength = std::max( aLength, 0 );
+
+    if( aLength == GetMinPrimitiveLength() )
+        return;
+
+    if( aLength > 0 )
+        SetCustomProperty( MIN_PRIMITIVE_LENGTH_PROPERTY_KEY, wxString::Format( wxS( "%d" ), aLength ) );
+    else
+        RemoveCustomProperty( MIN_PRIMITIVE_LENGTH_PROPERTY_KEY );
+
+    SetNeedRefill( true );
+}
+
+
 std::vector<PROPERTY_BASE*> ZONE::GetDynamicProperties() const
 {
     std::vector<PROPERTY_BASE*> properties = BOARD_CONNECTED_ITEM::GetDynamicProperties();
@@ -183,8 +275,8 @@ std::vector<PROPERTY_BASE*> ZONE::GetDynamicProperties() const
     std::erase_if( properties,
                    []( const PROPERTY_BASE* aProperty )
                    {
-                       return aProperty->Name().CmpNoCase( SHELVED_PROPERTY_KEY ) == 0
-                              || aProperty->Name().CmpNoCase( OUTLINE_ONLY_PROPERTY_KEY ) == 0;
+                       // Kictium's own states, the shelved one among them, are not edited as properties
+                       return aProperty->Name().Lower().StartsWith( wxS( "kictium_" ) );
                    } );
 
     return properties;

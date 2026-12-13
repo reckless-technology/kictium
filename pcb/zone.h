@@ -307,6 +307,25 @@ public:
     bool IsOutlineOnly() const;
     void SetOutlineOnly( bool aIsOutlineOnly );
 
+    /**
+     * @name Altium's hatched pour options (#298)
+     * Each is a custom property, kept by every KiCad version and hidden as the shelved state is, and absent for
+     * KiCad's own hatch, which stock KiCad then makes. A change makes the pour need refilling.
+     */
+    ///@{
+    /// Lines both ways, or one way only ("kictium_hatch_lines": "horizontal" or "vertical")
+    HATCH_FILL_LINES GetHatchFillLines() const;
+    void             SetHatchFillLines( HATCH_FILL_LINES aLines );
+
+    /// The ring that joins a pad to the hatch is an octagon rather than round ("kictium_pad_surround": "octagons")
+    bool IsSurroundingPadsWithOctagons() const;
+    void SetSurroundingPadsWithOctagons( bool aIsOctagons );
+
+    /// Hatch pieces shorter than this are left out; 0 keeps all ("kictium_min_prim_length", in board units)
+    int  GetMinPrimitiveLength() const;
+    void SetMinPrimitiveLength( int aLength );
+    ///@}
+
     std::vector<PROPERTY_BASE*> GetDynamicProperties() const override;
     void                        SetNeedRefill( bool aNeedRefill ) { m_needRefill = aNeedRefill; }
 
