@@ -74,6 +74,18 @@ enum ANNOTATE_ALGO_T
 
 
 /**
+ * Which packages a newly annotated unit of a multi-unit symbol may complete, as Altium's Complete Existing Packages.
+ * A package is existing when one of its units already had its designator before the run.
+ */
+enum class PACKAGE_COMPLETION
+{
+    NONE,         ///< New units never join an existing package; they start packages of their own.
+    PER_SHEET,    ///< A new unit joins an existing package only when all of that package is on its sheet.
+    WHOLE_PROJECT ///< A new unit joins any existing package with its unit free (KiCad's own behavior).
+};
+
+
+/**
  * A helper to define a symbol's reference designator in a schematic.
  *
  * This helper is required in a complex hierarchy because a symbol can be used more than once
@@ -654,6 +666,10 @@ public:
     std::shared_ptr<REFDES_TRACKER> GetRefDesTracker() const { return m_refDesTracker; }
     void SetRefDesTracker( std::shared_ptr<REFDES_TRACKER> aTracker ) { m_refDesTracker = aTracker; }
 
+    /// Which existing packages Annotate() lets a new unit complete.
+    void               SetPackageCompletion( PACKAGE_COMPLETION aCompletion ) { m_packageCompletion = aCompletion; }
+    PACKAGE_COMPLETION GetPackageCompletion() const { return m_packageCompletion; }
+
     friend class BACK_ANNOTATION;
 
     typedef std::vector<SCH_REFERENCE>::iterator       iterator;
@@ -694,6 +710,12 @@ private:
 private:
     std::vector<SCH_REFERENCE>      m_flatList;
     std::shared_ptr<REFDES_TRACKER> m_refDesTracker; ///< A list of previously used reference designators.
+
+    PACKAGE_COMPLETION m_packageCompletion = PACKAGE_COMPLETION::WHOLE_PROJECT;
+
+    /// While Annotate() runs: the sheets of each package (prefix and number) that existed before it, for a multi-unit
+    /// symbol. Empty when every existing package may be completed.
+    std::map<std::pair<wxString, int>, std::set<KIID_PATH>> m_existingPackages;
 };
 
 

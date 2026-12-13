@@ -282,6 +282,8 @@ std::vector<SCH_ANNOTATION_CHANGE> PlanAnnotation( SCHEMATIC& aSchematic, const 
 
     std::vector<SYMBOL_STATE> before = captureStates( sheets );
 
+    references.SetPackageCompletion( aOptions.m_packageCompletion );
+
     // The scope only decides whether the symbols outside the list count as taken, which they do when some are left out
     AnnotateReferences( references, std::move( lockedUnits ), aSchematic,
                         leftAlone.empty() ? ANNOTATE_ALL : ANNOTATE_CURRENT_SHEET, aOptions.m_order,

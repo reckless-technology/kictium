@@ -94,6 +94,8 @@ SCH_ANNOTATE_OPTIONS rememberedOptions( SCH_EDIT_FRAME* aFrame )
 
     options.m_ignoredSheets = IgnoredSheetsFromProject( settings.m_AnnotateIgnoredSheets, hierarchy );
     options.m_isByDesignatorLocation = settings.m_AnnotateByDesignatorLocation;
+    options.m_packageCompletion =
+            static_cast<PACKAGE_COMPLETION>( std::clamp( settings.m_AnnotateCompletePackages, 0, 2 ) );
     return options;
 }
 } // namespace
@@ -165,6 +167,17 @@ DIALOG_ANNOTATE::DIALOG_ANNOTATE( SCH_EDIT_FRAME* aParent, const wxString& aMess
     m_numbering->Append( _( "From the sheet number x 100" ) );
     m_numbering->Append( _( "From the sheet number x 1000" ) );
     numberingGrid->Add( m_numbering, 1, wxEXPAND );
+
+    // In PACKAGE_COMPLETION's order
+    numberingGrid->Add( new wxStaticText( numberingBox, wxID_ANY, _( "Complete existing packages:" ) ), 0,
+                        wxALIGN_CENTER_VERTICAL );
+    m_packageCompletion = new wxChoice( numberingBox, wxID_ANY );
+    m_packageCompletion->Append( _( "None" ) );
+    m_packageCompletion->Append( _( "Per Sheet" ) );
+    m_packageCompletion->Append( _( "Whole Project" ) );
+    m_packageCompletion->SetToolTip( _( "Which packages already holding an annotated unit a new unit may join: none, "
+                                        "only those wholly on its sheet, or any in the project." ) );
+    numberingGrid->Add( m_packageCompletion, 1, wxEXPAND );
 
     numberingSizer->Add( numberingGrid, 0, wxEXPAND | wxALL, 4 );
 
@@ -266,6 +279,7 @@ bool DIALOG_ANNOTATE::TransferDataToWindow()
 
     m_numbering->SetSelection( std::clamp<int>( options.m_numbering, 0, 2 ) );
     m_location->SetSelection( options.m_isByDesignatorLocation ? 1 : 0 );
+    m_packageCompletion->SetSelection( static_cast<int>( options.m_packageCompletion ) );
     m_startIndex->ChangeValue( wxString::Format( wxT( "%d" ), options.m_startIndex ) );
     m_protectLocked->SetValue( true );
 
@@ -298,6 +312,8 @@ SCH_ANNOTATE_OPTIONS DIALOG_ANNOTATE::ReadOptions() const
     }
 
     options.m_numbering = static_cast<ANNOTATE_ALGO_T>( std::max( 0, m_numbering->GetSelection() ) );
+    options.m_packageCompletion =
+            static_cast<PACKAGE_COMPLETION>( std::clamp( m_packageCompletion->GetSelection(), 0, 2 ) );
 
     long startIndex = 1;
 
@@ -333,6 +349,7 @@ void DIALOG_ANNOTATE::storeOptions()
 
     remember( settings.m_AnnotateSortOrder, options.m_order );
     remember( settings.m_AnnotateMethod, options.m_numbering );
+    remember( settings.m_AnnotateCompletePackages, static_cast<int>( options.m_packageCompletion ) );
     remember( settings.m_AnnotateStartNum, std::max( 0, options.m_startIndex - 1 ) );
 
     if( std::vector<wxString> ignored = IgnoredSheetsForProject( options.m_ignoredSheets );
