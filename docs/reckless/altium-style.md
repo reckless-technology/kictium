@@ -267,8 +267,8 @@ access to the Appearance panel.
 `Alt+3`), destroyed on close, so its camera is lost. Nothing raises the PCB editor from it. `EDA_3D_CANVAS` can be
 embedded (footprint chooser, 3D model preview). Footprints carry `FP_3DMODEL`s (STEP, VRML and others, embeddable
 with `kicad-embed://`), and upstream now has a first-class extruded body, `PCB_3D_BODY` (height, standoff, outline
-source, material), edited in the 3D Models tab of the footprint properties. The Altium importer embeds STEP models
-but skips Altium's extruded bodies.
+source, material), edited in the 3D Models tab of the footprint properties. The Altium importer embeds STEP models,
+and since #206 makes each Altium extruded body a `PCB_3D_BODY` with an outline of its own (RECKLESS.md, 3D bodies).
 
 ## 5. Architecture
 
@@ -1244,9 +1244,11 @@ cross-probe path assumes the separate frame). The owner will decide after step 1
 worth its cost; don't start it before then.
 
 Models: the footprint editor's Place menu gets "3D Body" (`P` `B`, opens the 3D Models tab with a new extruded
-body) and "3D Model" (`P` `O`, the same tab's add-model path); Tools gets "Manage 3D Bodies". The importer should
-turn Altium's extruded bodies into `PCB_3D_BODY`s; track that as importer work, with the gap that a footprint
-currently uses only its first body.
+body) and "3D Model" (`P` `O`, the same tab's add-model path); Tools gets "Manage 3D Bodies". The importer turns
+Altium's extruded bodies into `PCB_3D_BODY`s (#206), each with its own polygon, heights, side and color, and a footprint
+keeps, draws and exports all of its bodies. Decision (owner, 2026-12-12): the outline is a token of its own inside the
+body, so a file that carries one does not open in KiCad; outlines on user layers, which KiCad would open, were the
+alternative. The token is written only when a body has an outline. The 3D Models tab still edits the first body.
 
 ### 5.11 Panels and toolbars
 

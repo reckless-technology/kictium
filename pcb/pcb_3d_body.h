@@ -23,6 +23,7 @@
 #include <bitmaps/bitmaps_list.h>
 #include <board_item.h>
 #include <gal/color4d.h>
+#include <geometry/shape_poly_set.h>
 #include <math/vector3.h>
 
 class PCB_3D_BODY;
@@ -51,6 +52,12 @@ public:
     VECTOR3D m_rotation{ 0.0, 0.0, 0.0 };
     VECTOR3D m_offset{ 0.0, 0.0, 0.0 };
 
+    /// The body's own outline, in its footprint's library frame as the footprint's other items are saved. Empty
+    /// means the outline comes from m_layer. A Kictium addition: a file that carries it does not open in KiCad.
+    SHAPE_POLY_SET m_outline;
+
+    bool HasOwnOutline() const { return m_outline.OutlineCount() > 0; }
+
     static KIGFX::COLOR4D GetDefaultColor( EXTRUSION_MATERIAL aMaterial )
     {
         switch( aMaterial )
@@ -67,7 +74,22 @@ public:
     {
         return m_height == aOther.m_height && m_standoff == aOther.m_standoff && m_layer == aOther.m_layer
                && m_color == aOther.m_color && m_material == aOther.m_material && m_scale == aOther.m_scale
-               && m_rotation == aOther.m_rotation && m_offset == aOther.m_offset && m_show == aOther.m_show;
+               && m_rotation == aOther.m_rotation && m_offset == aOther.m_offset && m_show == aOther.m_show
+               && SameOutline( m_outline, aOther.m_outline );
+    }
+
+    static bool SameOutline( const SHAPE_POLY_SET& aFirst, const SHAPE_POLY_SET& aSecond )
+    {
+        if( aFirst.OutlineCount() != aSecond.OutlineCount() )
+            return false;
+
+        for( int ii = 0; ii < aFirst.OutlineCount(); ++ii )
+        {
+            if( aFirst.COutline( ii ).CPoints() != aSecond.COutline( ii ).CPoints() )
+                return false;
+        }
+
+        return true;
     }
 
     static uint32_t PackColorKey( const KIGFX::COLOR4D& aColor )
@@ -123,6 +145,15 @@ public:
     bool IsLayerAgnostic() const override { return true; }
 
     void Flip( const VECTOR2I& aCentre, FLIP_DIRECTION aFlipDirection ) override;
+    void Move( const VECTOR2I& aMoveVector ) override;
+    void Rotate( const VECTOR2I& aRotCentre, const EDA_ANGLE& aAngle ) override;
+
+    /// The body's own outline on the board: its library-frame outline placed by its footprint. Empty when the body
+    /// has none.
+    SHAPE_POLY_SET GetBoardOutline() const;
+
+    /// Set the body's own outline from board coordinates, taking it into its footprint's library frame.
+    void SetBoardOutline( const SHAPE_POLY_SET& aOutline );
 
     void Serialize( google::protobuf::Any& aContainer ) const override;
     bool Deserialize( const google::protobuf::Any& aContainer ) override;

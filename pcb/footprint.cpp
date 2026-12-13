@@ -3798,6 +3798,17 @@ void FOOTPRINT::MoveAnchorPosition( const VECTOR2I& aMoveVector )
     for( PCB_POINT* point : m_points )
         point->Move( moveVector );
 
+    // A 3D body's own outline moves with the drawings
+    for( PCB_3D_BODY* body : m_bodies )
+    {
+        if( body->GetExtruded()->HasOwnOutline() )
+        {
+            SHAPE_POLY_SET outline = body->GetBoardOutline();
+            outline.Move( moveVector );
+            body->SetBoardOutline( outline );
+        }
+    }
+
     // Update the 3D models
     for( FP_3DMODEL& model : Models() )
     {

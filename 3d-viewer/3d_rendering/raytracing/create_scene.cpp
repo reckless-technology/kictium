@@ -2059,11 +2059,12 @@ static size_t addOutlineToRaytracerObjects( CONTAINER_2D& aObjContainer, const S
 }
 
 
-bool RENDER_3D_RAYTRACE_BASE::addExtrudedBodyToRaytracer( CONTAINER_3D& aDstContainer, const FOOTPRINT* aFootprint )
+bool RENDER_3D_RAYTRACE_BASE::addExtrudedBodyToRaytracer( CONTAINER_3D& aDstContainer, const FOOTPRINT* aFootprint,
+                                                          const PCB_3D_BODY* aBodyItem )
 {
     SHAPE_POLY_SET outline;
 
-    if( !GetExtrusionOutline( aFootprint, outline ) )
+    if( !GetBodyOutline( aFootprint, aBodyItem, outline ) )
         return false;
 
     if( outline.OutlineCount() == 0 )
@@ -2071,7 +2072,9 @@ bool RENDER_3D_RAYTRACE_BASE::addExtrudedBodyToRaytracer( CONTAINER_3D& aDstCont
 
     outline.Simplify();
 
-    const EXTRUDED_3D_BODY* body = aFootprint->GetBody() ? aFootprint->GetBody()->GetExtruded() : nullptr;
+    // The pins through the board belong to the footprint, so its first body alone carries them
+    const bool              isPinBody = aBodyItem == aFootprint->GetBody();
+    const EXTRUDED_3D_BODY* body = aBodyItem->GetExtruded();
     const float             biuTo3d = m_boardAdapter.BiuTo3dUnits();
 
     VECTOR2I fpPos = aFootprint->GetPosition();
@@ -2132,7 +2135,7 @@ bool RENDER_3D_RAYTRACE_BASE::addExtrudedBodyToRaytracer( CONTAINER_3D& aDstCont
     }
 
     // Create pin extrusions for pad holes (they move with the body, so the Z offset shifts them whole)
-    if( standoff3d > 0.0f )
+    if( isPinBody && standoff3d > 0.0f )
     {
         SHAPE_POLY_SET pinPoly;
         SHAPE_POLY_SET pegPoly;
@@ -2216,8 +2219,14 @@ void RENDER_3D_RAYTRACE_BASE::load3DModels( CONTAINER_3D& aDstContainer, bool aS
         // Placeholder is suppressed when an extrusion was built.
         bool hasExtrudedBody = false;
 
-        if( fp->HasBody() && fp->GetBody()->GetExtruded()->m_show && m_boardAdapter.IsFootprintShown( fp ) )
-            hasExtrudedBody = addExtrudedBodyToRaytracer( aDstContainer, fp );
+        if( m_boardAdapter.IsFootprintShown( fp ) )
+        {
+            for( const PCB_3D_BODY* bodyItem : fp->Bodies() )
+            {
+                if( bodyItem->GetExtruded()->m_show && addExtrudedBodyToRaytracer( aDstContainer, fp, bodyItem ) )
+                    hasExtrudedBody = true;
+            }
+        }
 
         if( ( hasModels || m_boardAdapter.ShowMissingModels() ) && m_boardAdapter.IsFootprintShown( fp ) )
         {
