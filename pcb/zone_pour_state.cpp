@@ -26,6 +26,7 @@
 #include <geometry/shape_poly_set.h>
 #include <zone.h>
 #include <zones.h>
+#include <zone_settings.h>
 #include <wx/intl.h>
 
 
@@ -43,6 +44,30 @@ bool IsModified( const ZONE& aZone )
     // An outline-only pour is never filled, so it is never waiting to be
     return IsPour( aZone ) && !aZone.IsShelved() && !aZone.IsOutlineOnly()
            && ( aZone.NeedRefill() || !aZone.IsFilled() );
+}
+
+
+bool IsPourCutout( const ZONE& aZone )
+{
+    return aZone.GetIsRuleArea() && !aZone.GetParentFootprint() && aZone.GetDoNotAllowZoneFills()
+           && !aZone.GetDoNotAllowTracks() && !aZone.GetDoNotAllowVias() && !aZone.GetDoNotAllowPads()
+           && !aZone.GetDoNotAllowFootprints() && !aZone.GetPlacementAreaEnabled();
+}
+
+
+void MakePourCutoutSettings( ZONE_SETTINGS& aSettings, PCB_LAYER_ID aLayer )
+{
+    aSettings.SetIsRuleArea( true );
+    aSettings.m_Layers.reset().set( aLayer );
+    aSettings.m_LayerProperties.clear();
+    aSettings.m_Netcode = -1;
+    aSettings.SetDoNotAllowZoneFills( true );
+    aSettings.SetDoNotAllowTracks( false );
+    aSettings.SetDoNotAllowVias( false );
+    aSettings.SetDoNotAllowPads( false );
+    aSettings.SetDoNotAllowFootprints( false );
+    aSettings.SetPlacementAreaEnabled( false );
+    aSettings.m_ZoneBorderDisplayStyle = ZONE_BORDER_DISPLAY_STYLE::NO_HATCH;
 }
 
 

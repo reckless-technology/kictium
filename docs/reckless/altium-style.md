@@ -1301,11 +1301,12 @@ with Sheet symbols, the constraints, origins, points and Measure after the Activ
 | Text | text, text box, table |
 | Drawing tools | line, arc group, circle group, rectangle, polygon, Bezier, image, delete |
 
-Left out because KiCad has nothing to put there: Altium's Snap Objects button (KiCad's `magneticSnapToggle` has no
-icon, which a toolbar button needs), Quick Routing, Multi-Routing and ActiveRoute, the room tools, Extruded 3D Body and
-3D Body (note 5.10), the pad (the footprint editor places pads), Cutout and Slice polygons, Ordinate and Baseline and
-Angular dimensions, Toggle Selection and the select-by-kind entries (`selectNet`, `selectUnconnected` and `selectAll`
-have no icon), Bring To Front and Send To Back, and harnesses.
+Left out because KiCad has nothing to put there: Altium's Snap Objects button (KiCad's `magneticSnapToggle` has no icon,
+which a toolbar button needs), Quick Routing, Multi-Routing and ActiveRoute, the room tools, Extruded 3D Body and 3D
+Body (note 5.10), the pad (the footprint editor places pads), the Cutout polygon (on the Place menu, `P` `Y`, with no
+icon of its own) and the Slice polygon, Ordinate and Baseline and Angular dimensions, Toggle Selection and the
+select-by-kind entries (`selectNet`, `selectUnconnected` and `selectAll` have no icon), Bring To Front and Send To Back,
+and harnesses.
 
 *Panel keys.* Three new `common.` actions, handled by `COMMON_TOOLS` through three methods of `EDA_DRAW_FRAME`, with no
 key in stock: `common.Control.showSelectionFilter` (`F12`), `common.Control.toggleAllPanes` (`F4`) and
@@ -1913,6 +1914,7 @@ they stay reachable from the right-click "Edit Main Fields" submenu, by double-c
 | `P` `V` | Via | `InteractiveDrawing.via` | = |
 | `P` `C` | Component | `EditorControl.placeFootprint` | = |
 | `P` `G` | Polygon Pour | `InteractiveDrawing.zone` | = |
+| `P` `Y` | Polygon Pour Cutout: a rule area that keeps copper pours out, a dashed outline with no fill (#298) | `InteractiveDrawing.pourCutout` | new |
 | `P` `K` … | Keepout | `InteractiveDrawing.ruleArea` | = |
 | `P` `L` | Line | `InteractiveDrawing.line` | = |
 | `P` `S` | String | `InteractiveDrawing.text` | = |
@@ -2207,6 +2209,13 @@ removes the last vertex, `Space` / `Shift+Space` toggle the elbow side / cycle t
 the display), `,` / `.` change the arc setback by one step and `Shift+,` / `Shift+.` by ten, `1` toggles look-ahead,
 `Enter` places a vertex, numpad `+` `-` `*` change layer. The view pans when the cursor passes the window edge.
 KiCad's zone tool has the vertex, posture and layer keys; arc setback and look-ahead are left out.
+
+**PCB, placing a polygon pour cutout (`P` `Y`, #298).** As the owner decided (2026-12-12), a cutout is a rule area on
+the current layer that keeps copper pours out and allows everything else (`POLYGON_POURS::MakePourCutoutSettings`). It
+is placed as a pour is: at once with no dialog, the corner mode in the heads-up display, a right-click closing the
+shape, and placement staying active. It is drawn as a dashed outline with no fill and no hatching
+(`POLYGON_POURS::IsPourCutout`, which any rule area keeping only pours out satisfies, whoever made it), and placing it
+asks for no repour.
 
 **Schematic, the other placements.**
 

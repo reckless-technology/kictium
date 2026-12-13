@@ -24,6 +24,7 @@
 #include <tools/zone_create_helper.h>
 #include <tool/tool_manager.h>
 #include <zone.h>
+#include <zone_pour_state.h>
 #include <pcb_shape.h>
 #include <footprint.h>
 #include <board_commit.h>
@@ -126,7 +127,13 @@ std::unique_ptr<ZONE> ZONE_CREATE_HELPER::createNewZone( bool aKeepout [[maybe_u
             zoneInfo.m_Netcode = bci->GetNetCode();
     }
 
-    if( m_params.m_isPour )
+    if( m_params.m_isPourCutout )
+    {
+        // A cutout starts at once, keeping pours out of the area on the current layer and nothing else
+        POLYGON_POURS::MakePourCutoutSettings( zoneInfo, m_params.m_layer );
+        zoneInfo.m_Name = board->GetUniqueZoneName( _( "Polygon Pour Cutout" ) );
+    }
+    else if( m_params.m_isPour )
     {
         // A pour starts at once from the last used settings (the board's defaults, which the zone dialogs
         // update), named so that the polygon manager can tell pours apart
@@ -271,7 +278,9 @@ void ZONE_CREATE_HELPER::commitZone( std::unique_ptr<ZONE> aZone )
         }
 
         commit.Add( aZone.get() );
-        commit.Push( m_params.m_isPour ? _( "Place Polygon Pour" ) : _( "Draw Zone" ) );
+        commit.Push( m_params.m_isPourCutout ? _( "Place Polygon Pour Cutout" )
+                     : m_params.m_isPour     ? _( "Place Polygon Pour" )
+                                             : _( "Draw Zone" ) );
 
         m_tool.GetManager()->RunAction<EDA_ITEM*>( ACTIONS::selectItem, aZone.release() );
         break;

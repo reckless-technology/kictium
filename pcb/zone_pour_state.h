@@ -18,6 +18,7 @@
 
 #pragma once
 
+#include <layer_ids.h>
 #include <vector>
 
 #include <wx/arrstr.h> // for MSVC to see std::vector<wxString> is exported from wx
@@ -28,6 +29,7 @@
 
 class BOARD;
 class ZONE;
+class ZONE_SETTINGS;
 
 
 /**
@@ -48,6 +50,14 @@ bool IsPour( const ZONE& aZone );
 
 /// True for a pour that has changed since it was last poured, or has not been poured: "Modified".
 bool IsModified( const ZONE& aZone );
+
+/// True for a polygon pour cutout, Altium's Place > Polygon Pour Cutout: a rule area of the board that keeps copper
+/// pours out and nothing else. It is drawn as a dashed outline with no fill (#298).
+bool IsPourCutout( const ZONE& aZone );
+
+/// What Place > Polygon Pour Cutout makes: a rule area on \a aLayer that keeps copper pours out and allows
+/// everything else, with no hatching.
+void MakePourCutoutSettings( ZONE_SETTINGS& aSettings, PCB_LAYER_ID aLayer );
 
 /// How many pours there are of each state; the numbers in the captions of the Tools > Polygon Pours menu.
 struct COUNTS

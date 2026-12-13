@@ -737,6 +737,17 @@ TOOL_ACTION PCB_ACTIONS::drawRuleArea( TOOL_ACTION_ARGS()
         .Flags( AF_ACTIVATE )
         .Parameter( ZONE_MODE::ADD ) );
 
+// Altium's Place > Polygon Pour Cutout: a rule area keeping copper pours out, placed at once with no dialog (#298)
+TOOL_ACTION PCB_ACTIONS::drawPourCutout( TOOL_ACTION_ARGS()
+        .Name( "pcb.InteractiveDrawing.pourCutout" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Polygon Pour Cutout" ) )
+        .Tooltip( _( "Draw an area on the current layer that keeps copper pours out" ) )
+        .ToolbarState( TOOLBAR_STATE::TOGGLE )
+        .Icon( BITMAPS::add_keepout_area )
+        .Flags( AF_ACTIVATE )
+        .Parameter( ZONE_MODE::ADD ) );
+
 TOOL_ACTION PCB_ACTIONS::drawZoneCutout( TOOL_ACTION_ARGS()
         .Name( "pcb.InteractiveDrawing.zoneCutout" )
         .Scope( AS_GLOBAL )

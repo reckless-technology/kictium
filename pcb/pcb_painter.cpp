@@ -3939,6 +3939,35 @@ void PCB_PAINTER::draw( const ZONE* aZone, int aLayer )
              * polygon so each contour is draw as a simple polygon
              */
 
+            // A polygon pour cutout is a dashed outline with no fill and no hatching, as Altium draws one (#298)
+            if( POLYGON_POURS::IsPourCutout( *aZone ) )
+            {
+                auto drawDashed = [&]( const SHAPE_LINE_CHAIN& aChain )
+                {
+                    for( int jj = 0; jj < aChain.SegmentCount(); ++jj )
+                    {
+                        const SEG     seg = aChain.CSegment( jj );
+                        SHAPE_SEGMENT segment( seg.A, seg.B );
+
+                        STROKE_PARAMS::Stroke( &segment, LINE_STYLE::DASH, m_pcbSettings.m_outlineWidth, &m_pcbSettings,
+                                               [&]( const VECTOR2I& aStart, const VECTOR2I& aEnd )
+                                               {
+                                                   m_gal->DrawLine( aStart, aEnd );
+                                               } );
+                    }
+                };
+
+                for( int ii = 0; ii < zoneOutline->OutlineCount(); ++ii )
+                {
+                    drawDashed( zoneOutline->COutline( ii ) );
+
+                    for( int jj = 0; jj < zoneOutline->HoleCount( ii ); ++jj )
+                        drawDashed( zoneOutline->CHole( ii, jj ) );
+                }
+
+                return;
+            }
+
             // Draw the main contour(s?)
             for( int ii = 0; ii < zoneOutline->OutlineCount(); ++ii )
             {
