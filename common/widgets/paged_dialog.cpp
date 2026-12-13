@@ -655,9 +655,7 @@ void PAGED_DIALOG::onCharHook( wxKeyEvent& aEvent )
 
         if( page >= 1 )
         {
-            wxWindow* prevPage = m_treebook->GetPage( page - 1 );
-
-            if( !prevPage || prevPage->GetChildren().IsEmpty() )
+            if( m_treebook->IsGroupPage( page - 1 ) )
                 m_treebook->SetSelection( std::max( page - 2, 0 ) );
             else
                 m_treebook->SetSelection( page - 1 );
@@ -707,9 +705,7 @@ void PAGED_DIALOG::onTreeLeftDown( wxMouseEvent& aEvent )
             CallAfter(
                     [this, page]()
                     {
-                        wxWindow* current = m_treebook->GetCurrentPage();
-
-                        if( m_treebook->GetSelection() == page && current && current->GetChildren().IsEmpty()
+                        if( m_treebook->GetSelection() == page && m_treebook->IsGroupPage( page )
                             && page + 1 < (int) m_treebook->GetPageCount() && m_treebook->IsNodeExpanded( page ) )
                         {
                             m_treebook->SetSelection( page + 1 );
@@ -1238,7 +1234,7 @@ int PAGED_DIALOG::applySearch()
         tree->SetItemTextColour( m_treebook->GetPageTreeItem( ii ), matches[ii] ? wxNullColour : greyed );
 
         // Keep the current match selected and skip empty category pages.
-        if( matches[ii] && ( m_treebook->IsLazyPage( ii ) || !m_treebook->GetPage( ii )->GetChildren().IsEmpty() )
+        if( matches[ii] && !m_treebook->IsGroupPage( ii )
             && ( target == wxNOT_FOUND || static_cast<int>( ii ) == current ) )
         {
             target = static_cast<int>( ii );
@@ -1433,10 +1429,7 @@ void PAGED_DIALOG::onPageChanged( wxBookCtrlEvent& event )
     // Use the first sub-page when a tree level node is selected, but only if the node is
     // expanded. When the user collapses a branch, wxTreebook auto-selects the parent node.
     // Redirecting to the first child here would undo the collapse.
-    wxWindow* currentPage = m_treebook->GetCurrentPage();
-
-    if( currentPage && currentPage->GetChildren().IsEmpty() && page + 1 < m_treebook->GetPageCount()
-        && m_treebook->IsNodeExpanded( page ) )
+    if( m_treebook->IsGroupPage( page ) && page + 1 < m_treebook->GetPageCount() && m_treebook->IsNodeExpanded( page ) )
     {
         m_treebook->ChangeSelection( page + 1 );
     }

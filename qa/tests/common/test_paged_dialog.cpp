@@ -37,6 +37,20 @@
 
 namespace
 {
+/// Whether a lazy page of its book has been built. Not whether it has children: a page held to scroll has scroll bars
+/// among its children on macOS before anything is built in it (#631).
+bool isBuilt( wxWindow* aPage )
+{
+    WX_TREEBOOK* book = dynamic_cast<WX_TREEBOOK*>( aPage->GetParent() );
+    BOOST_REQUIRE( book );
+
+    const int index = book->FindPage( aPage );
+    BOOST_REQUIRE( index != wxNOT_FOUND );
+
+    return book->IsPageBuilt( static_cast<size_t>( index ) );
+}
+
+
 bool canRunDisplayTests( boost::unit_test::test_unit_id )
 {
     return KI_TEST::CanDoDisplayTests();
@@ -277,7 +291,7 @@ BOOST_AUTO_TEST_CASE( ReopeningReusesLabelsWithoutBuildingTheLazyPage )
 
     second->SetQuery( wxS( "General" ) );
     second->FinishSearch();
-    BOOST_CHECK( lazyPage->GetChildren().IsEmpty() );
+    BOOST_CHECK( !isBuilt( lazyPage ) );
 
     BOOST_CHECK( second->SearchMatches( wxS( "Static setting" ) ) );
     second->Destroy();
@@ -297,7 +311,7 @@ BOOST_AUTO_TEST_CASE( AnotherProjectDoesNotReuseTheLabelsOfTheLastOne )
 
     second->SetQuery( wxS( "General" ) );
     second->FinishSearch();
-    BOOST_CHECK( !lazyPage->GetChildren().IsEmpty() );
+    BOOST_CHECK( isBuilt( lazyPage ) );
     second->Destroy();
 }
 
@@ -314,9 +328,9 @@ BOOST_AUTO_TEST_CASE( ReopeningUsesCurrentProjectTermsWithCachedLabels )
     wxWindow* lazyPage = second->GetTreebook()->GetPage( 1 );
 
     BOOST_CHECK( !second->SearchMatches( wxS( "OldProjectName" ) ) );
-    BOOST_CHECK( lazyPage->GetChildren().IsEmpty() );
+    BOOST_CHECK( !isBuilt( lazyPage ) );
     BOOST_CHECK( second->SearchMatches( wxS( "NewProjectName" ) ) );
-    BOOST_CHECK( !lazyPage->GetChildren().IsEmpty() );
+    BOOST_CHECK( isBuilt( lazyPage ) );
     second->Destroy();
 }
 
@@ -361,13 +375,13 @@ BOOST_AUTO_TEST_CASE( InitialSearchYieldsBetweenPagesAndUsesTheLatestQuery )
     TEST_SEARCH_DIALOG* dialog = new TEST_SEARCH_DIALOG( true );
     wxWindow*           lazyPage = dialog->GetTreebook()->GetPage( 1 );
 
-    BOOST_CHECK( lazyPage->GetChildren().IsEmpty() );
+    BOOST_CHECK( !isBuilt( lazyPage ) );
     dialog->SetQuery( wxS( "No matching setting" ) );
-    BOOST_CHECK( lazyPage->GetChildren().IsEmpty() );
+    BOOST_CHECK( !isBuilt( lazyPage ) );
 
     dialog->SetQuery( wxS( "Static setting" ) );
     dialog->FinishSearch();
-    BOOST_CHECK( !lazyPage->GetChildren().IsEmpty() );
+    BOOST_CHECK( isBuilt( lazyPage ) );
     BOOST_CHECK( dialog->PageMatches() );
     dialog->Destroy();
 }
@@ -381,7 +395,7 @@ BOOST_AUTO_TEST_CASE( ClearingSearchStopsPendingPageConstruction )
     dialog->SetQuery( wxS( "Static setting" ) );
     dialog->SetQuery( wxEmptyString );
     BOOST_CHECK( !dialog->IndexNextPage() );
-    BOOST_CHECK( lazyPage->GetChildren().IsEmpty() );
+    BOOST_CHECK( !isBuilt( lazyPage ) );
     BOOST_CHECK( !dialog->PageMatches() );
 
     BOOST_CHECK( dialog->SearchMatches( wxS( "Static setting" ) ) );
@@ -724,7 +738,7 @@ BOOST_AUTO_TEST_CASE( VisitingAReusedPageKeepsItsLabelsForTheNextOpening )
 
     third->SetQuery( wxS( "General" ) );
     third->FinishSearch();
-    BOOST_CHECK( lazyPage->GetChildren().IsEmpty() );
+    BOOST_CHECK( !isBuilt( lazyPage ) );
     BOOST_CHECK( third->SearchMatches( wxS( "Static setting" ) ) );
     third->Destroy();
 }
