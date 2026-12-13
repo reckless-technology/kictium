@@ -326,6 +326,27 @@ void ZONE::SetIgnoringOnlineDrc( bool aIsIgnoring )
 }
 
 
+/// The custom property that saves a pour's class (Altium's Polygon Class) in the board file.
+static const wxString POUR_CLASS_PROPERTY_KEY( wxS( "kictium_pour_class" ) );
+
+
+wxString ZONE::GetPourClass() const
+{
+    wxString value;
+
+    return GetCustomProperty( POUR_CLASS_PROPERTY_KEY, value ) ? value : wxString();
+}
+
+
+void ZONE::SetPourClass( const wxString& aClass )
+{
+    if( aClass.IsEmpty() )
+        RemoveCustomProperty( POUR_CLASS_PROPERTY_KEY );
+    else
+        SetCustomProperty( POUR_CLASS_PROPERTY_KEY, aClass );
+}
+
+
 std::vector<PROPERTY_BASE*> ZONE::GetDynamicProperties() const
 {
     std::vector<PROPERTY_BASE*> properties = BOARD_CONNECTED_ITEM::GetDynamicProperties();

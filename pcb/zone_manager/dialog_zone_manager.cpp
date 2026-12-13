@@ -50,6 +50,17 @@
 #include <zone_manager/zone_preview_notebook.h>
 #include "dialog_zone_manager.h"
 #include "panel_zone_outline_vertices.h"
+#include "zone_pour_rules.h"
+
+#include <board_design_settings.h>
+#include <dialogs/dialog_unit_entry.h>
+#include <drc/drc_engine.h>
+#include <drc/rule_editor/drc_polygon_connect.h>
+#include <drc/rule_editor/drc_rule_document.h>
+#include <drc/rule_editor/drc_rule_view.h>
+#include <wx/choicdlg.h>
+#include <wx/menu.h>
+#include <wx/textdlg.h>
 
 
 DIALOG_ZONE_MANAGER::DIALOG_ZONE_MANAGER( PCB_BASE_FRAME* aParent ) :
@@ -114,6 +125,40 @@ DIALOG_ZONE_MANAGER::DIALOG_ZONE_MANAGER( PCB_BASE_FRAME* aParent ) :
                                                POLYGON_POURS::POUR_CHANGE::KEEP_VIOLATIONS );
                            } );
 
+    // A second row: Altium's New Clearance Rule, Connect Style and Polygon Class (#298)
+    wxBoxSizer* ruleMenus = new wxBoxSizer( wxHORIZONTAL );
+
+    m_btnClearanceRule = new wxButton( m_listPanel, wxID_ANY, _( "New Clearance Rule..." ) );
+    m_btnClearanceRule->SetToolTip(
+            _( "Add a design rule for the clearance of the selected polygon pour or its class" ) );
+    m_btnConnectStyle = new wxButton( m_listPanel, wxID_ANY, _( "New Connect Style..." ) );
+    m_btnConnectStyle->SetToolTip(
+            _( "Add a design rule for how the selected polygon pour, or its class, connects to pads" ) );
+    m_btnPourClass = new wxButton( m_listPanel, wxID_ANY, _( "Polygon Class..." ) );
+    m_btnPourClass->SetToolTip( _( "Put the selected polygon pour in a class, which a design rule can name" ) );
+
+    for( wxButton* button : { m_btnClearanceRule, m_btnConnectStyle, m_btnPourClass } )
+        ruleMenus->Add( button, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 5 );
+
+    if( wxSizer* listColumn = m_viewZonesOverview->GetContainingSizer() )
+        listColumn->Add( ruleMenus, 0, wxBOTTOM | wxEXPAND, 5 );
+
+    m_btnClearanceRule->Bind( wxEVT_BUTTON,
+                              [this]( wxCommandEvent& )
+                              {
+                                  showRuleMenu( m_btnClearanceRule, true );
+                              } );
+    m_btnConnectStyle->Bind( wxEVT_BUTTON,
+                             [this]( wxCommandEvent& )
+                             {
+                                 showRuleMenu( m_btnConnectStyle, false );
+                             } );
+    m_btnPourClass->Bind( wxEVT_BUTTON,
+                          [this]( wxCommandEvent& )
+                          {
+                              showPourClassMenu();
+                          } );
+
     m_panelZoneProperties = new PANEL_ZONE_PROPERTIES( m_zonePanel, aParent, m_zoneSettingsBag );
     m_sizerProperties->Add( m_panelZoneProperties, 1, wxEXPAND, 5 );
 
@@ -153,6 +198,7 @@ DIALOG_ZONE_MANAGER::DIALOG_ZONE_MANAGER( PCB_BASE_FRAME* aParent ) :
         case MODEL_ZONES_OVERVIEW::MODIFIED: width = FromDIP( 75 ); break;
         case MODEL_ZONES_OVERVIEW::LOCKED: width = FromDIP( 65 ); break;
         case MODEL_ZONES_OVERVIEW::IGNORE_ONLINE_DRC: width = FromDIP( 90 ); break;
+        case MODEL_ZONES_OVERVIEW::POUR_CLASS: width = FromDIP( 90 ); break;
         default: break;
         }
 
@@ -448,6 +494,9 @@ void DIALOG_ZONE_MANAGER::OnOk( wxCommandEvent& aEvt )
     m_panelZoneProperties->TransferZoneSettingsFromWindow();
 
     m_zoneSettingsBag.UpdateClonedZones();
+
+    if( !saveRules() )
+        return;
 
     for( const auto& [zone, zoneClone] : m_zoneSettingsBag.GetZonesCloneMap() )
     {
@@ -984,4 +1033,220 @@ void DIALOG_ZONE_MANAGER::MoveSelectedZonePriority( ZONE_INDEX_MOVEMENT aMove )
         wxDataViewItem new_item = m_modelZonesOverview->GetItem( *new_index );
         PostProcessZoneViewSelChange( new_item );
     }
+}
+
+
+DRC_RULE_DOCUMENT& DIALOG_ZONE_MANAGER::rulesDocument()
+{
+    if( !m_rulesDocument )
+    {
+        BOARD* board = m_pcbFrame->GetBoard();
+
+        m_rulesDocument = std::make_unique<DRC_RULE_DOCUMENT>( board );
+        m_rulesDocument->Load();
+        m_rulesView = std::make_unique<DRC_RULE_VIEW>( board, m_rulesDocument.get() );
+    }
+
+    return *m_rulesDocument;
+}
+
+
+void DIALOG_ZONE_MANAGER::nameForRules( ZONE* aClone )
+{
+    std::shared_ptr<ZONE_SETTINGS> settings = m_zoneSettingsBag.GetZoneSettings( aClone );
+    const wxString                 name = settings ? settings->m_Name : aClone->GetZoneName();
+
+    if( !name.IsEmpty() )
+    {
+        aClone->SetZoneName( name );
+        return;
+    }
+
+    // As Altium names every polygon. The copy is the board's on OK, through the manager's one commit.
+    const wxString unique = m_zoneSettingsBag.GetUniqueZoneName( *m_pcbFrame->GetBoard(), _( "Polygon" ), aClone );
+
+    aClone->SetZoneName( unique );
+
+    if( settings )
+        settings->m_Name = unique;
+
+    m_panelZoneProperties->TransferZoneSettingsToWindow();
+
+    if( wxDataViewItem item = m_modelZonesOverview->GetItemByZone( aClone ); item.IsOk() )
+        m_modelZonesOverview->RowChanged( m_modelZonesOverview->GetRow( item ) );
+}
+
+
+void DIALOG_ZONE_MANAGER::showRuleMenu( wxButton* aButton, bool aIsClearance )
+{
+    using POLYGON_POURS::RULE_SCOPE;
+
+    ZONE*  clone = selectedClone();
+    wxMenu menu;
+
+    wxMenuItem* forPour = menu.Append( wxID_ANY, _( "For the &Selected Polygon" ) );
+    forPour->Enable( clone != nullptr );
+
+    const wxString pourClass = clone ? clone->GetPourClass() : wxString();
+    wxMenuItem*    forClass =
+            menu.Append( wxID_ANY, pourClass.IsEmpty() ? _( "For Its &Class" )
+                                                       : wxString::Format( _( "For Its &Class (%s)" ), pourClass ) );
+    forClass->Enable( clone != nullptr && !pourClass.IsEmpty() );
+
+    menu.Bind(
+            wxEVT_MENU,
+            [this, aIsClearance]( wxCommandEvent& )
+            {
+                addRule( RULE_SCOPE::THIS_POUR, aIsClearance );
+            },
+            forPour->GetId() );
+    menu.Bind(
+            wxEVT_MENU,
+            [this, aIsClearance]( wxCommandEvent& )
+            {
+                addRule( RULE_SCOPE::POUR_CLASS, aIsClearance );
+            },
+            forClass->GetId() );
+
+    aButton->PopupMenu( &menu, wxPoint( 0, aButton->GetSize().y ) );
+}
+
+
+void DIALOG_ZONE_MANAGER::addRule( POLYGON_POURS::RULE_SCOPE aScope, bool aIsClearance )
+{
+    using POLYGON_POURS::RULE_SCOPE;
+
+    ZONE* clone = selectedClone();
+
+    if( !clone )
+        return;
+
+    m_panelZoneProperties->TransferZoneSettingsFromWindow();
+
+    if( aScope == RULE_SCOPE::THIS_POUR )
+        nameForRules( clone );
+
+    if( POLYGON_POURS::PourRuleCondition( *clone, aScope ).IsEmpty() )
+    {
+        DisplayErrorMessage( this, _( "A design rule cannot name a polygon pour or class whose name holds a quote." ) );
+        return;
+    }
+
+    DRC_RULE_DOCUMENT& document = rulesDocument();
+
+    if( document.HasUnparsedText() )
+    {
+        DisplayErrorMessage( this, _( "The design rules have text the rule editor cannot read. Fix them in Design "
+                                      "Rules first." ) );
+        return;
+    }
+
+    int index = -1;
+
+    if( aIsClearance )
+    {
+        const int clearance = m_pcbFrame->GetBoard()->GetDesignSettings().m_MinClearance;
+
+        WX_UNIT_ENTRY_DIALOG dialog( m_pcbFrame, _( "New Clearance Rule" ), _( "Clearance:" ),
+                                     std::max( clone->GetLocalClearance().value_or( 0 ), clearance ) );
+
+        if( dialog.ShowModal() != wxID_OK )
+            return;
+
+        index = POLYGON_POURS::AddPourClearanceRule( document, *m_rulesView, *clone, aScope, dialog.GetValue() );
+    }
+    else
+    {
+        // Altium's names for the three connections, and the rules language's
+        const wxString captions[] = { _( "Relief Connect" ), _( "Direct Connect" ), _( "No Connect" ) };
+        const wxChar*  styles[] = { DRC_POLYGON_CONNECT::STYLE_RELIEF, DRC_POLYGON_CONNECT::STYLE_SOLID,
+                                    DRC_POLYGON_CONNECT::STYLE_NONE };
+
+        wxSingleChoiceDialog dialog( this, _( "Connect style:" ), _( "New Connect Style" ), 3, captions );
+
+        if( dialog.ShowModal() != wxID_OK )
+            return;
+
+        index = POLYGON_POURS::AddPourConnectStyleRule( document, *m_rulesView, *clone, aScope,
+                                                        styles[dialog.GetSelection()] );
+    }
+
+    if( index >= 0 )
+    {
+        m_pcbFrame->SetStatusText(
+                wxString::Format( _( "Added the design rule %s; OK saves it." ), document.Entries()[index].ruleName ) );
+    }
+}
+
+
+void DIALOG_ZONE_MANAGER::showPourClassMenu()
+{
+    ZONE*  clone = selectedClone();
+    wxMenu menu;
+
+    wxMenuItem* setClass = menu.Append( wxID_ANY, _( "&Put Selected Polygon in Class..." ) );
+    wxMenuItem* clearClass = menu.Append( wxID_ANY, _( "&Take Selected Polygon out of Its Class" ) );
+
+    setClass->Enable( clone != nullptr );
+    clearClass->Enable( clone != nullptr && !clone->GetPourClass().IsEmpty() );
+
+    auto changeClass = [this]( ZONE* aClone, const wxString& aClass )
+    {
+        aClone->SetPourClass( aClass );
+
+        if( wxDataViewItem item = m_modelZonesOverview->GetItemByZone( aClone ); item.IsOk() )
+            m_modelZonesOverview->RowChanged( m_modelZonesOverview->GetRow( item ) );
+    };
+
+    menu.Bind(
+            wxEVT_MENU,
+            [this, clone, changeClass]( wxCommandEvent& )
+            {
+                wxTextEntryDialog dialog( this, _( "Class:" ), _( "Polygon Class" ), clone->GetPourClass() );
+
+                if( dialog.ShowModal() == wxID_OK )
+                    changeClass( clone, dialog.GetValue().Strip( wxString::both ) );
+            },
+            setClass->GetId() );
+    menu.Bind(
+            wxEVT_MENU,
+            [clone, changeClass]( wxCommandEvent& )
+            {
+                changeClass( clone, wxEmptyString );
+            },
+            clearClass->GetId() );
+
+    m_btnPourClass->PopupMenu( &menu, wxPoint( 0, m_btnPourClass->GetSize().y ) );
+}
+
+
+bool DIALOG_ZONE_MANAGER::saveRules()
+{
+    BOARD* board = m_pcbFrame->GetBoard();
+
+    if( !m_rulesDocument || !m_rulesDocument->IsModified() || board->GetDesignRulesPath().IsEmpty() )
+        return true;
+
+    // As the Design Rules dialog saves: a rule under a board minimum lowers the minimum to it
+    if( !m_rulesView->ApplyFloors( board->GetDesignSettings() ).empty() )
+        m_pcbFrame->OnModify();
+
+    wxString error;
+
+    if( !m_rulesDocument->Save( &error ) )
+    {
+        DisplayErrorMessage( this, wxString::Format( _( "Cannot save design rules: %s" ), error ) );
+        return false;
+    }
+
+    try
+    {
+        board->GetDesignSettings().m_DRCEngine->InitEngine( board->GetDesignRulesPath() );
+    }
+    catch( PARSE_ERROR& )
+    {
+        // The rules are saved. DRC reports any compile problem when it runs.
+    }
+
+    return true;
 }

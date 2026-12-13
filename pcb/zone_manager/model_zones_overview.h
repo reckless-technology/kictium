@@ -66,6 +66,7 @@ public:
         MODIFIED,          ///< ticked for a pour changed since it was poured, or not yet poured; read only
         LOCKED,            ///< ticked for a locked pour; ticking it locks the pour
         IGNORE_ONLINE_DRC, ///< ticked for a pour whose on-line DRC violations are ignored
+        POUR_CLASS,        ///< the pour's class (Altium's Polygon Class), empty for none
 
         COL_COUNT
     };
@@ -81,7 +82,8 @@ public:
                                          std::make_pair( SHELVED, _( "Shelved" ) ),
                                          std::make_pair( MODIFIED, _( "Modified" ) ),
                                          std::make_pair( LOCKED, _( "Locked" ) ),
-                                         std::make_pair( IGNORE_ONLINE_DRC, _( "Ignore On-Line DRC Violations" ) ) };
+                                         std::make_pair( IGNORE_ONLINE_DRC, _( "Ignore On-Line DRC Violations" ) ),
+                                         std::make_pair( POUR_CLASS, _( "Class" ) ) };
         return ColNames;
     }
 
