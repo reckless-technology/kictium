@@ -31,7 +31,10 @@
 #include <pcb_utils/board_file_utils.h>
 #include <properties/property.h>
 #include <zone.h>
+#include <footprint.h>
+#include <settings/settings_manager.h>
 #include <zone_pour_state.h>
+#include <zone_settings.h>
 
 #include <filesystem>
 #include <fstream>
@@ -487,6 +490,122 @@ BOOST_AUTO_TEST_CASE( RepouringSaysWhatAltiumSays )
 {
     // The text Altium's status bar shows while Repour All or Repour Modified runs (#298)
     BOOST_CHECK_EQUAL( POLYGON_POURS::RepouringStatusText(), wxString( wxS( "Repouring all polygons..." ) ) );
+}
+
+
+// Place > Polygon Pour Cutout (#298): a rule area on the current layer that keeps copper pours out and nothing else
+BOOST_AUTO_TEST_CASE( ACutoutIsARuleAreaThatKeepsOnlyPoursOut )
+{
+    BOARD         board;
+    ZONE_SETTINGS settings = board.GetDesignSettings().GetDefaultZoneSettings();
+
+    POLYGON_POURS::MakePourCutoutSettings( settings, In1_Cu );
+
+    ZONE* cutout = addPour( board, F_Cu, 0, false );
+    settings.ExportSetting( *cutout );
+
+    BOOST_CHECK( cutout->GetIsRuleArea() );
+    BOOST_CHECK( cutout->GetLayerSet() == LSET( { In1_Cu } ) );
+    BOOST_CHECK( cutout->GetDoNotAllowZoneFills() );
+    BOOST_CHECK( !cutout->GetDoNotAllowTracks() );
+    BOOST_CHECK( !cutout->GetDoNotAllowVias() );
+    BOOST_CHECK( !cutout->GetDoNotAllowPads() );
+    BOOST_CHECK( !cutout->GetDoNotAllowFootprints() );
+    BOOST_CHECK( !cutout->GetPlacementAreaEnabled() );
+    BOOST_CHECK( cutout->GetHatchStyle() == ZONE_BORDER_DISPLAY_STYLE::NO_HATCH );
+
+    BOOST_CHECK( POLYGON_POURS::IsPourCutout( *cutout ) );
+    BOOST_CHECK( !POLYGON_POURS::IsPour( *cutout ) );
+    BOOST_CHECK_EQUAL( POLYGON_POURS::Count( board ).m_all, 0 );
+
+    // A keepout that also keeps tracks out is an ordinary rule area, drawn as one
+    cutout->SetDoNotAllowTracks( true );
+    BOOST_CHECK( !POLYGON_POURS::IsPourCutout( *cutout ) );
+
+    // So is a footprint's
+    FOOTPRINT* footprint = new FOOTPRINT( &board );
+    board.Add( footprint );
+
+    ZONE* footprintCutout = new ZONE( footprint );
+    settings.ExportSetting( *footprintCutout );
+    footprint->Add( footprintCutout );
+    BOOST_CHECK( !POLYGON_POURS::IsPourCutout( *footprintCutout ) );
+}
+
+
+// A pour is not poured inside a cutout on its layer
+BOOST_AUTO_TEST_CASE( APourIsNotPouredInsideACutout )
+{
+    SETTINGS_MANAGER       settingsManager;
+    std::unique_ptr<BOARD> board;
+
+    KI_TEST::LoadBoard( settingsManager, "notched_zones", board );
+
+    ZONE* pour = nullptr;
+
+    for( ZONE* zone : board->Zones() )
+    {
+        if( !pour && POLYGON_POURS::IsPour( *zone ) && zone->GetLayerSet().Contains( F_Cu ) )
+            pour = zone;
+    }
+
+    BOOST_REQUIRE( pour );
+
+    // A square lying wholly in the pour's copper as first poured, found on a grid over its fill
+    KI_TEST::FillZones( board.get() );
+
+    const SHAPE_POLY_SET poured = *pour->GetFilledPolysList( F_Cu );
+    const BOX2I          box = poured.BBox();
+    const int            side = static_cast<int>( std::min( box.GetWidth(), box.GetHeight() ) / 8 );
+
+    auto squareAt = [&]( const VECTOR2I& aCorner )
+    {
+        SHAPE_POLY_SET square;
+        square.NewOutline();
+        square.Append( aCorner );
+        square.Append( aCorner + VECTOR2I( side, 0 ) );
+        square.Append( aCorner + VECTOR2I( side, side ) );
+        square.Append( aCorner + VECTOR2I( 0, side ) );
+        return square;
+    };
+
+    SHAPE_POLY_SET square;
+
+    for( int row = 0; row < 8 && square.OutlineCount() == 0; ++row )
+    {
+        for( int column = 0; column < 8 && square.OutlineCount() == 0; ++column )
+        {
+            SHAPE_POLY_SET candidate =
+                    squareAt( box.GetOrigin() + VECTOR2I( column * box.GetWidth() / 8, row * box.GetHeight() / 8 ) );
+            SHAPE_POLY_SET outside = candidate;
+            outside.BooleanSubtract( poured );
+
+            if( outside.Area() == 0.0 )
+                square = candidate;
+        }
+    }
+
+    BOOST_REQUIRE_EQUAL( square.OutlineCount(), 1 );
+
+    auto copperInside = [&]()
+    {
+        SHAPE_POLY_SET inside = *pour->GetFilledPolysList( F_Cu );
+        inside.BooleanIntersection( square );
+        return inside.Area();
+    };
+
+    BOOST_REQUIRE_GT( copperInside(), 0.0 );
+
+    ZONE_SETTINGS settings = board->GetDesignSettings().GetDefaultZoneSettings();
+    POLYGON_POURS::MakePourCutoutSettings( settings, F_Cu );
+
+    ZONE* cutout = new ZONE( board.get() );
+    settings.ExportSetting( *cutout );
+    cutout->AddPolygon( square.Outline( 0 ) );
+    board->Add( cutout );
+
+    KI_TEST::FillZones( board.get() );
+    BOOST_CHECK_EQUAL( copperInside(), 0.0 );
 }
 
 

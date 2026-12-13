@@ -64,6 +64,9 @@ public:
         /// Place a polygon pour (Altium style): no properties dialog, the last used settings are taken as they are
         bool m_isPour = false;
 
+        /// Place a polygon pour cutout (Altium style): a rule area keeping pours out, with no dialog
+        bool m_isPourCutout = false;
+
         /// A graphic polygon on Edge.Cuts replaces the whole board shape (Redefine Board Shape)
         bool m_replaceBoardShape = false;
     };

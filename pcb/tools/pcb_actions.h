@@ -293,6 +293,7 @@ public:
     static TOOL_ACTION        makeViaStack;
     static TOOL_ACTION        drawRuleArea;
     static TOOL_ACTION        drawZoneCutout;
+    static TOOL_ACTION        drawPourCutout;
     static TOOL_ACTION        drawSimilarZone;
     static TOOL_ACTION        placeCharacteristics;
     static TOOL_ACTION        placeStackup;

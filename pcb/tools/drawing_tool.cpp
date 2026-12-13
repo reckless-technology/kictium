@@ -3798,7 +3798,9 @@ int DRAWING_TOOL::DrawZone( const TOOL_EVENT& aEvent )
     ZONE_MODE zoneMode = aEvent.Parameter<ZONE_MODE>();
     MODE      drawMode = MODE::ZONE;
 
-    if( aEvent.IsAction( &PCB_ACTIONS::drawRuleArea ) )
+    const bool isPourCutout = aEvent.IsAction( &PCB_ACTIONS::drawPourCutout );
+
+    if( aEvent.IsAction( &PCB_ACTIONS::drawRuleArea ) || isPourCutout )
         drawMode = MODE::KEEPOUT;
 
     const bool redefiningBoardShape = aEvent.IsAction( &PCB_ACTIONS::redefineBoardShape );
@@ -3837,6 +3839,13 @@ int DRAWING_TOOL::DrawZone( const TOOL_EVENT& aEvent )
     const bool isPour = aEvent.IsAction( &PCB_ACTIONS::drawZone ) && zoneMode == ZONE_MODE::ADD;
     params.m_isPour = isPour;
 
+    // Place > Polygon Pour Cutout starts at once too, as a rule area keeping pours out on the current layer
+    params.m_isPourCutout = isPourCutout;
+
+    // A cutout is placed as a pour is: the corner mode in the heads-up display, a right-click closing the shape, and
+    // placement staying active
+    const bool isPlacedAsPour = isPour || isPourCutout;
+
     if( zoneMode == ZONE_MODE::SIMILAR && !sourceZone->IsOnLayer( params.m_layer ) )
         params.m_layer = sourceZone->GetFirstLayer();
 
@@ -3859,7 +3868,7 @@ int DRAWING_TOOL::DrawZone( const TOOL_EVENT& aEvent )
     // The corner mode shows in the heads-up display while a pour is placed
     auto showPourPrompt = [&]( LEADER_MODE aMode )
     {
-        if( isPour && editFrame )
+        if( isPlacedAsPour && editFrame )
         {
             HEADS_UP_MOVE prompt;
             prompt.prompt = BuildHeadsUpPourPrompt( aMode );
@@ -3892,7 +3901,7 @@ int DRAWING_TOOL::DrawZone( const TOOL_EVENT& aEvent )
 
     // A pour waits for its first click, as Altium's does, instead of taking the cursor as its first corner; so does
     // the new board shape
-    if( aEvent.HasPosition() && !isPour && !redefiningBoardShape )
+    if( aEvent.HasPosition() && !isPlacedAsPour && !redefiningBoardShape )
         m_toolMgr->PrimeTool( aEvent.Position() );
 
     // Main loop: keep receiving events
@@ -3919,7 +3928,7 @@ int DRAWING_TOOL::DrawZone( const TOOL_EVENT& aEvent )
 
         if( evt->IsCancelInteractive() )
         {
-            if( started && isPour && evt->IsCancelFromRightClick() )
+            if( started && isPlacedAsPour && evt->IsCancelFromRightClick() )
             {
                 // With the right-click ending the command (the default), a right-click closes the pour's shape and
                 // placement stays active; Esc discards the shape
@@ -3967,7 +3976,7 @@ int DRAWING_TOOL::DrawZone( const TOOL_EVENT& aEvent )
                 m_frame->GetCanvas()->Refresh();
             }
         }
-        else if( isPour && evt->IsClick( BUT_RIGHT ) )
+        else if( isPlacedAsPour && evt->IsClick( BUT_RIGHT ) )
         {
             // Right-click closes the shape and placement stays active; with no shape under way it ends placement
             if( !started )
@@ -4003,7 +4012,7 @@ int DRAWING_TOOL::DrawZone( const TOOL_EVENT& aEvent )
                 cleanup();
 
                 // A pour stays active for the next one
-                if( isPour )
+                if( isPlacedAsPour )
                     continue;
 
                 break;
@@ -4076,7 +4085,7 @@ int DRAWING_TOOL::DrawZone( const TOOL_EVENT& aEvent )
 
     } // end while
 
-    if( isPour && editFrame )
+    if( isPlacedAsPour && editFrame )
         editFrame->SetHeadsUpMove( std::nullopt );
 
     m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::ARROW );
@@ -4997,6 +5006,7 @@ void DRAWING_TOOL::setTransitions()
     Go( &DRAWING_TOOL::DrawZone,              PCB_ACTIONS::drawZone.MakeEvent() );
     Go( &DRAWING_TOOL::DrawZone,              PCB_ACTIONS::drawCopperThievingZone.MakeEvent() );
     Go( &DRAWING_TOOL::DrawZone,              PCB_ACTIONS::drawRuleArea.MakeEvent() );
+    Go( &DRAWING_TOOL::DrawZone,              PCB_ACTIONS::drawPourCutout.MakeEvent() );
     Go( &DRAWING_TOOL::DrawZone,              PCB_ACTIONS::drawZoneCutout.MakeEvent() );
     Go( &DRAWING_TOOL::DrawZone,              PCB_ACTIONS::drawSimilarZone.MakeEvent() );
     Go( &DRAWING_TOOL::DrawZone,              PCB_ACTIONS::drawViaStitchArea.MakeEvent() );

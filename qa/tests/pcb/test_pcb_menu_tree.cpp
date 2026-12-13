@@ -50,6 +50,7 @@ const std::vector<MENU_TREE_ROW>& tableRows()
         { "P V", "pcb.InteractiveDrawing.via", true },
         { "P C", "pcb.EditorControl.placeFootprint", true },
         { "P G", "pcb.InteractiveDrawing.zone", true },
+        { "P Y", "pcb.InteractiveDrawing.pourCutout", true },
         { "P K", "pcb.InteractiveDrawing.ruleArea", true },
         { "P L", "pcb.InteractiveDrawing.line", true },
         { "P S", "pcb.InteractiveDrawing.text", true },

@@ -144,6 +144,7 @@ MENU_DEF PcbPlaceMenu()
               M::Item( _( "&Via" ), PCB_ACTIONS::drawVia ),
               M::Item( _( "&Component..." ), PCB_ACTIONS::placeFootprint ),
               M::Item( _( "Poly&gon Pour" ), PCB_ACTIONS::drawZone ),
+              M::Item( _( "Pol&ygon Pour Cutout" ), PCB_ACTIONS::drawPourCutout ),
               M::Item( _( "Rule Area (&Keepout)" ), PCB_ACTIONS::drawRuleArea ),
               M::Separator(),
               M::Item( _( "&Line" ), PCB_ACTIONS::drawLine ),
