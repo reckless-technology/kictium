@@ -38,6 +38,10 @@
  *    or a branch. The runs are the `--retrace-count` nearest to the start of each counted route `--retrace-near`
  *    names, at least 3 mm long. For each, the run is taken off the board, the route starts at its pad, and the cursor
  *    follows the run's centerline in steps of 0.1 mm; the run is put back after. These run only when named.
+ *  - `nudge-shove`, `nudge-walkaround`, `nudge-highlight`: dragging a track segment as a person moves one aside. The
+ *    segments are the `--retrace-count` nearest by midpoint to the start of each counted route `--retrace-near`
+ *    names, at least 2 mm long. Each is taken at its midpoint and moved square to itself in steps of 0.1 mm, out 2 mm
+ *    to one side, across to 2 mm on the other, and back to where it started. These run only when named.
  *
  * The path is deterministic. Nothing is random but a fixed seed run through SplitMix64 (the generator is written out
  * here, not taken from the standard library, so every platform draws the same numbers). The start pads (or the
@@ -154,6 +158,7 @@ constexpr double CORNER_PROBABILITY = 0.04;  // a 45 degree corner, now and then
 constexpr double ONE_FRAME_MILLISECONDS = 1000.0 / 60.0;
 constexpr double RETRACE_MINIMUM_NANOMETERS = 3000000.0; // a run of track worth retracing: 3 mm or longer
 constexpr int    RETRACE_MAXIMUM_MOVES = 600;            // and at most 60 mm of it
+constexpr double NUDGE_REACH_NANOMETERS = 2000000.0;     // a nudge moves its segment up to 2 mm to either side
 
 
 struct SCENARIO
@@ -161,6 +166,7 @@ struct SCENARIO
     std::string   m_name;
     bool          m_isDrag;
     bool          m_isRetrace; ///< routes along an existing run of track, removed for the route (see --retrace-near)
+    bool          m_isNudge;   ///< drags a segment aside and back, as a person does (see --retrace-near)
     PNS::PNS_MODE m_mode;
 };
 
@@ -168,15 +174,18 @@ struct SCENARIO
 const std::vector<SCENARIO>& allScenarios()
 {
     static const std::vector<SCENARIO> scenarios = {
-        { "route-shove", false, false, PNS::RM_Shove },
-        { "route-walkaround", false, false, PNS::RM_Walkaround },
-        { "route-highlight", false, false, PNS::RM_MarkObstacles },
-        { "drag-shove", true, false, PNS::RM_Shove },
-        { "drag-walkaround", true, false, PNS::RM_Walkaround },
-        { "drag-highlight", true, false, PNS::RM_MarkObstacles },
-        { "retrace-shove", false, true, PNS::RM_Shove },
-        { "retrace-walkaround", false, true, PNS::RM_Walkaround },
-        { "retrace-highlight", false, true, PNS::RM_MarkObstacles },
+        { "route-shove", false, false, false, PNS::RM_Shove },
+        { "route-walkaround", false, false, false, PNS::RM_Walkaround },
+        { "route-highlight", false, false, false, PNS::RM_MarkObstacles },
+        { "drag-shove", true, false, false, PNS::RM_Shove },
+        { "drag-walkaround", true, false, false, PNS::RM_Walkaround },
+        { "drag-highlight", true, false, false, PNS::RM_MarkObstacles },
+        { "retrace-shove", false, true, false, PNS::RM_Shove },
+        { "retrace-walkaround", false, true, false, PNS::RM_Walkaround },
+        { "retrace-highlight", false, true, false, PNS::RM_MarkObstacles },
+        { "nudge-shove", true, false, true, PNS::RM_Shove },
+        { "nudge-walkaround", true, false, true, PNS::RM_Walkaround },
+        { "nudge-highlight", true, false, true, PNS::RM_MarkObstacles },
     };
 
     return scenarios;
@@ -605,6 +614,40 @@ CURSOR_PATH makeRetracePath( const TRACK_RUN& aRun, int aMaximumMoves )
 }
 
 
+/// The cursor path of a nudge: the segment taken at its midpoint and moved square to itself in steps of 0.1 mm,
+/// snapped to the grid, out to aReach on one side, across to aReach on the other, and back to the midpoint.
+CURSOR_PATH makeNudgePath( PCB_TRACK* aSegment, double aReach )
+{
+    CURSOR_PATH path;
+    path.m_startItem = aSegment;
+    path.m_layer = aSegment->GetLayer();
+    path.m_start = VECTOR2I( ( aSegment->GetStart().x + aSegment->GetEnd().x ) / 2,
+                             ( aSegment->GetStart().y + aSegment->GetEnd().y ) / 2 );
+
+    VECTOR2D along( aSegment->GetEnd() - aSegment->GetStart() );
+    VECTOR2D across = VECTOR2D( -along.y, along.x ) / along.EuclideanNorm();
+    int      steps = static_cast<int>( std::lround( aReach / STEP_NANOMETERS ) );
+
+    auto addMove = [&]( int aStep )
+    {
+        VECTOR2D point = VECTOR2D( path.m_start ) + across * ( aStep * STEP_NANOMETERS );
+        path.m_moves.emplace_back( static_cast<int>( std::llround( point.x / GRID_NANOMETERS ) ) * GRID_NANOMETERS,
+                                   static_cast<int>( std::llround( point.y / GRID_NANOMETERS ) ) * GRID_NANOMETERS );
+    };
+
+    for( int step = 1; step <= steps; ++step )
+        addMove( step );
+
+    for( int step = steps - 1; step >= -steps; --step )
+        addMove( step );
+
+    for( int step = -steps + 1; step <= 0; ++step )
+        addMove( step );
+
+    return path;
+}
+
+
 /// Evenly spaced picks from a sorted list, so the choice does not depend on the file's item order.
 template <typename T>
 std::vector<T*> evenlySpaced( std::vector<T*> aItems, int aCount )
@@ -679,7 +722,8 @@ void printUsage()
             "Usage: pns_frame_benchmark --board FILE.kicad_pcb [options]\n"
             "  --scenarios A,B,...  which scenarios to run, in this order (default: route-shove, route-walkaround,\n"
             "                       route-highlight, drag-shove, drag-walkaround, drag-highlight; also\n"
-            "                       retrace-shove, retrace-walkaround, retrace-highlight, run only when named)\n"
+            "                       retrace-shove, retrace-walkaround, retrace-highlight, nudge-shove,\n"
+            "                       nudge-walkaround, nudge-highlight, run only when named)\n"
             "  --repetitions N      passes over the scenarios, rotating their order each pass (default 4)\n"
             "  --routes N           routes or drags per pass (default 6)\n"
             "  --moves N            mouse moves per route or drag (default 150)\n"
@@ -687,8 +731,9 @@ void printUsage()
             "  --seed N             seed of the cursor path (default 20261208)\n"
             "  --only-route N       replay only counted route N (from 0) and skip the warm-up, for profiling; the\n"
             "                       paths stay those of the full run\n"
-            "  --retrace-near A,B   the counted routes whose neighborhoods the retraces are in (default 1,4)\n"
-            "  --retrace-count N    retraces in each neighborhood (default 4)\n"
+            "  --retrace-near A,B   the counted routes whose neighborhoods the retraces and nudges are in\n"
+            "                       (default 1,4)\n"
+            "  --retrace-count N    retraces, and nudges, in each neighborhood (default 4)\n"
             "  --list-paths         print where each route and drag starts\n"
             "  --no-time-limits     lift the move's time budget (see below), so results do not depend on speed\n"
             "  --csv FILE           write one line per move: scenario,repetition,route,move,milliseconds,x,y,\n"
@@ -794,7 +839,7 @@ int main( int aArgc, char** aArgv )
         {
             for( const SCENARIO& scenario : allScenarios() )
             {
-                if( !scenario.m_isRetrace )
+                if( !scenario.m_isRetrace && !scenario.m_isNudge )
                     scenarios.push_back( scenario );
             }
         }
@@ -985,6 +1030,69 @@ int main( int aArgc, char** aArgv )
             }
         }
 
+        // The nudges: the draggable segments whose midpoints are nearest to each counted route named by
+        // --retrace-near, each moved aside and back. Only built when a nudge scenario runs, as the retraces are.
+        std::vector<CURSOR_PATH> nudgePaths;
+        uint64_t                 nudgeChecksum = 0xCBF29CE484222325ULL;
+
+        if( std::any_of( scenarios.begin(), scenarios.end(),
+                         []( const SCENARIO& aScenario )
+                         {
+                             return aScenario.m_isNudge;
+                         } ) )
+        {
+            std::set<const PCB_TRACK*> used;
+
+            auto middleOf = []( const PCB_TRACK* aSegment )
+            {
+                return ( VECTOR2D( aSegment->GetStart() ) + VECTOR2D( aSegment->GetEnd() ) ) / 2.0;
+            };
+
+            for( int nearRoute : options.m_retraceNear )
+            {
+                size_t anchorIndex = static_cast<size_t>( options.m_warmupRoutes + nearRoute );
+
+                if( nearRoute < 0 || anchorIndex >= routePaths.size() )
+                    continue;
+
+                VECTOR2D                anchor( routePaths[anchorIndex].m_start );
+                std::vector<PCB_TRACK*> nearest;
+
+                for( PCB_TRACK* segment : segments )
+                {
+                    if( !used.count( segment ) )
+                        nearest.push_back( segment );
+                }
+
+                // Nearest first; the segments are in sorted order, so a stable sort keeps ties deterministic
+                std::stable_sort( nearest.begin(), nearest.end(),
+                                  [&]( const PCB_TRACK* aLeft, const PCB_TRACK* aRight )
+                                  {
+                                      return ( middleOf( aLeft ) - anchor ).SquaredEuclideanNorm()
+                                             < ( middleOf( aRight ) - anchor ).SquaredEuclideanNorm();
+                                  } );
+
+                for( int index = 0; index < options.m_retraceCount && index < static_cast<int>( nearest.size() );
+                     ++index )
+                {
+                    used.insert( nearest[index] );
+                    nudgePaths.push_back( makeNudgePath( nearest[index], NUDGE_REACH_NANOMETERS ) );
+                }
+            }
+
+            for( const CURSOR_PATH& path : nudgePaths )
+            {
+                nudgeChecksum = foldChecksum( nudgeChecksum, path.m_start.x );
+                nudgeChecksum = foldChecksum( nudgeChecksum, path.m_start.y );
+
+                for( const VECTOR2I& point : path.m_moves )
+                {
+                    nudgeChecksum = foldChecksum( nudgeChecksum, point.x );
+                    nudgeChecksum = foldChecksum( nudgeChecksum, point.y );
+                }
+            }
+        }
+
         for( const std::vector<CURSOR_PATH>* set : { &routePaths, &dragPaths } )
         {
             for( const CURSOR_PATH& path : *set )
@@ -1024,23 +1132,31 @@ int main( int aArgc, char** aArgv )
                          static_cast<unsigned long long>( retraceChecksum ), retracePaths.size(), retraceMoves );
         }
 
+        if( !nudgePaths.empty() )
+        {
+            std::printf( "nudge checksum: %016llx (%zu nudges, %zu moves)\n",
+                         static_cast<unsigned long long>( nudgeChecksum ), nudgePaths.size(),
+                         nudgePaths.size() * nudgePaths.front().m_moves.size() );
+        }
+
         if( routePaths.size() < static_cast<size_t>( pathCount )
             || dragPaths.size() < static_cast<size_t>( pathCount ) )
             std::printf( "warning: the board has too few start items for the requested routes\n" );
 
         if( options.m_listPaths )
         {
-            for( const std::vector<CURSOR_PATH>* set : { &routePaths, &dragPaths, &retracePaths } )
+            for( const std::vector<CURSOR_PATH>* set : { &routePaths, &dragPaths, &retracePaths, &nudgePaths } )
             {
                 for( size_t index = 0; index < set->size(); ++index )
                 {
                     const CURSOR_PATH&    path = ( *set )[index];
                     BOARD_CONNECTED_ITEM* item = path.m_startItem;
-                    bool                  isRetrace = set == &retracePaths;
-                    int counted = static_cast<int>( index ) - ( isRetrace ? 0 : options.m_warmupRoutes );
+                    bool                  isHandLike = set == &retracePaths || set == &nudgePaths;
+                    int counted = static_cast<int>( index ) - ( isHandLike ? 0 : options.m_warmupRoutes );
 
                     std::printf( "%s %d (%s): start %.3f, %.3f mm on %s, net %s\n",
-                                 isRetrace            ? "retrace"
+                                 set == &retracePaths ? "retrace"
+                                 : set == &nudgePaths ? "nudge"
                                  : set == &routePaths ? "route"
                                                       : "drag",
                                  counted, counted < 0 ? "warm-up" : "counted", path.m_start.x / 1.0e6,
@@ -1162,7 +1278,7 @@ int main( int aArgc, char** aArgv )
         // Warm-up: the first routes of each scenario, uncounted.
         for( size_t scenarioIndex = 0; scenarioIndex < scenarios.size() && options.m_onlyRoute < 0; ++scenarioIndex )
         {
-            if( scenarios[scenarioIndex].m_isRetrace )
+            if( scenarios[scenarioIndex].m_isRetrace || scenarios[scenarioIndex].m_isNudge )
                 continue;
 
             const std::vector<CURSOR_PATH>& paths = scenarios[scenarioIndex].m_isDrag ? dragPaths : routePaths;
@@ -1178,18 +1294,19 @@ int main( int aArgc, char** aArgv )
                 size_t          scenarioIndex = ( offset + static_cast<size_t>( repetition ) ) % scenarios.size();
                 const SCENARIO& scenario = scenarios[scenarioIndex];
                 const std::vector<CURSOR_PATH>& paths = scenario.m_isRetrace ? retracePaths
+                                                        : scenario.m_isNudge ? nudgePaths
                                                         : scenario.m_isDrag  ? dragPaths
                                                                              : routePaths;
+                bool                            isHandLike = scenario.m_isRetrace || scenario.m_isNudge;
                 std::vector<double>             repetitionTimes;
-                int routeCount = scenario.m_isRetrace ? static_cast<int>( retracePaths.size() ) : options.m_routes;
+                int routeCount = isHandLike ? static_cast<int>( paths.size() ) : options.m_routes;
 
                 for( int route = 0; route < routeCount; ++route )
                 {
                     if( options.m_onlyRoute >= 0 && route != options.m_onlyRoute )
                         continue;
 
-                    size_t pathIndex =
-                            static_cast<size_t>( ( scenario.m_isRetrace ? 0 : options.m_warmupRoutes ) + route );
+                    size_t pathIndex = static_cast<size_t>( ( isHandLike ? 0 : options.m_warmupRoutes ) + route );
 
                     if( pathIndex >= paths.size() )
                         break;
