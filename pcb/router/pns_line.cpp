@@ -430,10 +430,29 @@ bool LINE::Walkaround( const SHAPE_LINE_CHAIN& aObstacle, SHAPE_LINE_CHAIN& aPat
             hnew.Split( ip.p );
     }
 
+    // A vertex of the line well outside the hull's bounding box is neither on the hull's edge nor inside it: the edge
+    // test takes a point within a nanometer of an edge, the inside test counts the crossings of a ray that meets the
+    // hull an even number of times, and each vertex split into the hull below lies within a nanometer of an edge it
+    // had. Most vertices of a long line are far from the hull, so they skip both tests.
+    constexpr int HULL_BOX_MARGIN = 8;
+
+    BOX2I hullBox = hnew.BBox();
+    hullBox.Inflate( HULL_BOX_MARGIN );
+
+    auto isOnHullEdge = [&]( const VECTOR2I& aPoint )
+    {
+        return hullBox.Contains( aPoint ) && hnew.PointOnEdge( aPoint );
+    };
+
+    auto isInsideHull = [&]( const VECTOR2I& aPoint )
+    {
+        return hullBox.Contains( aPoint ) && hnew.PointInside( aPoint );
+    };
+
     for( int i = 0; i < pnew.PointCount(); i++ )
     {
         const VECTOR2I& p = pnew.CPoint( i );
-        bool            onEdge = hnew.PointOnEdge( p );
+        bool            onEdge = isOnHullEdge( p );
 
         if( !onEdge )
             continue;
@@ -462,8 +481,8 @@ bool LINE::Walkaround( const SHAPE_LINE_CHAIN& aObstacle, SHAPE_LINE_CHAIN& aPat
     for( int i = 0; i < pnew.PointCount(); i++ )
     {
         const VECTOR2I& p = pnew.CPoint( i );
-        bool            onEdge = hnew.PointOnEdge( p );
-        bool            inside = hnew.PointInside( p );
+        bool            onEdge = isOnHullEdge( p );
+        bool            inside = isInsideHull( p );
 
 #ifdef TOM_EXTRA_DEBUG
         printf( "pnew %d inside %d onedge %d\n", i, !!inside, !!onEdge );
