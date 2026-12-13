@@ -1371,27 +1371,9 @@ void PAGED_DIALOG::onSearchCharHook( wxKeyEvent& aEvent )
 }
 
 
-namespace
-{
-/// Forget the best size every window under \a aWindow has cached, so the next measure is of the window as it now is
-void invalidateBestSizes( wxWindow* aWindow )
-{
-    for( wxWindow* child : aWindow->GetChildren() )
-        invalidateBestSizes( child );
-
-    aWindow->InvalidateBestSize();
-}
-} // namespace
-
-
 void PAGED_DIALOG::fitToCurrentPage()
 {
-    // Make sure the dialog size is enough to fit the page content. A page can grow after its best size was first
-    // measured, as its data arrives or its controls are fitted to their labels, and a minimum fitted from the cached
-    // size leaves it short and its rows squeezed onto each other (#243). So the whole page is measured afresh.
-    if( wxWindow* page = m_treebook->GetCurrentPage() )
-        invalidateBestSizes( page );
-
+    // Make sure the dialog size is enough to fit the page content.
     m_treebook->InvalidateBestSize();
 
     SetMinSize( wxDefaultSize );
