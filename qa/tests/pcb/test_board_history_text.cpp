@@ -36,6 +36,7 @@
 #include <filesystem>
 #include <fstream>
 #include <iterator>
+#include <limits>
 #include <memory>
 #include <optional>
 #include <random>
@@ -1926,8 +1927,17 @@ BOOST_AUTO_TEST_CASE( EditsWhileAFootprintIsPartlyFormatted )
 // after the first (which lists the board's items, one step that this does not split) holds the thread for more than
 // the budget plus a margin of 6 ms.  A slice overruns its budget by its last step; the largest step left on this board
 // is about 1.4 ms on a quiet machine (copying the largest zone's fills), so the margin allows that step four times
-// slower, on a loaded or slower machine, and still fails for a footprint of 500 pads or more formatted in one step
-// (15 ms or more even on a quiet machine).  The design's 8 ms on a quiet machine is the timing tool's gate.  Measured in
+// slower, and still fails for a footprint of 500 pads or more formatted in one step (15 ms or more even on a quiet
+// machine).  The design's 8 ms on a quiet machine is the timing tool's gate.
+//
+// What the case proves is that the slicing CAN keep every idle slice within the limit, not that a shared machine always
+// lets it.  Measured on a loaded 32-thread machine (load average 14 to 17), 30 runs had a single longest slice from
+// 5.4 to 10.3 ms, while the 99th percentile slice stayed under 5.7 ms and the median at 4.0 ms: the maximum of 220 to
+// 450 slices is one preemption or cache stall away from the limit, which is how it failed on CI three times (#666) on
+// changes that never touched this code.  A percentile would not do instead, since one slice formatted in one step among
+// hundreds is exactly the fault to catch.  So the whole catch-up is run up to maximumAttempts times, and the case passes with
+// the first run whose longest slice is within the limit.  A stall is a one-off and does not repeat in every attempt;
+// slicing that is really broken is slow in every one, because the work is the same each time.  Each slice is measured in
 // the thread's processor time, which a busy machine's other work does not add to; asserted only where that clock
 // exists, in an optimized build with no sanitizer, and reported everywhere.
 BOOST_AUTO_TEST_CASE( FirstEditSlicesOfTheLargestBoardStayWithinTheBudget )
@@ -1936,6 +1946,8 @@ BOOST_AUTO_TEST_CASE( FirstEditSlicesOfTheLargestBoardStayWithinTheBudget )
 
     const std::chrono::microseconds budget( 4000 );
     const double                    marginMilliseconds = 6.0;
+    const double                    limitMilliseconds = budget.count() / 1000.0 + marginMilliseconds;
+    const int                       maximumAttempts = 5;
 
     auto threadMilliseconds = []()
     {
@@ -1948,39 +1960,51 @@ BOOST_AUTO_TEST_CASE( FirstEditSlicesOfTheLargestBoardStayWithinTheBudget )
 #endif
     };
 
-    m_text->OnBoardModified();
-
-    std::vector<double> sliceMilliseconds;
-    std::vector<double> wallMilliseconds;
-
-    while( !m_text->IsCaughtUp() )
+    // One whole first edit, caught up in slices; the longest slice after the first, in thread time
+    auto catchUpInSlices = [&]()
     {
-        const double thread = threadMilliseconds();
-        const auto   wall = std::chrono::steady_clock::now();
+        m_text->OnBoardModified();
 
-        m_text->CatchUp( budget );
+        std::vector<double> sliceMilliseconds;
 
-        sliceMilliseconds.push_back( threadMilliseconds() - thread );
-        wallMilliseconds.push_back(
-                std::chrono::duration<double, std::milli>( std::chrono::steady_clock::now() - wall ).count() );
+        while( !m_text->IsCaughtUp() )
+        {
+            const double thread = threadMilliseconds();
+            m_text->CatchUp( budget );
+            sliceMilliseconds.push_back( threadMilliseconds() - thread );
+        }
+
+        BOOST_REQUIRE_GT( sliceMilliseconds.size(), 1u );
+
+        BOOST_TEST_MESSAGE( "jetson first edit: "
+                            << sliceMilliseconds.size() << " slices; the first (listing) " << sliceMilliseconds.front()
+                            << " ms; the longest after it "
+                            << *std::max_element( sliceMilliseconds.begin() + 1, sliceMilliseconds.end() )
+                            << " ms of thread time" );
+
+        return *std::max_element( sliceMilliseconds.begin() + 1, sliceMilliseconds.end() );
+    };
+
+    double bestLongestAfterFirst = std::numeric_limits<double>::max();
+    int    attempts = 0;
+
+    while( attempts < maximumAttempts && bestLongestAfterFirst > limitMilliseconds )
+    {
+        bestLongestAfterFirst = std::min( bestLongestAfterFirst, catchUpInSlices() );
+        ++attempts;
     }
 
-    BOOST_REQUIRE_GT( sliceMilliseconds.size(), 1u );
-
-    const double longestAfterFirst = *std::max_element( sliceMilliseconds.begin() + 1, sliceMilliseconds.end() );
-    const double longestWall = *std::max_element( wallMilliseconds.begin() + 1, wallMilliseconds.end() );
-
-    BOOST_TEST_MESSAGE( "jetson first edit: " << sliceMilliseconds.size() << " slices; the first (listing) "
-                                              << sliceMilliseconds.front() << " ms; the longest after it "
-                                              << longestAfterFirst << " ms of thread time, " << longestWall
-                                              << " ms of wall time; " << m_text->GetCounters().m_footprintsInParts
-                                              << " footprints in parts" );
+    BOOST_TEST_MESSAGE( "jetson first edit: best longest slice "
+                        << bestLongestAfterFirst << " ms in " << attempts << " of at most " << maximumAttempts
+                        << " attempts; " << m_text->GetCounters().m_footprintsInParts << " footprints in parts" );
 
     BOOST_CHECK_GT( m_text->GetCounters().m_footprintsInParts, 0u );
 
 #if ( defined( __linux__ ) || defined( __APPLE__ ) ) && defined( NDEBUG ) && !defined( KICAD_SANITIZE_THREADS )        \
         && !defined( KICAD_SANITIZE_ADDRESS )
-    BOOST_CHECK_LE( longestAfterFirst, budget.count() / 1000.0 + marginMilliseconds );
+    BOOST_CHECK_MESSAGE( bestLongestAfterFirst <= limitMilliseconds,
+                         "no attempt of " << attempts << " kept every slice within " << limitMilliseconds
+                                          << " ms; the shortest longest slice was " << bestLongestAfterFirst << " ms" );
 #else
     BOOST_TEST_MESSAGE( "not asserted in this build: " << marginMilliseconds << " ms margin" );
 #endif
