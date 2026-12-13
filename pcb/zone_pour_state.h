@@ -24,6 +24,7 @@
 #include <wx/string.h>
 
 #include <math/vector2d.h>
+#include <zone_settings.h>
 
 class BOARD;
 class ZONE;
@@ -115,6 +116,26 @@ bool RemoveOutlineVertex( ZONE& aZone, size_t aRow );
 
 ///@}
 
+/// @name Altium's pour options on KiCad's settings (#298)
+///@{
+
+/**
+ * Remove Dead Copper and Remove Islands Less Than as KiCad's one island setting, whose islands are copper connected to
+ * nothing. Dead copper removed is Always; otherwise small islands removed is Below area limit; neither is Never. With
+ * dead copper removed, small islands that are connected stay: KiCad removes no connected copper.
+ */
+ISLAND_REMOVAL_MODE IslandRemovalFor( bool aIsRemovingDeadCopper, bool aIsRemovingSmallIslands );
+
+/// The two check boxes for KiCad's island setting, the other way round
+bool IsRemovingDeadCopper( ISLAND_REMOVAL_MODE aMode );
+bool IsRemovingSmallIslands( ISLAND_REMOVAL_MODE aMode );
+
+/// Remove Necks Less Than as KiCad's minimum width, always on: unticked is the smallest width the filler accepts
+int  MinimumWidthFor( bool aIsRemovingNecks, int aNeckWidth );
+bool IsRemovingNecks( int aMinimumWidth );
+
+///@}
+
 /// Shelves the pours whose ids are listed. The old home of the shelved state was the project's local settings
 /// (`board.shelved_pours`); this reads it.
 void ApplyShelvedIds( BOARD& aBoard, const std::vector<wxString>& aIds );
@@ -124,8 +145,8 @@ void ApplyShelvedIds( BOARD& aBoard, const std::vector<wxString>& aIds );
 /// next save writes the state into the board file.
 bool MigrateShelvedIds( BOARD& aBoard, const std::vector<wxString>& aIds );
 
-/// Unfills the shelved pours that carry a fill, as a program that does not know about shelving may have refilled
-/// them. A shelved pour has no fill in the file's fill state or in memory.
+/// Unfills the shelved and outline-only pours that carry a fill, as a program that does not know those states may have
+/// refilled them. Neither has a fill in the file's fill state or in memory.
 void UnfillShelved( BOARD& aBoard );
 
 } // namespace POLYGON_POURS

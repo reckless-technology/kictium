@@ -72,6 +72,15 @@ private:
 
     void updateInfoBar();
 
+    /// Build Altium's pour options over KiCad's controls (#298); see the constructor
+    void buildAltiumPourOptions();
+
+    /// The fill mode choice: Solid, Hatched or None (outline only, never filled), as Altium's three tabs
+    void onFillMode();
+
+    /// Remove Dead Copper and Remove Islands Less Than, onto KiCad's island choice, which stays the model
+    void onIslandChecks();
+
 private:
     PCB_BASE_FRAME*                m_frame;
     ZONE_SETTINGS_BAG&             m_zonesSettingsBag;
@@ -93,4 +102,21 @@ private:
     UNIT_BINDER m_gridStyleGap;
     UNIT_BINDER m_islandThreshold;
     bool        m_isTeardrop;
+
+    /// @name Altium's pour options (#298)
+    ///@{
+    enum FILL_MODE_CHOICE
+    {
+        SOLID_FILL,
+        HATCHED_FILL,
+        NO_FILL ///< None: the outline only, never filled
+    };
+
+    wxChoice*              m_fillModeChoice = nullptr;
+    std::vector<wxWindow*> m_noFillFields; ///< Altium's None fields, greyed: shown only for None
+    wxCheckBox*            m_cbRemoveDeadCopper = nullptr;
+    wxCheckBox*            m_cbRemoveSmallIslands = nullptr;
+    wxCheckBox*            m_cbRemoveNecks = nullptr;
+    wxCheckBox*            m_cbOptimalVoidRotation = nullptr; ///< greyed until a capture says what it does
+    ///@}
 };

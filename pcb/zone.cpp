@@ -145,6 +145,37 @@ void ZONE::SetShelved( bool aIsShelved )
 }
 
 
+/// The custom property that saves an outline-only pour.
+static const wxString OUTLINE_ONLY_PROPERTY_KEY( wxS( "kictium_outline_only" ) );
+
+
+bool ZONE::IsOutlineOnly() const
+{
+    wxString value;
+
+    return GetCustomProperty( OUTLINE_ONLY_PROPERTY_KEY, value ) && value == wxS( "yes" );
+}
+
+
+void ZONE::SetOutlineOnly( bool aIsOutlineOnly )
+{
+    if( aIsOutlineOnly == IsOutlineOnly() )
+        return;
+
+    if( aIsOutlineOnly )
+    {
+        SetCustomProperty( OUTLINE_ONLY_PROPERTY_KEY, wxS( "yes" ) );
+        UnFill();
+        SetNeedRefill( false );
+    }
+    else
+    {
+        RemoveCustomProperty( OUTLINE_ONLY_PROPERTY_KEY );
+        SetNeedRefill( true );
+    }
+}
+
+
 std::vector<PROPERTY_BASE*> ZONE::GetDynamicProperties() const
 {
     std::vector<PROPERTY_BASE*> properties = BOARD_CONNECTED_ITEM::GetDynamicProperties();
@@ -152,7 +183,8 @@ std::vector<PROPERTY_BASE*> ZONE::GetDynamicProperties() const
     std::erase_if( properties,
                    []( const PROPERTY_BASE* aProperty )
                    {
-                       return aProperty->Name().CmpNoCase( SHELVED_PROPERTY_KEY ) == 0;
+                       return aProperty->Name().CmpNoCase( SHELVED_PROPERTY_KEY ) == 0
+                              || aProperty->Name().CmpNoCase( OUTLINE_ONLY_PROPERTY_KEY ) == 0;
                    } );
 
     return properties;

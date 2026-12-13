@@ -38,6 +38,11 @@
 #include <widgets/std_bitmap_button.h>
 #include <widgets/wx_grid.h>
 #include <pad.h>
+#include <board.h>
+#include <board_design_settings.h>
+#include <zone_pour_state.h>
+#include <wx/gbsizer.h>
+#include <wx/stattext.h>
 #include <grid_layer_box_helpers.h>
 
 
@@ -99,6 +104,8 @@ PANEL_ZONE_PROPERTIES::PANEL_ZONE_PROPERTIES( wxWindow* aParent, PCB_BASE_FRAME*
     m_bpDeleteCustomLayer->SetBitmap( KiBitmapBundle( BITMAPS::small_trash ) );
 
     m_netSelector->Bind( FILTERED_ITEM_SELECTED, &PANEL_ZONE_PROPERTIES::onNetSelector, this );
+
+    buildAltiumPourOptions();
 }
 
 
@@ -197,7 +204,29 @@ bool PANEL_ZONE_PROPERTIES::TransferZoneSettingsToWindow()
 
     m_cbRemoveIslands->SetSelection( static_cast<int>( m_settings->GetIslandRemovalMode() ) );
 
+    if( m_cbRemoveDeadCopper )
+    {
+        m_cbRemoveDeadCopper->SetValue( POLYGON_POURS::IsRemovingDeadCopper( m_settings->GetIslandRemovalMode() ) );
+        m_cbRemoveSmallIslands->SetValue( POLYGON_POURS::IsRemovingSmallIslands( m_settings->GetIslandRemovalMode() ) );
+    }
+
+    if( m_cbRemoveNecks )
+    {
+        m_cbRemoveNecks->SetValue( POLYGON_POURS::IsRemovingNecks( m_settings->m_ZoneMinThickness ) );
+        m_minWidth.Enable( m_cbRemoveNecks->GetValue() );
+    }
+
     m_cbHatched->SetValue( m_settings->m_FillMode == ZONE_FILL_MODE::HATCH_PATTERN && !m_isTeardrop );
+
+    if( m_fillModeChoice )
+    {
+        if( m_settings->m_isOutlineOnly && !m_isTeardrop )
+            m_fillModeChoice->SetSelection( NO_FILL );
+        else
+            m_fillModeChoice->SetSelection( m_cbHatched->GetValue() ? HATCHED_FILL : SOLID_FILL );
+
+        m_fillModeChoice->Enable( !m_isTeardrop );
+    }
 
     m_gridStyleRotation.SetUnits( EDA_UNITS::DEGREES );
     m_gridStyleRotation.SetAngleValue( m_settings->m_HatchOrientation );
@@ -226,6 +255,7 @@ bool PANEL_ZONE_PROPERTIES::TransferZoneSettingsToWindow()
     OnCornerSmoothingSelection( aEvent );
     OnRemoveIslandsSelection( aEvent );
     onHatched( aEvent );
+    onFillMode();
 
     return true;
 }
@@ -233,7 +263,18 @@ bool PANEL_ZONE_PROPERTIES::TransferZoneSettingsToWindow()
 
 void PANEL_ZONE_PROPERTIES::OnRemoveIslandsSelection( wxCommandEvent& aEvent [[maybe_unused]] )
 {
-    m_islandThreshold.Show( m_cbRemoveIslands->GetSelection() == 2 );
+    if( m_cbRemoveSmallIslands )
+    {
+        // Altium's area field is always there, and used only for small islands
+        m_islandThreshold.Show( true );
+        m_islandThreshold.Enable( m_cbRemoveSmallIslands->IsEnabled()
+                                  && m_cbRemoveIslands->GetSelection()
+                                             == static_cast<int>( ISLAND_REMOVAL_MODE::AREA ) );
+    }
+    else
+    {
+        m_islandThreshold.Show( m_cbRemoveIslands->GetSelection() == 2 );
+    }
 
     if( DIALOG_SHIM* dlg = dynamic_cast<DIALOG_SHIM*>( wxGetTopLevelParent( this ) ) )
         dlg->Layout();
@@ -304,6 +345,18 @@ void PANEL_ZONE_PROPERTIES::onNetSelector( wxCommandEvent& aEvent [[maybe_unused
 
         m_removeIslandsLabel->Enable( true );
         m_cbRemoveIslands->Enable( true );
+    }
+
+    // Altium's check boxes follow KiCad's choice, which a pour with no net disables
+    if( m_cbRemoveDeadCopper )
+    {
+        const ISLAND_REMOVAL_MODE mode = static_cast<ISLAND_REMOVAL_MODE>( m_cbRemoveIslands->GetSelection() );
+
+        m_cbRemoveDeadCopper->SetValue( POLYGON_POURS::IsRemovingDeadCopper( mode ) );
+        m_cbRemoveSmallIslands->SetValue( POLYGON_POURS::IsRemovingSmallIslands( mode ) );
+        m_cbRemoveDeadCopper->Enable( m_cbRemoveIslands->IsEnabled() );
+        m_cbRemoveSmallIslands->Enable( m_cbRemoveIslands->IsEnabled() );
+        OnRemoveIslandsSelection( aEvent );
     }
 
     // Propagate all the way out so that the MODEL_ZONES_OVERVIEW can pick it up
@@ -395,6 +448,11 @@ bool PANEL_ZONE_PROPERTIES::AcceptOptions( bool aUseExportableSetupOnly )
     m_settings->m_ZoneClearance = m_clearance.GetIntValue();
     m_settings->m_ZoneMinThickness = m_minWidth.GetIntValue();
 
+    // Unticked Remove Necks Less Than keeps the narrowest copper the filler can make
+    if( m_cbRemoveNecks )
+        m_settings->m_ZoneMinThickness =
+                POLYGON_POURS::MinimumWidthFor( m_cbRemoveNecks->GetValue(), m_minWidth.GetIntValue() );
+
     ZONE_SETTINGS::CORNER_SMOOTHING smoothing =
             magic_enum::enum_cast<ZONE_SETTINGS::CORNER_SMOOTHING>( m_cornerSmoothingChoice->GetSelection() )
                     .value_or( ZONE_SETTINGS::CORNER_SMOOTHING::NO_SMOOTHING );
@@ -437,6 +495,8 @@ bool PANEL_ZONE_PROPERTIES::AcceptOptions( bool aUseExportableSetupOnly )
     {
         m_settings->m_FillMode = m_cbHatched->GetValue() ? ZONE_FILL_MODE::HATCH_PATTERN : ZONE_FILL_MODE::POLYGONS;
     }
+
+    m_settings->m_isOutlineOnly = m_fillModeChoice && m_fillModeChoice->GetSelection() == NO_FILL;
     m_settings->m_HatchOrientation = m_gridStyleRotation.GetAngleValue();
     m_settings->m_HatchThickness = m_gridStyleThickness.GetIntValue();
     m_settings->m_HatchGap = m_gridStyleGap.GetIntValue();
@@ -506,4 +566,167 @@ void PANEL_ZONE_PROPERTIES::updateInfoBar()
     {
         m_copperZoneInfoBar->Dismiss();
     }
+}
+
+
+void PANEL_ZONE_PROPERTIES::buildAltiumPourOptions()
+{
+    // Fill mode: Solid, Hatched or None, as Altium's three tabs, in place of the Hatched fill check box, which stays
+    // as the model of hatching. The page is the Fill page.
+    if( wxGridBagSizer* fillGrid = dynamic_cast<wxGridBagSizer*>( m_cbHatched->GetContainingSizer() ) )
+    {
+        wxWindow* page = m_cbHatched->GetParent();
+
+        fillGrid->Detach( m_cbHatched );
+        m_cbHatched->Hide();
+
+        wxBoxSizer* fillModeRow = new wxBoxSizer( wxHORIZONTAL );
+        wxString    fillModes[] = { _( "Solid" ), _( "Hatched" ), _( "None" ) };
+
+        m_fillModeChoice = new wxChoice( page, wxID_ANY, wxDefaultPosition, wxDefaultSize, 3, fillModes );
+        m_fillModeChoice->SetToolTip( _( "None draws the outline only and never fills the pour" ) );
+        fillModeRow->Add( new wxStaticText( page, wxID_ANY, _( "Fill mode:" ) ), 0, wxALIGN_CENTER_VERTICAL | wxRIGHT,
+                          5 );
+        fillModeRow->Add( m_fillModeChoice, 1, wxALIGN_CENTER_VERTICAL );
+        fillGrid->Add( fillModeRow, wxGBPosition( 0, 0 ), wxGBSpan( 1, 3 ), wxEXPAND | wxALL, 5 );
+
+        // Altium's None tab has these; a pour here that is None is never filled, so they are shown greyed
+        const wxString unused = _( "Not used: a pour with no fill has only its outline" );
+        int            row = 6;
+
+        auto addGreyed = [&]( const wxString& aLabel, wxWindow* aControl )
+        {
+            wxStaticText* label = new wxStaticText( page, wxID_ANY, aLabel );
+
+            for( wxWindow* window : { static_cast<wxWindow*>( label ), aControl } )
+            {
+                window->Enable( false );
+                window->SetToolTip( unused );
+                m_noFillFields.push_back( window );
+            }
+
+            fillGrid->Add( label, wxGBPosition( row, 0 ), wxGBSpan( 1, 1 ), wxALIGN_CENTER_VERTICAL | wxLEFT | wxTOP,
+                           5 );
+            fillGrid->Add( aControl, wxGBPosition( row, 1 ), wxGBSpan( 1, 2 ), wxEXPAND | wxLEFT | wxTOP, 5 );
+            ++row;
+        };
+
+        wxString  surroundChoices[] = { _( "Arcs" ), _( "Octagons" ) };
+        wxChoice* surround = new wxChoice( page, wxID_ANY, wxDefaultPosition, wxDefaultSize, 2, surroundChoices );
+        surround->SetSelection( 0 );
+
+        addGreyed( _( "Track width:" ), new wxTextCtrl( page, wxID_ANY, wxEmptyString ) );
+        addGreyed( _( "Surround pads with:" ), surround );
+        addGreyed( _( "Min prim length:" ), new wxTextCtrl( page, wxID_ANY, wxEmptyString ) );
+
+        // Arc approximation is the board's maximum error in KiCad, not each pour's
+        const int maxError = m_frame->GetBoard()->GetDesignSettings().m_MaxError;
+
+        fillGrid->Add( new wxStaticText( page, wxID_ANY, _( "Arc approximation:" ) ), wxGBPosition( row, 0 ),
+                       wxGBSpan( 1, 1 ), wxALIGN_CENTER_VERTICAL | wxLEFT | wxTOP, 5 );
+        fillGrid->Add( new wxStaticText( page, wxID_ANY,
+                                         wxString::Format( _( "%s (board setting)" ),
+                                                           m_frame->MessageTextFromValue( maxError ) ) ),
+                       wxGBPosition( row, 1 ), wxGBSpan( 1, 2 ), wxALIGN_CENTER_VERTICAL | wxLEFT | wxTOP, 5 );
+        ++row;
+
+        m_cbOptimalVoidRotation = new wxCheckBox( page, wxID_ANY, _( "Optimal void rotation" ) );
+        m_cbOptimalVoidRotation->Enable( false );
+        m_cbOptimalVoidRotation->SetToolTip( _( "Not available yet: what Altium does with it has not been captured" ) );
+        fillGrid->Add( m_cbOptimalVoidRotation, wxGBPosition( row, 0 ), wxGBSpan( 1, 3 ), wxLEFT | wxTOP, 5 );
+
+        for( size_t page_index = 0; page_index < m_notebook->GetPageCount(); ++page_index )
+        {
+            if( m_notebook->GetPage( page_index ) == page )
+                m_notebook->SetPageText( page_index, _( "Fill" ) );
+        }
+
+        m_fillModeChoice->Bind( wxEVT_CHOICE,
+                                [this]( wxCommandEvent& )
+                                {
+                                    onFillMode();
+                                } );
+    }
+
+    // Remove Dead Copper and Remove Islands Less Than, in place of KiCad's island choice, which stays the model
+    if( wxGridBagSizer* general = dynamic_cast<wxGridBagSizer*>( m_cbRemoveIslands->GetContainingSizer() ) )
+    {
+        wxWindow* parent = m_cbRemoveIslands->GetParent();
+
+        general->Detach( m_removeIslandsLabel );
+        general->Detach( m_cbRemoveIslands );
+        m_removeIslandsLabel->Hide();
+        m_cbRemoveIslands->Hide();
+        m_islandThresholdLabel->SetLabel( wxEmptyString );
+
+        m_cbRemoveDeadCopper = new wxCheckBox( parent, wxID_ANY, _( "Remove dead copper" ) );
+        m_cbRemoveDeadCopper->SetToolTip( _( "Remove copper connected to nothing" ) );
+        m_cbRemoveSmallIslands = new wxCheckBox( parent, wxID_ANY, _( "Remove islands less than:" ) );
+        m_cbRemoveSmallIslands->SetToolTip( _( "Remove islands connected to nothing that are smaller than this. "
+                                               "Removing dead copper removes them all" ) );
+
+        general->Add( m_cbRemoveDeadCopper, wxGBPosition( 1, 0 ), wxGBSpan( 1, 1 ), wxALIGN_CENTER_VERTICAL | wxRIGHT,
+                      5 );
+        general->Add( m_cbRemoveSmallIslands, wxGBPosition( 1, 1 ), wxGBSpan( 1, 1 ), wxALIGN_CENTER_VERTICAL, 5 );
+
+        for( wxCheckBox* checkBox : { m_cbRemoveDeadCopper, m_cbRemoveSmallIslands } )
+        {
+            checkBox->Bind( wxEVT_CHECKBOX,
+                            [this]( wxCommandEvent& )
+                            {
+                                onIslandChecks();
+                            } );
+        }
+    }
+
+    // Remove Necks Less Than, in place of the Minimum width label
+    if( wxGridBagSizer* clearances = dynamic_cast<wxGridBagSizer*>( m_minWidthLabel->GetContainingSizer() ) )
+    {
+        clearances->Detach( m_minWidthLabel );
+        m_minWidthLabel->Hide();
+
+        m_cbRemoveNecks = new wxCheckBox( m_minWidthLabel->GetParent(), wxID_ANY, _( "Remove necks less than:" ) );
+        m_cbRemoveNecks->SetToolTip( _( "Remove copper narrower than this. Unticked, the pour keeps its narrowest "
+                                        "parts, down to what the filler can make" ) );
+        clearances->Add( m_cbRemoveNecks, wxGBPosition( 1, 0 ), wxGBSpan( 1, 1 ),
+                         wxALIGN_CENTER_VERTICAL | wxBOTTOM | wxLEFT, 5 );
+        m_cbRemoveNecks->Bind( wxEVT_CHECKBOX,
+                               [this]( wxCommandEvent& )
+                               {
+                                   m_minWidth.Enable( m_cbRemoveNecks->GetValue() );
+                               } );
+    }
+}
+
+
+void PANEL_ZONE_PROPERTIES::onFillMode()
+{
+    if( !m_fillModeChoice )
+        return;
+
+    const int mode = m_fillModeChoice->GetSelection();
+
+    m_cbHatched->SetValue( mode == HATCHED_FILL );
+
+    wxCommandEvent event;
+    onHatched( event );
+
+    for( wxWindow* window : m_noFillFields )
+        window->Show( mode == NO_FILL );
+
+    if( DIALOG_SHIM* dlg = dynamic_cast<DIALOG_SHIM*>( wxGetTopLevelParent( this ) ) )
+        dlg->Layout();
+}
+
+
+void PANEL_ZONE_PROPERTIES::onIslandChecks()
+{
+    if( !m_cbRemoveDeadCopper )
+        return;
+
+    m_cbRemoveIslands->SetSelection( static_cast<int>(
+            POLYGON_POURS::IslandRemovalFor( m_cbRemoveDeadCopper->GetValue(), m_cbRemoveSmallIslands->GetValue() ) ) );
+
+    wxCommandEvent event;
+    OnRemoveIslandsSelection( event );
 }

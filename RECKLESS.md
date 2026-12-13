@@ -181,8 +181,18 @@ with X, Y and Arc Angle, in the user's units and from the user origin. X and Y a
 halfway along the edge after the selected one, and Delete removes the selected corner where three or more stay
 (`POLYGON_POURS::OutlineVertices` and the edits beside it). A pour drawn as one shape numbers its corners from 1, and
 one with holes or several outlines labels each row with its outline and hole. A pour's outline has straight edges in
-KiCad's file format, so Arc Angle is always 0 and read only. An edit marks the pour modified and lands with OK. Keys taken: none (the roots `T` and `G` already existed; `O` and `E` are new second-level mnemonics
-inside Tools > Polygon Pours).
+KiCad's file format, so Arc Angle is always 0 and read only. An edit marks the pour modified and lands with OK. A pour's
+properties (`PANEL_ZONE_PROPERTIES`, in the manager and the zone dialog) carry Altium's fill options over KiCad's
+controls, which stay the model. The Fill page (KiCad's Hatched Fill) has Altium's three fills as a choice: Solid,
+Hatched, and None. None is an outline-only pour, never filled (the custom property `kictium_outline_only`). The filler
+skips it, it is never modified, and a fill another program gave it is dropped on load; Altium's None fields (track
+width, surround pads with, min prim length) are shown greyed. The same page shows Arc approximation, read only, as
+KiCad's board setting, and Optimal void rotation, disabled until a capture says what it does. Remove dead copper and
+Remove islands less than are KiCad's island choice (`POLYGON_POURS::IslandRemovalFor`): dead copper removed is Always,
+otherwise small islands removed is Below area limit, and neither is Never. KiCad's islands are copper connected to
+nothing; the capture does not say whether Altium's area rule also takes small connected islands, so it does not here.
+Remove necks less than is KiCad's minimum width: unticked, it is the smallest width the filler accepts. Keys taken: none
+(the roots `T` and `G` already existed; `O` and `E` are new second-level mnemonics inside Tools > Polygon Pours).
 
 Edit > Select and DeSelect (#237) have Altium's items and letters, each on the selection tool
 (`PCB_SELECTION_TOOL::selectByScope`). The commands that pick by rule (All on Layer, Free Objects, All Locked, Off Grid

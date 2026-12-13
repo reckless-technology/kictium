@@ -24,6 +24,10 @@
 #include <qa_utils/wx_utils/unit_test_utils.h>
 
 #include <board.h>
+#include <board_design_settings.h>
+#include <drc/drc_engine.h>
+#include <pcb_utils/board_test_utils.h>
+#include <zones.h>
 #include <pcb_utils/board_file_utils.h>
 #include <properties/property.h>
 #include <zone.h>
@@ -274,6 +278,97 @@ BOOST_AUTO_TEST_CASE( TheOutlineVerticesTableEditsTheCorners )
 
     BOOST_CHECK( !POLYGON_POURS::MoveOutlineVertex( *pour, 7, VECTOR2I( 0, 0 ) ) );
     BOOST_CHECK( !POLYGON_POURS::InsertOutlineVertex( *pour, 7 ) );
+}
+
+
+// An outline-only pour (the None fill, #298) is never filled, by the filler or after a load from a program that filled
+// it, and so is never modified; the state is saved in the board file.
+BOOST_AUTO_TEST_CASE( AnOutlineOnlyPourIsNeverFilled )
+{
+    BOARD board;
+    ZONE* outlineOnly = addPour( board, F_Cu, 0, true );
+    ZONE* solid = addPour( board, F_Cu, 2000000, false );
+
+    auto engine = std::make_shared<DRC_ENGINE>( &board, &board.GetDesignSettings() );
+    engine->InitEngine( wxFileName() );
+    board.GetDesignSettings().m_DRCEngine = engine;
+
+    outlineOnly->SetOutlineOnly( true );
+    BOOST_CHECK( outlineOnly->IsOutlineOnly() );
+    BOOST_CHECK( !outlineOnly->IsFilled() );
+    BOOST_CHECK( !POLYGON_POURS::IsModified( *outlineOnly ) );
+    BOOST_CHECK( POLYGON_POURS::IsModified( *solid ) );
+    BOOST_CHECK_EQUAL( POLYGON_POURS::Count( board ).m_modified, 1 );
+
+    KI_TEST::FillZones( &board );
+
+    BOOST_CHECK( !outlineOnly->IsFilled() );
+    BOOST_CHECK( !outlineOnly->HasFilledPolysForLayer( F_Cu )
+                 || outlineOnly->GetFilledPolysList( F_Cu )->OutlineCount() == 0 );
+    BOOST_CHECK( solid->IsFilled() );
+
+    for( const PROPERTY_BASE* property : outlineOnly->GetDynamicProperties() )
+        BOOST_CHECK( !property->Name().Lower().StartsWith( wxS( "kictium_" ) ) );
+
+    // a program that does not know the state may fill the pour; the fill is dropped on load
+    const std::filesystem::path directory = std::filesystem::temp_directory_path() / "kictium_outline_only";
+    std::filesystem::remove_all( directory );
+    std::filesystem::create_directories( directory );
+    const std::filesystem::path boardPath = directory / "outline_only.kicad_pcb";
+
+    outlineOnly->SetFilledPolysList( F_Cu, *outlineOnly->Outline() );
+    outlineOnly->SetIsFilled( true );
+    KI_TEST::DumpBoardToFile( board, boardPath );
+
+    std::unique_ptr<BOARD> reloaded = KI_TEST::ReadBoardFromFileOrStream( boardPath.string() );
+    BOOST_REQUIRE( reloaded );
+    POLYGON_POURS::UnfillShelved( *reloaded );
+
+    for( ZONE* zone : reloaded->Zones() )
+    {
+        BOOST_CHECK_EQUAL( zone->IsOutlineOnly(), zone->m_Uuid == outlineOnly->m_Uuid );
+
+        if( zone->IsOutlineOnly() )
+        {
+            BOOST_CHECK( !zone->IsFilled() );
+            BOOST_CHECK( !POLYGON_POURS::IsModified( *zone ) );
+        }
+    }
+
+    // given a fill again, it is a pour to be poured
+    outlineOnly->SetOutlineOnly( false );
+    BOOST_CHECK( POLYGON_POURS::IsModified( *outlineOnly ) );
+
+    std::filesystem::remove_all( directory );
+}
+
+
+// Altium's Remove Dead Copper and Remove Islands Less Than on KiCad's one island setting, and Remove Necks Less Than
+// on its minimum width, both ways (#298).
+BOOST_AUTO_TEST_CASE( AltiumsIslandAndNeckOptionsMapOntoKiCadsSettings )
+{
+    using POLYGON_POURS::IslandRemovalFor;
+
+    BOOST_CHECK( IslandRemovalFor( true, false ) == ISLAND_REMOVAL_MODE::ALWAYS );
+    BOOST_CHECK( IslandRemovalFor( true, true ) == ISLAND_REMOVAL_MODE::ALWAYS );
+    BOOST_CHECK( IslandRemovalFor( false, true ) == ISLAND_REMOVAL_MODE::AREA );
+    BOOST_CHECK( IslandRemovalFor( false, false ) == ISLAND_REMOVAL_MODE::NEVER );
+
+    for( ISLAND_REMOVAL_MODE mode :
+         { ISLAND_REMOVAL_MODE::ALWAYS, ISLAND_REMOVAL_MODE::AREA, ISLAND_REMOVAL_MODE::NEVER } )
+    {
+        BOOST_CHECK( IslandRemovalFor( POLYGON_POURS::IsRemovingDeadCopper( mode ),
+                                       POLYGON_POURS::IsRemovingSmallIslands( mode ) )
+                     == mode );
+    }
+
+    const int smallest = pcbIUScale.mmToIU( ZONE_THICKNESS_MIN_VALUE_MM );
+
+    BOOST_CHECK_EQUAL( POLYGON_POURS::MinimumWidthFor( true, pcbIUScale.mmToIU( 0.127 ) ), pcbIUScale.mmToIU( 0.127 ) );
+    BOOST_CHECK_EQUAL( POLYGON_POURS::MinimumWidthFor( false, pcbIUScale.mmToIU( 0.127 ) ), smallest );
+    BOOST_CHECK_EQUAL( POLYGON_POURS::MinimumWidthFor( true, 0 ), smallest );
+    BOOST_CHECK( POLYGON_POURS::IsRemovingNecks( pcbIUScale.mmToIU( 0.127 ) ) );
+    BOOST_CHECK( !POLYGON_POURS::IsRemovingNecks( smallest ) );
 }
 
 
