@@ -182,6 +182,41 @@ wxString duplicateKey( const SCH_SYMBOL& aSymbol, const SCH_SHEET_PATH& aPath )
 } // namespace
 
 
+std::vector<wxString> SheetStartIndexesForProject( const std::map<KIID_PATH, int>& aStarts )
+{
+    std::vector<wxString> stored;
+
+    for( const auto& [path, start] : aStarts )
+        stored.push_back( wxString::Format( wxT( "%s %d" ), path.AsString(), start ) );
+
+    return stored;
+}
+
+
+std::map<KIID_PATH, int> SheetStartIndexesFromProject( const std::vector<wxString>&  aStored,
+                                                       const std::vector<KIID_PATH>& aHierarchy )
+{
+    std::map<KIID_PATH, int> starts;
+
+    for( const wxString& entry : aStored )
+    {
+        wxString path = entry.BeforeLast( ' ' );
+        long     start = 0;
+
+        if( !entry.AfterLast( ' ' ).ToLong( &start ) || start < 1 )
+            continue;
+
+        for( const KIID_PATH& sheet : aHierarchy )
+        {
+            if( sheet.AsString() == path )
+                starts[sheet] = static_cast<int>( start );
+        }
+    }
+
+    return starts;
+}
+
+
 std::vector<SCH_ANNOTATION_CHANGE> PlanAnnotation( SCHEMATIC& aSchematic, const SCH_ANNOTATE_OPTIONS& aOptions )
 {
     SCH_SHEET_LIST sheets = aSchematic.Hierarchy();
@@ -229,6 +264,7 @@ std::vector<SCH_ANNOTATION_CHANGE> PlanAnnotation( SCHEMATIC& aSchematic, const 
     std::vector<SYMBOL_STATE> before = captureStates( sheets );
 
     references.SetPackageCompletion( aOptions.m_packageCompletion );
+    references.SetSheetStartIndexes( aOptions.m_sheetStartIndexes );
 
     // The scope only decides whether the symbols outside the list count as taken, which they do when some are left out
     AnnotateReferences( references, std::move( lockedUnits ), aSchematic,

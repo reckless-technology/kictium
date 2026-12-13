@@ -666,6 +666,10 @@ public:
     void               SetPackageCompletion( PACKAGE_COMPLETION aCompletion ) { m_packageCompletion = aCompletion; }
     PACKAGE_COMPLETION GetPackageCompletion() const { return m_packageCompletion; }
 
+    /// The first number Annotate() gives on a sheet, by the sheet's instance path; a sheet not listed takes the
+    /// numbering method's own start.
+    void SetSheetStartIndexes( const std::map<KIID_PATH, int>& aStarts ) { m_sheetStartIndexes = aStarts; }
+
     friend class BACK_ANNOTATION;
 
     typedef std::vector<SCH_REFERENCE>::iterator       iterator;
@@ -707,7 +711,8 @@ private:
     std::vector<SCH_REFERENCE>      m_flatList;
     std::shared_ptr<REFDES_TRACKER> m_refDesTracker; ///< A list of previously used reference designators.
 
-    PACKAGE_COMPLETION m_packageCompletion = PACKAGE_COMPLETION::WHOLE_PROJECT;
+    PACKAGE_COMPLETION       m_packageCompletion = PACKAGE_COMPLETION::WHOLE_PROJECT;
+    std::map<KIID_PATH, int> m_sheetStartIndexes;
 
     /// While Annotate() runs: the sheets of each package (prefix and number) that existed before it, for a multi-unit
     /// symbol. Empty when every existing package may be completed.

@@ -21,6 +21,7 @@
 
 #include <array>
 #include <functional>
+#include <map>
 #include <vector>
 
 #include <dialog_shim.h>
@@ -69,6 +70,14 @@ private:
     void backAnnotate();
     void storeOptions();
 
+    /// A sheet's line in the list: its name, and its own start index when it has one
+    wxString sheetLabel( size_t aIndex ) const;
+
+    /// Where the numbering method starts a sheet, the start index the sheet takes when it has none of its own
+    int  methodStart( size_t aIndex ) const;
+    void showSheetStart();
+    void takeSheetStart();
+
     static constexpr int ORDER_COUNT = 4;
 
     SCH_EDIT_FRAME* m_frame;
@@ -79,11 +88,15 @@ private:
     wxTextCtrl*                             m_startIndex = nullptr;
     wxCheckBox*                             m_protectLocked = nullptr;
     wxCheckListBox*                         m_sheets = nullptr;
+    wxTextCtrl*                             m_sheetStart = nullptr;
     wxListCtrl*                             m_list = nullptr;
     wxStaticText*                           m_summary = nullptr;
     wxButton*                               m_acceptButton = nullptr;
 
-    std::vector<KIID_PATH> m_sheetPaths;
+    std::vector<KIID_PATH>   m_sheetPaths;
+    std::vector<wxString>    m_sheetNames;
+    std::vector<int>         m_sheetNumbers;
+    std::map<KIID_PATH, int> m_sheetStarts;
 
     std::function<std::vector<SCH_ANNOTATION_CHANGE>()> m_planner;
     std::vector<SCH_ANNOTATION_CHANGE>                  m_changes;

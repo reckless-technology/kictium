@@ -227,6 +227,9 @@ SCHEMATIC_SETTINGS::SCHEMATIC_SETTINGS( JSON_SETTINGS* aParent, const std::strin
     m_params.emplace_back( new PARAM<int>( "annotation.complete_packages", &m_AnnotateCompletePackages, 2, 0, 2 ) );
 
     m_params.emplace_back(
+            new PARAM_LIST<wxString>( "annotation.sheet_start_indexes", &m_AnnotateSheetStartIndexes, {} ) );
+
+    m_params.emplace_back(
             new PARAM<bool>( "annotation.reused_sheet_suffixes", &m_AnnotateReusedSheetSuffixes, false ) );
 
     m_params.emplace_back( new PARAM<bool>( "annotation.increment_pasted_suffix", &m_IncrementPastedSuffix, true ) );

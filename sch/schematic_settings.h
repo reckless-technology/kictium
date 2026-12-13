@@ -107,6 +107,9 @@ public:
     bool m_AnnotateReusedSheetSuffixes; // Instances of a reused sheet share base references
     bool m_IncrementPastedSuffix;       // Pasted sheets take the next free reference suffix
 
+    /// The Annotate dialog's per-sheet start indexes, "<instance path> <index>" (#230)
+    std::vector<wxString> m_AnnotateSheetStartIndexes;
+
     int m_SubpartIdSeparator; // the separator char between the subpart id and the
                               //   reference like U1A, U1.A or U1-A
     int m_SubpartFirstId;     // the ASCII char value to calculate the subpart symbol
