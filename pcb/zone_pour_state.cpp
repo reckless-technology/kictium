@@ -19,6 +19,7 @@
 #include "zone_pour_state.h"
 
 #include <algorithm>
+#include <cmath>
 #include <set>
 
 #include <board.h>
@@ -421,6 +422,53 @@ wxString RepourScopeCaption( REPOUR_SCOPE aScope, int aCount )
     }
 
     return wxEmptyString;
+}
+
+
+std::optional<HATCH_MODE> HatchModeFor( HATCH_FILL_LINES aLines, const EDA_ANGLE& aOrientation )
+{
+    switch( aLines )
+    {
+    case HATCH_FILL_LINES::HORIZONTAL: return HATCH_MODE::HORIZONTAL;
+    case HATCH_FILL_LINES::VERTICAL: return HATCH_MODE::VERTICAL;
+    case HATCH_FILL_LINES::GRID: break;
+    }
+
+    // A grid turned by 90 degrees is the same grid
+    double degrees = std::fmod( aOrientation.AsDegrees(), 90.0 );
+
+    if( degrees < 0.0 )
+        degrees += 90.0;
+
+    const double tolerance = 1e-6;
+
+    if( degrees < tolerance || degrees > 90.0 - tolerance )
+        return HATCH_MODE::DEGREES_90;
+
+    if( std::abs( degrees - 45.0 ) < tolerance )
+        return HATCH_MODE::DEGREES_45;
+
+    return std::nullopt;
+}
+
+
+void ApplyHatchMode( HATCH_MODE aMode, HATCH_FILL_LINES& aLines, EDA_ANGLE& aOrientation )
+{
+    switch( aMode )
+    {
+    case HATCH_MODE::DEGREES_90:
+        aLines = HATCH_FILL_LINES::GRID;
+        aOrientation = ANGLE_0;
+        break;
+
+    case HATCH_MODE::DEGREES_45:
+        aLines = HATCH_FILL_LINES::GRID;
+        aOrientation = ANGLE_45;
+        break;
+
+    case HATCH_MODE::HORIZONTAL: aLines = HATCH_FILL_LINES::HORIZONTAL; break;
+    case HATCH_MODE::VERTICAL: aLines = HATCH_FILL_LINES::VERTICAL; break;
+    }
 }
 
 

@@ -19,11 +19,13 @@
 #pragma once
 
 #include <layer_ids.h>
+#include <optional>
 #include <vector>
 
 #include <wx/arrstr.h> // for MSVC to see std::vector<wxString> is exported from wx
 #include <wx/string.h>
 
+#include <geometry/eda_angle.h>
 #include <math/vector2d.h>
 #include <zone_settings.h>
 
@@ -143,6 +145,28 @@ bool IsRemovingSmallIslands( ISLAND_REMOVAL_MODE aMode );
 /// Remove Necks Less Than as KiCad's minimum width, always on: unticked is the smallest width the filler accepts
 int  MinimumWidthFor( bool aIsRemovingNecks, int aNeckWidth );
 bool IsRemovingNecks( int aMinimumWidth );
+
+/// Altium's Hatch Mode, on KiCad's hatch orientation and the pour's hatch lines (`ZONE::GetHatchFillLines`)
+enum class HATCH_MODE
+{
+    DEGREES_90, ///< lines both ways, square to the axes
+    DEGREES_45, ///< lines both ways, at 45 degrees
+    HORIZONTAL, ///< lines one way only, along the orientation
+    VERTICAL    ///< lines one way only, across the orientation
+};
+
+/**
+ * The mode a pour's hatch shows. Horizontal and Vertical are their lines at any orientation. Lines both ways are 90
+ * Degree at an orientation of 0 or 90 (and their turns by 180), 45 Degree at 45 or 135, and no mode at any other
+ * angle, which KiCad's orientation alone says.
+ */
+std::optional<HATCH_MODE> HatchModeFor( HATCH_FILL_LINES aLines, const EDA_ANGLE& aOrientation );
+
+/**
+ * Pick \a aMode: 90 Degree and 45 Degree set lines both ways at an orientation of 0 and 45; Horizontal and Vertical
+ * set their lines and leave the orientation as it is.
+ */
+void ApplyHatchMode( HATCH_MODE aMode, HATCH_FILL_LINES& aLines, EDA_ANGLE& aOrientation );
 
 ///@}
 

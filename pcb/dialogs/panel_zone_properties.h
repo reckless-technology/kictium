@@ -81,6 +81,12 @@ private:
     /// Remove Dead Copper and Remove Islands Less Than, onto KiCad's island choice, which stays the model
     void onIslandChecks();
 
+    /// Altium's Hatch Mode picked: 90 and 45 Degree set the orientation at once, Horizontal and Vertical the lines
+    void onHatchMode();
+
+    /// The Hatch Mode the lines and the orientation now show, as the orientation is edited: none at a custom angle
+    void showHatchMode();
+
 private:
     PCB_BASE_FRAME*                m_frame;
     ZONE_SETTINGS_BAG&             m_zonesSettingsBag;
@@ -119,5 +125,11 @@ private:
     wxCheckBox*            m_cbRemoveNecks = nullptr;
     wxCheckBox*            m_cbOptimalVoidRotation = nullptr; ///< greyed until a capture says what it does
     wxChoice*              m_pourOverChoice = nullptr;        ///< Altium's pour-over choice, in POUR_OVER's order
+
+    wxChoice*                    m_hatchModeChoice = nullptr;   ///< in POLYGON_POURS::HATCH_MODE's order
+    wxChoice*                    m_padSurroundChoice = nullptr; ///< Arcs, Octagons
+    std::unique_ptr<UNIT_BINDER> m_minPrimitiveLength;
+    std::vector<wxWindow*>       m_hatchFields; ///< enabled for Hatched, hidden for None
+    HATCH_FILL_LINES             m_hatchLines = HATCH_FILL_LINES::GRID;
     ///@}
 };

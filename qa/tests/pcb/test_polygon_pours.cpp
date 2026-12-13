@@ -41,6 +41,7 @@
 #include <filesystem>
 #include <fstream>
 #include <memory>
+#include <optional>
 #include <vector>
 
 
@@ -737,6 +738,98 @@ BOOST_AUTO_TEST_CASE( APourIsNotPouredInsideACutout )
 
     KI_TEST::FillZones( board.get() );
     BOOST_CHECK_EQUAL( copperInside(), 0.0 );
+}
+
+
+// Altium's Hatch Mode on KiCad's hatch lines and orientation (#298): the mode a hatch shows, what picking a mode sets,
+// and a grid at a custom angle, which shows no mode, kept through the dialog's settings with the mode untouched
+BOOST_AUTO_TEST_CASE( TheHatchModeReadsBackAsAltiumShowsIt )
+{
+    using POLYGON_POURS::HATCH_MODE;
+    using POLYGON_POURS::HatchModeFor;
+
+    struct READ_BACK
+    {
+        HATCH_FILL_LINES          lines;
+        double                    degrees;
+        std::optional<HATCH_MODE> mode;
+    };
+
+    const READ_BACK table[] = { { HATCH_FILL_LINES::GRID, 0, HATCH_MODE::DEGREES_90 },
+                                { HATCH_FILL_LINES::GRID, 90, HATCH_MODE::DEGREES_90 },
+                                { HATCH_FILL_LINES::GRID, 180, HATCH_MODE::DEGREES_90 },
+                                { HATCH_FILL_LINES::GRID, -90, HATCH_MODE::DEGREES_90 },
+                                { HATCH_FILL_LINES::GRID, 45, HATCH_MODE::DEGREES_45 },
+                                { HATCH_FILL_LINES::GRID, 135, HATCH_MODE::DEGREES_45 },
+                                { HATCH_FILL_LINES::GRID, -45, HATCH_MODE::DEGREES_45 },
+                                { HATCH_FILL_LINES::GRID, 30, std::nullopt },
+                                { HATCH_FILL_LINES::GRID, 44.5, std::nullopt },
+                                { HATCH_FILL_LINES::GRID, 89.9, std::nullopt },
+                                { HATCH_FILL_LINES::HORIZONTAL, 0, HATCH_MODE::HORIZONTAL },
+                                { HATCH_FILL_LINES::HORIZONTAL, 30, HATCH_MODE::HORIZONTAL },
+                                { HATCH_FILL_LINES::VERTICAL, 45, HATCH_MODE::VERTICAL },
+                                { HATCH_FILL_LINES::VERTICAL, 30, HATCH_MODE::VERTICAL } };
+
+    for( const READ_BACK& entry : table )
+    {
+        BOOST_TEST_INFO( "lines " << static_cast<int>( entry.lines ) << " at " << entry.degrees << " degrees" );
+        BOOST_CHECK( HatchModeFor( entry.lines, EDA_ANGLE( entry.degrees, DEGREES_T ) ) == entry.mode );
+    }
+
+    // Picking a mode: 90 and 45 Degree set the orientation, Horizontal and Vertical leave it
+    HATCH_FILL_LINES lines = HATCH_FILL_LINES::HORIZONTAL;
+    EDA_ANGLE        orientation( 30.0, DEGREES_T );
+
+    POLYGON_POURS::ApplyHatchMode( HATCH_MODE::DEGREES_90, lines, orientation );
+    BOOST_CHECK( lines == HATCH_FILL_LINES::GRID );
+    BOOST_CHECK_EQUAL( orientation.AsDegrees(), 0.0 );
+
+    POLYGON_POURS::ApplyHatchMode( HATCH_MODE::DEGREES_45, lines, orientation );
+    BOOST_CHECK( lines == HATCH_FILL_LINES::GRID );
+    BOOST_CHECK_EQUAL( orientation.AsDegrees(), 45.0 );
+
+    orientation = EDA_ANGLE( 30.0, DEGREES_T );
+    POLYGON_POURS::ApplyHatchMode( HATCH_MODE::VERTICAL, lines, orientation );
+    BOOST_CHECK( lines == HATCH_FILL_LINES::VERTICAL );
+    BOOST_CHECK_EQUAL( orientation.AsDegrees(), 30.0 );
+
+    for( HATCH_MODE mode :
+         { HATCH_MODE::DEGREES_90, HATCH_MODE::DEGREES_45, HATCH_MODE::HORIZONTAL, HATCH_MODE::VERTICAL } )
+    {
+        POLYGON_POURS::ApplyHatchMode( mode, lines, orientation );
+        BOOST_CHECK( HatchModeFor( lines, orientation ) == mode );
+    }
+
+    // A grid at 30 degrees with octagons and a minimum piece, through the dialog's settings and back with the mode
+    // untouched: the settings take the zone's lines and angle as they are and give them back
+    BOARD board;
+    ZONE  pour( &board );
+    ZONE  copy( &board );
+
+    pour.SetFillMode( ZONE_FILL_MODE::HATCH_PATTERN );
+    pour.SetHatchOrientation( EDA_ANGLE( 30.0, DEGREES_T ) );
+    pour.SetHatchFillLines( HATCH_FILL_LINES::GRID );
+    pour.SetSurroundingPadsWithOctagons( true );
+    pour.SetMinPrimitiveLength( pcbIUScale.mmToIU( 0.3 ) );
+
+    ZONE_SETTINGS settings;
+    settings << pour;
+
+    BOOST_CHECK( !HatchModeFor( settings.m_hatchFillLines, settings.m_HatchOrientation ).has_value() );
+
+    settings.ExportSetting( copy );
+
+    BOOST_CHECK_EQUAL( copy.GetHatchOrientation().AsDegrees(), 30.0 );
+    BOOST_CHECK( copy.GetHatchFillLines() == HATCH_FILL_LINES::GRID );
+    BOOST_CHECK( copy.IsSurroundingPadsWithOctagons() );
+    BOOST_CHECK_EQUAL( copy.GetMinPrimitiveLength(), pcbIUScale.mmToIU( 0.3 ) );
+
+    // Horizontal lines at the same angle come through too
+    pour.SetHatchFillLines( HATCH_FILL_LINES::HORIZONTAL );
+    settings << pour;
+    settings.ExportSetting( copy );
+    BOOST_CHECK( copy.GetHatchFillLines() == HATCH_FILL_LINES::HORIZONTAL );
+    BOOST_CHECK( settings == ZONE_SETTINGS( settings ) );
 }
 
 
