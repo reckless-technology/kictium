@@ -1467,6 +1467,19 @@ JOINT& NODE::touchJoint( const VECTOR2I& aPos, const PNS_LAYER_RANGE& aLayers, N
         }
     } while( merged );
 
+    // A joint whose last item was unlinked has no layers and is never merged or found again. In a branch it only hides
+    // the root's joint at its place, and the joint inserted below does that, so it goes. Kept, one more was left at a
+    // place each time an item there was removed and added again, and every touch of the place went through them all.
+    range = m_joints.equal_range( tag );
+
+    for( f = range.first; f != range.second; )
+    {
+        if( f->second.LinkCount() == 0 && f->second.Layers().Start() < 0 )
+            f = m_joints.erase( f );
+        else
+            ++f;
+    }
+
     return m_joints.insert( TagJointPair( tag, jt ) )->second;
 }
 
