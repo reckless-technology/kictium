@@ -24,6 +24,7 @@
 #include <base_units.h>
 #include <lseq.h>
 #include <lset.h>
+#include <string_utils.h>
 
 #include "drc_polygon_connect.h"
 #include "drc_re_custom_rule_constraint_data.h"
@@ -244,6 +245,22 @@ int DRC_RULE_WIZARD::Add( DRC_RULE_DOCUMENT& aDocument, DRC_RULE_VIEW& aView, co
     }
 
     data->SetRuleCondition( condition );
+
+    // A Polygon Connect Style rule is written whole from its text, so its scope goes into the text too; without it,
+    // the rule would hold for the whole board
+    if( isConnect )
+    {
+        auto     custom = std::dynamic_pointer_cast<DRC_RE_CUSTOM_RULE_CONSTRAINT_DATA>( data );
+        wxString body = custom->GetRuleText();
+
+        if( !layerSource.IsEmpty() )
+            body << wxS( "\n(layer \"" ) << layerSource << wxS( "\")" );
+
+        if( !condition.IsEmpty() )
+            body << wxS( "\n(condition \"" ) << EscapeString( condition, CTX_QUOTED_STR ) << wxS( "\")" );
+
+        custom->SetRuleText( body );
+    }
 
     DRC_RE_LOADED_PANEL_ENTRY entry( panel, data, name, condition, data->GetSeverity(), layers );
 
