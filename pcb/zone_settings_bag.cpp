@@ -148,6 +148,25 @@ void ZONE_SETTINGS_BAG::RemoveZone( ZONE* aOriginalZone )
 }
 
 
+ZONE* ZONE_SETTINGS_BAG::AddZone( ZONE* aOriginalZone )
+{
+    auto  zoneClone = std::shared_ptr<ZONE>( static_cast<ZONE*>( aOriginalZone->Clone() ) );
+    ZONE* clone = zoneClone.get();
+
+    for( ZONE* zone : m_clonedZoneList )
+        SetZonePriority( zone, m_zonePriorities[zone].second + 1 );
+
+    m_zonesCloneMap.try_emplace( aOriginalZone, zoneClone );
+    m_clonedZoneList.push_back( clone );
+    m_zoneSettings[clone] = std::make_shared<ZONE_SETTINGS>();
+    *m_zoneSettings[clone] << *clone;
+    m_zonePriorities[clone] = std::make_pair<unsigned, unsigned>( 0, 0 );
+    m_zoneSettings[clone]->m_ZonePriority = 0;
+    clone->SetAssignedPriority( 0 );
+    return clone;
+}
+
+
 void ZONE_SETTINGS_BAG::UpdateClonedZones()
 {
     for( ZONE* zone : m_clonedZoneList )

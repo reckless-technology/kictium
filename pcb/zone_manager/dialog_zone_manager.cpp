@@ -50,6 +50,7 @@
 #include <zone_manager/zone_preview_notebook.h>
 #include "dialog_zone_manager.h"
 #include "panel_zone_outline_vertices.h"
+#include "zone_new_pour.h"
 #include "zone_pour_rules.h"
 
 #include <board_design_settings.h>
@@ -141,7 +142,10 @@ DIALOG_ZONE_MANAGER::DIALOG_ZONE_MANAGER( PCB_BASE_FRAME* aParent ) :
     m_btnPourClass = new wxButton( m_listPanel, wxID_ANY, _( "Polygon Cla&ss..." ) );
     m_btnPourClass->SetToolTip( _( "Put the selected polygon pour in a class, which a design rule can name" ) );
 
-    for( wxButton* button : { m_btnClearanceRule, m_btnConnectStyle, m_btnPourClass } )
+    m_btnNewPour = new wxButton( m_listPanel, wxID_ANY, _( "Ne&w Polygon From..." ) );
+    m_btnNewPour->SetToolTip( _( "Add a polygon pour copied from the selected one, or following the board outline" ) );
+
+    for( wxButton* button : { m_btnNewPour, m_btnClearanceRule, m_btnConnectStyle, m_btnPourClass } )
         ruleMenus->Add( button, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 5 );
 
     if( wxSizer* listColumn = m_viewZonesOverview->GetContainingSizer() )
@@ -157,6 +161,11 @@ DIALOG_ZONE_MANAGER::DIALOG_ZONE_MANAGER( PCB_BASE_FRAME* aParent ) :
                              {
                                  showRuleMenu( m_btnConnectStyle, false );
                              } );
+    m_btnNewPour->Bind( wxEVT_BUTTON,
+                        [this]( wxCommandEvent& )
+                        {
+                            showNewPourMenu();
+                        } );
     m_btnPourClass->Bind( wxEVT_BUTTON,
                           [this]( wxCommandEvent& )
                           {
@@ -492,7 +501,8 @@ void DIALOG_ZONE_MANAGER::SelectZoneOnCanvas( ZONE* aClone, PCB_LAYER_ID aLayer 
 
     ZONE* originalZone = GetOriginalZone( aClone );
 
-    if( !originalZone )
+    // A pour New Polygon from... added is on the board but not yet in the view, which its commit adds it to
+    if( !originalZone || std::ranges::find( m_zonesToAdd, originalZone ) != m_zonesToAdd.end() )
         return;
 
     PCB_LAYER_ID layer = aLayer;
@@ -860,6 +870,12 @@ void DIALOG_ZONE_MANAGER::OnDeleteClick( wxCommandEvent& aEvent [[maybe_unused]]
 
     m_pcbFrame->GetCanvas()->Refresh();
 
+    rebuildList( nullptr );
+}
+
+
+void DIALOG_ZONE_MANAGER::rebuildList( ZONE* aClone )
+{
     wxString     currentFilter = m_filterCtrl->GetValue();
     PCB_LAYER_ID layerFilter = UNDEFINED_LAYER;
     bool         nameFilter = m_checkName->IsChecked();
@@ -893,8 +909,9 @@ void DIALOG_ZONE_MANAGER::OnDeleteClick( wxCommandEvent& aEvent [[maybe_unused]]
 
     if( m_modelZonesOverview->GetCount() > 0 )
     {
-        wxDataViewItem firstItem = m_modelZonesOverview->GetItem( 0 );
-        PostProcessZoneViewSelChange( firstItem );
+        wxDataViewItem item = aClone ? m_modelZonesOverview->GetItemByZone( aClone ) : wxDataViewItem();
+
+        PostProcessZoneViewSelChange( item.IsOk() ? item : m_modelZonesOverview->GetItem( 0 ) );
     }
     else
     {
@@ -1306,4 +1323,73 @@ bool DIALOG_ZONE_MANAGER::saveRules()
     }
 
     return true;
+}
+
+
+void DIALOG_ZONE_MANAGER::showNewPourMenu()
+{
+    ZONE*  clone = selectedClone();
+    wxMenu menu;
+
+    wxMenuItem* fromPour = menu.Append( wxID_ANY, _( "&Selected Polygon" ) );
+    wxMenuItem* fromOutline = menu.Append( wxID_ANY, _( "&Board Outline" ) );
+
+    fromPour->Enable( clone != nullptr );
+
+    menu.Bind(
+            wxEVT_MENU,
+            [this, clone]( wxCommandEvent& )
+            {
+                m_panelZoneProperties->TransferZoneSettingsFromWindow();
+                m_zoneSettingsBag.UpdateClonedZones();
+                addNewPour( POLYGON_POURS::NewPourFromPour( *clone ) );
+            },
+            fromPour->GetId() );
+    menu.Bind(
+            wxEVT_MENU,
+            [this, clone]( wxCommandEvent& )
+            {
+                m_panelZoneProperties->TransferZoneSettingsFromWindow();
+                m_zoneSettingsBag.UpdateClonedZones();
+
+                // On the selected pour's layers, with its settings; with none selected, on the current copper layer
+                PCB_LAYER_ID layer = m_pcbFrame->GetActiveLayer();
+
+                if( !IsCopperLayer( layer ) )
+                    layer = F_Cu;
+
+                std::unique_ptr<ZONE> pour =
+                        POLYGON_POURS::NewPourFromBoardOutline( *m_pcbFrame->GetBoard(), layer, clone );
+
+                if( !pour )
+                {
+                    DisplayErrorMessage( this, _( "The board has no closed outline to follow." ) );
+                    return;
+                }
+
+                addNewPour( std::move( pour ) );
+            },
+            fromOutline->GetId() );
+
+    m_btnNewPour->PopupMenu( &menu, wxPoint( 0, m_btnNewPour->GetSize().y ) );
+}
+
+
+void DIALOG_ZONE_MANAGER::addNewPour( std::unique_ptr<ZONE> aPour )
+{
+    BOARD* board = m_pcbFrame->GetBoard();
+
+    aPour->SetParent( board );
+    aPour->SetZoneName( m_zoneSettingsBag.GetUniqueZoneName( *board, _( "Polygon" ), nullptr ) );
+
+    // On the board at once, so the dialog treats it as any other pour; the tool commits it on OK and takes it off the
+    // board again on Cancel
+    ZONE* pour = aPour.release();
+
+    board->Add( pour, ADD_MODE::APPEND, true );
+    m_zonesToAdd.push_back( pour );
+
+    ZONE* clone = m_zoneSettingsBag.AddZone( pour );
+
+    rebuildList( clone );
 }

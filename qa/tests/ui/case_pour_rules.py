@@ -15,11 +15,12 @@
 #
 # SPDX-License-Identifier: GPL-3.0-only
 """
-The Polygon Manager's rule buttons (#298): on a board with two pours, GND Top and GND Bottom, the list has a Class
-column and, under it, a second row of buttons: New Clearance Rule..., New Connect Style... and Polygon Class....
-New Clearance Rule... offers the selected pour; choosing it asks for the clearance. Cancelling that and then the
-manager leaves the project's design rules file as it was. What the rules hold, and what they do to a fill, is the unit
-test PourRules.
+The Polygon Manager's second row of buttons (#298): on a board with two pours, GND Top and GND Bottom, the list has a
+Class column and, under it, New Polygon From..., New Clearance Rule..., New Connect Style... and Polygon Class.... New
+Clearance Rule... offers the selected pour; choosing it asks for the clearance, which is cancelled. New Polygon From...
+Board Outline adds a third pour to the list. Cancelling the manager writes neither the board nor the project's design
+rules file. What the rules hold and do to a fill is the unit test PourRules; what a new pour is, the unit test
+NewPourFrom.
 """
 
 import os
@@ -32,6 +33,7 @@ import kicad_ui_harness as harness
 DIALOG_TITLE = r'Zone Manager|Polygon'
 VALUE_DIALOG_TITLE = r'New Clearance Rule'
 RULES_FILE = 'polygon_rules.kicad_dru'
+BOARD_FILE = 'polygon_rules.kicad_pcb'
 
 
 def case( session, arguments ):
@@ -41,6 +43,11 @@ def case( session, arguments ):
 
     with open( rules_path, 'rb' ) as handle:
         rules_before = handle.read()
+
+    board_path = os.path.join( session.project_directory, BOARD_FILE )
+
+    with open( board_path, 'rb' ) as handle:
+        board_before = handle.read()
 
     session.move( 500, 450 )
     session.key( 't', 'g', 'm' )
@@ -62,11 +69,23 @@ def case( session, arguments ):
     session.key( 'Escape', window = value_dialog )
     harness.wait_for( lambda: session.find_window( VALUE_DIALOG_TITLE ) is None, 20,
                       'the value dialog to close' )
+
+    # New Polygon From... (Alt+W), Board Outline (B): a third pour, Polygon, following the board, selected in the list
+    session.key( 'alt+w', window = dialog )
+    session.wait_idle( None )
+    session.key( 'b', refocus = False )
+    session.wait_idle( None )
+    session.check_picture( 'new_pour', window )
+
+    # Cancel the manager: neither the rules file nor the board file has been written
     session.key( 'Escape', window = dialog )
     harness.wait_for( lambda: session.find_window( DIALOG_TITLE ) is None, 20, 'the Polygon Manager to close' )
 
     with open( rules_path, 'rb' ) as handle:
         session.check( handle.read() == rules_before, 'cancelling changed ' + RULES_FILE )
+
+    with open( board_path, 'rb' ) as handle:
+        session.check( handle.read() == board_before, 'cancelling changed ' + BOARD_FILE )
 
 
 if __name__ == '__main__':

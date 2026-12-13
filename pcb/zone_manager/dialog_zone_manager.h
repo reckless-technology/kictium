@@ -72,6 +72,9 @@ public:
 
     const std::vector<ZONE*>& GetZonesToDelete() const { return m_zonesToDelete; }
 
+    /// The pours New Polygon from... added to the board: OK commits them, Cancel takes them off it again
+    const std::vector<ZONE*>& GetZonesToAdd() const { return m_zonesToAdd; }
+
 protected:
     void OnZoneSelectionChanged( ZONE* aZone );
     void OnDataViewCtrlSelectionChanged( wxDataViewEvent& event ) override;
@@ -151,6 +154,16 @@ private:
     /// Polygon Class... (#298): put the selected pour in a class, or take it out of its class
     void showPourClassMenu();
 
+    /// New Polygon from... (#298): Selected Polygon or Board Outline
+    void showNewPourMenu();
+
+    /// Put \a aPour on the board as a new pour of the dialog, named uniquely, and select it in the list
+    void addNewPour( std::unique_ptr<ZONE> aPour );
+
+    /// Make the list again from the dialog's pours, keeping its filters, and select \a aClone's row (the first row
+    /// when null or filtered out)
+    void rebuildList( ZONE* aClone );
+
     /// The project's design rules, read when first asked for; the dialog's rules are added to this copy
     DRC_RULE_DOCUMENT& rulesDocument();
 
@@ -172,6 +185,7 @@ private:
     bool                                  m_isFillingZones;
     bool                                  m_zoneFillComplete;
     std::vector<ZONE*>                    m_zonesToDelete;
+    std::vector<ZONE*>                    m_zonesToAdd;
     wxButton*                             m_btnRepour = nullptr;
     wxButton*                             m_btnShelving = nullptr;
     wxButton*                             m_btnLocking = nullptr;
@@ -179,6 +193,7 @@ private:
     wxButton*                             m_btnClearanceRule = nullptr;
     wxButton*                             m_btnConnectStyle = nullptr;
     wxButton*                             m_btnPourClass = nullptr;
+    wxButton*                             m_btnNewPour = nullptr;
     std::unique_ptr<DRC_RULE_DOCUMENT>    m_rulesDocument; ///< null until a rule is first made here
     std::unique_ptr<DRC_RULE_VIEW>        m_rulesView;
     std::unordered_set<ZONE*>             m_repouredClones; ///< copies repoured here, whose fills OK keeps

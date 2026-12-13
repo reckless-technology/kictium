@@ -62,6 +62,12 @@ public:
     void RemoveZone( ZONE* aOriginalZone );
 
     /**
+     * Add a zone made while the manager is open (New Polygon from..., #298): a copy of it joins the list as the pour of
+     * lowest priority, every other pour moving up one. Returns the copy.
+     */
+    ZONE* AddZone( ZONE* aOriginalZone );
+
+    /**
      * The cloned list is the working storage.
      */
     void UpdateClonedZones();

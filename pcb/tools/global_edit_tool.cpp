@@ -17,6 +17,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <algorithm>
+
 #include <zone_manager/dialog_zone_manager.h>
 #include <footprint.h>
 #include <pcb_track.h>
@@ -251,13 +253,33 @@ int GLOBAL_EDIT_TOOL::ZonesManager( const TOOL_EVENT& aEvent [[maybe_unused]] )
     if( dialogResult == wxID_OK && dlg.GetRepourOnClose() )
         dialogResult = ZONE_MANAGER_REPOUR;
 
+    // The pours New Polygon from... put on the board (#298); one deleted again in the dialog is not kept either way
+    std::vector<ZONE*> added;
+
+    for( ZONE* zone : dlg.GetZonesToAdd() )
+    {
+        if( std::ranges::find( dlg.GetZonesToDelete(), zone ) == dlg.GetZonesToDelete().end()
+            && dialogResult != wxID_CANCEL )
+        {
+            added.push_back( zone );
+        }
+        else
+        {
+            board->Remove( zone );
+            delete zone;
+        }
+    }
+
     if( dialogResult == wxID_CANCEL )
     {
         // The dialog hides zones in the view when they are marked for deletion
         if( KIGFX::VIEW* view = editFrame->GetCanvas()->GetView() )
         {
             for( ZONE* zone : dlg.GetZonesToDelete() )
-                view->Hide( zone, false );
+            {
+                if( std::ranges::find( dlg.GetZonesToAdd(), zone ) == dlg.GetZonesToAdd().end() )
+                    view->Hide( zone, false );
+            }
         }
 
         editFrame->GetCanvas()->Refresh();
@@ -269,12 +291,18 @@ int GLOBAL_EDIT_TOOL::ZonesManager( const TOOL_EVENT& aEvent [[maybe_unused]] )
     {
         for( ZONE* zone : dlg.GetZonesToDelete() )
         {
+            if( std::ranges::find( dlg.GetZonesToAdd(), zone ) != dlg.GetZonesToAdd().end() )
+                continue; // a new pour deleted again, already gone
+
             view->Hide( zone, false );
 
             commit.Unmodify( zone, nullptr );
             commit.Remove( zone );
         }
     }
+
+    for( ZONE* zone : added )
+        commit.Added( zone );
 
     // Ensure all zones are deselected before make any change in view, to avoid
     // dangling pointers in EDIT_POINT

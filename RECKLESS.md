@@ -185,22 +185,28 @@ menus (`POLYGON_POURS::Change`). Every change is made on the dialog's copies and
 dialog. A repour fills the copies at once, around the other copies as they stand, and OK keeps those fills. Violating
 pours are those a DRC marker names, waived markers aside. Ignore On-Line DRC Violations is the custom property
 `kictium_ignore_online_drc`, kept as the shelved state is: the on-line DRC drops a violation that names such a pour, and
-a batch DRC still reports it. A second row of buttons has Altium's New Clearance Rule..., New Connect Style... and
-Polygon Class..., each opening a menu (mnemonics `L`, `N` and `S`). A pour's class (Altium's Polygon Class) is the
-custom property `kictium_pour_class` on each pour, shown in a Class column; stock KiCad keeps it but shows no class
-column. New Clearance Rule... and New Connect Style... offer the selected pour or its class, then the clearance or
-Altium's Relief, Direct or No Connect, and add the rule as the Rule Wizard adds one
-(`POLYGON_POURS::AddPourClearanceRule`, `AddPourConnectStyleRule`): an ordinary rule of the project's `.kicad_dru`,
-Clearance or Polygon Connect Style in Design Rules, of the highest priority of its kind, named for where it came from
-(`Pour_<name>_Clearance`, `PourClass_<class>_ConnectStyle`). Its condition is `A.Type == 'Zone' && A.Name == '<name>'`
-or `A.Type == 'Zone' && A.customProperty('kictium_pour_class') == '<class>'`, which the engine tries both ways round. A
-rule for an unnamed pour first gives the pour a unique name. The rules are saved with OK, as Design Rules saves them;
-Cancel leaves the `.kicad_dru` as it was, and the pour's new name undoes with the manager's commit, but the saved rule
-does not, being a project file. Beside its preview, Outline Vertices (`PANEL_ZONE_OUTLINE_VERTICES`) lists the selected
-pour's corners with X, Y and Arc Angle, in the user's units and from the user origin. X and Y are edited in place; Add
-puts a corner halfway along the edge after the selected one, and Delete removes the selected corner where three or more
-stay (`POLYGON_POURS::OutlineVertices` and the edits beside it). A pour drawn as one shape numbers its corners from 1,
-and one with holes or several outlines labels each row with its outline and hole. A pour's outline has straight edges in
+a batch DRC still reports it. A second row of buttons has Altium's New Polygon From..., New Clearance Rule..., New
+Connect Style... and Polygon Class..., each opening a menu (mnemonics `W`, `L`, `N` and `S`). New Polygon From... adds a
+pour copied from the selected one (Selected Polygon: its outline, layers, net, settings and class, unpoured, neither
+shelved nor locked) or following the board's outer outline, cut-outs left to the filler (Board Outline: with the
+selected pour's layers and settings, or on the current copper layer with the board's default settings and no net;
+`POLYGON_POURS::NewPourFromPour`, `NewPourFromBoardOutline`). The new pour is named uniquely and takes the lowest
+priority; it is put on the board at once, so the dialog lists, edits and repours it like any other, and the manager's
+commit adds it with OK, while Cancel takes it off the board again. A pour's class (Altium's Polygon Class) is the custom
+property `kictium_pour_class` on each pour, shown in a Class column; stock KiCad keeps it but shows no class column. New
+Clearance Rule... and New Connect Style... offer the selected pour or its class, then the clearance or Altium's Relief,
+Direct or No Connect, and add the rule as the Rule Wizard adds one (`POLYGON_POURS::AddPourClearanceRule`,
+`AddPourConnectStyleRule`): an ordinary rule of the project's `.kicad_dru`, Clearance or Polygon Connect Style in Design
+Rules, of the highest priority of its kind, named for where it came from (`Pour_<name>_Clearance`,
+`PourClass_<class>_ConnectStyle`). Its condition is `A.Type == 'Zone' && A.Name == '<name>'` or `A.Type == 'Zone' &&
+A.customProperty('kictium_pour_class') == '<class>'`, which the engine tries both ways round. A rule for an unnamed pour
+first gives the pour a unique name. The rules are saved with OK, as Design Rules saves them; Cancel leaves the
+`.kicad_dru` as it was, and the pour's new name undoes with the manager's commit, but the saved rule does not, being a
+project file. Beside its preview, Outline Vertices (`PANEL_ZONE_OUTLINE_VERTICES`) lists the selected pour's corners
+with X, Y and Arc Angle, in the user's units and from the user origin. X and Y are edited in place; Add puts a corner
+halfway along the edge after the selected one, and Delete removes the selected corner where three or more stay
+(`POLYGON_POURS::OutlineVertices` and the edits beside it). A pour drawn as one shape numbers its corners from 1, and
+one with holes or several outlines labels each row with its outline and hole. A pour's outline has straight edges in
 KiCad's file format, so Arc Angle is always 0 and read only. An edit marks the pour modified and lands with OK. A pour's
 properties (`PANEL_ZONE_PROPERTIES`, in the manager and the zone dialog) carry Altium's fill options over KiCad's
 controls, which stay the model. The Fill page (KiCad's Hatched Fill) has Altium's three fills as a choice: Solid,
