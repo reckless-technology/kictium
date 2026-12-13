@@ -18,93 +18,163 @@
  */
 
 #include <widgets/wx_treebook.h>
+#include <wx/dataview.h>
+#include <wx/listbox.h>
+#include <wx/listctrl.h>
 #include <wx/panel.h>
+#include <wx/scrolwin.h>
 #include <wx/sizer.h>
+#include <wx/stc/stc.h>
+#include <wx/treectrl.h>
 #include <dialog_shim.h>
 #include <scoped_set_reset.h>
 
 #include <utility>
 
 
-class LAZY_PAGE : public wxPanel
+namespace
+{
+/**
+ * True when a window, or one inside it, scrolls what it holds: a grid, list, tree, text editor or scrolled panel.
+ * Its best size grows with its content, so a page around it that scrolled too would show it at full length and
+ * scroll the page instead of the list.
+ */
+bool scrollsItsOwnContent( wxWindow* aWindow )
+{
+    if( dynamic_cast<wxScrollHelperBase*>( aWindow ) || dynamic_cast<wxDataViewCtrl*>( aWindow )
+        || dynamic_cast<wxTreeCtrl*>( aWindow ) || dynamic_cast<wxListCtrl*>( aWindow )
+        || dynamic_cast<wxListBox*>( aWindow ) || dynamic_cast<wxStyledTextCtrl*>( aWindow ) )
+    {
+        return true;
+    }
+
+    for( wxWindow* child : aWindow->GetChildren() )
+    {
+        if( !child->IsTopLevel() && scrollsItsOwnContent( child ) )
+            return true;
+    }
+
+    return false;
+}
+} // namespace
+
+
+/**
+ * A page of the book. When the dialog cannot be made tall enough for it, as on a small display, the page scrolls
+ * vertically rather than squeezing its rows onto each other (#243). Where there is room nothing changes: its best
+ * size is its contents', as a plain panel's is. A page whose contents scroll by themselves never scrolls as a whole.
+ */
+class SCROLLED_PAGE : public wxScrolledWindow
+{
+public:
+    explicit SCROLLED_PAGE( WX_TREEBOOK* aBook ) :
+            wxScrolledWindow( aBook, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxTAB_TRAVERSAL | wxVSCROLL ),
+            m_mainSizer( new wxBoxSizer( wxVERTICAL ) ),
+            m_contents( nullptr )
+    {
+        SetSizer( m_mainSizer );
+        ShowScrollbars( wxSHOW_SB_NEVER, wxSHOW_SB_DEFAULT );
+        SetScrollRate( 0, 0 );
+    }
+
+    wxWindow* Contents() const { return m_contents; }
+
+    /// Hold a page built with this one as its parent
+    void SetContents( wxWindow* aContents )
+    {
+        m_contents = aContents;
+        m_mainSizer->Add( m_contents, 1, wxEXPAND, 5 );
+        SetScrollRate( 0, scrollsItsOwnContent( m_contents ) ? 0 : FromDIP( 10 ) );
+        FitInside();
+        m_mainSizer->Layout();
+    }
+
+protected:
+    void destroyContents()
+    {
+        m_contents->Destroy();
+        m_contents = nullptr;
+        SetScrollRate( 0, 0 );
+    }
+
+    wxSize DoGetBestSize() const override { return wxPanel::DoGetBestSize(); }
+
+private:
+    wxSizer*  m_mainSizer;
+    wxWindow* m_contents;
+};
+
+
+class LAZY_PAGE : public SCROLLED_PAGE
 {
 public:
     LAZY_PAGE( WX_TREEBOOK* aBook, std::function<wxWindow*( wxWindow* aParent )> aLazyCtor ) :
-            wxPanel( aBook, wxID_ANY ),
+            SCROLLED_PAGE( aBook ),
             m_book( aBook ),
             m_lazyCtor( std::move( aLazyCtor ) ),
-            m_mainSizer( nullptr ),
-            m_contents( nullptr ),
             m_active( false )
     {
-        m_mainSizer = new wxBoxSizer( wxVERTICAL );
-        SetSizer( m_mainSizer );
     }
 
     wxWindow* Resolve()
     {
         build();
         m_active = true;
-        return m_contents;
+        return Contents();
     }
 
     wxWindow* ResolveForSearch()
     {
-        if( !m_contents )
+        if( !Contents() )
         {
             build();
 
             // Some panels finish building their controls in Show(), e.g. colour swatches
-            m_contents->Show( true );
+            Contents()->Show( true );
         }
 
-        return m_contents;
+        return Contents();
     }
-
-    wxWindow* Contents() const { return m_contents; }
 
     void Release()
     {
-        if( m_active || !m_contents )
+        if( m_active || !Contents() )
             return;
 
-        m_contents->Destroy();
-        m_contents = nullptr;
+        destroyContents();
     }
 
     bool IsActive() const { return m_active; }
 
-    bool Validate() override { return !m_active || wxPanel::Validate(); }
+    bool Validate() override { return !m_active || SCROLLED_PAGE::Validate(); }
 
-    bool TransferDataFromWindow() override { return !m_active || wxPanel::TransferDataFromWindow(); }
+    bool TransferDataFromWindow() override { return !m_active || SCROLLED_PAGE::TransferDataFromWindow(); }
 
     bool Show( bool show ) override
     {
         if( show )
             Resolve();
 
-        // m_contents has been created as a child window of LAZY_PAGE, and has been added to
-        // LAZY_PAGE's m_mainSizer.  So wxPanel::Show() should call m_contents' Show() method,
+        // The contents have been created as a child window of LAZY_PAGE, and have been added to
+        // its sizer.  So wxPanel::Show() should call the contents' Show() method,
         // whether overridden or not.  Only it doesn't, so we call it directly here.
-        if( show && m_contents )
-            m_contents->Show( true );
+        if( show && Contents() )
+            Contents()->Show( true );
 
-        return wxPanel::Show( show );
+        return SCROLLED_PAGE::Show( show );
     }
 
 private:
     void build()
     {
-        if( m_contents )
+        if( Contents() )
             return;
 
         SCOPED_SET_RESET building( m_book->m_buildingPage, true );
 
-        m_contents = m_lazyCtor( this );
-        m_mainSizer->Add( m_contents, 1, wxEXPAND, 5 );
-        m_mainSizer->Layout();
+        SetContents( m_lazyCtor( this ) );
 
-        m_contents->TransferDataToWindow();
+        Contents()->TransferDataToWindow();
 
         if( DIALOG_SHIM* dlg = dynamic_cast<DIALOG_SHIM*>( wxGetTopLevelParent( this ) ) )
             dlg->SelectAllInTextCtrls( GetChildren() );
@@ -113,9 +183,7 @@ private:
     WX_TREEBOOK*                                  m_book;
     std::function<wxWindow*( wxWindow* aParent )> m_lazyCtor;
 
-    wxSizer*  m_mainSizer;
-    wxWindow* m_contents;
-    bool      m_active; ///< Shown or resolved for editing, so it takes part in validation
+    bool m_active; ///< Shown or resolved for editing, so it takes part in validation
 };
 
 
@@ -132,6 +200,17 @@ bool WX_TREEBOOK::AddLazyPage( std::function<wxWindow*( wxWindow* aParent )> aLa
                                bool bSelect, int imageId )
 {
     return AddPage( new LAZY_PAGE( this, std::move( aLazyCtor ) ), text, bSelect, imageId );
+}
+
+
+bool WX_TREEBOOK::AddScrolledPage( wxWindow* aPage, const wxString& text, bool bSelect, int imageId )
+{
+    SCROLLED_PAGE* scrolledPage = new SCROLLED_PAGE( this );
+
+    aPage->Reparent( scrolledPage );
+    scrolledPage->SetContents( aPage );
+
+    return AddPage( scrolledPage, text, bSelect, imageId );
 }
 
 
@@ -156,6 +235,9 @@ wxWindow* WX_TREEBOOK::ResolvePage( size_t aPage )
     if( LAZY_PAGE* lazyPage = dynamic_cast<LAZY_PAGE*>( page ) )
         return m_resolvingForSearch ? lazyPage->ResolveForSearch() : lazyPage->Resolve();
 
+    if( SCROLLED_PAGE* scrolledPage = dynamic_cast<SCROLLED_PAGE*>( page ) )
+        return scrolledPage->Contents();
+
     return page;
 }
 
@@ -173,8 +255,8 @@ wxWindow* WX_TREEBOOK::GetResolvedPage( size_t aPage ) const
 {
     wxWindow* page = GetPage( aPage );
 
-    if( LAZY_PAGE* lazyPage = dynamic_cast<LAZY_PAGE*>( page ) )
-        return lazyPage->Contents();
+    if( SCROLLED_PAGE* scrolledPage = dynamic_cast<SCROLLED_PAGE*>( page ) )
+        return scrolledPage->Contents();
 
     return page;
 }

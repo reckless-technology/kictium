@@ -39,6 +39,7 @@
 #include <wx/checkbox.h>
 #include <wx/ctrlsub.h>
 #include <wx/display.h>
+#include <wx/scrolwin.h>
 #include <wx/grid.h>
 #include <wx/hyperlink.h>
 #include <wx/log.h>
@@ -1377,20 +1378,33 @@ void PAGED_DIALOG::fitToCurrentPage()
     m_treebook->InvalidateBestSize();
 
     SetMinSize( wxDefaultSize );
-    wxSize minSize = GetBestSize();
+    const wxSize bestSize = GetBestSize();
+    wxSize       minSize = bestSize;
     minSize.IncTo( FromDIP( wxSize( 600, 500 ) ) );
     minSize.DecTo( FromDIP( wxSize( 1500, 900 ) ) ); // Failsafe
 
-    // Clamp to the current display so the resize border stays reachable (#24408).
+    // Clamp to the current display so the resize border stays reachable (#24408). A page taller than that scrolls
+    // (#243).
     int displayIdx = wxDisplay::GetFromWindow( this );
 
     if( displayIdx == wxNOT_FOUND )
         displayIdx = 0;
 
-    wxRect displayArea = wxDisplay( (unsigned int) displayIdx ).GetClientArea();
+    wxRect displayArea = m_displayAreaForTesting.value_or( wxDisplay( (unsigned int) displayIdx ).GetClientArea() );
     wxSize maxSize( std::max( 0, displayArea.width - FromDIP( 40 ) ),
                     std::max( 0, displayArea.height - FromDIP( 80 ) ) );
     minSize.DecTo( maxSize );
+
+    // Held shorter than its page, the page scrolls, and its scroll bar takes width the page's contents need
+    wxScrolledWindow* scrolledPage = dynamic_cast<wxScrolledWindow*>( m_treebook->GetCurrentPage() );
+    int               scrollUnitX = 0;
+    int               scrollUnitY = 0;
+
+    if( scrolledPage )
+        scrolledPage->GetScrollPixelsPerUnit( &scrollUnitX, &scrollUnitY );
+
+    if( minSize.y < bestSize.y && scrollUnitY > 0 )
+        minSize.x = std::min( minSize.x + wxSystemSettings::GetMetric( wxSYS_VSCROLL_X, this ), maxSize.x );
 
     SetMinSize( minSize );
 
@@ -1400,6 +1414,10 @@ void PAGED_DIALOG::fitToCurrentPage()
 
     if( newSize != currentSize )
         SetSize( newSize );
+
+    // The page's scrolled height follows its contents as they now are, whether or not the size changed
+    if( scrolledPage )
+        scrolledPage->FitInside();
 }
 
 

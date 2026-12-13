@@ -32,6 +32,13 @@ public:
     bool AddLazyPage( std::function<wxWindow*( wxWindow* aParent )> aLazyCtor, const wxString& text,
                       bool bSelect = false, int imageId = NO_IMAGE );
 
+    /**
+     * Add a page built with the book as its parent, held as a lazy page's contents are: it scrolls when the dialog
+     * cannot be made tall enough for it (#243). A page with no contents of its own, standing only for its sub-pages,
+     * is added with AddPage().
+     */
+    bool AddScrolledPage( wxWindow* aPage, const wxString& text, bool bSelect = false, int imageId = NO_IMAGE );
+
     bool AddLazySubPage( std::function<wxWindow*( wxWindow* aParent )> aLazyCtor, const wxString& text,
                          bool bSelect = false, int imageId = NO_IMAGE );
 
