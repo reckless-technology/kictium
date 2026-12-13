@@ -1391,7 +1391,9 @@ void PAGED_DIALOG::fitToCurrentPage()
                     std::max( 0, displayArea.height - FromDIP( 80 ) ) );
     minSize.DecTo( maxSize );
 
-    // Held shorter than its page, the page scrolls, and its scroll bar takes width the page's contents need
+    // Held shorter than its page, the page scrolls, and its scroll bar takes width the page's contents need. Held
+    // narrower, as a display too narrow for a page whose pop-ups draw their widest items whole, it scrolls sideways,
+    // and that scroll bar takes height (#632). Each bar can make the other needed.
     wxScrolledWindow* scrolledPage = dynamic_cast<wxScrolledWindow*>( m_treebook->GetCurrentPage() );
     int               scrollUnitX = 0;
     int               scrollUnitY = 0;
@@ -1399,8 +1401,27 @@ void PAGED_DIALOG::fitToCurrentPage()
     if( scrolledPage )
         scrolledPage->GetScrollPixelsPerUnit( &scrollUnitX, &scrollUnitY );
 
-    if( minSize.y < bestSize.y && scrollUnitY > 0 )
-        minSize.x = std::min( minSize.x + wxSystemSettings::GetMetric( wxSYS_VSCROLL_X, this ), maxSize.x );
+    const int verticalBarWidth = wxSystemSettings::GetMetric( wxSYS_VSCROLL_X, this );
+    const int horizontalBarHeight = wxSystemSettings::GetMetric( wxSYS_HSCROLL_Y, this );
+    bool      isScrollingVertically = false;
+    bool      isScrollingSideways = false;
+
+    for( int pass = 0; pass < 2; ++pass )
+    {
+        if( !isScrollingVertically && scrollUnitY > 0
+            && minSize.y < bestSize.y + ( isScrollingSideways ? horizontalBarHeight : 0 ) )
+        {
+            isScrollingVertically = true;
+            minSize.x = std::min( minSize.x + verticalBarWidth, maxSize.x );
+        }
+
+        if( !isScrollingSideways && scrollUnitX > 0
+            && minSize.x < bestSize.x + ( isScrollingVertically ? verticalBarWidth : 0 ) )
+        {
+            isScrollingSideways = true;
+            minSize.y = std::min( minSize.y + horizontalBarHeight, maxSize.y );
+        }
+    }
 
     SetMinSize( minSize );
 

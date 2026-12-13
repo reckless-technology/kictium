@@ -62,19 +62,22 @@ bool scrollsItsOwnContent( wxWindow* aWindow )
 
 /**
  * A page of the book. When the dialog cannot be made tall enough for it, as on a small display, the page scrolls
- * vertically rather than squeezing its rows onto each other (#243). Where there is room nothing changes: its best
- * size is its contents', as a plain panel's is. A page whose contents scroll by themselves never scrolls as a whole.
+ * vertically rather than squeezing its rows onto each other (#243), and when it cannot be made wide enough, the page
+ * scrolls sideways rather than cutting its pop-ups short (#632). Where there is room nothing changes: its best size is
+ * its contents', as a plain panel's is, and no scroll bar shows. A page whose contents scroll by themselves never
+ * scrolls as a whole.
  */
 class SCROLLED_PAGE : public wxScrolledWindow
 {
 public:
     explicit SCROLLED_PAGE( WX_TREEBOOK* aBook ) :
-            wxScrolledWindow( aBook, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxTAB_TRAVERSAL | wxVSCROLL ),
+            wxScrolledWindow( aBook, wxID_ANY, wxDefaultPosition, wxDefaultSize,
+                              wxTAB_TRAVERSAL | wxVSCROLL | wxHSCROLL ),
             m_mainSizer( new wxBoxSizer( wxVERTICAL ) ),
             m_contents( nullptr )
     {
         SetSizer( m_mainSizer );
-        ShowScrollbars( wxSHOW_SB_NEVER, wxSHOW_SB_DEFAULT );
+        ShowScrollbars( wxSHOW_SB_DEFAULT, wxSHOW_SB_DEFAULT );
         SetScrollRate( 0, 0 );
     }
 
@@ -85,7 +88,8 @@ public:
     {
         m_contents = aContents;
         m_mainSizer->Add( m_contents, 1, wxEXPAND, 5 );
-        SetScrollRate( 0, scrollsItsOwnContent( m_contents ) ? 0 : FromDIP( 10 ) );
+        const int scrollRate = scrollsItsOwnContent( m_contents ) ? 0 : FromDIP( 10 );
+        SetScrollRate( scrollRate, scrollRate );
         FitInside();
         m_mainSizer->Layout();
     }
@@ -98,7 +102,9 @@ protected:
         SetScrollRate( 0, 0 );
     }
 
-    wxSize DoGetBestSize() const override { return wxPanel::DoGetBestSize(); }
+    /// Its contents' size, whatever scroll bars it shows at the moment: wx's own best size adds the room the bars
+    /// take, so a page that showed them while its dialog was being fitted would ask for that room for good (#632)
+    wxSize DoGetBestSize() const override { return m_mainSizer->GetMinSize(); }
 
 private:
     wxSizer*  m_mainSizer;

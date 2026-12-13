@@ -105,9 +105,11 @@ wxString describe( wxWindow* aWindow )
  * @param aIsEditorExpanded expand the editor's pages, as Preferences opened from that editor does
  * @param aDisplaySize a display client area, in DIP, to fit the dialog to in place of the real one
  * @param aIsScrollExpected the display is small enough that the page must scroll on every platform
+ * @param aIsEveryPageWideEnough the display is wide enough for every page: none of the book's pages may show a
+ *                               sideways scroll bar once selected (#632)
  */
 void checkCommonPageLayout( bool aIsEditorExpanded, std::optional<wxSize> aDisplaySize = std::nullopt,
-                            bool aIsScrollExpected = false )
+                            bool aIsScrollExpected = false, bool aIsEveryPageWideEnough = false )
 {
 #ifdef KICAD_HOUSE_FONTS
     // The house build's interface font, which DIALOG_SHIM gives the dialog before its pages are made
@@ -261,9 +263,12 @@ void checkCommonPageLayout( bool aIsEditorExpanded, std::optional<wxSize> aDispl
     int scrollUnitY = 0;
     scrolledPage->GetScrollPixelsPerUnit( &scrollUnitX, &scrollUnitY );
 
-    evidence << wxString::Format( wxS( ", scrolled page client %dx%d virtual %dx%d scroll unit %d" ),
-                                  scrolledPage->GetClientSize().x, scrolledPage->GetClientSize().y,
-                                  scrolledPage->GetVirtualSize().x, scrolledPage->GetVirtualSize().y, scrollUnitY );
+    evidence << wxString::Format(
+            wxS( ", scrolled page client %dx%d virtual %dx%d scroll unit %dx%d, scroll bars %s %s" ),
+            scrolledPage->GetClientSize().x, scrolledPage->GetClientSize().y, scrolledPage->GetVirtualSize().x,
+            scrolledPage->GetVirtualSize().y, scrollUnitX, scrollUnitY,
+            scrolledPage->HasScrollbar( wxHORIZONTAL ) ? wxS( "horizontal" ) : wxS( "-" ),
+            scrolledPage->HasScrollbar( wxVERTICAL ) ? wxS( "vertical" ) : wxS( "-" ) );
 
     BOOST_TEST_MESSAGE( "layout" << evidence );
 
@@ -276,15 +281,29 @@ void checkCommonPageLayout( bool aIsEditorExpanded, std::optional<wxSize> aDispl
                              "the scrolled page holds " << scrolledPage->GetVirtualSize().y << " and the panel needs "
                                                         << needed << evidence );
 
-        // A scroll bar must not take the width the panel needs: it does not scroll sideways
-        BOOST_CHECK_MESSAGE( page->GetSize().x >= pageSizer->GetMinSize().x,
-                             "the panel is " << page->GetSize().x << " wide and needs " << pageSizer->GetMinSize().x
-                                             << evidence );
-
         if( aIsScrollExpected || scrolledPage->GetClientSize().y < needed )
         {
             BOOST_CHECK_MESSAGE( scrollUnitY > 0 && scrolledPage->HasScrollbar( wxVERTICAL ),
                                  "the page is shorter than the panel and does not scroll" << evidence );
+        }
+
+        // The same sideways: the panel keeps its full width, and the page scrolls where the dialog is held narrower
+        // than that, as on a display too narrow for pop-ups that draw their widest items whole (#632). Where the page
+        // is wide enough, it shows no sideways scroll bar.
+        const int neededWidth = pageSizer->GetMinSize().x;
+
+        BOOST_CHECK_MESSAGE( page->GetSize().x >= neededWidth,
+                             "the panel is " << page->GetSize().x << " wide and needs " << neededWidth << evidence );
+
+        if( scrolledPage->GetClientSize().x < neededWidth )
+        {
+            BOOST_CHECK_MESSAGE( scrollUnitX > 0 && scrolledPage->HasScrollbar( wxHORIZONTAL ),
+                                 "the page is narrower than the panel and does not scroll sideways" << evidence );
+        }
+        else
+        {
+            BOOST_CHECK_MESSAGE( !scrolledPage->HasScrollbar( wxHORIZONTAL ),
+                                 "the page is wide enough and still scrolls sideways" << evidence );
         }
     }
 
@@ -324,6 +343,25 @@ void checkCommonPageLayout( bool aIsEditorExpanded, std::optional<wxSize> aDispl
             BOOST_CHECK_MESSAGE( choice->GetSize().x >= fittingWidth,
                                  describe( choice )
                                          << " cuts its widest item short: it needs " << fittingWidth << evidence );
+        }
+    }
+
+    if( aIsEveryPageWideEnough )
+    {
+        for( size_t ii = 0; ii < book->GetPageCount(); ++ii )
+        {
+            book->ChangeSelection( ii );
+            book->GetPage( ii )->Layout();
+
+            if( wxScrolledWindow* scrolled = dynamic_cast<wxScrolledWindow*>( book->GetPage( ii ) ) )
+            {
+                scrolled->FitInside();
+
+                BOOST_CHECK_MESSAGE( !scrolled->HasScrollbar( wxHORIZONTAL ),
+                                     "page " << ii << " \"" << book->GetPageText( ii ) << "\" scrolls sideways: client "
+                                             << scrolled->GetClientSize().x << ", virtual "
+                                             << scrolled->GetVirtualSize().x << evidence );
+            }
         }
     }
 
@@ -374,6 +412,17 @@ BOOST_AUTO_TEST_CASE( OnA600HighDisplayThePageScrolls )
         return;
 
     checkCommonPageLayout( true, wxSize( 1024, 600 ), true );
+}
+
+
+BOOST_AUTO_TEST_CASE( OnA1080HighDisplayNoPageScrollsSideways )
+{
+    if( !KI_TEST::CanDoDisplayTests() )
+        return;
+
+    // Wide enough for every page, with the pop-ups at the width their widest items need: sideways scrolling is only
+    // for a display too narrow for that (#632)
+    checkCommonPageLayout( true, wxSize( 1920, 1080 ), false, true );
 }
 
 
