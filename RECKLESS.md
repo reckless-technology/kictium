@@ -4,7 +4,8 @@ This is a modified version of [KiCad](https://www.kicad.org), maintained by Reck
 (github.com/reckless-technology/kictium). It is not an official KiCad release and is not endorsed by the KiCad project.
 
 - **Based on:** KiCad's development line (upstream `master`, gitlab.com/kicad/code/kicad), which becomes KiCad 11.
-  Files it saves use the KiCad 11 development format, which KiCad 10 cannot open.
+  Files it saves use the KiCad 11 development format, which KiCad 10 cannot open. One exception: a board or footprint
+  that carries a 3D body with an outline of its own (below, #206) does not open in KiCad at all.
 - **Modified:** from 2026-11-22. Branch `reckless/main` is upstream `master` plus our changes, rebased onto upstream
   only when we choose to; every change is a separate commit, listed by `git log upstream/master..reckless/main`.
 - **License:** GNU GPL version 3 only (`GPL-3.0-only`; see `LICENSE` and `LICENSE.README`). Kictium as a whole is
@@ -225,6 +226,19 @@ that keeps the camera and selects and cross-probes. The schematic editor has a t
 equivalents on macOS), Ctrl+` opens the layer-preset switcher, and a PCB tab's right-click Save raises it and saves the
 board; upstream's editors keep their own menu. Left out: split, tile and new window (#643), the root sheet tab's inert
 close button (#644), and `T` `H` in the schematic (#645).
+
+3D bodies (#206): a footprint's extruded 3D body (`PCB_3D_BODY`, upstream's) can carry an outline of its own, a polygon
+in the footprint's frame, extruded instead of the shapes its layer names. Every body of a footprint is kept, read,
+drawn in both 3D renderers and exported to STEP; upstream reads only the first and overwrites it with each later one.
+The pins through the board are built with the first body. The Altium importer makes each extruded component body
+(`MODEL.MODELTYPE=0`) one such body, with its polygon, overall and standoff heights and color; a body Altium projects
+to the far side of the board from its footprint is left out with a warning. **A file with such a body does not open
+in KiCad**: the outline is written as `(outline (pts ...))` inside `(model (type extruded) ...)`, and KiCad's reader
+stops at a token it does not know there. It is written only when a body has an outline, so a board or footprint
+without one stays readable by KiCad. The owner accepted this on 2026-12-12 over keeping the outlines on user layers,
+which KiCad would open. The downgrade export to KiCad 10 and 9 drops 3D bodies altogether, as before. Not yet carried:
+the IPC API's `Body3D` (no outline field), the IDF export and the footprint properties' 3D Models tab (both still the
+first body).
 
 ## Keeping up with upstream
 

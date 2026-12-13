@@ -55,6 +55,8 @@ typedef std::list<std::shared_ptr<TRIANGLE_DISPLAY_LIST>>                    LIS
 /**
  * Object to render the board using openGL.
  */
+class PCB_3D_BODY;
+
 class RENDER_3D_OPENGL : public RENDER_3D_BASE
 {
 public:
@@ -192,6 +194,7 @@ private:
                                         float aOpacity );
 
     void renderExtrudedBodies();
+    void buildExtrudedBody( FOOTPRINT* aFootprint, const PCB_3D_BODY* aBodyItem );
 
     void renderOpaqueModels( const glm::mat4& aCameraViewMatrix );
 
@@ -348,9 +351,10 @@ private:
     SPHERES_GIZMO*            m_spheres_gizmo;
     std::shared_ptr<MODEL_3D> m_placeholderModel = nullptr;
 
-    std::map<const FOOTPRINT*, std::shared_ptr<OPENGL_RENDER_LIST_DEFERRED>> m_extrudedBodyLists;
-    std::map<const FOOTPRINT*, std::shared_ptr<OPENGL_RENDER_LIST_DEFERRED>> m_extrudedPadLists;
-    std::map<const FOOTPRINT*, std::shared_ptr<OPENGL_RENDER_LIST_DEFERRED>> m_extrudedPegLists;
+    /// One list per 3D body, so a footprint with several draws them all; the pins go with its first body
+    std::map<const PCB_3D_BODY*, std::shared_ptr<OPENGL_RENDER_LIST_DEFERRED>> m_extrudedBodyLists;
+    std::map<const FOOTPRINT*, std::shared_ptr<OPENGL_RENDER_LIST_DEFERRED>>   m_extrudedPadLists;
+    std::map<const FOOTPRINT*, std::shared_ptr<OPENGL_RENDER_LIST_DEFERRED>>   m_extrudedPegLists;
 };
 
 #endif // RENDER_3D_OPENGL_H

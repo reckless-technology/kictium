@@ -29,6 +29,8 @@
 #include <board.h>
 #include <footprint.h>
 
+#include <functional>
+
 
 PCB_3D_BODY::PCB_3D_BODY( BOARD_ITEM* aParent ) :
         BOARD_ITEM( aParent, PCB_3D_BODY_T, UNDEFINED_LAYER )
@@ -36,8 +38,88 @@ PCB_3D_BODY::PCB_3D_BODY( BOARD_ITEM* aParent ) :
 }
 
 
-void PCB_3D_BODY::Flip( const VECTOR2I& aCentre [[maybe_unused]], FLIP_DIRECTION aFlipDirection [[maybe_unused]] )
+namespace
 {
+/// Every vertex of an outline through a mapping; an extruded outline is straight-edged, so arcs become their points
+SHAPE_POLY_SET mapOutline( const SHAPE_POLY_SET& aOutline, const std::function<VECTOR2I( const VECTOR2I& )>& aMap )
+{
+    SHAPE_POLY_SET mapped;
+
+    for( int ii = 0; ii < aOutline.OutlineCount(); ++ii )
+    {
+        SHAPE_LINE_CHAIN chain;
+
+        for( const VECTOR2I& point : aOutline.COutline( ii ).CPoints() )
+            chain.Append( aMap( point ) );
+
+        chain.SetClosed( true );
+        mapped.AddOutline( chain );
+    }
+
+    return mapped;
+}
+} // namespace
+
+
+SHAPE_POLY_SET PCB_3D_BODY::GetBoardOutline() const
+{
+    if( const FOOTPRINT* footprint = GetParentFootprint() )
+    {
+        return mapOutline( m_extruded.m_outline,
+                           [footprint]( const VECTOR2I& aPoint )
+                           {
+                               return footprint->GetTransform().Apply( aPoint );
+                           } );
+    }
+
+    return m_extruded.m_outline;
+}
+
+
+void PCB_3D_BODY::SetBoardOutline( const SHAPE_POLY_SET& aOutline )
+{
+    if( const FOOTPRINT* footprint = GetParentFootprint() )
+    {
+        m_extruded.m_outline = mapOutline( aOutline,
+                                           [footprint]( const VECTOR2I& aPoint )
+                                           {
+                                               return footprint->GetTransform().InverseApply( aPoint );
+                                           } );
+    }
+    else
+    {
+        m_extruded.m_outline = mapOutline( aOutline,
+                                           []( const VECTOR2I& aPoint )
+                                           {
+                                               return aPoint;
+                                           } );
+    }
+}
+
+
+void PCB_3D_BODY::Move( const VECTOR2I& aMoveVector )
+{
+    // In a footprint the outline is in the footprint's frame and moves with it; on its own it is in board coordinates
+    if( !GetParentFootprint() )
+        m_extruded.m_outline.Move( aMoveVector );
+}
+
+
+void PCB_3D_BODY::Rotate( const VECTOR2I& aRotCentre, const EDA_ANGLE& aAngle )
+{
+    if( !GetParentFootprint() )
+        m_extruded.m_outline.Rotate( aAngle, aRotCentre );
+}
+
+
+void PCB_3D_BODY::Flip( const VECTOR2I& aCentre, FLIP_DIRECTION aFlipDirection )
+{
+    // A footprint flips its children's library-frame state about its own position, as a point does
+    if( const FOOTPRINT* footprint = GetParentFootprint() )
+        m_extruded.m_outline.Mirror( footprint->GetTransform().InverseApply( aCentre ), aFlipDirection );
+    else
+        m_extruded.m_outline.Mirror( aCentre, aFlipDirection );
+
     if( m_extruded.m_layer == UNDEFINED_LAYER )
         return;
 

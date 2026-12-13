@@ -53,6 +53,8 @@ typedef enum
 } RT_RENDER_STATE;
 
 
+class PCB_3D_BODY;
+
 class RENDER_3D_RAYTRACE_BASE : public RENDER_3D_BASE
 {
 public:
@@ -123,7 +125,8 @@ protected:
     void load3DModels( CONTAINER_3D& aDstContainer, bool aSkipMaterialInformation, std::stop_token aStop = {} );
     void addPlaceholderToRaytracer( CONTAINER_3D& aDstContainer, const FOOTPRINT* aFootprint,
                                     const glm::mat4& aFpMatrix, bool aHasExtrudedBody = false, float aOpacity = 1.0f );
-    bool addExtrudedBodyToRaytracer( CONTAINER_3D& aDstContainer, const FOOTPRINT* aFootprint );
+    bool addExtrudedBodyToRaytracer( CONTAINER_3D& aDstContainer, const FOOTPRINT* aFootprint,
+                                     const PCB_3D_BODY* aBodyItem );
     void addModels( CONTAINER_3D& aDstContainer, const S3DMODEL* a3DModel, const glm::mat4& aModelMatrix,
                     float aFPOpacity, bool aSkipMaterialInformation, BOARD_ITEM* aBoardItem );
 
