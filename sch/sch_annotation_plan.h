@@ -20,6 +20,7 @@
 #pragma once
 
 #include <functional>
+#include <map>
 #include <set>
 #include <utility>
 #include <vector>
@@ -47,6 +48,10 @@ struct SCH_ANNOTATE_OPTIONS
     /// Which existing packages a new unit of a multi-unit symbol may complete (Altium's Complete Existing Packages)
     PACKAGE_COMPLETION m_packageCompletion = PACKAGE_COMPLETION::WHOLE_PROJECT;
 
+    /// The first number on a sheet, by its instance path, as Altium's per-sheet Start Index. It wins over the
+    /// numbering method; a sheet not listed takes the method's start (#230).
+    std::map<KIID_PATH, int> m_sheetStartIndexes;
+
     /// Sheets (by their instance paths) left alone: their symbols keep their designators and no other takes them.
     std::set<KIID_PATH> m_ignoredSheets;
 
@@ -58,6 +63,14 @@ struct SCH_ANNOTATE_OPTIONS
     /// dialog names both but does not give its default (#230).
     bool m_isByDesignatorLocation = false;
 };
+
+
+/// The per-sheet start indexes as the project keeps them: "<instance path> <index>", one a sheet.
+std::vector<wxString> SheetStartIndexesForProject( const std::map<KIID_PATH, int>& aStarts );
+
+/// The per-sheet start indexes the project keeps, for the sheets still in the hierarchy.
+std::map<KIID_PATH, int> SheetStartIndexesFromProject( const std::vector<wxString>&  aStored,
+                                                       const std::vector<KIID_PATH>& aHierarchy );
 
 
 /**

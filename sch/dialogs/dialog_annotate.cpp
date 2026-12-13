@@ -96,6 +96,8 @@ SCH_ANNOTATE_OPTIONS rememberedOptions( SCH_EDIT_FRAME* aFrame )
     options.m_isByDesignatorLocation = settings.m_AnnotateByDesignatorLocation;
     options.m_packageCompletion =
             static_cast<PACKAGE_COMPLETION>( std::clamp( settings.m_AnnotateCompletePackages, 0, 2 ) );
+
+    options.m_sheetStartIndexes = SheetStartIndexesFromProject( settings.m_AnnotateSheetStartIndexes, hierarchy );
     return options;
 }
 } // namespace
@@ -191,6 +193,17 @@ DIALOG_ANNOTATE::DIALOG_ANNOTATE( SCH_EDIT_FRAME* aParent, const wxString& aMess
     m_sheets = new wxCheckListBox( sheetSizer->GetStaticBox(), wxID_ANY, wxDefaultPosition, wxSize( -1, 90 ) );
     m_sheets->SetToolTip( _( "A sheet that is not ticked is left alone: its symbols keep their designators." ) );
     sheetSizer->Add( m_sheets, 1, wxEXPAND | wxALL, 4 );
+
+    // Altium's per-sheet Start Index, for the sheet selected above; left blank, the numbering method's start
+    wxBoxSizer* sheetStartSizer = new wxBoxSizer( wxHORIZONTAL );
+    sheetStartSizer->Add( new wxStaticText( sheetSizer->GetStaticBox(), wxID_ANY, _( "Sheet start index:" ) ), 0,
+                          wxALIGN_CENTER_VERTICAL | wxRIGHT, 6 );
+    m_sheetStart = new wxTextCtrl( sheetSizer->GetStaticBox(), wxID_ANY, wxEmptyString, wxDefaultPosition,
+                                   wxDefaultSize, 0, wxTextValidator( wxFILTER_DIGITS ) );
+    m_sheetStart->SetToolTip( _( "The first number given on the selected sheet. It wins over the numbering method; "
+                                 "left blank, the sheet starts where the method starts it." ) );
+    sheetStartSizer->Add( m_sheetStart, 1, wxALIGN_CENTER_VERTICAL );
+    sheetSizer->Add( sheetStartSizer, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 4 );
     rightSizer->Add( sheetSizer, 1, wxEXPAND );
 
     topSizer->Add( rightSizer, 1, wxEXPAND );
@@ -225,6 +238,26 @@ DIALOG_ANNOTATE::DIALOG_ANNOTATE( SCH_EDIT_FRAME* aParent, const wxString& aMess
 
     SetSizer( mainSizer );
     finishDialogSettings();
+
+    m_sheets->Bind( wxEVT_LISTBOX,
+                    [this]( wxCommandEvent& )
+                    {
+                        showSheetStart();
+                    } );
+
+    m_sheetStart->Bind( wxEVT_TEXT,
+                        [this]( wxCommandEvent& )
+                        {
+                            takeSheetStart();
+                        } );
+
+    // The hint shows the method's start, which follows the numbering
+    m_numbering->Bind( wxEVT_CHOICE,
+                       [this]( wxCommandEvent& aEvent )
+                       {
+                           showSheetStart();
+                           aEvent.Skip();
+                       } );
 
     Bind(
             wxEVT_BUTTON,
@@ -284,17 +317,29 @@ bool DIALOG_ANNOTATE::TransferDataToWindow()
     m_protectLocked->SetValue( true );
 
     m_sheetPaths.clear();
+    m_sheetNames.clear();
+    m_sheetNumbers.clear();
     m_sheets->Clear();
+    m_sheetStarts = options.m_sheetStartIndexes;
 
     for( const SCH_SHEET_PATH& path : m_frame->Schematic().Hierarchy() )
     {
         wxString name = path.PathHumanReadable( true, false );
-        int      index = m_sheets->Append( name.IsEmpty() ? wxString( wxT( "/" ) ) : name );
+
+        m_sheetPaths.push_back( path.Path() );
+        m_sheetNames.push_back( name.IsEmpty() ? wxString( wxT( "/" ) ) : name );
+        m_sheetNumbers.push_back( path.GetVirtualPageNumber() );
+
+        int index = m_sheets->Append( sheetLabel( m_sheetPaths.size() - 1 ) );
 
         // A sheet left out last time is left out again (#230)
         m_sheets->Check( index, !options.m_ignoredSheets.contains( path.Path() ) );
-        m_sheetPaths.push_back( path.Path() );
     }
+
+    if( m_sheets->GetCount() > 0 )
+        m_sheets->SetSelection( 0 );
+
+    showSheetStart();
 
     UpdateChangesList();
     return true;
@@ -322,6 +367,13 @@ SCH_ANNOTATE_OPTIONS DIALOG_ANNOTATE::ReadOptions() const
     options.m_isProtectingLocked = m_protectLocked->GetValue();
     options.m_isByDesignatorLocation = m_location->GetSelection() == 1;
 
+    // Only the sheets still in the hierarchy
+    for( const KIID_PATH& path : m_sheetPaths )
+    {
+        if( auto start = m_sheetStarts.find( path ); start != m_sheetStarts.end() )
+            options.m_sheetStartIndexes[path] = start->second;
+    }
+
     for( size_t index = 0; index < m_sheetPaths.size(); ++index )
     {
         if( !m_sheets->IsChecked( static_cast<unsigned>( index ) ) )
@@ -329,6 +381,74 @@ SCH_ANNOTATE_OPTIONS DIALOG_ANNOTATE::ReadOptions() const
     }
 
     return options;
+}
+
+
+wxString DIALOG_ANNOTATE::sheetLabel( size_t aIndex ) const
+{
+    auto start = m_sheetStarts.find( m_sheetPaths[aIndex] );
+
+    if( start == m_sheetStarts.end() )
+        return m_sheetNames[aIndex];
+
+    return wxString::Format( _( "%s (from %d)" ), m_sheetNames[aIndex], start->second );
+}
+
+
+int DIALOG_ANNOTATE::methodStart( size_t aIndex ) const
+{
+    long startIndex = 1;
+    m_startIndex->GetValue().ToLong( &startIndex );
+
+    switch( m_numbering->GetSelection() )
+    {
+    case SHEET_NUMBER_X_100: return m_sheetNumbers[aIndex] * 100 + 1;
+    case SHEET_NUMBER_X_1000: return m_sheetNumbers[aIndex] * 1000 + 1;
+    default: return static_cast<int>( std::max( 1L, startIndex ) );
+    }
+}
+
+
+void DIALOG_ANNOTATE::showSheetStart()
+{
+    const int selection = m_sheets->GetSelection();
+
+    m_sheetStart->Enable( selection != wxNOT_FOUND );
+
+    if( selection == wxNOT_FOUND )
+    {
+        m_sheetStart->ChangeValue( wxEmptyString );
+        return;
+    }
+
+    const size_t index = static_cast<size_t>( selection );
+    auto         start = m_sheetStarts.find( m_sheetPaths[index] );
+
+    m_sheetStart->ChangeValue( start == m_sheetStarts.end() ? wxString()
+                                                            : wxString::Format( wxT( "%d" ), start->second ) );
+    m_sheetStart->SetHint( wxString::Format( wxT( "%d" ), methodStart( index ) ) );
+}
+
+
+void DIALOG_ANNOTATE::takeSheetStart()
+{
+    const int selection = m_sheets->GetSelection();
+
+    if( selection == wxNOT_FOUND )
+        return;
+
+    const unsigned index = static_cast<unsigned>( selection );
+    long           start = 0;
+
+    if( m_sheetStart->GetValue().ToLong( &start ) && start >= 1 )
+        m_sheetStarts[m_sheetPaths[index]] = static_cast<int>( start );
+    else
+        m_sheetStarts.erase( m_sheetPaths[index] );
+
+    // Relabeling may clear the tick on some ports, so it is put back
+    const bool isChecked = m_sheets->IsChecked( index );
+    m_sheets->SetString( index, sheetLabel( index ) );
+    m_sheets->Check( index, isChecked );
 }
 
 
@@ -362,6 +482,13 @@ void DIALOG_ANNOTATE::storeOptions()
     if( settings.m_AnnotateByDesignatorLocation != options.m_isByDesignatorLocation )
     {
         settings.m_AnnotateByDesignatorLocation = options.m_isByDesignatorLocation;
+        isModified = true;
+    }
+
+    if( std::vector<wxString> starts = SheetStartIndexesForProject( options.m_sheetStartIndexes );
+        starts != settings.m_AnnotateSheetStartIndexes )
+    {
+        settings.m_AnnotateSheetStartIndexes = std::move( starts );
         isModified = true;
     }
 
