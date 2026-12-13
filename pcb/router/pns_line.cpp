@@ -287,6 +287,41 @@ void LINE::restoreUntouchedArcs( SHAPE_LINE_CHAIN& aPath, const SHAPE_LINE_CHAIN
 }
 
 
+/// The most vertices the walk round a hull visits before it gives up.
+static constexpr int WALK_ITERATION_LIMIT = 1000;
+
+
+/**
+ * True when a segment of @a aLine comes within a few nanometers of the bounding box of @a aHull. When none does, no
+ * point of the line is inside the hull or on its edge and no segment of the line crosses or touches it: the margin is
+ * far beyond the tolerance of those tests.
+ */
+static bool isHullNearLine( const SHAPE_LINE_CHAIN& aHull, const SHAPE_LINE_CHAIN& aLine )
+{
+    constexpr int MARGIN = 10;
+
+    const BOX2I hullBox = aHull.BBox();
+    const int   left = hullBox.GetLeft() - MARGIN;
+    const int   right = hullBox.GetRight() + MARGIN;
+    const int   top = hullBox.GetTop() - MARGIN;
+    const int   bottom = hullBox.GetBottom() + MARGIN;
+
+    for( int i = 0; i < aLine.SegmentCount(); i++ )
+    {
+        const VECTOR2I& a = aLine.CPoint( i );
+        const VECTOR2I& b = aLine.CPoint( i + 1 );
+
+        if( std::max( a.x, b.x ) >= left && std::min( a.x, b.x ) <= right && std::max( a.y, b.y ) >= top
+            && std::min( a.y, b.y ) <= bottom )
+        {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+
 bool LINE::Walkaround( const SHAPE_LINE_CHAIN& aObstacle, SHAPE_LINE_CHAIN& aPath, bool aCw ) const
 {
     const SHAPE_LINE_CHAIN& line( CLine() );
@@ -334,10 +369,6 @@ bool LINE::Walkaround( const SHAPE_LINE_CHAIN& aObstacle, SHAPE_LINE_CHAIN& aPat
         bool visited = false;
     };
 
-    std::vector<SHAPE_LINE_CHAIN::INTERSECTION> ips;
-
-    HullIntersection( aObstacle, line, ips );
-
     SHAPE_LINE_CHAIN pnew( CLine() ), hnew( aObstacle );
 
     std::vector<VERTEX> vts;
@@ -359,6 +390,28 @@ bool LINE::Walkaround( const SHAPE_LINE_CHAIN& aObstacle, SHAPE_LINE_CHAIN& aPat
         if( isect->p != pnew.CLastPoint() )
             pnew.Split( isect->p );
     }
+
+    // A hull no segment of the line comes near leaves the line as it is: every vertex of the line is outside the hull
+    // and nothing crosses it, so the walk below goes down the line from its first vertex to its last, and its result
+    // is the line's vertices in order. Build that result as the walk does, without the walk's graph. (A cluster of
+    // obstacles is walked one hull at a time, and most of its hulls are nowhere near the line.)
+    if( pnew.PointCount() <= WALK_ITERATION_LIMIT && !isHullNearLine( aObstacle, pnew ) )
+    {
+        SHAPE_LINE_CHAIN out;
+
+        for( int i = 0; i < pnew.PointCount(); i++ )
+            out.Append( pnew.CPoint( i ) );
+
+        out.Simplify2( false );
+        restoreUntouchedArcs( out, pnew );
+
+        aPath = std::move( out );
+        return true;
+    }
+
+    std::vector<SHAPE_LINE_CHAIN::INTERSECTION> ips;
+
+    HullIntersection( aObstacle, line, ips );
 
     // insert all intersections found into the new hull/path SLCs
     for( SHAPE_LINE_CHAIN::INTERSECTION& ip : ips )
@@ -492,7 +545,7 @@ bool LINE::Walkaround( const SHAPE_LINE_CHAIN& aObstacle, SHAPE_LINE_CHAIN& aPat
     VERTEX*          v_prev = nullptr;
     SHAPE_LINE_CHAIN out;
 
-    int iterLimit = 1000;
+    int iterLimit = WALK_ITERATION_LIMIT;
 
     // keep scanning the graph until we reach the end point of the path
     while( v->indexp != ( pnew.PointCount() - 1 ) )
