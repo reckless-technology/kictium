@@ -343,4 +343,51 @@ BOOST_FIXTURE_TEST_CASE( AFixedKindTakesNoRule, WIZARD_FIXTURE )
 }
 
 
+// A Polygon Connect Style rule is kept as text, and its scope is written into it: a rule for one net on one layer holds
+// for that net on that layer, not for the whole board (#675)
+BOOST_FIXTURE_TEST_CASE( APolygonConnectStyleRuleKeepsItsScope, WIZARD_FIXTURE )
+{
+    DRC_WIZARD_RULE rule = makeRule( DRC_WIZARD_SCOPE_CHOICE::NET_ON_LAYER );
+
+    rule.m_kind = DRC_RULE_KIND_ID::POLYGON_CONNECT_STYLE;
+    rule.m_name = wxS( "Ground_Top" );
+    rule.m_net = wxS( "GND" );
+    rule.m_layer = wxS( "F.Cu" );
+
+    BOOST_REQUIRE_GE( DRC_RULE_WIZARD::Add( m_document, m_view, rule ), 0 );
+
+    const wxString text = m_document.GetText();
+    const size_t   start = text.Find( wxS( "(rule \"Ground_Top\"" ) );
+
+    BOOST_REQUIRE( start != wxString::npos );
+
+    const wxString ruleText = text.Mid( start );
+
+    BOOST_CHECK( ruleText.Contains( wxS( "(constraint zone_connection thermal_reliefs)" ) ) );
+    BOOST_CHECK( ruleText.Contains( wxS( "(layer \"F.Cu\")" ) ) );
+    BOOST_CHECK( ruleText.Contains( wxS( "(condition \"A.NetName == 'GND'\")" ) ) );
+
+    // The editor reads it back as the same scope
+    BOARD             board;
+    DRC_RULE_DOCUMENT reloaded( &board );
+
+    reloaded.SetText( text );
+
+    DRC_RULE_VIEW view( &board, &reloaded );
+    bool          isFound = false;
+
+    for( const DRC_RULE_ROW& row : view.Rows() )
+    {
+        if( row.m_name != wxS( "Ground_Top" ) )
+            continue;
+
+        isFound = true;
+        BOOST_CHECK( row.m_kind == DRC_RULE_KIND_ID::POLYGON_CONNECT_STYLE );
+        BOOST_CHECK_EQUAL( row.m_firstScopeText, wxS( "InNet('GND') And OnLayer('F.Cu')" ) );
+    }
+
+    BOOST_CHECK( isFound );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
