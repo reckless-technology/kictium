@@ -282,3 +282,22 @@ bool WX_TREEBOOK::IsLazyPage( size_t aPage ) const
 {
     return dynamic_cast<LAZY_PAGE*>( GetPage( aPage ) ) != nullptr;
 }
+
+
+bool WX_TREEBOOK::IsPageBuilt( size_t aPage ) const
+{
+    if( LAZY_PAGE* lazyPage = dynamic_cast<LAZY_PAGE*>( GetPage( aPage ) ) )
+        return lazyPage->Contents() != nullptr;
+
+    return true;
+}
+
+
+bool WX_TREEBOOK::IsGroupPage( size_t aPage ) const
+{
+    wxWindow* page = GetPage( aPage );
+
+    // A page of contents is held in a SCROLLED_PAGE, which on macOS has scroll bars among its children whether or not
+    // anything is built in it; a group node is a plain panel holding nothing
+    return page && !dynamic_cast<SCROLLED_PAGE*>( page ) && page->GetChildren().IsEmpty();
+}

@@ -76,6 +76,15 @@ public:
 
     bool IsLazyPage( size_t aPage ) const;
 
+    /// True when the page's contents exist: false only for a lazy page not yet built, or released after a search
+    bool IsPageBuilt( size_t aPage ) const;
+
+    /**
+     * True for a page that only stands for its sub-pages in the tree, an editor's or a setup section's: a plain panel
+     * with nothing in it. Not "a page with no children": a page held to scroll has scroll bars as children on macOS.
+     */
+    bool IsGroupPage( size_t aPage ) const;
+
     wxTreeItemId GetPageTreeItem( size_t aPage ) const { return m_treeIds[aPage]; }
 
     /// True while a lazy page is being constructed and loaded, before its controls are final
