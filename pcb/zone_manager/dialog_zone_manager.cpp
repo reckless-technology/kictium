@@ -60,6 +60,7 @@
 #include <drc/rule_editor/drc_rule_view.h>
 #include <wx/choicdlg.h>
 #include <wx/menu.h>
+#include <wx/sizer.h>
 #include <wx/textdlg.h>
 
 
