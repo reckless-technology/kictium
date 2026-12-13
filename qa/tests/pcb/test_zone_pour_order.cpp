@@ -41,6 +41,7 @@
 #include <zone_manager/zone_pour_rules.h>
 
 #include <wx/ffile.h>
+#include <wx/filename.h>
 
 #include <filesystem>
 #include <map>
