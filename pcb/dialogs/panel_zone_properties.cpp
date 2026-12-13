@@ -68,6 +68,23 @@ PANEL_ZONE_PROPERTIES::PANEL_ZONE_PROPERTIES( wxWindow* aParent, PCB_BASE_FRAME*
 {
     m_netSelector->SetNetInfo( &m_frame->GetBoard()->GetNetInfo() );
 
+    // What the pour pours over of its own net, under Remove islands (#298)
+    if( wxGridBagSizer* generalProps = dynamic_cast<wxGridBagSizer*>( m_cbRemoveIslands->GetContainingSizer() ) )
+    {
+        wxStaticText* pourOverLabel = new wxStaticText( m_cbRemoveIslands->GetParent(), wxID_ANY, _( "Pour over:" ) );
+        wxString pourOverChoices[] = { _( "Pour Over All Same Net Objects" ), _( "Pour Over Same Net Polygons Only" ),
+                                       _( "Don't Pour Over Same Net Objects" ) };
+
+        m_pourOverChoice = new wxChoice( m_cbRemoveIslands->GetParent(), wxID_ANY, wxDefaultPosition, wxDefaultSize, 3,
+                                         pourOverChoices );
+        m_pourOverChoice->SetToolTip( _( "What the pour covers of its own net. Pads connect by the pad connection in "
+                                         "every case; vias always connect" ) );
+
+        generalProps->Add( pourOverLabel, wxGBPosition( 2, 0 ), wxGBSpan( 1, 1 ), wxALIGN_CENTER_VERTICAL, 5 );
+        generalProps->Add( m_pourOverChoice, wxGBPosition( 2, 1 ), wxGBSpan( 1, 4 ), wxALIGN_CENTER_VERTICAL | wxEXPAND,
+                           2 );
+    }
+
     if( !allowNetSpec )
     {
         m_netLabel->Hide();
@@ -214,6 +231,12 @@ bool PANEL_ZONE_PROPERTIES::TransferZoneSettingsToWindow()
     {
         m_cbRemoveNecks->SetValue( POLYGON_POURS::IsRemovingNecks( m_settings->m_ZoneMinThickness ) );
         m_minWidth.Enable( m_cbRemoveNecks->GetValue() );
+    }
+
+    if( m_pourOverChoice )
+    {
+        m_pourOverChoice->SetSelection( static_cast<int>( m_settings->GetPourOver() ) );
+        m_pourOverChoice->Enable( !m_isTeardrop );
     }
 
     m_cbHatched->SetValue( m_settings->m_FillMode == ZONE_FILL_MODE::HATCH_PATTERN && !m_isTeardrop );
@@ -477,6 +500,9 @@ bool PANEL_ZONE_PROPERTIES::AcceptOptions( bool aUseExportableSetupOnly )
 
     m_settings->SetIslandRemovalMode( (ISLAND_REMOVAL_MODE) m_cbRemoveIslands->GetSelection() );
     m_settings->SetMinIslandArea( m_islandThreshold.GetValue() );
+
+    if( m_pourOverChoice && m_pourOverChoice->GetSelection() >= 0 )
+        m_settings->SetPourOver( static_cast<POUR_OVER>( m_pourOverChoice->GetSelection() ) );
 
     // If we use only exportable to others zones parameters, exit here:
     if( aUseExportableSetupOnly )

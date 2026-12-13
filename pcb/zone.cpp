@@ -268,6 +268,43 @@ void ZONE::SetMinPrimitiveLength( int aLength )
 }
 
 
+/// The custom property that saves what a pour pours over of its own net.
+static const wxString POUR_OVER_PROPERTY_KEY( wxS( "kictium_pour_over" ) );
+
+
+POUR_OVER ZONE::GetPourOver() const
+{
+    wxString value;
+
+    if( !GetCustomProperty( POUR_OVER_PROPERTY_KEY, value ) )
+        return POUR_OVER::ALL_SAME_NET_OBJECTS;
+
+    if( value == wxS( "pours" ) )
+        return POUR_OVER::SAME_NET_POURS_ONLY;
+
+    if( value == wxS( "nothing" ) )
+        return POUR_OVER::NO_SAME_NET_OBJECTS;
+
+    return POUR_OVER::ALL_SAME_NET_OBJECTS;
+}
+
+
+void ZONE::SetPourOver( POUR_OVER aPourOver )
+{
+    if( aPourOver == GetPourOver() )
+        return;
+
+    switch( aPourOver )
+    {
+    case POUR_OVER::ALL_SAME_NET_OBJECTS: RemoveCustomProperty( POUR_OVER_PROPERTY_KEY ); break;
+    case POUR_OVER::SAME_NET_POURS_ONLY: SetCustomProperty( POUR_OVER_PROPERTY_KEY, wxS( "pours" ) ); break;
+    case POUR_OVER::NO_SAME_NET_OBJECTS: SetCustomProperty( POUR_OVER_PROPERTY_KEY, wxS( "nothing" ) ); break;
+    }
+
+    SetNeedRefill( true );
+}
+
+
 std::vector<PROPERTY_BASE*> ZONE::GetDynamicProperties() const
 {
     std::vector<PROPERTY_BASE*> properties = BOARD_CONNECTED_ITEM::GetDynamicProperties();

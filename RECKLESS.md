@@ -200,8 +200,16 @@ strip is kept out of the rings around pads rather than dropped, which would leav
 Octagons (`kictium_pad_surround`) makes the ring that joins a round pad to the hatch an octagon, flats on the axes and
 diagonals, and cuts the corners of a shaped pad's ring square. Min Prim Length (`kictium_min_prim_length`) leaves out a
 piece of hatch whose longest extent is shorter than it; a stub still joined to the web is not a piece of its own, so it
-stays. Their controls come with the properties panel's Fill page. Keys taken: none (the roots `T` and `G` already
-existed; `O` and `E` are new second-level mnemonics inside Tools > Polygon Pours).
+stays. Their controls come with the properties panel's Fill page. The properties also have Altium's pour-over choice,
+under the island options (`POUR_OVER`, the custom property `kictium_pour_over`, absent for KiCad's own fill, so stock
+KiCad fills such a pour as it always has). Pour Over All Same Net Objects is KiCad's fill: the pour covers its net's
+tracks, arcs and shapes and meets a higher-priority pour of its net at that pour's outline. Pour Over Same Net Polygons
+Only keeps the clearance from its net's tracks, arcs and shapes, as from another net's (`ZONE_FILLER`'s track and shape
+knockouts). Don't Pour Over Same Net Objects also keeps the clearance from a higher-priority pour of its net: from that
+pour's outline, grown by the clearance (`ZONE_FILLER::appendSameNetPourClearance`), not from its fill, so the pour waits
+on no other fill and comes out the same in whatever order the threads fill. Its net's vias connect, and its pads connect
+by the pad connection, in every case. Keys taken: none (the roots `T` and `G` already existed; `O` and `E` are new
+second-level mnemonics inside Tools > Polygon Pours).
 
 Edit > Select and DeSelect (#237) have Altium's items and letters, each on the selection tool
 (`PCB_SELECTION_TOOL::selectByScope`). The commands that pick by rule (All on Layer, Free Objects, All Locked, Off Grid

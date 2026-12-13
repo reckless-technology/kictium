@@ -108,6 +108,8 @@ bool ZONE_SETTINGS::operator==( const ZONE_SETTINGS& aOther ) const
         return false;
     if( m_isOutlineOnly != aOther.m_isOutlineOnly )
         return false;
+    if( m_pourOver != aOther.m_pourOver )
+        return false;
     if( m_ZoneClearance != aOther.m_ZoneClearance )
         return false;
     if( m_ZoneMinThickness != aOther.m_ZoneMinThickness )
@@ -224,6 +226,7 @@ ZONE_SETTINGS& ZONE_SETTINGS::operator<<( const ZONE& aSource )
     m_removeIslands = aSource.GetIslandRemovalMode();
     m_minIslandArea = aSource.GetMinIslandArea();
     m_isOutlineOnly = aSource.IsOutlineOnly();
+    m_pourOver = aSource.GetPourOver();
     m_LayerProperties = aSource.LayerProperties();
 
     // Currently, the teardrop area type is not really a ZONE_SETTINGS parameter,
@@ -275,6 +278,7 @@ void ZONE_SETTINGS::ExportSetting( ZONE& aTarget, bool aFullExport ) const
     aTarget.SetIslandRemovalMode( GetIslandRemovalMode() );
     aTarget.SetMinIslandArea( GetMinIslandArea() );
     aTarget.SetOutlineOnly( m_isOutlineOnly );
+    aTarget.SetPourOver( m_pourOver );
 
     // Currently, the teardrop area type is not imported from a ZONE_SETTINGS, because
     // it is not really a ZONE_SETTINGS parameter, but a ZONE parameter only
