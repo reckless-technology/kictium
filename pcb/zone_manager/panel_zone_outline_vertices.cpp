@@ -26,6 +26,7 @@
 #include <zone.h>
 #include <zone_pour_state.h>
 
+#include <wx/anybutton.h>
 #include <wx/sizer.h>
 #include <wx/stattext.h>
 
