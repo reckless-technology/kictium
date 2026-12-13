@@ -15,12 +15,13 @@
 #
 # SPDX-License-Identifier: GPL-3.0-only
 """
-The Polygon Manager's second row of buttons (#298): on a board with two pours, GND Top and GND Bottom, the list has a
-Class column and, under it, New Polygon From..., New Clearance Rule..., New Connect Style... and Polygon Class.... New
-Clearance Rule... offers the selected pour; choosing it asks for the clearance, which is cancelled. New Polygon From...
-Board Outline adds a third pour to the list. Cancelling the manager writes neither the board nor the project's design
-rules file. What the rules hold and do to a fill is the unit test PourRules; what a new pour is, the unit test
-NewPourFrom.
+The Polygon Manager's second row of buttons (#298): on a board with three pours, GND Top and the smaller GND Corner on
+F.Cu and GND Bottom on B.Cu, the list has a Class column and, under it, New Polygon From..., New Clearance Rule..., New
+Connect Style... and Polygon Class.... New Clearance Rule... offers the selected pour; choosing it asks for the
+clearance, which is cancelled. Auto Generate puts GND Corner, the smallest and last, first in the list; GND Top and
+GND Bottom, of equal area, keep their order. New Polygon From... Board Outline adds a fourth pour to the list.
+Cancelling the manager writes neither the board nor the project's design rules file. What the rules hold and do to a
+fill is the unit test PourRules; what a new pour is, NewPourFrom; Auto Generate's order, PourOrder.
 """
 
 import os
@@ -70,7 +71,12 @@ def case( session, arguments ):
     harness.wait_for( lambda: session.find_window( VALUE_DIALOG_TITLE ) is None, 20,
                       'the value dialog to close' )
 
-    # New Polygon From... (Alt+W), Board Outline (B): a third pour, Polygon, following the board, selected in the list
+    # Auto Generate (Alt+G): GND Corner, the smallest, goes from last to first; GND Top stays ahead of GND Bottom
+    session.key( 'alt+g', window = dialog )
+    session.wait_idle( None )
+    session.check_picture( 'auto_generate', window )
+
+    # New Polygon From... (Alt+W), Board Outline (B): a fourth pour, Polygon, following the board, selected in the list
     session.key( 'alt+w', window = dialog )
     session.wait_idle( None )
     session.key( 'b', refocus = False )
