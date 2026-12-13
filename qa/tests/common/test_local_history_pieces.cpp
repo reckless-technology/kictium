@@ -44,6 +44,7 @@
 #include <atomic>
 #include <chrono>
 #include <filesystem>
+#include <functional>
 #include <future>
 #include <memory>
 #include <string>
@@ -983,18 +984,22 @@ BOOST_AUTO_TEST_CASE( InitCreatesTheRepositoryAgainOnceItHasGone )
 }
 
 
-// A piece whose text the pool thread waits for until the test opens the gate, holding the save's task in flight
+// A piece whose text the pool thread waits for until the test opens the gate, holding the save's task in flight. It
+// says when the task first reaches the gate, which is after the task has created and opened the repository and before
+// it commits.
 class GATED_DEFERRED_TEXT : public HISTORY_DEFERRED_TEXT
 {
 public:
-    GATED_DEFERRED_TEXT( std::string aText, std::shared_future<void> aGate ) :
+    GATED_DEFERRED_TEXT( std::string aText, std::shared_future<void> aGate, std::function<void()> aOnReachingGate ) :
             m_text( std::move( aText ) ),
-            m_gate( std::move( aGate ) )
+            m_gate( std::move( aGate ) ),
+            m_onReachingGate( std::move( aOnReachingGate ) )
     {
     }
 
     const std::string& Text() const override
     {
+        m_onReachingGate();
         m_gate.wait();
         return m_text;
     }
@@ -1002,6 +1007,7 @@ public:
 private:
     std::string              m_text;
     std::shared_future<void> m_gate;
+    std::function<void()>    m_onReachingGate;
 };
 
 
@@ -1010,7 +1016,8 @@ struct NEW_PROJECT_HISTORY
 {
     NEW_PROJECT_HISTORY( const wxString& aName ) :
             m_project( aName ),
-            m_gate( m_open.get_future().share() )
+            m_gate( m_open.get_future().share() ),
+            m_atGate( m_reached.get_future().share() )
     {
         m_history.RegisterSaver( &m_key,
                                  [this]( const wxString&, std::vector<HISTORY_FILE_DATA>& aFileData, bool )
@@ -1018,7 +1025,12 @@ struct NEW_PROJECT_HISTORY
                                      HISTORY_FILE_DATA entry;
                                      entry.relativePath = wxS( "p.kicad_pcb" );
                                      entry.pieces.emplace_back( std::make_shared<const GATED_DEFERRED_TEXT>(
-                                             "(kicad_pcb (save " + std::to_string( ++m_saves ) + "))\n", m_gate ) );
+                                             "(kicad_pcb (save " + std::to_string( ++m_saves ) + "))\n", m_gate,
+                                             [this]()
+                                             {
+                                                 if( !m_hasReached.exchange( true ) )
+                                                     m_reached.set_value();
+                                             } ) );
                                      aFileData.push_back( std::move( entry ) );
                                      return HISTORY_SAVER_RESULT::Produced;
                                  } );
@@ -1037,6 +1049,9 @@ struct NEW_PROJECT_HISTORY
             m_open.set_value();
     }
 
+    /// Wait until the first save's task is held at the gate: the repository is made and open, its commit not yet in
+    void WaitUntilTheSaveIsAtTheGate() { m_atGate.wait(); }
+
     /// Open the gate from another thread after a while, for a caller that waits for the save in flight
     std::thread OpenGateLater()
     {
@@ -1053,13 +1068,18 @@ struct NEW_PROJECT_HISTORY
     std::promise<void>       m_open;
     std::shared_future<void> m_gate;
     std::atomic<bool>        m_isOpen{ false };
+    std::promise<void>       m_reached;
+    std::shared_future<void> m_atGate;
+    std::atomic<bool>        m_hasReached{ false };
     std::atomic<int>         m_saves{ 0 };
     int                      m_key = 0;
 };
 
 
 // The first save of a project creates its repository in the save's pool task.  A read of the history asked for while
-// that task is in flight waits for it, and so finds the first commit, not a repository still being made (#554)
+// that task is in flight waits for it, and so finds the first commit, not a repository still being made (#554). The
+// read is asked for once the task has opened the new repository and is held before its commit: a read in that window
+// once found no commit, when the task got there before the read (#678).
 BOOST_AUTO_TEST_CASE( AReadBeforeTheFirstCommitLandsWaitsForIt )
 {
     LIBGIT2_SCOPE          libgit;
@@ -1071,6 +1091,7 @@ BOOST_AUTO_TEST_CASE( AReadBeforeTheFirstCommitLandsWaitsForIt )
 
     BOOST_REQUIRE( fixture.m_history.RunRegisteredSaversAndCommit( root, wxS( "Autosave" ), wxEmptyString ) );
 
+    fixture.WaitUntilTheSaveIsAtTheGate();
     std::thread opener = fixture.OpenGateLater();
 
     // Asked while the commit waits at the gate
