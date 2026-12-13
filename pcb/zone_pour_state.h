@@ -146,6 +146,47 @@ bool IsRemovingNecks( int aMinimumWidth );
 
 ///@}
 
+/// @name The Polygon Pour Manager's menus (T G M, #298)
+///@{
+
+/// What an entry of the manager's Shelving..., Locking... and Violations... menus does to a pour
+enum class POUR_CHANGE
+{
+    SHELVE,
+    UNSHELVE, ///< Restore: shown again, unpoured
+    LOCK,
+    UNLOCK,
+    IGNORE_VIOLATIONS, ///< Ignore On-Line DRC Violations
+    KEEP_VIOLATIONS
+};
+
+/// True when \a aChange would alter \a aZone: a pour not already in the state the change makes.
+bool IsChangedBy( const ZONE& aZone, POUR_CHANGE aChange );
+
+/// Make \a aChange to the pours of \a aZones it alters, and return them. Nothing is committed.
+std::vector<ZONE*> Change( const std::vector<ZONE*>& aZones, POUR_CHANGE aChange );
+
+/// Which pours an entry of the manager's Repour... menu fills
+enum class REPOUR_SCOPE
+{
+    MODIFIED_POURS,  ///< Modified Polygons
+    SELECTED_POURS,  ///< Selected Polygons
+    VIOLATING_POURS, ///< Violating Polygons: those a DRC marker names
+    ALL_POURS        ///< Force Repour All Polygons
+};
+
+/**
+ * The pours of \a aZones that \a aScope repours, leaving out shelved ones. \a aSelected is the manager's selected
+ * pour (null for none); \a aBoard's DRC markers, those excluded aside, say which pours are violating.
+ */
+std::vector<ZONE*> PoursToRepour( const BOARD& aBoard, const std::vector<ZONE*>& aZones, const ZONE* aSelected,
+                                  REPOUR_SCOPE aScope );
+
+/// The caption of a Repour... entry, with its live count, "Modified Polygons (3)"; the last has none
+wxString RepourScopeCaption( REPOUR_SCOPE aScope, int aCount );
+
+///@}
+
 /// Shelves the pours whose ids are listed. The old home of the shelved state was the project's local settings
 /// (`board.shelved_pours`); this reads it.
 void ApplyShelvedIds( BOARD& aBoard, const std::vector<wxString>& aIds );

@@ -15,9 +15,11 @@
 #
 # SPDX-License-Identifier: GPL-3.0-only
 """
-The Polygon Manager (T G M): the list shows Area, Shelved and Modified beside Name, Net and Layers, and has Shelve and
-Restore buttons. The demo board's pour is listed as poured (Shelved No, Modified No); Shelve marks it shelved, Restore
-brings it back and marks it modified, the row saying so in words as well as in anything else.
+The Polygon Manager (T G M): the list shows Area beside Name, Net and Layers, then check boxes for Shelved, Modified,
+Locked and Ignore On-Line DRC Violations (#298). The demo board's pour is listed as poured: no box ticked. Ticking its
+Shelved box shelves it; clearing it brings it back unpoured, which ticks Modified; ticking Locked and Ignore On-Line
+DRC Violations ticks them and leaves the rest. The menus under the list (Repour..., Shelving..., Locking...,
+Violations...) make the same changes; what they act on is the unit test PolygonPours.
 """
 
 import os
@@ -28,11 +30,11 @@ sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 import kicad_ui_harness as harness
 
 DIALOG_TITLE = r'Zone Manager|Polygon'
-# Where things are in the dialog, from its top left corner: the list's one row, the table, and the two buttons under it
-LIST_ROW = ( 100, 127 )
-LIST_REGION = ( 0, 88, 470, 55 )
-SHELVE = ( 280, 932 )
-RESTORE = ( 370, 932 )
+# Where things are in the dialog, from its top left corner: the table with its one row, and that row's check boxes
+LIST_REGION = ( 0, 88, 625, 55 )
+SHELVED_BOX = ( 355, 127 )
+LOCKED_BOX = ( 497, 127 )
+IGNORE_BOX = ( 575, 127 )
 
 
 def case( session, arguments ):
@@ -47,15 +49,20 @@ def case( session, arguments ):
     table = ( x + LIST_REGION[ 0 ], y + LIST_REGION[ 1 ], LIST_REGION[ 2 ], LIST_REGION[ 3 ] )
     session.check_picture( 'listed', table )
 
-    # the list's first row is the pour; select it, shelve it and restore it
-    session.click( x + LIST_ROW[ 0 ], y + LIST_ROW[ 1 ] )
-    session.click( x + SHELVE[ 0 ], y + SHELVE[ 1 ] )
+    # the list's one row is the pour: shelve it by its box, and bring it back
+    session.click( x + SHELVED_BOX[ 0 ], y + SHELVED_BOX[ 1 ] )
     session.wait_idle( window )
     session.check_picture( 'shelved', table )
 
-    session.click( x + RESTORE[ 0 ], y + RESTORE[ 1 ] )
+    session.click( x + SHELVED_BOX[ 0 ], y + SHELVED_BOX[ 1 ] )
     session.wait_idle( window )
     session.check_picture( 'restored', table )
+
+    # lock it and ignore its on-line violations
+    session.click( x + LOCKED_BOX[ 0 ], y + LOCKED_BOX[ 1 ] )
+    session.click( x + IGNORE_BOX[ 0 ], y + IGNORE_BOX[ 1 ] )
+    session.wait_idle( window )
+    session.check_picture( 'locked', table )
 
     session.key( 'Escape' )
 

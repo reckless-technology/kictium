@@ -176,12 +176,20 @@ program refilled is unfilled on load. A board saved before this has its shelved 
 (`board.shelved_pours` in the `.kicad_prl`): they are taken into the board once, when it has none of its own, and the
 list is dropped from the `.kicad_prl` when the board is saved. A modified pour is drawn as a light diagonal pattern over
 a faint tint in its layer color, so it differs from a poured one by pattern and luminance, never by hue alone. The
-Polygon Manager (`DIALOG_ZONE_MANAGER`) lists Area, Shelved and Modified beside Name, Net and Layers, and has Shelve and
-Restore buttons. Beside its preview, Outline Vertices (`PANEL_ZONE_OUTLINE_VERTICES`) lists the selected pour's corners
-with X, Y and Arc Angle, in the user's units and from the user origin. X and Y are edited in place; Add puts a corner
-halfway along the edge after the selected one, and Delete removes the selected corner where three or more stay
-(`POLYGON_POURS::OutlineVertices` and the edits beside it). A pour drawn as one shape numbers its corners from 1, and
-one with holes or several outlines labels each row with its outline and hole. A pour's outline has straight edges in
+Polygon Manager (`DIALOG_ZONE_MANAGER`) lists Area beside Name, Net and Layers, then check boxes for Shelved, Modified
+(read only), Locked and Ignore On-Line DRC Violations. Under the list, four buttons open menus, as Altium's do:
+Repour... (Modified, Selected and Violating Polygons with their counts, then Force Repour All Polygons), Shelving...
+(Shelve... and Unshelve...), Locking... (Lock... and Unlock...) and Violations... (Ignore Violations... and Keep
+Violations...), each of those a submenu of All Polygons and Selected Polygons. A check box makes the same change as the
+menus (`POLYGON_POURS::Change`). Every change is made on the dialog's copies and lands with OK, like the rest of the
+dialog. A repour fills the copies at once, around the other copies as they stand, and OK keeps those fills. Violating
+pours are those a DRC marker names, waived markers aside. Ignore On-Line DRC Violations is the custom property
+`kictium_ignore_online_drc`, kept as the shelved state is: the on-line DRC drops a violation that names such a pour, and
+a batch DRC still reports it. Beside its preview, Outline Vertices (`PANEL_ZONE_OUTLINE_VERTICES`) lists the selected
+pour's corners with X, Y and Arc Angle, in the user's units and from the user origin. X and Y are edited in place; Add
+puts a corner halfway along the edge after the selected one, and Delete removes the selected corner where three or more
+stay (`POLYGON_POURS::OutlineVertices` and the edits beside it). A pour drawn as one shape numbers its corners from 1,
+and one with holes or several outlines labels each row with its outline and hole. A pour's outline has straight edges in
 KiCad's file format, so Arc Angle is always 0 and read only. An edit marks the pour modified and lands with OK. A pour's
 properties (`PANEL_ZONE_PROPERTIES`, in the manager and the zone dialog) carry Altium's fill options over KiCad's
 controls, which stay the model. The Fill page (KiCad's Hatched Fill) has Altium's three fills as a choice: Solid,

@@ -73,15 +73,46 @@ DIALOG_ZONE_MANAGER::DIALOG_ZONE_MANAGER( PCB_BASE_FRAME* aParent ) :
     m_btnDelete->SetBitmap( KiBitmapBundle( BITMAPS::small_trash ) );
     m_btnAutoAssign->SetBitmap( KiBitmapBundle( BITMAPS::small_sort_desc ) );
 
-    m_btnShelve = new wxButton( m_listPanel, wxID_ANY, _( "Shelve" ) );
-    m_btnShelve->SetToolTip( _( "Hide the selected polygon pour and remove its fill" ) );
-    m_btnRestore = new wxButton( m_listPanel, wxID_ANY, _( "Restore" ) );
-    m_btnRestore->SetToolTip( _( "Show the selected shelved polygon pour again, unpoured" ) );
-    m_sizerZoneOP->Add( 30, 0, 0, 0, 5 );
-    m_sizerZoneOP->Add( m_btnShelve, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 5 );
-    m_sizerZoneOP->Add( m_btnRestore, 0, wxALIGN_CENTER_VERTICAL, 5 );
-    m_btnShelve->Bind( wxEVT_BUTTON, &DIALOG_ZONE_MANAGER::OnShelveClick, this );
-    m_btnRestore->Bind( wxEVT_BUTTON, &DIALOG_ZONE_MANAGER::OnRestoreClick, this );
+    // The buttons under the table, each opening a menu (Altium's Repour..., Shelving..., Locking... and
+    // Violations..., #298)
+    wxBoxSizer* pourMenus = new wxBoxSizer( wxHORIZONTAL );
+
+    m_btnRepour = new wxButton( m_listPanel, wxID_ANY, _( "Repour..." ) );
+    m_btnRepour->SetToolTip( _( "Repour the modified, selected or violating polygon pours, or all of them" ) );
+    m_btnShelving = new wxButton( m_listPanel, wxID_ANY, _( "Shelving..." ) );
+    m_btnShelving->SetToolTip( _( "Shelve polygon pours, hiding them with no fill, or unshelve them unpoured" ) );
+    m_btnLocking = new wxButton( m_listPanel, wxID_ANY, _( "Locking..." ) );
+    m_btnLocking->SetToolTip( _( "Lock or unlock polygon pours" ) );
+    m_btnViolations = new wxButton( m_listPanel, wxID_ANY, _( "Violations..." ) );
+    m_btnViolations->SetToolTip( _( "Ignore or keep the on-line DRC violations of polygon pours" ) );
+
+    for( wxButton* button : { m_btnRepour, m_btnShelving, m_btnLocking, m_btnViolations } )
+        pourMenus->Add( button, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 5 );
+
+    // Under the row of priority buttons, in the column that holds the table
+    if( wxSizer* listColumn = m_viewZonesOverview->GetContainingSizer() )
+        listColumn->Add( pourMenus, 0, wxBOTTOM | wxEXPAND, 5 );
+
+    m_btnRepour->Bind( wxEVT_BUTTON, &DIALOG_ZONE_MANAGER::OnRepourMenuClick, this );
+    m_btnShelving->Bind( wxEVT_BUTTON,
+                         [this]( wxCommandEvent& )
+                         {
+                             showChangeMenu( m_btnShelving, _( "Shelve..." ), POLYGON_POURS::POUR_CHANGE::SHELVE,
+                                             _( "Unshelve..." ), POLYGON_POURS::POUR_CHANGE::UNSHELVE );
+                         } );
+    m_btnLocking->Bind( wxEVT_BUTTON,
+                        [this]( wxCommandEvent& )
+                        {
+                            showChangeMenu( m_btnLocking, _( "Lock..." ), POLYGON_POURS::POUR_CHANGE::LOCK,
+                                            _( "Unlock..." ), POLYGON_POURS::POUR_CHANGE::UNLOCK );
+                        } );
+    m_btnViolations->Bind( wxEVT_BUTTON,
+                           [this]( wxCommandEvent& )
+                           {
+                               showChangeMenu( m_btnViolations, _( "Ignore Violations..." ),
+                                               POLYGON_POURS::POUR_CHANGE::IGNORE_VIOLATIONS, _( "Keep Violations..." ),
+                                               POLYGON_POURS::POUR_CHANGE::KEEP_VIOLATIONS );
+                           } );
 
     m_panelZoneProperties = new PANEL_ZONE_PROPERTIES( m_zonePanel, aParent, m_zoneSettingsBag );
     m_sizerProperties->Add( m_panelZoneProperties, 1, wxEXPAND, 5 );
@@ -108,8 +139,8 @@ DIALOG_ZONE_MANAGER::DIALOG_ZONE_MANAGER( PCB_BASE_FRAME* aParent ) :
                 m_zonePreviewNotebook->OnZoneSelectionChanged( aClone );
             } );
 
-    // room for the Area, Shelved and Modified columns beside Name, Net and Layers
-    m_listPanel->SetMinSize( wxSize( FromDIP( 470 ), -1 ) );
+    // room for the Area column and the four columns of check boxes beside Name, Net and Layers
+    m_listPanel->SetMinSize( wxSize( FromDIP( 620 ), -1 ) );
 
     for( const auto& [k, v] : MODEL_ZONES_OVERVIEW::GetColumnNames() )
     {
@@ -120,17 +151,33 @@ DIALOG_ZONE_MANAGER::DIALOG_ZONE_MANAGER( PCB_BASE_FRAME* aParent ) :
         case MODEL_ZONES_OVERVIEW::AREA: width = FromDIP( 110 ); break;
         case MODEL_ZONES_OVERVIEW::SHELVED: width = FromDIP( 70 ); break;
         case MODEL_ZONES_OVERVIEW::MODIFIED: width = FromDIP( 75 ); break;
+        case MODEL_ZONES_OVERVIEW::LOCKED: width = FromDIP( 65 ); break;
+        case MODEL_ZONES_OVERVIEW::IGNORE_ONLINE_DRC: width = FromDIP( 90 ); break;
         default: break;
         }
 
         if( k == MODEL_ZONES_OVERVIEW::LAYERS )
+        {
             m_viewZonesOverview->AppendIconTextColumn( v, k, wxDATAVIEW_CELL_INERT, wxCOL_WIDTH_DEFAULT );
+        }
+        else if( MODEL_ZONES_OVERVIEW::IsCheckColumn( k ) )
+        {
+            // Modified is the pour's state, not a choice
+            const wxDataViewCellMode mode =
+                    k == MODEL_ZONES_OVERVIEW::MODIFIED ? wxDATAVIEW_CELL_INERT : wxDATAVIEW_CELL_ACTIVATABLE;
+            m_viewZonesOverview->AppendToggleColumn( v, k, mode, width, wxALIGN_CENTER );
+        }
         else
             m_viewZonesOverview->AppendTextColumn( v, k, wxDATAVIEW_CELL_INERT, width );
     }
 
     m_modelZonesOverview = new MODEL_ZONES_OVERVIEW( this, m_pcbFrame, m_zoneSettingsBag );
     m_viewZonesOverview->AssociateModel( m_modelZonesOverview.get() );
+    m_modelZonesOverview->SetOnCheck(
+            [this]( ZONE* aClone, POLYGON_POURS::POUR_CHANGE aChange )
+            {
+                changePours( { aClone }, aChange );
+            } );
     m_viewZonesOverview->SetLayoutDirection( wxLayout_LeftToRight );
 
     m_layerFilter->Clear();
@@ -418,12 +465,12 @@ void DIALOG_ZONE_MANAGER::OnOk( wxCommandEvent& aEvt )
 
         *zone = *zoneClone;
 
-        // A pour shelved here has no fill to put back
+        // A pour shelved here has no fill to put back, and one repoured here keeps its new fill
+        if( zone->IsShelved() || m_repouredClones.contains( zoneClone.get() ) )
+            continue;
+
         for( const auto& [layer, fill] : filled_zone_to_restore )
-        {
-            if( !zone->IsShelved() )
-                zone->SetFilledPolysList( layer, *fill );
-        }
+            zone->SetFilledPolysList( layer, *fill );
     }
 
     aEvt.Skip();
@@ -509,27 +556,156 @@ void DIALOG_ZONE_MANAGER::OnMoveBottomClick( wxCommandEvent& aEvent [[maybe_unus
 }
 
 
-void DIALOG_ZONE_MANAGER::OnShelveClick( wxCommandEvent& aEvent [[maybe_unused]] )
+ZONE* DIALOG_ZONE_MANAGER::selectedClone() const
 {
-    if( ZONE* clone = m_modelZonesOverview->GetZone( m_viewZonesOverview->GetSelection() ) )
-    {
-        POLYGON_POURS::Shelve( *clone );
-        m_modelZonesOverview->RowChanged(
-                m_modelZonesOverview->GetRow( m_modelZonesOverview->GetItemByZone( clone ) ) );
-    }
+    return m_modelZonesOverview->GetZone( m_viewZonesOverview->GetSelection() );
 }
 
 
-void DIALOG_ZONE_MANAGER::OnRestoreClick( wxCommandEvent& aEvent [[maybe_unused]] )
+void DIALOG_ZONE_MANAGER::changePours( const std::vector<ZONE*>& aClones, POLYGON_POURS::POUR_CHANGE aChange )
 {
-    if( ZONE* clone = m_modelZonesOverview->GetZone( m_viewZonesOverview->GetSelection() ) )
-    {
-        if( clone->IsShelved() )
-            POLYGON_POURS::Restore( *clone );
+    using POLYGON_POURS::POUR_CHANGE;
 
-        m_modelZonesOverview->RowChanged(
-                m_modelZonesOverview->GetRow( m_modelZonesOverview->GetItemByZone( clone ) ) );
+    // The properties panel holds the shown pour's settings, its lock among them, and writes them back
+    m_panelZoneProperties->TransferZoneSettingsFromWindow();
+
+    for( ZONE* clone : POLYGON_POURS::Change( aClones, aChange ) )
+    {
+        // OK writes each pour's settings onto it, so they carry the lock too
+        if( aChange == POUR_CHANGE::LOCK || aChange == POUR_CHANGE::UNLOCK )
+        {
+            if( std::shared_ptr<ZONE_SETTINGS> settings = m_zoneSettingsBag.GetZoneSettings( clone ) )
+                settings->m_Locked = clone->IsLocked();
+        }
+
+        // A pour shelved or unshelved here no longer has the fill this dialog gave it
+        if( aChange == POUR_CHANGE::SHELVE || aChange == POUR_CHANGE::UNSHELVE )
+            m_repouredClones.erase( clone );
+
+        if( wxDataViewItem item = m_modelZonesOverview->GetItemByZone( clone ); item.IsOk() )
+            m_modelZonesOverview->RowChanged( m_modelZonesOverview->GetRow( item ) );
     }
+
+    m_panelZoneProperties->TransferZoneSettingsToWindow();
+    m_zonePreviewNotebook->OnZoneSelectionChanged( m_panelZoneProperties->GetZone() );
+}
+
+
+void DIALOG_ZONE_MANAGER::showChangeMenu( wxButton* aButton, const wxString& aDoTitle, POLYGON_POURS::POUR_CHANGE aDo,
+                                          const wxString& aUndoTitle, POLYGON_POURS::POUR_CHANGE aUndo )
+{
+    wxMenu menu;
+
+    // Each submenu holds All Polygons and Selected Polygons, as the capture's Shelve... does
+    auto addSubmenu = [&]( const wxString& aTitle, POLYGON_POURS::POUR_CHANGE aChange )
+    {
+        wxMenu*     submenu = new wxMenu;
+        wxMenuItem* all = submenu->Append( wxID_ANY, _( "&All Polygons" ) );
+        wxMenuItem* selected = submenu->Append( wxID_ANY, _( "&Selected Polygons" ) );
+
+        selected->Enable( selectedClone() != nullptr );
+
+        submenu->Bind(
+                wxEVT_MENU,
+                [this, aChange]( wxCommandEvent& )
+                {
+                    changePours( m_zoneSettingsBag.GetClonedZoneList(), aChange );
+                },
+                all->GetId() );
+        submenu->Bind(
+                wxEVT_MENU,
+                [this, aChange]( wxCommandEvent& )
+                {
+                    changePours( { selectedClone() }, aChange );
+                },
+                selected->GetId() );
+
+        menu.AppendSubMenu( submenu, aTitle );
+    };
+
+    addSubmenu( aDoTitle, aDo );
+    addSubmenu( aUndoTitle, aUndo );
+
+    aButton->PopupMenu( &menu, wxPoint( 0, aButton->GetSize().y ) );
+}
+
+
+void DIALOG_ZONE_MANAGER::OnRepourMenuClick( wxCommandEvent& aEvent [[maybe_unused]] )
+{
+    using POLYGON_POURS::REPOUR_SCOPE;
+
+    // The counts are of the pours as the panel now has them
+    m_panelZoneProperties->TransferZoneSettingsFromWindow();
+    m_zoneSettingsBag.UpdateClonedZones();
+
+    const BOARD&              board = *m_pcbFrame->GetBoard();
+    const std::vector<ZONE*>& clones = m_zoneSettingsBag.GetClonedZoneList();
+    wxMenu                    menu;
+
+    for( REPOUR_SCOPE scope : { REPOUR_SCOPE::MODIFIED_POURS, REPOUR_SCOPE::SELECTED_POURS,
+                                REPOUR_SCOPE::VIOLATING_POURS, REPOUR_SCOPE::ALL_POURS } )
+    {
+        std::vector<ZONE*> pours = POLYGON_POURS::PoursToRepour( board, clones, selectedClone(), scope );
+
+        if( scope == REPOUR_SCOPE::ALL_POURS )
+            menu.AppendSeparator();
+
+        wxMenuItem* item =
+                menu.Append( wxID_ANY, POLYGON_POURS::RepourScopeCaption( scope, static_cast<int>( pours.size() ) ) );
+        item->Enable( !pours.empty() );
+
+        menu.Bind(
+                wxEVT_MENU,
+                [this, pours]( wxCommandEvent& )
+                {
+                    repour( pours );
+                },
+                item->GetId() );
+    }
+
+    m_btnRepour->PopupMenu( &menu, wxPoint( 0, m_btnRepour->GetSize().y ) );
+}
+
+
+void DIALOG_ZONE_MANAGER::repour( const std::vector<ZONE*>& aClones )
+{
+    if( m_isFillingZones || aClones.empty() )
+        return;
+
+    m_isFillingZones = true;
+
+    BOARD* board = m_pcbFrame->GetBoard();
+    board->IncrementTimeStamp();
+
+    // As Update Displayed Zones does: the dialog's copies stand in for the board's zones while they are filled, so
+    // each is poured around the others as they are here. No commit: the copies are not the board's.
+    ZONES originalZones = board->Zones();
+
+    m_filler = std::make_unique<ZONE_FILLER>( board, nullptr );
+    auto reporter = std::make_unique<WX_PROGRESS_REPORTER>( this, _( "Repour Polygons" ), 5, PR_CAN_ABORT );
+    m_filler->SetProgressReporter( reporter.get() );
+
+    const_cast<ZONES&>( board->Zones() ) = m_zoneSettingsBag.GetClonedZoneList();
+
+    if( m_filler->Fill( aClones ) )
+    {
+        // OK keeps these fills rather than putting back the board's (#298)
+        m_repouredClones.insert( aClones.begin(), aClones.end() );
+    }
+
+    board->BuildConnectivity();
+
+    const_cast<ZONES&>( board->Zones() ) = originalZones;
+    board->BuildConnectivity();
+
+    for( ZONE* clone : aClones )
+    {
+        if( wxDataViewItem item = m_modelZonesOverview->GetItemByZone( clone ); item.IsOk() )
+            m_modelZonesOverview->RowChanged( m_modelZonesOverview->GetRow( item ) );
+    }
+
+    m_zonePreviewNotebook->OnZoneSelectionChanged( m_panelZoneProperties->GetZone() );
+    m_isFillingZones = false;
 }
 
 
@@ -591,6 +767,11 @@ void DIALOG_ZONE_MANAGER::OnDeleteClick( wxCommandEvent& aEvent [[maybe_unused]]
 
     m_modelZonesOverview = new MODEL_ZONES_OVERVIEW( this, m_pcbFrame, m_zoneSettingsBag );
     m_viewZonesOverview->AssociateModel( m_modelZonesOverview.get() );
+    m_modelZonesOverview->SetOnCheck(
+            [this]( ZONE* aClone, POLYGON_POURS::POUR_CHANGE aChange )
+            {
+                changePours( { aClone }, aChange );
+            } );
 
     if( layerFilter != UNDEFINED_LAYER )
         m_modelZonesOverview->SetLayerFilter( layerFilter );

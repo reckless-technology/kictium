@@ -24,6 +24,7 @@
 #include <board.h>
 #include <base_units.h>
 #include <geometry/shape_poly_set.h>
+#include <pcb_marker.h>
 #include <zone.h>
 #include <zones.h>
 #include <zone_settings.h>
@@ -318,6 +319,108 @@ int MinimumWidthFor( bool aIsRemovingNecks, int aNeckWidth )
 bool IsRemovingNecks( int aMinimumWidth )
 {
     return aMinimumWidth > pcbIUScale.mmToIU( ZONE_THICKNESS_MIN_VALUE_MM );
+}
+
+
+bool IsChangedBy( const ZONE& aZone, POUR_CHANGE aChange )
+{
+    if( !IsPour( aZone ) )
+        return false;
+
+    switch( aChange )
+    {
+    case POUR_CHANGE::SHELVE: return !aZone.IsShelved();
+    case POUR_CHANGE::UNSHELVE: return aZone.IsShelved();
+    case POUR_CHANGE::LOCK: return !aZone.IsLocked();
+    case POUR_CHANGE::UNLOCK: return aZone.IsLocked();
+    case POUR_CHANGE::IGNORE_VIOLATIONS: return !aZone.IsIgnoringOnlineDrc();
+    case POUR_CHANGE::KEEP_VIOLATIONS: return aZone.IsIgnoringOnlineDrc();
+    }
+
+    return false;
+}
+
+
+std::vector<ZONE*> Change( const std::vector<ZONE*>& aZones, POUR_CHANGE aChange )
+{
+    std::vector<ZONE*> changed;
+
+    for( ZONE* zone : aZones )
+    {
+        if( !zone || !IsChangedBy( *zone, aChange ) )
+            continue;
+
+        switch( aChange )
+        {
+        case POUR_CHANGE::SHELVE: Shelve( *zone ); break;
+        case POUR_CHANGE::UNSHELVE: Restore( *zone ); break;
+        case POUR_CHANGE::LOCK: zone->SetLocked( true ); break;
+        case POUR_CHANGE::UNLOCK: zone->SetLocked( false ); break;
+        case POUR_CHANGE::IGNORE_VIOLATIONS: zone->SetIgnoringOnlineDrc( true ); break;
+        case POUR_CHANGE::KEEP_VIOLATIONS: zone->SetIgnoringOnlineDrc( false ); break;
+        }
+
+        changed.push_back( zone );
+    }
+
+    return changed;
+}
+
+
+std::vector<ZONE*> PoursToRepour( const BOARD& aBoard, const std::vector<ZONE*>& aZones, const ZONE* aSelected,
+                                  REPOUR_SCOPE aScope )
+{
+    // The ids the board's DRC markers name, the waived ones aside
+    std::set<KIID> violating;
+
+    if( aScope == REPOUR_SCOPE::VIOLATING_POURS )
+    {
+        for( const PCB_MARKER* marker : aBoard.Markers() )
+        {
+            if( marker->GetMarkerType() != MARKER_BASE::MARKER_DRC || marker->IsExcluded() || !marker->GetRCItem() )
+                continue;
+
+            for( const KIID& id : marker->GetRCItem()->GetIDs() )
+                violating.insert( id );
+        }
+    }
+
+    std::vector<ZONE*> pours;
+
+    for( ZONE* zone : aZones )
+    {
+        if( !zone || !IsPour( *zone ) || zone->IsShelved() )
+            continue;
+
+        bool isRepoured = false;
+
+        switch( aScope )
+        {
+        case REPOUR_SCOPE::MODIFIED_POURS: isRepoured = IsModified( *zone ); break;
+        case REPOUR_SCOPE::SELECTED_POURS: isRepoured = zone == aSelected; break;
+        case REPOUR_SCOPE::VIOLATING_POURS: isRepoured = violating.contains( zone->m_Uuid ); break;
+        case REPOUR_SCOPE::ALL_POURS: isRepoured = true; break;
+        }
+
+        if( isRepoured )
+            pours.push_back( zone );
+    }
+
+    return pours;
+}
+
+
+wxString RepourScopeCaption( REPOUR_SCOPE aScope, int aCount )
+{
+    switch( aScope )
+    {
+    case REPOUR_SCOPE::MODIFIED_POURS: return wxString::Format( _( "&Modified Polygons (%d)" ), aCount );
+    case REPOUR_SCOPE::SELECTED_POURS: return wxString::Format( _( "&Selected Polygons (%d)" ), aCount );
+    case REPOUR_SCOPE::VIOLATING_POURS: return wxString::Format( _( "&Violating Polygons (%d)" ), aCount );
+    case REPOUR_SCOPE::ALL_POURS: return _( "&Force Repour All Polygons" );
+    }
+
+    return wxEmptyString;
 }
 
 

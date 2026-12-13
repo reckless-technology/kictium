@@ -36,6 +36,9 @@
 #include <board.h>
 #include <trigo.h>
 #include <eda_pattern_match.h>
+#include <zone_pour_state.h>
+
+#include <unordered_set>
 
 #include "dialog_zone_manager_base.h"
 
@@ -89,10 +92,9 @@ protected:
     void OnMoveBottomClick( wxCommandEvent& aEvent ) override;
     void OnDeleteClick( wxCommandEvent& aEvent ) override;
 
-    /// Shelve or restore the selected pour (Altium's Shelving...): the change is made on the dialog's copy and lands
-    /// with OK, like every other edit here.
-    void OnShelveClick( wxCommandEvent& aEvent );
-    void OnRestoreClick( wxCommandEvent& aEvent );
+    /// The Repour... menu: Modified, Selected and Violating Polygons with their counts, and Force Repour All. The
+    /// pours are filled at once, on the dialog's copies, and OK keeps those fills.
+    void OnRepourMenuClick( wxCommandEvent& aEvent );
     void OnAutoAssignClick( wxCommandEvent& aEvent ) override;
     void OnFilterCtrlCancel( wxCommandEvent& aEvent ) override;
     void OnFilterCtrlSearch( wxCommandEvent& aEvent ) override;
@@ -116,6 +118,22 @@ private:
 
     ZONE* GetOriginalZone( ZONE* aClone );
 
+    /// The pour selected in the table, or null
+    ZONE* selectedClone() const;
+
+    /**
+     * Make a change of the Shelving..., Locking... or Violations... menus, or of a check box of the table, to the
+     * dialog's copies of \a aClones. It lands with OK, like every other edit here.
+     */
+    void changePours( const std::vector<ZONE*>& aClones, POLYGON_POURS::POUR_CHANGE aChange );
+
+    /// Pop up a menu of two submenus under \a aButton, each with All Polygons and Selected Polygons
+    void showChangeMenu( wxButton* aButton, const wxString& aDoTitle, POLYGON_POURS::POUR_CHANGE aDo,
+                         const wxString& aUndoTitle, POLYGON_POURS::POUR_CHANGE aUndo );
+
+    /// Fill the dialog's copies of \a aClones, poured around the other copies as they stand
+    void repour( const std::vector<ZONE*>& aClones );
+
 private:
     PCB_BASE_FRAME*                       m_pcbFrame;
     ZONE_SETTINGS_BAG                     m_zoneSettingsBag;
@@ -128,7 +146,10 @@ private:
     bool                                  m_isFillingZones;
     bool                                  m_zoneFillComplete;
     std::vector<ZONE*>                    m_zonesToDelete;
-    wxButton*                             m_btnShelve = nullptr;
-    wxButton*                             m_btnRestore = nullptr;
+    wxButton*                             m_btnRepour = nullptr;
+    wxButton*                             m_btnShelving = nullptr;
+    wxButton*                             m_btnLocking = nullptr;
+    wxButton*                             m_btnViolations = nullptr;
+    std::unordered_set<ZONE*>             m_repouredClones; ///< copies repoured here, whose fills OK keeps
     bool                                  m_canvasSelectReady;
 };

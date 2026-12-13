@@ -21,6 +21,7 @@
 #include <algorithm>
 #include <cmath>
 #include <map>
+#include <unordered_set>
 
 #include <board.h>
 #include <board_design_settings.h>
@@ -301,6 +302,15 @@ DRC_ONLINE_RESULT DRC_ONLINE_CHECK::Collect( BOARD* aBoard, DRC_ENGINE& aEngine,
 
     result.m_wasRun = true;
 
+    // The pours that ignore on-line violations: a violation naming one of them raises no marker here (#298)
+    std::unordered_set<KIID> ignoringPours;
+
+    for( const ZONE* zone : aBoard->Zones() )
+    {
+        if( zone->IsIgnoringOnlineDrc() )
+            ignoringPours.insert( zone->m_Uuid );
+    }
+
     std::mutex foundMutex;
     int        count = 0;
 
@@ -324,6 +334,12 @@ DRC_ONLINE_RESULT DRC_ONLINE_CHECK::Collect( BOARD* aBoard, DRC_ENGINE& aEngine,
             {
                 if( !aCodes.contains( aItem->GetErrorCode() ) )
                     return;
+
+                for( const KIID& id : aItem->GetIDs() )
+                {
+                    if( ignoringPours.contains( id ) )
+                        return;
+                }
 
                 auto marker = std::make_unique<PCB_MARKER>( aItem, aPos, aLayer );
                 aPathGenerator( marker.get() );
