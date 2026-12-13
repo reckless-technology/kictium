@@ -41,6 +41,7 @@
 #include <wildcards_and_files_ext.h>
 
 #include <map>
+#include <set>
 
 
 namespace
@@ -443,11 +444,25 @@ BOOST_AUTO_TEST_CASE( ASheetStartsItsNumbersWhereItsStartIndexSays )
     // From 50 on the sub-sheet, unit C cannot join U1 and starts U50
     options.m_sheetStartIndexes[SubSheet()] = 50;
     BOOST_CHECK_EQUAL( Proposed( options ), "2=U1B 3=U50C" );
+}
 
-    // From 10 on the root sheet, unit B passes U1 by; the sub-sheet, with no start of its own, still completes U1
-    options.m_sheetStartIndexes.clear();
+
+// A sheet without a start of its own numbers exactly as the method would. Continuously, that is the lowest unused
+// number from the start index: from 10 on the root sheet, unit B takes U10, and the sub-sheet's unit C takes U1, whose
+// unit C is free, as it does with no starts at all.
+BOOST_AUTO_TEST_CASE( ASheetWithoutAStartNumbersAsTheMethodWould )
+{
+    SCH_ANNOTATE_OPTIONS options;
+
+    BOOST_CHECK_EQUAL( Proposed( options ), "2=U1B 3=U1C" );
+
     options.m_sheetStartIndexes[RootSheet()] = 10;
     BOOST_CHECK_EQUAL( Proposed( options ), "2=U10B 3=U1C" );
+
+    // By sheet number x 100, the sub-sheet keeps its 201 while the root sheet starts at 7
+    options.m_numbering = SHEET_NUMBER_X_100;
+    options.m_sheetStartIndexes[RootSheet()] = 7;
+    BOOST_CHECK_EQUAL( Proposed( options ), "2=U7B 3=U201C" );
 }
 
 
@@ -462,6 +477,54 @@ BOOST_AUTO_TEST_CASE( ASheetsOwnStartWinsOverTheNumberingMethod )
     // The sub-sheet's own start wins
     options.m_sheetStartIndexes[SubSheet()] = 7;
     BOOST_CHECK_EQUAL( Proposed( options ), "2=U101B 3=U7C" );
+}
+
+
+// Starts that overlap, or that send a sheet below numbers another has taken, never give a designator twice
+BOOST_AUTO_TEST_CASE( NoDesignatorIsGivenTwice )
+{
+    for( PACKAGE_COMPLETION completion :
+         { PACKAGE_COMPLETION::NONE, PACKAGE_COMPLETION::PER_SHEET, PACKAGE_COMPLETION::WHOLE_PROJECT } )
+    {
+        for( int rootStart : { 1, 10 } )
+        {
+            for( int subStart : { 0, 1, 10 } )
+            {
+                SCH_ANNOTATE_OPTIONS options;
+                options.m_packageCompletion = completion;
+                options.m_sheetStartIndexes[RootSheet()] = rootStart;
+
+                if( subStart > 0 )
+                    options.m_sheetStartIndexes[SubSheet()] = subStart;
+
+                // Every symbol's designator with its unit, the proposed one where the plan changes it
+                std::map<KIID, wxString> designators;
+
+                for( const SCH_SHEET_PATH& path : m_schematic->Hierarchy() )
+                {
+                    for( SCH_ITEM* item : path.LastScreen()->Items().OfType( SCH_SYMBOL_T ) )
+                    {
+                        SCH_SYMBOL* symbol = static_cast<SCH_SYMBOL*>( item );
+                        designators[symbol->m_Uuid] =
+                                symbol->GetRef( &path ) + symbol->SubReference( symbol->GetUnitSelection( &path ) );
+                    }
+                }
+
+                for( const SCH_ANNOTATION_CHANGE& change : PlanAnnotation( *m_schematic, options ) )
+                    designators[change.m_symbolId] = change.m_proposedDesignator;
+
+                std::set<wxString> seen;
+
+                for( const auto& [id, designator] : designators )
+                {
+                    BOOST_CHECK_MESSAGE( !designator.Contains( wxS( "?" ) ), designator << " is unannotated" );
+                    BOOST_CHECK_MESSAGE( seen.insert( designator ).second,
+                                         designator << " given twice, completion " << static_cast<int>( completion )
+                                                    << ", root from " << rootStart << ", sub from " << subStart );
+                }
+            }
+        }
+    }
 }
 
 

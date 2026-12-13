@@ -891,8 +891,10 @@ void SCH_REFERENCE_LIST::Annotate( bool aUseSheetNum, int aSheetIntervalId, int 
     // calculate the last used number for this reference prefix:
     int minRefId;
 
-    // The first number on a sheet: the sheet's own start index when it has one (it wins), otherwise the method's.
-    // When using sheet number, ensure ref number >= sheet number * aSheetIntervalId.
+    // The smallest number a sheet's references may take: the sheet's own start index when it has one (it wins),
+    // otherwise exactly the method's. That is the start index for continuous numbering, so a sheet without a start
+    // of its own goes on taking the lowest unused number, and sheet number * aSheetIntervalId otherwise. The first
+    // free number at or above it is given, so no number is given twice.
     auto startOf = [&]( const SCH_REFERENCE& aRef )
     {
         if( auto start = m_sheetStartIndexes.find( aRef.GetSheetPath().Path() ); start != m_sheetStartIndexes.end() )
@@ -933,7 +935,8 @@ void SCH_REFERENCE_LIST::Annotate( bool aUseSheetNum, int aSheetIntervalId, int 
                 break;
         }
 
-        // A sheet with a start of its own starts its numbers again, whatever the method
+        // Where sheets have starts of their own, the smallest number is looked up again on each sheet; for a sheet
+        // without one it is the method's, as before
         const bool isNewSheet = ( aUseSheetNum || !m_sheetStartIndexes.empty() )
                                 && m_flatList[first].GetSheetPath().Path() != ref_unit.GetSheetPath().Path();
 
