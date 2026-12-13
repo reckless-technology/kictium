@@ -435,6 +435,7 @@ set( ZONE_MANAGER_SRCS
     zone_manager/dialog_zone_manager.cpp
     zone_manager/dialog_zone_manager_base.cpp
     zone_manager/model_zones_overview.cpp
+    zone_manager/panel_zone_outline_vertices.cpp
     zone_manager/zone_preview_notebook.cpp
     zone_manager/zone_preview_canvas.cpp
     )

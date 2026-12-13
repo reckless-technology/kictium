@@ -176,7 +176,12 @@ program refilled is unfilled on load. A board saved before this has its shelved 
 list is dropped from the `.kicad_prl` when the board is saved. A modified pour is drawn as a light diagonal pattern over
 a faint tint in its layer color, so it differs from a poured one by pattern and luminance, never by hue alone. The
 Polygon Manager (`DIALOG_ZONE_MANAGER`) lists Area, Shelved and Modified beside Name, Net and Layers, and has Shelve and
-Restore buttons. Keys taken: none (the roots `T` and `G` already existed; `O` and `E` are new second-level mnemonics
+Restore buttons. Beside its preview, Outline Vertices (`PANEL_ZONE_OUTLINE_VERTICES`) lists the selected pour's corners
+with X, Y and Arc Angle, in the user's units and from the user origin. X and Y are edited in place; Add puts a corner
+halfway along the edge after the selected one, and Delete removes the selected corner where three or more stay
+(`POLYGON_POURS::OutlineVertices` and the edits beside it). A pour drawn as one shape numbers its corners from 1, and
+one with holes or several outlines labels each row with its outline and hole. A pour's outline has straight edges in
+KiCad's file format, so Arc Angle is always 0 and read only. An edit marks the pour modified and lands with OK. Keys taken: none (the roots `T` and `G` already existed; `O` and `E` are new second-level mnemonics
 inside Tools > Polygon Pours).
 
 Edit > Select and DeSelect (#237) have Altium's items and letters, each on the selection tool
