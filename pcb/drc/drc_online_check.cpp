@@ -19,6 +19,7 @@
 #include <drc/drc_online_check.h>
 
 #include <algorithm>
+#include <cmath>
 #include <map>
 
 #include <board.h>
@@ -120,7 +121,10 @@ double DRC_ONLINE_PROGRESS::GetFraction() const
     if( m_maxProgress > 0 )
         inPhase = std::max( inPhase, static_cast<double>( m_progressCount ) / m_maxProgress );
 
-    return std::clamp( ( m_phase + std::clamp( inPhase, 0.0, 1.0 ) ) / std::max( 1, m_numPhases ), 0.0, 1.0 );
+    // std::clamp hands a NaN straight back, and a NaN is outside every range the box could test
+    const double fraction = ( m_phase + std::clamp( inPhase, 0.0, 1.0 ) ) / std::max( 1, m_numPhases );
+
+    return std::isfinite( fraction ) ? std::clamp( fraction, 0.0, 1.0 ) : 0.0;
 }
 
 
@@ -176,7 +180,9 @@ void DRC_ONLINE_PROGRESS::Report( const wxString& aMessage )
 void DRC_ONLINE_PROGRESS::SetCurrentProgress( double aProgress )
 {
     std::lock_guard<std::mutex> lock( m_mutex );
-    m_currentProgress = aProgress;
+
+    // A provider that counts through an empty list reports 0 / 0: a NaN would poison every later read
+    m_currentProgress = std::isfinite( aProgress ) ? std::clamp( aProgress, 0.0, 1.0 ) : 0.0;
 }
 
 

@@ -34,6 +34,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <fstream>
+#include <limits>
 #include <map>
 #include <memory>
 #include <random>
@@ -683,6 +684,41 @@ BOOST_FIXTURE_TEST_CASE( MarkersAfterEditsDuringRunsEqualABatchRun, ONLINE_WORKE
 
 // A commit's teardrops are heard by the board's listeners with the commit's own items, so a copy kept by what they
 // hear has them too.
+/**
+ * A provider that counts through an empty list reports 0 / 0, and a count past the end is more than done.  Whatever a
+ * provider reports, a reader of the progress sees a number from 0 to 1, never a NaN: the status box shows it.
+ */
+BOOST_AUTO_TEST_CASE( TheProgressFractionStaysFromZeroToOneWhateverIsReported )
+{
+    const double notANumber = std::numeric_limits<double>::quiet_NaN();
+    const double infinity = std::numeric_limits<double>::infinity();
+
+    for( double reported : { notANumber, infinity, -infinity, -0.5, 0.0, 0.5, 1.0, 7.0 } )
+    {
+        for( int numPhases : { 1, 3 } )
+        {
+            for( int maxProgress : { 0, 4 } )
+            {
+                DRC_ONLINE_PROGRESS progress;
+                progress.SetNumPhases( numPhases );
+                progress.SetMaxProgress( maxProgress );
+                progress.SetCurrentProgress( reported );
+
+                for( int count = 0; count < 9; ++count )
+                {
+                    const double fraction = progress.GetFraction();
+
+                    BOOST_CHECK_MESSAGE( fraction >= 0.0 && fraction <= 1.0,
+                                         "reported " << reported << ", " << numPhases << " phases, max " << maxProgress
+                                                     << ", count " << count << " gave " << fraction );
+                    progress.AdvanceProgress();
+                }
+            }
+        }
+    }
+}
+
+
 BOOST_FIXTURE_TEST_CASE( TheTeardropsACommitUpdatesAreHeard, ONLINE_WORKER_FIXTURE )
 {
     load( "../../../demos/complex_hierarchy/complex_hierarchy", false );
