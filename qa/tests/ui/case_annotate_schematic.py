@@ -51,6 +51,11 @@ def case( session, arguments ):
     dialog = harness.wait_for( lambda: session.search_windows( DIALOG_TITLE ), 15, 'the Annotate dialog' )
     session.wait_idle( None )
     geometry = [ entry for entry in session.mapped_windows() if entry[0] == dialog[0] ][0]
+
+    # The pointer rests on blank ground above the dialog, so no tool tip or hover is in the picture: the dialog opens
+    # with the Sheet start index field where the pointer was left (#679)
+    session.move( geometry[2] + 300, geometry[3] - 20 )
+    session.wait_idle( geometry[2:6] )
     session.check_picture( 'dialog', geometry[2:6] )
 
     # Accept Changes (the button's mnemonic is not defined: it is the default of the dialog's buttons by tab order)
