@@ -369,12 +369,14 @@ jobs:
             "-DPYTHON_EXECUTABLE=$env:RUNNER_TEMP\venv\Scripts\python.exe" `
             -DKICAD_USE_OCC=ON -DKICAD_USE_PCH=OFF `
             -DKICAD_BUILD_QA_TESTS=ON `
-            -DKICAD_BUILD_PNS_DEBUG_TOOL=ON -DKICAD_BUILD_PEGTL_DEBUG_TOOL=ON
+            -DKICAD_BUILD_PNS_DEBUG_TOOL=ON -DKICAD_BUILD_PEGTL_DEBUG_TOOL=ON `
+            -DKICAD_WIN32_INSTALL_PDBS=ON
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       # Twelve compiles at a time, not ninja's default of 18 on the machine's 16 threads, to leave its 15 GB room for
       # the largest translation units and links
       - name: Build
+        id: build
         timeout-minutes: 320
         run: |
           ccache --zero-stats
@@ -389,6 +391,16 @@ jobs:
       - name: Test
         run: |
           ctest --test-dir $env:BUILD_DIR -j 8 --output-on-failure --output-log "$env:BUILD_DIR/ctest.log"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      # Every install rule runs, the PDB rules included: with no debug information there are no PDBs, and the
+      # install must still succeed (#465). Into a scratch prefix in the build tree, emptied first since the tree is
+      # kept; after a failed test too, so each failure shows on its own
+      - name: Install
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          Remove-Item -Recurse -Force "$env:BUILD_DIR/install-check" -ErrorAction SilentlyContinue
+          cmake --install $env:BUILD_DIR --prefix "$env:BUILD_DIR/install-check"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       # A port's build tree outlives its build only when the build failed, so these are this run's failures, and the
