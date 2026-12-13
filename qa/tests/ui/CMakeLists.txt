@@ -96,6 +96,7 @@ kicad_add_ui_test( ui_messages_panel           case_messages_panel.py )
 kicad_add_ui_test( ui_polygon_pour_placement   case_polygon_pour_placement.py )
 kicad_add_ui_test( ui_polygon_pours_menu       case_polygon_pours_menu.py )
 kicad_add_ui_test( ui_polygon_manager          case_polygon_manager.py )
+kicad_add_ui_test( ui_pour_rules               case_pour_rules.py )
 # the menu case opens the popup six times and places, shelves, restores and repours a pour
 set_tests_properties( ui_polygon_pours_menu PROPERTIES TIMEOUT ${KICAD_QA_TIMEOUT_600} )
 kicad_add_ui_test( ui_drc_overlay              case_drc_overlay.py )

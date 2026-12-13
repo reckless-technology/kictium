@@ -128,13 +128,13 @@ DIALOG_ZONE_MANAGER::DIALOG_ZONE_MANAGER( PCB_BASE_FRAME* aParent ) :
     // A second row: Altium's New Clearance Rule, Connect Style and Polygon Class (#298)
     wxBoxSizer* ruleMenus = new wxBoxSizer( wxHORIZONTAL );
 
-    m_btnClearanceRule = new wxButton( m_listPanel, wxID_ANY, _( "New Clearance Rule..." ) );
+    m_btnClearanceRule = new wxButton( m_listPanel, wxID_ANY, _( "New C&learance Rule..." ) );
     m_btnClearanceRule->SetToolTip(
             _( "Add a design rule for the clearance of the selected polygon pour or its class" ) );
-    m_btnConnectStyle = new wxButton( m_listPanel, wxID_ANY, _( "New Connect Style..." ) );
+    m_btnConnectStyle = new wxButton( m_listPanel, wxID_ANY, _( "New Co&nnect Style..." ) );
     m_btnConnectStyle->SetToolTip(
             _( "Add a design rule for how the selected polygon pour, or its class, connects to pads" ) );
-    m_btnPourClass = new wxButton( m_listPanel, wxID_ANY, _( "Polygon Class..." ) );
+    m_btnPourClass = new wxButton( m_listPanel, wxID_ANY, _( "Polygon Cla&ss..." ) );
     m_btnPourClass->SetToolTip( _( "Put the selected polygon pour in a class, which a design rule can name" ) );
 
     for( wxButton* button : { m_btnClearanceRule, m_btnConnectStyle, m_btnPourClass } )
