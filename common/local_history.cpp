@@ -660,6 +660,7 @@ bool LOCAL_HISTORY::RunRegisteredSaversAndCommit( const wxString& aProjectPath, 
     }
 
     // Phase 2: submit Prettify + file I/O + git to background thread
+    m_isFirstCommitInFlight.store( !isOpened, std::memory_order_release );
     m_saveInProgress.store( true, std::memory_order_release );
 
     m_pendingFuture = GetKiCadThreadPool().submit_task(
@@ -686,6 +687,7 @@ bool LOCAL_HISTORY::RunRegisteredSaversAndCommit( const wxString& aProjectPath, 
                 if( !tagFileType.IsEmpty() && result != SNAPSHOT_COMMIT_RESULT::Error )
                     TagSave( projectPath, tagFileType );
 
+                m_isFirstCommitInFlight.store( false, std::memory_order_release );
                 m_saveInProgress.store( false, std::memory_order_release );
                 return result == SNAPSHOT_COMMIT_RESULT::Committed;
             } );
@@ -1278,15 +1280,13 @@ bool LOCAL_HISTORY::CommitPending()
 }
 
 
-void LOCAL_HISTORY::waitForFirstCommit( const wxString& aProjectPath )
+void LOCAL_HISTORY::waitForFirstCommit()
 {
-    // A save's pool task creates the repository before its first commit: a read in that window waits for the task, and
-    // so finds the repository whole, with that commit
-    if( m_saveInProgress.load( std::memory_order_acquire )
-        && !isInitialized( aProjectPath, historyPath( aProjectPath ) ) )
-    {
+    // A save's pool task creates and opens the repository, then commits: a read anywhere in that task waits for it, and
+    // so finds the repository whole, with that commit. Whether the repository is open yet says nothing, since the task
+    // opens it before the commit lands (#678).
+    if( m_isFirstCommitInFlight.load( std::memory_order_acquire ) )
         WaitForPendingSave();
-    }
 }
 
 
@@ -1653,7 +1653,7 @@ bool LOCAL_HISTORY::CommitFullProjectSnapshot( const wxString& aProjectPath, con
 
 bool LOCAL_HISTORY::HistoryExists( const wxString& aProjectPath )
 {
-    waitForFirstCommit( aProjectPath );
+    waitForFirstCommit();
 
     return wxDirExists( historyPath( aProjectPath ) );
 }
@@ -1723,7 +1723,7 @@ bool LOCAL_HISTORY::TagSave( const wxString& aProjectPath, const wxString& aFile
 
 bool LOCAL_HISTORY::HeadNewerThanLastSave( const wxString& aProjectPath )
 {
-    waitForFirstCommit( aProjectPath );
+    waitForFirstCommit();
 
     wxString        hist = historyPath( aProjectPath );
     git_repository* repo = nullptr;
@@ -2776,7 +2776,7 @@ bool LOCAL_HISTORY::IsCompacting() const
 
 wxString LOCAL_HISTORY::GetHeadHash( const wxString& aProjectPath )
 {
-    waitForFirstCommit( aProjectPath );
+    waitForFirstCommit();
 
     wxString        hist = historyPath( aProjectPath );
     git_repository* repo = nullptr;
@@ -3021,7 +3021,7 @@ bool overlaySnapshotFiles( const wxString& aTempRestorePath, const wxString& aPr
 bool LOCAL_HISTORY::RestoreCommit( const wxString& aProjectPath, const wxString& aHash, wxWindow* aParent,
                                    bool aConfirm )
 {
-    waitForFirstCommit( aProjectPath );
+    waitForFirstCommit();
 
     // STEP 1: Verify no files are open by checking for LOCKFILEs
     wxLogTrace( traceAutoSave, wxS( "[history] RestoreCommit: Checking for open files in %s" ), aProjectPath );
@@ -3225,7 +3225,7 @@ void LOCAL_HISTORY::ShowRestoreDialog( const wxString& aProjectPath, wxWindow* a
 
 std::vector<LOCAL_HISTORY_SNAPSHOT_INFO> LOCAL_HISTORY::LoadSnapshots( const wxString& aProjectPath )
 {
-    waitForFirstCommit( aProjectPath );
+    waitForFirstCommit();
 
     std::vector<LOCAL_HISTORY_SNAPSHOT_INFO> snapshots;
 
@@ -3305,7 +3305,7 @@ std::vector<LOCAL_HISTORY_SNAPSHOT_INFO> LOCAL_HISTORY::GetSnapshots( const wxSt
 wxString LOCAL_HISTORY::TreeFingerprint( const wxString& aProjectPath, const wxString& aHash,
                                          const wxString& aExtension )
 {
-    waitForFirstCommit( aProjectPath );
+    waitForFirstCommit();
 
     wxString        hist = historyPath( aProjectPath );
     git_repository* repo = nullptr;
@@ -3374,7 +3374,7 @@ wxString LOCAL_HISTORY::TreeFingerprint( const wxString& aProjectPath, const wxS
 bool LOCAL_HISTORY::ExtractAllFilesAtCommit( const wxString& aProjectPath, const wxString& aHash,
                                              const wxString& aDestDir, const std::vector<wxString>& aExtensions )
 {
-    waitForFirstCommit( aProjectPath );
+    waitForFirstCommit();
 
     wxString        hist = historyPath( aProjectPath );
     git_repository* repo = nullptr;

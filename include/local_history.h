@@ -422,9 +422,9 @@ private:
     /// #Init opened or created the history of @a aProjectPath at @a aHistoryPath, and its .git directory is still there
     bool isInitialized( const wxString& aProjectPath, const wxString& aHistoryPath );
 
-    /// For a read of the history: wait for a save in flight while the history is not yet opened, since that save's
-    /// task creates the repository before its first commit
-    void waitForFirstCommit( const wxString& aProjectPath );
+    /// For a read of the history: wait for a save in flight that creates the repository, since that save's task opens
+    /// the new repository before its first commit lands, and a read in between would find no commit
+    void waitForFirstCommit();
 
     /// The project directory and history directory #Init last opened or created a repository for, so a later call
     /// for them need neither scan the project directory nor open the repository again
@@ -433,6 +433,7 @@ private:
     std::mutex m_initializedHistoryMutex;
 
     std::atomic<bool> m_saveInProgress{ false };
+    std::atomic<bool> m_isFirstCommitInFlight{ false }; ///< the save in flight creates the repository
     std::future<bool> m_pendingFuture;
 
     std::atomic<bool> m_cancelCompaction{ false };
