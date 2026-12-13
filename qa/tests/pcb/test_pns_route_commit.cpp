@@ -31,6 +31,7 @@
 #include <footprint.h>
 #include <netinfo.h>
 #include <pad.h>
+#include <pcb_track.h>
 #include <settings/settings_manager.h>
 
 #include <router/pns_item.h>
@@ -41,6 +42,7 @@
 #include <router/pns_sizes_settings.h>
 #include <router/pns_placement_algo.h>
 #include <router/pns_solid.h>
+#include <router/pns_arc.h>
 #include <router/pns_segment.h>
 #include <widgets/pcb_heads_up_model.h>
 #include <length_delay_calculation/length_delay_calculation.h>
@@ -79,6 +81,35 @@ struct ROUTE_COMMIT_FIXTURE
 
         m_start = addPad( wxT( "J1" ), VECTOR2I( pcbIUScale.mmToIU( 5 ), pcbIUScale.mmToIU( 10 ) ), net );
         m_end = addPad( wxT( "J2" ), VECTOR2I( pcbIUScale.mmToIU( 35 ), pcbIUScale.mmToIU( 25 ) ), net );
+
+        // Copper of the same net that the route does not touch, and a track of another net in the route's way
+        NETINFO_ITEM* other = new NETINFO_ITEM( m_board.get(), wxT( "OTHER" ), 2 );
+        m_board->Add( other );
+
+        addTrack( VECTOR2I( mm( 5 ), mm( 40 ) ), VECTOR2I( mm( 25 ), mm( 40 ) ), net );
+        addTrack( VECTOR2I( mm( 20 ), mm( 14 ) ), VECTOR2I( mm( 20 ), mm( 22 ) ), other );
+
+        // A pair of pads with no net, with copper of no net of its own and a track of another net in the way
+        m_loneStart = addPad( wxT( "L1" ), VECTOR2I( mm( 5 ), mm( 55 ) ), nullptr );
+        m_loneEnd = addPad( wxT( "L2" ), VECTOR2I( mm( 35 ), mm( 70 ) ), nullptr );
+        addTrack( VECTOR2I( mm( 50 ), mm( 5 ) ), VECTOR2I( mm( 70 ), mm( 5 ) ), nullptr );
+        addTrack( VECTOR2I( mm( 20 ), mm( 58 ) ), VECTOR2I( mm( 20 ), mm( 66 ) ), other );
+    }
+
+    static int mm( int aMillimeters ) { return pcbIUScale.mmToIU( aMillimeters ); }
+
+    void addTrack( const VECTOR2I& aStart, const VECTOR2I& aEnd, NETINFO_ITEM* aNet )
+    {
+        PCB_TRACK* track = new PCB_TRACK( m_board.get() );
+        track->SetStart( aStart );
+        track->SetEnd( aEnd );
+        track->SetWidth( pcbIUScale.mmToIU( 0.25 ) );
+        track->SetLayer( F_Cu );
+
+        if( aNet )
+            track->SetNet( aNet );
+
+        m_board->Add( track );
     }
 
     PAD* addPad( const wxString& aReference, const VECTOR2I& aPosition, NETINFO_ITEM* aNet )
@@ -93,7 +124,9 @@ struct ROUTE_COMMIT_FIXTURE
         pad->SetShape( F_Cu, PAD_SHAPE::RECTANGLE );
         pad->SetSize( F_Cu, VECTOR2I( pcbIUScale.mmToIU( 2 ), pcbIUScale.mmToIU( 2 ) ) );
         pad->SetLayerSet( PAD::SMDMask() );
-        pad->SetNet( aNet );
+        if( aNet )
+            pad->SetNet( aNet );
+
         pad->SetPosition( aPosition );
         footprint->Add( pad );
         return pad;
@@ -103,6 +136,8 @@ struct ROUTE_COMMIT_FIXTURE
     std::unique_ptr<BOARD> m_board;
     PAD*                   m_start = nullptr;
     PAD*                   m_end = nullptr;
+    PAD*                   m_loneStart = nullptr; ///< a pad with no net
+    PAD*                   m_loneEnd = nullptr;   ///< another, to route to
 };
 } // namespace
 
@@ -175,79 +210,120 @@ BOOST_AUTO_TEST_CASE( ThreeFixingClicksAndAViaCommitOnce )
 
 
 /**
- * The heads-up's net length while routing: the net as the board held it when the route began, what the route has fixed
- * since, and the trace being laid. Just before the click on the target pad it is the length the route then has (#218).
- * The segments fixed by earlier clicks are in the router's node, in neither the board nor the placer's trace.
+ * The length of the segments and arcs of a net in the router's world, which the router's committed route is part of.
+ */
+long long NetCopperLength( PNS::NODE* aNode, PNS::NET_HANDLE aNet )
+{
+    std::set<PNS::ITEM*> items;
+    aNode->AllItemsInNet( aNet, items, PNS::ITEM::SEGMENT_T | PNS::ITEM::ARC_T );
+    long long length = 0;
+
+    for( const PNS::ITEM* item : items )
+    {
+        if( const PNS::SEGMENT* segment = dynamic_cast<const PNS::SEGMENT*>( item ) )
+            length += segment->Seg().Length();
+        else if( const PNS::ARC* arc = dynamic_cast<const PNS::ARC*>( item ) )
+            length += KiROUND( arc->CArc().GetLength() );
+    }
+
+    return length;
+}
+
+
+/**
+ * The heads-up's net length while routing is the net as the board held it when the route began, the route's own fixed
+ * segments, and the trace being laid, each counted once (#218, #641): just before the route is ended it is the board's
+ * length of the net plus what the route then adds to the net. That holds with a net and without one, with other copper
+ * on the net, and in each router mode, where the shove mode shoves other nets' tracks into the router's node.
  */
 BOOST_AUTO_TEST_CASE( TheHeadsUpCountsTheSegmentsFixedEarlierInTheRoute )
 {
-    for( PNS::PNS_MODE mode : { PNS::RM_Walkaround, PNS::RM_Shove, PNS::RM_MarkObstacles } )
+    // Where a route goes: from a pad or from a point of free space, to a pad or to a point of free space
+    struct ROUTE_ENDS
     {
-        for( int fixes : { 0, 1, 2 } )
+        const char* name;
+        PAD*        startPad;
+        VECTOR2I    startPoint;
+        PAD*        endPad;
+        VECTOR2I    endPoint;
+    };
+
+    const std::vector<ROUTE_ENDS> routes = {
+        { "pad to pad on net SIG", m_start, m_start->GetPosition(), m_end, m_end->GetPosition() },
+        { "pad to pad with no net", m_loneStart, m_loneStart->GetPosition(), m_loneEnd, m_loneEnd->GetPosition() },
+        { "free space to free space, no net", nullptr, VECTOR2I( mm( 60 ), mm( 30 ) ), nullptr,
+          VECTOR2I( mm( 80 ), mm( 36 ) ) },
+    };
+
+    for( const ROUTE_ENDS& route : routes )
+    {
+        for( PNS::PNS_MODE mode : { PNS::RM_Walkaround, PNS::RM_Shove, PNS::RM_MarkObstacles } )
         {
-            PNS::ROUTER           router;
-            COUNTING_ROUTER_IFACE iface;
-            PNS::ROUTING_SETTINGS routingSettings( nullptr, "" );
-
-            routingSettings.SetMode( mode );
-            iface.SetBoard( m_board.get() );
-            router.SetInterface( &iface );
-            router.ClearWorld();
-            router.SyncWorld();
-            router.LoadSettings( &routingSettings );
-            router.SetMode( PNS::PNS_MODE_ROUTE_SINGLE );
-
-            PNS::ITEM*     startItem = router.GetWorld()->FindItemByParent( m_start );
-            PNS::ITEM*     endItem = router.GetWorld()->FindItemByParent( m_end );
-            const VECTOR2I startPoint = m_start->GetPosition();
-
-            PNS::SIZES_SETTINGS sizes( router.Sizes() );
-            iface.SetStartLayerFromPCBNew( F_Cu );
-            BOOST_REQUIRE( iface.ImportSizes( sizes, startItem, nullptr, startPoint ) );
-            router.UpdateSizes( sizes );
-            BOOST_REQUIRE( router.StartRouting( startPoint, startItem, iface.GetPNSLayerFromBoardLayer( F_Cu ) ) );
-
-            const std::vector<VECTOR2I> corners = {
-                startPoint + VECTOR2I( pcbIUScale.mmToIU( 8 ), 0 ),
-                startPoint + VECTOR2I( pcbIUScale.mmToIU( 8 ), pcbIUScale.mmToIU( 6 ) )
-            };
-
-            for( int ii = 0; ii < fixes; ++ii )
+            for( int fixes : { 0, 1, 2 } )
             {
-                BOOST_REQUIRE( router.Move( corners[ii], nullptr ) );
-                router.FixRoute( corners[ii], nullptr, false, false );
-            }
+                PNS::ROUTER           router;
+                COUNTING_ROUTER_IFACE iface;
+                PNS::ROUTING_SETTINGS routingSettings( nullptr, "" );
 
-            BOOST_REQUIRE( router.Move( m_end->GetPosition(), endItem ) );
+                routingSettings.SetMode( mode );
 
-            // What the router tool adds up for the heads-up (ROUTER_TOOL::updateHeadsUpRoute)
-            const PNS::NET_HANDLE             net = router.GetCurrentNets()[0];
-            std::optional<HEADS_UP_HIGHLIGHT> board = HeadsUpHighlight( *m_board, 1 );
-            const long long                   headsUp = ( board ? board->length : 0 )
-                                                        + HeadsUpFixedRouteLength( router.Placer()->CurrentNode(), net )
-                                                        + HeadsUpRouteLengths( router.Placer()->Traces() ).laid;
+                // The mark obstacles mode does not end a route in a collision, and the track in the way is the point
+                routingSettings.SetAllowDRCViolations( mode == PNS::RM_MarkObstacles );
+                iface.SetBoard( m_board.get() );
+                router.SetInterface( &iface );
+                router.ClearWorld();
+                router.SyncWorld();
+                router.LoadSettings( &routingSettings );
+                router.SetMode( PNS::PNS_MODE_ROUTE_SINGLE );
 
-            router.FixRoute( m_end->GetPosition(), endItem, false, false );
+                PNS::ITEM* startItem = route.startPad ? router.GetWorld()->FindItemByParent( route.startPad ) : nullptr;
+                PNS::ITEM* endItem = route.endPad ? router.GetWorld()->FindItemByParent( route.endPad ) : nullptr;
 
-            if( router.RoutingInProgress() )
-                router.CommitRouting();
+                PNS::SIZES_SETTINGS sizes( router.Sizes() );
+                iface.SetStartLayerFromPCBNew( F_Cu );
+                BOOST_REQUIRE( iface.ImportSizes( sizes, startItem, nullptr, route.startPoint ) );
+                router.UpdateSizes( sizes );
+                BOOST_REQUIRE(
+                        router.StartRouting( route.startPoint, startItem, iface.GetPNSLayerFromBoardLayer( F_Cu ) ) );
 
-            // The route as it was committed: no vias and no pad-to-die length here, so its segments' length is what
-            // the length tuner reports for it
-            std::set<PNS::ITEM*> routed;
-            router.GetWorld()->AllItemsInNet( net, routed, PNS::ITEM::SEGMENT_T | PNS::ITEM::ARC_T );
-            long long routedLength = 0;
+                const PNS::NET_HANDLE net = router.GetCurrentNets()[0];
+                const long long       worldBefore = NetCopperLength( router.GetWorld(), net );
 
-            for( const PNS::ITEM* item : routed )
-            {
-                if( const PNS::SEGMENT* segment = dynamic_cast<const PNS::SEGMENT*>( item ) )
-                    routedLength += segment->Seg().Length();
-            }
+                const std::vector<VECTOR2I> corners = { route.startPoint + VECTOR2I( mm( 8 ), 0 ),
+                                                        route.startPoint + VECTOR2I( mm( 8 ), mm( 6 ) ) };
 
-            BOOST_TEST_CONTEXT( "mode " << static_cast<int>( mode ) << ", " << fixes << " fixing clicks" )
-            {
-                BOOST_CHECK_GT( routedLength, 0 );
-                BOOST_CHECK_EQUAL( headsUp, routedLength );
+                for( int ii = 0; ii < fixes; ++ii )
+                {
+                    BOOST_REQUIRE( router.Move( corners[ii], nullptr ) );
+                    router.FixRoute( corners[ii], nullptr, false, false );
+                }
+
+                BOOST_REQUIRE( router.Move( route.endPoint, endItem ) );
+
+                // What the router tool adds up for the heads-up (ROUTER_TOOL::updateHeadsUpRoute)
+                std::optional<HEADS_UP_HIGHLIGHT> board =
+                        HeadsUpHighlight( *m_board, static_cast<NETINFO_ITEM*>( net )->GetNetCode() );
+                const long long boardLength = board ? board->length : 0;
+                const long long fixed = HeadsUpFixedRouteLength( router.Placer()->CurrentNode(), net );
+                const long long head = HeadsUpRouteLengths( router.Placer()->Traces() ).laid;
+
+                // The route is ended where the head ends, whether on a pad or not
+                router.FixRoute( route.endPoint, endItem, true, false );
+
+                if( router.RoutingInProgress() )
+                    router.CommitRouting();
+
+                // The route as it was committed: no vias and no pad-to-die length here, so what it added to the net
+                // is its own segments' length
+                const long long routeAdded = NetCopperLength( router.GetWorld(), net ) - worldBefore;
+
+                BOOST_TEST_CONTEXT( route.name << ", mode " << static_cast<int>( mode ) << ", " << fixes
+                                               << " fixing clicks: the board's " << boardLength << ", the fixed "
+                                               << fixed << ", the head " << head )
+                {
+                    BOOST_CHECK_GT( routeAdded, 0 );
+                    BOOST_CHECK_EQUAL( fixed + head, routeAdded );
+                }
             }
         }
     }
