@@ -334,6 +334,14 @@ public:
     POUR_OVER GetPourOver() const;
     void      SetPourOver( POUR_OVER aPourOver );
 
+    /**
+     * A pour that ignores on-line DRC violations (Altium's "Ignore On-Line DRC Violations") raises no marker in an
+     * on-line check; a batch check still reports it. Saved as the custom property "kictium_ignore_online_drc", kept
+     * and hidden as the shelved state is.
+     */
+    bool IsIgnoringOnlineDrc() const;
+    void SetIgnoringOnlineDrc( bool aIsIgnoring );
+
     std::vector<PROPERTY_BASE*> GetDynamicProperties() const override;
     void                        SetNeedRefill( bool aNeedRefill ) { m_needRefill = aNeedRefill; }
 

@@ -305,6 +305,27 @@ void ZONE::SetPourOver( POUR_OVER aPourOver )
 }
 
 
+/// The custom property that saves a pour's "Ignore On-Line DRC Violations" in the board file.
+static const wxString IGNORE_ONLINE_DRC_PROPERTY_KEY( wxS( "kictium_ignore_online_drc" ) );
+
+
+bool ZONE::IsIgnoringOnlineDrc() const
+{
+    wxString value;
+
+    return GetCustomProperty( IGNORE_ONLINE_DRC_PROPERTY_KEY, value ) && value == wxS( "yes" );
+}
+
+
+void ZONE::SetIgnoringOnlineDrc( bool aIsIgnoring )
+{
+    if( aIsIgnoring )
+        SetCustomProperty( IGNORE_ONLINE_DRC_PROPERTY_KEY, wxS( "yes" ) );
+    else
+        RemoveCustomProperty( IGNORE_ONLINE_DRC_PROPERTY_KEY );
+}
+
+
 std::vector<PROPERTY_BASE*> ZONE::GetDynamicProperties() const
 {
     std::vector<PROPERTY_BASE*> properties = BOARD_CONNECTED_ITEM::GetDynamicProperties();

@@ -29,7 +29,10 @@
 #include <wx/string.h>
 #include <board.h>
 #include <zone.h>
+#include <zone_pour_state.h>
 #include <zone_settings_bag.h>
+
+#include <functional>
 
 class PCB_BASE_FRAME;
 class PCB_BASE_FRAME;
@@ -58,9 +61,11 @@ public:
         NAME,
         NET,
         LAYERS,
-        AREA,     ///< the area of the outline
-        SHELVED,  ///< "Yes" for a shelved pour (hidden, unfilled)
-        MODIFIED, ///< "Yes" for a pour changed since it was poured, or not yet poured
+        AREA,              ///< the area of the outline
+        SHELVED,           ///< ticked for a shelved pour (hidden, unfilled); ticking it shelves the pour
+        MODIFIED,          ///< ticked for a pour changed since it was poured, or not yet poured; read only
+        LOCKED,            ///< ticked for a locked pour; ticking it locks the pour
+        IGNORE_ONLINE_DRC, ///< ticked for a pour whose on-line DRC violations are ignored
 
         COL_COUNT
     };
@@ -68,17 +73,34 @@ public:
     static std::map<int, wxString> GetColumnNames()
     {
         //NOTE - Build the column name dynamicly in case the display language changed
-        const std::map<int, wxString> ColNames = std::map<int, wxString>{
-            std::make_pair( NAME, _( "Name" ) ),       std::make_pair( NET, _( "Net" ) ),
-            std::make_pair( LAYERS, _( "Layers" ) ),   std::make_pair( AREA, _( "Area" ) ),
-            std::make_pair( SHELVED, _( "Shelved" ) ), std::make_pair( MODIFIED, _( "Modified" ) )
-        };
+        const std::map<int, wxString> ColNames =
+                std::map<int, wxString>{ std::make_pair( NAME, _( "Name" ) ),
+                                         std::make_pair( NET, _( "Net" ) ),
+                                         std::make_pair( LAYERS, _( "Layers" ) ),
+                                         std::make_pair( AREA, _( "Area" ) ),
+                                         std::make_pair( SHELVED, _( "Shelved" ) ),
+                                         std::make_pair( MODIFIED, _( "Modified" ) ),
+                                         std::make_pair( LOCKED, _( "Locked" ) ),
+                                         std::make_pair( IGNORE_ONLINE_DRC, _( "Ignore On-Line DRC Violations" ) ) };
         return ColNames;
     }
 
     MODEL_ZONES_OVERVIEW( wxWindow* aParent, PCB_BASE_FRAME* aFrame, ZONE_SETTINGS_BAG& aZoneSettingsBag );
 
     ~MODEL_ZONES_OVERVIEW() override = default;
+
+    /// True for the columns of check boxes
+    static bool IsCheckColumn( int aColumn )
+    {
+        return aColumn == SHELVED || aColumn == MODIFIED || aColumn == LOCKED || aColumn == IGNORE_ONLINE_DRC;
+    }
+
+    /// Called when a check box of the table is ticked or cleared, with the pour and the change it asks for; the
+    /// dialog makes the change, as its menus make theirs
+    void SetOnCheck( std::function<void( ZONE*, POLYGON_POURS::POUR_CHANGE )> aOnCheck )
+    {
+        m_onCheck = std::move( aOnCheck );
+    }
 
     void EnableFilterByName( bool aEnable );
 
@@ -141,4 +163,6 @@ private:
     bool               m_sortByName;
     bool               m_sortByNet;
     PCB_LAYER_ID       m_layerFilter;
+
+    std::function<void( ZONE*, POLYGON_POURS::POUR_CHANGE )> m_onCheck;
 };

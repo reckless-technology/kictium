@@ -141,9 +141,13 @@ void MODEL_ZONES_OVERVIEW::GetValueByRow( wxVariant& aVariant, unsigned aRow, un
                                                   EDA_DATA_TYPE::AREA );
         break;
 
-    case SHELVED: aVariant = cur.IsShelved() ? _( "Yes" ) : _( "No" ); break;
+    case SHELVED: aVariant = cur.IsShelved(); break;
 
-    case MODIFIED: aVariant = POLYGON_POURS::IsModified( cur ) ? _( "Yes" ) : _( "No" ); break;
+    case MODIFIED: aVariant = POLYGON_POURS::IsModified( cur ); break;
+
+    case LOCKED: aVariant = cur.IsLocked(); break;
+
+    case IGNORE_ONLINE_DRC: aVariant = cur.IsIgnoringOnlineDrc(); break;
 
     default: break;
     }
@@ -168,10 +172,29 @@ void MODEL_ZONES_OVERVIEW::SetLayerFilter( PCB_LAYER_ID aLayer )
 }
 
 
-bool MODEL_ZONES_OVERVIEW::SetValueByRow( const wxVariant& aVariant [[maybe_unused]], unsigned aRow [[maybe_unused]],
-                                          unsigned aCol [[maybe_unused]] )
+bool MODEL_ZONES_OVERVIEW::SetValueByRow( const wxVariant& aVariant, unsigned aRow, unsigned aCol )
 {
-    return {};
+    using POLYGON_POURS::POUR_CHANGE;
+
+    if( static_cast<size_t>( aRow ) + 1 > m_filteredZones.size() || !m_onCheck || aVariant.GetType() != wxS( "bool" ) )
+        return false;
+
+    const bool isTicked = aVariant.GetBool();
+
+    switch( aCol )
+    {
+    case SHELVED: m_onCheck( m_filteredZones[aRow], isTicked ? POUR_CHANGE::SHELVE : POUR_CHANGE::UNSHELVE ); break;
+
+    case LOCKED: m_onCheck( m_filteredZones[aRow], isTicked ? POUR_CHANGE::LOCK : POUR_CHANGE::UNLOCK ); break;
+
+    case IGNORE_ONLINE_DRC:
+        m_onCheck( m_filteredZones[aRow], isTicked ? POUR_CHANGE::IGNORE_VIOLATIONS : POUR_CHANGE::KEEP_VIOLATIONS );
+        break;
+
+    default: return false;
+    }
+
+    return true;
 }
 
 

@@ -26,6 +26,8 @@
 #include <board.h>
 #include <board_design_settings.h>
 #include <drc/drc_engine.h>
+#include <drc/drc_item.h>
+#include <pcb_marker.h>
 #include <pcb_utils/board_test_utils.h>
 #include <zones.h>
 #include <pcb_utils/board_file_utils.h>
@@ -39,6 +41,7 @@
 #include <filesystem>
 #include <fstream>
 #include <memory>
+#include <vector>
 
 
 namespace
@@ -372,6 +375,134 @@ BOOST_AUTO_TEST_CASE( AltiumsIslandAndNeckOptionsMapOntoKiCadsSettings )
     BOOST_CHECK_EQUAL( POLYGON_POURS::MinimumWidthFor( true, 0 ), smallest );
     BOOST_CHECK( POLYGON_POURS::IsRemovingNecks( pcbIUScale.mmToIU( 0.127 ) ) );
     BOOST_CHECK( !POLYGON_POURS::IsRemovingNecks( smallest ) );
+}
+
+
+// The Polygon Pour Manager's Shelving..., Locking... and Violations... menus (#298): each change acts on the pours it
+// alters and leaves the rest, and a rule area is never one of them.
+BOOST_AUTO_TEST_CASE( AManagerChangeActsOnThePoursItAlters )
+{
+    using POLYGON_POURS::POUR_CHANGE;
+
+    BOARD board;
+    ZONE* locked = addPour( board, F_Cu, 0, true );
+    ZONE* free = addPour( board, F_Cu, 2000000, true );
+    ZONE* keepout = new ZONE( &board );
+    keepout->SetIsRuleArea( true );
+    keepout->SetLayer( F_Cu );
+    board.Add( keepout );
+
+    locked->SetLocked( true );
+
+    std::vector<ZONE*> everything = { locked, free, keepout, nullptr };
+    std::vector<ZONE*> changed = POLYGON_POURS::Change( everything, POUR_CHANGE::LOCK );
+
+    BOOST_CHECK( changed == std::vector<ZONE*>{ free } );
+    BOOST_CHECK( locked->IsLocked() && free->IsLocked() );
+    BOOST_CHECK( !keepout->IsLocked() );
+    BOOST_CHECK( POLYGON_POURS::Change( everything, POUR_CHANGE::LOCK ).empty() );
+
+    BOOST_CHECK_EQUAL( POLYGON_POURS::Change( { free }, POUR_CHANGE::UNLOCK ).size(), 1u );
+    BOOST_CHECK( locked->IsLocked() && !free->IsLocked() );
+
+    BOOST_CHECK_EQUAL( POLYGON_POURS::Change( everything, POUR_CHANGE::IGNORE_VIOLATIONS ).size(), 2u );
+    BOOST_CHECK( locked->IsIgnoringOnlineDrc() && free->IsIgnoringOnlineDrc() );
+    BOOST_CHECK( !keepout->IsIgnoringOnlineDrc() );
+    BOOST_CHECK_EQUAL( POLYGON_POURS::Change( { locked }, POUR_CHANGE::KEEP_VIOLATIONS ).size(), 1u );
+    BOOST_CHECK( !locked->IsIgnoringOnlineDrc() && free->IsIgnoringOnlineDrc() );
+
+    // Shelve and Unshelve are the T G H and T G E of before: shelved unfilled, unshelved unpoured and modified
+    BOOST_CHECK_EQUAL( POLYGON_POURS::Change( everything, POUR_CHANGE::SHELVE ).size(), 2u );
+    BOOST_CHECK( locked->IsShelved() && !locked->IsFilled() );
+    BOOST_CHECK( POLYGON_POURS::Change( everything, POUR_CHANGE::SHELVE ).empty() );
+    BOOST_CHECK_EQUAL( POLYGON_POURS::Change( { free }, POUR_CHANGE::UNSHELVE ).size(), 1u );
+    BOOST_CHECK( !free->IsShelved() && POLYGON_POURS::IsModified( *free ) );
+    BOOST_CHECK( locked->IsShelved() );
+}
+
+
+// The Repour... menu: Modified, Selected and Violating Polygons, and Force Repour All, none of them a shelved pour.
+// Violating is a pour some DRC marker names, a waived marker aside.
+BOOST_AUTO_TEST_CASE( TheRepourMenuFindsModifiedSelectedViolatingAndAll )
+{
+    using POLYGON_POURS::REPOUR_SCOPE;
+
+    BOARD board;
+    ZONE* poured = addPour( board, F_Cu, 0, true );
+    ZONE* modified = addPour( board, F_Cu, 2000000, true );
+    ZONE* violating = addPour( board, B_Cu, 4000000, true );
+    ZONE* waived = addPour( board, B_Cu, 6000000, true );
+    ZONE* shelved = addPour( board, B_Cu, 8000000, true );
+
+    modified->SetNeedRefill( true );
+    POLYGON_POURS::Shelve( *shelved );
+
+    auto addMarker = [&]( ZONE* aPour, bool aIsExcluded )
+    {
+        std::shared_ptr<DRC_ITEM> item = DRC_ITEM::Create( DRCE_CLEARANCE );
+        item->SetItems( aPour );
+
+        PCB_MARKER* marker = new PCB_MARKER( item, VECTOR2I( 0, 0 ) );
+        marker->SetExcluded( aIsExcluded );
+        board.Add( marker );
+    };
+
+    addMarker( violating, false );
+    addMarker( waived, true );
+    addMarker( shelved, false );
+
+    const std::vector<ZONE*> zones( board.Zones().begin(), board.Zones().end() );
+
+    BOOST_CHECK( POLYGON_POURS::PoursToRepour( board, zones, nullptr, REPOUR_SCOPE::MODIFIED_POURS )
+                 == std::vector<ZONE*>{ modified } );
+    BOOST_CHECK( POLYGON_POURS::PoursToRepour( board, zones, poured, REPOUR_SCOPE::SELECTED_POURS )
+                 == std::vector<ZONE*>{ poured } );
+    BOOST_CHECK( POLYGON_POURS::PoursToRepour( board, zones, shelved, REPOUR_SCOPE::SELECTED_POURS ).empty() );
+    BOOST_CHECK( POLYGON_POURS::PoursToRepour( board, zones, nullptr, REPOUR_SCOPE::VIOLATING_POURS )
+                 == std::vector<ZONE*>{ violating } );
+    BOOST_CHECK( ( POLYGON_POURS::PoursToRepour( board, zones, nullptr, REPOUR_SCOPE::ALL_POURS )
+                   == std::vector<ZONE*>{ poured, modified, violating, waived } ) );
+
+    BOOST_CHECK_EQUAL( POLYGON_POURS::RepourScopeCaption( REPOUR_SCOPE::MODIFIED_POURS, 1 ),
+                       wxString( wxS( "&Modified Polygons (1)" ) ) );
+    BOOST_CHECK_EQUAL( POLYGON_POURS::RepourScopeCaption( REPOUR_SCOPE::SELECTED_POURS, 0 ),
+                       wxString( wxS( "&Selected Polygons (0)" ) ) );
+    BOOST_CHECK_EQUAL( POLYGON_POURS::RepourScopeCaption( REPOUR_SCOPE::VIOLATING_POURS, 1 ),
+                       wxString( wxS( "&Violating Polygons (1)" ) ) );
+    BOOST_CHECK_EQUAL( POLYGON_POURS::RepourScopeCaption( REPOUR_SCOPE::ALL_POURS, 4 ),
+                       wxString( wxS( "&Force Repour All Polygons" ) ) );
+}
+
+
+// Ignore On-Line DRC Violations is saved in the board file as a custom property, kept by every KiCad version as the
+// shelved state is, and hidden from the properties panel.
+BOOST_AUTO_TEST_CASE( IgnoringOnLineViolationsIsSavedInTheBoardFile )
+{
+    const std::filesystem::path directory = std::filesystem::temp_directory_path() / "kictium_ignore_online_drc";
+    std::filesystem::remove_all( directory );
+    std::filesystem::create_directories( directory );
+
+    BOARD board;
+    ZONE* ignoring = addPour( board, F_Cu, 0, true );
+    ZONE* keeping = addPour( board, B_Cu, 2000000, true );
+
+    ignoring->SetIgnoringOnlineDrc( true );
+
+    for( const PROPERTY_BASE* property : ignoring->GetDynamicProperties() )
+        BOOST_CHECK( !property->Name().Lower().StartsWith( wxS( "kictium_" ) ) );
+
+    const std::filesystem::path boardPath = directory / "ignoring.kicad_pcb";
+    KI_TEST::DumpBoardToFile( board, boardPath );
+
+    std::unique_ptr<BOARD> reloaded = KI_TEST::ReadBoardFromFileOrStream( boardPath.string() );
+    BOOST_REQUIRE( reloaded );
+
+    for( ZONE* zone : reloaded->Zones() )
+        BOOST_CHECK_EQUAL( zone->IsIgnoringOnlineDrc(), zone->m_Uuid == ignoring->m_Uuid );
+
+    BOOST_CHECK( !keeping->IsIgnoringOnlineDrc() );
+
+    std::filesystem::remove_all( directory );
 }
 
 

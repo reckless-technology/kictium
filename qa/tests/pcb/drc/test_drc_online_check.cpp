@@ -49,6 +49,7 @@
 #include <settings/settings_manager.h>
 #include <widgets/pcb_drc_run_box.h>
 #include <widgets/pcb_heads_up_model.h>
+#include <zone.h>
 
 
 namespace
@@ -817,6 +818,93 @@ BOOST_FIXTURE_TEST_CASE( AWholeBoardRunHasNoScopeAndEqualsABatchRun, ONLINE_DRC_
     BOOST_CHECK( !result.m_isIncomplete );
     BOOST_CHECK( found == expected );
     BOOST_TEST_MESSAGE( found.size() << " markers" );
+}
+
+
+// A pour that ignores on-line violations (the Polygon Pour Manager's "Ignore On-Line DRC Violations", #298) raises no
+// marker in an on-line run, and every other marker is as before; a batch run still reports the pour's violations.
+BOOST_FIXTURE_TEST_CASE( APourIgnoringOnLineViolationsRaisesNoOnLineMarker, ONLINE_DRC_FIXTURE )
+{
+    load();
+    engine().SetViolationLimit( 10000000 );
+
+    std::unordered_set<int> codes = DRC_ONLINE_CHECK::OnlineCodes( m_board->GetDesignSettings() );
+    DRC_ONLINE_PENDING      everything;
+    everything.AddWholeBoard();
+
+    auto keysOf = [&]( const DRC_ONLINE_RESULT& aResult )
+    {
+        std::multiset<std::string> keys;
+
+        for( const std::unique_ptr<PCB_MARKER>& marker : aResult.m_newMarkers )
+            keys.insert( markerKey( marker.get() ) );
+
+        return keys;
+    };
+
+    DRC_ONLINE_PROGRESS before;
+    DRC_ONLINE_RESULT   withPours =
+            DRC_ONLINE_CHECK::Collect( m_board.get(), engine(), EDA_UNITS::MM, everything, codes, before, nullptr );
+    std::multiset<std::string> allKeys = keysOf( withPours );
+
+    // The pours some violation names: they are the ones to ignore
+    std::set<std::string> pourIds;
+
+    for( ZONE* zone : m_board->Zones() )
+    {
+        for( const std::string& key : allKeys )
+        {
+            if( key.find( zone->m_Uuid.AsStdString() ) != std::string::npos )
+            {
+                zone->SetIgnoringOnlineDrc( true );
+                pourIds.insert( zone->m_Uuid.AsStdString() );
+            }
+        }
+    }
+
+    BOOST_REQUIRE_MESSAGE( !pourIds.empty(), "the crowded demo has violations naming a pour" );
+
+    std::multiset<std::string> expected;
+
+    for( const std::string& key : allKeys )
+    {
+        bool isAboutAnIgnoringPour = false;
+
+        for( const std::string& id : pourIds )
+            isAboutAnIgnoringPour |= key.find( id ) != std::string::npos;
+
+        if( !isAboutAnIgnoringPour )
+            expected.insert( key );
+    }
+
+    DRC_ONLINE_PROGRESS after;
+    DRC_ONLINE_RESULT   ignoring =
+            DRC_ONLINE_CHECK::Collect( m_board.get(), engine(), EDA_UNITS::MM, everything, codes, after, nullptr );
+
+    BOOST_CHECK( keysOf( ignoring ) == expected );
+    BOOST_CHECK_LT( expected.size(), allKeys.size() );
+
+    // A batch run is not on-line: it still finds them
+    size_t batchAboutPours = 0;
+
+    engine().SetViolationHandler(
+            [&]( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I&, int,
+                 const std::function<void( PCB_MARKER* )>& )
+            {
+                for( const KIID& id : aItem->GetIDs() )
+                {
+                    if( pourIds.contains( id.AsStdString() ) )
+                    {
+                        ++batchAboutPours;
+                        break;
+                    }
+                }
+            } );
+
+    engine().RunTests( EDA_UNITS::MM, false, false );
+    engine().ClearViolationHandler();
+
+    BOOST_CHECK_GT( batchAboutPours, 0u );
 }
 
 
