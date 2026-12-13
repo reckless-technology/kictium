@@ -55,6 +55,7 @@
 		(uuid "00000000-0000-0000-0000-000000000003")
 		(name "GND Top")
 		(hatch edge 0.5)
+		(priority 2)
 		(connect_pads
 			(clearance 0.2)
 		)
@@ -77,6 +78,7 @@
 		(uuid "00000000-0000-0000-0000-000000000004")
 		(name "GND Bottom")
 		(hatch edge 0.5)
+		(priority 1)
 		(connect_pads
 			(clearance 0.2)
 		)
@@ -89,6 +91,28 @@
 		(polygon
 			(pts
 				(xy 102 102) (xy 138 102) (xy 138 128) (xy 102 128)
+			)
+		)
+	)
+	(zone
+		(net 1)
+		(net_name "GND")
+		(layer "F.Cu")
+		(uuid "00000000-0000-0000-0000-000000000005")
+		(name "GND Corner")
+		(hatch edge 0.5)
+		(connect_pads
+			(clearance 0.2)
+		)
+		(min_thickness 0.25)
+		(filled_areas_thickness no)
+		(fill
+			(thermal_gap 0.5)
+			(thermal_bridge_width 0.5)
+		)
+		(polygon
+			(pts
+				(xy 104 104) (xy 112 104) (xy 112 110) (xy 104 110)
 			)
 		)
 	)
