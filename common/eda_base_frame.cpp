@@ -1738,7 +1738,7 @@ void EDA_BASE_FRAME::ShowPreferences( const wxString& aStartPage, const wxString
                 _( "SpaceMouse" ) );
 #endif
 
-        book->AddPage( hotkeysPanel, _( "Hotkeys" ) );
+        book->AddScrolledPage( hotkeysPanel, _( "Hotkeys" ) );
 
         book->AddLazyPage(
                 []( wxWindow* aParent ) -> wxWindow*
@@ -1899,9 +1899,9 @@ void EDA_BASE_FRAME::ShowPreferences( const wxString& aStartPage, const wxString
         {
         }
 
-        book->AddPage( new PANEL_PLUGIN_SETTINGS( book ), _( "Plugins" ) );
+        book->AddScrolledPage( new PANEL_PLUGIN_SETTINGS( book ), _( "Plugins" ) );
 
-        book->AddPage( new PANEL_MAINTENANCE( book, this ), _( "Maintenance" ) );
+        book->AddScrolledPage( new PANEL_MAINTENANCE( book, this ), _( "Maintenance" ) );
 
         // Update all of the action hotkeys. The process of loading the actions through
         // the KiFACE will only get us the default hotkeys

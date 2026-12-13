@@ -99,6 +99,12 @@ public:
      */
     void ReleasePagesAfterIndexing() { m_releaseIndexedPages = true; }
 
+    /**
+     * Fit the dialog as if the display it is on had a client area of aDisplayArea, so a test can see how its pages
+     * fare on a small screen (#243). Takes effect at the next fit.
+     */
+    void SetDisplayAreaForTesting( const wxRect& aDisplayArea ) { m_displayAreaForTesting = aDisplayArea; }
+
 protected:
     void finishInitialization();
 
@@ -207,6 +213,7 @@ private:
     std::vector<bool>                  m_searchLabelsPending; ///< Pages still waiting for their labels
     std::vector<std::vector<wxString>> m_releasedPageValues;  ///< Lowercased values of released pages
     bool                               m_releaseIndexedPages = false;
+    std::optional<wxRect>              m_displayAreaForTesting; ///< Stands in for the display's client area
     bool                               m_indexingPage = false;
     bool                               m_indexingSearch = false;
     SEARCH_ACTION                      m_pendingSearchAction = SEARCH_ACTION::REFRESH;

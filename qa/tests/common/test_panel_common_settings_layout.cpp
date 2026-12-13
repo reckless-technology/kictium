@@ -22,7 +22,8 @@
  * Preferences > Common laid out whole (#243). The dialog is built as EDA_BASE_FRAME::ShowPreferences() builds it,
  * with Common as its first, lazy page, and given its data as ShowModal() gives it, but never shown. Then no two of
  * the page's controls may overlap, and no pop-up may be smaller than it needs to be. It is built twice: with the
- * editor pages collapsed, as the project manager opens it, and with them expanded, as an editor opens it.
+ * editor pages collapsed, as the project manager opens it, and with them expanded, as an editor opens it. Then it is
+ * built on a small display, where the dialog is held shorter than the page and the page must scroll instead.
  */
 
 #include <qa_utils/wx_utils/unit_test_utils.h>
@@ -42,12 +43,14 @@
 #include <wx/display.h>
 #include <wx/evtloop.h>
 #include <wx/panel.h>
+#include <wx/scrolwin.h>
 #include <wx/sizer.h>
 #include <wx/statbox.h>
 #include <wx/statline.h>
 
 #include <algorithm>
 #include <functional>
+#include <optional>
 #include <vector>
 
 
@@ -98,8 +101,11 @@ wxString describe( wxWindow* aWindow )
  * Build Preferences with Common first and an editor's pages after it, give it its data and check the Common page.
  *
  * @param aIsEditorExpanded expand the editor's pages, as Preferences opened from that editor does
+ * @param aDisplaySize a display client area, in DIP, to fit the dialog to in place of the real one
+ * @param aIsScrollExpected the display is small enough that the page must scroll on every platform
  */
-void checkCommonPageLayout( bool aIsEditorExpanded )
+void checkCommonPageLayout( bool aIsEditorExpanded, std::optional<wxSize> aDisplaySize = std::nullopt,
+                            bool aIsScrollExpected = false )
 {
 #ifdef KICAD_HOUSE_FONTS
     // The house build's interface font, which DIALOG_SHIM gives the dialog before its pages are made
@@ -125,6 +131,9 @@ void checkCommonPageLayout( bool aIsEditorExpanded )
     WX_TREEBOOK*  book = dialog->GetTreebook();
 
     dialog->SetEvtHandlerEnabled( false );
+
+    if( aDisplaySize )
+        dialog->SetDisplayAreaForTesting( wxRect( wxPoint( 0, 0 ), dialog->FromDIP( *aDisplaySize ) ) );
 
     book->AddLazyPage(
             []( wxWindow* aParent ) -> wxWindow*
@@ -201,7 +210,12 @@ void checkCommonPageLayout( bool aIsEditorExpanded )
     // A dialog's minimum is held inside the display it is on, so a small screen can make it shorter than its page
     const int displayIndex = wxDisplay::GetFromWindow( dialog );
 
-    if( displayIndex != wxNOT_FOUND )
+    if( aDisplaySize )
+    {
+        const wxSize forced = dialog->FromDIP( *aDisplaySize );
+        evidence << wxString::Format( wxS( ", display client area forced to %dx%d" ), forced.x, forced.y );
+    }
+    else if( displayIndex != wxNOT_FOUND )
     {
         const wxRect displayArea = wxDisplay( static_cast<unsigned int>( displayIndex ) ).GetClientArea();
         evidence << wxString::Format( wxS( ", display %d client area %d,%d %dx%d" ), displayIndex, displayArea.x,
@@ -237,7 +251,40 @@ void checkCommonPageLayout( bool aIsEditorExpanded )
         }
     }
 
+    // The book's page, which holds the Common panel and scrolls it when the dialog is shorter than it
+    wxScrolledWindow* scrolledPage = dynamic_cast<wxScrolledWindow*>( book->GetPage( 0 ) );
+    BOOST_REQUIRE( scrolledPage );
+
+    int scrollUnitX = 0;
+    int scrollUnitY = 0;
+    scrolledPage->GetScrollPixelsPerUnit( &scrollUnitX, &scrollUnitY );
+
+    evidence << wxString::Format( wxS( ", scrolled page client %dx%d virtual %dx%d scroll unit %d" ),
+                                  scrolledPage->GetClientSize().x, scrolledPage->GetClientSize().y,
+                                  scrolledPage->GetVirtualSize().x, scrolledPage->GetVirtualSize().y, scrollUnitY );
+
     BOOST_TEST_MESSAGE( "layout" << evidence );
+
+    // The page holds the panel at its full height, and scrolls where the dialog leaves it less (#243)
+    if( wxSizer* pageSizer = page->GetSizer() )
+    {
+        const int needed = pageSizer->GetMinSize().y;
+
+        BOOST_CHECK_MESSAGE( scrolledPage->GetVirtualSize().y >= needed,
+                             "the scrolled page holds " << scrolledPage->GetVirtualSize().y << " and the panel needs "
+                                                        << needed << evidence );
+
+        // A scroll bar must not take the width the panel needs: it does not scroll sideways
+        BOOST_CHECK_MESSAGE( page->GetSize().x >= pageSizer->GetMinSize().x,
+                             "the panel is " << page->GetSize().x << " wide and needs " << pageSizer->GetMinSize().x
+                                             << evidence );
+
+        if( aIsScrollExpected || scrolledPage->GetClientSize().y < needed )
+        {
+            BOOST_CHECK_MESSAGE( scrollUnitY > 0 && scrolledPage->HasScrollbar( wxVERTICAL ),
+                                 "the page is shorter than the panel and does not scroll" << evidence );
+        }
+    }
 
     // The page gets the height its sizer needs: a page measured short squeezes its rows onto each other (#243)
     if( wxSizer* pageSizer = page->GetSizer() )
@@ -299,6 +346,25 @@ BOOST_AUTO_TEST_CASE( OpenedFromAnEditorEveryControlHasItsRoom )
         return;
 
     checkCommonPageLayout( true );
+}
+
+
+BOOST_AUTO_TEST_CASE( OnA768HighDisplayEveryControlHasItsRoom )
+{
+    if( !KI_TEST::CanDoDisplayTests() )
+        return;
+
+    // The dialog is held 80 short of the display: shorter than the page where the interface font is large
+    checkCommonPageLayout( true, wxSize( 1024, 768 ) );
+}
+
+
+BOOST_AUTO_TEST_CASE( OnA600HighDisplayThePageScrolls )
+{
+    if( !KI_TEST::CanDoDisplayTests() )
+        return;
+
+    checkCommonPageLayout( true, wxSize( 1024, 600 ), true );
 }
 
 
