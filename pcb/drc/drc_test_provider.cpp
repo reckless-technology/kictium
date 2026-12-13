@@ -22,6 +22,7 @@
 #include <drc/drc_test_provider.h>
 #include <pcb_track.h>
 #include <footprint.h>
+#include <algorithm>
 #include <mutex>
 #include <pad.h>
 #include <zone.h>
@@ -153,7 +154,10 @@ bool DRC_TEST_PROVIDER::reportProgress( size_t aCount, size_t aSize, size_t aDel
 {
     if( ( aCount % aDelta ) == 0 || aCount == aSize - 1 )
     {
-        if( !m_drcEngine->ReportProgress( static_cast<double>( aCount ) / aSize ) )
+        // An empty list has nothing to count: 0 / 0 is a NaN, and a count past the end is more than done
+        const double fraction = aSize == 0 ? 1.0 : std::min( 1.0, static_cast<double>( aCount ) / aSize );
+
+        if( !m_drcEngine->ReportProgress( fraction ) )
             return false;
 
         return true;
