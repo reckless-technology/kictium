@@ -752,6 +752,13 @@ void PANEL_ZONE_PROPERTIES::buildAltiumPourOptions()
         m_cbOptimalVoidRotation->SetToolTip( _( "Not available yet: what Altium does with it has not been captured" ) );
         fillGrid->Add( m_cbOptimalVoidRotation, wxGBPosition( row, 0 ), wxGBSpan( 1, 3 ), wxLEFT | wxTOP, 5 );
 
+        // Tab runs down the page as it reads: Fill mode, Hatch mode, KiCad's hatch rows, then Surround pads with and
+        // Min prim length. Created after the base page, they would otherwise come last.
+        m_fillModeChoice->MoveBeforeInTabOrder( m_tcGridStyleOrientation );
+        m_hatchModeChoice->MoveAfterInTabOrder( m_fillModeChoice );
+        m_padSurroundChoice->MoveAfterInTabOrder( m_spinCtrlSmoothValue );
+        minPrimitiveCtrl->MoveAfterInTabOrder( m_padSurroundChoice );
+
         for( size_t page_index = 0; page_index < m_notebook->GetPageCount(); ++page_index )
         {
             if( m_notebook->GetPage( page_index ) == page )
