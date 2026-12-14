@@ -60,6 +60,7 @@
 #include <drc/rule_editor/drc_rule_view.h>
 #include <wx/choicdlg.h>
 #include <wx/menu.h>
+#include <wx/settings.h>
 #include <wx/sizer.h>
 #include <wx/textdlg.h>
 
@@ -185,12 +186,17 @@ DIALOG_ZONE_MANAGER::DIALOG_ZONE_MANAGER( PCB_BASE_FRAME* aParent ) :
                 m_zonePreviewNotebook->OnZoneSelectionChanged( aClone );
             } );
 
-    // room for the Area column and the four columns of check boxes beside Name, Net and Layers
-    m_listPanel->SetMinSize( wxSize( FromDIP( 620 ), -1 ) );
+    // Every column at least as wide as its header, so each header shows in full, and the list as wide as its columns
+    // and a vertical scroll bar, so the dialog's default size has no horizontal scroll bar. A header's text is
+    // measured in the list's font; the padding covers the header button's margins on each platform, and the slack
+    // the list's frame and its rules between columns.
+    const int headerPadding = FromDIP( 24 );
+    int       listWidth = wxSystemSettings::GetMetric( wxSYS_VSCROLL_X, m_viewZonesOverview ) + FromDIP( 12 );
 
     for( const auto& [k, v] : MODEL_ZONES_OVERVIEW::GetColumnNames() )
     {
-        int width = wxCOL_WIDTH_DEFAULT;
+        // The least each column needs for its contents; Name, Net and Layers take the list's default width
+        int width = FromDIP( 80 );
 
         switch( k )
         {
@@ -203,9 +209,12 @@ DIALOG_ZONE_MANAGER::DIALOG_ZONE_MANAGER( PCB_BASE_FRAME* aParent ) :
         default: break;
         }
 
+        width = std::max( width, m_viewZonesOverview->GetTextExtent( v ).x + headerPadding );
+        listWidth += width;
+
         if( k == MODEL_ZONES_OVERVIEW::LAYERS )
         {
-            m_viewZonesOverview->AppendIconTextColumn( v, k, wxDATAVIEW_CELL_INERT, wxCOL_WIDTH_DEFAULT );
+            m_viewZonesOverview->AppendIconTextColumn( v, k, wxDATAVIEW_CELL_INERT, width );
         }
         else if( MODEL_ZONES_OVERVIEW::IsCheckColumn( k ) )
         {
@@ -217,6 +226,8 @@ DIALOG_ZONE_MANAGER::DIALOG_ZONE_MANAGER( PCB_BASE_FRAME* aParent ) :
         else
             m_viewZonesOverview->AppendTextColumn( v, k, wxDATAVIEW_CELL_INERT, width );
     }
+
+    m_viewZonesOverview->SetMinSize( wxSize( listWidth, -1 ) );
 
     m_modelZonesOverview = new MODEL_ZONES_OVERVIEW( this, m_pcbFrame, m_zoneSettingsBag );
     m_viewZonesOverview->AssociateModel( m_modelZonesOverview.get() );
