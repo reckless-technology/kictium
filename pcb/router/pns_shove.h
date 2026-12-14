@@ -23,6 +23,7 @@
 #define __PNS_SHOVE_H
 
 #include <memory>
+#include <unordered_set>
 #include <vector>
 #include <stack>
 
@@ -84,6 +85,19 @@ public:
 
     SHOVE_STATUS Run();
 
+    /**
+     * Start a step that can be taken back (#628). Until CommitStep() or RollbackStep(), the springback nodes the shove
+     * pops are kept rather than freed, and its changes to the root-line history are logged.
+     */
+    void BeginStep();
+
+    /// End the step, keeping what it did. Frees the springback nodes it popped, so free any branch of them first.
+    void CommitStep();
+
+    /// End the step, putting the shove back as it was at BeginStep(). Frees the springback nodes the step pushed, so
+    /// free any branch of them first.
+    void RollbackStep();
+
     SHOVE_STATUS ShoveDraggingVia( const VIA_HANDLE aOldVia, const VECTOR2I& aWhere, VIA_HANDLE& aNewVia );
     bool         ShoveObstacleLine( const LINE& aCurLine, const LINE& aObstacleLine, LINE& aResultLine );
 
@@ -117,6 +131,19 @@ private:
                 policy( aPolicy )
         {
         }
+
+        ROOT_LINE_ENTRY( const ROOT_LINE_ENTRY& aOther ) :
+                rootLine( aOther.rootLine ? std::make_unique<LINE>( *aOther.rootLine ) : nullptr ),
+                oldVia( aOther.oldVia ),
+                newVia( aOther.newVia ),
+                newLine( aOther.newLine ),
+                policy( aOther.policy ),
+                isHead( aOther.isHead )
+        {
+        }
+
+        ROOT_LINE_ENTRY( ROOT_LINE_ENTRY&& aOther ) = default;
+        ROOT_LINE_ENTRY& operator=( ROOT_LINE_ENTRY&& aOther ) = default;
 
         std::unique_ptr<LINE> rootLine;
         VIA*                  oldVia = nullptr;
@@ -245,6 +272,36 @@ private:
     ROOT_LINE_ENTRY* findRootLine( const LINKED_ITEM* aItem ) const;
     ROOT_LINE_ENTRY* touchRootLine( const LINE& aLine );
     ROOT_LINE_ENTRY* touchRootLine( const LINKED_ITEM* aItem );
+
+    /// What a step changed, so it can be taken back
+    struct STEP_LOG
+    {
+        std::vector<SPRINGBACK_TAG> m_nodeStack;
+        NODE*                       m_currentNode = nullptr;
+        std::deque<HEAD_LINE_ENTRY> m_headLines;
+        OPT_BOX2I                   m_affectedArea;
+        VIA*                        m_draggedVia = nullptr;
+        size_t                      m_rootLineCount = 0; ///< Size of m_rootLineHistoryEntries
+
+        /// Each change to m_rootLineHistory, in order, with the entry the UID had before (nullptr: none)
+        std::vector<std::pair<LINKED_ITEM::UNIQ_ID, ROOT_LINE_ENTRY*>> m_historyChanges;
+
+        /// Each root line the step edited, with a copy from before its first edit
+        std::vector<std::pair<ROOT_LINE_ENTRY*, ROOT_LINE_ENTRY>> m_editedRootLines;
+        std::unordered_set<const ROOT_LINE_ENTRY*>                m_isEdited;
+
+        /// Springback nodes popped, deepest first, freed when the step is committed
+        std::vector<NODE*> m_poppedNodes;
+    };
+
+    /// Point aUid at aEntry in the root-line history, logging the change in a step
+    void setRootLine( LINKED_ITEM::UNIQ_ID aUid, ROOT_LINE_ENTRY* aEntry );
+
+    /// Drop aUid from the root-line history, logging the change in a step
+    void eraseRootLine( LINKED_ITEM::UNIQ_ID aUid );
+
+    /// aEntry, about to be changed; in a step, a copy of it is kept first so the change can be taken back
+    ROOT_LINE_ENTRY* editRootLine( ROOT_LINE_ENTRY* aEntry );
     void             pruneRootLines( NODE* aRemovedNode );
 
 
@@ -284,6 +341,8 @@ private:
 
     int       m_defaultPolicy;
     OPT_BOX2I m_affectedArea;
+
+    std::optional<STEP_LOG> m_step; ///< The step under way, if any
 };
 
 } // namespace PNS

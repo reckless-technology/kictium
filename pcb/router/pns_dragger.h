@@ -23,6 +23,7 @@
 #define __PNS_DRAGGER_H
 
 #include <memory>
+#include <optional>
 #include <math/vector2d.h>
 
 #include "pns_node.h"
@@ -66,6 +67,19 @@ public:
      * @return true, if dragging finished with success.
      */
     bool Drag( const VECTOR2I& aP ) override;
+
+    /**
+     * Start a drag step that can be taken back (#628). Drag() runs in a step of its own when none is under way; a
+     * caller that begins one can end it with CommitStep(), keeping the move, or RollbackStep(), leaving the drag as
+     * it was before the step. One Drag() per step.
+     */
+    void BeginStep();
+
+    /// End the step under way, keeping what it did.
+    void CommitStep();
+
+    /// End the step under way, leaving the drag as it was before it.
+    void RollbackStep();
 
     /**
      * Function FixRoute()
@@ -181,6 +195,21 @@ private:
     bool               m_freeAngleMode;
     bool               m_forceMarkObstaclesMode;
     MOUSE_TRAIL_TRACER m_mouseTrailTracer;
+
+    /// The drag as it was before the step under way, to take the step back
+    struct STEP
+    {
+        NODE*              m_lastNode;
+        ITEM_SET           m_draggedItems;
+        LINE               m_lastDragSolution;
+        VIA_HANDLE         m_draggedVia;
+        VECTOR2D           m_lastValidPoint;
+        MOUSE_TRAIL_TRACER m_mouseTrailTracer;
+        bool               m_dragStatus;
+        bool               m_forceMarkObstaclesMode;
+    };
+
+    std::optional<STEP> m_step; ///< The step under way, if any
 };
 
 } // namespace PNS
