@@ -48,49 +48,6 @@ bool canRunDisplayTests( boost::unit_test::test_unit_id )
 }
 
 
-/**
- * The module's application object is a wxAppConsole, and wxMSW casts it to wxApp when it creates a top-level window
- * (wxApp::MSWGetDefaultLayout), which reads garbage. A test that opens a window runs with a wxApp in its place, and the
- * module's own application is put back afterwards, since other tests behave differently under a GUI application.
- *
- * Nothing of the wxApp may outlive the test (#391). Windows closed with Destroy() wait in the application's pending
- * delete list, which only its idle processing empties: left there, they kept a Cadstar import test that ran after this
- * suite in the same process from ever finishing on MSW. And a log target created while the wxApp is installed is a
- * wxLogGui, which at the module's exit tried to show its messages in a window and aborted; the module's own target, or
- * none, is put back. And the wxApp's destructor clears the global application, which left the module with none when it
- * was put back first: a later log message then went to a message box, whose message loop crashed on the missing
- * application.
- */
-struct WINDOW_APP_FIXTURE
-{
-    WINDOW_APP_FIXTURE() :
-            m_moduleApp( wxApp::GetInstance() ),
-            m_windowApp( new wxApp )
-    {
-        // Read without GetActiveTarget(), which would create a target where the module has none yet
-        m_moduleLog = wxLog::SetActiveTarget( nullptr );
-        wxLog::SetActiveTarget( m_moduleLog );
-        wxApp::SetInstance( m_windowApp );
-    }
-
-    ~WINDOW_APP_FIXTURE()
-    {
-        m_windowApp->ProcessIdle();
-
-        if( wxLog* windowLog = wxLog::SetActiveTarget( m_moduleLog ); windowLog != m_moduleLog )
-            delete windowLog;
-
-        // Deleting an application clears the global one, so the module's is put back after
-        delete m_windowApp;
-        wxApp::SetInstance( m_moduleApp );
-    }
-
-    wxAppConsole* m_moduleApp;
-    wxApp*        m_windowApp;
-    wxLog*        m_moduleLog;
-};
-
-
 /// A Preferences dialog of three pages: a bare one, and the PCB editor's and the footprint editor's Editing Options
 class EDIT_OPTIONS_SEARCH_DIALOG : public PAGED_DIALOG
 {
@@ -156,7 +113,7 @@ private:
 BOOST_AUTO_TEST_SUITE( EditOptionsSearch, *boost::unit_test::precondition( canRunDisplayTests ) )
 
 
-BOOST_FIXTURE_TEST_CASE( OnlineDrcIsFoundByItsLabel, WINDOW_APP_FIXTURE )
+BOOST_FIXTURE_TEST_CASE( OnlineDrcIsFoundByItsLabel, KI_TEST::WINDOW_APP_FIXTURE )
 {
     wxFrame*                    frame = new wxFrame( nullptr, wxID_ANY, wxS( "parent" ) );
     EDIT_OPTIONS_SEARCH_DIALOG* dialog = new EDIT_OPTIONS_SEARCH_DIALOG( frame );
@@ -173,7 +130,7 @@ BOOST_FIXTURE_TEST_CASE( OnlineDrcIsFoundByItsLabel, WINDOW_APP_FIXTURE )
 }
 
 
-BOOST_DATA_TEST_CASE_F( WINDOW_APP_FIXTURE, OnlineDrcBelongsToThePcbEditorsPageOnly,
+BOOST_DATA_TEST_CASE_F( KI_TEST::WINDOW_APP_FIXTURE, OnlineDrcBelongsToThePcbEditorsPageOnly,
                         boost::unit_test::data::make( { false, true } ), isLikePreferences )
 {
     wxFrame*                    frame = new wxFrame( nullptr, wxID_ANY, wxS( "parent" ) );
@@ -192,7 +149,7 @@ BOOST_DATA_TEST_CASE_F( WINDOW_APP_FIXTURE, OnlineDrcBelongsToThePcbEditorsPageO
 }
 
 
-BOOST_FIXTURE_TEST_CASE( OnlineDrcIsAShownCheckBoxOfTheMiscellaneousGroup, WINDOW_APP_FIXTURE )
+BOOST_FIXTURE_TEST_CASE( OnlineDrcIsAShownCheckBoxOfTheMiscellaneousGroup, KI_TEST::WINDOW_APP_FIXTURE )
 {
     wxFrame*            parent = new wxFrame( nullptr, wxID_ANY, wxS( "parent" ) );
     UNITS_PROVIDER      unitsProvider( pcbIUScale, EDA_UNITS::MM );

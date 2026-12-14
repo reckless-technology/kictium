@@ -140,6 +140,30 @@ bool KI_TEST::CanDoDisplayTests()
 }
 
 
+KI_TEST::WINDOW_APP_FIXTURE::WINDOW_APP_FIXTURE() :
+        m_moduleApp( wxApp::GetInstance() ),
+        m_windowApp( new wxApp )
+{
+    // Read without GetActiveTarget(), which would create a target where the module has none yet
+    m_moduleLog = wxLog::SetActiveTarget( nullptr );
+    wxLog::SetActiveTarget( m_moduleLog );
+    wxApp::SetInstance( m_windowApp );
+}
+
+
+KI_TEST::WINDOW_APP_FIXTURE::~WINDOW_APP_FIXTURE()
+{
+    m_windowApp->ProcessIdle();
+
+    if( wxLog* windowLog = wxLog::SetActiveTarget( m_moduleLog ); windowLog != m_moduleLog )
+        delete windowLog;
+
+    // Deleting an application clears the global one, so the module's is put back after
+    delete m_windowApp;
+    wxApp::SetInstance( m_moduleApp );
+}
+
+
 KI_TEST::DISPLAY_FOR_WIDGETS::DISPLAY_FOR_WIDGETS()
 {
 #ifdef __WXGTK__

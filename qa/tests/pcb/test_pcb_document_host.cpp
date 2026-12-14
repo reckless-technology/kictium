@@ -43,49 +43,6 @@ bool canRunDisplayTests( boost::unit_test::test_unit_id )
 }
 
 
-/**
- * The module's application object is a wxAppConsole, and wxMSW casts it to wxApp when it creates a top-level window
- * (wxApp::MSWGetDefaultLayout), which reads garbage. A test that opens a window runs with a wxApp in its place, and the
- * module's own application is put back afterwards, since other tests behave differently under a GUI application.
- *
- * Nothing of the wxApp may outlive the test (#391). Windows closed with Destroy() wait in the application's pending
- * delete list, which only its idle processing empties: left there, they kept a Cadstar import test that ran after this
- * suite in the same process from ever finishing on MSW. And a log target created while the wxApp is installed is a
- * wxLogGui, which at the module's exit tried to show its messages in a window and aborted; the module's own target, or
- * none, is put back. And the wxApp's destructor clears the global application, which left the module with none when it
- * was put back first: a later log message then went to a message box, whose message loop crashed on the missing
- * application.
- */
-struct WINDOW_APP_FIXTURE
-{
-    WINDOW_APP_FIXTURE() :
-            m_moduleApp( wxApp::GetInstance() ),
-            m_windowApp( new wxApp )
-    {
-        // Read without GetActiveTarget(), which would create a target where the module has none yet
-        m_moduleLog = wxLog::SetActiveTarget( nullptr );
-        wxLog::SetActiveTarget( m_moduleLog );
-        wxApp::SetInstance( m_windowApp );
-    }
-
-    ~WINDOW_APP_FIXTURE()
-    {
-        m_windowApp->ProcessIdle();
-
-        if( wxLog* windowLog = wxLog::SetActiveTarget( m_moduleLog ); windowLog != m_moduleLog )
-            delete windowLog;
-
-        // Deleting an application clears the global one, so the module's is put back after
-        delete m_windowApp;
-        wxApp::SetInstance( m_moduleApp );
-    }
-
-    wxAppConsole* m_moduleApp;
-    wxApp*        m_windowApp;
-    wxLog*        m_moduleLog;
-};
-
-
 /// A document whose window is a bare panel, with switches for what the host asks of it.
 class TEST_DOCUMENT : public PCB_DOCUMENT
 {
@@ -131,7 +88,7 @@ private:
 BOOST_AUTO_TEST_SUITE( PcbDocumentHost, *boost::unit_test::precondition( canRunDisplayTests ) )
 
 
-BOOST_FIXTURE_TEST_CASE( DocumentOpensRaisesAndCloses, WINDOW_APP_FIXTURE )
+BOOST_FIXTURE_TEST_CASE( DocumentOpensRaisesAndCloses, KI_TEST::WINDOW_APP_FIXTURE )
 {
     wxFrame*              frame = new wxFrame( nullptr, wxID_ANY, wxS( "parent" ) );
     PCB_DOCUMENT_HOST*    host = new PCB_DOCUMENT_HOST( frame );
@@ -189,7 +146,7 @@ BOOST_FIXTURE_TEST_CASE( DocumentOpensRaisesAndCloses, WINDOW_APP_FIXTURE )
 }
 
 
-BOOST_FIXTURE_TEST_CASE( ClosingAnInactiveDocumentKeepsTheActiveOne, WINDOW_APP_FIXTURE )
+BOOST_FIXTURE_TEST_CASE( ClosingAnInactiveDocumentKeepsTheActiveOne, KI_TEST::WINDOW_APP_FIXTURE )
 {
     wxFrame*              frame = new wxFrame( nullptr, wxID_ANY, wxS( "parent" ) );
     PCB_DOCUMENT_HOST*    host = new PCB_DOCUMENT_HOST( frame );
@@ -215,7 +172,7 @@ BOOST_FIXTURE_TEST_CASE( ClosingAnInactiveDocumentKeepsTheActiveOne, WINDOW_APP_
 }
 
 
-BOOST_FIXTURE_TEST_CASE( TabFollowsTheDocumentsTitleAndModifiedMark, WINDOW_APP_FIXTURE )
+BOOST_FIXTURE_TEST_CASE( TabFollowsTheDocumentsTitleAndModifiedMark, KI_TEST::WINDOW_APP_FIXTURE )
 {
     wxFrame*              frame = new wxFrame( nullptr, wxID_ANY, wxS( "parent" ) );
     PCB_DOCUMENT_HOST*    host = new PCB_DOCUMENT_HOST( frame );
@@ -247,7 +204,7 @@ BOOST_FIXTURE_TEST_CASE( TabFollowsTheDocumentsTitleAndModifiedMark, WINDOW_APP_
 }
 
 
-BOOST_FIXTURE_TEST_CASE( DocumentSwapsTheWindowItShows, WINDOW_APP_FIXTURE )
+BOOST_FIXTURE_TEST_CASE( DocumentSwapsTheWindowItShows, KI_TEST::WINDOW_APP_FIXTURE )
 {
     wxFrame*              frame = new wxFrame( nullptr, wxID_ANY, wxS( "parent" ) );
     PCB_DOCUMENT_HOST*    host = new PCB_DOCUMENT_HOST( frame );
@@ -320,7 +277,7 @@ BOOST_FIXTURE_TEST_CASE( DocumentSwapsTheWindowItShows, WINDOW_APP_FIXTURE )
 }
 
 
-BOOST_FIXTURE_TEST_CASE( SaveOnATabRaisesItsDocumentAndSaves, WINDOW_APP_FIXTURE )
+BOOST_FIXTURE_TEST_CASE( SaveOnATabRaisesItsDocumentAndSaves, KI_TEST::WINDOW_APP_FIXTURE )
 {
     wxFrame*              frame = new wxFrame( nullptr, wxID_ANY, wxS( "parent" ) );
     PCB_DOCUMENT_HOST*    host = new PCB_DOCUMENT_HOST( frame );

@@ -31,6 +31,7 @@
 #include <set>
 #include <vector>
 
+#include <wx/app.h>
 #include <wx/gdicmn.h>
 #include <wx/log.h>
 #include <wx/string.h>
@@ -496,6 +497,32 @@ std::string LoadStringData( const wxString& aPath );
  * On platforms where this doesn't matter, this always returns true.
  */
 bool CanDoDisplayTests();
+
+/**
+ * The module's application object is a wxAppConsole, and wxMSW casts it to wxApp when it creates a top-level window
+ * (wxApp::MSWGetDefaultLayout), which reads garbage. A test that opens a window runs with a wxApp in its place, and the
+ * module's own application is put back afterwards, since other tests behave differently under a GUI application.
+ *
+ * Nothing of the wxApp may outlive the test (#391). Windows closed with Destroy() wait in the application's pending
+ * delete list, which only its idle processing empties: left there, they kept a Cadstar import test that ran after this
+ * suite in the same process from ever finishing on MSW. And a log target created while the wxApp is installed is a
+ * wxLogGui, which at the module's exit tried to show its messages in a window and aborted; the module's own target, or
+ * none, is put back. And the wxApp's destructor clears the global application, which left the module with none when it
+ * was put back first: a later log message then went to a message box, whose message loop crashed on the missing
+ * application.
+ */
+struct WINDOW_APP_FIXTURE
+{
+    WINDOW_APP_FIXTURE();
+    ~WINDOW_APP_FIXTURE();
+
+    WINDOW_APP_FIXTURE( const WINDOW_APP_FIXTURE& ) = delete;
+    WINDOW_APP_FIXTURE& operator=( const WINDOW_APP_FIXTURE& ) = delete;
+
+    wxAppConsole* m_moduleApp;
+    wxApp*        m_windowApp;
+    wxLog*        m_moduleLog;
+};
 
 /**
  * Opens the display for the duration of a test that makes widgets such as menus, in programs that start wxWidgets with
