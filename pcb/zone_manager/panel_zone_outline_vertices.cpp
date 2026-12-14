@@ -27,6 +27,7 @@
 #include <zone_pour_state.h>
 
 #include <wx/anybutton.h>
+#include <wx/settings.h>
 #include <wx/sizer.h>
 #include <wx/stattext.h>
 
@@ -60,10 +61,15 @@ PANEL_ZONE_OUTLINE_VERTICES::PANEL_ZONE_OUTLINE_VERTICES( wxWindow* aParent, PCB
     m_grid->SetRowLabelSize( FromDIP( 72 ) );
     m_grid->SetColLabelSize( FromDIP( 22 ) );
     m_grid->SetSelectionMode( wxGrid::wxGridSelectRows );
-    m_grid->SetMinSize( FromDIP( wxSize( -1, 130 ) ) );
 
     for( int column : { X_COLUMN, Y_COLUMN, ARC_ANGLE_COLUMN } )
         m_grid->SetColSize( column, FromDIP( 100 ) );
+
+    // Wide enough for the columns and a vertical scroll bar beside them, so a long outline's bar takes no width from
+    // the columns and brings no horizontal bar with it
+    m_grid->InvalidateBestSize();
+    m_grid->SetMinSize( wxSize( m_grid->GetBestSize().x + wxSystemSettings::GetMetric( wxSYS_VSCROLL_X, m_grid ),
+                                FromDIP( 130 ) ) );
 
     mainSizer->Add( m_grid, 1, wxEXPAND | wxBOTTOM, 3 );
 
