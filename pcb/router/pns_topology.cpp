@@ -271,13 +271,11 @@ ITEM* TOPOLOGY::NearestUnconnectedItem( const JOINT* aStart, int* aAnchor, int a
 TOPOLOGY::PATH_RESULT TOPOLOGY::followBranch( const JOINT* aStartJoint, LINKED_ITEM* aPrev, std::set<ITEM*>& aVisited,
                                               bool aFollowLockedSegments )
 {
-    using clock = std::chrono::steady_clock;
-
     PATH_RESULT best;
     best.m_end = aStartJoint;
 
     const int timeoutMs = ADVANCED_CFG::GetCfg().m_FollowBranchTimeout;
-    auto      startTime = clock::now();
+    auto      startTime = MOVE_DEADLINE::StepNow();
 
     // State for iterative DFS: current joint, previous item, accumulated path items,
     // accumulated length, and the set of visited joints for this path
@@ -306,7 +304,8 @@ TOPOLOGY::PATH_RESULT TOPOLOGY::followBranch( const JOINT* aStartJoint, LINKED_I
     while( !stateStack.empty() )
     {
         // Check timeout
-        auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>( clock::now() - startTime ).count();
+        auto elapsed =
+                std::chrono::duration_cast<std::chrono::milliseconds>( MOVE_DEADLINE::StepNow() - startTime ).count();
 
         if( elapsed > timeoutMs )
         {
@@ -649,13 +648,11 @@ std::vector<LINE> TOPOLOGY::findLinesFromVia( ROUTER_IFACE* aRouterIface, VIA* a
 TOPOLOGY::WALK_RESULT TOPOLOGY::walkTuningPath( ROUTER_IFACE* aRouterIface, LINE& aStartLine, bool aStartFromBack,
                                                 const std::set<ITEM*>& aVisited )
 {
-    using clock = std::chrono::steady_clock;
-
     WALK_RESULT best;
 
     NET_HANDLE net = aStartLine.Net();
     const int  timeoutMs = ADVANCED_CFG::GetCfg().m_FollowBranchTimeout;
-    auto       startTime = clock::now();
+    auto       startTime = MOVE_DEADLINE::StepNow();
 
     struct STATE
     {
@@ -675,7 +672,8 @@ TOPOLOGY::WALK_RESULT TOPOLOGY::walkTuningPath( ROUTER_IFACE* aRouterIface, LINE
 
     while( !stateStack.empty() )
     {
-        auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>( clock::now() - startTime ).count();
+        auto elapsed =
+                std::chrono::duration_cast<std::chrono::milliseconds>( MOVE_DEADLINE::StepNow() - startTime ).count();
 
         if( elapsed > timeoutMs )
         {
