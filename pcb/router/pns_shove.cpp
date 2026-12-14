@@ -1901,7 +1901,7 @@ SHOVE::SHOVE_STATUS SHOVE::shoveIteration( int aIter )
  * Resolve collisions.
  * Each iteration pushes the next colliding object out of the way.  Iterations are continued as
  * long as they propagate further collisions, or until the router step runs out of time (see
- * MOVE_DEADLINE) or the max iteration count is reached.
+ * MOVE_DEADLINE), the max iteration count is reached or the iterations stop making progress.
  */
 SHOVE::SHOVE_STATUS SHOVE::shoveMainLoop()
 {
@@ -1924,6 +1924,13 @@ SHOVE::SHOVE_STATUS SHOVE::shoveMainLoop()
         pushLineStack( LINE( m_draggedVia ) );
     }
 
+    // On the large-board benchmark no shove that succeeds goes more than 42 iterations without progress, while every
+    // shove that reaches the iteration limit has stalled well before it (#545)
+    constexpr int STALL_ITERATION_LIMIT = 60;
+    size_t        shovedLineCount = m_rootLineHistoryEntries.size();
+    size_t        lowWaterDepth = m_lineStack.size();
+    int           iterationsWithoutProgress = 0;
+
     while( !m_lineStack.empty() )
     {
         // The step's time is shared with the stages before and after the shove: out of it, fail as when out of
@@ -1945,6 +1952,24 @@ SHOVE::SHOVE_STATUS SHOVE::shoveMainLoop()
         if( st == SH_INCOMPLETE || m_iter >= iterLimit )
         {
             PNS_DBG( Dbg(), Message, wxString::Format( "Fail [iter %d iter limit %d", m_iter, iterLimit ) );
+            st = SH_INCOMPLETE;
+            break;
+        }
+
+        // Give up once the shove stops making progress, as when out of iterations. An iteration makes progress when
+        // it shoves a line not shoved before in this run, or when the line stack falls below its lowest depth since
+        // the last progress (a newly shoved line resets that mark to the current depth).
+        if( m_rootLineHistoryEntries.size() > shovedLineCount || m_lineStack.size() < lowWaterDepth )
+        {
+            shovedLineCount = m_rootLineHistoryEntries.size();
+            lowWaterDepth = m_lineStack.size();
+            iterationsWithoutProgress = 0;
+        }
+        else if( ++iterationsWithoutProgress >= STALL_ITERATION_LIMIT )
+        {
+            PNS_DBG(
+                    Dbg(), Message,
+                    wxString::Format( "Fail [no progress in %d iterations, iter %d]", STALL_ITERATION_LIMIT, m_iter ) );
             st = SH_INCOMPLETE;
             break;
         }
