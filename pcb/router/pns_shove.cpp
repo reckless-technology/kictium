@@ -2076,6 +2076,9 @@ void SHOVE::BeginStep()
     step.m_headLines = m_headLines;
     step.m_affectedArea = m_affectedArea;
     step.m_draggedVia = m_draggedVia;
+    step.m_springbackDoNotTouchNode = m_springbackDoNotTouchNode;
+    step.m_optFlagDisableMask = m_optFlagDisableMask;
+    step.m_headsModified = m_headsModified;
     step.m_rootLineCount = m_rootLineHistoryEntries.size();
 }
 
@@ -2131,6 +2134,9 @@ void SHOVE::RollbackStep()
     m_headLines = std::move( step.m_headLines );
     m_affectedArea = step.m_affectedArea;
     m_draggedVia = step.m_draggedVia;
+    m_springbackDoNotTouchNode = step.m_springbackDoNotTouchNode;
+    m_optFlagDisableMask = step.m_optFlagDisableMask;
+    m_headsModified = step.m_headsModified;
 
     m_step.reset();
 }

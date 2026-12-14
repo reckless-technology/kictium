@@ -113,6 +113,7 @@
 
 #include <router/pns_arc.h>
 #include <router/pns_dragger.h>
+#include <router/pns_line_placer.h>
 #include <router/pns_kicad_iface.h>
 #include <router/pns_line.h>
 #include <router/pns_node.h>
@@ -218,7 +219,7 @@ struct OPTIONS
     int                      m_repetitions = 4;
     int                      m_onlyRoute = -1; ///< replay only this counted route, and no warm-up (for profiling)
     int                      m_moveStride = 1; ///< deliver every this many moves of a path, and its last
-    int                      m_undoAhead = 0;  ///< before each drag move, take a step this far ahead and back
+    int                      m_undoAhead = 0;  ///< before each move, take a step this far ahead and back
     bool                     m_listPaths = false;
     bool                     m_noTimeLimits = false;   ///< lift the move's time budget, for comparing results
     std::vector<int>         m_retraceNear = { 1, 4 }; ///< counted routes whose neighborhoods the retraces are in
@@ -740,9 +741,9 @@ void printUsage()
             "  --list-paths         print where each route and drag starts\n"
             "  --move-stride N      deliver only every Nth move of each path, and its last, as a faster cursor\n"
             "                       would; the CSV keeps each move's index in the full path (default 1)\n"
-            "  --undo-ahead N       before each move of a drag, take a step to the move N further on (or the\n"
-            "                       path's last) and take it back; with --no-time-limits the results must match a\n"
-            "                       run without it (default 0, off)\n"
+            "  --undo-ahead N       before each move of a drag or route, take a step to the move N further on\n"
+            "                       (or the path's last) and take it back; with --no-time-limits the results\n"
+            "                       must match a run without it (default 0, off)\n"
             "  --no-time-limits     lift the move's time budget (see below), so results do not depend on speed\n"
             "  --csv FILE           write one line per move: scenario,repetition,route,move,milliseconds,x,y,\n"
             "                       did_move,result,head_length,added_length,hit_deadline (x, y and lengths in\n"
@@ -1257,15 +1258,25 @@ int main( int aArgc, char** aArgv )
 
                 PNS::DRAGGER* dragger =
                         aScenario.m_isDrag ? dynamic_cast<PNS::DRAGGER*>( router.GetDragger() ) : nullptr;
+                PNS::LINE_PLACER* placer =
+                        aScenario.m_isDrag ? nullptr : dynamic_cast<PNS::LINE_PLACER*>( router.Placer() );
 
-                if( options.m_undoAhead > 0 && dragger )
+                if( options.m_undoAhead > 0 && ( dragger || placer ) )
                 {
                     size_t aheadIndex = std::min( moveIndex + static_cast<size_t>( options.m_undoAhead ),
                                                   aPath.m_moves.size() - 1 );
 
-                    dragger->BeginStep();
+                    if( dragger )
+                        dragger->BeginStep();
+                    else
+                        placer->BeginStep();
+
                     router.Move( aPath.m_moves[aheadIndex], nullptr );
-                    dragger->RollbackStep();
+
+                    if( dragger )
+                        dragger->RollbackStep();
+                    else
+                        placer->RollbackStep();
                 }
 
                 auto   begin = std::chrono::steady_clock::now();

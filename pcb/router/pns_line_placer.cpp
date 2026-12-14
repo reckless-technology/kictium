@@ -22,6 +22,7 @@
 #include <optional>
 #include <memory>
 
+#include <wx/debug.h>
 #include <wx/log.h>
 
 #include <board_item.h>
@@ -1419,19 +1420,79 @@ void LINE_PLACER::initPlacement()
 }
 
 
+void LINE_PLACER::BeginStep()
+{
+    wxCHECK_RET( !m_step, wxT( "BeginStep() inside a step" ) );
+
+    m_step = STEP{ m_head,     m_tail,    m_direction,  m_p_start,      m_last_p_end,      m_currentNode,
+                   m_lastNode, m_endItem, m_currentEnd, m_currentTrace, m_mouseTrailTracer };
+
+    // The step's own node replaces this one; it is kept until the step is committed, in case it is taken back
+    m_lastNode = nullptr;
+
+    if( m_shove )
+        m_shove->BeginStep();
+}
+
+
+void LINE_PLACER::CommitStep()
+{
+    wxCHECK_RET( m_step, wxT( "CommitStep() outside a step" ) );
+
+    // A branch of the shove's springback nodes, so it goes before the shove frees the ones the step popped
+    delete m_step->m_lastNode;
+
+    if( m_shove )
+        m_shove->CommitStep();
+
+    m_step.reset();
+}
+
+
+void LINE_PLACER::RollbackStep()
+{
+    wxCHECK_RET( m_step, wxT( "RollbackStep() outside a step" ) );
+
+    STEP& step = *m_step;
+
+    // A branch of the springback node the step may have pushed, so it goes before the shove frees that
+    delete m_lastNode;
+
+    m_head = std::move( step.m_head );
+    m_tail = std::move( step.m_tail );
+    m_direction = step.m_direction;
+    m_p_start = step.m_p_start;
+    m_last_p_end = step.m_last_p_end;
+    m_currentNode = step.m_currentNode;
+    m_lastNode = step.m_lastNode;
+    m_endItem = step.m_endItem;
+    m_currentEnd = step.m_currentEnd;
+    m_currentTrace = std::move( step.m_currentTrace );
+    m_mouseTrailTracer = std::move( step.m_mouseTrailTracer );
+
+    if( m_shove )
+        m_shove->RollbackStep();
+
+    m_step.reset();
+}
+
+
 bool LINE_PLACER::Move( const VECTOR2I& aP, ITEM* aEndItem )
 {
+    bool isOwnStep = !m_step;
+
+    if( isOwnStep )
+        BeginStep();
+
     LINE current;
     int  eiDepth = -1;
 
     if( aEndItem && aEndItem->Owner() )
         eiDepth = static_cast<const NODE*>( aEndItem->Owner() )->Depth();
 
-    if( m_lastNode )
-    {
-        delete m_lastNode;
-        m_lastNode = nullptr;
-    }
+    // A node from an earlier Move() in the same step
+    delete m_lastNode;
+    m_lastNode = nullptr;
 
     m_endItem = aEndItem;
 
@@ -1486,6 +1547,10 @@ bool LINE_PLACER::Move( const VECTOR2I& aP, ITEM* aEndItem )
 
     updateLeadingRatLine();
     m_mouseTrailTracer.AddTrailPoint( aP );
+
+    if( isOwnStep )
+        CommitStep();
+
     return true;
 }
 
