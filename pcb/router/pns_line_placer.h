@@ -126,6 +126,19 @@ public:
     bool Move( const VECTOR2I& aP, ITEM* aEndItem ) override;
 
     /**
+     * Start a step that can be taken back (#628). Move() runs in a step of its own when none is under way; a caller
+     * that begins one can end it with CommitStep(), keeping the move, or RollbackStep(), leaving the track as it was
+     * before the step. One Move() per step.
+     */
+    void BeginStep();
+
+    /// End the step under way, keeping what it did.
+    void CommitStep();
+
+    /// End the step under way, leaving the track as it was before it.
+    void RollbackStep();
+
+    /**
      * Commit the currently routed track to the parent node taking \a aP as the final end point
      * and \a aEndItem as the final anchor (if provided).
      *
@@ -382,6 +395,24 @@ private:
 
     FIXED_TAIL         m_fixedTail;
     MOUSE_TRAIL_TRACER m_mouseTrailTracer;
+
+    /// What a Move() changes, saved by BeginStep() so the step can be taken back
+    struct STEP
+    {
+        LINE                    m_head;
+        LINE                    m_tail;
+        DIRECTION_45            m_direction;
+        VECTOR2I                m_p_start;
+        std::optional<VECTOR2I> m_last_p_end;
+        NODE*                   m_currentNode;
+        NODE*                   m_lastNode; ///< Freed when the step is committed
+        ITEM*                   m_endItem;
+        VECTOR2I                m_currentEnd;
+        LINE                    m_currentTrace;
+        MOUSE_TRAIL_TRACER      m_mouseTrailTracer;
+    };
+
+    std::optional<STEP> m_step;
 };
 
 } // namespace PNS

@@ -283,6 +283,9 @@ private:
         std::deque<HEAD_LINE_ENTRY> m_headLines;
         OPT_BOX2I                   m_affectedArea;
         VIA*                        m_draggedVia;
+        const NODE*                 m_springbackDoNotTouchNode;
+        int                         m_optFlagDisableMask;
+        bool                        m_headsModified;
         size_t                      m_rootLineCount; ///< Size of m_rootLineHistoryEntries
 
         /// Each change to m_rootLineHistory, in order, with the entry the UID had before (nullptr: none)

@@ -19,6 +19,7 @@
 
 #include <qa_utils/wx_utils/unit_test_utils.h>
 #include <settings/settings_manager.h>
+#include <functional>
 #include <optional>
 #include <thread>
 
@@ -43,6 +44,7 @@
 #include <router/pns_line.h>
 #include <router/pns_item.h>
 #include <router/pns_kicad_iface.h>
+#include <router/pns_line_placer.h>
 #include <router/pns_move_deadline.h>
 #include <router/pns_node.h>
 #include <router/pns_optimizer.h>
@@ -345,6 +347,15 @@ public:
     }
 
     std::unique_ptr<PNS::VIA> TestSyncVia( PCB_VIA* aVia ) { return syncVia( aVia ); }
+
+    /// Fills the router's world in place of a board, for a test that places a track through the router's world
+    std::function<void( PNS::NODE* )> m_syncWorld;
+
+    void SyncWorld( PNS::NODE* aWorld ) override
+    {
+        if( m_syncWorld )
+            m_syncWorld( aWorld );
+    }
 
 private:
     PNS_TEST_FIXTURE* m_testFixture;
@@ -1248,6 +1259,114 @@ BOOST_FIXTURE_TEST_CASE( PNSDragStepTakenBackLeavesNoTrace, PNS_TEST_FIXTURE )
 
     // And the drags did shove the neighbor
     BOOST_CHECK_GT( expected.size(), 2u );
+}
+
+
+// A route step taken back leaves the track as it was: routing to A, then trying B and taking it back, then routing
+// to C gives what routing to A and then C gives. In shove mode, whether the step taken back pushes springback nodes
+// or pops them (#628).
+BOOST_FIXTURE_TEST_CASE( PNSRouteStepTakenBackLeavesNoTrace, PNS_TEST_FIXTURE )
+{
+    PNS::ROUTING_SETTINGS settings( nullptr, "" );
+    settings.SetMode( PNS::RM_Shove );
+    m_router->LoadSettings( &settings );
+
+    PNS::NET_HANDLE routedNet = (PNS::NET_HANDLE) 1;
+    PNS::NET_HANDLE neighborNet = (PNS::NET_HANDLE) 2;
+    VECTOR2I        start( -5000000, 0 );
+    PNS::SEGMENT*   startTrack = nullptr;
+
+    // A track of the routed net ending at the start, and a parallel neighbor of another net above it
+    m_iface->m_syncWorld = [&]( PNS::NODE* aWorld )
+    {
+        aWorld->SetMaxClearance( 10000000 );
+        aWorld->SetRuleResolver( &m_ruleResolver );
+
+        startTrack = makeTestTrack( VECTOR2I( -6000000, 0 ), start, routedNet );
+        aWorld->AddRaw( startTrack );
+        aWorld->AddRaw( makeTestTrack( VECTOR2I( -5000000, 1000000 ), VECTOR2I( 5000000, 1000000 ), neighborNet ) );
+    };
+
+    // Routes from the start through aMoves, trying aTakenBack and taking it back before the last move, and
+    // describes the copper the route ends with and the track being placed.
+    auto route = [&]( const std::vector<VECTOR2I>& aMoves, const std::optional<VECTOR2I>& aTakenBack )
+    {
+        m_router->SyncWorld();
+
+        PNS::LINE_PLACER    placer( m_router );
+        PNS::SIZES_SETTINGS sizes;
+        sizes.SetTrackWidth( 250000 );
+        placer.UpdateSizes( sizes );
+        BOOST_REQUIRE( placer.Start( start, startTrack ) );
+
+        for( size_t i = 0; i < aMoves.size(); ++i )
+        {
+            if( i + 1 == aMoves.size() && aTakenBack )
+            {
+                placer.BeginStep();
+                placer.Move( *aTakenBack, nullptr );
+                placer.RollbackStep();
+            }
+
+            placer.Move( aMoves[i], nullptr );
+        }
+
+        PNS::NODE::ITEM_VECTOR removed, added;
+        placer.CurrentNode( true )->GetUpdatedItems( removed, added );
+
+        std::vector<std::string> copper;
+
+        for( const PNS::ITEM* item : added )
+        {
+            if( item->Kind() == PNS::ITEM::SEGMENT_T )
+            {
+                const SEG& seg = static_cast<const PNS::SEGMENT*>( item )->Seg();
+                copper.push_back( std::to_string( item->Net() == routedNet ) + " " + std::to_string( seg.A.x ) + " "
+                                  + std::to_string( seg.A.y ) + " " + std::to_string( seg.B.x ) + " "
+                                  + std::to_string( seg.B.y ) );
+            }
+        }
+
+        std::sort( copper.begin(), copper.end() );
+        copper.push_back( "removed " + std::to_string( removed.size() ) );
+
+        PNS::LINE   trace = placer.Trace();
+        std::string points = "trace";
+
+        for( int i = 0; i < trace.PointCount(); ++i )
+            points += " " + std::to_string( trace.CPoint( i ).x ) + " " + std::to_string( trace.CPoint( i ).y );
+
+        copper.push_back( points );
+
+        m_router->GetWorld()->KillChildren();
+        return copper;
+    };
+
+    VECTOR2I apart( 3000000, 100000 );
+    VECTOR2I nearby( 3000000, 600000 );
+    VECTOR2I against( 3000000, 900000 );
+
+    auto isNeighborShoved = []( const std::vector<std::string>& aCopper )
+    {
+        return std::any_of( aCopper.begin(), aCopper.end(),
+                            []( const std::string& aLine )
+                            {
+                                return aLine.rfind( "0 ", 0 ) == 0;
+                            } );
+    };
+
+    // The step taken back moves the neighbor back, popping the springback node that held it shoved
+    std::vector<std::string> expected = route( { against, nearby }, std::nullopt );
+    std::vector<std::string> actual = route( { against, nearby }, apart );
+    BOOST_CHECK_EQUAL_COLLECTIONS( actual.begin(), actual.end(), expected.begin(), expected.end() );
+    BOOST_CHECK( isNeighborShoved( expected ) );
+
+    // The step taken back shoves the neighbor further, pushing a springback node
+    expected = route( { apart, nearby }, std::nullopt );
+    actual = route( { apart, nearby }, against );
+    BOOST_CHECK_EQUAL_COLLECTIONS( actual.begin(), actual.end(), expected.begin(), expected.end() );
+
+    m_iface->m_syncWorld = nullptr;
 }
 
 
