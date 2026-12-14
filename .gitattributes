@@ -48,6 +48,11 @@ common/libeval/grammar.h    generated
 # msdf-atlasgen bitmap font atlas
 common/gal/opengl/bitmap_font_desc.c    generated
 common/gal/opengl/bitmap_font_img.c     generated
+common/gal/opengl/bitmap_font_xenon_desc.c    generated
+common/gal/opengl/bitmap_font_xenon_img.c     generated
+
+# Font data the bitmap font tools generate: clang-format takes over 1 GB on each, and nearly 5 GB on the largest
+tools/gal_bitmap_font/*.c    generated
 
 # Headers CMake writes from the .md files beside them (cmake/BuildSteps/markdown2C.cmake); the
 # build rewrites them as the generator lays them out, so formatting them would dirty every tree
