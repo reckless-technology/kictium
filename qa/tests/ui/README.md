@@ -82,6 +82,30 @@ A case that asserts how long something takes (the pointer's waits in `case_onlin
 runs alone: `RUN_SERIAL` in `CMakeLists.txt` (#608). Beside other cases its limit measures the neighbors' load, not the
 editor. A new timing case gets the same property.
 
+`RUN_SERIAL` keeps other cases off the machine and cannot keep other jobs off it, which two runners on one machine put
+there (#697): a limit in wall-clock time then measures the neighbor's share of the processors. These cases judge what
+the editor did itself:
+
+- **A wait is taken less the time spent waiting for a processor.** `SchedulingDelay` in the harness reads, every two
+  milliseconds, the time the editor's interface thread, the X server's loop and the sender of the moves have spent
+  runnable and not running (`/proc/<pid>/task/<pid>/schedstat`), and `between()` gives the share that fell in a move's
+  wait. A thread that computes, or blocks on a lock or a sleep, accrues none of it, so a hold of the interface thread
+  stays in the wait that is judged. Where the kernel gives no such file nothing is taken off. Both figures are printed.
+- **Moves are sent to the editor's pace** where the editor's idle work is part of the case (`ui_history_save`): the
+  next move goes five milliseconds after the last was handled. The editor's slices of the kept text run only when no
+  input waits, and a busy machine makes a move cost it more than a fixed clock allows, so moves sent on a clock queue up
+  and the text does not catch up while they last (every wait is then the queue's depth). The moves go on until the save
+  has handed over a snapshot and three seconds more, at least twelve seconds and at most two minutes.
+- **An undo is judged by when the editor makes it**, not by when the screen shows it (`ui_online_drc_drop_undo`): the
+  editor's trace stamps the undo's commit reaching the on-line check on the clock of the sender, and how long the
+  screen took after that holds the processes that capture it and the check's own run, so it is reported only.
+- **The router's wall-clock limits are lifted** for every case (`write_settings` in the harness): the time budget of a
+  whole move (`shove_time_limit` in the scratch `pns.json`, 1 s) and the walk-around's and the topology's timeouts
+  (`PNSProcessClusterTimeout` and `FollowBranchTimeoutMs` in a `kicad_advanced` file, at their maximums), as the PNS
+  frame benchmark's `--no-time-limits` does. A drag or a route that ran out of its budget on a busy machine came out
+  differently from one that did not, and a case that pictures the result (`ui_move_reroute_drag`'s `followed_board`)
+  failed with it (#697).
+
 How many at once: a case is mostly waiting (the wait for a screen to hold still polls twice a second) with bursts of
 work in the editor and in software OpenGL, so about one case per hardware thread keeps a machine busy without starving
 the editors, and every wait is a condition with a minute at least to meet it. CI uses 8, the figure measured clean.
@@ -137,8 +161,8 @@ slower), and `-DKICAD_QA_TIMEOUT_SCALE=<factor>` the cases' own ctest time limit
 | `ui_drc_overlay` | After a Design Rule Checker run against a 100 mil clearance rule, the violating objects are in the DRC color with the background-color pattern, the gap text shows once zoomed close, and no marker glyph is drawn (zoomed to fit, nearer and close up). |
 | `ui_violation_hover` | After a run against a 100 mil clearance rule, the cursor over a violating track puts the violation above the net line of the heads-up display; the right-click Violations submenu lists it, its entry opens the detail box, and Open Rule shows the rule selected in the rules editor (heads-up display, submenu, detail box and editor captured). |
 | `ui_online_drc` | with `editing.online_drc` on in the editor's settings, R10 moved onto a neighbor draws the DRC color on the board with no `T` `D`, one picture of the board is kept, and R10 moved back takes the color away. |
-| `ui_online_drc_whole_board` | On-line DRC on its worker thread (#340), on the largest demo board: a board minimum changed in the rules editor and OK start a check of the whole board, during which the pointer is moved over the canvas ten times a second and no move may wait more than 100 ms before the editor handles it (moves sent through XTest, their handling read from the editor's trace `KICAD_INPUT_TIMES` on the same monotonic clock; publishing the result is reported apart). A second run is stopped by a click on the box's Cancel and the status bar says incomplete (captured). A third, under the violation limit, is let finish, and the on-line markers equal the on-line kinds' markers of a batch run (`C` `C`), as the trace `KICAD_ONLINE_DRC` lists them. The delays are printed with the load average. |
-| `ui_online_drc_drop_undo` | #475: with on-line DRC on, R10 dropped onto a neighbor and `Ctrl+Z` pressed at once; the board must look as it did before the drop within a second of the key, and `Ctrl+Y` brings the drop back. |
+| `ui_online_drc_whole_board` | On-line DRC on its worker thread (#340), on the largest demo board: a board minimum changed in the rules editor and OK start a check of the whole board, during which the pointer is moved over the canvas ten times a second and no move may wait more than 100 ms before the editor handles it, less the time its threads spent waiting for a processor (moves sent through XTest, their handling read from the editor's trace `KICAD_INPUT_TIMES` on the same monotonic clock; publishing the result is reported apart). A second run is stopped by a click on the box's Cancel and the status bar says incomplete (captured). A third, under the violation limit, is let finish, and the on-line markers equal the on-line kinds' markers of a batch run (`C` `C`), as the trace `KICAD_ONLINE_DRC` lists them. The delays are printed with the load average. |
+| `ui_online_drc_drop_undo` | #475: with on-line DRC on, R10 dropped onto a neighbor and `Ctrl+Z` pressed as soon as the drop's commit has reached the on-line check, so that its check is running (the keys go through `XTest`, with no process started between them), then three more times the redo of the drop and `Ctrl+Z` the same way; each undo must reach the on-line check within a second of its key, less the time spent waiting for a processor, so that it does not wait for the check, and the board must look as it did before the drop (how long the screen takes is reported). `Ctrl+Y` brings the drop back. |
 | `ui_drc_dialog` | `T` `D` opens the Design Rule Checker (the title carries the unit). Captured: Report Options, then the Electrical page of Rules To Check (a row for each kind, with Online, Batch and Severity; Online is a dash for a kind that cannot run on-line yet and ticked for the others). A click on the Batch box of Un-Routed Net and on the Online box of Clearance, then OK, and after a save the project holds `unconnected_items` as `ignore` and `rule_online.Clearance` as false; the dialog opened again shows both. Run Design Rule Check... closes the dialog, runs the batch against a 100 mil clearance rule and shows the Messages panel with the rows of the violations (captured). `T` `M` clears the violations, so the panel empties (captured), and `C` `C` runs the check again without a dialog and shows the same rows. |
 | `ui_browse_violations` | `Shift+V` with nothing running shows the Messages panel (captured). With Route Single Track running, the same key opens the via-size popup at the pointer, which `Esc` closes. |
 | `ui_panel_keys` | `F12` hides and shows the selection filter, `F4` hides every pane and shows them again, the panel column captured each time. |
