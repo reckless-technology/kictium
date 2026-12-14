@@ -16,11 +16,12 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """
 The pour properties' Fill page (#298): on a board with one pour, GND Top, saved as None (outline only), the Polygon
-Manager opens with it selected and its properties beside the list. This first pass pictures the whole manager, which
-places the Fill page's tab and controls for the steps that follow it: the page with None and the pour-over row,
-Hatched with Hatch mode, Surround pads with and Min prim length, 45 Degree setting the orientation, and a custom
-orientation clearing the mode. Cancelling the manager leaves the board unwritten. The mode and orientation table is
-the unit test PolygonPours/TheHatchModeReadsBackAsAltiumShowsIt.
+Manager opens with it selected and its properties beside the list. The case reaches the page and its controls by
+keyboard from one click on the notebook's first tab: Ctrl+PgDn twice to the Fill tab, then Tab down the page, which runs
+in reading order. Its pictures: the page with None (Altium's None fields greyed, and the pour-over row under the island
+options); Hatched, with Hatch mode, Surround pads with and Min prim length; 45 Degree, which sets the orientation to 45;
+and an orientation of 30, which leaves Hatch mode blank. Cancelling the manager leaves the board unwritten. The mode and
+orientation table is the unit test PolygonPours/TheHatchModeReadsBackAsAltiumShowsIt.
 """
 
 import os
@@ -32,6 +33,11 @@ import kicad_ui_harness as harness
 
 DIALOG_TITLE = r'Zone Manager|Polygon'
 BOARD_FILE = 'pour_fill.kicad_pcb'
+
+# The one click: the notebook's first tab, Clearances & Pad Connections, from the manager's top left, measured on the
+# Linux picture of the manager as it opens. The tab row sits under Zone name, Net name and Locked, so no row of the
+# Fill page, nor the island and pour-over rows under the notebook, moves it.
+FIRST_TAB = ( 600, 128 )
 
 
 def case( session, arguments ):
@@ -48,12 +54,44 @@ def case( session, arguments ):
     session.wait_idle( None )
     window = session.window_geometry( dialog )
 
-    # The pointer rests above the dialog, so no tool tip or hover is in the picture
-    session.move( window[ 0 ] + 300, max( 0, window[ 1 ] - 20 ) )
-    session.wait_idle( window )
-    session.check_picture( 'manager', window )
+    def press( *keys ):
+        session.key( *keys, window = dialog )
+        session.wait_idle( window )
 
-    # Cancel the manager: the board file has not been written
+    def choose( steps_down ):
+        """Open the focused choice with space and pick its item steps_down from the top (Home, then Down)."""
+        press( 'space' )
+        press( 'Home', *( [ 'Down' ] * steps_down ), 'Return' )
+
+    def picture( name ):
+        # The pointer rests above the dialog, so no tool tip or hover is in the picture
+        session.move( window[ 0 ] + 300, max( 0, window[ 1 ] - 20 ) )
+        session.wait_idle( window )
+        session.check_picture( name, window )
+
+    # The Fill tab, third: the first tab takes the focus, and Ctrl+PgDn moves along the tabs
+    session.click( window[ 0 ] + FIRST_TAB[ 0 ], window[ 1 ] + FIRST_TAB[ 1 ] )
+    session.wait_idle( window )
+    press( 'ctrl+Next', 'ctrl+Next' )
+    picture( 'fill_none' )
+
+    # Tab into the page: Fill mode, first. Hatched is its second item
+    press( 'Tab' )
+    choose( 1 )
+    picture( 'fill_hatched' )
+
+    # Hatch mode, next: 45 Degree, its second item, sets the orientation to 45
+    press( 'Tab' )
+    choose( 1 )
+    picture( 'hatch_45' )
+
+    # Orientation, next: Tab selects its text, and 30 degrees is no mode of Altium's, so Hatch mode goes blank
+    press( 'Tab' )
+    press( 'ctrl+a', '3', '0' )
+    picture( 'hatch_custom' )
+
+    # Off the edited field to Hatch width, then cancel the manager: the board file has not been written
+    press( 'Tab' )
     session.key( 'Escape', window = dialog )
     harness.wait_for( lambda: session.find_window( DIALOG_TITLE ) is None, 20, 'the Polygon Manager to close' )
 
