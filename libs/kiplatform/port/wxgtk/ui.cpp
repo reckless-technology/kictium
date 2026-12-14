@@ -512,6 +512,23 @@ bool KIPLATFORM::UI::IsWindowActive( wxWindow* aWindow )
 }
 
 
+bool KIPLATFORM::UI::HasNativeFocusWithin( wxWindow* aWindow )
+{
+    if( !aWindow || !aWindow->GetHandle() )
+        return false;
+
+    GtkWidget* widget = static_cast<GtkWidget*>( aWindow->GetHandle() );
+    GtkWidget* topLevel = gtk_widget_get_toplevel( widget );
+
+    if( !GTK_IS_WINDOW( topLevel ) )
+        return false;
+
+    GtkWidget* focus = gtk_window_get_focus( GTK_WINDOW( topLevel ) );
+
+    return focus && ( focus == widget || gtk_widget_is_ancestor( focus, widget ) );
+}
+
+
 void KIPLATFORM::UI::StabilizeWindowPosition( wxWindow* aWindow )
 {
     if( !aWindow )

@@ -116,6 +116,15 @@ namespace UI
     bool IsWindowActive( wxWindow* aWindow );
 
     /**
+         * Check whether the platform's own keyboard focus is in the window or in a native widget inside it. On GTK a
+         * control such as wxChoice gives the focus to an inner widget wxWidgets does not watch, so wxWindow::FindFocus()
+         * can return null while the control has the focus. On MSW and OSX this is the window's HasFocus().
+         *
+         * @param aWindow is the window to check
+         */
+    bool HasNativeFocusWithin( wxWindow* aWindow );
+
+    /**
          * Run a function that may change the focus inside a window's top-level window.
          *
          * On Wayland, wxWidgets presents an inactive top-level window when one of its children

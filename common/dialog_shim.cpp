@@ -1810,6 +1810,28 @@ void DIALOG_SHIM::forceInitialFocus()
 }
 
 
+/**
+ * The choice among aParent's descendants that has the platform's keyboard focus, or null.
+ */
+static wxChoice* choiceWithNativeFocus( wxWindow* aParent )
+{
+    for( wxWindow* child : aParent->GetChildren() )
+    {
+        if( wxChoice* choice = dynamic_cast<wxChoice*>( child ) )
+        {
+            if( choice->IsShownOnScreen() && KIPLATFORM::UI::HasNativeFocusWithin( choice ) )
+                return choice;
+        }
+        else if( wxChoice* inner = choiceWithNativeFocus( child ) )
+        {
+            return inner;
+        }
+    }
+
+    return nullptr;
+}
+
+
 void DIALOG_SHIM::OnActivate( wxActivateEvent& aEvent )
 {
     // Null FindFocus() means focus landed on a non-wx element (WM title bar, GTK tab strip)
@@ -1825,7 +1847,13 @@ void DIALOG_SHIM::OnActivate( wxActivateEvent& aEvent )
 
                     if( dlg && KIPLATFORM::UI::IsWindowActive( dlg ) && wxWindow::FindFocus() == nullptr )
                     {
-                        dlg->forceInitialFocus();
+                        // A choice keeps the focus it has: wxGTK watches the GtkComboBox, but GTK focuses the
+                        // combo's inner button, so FindFocus() is null while a choice has the focus, as when its
+                        // pop-up has just closed. Tell wx where the focus is rather than move it.
+                        if( wxChoice* choice = choiceWithNativeFocus( dlg ) )
+                            choice->SetFocus();
+                        else
+                            dlg->forceInitialFocus();
                     }
                 } );
     }
