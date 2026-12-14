@@ -189,7 +189,7 @@ BOOST_AUTO_TEST_CASE( TwoRowsMayNotGiveOneName )
 }
 
 
-BOOST_AUTO_TEST_CASE( TheDialogReadsTheFileAndOffersToGenerate )
+BOOST_FIXTURE_TEST_CASE( TheDialogReadsTheFileAndOffersToGenerate, KI_TEST::WINDOW_APP_FIXTURE )
 {
     if( !KI_TEST::CanDoDisplayTests() )
         return;
