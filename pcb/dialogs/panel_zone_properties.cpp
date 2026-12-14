@@ -714,7 +714,7 @@ void PANEL_ZONE_PROPERTIES::buildAltiumPourOptions()
         // Altium's None tab adds Track width to the rows above, which it shares. A pour here that is None is never
         // filled, so the row is greyed, and it shows Altium's one track width: KiCad's hatch width.
         const wxString unused = _( "Not used: a pour with no fill has only its outline" );
-        int            row = 9;
+        const int      row = 9;
 
         wxStaticText* trackWidthLabel = new wxStaticText( page, wxID_ANY, _( "Track width:" ) );
         wxTextCtrl*   trackWidthCtrl = new wxTextCtrl( page, wxID_ANY, wxEmptyString );
@@ -735,23 +735,30 @@ void PANEL_ZONE_PROPERTIES::buildAltiumPourOptions()
         fillGrid->Add( trackWidthUnits, wxGBPosition( row, 2 ), wxGBSpan( 1, 1 ),
                        wxALIGN_CENTER_VERTICAL | wxBOTTOM | wxRIGHT, 5 );
         m_noFillTrackWidth = std::make_unique<UNIT_BINDER>( m_frame, trackWidthLabel, trackWidthCtrl, trackWidthUnits );
-        ++row;
 
-        // Arc approximation is the board's maximum error in KiCad, not each pour's
-        const int maxError = m_frame->GetBoard()->GetDesignSettings().m_MaxError;
+        // Arc approximation and Optimal void rotation go under the hatch offset overrides and their buttons, in that
+        // column's spare height, so the page is no taller than its hatch rows and the manager's table below keeps
+        // its rows on a 1080p screen
+        if( wxSizer* offsetColumn = m_offsetOverridesLabel->GetContainingSizer() )
+        {
+            // Arc approximation is the board's maximum error in KiCad, not each pour's
+            const int   maxError = m_frame->GetBoard()->GetDesignSettings().m_MaxError;
+            wxBoxSizer* arcRow = new wxBoxSizer( wxHORIZONTAL );
 
-        fillGrid->Add( new wxStaticText( page, wxID_ANY, _( "Arc approximation:" ) ), wxGBPosition( row, 0 ),
-                       wxGBSpan( 1, 1 ), wxALIGN_CENTER_VERTICAL | wxLEFT | wxTOP, 5 );
-        fillGrid->Add( new wxStaticText( page, wxID_ANY,
-                                         wxString::Format( _( "%s (board setting)" ),
-                                                           m_frame->MessageTextFromValue( maxError ) ) ),
-                       wxGBPosition( row, 1 ), wxGBSpan( 1, 2 ), wxALIGN_CENTER_VERTICAL | wxLEFT | wxTOP, 5 );
-        ++row;
+            arcRow->Add( new wxStaticText( page, wxID_ANY, _( "Arc approximation:" ) ), 0,
+                         wxALIGN_CENTER_VERTICAL | wxRIGHT, 5 );
+            arcRow->Add( new wxStaticText( page, wxID_ANY,
+                                           wxString::Format( _( "%s (board setting)" ),
+                                                             m_frame->MessageTextFromValue( maxError ) ) ),
+                         0, wxALIGN_CENTER_VERTICAL );
+            offsetColumn->Add( arcRow, 0, wxLEFT | wxRIGHT | wxTOP, 5 );
 
-        m_cbOptimalVoidRotation = new wxCheckBox( page, wxID_ANY, _( "Optimal void rotation" ) );
-        m_cbOptimalVoidRotation->Enable( false );
-        m_cbOptimalVoidRotation->SetToolTip( _( "Not available yet: what Altium does with it has not been captured" ) );
-        fillGrid->Add( m_cbOptimalVoidRotation, wxGBPosition( row, 0 ), wxGBSpan( 1, 3 ), wxLEFT | wxTOP, 5 );
+            m_cbOptimalVoidRotation = new wxCheckBox( page, wxID_ANY, _( "Optimal void rotation" ) );
+            m_cbOptimalVoidRotation->Enable( false );
+            m_cbOptimalVoidRotation->SetToolTip(
+                    _( "Not available yet: what Altium does with it has not been captured" ) );
+            offsetColumn->Add( m_cbOptimalVoidRotation, 0, wxLEFT | wxRIGHT | wxTOP | wxBOTTOM, 5 );
+        }
 
         // Tab runs down the page as it reads: Fill mode, Hatch mode, KiCad's hatch rows, then Surround pads with and
         // Min prim length. Created after the base page, they would otherwise come last.
