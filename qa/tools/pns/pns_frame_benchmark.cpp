@@ -216,6 +216,7 @@ struct OPTIONS
     int                      m_warmupRoutes = 2;
     int                      m_repetitions = 4;
     int                      m_onlyRoute = -1; ///< replay only this counted route, and no warm-up (for profiling)
+    int                      m_moveStride = 1; ///< deliver every this many moves of a path, and its last
     bool                     m_listPaths = false;
     bool                     m_noTimeLimits = false;   ///< lift the move's time budget, for comparing results
     std::vector<int>         m_retraceNear = { 1, 4 }; ///< counted routes whose neighborhoods the retraces are in
@@ -735,6 +736,8 @@ void printUsage()
             "                       (default 1,4)\n"
             "  --retrace-count N    retraces, and nudges, in each neighborhood (default 4)\n"
             "  --list-paths         print where each route and drag starts\n"
+            "  --move-stride N      deliver only every Nth move of each path, and its last, as a faster cursor\n"
+            "                       would; the CSV keeps each move's index in the full path (default 1)\n"
             "  --no-time-limits     lift the move's time budget (see below), so results do not depend on speed\n"
             "  --csv FILE           write one line per move: scenario,repetition,route,move,milliseconds,x,y,\n"
             "                       did_move,result,head_length,added_length,hit_deadline (x, y and lengths in\n"
@@ -789,6 +792,8 @@ bool parseOptions( int aArgc, char** aArgv, OPTIONS& aOptions )
             aOptions.m_noTimeLimits = true;
         else if( argument == "--only-route" && hasValue )
             aOptions.m_onlyRoute = std::stoi( aArgv[++i] );
+        else if( argument == "--move-stride" && hasValue )
+            aOptions.m_moveStride = std::stoi( aArgv[++i] );
         else if( argument == "--scenarios" && hasValue )
         {
             std::string list = aArgv[++i];
@@ -810,7 +815,7 @@ bool parseOptions( int aArgc, char** aArgv, OPTIONS& aOptions )
     }
 
     return !aOptions.m_boardPath.empty() && aOptions.m_routes > 0 && aOptions.m_moves > 0 && aOptions.m_repetitions > 0
-           && aOptions.m_warmupRoutes >= 0 && aOptions.m_retraceCount >= 0;
+           && aOptions.m_moveStride > 0 && aOptions.m_warmupRoutes >= 0 && aOptions.m_retraceCount >= 0;
 }
 
 } // namespace
@@ -1237,6 +1242,11 @@ int main( int aArgc, char** aArgv )
 
             for( size_t moveIndex = 0; moveIndex < aPath.m_moves.size(); ++moveIndex )
             {
+                bool isLastMove = moveIndex + 1 == aPath.m_moves.size();
+
+                if( !isLastMove && ( moveIndex + 1 ) % static_cast<size_t>( options.m_moveStride ) != 0 )
+                    continue;
+
                 auto   begin = std::chrono::steady_clock::now();
                 bool   didMove = router.Move( aPath.m_moves[moveIndex], nullptr );
                 double milliseconds =
