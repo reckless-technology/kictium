@@ -315,6 +315,7 @@ bool DRAGGER::Start( const VECTOR2I& aP, ITEM_SET& aPrimitives )
     m_currentMode = Settings().Mode();
     m_freeAngleMode = ( m_mode & DM_FREE_ANGLE );
     m_forceMarkObstaclesMode = false;
+    m_grabPoint = aP;
     m_lastValidPoint = aP;
 
     m_mouseTrailTracer.Clear();
@@ -323,12 +324,7 @@ bool DRAGGER::Start( const VECTOR2I& aP, ITEM_SET& aPrimitives )
     m_preDragNode = m_world->Branch();
 
     if( m_currentMode == RM_Shove && !m_freeAngleMode )
-    {
-        m_shove = std::make_unique<SHOVE>( m_preDragNode, Router() );
-        m_shove->SetLogger( Logger() );
-        m_shove->SetDebugDecorator( Dbg() );
-        m_shove->SetDefaultShovePolicy( SHOVE::SHP_SHOVE );
-    }
+        m_shove = makeShove();
 
     startItem->Unmark( MK_LOCKED );
 
@@ -353,6 +349,16 @@ bool DRAGGER::Start( const VECTOR2I& aP, ITEM_SET& aPrimitives )
 
     default: return false;
     }
+}
+
+
+std::unique_ptr<SHOVE> DRAGGER::makeShove()
+{
+    std::unique_ptr<SHOVE> shove = std::make_unique<SHOVE>( m_preDragNode, Router() );
+    shove->SetLogger( Logger() );
+    shove->SetDebugDecorator( Dbg() );
+    shove->SetDefaultShovePolicy( SHOVE::SHP_SHOVE );
+    return shove;
 }
 
 
@@ -1007,54 +1013,71 @@ bool DRAGGER::FixRoute( bool aForceCommit )
 }
 
 
+bool DRAGGER::dragInMode( const VECTOR2I& aP )
+{
+    switch( m_currentMode )
+    {
+    case RM_MarkObstacles: return dragMarkObstacles( aP );
+    case RM_Shove: return dragShove( aP );
+    case RM_Walkaround: return dragWalkaround( aP );
+    default: return false;
+    }
+}
+
+
+bool DRAGGER::canDragAtGrabPoint()
+{
+    // A trial drag to the grab point. It shoves with a shove of its own and puts back what it changes, so the drag's
+    // first move starts from the same state with or without it.
+    std::unique_ptr<SHOVE> shove = std::move( m_shove );
+    VIA_HANDLE             draggedVia = m_draggedVia;
+    LINE                   lastDragSolution = m_lastDragSolution;
+    bool                   dragStatus = m_dragStatus;
+
+    if( shove )
+        m_shove = makeShove();
+
+    bool canDrag = dragInMode( m_grabPoint );
+
+    delete m_lastNode;
+    m_lastNode = nullptr;
+    m_draggedItems.Clear();
+    m_lastDragSolution = std::move( lastDragSolution );
+    m_draggedVia = draggedVia;
+    m_dragStatus = dragStatus;
+    m_shove = std::move( shove );
+
+    return canDrag;
+}
+
+
 bool DRAGGER::Drag( const VECTOR2I& aP )
 {
     m_mouseTrailTracer.AddTrailPoint( aP );
 
-    bool firstDrag = m_lastNode == nullptr;
-    bool ret = false;
+    // Whether the drag can resolve collisions is decided where the item was grabbed, not at the first move
+    // delivered, so a fast drag and a slow one along the same path run in the same mode. If it can't resolve them
+    // there, the rest of the drag only highlights collisions.
+    bool isFirstDrag = m_lastNode == nullptr;
 
-    if( m_freeAngleMode || m_forceMarkObstaclesMode )
-    {
-        ret = dragMarkObstacles( aP );
-    }
-    else
-    {
-        switch( m_currentMode )
-        {
-        case RM_MarkObstacles: ret = dragMarkObstacles( aP ); break;
-        case RM_Shove: ret = dragShove( aP ); break;
-        case RM_Walkaround: ret = dragWalkaround( aP ); break;
-        default: break;
-        }
-    }
+    if( isFirstDrag && !m_freeAngleMode && m_currentMode != RM_MarkObstacles && !canDragAtGrabPoint() )
+        m_forceMarkObstaclesMode = true;
+
+    bool ret = m_freeAngleMode || m_forceMarkObstaclesMode ? dragMarkObstacles( aP ) : dragInMode( aP );
 
     if( ret )
     {
         m_lastValidPoint = aP;
     }
-    else
+    else if( m_lastNode )
     {
-        if( firstDrag )
-        {
-            // First collision resolution failed, switch to highlight mode
-            m_forceMarkObstaclesMode = true;
-
-            ret = dragMarkObstacles( aP );
-
-            if( ret )
-                m_lastValidPoint = aP;
-        }
-        else if( m_lastNode )
-        {
-            // Restore last solution
-            NODE* parent = m_lastNode->GetParent()->Branch();
-            delete m_lastNode;
-            m_lastNode = parent;
-            m_draggedItems.Clear();
-            m_lastDragSolution.ClearLinks();
-            m_lastNode->Add( m_lastDragSolution );
-        }
+        // Restore last solution
+        NODE* parent = m_lastNode->GetParent()->Branch();
+        delete m_lastNode;
+        m_lastNode = parent;
+        m_draggedItems.Clear();
+        m_lastDragSolution.ClearLinks();
+        m_lastNode->Add( m_lastDragSolution );
     }
 
     return ret;

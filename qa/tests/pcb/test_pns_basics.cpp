@@ -32,6 +32,7 @@
 #include <padstack.h>
 
 #include <geometry/shape_circle.h>
+#include <geometry/shape_rect.h>
 #include <geometry/shape_arc.h>
 #include <geometry/eda_angle.h>
 #include <router/pns_block_dragger.h>
@@ -1095,6 +1096,74 @@ static std::unique_ptr<PNS::NODE> makeTestWorld( PNS::RULE_RESOLVER* aResolver )
     world->SetRuleResolver( aResolver );
 
     return world;
+}
+
+
+// Whether a walk-around drag falls back to highlighting collisions is decided where the track was grabbed, so a slow
+// drag (every move delivered) and a fast one (only the last) along the same path run in the same mode (#696).
+BOOST_FIXTURE_TEST_CASE( PNSDragModeIsDecidedAtTheGrabPoint, PNS_TEST_FIXTURE )
+{
+    PNS::ROUTING_SETTINGS settings( nullptr, "" );
+    settings.SetMode( PNS::RM_Walkaround );
+    m_router->LoadSettings( &settings );
+
+    PNS::NET_HANDLE trackNet = (PNS::NET_HANDLE) 1;
+    PNS::NET_HANDLE blockNet = (PNS::NET_HANDLE) 2;
+    VECTOR2I        fixedEnd( -5000000, 0 );
+    VECTOR2I        freeEnd( 0, 0 );
+
+    // Drags the free end of a track through aMoves, beside a block of another net, and reports whether the drag
+    // ended up highlighting collisions.
+    auto isHighlighting = [&]( const SHAPE_RECT& aBlock, const std::vector<VECTOR2I>& aMoves )
+    {
+        std::unique_ptr<PNS::NODE> world = makeTestWorld( &m_ruleResolver );
+        PNS::SEGMENT*              track = makeTestTrack( fixedEnd, freeEnd, trackNet );
+        PNS::SOLID*                block = new PNS::SOLID;
+
+        // SetPos() moves the shape, so it goes first
+        block->SetPos( aBlock.Centre() );
+        block->SetShape( aBlock.Clone() );
+        block->SetLayers( PNS_LAYER_RANGE( F_Cu ) );
+        block->SetNet( blockNet );
+
+        world->AddRaw( track );
+        world->AddRaw( block );
+
+        PNS::DRAGGER dragger( m_router );
+        dragger.SetWorld( world.get() );
+
+        PNS::ITEM_SET items;
+        items.Add( track );
+        BOOST_REQUIRE( dragger.Start( freeEnd, items ) );
+
+        for( const VECTOR2I& move : aMoves )
+            dragger.Drag( move );
+
+        bool dragStatus = false;
+        bool isForced = dragger.GetForceMarkObstaclesMode( &dragStatus );
+
+        world->KillChildren();
+        return isForced;
+    };
+
+    // Moves of 0.25 mm square to the track, from the grab point out to 3 mm.
+    std::vector<VECTOR2I> moves;
+
+    for( int y = 250000; y <= 3000000; y += 250000 )
+        moves.emplace_back( 0, y );
+
+    // A block 2 mm above the free end: the drag starts clear of it and ends inside it, where the end can't go.
+    SHAPE_RECT blockAbove( VECTOR2I( -1000000, 2000000 ), 2000000, 2000000 );
+
+    BOOST_CHECK( !isHighlighting( blockAbove, moves ) );
+    BOOST_CHECK( !isHighlighting( blockAbove, { moves.back() } ) );
+
+    // A wall across the track, too long to walk around: the drag can't resolve it where it was grabbed, so it
+    // highlights.
+    SHAPE_RECT wallAcross( VECTOR2I( -3000000, -500000000 ), 1000000, 1000000000 );
+
+    BOOST_CHECK( isHighlighting( wallAcross, moves ) );
+    BOOST_CHECK( isHighlighting( wallAcross, { moves.back() } ) );
 }
 
 
