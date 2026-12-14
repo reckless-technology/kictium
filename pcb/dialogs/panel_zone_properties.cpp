@@ -755,8 +755,7 @@ void PANEL_ZONE_PROPERTIES::buildAltiumPourOptions()
 
             m_cbOptimalVoidRotation = new wxCheckBox( page, wxID_ANY, _( "Optimal void rotation" ) );
             m_cbOptimalVoidRotation->Enable( false );
-            m_cbOptimalVoidRotation->SetToolTip(
-                    _( "Not available yet: what Altium does with it has not been captured" ) );
+            m_cbOptimalVoidRotation->SetToolTip( _( "Not built yet: Kictium does not do this" ) );
             offsetColumn->Add( m_cbOptimalVoidRotation, 0, wxLEFT | wxRIGHT | wxTOP | wxBOTTOM, 5 );
         }
 
