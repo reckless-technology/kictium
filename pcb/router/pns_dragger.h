@@ -142,6 +142,14 @@ private:
     bool  tryWalkaround( NODE* aNode, LINE& aOrig, LINE& aWalk );
     VVIA* checkVirtualVia( const VECTOR2D& aP, SEGMENT* aSeg );
 
+    /// Drags to aP in the router's mode: shove, walk around, or highlight collisions.
+    bool dragInMode( const VECTOR2I& aP );
+
+    /// Whether the router's mode can drag the item where it was grabbed. Leaves the drag as it was.
+    bool canDragAtGrabPoint();
+
+    std::unique_ptr<SHOVE> makeShove();
+
     /// When the cursor is unreachable (e.g. inside a colliding hull), find the best
     /// anchor vertex to preserve through optimizer.
     VECTOR2I bestAnchorForPoint( const SHAPE_LINE_CHAIN& aLine, const VECTOR2I& aP ) const;
@@ -163,6 +171,7 @@ private:
     bool                   m_dragStatus;
     PNS_MODE               m_currentMode;
     ITEM_SET               m_origViaConnections;
+    VECTOR2I               m_grabPoint; ///< Where the drag started; decides the drag's mode
     VECTOR2D               m_lastValidPoint;
 
     /// Contains the list of items that are currently modified by the dragger
