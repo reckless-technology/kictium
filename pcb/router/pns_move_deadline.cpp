@@ -18,6 +18,8 @@
 
 #include "pns_move_deadline.h"
 
+#include <wx/debug.h>
+
 namespace PNS
 {
 
@@ -34,7 +36,11 @@ MOVE_DEADLINE::SCOPE::SCOPE( MOVE_DEADLINE& aDeadline, int aBudgetMilliseconds )
     if( !m_isOutermost )
         return;
 
-    aDeadline.m_deadline = CLOCK::now() + std::chrono::milliseconds( aBudgetMilliseconds );
+    wxASSERT_MSG( !aDeadline.m_isSuspended, wxT( "a suspended step's deadline cannot start another step" ) );
+
+    aDeadline.m_suspendedTime = CLOCK::duration::zero();
+    aDeadline.m_isSuspended = false;
+    aDeadline.m_deadline = aDeadline.activeNow() + std::chrono::milliseconds( aBudgetMilliseconds );
     aDeadline.m_wasReached = false;
     aDeadline.m_isRunning = true;
     currentDeadline = &aDeadline;
@@ -59,7 +65,7 @@ bool MOVE_DEADLINE::IsExpired() const
     if( m_wasReached )
         return true;
 
-    m_wasReached = CLOCK::now() >= m_deadline;
+    m_wasReached = activeNow() >= m_deadline;
     return m_wasReached;
 }
 
@@ -67,6 +73,33 @@ bool MOVE_DEADLINE::IsExpired() const
 bool MOVE_DEADLINE::IsCurrentExpired()
 {
     return currentDeadline != nullptr && currentDeadline->IsExpired();
+}
+
+
+MOVE_DEADLINE::CLOCK::time_point MOVE_DEADLINE::StepNow()
+{
+    return currentDeadline != nullptr ? currentDeadline->activeNow() : CLOCK::now();
+}
+
+
+void MOVE_DEADLINE::Suspend()
+{
+    wxCHECK_RET( m_isRunning && !m_isSuspended && currentDeadline == this,
+                 wxT( "Suspend() needs the step in progress on this thread" ) );
+
+    m_suspendedSince = CLOCK::now();
+    m_isSuspended = true;
+    currentDeadline = nullptr;
+}
+
+
+void MOVE_DEADLINE::Resume()
+{
+    wxCHECK_RET( m_isSuspended && currentDeadline == nullptr, wxT( "Resume() needs a suspended step and no other" ) );
+
+    m_suspendedTime += CLOCK::now() - m_suspendedSince;
+    m_isSuspended = false;
+    currentDeadline = this;
 }
 
 } // namespace PNS

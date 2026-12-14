@@ -20,6 +20,7 @@
 #include <qa_utils/wx_utils/unit_test_utils.h>
 #include <settings/settings_manager.h>
 #include <optional>
+#include <thread>
 
 #include <pcb/board.h>
 #include <pcb/pad.h>
@@ -2578,6 +2579,34 @@ BOOST_AUTO_TEST_CASE( PNSMoveDeadlineInsideAnotherStepKeepsTheOuterDeadline )
     BOOST_CHECK( !PNS::MOVE_DEADLINE::IsCurrentExpired() );
     BOOST_CHECK( outer.WasReached() );
     BOOST_CHECK( !inner.WasReached() );
+}
+
+
+BOOST_AUTO_TEST_CASE( PNSMoveDeadlineDoesNotCountSuspendedTime )
+{
+    using namespace std::chrono_literals;
+
+    PNS::MOVE_DEADLINE deadline;
+
+    {
+        PNS::MOVE_DEADLINE::SCOPE step( deadline, 300 );
+        auto                      activeStart = PNS::MOVE_DEADLINE::StepNow();
+
+        // While suspended, no step is in progress, and the step clock is the steady clock
+        deadline.Suspend();
+        BOOST_CHECK( !PNS::MOVE_DEADLINE::IsCurrentExpired() );
+        std::this_thread::sleep_for( 600ms );
+        deadline.Resume();
+
+        // Twice the budget has passed on the steady clock, but almost none of it on the step's clock
+        BOOST_CHECK( !PNS::MOVE_DEADLINE::IsCurrentExpired() );
+        BOOST_CHECK( PNS::MOVE_DEADLINE::StepNow() - activeStart < 300ms );
+
+        std::this_thread::sleep_for( 400ms );
+        BOOST_CHECK( PNS::MOVE_DEADLINE::IsCurrentExpired() );
+    }
+
+    BOOST_CHECK( deadline.WasReached() );
 }
 
 
