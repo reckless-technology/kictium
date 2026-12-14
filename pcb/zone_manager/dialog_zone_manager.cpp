@@ -58,11 +58,13 @@
 #include <drc/rule_editor/drc_polygon_connect.h>
 #include <drc/rule_editor/drc_rule_document.h>
 #include <drc/rule_editor/drc_rule_view.h>
+#include <wx/arrstr.h>
 #include <wx/choicdlg.h>
 #include <wx/menu.h>
 #include <wx/settings.h>
 #include <wx/sizer.h>
 #include <wx/textdlg.h>
+#include <wx/variant.h>
 
 
 DIALOG_ZONE_MANAGER::DIALOG_ZONE_MANAGER( PCB_BASE_FRAME* aParent ) :
@@ -186,17 +188,22 @@ DIALOG_ZONE_MANAGER::DIALOG_ZONE_MANAGER( PCB_BASE_FRAME* aParent ) :
                 m_zonePreviewNotebook->OnZoneSelectionChanged( aClone );
             } );
 
-    // Every column at least as wide as its header, so each header shows in full, and the list as wide as its columns
-    // and a vertical scroll bar, so the dialog's default size has no horizontal scroll bar. A header's text is
-    // measured in the list's font; the padding covers the header button's margins on each platform, and the slack
-    // the list's frame and its rules between columns.
+    m_modelZonesOverview = new MODEL_ZONES_OVERVIEW( this, m_pcbFrame, m_zoneSettingsBag );
+
+    // Every column at least as wide as its header and its widest cell, so no header or cell is cut, and the list as
+    // wide as its columns and a vertical scroll bar, so the dialog's default size has no horizontal scroll bar. Text is
+    // measured in the list's font; the paddings cover a header button's and a cell's margins on each platform, and the
+    // slack the list's frame and its rules between columns. A text column stops at maximumTextColumnWidth, so a pour on
+    // many layers cannot push the properties off the screen.
     const int headerPadding = FromDIP( 24 );
+    const int cellPadding = FromDIP( 16 );
+    const int maximumTextColumnWidth = FromDIP( 320 );
     int       listWidth = wxSystemSettings::GetMetric( wxSYS_VSCROLL_X, m_viewZonesOverview ) + FromDIP( 12 );
 
     for( const auto& [k, v] : MODEL_ZONES_OVERVIEW::GetColumnNames() )
     {
-        // The least each column needs for its contents; Name, Net and Layers take the list's default width
-        int width = FromDIP( 80 );
+        // The least each column needs for its contents
+        int width = FromDIP( 50 );
 
         switch( k )
         {
@@ -209,27 +216,65 @@ DIALOG_ZONE_MANAGER::DIALOG_ZONE_MANAGER( PCB_BASE_FRAME* aParent ) :
         default: break;
         }
 
-        width = std::max( width, m_viewZonesOverview->GetTextExtent( v ).x + headerPadding );
+        wxString title = v;
+
+#ifdef __WXGTK__
+        // GTK's header breaks a title at a line feed, so Altium's long title takes two lines and not the width of one
+        if( k == MODEL_ZONES_OVERVIEW::IGNORE_ONLINE_DRC )
+            title.Replace( wxS( " DRC " ), wxS( "\nDRC " ), false );
+#endif
+
+        for( const wxString& line : wxSplit( title, '\n', '\0' ) )
+            width = std::max( width, m_viewZonesOverview->GetTextExtent( line ).x + headerPadding );
+
+        if( !MODEL_ZONES_OVERVIEW::IsCheckColumn( k ) )
+        {
+            for( unsigned row = 0; row < m_modelZonesOverview->GetCount(); ++row )
+            {
+                wxVariant value;
+                m_modelZonesOverview->GetValueByRow( value, row, k );
+                int cellWidth = 0;
+
+                if( k == MODEL_ZONES_OVERVIEW::LAYERS )
+                {
+                    // The layers' color bar, then their names
+                    wxDataViewIconText iconText;
+                    iconText << value;
+                    cellWidth =
+                            m_viewZonesOverview->GetTextExtent( iconText.GetText() ).x + FromDIP( LAYER_BAR_WIDTH + 4 );
+                }
+                else
+                {
+                    cellWidth = m_viewZonesOverview->GetTextExtent( value.GetString() ).x;
+                }
+
+                width = std::max( width, std::min( cellWidth + cellPadding, maximumTextColumnWidth ) );
+            }
+        }
+
         listWidth += width;
 
         if( k == MODEL_ZONES_OVERVIEW::LAYERS )
         {
-            m_viewZonesOverview->AppendIconTextColumn( v, k, wxDATAVIEW_CELL_INERT, width );
+            m_viewZonesOverview->AppendIconTextColumn( title, k, wxDATAVIEW_CELL_INERT, width );
         }
         else if( MODEL_ZONES_OVERVIEW::IsCheckColumn( k ) )
         {
             // Modified is the pour's state, not a choice
             const wxDataViewCellMode mode =
                     k == MODEL_ZONES_OVERVIEW::MODIFIED ? wxDATAVIEW_CELL_INERT : wxDATAVIEW_CELL_ACTIVATABLE;
-            m_viewZonesOverview->AppendToggleColumn( v, k, mode, width, wxALIGN_CENTER );
+            m_viewZonesOverview->AppendToggleColumn( title, k, mode, width, wxALIGN_CENTER );
         }
         else
-            m_viewZonesOverview->AppendTextColumn( v, k, wxDATAVIEW_CELL_INERT, width );
+            m_viewZonesOverview->AppendTextColumn( title, k, wxDATAVIEW_CELL_INERT, width );
     }
 
     m_viewZonesOverview->SetMinSize( wxSize( listWidth, -1 ) );
 
-    m_modelZonesOverview = new MODEL_ZONES_OVERVIEW( this, m_pcbFrame, m_zoneSettingsBag );
+    // The list takes the width its columns need and the pour's properties the rest
+    if( wxSizerItem* listItem = m_sizerTop->GetItem( m_listPanel ) )
+        listItem->SetProportion( 0 );
+
     m_viewZonesOverview->AssociateModel( m_modelZonesOverview.get() );
     m_modelZonesOverview->SetOnCheck(
             [this]( ZONE* aClone, POLYGON_POURS::POUR_CHANGE aChange )
