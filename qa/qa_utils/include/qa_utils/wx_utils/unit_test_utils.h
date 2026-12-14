@@ -31,12 +31,14 @@
 #include <set>
 #include <vector>
 
-#include <wx/app.h>
 #include <wx/gdicmn.h>
 #include <wx/log.h>
 #include <wx/string.h>
 
 #include <wx_log_utils.h>
+
+class wxApp;
+class wxAppConsole;
 
 
 template <class T>

@@ -21,6 +21,7 @@
 
 #include <fstream>
 
+#include <wx/app.h>
 #include <wx/filename.h>
 #include <wx/utils.h>
 
