@@ -1924,9 +1924,9 @@ SHOVE::SHOVE_STATUS SHOVE::shoveMainLoop()
         pushLineStack( LINE( m_draggedVia ) );
     }
 
-    // On the large-board benchmark no shove that succeeds goes more than 42 iterations without progress, while every
-    // shove that reaches the iteration limit has stalled well before it (#545)
-    constexpr int STALL_ITERATION_LIMIT = 60;
+    // On the dense demo boards no shove that succeeds goes more than 46 iterations without progress, while every
+    // shove that reaches the iteration limit stalls for at least 100 iterations before it (#545)
+    constexpr int STALL_ITERATION_LIMIT = 80;
     size_t        shovedLineCount = m_rootLineHistoryEntries.size();
     size_t        lowWaterDepth = m_lineStack.size();
     int           iterationsWithoutProgress = 0;
