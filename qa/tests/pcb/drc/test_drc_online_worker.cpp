@@ -1166,7 +1166,7 @@ BOOST_FIXTURE_TEST_CASE( ACanceledRunAfterARulesChangeLeavesTheMarkersAndOverlay
 // Destroying the worker in the middle of a whole-board run on the largest demo returns within the cancel latency of
 // a run plus what destroying an idle worker costs (freeing the copy of the board, on the worker's thread, before the
 // join returns): the run in flight does not hold the interface thread up.  The two are sampled in alternating pairs
-// of workers made alike, and the allowance for the difference is the baseline's own spread when that is over 100 ms.
+// of workers made alike, and compared by the least of each (freeing the copy is noisy, and the noise only adds).
 BOOST_FIXTURE_TEST_CASE( DestroyingTheWorkerMidRunReturnsWithinTheCancelLatency, ONLINE_WORKER_FIXTURE )
 {
     load( "../../../demos/jetson-agx-thor-baseboard/jetson-agx-thor-baseboard", false );
@@ -1213,6 +1213,7 @@ BOOST_FIXTURE_TEST_CASE( DestroyingTheWorkerMidRunReturnsWithinTheCancelLatency,
 
     std::vector<double> cancelMs;
     std::vector<double> destroyMs;
+    std::vector<double> earlyDestroyMs;
     std::vector<double> idleDestroyMs;
 
     auto pointOf = [&]( int aSample )
@@ -1270,25 +1271,37 @@ BOOST_FIXTURE_TEST_CASE( DestroyingTheWorkerMidRunReturnsWithinTheCancelLatency,
         m_worker.reset();
 
         if( wasRunning )
+        {
             destroyMs.push_back( msSince( start ) );
+
+            if( aSample < samples / 2 )
+                earlyDestroyMs.push_back( destroyMs.back() );
+        }
     };
 
-    for( int ii = 0; ii < samples; ++ii )
+    // A destroy counts as mid-run only if the run was still going when it was made (a run that finished first is not
+    // a sample of what is tested, and on a loaded machine it happens), so pairs are made until there are enough
+    // of them, up to a limit; the ones made in the first half of the run are what is judged
+    for( int ii = 0; ii < 4 * samples
+                     && ( static_cast<int>( destroyMs.size() ) < samples
+                          || static_cast<int>( earlyDestroyMs.size() ) < samples / 2 );
+         ++ii )
     {
         if( ii % 2 == 0 )
         {
             destroyIdle();
-            destroyMidRun( ii );
+            destroyMidRun( ii % samples );
         }
         else
         {
-            destroyMidRun( ii );
+            destroyMidRun( ii % samples );
             destroyIdle();
         }
     }
 
     BOOST_REQUIRE( !cancelMs.empty() );
     BOOST_REQUIRE( !destroyMs.empty() );
+    BOOST_REQUIRE( !earlyDestroyMs.empty() );
 
     auto describe = []( std::vector<double> aValues )
     {
@@ -1302,21 +1315,24 @@ BOOST_FIXTURE_TEST_CASE( DestroyingTheWorkerMidRunReturnsWithinTheCancelLatency,
     BOOST_TEST_MESSAGE( "destroying an idle worker: " << describe( idleDestroyMs ) );
     BOOST_TEST_MESSAGE( "destroying the worker mid-run: " << describe( destroyMs ) );
 
-    // On a shared machine a single sample can stall on the allocator: the medians are compared, the worst reported
-    auto median = []( std::vector<double> aValues )
-    {
-        std::sort( aValues.begin(), aValues.end() );
-        return aValues[aValues.size() / 2];
-    };
-
+    // What a destroy costs with nothing in its way is the cost of freeing the copy, and anything else a sample holds
+    // (other jobs on the machine, the allocator returning memory to the system, the run's threads on the same cores)
+    // only adds to that, by 100 ms and more from one sample to the next.  A median of eight is a draw from that
+    // noise, and the medians of two sets of eight differ by it: #689 saw 120 ms on a Linux CI machine, with the worst
+    // cancel under 8 ms, though a worker destroyed mid-run and one destroyed idle free the same copy (3 ms apart in
+    // the median over 30 runs on a Linux development machine).  So the least of each set is compared, which is the
+    // cost with the least in the way.  The mid-run set is the destroys made in the first half of the run: a destroy
+    // that waited for the run would add its remainder to each, and the least of those is over half a run (600 ms
+    // there), where over the whole run the least is the destroy nearest the end, which waits for almost nothing.
     double worstCancel = *std::max_element( cancelMs.begin(), cancelMs.end() );
-    double idle = median( idleDestroyMs );
-    double midRun = median( destroyMs );
+    double idle = *std::min_element( idleDestroyMs.begin(), idleDestroyMs.end() );
+    double midRun = *std::min_element( earlyDestroyMs.begin(), earlyDestroyMs.end() );
+    double allowance = 100.0;
 
-    // What the baseline itself varies by, on this machine: a tenth of a second is the least the comparison allows
-    double idleSpread = *std::max_element( idleDestroyMs.begin(), idleDestroyMs.end() )
-                        - *std::min_element( idleDestroyMs.begin(), idleDestroyMs.end() );
-    double allowance = std::max( 100.0, idleSpread );
+    BOOST_TEST_MESSAGE( "compared: least of " << earlyDestroyMs.size() << " early mid-run " << midRun
+                                              << " ms, against a bound of " << idle + 2.0 * worstCancel + allowance
+                                              << " ms (margin " << idle + 2.0 * worstCancel + allowance - midRun
+                                              << " ms)" );
 
     // Under a sanitizer, freeing the copy takes a second or more and varies more than a cancel takes: there the
     // figures are reported and not judged
@@ -1324,9 +1340,10 @@ BOOST_FIXTURE_TEST_CASE( DestroyingTheWorkerMidRunReturnsWithinTheCancelLatency,
         return;
 
     BOOST_CHECK_MESSAGE( midRun <= idle + 2.0 * worstCancel + allowance,
-                         "destroying mid-run took " << midRun << " ms (median) against " << idle
-                                                    << " ms for an idle worker (which varied by " << idleSpread
-                                                    << " ms) and a worst cancel of " << worstCancel << " ms" );
+                         "destroying mid-run took " << midRun << " ms (least of " << earlyDestroyMs.size()
+                                                    << " in the first half of the run) against " << idle
+                                                    << " ms for an idle worker (least of " << idleDestroyMs.size()
+                                                    << ") and a worst cancel of " << worstCancel << " ms" );
 }
 
 
