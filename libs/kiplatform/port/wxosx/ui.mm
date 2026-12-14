@@ -172,6 +172,12 @@ bool KIPLATFORM::UI::IsWindowActive( wxWindow* aWindow [[maybe_unused]] )
 }
 
 
+bool KIPLATFORM::UI::HasNativeFocusWithin( wxWindow* aWindow )
+{
+    return aWindow && aWindow->HasFocus();
+}
+
+
 void KIPLATFORM::UI::RunWhenActive( wxWindow* aWindow [[maybe_unused]], std::function<void()> aFunction )
 {
     aFunction();
