@@ -274,14 +274,16 @@ private:
     ROOT_LINE_ENTRY* touchRootLine( const LINKED_ITEM* aItem );
 
     /// What a step changed, so it can be taken back
+    /// No default member initializers: SHOVE holds a std::optional of it, and clang with libstdc++ then finds it not
+    /// default-constructible (emplace() fails). emplace() value-initializes it, and BeginStep() sets every member.
     struct STEP_LOG
     {
         std::vector<SPRINGBACK_TAG> m_nodeStack;
-        NODE*                       m_currentNode = nullptr;
+        NODE*                       m_currentNode;
         std::deque<HEAD_LINE_ENTRY> m_headLines;
         OPT_BOX2I                   m_affectedArea;
-        VIA*                        m_draggedVia = nullptr;
-        size_t                      m_rootLineCount = 0; ///< Size of m_rootLineHistoryEntries
+        VIA*                        m_draggedVia;
+        size_t                      m_rootLineCount; ///< Size of m_rootLineHistoryEntries
 
         /// Each change to m_rootLineHistory, in order, with the entry the UID had before (nullptr: none)
         std::vector<std::pair<LINKED_ITEM::UNIQ_ID, ROOT_LINE_ENTRY*>> m_historyChanges;
