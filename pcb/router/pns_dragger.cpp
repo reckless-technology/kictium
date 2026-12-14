@@ -21,6 +21,8 @@
 
 #include "pns_dragger.h"
 
+#include <wx/debug.h>
+
 #include <core/kicad_algo.h>
 #include <core/typeinfo.h>
 #include <advanced_config.h>
@@ -405,13 +407,6 @@ const std::vector<NET_HANDLE> DRAGGER::CurrentNets() const
 
 bool DRAGGER::dragMarkObstacles( const VECTOR2I& aP )
 {
-    // fixme: rewrite using shared_ptr...
-    if( m_lastNode )
-    {
-        delete m_lastNode;
-        m_lastNode = nullptr;
-    }
-
     m_lastNode = m_preDragNode->Branch();
 
     switch( m_mode )
@@ -733,13 +728,6 @@ bool DRAGGER::dragWalkaround( const VECTOR2I& aP )
 {
     bool ok = false;
 
-    // fixme: rewrite using shared_ptr...
-    if( m_lastNode )
-    {
-        delete m_lastNode;
-        m_lastNode = nullptr;
-    }
-
     m_lastNode = m_preDragNode->Branch();
 
     switch( m_mode )
@@ -824,12 +812,6 @@ bool DRAGGER::dragWalkaround( const VECTOR2I& aP )
 
 bool DRAGGER::dragShove( const VECTOR2I& aP )
 {
-    if( m_lastNode )
-    {
-        delete m_lastNode;
-        m_lastNode = nullptr;
-    }
-
     switch( m_mode )
     {
     case DM_SEGMENT:
@@ -1051,14 +1033,77 @@ bool DRAGGER::canDragAtGrabPoint()
 }
 
 
+void DRAGGER::BeginStep()
+{
+    wxCHECK_RET( !m_step, wxT( "BeginStep() inside a step" ) );
+
+    m_step = STEP{ m_lastNode,       m_draggedItems,     m_lastDragSolution, m_draggedVia,
+                   m_lastValidPoint, m_mouseTrailTracer, m_dragStatus,       m_forceMarkObstaclesMode };
+
+    // The step's own node replaces this one; it is kept until the step is committed, in case it is taken back
+    m_lastNode = nullptr;
+
+    if( m_shove )
+        m_shove->BeginStep();
+}
+
+
+void DRAGGER::CommitStep()
+{
+    wxCHECK_RET( m_step, wxT( "CommitStep() outside a step" ) );
+
+    // A branch of the shove's springback nodes, so it goes before the shove frees the ones the step popped
+    delete m_step->m_lastNode;
+
+    if( m_shove )
+        m_shove->CommitStep();
+
+    m_step.reset();
+}
+
+
+void DRAGGER::RollbackStep()
+{
+    wxCHECK_RET( m_step, wxT( "RollbackStep() outside a step" ) );
+
+    STEP& step = *m_step;
+
+    // A branch of the springback node the step may have pushed, so it goes before the shove frees that
+    delete m_lastNode;
+
+    m_lastNode = step.m_lastNode;
+    m_draggedItems = std::move( step.m_draggedItems );
+    m_lastDragSolution = std::move( step.m_lastDragSolution );
+    m_draggedVia = step.m_draggedVia;
+    m_lastValidPoint = step.m_lastValidPoint;
+    m_mouseTrailTracer = std::move( step.m_mouseTrailTracer );
+    m_dragStatus = step.m_dragStatus;
+    m_forceMarkObstaclesMode = step.m_forceMarkObstaclesMode;
+
+    if( m_shove )
+        m_shove->RollbackStep();
+
+    m_step.reset();
+}
+
+
 bool DRAGGER::Drag( const VECTOR2I& aP )
 {
+    bool isOwnStep = !m_step;
+
+    if( isOwnStep )
+        BeginStep();
+
+    // A node from an earlier Drag() in the same step
+    delete m_lastNode;
+    m_lastNode = nullptr;
+
     m_mouseTrailTracer.AddTrailPoint( aP );
 
     // Whether the drag can resolve collisions is decided where the item was grabbed, not at the first move
     // delivered, so a fast drag and a slow one along the same path run in the same mode. If it can't resolve them
     // there, the rest of the drag only highlights collisions.
-    bool isFirstDrag = m_lastNode == nullptr;
+    bool isFirstDrag = m_step->m_lastNode == nullptr;
 
     if( isFirstDrag && !m_freeAngleMode && m_currentMode != RM_MarkObstacles && !canDragAtGrabPoint() )
         m_forceMarkObstaclesMode = true;
@@ -1079,6 +1124,9 @@ bool DRAGGER::Drag( const VECTOR2I& aP )
         m_lastDragSolution.ClearLinks();
         m_lastNode->Add( m_lastDragSolution );
     }
+
+    if( isOwnStep )
+        CommitStep();
 
     return ret;
 }

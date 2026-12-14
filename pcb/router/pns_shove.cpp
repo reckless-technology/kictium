@@ -22,6 +22,7 @@
 #include <deque>
 #include <cassert>
 
+#include <wx/debug.h>
 #include <wx/log.h>
 
 #include <math/box2.h>
@@ -58,14 +59,14 @@ void SHOVE::replaceItems( ITEM* aOld, std::unique_ptr<ITEM> aNew )
         m_affectedArea = m_affectedArea ? m_affectedArea->Merge( *changed_area ) : *changed_area;
 
     ROOT_LINE_ENTRY*     re = nullptr;
-    LINKED_ITEM::UNIQ_ID newId;
+    LINKED_ITEM::UNIQ_ID newId = 0;
 
     if( aOld->OfKind( ITEM::VIA_T ) )
     {
         VIA* vold = static_cast<VIA*>( aOld );
         VIA* vnew = static_cast<VIA*>( aNew.get() );
         re = touchRootLine( vold );
-        re->newVia = vnew;
+        editRootLine( re )->newVia = vnew;
         newId = static_cast<VIA*>( aNew.get() )->Uid();
 
         PNS_DBG( Dbg(), Message,
@@ -77,7 +78,7 @@ void SHOVE::replaceItems( ITEM* aOld, std::unique_ptr<ITEM> aNew )
     m_currentNode->Replace( aOld, std::move( aNew ) );
 
     if( re )
-        m_rootLineHistory[newId] = re;
+        setRootLine( newId, re );
 }
 
 
@@ -144,7 +145,7 @@ SHOVE::ROOT_LINE_ENTRY* SHOVE::replaceLine( LINE& aOld, LINE& aNew, bool aInclud
 
         for( LINKED_ITEM* link : aOld.Links() )
         {
-            m_rootLineHistory[link->Uid()] = rootEntry;
+            setRootLine( link->Uid(), rootEntry );
         }
     }
 
@@ -158,10 +159,10 @@ SHOVE::ROOT_LINE_ENTRY* SHOVE::replaceLine( LINE& aOld, LINE& aNew, bool aInclud
     // point the Links() of the new line to its oldest ancestor
     for( LINKED_ITEM* link : aNew.Links() )
     {
-        m_rootLineHistory[link->Uid()] = rootEntry;
+        setRootLine( link->Uid(), rootEntry );
     }
 
-    rootEntry->newLine = aNew;
+    editRootLine( rootEntry )->newLine = aNew;
 
     return rootEntry;
 }
@@ -928,7 +929,7 @@ void SHOVE::pruneRootLines( NODE* aRemovedNode )
         {
             const LINKED_ITEM* litem = static_cast<const LINKED_ITEM*>( item );
 
-            m_rootLineHistory.erase( litem->Uid() );
+            eraseRootLine( litem->Uid() );
         }
     }
 }
@@ -958,8 +959,12 @@ NODE* SHOVE::reduceSpringback( const ITEM_SET& aHeadSet )
 
             pruneRootLines( spTag.m_node );
 
+            // A step keeps the node until it is committed, in case it is taken back
+            if( m_step )
+                m_step->m_poppedNodes.push_back( spTag.m_node );
+            else
+                delete spTag.m_node;
 
-            delete spTag.m_node;
             m_nodeStack.pop_back();
         }
         else
@@ -1161,7 +1166,7 @@ SHOVE::SHOVE_STATUS SHOVE::pushOrShoveVia( VIA* aVia, const VECTOR2I& aForce, in
             lp.second.SetRank( aNewRank );
 
             if( rootEntry )
-                rootEntry->newLine = lp.second; // fixme: it's inelegant
+                editRootLine( rootEntry )->newLine = lp.second; // fixme: it's inelegant
 
 
             PNS_DBG( Dbg(), Message,
@@ -2027,6 +2032,110 @@ SHOVE::ROOT_LINE_ENTRY* SHOVE::findRootLine( const LINKED_ITEM* aItem ) const
 }
 
 
+void SHOVE::setRootLine( LINKED_ITEM::UNIQ_ID aUid, ROOT_LINE_ENTRY* aEntry )
+{
+    ROOT_LINE_ENTRY*& entry = m_rootLineHistory[aUid];
+
+    if( m_step )
+        m_step->m_historyChanges.emplace_back( aUid, entry );
+
+    entry = aEntry;
+}
+
+
+void SHOVE::eraseRootLine( LINKED_ITEM::UNIQ_ID aUid )
+{
+    auto it = m_rootLineHistory.find( aUid );
+
+    if( it == m_rootLineHistory.end() )
+        return;
+
+    if( m_step )
+        m_step->m_historyChanges.emplace_back( aUid, it->second );
+
+    m_rootLineHistory.erase( it );
+}
+
+
+SHOVE::ROOT_LINE_ENTRY* SHOVE::editRootLine( ROOT_LINE_ENTRY* aEntry )
+{
+    if( m_step && m_step->m_isEdited.insert( aEntry ).second )
+        m_step->m_editedRootLines.emplace_back( aEntry, *aEntry );
+
+    return aEntry;
+}
+
+
+void SHOVE::BeginStep()
+{
+    wxCHECK_RET( !m_step, wxT( "BeginStep() inside a step" ) );
+
+    STEP_LOG& step = m_step.emplace();
+    step.m_nodeStack = m_nodeStack;
+    step.m_currentNode = m_currentNode;
+    step.m_headLines = m_headLines;
+    step.m_affectedArea = m_affectedArea;
+    step.m_draggedVia = m_draggedVia;
+    step.m_rootLineCount = m_rootLineHistoryEntries.size();
+}
+
+
+void SHOVE::CommitStep()
+{
+    wxCHECK_RET( m_step, wxT( "CommitStep() outside a step" ) );
+
+    for( NODE* node : m_step->m_poppedNodes )
+        delete node;
+
+    m_step.reset();
+}
+
+
+void SHOVE::RollbackStep()
+{
+    wxCHECK_RET( m_step, wxT( "RollbackStep() outside a step" ) );
+
+    STEP_LOG& step = *m_step;
+
+    // The lines on these stacks link items in the nodes about to be freed
+    m_lineStack.clear();
+    m_optimizerQueue.clear();
+
+    std::unordered_set<const NODE*> isKept;
+
+    for( const SPRINGBACK_TAG& tag : step.m_nodeStack )
+        isKept.insert( tag.m_node );
+
+    for( auto it = m_nodeStack.rbegin(); it != m_nodeStack.rend(); ++it )
+    {
+        if( !isKept.count( it->m_node ) )
+            delete it->m_node;
+    }
+
+    m_nodeStack = std::move( step.m_nodeStack );
+    m_currentNode = step.m_currentNode;
+
+    for( auto it = step.m_editedRootLines.rbegin(); it != step.m_editedRootLines.rend(); ++it )
+        *it->first = std::move( it->second );
+
+    m_rootLineHistoryEntries.resize( step.m_rootLineCount );
+
+    for( auto it = step.m_historyChanges.rbegin(); it != step.m_historyChanges.rend(); ++it )
+    {
+        if( it->second )
+            m_rootLineHistory[it->first] = it->second;
+        else
+            m_rootLineHistory.erase( it->first );
+    }
+
+    m_headLines = std::move( step.m_headLines );
+    m_affectedArea = step.m_affectedArea;
+    m_draggedVia = step.m_draggedVia;
+
+    m_step.reset();
+}
+
+
 SHOVE::ROOT_LINE_ENTRY* SHOVE::touchRootLine( const LINE& aLine )
 {
     for( const LINKED_ITEM* link : aLine.Links() )
@@ -2049,7 +2158,7 @@ SHOVE::ROOT_LINE_ENTRY* SHOVE::touchRootLine( const LINE& aLine )
     {
         PNS_DBG( Dbg(), Message,
                  wxString::Format( wxT( "touch [create] uid=%llu type=%s" ), link->Uid(), link->KindStr() ) );
-        m_rootLineHistory[link->Uid()] = rootEntry;
+        setRootLine( link->Uid(), rootEntry );
     }
 
 
@@ -2070,7 +2179,7 @@ SHOVE::ROOT_LINE_ENTRY* SHOVE::touchRootLine( const LINKED_ITEM* aItem )
     auto rootEntry = allocRootLine( nullptr );
 
     PNS_DBG( Dbg(), Message, wxString::Format( wxT( "touch [create] uid=%llu" ), aItem->Uid() ) );
-    m_rootLineHistory[aItem->Uid()] = rootEntry;
+    setRootLine( aItem->Uid(), rootEntry );
 
     return rootEntry;
 }
@@ -2292,13 +2401,13 @@ void SHOVE::SetDefaultShovePolicy( int aPolicy )
 void SHOVE::SetShovePolicy( const LINKED_ITEM* aItem, int aPolicy )
 {
     auto rl = touchRootLine( aItem );
-    rl->policy = aPolicy;
+    editRootLine( rl )->policy = aPolicy;
 }
 
 void SHOVE::SetShovePolicy( const LINE& aLine, int aPolicy )
 {
     auto rl = touchRootLine( aLine );
-    rl->policy = aPolicy;
+    editRootLine( rl )->policy = aPolicy;
 }
 
 
@@ -2517,7 +2626,7 @@ SHOVE::SHOVE_STATUS SHOVE::Run()
             }
 
             auto viaRoot = touchRootLine( viaToDrag );
-            viaRoot->oldVia = viaToDrag;
+            editRootLine( viaRoot )->oldVia = viaToDrag;
             headLineEntry.draggedVia = viaToDrag;
 
             st = pushOrShoveVia( viaToDrag, ( headLineEntry.viaNewPos - viaToDrag->Pos() ), 0, true );
@@ -2573,13 +2682,13 @@ SHOVE::SHOVE_STATUS SHOVE::Run()
                 m_currentNode->Add( std::move( headVia ) );
             }
 
-            auto headRoot = touchRootLine( *headLineEntry.origHead );
+            auto headRoot = editRootLine( touchRootLine( *headLineEntry.origHead ) );
             headRoot->isHead = true;
             headRoot->rootLine = std::make_unique<PNS::LINE>( *headLineEntry.origHead );
             headRoot->policy = headLineEntry.policy;
             if( head.EndsWithVia() )
             {
-                m_rootLineHistory[headLineEntry.origHead->Via().Uid()] = headRoot;
+                setRootLine( headLineEntry.origHead->Via().Uid(), headRoot );
             }
 
 

@@ -1167,6 +1167,90 @@ BOOST_FIXTURE_TEST_CASE( PNSDragModeIsDecidedAtTheGrabPoint, PNS_TEST_FIXTURE )
 }
 
 
+// A drag step taken back leaves the drag as it was: dragging to A, then trying B and taking it back, then dragging to
+// C gives what dragging to A and then C gives. In shove mode, whether the step taken back pushes springback nodes or
+// pops them (#628).
+BOOST_FIXTURE_TEST_CASE( PNSDragStepTakenBackLeavesNoTrace, PNS_TEST_FIXTURE )
+{
+    PNS::ROUTING_SETTINGS settings( nullptr, "" );
+    settings.SetMode( PNS::RM_Shove );
+    m_router->LoadSettings( &settings );
+
+    PNS::NET_HANDLE draggedNet = (PNS::NET_HANDLE) 1;
+    PNS::NET_HANDLE neighborNet = (PNS::NET_HANDLE) 2;
+    VECTOR2I        grab( 0, 0 );
+
+    // Drags the middle of a track toward a parallel neighbor of another net through aMoves, trying aTakenBack and
+    // taking it back before the last move, and describes the copper the drag ends with.
+    auto drag = [&]( const std::vector<VECTOR2I>& aMoves, const std::optional<VECTOR2I>& aTakenBack )
+    {
+        std::unique_ptr<PNS::NODE> world = makeTestWorld( &m_ruleResolver );
+        PNS::SEGMENT*              track = makeTestTrack( VECTOR2I( -5000000, 0 ), VECTOR2I( 5000000, 0 ), draggedNet );
+
+        world->AddRaw( track );
+        world->AddRaw( makeTestTrack( VECTOR2I( -5000000, 1000000 ), VECTOR2I( 5000000, 1000000 ), neighborNet ) );
+
+        PNS::DRAGGER dragger( m_router );
+        dragger.SetWorld( world.get() );
+
+        PNS::ITEM_SET items;
+        items.Add( track );
+        BOOST_REQUIRE( dragger.Start( grab, items ) );
+
+        for( size_t i = 0; i < aMoves.size(); ++i )
+        {
+            if( i + 1 == aMoves.size() && aTakenBack )
+            {
+                dragger.BeginStep();
+                dragger.Drag( *aTakenBack );
+                dragger.RollbackStep();
+            }
+
+            dragger.Drag( aMoves[i] );
+        }
+
+        PNS::NODE::ITEM_VECTOR removed, added;
+        dragger.CurrentNode()->GetUpdatedItems( removed, added );
+
+        std::vector<std::string> copper;
+
+        for( const PNS::ITEM* item : added )
+        {
+            if( item->Kind() == PNS::ITEM::SEGMENT_T )
+            {
+                const SEG& seg = static_cast<const PNS::SEGMENT*>( item )->Seg();
+                copper.push_back( std::to_string( item->Net() == draggedNet ) + " " + std::to_string( seg.A.x ) + " "
+                                  + std::to_string( seg.A.y ) + " " + std::to_string( seg.B.x ) + " "
+                                  + std::to_string( seg.B.y ) );
+            }
+        }
+
+        std::sort( copper.begin(), copper.end() );
+        copper.push_back( "removed " + std::to_string( removed.size() ) );
+
+        world->KillChildren();
+        return copper;
+    };
+
+    VECTOR2I small( 0, 250000 );
+    VECTOR2I medium( 0, 1000000 );
+    VECTOR2I big( 0, 2000000 );
+
+    // The step taken back moves the neighbor back, popping the springback node that held it shoved
+    std::vector<std::string> expected = drag( { big, medium }, std::nullopt );
+    std::vector<std::string> actual = drag( { big, medium }, small );
+    BOOST_CHECK_EQUAL_COLLECTIONS( actual.begin(), actual.end(), expected.begin(), expected.end() );
+
+    // The step taken back shoves the neighbor further, pushing a springback node
+    expected = drag( { small, medium }, std::nullopt );
+    actual = drag( { small, medium }, big );
+    BOOST_CHECK_EQUAL_COLLECTIONS( actual.begin(), actual.end(), expected.begin(), expected.end() );
+
+    // And the drags did shove the neighbor
+    BOOST_CHECK_GT( expected.size(), 2u );
+}
+
+
 // Pad and track selected, far end free: both travel whole.
 BOOST_FIXTURE_TEST_CASE( PNSBlockDraggerCarriesSelectedCopper, PNS_TEST_FIXTURE )
 {
