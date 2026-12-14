@@ -26,6 +26,7 @@ Exit codes follow ctest: 0 passed, 1 failed, 77 skipped (the SKIP_RETURN_CODE th
 """
 
 import argparse
+import bisect
 import fcntl
 import json
 import os
@@ -37,6 +38,7 @@ import signal
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 
 EXIT_PASS = 0
@@ -82,6 +84,9 @@ TIME_SCALE = float( os.environ.get( 'KICAD_UI_TIME_SCALE', '1' ) or 1 )
 # machine takes a while over a dialog or a window, which is not a defect of the editor.
 MINIMUM_WAIT = 60.0
 
+# The router's time budget for one move, in milliseconds, with its limit lifted (write_settings)
+ROUTER_TIME_LIMIT_MS = 1000000
+
 
 def wait_for( condition, timeout, description, interval = 0.1 ):
     """Poll condition() until it returns something truthy, and return that. Raise CaseFailure after timeout seconds."""
@@ -97,6 +102,115 @@ def wait_for( condition, timeout, description, interval = 0.1 ):
         value = condition()
 
     return value
+
+
+class TraceFollower:
+    """
+    The new lines of a growing log (the editor's trace) since the follower was made or last asked, so that a loop can
+    watch the log every millisecond without reading it all again.
+    """
+
+    def __init__( self, path ):
+        self.path = path
+        self.partial = ''
+
+        try:
+            self.offset = os.path.getsize( path )
+        except OSError:
+            self.offset = 0
+
+    def new_lines( self ):
+        try:
+            with open( self.path, 'r', errors = 'replace' ) as handle:
+                handle.seek( self.offset )
+                text = handle.read()
+                self.offset = handle.tell()
+        except OSError:
+            return []
+
+        lines = ( self.partial + text ).split( '\n' )
+        self.partial = lines.pop()
+        return lines
+
+
+class SchedulingDelay:
+    """
+    How long the processes it watches have spent runnable but waiting for a processor, which is what another job on
+    the machine costs them: /proc/<pid>/task/<pid>/schedstat counts it for a thread (its second field, nanoseconds),
+    and a thread blocked on a lock or asleep does not accrue it. A wall time that a case judges (how long the editor
+    took to handle a pointer move) holds the neighbor's share of the processors in it; this is read every few
+    milliseconds on a thread of its own, and between() gives the share that fell in an interval, so that the case can
+    judge the rest. Each process is watched by its main thread (the editor's interface thread, the X server's loop, the
+    sender of the moves). Where the kernel gives no such file the watch is empty, nothing is subtracted, and a limit
+    is judged as it was before.
+    """
+
+    SAMPLE_INTERVAL = 0.002
+
+    def __init__( self, pids ):
+        self.pids = list( pids )
+        self.times = []
+        self.samples = []
+        self.is_running = False
+        self.thread = None
+
+    @staticmethod
+    def delay_of( pid ):
+        """The nanoseconds the process's main thread has spent runnable and not running, or None when unreadable."""
+        try:
+            with open( '/proc/%d/task/%d/schedstat' % ( pid, pid ), 'r' ) as handle:
+                return int( handle.read().split()[1] )
+        except ( OSError, IndexError, ValueError ):
+            return None
+
+    def _total( self ):
+        values = [ self.delay_of( pid ) for pid in self.pids ]
+        return sum( value for value in values if value is not None ), any( value is not None for value in values )
+
+    def _sample_loop( self ):
+        while self.is_running:
+            total, _ = self._total()
+            self.times.append( time.monotonic_ns() )
+            self.samples.append( total )
+            time.sleep( self.SAMPLE_INTERVAL )
+
+    def __enter__( self ):
+        _, is_readable = self._total()
+
+        if is_readable:
+            self.is_running = True
+            self.thread = threading.Thread( target = self._sample_loop, daemon = True )
+            self.thread.start()
+
+        return self
+
+    def __exit__( self, exc_type, exc, traceback ):
+        self.is_running = False
+
+        if self.thread:
+            self.thread.join()
+
+    def at( self, when ):
+        """The cumulative delay at a monotonic time in nanoseconds, between the two samples that surround it."""
+        count = min( len( self.times ), len( self.samples ) )
+        index = bisect.bisect_left( self.times, when, 0, count )
+
+        if index == 0:
+            return self.samples[0]
+
+        if index >= count:
+            return self.samples[count - 1]
+
+        before, after = self.times[index - 1], self.times[index]
+        return self.samples[index - 1] + ( self.samples[index] - self.samples[index - 1] ) \
+               * ( when - before ) / max( after - before, 1 )
+
+    def between( self, start, end ):
+        """The nanoseconds of delay that the watched processes accrued from start to end (monotonic nanoseconds)."""
+        if len( self.samples ) < 2 or len( self.times ) < 2:
+            return 0
+
+        return max( 0, self.at( end ) - self.at( start ) )
 
 
 def _stop_process( process, timeout = 5.0 ):
@@ -551,6 +665,17 @@ gtk-xft-dpi=98304
 
         with open( os.path.join( version_directory, 'kicad_common.json' ), 'w' ) as handle:
             json.dump( common, handle, indent = 2 )
+
+        # The router's three wall-clock limits are lifted, so that a drag or a route comes out the same on a machine
+        # that is slow, or busy with another job, as on a quiet one (#697): the budget of a whole move (the routing
+        # setting shove_time_limit, 1 s; its settings file is pns.json), and the walk-around's and the topology's
+        # timeouts (advanced settings, 100 ms and 500 ms) at their maximums
+        with open( os.path.join( version_directory, 'pns.json' ), 'w' ) as handle:
+            json.dump( { 'meta': { 'filename': 'pns', 'version': 0 }, 'shove_time_limit': ROUTER_TIME_LIMIT_MS },
+                       handle, indent = 2 )
+
+        with open( os.path.join( version_directory, 'kicad_advanced' ), 'w' ) as handle:
+            handle.write( 'PNSProcessClusterTimeout=10000\nFollowBranchTimeoutMs=5000\n' )
 
         # Empty but valid global library tables, or the first-run wizard opens over the editor.
         for table_file, table_type in ( ( 'sym-lib-table', 'sym_lib_table' ), ( 'fp-lib-table', 'fp_lib_table' ),

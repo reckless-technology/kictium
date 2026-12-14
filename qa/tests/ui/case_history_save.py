@@ -24,10 +24,14 @@ the interface thread's processor time, each answer of the board's saver, and the
 (WXTRACE=KICAD_HISTORY_SLICES), on the monotonic clock the pointer moves are stamped with.
 
 Default scenario: a track is nudged (the first edit of the session, so the whole board is formatted, in slices), then
-the pointer moves over the canvas every 5 ms for 12 s, across the save. No slice may take over a frame (16.7 ms) of the
-interface thread's processor time, the save must have handed over a snapshot and the history committed it, and no
-pointer move sent after the edit's own work (its commit and redraw, up to the first slice) may wait over 100 ms (the
-measure case_online_drc.py has; the whole-board format these saves replace held the interface for a second). The same
+the pointer moves over the canvas, each move five milliseconds after the editor handled the one before (see
+move_pointer), across the save, for at least 12 s and until the save has handed over a snapshot and 3 s more. No slice
+may take over a frame (16.7 ms) of the interface thread's processor time, the save must have handed over a snapshot and
+the history committed it, and no pointer move sent after the edit's own work (its commit and redraw, up to the first
+slice) may wait over 100 ms, less the time the editor, the X server and the sender spent waiting for a processor
+(SchedulingDelay in the harness; the measure case_online_drc.py has; the whole-board format these saves replace held
+the interface for a second). The kept text catches up in the editor's idle events, which a machine busy with another
+job gives it more slowly, so the saver may answer not-ready a few times first, and each answer is reported. The same
 moves with nothing running come first, for comparison; each phase's waits are reported, as is the longest slice. The
 board is then saved with Ctrl+S: the autosave's committed board must equal the saved file byte for byte, the explicit
 save's commit must be the saved file, and the explicit save's check of the kept text must find it equal.
@@ -86,6 +90,9 @@ REST_POINT = ( 700, 990 )
 IDLE_SECONDS = 4
 SAVE_SPAN_NS = 500 * 1000 * 1000
 
+# How long the moves go on after the save has handed over a snapshot: the history's commit of it runs on a pool thread
+AFTER_SAVE_NS = 3000 * 1000 * 1000
+
 # How long after the edit the before scenario counts moves as waiting on the edit's own work
 EDIT_WINDOW_NS = 1500 * 1000 * 1000
 
@@ -97,6 +104,13 @@ MAXIMUM_DELAY_MS = 100.0 * harness.TIME_SCALE
 # A frame at 60 Hz, the most a slice may hold the interface thread's processor
 FRAME_MICROSECONDS = 16700
 
+# How long a move is waited for before the next is sent anyway (a blocked editor must not hold the case up), the
+# moves' grid (MOVE_POINTS squared points, two pixels apart) and the most seconds they go on for a condition
+HANDLED_WAIT_SECONDS = 5.0
+MOVE_POINTS = 100
+MOVE_LIMIT_SECONDS = 120.0
+
+MOTION = re.compile( r'input-motion (\d+) (-?\d+) (-?\d+)' )
 SLICE = re.compile( r'history-slice (\d+) wall (\d+) cpu (-?\d+) items (\d+) steps (\d+) dirty (\d+) caught-up (\d)' )
 SAVE = re.compile( r'history-save (\d+) (\S+) wall (\d+)' )
 CHECK = re.compile( r'history-check (\d+) (\S+)(?: (\S+))?' )
@@ -187,23 +201,57 @@ def move_track( session, is_opening_properties = False ):
     return sent
 
 
-def move_pointer( session, seconds ):
-    """Move the pointer over the canvas every MOVE_INTERVAL for seconds; return the moves ( sent, x, y )."""
+def move_pointer( session, seconds, is_done = None ):
+    """
+    Move the pointer over the canvas for seconds and, when is_done is given, on until it returns true (for at most
+    MOVE_LIMIT_SECONDS); return the moves ( sent, x, y ). A move is sent MOVE_INTERVAL after the one before was handled.
+    The editor does its idle work (the kept text's slices) only when no input waits, and on a machine that is busy
+    with another job a move costs it more than MOVE_INTERVAL: moves sent on a clock queue up, no idle event comes, the
+    text does not catch up and every wait is the queue's depth, not the editor's answer. On a quiet machine a move is
+    handled within milliseconds and these are the moves of a clock of MOVE_INTERVAL.
+    """
     canvas_x, canvas_y, canvas_width, canvas_height = session.canvas_rectangle()
     left = canvas_x + canvas_width // 2 - 100
     top = canvas_y + canvas_height // 2 - 100
     pointer = Pointer( session.display )
+    trace = harness.TraceFollower( session.editor_log )
     moves = []
+    numbers = {}
+    handled = -1
+    start = time.monotonic()
+    next_check = start
 
     try:
-        end = time.monotonic() + seconds
+        while len( moves ) < MOVE_POINTS * MOVE_POINTS:
+            now = time.monotonic()
 
-        while time.monotonic() < end:
+            if now - start >= seconds and ( is_done is None or now >= next_check and is_done() ):
+                break
+
+            if now - start >= MOVE_LIMIT_SECONDS * harness.TIME_SCALE:
+                break
+
+            if now >= next_check:
+                next_check = now + 0.5
+
             # a different point each time, so every move can be told apart in the trace
             number = len( moves )
-            x = left + number % 50 * 4
-            y = top + number // 50 % 50 * 4
+            x = left + number % MOVE_POINTS * 2
+            y = top + number // MOVE_POINTS * 2
             moves.append( ( pointer.move( x, y ), x, y ) )
+            numbers[( x, y )] = number
+            give_up = time.monotonic() + HANDLED_WAIT_SECONDS
+
+            while handled < number and time.monotonic() < give_up:
+                for line in trace.new_lines():
+                    found = MOTION.search( line )
+
+                    if found:
+                        handled = max( handled, numbers.get( ( int( found.group( 2 ) ), int( found.group( 3 ) ) ),
+                                                             -1 ) )
+
+                time.sleep( 0.001 )
+
             time.sleep( MOVE_INTERVAL )
     finally:
         pointer.close()
@@ -222,34 +270,48 @@ def report_slices( slices ):
             sum( walls ) / 1000.0 )
 
 
-def phases( moves, waits, slices, saves ):
+def phases( moves, waits, slices, saves, values = None ):
     """
     The moves' waits by what the editor was doing when each was sent: the edit's own work (its commit, redraw and
     connectivity, which the history does not touch: up to the first slice, which the first idle event after it runs),
     formatting the kept text in slices, saving (the save to SAVE_SPAN after it), or none of these. Each is the list of
-    known waits.
+    known values, which are the waits unless values (a list beside them) says otherwise.
     """
+    values = waits if values is None else values
     first_slice = slices[0][0] if slices else 0
     slices_span = ( first_slice, slices[-1][0] + slices[-1][1] * 1000 ) if slices else ( 0, 0 )
     save_spans = [ ( at, at + SAVE_SPAN_NS ) for at, _, _ in saves ]
     edit, during_slices, around_save, other = [], [], [], []
 
-    for ( sent, _, _ ), wait in zip( moves, waits ):
+    for ( sent, _, _ ), wait, value in zip( moves, waits, values ):
         if wait is None:
             continue
 
         handled = sent + wait * 1e6
 
         if sent < first_slice:
-            edit.append( wait )
+            edit.append( value )
         elif any( start <= handled and sent <= end for start, end in save_spans ):
-            around_save.append( wait )
+            around_save.append( value )
         elif slices_span[0] <= handled and sent <= slices_span[1]:
-            during_slices.append( wait )
+            during_slices.append( value )
         else:
-            other.append( wait )
+            other.append( value )
 
     return edit, during_slices, around_save, other
+
+
+def excess_waits( moves, waits, watch ):
+    """
+    Each move's wait less what the interface thread, the X server and the sender of the moves spent waiting for a
+    processor while it waited (None stays None): the wait that is left is the editor's own, work or blocking.
+    """
+    excess = []
+
+    for ( sent, _, _ ), wait in zip( moves, waits ):
+        excess.append( None if wait is None else max( 0.0, wait - watch.between( sent, sent + wait * 1e6 ) / 1e6 ) )
+
+    return excess
 
 
 def worst_moves( moves, waits, origin, count = 5 ):
@@ -262,32 +324,45 @@ def worst_moves( moves, waits, origin, count = 5 ):
 def default_case( session ):
     open_large_board( session, COMMON_SETTINGS )
 
-    # The same moves with nothing running, for comparison: the editor's own cost of a move on this machine now
-    idle = move_pointer( session, IDLE_SECONDS )
-    session.wait_editor_quiet()
-    idle_waits = delays( idle, handled_motions( read_trace( session ) ) )
-    print( 'idle, load %s: %s' % ( load_average(), summary( idle_waits ) ) )
+    with harness.SchedulingDelay( [ session.editor.pid, session.xvfb.pid, os.getpid() ] ) as watch:
+        # The same moves with nothing running, for comparison: the editor's own cost of a move on this machine now
+        idle = move_pointer( session, IDLE_SECONDS )
+        session.wait_editor_quiet()
+        idle_waits = delays( idle, handled_motions( read_trace( session ) ) )
+        print( 'idle, load %s: %s' % ( load_average(), summary( idle_waits ) ) )
+        print( 'idle, less the scheduling delay: %s' % summary( excess_waits( idle, idle_waits, watch ) ) )
 
-    edited = move_track( session )
-    session.wait_title( r'^\*', 30 )
-    moves = move_pointer( session, MOVE_SECONDS )
-    session.move( *REST_POINT )
-    session.wait_editor_quiet( timeout = 120 )
+        edited = move_track( session )
+        session.wait_title( r'^\*', 30 )
 
-    text = read_trace( session )
-    slices = slices_after( text, edited )
-    saves = saves_after( text, edited )
-    waits = delays( moves, handled_motions( text ) )
+        def is_saved():
+            snapshots = [ at for at, how, _ in saves_after( read_trace( session ), edited ) if how == 'snapshot' ]
+            return bool( snapshots ) and time.monotonic_ns() >= snapshots[0] + AFTER_SAVE_NS
+
+        moves = move_pointer( session, MOVE_SECONDS, is_saved )
+        session.move( *REST_POINT )
+        session.wait_editor_quiet( timeout = 120 )
+
+        text = read_trace( session )
+        slices = slices_after( text, edited )
+        saves = saves_after( text, edited )
+        waits = delays( moves, handled_motions( text ) )
+        excess = excess_waits( moves, waits, watch )
 
     print( 'load %s' % load_average() )
     print( 'the first edit of the session: %s' % report_slices( slices ) )
     print( 'the saver: %s' % ', '.join( '%s %.2f ms' % ( how, wall / 1000.0 ) for _, how, wall in saves ) )
-    print( 'pointer moves every %.0f ms from the edit on: %s' % ( MOVE_INTERVAL * 1000, summary( waits ) ) )
-    edit, during_slices, around_save, other = phases( moves, waits, slices, saves )
-    print( 'by phase: the edit\'s own work %s; slices %s; save %s; the rest %s'
+    print( 'slices ran %.2f s to %.2f s after the edit; the first move after it was handled %.2f s after it'
+           % ( ( slices[0][0] - edited ) / 1e9, ( slices[-1][0] - edited ) / 1e9,
+               ( moves[0][0] + waits[0] * 1e6 - edited ) / 1e9 ) )
+    print( 'pointer moves from the edit on: %s' % summary( waits ) )
+    print( 'less the time the editor, the X server and the sender spent waiting for a processor: %s'
+           % summary( excess ) )
+    edit, during_slices, around_save, other = phases( moves, waits, slices, saves, excess )
+    print( 'by phase, so reduced: the edit\'s own work %s; slices %s; save %s; the rest %s'
            % ( summary( edit ), summary( during_slices ), summary( around_save ), summary( other ) ) )
-    print( 'longest waits (ms, at ms from the save): %s' % worst_moves( moves, waits, saves[0][0] if saves else
-                                                                        edited ) )
+    print( 'longest waits, so reduced (ms, at ms from the save): %s'
+           % worst_moves( moves, excess, saves[0][0] if saves else edited ) )
 
     session.check( slices and slices[-1][6] == 1, 'the kept text did not catch up: %s' % report_slices( slices ) )
     session.check( all( entry[2] >= 0 for entry in slices ), 'a slice has no processor time' )
@@ -298,15 +373,20 @@ def default_case( session ):
     session.check( any( how == 'snapshot' for _, how, _ in saves ),
                    'the save handed over no snapshot: %s' % [ how for _, how, _ in saves ] )
 
-    autosaves = [ commit for commit, subject in commits( session ) if subject.startswith( 'Autosave' ) ]
-    session.check( autosaves, 'the history has no autosave commit: %s' % commits( session ) )
+    # The commit is made on a pool thread, after the save has handed the snapshot over
+    def autosave_commits():
+        return [ commit for commit, subject in commits( session ) if subject.startswith( 'Autosave' ) ]
+
+    harness.wait_for( autosave_commits, 60, 'the history to commit the autosave' )
+    autosaves = autosave_commits()
 
     known = [ wait for wait in waits if wait is not None ]
     session.check( len( known ) >= len( moves ) // 2, 'only %d of %d moves were handled' % ( len( known ),
                                                                                            len( moves ) ) )
     history_waits = during_slices + around_save + other
     session.check( history_waits and max( history_waits ) <= MAXIMUM_DELAY_MS,
-                   'a move after the edit\'s own work waited %.1f ms (at most %.0f): %s'
+                   'a move after the edit\'s own work waited %.1f ms, less the time the editor, the X server and the '
+                   'sender spent waiting for a processor (at most %.0f): %s'
                    % ( max( history_waits or [ -1 ] ), MAXIMUM_DELAY_MS, summary( history_waits ) ) )
     session.check( around_save, 'no move was sent around the save' )
 
