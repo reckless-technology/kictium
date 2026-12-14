@@ -18,9 +18,10 @@
 The pour properties' Fill page (#298): on a board with one pour, GND Top, saved as None (outline only), the Polygon
 Manager opens with it selected and its properties beside the list. The case reaches the page and its controls by
 keyboard from one click on the notebook's first tab: Ctrl+PgDn twice to the Fill tab, then Tab down the page, which runs
-in reading order. Its pictures: the page with None (Altium's None fields greyed, and the pour-over row under the island
-options); Hatched, with Hatch mode, Surround pads with and Min prim length; 45 Degree, which sets the orientation to 45;
-and an orientation of 30, which leaves Hatch mode blank. Cancelling the manager leaves the board unwritten. The mode and
+in reading order. Its pictures: the page with None (every hatch row greyed with its value, Hatch mode under Fill mode,
+Track width last with the hatch width, no gap between rows, and the pour-over row under the island options); Hatched,
+the same rows enabled and Track width gone; 45 Degree, which sets the orientation to 45; and an orientation of 30, which
+leaves Hatch mode blank. Cancelling the manager leaves the board unwritten. The mode and
 orientation table is the unit test PolygonPours/TheHatchModeReadsBackAsAltiumShowsIt.
 """
 

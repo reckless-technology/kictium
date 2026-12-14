@@ -640,8 +640,12 @@ void PANEL_ZONE_PROPERTIES::buildAltiumPourOptions()
         fillModeRow->Add( m_fillModeChoice, 1, wxALIGN_CENTER_VERTICAL );
         fillGrid->Add( fillModeRow, wxGBPosition( 0, 0 ), wxGBSpan( 1, 3 ), wxEXPAND | wxALL, 5 );
 
+        // A row whose controls are all hidden (Track width, but for None) takes no height; the sizer's default is 20
+        fillGrid->SetEmptyCellSize( wxSize( 0, 0 ) );
+
         // Altium's Hatched tab: Hatch Mode beside the orientation it sets, KiCad's hatch rows moved down one for it,
-        // then Surround Pads With and Min Prim Length after them. Enabled for Hatched, hidden for None.
+        // then Surround Pads With and Min Prim Length after them. Enabled for Hatched and greyed otherwise, as KiCad's
+        // hatch rows are.
         for( int gridRow = 5; gridRow >= 1; --gridRow )
         {
             for( int column = 0; column < 3; ++column )
@@ -707,34 +711,31 @@ void PANEL_ZONE_PROPERTIES::buildAltiumPourOptions()
                                             aEvent.Skip();
                                         } );
 
-        // Altium's None tab has these; a pour here that is None is never filled, so they are shown greyed
+        // Altium's None tab adds Track width to the rows above, which it shares. A pour here that is None is never
+        // filled, so the row is greyed, and it shows Altium's one track width: KiCad's hatch width.
         const wxString unused = _( "Not used: a pour with no fill has only its outline" );
         int            row = 9;
 
-        auto addGreyed = [&]( const wxString& aLabel, wxWindow* aControl )
+        wxStaticText* trackWidthLabel = new wxStaticText( page, wxID_ANY, _( "Track width:" ) );
+        wxTextCtrl*   trackWidthCtrl = new wxTextCtrl( page, wxID_ANY, wxEmptyString );
+        wxStaticText* trackWidthUnits = new wxStaticText( page, wxID_ANY, _( "mm" ) );
+
+        for( wxWindow* window : { static_cast<wxWindow*>( trackWidthLabel ), static_cast<wxWindow*>( trackWidthCtrl ),
+                                  static_cast<wxWindow*>( trackWidthUnits ) } )
         {
-            wxStaticText* label = new wxStaticText( page, wxID_ANY, aLabel );
+            window->Enable( false );
+            window->SetToolTip( unused );
+            m_noFillFields.push_back( window );
+        }
 
-            for( wxWindow* window : { static_cast<wxWindow*>( label ), aControl } )
-            {
-                window->Enable( false );
-                window->SetToolTip( unused );
-                m_noFillFields.push_back( window );
-            }
-
-            fillGrid->Add( label, wxGBPosition( row, 0 ), wxGBSpan( 1, 1 ), wxALIGN_CENTER_VERTICAL | wxLEFT | wxTOP,
-                           5 );
-            fillGrid->Add( aControl, wxGBPosition( row, 1 ), wxGBSpan( 1, 2 ), wxEXPAND | wxLEFT | wxTOP, 5 );
-            ++row;
-        };
-
-        wxString  surroundChoices[] = { _( "Arcs" ), _( "Octagons" ) };
-        wxChoice* surround = new wxChoice( page, wxID_ANY, wxDefaultPosition, wxDefaultSize, 2, surroundChoices );
-        surround->SetSelection( 0 );
-
-        addGreyed( _( "Track width:" ), new wxTextCtrl( page, wxID_ANY, wxEmptyString ) );
-        addGreyed( _( "Surround pads with:" ), surround );
-        addGreyed( _( "Min prim length:" ), new wxTextCtrl( page, wxID_ANY, wxEmptyString ) );
+        fillGrid->Add( trackWidthLabel, wxGBPosition( row, 0 ), wxGBSpan( 1, 1 ),
+                       wxALIGN_CENTER_VERTICAL | wxBOTTOM | wxLEFT, 5 );
+        fillGrid->Add( trackWidthCtrl, wxGBPosition( row, 1 ), wxGBSpan( 1, 1 ),
+                       wxEXPAND | wxBOTTOM | wxRIGHT | wxLEFT | wxALIGN_CENTER_VERTICAL, 5 );
+        fillGrid->Add( trackWidthUnits, wxGBPosition( row, 2 ), wxGBSpan( 1, 1 ),
+                       wxALIGN_CENTER_VERTICAL | wxBOTTOM | wxRIGHT, 5 );
+        m_noFillTrackWidth = std::make_unique<UNIT_BINDER>( m_frame, trackWidthLabel, trackWidthCtrl, trackWidthUnits );
+        ++row;
 
         // Arc approximation is the board's maximum error in KiCad, not each pour's
         const int maxError = m_frame->GetBoard()->GetDesignSettings().m_MaxError;
@@ -865,8 +866,8 @@ void PANEL_ZONE_PROPERTIES::onFillMode()
     for( wxWindow* window : m_noFillFields )
         window->Show( mode == NO_FILL );
 
-    for( wxWindow* window : m_hatchFields )
-        window->Show( mode != NO_FILL );
+    if( m_noFillTrackWidth )
+        m_noFillTrackWidth->SetValue( m_gridStyleThickness.GetValue() );
 
     if( DIALOG_SHIM* dlg = dynamic_cast<DIALOG_SHIM*>( wxGetTopLevelParent( this ) ) )
         dlg->Layout();
