@@ -119,7 +119,7 @@ private:
     };
 
     wxChoice*              m_fillModeChoice = nullptr;
-    std::vector<wxWindow*> m_noFillFields; ///< Altium's None fields, greyed: shown only for None
+    std::vector<wxWindow*> m_noFillFields; ///< Altium's None-only row, Track width, greyed: shown only for None
     wxCheckBox*            m_cbRemoveDeadCopper = nullptr;
     wxCheckBox*            m_cbRemoveSmallIslands = nullptr;
     wxCheckBox*            m_cbRemoveNecks = nullptr;
@@ -129,7 +129,8 @@ private:
     wxChoice*                    m_hatchModeChoice = nullptr;   ///< in POLYGON_POURS::HATCH_MODE's order
     wxChoice*                    m_padSurroundChoice = nullptr; ///< Arcs, Octagons
     std::unique_ptr<UNIT_BINDER> m_minPrimitiveLength;
-    std::vector<wxWindow*>       m_hatchFields; ///< enabled for Hatched, hidden for None
+    std::vector<wxWindow*>       m_hatchFields;      ///< enabled for Hatched, greyed otherwise, as KiCad's hatch rows
+    std::unique_ptr<UNIT_BINDER> m_noFillTrackWidth; ///< shows the hatch width, greyed
     HATCH_FILL_LINES             m_hatchLines = HATCH_FILL_LINES::GRID;
     ///@}
 };
