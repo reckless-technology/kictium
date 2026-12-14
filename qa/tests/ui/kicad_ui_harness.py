@@ -1355,6 +1355,59 @@ gtk-xft-dpi=98304
         return wait_for( has_color, timeout, '%s (pixel %d,%d to be %s)' % ( description, x, y, str( color ) ),
                          interval = 0.2 )
 
+    def _region_pixels( self, region ):
+        """The screen region ( x, y, width, height ) as bytes, three ( red, green, blue ) to a pixel, row by row."""
+        x, y, width, height = region
+        data = self._run( [ 'import', '-window', 'root', '-crop', '%dx%d+%d+%d' % ( width, height, x, y ), '+repage',
+                            '-depth', '8', 'rgb:-' ] ).stdout
+
+        if len( data ) != width * height * 3:
+            raise CaseFailure( 'reading the region %s gave %d bytes, not %d' % ( str( region ), len( data ),
+                                                                                   width * height * 3 ) )
+
+        return data
+
+    def _runs( self, region, color, minimum_length, tolerance, is_vertical ):
+        x, y, width, height = region
+        data = self._region_pixels( region )
+        lines, length = ( width, height ) if is_vertical else ( height, width )
+        runs = []
+
+        for line in range( lines ):
+            start = None
+
+            for step in range( length + 1 ):
+                column, row = ( line, step ) if is_vertical else ( step, line )
+                offset = ( row * width + column ) * 3
+                is_match = step < length and all( abs( data[ offset + channel ] - color[ channel ] ) <= tolerance
+                                                  for channel in range( 3 ) )
+
+                if is_match and start is None:
+                    start = step
+                elif not is_match and start is not None:
+                    if step - start >= minimum_length:
+                        runs.append( ( x + line, y + start, step - start ) if is_vertical
+                                     else ( x + start, y + line, step - start ) )
+
+                    start = None
+
+        return runs
+
+    def horizontal_runs( self, region, color, minimum_length, tolerance = 2 ):
+        """
+        The horizontal runs of `color` ( within `tolerance` per channel ) at least `minimum_length` pixels long in the
+        screen region ( x, y, width, height ), as ( x, y, length ) in screen coordinates, top to bottom and then left to
+        right. It finds a drawn mark, such as the underline of a notebook's selected tab, wherever the layout puts it.
+        """
+        return self._runs( region, color, minimum_length, tolerance, is_vertical = False )
+
+    def vertical_runs( self, region, color, minimum_length, tolerance = 2 ):
+        """
+        The vertical runs of `color`, as horizontal_runs finds the horizontal ones: ( x, y, length ) with y the top,
+        left to right and then top to bottom. It finds a list's rules between columns wherever their widths put them.
+        """
+        return self._runs( region, color, minimum_length, tolerance, is_vertical = True )
+
     def wait_for_change( self, region, baseline, timeout = 15, fuzz = 2.0 ):
         """Wait until the region no longer looks like the baseline picture (a path from capture())."""
         probe = os.path.join( self.work_dir, 'probe.png' )
