@@ -103,6 +103,7 @@
 #include <wx/app.h>
 #include <trace_helpers.h>
 #include <i18n_utility.h>
+#include <widgets/panel_sch_library.h>
 
 
 bool SYMBOL_EDIT_FRAME::m_showDeMorgan = false;
@@ -170,6 +171,7 @@ SYMBOL_EDIT_FRAME::SYMBOL_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
 {
     m_symbol = nullptr;
     m_treePane = nullptr;
+    m_schLibraryPanel = nullptr;
     m_libMgr = nullptr;
     m_unit = 1;
     m_bodyStyle = 1;
@@ -292,6 +294,22 @@ SYMBOL_EDIT_FRAME::SYMBOL_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
                               // Don't use -1 for don't-change-height on a growable panel; it has side-effects.
                               .MinSize( FromDIP( 250 ), FromDIP( 80 ) )
                               .BestSize( FromDIP( 250 ), -1 ) );
+
+    // Altium's SCH Library panel, under the library tree, which keeps most of the column
+    m_schLibraryPanel = new PANEL_SCH_LIBRARY( this );
+    m_auimgr.AddPane( m_schLibraryPanel, EDA_PANE()
+                                                 .Palette()
+                                                 .Name( "SchLibrary" )
+                                                 .Left()
+                                                 .Layer( 3 )
+                                                 .Position( 1 )
+                                                 .TopDockable( false )
+                                                 .BottomDockable( false )
+                                                 .Caption( _( "SCH Library" ) )
+                                                 .MinSize( FromDIP( 250 ), FromDIP( 80 ) )
+                                                 .BestSize( FromDIP( 250 ), FromDIP( 260 ) ) );
+    m_auimgr.GetPane( m_treePane ).dock_proportion = 200;
+    m_auimgr.GetPane( m_schLibraryPanel ).dock_proportion = 100;
 
     m_auimgr.AddPane( m_propertiesPanel, defaultPropertiesPaneInfo( this ) );
     m_auimgr.AddPane( m_selectionFilterPanel, defaultSchSelectionFilterPaneInfo( this ) );
@@ -716,6 +734,13 @@ void SYMBOL_EDIT_FRAME::setupUIConditions()
     mgr->SetConditions( SCH_ACTIONS::showElectricalTypes, CHECK( pinTypeCond ) );
     mgr->SetConditions( ACTIONS::toggleBoundingBoxes, CHECK( cond.BoundingBoxes() ) );
     mgr->SetConditions( ACTIONS::showLibraryTree, CHECK( showLibraryTreeCond ) );
+
+    auto schLibraryPanelCond = [this]( const SELECTION& )
+    {
+        return IsSchLibraryPanelShown();
+    };
+
+    mgr->SetConditions( SCH_ACTIONS::showSchLibraryPanel, CHECK( schLibraryPanelCond ) );
     mgr->SetConditions( ACTIONS::showProperties, CHECK( propertiesCond ) );
     mgr->SetConditions( SCH_ACTIONS::showHiddenPins, CHECK( hiddenPinCond ) );
     mgr->SetConditions( SCH_ACTIONS::showHiddenFields, CHECK( hiddenFieldCond ) );
@@ -1004,6 +1029,20 @@ void SYMBOL_EDIT_FRAME::ToggleLibraryTree()
 bool SYMBOL_EDIT_FRAME::IsLibraryTreeShown() const
 {
     return const_cast<wxAuiManager&>( m_auimgr ).GetPane( m_treePane ).IsShown();
+}
+
+
+void SYMBOL_EDIT_FRAME::ToggleSchLibraryPanel()
+{
+    m_auimgr.GetPane( m_schLibraryPanel ).Show( !IsSchLibraryPanelShown() );
+    m_auimgr.Update();
+    Refresh();
+}
+
+
+bool SYMBOL_EDIT_FRAME::IsSchLibraryPanelShown() const
+{
+    return m_schLibraryPanel && const_cast<wxAuiManager&>( m_auimgr ).GetPane( m_schLibraryPanel ).IsShown();
 }
 
 

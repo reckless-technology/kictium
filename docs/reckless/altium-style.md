@@ -1841,9 +1841,9 @@ the owner).
 Altium Designer 21.7.2's SchLib editor, as captured (issue 303): the schematic editor's menus without Design and
 Simulate, Place with the drawing items, Pin and IEEE Symbols only, and a Tools menu of New, Copy, Move and Remove
 Component, Symbol Wizard, New and Remove Part, Mode ▸, Model Manager, Document Options and Update Schematics. Built here
-(piece 1): the menu bar, its keys and the Tools entries KiCad can do. The SCH Library panel, the origin lines and the
-Editor pane under the canvas are later pieces; questions 1 to 11 on the issue ask Altium for what the capture does not
-show.
+(piece 1): the menu bar, its keys and the Tools entries KiCad can do; (piece 2) the SCH Library panel; (piece 3) the
+origin lines, which KiCad already draws. The Editor pane under the canvas is a later piece; questions 1 to 11 on the
+issue ask Altium for what the capture does not show.
 
 **Menu bar.** `SymbolMenuBar()` (`sch/interaction/symbol_menus.{h,cpp}`) is a `MENU_DEF` tree like the schematic
 editor's, built into the bar by `menubar_symbol_editor.cpp` and read by the key-sequence engine through
@@ -1898,6 +1898,37 @@ schematic, which the stock bar left out.
 - Model Manager: a KiCad symbol has one footprint.
 - Document Options: a symbol library has none.
 - Place > IEEE Symbols: KiCad draws those marks as pin shapes.
+
+**SCH Library panel** (piece 2: `sch/widgets/panel_sch_library.{h,cpp}`, its list in `sch_library_model.{h,cpp}`).
+
+- *Where it is.* An AUI pane in the left column under the library tree, shown when the editor opens, and in
+  View > Panels (`V` `P` `S`, `showSchLibraryPanel`).
+- *What it lists.* The symbols of the library of the symbol being worked on (the tree's selection, else the symbol on
+  the canvas), from the library manager, so new symbols and edits not yet saved are listed. Its columns are Design
+  Item ID (the symbol's name) and Description (on one line). Rows are in the library tree's order: numbers in names
+  compare as numbers and case is ignored.
+- *Keeping up.* It looks twice a second for another library, a change in the library's hash (a symbol added, deleted,
+  renamed or described anew) or another symbol, and follows. The list is drawn as it scrolls.
+- *The buttons.*
+  - **Place** puts the symbol into the schematic editor (Add Symbol to Schematic), in the unit and body style shown; it
+    needs the schematic editor open.
+  - **Add** starts a new symbol in the library.
+  - **Delete** asks, then removes the symbol with the editor's Delete Symbol, which leaves the library unsaved until it
+    is saved.
+  - **Edit** opens Symbol Properties.
+  - Choosing a row selects the symbol in the library tree; a double-click opens it.
+- *Hooks for question 9.* The panel has no mask box and the columns do not sort; both wait for Altium's answer.
+
+**Origin lines** (piece 3). Altium's SchLib editor draws the origin as two thin lines across the whole canvas, and so
+does KiCad's symbol editor, so nothing was built:
+
+- The frame turns the graphics layer's axes on and keeps them on (its constructor, `SwitchCanvas` and both settings
+  functions), in the color of `LAYER_SCHEMATIC_GRID_AXES`.
+- The grid shader draws them through world x = 0 and y = 0 at every pixel of the canvas, one minor grid line wide.
+  Cairo's `drawAxes` runs them from corner to corner.
+- They show whether or not the grid does.
+- Question 11 asks whether Altium has a View option for them; until then they are always on, and their color is the
+  axes color in the color theme.
 
 ## 6. Mapping tables
 

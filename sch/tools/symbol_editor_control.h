@@ -80,6 +80,9 @@ public:
     /// Tools > Mode > Next Mode (#303): the symbol shown in its next body style, after the last the first
     int CycleBodyStyle( const TOOL_EVENT& aEvent );
 
+    /// View > Panels > SCH Library (#303)
+    int ToggleSchLibraryPanel( const TOOL_EVENT& aEvent );
+
     /// Altium's Update Schematics (#303)
     int UpdateSchematics( const TOOL_EVENT& aEvent );
 

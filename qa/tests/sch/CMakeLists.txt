@@ -272,6 +272,7 @@ set( QA_EESCHEMA_SRCS
     test_sch_context_menu.cpp
     test_sch_menu_tree.cpp
     test_symbol_menu_tree.cpp
+    test_sch_library_model.cpp
     test_sch_toolbar.cpp
     test_sch_screen.cpp
     test_sch_sheet.cpp
