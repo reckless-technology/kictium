@@ -22,6 +22,7 @@
 
 #include <dialogs/dialog_unit_entry_base.h>
 #include <widgets/unit_binder.h>
+#include <wx/window.h>
 
 
 /**
@@ -33,6 +34,13 @@ class WX_UNIT_ENTRY_DIALOG : public WX_UNIT_ENTRY_DIALOG_BASE
 public:
     WX_UNIT_ENTRY_DIALOG( EDA_DRAW_FRAME* aParent, const wxString& aCaption, const wxString& aLabel,
                           long long int aDefaultValue );
+
+    /**
+     * A dialog over \a aParent, another dialog, taking its units from \a aUnitsFrame. Closing it returns to \a aParent:
+     * parented on the frame instead, on GTK the frame is raised over the dialog that opened it.
+     */
+    WX_UNIT_ENTRY_DIALOG( wxWindow* aParent, EDA_DRAW_FRAME* aUnitsFrame, const wxString& aCaption,
+                          const wxString& aLabel, long long int aDefaultValue );
 
     /**
      * Return the value in internal units.
