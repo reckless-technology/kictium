@@ -1269,8 +1269,14 @@ int SYMBOL_EDITOR_CONTROL::UpdateSchematics( const TOOL_EVENT& aEvent [[maybe_un
         return 0;
     }
 
+    // Posted to the schematic editor's tool manager, the action would wait in its queue for that frame's next event,
+    // which never comes while the pointer stays over this frame: the schematic editor runs it from the event loop
     schFrame->Raise();
-    schFrame->GetToolManager()->PostAction( SCH_ACTIONS::updateSymbols, symbol->GetLibId() );
+    schFrame->CallAfter(
+            [schFrame, libId = symbol->GetLibId()]()
+            {
+                schFrame->GetToolManager()->RunAction( SCH_ACTIONS::updateSymbols, libId );
+            } );
 
     return 0;
 }

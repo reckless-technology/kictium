@@ -97,6 +97,10 @@ def case( session, arguments ):
         session.click( *MENUS[name] )
         session.wait_idle()
 
+    # A frame can drop the first key after a menu closes (#266), so the frame has the focus before a sequence starts
+    session.raise_window( session.window_id )
+    session.wait_idle()
+
     # T U: the schematic editor's Update Symbols from Library, matching the library identifier of the symbol
     before = { window[0] for window in session.mapped_windows() }
     session.key( 't', 'u' )
