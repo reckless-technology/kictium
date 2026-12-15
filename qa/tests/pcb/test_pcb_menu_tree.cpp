@@ -144,6 +144,7 @@ const std::vector<MENU_TREE_ROW>& tableRows()
         { "T G R", "pcb.ZoneFiller.zoneFill", true },
         { "T G M", "pcb.Control.zonesManager", true },
         { "T G O", "pcb.ZoneFiller.zoneFillModified", true },
+        { "T G V", "pcb.ZoneFiller.zoneFillViolating", true },
         { "T G H", "pcb.ZoneFiller.zoneShelve", true },
         { "T G E", "pcb.ZoneFiller.zoneRestore", true },
         { "T E", "pcb.GlobalEdit.editTeardrops", true },

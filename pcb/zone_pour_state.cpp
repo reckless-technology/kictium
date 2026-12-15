@@ -121,6 +121,42 @@ std::vector<ZONE*> ShelvedPours( const BOARD& aBoard )
 }
 
 
+/// The ids the DRC markers of \a aBoard name, the waived markers aside.
+static std::set<KIID> idsNamedByMarkers( const BOARD& aBoard )
+{
+    std::set<KIID> named;
+
+    for( const PCB_MARKER* marker : aBoard.Markers() )
+    {
+        if( marker->GetMarkerType() != MARKER_BASE::MARKER_DRC || marker->IsExcluded() || !marker->GetRCItem() )
+            continue;
+
+        for( const KIID& id : marker->GetRCItem()->GetIDs() )
+            named.insert( id );
+    }
+
+    return named;
+}
+
+
+std::vector<ZONE*> ViolatingPours( const BOARD& aBoard )
+{
+    const std::set<KIID> violating = idsNamedByMarkers( aBoard );
+    std::vector<ZONE*>   pours;
+
+    if( violating.empty() )
+        return pours;
+
+    for( ZONE* zone : aBoard.Zones() )
+    {
+        if( IsPour( *zone ) && !zone->IsShelved() && violating.contains( zone->m_Uuid ) )
+            pours.push_back( zone );
+    }
+
+    return pours;
+}
+
+
 COUNTS Count( const BOARD& aBoard, const std::vector<ZONE*>* aSelected )
 {
     COUNTS counts;
@@ -140,6 +176,8 @@ COUNTS Count( const BOARD& aBoard, const std::vector<ZONE*>* aSelected )
         if( IsModified( *zone ) )
             ++counts.m_modified;
     }
+
+    counts.m_violating = static_cast<int>( ViolatingPours( aBoard ).size() );
 
     if( aSelected )
     {
@@ -184,6 +222,12 @@ wxString RepourSelectedCaption( const COUNTS& aCounts )
 wxString RepourModifiedCaption( const COUNTS& aCounts )
 {
     return wxString::Format( _( "Repour M&odified %d Polygon(s)" ), aCounts.m_modified );
+}
+
+
+wxString RepourViolatingCaption( const COUNTS& aCounts )
+{
+    return wxString::Format( _( "Repour &Violating %d Polygon(s)" ), aCounts.m_violating );
 }
 
 
@@ -381,16 +425,7 @@ std::vector<ZONE*> PoursToRepour( const BOARD& aBoard, const std::vector<ZONE*>&
     std::set<KIID> violating;
 
     if( aScope == REPOUR_SCOPE::VIOLATING_POURS )
-    {
-        for( const PCB_MARKER* marker : aBoard.Markers() )
-        {
-            if( marker->GetMarkerType() != MARKER_BASE::MARKER_DRC || marker->IsExcluded() || !marker->GetRCItem() )
-                continue;
-
-            for( const KIID& id : marker->GetRCItem()->GetIDs() )
-                violating.insert( id );
-        }
-    }
+        violating = idsNamedByMarkers( aBoard );
 
     std::vector<ZONE*> pours;
 

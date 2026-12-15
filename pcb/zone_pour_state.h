@@ -72,6 +72,7 @@ struct COUNTS
     int m_shelved = 0;   ///< pours that are shelved: what "Restore" acts on
     int m_modified = 0;  ///< pours that are modified and not shelved: what "Repour Modified" acts on
     int m_selected = 0;  ///< pours among the selected items that are not shelved: what "Repour Selected" acts on
+    int m_violating = 0; ///< pours a DRC marker names, not shelved: what "Repour Violating Polygons" acts on
 };
 
 /// Count the pours of \a aBoard. \a aSelected is the zones among the selected items (null for none).
@@ -86,6 +87,9 @@ std::vector<ZONE*> ShelvablePours( const BOARD& aBoard );
 /// The pours that are shelved, in board order.
 std::vector<ZONE*> ShelvedPours( const BOARD& aBoard );
 
+/// The pours that are not shelved and that a DRC marker of \a aBoard names, a waived marker aside, in board order.
+std::vector<ZONE*> ViolatingPours( const BOARD& aBoard );
+
 /// Shelve \a aZone: hidden and unfilled, and no longer refilled. Nothing is committed; the caller owns the undo step.
 void Shelve( ZONE& aZone );
 
@@ -97,6 +101,7 @@ void Restore( ZONE& aZone );
 wxString RepourAllCaption( const COUNTS& aCounts );
 wxString RepourSelectedCaption( const COUNTS& aCounts );
 wxString RepourModifiedCaption( const COUNTS& aCounts );
+wxString RepourViolatingCaption( const COUNTS& aCounts );
 wxString ShelveCaption( const COUNTS& aCounts );
 wxString RestoreCaption( const COUNTS& aCounts );
 ///@}

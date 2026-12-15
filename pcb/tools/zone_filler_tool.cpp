@@ -465,6 +465,24 @@ int ZONE_FILLER_TOOL::ZoneFillModified( const TOOL_EVENT& aEvent [[maybe_unused]
 }
 
 
+int ZONE_FILLER_TOOL::ZoneFillViolating( const TOOL_EVENT& aEvent [[maybe_unused]] )
+{
+    if( m_fillInProgress )
+    {
+        wxBell();
+        return -1;
+    }
+
+    std::vector<ZONE*> toFill = POLYGON_POURS::ViolatingPours( *board() );
+
+    if( toFill.empty() )
+        return 0;
+
+    REPOURING_STATUS status( frame() );
+    return fillZones( toFill, _( "Repour Violating" ) );
+}
+
+
 int ZONE_FILLER_TOOL::fillZones( const std::vector<ZONE*>& aZones, const wxString& aTitle )
 {
     std::vector<ZONE*> toFill = aZones;
@@ -669,9 +687,9 @@ void ZONE_FILLER_TOOL::refresh()
 bool ZONE_FILLER_TOOL::IsZoneFillAction( const TOOL_EVENT* aEvent )
 {
     return aEvent->IsAction( &PCB_ACTIONS::zoneFill ) || aEvent->IsAction( &PCB_ACTIONS::zoneFillModified )
-           || aEvent->IsAction( &PCB_ACTIONS::zoneShelve ) || aEvent->IsAction( &PCB_ACTIONS::zoneRestore )
-           || aEvent->IsAction( &PCB_ACTIONS::zoneFillAll ) || aEvent->IsAction( &PCB_ACTIONS::zoneUnfill )
-           || aEvent->IsAction( &PCB_ACTIONS::zoneUnfillAll );
+           || aEvent->IsAction( &PCB_ACTIONS::zoneFillViolating ) || aEvent->IsAction( &PCB_ACTIONS::zoneShelve )
+           || aEvent->IsAction( &PCB_ACTIONS::zoneRestore ) || aEvent->IsAction( &PCB_ACTIONS::zoneFillAll )
+           || aEvent->IsAction( &PCB_ACTIONS::zoneUnfill ) || aEvent->IsAction( &PCB_ACTIONS::zoneUnfillAll );
 
     // Don't include zoneFillDirty; that's a system action not a user action
 }
@@ -683,6 +701,7 @@ void ZONE_FILLER_TOOL::setTransitions()
     Go( &ZONE_FILLER_TOOL::ZoneFill, PCB_ACTIONS::zoneFill.MakeEvent() );
     Go( &ZONE_FILLER_TOOL::ZoneFillAll, PCB_ACTIONS::zoneFillAll.MakeEvent() );
     Go( &ZONE_FILLER_TOOL::ZoneFillModified, PCB_ACTIONS::zoneFillModified.MakeEvent() );
+    Go( &ZONE_FILLER_TOOL::ZoneFillViolating, PCB_ACTIONS::zoneFillViolating.MakeEvent() );
     Go( &ZONE_FILLER_TOOL::ZoneShelve, PCB_ACTIONS::zoneShelve.MakeEvent() );
     Go( &ZONE_FILLER_TOOL::ZoneRestore, PCB_ACTIONS::zoneRestore.MakeEvent() );
     Go( &ZONE_FILLER_TOOL::ZoneFillDirty, PCB_ACTIONS::zoneFillDirty.MakeEvent() );
