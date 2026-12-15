@@ -23,6 +23,7 @@
 
 #include <wx/button.h>
 #include <wx/checkbox.h>
+#include <wx/event.h>
 #include <wx/choice.h>
 #include <wx/intl.h>
 #include <wx/listctrl.h>
@@ -30,7 +31,6 @@
 #include <wx/wrapsizer.h>
 #include <wx/stattext.h>
 #include <wx/textctrl.h>
-#include <wx/timer.h>
 #include <wx/tglbtn.h>
 #include <wx/settings.h>
 
@@ -118,7 +118,6 @@ PANEL_PCB_LIBRARY::PANEL_PCB_LIBRARY( FOOTPRINT_EDIT_FRAME* aFrame ) :
         m_deleteButton( nullptr ),
         m_editButton( nullptr ),
         m_preview( nullptr ),
-        m_timer( nullptr ),
         m_isSyncing( false )
 {
     wxBoxSizer* outer = new wxBoxSizer( wxVERTICAL );
@@ -290,22 +289,29 @@ PANEL_PCB_LIBRARY::PANEL_PCB_LIBRARY( FOOTPRINT_EDIT_FRAME* aFrame ) :
     m_footprintList->Bind( wxEVT_LIST_ITEM_ACTIVATED, &PANEL_PCB_LIBRARY::onFootprintActivated, this );
     m_primitiveList->Bind( wxEVT_LIST_ITEM_SELECTED, &PANEL_PCB_LIBRARY::onPrimitiveSelected, this );
 
-    // The editor's tree selection and loaded footprint change without telling the panel, so it looks twice a second
-    m_timer = new wxTimer( this );
-    Bind( wxEVT_TIMER, &PANEL_PCB_LIBRARY::onTimer, this, m_timer->GetId() );
-    m_timer->Start( 400 );
+    // Place also needs the board editor open, which nothing tells the panel, so the states come from UpdateUI
+    m_placeButton->Bind( wxEVT_UPDATE_UI,
+                         [this]( wxUpdateUIEvent& aEvent )
+                         {
+                             aEvent.Enable( canPlace() );
+                         } );
+    m_addButton->Bind( wxEVT_UPDATE_UI,
+                       [this]( wxUpdateUIEvent& aEvent )
+                       {
+                           aEvent.Enable( !m_library.IsEmpty() );
+                       } );
+    m_deleteButton->Bind( wxEVT_UPDATE_UI,
+                          [this]( wxUpdateUIEvent& aEvent )
+                          {
+                              aEvent.Enable( hasSelection() );
+                          } );
+    m_editButton->Bind( wxEVT_UPDATE_UI,
+                        [this]( wxUpdateUIEvent& aEvent )
+                        {
+                            aEvent.Enable( hasSelection() );
+                        } );
 
-    onUpdateButtons();
-}
-
-
-PANEL_PCB_LIBRARY::~PANEL_PCB_LIBRARY()
-{
-    if( m_timer )
-    {
-        m_timer->Stop();
-        delete m_timer;
-    }
+    updateButtons();
 }
 
 
@@ -410,7 +416,7 @@ void PANEL_PCB_LIBRARY::rebuildFootprintList()
     m_isSyncing = false;
 
     rebuildPrimitiveList();
-    onUpdateButtons();
+    updateButtons();
 }
 
 
@@ -520,7 +526,7 @@ bool PANEL_PCB_LIBRARY::SelectFootprint( const wxString& aName )
             {
                 m_selectedName = aName;
                 rebuildPrimitiveList();
-                onUpdateButtons();
+                updateButtons();
             }
 
             return true;
@@ -549,7 +555,7 @@ void PANEL_PCB_LIBRARY::onFootprintSelected( wxListEvent& aEvent )
     m_isSyncing = false;
 
     rebuildPrimitiveList();
-    onUpdateButtons();
+    updateButtons();
 }
 
 
@@ -615,7 +621,7 @@ void PANEL_PCB_LIBRARY::onMagnify( wxCommandEvent& aEvent )
 }
 
 
-void PANEL_PCB_LIBRARY::followEditor()
+void PANEL_PCB_LIBRARY::FollowEditor()
 {
     LIB_ID   target = m_frame->GetTargetFPID();
     wxString nickname = target.GetLibNickname().wx_str();
@@ -629,6 +635,7 @@ void PANEL_PCB_LIBRARY::followEditor()
         if( !m_selectedName.IsEmpty() )
             SelectFootprint( m_selectedName );
 
+        updateButtons();
         return;
     }
 
@@ -648,28 +655,20 @@ void PANEL_PCB_LIBRARY::followEditor()
         if( !samePrimitiveRows( rows, m_primitiveRows ) )
             rebuildPrimitiveList();
     }
+
+    updateButtons();
 }
 
 
-void PANEL_PCB_LIBRARY::onTimer( wxTimerEvent& )
+bool PANEL_PCB_LIBRARY::canPlace() const
 {
-    if( IsShownOnScreen() )
-    {
-        followEditor();
-        onUpdateButtons();
-    }
+    return hasSelection() && m_frame->Kiway().Player( FRAME_PCB_EDITOR, false ) != nullptr;
 }
 
 
-void PANEL_PCB_LIBRARY::onUpdateButtons()
+void PANEL_PCB_LIBRARY::updateButtons()
 {
-    bool hasSelection = !m_selectedName.IsEmpty();
-    bool hasBoardEditor = m_frame->Kiway().Player( FRAME_PCB_EDITOR, false ) != nullptr;
-
-    m_placeButton->Enable( hasSelection && hasBoardEditor );
-    m_addButton->Enable( !m_library.IsEmpty() );
-    m_deleteButton->Enable( hasSelection );
-    m_editButton->Enable( hasSelection );
+    UpdateWindowUI( wxUPDATE_UI_RECURSE );
 }
 
 

@@ -36,8 +36,6 @@ class wxChoice;
 class wxListCtrl;
 class wxListEvent;
 class wxTextCtrl;
-class wxTimer;
-class wxTimerEvent;
 class wxToggleButton;
 class PCB_LIBRARY_LIST;
 
@@ -45,7 +43,9 @@ class PCB_LIBRARY_LIST;
  * The PCB Library panel of the footprint editor (Altium-style note, 5.11), opening with the editor: the Mask controls,
  * the Footprints of the library being edited (Name, Pads, Primitives) with Place, Add, Delete and Edit, the Footprint
  * Primitives of the chosen one, and a preview. It follows the library of the footprint the editor is working on (the
- * library tree's selection, or the loaded footprint); what it lists comes from PCB_LIBRARY_MODEL's functions.
+ * library tree's selection, or the loaded footprint); what it lists comes from PCB_LIBRARY_MODEL's functions. The
+ * editor tells it when these change (FOOTPRINT_EDIT_FRAME::RequestPcbLibraryPanelFollow()): it reads nothing on a
+ * timer.
  */
 class PANEL_PCB_LIBRARY : public wxPanel
 {
@@ -58,10 +58,15 @@ public:
     };
 
     PANEL_PCB_LIBRARY( FOOTPRINT_EDIT_FRAME* aFrame );
-    ~PANEL_PCB_LIBRARY() override;
 
     /// Read the footprints of the current library again (after one was saved, deleted or added).
     void ReloadLibrary();
+
+    /**
+     * Follow the editor: list the library it targets, choose the footprint it targets, and show the open footprint's
+     * edits in its primitives. The buttons are brought up to date before it returns.
+     */
+    void FollowEditor();
 
     /// The library the panel lists.
     const wxString& GetLibraryNickname() const { return m_library; }
@@ -90,15 +95,21 @@ private:
     void rebuildFootprintList();
     void rebuildPrimitiveList();
     void showPreview();
-    void followEditor();
     void applyMask();
 
     void onFootprintSelected( wxListEvent& aEvent );
     void onFootprintActivated( wxListEvent& aEvent );
     void onPrimitiveSelected( wxListEvent& aEvent );
-    void onTimer( wxTimerEvent& aEvent );
     void onMagnify( wxCommandEvent& aEvent );
-    void onUpdateButtons();
+    bool canPlace() const;
+    bool hasSelection() const { return !m_selectedName.IsEmpty(); }
+
+    /**
+     * Bring the buttons up to date now. Their states come from UpdateUI, which wx sends at idle but skips within its
+     * update interval of the last time, asking for no idle after: a change the panel makes would otherwise show only
+     * at the next input.
+     */
+    void updateButtons();
 
     /// The primitives of the chosen footprint: the editor's own, with its unsaved edits, when it is the one loaded.
     std::vector<PCB_LIBRARY_PRIMITIVE_ROW> currentPrimitiveRows() const;
@@ -126,7 +137,6 @@ private:
     wxButton*                 m_deleteButton;
     wxButton*                 m_editButton;
     FOOTPRINT_PREVIEW_WIDGET* m_preview;
-    wxTimer*                  m_timer;
     bool                      m_isSyncing; ///< a selection the panel makes itself is not a click
 };
 

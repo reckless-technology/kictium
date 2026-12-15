@@ -1689,8 +1689,11 @@ Server Links, Library Splitter Wizard and SVN Database Library Maker; Layer Stac
 
 **PCB Library panel** (`pcb/widgets/panel_pcb_library.{h,cpp}`, its lists in `pcb_library_model.{h,cpp}`). An AUI
 pane on the left under the library tree, shown when the editor opens, and in View > Panels. It follows the library of
-the footprint the editor works on (the tree's selection, else the loaded footprint), looking twice a second, and is read
-again whenever the tree is synchronized.
+the footprint the editor works on (the tree's selection, else the loaded footprint). The editor tells it when that may
+have changed (the tree's selection, a footprint loaded or reverted, a tab switched or closed, an edit or undo), and
+when the library did (the tree synchronized, including a library changed on disk, a footprint deleted or renamed),
+which reads the library again. It reads nothing on a timer, as a library on a network or synced drive would be read
+again and again, and nothing while hidden. Its buttons are brought up to date as it follows (#719).
 
 - *Mask*: a box, **Apply**, **Clear** and **Magnify**. The mask is case-insensitive, `*` and `?` are wildcards, and a
   mask with none matches anywhere in the name. The mode drop-down is **Normal** (list only the footprints that match) or
