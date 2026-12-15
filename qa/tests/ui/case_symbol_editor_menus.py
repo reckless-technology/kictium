@@ -119,12 +119,16 @@ def case( session, arguments ):
     four_units = session.capture( 'toolbar_four_units', TOOLBAR )
     session.key( 't', 'w' )
     session.wait_for_change( TOOLBAR, four_units )
+    # the unit list changes first; Undo and Redo follow on a later idle event
+    session.wait_idle( TOOLBAR )
     session.check_picture( 'toolbar_new_part', TOOLBAR )
 
     # (Undo is enabled now, so the toolbar is compared with a reference of its own rather than the first picture)
     five_units = session.capture( 'toolbar_five_units', TOOLBAR )
     session.key( 't', 'v' )
     session.wait_for_change( TOOLBAR, five_units )
+    # the unit list changes first; Undo and Redo follow on a later idle event
+    session.wait_idle( TOOLBAR )
     session.check_picture( 'toolbar_removed_part', TOOLBAR )
 
 
