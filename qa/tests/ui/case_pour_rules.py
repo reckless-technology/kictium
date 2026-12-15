@@ -38,6 +38,8 @@ BOARD_FILE = 'polygon_rules.kicad_pcb'
 # the Move Up and Move Down buttons, from the dialog's top left
 MOVE_UP = ( 46, 854 )
 MOVE_DOWN = ( 75, 854 )
+# an empty part of the pour list, where the pointer rests after a button so that no button shows its tooltip
+LIST_EMPTY = ( 400, 500 )
 
 
 def case( session, arguments ):
@@ -64,10 +66,12 @@ def case( session, arguments ):
     # The list shows the pours of every layer (the Layer filter says All Layers). Move Down puts the selected pour,
     # GND Top, below GND Bottom; Move Up puts it back
     session.click( window[ 0 ] + MOVE_DOWN[ 0 ], window[ 1 ] + MOVE_DOWN[ 1 ] )
+    session.move( window[ 0 ] + LIST_EMPTY[ 0 ], window[ 1 ] + LIST_EMPTY[ 1 ] )
     session.wait_idle( None )
     moved = session.capture( 'moved_down_state', window )
     session.check_picture( 'moved_down', window )
     session.click( window[ 0 ] + MOVE_UP[ 0 ], window[ 1 ] + MOVE_UP[ 1 ] )
+    session.move( window[ 0 ] + LIST_EMPTY[ 0 ], window[ 1 ] + LIST_EMPTY[ 1 ] )
     session.wait_idle( None )
     back = session.capture( 'moved_up_state', window )
     session.check( session.pictures_differ( shown, moved ), 'Move Down changes the order' )
