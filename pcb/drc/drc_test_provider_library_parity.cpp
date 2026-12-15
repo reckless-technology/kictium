@@ -33,6 +33,7 @@
 #include <drc/drc_engine.h>
 #include <drc/drc_item.h>
 #include <drc/drc_test_provider.h>
+#include <drc/library_parity_compare.h>
 #include <project_pcb.h>
 #include <string_utils.h>
 

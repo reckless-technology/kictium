@@ -491,6 +491,7 @@ set( PCBNEW_CLASS_SRCS
     edit_track_width.cpp
     files.cpp
     footprint_info_impl.cpp
+    footprint_library_diff.cpp
     footprint_wizard.cpp
     footprint_editor_utils.cpp
     footprint_editor_settings.cpp
