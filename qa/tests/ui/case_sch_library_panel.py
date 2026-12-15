@@ -32,8 +32,17 @@ from case_symbol_editor_menus import open_symbol_editor
 # The library tree and the SCH Library panel share the left column of the 1600 x 1000 window, under the toolbar
 LEFT_COLUMN = ( 0, 72, 262, 928 )
 
-# The middle of the canvas, where the zoomed-to-fit symbol is drawn across its origin
-CANVAS_MIDDLE = ( 400, 200, 800, 600 )
+# The middle of the canvas, where the zoomed-to-fit symbol is drawn across its origin: from here to a margin above the
+# canvas's bottom edge, which the Editor pane under the canvas sets
+CANVAS_MIDDLE_LEFT, CANVAS_MIDDLE_TOP, CANVAS_MIDDLE_WIDTH = 400, 200, 800
+CANVAS_MARGIN = 10
+
+
+def canvas_middle( session ):
+    canvas_x, canvas_y, canvas_width, canvas_height = session.canvas_rectangle()
+    bottom = canvas_y + canvas_height - CANVAS_MARGIN
+
+    return ( CANVAS_MIDDLE_LEFT, CANVAS_MIDDLE_TOP, CANVAS_MIDDLE_WIDTH, bottom - CANVAS_MIDDLE_TOP )
 
 
 def case( session, arguments ):
@@ -46,7 +55,7 @@ def case( session, arguments ):
     # The editor zooms the symbol to fit as it opens it; the pointer goes where its crosshair is not in the picture
     session.move( 1500, 950 )
     session.wait_idle()
-    session.check_picture( 'origin', CANVAS_MIDDLE )
+    session.check_picture( 'origin', canvas_middle( session ) )
 
     # View > Panels > SCH Library hides the panel, and again shows it as it was
     shown = session.capture( 'left_column_shown', LEFT_COLUMN )
