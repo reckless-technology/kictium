@@ -23,7 +23,6 @@ around the symbol, where the origin is two thin lines across the whole canvas. V
 
 import os
 import sys
-import time
 
 sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
@@ -40,8 +39,7 @@ CANVAS_MIDDLE = ( 400, 200, 800, 600 )
 def case( session, arguments ):
     open_symbol_editor( session )
 
-    # The panel fills in from the library on its own timer, twice a second (check_picture also waits for a match)
-    time.sleep( 1.5 * harness.TIME_SCALE )
+    # The panel fills in once the editor has loaded the symbol and gone back to its event loop
     session.wait_idle()
     session.check_picture( 'left_column', LEFT_COLUMN )
 

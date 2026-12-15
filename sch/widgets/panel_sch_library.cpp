@@ -21,11 +21,11 @@
 #include <list>
 
 #include <wx/button.h>
+#include <wx/event.h>
 #include <wx/intl.h>
 #include <wx/listctrl.h>
 #include <wx/sizer.h>
 #include <wx/stattext.h>
-#include <wx/timer.h>
 
 #include <confirm.h>
 #include <frame_type.h>
@@ -83,7 +83,6 @@ PANEL_SCH_LIBRARY::PANEL_SCH_LIBRARY( SYMBOL_EDIT_FRAME* aFrame ) :
         m_addButton( nullptr ),
         m_deleteButton( nullptr ),
         m_editButton( nullptr ),
-        m_timer( nullptr ),
         m_isSyncing( false )
 {
     wxBoxSizer* outer = new wxBoxSizer( wxVERTICAL );
@@ -151,23 +150,29 @@ PANEL_SCH_LIBRARY::PANEL_SCH_LIBRARY( SYMBOL_EDIT_FRAME* aFrame ) :
     m_symbolList->Bind( wxEVT_LIST_ITEM_SELECTED, &PANEL_SCH_LIBRARY::onSymbolSelected, this );
     m_symbolList->Bind( wxEVT_LIST_ITEM_ACTIVATED, &PANEL_SCH_LIBRARY::onSymbolActivated, this );
 
-    // The editor's tree selection, the symbol on its canvas and the library's contents change without telling the
-    // panel, so it looks twice a second
-    m_timer = new wxTimer( this );
-    Bind( wxEVT_TIMER, &PANEL_SCH_LIBRARY::onTimer, this, m_timer->GetId() );
-    m_timer->Start( 400 );
+    // Place also needs the schematic editor open, which nothing tells the panel, so the states come from UpdateUI
+    m_placeButton->Bind( wxEVT_UPDATE_UI,
+                         [this]( wxUpdateUIEvent& aEvent )
+                         {
+                             aEvent.Enable( canPlace() );
+                         } );
+    m_addButton->Bind( wxEVT_UPDATE_UI,
+                       [this]( wxUpdateUIEvent& aEvent )
+                       {
+                           aEvent.Enable( !m_library.IsEmpty() );
+                       } );
+    m_deleteButton->Bind( wxEVT_UPDATE_UI,
+                          [this]( wxUpdateUIEvent& aEvent )
+                          {
+                              aEvent.Enable( hasSelection() );
+                          } );
+    m_editButton->Bind( wxEVT_UPDATE_UI,
+                        [this]( wxUpdateUIEvent& aEvent )
+                        {
+                            aEvent.Enable( hasSelection() );
+                        } );
 
-    onUpdateButtons();
-}
-
-
-PANEL_SCH_LIBRARY::~PANEL_SCH_LIBRARY()
-{
-    if( m_timer )
-    {
-        m_timer->Stop();
-        delete m_timer;
-    }
+    updateButtons();
 }
 
 
@@ -224,7 +229,7 @@ void PANEL_SCH_LIBRARY::rebuildList()
 
     m_isSyncing = false;
 
-    onUpdateButtons();
+    updateButtons();
 }
 
 
@@ -240,7 +245,7 @@ bool PANEL_SCH_LIBRARY::SelectSymbol( const wxString& aName )
 
             // The list reports a selection it did not make itself as an event; if none came, take it here
             m_selectedName = aName;
-            onUpdateButtons();
+            updateButtons();
             return true;
         }
     }
@@ -266,7 +271,7 @@ void PANEL_SCH_LIBRARY::onSymbolSelected( wxListEvent& aEvent )
     m_frame->GetLibTree()->SelectLibId( LIB_ID( m_library, m_selectedName ) );
     m_isSyncing = false;
 
-    onUpdateButtons();
+    updateButtons();
 }
 
 
@@ -297,7 +302,7 @@ bool PANEL_SCH_LIBRARY::loadSelected()
 }
 
 
-void PANEL_SCH_LIBRARY::followEditor()
+void PANEL_SCH_LIBRARY::FollowEditor()
 {
     LIB_ID   target = m_frame->GetTargetLibId();
     wxString nickname = target.GetLibNickname().wx_str();
@@ -306,7 +311,7 @@ void PANEL_SCH_LIBRARY::followEditor()
     {
         m_library = nickname;
         m_selectedName = target.GetLibItemName().wx_str();
-        ReloadLibrary();
+        ReloadLibrary(); // which brings the buttons up to date
         return;
     }
 
@@ -325,28 +330,20 @@ void PANEL_SCH_LIBRARY::followEditor()
         SelectSymbol( name );
         m_isSyncing = false;
     }
+
+    updateButtons();
 }
 
 
-void PANEL_SCH_LIBRARY::onTimer( wxTimerEvent& )
+bool PANEL_SCH_LIBRARY::canPlace() const
 {
-    if( IsShownOnScreen() )
-    {
-        followEditor();
-        onUpdateButtons();
-    }
+    return hasSelection() && m_frame->Kiway().Player( FRAME_SCH, false ) != nullptr;
 }
 
 
-void PANEL_SCH_LIBRARY::onUpdateButtons()
+void PANEL_SCH_LIBRARY::updateButtons()
 {
-    bool hasSelection = !m_selectedName.IsEmpty();
-    bool hasSchematicEditor = m_frame->Kiway().Player( FRAME_SCH, false ) != nullptr;
-
-    m_placeButton->Enable( hasSelection && hasSchematicEditor );
-    m_addButton->Enable( !m_library.IsEmpty() );
-    m_deleteButton->Enable( hasSelection );
-    m_editButton->Enable( hasSelection );
+    UpdateWindowUI( wxUPDATE_UI_RECURSE );
 }
 
 

@@ -1904,8 +1904,11 @@ schematic, which the stock bar left out.
   the canvas), from the library manager, so new symbols and edits not yet saved are listed. Its columns are Design
   Item ID (the symbol's name) and Description (on one line). Rows are in the library tree's order: numbers in names
   compare as numbers and case is ignored.
-- *Keeping up.* It looks twice a second for another library, a change in the library's hash (a symbol added, deleted,
-  renamed or described anew) or another symbol, and follows. The list is drawn as it scrolls.
+- *Keeping up.* The editor tells it when something it shows may have changed: the tree's selection, a symbol loaded,
+  an edit, the libraries synced (which includes a library changed on disk), and a symbol deleted, renamed or reverted.
+  It then follows another library, a change in the library's hash (a symbol added, deleted, renamed or described anew)
+  or another symbol, and reads nothing on a timer, as a library on a network or synced drive would be read again and
+  again. Its buttons are brought up to date as it follows. The list is drawn as it scrolls.
 - *The buttons.*
   - **Place** puts the symbol into the schematic editor (Add Symbol to Schematic), in the unit and body style shown; it
     needs the schematic editor open.
