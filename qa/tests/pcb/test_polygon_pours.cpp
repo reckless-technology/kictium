@@ -39,6 +39,7 @@
 #include <settings/settings_manager.h>
 #include <zone_pour_state.h>
 #include <zone_settings.h>
+#include <pcb_painter.h>
 
 #include <filesystem>
 #include <fstream>
@@ -895,6 +896,21 @@ BOOST_AUTO_TEST_CASE( TheHatchModeReadsBackAsAltiumShowsIt )
     settings.ExportSetting( copy );
     BOOST_CHECK( copy.GetHatchFillLines() == HATCH_FILL_LINES::HORIZONTAL );
     BOOST_CHECK( settings == ZONE_SETTINGS( settings ) );
+}
+
+
+BOOST_AUTO_TEST_CASE( ACutoutsOutlineDashesAreLongEnoughToSee )
+{
+    // The outline's own width is a hairline of one board unit, and dashes sized from it were nanometers long, so a
+    // placed cutout showed no outline at all (#298). The width the dashes are sized from makes them about a millimeter.
+    KIGFX::PCB_RENDER_SETTINGS settings;
+
+    const double dash = settings.GetDashLength( POLYGON_POURS::PourCutoutDashWidth() );
+    const double gap = settings.GetGapLength( POLYGON_POURS::PourCutoutDashWidth() );
+
+    BOOST_CHECK_GT( dash, pcbIUScale.mmToIU( 0.5 ) );
+    BOOST_CHECK_GT( gap, pcbIUScale.mmToIU( 0.1 ) );
+    BOOST_CHECK_LT( settings.GetDashLength( 1 ), pcbIUScale.mmToIU( 0.001 ) );
 }
 
 

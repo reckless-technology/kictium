@@ -57,6 +57,12 @@ bool IsPourCutout( const ZONE& aZone )
 }
 
 
+int PourCutoutDashWidth()
+{
+    return pcbIUScale.mmToIU( 0.15 );
+}
+
+
 void MakePourCutoutSettings( ZONE_SETTINGS& aSettings, PCB_LAYER_ID aLayer )
 {
     aSettings.SetIsRuleArea( true );

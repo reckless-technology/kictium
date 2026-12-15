@@ -3942,6 +3942,10 @@ void PCB_PAINTER::draw( const ZONE* aZone, int aLayer )
             // A polygon pour cutout is a dashed outline with no fill and no hatching, as Altium draws one (#298)
             if( POLYGON_POURS::IsPourCutout( *aZone ) )
             {
+                // The dashes are sized from a width in board units: the outline's own width is a hairline of one
+                // board unit, which would make dashes a few nanometers long that no pixel could show
+                const int dashWidth = POLYGON_POURS::PourCutoutDashWidth();
+
                 auto drawDashed = [&]( const SHAPE_LINE_CHAIN& aChain )
                 {
                     for( int jj = 0; jj < aChain.SegmentCount(); ++jj )
@@ -3949,7 +3953,7 @@ void PCB_PAINTER::draw( const ZONE* aZone, int aLayer )
                         const SEG     seg = aChain.CSegment( jj );
                         SHAPE_SEGMENT segment( seg.A, seg.B );
 
-                        STROKE_PARAMS::Stroke( &segment, LINE_STYLE::DASH, m_pcbSettings.m_outlineWidth, &m_pcbSettings,
+                        STROKE_PARAMS::Stroke( &segment, LINE_STYLE::DASH, dashWidth, &m_pcbSettings,
                                                [&]( const VECTOR2I& aStart, const VECTOR2I& aEnd )
                                                {
                                                    m_gal->DrawLine( aStart, aEnd );
