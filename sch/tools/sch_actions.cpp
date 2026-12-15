@@ -337,6 +337,13 @@ TOOL_ACTION SCH_ACTIONS::updateSchematicsFromSymbol( TOOL_ACTION_ARGS()
         .Tooltip( _( "Update the schematic's symbols that use this symbol from the library" ) )
         .Icon( BITMAPS::refresh ) );
 
+TOOL_ACTION SCH_ACTIONS::showSchLibraryPanel( TOOL_ACTION_ARGS()
+        .Name( "sch.SymbolLibraryControl.showSchLibraryPanel" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "SCH Library" ) )
+        .Tooltip( _( "Show or hide the SCH Library panel: the symbols of the library being edited" ) )
+        .ToolbarState( TOOLBAR_STATE::TOGGLE ) );
+
 TOOL_ACTION SCH_ACTIONS::flattenSymbol( TOOL_ACTION_ARGS()
         .Name( "sch.SymbolLibraryControl.flattenSymbol" )
         .Scope( AS_GLOBAL )

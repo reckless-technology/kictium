@@ -343,12 +343,14 @@ set( EESCHEMA_WIDGETS
     widgets/panel_sch_selection_filter.cpp
     widgets/panel_symbol_chooser.cpp
     widgets/panel_remote_symbol.cpp
+    widgets/panel_sch_library.cpp
     widgets/pinshape_combobox.cpp
     widgets/pintype_combobox.cpp
     widgets/symbol_diff_widget.cpp
     widgets/sch_design_block_pane.cpp
     widgets/sch_design_block_preview_widget.cpp
     widgets/sch_document_properties.cpp
+    widgets/sch_library_model.cpp
     widgets/sch_properties_panel.cpp
     widgets/sch_search_pane.cpp
     widgets/search_handlers.cpp

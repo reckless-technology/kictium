@@ -32,6 +32,7 @@
 #include <optional>
 #include <vector>
 
+class PANEL_SCH_LIBRARY;
 class SCH_EDIT_FRAME;
 class LIB_SYMBOL;
 class LIB_TREE_NODE;
@@ -260,6 +261,11 @@ public:
     void FocusLibraryTreeInput() override;
     void FreezeLibraryTree();
     void ThawLibraryTree();
+
+    /// The SCH Library panel (#303): the symbols of the library being edited, under the library tree
+    PANEL_SCH_LIBRARY* GetSchLibraryPanel() const { return m_schLibraryPanel; }
+    void               ToggleSchLibraryPanel();
+    bool               IsSchLibraryPanelShown() const;
 
     bool IsSyncLibrariesInProgress() const { return m_syncLibrariesInProgress; }
 
@@ -729,6 +735,7 @@ private:
     wxComboBox* m_bodyStyleSelectBox;       // a ComboBox to select a body style to edit (if the symbol has
                                             //   multiple body styles)
     SYMBOL_TREE_PANE*           m_treePane; // symbol search tree widget
+    PANEL_SCH_LIBRARY*          m_schLibraryPanel;
     LIB_SYMBOL_LIBRARY_MANAGER* m_libMgr;   // manager taking care of temporary modifications
     SYMBOL_EDITOR_SETTINGS*     m_settings; // Handle to the settings
 

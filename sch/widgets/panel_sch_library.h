@@ -1,0 +1,95 @@
+/*
+ * This program source code file is part of Kictium, a free EDA CAD application derived from KiCad.
+ *
+ * Copyright Reckless Technology.
+ *
+ * This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public
+ * License as published by the Free Software Foundation, version 3 of the License.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied
+ * warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+ * details.
+ *
+ * You should have received a copy of the GNU General Public License along with this program.  If not, see
+ * <https://www.gnu.org/licenses/>.
+ *
+ * SPDX-License-Identifier: GPL-3.0-only
+ */
+#ifndef PANEL_SCH_LIBRARY_H
+#define PANEL_SCH_LIBRARY_H
+
+#include <vector>
+
+#include <wx/panel.h>
+#include <wx/string.h>
+
+#include "sch_library_model.h"
+
+class SYMBOL_EDIT_FRAME;
+class SCH_LIBRARY_LIST;
+class wxButton;
+class wxListEvent;
+class wxTimer;
+class wxTimerEvent;
+
+/**
+ * The SCH Library panel of the symbol editor (Altium-style note, 5.21), opening with the editor: the symbols of the
+ * library being edited (Design Item ID, Description) with Place, Add, Delete and Edit. It follows the library of the
+ * symbol the editor is working on (the library tree's selection, or the symbol on the canvas); what it lists comes from
+ * sch_library_model.h.
+ */
+class PANEL_SCH_LIBRARY : public wxPanel
+{
+public:
+    PANEL_SCH_LIBRARY( SYMBOL_EDIT_FRAME* aFrame );
+    ~PANEL_SCH_LIBRARY() override;
+
+    /// Read the symbols of the current library again.
+    void ReloadLibrary();
+
+    /// The library the panel lists.
+    const wxString& GetLibraryNickname() const { return m_library; }
+
+    /// The rows the list shows.
+    const std::vector<SCH_LIBRARY_SYMBOL_ROW>& GetRows() const { return m_rows; }
+
+    /// The Design Item ID of the symbol chosen in the list; empty for none.
+    const wxString& GetSelectedName() const { return m_selectedName; }
+
+    /// Choose a symbol of the list by name, as a click does. Returns false when it is not listed.
+    bool SelectSymbol( const wxString& aName );
+
+    /// What the Place, Add, Delete and Edit buttons do (the buttons call these).
+    void PlaceSelected();
+    void AddSymbol();
+    void DeleteSelected();
+    void EditSelected();
+
+private:
+    void rebuildList();
+    void followEditor();
+
+    /// Open the chosen symbol on the canvas unless it is the one there; false when it could not be opened.
+    bool loadSelected();
+
+    void onSymbolSelected( wxListEvent& aEvent );
+    void onSymbolActivated( wxListEvent& aEvent );
+    void onTimer( wxTimerEvent& aEvent );
+    void onUpdateButtons();
+
+    SYMBOL_EDIT_FRAME*                  m_frame;
+    wxString                            m_library;
+    int                                 m_libraryHash; ///< the library manager's hash of the library when last read
+    wxString                            m_selectedName;
+    std::vector<SCH_LIBRARY_SYMBOL_ROW> m_rows;
+
+    SCH_LIBRARY_LIST* m_symbolList;
+    wxButton*         m_placeButton;
+    wxButton*         m_addButton;
+    wxButton*         m_deleteButton;
+    wxButton*         m_editButton;
+    wxTimer*          m_timer;
+    bool              m_isSyncing; ///< a selection the panel makes itself is not a click
+};
+
+#endif // PANEL_SCH_LIBRARY_H
