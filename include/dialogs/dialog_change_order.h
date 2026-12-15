@@ -50,6 +50,10 @@ public:
         /// Show a change in its editor (Cross Probe). May be empty.
         std::function<void( const ECO_CHANGE& )> m_crossProbe;
 
+        /// Asked when Execute Changes is pressed, before anything is applied (Update From PCB Libraries' Component(s)
+        /// Update Options). False leaves the order as it was, to be executed later. May be empty.
+        std::function<bool()> m_beforeExecute;
+
         /// Where the log of an execution is appended; empty for none.
         wxString m_logPath;
 

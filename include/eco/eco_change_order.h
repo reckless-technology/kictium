@@ -40,6 +40,7 @@ enum class ECO_KIND
     CHANGE_FOOTPRINT,
     CHANGE_ATTRIBUTE,
     CHANGE_FIELDS,
+    CHANGE_PHYSICAL_FOOTPRINT, ///< a footprint updated from its library (Update From PCB Libraries)
     ADD_NET,
     REMOVE_NET,
     CHANGE_NET_NAME,

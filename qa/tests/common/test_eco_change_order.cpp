@@ -282,4 +282,24 @@ BOOST_AUTO_TEST_CASE( ReportListsGroupsAndFiltersErrors )
 }
 
 
+BOOST_AUTO_TEST_CASE( AFootprintUpdatedFromItsLibraryIsAChangePhysicalFootprintsRow )
+{
+    // Update From PCB Libraries (#303): Altium's group is "Change Physical Footprints", one Modify row per component
+    ECO_CHANGE change;
+    change.m_kind = ECO_KIND::CHANGE_PHYSICAL_FOOTPRINT;
+    change.m_action = ECO_ACTION::MODIFY;
+    change.m_affectedObject = wxS( "Designator1" );
+    change.m_affectedDocument = wxS( "board.kicad_pcb" );
+    change.m_logParameters = { { wxS( "Designator" ), wxS( "Designator1" ) }, { wxS( "Footprint" ), wxS( "TO-92" ) } };
+
+    ECO_CHANGE_ORDER order;
+    order.Propose( change );
+
+    BOOST_CHECK_EQUAL( order.GetGroupTitle( ECO_KIND::CHANGE_PHYSICAL_FOOTPRINT ),
+                       wxString( wxS( "Change Physical Footprints (1)" ) ) );
+    BOOST_CHECK_EQUAL( ECO_CHANGE_ORDER::FormatLogLine( change ),
+                       wxString( wxS( "Change Physical Footprint: Designator=Designator1 Footprint=TO-92" ) ) );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()

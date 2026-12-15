@@ -264,6 +264,9 @@ void DIALOG_CHANGE_ORDER::ExecuteChanges()
     if( m_order.HasExecuted() )
         return;
 
+    if( m_actions.m_beforeExecute && !m_actions.m_beforeExecute() )
+        return;
+
     m_order.Execute(
             [this]()
             {

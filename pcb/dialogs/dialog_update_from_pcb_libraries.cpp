@@ -164,8 +164,9 @@ DIALOG_UPDATE_FROM_PCB_LIBRARIES::DIALOG_UPDATE_FROM_PCB_LIBRARIES( PCB_BASE_FRA
     wxButton*   reportButton = new wxButton( this, wxID_ANY, _( "Create Report..." ) );
     buttons->Add( reportButton, 0 );
     buttons->AddStretchSpacer();
-    wxButton* acceptButton = new wxButton( this, wxID_APPLY, _( "Accept Changes" ) );
-    acceptButton->SetToolTip( _( "Update the ticked components from their library footprints" ) );
+    wxButton* acceptButton = new wxButton( this, wxID_APPLY, _( "Accept Changes (Create ECO)" ) );
+    acceptButton->SetToolTip(
+            _( "Make a change order that updates the ticked components from their library footprints" ) );
     buttons->Add( acceptButton, 0, wxRIGHT, 6 );
     buttons->Add( new wxButton( this, wxID_CLOSE, _( "Close" ) ), 0 );
     outer->Add( buttons, 0, wxEXPAND | wxALL, 8 );

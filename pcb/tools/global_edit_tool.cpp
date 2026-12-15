@@ -35,7 +35,12 @@
 #include <pcbnew_settings.h>
 #include <pgm_base.h>
 #include <project_pcb.h>
+#include <update_from_libraries_apply.h>
 #include <update_from_libraries_model.h>
+#include <dialogs/dialog_change_order.h>
+#include <dialogs/dialog_component_update_options.h>
+#include <eco/eco_change_order.h>
+#include <wx/filename.h>
 #include <dialogs/dialog_cleanup_tracks_and_vias.h>
 #include <dialogs/dialog_global_edit_tracks_and_vias.h>
 #include <dialogs/dialog_swap_layers.h>
@@ -163,34 +168,97 @@ int GLOBAL_EDIT_TOOL::UpdateFromPcbLibraries( const TOOL_EVENT& aEvent [[maybe_u
         rows = comparison.GetRows();
     }
 
-    BOARD_COMMIT commit( frame );
-    int          updated = 0;
+    // The ticked components become Altium's change order: one Modify row each under Change Physical Footprints
+    wxString document = wxFileName( board->GetFileName() ).GetFullName();
 
-    for( const UPDATE_FROM_LIBRARIES_ROW& row : rows )
+    auto changeFor = [&document]( const UPDATE_FROM_LIBRARIES_ROW& aRow )
     {
-        if( !row.m_isUpdate || !row.m_isFound )
-            continue;
+        ECO_CHANGE change;
+        change.m_kind = ECO_KIND::CHANGE_PHYSICAL_FOOTPRINT;
+        change.m_action = ECO_ACTION::MODIFY;
+        change.m_affectedObject = aRow.m_designator;
+        change.m_isIn = true;
+        change.m_affectedDocument = document;
+        change.m_logParameters = { { wxS( "Designator" ), aRow.m_designator },
+                                   { wxS( "Footprint" ), aRow.m_footprintName } };
+        return change;
+    };
 
-        FOOTPRINT* fresh = frame->LoadFootprint( row.m_footprint->GetFPID() );
+    auto buildOrder = [&rows, &changeFor]() -> ECO_CHANGE_ORDER
+    {
+        ECO_CHANGE_ORDER order;
 
-        if( !fresh )
-            continue;
+        for( const UPDATE_FROM_LIBRARIES_ROW& row : rows )
+        {
+            if( row.m_isUpdate && row.m_isFound )
+                order.Propose( changeFor( row ) );
+        }
 
-        // Pads, graphics and 3D models come from the library; the board keeps its texts where they were (Altium keeps
-        // a moved designator), its fields, attributes and clearance overrides
-        board->ExchangeFootprint( row.m_footprint, fresh, commit, frame->GetPcbNewSettings()->m_FlipDirection,
-                                  false /* match pad positions */, false /* delete extra texts */,
-                                  false /* reset text layers */, false /* reset text effects */,
-                                  false /* reset text positions */, false /* reset text content */,
-                                  false /* reset fabrication attributes */, false /* reset clearance overrides */,
-                                  true /* reset 3D models */, false /* reset transform */ );
-        ++updated;
+        return order;
+    };
+
+    ECO_CHANGE_ORDER order = buildOrder();
+
+    if( order.GetChanges().empty() )
+    {
+        frame->SetStatusText( _( "Every footprint matches its library footprint" ) );
+        return 0;
     }
 
-    if( updated > 0 )
-        commit.Push( _( "Update From PCB Libraries" ) );
+    FOOTPRINT_UPDATE_OPTIONS updateOptions;
 
-    frame->SetStatusText( wxString::Format( _( "%d footprints updated from their libraries" ), updated ) );
+    DIALOG_CHANGE_ORDER::CALLBACKS callbacks;
+    callbacks.m_rebuild = buildOrder;
+
+    // Execute Changes asks what to update first; Cancel leaves the order to be executed later
+    callbacks.m_beforeExecute = [frame, &updateOptions]() -> bool
+    {
+        DIALOG_COMPONENT_UPDATE_OPTIONS dialog( frame );
+
+        if( dialog.ShowModal() != wxID_OK )
+            return false;
+
+        updateOptions = dialog.GetOptions();
+        return true;
+    };
+
+    callbacks.m_apply = [frame, board, &rows, &changeFor, &updateOptions]( ECO_CHANGE_ORDER& aOrder )
+    {
+        frame->GetToolManager()->DeactivateTool();
+        frame->GetToolManager()->RunAction( ACTIONS::selectionClear );
+
+        BOARD_COMMIT commit( frame );
+        int          updated = 0;
+
+        for( const UPDATE_FROM_LIBRARIES_ROW& row : rows )
+        {
+            if( !row.m_isUpdate || !row.m_isFound || !aOrder.Propose( changeFor( row ) ) )
+                continue;
+
+            if( FOOTPRINT* fresh = frame->LoadFootprint( row.m_footprint->GetFPID() ) )
+            {
+                UpdateFootprintFromLibrary( *board, row.m_footprint, fresh, commit,
+                                            frame->GetPcbNewSettings()->m_FlipDirection, updateOptions );
+                ++updated;
+            }
+        }
+
+        if( updated > 0 )
+            commit.Push( _( "Update From PCB Libraries" ) );
+    };
+
+    callbacks.m_crossProbe = [frame]( const ECO_CHANGE& aChange )
+    {
+        if( FOOTPRINT* footprint = frame->GetBoard()->FindFootprintByReference( aChange.GetReference() ) )
+            frame->FocusOnItem( static_cast<BOARD_ITEM*>( footprint ) );
+    };
+
+    callbacks.m_logPath = frame->Prj().GetProjectPath()
+                          + ECO_CHANGE_ORDER::GetLogFileName( frame->Prj().GetProjectName(), false, wxDateTime::Now() );
+    callbacks.m_reportName = frame->Prj().GetProjectName() + wxS( " PCB ECO.txt" );
+
+    DIALOG_CHANGE_ORDER dialog( frame, _( "Engineering Change Order" ), order, callbacks );
+    dialog.ShowModal();
     return 0;
 }
 

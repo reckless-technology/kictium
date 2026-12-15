@@ -149,9 +149,10 @@ DIALOG_UPDATE_FROM_PCB_LIBRARIES_OPTIONS::DIALOG_UPDATE_FROM_PCB_LIBRARIES_OPTIO
 
     // Update All Footprints at the left, OK and Cancel at the right
     wxBoxSizer* buttons = new wxBoxSizer( wxHORIZONTAL );
-    wxButton*   updateAll = new wxButton( this, wxID_YES, _( "Update All Footprints" ) );
+    wxButton*   updateAll = new wxButton( this, wxID_YES, _( "Update All Footprints (Create ECO)" ) );
     updateAll->SetName( wxS( "UpdateFromLibrariesUpdateAll" ) );
-    updateAll->SetToolTip( _( "Update every component whose footprint differs from its library footprint" ) );
+    updateAll->SetToolTip( _(
+            "Make a change order that updates every component whose footprint differs from its library footprint" ) );
     buttons->Add( updateAll, 0, wxALIGN_CENTER_VERTICAL );
     buttons->AddStretchSpacer();
 
