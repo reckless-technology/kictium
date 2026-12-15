@@ -19,7 +19,8 @@ Moving a pour (#298): M M (the Move menu's Move) on the selected pour moves it w
 shape in the selected look: the heads-up display shows the offset, the pour's fill is at the new place and gone from
 the old one (which shows what lay under it), and a click to put it down raises no repour prompt. The big GND Top pour of
 the pour rules board is moved because it has a fill of its own; the small GND Corner pour inside it has none, as a pour
-of higher priority covers it. The selection's handles are not drawn while the pour moves.
+of higher priority covers it. The selection's vertex handles (#718) are drawn on the moving pour, at its moved corners
+and edge midpoints and not at the old ones, and the normal handles are back at the new place once it is put down.
 """
 
 import os
@@ -44,6 +45,14 @@ POUR_COLOR = ( 89, 26, 73 )
 UNDER_COLOR = ( 34, 34, 97 )
 EMPTY_COLOR = ( 0, 0, 0 )
 MOVING_COLOR = ( 63, 25, 25 )
+# the handles of the big pour at rest (its four corners and four edge midpoints) in screen coordinates, white squares,
+# and how far the move has carried them: the shift is 23.6783 mm at this zoom, which is the grid's, not SHIFT's. The
+# right edge's handles are carried off the canvas (it ends at x 1015), so only the points that stay on it are looked for
+HANDLE_COLOR = ( 255, 255, 255 )
+HANDLE_POINTS = ( ( 346, 283 ), ( 572, 283 ), ( 797, 283 ), ( 346, 445 ), ( 797, 445 ), ( 346, 608 ), ( 572, 608 ),
+                  ( 797, 608 ) )
+HANDLE_SHIFT = 296
+CANVAS_RIGHT = 1015
 # the heads-up display, which says what the move has done
 HUD_REGION = ( 36, 205, 500, 130 )
 # masked from the mid-move picture: the heads-up display, the snap guides at the start and at the pointer, and the
@@ -81,6 +90,16 @@ def case( session, arguments ):
     session.wait_for_pixel( NEW_ONLY[0], NEW_ONLY[1], MOVING_COLOR, 'the moving pour to be filled', tolerance = 6 )
     session.wait_for_pixel( OLD_ONLY[0], OLD_ONLY[1], UNDER_COLOR, 'the old place to show what lay under the pour',
                             tolerance = 6 )
+
+    # the pour's handles are drawn on the moving shape, at its moved corners and midpoints, and none are left at the old
+    # ones. A handle is a white square, which nothing else on the board is
+    for x, y in HANDLE_POINTS:
+        if x + HANDLE_SHIFT < CANVAS_RIGHT:
+            session.wait_for_pixel( x + HANDLE_SHIFT, y, HANDLE_COLOR, 'a handle at the moved point %d,%d' % ( x, y ),
+                                    tolerance = 4 )
+        seen = session.pixel( x, y )
+        session.check( seen != HANDLE_COLOR, 'no handle is left at the old point %d,%d (%s)' % ( x, y, str( seen ) ) )
+
     session.check_picture( 'mid_move', BOARD_REGION, masks = MID_MOVE_MASKS )
 
     # put it down: no dialog and no prompt, and it stays at the new place
@@ -88,6 +107,15 @@ def case( session, arguments ):
     session.wait_idle( BOARD_REGION )
     session.check( not session.search_windows( r'.*[Rr]epour.*' ), 'no repour prompt on release' )
     session.wait_for_pixel( OLD_ONLY[0], OLD_ONLY[1], UNDER_COLOR, 'the old place to stay empty', tolerance = 6 )
+
+    # the normal handles are back, at the new place, and none at the old
+    for x, y in HANDLE_POINTS:
+        if x + HANDLE_SHIFT < CANVAS_RIGHT:
+            session.wait_for_pixel( x + HANDLE_SHIFT, y, HANDLE_COLOR, 'the handle back at %d,%d' % ( x, y ),
+                                    tolerance = 4 )
+        seen = session.pixel( x, y )
+        session.check( seen != HANDLE_COLOR, 'no handle at the old point %d,%d after the drop (%s)' % ( x, y,
+                                                                                                         str( seen ) ) )
 
 
 if __name__ == '__main__':
