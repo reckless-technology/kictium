@@ -405,8 +405,9 @@ class UiSession:
         env = {}
 
         # Keep only what the toolkits need to find their libraries, then point everything else into the scratch tree.
-        # DISPLAY and WAYLAND_DISPLAY are never inherited: the suite never touches the real display.
-        for name in ( 'PATH', 'LD_LIBRARY_PATH', 'ASAN_OPTIONS', 'UBSAN_OPTIONS', 'LSAN_OPTIONS' ):
+        # DISPLAY and WAYLAND_DISPLAY are never inherited: the suite never touches the real display. WXTRACE passes
+        # through so a run can name KiCad's trace masks, whose lines go to the editor log.
+        for name in ( 'PATH', 'LD_LIBRARY_PATH', 'ASAN_OPTIONS', 'UBSAN_OPTIONS', 'LSAN_OPTIONS', 'WXTRACE' ):
             if name in os.environ:
                 env[name] = os.environ[name]
 
