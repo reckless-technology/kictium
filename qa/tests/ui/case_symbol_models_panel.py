@@ -19,7 +19,7 @@ The symbol editor's Editor pane (#303, piece 4). Ctrl+Shift+E on op-amp U2A in t
 symbol (74LS125) in the symbol editor, with the Editor pane under the canvas: the model list (Model, Type, Location,
 Description), empty as the demo's 74LS125 carries no footprint and no simulation model, Add Footprint with its arrow,
 Remove and Edit (both disabled with no model chosen), and the preview's "No footprint". Captured: the pane, without
-the message panel under it. V P E hides the pane and shows it again, and the canvas must then be as it was.
+the message panel under it. V K E hides the pane and shows it again, and the canvas must then be as it was.
 """
 
 import os
@@ -64,13 +64,13 @@ def case( session, arguments ):
 
     # View > Panels > Editor hides the pane, and again shows it as it was
     shown = session.capture( 'editor_pane_shown', bottom )
-    session.key( 'v', 'p', 'e' )
+    session.key( 'v', 'k', 'e' )
     session.wait_for_change( bottom, shown )
     session.wait_idle()
     session.check_picture( 'editor_pane_hidden', bottom )
 
     hidden = session.capture( 'editor_pane_hidden_again', bottom )
-    session.key( 'v', 'p', 'e' )
+    session.key( 'v', 'k', 'e' )
     session.wait_for_change( bottom, hidden )
     session.wait_idle()
     session.check_picture( 'editor_pane', bottom )
@@ -78,7 +78,7 @@ def case( session, arguments ):
     # Hiding the pane and showing it again leaves the canvas as it was: the same zoom on the same symbol
     canvas_after = session.capture( 'canvas_after_toggles', canvas )
     session.check( not session.pictures_differ( canvas_before, canvas_after ),
-                   'the canvas changed after the Editor pane was hidden and shown again (V P E twice)' )
+                   'the canvas changed after the Editor pane was hidden and shown again (V K E twice)' )
 
 
 if __name__ == '__main__':

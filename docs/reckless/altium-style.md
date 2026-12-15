@@ -1838,44 +1838,83 @@ the owner).
 
 ### 5.21 The symbol editor (#303, schematic side)
 
-Altium Designer 21.7.2's SchLib editor, as captured (issue 303): the schematic editor's menus without Design and
-Simulate, Place with the drawing items, Pin and IEEE Symbols only, and a Tools menu of New, Copy, Move and Remove
-Component, Symbol Wizard, New and Remove Part, Mode ▸, Model Manager, Document Options and Update Schematics. Built here
-(piece 1): the menu bar, its keys and the Tools entries KiCad can do; (piece 2) the SCH Library panel; (piece 3) the
-origin lines, which KiCad already draws; (piece 4) the Editor pane under the canvas. Questions 1 to 11 on the issue
-ask Altium for what the capture does not show.
+Altium Designer 21.7.2's SchLib editor, as recorded (issue 303, answers to question 1): File, Edit, View, Project,
+Place, Tools, Reports, Window and Help, with Place flat (Pin, the arcs and ellipses, the lines, the polygons and the
+texts; IEEE Symbols and Graphic are not built) and a Tools menu of New, Remove, Copy and Move Component, Symbol Wizard,
+New and Remove Part, Mode ▸, Find Component, Parameter Manager, Model Manager, Update Schematics, Document Options and
+Preferences. Built here (piece 1 and P3): the menu bar, its letters and keys, and the Tools entries KiCad can do;
+(piece 2) the SCH Library panel; (piece 3) the origin lines, which KiCad already draws; (piece 4) the Editor pane under
+the canvas.
 
 **Menu bar.** `SymbolMenuBar()` (`sch/interaction/symbol_menus.{h,cpp}`) is a `MENU_DEF` tree like the schematic
 editor's, built into the bar by `menubar_symbol_editor.cpp` and read by the key-sequence engine through
 `SYMBOL_EDIT_FRAME::GetKeySequenceSpec`: File (`F`), Edit (`E`), View (`V`), Project (`C`), Place (`P`), Tools (`T`),
 Reports (`R`), Window and Help, and the schematic editor's key-only zoom popup (`Z`). The roots are the schematic
-editor's except Align, Jump, Design and Options, which have no menu here. The letters are the schematic editor's
-wherever the entry is the same (`P` `D` `L` and the other drawing tools, `V` `D`, `V` `F`, `S` `A`, `F` `S`); the
-symbol editor's own entries take the letters left over until Altium's are recorded (question 1). A test types every row
-of the table below into the engine.
+editor's except Align, Jump, Design and Options, which have no menu here. The letters are Altium's, as recorded:
+the letter of an entry is the letter after `&` in its label, and a submenu whose key sequence letter is not in its
+label says it there (`DeSelect (&X)`, `Panels (&K)`). Entries Altium does not have take letters it leaves over, and the
+letters of Altium's entries still to be built are kept free (Symbol Wizard `B`, Move Component `M`, Model Manager `A`,
+Document Options `D`). A test types every row of the table below into the engine.
+
+- **Place** is flat, in Altium's order and groups: Pin `P`; Arc `A`, Full Circle `U`, Elliptical Arc `I`, Ellipse `E`;
+  Line `L`, Rectangle `R`; Polygon `Y`, Bezier `B`, Text String `T`, Text Frame `F`; then KiCad's Symbol Anchor `H`.
+- **Tools**, in the live order: New Component `C`, Remove Component `R`; Copy Component `Y`; New Part `W`, Remove Part
+  `T`; Mode ▸ `E` (Next Mode `N`); Update Schematics `U`; then KiCad's Derive `V`, Duplicate `L`, Rename `N`, Flatten
+  `F` and Add to Schematic `H`, the plugins and languages, and Preferences `P`.
+- **Edit:** Undo `U`, Redo `R`, Cut `T`, Copy `C`, Copy as Text `E`, Paste `P`; Find Text `F`, Replace Text `A`;
+  Select ▸ `S` (Lasso `E`, Inside Area `I`, All `A`); DeSelect ▸ `X` (All On Current Document `A`); Delete `D`,
+  Delete Selection `O`, Duplicate `L`; Move ▸ `M`; then KiCad's Pin Table `I`, Symbol Pin Maps `Y`, Update Symbol
+  Fields `B` and Bulk Edit Symbol Fields `K`. Align, Jump and Find Similar Objects are not built: the symbol editor has
+  no alignment or find-similar tool, and KiCad has no jump to the origin.
+- **View:** Fit Document `D`, Fit All Objects `F`, Area `A`, Selected Objects `E`; Zoom In `I`, Zoom Out `O`, Zoom Last
+  `Z`, Redraw `R`; Full Screen `S`; Panels ▸ `K`; Symbol Browser `W`; Grids ▸ `G` (Cycle Snap Grid `G`, its reverse
+  `R`, Toggle Visible Grid `V`, Set Snap Grid `S`); Toggle Units `U`; Show Hidden Pins `H`; then KiCad's Display ▸ `L`.
+  The panel entries moved from `V` `P` to `V` `K`.
+- **File:** New Library `N`, Add Library `B`, Close; Save `S`, Save As `A`, Save Copy As `Y`, Save All `L`; Save
+  Library As `R`, Revert `V`; Import ▸ `I`, Export ▸ `E`; Edit Library Symbol `D`, Symbol Properties `P`, Compare
+  Library with File `M`. Print and Page Setup are hidden in Altium's live menu and are left out. Close is the frame's
+  own item (a slot, `Ctrl+W`), so it has no letter in the tree and no key sequence.
+- **Project** keeps only the library tables and Configure Paths: Altium's entries work on a project. The symbol
+  checker, which was Project > Compile (Symbol Checker), is Reports > Component Rule Check (`R` `R`), where Altium has
+  it; Altium's Compile is its project validation, which a library has no counterpart for.
+- **Reports:** Component Rule Check `R`; then KiCad's Show Datasheet `D`.
 
 | Sequence | Entry | KiCad action |
 |---|---|---|
 | `P` `P` | Place > Pin | `SymbolDrawing.placeSymbolPin` |
+| `P` `A` / `U` / `I` / `E` | Arc, Full Circle, Elliptical Arc, Ellipse | the symbol editor's drawing actions |
+| `P` `L` / `R` / `Y` / `B` | Line, Rectangle, Polygon, Bezier | the symbol editor's drawing actions |
 | `P` `T` / `F` | Text String, Text Frame | `placeSymbolText`, `drawSymbolTextBox` |
-| `P` `D` `L` / `R` / `A` / `U` / `E` / `C` / `Y` / `B` | Drawing Tools: Line, Rectangle, Arc, Full Circle, Ellipse, Ellipse Arc, Polygon, Bezier | the symbol editor's drawing actions |
 | `P` `H` | Symbol Anchor | `placeSymbolAnchor` |
-| `C` `C` | Project > Compile (Symbol Checker) | `InspectionTool.checkSymbol` |
-| `T` `N` | New Component... | `SymbolLibraryControl.newSymbol` |
-| `T` `C` | Copy Component...: a copy in a library the user chooses | `saveSymbolCopyAs` |
+| `E` `U` / `R` / `T` / `C` / `E` / `P` | Undo, Redo, Cut, Copy, Copy as Text, Paste | the common edit actions |
+| `E` `F` / `A` | Find Text, Replace Text | `find`, `findAndReplace` |
+| `E` `D` / `O` / `L` | Delete, Delete Selection, Duplicate | `deleteTool`, `delete`, `duplicate` |
+| `E` `I` | Pin Table | `InteractiveEdit.pinTable` |
+| `M` `M` / `S` / `E` / `L` / `H` / `V` | Move, Move Selection, Rotate Selection, Rotate Selection Clockwise, Mirror | `InteractiveMove.move`, `InteractiveEdit.rotateCCW`, `rotateCW`, `mirrorH`, `mirrorV` |
+| `S` `E` / `I` / `A`, `X` `A` | Lasso, Inside Area, All; DeSelect All | `selectSetLasso`, `selectSetRect`, `selectAll`, `unselectAll` |
+| `V` `D` / `F` / `A` / `E` | Fit Document, Fit All Objects, Area, Selected Objects | the common zoom actions |
+| `V` `I` / `O` / `Z` / `S` / `U` | Zoom In, Zoom Out, Zoom Last, Full Screen, Toggle Units | the common view actions |
+| `V` `K` `S` / `E` | Panels > SCH Library, Editor | `showSchLibraryPanel`, `showSymbolModelsPanel` |
+| `V` `G` `G` / `R` / `V` / `S` | Grids > Cycle Snap Grid, Reverse, Toggle Visible Grid, Set Snap Grid | `gridNext`, `gridPrev`, `toggleGrid`, `editGrids` |
+| `V` `H`, `V` `L` `F` | Show Hidden Pins; Display > Hidden Fields | `showHiddenPins`, `showHiddenFields` |
+| `C` `L` | Project > Symbol Libraries | `showSymbolLibTable` |
+| `T` `C` | New Component... | `SymbolLibraryControl.newSymbol` |
 | `T` `R` | Remove Component | `deleteSymbol` |
+| `T` `Y` | Copy Component...: a copy in a library the user chooses | `saveSymbolCopyAs` |
 | `T` `W` | New Part | `newSymbolUnit` (new) |
-| `T` `V` | Remove Part | `removeSymbolUnit` (new) |
-| `T` `O` `N` | Mode > Next Mode | `InteractiveEdit.toggleDeMorgan` (`cycleBodyStyle`), now handled in the symbol editor too |
+| `T` `T` | Remove Part | `removeSymbolUnit` (new) |
+| `T` `E` `N` | Mode > Next Mode | `InteractiveEdit.toggleDeMorgan` (`cycleBodyStyle`), now handled in the symbol editor too |
 | `T` `U` | Update Schematics | `updateSchematicsFromSymbol` (new) |
+| `T` `V` | Derive Component | `deriveFromExistingSymbol` |
 | `T` `P` | Preferences | `openPreferences` |
+| `R` `R` | Reports > Component Rule Check | `InspectionTool.checkSymbol` |
 | `R` `D` | Show Datasheet | `showDatasheet` |
+| `F` `N` / `B` / `S` / `A` / `Y` / `L` / `R` / `V` | New Library, Add Library, Save, Save As, Save Copy As, Save All, Save Library As, Revert | the library and symbol file actions |
+| `F` `I` `S`, `F` `E` `S` | Import Symbol, Export Symbol | `importSymbol`, `exportSymbol` |
+| `F` `D` / `P` / `M` | Edit Library Symbol, Symbol Properties, Compare Library with File | `editLibSymbolWithLibEdit`, `symbolProperties`, `compareLibraryWithFile` |
 
-File keeps the stock File menu, with Symbol Properties in it; Edit adds Move, Select and DeSelect submenus, the Pin
-Table, the pin maps and the field commands; View adds Altium's fits, the grids, the panels and a Display submenu of the
-pin and field toggles; Window has the symbol tabs. Tools also keeps KiCad's Derive, Duplicate, Rename, Flatten and Add
-to Schematic. Nothing the stock bar had is lost, and a test checks it. Save All is disabled for a symbol opened from the
-schematic, which the stock bar left out.
+Window has the symbol tabs. Nothing the stock bar had is lost, and a test checks it. Save All is disabled for a symbol
+opened from the schematic, which the stock bar left out.
 
 *New actions.*
 
@@ -1890,19 +1929,35 @@ schematic, which the stock bar left out.
   identifier filled in. A symbol opened from the schematic goes back to it when saved, so the command is disabled for
   it.
 
-*In the capture, not built (listed in `SymbolMenuOmissions()`, with a test).* Each waits for Altium's behavior:
+*In Altium's menus, not built (listed in `SymbolMenuOmissions()`, with a reason and a test).*
 
-- Move Component: KiCad has no move between libraries; Copy and Remove do it in two steps.
-- Symbol Wizard: KiCad has no generator; the Pin Table enters pins as rows.
-- Adding and removing modes: body styles are named in Symbol Properties.
-- Model Manager: a KiCad symbol has one footprint.
-- Document Options: a symbol library has none.
-- Place > IEEE Symbols: KiCad draws those marks as pin shapes.
+- Built in a later #303 piece: Symbol Wizard, Move Component, Model Manager and Document Options; the Mode submenu's
+  Previous, Rename, Add and Remove and the list of modes (piece P4; Mode keeps Next Mode until then).
+- No KiCad counterpart: Place > IEEE Symbols (KiCad has pin shapes but no IEEE graphic primitives); Round Rectangle (a
+  schematic rectangle has no corner radius); Graphic (images are placed in the schematic editor only); Find Component,
+  Parameter Manager, XSpice Model Wizard, Update Parameters From Database, Generate SimModel Files, Clear Server Links,
+  Library Splitter Wizard, SVN Database Library Maker and Configure Pin Swapping; Paste Array; Outside Area, Touching
+  Rectangle, Touching Line and Toggle Selection; the other DeSelect entries; Move Selection by X, Y and the stacking
+  entries; Around Point; Status Bar and Command Status; Toolbars; Component, Library List and Library Report.
+- Not built because the symbol editor lacks the tool: Align, Jump (Origin, New Location) and Find Similar Objects.
+- Find Next: Altium's letter `X` is DeSelect's key sequence letter here; `F3` finds the next.
+
+*Unconfirmed in Altium, KiCad's behavior kept.* The recording did not settle these:
+
+- Create Report's format;
+- whether Move Component removes the source (the later piece will copy, then remove the source only once the copy is
+  saved, after asking with both libraries named);
+- Update All's menu;
+- which wins when two libraries hold the same footprint name;
+- whether locked primitives are kept.
+
+*Deliberate difference.* Place with no schematic open: with a project loaded, the project's root sheet opens and
+placement starts; a new untitled schematic only when no project is loaded.
 
 **SCH Library panel** (piece 2: `sch/widgets/panel_sch_library.{h,cpp}`, its list in `sch_library_model.{h,cpp}`).
 
 - *Where it is.* An AUI pane in the left column under the library tree, shown when the editor opens, and in
-  View > Panels (`V` `P` `S`, `showSchLibraryPanel`).
+  View > Panels (`V` `K` `S`, `showSchLibraryPanel`).
 - *What it lists.* The symbols of the library of the symbol being worked on (the tree's selection, else the symbol on
   the canvas), from the library manager, so new symbols and edits not yet saved are listed. Its columns are Design
   Item ID (the symbol's name) and Description (on one line). Rows are in the library tree's order: numbers in names
@@ -1934,7 +1989,7 @@ does KiCad's symbol editor, so nothing was built:
   axes color in the color theme.
 
 **Editor pane** (piece 4: `sch/widgets/panel_symbol_models.{h,cpp}`, its list in `symbol_model_list.{h,cpp}`). An AUI
-pane under the canvas, captioned Editor as in Altium, shown when the editor opens, and in View > Panels (`V` `P` `E`,
+pane under the canvas, captioned Editor as in Altium, shown when the editor opens, and in View > Panels (`V` `K` `E`,
 `showSymbolModelsPanel`).
 
 - *What it lists.* The models the symbol on the canvas carries, in columns Model, Type, Location and Description:
