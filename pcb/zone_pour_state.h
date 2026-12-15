@@ -60,6 +60,25 @@ bool IsPourCutout( const ZONE& aZone );
 /// The width, in board units, the dashes of a placed cutout's outline are sized from (a dash is a few times it long)
 int PourCutoutDashWidth();
 
+/// The three fill styles of a pour, Altium's Solid, Hatched and None tabs
+enum class POUR_FILL_STYLE
+{
+    SOLID,
+    HATCHED,
+    NONE ///< an outline only, never filled
+};
+
+/// The fill style of \a aZone or of \a aSettings.
+POUR_FILL_STYLE FillStyleOf( const ZONE& aZone );
+POUR_FILL_STYLE FillStyleOf( const ZONE_SETTINGS& aSettings );
+
+/// Set the fill style of \a aZone, which then needs refilling, or of \a aSettings.
+void SetFillStyle( ZONE& aZone, POUR_FILL_STYLE aStyle );
+void SetFillStyle( ZONE_SETTINGS& aSettings, POUR_FILL_STYLE aStyle );
+
+/// The translated names of the fill styles, in the order of POUR_FILL_STYLE: Solid, Hatched, None.
+wxArrayString FillStyleNames();
+
 /// What Place > Polygon Pour Cutout makes: a rule area on \a aLayer that keeps copper pours out and allows
 /// everything else, with no hatching.
 void MakePourCutoutSettings( ZONE_SETTINGS& aSettings, PCB_LAYER_ID aLayer );

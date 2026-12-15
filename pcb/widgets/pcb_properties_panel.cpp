@@ -896,12 +896,33 @@ SELECTION PCB_PROPERTIES_PANEL::filterOutReadOnlyGenChildren( const SELECTION& a
 
 wxString PCB_PROPERTIES_PANEL::documentTitle()
 {
-    return _( "Board" );
+    return m_placementRows.empty() ? _( "Board" ) : m_placementTitle;
+}
+
+
+void PCB_PROPERTIES_PANEL::ShowPlacementProperties( const wxString& aTitle, DOCUMENT_PROPERTIES aRows )
+{
+    m_placementTitle = aTitle;
+    m_placementRows = std::move( aRows );
+    UpdateData();
+}
+
+
+void PCB_PROPERTIES_PANEL::HidePlacementProperties()
+{
+    if( m_placementRows.empty() )
+        return;
+
+    m_placementRows.clear();
+    UpdateData();
 }
 
 
 DOCUMENT_PROPERTIES PCB_PROPERTIES_PANEL::documentProperties()
 {
+    if( !m_placementRows.empty() )
+        return m_placementRows;
+
     // Only the board editor has a board of its own to show; the footprint editor falls back to the footprint
     if( !m_frame->IsType( FRAME_PCB_EDITOR ) || !m_frame->GetBoard() || !m_frame->GetToolManager() )
         return {};

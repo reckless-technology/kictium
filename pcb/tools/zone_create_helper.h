@@ -20,10 +20,13 @@
 #ifndef TOOLS_ZONE_CREATE_HELPER__H_
 #define TOOLS_ZONE_CREATE_HELPER__H_
 
+#include <optional>
+
 #include <preview_items/polygon_geom_manager.h>
 #include <preview_items/polygon_item.h>
 
 #include <tools/drawing_tool.h>
+#include <zone_pour_state.h>
 
 namespace KIGFX
 {
@@ -69,6 +72,12 @@ public:
 
         /// A graphic polygon on Edge.Cuts replaces the whole board shape (Redefine Board Shape)
         bool m_replaceBoardShape = false;
+
+        /// What the Tab pause of Place > Polygon Pour set for the pour to place (#298); unset or empty keeps the
+        /// highlighted net, the last pour's settings and the unique default name
+        std::optional<int>                            m_pourNetCode = std::nullopt;
+        wxString                                      m_pourName = wxEmptyString;
+        std::optional<POLYGON_POURS::POUR_FILL_STYLE> m_pourFillStyle = std::nullopt;
     };
 
     /**

@@ -146,7 +146,14 @@ std::unique_ptr<ZONE> ZONE_CREATE_HELPER::createNewZone( bool aKeepout [[maybe_u
             zoneInfo.m_Netcode = netCode;
         }
 
-        zoneInfo.m_Name = board->GetUniqueZoneName( _( "Polygon Pour" ) );
+        if( m_params.m_pourNetCode )
+            zoneInfo.m_Netcode = *m_params.m_pourNetCode;
+
+        if( m_params.m_pourFillStyle )
+            POLYGON_POURS::SetFillStyle( zoneInfo, *m_params.m_pourFillStyle );
+
+        zoneInfo.m_Name =
+                board->GetUniqueZoneName( m_params.m_pourName.IsEmpty() ? _( "Polygon Pour" ) : m_params.m_pourName );
     }
     else if( m_params.m_mode != ZONE_MODE::GRAPHIC_POLYGON && m_params.m_mode != ZONE_MODE::STITCH
              && !m_params.m_thieving )
