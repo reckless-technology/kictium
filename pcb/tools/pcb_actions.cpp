@@ -1683,6 +1683,14 @@ TOOL_ACTION PCB_ACTIONS::updateFootprints( TOOL_ACTION_ARGS()
         .Tooltip( _( "Update footprints to include any changes from the library" ) )
         .Icon( BITMAPS::refresh ) );
 
+TOOL_ACTION PCB_ACTIONS::updateFromPcbLibraries( TOOL_ACTION_ARGS()
+        .Name( "pcb.GlobalEdit.updateFromPcbLibraries" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Update From PCB Libraries..." ) )
+        .Tooltip( _( "Compare the board's footprints with their library footprints layer by layer, and update the "
+                     "chosen ones" ) )
+        .Icon( BITMAPS::refresh ) );
+
 TOOL_ACTION PCB_ACTIONS::migrate3DModels( TOOL_ACTION_ARGS()
         .Name( "pcb.GlobalEdit.migrate3DModels" )
         .Scope( AS_GLOBAL )

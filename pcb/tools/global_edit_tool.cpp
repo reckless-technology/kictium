@@ -27,6 +27,15 @@
 #include <tools/pcb_actions.h>
 #include <tools/edit_tool.h>
 #include <dialogs/dialog_exchange_footprints.h>
+#include <dialogs/dialog_update_from_pcb_libraries.h>
+#include <dialogs/dialog_update_from_pcb_libraries_options.h>
+#include <board_commit.h>
+#include <footprint_library_adapter.h>
+#include <libraries/library_manager.h>
+#include <pcbnew_settings.h>
+#include <pgm_base.h>
+#include <project_pcb.h>
+#include <update_from_libraries_model.h>
 #include <dialogs/dialog_cleanup_tracks_and_vias.h>
 #include <dialogs/dialog_global_edit_tracks_and_vias.h>
 #include <dialogs/dialog_swap_layers.h>
@@ -102,6 +111,86 @@ int GLOBAL_EDIT_TOOL::ExchangeFootprints( const TOOL_EVENT& aEvent )
     DIALOG_EXCHANGE_FOOTPRINTS dialog( editFrame, footprint, updateMode, currentMode );
     dialog.ShowQuasiModal();
 
+    return 0;
+}
+
+
+int GLOBAL_EDIT_TOOL::UpdateFromPcbLibraries( const TOOL_EVENT& aEvent [[maybe_unused]] )
+{
+    PCB_EDIT_FRAME* frame = getEditFrame<PCB_EDIT_FRAME>();
+    BOARD*          board = frame->GetBoard();
+
+    DIALOG_UPDATE_FROM_PCB_LIBRARIES_OPTIONS options( frame );
+    int                                      choice = options.ShowModal();
+
+    if( choice != wxID_OK && choice != wxID_YES )
+        return 0;
+
+    // Read quietly: a footprint that cannot be read is shown as a mismatch, not as an error dialog
+    FOOTPRINT_LIBRARY_ADAPTER* adapter = PROJECT_PCB::FootprintLibAdapter( &frame->Prj() );
+
+    auto readFootprint = [adapter]( const LIB_ID& aId ) -> std::unique_ptr<FOOTPRINT>
+    {
+        try
+        {
+            return std::unique_ptr<FOOTPRINT>(
+                    adapter->LoadFootprint( aId.GetLibNickname(), aId.GetLibItemName(), false ) );
+        }
+        catch( ... )
+        {
+            return nullptr;
+        }
+    };
+
+    auto readPath = []( const wxString& aNickname ) -> wxString
+    {
+        std::optional<wxString> uri =
+                Pgm().GetLibraryManager().GetFullURI( LIBRARY_TABLE_TYPE::FOOTPRINT, aNickname, true );
+        return uri ? *uri : aNickname;
+    };
+
+    std::vector<UPDATE_FROM_LIBRARIES_ROW> rows =
+            CompareBoardWithLibraries( *board, options.GetLayers(), readFootprint, readPath, *frame );
+
+    // Update All Footprints skips the comparison and updates every component that differs
+    if( choice == wxID_OK )
+    {
+        DIALOG_UPDATE_FROM_PCB_LIBRARIES comparison( frame, std::move( rows ) );
+
+        if( comparison.ShowModal() != wxID_APPLY )
+            return 0;
+
+        rows = comparison.GetRows();
+    }
+
+    BOARD_COMMIT commit( frame );
+    int          updated = 0;
+
+    for( const UPDATE_FROM_LIBRARIES_ROW& row : rows )
+    {
+        if( !row.m_isUpdate || !row.m_isFound )
+            continue;
+
+        FOOTPRINT* fresh = frame->LoadFootprint( row.m_footprint->GetFPID() );
+
+        if( !fresh )
+            continue;
+
+        // Pads, graphics and 3D models come from the library; the board keeps its texts where they were (Altium keeps
+        // a moved designator), its fields, attributes and clearance overrides
+        board->ExchangeFootprint( row.m_footprint, fresh, commit, frame->GetPcbNewSettings()->m_FlipDirection,
+                                  false /* match pad positions */, false /* delete extra texts */,
+                                  false /* reset text layers */, false /* reset text effects */,
+                                  false /* reset text positions */, false /* reset text content */,
+                                  false /* reset fabrication attributes */, false /* reset clearance overrides */,
+                                  true /* reset 3D models */, false /* reset transform */ );
+        ++updated;
+    }
+
+    if( updated > 0 )
+        commit.Push( _( "Update From PCB Libraries" ) );
+
+    frame->SetStatusText( wxString::Format( _( "%d footprints updated from their libraries" ), updated ) );
     return 0;
 }
 
@@ -352,6 +441,7 @@ void GLOBAL_EDIT_TOOL::setTransitions()
 {
     Go( &GLOBAL_EDIT_TOOL::ExchangeFootprints, PCB_ACTIONS::updateFootprint.MakeEvent() );
     Go( &GLOBAL_EDIT_TOOL::ExchangeFootprints, PCB_ACTIONS::updateFootprints.MakeEvent() );
+    Go( &GLOBAL_EDIT_TOOL::UpdateFromPcbLibraries, PCB_ACTIONS::updateFromPcbLibraries.MakeEvent() );
     Go( &GLOBAL_EDIT_TOOL::ExchangeFootprints, PCB_ACTIONS::changeFootprint.MakeEvent() );
     Go( &GLOBAL_EDIT_TOOL::ExchangeFootprints, PCB_ACTIONS::changeFootprints.MakeEvent() );
     Go( &GLOBAL_EDIT_TOOL::Migrate3DModels, PCB_ACTIONS::migrate3DModels.MakeEvent() );

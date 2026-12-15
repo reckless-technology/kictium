@@ -50,6 +50,9 @@ public:
      */
     int ExchangeFootprints( const TOOL_EVENT& aEvent );
 
+    /// Update From PCB Libraries (Altium's T L): the Options, then the comparison, then the ticked components updated.
+    int UpdateFromPcbLibraries( const TOOL_EVENT& aEvent );
+
     int SwapLayers( const TOOL_EVENT& aEvent );
 
     int EditTracksAndVias( const TOOL_EVENT& aEvent );

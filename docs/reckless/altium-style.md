@@ -1962,6 +1962,35 @@ pane under the canvas, captioned Editor as in Altium, shown when the editor open
   - the footprint's description in Description (KiCad would read the footprint library to get it);
   - what Location shows in Altium, and whether Remove asks.
 
+### 5.22 Update From PCB Libraries (#303, PCB side)
+
+Altium's Tools > Update From PCB Libraries (`T` `L`), recorded in Altium Designer 21.7.2 (#303, answers to questions
+12 to 17). KiCad's Update Footprints from Library stays as it was, with its own Tools entry (`T` `Y`); Multi-Channel,
+whose letter was L, is now `T` `B`.
+
+- **The comparison** (`pcb/footprint_library_diff.{h,cpp}`): a board footprint against the library footprint of the same
+  library and name, primitive by primitive. Pads, graphics and rule areas of either copy with no equal in the other are
+  listed, a moved one twice ("PCB: ..." and "Library: ..."), with its layers and whether it is drilled. The library copy
+  is placed, turned and flipped as the board's; the comparisons are the library parity check's. Texts are not
+  compared: a designator moved on the board stays the board's, as Altium kept it.
+- **Options** (`dialog_update_from_pcb_libraries_options`): Layers To Include, the board's layers then Pad Holes and Via
+  Holes with their colors, all ticked; Include All with its menu (Include All, Include None, Include Selected, Don't
+  Include Selected); Update All Footprints, which updates every component that differs without the comparison.
+- **The comparison window** (`dialog_update_from_pcb_libraries`): the parts list (Selected, Designator, Footprint,
+  Library Footprint, Path shortened as Altium shortens it, Match, Update ticked for a mismatch) under its count; Update
+  All with Update None under its arrow; Difference Details for the chosen component, a tab for all layers and one per
+  layer that differs with its count, then Pad Holes; the differing primitives (Object Type, Identifier, Detail) beside
+  both copies laid over each other, the differing areas lit as grid cells as fine as Highlight Cell Density sets.
+- **Accept Changes** updates the ticked components: pads, graphics and 3D models from the library, the board's texts,
+  fields, attributes and clearance overrides kept. Altium routes this through its change order with a "Component(s)
+  Update Options" step; that comes next, with "(Create ECO)" on the two buttons.
+- **A footprint that cannot be read** is a mismatch listing every primitive of the board's copy, as Altium showed a
+  component whose library file was gone.
+- **Not confirmed in Altium, KiCad's way kept:** Create Report writes a plain text report (Altium's is HTML from a
+  template that was not installed where it was recorded); Update All's menu (it could not be opened); which wins when
+  two libraries hold the same footprint name (here the footprint's own library and name decide); whether locked
+  primitives and the comment's position are kept (here texts are kept).
+
 ## 6. Mapping tables
 
 "=" means the KiCad action exists and only its binding or menu place changes. "new" needs code, described in
