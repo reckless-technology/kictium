@@ -23,8 +23,15 @@ properties' side alone, from the notebook's left to the manager's right, so the 
 pictures: the page with None (every hatch row greyed with its value, Hatch mode under Fill mode, Track width last with
 the hatch width, no gap between rows, and the pour-over row under the island options); Hatched, the same rows enabled
 and Track width gone; 45 Degree, which sets the orientation to 45; and an orientation of 30, which leaves Hatch mode
-blank. Cancelling the manager leaves the board unwritten. The mode and orientation table is the unit test
-PolygonPours/TheHatchModeReadsBackAsAltiumShowsIt.
+blank. The mode and orientation table is the unit test PolygonPours/TheHatchModeReadsBackAsAltiumShowsIt.
+
+Cancel undoes the whole change, a deliberate difference from Altium, which marks the pour modified at once and leaves
+the change for Undo (decided on #298). After the case cancels the manager, the board file is unwritten, and in memory
+the pour is as it was: the editor's Undo and Redo buttons look as they did before the manager opened (both greyed,
+since nothing has been done), the Polygon Manager opened again shows the Fill page with the same picture as the first
+(fill_none: None, not Hatched, and the hatch fields as they were), and the pour's Modified box in the list is not
+ticked. A ticked box is read from its fill in the theme's accent, which the case first finds on the ticked Name filter
+box beside the list, so an unticked reading means that box is drawn unticked, not that the color is missing.
 """
 
 import os
@@ -46,9 +53,25 @@ ACCENT = ( 224, 160, 56 )
 TAB_UNDERLINE_LENGTH = 100
 TAB_SEARCH_HEIGHT = 300
 
+# The Fill tab's underline is shorter than the first tab's, and still longer than a ticked box (under 20 pixels)
+SHORT_TAB_UNDERLINE_LENGTH = 40
+
 # The pictures start this far left of the first tab's underline: the notebook's frame and the labels above it, and none
 # of the pour list
 PICTURE_MARGIN = 12
+
+# The editor's Undo and Redo buttons, left of the main toolbar's center; greyed when there is nothing to undo or redo,
+# and a different picture when there is. Screen coordinates, as the other cases' toolbar regions.
+UNDO_REDO_REGION = ( 255, 30, 70, 32 )
+
+# Regions of the Polygon Manager as offsets from its window's top left: the list row of the one pour, across the
+# Modified column (a ticked box is drawn in the accent), and the Name filter box beside the list, which is ticked
+MODIFIED_CELL = ( 382, 128, 76, 26 )
+TICKED_NAME_FILTER_BOX = ( 644, 8, 26, 28 )
+CHECK_BOX_FILL_LENGTH = 8
+
+# The outline preview at the picture's bottom left, in the picture's own coordinates
+OUTLINE_PREVIEW = ( 0, 694, 236, 250 )
 
 
 def case( session, arguments ):
@@ -58,6 +81,9 @@ def case( session, arguments ):
 
     with open( board_path, 'rb' ) as handle:
         board_before = handle.read()
+
+    # Nothing done yet: Undo and Redo are greyed, the picture every later one is compared with
+    undo_redo_before = session.capture( 'undo_redo_before', UNDO_REDO_REGION )
 
     session.move( 500, 450 )
     session.key( 't', 'g', 'm' )
@@ -82,16 +108,19 @@ def case( session, arguments ):
         press( 'space' )
         press( 'Home', *( [ 'Down' ] * steps_down ), 'Return' )
 
-    def picture( name ):
+    def picture( name, masks = () ):
         # The pointer rests above the dialog, so no tool tip or hover is in the picture
         session.move( window[ 0 ] + 300, max( 0, window[ 1 ] - 20 ) )
         session.wait_idle( window )
-        session.check_picture( name, properties_side )
+        session.check_picture( name, properties_side, masks = masks )
 
-    # The Fill tab, third: the first tab takes the focus, and Ctrl+PgDn moves along the tabs
-    session.click( *first_tab )
-    session.wait_idle( window )
-    press( 'ctrl+Next', 'ctrl+Next' )
+    def show_fill_page():
+        """The Fill tab, third: the first tab takes the focus, and Ctrl+PgDn moves along the tabs."""
+        session.click( *first_tab )
+        session.wait_idle( window )
+        press( 'ctrl+Next', 'ctrl+Next' )
+
+    show_fill_page()
     picture( 'fill_none' )
 
     # Tab into the page: Fill mode, first. Hatched is its second item
@@ -116,6 +145,42 @@ def case( session, arguments ):
 
     with open( board_path, 'rb' ) as handle:
         session.check( handle.read() == board_before, 'cancelling changed ' + BOARD_FILE )
+
+    # The pour in memory is as it was (#298). (a) No undo step is left behind: Undo and Redo look as they did before
+    session.wait_idle( None )
+    undo_redo_after = session.capture( 'undo_redo_after_cancel', UNDO_REDO_REGION )
+    session.check( not session.pictures_differ( undo_redo_before, undo_redo_after ),
+                   'cancelling the Polygon Manager left an undo step: the Undo button is not as before' )
+
+    # (b) Opened again, the Fill page shows None as at first, with the same picture and the same route to it
+    session.move( 500, 450 )
+    session.key( 't', 'g', 'm' )
+    dialog = harness.wait_for( lambda: session.find_window( DIALOG_TITLE ), 20, 'the Polygon Manager again' )
+    session.wait_idle( None )
+    session.check( session.window_geometry( dialog ) == window, 'the Polygon Manager opened again at another place' )
+
+    # It opens on the Fill page it showed last: one click on that tab, found by its underline, takes the focus to the
+    # tab as the first time. The outline preview is masked: the pour is selected on the canvas by now, which the preview
+    # draws, as the first Cancel left it.
+    underlines = session.horizontal_runs( ( window[ 0 ], window[ 1 ], window[ 2 ], TAB_SEARCH_HEIGHT ), ACCENT,
+                                          SHORT_TAB_UNDERLINE_LENGTH )
+    session.check( underlines, 'no selected tab underlined in the Polygon Manager opened again' )
+    fill_x, fill_y, fill_length = underlines[ 0 ]
+    session.click( fill_x + fill_length // 2, fill_y - 15 )
+    session.wait_idle( window )
+    picture( 'fill_none', masks = ( OUTLINE_PREVIEW, ) )
+
+    # (c) The pour's Modified box is not ticked. The ticked Name filter box shows the reading finds a ticked box
+    def drawn_ticked( region ):
+        offset_x, offset_y, width, height = region
+        return session.horizontal_runs( ( window[ 0 ] + offset_x, window[ 1 ] + offset_y, width, height ), ACCENT,
+                                        CHECK_BOX_FILL_LENGTH )
+
+    session.check( drawn_ticked( TICKED_NAME_FILTER_BOX ), 'no ticked box found in the Name filter box' )
+    session.check( not drawn_ticked( MODIFIED_CELL ), 'the pour is marked modified after cancelling the manager' )
+
+    session.key( 'Escape', window = dialog )
+    harness.wait_for( lambda: session.find_window( DIALOG_TITLE ) is None, 20, 'the Polygon Manager to close again' )
 
 
 if __name__ == '__main__':

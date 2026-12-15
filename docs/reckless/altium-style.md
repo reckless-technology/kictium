@@ -2364,6 +2364,10 @@ is used for the pour placed next (`ZONE_CREATE_HELPER::PARAMS`), and is applied 
 Where Altium has three tabs, Solid, Hatched and None, this has a Fill Style choice, as the zone dialog does; Net is a
 choice of the board's nets.
 
+In the Polygon Manager, Cancel undoes a change of Fill mode with the rest: the pour keeps its fill mode, is not marked
+modified, and leaves no step for Undo. Altium marks the pour modified at once and leaves the change for Undo; this
+difference is deliberate (decided 2026-12-15 on #298), and `ui_pour_fill_page` checks it.
+
 **PCB, placing a polygon pour cutout (`P` `Y`, #298).** As the owner decided (2026-12-12), a cutout is a rule area on
 the current layer that keeps copper pours out and allows everything else (`POLYGON_POURS::MakePourCutoutSettings`). It
 is placed as a pour is: at once with no dialog, the corner mode in the heads-up display, a right-click closing the
