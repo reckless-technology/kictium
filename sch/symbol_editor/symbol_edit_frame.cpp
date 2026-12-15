@@ -2066,7 +2066,14 @@ const BOX2I SYMBOL_EDIT_FRAME::GetDocumentExtents( bool aIncludeAllVisible [[may
     }
     else
     {
-        return m_symbol->Flatten()->GetUnitBoundingBox( m_unit, m_bodyStyle );
+        BOX2I box = m_symbol->Flatten()->GetUnitBoundingBox( m_unit, m_bodyStyle );
+
+        if( wxGetenv( wxS( "KICTIUM_ZOOM_PROBE" ) ) ) // ZOOM PROBE
+            fprintf( stderr, "PROBE GetDocumentExtents unit=%d body=%d items=%zu box=%d,%d %lldx%lld\n", m_unit,
+                     m_bodyStyle, m_symbol->GetDrawItems().size(), box.GetX(), box.GetY(), (long long) box.GetWidth(),
+                     (long long) box.GetHeight() );
+
+        return box;
     }
 }
 

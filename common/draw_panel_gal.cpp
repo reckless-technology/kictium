@@ -1108,8 +1108,10 @@ void EDA_DRAW_PANEL_GAL::ZoomToFit( const BOX2I& aBox, std::optional<double> aMa
     m_automaticFit.Record( aBox, aMarginScale, view->GetScale(), view->GetCenter() );
 
     if( wxGetenv( wxS( "KICTIUM_ZOOM_PROBE" ) ) ) // ZOOM PROBE
-        fprintf( stderr, "PROBE ZoomToFit client=%dx%d scale=%.9f center=%.6f,%.6f\n", GetClientSize().x,
-                 GetClientSize().y, view->GetScale(), view->GetCenter().x, view->GetCenter().y );
+        fprintf( stderr, "PROBE ZoomToFit client=%dx%d scale=%.9f center=%.6f,%.6f box=%d,%d %lldx%lld default=%d\n",
+                 GetClientSize().x, GetClientSize().y, view->GetScale(), view->GetCenter().x, view->GetCenter().y,
+                 aBox.GetX(), aBox.GetY(), (long long) aBox.GetWidth(), (long long) aBox.GetHeight(),
+                 (int) ( aBox.GetWidth() == 0 && aBox.GetHeight() == 0 ) );
 
     Refresh();
 }
