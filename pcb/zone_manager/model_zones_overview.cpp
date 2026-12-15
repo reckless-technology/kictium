@@ -28,6 +28,7 @@
 #include <wx/variant.h>
 #include "model_zones_overview.h"
 #include <zone_pour_state.h>
+#include <zone_manager/zone_pour_order.h>
 
 
 wxDEFINE_EVENT( EVT_ZONES_OVERVIEW_COUNT_CHANGE, wxCommandEvent );
@@ -38,6 +39,11 @@ void MODEL_ZONES_OVERVIEW::SortFilteredZones()
     std::sort( m_filteredZones.begin(), m_filteredZones.end(),
                [&]( ZONE* const& l, ZONE* const& r )
                {
+                   // Grouped by layer (a pour on several layers by its first), then by priority, as the order only means
+                   // something between pours on the same layer
+                   if( l->GetFirstLayer() != r->GetFirstLayer() )
+                       return l->GetFirstLayer() < r->GetFirstLayer();
+
                    // Reordering only updates the bag, the clones keep their priority until apply
                    unsigned lPriority = m_zoneSettingsBag.GetZonePriority( l );
                    unsigned rPriority = m_zoneSettingsBag.GetZonePriority( r );
@@ -106,6 +112,7 @@ MODEL_ZONES_OVERVIEW::MODEL_ZONES_OVERVIEW( wxWindow* aParent, PCB_BASE_FRAME* a
         m_layerFilter( UNDEFINED_LAYER )
 {
     m_filteredZones = m_zoneSettingsBag.GetClonedZoneList();
+    SortFilteredZones();
     Reset( m_filteredZones.size() );
 }
 
@@ -237,55 +244,35 @@ wxDataViewItem MODEL_ZONES_OVERVIEW::GetItemByZone( ZONE* aZone ) const
 
 std::optional<unsigned> MODEL_ZONES_OVERVIEW::MoveZoneIndex( unsigned aIndex, ZONE_INDEX_MOVEMENT aMovement )
 {
+    using POLYGON_POURS::POUR_MOVE;
+
+    POUR_MOVE move = POUR_MOVE::UP;
+
     switch( aMovement )
     {
-    case ZONE_INDEX_MOVEMENT::MOVE_UP:
-        if( aIndex >= 1 && GetCount() > 1 )
-            return SwapZonePriority( aIndex, aIndex - 1 );
-
-        break;
-
-    case ZONE_INDEX_MOVEMENT::MOVE_DOWN:
-        if( aIndex + 1 < GetCount() )
-            return SwapZonePriority( aIndex, aIndex + 1 );
-
-        break;
-
-    case ZONE_INDEX_MOVEMENT::MOVE_TO_TOP:
-        if( aIndex >= 1 && GetCount() > 1 )
-        {
-            unsigned cur = aIndex;
-
-            while( cur > 0 )
-            {
-                SwapZonePriority( cur, cur - 1 );
-                --cur;
-            }
-
-            return 0u;
-        }
-
-        break;
-
-    case ZONE_INDEX_MOVEMENT::MOVE_TO_BOTTOM:
-        if( aIndex + 1 < GetCount() )
-        {
-            unsigned       cur = aIndex;
-            const unsigned last = GetCount() - 1;
-
-            while( cur < last )
-            {
-                SwapZonePriority( cur, cur + 1 );
-                ++cur;
-            }
-
-            return last;
-        }
-
-        break;
+    case ZONE_INDEX_MOVEMENT::MOVE_UP: move = POUR_MOVE::UP; break;
+    case ZONE_INDEX_MOVEMENT::MOVE_DOWN: move = POUR_MOVE::DOWN; break;
+    case ZONE_INDEX_MOVEMENT::MOVE_TO_TOP: move = POUR_MOVE::TO_TOP; break;
+    case ZONE_INDEX_MOVEMENT::MOVE_TO_BOTTOM: move = POUR_MOVE::TO_BOTTOM; break;
     }
 
-    return std::optional<unsigned>{};
+    // Only pours that share a layer trade priorities: the order between pours on other layers means nothing
+    const std::vector<ZONE*> before = m_filteredZones;
+
+    std::optional<unsigned> index =
+            POLYGON_POURS::MovePourInLayer( m_filteredZones, aIndex, move,
+                                            [&]( ZONE* aFirst, ZONE* aSecond )
+                                            {
+                                                m_zoneSettingsBag.SwapPriority( aFirst, aSecond );
+                                            } );
+
+    for( unsigned row = 0; row < m_filteredZones.size(); ++row )
+    {
+        if( m_filteredZones[row] != before[row] )
+            RowChanged( row );
+    }
+
+    return index;
 }
 
 
@@ -299,6 +286,10 @@ std::optional<unsigned> MODEL_ZONES_OVERVIEW::SwapZonePriority( unsigned aDragIn
 
     if( aDragIndex == aDropIndex )
         return aDragIndex;
+
+    // The order between pours on different layers means nothing, so they do not trade
+    if( !POLYGON_POURS::SharesCopperLayer( *m_filteredZones[aDragIndex], *m_filteredZones[aDropIndex] ) )
+        return {};
 
     m_zoneSettingsBag.SwapPriority( m_filteredZones[aDragIndex], m_filteredZones[aDropIndex] );
     std::swap( m_filteredZones[aDragIndex], m_filteredZones[aDropIndex] );

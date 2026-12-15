@@ -46,6 +46,7 @@
 #include <filesystem>
 #include <map>
 #include <memory>
+#include <optional>
 #include <vector>
 
 
@@ -271,6 +272,114 @@ BOOST_AUTO_TEST_CASE( ARuleThatNamesAPourStillHoldsAfterAutoGenerate )
     BOOST_CHECK( !isPoured( top, F_Cu, 15.5, 15.5 ) );
 
     std::filesystem::remove_all( directory );
+}
+
+
+BOOST_AUTO_TEST_CASE( MovingAPourNeverChangesTheOrderAgainstAPourOnAnotherLayer )
+{
+    using POLYGON_POURS::MovePourInLayer;
+    using POLYGON_POURS::POUR_MOVE;
+
+    BOARD board;
+
+    // two layers interleaved by priority, highest first: A1 B1 A2 B2 A3
+    ZONE* a1 = addPour( board, F_Cu, nullptr, wxT( "A1" ), 0, 0, 10, 9 );
+    ZONE* b1 = addPour( board, B_Cu, nullptr, wxT( "B1" ), 0, 20, 10, 8 );
+    ZONE* a2 = addPour( board, F_Cu, nullptr, wxT( "A2" ), 20, 0, 10, 7 );
+    ZONE* b2 = addPour( board, B_Cu, nullptr, wxT( "B2" ), 20, 20, 10, 6 );
+    ZONE* a3 = addPour( board, F_Cu, nullptr, wxT( "A3" ), 40, 0, 10, 5 );
+
+    std::map<ZONE*, unsigned> priority;
+
+    for( ZONE* zone : { a1, b1, a2, b2, a3 } )
+        priority[zone] = zone->GetAssignedPriority();
+
+    auto swapPriorities = [&]( ZONE* aFirst, ZONE* aSecond )
+    {
+        std::swap( priority[aFirst], priority[aSecond] );
+    };
+
+    std::vector<ZONE*> rows = { a1, b1, a2, b2, a3 };
+
+    // Move Up on A2 trades with A1, over B1, which keeps its place and its priority
+    std::optional<unsigned> moved = MovePourInLayer( rows, 2, POUR_MOVE::UP, swapPriorities );
+    BOOST_REQUIRE( moved.has_value() );
+    BOOST_CHECK_EQUAL( *moved, 0u );
+    BOOST_CHECK( ( rows == std::vector<ZONE*>{ a2, b1, a1, b2, a3 } ) );
+    BOOST_CHECK_EQUAL( priority[a2], 9u );
+    BOOST_CHECK_EQUAL( priority[a1], 7u );
+    BOOST_CHECK_EQUAL( priority[b1], 8u );
+    BOOST_CHECK_EQUAL( priority[b2], 6u );
+    BOOST_CHECK_EQUAL( priority[a3], 5u );
+
+    // the top pour of a layer has no neighbor above it: nothing moves, nothing is traded
+    BOOST_CHECK( !MovePourInLayer( rows, 0, POUR_MOVE::UP, swapPriorities ).has_value() );
+    BOOST_CHECK( !MovePourInLayer( rows, 1, POUR_MOVE::UP, swapPriorities ).has_value() );
+    BOOST_CHECK_EQUAL( priority[b1], 8u );
+    BOOST_CHECK_EQUAL( priority[b2], 6u );
+
+    // Move Down on B1 trades with B2, over A1
+    moved = MovePourInLayer( rows, 1, POUR_MOVE::DOWN, swapPriorities );
+    BOOST_REQUIRE( moved.has_value() );
+    BOOST_CHECK_EQUAL( *moved, 3u );
+    BOOST_CHECK_EQUAL( priority[b1], 6u );
+    BOOST_CHECK_EQUAL( priority[b2], 8u );
+    BOOST_CHECK_EQUAL( priority[a2], 9u );
+    BOOST_CHECK_EQUAL( priority[a1], 7u );
+    BOOST_CHECK_EQUAL( priority[a3], 5u );
+
+    // Move To Bottom on the first F.Cu pour passes the other F.Cu pours and none of the B.Cu pours
+    rows = { a2, b2, a1, b1, a3 };
+    moved = MovePourInLayer( rows, 0, POUR_MOVE::TO_BOTTOM, swapPriorities );
+    BOOST_REQUIRE( moved.has_value() );
+    BOOST_CHECK_EQUAL( *moved, 4u );
+    BOOST_CHECK_EQUAL( priority[b1], 6u );
+    BOOST_CHECK_EQUAL( priority[b2], 8u );
+}
+
+
+BOOST_AUTO_TEST_CASE( APourOnSeveralLayersCountsAsOnEachOfThem )
+{
+    using POLYGON_POURS::MovePourInLayer;
+    using POLYGON_POURS::POUR_MOVE;
+    using POLYGON_POURS::SharesCopperLayer;
+
+    BOARD board;
+
+    ZONE* top = addPour( board, F_Cu, nullptr, wxT( "Top" ), 0, 0, 10, 9 );
+    ZONE* both = addPour( board, F_Cu, nullptr, wxT( "Both" ), 20, 0, 10, 8 );
+    ZONE* bottom = addPour( board, B_Cu, nullptr, wxT( "Bottom" ), 40, 0, 10, 7 );
+
+    both->SetLayerSet( LSET( { F_Cu, B_Cu } ) );
+
+    BOOST_CHECK( SharesCopperLayer( *top, *both ) );
+    BOOST_CHECK( SharesCopperLayer( *both, *bottom ) );
+    BOOST_CHECK( !SharesCopperLayer( *top, *bottom ) );
+
+    std::map<ZONE*, unsigned> priority = { { top, 9 }, { both, 8 }, { bottom, 7 } };
+    auto                      swapPriorities = [&]( ZONE* aFirst, ZONE* aSecond )
+    {
+        std::swap( priority[aFirst], priority[aSecond] );
+    };
+
+    // Move Down on Top trades with Both, which shares F.Cu with it
+    std::vector<ZONE*>      rows = { top, both, bottom };
+    std::optional<unsigned> moved = MovePourInLayer( rows, 0, POUR_MOVE::DOWN, swapPriorities );
+    BOOST_REQUIRE( moved.has_value() );
+    BOOST_CHECK_EQUAL( *moved, 1u );
+
+    // Move Up on Bottom trades with Both, which shares B.Cu with it
+    rows = { top, both, bottom };
+    moved = MovePourInLayer( rows, 2, POUR_MOVE::UP, swapPriorities );
+    BOOST_REQUIRE( moved.has_value() );
+    BOOST_CHECK_EQUAL( *moved, 1u );
+
+    // With Top between Both and Bottom, Top sharing F.Cu with Both, trading would reorder Both against Top: no move
+    rows = { both, top, bottom };
+    priority = { { both, 9 }, { top, 8 }, { bottom, 7 } };
+    BOOST_CHECK( !MovePourInLayer( rows, 2, POUR_MOVE::UP, swapPriorities ).has_value() );
+    BOOST_CHECK_EQUAL( priority[both], 9u );
+    BOOST_CHECK_EQUAL( priority[bottom], 7u );
 }
 
 
