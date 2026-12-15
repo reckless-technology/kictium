@@ -35,6 +35,9 @@ DIALOG_TITLE = r'Zone Manager|Polygon'
 VALUE_DIALOG_TITLE = r'New Clearance Rule'
 RULES_FILE = 'polygon_rules.kicad_dru'
 BOARD_FILE = 'polygon_rules.kicad_pcb'
+# the Move Up and Move Down buttons, from the dialog's top left
+MOVE_UP = ( 46, 854 )
+MOVE_DOWN = ( 75, 854 )
 
 
 def case( session, arguments ):
@@ -56,6 +59,19 @@ def case( session, arguments ):
     session.wait_idle( None )
     window = session.window_geometry( dialog )
     session.check_picture( 'manager', window )
+    shown = session.capture( 'manager_state', window )
+
+    # The list shows the pours of every layer (the Layer filter says All Layers). Move Down puts the selected pour,
+    # GND Top, below GND Bottom; Move Up puts it back
+    session.click( window[ 0 ] + MOVE_DOWN[ 0 ], window[ 1 ] + MOVE_DOWN[ 1 ] )
+    session.wait_idle( None )
+    moved = session.capture( 'moved_down_state', window )
+    session.check_picture( 'moved_down', window )
+    session.click( window[ 0 ] + MOVE_UP[ 0 ], window[ 1 ] + MOVE_UP[ 1 ] )
+    session.wait_idle( None )
+    back = session.capture( 'moved_up_state', window )
+    session.check( session.pictures_differ( shown, moved ), 'Move Down changes the order' )
+    session.check( not session.pictures_differ( shown, back ), 'Move Up puts the pour back' )
 
     # New Clearance Rule... (Alt+L), For the Selected Polygon (S): the list opens with its first pour selected
     session.key( 'alt+l', window = dialog )
