@@ -33,9 +33,9 @@ from case_symbol_editor_menus import open_symbol_editor
 # The left column's width in the 1600 x 1000 window: the Editor pane is right of it, under the canvas
 LEFT_COLUMN_WIDTH = 262
 
-# How much of the pane the pictures hold from its top edge: its caption, the list with its buttons, and the preview,
+# How much of the pane the pictures hold from its top edge: its caption, the list, the buttons under it and the preview,
 # short of its full height so the message panel under it (zoom, pointer and hint readouts) is never in the picture
-PANE_PICTURE_HEIGHT = 150
+PANE_PICTURE_HEIGHT = 194
 
 # Where the pointer waits, off the canvas so its crosshair is not in the picture
 POINTER_REST = ( 1590, 40 )
