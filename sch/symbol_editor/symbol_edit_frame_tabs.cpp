@@ -1,3 +1,4 @@
+#include <cstdio> // ZOOM PROBE
 /*
  * This program source code file is part of KiCad, a free EDA CAD application.
  *
@@ -67,6 +68,10 @@ void SYMBOL_EDIT_FRAME::restoreSymbolViewSnapshot( const EDITOR_TAB_CONTEXT::VIE
 
     if( KIGFX::VIEW* view = GetCanvas() ? GetCanvas()->GetView() : nullptr )
     {
+        if( wxGetenv( wxS( "KICTIUM_ZOOM_PROBE" ) ) ) // ZOOM PROBE
+            fprintf( stderr, "PROBE restoreSymbolViewSnapshot scale=%.9f center=%.6f,%.6f\n", aSnapshot.scale,
+                     aSnapshot.center.x, aSnapshot.center.y );
+
         view->SetScale( aSnapshot.scale );
         view->SetCenter( aSnapshot.center );
     }

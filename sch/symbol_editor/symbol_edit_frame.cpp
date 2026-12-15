@@ -1,3 +1,4 @@
+#include <cstdio> // ZOOM PROBE
 /*
  * This program source code file is part of KiCad, a free EDA CAD application.
  *
@@ -1076,6 +1077,10 @@ void SYMBOL_EDIT_FRAME::ToggleSchLibraryPanel()
 
 void SYMBOL_EDIT_FRAME::ToggleSymbolModelsPanel()
 {
+    if( wxGetenv( wxS( "KICTIUM_ZOOM_PROBE" ) ) ) // ZOOM PROBE
+        fprintf( stderr, "PROBE ToggleSymbolModelsPanel to %d scale=%.9f\n", (int) !IsSymbolModelsPanelShown(),
+                 GetCanvas()->GetView()->GetScale() );
+
     m_auimgr.GetPane( m_symbolModelsPanel ).Show( !IsSymbolModelsPanelShown() );
     m_auimgr.Update();
     Refresh();

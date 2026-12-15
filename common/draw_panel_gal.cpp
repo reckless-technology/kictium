@@ -1,3 +1,4 @@
+#include <cstdio> // ZOOM PROBE
 /*
  * This program source code file is part of KiCad, a free EDA CAD application.
  *
@@ -1041,7 +1042,22 @@ bool EDA_DRAW_PANEL_GAL::DoRePaint( bool aAllowSkip )
 
 void EDA_DRAW_PANEL_GAL::onSize( wxSizeEvent& aEvent [[maybe_unused]] )
 {
+    // ZOOM PROBE, not for merging
+    if( wxGetenv( wxS( "KICTIUM_ZOOM_PROBE" ) ) && m_view )
+    {
+        wxSize s = GetClientSize();
+        fprintf( stderr, "PROBE onSize %dx%d holds-before=%d scale=%.9f center=%.6f,%.6f gal=%dx%d valid=%d\n", s.x,
+                 s.y, (int) m_automaticFit.Holds( m_view->GetScale(), m_view->GetCenter() ), m_view->GetScale(),
+                 m_view->GetCenter().x, m_view->GetCenter().y, m_gal->GetScreenPixelSize().x,
+                 m_gal->GetScreenPixelSize().y, (int) m_gal->IsContextValid() );
+    }
+
     ResizeGal();
+
+    if( wxGetenv( wxS( "KICTIUM_ZOOM_PROBE" ) ) && m_view )
+        fprintf( stderr, "PROBE onSize after-resize holds=%d scale=%.9f center=%.6f,%.6f\n",
+                 (int) m_automaticFit.Holds( m_view->GetScale(), m_view->GetCenter() ), m_view->GetScale(),
+                 m_view->GetCenter().x, m_view->GetCenter().y );
 
     // The first fit often runs before the frame has its final layout, and window managers,
     // infobars and panels resize the canvas later. Until someone zooms or pans, fit again.
@@ -1090,6 +1106,11 @@ void EDA_DRAW_PANEL_GAL::ZoomToFit( const BOX2I& aBox, std::optional<double> aMa
     view->SetScale( scale / margin_scale_factor );
     view->SetCenter( bBox.Centre() );
     m_automaticFit.Record( aBox, aMarginScale, view->GetScale(), view->GetCenter() );
+
+    if( wxGetenv( wxS( "KICTIUM_ZOOM_PROBE" ) ) ) // ZOOM PROBE
+        fprintf( stderr, "PROBE ZoomToFit client=%dx%d scale=%.9f center=%.6f,%.6f\n", GetClientSize().x,
+                 GetClientSize().y, view->GetScale(), view->GetCenter().x, view->GetCenter().y );
+
     Refresh();
 }
 
