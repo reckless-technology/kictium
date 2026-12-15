@@ -143,14 +143,23 @@ class SchedulingDelay:
     judge the rest. Each process is watched by its main thread (the editor's interface thread, the X server's loop, the
     sender of the moves). Where the kernel gives no such file the watch is empty, nothing is subtracted, and a limit
     is judged as it was before.
+
+    The editor's other threads are watched too, when worker_pids names it: the canvas is drawn by the software
+    rasterizer's worker threads (llvmpipe-0 to -7), and the interface thread waits for the slowest of them, so a
+    neighbor's job that keeps those eight from a processor holds a move up although no thread of the interface was
+    ever runnable. The share of a wait that those threads cost is the longest delay any one of them accrued in it
+    (they run side by side and the interface thread waits for the last), not their sum.
     """
 
     SAMPLE_INTERVAL = 0.002
 
-    def __init__( self, pids ):
+    def __init__( self, pids, worker_pids = () ):
         self.pids = list( pids )
+        self.worker_pids = list( worker_pids )
         self.times = []
         self.samples = []
+        self.worker_samples = []
+        self.runs = []
         self.is_running = False
         self.thread = None
 
@@ -163,15 +172,48 @@ class SchedulingDelay:
         except ( OSError, IndexError, ValueError ):
             return None
 
+    @staticmethod
+    def run_of( pid ):
+        """The nanoseconds the process's main thread has run, or 0 when unreadable."""
+        try:
+            with open( '/proc/%d/task/%d/schedstat' % ( pid, pid ), 'r' ) as handle:
+                return int( handle.read().split()[0] )
+        except ( OSError, IndexError, ValueError ):
+            return 0
+
     def _total( self ):
         values = [ self.delay_of( pid ) for pid in self.pids ]
         return sum( value for value in values if value is not None ), any( value is not None for value in values )
+
+    def _workers( self ):
+        """The delay of each thread of the worker processes that is not the process's main thread, by thread id."""
+        delays = {}
+
+        for pid in self.worker_pids:
+            try:
+                tasks = os.listdir( '/proc/%d/task' % pid )
+            except OSError:
+                continue
+
+            for task in tasks:
+                if task == str( pid ):
+                    continue
+
+                try:
+                    with open( '/proc/%d/task/%s/schedstat' % ( pid, task ), 'r' ) as handle:
+                        delays[( pid, task )] = int( handle.read().split()[1] )
+                except ( OSError, IndexError, ValueError ):
+                    pass
+
+        return delays
 
     def _sample_loop( self ):
         while self.is_running:
             total, _ = self._total()
             self.times.append( time.monotonic_ns() )
             self.samples.append( total )
+            self.worker_samples.append( self._workers() )
+            self.runs.append( self.run_of( self.worker_pids[0] ) if self.worker_pids else 0 )
             time.sleep( self.SAMPLE_INTERVAL )
 
     def __enter__( self ):
@@ -211,6 +253,40 @@ class SchedulingDelay:
             return 0
 
         return max( 0, self.at( end ) - self.at( start ) )
+
+    def unexplained( self, start, end ):
+        """
+        The nanoseconds of the wait from start to end that neither a neighbor's job nor the editor's own work explains:
+        the wait less the delay of the watched main threads and less the longest delay any one worker thread accrued
+        (the interface thread waits for the slowest of them), but never less than the time the editor's interface thread
+        was running (its own work is not a neighbor's doing, and the workers' delay must not hide it). A hold of the
+        interface thread by a lock or a sleep, with the workers not delayed, stays whole.
+        """
+        wait = end - start
+        explained = self.between( start, end ) + self.worker_delay_between( start, end )
+        return max( 0, wait - explained, self.run_between( start, end ) )
+
+    def run_between( self, start, end ):
+        """The nanoseconds the editor's interface thread ran from start to end."""
+        count = min( len( self.times ), len( self.runs ) )
+
+        if not self.worker_pids or count < 2:
+            return 0
+
+        first = self.runs[min( bisect.bisect_left( self.times, start, 0, count ), count - 1 )]
+        last = self.runs[min( bisect.bisect_left( self.times, end, 0, count ), count - 1 )]
+        return max( 0, last - first )
+
+    def worker_delay_between( self, start, end ):
+        """The longest delay any one worker thread accrued from start to end, in nanoseconds."""
+        count = min( len( self.times ), len( self.worker_samples ) )
+
+        if not self.worker_pids or count < 2:
+            return 0
+
+        first = self.worker_samples[min( bisect.bisect_left( self.times, start, 0, count ), count - 1 )]
+        last = self.worker_samples[min( bisect.bisect_left( self.times, end, 0, count ), count - 1 )]
+        return max( [ delay - first.get( thread, delay ) for thread, delay in last.items() ] + [ 0 ] )
 
 
 def _stop_process( process, timeout = 5.0 ):
@@ -904,6 +980,37 @@ gtk-xft-dpi=98304
         except ( AttributeError, OSError, IndexError, ValueError ):
             return None
 
+    @staticmethod
+    def is_editor_idle( before, after ):
+        """Whether the editor ran or waited for a processor for no more than a tick between two readings."""
+        return before is None or after is None or after - before <= 10_000_000
+
+    def editor_busy_nanoseconds( self ):
+        """
+        The time the editor's threads have spent running or runnable (waiting for a processor) so far, summed, or None.
+        A thread that has work but gets almost no processor, on a machine another job keeps busy, uses few clock ticks
+        (editor_cpu_ticks) while it is far from idle: the time it waits for a processor is what shows it. The
+        interface thread that waits for its drawing threads to finish is itself asleep, and only those show that the
+        editor has not finished.
+        """
+        total = 0
+        is_read = False
+
+        try:
+            for task in os.listdir( '/proc/%d/task' % self.editor.pid ):
+                try:
+                    with open( '/proc/%d/task/%s/schedstat' % ( self.editor.pid, task ), 'r' ) as handle:
+                        fields = handle.read().split()
+
+                    total += int( fields[0] ) + int( fields[1] )
+                    is_read = True
+                except ( OSError, IndexError, ValueError ):
+                    pass
+        except ( AttributeError, OSError ):
+            return None
+
+        return total if is_read else None
+
     def editor_unread_input_bytes( self ):
         """
         How many bytes the editor's sockets hold that it has not read yet (the X server's events, the pointer moves and
@@ -932,16 +1039,19 @@ gtk-xft-dpi=98304
         click sent before the editor has caught up with the move before it, or a move sent before it has handled the
         press, acts at the wrong place. A no-op when the editor's process cannot be read.
         """
-        state = { 'last': self.editor_cpu_ticks(), 'quiet': 0 }
+        state = { 'last': self.editor_cpu_ticks(), 'busy': self.editor_busy_nanoseconds(), 'quiet': 0 }
 
         if state['last'] is None:
             return
 
         def is_quiet():
             ticks = self.editor_cpu_ticks()
+            busy = self.editor_busy_nanoseconds()
             is_caught_up = not self.editor_unread_input_bytes()
-            state['quiet'] = state['quiet'] + 1 if ticks - state['last'] <= 1 and is_caught_up else 0
+            state['quiet'] = state['quiet'] + 1 if ticks - state['last'] <= 1 and is_caught_up \
+                and self.is_editor_idle( state['busy'], busy ) else 0
             state['last'] = ticks
+            state['busy'] = busy
             return state['quiet'] >= quiet_intervals
 
         wait_for( is_quiet, timeout, 'the editor to finish what it was sent', interval = interval )
@@ -955,16 +1065,18 @@ gtk-xft-dpi=98304
         press and release count as a click or a drag) comes out differently from the same steps on a quiet one.
         Returns at once when the editor's process cannot be read.
         """
-        state = { 'last': self.editor_cpu_ticks(), 'quiet': 0 }
+        state = { 'last': self.editor_cpu_ticks(), 'busy': self.editor_busy_nanoseconds(), 'quiet': 0 }
 
         if state['last'] is None:
             return
 
         def is_handled():
             ticks = self.editor_cpu_ticks()
+            busy = self.editor_busy_nanoseconds()
             state['quiet'] = state['quiet'] + 1 if ticks - state['last'] <= 1 and not self.editor_unread_input_bytes() \
-                else 0
+                and self.is_editor_idle( state['busy'], busy ) else 0
             state['last'] = ticks
+            state['busy'] = busy
             return state['quiet'] >= 2
 
         wait_for( is_handled, timeout, 'the editor to take in the pointer and keys it was sent', interval = interval )

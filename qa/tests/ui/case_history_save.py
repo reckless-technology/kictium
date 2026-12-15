@@ -28,13 +28,14 @@ the pointer moves over the canvas, each move five milliseconds after the editor 
 move_pointer), across the save, for at least 12 s and until the save has handed over a snapshot and 3 s more. No slice
 may take over a frame (16.7 ms) of the interface thread's processor time, the save must have handed over a snapshot and
 the history committed it, and no pointer move sent after the edit's own work (its commit and redraw, up to the first
-slice) may wait over 100 ms, less the time the editor, the X server and the sender spent waiting for a processor
-(SchedulingDelay in the harness; the measure case_online_drc.py has; the whole-board format these saves replace held
-the interface for a second). The kept text catches up in the editor's idle events, which a machine busy with another
-job gives it more slowly, so the saver may answer not-ready a few times first, and each answer is reported. The same
-moves with nothing running come first, for comparison; each phase's waits are reported, as is the longest slice. The
-board is then saved with Ctrl+S: the autosave's committed board must equal the saved file byte for byte, the explicit
-save's commit must be the saved file, and the explicit save's check of the kept text must find it equal.
+slice) may wait over 100 ms, less the time the editor, the X server and the sender spent waiting for a processor, and
+the longest the editor's drawing threads did (SchedulingDelay in the harness; the measure case_online_drc.py has; the
+whole-board format these saves replace held the interface for a second). The kept text catches up in the editor's idle
+events, which a machine busy with another job gives it more slowly, so the saver may answer not-ready a few times first,
+and each answer is reported. The same moves with nothing running come first, for comparison; each phase's waits are
+reported, as is the longest slice. The board is then saved with Ctrl+S: the autosave's committed board must equal the
+saved file byte for byte, the explicit save's commit must be the saved file, and the explicit save's check of the kept
+text must find it equal.
 
 --scenario retry: a track is nudged and its properties opened at once, while the first edit's text is still being
 formatted. A dialog stops the slices, so the save, with the cadence at one second, finds the board's text not ready:
@@ -309,7 +310,7 @@ def excess_waits( moves, waits, watch ):
     excess = []
 
     for ( sent, _, _ ), wait in zip( moves, waits ):
-        excess.append( None if wait is None else max( 0.0, wait - watch.between( sent, sent + wait * 1e6 ) / 1e6 ) )
+        excess.append( None if wait is None else watch.unexplained( sent, sent + wait * 1e6 ) / 1e6 )
 
     return excess
 
@@ -324,7 +325,8 @@ def worst_moves( moves, waits, origin, count = 5 ):
 def default_case( session ):
     open_large_board( session, COMMON_SETTINGS )
 
-    with harness.SchedulingDelay( [ session.editor.pid, session.xvfb.pid, os.getpid() ] ) as watch:
+    with harness.SchedulingDelay( [ session.editor.pid, session.xvfb.pid, os.getpid() ],
+                                  worker_pids = [ session.editor.pid ] ) as watch:
         # The same moves with nothing running, for comparison: the editor's own cost of a move on this machine now
         idle = move_pointer( session, IDLE_SECONDS )
         session.wait_editor_quiet()
@@ -386,7 +388,7 @@ def default_case( session ):
     history_waits = during_slices + around_save + other
     session.check( history_waits and max( history_waits ) <= MAXIMUM_DELAY_MS,
                    'a move after the edit\'s own work waited %.1f ms, less the time the editor, the X server and the '
-                   'sender spent waiting for a processor (at most %.0f): %s'
+                   'sender spent waiting for a processor, and the longest its drawing threads did (at most %.0f): %s'
                    % ( max( history_waits or [ -1 ] ), MAXIMUM_DELAY_MS, summary( history_waits ) ) )
     session.check( around_save, 'no move was sent around the save' )
 
