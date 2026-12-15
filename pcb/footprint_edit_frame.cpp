@@ -125,6 +125,8 @@ FOOTPRINT_EDIT_FRAME::FOOTPRINT_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
         PCB_BASE_EDIT_FRAME( aKiway, aParent, FRAME_FOOTPRINT_EDITOR, _( "Footprint Editor" ), wxDefaultPosition,
                              wxDefaultSize, KICAD_DEFAULT_DRAWFRAME_STYLE, GetFootprintEditorFrameName() ),
         m_pcbLibraryPanel( nullptr ),
+        m_isPcbLibraryFollowPending( false ),
+        m_isPcbLibraryReloadPending( false ),
         m_show_layer_manager_tools( true ),
         m_tabsPanel( nullptr ),
         m_activeTab( nullptr ),
@@ -278,6 +280,10 @@ FOOTPRINT_EDIT_FRAME::FOOTPRINT_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
     // The library tree and this panel share the left column: the panel, with five parts to show, gets most of it
     m_auimgr.GetPane( m_treePane ).dock_proportion = 100;
     m_auimgr.GetPane( m_pcbLibraryPanel ).dock_proportion = 220;
+
+    // The tree's selection event rises to the frame once the tree has had it
+    Bind( EVT_LIBITEM_SELECTED, &FOOTPRINT_EDIT_FRAME::onLibTreeSelected, this );
+    RequestPcbLibraryPanelFollow();
     m_auimgr.AddPane( m_propertiesPanel, EDA_PANE()
                                                  .Name( PropertiesPaneName() )
                                                  .Direction( wxAUI_DOCK_RIGHT )
@@ -599,6 +605,51 @@ void FOOTPRINT_EDIT_FRAME::TogglePcbLibraryPanel()
 {
     m_auimgr.GetPane( m_pcbLibraryPanel ).Show( !IsPcbLibraryPanelShown() );
     m_auimgr.Update();
+
+    // A hidden panel follows nothing, so what changed while it was hidden is read when it is shown
+    if( IsPcbLibraryPanelShown() )
+        RequestPcbLibraryPanelFollow();
+}
+
+
+void FOOTPRINT_EDIT_FRAME::RequestPcbLibraryPanelFollow( bool aIsLibraryChanged )
+{
+    if( !m_pcbLibraryPanel )
+        return;
+
+    m_isPcbLibraryReloadPending = m_isPcbLibraryReloadPending || aIsLibraryChanged;
+
+    if( m_isPcbLibraryFollowPending )
+        return;
+
+    m_isPcbLibraryFollowPending = true;
+
+    // Run once the event has returned, when the board and the tree hold the change. A pending call is dropped with
+    // the frame, so the frame and the panel are alive when it runs
+    CallAfter(
+            [this]()
+            {
+                m_isPcbLibraryFollowPending = false;
+
+                // A hidden panel reads nothing: the reload waits for it to be shown
+                if( IsClosing() || !IsPcbLibraryPanelShown() )
+                    return;
+
+                if( m_isPcbLibraryReloadPending )
+                {
+                    m_isPcbLibraryReloadPending = false;
+                    m_pcbLibraryPanel->ReloadLibrary();
+                }
+
+                m_pcbLibraryPanel->FollowEditor();
+            } );
+}
+
+
+void FOOTPRINT_EDIT_FRAME::onLibTreeSelected( wxCommandEvent& aEvent )
+{
+    aEvent.Skip();
+    RequestPcbLibraryPanelFollow();
 }
 
 
@@ -961,6 +1012,9 @@ bool FOOTPRINT_EDIT_FRAME::prepareFootprintTabHandoff( FOOTPRINT* aFootprint, bo
 
 void FOOTPRINT_EDIT_FRAME::installFootprintOnActiveBoard( FOOTPRINT* aFootprint )
 {
+    // A footprint loaded or reverted; the follow runs once it is installed
+    RequestPcbLibraryPanelFollow();
+
     ReloadFootprint( aFootprint );
 
     if( IsCurrentFPFromBoard() )
@@ -1084,6 +1138,9 @@ void FOOTPRINT_EDIT_FRAME::recombineEditedPad()
 
 void FOOTPRINT_EDIT_FRAME::installFootprintTabBoard( FOOTPRINT_EDITOR_TAB_CONTEXT* aCtx, BOARD* aBoard )
 {
+    // A tab switched, closed or cleared; the follow runs once its board is installed
+    RequestPcbLibraryPanelFollow();
+
     // Install the successor board and tool environment before the caller frees the outgoing context
     // so no tool Reset() or repaint ever sees a freed or null m_pcb. Never calls the base SetBoard,
     // which would delete m_pcb and reset tools while the model still aliases it.
@@ -2081,6 +2138,9 @@ void FOOTPRINT_EDIT_FRAME::OnModify()
 
     Update3DView( true, true );
     GetLibTree()->RefreshLibTree();
+
+    // An edit, undo or redo shows in the panel's primitives
+    RequestPcbLibraryPanelFollow();
 }
 
 
@@ -2161,9 +2221,8 @@ void FOOTPRINT_EDIT_FRAME::SyncLibraryTree( [[maybe_unused]] bool aProgress )
         }
     }
 
-    // The footprints the library holds may have changed
-    if( m_pcbLibraryPanel )
-        m_pcbLibraryPanel->ReloadLibrary();
+    // The footprints the library holds may have changed, including a library changed on disk by another program
+    RequestPcbLibraryPanelFollow( true );
 
     wxLogTrace( wxT( "KICAD_TABS_DBG" ), wxT( "FOOTPRINT_EDIT_FRAME::SyncLibraryTree exit" ) );
 }

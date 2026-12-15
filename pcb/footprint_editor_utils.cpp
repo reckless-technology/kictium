@@ -237,6 +237,9 @@ void FOOTPRINT_EDIT_FRAME::UpdateLibraryTree( const wxDataViewItem& aTreeItem, F
         static_cast<LIB_TREE_NODE_ITEM*>( aTreeItem.GetID() )->Update( &footprintInfo );
         m_treePane->GetLibTree()->RefreshLibTree();
     }
+
+    // A footprint renamed, or described anew by its properties, whether or not it is the one open
+    RequestPcbLibraryPanelFollow( true );
 }
 
 

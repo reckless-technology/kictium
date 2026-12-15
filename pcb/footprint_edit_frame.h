@@ -214,6 +214,15 @@ public:
     void               TogglePcbLibraryPanel();
     bool               IsPcbLibraryPanelShown() const;
 
+    /**
+     * Have the PCB Library panel follow the editor once the running event has returned: the library it lists and the
+     * footprint it has chosen, and that footprint's primitives. The editor calls it where these change (a footprint
+     * loaded or reverted, a tab switched or closed, an edit or undo, the libraries synced, the tree's selection, a
+     * footprint deleted or renamed); calls made before it runs are one. aIsLibraryChanged reads the library again, as
+     * the panel keeps what it read.
+     */
+    void RequestPcbLibraryPanelFollow( bool aIsLibraryChanged = false );
+
     bool GetKeySequenceSpec( KEY_SEQUENCE_SPEC& aSpec ) const override;
     void ToggleLibraryTree() override;
     void FocusLibraryTreeInput() override;
@@ -518,6 +527,9 @@ private:
      */
     void installFootprintOnActiveBoard( FOOTPRINT* aFootprint );
 
+    /// The library tree's selection changed, which is the library and footprint the PCB Library panel follows.
+    void onLibTreeSelected( wxCommandEvent& aEvent );
+
     /**
      * Make aCtx the active tab, borrowing its board without deleting the outgoing one.
      */
@@ -596,6 +608,12 @@ private:
     FOOTPRINT_TREE_PANE* m_treePane;
     PANEL_PCB_LIBRARY*   m_pcbLibraryPanel;
     LIB_ID               m_centerItemOnIdle;
+
+    /// True while a follow asked for by #RequestPcbLibraryPanelFollow() is waiting to run.
+    bool m_isPcbLibraryFollowPending;
+
+    /// True when that follow, or the next one while the panel is hidden, reads the library again.
+    bool m_isPcbLibraryReloadPending;
 
     wxObjectDataPtr<LIB_TREE_MODEL_ADAPTER> m_adapter;
 
