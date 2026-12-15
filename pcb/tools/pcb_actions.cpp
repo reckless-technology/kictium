@@ -3611,6 +3611,13 @@ TOOL_ACTION PCB_ACTIONS::zoneFillModified( TOOL_ACTION_ARGS()
         .Tooltip( _( "Update copper fill of the polygon pours changed since they were poured" ) )
         .Icon( BITMAPS::fill_zone ) );
 
+TOOL_ACTION PCB_ACTIONS::zoneFillViolating( TOOL_ACTION_ARGS()
+        .Name( "pcb.ZoneFiller.zoneFillViolating" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Repour Violating Polygons" ) )
+        .Tooltip( _( "Update copper fill of the polygon pours that a design rule check marker names" ) )
+        .Icon( BITMAPS::fill_zone ) );
+
 TOOL_ACTION PCB_ACTIONS::zoneShelve( TOOL_ACTION_ARGS()
         .Name( "pcb.ZoneFiller.zoneShelve" )
         .Scope( AS_GLOBAL )

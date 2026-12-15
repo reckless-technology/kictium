@@ -454,6 +454,13 @@ BOOST_AUTO_TEST_CASE( TheRepourMenuFindsModifiedSelectedViolatingAndAll )
 
     const std::vector<ZONE*> zones( board.Zones().begin(), board.Zones().end() );
 
+    // Tools > Polygon Pours counts the same pours: the waived and the shelved one are not among them
+    BOOST_CHECK( POLYGON_POURS::ViolatingPours( board ) == std::vector<ZONE*>{ violating } );
+    BOOST_CHECK_EQUAL( POLYGON_POURS::Count( board ).m_violating, 1 );
+    BOOST_CHECK_EQUAL( POLYGON_POURS::RepourViolatingCaption( POLYGON_POURS::Count( board ) ),
+                       wxString( wxS( "Repour &Violating 1 Polygon(s)" ) ) );
+    BOOST_CHECK_EQUAL( POLYGON_POURS::Count( BOARD() ).m_violating, 0 );
+
     BOOST_CHECK( POLYGON_POURS::PoursToRepour( board, zones, nullptr, REPOUR_SCOPE::MODIFIED_POURS )
                  == std::vector<ZONE*>{ modified } );
     BOOST_CHECK( POLYGON_POURS::PoursToRepour( board, zones, poured, REPOUR_SCOPE::SELECTED_POURS )

@@ -102,17 +102,20 @@ static MENU_DEF PolygonPoursMenu()
     using M = MENU_DEF;
     using COUNTS = POLYGON_POURS::COUNTS;
 
-    return M::Submenu( _( "Poly&gon Pours" ), { pourItem( _( "Repour &All" ), PCB_ACTIONS::zoneFillAll,
-                                                          POLYGON_POURS::RepourAllCaption, &COUNTS::m_shelvable ),
-                                                pourItem( _( "&Repour Selected" ), PCB_ACTIONS::zoneFill,
-                                                          POLYGON_POURS::RepourSelectedCaption, &COUNTS::m_selected ),
-                                                pourItem( _( "Repour M&odified" ), PCB_ACTIONS::zoneFillModified,
-                                                          POLYGON_POURS::RepourModifiedCaption, &COUNTS::m_modified ),
-                                                M::Item( _( "Polygon &Manager..." ), PCB_ACTIONS::zonesManager ),
-                                                pourItem( _( "S&helve" ), PCB_ACTIONS::zoneShelve,
-                                                          POLYGON_POURS::ShelveCaption, &COUNTS::m_shelvable ),
-                                                pourItem( _( "R&estore" ), PCB_ACTIONS::zoneRestore,
-                                                          POLYGON_POURS::RestoreCaption, &COUNTS::m_shelved ) } );
+    return M::Submenu(
+            _( "Poly&gon Pours" ),
+            { M::Item( _( "Polygon &Manager..." ), PCB_ACTIONS::zonesManager ), M::Separator(),
+              pourItem( _( "S&helve" ), PCB_ACTIONS::zoneShelve, POLYGON_POURS::ShelveCaption, &COUNTS::m_shelvable ),
+              pourItem( _( "R&estore" ), PCB_ACTIONS::zoneRestore, POLYGON_POURS::RestoreCaption, &COUNTS::m_shelved ),
+              M::Separator(),
+              pourItem( _( "&Repour Selected" ), PCB_ACTIONS::zoneFill, POLYGON_POURS::RepourSelectedCaption,
+                        &COUNTS::m_selected ),
+              pourItem( _( "Repour &All" ), PCB_ACTIONS::zoneFillAll, POLYGON_POURS::RepourAllCaption,
+                        &COUNTS::m_shelvable ),
+              pourItem( _( "Repour &Violating" ), PCB_ACTIONS::zoneFillViolating, POLYGON_POURS::RepourViolatingCaption,
+                        &COUNTS::m_violating ),
+              pourItem( _( "Repour M&odified" ), PCB_ACTIONS::zoneFillModified, POLYGON_POURS::RepourModifiedCaption,
+                        &COUNTS::m_modified ) } );
 }
 
 

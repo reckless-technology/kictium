@@ -69,6 +69,7 @@ public:
 
     /// Tools > Polygon Pours > Repour Modified: fill the pours that changed since they were poured.
     int ZoneFillModified( const TOOL_EVENT& aEvent );
+    int ZoneFillViolating( const TOOL_EVENT& aEvent );
 
     /// Tools > Polygon Pours > Shelve: hide every polygon pour, outline included, and take its fill away.
     int ZoneShelve( const TOOL_EVENT& aEvent );
