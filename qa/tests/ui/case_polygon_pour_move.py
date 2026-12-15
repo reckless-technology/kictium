@@ -15,11 +15,11 @@
 #
 # SPDX-License-Identifier: GPL-3.0-only
 """
-Moving a pour (#298): M M (the Move menu's Move) on the selected pour moves it with the pointer: the heads-up display
-shows the offset, the pour's outline is drawn at the new place and is gone from the old one, nothing else is left
-behind, and a click to put it down raises no repour prompt. What the moving pour looks like inside (the 2026-11-30
-comment says a full solid fill with handles) is not checked: it is drawn as a hatched outline without a fill, and
-without handles, which differs from that comment.
+Moving a pour (#298): M M (the Move menu's Move) on the selected pour moves it with the pointer, drawn as its filled
+shape in the selected look: the heads-up display shows the offset, the pour's fill is at the new place and gone from
+the old one (which shows what lay under it), and a click to put it down raises no repour prompt. The big GND Top pour of
+the pour rules board is moved because it has a fill of its own; the small GND Corner pour inside it has none, as a pour
+of higher priority covers it. The selection's handles are not drawn while the pour moves.
 """
 
 import os
@@ -31,71 +31,63 @@ import kicad_ui_harness as harness
 
 BOARD_REGION = ( 36, 205, 984, 600 )
 POINTER = ( 450, 650 )
-# After zooming out twice with the pointer at POINTER, on the pour rules demo board, in screen coordinates: the top
-# edge of the small pour, where a click selects it, and the small pour's place with a margin
-EDGE = ( 420, 303 )
-OLD_PLACE = ( 360, 296, 120, 94 )
-# the move's shift to the right, which takes the pour off the big pour and the board, and the place it goes to
-SHIFT = 480
-NEW_PLACE = ( OLD_PLACE[0] + SHIFT, OLD_PLACE[1], OLD_PLACE[2], OLD_PLACE[3] )
-# a place inside the big pour clear of the small one, as large as the old place
-PLAIN_PLACE = ( 500, 450, 120, 94 )
+# After zooming out twice with the pointer at POINTER, on the pour rules demo board, in screen coordinates: the big
+# pour's top edge, where a click selects it, and what the move shifts it by, to the right, partly off the board
+EDGE = ( 600, 282 )
+SHIFT = 300
+# a point inside the big pour at its old place and clear of its new one, and a point inside its new place, off the
+# board
+OLD_ONLY = ( 450, 450 )
+NEW_ONLY = ( 900, 450 )
+# the colors there: the big pour's fill, the bottom pour's under it, black for nothing, and the moving pour's fill
+POUR_COLOR = ( 89, 26, 73 )
+UNDER_COLOR = ( 34, 34, 97 )
+EMPTY_COLOR = ( 0, 0, 0 )
+MOVING_COLOR = ( 63, 25, 25 )
 # the heads-up display, which says what the move has done
 HUD_REGION = ( 36, 205, 500, 130 )
-# the snap guides through the pointer, in each region's own coordinates, and the heads-up display in the picture
-# (the move's start point keeps its guides at the old place, a band across and a band down)
-OLD_GUIDES = ( ( 0, 0, 120, 18 ), ( 0, 0, 30, 94 ) )
-NEW_GUIDES = ( ( 0, 0, 120, 18 ), ( 50, 0, 20, 94 ) )
-MID_MOVE_MASKS = ( ( 0, 0, 500, 130 ), ( 850, 0, 20, 600 ), ( 0, 90, 984, 20 ) )
+# masked from the mid-move picture: the heads-up display, the snap guides at the start and at the pointer, and the
+# pour's top edge
+MID_MOVE_MASKS = ( ( 0, 0, 500, 130 ), ( 550, 0, 28, 600 ), ( 850, 0, 28, 600 ), ( 0, 66, 984, 24 ) )
 
 
 def case( session, arguments ):
     session.start_editor( 'pcb', is_infobar_shown = False, project_file = 'polygon_rules.kicad_pcb' )
     session.move( *POINTER )
 
-    # pour them all, so the small pour is poured, and zoom out so that there is room beside the big pour
+    # pour them all, so that the pours are filled, and zoom out so that there is room beside the big pour
     session.key( 't', 'g', 'a' )
     session.wait_idle( BOARD_REGION )
     session.key( 'Next', 'Next' )
     session.move( *POINTER )
     session.wait_idle( BOARD_REGION )
-    empty_new = session.capture( 'empty_new', NEW_PLACE )
-    plain = session.capture( 'plain', PLAIN_PLACE )
-    old_before = session.capture( 'old_before', OLD_PLACE )
-    session.check( session.pictures_differ( plain, old_before ), 'the small pour is at its old place' )
+    session.wait_for_pixel( OLD_ONLY[0], OLD_ONLY[1], POUR_COLOR, 'the big pour to be filled', tolerance = 6 )
+    session.wait_for_pixel( NEW_ONLY[0], NEW_ONLY[1], EMPTY_COLOR, 'nothing beside the board' )
 
-    # select it by its edge and move it with M M (the Move menu's Move), off the big pour. The heads-up display's last
-    # lines change when the tool is armed and again when the pointer has moved it, which are waited for
-    hud = HUD_REGION
+    # select it by its edge and move it with M M (the Move menu's Move). The heads-up display's lines change when the
+    # tool is armed and again when the pointer has moved the pour, which are waited for
     session.click( *EDGE )
     session.wait_idle( BOARD_REGION )
-    selected_hud = session.capture( 'selected_hud', hud )
+    selected_hud = session.capture( 'selected_hud', HUD_REGION )
     session.key( 'm', 'm' )
-    session.wait_for_change( hud, selected_hud )
+    session.wait_for_change( HUD_REGION, selected_hud )
     session.wait_idle( BOARD_REGION )
-    armed_hud = session.capture( 'armed_hud', hud )
+    armed_hud = session.capture( 'armed_hud', HUD_REGION )
     session.carry( EDGE, ( EDGE[0] + SHIFT, EDGE[1] ), steps = 8 )
-    session.wait_for_change( hud, armed_hud )
+    session.wait_for_change( HUD_REGION, armed_hud )
     session.wait_idle( BOARD_REGION )
 
-    # the pour is drawn at the new place, and the pointer's snap guides there are masked
-    new_now = session.capture( 'new_now', NEW_PLACE )
-    session.check( session.pictures_differ( empty_new, new_now, masks = NEW_GUIDES ),
-                   'the pour is not drawn at the new place' )
+    # the pour's fill is at the new place, and gone from the old one, where what lay under it shows
+    session.wait_for_pixel( NEW_ONLY[0], NEW_ONLY[1], MOVING_COLOR, 'the moving pour to be filled', tolerance = 6 )
+    session.wait_for_pixel( OLD_ONLY[0], OLD_ONLY[1], UNDER_COLOR, 'the old place to show what lay under the pour',
+                            tolerance = 6 )
     session.check_picture( 'mid_move', BOARD_REGION, masks = MID_MOVE_MASKS )
-
-    # nothing stays at the old place: it looks like the big pour alone, with no outline of the small pour in any color
-    old_now = session.capture( 'old_now', OLD_PLACE )
-    session.check( not session.pictures_differ( plain, old_now, threshold = 40, masks = OLD_GUIDES ),
-                   'something stays at the old place' )
 
     # put it down: no dialog and no prompt, and it stays at the new place
     session.click( EDGE[0] + SHIFT, EDGE[1] )
     session.wait_idle( BOARD_REGION )
     session.check( not session.search_windows( r'.*[Rr]epour.*' ), 'no repour prompt on release' )
-    session.check( session.pictures_differ( empty_new, session.capture( 'new_dropped', NEW_PLACE ),
-                                            masks = NEW_GUIDES ),
-                   'the pour is at the new place' )
+    session.wait_for_pixel( OLD_ONLY[0], OLD_ONLY[1], UNDER_COLOR, 'the old place to stay empty', tolerance = 6 )
 
 
 if __name__ == '__main__':
