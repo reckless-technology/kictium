@@ -267,6 +267,14 @@ public:
     void               ToggleSchLibraryPanel();
     bool               IsSchLibraryPanelShown() const;
 
+    /**
+     * Have the SCH Library panel follow the editor once the running event has returned: the library it lists, that
+     * library's symbols and the symbol it has chosen. The editor calls it where these change (a symbol loaded, an edit,
+     * the libraries synced, the tree's selection, a symbol deleted, renamed or reverted); calls made before it runs
+     * are one.
+     */
+    void RequestSchLibraryPanelFollow();
+
     bool IsSyncLibrariesInProgress() const { return m_syncLibrariesInProgress; }
 
     void OnUpdateUnitNumber( wxUpdateUIEvent& event );
@@ -509,6 +517,9 @@ private:
     void updateInfoBar();
 
     void saveSymbolCopyAs( bool aOpenCopy );
+
+    /// The library tree's selection changed, which is the library and symbol the SCH Library panel follows.
+    void onLibTreeSelected( wxCommandEvent& aEvent );
 
     /**
      * Save the changes to the current library.
@@ -788,6 +799,9 @@ private:
     // accumulated while the app was busy).  Without this guard, opening the symbol library
     // table dialog from within an active SyncLibraries call corrupts the library tree.
     bool m_syncLibrariesInProgress;
+
+    /// True while a follow asked for by #RequestSchLibraryPanelFollow() is waiting to run.
+    bool m_isSchLibraryFollowPending;
 
     std::unique_ptr<API_HANDLER_SYMBOL>    m_apiHandler;
     std::unique_ptr<API_HANDLER_COMMON>    m_apiHandlerCommon;

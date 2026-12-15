@@ -29,23 +29,27 @@ class SYMBOL_EDIT_FRAME;
 class SCH_LIBRARY_LIST;
 class wxButton;
 class wxListEvent;
-class wxTimer;
-class wxTimerEvent;
 
 /**
  * The SCH Library panel of the symbol editor (Altium-style note, 5.21), opening with the editor: the symbols of the
  * library being edited (Design Item ID, Description) with Place, Add, Delete and Edit. It follows the library of the
  * symbol the editor is working on (the library tree's selection, or the symbol on the canvas); what it lists comes from
- * sch_library_model.h.
+ * sch_library_model.h. The editor tells it when these change (SYMBOL_EDIT_FRAME::RequestSchLibraryPanelFollow()): it
+ * reads nothing on a timer.
  */
 class PANEL_SCH_LIBRARY : public wxPanel
 {
 public:
     PANEL_SCH_LIBRARY( SYMBOL_EDIT_FRAME* aFrame );
-    ~PANEL_SCH_LIBRARY() override;
 
     /// Read the symbols of the current library again.
     void ReloadLibrary();
+
+    /**
+     * Follow the editor: list the library it targets, read that library again when its contents changed, and choose
+     * the symbol it targets. The buttons are brought up to date before it returns.
+     */
+    void FollowEditor();
 
     /// The library the panel lists.
     const wxString& GetLibraryNickname() const { return m_library; }
@@ -67,15 +71,22 @@ public:
 
 private:
     void rebuildList();
-    void followEditor();
 
     /// Open the chosen symbol on the canvas unless it is the one there; false when it could not be opened.
     bool loadSelected();
 
     void onSymbolSelected( wxListEvent& aEvent );
     void onSymbolActivated( wxListEvent& aEvent );
-    void onTimer( wxTimerEvent& aEvent );
-    void onUpdateButtons();
+
+    bool canPlace() const;
+    bool hasSelection() const { return !m_selectedName.IsEmpty(); }
+
+    /**
+     * Bring the buttons up to date now. Their states come from UpdateUI, which wx sends at idle but skips within its
+     * update interval of the last time, asking for no idle after: a change the panel makes would otherwise show only
+     * at the next input.
+     */
+    void updateButtons();
 
     SYMBOL_EDIT_FRAME*                  m_frame;
     wxString                            m_library;
@@ -88,7 +99,6 @@ private:
     wxButton*         m_addButton;
     wxButton*         m_deleteButton;
     wxButton*         m_editButton;
-    wxTimer*          m_timer;
     bool              m_isSyncing; ///< a selection the panel makes itself is not a click
 };
 

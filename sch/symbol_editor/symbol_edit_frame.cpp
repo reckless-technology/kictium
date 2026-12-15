@@ -172,6 +172,7 @@ SYMBOL_EDIT_FRAME::SYMBOL_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
     m_symbol = nullptr;
     m_treePane = nullptr;
     m_schLibraryPanel = nullptr;
+    m_isSchLibraryFollowPending = false;
     m_libMgr = nullptr;
     m_unit = 1;
     m_bodyStyle = 1;
@@ -310,6 +311,10 @@ SYMBOL_EDIT_FRAME::SYMBOL_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
                                                  .BestSize( FromDIP( 250 ), FromDIP( 260 ) ) );
     m_auimgr.GetPane( m_treePane ).dock_proportion = 200;
     m_auimgr.GetPane( m_schLibraryPanel ).dock_proportion = 100;
+
+    // The tree's selection event rises to the frame once the tree has had it
+    Bind( EVT_LIBITEM_SELECTED, &SYMBOL_EDIT_FRAME::onLibTreeSelected, this );
+    RequestSchLibraryPanelFollow();
 
     m_auimgr.AddPane( m_propertiesPanel, defaultPropertiesPaneInfo( this ) );
     m_auimgr.AddPane( m_selectionFilterPanel, defaultSchSelectionFilterPaneInfo( this ) );
@@ -1037,6 +1042,37 @@ void SYMBOL_EDIT_FRAME::ToggleSchLibraryPanel()
     m_auimgr.GetPane( m_schLibraryPanel ).Show( !IsSchLibraryPanelShown() );
     m_auimgr.Update();
     Refresh();
+
+    // A hidden panel follows nothing, so what changed while it was hidden is read when it is shown
+    if( IsSchLibraryPanelShown() )
+        RequestSchLibraryPanelFollow();
+}
+
+
+void SYMBOL_EDIT_FRAME::RequestSchLibraryPanelFollow()
+{
+    if( !m_schLibraryPanel || m_isSchLibraryFollowPending )
+        return;
+
+    m_isSchLibraryFollowPending = true;
+
+    // Run once the event has returned, when the library manager and the tree hold the change. A pending call is
+    // dropped with the frame, so the frame and the panel are alive when it runs
+    CallAfter(
+            [this]()
+            {
+                m_isSchLibraryFollowPending = false;
+
+                if( !IsClosing() && IsSchLibraryPanelShown() )
+                    m_schLibraryPanel->FollowEditor();
+            } );
+}
+
+
+void SYMBOL_EDIT_FRAME::onLibTreeSelected( wxCommandEvent& aEvent )
+{
+    aEvent.Skip();
+    RequestSchLibraryPanelFollow();
 }
 
 
@@ -1275,6 +1311,7 @@ void SYMBOL_EDIT_FRAME::SetCurSymbol( LIB_SYMBOL* aSymbol, bool aUpdateZoom )
     GetCanvas()->Refresh();
     m_propertiesPanel->UpdateData();
     updateInfoBar();
+    RequestSchLibraryPanelFollow();
 }
 
 
@@ -1310,6 +1347,7 @@ void SYMBOL_EDIT_FRAME::OnModify()
     }
 
     GetLibTree()->RefreshLibTree();
+    RequestSchLibraryPanelFollow();
 }
 
 
@@ -1676,6 +1714,9 @@ void SYMBOL_EDIT_FRAME::SyncLibraries( bool aShowProgress, bool aPreloadCancelle
         }
     }
 
+    // The libraries read again, including a library changed on disk by another program
+    RequestSchLibraryPanelFollow();
+
     wxLogTrace( wxT( "KICAD_TABS_DBG" ), wxT( "SYMBOL_EDIT_FRAME::SyncLibraries exit" ) );
 }
 
@@ -1700,6 +1741,9 @@ void SYMBOL_EDIT_FRAME::UpdateLibraryTree( const wxDataViewItem& aTreeItem, LIB_
         static_cast<LIB_TREE_NODE_ITEM*>( aTreeItem.GetID() )->Update( aSymbol );
         GetLibTree()->RefreshLibTree();
     }
+
+    // A symbol renamed, or described anew by its properties, whether or not it is the one open
+    RequestSchLibraryPanelFollow();
 }
 
 

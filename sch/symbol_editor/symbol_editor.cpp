@@ -1300,6 +1300,9 @@ void SYMBOL_EDIT_FRAME::DeleteSymbolFromLibrary()
     }
 
     m_treePane->GetLibTree()->RefreshLibTree();
+
+    // Removing a symbol that is not open loads nothing and edits nothing, so the panel is told here
+    RequestSchLibraryPanelFollow();
 }
 
 
@@ -1461,6 +1464,9 @@ void SYMBOL_EDIT_FRAME::Revert( LIB_ID& aTarget, bool aConfirm )
         LoadSymbol( reload, libName, unit );
 
     m_treePane->Refresh();
+
+    // A reverted library or symbol that is not open loads nothing and edits nothing, so the panel is told here
+    RequestSchLibraryPanelFollow();
 }
 
 
@@ -1478,6 +1484,8 @@ void SYMBOL_EDIT_FRAME::RevertAll()
 
     if( m_libMgr->SymbolExists( active.GetUniStringLibItemName(), active.GetUniStringLibNickname() ) )
         LoadSymbol( active.GetUniStringLibItemName(), active.GetUniStringLibNickname(), unit );
+
+    RequestSchLibraryPanelFollow();
 }
 
 
