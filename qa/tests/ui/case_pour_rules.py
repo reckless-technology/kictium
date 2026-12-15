@@ -63,8 +63,9 @@ def case( session, arguments ):
     session.check_picture( 'manager', window )
     shown = session.capture( 'manager_state', window )
 
-    # The list shows the pours of every layer (the Layer filter says All Layers). Move Down puts the selected pour,
-    # GND Top, below GND Bottom; Move Up puts it back
+    # The list shows the pours of every layer (the Layer filter says All Layers), each layer's together. Move Down puts
+    # the selected pour, GND Top, below GND Corner, the next pour on F.Cu (never GND Bottom, on B.Cu); Move Up puts it
+    # back
     session.click( window[ 0 ] + MOVE_DOWN[ 0 ], window[ 1 ] + MOVE_DOWN[ 1 ] )
     session.move( window[ 0 ] + LIST_EMPTY[ 0 ], window[ 1 ] + LIST_EMPTY[ 1 ] )
     session.wait_idle( None )
@@ -91,7 +92,7 @@ def case( session, arguments ):
     harness.wait_for( lambda: session.find_window( VALUE_DIALOG_TITLE ) is None, 20,
                       'the value dialog to close' )
 
-    # Auto Generate (Alt+G): GND Corner, the smallest, goes from last to first; GND Top stays ahead of GND Bottom
+    # Auto Generate (Alt+G): GND Corner, the smallest, goes ahead of GND Top on F.Cu; GND Bottom is alone on B.Cu
     session.key( 'alt+g', window = dialog )
     session.wait_idle( None )
     session.check_picture( 'auto_generate', window )
