@@ -77,6 +77,10 @@ class PANEL_EDIT_OPTIONS_BASE : public RESETTABLE_PANEL
 		wxCheckBox* m_cbCourtyardCollisions;
 		wxCheckBox* m_autoRefillZones;
 		wxCheckBox* m_onlineDrc;
+		wxStaticText* stPolygonRebuildLabel;
+		wxStaticLine* m_staticline9;
+		wxCheckBox* m_repourAfterModification;
+		wxCheckBox* m_repourDependentPolygons;
 
 	public:
 

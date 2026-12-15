@@ -165,4 +165,24 @@ BOOST_FIXTURE_TEST_CASE( OnlineDrcIsAShownCheckBoxOfTheMiscellaneousGroup, KI_TE
 }
 
 
+BOOST_FIXTURE_TEST_CASE( PolygonRebuildHasTwoShownCheckBoxes, KI_TEST::WINDOW_APP_FIXTURE )
+{
+    wxFrame*            parent = new wxFrame( nullptr, wxID_ANY, wxS( "parent" ) );
+    UNITS_PROVIDER      unitsProvider( pcbIUScale, EDA_UNITS::MM );
+    PANEL_EDIT_OPTIONS* panel = new PANEL_EDIT_OPTIONS( parent, &unitsProvider, nullptr, false );
+
+    for( const wxString label :
+         { wxS( "Repour Polygons After Modification" ), wxS( "Repour all dependent polygons after editing" ) } )
+    {
+        wxCheckBox* box = dynamic_cast<wxCheckBox*>( panel->FindWindowByLabel( label ) );
+
+        BOOST_REQUIRE_MESSAGE( box, "no check box labeled '" << label << "'" );
+        BOOST_CHECK( box->IsShown() );
+        BOOST_CHECK( !box->GetToolTipText().IsEmpty() );
+    }
+
+    parent->Destroy();
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()

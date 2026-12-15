@@ -380,6 +380,29 @@ PANEL_EDIT_OPTIONS_BASE::PANEL_EDIT_OPTIONS_BASE( wxWindow* parent, wxWindowID i
 
 	pcbOptionsSizer->Add( bMiscellaneous, 1, wxEXPAND|wxALL, 5 );
 
+	stPolygonRebuildLabel = new wxStaticText( pcbPage, wxID_ANY, _("Polygon Rebuild"), wxDefaultPosition, wxDefaultSize, 0 );
+	stPolygonRebuildLabel->Wrap( -1 );
+	pcbOptionsSizer->Add( stPolygonRebuildLabel, 0, wxTOP|wxRIGHT|wxLEFT, 13 );
+
+	m_staticline9 = new wxStaticLine( pcbPage, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxLI_HORIZONTAL );
+	pcbOptionsSizer->Add( m_staticline9, 0, wxEXPAND|wxTOP|wxBOTTOM, 2 );
+
+	wxBoxSizer* bPolygonRebuild;
+	bPolygonRebuild = new wxBoxSizer( wxVERTICAL );
+
+	m_repourAfterModification = new wxCheckBox( pcbPage, wxID_ANY, _("Repour Polygons After Modification"), wxDefaultPosition, wxDefaultSize, 0 );
+	m_repourAfterModification->SetToolTip( _("If checked, a polygon pour that an edit has modified is repoured at once") );
+
+	bPolygonRebuild->Add( m_repourAfterModification, 0, wxBOTTOM|wxRIGHT|wxLEFT, 5 );
+
+	m_repourDependentPolygons = new wxCheckBox( pcbPage, wxID_ANY, _("Repour all dependent polygons after editing"), wxDefaultPosition, wxDefaultSize, 0 );
+	m_repourDependentPolygons->SetToolTip( _("If checked, an edit of copper repours every polygon pour that depends on it") );
+
+	bPolygonRebuild->Add( m_repourDependentPolygons, 0, wxBOTTOM|wxRIGHT|wxLEFT, 5 );
+
+
+	pcbOptionsSizer->Add( bPolygonRebuild, 0, wxEXPAND|wxALL, 5 );
+
 
 	pcbPage->SetSizer( pcbOptionsSizer );
 	pcbPage->Layout();

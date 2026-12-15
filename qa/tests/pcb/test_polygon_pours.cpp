@@ -28,6 +28,8 @@
 #include <drc/drc_engine.h>
 #include <drc/drc_item.h>
 #include <pcb_marker.h>
+#include <pcbnew_settings.h>
+#include <settings/json_settings_internals.h>
 #include <pcb_utils/board_test_utils.h>
 #include <zones.h>
 #include <pcb_utils/board_file_utils.h>
@@ -472,6 +474,69 @@ BOOST_AUTO_TEST_CASE( TheRepourMenuFindsModifiedSelectedViolatingAndAll )
                        wxString( wxS( "&Violating Polygons (1)" ) ) );
     BOOST_CHECK_EQUAL( POLYGON_POURS::RepourScopeCaption( REPOUR_SCOPE::ALL_POURS, 4 ),
                        wxString( wxS( "&Force Repour All Polygons" ) ) );
+}
+
+
+// Preferences > Polygon Rebuild: which pours an edit repours, by the two options (#298). Both are off by default.
+BOOST_AUTO_TEST_CASE( ThePolygonRebuildOptionsPickThePoursAnEditRepours )
+{
+    BOARD board;
+    ZONE* edited = addPour( board, F_Cu, 0, true );
+    ZONE* beneath = addPour( board, F_Cu, 2000000, true );
+    ZONE* other = addPour( board, B_Cu, 4000000, true );
+    ZONE* shelved = addPour( board, F_Cu, 6000000, true );
+    ZONE* outlineOnly = addPour( board, F_Cu, 8000000, true );
+    ZONE* keepout = addPour( board, F_Cu, 10000000, false );
+
+    POLYGON_POURS::Shelve( *shelved );
+    outlineOnly->SetOutlineOnly( true );
+    keepout->SetIsRuleArea( true );
+
+    // an edit of one pour damages it and the pours its area reaches; the unreached pour is not named
+    const std::vector<ZONE*> modified{ edited };
+    const std::vector<ZONE*> damaged{ edited, beneath, shelved, outlineOnly, keepout };
+    const std::vector<ZONE*> none;
+
+    using POLYGON_POURS::PoursToRepourAfterEdit;
+
+    BOOST_CHECK( PoursToRepourAfterEdit( false, false, modified, damaged ).empty() );
+
+    // After Modification: the pour the edit modified, and no other
+    BOOST_CHECK( PoursToRepourAfterEdit( true, false, modified, damaged ) == std::vector<ZONE*>{ edited } );
+    BOOST_CHECK( PoursToRepourAfterEdit( true, false, none, damaged ).empty() );
+
+    // Dependent: the pours the edit's copper reaches, not the pour edited, nor a shelved, outline-only or non-pour one
+    BOOST_CHECK( PoursToRepourAfterEdit( false, true, modified, damaged ) == std::vector<ZONE*>{ beneath } );
+    BOOST_CHECK( PoursToRepourAfterEdit( false, true, none, damaged ) == ( std::vector<ZONE*>{ edited, beneath } ) );
+    BOOST_CHECK( PoursToRepourAfterEdit( false, true, modified, none ).empty() );
+
+    // both: each pour once, the modified one first
+    BOOST_CHECK( PoursToRepourAfterEdit( true, true, modified, damaged ) == ( std::vector<ZONE*>{ edited, beneath } ) );
+    BOOST_CHECK( PoursToRepourAfterEdit( true, true, { edited, edited }, { other, edited, other } )
+                 == ( std::vector<ZONE*>{ edited, other } ) );
+}
+
+
+// The two Polygon Rebuild options are off in a new configuration, as on the captured install, and are saved
+BOOST_AUTO_TEST_CASE( ThePolygonRebuildOptionsAreOffByDefaultAndSaved )
+{
+    PCBNEW_SETTINGS settings;
+
+    BOOST_CHECK( !settings.m_RepourAfterModification );
+    BOOST_CHECK( !settings.m_RepourDependentPolygons );
+
+    // off in the stored settings too
+    settings.Store();
+
+    BOOST_CHECK_EQUAL( settings.Internals()->Get<bool>( "editing.repour_after_modification" ), false );
+    BOOST_CHECK_EQUAL( settings.Internals()->Get<bool>( "editing.repour_dependent_polygons" ), false );
+
+    settings.m_RepourAfterModification = true;
+    settings.m_RepourDependentPolygons = true;
+    settings.Store();
+
+    BOOST_CHECK_EQUAL( settings.Internals()->Get<bool>( "editing.repour_after_modification" ), true );
+    BOOST_CHECK_EQUAL( settings.Internals()->Get<bool>( "editing.repour_dependent_polygons" ), true );
 }
 
 
