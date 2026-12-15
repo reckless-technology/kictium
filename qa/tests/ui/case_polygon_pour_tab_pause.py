@@ -39,9 +39,11 @@ LAYER_VALUE = ( 420, 110 )
 # its drop-down arrow
 LAYER_ARROW = ( 529, 110 )
 # the list under it: its left edge and width, and how far an item is below the row (the second item)
-LIST_LEFT = 380
-LIST_WIDTH = 150
 LIST_ITEM_STEP = 51
+TOP_ITEM_STEP = 26
+# a point in the open list clear of the item's text, and the highlight color of the item for the layer now set
+LIST_PROBE_X = 100
+LIST_HIGHLIGHT = ( 93, 68, 35 )
 # the Appearance panel's arrow beside the current layer, and the rows of top_layer and bottom_layer
 ARROW_X = 9
 ARROW_COLOR = ( 64, 72, 255 )
@@ -49,6 +51,40 @@ TOP_LAYER_ROW_Y = 107
 BOTTOM_LAYER_ROW_Y = 127
 # the heads-up display, at the board picture's top left
 HUD_MASK = ( 0, 0, 400, 130 )
+
+
+def choose_layer( session, panel, set_item_step, item_step, current_row_y, other_row_y ):
+    """
+    Choose a layer in the Properties panel's Layer list, the item `item_step` pixels below the row (the layer now set is
+    at `set_item_step`), and wait until the
+    Appearance panel's arrow, blue, is on that layer's row and off the other's: the layer really changed. The first
+    click selects the Layer row and a click on its arrow opens the list, so each click is repeated until the list is on
+    the screen, and the item is clicked only then.
+    """
+    session.click( panel[0] + LAYER_VALUE[0], panel[1] + LAYER_VALUE[1] )
+    session.wait_idle( panel )
+    is_list_open = False
+
+    for attempt in range( 3 ):
+        session.click( panel[0] + LAYER_ARROW[0], panel[1] + LAYER_ARROW[1] )
+
+        # the list is open when its item for the layer now set is drawn highlighted
+        try:
+            session.wait_for_pixel( panel[0] + LAYER_VALUE[0] + LIST_PROBE_X, panel[1] + LAYER_VALUE[1] + set_item_step,
+                                    LIST_HIGHLIGHT, 'the Layer list to open', timeout = 4, tolerance = 8 )
+            is_list_open = True
+            break
+        except harness.CaseFailure:
+            pass
+
+    session.check( is_list_open, 'the Layer list opens' )
+    session.click( panel[0] + LAYER_VALUE[0], panel[1] + LAYER_VALUE[1] + item_step )
+    session.wait_idle( panel )
+
+    session.wait_for_pixel( panel[0] + ARROW_X, panel[1] + current_row_y, ARROW_COLOR,
+                            'the chosen layer to become current' )
+    session.check( session.pixel( panel[0] + ARROW_X, panel[1] + other_row_y ) != ARROW_COLOR,
+                   'the other layer is still the current layer' )
 
 
 def case( session, arguments ):
@@ -76,34 +112,14 @@ def case( session, arguments ):
     session.check_picture( 'paused_canvas', BOARD_REGION, masks = POINTER_MASKS + ( HUD_MASK, ) )
     session.check_picture( 'paused_panel', panel )
 
-    # choosing another Layer in the panel switches the editor's current layer: the Appearance panel's arrow follows.
-    # The first click selects the Layer row and a click on its arrow opens the list, so each click is repeated until the
-    # list is on the screen, and the item is clicked only then.
-    below_row = ( panel[0] + LIST_LEFT, panel[1] + LAYER_VALUE[1] + 15, LIST_WIDTH, 60 )
-    session.click( panel[0] + LAYER_VALUE[0], panel[1] + LAYER_VALUE[1] )
-    session.wait_idle( panel )
-    is_list_open = False
-
-    for attempt in range( 3 ):
-        closed = session.capture( 'layer_list_closed', below_row )
-        session.click( panel[0] + LAYER_ARROW[0], panel[1] + LAYER_ARROW[1] )
-        session.wait_idle( None )
-
-        if session.pictures_differ( closed, session.capture( 'layer_list_now', below_row ) ):
-            is_list_open = True
-            break
-
-    session.check( is_list_open, 'the Layer list opens' )
-    session.click( panel[0] + LAYER_VALUE[0], panel[1] + LAYER_VALUE[1] + LIST_ITEM_STEP )
-    session.wait_idle( panel )
-
-    # the Appearance panel's arrow, blue, moves from top_layer's row to bottom_layer's: the layer really changed
-    session.wait_for_pixel( panel[0] + ARROW_X, panel[1] + BOTTOM_LAYER_ROW_Y, ARROW_COLOR,
-                            'the current layer to become bottom_layer' )
-    session.check( session.pixel( panel[0] + ARROW_X, panel[1] + TOP_LAYER_ROW_Y ) != ARROW_COLOR,
-                   'top_layer is still the current layer' )
+    # choosing another Layer in the panel switches the editor's current layer
+    choose_layer( session, panel, TOP_ITEM_STEP, LIST_ITEM_STEP, BOTTOM_LAYER_ROW_Y, TOP_LAYER_ROW_Y )
     session.check_picture( 'layer_changed', panel )
     session.move( *POINTER )
+    session.wait_idle( BOARD_REGION )
+
+    # with bottom_layer current the board draws differently, so the clicks are compared with the board as it is now
+    paused_bottom = session.capture( 'paused_bottom', BOARD_REGION )
 
     # a click away from the symbol places nothing
     session.click( *CORNERS[0] )
@@ -111,8 +127,12 @@ def case( session, arguments ):
     session.move( *POINTER )
     session.wait_idle( BOARD_REGION )
     after_clicks = session.capture( 'after_clicks', BOARD_REGION )
-    session.check( not session.pictures_differ( paused, after_clicks, masks = POINTER_MASKS + ( HUD_MASK, ) ),
+    session.check( not session.pictures_differ( paused_bottom, after_clicks, masks = POINTER_MASKS + ( HUD_MASK, ) ),
                    'a click away from the pause symbol places no corner' )
+
+    # back to top_layer, so the board resumes as it was before the pause
+    choose_layer( session, panel, LIST_ITEM_STEP, TOP_ITEM_STEP, TOP_LAYER_ROW_Y, BOTTOM_LAYER_ROW_Y )
+    session.move( *POINTER )
 
     # a click on the symbol resumes: the symbol and the pour's panel go
     session.click( *symbol )
