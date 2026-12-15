@@ -18,6 +18,9 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <optional>
+
+#include <lib_id.h>
 #include <symbol_edit_frame.h>
 #include <tool/tool_manager.h>
 #include <tools/sch_selection_tool.h>
@@ -2742,6 +2745,10 @@ int SCH_EDIT_TOOL::ChangeSymbols( const TOOL_EVENT& aEvent )
     }
 
     DIALOG_CHANGE_SYMBOLS dlg( m_frame, selectedSymbol, mode );
+
+    // The symbol editor's Update Schematics names the library symbol whose users are updated
+    if( std::optional<LIB_ID> libId = aEvent.ParameterIf<LIB_ID>() )
+        dlg.MatchLibraryIdentifier( *libId );
 
     // QuasiModal required to invoke symbol browser
     dlg.ShowQuasiModal();

@@ -476,6 +476,7 @@ set( EESCHEMA_SRCS
     interaction/sch_in_place_editor.cpp
     interaction/sch_in_place_text.cpp
     interaction/sch_menus.cpp
+    interaction/symbol_menus.cpp
     junction_helpers.cpp
     lib_fields_data_model.cpp
     lib_symbol.cpp

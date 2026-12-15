@@ -316,6 +316,27 @@ TOOL_ACTION SCH_ACTIONS::updateSymbolFields( TOOL_ACTION_ARGS()
         .Tooltip( _( "Update symbol to match changes made in parent symbol" ) )
         .Icon( BITMAPS::refresh ) );
 
+TOOL_ACTION SCH_ACTIONS::newSymbolUnit( TOOL_ACTION_ARGS()
+        .Name( "sch.SymbolLibraryControl.newSymbolUnit" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "New Part" ) )
+        .Tooltip( _( "Add an empty unit after the last unit of the symbol, and show it" ) )
+        .Icon( BITMAPS::add_component ) );
+
+TOOL_ACTION SCH_ACTIONS::removeSymbolUnit( TOOL_ACTION_ARGS()
+        .Name( "sch.SymbolLibraryControl.removeSymbolUnit" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Remove Part" ) )
+        .Tooltip( _( "Remove the unit shown, and what is drawn in it, from the symbol" ) )
+        .Icon( BITMAPS::trash ) );
+
+TOOL_ACTION SCH_ACTIONS::updateSchematicsFromSymbol( TOOL_ACTION_ARGS()
+        .Name( "sch.SymbolLibraryControl.updateSchematicsFromSymbol" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Update Schematics" ) )
+        .Tooltip( _( "Update the schematic's symbols that use this symbol from the library" ) )
+        .Icon( BITMAPS::refresh ) );
+
 TOOL_ACTION SCH_ACTIONS::flattenSymbol( TOOL_ACTION_ARGS()
         .Name( "sch.SymbolLibraryControl.flattenSymbol" )
         .Scope( AS_GLOBAL )

@@ -638,7 +638,10 @@ void SYMBOL_EDIT_FRAME::setupUIConditions()
     };
 
     // clang-format off
-    mgr->SetConditions( ACTIONS::saveAll,                       ENABLE( SELECTION_CONDITIONS::ShowAlways ) );
+    // The menu tree always has Save All; a symbol opened from the schematic has no libraries to save (the stock menu
+    // left the entry out)
+    mgr->SetConditions( ACTIONS::saveAll,
+                        ENABLE( !SELECTION_CONDITION( isSymbolFromSchematicCond ) ) );
     mgr->SetConditions( ACTIONS::save,                          ENABLE( SELECTION_CONDITIONS::ShowAlways ) );
     mgr->SetConditions( SCH_ACTIONS::saveLibraryAs,             ENABLE( libSelectedCondition ) );
     mgr->SetConditions( ACTIONS::exportForOlderVersion,         ENABLE( libSelectedCondition ) );
@@ -746,6 +749,17 @@ void SYMBOL_EDIT_FRAME::setupUIConditions()
     mgr->SetConditions( SCH_ACTIONS::editSymbolPinMaps, ENABLE( isGraphicallyEditableCond && haveSymbolCond ) );
     mgr->SetConditions( SCH_ACTIONS::updateSymbolFields, ENABLE( canUpdateFieldsCond ) );
     mgr->SetConditions( SCH_ACTIONS::cycleBodyStyle, ENABLE( multiBodyStyleModeCond ) );
+
+    auto hasSeveralUnitsCond = [this]( const SELECTION& )
+    {
+        return m_symbol && m_symbol->IsMultiUnit();
+    };
+
+    mgr->SetConditions( SCH_ACTIONS::newSymbolUnit, ENABLE( isGraphicallyEditableCond && haveSymbolCond ) );
+    mgr->SetConditions( SCH_ACTIONS::removeSymbolUnit,
+                        ENABLE( isGraphicallyEditableCond && haveSymbolCond && hasSeveralUnitsCond ) );
+    mgr->SetConditions( SCH_ACTIONS::updateSchematicsFromSymbol,
+                        ENABLE( haveSymbolCond && !SELECTION_CONDITION( isSymbolFromSchematicCond ) ) );
 
     mgr->SetConditions( SCH_ACTIONS::toggleSyncedPinsMode,
                         ACTION_CONDITIONS().Enable( multiUnitModeCond ).Check( syncedPinsModeCond ) );

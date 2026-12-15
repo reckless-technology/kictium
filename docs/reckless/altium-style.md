@@ -1833,6 +1833,69 @@ that does nothing (#644); the schematic's `T` `H`, Up/Down Hierarchy (#645). The
 Altium's is modal. The Stackup tab's Apply stays under the pages rather than on a toolbar row (an open question for
 the owner).
 
+### 5.21 The symbol editor (#303, schematic side)
+
+Altium Designer 21.7.2's SchLib editor, as captured (issue 303): the schematic editor's menus without Design and
+Simulate, Place with the drawing items, Pin and IEEE Symbols only, and a Tools menu of New, Copy, Move and Remove
+Component, Symbol Wizard, New and Remove Part, Mode ▸, Model Manager, Document Options and Update Schematics. Built here
+(piece 1): the menu bar, its keys and the Tools entries KiCad can do. The SCH Library panel, the origin lines and the
+Editor pane under the canvas are later pieces; questions 1 to 11 on the issue ask Altium for what the capture does not
+show.
+
+**Menu bar.** `SymbolMenuBar()` (`sch/interaction/symbol_menus.{h,cpp}`) is a `MENU_DEF` tree like the schematic
+editor's, built into the bar by `menubar_symbol_editor.cpp` and read by the key-sequence engine through
+`SYMBOL_EDIT_FRAME::GetKeySequenceSpec`: File (`F`), Edit (`E`), View (`V`), Project (`C`), Place (`P`), Tools (`T`),
+Reports (`R`), Window and Help, and the schematic editor's key-only zoom popup (`Z`). The roots are the schematic
+editor's except Align, Jump, Design and Options, which have no menu here. The letters are the schematic editor's
+wherever the entry is the same (`P` `D` `L` and the other drawing tools, `V` `D`, `V` `F`, `S` `A`, `F` `S`); the
+symbol editor's own entries take the letters left over until Altium's are recorded (question 1). A test types every row
+of the table below into the engine.
+
+| Sequence | Entry | KiCad action |
+|---|---|---|
+| `P` `P` | Place > Pin | `SymbolDrawing.placeSymbolPin` |
+| `P` `T` / `F` | Text String, Text Frame | `placeSymbolText`, `drawSymbolTextBox` |
+| `P` `D` `L` / `R` / `A` / `U` / `E` / `C` / `Y` / `B` | Drawing Tools: Line, Rectangle, Arc, Full Circle, Ellipse, Ellipse Arc, Polygon, Bezier | the symbol editor's drawing actions |
+| `P` `H` | Symbol Anchor | `placeSymbolAnchor` |
+| `C` `C` | Project > Compile (Symbol Checker) | `InspectionTool.checkSymbol` |
+| `T` `N` | New Component... | `SymbolLibraryControl.newSymbol` |
+| `T` `C` | Copy Component...: a copy in a library the user chooses | `saveSymbolCopyAs` |
+| `T` `R` | Remove Component | `deleteSymbol` |
+| `T` `W` | New Part | `newSymbolUnit` (new) |
+| `T` `V` | Remove Part | `removeSymbolUnit` (new) |
+| `T` `O` `N` | Mode > Next Mode | `InteractiveEdit.toggleDeMorgan` (`cycleBodyStyle`), now handled in the symbol editor too |
+| `T` `U` | Update Schematics | `updateSchematicsFromSymbol` (new) |
+| `T` `P` | Preferences | `openPreferences` |
+| `R` `D` | Show Datasheet | `showDatasheet` |
+
+File keeps the stock File menu, with Symbol Properties in it; Edit adds Move, Select and DeSelect submenus, the Pin
+Table, the pin maps and the field commands; View adds Altium's fits, the grids, the panels and a Display submenu of the
+pin and field toggles; Window has the symbol tabs. Tools also keeps KiCad's Derive, Duplicate, Rename, Flatten and Add
+to Schematic. Nothing the stock bar had is lost, and a test checks it. Save All is disabled for a symbol opened from the
+schematic, which the stock bar left out.
+
+*New actions.*
+
+- **New Part** adds an empty unit after the last (`SetUnitCount( n + 1, false )`: Altium's new part holds nothing of the
+  others) and shows it.
+- **Remove Part** removes the unit shown with what is drawn in it, `LIB_SYMBOL::RemoveUnit`: the units after it move
+  down one with their display names, and items common to all units stay. One undo step each. A derived symbol has its
+  parent's units, so both refuse it in the info bar; Remove Part refuses the only unit.
+- **Update Schematics** is the counterpart of the footprint editor's Update PCB (5.18). It needs the schematic editor
+  open and the symbol saved, because the schematic reads the library. It opens the schematic editor's Update Symbols
+  from Library (`updateSymbols`, given the `LIB_ID`) with "matching library identifier" chosen and the symbol's
+  identifier filled in. A symbol opened from the schematic goes back to it when saved, so the command is disabled for
+  it.
+
+*In the capture, not built (listed in `SymbolMenuOmissions()`, with a test).* Each waits for Altium's behavior:
+
+- Move Component: KiCad has no move between libraries; Copy and Remove do it in two steps.
+- Symbol Wizard: KiCad has no generator; the Pin Table enters pins as rows.
+- Adding and removing modes: body styles are named in Symbol Properties.
+- Model Manager: a KiCad symbol has one footprint.
+- Document Options: a symbol library has none.
+- Place > IEEE Symbols: KiCad draws those marks as pin shapes.
+
 ## 6. Mapping tables
 
 "=" means the KiCad action exists and only its binding or menu place changes. "new" needs code, described in

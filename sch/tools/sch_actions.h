@@ -289,6 +289,14 @@ public:
     static TOOL_ACTION updateSymbolFields;
     static TOOL_ACTION flattenSymbol;
 
+    /// Altium's Tools > New Part and Remove Part (#303): a unit added after the last, and the unit shown removed
+    static TOOL_ACTION newSymbolUnit;
+    static TOOL_ACTION removeSymbolUnit;
+
+    /// Altium's Tools > Update Schematics (#303): the schematic's Update Symbols from Library, on the symbols that use
+    /// the one being edited
+    static TOOL_ACTION updateSchematicsFromSymbol;
+
     // Symbol Editor document tabs
     static TOOL_ACTION nextSymbolTab;
     static TOOL_ACTION prevSymbolTab;
