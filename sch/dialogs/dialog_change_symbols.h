@@ -25,6 +25,7 @@
 #include <dialog_change_symbols_base.h>
 
 #include <lib_id.h>
+#include <optional>
 #include <sch_sheet_path.h>
 #include <template_fieldnames.h>
 
@@ -58,6 +59,9 @@ public:
     ~DIALOG_CHANGE_SYMBOLS() override;
 
     bool TransferDataToWindow() override;
+
+    /// Open with "matching library identifier" chosen and \a aLibId in its box (the symbol editor's Update Schematics)
+    void MatchLibraryIdentifier( const LIB_ID& aLibId ) { m_matchedLibId = aLibId; }
 
 protected:
     void launchMatchIdSymbolBrowser( wxCommandEvent& aEvent ) override;
@@ -93,8 +97,9 @@ protected:
                                   const wxString* aOldLibLinkName = nullptr );
 
 private:
-    SCH_SYMBOL* m_symbol;
-    MODE        m_mode;
+    SCH_SYMBOL*           m_symbol;
+    MODE                  m_mode;
+    std::optional<LIB_ID> m_matchedLibId;
 
     /// Set of field names that should have values updated.
     std::set<wxString> m_updateFields;

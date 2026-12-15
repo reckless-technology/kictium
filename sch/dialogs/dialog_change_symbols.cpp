@@ -152,7 +152,12 @@ bool DIALOG_CHANGE_SYMBOLS::TransferDataToWindow()
         m_specifiedId->ChangeValue( UnescapeString( m_symbol->GetLibId().Format() ) );
     }
 
-    if( m_symbol && m_symbol->IsSelected() )
+    if( m_matchedLibId )
+    {
+        m_specifiedId->ChangeValue( UnescapeString( m_matchedLibId->Format() ) );
+        m_matchById->SetValue( true );
+    }
+    else if( m_symbol && m_symbol->IsSelected() )
         m_matchBySelection->SetValue( true );
     else if( m_mode == MODE::UPDATE )
         m_matchAll->SetValue( true );

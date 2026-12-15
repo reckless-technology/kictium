@@ -2362,6 +2362,48 @@ void LIB_SYMBOL::SetUnitCount( int aCount, bool aDuplicateDrawItems )
 }
 
 
+bool LIB_SYMBOL::RemoveUnit( int aUnit )
+{
+    if( m_unitCount <= 1 || aUnit < 1 || aUnit > m_unitCount )
+        return false;
+
+    for( int type = LIB_ITEMS_CONTAINER::FIRST_TYPE; type <= LIB_ITEMS_CONTAINER::LAST_TYPE; ++type )
+    {
+        auto it = m_drawings.begin( type );
+
+        while( it != m_drawings.end( type ) )
+        {
+            if( it->m_unit == aUnit )
+            {
+                it = m_drawings.erase( it );
+                continue;
+            }
+
+            if( it->m_unit > aUnit )
+                it->m_unit--;
+
+            ++it;
+        }
+    }
+
+    std::map<int, wxString> displayNames;
+
+    for( const auto& [unit, name] : m_unitDisplayNames )
+    {
+        if( unit < aUnit )
+            displayNames[unit] = name;
+        else if( unit > aUnit )
+            displayNames[unit - 1] = name;
+    }
+
+    m_unitDisplayNames = std::move( displayNames );
+    m_drawings.sort();
+    m_unitCount--;
+    m_cachesDirty = true;
+    return true;
+}
+
+
 int LIB_SYMBOL::GetUnitCount() const
 {
     if( IsDerived() )

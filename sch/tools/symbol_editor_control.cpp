@@ -18,6 +18,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <algorithm>
+
 #include <altium_export.h>
 #include <dialogs/dialog_altium_export.h>
 #include <dialogs/dialog_export_older_version.h>
@@ -53,6 +55,7 @@
 #include <wildcards_and_files_ext.h>
 
 #include <wx/filedlg.h>
+#include <wx/utils.h>
 #include <kiplatform/ui.h>
 
 #include <dialogs/dialog_kicad_diff.h>
@@ -1111,6 +1114,178 @@ int SYMBOL_EDITOR_CONTROL::ChangeUnit( const TOOL_EVENT& aEvent )
 }
 
 
+int SYMBOL_EDITOR_CONTROL::NewUnit( const TOOL_EVENT& aEvent [[maybe_unused]] )
+{
+    if( !m_isSymbolEditor )
+        return 0;
+
+    SYMBOL_EDIT_FRAME* editFrame = getEditFrame<SYMBOL_EDIT_FRAME>();
+    LIB_SYMBOL*        symbol = editFrame->GetCurSymbol();
+
+    if( !symbol )
+    {
+        wxBell();
+        return 0;
+    }
+
+    if( symbol->IsDerived() )
+    {
+        editFrame->ShowInfoBarError( _( "A derived symbol has the units of the symbol it is derived from." ) );
+        return 0;
+    }
+
+    if( !editFrame->IsSymbolGraphicallyEditable() )
+    {
+        wxBell();
+        return 0;
+    }
+
+    m_toolMgr->RunAction( ACTIONS::cancelInteractive );
+    m_toolMgr->RunAction( ACTIONS::selectionClear );
+
+    editFrame->SaveCopyInUndoList( _( "New Part" ), symbol );
+
+    // Altium's new part is empty: nothing of the other units is copied into it
+    symbol->SetUnitCount( symbol->GetUnitCount() + 1, false );
+
+    editFrame->RebuildSymbolUnitAndBodyStyleLists();
+    editFrame->SetUnit( symbol->GetUnitCount() );
+    editFrame->OnModify();
+
+    return 0;
+}
+
+
+int SYMBOL_EDITOR_CONTROL::RemoveUnit( const TOOL_EVENT& aEvent [[maybe_unused]] )
+{
+    if( !m_isSymbolEditor )
+        return 0;
+
+    SYMBOL_EDIT_FRAME* editFrame = getEditFrame<SYMBOL_EDIT_FRAME>();
+    LIB_SYMBOL*        symbol = editFrame->GetCurSymbol();
+
+    if( !symbol )
+    {
+        wxBell();
+        return 0;
+    }
+
+    if( symbol->IsDerived() )
+    {
+        editFrame->ShowInfoBarError( _( "A derived symbol has the units of the symbol it is derived from." ) );
+        return 0;
+    }
+
+    if( !editFrame->IsSymbolGraphicallyEditable() )
+    {
+        wxBell();
+        return 0;
+    }
+
+    if( symbol->GetUnitCount() <= 1 )
+    {
+        editFrame->ShowInfoBarError( _( "The symbol has one unit, which cannot be removed." ) );
+        return 0;
+    }
+
+    m_toolMgr->RunAction( ACTIONS::cancelInteractive );
+    m_toolMgr->RunAction( ACTIONS::selectionClear );
+
+    const int unit = editFrame->GetUnit();
+
+    editFrame->SaveCopyInUndoList( _( "Remove Part" ), symbol );
+
+    if( !symbol->RemoveUnit( unit ) )
+        return 0;
+
+    editFrame->RebuildSymbolUnitAndBodyStyleLists();
+    editFrame->SetUnit( std::min( unit, symbol->GetUnitCount() ) );
+    editFrame->OnModify();
+
+    return 0;
+}
+
+
+int SYMBOL_EDITOR_CONTROL::CycleBodyStyle( const TOOL_EVENT& aEvent [[maybe_unused]] )
+{
+    if( !m_isSymbolEditor )
+        return 0;
+
+    SYMBOL_EDIT_FRAME* editFrame = getEditFrame<SYMBOL_EDIT_FRAME>();
+    LIB_SYMBOL*        symbol = editFrame->GetCurSymbol();
+
+    if( !symbol || !symbol->IsMultiBodyStyle() )
+    {
+        wxBell();
+        return 0;
+    }
+
+    editFrame->SetBodyStyle( editFrame->GetBodyStyle() % symbol->GetBodyStyleCount() + 1 );
+    return 0;
+}
+
+
+int SYMBOL_EDITOR_CONTROL::UpdateSchematics( const TOOL_EVENT& aEvent [[maybe_unused]] )
+{
+    if( !m_isSymbolEditor )
+        return 0;
+
+    SYMBOL_EDIT_FRAME* editFrame = getEditFrame<SYMBOL_EDIT_FRAME>();
+    LIB_SYMBOL*        symbol = editFrame->GetCurSymbol();
+
+    if( !symbol )
+    {
+        wxBell();
+        return 0;
+    }
+
+    // A symbol opened from the schematic goes back to it when saved, which is its own update
+    if( editFrame->IsSymbolFromSchematic() )
+    {
+        editFrame->ShowInfoBarError(
+                _( "This symbol was opened from the schematic: save it to update the schematic." ) );
+        return 0;
+    }
+
+    SCH_EDIT_FRAME* schFrame = dynamic_cast<SCH_EDIT_FRAME*>( editFrame->Kiway().Player( FRAME_SCH, false ) );
+
+    if( !schFrame )
+    {
+        editFrame->ShowInfoBarError( _( "The schematic editor is not open." ) );
+        return 0;
+    }
+
+    // The schematic editor reads the libraries, so what is open here and not saved is not in what it updates from
+    if( editFrame->IsContentModified() )
+    {
+        editFrame->ShowInfoBarError( _( "Save the symbol first: the schematic is updated from the library." ) );
+        return 0;
+    }
+
+    if( wxWindow* blockingDialog = schFrame->Kiway().GetBlockingDialog() )
+    {
+        blockingDialog->Raise();
+        wxBell();
+        return 0;
+    }
+
+    schFrame->Raise();
+    schFrame->GetToolManager()->PostAction( SCH_ACTIONS::updateSymbols, symbol->GetLibId() );
+
+    return 0;
+}
+
+
+int SYMBOL_EDITOR_CONTROL::KeySequence( const TOOL_EVENT& aEvent [[maybe_unused]] )
+{
+    if( !m_isSymbolEditor )
+        return 0;
+
+    m_toolMgr->BeginKeySequence( SCH_ACTIONS::sequenceZoom );
+    return 0;
+}
+
+
 int SYMBOL_EDITOR_CONTROL::PreviousSymbol( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
     if( SYMBOL_VIEWER_FRAME* viewerFrame = static_cast<SYMBOL_VIEWER_FRAME*>( m_toolMgr->GetToolHolder() ) )
@@ -1354,6 +1529,11 @@ void SYMBOL_EDITOR_CONTROL::setTransitions()
 
     Go( &SYMBOL_EDITOR_CONTROL::ChangeUnit, SCH_ACTIONS::previousUnit.MakeEvent() );
     Go( &SYMBOL_EDITOR_CONTROL::ChangeUnit, SCH_ACTIONS::nextUnit.MakeEvent() );
+    Go( &SYMBOL_EDITOR_CONTROL::NewUnit, SCH_ACTIONS::newSymbolUnit.MakeEvent() );
+    Go( &SYMBOL_EDITOR_CONTROL::RemoveUnit, SCH_ACTIONS::removeSymbolUnit.MakeEvent() );
+    Go( &SYMBOL_EDITOR_CONTROL::CycleBodyStyle, SCH_ACTIONS::cycleBodyStyle.MakeEvent() );
+    Go( &SYMBOL_EDITOR_CONTROL::UpdateSchematics, SCH_ACTIONS::updateSchematicsFromSymbol.MakeEvent() );
+    Go( &SYMBOL_EDITOR_CONTROL::KeySequence, SCH_ACTIONS::sequenceZoom.MakeEvent() );
 
     Go( &SYMBOL_EDITOR_CONTROL::PreviousSymbol, SCH_ACTIONS::previousSymbol.MakeEvent() );
     Go( &SYMBOL_EDITOR_CONTROL::NextSymbol, SCH_ACTIONS::nextSymbol.MakeEvent() );

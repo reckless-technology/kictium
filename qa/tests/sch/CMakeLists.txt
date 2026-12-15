@@ -235,6 +235,7 @@ set( QA_EESCHEMA_SRCS
     test_label_bus_connectivity.cpp
     test_label_bounding_box.cpp
     test_lib_part.cpp
+    test_lib_symbol_remove_unit.cpp
     test_issue23743_sync_derived_fields.cpp
     test_ee_grid_helper.cpp
     test_ee_snap_pipeline.cpp
@@ -270,6 +271,7 @@ set( QA_EESCHEMA_SRCS
     test_sch_reference_list.cpp
     test_sch_context_menu.cpp
     test_sch_menu_tree.cpp
+    test_symbol_menu_tree.cpp
     test_sch_toolbar.cpp
     test_sch_screen.cpp
     test_sch_sheet.cpp

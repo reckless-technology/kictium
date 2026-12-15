@@ -816,6 +816,14 @@ public:
     void SetUnitCount( int aCount, bool aDuplicateDrawItems );
     int  GetUnitCount() const override;
 
+    /**
+     * Remove unit \a aUnit and what is drawn in it: the units after it move down one, with their display names, so the
+     * units stay numbered from 1. Items common to all units (unit 0) are kept. Altium's Remove Part (#303).
+     *
+     * @return false, changing nothing, when \a aUnit is not a unit of the symbol or is its only one.
+     */
+    bool RemoveUnit( int aUnit );
+
     wxString GetUnitName( int aUnit ) const override { return GetUnitDisplayName( aUnit, true ); }
 
     /**

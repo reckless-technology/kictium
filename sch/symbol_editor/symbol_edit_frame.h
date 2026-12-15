@@ -93,6 +93,9 @@ public:
      */
     bool IsContentModified() const override;
 
+    /// The Altium-style key sequences read the symbol editor's menu tree (symbol_menus.h)
+    bool GetKeySequenceSpec( KEY_SEQUENCE_SPEC& aSpec ) const override;
+
     /**
      * Check if any pending libraries have been modified.
      *
