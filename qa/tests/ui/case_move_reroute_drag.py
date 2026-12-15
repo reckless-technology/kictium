@@ -27,16 +27,59 @@ import sys
 
 sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
+import re
+import time
+
 import kicad_ui_harness as harness
+from case_online_drc import Pointer
 
 HUD_REGION = ( 38, 108, 420, 220 )
 BOARD_REGION = ( 36, 205, 984, 600 )
 # the board around R16, below the heads-up display, with the tracks the part drags
 PART_REGION = ( 200, 330, 520, 300 )
 PART_POINT = ( 347, 414 )
+MOTION_WAIT_SECONDS = 3
+MOTION = re.compile( r'input-motion \d+ (-?\d+) (-?\d+)' )
 # the pointer's path: where the button goes down, a first stretch, a second stretch after Shift+R
 FIRST_STRETCH = ( 349, 434 )
 SECOND_STRETCH = ( 351, 454 )
+
+
+class HandledMotions:
+    """
+    The pointer moves the editor has handled, from its trace (WXTRACE=KICAD_INPUT_TIMES): the point the pointer was at
+    when each was handled.
+    """
+
+    def __init__( self, path ):
+        self.trace = harness.TraceFollower( path )
+        self.points = []
+
+    def mark( self ):
+        self.poll()
+        return len( self.points )
+
+    def poll( self ):
+        for line in self.trace.new_lines():
+            found = MOTION.search( line )
+
+            if found:
+                self.points.append( ( int( found.group( 1 ) ), int( found.group( 2 ) ) ) )
+
+    def wait( self, is_done, seconds ):
+        """Wait until is_done() is true of the motions handled, for at most the seconds; whether it became true."""
+        give_up = time.monotonic() + seconds * harness.TIME_SCALE
+
+        while True:
+            self.poll()
+
+            if is_done():
+                return True
+
+            if time.monotonic() >= give_up:
+                return False
+
+            time.sleep( 0.001 )
 
 
 def left_drag( session, toggles, name ):
@@ -44,11 +87,29 @@ def left_drag( session, toggles, name ):
     Press on the part, drag, press Shift+R `toggles` times with the button down, drag on, release. The picture of the
     board after the release is returned.
 
-    The whole gesture is one xdotool process: a pointer moved by a later process while the button is held is not
-    delivered to the editor (the button's release is), so a gesture made of separate calls never moves the part.
+    The pointer is one XTest connection that stays open for the whole gesture (a pointer moved by a later xdotool
+    process while the button is held is not delivered to the editor), and it goes on only when the editor has taken in
+    what it was sent, not when a clock says it should have: a move waits for its line in the editor's trace, and each
+    move and each Shift+R waits until nothing is unread and no thread of the editor is running or waiting for a
+    processor, which is when the move tool or the other loop has started and primed itself. A gesture sent on a clock,
+    as one process with fixed sleeps, ran ahead of an editor that a neighbor's job had starved: a move sent while the
+    move tool started was lost, and the shove the router makes depends on the path it was given.
     """
-    command = [ 'xdotool', 'mousemove', str( PART_POINT[0] ), str( PART_POINT[1] ) ]
     session.wait_editor_quiet()
+    session.focus()
+    pointer = Pointer( session.display )
+    motions = HandledMotions( session.editor_log )
+    where = [ None ]
+
+    def move_to( point ):
+        mark = motions.mark()
+        pointer.move( *point )
+
+        if point != where[0]:
+            # a move to the point the pointer is on is not an event, so only a move to another point is waited for
+            motions.wait( lambda: point in motions.points[mark:], MOTION_WAIT_SECONDS )
+
+        where[0] = point
 
     def stretch( target ):
         start = where[0]
@@ -56,24 +117,28 @@ def left_drag( session, toggles, name ):
         for step in range( 1, 5 ):
             x = start[0] + ( target[0] - start[0] ) * step // 4
             y = start[1] + ( target[1] - start[1] ) * step // 4
-            command.extend( [ 'mousemove', str( x ), str( y ), 'sleep', '0.25' ] )
+            move_to( ( x, y ) )
+            session.wait_input_handled()
 
-        where[0] = target
+    try:
+        move_to( PART_POINT )
+        session.wait_input_handled()
+        pointer.press()
+        session.wait_input_handled()
+        where[0] = PART_POINT
+        stretch( FIRST_STRETCH )
 
-    where = [ PART_POINT ]
-    command.extend( [ 'sleep', '0.3', 'mousedown', '1' ] )
-    stretch( FIRST_STRETCH )
+        for _ in range( toggles ):
+            session._run( [ 'xdotool', 'key', '--window', str( session.window_id ), '--clearmodifiers', 'shift+r' ] )
+            session.wait_input_handled()
+            stretch( ( where[0][0] + 1, where[0][1] ) )
+            stretch( where[0] )
 
-    for _ in range( toggles ):
-        # the other loop takes a moment to start and prime itself before the next motion
-        command.extend( [ 'key', '--window', str( session.window_id ), '--clearmodifiers', 'shift+r', 'sleep', '2' ] )
-        stretch( ( where[0][0] + 1, where[0][1] ) )
-        stretch( where[0] )
+        stretch( SECOND_STRETCH )
+        pointer.release()
+    finally:
+        pointer.close()
 
-    stretch( SECOND_STRETCH )
-    command.extend( [ 'sleep', '0.5', 'mouseup', '1' ] )
-    session.focus()
-    session._run( command, timeout = 120 )
     session.wait_editor_quiet()
     session.move( 800, 500 )
     session.wait_idle( BOARD_REGION )
@@ -91,6 +156,8 @@ def undo_and_compare( session, before, label ):
 
 
 def case( session, arguments ):
+    session.env['KICAD_ENABLE_WXTRACE'] = '1'
+    session.env['WXTRACE'] = 'KICAD_INPUT_TIMES'
     session.start_editor( 'pcb' )
     before = session.capture( 'before', PART_REGION )
 

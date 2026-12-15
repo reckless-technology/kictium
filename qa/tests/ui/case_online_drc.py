@@ -47,8 +47,10 @@ did undo it. How long the screen takes to show it is reported and not judged: it
 screen and the check's own run on the worker's threads, which grow with whatever else the machine does.
 
 The waits the cases judge are taken less the time the editor's interface thread, the X server's loop and the sender
-of the moves spent runnable and waiting for a processor (SchedulingDelay in the harness): another job on the machine
-costs them that, and a hold of the interface thread (a lock, a sleep, a long computation) stays in the figure.
+of the moves spent runnable and waiting for a processor, and the longest any one of the editor's drawing threads did
+(SchedulingDelay in the harness; the interface thread waits for the slowest of them to finish a frame): another job on
+the machine costs them that, and a hold of the interface thread (a lock, a sleep, a long computation) stays in the
+figure.
 """
 
 import ctypes
@@ -177,6 +179,20 @@ class Pointer:
         """Press and release a button where the pointer is; return when it was sent, in monotonic nanoseconds."""
         sent = time.monotonic_ns()
         self.xtst.XTestFakeButtonEvent( self.connection, button, 1, 0 )
+        self.xtst.XTestFakeButtonEvent( self.connection, button, 0, 0 )
+        self.x11.XFlush( self.connection )
+        return sent
+
+    def press( self, button = 1 ):
+        """Press a button and hold it; return when it was sent, in monotonic nanoseconds."""
+        sent = time.monotonic_ns()
+        self.xtst.XTestFakeButtonEvent( self.connection, button, 1, 0 )
+        self.x11.XFlush( self.connection )
+        return sent
+
+    def release( self, button = 1 ):
+        """Release a held button; return when it was sent, in monotonic nanoseconds."""
+        sent = time.monotonic_ns()
         self.xtst.XTestFakeButtonEvent( self.connection, button, 0, 0 )
         self.x11.XFlush( self.connection )
         return sent
@@ -364,7 +380,8 @@ def whole_board_case( session ):
     pointer = Pointer( session.display )
 
     try:
-        with harness.SchedulingDelay( [ session.editor.pid, session.xvfb.pid, os.getpid() ] ) as watch:
+        with harness.SchedulingDelay( [ session.editor.pid, session.xvfb.pid, os.getpid() ],
+                                      worker_pids = [ session.editor.pid ] ) as watch:
             # The same moves with nothing running, for comparison
             idle_start = time.monotonic()
             idle = move_about( pointer, area, lambda: time.monotonic() - idle_start >= IDLE_SECONDS )
@@ -404,7 +421,7 @@ def whole_board_case( session ):
         if run_start <= sent < result_taken:
             handled = min( sent + wait * 1e6, result_taken ) if wait is not None else result_taken
             raw.append( ( handled - sent ) / 1e6 )
-            during.append( max( 0.0, ( handled - sent - watch.between( sent, handled ) ) / 1e6 ) )
+            during.append( watch.unexplained( sent, handled ) / 1e6 )
 
     print( 'run (box shown to result taken) %.0f ms; moves during the run, load %s: %s'
            % ( ( result_taken - run_start ) / 1e6, load_average(), summary( raw ) ) )
@@ -543,7 +560,8 @@ def drop_undo_case( session ):
     samples = []
 
     try:
-        with harness.SchedulingDelay( [ session.editor.pid, session.xvfb.pid, os.getpid() ] ) as watch:
+        with harness.SchedulingDelay( [ session.editor.pid, session.xvfb.pid, os.getpid() ],
+                                      worker_pids = [ session.editor.pid ] ) as watch:
             # The drop, and Ctrl+Z as soon as its commit has reached the on-line check
             samples.append( undone_sample( session, pointer, watch, before, lambda point: point.click(), False ) )
 
