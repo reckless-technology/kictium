@@ -28,6 +28,7 @@
 #include <wx/menu.h>
 #include <wx/sizer.h>
 #include <wx/stattext.h>
+#include <wx/tglbtn.h>
 #include <wx/utils.h>
 
 #include <class_draw_panel_gal.h>
@@ -44,6 +45,7 @@
 #include <sch_pin.h>
 #include <string_utils.h>
 #include <symbol_edit_frame.h>
+#include <widgets/footprint_3d_preview.h>
 #include <widgets/footprint_preview_widget.h>
 #include <widgets/split_button.h>
 
@@ -96,7 +98,11 @@ PANEL_SYMBOL_MODELS::PANEL_SYMBOL_MODELS( SYMBOL_EDIT_FRAME* aFrame ) :
         m_editButton( nullptr ),
         m_previewSizer( nullptr ),
         m_previewStatus( nullptr ),
-        m_preview( nullptr )
+        m_2DButton( nullptr ),
+        m_preview( nullptr ),
+        m_preview3D( nullptr ),
+        m_isShown3D( true ),
+        m_isPreviewShown( false )
 {
     wxBoxSizer* outer = new wxBoxSizer( wxHORIZONTAL );
     wxBoxSizer* listColumn = new wxBoxSizer( wxVERTICAL );
@@ -135,15 +141,26 @@ PANEL_SYMBOL_MODELS::PANEL_SYMBOL_MODELS( SYMBOL_EDIT_FRAME* aFrame ) :
 
     outer->Add( listColumn, 3, wxEXPAND );
 
-    // The preview is made when there is a footprint to show; until then it says why it is empty
+    // The preview, at the pane's right end: 3D, as Altium opens it, with a 2D toggle above it. The views are made when
+    // there is a footprint to show; until then it says why it is empty
+    wxBoxSizer* previewColumn = new wxBoxSizer( wxVERTICAL );
+    wxBoxSizer* toggleRow = new wxBoxSizer( wxHORIZONTAL );
+    m_2DButton = new wxToggleButton( this, wxID_ANY, _( "2D" ), wxDefaultPosition, wxDefaultSize, wxBU_EXACTFIT );
+    m_2DButton->SetName( wxS( "SymbolModels2D" ) );
+    m_2DButton->SetToolTip( _( "Show the footprint in 2D instead of 3D" ) );
+    toggleRow->AddStretchSpacer();
+    toggleRow->Add( m_2DButton, 0 );
+    previewColumn->Add( toggleRow, 0, wxEXPAND | wxBOTTOM, 2 );
+
     m_previewSizer = new wxBoxSizer( wxVERTICAL );
     m_previewStatus = new wxStaticText( this, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize,
                                         wxALIGN_CENTRE_HORIZONTAL | wxST_NO_AUTORESIZE );
-    m_previewStatus->SetLabel( _( "No footprint" ) );
+    m_previewStatus->SetLabel( _( "There is no preview available" ) );
     m_previewSizer->AddStretchSpacer();
     m_previewSizer->Add( m_previewStatus, 0, wxEXPAND | wxALL, 8 );
     m_previewSizer->AddStretchSpacer();
-    outer->Add( m_previewSizer, 2, wxEXPAND | wxALL, 4 );
+    previewColumn->Add( m_previewSizer, 1, wxEXPAND );
+    outer->Add( previewColumn, 2, wxEXPAND | wxALL, 4 );
 
     SetSizer( outer );
 
@@ -166,6 +183,11 @@ PANEL_SYMBOL_MODELS::PANEL_SYMBOL_MODELS( SYMBOL_EDIT_FRAME* aFrame ) :
                 AddSimulationModel();
             },
             ID_ADD_SIMULATION_MODEL );
+    m_2DButton->Bind( wxEVT_TOGGLEBUTTON,
+                      [this]( wxCommandEvent& )
+                      {
+                          showFootprint();
+                      } );
     m_removeButton->Bind( wxEVT_BUTTON,
                           [this]( wxCommandEvent& )
                           {
@@ -265,45 +287,68 @@ void PANEL_SYMBOL_MODELS::showFootprint()
     LIB_SYMBOL* symbol = m_frame->GetCurSymbol();
     wxString    footprint = symbol ? symbol->GetFootprintField().GetText() : wxString();
     LIB_ID      footprintId;
+    bool        is3D = !m_2DButton->GetValue();
 
     footprint.Trim().Trim( false );
 
-    if( footprint == m_shownFootprint && ( m_preview || footprint.IsEmpty() ) )
+    if( footprint == m_shownFootprint && is3D == m_isShown3D && ( m_isPreviewShown || footprint.IsEmpty() ) )
         return;
 
     m_shownFootprint = footprint;
+    m_isShown3D = is3D;
 
     bool isValid = !footprint.IsEmpty() && footprintId.Parse( footprint ) == -1 && footprintId.IsValid()
                    && !footprintId.GetLibNickname().empty();
 
-    if( isValid && !m_preview )
+    wxWindow* shown = nullptr;
+
+    if( isValid && is3D )
     {
-        m_preview = new FOOTPRINT_PREVIEW_WIDGET( this, m_frame->Kiway() );
-        m_preview->SetUserUnits( m_frame->GetUserUnits() );
-        m_previewSizer->Insert( 0, m_preview, 1, wxEXPAND );
+        // Made when there is first a footprint to show in 3D, as it loads the PCB code and a GL canvas
+        if( !m_preview3D )
+        {
+            m_preview3D = FOOTPRINT_3D_PREVIEW_PANEL_BASE::Create( this, m_frame->Kiway() );
+
+            if( m_preview3D )
+                m_previewSizer->Insert( 0, m_preview3D->GetWindow(), 1, wxEXPAND );
+        }
+
+        if( m_preview3D && m_preview3D->DisplayFootprint( footprintId ) )
+            shown = m_preview3D->GetWindow();
+    }
+    else if( isValid )
+    {
+        if( !m_preview )
+        {
+            m_preview = new FOOTPRINT_PREVIEW_WIDGET( this, m_frame->Kiway() );
+            m_preview->SetUserUnits( m_frame->GetUserUnits() );
+            m_previewSizer->Insert( 0, m_preview, 1, wxEXPAND );
+        }
+
+        if( m_preview->IsInitialized() )
+        {
+            m_preview->ClearStatus();
+            m_preview->DisplayFootprint( footprintId );
+            shown = m_preview;
+        }
     }
 
-    bool isPreviewShown = isValid && m_preview && m_preview->IsInitialized();
+    if( footprint.IsEmpty() )
+        m_previewStatus->SetLabel( _( "There is no preview available" ) );
+    else if( !isValid )
+        m_previewStatus->SetLabel( _( "The footprint is not named with its library" ) );
+    else if( !shown )
+        m_previewStatus->SetLabel( _( "The footprint was not found" ) );
 
-    if( isPreviewShown )
-    {
-        m_preview->ClearStatus();
-        m_preview->DisplayFootprint( footprintId );
-    }
-    else if( footprint.IsEmpty() )
-    {
-        m_previewStatus->SetLabel( _( "No footprint" ) );
-    }
-    else
-    {
-        m_previewStatus->SetLabel( isValid ? _( "The footprint preview is not available" )
-                                           : _( "The footprint is not named with its library" ) );
-    }
+    m_isPreviewShown = shown != nullptr;
 
     if( m_preview )
-        m_previewSizer->Show( m_preview, isPreviewShown );
+        m_previewSizer->Show( m_preview, shown == m_preview );
 
-    m_previewSizer->Show( m_previewStatus, !isPreviewShown );
+    if( m_preview3D )
+        m_previewSizer->Show( m_preview3D->GetWindow(), m_preview3D->GetWindow() == shown );
+
+    m_previewSizer->Show( m_previewStatus, !shown );
     Layout();
 }
 
@@ -315,6 +360,9 @@ void PANEL_SYMBOL_MODELS::ShutdownCanvas()
         m_preview->GetPreviewPanel()->GetCanvas()->SetEvtHandlerEnabled( false );
         m_preview->GetPreviewPanel()->GetCanvas()->StopDrawing();
     }
+
+    if( m_preview3D )
+        m_preview3D->Shutdown();
 }
 
 

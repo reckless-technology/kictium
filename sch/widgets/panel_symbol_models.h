@@ -26,6 +26,7 @@
 
 #include "symbol_model_list.h"
 
+class FOOTPRINT_3D_PREVIEW_PANEL_BASE;
 class FOOTPRINT_PREVIEW_WIDGET;
 class SPLIT_BUTTON;
 class SYMBOL_EDIT_FRAME;
@@ -34,10 +35,12 @@ class wxButton;
 class wxListEvent;
 class wxListView;
 class wxStaticText;
+class wxToggleButton;
 
 /**
  * The Editor pane of the symbol editor, under the canvas (Altium-style note, 5.21): the models the symbol carries
- * (Model, Type, Location, Description, from symbol_model_list.h), a preview of its footprint, and Add Footprint (with
+ * (Model, Type, Location, Description, from symbol_model_list.h), a 3D preview of its footprint with a 2D toggle, and
+ * Add Footprint (with
  * Simulation Model under its arrow), Remove and Edit. A KiCad symbol carries one footprint, so adding a footprint to a
  * symbol that has one replaces it. The editor tells the pane when the symbol changes
  * (SYMBOL_EDIT_FRAME::RequestPanelsFollow()).
@@ -92,13 +95,17 @@ private:
     int                           m_selectedRow;
     wxString                      m_shownFootprint; ///< the footprint the preview shows, so it is loaded once
 
-    wxListView*               m_modelList;
-    SPLIT_BUTTON*             m_addButton;
-    wxButton*                 m_removeButton;
-    wxButton*                 m_editButton;
-    wxBoxSizer*               m_previewSizer;
-    wxStaticText*             m_previewStatus;
-    FOOTPRINT_PREVIEW_WIDGET* m_preview; ///< made when there is first a footprint to show, as it loads the PCB code
+    wxListView*                      m_modelList;
+    SPLIT_BUTTON*                    m_addButton;
+    wxButton*                        m_removeButton;
+    wxButton*                        m_editButton;
+    wxBoxSizer*                      m_previewSizer;
+    wxStaticText*                    m_previewStatus;
+    wxToggleButton*                  m_2DButton;  ///< down: the 2D view; up: the 3D view, which Altium opens with
+    FOOTPRINT_PREVIEW_WIDGET*        m_preview;   ///< the 2D view, made when there is first a footprint to show in 2D
+    FOOTPRINT_3D_PREVIEW_PANEL_BASE* m_preview3D; ///< the 3D view, made when there is first one to show in 3D
+    bool                             m_isShown3D; ///< the view the shown footprint is in
+    bool                             m_isPreviewShown; ///< a view, not the status text, is shown
 };
 
 #endif // PANEL_SYMBOL_MODELS_H

@@ -61,6 +61,10 @@ enum FRAME_T
     /// command-line argument so it can serve as a `git mergetool` driver.
     FRAME_MERGETOOL,
 
+    /// The 3D view of one library footprint that the PCB KIFACE makes for other windows (not a frame).  Last of the
+    /// players, so no earlier value moves.
+    FRAME_FOOTPRINT_3D_PREVIEW,
+
     KIWAY_PLAYER_COUNT, // counts subset of FRAME_T's which are KIWAY_PLAYER derivatives
 
     // Kicad project manager is not a KIWAY_PLAYER

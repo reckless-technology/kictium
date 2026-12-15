@@ -836,6 +836,7 @@ set( COMMON_WIDGET_SRCS
     widgets/footprint_choice.cpp
     widgets/line_ending_bitmap.cpp
     widgets/footprint_diff_widget.cpp
+    widgets/footprint_3d_preview.cpp
     widgets/footprint_preview_widget.cpp
     widgets/widget_diff_canvas.cpp
     widgets/footprint_select_widget.cpp
