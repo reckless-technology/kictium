@@ -492,6 +492,7 @@ set( PCBNEW_CLASS_SRCS
     files.cpp
     footprint_info_impl.cpp
     footprint_library_diff.cpp
+    update_from_libraries_model.cpp
     footprint_wizard.cpp
     footprint_editor_utils.cpp
     footprint_editor_settings.cpp
