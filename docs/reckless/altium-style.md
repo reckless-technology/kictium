@@ -2051,9 +2051,15 @@ whose letter was L, is now `T` `B`.
   All with Update None under its arrow; Difference Details for the chosen component, a tab for all layers and one per
   layer that differs with its count, then Pad Holes; the differing primitives (Object Type, Identifier, Detail) beside
   both copies laid over each other, the differing areas lit as grid cells as fine as Highlight Cell Density sets.
-- **Accept Changes** updates the ticked components: pads, graphics and 3D models from the library, the board's texts,
-  fields, attributes and clearance overrides kept. Altium routes this through its change order with a "Component(s)
-  Update Options" step; that comes next, with "(Create ECO)" on the two buttons.
+- **Accept Changes (Create ECO)** and **Update All Footprints (Create ECO)** open the Engineering Change Order with a
+  "Change Physical Footprints" group, one Modify row per ticked component in the board's document. Execute Changes
+  first asks the Component(s) Update Options, "Primitives / Attributes to Update", every box ticked: Text On Any Layer;
+  Other On SilkScreen, Mechanical (fabrication, courtyards, user and drawing layers) and Other Layers (copper, masks,
+  paste, the edge); Pad(s) Attributes Solder Mask Expansion, Paste Mask Expansion, Thermal Relief Overrides. Cancel
+  there leaves the order unexecuted. Pads and 3D models always come from the library; an unticked graphic class keeps
+  the board's graphics, an unticked pad attribute the board pad's value; texts keep their positions whatever is ticked,
+  as Altium kept a moved designator (`pcb/update_from_libraries_apply.{h,cpp}`). In Altium the comparison window stays
+  open behind the change order and closes with it; here it closes as the change order opens.
 - **A footprint that cannot be read** is a mismatch listing every primitive of the board's copy, as Altium showed a
   component whose library file was gone.
 - **Not confirmed in Altium, KiCad's way kept:** Create Report writes a plain text report (Altium's is HTML from a

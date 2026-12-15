@@ -58,6 +58,7 @@ wxString ECO_CHANGE_ORDER::GetKindTitle( ECO_KIND aKind )
     case ECO_KIND::CHANGE_FOOTPRINT: return _( "Change Component Footprints" );
     case ECO_KIND::CHANGE_ATTRIBUTE: return _( "Change Component Attributes" );
     case ECO_KIND::CHANGE_FIELDS: return _( "Change Component Fields" );
+    case ECO_KIND::CHANGE_PHYSICAL_FOOTPRINT: return _( "Change Physical Footprints" );
     case ECO_KIND::ADD_NET: return _( "Add Nets" );
     case ECO_KIND::REMOVE_NET: return _( "Remove Nets" );
     case ECO_KIND::CHANGE_NET_NAME: return _( "Change Net Names" );
@@ -82,6 +83,7 @@ wxString ECO_CHANGE_ORDER::GetLogVerb( ECO_KIND aKind )
     case ECO_KIND::CHANGE_FOOTPRINT: return wxS( "Change Component Footprint" );
     case ECO_KIND::CHANGE_ATTRIBUTE: return wxS( "Change Component Attribute" );
     case ECO_KIND::CHANGE_FIELDS: return wxS( "Change Component Fields" );
+    case ECO_KIND::CHANGE_PHYSICAL_FOOTPRINT: return wxS( "Change Physical Footprint" );
     case ECO_KIND::ADD_NET: return wxS( "Add Net" );
     case ECO_KIND::REMOVE_NET: return wxS( "Remove Net" );
     case ECO_KIND::CHANGE_NET_NAME: return wxS( "Change Net Name" );

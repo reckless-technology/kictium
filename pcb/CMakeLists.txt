@@ -85,6 +85,7 @@ set( PCBNEW_DIALOGS
     dialogs/dialog_enum_pads.cpp
     dialogs/dialog_enum_pads_base.cpp
     dialogs/dialog_exchange_footprints.cpp
+    dialogs/dialog_component_update_options.cpp
     dialogs/dialog_update_from_pcb_libraries.cpp
     dialogs/dialog_update_from_pcb_libraries_options.cpp
     dialogs/dialog_exchange_footprints_base.cpp
@@ -494,6 +495,7 @@ set( PCBNEW_CLASS_SRCS
     files.cpp
     footprint_info_impl.cpp
     footprint_library_diff.cpp
+    update_from_libraries_apply.cpp
     update_from_libraries_model.cpp
     footprint_wizard.cpp
     footprint_editor_utils.cpp
