@@ -85,6 +85,8 @@ set( PCBNEW_DIALOGS
     dialogs/dialog_enum_pads.cpp
     dialogs/dialog_enum_pads_base.cpp
     dialogs/dialog_exchange_footprints.cpp
+    dialogs/dialog_update_from_pcb_libraries.cpp
+    dialogs/dialog_update_from_pcb_libraries_options.cpp
     dialogs/dialog_exchange_footprints_base.cpp
     dialogs/dialog_export_2581.cpp
     dialogs/dialog_export_2581_base.cpp

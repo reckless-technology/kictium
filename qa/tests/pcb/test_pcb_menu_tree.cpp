@@ -151,6 +151,7 @@ const std::vector<MENU_TREE_ROW>& tableRows()
         { "T N", "pcb.ReannotateTool.ShowReannotateDialog", true },
         { "T H", "pcb.InteractiveDrawing.drawViaStitchArea", true },
         { "T C", "pcb.EditorControl.crossProbe", true },
+        { "T L", "pcb.GlobalEdit.updateFromPcbLibraries", true },
         { "T P", "common.SuiteControl.openPreferences", true },
         { "O P", "common.SuiteControl.openPreferences", true },
         { "O T", "pcb.InteractiveRouter.SettingsDialog", true },

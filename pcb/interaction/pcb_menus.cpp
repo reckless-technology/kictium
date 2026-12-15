@@ -530,6 +530,7 @@ MENU_DEF PcbMenuBar()
               M::Separator(),
               M::Item( _( "&Footprint Editor" ), ACTIONS::showFootprintEditor ),
               M::Item( _( "Update Footprints from Librar&y..." ), PCB_ACTIONS::updateFootprints ),
+              M::Item( _( "Update From PCB &Libraries..." ), PCB_ACTIONS::updateFromPcbLibraries ),
               M::Item( _( "Migrate &3D Models..." ), PCB_ACTIONS::migrate3DModels ),
               M::Item( _( "Collect 3D Model&s..." ), PCB_ACTIONS::collect3DModels ),
               M::Item( _( "Dr&ill Groups..." ), PCB_ACTIONS::showDrillGroups ),
@@ -544,7 +545,7 @@ MENU_DEF PcbMenuBar()
                                   return ADVANCED_CFG::GetCfg().m_EnableGenerators;
                               } ),
               M::Submenu(
-                      _( "Mu&lti-Channel" ),
+                      _( "Multi-Channel (&B)" ),
                       { M::Item( _( "&Generate Placement Rule Areas..." ), PCB_ACTIONS::generatePlacementRuleAreas ),
                         M::Item( _( "Expand to &Matching Topology" ), PCB_ACTIONS::expandToMatchingTopology ),
                         M::Item( _( "Expand to &Largest Topology" ), PCB_ACTIONS::expandToLargestTopology ),
