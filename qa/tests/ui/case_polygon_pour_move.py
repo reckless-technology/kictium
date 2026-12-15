@@ -34,7 +34,7 @@ POINTER = ( 450, 650 )
 EDGE = ( 236, 245 )
 # the move's shift to the right, which clears the old position
 SHIFT = 400
-# a strip across the pour's top edge, whose line is a pure red the length of the edge (white once selected), and the line's length at least
+# a strip across the pour's top edge, whose line is a pure red (white once selected), and the shortest run that counts
 EDGE_STRIP = ( 160, 240, 160, 10 )
 OUTLINE_COLOR = ( 255, 0, 0 )
 SELECTED_COLOR = ( 255, 255, 255 )
