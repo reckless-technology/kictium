@@ -18,8 +18,9 @@
 The symbol editor's Editor pane (#303, piece 4). Ctrl+Shift+E on op-amp U2A in the schematic editor opens its library
 symbol (74LS125) in the symbol editor, with the Editor pane under the canvas: the model list (Model, Type, Location,
 Description), empty as the demo's 74LS125 carries no footprint and no simulation model, Add Footprint with its arrow,
-Remove and Edit (both disabled with no model chosen), and the preview's "No footprint". Captured: the pane, without
-the message panel under it. V K E hides the pane and shows it again, and the canvas must then be as it was.
+Remove and Edit (both disabled with no model chosen), and the preview's "There is no preview available". Captured:
+the pane, without the message panel under it. V K E hides the pane and shows it again, and the canvas must then be as
+it was.
 """
 
 import os
