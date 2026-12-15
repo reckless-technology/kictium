@@ -1264,7 +1264,8 @@ void DIALOG_ZONE_MANAGER::addRule( POLYGON_POURS::RULE_SCOPE aScope, bool aIsCle
     {
         const int clearance = m_pcbFrame->GetBoard()->GetDesignSettings().m_MinClearance;
 
-        WX_UNIT_ENTRY_DIALOG dialog( m_pcbFrame, _( "New Clearance Rule" ), _( "Clearance:" ),
+        // Over the manager, so that closing it returns there rather than raising the board editor over the manager
+        WX_UNIT_ENTRY_DIALOG dialog( this, m_pcbFrame, _( "New Clearance Rule" ), _( "Clearance:" ),
                                      std::max( clone->GetLocalClearance().value_or( 0 ), clearance ) );
 
         if( dialog.ShowModal() != wxID_OK )
