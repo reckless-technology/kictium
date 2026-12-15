@@ -114,7 +114,8 @@ def case( session, arguments ):
     session.move( *POINTER )
     session.wait_idle( BOARD_REGION )
     undone = session.capture( 'undone', BOARD_REGION )
-    session.check( not session.pictures_differ( restored, undone, masks = ( POINTER_MASK, ) ),
+    # a redraw's anti-aliasing moves a few dozen edge pixels; the repour itself changes most of the board
+    session.check( not session.pictures_differ( restored, undone, threshold = 100, masks = ( POINTER_MASK, ) ),
                    'one undo takes back the whole repour' )
 
 
