@@ -57,6 +57,9 @@ bool IsModified( const ZONE& aZone );
 /// pours out and nothing else. It is drawn as a dashed outline with no fill (#298).
 bool IsPourCutout( const ZONE& aZone );
 
+/// The width, in board units, the dashes of a placed cutout's outline are sized from (a dash is a few times it long)
+int PourCutoutDashWidth();
+
 /// What Place > Polygon Pour Cutout makes: a rule area on \a aLayer that keeps copper pours out and allows
 /// everything else, with no hatching.
 void MakePourCutoutSettings( ZONE_SETTINGS& aSettings, PCB_LAYER_ID aLayer );
