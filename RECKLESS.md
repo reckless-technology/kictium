@@ -251,6 +251,12 @@ other fill and comes out the same in whatever order the threads fill. Its net's 
 the pad connection, in every case. Keys taken: none (the roots `T` and `G` already existed; `O` and `E` are new
 second-level mnemonics inside Tools > Polygon Pours).
 
+A pour that moves (M, or a drag) shows its vertex handles on the moving shape (#718; `MOVING_POUR_HANDLES` in
+`pcb/tools/edit_tool_move_fct.cpp`). The point editor's own handles end when the move tool activates and it must not run
+during a move, so the move draws the same handles itself, from the pour's outline with the point editor's shared
+builder, display only and rebuilt after each step; they leave the view with the move, and the point editor's handles are
+back when the pour is put down. Only a single selected pour gets them. `ui_polygon_pour_move` checks them.
+
 Edit > Select and DeSelect (#237) have Altium's items and letters, each on the selection tool
 (`PCB_SELECTION_TOOL::selectByScope`). The commands that pick by rule (All on Layer, Free Objects, All Locked, Off Grid
 Pads, Outside Area) get their items from `pcb/tools/pcb_select_scopes.cpp`, which touches no display and is unit-tested

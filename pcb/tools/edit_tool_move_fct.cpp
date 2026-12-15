@@ -63,6 +63,10 @@
 #include <tools/pcb_axis_alignment.h>
 #include <router/pns_router.h>
 #include <tools/pcb_move_placement.h>
+#include <tool/edit_points.h>
+#include <tool/point_editor_behavior.h>
+#include <zone.h>
+#include <zone_pour_state.h>
 #include <tools/pcb_connecting_copper.h>
 #include <pcb_track.h>
 #include <map>
@@ -844,6 +848,65 @@ int EDIT_TOOL::PackAndMoveFootprints( const TOOL_EVENT& aEvent )
 }
 
 
+namespace
+{
+/**
+ * The vertex handles of a polygon pour while it moves (#718).
+ *
+ * The point editor's handles end when the move starts (the move tool's activation ends the point editor's loop), and
+ * the point editor must not run during a move, since it would take the pointer's events for a handle drag. So the move
+ * draws the handles itself, as display only: the same handles the point editor draws at rest, built from the pour's
+ * own outline with the shared builder, put in the view for the length of the move and rebuilt from the outline, which
+ * moves in place, after every step. Nothing can pick them. They leave the view when this goes out of scope, however
+ * the move ends, and the point editor draws the handles again when the selection returns after the drop.
+ */
+class MOVING_POUR_HANDLES
+{
+public:
+    MOVING_POUR_HANDLES( KIGFX::VIEW* aView, const std::vector<BOARD_ITEM*>& aMovingItems ) :
+            m_view( aView )
+    {
+        if( aMovingItems.size() != 1 || aMovingItems.front()->Type() != PCB_ZONE_T )
+            return;
+
+        ZONE* zone = static_cast<ZONE*>( aMovingItems.front() );
+
+        if( !POLYGON_POURS::IsPour( *zone ) || !zone->Outline() )
+            return;
+
+        m_zone = zone;
+        m_points = std::make_shared<EDIT_POINTS>( zone );
+        POLYGON_POINT_EDIT_BEHAVIOR::BuildForPolyOutline( *m_points, *zone->Outline() );
+        m_view->Add( m_points.get() );
+    }
+
+    ~MOVING_POUR_HANDLES()
+    {
+        if( m_points && m_view->HasItem( m_points.get() ) )
+            m_view->Remove( m_points.get() );
+    }
+
+    MOVING_POUR_HANDLES( const MOVING_POUR_HANDLES& ) = delete;
+    MOVING_POUR_HANDLES& operator=( const MOVING_POUR_HANDLES& ) = delete;
+
+    /// Put the handles on the pour's outline where the move has taken it.
+    void Follow()
+    {
+        if( !m_points )
+            return;
+
+        POLYGON_POINT_EDIT_BEHAVIOR::UpdatePointsFromOutline( *m_zone->Outline(), *m_points );
+        m_view->Update( m_points.get() );
+    }
+
+private:
+    KIGFX::VIEW*                 m_view;
+    ZONE*                        m_zone = nullptr;
+    std::shared_ptr<EDIT_POINTS> m_points;
+};
+} // namespace
+
+
 int EDIT_TOOL::Move( const TOOL_EVENT& aEvent )
 {
     if( isRouterActive() || m_dragging )
@@ -1572,6 +1635,8 @@ bool EDIT_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, BOARD_COMMIT* aCommit
     // Prime the pump
     m_toolMgr->PostAction( ACTIONS::refreshPreview );
 
+    MOVING_POUR_HANDLES pourHandles( view(), sel_items );
+
     // Main loop: keep receiving events
     do
     {
@@ -1849,6 +1914,8 @@ bool EDIT_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, BOARD_COMMIT* aCommit
                 }
 
                 creepage_on_move->Update();
+
+                pourHandles.Follow();
 
                 m_toolMgr->PostEvent( EVENTS::SelectedItemsMoved );
             }
