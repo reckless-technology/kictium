@@ -1051,6 +1051,11 @@ void EDA_DRAW_PANEL_GAL::onSize( wxSizeEvent& aEvent [[maybe_unused]] )
         && m_automaticFit.Holds( m_view->GetScale(), m_view->GetCenter() ) )
     {
         ZoomToFit( m_automaticFit.GetBox(), m_automaticFit.GetMarginScale() );
+
+        // A zoom action updates the frame's zoom readouts as it returns; this fit runs from a resize, which updates
+        // none, so the status bar's zoom and the zoom box would show the zoom from before it
+        if( m_edaFrame && !IsDialogPreview() )
+            m_edaFrame->UpdateStatusBar();
     }
 }
 
