@@ -1842,8 +1842,8 @@ Altium Designer 21.7.2's SchLib editor, as captured (issue 303): the schematic e
 Simulate, Place with the drawing items, Pin and IEEE Symbols only, and a Tools menu of New, Copy, Move and Remove
 Component, Symbol Wizard, New and Remove Part, Mode ▸, Model Manager, Document Options and Update Schematics. Built here
 (piece 1): the menu bar, its keys and the Tools entries KiCad can do; (piece 2) the SCH Library panel; (piece 3) the
-origin lines, which KiCad already draws. The Editor pane under the canvas is a later piece; questions 1 to 11 on the
-issue ask Altium for what the capture does not show.
+origin lines, which KiCad already draws; (piece 4) the Editor pane under the canvas. Questions 1 to 11 on the issue
+ask Altium for what the capture does not show.
 
 **Menu bar.** `SymbolMenuBar()` (`sch/interaction/symbol_menus.{h,cpp}`) is a `MENU_DEF` tree like the schematic
 editor's, built into the bar by `menubar_symbol_editor.cpp` and read by the key-sequence engine through
@@ -1932,6 +1932,35 @@ does KiCad's symbol editor, so nothing was built:
 - They show whether or not the grid does.
 - Question 11 asks whether Altium has a View option for them; until then they are always on, and their color is the
   axes color in the color theme.
+
+**Editor pane** (piece 4: `sch/widgets/panel_symbol_models.{h,cpp}`, its list in `symbol_model_list.{h,cpp}`). An AUI
+pane under the canvas, captioned Editor as in Altium, shown when the editor opens, and in View > Panels (`V` `P` `E`,
+`showSymbolModelsPanel`).
+
+- *What it lists.* The models the symbol on the canvas carries, in columns Model, Type, Location and Description:
+  - its footprint (the Footprint field): Model is the footprint's name, Type is Footprint, Location its library;
+  - its simulation model (the Sim fields): Model is the model's name, or its device and type for a built-in model,
+    Type is Simulation, Location the model's library file or Built-in, Description the device and type.
+  Footprint filters narrow the footprint chooser and are not listed. A model the simulator would infer from the
+  reference and value is not one the symbol carries, and is not listed either.
+- *One footprint.* Altium's symbol can carry several footprint models with one marked current; a KiCad symbol carries
+  one. Add Footprint on a symbol that has one opens the chooser at it, and what is chosen takes its place.
+- *The preview* shows the footprint in 2D, with KiCad's footprint preview (the PCB code, loaded when there is first a
+  footprint to show). With no footprint it says so; with a footprint not named with its library, it says that.
+- *The buttons.*
+  - **Add Footprint** opens KiCad's footprint chooser, told the symbol's pins and footprint filters as the properties
+    panel tells it. Its arrow offers Footprint... and Simulation Model..., which opens the simulation model dialog.
+  - **Remove** takes the chosen model away (the Footprint field emptied, or every Sim field removed), one undo step; it
+    does not ask, as Undo brings it back.
+  - **Edit...** opens the chosen model's chooser or dialog; a double-click on a row does the same.
+  - The buttons are disabled for a symbol that cannot be edited; Remove and Edit need a row chosen.
+- *Keeping up.* It follows the symbol on the canvas through the same request as the SCH Library panel
+  (`RequestPanelsFollow`), so every edit, undo and symbol loaded shows in it, with no timer.
+- *Hooks for question 10.* Not built until Altium's answers come:
+  - the 3D preview and its 2D toggle (the symbol editor has no 3D canvas; the preview is 2D only);
+  - Add Footprint's other entries (Altium's arrow also lists model kinds KiCad has no counterpart for);
+  - the footprint's description in Description (KiCad would read the footprint library to get it);
+  - what Location shows in Altium, and whether Remove asks.
 
 ## 6. Mapping tables
 

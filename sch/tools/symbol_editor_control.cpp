@@ -1234,6 +1234,15 @@ int SYMBOL_EDITOR_CONTROL::ToggleSchLibraryPanel( const TOOL_EVENT& aEvent [[may
 }
 
 
+int SYMBOL_EDITOR_CONTROL::ToggleSymbolModelsPanel( const TOOL_EVENT& aEvent [[maybe_unused]] )
+{
+    if( m_isSymbolEditor )
+        getEditFrame<SYMBOL_EDIT_FRAME>()->ToggleSymbolModelsPanel();
+
+    return 0;
+}
+
+
 int SYMBOL_EDITOR_CONTROL::UpdateSchematics( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
     if( !m_isSymbolEditor )
@@ -1548,6 +1557,7 @@ void SYMBOL_EDITOR_CONTROL::setTransitions()
     Go( &SYMBOL_EDITOR_CONTROL::RemoveUnit, SCH_ACTIONS::removeSymbolUnit.MakeEvent() );
     Go( &SYMBOL_EDITOR_CONTROL::CycleBodyStyle, SCH_ACTIONS::cycleBodyStyle.MakeEvent() );
     Go( &SYMBOL_EDITOR_CONTROL::ToggleSchLibraryPanel, SCH_ACTIONS::showSchLibraryPanel.MakeEvent() );
+    Go( &SYMBOL_EDITOR_CONTROL::ToggleSymbolModelsPanel, SCH_ACTIONS::showSymbolModelsPanel.MakeEvent() );
     Go( &SYMBOL_EDITOR_CONTROL::UpdateSchematics, SCH_ACTIONS::updateSchematicsFromSymbol.MakeEvent() );
     Go( &SYMBOL_EDITOR_CONTROL::KeySequence, SCH_ACTIONS::sequenceZoom.MakeEvent() );
 

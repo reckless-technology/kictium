@@ -34,7 +34,7 @@ class wxListEvent;
  * The SCH Library panel of the symbol editor (Altium-style note, 5.21), opening with the editor: the symbols of the
  * library being edited (Design Item ID, Description) with Place, Add, Delete and Edit. It follows the library of the
  * symbol the editor is working on (the library tree's selection, or the symbol on the canvas); what it lists comes from
- * sch_library_model.h. The editor tells it when these change (SYMBOL_EDIT_FRAME::RequestSchLibraryPanelFollow()): it
+ * sch_library_model.h. The editor tells it when these change (SYMBOL_EDIT_FRAME::RequestPanelsFollow()): it
  * reads nothing on a timer.
  */
 class PANEL_SCH_LIBRARY : public wxPanel

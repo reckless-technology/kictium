@@ -344,6 +344,7 @@ set( EESCHEMA_WIDGETS
     widgets/panel_symbol_chooser.cpp
     widgets/panel_remote_symbol.cpp
     widgets/panel_sch_library.cpp
+    widgets/panel_symbol_models.cpp
     widgets/pinshape_combobox.cpp
     widgets/pintype_combobox.cpp
     widgets/symbol_diff_widget.cpp
@@ -355,6 +356,7 @@ set( EESCHEMA_WIDGETS
     widgets/sch_search_pane.cpp
     widgets/search_handlers.cpp
     widgets/symbol_filter_combobox.cpp
+    widgets/symbol_model_list.cpp
     widgets/db_lib_preview_panel.cpp
     widgets/symbol_preview_widget.cpp
     widgets/symbol_tree_pane.cpp

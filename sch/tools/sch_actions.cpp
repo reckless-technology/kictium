@@ -344,6 +344,13 @@ TOOL_ACTION SCH_ACTIONS::showSchLibraryPanel( TOOL_ACTION_ARGS()
         .Tooltip( _( "Show or hide the SCH Library panel: the symbols of the library being edited" ) )
         .ToolbarState( TOOLBAR_STATE::TOGGLE ) );
 
+TOOL_ACTION SCH_ACTIONS::showSymbolModelsPanel( TOOL_ACTION_ARGS()
+        .Name( "sch.SymbolLibraryControl.showSymbolModelsPanel" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Editor" ) )
+        .Tooltip( _( "Show or hide the Editor pane under the canvas: the symbol's models and its footprint" ) )
+        .ToolbarState( TOOLBAR_STATE::TOGGLE ) );
+
 TOOL_ACTION SCH_ACTIONS::flattenSymbol( TOOL_ACTION_ARGS()
         .Name( "sch.SymbolLibraryControl.flattenSymbol" )
         .Scope( AS_GLOBAL )

@@ -104,6 +104,7 @@
 #include <trace_helpers.h>
 #include <i18n_utility.h>
 #include <widgets/panel_sch_library.h>
+#include <widgets/panel_symbol_models.h>
 
 
 bool SYMBOL_EDIT_FRAME::m_showDeMorgan = false;
@@ -172,7 +173,8 @@ SYMBOL_EDIT_FRAME::SYMBOL_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
     m_symbol = nullptr;
     m_treePane = nullptr;
     m_schLibraryPanel = nullptr;
-    m_isSchLibraryFollowPending = false;
+    m_symbolModelsPanel = nullptr;
+    m_isPanelsFollowPending = false;
     m_libMgr = nullptr;
     m_unit = 1;
     m_bodyStyle = 1;
@@ -312,9 +314,22 @@ SYMBOL_EDIT_FRAME::SYMBOL_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
     m_auimgr.GetPane( m_treePane ).dock_proportion = 200;
     m_auimgr.GetPane( m_schLibraryPanel ).dock_proportion = 100;
 
+    // Altium's Editor pane, under the canvas: the symbol's models and its footprint's preview
+    m_symbolModelsPanel = new PANEL_SYMBOL_MODELS( this );
+    m_auimgr.AddPane( m_symbolModelsPanel, EDA_PANE()
+                                                   .Palette()
+                                                   .Name( "SymbolModels" )
+                                                   .Bottom()
+                                                   .Layer( 1 )
+                                                   .LeftDockable( false )
+                                                   .RightDockable( false )
+                                                   .Caption( _( "Editor" ) )
+                                                   .MinSize( FromDIP( 300 ), FromDIP( 100 ) )
+                                                   .BestSize( -1, FromDIP( 170 ) ) );
+
     // The tree's selection event rises to the frame once the tree has had it
     Bind( EVT_LIBITEM_SELECTED, &SYMBOL_EDIT_FRAME::onLibTreeSelected, this );
-    RequestSchLibraryPanelFollow();
+    RequestPanelsFollow();
 
     m_auimgr.AddPane( m_propertiesPanel, defaultPropertiesPaneInfo( this ) );
     m_auimgr.AddPane( m_selectionFilterPanel, defaultSchSelectionFilterPaneInfo( this ) );
@@ -746,6 +761,13 @@ void SYMBOL_EDIT_FRAME::setupUIConditions()
     };
 
     mgr->SetConditions( SCH_ACTIONS::showSchLibraryPanel, CHECK( schLibraryPanelCond ) );
+
+    auto symbolModelsPanelCond = [this]( const SELECTION& )
+    {
+        return IsSymbolModelsPanelShown();
+    };
+
+    mgr->SetConditions( SCH_ACTIONS::showSymbolModelsPanel, CHECK( symbolModelsPanelCond ) );
     mgr->SetConditions( ACTIONS::showProperties, CHECK( propertiesCond ) );
     mgr->SetConditions( SCH_ACTIONS::showHiddenPins, CHECK( hiddenPinCond ) );
     mgr->SetConditions( SCH_ACTIONS::showHiddenFields, CHECK( hiddenFieldCond ) );
@@ -934,6 +956,9 @@ void SYMBOL_EDIT_FRAME::doCloseWindow()
     if( GetLibTree() )
         GetLibTree()->ShutdownPreviews();
 
+    if( m_symbolModelsPanel )
+        m_symbolModelsPanel->ShutdownCanvas();
+
     delete m_toolManager;
     m_toolManager = nullptr;
 
@@ -1045,26 +1070,49 @@ void SYMBOL_EDIT_FRAME::ToggleSchLibraryPanel()
 
     // A hidden panel follows nothing, so what changed while it was hidden is read when it is shown
     if( IsSchLibraryPanelShown() )
-        RequestSchLibraryPanelFollow();
+        RequestPanelsFollow();
 }
 
 
-void SYMBOL_EDIT_FRAME::RequestSchLibraryPanelFollow()
+void SYMBOL_EDIT_FRAME::ToggleSymbolModelsPanel()
 {
-    if( !m_schLibraryPanel || m_isSchLibraryFollowPending )
+    m_auimgr.GetPane( m_symbolModelsPanel ).Show( !IsSymbolModelsPanelShown() );
+    m_auimgr.Update();
+    Refresh();
+
+    if( IsSymbolModelsPanelShown() )
+        RequestPanelsFollow();
+}
+
+
+bool SYMBOL_EDIT_FRAME::IsSymbolModelsPanelShown() const
+{
+    return m_symbolModelsPanel && const_cast<wxAuiManager&>( m_auimgr ).GetPane( m_symbolModelsPanel ).IsShown();
+}
+
+
+void SYMBOL_EDIT_FRAME::RequestPanelsFollow()
+{
+    if( ( !m_schLibraryPanel && !m_symbolModelsPanel ) || m_isPanelsFollowPending )
         return;
 
-    m_isSchLibraryFollowPending = true;
+    m_isPanelsFollowPending = true;
 
     // Run once the event has returned, when the library manager and the tree hold the change. A pending call is
     // dropped with the frame, so the frame and the panel are alive when it runs
     CallAfter(
             [this]()
             {
-                m_isSchLibraryFollowPending = false;
+                m_isPanelsFollowPending = false;
 
-                if( !IsClosing() && IsSchLibraryPanelShown() )
+                if( IsClosing() )
+                    return;
+
+                if( IsSchLibraryPanelShown() )
                     m_schLibraryPanel->FollowEditor();
+
+                if( IsSymbolModelsPanelShown() )
+                    m_symbolModelsPanel->FollowEditor();
             } );
 }
 
@@ -1072,7 +1120,7 @@ void SYMBOL_EDIT_FRAME::RequestSchLibraryPanelFollow()
 void SYMBOL_EDIT_FRAME::onLibTreeSelected( wxCommandEvent& aEvent )
 {
     aEvent.Skip();
-    RequestSchLibraryPanelFollow();
+    RequestPanelsFollow();
 }
 
 
@@ -1311,7 +1359,7 @@ void SYMBOL_EDIT_FRAME::SetCurSymbol( LIB_SYMBOL* aSymbol, bool aUpdateZoom )
     GetCanvas()->Refresh();
     m_propertiesPanel->UpdateData();
     updateInfoBar();
-    RequestSchLibraryPanelFollow();
+    RequestPanelsFollow();
 }
 
 
@@ -1347,7 +1395,7 @@ void SYMBOL_EDIT_FRAME::OnModify()
     }
 
     GetLibTree()->RefreshLibTree();
-    RequestSchLibraryPanelFollow();
+    RequestPanelsFollow();
 }
 
 
@@ -1715,7 +1763,7 @@ void SYMBOL_EDIT_FRAME::SyncLibraries( bool aShowProgress, bool aPreloadCancelle
     }
 
     // The libraries read again, including a library changed on disk by another program
-    RequestSchLibraryPanelFollow();
+    RequestPanelsFollow();
 
     wxLogTrace( wxT( "KICAD_TABS_DBG" ), wxT( "SYMBOL_EDIT_FRAME::SyncLibraries exit" ) );
 }
@@ -1743,7 +1791,7 @@ void SYMBOL_EDIT_FRAME::UpdateLibraryTree( const wxDataViewItem& aTreeItem, LIB_
     }
 
     // A symbol renamed, or described anew by its properties, whether or not it is the one open
-    RequestSchLibraryPanelFollow();
+    RequestPanelsFollow();
 }
 
 

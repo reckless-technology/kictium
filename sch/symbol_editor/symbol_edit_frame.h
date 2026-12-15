@@ -33,6 +33,7 @@
 #include <vector>
 
 class PANEL_SCH_LIBRARY;
+class PANEL_SYMBOL_MODELS;
 class SCH_EDIT_FRAME;
 class LIB_SYMBOL;
 class LIB_TREE_NODE;
@@ -267,13 +268,18 @@ public:
     void               ToggleSchLibraryPanel();
     bool               IsSchLibraryPanelShown() const;
 
+    /// The Editor pane under the canvas (#303): the symbol's models, its footprint's preview
+    PANEL_SYMBOL_MODELS* GetSymbolModelsPanel() const { return m_symbolModelsPanel; }
+    void                 ToggleSymbolModelsPanel();
+    bool                 IsSymbolModelsPanelShown() const;
+
     /**
-     * Have the SCH Library panel follow the editor once the running event has returned: the library it lists, that
-     * library's symbols and the symbol it has chosen. The editor calls it where these change (a symbol loaded, an edit,
-     * the libraries synced, the tree's selection, a symbol deleted, renamed or reverted); calls made before it runs
-     * are one.
+     * Have the SCH Library panel and the Editor pane follow the editor once the running event has returned: the
+     * library the panel lists, that library's symbols and the symbol it has chosen, and the models of the symbol on the
+     * canvas. The editor calls it where these change (a symbol loaded, an edit, the libraries synced, the tree's
+     * selection, a symbol deleted, renamed or reverted); calls made before it runs are one.
      */
-    void RequestSchLibraryPanelFollow();
+    void RequestPanelsFollow();
 
     bool IsSyncLibrariesInProgress() const { return m_syncLibrariesInProgress; }
 
@@ -747,6 +753,7 @@ private:
                                             //   multiple body styles)
     SYMBOL_TREE_PANE*           m_treePane; // symbol search tree widget
     PANEL_SCH_LIBRARY*          m_schLibraryPanel;
+    PANEL_SYMBOL_MODELS*        m_symbolModelsPanel;
     LIB_SYMBOL_LIBRARY_MANAGER* m_libMgr;   // manager taking care of temporary modifications
     SYMBOL_EDITOR_SETTINGS*     m_settings; // Handle to the settings
 
@@ -800,8 +807,8 @@ private:
     // table dialog from within an active SyncLibraries call corrupts the library tree.
     bool m_syncLibrariesInProgress;
 
-    /// True while a follow asked for by #RequestSchLibraryPanelFollow() is waiting to run.
-    bool m_isSchLibraryFollowPending;
+    /// True while a follow asked for by #RequestPanelsFollow() is waiting to run.
+    bool m_isPanelsFollowPending;
 
     std::unique_ptr<API_HANDLER_SYMBOL>    m_apiHandler;
     std::unique_ptr<API_HANDLER_COMMON>    m_apiHandlerCommon;
