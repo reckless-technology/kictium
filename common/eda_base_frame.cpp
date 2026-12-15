@@ -88,6 +88,7 @@
 #include <nlohmann/json.hpp>
 
 #include <functional>
+#include <initializer_list>
 #include <kiface_ids.h>
 
 
@@ -226,6 +227,7 @@ EDA_BASE_FRAME::EDA_BASE_FRAME( wxWindow* aParent, FRAME_T aFrameType, const wxS
     m_tbRight = nullptr;
     m_tbLeft = nullptr;
     m_uiUpdateHandlerBound = false;
+    m_isToolbarUpdatePending = false;
 
     commonInit( aFrameType );
 
@@ -2101,6 +2103,29 @@ wxString EDA_BASE_FRAME::GetRedoActionDescription() const
 void EDA_BASE_FRAME::OnModify()
 {
     RequestAutoSave();
+    requestToolbarUpdate();
+}
+
+
+void EDA_BASE_FRAME::requestToolbarUpdate()
+{
+    if( m_isToolbarUpdatePending )
+        return;
+
+    m_isToolbarUpdatePending = true;
+
+    // A pending call is dropped with the frame, so the frame is alive when it runs
+    CallAfter(
+            [this]()
+            {
+                m_isToolbarUpdatePending = false;
+
+                for( ACTION_TOOLBAR* toolbar : { m_tbTopMain, m_tbTopAux, m_tbRight, m_tbLeft } )
+                {
+                    if( toolbar )
+                        toolbar->UpdateWindowUI( wxUPDATE_UI_FROMIDLE );
+                }
+            } );
 }
 
 

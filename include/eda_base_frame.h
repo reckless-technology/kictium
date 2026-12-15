@@ -841,6 +841,15 @@ private:
     void onUpdateUI( wxUpdateUIEvent& aEvent );
 
     /**
+     * Update the toolbars once the event that is running has returned, past wx's throttle of idle UI updates.
+     *
+     * wx skips an idle UI update that comes within the update interval of the last one, and asks for no further idle
+     * after it, so an edit made just after an update (a key that follows another closely) would leave the toolbars
+     * showing the state before it, Undo still disabled, until the next input.
+     */
+    void requestToolbarUpdate();
+
+    /**
      * (with its unexpected name so it does not collide with the real OnWindowClose()
      * function provided in derived classes) is called just before a window
      * closing, and is used to call a derivation specific SaveSettings().
@@ -925,6 +934,9 @@ protected:
 
     /// True once the single wxID_ANY UPDATE_UI handler has been bound.
     bool m_uiUpdateHandlerBound;
+
+    /// True while a toolbar update asked for by #requestToolbarUpdate() is waiting to run.
+    bool m_isToolbarUpdatePending;
 
     /// Set by the close window event handler after frames are asked if they can close.
     /// Allows other functions when called to know our state is cleanup.
