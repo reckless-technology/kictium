@@ -82,6 +82,7 @@ public:
 
     /// View > Panels > SCH Library (#303)
     int ToggleSchLibraryPanel( const TOOL_EVENT& aEvent );
+    int ToggleSymbolModelsPanel( const TOOL_EVENT& aEvent );
 
     /// Altium's Update Schematics (#303)
     int UpdateSchematics( const TOOL_EVENT& aEvent );

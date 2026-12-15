@@ -299,6 +299,7 @@ public:
 
     /// View > Panels > SCH Library (#303): show or hide the symbol editor's SCH Library panel
     static TOOL_ACTION showSchLibraryPanel;
+    static TOOL_ACTION showSymbolModelsPanel;
 
     // Symbol Editor document tabs
     static TOOL_ACTION nextSymbolTab;

@@ -65,6 +65,7 @@ const std::vector<MENU_TREE_ROW>& tableRows()
         { "V U", "common.Control.toggleUnits", true },
         { "V L P", "sch.SymbolLibraryControl.showHiddenPins", true },
         { "V P S", "sch.SymbolLibraryControl.showSchLibraryPanel", true },
+        { "V P E", "sch.SymbolLibraryControl.showSymbolModelsPanel", true },
         { "C C", "sch.InspectionTool.checkSymbol", true },
         { "C L", "common.SuiteControl.showSymbolLibTable", true },
         { "T N", "sch.SymbolLibraryControl.newSymbol", true },
