@@ -477,6 +477,7 @@ set( PCBNEW_CLASS_SRCS
     tools/pcb_jump_tool.cpp
     tools/constraint_overlay.cpp
     tools/view_overlay_holder.cpp
+    tools/pause_symbol.cpp
     board_statistics.cpp
     board_statistics_report.cpp
     board_tables/board_characteristics_table.cpp

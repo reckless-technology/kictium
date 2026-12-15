@@ -58,6 +58,9 @@
 #include <tool/ellipse_draw_behavior.h>
 #include <tools/zone_create_helper.h>
 #include <widgets/pcb_heads_up_model.h>
+#include <widgets/pcb_properties_panel.h>
+#include <tools/pause_symbol.h>
+#include <zone_pour_state.h>
 #include <pcb_base_edit_frame.h>
 #include <tools/zone_filler_tool.h>
 #include <view/view.h>
@@ -3876,6 +3879,192 @@ int DRAWING_TOOL::DrawZone( const TOOL_EVENT& aEvent )
         }
     };
 
+    // Tab pauses the placement of a pour (Altium style): the Properties panel shows the pour's net, layer, name and
+    // fill style, a pause symbol sits on the canvas, and a click on the symbol resumes
+    PCB_EDIT_FRAME*       pourFrame = isPour ? dynamic_cast<PCB_EDIT_FRAME*>( m_frame ) : nullptr;
+    PCB_PROPERTIES_PANEL* pourPanel =
+            pourFrame ? dynamic_cast<PCB_PROPERTIES_PANEL*>( pourFrame->GetPropertiesPanel() ) : nullptr;
+    std::unique_ptr<PAUSE_SYMBOL> pauseSymbol;
+    bool                          isPaused = false;
+
+    // The pour being placed, or null before its first corner
+    auto pourBeingPlaced = [&]() -> ZONE*
+    {
+        return zoneTool.GetZone();
+    };
+
+    auto currentPourNet = [&]() -> int
+    {
+        if( ZONE* zone = pourBeingPlaced() )
+            return zone->GetNetCode();
+
+        if( params.m_pourNetCode )
+            return *params.m_pourNetCode;
+
+        const std::set<int> highlighted = pourFrame->GetBoard()->GetHighLightNetCodes();
+
+        return highlighted.empty() ? NETINFO_LIST::UNCONNECTED : *highlighted.begin();
+    };
+
+    auto currentPourFillStyle = [&]() -> POLYGON_POURS::POUR_FILL_STYLE
+    {
+        if( ZONE* zone = pourBeingPlaced() )
+            return POLYGON_POURS::FillStyleOf( *zone );
+
+        if( params.m_pourFillStyle )
+            return *params.m_pourFillStyle;
+
+        return m_lastPourSettings ? POLYGON_POURS::FillStyleOf( *m_lastPourSettings )
+                                  : POLYGON_POURS::POUR_FILL_STYLE::SOLID;
+    };
+
+    auto showPourProperties = [&]()
+    {
+        BOARD* board = pourFrame->GetBoard();
+
+        // The Net and Layer choices: the net codes and the copper layers in the order of their choices
+        auto          netCodes = std::make_shared<std::vector<int>>();
+        auto          layers = std::make_shared<std::vector<PCB_LAYER_ID>>();
+        wxArrayString netNames;
+        wxArrayString layerNames;
+
+        netCodes->push_back( NETINFO_LIST::UNCONNECTED );
+        netNames.Add( _( "No Net" ) );
+
+        for( NETINFO_ITEM* net : board->GetNetInfo() )
+        {
+            if( net->GetNetCode() == NETINFO_LIST::UNCONNECTED )
+                continue;
+
+            netCodes->push_back( net->GetNetCode() );
+            netNames.Add( net->GetNetname() );
+        }
+
+        for( PCB_LAYER_ID layer : board->GetEnabledLayers().CuStack() )
+        {
+            layers->push_back( layer );
+            layerNames.Add( board->GetLayerName( layer ) );
+        }
+
+        // A name is unique among the board's zones, as a new pour's is
+        if( params.m_pourName.IsEmpty() )
+            params.m_pourName = board->GetUniqueZoneName( _( "Polygon Pour" ) );
+
+        DOCUMENT_PROPERTIES rows;
+        const wxString      group = wxS( "Polygon Pour" );
+
+        rows.push_back( DOCUMENT_PROPERTY::Choice(
+                group, wxS( "pourNet" ), _( "Net" ), netNames,
+                [&, netCodes]()
+                {
+                    auto found = std::find( netCodes->begin(), netCodes->end(), currentPourNet() );
+                    return found == netCodes->end() ? 0 : static_cast<int>( found - netCodes->begin() );
+                },
+                [&, netCodes]( int aIndex )
+                {
+                    if( aIndex < 0 || aIndex >= static_cast<int>( netCodes->size() ) )
+                        return;
+
+                    params.m_pourNetCode = ( *netCodes )[aIndex];
+
+                    if( ZONE* zone = pourBeingPlaced() )
+                        zone->SetNetCode( *params.m_pourNetCode );
+                } ) );
+
+        // Changing the layer switches the editor's current layer, as it does in Altium
+        rows.push_back( DOCUMENT_PROPERTY::Choice(
+                group, wxS( "pourLayer" ), _( "Layer" ), layerNames,
+                [&, layers]()
+                {
+                    auto found = std::find( layers->begin(), layers->end(), pourFrame->GetActiveLayer() );
+                    return found == layers->end() ? 0 : static_cast<int>( found - layers->begin() );
+                },
+                [&, layers]( int aIndex )
+                {
+                    if( aIndex < 0 || aIndex >= static_cast<int>( layers->size() ) )
+                        return;
+
+                    pourFrame->SetActiveLayer( ( *layers )[aIndex] );
+                    params.m_layer = ( *layers )[aIndex];
+
+                    if( ZONE* zone = pourBeingPlaced() )
+                        zone->SetLayer( ( *layers )[aIndex] );
+                } ) );
+
+        DOCUMENT_PROPERTY name;
+        name.kind = DOCUMENT_PROPERTY::KIND::TEXT;
+        name.group = group;
+        name.key = wxS( "pourName" );
+        name.label = _( "Name" );
+        name.getText = [&]() -> wxString
+        {
+            if( ZONE* zone = pourBeingPlaced() )
+                return zone->GetZoneName();
+
+            return params.m_pourName;
+        };
+        name.setText = [&]( const wxString& aName )
+        {
+            params.m_pourName = aName;
+
+            if( ZONE* zone = pourBeingPlaced() )
+                zone->SetZoneName( aName );
+        };
+        rows.push_back( std::move( name ) );
+
+        rows.push_back( DOCUMENT_PROPERTY::Choice(
+                group, wxS( "pourFillStyle" ), _( "Fill Style" ), POLYGON_POURS::FillStyleNames(),
+                [&]()
+                {
+                    return static_cast<int>( currentPourFillStyle() );
+                },
+                [&]( int aIndex )
+                {
+                    if( aIndex < 0 || aIndex > static_cast<int>( POLYGON_POURS::POUR_FILL_STYLE::NONE ) )
+                        return;
+
+                    params.m_pourFillStyle = static_cast<POLYGON_POURS::POUR_FILL_STYLE>( aIndex );
+
+                    if( ZONE* zone = pourBeingPlaced() )
+                        POLYGON_POURS::SetFillStyle( *zone, *params.m_pourFillStyle );
+                } ) );
+
+        pourPanel->ShowPlacementProperties( _( "Polygon Pour" ), std::move( rows ) );
+    };
+
+    auto pausePlacement = [&]()
+    {
+        if( !pourPanel || isPaused )
+            return;
+
+        isPaused = true;
+
+        // The panel shows the selection when there is one, and the pour just placed is selected
+        m_toolMgr->RunAction( ACTIONS::selectionClear );
+
+        if( !pourFrame->PropertiesShown() )
+            pourFrame->ToggleProperties();
+
+        showPourProperties();
+
+        if( !pauseSymbol )
+            pauseSymbol = std::make_unique<PAUSE_SYMBOL>( getView() );
+
+        pauseSymbol->Show();
+        m_frame->GetCanvas()->Refresh();
+    };
+
+    auto resumePlacement = [&]()
+    {
+        if( !isPaused )
+            return;
+
+        isPaused = false;
+        pauseSymbol->Hide();
+        pourPanel->HidePlacementProperties();
+        m_frame->GetCanvas()->Refresh();
+    };
+
     auto cleanup = [&]()
     {
         polyGeomMgr.Reset();
@@ -3926,7 +4115,12 @@ int DRAWING_TOOL::DrawZone( const TOOL_EVENT& aEvent )
         polyGeomMgr.SetLeaderMode( angleSnap );
         showPourPrompt( angleSnap );
 
-        if( evt->IsCancelInteractive() )
+        if( isPaused && evt->IsCancelFromRightClick() )
+        {
+            // Paused: a right-click does not close the shape
+            continue;
+        }
+        else if( evt->IsCancelInteractive() )
         {
             if( started && isPlacedAsPour && evt->IsCancelFromRightClick() )
             {
@@ -3975,6 +4169,29 @@ int DRAWING_TOOL::DrawZone( const TOOL_EVENT& aEvent )
                 m_frame->GetAppearancePanel()->SetLayerVisible( params.m_layer, true );
                 m_frame->GetCanvas()->Refresh();
             }
+        }
+        else if( isPaused )
+        {
+            // Paused: Tab again or a click on the pause symbol resumes; the placement ignores everything else
+            if( evt->IsAction( &PCB_ACTIONS::properties )
+                || ( evt->IsClick( BUT_LEFT ) && pauseSymbol->Contains( evt->Position() ) ) )
+            {
+                resumePlacement();
+            }
+            else if( evt->IsClick( BUT_LEFT ) || evt->IsDblClick( BUT_LEFT ) || evt->IsClick( BUT_RIGHT )
+                     || evt->IsMotion() || evt->IsDrag( BUT_LEFT ) )
+            {
+                // A click away from the symbol places no corner. The symbol follows the view as it is panned or zoomed
+                m_frame->GetCanvas()->Refresh();
+            }
+            else
+            {
+                evt->SetPassEvent();
+            }
+        }
+        else if( pourPanel && evt->IsAction( &PCB_ACTIONS::properties ) )
+        {
+            pausePlacement();
         }
         else if( isPlacedAsPour && evt->IsClick( BUT_RIGHT ) )
         {
@@ -4087,6 +4304,10 @@ int DRAWING_TOOL::DrawZone( const TOOL_EVENT& aEvent )
 
     if( isPlacedAsPour && editFrame )
         editFrame->SetHeadsUpMove( std::nullopt );
+
+    // The rows hold references into this function
+    if( pourPanel )
+        pourPanel->HidePlacementProperties();
 
     m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::ARROW );
     m_controls->ForceCursorPosition( false );

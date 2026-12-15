@@ -51,6 +51,22 @@ public:
 
     PCB_BASE_EDIT_FRAME* GetFrame() const { return m_frame; }
 
+    /**
+     * Show \a aRows under \a aTitle in place of the board's own properties, while a placement is paused (Altium's
+     * Tab, #298). They show while nothing is selected.
+     */
+    void ShowPlacementProperties( const wxString& aTitle, DOCUMENT_PROPERTIES aRows );
+
+    /// Go back to the board's own properties.
+    void HidePlacementProperties();
+
+    /// True while the placement's properties are shown.
+    bool IsShowingPlacementProperties() const { return !m_placementRows.empty(); }
+
+private:
+    wxString            m_placementTitle;
+    DOCUMENT_PROPERTIES m_placementRows;
+
 protected:
     /// The board's own properties, shown while nothing is selected in the board editor
     DOCUMENT_PROPERTIES documentProperties() override;

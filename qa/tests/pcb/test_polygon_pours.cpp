@@ -921,4 +921,25 @@ BOOST_AUTO_TEST_CASE( ACutoutsOutlineDashesAreLongEnoughToSee )
 }
 
 
+BOOST_AUTO_TEST_CASE( TheFillStyleRoundTripsThroughAZoneAndItsSettings )
+{
+    using POLYGON_POURS::FillStyleOf;
+    using POLYGON_POURS::POUR_FILL_STYLE;
+    using POLYGON_POURS::SetFillStyle;
+
+    BOARD         board;
+    ZONE          pour( &board );
+    ZONE_SETTINGS settings;
+
+    for( POUR_FILL_STYLE style : { POUR_FILL_STYLE::HATCHED, POUR_FILL_STYLE::NONE, POUR_FILL_STYLE::SOLID } )
+    {
+        SetFillStyle( pour, style );
+        BOOST_CHECK( FillStyleOf( pour ) == style );
+
+        SetFillStyle( settings, style );
+        BOOST_CHECK( FillStyleOf( settings ) == style );
+    }
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()

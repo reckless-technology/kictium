@@ -1,0 +1,111 @@
+#!/usr/bin/env python3
+# This program source code file is part of Kictium, a free EDA CAD application derived from KiCad.
+#
+# Copyright Reckless Technology.
+#
+# This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public
+# License as published by the Free Software Foundation, version 3 of the License.
+#
+# This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied
+# warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+# details.
+#
+# You should have received a copy of the GNU General Public License along with this program.  If not, see
+# <https://www.gnu.org/licenses/>.
+#
+# SPDX-License-Identifier: GPL-3.0-only
+"""
+Tab during Place > Polygon Pour (P G, #298): placement pauses. The Properties panel is titled Polygon Pour and lists Net,
+Layer, a Name already filled in and the fill style (Solid, Hatched, None); a large pause symbol sits in the middle of the
+canvas. Choosing another Layer there switches the editor's current layer. A click away from the symbol places no corner; a click on the symbol resumes, the symbol goes and the panel is
+the board's again, and four corners and a right-click then place a pour as they do without a pause.
+"""
+
+import os
+import sys
+
+sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
+
+import kicad_ui_harness as harness
+
+# the board, and the corners of the pour, on the demo board zoomed to fit
+BOARD_REGION = ( 36, 205, 984, 600 )
+CORNERS = ( ( 300, 300 ), ( 600, 300 ), ( 600, 500 ), ( 300, 500 ) )
+# where the pointer rests while the symbol is looked at, and the bands of its snap guides, masked from comparisons
+POINTER = ( 200, 640 )
+POINTER_MASKS = ( ( 0, 425, 984, 30 ), ( 150, 0, 30, 600 ) )
+# the Layer row's value in the panel, relative to the panel's top left
+LAYER_VALUE = ( 420, 110 )
+# its drop-down arrow
+LAYER_ARROW = ( 529, 110 )
+# the heads-up display, at the board picture's top left
+HUD_MASK = ( 0, 0, 400, 130 )
+
+
+def case( session, arguments ):
+    session.start_editor( 'pcb' )
+    panel = session.region( 'properties_panel_full' )
+    canvas_x, canvas_y, canvas_width, canvas_height = session.canvas_rectangle()
+    symbol = ( canvas_x + canvas_width // 2, canvas_y + canvas_height // 2 )
+
+    session.move( *POINTER )
+    session.wait_idle( BOARD_REGION )
+    before = session.capture( 'before', BOARD_REGION )
+    board_panel = session.capture( 'board_panel', panel )
+
+    # P G, then Tab: the panel and the pause symbol
+    session.key( 'p', 'g' )
+    session.move( *POINTER )
+    session.key( 'Tab' )
+    session.wait_idle( panel )
+    session.wait_idle( BOARD_REGION )
+    paused = session.capture( 'paused', BOARD_REGION )
+    session.check( session.pictures_differ( before, paused, masks = POINTER_MASKS + ( HUD_MASK, ) ),
+                   'the pause symbol is on the canvas' )
+    session.check( session.pictures_differ( board_panel, session.capture( 'paused_panel_now', panel ) ),
+                   'the Properties panel shows the pour' )
+    session.check_picture( 'paused_canvas', BOARD_REGION, masks = POINTER_MASKS + ( HUD_MASK, ) )
+    session.check_picture( 'paused_panel', panel )
+
+    # choosing another Layer in the panel switches the editor's current layer: the Appearance panel's arrow follows
+    # open the Layer choice and pick the second layer in its list
+    session.click( panel[0] + LAYER_ARROW[0], panel[1] + LAYER_VALUE[1] )
+    session.wait_idle( None )
+    session.click( panel[0] + LAYER_VALUE[0], panel[1] + LAYER_VALUE[1] + 51 )
+    session.wait_idle( panel )
+    session.check_picture( 'layer_changed', panel )
+    session.move( *POINTER )
+
+    # a click away from the symbol places nothing
+    session.click( *CORNERS[0] )
+    session.click( *CORNERS[1] )
+    session.move( *POINTER )
+    session.wait_idle( BOARD_REGION )
+    after_clicks = session.capture( 'after_clicks', BOARD_REGION )
+    session.check( not session.pictures_differ( paused, after_clicks, masks = POINTER_MASKS + ( HUD_MASK, ) ),
+                   'a click away from the pause symbol places no corner' )
+
+    # a click on the symbol resumes: the symbol and the pour's panel go
+    session.click( *symbol )
+    session.move( *POINTER )
+    session.wait_idle( BOARD_REGION )
+    session.wait_idle( panel )
+    resumed = session.capture( 'resumed', BOARD_REGION )
+    session.check( not session.pictures_differ( before, resumed, masks = POINTER_MASKS + ( HUD_MASK, ) ),
+                   'the symbol goes when placement resumes' )
+    session.check( not session.pictures_differ( board_panel, session.capture( 'resumed_panel', panel ) ),
+                   'the Properties panel is the board\'s again' )
+
+    # and the pour is placed as without a pause
+    for corner in CORNERS:
+        session.click( *corner )
+
+    session.click( *CORNERS[2], button = 3 )
+    session.wait_idle( BOARD_REGION )
+    placed = session.capture( 'placed', BOARD_REGION )
+    session.check( session.pictures_differ( before, placed, masks = POINTER_MASKS + ( HUD_MASK, ) ),
+                   'the pour is on the board' )
+
+
+if __name__ == '__main__':
+    sys.exit( harness.run_case( case, 'polygon_pour_tab_pause' ) )

@@ -63,6 +63,64 @@ int PourCutoutDashWidth()
 }
 
 
+POUR_FILL_STYLE FillStyleOf( const ZONE& aZone )
+{
+    if( aZone.IsOutlineOnly() )
+        return POUR_FILL_STYLE::NONE;
+
+    return aZone.GetFillMode() == ZONE_FILL_MODE::HATCH_PATTERN ? POUR_FILL_STYLE::HATCHED : POUR_FILL_STYLE::SOLID;
+}
+
+
+POUR_FILL_STYLE FillStyleOf( const ZONE_SETTINGS& aSettings )
+{
+    if( aSettings.m_isOutlineOnly )
+        return POUR_FILL_STYLE::NONE;
+
+    return aSettings.m_FillMode == ZONE_FILL_MODE::HATCH_PATTERN ? POUR_FILL_STYLE::HATCHED : POUR_FILL_STYLE::SOLID;
+}
+
+
+void SetFillStyle( ZONE& aZone, POUR_FILL_STYLE aStyle )
+{
+    if( FillStyleOf( aZone ) == aStyle )
+        return;
+
+    aZone.SetOutlineOnly( aStyle == POUR_FILL_STYLE::NONE );
+
+    // An outline-only pour is never filled, so it is never waiting to be
+    if( aStyle != POUR_FILL_STYLE::NONE )
+    {
+        aZone.SetFillMode( aStyle == POUR_FILL_STYLE::HATCHED ? ZONE_FILL_MODE::HATCH_PATTERN
+                                                              : ZONE_FILL_MODE::POLYGONS );
+        aZone.SetNeedRefill( true );
+    }
+}
+
+
+void SetFillStyle( ZONE_SETTINGS& aSettings, POUR_FILL_STYLE aStyle )
+{
+    aSettings.m_isOutlineOnly = aStyle == POUR_FILL_STYLE::NONE;
+
+    if( aStyle != POUR_FILL_STYLE::NONE )
+    {
+        aSettings.m_FillMode =
+                aStyle == POUR_FILL_STYLE::HATCHED ? ZONE_FILL_MODE::HATCH_PATTERN : ZONE_FILL_MODE::POLYGONS;
+    }
+}
+
+
+wxArrayString FillStyleNames()
+{
+    wxArrayString names;
+
+    names.Add( _( "Solid" ) );
+    names.Add( _( "Hatched" ) );
+    names.Add( _( "None" ) );
+    return names;
+}
+
+
 void MakePourCutoutSettings( ZONE_SETTINGS& aSettings, PCB_LAYER_ID aLayer )
 {
     aSettings.SetIsRuleArea( true );

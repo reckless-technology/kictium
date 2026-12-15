@@ -2252,6 +2252,18 @@ the display), `,` / `.` change the arc setback by one step and `Shift+,` / `Shif
 `Enter` places a vertex, numpad `+` `-` `*` change layer. The view pans when the cursor passes the window edge.
 KiCad's zone tool has the vertex, posture and layer keys; arc setback and look-ahead are left out.
 
+**PCB, `Tab` while placing a polygon pour (#298).** Placement pauses, as Altium's does (capture, Altium Designer 21.7.2).
+`Tab` is the `properties` action of the placement loop (`propertiesWhilePlacing`), which the pour's loop in
+`DRAWING_TOOL::DrawZone` takes as a pause: the selection is cleared, the Properties panel is shown and titled "Polygon
+Pour" with Net, Layer, a Name already filled in with a unique default, and Fill Style (Solid, Hatched, None), and a
+pause symbol (`PAUSE_SYMBOL`, a disc with two bars the same size at any zoom) is drawn at the center of the canvas. A
+click on the symbol, or `Tab` again, resumes; any other click places no corner. The panel shows these as the document
+rows of `PCB_PROPERTIES_PANEL` (`ShowPlacementProperties`), so they are read from and written to the tool's state, not
+to a selected object. Choosing a Layer there switches the editor's current layer, as it does in Altium. What is chosen
+is used for the pour placed next (`ZONE_CREATE_HELPER::PARAMS`), and is applied at once to a pour already under way.
+Where Altium has three tabs, Solid, Hatched and None, this has a Fill Style choice, as the zone dialog does; Net is a
+choice of the board's nets.
+
 **PCB, placing a polygon pour cutout (`P` `Y`, #298).** As the owner decided (2026-12-12), a cutout is a rule area on
 the current layer that keeps copper pours out and allows everything else (`POLYGON_POURS::MakePourCutoutSettings`). It
 is placed as a pour is: at once with no dialog, the corner mode in the heads-up display, a right-click closing the
