@@ -18,7 +18,9 @@
 Tools > Polygon Pours (T G): the typed-key submenu with live counts in its captions. With no pour the entries that have
 nothing to act on are greyed; after a pour is placed it counts one (and one modified); Shelve (T G H) hides it, and the
 menu then offers one to restore; Restore (T G E) brings it back unpoured, drawn as a pattern that differs from a poured
-pour by luminance and by pattern, never by hue alone; Repour Modified (T G O) pours it, in one undo step.
+pour by luminance and by pattern, never by hue alone; Repour Modified (T G O) pours it, in one undo step. Repour All
+(T G A) and Repour Selected (T G R) leave a poured pour as it is. A Polygon Pour Cutout (P Y) placed inside the pour is
+pictured.
 """
 
 import os
@@ -30,6 +32,7 @@ import kicad_ui_harness as harness
 
 BOARD_REGION = ( 36, 205, 984, 600 )
 CORNERS = ( ( 300, 300 ), ( 600, 300 ), ( 600, 500 ), ( 300, 500 ) )
+CUTOUT_CORNERS = ( ( 380, 350 ), ( 520, 350 ), ( 520, 450 ), ( 380, 450 ) )
 POINTER = ( 450, 650 )
 # the popup is drawn at the pointer
 MENU_REGION = ( 440, 640, 420, 190 )
@@ -117,6 +120,54 @@ def case( session, arguments ):
     # a redraw's anti-aliasing moves a few dozen edge pixels; the repour itself changes most of the board
     session.check( not session.pictures_differ( restored, undone, threshold = 100, masks = ( POINTER_MASK, ) ),
                    'one undo takes back the whole repour' )
+
+    # repour again after the undo, for what follows
+    session.key( 't', 'g', 'o' )
+    session.wait_idle( BOARD_REGION )
+    session.move( *POINTER )
+    session.wait_idle( BOARD_REGION )
+    repoured = session.capture( 'repoured_again', BOARD_REGION )
+
+    # Repour All (T G A) leaves the poured pour as it is
+    session.key( 't', 'g', 'a' )
+    session.wait_idle( BOARD_REGION )
+    session.move( *POINTER )
+    session.wait_idle( BOARD_REGION )
+    again = session.capture( 'repoured_all', BOARD_REGION )
+    session.check( not session.pictures_differ( repoured, again, masks = ( POINTER_MASK, ) ),
+                   'Repour All leaves a poured pour as it is' )
+
+    # Repour Selected (T G R): select the pour by a click inside it, then repour it
+    session.click( 450, 300 )
+    session.wait_idle( BOARD_REGION )
+    session.key( 't', 'g', 'r' )
+    session.wait_idle( BOARD_REGION )
+    session.key( 'Escape' )
+    session.move( *POINTER )
+    session.wait_idle( BOARD_REGION )
+    selected = session.capture( 'repoured_selected', BOARD_REGION )
+    session.check( session.pictures_differ( again, selected, masks = ( POINTER_MASK, ) ),
+                   'the selected pour is drawn selected' )
+
+    # a cutout inside the pour: four corners and a right-click close it, a second right-click ends placement
+    session.key( 'Escape' )
+    session.key( 'p', 'y' )
+
+    for corner in CUTOUT_CORNERS:
+        session.click( *corner )
+
+    session.click( *CUTOUT_CORNERS[2], button = 3 )
+    session.click( *CUTOUT_CORNERS[0], button = 3 )
+    session.wait_idle( BOARD_REGION )
+    session.move( *POINTER )
+    session.wait_idle( BOARD_REGION )
+    session.key( 't', 'g', 'a' )
+    session.wait_idle( BOARD_REGION )
+    session.move( *POINTER )
+    session.wait_idle( BOARD_REGION )
+    cutout = session.capture( 'cutout_state', BOARD_REGION )
+    session.check( session.pictures_differ( again, cutout, masks = ( POINTER_MASK, ) ), 'the cutout is on the board' )
+    session.check_picture( 'cutout', BOARD_REGION, masks = ( POINTER_MASK, ) )
 
 
 if __name__ == '__main__':
