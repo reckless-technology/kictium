@@ -18,7 +18,7 @@
 Tools > Polygon Pours (T G): the typed-key submenu with live counts in its captions. With no pour the entries that have
 nothing to act on are greyed; after a pour is placed it counts one (and one modified); Shelve (T G H) hides it, and the
 menu then offers one to restore; Restore (T G E) brings it back unpoured, drawn as a pattern that differs from a poured
-pour by luminance and by pattern, never by hue alone; Repour Modified (T G O) pours it.
+pour by luminance and by pattern, never by hue alone; Repour Modified (T G O) pours it, in one undo step.
 """
 
 import os
@@ -107,6 +107,15 @@ def case( session, arguments ):
     repoured = session.capture( 'repoured', BOARD_REGION )
     session.check( session.pictures_differ( restored, repoured, masks = ( POINTER_MASK, ) ),
                    'a repour changes the modified pattern to a pour' )
+
+    # Repour Modified is one undo step: a single Ctrl+Z puts the modified pattern back
+    session.key( 'ctrl+z' )
+    session.wait_idle( BOARD_REGION )
+    session.move( *POINTER )
+    session.wait_idle( BOARD_REGION )
+    undone = session.capture( 'undone', BOARD_REGION )
+    session.check( not session.pictures_differ( restored, undone, masks = ( POINTER_MASK, ) ),
+                   'one undo takes back the whole repour' )
 
 
 if __name__ == '__main__':

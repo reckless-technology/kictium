@@ -105,6 +105,8 @@ PCBNEW_SETTINGS::PCBNEW_SETTINGS() :
         m_ShowCourtyardCollisions( true ),
         m_AutoRefillZones( false ),
         m_OnlineDrc( false ),
+        m_RepourAfterModification( false ),
+        m_RepourDependentPolygons( false ),
         m_AllowFreePads( false ),
         m_AreaAnchorPointSelection( false ),
         m_ImportKeepKiCadLayerNames( false ),
@@ -229,6 +231,10 @@ PCBNEW_SETTINGS::PCBNEW_SETTINGS() :
     m_params.emplace_back( new PARAM<bool>( "editing.auto_fill_zones", &m_AutoRefillZones, false ) );
 
     m_params.emplace_back( new PARAM<bool>( "editing.online_drc", &m_OnlineDrc, false ) );
+
+    m_params.emplace_back( new PARAM<bool>( "editing.repour_after_modification", &m_RepourAfterModification, false ) );
+
+    m_params.emplace_back( new PARAM<bool>( "editing.repour_dependent_polygons", &m_RepourDependentPolygons, false ) );
 
     m_params.emplace_back( new PARAM<bool>( "editing.allow_free_pads", &m_AllowFreePads, false ) );
 

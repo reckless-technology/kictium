@@ -34,6 +34,7 @@
 #include <tool/tool_manager.h>
 #include <tools/pcb_selection_tool.h>
 #include <tools/zone_filler_tool.h>
+#include <zone_pour_state.h>
 #include <view/view.h>
 #include <board_commit.h>
 #include <tools/pcb_tool_base.h>
@@ -236,6 +237,7 @@ void BOARD_COMMIT::Push( const wxString& aMessage, int aCommitFlags )
     // Dirty flags and lists
     bool                     solderMaskDirty = false;
     bool                     autofillZones = false;
+    bool                     isRepouringAfterEdit = false;
     bool                     updateBoardBoundingBox = false;
     std::vector<BOARD_ITEM*> staleTeardropPadsAndVias;
     std::set<PCB_TRACK*>     staleTeardropTracks;
@@ -290,14 +292,22 @@ void BOARD_COMMIT::Push( const wxString& aMessage, int aCommitFlags )
     std::vector<BOARD_ITEM*> bulkRemovedItems;
     std::vector<BOARD_ITEM*> itemsChanged;
 
-    if( m_isBoardEditor && !( aCommitFlags & ZONE_FILL_OP )
-        && ( frame && frame->GetPcbNewSettings()->m_AutoRefillZones ) )
+    if( m_isBoardEditor && !( aCommitFlags & ZONE_FILL_OP ) && frame )
     {
-        autofillZones = true;
-        staleZones = &staleZonesStorage;
+        const PCBNEW_SETTINGS* settings = frame->GetPcbNewSettings();
 
-        for( ZONE* zone : board->Zones() )
-            zone->CacheBoundingBox();
+        // The Polygon Rebuild preferences repour some of the pours the edit damages, where the auto refill repours all
+        autofillZones = settings->m_AutoRefillZones;
+        isRepouringAfterEdit =
+                !autofillZones && ( settings->m_RepourAfterModification || settings->m_RepourDependentPolygons );
+
+        if( autofillZones || isRepouringAfterEdit )
+        {
+            staleZones = &staleZonesStorage;
+
+            for( ZONE* zone : board->Zones() )
+                zone->CacheBoundingBox();
+        }
     }
 
     for( COMMIT_LINE& entry : m_entries )
@@ -848,6 +858,30 @@ void BOARD_COMMIT::Push( const wxString& aMessage, int aCommitFlags )
 
         m_toolMgr->PostAction( PCB_ACTIONS::zoneFillDirty );
     }
+    else if( isRepouringAfterEdit )
+    {
+        const PCBNEW_SETTINGS* settings = frame->GetPcbNewSettings();
+        std::vector<ZONE*>     modifiedPours;
+
+        for( const COMMIT_LINE& entry : m_entries )
+        {
+            if( ( entry.m_type & CHT_TYPE ) == CHT_MODIFY && entry.m_item && entry.m_item->Type() == PCB_ZONE_T )
+                modifiedPours.push_back( static_cast<ZONE*>( entry.m_item ) );
+        }
+
+        std::vector<ZONE*> toRepour = POLYGON_POURS::PoursToRepourAfterEdit(
+                settings->m_RepourAfterModification, settings->m_RepourDependentPolygons, modifiedPours, *staleZones );
+
+        if( !toRepour.empty() )
+        {
+            ZONE_FILLER_TOOL* zoneFillerTool = m_toolMgr->GetTool<ZONE_FILLER_TOOL>();
+
+            for( ZONE* zone : toRepour )
+                zoneFillerTool->DirtyZone( zone );
+
+            m_toolMgr->PostAction( PCB_ACTIONS::zoneFillDirty );
+        }
+    }
 
     // Rehatching only refreshes cached view geometry (consumers regenerate it lazily), and
     // dispatching it headlessly makes the tool manager query the platform cursor position
@@ -866,7 +900,7 @@ void BOARD_COMMIT::Push( const wxString& aMessage, int aCommitFlags )
 
         // Ensure the message panel is updated after committing changes.
         // By default (i.e. if no event posted), display the updated board info
-        if( !itemsDeselected && !autofillZones && !selectedModified )
+        if( !itemsDeselected && !autofillZones && !isRepouringAfterEdit && !selectedModified )
         {
             std::vector<MSG_PANEL_ITEM> msg_list;
             board->GetMsgPanelInfo( frame, msg_list );

@@ -411,6 +411,40 @@ std::vector<ZONE*> PoursToRepour( const BOARD& aBoard, const std::vector<ZONE*>&
 }
 
 
+std::vector<ZONE*> PoursToRepourAfterEdit( bool aIsRepouringModified, bool aIsRepouringDependent,
+                                           const std::vector<ZONE*>& aModifiedPours,
+                                           const std::vector<ZONE*>& aDamagedPours )
+{
+    std::vector<ZONE*> pours;
+    std::set<ZONE*>    seen;
+
+    auto add = [&]( ZONE* aZone )
+    {
+        if( aZone && IsPour( *aZone ) && !aZone->IsShelved() && !aZone->IsOutlineOnly() && seen.insert( aZone ).second )
+            pours.push_back( aZone );
+    };
+
+    if( aIsRepouringModified )
+    {
+        for( ZONE* zone : aModifiedPours )
+            add( zone );
+    }
+
+    if( aIsRepouringDependent )
+    {
+        const std::set<ZONE*> modified( aModifiedPours.begin(), aModifiedPours.end() );
+
+        for( ZONE* zone : aDamagedPours )
+        {
+            if( !modified.contains( zone ) )
+                add( zone );
+        }
+    }
+
+    return pours;
+}
+
+
 wxString RepourScopeCaption( REPOUR_SCOPE aScope, int aCount )
 {
     switch( aScope )
