@@ -37,50 +37,81 @@ const std::vector<MENU_TREE_ROW>& tableRows()
 {
     static const std::vector<MENU_TREE_ROW> rows = {
         { "P P", "sch.SymbolDrawing.placeSymbolPin", true },
+        { "P A", "sch.InteractiveDrawing.drawArc", true },
+        { "P U", "sch.InteractiveDrawing.drawCircle", true },
+        { "P I", "sch.InteractiveDrawing.drawEllipseArc", true },
+        { "P E", "sch.InteractiveDrawing.drawEllipse", true },
+        { "P L", "sch.SymbolDrawing.drawSymbolLines", true },
+        { "P R", "sch.InteractiveDrawing.drawRectangle", true },
+        { "P Y", "sch.SymbolDrawing.drawSymbolPolygon", true },
+        { "P B", "sch.InteractiveDrawing.drawBezier", true },
         { "P T", "sch.SymbolDrawing.placeSymbolText", true },
         { "P F", "sch.SymbolDrawing.drawSymbolTextBox", true },
-        { "P D L", "sch.SymbolDrawing.drawSymbolLines", true },
-        { "P D R", "sch.InteractiveDrawing.drawRectangle", true },
-        { "P D A", "sch.InteractiveDrawing.drawArc", true },
-        { "P D U", "sch.InteractiveDrawing.drawCircle", true },
-        { "P D Y", "sch.SymbolDrawing.drawSymbolPolygon", true },
         { "P H", "sch.SymbolDrawing.placeSymbolAnchor", true },
+        { "E U", "common.Interactive.undo", true },
+        { "E R", "common.Interactive.redo", true },
+        { "E T", "common.Interactive.cut", true },
+        { "E C", "common.Interactive.copy", true },
+        { "E E", "common.Interactive.copyAsText", true },
+        { "E P", "common.Interactive.paste", true },
+        { "E F", "common.Interactive.find", true },
+        { "E A", "common.Interactive.findAndReplace", true },
         { "E D", "common.Interactive.deleteTool", true },
+        { "E O", "common.Interactive.delete", true },
+        { "E L", "common.Interactive.duplicate", true },
+        { "E I", "sch.InteractiveEdit.pinTable", true },
         { "M M", "sch.InteractiveMove.move", true },
         { "M S", "sch.InteractiveMove.move", true },
         { "M E", "sch.InteractiveEdit.rotateCCW", true },
+        { "M L", "sch.InteractiveEdit.rotateCW", true },
         { "M H", "sch.InteractiveEdit.mirrorH", true },
-        { "S A", "common.Interactive.selectAll", true },
-        { "S I", "common.Interactive.selectSetRect", true },
+        { "M V", "sch.InteractiveEdit.mirrorV", true },
         { "S E", "common.Interactive.selectSetLasso", true },
+        { "S I", "common.Interactive.selectSetRect", true },
+        { "S A", "common.Interactive.selectAll", true },
         { "X A", "common.Interactive.unselectAll", true },
-        { "E F", "common.Interactive.find", true },
-        { "E A", "sch.InteractiveEdit.pinTable", true },
         { "V D", "common.Control.zoomFitScreen", true },
         { "V F", "common.Control.zoomFitObjects", true },
         { "V A", "common.Control.zoomTool", true },
         { "V E", "common.Control.zoomFitSelection", true },
+        { "V I", "common.Control.zoomIn", true },
+        { "V O", "common.Control.zoomOut", true },
         { "V Z", "common.Control.undoZoom", true },
         { "V S", "common.Control.fullScreen", true },
+        { "V K S", "sch.SymbolLibraryControl.showSchLibraryPanel", true },
+        { "V K E", "sch.SymbolLibraryControl.showSymbolModelsPanel", true },
+        { "V G G", "common.Control.gridNext", true },
+        { "V G R", "common.Control.gridPrev", true },
+        { "V G V", "common.Control.toggleGrid", true },
+        { "V G S", "common.Control.editGrids", true },
         { "V U", "common.Control.toggleUnits", true },
-        { "V L P", "sch.SymbolLibraryControl.showHiddenPins", true },
-        { "V P S", "sch.SymbolLibraryControl.showSchLibraryPanel", true },
-        { "V P E", "sch.SymbolLibraryControl.showSymbolModelsPanel", true },
-        { "C C", "sch.InspectionTool.checkSymbol", true },
+        { "V H", "sch.SymbolLibraryControl.showHiddenPins", true },
+        { "V L F", "sch.SymbolLibraryControl.showHiddenFields", true },
         { "C L", "common.SuiteControl.showSymbolLibTable", true },
-        { "T N", "sch.SymbolLibraryControl.newSymbol", true },
-        { "T C", "sch.SymbolLibraryControl.saveSymbolCopyAs", true },
+        { "T C", "sch.SymbolLibraryControl.newSymbol", true },
         { "T R", "sch.SymbolLibraryControl.deleteSymbol", true },
+        { "T Y", "sch.SymbolLibraryControl.saveSymbolCopyAs", true },
         { "T W", "sch.SymbolLibraryControl.newSymbolUnit", true },
-        { "T V", "sch.SymbolLibraryControl.removeSymbolUnit", true },
-        { "T O N", "sch.InteractiveEdit.toggleDeMorgan", true },
+        { "T T", "sch.SymbolLibraryControl.removeSymbolUnit", true },
+        { "T E N", "sch.InteractiveEdit.toggleDeMorgan", true },
         { "T U", "sch.SymbolLibraryControl.updateSchematicsFromSymbol", true },
-        { "T D", "sch.SymbolLibraryControl.deriveFromExistingSymbol", true },
+        { "T V", "sch.SymbolLibraryControl.deriveFromExistingSymbol", true },
         { "T P", "common.SuiteControl.openPreferences", true },
+        { "R R", "sch.InspectionTool.checkSymbol", true },
         { "R D", "common.Control.showDatasheet", true },
+        { "F N", "common.Control.newLibrary", true },
+        { "F B", "common.Control.addLibrary", true },
         { "F S", "common.Control.save", true },
+        { "F A", "sch.SymbolLibraryControl.saveSymbolAs", true },
+        { "F Y", "sch.SymbolLibraryControl.saveSymbolCopyAs", true },
         { "F L", "common.Control.saveAll", true },
+        { "F R", "sch.SymbolLibraryControl.saveLibraryAs", true },
+        { "F V", "common.Control.revert", true },
+        { "F I S", "sch.SymbolLibraryControl.importSymbol", true },
+        { "F E S", "sch.SymbolLibraryControl.exportSymbol", true },
+        { "F D", "sch.EditorControl.editLibSymbolWithSymbolEditor", true },
         { "F P", "sch.InteractiveEdit.symbolProperties", true },
+        { "F M", "sch.SymbolLibraryControl.CompareLibraryWithFile", true },
         { "Z I", "common.Control.zoomIn", true },
     };
 
@@ -180,6 +211,24 @@ BOOST_AUTO_TEST_CASE( ThePlaceMenuHasDrawingItemsAndPinsOnly )
     }
 
     BOOST_CHECK( place->Contains( SCH_ACTIONS::placeSymbolPin ) );
+
+    // flat, as Altium's: every drawing tool is an entry of Place itself, in no submenu
+    for( const MENU_DEF& child : place->m_children )
+        BOOST_CHECK_MESSAGE( !child.IsSubmenu(), "Place has the submenu " << child.m_label.ToStdString() );
+
+    for( const TOOL_ACTION* drawing :
+         { &SCH_ACTIONS::drawArc, &SCH_ACTIONS::drawCircle, &SCH_ACTIONS::drawEllipseArc, &SCH_ACTIONS::drawEllipse,
+           &SCH_ACTIONS::drawSymbolLines, &SCH_ACTIONS::drawRectangle, &SCH_ACTIONS::drawSymbolPolygon,
+           &SCH_ACTIONS::drawBezier, &SCH_ACTIONS::placeSymbolText, &SCH_ACTIONS::drawSymbolTextBox } )
+    {
+        bool isListed = std::any_of( place->m_children.begin(), place->m_children.end(),
+                                     [&]( const MENU_DEF& aChild )
+                                     {
+                                         return aChild.m_action == drawing;
+                                     } );
+
+        BOOST_CHECK_MESSAGE( isListed, drawing->GetName() << " is not an entry of Place" );
+    }
 }
 
 
@@ -202,8 +251,8 @@ BOOST_AUTO_TEST_CASE( TheToolsMenuHasAltiumsEntriesThatKiCadCanDoInTheirOrder )
 
     const std::vector<std::string> expected = {
         "sch.SymbolLibraryControl.newSymbol",                  // New Component
-        "sch.SymbolLibraryControl.saveSymbolCopyAs",           // Copy Component
         "sch.SymbolLibraryControl.deleteSymbol",               // Remove Component
+        "sch.SymbolLibraryControl.saveSymbolCopyAs",           // Copy Component
         "sch.SymbolLibraryControl.newSymbolUnit",              // New Part
         "sch.SymbolLibraryControl.removeSymbolUnit",           // Remove Part
         "(submenu)",                                           // Mode
@@ -229,6 +278,23 @@ BOOST_AUTO_TEST_CASE( TheToolsLabelsAreAltiums )
         BOOST_CHECK_MESSAGE( std::find( labels.begin(), labels.end(), wanted ) != labels.end(),
                              "Tools has no entry " << wanted );
     }
+}
+
+
+BOOST_AUTO_TEST_CASE( TheSymbolCheckerIsAltiumsComponentRuleCheckInReports )
+{
+    MENU_DEF        bar = SymbolMenuBar();
+    const MENU_DEF* project = menuNamed( bar, wxS( "Project" ) );
+    const MENU_DEF* reports = menuNamed( bar, wxS( "Reports" ) );
+
+    BOOST_REQUIRE( project );
+    BOOST_REQUIRE( reports );
+    BOOST_CHECK( !project->Contains( SCH_ACTIONS::checkSymbol ) );
+    BOOST_CHECK( reports->Contains( SCH_ACTIONS::checkSymbol ) );
+
+    std::vector<wxString> labels = labelsOf( *reports );
+
+    BOOST_CHECK( std::find( labels.begin(), labels.end(), wxS( "Component Rule Check..." ) ) != labels.end() );
 }
 
 

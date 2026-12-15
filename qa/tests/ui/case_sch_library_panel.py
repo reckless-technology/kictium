@@ -18,7 +18,7 @@
 The symbol editor's SCH Library panel (#303, piece 2) and its origin lines (piece 3). Ctrl+Shift+E on op-amp U2A in the
 schematic editor opens its library symbol (74LS125) in the symbol editor, with the SCH Library panel under the library
 tree listing the demo's library, 74LS125 chosen. Captured: the left column (the tree and the panel), and the canvas
-around the symbol, where the origin is two thin lines across the whole canvas. V P S hides the panel and shows it again.
+around the symbol, where the origin is two thin lines across the whole canvas. V K S hides the panel and shows it again.
 """
 
 import os
@@ -59,12 +59,12 @@ def case( session, arguments ):
 
     # View > Panels > SCH Library hides the panel, and again shows it as it was
     shown = session.capture( 'left_column_shown', LEFT_COLUMN )
-    session.key( 'v', 'p', 's' )
+    session.key( 'v', 'k', 's' )
     session.wait_for_change( LEFT_COLUMN, shown )
     session.check_picture( 'left_column_hidden', LEFT_COLUMN )
 
     hidden = session.capture( 'left_column_hidden_again', LEFT_COLUMN )
-    session.key( 'v', 'p', 's' )
+    session.key( 'v', 'k', 's' )
     session.wait_for_change( LEFT_COLUMN, hidden )
     session.check_picture( 'left_column', LEFT_COLUMN )
 

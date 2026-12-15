@@ -19,7 +19,7 @@ The symbol editor's menu bar and keys (#303, piece 1). Ctrl+Shift+E on op-amp U2
 library symbol (74LS125, four units) in the symbol editor. Captured: the bar (File, Edit, View, Project, Place, Tools,
 Reports, Window, Help, with no Design and no Simulate) and the Tools, Place and Project menus. T U (Update Schematics)
 opens the schematic editor's Update Symbols from Library with the symbol's library identifier; T W (New Part) adds a
-fifth unit to the toolbar's unit list and T V (Remove Part) takes it away again (both toolbars captured).
+fifth unit to the toolbar's unit list and T T (Remove Part) takes it away again (both toolbars captured).
 """
 
 import os
@@ -115,7 +115,7 @@ def case( session, arguments ):
     session.raise_window( session.window_id )
     session.wait_idle()
 
-    # T W adds a unit, which the unit list shows; T V removes the unit shown, the new one, and the list is as it was
+    # T W adds a unit, which the unit list shows; T T removes the unit shown, the new one, and the list is as it was
     four_units = session.capture( 'toolbar_four_units', TOOLBAR )
     session.key( 't', 'w' )
     session.wait_for_change( TOOLBAR, four_units )
@@ -125,7 +125,7 @@ def case( session, arguments ):
 
     # (Undo is enabled now, so the toolbar is compared with a reference of its own rather than the first picture)
     five_units = session.capture( 'toolbar_five_units', TOOLBAR )
-    session.key( 't', 'v' )
+    session.key( 't', 't' )
     session.wait_for_change( TOOLBAR, five_units )
     # the unit list changes first; Undo and Redo follow on a later idle event
     session.wait_idle( TOOLBAR )
