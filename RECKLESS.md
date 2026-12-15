@@ -607,6 +607,19 @@ To reproduce a CI Linux UI failure locally:
 its own Xvfb, and the cases share nothing, so `-j` runs them side by side (CI uses one per hardware thread; leave `-j`
 off to run them one at a time).
 
+The references are pictures of the house look, so configure the build as CI's linux job does
+(`.github/workflows/ci.yml`): `-DKICAD_VERSION_EXTRA=reckless -DKICAD_BUILD_QA_TESTS=ON`, with its compiler and its
+`CMAKE_CXX_FLAGS_RELWITHDEBINFO`. `KICAD_VERSION_EXTRA=reckless` sets `KICAD_HOUSE_THEME` and `KICAD_HOUSE_FONTS` on only
+at a build tree's first configure, because `option()` caches its value: a tree first configured without it keeps both
+off, so then pass `-DKICAD_HOUSE_THEME=ON -DKICAD_HOUSE_FONTS=ON` too, and check them in `CMakeCache.txt`. Without the
+house look every case fails at its first wait, the old-format bar not drawn in its color. A fresh tree also needs two
+targets the default build leaves out, or error dialogs cover the canvas:
+
+    ninja resources/images.tar.gz api/api_schema_build_copy
+
+A build with `-DNDEBUG`, CI's among them, writes no `wxLogTrace` output, so `WXTRACE` adds nothing to an editor log
+there.
+
 ## Commits
 
 Every commit in `reckless/main` is authored and committed by one identity, Jonny Reckless
