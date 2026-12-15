@@ -143,11 +143,13 @@ struct TEMP_CLEARANCE_CACHE_KEY
         int         layerEnd;
         int         kind;
         bool        freePad;
+        size_t      geometry;
 
         bool operator==( const PARTICIPANT& o ) const
         {
             return boardItem == o.boardItem && net == o.net && start == o.start && end == o.end && width == o.width
-                   && layerStart == o.layerStart && layerEnd == o.layerEnd && kind == o.kind && freePad == o.freePad;
+                   && layerStart == o.layerStart && layerEnd == o.layerEnd && kind == o.kind && freePad == o.freePad
+                   && geometry == o.geometry;
         }
 
         bool operator<( const PARTICIPANT& o ) const
@@ -176,7 +178,10 @@ struct TEMP_CLEARANCE_CACHE_KEY
             if( kind != o.kind )
                 return kind < o.kind;
 
-            return freePad < o.freePad;
+            if( freePad != o.freePad )
+                return freePad < o.freePad;
+
+            return geometry < o.geometry;
         }
     };
 
@@ -185,7 +190,54 @@ struct TEMP_CLEARANCE_CACHE_KEY
     bool        Flag;
 
     /**
-     * @param aIsGeometryKeyed whether the item's end points are part of the key. They are needed only when a clearance
+     * A hash of what the end points leave out of an item's geometry: every point of a line, whose shape gives no end
+     * points, the middle of an arc, and the place and size of a via or a hole, whose shapes give no end points either.
+     */
+    static size_t hashGeometry( const PNS::ITEM* aItem )
+    {
+        size_t retval = 0;
+
+        switch( aItem->Kind() )
+        {
+        case PNS::ITEM::LINE_T:
+            for( const VECTOR2I& point : static_cast<const PNS::LINE*>( aItem )->CLine().CPoints() )
+                hash_combine( retval, point.x, point.y );
+
+            break;
+
+        case PNS::ITEM::ARC_T:
+        {
+            const VECTOR2I mid = static_cast<const PNS::ARC*>( aItem )->CArc().GetArcMid();
+            hash_combine( retval, mid.x, mid.y );
+            break;
+        }
+
+        case PNS::ITEM::VIA_T:
+        {
+            const PNS::VIA* via = static_cast<const PNS::VIA*>( aItem );
+            hash_combine( retval, via->Pos().x, via->Pos().y, via->Drill() );
+
+            for( int layer : via->UniqueShapeLayers() )
+                hash_combine( retval, layer, via->Diameter( layer ) );
+
+            break;
+        }
+
+        case PNS::ITEM::HOLE_T:
+        {
+            const BOX2I box = aItem->Shape( -1 )->BBox();
+            hash_combine( retval, box.GetX(), box.GetY(), box.GetWidth(), box.GetHeight() );
+            break;
+        }
+
+        default: break;
+        }
+
+        return retval;
+    }
+
+    /**
+     * @param aIsGeometryKeyed whether the item's geometry is part of the key. It is needed only when a clearance
      *                         rule can read an item's geometry; otherwise an item that has no board item, such as a
      *                         probe segment the router builds to test a path, would miss the cache at every new
      *                         position, though its clearance is the same everywhere.
@@ -211,7 +263,8 @@ struct TEMP_CLEARANCE_CACHE_KEY
                             aItem->Layers().Start(),
                             aItem->Layers().End(),
                             (int) aItem->Kind(),
-                            aItem->IsFreePad() };
+                            aItem->IsFreePad(),
+                            aIsGeometryKeyed ? hashGeometry( aItem ) : 0 };
     }
 
     TEMP_CLEARANCE_CACHE_KEY( const PNS::ITEM* aA, const PNS::ITEM* aB, bool aFlag, bool aIsGeometryKeyed ) :
@@ -250,7 +303,7 @@ struct hash<TEMP_CLEARANCE_CACHE_KEY>
             hash_combine( retval, hash<const void*>()( s->boardItem ), hash<const void*>()( s->net ),
                           hash<int>()( s->start.x ), hash<int>()( s->start.y ), hash<int>()( s->end.x ),
                           hash<int>()( s->end.y ), hash<int>()( s->width ), hash<int>()( s->layerStart ),
-                          hash<int>()( s->layerEnd ), hash<int>()( s->kind ), hash<bool>()( s->freePad ) );
+                          hash<int>()( s->layerEnd ), hash<int>()( s->kind ), hash<bool>()( s->freePad ), s->geometry );
         }
 
         hash_combine( retval, hash<bool>()( k.Flag ) );
@@ -567,6 +620,8 @@ BOARD_ITEM* PNS_PCBNEW_RULE_RESOLVER::getBoardItem( const PNS::ITEM* aItem, PCB_
         m_dummyArcs[aIdx].SetNet( static_cast<NETINFO_ITEM*>( aItem->Net() ) );
         m_dummyArcs[aIdx].SetStart( aItem->Anchor( 0 ) );
         m_dummyArcs[aIdx].SetEnd( aItem->Anchor( 1 ) );
+        m_dummyArcs[aIdx].SetMid( static_cast<const PNS::ARC*>( aItem )->CArc().GetArcMid() );
+        m_dummyArcs[aIdx].SetWidth( static_cast<const PNS::ARC*>( aItem )->Width() );
         return &m_dummyArcs[aIdx];
 
     case PNS::ITEM::VIA_T:
@@ -574,6 +629,16 @@ BOARD_ITEM* PNS_PCBNEW_RULE_RESOLVER::getBoardItem( const PNS::ITEM* aItem, PCB_
         m_dummyVias[aIdx].SetLayer( aBoardLayer );
         m_dummyVias[aIdx].SetNet( static_cast<NETINFO_ITEM*>( aItem->Net() ) );
         m_dummyVias[aIdx].SetStart( aItem->Anchor( 0 ) );
+
+        if( aItem->Kind() == PNS::ITEM::VIA_T )
+        {
+            const PNS::VIA* via = static_cast<const PNS::VIA*>( aItem );
+            int             layer = m_routerIface->GetPNSLayerFromBoardLayer( aBoardLayer );
+
+            m_dummyVias[aIdx].SetWidth( aBoardLayer, via->Diameter( layer ) );
+            m_dummyVias[aIdx].SetDrill( via->Drill() );
+        }
+
         return &m_dummyVias[aIdx];
 
     case PNS::ITEM::SEGMENT_T:
@@ -582,6 +647,11 @@ BOARD_ITEM* PNS_PCBNEW_RULE_RESOLVER::getBoardItem( const PNS::ITEM* aItem, PCB_
         m_dummyTracks[aIdx].SetNet( static_cast<NETINFO_ITEM*>( aItem->Net() ) );
         m_dummyTracks[aIdx].SetStart( aItem->Anchor( 0 ) );
         m_dummyTracks[aIdx].SetEnd( aItem->Anchor( 1 ) );
+
+        // Set the width every time: a rule that reads geometry sees it, and the last item to use this dummy left its own
+        m_dummyTracks[aIdx].SetWidth( aItem->Kind() == PNS::ITEM::LINE_T
+                                              ? static_cast<const PNS::LINE*>( aItem )->Width()
+                                              : static_cast<const PNS::SEGMENT*>( aItem )->Width() );
         return &m_dummyTracks[aIdx];
 
     default: return nullptr;
@@ -1024,7 +1094,7 @@ int PNS_PCBNEW_RULE_RESOLVER::Clearance( const PNS::ITEM* aA, const PNS::ITEM* a
     const bool isAddressKeyed = doBothLiveInNode && !isBranchPair;
     const bool isPropertyKeyed = aA && aB && !isAddressKeyed && !isUncacheable;
 
-    // The temporary cache's key holds an item's end points only when a clearance rule can read geometry
+    // The temporary cache's key holds an item's geometry only when a clearance rule can read it
     const bool isGeometryKeyed = doClearanceRulesReadGeometry();
 
     if( isAddressKeyed )
