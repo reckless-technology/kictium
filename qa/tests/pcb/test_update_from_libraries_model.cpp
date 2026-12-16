@@ -172,10 +172,17 @@ BOOST_AUTO_TEST_CASE( ALongLibraryPathKeepsItsRootFolderAndName )
     BOOST_CHECK_EQUAL( ShortenLibraryPath( wxS( "/home/maker/libraries/parts.pretty" ) ),
                        wxString( wxS( "/.../libraries/parts.pretty" ) ) );
     BOOST_CHECK_EQUAL( ShortenLibraryPath( wxS( "/parts.pretty" ) ), wxString( wxS( "/parts.pretty" ) ) );
+    BOOST_CHECK_EQUAL( ShortenLibraryPath( wxS( "/libraries/parts.pretty" ) ),
+                       wxString( wxS( "/libraries/parts.pretty" ) ) );
+
+    // A path keeps its own separators on every platform: a Windows path, and a table's / with a drive
+    BOOST_CHECK_EQUAL( ShortenLibraryPath( wxS( "C:\\Users\\maker\\libraries\\parts.pretty" ) ),
+                       wxString( wxS( "C:\\...\\libraries\\parts.pretty" ) ) );
+    BOOST_CHECK_EQUAL( ShortenLibraryPath( wxS( "C:/Users/maker/libraries/parts.pretty" ) ),
+                       wxString( wxS( "C:/.../libraries/parts.pretty" ) ) );
+    BOOST_CHECK_EQUAL( ShortenLibraryPath( wxS( "C:\\libraries\\parts.pretty" ) ),
+                       wxString( wxS( "C:\\libraries\\parts.pretty" ) ) );
 }
-
-
-BOOST_AUTO_TEST_SUITE_END()
 
 
 BOOST_AUTO_TEST_CASE( TheLayersToIncludeAreTheBoardsUsedLayers )
@@ -206,3 +213,6 @@ BOOST_AUTO_TEST_CASE( TheLayersToIncludeAreTheBoardsUsedLayers )
     BOOST_CHECK( used.Contains( F_Mask ) && used.Contains( B_Mask ) );
     BOOST_CHECK( !used.Contains( F_Adhes ) && !used.Contains( Dwgs_User ) && !used.Contains( F_Paste ) );
 }
+
+
+BOOST_AUTO_TEST_SUITE_END()
