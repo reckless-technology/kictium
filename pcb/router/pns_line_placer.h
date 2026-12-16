@@ -128,7 +128,8 @@ public:
     /**
      * Start a step that can be taken back (#628). Move() runs in a step of its own when none is under way; a caller
      * that begins one can end it with CommitStep(), keeping the move, or RollbackStep(), leaving the track as it was
-     * before the step. One Move() per step.
+     * before the step. One Move() per step. A step must be ended before FixRoute(), AbortPlacement() or the placer's
+     * destruction, which assert that none is open.
      */
     void BeginStep();
 

@@ -68,6 +68,8 @@ LINE_PLACER::LINE_PLACER( ROUTER* aRouter ) :
 
 LINE_PLACER::~LINE_PLACER()
 {
+    // A step still open here would keep its saved node and leave the shove's step open
+    wxASSERT_MSG( !m_step, wxT( "LINE_PLACER destroyed inside a step" ) );
 }
 
 
@@ -1557,6 +1559,9 @@ bool LINE_PLACER::Move( const VECTOR2I& aP, ITEM* aEndItem )
 
 bool LINE_PLACER::FixRoute( const VECTOR2I& aP [[maybe_unused]], ITEM* aEndItem, bool aForceFinish )
 {
+    // The caller commits or takes back a step before it fixes the route
+    wxCHECK_MSG( !m_step, false, wxT( "FixRoute() inside a step" ) );
+
     bool fixAll = Settings().GetFixAllSegments();
     bool realEnd = false;
 
@@ -2099,6 +2104,10 @@ void LINE_PLACER::GetModifiedNets( std::vector<NET_HANDLE>& aNets ) const
 
 bool LINE_PLACER::AbortPlacement()
 {
+    // The caller commits or takes back a step before it aborts: freeing the nodes would leave the step's saved node
+    // dangling
+    wxCHECK_MSG( !m_step, false, wxT( "AbortPlacement() inside a step" ) );
+
     m_world->KillChildren();
     m_lastNode = nullptr;
     m_currentNode = nullptr;
