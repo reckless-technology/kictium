@@ -19,7 +19,6 @@
 
 #include <algorithm>
 
-#include <wx/filename.h>
 #include <wx/intl.h>
 
 #include <board.h>
@@ -101,19 +100,42 @@ wxString PartsListTitle( const std::vector<UPDATE_FROM_LIBRARIES_ROW>& aRows )
 
 wxString ShortenLibraryPath( const wxString& aPath )
 {
-    wxFileName    name( aPath );
-    wxArrayString folders = name.GetDirs();
+    // Worked on the text, not through wxFileName, so the path keeps its own separators: library tables write / on
+    // every platform, and the list shows the path as the table has it
+    auto isSeparator = []( wxUniChar aCharacter )
+    {
+        return aCharacter == '/' || aCharacter == '\\';
+    };
 
-    // Short enough already: the library's folder and the library
-    if( folders.size() <= 1 )
+    // The root: the leading separators, or a drive and the separator after it
+    size_t rootEnd = 0;
+
+    while( rootEnd < aPath.length() && isSeparator( aPath[rootEnd] ) )
+        ++rootEnd;
+
+    if( rootEnd == 0 && aPath.length() > 2 && aPath[1] == ':' && isSeparator( aPath[2] ) )
+        rootEnd = 3;
+
+    // The library's name and the folder holding it, each after its own separator
+    size_t nameStart = aPath.length();
+
+    while( nameStart > rootEnd && !isSeparator( aPath[nameStart - 1] ) )
+        --nameStart;
+
+    if( nameStart <= rootEnd )
         return aPath;
 
-    wxString root = name.GetVolume().IsEmpty()
-                            ? wxString( wxFileName::GetPathSeparator() )
-                            : name.GetVolume() + wxFileName::GetVolumeSeparator() + wxFileName::GetPathSeparator();
+    size_t folderStart = nameStart - 1;
 
-    return root + wxS( "..." ) + wxFileName::GetPathSeparator() + folders.Last() + wxFileName::GetPathSeparator()
-           + name.GetFullName();
+    while( folderStart > rootEnd && !isSeparator( aPath[folderStart - 1] ) )
+        --folderStart;
+
+    // Short enough already: the library's folder and the library
+    if( folderStart <= rootEnd )
+        return aPath;
+
+    wxUniChar separator = aPath[folderStart - 1];
+    return aPath.Left( rootEnd ) + wxS( "..." ) + separator + aPath.Mid( folderStart );
 }
 
 
