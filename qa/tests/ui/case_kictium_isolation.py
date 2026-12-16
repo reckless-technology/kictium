@@ -246,8 +246,10 @@ def case( session, arguments ):
 
     trace_file, command = run.trace( 'pcb', [ executable, project_file ] )
     log = open( os.path.join( session.work_dir, 'pcb.log' ), 'wb' )
+    # strace's --kill-on-exit takes the editor with it, so strace dying with the harness is enough
     session.editor = subprocess.Popen( command, env = session.env, stdin = subprocess.DEVNULL, stdout = log,
-                                       stderr = subprocess.STDOUT, cwd = session.project_directory )
+                                       stderr = subprocess.STDOUT, cwd = session.project_directory,
+                                       preexec_fn = harness.die_with_harness() )
     session.editor_log = log.name
     session.window_id = harness.wait_for( lambda: session._find_main_window( r'PCB Editor' ), 180, 'the PCB editor' )
     session.wait_idle()

@@ -27,6 +27,8 @@ Exit codes follow ctest: 0 passed, 1 failed, 77 skipped (the SKIP_RETURN_CODE th
 
 import argparse
 import bisect
+import ctypes
+import ctypes.util
 import fcntl
 import json
 import os
@@ -289,6 +291,34 @@ class SchedulingDelay:
         return max( [ delay - first.get( thread, delay ) for thread, delay in last.items() ] + [ 0 ] )
 
 
+# PR_SET_PDEATHSIG, from <sys/prctl.h>: the signal the kernel sends a process when the thread that started it ends
+PR_SET_PDEATHSIG = 1
+
+_libc = ctypes.CDLL( ctypes.util.find_library( 'c' ), use_errno = True ) if sys.platform.startswith( 'linux' ) else None
+
+
+def die_with_harness():
+    """
+    A Popen preexec_fn for every process the harness starts (Xvfb, the editor, the project manager). It has the kernel
+    kill the child when the harness ends however it ends: a SIGKILL, which a cancelled CI job ends in, runs none of the
+    harness's own cleanup, and the children would otherwise be re-parented to init and keep their memory for days.
+    The signal is sent when the thread that started the child ends, so every such Popen runs on the main thread. A
+    harness that died while the child was being forked has already gone, so the child checks for that and leaves.
+    """
+    harness = os.getpid()
+
+    def in_child():
+        if _libc is None:
+            return
+
+        _libc.prctl( PR_SET_PDEATHSIG, signal.SIGKILL, 0, 0, 0 )
+
+        if os.getppid() != harness:
+            os._exit( 1 )
+
+    return in_child
+
+
 def _stop_process( process, timeout = 5.0 ):
     """Stop exactly the process we started, by pid: SIGTERM, then SIGKILL if it is still there after timeout."""
     if process is None or process.poll() is not None:
@@ -434,7 +464,7 @@ class UiSession:
                     '-nolisten', 'tcp', '-noreset', '+extension', 'GLX' ]
 
         self.xvfb = subprocess.Popen( command, pass_fds = ( write_end, ), stdin = subprocess.DEVNULL,
-                                      stdout = subprocess.DEVNULL,
+                                      preexec_fn = die_with_harness(), stdout = subprocess.DEVNULL,
                                       stderr = open( os.path.join( self.work_dir, 'xvfb.log' ), 'ab' ) )
         os.close( write_end )
 
@@ -878,7 +908,8 @@ gtk-xft-dpi=98304
         for attempt in range( 3 ):
             log = open( os.path.join( self.work_dir, editor + '.log' ), 'wb' )
             self.editor = subprocess.Popen( [ executable, self.project_path ], env = self.env, stdin = subprocess.DEVNULL,
-                                            stdout = log, stderr = subprocess.STDOUT, cwd = self.project_directory )
+                                            stdout = log, stderr = subprocess.STDOUT, cwd = self.project_directory,
+                                            preexec_fn = die_with_harness() )
             self.editor_log = log.name
 
             try:
@@ -1139,7 +1170,8 @@ gtk-xft-dpi=98304
 
         log = open( os.path.join( self.work_dir, 'kicad.log' ), 'wb' )
         self.editor = subprocess.Popen( [ manager, self.project_path ], env = self.env, stdin = subprocess.DEVNULL,
-                                        stdout = log, stderr = subprocess.STDOUT, cwd = self.project_directory )
+                                        stdout = log, stderr = subprocess.STDOUT, cwd = self.project_directory,
+                                        preexec_fn = die_with_harness() )
         self.editor_log = log.name
 
         def manager_window():
@@ -1747,7 +1779,10 @@ def run_case( case_function, case_name, extra_arguments = None, demo = 'pic_prog
     def interrupted( signum, frame ):
         raise CaseFailure( 'interrupted by signal %d' % signum )
 
-    signal.signal( signal.SIGTERM, interrupted )
+    # A signal that would end the harness without its cleanup ends the case instead, so the editor and Xvfb are stopped
+    # and the scratch directory removed; a SIGKILL is left to die_with_harness
+    for signum in ( signal.SIGTERM, signal.SIGHUP, signal.SIGINT ):
+        signal.signal( signum, interrupted )
 
     try:
         with UiSession( full_name, arguments.build_dir, arguments.source_dir, arguments.output_dir, demo ) as session:
