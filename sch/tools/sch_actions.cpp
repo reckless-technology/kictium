@@ -781,6 +781,17 @@ TOOL_ACTION SCH_ACTIONS::drawRectangle( TOOL_ACTION_ARGS()
         .Flags( AF_ACTIVATE )
         .Parameter( SHAPE_T::RECTANGLE ) );
 
+// Altium's Round Rectangle: the rectangle tool, with the corners rounded as it is drawn
+TOOL_ACTION SCH_ACTIONS::drawRoundRectangle( TOOL_ACTION_ARGS()
+        .Name( "sch.InteractiveDrawing.drawRoundRectangle" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Draw Round Rectangles" ) )
+        .Tooltip( _( "Draw rectangles with rounded corners" ) )
+        .ToolbarState( TOOLBAR_STATE::TOGGLE )
+        .Icon( BITMAPS::add_rectangle )
+        .Flags( AF_ACTIVATE )
+        .Parameter( SHAPE_T::RECTANGLE ) );
+
 TOOL_ACTION SCH_ACTIONS::drawCircle( TOOL_ACTION_ARGS()
         .Name( "sch.InteractiveDrawing.drawCircle" )
         .Scope( AS_GLOBAL )

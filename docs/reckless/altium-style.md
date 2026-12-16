@@ -1857,7 +1857,10 @@ letters of Altium's entries still to be built are kept free (Symbol Wizard `B`, 
 Document Options `D`). A test types every row of the table below into the engine.
 
 - **Place** is flat, in Altium's order and groups: Pin `P`; Arc `A`, Full Circle `U`, Elliptical Arc `I`, Ellipse `E`;
-  Line `L`, Rectangle `R`; Polygon `Y`, Bezier `B`, Text String `T`, Text Frame `F`; then KiCad's Symbol Anchor `H`.
+  Line `L`, Rectangle `R`, Round Rectangle `O`; Polygon `Y`, Bezier `B`, Text String `T`, Text Frame `F`; then
+  Symbol Anchor `H`, a KiCad extra, not in Altium's recorded list (it moves the symbol's origin). Round Rectangle
+  (`drawRoundRectangle`) is the rectangle tool with the corners rounded as it is drawn: 50 mils, or half the shorter
+  side while the rectangle is smaller; the radius is then the rectangle's Corner Radius in Properties.
 - **Tools**, in the live order: New Component `C`, Remove Component `R`; Copy Component `Y`; New Part `W`, Remove Part
   `T`; Mode ▸ `E` (Next Mode `N`); Update Schematics `U`; then KiCad's Derive `V`, Duplicate `L`, Rename `N`, Flatten
   `F` and Add to Schematic `H`, the plugins and languages, and Preferences `P`.
@@ -1884,6 +1887,7 @@ Document Options `D`). A test types every row of the table below into the engine
 | `P` `P` | Place > Pin | `SymbolDrawing.placeSymbolPin` |
 | `P` `A` / `U` / `I` / `E` | Arc, Full Circle, Elliptical Arc, Ellipse | the symbol editor's drawing actions |
 | `P` `L` / `R` / `Y` / `B` | Line, Rectangle, Polygon, Bezier | the symbol editor's drawing actions |
+| `P` `O` | Round Rectangle | `drawRoundRectangle` |
 | `P` `T` / `F` | Text String, Text Frame | `placeSymbolText`, `drawSymbolTextBox` |
 | `P` `H` | Symbol Anchor | `placeSymbolAnchor` |
 | `E` `U` / `R` / `T` / `C` / `E` / `P` | Undo, Redo, Cut, Copy, Copy as Text, Paste | the common edit actions |
@@ -1933,8 +1937,8 @@ opened from the schematic, which the stock bar left out.
 
 - Built in a later #303 piece: Symbol Wizard, Move Component, Model Manager and Document Options; the Mode submenu's
   Previous, Rename, Add and Remove and the list of modes (piece P4; Mode keeps Next Mode until then).
-- No KiCad counterpart: Place > IEEE Symbols (KiCad has pin shapes but no IEEE graphic primitives); Round Rectangle (a
-  schematic rectangle has no corner radius); Graphic (images are placed in the schematic editor only); Find Component,
+- No KiCad counterpart: Place > IEEE Symbols (KiCad has pin shapes but no IEEE graphic primitives); Graphic (a symbol
+  holds no images: the symbol library format has no image item); Find Component,
   Parameter Manager, XSpice Model Wizard, Update Parameters From Database, Generate SimModel Files, Clear Server Links,
   Library Splitter Wizard, SVN Database Library Maker and Configure Pin Swapping; Paste Array; Outside Area, Touching
   Rectangle, Touching Line and Toggle Selection; the other DeSelect entries; Move Selection by X, Y and the stacking
