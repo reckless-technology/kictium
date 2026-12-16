@@ -17,6 +17,8 @@
  */
 #include "dialog_destination_library.h"
 
+#include <algorithm>
+
 #include <wx/button.h>
 #include <wx/intl.h>
 #include <wx/sizer.h>
@@ -49,13 +51,18 @@ DIALOG_DESTINATION_LIBRARY::DIALOG_DESTINATION_LIBRARY( wxWindow*               
 {
     wxBoxSizer* outer = new wxBoxSizer( wxVERTICAL );
 
-    m_tree = new wxTreeListCtrl( this, wxID_ANY, wxDefaultPosition, FromDIP( wxSize( 560, 300 ) ),
+    m_tree = new wxTreeListCtrl( this, wxID_ANY, wxDefaultPosition, FromDIP( wxSize( 620, 300 ) ),
                                  wxTL_SINGLE | wxTL_DEFAULT_STYLE );
     m_tree->SetName( wxS( "DestinationLibraryTree" ) );
-    m_tree->AppendColumn( _( "Document Name" ), FromDIP( 200 ) );
+
+    // The name column holds its heading row whole, with the room the expander and the indent take; a fixed width
+    // when that is enough, so the path column starts in the same place from run to run
+    wxString heading = _( "Schematic Library Documents" );
+    int      nameWidth = std::max( FromDIP( 260 ), m_tree->GetTextExtent( heading ).x + FromDIP( 56 ) );
+    m_tree->AppendColumn( _( "Document Name" ), nameWidth );
     m_tree->AppendColumn( _( "Document Path" ), FromDIP( 340 ) );
 
-    wxTreeListItem documents = m_tree->AppendItem( m_tree->GetRootItem(), _( "Schematic Library Documents" ) );
+    wxTreeListItem documents = m_tree->AppendItem( m_tree->GetRootItem(), heading );
 
     for( size_t ii = 0; ii < m_libraries.size(); ++ii )
     {
