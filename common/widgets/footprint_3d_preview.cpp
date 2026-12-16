@@ -20,6 +20,8 @@
 #include <frame_type.h>
 #include <kiway.h>
 
+#include <wx/window.h>
+
 
 FOOTPRINT_3D_PREVIEW_PANEL_BASE* FOOTPRINT_3D_PREVIEW_PANEL_BASE::Create( wxWindow* aParent, KIWAY& aKiway )
 {
