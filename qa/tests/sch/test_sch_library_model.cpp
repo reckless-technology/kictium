@@ -16,7 +16,10 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 #include <memory>
+#include <utility>
 #include <vector>
+
+#include <wx/filename.h>
 
 #include <qa_utils/wx_utils/unit_test_utils.h>
 
@@ -88,6 +91,86 @@ BOOST_AUTO_TEST_CASE( TheColumnsAreAltiums )
     std::vector<wxString> expected = { wxS( "Design Item ID" ), wxS( "Description" ) };
 
     BOOST_CHECK_EQUAL_COLLECTIONS( columns.begin(), columns.end(), expected.begin(), expected.end() );
+}
+
+
+namespace
+{
+std::vector<SCH_LIBRARY_SYMBOL_ROW> rowsNamed( const std::vector<std::pair<wxString, wxString>>& aNamesAndDescriptions )
+{
+    std::vector<SCH_LIBRARY_SYMBOL_ROW> rows;
+
+    for( const auto& [name, description] : aNamesAndDescriptions )
+        rows.push_back( SCH_LIBRARY_SYMBOL_ROW{ name, description } );
+
+    return rows;
+}
+
+
+std::vector<wxString> namesOf( const std::vector<SCH_LIBRARY_SYMBOL_ROW>& aRows )
+{
+    std::vector<wxString> names;
+
+    for( const SCH_LIBRARY_SYMBOL_ROW& row : aRows )
+        names.push_back( row.m_designItemId );
+
+    return names;
+}
+} // namespace
+
+
+BOOST_AUTO_TEST_CASE( AColumnSortsEitherWayWithNumbersAsNumbers )
+{
+    std::vector<SCH_LIBRARY_SYMBOL_ROW> rows = rowsNamed( { { wxS( "R10" ), wxS( "resistor" ) },
+                                                            { wxS( "c" ), wxS( "Capacitor" ) },
+                                                            { wxS( "R2" ), wxS( "resistor" ) },
+                                                            { wxS( "LED" ), wxS( "diode 2" ) } } );
+
+    SortSchLibraryRows( rows, SCH_LIBRARY_COLUMN::DESIGN_ITEM_ID, false );
+    std::vector<wxString> descending = namesOf( rows );
+    std::vector<wxString> expectedDescending = { wxS( "R10" ), wxS( "R2" ), wxS( "LED" ), wxS( "c" ) };
+    BOOST_CHECK_EQUAL_COLLECTIONS( descending.begin(), descending.end(), expectedDescending.begin(),
+                                   expectedDescending.end() );
+
+    // Description, the two resistors in Design Item ID order between themselves
+    SortSchLibraryRows( rows, SCH_LIBRARY_COLUMN::DESCRIPTION, true );
+    std::vector<wxString> byDescription = namesOf( rows );
+    std::vector<wxString> expectedByDescription = { wxS( "c" ), wxS( "LED" ), wxS( "R2" ), wxS( "R10" ) };
+    BOOST_CHECK_EQUAL_COLLECTIONS( byDescription.begin(), byDescription.end(), expectedByDescription.begin(),
+                                   expectedByDescription.end() );
+}
+
+
+BOOST_AUTO_TEST_CASE( TheMaskMatchesNamesByWildcardOrByText )
+{
+    SCH_LIBRARY_SYMBOL_ROW opAmp{ wxS( "LM358" ), wxS( "Dual op amp" ) };
+
+    BOOST_CHECK( SchLibraryRowMatchesMask( opAmp, wxEmptyString ) );
+    BOOST_CHECK( SchLibraryRowMatchesMask( opAmp, wxS( "*" ) ) );
+    BOOST_CHECK( SchLibraryRowMatchesMask( opAmp, wxS( "lm3*" ) ) );
+    BOOST_CHECK( SchLibraryRowMatchesMask( opAmp, wxS( "LM35?" ) ) );
+    BOOST_CHECK( !SchLibraryRowMatchesMask( opAmp, wxS( "35*" ) ) ); // a pattern is for the whole name
+    BOOST_CHECK( SchLibraryRowMatchesMask( opAmp, wxS( "358" ) ) );  // plain text anywhere in it
+    BOOST_CHECK( SchLibraryRowMatchesMask( opAmp, wxS( " m3 " ) ) );
+    BOOST_CHECK( !SchLibraryRowMatchesMask( opAmp, wxS( "amp" ) ) ); // the name only, not the description
+}
+
+
+BOOST_AUTO_TEST_CASE( DeleteAsksInAltiumsWords )
+{
+    BOOST_CHECK_EQUAL( SchLibraryDeletePrompt( wxS( "Component_1" ), wxS( "Schlib1" ) ),
+                       wxString( wxS( "Delete component [Component_1] from library Schlib1?" ) ) );
+}
+
+
+BOOST_AUTO_TEST_CASE( PlaceOpensTheProjectsRootSheetOrANewSchematic )
+{
+    wxFileName project( wxFileName::GetTempDir(), wxS( "maker.kicad_pro" ) );
+    wxFileName root( wxFileName::GetTempDir(), wxS( "maker.kicad_sch" ) );
+
+    BOOST_CHECK_EQUAL( SchLibraryPlaceSchematic( project.GetFullPath(), false ), root.GetFullPath() );
+    BOOST_CHECK( SchLibraryPlaceSchematic( project.GetFullPath(), true ).IsEmpty() );
+    BOOST_CHECK( SchLibraryPlaceSchematic( wxEmptyString, false ).IsEmpty() );
 }
 
 BOOST_AUTO_TEST_SUITE_END()

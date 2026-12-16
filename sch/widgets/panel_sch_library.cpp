@@ -21,6 +21,7 @@
 #include <list>
 
 #include <wx/button.h>
+#include <wx/combobox.h>
 #include <wx/event.h>
 #include <wx/intl.h>
 #include <wx/listctrl.h>
@@ -28,6 +29,9 @@
 #include <wx/stattext.h>
 
 #include <confirm.h>
+#include <kiway_player.h>
+#include <project.h>
+#include <widgets/properties_panel.h>
 #include <frame_type.h>
 #include <kiway.h>
 #include <lib_id.h>
@@ -78,6 +82,10 @@ PANEL_SCH_LIBRARY::PANEL_SCH_LIBRARY( SYMBOL_EDIT_FRAME* aFrame ) :
         wxPanel( aFrame ),
         m_frame( aFrame ),
         m_libraryHash( -1 ),
+        m_sortColumn( SCH_LIBRARY_COLUMN::DESIGN_ITEM_ID ),
+        m_isSortAscending( true ),
+        m_maskBox( nullptr ),
+        m_maskClearButton( nullptr ),
         m_symbolList( nullptr ),
         m_placeButton( nullptr ),
         m_addButton( nullptr ),
@@ -86,6 +94,19 @@ PANEL_SCH_LIBRARY::PANEL_SCH_LIBRARY( SYMBOL_EDIT_FRAME* aFrame ) :
         m_isSyncing( false )
 {
     wxBoxSizer* outer = new wxBoxSizer( wxVERTICAL );
+
+    // The mask box across the top, as Altium's, with its "..." button, which lists every symbol again
+    wxBoxSizer* maskRow = new wxBoxSizer( wxHORIZONTAL );
+    m_maskBox = new wxComboBox( this, wxID_ANY, wxS( "*" ), wxDefaultPosition, wxDefaultSize, 0, nullptr,
+                                wxTE_PROCESS_ENTER );
+    m_maskBox->SetName( wxS( "SchLibraryMask" ) );
+    m_maskBox->SetToolTip( _( "List the symbols whose names match: * and ? as wildcards, or any text in the name" ) );
+    m_maskClearButton = new wxButton( this, wxID_ANY, wxS( "..." ), wxDefaultPosition, wxDefaultSize, wxBU_EXACTFIT );
+    m_maskClearButton->SetName( wxS( "SchLibraryMaskClear" ) );
+    m_maskClearButton->SetToolTip( _( "List every symbol of the library" ) );
+    maskRow->Add( m_maskBox, 1, wxALIGN_CENTER_VERTICAL | wxRIGHT, 4 );
+    maskRow->Add( m_maskClearButton, 0, wxALIGN_CENTER_VERTICAL );
+    outer->Add( maskRow, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, 4 );
 
     m_symbolList = new SCH_LIBRARY_LIST( this,
                                          [this]( long aIndex ) -> const SCH_LIBRARY_SYMBOL_ROW*
@@ -103,6 +124,7 @@ PANEL_SCH_LIBRARY::PANEL_SCH_LIBRARY( SYMBOL_EDIT_FRAME* aFrame ) :
     for( size_t ii = 0; ii < columns.size(); ++ii )
         m_symbolList->InsertColumn( static_cast<long>( ii ), columns[ii], wxLIST_FORMAT_LEFT, FromDIP( widths[ii] ) );
 
+    m_symbolList->ShowSortIndicator( static_cast<int>( m_sortColumn ), m_isSortAscending );
     m_symbolList->SetMinSize( wxSize( -1, FromDIP( 60 ) ) );
     outer->Add( m_symbolList, 1, wxEXPAND | wxALL, 4 );
 
@@ -149,8 +171,30 @@ PANEL_SCH_LIBRARY::PANEL_SCH_LIBRARY( SYMBOL_EDIT_FRAME* aFrame ) :
                         } );
     m_symbolList->Bind( wxEVT_LIST_ITEM_SELECTED, &PANEL_SCH_LIBRARY::onSymbolSelected, this );
     m_symbolList->Bind( wxEVT_LIST_ITEM_ACTIVATED, &PANEL_SCH_LIBRARY::onSymbolActivated, this );
+    m_symbolList->Bind( wxEVT_LIST_COL_CLICK, &PANEL_SCH_LIBRARY::onColumnClicked, this );
+    m_maskBox->Bind( wxEVT_TEXT,
+                     [this]( wxCommandEvent& )
+                     {
+                         applyMaskAndSort();
+                     } );
+    m_maskBox->Bind( wxEVT_COMBOBOX,
+                     [this]( wxCommandEvent& )
+                     {
+                         applyMaskAndSort();
+                     } );
+    m_maskBox->Bind( wxEVT_TEXT_ENTER,
+                     [this]( wxCommandEvent& )
+                     {
+                         rememberMask();
+                         applyMaskAndSort();
+                     } );
+    m_maskClearButton->Bind( wxEVT_BUTTON,
+                             [this]( wxCommandEvent& )
+                             {
+                                 SetMask( wxS( "*" ) );
+                             } );
 
-    // Place also needs the schematic editor open, which nothing tells the panel, so the states come from UpdateUI
+    // The states come from UpdateUI, which sees the chosen symbol and the library as they are
     m_placeButton->Bind( wxEVT_UPDATE_UI,
                          [this]( wxUpdateUIEvent& aEvent )
                          {
@@ -192,8 +236,75 @@ void PANEL_SCH_LIBRARY::ReloadLibrary()
             symbols.push_back( symbol );
     }
 
-    m_rows = SchLibrarySymbolRows( symbols );
+    m_libraryRows = SchLibrarySymbolRows( symbols );
+    applyMaskAndSort();
+}
+
+
+void PANEL_SCH_LIBRARY::applyMaskAndSort()
+{
+    wxString mask = m_maskBox->GetValue();
+
+    m_rows.clear();
+
+    for( const SCH_LIBRARY_SYMBOL_ROW& row : m_libraryRows )
+    {
+        if( SchLibraryRowMatchesMask( row, mask ) )
+            m_rows.push_back( row );
+    }
+
+    SortSchLibraryRows( m_rows, m_sortColumn, m_isSortAscending );
     rebuildList();
+}
+
+
+void PANEL_SCH_LIBRARY::SetMask( const wxString& aMask )
+{
+    m_maskBox->ChangeValue( aMask );
+    applyMaskAndSort();
+}
+
+
+void PANEL_SCH_LIBRARY::rememberMask()
+{
+    static const unsigned MASKS_REMEMBERED = 10;
+
+    wxString mask = m_maskBox->GetValue();
+    mask.Trim().Trim( false );
+
+    if( mask.IsEmpty() || mask == wxS( "*" ) )
+        return;
+
+    int existing = m_maskBox->FindString( mask, true );
+
+    if( existing != wxNOT_FOUND )
+        m_maskBox->Delete( static_cast<unsigned>( existing ) );
+
+    m_maskBox->Insert( mask, 0 );
+
+    while( m_maskBox->GetCount() > MASKS_REMEMBERED )
+        m_maskBox->Delete( m_maskBox->GetCount() - 1 );
+
+    m_maskBox->ChangeValue( mask );
+}
+
+
+void PANEL_SCH_LIBRARY::SortBy( SCH_LIBRARY_COLUMN aColumn, bool aIsAscending )
+{
+    m_sortColumn = aColumn;
+    m_isSortAscending = aIsAscending;
+    m_symbolList->ShowSortIndicator( static_cast<int>( aColumn ), aIsAscending );
+    applyMaskAndSort();
+}
+
+
+void PANEL_SCH_LIBRARY::onColumnClicked( wxListEvent& aEvent )
+{
+    SCH_LIBRARY_COLUMN column =
+            aEvent.GetColumn() == 1 ? SCH_LIBRARY_COLUMN::DESCRIPTION : SCH_LIBRARY_COLUMN::DESIGN_ITEM_ID;
+
+    // The same header again turns the order round; another starts it ascending
+    SortBy( column, column == m_sortColumn ? !m_isSortAscending : true );
 }
 
 
@@ -283,7 +394,22 @@ void PANEL_SCH_LIBRARY::onSymbolActivated( wxListEvent& aEvent )
         return;
 
     m_selectedName = m_rows[index].m_designItemId;
-    loadSelected();
+    ShowSelectedProperties();
+}
+
+
+void PANEL_SCH_LIBRARY::ShowSelectedProperties()
+{
+    if( !loadSelected() )
+        return;
+
+    // With nothing selected on the canvas, the Properties panel shows the symbol itself
+    m_frame->GetToolManager()->RunAction( ACTIONS::selectionClear );
+
+    PROPERTIES_PANEL* properties = m_frame->GetPropertiesPanel();
+
+    if( properties && !properties->IsShownOnScreen() )
+        m_frame->ToggleProperties();
 }
 
 
@@ -337,7 +463,45 @@ void PANEL_SCH_LIBRARY::FollowEditor()
 
 bool PANEL_SCH_LIBRARY::canPlace() const
 {
-    return hasSelection() && m_frame->Kiway().Player( FRAME_SCH, false ) != nullptr;
+    // With no schematic editor open, Place opens one (openSchematicEditor)
+    return hasSelection();
+}
+
+
+bool PANEL_SCH_LIBRARY::openSchematicEditor()
+{
+    KIWAY_PLAYER* schematicEditor = m_frame->Kiway().Player( FRAME_SCH, false );
+
+    if( schematicEditor && schematicEditor->IsShown() )
+        return true;
+
+    schematicEditor = m_frame->Kiway().Player( FRAME_SCH, true );
+
+    if( !schematicEditor )
+        return false;
+
+    // A hidden editor may not have the document loaded, as the project manager knows when it shows one: open the
+    // project's root sheet, made when it does not exist yet as Altium made Sheet1, or with no project the editor's
+    // own new untitled schematic
+    if( !schematicEditor->IsShown() )
+    {
+        wxString schematic =
+                SchLibraryPlaceSchematic( m_frame->Prj().GetProjectFullName(), m_frame->Prj().IsNullProject() );
+
+        if( !schematic.IsEmpty() && !schematicEditor->OpenProjectFiles( { schematic }, KICTL_CREATE ) )
+        {
+            schematicEditor->Destroy();
+            return false;
+        }
+
+        schematicEditor->Show( true );
+    }
+
+    if( schematicEditor->IsIconized() )
+        schematicEditor->Iconize( false );
+
+    schematicEditor->Raise();
+    return true;
 }
 
 
@@ -350,7 +514,7 @@ void PANEL_SCH_LIBRARY::updateButtons()
 void PANEL_SCH_LIBRARY::PlaceSelected()
 {
     // Add Symbol to Schematic places the symbol on the canvas, in the unit and body style shown
-    if( loadSelected() )
+    if( loadSelected() && openSchematicEditor() )
         m_frame->GetToolManager()->RunAction( SCH_ACTIONS::addSymbolToSchematic );
 }
 
@@ -371,11 +535,13 @@ void PANEL_SCH_LIBRARY::DeleteSelected()
     if( m_selectedName.IsEmpty() )
         return;
 
-    if( !IsOK( m_frame,
-               wxString::Format( _( "Delete the symbol '%s' from the library '%s'?" ), m_selectedName, m_library ) ) )
-    {
+    // Altium's "Confirm" box, Yes and No
+    KICAD_MESSAGE_DIALOG confirm( m_frame, SchLibraryDeletePrompt( m_selectedName, m_library ), _( "Confirm" ),
+                                  wxOK | wxCANCEL | wxOK_DEFAULT | wxCENTRE | wxICON_QUESTION );
+    confirm.SetOKCancelLabels( _( "&Yes" ), _( "&No" ) );
+
+    if( confirm.ShowModal() != wxID_OK )
         return;
-    }
 
     // The editor's Delete Symbol acts on the tree's selection, and keeps the library unsaved until it is saved
     m_frame->GetLibTree()->SelectLibId( LIB_ID( m_library, m_selectedName ) );

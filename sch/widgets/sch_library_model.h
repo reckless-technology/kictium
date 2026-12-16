@@ -48,4 +48,33 @@ std::vector<SCH_LIBRARY_SYMBOL_ROW> SchLibrarySymbolRows( const std::vector<cons
 /// The names of the list's columns, in order.
 std::vector<wxString> SchLibrarySymbolColumns();
 
+/// The list's columns, in order.
+enum class SCH_LIBRARY_COLUMN
+{
+    DESIGN_ITEM_ID,
+    DESCRIPTION
+};
+
+/**
+ * Sort \a aRows by \a aColumn, as a click on its header does: numbers in the text compared as numbers and case ignored,
+ * rows with equal text in Design Item ID order.
+ */
+void SortSchLibraryRows( std::vector<SCH_LIBRARY_SYMBOL_ROW>& aRows, SCH_LIBRARY_COLUMN aColumn, bool aIsAscending );
+
+/**
+ * Whether the mask box lets \a aRow be listed. The mask is matched against the Design Item ID with case ignored: an
+ * empty mask or "*" lists every row; a mask with * or ? is a wildcard pattern for the whole name; any other text is
+ * looked for anywhere in the name.
+ */
+bool SchLibraryRowMatchesMask( const SCH_LIBRARY_SYMBOL_ROW& aRow, const wxString& aMask );
+
+/// The question Delete asks before it removes \a aSymbolName from \a aLibraryNickname, in Altium's words.
+wxString SchLibraryDeletePrompt( const wxString& aSymbolName, const wxString& aLibraryNickname );
+
+/**
+ * The schematic Place opens when the schematic editor is not open: the root sheet of the project loaded (its
+ * \a aProjectFullName with the schematic's extension), or empty when \a aIsNullProject, for a new untitled schematic.
+ */
+wxString SchLibraryPlaceSchematic( const wxString& aProjectFullName, bool aIsNullProject );
+
 #endif // SCH_LIBRARY_MODEL_H
