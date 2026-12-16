@@ -102,6 +102,7 @@ PANEL_SYMBOL_MODELS::PANEL_SYMBOL_MODELS( SYMBOL_EDIT_FRAME* aFrame ) :
         m_preview( nullptr ),
         m_preview3D( nullptr ),
         m_isShown3D( true ),
+        m_is3DUnavailable( false ),
         m_isPreviewShown( false )
 {
     wxBoxSizer* outer = new wxBoxSizer( wxHORIZONTAL );
@@ -301,22 +302,37 @@ void PANEL_SYMBOL_MODELS::showFootprint()
                    && !footprintId.GetLibNickname().empty();
 
     wxWindow* shown = nullptr;
+    wxString  why;
 
     if( isValid && is3D )
     {
         // Made when there is first a footprint to show in 3D, as it loads the PCB code and a GL canvas
-        if( !m_preview3D )
+        if( !m_preview3D && !m_is3DUnavailable )
         {
             m_preview3D = FOOTPRINT_3D_PREVIEW_PANEL_BASE::Create( this, m_frame->Kiway() );
+            m_is3DUnavailable = !m_preview3D;
 
             if( m_preview3D )
                 m_previewSizer->Insert( 0, m_preview3D->GetWindow(), 1, wxEXPAND );
         }
 
-        if( m_preview3D && m_preview3D->DisplayFootprint( footprintId ) )
-            shown = m_preview3D->GetWindow();
+        if( m_preview3D )
+        {
+            if( m_preview3D->DisplayFootprint( footprintId ) )
+                shown = m_preview3D->GetWindow();
+            else
+                why = _( "The footprint was not found" );
+        }
+        else
+        {
+            // No 3D view on this machine: the 2D one, with the toggle down to say so
+            is3D = false;
+            m_isShown3D = false;
+            m_2DButton->SetValue( true );
+        }
     }
-    else if( isValid )
+
+    if( isValid && !is3D )
     {
         if( !m_preview )
         {
@@ -327,9 +343,14 @@ void PANEL_SYMBOL_MODELS::showFootprint()
 
         if( m_preview->IsInitialized() )
         {
+            // The widget says itself when the footprint cannot be read
             m_preview->ClearStatus();
             m_preview->DisplayFootprint( footprintId );
             shown = m_preview;
+        }
+        else
+        {
+            why = _( "The footprint preview is not available" );
         }
     }
 
@@ -338,7 +359,7 @@ void PANEL_SYMBOL_MODELS::showFootprint()
     else if( !isValid )
         m_previewStatus->SetLabel( _( "The footprint is not named with its library" ) );
     else if( !shown )
-        m_previewStatus->SetLabel( _( "The footprint was not found" ) );
+        m_previewStatus->SetLabel( why );
 
     m_isPreviewShown = shown != nullptr;
 

@@ -105,7 +105,8 @@ private:
     FOOTPRINT_PREVIEW_WIDGET*        m_preview;   ///< the 2D view, made when there is first a footprint to show in 2D
     FOOTPRINT_3D_PREVIEW_PANEL_BASE* m_preview3D; ///< the 3D view, made when there is first one to show in 3D
     bool                             m_isShown3D; ///< the view the shown footprint is in
-    bool                             m_isPreviewShown; ///< a view, not the status text, is shown
+    bool                             m_is3DUnavailable; ///< no 3D view could be made: 2D is shown instead
+    bool                             m_isPreviewShown;  ///< a view, not the status text, is shown
 };
 
 #endif // PANEL_SYMBOL_MODELS_H
