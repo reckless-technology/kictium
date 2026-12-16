@@ -30,6 +30,7 @@
 #include <lset.h>
 #include <pcb_base_frame.h>
 #include <settings/color_settings.h>
+#include <update_from_libraries_model.h>
 #include <widgets/split_button.h>
 
 
@@ -99,8 +100,8 @@ DIALOG_UPDATE_FROM_PCB_LIBRARIES_OPTIONS::DIALOG_UPDATE_FROM_PCB_LIBRARIES_OPTIO
         m_layerList->AppendItem( row );
     };
 
-    // The board's layers in its own order, then the two hole rows, every one ticked as Altium opens the dialog
-    for( PCB_LAYER_ID layer : board->GetEnabledLayers().UIOrder() )
+    // The board's used layers in its own order, then the two hole rows, every one ticked as Altium opens the dialog
+    for( PCB_LAYER_ID layer : UsedBoardLayers( *board ).UIOrder() )
     {
         m_layers.push_back( layer );
         addRow( board->GetLayerName( layer ), colors->GetColor( layer ) );
@@ -190,13 +191,14 @@ void DIALOG_UPDATE_FROM_PCB_LIBRARIES_OPTIONS::SetIncluded( bool aIsIncluded, bo
 
 FOOTPRINT_DIFF_LAYERS DIALOG_UPDATE_FROM_PCB_LIBRARIES_OPTIONS::GetLayers() const
 {
+    // A layer not listed (used by a library footprint alone) is compared: only a row unticked leaves its layer out
     FOOTPRINT_DIFF_LAYERS layers;
-    layers.m_layers = LSET();
+    layers.m_layers = LSET::AllLayersMask();
 
     for( size_t row = 0; row < m_layers.size(); ++row )
     {
-        if( isIncluded( static_cast<int>( row ) ) )
-            layers.m_layers.set( m_layers[row] );
+        if( !isIncluded( static_cast<int>( row ) ) )
+            layers.m_layers.reset( m_layers[row] );
     }
 
     layers.m_isPadHolesIncluded = isIncluded( m_padHolesRow );

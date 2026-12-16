@@ -1973,9 +1973,11 @@ whose letter was L, is now `T` `B`.
   listed, a moved one twice ("PCB: ..." and "Library: ..."), with its layers and whether it is drilled. The library copy
   is placed, turned and flipped as the board's; the comparisons are the library parity check's. Texts are not
   compared: a designator moved on the board stays the board's, as Altium kept it.
-- **Options** (`dialog_update_from_pcb_libraries_options`): Layers To Include, the board's layers then Pad Holes and Via
-  Holes with their colors, all ticked; Include All with its menu (Include All, Include None, Include Selected, Don't
-  Include Selected); Update All Footprints, which updates every component that differs without the comparison.
+- **Options** (`dialog_update_from_pcb_libraries_options`): Layers To Include, the board's used layers (those its
+  footprints, drawings, tracks and zones are on; `UsedBoardLayers`) then Pad Holes and Via Holes with their colors, all
+  ticked, as Altium lists them; a layer only a library footprint uses is not listed and is compared; Include All with
+  its menu (Include All, Include None, Include Selected, Don't Include Selected); Update All Footprints, which updates
+  every component that differs without the comparison.
 - **The comparison window** (`dialog_update_from_pcb_libraries`): the parts list (Selected, Designator, Footprint,
   Library Footprint, Path shortened as Altium shortens it, Match, Update ticked for a mismatch) under its count; Update
   All with Update None under its arrow; Difference Details for the chosen component, a tab for all layers and one per
