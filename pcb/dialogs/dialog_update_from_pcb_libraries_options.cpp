@@ -18,6 +18,7 @@
 #include "dialog_update_from_pcb_libraries_options.h"
 
 #include <wx/bitmap.h>
+#include <wx/brush.h>
 #include <wx/button.h>
 #include <wx/dataview.h>
 #include <wx/dcmemory.h>
