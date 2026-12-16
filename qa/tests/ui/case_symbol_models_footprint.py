@@ -49,11 +49,14 @@ TOGGLE_FROM_TOP = 34
 # A drawn footprint has its pads in a strong color in both views; the 3D view draws the board under it in a dark green,
 # and the 2D view its courtyard in lavender; the status text that stands in for a view ("The footprint was not found",
 # "There is no preview available") is a warm grey on the panel, red the strongest of its channels. A pixel counts when
-# it is strongly colored or green or blue leads the other two channels. The counted pixels must also span at least half
-# the preview's width or height, so a footprint drawn as a postage stamp in a strip of the area fails too.
+# it is strongly colored or green or blue leads the other two channels. The counted pixels must also span a good share
+# of the preview's width or height, so a footprint drawn as a postage stamp in a strip of the area fails too.
 SATURATION = 80
 CHANNEL_LEAD = 12
-MINIMUM_SPAN = 0.5
+# How much of the preview's width or height the counted pixels must span, by view: the 2D view fits the footprint's
+# texts too, which leaves its pads and courtyard about two fifths of the height; a view squeezed into a strip of the
+# area spans well under either
+MINIMUM_SPAN = { '3D': 0.5, '2D': 0.35 }
 
 
 def preview_region( session, top ):
@@ -92,12 +95,12 @@ def check_footprint_drawn( session, top, view ):
     while time.monotonic() < deadline:
         span = drawn_span( session, region )
 
-        if max( span ) >= MINIMUM_SPAN:
+        if max( span ) >= MINIMUM_SPAN[view]:
             break
 
         time.sleep( 0.5 )
 
-    session.check( max( span ) >= MINIMUM_SPAN,
+    session.check( max( span ) >= MINIMUM_SPAN[view],
                    'the %s preview drew no footprint across its area (it spans %.0f%% of the width and %.0f%% of '
                    'the height): it shows a status text, or draws the footprint too small'
                    % ( view, span[0] * 100, span[1] * 100 ) )
