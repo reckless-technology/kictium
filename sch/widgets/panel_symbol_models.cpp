@@ -147,9 +147,10 @@ PANEL_SYMBOL_MODELS::PANEL_SYMBOL_MODELS( SYMBOL_EDIT_FRAME* aFrame ) :
     // there is a footprint to show; until then it says why it is empty
     wxBoxSizer* previewColumn = new wxBoxSizer( wxVERTICAL );
     wxBoxSizer* toggleRow = new wxBoxSizer( wxHORIZONTAL );
+    // The toggle names the view it switches to, so its state reads without telling a pressed shade from a raised one
     m_2DButton = new wxToggleButton( this, wxID_ANY, _( "2D" ), wxDefaultPosition, wxDefaultSize, wxBU_EXACTFIT );
     m_2DButton->SetName( wxS( "SymbolModels2D" ) );
-    m_2DButton->SetToolTip( _( "Show the footprint in 2D instead of 3D" ) );
+    m_2DButton->SetToolTip( _( "Show the footprint in 2D" ) );
     toggleRow->AddStretchSpacer();
     toggleRow->Add( m_2DButton, 0 );
     previewColumn->Add( toggleRow, 0, wxEXPAND | wxBOTTOM, 2 );
@@ -343,6 +344,9 @@ void PANEL_SYMBOL_MODELS::showFootprint()
         {
             m_preview = new FOOTPRINT_PREVIEW_WIDGET( this, m_frame->Kiway() );
             m_preview->SetUserUnits( m_frame->GetUserUnits() );
+
+            // The preview is short and wide, so the reference and value above and below the body need fitting too
+            m_preview->SetFitIncludesTexts( true );
             m_previewSizer->Insert( 0, m_preview, 1, wxEXPAND );
         }
 
@@ -375,6 +379,20 @@ void PANEL_SYMBOL_MODELS::showFootprint()
         m_previewSizer->Show( m_preview3D->GetWindow(), m_preview3D->GetWindow() == shown );
 
     m_previewSizer->Show( m_statusSizer, !shown );
+
+    if( m_is3DUnavailable )
+    {
+        m_2DButton->SetLabel( _( "3D" ) );
+        m_2DButton->SetToolTip( _( "No 3D view can be made on this computer" ) );
+        m_2DButton->Enable( false );
+    }
+    else
+    {
+        m_2DButton->SetLabel( m_2DButton->GetValue() ? _( "3D" ) : _( "2D" ) );
+        m_2DButton->SetToolTip( m_2DButton->GetValue() ? _( "Show the footprint in 3D" )
+                                                       : _( "Show the footprint in 2D" ) );
+    }
+
     Layout();
 }
 

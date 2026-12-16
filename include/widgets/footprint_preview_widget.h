@@ -77,6 +77,9 @@ public:
      */
     void SetPinFunctions( const std::map<wxString, wxString>& aPinFunctions );
 
+    /// Fit the view to the footprint's texts as well as its body (FOOTPRINT_PREVIEW_PANEL_BASE::SetFitIncludesTexts)
+    void SetFitIncludesTexts( bool aDoesFitIncludeTexts );
+
     /**
      * Set the currently displayed footprint. Any footprint passed in here *MUST* have been
      * passed to CacheFootprint before.
@@ -123,6 +126,12 @@ public:
      * @param aPinFunctions a map from pin_number to pin_function
      */
     virtual void SetPinFunctions( const std::map<wxString, wxString>& aPinFunctions ) = 0;
+
+    /**
+     * Fit the view to the footprint's texts as well as its body, for a preview too short for the texts to fall inside
+     * the usual margin.  By default only a footprint of texts alone is fitted to them.
+     */
+    virtual void SetFitIncludesTexts( [[maybe_unused]] bool aDoesFitIncludeTexts ) {}
 
     /**
      * Set the currently displayed footprint. Any footprint passed in here *MUST* have been
