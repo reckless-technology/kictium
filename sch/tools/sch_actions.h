@@ -99,6 +99,7 @@ public:
     static TOOL_ACTION drawTextBox;
     static TOOL_ACTION drawTable;
     static TOOL_ACTION drawRectangle;
+    static TOOL_ACTION drawRoundRectangle;
     static TOOL_ACTION drawCircle;
     static TOOL_ACTION drawEllipse;
     static TOOL_ACTION drawEllipseArc;

@@ -172,6 +172,7 @@ int EE_GRAPHIC_TOOL::DrawShape( const TOOL_EVENT& aEvent )
     int  defaultTextSize = getDefaultTextSize();
     bool isTextBox = aEvent.IsAction( &SCH_ACTIONS::drawTextBox ) || aEvent.IsAction( &SCH_ACTIONS::drawSymbolTextBox );
     bool isLineTool = aEvent.IsAction( &SCH_ACTIONS::drawSymbolLines );
+    bool isRoundRectangle = aEvent.IsAction( &SCH_ACTIONS::drawRoundRectangle );
     SHAPE_T type = isTextBox ? SHAPE_T::RECTANGLE : aEvent.Parameter<SHAPE_T>();
 
     if( m_inDrawingTool )
@@ -197,6 +198,17 @@ int EE_GRAPHIC_TOOL::DrawShape( const TOOL_EVENT& aEvent )
     auto setCursor = [&]()
     {
         frame()->GetCanvas()->SetCurrentCursor( KICURSOR::PENCIL );
+    };
+
+    // A round rectangle's corners take 50 mils, or as much as the rectangle has room for while it is small; the
+    // radius is the rectangle's Corner Radius in the Properties panel afterward
+    auto roundCorners = [&]()
+    {
+        if( !isRoundRectangle || !item || item->GetShape() != SHAPE_T::RECTANGLE )
+            return;
+
+        int shorterSide = std::min( std::abs( item->GetRectangleWidth() ), std::abs( item->GetRectangleHeight() ) );
+        item->SetCornerRadius( std::min( schIUScale.MilsToIU( 50 ), shorterSide / 2 ) );
     };
 
     auto cleanup = [&]()
@@ -361,6 +373,7 @@ int EE_GRAPHIC_TOOL::DrawShape( const TOOL_EVENT& aEvent )
                     m_lastFillColor = item->GetFillColor();
                 }
 
+                roundCorners();
                 m_selectionTool->AddItemToSel( item.get() );
 
                 SCH_COMMIT commit( m_toolMgr );
@@ -389,6 +402,7 @@ int EE_GRAPHIC_TOOL::DrawShape( const TOOL_EVENT& aEvent )
         else if( item && ( evt->IsAction( &ACTIONS::refreshPreview ) || evt->IsMotion() ) )
         {
             item->CalcEdit( cursorPos );
+            roundCorners();
             m_view->ClearPreview();
             m_view->AddToPreview( item->Clone() );
 
@@ -1174,6 +1188,7 @@ void EE_GRAPHIC_TOOL::setTransitions()
 {
     // clang-format off
     Go( &EE_GRAPHIC_TOOL::DrawShape,        SCH_ACTIONS::drawRectangle.MakeEvent() );
+    Go( &EE_GRAPHIC_TOOL::DrawShape,        SCH_ACTIONS::drawRoundRectangle.MakeEvent() );
     Go( &EE_GRAPHIC_TOOL::DrawShape,        SCH_ACTIONS::drawCircle.MakeEvent() );
     Go( &EE_GRAPHIC_TOOL::DrawShape,        SCH_ACTIONS::drawEllipse.MakeEvent() );
     Go( &EE_GRAPHIC_TOOL::DrawEllipseArc,   SCH_ACTIONS::drawEllipseArc.MakeEvent() );

@@ -43,6 +43,7 @@ const std::vector<MENU_TREE_ROW>& tableRows()
         { "P E", "sch.InteractiveDrawing.drawEllipse", true },
         { "P L", "sch.SymbolDrawing.drawSymbolLines", true },
         { "P R", "sch.InteractiveDrawing.drawRectangle", true },
+        { "P O", "sch.InteractiveDrawing.drawRoundRectangle", true },
         { "P Y", "sch.SymbolDrawing.drawSymbolPolygon", true },
         { "P B", "sch.InteractiveDrawing.drawBezier", true },
         { "P T", "sch.SymbolDrawing.placeSymbolText", true },
@@ -218,8 +219,9 @@ BOOST_AUTO_TEST_CASE( ThePlaceMenuHasDrawingItemsAndPinsOnly )
 
     for( const TOOL_ACTION* drawing :
          { &SCH_ACTIONS::drawArc, &SCH_ACTIONS::drawCircle, &SCH_ACTIONS::drawEllipseArc, &SCH_ACTIONS::drawEllipse,
-           &SCH_ACTIONS::drawSymbolLines, &SCH_ACTIONS::drawRectangle, &SCH_ACTIONS::drawSymbolPolygon,
-           &SCH_ACTIONS::drawBezier, &SCH_ACTIONS::placeSymbolText, &SCH_ACTIONS::drawSymbolTextBox } )
+           &SCH_ACTIONS::drawSymbolLines, &SCH_ACTIONS::drawRectangle, &SCH_ACTIONS::drawRoundRectangle,
+           &SCH_ACTIONS::drawSymbolPolygon, &SCH_ACTIONS::drawBezier, &SCH_ACTIONS::placeSymbolText,
+           &SCH_ACTIONS::drawSymbolTextBox } )
     {
         bool isListed = std::any_of( place->m_children.begin(), place->m_children.end(),
                                      [&]( const MENU_DEF& aChild )
