@@ -46,8 +46,12 @@ DestinationLibraries( const std::vector<wxString>& aLibraries, const wxString& a
                       const std::function<bool( const wxString& aLibrary )>&     aIsReadOnly,
                       const std::function<wxString( const wxString& aLibrary )>& aPathOf );
 
-/// Move's question before it starts: the component and both libraries named, and what happens to the source.
+/**
+ * Move's question before it starts: the component and both libraries named, and what happens to the source. Move saves
+ * the whole destination library, so when \a aIsDestinationModified it also says the destination's unsaved changes are
+ * saved with it.
+ */
 wxString MoveComponentPrompt( const wxString& aSymbolName, const wxString& aSourceLibrary,
-                              const wxString& aDestinationLibrary );
+                              const wxString& aDestinationLibrary, bool aIsDestinationModified );
 
 #endif // DESTINATION_LIBRARY_H

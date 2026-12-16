@@ -48,10 +48,20 @@ DestinationLibraries( const std::vector<wxString>& aLibraries, const wxString& a
 
 
 wxString MoveComponentPrompt( const wxString& aSymbolName, const wxString& aSourceLibrary,
-                              const wxString& aDestinationLibrary )
+                              const wxString& aDestinationLibrary, bool aIsDestinationModified )
 {
-    return wxString::Format( _( "Move component [%s] from library %s to library %s?\n\n"
-                                "%s is saved with the component, and the component is then removed from %s, which "
-                                "is left to be saved." ),
-                             aSymbolName, aSourceLibrary, aDestinationLibrary, aDestinationLibrary, aSourceLibrary );
+    wxString prompt =
+            wxString::Format( _( "Move component [%s] from library %s to library %s?\n\n"
+                                 "%s is saved with the component, and the component is then removed from "
+                                 "%s, which is left to be saved." ),
+                              aSymbolName, aSourceLibrary, aDestinationLibrary, aDestinationLibrary, aSourceLibrary );
+
+    if( aIsDestinationModified )
+    {
+        prompt += wxS( "\n\n" );
+        prompt += wxString::Format( _( "Library %s has unsaved changes, which will be saved with it." ),
+                                    aDestinationLibrary );
+    }
+
+    return prompt;
 }

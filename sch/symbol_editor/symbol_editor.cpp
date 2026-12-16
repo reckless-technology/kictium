@@ -1124,8 +1124,12 @@ void SYMBOL_EDIT_FRAME::CopySymbolToLibrary( bool aIsMove )
 
     wxString destination = dialog.GetDestination();
 
-    if( aIsMove && !IsOK( this, MoveComponentPrompt( UnescapeString( symbolName ), sourceLibrary, destination ) ) )
+    if( aIsMove
+        && !IsOK( this, MoveComponentPrompt( UnescapeString( symbolName ), sourceLibrary, destination,
+                                             m_libMgr->IsLibraryModified( destination ) ) ) )
+    {
         return;
+    }
 
     // Names already in the destination, the symbol's own or its parents', are overwritten or renamed as Save Copy As
     // asks
