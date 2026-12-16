@@ -168,12 +168,13 @@ MENU_DEF SymbolMenuBar()
                                          M::Item( _( "Symbol Anc&hor" ), SCH_ACTIONS::placeSymbolAnchor ) } );
 
     // Tools, in Altium's live order, then the commands KiCad's symbol editor adds. The letters of Altium's entries that
-    // are not built yet (Symbol Wizard B, Move Component M, Model Manager A, Document Options D) stay free.
+    // are not built yet (Symbol Wizard B, Model Manager A, Document Options D) stay free.
     M tools = M::Submenu( _( "&Tools" ),
                           { M::Item( _( "New &Component..." ), SCH_ACTIONS::newSymbol ),
                             M::Item( _( "&Remove Component" ), SCH_ACTIONS::deleteSymbol ),
                             M::Separator(),
-                            M::Item( _( "Cop&y Component..." ), SCH_ACTIONS::saveSymbolCopyAs ),
+                            M::Item( _( "Cop&y Component..." ), SCH_ACTIONS::copySymbolToLibrary ),
+                            M::Item( _( "&Move Component..." ), SCH_ACTIONS::moveSymbolToLibrary ),
                             M::Separator(),
                             M::Item( _( "Ne&w Part" ), SCH_ACTIONS::newSymbolUnit ),
                             M::Item( _( "Remove Par&t" ), SCH_ACTIONS::removeSymbolUnit ),
@@ -222,9 +223,6 @@ const std::vector<MENU_OMISSION>& SymbolMenuOmissions()
     static const std::vector<MENU_OMISSION> omissions = {
         { "T B (Symbol Wizard)", nullptr,
           "built in a later #303 piece; until then the Pin Table (Edit) enters the pins as rows" },
-        { "T M (Move Component)", nullptr,
-          "built in a later #303 piece; until then Copy Component copies it to another library and Remove Component "
-          "removes it here" },
         { "T A (Model Manager)", nullptr,
           "built in a later #303 piece; until then the Editor pane lists the symbol's footprint and simulation model" },
         { "T D (Document Options)", nullptr,

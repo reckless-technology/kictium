@@ -19,6 +19,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <optional>
+
 #include <pgm_base.h>
 #include <clipboard.h>
 #include <confirm.h>
@@ -34,12 +36,14 @@
 #include <template_fieldnames.h>
 #include <wildcards_and_files_ext.h>
 #include <lib_symbol_library_manager.h>
+#include <libraries/library_manager.h>
 #include <symbol_tree_pane.h>
 #include <project/project_file.h>
 #include <richio.h>
 #include <widgets/lib_tree.h>
 #include <sch_io/kicad_legacy/sch_io_kicad_legacy.h>
 #include <sch_io/kicad_sexpr/sch_io_kicad_sexpr.h>
+#include <dialogs/dialog_destination_library.h>
 #include <dialogs/dialog_lib_new_symbol.h>
 #include <eda_list_dialog.h>
 #include <set>
@@ -51,6 +55,7 @@
 #include <kiplatform/io.h>
 #include <kiplatform/ui.h>
 #include <string_utils.h>
+#include <symbol_editor/destination_library.h>
 #include "symbol_saveas_type.h"
 #include <widgets/symbol_library_save_as_filedlg_hook.h>
 #include <io/kicad/kicad_io_utils.h>
@@ -694,10 +699,16 @@ public:
 
             newNames.push_back( newName );
             m_libMgr.UpdateSymbol( &new_symbol, aNewLibName );
+
+            if( i == 0 )
+                m_leafName = newName;
         }
 
         return true;
     }
+
+    /// The name the symbol that was named was saved under, after any rename to resolve a conflict.
+    const wxString& GetLeafName() const { return m_leafName; }
 
 private:
     wxString resolveConflict( const wxString& proposed, const wxString& aNewLibName ) const
@@ -735,6 +746,7 @@ private:
     LIB_SYMBOL_LIBRARY_MANAGER& m_libMgr;
     CONFLICT_STRATEGY           m_strategy;
     bool                        m_valueFollowsName;
+    wxString                    m_leafName;
 };
 
 
@@ -1052,6 +1064,129 @@ void SYMBOL_EDIT_FRAME::saveSymbolCopyAs( bool aOpenCopy )
 
     if( aOpenCopy )
         LoadSymbol( params.m_SymbolName, params.m_LibraryName, 1 );
+}
+
+
+void SYMBOL_EDIT_FRAME::CopySymbolToLibrary( bool aIsMove )
+{
+    LIB_SYMBOL* symbol = getTargetSymbol();
+
+    if( !symbol )
+        return;
+
+    LIB_ID   sourceId = symbol->GetLibId();
+    wxString symbolName = sourceId.GetLibItemName();
+    wxString sourceLibrary = sourceId.GetLibNickname();
+    bool     valueFollowsName = symbol->GetValueField().GetText() == symbolName;
+
+    if( aIsMove && ( sourceLibrary.IsEmpty() || m_libMgr->IsLibraryReadOnly( sourceLibrary ) ) )
+    {
+        DisplayErrorMessage( this,
+                             wxString::Format( _( "Component [%s] cannot be moved: its library cannot be changed. "
+                                                  "Copy Component copies it." ),
+                                               UnescapeString( symbolName ) ) );
+        return;
+    }
+
+    wxArrayString derived;
+
+    // Moving a base symbol would leave the symbols derived from it in the source with no base
+    if( aIsMove && m_libMgr->GetDerivedSymbolNames( symbolName, sourceLibrary, derived ) > 0 )
+    {
+        DisplayErrorMessage( this, wxString::Format( _( "Component [%s] cannot be moved: other components in library "
+                                                        "%s are derived from it. Move them first, or flatten them." ),
+                                                     UnescapeString( symbolName ), sourceLibrary ) );
+        return;
+    }
+
+    std::vector<wxString> libraries;
+
+    for( const wxString& library : m_libMgr->GetLibraryNames() )
+        libraries.push_back( library );
+
+    LIBRARY_MANAGER&                 manager = Pgm().GetLibraryManager();
+    std::vector<DESTINATION_LIBRARY> destinations = DestinationLibraries(
+            libraries, sourceLibrary,
+            [this]( const wxString& aLibrary )
+            {
+                return m_libMgr->IsLibraryReadOnly( aLibrary );
+            },
+            [&manager]( const wxString& aLibrary ) -> wxString
+            {
+                std::optional<wxString> uri = manager.GetFullURI( LIBRARY_TABLE_TYPE::SYMBOL, aLibrary, true );
+                return uri ? *uri : wxString();
+            } );
+
+    DIALOG_DESTINATION_LIBRARY dialog( this, destinations );
+
+    if( dialog.ShowModal() != wxID_OK || dialog.GetDestination().IsEmpty() )
+        return;
+
+    wxString destination = dialog.GetDestination();
+
+    if( aIsMove && !IsOK( this, MoveComponentPrompt( UnescapeString( symbolName ), sourceLibrary, destination ) ) )
+        return;
+
+    // Names already in the destination, the symbol's own or its parents', are overwritten or renamed as Save Copy As
+    // asks
+    auto                  strategy = SYMBOL_SAVE_AS_HANDLER::CONFLICT_STRATEGY::OVERWRITE;
+    std::vector<wxString> conflicts =
+            CheckForParentalChainConflicts( *m_libMgr, *symbol, false, symbolName, destination );
+
+    if( !conflicts.empty() )
+    {
+        wxString msg = wxString::Format( _( "These components already exist in library %s:\n" ), destination );
+
+        for( const wxString& conflict : conflicts )
+            msg += wxString::Format( wxS( "  %s\n" ), UnescapeString( conflict ) );
+
+        msg += _( "\nDo you want to overwrite them, or give the new ones other names?" );
+
+        KIDIALOG conflictDialog( this, msg, _( "Confirmation" ), wxYES_NO | wxCANCEL | wxICON_WARNING );
+        conflictDialog.SetYesNoCancelLabels( _( "Overwrite" ), _( "Rename" ), _( "Cancel" ) );
+
+        switch( conflictDialog.ShowModal() )
+        {
+        case wxID_YES: strategy = SYMBOL_SAVE_AS_HANDLER::CONFLICT_STRATEGY::OVERWRITE; break;
+        case wxID_NO: strategy = SYMBOL_SAVE_AS_HANDLER::CONFLICT_STRATEGY::RENAME; break;
+        default: return;
+        }
+    }
+
+    SYMBOL_SAVE_AS_HANDLER saver( *m_libMgr, strategy, valueFollowsName );
+
+    if( !saver.DoSave( *symbol, symbolName, destination, false ) )
+        return;
+
+    wxString savedName = saver.GetLeafName();
+    SyncLibraries( false );
+
+    if( aIsMove )
+    {
+        // The source loses the component only once the destination holds it on disk
+        if( !saveLibrary( destination, SAVE_LIBRARY_AS::ORIGINAL ) )
+        {
+            DisplayErrorMessage( this, wxString::Format( _( "Library %s could not be saved, so component [%s] is left "
+                                                            "in library %s too." ),
+                                                         destination, UnescapeString( symbolName ), sourceLibrary ) );
+            m_treePane->GetLibTree()->RefreshLibTree();
+            RequestPanelsFollow();
+            return;
+        }
+
+        bool wasOnCanvas = m_symbol && m_symbol->GetLibId() == sourceId && !IsSymbolFromSchematic();
+
+        closeSymbolTab( sourceId );
+        m_libMgr->RemoveSymbol( symbolName, sourceLibrary );
+        SyncLibraries( false );
+
+        // The editor goes on with the component where it now is
+        if( wasOnCanvas )
+            LoadSymbol( savedName, destination, 1 );
+    }
+
+    m_treePane->GetLibTree()->RefreshLibTree();
+    RequestPanelsFollow();
 }
 
 

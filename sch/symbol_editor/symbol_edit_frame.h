@@ -211,6 +211,13 @@ public:
     void SaveSymbolCopyAs( bool aOpenCopy );
 
     /**
+     * Copy or move the symbol worked on to a library chosen in the Destination Library dialog (Altium's Copy Component
+     * and Move Component, note 5.21). Move saves the destination with the symbol, then removes it from its source,
+     * which is left to be saved; a base symbol of others, or one in a library that cannot be changed, is not moved.
+     */
+    void CopySymbolToLibrary( bool aIsMove );
+
+    /**
      * Save the currently selected library to a new file.
      */
     void SaveLibraryAs( SAVE_LIBRARY_AS aSaveType = SAVE_LIBRARY_AS::NEW );

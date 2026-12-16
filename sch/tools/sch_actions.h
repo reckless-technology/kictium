@@ -276,6 +276,8 @@ public:
     static TOOL_ACTION compareLibraryWithFile;
     static TOOL_ACTION saveSymbolAs;
     static TOOL_ACTION saveSymbolCopyAs;
+    static TOOL_ACTION copySymbolToLibrary;
+    static TOOL_ACTION moveSymbolToLibrary;
     static TOOL_ACTION newSymbol;
     static TOOL_ACTION deriveFromExistingSymbol;
     static TOOL_ACTION editSymbol;

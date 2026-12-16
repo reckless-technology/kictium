@@ -141,6 +141,7 @@ set( EESCHEMA_DLGS
     dialogs/dialog_change_symbols_base.cpp
     dialogs/dialog_database_lib_settings_base.cpp
     dialogs/dialog_database_lib_settings.cpp
+    dialogs/dialog_destination_library.cpp
     dialogs/dialog_edit_symbols_libid.cpp
     dialogs/dialog_edit_symbols_libid_base.cpp
     dialogs/dialog_eeschema_page_settings.cpp
@@ -369,6 +370,7 @@ set ( EESCHEMA_LIBEDIT_SRCS
     symbol_editor/menubar_symbol_editor.cpp
     symbol_editor/symbol_edit_frame.cpp
     symbol_editor/symbol_edit_frame_tabs.cpp
+    symbol_editor/destination_library.cpp
     symbol_editor/symbol_editor.cpp
     symbol_editor/symbol_editor_tab_context.cpp
     symbol_editor/symbol_editor_import_export.cpp
