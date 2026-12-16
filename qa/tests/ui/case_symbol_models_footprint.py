@@ -46,8 +46,8 @@ TOGGLE_FROM_RIGHT = 22
 TOGGLE_FROM_TOP = 34
 
 
-# A drawn footprint has its pads in a strong color in both views; the status text that stands in for a view ("Loading
-# the footprint libraries", "The footprint was not found", "There is no preview available") is grey on the panel. The
+# A drawn footprint has its pads in a strong color in both views; the status text that stands in for a view ("The
+# footprint was not found", "There is no preview available") is grey on the panel. The
 # strongly colored pixels must also span at least half the preview's width or height, so a footprint drawn as a
 # postage stamp in a strip of the area fails too.
 SATURATION = 80
@@ -81,7 +81,7 @@ def drawn_span( session, region ):
 
 
 def check_footprint_drawn( session, top, view ):
-    """Wait for the footprint libraries to load and the view to draw the footprint, filling a good share of the area."""
+    """Wait for the view to draw the footprint, filling a good share of the preview area."""
     region = preview_region( session, top )
     deadline = time.monotonic() + 60 * harness.TIME_SCALE
     span = ( 0.0, 0.0 )

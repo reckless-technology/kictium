@@ -104,6 +104,10 @@ bool FOOTPRINT_3D_PREVIEW_PANEL::DisplayFootprint( const LIB_ID& aFootprint )
 
     try
     {
+        // The preview needs this one library, not every library in the tables loaded in the background
+        if( !adapter->IsLibraryLoaded( aFootprint.GetLibNickname() ) )
+            adapter->LoadOne( aFootprint.GetLibNickname() );
+
         footprint = adapter->LoadFootprint( aFootprint.GetLibNickname(), aFootprint.GetLibItemName(), false );
     }
     catch( ... )

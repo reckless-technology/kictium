@@ -33,7 +33,6 @@
 
 #include <class_draw_panel_gal.h>
 #include <dialogs/dialog_sim_model.h>
-#include <footprint_library_query.h>
 #include <frame_type.h>
 #include <kiway.h>
 #include <kiway_mail.h>
@@ -190,22 +189,6 @@ PANEL_SYMBOL_MODELS::PANEL_SYMBOL_MODELS( SYMBOL_EDIT_FRAME* aFrame ) :
                 AddSimulationModel();
             },
             ID_ADD_SIMULATION_MODEL );
-    // The footprint libraries load in the background; the pane starts it as the editor opens, as nothing else in the
-    // symbol editor may, and shows the footprint when it is done
-    m_loadTimer.Bind( wxEVT_TIMER,
-                      [this]( wxTimerEvent& )
-                      {
-                          if( GetFootprintLibrariesLoadProgress( m_frame->Kiway() ) >= 1.0f )
-                              m_loadTimer.Stop();
-
-                          showFootprint();
-                      } );
-    CallAfter(
-            [this]()
-            {
-                StartFootprintLibrariesLoad( m_frame->Kiway() );
-            } );
-
     m_2DButton->Bind( wxEVT_TOGGLEBUTTON,
                       [this]( wxCommandEvent& )
                       {
@@ -326,34 +309,6 @@ void PANEL_SYMBOL_MODELS::showFootprint()
     wxWindow* shown = nullptr;
     wxString  why;
 
-    // A library that is still loading would read as a footprint not found: say it is loading, and look again
-    if( isValid )
-    {
-        StartFootprintLibrariesLoad( m_frame->Kiway() );
-        float progress = GetFootprintLibrariesLoadProgress( m_frame->Kiway() );
-
-        if( progress < 1.0f )
-        {
-            m_previewStatus->SetLabel( wxString::Format( _( "Loading the footprint libraries (%d%%)..." ),
-                                                         static_cast<int>( progress * 100 ) ) );
-            m_isPreviewShown = false;
-
-            if( m_preview )
-                m_previewSizer->Show( m_preview, false );
-
-            if( m_preview3D )
-                m_previewSizer->Show( m_preview3D->GetWindow(), false );
-
-            m_previewSizer->Show( m_statusSizer, true );
-
-            if( !m_loadTimer.IsRunning() )
-                m_loadTimer.Start( 250 );
-
-            Layout();
-            return;
-        }
-    }
-
     if( isValid && is3D )
     {
         // Made when there is first a footprint to show in 3D, as it loads the PCB code and a GL canvas
@@ -426,8 +381,6 @@ void PANEL_SYMBOL_MODELS::showFootprint()
 
 void PANEL_SYMBOL_MODELS::ShutdownCanvas()
 {
-    m_loadTimer.Stop();
-
     if( m_preview && m_preview->IsInitialized() )
     {
         m_preview->GetPreviewPanel()->GetCanvas()->SetEvtHandlerEnabled( false );
