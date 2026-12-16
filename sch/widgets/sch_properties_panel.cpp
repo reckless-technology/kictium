@@ -358,6 +358,7 @@ DOCUMENT_PROPERTIES SCH_PROPERTIES_PANEL::documentProperties()
         };
     }
 
+    stores.isSymbolLibrary = isSymbolEditor;
     stores.filter = &selTool->GetFilter();
     stores.inference = inference;
     stores.gridSnapping = &frame->GetGalDisplayOptions().m_gridSnapping;
