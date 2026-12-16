@@ -46,11 +46,13 @@ TOGGLE_FROM_RIGHT = 22
 TOGGLE_FROM_TOP = 34
 
 
-# A drawn footprint has its pads in a strong color in both views; the status text that stands in for a view ("The
-# footprint was not found", "There is no preview available") is grey on the panel. The
-# strongly colored pixels must also span at least half the preview's width or height, so a footprint drawn as a
-# postage stamp in a strip of the area fails too.
+# A drawn footprint has its pads in a strong color in both views; the 3D view draws the board under it in a dark green,
+# and the 2D view its courtyard in lavender; the status text that stands in for a view ("The footprint was not found",
+# "There is no preview available") is a warm grey on the panel, red the strongest of its channels. A pixel counts when
+# it is strongly colored or green or blue leads the other two channels. The counted pixels must also span at least half
+# the preview's width or height, so a footprint drawn as a postage stamp in a strip of the area fails too.
 SATURATION = 80
+CHANNEL_LEAD = 12
 MINIMUM_SPAN = 0.5
 
 
@@ -61,7 +63,7 @@ def preview_region( session, top ):
 
 
 def drawn_span( session, region ):
-    """How much of the region's width and height the strongly colored pixels span, as fractions."""
+    """How much of the region's width and height the counted pixels span, as fractions."""
     width, height = region[2], region[3]
     data = session._region_pixels( region )
     columns, rows = [], []
@@ -69,7 +71,8 @@ def drawn_span( session, region ):
     for index in range( 0, len( data ), 3 ):
         red, green, blue = data[index], data[index + 1], data[index + 2]
 
-        if max( red, green, blue ) - min( red, green, blue ) > SATURATION:
+        if max( red, green, blue ) - min( red, green, blue ) > SATURATION \
+                or green - max( red, blue ) > CHANNEL_LEAD or blue - max( red, green ) > CHANNEL_LEAD:
             pixel = index // 3
             columns.append( pixel % width )
             rows.append( pixel // width )
