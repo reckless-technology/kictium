@@ -51,6 +51,9 @@ public:
     /// Copy Component and Move Component (SYMBOL_EDIT_FRAME::CopySymbolToLibrary).
     int CopySymbolToLibrary( const TOOL_EVENT& aEvent );
 
+    /// Tools > Model Manager (SYMBOL_EDIT_FRAME::ShowModelManager).
+    int ShowModelManager( const TOOL_EVENT& aEvent );
+
     int CutCopyDelete( const TOOL_EVENT& aEvent );
     int DuplicateSymbol( const TOOL_EVENT& aEvent );
     int RenameSymbol( const TOOL_EVENT& newName );

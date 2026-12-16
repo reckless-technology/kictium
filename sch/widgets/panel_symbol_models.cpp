@@ -88,8 +88,8 @@ std::string symbolNetlist( LIB_SYMBOL& aSymbol )
 } // namespace
 
 
-PANEL_SYMBOL_MODELS::PANEL_SYMBOL_MODELS( SYMBOL_EDIT_FRAME* aFrame ) :
-        wxPanel( aFrame ),
+PANEL_SYMBOL_MODELS::PANEL_SYMBOL_MODELS( SYMBOL_EDIT_FRAME* aFrame, wxWindow* aParent, bool aIsPreviewBelow ) :
+        wxPanel( aParent ? aParent : aFrame ),
         m_frame( aFrame ),
         m_selectedRow( -1 ),
         m_modelList( nullptr ),
@@ -106,7 +106,7 @@ PANEL_SYMBOL_MODELS::PANEL_SYMBOL_MODELS( SYMBOL_EDIT_FRAME* aFrame ) :
         m_is3DUnavailable( false ),
         m_isPreviewShown( false )
 {
-    wxBoxSizer* outer = new wxBoxSizer( wxHORIZONTAL );
+    wxBoxSizer* outer = new wxBoxSizer( aIsPreviewBelow ? wxVERTICAL : wxHORIZONTAL );
     wxBoxSizer* listColumn = new wxBoxSizer( wxVERTICAL );
 
     m_modelList = new wxListView( this, wxID_ANY, wxDefaultPosition, wxDefaultSize,
@@ -143,7 +143,8 @@ PANEL_SYMBOL_MODELS::PANEL_SYMBOL_MODELS( SYMBOL_EDIT_FRAME* aFrame ) :
 
     outer->Add( listColumn, 3, wxEXPAND );
 
-    // The preview, at the pane's right end: 3D, as Altium opens it, with a 2D toggle above it. The views are made when
+    // The preview, at the pane's right end (under the list in the Model Manager): 3D, as Altium opens it, with a 2D
+    // toggle above it. The views are made when
     // there is a footprint to show; until then it says why it is empty
     wxBoxSizer* previewColumn = new wxBoxSizer( wxVERTICAL );
     wxBoxSizer* toggleRow = new wxBoxSizer( wxHORIZONTAL );

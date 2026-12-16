@@ -28,8 +28,10 @@
 #include <sch_screen.h>
 #include <symbol_tree_pane.h>
 #include <widgets/editor_tab_context.h>
+#include <functional>
 #include <memory>
 #include <optional>
+#include <utility>
 #include <vector>
 
 class PANEL_SCH_LIBRARY;
@@ -287,6 +289,16 @@ public:
      * selection, a symbol deleted, renamed or reverted); calls made before it runs are one.
      */
     void RequestPanelsFollow();
+
+    /**
+     * Have \a aFollow run with the panels' follow (RequestPanelsFollow) while \a aOwner is open: the Model Manager
+     * dialog's lists follow the editor as the frame's own panels do. The owner removes it before it closes.
+     */
+    void AddPanelsFollower( wxWindow* aOwner, const std::function<void()>& aFollow );
+    void RemovePanelsFollower( wxWindow* aOwner );
+
+    /// Tools > Model Manager: the library's symbols and the models of the one chosen (Altium-style note, 5.21).
+    void ShowModelManager();
 
     bool IsSyncLibrariesInProgress() const { return m_syncLibrariesInProgress; }
 
@@ -816,6 +828,9 @@ private:
 
     /// True while a follow asked for by #RequestPanelsFollow() is waiting to run.
     bool m_isPanelsFollowPending;
+
+    /// Windows other than the frame's panels that follow the editor (AddPanelsFollower), with what they run.
+    std::vector<std::pair<wxWindow*, std::function<void()>>> m_panelsFollowers;
 
     std::unique_ptr<API_HANDLER_SYMBOL>    m_apiHandler;
     std::unique_ptr<API_HANDLER_COMMON>    m_apiHandlerCommon;

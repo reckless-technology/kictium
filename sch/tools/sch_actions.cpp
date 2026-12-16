@@ -284,6 +284,13 @@ TOOL_ACTION SCH_ACTIONS::moveSymbolToLibrary( TOOL_ACTION_ARGS()
         .FriendlyName( _( "Move Component..." ) )
         .Tooltip( _( "Move the symbol to another library" ) ) );
 
+// Altium's Tools > Model Manager: the library's symbols and the models of the one chosen
+TOOL_ACTION SCH_ACTIONS::showModelManager( TOOL_ACTION_ARGS()
+        .Name( "sch.SymbolLibraryControl.showModelManager" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Model Manager..." ) )
+        .Tooltip( _( "Show the library's symbols and the footprints and simulation models they carry" ) ) );
+
 TOOL_ACTION SCH_ACTIONS::deleteSymbol( TOOL_ACTION_ARGS()
         .Name( "sch.SymbolLibraryControl.deleteSymbol" )
         .Scope( AS_GLOBAL )

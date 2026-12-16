@@ -243,16 +243,7 @@ void PANEL_SCH_LIBRARY::ReloadLibrary()
 
 void PANEL_SCH_LIBRARY::applyMaskAndSort()
 {
-    wxString mask = m_maskBox->GetValue();
-
-    m_rows.clear();
-
-    for( const SCH_LIBRARY_SYMBOL_ROW& row : m_libraryRows )
-    {
-        if( SchLibraryRowMatchesMask( row, mask ) )
-            m_rows.push_back( row );
-    }
-
+    m_rows = FilterSchLibraryRows( m_libraryRows, m_maskBox->GetValue() );
     SortSchLibraryRows( m_rows, m_sortColumn, m_isSortAscending );
     rebuildList();
 }

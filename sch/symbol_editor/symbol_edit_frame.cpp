@@ -36,6 +36,7 @@
 #include <env_paths.h>
 #include <gal/graphics_abstraction_layer.h>
 #include <kidialog.h>
+#include <dialogs/dialog_model_manager.h>
 #include <kiface_base.h>
 #include <kiplatform/app.h>
 #include <kiplatform/io.h>
@@ -690,6 +691,7 @@ void SYMBOL_EDIT_FRAME::setupUIConditions()
     mgr->SetConditions( SCH_ACTIONS::moveSymbolToLibrary,
                         ENABLE( SELECTION_CONDITION( saveSymbolAsCondition )
                                 && !SELECTION_CONDITION( isSymbolFromSchematicCond ) ) );
+    mgr->SetConditions( SCH_ACTIONS::showModelManager,          ENABLE( libSelectedCondition ) );
     mgr->SetConditions( SCH_ACTIONS::newSymbol,                 ENABLE( SELECTION_CONDITIONS::ShowAlways ) );
     mgr->SetConditions( SCH_ACTIONS::importSymbol,              ENABLE( SELECTION_CONDITIONS::ShowAlways ) );
     mgr->SetConditions( SCH_ACTIONS::editLibSymbolWithLibEdit,  ENABLE( isSymbolFromSchematicCond ) );
@@ -1097,7 +1099,7 @@ bool SYMBOL_EDIT_FRAME::IsSymbolModelsPanelShown() const
 
 void SYMBOL_EDIT_FRAME::RequestPanelsFollow()
 {
-    if( ( !m_schLibraryPanel && !m_symbolModelsPanel ) || m_isPanelsFollowPending )
+    if( ( !m_schLibraryPanel && !m_symbolModelsPanel && m_panelsFollowers.empty() ) || m_isPanelsFollowPending )
         return;
 
     m_isPanelsFollowPending = true;
@@ -1117,7 +1119,37 @@ void SYMBOL_EDIT_FRAME::RequestPanelsFollow()
 
                 if( IsSymbolModelsPanelShown() )
                     m_symbolModelsPanel->FollowEditor();
+
+                // A follower may remove itself as it runs, so the list is copied first
+                std::vector<std::pair<wxWindow*, std::function<void()>>> followers = m_panelsFollowers;
+
+                for( const auto& [owner, follow] : followers )
+                    follow();
             } );
+}
+
+
+void SYMBOL_EDIT_FRAME::AddPanelsFollower( wxWindow* aOwner, const std::function<void()>& aFollow )
+{
+    RemovePanelsFollower( aOwner );
+    m_panelsFollowers.emplace_back( aOwner, aFollow );
+}
+
+
+void SYMBOL_EDIT_FRAME::RemovePanelsFollower( wxWindow* aOwner )
+{
+    std::erase_if( m_panelsFollowers,
+                   [aOwner]( const std::pair<wxWindow*, std::function<void()>>& aFollower )
+                   {
+                       return aFollower.first == aOwner;
+                   } );
+}
+
+
+void SYMBOL_EDIT_FRAME::ShowModelManager()
+{
+    DIALOG_MODEL_MANAGER dialog( this );
+    dialog.ShowModal();
 }
 
 
