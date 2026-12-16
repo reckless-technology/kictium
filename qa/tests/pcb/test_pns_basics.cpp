@@ -1371,6 +1371,48 @@ BOOST_FIXTURE_TEST_CASE( PNSRouteStepTakenBackLeavesNoTrace, PNS_TEST_FIXTURE )
 
 
 // Pad and track selected, far end free: both travel whole.
+// A route step must be committed or taken back before the route is fixed or aborted: both refuse while one is open, and
+// work once it is taken back (#628).
+BOOST_FIXTURE_TEST_CASE( PNSRouteStepMustEndBeforeFixOrAbort, PNS_TEST_FIXTURE )
+{
+    PNS::ROUTING_SETTINGS settings( nullptr, "" );
+    settings.SetMode( PNS::RM_Shove );
+    m_router->LoadSettings( &settings );
+
+    VECTOR2I      start( -5000000, 0 );
+    PNS::SEGMENT* startTrack = nullptr;
+
+    m_iface->m_syncWorld = [&]( PNS::NODE* aWorld )
+    {
+        aWorld->SetMaxClearance( 10000000 );
+        aWorld->SetRuleResolver( &m_ruleResolver );
+
+        startTrack = makeTestTrack( VECTOR2I( -6000000, 0 ), start, (PNS::NET_HANDLE) 1 );
+        aWorld->AddRaw( startTrack );
+    };
+
+    m_router->SyncWorld();
+
+    PNS::LINE_PLACER    placer( m_router );
+    PNS::SIZES_SETTINGS sizes;
+    sizes.SetTrackWidth( 250000 );
+    placer.UpdateSizes( sizes );
+    BOOST_REQUIRE( placer.Start( start, startTrack ) );
+
+    placer.Move( VECTOR2I( 0, 0 ), nullptr );
+    placer.BeginStep();
+    placer.Move( VECTOR2I( 2000000, 0 ), nullptr );
+
+    CHECK_WX_ASSERT( placer.FixRoute( VECTOR2I( 2000000, 0 ), nullptr, true ) );
+    CHECK_WX_ASSERT( placer.AbortPlacement() );
+
+    placer.RollbackStep();
+
+    BOOST_CHECK( placer.AbortPlacement() );
+    m_router->GetWorld()->KillChildren();
+}
+
+
 BOOST_FIXTURE_TEST_CASE( PNSBlockDraggerCarriesSelectedCopper, PNS_TEST_FIXTURE )
 {
     std::unique_ptr<PNS::NODE> world = makeTestWorld( &m_ruleResolver );
