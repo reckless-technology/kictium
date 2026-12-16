@@ -2004,8 +2004,11 @@ pane under the canvas, captioned Editor as in Altium, shown when the editor open
   reference and value is not one the symbol carries, and is not listed either.
 - *One footprint.* Altium's symbol can carry several footprint models with one marked current; a KiCad symbol carries
   one. Add Footprint on a symbol that has one opens the chooser at it, and what is chosen takes its place.
-- *The preview* shows the footprint in 2D, with KiCad's footprint preview (the PCB code, loaded when there is first a
-  footprint to show). With no footprint it says so; with a footprint not named with its library, it says that.
+- *The preview*, at the pane's right end, shows the footprint in 3D as Altium opens it, with a 2D toggle above it
+  (`FOOTPRINT_3D_PREVIEW_PANEL_BASE`, the footprint chooser's 3D canvas made through the PCB KIFACE; the 2D view is
+  KiCad's footprint preview). Each view is made when there is first a footprint to show in it. On a machine where no 3D
+  view can be made, the 2D one is shown with the toggle down. With no footprint it says "There is no preview available"
+  (Altium's words); with a footprint not named with its library, or one that cannot be read, it says that.
 - *The buttons.*
   - **Add Footprint** opens KiCad's footprint chooser, told the symbol's pins and footprint filters as the properties
     panel tells it. Its arrow offers Footprint... and Simulation Model..., which opens the simulation model dialog.
@@ -2016,7 +2019,6 @@ pane under the canvas, captioned Editor as in Altium, shown when the editor open
 - *Keeping up.* It follows the symbol on the canvas through the same request as the SCH Library panel
   (`RequestPanelsFollow`), so every edit, undo and symbol loaded shows in it, with no timer.
 - *Hooks for question 10.* Not built until Altium's answers come:
-  - the 3D preview and its 2D toggle (the symbol editor has no 3D canvas; the preview is 2D only);
   - Add Footprint's other entries (Altium's arrow also lists model kinds KiCad has no counterpart for);
   - the footprint's description in Description (KiCad would read the footprint library to get it);
   - what Location shows in Altium, and whether Remove asks.

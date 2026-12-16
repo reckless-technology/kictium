@@ -44,6 +44,28 @@ TOGGLE_FROM_RIGHT = 22
 TOGGLE_FROM_TOP = 34
 
 
+# A drawn footprint has its pads in a strong color in both views; the status text that stands in for a view ("The
+# footprint was not found", "There is no preview available") is grey on the panel. So many strongly colored pixels in
+# the preview's area mean a view is drawing the footprint.
+SATURATION = 80
+MINIMUM_COLORED_PIXELS = 40
+
+
+def preview_region( session, top ):
+    """The preview at the pane's right end: the right two fifths of the canvas's width, under the pane's caption."""
+    canvas_x, _, canvas_width, _ = session.canvas_rectangle()
+    return ( canvas_x + canvas_width * 3 // 5, top + 40, canvas_width * 2 // 5 - 8, 130 )
+
+
+def check_footprint_drawn( session, top, view ):
+    data = session._region_pixels( preview_region( session, top ) )
+    colored = sum( 1 for i in range( 0, len( data ), 3 )
+                   if max( data[i], data[i + 1], data[i + 2] ) - min( data[i], data[i + 1], data[i + 2] ) > SATURATION )
+    session.check( colored >= MINIMUM_COLORED_PIXELS,
+                   'the %s preview drew no footprint (%d strongly colored pixels): it shows a status text instead'
+                   % ( view, colored ) )
+
+
 def give_symbol_a_footprint( session ):
     """Make the session's copy of the demo give 74LS125 the footprint, before the editor reads the library."""
     copy_demo = session.copy_demo
@@ -81,6 +103,7 @@ def case( session, arguments ):
     canvas_x, _, canvas_width, _ = session.canvas_rectangle()
 
     # The footprint's row, and the footprint in 3D
+    check_footprint_drawn( session, top, '3D' )
     session.check_picture( 'editor_pane_footprint', bottom )
 
     # Choosing the row enables Remove and Edit
@@ -97,6 +120,7 @@ def case( session, arguments ):
     session.wait_for_change( bottom, chosen )
     session.move( *POINTER_REST )
     session.wait_idle()
+    check_footprint_drawn( session, top, '2D' )
     session.check_picture( 'editor_pane_2d', bottom )
 
 
