@@ -33,8 +33,7 @@ sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
 import kicad_ui_harness as harness
 from case_symbol_editor_menus import open_symbol_editor
-
-LEFT_COLUMN = ( 0, 72, 262, 928 )
+from case_sch_library_panel import LEFT_COLUMN
 
 # The Document Path column below its header, in a Destination Library picture's own coordinates: it shows the case's
 # scratch directory, which differs from run to run. The name column is 260 wide when its heading fits, as on CI, so the
