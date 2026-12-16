@@ -1099,7 +1099,7 @@ bool SYMBOL_EDIT_FRAME::IsSymbolModelsPanelShown() const
 
 void SYMBOL_EDIT_FRAME::RequestPanelsFollow()
 {
-    if( ( !m_schLibraryPanel && !m_symbolModelsPanel && m_panelsFollowers.empty() ) || m_isPanelsFollowPending )
+    if( ( !m_schLibraryPanel && !m_symbolModelsPanel && m_panelsFollowers.IsEmpty() ) || m_isPanelsFollowPending )
         return;
 
     m_isPanelsFollowPending = true;
@@ -1120,29 +1120,21 @@ void SYMBOL_EDIT_FRAME::RequestPanelsFollow()
                 if( IsSymbolModelsPanelShown() )
                     m_symbolModelsPanel->FollowEditor();
 
-                // A follower may remove itself as it runs, so the list is copied first
-                std::vector<std::pair<wxWindow*, std::function<void()>>> followers = m_panelsFollowers;
-
-                for( const auto& [owner, follow] : followers )
-                    follow();
+                // A follower may close its window, and so remove itself or another, as it runs
+                m_panelsFollowers.RunAll();
             } );
 }
 
 
 void SYMBOL_EDIT_FRAME::AddPanelsFollower( wxWindow* aOwner, const std::function<void()>& aFollow )
 {
-    RemovePanelsFollower( aOwner );
-    m_panelsFollowers.emplace_back( aOwner, aFollow );
+    m_panelsFollowers.Add( aOwner, aFollow );
 }
 
 
 void SYMBOL_EDIT_FRAME::RemovePanelsFollower( wxWindow* aOwner )
 {
-    std::erase_if( m_panelsFollowers,
-                   [aOwner]( const std::pair<wxWindow*, std::function<void()>>& aFollower )
-                   {
-                       return aFollower.first == aOwner;
-                   } );
+    m_panelsFollowers.Remove( aOwner );
 }
 
 

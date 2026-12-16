@@ -26,12 +26,12 @@
 
 #include <sch_base_frame.h>
 #include <sch_screen.h>
+#include <symbol_editor/panel_followers.h>
 #include <symbol_tree_pane.h>
 #include <widgets/editor_tab_context.h>
 #include <functional>
 #include <memory>
 #include <optional>
-#include <utility>
 #include <vector>
 
 class PANEL_SCH_LIBRARY;
@@ -830,7 +830,7 @@ private:
     bool m_isPanelsFollowPending;
 
     /// Windows other than the frame's panels that follow the editor (AddPanelsFollower), with what they run.
-    std::vector<std::pair<wxWindow*, std::function<void()>>> m_panelsFollowers;
+    PANEL_FOLLOWERS m_panelsFollowers;
 
     std::unique_ptr<API_HANDLER_SYMBOL>    m_apiHandler;
     std::unique_ptr<API_HANDLER_COMMON>    m_apiHandlerCommon;

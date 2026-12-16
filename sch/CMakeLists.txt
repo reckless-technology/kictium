@@ -372,6 +372,7 @@ set ( EESCHEMA_LIBEDIT_SRCS
     symbol_editor/symbol_edit_frame.cpp
     symbol_editor/symbol_edit_frame_tabs.cpp
     symbol_editor/destination_library.cpp
+    symbol_editor/panel_followers.cpp
     symbol_editor/symbol_editor.cpp
     symbol_editor/symbol_editor_tab_context.cpp
     symbol_editor/symbol_editor_import_export.cpp
