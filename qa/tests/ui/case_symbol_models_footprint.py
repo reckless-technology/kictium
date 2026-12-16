@@ -19,12 +19,14 @@ The symbol editor's Editor pane with a footprint (#303). The case gives the demo
 project's own footprint library ("footprints") in its copy of the demo, then opens U2A's library symbol in the symbol
 editor as ui_symbol_models_panel does. Captured: the pane with the footprint's row (TO-92, Footprint, footprints) and
 the footprint in 3D, as the pane opens it (its 3D model is not installed on CI, so its copper and pads are drawn); the
-row chosen, which enables Remove and Edit; and the 2D view after the 2D toggle.
+row chosen, which enables Remove and Edit; and the 2D view after the 2D toggle. Before any picture it checks a footprint
+is drawn and that the toggle changes the preview both ways, so a machine that made no 3D view fails plainly.
 """
 
 import os
 import re
 import sys
+import time
 
 sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
@@ -66,6 +68,30 @@ def check_footprint_drawn( session, top, view ):
                    % ( view, colored ) )
 
 
+def check_3d_view_made( session, top, toggle ):
+    """
+    The pane opens in 3D, and shows 2D only where no 3D view can be made. So the 2D toggle must change the preview, and
+    again back: if it changes nothing, this machine made no 3D view and the pictures would be the 2D view's.
+    """
+    region = preview_region( session, top )
+
+    for view in ( '2D', '3D' ):
+        before = session.capture( 'preview_before_%s' % view, region )
+        session.click( *toggle )
+        deadline = time.monotonic() + 10 * harness.TIME_SCALE
+        changed = False
+
+        while time.monotonic() < deadline and not changed:
+            time.sleep( 0.2 )
+            changed = session.pictures_differ( before, session.capture( 'preview_toward_%s' % view, region ) )
+
+        session.check( changed,
+                       'the 2D toggle changed nothing on the way to %s: this machine made no 3D view (the pane falls '
+                       'back to 2D), or the toggle is not at %s' % ( view, str( toggle ) ) )
+        session.move( *POINTER_REST )
+        session.wait_idle()
+
+
 def give_symbol_a_footprint( session ):
     """Make the session's copy of the demo give 74LS125 the footprint, before the editor reads the library."""
     copy_demo = session.copy_demo
@@ -101,9 +127,13 @@ def case( session, arguments ):
     bottom = bottom_under_canvas( session )
     left, top = bottom[0], bottom[1]
     canvas_x, _, canvas_width, _ = session.canvas_rectangle()
+    toggle = ( canvas_x + canvas_width - TOGGLE_FROM_RIGHT, top + TOGGLE_FROM_TOP )
+
+    # A 3D view, before any picture is taken as the 3D one
+    check_footprint_drawn( session, top, '3D' )
+    check_3d_view_made( session, top, toggle )
 
     # The footprint's row, and the footprint in 3D
-    check_footprint_drawn( session, top, '3D' )
     session.check_picture( 'editor_pane_footprint', bottom )
 
     # Choosing the row enables Remove and Edit
@@ -116,7 +146,7 @@ def case( session, arguments ):
 
     # The 2D toggle shows the footprint in 2D
     chosen = session.capture( 'editor_pane_row_chosen_again', bottom )
-    session.click( canvas_x + canvas_width - TOGGLE_FROM_RIGHT, top + TOGGLE_FROM_TOP )
+    session.click( *toggle )
     session.wait_for_change( bottom, chosen )
     session.move( *POINTER_REST )
     session.wait_idle()
