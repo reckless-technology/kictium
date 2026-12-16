@@ -19,10 +19,12 @@
 
 #include <algorithm>
 
+#include <wx/filename.h>
 #include <wx/intl.h>
 
 #include <lib_symbol.h>
 #include <string_utils.h>
+#include <wildcards_and_files_ext.h>
 
 
 SCH_LIBRARY_SYMBOL_ROW SchLibrarySymbolRow( const LIB_SYMBOL& aSymbol )
@@ -61,4 +63,61 @@ std::vector<SCH_LIBRARY_SYMBOL_ROW> SchLibrarySymbolRows( const std::vector<cons
 std::vector<wxString> SchLibrarySymbolColumns()
 {
     return { _( "Design Item ID" ), _( "Description" ) };
+}
+
+
+void SortSchLibraryRows( std::vector<SCH_LIBRARY_SYMBOL_ROW>& aRows, SCH_LIBRARY_COLUMN aColumn, bool aIsAscending )
+{
+    auto text = [aColumn]( const SCH_LIBRARY_SYMBOL_ROW& aRow ) -> const wxString&
+    {
+        return aColumn == SCH_LIBRARY_COLUMN::DESCRIPTION ? aRow.m_description : aRow.m_designItemId;
+    };
+
+    std::stable_sort( aRows.begin(), aRows.end(),
+                      [&]( const SCH_LIBRARY_SYMBOL_ROW& aLeft, const SCH_LIBRARY_SYMBOL_ROW& aRight )
+                      {
+                          int order = StrNumCmp( text( aLeft ), text( aRight ), CMP_T::IGNORE_CASE );
+
+                          if( order == 0 )
+                          {
+                              order = StrNumCmp( aLeft.m_designItemId, aRight.m_designItemId, CMP_T::IGNORE_CASE );
+                          }
+
+                          return aIsAscending ? order < 0 : order > 0;
+                      } );
+}
+
+
+bool SchLibraryRowMatchesMask( const SCH_LIBRARY_SYMBOL_ROW& aRow, const wxString& aMask )
+{
+    wxString mask = aMask;
+    mask.Trim().Trim( false );
+
+    if( mask.IsEmpty() || mask == wxS( "*" ) )
+        return true;
+
+    wxString name = aRow.m_designItemId.Lower();
+    mask.MakeLower();
+
+    if( mask.find_first_of( wxS( "*?" ) ) != wxString::npos )
+        return name.Matches( mask );
+
+    return name.Contains( mask );
+}
+
+
+wxString SchLibraryDeletePrompt( const wxString& aSymbolName, const wxString& aLibraryNickname )
+{
+    return wxString::Format( _( "Delete component [%s] from library %s?" ), aSymbolName, aLibraryNickname );
+}
+
+
+wxString SchLibraryPlaceSchematic( const wxString& aProjectFullName, bool aIsNullProject )
+{
+    if( aIsNullProject || aProjectFullName.IsEmpty() )
+        return wxEmptyString;
+
+    wxFileName schematic( aProjectFullName );
+    schematic.SetExt( FILEEXT::KiCadSchematicFileExtension );
+    return schematic.GetFullPath();
 }

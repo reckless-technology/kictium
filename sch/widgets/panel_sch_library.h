@@ -28,11 +28,13 @@
 class SYMBOL_EDIT_FRAME;
 class SCH_LIBRARY_LIST;
 class wxButton;
+class wxComboBox;
 class wxListEvent;
 
 /**
- * The SCH Library panel of the symbol editor (Altium-style note, 5.21), opening with the editor: the symbols of the
- * library being edited (Design Item ID, Description) with Place, Add, Delete and Edit. It follows the library of the
+ * The SCH Library panel of the symbol editor (Altium-style note, 5.21), opening with the editor: a mask box over the
+ * symbols of the library being edited (Design Item ID, Description; a click on a header sorts by it), with Place, Add,
+ * Delete and Edit. It follows the library of the
  * symbol the editor is working on (the library tree's selection, or the symbol on the canvas); what it lists comes from
  * sch_library_model.h. The editor tells it when these change (SYMBOL_EDIT_FRAME::RequestPanelsFollow()): it
  * reads nothing on a timer.
@@ -54,8 +56,17 @@ public:
     /// The library the panel lists.
     const wxString& GetLibraryNickname() const { return m_library; }
 
-    /// The rows the list shows.
+    /// The rows the list shows: the library's rows the mask lets through, in the order chosen.
     const std::vector<SCH_LIBRARY_SYMBOL_ROW>& GetRows() const { return m_rows; }
+
+    /// List only the symbols \a aMask lets through (SchLibraryRowMatchesMask), as typing in the mask box does.
+    void SetMask( const wxString& aMask );
+
+    /// Sort the list by \a aColumn, as a click on its header does.
+    void SortBy( SCH_LIBRARY_COLUMN aColumn, bool aIsAscending );
+
+    /// Open the chosen symbol and show it in the Properties panel, as a double-click does.
+    void ShowSelectedProperties();
 
     /// The Design Item ID of the symbol chosen in the list; empty for none.
     const wxString& GetSelectedName() const { return m_selectedName; }
@@ -72,11 +83,21 @@ public:
 private:
     void rebuildList();
 
+    /// Fill the shown rows from the library's, through the mask and in the order chosen, and rebuild the list.
+    void applyMaskAndSort();
+
+    /// Open the schematic editor if it is not open (SchLibraryPlaceSchematic); false when it could not be opened.
+    bool openSchematicEditor();
+
+    /// Put the mask in the box's history, most recent first.
+    void rememberMask();
+
     /// Open the chosen symbol on the canvas unless it is the one there; false when it could not be opened.
     bool loadSelected();
 
     void onSymbolSelected( wxListEvent& aEvent );
     void onSymbolActivated( wxListEvent& aEvent );
+    void onColumnClicked( wxListEvent& aEvent );
 
     bool canPlace() const;
     bool hasSelection() const { return !m_selectedName.IsEmpty(); }
@@ -92,8 +113,13 @@ private:
     wxString                            m_library;
     int                                 m_libraryHash; ///< the library manager's hash of the library when last read
     wxString                            m_selectedName;
-    std::vector<SCH_LIBRARY_SYMBOL_ROW> m_rows;
+    std::vector<SCH_LIBRARY_SYMBOL_ROW> m_libraryRows; ///< every symbol of the library
+    std::vector<SCH_LIBRARY_SYMBOL_ROW> m_rows;        ///< the rows shown
+    SCH_LIBRARY_COLUMN                  m_sortColumn;
+    bool                                m_isSortAscending;
 
+    wxComboBox*       m_maskBox;
+    wxButton*         m_maskClearButton;
     SCH_LIBRARY_LIST* m_symbolList;
     wxButton*         m_placeButton;
     wxButton*         m_addButton;

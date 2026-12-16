@@ -1964,22 +1964,33 @@ placement starts; a new untitled schematic only when no project is loaded.
   View > Panels (`V` `K` `S`, `showSchLibraryPanel`).
 - *What it lists.* The symbols of the library of the symbol being worked on (the tree's selection, else the symbol on
   the canvas), from the library manager, so new symbols and edits not yet saved are listed. Its columns are Design
-  Item ID (the symbol's name) and Description (on one line). Rows are in the library tree's order: numbers in names
+  Item ID (the symbol's name) and Description (on one line). Rows start in the library tree's order: numbers in names
   compare as numbers and case is ignored.
+- *The mask box* across the top, as Altium's (question 9), lists only the symbols whose names match: an empty box or
+  `*` lists them all, a mask with `*` or `?` is a wildcard pattern for the whole name, and any other text is looked for
+  anywhere in the name, case ignored (`SchLibraryRowMatchesMask`). A mask entered with Return goes into the box's
+  drop-down, the last ten kept. Its **...** button lists every symbol again. Not confirmed in Altium, KiCad's way kept:
+  what Altium's mask matches beyond the name, and what its "..." button does (only that it is there was recorded).
+- *Sorting.* A click on a column's header sorts by it, again turns the order round; the header shows the arrow, and
+  Design Item ID ascending is the order the panel opens in (`SortSchLibraryRows`). Rows with the same text stay in
+  Design Item ID order.
 - *Keeping up.* The editor tells it when something it shows may have changed: the tree's selection, a symbol loaded,
   an edit, the libraries synced (which includes a library changed on disk), and a symbol deleted, renamed or reverted.
   It then follows another library, a change in the library's hash (a symbol added, deleted, renamed or described anew)
   or another symbol, and reads nothing on a timer, as a library on a network or synced drive would be read again and
   again. Its buttons are brought up to date as it follows. The list is drawn as it scrolls.
 - *The buttons.*
-  - **Place** puts the symbol into the schematic editor (Add Symbol to Schematic), in the unit and body style shown; it
-    needs the schematic editor open.
+  - **Place** puts the symbol into the schematic editor (Add Symbol to Schematic), in the unit and body style shown.
+    With no schematic editor open it opens one first, as Altium made and opened `Sheet1.SchDoc`: on the project's root
+    sheet, made if it does not exist, or with no project loaded on a new untitled schematic
+    (`SchLibraryPlaceSchematic`).
   - **Add** starts a new symbol in the library.
-  - **Delete** asks, then removes the symbol with the editor's Delete Symbol, which leaves the library unsaved until it
-    is saved.
+  - **Delete** asks in Altium's "Confirm" box, "Delete component [name] from library library?" with Yes and No, then
+    removes the symbol with the editor's Delete Symbol, which leaves the library unsaved until it is saved.
   - **Edit** opens Symbol Properties.
-  - Choosing a row selects the symbol in the library tree; a double-click opens it.
-- *Hooks for question 9.* The panel has no mask box and the columns do not sort; both wait for Altium's answer.
+  - Choosing a row selects the symbol in the library tree; a double-click opens it and shows it in the Properties
+    panel, as Altium's opens its Properties panel on the component (KiCad's panel shows the symbol when nothing on
+    the canvas is selected, so the selection is cleared).
 
 **Origin lines** (piece 3). Altium's SchLib editor draws the origin as two thin lines across the whole canvas, and so
 does KiCad's symbol editor, so nothing was built:
