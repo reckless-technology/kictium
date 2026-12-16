@@ -18,6 +18,8 @@
 
 #include "sch_document_properties.h"
 
+#include <iterator>
+
 #include <base_units.h>
 #include <dialogs/panel_snapping.h>
 #include <i18n_utility.h>
@@ -90,7 +92,16 @@ DOCUMENT_PROPERTIES BuildSchDocumentProperties( const SCH_DOCUMENT_STORES& aStor
             bool SCH_SELECTION_FILTER_OPTIONS::* member;
         };
 
-        const FILTER_ROW filterRows[] = {
+        // The symbol editor's pane hides the kinds a symbol has none of, and orders the rest as these
+        const FILTER_ROW symbolLibraryRows[] = {
+            { FILTER_LOCKED, _( "Locked items" ), &SCH_SELECTION_FILTER_OPTIONS::lockedItems },
+            { FILTER_PINS, _( "Pins" ), &SCH_SELECTION_FILTER_OPTIONS::pins },
+            { FILTER_TEXT, _( "Text" ), &SCH_SELECTION_FILTER_OPTIONS::text },
+            { FILTER_GRAPHICS, _( "Graphics" ), &SCH_SELECTION_FILTER_OPTIONS::graphics },
+            { FILTER_OTHER, _( "Other items" ), &SCH_SELECTION_FILTER_OPTIONS::otherItems },
+        };
+
+        const FILTER_ROW schematicRows[] = {
             { FILTER_LOCKED, _( "Locked items" ), &SCH_SELECTION_FILTER_OPTIONS::lockedItems },
             { FILTER_SYMBOLS, _( "Symbols" ), &SCH_SELECTION_FILTER_OPTIONS::symbols },
             { FILTER_TEXT, _( "Text" ), &SCH_SELECTION_FILTER_OPTIONS::text },
@@ -103,12 +114,16 @@ DOCUMENT_PROPERTIES BuildSchDocumentProperties( const SCH_DOCUMENT_STORES& aStor
             { FILTER_OTHER, _( "Other items" ), &SCH_SELECTION_FILTER_OPTIONS::otherItems },
         };
 
-        for( const FILTER_ROW& filterRow : filterRows )
+        const FILTER_ROW* first =
+                stores.isSymbolLibrary ? std::begin( symbolLibraryRows ) : std::begin( schematicRows );
+        const FILTER_ROW* last = stores.isSymbolLibrary ? std::end( symbolLibraryRows ) : std::end( schematicRows );
+
+        for( const FILTER_ROW* filterRow = first; filterRow != last; ++filterRow )
         {
-            auto member = filterRow.member;
+            auto member = filterRow->member;
 
             rows.push_back( ROW::Bool(
-                    filterGroup, filterRow.key, filterRow.label,
+                    filterGroup, filterRow->key, filterRow->label,
                     [filter, member]()
                     {
                         return filter->*member;

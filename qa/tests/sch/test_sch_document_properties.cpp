@@ -218,8 +218,13 @@ BOOST_AUTO_TEST_CASE( TheSymbolEditorsLibraryOptionsHaveItsViewRowsAndNoPage )
     bool    showHiddenFields = true;
 
     SCH_DOCUMENT_STORES stores;
+    stores.isSymbolLibrary = true;
     stores.filter = &fixture.filter;
     stores.gridSnapping = &fixture.gridSnapping;
+    stores.filterChanged = [&]()
+    {
+        fixture.filterNotices++;
+    };
     stores.getShowHiddenPins = [&]()
     {
         return showHiddenPins;
@@ -249,6 +254,25 @@ BOOST_AUTO_TEST_CASE( TheSymbolEditorsLibraryOptionsHaveItsViewRowsAndNoPage )
     // A symbol has no sheet: no page rows
     for( const DOCUMENT_PROPERTY& candidate : rows )
         BOOST_CHECK( !candidate.key.StartsWith( wxS( "page." ) ) );
+
+    // The Selection Filter rows are the symbol editor's pane's, in its order
+    std::vector<wxString> filterKeys;
+
+    for( const DOCUMENT_PROPERTY& candidate : rows )
+    {
+        if( candidate.key.StartsWith( wxS( "filter." ) ) )
+            filterKeys.push_back( candidate.key );
+    }
+
+    std::vector<wxString> expectedKeys = { FILTER_ALL,  FILTER_LOCKED,   FILTER_PINS,
+                                           FILTER_TEXT, FILTER_GRAPHICS, FILTER_OTHER };
+    BOOST_CHECK_EQUAL_COLLECTIONS( filterKeys.begin(), filterKeys.end(), expectedKeys.begin(), expectedKeys.end() );
+
+    // And they write the filter the symbol editor's selection tool reads, telling its pane
+    fixture.filter.pins = true;
+    row( rows, FILTER_PINS ).setBool( false );
+    BOOST_CHECK( !fixture.filter.pins );
+    BOOST_CHECK_EQUAL( fixture.filterNotices, 1 );
 
     // The schematic editor's stores give no View rows
     DOCUMENT_PROPERTIES schematicRows = fixture.Rows();

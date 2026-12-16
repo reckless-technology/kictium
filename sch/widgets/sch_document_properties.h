@@ -51,6 +51,13 @@ struct SCH_DOCUMENT_STORES
     std::function<void()>                filterChanged;
     std::function<wxString( long long )> formatLength; ///< A length in internal units, in the user's units
 
+    /**
+     * True for the symbol editor's Library Options (#303): the Selection Filter rows are the kinds a symbol holds, in the
+     * order the symbol editor's Selection Filter pane shows them (All items, Locked items, Pins, Text, Graphics, Other
+     * items), not the schematic's.
+     */
+    bool isSymbolLibrary = false;
+
     /// The symbol editor's View options, for its Library Options (#303); the schematic editor leaves them empty
     std::function<bool()>       getShowHiddenPins;
     std::function<void( bool )> setShowHiddenPins;

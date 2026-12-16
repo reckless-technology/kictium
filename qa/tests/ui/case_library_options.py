@@ -18,7 +18,7 @@
 The symbol editor's Library Options (#303, P6c), Altium's Tools > Document Options. The case opens the demo's 74LS125
 in the symbol editor as ui_symbol_models_panel does; T D shows the Properties panel in its Library Options mode
 (Selection Filter, and General: units, grid, visible grid, snap to grid, the snap inference options, show hidden pins
-and show hidden fields). Captured: the symbol editor's window, the Properties panel at its right.
+and show hidden fields). Captured: the Properties pane.
 """
 import os
 import sys
@@ -27,6 +27,9 @@ sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
 import kicad_ui_harness as harness
 from case_symbol_editor_menus import open_symbol_editor
+
+# The Properties pane at the right of the 1600 by 1000 window, from its "Properties" caption to its frame's bottom
+PROPERTIES_PANE = ( 1299, 64, 300, 777 )
 
 
 def case( session, arguments ):
@@ -40,7 +43,7 @@ def case( session, arguments ):
     session.wait_for_change( window, shown )
     session.move( 1500, 950 )
     session.wait_idle()
-    session.check_picture( 'library_options', window )
+    session.check_picture( 'library_options', PROPERTIES_PANE )
 
 
 if __name__ == '__main__':
