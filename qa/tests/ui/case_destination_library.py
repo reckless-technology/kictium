@@ -35,6 +35,18 @@ import kicad_ui_harness as harness
 from case_symbol_editor_menus import open_symbol_editor
 
 LEFT_COLUMN = ( 0, 72, 262, 928 )
+
+# The Document Path column below its header, in a Destination Library picture's own coordinates: it shows the case's
+# scratch directory, which differs from run to run. The name column is 260 wide when its heading fits, as on CI, so the
+# path column starts at 271; the right and bottom edges are the dialog's, less its margins and its buttons.
+PATH_COLUMN_LEFT, PATH_COLUMN_TOP = 271, 36
+PATH_COLUMN_RIGHT_MARGIN, PATH_COLUMN_BOTTOM_MARGIN = 11, 56
+
+
+def path_column_mask( region ):
+    width, height = region[2], region[3]
+    return ( PATH_COLUMN_LEFT, PATH_COLUMN_TOP, width - PATH_COLUMN_RIGHT_MARGIN - PATH_COLUMN_LEFT,
+             height - PATH_COLUMN_BOTTOM_MARGIN - PATH_COLUMN_TOP )
 SYMBOL = '74LS125'
 BENCH = 'bench'
 DEMO_LIBRARY = 'pic_programmer.kicad_sym'
@@ -108,12 +120,13 @@ def choose_only_destination( session, picture ):
     dialog = session.wait_for_window( r'^Destination Library$' )
     session.wait_idle()
     region = session.window_geometry( dialog )
-    session.check_picture( picture, region )
+    masks = ( path_column_mask( region ), )
+    session.check_picture( picture, region, masks = masks )
 
     session.key( 'Down', window = dialog )
     session.key( 'Down', window = dialog )
     session.wait_idle()
-    session.check_picture( picture + '_chosen', region )
+    session.check_picture( picture + '_chosen', region, masks = masks )
     session.key( 'Return', window = dialog )
 
 
