@@ -461,6 +461,14 @@ private:
     // The rules' answer for one segment of a line against one item; cleared with the temporary clearance cache
     std::unordered_map<SEGMENT_CONSTRAINT_KEY, DRC_CONSTRAINT> m_segmentConstraintCache;
 
+    // The bound of each of the two segment caches; reaching it clears the cache
+    static constexpr size_t MAX_SEGMENT_CONSTRAINTS = 1 << 20;
+
+    // The rules' answer for every segment of a line clear of DRC_ENGINE::ClearanceRuleExtent(), against one item: keyed
+    // as m_segmentConstraintCache without the segment's ends. Cleared with the temporary clearance cache, and whenever
+    // it reaches its bound.
+    std::unordered_map<SEGMENT_CONSTRAINT_KEY, DRC_CONSTRAINT> m_outsideConstraintCache;
+
     // The entries of the long-lived caches each item is in, so that ClearCacheForItems() finds them without scanning
     // the caches: a router step removes items several times, and the caches grow with the routing session. An entry
     // of the clearance cache is listed under both its items, and taken out of both lists when it goes.
@@ -791,6 +799,10 @@ bool PNS_PCBNEW_RULE_RESOLVER::QueryConstraint( PNS::CONSTRAINT_TYPE aType, cons
             return it->second;
 
         DRC_CONSTRAINT constraint = drcEngine->EvalRules( hostType, aFirst, aSecond, board_layer );
+
+        if( m_segmentConstraintCache.size() >= MAX_SEGMENT_CONSTRAINTS )
+            m_segmentConstraintCache.clear();
+
         m_segmentConstraintCache.emplace( aKey, constraint );
         return constraint;
     };
@@ -820,15 +832,71 @@ bool PNS_PCBNEW_RULE_RESOLVER::QueryConstraint( PNS::CONSTRAINT_TYPE aType, cons
                                     aOpposing ? TEMP_CLEARANCE_CACHE_KEY::makeParticipant( aOpposing, true )
                                               : TEMP_CLEARANCE_CACHE_KEY::PARTICIPANT() };
 
+        // Outside the extent of the places the rules can tell apart, every segment of this line gets one answer: each
+        // geometry-dependent function gives the same result for any segment out there. That holds whichever of the
+        // two items the rules take as A, because the other item, in the key with its geometry, is the same for every
+        // segment of the line. That answer is evaluated once, on the first segment outside, and a line wholly outside
+        // takes it without visiting its segments. Segments that reach the extent are evaluated one by one.
+        const std::optional<std::vector<BOX2I>>& extent = drcEngine->ClearanceRuleExtent();
+        const int                                reach = line->Width() / 2 + 1;
+
+        auto isOutsideExtent = [&]( BOX2I aBox )
+        {
+            aBox.Inflate( reach );
+
+            for( const BOX2I& box : *extent )
+            {
+                if( box.Intersects( aBox ) )
+                    return false;
+            }
+
+            return true;
+        };
+
+        auto evaluateOutside = [&]( int aSegment ) -> DRC_CONSTRAINT
+        {
+            auto it = m_outsideConstraintCache.find( key );
+
+            if( it != m_outsideConstraintCache.end() )
+                return it->second;
+
+            dummyTrack.SetStart( chain.CPoint( aSegment ) );
+            dummyTrack.SetEnd( chain.CPoint( aSegment + 1 ) );
+
+            DRC_CONSTRAINT constraint =
+                    aLineIsFirst ? drcEngine->EvalRules( hostType, &dummyTrack, aOpposingItem, board_layer )
+                                 : drcEngine->EvalRules( hostType, aOpposingItem, &dummyTrack, board_layer );
+
+            if( m_outsideConstraintCache.size() >= MAX_SEGMENT_CONSTRAINTS )
+                m_outsideConstraintCache.clear();
+
+            m_outsideConstraintCache.emplace( key, constraint );
+            return constraint;
+        };
+
+        if( extent && chain.SegmentCount() > 0 && isOutsideExtent( chain.BBox() ) )
+            return evaluateOutside( 0 );
+
         for( int i = 0; i < chain.SegmentCount(); i++ )
         {
-            dummyTrack.SetStart( chain.CPoint( i ) );
-            dummyTrack.SetEnd( chain.CPoint( i + 1 ) );
-            key.start = chain.CPoint( i );
-            key.end = chain.CPoint( i + 1 );
+            DRC_CONSTRAINT segConstraint;
 
-            DRC_CONSTRAINT segConstraint = aLineIsFirst ? evaluateSegment( key, &dummyTrack, aOpposingItem )
-                                                        : evaluateSegment( key, aOpposingItem, &dummyTrack );
+            if( extent && isOutsideExtent( BOX2I::ByCorners( chain.CPoint( i ), chain.CPoint( i + 1 ) ) ) )
+            {
+                segConstraint = evaluateOutside( i );
+            }
+            else
+            {
+                dummyTrack.SetStart( chain.CPoint( i ) );
+                dummyTrack.SetEnd( chain.CPoint( i + 1 ) );
+                key.start = chain.CPoint( i );
+                key.end = chain.CPoint( i + 1 );
+
+                segConstraint = aLineIsFirst ? evaluateSegment( key, &dummyTrack, aOpposingItem )
+                                             : evaluateSegment( key, aOpposingItem, &dummyTrack );
+                key.start = VECTOR2I();
+                key.end = VECTOR2I();
+            }
 
             if( pickSmallerConstraint( bestConstraint, segConstraint ) )
                 break;
@@ -1046,6 +1114,7 @@ void PNS_PCBNEW_RULE_RESOLVER::ClearCaches()
     m_clearanceCache.clear();
     m_tempClearanceCache.clear();
     m_segmentConstraintCache.clear();
+    m_outsideConstraintCache.clear();
     m_hullCache.clear();
     m_clearanceKeysByItem.clear();
     m_hullKeysByItem.clear();
@@ -1059,6 +1128,7 @@ void PNS_PCBNEW_RULE_RESOLVER::ClearTemporaryCaches()
 {
     m_tempClearanceCache.clear();
     m_segmentConstraintCache.clear();
+    m_outsideConstraintCache.clear();
 }
 
 

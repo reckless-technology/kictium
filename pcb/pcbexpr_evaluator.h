@@ -21,6 +21,7 @@
 #ifndef PCBEXPR_EVALUATOR_H
 #define PCBEXPR_EVALUATOR_H
 
+#include <functional>
 #include <set>
 #include <map>
 #include <unordered_map>
@@ -34,6 +35,7 @@
 #include <libeval_compiler/libeval_compiler.h>
 
 class BOARD;
+class ZONE;
 class BOARD_ITEM;
 
 class PCBEXPR_VAR_REF;
@@ -272,6 +274,17 @@ private:
 
     wxArrayString m_funcSigs;
 };
+
+
+/**
+ * Call @a aFunc on each area @a aArg names for an area function, such as intersectsArea(): "A" or "B" for the items
+ * @a aCtx compares, a UUID, or a zone name, which may hold wildcards and matches the zones of footprints too. Stops at
+ * the first area @a aFunc returns true for. @a aCtx may be null when @a aArg is neither "A" nor "B".
+ *
+ * @return true if @a aFunc returned true for an area
+ */
+bool searchAreas( BOARD* aBoard, const wxString& aArg, PCBEXPR_CONTEXT* aCtx,
+                  const std::function<bool( ZONE* )>& aFunc );
 
 
 class PCBEXPR_UNIT_RESOLVER : public LIBEVAL::UNIT_RESOLVER

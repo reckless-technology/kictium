@@ -51,6 +51,8 @@
 #include <core/profile.h>
 #include <thread_pool.h>
 #include <zone.h>
+#include <pcbexpr_evaluator.h>
+#include <regex>
 #include <project/project_file.h>
 #include <project/tuning_profiles.h>
 #include <connectivity/connectivity_data.h>
@@ -875,6 +877,7 @@ void DRC_ENGINE::compileRules()
     m_hasExplicitClearanceRules = false;
     m_hasGeometryDependentRules = false;
     m_doClearanceRulesReadGeometry = false;
+    m_isClearanceRuleExtentValid = false;
     m_explicitConstraints.clear();
 
     for( auto& [constraintType, ruleList] : m_constraintMap )
@@ -907,6 +910,108 @@ void DRC_ENGINE::compileRules()
             }
         }
     }
+}
+
+
+const std::optional<std::vector<BOX2I>>& DRC_ENGINE::ClearanceRuleExtent()
+{
+    if( !m_isClearanceRuleExtentValid || m_clearanceRuleExtentTimeStamp != m_board->GetTimeStamp() )
+    {
+        m_clearanceRuleExtent = computeClearanceRuleExtent();
+        m_clearanceRuleExtentTimeStamp = m_board->GetTimeStamp();
+        m_isClearanceRuleExtentValid = true;
+    }
+
+    return m_clearanceRuleExtent;
+}
+
+
+std::optional<std::vector<BOX2I>> DRC_ENGINE::computeClearanceRuleExtent() const
+{
+    // A call of a function by name, and the one quoted constant that must follow it for an area function to be bounded
+    static const std::regex functionCall( R"(([A-Za-z_][A-Za-z0-9_]*)\s*\()" );
+    static const std::regex constantArgument( R"(^\s*'([^']*)'\s*\))" );
+
+    PCBEXPR_BUILTIN_FUNCTIONS& registry = PCBEXPR_BUILTIN_FUNCTIONS::Instance();
+    const int                  margin = 2 * m_board->GetDesignSettings().m_MaxError;
+    std::vector<BOX2I>         boxes;
+
+    for( const auto& [constraintType, ruleList] : m_constraintMap )
+    {
+        const bool isClearanceType =
+                constraintType == CLEARANCE_CONSTRAINT || constraintType == HOLE_CLEARANCE_CONSTRAINT
+                || constraintType == HOLE_TO_HOLE_CONSTRAINT || constraintType == EDGE_CLEARANCE_CONSTRAINT
+                || constraintType == PHYSICAL_CLEARANCE_CONSTRAINT
+                || constraintType == PHYSICAL_HOLE_CLEARANCE_CONSTRAINT;
+
+        if( !isClearanceType )
+            continue;
+
+        for( const DRC_ENGINE_CONSTRAINT* c : *ruleList )
+        {
+            if( !c->condition )
+                continue;
+
+            if( c->condition->ReadsMeasuredProperties() )
+                return std::nullopt;
+
+            if( !c->condition->HasGeometryDependentFunctions() )
+                continue;
+
+            // Every call of a geometry-dependent function must be an area function with one constant argument. A
+            // negation or any other logic around the calls does not matter: outside the areas each call gives one
+            // answer, so the condition does too.
+            const std::string expression = c->condition->GetExpression().ToStdString();
+            int               bounded = 0;
+
+            for( auto it = std::sregex_iterator( expression.begin(), expression.end(), functionCall );
+                 it != std::sregex_iterator(); ++it )
+            {
+                const wxString name = wxString( ( *it )[1].str() ).Lower();
+
+                if( !registry.IsGeometryDependent( name ) )
+                    continue;
+
+                if( name != wxT( "intersectsarea" ) && name != wxT( "insidearea" ) && name != wxT( "intersectskeepout" )
+                    && name != wxT( "enclosedbyarea" ) )
+                {
+                    return std::nullopt;
+                }
+
+                std::smatch       argument;
+                const std::string rest = expression.substr( it->position() + it->length() );
+
+                if( !std::regex_search( rest, argument, constantArgument ) )
+                    return std::nullopt;
+
+                const wxString area = wxString::FromUTF8( argument[1].str() );
+
+                if( area == wxT( "A" ) || area == wxT( "B" ) )
+                    return std::nullopt;
+
+                searchAreas( m_board, area, nullptr,
+                             [&]( ZONE* aZone )
+                             {
+                                 if( aZone )
+                                 {
+                                     BOX2I box = aZone->GetBoundingBox();
+                                     box.Inflate( margin );
+                                     boxes.push_back( box );
+                                 }
+
+                                 return false; // visit every area the name matches
+                             } );
+
+                bounded++;
+            }
+
+            // The compiled condition calls a geometry-dependent function its text did not show
+            if( bounded == 0 )
+                return std::nullopt;
+        }
+    }
+
+    return boxes;
 }
 
 

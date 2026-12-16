@@ -23,6 +23,7 @@
 #include <cstdint>
 #include <memory>
 #include <optional>
+#include <math/box2.h>
 #include <mutex>
 #include <shared_mutex>
 #include <vector>
@@ -389,6 +390,23 @@ public:
      */
     bool DoClearanceRulesReadGeometry() const { return m_doClearanceRulesReadGeometry; }
 
+    /**
+     * Where the conditions of the clearance rules can tell one place from another, as boxes in board coordinates.
+     * Outside every box, each geometry-dependent function in those conditions gives the same answer wherever an item
+     * lies, so two items that differ only in where they are, both clear of every box, get the same constraints.
+     *
+     * Only the area functions (intersectsArea(), insideArea(), intersectsKeepout() and enclosedByArea()) called with a
+     * constant name or UUID can be bounded, by the areas that argument matches as the functions match it. A clearance
+     * rule that reads a measured property, calls another geometry-dependent function, or passes "A", "B" or anything
+     * but a constant gives no extent. The boxes are widened by twice the board's maximum error, and ignore layers.
+     *
+     * The extent is rebuilt when the rules are compiled again or the board's time stamp moves, which is also when the
+     * board clears the area functions' caches. Not thread safe: for the router.
+     *
+     * @return the boxes, or no value when the rules can tell any two places apart
+     */
+    const std::optional<std::vector<BOX2I>>& ClearanceRuleExtent();
+
     bool GetReportAllTrackErrors() const { return m_reportAllTrackErrors; }
     bool GetTestFootprints() const { return m_testFootprints; }
 
@@ -606,4 +624,11 @@ protected:
 
     // Whether a clearance rule's condition can read an item's geometry; see DoClearanceRulesReadGeometry()
     bool m_doClearanceRulesReadGeometry = false;
+
+    // See ClearanceRuleExtent(); valid while m_isClearanceRuleExtentValid and the board's time stamp is unchanged
+    std::optional<std::vector<BOX2I>> computeClearanceRuleExtent() const;
+
+    std::optional<std::vector<BOX2I>> m_clearanceRuleExtent;
+    bool                              m_isClearanceRuleExtentValid = false;
+    int                               m_clearanceRuleExtentTimeStamp = 0;
 };

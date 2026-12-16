@@ -28,6 +28,7 @@
 
 #include <board.h>
 #include <board_design_settings.h>
+#include <footprint.h>
 #include <drc/drc_engine.h>
 #include <netinfo.h>
 #include <pcb_track.h>
@@ -100,18 +101,10 @@ struct CLEARANCE_CACHE_FIXTURE
         }
 
         m_board.Add( area );
+        m_area = area;
 
         m_rulesFile = wxFileName( wxFileName::GetTempDir(), wxS( "pns_clearance_cache.kicad_dru" ) );
-
-        {
-            wxFFile file( m_rulesFile.GetFullPath(), wxS( "w" ) );
-            file.Write( wxS(
-                    "(version 1)\n"
-                    "(rule \"slow\" (constraint clearance (min 1mm)) (condition \"A.intersectsArea('Slow')\"))\n" ) );
-        }
-
-        settings.m_DRCEngine = std::make_shared<DRC_ENGINE>( &m_board, &settings );
-        settings.m_DRCEngine->InitEngine( m_rulesFile );
+        setRules( wxS( "(rule \"slow\" (constraint clearance (min 1mm)) (condition \"A.intersectsArea('Slow')\"))" ) );
 
         m_iface.SetBoard( &m_board );
         m_router.SetInterface( &m_iface );
@@ -123,6 +116,33 @@ struct CLEARANCE_CACHE_FIXTURE
     {
         if( m_rulesFile.FileExists() )
             wxRemoveFile( m_rulesFile.GetFullPath() );
+    }
+
+    /// Replace the board's rules with @a aRules, and clear what the router remembers of the old ones
+    void setRules( const wxString& aRules )
+    {
+        {
+            wxFFile file( m_rulesFile.GetFullPath(), wxS( "w" ) );
+            file.Write( wxS( "(version 1)\n" ) + aRules + wxS( "\n" ) );
+        }
+
+        BOARD_DESIGN_SETTINGS& settings = m_board.GetDesignSettings();
+        settings.m_DRCEngine = std::make_shared<DRC_ENGINE>( &m_board, &settings );
+        settings.m_DRCEngine->InitEngine( m_rulesFile );
+
+        if( m_router.GetWorld() )
+            m_router.GetWorld()->GetRuleResolver()->ClearCaches();
+    }
+
+    /// A line of net 1 on F.Cu, 0.2 mm wide, through @a aPoints
+    PNS::LINE makeChain( std::initializer_list<VECTOR2I> aPoints )
+    {
+        PNS::LINE line;
+        line.SetShape( SHAPE_LINE_CHAIN( aPoints ) );
+        line.SetWidth( mm( 0.2 ) );
+        line.SetLayer( m_iface.GetPNSLayerFromBoardLayer( F_Cu ) );
+        line.SetNet( m_nets[0] );
+        return line;
     }
 
     /// A line of net 1 on F.Cu, @a aWidth wide, from (0, 0) to (50, 0) mm through @a aCorner
@@ -149,6 +169,7 @@ struct CLEARANCE_CACHE_FIXTURE
     BOARD                      m_board;
     std::vector<NETINFO_ITEM*> m_nets;
     PCB_TRACK*                 m_track = nullptr;
+    ZONE*                      m_area = nullptr;
     wxFileName                 m_rulesFile;
     PNS_KICAD_IFACE_BASE       m_iface;
     PNS::ROUTER                m_router;
@@ -185,16 +206,6 @@ BOOST_AUTO_TEST_CASE( LineClearanceDoesNotDependOnQueryOrder )
  */
 BOOST_AUTO_TEST_CASE( LineSharingSegmentsGetsItsOwnClearance )
 {
-    auto makeChain = [&]( std::initializer_list<VECTOR2I> aPoints )
-    {
-        PNS::LINE line;
-        line.SetShape( SHAPE_LINE_CHAIN( aPoints ) );
-        line.SetWidth( mm( 0.2 ) );
-        line.SetLayer( m_iface.GetPNSLayerFromBoardLayer( F_Cu ) );
-        line.SetNet( m_nets[0] );
-        return line;
-    };
-
     // Both segments of the shorter line cross the area; the longer line's last segment stays clear of it
     PNS::LINE shorter = makeChain(
             { VECTOR2I( mm( 22 ), mm( 22 ) ), VECTOR2I( mm( 28 ), mm( 22 ) ), VECTOR2I( mm( 40 ), mm( 22 ) ) } );
@@ -279,6 +290,146 @@ BOOST_AUTO_TEST_CASE( ViaClearanceDoesNotDependOnQueryOrder )
 
     BOOST_CHECK_EQUAL( clearance( outsideArea ), mm( 0.2 ) );
     BOOST_CHECK_EQUAL( clearance( inArea ), mm( 1 ) );
+}
+
+
+/**
+ * A line clear of the area, asked about against a segment of another net that a shove moves out of the area, gets the
+ * clearance for where the segment is now: the segment keeps its address, but the answers remembered for it held its
+ * old place.
+ */
+BOOST_AUTO_TEST_CASE( LineAgainstMovedSegmentIsEvaluatedAfresh )
+{
+    PNS::LINE    line = makeLine( VECTOR2I( mm( 25 ), mm( -25 ) ) );
+    PNS::SEGMENT other(
+            SHAPE_SEGMENT( SEG( VECTOR2I( mm( 22 ), mm( 22 ) ), VECTOR2I( mm( 28 ), mm( 22 ) ) ), mm( 0.2 ) ),
+            m_nets[1] );
+    other.SetLayer( m_iface.GetPNSLayerFromBoardLayer( F_Cu ) );
+
+    PNS::RULE_RESOLVER* resolver = m_router.GetWorld()->GetRuleResolver();
+
+    BOOST_CHECK_EQUAL( resolver->Clearance( &line, &other, false ), mm( 1 ) );
+
+    other.SetEnds( VECTOR2I( mm( 22 ), mm( -30 ) ), VECTOR2I( mm( 28 ), mm( -30 ) ) );
+
+    BOOST_CHECK_EQUAL( resolver->Clearance( &line, &other, false ), mm( 0.2 ) );
+}
+
+
+/**
+ * With a rule that lowers the clearance in the area, a line whose only segment in the area is its last gets the lower
+ * clearance: the segments clear of the area share one answer, and the last one is evaluated on its own.
+ */
+BOOST_AUTO_TEST_CASE( LineWithOnlyItsLastSegmentInTheAreaGetsTheAreaClearance )
+{
+    setRules( wxS( "(rule \"fast\" (constraint clearance (min 0.1mm)) (condition \"A.intersectsArea('Slow')\"))" ) );
+
+    PNS::LINE clear =
+            makeChain( { VECTOR2I( 0, mm( -10 ) ), VECTOR2I( mm( 10 ), mm( -10 ) ), VECTOR2I( mm( 10 ), mm( 10 ) ) } );
+    PNS::LINE entering = makeChain( { VECTOR2I( 0, mm( -10 ) ), VECTOR2I( mm( 10 ), mm( -10 ) ),
+                                      VECTOR2I( mm( 10 ), mm( 10 ) ), VECTOR2I( mm( 25 ), mm( 25 ) ) } );
+
+    BOOST_CHECK_EQUAL( clearance( clear ), mm( 0.2 ) );
+    BOOST_CHECK_EQUAL( clearance( entering ), mm( 0.1 ) );
+}
+
+
+/**
+ * When the area moves over a line that was clear of it, the line gets the area's clearance: the extent of the places
+ * the rules can tell apart is built again once the board changes.
+ */
+BOOST_AUTO_TEST_CASE( ClearanceRuleExtentFollowsAMovedArea )
+{
+    setRules( wxS( "(rule \"fast\" (constraint clearance (min 0.1mm)) (condition \"A.intersectsArea('Slow')\"))" ) );
+
+    PNS::LINE line = makeLine( VECTOR2I( mm( 25 ), mm( -25 ) ) );
+
+    BOOST_CHECK_EQUAL( clearance( line ), mm( 0.2 ) );
+
+    m_area->Move( VECTOR2I( 0, mm( -45 ) ) );
+    m_board.IncrementTimeStamp();
+    m_router.GetWorld()->GetRuleResolver()->ClearCaches();
+
+    BOOST_CHECK_EQUAL( clearance( line ), mm( 0.1 ) );
+}
+
+
+/**
+ * An area a footprint owns bounds the extent like a board's own, and moves with the footprint.
+ */
+BOOST_AUTO_TEST_CASE( ClearanceRuleExtentHoldsAFootprintsArea )
+{
+    FOOTPRINT* footprint = new FOOTPRINT( &m_board );
+    ZONE*      owned = new ZONE( footprint );
+    owned->SetIsRuleArea( true );
+    owned->SetZoneName( wxS( "Owned" ) );
+    owned->SetLayerSet( LSET::AllCuMask() );
+
+    for( const VECTOR2I& corner : { VECTOR2I( mm( 35 ), mm( 20 ) ), VECTOR2I( mm( 45 ), mm( 20 ) ),
+                                    VECTOR2I( mm( 45 ), mm( 30 ) ), VECTOR2I( mm( 35 ), mm( 30 ) ) } )
+    {
+        owned->AppendCorner( corner, -1 );
+    }
+
+    footprint->Add( owned );
+    m_board.Add( footprint );
+    m_board.IncrementTimeStamp();
+
+    setRules( wxS( "(rule \"fast\" (constraint clearance (min 0.1mm)) (condition \"A.intersectsArea('Owned')\"))" ) );
+
+    PNS::LINE inside = makeChain(
+            { VECTOR2I( mm( 37 ), mm( 22 ) ), VECTOR2I( mm( 43 ), mm( 22 ) ), VECTOR2I( mm( 43 ), mm( 28 ) ) } );
+
+    BOOST_CHECK_EQUAL( clearance( inside ), mm( 0.1 ) );
+
+    footprint->Move( VECTOR2I( 0, mm( 20 ) ) );
+    m_board.IncrementTimeStamp();
+    m_router.GetWorld()->GetRuleResolver()->ClearCaches();
+
+    BOOST_CHECK_EQUAL( clearance( inside ), mm( 0.2 ) );
+}
+
+
+/**
+ * An area name that is a wildcard matches every area, so the extent holds them all rather than none.
+ */
+BOOST_AUTO_TEST_CASE( ClearanceRuleExtentHoldsEveryAreaAWildcardMatches )
+{
+    setRules( wxS( "(rule \"fast\" (constraint clearance (min 0.1mm)) (condition \"A.intersectsArea('*')\"))" ) );
+
+    PNS::LINE inside = makeChain(
+            { VECTOR2I( mm( 22 ), mm( 22 ) ), VECTOR2I( mm( 28 ), mm( 22 ) ), VECTOR2I( mm( 28 ), mm( 28 ) ) } );
+
+    BOOST_CHECK_EQUAL( clearance( inside ), mm( 0.1 ) );
+    BOOST_CHECK( m_board.GetDesignSettings().m_DRCEngine->ClearanceRuleExtent().has_value() );
+}
+
+
+/**
+ * Which rules bound the extent. A negated area test is still one answer outside the area, so it keeps the extent; a
+ * measured property, a courtyard function, or an area named by "A" or "B" gives none.
+ */
+BOOST_AUTO_TEST_CASE( ClearanceRuleExtentOnlyForConstantAreaTests )
+{
+    auto extentFor = [&]( const wxString& aCondition )
+    {
+        setRules( wxS( "(rule \"r\" (constraint clearance (min 0.1mm)) (condition \"" ) + aCondition + wxS( "\"))" ) );
+        return m_board.GetDesignSettings().m_DRCEngine->ClearanceRuleExtent();
+    };
+
+    std::optional<std::vector<BOX2I>> negated = extentFor( wxS( "!A.intersectsArea('Slow')" ) );
+
+    BOOST_REQUIRE( negated.has_value() );
+    BOOST_CHECK_EQUAL( negated->size(), 1u );
+    BOOST_CHECK( negated->front().Contains( VECTOR2I( mm( 25 ), mm( 25 ) ) ) );
+
+    BOOST_CHECK( !extentFor( wxS( "A.Width > 0.1mm" ) ).has_value() );
+    BOOST_CHECK( !extentFor( wxS( "A.intersectsCourtyard('U1')" ) ).has_value() );
+    BOOST_CHECK( !extentFor( wxS( "A.intersectsArea('B')" ) ).has_value() );
+
+    // The negated rule lowers the clearance of a line clear of the area
+    setRules( wxS( "(rule \"r\" (constraint clearance (min 0.1mm)) (condition \"!A.intersectsArea('Slow')\"))" ) );
+    BOOST_CHECK_EQUAL( clearance( makeLine( VECTOR2I( mm( 25 ), mm( -25 ) ) ) ), mm( 0.1 ) );
 }
 
 
