@@ -57,10 +57,19 @@ BOOST_AUTO_TEST_CASE( TheSourceAndReadOnlyLibrariesAreNotOffered )
 
 BOOST_AUTO_TEST_CASE( MoveNamesTheComponentAndBothLibraries )
 {
-    wxString prompt = MoveComponentPrompt( wxS( "LM358" ), wxS( "analog" ), wxS( "Mine" ) );
+    wxString prompt = MoveComponentPrompt( wxS( "LM358" ), wxS( "analog" ), wxS( "Mine" ), false );
 
     BOOST_CHECK( prompt.StartsWith( wxS( "Move component [LM358] from library analog to library Mine?" ) ) );
     BOOST_CHECK( prompt.Contains( wxS( "removed from analog" ) ) );
+    BOOST_CHECK( !prompt.Contains( wxS( "unsaved changes" ) ) );
+}
+
+
+BOOST_AUTO_TEST_CASE( MoveSaysTheDestinationsUnsavedChangesAreSavedWithIt )
+{
+    wxString prompt = MoveComponentPrompt( wxS( "LM358" ), wxS( "analog" ), wxS( "Mine" ), true );
+
+    BOOST_CHECK( prompt.Contains( wxS( "Library Mine has unsaved changes, which will be saved with it." ) ) );
 }
 
 
