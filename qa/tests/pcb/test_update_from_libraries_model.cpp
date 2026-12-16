@@ -24,6 +24,7 @@
 #include <footprint.h>
 #include <lib_id.h>
 #include <pad.h>
+#include <pcb_shape.h>
 #include <units_provider.h>
 #include <update_from_libraries_model.h>
 
@@ -175,3 +176,33 @@ BOOST_AUTO_TEST_CASE( ALongLibraryPathKeepsItsRootFolderAndName )
 
 
 BOOST_AUTO_TEST_SUITE_END()
+
+
+BOOST_AUTO_TEST_CASE( TheLayersToIncludeAreTheBoardsUsedLayers )
+{
+    BOARD board;
+    board.SetEnabledLayers( LSET::AllCuMask( 2 ) | LSET::AllTechMask() | LSET::UserMask() | LSET( { Edge_Cuts } ) );
+
+    FOOTPRINT* footprint = new FOOTPRINT( &board );
+    PAD*       pad = new PAD( footprint );
+    pad->SetLayerSet( PAD::PTHMask() );
+    footprint->Add( pad );
+
+    PCB_SHAPE* silk = new PCB_SHAPE( footprint, SHAPE_T::SEGMENT );
+    silk->SetLayer( F_SilkS );
+    footprint->Add( silk );
+    board.Add( footprint );
+
+    PCB_SHAPE* outline = new PCB_SHAPE( &board, SHAPE_T::SEGMENT );
+    outline->SetLayer( Edge_Cuts );
+    board.Add( outline );
+
+    LSET used = UsedBoardLayers( board );
+
+    // The through-hole pad's every copper layer is the board's two
+    BOOST_CHECK( used.Contains( F_Cu ) && used.Contains( B_Cu ) );
+    BOOST_CHECK( !used.Contains( In1_Cu ) );
+    BOOST_CHECK( used.Contains( F_SilkS ) && used.Contains( Edge_Cuts ) );
+    BOOST_CHECK( used.Contains( F_Mask ) && used.Contains( B_Mask ) );
+    BOOST_CHECK( !used.Contains( F_Adhes ) && !used.Contains( Dwgs_User ) && !used.Contains( F_Paste ) );
+}

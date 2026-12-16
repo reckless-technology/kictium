@@ -69,4 +69,10 @@ wxString PartsListTitle( const std::vector<UPDATE_FROM_LIBRARIES_ROW>& aRows );
 /// A library path as the parts list shows it: the drive or root, "...", the library's folder and the library.
 wxString ShortenLibraryPath( const wxString& aPath );
 
+/**
+ * The layers the board uses, Altium's rows in Layers To Include: those of its footprints' items, its drawings, tracks
+ * and zones, among its enabled layers.
+ */
+LSET UsedBoardLayers( const BOARD& aBoard );
+
 #endif // UPDATE_FROM_LIBRARIES_MODEL_H

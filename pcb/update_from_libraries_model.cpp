@@ -24,8 +24,11 @@
 
 #include <board.h>
 #include <footprint.h>
+#include <layer_utils.h>
 #include <lib_id.h>
+#include <pcb_track.h>
 #include <string_utils.h>
+#include <zone.h>
 
 
 std::vector<UPDATE_FROM_LIBRARIES_ROW> CompareBoardWithLibraries( BOARD& aBoard, const FOOTPRINT_DIFF_LAYERS& aLayers,
@@ -111,4 +114,25 @@ wxString ShortenLibraryPath( const wxString& aPath )
 
     return root + wxS( "..." ) + wxFileName::GetPathSeparator() + folders.Last() + wxFileName::GetPathSeparator()
            + name.GetFullName();
+}
+
+
+LSET UsedBoardLayers( const BOARD& aBoard )
+{
+    LSET used;
+
+    for( const FOOTPRINT* footprint : aBoard.Footprints() )
+        used |= LAYER_UTILS::GetAllFootprintLayers( *footprint );
+
+    for( const BOARD_ITEM* item : aBoard.Drawings() )
+        used |= item->GetLayerSet();
+
+    for( const PCB_TRACK* track : aBoard.Tracks() )
+        used |= track->GetLayerSet();
+
+    for( const ZONE* zone : aBoard.Zones() )
+        used |= zone->GetLayerSet();
+
+    // A through-hole pad's "*.Cu" stands for every copper layer; only the board's own count
+    return used & aBoard.GetEnabledLayers();
 }
