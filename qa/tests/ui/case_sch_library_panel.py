@@ -31,8 +31,9 @@ sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 import kicad_ui_harness as harness
 from case_symbol_editor_menus import open_symbol_editor
 
-# The library tree and the SCH Library panel share the left column of the 1600 x 1000 window, under the toolbar
-LEFT_COLUMN = ( 0, 72, 262, 928 )
+# The library tree and the SCH Library panel share the left column of the 1600 x 1000 window, under the toolbar and
+# down to the message panel, which describes the symbol on the canvas rather than the panel and so is left out
+LEFT_COLUMN = ( 0, 72, 262, 865 )
 
 # The middle of the canvas, where the zoomed-to-fit symbol is drawn across its origin: from here to a margin above the
 # canvas's bottom edge, which the Editor pane under the canvas sets
