@@ -57,6 +57,8 @@ public:
         m_pinFunctions = aPinFunctions;
     }
 
+    void SetFitIncludesTexts( bool aDoesFitIncludeTexts ) override { m_doesFitIncludeTexts = aDoesFitIncludeTexts; }
+
     bool DisplayFootprint( const LIB_ID& aFPID ) override;
     void DisplayFootprints( std::shared_ptr<FOOTPRINT> aFootprintA, std::shared_ptr<FOOTPRINT> aFootprintB ) override;
 
@@ -105,6 +107,7 @@ private:
 
     // Set when a footprint is loaded but the panel hasn't been fitted at its final size yet.
     bool m_pendingFit = false;
+    bool m_doesFitIncludeTexts = false; ///< fit the footprint's texts too, not only its body
 };
 
 #endif

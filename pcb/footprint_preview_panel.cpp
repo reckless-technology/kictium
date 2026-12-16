@@ -145,7 +145,7 @@ void FOOTPRINT_PREVIEW_PANEL::renderFootprint( std::shared_ptr<FOOTPRINT> aFootp
 
 void FOOTPRINT_PREVIEW_PANEL::fitToCurrentFootprint()
 {
-    bool  includeText = m_currentFootprint->TextOnly();
+    bool  includeText = m_doesFitIncludeTexts || m_currentFootprint->TextOnly();
     BOX2I bbox = m_currentFootprint->GetBoundingBox( includeText );
 
     bbox.Inflate( pcbIUScale.mmToIU( ADVANCED_CFG::GetCfg().m_DRCEpsilon * 100 ) );

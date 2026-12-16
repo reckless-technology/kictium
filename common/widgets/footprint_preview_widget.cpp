@@ -105,6 +105,13 @@ void FOOTPRINT_PREVIEW_WIDGET::SetPinFunctions( const std::map<wxString, wxStrin
 }
 
 
+void FOOTPRINT_PREVIEW_WIDGET::SetFitIncludesTexts( bool aDoesFitIncludeTexts )
+{
+    if( m_prev_panel )
+        m_prev_panel->SetFitIncludesTexts( aDoesFitIncludeTexts );
+}
+
+
 void FOOTPRINT_PREVIEW_WIDGET::DisplayFootprint( const LIB_ID& aFPID )
 {
     if( !m_prev_panel || m_libid == aFPID )
