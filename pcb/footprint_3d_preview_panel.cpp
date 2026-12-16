@@ -114,6 +114,9 @@ bool FOOTPRINT_3D_PREVIEW_PANEL::DisplayFootprint( const LIB_ID& aFootprint )
     if( footprint )
         m_board->Add( footprint );
 
+    // Each footprint is seen as the view first shows one, whatever the last was turned or zoomed to
+    m_camera.Reset();
+
     m_canvas->ReloadRequest( m_board.get(), PROJECT_PCB::Get3DCacheManager( &Prj() ) );
     m_canvas->Request_refresh();
 

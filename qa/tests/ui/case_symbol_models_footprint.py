@@ -46,11 +46,12 @@ TOGGLE_FROM_RIGHT = 22
 TOGGLE_FROM_TOP = 34
 
 
-# A drawn footprint has its pads in a strong color in both views; the status text that stands in for a view ("The
-# footprint was not found", "There is no preview available") is grey on the panel. So many strongly colored pixels in
-# the preview's area mean a view is drawing the footprint.
+# A drawn footprint has its pads in a strong color in both views; the status text that stands in for a view ("Loading
+# the footprint libraries", "The footprint was not found", "There is no preview available") is grey on the panel. The
+# strongly colored pixels must also span at least half the preview's width or height, so a footprint drawn as a
+# postage stamp in a strip of the area fails too.
 SATURATION = 80
-MINIMUM_COLORED_PIXELS = 40
+MINIMUM_SPAN = 0.5
 
 
 def preview_region( session, top ):
@@ -59,13 +60,45 @@ def preview_region( session, top ):
     return ( canvas_x + canvas_width * 3 // 5, top + 40, canvas_width * 2 // 5 - 8, 130 )
 
 
+def drawn_span( session, region ):
+    """How much of the region's width and height the strongly colored pixels span, as fractions."""
+    width, height = region[2], region[3]
+    data = session._region_pixels( region )
+    columns, rows = [], []
+
+    for index in range( 0, len( data ), 3 ):
+        red, green, blue = data[index], data[index + 1], data[index + 2]
+
+        if max( red, green, blue ) - min( red, green, blue ) > SATURATION:
+            pixel = index // 3
+            columns.append( pixel % width )
+            rows.append( pixel // width )
+
+    if not columns:
+        return 0.0, 0.0
+
+    return ( max( columns ) - min( columns ) + 1 ) / width, ( max( rows ) - min( rows ) + 1 ) / height
+
+
 def check_footprint_drawn( session, top, view ):
-    data = session._region_pixels( preview_region( session, top ) )
-    colored = sum( 1 for i in range( 0, len( data ), 3 )
-                   if max( data[i], data[i + 1], data[i + 2] ) - min( data[i], data[i + 1], data[i + 2] ) > SATURATION )
-    session.check( colored >= MINIMUM_COLORED_PIXELS,
-                   'the %s preview drew no footprint (%d strongly colored pixels): it shows a status text instead'
-                   % ( view, colored ) )
+    """Wait for the footprint libraries to load and the view to draw the footprint, filling a good share of the area."""
+    region = preview_region( session, top )
+    deadline = time.monotonic() + 60 * harness.TIME_SCALE
+    span = ( 0.0, 0.0 )
+
+    while time.monotonic() < deadline:
+        span = drawn_span( session, region )
+
+        if max( span ) >= MINIMUM_SPAN:
+            break
+
+        time.sleep( 0.5 )
+
+    session.check( max( span ) >= MINIMUM_SPAN,
+                   'the %s preview drew no footprint across its area (it spans %.0f%% of the width and %.0f%% of '
+                   'the height): it shows a status text, or draws the footprint too small'
+                   % ( view, span[0] * 100, span[1] * 100 ) )
+    session.wait_idle()
 
 
 def check_3d_view_made( session, top, toggle ):

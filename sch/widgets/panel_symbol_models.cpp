@@ -33,6 +33,7 @@
 
 #include <class_draw_panel_gal.h>
 #include <dialogs/dialog_sim_model.h>
+#include <footprint_library_query.h>
 #include <frame_type.h>
 #include <kiway.h>
 #include <kiway_mail.h>
@@ -98,6 +99,7 @@ PANEL_SYMBOL_MODELS::PANEL_SYMBOL_MODELS( SYMBOL_EDIT_FRAME* aFrame ) :
         m_editButton( nullptr ),
         m_previewSizer( nullptr ),
         m_previewStatus( nullptr ),
+        m_statusSizer( nullptr ),
         m_2DButton( nullptr ),
         m_preview( nullptr ),
         m_preview3D( nullptr ),
@@ -153,13 +155,17 @@ PANEL_SYMBOL_MODELS::PANEL_SYMBOL_MODELS( SYMBOL_EDIT_FRAME* aFrame ) :
     toggleRow->Add( m_2DButton, 0 );
     previewColumn->Add( toggleRow, 0, wxEXPAND | wxBOTTOM, 2 );
 
+    // The views and the status text each take the whole preview area, one shown at a time; the text is centered in
+    // its own sizer, so its spacers never take room from a view
     m_previewSizer = new wxBoxSizer( wxVERTICAL );
+    m_statusSizer = new wxBoxSizer( wxVERTICAL );
     m_previewStatus = new wxStaticText( this, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize,
                                         wxALIGN_CENTRE_HORIZONTAL | wxST_NO_AUTORESIZE );
     m_previewStatus->SetLabel( _( "There is no preview available" ) );
-    m_previewSizer->AddStretchSpacer();
-    m_previewSizer->Add( m_previewStatus, 0, wxEXPAND | wxALL, 8 );
-    m_previewSizer->AddStretchSpacer();
+    m_statusSizer->AddStretchSpacer();
+    m_statusSizer->Add( m_previewStatus, 0, wxEXPAND | wxALL, 8 );
+    m_statusSizer->AddStretchSpacer();
+    m_previewSizer->Add( m_statusSizer, 1, wxEXPAND );
     previewColumn->Add( m_previewSizer, 1, wxEXPAND );
     outer->Add( previewColumn, 2, wxEXPAND | wxALL, 4 );
 
@@ -184,6 +190,22 @@ PANEL_SYMBOL_MODELS::PANEL_SYMBOL_MODELS( SYMBOL_EDIT_FRAME* aFrame ) :
                 AddSimulationModel();
             },
             ID_ADD_SIMULATION_MODEL );
+    // The footprint libraries load in the background; the pane starts it as the editor opens, as nothing else in the
+    // symbol editor may, and shows the footprint when it is done
+    m_loadTimer.Bind( wxEVT_TIMER,
+                      [this]( wxTimerEvent& )
+                      {
+                          if( GetFootprintLibrariesLoadProgress( m_frame->Kiway() ) >= 1.0f )
+                              m_loadTimer.Stop();
+
+                          showFootprint();
+                      } );
+    CallAfter(
+            [this]()
+            {
+                StartFootprintLibrariesLoad( m_frame->Kiway() );
+            } );
+
     m_2DButton->Bind( wxEVT_TOGGLEBUTTON,
                       [this]( wxCommandEvent& )
                       {
@@ -304,6 +326,34 @@ void PANEL_SYMBOL_MODELS::showFootprint()
     wxWindow* shown = nullptr;
     wxString  why;
 
+    // A library that is still loading would read as a footprint not found: say it is loading, and look again
+    if( isValid )
+    {
+        StartFootprintLibrariesLoad( m_frame->Kiway() );
+        float progress = GetFootprintLibrariesLoadProgress( m_frame->Kiway() );
+
+        if( progress < 1.0f )
+        {
+            m_previewStatus->SetLabel( wxString::Format( _( "Loading the footprint libraries (%d%%)..." ),
+                                                         static_cast<int>( progress * 100 ) ) );
+            m_isPreviewShown = false;
+
+            if( m_preview )
+                m_previewSizer->Show( m_preview, false );
+
+            if( m_preview3D )
+                m_previewSizer->Show( m_preview3D->GetWindow(), false );
+
+            m_previewSizer->Show( m_statusSizer, true );
+
+            if( !m_loadTimer.IsRunning() )
+                m_loadTimer.Start( 250 );
+
+            Layout();
+            return;
+        }
+    }
+
     if( isValid && is3D )
     {
         // Made when there is first a footprint to show in 3D, as it loads the PCB code and a GL canvas
@@ -369,13 +419,15 @@ void PANEL_SYMBOL_MODELS::showFootprint()
     if( m_preview3D )
         m_previewSizer->Show( m_preview3D->GetWindow(), m_preview3D->GetWindow() == shown );
 
-    m_previewSizer->Show( m_previewStatus, !shown );
+    m_previewSizer->Show( m_statusSizer, !shown );
     Layout();
 }
 
 
 void PANEL_SYMBOL_MODELS::ShutdownCanvas()
 {
+    m_loadTimer.Stop();
+
     if( m_preview && m_preview->IsInitialized() )
     {
         m_preview->GetPreviewPanel()->GetCanvas()->SetEvtHandlerEnabled( false );

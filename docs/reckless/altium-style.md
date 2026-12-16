@@ -2008,7 +2008,12 @@ pane under the canvas, captioned Editor as in Altium, shown when the editor open
   (`FOOTPRINT_3D_PREVIEW_PANEL_BASE`, the footprint chooser's 3D canvas made through the PCB KIFACE; the 2D view is
   KiCad's footprint preview). Each view is made when there is first a footprint to show in it. On a machine where no 3D
   view can be made, the 2D one is shown with the toggle down. With no footprint it says "There is no preview available"
-  (Altium's words); with a footprint not named with its library, or one that cannot be read, it says that.
+  (Altium's words); with a footprint not named with its library, or one that cannot be read, it says that. The pane
+  starts the background load of the footprint libraries as the editor opens, as nothing else in the symbol editor
+  does, and until it ends says "Loading the footprint libraries" with how far it has got, so a load is never read as a
+  footprint not found. Each view takes the whole preview area; the 3D view starts each footprint from its first view.
+  Measured under Xvfb (llvmpipe, 2026-12-15): switching symbols costs about 44 ms more in 3D than in 2D, more the first
+  time a model's STEP file is read.
 - *The buttons.*
   - **Add Footprint** opens KiCad's footprint chooser, told the symbol's pins and footprint filters as the properties
     panel tells it. Its arrow offers Footprint... and Simulation Model..., which opens the simulation model dialog.

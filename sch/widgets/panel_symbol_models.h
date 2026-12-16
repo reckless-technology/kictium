@@ -22,6 +22,7 @@
 #include <vector>
 
 #include <wx/panel.h>
+#include <wx/timer.h>
 #include <wx/string.h>
 
 #include "symbol_model_list.h"
@@ -101,10 +102,12 @@ private:
     wxButton*                        m_editButton;
     wxBoxSizer*                      m_previewSizer;
     wxStaticText*                    m_previewStatus;
-    wxToggleButton*                  m_2DButton;  ///< down: the 2D view; up: the 3D view, which Altium opens with
-    FOOTPRINT_PREVIEW_WIDGET*        m_preview;   ///< the 2D view, made when there is first a footprint to show in 2D
-    FOOTPRINT_3D_PREVIEW_PANEL_BASE* m_preview3D; ///< the 3D view, made when there is first one to show in 3D
-    bool                             m_isShown3D; ///< the view the shown footprint is in
+    wxBoxSizer*                      m_statusSizer; ///< the status text, centered, in place of a view
+    wxTimer                          m_loadTimer;   ///< looks again while the footprint libraries load
+    wxToggleButton*                  m_2DButton;    ///< down: the 2D view; up: the 3D view, which Altium opens with
+    FOOTPRINT_PREVIEW_WIDGET*        m_preview;     ///< the 2D view, made when there is first a footprint to show in 2D
+    FOOTPRINT_3D_PREVIEW_PANEL_BASE* m_preview3D;   ///< the 3D view, made when there is first one to show in 3D
+    bool                             m_isShown3D;   ///< the view the shown footprint is in
     bool                             m_is3DUnavailable; ///< no 3D view could be made: 2D is shown instead
     bool                             m_isPreviewShown;  ///< a view, not the status text, is shown
 };
