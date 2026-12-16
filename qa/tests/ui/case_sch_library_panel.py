@@ -19,6 +19,8 @@ The symbol editor's SCH Library panel (#303, piece 2) and its origin lines (piec
 schematic editor opens its library symbol (74LS125) in the symbol editor, with the SCH Library panel under the library
 tree listing the demo's library, 74LS125 chosen. Captured: the left column (the tree and the panel), and the canvas
 around the symbol, where the origin is two thin lines across the whole canvas. V K S hides the panel and shows it again.
+Then the panel's follow-ups (piece 5): the mask "bc*" keeps BC237 and BC307 (case ignored), and the Design Item ID
+header, which the list starts sorted up by, sorts them down and then up again, its arrow showing which.
 """
 
 import os
@@ -36,6 +38,11 @@ LEFT_COLUMN = ( 0, 72, 262, 928 )
 # canvas's bottom edge, which the Editor pane under the canvas sets
 CANVAS_MIDDLE_LEFT, CANVAS_MIDDLE_TOP, CANVAS_MIDDLE_WIDTH = 400, 200, 800
 CANVAS_MARGIN = 10
+
+
+# The mask box and the Design Item ID header in the panel, in the window's coordinates
+MASK_BOX = ( 110, 684 )
+NAME_HEADER = ( 60, 721 )
 
 
 def canvas_middle( session ):
@@ -67,6 +74,23 @@ def case( session, arguments ):
     session.key( 'v', 'k', 's' )
     session.wait_for_change( LEFT_COLUMN, hidden )
     session.check_picture( 'left_column', LEFT_COLUMN )
+
+    # The mask: typed over the "*" in its box and applied with Return, it keeps only the names it matches
+    unmasked = session.capture( 'left_column_unmasked', LEFT_COLUMN )
+    session.click( *MASK_BOX )
+    session.wait_idle( None )
+    session.key( 'ctrl+a', 'b', 'c', 'asterisk', 'Return', refocus = False )
+    session.wait_for_change( LEFT_COLUMN, unmasked )
+    session.wait_idle( None )
+    session.check_picture( 'left_column_masked', LEFT_COLUMN )
+
+    # The list starts sorted up by name, so the header's first click sorts it down and the second up again
+    for name in ( 'sorted_down', 'sorted_up' ):
+        before = session.capture( 'left_column_before_' + name, LEFT_COLUMN )
+        session.click( *NAME_HEADER )
+        session.wait_for_change( LEFT_COLUMN, before )
+        session.wait_idle( None )
+        session.check_picture( 'left_column_' + name, LEFT_COLUMN )
 
 
 if __name__ == '__main__':
