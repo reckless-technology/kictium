@@ -192,6 +192,10 @@ bool FOOTPRINT_PREVIEW_PANEL::DisplayFootprint( const LIB_ID& aFPID )
 
     try
     {
+        // A preview needs this one library: a window outside the PCB editor may have started no background load
+        if( !adapter->IsLibraryLoaded( aFPID.GetLibNickname() ) )
+            adapter->LoadOne( aFPID.GetLibNickname() );
+
         m_currentFootprint.reset( adapter->LoadFootprint( aFPID.GetLibNickname(), aFPID.GetLibItemName(), false ) );
     }
     catch( ... )
