@@ -1853,17 +1853,17 @@ Reports (`R`), Window and Help, and the schematic editor's key-only zoom popup (
 editor's except Align, Jump, Design and Options, which have no menu here. The letters are Altium's, as recorded:
 the letter of an entry is the letter after `&` in its label, and a submenu whose key sequence letter is not in its
 label says it there (`DeSelect (&X)`, `Panels (&K)`). Entries Altium does not have take letters it leaves over, and the
-letters of Altium's entries still to be built are kept free (Symbol Wizard `B`, Move Component `M`, Model Manager `A`,
-Document Options `D`). A test types every row of the table below into the engine.
+letters of Altium's entries still to be built are kept free (Symbol Wizard `B`, Model Manager `A`, Document Options
+`D`). A test types every row of the table below into the engine.
 
 - **Place** is flat, in Altium's order and groups: Pin `P`; Arc `A`, Full Circle `U`, Elliptical Arc `I`, Ellipse `E`;
   Line `L`, Rectangle `R`, Round Rectangle `O`; Polygon `Y`, Bezier `B`, Text String `T`, Text Frame `F`; then
   Symbol Anchor `H`, a KiCad extra, not in Altium's recorded list (it moves the symbol's origin). Round Rectangle
   (`drawRoundRectangle`) is the rectangle tool with the corners rounded as it is drawn: 50 mils, or half the shorter
   side while the rectangle is smaller; the radius is then the rectangle's Corner Radius in Properties.
-- **Tools**, in the live order: New Component `C`, Remove Component `R`; Copy Component `Y`; New Part `W`, Remove Part
-  `T`; Mode ▸ `E` (Next Mode `N`); Update Schematics `U`; then KiCad's Derive `V`, Duplicate `L`, Rename `N`, Flatten
-  `F` and Add to Schematic `H`, the plugins and languages, and Preferences `P`.
+- **Tools**, in the live order: New Component `C`, Remove Component `R`; Copy Component `Y`, Move Component `M`; New
+  Part `W`, Remove Part `T`; Mode ▸ `E` (Next Mode `N`); Update Schematics `U`; then KiCad's Derive `V`, Duplicate
+  `L`, Rename `N`, Flatten `F` and Add to Schematic `H`, the plugins and languages, and Preferences `P`.
 - **Edit:** Undo `U`, Redo `R`, Cut `T`, Copy `C`, Copy as Text `E`, Paste `P`; Find Text `F`, Replace Text `A`;
   Select ▸ `S` (Lasso `E`, Inside Area `I`, All `A`); DeSelect ▸ `X` (All On Current Document `A`); Delete `D`,
   Delete Selection `O`, Duplicate `L`; Move ▸ `M`; then KiCad's Pin Table `I`, Symbol Pin Maps `Y`, Update Symbol
@@ -1904,7 +1904,8 @@ Document Options `D`). A test types every row of the table below into the engine
 | `C` `L` | Project > Symbol Libraries | `showSymbolLibTable` |
 | `T` `C` | New Component... | `SymbolLibraryControl.newSymbol` |
 | `T` `R` | Remove Component | `deleteSymbol` |
-| `T` `Y` | Copy Component...: a copy in a library the user chooses | `saveSymbolCopyAs` |
+| `T` `Y` | Copy Component...: a copy in the library chosen in Destination Library | `copySymbolToLibrary` |
+| `T` `M` | Move Component...: the symbol moved to the library chosen in Destination Library | `moveSymbolToLibrary` |
 | `T` `W` | New Part | `newSymbolUnit` (new) |
 | `T` `T` | Remove Part | `removeSymbolUnit` (new) |
 | `T` `E` `N` | Mode > Next Mode | `InteractiveEdit.toggleDeMorgan` (`cycleBodyStyle`), now handled in the symbol editor too |
@@ -1933,9 +1934,25 @@ opened from the schematic, which the stock bar left out.
   identifier filled in. A symbol opened from the schematic goes back to it when saved, so the command is disabled for
   it.
 
+**Copy and Move Component** (`T` `Y`, `T` `M`; `SYMBOL_EDIT_FRAME::CopySymbolToLibrary`). Both open Altium's
+**Destination Library** dialog (`dialog_destination_library`): a tree with the libraries under "Schematic Library
+Documents", columns Document Name and Document Path, and OK disabled until a library is chosen (a double-click on one
+is OK too). KiCad has no open library documents, so the tree lists every library that can be written, but the
+symbol's own, which Duplicate Component covers (`DestinationLibraries`).
+
+- *Copy* puts the symbol in the library chosen under its own name, with its parents for a derived symbol, as Save Copy
+  As does; names already there are overwritten or renamed, as the user answers. The library is left to be saved.
+- *Move* asks first, naming the component and both libraries (`MoveComponentPrompt`), then copies it, saves the
+  destination, and only then removes the symbol from its source, which is left to be saved; the editor goes on with
+  the symbol in its new library. If the destination cannot be saved, the symbol stays in its source too. A symbol
+  others in its library derive from, or one in a library that cannot be changed, is not moved, with the reason.
+  Altium's recording could not show whether Move removes the source (one library was open), so this is KiCad's
+  choice.
+- File > Save Copy As stays KiCad's dialog, which also renames.
+
 *In Altium's menus, not built (listed in `SymbolMenuOmissions()`, with a reason and a test).*
 
-- Built in a later #303 piece: Symbol Wizard, Move Component, Model Manager and Document Options; the Mode submenu's
+- Built in a later #303 piece: Symbol Wizard, Model Manager and Document Options; the Mode submenu's
   Previous, Rename, Add and Remove and the list of modes (piece P4; Mode keeps Next Mode until then).
 - No KiCad counterpart: Place > IEEE Symbols (KiCad has pin shapes but no IEEE graphic primitives); Graphic (a symbol
   holds no images: the symbol library format has no image item); Find Component,
@@ -1949,8 +1966,7 @@ opened from the schematic, which the stock bar left out.
 *Unconfirmed in Altium, KiCad's behavior kept.* The recording did not settle these:
 
 - Create Report's format;
-- whether Move Component removes the source (the later piece will copy, then remove the source only once the copy is
-  saved, after asking with both libraries named);
+- whether Move Component removes the source (here it does, only once the copy is saved; see Copy and Move Component);
 - Update All's menu;
 - which wins when two libraries hold the same footprint name;
 - whether locked primitives are kept.

@@ -91,7 +91,8 @@ const std::vector<MENU_TREE_ROW>& tableRows()
         { "C L", "common.SuiteControl.showSymbolLibTable", true },
         { "T C", "sch.SymbolLibraryControl.newSymbol", true },
         { "T R", "sch.SymbolLibraryControl.deleteSymbol", true },
-        { "T Y", "sch.SymbolLibraryControl.saveSymbolCopyAs", true },
+        { "T Y", "sch.SymbolLibraryControl.copySymbolToLibrary", true },
+        { "T M", "sch.SymbolLibraryControl.moveSymbolToLibrary", true },
         { "T W", "sch.SymbolLibraryControl.newSymbolUnit", true },
         { "T T", "sch.SymbolLibraryControl.removeSymbolUnit", true },
         { "T E N", "sch.InteractiveEdit.toggleDeMorgan", true },
@@ -254,7 +255,8 @@ BOOST_AUTO_TEST_CASE( TheToolsMenuHasAltiumsEntriesThatKiCadCanDoInTheirOrder )
     const std::vector<std::string> expected = {
         "sch.SymbolLibraryControl.newSymbol",                  // New Component
         "sch.SymbolLibraryControl.deleteSymbol",               // Remove Component
-        "sch.SymbolLibraryControl.saveSymbolCopyAs",           // Copy Component
+        "sch.SymbolLibraryControl.copySymbolToLibrary",        // Copy Component
+        "sch.SymbolLibraryControl.moveSymbolToLibrary",        // Move Component
         "sch.SymbolLibraryControl.newSymbolUnit",              // New Part
         "sch.SymbolLibraryControl.removeSymbolUnit",           // Remove Part
         "(submenu)",                                           // Mode

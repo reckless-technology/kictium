@@ -686,6 +686,10 @@ void SYMBOL_EDIT_FRAME::setupUIConditions()
     mgr->SetConditions( ACTIONS::exportToAltium,                ENABLE( libSelectedCondition ) );
     mgr->SetConditions( SCH_ACTIONS::saveSymbolAs,              ENABLE( saveSymbolAsCondition ) );
     mgr->SetConditions( SCH_ACTIONS::saveSymbolCopyAs,          ENABLE( saveSymbolAsCondition ) );
+    mgr->SetConditions( SCH_ACTIONS::copySymbolToLibrary,       ENABLE( saveSymbolAsCondition ) );
+    mgr->SetConditions( SCH_ACTIONS::moveSymbolToLibrary,
+                        ENABLE( SELECTION_CONDITION( saveSymbolAsCondition )
+                                && !SELECTION_CONDITION( isSymbolFromSchematicCond ) ) );
     mgr->SetConditions( SCH_ACTIONS::newSymbol,                 ENABLE( SELECTION_CONDITIONS::ShowAlways ) );
     mgr->SetConditions( SCH_ACTIONS::importSymbol,              ENABLE( SELECTION_CONDITIONS::ShowAlways ) );
     mgr->SetConditions( SCH_ACTIONS::editLibSymbolWithLibEdit,  ENABLE( isSymbolFromSchematicCond ) );

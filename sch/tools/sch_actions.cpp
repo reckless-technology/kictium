@@ -270,6 +270,20 @@ TOOL_ACTION SCH_ACTIONS::saveSymbolCopyAs( TOOL_ACTION_ARGS()
         .Tooltip( _( "Save a copy of the current symbol to a different library or name" ) )
         .Icon( BITMAPS::save_as ) );
 
+// Altium's Copy Component and Move Component: the symbol to a library chosen in the Destination Library dialog
+TOOL_ACTION SCH_ACTIONS::copySymbolToLibrary( TOOL_ACTION_ARGS()
+        .Name( "sch.SymbolLibraryControl.copySymbolToLibrary" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Copy Component..." ) )
+        .Tooltip( _( "Copy the symbol to another library" ) )
+        .Icon( BITMAPS::copy ) );
+
+TOOL_ACTION SCH_ACTIONS::moveSymbolToLibrary( TOOL_ACTION_ARGS()
+        .Name( "sch.SymbolLibraryControl.moveSymbolToLibrary" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Move Component..." ) )
+        .Tooltip( _( "Move the symbol to another library" ) ) );
+
 TOOL_ACTION SCH_ACTIONS::deleteSymbol( TOOL_ACTION_ARGS()
         .Name( "sch.SymbolLibraryControl.deleteSymbol" )
         .Scope( AS_GLOBAL )
