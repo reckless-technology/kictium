@@ -180,6 +180,39 @@ BOOST_AUTO_TEST_CASE( LineClearanceDoesNotDependOnQueryOrder )
 
 
 /**
+ * A line that extends another by a segment outside the area gets its own clearance, though the segments the two share
+ * were answered for the shorter line: a line's segments each get the rules' answer, and the smallest one wins.
+ */
+BOOST_AUTO_TEST_CASE( LineSharingSegmentsGetsItsOwnClearance )
+{
+    auto makeChain = [&]( std::initializer_list<VECTOR2I> aPoints )
+    {
+        PNS::LINE line;
+        line.SetShape( SHAPE_LINE_CHAIN( aPoints ) );
+        line.SetWidth( mm( 0.2 ) );
+        line.SetLayer( m_iface.GetPNSLayerFromBoardLayer( F_Cu ) );
+        line.SetNet( m_nets[0] );
+        return line;
+    };
+
+    // Both segments of the shorter line cross the area; the longer line's last segment stays clear of it
+    PNS::LINE shorter = makeChain(
+            { VECTOR2I( mm( 22 ), mm( 22 ) ), VECTOR2I( mm( 28 ), mm( 22 ) ), VECTOR2I( mm( 40 ), mm( 22 ) ) } );
+    PNS::LINE longer = makeChain( { VECTOR2I( mm( 22 ), mm( 22 ) ), VECTOR2I( mm( 28 ), mm( 22 ) ),
+                                    VECTOR2I( mm( 40 ), mm( 22 ) ), VECTOR2I( mm( 40 ), mm( -10 ) ) } );
+
+    BOOST_CHECK_EQUAL( clearance( shorter ), mm( 1 ) );
+    BOOST_CHECK_EQUAL( clearance( longer ), mm( 0.2 ) );
+    BOOST_CHECK_EQUAL( clearance( shorter ), mm( 1 ) );
+
+    m_router.GetWorld()->GetRuleResolver()->ClearCaches();
+
+    BOOST_CHECK_EQUAL( clearance( longer ), mm( 0.2 ) );
+    BOOST_CHECK_EQUAL( clearance( shorter ), mm( 1 ) );
+}
+
+
+/**
  * A segment 0.2 mm wide whose edge passes 0.4 mm from the area gets the default clearance, also after a line wide
  * enough to reach the area at the segment's place was asked about.
  */
