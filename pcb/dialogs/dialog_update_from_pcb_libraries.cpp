@@ -173,7 +173,6 @@ DIALOG_UPDATE_FROM_PCB_LIBRARIES::DIALOG_UPDATE_FROM_PCB_LIBRARIES( PCB_BASE_FRA
     SetEscapeId( wxID_CLOSE );
 
     SetSizer( outer );
-    SetSize( FromDIP( wxSize( 1100, 760 ) ) );
 
     m_partsList->Bind( wxEVT_DATAVIEW_SELECTION_CHANGED,
                        [this]( wxDataViewEvent& )
@@ -245,6 +244,13 @@ DIALOG_UPDATE_FROM_PCB_LIBRARIES::DIALOG_UPDATE_FROM_PCB_LIBRARIES( PCB_BASE_FRA
         SelectRow( firstMismatch != m_rows.end() ? static_cast<int>( firstMismatch - m_rows.begin() ) : 0 );
 
     finishDialogSettings();
+
+    // After finishDialogSettings, whose SetSizeHints fits the window to its sizers' minimum: sized before it, the
+    // window opened at about half this width, with every column cut short and the Update column out of sight. The sash
+    // is placed again at the real size, because the splitter clamped it while the window was at its fitted size
+    SetSize( FromDIP( wxSize( 1100, 760 ) ) );
+    Layout();
+    splitter->SetSashPosition( FromDIP( 520 ) );
 }
 
 
