@@ -98,6 +98,7 @@ const std::vector<MENU_TREE_ROW>& tableRows()
         { "T E N", "sch.InteractiveEdit.toggleDeMorgan", true },
         { "T A", "sch.SymbolLibraryControl.showModelManager", true },
         { "T U", "sch.SymbolLibraryControl.updateSchematicsFromSymbol", true },
+        { "T D", "sch.SymbolLibraryControl.showLibraryOptions", true },
         { "T V", "sch.SymbolLibraryControl.deriveFromExistingSymbol", true },
         { "T P", "common.SuiteControl.openPreferences", true },
         { "R R", "sch.InspectionTool.checkSymbol", true },

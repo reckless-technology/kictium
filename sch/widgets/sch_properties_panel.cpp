@@ -40,6 +40,7 @@
 #include <sch_edit_frame.h>
 #include <sch_sheet.h>
 #include <symbol_edit_frame.h>
+#include <symbol_editor/symbol_editor_settings.h>
 #include <symbol_viewer_frame.h>
 #include <schematic.h>
 #include <sch_symbol.h>
@@ -231,6 +232,18 @@ const SELECTION& SCH_PROPERTIES_PANEL::getSelection( SELECTION& aFallbackSelecti
     SCH_SELECTION_TOOL* selectionTool = m_frame->GetToolManager()->GetTool<SCH_SELECTION_TOOL>();
     const SELECTION&    selection = selectionTool->GetSelection();
 
+    if( m_frame->IsType( FRAME_SCH_SYMBOL_EDITOR ) )
+    {
+        SYMBOL_EDIT_FRAME* symbolFrame = static_cast<SYMBOL_EDIT_FRAME*>( m_frame );
+
+        // Library Options (Tools > Document Options) show until something is selected; then an empty selection shows
+        // the symbol again
+        if( !selection.Empty() )
+            symbolFrame->SetLibraryOptionsShown( false );
+        else if( symbolFrame->IsLibraryOptionsShown() )
+            return selection;
+    }
+
     if( selection.Empty() && m_frame->IsType( FRAME_SCH_SYMBOL_EDITOR ) )
     {
         SYMBOL_EDIT_FRAME* symbolFrame = static_cast<SYMBOL_EDIT_FRAME*>( m_frame );
@@ -277,30 +290,76 @@ void SCH_PROPERTIES_PANEL::AfterCommit()
 
 wxString SCH_PROPERTIES_PANEL::documentTitle()
 {
-    return _( "Document Options" );
+    // Altium's names: the schematic's Document Options, the library's Library Options
+    return m_frame->IsType( FRAME_SCH_SYMBOL_EDITOR ) ? _( "Library Options" ) : _( "Document Options" );
 }
 
 
 DOCUMENT_PROPERTIES SCH_PROPERTIES_PANEL::documentProperties()
 {
-    // Only the schematic editor has a sheet of its own to show; the symbol editor shows its symbol
-    if( !m_frame->IsType( FRAME_SCH ) || !m_frame->GetScreen() || !m_frame->GetToolManager() )
+    // The schematic editor shows its sheet's Document Options; the symbol editor its Library Options, when Tools >
+    // Document Options asked for them, and its symbol otherwise
+    bool isSymbolEditor = m_frame->IsType( FRAME_SCH_SYMBOL_EDITOR );
+
+    if( isSymbolEditor )
+    {
+        if( !static_cast<SYMBOL_EDIT_FRAME*>( m_frame )->IsLibraryOptionsShown() )
+            return {};
+    }
+    else if( !m_frame->IsType( FRAME_SCH ) || !m_frame->GetScreen() )
+    {
+        return {};
+    }
+
+    if( !m_frame->GetToolManager() )
         return {};
 
-    SCH_BASE_FRAME*     frame = m_frame;
-    SCH_SELECTION_TOOL* selTool = frame->GetSelectionTool();
-    EESCHEMA_SETTINGS*  cfg = frame->eeconfig();
+    SCH_BASE_FRAME*          frame = m_frame;
+    SCH_SELECTION_TOOL*      selTool = frame->GetSelectionTool();
+    SNAP_INFERENCE_SETTINGS* inference = nullptr;
 
-    if( !selTool || !cfg )
+    if( isSymbolEditor && frame->libeditconfig() )
+        inference = &frame->libeditconfig()->m_SnapInference;
+    else if( !isSymbolEditor && frame->eeconfig() )
+        inference = &frame->eeconfig()->m_SnapInference;
+
+    if( !selTool || !inference )
         return {};
 
     SCH_DOCUMENT_STORES stores;
-    stores.getPage = [frame]() -> const PAGE_INFO&
+
+    if( !isSymbolEditor )
     {
-        return frame->GetScreen()->GetPageSettings();
-    };
+        stores.getPage = [frame]() -> const PAGE_INFO&
+        {
+            return frame->GetScreen()->GetPageSettings();
+        };
+    }
+    else
+    {
+        // The View menu's toggles, through its actions
+        stores.getShowHiddenPins = [frame]()
+        {
+            return frame->libeditconfig()->m_ShowHiddenPins;
+        };
+        stores.setShowHiddenPins = [frame]( bool aShow )
+        {
+            if( aShow != frame->libeditconfig()->m_ShowHiddenPins )
+                frame->GetToolManager()->RunAction( SCH_ACTIONS::showHiddenPins );
+        };
+        stores.getShowHiddenFields = [frame]()
+        {
+            return frame->libeditconfig()->m_ShowHiddenFields;
+        };
+        stores.setShowHiddenFields = [frame]( bool aShow )
+        {
+            if( aShow != frame->libeditconfig()->m_ShowHiddenFields )
+                frame->GetToolManager()->RunAction( SCH_ACTIONS::showHiddenFields );
+        };
+    }
+
     stores.filter = &selTool->GetFilter();
-    stores.inference = &cfg->m_SnapInference;
+    stores.inference = inference;
     stores.gridSnapping = &frame->GetGalDisplayOptions().m_gridSnapping;
 
     stores.getUnits = [frame]()

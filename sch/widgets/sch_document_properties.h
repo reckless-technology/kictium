@@ -50,6 +50,12 @@ struct SCH_DOCUMENT_STORES
     std::function<void( bool )>          setGridVisible;
     std::function<void()>                filterChanged;
     std::function<wxString( long long )> formatLength; ///< A length in internal units, in the user's units
+
+    /// The symbol editor's View options, for its Library Options (#303); the schematic editor leaves them empty
+    std::function<bool()>       getShowHiddenPins;
+    std::function<void( bool )> setShowHiddenPins;
+    std::function<bool()>       getShowHiddenFields;
+    std::function<void( bool )> setShowHiddenFields;
 };
 
 /// The row keys, which the tests and the UI cases name.
@@ -74,6 +80,8 @@ inline const wxString SNAP_OBJECT_GEOMETRY = wxS( "general.snapObjectGeometry" )
 inline const wxString SNAP_CONSTRUCTION = wxS( "general.snapConstruction" );
 inline const wxString SNAP_TANGENT_NORMAL = wxS( "general.snapTangentNormal" );
 inline const wxString SNAP_ALIGNMENT = wxS( "general.snapAlignment" );
+inline const wxString SHOW_HIDDEN_PINS = wxS( "general.showHiddenPins" );
+inline const wxString SHOW_HIDDEN_FIELDS = wxS( "general.showHiddenFields" );
 inline const wxString PAGE_SIZE = wxS( "page.size" );
 inline const wxString PAGE_WIDTH = wxS( "page.width" );
 inline const wxString PAGE_HEIGHT = wxS( "page.height" );

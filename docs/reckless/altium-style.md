@@ -1853,7 +1853,7 @@ Reports (`R`), Window and Help, and the schematic editor's key-only zoom popup (
 editor's except Align, Jump, Design and Options, which have no menu here. The letters are Altium's, as recorded:
 the letter of an entry is the letter after `&` in its label, and a submenu whose key sequence letter is not in its
 label says it there (`DeSelect (&X)`, `Panels (&K)`). Entries Altium does not have take letters it leaves over, and the
-letters of Altium's entries still to be built are kept free (Symbol Wizard `B`, Document Options `D`).
+letters of Altium's entries still to be built are kept free (Symbol Wizard `B`).
 A test types every row of the table below into the engine.
 
 - **Place** is flat, in Altium's order and groups: Pin `P`; Arc `A`, Full Circle `U`, Elliptical Arc `I`, Ellipse `E`;
@@ -1863,7 +1863,8 @@ A test types every row of the table below into the engine.
   side while the rectangle is smaller; the radius is then the rectangle's Corner Radius in Properties.
 - **Tools**, in the live order: New Component `C`, Remove Component `R`; Copy Component `Y`, Move Component `M`; New
   Part `W`, Remove Part `T`; Mode ▸ `E` (Next Mode `N`); Model Manager `A`, Update Schematics `U`; then KiCad's Derive
-  `V`, Duplicate `L`, Rename `N`, Flatten `F` and Add to Schematic `H`, the plugins and languages, and Preferences `P`.
+  `V`, Duplicate `L`, Rename `N`, Flatten `F` and Add to Schematic `H`; Document Options `D`; the plugins and
+  languages, and Preferences `P`.
 - **Edit:** Undo `U`, Redo `R`, Cut `T`, Copy `C`, Copy as Text `E`, Paste `P`; Find Text `F`, Replace Text `A`;
   Select ▸ `S` (Lasso `E`, Inside Area `I`, All `A`); DeSelect ▸ `X` (All On Current Document `A`); Delete `D`,
   Delete Selection `O`, Duplicate `L`; Move ▸ `M`; then KiCad's Pin Table `I`, Symbol Pin Maps `Y`, Update Symbol
@@ -1962,9 +1963,22 @@ a follow that leaves the rows as they were only moves the choice. A mask that hi
 list with nothing chosen and the right side on that symbol, the canvas's. Not confirmed in Altium: whether choosing a
 symbol there opens it in the editor, and what its right side shows when the mask hides the chosen symbol.
 
+**Library Options** (`T` `D`, `showLibraryOptions`). Altium's Document Options opens no dialog: it shows the
+Properties panel in its Library Options mode (question 5). Built on the Properties panel's document mode (5.11, #216):
+`SYMBOL_EDIT_FRAME::ShowLibraryOptions` clears the selection and has the panel, titled Library Options, show the
+schematic editor's document rows without the page (Selection Filter; General: Units, Grid, Visible grid, Snap to
+grid and the snap inference options), and two rows of the symbol editor's View menu, Show hidden pins and Show hidden
+fields, which run that menu's actions (`BuildSchDocumentProperties`, `SHOW_HIDDEN_PINS`, `SHOW_HIDDEN_FIELDS`). They
+show until something is selected or another symbol is opened; with nothing selected after that, the panel shows the
+symbol, as KiCad's does. KiCad's panel has its own search box above the rows.
+
+- *Left out, no counterpart in the symbol editor:* Sheet Border and Sheet Color (a symbol has no sheet), and Show
+  Comment/Designator (Altium's Comment and Designator are KiCad's Value and Reference fields, shown or hidden each on
+  its own; Show hidden fields shows the hidden ones).
+
 *In Altium's menus, not built (listed in `SymbolMenuOmissions()`, with a reason and a test).*
 
-- Built in a later #303 piece: Symbol Wizard and Document Options; the Mode submenu's
+- Built in a later #303 piece: Symbol Wizard; the Mode submenu's
   Previous, Rename, Add and Remove and the list of modes (piece P4; Mode keeps Next Mode until then).
 - No KiCad counterpart: Place > IEEE Symbols (KiCad has pin shapes but no IEEE graphic primitives); Graphic (a symbol
   holds no images: the symbol library format has no image item); Find Component,
