@@ -96,6 +96,7 @@ const std::vector<MENU_TREE_ROW>& tableRows()
         { "T W", "sch.SymbolLibraryControl.newSymbolUnit", true },
         { "T T", "sch.SymbolLibraryControl.removeSymbolUnit", true },
         { "T E N", "sch.InteractiveEdit.toggleDeMorgan", true },
+        { "T A", "sch.SymbolLibraryControl.showModelManager", true },
         { "T U", "sch.SymbolLibraryControl.updateSchematicsFromSymbol", true },
         { "T V", "sch.SymbolLibraryControl.deriveFromExistingSymbol", true },
         { "T P", "common.SuiteControl.openPreferences", true },
@@ -260,6 +261,7 @@ BOOST_AUTO_TEST_CASE( TheToolsMenuHasAltiumsEntriesThatKiCadCanDoInTheirOrder )
         "sch.SymbolLibraryControl.newSymbolUnit",              // New Part
         "sch.SymbolLibraryControl.removeSymbolUnit",           // Remove Part
         "(submenu)",                                           // Mode
+        "sch.SymbolLibraryControl.showModelManager",           // Model Manager
         "sch.SymbolLibraryControl.updateSchematicsFromSymbol", // Update Schematics
     };
 

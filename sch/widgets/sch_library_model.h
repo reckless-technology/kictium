@@ -68,6 +68,10 @@ void SortSchLibraryRows( std::vector<SCH_LIBRARY_SYMBOL_ROW>& aRows, SCH_LIBRARY
  */
 bool SchLibraryRowMatchesMask( const SCH_LIBRARY_SYMBOL_ROW& aRow, const wxString& aMask );
 
+/// The rows of \a aRows that \a aMask lets through (SchLibraryRowMatchesMask), in their order.
+std::vector<SCH_LIBRARY_SYMBOL_ROW> FilterSchLibraryRows( const std::vector<SCH_LIBRARY_SYMBOL_ROW>& aRows,
+                                                          const wxString&                            aMask );
+
 /// The question Delete asks before it removes \a aSymbolName from \a aLibraryNickname, in Altium's words.
 wxString SchLibraryDeletePrompt( const wxString& aSymbolName, const wxString& aLibraryNickname );
 

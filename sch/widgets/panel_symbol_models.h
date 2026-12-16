@@ -48,7 +48,12 @@ class wxToggleButton;
 class PANEL_SYMBOL_MODELS : public wxPanel
 {
 public:
-    PANEL_SYMBOL_MODELS( SYMBOL_EDIT_FRAME* aFrame );
+    /**
+     * @param aParent is the window the panel goes in: the frame for the Editor pane, or the Model Manager dialog.
+     * @param aIsPreviewBelow puts the preview under the list and its buttons, as the Model Manager has it, rather than
+     *                        at the right end, as the Editor pane has it.
+     */
+    PANEL_SYMBOL_MODELS( SYMBOL_EDIT_FRAME* aFrame, wxWindow* aParent = nullptr, bool aIsPreviewBelow = false );
 
     /// List the models of the symbol on the canvas and preview its footprint; the buttons are up to date after it.
     void FollowEditor();

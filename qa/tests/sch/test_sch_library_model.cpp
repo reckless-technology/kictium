@@ -156,6 +156,19 @@ BOOST_AUTO_TEST_CASE( TheMaskMatchesNamesByWildcardOrByText )
 }
 
 
+BOOST_AUTO_TEST_CASE( AMaskKeepsTheMatchingRowsInTheirOrder )
+{
+    std::vector<SCH_LIBRARY_SYMBOL_ROW> rows = rowsNamed( { { wxS( "BC307" ), wxEmptyString },
+                                                            { wxS( "74LS125" ), wxEmptyString },
+                                                            { wxS( "BC237" ), wxEmptyString } } );
+
+    std::vector<wxString> masked = namesOf( FilterSchLibraryRows( rows, wxS( "bc*" ) ) );
+    std::vector<wxString> expected = { wxS( "BC307" ), wxS( "BC237" ) };
+    BOOST_CHECK_EQUAL_COLLECTIONS( masked.begin(), masked.end(), expected.begin(), expected.end() );
+    BOOST_CHECK_EQUAL( FilterSchLibraryRows( rows, wxS( "*" ) ).size(), rows.size() );
+}
+
+
 BOOST_AUTO_TEST_CASE( DeleteAsksInAltiumsWords )
 {
     BOOST_CHECK_EQUAL( SchLibraryDeletePrompt( wxS( "Component_1" ), wxS( "Schlib1" ) ),

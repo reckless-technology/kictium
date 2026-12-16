@@ -177,6 +177,7 @@ set( EESCHEMA_DLGS
     dialogs/dialog_create_net_chain_base.cpp
     dialogs/dialog_migrate_buses.cpp
     dialogs/dialog_migrate_buses_base.cpp
+    dialogs/dialog_model_manager.cpp
     dialogs/dialog_pin_properties.cpp
     dialogs/dialog_pin_properties_base.cpp
     dialogs/dialog_plot_schematic.cpp

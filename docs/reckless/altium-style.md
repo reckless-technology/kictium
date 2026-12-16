@@ -1853,8 +1853,8 @@ Reports (`R`), Window and Help, and the schematic editor's key-only zoom popup (
 editor's except Align, Jump, Design and Options, which have no menu here. The letters are Altium's, as recorded:
 the letter of an entry is the letter after `&` in its label, and a submenu whose key sequence letter is not in its
 label says it there (`DeSelect (&X)`, `Panels (&K)`). Entries Altium does not have take letters it leaves over, and the
-letters of Altium's entries still to be built are kept free (Symbol Wizard `B`, Model Manager `A`, Document Options
-`D`). A test types every row of the table below into the engine.
+letters of Altium's entries still to be built are kept free (Symbol Wizard `B`, Document Options `D`).
+A test types every row of the table below into the engine.
 
 - **Place** is flat, in Altium's order and groups: Pin `P`; Arc `A`, Full Circle `U`, Elliptical Arc `I`, Ellipse `E`;
   Line `L`, Rectangle `R`, Round Rectangle `O`; Polygon `Y`, Bezier `B`, Text String `T`, Text Frame `F`; then
@@ -1862,8 +1862,8 @@ letters of Altium's entries still to be built are kept free (Symbol Wizard `B`, 
   (`drawRoundRectangle`) is the rectangle tool with the corners rounded as it is drawn: 50 mils, or half the shorter
   side while the rectangle is smaller; the radius is then the rectangle's Corner Radius in Properties.
 - **Tools**, in the live order: New Component `C`, Remove Component `R`; Copy Component `Y`, Move Component `M`; New
-  Part `W`, Remove Part `T`; Mode ▸ `E` (Next Mode `N`); Update Schematics `U`; then KiCad's Derive `V`, Duplicate
-  `L`, Rename `N`, Flatten `F` and Add to Schematic `H`, the plugins and languages, and Preferences `P`.
+  Part `W`, Remove Part `T`; Mode ▸ `E` (Next Mode `N`); Model Manager `A`, Update Schematics `U`; then KiCad's Derive
+  `V`, Duplicate `L`, Rename `N`, Flatten `F` and Add to Schematic `H`, the plugins and languages, and Preferences `P`.
 - **Edit:** Undo `U`, Redo `R`, Cut `T`, Copy `C`, Copy as Text `E`, Paste `P`; Find Text `F`, Replace Text `A`;
   Select ▸ `S` (Lasso `E`, Inside Area `I`, All `A`); DeSelect ▸ `X` (All On Current Document `A`); Delete `D`,
   Delete Selection `O`, Duplicate `L`; Move ▸ `M`; then KiCad's Pin Table `I`, Symbol Pin Maps `Y`, Update Symbol
@@ -1950,9 +1950,18 @@ symbol's own, which Duplicate Component covers (`DestinationLibraries`).
   choice.
 - File > Save Copy As stays KiCad's dialog, which also renames.
 
+**Model Manager** (`T` `A`, `showModelManager`; `dialog_model_manager`), as recorded (question 4): a dialog titled
+Model Manager with, at the left, a Mask (starting as `*`, matched as the SCH Library panel's mask is) and the library's
+symbols in columns Component and Description; at the right the chosen symbol's models, Add Footprint ▾, Remove and
+Edit..., and the preview under them; Close at the bottom (Esc too). The right side is the Editor pane's panel
+(`PANEL_SYMBOL_MODELS`, with its preview placed under the list), so it lists, adds, removes and previews as the pane
+does. Choosing a symbol opens it in the editor, as the models shown and edited are those of the symbol on the canvas;
+the dialog follows the editor through the frame's panel follow (`AddPanelsFollower`), so an edit, an undo or a symbol
+added shows in it. Not confirmed in Altium: whether choosing a symbol there opens it in the editor.
+
 *In Altium's menus, not built (listed in `SymbolMenuOmissions()`, with a reason and a test).*
 
-- Built in a later #303 piece: Symbol Wizard, Model Manager and Document Options; the Mode submenu's
+- Built in a later #303 piece: Symbol Wizard and Document Options; the Mode submenu's
   Previous, Rename, Add and Remove and the list of modes (piece P4; Mode keeps Next Mode until then).
 - No KiCad counterpart: Place > IEEE Symbols (KiCad has pin shapes but no IEEE graphic primitives); Graphic (a symbol
   holds no images: the symbol library format has no image item); Find Component,

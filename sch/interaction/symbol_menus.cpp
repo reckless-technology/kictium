@@ -168,7 +168,7 @@ MENU_DEF SymbolMenuBar()
                                          M::Item( _( "Symbol Anc&hor" ), SCH_ACTIONS::placeSymbolAnchor ) } );
 
     // Tools, in Altium's live order, then the commands KiCad's symbol editor adds. The letters of Altium's entries that
-    // are not built yet (Symbol Wizard B, Model Manager A, Document Options D) stay free.
+    // are not built yet (Symbol Wizard B, Document Options D) stay free.
     M tools = M::Submenu( _( "&Tools" ),
                           { M::Item( _( "New &Component..." ), SCH_ACTIONS::newSymbol ),
                             M::Item( _( "&Remove Component" ), SCH_ACTIONS::deleteSymbol ),
@@ -181,6 +181,7 @@ MENU_DEF SymbolMenuBar()
                             M::Separator(),
                             M::Submenu( _( "Mod&e" ), { M::Item( _( "&Next Mode" ), SCH_ACTIONS::cycleBodyStyle ) } ),
                             M::Separator(),
+                            M::Item( _( "Model M&anager..." ), SCH_ACTIONS::showModelManager ),
                             M::Item( _( "&Update Schematics" ), SCH_ACTIONS::updateSchematicsFromSymbol ),
                             M::Separator(),
                             M::Item( _( "Deri&ve Component..." ), SCH_ACTIONS::deriveFromExistingSymbol ),
@@ -223,8 +224,6 @@ const std::vector<MENU_OMISSION>& SymbolMenuOmissions()
     static const std::vector<MENU_OMISSION> omissions = {
         { "T B (Symbol Wizard)", nullptr,
           "built in a later #303 piece; until then the Pin Table (Edit) enters the pins as rows" },
-        { "T A (Model Manager)", nullptr,
-          "built in a later #303 piece; until then the Editor pane lists the symbol's footprint and simulation model" },
         { "T D (Document Options)", nullptr,
           "built in a later #303 piece; until then the grids and units are in View and the hidden pins in Show Hidden "
           "Pins" },

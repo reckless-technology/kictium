@@ -106,6 +106,21 @@ bool SchLibraryRowMatchesMask( const SCH_LIBRARY_SYMBOL_ROW& aRow, const wxStrin
 }
 
 
+std::vector<SCH_LIBRARY_SYMBOL_ROW> FilterSchLibraryRows( const std::vector<SCH_LIBRARY_SYMBOL_ROW>& aRows,
+                                                          const wxString&                            aMask )
+{
+    std::vector<SCH_LIBRARY_SYMBOL_ROW> shown;
+
+    for( const SCH_LIBRARY_SYMBOL_ROW& row : aRows )
+    {
+        if( SchLibraryRowMatchesMask( row, aMask ) )
+            shown.push_back( row );
+    }
+
+    return shown;
+}
+
+
 wxString SchLibraryDeletePrompt( const wxString& aSymbolName, const wxString& aLibraryNickname )
 {
     return wxString::Format( _( "Delete component [%s] from library %s?" ), aSymbolName, aLibraryNickname );
