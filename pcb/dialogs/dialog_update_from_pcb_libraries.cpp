@@ -168,6 +168,10 @@ DIALOG_UPDATE_FROM_PCB_LIBRARIES::DIALOG_UPDATE_FROM_PCB_LIBRARIES( PCB_BASE_FRA
     buttons->Add( new wxButton( this, wxID_CLOSE, _( "Close" ) ), 0 );
     outer->Add( buttons, 0, wxEXPAND | wxALL, 8 );
 
+    // Esc is Close: the window has no Cancel button for wxDialog to find, so without this Esc does nothing. Return is
+    // left to the lists, so that no stray key accepts the changes
+    SetEscapeId( wxID_CLOSE );
+
     SetSizer( outer );
     SetSize( FromDIP( wxSize( 1100, 760 ) ) );
 
