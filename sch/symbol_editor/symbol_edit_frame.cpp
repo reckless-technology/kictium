@@ -176,6 +176,7 @@ SYMBOL_EDIT_FRAME::SYMBOL_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
     m_schLibraryPanel = nullptr;
     m_symbolModelsPanel = nullptr;
     m_isPanelsFollowPending = false;
+    m_isLibraryOptionsShown = false;
     m_libMgr = nullptr;
     m_unit = 1;
     m_bodyStyle = 1;
@@ -692,6 +693,7 @@ void SYMBOL_EDIT_FRAME::setupUIConditions()
                         ENABLE( SELECTION_CONDITION( saveSymbolAsCondition )
                                 && !SELECTION_CONDITION( isSymbolFromSchematicCond ) ) );
     mgr->SetConditions( SCH_ACTIONS::showModelManager,          ENABLE( libSelectedCondition ) );
+    mgr->SetConditions( SCH_ACTIONS::showLibraryOptions,        ENABLE( SELECTION_CONDITIONS::ShowAlways ) );
     mgr->SetConditions( SCH_ACTIONS::newSymbol,                 ENABLE( SELECTION_CONDITIONS::ShowAlways ) );
     mgr->SetConditions( SCH_ACTIONS::importSymbol,              ENABLE( SELECTION_CONDITIONS::ShowAlways ) );
     mgr->SetConditions( SCH_ACTIONS::editLibSymbolWithLibEdit,  ENABLE( isSymbolFromSchematicCond ) );
@@ -1145,6 +1147,19 @@ void SYMBOL_EDIT_FRAME::ShowModelManager()
 }
 
 
+void SYMBOL_EDIT_FRAME::ShowLibraryOptions()
+{
+    m_toolManager->RunAction( ACTIONS::selectionClear );
+    m_isLibraryOptionsShown = true;
+
+    if( m_propertiesPanel && !m_propertiesPanel->IsShownOnScreen() )
+        ToggleProperties();
+
+    if( m_propertiesPanel )
+        m_propertiesPanel->UpdateData();
+}
+
+
 void SYMBOL_EDIT_FRAME::onLibTreeSelected( wxCommandEvent& aEvent )
 {
     aEvent.Skip();
@@ -1351,6 +1366,8 @@ void SYMBOL_EDIT_FRAME::SetCurSymbol( LIB_SYMBOL* aSymbol, bool aUpdateZoom )
 {
     wxCHECK( m_toolManager, /* void */ );
 
+    // Another symbol opened: the Properties panel shows it, not the Library Options
+    m_isLibraryOptionsShown = false;
     m_toolManager->RunAction( ACTIONS::selectionClear );
     GetCanvas()->GetView()->Clear();
 

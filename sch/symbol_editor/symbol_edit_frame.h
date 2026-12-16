@@ -300,6 +300,15 @@ public:
     /// Tools > Model Manager: the library's symbols and the models of the one chosen (Altium-style note, 5.21).
     void ShowModelManager();
 
+    /**
+     * Tools > Document Options: the Properties panel shows the Library Options (Altium-style note, 5.21), the
+     * selection filter, units, grid, snapping and the View options, until something is selected or another symbol is
+     * opened.
+     */
+    void ShowLibraryOptions();
+    bool IsLibraryOptionsShown() const { return m_isLibraryOptionsShown; }
+    void SetLibraryOptionsShown( bool aIsShown ) { m_isLibraryOptionsShown = aIsShown; }
+
     bool IsSyncLibrariesInProgress() const { return m_syncLibrariesInProgress; }
 
     void OnUpdateUnitNumber( wxUpdateUIEvent& event );
@@ -831,6 +840,8 @@ private:
 
     /// Windows other than the frame's panels that follow the editor (AddPanelsFollower), with what they run.
     PANEL_FOLLOWERS m_panelsFollowers;
+    /// True while the Properties panel shows the Library Options rather than the symbol (ShowLibraryOptions).
+    bool m_isLibraryOptionsShown;
 
     std::unique_ptr<API_HANDLER_SYMBOL>    m_apiHandler;
     std::unique_ptr<API_HANDLER_COMMON>    m_apiHandlerCommon;

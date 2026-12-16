@@ -212,6 +212,18 @@ DOCUMENT_PROPERTIES BuildSchDocumentProperties( const SCH_DOCUMENT_STORES& aStor
                 } ) );
     }
 
+    if( stores.getShowHiddenPins && stores.setShowHiddenPins )
+    {
+        rows.push_back( ROW::Bool( generalGroup, SHOW_HIDDEN_PINS, _( "Show hidden pins" ), stores.getShowHiddenPins,
+                                   stores.setShowHiddenPins ) );
+    }
+
+    if( stores.getShowHiddenFields && stores.setShowHiddenFields )
+    {
+        rows.push_back( ROW::Bool( generalGroup, SHOW_HIDDEN_FIELDS, _( "Show hidden fields" ),
+                                   stores.getShowHiddenFields, stores.setShowHiddenFields ) );
+    }
+
     if( stores.getPage )
     {
         auto length = [stores]( long long aValue )

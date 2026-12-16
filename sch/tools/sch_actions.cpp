@@ -291,6 +291,14 @@ TOOL_ACTION SCH_ACTIONS::showModelManager( TOOL_ACTION_ARGS()
         .FriendlyName( _( "Model Manager..." ) )
         .Tooltip( _( "Show the library's symbols and the footprints and simulation models they carry" ) ) );
 
+// Altium's Tools > Document Options in the library editor: the Properties panel's Library Options
+TOOL_ACTION SCH_ACTIONS::showLibraryOptions( TOOL_ACTION_ARGS()
+        .Name( "sch.SymbolLibraryControl.showLibraryOptions" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Document Options..." ) )
+        .Tooltip( _( "Show the library options (selection filter, units, grid, snapping and view) in the Properties "
+                     "panel" ) ) );
+
 TOOL_ACTION SCH_ACTIONS::deleteSymbol( TOOL_ACTION_ARGS()
         .Name( "sch.SymbolLibraryControl.deleteSymbol" )
         .Scope( AS_GLOBAL )

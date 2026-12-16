@@ -211,6 +211,53 @@ BOOST_AUTO_TEST_CASE( ChangingASettingElsewhereChangesWhatTheRowsRead )
 }
 
 
+BOOST_AUTO_TEST_CASE( TheSymbolEditorsLibraryOptionsHaveItsViewRowsAndNoPage )
+{
+    FIXTURE fixture;
+    bool    showHiddenPins = false;
+    bool    showHiddenFields = true;
+
+    SCH_DOCUMENT_STORES stores;
+    stores.filter = &fixture.filter;
+    stores.gridSnapping = &fixture.gridSnapping;
+    stores.getShowHiddenPins = [&]()
+    {
+        return showHiddenPins;
+    };
+    stores.setShowHiddenPins = [&]( bool aShow )
+    {
+        showHiddenPins = aShow;
+    };
+    stores.getShowHiddenFields = [&]()
+    {
+        return showHiddenFields;
+    };
+    stores.setShowHiddenFields = [&]( bool aShow )
+    {
+        showHiddenFields = aShow;
+    };
+
+    DOCUMENT_PROPERTIES rows = BuildSchDocumentProperties( stores );
+
+    BOOST_CHECK( !row( rows, SHOW_HIDDEN_PINS ).getBool() );
+    row( rows, SHOW_HIDDEN_PINS ).setBool( true );
+    BOOST_CHECK( showHiddenPins );
+    BOOST_CHECK( row( rows, SHOW_HIDDEN_FIELDS ).getBool() );
+    row( rows, SHOW_HIDDEN_FIELDS ).setBool( false );
+    BOOST_CHECK( !showHiddenFields );
+
+    // A symbol has no sheet: no page rows
+    for( const DOCUMENT_PROPERTY& candidate : rows )
+        BOOST_CHECK( !candidate.key.StartsWith( wxS( "page." ) ) );
+
+    // The schematic editor's stores give no View rows
+    DOCUMENT_PROPERTIES schematicRows = fixture.Rows();
+
+    for( const DOCUMENT_PROPERTY& candidate : schematicRows )
+        BOOST_CHECK( candidate.key != SHOW_HIDDEN_PINS && candidate.key != SHOW_HIDDEN_FIELDS );
+}
+
+
 BOOST_AUTO_TEST_CASE( PageRowsAreReadOnlyAndFollowThePage )
 {
     FIXTURE             fixture;

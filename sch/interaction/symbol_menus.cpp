@@ -168,7 +168,7 @@ MENU_DEF SymbolMenuBar()
                                          M::Item( _( "Symbol Anc&hor" ), SCH_ACTIONS::placeSymbolAnchor ) } );
 
     // Tools, in Altium's live order, then the commands KiCad's symbol editor adds. The letters of Altium's entries that
-    // are not built yet (Symbol Wizard B, Document Options D) stay free.
+    // are not built yet (Symbol Wizard B) stay free.
     M tools = M::Submenu( _( "&Tools" ),
                           { M::Item( _( "New &Component..." ), SCH_ACTIONS::newSymbol ),
                             M::Item( _( "&Remove Component" ), SCH_ACTIONS::deleteSymbol ),
@@ -189,6 +189,8 @@ MENU_DEF SymbolMenuBar()
                             M::Item( _( "Re&name Component..." ), SCH_ACTIONS::renameSymbol ),
                             M::Item( _( "&Flatten Component" ), SCH_ACTIONS::flattenSymbol ),
                             M::Item( _( "Add to Sc&hematic" ), SCH_ACTIONS::addSymbolToSchematic ),
+                            M::Separator(),
+                            M::Item( _( "&Document Options..." ), SCH_ACTIONS::showLibraryOptions ),
                             M::Separator(),
                             M::Slot( _( "External Plugins" ), SYMBOL_MENU_SLOT::PLUGINS ),
                             M::Slot( _( "Language" ), SYMBOL_MENU_SLOT::LANGUAGES ),
@@ -224,9 +226,6 @@ const std::vector<MENU_OMISSION>& SymbolMenuOmissions()
     static const std::vector<MENU_OMISSION> omissions = {
         { "T B (Symbol Wizard)", nullptr,
           "built in a later #303 piece; until then the Pin Table (Edit) enters the pins as rows" },
-        { "T D (Document Options)", nullptr,
-          "built in a later #303 piece; until then the grids and units are in View and the hidden pins in Show Hidden "
-          "Pins" },
         { "T E (Mode: Previous, Rename, Add and Remove, and the list of modes)", nullptr,
           "built in the next #303 piece; Next Mode shows the next body style" },
         { "T O (Find Component)", nullptr, "no KiCad counterpart; the SCH Library panel lists the library's symbols" },

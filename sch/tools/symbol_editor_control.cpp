@@ -458,6 +458,15 @@ int SYMBOL_EDITOR_CONTROL::ShowModelManager( const TOOL_EVENT& aEvent [[maybe_un
 }
 
 
+int SYMBOL_EDITOR_CONTROL::ShowLibraryOptions( const TOOL_EVENT& aEvent [[maybe_unused]] )
+{
+    if( m_frame->IsType( FRAME_SCH_SYMBOL_EDITOR ) )
+        static_cast<SYMBOL_EDIT_FRAME*>( m_frame )->ShowLibraryOptions();
+
+    return 0;
+}
+
+
 int SYMBOL_EDITOR_CONTROL::Revert( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
     if( m_frame->IsType( FRAME_SCH_SYMBOL_EDITOR ) )
@@ -1537,6 +1546,7 @@ void SYMBOL_EDITOR_CONTROL::setTransitions()
     Go( &SYMBOL_EDITOR_CONTROL::CopySymbolToLibrary, SCH_ACTIONS::copySymbolToLibrary.MakeEvent() );
     Go( &SYMBOL_EDITOR_CONTROL::CopySymbolToLibrary, SCH_ACTIONS::moveSymbolToLibrary.MakeEvent() );
     Go( &SYMBOL_EDITOR_CONTROL::ShowModelManager, SCH_ACTIONS::showModelManager.MakeEvent() );
+    Go( &SYMBOL_EDITOR_CONTROL::ShowLibraryOptions, SCH_ACTIONS::showLibraryOptions.MakeEvent() );
     Go( &SYMBOL_EDITOR_CONTROL::Save, ACTIONS::saveAll.MakeEvent() );
     Go( &SYMBOL_EDITOR_CONTROL::Revert, ACTIONS::revert.MakeEvent() );
 
