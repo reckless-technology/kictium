@@ -155,7 +155,8 @@ DIALOG_UPDATE_FROM_PCB_LIBRARIES_OPTIONS::DIALOG_UPDATE_FROM_PCB_LIBRARIES_OPTIO
     buttons->AddStretchSpacer();
 
     wxStdDialogButtonSizer* standard = new wxStdDialogButtonSizer();
-    standard->AddButton( new wxButton( this, wxID_OK ) );
+    wxButton*               okButton = new wxButton( this, wxID_OK );
+    standard->AddButton( okButton );
     standard->AddButton( new wxButton( this, wxID_CANCEL ) );
     standard->Realize();
     buttons->Add( standard, 0 );
@@ -169,7 +170,31 @@ DIALOG_UPDATE_FROM_PCB_LIBRARIES_OPTIONS::DIALOG_UPDATE_FROM_PCB_LIBRARIES_OPTIO
 
     SetSizerAndFit( outer );
     SetupStandardButtons();
+
+    // OK has the focus as the dialog opens, so Return is OK; the list takes the focus when it is clicked
+    okButton->SetDefault();
+    SetInitialFocus( okButton );
     finishDialogSettings();
+}
+
+
+void DIALOG_UPDATE_FROM_PCB_LIBRARIES_OPTIONS::OnCharHook( wxKeyEvent& aEvent )
+{
+    bool      isEnter = aEvent.GetKeyCode() == WXK_RETURN || aEvent.GetKeyCode() == WXK_NUMPAD_ENTER;
+    wxWindow* focus = wxWindow::FindFocus();
+    bool      isInList = focus && ( focus == m_layerList || m_layerList->IsDescendant( focus ) );
+
+    // The list has no cell editors (its names are read-only and its ticks toggle in place), so Return there is
+    // always the dialog's; Shift and Control with Return keep their meanings in DIALOG_SHIM
+    if( isEnter && isInList && !aEvent.HasAnyModifiers() )
+    {
+        wxCommandEvent ok( wxEVT_BUTTON, wxID_OK );
+        ok.SetEventObject( FindWindow( wxID_OK ) );
+        ProcessWindowEvent( ok );
+        return;
+    }
+
+    DIALOG_SHIM::OnCharHook( aEvent );
 }
 
 

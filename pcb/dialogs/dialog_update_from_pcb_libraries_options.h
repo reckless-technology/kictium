@@ -44,6 +44,10 @@ public:
     /// Tick or untick every row, or only the rows chosen in the list (the Include All menu's entries).
     void SetIncluded( bool aIsIncluded, bool aIsOnlySelected );
 
+protected:
+    /// Return in the layer list is OK, as in Altium; the list would otherwise take it to activate its row.
+    void OnCharHook( wxKeyEvent& aEvent ) override;
+
 private:
     bool isIncluded( int aRow ) const;
 
