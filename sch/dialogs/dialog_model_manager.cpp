@@ -17,7 +17,9 @@
  */
 #include "dialog_model_manager.h"
 
+#include <algorithm>
 #include <list>
+#include <utility>
 
 #include <wx/button.h>
 #include <wx/intl.h>
@@ -145,23 +147,45 @@ void DIALOG_MODEL_MANAGER::followEditor()
 
 void DIALOG_MODEL_MANAGER::rebuildList()
 {
-    m_rows = FilterSchLibraryRows( m_libraryRows, m_maskBox->GetValue() );
+    std::vector<SCH_LIBRARY_SYMBOL_ROW> rows = FilterSchLibraryRows( m_libraryRows, m_maskBox->GetValue() );
+
+    auto isSameRow = []( const SCH_LIBRARY_SYMBOL_ROW& aLeft, const SCH_LIBRARY_SYMBOL_ROW& aRight )
+    {
+        return aLeft.m_designItemId == aRight.m_designItemId && aLeft.m_description == aRight.m_description;
+    };
+
+    bool isSameList = rows.size() == m_rows.size() && std::equal( rows.begin(), rows.end(), m_rows.begin(), isSameRow );
 
     LIB_SYMBOL* current = m_frame->GetCurSymbol();
     wxString    currentName =
             current && current->GetLibId().GetLibNickname().wx_str() == m_library ? current->GetName() : wxString();
 
     m_isSyncing = true;
-    m_symbolList->DeleteAllItems();
+
+    // The same rows are kept as they are, so a follow only moves the choice and never makes the list flicker
+    if( !isSameList )
+    {
+        m_rows = std::move( rows );
+        m_symbolList->DeleteAllItems();
+
+        for( size_t ii = 0; ii < m_rows.size(); ++ii )
+        {
+            long item = m_symbolList->InsertItem( static_cast<long>( ii ), m_rows[ii].m_designItemId );
+            m_symbolList->SetItem( item, 1, m_rows[ii].m_description );
+        }
+    }
 
     for( size_t ii = 0; ii < m_rows.size(); ++ii )
     {
-        long item = m_symbolList->InsertItem( static_cast<long>( ii ), m_rows[ii].m_designItemId );
-        m_symbolList->SetItem( item, 1, m_rows[ii].m_description );
+        long item = static_cast<long>( ii );
+        bool isCurrent = m_rows[ii].m_designItemId == currentName;
 
-        if( m_rows[ii].m_designItemId == currentName )
+        if( m_symbolList->IsSelected( item ) != isCurrent )
+            m_symbolList->Select( item, isCurrent );
+
+        if( isCurrent )
         {
-            m_symbolList->Select( item );
+            m_symbolList->Focus( item );
             m_symbolList->EnsureVisible( item );
         }
     }
@@ -177,12 +201,18 @@ void DIALOG_MODEL_MANAGER::onSymbolSelected( wxListEvent& aEvent )
     if( m_isSyncing || index < 0 || index >= static_cast<long>( m_rows.size() ) )
         return;
 
-    // The models shown and edited are those of the symbol on the canvas, so the symbol chosen is opened there
-    LIB_ID      wanted( m_library, m_rows[index].m_designItemId );
-    LIB_SYMBOL* current = m_frame->GetCurSymbol();
+    // The models shown and edited are those of the symbol on the canvas, so the symbol chosen is opened there. Not from
+    // inside the list's own selection event: the load's follow rebuilds this list, so it runs once the event is done
+    LIB_ID wanted( m_library, m_rows[index].m_designItemId );
 
-    if( !current || current->GetLibId() != wanted || m_frame->IsSymbolFromSchematic() )
-        m_frame->LoadSymbol( wanted, 1, 1 );
+    CallAfter(
+            [this, wanted]()
+            {
+                LIB_SYMBOL* current = m_frame->GetCurSymbol();
 
-    m_models->FollowEditor();
+                if( !current || current->GetLibId() != wanted || m_frame->IsSymbolFromSchematic() )
+                    m_frame->LoadSymbol( wanted, 1, 1 );
+
+                m_models->FollowEditor();
+            } );
 }
