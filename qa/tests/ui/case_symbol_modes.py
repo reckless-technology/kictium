@@ -37,8 +37,9 @@ from case_symbol_editor_menus import MENU_REGION, MENUS, TOOLBAR, open_symbol_ed
 MODE_MENU_REGION = ( 120, 28, 460, 440 )
 
 # The Mode row of the open Tools menu, on screen: ( 167, 178 ) in the tools_menu picture, whose region starts at
-# MENU_REGION's corner (measured on CI)
-MODE_ROW = ( MENU_REGION[0] + 167, MENU_REGION[1] + 178 )
+# MENU_REGION's corner (measured on CI), one menu row (27) lower for Symbol Wizard above it
+MENU_ROW_HEIGHT = 27
+MODE_ROW = ( MENU_REGION[0] + 167, MENU_REGION[1] + 178 + MENU_ROW_HEIGHT )
 
 
 def mode_menu_picture( session, name ):
