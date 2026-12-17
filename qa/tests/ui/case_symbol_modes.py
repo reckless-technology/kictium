@@ -18,8 +18,8 @@
 Tools > Mode in the symbol editor (#303, P4): Altium's modes are KiCad's body styles. The case opens the demo's 74LS125
 as ui_symbol_editor_menus does; it has one body style. Captured:
 
-- the Mode submenu (Tools, then E): Previous, Next, Rename, Add, Remove, then Normal, checked; Previous, Next, Rename
-  and Remove disabled;
+- the Mode submenu (Tools, then a click on Mode): Previous, Next, Rename, Add, Remove, then Normal, checked;
+  Previous, Next, Rename and Remove disabled;
 - the toolbar after T E A adds a mode, the body style list showing Mode 1;
 - the Mode submenu again, listing Normal and Mode 1, Mode 1 checked, every entry enabled;
 - the toolbar after T E P shows the previous mode, Normal, and after T E N the next, Mode 1 again;
@@ -31,17 +31,26 @@ import sys
 sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
 import kicad_ui_harness as harness
-from case_symbol_editor_menus import MENUS, TOOLBAR, open_symbol_editor
+from case_symbol_editor_menus import MENU_REGION, MENUS, TOOLBAR, open_symbol_editor
 
 # The Tools menu with its Mode submenu beside it
 MODE_MENU_REGION = ( 120, 28, 900, 440 )
 
+# The Mode row of the open Tools menu, on screen: ( 167, 178 ) in the tools_menu picture, whose region starts at
+# MENU_REGION's corner (measured on CI)
+MODE_ROW = ( MENU_REGION[0] + 167, MENU_REGION[1] + 178 )
+
 
 def mode_menu_picture( session, name ):
-    """Open Tools, then Mode (its letter E), take the picture, and close the menus."""
+    """
+    Open Tools, then Mode by a click on its row, take the picture, and close the menus. A letter typed with a menu open
+    goes to the menu bar's own mnemonics, not to the open menu's entries.
+    """
     session.click( *MENUS['tools'] )
     session.wait_idle()
-    session.key( 'e', refocus = False )
+    tools_open = session.capture( name + '_tools_open', MODE_MENU_REGION )
+    session.click( *MODE_ROW )
+    session.wait_for_change( MODE_MENU_REGION, tools_open )
     session.wait_idle()
     session.check_picture( name, MODE_MENU_REGION )
 
