@@ -1190,6 +1190,13 @@ void SYMBOL_EDIT_FRAME::CopySymbolToLibrary( bool aIsMove )
     }
 
     m_treePane->GetLibTree()->RefreshLibTree();
+
+    // The keyboard goes back to the canvas once the dialogs have closed. The library tree's pane takes the selection
+    // off the tree at every idle while the canvas has the focus (SYMBOL_TREE_PANE::onUpdateUI), leaving the symbol being
+    // edited as the current row, outlined: where the focus landed after the dialogs decided whether the row ended
+    // selected or outlined (#752). With the focus on the canvas it is always KiCad's outlined current row.
+    GetCanvas()->SetFocus();
+
     RequestPanelsFollow();
 }
 
