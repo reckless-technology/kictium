@@ -18,6 +18,7 @@
 #ifndef SYMBOL_WIZARD_MODEL_H
 #define SYMBOL_WIZARD_MODEL_H
 
+#include <functional>
 #include <memory>
 #include <vector>
 
@@ -111,5 +112,8 @@ std::vector<std::unique_ptr<SCH_ITEM>> BuildSymbolWizardItems( const std::vector
 /// New Symbol.
 std::unique_ptr<LIB_SYMBOL> BuildSymbolWizardSymbol( const wxString& aName, const std::vector<SYMBOL_WIZARD_PIN>& aPins,
                                                      SYMBOL_WIZARD_LAYOUT aLayout );
+
+/// The name Place New Symbol gives, as Altium names a new component: Component_1, or the first number not in use.
+wxString SymbolWizardNewSymbolName( const std::function<bool( const wxString& aName )>& aIsInUse );
 
 #endif // SYMBOL_WIZARD_MODEL_H

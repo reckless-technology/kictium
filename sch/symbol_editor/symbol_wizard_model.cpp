@@ -408,3 +408,15 @@ std::unique_ptr<LIB_SYMBOL> BuildSymbolWizardSymbol( const wxString& aName, cons
 
     return symbol;
 }
+
+
+wxString SymbolWizardNewSymbolName( const std::function<bool( const wxString& aName )>& aIsInUse )
+{
+    for( int number = 1;; ++number )
+    {
+        wxString name = wxString::Format( wxS( "Component_%d" ), number );
+
+        if( !aIsInUse( name ) )
+            return name;
+    }
+}

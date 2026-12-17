@@ -19,6 +19,7 @@
  */
 
 #include <dialogs/dialog_text_entry.h>
+#include <dialogs/dialog_symbol_wizard.h>
 #include <algorithm>
 
 #include <altium_export.h>
@@ -463,6 +464,18 @@ int SYMBOL_EDITOR_CONTROL::ShowLibraryOptions( const TOOL_EVENT& aEvent [[maybe_
 {
     if( m_frame->IsType( FRAME_SCH_SYMBOL_EDITOR ) )
         static_cast<SYMBOL_EDIT_FRAME*>( m_frame )->ShowLibraryOptions();
+
+    return 0;
+}
+
+
+int SYMBOL_EDITOR_CONTROL::ShowSymbolWizard( const TOOL_EVENT& aEvent [[maybe_unused]] )
+{
+    if( m_frame->IsType( FRAME_SCH_SYMBOL_EDITOR ) )
+    {
+        DIALOG_SYMBOL_WIZARD dialog( static_cast<SYMBOL_EDIT_FRAME*>( m_frame ) );
+        dialog.ShowModal();
+    }
 
     return 0;
 }
@@ -1705,6 +1718,7 @@ void SYMBOL_EDITOR_CONTROL::setTransitions()
     Go( &SYMBOL_EDITOR_CONTROL::Save, SCH_ACTIONS::saveLibraryAsPacked.MakeEvent() );
     Go( &SYMBOL_EDITOR_CONTROL::Save, SCH_ACTIONS::saveLibraryAsUnpacked.MakeEvent() );
     Go( &SYMBOL_EDITOR_CONTROL::Save, SCH_ACTIONS::saveSymbolCopyAs.MakeEvent() );
+    Go( &SYMBOL_EDITOR_CONTROL::ShowSymbolWizard, SCH_ACTIONS::showSymbolWizard.MakeEvent() );
     Go( &SYMBOL_EDITOR_CONTROL::CopySymbolToLibrary, SCH_ACTIONS::copySymbolToLibrary.MakeEvent() );
     Go( &SYMBOL_EDITOR_CONTROL::CopySymbolToLibrary, SCH_ACTIONS::moveSymbolToLibrary.MakeEvent() );
     Go( &SYMBOL_EDITOR_CONTROL::ShowModelManager, SCH_ACTIONS::showModelManager.MakeEvent() );

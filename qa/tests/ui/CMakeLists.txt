@@ -189,6 +189,7 @@ kicad_add_ui_test( ui_symbol_models_footprint   case_symbol_models_footprint.py 
 kicad_add_ui_test( ui_model_manager             case_model_manager.py )
 kicad_add_ui_test( ui_library_options           case_library_options.py )
 kicad_add_ui_test( ui_symbol_modes              case_symbol_modes.py )
+kicad_add_ui_test( ui_symbol_wizard             case_symbol_wizard.py )
 kicad_add_ui_test( ui_zoom_readout_after_resize case_zoom_readout_after_resize.py )
 kicad_add_ui_test( ui_update_from_pcb_libraries case_update_from_pcb_libraries.py )
 kicad_add_ui_test( ui_destination_library      case_destination_library.py )
