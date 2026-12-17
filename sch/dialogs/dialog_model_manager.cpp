@@ -214,5 +214,8 @@ void DIALOG_MODEL_MANAGER::onSymbolSelected( wxListEvent& aEvent )
                     m_frame->LoadSymbol( wanted, 1, 1 );
 
                 m_models->FollowEditor();
+
+                // The keys stay with the list, so the next Up or Down chooses the next symbol
+                m_symbolList->SetFocus();
             } );
 }
