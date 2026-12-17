@@ -403,8 +403,7 @@ bool DIALOG_SYMBOL_WIZARD::Place( PLACE aPlace )
     if( aPlace == PLACE::NEW_PART )
     {
         // Altium's new part holds what the wizard places and nothing of the other units
-        symbol->SetUnitCount( symbol->GetUnitCount() + 1, false );
-        unit = symbol->GetUnitCount();
+        unit = symbol->AddEmptyUnit();
     }
 
     int bodyStyle = symbol->IsMultiBodyStyle() ? m_frame->GetBodyStyle() : 0;

@@ -148,3 +148,86 @@ BOOST_AUTO_TEST_CASE( ANewEmptyUnitIsAddedAfterTheLast )
 }
 
 BOOST_AUTO_TEST_SUITE_END()
+
+
+// LIB_SYMBOL::AddEmptyUnit, the model of Altium's New Part (#303): the new unit has nothing drawn in it, even in a
+// single unit symbol drawn common to every unit.
+
+namespace
+{
+/// Pins and shapes per unit, fields left out
+std::map<int, int> drawnByUnit( const LIB_SYMBOL& aSymbol )
+{
+    std::map<int, int> drawn;
+
+    for( const SCH_ITEM& item : aSymbol.GetDrawItems() )
+    {
+        if( item.Type() != SCH_FIELD_T )
+            drawn[item.GetUnit()]++;
+    }
+
+    return drawn;
+}
+} // namespace
+
+
+BOOST_AUTO_TEST_SUITE( LibSymbolAddEmptyUnit )
+
+
+BOOST_AUTO_TEST_CASE( ASingleUnitSymbolsNewUnitIsEmpty )
+{
+    LIB_SYMBOL symbol( wxS( "GATE" ) );
+
+    for( const wxString& number : { wxS( "1" ), wxS( "2" ) } )
+    {
+        SCH_PIN* pin = new SCH_PIN( &symbol );
+        pin->SetNumber( number );
+        pin->SetUnit( 0 );
+        symbol.AddDrawItem( pin );
+    }
+
+    SCH_SHAPE* body = new SCH_SHAPE( SHAPE_T::RECTANGLE, LAYER_DEVICE );
+    body->SetUnit( 0 );
+    symbol.AddDrawItem( body );
+
+    // The undo step's copy, taken before the change
+    LIB_SYMBOL before( symbol );
+
+    BOOST_CHECK_EQUAL( symbol.AddEmptyUnit(), 2 );
+    BOOST_CHECK_EQUAL( symbol.GetUnitCount(), 2 );
+
+    std::map<int, int> drawn = drawnByUnit( symbol );
+    BOOST_CHECK_EQUAL( drawn[1], 3 );          // both pins and the rectangle, in unit 1
+    BOOST_CHECK_EQUAL( drawn.count( 2 ), 0u ); // nothing in the new unit
+    BOOST_CHECK_EQUAL( drawn.count( 0 ), 0u ); // nothing left common
+
+    for( const SCH_ITEM& item : symbol.GetDrawItems() )
+    {
+        if( item.Type() == SCH_FIELD_T )
+            BOOST_CHECK_EQUAL( item.GetUnit(), 0 ); // the fields stay the symbol's
+    }
+
+    // The copy holds the symbol as it was, for Undo to put back
+    BOOST_CHECK_EQUAL( before.GetUnitCount(), 1 );
+    BOOST_CHECK_EQUAL( drawnByUnit( before )[0], 3 );
+}
+
+
+BOOST_AUTO_TEST_CASE( ACommonItemOfASymbolWithUnitsStaysCommon )
+{
+    LIB_SYMBOL symbol( wxS( "QUAD" ) );
+    symbol.SetUnitCount( 2, false );
+
+    SCH_SHAPE* common = new SCH_SHAPE( SHAPE_T::RECTANGLE, LAYER_DEVICE );
+    common->SetUnit( 0 );
+    symbol.AddDrawItem( common );
+
+    BOOST_CHECK_EQUAL( symbol.AddEmptyUnit(), 3 );
+
+    std::map<int, int> drawn = drawnByUnit( symbol );
+    BOOST_CHECK_EQUAL( drawn[0], 1 );
+    BOOST_CHECK_EQUAL( drawn.count( 3 ), 0u );
+}
+
+
+BOOST_AUTO_TEST_SUITE_END()
