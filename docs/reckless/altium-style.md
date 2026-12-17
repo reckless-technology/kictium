@@ -1957,7 +1957,10 @@ Edit..., and the preview under them; Close at the bottom (Esc too). The right si
 (`PANEL_SYMBOL_MODELS`, with its preview placed under the list), so it lists, adds, removes and previews as the pane
 does. Choosing a symbol opens it in the editor, as the models shown and edited are those of the symbol on the canvas;
 the dialog follows the editor through the frame's panel follow (`AddPanelsFollower`), so an edit, an undo or a symbol
-added shows in it. Not confirmed in Altium: whether choosing a symbol there opens it in the editor.
+added shows in it. The symbol is opened once the list's selection event is done, as its follow rebuilds the list, and
+a follow that leaves the rows as they were only moves the choice. A mask that hides the symbol on the canvas leaves the
+list with nothing chosen and the right side on that symbol, the canvas's. Not confirmed in Altium: whether choosing a
+symbol there opens it in the editor, and what its right side shows when the mask hides the chosen symbol.
 
 *In Altium's menus, not built (listed in `SymbolMenuOmissions()`, with a reason and a test).*
 

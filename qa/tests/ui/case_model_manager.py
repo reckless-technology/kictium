@@ -17,8 +17,9 @@
 """
 The symbol editor's Model Manager (#303, P6b), Altium's Tools > Model Manager. The case opens the demo's 74LS125 in the
 symbol editor as ui_symbol_models_panel does, then T A opens the dialog. Captured: the dialog as it opens (the Mask,
-the demo library's symbols with 74LS125 chosen, its models and the preview under them, Close), and again with the mask
-"bc*", which keeps BC237 and BC307. Esc closes it.
+the demo library's symbols with 74LS125 chosen, its models and the preview under them, Close); with the mask "bc*",
+which keeps BC237 and BC307; with BC307 chosen by the keys, which opens it on the canvas and keeps it chosen; with the
+mask back to "*", BC307 still chosen; and after Esc closes it, the canvas with BC307.
 """
 import os
 import sys
@@ -45,9 +46,30 @@ def case( session, arguments ):
     session.wait_idle()
     session.check_picture( 'model_manager_masked', region )
 
+    # Choosing BC307 in the masked list (Tab to the list; Down to BC237, Down to BC307) opens it on the canvas, and the
+    # follow that comes back from the load keeps it chosen
+    masked = session.capture( 'model_manager_masked_again', region )
+    session.key( 'Tab', 'Down', 'Down', window = dialog, refocus = False )
+    session.wait_for_change( region, masked )
+    session.wait_idle()
+    session.check_picture( 'model_manager_chosen', region )
+
+    # The mask back to "*": every symbol listed, BC307 still chosen and in view
+    chosen = session.capture( 'model_manager_chosen_again', region )
+    session.key( 'shift+Tab', 'ctrl+a', 'asterisk', window = dialog, refocus = False )
+    session.wait_for_change( region, chosen )
+    session.wait_idle()
+    session.check_picture( 'model_manager_unmasked', region )
+
     session.key( 'Escape', window = dialog )
     harness.wait_for( lambda: session.find_window( r'^Model Manager$' ) is None, 10 * harness.TIME_SCALE,
                       'Esc to close the Model Manager' )
+
+    # The canvas holds BC307, which the dialog opened
+    session.raise_window( session.window_id )
+    session.move( 1500, 950 )
+    session.wait_idle()
+    session.check_picture( 'canvas_after_choice', session.canvas_rectangle() )
 
 
 if __name__ == '__main__':
