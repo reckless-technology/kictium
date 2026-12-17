@@ -349,29 +349,61 @@ OPT_TOOL_EVENT ACTION_MENU::dynamicListEvent( int aId )
 }
 
 
+void ACTION_MENU::refreshDynamicLists()
+{
+    if( m_dynamicList && m_dynamicList->m_entries )
+    {
+        std::vector<DYNAMIC_LIST_ENTRY> entries = m_dynamicList->m_entries( getToolManager() );
+        int  count = std::min( static_cast<int>( entries.size() ), m_dynamicList->m_maxCount );
+        int  shown = 0;
+        bool isSame = true;
+
+        for( int id = m_dynamicList->m_firstId; id < m_dynamicList->m_firstId + m_dynamicList->m_maxCount; ++id )
+        {
+            if( wxMenuItem* item = FindChildItem( id ) )
+            {
+                int index = id - m_dynamicList->m_firstId;
+                isSame = isSame && index < count && item->GetItemLabel() == entries[index].m_caption;
+                ++shown;
+            }
+        }
+
+        isSame = isSame && shown == count;
+
+        if( isSame )
+        {
+            // The same entries: only the check marks move
+            for( int ii = 0; ii < count; ++ii )
+                FindChildItem( m_dynamicList->m_firstId + ii )->Check( entries[ii].m_isChecked );
+        }
+        else
+        {
+            // Taken out and put back as they are now, at the end of the menu
+            for( int id = m_dynamicList->m_firstId; id < m_dynamicList->m_firstId + m_dynamicList->m_maxCount; ++id )
+            {
+                if( wxMenuItem* old = FindChildItem( id ) )
+                    Destroy( old );
+            }
+
+            for( int ii = 0; ii < count; ++ii )
+            {
+                wxMenuItem* item =
+                        Append( m_dynamicList->m_firstId + ii, entries[ii].m_caption, wxEmptyString, wxITEM_CHECK );
+                item->Check( entries[ii].m_isChecked );
+            }
+        }
+    }
+
+    for( ACTION_MENU* submenu : m_submenus )
+        submenu->refreshDynamicLists();
+}
+
+
 void ACTION_MENU::refreshDynamicItems()
 {
     TOOL_MANAGER* toolMgr = getToolManager();
 
-    if( m_dynamicList && m_dynamicList->m_entries )
-    {
-        // The list's entries are taken out and put back as they are now, at the end of the menu
-        for( int id = m_dynamicList->m_firstId; id < m_dynamicList->m_firstId + m_dynamicList->m_maxCount; ++id )
-        {
-            if( wxMenuItem* old = FindChildItem( id ) )
-                Destroy( old );
-        }
-
-        std::vector<DYNAMIC_LIST_ENTRY> entries = m_dynamicList->m_entries( toolMgr );
-        int count = std::min( static_cast<int>( entries.size() ), m_dynamicList->m_maxCount );
-
-        for( int ii = 0; ii < count; ++ii )
-        {
-            wxMenuItem* item =
-                    Append( m_dynamicList->m_firstId + ii, entries[ii].m_caption, wxEmptyString, wxITEM_CHECK );
-            item->Check( entries[ii].m_isChecked );
-        }
-    }
+    refreshDynamicLists();
 
     for( const auto& [id, dynamic] : m_dynamicItems )
     {

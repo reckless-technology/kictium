@@ -336,6 +336,12 @@ protected:
     /// The event for the dynamic list entry \a aId, in this menu or one of its submenus; none when it is not one.
     OPT_TOOL_EVENT dynamicListEvent( int aId );
 
+    /**
+     * Build m_dynamicList's entries again, in this menu and its submenus. A list whose captions are as shown keeps its
+     * entries, only their check marks moved, so a menu already sized is not resized.
+     */
+    void refreshDynamicLists();
+
     /// List of submenus.
     std::list<ACTION_MENU*> m_submenus;
 

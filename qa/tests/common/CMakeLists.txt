@@ -76,6 +76,7 @@ set( QA_COMMON_SRCS
     test_hotkey_store.cpp
     test_hotkey_defaults.cpp
     test_viewer_3d_behavior.cpp
+    test_action_menu_dynamic_list.cpp
     test_menu_accelerators.cpp
     test_panel_hotkeys.cpp
     test_menu_bar_chord.cpp
