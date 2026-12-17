@@ -20,13 +20,16 @@ Live net highlighting (#222), on the board of the net color case: two nets of to
 Scenario "shift" (the default): hovering a SIG track does nothing until Shift is held. With Shift down the other net
 dims to about 60 % of the copper's luminance and SIG gets a pale outline that stands well above the dimmed board and
 the canvas by luminance (the casing under it, black for a pale outline, is what carries it on a light board; the unit
-tests cover that for every color). Letting Shift go ramps it away: the board is back exactly as it began, and that took
-longer than a snap (at least half a second) and no longer than the ramp's 850 ms plus a margin.
+tests cover that for every color). Letting Shift go ramps it away: part way through, the other net is seen at a color
+strictly between the dimmed one and the copper (a snap passes through none), and the board is back exactly as it began
+within the ramp's 850 ms plus a margin.
 
 Scenario "always": with "only when Shift is down" off, hovering alone highlights.
 Scenario "off": with live highlighting off, Shift and hovering change nothing.
 
-Only the start and end states and the time between them are asserted, not a picture part way through the ramp.
+Only the start and end states, one intermediate color and the time limit are asserted, not a picture part way through
+the ramp. How long the ramp took is not asserted from below: the pixel is polled, and exact equality with the copper
+color can come early from 8-bit rounding of the ramp's late frames or from frames dropped on a loaded machine.
 """
 
 import os
@@ -51,7 +54,7 @@ EDGE_HEIGHT = 23
 # The ramp out takes 850 ms; a loaded machine and the screenshot that observes it add to what is seen
 RAMP_OUT_SECONDS = 0.85
 RAMP_MARGIN_SECONDS = 2.5
-MINIMUM_RAMP_SECONDS = 0.5
+POLL_SECONDS = 0.05
 
 
 def luminance( color ):
@@ -72,8 +75,31 @@ def column_luminances( session, x, top, height ):
 def wait_until_copper( session, copper, description ):
     """Wait for the other net's track to be exactly the copper color again, and return the seconds it took."""
     started = time.monotonic()
-    harness.wait_for( lambda: session.pixel( *OTHER_TRACK ) == copper, 30, description, interval = 0.05 )
+    harness.wait_for( lambda: session.pixel( *OTHER_TRACK ) == copper, 30, description, interval = POLL_SECONDS )
     return time.monotonic() - started
+
+
+def sample_until_copper( session, copper, description ):
+    """
+    Poll the other net's track until it is exactly the copper color again, and return the ( seconds since the call,
+    color ) of every sample, the last one being the copper.
+    """
+    samples = []
+    started = time.monotonic()
+
+    def is_copper():
+        color = session.pixel( *OTHER_TRACK )
+        samples.append( ( time.monotonic() - started, color ) )
+        return color == copper
+
+    harness.wait_for( is_copper, 30, description, interval = POLL_SECONDS )
+    return samples
+
+
+def is_between( color, first, second ):
+    """Whether the luminance of a color is strictly between the luminances of two others, whichever is higher."""
+    low, high = sorted( ( luminance( first ), luminance( second ) ) )
+    return low < luminance( color ) < high
 
 
 def arguments_for( parser ):
@@ -155,11 +181,18 @@ def case( session, arguments ):
         released = time.monotonic()
         session._run( [ 'xdotool', 'keyup', 'shift' ] )
 
-    # Letting Shift go ramps it away, over about 850 ms: later than a snap, and within the duration and a margin
-    wait_until_copper( session, copper, 'Shift up to ramp the highlight out' )
+    # Letting Shift go ramps it away, over about 850 ms. A snap goes from dimmed to copper with no color between; a ramp
+    # is seen at one or more, whatever the machine's speed. The time to copper is only bounded above.
+    samples = sample_until_copper( session, copper, 'Shift up to ramp the highlight out' )
     total = time.monotonic() - released
-    print( 'the ramp out took %.2f s to be seen finished' % total )
-    session.check( total >= MINIMUM_RAMP_SECONDS, 'the highlight snapped away in %.2f s: it should ramp' % total )
+    print( 'the ramp out was seen finished after %.2f s, in %d samples:' % ( total, len( samples ) ) )
+
+    for seconds, color in samples:
+        print( '  %.2f s after the first sample: %s, luminance %.1f' % ( seconds, color, luminance( color ) ) )
+
+    session.check( any( is_between( color, dimmed, copper ) for _, color in samples ),
+                   'the highlight snapped away, with no color between the dimmed %s and the copper %s in %d samples'
+                   % ( dimmed, copper, len( samples ) ) )
     session.check( total <= RAMP_OUT_SECONDS + RAMP_MARGIN_SECONDS,
                    'the ramp out took %.2f s, over %.2f s plus a margin' % ( total, RAMP_OUT_SECONDS ) )
 
