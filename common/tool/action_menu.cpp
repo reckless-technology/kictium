@@ -20,6 +20,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <algorithm>
 #include "tool/action_menu.h"
 
 #include <hotkey_defaults.h>
@@ -321,9 +322,56 @@ void ACTION_MENU::SetDynamicItem( int aId, const std::function<wxString( TOOL_MA
 }
 
 
+void ACTION_MENU::SetDynamicList( int aFirstId, int aMaxCount,
+                                  const std::function<std::vector<DYNAMIC_LIST_ENTRY>( TOOL_MANAGER* )>& aEntries,
+                                  const std::function<OPT_TOOL_EVENT( int aIndex )>&                     aChoose )
+{
+    m_dynamicList = DYNAMIC_LIST{ aFirstId, aMaxCount, aEntries, aChoose };
+    refreshDynamicItems();
+}
+
+
+OPT_TOOL_EVENT ACTION_MENU::dynamicListEvent( int aId )
+{
+    if( m_dynamicList && m_dynamicList->m_choose && aId >= m_dynamicList->m_firstId
+        && aId < m_dynamicList->m_firstId + m_dynamicList->m_maxCount )
+    {
+        return m_dynamicList->m_choose( aId - m_dynamicList->m_firstId );
+    }
+
+    for( ACTION_MENU* submenu : m_submenus )
+    {
+        if( OPT_TOOL_EVENT evt = submenu->dynamicListEvent( aId ) )
+            return evt;
+    }
+
+    return OPT_TOOL_EVENT();
+}
+
+
 void ACTION_MENU::refreshDynamicItems()
 {
     TOOL_MANAGER* toolMgr = getToolManager();
+
+    if( m_dynamicList && m_dynamicList->m_entries )
+    {
+        // The list's entries are taken out and put back as they are now, at the end of the menu
+        for( int id = m_dynamicList->m_firstId; id < m_dynamicList->m_firstId + m_dynamicList->m_maxCount; ++id )
+        {
+            if( wxMenuItem* old = FindChildItem( id ) )
+                Destroy( old );
+        }
+
+        std::vector<DYNAMIC_LIST_ENTRY> entries = m_dynamicList->m_entries( toolMgr );
+        int count = std::min( static_cast<int>( entries.size() ), m_dynamicList->m_maxCount );
+
+        for( int ii = 0; ii < count; ++ii )
+        {
+            wxMenuItem* item =
+                    Append( m_dynamicList->m_firstId + ii, entries[ii].m_caption, wxEmptyString, wxITEM_CHECK );
+            item->Check( entries[ii].m_isChecked );
+        }
+    }
 
     for( const auto& [id, dynamic] : m_dynamicItems )
     {
@@ -612,6 +660,10 @@ void ACTION_MENU::OnMenuEvent( wxMenuEvent& aEvent )
         if( toolMgr && toolMgr->GetActionManager()->IsActionUIId( m_selected ) )
             evt = findToolAction( m_selected );
 
+        // Or an entry of a list the menu builds as it opens
+        if( !evt )
+            evt = dynamicListEvent( m_selected );
+
         if( !evt )
         {
 #ifdef __WINDOWS__
@@ -754,6 +806,7 @@ void ACTION_MENU::copyFrom( const ACTION_MENU& aMenu )
     m_tool = aMenu.m_tool;
     m_toolActions = aMenu.m_toolActions;
     m_keyActions = aMenu.m_keyActions;
+    m_dynamicList = aMenu.m_dynamicList;
 
     // Copy all menu entries
     for( int i = 0; i < (int) aMenu.GetMenuItemCount(); ++i )

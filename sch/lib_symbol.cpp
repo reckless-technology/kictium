@@ -2504,6 +2504,90 @@ void LIB_SYMBOL::SetBodyStyleCount( int aCount, bool aDuplicateDrawItems, bool a
 }
 
 
+std::vector<wxString> LIB_SYMBOL::namedBodyStyles() const
+{
+    // De Morgan's two body styles, named as the editor shows them
+    if( HasDeMorganBodyStyles() )
+        return { GetBodyStyleDescription( BODY_STYLE::BASE, false ),
+                 GetBodyStyleDescription( BODY_STYLE::DEMORGAN, false ) };
+
+    return GetBodyStyleNames();
+}
+
+
+int LIB_SYMBOL::AddBodyStyle( const wxString& aName, const wxString& aFirstName )
+{
+    std::vector<wxString> names = namedBodyStyles();
+
+    if( names.empty() )
+        names.push_back( aFirstName );
+
+    names.push_back( aName );
+
+    // The count is read from the names, so the drawings are copied before the names change
+    SetBodyStyleCount( static_cast<int>( names.size() ), true, true );
+    m_demorgan = false;
+    m_bodyStyleNames = names;
+    m_cachesDirty = true;
+    return static_cast<int>( names.size() );
+}
+
+
+bool LIB_SYMBOL::RemoveBodyStyle( int aBodyStyle )
+{
+    int count = GetBodyStyleCount();
+
+    if( count <= 1 || aBodyStyle <= BODY_STYLE::BASE || aBodyStyle > count )
+        return false;
+
+    std::vector<wxString> names = namedBodyStyles();
+
+    for( int type = LIB_ITEMS_CONTAINER::FIRST_TYPE; type <= LIB_ITEMS_CONTAINER::LAST_TYPE; ++type )
+    {
+        auto it = m_drawings.begin( type );
+
+        while( it != m_drawings.end( type ) )
+        {
+            if( it->m_bodyStyle == aBodyStyle )
+            {
+                it = m_drawings.erase( it );
+                continue;
+            }
+
+            if( it->m_bodyStyle > aBodyStyle )
+                it->m_bodyStyle--;
+
+            ++it;
+        }
+    }
+
+    names.erase( names.begin() + ( aBodyStyle - 1 ) );
+    m_demorgan = false;
+
+    // One body style left: the symbol has none to tell apart
+    m_bodyStyleNames = names.size() > 1 ? names : std::vector<wxString>();
+    m_drawings.sort();
+    m_cachesDirty = true;
+    return true;
+}
+
+
+bool LIB_SYMBOL::RenameBodyStyle( int aBodyStyle, const wxString& aName )
+{
+    int count = GetBodyStyleCount();
+
+    if( count <= 1 || aBodyStyle < BODY_STYLE::BASE || aBodyStyle > count || aName.IsEmpty() )
+        return false;
+
+    std::vector<wxString> names = namedBodyStyles();
+    names[aBodyStyle - 1] = aName;
+    m_demorgan = false;
+    m_bodyStyleNames = names;
+    m_cachesDirty = true;
+    return true;
+}
+
+
 void LIB_SYMBOL::PruneBodyStyleDrawItems( int aBodyStyleCount )
 {
     LIB_ITEMS_CONTAINER::ITERATOR i = m_drawings.begin();

@@ -1261,6 +1261,38 @@ TOOL_ACTION SCH_ACTIONS::cycleBodyStyle( TOOL_ACTION_ARGS()
         .Tooltip( _( "Switch between De Morgan (or other) representations" ) )
         .Icon( BITMAPS::morgan2 ) );
 
+// Altium's Tools > Mode ▸ in the symbol editor (#303): the modes are KiCad's body styles
+TOOL_ACTION SCH_ACTIONS::previousBodyStyle( TOOL_ACTION_ARGS()
+        .Name( "sch.SymbolLibraryControl.previousBodyStyle" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Previous Mode" ) )
+        .Tooltip( _( "Show the symbol's previous body style" ) ) );
+
+TOOL_ACTION SCH_ACTIONS::selectBodyStyle( TOOL_ACTION_ARGS()
+        .Name( "sch.SymbolLibraryControl.selectBodyStyle" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Show Mode" ) )
+        .Tooltip( _( "Show one of the symbol's body styles" ) )
+        .Parameter<int>( 1 ) );
+
+TOOL_ACTION SCH_ACTIONS::addBodyStyle( TOOL_ACTION_ARGS()
+        .Name( "sch.SymbolLibraryControl.addBodyStyle" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Add Mode" ) )
+        .Tooltip( _( "Add a body style to the symbol, starting as a copy of its first" ) ) );
+
+TOOL_ACTION SCH_ACTIONS::removeBodyStyle( TOOL_ACTION_ARGS()
+        .Name( "sch.SymbolLibraryControl.removeBodyStyle" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Remove Mode" ) )
+        .Tooltip( _( "Remove the body style shown, and what is drawn in it" ) ) );
+
+TOOL_ACTION SCH_ACTIONS::renameBodyStyle( TOOL_ACTION_ARGS()
+        .Name( "sch.SymbolLibraryControl.renameBodyStyle" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Rename Mode..." ) )
+        .Tooltip( _( "Rename the body style shown" ) ) );
+
 TOOL_ACTION SCH_ACTIONS::toLabel( TOOL_ACTION_ARGS()
         .Name( "sch.InteractiveEdit.toLabel" )
         .Scope( AS_GLOBAL )

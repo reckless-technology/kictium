@@ -172,6 +172,11 @@ public:
     static TOOL_ACTION editTextInPlace;
     static TOOL_ACTION autoplaceFields;
     static TOOL_ACTION cycleBodyStyle;
+    static TOOL_ACTION previousBodyStyle;
+    static TOOL_ACTION selectBodyStyle; ///< the body style numbered by the parameter, from 1
+    static TOOL_ACTION addBodyStyle;
+    static TOOL_ACTION removeBodyStyle;
+    static TOOL_ACTION renameBodyStyle;
     static TOOL_ACTION editSymbolUnit;
     static TOOL_ACTION toLabel;
     static TOOL_ACTION toDLabel;

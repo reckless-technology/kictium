@@ -1,0 +1,80 @@
+#!/usr/bin/env python3
+# This program source code file is part of Kictium, a free EDA CAD application derived from KiCad.
+#
+# Copyright Reckless Technology.
+#
+# This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public
+# License as published by the Free Software Foundation, version 3 of the License.
+#
+# This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied
+# warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+# details.
+#
+# You should have received a copy of the GNU General Public License along with this program.  If not, see
+# <https://www.gnu.org/licenses/>.
+#
+# SPDX-License-Identifier: GPL-3.0-only
+"""
+Tools > Mode in the symbol editor (#303, P4): Altium's modes are KiCad's body styles. The case opens the demo's 74LS125
+as ui_symbol_editor_menus does; it has one body style. Captured:
+
+- the Mode submenu (Tools, then E): Previous, Next, Rename, Add, Remove, then Normal, checked; Previous, Next, Rename
+  and Remove disabled;
+- the toolbar after T E A adds a mode, the body style list showing Mode 1;
+- the Mode submenu again, listing Normal and Mode 1, Mode 1 checked, every entry enabled;
+- the toolbar after T E P shows the previous mode, Normal, and after T E N the next, Mode 1 again;
+- the toolbar after T E M removes Mode 1, as it was before T E A.
+"""
+import os
+import sys
+
+sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
+
+import kicad_ui_harness as harness
+from case_symbol_editor_menus import MENUS, TOOLBAR, open_symbol_editor
+
+# The Tools menu with its Mode submenu beside it
+MODE_MENU_REGION = ( 120, 28, 900, 440 )
+
+
+def mode_menu_picture( session, name ):
+    """Open Tools, then Mode (its letter E), take the picture, and close the menus."""
+    session.click( *MENUS['tools'] )
+    session.wait_idle()
+    session.key( 'e', refocus = False )
+    session.wait_idle()
+    session.check_picture( name, MODE_MENU_REGION )
+
+    # A second click on the title closes the menus (Esc goes to the window, not to the menu that has the grab)
+    session.click( *MENUS['tools'] )
+    session.wait_idle()
+
+    # A frame can drop the first key after a menu closes (#266)
+    session.raise_window( session.window_id )
+    session.wait_idle()
+
+
+def toolbar_after( session, keys, name ):
+    """Type a key sequence and take the toolbar once its body style list has changed."""
+    before = session.capture( name + '_before', TOOLBAR )
+    session.key( *keys )
+    session.wait_for_change( TOOLBAR, before )
+    session.wait_idle( TOOLBAR )
+    session.check_picture( name, TOOLBAR )
+
+
+def case( session, arguments ):
+    open_symbol_editor( session )
+
+    mode_menu_picture( session, 'mode_menu_one_mode' )
+
+    toolbar_after( session, ( 't', 'e', 'a' ), 'toolbar_mode_added' )
+    mode_menu_picture( session, 'mode_menu_two_modes' )
+
+    toolbar_after( session, ( 't', 'e', 'p' ), 'toolbar_previous_mode' )
+    toolbar_after( session, ( 't', 'e', 'n' ), 'toolbar_next_mode' )
+    toolbar_after( session, ( 't', 'e', 'm' ), 'toolbar_mode_removed' )
+
+
+if __name__ == '__main__':
+    sys.exit( harness.run_case( case, 'symbol_modes' ) )

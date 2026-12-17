@@ -235,6 +235,7 @@ set( QA_EESCHEMA_SRCS
     test_label_bus_connectivity.cpp
     test_label_bounding_box.cpp
     test_lib_part.cpp
+    test_lib_symbol_body_styles.cpp
     test_lib_symbol_remove_unit.cpp
     test_issue23743_sync_derived_fields.cpp
     test_ee_grid_helper.cpp
