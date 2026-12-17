@@ -90,6 +90,7 @@ const std::vector<MENU_TREE_ROW>& tableRows()
         { "V L F", "sch.SymbolLibraryControl.showHiddenFields", true },
         { "C L", "common.SuiteControl.showSymbolLibTable", true },
         { "T C", "sch.SymbolLibraryControl.newSymbol", true },
+        { "T B", "sch.SymbolLibraryControl.showSymbolWizard", true },
         { "T R", "sch.SymbolLibraryControl.deleteSymbol", true },
         { "T Y", "sch.SymbolLibraryControl.copySymbolToLibrary", true },
         { "T M", "sch.SymbolLibraryControl.moveSymbolToLibrary", true },
@@ -260,6 +261,7 @@ BOOST_AUTO_TEST_CASE( TheToolsMenuHasAltiumsEntriesThatKiCadCanDoInTheirOrder )
 
     const std::vector<std::string> expected = {
         "sch.SymbolLibraryControl.newSymbol",                  // New Component
+        "sch.SymbolLibraryControl.showSymbolWizard",           // Symbol Wizard
         "sch.SymbolLibraryControl.deleteSymbol",               // Remove Component
         "sch.SymbolLibraryControl.copySymbolToLibrary",        // Copy Component
         "sch.SymbolLibraryControl.moveSymbolToLibrary",        // Move Component

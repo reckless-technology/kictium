@@ -1852,19 +1852,18 @@ editor's, built into the bar by `menubar_symbol_editor.cpp` and read by the key-
 Reports (`R`), Window and Help, and the schematic editor's key-only zoom popup (`Z`). The roots are the schematic
 editor's except Align, Jump, Design and Options, which have no menu here. The letters are Altium's, as recorded:
 the letter of an entry is the letter after `&` in its label, and a submenu whose key sequence letter is not in its
-label says it there (`DeSelect (&X)`, `Panels (&K)`). Entries Altium does not have take letters it leaves over, and the
-letters of Altium's entries still to be built are kept free (Symbol Wizard `B`).
-A test types every row of the table below into the engine.
+label says it there (`DeSelect (&X)`, `Panels (&K)`). Entries Altium does not have take letters it leaves over. A test
+types every row of the table below into the engine.
 
 - **Place** is flat, in Altium's order and groups: Pin `P`; Arc `A`, Full Circle `U`, Elliptical Arc `I`, Ellipse `E`;
   Line `L`, Rectangle `R`, Round Rectangle `O`; Polygon `Y`, Bezier `B`, Text String `T`, Text Frame `F`; then
   Symbol Anchor `H`, a KiCad extra, not in Altium's recorded list (it moves the symbol's origin). Round Rectangle
   (`drawRoundRectangle`) is the rectangle tool with the corners rounded as it is drawn: 50 mils, or half the shorter
   side while the rectangle is smaller; the radius is then the rectangle's Corner Radius in Properties.
-- **Tools**, in the live order: New Component `C`, Remove Component `R`; Copy Component `Y`, Move Component `M`; New
-  Part `W`, Remove Part `T`; Mode ▸ `E` (Previous `P`, Next `N`, Rename `R`, Add `A`, Remove `M`, the modes); Model
-  Manager `A`, Update Schematics `U`; then KiCad's Derive `V`, Duplicate `L`, Rename `N`, Flatten `F` and Add to
-  Schematic `H`; Document Options `D`; the plugins and languages, and Preferences `P`.
+- **Tools**, in the live order: New Component `C`, Symbol Wizard `B`, Remove Component `R`; Copy Component `Y`, Move
+  Component `M`; New Part `W`, Remove Part `T`; Mode ▸ `E` (Previous `P`, Next `N`, Rename `R`, Add `A`, Remove `M`, the
+  modes); Model Manager `A`, Update Schematics `U`; then KiCad's Derive `V`, Duplicate `L`, Rename `N`, Flatten `F` and
+  Add to Schematic `H`; Document Options `D`; the plugins and languages, and Preferences `P`.
 - **Edit:** Undo `U`, Redo `R`, Cut `T`, Copy `C`, Copy as Text `E`, Paste `P`; Find Text `F`, Replace Text `A`;
   Select ▸ `S` (Lasso `E`, Inside Area `I`, All `A`); DeSelect ▸ `X` (All On Current Document `A`); Delete `D`,
   Delete Selection `O`, Duplicate `L`; Move ▸ `M`; then KiCad's Pin Table `I`, Symbol Pin Maps `Y`, Update Symbol
@@ -1904,6 +1903,7 @@ A test types every row of the table below into the engine.
 | `V` `H`, `V` `L` `F` | Show Hidden Pins; Display > Hidden Fields | `showHiddenPins`, `showHiddenFields` |
 | `C` `L` | Project > Symbol Libraries | `showSymbolLibTable` |
 | `T` `C` | New Component... | `SymbolLibraryControl.newSymbol` |
+| `T` `B` | Symbol Wizard... | `showSymbolWizard` |
 | `T` `R` | Remove Component | `deleteSymbol` |
 | `T` `Y` | Copy Component...: a copy in the library chosen in Destination Library | `copySymbolToLibrary` |
 | `T` `M` | Move Component...: the symbol moved to the library chosen in Destination Library | `moveSymbolToLibrary` |
@@ -1995,9 +1995,32 @@ one after it, the one shown checked.
   bar if run from a key.
 - Not confirmed in Altium: what an added mode is called and what it starts with, and whether Remove asks.
 
+**Symbol Wizard** (`T` `B`, `showSymbolWizard`; `dialog_symbol_wizard`, its model `symbol_wizard_model`), as
+recorded (question 3):
+
+- *The top row:* Number of Pins (starting at 4), Layout Style (Dual in-line, Quad side, Connector zig-zag, Connector,
+  Single in-line, Manual) and the hint "Smart Paste: Ctrl+Shift+V". The layouts put the pins on the body's sides: Dual
+  in-line the first half down the left and the rest up the right; Quad side counterclockwise from the top left;
+  Connector zig-zag odd pins left and even right; Connector all left; Single in-line all along the bottom; Manual each
+  row's own side. A side chosen in the grid switches the layout to Manual.
+- *The pin grid:* Position, Group, Display Name, Designator, Electrical Type (KiCad's types, with their icons),
+  Description and Side. Four pins start as Altium's did: 1 to 4, Input, Left, Left, Right, Right; more pins are
+  numbered on from the last. Group and Description are kept in the wizard only: a KiCad pin has neither.
+- *Smart Paste* (Ctrl+Shift+V) takes rows copied from a spreadsheet as the pins: a first row of column names says which
+  column is which, else the grid's order after Position; Altium's type names (IO, HiZ, Power...) are read too. Sides in
+  the text make the layout Manual.
+- *The preview* at the right shows the symbol the pins make: each pin 100 mils long and apart, round the body as an
+  IC's pins are numbered, a rectangle sized to hold them, every pin end on the 100 mil grid.
+- *Place* places the pins and body into the symbol shown, in the unit shown (one undo step); its menu adds Place New
+  Symbol (a new symbol in the library, named Component_1 or the next free number, as Altium names a new component)
+  and Place New Part (a new unit holding them). Continue editing after placement keeps the wizard open.
+- *Cancel* (or Esc) asks "Do you want to place the changes?": Yes places as Place does, No closes, Cancel stays.
+- *Left out or KiCad's way:* the Layout Style drop-down shows names, not Altium's pictures; the grid does not group its
+  rows under "Group: (n items)"; the preview fits the symbol and has no zoom slider. Not confirmed in Altium: where
+  Place Symbol puts the pins in a symbol that has some, the pin length and spacing, and the confirmation's title.
+
 *In Altium's menus, not built (listed in `SymbolMenuOmissions()`, with a reason and a test).*
 
-- Built in a later #303 piece: Symbol Wizard.
 - No KiCad counterpart: Place > IEEE Symbols (KiCad has pin shapes but no IEEE graphic primitives); Graphic (a symbol
   holds no images: the symbol library format has no image item); Find Component,
   Parameter Manager, XSpice Model Wizard, Update Parameters From Database, Generate SimModel Files, Clear Server Links,

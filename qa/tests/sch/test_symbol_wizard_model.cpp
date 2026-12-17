@@ -16,6 +16,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 #include <map>
+#include <set>
 #include <vector>
 
 #include <qa_utils/wx_utils/unit_test_utils.h>
@@ -174,6 +175,19 @@ BOOST_AUTO_TEST_CASE( TheBuiltSymbolGoesRoundItsBodyOnTheGrid )
         BOOST_CHECK( place.x % 100 == 0 && place.y % 100 == 0 );
 
     BOOST_CHECK_EQUAL( symbol->GetReferenceField().GetText(), wxString( wxS( "U" ) ) );
+}
+
+
+BOOST_AUTO_TEST_CASE( ANewSymbolIsTheFirstFreeComponentName )
+{
+    std::set<wxString> names = { wxS( "Component_1" ), wxS( "Component_2" ), wxS( "Component_4" ) };
+
+    BOOST_CHECK_EQUAL( SymbolWizardNewSymbolName(
+                               [&]( const wxString& aName )
+                               {
+                                   return names.count( aName ) > 0;
+                               } ),
+                       wxString( wxS( "Component_3" ) ) );
 }
 
 

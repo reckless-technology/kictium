@@ -167,11 +167,11 @@ MENU_DEF SymbolMenuBar()
                                          M::Item( _( "Text &Frame" ), SCH_ACTIONS::drawSymbolTextBox ), M::Separator(),
                                          M::Item( _( "Symbol Anc&hor" ), SCH_ACTIONS::placeSymbolAnchor ) } );
 
-    // Tools, in Altium's live order, then the commands KiCad's symbol editor adds. The letters of Altium's entries that
-    // are not built yet (Symbol Wizard B) stay free.
+    // Tools, in Altium's live order, then the commands KiCad's symbol editor adds
     M tools = M::Submenu(
             _( "&Tools" ),
             { M::Item( _( "New &Component..." ), SCH_ACTIONS::newSymbol ),
+              M::Item( _( "Sym&bol Wizard..." ), SCH_ACTIONS::showSymbolWizard ),
               M::Item( _( "&Remove Component" ), SCH_ACTIONS::deleteSymbol ), M::Separator(),
               M::Item( _( "Cop&y Component..." ), SCH_ACTIONS::copySymbolToLibrary ),
               M::Item( _( "&Move Component..." ), SCH_ACTIONS::moveSymbolToLibrary ), M::Separator(),
@@ -224,8 +224,6 @@ const std::vector<MENU_OMISSION>& SymbolMenuOmissions()
 {
     // Altium's SchLib editor entries that the tree does not have (#303, questions 1 to 8), each with its reason
     static const std::vector<MENU_OMISSION> omissions = {
-        { "T B (Symbol Wizard)", nullptr,
-          "built in a later #303 piece; until then the Pin Table (Edit) enters the pins as rows" },
         { "T O (Find Component)", nullptr, "no KiCad counterpart; the SCH Library panel lists the library's symbols" },
         { "T N (Parameter Manager)", nullptr,
           "no KiCad counterpart; Bulk Edit Symbol Fields (Edit) edits the fields of the library's symbols" },

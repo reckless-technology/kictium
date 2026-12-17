@@ -299,6 +299,13 @@ TOOL_ACTION SCH_ACTIONS::showLibraryOptions( TOOL_ACTION_ARGS()
         .Tooltip( _( "Show the library options (selection filter, units, grid, snapping and view) in the Properties "
                      "panel" ) ) );
 
+// Altium's Tools > Symbol Wizard: pins from a grid or a spreadsheet, laid round a body
+TOOL_ACTION SCH_ACTIONS::showSymbolWizard( TOOL_ACTION_ARGS()
+        .Name( "sch.SymbolLibraryControl.showSymbolWizard" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Symbol Wizard..." ) )
+        .Tooltip( _( "Make a symbol's pins and body from a list of pins, typed or pasted from a spreadsheet" ) ) );
+
 TOOL_ACTION SCH_ACTIONS::deleteSymbol( TOOL_ACTION_ARGS()
         .Name( "sch.SymbolLibraryControl.deleteSymbol" )
         .Scope( AS_GLOBAL )
