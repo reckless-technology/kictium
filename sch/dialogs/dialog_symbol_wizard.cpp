@@ -17,10 +17,13 @@
  */
 #include "dialog_symbol_wizard.h"
 
+#include <algorithm>
+
 #include <wx/button.h>
 #include <wx/checkbox.h>
 #include <wx/choice.h>
 #include <wx/clipbrd.h>
+#include <wx/dcclient.h>
 #include <wx/dataobj.h>
 #include <wx/grid.h>
 #include <wx/intl.h>
@@ -119,7 +122,37 @@ DIALOG_SYMBOL_WIZARD::DIALOG_SYMBOL_WIZARD( SYMBOL_EDIT_FRAME* aFrame ) :
 
     attr = new wxGridCellAttr;
     attr->SetEditor( new wxGridCellChoiceEditor( SymbolWizardSideNames() ) );
+    attr->SetAlignment( wxALIGN_LEFT, wxALIGN_CENTER );
     m_grid->SetColAttr( COLUMN_SIDE, attr );
+
+    // Each column at least as wide as its heading, in the heading's font; Description takes what is left over
+    wxClientDC headingDC( m_grid );
+    headingDC.SetFont( m_grid->GetLabelFont() );
+
+    for( int column = 0; column < m_grid->GetNumberCols(); ++column )
+    {
+        int headingWidth = headingDC.GetTextExtent( m_grid->GetColLabelValue( column ) ).x + FromDIP( 20 );
+        m_grid->SetColSize( column, std::max( m_grid->GetColSize( column ), headingWidth ) );
+    }
+
+    m_grid->Bind( wxEVT_SIZE,
+                  [this]( wxSizeEvent& aEvent )
+                  {
+                      aEvent.Skip();
+                      int others = 0;
+
+                      for( int column = 0; column < m_grid->GetNumberCols(); ++column )
+                      {
+                          if( column != COLUMN_DESCRIPTION )
+                              others += m_grid->GetColSize( column );
+                      }
+
+                      int spare = m_grid->GetClientSize().x - m_grid->GetRowLabelSize() - others;
+                      int description = m_grid->GetColSize( COLUMN_DESCRIPTION );
+
+                      if( spare > description )
+                          m_grid->SetColSize( COLUMN_DESCRIPTION, spare );
+                  } );
 
     middle->Add( m_grid, 3, wxEXPAND | wxRIGHT, 8 );
 
