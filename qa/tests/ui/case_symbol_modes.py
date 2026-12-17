@@ -33,8 +33,8 @@ sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 import kicad_ui_harness as harness
 from case_symbol_editor_menus import MENU_REGION, MENUS, TOOLBAR, open_symbol_editor
 
-# The Tools menu with its Mode submenu beside it
-MODE_MENU_REGION = ( 120, 28, 900, 440 )
+# The Tools menu with its Mode submenu beside it (the submenu's right edge at 558 on CI, with room for a longer name)
+MODE_MENU_REGION = ( 120, 28, 460, 440 )
 
 # The Mode row of the open Tools menu, on screen: ( 167, 178 ) in the tools_menu picture, whose region starts at
 # MENU_REGION's corner (measured on CI)
