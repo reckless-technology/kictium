@@ -45,6 +45,15 @@ BOOST_AUTO_TEST_SUITE( ActionMenuDynamicList )
 
 BOOST_AUTO_TEST_CASE( OpeningTheParentBuildsTheSubmenusList )
 {
+    // A menu needs a display on GTK: without one the first wxMenu ends the process
+    KI_TEST::DISPLAY_FOR_WIDGETS display;
+
+    if( !display.IsAvailable() )
+    {
+        BOOST_TEST_MESSAGE( "Skipping test - no display available" );
+        return;
+    }
+
     std::vector<wxString> names = { wxS( "Normal" ) };
     int                   checked = 0;
 
