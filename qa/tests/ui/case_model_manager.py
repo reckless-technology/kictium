@@ -20,7 +20,8 @@ symbol editor as ui_symbol_models_panel does, then T A opens the dialog. Capture
 the demo library's symbols with 74LS125 chosen, its models and the preview under them, Close); with the mask "bc*",
 which keeps BC237 and BC307; with BC307 chosen by the keys, which opens it on the canvas and keeps it chosen; with BC237
 chosen by Up, sent wherever the focus is, which shows the keys stayed with the list; with the mask back to "*", BC237
-still chosen; and after Esc closes it, the canvas with BC237.
+still chosen; after a first Esc, which puts the mask back to "bc*" as every KiCad dialog's Esc first restores a text box
+it changed; and after a second Esc closes it, the canvas with BC237.
 """
 import os
 import sys
@@ -78,9 +79,18 @@ def case( session, arguments ):
     session.wait_idle()
     session.check_picture( 'model_manager_unmasked', region )
 
+    # DIALOG_SHIM's Esc first puts back a text box's value from when it took the focus, and only the next Esc closes:
+    # the mask, focused while it held "bc*", goes back to it, two rows listed again
+    unmasked = session.capture( 'model_manager_unmasked_again', region )
+    session.key( 'Escape', window = dialog )
+    session.wait_for_change( region, unmasked )
+    session.raise_window( dialog )
+    session.wait_idle()
+    session.check_picture( 'model_manager_mask_reverted', region )
+
     session.key( 'Escape', window = dialog )
     harness.wait_for( lambda: session.find_window( r'^Model Manager$' ) is None, 10 * harness.TIME_SCALE,
-                      'Esc to close the Model Manager' )
+                      'the second Esc to close the Model Manager' )
 
     # The canvas holds BC237, which the dialog opened last
     session.raise_window( session.window_id )
