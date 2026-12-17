@@ -27,6 +27,7 @@
 #include <wx/intl.h>
 #include <wx/menu.h>
 #include <wx/sizer.h>
+#include <wx/toplevel.h>
 
 #include <class_draw_panel_gal.h>
 
@@ -494,7 +495,28 @@ void EDITOR_TABS_PANEL::SelectTab( int aIdx )
 
     // ChangeSelection moves the strip without firing a change event, so activation is driven once,
     // here, rather than also arriving through onPageChanged.
-    m_tabs->ChangeSelection( static_cast<size_t>( aIdx ) );
+    //
+    // wxAuiNotebook's selection gives the page, or the strip when the page is already selected, the focus, and on
+    // GTK a focus asked for in a top-level window that is not active presents that window. A modal dialog over the
+    // editor can open a symbol (the symbol editor's Model Manager), so while the editor's window is not the one with
+    // the focus, the selection moves without the focus: not at all when it is already there, and otherwise with the
+    // strip hidden for the move, as wxAuiNotebook focuses only a page that is shown on screen.
+    wxTopLevelWindow* topLevel = dynamic_cast<wxTopLevelWindow*>( wxGetTopLevelParent( this ) );
+    wxWindow*         focus = wxWindow::FindFocus();
+    bool              isTopLevelActive =
+            ( topLevel && topLevel->IsActive() ) || ( focus && wxGetTopLevelParent( focus ) == topLevel );
+
+    if( isTopLevelActive )
+    {
+        m_tabs->ChangeSelection( static_cast<size_t>( aIdx ) );
+    }
+    else if( m_tabs->GetSelection() != aIdx )
+    {
+        m_tabs->Hide();
+        m_tabs->ChangeSelection( static_cast<size_t>( aIdx ) );
+        m_tabs->Show();
+    }
+
     m_tabs->Refresh();
     activateTab( aIdx );
 }
