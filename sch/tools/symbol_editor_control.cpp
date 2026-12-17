@@ -1189,8 +1189,9 @@ int SYMBOL_EDITOR_CONTROL::NewUnit( const TOOL_EVENT& aEvent [[maybe_unused]] )
 
     editFrame->SaveCopyInUndoList( _( "New Part" ), symbol );
 
-    // Altium's new part is empty: nothing of the other units is copied into it
-    symbol->SetUnitCount( symbol->GetUnitCount() + 1, false );
+    // Altium's new part is empty: nothing of the other units is copied into it, nor what a single unit symbol drew
+    // common to every unit
+    symbol->AddEmptyUnit();
 
     editFrame->RebuildSymbolUnitAndBodyStyleLists();
     editFrame->SetUnit( symbol->GetUnitCount() );

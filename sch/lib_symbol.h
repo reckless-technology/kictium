@@ -824,6 +824,15 @@ public:
      */
     bool RemoveUnit( int aUnit );
 
+    /**
+     * Add a unit with nothing drawn in it, Altium's New Part (#303). Going from one unit to two, what was drawn common
+     * to every unit (unit 0, as a single unit symbol is usually drawn) is first moved into unit 1, so the new unit is
+     * empty; the fields stay the symbol's. In a symbol that already has units, an item common to them stays common.
+     *
+     * @return the new unit's number.
+     */
+    int AddEmptyUnit();
+
     wxString GetUnitName( int aUnit ) const override { return GetUnitDisplayName( aUnit, true ); }
 
     /**

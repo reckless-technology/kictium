@@ -2362,6 +2362,24 @@ void LIB_SYMBOL::SetUnitCount( int aCount, bool aDuplicateDrawItems )
 }
 
 
+int LIB_SYMBOL::AddEmptyUnit()
+{
+    if( m_unitCount <= 1 )
+    {
+        for( SCH_ITEM& item : m_drawings )
+        {
+            if( item.Type() != SCH_FIELD_T && item.m_unit == 0 )
+                item.m_unit = 1;
+        }
+
+        m_drawings.sort();
+    }
+
+    SetUnitCount( std::max( 1, m_unitCount ) + 1, false );
+    return m_unitCount;
+}
+
+
 bool LIB_SYMBOL::RemoveUnit( int aUnit )
 {
     if( m_unitCount <= 1 || aUnit < 1 || aUnit > m_unitCount )
