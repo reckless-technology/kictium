@@ -108,6 +108,9 @@ DIALOG_SYMBOL_WIZARD::DIALOG_SYMBOL_WIZARD( SYMBOL_EDIT_FRAME* aFrame ) :
     m_grid->CreateGrid( 0, static_cast<int>( SymbolWizardColumns().size() ) );
     m_grid->SetRowLabelSize( 0 );
 
+    // Every cell's text centered in its height, as the type and side editors draw theirs; new columns inherit it
+    m_grid->SetDefaultCellAlignment( wxALIGN_LEFT, wxALIGN_CENTER );
+
     for( size_t ii = 0; ii < SymbolWizardColumns().size(); ++ii )
         m_grid->SetColLabelValue( static_cast<int>( ii ), SymbolWizardColumns()[ii] );
 
@@ -122,7 +125,6 @@ DIALOG_SYMBOL_WIZARD::DIALOG_SYMBOL_WIZARD( SYMBOL_EDIT_FRAME* aFrame ) :
 
     attr = new wxGridCellAttr;
     attr->SetEditor( new wxGridCellChoiceEditor( SymbolWizardSideNames() ) );
-    attr->SetAlignment( wxALIGN_LEFT, wxALIGN_CENTER );
     m_grid->SetColAttr( COLUMN_SIDE, attr );
 
     // Each column at least as wide as its heading, in the heading's font; Description takes what is left over
