@@ -52,12 +52,19 @@ def case( session, arguments ):
     session.key( 'Tab', 'Down', 'Down', window = dialog, refocus = False )
     session.wait_for_change( region, masked )
     session.wait_idle()
+
+    # The load leaves the dialog open and modal: it is still mapped, and Esc closes it below. The suite has no window
+    # manager to keep a transient dialog above its parent, so the load can leave the frame drawn over it: raised again
+    session.check( session.find_window( r'^Model Manager$' ) == dialog, 'choosing a symbol closed the Model Manager' )
+    session.raise_window( dialog )
+    session.wait_idle()
     session.check_picture( 'model_manager_chosen', region )
 
     # The mask back to "*": every symbol listed, BC307 still chosen and in view
     chosen = session.capture( 'model_manager_chosen_again', region )
     session.key( 'shift+Tab', 'ctrl+a', 'asterisk', window = dialog, refocus = False )
     session.wait_for_change( region, chosen )
+    session.raise_window( dialog )
     session.wait_idle()
     session.check_picture( 'model_manager_unmasked', region )
 
