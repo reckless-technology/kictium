@@ -810,6 +810,24 @@ void SYMBOL_EDIT_FRAME::setupUIConditions()
     mgr->SetConditions( SCH_ACTIONS::updateSymbolFields, ENABLE( canUpdateFieldsCond ) );
     mgr->SetConditions( SCH_ACTIONS::cycleBodyStyle, ENABLE( multiBodyStyleModeCond ) );
 
+    // Tools > Mode ▸: Previous, Next and Rename need a second mode; Add and Remove change the symbol's own modes, and
+    // Remove leaves the first
+    auto canChangeModesCond = [this]( const SELECTION& )
+    {
+        return m_symbol && !m_symbol->IsDerived() && IsSymbolGraphicallyEditable();
+    };
+    auto canRemoveModeCond = [this]( const SELECTION& )
+    {
+        return m_symbol && !m_symbol->IsDerived() && IsSymbolGraphicallyEditable() && m_symbol->IsMultiBodyStyle()
+               && GetBodyStyle() > BODY_STYLE::BASE;
+    };
+
+    mgr->SetConditions( SCH_ACTIONS::previousBodyStyle, ENABLE( multiBodyStyleModeCond ) );
+    mgr->SetConditions( SCH_ACTIONS::renameBodyStyle, ENABLE( SELECTION_CONDITION( multiBodyStyleModeCond )
+                                                              && SELECTION_CONDITION( canChangeModesCond ) ) );
+    mgr->SetConditions( SCH_ACTIONS::addBodyStyle, ENABLE( canChangeModesCond ) );
+    mgr->SetConditions( SCH_ACTIONS::removeBodyStyle, ENABLE( canRemoveModeCond ) );
+
     auto hasSeveralUnitsCond = [this]( const SELECTION& )
     {
         return m_symbol && m_symbol->IsMultiUnit();

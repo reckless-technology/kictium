@@ -1862,9 +1862,9 @@ A test types every row of the table below into the engine.
   (`drawRoundRectangle`) is the rectangle tool with the corners rounded as it is drawn: 50 mils, or half the shorter
   side while the rectangle is smaller; the radius is then the rectangle's Corner Radius in Properties.
 - **Tools**, in the live order: New Component `C`, Remove Component `R`; Copy Component `Y`, Move Component `M`; New
-  Part `W`, Remove Part `T`; Mode ▸ `E` (Next Mode `N`); Model Manager `A`, Update Schematics `U`; then KiCad's Derive
-  `V`, Duplicate `L`, Rename `N`, Flatten `F` and Add to Schematic `H`; Document Options `D`; the plugins and
-  languages, and Preferences `P`.
+  Part `W`, Remove Part `T`; Mode ▸ `E` (Previous `P`, Next `N`, Rename `R`, Add `A`, Remove `M`, the modes); Model
+  Manager `A`, Update Schematics `U`; then KiCad's Derive `V`, Duplicate `L`, Rename `N`, Flatten `F` and Add to
+  Schematic `H`; Document Options `D`; the plugins and languages, and Preferences `P`.
 - **Edit:** Undo `U`, Redo `R`, Cut `T`, Copy `C`, Copy as Text `E`, Paste `P`; Find Text `F`, Replace Text `A`;
   Select ▸ `S` (Lasso `E`, Inside Area `I`, All `A`); DeSelect ▸ `X` (All On Current Document `A`); Delete `D`,
   Delete Selection `O`, Duplicate `L`; Move ▸ `M`; then KiCad's Pin Table `I`, Symbol Pin Maps `Y`, Update Symbol
@@ -1909,7 +1909,8 @@ A test types every row of the table below into the engine.
 | `T` `M` | Move Component...: the symbol moved to the library chosen in Destination Library | `moveSymbolToLibrary` |
 | `T` `W` | New Part | `newSymbolUnit` (new) |
 | `T` `T` | Remove Part | `removeSymbolUnit` (new) |
-| `T` `E` `N` | Mode > Next Mode | `InteractiveEdit.toggleDeMorgan` (`cycleBodyStyle`), now handled in the symbol editor too |
+| `T` `E` `P` / `N` | Mode > Previous, Next | `previousBodyStyle`; `InteractiveEdit.toggleDeMorgan` (`cycleBodyStyle`) |
+| `T` `E` `R` / `A` / `M` | Mode > Rename, Add, Remove | `renameBodyStyle`, `addBodyStyle`, `removeBodyStyle` |
 | `T` `U` | Update Schematics | `updateSchematicsFromSymbol` (new) |
 | `T` `V` | Derive Component | `deriveFromExistingSymbol` |
 | `T` `P` | Preferences | `openPreferences` |
@@ -1976,10 +1977,27 @@ symbol, as KiCad's does. KiCad's panel has its own search box above the rows.
   Comment/Designator (Altium's Comment and Designator are KiCad's Value and Reference fields, shown or hidden each on
   its own; Show hidden fields shows the hidden ones).
 
+**Modes** (Tools > Mode ▸, piece P4). Altium's modes are KiCad's body styles, as recorded (question 2): Previous,
+Next and Rename, disabled while the symbol has only Normal; Add and Remove; then the modes, Normal first and each added
+one after it, the one shown checked.
+
+- *The list* is built each time the submenu opens (`SYMBOL_MENU_SLOT::MODES`, `ACTION_MENU::SetDynamicList`, a
+  general list of check entries for a menu bar's submenu); choosing a mode shows it (`selectBodyStyle`). A symbol with
+  one body style lists Normal alone.
+- *Add* (`addBodyStyle`, `LIB_SYMBOL::AddBodyStyle`) names a symbol's first body style Normal and the new one Mode 1,
+  Mode 2 and on, shows it, and starts it as a copy of the first body style's own drawings and pins (items common to
+  every body style stay common). De Morgan's Standard and Alternate keep their names and become named body styles.
+- *Remove* (`removeBodyStyle`, `LIB_SYMBOL::RemoveBodyStyle`) removes the mode shown and what is drawn in it; the modes
+  after it move down. Normal cannot be removed; a symbol left with one has no names. It does not ask, as Undo brings it
+  back.
+- *Rename* (`renameBodyStyle`) asks for the shown mode's new name.
+- A derived symbol has the modes of its root: Add, Remove and Rename are disabled for it, with the reason in the info
+  bar if run from a key.
+- Not confirmed in Altium: what an added mode is called and what it starts with, and whether Remove asks.
+
 *In Altium's menus, not built (listed in `SymbolMenuOmissions()`, with a reason and a test).*
 
-- Built in a later #303 piece: Symbol Wizard; the Mode submenu's
-  Previous, Rename, Add and Remove and the list of modes (piece P4; Mode keeps Next Mode until then).
+- Built in a later #303 piece: Symbol Wizard.
 - No KiCad counterpart: Place > IEEE Symbols (KiCad has pin shapes but no IEEE graphic primitives); Graphic (a symbol
   holds no images: the symbol library format has no image item); Find Component,
   Parameter Manager, XSpice Model Wizard, Update Parameters From Database, Generate SimModel Files, Clear Server Links,

@@ -19,13 +19,18 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <vector>
+
 #include <bitmaps.h>
+#include <eeschema_id.h>
 #include <interaction/symbol_menus.h>
+#include <lib_symbol.h>
 #include <pgm_base.h>
 #include <settings/common_settings.h>
 #include <tool/action_menu.h>
 #include <tool/actions.h>
 #include <tool/tool_manager.h>
+#include <tools/sch_actions.h>
 #include <tools/sch_selection_tool.h>
 #include "symbol_edit_frame.h"
 #include <widgets/wx_menubar.h>
@@ -57,6 +62,37 @@ void SYMBOL_EDIT_FRAME::doReCreateMenuBar()
         else if( aSlot == SYMBOL_MENU_SLOT::LANGUAGES )
         {
             AddMenuLanguageList( &aParent, selTool );
+        }
+        else if( aSlot == SYMBOL_MENU_SLOT::MODES )
+        {
+            // The symbol's modes, the one shown checked: Normal alone for a symbol with one
+            aParent.SetDynamicList(
+                    ID_POPUP_SCH_SELECT_BODY_STYLE, MAX_BODY_STYLE_PER_PACKAGE,
+                    [this]( TOOL_MANAGER* )
+                    {
+                        std::vector<ACTION_MENU::DYNAMIC_LIST_ENTRY> entries;
+                        LIB_SYMBOL*                                  symbol = GetCurSymbol();
+
+                        if( !symbol || !symbol->IsMultiBodyStyle() )
+                        {
+                            entries.push_back( { _( "Normal" ), symbol != nullptr } );
+                            return entries;
+                        }
+
+                        for( int bodyStyle = 1; bodyStyle <= symbol->GetBodyStyleCount(); ++bodyStyle )
+                        {
+                            entries.push_back( { symbol->GetBodyStyleDescription( bodyStyle, true ),
+                                                 bodyStyle == GetBodyStyle() } );
+                        }
+
+                        return entries;
+                    },
+                    []( int aIndex )
+                    {
+                        TOOL_EVENT event = SCH_ACTIONS::selectBodyStyle.MakeEvent();
+                        event.SetParameter( aIndex + 1 );
+                        return OPT_TOOL_EVENT( event );
+                    } );
         }
     };
 

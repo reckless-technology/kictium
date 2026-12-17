@@ -24,6 +24,8 @@
 #pragma once
 
 #include <map>
+#include <optional>
+#include <vector>
 #include <list>
 #include <functional>
 
@@ -175,6 +177,22 @@ public:
     void SetDynamicItem( int aId, const std::function<wxString( TOOL_MANAGER* )>& aCaption,
                          const std::function<bool( TOOL_MANAGER* )>& aIsEnabled );
 
+    /// One entry of the list a menu builds again each time it opens (SetDynamicList).
+    struct DYNAMIC_LIST_ENTRY
+    {
+        wxString m_caption;
+        bool     m_isChecked = false;
+    };
+
+    /**
+     * End the menu with a list of check entries worked out again each time it opens (and now), such as the symbol
+     * editor's modes: at most \a aMaxCount of them, with the IDs from \a aFirstId on. Choosing entry \a n sends the
+     * event \a aChoose returns for it.
+     */
+    void SetDynamicList( int aFirstId, int aMaxCount,
+                         const std::function<std::vector<DYNAMIC_LIST_ENTRY>( TOOL_MANAGER* )>& aEntries,
+                         const std::function<OPT_TOOL_EVENT( int aIndex )>&                     aChoose );
+
     /**
      * Used by some menus to just-in-time translate their titles.
      */
@@ -301,8 +319,22 @@ protected:
     /// The entries whose caption follows the editor, by item ID.
     std::map<int, DYNAMIC_ITEM> m_dynamicItems;
 
-    /// Work out the captions and enabled states of m_dynamicItems.
+    /// Work out the captions and enabled states of m_dynamicItems, and the entries of m_dynamicList.
     void refreshDynamicItems();
+
+    struct DYNAMIC_LIST
+    {
+        int                                                             m_firstId = 0;
+        int                                                             m_maxCount = 0;
+        std::function<std::vector<DYNAMIC_LIST_ENTRY>( TOOL_MANAGER* )> m_entries;
+        std::function<OPT_TOOL_EVENT( int aIndex )>                     m_choose;
+    };
+
+    /// The list at the end of the menu that is built again each time it opens (SetDynamicList).
+    std::optional<DYNAMIC_LIST> m_dynamicList;
+
+    /// The event for the dynamic list entry \a aId, in this menu or one of its submenus; none when it is not one.
+    OPT_TOOL_EVENT dynamicListEvent( int aId );
 
     /// List of submenus.
     std::list<ACTION_MENU*> m_submenus;

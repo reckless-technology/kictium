@@ -18,6 +18,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <dialogs/dialog_text_entry.h>
 #include <algorithm>
 
 #include <altium_export.h>
@@ -1255,6 +1256,167 @@ int SYMBOL_EDITOR_CONTROL::CycleBodyStyle( const TOOL_EVENT& aEvent [[maybe_unus
 }
 
 
+int SYMBOL_EDITOR_CONTROL::PreviousBodyStyle( const TOOL_EVENT& aEvent [[maybe_unused]] )
+{
+    if( !m_isSymbolEditor )
+        return 0;
+
+    SYMBOL_EDIT_FRAME* editFrame = getEditFrame<SYMBOL_EDIT_FRAME>();
+    LIB_SYMBOL*        symbol = editFrame->GetCurSymbol();
+
+    if( !symbol || !symbol->IsMultiBodyStyle() )
+    {
+        wxBell();
+        return 0;
+    }
+
+    int count = symbol->GetBodyStyleCount();
+    editFrame->SetBodyStyle( ( editFrame->GetBodyStyle() + count - 2 ) % count + 1 );
+    return 0;
+}
+
+
+int SYMBOL_EDITOR_CONTROL::SelectBodyStyle( const TOOL_EVENT& aEvent )
+{
+    if( !m_isSymbolEditor )
+        return 0;
+
+    SYMBOL_EDIT_FRAME* editFrame = getEditFrame<SYMBOL_EDIT_FRAME>();
+    LIB_SYMBOL*        symbol = editFrame->GetCurSymbol();
+    int                bodyStyle = aEvent.Parameter<int>();
+
+    if( symbol && bodyStyle >= 1 && bodyStyle <= symbol->GetBodyStyleCount() )
+        editFrame->SetBodyStyle( bodyStyle );
+
+    return 0;
+}
+
+
+/// The symbol whose modes Add, Remove and Rename change, or null with the reason shown when they cannot.
+static LIB_SYMBOL* modesToChange( SYMBOL_EDIT_FRAME* aFrame )
+{
+    LIB_SYMBOL* symbol = aFrame->GetCurSymbol();
+
+    if( !symbol )
+    {
+        wxBell();
+        return nullptr;
+    }
+
+    if( symbol->IsDerived() )
+    {
+        aFrame->ShowInfoBarError( _( "A derived symbol has the modes of the symbol it is derived from." ) );
+        return nullptr;
+    }
+
+    if( !aFrame->IsSymbolGraphicallyEditable() )
+    {
+        wxBell();
+        return nullptr;
+    }
+
+    return symbol;
+}
+
+
+int SYMBOL_EDITOR_CONTROL::AddBodyStyle( const TOOL_EVENT& aEvent [[maybe_unused]] )
+{
+    if( !m_isSymbolEditor )
+        return 0;
+
+    SYMBOL_EDIT_FRAME* editFrame = getEditFrame<SYMBOL_EDIT_FRAME>();
+    LIB_SYMBOL*        symbol = modesToChange( editFrame );
+
+    if( !symbol )
+        return 0;
+
+    m_toolMgr->RunAction( ACTIONS::cancelInteractive );
+    m_toolMgr->RunAction( ACTIONS::selectionClear );
+    editFrame->SaveCopyInUndoList( _( "Add Mode" ), symbol );
+
+    // Altium lists Normal first and each added mode after it
+    int added = symbol->AddBodyStyle(
+            wxString::Format( _( "Mode %d" ), symbol->IsMultiBodyStyle() ? symbol->GetBodyStyleCount() : 1 ),
+            _( "Normal" ) );
+
+    editFrame->RebuildSymbolUnitAndBodyStyleLists();
+    editFrame->SetBodyStyle( added );
+    editFrame->OnModify();
+    return 0;
+}
+
+
+int SYMBOL_EDITOR_CONTROL::RemoveBodyStyle( const TOOL_EVENT& aEvent [[maybe_unused]] )
+{
+    if( !m_isSymbolEditor )
+        return 0;
+
+    SYMBOL_EDIT_FRAME* editFrame = getEditFrame<SYMBOL_EDIT_FRAME>();
+    LIB_SYMBOL*        symbol = modesToChange( editFrame );
+
+    if( !symbol )
+        return 0;
+
+    int bodyStyle = editFrame->GetBodyStyle();
+
+    if( !symbol->IsMultiBodyStyle() || bodyStyle <= BODY_STYLE::BASE )
+    {
+        editFrame->ShowInfoBarError( _( "The symbol's first mode cannot be removed." ) );
+        return 0;
+    }
+
+    m_toolMgr->RunAction( ACTIONS::cancelInteractive );
+    m_toolMgr->RunAction( ACTIONS::selectionClear );
+    editFrame->SaveCopyInUndoList( _( "Remove Mode" ), symbol );
+
+    if( !symbol->RemoveBodyStyle( bodyStyle ) )
+        return 0;
+
+    editFrame->RebuildSymbolUnitAndBodyStyleLists();
+    editFrame->SetBodyStyle( std::min( bodyStyle, symbol->GetBodyStyleCount() ) );
+    editFrame->OnModify();
+    return 0;
+}
+
+
+int SYMBOL_EDITOR_CONTROL::RenameBodyStyle( const TOOL_EVENT& aEvent [[maybe_unused]] )
+{
+    if( !m_isSymbolEditor )
+        return 0;
+
+    SYMBOL_EDIT_FRAME* editFrame = getEditFrame<SYMBOL_EDIT_FRAME>();
+    LIB_SYMBOL*        symbol = modesToChange( editFrame );
+
+    if( !symbol || !symbol->IsMultiBodyStyle() )
+    {
+        if( symbol )
+            wxBell();
+
+        return 0;
+    }
+
+    int                  bodyStyle = editFrame->GetBodyStyle();
+    WX_TEXT_ENTRY_DIALOG dialog( editFrame, _( "Name:" ), _( "Rename Mode" ),
+                                 symbol->GetBodyStyleDescription( bodyStyle, true ) );
+
+    if( dialog.ShowModal() != wxID_OK )
+        return 0;
+
+    wxString name = dialog.GetValue();
+    name.Trim().Trim( false );
+
+    if( name.IsEmpty() || name == symbol->GetBodyStyleDescription( bodyStyle, true ) )
+        return 0;
+
+    editFrame->SaveCopyInUndoList( _( "Rename Mode" ), symbol );
+    symbol->RenameBodyStyle( bodyStyle, name );
+    editFrame->RebuildSymbolUnitAndBodyStyleLists();
+    editFrame->SetBodyStyle( bodyStyle );
+    editFrame->OnModify();
+    return 0;
+}
+
+
 int SYMBOL_EDITOR_CONTROL::ToggleSchLibraryPanel( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
     if( m_isSymbolEditor )
@@ -1590,6 +1752,11 @@ void SYMBOL_EDITOR_CONTROL::setTransitions()
     Go( &SYMBOL_EDITOR_CONTROL::NewUnit, SCH_ACTIONS::newSymbolUnit.MakeEvent() );
     Go( &SYMBOL_EDITOR_CONTROL::RemoveUnit, SCH_ACTIONS::removeSymbolUnit.MakeEvent() );
     Go( &SYMBOL_EDITOR_CONTROL::CycleBodyStyle, SCH_ACTIONS::cycleBodyStyle.MakeEvent() );
+    Go( &SYMBOL_EDITOR_CONTROL::PreviousBodyStyle, SCH_ACTIONS::previousBodyStyle.MakeEvent() );
+    Go( &SYMBOL_EDITOR_CONTROL::SelectBodyStyle, SCH_ACTIONS::selectBodyStyle.MakeEvent() );
+    Go( &SYMBOL_EDITOR_CONTROL::AddBodyStyle, SCH_ACTIONS::addBodyStyle.MakeEvent() );
+    Go( &SYMBOL_EDITOR_CONTROL::RemoveBodyStyle, SCH_ACTIONS::removeBodyStyle.MakeEvent() );
+    Go( &SYMBOL_EDITOR_CONTROL::RenameBodyStyle, SCH_ACTIONS::renameBodyStyle.MakeEvent() );
     Go( &SYMBOL_EDITOR_CONTROL::ToggleSchLibraryPanel, SCH_ACTIONS::showSchLibraryPanel.MakeEvent() );
     Go( &SYMBOL_EDITOR_CONTROL::ToggleSymbolModelsPanel, SCH_ACTIONS::showSymbolModelsPanel.MakeEvent() );
     Go( &SYMBOL_EDITOR_CONTROL::UpdateSchematics, SCH_ACTIONS::updateSchematicsFromSymbol.MakeEvent() );

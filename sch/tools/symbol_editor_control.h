@@ -89,6 +89,13 @@ public:
     /// Tools > Mode > Next Mode (#303): the symbol shown in its next body style, after the last the first
     int CycleBodyStyle( const TOOL_EVENT& aEvent );
 
+    /// Tools > Mode ▸ (#303): Previous, a mode chosen from the list, Add, Remove and Rename.
+    int PreviousBodyStyle( const TOOL_EVENT& aEvent );
+    int SelectBodyStyle( const TOOL_EVENT& aEvent );
+    int AddBodyStyle( const TOOL_EVENT& aEvent );
+    int RemoveBodyStyle( const TOOL_EVENT& aEvent );
+    int RenameBodyStyle( const TOOL_EVENT& aEvent );
+
     /// View > Panels > SCH Library (#303)
     int ToggleSchLibraryPanel( const TOOL_EVENT& aEvent );
     int ToggleSymbolModelsPanel( const TOOL_EVENT& aEvent );

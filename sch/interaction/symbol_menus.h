@@ -46,6 +46,7 @@ namespace SYMBOL_MENU_SLOT
 constexpr const char* CLOSE = "close";
 constexpr const char* PLUGINS = "plugins";
 constexpr const char* LANGUAGES = "languages";
+constexpr const char* MODES = "modes"; ///< Tools > Mode ▸: the symbol's modes (body styles), built as the menu opens
 } // namespace SYMBOL_MENU_SLOT
 
 #endif // SYMBOL_MENUS_H

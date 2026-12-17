@@ -865,6 +865,31 @@ public:
     const std::vector<wxString>& GetBodyStyleNames() const;
 
     void SetHasDeMorganBodyStyles( bool aFlag ) { m_demorgan = aFlag; }
+
+    /**
+     * Altium's Mode ▸ Add (#303): a body style named \a aName after the last, starting as a copy of the standard body
+     * style's own drawings and pins (items common to every body style stay common). A symbol with one body style
+     * becomes one with two, the first named \a aFirstName; De Morgan's Standard and Alternate keep their names.
+     *
+     * @return the new body style's number.
+     */
+    int AddBodyStyle( const wxString& aName, const wxString& aFirstName );
+
+    /**
+     * Altium's Mode ▸ Remove (#303): remove body style \a aBodyStyle and what is drawn in it; the body styles after it
+     * move down one, with their names. A symbol left with one body style has no names.
+     *
+     * @return false, changing nothing, for the first body style, a body style the symbol has not, or a symbol with one.
+     */
+    bool RemoveBodyStyle( int aBodyStyle );
+
+    /**
+     * Altium's Mode ▸ Rename (#303): name body style \a aBodyStyle \a aName. De Morgan's Standard and Alternate become
+     * named body styles first.
+     *
+     * @return false, changing nothing, for a symbol with one body style, a body style it has not, or an empty name.
+     */
+    bool RenameBodyStyle( int aBodyStyle, const wxString& aName );
     void SetBodyStyleNames( const std::vector<wxString>& aBodyStyleNames ) { m_bodyStyleNames = aBodyStyleNames; }
 
     /**
@@ -887,6 +912,11 @@ public:
      */
     void PruneBodyStyleDrawItems( int aBodyStyleCount );
 
+private:
+    /// The body styles' names, De Morgan's two by their descriptions; empty for a symbol with one body style.
+    std::vector<wxString> namedBodyStyles() const;
+
+public:
     /**
      * Comparison test that can be used for operators.
      *
