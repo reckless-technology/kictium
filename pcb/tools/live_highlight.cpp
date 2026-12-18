@@ -22,6 +22,10 @@
 #include <chrono>
 #include <ctime>
 
+#ifdef _WIN32
+#include <windows.h>
+#endif
+
 #include <wx/event.h>
 #include <wx/log.h>
 #include <wx/utils.h>
@@ -47,6 +51,33 @@ int64_t nowMilliseconds()
     using namespace std::chrono;
 
     return duration_cast<milliseconds>( steady_clock::now().time_since_epoch() ).count();
+}
+
+
+/// The processor time this thread has used so far, in milliseconds: not the wall time, which a busy machine inflates
+int64_t processorMilliseconds()
+{
+#ifdef _WIN32
+    FILETIME created, exited, kernel, user;
+
+    if( !GetThreadTimes( GetCurrentThread(), &created, &exited, &kernel, &user ) )
+        return 0;
+
+    auto toTicks = []( const FILETIME& aTime )
+    {
+        return static_cast<int64_t>( ( static_cast<uint64_t>( aTime.dwHighDateTime ) << 32 ) | aTime.dwLowDateTime );
+    };
+
+    // In units of 100 ns
+    return ( toTicks( kernel ) + toTicks( user ) ) / 10000;
+#else
+    timespec now;
+
+    if( clock_gettime( CLOCK_THREAD_CPUTIME_ID, &now ) != 0 )
+        return 0;
+
+    return static_cast<int64_t>( now.tv_sec ) * 1000 + now.tv_nsec / 1000000;
+#endif
 }
 
 
@@ -363,6 +394,7 @@ void LIVE_HIGHLIGHT::apply()
     if( isAnimating && !m_timer.IsRunning() )
     {
         m_lastTickMilliseconds = 0;
+        m_lastTickProcessorMilliseconds = processorMilliseconds();
         m_timer.Start( TICK_MILLISECONDS );
     }
     else if( !isAnimating && m_timer.IsRunning() )
@@ -411,13 +443,18 @@ void LIVE_HIGHLIGHT::onTimer( wxTimerEvent& aEvent [[maybe_unused]] )
     KIGFX::VIEW*  view = m_frame->GetCanvas()->GetView();
     const bool    isRetained = view->GetGAL() && view->GetGAL()->HasRetainedScene();
 
-    // Frames that cost more than the tick cannot show a ramp, only stall the pointer: go to the end of it
-    if( !isRetained && m_lastTickMilliseconds > 0 && now - m_lastTickMilliseconds > SLOW_TICK_MILLISECONDS )
+    const int64_t processorNow = processorMilliseconds();
+
+    // Frames that cost more than the tick cannot show a ramp, only stall the pointer: go to the end of it. A late tick
+    // that used no processor only waited for one, on a busy machine, and the ramp carries on from the clock.
+    if( !isRetained && m_lastTickMilliseconds > 0
+        && LiveHighlightIsFrameCostly( now - m_lastTickMilliseconds, processorNow - m_lastTickProcessorMilliseconds ) )
     {
         m_ramp.Snap( m_ramp.IsTargetOn() );
         ++m_snapCount;
     }
 
+    m_lastTickProcessorMilliseconds = processorNow;
     m_lastTickMilliseconds = now;
     apply();
 }

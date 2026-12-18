@@ -170,6 +170,23 @@ BOOST_AUTO_TEST_CASE( SnapJumpsWithNoRamp )
 }
 
 
+BOOST_AUTO_TEST_CASE( ALateTickThatOnlyWaitedDoesNotEndTheRamp )
+{
+    // A tick on time is never costly, whatever the processor did
+    BOOST_CHECK( !LiveHighlightIsFrameCostly( 16, 500 ) );
+    BOOST_CHECK( !LiveHighlightIsFrameCostly( LIVE_HIGHLIGHT_SLOW_TICK_MILLISECONDS, 500 ) );
+
+    // Late, with the processor idle: the editor waited for a processor on a busy machine (#754), so the ramp goes on
+    BOOST_CHECK( !LiveHighlightIsFrameCostly( 150, 0 ) );
+    BOOST_CHECK( !LiveHighlightIsFrameCostly( 400, LIVE_HIGHLIGHT_BUSY_TICK_MILLISECONDS - 1 ) );
+
+    // Late, with the processor busy: the frames cost, so the ramp ends at once
+    BOOST_CHECK( LiveHighlightIsFrameCostly( LIVE_HIGHLIGHT_SLOW_TICK_MILLISECONDS + 1,
+                                             LIVE_HIGHLIGHT_BUSY_TICK_MILLISECONDS ) );
+    BOOST_CHECK( LiveHighlightIsFrameCostly( 400, 380 ) );
+}
+
+
 BOOST_AUTO_TEST_CASE( TheDimLeavesAllAtZeroAndTheKeptShareAtOne )
 {
     BOOST_CHECK_EQUAL( LiveHighlightKeptBrightness( 0.0, 0.6 ), 1.0 );

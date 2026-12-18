@@ -281,7 +281,9 @@ During Interactive Editing" is off), and its settings (`aui.live_highlight_on`, 
 listens to the canvas, runs a timer only while a ramp does, and changes nothing but the outline's alpha and the dim: a
 retained scene composites its layers with the dim (`VIEW::InvalidateSceneLayerDims()`), and the default OpenGL canvas
 recolors its cached groups in place, which costs in proportion to the board (one Ctrl+click highlight's worth per
-frame), so a tick that arrives late ends the ramp at once. The trace mask `KICAD_LIVE_HIGHLIGHT` (with
+frame), so a tick that arrives late, with the interface thread having used the processor in between, ends the ramp at
+once. A tick that arrives late with the thread idle only waited for a processor on a busy machine (#754), and the ramp
+carries on, since its level follows the clock. The trace mask `KICAD_LIVE_HIGHLIGHT` (with
 `KICAD_ENABLE_WXTRACE=1`) logs frames, paint time and processor time of each ramp. **It ships switched off**
 (`aui.live_highlight_on` false, unlike Altium): measured on real Windows hardware, holding Shift over GND on the
 25k-item demo board stalled the window about 2.4 s on the press and again on the release, and Shift is held for every

@@ -43,8 +43,10 @@ class wxMouseEvent;
  * the outline and the dim. A retained scene dims by a color its layers are composited with, so a tick there is a
  * composite and nothing more. The default OpenGL canvas has no such color, so a tick recolors its cached groups (the
  * vertex colors change in place and nothing is tessellated again). That costs in proportion to the board, so the ramp
- * watches its own timer: a tick that comes late means frames cost more than a tick, and the ramp finishes at once
- * instead of stalling the pointer for the length of it (the same cost as one Ctrl+click highlight).
+ * watches its own timer: a tick that comes late while the interface thread used the processor means frames cost more
+ * than a tick, and the ramp finishes at once instead of stalling the pointer for the length of it (the same cost as
+ * one Ctrl+click highlight). A tick that comes late with the thread idle only waited for a processor (a busy machine),
+ * and the ramp goes on: the level follows the clock, so the late frame shows where the ramp has got to.
  *
  * It is off while a tool has a command running (Altium's "Apply Highlight During Interactive Editing" is off) and
  * while a mouse button is down.
@@ -54,9 +56,6 @@ class LIVE_HIGHLIGHT : public wxEvtHandler
 public:
     /// One frame of a ramp, in milliseconds
     static constexpr int TICK_MILLISECONDS = 16;
-
-    /// A tick this much later than the last one ends the ramp at once, on a canvas that recolors for each tick
-    static constexpr int64_t SLOW_TICK_MILLISECONDS = 100;
 
     explicit LIVE_HIGHLIGHT( PCB_BASE_EDIT_FRAME* aFrame );
     ~LIVE_HIGHLIGHT() override;
@@ -113,6 +112,7 @@ private:
     int                  m_pointedNet = -1;
     int64_t              m_tickCount = 0;
     int64_t              m_lastTickMilliseconds = 0;
+    int64_t              m_lastTickProcessorMilliseconds = 0;
     int64_t              m_snapCount = 0;
 
     // The cost of the ramp that is running, logged under the trace mask KICAD_LIVE_HIGHLIGHT when it ends
