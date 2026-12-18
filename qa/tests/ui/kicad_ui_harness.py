@@ -434,8 +434,10 @@ class UiSession:
         cases and another job's) can pick the same display number, and the loser exits.
         """
         # Servers of different cases (and of other jobs on the machine) start one at a time: a lock file in the
-        # temporary directory is held until the server accepts connections and has taken its display number.
-        lock_path = os.path.join( tempfile.gettempdir(), 'kicad-ui-xvfb-start.lock' )
+        # temporary directory is held until the server accepts connections and has taken its display number. The lock
+        # is per user: in a sticky /tmp another user's file cannot be opened (fs.protected_regular), and a CI runner's
+        # jobs all run as one user. Between users, the retries below cover a clash of display numbers.
+        lock_path = os.path.join( tempfile.gettempdir(), 'kicad-ui-xvfb-start-%d.lock' % os.getuid() )
 
         with open( lock_path, 'w' ) as lock:
             fcntl.flock( lock, fcntl.LOCK_EX )
