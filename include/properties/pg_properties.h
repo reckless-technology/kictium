@@ -49,6 +49,15 @@ inline constexpr wxPGPropertyFlags PG_PROP_READONLY = wxPGPropertyFlags::ReadOnl
 inline constexpr wxPGPropertyFlags PG_PROP_READONLY = wxPG_PROP_READONLY;
 #endif
 
+/// The hidden property flag in the type each wxWidgets version takes without deprecation
+#if wxCHECK_VERSION( 3, 3, 1 )
+inline constexpr wxPGFlags PG_PROP_HIDDEN = wxPGFlags::Hidden;
+#elif wxCHECK_VERSION( 3, 3, 0 )
+inline constexpr wxPGPropertyFlags PG_PROP_HIDDEN = wxPGPropertyFlags::Hidden;
+#else
+inline constexpr wxPGPropertyFlags PG_PROP_HIDDEN = wxPG_PROP_HIDDEN;
+#endif
+
 /// Customized abstract wxPGProperty class to handle coordinate/size units
 class PGPROPERTY_DISTANCE
 {
