@@ -28,6 +28,7 @@
 #include <wx/dir.h>
 #include <wx/stdpaths.h>
 #include <wx/utils.h>
+#include <wx/log.h>
 
 #include <filesystem>
 #include <utility>
