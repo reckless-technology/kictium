@@ -82,19 +82,23 @@ public:
      * Pure decision used to discard backlogged OS key auto-repeat events.
      *
      * A repeat event is stale (and must be dropped) only when it belongs to the same burst as
-     * the previously processed event (same key with no key-up, and less than AutoRepeatWindowMs
-     * ago) and the key is no longer physically held. The leading edge of every press is kept,
-     * so a quick tap whose key has already bounced up still runs once.
+     * the previously processed event (same key with no key-up since, and less than
+     * AutoRepeatWindowMs ago) and the key is no longer physically held. The leading edge of every
+     * press is kept, so a quick tap whose key has already bounced up still runs once. A key-up
+     * seen since the previous event ends the burst: the event is a new press, however soon after
+     * and however late it is handled (a separate press made while the editor is busy would
+     * otherwise look the same as a repeat).
      *
      * @param aKeyCode    key code of the current event.
      * @param aNowMs      current time in milliseconds.
      * @param aKeyIsDown  whether the key is currently physically pressed.
+     * @param aWasKeyReleased whether the key's release was seen since the previous event of it.
      * @param aLastKey    in/out key code of the previously processed event; updated to aKeyCode.
      * @param aLastTimeMs in/out time of the previously processed event; updated to aNowMs.
      * @return true when the event is a stale auto-repeat that should be dropped.
      */
-    static bool ShouldDropAutoRepeat( int aKeyCode, wxLongLong aNowMs, bool aKeyIsDown, int& aLastKey,
-                                      wxLongLong& aLastTimeMs );
+    static bool ShouldDropAutoRepeat( int aKeyCode, wxLongLong aNowMs, bool aKeyIsDown, bool aWasKeyReleased,
+                                      int& aLastKey, wxLongLong& aLastTimeMs );
 
     /**
      * Pure decision on whether a cursor offset from a drag origin has crossed the drag threshold.
@@ -178,6 +182,9 @@ private:
 
     /// Local time (ms) at which m_lastKeyCode was last processed.
     wxLongLong m_lastKeyTime;
+
+    /// True once the release of m_lastKeyCode was seen since it was last processed: the next press of it is new.
+    bool m_wasLastKeyReleased = false;
 
     /// Instance of tool manager that cooperates with the dispatcher.
     TOOL_MANAGER* m_toolMgr;
