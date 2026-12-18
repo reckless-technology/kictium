@@ -73,6 +73,7 @@ set( QA_PCBNEW_SRCS
     test_block_drag_pick.cpp
     test_block_drag_validation.cpp
     test_click_candidates.cpp
+    test_pointer_snap_event.cpp
     test_graphics_load_save.cpp
     test_graphic_extend.cpp
     test_graphic_trim.cpp
