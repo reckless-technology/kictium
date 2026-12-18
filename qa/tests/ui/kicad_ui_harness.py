@@ -474,13 +474,27 @@ class UiSession:
         os.close( write_end )
 
         try:
-            # Xvfb picks a free display number itself and writes it, with a newline, once it is ready to accept clients.
-            ready, _, _ = select.select( [ read_end ], [], [], 20 )
+            # Xvfb picks a free display number itself and writes it once it is ready to accept clients. It writes the
+            # digits and the newline as two separate write calls, so a read can return the digits alone: read until the
+            # newline (or the end of the stream, if Xvfb dies first). Closing this end between the two writes makes the
+            # second one fail and Xvfb exit with "Cannot write display number to fd".
+            deadline = time.monotonic() + 20
+            received = b''
 
-            if not ready:
-                raise CaseFailure( 'Xvfb did not report a display within 20 s' )
+            while not received.endswith( b'\n' ):
+                ready, _, _ = select.select( [ read_end ], [], [], max( 0, deadline - time.monotonic() ) )
 
-            line = os.read( read_end, 32 ).decode().strip()
+                if not ready:
+                    raise CaseFailure( 'Xvfb did not report a display within 20 s' )
+
+                chunk = os.read( read_end, 32 )
+
+                if not chunk:
+                    break
+
+                received += chunk
+
+            line = received.decode().strip()
         finally:
             os.close( read_end )
 
