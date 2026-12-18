@@ -59,6 +59,10 @@ ACTION_MENU* BuildActionMenu( const MENU_DEF& aSubmenu, TOOL_INTERACTIVE* aTool,
         }
     }
 
+    // The keys shown beside the items are put in now, while the menu is built: wxGTK sends wxEVT_MENU_OPEN when the
+    // popup is already sized, so text added then widens the menu only from its second opening (#755)
+    menu->UpdateAll();
+
     return menu;
 }
 
