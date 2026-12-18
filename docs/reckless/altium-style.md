@@ -2603,6 +2603,25 @@ shape, and placement staying active. It is drawn as a dashed outline with no fil
 (`POLYGON_POURS::IsPourCutout`, which any rule area keeping only pours out satisfies, whoever made it), and placing it
 asks for no repour.
 
+**PCB, Polygon Rebuild (#298).** Altium Designer 21.7.2 has two preferences in PCB Editor > General, both off by
+default, and so does Kictium (Preferences > PCB Editor > Editing Options, `PCBNEW_SETTINGS::m_RepourAfterModification`
+and `m_RepourDependentPolygons`): "Repour Polygons After Modification" and "Repour all dependent polygons after
+editing". After a change to the board (a `BOARD_COMMIT`), `POLYGON_POURS::PoursToRepourAfterEdit` picks what is
+repoured at once:
+
+- *Modified:* the pours the change itself modified.
+- *Dependent*, as Kictium counts it: every pour whose copper the change may have touched, the pours it modified left
+  out. That is each pour, not a rule area, that is on a copper layer the changed item is on (any layer when the item is
+  on Edge.Cuts or Margin, as a board outline changes every pour) and whose bounding box meets the changed item's
+  (`BOARD_COMMIT::propagateDamage`, which KiCad's own automatic refill also uses). A changed pour counts as a changed
+  item, so pours overlapping it are dependent too. Nets do not matter, and the test is the bounding boxes', not the
+  exact shapes'.
+- Neither option repours a shelved pour or one with no fill (None, the outline only).
+
+What Altium counts as dependent is not known: its UI gives no definition, and only an internal routine name
+(`ProcessDependentPolygons`) was found. The definition above is an assumption, kept from #709, until an experiment in
+Altium settles it (two overlapping pours, one edited with the option on, seeing which repour).
+
 **Schematic, the other placements.**
 
 - Bus (`P` `B`): the wiring list exactly, `Ins` included.
