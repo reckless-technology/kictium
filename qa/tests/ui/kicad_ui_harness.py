@@ -395,6 +395,7 @@ class UiSession:
         self.work_dir = None
         self.env = None
         self.captures = []
+        self.picture_failures = []
 
     # -- lifecycle ------------------------------------------------------------------------------------------------
 
@@ -407,7 +408,9 @@ class UiSession:
         return self
 
     def __exit__( self, exc_type, exc, traceback ):
-        if exc_type is not None and getattr( self, 'editor_log', None ) and os.path.exists( self.editor_log ):
+        is_failing = exc_type is not None or bool( self.picture_failures )
+
+        if is_failing and getattr( self, 'editor_log', None ) and os.path.exists( self.editor_log ):
             kept = os.path.join( self.output_dir, self.case_name + '.editor.log' )
             shutil.copyfile( self.editor_log, kept )
             print( 'editor log: ' + kept )
@@ -1551,6 +1554,10 @@ gtk-xft-dpi=98304
         Capture a region and compare it with references/<case>.<name>.png: at most `threshold` pixels may differ by
         more than `fuzz` percent. With KICAD_UI_UPDATE_REFERENCES=1 the reference is rewritten instead.
         On failure the actual picture and a diff picture stay beside the test output and their paths are printed.
+
+        A picture that differs, or has no reference, does not stop the case: a capture changes nothing on the screen, so
+        the case goes on and run_case fails it at the end, listing every such picture. One run then shows every picture
+        a change moves, not only the first.
         """
         reference = os.path.join( REFERENCE_DIR, '%s.%s.png' % ( self.case_name, name ) )
 
@@ -1584,7 +1591,8 @@ gtk-xft-dpi=98304
             return
 
         if not os.path.exists( reference ):
-            raise CaseFailure( 'no reference %s (generate it with KICAD_UI_UPDATE_REFERENCES=1)' % reference )
+            self._picture_failed( 'no reference %s (generate it with KICAD_UI_UPDATE_REFERENCES=1)' % reference )
+            return
 
         diff = os.path.join( self.output_dir, '%s.%s.diff.png' % ( self.case_name, name ) )
 
@@ -1593,15 +1601,21 @@ gtk-xft-dpi=98304
             differing = self.compare_files( actual, reference, fuzz, threshold, masks, diff )
 
         if differing > threshold:
-            raise CaseFailure( '%s differs from its reference in %d pixels (allowed %d, fuzz %s%%)\n'
-                               '  actual:    %s\n  reference: %s\n  diff:      %s'
-                               % ( name, differing, threshold, fuzz, actual, reference, diff ) )
+            self._picture_failed( '%s differs from its reference in %d pixels (allowed %d, fuzz %s%%)\n'
+                                  '  actual:    %s\n  reference: %s\n  diff:      %s'
+                                  % ( name, differing, threshold, fuzz, actual, reference, diff ) )
+            return
 
         for leftover in ( diff, actual ):
             if os.path.exists( leftover ):
                 os.remove( leftover )
 
         print( 'picture %s matches (%d pixels differ, allowed %d)' % ( name, differing, threshold ) )
+
+    def _picture_failed( self, message ):
+        """Record a picture that differs or has no reference, print it, and let the case go on."""
+        self.picture_failures.append( message )
+        print( 'FAIL: %s' % message, flush = True )
 
     def pixel( self, x, y ):
         """The ( red, green, blue ) of one screen pixel, each 0 to 255."""
@@ -1784,6 +1798,8 @@ def run_case( case_function, case_name, extra_arguments = None, demo = 'pic_prog
     for signum in ( signal.SIGTERM, signal.SIGHUP, signal.SIGINT ):
         signal.signal( signum, interrupted )
 
+    session = None
+
     try:
         with UiSession( full_name, arguments.build_dir, arguments.source_dir, arguments.output_dir, demo ) as session:
             case_function( session, arguments )
@@ -1792,7 +1808,22 @@ def run_case( case_function, case_name, extra_arguments = None, demo = 'pic_prog
         return EXIT_SKIP
     except ( CaseFailure, subprocess.TimeoutExpired ) as failure:
         print( 'FAIL: %s' % failure )
+        print_picture_failures( session )
+        return EXIT_FAIL
+
+    if print_picture_failures( session ):
         return EXIT_FAIL
 
     print( 'PASS: ' + full_name )
     return EXIT_PASS
+
+
+def print_picture_failures( session ):
+    """Print a summary of the pictures that differed or had no reference, and return how many there were."""
+    failures = session.picture_failures if session else []
+
+    if failures:
+        print( 'FAIL: %d picture(s) differ or have no reference: %s'
+               % ( len( failures ), ', '.join( failure.split( '\n', 1 )[0] for failure in failures ) ) )
+
+    return len( failures )

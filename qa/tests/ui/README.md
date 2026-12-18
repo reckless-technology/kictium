@@ -122,6 +122,10 @@ popup menus and GL canvases are included), compares it with `references/<case>.<
 failure the actual picture, a diff picture and the editor's log are left in
 `<build>/qa/tests/ui/output/`, and their paths are printed.
 
+A picture that differs, or has no reference, does not stop the case: a capture changes nothing on the screen, so the
+case goes on, and fails at its end with a list of every such picture. One run therefore shows every picture a change
+moves. Any other failure (a timeout, a `check`) still ends the case at once.
+
 A picture that depends on the GL driver (the 3D viewer) is compared with another taken in the same run, never with a
 stored one.
 
