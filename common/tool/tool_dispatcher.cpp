@@ -194,6 +194,7 @@ void TOOL_DISPATCHER::ResetState()
 
     m_lastKeyCode = 0;
     m_lastKeyTime = 0;
+    m_wasLastKeyReleased = false;
 }
 
 
@@ -544,10 +545,10 @@ void TOOL_DISPATCHER::flushPendingClicks()
 }
 
 
-bool TOOL_DISPATCHER::ShouldDropAutoRepeat( int aKeyCode, wxLongLong aNowMs, bool aKeyIsDown, int& aLastKey,
-                                            wxLongLong& aLastTimeMs )
+bool TOOL_DISPATCHER::ShouldDropAutoRepeat( int aKeyCode, wxLongLong aNowMs, bool aKeyIsDown, bool aWasKeyReleased,
+                                            int& aLastKey, wxLongLong& aLastTimeMs )
 {
-    bool sameBurst = aKeyCode == aLastKey && ( aNowMs - aLastTimeMs ) < AutoRepeatWindowMs;
+    bool sameBurst = aKeyCode == aLastKey && !aWasKeyReleased && ( aNowMs - aLastTimeMs ) < AutoRepeatWindowMs;
 
     aLastKey = aKeyCode;
     aLastTimeMs = aNowMs;
@@ -568,7 +569,12 @@ bool TOOL_DISPATCHER::isStaleAutoRepeat( const wxKeyEvent& aKeyEvent )
     int  key = aKeyEvent.GetKeyCode();
     bool keyIsDown = key > MAX_MOUSE_BUTTON && wxGetKeyState( static_cast<wxKeyCode>( key ) );
 
-    return ShouldDropAutoRepeat( key, wxGetLocalTimeMillis(), keyIsDown, m_lastKeyCode, m_lastKeyTime );
+    const bool isStale = ShouldDropAutoRepeat( key, wxGetLocalTimeMillis(), keyIsDown, m_wasLastKeyReleased,
+                                               m_lastKeyCode, m_lastKeyTime );
+
+    m_wasLastKeyReleased = false;
+
+    return isStale;
 }
 
 
@@ -590,9 +596,17 @@ void TOOL_DISPATCHER::DispatchWxEvent( wxEvent& aEvent )
 
     wxEventType type = aEvent.GetEventType();
 
-    if( m_lastKeyCode > MAX_MOUSE_BUTTON && KIPLATFORM::UI::SupportsKeyState()
-        && !wxGetKeyState( static_cast<wxKeyCode>( m_lastKeyCode ) ) )
-        m_lastKeyCode = 0;
+    // A release of the last key ends its burst: a press of it after that is a new press, however soon it comes. (The
+    // key's state is not polled here for that: by the time a backlogged event is handled, the key is up whether it was
+    // released before a press or after a repeat, and a quick separate press would be taken for a stale repeat.)
+    if( type == wxEVT_KEY_UP )
+    {
+        if( static_cast<wxKeyEvent&>( aEvent ).GetKeyCode() == m_lastKeyCode )
+            m_wasLastKeyReleased = true;
+
+        aEvent.Skip();
+        return;
+    }
 
     // Sometimes there is no window that has the focus (it happens when another PCB_BASE_FRAME
     // is opened and is iconized on Windows).

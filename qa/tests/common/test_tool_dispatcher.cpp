@@ -42,7 +42,8 @@ BOOST_AUTO_TEST_CASE( LeadingEdgeAlwaysRuns )
     int        lastKey = 0;
     wxLongLong lastTime = 0;
 
-    bool drop = TOOL_DISPATCHER::ShouldDropAutoRepeat( 'R', /*now*/ 1000, /*keyIsDown*/ false, lastKey, lastTime );
+    bool drop =
+            TOOL_DISPATCHER::ShouldDropAutoRepeat( 'R', /*now*/ 1000, /*keyIsDown*/ false, false, lastKey, lastTime );
 
     BOOST_CHECK( !drop );
     BOOST_CHECK_EQUAL( lastKey, 'R' );
@@ -55,9 +56,9 @@ BOOST_AUTO_TEST_CASE( HeldKeyRepeatsRun )
     int        lastKey = 0;
     wxLongLong lastTime = 0;
 
-    BOOST_CHECK( !TOOL_DISPATCHER::ShouldDropAutoRepeat( 'R', 1000, true, lastKey, lastTime ) );
-    BOOST_CHECK( !TOOL_DISPATCHER::ShouldDropAutoRepeat( 'R', 1030, true, lastKey, lastTime ) );
-    BOOST_CHECK( !TOOL_DISPATCHER::ShouldDropAutoRepeat( 'R', 1060, true, lastKey, lastTime ) );
+    BOOST_CHECK( !TOOL_DISPATCHER::ShouldDropAutoRepeat( 'R', 1000, true, false, lastKey, lastTime ) );
+    BOOST_CHECK( !TOOL_DISPATCHER::ShouldDropAutoRepeat( 'R', 1030, true, false, lastKey, lastTime ) );
+    BOOST_CHECK( !TOOL_DISPATCHER::ShouldDropAutoRepeat( 'R', 1060, true, false, lastKey, lastTime ) );
 }
 
 // The defect: repeats from the same burst that arrive after release must be dropped.
@@ -66,11 +67,11 @@ BOOST_AUTO_TEST_CASE( StaleRepeatAfterReleaseDropped )
     int        lastKey = 0;
     wxLongLong lastTime = 0;
 
-    BOOST_CHECK( !TOOL_DISPATCHER::ShouldDropAutoRepeat( 'R', 1000, true, lastKey, lastTime ) );
+    BOOST_CHECK( !TOOL_DISPATCHER::ShouldDropAutoRepeat( 'R', 1000, true, false, lastKey, lastTime ) );
 
     // Backlogged events still in the queue after the key came up.
-    BOOST_CHECK( TOOL_DISPATCHER::ShouldDropAutoRepeat( 'R', 1030, false, lastKey, lastTime ) );
-    BOOST_CHECK( TOOL_DISPATCHER::ShouldDropAutoRepeat( 'R', 1060, false, lastKey, lastTime ) );
+    BOOST_CHECK( TOOL_DISPATCHER::ShouldDropAutoRepeat( 'R', 1030, false, false, lastKey, lastTime ) );
+    BOOST_CHECK( TOOL_DISPATCHER::ShouldDropAutoRepeat( 'R', 1060, false, false, lastKey, lastTime ) );
 }
 
 // A second deliberate tap after a human-scale gap is a new burst and must run again.
@@ -79,11 +80,26 @@ BOOST_AUTO_TEST_CASE( SecondDeliberateTapRuns )
     int        lastKey = 0;
     wxLongLong lastTime = 0;
 
-    BOOST_CHECK( !TOOL_DISPATCHER::ShouldDropAutoRepeat( 'R', 1000, false, lastKey, lastTime ) );
+    BOOST_CHECK( !TOOL_DISPATCHER::ShouldDropAutoRepeat( 'R', 1000, false, false, lastKey, lastTime ) );
 
     // Well beyond the auto-repeat window, so this is treated as a fresh press, not stale backlog.
     wxLongLong later = 1000 + TOOL_DISPATCHER::AutoRepeatWindowMs + 1;
-    BOOST_CHECK( !TOOL_DISPATCHER::ShouldDropAutoRepeat( 'R', later, false, lastKey, lastTime ) );
+    BOOST_CHECK( !TOOL_DISPATCHER::ShouldDropAutoRepeat( 'R', later, false, false, lastKey, lastTime ) );
+}
+
+// A release seen since the last event makes the next press of the key a new one, even when it comes at once and the key
+// is up again by the time it is handled (a quick separate press while the editor was busy, issue 749).
+BOOST_AUTO_TEST_CASE( ReleasedKeyPressedAgainRuns )
+{
+    int        lastKey = 0;
+    wxLongLong lastTime = 0;
+
+    BOOST_CHECK( !TOOL_DISPATCHER::ShouldDropAutoRepeat( '2', 1000, true, false, lastKey, lastTime ) );
+
+    for( int press = 1; press <= 10; ++press )
+    {
+        BOOST_CHECK( !TOOL_DISPATCHER::ShouldDropAutoRepeat( '2', 1000 + 30 * press, false, true, lastKey, lastTime ) );
+    }
 }
 
 // Switching to a different key starts a new burst whose leading edge runs.
@@ -92,10 +108,10 @@ BOOST_AUTO_TEST_CASE( DifferentKeyIsNewBurst )
     int        lastKey = 0;
     wxLongLong lastTime = 0;
 
-    BOOST_CHECK( !TOOL_DISPATCHER::ShouldDropAutoRepeat( 'R', 1000, true, lastKey, lastTime ) );
+    BOOST_CHECK( !TOOL_DISPATCHER::ShouldDropAutoRepeat( 'R', 1000, true, false, lastKey, lastTime ) );
 
     // A different hotkey arriving immediately is not part of the R burst.
-    BOOST_CHECK( !TOOL_DISPATCHER::ShouldDropAutoRepeat( 'F', 1010, false, lastKey, lastTime ) );
+    BOOST_CHECK( !TOOL_DISPATCHER::ShouldDropAutoRepeat( 'F', 1010, false, false, lastKey, lastTime ) );
 }
 
 BOOST_AUTO_TEST_SUITE_END()
