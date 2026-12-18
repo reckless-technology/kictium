@@ -59,6 +59,12 @@ struct DOCUMENT_PROPERTY
     std::function<wxString()>              getText;
     std::function<void( const wxString& )> setText;
 
+    /// Whether the row is shown now, read each time the panel refreshes (a paused pour's Fill Style shows only its
+    /// own fields); empty for a row always shown
+    std::function<bool()> isShown;
+
+    bool IsShown() const { return !isShown || isShown(); }
+
     /// @return true when the row cannot be edited
     bool IsReadOnly() const
     {

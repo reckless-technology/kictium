@@ -75,9 +75,9 @@ public:
 
         /// What the Tab pause of Place > Polygon Pour set for the pour to place (#298); unset or empty keeps the
         /// highlighted net, the last pour's settings and the unique default name
-        std::optional<int>                            m_pourNetCode = std::nullopt;
-        wxString                                      m_pourName = wxEmptyString;
-        std::optional<POLYGON_POURS::POUR_FILL_STYLE> m_pourFillStyle = std::nullopt;
+        std::optional<int>           m_pourNetCode = std::nullopt;
+        wxString                     m_pourName = wxEmptyString;
+        std::optional<ZONE_SETTINGS> m_pourFill = std::nullopt; ///< the fill chosen while placement was paused
     };
 
     /**

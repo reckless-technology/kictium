@@ -663,6 +663,7 @@ set( PCBNEW_CLASS_SRCS
     widgets/pcb_document_properties.cpp
     widgets/pcb_properties_panel.cpp
     widgets/pcb_search_pane.cpp
+    widgets/pour_fill_properties.cpp
     widgets/search_handlers.cpp
     widgets/net_inspector_panel.cpp
     widgets/pcb_net_inspector_panel.cpp

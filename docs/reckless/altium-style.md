@@ -2589,8 +2589,27 @@ click on the symbol, or `Tab` again, resumes; any other click places no corner. 
 rows of `PCB_PROPERTIES_PANEL` (`ShowPlacementProperties`), so they are read from and written to the tool's state, not
 to a selected object. Choosing a Layer there switches the editor's current layer, as it does in Altium. What is chosen
 is used for the pour placed next (`ZONE_CREATE_HELPER::PARAMS`), and is applied at once to a pour already under way.
-Where Altium has three tabs, Solid, Hatched and None, this has a Fill Style choice, as the zone dialog does; Net is a
-choice of the board's nets.
+Net is a choice of the board's nets.
+
+*Fill Style and its fields* (`BuildPourFillProperties`, `pcb/widgets/pour_fill_properties.*`), as recorded on #298
+(2026-12-16). Under Net, Layer and Name comes Fill Style, then the chosen style's own fields; the others' are hidden
+and show when the style changes (a document row's `isShown`):
+
+- *Solid:* Remove Islands Less Than and the island area; Arc Approximation, the board's, read-only, as KiCad
+  approximates arcs for the whole board; Remove Necks Less Than and the neck width (KiCad's minimum width, always on:
+  unticked is the smallest the filler accepts, and the width is kept for ticking it again).
+- *Hatched:* Track Width, Grid Size (the pitch: a line and the gap between two), Surround Pad With (Arcs, Octagons),
+  Hatch Mode (90 Degree, 45 Degree, Horizontal, Vertical) and Min Prim Length.
+- *None:* Track Width, read-only and unused, as a pour with no fill has only its outline; Surround Pad With and Min
+  Prim Length.
+- *Every style:* Pour Over (All Same Net Objects, Same Net Polygons Only, Don't Pour Over Same Net Objects), Remove
+  Dead Copper, and Optimal Void Rotation, read-only and marked not built (#704).
+
+The fields edit a working copy of the pour's settings: the pour under way takes them at once, the pour placed next
+takes them, and the next placement starts from them when it pauses again, so the last-used style shows, as in Altium.
+Two things differ, for want of a property-grid widget: Fill Style is a choice, not Altium's three buttons, and Hatch
+Mode a choice, not its four; and the Outline Vertices table, the "Hide preview" link and the style's illustration are
+not shown.
 
 *Esc*, as Altium's (#298, answer recorded 2026-12-16 in Altium Designer 21.7.2):
 

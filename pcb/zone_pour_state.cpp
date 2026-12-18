@@ -121,6 +121,75 @@ wxArrayString FillStyleNames()
 }
 
 
+int HatchGridSize( const ZONE_SETTINGS& aSettings )
+{
+    return aSettings.m_HatchThickness + aSettings.m_HatchGap;
+}
+
+
+void SetHatchGridSize( ZONE_SETTINGS& aSettings, int aGridSize )
+{
+    aSettings.m_HatchGap = std::max( 0, aGridSize - aSettings.m_HatchThickness );
+}
+
+
+void SetHatchTrackWidth( ZONE_SETTINGS& aSettings, int aWidth )
+{
+    int gridSize = HatchGridSize( aSettings );
+    aSettings.m_HatchThickness = std::max( 0, aWidth );
+    SetHatchGridSize( aSettings, gridSize );
+}
+
+
+wxArrayString HatchModeNames()
+{
+    wxArrayString names;
+    names.Add( _( "90 Degree" ) );
+    names.Add( _( "45 Degree" ) );
+    names.Add( _( "Horizontal" ) );
+    names.Add( _( "Vertical" ) );
+    return names;
+}
+
+
+void CopyPourFill( const ZONE_SETTINGS& aFrom, ZONE_SETTINGS& aTo )
+{
+    aTo.m_isOutlineOnly = aFrom.m_isOutlineOnly;
+    aTo.m_FillMode = aFrom.m_FillMode;
+    aTo.m_ZoneMinThickness = aFrom.m_ZoneMinThickness;
+    aTo.m_HatchThickness = aFrom.m_HatchThickness;
+    aTo.m_HatchGap = aFrom.m_HatchGap;
+    aTo.m_HatchOrientation = aFrom.m_HatchOrientation;
+    aTo.m_hatchFillLines = aFrom.m_hatchFillLines;
+    aTo.m_isSurroundingPadsWithOctagons = aFrom.m_isSurroundingPadsWithOctagons;
+    aTo.m_minPrimitiveLength = aFrom.m_minPrimitiveLength;
+    aTo.SetIslandRemovalMode( aFrom.GetIslandRemovalMode() );
+    aTo.SetMinIslandArea( aFrom.GetMinIslandArea() );
+    aTo.SetPourOver( aFrom.GetPourOver() );
+}
+
+
+void CopyPourFill( const ZONE_SETTINGS& aFrom, ZONE& aZone )
+{
+    aZone.SetOutlineOnly( aFrom.m_isOutlineOnly );
+    aZone.SetFillMode( aFrom.m_FillMode );
+    aZone.SetMinThickness( aFrom.m_ZoneMinThickness );
+    aZone.SetHatchThickness( aFrom.m_HatchThickness );
+    aZone.SetHatchGap( aFrom.m_HatchGap );
+    aZone.SetHatchOrientation( aFrom.m_HatchOrientation );
+    aZone.SetHatchFillLines( aFrom.m_hatchFillLines );
+    aZone.SetSurroundingPadsWithOctagons( aFrom.m_isSurroundingPadsWithOctagons );
+    aZone.SetMinPrimitiveLength( aFrom.m_minPrimitiveLength );
+    aZone.SetIslandRemovalMode( aFrom.GetIslandRemovalMode() );
+    aZone.SetMinIslandArea( aFrom.GetMinIslandArea() );
+    aZone.SetPourOver( aFrom.GetPourOver() );
+
+    // An outline-only pour is never filled, so it is never waiting to be
+    if( !aFrom.m_isOutlineOnly )
+        aZone.SetNeedRefill( true );
+}
+
+
 void MakePourCutoutSettings( ZONE_SETTINGS& aSettings, PCB_LAYER_ID aLayer )
 {
     aSettings.SetIsRuleArea( true );

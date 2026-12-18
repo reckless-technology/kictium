@@ -379,6 +379,9 @@ bool PROPERTIES_PANEL::rebuildDocumentProperties( bool aIncludeInfo )
         {
             wxPGProperty* pgProp = m_grid->GetPropertyByName( row.key );
 
+            if( pgProp && pgProp->IsVisible() != row.IsShown() )
+                pgProp->Hide( !row.IsShown() );
+
             if( !pgProp
                 || ( pgProp == typedInto
                      && ( row.kind == DOCUMENT_PROPERTY::KIND::LENGTH || row.kind == DOCUMENT_PROPERTY::KIND::TEXT ) ) )
@@ -479,6 +482,9 @@ bool PROPERTIES_PANEL::rebuildDocumentProperties( bool aIncludeInfo )
 
         if( row.IsReadOnly() )
             m_grid->SetPropertyReadOnly( pgProp );
+
+        if( !row.IsShown() )
+            pgProp->Hide( true );
     }
 
     m_grid->RefreshGrid();

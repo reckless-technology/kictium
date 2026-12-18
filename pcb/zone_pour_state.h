@@ -79,6 +79,26 @@ void SetFillStyle( ZONE_SETTINGS& aSettings, POUR_FILL_STYLE aStyle );
 /// The translated names of the fill styles, in the order of POUR_FILL_STYLE: Solid, Hatched, None.
 wxArrayString FillStyleNames();
 
+/// A hatched pour's Grid Size, Altium's: the pitch of its lines, a line's width and the gap between two.
+int HatchGridSize( const ZONE_SETTINGS& aSettings );
+
+/// Set a hatched pour's Grid Size, the line width kept; a grid narrower than a line leaves no gap.
+void SetHatchGridSize( ZONE_SETTINGS& aSettings, int aGridSize );
+
+/// Set a hatched pour's Track Width, the Grid Size kept where it can be.
+void SetHatchTrackWidth( ZONE_SETTINGS& aSettings, int aWidth );
+
+/// The translated names of the hatch modes, in the order of HATCH_MODE: 90 Degree, 45 Degree, Horizontal, Vertical.
+wxArrayString HatchModeNames();
+
+/**
+ * Copy the fill of \a aFrom to \a aTo, or to \a aZone: the style and its fields (island removal and area, minimum
+ * width, the hatch's width, gap, orientation and lines, the pads' surround, the minimum primitive length) and what it
+ * pours over; nothing else.
+ */
+void CopyPourFill( const ZONE_SETTINGS& aFrom, ZONE_SETTINGS& aTo );
+void CopyPourFill( const ZONE_SETTINGS& aFrom, ZONE& aZone );
+
 /// What Place > Polygon Pour Cutout makes: a rule area on \a aLayer that keeps copper pours out and allows
 /// everything else, with no hatching.
 void MakePourCutoutSettings( ZONE_SETTINGS& aSettings, PCB_LAYER_ID aLayer );
