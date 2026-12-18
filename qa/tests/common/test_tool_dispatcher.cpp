@@ -102,6 +102,22 @@ BOOST_AUTO_TEST_CASE( ReleasedKeyPressedAgainRuns )
     }
 }
 
+// A key pressed with a modifier arrives as the character it types, and its release as the key under it: only a plain
+// key may be dropped, and the release of any key but a modifier ends the burst.
+BOOST_AUTO_TEST_CASE( ModifiedKeysAreNeverDropped )
+{
+    BOOST_CHECK( TOOL_DISPATCHER::CanDropAutoRepeat( wxMOD_NONE ) );
+    BOOST_CHECK( !TOOL_DISPATCHER::CanDropAutoRepeat( wxMOD_SHIFT ) );
+    BOOST_CHECK( !TOOL_DISPATCHER::CanDropAutoRepeat( wxMOD_CONTROL ) );
+    BOOST_CHECK( !TOOL_DISPATCHER::CanDropAutoRepeat( wxMOD_ALT | wxMOD_SHIFT ) );
+
+    BOOST_CHECK( !TOOL_DISPATCHER::IsModifierKeyCode( '=' ) ); // the release of Shift+= (the press was '+')
+    BOOST_CHECK( !TOOL_DISPATCHER::IsModifierKeyCode( '2' ) );
+    BOOST_CHECK( TOOL_DISPATCHER::IsModifierKeyCode( WXK_SHIFT ) );
+    BOOST_CHECK( TOOL_DISPATCHER::IsModifierKeyCode( WXK_CONTROL ) );
+    BOOST_CHECK( TOOL_DISPATCHER::IsModifierKeyCode( WXK_ALT ) );
+}
+
 // Switching to a different key starts a new burst whose leading edge runs.
 BOOST_AUTO_TEST_CASE( DifferentKeyIsNewBurst )
 {
