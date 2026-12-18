@@ -1467,8 +1467,19 @@ gtk-xft-dpi=98304
             for modifier in reversed( modifiers ):
                 self._run( [ 'xdotool', 'keyup', modifier ] )
 
-    def move( self, x, y ):
-        self._run( [ 'xdotool', 'mousemove', '--sync', str( x ), str( y ) ] )
+    def move( self, x, y, timeout = 5 ):
+        """
+        Move the pointer to ( x, y ) and return once it is there. This does not use `xdotool mousemove --sync`: that
+        waits for the pointer to leave where it was, and a move to where the pointer already is never makes it leave,
+        so it returns only when its own 15 s timeout runs out (#786). The pointer is read back instead, which also
+        answers at once when it is there already.
+        """
+        self._run( [ 'xdotool', 'mousemove', str( x ), str( y ) ] )
+        deadline = time.monotonic() + timeout * TIME_SCALE
+
+        while self.pointer() != ( x, y ):
+            if time.monotonic() > deadline:
+                raise CaseFailure( 'the pointer did not reach %d,%d: it is at %d,%d' % ( ( x, y ) + self.pointer() ) )
 
     def carry( self, start, end, steps = 5, pause = 0.1 ):
         """
