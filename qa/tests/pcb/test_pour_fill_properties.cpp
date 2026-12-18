@@ -125,6 +125,7 @@ BOOST_AUTO_TEST_CASE( EachStyleShowsItsOwnFieldsAndTheCommonOnes )
 
     BOOST_CHECK_EQUAL( fixture.changes, 3 );
     BOOST_CHECK( row( rows, POUR_FILL_KEYS::VOID_ROTATION ).IsReadOnly() );
+    BOOST_CHECK( row( rows, POUR_FILL_KEYS::VOID_ROTATION ).toolTip.Contains( wxS( "#704" ) ) );
     BOOST_CHECK( row( rows, POUR_FILL_KEYS::OUTLINE_WIDTH ).IsReadOnly() );
 }
 

@@ -49,6 +49,7 @@ struct DOCUMENT_PROPERTY
     wxString label; ///< Translated label
 
     wxArrayString choices; ///< For CHOICE, the translated choices
+    wxString      toolTip; ///< Translated; shown while the pointer is over the row, e.g. why it is read-only
 
     std::function<bool()>                  getBool;
     std::function<void( bool )>            setBool;

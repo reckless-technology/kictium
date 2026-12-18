@@ -209,6 +209,23 @@ PROPERTIES_PANEL::PROPERTIES_PANEL( wxWindow* aParent, EDA_BASE_FRAME* aFrame ) 
     Bind( wxEVT_PG_LABEL_EDIT_ENDING, &PROPERTIES_PANEL::onLabelEditEnding, this );
     Bind( wxEVT_PG_RIGHT_CLICK, &PROPERTIES_PANEL::onRightClick, this );
 
+    // A document row's tooltip.  The grid sends this as the pointer moves onto another row, before it sets its own
+    // tooltip for a cut value, which so still wins; a row with none clears the last row's
+    Bind( wxEVT_PG_HIGHLIGHTED,
+          [this]( wxPropertyGridEvent& aEvent )
+          {
+              if( m_documentMode || m_isDocumentToolTipShown )
+              {
+                  wxPGProperty* row = aEvent.GetProperty();
+                  wxString      toolTip = m_documentMode && row ? row->GetHelpString() : wxString();
+
+                  m_grid->SetToolTip( toolTip );
+                  m_isDocumentToolTipShown = !toolTip.IsEmpty();
+              }
+
+              aEvent.Skip();
+          } );
+
     Connect( wxEVT_CHAR_HOOK, wxKeyEventHandler( PROPERTIES_PANEL::onCharHook ), nullptr, this );
     Connect( wxEVT_PG_CHANGED, wxPropertyGridEventHandler( PROPERTIES_PANEL::valueChanged ), nullptr, this );
     Connect( wxEVT_PG_CHANGING, wxPropertyGridEventHandler( PROPERTIES_PANEL::valueChanging ), nullptr, this );
@@ -517,6 +534,9 @@ bool PROPERTIES_PANEL::rebuildDocumentProperties( bool aIncludeInfo )
         }
 
         m_grid->AppendIn( category, pgProp );
+
+        if( !row.toolTip.IsEmpty() )
+            pgProp->SetHelpString( row.toolTip );
 
         if( row.IsReadOnly() )
             m_grid->SetPropertyReadOnly( pgProp );
