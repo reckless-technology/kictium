@@ -35,6 +35,7 @@
 #include <enum_vector.h>
 
 #include <atomic>
+#include <chrono>
 
 #if defined( __WINDOWS__ )
 struct _EXCEPTION_POINTERS;
@@ -208,6 +209,22 @@ private:
 
 private:
     bool m_error; ///< Error flag indicating that ngspice needs to be reloaded.
+
+    /**
+     * True from the moment Run() hands "bg_run" to ngspice until its background thread reports that it has finished.
+     *
+     * ngspice's own ngSpice_running() stays false until the background thread has been scheduled and has started the
+     * simulation, so on a loaded machine IsRunning() could report a simulation that was just started as not running,
+     * and a caller that then read vectors or issued another command made ngspice halt the simulation before it had
+     * produced any data (kictium#772).
+     */
+    std::atomic<bool> m_isBackgroundRunActive;
+
+    /// True once ngspice's background thread has reported that it started.  Set by cbBGThreadRunning.
+    std::atomic<bool> m_hasBackgroundRunStarted;
+
+    /// When Run() requested the background simulation.  Touched only by the thread that calls Run() and IsRunning().
+    std::chrono::steady_clock::time_point m_backgroundRunRequestedAt;
 
     /// Severity continuation lines inherit.  Guarded by m_reporterMutex.
     SEVERITY m_lastStderrSeverity;

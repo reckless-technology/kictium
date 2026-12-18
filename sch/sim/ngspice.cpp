@@ -74,6 +74,8 @@ NGSPICE::NGSPICE() :
         m_ngSpice_LockRealloc( nullptr ),
         m_ngSpice_UnlockRealloc( nullptr ),
         m_error( false ),
+        m_isBackgroundRunActive( false ),
+        m_hasBackgroundRunStarted( false ),
         m_lastStderrSeverity( RPT_SEVERITY_UNDEFINED )
 {
     init_dll();
@@ -361,7 +363,19 @@ bool NGSPICE::Run()
 
     resetStderrSeverity();
 
-    return Command( "bg_run" ); // bg_* commands execute in a separate thread
+    // Mark the run active before ngspice is told to start it: ngSpice_running() reports false until the background
+    // thread has been scheduled, and IsRunning() must not say so for a simulation that has been requested.
+    m_hasBackgroundRunStarted = false;
+    m_backgroundRunRequestedAt = std::chrono::steady_clock::now();
+    m_isBackgroundRunActive = true;
+
+    if( !Command( "bg_run" ) ) // bg_* commands execute in a separate thread
+    {
+        m_isBackgroundRunActive = false;
+        return false;
+    }
+
+    return true;
 }
 
 
@@ -386,6 +400,7 @@ bool NGSPICE::IsRunning()
         s_crashed.store( false );
         s_crashSignal.store( 0 );
         m_error = true;
+        m_isBackgroundRunActive = false;
 
         // Restore signal handlers after a crash
         restoreSignalHandlers();
@@ -415,8 +430,24 @@ bool NGSPICE::IsRunning()
         return false;
     }
 
+    // The background thread has not reported that it started within this time: ngspice never ran the simulation.
+    // Fail clearly instead of waiting for a callback that is not coming.
+    static constexpr std::chrono::seconds START_TIMEOUT( 30 );
+
+    if( m_isBackgroundRunActive && !m_hasBackgroundRunStarted
+        && std::chrono::steady_clock::now() - m_backgroundRunRequestedAt > START_TIMEOUT )
+    {
+        m_isBackgroundRunActive = false;
+        m_error = true;
+
+        std::lock_guard<std::mutex> lock( m_reporterMutex );
+
+        if( REPORTER* reporter = m_reporter.load( std::memory_order_acquire ) )
+            reporter->Report( _( "ngspice did not start the simulation." ), RPT_SEVERITY_ERROR );
+    }
+
     // No need to use C locale here
-    return m_ngSpice_Running();
+    return m_isBackgroundRunActive || m_ngSpice_Running();
 }
 
 
@@ -806,7 +837,14 @@ int NGSPICE::cbBGThreadRunning( NG_BOOL aFinished, int aId [[maybe_unused]], voi
 
     // Restore signal handlers when simulation finishes
     if( aFinished )
+    {
         sim->restoreSignalHandlers();
+        sim->m_isBackgroundRunActive = false;
+    }
+    else
+    {
+        sim->m_hasBackgroundRunStarted = true;
+    }
 
     // Hold the reporter mutex while invoking the reporter so SetReporter(nullptr)
     // can serve as a barrier before the caller destroys the reporter.
@@ -826,6 +864,7 @@ int NGSPICE::cbControlledExit( int aStatus [[maybe_unused]], NG_BOOL aImmediate 
 {
     NGSPICE* sim = reinterpret_cast<NGSPICE*>( aUser );
     sim->m_error = true;
+    sim->m_isBackgroundRunActive = false;
 
     // ngspice calls this when it encounters a fatal error (e.g. out of memory) or receives a
     // 'quit' command. For error exits, we must notify the UI before ngspice crashes during
