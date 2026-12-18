@@ -1725,7 +1725,7 @@ void PROPERTIES_PANEL::refreshDocumentTable()
 
     m_tableCaption->SetLabel( m_documentTable.title );
     m_tableCaption->Show();
-    m_table->Show();
+    m_table->Show( true ); // wx 3.3's wxGrid overrides Show( bool ) without the default, hiding Show()
     Layout();
 }
 

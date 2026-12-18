@@ -94,6 +94,7 @@ set( QA_COMMON_SRCS
     test_list_sort_indicator.cpp
     test_menu_def.cpp
     test_row_choice_control.cpp
+    test_window_app_fixture.cpp
     test_increment.cpp
     test_inplace_function.cpp
     test_io_error.cpp
