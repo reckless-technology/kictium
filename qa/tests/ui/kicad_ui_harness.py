@@ -30,6 +30,7 @@ import bisect
 import ctypes
 import ctypes.util
 import fcntl
+import inspect
 import json
 import os
 import platform
@@ -1084,6 +1085,31 @@ gtk-xft-dpi=98304
 
         return unread
 
+    def _wait_for_editor( self, condition, timeout, description, interval, state ):
+        """
+        wait_for() for the waits on the editor's input and processor time. When one gives up it says which step of the
+        case was waiting, what the editor was doing over the last interval (processor ticks, milliseconds its threads
+        ran or waited to run, bytes of input it had not read) and leaves the screen as it was, so that an editor that
+        is still working can be told from one that never read its input.
+        """
+        try:
+            wait_for( condition, timeout, description, interval = interval )
+        except CaseFailure as failure:
+            frames = [ frame for frame in inspect.stack()[2:] if 'kicad_ui_harness' not in frame.filename ]
+            step = '%s:%d %s' % ( os.path.basename( frames[0].filename ), frames[0].lineno, frames[0].function ) \
+                if frames else 'unknown step'
+            ticks, busy, unread = state.get( 'reading', ( None, None, None ) )
+            path = os.path.join( self.output_dir, '%s.quiet_timeout.actual.png' % self.case_name )
+
+            with open( path, 'wb' ) as handle:
+                handle.write( self.grab( None ) )
+
+            self.captures.append( path )
+            raise CaseFailure( '%s (step %s; over the last %.2f s the editor used %s ticks, its threads ran or waited '
+                               '%s ms, %s bytes of input were unread; screen: %s)'
+                               % ( failure, step, interval, ticks, 'unknown' if busy is None else '%.1f' % busy,
+                                   unread, path ) )
+
     def wait_editor_quiet( self, interval = 0.25, quiet_intervals = 2, timeout = 60 ):
         """
         Wait until the editor has used (almost) no processor time over several intervals in a row. The editor reads the
@@ -1099,14 +1125,17 @@ gtk-xft-dpi=98304
         def is_quiet():
             ticks = self.editor_cpu_ticks()
             busy = self.editor_busy_nanoseconds()
-            is_caught_up = not self.editor_unread_input_bytes()
+            unread = self.editor_unread_input_bytes()
+            is_caught_up = not unread
+            state['reading'] = ( ticks - state['last'], None if busy is None or state['busy'] is None
+                                 else ( busy - state['busy'] ) / 1e6, unread )
             state['quiet'] = state['quiet'] + 1 if ticks - state['last'] <= 1 and is_caught_up \
                 and self.is_editor_idle( state['busy'], busy ) else 0
             state['last'] = ticks
             state['busy'] = busy
             return state['quiet'] >= quiet_intervals
 
-        wait_for( is_quiet, timeout, 'the editor to finish what it was sent', interval = interval )
+        self._wait_for_editor( is_quiet, timeout, 'the editor to finish what it was sent', interval, state )
 
     def wait_input_handled( self, interval = 0.05, timeout = 60 ):
         """
@@ -1125,13 +1154,17 @@ gtk-xft-dpi=98304
         def is_handled():
             ticks = self.editor_cpu_ticks()
             busy = self.editor_busy_nanoseconds()
-            state['quiet'] = state['quiet'] + 1 if ticks - state['last'] <= 1 and not self.editor_unread_input_bytes() \
+            unread = self.editor_unread_input_bytes()
+            state['reading'] = ( ticks - state['last'], None if busy is None or state['busy'] is None
+                                 else ( busy - state['busy'] ) / 1e6, unread )
+            state['quiet'] = state['quiet'] + 1 if ticks - state['last'] <= 1 and not unread \
                 and self.is_editor_idle( state['busy'], busy ) else 0
             state['last'] = ticks
             state['busy'] = busy
             return state['quiet'] >= 2
 
-        wait_for( is_handled, timeout, 'the editor to take in the pointer and keys it was sent', interval = interval )
+        self._wait_for_editor( is_handled, timeout, 'the editor to take in the pointer and keys it was sent', interval,
+                               state )
 
     def wait_idle( self, region = None, timeout = 60, interval = 0.5, equal_captures = 3 ):
         """
