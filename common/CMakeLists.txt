@@ -267,6 +267,7 @@ set( KICOMMON_SRCS
     widgets/indicator_icon.cpp
     widgets/kistatusbar.cpp
     widgets/kistatusbar_popup.cpp
+    widgets/list_sort_indicator.cpp
     widgets/number_badge.cpp
     widgets/progress_reporter_base.cpp
     widgets/report_severity.cpp

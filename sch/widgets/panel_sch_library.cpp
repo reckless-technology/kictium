@@ -119,12 +119,14 @@ PANEL_SCH_LIBRARY::PANEL_SCH_LIBRARY( SYMBOL_EDIT_FRAME* aFrame ) :
     m_symbolList->SetName( wxS( "SchLibrarySymbols" ) );
 
     std::vector<wxString> columns = SchLibrarySymbolColumns();
-    int                   widths[] = { 110, 130 };
+    // The first column leaves room for its title and the sort arrow, which the header draws after the title
+    int widths[] = { 135, 105 };
 
     for( size_t ii = 0; ii < columns.size(); ++ii )
         m_symbolList->InsertColumn( static_cast<long>( ii ), columns[ii], wxLIST_FORMAT_LEFT, FromDIP( widths[ii] ) );
 
-    m_symbolList->ShowSortIndicator( static_cast<int>( m_sortColumn ), m_isSortAscending );
+    m_sortIndicator = std::make_unique<LIST_SORT_INDICATOR>( m_symbolList );
+    m_sortIndicator->Show( static_cast<int>( m_sortColumn ), m_isSortAscending );
     m_symbolList->SetMinSize( wxSize( -1, FromDIP( 60 ) ) );
     outer->Add( m_symbolList, 1, wxEXPAND | wxALL, 4 );
 
@@ -284,7 +286,7 @@ void PANEL_SCH_LIBRARY::SortBy( SCH_LIBRARY_COLUMN aColumn, bool aIsAscending )
 {
     m_sortColumn = aColumn;
     m_isSortAscending = aIsAscending;
-    m_symbolList->ShowSortIndicator( static_cast<int>( aColumn ), aIsAscending );
+    m_sortIndicator->Show( static_cast<int>( aColumn ), aIsAscending );
     applyMaskAndSort();
 }
 
