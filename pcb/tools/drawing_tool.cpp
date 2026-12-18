@@ -4085,6 +4085,8 @@ int DRAWING_TOOL::DrawZone( const TOOL_EVENT& aEvent )
         m_frame->GetCanvas()->Refresh();
     };
 
+    std::optional<VECTOR2I> lastSnappedPos; ///< where the cursor was last forced, for the events that do not snap
+
     auto cleanup = [&]()
     {
         polyGeomMgr.Reset();
@@ -4131,17 +4133,19 @@ int DRAWING_TOOL::DrawZone( const TOOL_EVENT& aEvent )
 
         // Only the pointer's events snap. Any other event (the "cleared" message and the ratsnest action that follow
         // Esc closing a pour) carries the pointer's position as it was when it was made, and snapping for it would put
-        // back the snap guides that cleanup() just cleared, through the corner the pointer has left by then (#788)
-        if( IsPointerSnapEvent( *evt ) )
+        // back the snap guides that cleanup() just cleared, through the corner the pointer has left by then (#788).
+        // Those events, and keys, see the cursor where it was last forced; the first event resolves one regardless
+        if( IsPointerSnapEvent( *evt ) || !lastSnappedPos )
         {
             cursorPos =
                     GetClampedCoords( grid.ResolveSnap( cursorPos, layers, GRID_GRAPHICS ).position, COORDS_PADDING );
 
             m_controls->ForceCursorPosition( true, cursorPos );
+            lastSnappedPos = cursorPos;
         }
         else
         {
-            cursorPos = GetClampedCoords( cursorPos, COORDS_PADDING );
+            cursorPos = *lastSnappedPos;
         }
 
         polyGeomMgr.SetLeaderMode( angleSnap );
@@ -4310,6 +4314,7 @@ int DRAWING_TOOL::DrawZone( const TOOL_EVENT& aEvent )
                 cursorPos = last.value();
                 getViewControls()->WarpMouseCursor( cursorPos, true );
                 m_controls->ForceCursorPosition( true, cursorPos );
+                lastSnappedPos = cursorPos;
                 polyGeomMgr.SetCursorPosition( cursorPos );
             }
             else
