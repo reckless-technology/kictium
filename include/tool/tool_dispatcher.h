@@ -101,6 +101,15 @@ public:
                                       int& aLastKey, wxLongLong& aLastTimeMs );
 
     /**
+     * Whether a key pressed with these modifiers (wxMOD_ flags) may be dropped as a stale auto-repeat. A key with a
+     * modifier arrives as the character it types, which is no key whose state can be asked, so only a plain key is.
+     */
+    static bool CanDropAutoRepeat( int aModifiers );
+
+    /// Whether the key code is a modifier key, whose release does not end the burst of another key.
+    static bool IsModifierKeyCode( int aKeyCode );
+
+    /**
      * Pure decision on whether a cursor offset from a drag origin has crossed the drag threshold.
      *
      * Used both to detect an in-press drag and to tell a fast click-drag apart from a genuine

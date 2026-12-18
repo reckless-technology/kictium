@@ -559,12 +559,33 @@ bool TOOL_DISPATCHER::ShouldDropAutoRepeat( int aKeyCode, wxLongLong aNowMs, boo
 
 const int MAX_MOUSE_BUTTON = 0x04;
 
+bool TOOL_DISPATCHER::CanDropAutoRepeat( int aModifiers )
+{
+    return aModifiers == wxMOD_NONE;
+}
+
+
+bool TOOL_DISPATCHER::IsModifierKeyCode( int aKeyCode )
+{
+    return aKeyCode == WXK_SHIFT || aKeyCode == WXK_CONTROL || aKeyCode == WXK_RAW_CONTROL || aKeyCode == WXK_ALT
+           || aKeyCode == WXK_COMMAND;
+}
+
+
 bool TOOL_DISPATCHER::isStaleAutoRepeat( const wxKeyEvent& aKeyEvent )
 {
     // On Wayland, wxGetKeyState() only supports modifiers and lock keys.  Keep all hotkey
     // events when the backend cannot determine whether an ordinary key is still held.
     if( !KIPLATFORM::UI::SupportsKeyState() )
         return false;
+
+    // A modified key arrives as the character it types ('@' for Shift+2), which is no key of the keyboard: whether it
+    // is held cannot be asked, and its release comes as the key under it. It is never dropped.
+    if( !CanDropAutoRepeat( aKeyEvent.GetModifiers() ) )
+    {
+        m_lastKeyCode = 0;
+        return false;
+    }
 
     int  key = aKeyEvent.GetKeyCode();
     bool keyIsDown = key > MAX_MOUSE_BUTTON && wxGetKeyState( static_cast<wxKeyCode>( key ) );
@@ -601,7 +622,10 @@ void TOOL_DISPATCHER::DispatchWxEvent( wxEvent& aEvent )
     // released before a press or after a repeat, and a quick separate press would be taken for a stale repeat.)
     if( type == wxEVT_KEY_UP )
     {
-        if( static_cast<wxKeyEvent&>( aEvent ).GetKeyCode() == m_lastKeyCode )
+        // Any key but a modifier ends the burst, not only the last key: the release of a key that was pressed with a
+        // modifier carries the key under it (a code that differs from the one the press carried). The other key's
+        // release costs at most one stale repeat that is not dropped.
+        if( !IsModifierKeyCode( static_cast<wxKeyEvent&>( aEvent ).GetKeyCode() ) )
             m_wasLastKeyReleased = true;
 
         aEvent.Skip();
