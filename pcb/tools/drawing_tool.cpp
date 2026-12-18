@@ -47,6 +47,7 @@
 #include <tool/tool_manager.h>
 #include <tools/pcb_actions.h>
 #include <tools/pcb_grid_helper.h>
+#include <tools/pointer_snap_event.h>
 #include <kiplatform/ui.h>
 #include <tools/pcb_selection_tool.h>
 #include <pcb_barcode.h>
@@ -4127,9 +4128,21 @@ int DRAWING_TOOL::DrawZone( const TOOL_EVENT& aEvent )
         grid.SetUseGrid( getView()->GetGAL()->GetGridSnapping() && !evt->DisableGridSnapping() );
 
         VECTOR2I cursorPos = evt->HasPosition() ? evt->Position() : m_controls->GetMousePosition();
-        cursorPos = GetClampedCoords( grid.ResolveSnap( cursorPos, layers, GRID_GRAPHICS ).position, COORDS_PADDING );
 
-        m_controls->ForceCursorPosition( true, cursorPos );
+        // Only the pointer's events snap. Any other event (the "cleared" message and the ratsnest action that follow
+        // Esc closing a pour) carries the pointer's position as it was when it was made, and snapping for it would put
+        // back the snap guides that cleanup() just cleared, through the corner the pointer has left by then (#788)
+        if( IsPointerSnapEvent( *evt ) )
+        {
+            cursorPos =
+                    GetClampedCoords( grid.ResolveSnap( cursorPos, layers, GRID_GRAPHICS ).position, COORDS_PADDING );
+
+            m_controls->ForceCursorPosition( true, cursorPos );
+        }
+        else
+        {
+            cursorPos = GetClampedCoords( cursorPos, COORDS_PADDING );
+        }
 
         polyGeomMgr.SetLeaderMode( angleSnap );
         showPourPrompt( angleSnap );

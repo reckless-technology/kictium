@@ -69,8 +69,11 @@ def case( session, arguments ):
     # placement goes on: a third corner joins the outline
     session.click( *CORNERS[2] )
 
-    # Esc while placing closes the pour from its three corners
+    # Esc while placing closes the pour from its three corners. The pointer rests on the last corner until the editor
+    # has finished with the Esc: what the tool is sent as the pour is made must not leave snap guides through that
+    # corner after the pointer has moved off it (#788). Without the wait the move came first on a loaded machine
     session.key( 'Escape' )
+    session.wait_editor_quiet()
     session.move( *POINTER )
     session.wait_idle( BOARD_REGION )
     placed = session.capture( 'placed', BOARD_REGION )

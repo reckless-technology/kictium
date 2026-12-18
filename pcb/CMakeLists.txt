@@ -581,6 +581,7 @@ set( PCBNEW_CLASS_SRCS
     tools/block_drag_pick.cpp
     tools/block_drag_validation.cpp
     tools/click_candidates.cpp
+    tools/pointer_snap_event.cpp
     tools/board_editor_control.cpp
     tools/board_inspection_tool.cpp
     tools/board_measure_tool.cpp
