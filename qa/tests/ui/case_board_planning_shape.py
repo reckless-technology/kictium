@@ -69,31 +69,58 @@ def save( session ):
     session.wait_idle( BOARD_REGION )
 
 
+def show_design_menu( session, known ):
+    """
+    Press D alone and wait for the menu: it opens when the key sequence's hint delay (300 ms) has run out, a moment
+    that a loaded machine moves, so the screen is not judged until the menu's window is up.
+    """
+    session.key( 'd' )
+    session.wait_for_popup( known )
+    session.wait_idle( CANVAS_REGION )
+
+
+def close_design_menu( session, known ):
+    """Press Esc and wait for the menu's window to be gone."""
+    session.key( 'Escape' )
+    session.wait_for_popup_gone( known )
+    session.wait_idle( CANVAS_REGION )
+
+
+def chord( session, known, *keys ):
+    """
+    Press the keys of a sequence (D then R) with no pause between them, so that the hint delay cannot run out between
+    two of them: the key sender can be left waiting for a processor for longer than 300 ms on a loaded machine, and
+    the menu then opens and takes the second key (#712). The editor has handled them, and no menu is open, when this
+    returns.
+    """
+    session.key( *keys, delay_ms = 0 )
+    session.wait_input_handled()
+    session.wait_for_popup_gone( known )
+
+
 def case( session, arguments ):
     session.start_editor( 'pcb', project_file = 'board_shape.kicad_pcb' )
 
     original = edge_cuts( session )
     session.check( [ kind for kind, points in original ] == [ 'gr_rect' ], 'the demo board has not got its one rectangle on Edge.Cuts: %r' % ( original, ) )
 
+    known = { window[0] for window in session.mapped_windows() }
+
     # The 2D layout's Design menu has the rules editor at D R
     session.move( *MENU_POINT )
-    session.key( 'd' )
-    session.wait_idle( CANVAS_REGION )
+    show_design_menu( session, known )
     session.check_picture( 'design_menu_2d', CANVAS_REGION )
-    session.key( 'Escape' )
-    session.wait_idle( CANVAS_REGION )
+    close_design_menu( session, known )
 
     # Planning mode: the Design menu changes
     session.key( '1' )
     session.wait_idle( CANVAS_REGION )
-    session.key( 'd' )
-    session.wait_idle( CANVAS_REGION )
+    show_design_menu( session, known )
     session.check_picture( 'design_menu_planning', CANVAS_REGION )
-    session.key( 'Escape' )
-    session.wait_idle( CANVAS_REGION )
+    close_design_menu( session, known )
 
     # D R: three corners and a double click on the last one; the polygon replaces the rectangle
-    session.key( 'd', 'r' )
+    chord( session, known, 'd', 'r' )
     session.wait_idle( BOARD_REGION )
     session.click( *CORNERS[ 0 ] )
     session.click( *CORNERS[ 1 ] )
@@ -118,7 +145,7 @@ def case( session, arguments ):
 
     # D D selects the shape: its corners show to drag
     session.key( 'Escape' )
-    session.key( 'd', 'd' )
+    chord( session, known, 'd', 'd' )
     session.wait_idle( BOARD_REGION )
     session.check_picture( 'edit_corners', BOARD_REGION )
     session.drag( CORNERS[ 0 ][ 0 ], CORNERS[ 0 ][ 1 ], CORNERS[ 0 ][ 0 ], CORNERS[ 0 ][ 1 ] - 100 )
@@ -131,7 +158,7 @@ def case( session, arguments ):
     # D M moves the whole shape, and nothing else
     session.key( 'Escape' )
     session.move( 500, 500 )
-    session.key( 'd', 'm' )
+    chord( session, known, 'd', 'm' )
     session.wait_editor_quiet()
     session.carry( ( 500, 500 ), ( 600, 450 ) )
     session.click( 600, 450 )
@@ -145,7 +172,7 @@ def case( session, arguments ):
 
     # Esc gives a redefinition up and changes nothing: the board is saved, a corner is clicked, and Esc twice ends it
     session.key( 'Escape' )
-    session.key( 'd', 'r' )
+    chord( session, known, 'd', 'r' )
     session.wait_idle( BOARD_REGION )
     session.click( *CORNERS[ 0 ] )
     session.key( 'Escape' )
@@ -158,10 +185,9 @@ def case( session, arguments ):
     session.key( '2' )
     session.wait_idle( CANVAS_REGION )
     session.move( *MENU_POINT )
-    session.key( 'd' )
-    session.wait_idle( CANVAS_REGION )
+    show_design_menu( session, known )
     session.check_picture( 'design_menu_2d_again', CANVAS_REGION )
-    session.key( 'Escape' )
+    close_design_menu( session, known )
 
 
 if __name__ == '__main__':

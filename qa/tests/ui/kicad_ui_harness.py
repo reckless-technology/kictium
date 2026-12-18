@@ -1295,6 +1295,22 @@ gtk-xft-dpi=98304
 
         raise CaseFailure( 'window %d is not mapped' % window )
 
+    def popup_windows( self, known ):
+        """
+        The mapped windows over 100 pixels each way that are not in known (the ids of mapped_windows() taken while no
+        popup was up): a popup menu is a window of its own, so this lists the menus that are open now.
+        """
+        return [ window for window in self.mapped_windows() if window[0] not in known and window[4] > 100
+                 and window[5] > 100 ]
+
+    def wait_for_popup( self, known, timeout = 15 ):
+        """Wait for a popup menu to be open (see popup_windows) and return its windows."""
+        return wait_for( lambda: self.popup_windows( known ), timeout, 'a popup menu to open' )
+
+    def wait_for_popup_gone( self, known, timeout = 15 ):
+        """Wait for every popup menu to be closed (see popup_windows)."""
+        wait_for( lambda: not self.popup_windows( known ), timeout, 'the popup menu to close' )
+
     def dismiss_error_dialogs( self ):
         """
         Close the error boxes a build tree can raise (a data file that only an installation has): they are modal, and
