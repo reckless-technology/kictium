@@ -25,6 +25,7 @@
 #include <wx/debug.h>
 #include <wx/event.h>
 #include <wx/gdicmn.h>
+#include <wx/utils.h>
 #include <wx/wupdlock.h>
 #include <pcb_edit_frame.h>
 #include <wx/string.h>
@@ -192,6 +193,58 @@ DIALOG_ZONE_MANAGER::DIALOG_ZONE_MANAGER( PCB_BASE_FRAME* aParent ) :
                              {
                                  autoGeneratePourOrder();
                              } );
+
+    // Altium's Animate Pour Order (#704), beside Auto Generate, so the rows under it keep their places
+    m_btnAnimatePourOrder = new wxButton( m_listPanel, wxID_ANY, _( "Ani&mate Pour Order" ) );
+    m_btnAnimatePourOrder->SetToolTip( _( "Choose each polygon pour of the list in turn, showing it alone in the "
+                                          "preview, and end on the last; press again or Esc to stop" ) );
+
+    for( size_t ii = 0; ii < m_sizerZoneOP->GetItemCount(); ++ii )
+    {
+        if( m_sizerZoneOP->GetItem( ii )->GetWindow() == m_btnAutoGenerate )
+        {
+            m_sizerZoneOP->Insert( ii + 1, m_btnAnimatePourOrder, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, 5 );
+            break;
+        }
+    }
+
+    m_btnAnimatePourOrder->Bind( wxEVT_BUTTON,
+                                 [this]( wxCommandEvent& )
+                                 {
+                                     togglePourOrderAnimation();
+                                 } );
+
+    m_pourOrderTimer.SetOwner( this );
+    Bind(
+            wxEVT_TIMER,
+            [this]( wxTimerEvent& )
+            {
+                // The list changed under it (a filter, a move, a pour added): the rows it counted are gone
+                if( m_modelZonesOverview->GetCount() != static_cast<unsigned>( m_pourOrderAnimation.RowCount() ) )
+                {
+                    stopPourOrderAnimation();
+                    return;
+                }
+
+                if( std::optional<int> row = m_pourOrderAnimation.Next() )
+                    showPourOrderRow( *row );
+                else
+                    stopPourOrderAnimation();
+            },
+            m_pourOrderTimer.GetId() );
+
+    // Esc stops the animation, and only closes the dialog when none is running
+    Bind( wxEVT_CHAR_HOOK,
+          [this]( wxKeyEvent& aEvent )
+          {
+              if( aEvent.GetKeyCode() == WXK_ESCAPE && m_pourOrderAnimation.IsRunning() )
+              {
+                  stopPourOrderAnimation();
+                  return;
+              }
+
+              aEvent.Skip();
+          } );
 
     m_panelZoneProperties = new PANEL_ZONE_PROPERTIES( m_zonePanel, aParent, m_zoneSettingsBag );
     m_sizerProperties->Add( m_panelZoneProperties, 1, wxEXPAND, 5 );
@@ -364,7 +417,55 @@ DIALOG_ZONE_MANAGER::DIALOG_ZONE_MANAGER( PCB_BASE_FRAME* aParent ) :
 }
 
 
-DIALOG_ZONE_MANAGER::~DIALOG_ZONE_MANAGER() = default;
+DIALOG_ZONE_MANAGER::~DIALOG_ZONE_MANAGER()
+{
+    m_pourOrderTimer.Stop();
+}
+
+
+void DIALOG_ZONE_MANAGER::togglePourOrderAnimation()
+{
+    if( m_pourOrderAnimation.IsRunning() )
+    {
+        stopPourOrderAnimation();
+        return;
+    }
+
+    int first = m_pourOrderAnimation.Start( static_cast<int>( m_modelZonesOverview->GetCount() ) );
+
+    if( first < 0 )
+        return;
+
+    m_btnAnimatePourOrder->SetLabel( _( "Stop Ani&mation" ) );
+    showPourOrderRow( first );
+    wxString step;
+    wxGetEnv( wxS( "KICTIUM_POUR_ORDER_STEP_MS" ), &step );
+    m_pourOrderTimer.Start( POLYGON_POURS::PourOrderAnimationStep( step ) );
+}
+
+
+void DIALOG_ZONE_MANAGER::stopPourOrderAnimation()
+{
+    m_pourOrderTimer.Stop();
+    m_pourOrderAnimation.Stop();
+    m_btnAnimatePourOrder->SetLabel( _( "Ani&mate Pour Order" ) );
+}
+
+
+void DIALOG_ZONE_MANAGER::showPourOrderRow( int aRow )
+{
+    wxDataViewItem item = m_modelZonesOverview->GetItem( static_cast<unsigned>( aRow ) );
+
+    if( !item.IsOk() )
+        return;
+
+    m_isSteppingPourOrder = true;
+    m_viewZonesOverview->UnselectAll();
+    m_viewZonesOverview->Select( item );
+    m_viewZonesOverview->EnsureVisible( item );
+    SelectZoneTableItem( item );
+    m_isSteppingPourOrder = false;
+}
 
 
 bool DIALOG_ZONE_MANAGER::TransferDataToWindow()
@@ -517,7 +618,8 @@ ZONE* DIALOG_ZONE_MANAGER::GetOriginalZone( ZONE* aClone )
 
 void DIALOG_ZONE_MANAGER::SelectZoneOnCanvas( ZONE* aClone, PCB_LAYER_ID aLayer )
 {
-    if( !m_canvasSelectReady || !m_checkAutoSelect->IsChecked() || !aClone )
+    // Animate Pour Order leaves the board alone, as Altium's does: the editor's selection, layer and view stay
+    if( !m_canvasSelectReady || !m_checkAutoSelect->IsChecked() || !aClone || m_pourOrderAnimation.IsRunning() )
         return;
 
     ZONE* originalZone = GetOriginalZone( aClone );
@@ -562,6 +664,10 @@ void DIALOG_ZONE_MANAGER::OnViewZonesOverviewOnLeftUp( wxMouseEvent& aEvent [[ma
 
 void DIALOG_ZONE_MANAGER::OnDataViewCtrlSelectionChanged( wxDataViewEvent& aEvent )
 {
+    // A row the user chose ends Animate Pour Order there
+    if( m_pourOrderAnimation.IsRunning() && !m_isSteppingPourOrder )
+        stopPourOrderAnimation();
+
     SelectZoneTableItem( aEvent.GetItem() );
 }
 

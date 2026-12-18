@@ -736,9 +736,10 @@ void PANEL_ZONE_PROPERTIES::buildAltiumPourOptions()
                        wxALIGN_CENTER_VERTICAL | wxBOTTOM | wxRIGHT, 5 );
         m_noFillTrackWidth = std::make_unique<UNIT_BINDER>( m_frame, trackWidthLabel, trackWidthCtrl, trackWidthUnits );
 
-        // Arc approximation and Optimal void rotation go under the hatch offset overrides and their buttons, in that
-        // column's spare height, so the page is no taller than its hatch rows and the manager's table below keeps
-        // its rows on a 1080p screen
+        // Arc approximation goes under the hatch offset overrides and their buttons, in that column's spare height, so
+        // the page is no taller than its hatch rows and the manager's table below keeps its rows on a 1080p screen.
+        // Altium's Optimal void rotation is not offered (#704): its effect is below a pixel at the default arc
+        // approximation
         if( wxSizer* offsetColumn = m_offsetOverridesLabel->GetContainingSizer() )
         {
             // Arc approximation is the board's maximum error in KiCad, not each pour's
@@ -751,12 +752,7 @@ void PANEL_ZONE_PROPERTIES::buildAltiumPourOptions()
                                            wxString::Format( _( "%s (board setting)" ),
                                                              m_frame->MessageTextFromValue( maxError ) ) ),
                          0, wxALIGN_CENTER_VERTICAL );
-            offsetColumn->Add( arcRow, 0, wxLEFT | wxRIGHT | wxTOP, 5 );
-
-            m_cbOptimalVoidRotation = new wxCheckBox( page, wxID_ANY, _( "Optimal void rotation" ) );
-            m_cbOptimalVoidRotation->Enable( false );
-            m_cbOptimalVoidRotation->SetToolTip( _( "Not built yet: Kictium does not do this" ) );
-            offsetColumn->Add( m_cbOptimalVoidRotation, 0, wxLEFT | wxRIGHT | wxTOP | wxBOTTOM, 5 );
+            offsetColumn->Add( arcRow, 0, wxLEFT | wxRIGHT | wxTOP | wxBOTTOM, 5 );
         }
 
         // Tab runs down the page as it reads: Fill mode, Hatch mode, KiCad's hatch rows, then Surround pads with and

@@ -278,9 +278,6 @@ protected:
     /// True while the grid shows documentProperties() rather than the properties of a selection.
     bool m_documentMode = false;
 
-    /// True while the grid's tooltip is a document row's, to be cleared when the pointer leaves that row
-    bool m_isDocumentToolTipShown = false;
-
     /// The rows the grid was last built from (their closures read the real settings).
     DOCUMENT_PROPERTIES m_documentRows;
 
