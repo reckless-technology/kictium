@@ -58,6 +58,10 @@ struct DOCUMENT_PROPERTY
     wxString     label; ///< Translated label
 
     wxArrayString choices; ///< For CHOICE, the translated choices
+
+    /// For a SEGMENTED row, the short form of each choice, shown in every segment once a full name no longer fits its
+    /// own; empty, a name that does not fit is cut short. The full name stays in the tooltip and the accessible name.
+    wxArrayString shortChoices;
     wxString      toolTip; ///< Translated; shown while the pointer is over the row, e.g. why it is read-only
 
     std::function<bool()>                  getBool;

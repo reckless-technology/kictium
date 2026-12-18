@@ -91,6 +91,9 @@ void SetHatchTrackWidth( ZONE_SETTINGS& aSettings, int aWidth );
 /// The translated names of the hatch modes, in the order of HATCH_MODE: 90 Degree, 45 Degree, Horizontal, Vertical.
 wxArrayString HatchModeNames();
 
+/// The short forms of HatchModeNames(), for a row too narrow for the names: 90°, 45°, Horiz., Vert.
+wxArrayString HatchModeShortNames();
+
 /**
  * Copy the fill of \a aFrom to \a aTo, or to \a aZone: the style and its fields (island removal and area, minimum
  * width, the hatch's width, gap, orientation and lines, the pads' surround, the minimum primitive length) and what it

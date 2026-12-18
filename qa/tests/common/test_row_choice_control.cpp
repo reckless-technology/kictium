@@ -121,6 +121,26 @@ BOOST_AUTO_TEST_CASE( TheKeysStepTheChoice )
 }
 
 
+BOOST_AUTO_TEST_CASE( ShortFormsShowInEverySegmentOnceOneFullNameDoesNotFitItsOwn )
+{
+    const int padding = 6;
+
+    // Each name fits with its padding, the widest exactly
+    BOOST_CHECK( !RowChoiceShowsShortForms( { 60, 88, 40 }, { 100, 100, 100 }, padding ) );
+
+    // One a pixel too wide: every segment goes short, not just that one
+    BOOST_CHECK( RowChoiceShowsShortForms( { 60, 89, 40 }, { 100, 100, 100 }, padding ) );
+
+    // Each name against its own segment, not the narrowest
+    BOOST_CHECK( !RowChoiceShowsShortForms( { 40, 88 }, { 52, 100 }, padding ) );
+    BOOST_CHECK( RowChoiceShowsShortForms( { 41, 88 }, { 52, 100 }, padding ) );
+
+    // No segments to measure, as before the control is laid out: short
+    BOOST_CHECK( RowChoiceShowsShortForms( { 40 }, {}, padding ) );
+    BOOST_CHECK( !RowChoiceShowsShortForms( {}, {}, padding ) );
+}
+
+
 BOOST_FIXTURE_TEST_CASE( ArrowsAndClicksChangeTheSegmentAndItsName, KI_TEST::WINDOW_APP_FIXTURE,
                          *boost::unit_test::precondition( canRunDisplayTests ) )
 {
@@ -202,6 +222,48 @@ BOOST_FIXTURE_TEST_CASE( ArrowsAndClicksChangeTheSegmentAndItsName, KI_TEST::WIN
 
     // A drawn control that keeps the keys while it has the focus, as a choice does, so the canvas does not take them
     BOOST_CHECK( KIUI::IsInputControlFocused( control ) );
+
+    frame->Destroy();
+}
+
+
+BOOST_FIXTURE_TEST_CASE( ANarrowRowShowsTheShortFormsAndAWideOneTheNames, KI_TEST::WINDOW_APP_FIXTURE,
+                         *boost::unit_test::precondition( canRunDisplayTests ) )
+{
+    wxFrame* frame = new wxFrame( nullptr, wxID_ANY, wxS( "RowChoiceControl" ) );
+
+    wxArrayString names;
+    wxArrayString shortNames;
+
+    for( const char* name : { "90 Degree", "45 Degree", "Horizontal", "Vertical" } )
+        names.Add( wxString::FromUTF8( name ) );
+
+    for( const char* name : { "90°", "45°", "Horiz.", "Vert." } )
+        shortNames.Add( wxString::FromUTF8( name ) );
+
+    ROW_CHOICE_CONTROL* control =
+            new ROW_CHOICE_CONTROL( frame, ROW_CHOICE_CONTROL::STYLE::SEGMENTED, wxS( "Hatch Mode" ), names );
+
+    // Too narrow for the names: the short forms, while the label keeps the full name for a screen reader
+    control->SetShortChoices( shortNames );
+    control->SetSize( 0, 0, 4 * ( control->GetTextExtent( wxS( "Horizontal" ) ).x / 2 ), 24 );
+    BOOST_CHECK( control->IsShowingShortChoices() );
+    BOOST_CHECK_EQUAL( control->ShownChoice( 2 ), wxString( wxS( "Horiz." ) ) );
+    BOOST_CHECK_EQUAL( control->ShownChoice( 3 ), wxString( wxS( "Vert." ) ) );
+    BOOST_CHECK_EQUAL( control->GetLabel(), wxString( wxS( "Hatch Mode: 90 Degree" ) ) );
+
+    // Wide enough for every name with room to spare: the names
+    control->SetSize( 0, 0, 4 * ( 2 * control->GetTextExtent( wxS( "Horizontal" ) ).x ), 24 );
+    BOOST_CHECK( !control->IsShowingShortChoices() );
+    BOOST_CHECK_EQUAL( control->ShownChoice( 2 ), wxString( wxS( "Horizontal" ) ) );
+
+    // Short forms of another count than the choices are not taken
+    wxArrayString tooFew;
+    tooFew.Add( wxS( "90" ) );
+    control->SetShortChoices( tooFew );
+    control->SetSize( 0, 0, 40, 24 );
+    BOOST_CHECK( !control->IsShowingShortChoices() );
+    BOOST_CHECK_EQUAL( control->ShownChoice( 2 ), wxString( wxS( "Horizontal" ) ) );
 
     frame->Destroy();
 }

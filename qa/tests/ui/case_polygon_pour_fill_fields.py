@@ -21,7 +21,10 @@ fields (Remove Islands Less Than and its area, Arc Approximation, Remove Necks L
 every style (Pour Over across the whole row, Remove Dead Copper, Optimal Void Rotation) and the Outline Vertices table,
 empty before the first corner; then, None's button clicked, the panel with None's fields (Track Width, Surround Pad
 With, Min Prim Length) in their place; then, Left pressed on the buttons, Hatched chosen and its fields (Track Width,
-Grid Size, Surround Pad With, Hatch Mode's four buttons, Min Prim Length).
+Grid Size, Surround Pad With, Hatch Mode's four buttons, Min Prim Length). The pane's default width is too narrow for
+Hatch Mode's names, so its buttons read 90°, 45°, Horiz. and Vert.; the full names are in their tooltips.
+
+Every picture is taken with the pointer on the canvas, away from the panel, so no tooltip of the panel's can be in it.
 
 The Fill Style row's place in the panel is an estimate, below Layer and Name.
 """

@@ -64,12 +64,22 @@ ROW_CHOICE_COLORS RowChoiceColors( const KIGFX::COLOR4D& aBackground, const KIGF
 int RowChoiceAfterKey( int aSelection, int aCount, int aKeyCode );
 
 /**
+ * Whether a segmented row shows its short forms: when any choice's full name, \a aNameWidths, with \a aPadding on each
+ * side, is wider than its own segment, \a aSegmentWidths (in the same order). All the segments or none, so the row
+ * reads as one; a row with fewer widths than names counts as not fitting.
+ */
+bool RowChoiceShowsShortForms( const std::vector<int>& aNameWidths, const std::vector<int>& aSegmentWidths,
+                               int aPadding );
+
+/**
  * A choice that takes a whole row of the Properties panel, as Altium's do while a placement is paused (#760): either
  * a segmented control, one button per choice with the chosen one pressed, or a drop-down as wide as the row, whose
  * choice shows whole. A click, Left, Right, Home, End and Space change the choice; a drop-down opens its list on a
  * click, Enter, Space, F4 or Alt+Down; Up and Down leave the row, through the handler SetLeaveHandler() gives. A change
  * sends wxEVT_CHOICE with the new index as its int and the choice as its string. Its label names the row and the
- * choice ("Fill Style: Solid"), which is what a screen reader announces.
+ * choice ("Fill Style: Solid"), which is what a screen reader announces. A segmented row given short forms
+ * (SetShortChoices()) shows them in every segment once a full name no longer fits its own (RowChoiceShowsShortForms());
+ * the tooltip over a segment names its choice in full.
  */
 class ROW_CHOICE_CONTROL : public wxControl
 {
@@ -91,6 +101,15 @@ public:
     /// Show \a aIndex as chosen, sending no event.
     void SetSelection( int aIndex );
 
+    /// The short form of each choice, in the same order; empty, or of another count, for none.
+    void SetShortChoices( const wxArrayString& aShortChoices );
+
+    /// Whether the segments show the short forms at the control's present width and font.
+    bool IsShowingShortChoices() const;
+
+    /// The name segment \a aIndex shows before any cutting short: its short form or its full name.
+    wxString ShownChoice( int aIndex ) const;
+
     /// The choice under \a aPoint, in the control's own coordinates, or -1; for a drop-down, -1 always.
     int ChoiceAt( const wxPoint& aPoint ) const;
 
@@ -105,6 +124,7 @@ protected:
 private:
     void onPaint( wxPaintEvent& aEvent );
     void onLeftDown( wxMouseEvent& aEvent );
+    void onMotion( wxMouseEvent& aEvent );
     void onKeyDown( wxKeyEvent& aEvent );
     void onFocus( wxFocusEvent& aEvent );
 
@@ -118,10 +138,15 @@ private:
     /// The left edge of each segment, and the right edge of the last.
     std::vector<int> segmentEdges() const;
 
+    /// The space between a segment's edge and its name
+    int segmentPadding() const;
+
     STYLE         m_style;
     wxString      m_rowName;
     wxArrayString m_choices;
+    wxArrayString m_shortChoices;
     int           m_selection = 0;
+    int           m_toolTipChoice = -1; ///< The segment the tooltip names, or -1 for the row's name
 
     std::function<void( bool aIsDown )> m_leave;
 };

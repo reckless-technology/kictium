@@ -2618,7 +2618,13 @@ a dark one until it stands at least 3:1 from the others by luminance (`RowChoice
 black, white or the panel's text color, whichever is at least 4.5:1 on its fill; the `RowChoiceControl` test checks both
 on the house and platform themes. The control's label names the row and the choice ("Fill Style: Solid"), which a screen
 reader announces where the platform gives a drawn control's label to one. Hatch Mode's buttons take the whole row, as
-its four names do not fit beside a label, so the row's label is the control's tooltip.
+its four names do not fit beside a label. Where even the whole row is too narrow for them, as in the pane's default
+width, every button shows its short form instead (90°, 45°, Horiz., Vert.; the row's `shortChoices`): all or none, so
+the row reads as one, and switched as soon as any full name with its padding (6 pixels each side, scaled for the
+display) is wider than its own button, measured in the control's font, so it follows the display's scale and a
+translation's lengths (`RowChoiceShowsShortForms`). A wide pane shows the full names, as Altium does. A button's tooltip
+and the control's label keep the full name ("Hatch Mode: 90 Degree"). A name that still does not fit, short form or none
+given, ends in an ellipsis.
 
 Pour Over is a drop-down across the whole row (`WIDE_LIST`), so its longest choice shows whole; a click, Enter, Space,
 F4 or Alt+Down opens its list, and Left and Right step the choice.

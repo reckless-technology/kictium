@@ -112,6 +112,22 @@ int RowChoiceAfterKey( int aSelection, int aCount, int aKeyCode )
 }
 
 
+bool RowChoiceShowsShortForms( const std::vector<int>& aNameWidths, const std::vector<int>& aSegmentWidths,
+                               int aPadding )
+{
+    if( aSegmentWidths.size() < aNameWidths.size() )
+        return true;
+
+    for( size_t ii = 0; ii < aNameWidths.size(); ++ii )
+    {
+        if( aNameWidths[ii] + 2 * aPadding > aSegmentWidths[ii] )
+            return true;
+    }
+
+    return false;
+}
+
+
 ROW_CHOICE_CONTROL::ROW_CHOICE_CONTROL( wxWindow* aParent, STYLE aStyle, const wxString& aName,
                                         const wxArrayString& aChoices ) :
         wxControl( aParent, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxBORDER_NONE | wxWANTS_CHARS ),
@@ -127,6 +143,7 @@ ROW_CHOICE_CONTROL::ROW_CHOICE_CONTROL( wxWindow* aParent, STYLE aStyle, const w
     Bind( wxEVT_PAINT, &ROW_CHOICE_CONTROL::onPaint, this );
     Bind( wxEVT_LEFT_DOWN, &ROW_CHOICE_CONTROL::onLeftDown, this );
     Bind( wxEVT_LEFT_DCLICK, &ROW_CHOICE_CONTROL::onLeftDown, this );
+    Bind( wxEVT_MOTION, &ROW_CHOICE_CONTROL::onMotion, this );
     Bind( wxEVT_KEY_DOWN, &ROW_CHOICE_CONTROL::onKeyDown, this );
     Bind( wxEVT_SET_FOCUS, &ROW_CHOICE_CONTROL::onFocus, this );
     Bind( wxEVT_KILL_FOCUS, &ROW_CHOICE_CONTROL::onFocus, this );
@@ -141,6 +158,49 @@ void ROW_CHOICE_CONTROL::SetSelection( int aIndex )
     m_selection = aIndex;
     updateLabel();
     Refresh();
+}
+
+
+void ROW_CHOICE_CONTROL::SetShortChoices( const wxArrayString& aShortChoices )
+{
+    m_shortChoices = aShortChoices.size() == m_choices.size() ? aShortChoices : wxArrayString();
+    Refresh();
+}
+
+
+bool ROW_CHOICE_CONTROL::IsShowingShortChoices() const
+{
+    if( m_style != STYLE::SEGMENTED || m_shortChoices.empty() )
+        return false;
+
+    std::vector<int> edges = segmentEdges();
+    std::vector<int> nameWidths;
+    std::vector<int> segmentWidths;
+
+    for( size_t ii = 0; ii < m_choices.size(); ++ii )
+    {
+        nameWidths.push_back( GetTextExtent( m_choices[ii] ).x );
+
+        if( ii + 1 < edges.size() )
+            segmentWidths.push_back( edges[ii + 1] - edges[ii] );
+    }
+
+    return RowChoiceShowsShortForms( nameWidths, segmentWidths, segmentPadding() );
+}
+
+
+wxString ROW_CHOICE_CONTROL::ShownChoice( int aIndex ) const
+{
+    if( aIndex < 0 || aIndex >= static_cast<int>( m_choices.size() ) )
+        return wxString();
+
+    return IsShowingShortChoices() ? m_shortChoices[aIndex] : m_choices[aIndex];
+}
+
+
+int ROW_CHOICE_CONTROL::segmentPadding() const
+{
+    return FromDIP( 6 );
 }
 
 
@@ -198,7 +258,7 @@ void ROW_CHOICE_CONTROL::onPaint( wxPaintEvent& aEvent [[maybe_unused]] )
 {
     wxAutoBufferedPaintDC dc( this );
     const wxSize          size = GetClientSize();
-    const int             padding = FromDIP( 6 );
+    const int             padding = segmentPadding();
 
     ROW_CHOICE_COLORS colors = RowChoiceColors( COLOR4D( GetBackgroundColour() ),
                                                 COLOR4D( wxSystemSettings::GetColour( wxSYS_COLOUR_HIGHLIGHT ) ),
@@ -215,6 +275,7 @@ void ROW_CHOICE_CONTROL::onPaint( wxPaintEvent& aEvent [[maybe_unused]] )
     if( m_style == STYLE::SEGMENTED )
     {
         std::vector<int> edges = segmentEdges();
+        bool             isShort = IsShowingShortChoices();
 
         for( size_t ii = 0; ii < m_choices.size() && ii + 1 < edges.size(); ++ii )
         {
@@ -227,7 +288,7 @@ void ROW_CHOICE_CONTROL::onPaint( wxPaintEvent& aEvent [[maybe_unused]] )
                 dc.DrawRectangle( segment );
             }
 
-            wxString name = wxControl::Ellipsize( m_choices[ii], dc, wxELLIPSIZE_END,
+            wxString name = wxControl::Ellipsize( isShort ? m_shortChoices[ii] : m_choices[ii], dc, wxELLIPSIZE_END,
                                                   std::max( 0, segment.width - 2 * padding ) );
             dc.SetTextForeground( ( isChosen ? colors.chosenText : colors.text ).ToColour() );
             wxSize extent = dc.GetTextExtent( name );
@@ -288,6 +349,20 @@ void ROW_CHOICE_CONTROL::onLeftDown( wxMouseEvent& aEvent )
     {
         openList();
     }
+}
+
+
+void ROW_CHOICE_CONTROL::onMotion( wxMouseEvent& aEvent )
+{
+    int index = ChoiceAt( aEvent.GetPosition() );
+
+    if( index != m_toolTipChoice )
+    {
+        m_toolTipChoice = index;
+        SetToolTip( index >= 0 ? m_rowName + wxS( ": " ) + m_choices[index] : m_rowName );
+    }
+
+    aEvent.Skip();
 }
 
 
