@@ -21,7 +21,8 @@
 #include <pcb_edit_frame.h>
 #include <board_design_settings.h>
 #include <dialogs/dialog_text_entry.h>
-#include <dialogs/panel_setup_constraint_rules.h>
+#include <dialogs/rules_page_host.h>
+#include <drc/rule_editor/drc_constraint_sections.h>
 #include <panel_setup_mask_and_paste.h>
 #include <widgets/paged_dialog.h>
 
@@ -55,21 +56,21 @@ PANEL_SETUP_MASK_AND_PASTE::PANEL_SETUP_MASK_AND_PASTE( wxWindow* aParentWindow,
 
     // These two are the values the mask rules are read against, so they are set with those rules.
     // The paste clearance stays here, because one control holds it and its ratio together.
-    m_maskExpansionPage = PANEL_SETUP_CONSTRAINT_RULES::PageEditingDefault( wxS( "solder_mask_expansion" ) );
-    m_maskMinWidthPage = PANEL_SETUP_CONSTRAINT_RULES::PageEditingDefault( wxS( "solder_mask_min_width" ) );
+    m_maskExpansionKind = DRC_CONSTRAINT_SECTIONS::KindEditingDefault( wxS( "solder_mask_expansion" ) );
+    m_maskMinWidthKind = DRC_CONSTRAINT_SECTIONS::KindEditingDefault( wxS( "solder_mask_min_width" ) );
 
-    if( !m_maskExpansionPage.IsEmpty() )
-        PANEL_SETUP_CONSTRAINT_RULES::LinkToPage( m_maskMarginCtrl, m_maskExpansionPage, 0 );
+    if( m_maskExpansionKind )
+        RULES_PAGE_HOST::LinkToKind( m_maskMarginCtrl, *m_maskExpansionKind, 0 );
 
-    if( !m_maskMinWidthPage.IsEmpty() )
-        PANEL_SETUP_CONSTRAINT_RULES::LinkToPage( m_maskMinWidthCtrl, m_maskMinWidthPage, 0 );
+    if( m_maskMinWidthKind )
+        RULES_PAGE_HOST::LinkToKind( m_maskMinWidthCtrl, *m_maskMinWidthKind, 0 );
 
     // Only the absolute part of this control is a constraint a rule page holds; the ratio is a
     // constraint of its own with no page, so it is only ever set here
-    m_pasteMarginPage = PANEL_SETUP_CONSTRAINT_RULES::PageEditingDefault( wxS( "solder_paste_margin" ) );
+    m_pasteMarginKind = DRC_CONSTRAINT_SECTIONS::KindEditingDefault( wxS( "solder_paste_margin" ) );
 
-    if( !m_pasteMarginPage.IsEmpty() )
-        PANEL_SETUP_CONSTRAINT_RULES::LinkToPage( m_pasteMarginCtrl, m_pasteMarginPage, 0 );
+    if( m_pasteMarginKind )
+        RULES_PAGE_HOST::LinkToKind( m_pasteMarginCtrl, *m_pasteMarginKind, 0 );
 }
 
 

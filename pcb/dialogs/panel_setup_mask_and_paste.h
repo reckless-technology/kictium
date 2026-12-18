@@ -20,7 +20,10 @@
 
 #pragma once
 
+#include <optional>
+
 #include <board.h>
+#include <drc/rule_editor/drc_rule_kinds.h>
 #include <widgets/unit_binder.h>
 #include <widgets/margin_offset_binder.h>
 #include <widgets/paged_dialog.h>
@@ -88,9 +91,9 @@ private:
     MARGIN_OFFSET_BINDER m_pasteMargin;
 
     /// The rule pages that also hold these values, where they do
-    wxString m_maskExpansionPage;
-    wxString m_maskMinWidthPage;
-    wxString m_pasteMarginPage;
+    std::optional<DRC_RULE_KIND_ID> m_maskExpansionKind;
+    std::optional<DRC_RULE_KIND_ID> m_maskMinWidthKind;
+    std::optional<DRC_RULE_KIND_ID> m_pasteMarginKind;
 
     /// The values as this page last read them, so an untouched field does not write back over
     /// an edit made on the page that also holds it

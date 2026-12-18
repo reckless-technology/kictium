@@ -28,8 +28,8 @@
 #include <panel_setup_constraints_base.h>
 #include <pcb_edit_frame.h>
 #include <widgets/field_warning_icon.h>
-#include <dialogs/constraint_rules_list.h>
-#include <dialogs/panel_setup_constraint_rules.h>
+#include <dialogs/rules_page_host.h>
+#include <drc/rule_editor/drc_constraint_sections.h>
 #include <drc/rule_editor/drc_re_panel_matcher.h>
 #include <drc/rule_editor/drc_rule_document.h>
 #include <widgets/paged_dialog.h>
@@ -212,20 +212,6 @@ private:
 };
 
 
-/**
- * Selects the tree page holding a constraint's rules and opens one of them in its editor.
- */
-void openRuleInEditor( wxWindow* aContext, const wxString& aTitle, DRC_RULE_EDITOR_CONSTRAINT_NAME aType, int aIndex )
-{
-    PAGED_DIALOG* dialog = PAGED_DIALOG::GetDialog( aContext );
-
-    if( !dialog )
-        return;
-
-    if( auto* page = dynamic_cast<PANEL_SETUP_CONSTRAINT_RULES*>( dialog->ShowPage( aTitle ) ) )
-        page->ShowRule( aType, aIndex );
-}
-
 } // namespace
 
 
@@ -273,13 +259,13 @@ PANEL_SETUP_CONSTRAINTS::PANEL_SETUP_CONSTRAINTS( wxWindow* aParentWindow, PCB_E
     m_stCircleToPolyWarning->SetFont( KIUI::GetSmallInfoFont( this ).Italic() );
 
     // The spoke count is a spin control, so it is not one of the bound fields below
-    m_spokeCountPage = PANEL_SETUP_CONSTRAINT_RULES::PageEditingDefault( wxS( "min_resolved_spokes" ) );
+    m_spokeCountKind = DRC_CONSTRAINT_SECTIONS::KindEditingDefault( wxS( "min_resolved_spokes" ) );
 
     wxSize ctrlSize = m_minResolvedSpokeCountCtrl->GetSize();
     ctrlSize.x = KIUI::GetTextSize( wxT( "XXX" ), m_minResolvedSpokeCountCtrl ).x;
 
     // The link sits inside the field, and this one is otherwise only as wide as its count
-    if( !m_spokeCountPage.IsEmpty() )
+    if( m_spokeCountKind )
         ctrlSize.x = m_minResolvedSpokeCountCtrl->GetBestSize().x + FromDIP( 24 );
 
     m_minResolvedSpokeCountCtrl->SetMinSize( ctrlSize );
@@ -325,8 +311,8 @@ PANEL_SETUP_CONSTRAINTS::PANEL_SETUP_CONSTRAINTS( wxWindow* aParentWindow, PCB_E
 
         // The value stays editable here, so one icon gathers everywhere else it is read from:
         // the rules written against it, the net classes setting their own, and the rule page
-        bool readElsewhere = !PANEL_SETUP_CONSTRAINT_RULES::PageEditingDefault( field.m_Setting ).IsEmpty()
-                             || PANEL_SETUP_CONSTRAINT_RULES::RulesCanOverride( field.m_Setting, nullptr );
+        bool readElsewhere = DRC_CONSTRAINT_SECTIONS::KindEditingDefault( field.m_Setting ).has_value()
+                             || DRC_CONSTRAINT_SECTIONS::RulesCanOverride( field.m_Setting, nullptr );
 
         // The icon that is always there holds the field's edge, so it sits clear of the value, and
         // a warning, which comes and goes, takes the slot beside it
@@ -374,8 +360,8 @@ PANEL_SETUP_CONSTRAINTS::PANEL_SETUP_CONSTRAINTS( wxWindow* aParentWindow, PCB_E
                                 } );
     }
 
-    if( !m_spokeCountPage.IsEmpty() )
-        PANEL_SETUP_CONSTRAINT_RULES::LinkToPage( m_minResolvedSpokeCountCtrl, m_spokeCountPage, 0 );
+    if( m_spokeCountKind )
+        RULES_PAGE_HOST::LinkToKind( m_minResolvedSpokeCountCtrl, *m_spokeCountKind, 0 );
 
     Bind(
             wxEVT_TIMER,
@@ -603,15 +589,15 @@ void PANEL_SETUP_CONSTRAINTS::showOverridingRules( const wxString& aSetting, wxW
     DRC_CONSTRAINT_T constraint = NULL_CONSTRAINT;
     std::vector<int> indices;
 
-    if( PANEL_SETUP_CONSTRAINT_RULES::RulesCanOverride( aSetting, &constraint ) )
+    if( DRC_CONSTRAINT_SECTIONS::RulesCanOverride( aSetting, &constraint ) )
         indices = m_document->IndicesSetting( constraint );
 
     const NET_SETTINGS&                        netSettings = *m_Frame->Prj().GetProjectFile().NetSettings();
     const std::map<int, std::vector<wxString>> netclasses =
-            PANEL_SETUP_CONSTRAINT_RULES::NetclassValuesFor( aSetting, netSettings );
-    const wxString defaultsPage = PANEL_SETUP_CONSTRAINT_RULES::PageEditingDefault( aSetting );
+            DRC_CONSTRAINT_SECTIONS::NetclassValuesFor( aSetting, netSettings );
+    const std::optional<DRC_RULE_KIND_ID> defaultsKind = DRC_CONSTRAINT_SECTIONS::KindEditingDefault( aSetting );
 
-    if( indices.empty() && netclasses.empty() && defaultsPage.IsEmpty() )
+    if( indices.empty() && netclasses.empty() && !defaultsKind )
         return;
 
     OVERRIDING_RULES_POPUP* popup = new OVERRIDING_RULES_POPUP( this );
@@ -630,8 +616,7 @@ void PANEL_SETUP_CONSTRAINTS::showOverridingRules( const wxString& aSetting, wxW
         // A rule kept as text is listed on the page of the constraint it sets
         DRC_RULE_EDITOR_CONSTRAINT_NAME type =
                 entry.panelType == CUSTOM_RULE ? matcher.GetHomePanel( constraint ) : entry.panelType;
-        wxString page = PANEL_SETUP_CONSTRAINT_RULES::PageTitleFor( type );
-        wxString value = CONSTRAINT_RULES_LIST::ConstraintText( entry, type, m_Frame );
+        wxString value = DRC_CONSTRAINT_SECTIONS::ConstraintText( entry, type, m_Frame );
         wxString detail;
 
         if( entry.condition.IsEmpty() && entry.layerSource.IsEmpty() )
@@ -644,15 +629,16 @@ void PANEL_SETUP_CONSTRAINTS::showOverridingRules( const wxString& aSetting, wxW
             detail = wxString::Format( _( "%s, on %s where %s" ), value, entry.layerSource, entry.condition );
 
         popup->AddEntry( entry.ruleName, detail,
-                         [this, page, type, index]()
+                         [this, index]()
                          {
-                             openRuleInEditor( this, page, type, index );
+                             if( RULES_PAGE_HOST* host = RULES_PAGE_HOST::Find( this ) )
+                                 host->ShowDocumentRule( index );
                          } );
     }
 
     // A net class sets its own value instead of displacing the board one, which stays the
-    // minimum, so these are listed apart from the rules. They are all set in one place, so each
-    // row opens that page rather than a class of its own.
+    // minimum, so these are listed apart from the rules. Each row opens the first of its classes in the table of
+    // the kind of rule that holds the value.
     if( !netclasses.empty() )
     {
         popup->AddHeading( _( "Net class values" ) );
@@ -670,22 +656,24 @@ void PANEL_SETUP_CONSTRAINTS::showOverridingRules( const wxString& aSetting, wxW
             }
 
             popup->AddEntry( classes, m_Frame->StringFromValue( value, true ),
-                             [this]()
+                             [this, kind = defaultsKind, netclass = names.front()]()
                              {
-                                 if( PAGED_DIALOG* dialog = PAGED_DIALOG::GetDialog( this ) )
-                                     dialog->ShowPage( _( "Net Classes" ) );
+                                 RULES_PAGE_HOST* host = RULES_PAGE_HOST::Find( this );
+
+                                 if( host && kind )
+                                     host->ShowNetClassValue( *kind, netclass );
                              } );
         }
     }
 
     // The same value is set on that page too, so the popup is also the way to reach it
-    if( !defaultsPage.IsEmpty() )
+    if( defaultsKind )
     {
-        popup->AddLink( wxString::Format( _( "Edit on the %s page" ), defaultsPage ),
-                        [this, defaultsPage]()
+        popup->AddLink( wxString::Format( _( "Edit on the %s page" ), DRC_RULE_KINDS::Get( *defaultsKind ).GetName() ),
+                        [this, kind = *defaultsKind]()
                         {
-                            if( PAGED_DIALOG* dialog = PAGED_DIALOG::GetDialog( this ) )
-                                dialog->ShowPage( defaultsPage );
+                            if( RULES_PAGE_HOST* host = RULES_PAGE_HOST::Find( this ) )
+                                host->ShowKind( kind );
                         } );
     }
 

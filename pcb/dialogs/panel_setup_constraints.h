@@ -21,17 +21,18 @@
 #ifndef PANEL_SETUP_CONSTRAINTS_H
 #define PANEL_SETUP_CONSTRAINTS_H
 
+#include <optional>
 #include <vector>
 
 #include <wx/timer.h>
 
 #include <board_design_settings.h>
+#include <drc/rule_editor/drc_rule_kinds.h>
 #include <widgets/unit_binder.h>
 #include <panel_setup_constraints_base.h>
 
 class DRC_RULE_DOCUMENT;
 class FIELD_WARNING_ICON;
-class PAGED_DIALOG;
 class PCB_EDIT_FRAME;
 class wxCommandEvent;
 class wxPopupTransientWindow;
@@ -137,8 +138,8 @@ private:
     BOARD_DESIGN_SETTINGS* m_BrdSettings;
     DRC_RULE_DOCUMENT*     m_document;
 
-    /// The rule page that also holds the spoke count, a spin control rather than a bound field
-    wxString m_spokeCountPage;
+    /// The kind of rule that also holds the spoke count, a spin control rather than a bound field
+    std::optional<DRC_RULE_KIND_ID> m_spokeCountKind;
 
     /// The spoke count as this page last read it
     int                           m_spokeCountLoaded = 0;
