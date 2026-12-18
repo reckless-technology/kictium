@@ -32,7 +32,8 @@ SEARCH_PANE_LISTVIEW::SEARCH_PANE_LISTVIEW( const std::shared_ptr<SEARCH_HANDLER
         m_handler( aHandler ),
         m_sortCol( -1 ),
         m_sortAscending( true ),
-        m_selectionDirty( false )
+        m_selectionDirty( false ),
+        m_sortIndicator( this )
 {
     SetItemCount( 0 );
 
@@ -137,7 +138,7 @@ void SEARCH_PANE_LISTVIEW::OnColClicked( wxListEvent& aEvent )
         m_sortCol = aEvent.GetColumn();
     }
 
-    ShowSortIndicator( m_sortCol, m_sortAscending );
+    m_sortIndicator.Show( m_sortCol, m_sortAscending );
 
     std::vector<long> selection = Sort();
 

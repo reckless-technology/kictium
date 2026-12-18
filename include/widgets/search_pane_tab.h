@@ -26,6 +26,7 @@
 #include <wx/listctrl.h>
 #include <wx/sizer.h>
 #include <wx/panel.h>
+#include <widgets/list_sort_indicator.h>
 
 class SEARCH_HANDLER;
 
@@ -62,6 +63,7 @@ private:
     int                             m_sortCol;
     bool                            m_sortAscending;
     bool                            m_selectionDirty;
+    LIST_SORT_INDICATOR             m_sortIndicator;
 };
 
 
