@@ -38,6 +38,8 @@ class EDA_ITEM;
 class PROPERTY_BASE;
 class BITMAP_BUTTON;
 class wxPropertyGridEvent;
+class ROW_CHOICE_CONTROL;
+class WX_GRID;
 class wxStaticText;
 
 enum class BITMAPS : unsigned int;
@@ -94,6 +96,12 @@ public:
     /// The document row with this key, as the grid last built it, or nullptr.
     const DOCUMENT_PROPERTY* FindDocumentProperty( const wxString& aKey ) const;
 
+    /// The control over the full-width document row with this key, as the grid last built it, or nullptr.
+    ROW_CHOICE_CONTROL* FindRowControl( const wxString& aKey ) const;
+
+    /// The table below the document rows, as the panel last read it; empty when none is shown.
+    const DOCUMENT_TABLE& DocumentTable() const { return m_documentTable; }
+
     /**
      * Re-read every document row from the real settings and update the rows that changed; rebuild the grid when
      * the set of rows or a row's choices changed.  Does nothing unless the grid shows the document properties.
@@ -109,6 +117,9 @@ protected:
 
     /// The caption over the document properties, e.g. "Board".
     virtual wxString documentTitle() { return wxEmptyString; }
+
+    /// The read-only table shown below the document rows, e.g. a pour's corners while its placement is paused.
+    virtual DOCUMENT_TABLE documentTable() { return {}; }
 
     /**
      * @return true when the document rows' label column is sized to the longest shown label, with the values
@@ -207,6 +218,18 @@ protected:
 
     void positionCategoryButtons();
 
+    /// Place each full-width row's control over its row, and hide those whose row is hidden or scrolled away.
+    void positionRowControls();
+
+    /// Select the shown row above (or, when \a aIsDown, below) the full-width row \a aKey, and give the grid the keys.
+    void leaveRowControl( const wxString& aKey, bool aIsDown );
+
+    /// Remove the full-width rows' controls, as the rows they cover go.
+    void clearRowControls();
+
+    /// Read documentTable() again and show it, or hide the table when there is none.
+    void refreshDocumentTable();
+
     /// Find the caption row for the given untranslated group name, if present.
     wxPGProperty* categoryForGroup( const wxString& aGroupKey ) const;
 
@@ -260,6 +283,19 @@ protected:
 
     /// The rows the grid was last built from (their closures read the real settings).
     DOCUMENT_PROPERTIES m_documentRows;
+
+    /// A control laid over a full-width document row, whose grid cell under it is empty and read-only.
+    struct ROW_CONTROL
+    {
+        wxString            key; ///< the row's key
+        ROW_CHOICE_CONTROL* control;
+    };
+
+    std::vector<ROW_CONTROL> m_rowControls;
+
+    DOCUMENT_TABLE m_documentTable;
+    wxStaticText*  m_tableCaption = nullptr;
+    WX_GRID*       m_table = nullptr;
 };
 
 

@@ -43,10 +43,19 @@ struct DOCUMENT_PROPERTY
         INFO    ///< Read-only text; read when the panel is rebuilt or refreshed in full, never polled on idle
     };
 
-    KIND     kind = KIND::INFO;
-    wxString group; ///< Untranslated category name
-    wxString key;   ///< Unique, stable name of the row
-    wxString label; ///< Translated label
+    /// How a CHOICE row is shown; the other kinds are always a cell of the grid
+    enum class PRESENTATION
+    {
+        CELL,      ///< The grid's own cell, beside the label
+        WIDE_LIST, ///< A drop-down across the whole row, so a long choice shows whole; the label is its name
+        SEGMENTED  ///< One button per choice across the whole row, the chosen one pressed; the label is its name
+    };
+
+    KIND         kind = KIND::INFO;
+    PRESENTATION presentation = PRESENTATION::CELL;
+    wxString     group; ///< Untranslated category name
+    wxString     key;   ///< Unique, stable name of the row
+    wxString     label; ///< Translated label
 
     wxArrayString choices; ///< For CHOICE, the translated choices
     wxString      toolTip; ///< Translated; shown while the pointer is over the row, e.g. why it is read-only
@@ -65,6 +74,9 @@ struct DOCUMENT_PROPERTY
     std::function<bool()> isShown;
 
     bool IsShown() const { return !isShown || isShown(); }
+
+    /// @return true when the row is a control across the whole row rather than a label and a cell
+    bool IsFullWidth() const { return kind == KIND::CHOICE && presentation != PRESENTATION::CELL; }
 
     /// @return true when the row cannot be edited
     bool IsReadOnly() const
@@ -136,5 +148,19 @@ struct DOCUMENT_PROPERTY
 };
 
 using DOCUMENT_PROPERTIES = std::vector<DOCUMENT_PROPERTY>;
+
+/**
+ * A read-only table the Properties panel shows below the document rows, under its own caption, e.g. the corners of a
+ * pour being placed (#760). Its rows are read each time the panel is rebuilt or refreshed in full.
+ */
+struct DOCUMENT_TABLE
+{
+    wxString                                            title;   ///< Translated caption
+    wxString                                            key;     ///< Unique, stable name, which the tests name
+    std::vector<wxString>                               columns; ///< Translated column headings
+    std::function<std::vector<std::vector<wxString>>()> getRows; ///< Each row's cells, one per column
+
+    bool IsEmpty() const { return columns.empty(); }
+};
 
 #endif // DOCUMENT_PROPERTIES_H

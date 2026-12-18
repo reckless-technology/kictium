@@ -77,7 +77,7 @@ DOCUMENT_PROPERTIES BuildPourFillProperties( const wxString& aGroup, const POUR_
                 } );
     };
 
-    add( ROW::Choice(
+    ROW fillStyle = ROW::Choice(
             aGroup, KEYS::FILL_STYLE, _( "Fill Style" ), POLYGON_POURS::FillStyleNames(),
             [draft]()
             {
@@ -90,7 +90,11 @@ DOCUMENT_PROPERTIES BuildPourFillProperties( const wxString& aGroup, const POUR_
 
                 POLYGON_POURS::SetFillStyle( *draft, static_cast<POUR_FILL_STYLE>( aIndex ) );
                 changed();
-            } ) );
+            } );
+
+    // Altium's three buttons, each showing its own fields beneath
+    fillStyle.presentation = ROW::PRESENTATION::SEGMENTED;
+    add( std::move( fillStyle ) );
 
     // Solid
     auto isSolid = shownFor( draft, { POUR_FILL_STYLE::SOLID } );
@@ -230,24 +234,27 @@ DOCUMENT_PROPERTIES BuildPourFillProperties( const wxString& aGroup, const POUR_
                  } ),
          isHatchedOrNone );
 
-    add( ROW::Choice(
-                 aGroup, KEYS::HATCH_MODE, _( "Hatch Mode" ), POLYGON_POURS::HatchModeNames(),
-                 [draft]()
-                 {
-                     std::optional<POLYGON_POURS::HATCH_MODE> mode =
-                             POLYGON_POURS::HatchModeFor( draft->m_hatchFillLines, draft->m_HatchOrientation );
-                     return mode ? static_cast<int>( *mode ) : 0;
-                 },
-                 [draft, changed]( int aIndex )
-                 {
-                     if( aIndex < 0 || aIndex > static_cast<int>( POLYGON_POURS::HATCH_MODE::VERTICAL ) )
-                         return;
+    ROW hatchMode = ROW::Choice(
+            aGroup, KEYS::HATCH_MODE, _( "Hatch Mode" ), POLYGON_POURS::HatchModeNames(),
+            [draft]()
+            {
+                std::optional<POLYGON_POURS::HATCH_MODE> mode =
+                        POLYGON_POURS::HatchModeFor( draft->m_hatchFillLines, draft->m_HatchOrientation );
+                return mode ? static_cast<int>( *mode ) : 0;
+            },
+            [draft, changed]( int aIndex )
+            {
+                if( aIndex < 0 || aIndex > static_cast<int>( POLYGON_POURS::HATCH_MODE::VERTICAL ) )
+                    return;
 
-                     POLYGON_POURS::ApplyHatchMode( static_cast<POLYGON_POURS::HATCH_MODE>( aIndex ),
-                                                    draft->m_hatchFillLines, draft->m_HatchOrientation );
-                     changed();
-                 } ),
-         isHatched );
+                POLYGON_POURS::ApplyHatchMode( static_cast<POLYGON_POURS::HATCH_MODE>( aIndex ),
+                                               draft->m_hatchFillLines, draft->m_HatchOrientation );
+                changed();
+            } );
+
+    // Altium's four buttons
+    hatchMode.presentation = ROW::PRESENTATION::SEGMENTED;
+    add( std::move( hatchMode ), isHatched );
 
     add( lengthRow( KEYS::MIN_PRIMITIVE, _( "Min Prim Length" ), &ZONE_SETTINGS::m_minPrimitiveLength ),
          isHatchedOrNone );
@@ -258,7 +265,7 @@ DOCUMENT_PROPERTIES BuildPourFillProperties( const wxString& aGroup, const POUR_
     pourOvers.Add( _( "Pour Over Same Net Polygons Only" ) );
     pourOvers.Add( _( "Don't Pour Over Same Net Objects" ) );
 
-    add( ROW::Choice(
+    ROW pourOver = ROW::Choice(
             aGroup, KEYS::POUR_OVER, _( "Pour Over" ), pourOvers,
             [draft]()
             {
@@ -271,7 +278,11 @@ DOCUMENT_PROPERTIES BuildPourFillProperties( const wxString& aGroup, const POUR_
 
                 draft->SetPourOver( static_cast<POUR_OVER>( aIndex ) );
                 changed();
-            } ) );
+            } );
+
+    // Across the whole row, so the longest choice shows whole, as Altium's drop-down does
+    pourOver.presentation = ROW::PRESENTATION::WIDE_LIST;
+    add( std::move( pourOver ) );
 
     add( ROW::Bool(
             aGroup, KEYS::DEAD_COPPER, _( "Remove Dead Copper" ),
@@ -296,4 +307,38 @@ DOCUMENT_PROPERTIES BuildPourFillProperties( const wxString& aGroup, const POUR_
     add( std::move( voidRotation ) );
 
     return rows;
+}
+
+
+std::vector<std::vector<wxString>> PourOutlineVertexRows( const std::vector<VECTOR2I>& aCorners,
+                                                          const POUR_OUTLINE_FORMATS&  aFormats )
+{
+    std::vector<std::vector<wxString>> rows;
+
+    for( size_t ii = 0; ii < aCorners.size(); ++ii )
+    {
+        const VECTOR2I& corner = aCorners[ii];
+
+        // Placement makes straight corners only, so every corner's arc angle is 0
+        rows.push_back( { wxString::Format( wxS( "%zu" ), ii + 1 ), aFormats.x ? aFormats.x( corner.x ) : wxString(),
+                          aFormats.y ? aFormats.y( corner.y ) : wxString(),
+                          aFormats.angle ? aFormats.angle( 0.0 ) : wxString() } );
+    }
+
+    return rows;
+}
+
+
+DOCUMENT_TABLE BuildPourOutlineTable( std::function<std::vector<VECTOR2I>()> aCorners, POUR_OUTLINE_FORMATS aFormats )
+{
+    DOCUMENT_TABLE table;
+    table.title = _( "Outline Vertices" );
+    table.key = POUR_FILL_KEYS::OUTLINE_VERTICES;
+    table.columns = { _( "Index" ), _( "X" ), _( "Y" ), _( "Arc Angle" ) };
+    table.getRows = [corners = std::move( aCorners ), formats = std::move( aFormats )]()
+    {
+        return PourOutlineVertexRows( corners ? corners() : std::vector<VECTOR2I>(), formats );
+    };
+
+    return table;
 }

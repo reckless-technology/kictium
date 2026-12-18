@@ -16,10 +16,12 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """
 The fill fields of a paused polygon pour (P G, Tab, #298), as Altium's (21.7.2, the answer recorded on #298 on
-2026-12-16). Captured: the Properties panel paused with Solid's fields (Remove Islands Less Than and its area, Arc
-Approximation, Remove Necks Less Than and its width) and the rows for every style (Pour Over, Remove Dead Copper,
-Optimal Void Rotation); then, Hatched chosen in Fill Style, the panel with Hatched's fields (Track Width, Grid Size,
-Surround Pad With, Hatch Mode, Min Prim Length) instead of Solid's.
+2026-12-16), with Fill Style as Altium's three buttons (#760). Captured: the Properties panel paused with Solid's
+fields (Remove Islands Less Than and its area, Arc Approximation, Remove Necks Less Than and its width), the rows for
+every style (Pour Over across the whole row, Remove Dead Copper, Optimal Void Rotation) and the Outline Vertices table,
+empty before the first corner; then, None's button clicked, the panel with None's fields (Track Width, Surround Pad
+With, Min Prim Length) in their place; then, Left pressed on the buttons, Hatched chosen and its fields (Track Width,
+Grid Size, Surround Pad With, Hatch Mode's four buttons, Min Prim Length).
 
 The Fill Style row's place in the panel is an estimate, below Layer and Name.
 """
@@ -30,12 +32,12 @@ import sys
 sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
 import kicad_ui_harness as harness
-from case_polygon_pour_tab_pause import LAYER_ARROW, LAYER_VALUE, LIST_ITEM_STEP, POINTER
+from case_polygon_pour_tab_pause import LAYER_ARROW, LAYER_VALUE, POINTER
 
-# The Fill Style row, two rows below Layer (Layer, Name, Fill Style), relative to the panel's top left
+# The Fill Style row, two rows below Layer (Layer, Name, Fill Style), relative to the panel's top left. Its buttons
+# span the row, so a point at the row's right end, where Layer's arrow is, is on the last button, None.
 ROW_HEIGHT = 25
-FILL_STYLE_VALUE = ( LAYER_VALUE[0], LAYER_VALUE[1] + 2 * ROW_HEIGHT )
-FILL_STYLE_ARROW = ( LAYER_ARROW[0], LAYER_ARROW[1] + 2 * ROW_HEIGHT )
+FILL_STYLE_NONE = ( LAYER_ARROW[0], LAYER_VALUE[1] + 2 * ROW_HEIGHT )
 
 
 def case( session, arguments ):
@@ -49,15 +51,18 @@ def case( session, arguments ):
     session.wait_idle( panel )
     session.check_picture( 'paused_fill_solid', panel )
 
-    # Hatched, the second item of the Fill Style list: its fields take Solid's place
+    # None's button: its fields take Solid's place at once
     solid = session.capture( 'paused_fill_solid_again', panel )
-    session.click( panel[0] + FILL_STYLE_VALUE[0], panel[1] + FILL_STYLE_VALUE[1] )
-    session.wait_idle( panel )
-    session.click( panel[0] + FILL_STYLE_ARROW[0], panel[1] + FILL_STYLE_ARROW[1] )
-    session.wait_idle( panel )
-    session.click( panel[0] + FILL_STYLE_VALUE[0], panel[1] + FILL_STYLE_VALUE[1] + LIST_ITEM_STEP )
+    session.click( panel[0] + FILL_STYLE_NONE[0], panel[1] + FILL_STYLE_NONE[1] )
     session.wait_for_change( panel, solid )
     session.move( *POINTER )
+    session.wait_idle( panel )
+    session.check_picture( 'paused_fill_none', panel )
+
+    # The buttons keep the focus the click gave them: Left chooses the button before, Hatched
+    none = session.capture( 'paused_fill_none_again', panel )
+    session.key( 'Left' )
+    session.wait_for_change( panel, none )
     session.wait_idle( panel )
     session.check_picture( 'paused_fill_hatched', panel )
 

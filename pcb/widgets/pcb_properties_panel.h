@@ -53,9 +53,10 @@ public:
 
     /**
      * Show \a aRows under \a aTitle in place of the board's own properties, while a placement is paused (Altium's
-     * Tab, #298). They show while nothing is selected.
+     * Tab, #298), with \a aTable below them when it is not empty (a pour's corners, #760). They show while nothing is
+     * selected.
      */
-    void ShowPlacementProperties( const wxString& aTitle, DOCUMENT_PROPERTIES aRows );
+    void ShowPlacementProperties( const wxString& aTitle, DOCUMENT_PROPERTIES aRows, DOCUMENT_TABLE aTable = {} );
 
     /// Go back to the board's own properties.
     void HidePlacementProperties();
@@ -66,11 +67,13 @@ public:
 private:
     wxString            m_placementTitle;
     DOCUMENT_PROPERTIES m_placementRows;
+    DOCUMENT_TABLE      m_placementTable;
 
 protected:
     /// The board's own properties, shown while nothing is selected in the board editor
     DOCUMENT_PROPERTIES documentProperties() override;
     wxString            documentTitle() override;
+    DOCUMENT_TABLE      documentTable() override;
 
     /// A placement's labels are shown whole, with the values given the rest: a paused pour's labels are long
     bool doesFitLabelColumn() const override { return IsShowingPlacementProperties(); }
