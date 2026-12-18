@@ -107,3 +107,10 @@ KIGFX::COLOR4D LiveHighlightCasingColor( const KIGFX::COLOR4D& aOutline )
 
     return againstBlack >= againstWhite ? KIGFX::COLOR4D::BLACK : KIGFX::COLOR4D::WHITE;
 }
+
+
+bool LiveHighlightIsFrameCostly( int64_t aTickLateMilliseconds, int64_t aProcessorMilliseconds )
+{
+    return aTickLateMilliseconds > LIVE_HIGHLIGHT_SLOW_TICK_MILLISECONDS
+           && aProcessorMilliseconds >= LIVE_HIGHLIGHT_BUSY_TICK_MILLISECONDS;
+}

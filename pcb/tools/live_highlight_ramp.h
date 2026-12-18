@@ -84,4 +84,21 @@ double LiveHighlightKeptBrightness( double aLevel, double aKeptAtFull );
  */
 KIGFX::COLOR4D LiveHighlightCasingColor( const KIGFX::COLOR4D& aOutline );
 
+/// A timer tick this much later than the last one is a candidate for ending a ramp at once
+constexpr int64_t LIVE_HIGHLIGHT_SLOW_TICK_MILLISECONDS = 100;
+
+/// ... and only if the interface thread also used at least this much processor time since: frames that cost
+constexpr int64_t LIVE_HIGHLIGHT_BUSY_TICK_MILLISECONDS = 50;
+
+/**
+ * Whether a ramp should end at once because drawing its frames costs more than the ramp can show. A late tick alone is
+ * not that: on a machine another job keeps busy the editor is starved of a processor, its timer fires late and its
+ * frames are cheap, and ending the ramp then would snap the highlight away with no ramp at all (#754). The cost
+ * shows in the processor time the interface thread used between the ticks (not the process's, whose drawing threads
+ * spin while they wait for a processor): a late tick that used little of it only waited.
+ * @param aTickLateMilliseconds The wall time since the last tick.
+ * @param aProcessorMilliseconds The processor time the interface thread used over the same wall time.
+ */
+bool LiveHighlightIsFrameCostly( int64_t aTickLateMilliseconds, int64_t aProcessorMilliseconds );
+
 #endif // LIVE_HIGHLIGHT_RAMP_H
