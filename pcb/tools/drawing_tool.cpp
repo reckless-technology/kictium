@@ -3886,6 +3886,7 @@ int DRAWING_TOOL::DrawZone( const TOOL_EVENT& aEvent )
             pourFrame ? dynamic_cast<PCB_PROPERTIES_PANEL*>( pourFrame->GetPropertiesPanel() ) : nullptr;
     std::unique_ptr<PAUSE_SYMBOL> pauseSymbol;
     bool                          isPaused = false;
+    bool                          isPanelOpenedByPause = false; ///< the pause showed a hidden Properties panel
 
     // The pour being placed, or null before its first corner
     auto pourBeingPlaced = [&]() -> ZONE*
@@ -4042,7 +4043,9 @@ int DRAWING_TOOL::DrawZone( const TOOL_EVENT& aEvent )
         // The panel shows the selection when there is one, and the pour just placed is selected
         m_toolMgr->RunAction( ACTIONS::selectionClear );
 
-        if( !pourFrame->PropertiesShown() )
+        isPanelOpenedByPause = !pourFrame->PropertiesShown();
+
+        if( isPanelOpenedByPause )
             pourFrame->ToggleProperties();
 
         showPourProperties();
@@ -4120,12 +4123,25 @@ int DRAWING_TOOL::DrawZone( const TOOL_EVENT& aEvent )
             // Paused: a right-click does not close the shape
             continue;
         }
+        else if( isPaused && evt->IsCancelInteractive() )
+        {
+            // Paused: Esc resumes, as Altium's does, keeping the corners placed so far; it places, cancels and leaves
+            // nothing for Undo. The Properties panel goes if the pause showed it
+            resumePlacement();
+
+            if( isPanelOpenedByPause && pourFrame->PropertiesShown() )
+                pourFrame->ToggleProperties();
+
+            isPanelOpenedByPause = false;
+            evt->SetPassEvent( false );
+            continue;
+        }
         else if( evt->IsCancelInteractive() )
         {
-            if( started && isPlacedAsPour && evt->IsCancelFromRightClick() )
+            if( started && isPlacedAsPour )
             {
-                // With the right-click ending the command (the default), a right-click closes the pour's shape and
-                // placement stays active; Esc discards the shape
+                // A right-click (with the right-click ending the command, the default) or Esc closes the pour's shape
+                // from the corners placed so far, as Altium's does, and placement stays active
                 polyGeomMgr.SetFinished();
                 cleanup();
             }

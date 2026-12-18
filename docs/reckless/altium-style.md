@@ -2569,6 +2569,16 @@ is used for the pour placed next (`ZONE_CREATE_HELPER::PARAMS`), and is applied 
 Where Altium has three tabs, Solid, Hatched and None, this has a Fill Style choice, as the zone dialog does; Net is a
 choice of the board's nets.
 
+*Esc*, as Altium's (#298, answer recorded 2026-12-16 in Altium Designer 21.7.2):
+
+- While paused, Esc resumes placement. The corners placed so far and the rubber band from the last stay, nothing is
+  placed or cancelled, and Undo gets no step. The Properties panel is the board's again, and is hidden again if the
+  pause showed it; Altium closes its panel.
+- While placing, Esc closes the pour from the corners placed so far, as a right-click does, and placement stays
+  active; before this, Esc discarded the outline.
+
+`ui_polygon_pour_escape` checks both.
+
 In the Polygon Manager, Cancel undoes a change of Fill mode with the rest: the pour keeps its fill mode, is not marked
 modified, and leaves no step for Undo. Altium marks the pour modified at once and leaves the change for Undo; this
 difference is deliberate (decided 2026-12-15 on #298), and `ui_pour_fill_page` checks it.
