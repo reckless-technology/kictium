@@ -80,19 +80,21 @@ public:
      * @return the splitter position at which every shown row's label is drawn whole: the margin, the row's
      *         indent under its category, the label and the space the grid leaves on each side of it
      */
-    int LabelColumnFitPosition() const
+    int LabelColumnFitPosition()
     {
         int widest = 0;
 
-        for( wxPropertyGridConstIterator it = GetIterator( wxPG_ITERATE_NORMAL ); !it.AtEnd(); ++it )
+        for( wxPropertyGridIterator it = GetIterator( wxPG_ITERATE_NORMAL ); !it.AtEnd(); ++it )
         {
-            const wxPGProperty* property = *it;
+            wxPGProperty* property = *it;
 
-            if( property->IsCategory() || property->HasFlag( wxPG_PROP_HIDDEN ) )
+            if( property->IsCategory() || property->HasFlag( PG_PROP_HIDDEN ) )
                 continue;
 
-            int width = GetTextExtent( property->GetLabel() ).x + 2 * wxPG_XBEFORETEXT
-                        + ( static_cast<int>( property->GetDepth() ) - 1 ) * m_subgroup_extramargin;
+            // The grid's own measure of this row's label cell: the label, the space the grid leaves on each side of
+            // it (wxPG_XBEFORETEXT, which wxWidgets 3.3 keeps in a private header) and one subgroup margin per level
+            // of depth. A row directly under a category is drawn with no subgroup margin, so one comes off.
+            int width = GetState()->GetColumnFullWidth( property, 0 ) - m_subgroup_extramargin;
 
             widest = std::max( widest, width );
         }
