@@ -25,6 +25,11 @@
 #include <wx/filename.h>
 #include <wx/log.h>
 
+#include <atomic>
+#include <set>
+#include <thread>
+#include <vector>
+
 #ifndef __WINDOWS__
 #include <wx/scopeguard.h>
 #include <sys/stat.h>
@@ -145,6 +150,227 @@ BOOST_AUTO_TEST_CASE( DirectoryCleanupLeavesSymlinkTargetAlone )
     BOOST_CHECK_EQUAL( text.ToStdString(), "keep this directory" );
 }
 #endif
+
+
+namespace
+{
+
+wxString readAll( const wxString& aPath )
+{
+    wxFFile  content( aPath, wxS( "r" ) );
+    wxString text;
+    BOOST_REQUIRE( content.IsOpened() );
+    BOOST_REQUIRE( content.ReadAll( &text ) );
+    return text;
+}
+
+
+/// Hands out the given suffixes in order, then a fresh, unused one
+std::function<wxString()> suffixes( std::vector<wxString> aList )
+{
+    return [aList, index = size_t( 0 )]() mutable
+    {
+        return index < aList.size() ? aList[index++] : wxString::Format( wxS( "fresh%zu" ), index++ );
+    };
+}
+
+} // namespace
+
+
+BOOST_AUTO_TEST_CASE( TakenFirstNameFileIsSkippedAndLeftAlone )
+{
+    SCOPED_TEMP_PATH root;
+    BOOST_REQUIRE( root.MakeDirectory( wxS( "kicad_qa_scoped" ), 0700 ) );
+
+    const wxString prefix = wxFileName( root.Path(), wxS( "claim_" ) ).GetFullPath();
+    const wxString taken = prefix + wxS( "first" );
+
+    {
+        wxFFile content( taken, wxS( "w" ) );
+        BOOST_REQUIRE( content.IsOpened() );
+        BOOST_REQUIRE( content.Write( wxS( "not yours" ) ) );
+    }
+
+    {
+        SCOPED_TEMP_PATH made;
+        BOOST_REQUIRE( made.MakeDirectory( prefix, 0700, suffixes( { wxS( "first" ) } ) ) );
+        BOOST_CHECK( made.Path() != taken );
+        BOOST_CHECK( wxFileName::DirExists( made.Path() ) );
+    }
+
+    BOOST_CHECK( wxFileName::FileExists( taken ) );
+    BOOST_CHECK_EQUAL( readAll( taken ).ToStdString(), "not yours" );
+}
+
+
+BOOST_AUTO_TEST_CASE( TakenFirstNameDirectoryIsSkippedAndLeftAlone )
+{
+    SCOPED_TEMP_PATH root;
+    BOOST_REQUIRE( root.MakeDirectory( wxS( "kicad_qa_scoped" ), 0700 ) );
+
+    const wxString prefix = wxFileName( root.Path(), wxS( "claim_" ) ).GetFullPath();
+    const wxString taken = prefix + wxS( "first" );
+    const wxString inside = wxFileName( taken, wxS( "keep" ) ).GetFullPath();
+
+    BOOST_REQUIRE( wxFileName::Mkdir( taken, 0700, 0 ) );
+
+    {
+        wxFFile content( inside, wxS( "w" ) );
+        BOOST_REQUIRE( content.IsOpened() );
+        BOOST_REQUIRE( content.Write( wxS( "not yours" ) ) );
+    }
+
+    wxString madePath;
+
+    {
+        SCOPED_TEMP_PATH made;
+        BOOST_REQUIRE( made.MakeDirectory( prefix, 0700, suffixes( { wxS( "first" ), wxS( "first" ) } ) ) );
+        madePath = made.Path();
+        BOOST_CHECK( madePath != taken );
+        BOOST_CHECK( wxFileName::DirExists( madePath ) );
+    }
+
+    BOOST_CHECK( !wxFileName::DirExists( madePath ) );
+    BOOST_CHECK( wxFileName::DirExists( taken ) );
+    BOOST_CHECK_EQUAL( readAll( inside ).ToStdString(), "not yours" );
+}
+
+
+BOOST_AUTO_TEST_CASE( GivesUpAfterBoundedTriesWithoutTouchingWhatIsThere )
+{
+    SCOPED_TEMP_PATH root;
+    BOOST_REQUIRE( root.MakeDirectory( wxS( "kicad_qa_scoped" ), 0700 ) );
+
+    const wxString prefix = wxFileName( root.Path(), wxS( "claim_" ) ).GetFullPath();
+    const wxString taken = prefix + wxS( "same" );
+    BOOST_REQUIRE( wxFileName::Mkdir( taken, 0700, 0 ) );
+
+    int              calls = 0;
+    SCOPED_TEMP_PATH made;
+
+    {
+        wxLogNull noLog;
+        BOOST_CHECK( !made.MakeDirectory( prefix, 0700,
+                                          [&]()
+                                          {
+                                              ++calls;
+                                              return wxString( wxS( "same" ) );
+                                          } ) );
+    }
+
+    BOOST_CHECK( made.Path().IsEmpty() );
+    BOOST_CHECK_GT( calls, 1 );
+    BOOST_CHECK_LE( calls, 1000 );
+    BOOST_CHECK( wxFileName::DirExists( taken ) );
+}
+
+
+BOOST_AUTO_TEST_CASE( OtherErrorsFailAtOnce )
+{
+    SCOPED_TEMP_PATH root;
+    BOOST_REQUIRE( root.MakeDirectory( wxS( "kicad_qa_scoped" ), 0700 ) );
+
+    int       calls = 0;
+    wxLogNull noLog;
+
+    SCOPED_TEMP_PATH made;
+    BOOST_CHECK( !made.MakeDirectory( root.Path() + wxS( "/missing/claim_" ), 0700,
+                                      [&]()
+                                      {
+                                          ++calls;
+                                          return wxString( wxS( "x" ) );
+                                      } ) );
+    BOOST_CHECK_EQUAL( calls, 1 );
+}
+
+
+BOOST_AUTO_TEST_CASE( ConcurrentCallsWithOnePrefixAllSucceedWithDistinctPaths )
+{
+    constexpr int threadCount = 16;
+    constexpr int callsPerThread = 200;
+
+    std::vector<std::vector<wxString>> paths( threadCount );
+    std::atomic<int>                   failures{ 0 };
+    std::vector<std::thread>           threads;
+
+    // Every directory stays alive until all calls are done, so a repeated name would show up as a repeated path.
+    std::vector<std::vector<std::unique_ptr<SCOPED_TEMP_PATH>>> owners( threadCount );
+
+    for( int t = 0; t < threadCount; ++t )
+    {
+        threads.emplace_back(
+                [&, t]()
+                {
+                    for( int i = 0; i < callsPerThread; ++i )
+                    {
+                        auto made = std::make_unique<SCOPED_TEMP_PATH>();
+
+                        if( !made->MakeDirectory( wxS( "kicad-odb" ), 0700 ) )
+                        {
+                            ++failures;
+                            continue;
+                        }
+
+                        paths[t].push_back( made->Path() );
+                        owners[t].push_back( std::move( made ) );
+                    }
+                } );
+    }
+
+    for( std::thread& thread : threads )
+        thread.join();
+
+    BOOST_CHECK_EQUAL( failures.load(), 0 );
+
+    std::set<wxString> distinct;
+    size_t             total = 0;
+
+    for( const std::vector<wxString>& list : paths )
+    {
+        total += list.size();
+        distinct.insert( list.begin(), list.end() );
+    }
+
+    BOOST_CHECK_EQUAL( total, size_t( threadCount ) * callsPerThread );
+    BOOST_CHECK_EQUAL( distinct.size(), total );
+}
+
+
+BOOST_AUTO_TEST_CASE( AbsolutePrefixLandsBesideItsTarget )
+{
+    SCOPED_TEMP_PATH root;
+    BOOST_REQUIRE( root.MakeDirectory( wxS( "kicad_qa_scoped" ), 0700 ) );
+
+    const wxString target = wxFileName( root.Path(), wxS( "out.odb" ) ).GetFullPath();
+
+    SCOPED_TEMP_PATH made;
+    BOOST_REQUIRE( made.MakeDirectory( target + wxS( ".kicad-temp-" ), 0700 ) );
+
+    wxFileName     madeName = wxFileName::DirName( made.Path() );
+    const wxString leaf = madeName.GetDirs().back();
+    madeName.RemoveLastDir();
+
+    BOOST_CHECK_EQUAL( madeName.GetFullPath().ToStdString(),
+                       wxFileName::DirName( root.Path() ).GetFullPath().ToStdString() );
+    BOOST_CHECK( leaf.StartsWith( wxS( "out.odb.kicad-temp-" ) ) );
+    BOOST_CHECK( leaf.length() >= wxString( wxS( "out.odb.kicad-temp-" ) ).length() + 16 );
+    BOOST_CHECK( wxFileName::DirExists( made.Path() ) );
+}
+
+
+BOOST_AUTO_TEST_CASE( PrefixWithoutDirectoryLandsInTheTempDirectory )
+{
+    SCOPED_TEMP_PATH made;
+    BOOST_REQUIRE( made.MakeDirectory( wxS( "kicad_qa_scoped" ), 0700 ) );
+
+    wxFileName actual = wxFileName::DirName( made.Path() );
+    wxFileName expected = wxFileName::DirName( wxFileName::GetTempDir() );
+    actual.MakeAbsolute();
+    expected.MakeAbsolute();
+
+    actual.RemoveLastDir();
+    BOOST_CHECK_EQUAL( actual.GetFullPath().ToStdString(), expected.GetFullPath().ToStdString() );
+}
 
 
 BOOST_AUTO_TEST_SUITE_END()

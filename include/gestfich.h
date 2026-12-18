@@ -72,7 +72,15 @@ public:
 
     /// Create an empty directory with a unique name after @a aPrefix.
     /// On POSIX, aPermissions sets the access mode, subject to the process umask.
+    ///
+    /// The name is aPrefix plus 64 random bits in hex, created in one non-recursive mkdir that fails if anything is at
+    /// that name. A name that is taken is skipped, untouched, for a fresh one (a bounded number of times); any other
+    /// failure ends the call. A prefix with a directory part puts the directory there; a bare one puts it in the
+    /// system temporary directory.
     bool MakeDirectory( const wxString& aPrefix, int aPermissions = wxS_DIR_DEFAULT );
+
+    /// As above, with the name's random part taken from @a aSuffix, called once per attempt (for tests).
+    bool MakeDirectory( const wxString& aPrefix, int aPermissions, const std::function<wxString()>& aSuffix );
 
     const wxString& Path() const { return m_path; }
 
