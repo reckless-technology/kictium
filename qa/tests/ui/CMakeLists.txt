@@ -70,6 +70,9 @@ kicad_add_ui_test( ui_rules_editor             case_rules_editor.py )
 # the rules editor case opens the editor twice and drives forty steps, one more than a case of one dialog does
 set_tests_properties( ui_rules_editor PROPERTIES TIMEOUT ${KICAD_QA_TIMEOUT_600} )
 kicad_add_ui_test( ui_rules_settings           case_rules_settings.py )
+# six links, each opened, clicked and compared with the node selected by hand: twelve openings of the editor
+kicad_add_ui_test( ui_rules_links              case_rules_links.py )
+set_tests_properties( ui_rules_links PROPERTIES TIMEOUT ${KICAD_QA_TIMEOUT_600} )
 kicad_add_ui_test( ui_load_drawing             case_load_drawing.py )
 # the case copies and opens the Jetson baseboard demo, an 85 MB board
 set_tests_properties( ui_load_drawing PROPERTIES TIMEOUT ${KICAD_QA_TIMEOUT_600} )

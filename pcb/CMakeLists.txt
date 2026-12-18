@@ -241,9 +241,7 @@ set( PCBNEW_DIALOGS
     dialogs/panel_assign_component_classes_base.cpp
     dialogs/panel_setup_constraints.cpp
     dialogs/panel_setup_constraints_base.cpp
-    dialogs/panel_setup_constraint_rules.cpp
-    dialogs/constraint_rules_list.cpp
-    dialogs/constraint_rules_list_base.cpp
+    dialogs/rules_page_host.cpp
     dialogs/panel_setup_defaults.cpp
     dialogs/panel_setup_defaults_base.cpp
     dialogs/panel_setup_dimensions.cpp
@@ -390,6 +388,7 @@ set( PCBNEW_DRC_SRCS
     drc/rule_editor/drc_re_rule_saver.cpp
     drc/rule_editor/drc_rule_document.cpp
     drc/rule_editor/drc_polygon_connect.cpp
+    drc/rule_editor/drc_constraint_sections.cpp
     drc/rule_editor/drc_rule_kinds.cpp
     drc/rule_editor/drc_rule_texts.cpp
     drc/drc_check_settings.cpp

@@ -29,8 +29,8 @@
 #include <drc/rule_editor/drc_rule_document.h>
 #include <drc/rule_editor/drc_rule_editor_enums.h>
 #include <drc/rule_editor/drc_rule_editor_utils.h>
-#include <dialogs/panel_setup_constraint_rules.h>
 #include <dialogs/panel_setup_constraints.h>
+#include <drc/rule_editor/drc_constraint_sections.h>
 #include <dialogs/panel_setup_mask_and_paste.h>
 
 #include <wx/ffile.h>
@@ -773,24 +773,22 @@ BOOST_AUTO_TEST_CASE( EveryBoardConstraintWithRulesResolvesToAPage )
     {
         DRC_CONSTRAINT_T constraint = NULL_CONSTRAINT;
 
-        BOOST_CHECK_MESSAGE( PANEL_SETUP_CONSTRAINT_RULES::RulesCanOverride( setting, &constraint ),
+        BOOST_CHECK_MESSAGE( DRC_CONSTRAINT_SECTIONS::RulesCanOverride( setting, &constraint ),
                              "no rule constraint governs " << setting.ToStdString() );
-        BOOST_CHECK_MESSAGE(
-                !PANEL_SETUP_CONSTRAINT_RULES::PageTitleFor( matcher.GetHomePanel( constraint ) ).IsEmpty(),
-                "no page title for " << setting.ToStdString() );
+        BOOST_CHECK_MESSAGE( DRC_CONSTRAINT_SECTIONS::KindFor( matcher.GetHomePanel( constraint ) ).has_value(),
+                             "no rules tree node for " << setting.ToStdString() );
     }
 
     // Max error is a geometry tolerance. The groove width decides which board edge gaps a
     // creepage path has to follow, so neither is a value a rule can override.
-    BOOST_CHECK( !PANEL_SETUP_CONSTRAINT_RULES::RulesCanOverride( wxS( "max_error" ), nullptr ) );
-    BOOST_CHECK( !PANEL_SETUP_CONSTRAINT_RULES::RulesCanOverride( wxS( "min_groove_width" ), nullptr ) );
+    BOOST_CHECK( !DRC_CONSTRAINT_SECTIONS::RulesCanOverride( wxS( "max_error" ), nullptr ) );
+    BOOST_CHECK( !DRC_CONSTRAINT_SECTIONS::RulesCanOverride( wxS( "min_groove_width" ), nullptr ) );
 }
 
 
 BOOST_AUTO_TEST_CASE( EveryBoardDefaultIsWrittenByOnePageOnly )
 {
-    const std::vector<std::pair<wxString, CONSTRAINT_DEFAULT_FIELD>> edited =
-            PANEL_SETUP_CONSTRAINT_RULES::EditedDefaults();
+    const std::vector<std::pair<wxString, CONSTRAINT_DEFAULT_FIELD>> edited = DRC_CONSTRAINT_SECTIONS::EditedDefaults();
 
     // Two pages writing one value would make the result depend on which was left last
     for( size_t i = 0; i < edited.size(); ++i )
@@ -808,7 +806,7 @@ BOOST_AUTO_TEST_CASE( EveryBoardDefaultIsWrittenByOnePageOnly )
     // A value a rule page edits names that page, so the page it left can link to it
     for( const auto& [group, field] : edited )
     {
-        BOOST_CHECK_MESSAGE( !PANEL_SETUP_CONSTRAINT_RULES::PageEditingDefault( field.settingName ).IsEmpty(),
+        BOOST_CHECK_MESSAGE( DRC_CONSTRAINT_SECTIONS::KindEditingDefault( field.settingName ).has_value(),
                              "no page edits " << field.settingName.ToStdString() );
     }
 }
@@ -821,14 +819,14 @@ BOOST_AUTO_TEST_CASE( EveryConstraintWithARulePageHasItsDefaultThere )
     for( const wxString& setting :
          { wxS( "solder_mask_expansion" ), wxS( "solder_mask_min_width" ), wxS( "solder_paste_margin" ) } )
     {
-        BOOST_CHECK_MESSAGE( !PANEL_SETUP_CONSTRAINT_RULES::PageEditingDefault( setting ).IsEmpty(),
+        BOOST_CHECK_MESSAGE( DRC_CONSTRAINT_SECTIONS::KindEditingDefault( setting ).has_value(),
                              "no rule page holds " << setting.ToStdString() );
     }
 
     // Max error is a geometry tolerance and the groove width feeds the creepage search, so
     // neither is a constraint a rule page could hold
-    BOOST_CHECK( PANEL_SETUP_CONSTRAINT_RULES::PageEditingDefault( wxS( "max_error" ) ).IsEmpty() );
-    BOOST_CHECK( PANEL_SETUP_CONSTRAINT_RULES::PageEditingDefault( wxS( "min_groove_width" ) ).IsEmpty() );
+    BOOST_CHECK( !DRC_CONSTRAINT_SECTIONS::KindEditingDefault( wxS( "max_error" ) ) );
+    BOOST_CHECK( !DRC_CONSTRAINT_SECTIONS::KindEditingDefault( wxS( "min_groove_width" ) ) );
 }
 
 
@@ -854,7 +852,7 @@ BOOST_AUTO_TEST_CASE( EachDefaultTravelsWithItsImportGroup )
         return to.GetDesignSettings().*aMember == from.GetDesignSettings().*aMember;
     };
 
-    for( const auto& [group, field] : PANEL_SETUP_CONSTRAINT_RULES::EditedDefaults() )
+    for( const auto& [group, field] : DRC_CONSTRAINT_SECTIONS::EditedDefaults() )
     {
         auto it = copies.find( group );
 
@@ -873,13 +871,13 @@ BOOST_AUTO_TEST_CASE( AConditionedDefaultSitsWithTheConstraintItNarrows )
 {
     // A microvia carries its own minimum for two constraints that are not microvia specific, so
     // those two values belong on the page holding the rules for the constraint they narrow
-    BOOST_CHECK_EQUAL( PANEL_SETUP_CONSTRAINT_RULES::PageEditingDefault( wxS( "min_microvia_diameter" ) ),
-                       PANEL_SETUP_CONSTRAINT_RULES::PageEditingDefault( wxS( "min_via_diameter" ) ) );
-    BOOST_CHECK_EQUAL( PANEL_SETUP_CONSTRAINT_RULES::PageEditingDefault( wxS( "min_microvia_drill" ) ),
-                       PANEL_SETUP_CONSTRAINT_RULES::PageEditingDefault( wxS( "min_through_hole_diameter" ) ) );
+    BOOST_CHECK( DRC_CONSTRAINT_SECTIONS::KindEditingDefault( wxS( "min_microvia_diameter" ) )
+                 == DRC_CONSTRAINT_SECTIONS::KindEditingDefault( wxS( "min_via_diameter" ) ) );
+    BOOST_CHECK( DRC_CONSTRAINT_SECTIONS::KindEditingDefault( wxS( "min_microvia_drill" ) )
+                 == DRC_CONSTRAINT_SECTIONS::KindEditingDefault( wxS( "min_through_hole_diameter" ) ) );
 
-    BOOST_CHECK( !PANEL_SETUP_CONSTRAINT_RULES::PageEditingDefault( wxS( "min_microvia_diameter" ) ).IsEmpty() );
-    BOOST_CHECK( !PANEL_SETUP_CONSTRAINT_RULES::PageEditingDefault( wxS( "min_resolved_spokes" ) ).IsEmpty() );
+    BOOST_CHECK( DRC_CONSTRAINT_SECTIONS::KindEditingDefault( wxS( "min_microvia_diameter" ) ).has_value() );
+    BOOST_CHECK( DRC_CONSTRAINT_SECTIONS::KindEditingDefault( wxS( "min_resolved_spokes" ) ).has_value() );
 }
 
 

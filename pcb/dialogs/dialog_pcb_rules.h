@@ -27,6 +27,7 @@
 
 #include <dialog_shim.h>
 #include <drc/rule_editor/drc_rule_kinds.h>
+#include <dialogs/rules_page_host.h>
 #include <drc/rule_editor/drc_rule_view.h>
 #include <drc/rule_editor/drc_rule_wizard.h>
 
@@ -59,7 +60,7 @@ class wxWindow;
  * constraint form and Test Queries. It works on a staged copy of the rules (a #DRC_RULE_DOCUMENT) and writes the
  * board's rules file on OK or Apply. A page's edits reach the document when the person leaves the page or applies.
  */
-class DIALOG_PCB_RULES : public DIALOG_SHIM
+class DIALOG_PCB_RULES : public DIALOG_SHIM, public RULES_PAGE_HOST
 {
 public:
     /// The settings that are not rules but live beside them: the limits and defaults rules are read against
@@ -114,6 +115,13 @@ public:
      * @return false when no row is that rule (it was removed, or it never was one), and the selection is unchanged.
      */
     bool ShowRule( const DRC_RULE_REFERENCE& aReference );
+
+    /// @name The links of the pages of limits and defaults (RULES_PAGE_HOST)
+    ///@{
+    bool ShowKind( DRC_RULE_KIND_ID aKind ) override;
+    bool ShowDocumentRule( int aDocumentIndex ) override;
+    bool ShowNetClassValue( DRC_RULE_KIND_ID aKind, const wxString& aNetClass ) override;
+    ///@}
 
     /// The board items the last Test Queries matched, to be selected when the editor closes with OK
     const std::vector<BOARD_ITEM*>& GetMatchedItems() const { return m_matchedItems; }

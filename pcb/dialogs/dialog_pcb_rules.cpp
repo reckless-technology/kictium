@@ -449,6 +449,71 @@ bool DIALOG_PCB_RULES::ShowRule( const DRC_RULE_REFERENCE& aReference )
 }
 
 
+bool DIALOG_PCB_RULES::ShowKind( DRC_RULE_KIND_ID aKind )
+{
+    // What was typed on a page of settings reaches the board first, which the rules' own rows read
+    if( !commitPage() )
+        return false;
+
+    NODE_KEY key;
+
+    key.m_type = NODE_TYPE::KIND;
+    key.m_kind = aKind;
+
+    // A search left in the box could hide the kind's node
+    if( !m_search->GetValue().IsEmpty() )
+        m_search->ChangeValue( wxEmptyString );
+
+    rebuildTree( key );
+    return selectedKey() == key;
+}
+
+
+bool DIALOG_PCB_RULES::ShowDocumentRule( int aDocumentIndex )
+{
+    for( const DRC_RULE_ROW& row : m_view->Rows() )
+    {
+        if( row.m_source != DRC_RULE_ROW_SOURCE::DOCUMENT_RULE || row.m_documentIndex != aDocumentIndex )
+            continue;
+
+        if( !commitPage() )
+            return false;
+
+        NODE_KEY key;
+
+        key.m_type = NODE_TYPE::RULE;
+        key.m_kind = row.m_kind;
+        key.m_ruleName = row.m_name;
+        key.m_source = row.m_source;
+
+        if( !m_search->GetValue().IsEmpty() )
+            m_search->ChangeValue( wxEmptyString );
+
+        rebuildTree( key );
+        return selectedKey() == key;
+    }
+
+    return false;
+}
+
+
+bool DIALOG_PCB_RULES::ShowNetClassValue( DRC_RULE_KIND_ID aKind, const wxString& aNetClass )
+{
+    DRC_RULE_REFERENCE reference;
+
+    reference.m_identity = { DRC_RULE_IDENTITY::KIND::NET_CLASS, aNetClass };
+    reference.m_kind = aKind;
+
+    if( DRC_VIOLATION_INDEX::ResolveRuleRow( reference.m_identity, reference.m_kind, *m_view ) < 0 )
+        return ShowKind( aKind );
+
+    if( !commitPage() )
+        return false;
+
+    return ShowRule( reference );
+}
+
+
 void DIALOG_PCB_RULES::setMessage( const wxString& aMessage )
 {
     m_message->SetLabel( aMessage );
