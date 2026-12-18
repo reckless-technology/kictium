@@ -210,7 +210,13 @@ order over all the pours is each layer's own, and the pours take priorities from
 Two differences from Altium, on purpose: pours of equal area keep their current relative priority, where Altium's order
 for them looks like an unstable sort; and no pour is renamed, where Altium rewrites a name of the form
 `<net>_L<layer>_P<index>` to a counter that only grows, which would overwrite names people chose and that rules match
-pours by. Beside its preview, Outline Vertices (`PANEL_ZONE_OUTLINE_VERTICES`) lists the selected pour's corners with X,
+pours by. Animate Pour Order (mnemonic `M`, #704), beside Auto Generate, chooses each row of the list in turn, from the
+first to the last, every half second, as a click on each would, so the preview shows each pour alone; it ends on the
+last row and changes nothing (`POLYGON_POURS::POUR_ORDER_ANIMATION`). While it runs the editor's selection, layer and
+view stay as they were, as Altium's do. Unlike Altium's, the dialog answers while it runs: a second press (the button
+reads Stop Animation), Esc, a row chosen by hand, or a change to the list stops it where it is, and Esc only closes
+the dialog when no animation runs. `KICTIUM_POUR_ORDER_STEP_MS` sets the step for the UI case. Beside its preview,
+Outline Vertices (`PANEL_ZONE_OUTLINE_VERTICES`) lists the selected pour's corners with X,
 Y and Arc Angle, in the user's units and from the user origin. X and Y are edited in place; Add puts a corner halfway
 along the edge after the selected one, and Delete removes the selected corner where three or more stay
 (`POLYGON_POURS::OutlineVertices` and the edits beside it). A pour drawn as one shape numbers its corners from 1, and
@@ -221,9 +227,10 @@ controls, which stay the model. The Fill page (KiCad's Hatched Fill) has Altium'
 Hatched, and None. None is an outline-only pour, never filled (the custom property `kictium_outline_only`). The filler
 skips it, it is never modified, and a fill another program gave it is dropped on load; the rows Altium's None tab shares
 with Hatched show grayed, as KiCad's hatch rows do, and its own Track width shows grayed with KiCad's hatch width,
-Altium's one track width. The same page shows Arc approximation, read only, as KiCad's board setting, and Optimal void
-rotation, disabled because it is not built yet (Altium has it on the Solid and Hatched tabs, off by default; the capture
-on #298 does not yet show its effect, because its test pads all sit at 0 or 90 degrees). Remove dead copper and Remove
+Altium's one track width. The same page shows Arc approximation, read only, as KiCad's board setting. Altium's Optimal
+void rotation is not offered (#704, the owner's decision of 2026-12-18): it turns the polygon around a round pad by half
+a side, which at the default arc approximation moves less than a pixel, and with no export to Altium nothing would
+carry the flag back; the Altium importer ignores it. Remove dead copper and Remove
 islands less than are KiCad's island choice (`POLYGON_POURS::IslandRemovalFor`): dead copper removed is Always,
 otherwise small islands removed is Below area limit, and neither is Never. KiCad's islands are copper connected to
 nothing; the capture does not say whether Altium's area rule also takes small connected islands, so it does not here.

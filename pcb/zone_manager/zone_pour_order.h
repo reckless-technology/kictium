@@ -24,6 +24,8 @@
 #include <optional>
 #include <vector>
 
+#include <wx/string.h>
+
 class ZONE;
 
 
@@ -79,6 +81,46 @@ bool SharesCopperLayer( const ZONE& aFirst, const ZONE& aSecond );
  */
 std::optional<unsigned> MovePourInLayer( std::vector<ZONE*>& aRows, unsigned aIndex, POUR_MOVE aMove,
                                          const std::function<void( ZONE*, ZONE* )>& aSwapPriorities );
+
+/**
+ * Animate Pour Order (#704), as Altium's: each row of the Pour Order list is chosen in turn, from the first to the
+ * last, about every half second, and the animation ends on the last row. It changes nothing; the dialog chooses each
+ * row as a click does, and shows that pour alone in its preview. Unlike Altium's, it can be stopped.
+ */
+class POUR_ORDER_ANIMATION
+{
+public:
+    /// The time each row is shown for, as Altium's (about 0.5 s a pour, captured 2026-12-17)
+    static constexpr int STEP_MILLISECONDS = 500;
+
+    /// Start over \a aRowCount rows. @return the first row, or -1, with nothing started, when there are none.
+    int Start( int aRowCount );
+
+    /// The row after the current one; nothing when the current row was the last, which ends the animation.
+    std::optional<int> Next();
+
+    void Stop();
+
+    bool IsRunning() const { return m_isRunning; }
+
+    /// The row shown now, or -1 before the first start.
+    int Row() const { return m_row; }
+
+    /// The number of rows the animation was started over.
+    int RowCount() const { return m_rowCount; }
+
+private:
+    int  m_rowCount = 0;
+    int  m_row = -1;
+    bool m_isRunning = false;
+};
+
+/**
+ * The time each row is shown for, in milliseconds: \a aSetting (the environment variable
+ * KICTIUM_POUR_ORDER_STEP_MS, which the UI case sets) when it is a whole number from 1 to 60000, otherwise
+ * POUR_ORDER_ANIMATION::STEP_MILLISECONDS.
+ */
+int PourOrderAnimationStep( const wxString& aSetting );
 
 } // namespace POLYGON_POURS
 

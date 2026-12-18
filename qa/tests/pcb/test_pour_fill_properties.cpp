@@ -103,7 +103,7 @@ BOOST_AUTO_TEST_CASE( EachStyleShowsItsOwnFieldsAndTheCommonOnes )
     FIXTURE                  fixture;
     DOCUMENT_PROPERTIES      rows = fixture.Rows();
     const std::set<wxString> common = { POUR_FILL_KEYS::FILL_STYLE, POUR_FILL_KEYS::POUR_OVER,
-                                        POUR_FILL_KEYS::DEAD_COPPER, POUR_FILL_KEYS::VOID_ROTATION };
+                                        POUR_FILL_KEYS::DEAD_COPPER };
 
     auto expect = [&]( std::set<wxString> aOwn )
     {
@@ -125,8 +125,11 @@ BOOST_AUTO_TEST_CASE( EachStyleShowsItsOwnFieldsAndTheCommonOnes )
     expect( { POUR_FILL_KEYS::OUTLINE_WIDTH, POUR_FILL_KEYS::PAD_SURROUND, POUR_FILL_KEYS::MIN_PRIMITIVE } );
 
     BOOST_CHECK_EQUAL( fixture.changes, 3 );
-    BOOST_CHECK( row( rows, POUR_FILL_KEYS::VOID_ROTATION ).IsReadOnly() );
-    BOOST_CHECK( row( rows, POUR_FILL_KEYS::VOID_ROTATION ).toolTip.Contains( wxS( "#704" ) ) );
+
+    // Altium's Optimal Void Rotation is dropped (#704): no row for it
+    for( const DOCUMENT_PROPERTY& candidate : rows )
+        BOOST_CHECK( !candidate.label.Contains( wxS( "Void Rotation" ) ) );
+
     BOOST_CHECK( row( rows, POUR_FILL_KEYS::OUTLINE_WIDTH ).IsReadOnly() );
 }
 

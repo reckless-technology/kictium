@@ -18,7 +18,7 @@
 The fill fields of a paused polygon pour (P G, Tab, #298), as Altium's (21.7.2, the answer recorded on #298 on
 2026-12-16), with Fill Style as Altium's three buttons (#760). Captured: the Properties panel paused with Solid's
 fields (Remove Islands Less Than and its area, Arc Approximation, Remove Necks Less Than and its width), the rows for
-every style (Pour Over across the whole row, Remove Dead Copper, Optimal Void Rotation) and the Outline Vertices table,
+every style (Pour Over across the whole row, Remove Dead Copper) and the Outline Vertices table,
 empty before the first corner; then, None's button clicked, the panel with None's fields (Track Width, Surround Pad
 With, Min Prim Length) in their place; then, Left pressed on the buttons, Hatched chosen and its fields (Track Width,
 Grid Size, Surround Pad With, Hatch Mode's four buttons, Min Prim Length). The pane's default width is too narrow for

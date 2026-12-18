@@ -383,4 +383,54 @@ BOOST_AUTO_TEST_CASE( APourOnSeveralLayersCountsAsOnEachOfThem )
 }
 
 
+BOOST_AUTO_TEST_CASE( AnimatePourOrderShowsEachRowInTurnAndEndsOnTheLast )
+{
+    using POLYGON_POURS::POUR_ORDER_ANIMATION;
+
+    POUR_ORDER_ANIMATION animation;
+    BOOST_CHECK( !animation.IsRunning() );
+    BOOST_CHECK_EQUAL( animation.Row(), -1 );
+
+    // Four pours, as Altium's capture: the first at once, then each in turn, ending on the last
+    BOOST_CHECK_EQUAL( animation.Start( 4 ), 0 );
+    BOOST_CHECK( animation.IsRunning() );
+    BOOST_CHECK_EQUAL( animation.RowCount(), 4 );
+    BOOST_CHECK( animation.Next() == std::optional<int>( 1 ) );
+    BOOST_CHECK( animation.Next() == std::optional<int>( 2 ) );
+    BOOST_CHECK( animation.Next() == std::optional<int>( 3 ) );
+    BOOST_CHECK( !animation.Next() );
+    BOOST_CHECK( !animation.IsRunning() );
+    BOOST_CHECK_EQUAL( animation.Row(), 3 ); // left on the last row
+    BOOST_CHECK( !animation.Next() );
+
+    // Stopped part way, it stays on the row it was showing
+    animation.Start( 3 );
+    animation.Next();
+    animation.Stop();
+    BOOST_CHECK( !animation.IsRunning() );
+    BOOST_CHECK_EQUAL( animation.Row(), 1 );
+    BOOST_CHECK( !animation.Next() );
+
+    // One pour: shown, and the next step ends it; none: nothing starts
+    BOOST_CHECK_EQUAL( animation.Start( 1 ), 0 );
+    BOOST_CHECK( !animation.Next() );
+    BOOST_CHECK_EQUAL( animation.Start( 0 ), -1 );
+    BOOST_CHECK( !animation.IsRunning() );
+}
+
+
+BOOST_AUTO_TEST_CASE( AnimatePourOrderStepIsHalfASecondUnlessSetShorter )
+{
+    using POLYGON_POURS::PourOrderAnimationStep;
+
+    BOOST_CHECK_EQUAL( PourOrderAnimationStep( wxEmptyString ), 500 );
+    BOOST_CHECK_EQUAL( PourOrderAnimationStep( wxS( "50" ) ), 50 );
+    BOOST_CHECK_EQUAL( PourOrderAnimationStep( wxS( "60000" ) ), 60000 );
+    BOOST_CHECK_EQUAL( PourOrderAnimationStep( wxS( "0" ) ), 500 );
+    BOOST_CHECK_EQUAL( PourOrderAnimationStep( wxS( "-5" ) ), 500 );
+    BOOST_CHECK_EQUAL( PourOrderAnimationStep( wxS( "60001" ) ), 500 );
+    BOOST_CHECK_EQUAL( PourOrderAnimationStep( wxS( "fast" ) ), 500 );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()

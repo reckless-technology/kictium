@@ -123,8 +123,7 @@ private:
     wxCheckBox*            m_cbRemoveDeadCopper = nullptr;
     wxCheckBox*            m_cbRemoveSmallIslands = nullptr;
     wxCheckBox*            m_cbRemoveNecks = nullptr;
-    wxCheckBox*            m_cbOptimalVoidRotation = nullptr; ///< greyed until a capture says what it does
-    wxChoice*              m_pourOverChoice = nullptr;        ///< Altium's pour-over choice, in POUR_OVER's order
+    wxChoice*              m_pourOverChoice = nullptr; ///< Altium's pour-over choice, in POUR_OVER's order
 
     wxChoice*                    m_hatchModeChoice = nullptr;   ///< in POLYGON_POURS::HATCH_MODE's order
     wxChoice*                    m_padSurroundChoice = nullptr; ///< Arcs, Octagons

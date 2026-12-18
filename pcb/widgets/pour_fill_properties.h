@@ -32,8 +32,9 @@ class ZONE_SETTINGS;
  * The fill rows of the Properties panel while placing a polygon pour is paused (Tab, #298), as Altium's: the Fill
  * Style, then the style's own fields (Solid: Remove Islands Less Than, Arc Approximation, Remove Necks Less Than;
  * Hatched: Track Width, Grid Size, Surround Pad With, Hatch Mode, Min Prim Length; None: Track Width, Surround Pad
- * With, Min Prim Length), then Pour Over, Remove Dead Copper and Optimal Void Rotation for every style. The rows edit a
- * working copy of the pour's settings; the rows of the other styles are hidden, and show as the style changes.
+ * With, Min Prim Length), then Pour Over and Remove Dead Copper for every style; Altium's Optimal Void Rotation is not
+ * offered (#704). The rows edit a working copy of the pour's settings; the rows of the other styles are hidden, and
+ * show as the style changes.
  */
 struct POUR_FILL_STORES
 {
@@ -62,7 +63,6 @@ inline const wxString HATCH_MODE = wxS( "pourHatchMode" );
 inline const wxString MIN_PRIMITIVE = wxS( "pourMinPrimitive" );
 inline const wxString POUR_OVER = wxS( "pourOver" );
 inline const wxString DEAD_COPPER = wxS( "pourDeadCopper" );
-inline const wxString VOID_ROTATION = wxS( "pourVoidRotation" );
 inline const wxString OUTLINE_VERTICES = wxS( "pourOutlineVertices" ); ///< the table, not a row
 } // namespace POUR_FILL_KEYS
 

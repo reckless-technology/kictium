@@ -155,4 +155,44 @@ std::optional<unsigned> MovePourInLayer( std::vector<ZONE*>& aRows, unsigned aIn
 }
 
 
+int POUR_ORDER_ANIMATION::Start( int aRowCount )
+{
+    m_rowCount = std::max( 0, aRowCount );
+    m_isRunning = m_rowCount > 0;
+    m_row = m_isRunning ? 0 : -1;
+    return m_row;
+}
+
+
+std::optional<int> POUR_ORDER_ANIMATION::Next()
+{
+    if( !m_isRunning )
+        return std::nullopt;
+
+    if( m_row + 1 >= m_rowCount )
+    {
+        m_isRunning = false;
+        return std::nullopt;
+    }
+
+    return ++m_row;
+}
+
+
+void POUR_ORDER_ANIMATION::Stop()
+{
+    m_isRunning = false;
+}
+
+
+int PourOrderAnimationStep( const wxString& aSetting )
+{
+    long milliseconds = 0;
+
+    if( aSetting.ToCLong( &milliseconds ) && milliseconds >= 1 && milliseconds <= 60000 )
+        return static_cast<int>( milliseconds );
+
+    return POUR_ORDER_ANIMATION::STEP_MILLISECONDS;
+}
+
 } // namespace POLYGON_POURS

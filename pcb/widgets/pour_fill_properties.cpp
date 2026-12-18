@@ -298,15 +298,6 @@ DOCUMENT_PROPERTIES BuildPourFillProperties( const wxString& aGroup, const POUR_
                 changed();
             } ) );
 
-    // Short enough for the value column at the pane's default width; the tooltip says what is to come
-    ROW voidRotation = ROW::Info( aGroup, KEYS::VOID_ROTATION, _( "Optimal Void Rotation" ),
-                                  []() -> wxString
-                                  {
-                                      return _( "Not built" );
-                                  } );
-    voidRotation.toolTip = _( "Not built yet: Optimal Void Rotation comes with #704" );
-    add( std::move( voidRotation ) );
-
     return rows;
 }
 

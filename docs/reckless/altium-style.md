@@ -2602,9 +2602,8 @@ and show when the style changes (a document row's `isShown`):
   Hatch Mode (90 Degree, 45 Degree, Horizontal, Vertical) and Min Prim Length.
 - *None:* Track Width, read-only and unused, as a pour with no fill has only its outline; Surround Pad With and Min
   Prim Length.
-- *Every style:* Pour Over (All Same Net Objects, Same Net Polygons Only, Don't Pour Over Same Net Objects), Remove
-  Dead Copper, and Optimal Void Rotation, read-only and reading "Not built", with #704 named in its tooltip (a
-  document row's `toolTip`).
+- *Every style:* Pour Over (All Same Net Objects, Same Net Polygons Only, Don't Pour Over Same Net Objects) and Remove
+  Dead Copper. Altium's Optimal Void Rotation is not offered (#704).
 
 The fields edit a working copy of the pour's settings: the pour under way takes them at once, the pour placed next
 takes them, and the next placement starts from them when it pauses again, so the last-used style shows, as in Altium.
