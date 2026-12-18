@@ -18,9 +18,9 @@
 The Polygon Manager's second row of buttons (#298): on a board with three pours, GND Top and the smaller GND Corner on
 F.Cu and GND Bottom on B.Cu, the list has a Class column and, under it, New Polygon From..., New Clearance Rule..., New
 Connect Style... and Polygon Class.... New Clearance Rule... offers the selected pour; choosing it asks for the
-clearance, which is cancelled. Auto Generate puts GND Corner, the smallest and last, first in the list; GND Top and
+clearance, which is canceled. Auto Generate puts GND Corner, the smallest and last, first in the list; GND Top and
 GND Bottom, of equal area, keep their order. New Polygon From... Board Outline adds a fourth pour to the list.
-Cancelling the manager writes neither the board nor the project's design rules file. What the rules hold and do to a
+Canceling the manager writes neither the board nor the project's design rules file. What the rules hold and do to a
 fill is the unit test PourRules; what a new pour is, NewPourFrom; Auto Generate's order, PourOrder.
 """
 
@@ -109,10 +109,10 @@ def case( session, arguments ):
     harness.wait_for( lambda: session.find_window( DIALOG_TITLE ) is None, 20, 'the Polygon Manager to close' )
 
     with open( rules_path, 'rb' ) as handle:
-        session.check( handle.read() == rules_before, 'cancelling changed ' + RULES_FILE )
+        session.check( handle.read() == rules_before, 'canceling changed ' + RULES_FILE )
 
     with open( board_path, 'rb' ) as handle:
-        session.check( handle.read() == board_before, 'cancelling changed ' + BOARD_FILE )
+        session.check( handle.read() == board_before, 'canceling changed ' + BOARD_FILE )
 
 
 if __name__ == '__main__':

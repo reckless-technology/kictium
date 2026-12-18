@@ -92,9 +92,9 @@ def case( session, arguments ):
     session.key( 'F2' )
     session.wait_idle()
     session.key( 'End', *SUFFIX, 'Escape', refocus = False )
-    cancelled = save_and_read( session )
-    session.check( cancelled == original, 'Esc did not leave the value unchanged: "%s" x%d, "%s" x%d'
-                   % ( ORIGINAL_VALUE, cancelled[ORIGINAL_VALUE], edited_value, cancelled[edited_value] ) )
+    canceled = save_and_read( session )
+    session.check( canceled == original, 'Esc did not leave the value unchanged: "%s" x%d, "%s" x%d'
+                   % ( ORIGINAL_VALUE, canceled[ORIGINAL_VALUE], edited_value, canceled[edited_value] ) )
 
 
 if __name__ == '__main__':

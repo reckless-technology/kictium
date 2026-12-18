@@ -164,7 +164,7 @@ Pour_1") and the highlighted or selected net. The heads-up display names the cor
 a right-click with no shape under way ends it, and one Ctrl+Z removes the whole pour (one commit). `T` `G` is Tools >
 Polygon Pours with live counts in its captions (`MENU_DEF::WithCaption`, re-evaluated each time the menu is built or
 opened, `ACTION_MENU::SetDynamicItem`): Repour All (`A`), Repour Selected (`R`), Repour Modified (`O`), Polygon Manager
-(`M`), Shelve (`H`) and Restore (`E`), each greyed when it has nothing to act on. **Modified** is the zone's own
+(`M`), Shelve (`H`) and Restore (`E`), each grayed when it has nothing to act on. **Modified** is the zone's own
 needs-refill flag (set by any change of outline or settings, cleared by a fill) or a pour that has no fill at all;
 **Shelve** unfills every pour and hides it, outline included (the painter and the selection tool skip a shelved zone,
 and the filler never fills one), **Restore** shows them again unfilled, so they are modified until repoured; both are
@@ -220,7 +220,7 @@ properties (`PANEL_ZONE_PROPERTIES`, in the manager and the zone dialog) carry A
 controls, which stay the model. The Fill page (KiCad's Hatched Fill) has Altium's three fills as a choice: Solid,
 Hatched, and None. None is an outline-only pour, never filled (the custom property `kictium_outline_only`). The filler
 skips it, it is never modified, and a fill another program gave it is dropped on load; the rows Altium's None tab shares
-with Hatched show greyed, as KiCad's hatch rows do, and its own Track width shows greyed with KiCad's hatch width,
+with Hatched show grayed, as KiCad's hatch rows do, and its own Track width shows grayed with KiCad's hatch width,
 Altium's one track width. The same page shows Arc approximation, read only, as KiCad's board setting, and Optimal void
 rotation, disabled because it is not built yet (Altium has it on the Solid and Hatched tabs, off by default; the capture
 on #298 does not yet show its effect, because its test pads all sit at 0 or 90 degrees). Remove dead copper and Remove
@@ -235,7 +235,7 @@ strip is kept out of the rings around pads rather than dropped, which would leav
 Octagons (`kictium_pad_surround`) makes the ring that joins a round pad to the hatch an octagon, flats on the axes and
 diagonals, and cuts the corners of a shaped pad's ring square. Min Prim Length (`kictium_min_prim_length`) leaves out a
 piece of hatch whose longest extent is shorter than it; a stub still joined to the web is not a piece of its own, so it
-stays. The Fill page has their controls, enabled for Hatched and greyed otherwise, as KiCad's hatch rows are. Hatch mode
+stays. The Fill page has their controls, enabled for Hatched and grayed otherwise, as KiCad's hatch rows are. Hatch mode
 has Altium's four: 90 Degree and 45 Degree hatch both ways and set KiCad's orientation to 0 or 45 at once, and
 Horizontal and Vertical set their lines and leave the orientation. The two stay in step both ways
 (`POLYGON_POURS::HatchModeFor`, `ApplyHatchMode`): an orientation of 0 or 90 shows 90 Degree, 45 or 135 shows 45 Degree,
@@ -316,7 +316,7 @@ first body).
 
 ## Keeping up with upstream
 
-`reckless/main` is rebased onto upstream `master` only when Jonny asks for it, never on a schedule, so a rebase never
+`reckless/main` is rebased onto upstream `master` only when the owner asks, never on a schedule, so a rebase never
 lands in the middle of fixes in progress (#24). When it is:
 
 1. `git fetch upstream master`. If `reckless/main` already sits on it, there's nothing to do.
@@ -334,7 +334,7 @@ lands in the middle of fixes in progress (#24). When it is:
    `reckless/main`.
 
    If GitHub still refuses the push, switch the ruleset's enforcement off for that one push and straight back on
-   (Jonny's standing approval): `gh api -X PUT repos/reckless-technology/kictium/rulesets/<id> -f
+   (the owner's standing approval): `gh api -X PUT repos/reckless-technology/kictium/rulesets/<id> -f
    enforcement=disabled`, push, then the same call with `enforcement=active`. Check it reads `active` again
    (`gh api repos/reckless-technology/kictium/rulesets/<id> --jq .enforcement`), and say in the rebase's issue that
    it was switched off and for how long.
@@ -518,7 +518,7 @@ Toolchains:
   `KICAD_HOUSE_THEME` finds Xcode's `actool` for the accent color. Homebrew dependencies; ccache; `-g1`. It sets
   `KICAD_WERROR=ON` explicitly. Its deployment target is still 15.0 (`MACOS_MIN_VERSION`), whatever the machine runs.
 
-Scheduling: a run by hand is never cancelled once running. The concurrency group holds one running and one pending
+Scheduling: a run by hand is never canceled once running. The concurrency group holds one running and one pending
 run per branch, so a newer run by hand replaces a pending one, which ends `cancelled` without starting a job. A new
 pull request run cancels the previous one for the same pull request.
 

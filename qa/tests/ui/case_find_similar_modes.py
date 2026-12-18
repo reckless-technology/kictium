@@ -28,7 +28,7 @@ starts with the remembered display mode set to Dim in its settings, and the dial
   - Normal again and Zoom Matching: Apply zooms to the matches; after the view is fitted to the whole board again, Apply in a new dialog zooms to the same
     view again, and a second Apply in the same dialog leaves it there.
 
-The modes must not depend on hue (some users are colour blind), so they are told apart by luminance: the mean
+The modes must not depend on hue (some users are color blind), so they are told apart by luminance: the mean
 luminance (Rec. 709) of the board's top left is measured in each mode, and Mask must be nearly black and Dim visibly faded.
 """
 

@@ -35,7 +35,7 @@ BOARD_REGION = harness.CanvasTop( 36, 205, 984, 600 )
 U4_POINT = ( 293, 335 )
 CARRIED_TO = ( 600, 520 )
 LINES_REGION = ( 250, 330, 700, 470 )
-# the pointer's crosshair through U4's centre: the first capture holds it bright and a later one dim or gone,
+# the pointer's crosshair through U4's center: the first capture holds it bright and a later one dim or gone,
 # depending on how soon after the pointer stopped the frame is read, and a slower machine changes that
 POINTER_CROSS = [ ( 340, 0, 18, 140 ), ( 0, 184, 450, 12 ) ]
 # the Selection Filter's "All items" and "Footprints" boxes, to leave only footprints selectable

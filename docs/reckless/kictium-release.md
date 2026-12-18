@@ -604,7 +604,7 @@ is what the unit tests call. The copy is `MigrateFromPreviousVersion( source, de
 reading only.
 
 **Shown once.** The wizard's test is the existence of our `kicad_common.json`. Choosing "Use defaults" writes it,
-"Import" copies KiCad's in, and cancelling the wizard writes the defaults too (`ApplyDefaults`), so it is not shown
+"Import" copies KiCad's in, and canceling the wizard writes the defaults too (`ApplyDefaults`), so it is not shown
 again after a decline, and not when Kictium settings already exist, which is what happens to a user who has run the
 build before #201 made Kictium the default. A wizard killed before it finished shows again, as it did.
 

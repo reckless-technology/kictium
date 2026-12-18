@@ -300,7 +300,7 @@ _libc = ctypes.CDLL( ctypes.util.find_library( 'c' ), use_errno = True ) if sys.
 def die_with_harness():
     """
     A Popen preexec_fn for every process the harness starts (Xvfb, the editor, the project manager). It has the kernel
-    kill the child when the harness ends however it ends: a SIGKILL, which a cancelled CI job ends in, runs none of the
+    kill the child when the harness ends however it ends: a SIGKILL, which a canceled CI job ends in, runs none of the
     harness's own cleanup, and the children would otherwise be re-parented to init and keep their memory for days.
     The signal is sent when the thread that started the child ends, so every such Popen runs on the main thread. A
     harness that died while the child was being forked has already gone, so the child checks for that and leaves.

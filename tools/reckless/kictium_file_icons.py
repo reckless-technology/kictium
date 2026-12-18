@@ -20,8 +20,9 @@
 the program that opens the file, so a file matches its program.
 
 The artwork is original. The hexagons are the program icons' own art, read from resources/kictium/ (the master and
-small form for the project manager, variants/ for the editors; made by tools/reckless/kictium_icons.py). Types that share a program's mark also carry a small drawing of
-their contents on the page, so they still differ; the owner is colorblind, so nothing relies on hue.
+small form for the project manager, variants/ for the editors; made by tools/reckless/kictium_icons.py). Types that
+share a program's mark also carry a small drawing of their contents on the page, so they still differ; nothing relies
+on hue.
 
 The committed output means a build never needs Inkscape; run this script only when the artwork or the list of types
 changes. Needs Inkscape 1.x and Pillow. Run from anywhere:

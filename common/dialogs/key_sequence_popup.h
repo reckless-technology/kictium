@@ -58,7 +58,7 @@ struct KEY_SEQUENCE_ROW_COLORS
 /**
  * The colors of \a aRow: the text color, dimmed when the row is disabled; and when the mouse is over an enabled row, the
  * text color as a fill with the background color as its text. The two always differ by luminance, whatever the theme,
- * and nothing depends on hue (the owner is color blind).
+ * and nothing depends on hue.
  */
 KEY_SEQUENCE_ROW_COLORS KeySequenceRowColors( const KEY_SEQUENCE_ROW& aRow, bool aIsHovered,
                                               const KEY_SEQUENCE_POPUP_COLORS& aColors );

@@ -173,7 +173,7 @@ CREAM = theme.parse_hex(INK)
 AMBER_RGB = theme.parse_hex(AMBER)
 
 
-# The reds that carry meaning are moved darker so that they separate from amber by luminance (Jonny, 2026-11-26): at
+# The reds that carry meaning are moved darker so that they separate from amber by luminance, not hue (2026-11-26): at
 # least RED_VERSUS_AMBER to 1 below amber, and at least RED_ON_PANEL to 1 on the panel. The band is derived from the
 # palette, so a palette change moves it. Reds darker than RED_FLOOR_LUMINANCE are outlines and shadows, left alone.
 RED_VERSUS_AMBER = 2.1

@@ -234,16 +234,16 @@ def make_splash(output, icon_png):
             pixels[x, y] = (int(22 + 20 * mix), int(36 + 28 * mix), int(104 + 60 * mix))
     traces = Image.new("RGBA", (width, height), (0, 0, 0, 0))
     draw = ImageDraw.Draw(traces)
-    colour = (110, 143, 247, 46)
+    color = (110, 143, 247, 46)
     for points in (
         [(0, 60), (90, 60), (140, 20), (260, 20)],
         [(0, 240), (70, 240), (120, 280), (230, 280)],
         [(620, 70), (540, 70), (500, 30), (400, 30)],
         [(620, 235), (560, 235), (520, 270), (430, 270)],
     ):
-        draw.line(points, fill=colour, width=5, joint="curve")
+        draw.line(points, fill=color, width=5, joint="curve")
         x, y = points[-1]
-        draw.ellipse((x - 9, y - 9, x + 9, y + 9), outline=colour, width=4)
+        draw.ellipse((x - 9, y - 9, x + 9, y + 9), outline=color, width=4)
     image = Image.alpha_composite(image.convert("RGBA"), traces)
     icon = Image.open(icon_png).convert("RGBA").resize((220, 220), Image.LANCZOS)
     image.alpha_composite(icon, (60, 40))

@@ -67,7 +67,7 @@ needed.
   active entry's.
 - **The other exporters, the BOM and the fields table**: they read the Footprint field.
 
-## Decisions for Jonny
+## Decisions for the owner
 
 1. **Use the associated footprints as Altium's footprint models** (recommended: it is stored, inherited and read
    already), or add a separate list of alternates beside them (a file-format change and a second list that would
