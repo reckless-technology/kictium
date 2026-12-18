@@ -113,10 +113,13 @@ def case( session, arguments ):
     session.check_picture( 'paused_canvas', BOARD_REGION, masks = POINTER_MASKS + ( HUD_MASK, ) )
     session.check_picture( 'paused_panel', panel )
 
-    # choosing another Layer in the panel switches the editor's current layer
+    # choosing another Layer in the panel switches the editor's current layer. The click on the list's item leaves the
+    # pointer over the Fill Style row, whose tooltip would come or not by timing, so the pointer goes back to the canvas
+    # before the picture
     choose_layer( session, panel, TOP_ITEM_STEP, LIST_ITEM_STEP, BOTTOM_LAYER_ROW_Y, TOP_LAYER_ROW_Y )
-    session.check_picture( 'layer_changed', panel )
     session.move( *POINTER )
+    session.wait_idle( panel )
+    session.check_picture( 'layer_changed', panel )
     session.wait_idle( BOARD_REGION )
 
     # with bottom_layer current the board draws differently, so the clicks are compared with the board as it is now

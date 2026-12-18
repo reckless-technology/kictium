@@ -252,8 +252,9 @@ DOCUMENT_PROPERTIES BuildPourFillProperties( const wxString& aGroup, const POUR_
                 changed();
             } );
 
-    // Altium's four buttons
+    // Altium's four buttons, named short in a pane too narrow for the names
     hatchMode.presentation = ROW::PRESENTATION::SEGMENTED;
+    hatchMode.shortChoices = POLYGON_POURS::HatchModeShortNames();
     add( std::move( hatchMode ), isHatched );
 
     add( lengthRow( KEYS::MIN_PRIMITIVE, _( "Min Prim Length" ), &ZONE_SETTINGS::m_minPrimitiveLength ),

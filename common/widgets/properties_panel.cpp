@@ -428,7 +428,8 @@ bool sameDocumentShape( const DOCUMENT_PROPERTIES& aLeft, const DOCUMENT_PROPERT
         const DOCUMENT_PROPERTY& right = aRight[ii];
 
         if( left.key != right.key || left.kind != right.kind || left.presentation != right.presentation
-            || left.label != right.label || left.choices != right.choices || left.IsReadOnly() != right.IsReadOnly() )
+            || left.label != right.label || left.choices != right.choices || left.shortChoices != right.shortChoices
+            || left.IsReadOnly() != right.IsReadOnly() )
         {
             return false;
         }
@@ -585,6 +586,7 @@ bool PROPERTIES_PANEL::rebuildDocumentProperties( bool aIncludeInfo )
                                                     ? ROW_CHOICE_CONTROL::STYLE::SEGMENTED
                                                     : ROW_CHOICE_CONTROL::STYLE::DROP_DOWN,
                                             row.label, row.choices );
+            control->SetShortChoices( row.shortChoices );
             control->SetSelection( row.getIndex() );
             control->Enable( !row.IsReadOnly() );
             control->Hide();

@@ -278,6 +278,14 @@ BOOST_AUTO_TEST_CASE( FillStyleAndHatchModeAreSegmentedAndEachSegmentSetsItsOwn 
     BOOST_CHECK_EQUAL( hatchMode.choices[0], wxString( wxS( "90 Degree" ) ) );
     BOOST_CHECK_EQUAL( hatchMode.choices[3], wxString( wxS( "Vertical" ) ) );
 
+    // and their short forms, for a pane too narrow for the names; Fill Style's names are short already
+    BOOST_REQUIRE_EQUAL( hatchMode.shortChoices.size(), hatchMode.choices.size() );
+    BOOST_CHECK_EQUAL( hatchMode.shortChoices[0], wxString::FromUTF8( "90°" ) );
+    BOOST_CHECK_EQUAL( hatchMode.shortChoices[1], wxString::FromUTF8( "45°" ) );
+    BOOST_CHECK_EQUAL( hatchMode.shortChoices[2], wxString( wxS( "Horiz." ) ) );
+    BOOST_CHECK_EQUAL( hatchMode.shortChoices[3], wxString( wxS( "Vert." ) ) );
+    BOOST_CHECK( fillStyle.shortChoices.empty() );
+
     struct HATCH
     {
         HATCH_FILL_LINES lines;

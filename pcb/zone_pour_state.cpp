@@ -152,6 +152,17 @@ wxArrayString HatchModeNames()
 }
 
 
+wxArrayString HatchModeShortNames()
+{
+    wxArrayString names;
+    names.Add( _( "90°" ) );
+    names.Add( _( "45°" ) );
+    names.Add( _( "Horiz." ) );
+    names.Add( _( "Vert." ) );
+    return names;
+}
+
+
 void CopyPourFill( const ZONE_SETTINGS& aFrom, ZONE_SETTINGS& aTo )
 {
     aTo.m_isOutlineOnly = aFrom.m_isOutlineOnly;
