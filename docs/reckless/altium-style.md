@@ -2607,9 +2607,10 @@ and show when the style changes (a document row's `isShown`):
 
 The fields edit a working copy of the pour's settings: the pour under way takes them at once, the pour placed next
 takes them, and the next placement starts from them when it pauses again, so the last-used style shows, as in Altium.
-Two things differ, for want of a property-grid widget: Fill Style is a choice, not Altium's three buttons, and Hatch
-Mode a choice, not its four; and the Outline Vertices table, the "Hide preview" link and the style's illustration are
-not shown.
+Two things differ for now, for want of a property-grid widget: Fill Style is a choice, not Altium's three buttons, and
+Hatch Mode a choice, not its four; and the Outline Vertices table, the "Hide preview" link and the style's
+illustration are not shown. #760 builds the buttons, in a placement-mode header in the Properties panel, and the
+vertices table.
 
 *Esc*, as Altium's (#298, answer recorded 2026-12-16 in Altium Designer 21.7.2):
 
