@@ -309,3 +309,30 @@ BOOST_AUTO_TEST_CASE( ABuiltMenuAndItsSubmenuAlreadyHoldTheirKeys )
 }
 
 BOOST_AUTO_TEST_SUITE_END()
+
+
+// With the keys of the menu items registered as native accelerators from the start (#755), Edit > Undo's Ctrl+Z reaches
+// ACTION_MENU instead of the text editor that has the focus, which must undo its own text
+BOOST_AUTO_TEST_SUITE( TextHistoryKeys )
+
+BOOST_AUTO_TEST_CASE( UndoAndRedoAreTheTextEditorsOwn )
+{
+    BOOST_CHECK( TextHistoryKeyOf( 'Z', wxACCEL_CTRL ) == TEXT_HISTORY_KEY::UNDO );
+    BOOST_CHECK( TextHistoryKeyOf( 'z', wxACCEL_CTRL ) == TEXT_HISTORY_KEY::UNDO );
+    BOOST_CHECK( TextHistoryKeyOf( 'Y', wxACCEL_CTRL ) == TEXT_HISTORY_KEY::REDO );
+    BOOST_CHECK( TextHistoryKeyOf( 'Z', wxACCEL_CTRL | wxACCEL_SHIFT ) == TEXT_HISTORY_KEY::REDO );
+}
+
+BOOST_AUTO_TEST_CASE( OtherKeysAreNotTextHistory )
+{
+    // The keys the text entries handle in TEXTENTRY_TRICKS, and a Z or Y without Ctrl or with Alt
+    for( int key : { 'X', 'C', 'V', 'A', 'S' } )
+        BOOST_CHECK( TextHistoryKeyOf( key, wxACCEL_CTRL ) == TEXT_HISTORY_KEY::NONE );
+
+    BOOST_CHECK( TextHistoryKeyOf( 'Z', wxACCEL_NORMAL ) == TEXT_HISTORY_KEY::NONE );
+    BOOST_CHECK( TextHistoryKeyOf( 'Z', wxACCEL_SHIFT ) == TEXT_HISTORY_KEY::NONE );
+    BOOST_CHECK( TextHistoryKeyOf( 'Z', wxACCEL_CTRL | wxACCEL_ALT ) == TEXT_HISTORY_KEY::NONE );
+    BOOST_CHECK( TextHistoryKeyOf( 'Y', wxACCEL_CTRL | wxACCEL_SHIFT ) == TEXT_HISTORY_KEY::NONE );
+}
+
+BOOST_AUTO_TEST_SUITE_END()

@@ -166,6 +166,24 @@ int WriteUserHotKeyConfig( const std::vector<TOOL_ACTION*>& aActions, const DEFA
  */
 bool IsNativeMenuAccelerator( int aHotKey, bool aIsMacOS );
 
+/// What a key does to the text of an editor that has the focus.
+enum class TEXT_HISTORY_KEY
+{
+    NONE,
+    UNDO,
+    REDO
+};
+
+/**
+ * Whether a menu accelerator is a text editor's own undo or redo (Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z; Cmd on macOS). A menu
+ * item's accelerator is registered with the toolkit once the item has its key text (#755), and it then takes the key
+ * from a text editor that has the focus, which must undo its own text rather than run Edit > Undo on the board.
+ *
+ * @param aKeyCode the accelerator's key code.
+ * @param aFlags the accelerator's modifiers, a combination of wxACCEL_CTRL, wxACCEL_SHIFT and wxACCEL_ALT.
+ */
+TEXT_HISTORY_KEY TextHistoryKeyOf( int aKeyCode, int aFlags );
+
 /**
  * The label of a menu item whose key is shown as text rather than as a native accelerator: \a aPlainLabel with
  * any accelerator part (after a tab) removed, then the key's name in parentheses, as "3D Viewer (3)". An empty
