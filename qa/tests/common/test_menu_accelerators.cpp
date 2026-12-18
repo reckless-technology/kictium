@@ -256,3 +256,56 @@ BOOST_AUTO_TEST_CASE( InStockTheZoomItemsAreUnchanged )
 }
 
 BOOST_AUTO_TEST_SUITE_END()
+
+
+// A menu is sized when it is first shown, and wxGTK sends its wxEVT_MENU_OPEN after that, so the keys beside its items
+// are in place when the menu is built (#755): the first opening is as wide as the ones that follow.
+BOOST_AUTO_TEST_SUITE( MenuKeysAtFirstOpening )
+
+BOOST_AUTO_TEST_CASE( ABuiltMenuAndItsSubmenuAlreadyHoldTheirKeys )
+{
+    // A menu needs a display on GTK: without one the first wxMenu ends the process
+    KI_TEST::DISPLAY_FOR_WIDGETS display;
+
+    if( !display.IsAvailable() )
+    {
+        BOOST_TEST_MESSAGE( "Skipping test - no display available" );
+        return;
+    }
+
+    // A native accelerator on each platform, which an item keeps for its own action
+#ifdef __WXMAC__
+    ZOOM_KEYS keys( MD_CTRL + '+', MD_CTRL + '-' );
+#else
+    ZOOM_KEYS keys( WXK_F1, WXK_F2 );
+#endif
+
+    TOOL_MANAGER    toolManager;
+    MENU_KEYS_TOOL* tool = new MENU_KEYS_TOOL();
+
+    toolManager.RegisterTool( tool );
+    toolManager.GetActionManager()->UpdateHotKeys( false );
+
+    using M = MENU_DEF;
+
+    const MENU_DEF view = M::Submenu(
+            _( "&View" ), { M::Item( _( "Zoom &In" ), ACTIONS::zoomIn ),
+                            M::Submenu( _( "&More" ), { M::Item( _( "Zoom &Out" ), ACTIONS::zoomOut ) } ) } );
+
+    // No UpdateAll() and no wxEVT_MENU_OPEN: what the menu shows is what it was built with
+    std::unique_ptr<ACTION_MENU> menu( BuildActionMenu( view, tool ) );
+
+    wxMenuItem* zoomIn = menu->FindItem( ACTIONS::zoomIn.GetUIId() );
+    wxMenuItem* zoomOut = menu->FindItem( ACTIONS::zoomOut.GetUIId() );
+    BOOST_REQUIRE( zoomIn && zoomOut );
+
+    std::unique_ptr<wxAcceleratorEntry> zoomInAccelerator( zoomIn->GetAccel() );
+    std::unique_ptr<wxAcceleratorEntry> zoomOutAccelerator( zoomOut->GetAccel() );
+
+    BOOST_CHECK( zoomInAccelerator );
+    BOOST_CHECK( zoomOutAccelerator );
+    BOOST_CHECK( zoomIn->GetItemLabel().Contains( wxS( "\t" ) ) );
+    BOOST_CHECK( zoomOut->GetItemLabel().Contains( wxS( "\t" ) ) );
+}
+
+BOOST_AUTO_TEST_SUITE_END()
