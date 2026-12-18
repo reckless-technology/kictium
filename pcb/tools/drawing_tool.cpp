@@ -59,6 +59,7 @@
 #include <tools/zone_create_helper.h>
 #include <widgets/pcb_heads_up_model.h>
 #include <widgets/pcb_properties_panel.h>
+#include <widgets/pour_fill_properties.h>
 #include <tools/pause_symbol.h>
 #include <zone_pour_state.h>
 #include <pcb_base_edit_frame.h>
@@ -3907,17 +3908,11 @@ int DRAWING_TOOL::DrawZone( const TOOL_EVENT& aEvent )
         return highlighted.empty() ? NETINFO_LIST::UNCONNECTED : *highlighted.begin();
     };
 
-    auto currentPourFillStyle = [&]() -> POLYGON_POURS::POUR_FILL_STYLE
-    {
-        if( ZONE* zone = pourBeingPlaced() )
-            return POLYGON_POURS::FillStyleOf( *zone );
-
-        if( params.m_pourFillStyle )
-            return *params.m_pourFillStyle;
-
-        return m_lastPourSettings ? POLYGON_POURS::FillStyleOf( *m_lastPourSettings )
-                                  : POLYGON_POURS::POUR_FILL_STYLE::SOLID;
-    };
+    // The fill chosen while paused: from the last pour placed, else the board's defaults, so placement shows the
+    // last-used style when it pauses again
+    ZONE_SETTINGS pourFill = m_lastPourSettings ? *m_lastPourSettings
+                             : pourFrame        ? pourFrame->GetBoard()->GetDesignSettings().GetDefaultZoneSettings()
+                                                : ZONE_SETTINGS();
 
     auto showPourProperties = [&]()
     {
@@ -4013,22 +4008,43 @@ int DRAWING_TOOL::DrawZone( const TOOL_EVENT& aEvent )
         };
         rows.push_back( std::move( name ) );
 
-        rows.push_back( DOCUMENT_PROPERTY::Choice(
-                group, wxS( "pourFillStyle" ), _( "Fill Style" ), POLYGON_POURS::FillStyleNames(),
-                [&]()
-                {
-                    return static_cast<int>( currentPourFillStyle() );
-                },
-                [&]( int aIndex )
-                {
-                    if( aIndex < 0 || aIndex > static_cast<int>( POLYGON_POURS::POUR_FILL_STYLE::NONE ) )
-                        return;
+        // The Fill Style and its fields edit the fill chosen, which the pour under way takes at once, the next pour
+        // when it is placed, and the next placement when it pauses
+        POUR_FILL_STORES fillStores;
+        fillStores.draft = &pourFill;
+        fillStores.changed = [&]()
+        {
+            params.m_pourFill = pourFill;
 
-                    params.m_pourFillStyle = static_cast<POLYGON_POURS::POUR_FILL_STYLE>( aIndex );
+            if( ZONE* zone = pourBeingPlaced() )
+                POLYGON_POURS::CopyPourFill( pourFill, *zone );
 
-                    if( ZONE* zone = pourBeingPlaced() )
-                        POLYGON_POURS::SetFillStyle( *zone, *params.m_pourFillStyle );
-                } ) );
+            if( m_lastPourSettings )
+                POLYGON_POURS::CopyPourFill( pourFill, *m_lastPourSettings );
+            else
+                m_lastPourSettings = pourFill;
+        };
+        fillStores.formatLength = [&]( long long aLength )
+        {
+            return pourFrame->MessageTextFromValue( static_cast<double>( aLength ) );
+        };
+        fillStores.formatArea = [&]( long long aArea )
+        {
+            return pourFrame->MessageTextFromValue( static_cast<double>( aArea ), true, EDA_DATA_TYPE::AREA );
+        };
+        fillStores.parseArea = [&]( const wxString& aText ) -> long long
+        {
+            return static_cast<long long>( EDA_UNIT_UTILS::UI::DoubleValueFromString(
+                    pourFrame->GetIuScale(), pourFrame->GetUnitsFromType( EDA_DATA_TYPE::AREA ), aText,
+                    EDA_DATA_TYPE::AREA ) );
+        };
+        fillStores.arcApproximation = [pourFrame]() -> wxString
+        {
+            return pourFrame->MessageTextFromValue( pourFrame->GetBoard()->GetDesignSettings().m_MaxError );
+        };
+
+        for( DOCUMENT_PROPERTY& row : BuildPourFillProperties( group, fillStores ) )
+            rows.push_back( std::move( row ) );
 
         pourPanel->ShowPlacementProperties( _( "Polygon Pour" ), std::move( rows ) );
     };
