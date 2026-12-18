@@ -402,6 +402,7 @@ protected:
     void         onSize( wxSizeEvent& aEvent );
     void         onEnter( wxMouseEvent& aEvent );
     void         onLostFocus( wxFocusEvent& aEvent );
+    void         onKeyUp( wxKeyEvent& aEvent ); ///< A key release goes to the tool dispatcher alone
     void         onIdle( wxIdleEvent& aEvent );
     void         onRefreshTimer( wxTimerEvent& aEvent );
     void         onIdleAwaitShow( wxIdleEvent& aEvent );

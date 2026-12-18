@@ -289,7 +289,7 @@ EDA_DRAW_PANEL_GAL::EDA_DRAW_PANEL_GAL( wxWindow* aParentWindow, wxWindowID aWin
         Connect( eventType, wxEventHandler( EDA_DRAW_PANEL_GAL::OnEvent ), nullptr, m_eventDispatcher );
 
     // The release of a key tells a fresh press from an auto-repeat of one held down (TOOL_DISPATCHER)
-    Connect( wxEVT_KEY_UP, wxEventHandler( EDA_DRAW_PANEL_GAL::OnEvent ), nullptr, m_eventDispatcher );
+    Connect( wxEVT_KEY_UP, wxKeyEventHandler( EDA_DRAW_PANEL_GAL::onKeyUp ), nullptr, this );
 
     // Set up timer to detect when drawing starts
     m_refreshTimer.SetOwner( this );
@@ -1779,6 +1779,17 @@ void EDA_DRAW_PANEL_GAL::onEnter( wxMouseEvent& aEvent )
         SetFocus();
 
     aEvent.Skip();
+}
+
+
+void EDA_DRAW_PANEL_GAL::onKeyUp( wxKeyEvent& aEvent )
+{
+    // Not through OnEvent(): a release is no input to count, and OnEvent()'s repaint and focus handling for it changed
+    // the pictures of ui_polygon_pours_menu (a ratsnest line drawn a little differently).
+    if( m_eventDispatcher )
+        m_eventDispatcher->DispatchWxEvent( aEvent );
+    else
+        aEvent.Skip();
 }
 
 
