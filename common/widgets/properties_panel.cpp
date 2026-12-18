@@ -44,6 +44,9 @@
 #include <wx/settings.h>
 #include <wx/stattext.h>
 #include <wx/propgrid/advprops.h>
+#include <wx/propgrid/propgrid.h>
+#include <wx/propgrid/propgriddefs.h>
+#include <wx/propgrid/propgridpagestate.h>
 #include <wx/menu.h>
 #include <wx/utils.h>
 
@@ -72,6 +75,30 @@ public:
 
     /// True while a wxPropertyGrid event (e.g. right-click) is being processed.
     bool IsProcessingWxPGEvent() const { return m_processedEvent != nullptr; }
+
+    /**
+     * @return the splitter position at which every shown row's label is drawn whole: the margin, the row's
+     *         indent under its category, the label and the space the grid leaves on each side of it
+     */
+    int LabelColumnFitPosition() const
+    {
+        int widest = 0;
+
+        for( wxPropertyGridConstIterator it = GetIterator( wxPG_ITERATE_NORMAL ); !it.AtEnd(); ++it )
+        {
+            const wxPGProperty* property = *it;
+
+            if( property->IsCategory() || property->HasFlag( wxPG_PROP_HIDDEN ) )
+                continue;
+
+            int width = GetTextExtent( property->GetLabel() ).x + 2 * wxPG_XBEFORETEXT
+                        + ( static_cast<int>( property->GetDepth() ) - 1 ) * m_subgroup_extramargin;
+
+            widest = std::max( widest, width );
+        }
+
+        return widest > 0 ? GetMarginWidth() + widest : 0;
+    }
 
 #if wxUSE_STATUSBAR
     wxStatusBar* GetStatusBar() override { return nullptr; }
@@ -190,7 +217,10 @@ PROPERTIES_PANEL::PROPERTIES_PANEL( wxWindow* aParent, EDA_BASE_FRAME* aFrame ) 
     Bind( wxEVT_PG_COL_END_DRAG,
           [&]( wxPropertyGridEvent& )
           {
-              m_splitter_key_proportion = static_cast<float>( m_grid->GetSplitterPosition() ) / m_grid->GetSize().x;
+              // A fitted label column is not the user's choice of proportion, to keep for the other rows
+              if( !m_documentMode || !doesFitLabelColumn() )
+                  m_splitter_key_proportion = static_cast<float>( m_grid->GetSplitterPosition() ) / m_grid->GetSize().x;
+
               positionCategoryButtons();
           } );
 
@@ -374,13 +404,17 @@ bool PROPERTIES_PANEL::rebuildDocumentProperties( bool aIncludeInfo )
         // A row being typed into keeps what the user is typing; a check box or a choice that was just
         // set is not being typed into, and has to follow the setting like every other row
         wxPGProperty* typedInto = m_grid->IsEditorFocused() ? m_grid->GetSelection() : nullptr;
+        bool          isShownChanged = false;
 
         for( const DOCUMENT_PROPERTY& row : m_documentRows )
         {
             wxPGProperty* pgProp = m_grid->GetPropertyByName( row.key );
 
             if( pgProp && pgProp->IsVisible() != row.IsShown() )
+            {
                 pgProp->Hide( !row.IsShown() );
+                isShownChanged = true;
+            }
 
             if( !pgProp
                 || ( pgProp == typedInto
@@ -430,6 +464,10 @@ bool PROPERTIES_PANEL::rebuildDocumentProperties( bool aIncludeInfo )
             }
             }
         }
+
+        // A row shown or hidden may be the one with the longest label
+        if( isShownChanged )
+            RecalculateSplitterPos();
 
         return true;
     }
@@ -487,6 +525,7 @@ bool PROPERTIES_PANEL::rebuildDocumentProperties( bool aIncludeInfo )
             pgProp->Hide( true );
     }
 
+    RecalculateSplitterPos();
     m_grid->RefreshGrid();
     return true;
 }
@@ -1285,6 +1324,16 @@ void PROPERTIES_PANEL::onCharHook( wxKeyEvent& aEvent )
 
 void PROPERTIES_PANEL::RecalculateSplitterPos()
 {
+    if( m_documentMode && doesFitLabelColumn() )
+    {
+        // Every label whole, and the values get the rest of the width
+        if( int position = static_cast<PROPERTIES_PANEL_GRID*>( m_grid )->LabelColumnFitPosition(); position > 0 )
+        {
+            m_grid->SetSplitterPosition( position );
+            return;
+        }
+    }
+
     if( m_splitter_key_proportion < 0 )
         m_grid->CenterSplitter();
     else

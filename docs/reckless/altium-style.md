@@ -2612,6 +2612,12 @@ Hatch Mode a choice, not its four; and the Outline Vertices table, the "Hide pre
 illustration are not shown. #760 builds the buttons, in a placement-mode header in the Properties panel, and the
 vertices table.
 
+While a placement's rows are shown, the label column is as wide as the longest label shown, so every label is whole,
+and the values have the rest (`doesFitLabelColumn`). It is fitted again when the style shows other rows, and the
+splitter the user set is kept for everything else the panel shows. At the pane's default width the longest Pour Over
+choices are still cut, and the grid shows a cut value whole as its tooltip. Widening the pane for a placement was not
+chosen: it would move the canvas under the pointer mid-placement.
+
 *Esc*, as Altium's (#298, answer recorded 2026-12-16 in Altium Designer 21.7.2):
 
 - While paused, Esc resumes placement. The corners placed so far and the rubber band from the last stay, nothing is

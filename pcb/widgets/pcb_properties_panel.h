@@ -72,6 +72,9 @@ protected:
     DOCUMENT_PROPERTIES documentProperties() override;
     wxString            documentTitle() override;
 
+    /// A placement's labels are shown whole, with the values given the rest: a paused pour's labels are long
+    bool doesFitLabelColumn() const override { return IsShowingPlacementProperties(); }
+
     void          rebuildProperties( const SELECTION& aSelection ) override;
     wxPGProperty* createPGProperty( const PROPERTY_BASE* aProperty ) const override;
     bool          getItemValue( EDA_ITEM* aItem, PROPERTY_BASE* aProperty, wxVariant& aValue ) override;

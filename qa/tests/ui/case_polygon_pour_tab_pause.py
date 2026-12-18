@@ -34,15 +34,16 @@ CORNERS = ( ( 300, 300 ), ( 600, 300 ), ( 600, 500 ), ( 300, 500 ) )
 # where the pointer rests while the symbol is looked at, and the bands of its snap guides, masked from comparisons
 POINTER = ( 200, 640 )
 POINTER_MASKS = ( ( 0, 425, 984, 30 ), ( 150, 0, 30, 600 ) )
-# the Layer row's value in the panel, relative to the panel's top left
-LAYER_VALUE = ( 420, 110 )
+# a point in the Layer row's value, relative to the panel's top left: right of the label column, which is as wide as
+# the longest label shown
+LAYER_VALUE = ( 480, 110 )
 # its drop-down arrow
 LAYER_ARROW = ( 529, 110 )
 # the list under it: its left edge and width, and how far an item is below the row (the second item)
 LIST_ITEM_STEP = 51
 TOP_ITEM_STEP = 26
 # a point in the open list clear of the item's text, and the highlight color of the item for the layer now set
-LIST_PROBE_X = 100
+LIST_PROBE_X = 40
 LIST_HIGHLIGHT = ( 93, 68, 35 )
 # the Appearance panel's arrow beside the current layer, and the rows of top_layer and bottom_layer
 ARROW_X = 9

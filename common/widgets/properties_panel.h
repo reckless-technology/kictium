@@ -110,6 +110,12 @@ protected:
     /// The caption over the document properties, e.g. "Board".
     virtual wxString documentTitle() { return wxEmptyString; }
 
+    /**
+     * @return true when the document rows' label column is sized to the longest shown label, with the values
+     *         given the rest of the width, rather than set by the user's splitter proportion
+     */
+    virtual bool doesFitLabelColumn() const { return false; }
+
     /// Fill the grid from documentProperties(); @return false when there are none.
     bool rebuildDocumentProperties( bool aIncludeInfo = true );
 
