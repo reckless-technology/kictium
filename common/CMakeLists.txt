@@ -859,6 +859,7 @@ set( COMMON_WIDGET_SRCS
     widgets/panel_design_block_chooser.cpp
     find_similar.cpp
     widgets/properties_panel.cpp
+    widgets/row_choice_control.cpp
     widgets/search_pane.cpp
     widgets/search_pane_base.cpp
     widgets/search_pane_tab.cpp

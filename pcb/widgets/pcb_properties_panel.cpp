@@ -900,10 +900,18 @@ wxString PCB_PROPERTIES_PANEL::documentTitle()
 }
 
 
-void PCB_PROPERTIES_PANEL::ShowPlacementProperties( const wxString& aTitle, DOCUMENT_PROPERTIES aRows )
+DOCUMENT_TABLE PCB_PROPERTIES_PANEL::documentTable()
+{
+    return m_placementRows.empty() ? DOCUMENT_TABLE() : m_placementTable;
+}
+
+
+void PCB_PROPERTIES_PANEL::ShowPlacementProperties( const wxString& aTitle, DOCUMENT_PROPERTIES aRows,
+                                                    DOCUMENT_TABLE aTable )
 {
     m_placementTitle = aTitle;
     m_placementRows = std::move( aRows );
+    m_placementTable = std::move( aTable );
     UpdateData();
 }
 
@@ -914,6 +922,7 @@ void PCB_PROPERTIES_PANEL::HidePlacementProperties()
         return;
 
     m_placementRows.clear();
+    m_placementTable = {};
     UpdateData();
 }
 

@@ -4046,7 +4046,32 @@ int DRAWING_TOOL::DrawZone( const TOOL_EVENT& aEvent )
         for( DOCUMENT_PROPERTY& row : BuildPourFillProperties( group, fillStores ) )
             rows.push_back( std::move( row ) );
 
-        pourPanel->ShowPlacementProperties( _( "Polygon Pour" ), std::move( rows ) );
+        // The corners placed so far, which cannot change while placement is paused
+        POUR_OUTLINE_FORMATS outlineFormats;
+        outlineFormats.x = [pourFrame]( int aX )
+        {
+            return pourFrame->MessageTextFromValue(
+                    pourFrame->GetOriginTransforms().ToDisplay( aX, ORIGIN_TRANSFORMS::ABS_X_COORD ) );
+        };
+        outlineFormats.y = [pourFrame]( int aY )
+        {
+            return pourFrame->MessageTextFromValue(
+                    pourFrame->GetOriginTransforms().ToDisplay( aY, ORIGIN_TRANSFORMS::ABS_Y_COORD ) );
+        };
+        outlineFormats.angle = [pourFrame]( double aDegrees )
+        {
+            return pourFrame->MessageTextFromValue( EDA_ANGLE( aDegrees, DEGREES_T ) );
+        };
+
+        DOCUMENT_TABLE outline = BuildPourOutlineTable(
+                [&polyGeomMgr]()
+                {
+                    const std::vector<VECTOR2I>& corners = polyGeomMgr.GetLockedInPoints().CPoints();
+                    return std::vector<VECTOR2I>( corners.begin(), corners.end() );
+                },
+                std::move( outlineFormats ) );
+
+        pourPanel->ShowPlacementProperties( _( "Polygon Pour" ), std::move( rows ), std::move( outline ) );
     };
 
     auto pausePlacement = [&]()

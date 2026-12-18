@@ -2608,16 +2608,32 @@ and show when the style changes (a document row's `isShown`):
 
 The fields edit a working copy of the pour's settings: the pour under way takes them at once, the pour placed next
 takes them, and the next placement starts from them when it pauses again, so the last-used style shows, as in Altium.
-Two things differ for now, for want of a property-grid widget: Fill Style is a choice, not Altium's three buttons, and
-Hatch Mode a choice, not its four; and the Outline Vertices table, the "Hide preview" link and the style's
-illustration are not shown. #760 builds the buttons, in a placement-mode header in the Properties panel, and the
-vertices table.
+Fill Style is Altium's three buttons, Solid, Hatched and None, across the whole row, and Hatch Mode its four (#760): a
+document row's `presentation`, `SEGMENTED`, drawn by `ROW_CHOICE_CONTROL` over the row's empty, read-only grid cell,
+which the panel places as the grid scrolls and hides with the row. A click, Left and Right, Home and End, or Space (the
+next, round to the first) choose a button, and the fields beneath follow at once; Up and Down move to the row above or
+below, as on any row, and moving onto the row with them gives its buttons the keys. The chosen button is filled with the
+highlight color, the house accent a checked toolbar button is drawn in, moved darker on a light background or lighter on
+a dark one until it stands at least 3:1 from the others by luminance (`RowChoiceColors`), and each button's name is
+black, white or the panel's text color, whichever is at least 4.5:1 on its fill; the `RowChoiceControl` test checks both
+on the house and platform themes. The control's label names the row and the choice ("Fill Style: Solid"), which a screen
+reader announces where the platform gives a drawn control's label to one. Hatch Mode's buttons take the whole row, as
+its four names do not fit beside a label, so the row's label is the control's tooltip.
+
+Pour Over is a drop-down across the whole row (`WIDE_LIST`), so its longest choice shows whole; a click, Enter, Space,
+F4 or Alt+Down opens its list, and Left and Right step the choice.
+
+Below the rows, the Outline Vertices table lists the corners placed so far, as Altium's: Index from 1, X and Y in the
+user's units from the user's origin, and Arc Angle, 0 for every corner, since placement makes straight corners only.
+It is a document table (`DOCUMENT_TABLE`, `PCB_PROPERTIES_PANEL::ShowPlacementProperties`), read when the panel is
+built or refreshed in full; the corners cannot change while placement is paused. Not shown, as #760 left them out: the
+"Hide preview" link and the style's illustration.
 
 While a placement's rows are shown, the label column is as wide as the longest label shown, so every label is whole,
-and the values have the rest (`doesFitLabelColumn`). It is fitted again when the style shows other rows, and the
-splitter the user set is kept for everything else the panel shows. At the pane's default width the longest Pour Over
-choices are still cut, and the grid shows a cut value whole as its tooltip. Widening the pane for a placement was not
-chosen: it would move the canvas under the pointer mid-placement.
+and the values have the rest (`doesFitLabelColumn`); a row across the whole width shows no label, so it does not
+count. It is fitted again when the style shows other rows, and the splitter the user set is kept for everything else
+the panel shows. Widening the pane for a placement was not chosen: it would move the canvas under the pointer
+mid-placement.
 
 *Esc*, as Altium's (#298, answer recorded 2026-12-16 in Altium Designer 21.7.2):
 

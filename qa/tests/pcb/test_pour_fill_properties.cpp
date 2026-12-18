@@ -16,6 +16,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 #include <set>
+#include <utility>
 #include <vector>
 
 #include <qa_utils/wx_utils/unit_test_utils.h>
@@ -224,6 +225,138 @@ BOOST_AUTO_TEST_CASE( TheFillIsCopiedWholeAndNothingElse )
     BOOST_CHECK_EQUAL( to.GetMinIslandArea(), 1000 );
     BOOST_CHECK( to.GetPourOver() == POUR_OVER::NO_SAME_NET_OBJECTS );
     BOOST_CHECK_EQUAL( to.m_Name, wxString( wxS( "To" ) ) ); // not a fill field
+}
+
+
+BOOST_AUTO_TEST_CASE( FillStyleAndHatchModeAreSegmentedAndEachSegmentSetsItsOwn )
+{
+    using PRESENTATION = DOCUMENT_PROPERTY::PRESENTATION;
+
+    FIXTURE             fixture;
+    DOCUMENT_PROPERTIES rows = fixture.Rows();
+
+    // Altium's buttons (#760): Fill Style and Hatch Mode one per choice, Pour Over a list across the whole row
+    BOOST_CHECK( row( rows, POUR_FILL_KEYS::FILL_STYLE ).presentation == PRESENTATION::SEGMENTED );
+    BOOST_CHECK( row( rows, POUR_FILL_KEYS::HATCH_MODE ).presentation == PRESENTATION::SEGMENTED );
+    BOOST_CHECK( row( rows, POUR_FILL_KEYS::POUR_OVER ).presentation == PRESENTATION::WIDE_LIST );
+
+    for( const DOCUMENT_PROPERTY& candidate : rows )
+    {
+        bool isFullWidth = candidate.key == POUR_FILL_KEYS::FILL_STYLE || candidate.key == POUR_FILL_KEYS::HATCH_MODE
+                           || candidate.key == POUR_FILL_KEYS::POUR_OVER;
+        BOOST_CHECK_MESSAGE( candidate.IsFullWidth() == isFullWidth, candidate.key.ToStdString() );
+    }
+
+    // The segments in Altium's order, each choosing its own style; the fields beneath follow at once
+    const DOCUMENT_PROPERTY& fillStyle = row( rows, POUR_FILL_KEYS::FILL_STYLE );
+    BOOST_REQUIRE_EQUAL( fillStyle.choices.size(), 3U );
+    BOOST_CHECK_EQUAL( fillStyle.choices[0], wxString( wxS( "Solid" ) ) );
+    BOOST_CHECK_EQUAL( fillStyle.choices[1], wxString( wxS( "Hatched" ) ) );
+    BOOST_CHECK_EQUAL( fillStyle.choices[2], wxString( wxS( "None" ) ) );
+
+    const std::vector<std::pair<POLYGON_POURS::POUR_FILL_STYLE, wxString>> styles = {
+        { POLYGON_POURS::POUR_FILL_STYLE::SOLID, POUR_FILL_KEYS::REMOVE_ISLANDS },
+        { POLYGON_POURS::POUR_FILL_STYLE::HATCHED, POUR_FILL_KEYS::HATCH_GRID },
+        { POLYGON_POURS::POUR_FILL_STYLE::NONE, POUR_FILL_KEYS::OUTLINE_WIDTH }
+    };
+
+    for( int segment = 0; segment < 3; ++segment )
+    {
+        fillStyle.setIndex( segment );
+        BOOST_CHECK( POLYGON_POURS::FillStyleOf( fixture.settings ) == styles[segment].first );
+        BOOST_CHECK_EQUAL( fillStyle.getIndex(), segment );
+
+        // Only this style's own field of the three is shown
+        for( int other = 0; other < 3; ++other )
+            BOOST_CHECK_EQUAL( row( rows, styles[other].second ).IsShown(), other == segment );
+    }
+
+    // Hatch Mode's four segments, as the pour's own dialog sets them
+    fillStyle.setIndex( static_cast<int>( POLYGON_POURS::POUR_FILL_STYLE::HATCHED ) );
+    const DOCUMENT_PROPERTY& hatchMode = row( rows, POUR_FILL_KEYS::HATCH_MODE );
+    BOOST_REQUIRE_EQUAL( hatchMode.choices.size(), 4U );
+    BOOST_CHECK_EQUAL( hatchMode.choices[0], wxString( wxS( "90 Degree" ) ) );
+    BOOST_CHECK_EQUAL( hatchMode.choices[3], wxString( wxS( "Vertical" ) ) );
+
+    struct HATCH
+    {
+        HATCH_FILL_LINES lines;
+        double           degrees; ///< the orientation, where the mode sets it
+    };
+
+    const std::vector<HATCH> hatches = { { HATCH_FILL_LINES::GRID, 0.0 },
+                                         { HATCH_FILL_LINES::GRID, 45.0 },
+                                         { HATCH_FILL_LINES::HORIZONTAL, -1.0 },
+                                         { HATCH_FILL_LINES::VERTICAL, -1.0 } };
+
+    for( int segment = 3; segment >= 0; --segment )
+    {
+        hatchMode.setIndex( segment );
+        BOOST_CHECK( fixture.settings.m_hatchFillLines == hatches[segment].lines );
+
+        if( hatches[segment].degrees >= 0.0 )
+            BOOST_CHECK_EQUAL( fixture.settings.m_HatchOrientation.AsDegrees(), hatches[segment].degrees );
+
+        BOOST_CHECK_EQUAL( hatchMode.getIndex(), segment );
+    }
+
+    // A segment out of range changes nothing
+    int changes = fixture.changes;
+    fillStyle.setIndex( 3 );
+    hatchMode.setIndex( -1 );
+    BOOST_CHECK_EQUAL( fixture.changes, changes );
+}
+
+
+BOOST_AUTO_TEST_CASE( OutlineVerticesAreNumberedFromOneInTheUsersUnits )
+{
+    POUR_OUTLINE_FORMATS formats;
+    formats.x = []( int aX )
+    {
+        return wxString::Format( wxS( "x%d" ), aX );
+    };
+    formats.y = []( int aY )
+    {
+        return wxString::Format( wxS( "y%d" ), aY );
+    };
+    formats.angle = []( double aDegrees )
+    {
+        return wxString::Format( wxS( "%g deg" ), aDegrees );
+    };
+
+    std::vector<VECTOR2I> corners = { VECTOR2I( 100, -200 ), VECTOR2I( 300, 400 ) };
+
+    std::vector<std::vector<wxString>> rows = PourOutlineVertexRows( corners, formats );
+    BOOST_REQUIRE_EQUAL( rows.size(), 2U );
+    BOOST_REQUIRE_EQUAL( rows[0].size(), 4U );
+    BOOST_CHECK_EQUAL( rows[0][0], wxString( wxS( "1" ) ) );
+    BOOST_CHECK_EQUAL( rows[0][1], wxString( wxS( "x100" ) ) );
+    BOOST_CHECK_EQUAL( rows[0][2], wxString( wxS( "y-200" ) ) );
+    BOOST_CHECK_EQUAL( rows[0][3], wxString( wxS( "0 deg" ) ) ); // placement makes straight corners only
+    BOOST_CHECK_EQUAL( rows[1][0], wxString( wxS( "2" ) ) );
+    BOOST_CHECK_EQUAL( rows[1][1], wxString( wxS( "x300" ) ) );
+    BOOST_CHECK_EQUAL( rows[1][2], wxString( wxS( "y400" ) ) );
+
+    // The table reads the corners each time it is refreshed, so it follows the corners placed
+    DOCUMENT_TABLE table = BuildPourOutlineTable(
+            [&corners]()
+            {
+                return corners;
+            },
+            formats );
+
+    BOOST_CHECK_EQUAL( table.key, POUR_FILL_KEYS::OUTLINE_VERTICES );
+    BOOST_CHECK_EQUAL( table.title, wxString( wxS( "Outline Vertices" ) ) );
+    BOOST_REQUIRE_EQUAL( table.columns.size(), 4U );
+    BOOST_CHECK_EQUAL( table.columns[0], wxString( wxS( "Index" ) ) );
+    BOOST_CHECK_EQUAL( table.columns[3], wxString( wxS( "Arc Angle" ) ) );
+    BOOST_CHECK_EQUAL( table.getRows().size(), 2U );
+
+    corners.push_back( VECTOR2I( 0, 0 ) );
+    BOOST_CHECK_EQUAL( table.getRows().size(), 3U );
+
+    corners.clear();
+    BOOST_CHECK( table.getRows().empty() );
 }
 
 

@@ -19,9 +19,11 @@
 #define POUR_FILL_PROPERTIES_H
 
 #include <functional>
+#include <vector>
 
 #include <wx/string.h>
 
+#include <math/vector2d.h>
 #include <widgets/document_properties.h>
 
 class ZONE_SETTINGS;
@@ -61,9 +63,25 @@ inline const wxString MIN_PRIMITIVE = wxS( "pourMinPrimitive" );
 inline const wxString POUR_OVER = wxS( "pourOver" );
 inline const wxString DEAD_COPPER = wxS( "pourDeadCopper" );
 inline const wxString VOID_ROTATION = wxS( "pourVoidRotation" );
+inline const wxString OUTLINE_VERTICES = wxS( "pourOutlineVertices" ); ///< the table, not a row
 } // namespace POUR_FILL_KEYS
 
 /// The fill rows, in the group \a aGroup.
 DOCUMENT_PROPERTIES BuildPourFillProperties( const wxString& aGroup, const POUR_FILL_STORES& aStores );
+
+/// How the Outline Vertices table writes a corner: X and Y in the user's units from the user's origin, and an angle.
+struct POUR_OUTLINE_FORMATS
+{
+    std::function<wxString( int )>    x;     ///< an X coordinate in board units
+    std::function<wxString( int )>    y;     ///< a Y coordinate in board units
+    std::function<wxString( double )> angle; ///< an angle in degrees
+};
+
+/// The Outline Vertices table's rows for \a aCorners: Index (from 1), X, Y and Arc Angle, as Altium's.
+std::vector<std::vector<wxString>> PourOutlineVertexRows( const std::vector<VECTOR2I>& aCorners,
+                                                          const POUR_OUTLINE_FORMATS&  aFormats );
+
+/// The Outline Vertices table, shown below a paused pour's rows; its rows are read from \a aCorners each refresh.
+DOCUMENT_TABLE BuildPourOutlineTable( std::function<std::vector<VECTOR2I>()> aCorners, POUR_OUTLINE_FORMATS aFormats );
 
 #endif // POUR_FILL_PROPERTIES_H
