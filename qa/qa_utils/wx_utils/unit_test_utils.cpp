@@ -143,21 +143,38 @@ bool KI_TEST::CanDoDisplayTests()
 
 KI_TEST::WINDOW_APP_FIXTURE::WINDOW_APP_FIXTURE() :
         m_moduleApp( wxApp::GetInstance() ),
-        m_windowApp( new wxApp )
+        m_windowApp( nullptr )
 {
-    // Read without GetActiveTarget(), which would create a target where the module has none yet
+    // Read without GetActiveTarget(), which would create a target where the module has none yet. Where it has none, the
+    // test logs to stderr: the target a wxApp would make is a wxLogGui, whose messages the idle processing at the end
+    // put in a modal message box, which waited for a click that never came
     m_moduleLog = wxLog::SetActiveTarget( nullptr );
-    wxLog::SetActiveTarget( m_moduleLog );
+    wxLog::SetActiveTarget( m_moduleLog ? m_moduleLog : new wxLogStderr );
+
+    // A module that runs a wxApp already keeps it
+    if( m_moduleApp && m_moduleApp->IsGUI() )
+        return;
+
+    // Nothing of the module's application may cross into the test's: a handler with events pending is listed with the
+    // application it queued them in, and one deleted under the other application stayed in that list, freed
+    if( m_moduleApp )
+        m_moduleApp->ProcessPendingEvents();
+
+    m_windowApp = new wxApp;
     wxApp::SetInstance( m_windowApp );
 }
 
 
 KI_TEST::WINDOW_APP_FIXTURE::~WINDOW_APP_FIXTURE()
 {
-    m_windowApp->ProcessIdle();
+    if( wxApp* app = m_windowApp ? m_windowApp : dynamic_cast<wxApp*>( m_moduleApp ) )
+        app->ProcessIdle();
 
     if( wxLog* windowLog = wxLog::SetActiveTarget( m_moduleLog ); windowLog != m_moduleLog )
         delete windowLog;
+
+    if( !m_windowApp )
+        return;
 
     // Deleting an application clears the global one, so the module's is put back after
     delete m_windowApp;

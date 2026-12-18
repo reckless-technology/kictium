@@ -508,10 +508,17 @@ bool CanDoDisplayTests();
  * Nothing of the wxApp may outlive the test (#391). Windows closed with Destroy() wait in the application's pending
  * delete list, which only its idle processing empties: left there, they kept a Cadstar import test that ran after this
  * suite in the same process from ever finishing on MSW. And a log target created while the wxApp is installed is a
- * wxLogGui, which at the module's exit tried to show its messages in a window and aborted; the module's own target, or
- * none, is put back. And the wxApp's destructor clears the global application, which left the module with none when it
+ * wxLogGui, which at the module's exit tried to show its messages in a window and aborted, and which the idle
+ * processing at the test's end flushed into a modal message box that waited for a click; where the module has no target,
+ * the test logs to stderr, and the module's own target, or none, is put back. And the wxApp's destructor clears the global application, which left the module with none when it
  * was put back first: a later log message then went to a message box, whose message loop crashed on the missing
  * application.
+ *
+ * A module whose application is a wxApp already (qa_common on MSW and macOS) keeps it: a second one put in its place
+ * crashed a later test of that module (#760). The windows earlier tests had closed, queued events to the module's
+ * application and were deleted under the test's, so they stayed in the module's list of handlers with events pending,
+ * freed, until its next pass over that list. Where the swap is still made, the module's pending events and windows are
+ * dealt with first, under its own application.
  */
 struct WINDOW_APP_FIXTURE
 {
@@ -522,7 +529,7 @@ struct WINDOW_APP_FIXTURE
     WINDOW_APP_FIXTURE& operator=( const WINDOW_APP_FIXTURE& ) = delete;
 
     wxAppConsole* m_moduleApp;
-    wxApp*        m_windowApp;
+    wxApp*        m_windowApp; ///< The test's application, or null where the module's is a wxApp already
     wxLog*        m_moduleLog;
 };
 
