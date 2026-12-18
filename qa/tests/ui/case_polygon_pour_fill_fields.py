@@ -59,9 +59,11 @@ def case( session, arguments ):
     session.wait_idle( panel )
     session.check_picture( 'paused_fill_none', panel )
 
-    # The buttons keep the focus the click gave them: Left chooses the button before, Hatched
+    # The buttons keep the focus the click gave them, with the pointer back over the canvas (which takes the focus only
+    # from what is not an input): Left chooses the button before, Hatched. The key goes to the focused control, not to
+    # the frame, which a refocus would make it
     none = session.capture( 'paused_fill_none_again', panel )
-    session.key( 'Left' )
+    session.key( 'Left', refocus = False )
     session.wait_for_change( panel, none )
     session.wait_idle( panel )
     session.check_picture( 'paused_fill_hatched', panel )

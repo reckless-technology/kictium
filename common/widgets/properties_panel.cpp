@@ -585,7 +585,6 @@ bool PROPERTIES_PANEL::rebuildDocumentProperties( bool aIncludeInfo )
                                                     ? ROW_CHOICE_CONTROL::STYLE::SEGMENTED
                                                     : ROW_CHOICE_CONTROL::STYLE::DROP_DOWN,
                                             row.label, row.choices );
-            control->SetName( row.key );
             control->SetSelection( row.getIndex() );
             control->Enable( !row.IsReadOnly() );
             control->Hide();

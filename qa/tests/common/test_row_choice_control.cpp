@@ -16,12 +16,12 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
-#include <memory>
 #include <vector>
 
 #include <qa_utils/wx_utils/unit_test_utils.h>
 
 #include <widgets/row_choice_control.h>
+#include <widgets/ui_common.h>
 
 #include <wx/frame.h>
 
@@ -42,6 +42,13 @@ COLOR4D drawn( const COLOR4D& aColor )
 COLOR4D hex( const char* aHex )
 {
     return COLOR4D( wxColour( aHex ) );
+}
+
+
+/// A window can be made: not under GTK, which the test program starts wx without (it skips there)
+bool canRunDisplayTests( boost::unit_test::test_unit_id )
+{
+    return KI_TEST::CanDoDisplayTests();
 }
 } // namespace
 
@@ -114,18 +121,11 @@ BOOST_AUTO_TEST_CASE( TheKeysStepTheChoice )
 }
 
 
-BOOST_AUTO_TEST_CASE( ArrowsAndClicksChangeTheSegmentAndItsName )
+BOOST_FIXTURE_TEST_CASE( ArrowsAndClicksChangeTheSegmentAndItsName, KI_TEST::WINDOW_APP_FIXTURE,
+                         *boost::unit_test::precondition( canRunDisplayTests ) )
 {
-    KI_TEST::DISPLAY_FOR_WIDGETS display;
-
-    if( !display.IsAvailable() )
-    {
-        BOOST_TEST_MESSAGE( "Skipping test - no display available" );
-        return;
-    }
-
     // Never shown: the control is made, sized and sent its events
-    std::unique_ptr<wxFrame> frame = std::make_unique<wxFrame>( nullptr, wxID_ANY, wxS( "RowChoiceControl" ) );
+    wxFrame* frame = new wxFrame( nullptr, wxID_ANY, wxS( "RowChoiceControl" ) );
 
     wxArrayString choices;
     choices.Add( wxS( "Solid" ) );
@@ -133,7 +133,7 @@ BOOST_AUTO_TEST_CASE( ArrowsAndClicksChangeTheSegmentAndItsName )
     choices.Add( wxS( "None" ) );
 
     ROW_CHOICE_CONTROL* control =
-            new ROW_CHOICE_CONTROL( frame.get(), ROW_CHOICE_CONTROL::STYLE::SEGMENTED, wxS( "Fill Style" ), choices );
+            new ROW_CHOICE_CONTROL( frame, ROW_CHOICE_CONTROL::STYLE::SEGMENTED, wxS( "Fill Style" ), choices );
     control->SetSize( 0, 0, 300, 24 );
 
     std::vector<int>  sent;
@@ -199,6 +199,11 @@ BOOST_AUTO_TEST_CASE( ArrowsAndClicksChangeTheSegmentAndItsName )
 
     const std::vector<int> expected = { 1, 2, 1, 2 };
     BOOST_CHECK_EQUAL_COLLECTIONS( sent.begin(), sent.end(), expected.begin(), expected.end() );
+
+    // A drawn control that keeps the keys while it has the focus, as a choice does, so the canvas does not take them
+    BOOST_CHECK( KIUI::IsInputControlFocused( control ) );
+
+    frame->Destroy();
 }
 
 

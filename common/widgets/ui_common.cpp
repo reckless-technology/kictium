@@ -51,6 +51,7 @@
 
 
 const wxString KIUI::s_FocusStealableInputName = wxS( "KI_NOFOCUS" );
+const wxString KIUI::s_KeyedInputName = wxS( "KI_KEYED_INPUT" );
 
 
 int KIUI::GetStdMargin()
@@ -375,6 +376,9 @@ bool KIUI::IsInputControlFocused( wxWindow* aFocus )
     // These widgets are never considered focused
     if( aFocus->GetName() == s_FocusStealableInputName )
         return false;
+
+    if( aFocus->GetName() == s_KeyedInputName )
+        return true;
 
     wxTextEntry*      textEntry = dynamic_cast<wxTextEntry*>( aFocus );
     wxStyledTextCtrl* styledText = dynamic_cast<wxStyledTextCtrl*>( aFocus );

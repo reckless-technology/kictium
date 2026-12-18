@@ -17,6 +17,8 @@
  */
 #include <widgets/row_choice_control.h>
 
+#include <widgets/ui_common.h>
+
 #include <algorithm>
 
 #include <wx/dcbuffer.h>
@@ -118,6 +120,7 @@ ROW_CHOICE_CONTROL::ROW_CHOICE_CONTROL( wxWindow* aParent, STYLE aStyle, const w
         m_choices( aChoices )
 {
     SetBackgroundStyle( wxBG_STYLE_PAINT );
+    SetName( KIUI::s_KeyedInputName ); // so the canvas leaves it the keys when the pointer goes back over it
     SetToolTip( aName );
     updateLabel();
 

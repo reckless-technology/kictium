@@ -187,6 +187,13 @@ KICOMMON_API void FollowSystemLinkColour( wxHyperlinkCtrl* aLink );
 
 KICOMMON_API extern const wxString s_FocusStealableInputName;
 
+/**
+ * The name of a control drawn by Kictium that keeps the keys while it has the focus, as a choice does, though wx has
+ * no class to tell it by (ROW_CHOICE_CONTROL): IsInputControlFocused() counts it, so the canvas does not take the
+ * focus from it when the pointer enters.
+ */
+KICOMMON_API extern const wxString s_KeyedInputName;
+
 
 /**
  * Add a bitmap to a menuitem.
