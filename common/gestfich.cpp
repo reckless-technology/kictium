@@ -54,6 +54,7 @@
 
 #include <algorithm>
 #include <filesystem>
+#include <random>
 #include <utility>
 #include <string>
 #include <system_error>
@@ -1018,24 +1019,93 @@ bool SCOPED_TEMP_PATH::MakeFile( const wxString& aPrefix )
 }
 
 
+namespace
+{
+
+/// 64 random bits as 16 hex digits, or nothing if the system has no random source
+wxString randomSuffix()
+{
+    try
+    {
+        std::random_device source;
+        const unsigned     high = source();
+        const unsigned     low = source();
+
+        return wxString::Format( wxS( "%08x%08x" ), high, low );
+    }
+    catch( const std::exception& )
+    {
+        return wxString();
+    }
+}
+
+} // namespace
+
+
 bool SCOPED_TEMP_PATH::MakeDirectory( const wxString& aPrefix, int aPermissions )
 {
-    SCOPED_TEMP_PATH tempFile;
+    return MakeDirectory( aPrefix, aPermissions, randomSuffix );
+}
 
-    if( !tempFile.MakeFile( aPrefix ) || !wxRemoveFile( tempFile.Path() ) )
-        return false;
 
-    wxString path = tempFile.Path();
+bool SCOPED_TEMP_PATH::MakeDirectory( const wxString& aPrefix, int aPermissions,
+                                      const std::function<wxString()>& aSuffix )
+{
+    constexpr int maxAttempts = 100;
 
-    // Stop owning the name before mkdir so a collision is never removed.
-    tempFile.m_path.clear();
+    // Like wxFileName::CreateTempFileName: the part before the last separator is the directory, if there is one.
+    wxString       directory;
+    wxString       namePrefix = aPrefix;
+    const wxString separators = wxFileName::GetPathSeparators();
+    const size_t   lastSeparator = aPrefix.find_last_of( separators );
 
-    // Non-recursive creation rejects an existing file, directory or symlink.
-    if( !wxFileName::Mkdir( path, aPermissions, 0 ) )
-        return false;
+    if( lastSeparator != wxString::npos )
+    {
+        directory = aPrefix.Left( lastSeparator );
+        namePrefix = aPrefix.Mid( lastSeparator + 1 );
 
-    m_path = path;
-    return true;
+        if( directory.IsEmpty() ) // the prefix is "/name": the root directory
+            directory = wxFileName::GetPathSeparator();
+    }
+    else
+    {
+        directory = wxFileName::GetTempDir();
+    }
+
+    if( !directory.EndsWith( wxFileName::GetPathSeparator() ) )
+        directory += wxFileName::GetPathSeparator();
+
+    for( int attempt = 0; attempt < maxAttempts; ++attempt )
+    {
+        const wxString suffix = aSuffix();
+
+        if( suffix.IsEmpty() )
+            return false;
+
+        const wxString path = directory + namePrefix + suffix;
+        bool           isMade = false;
+
+        {
+            // Taken names are expected here; only the final failure is reported.
+            wxLogNull noLog;
+
+            // Non-recursive creation never takes over an existing file, directory or symlink.
+            isMade = wxFileName::Mkdir( path, aPermissions, 0 );
+        }
+
+        if( isMade )
+        {
+            m_path = path;
+            return true;
+        }
+
+        // Anything other than "something is already there" will not be cured by another name.
+        if( !wxFileName::Exists( path, wxFILE_EXISTS_ANY | wxFILE_EXISTS_NO_FOLLOW ) )
+            break;
+    }
+
+    wxLogError( _( "Cannot create temporary directory '%s'" ), aPrefix );
+    return false;
 }
 
 
