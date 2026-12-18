@@ -17,7 +17,7 @@
 """
 Tools > Polygon Pours (T G): the typed-key submenu with live counts in its captions, in Altium's order: Polygon Manager;
 Shelve, Restore; Repour Selected, Repour All, Repour Violating Polygons, Repour Modified, with a separator after each
-group. With no pour the entries that have nothing to act on are greyed (Repour Violating stays greyed, as no DRC marker
+group. With no pour the entries that have nothing to act on are grayed (Repour Violating stays grayed, as no DRC marker
 names a pour in this case; its count is a unit test); after a pour is placed it counts one (and one modified); Shelve (T G H) hides it, and the
 menu then offers one to restore; Restore (T G E) brings it back unpoured, drawn as a pattern that differs from a poured
 pour by luminance and by pattern, never by hue alone; Repour Modified (T G O) pours it, in one undo step. Repour All

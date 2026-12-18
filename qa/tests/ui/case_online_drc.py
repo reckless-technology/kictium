@@ -32,7 +32,7 @@ the canvas every 100 ms and measures how long each move waits before the editor 
 run's result being taken: none may wait over 100 ms. Putting the result on the board is the interface's own work and is
 reported apart. The moves are ten a second rather than a hand's sixty: under software OpenGL each move's redraw costs
 tens of milliseconds, and faster moves measure the renderer, not the check. The heads-up display is off for the same
-reason. A second change starts a run that is cancelled with a click on the box's Cancel, and the status bar then says
+reason. A second change starts a run that is canceled with a click on the box's Cancel, and the status bar then says
 the check is incomplete (captured). A third, with fewer violations than a run reports of one kind, is let finish, and
 the on-line markers then equal the on-line kinds' markers of a batch run (C C). The times are read from the editor's
 trace (KICAD_INPUT_TIMES and KICAD_ONLINE_DRC), on the same monotonic clock as the moves, which are sent through XTest.
@@ -84,7 +84,7 @@ REST_POINT = ( 700, 990 )
 LARGE_DEMO = 'jetson-agx-thor-baseboard'
 TRACE_MASKS = 'KICAD_INPUT_TIMES,KICAD_ONLINE_DRC'
 
-# The board minimum clearances typed for the measured run, the cancelled one and the one compared with a batch run (the
+# The board minimum clearances typed for the measured run, the canceled one and the one compared with a batch run (the
 # demo's own is 0.1 mm, at which it has no violation of an on-line kind; 0.105 mm finds thousands, 0.1002 mm two)
 MEASURED_CLEARANCE = '0.105'
 CANCELLED_CLEARANCE = '0.11'
@@ -437,7 +437,7 @@ def whole_board_case( session ):
                    'a move waited %.1f ms during the run, less the time spent waiting for a processor (at most %.0f): '
                    '%s' % ( max( during ), MAXIMUM_DELAY_MS, summary( during ) ) )
 
-    # Another run of the whole board, cancelled with a click on the box's Cancel
+    # Another run of the whole board, canceled with a click on the box's Cancel
     session.wait_editor_quiet()
     shown = len( box_times( read_trace( session ), 'shown' ) )
     hidden = len( box_times( read_trace( session ), 'hidden' ) )
@@ -449,7 +449,7 @@ def whole_board_case( session ):
 
     published = re.findall( PUBLISHED, read_trace( session ) )
     session.check( published and published[-1] == ( '1', '1', '0', '1' ),
-                   'the cancelled run was not published as an incomplete check of the whole board: %s'
+                   'the canceled run was not published as an incomplete check of the whole board: %s'
                    % ( published[-1:] or 'nothing published' ) )
 
     session.move( *REST_POINT )

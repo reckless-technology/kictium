@@ -88,7 +88,7 @@ ALTIUM_PAD_HOLES = (0x00, 0x91, 0x90)
 ALTIUM_VIA_HOLES = (0x81, 0x62, 0x00)
 
 # The hole colors the themes use: Altium's, darkened with their hues kept (#199, read by luminance). The via hole is
-# darker than the pad hole, by at least 1.5:1 (#471, Jonny reads by luminance and cannot tell the two by hue); each hole
+# darker than the pad hole, by at least 1.5:1 (#471, so the two are told apart by luminance, not hue); each hole
 # is at least 3:1 against the ring it sits on, as drawn at the presets' 0.80 object opacity (docs/reckless/altium-style.md)
 PAD_HOLES = (0, 72, 72)
 VIA_HOLES = (29, 22, 0)

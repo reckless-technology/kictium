@@ -166,8 +166,8 @@ def case( session, arguments ):
         session.check( 0.45 < ratio < 0.75, 'the dim is not about 60 %%: %s against %s' % ( dimmed, copper ) )
 
         # The outline: a strip across the top edge of the SIG track, away from the cursor's cross hair, whose brightest
-        # pixel is the pale outline. It stands well above the dimmed copper and the canvas by luminance, which is how
-        # Jonny, who is colour blind, tells them apart, and it has a dark casing beside it.
+        # pixel is the pale outline. It stands well above the dimmed copper and the canvas by luminance, so it can be
+        # told apart without telling hues apart, and it has a dark casing beside it.
         strip = column_luminances( session, EDGE_X, EDGE_TOP, EDGE_HEIGHT )
         background = column_luminances( session, EDGE_X, EDGE_TOP - 40, 1 )[0]
         outline = max( strip )

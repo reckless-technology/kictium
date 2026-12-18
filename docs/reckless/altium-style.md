@@ -660,7 +660,7 @@ retired theme lifted; these themes use it as Altium draws it, and the full contr
 - **The hole** of a plated pad is drawn in `board.pad_plated_hole` instead of the board color, and a via's hole in
   `board.via_hole`, which the painter always drew. A via was already a ring round its hole (the copper is drawn as an
   annulus of the annular width), so under the preset it is a #C0C0C0 annulus round a hole.
-- **Hole colors are darker than Altium's, for luminance** (Jonny reads by luminance, not hue). Altium's pad holes are
+- **Hole colors are darker than Altium's, for luminance** (told apart by luminance, not hue). Altium's pad holes are
   #009190 and its via holes #816200; the themes use #004848 and #1D1600, the same hues at lower value, and the rings
   stay Altium's #C0C0C0. The pad hole was halved for #199 (it had been #009190, 1.78 against the ring). The via hole
   was first #403100 (#199: via ring against hole 4.43 as drawn over a pour, but only 1.15 against the pad hole), and
@@ -1527,8 +1527,8 @@ Altium Designer 21.7.2's references are in the two issues. What is built, and wh
   both editors) is the counterpart of Altium's Preferences > System > Navigation. Highlight Methods: Zooming on, its
   slider at Close (100), and Dimming on, its slider at 80 %. Cross Select Mode: Cross Selection off, and under it Dimming,
   Zooming, Reposition (Ctrl+Shift+Y) and Focus document, all off, and the objects Components, Nets and Pins, all on. The
-  options under Cross Selection are grey until it is on. Not built, because Kictium has nothing for them to do: Highlight
-  Methods' Selecting, Connective Graph and Include Power Parts, and Objects To Display (the Navigator panel).
+  options under Cross Selection are gray until it is on. Not built, because Kictium has nothing for them to do:
+  Highlight Methods' Selecting, Connective Graph and Include Power Parts, and Objects To Display (the Navigator panel).
 - **Autopan** is `input.auto_pan` (on) and `input.auto_pan_speed` (1200 pixels a second, Preferences > Mouse and Touchpad).
   Adaptive: with the pointer a border's width past the canvas edge and beyond it scrolls at the full speed, nearer in at
   that share of it, down to a tenth. The step is the time since the last tick times the speed, so the timer's rate does not
@@ -1595,7 +1595,7 @@ with grids. A grid is a pair of steps in KiCad too, so X and Y really are separa
 
 **The Cartesian Grid Editor (`Ctrl+G` in the PCB and footprint editors; the schematic editor's `Ctrl+G` still opens the
 grid settings).** A modal dialog, `Cartesian Grid Editor [mil]` (or `[mm]`, the frame's units), with the name
-(`Global Board Snap Grid`, greyed), Step X and Step Y (editable lists of the fourteen steps, Step X focused) and a Link
+(`Global Board Snap Grid`, grayed), Step X and Step Y (editable lists of the fourteen steps, Step X focused) and a Link
 button that keeps Y equal to X and greys it; the display group has the grid's style (dots, lines or small crosses) with
 its color swatch, the multiplier (every 2nd, 5th, 10th, 20th or 50th line is a major one, `grid.major_multiplier`, 10
 by default as before), Reset to Default (dots, 10x and the theme's color; not the steps), Lighter and Darker (the color
@@ -1612,12 +1612,12 @@ drawing, comment, eco and user layers (`PlanningModeLayers`), which are KiCad's 
 which follows the visible layers, shows only those; the active layer becomes Edge.Cuts. A `PCB_PLANNING_ITEM` on the
 lowest view layer draws the board polygon as one solid region, and the pads, footprint outlines, tracks and vias as dark
 ghosts on it. It redraws when the board changes (`PCB_PLANNING_VIEW` listens to the board). `2` puts the layers and the
-active layer back. **Colors are chosen by luminance**, because Jonny is colour blind: the region is a bright mid green
-(relative luminance 0.44, contrast 9.7 against the black canvas) and the ghosts a dark gray (0.05, 4.5 against the region),
-and a unit test holds both ratios. **`2` and routing:** the router's `2` places a via and is a context action of the
-router, active only while it runs; the planning keys are `pcb.Control` actions, which act idle. `3` already shares a
-key between the 3D viewer and the router the same way. Pressing `2` idle outside planning mode does nothing, since the
-2D layout is what the editor shows.
+active layer back. **Colors are chosen by luminance contrast**, so they read without telling hues apart: the region is a
+bright mid green (relative luminance 0.44, contrast 9.7 against the black canvas) and the ghosts a dark gray (0.05, 4.5
+against the region), and a unit test holds both ratios. **`2` and routing:** the router's `2` places a via and is a
+context action of the router, active only while it runs; the planning keys are `pcb.Control` actions, which act idle.
+`3` already shares a key between the 3D viewer and the router the same way. Pressing `2` idle outside planning mode does
+nothing, since the 2D layout is what the editor shows.
 
 **The Design menu in planning mode.** Altium's changes to Redefine Board Shape (`D` `R`), Edit Board Shape (`D` `D`),
 Move Board Shape (`D` `M`) and Slice Board Region (`D` `L`) (the capture's key list; the issue's wording put Redefine
@@ -1697,7 +1697,7 @@ again and again, and nothing while hidden. Its buttons are brought up to date as
 
 - *Mask*: a box, **Apply**, **Clear** and **Magnify**. The mask is case-insensitive, `*` and `?` are wildcards, and a
   mask with none matches anywhere in the name. The mode drop-down is **Normal** (list only the footprints that match) or
-  Mask (list them all and grey the others, a difference in lightness only). **Magnify** shows the preview at twice its
+  Mask (list them all and gray the others, a difference in lightness only). **Magnify** shows the preview at twice its
   height; Altium's magnifier has no equivalent.
 - **Select**, **Zoom** and **Clear Existing** act when a row of Footprint Primitives is chosen: it is selected on the
   canvas, the canvas zooms to it, and the old selection is cleared first (Select and Clear Existing are on by default).
@@ -2595,7 +2595,7 @@ choice of the board's nets.
 *Esc*, as Altium's (#298, answer recorded 2026-12-16 in Altium Designer 21.7.2):
 
 - While paused, Esc resumes placement. The corners placed so far and the rubber band from the last stay, nothing is
-  placed or cancelled, and Undo gets no step. The Properties panel is the board's again, and is hidden again if the
+  placed or canceled, and Undo gets no step. The Properties panel is the board's again, and is hidden again if the
   pause showed it; Altium closes its panel.
 - While placing, Esc closes the pour from the corners placed so far, as a right-click does, and placement stays
   active; before this, Esc discarded the outline.
@@ -2681,7 +2681,7 @@ subnet jumpers and unroute submenus. 6.3 maps the KiCad ones.
 **The heads-up display while routing.** The cursor position and delta, the active layer, the snap grid and the
 hotspot snap distance; one line with the corner style, conflict mode, the width and via-size sources, the via span
 and the gloss effort; and one with the net name, the routed length and the size of the current segment. The status
-bar repeats the mode line, layer tabs other than signal layers grey out, and the uncommitted look-ahead segment is
+bar repeats the mode line, layer tabs other than signal layers gray out, and the uncommitted look-ahead segment is
 drawn red and hatched. 5.7's HUD and 5.8's look-ahead cover these.
 
 **What this changes in 6.4.** `3` and `4` while routing step to the next track width and the next via size
@@ -2751,7 +2751,7 @@ look-ahead off.
 interactive route (every segment and via from the first click to the end of the route: the router commits to the
 board once, when the route ends, in `LINE_PLACER::CommitPlacement`), a Repour All, a polygon pour placement, a
 re-annotation and a component placement. The Edit menu reads plain "Undo" and "Redo" (never "Undo Routing"), and
-"Nothing to Redo" when redo is greyed. A new action after an undo clears the redo list, as in KiCad; whether Altium
+"Nothing to Redo" when redo is grayed. A new action after an undo clears the redo list, as in KiCad; whether Altium
 keeps the undone entries in its history (move, undo, redo, undo, then a new route) is still to be confirmed on screen
 before this is changed.
 

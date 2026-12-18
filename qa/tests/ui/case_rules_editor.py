@@ -439,7 +439,7 @@ def case( session, arguments ):
                    'the saved rules are %r' % rule_names( text ) )
     session.check( disabled_names( text ) == [ 'Clearance_HV', 'SilkToSilk' ],
                    'the disabled rules are %r' % disabled_names( text ) )
-    session.check( 'Abandoned' not in text and 'Clearance_1' not in text, 'a cancelled or deleted rule was saved' )
+    session.check( 'Abandoned' not in text and 'Clearance_1' not in text, 'a canceled or deleted rule was saved' )
 
     # OK closes it, and the editor opened again shows what was saved
     editor.click( *OK )

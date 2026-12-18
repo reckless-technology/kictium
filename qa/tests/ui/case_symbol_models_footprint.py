@@ -48,7 +48,7 @@ TOGGLE_FROM_TOP = 34
 
 # A drawn footprint has its pads in a strong color in both views; the 3D view draws the board under it in a dark green,
 # and the 2D view its courtyard in lavender; the status text that stands in for a view ("The footprint was not found",
-# "There is no preview available") is a warm grey on the panel, red the strongest of its channels. A pixel counts when
+# "There is no preview available") is a warm gray on the panel, red the strongest of its channels. A pixel counts when
 # it is strongly colored or green or blue leads the other two channels. The counted pixels must also span a good share
 # of the preview's width or height, so a footprint drawn as a postage stamp in a strip of the area fails too.
 SATURATION = 80

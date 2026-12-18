@@ -17,7 +17,7 @@
 """
 The Navigation preferences (#224, #301) in the schematic editor: T P opens Preferences, and the Navigation page is
 captured with its defaults: Zooming on with its slider at Close, Dimming on at 80, Cross Selection off with the options
-under it greyed and unchecked and the three objects checked. The Mouse and Touchpad page, captured, has auto pan on
+under it grayed and unchecked and the three objects checked. The Mouse and Touchpad page, captured, has auto pan on
 and the speed slider in pixels a second. Ticking Cross Selection enables its options (captured), and OK saves them:
 the settings file names the mode on, the defaults of the page and the auto pan speed of 1200 pixels a second.
 """
