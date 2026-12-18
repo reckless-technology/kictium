@@ -670,3 +670,21 @@ bool IsNativeMenuAccelerator( int aHotKey, bool aIsMacOS )
 
     return ( aHotKey & nonBareModifiers ) != 0;
 }
+
+
+TEXT_HISTORY_KEY TextHistoryKeyOf( int aKeyCode, int aFlags )
+{
+    if( ( aFlags & wxACCEL_CTRL ) == 0 || ( aFlags & wxACCEL_ALT ) != 0 )
+        return TEXT_HISTORY_KEY::NONE;
+
+    const bool isShifted = ( aFlags & wxACCEL_SHIFT ) != 0;
+    const int  key = aKeyCode >= 'a' && aKeyCode <= 'z' ? aKeyCode - 'a' + 'A' : aKeyCode;
+
+    if( key == 'Z' )
+        return isShifted ? TEXT_HISTORY_KEY::REDO : TEXT_HISTORY_KEY::UNDO;
+
+    if( key == 'Y' && !isShifted )
+        return TEXT_HISTORY_KEY::REDO;
+
+    return TEXT_HISTORY_KEY::NONE;
+}

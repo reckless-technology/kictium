@@ -613,6 +613,35 @@ void ACTION_MENU::OnMenuEvent( wxMenuEvent& aEvent )
 
             if( acceleratorKey )
             {
+                // The accelerator took Ctrl+Z from a text editor, which keeps its own undo and redo
+                const TEXT_HISTORY_KEY historyKey =
+                        TextHistoryKeyOf( acceleratorKey->GetKeyCode(), acceleratorKey->GetFlags() );
+
+                if( historyKey != TEXT_HISTORY_KEY::NONE )
+                {
+                    const bool isUndo = historyKey == TEXT_HISTORY_KEY::UNDO;
+
+                    if( wxTextEntry* entry = dynamic_cast<wxTextEntry*>( focus ) )
+                    {
+                        if( isUndo && entry->CanUndo() )
+                            entry->Undo();
+                        else if( !isUndo && entry->CanRedo() )
+                            entry->Redo();
+
+                        return;
+                    }
+
+                    if( wxStyledTextCtrl* editor = dynamic_cast<wxStyledTextCtrl*>( focus ) )
+                    {
+                        if( isUndo && editor->CanUndo() )
+                            editor->Undo();
+                        else if( !isUndo && editor->CanRedo() )
+                            editor->Redo();
+
+                        return;
+                    }
+                }
+
                 wxKeyEvent keyEvent( wxEVT_CHAR_HOOK );
                 keyEvent.m_keyCode = acceleratorKey->GetKeyCode();
                 keyEvent.m_controlDown = ( acceleratorKey->GetFlags() & wxMOD_CONTROL ) > 0;
