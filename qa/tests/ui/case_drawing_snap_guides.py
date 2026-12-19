@@ -30,8 +30,10 @@ resting place. For a point taken back the tool goes on with the item it has, so 
 pointer on the last point when Backspace is pressed and then with the pointer already away from it, and the two
 pictures must be the same. No reference picture is needed.
 
-Registered in CMakeLists.txt: the line, which is drawn by the shape loop of DRAWING_TOOL (drawShape), and the
-reference image, each finished and abandoned; they left guides before #792 and #796. The other scenarios are what the
+Registered in CMakeLists.txt: the line, which is drawn by the shape loop of DRAWING_TOOL (drawShape), the reference
+image, and the text, each finished and abandoned; the line and the image left guides before #792 and #796, and the text
+did not (#792). The text timed out waiting for the screen to settle until the case gave its dialog time to take the
+keys (#797). The other scenarios are what the
 loops of DRAWING_TOOL were checked with, and stay for the next one: run them with --tool and --how.
 """
 
@@ -118,8 +120,13 @@ def do_step( session, step ):
         session.key( 'Return', refocus = False )
         session.wait_editor_quiet()
     else:
-        # a dialog the tool has opened: some text for it, and Ctrl+Enter accepts it, leaving the pointer where it is
+        # a dialog the tool has opened: some text for it, and Ctrl+Enter accepts it, leaving the pointer where it is.
+        # The dialog is a window before its text field has the keyboard, and a key sent in between is lost (#797): on a
+        # loaded machine the text was then empty, the dialog closed without an item, and the click that was meant to
+        # place the text asked for another, whose caret blinks for as long as the dialog is open. The editor is quiet
+        # once the dialog has been set up
         session.wait_for_window( r'(Text|Barcode|Table) Properties' )
+        session.wait_editor_quiet()
         session.key( 'A', refocus = False )
         session.key( 'ctrl+Return', refocus = False )
         session.wait_editor_quiet()
@@ -183,6 +190,8 @@ def case( session, arguments ):
 
     # the pointer rests on the last point until the editor has finished with what the tool is sent as the item is made
     session.wait_editor_quiet()
+    session.check( session.find_window( r'(Text|Barcode|Table) Properties' ) is None,
+                   'the %s tool has asked for nothing more than the one item' % arguments.tool )
     session.move( *POINTER )
     session.wait_idle( BOARD_REGION )
     placed = session.capture( 'placed', BOARD_REGION )
