@@ -397,6 +397,7 @@ class UiSession:
         self.env = None
         self.captures = []
         self.picture_failures = []
+        self.picture_checks = {}  # how many times check_picture has checked each name in this case
 
     # -- lifecycle ------------------------------------------------------------------------------------------------
 
@@ -1634,8 +1635,16 @@ gtk-xft-dpi=98304
         A picture that differs, or has no reference, does not stop the case: a capture changes nothing on the screen, so
         the case goes on and run_case fails it at the end, listing every such picture. One run then shows every picture
         a change moves, not only the first.
+
+        A name checked again in the same case (the screen back as it was) compares with the same reference, but keeps
+        its own pictures, <name>.check<k>, so a later check never overwrites or removes an earlier one's; and with
+        KICAD_UI_UPDATE_REFERENCES=1 only the first check of a name writes the reference (#793).
         """
         reference = os.path.join( REFERENCE_DIR, '%s.%s.png' % ( self.case_name, name ) )
+        check = self.picture_checks.get( name, 0 ) + 1
+        self.picture_checks[ name ] = check
+        stem = name if check == 1 else '%s.check%d' % ( name, check )
+        is_writing_reference = self.update_references and check == 1
 
         # A canvas can finish a redraw a moment after the screen has looked still, and a loaded machine can be seconds
         # behind a key or a pointer move, so a picture that differs is captured again (after waiting for the screen to
@@ -1643,12 +1652,12 @@ gtk-xft-dpi=98304
         actual = None
         differing = None
 
-        if not self.update_references and os.path.exists( reference ):
+        if not is_writing_reference and os.path.exists( reference ):
             deadline = time.monotonic() + self.CHECK_SETTLE_TIME * TIME_SCALE
             attempt = 0
 
             while True:
-                actual = self.capture( name, region )
+                actual = self.capture( stem, region )
                 differing = self.compare_files( actual, reference, fuzz, threshold, masks )
 
                 if differing <= threshold or time.monotonic() > deadline:
@@ -1658,9 +1667,9 @@ gtk-xft-dpi=98304
                 attempt += 1
 
         if actual is None:
-            actual = self.capture( name, region )
+            actual = self.capture( stem, region )
 
-        if self.update_references:
+        if is_writing_reference:
             os.makedirs( REFERENCE_DIR, exist_ok = True )
             self._run( [ 'convert', actual, '-strip', '-define', 'png:compression-level=9', reference ] )
             print( 'updated reference ' + reference )
@@ -1670,7 +1679,7 @@ gtk-xft-dpi=98304
             self._picture_failed( 'no reference %s (generate it with KICAD_UI_UPDATE_REFERENCES=1)' % reference )
             return
 
-        diff = os.path.join( self.output_dir, '%s.%s.diff.png' % ( self.case_name, name ) )
+        diff = os.path.join( self.output_dir, '%s.%s.diff.png' % ( self.case_name, stem ) )
 
         # The loop above compared the picture already: only a picture that differs is compared again, for its diff
         if differing is None or differing > threshold:
