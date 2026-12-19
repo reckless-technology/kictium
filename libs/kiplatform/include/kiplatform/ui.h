@@ -427,6 +427,18 @@ namespace UI
     void CancelPendingScroll( wxDataViewCtrl* aCtrl );
 
     /**
+         * Bring the control's scroll position to the top once its model has been reset, as the rows it then shows are.
+         *
+         * GtkTreeView shows the rows of a reset model from the top but leaves the vertical adjustment of its scrolled
+         * window (the scroll bar) at the offset the old rows had.  The two agree again only when something later
+         * sets the adjustment, so what the tree shows is the top or the old offset by chance of what runs next, and
+         * the scroll bar is out of step with the rows (#783).  This sets the adjustment from an idle callback, after
+         * GtkTreeView has laid out the new rows; a scroll to a row asked for after the reset is applied later still.
+         * No-op on MSW and macOS, whose native controls keep one scroll position.
+         */
+    void ResetScrollPosition( wxDataViewCtrl* aCtrl );
+
+    /**
          * The width last asked of aColumn, by SetWidth or by the user dragging its border.
          *
          * wxGTK reports the width GTK last laid out, which lags a SetWidth until the next

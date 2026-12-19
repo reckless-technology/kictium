@@ -309,6 +309,12 @@ void KIPLATFORM::UI::CancelPendingScroll( wxDataViewCtrl* )
 }
 
 
+void KIPLATFORM::UI::ResetScrollPosition( wxDataViewCtrl* )
+{
+    // Not needed on this platform; the native control keeps one scroll position.
+}
+
+
 void KIPLATFORM::UI::SetWMClass( wxWindow*, const wxString& )
 {
     // WM_CLASS is an X11/Wayland concept; taskbar identity on Windows is driven by the
