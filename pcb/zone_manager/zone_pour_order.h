@@ -24,6 +24,7 @@
 #include <optional>
 #include <vector>
 
+#include <wx/defs.h>
 #include <wx/string.h>
 
 class ZONE;
@@ -115,12 +116,16 @@ private:
     bool m_isRunning = false;
 };
 
+/// The key that moves a held Animate Pour Order on by one row (see PourOrderAnimationStep)
+constexpr int POUR_ORDER_STEP_KEY = WXK_F8;
+
 /**
- * The time each row is shown for, in milliseconds: \a aSetting (the environment variable
- * KICTIUM_POUR_ORDER_STEP_MS, which the UI case sets) when it is a whole number from 1 to 60000, otherwise
- * POUR_ORDER_ANIMATION::STEP_MILLISECONDS.
+ * How Animate Pour Order moves from row to row, from \a aSetting (the environment variable KICTIUM_POUR_ORDER_STEP).
+ * @return POUR_ORDER_ANIMATION::STEP_MILLISECONDS, the timer's step; or nothing when \a aSetting is "key", which
+ * holds each row until POUR_ORDER_STEP_KEY is pressed, so that the UI case pictures every row however slowly its
+ * machine captures them.
  */
-int PourOrderAnimationStep( const wxString& aSetting );
+std::optional<int> PourOrderAnimationStep( const wxString& aSetting );
 
 } // namespace POLYGON_POURS
 

@@ -19,13 +19,12 @@ Animate Pour Order in the Polygon Manager (#704), on a board with three pours (G
 Bottom on B.Cu). Alt+M chooses each row of the list in turn, from the first, with the button reading Stop Animation;
 it ends on the last row with the button as it was, and nothing marked modified. Pressed again and stopped at once
 with Esc, it stays on the first row and the dialog stays open. Canceling the manager then leaves the board file as it
-was. The step is four seconds here (KICTIUM_POUR_ORDER_STEP_MS), so each row holds still for its picture; the stepping
-itself is the unit test PourOrder.
+was. KICTIUM_POUR_ORDER_STEP=key holds each row until F8 moves it on, so no row can pass before its picture however
+slowly the machine captures; the timer's half-second step is the unit test PourOrder.
 """
 
 import os
 import sys
-import time
 
 sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
@@ -33,13 +32,13 @@ import kicad_ui_harness as harness
 
 DIALOG_TITLE = r'Zone Manager|Polygon'
 BOARD_FILE = 'polygon_rules.kicad_pcb'
-STEP_SECONDS = 4
+STEP_KEY = 'F8'
 # an empty part of the pour list, where the pointer rests so that no button shows its tooltip
 LIST_EMPTY = ( 400, 500 )
 
 
 def case( session, arguments ):
-    session.env[ 'KICTIUM_POUR_ORDER_STEP_MS' ] = str( STEP_SECONDS * 1000 )
+    session.env[ 'KICTIUM_POUR_ORDER_STEP' ] = 'key'
     session.start_editor( 'pcb', is_infobar_shown = False, project_file = BOARD_FILE )
 
     board_path = os.path.join( session.project_directory, BOARD_FILE )
@@ -62,18 +61,21 @@ def case( session, arguments ):
     session.wait_idle( None )
     session.check_picture( 'animating_first', window )
 
-    # Each row in turn, then the end on the last, the button as it was
+    # Each row in turn, held until the step key, then the end on the last, the button as it was
     first = session.capture( 'animating_first_state', window )
-    session.wait_for_change( window, first, timeout = 3 * STEP_SECONDS )
+    session.key( STEP_KEY, window = dialog )
+    session.wait_for_change( window, first )
     session.wait_idle( None )
     session.check_picture( 'animating_second', window )
 
     second = session.capture( 'animating_second_state', window )
-    session.wait_for_change( window, second, timeout = 3 * STEP_SECONDS )
+    session.key( STEP_KEY, window = dialog )
+    session.wait_for_change( window, second )
     session.wait_idle( None )
     third = session.capture( 'animating_third_state', window )
 
-    session.wait_for_change( window, third, timeout = 3 * STEP_SECONDS )
+    session.key( STEP_KEY, window = dialog )
+    session.wait_for_change( window, third )
     session.wait_idle( None )
     session.check_picture( 'animated_last', window )
 
@@ -81,8 +83,10 @@ def case( session, arguments ):
     last = session.capture( 'animated_last_state', window )
     session.key( 'alt+m', window = dialog )
     session.wait_for_change( window, last )
+    session.wait_idle( None )
+    started = session.capture( 'started_again_state', window )
     session.key( 'Escape', window = dialog )
-    time.sleep( 2 * STEP_SECONDS * harness.TIME_SCALE )
+    session.wait_for_change( window, started )
     session.wait_idle( None )
     session.check( session.find_window( DIALOG_TITLE ) is not None, 'Esc closed the manager instead of stopping' )
     session.check_picture( 'stopped', window )

@@ -165,6 +165,9 @@ private:
     /// Animate Pour Order (#704): start choosing each row of the list in turn, or stop when it is running
     void togglePourOrderAnimation();
 
+    /// Move Animate Pour Order on to the next row, or end it after the last or when the list changed under it
+    void stepPourOrderAnimation();
+
     /// Stop Animate Pour Order where it is, leaving its row chosen
     void stopPourOrderAnimation();
 
@@ -212,7 +215,8 @@ private:
     wxButton*                             m_btnAnimatePourOrder = nullptr;
     wxTimer                               m_pourOrderTimer;
     POLYGON_POURS::POUR_ORDER_ANIMATION   m_pourOrderAnimation;
-    bool m_isSteppingPourOrder = false;                 ///< true while Animate Pour Order itself chooses a row
+    bool m_isSteppingPourOrder = false; ///< true while Animate Pour Order itself chooses a row
+    bool m_isPourOrderHeld = false;     ///< true when each row waits for POUR_ORDER_STEP_KEY rather than the timer
     std::unique_ptr<DRC_RULE_DOCUMENT> m_rulesDocument; ///< null until a rule is first made here
     std::unique_ptr<DRC_RULE_VIEW>     m_rulesView;
     std::unordered_set<ZONE*>          m_repouredClones; ///< copies repoured here, whose fills OK keeps

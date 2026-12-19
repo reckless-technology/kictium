@@ -185,12 +185,10 @@ void POUR_ORDER_ANIMATION::Stop()
 }
 
 
-int PourOrderAnimationStep( const wxString& aSetting )
+std::optional<int> PourOrderAnimationStep( const wxString& aSetting )
 {
-    long milliseconds = 0;
-
-    if( aSetting.ToCLong( &milliseconds ) && milliseconds >= 1 && milliseconds <= 60000 )
-        return static_cast<int>( milliseconds );
+    if( aSetting == wxS( "key" ) )
+        return std::nullopt;
 
     return POUR_ORDER_ANIMATION::STEP_MILLISECONDS;
 }

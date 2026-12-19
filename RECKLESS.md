@@ -215,8 +215,8 @@ first to the last, every half second, as a click on each would, so the preview s
 last row and changes nothing (`POLYGON_POURS::POUR_ORDER_ANIMATION`). While it runs the editor's selection, layer and
 view stay as they were, as Altium's do. Unlike Altium's, the dialog answers while it runs: a second press (the button
 reads Stop Animation), Esc, a row chosen by hand, or a change to the list stops it where it is, and Esc only closes
-the dialog when no animation runs. `KICTIUM_POUR_ORDER_STEP_MS` sets the step for the UI case. Beside its preview,
-Outline Vertices (`PANEL_ZONE_OUTLINE_VERTICES`) lists the selected pour's corners with X,
+the dialog when no animation runs. `KICTIUM_POUR_ORDER_STEP=key` holds each row until F8, for the UI case. Beside
+its preview, Outline Vertices (`PANEL_ZONE_OUTLINE_VERTICES`) lists the selected pour's corners with X,
 Y and Arc Angle, in the user's units and from the user origin. X and Y are edited in place; Add puts a corner halfway
 along the edge after the selected one, and Delete removes the selected corner where three or more stay
 (`POLYGON_POURS::OutlineVertices` and the edits beside it). A pour drawn as one shape numbers its corners from 1, and
