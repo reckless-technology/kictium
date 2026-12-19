@@ -54,4 +54,24 @@ BOOST_AUTO_TEST_CASE( HousekeepingEventsDoNotSnap )
 }
 
 
+/// A tool that is started again for each item must not snap for the refresh it posts as it finishes one (#792)
+BOOST_AUTO_TEST_CASE( PreviewRefreshSnapsOnlyWhereAsked )
+{
+    const POINTER_SNAP snapsForRefresh;
+    const POINTER_SNAP doesNotSnapForRefresh( false );
+
+    BOOST_CHECK( snapsForRefresh.DoesSnap( ACTIONS::refreshPreview.MakeEvent() ) );
+    BOOST_CHECK( !doesNotSnapForRefresh.DoesSnap( ACTIONS::refreshPreview.MakeEvent() ) );
+
+    for( const POINTER_SNAP* snap : { &snapsForRefresh, &doesNotSnapForRefresh } )
+    {
+        BOOST_CHECK( snap->DoesSnap( TOOL_EVENT( TC_MOUSE, TA_MOUSE_MOTION, 0 ) ) );
+        BOOST_CHECK( snap->DoesSnap( TOOL_EVENT( TC_MOUSE, TA_PRIME, BUT_LEFT ) ) );
+        BOOST_CHECK( snap->DoesSnap( ACTIONS::cursorClick.MakeEvent() ) );
+        BOOST_CHECK( !snap->DoesSnap( TOOL_EVENT( TC_MESSAGE, TA_ACTION, "common.Interactive.cleared" ) ) );
+        BOOST_CHECK( !snap->DoesSnap( PCB_ACTIONS::hideLocalRatsnest.MakeEvent() ) );
+    }
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
