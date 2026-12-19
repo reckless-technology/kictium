@@ -71,9 +71,14 @@ def case( session, arguments ):
     session.key( 'r', '1', refocus = False )
     session.wait_idle( LIST_REGION )
     session.check_picture( 'components_placed', LIST_REGION )
+    session.wait_editor_quiet()
     session.key( 'Down', 'Return', refocus = False )
     harness.wait_for( lambda: not session.search_windows( r'^Components Placed$' ), 15, 'the list to close' )
-    session.check( session.pointer() != jumped, 'the list did not jump anywhere' )
+
+    # The list is hidden when the choice is made; the editor moves the pointer after its dialog has returned, which a
+    # starved editor does a moment later, so what says it jumped is the pointer, not the list's window going away
+    harness.wait_for( lambda: session.pointer() != jumped, 15, 'the pointer to move to the part chosen in the list' )
+    session.wait_idle( BOARD_REGION )
 
     # J P, U3-1: a pad of U3
     before_pad = session.pointer()
@@ -88,7 +93,9 @@ def case( session, arguments ):
     session.check_picture( 'pad_hud', HUD_REGION )
 
     # J A: the absolute origin is off the screen, so the view pans there, at the same zoom
+    before_origin = session.pointer()
     session.key( 'j', 'a' )
+    harness.wait_for( lambda: session.pointer() != before_origin, 15, 'the pointer to move to the origin' )
     session.wait_idle( BOARD_REGION )
     session.check_picture( 'absolute_origin_hud', HUD_REGION )
     zoom_origin = session.capture( 'zoom_origin', ZOOM_REGION )
