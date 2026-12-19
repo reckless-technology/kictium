@@ -110,6 +110,9 @@ def case( session, arguments ):
     session.wait_for_change( session.region( 'properties' ), nothing_selected )
     session.wait_idle()
     session.key( 'm', 's' )
+    # The move tool warps the pointer to the selection's origin when it starts. A move sent before the editor has
+    # handled the key is overtaken by that warp (#786: the pointer read back at the origin, not at the target)
+    session.wait_input_handled()
     session.move( *JOINED_PARTS_POINT )
     session.move( JOINED_PARTS_POINT[0] + 40, JOINED_PARTS_POINT[1] + 40 )
     session.move( JOINED_PARTS_POINT[0] + 42, JOINED_PARTS_POINT[1] + 40 )
