@@ -219,27 +219,24 @@ DIALOG_ZONE_MANAGER::DIALOG_ZONE_MANAGER( PCB_BASE_FRAME* aParent ) :
             wxEVT_TIMER,
             [this]( wxTimerEvent& )
             {
-                // The list changed under it (a filter, a move, a pour added): the rows it counted are gone
-                if( m_modelZonesOverview->GetCount() != static_cast<unsigned>( m_pourOrderAnimation.RowCount() ) )
-                {
-                    stopPourOrderAnimation();
-                    return;
-                }
-
-                if( std::optional<int> row = m_pourOrderAnimation.Next() )
-                    showPourOrderRow( *row );
-                else
-                    stopPourOrderAnimation();
+                stepPourOrderAnimation();
             },
             m_pourOrderTimer.GetId() );
 
-    // Esc stops the animation, and only closes the dialog when none is running
+    // Esc stops the animation, and only closes the dialog when none is running; a held animation steps on its key
     Bind( wxEVT_CHAR_HOOK,
           [this]( wxKeyEvent& aEvent )
           {
               if( aEvent.GetKeyCode() == WXK_ESCAPE && m_pourOrderAnimation.IsRunning() )
               {
                   stopPourOrderAnimation();
+                  return;
+              }
+
+              if( aEvent.GetKeyCode() == POLYGON_POURS::POUR_ORDER_STEP_KEY && m_isPourOrderHeld
+                  && m_pourOrderAnimation.IsRunning() )
+              {
+                  stepPourOrderAnimation();
                   return;
               }
 
@@ -438,9 +435,29 @@ void DIALOG_ZONE_MANAGER::togglePourOrderAnimation()
 
     m_btnAnimatePourOrder->SetLabel( _( "Stop Ani&mation" ) );
     showPourOrderRow( first );
-    wxString step;
-    wxGetEnv( wxS( "KICTIUM_POUR_ORDER_STEP_MS" ), &step );
-    m_pourOrderTimer.Start( POLYGON_POURS::PourOrderAnimationStep( step ) );
+    wxString setting;
+    wxGetEnv( wxS( "KICTIUM_POUR_ORDER_STEP" ), &setting );
+    std::optional<int> step = POLYGON_POURS::PourOrderAnimationStep( setting );
+    m_isPourOrderHeld = !step;
+
+    if( step )
+        m_pourOrderTimer.Start( *step );
+}
+
+
+void DIALOG_ZONE_MANAGER::stepPourOrderAnimation()
+{
+    // The list changed under it (a filter, a move, a pour added): the rows it counted are gone
+    if( m_modelZonesOverview->GetCount() != static_cast<unsigned>( m_pourOrderAnimation.RowCount() ) )
+    {
+        stopPourOrderAnimation();
+        return;
+    }
+
+    if( std::optional<int> row = m_pourOrderAnimation.Next() )
+        showPourOrderRow( *row );
+    else
+        stopPourOrderAnimation();
 }
 
 

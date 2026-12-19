@@ -419,17 +419,16 @@ BOOST_AUTO_TEST_CASE( AnimatePourOrderShowsEachRowInTurnAndEndsOnTheLast )
 }
 
 
-BOOST_AUTO_TEST_CASE( AnimatePourOrderStepIsHalfASecondUnlessSetShorter )
+BOOST_AUTO_TEST_CASE( AnimatePourOrderStepsEveryHalfSecondUnlessHeldForItsKey )
 {
     using POLYGON_POURS::PourOrderAnimationStep;
 
-    BOOST_CHECK_EQUAL( PourOrderAnimationStep( wxEmptyString ), 500 );
-    BOOST_CHECK_EQUAL( PourOrderAnimationStep( wxS( "50" ) ), 50 );
-    BOOST_CHECK_EQUAL( PourOrderAnimationStep( wxS( "60000" ) ), 60000 );
-    BOOST_CHECK_EQUAL( PourOrderAnimationStep( wxS( "0" ) ), 500 );
-    BOOST_CHECK_EQUAL( PourOrderAnimationStep( wxS( "-5" ) ), 500 );
-    BOOST_CHECK_EQUAL( PourOrderAnimationStep( wxS( "60001" ) ), 500 );
-    BOOST_CHECK_EQUAL( PourOrderAnimationStep( wxS( "fast" ) ), 500 );
+    BOOST_CHECK( PourOrderAnimationStep( wxEmptyString ) == std::optional<int>( 500 ) );
+    BOOST_CHECK( PourOrderAnimationStep( wxS( "50" ) ) == std::optional<int>( 500 ) );
+    BOOST_CHECK( PourOrderAnimationStep( wxS( "Key" ) ) == std::optional<int>( 500 ) );
+
+    // Held: no timer, each row waits for the step key, as the UI case asks
+    BOOST_CHECK( !PourOrderAnimationStep( wxS( "key" ) ) );
 }
 
 
