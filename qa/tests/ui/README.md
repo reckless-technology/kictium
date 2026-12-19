@@ -232,6 +232,7 @@ slower), and `-DKICAD_QA_TIMEOUT_SCALE=<factor>` the cases' own ctest time limit
 | `ui_navigation_preferences` | Preferences > Navigation (found with `T` `P`): the defaults captured (Zooming at Close, Dimming at 80, Cross Selection off with its options gray, three objects on), the Mouse and Touchpad page with auto pan on and its speed in pixels a second; ticking Cross Selection enables its options, and OK saves them with the page's defaults and `auto_pan_speed` 1200 (#224, #301). |
 | `ui_undo_granularity` | One `Ctrl+Z` undoes a whole re-annotation, component move, interactive route (three fixing clicks, two vias and the target pad), polygon pour placement, Repour All and component placement, and `Ctrl+Y` redoes it, read from the saved file's item counts and part positions; the Edit menu reads plain "Undo" and "Redo", and "Nothing to Redo" when there is nothing to redo. |
 | `ui_board_insight_hover_first_motion` | With the pointer already over the canvas when the PCB editor starts and the hover on, no hover box opens over several delays; one pointer move and a rest for the delay opens it (#432). |
+| `ui_ratsnest_full_repaint` | The ratsnest looks the same whichever parts of the canvas the last repaint redrew (#784): with the demo's pours shelved (`T` `G` `H`) the ratsnest crosses rows of pads, and a picture after a pointer move (a repaint of the overlay alone) must match one after a pan away and back (a repaint of everything). The pictures are compared only within the run. |
 
 ## Where things are on the screen
 

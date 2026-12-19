@@ -824,6 +824,12 @@ void OPENGL_GAL::EndDrawing()
     if( m_overlayBuffer )
         m_compositor->SetBuffer( m_overlayBuffer );
 
+    // Every buffer shares the compositor's one depth buffer, and the overlay is composited over the main buffer
+    // anyway. Left as the cached and non-cached items wrote it, the overlay's items would be hidden behind any of
+    // theirs drawn nearer, but only in a frame that redrew both targets: the picture would depend on which targets
+    // the last repaint happened to redraw (#784)
+    glClear( GL_DEPTH_BUFFER_BIT );
+
     m_overlayManager->EndDrawing();
     cntEndOverlay.Stop();
 
