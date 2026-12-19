@@ -49,6 +49,7 @@ def case( session, arguments ):
 
     session.move( *POINTER )
     session.key( 'p', 'g' )
+    session.wait_input_handled()
     session.move( *POINTER )
     session.key( 'Tab' )
     session.wait_idle( panel )

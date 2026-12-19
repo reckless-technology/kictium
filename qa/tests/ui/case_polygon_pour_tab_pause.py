@@ -101,6 +101,7 @@ def case( session, arguments ):
 
     # P G, then Tab: the panel and the pause symbol
     session.key( 'p', 'g' )
+    session.wait_input_handled()
     session.move( *POINTER )
     session.key( 'Tab' )
     session.wait_idle( panel )
