@@ -25,7 +25,6 @@ cursor. The pictures are compared with stored references.
 
 import os
 import sys
-import time
 
 sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
@@ -47,22 +46,33 @@ def case( session, arguments ):
         session.click( *ZOOM_IN_BUTTON )
         session.wait_idle( None )
 
+    # What the region shows with no box in it, to tell the box's arrival and its going from
+    session.wait_idle( None )
+    without_box = session.capture( 'without_box', BOX_REGION )
+
     # The first motion over the canvas only teaches the hover its pointer position, so the pointer goes by the empty
-    # place first; resting on the pad for the delay then draws the box beside the pointer
+    # place first, and the editor reads that move before the next is sent (a starved editor would merge the two into
+    # one); resting on the pad for the delay then draws the box beside the pointer, which is waited for in the
+    # region itself
     session.move( *EMPTY )
-    time.sleep( 0.5 )
+    session.wait_input_handled()
     session.move( *PAD )
-    time.sleep( 5.0 )
+    session.wait_input_handled()
+    session.wait_for_change( BOX_REGION, without_box, timeout = 60 )
     session.wait_idle( None )
     session.check_picture( 'pad', BOX_REGION )
 
-    # Moving the pointer takes it away (and the picture is taken before the pointer has rested again for the delay)
+    # Moving the pointer takes it away: wait for the region to look as it did without the box (and the picture is
+    # taken before the pointer has rested again for the delay)
     session.move( *EMPTY )
+    session.wait_input_handled()
+    session.wait_for_picture( BOX_REGION, without_box, 'the hover box to go away' )
     session.check_picture( 'moved_away', BOX_REGION )
 
     # Ctrl + middle click over the pad opens the clarification menu with every object under the cursor
+    known = [ window[0] for window in session.mapped_windows() ]
     session.click( *PAD, button = 2, modifier = 'ctrl' )
-    time.sleep( 1.0 )
+    session.wait_for_popup( known )
     session.wait_idle( None )
     session.check_picture( 'insight_menu', BOX_REGION )
     session.key( 'Escape' )
