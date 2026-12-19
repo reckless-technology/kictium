@@ -2920,12 +2920,13 @@ bool DRAWING_TOOL::drawShape( const TOOL_EVENT& aTool, PCB_SHAPE** aGraphic, std
     m_view->Add( &m_preview );
     m_view->Add( &twoPointAsst );
 
-    bool       started = false;
-    bool       cancelled = false;
-    bool       multiPhase = false;
-    PCB_SHAPE* marker = nullptr;
-    bool       isLocalOriginSet = ( m_frame->GetScreen()->m_LocalOrigin != VECTOR2D( 0, 0 ) );
-    VECTOR2I   cursorPos = m_controls->GetMousePosition();
+    bool         started = false;
+    bool         cancelled = false;
+    bool         multiPhase = false;
+    PCB_SHAPE*   marker = nullptr;
+    bool         isLocalOriginSet = ( m_frame->GetScreen()->m_LocalOrigin != VECTOR2D( 0, 0 ) );
+    VECTOR2I     cursorPos = m_controls->GetMousePosition();
+    POINTER_SNAP pointerSnap( false );
 
     auto setCursor = [&]()
     {
@@ -3020,10 +3021,17 @@ bool DRAWING_TOOL::drawShape( const TOOL_EVENT& aTool, PCB_SHAPE** aGraphic, std
         }
 
         grid.SetUseGrid( getView()->GetGAL()->GetGridSnapping() && !evt->DisableGridSnapping() );
-        cursorPos = evt->HasPosition() ? evt->Position() : m_controls->GetMousePosition();
-        cursorPos =
-                GetClampedCoords( grid.ResolveSnap( cursorPos, { m_layer }, GRID_GRAPHICS ).position, COORDS_PADDING );
-        m_controls->ForceCursorPosition( true, cursorPos );
+        const VECTOR2I pointerPos = evt->HasPosition() ? evt->Position() : m_controls->GetMousePosition();
+
+        // Only the pointer's events snap: what the tool is sent as an item is abandoned or taken back carries the
+        // pointer's position as it was, and snapping for it would put back the guides cleared with the item (#792)
+        cursorPos = pointerSnap.Follow( *evt, *m_controls,
+                                        [&]()
+                                        {
+                                            return GetClampedCoords(
+                                                    grid.ResolveSnap( pointerPos, { m_layer }, GRID_GRAPHICS ).position,
+                                                    COORDS_PADDING );
+                                        } );
 
         if( evt->IsCancelInteractive() || ( started && evt->IsAction( &ACTIONS::undo ) ) )
         {
@@ -3278,6 +3286,7 @@ bool DRAWING_TOOL::drawShape( const TOOL_EVENT& aTool, PCB_SHAPE** aGraphic, std
                 grid.FullReset();
 
                 getViewControls()->WarpMouseCursor( twoPointMgr.GetEnd(), true );
+                pointerSnap.Remember( VECTOR2I( twoPointMgr.GetEnd() ) );
 
                 if( PICKED_ITEMS_LIST* undo = m_frame->PopCommandFromUndoList() )
                 {
@@ -4110,7 +4119,7 @@ int DRAWING_TOOL::DrawZone( const TOOL_EVENT& aEvent )
         m_frame->GetCanvas()->Refresh();
     };
 
-    std::optional<VECTOR2I> lastSnappedPos; ///< where the cursor was last forced, for the events that do not snap
+    POINTER_SNAP pointerSnap;
 
     auto cleanup = [&]()
     {
@@ -4154,24 +4163,19 @@ int DRAWING_TOOL::DrawZone( const TOOL_EVENT& aEvent )
 
         grid.SetUseGrid( getView()->GetGAL()->GetGridSnapping() && !evt->DisableGridSnapping() );
 
-        VECTOR2I cursorPos = evt->HasPosition() ? evt->Position() : m_controls->GetMousePosition();
+        const VECTOR2I pointerPos = evt->HasPosition() ? evt->Position() : m_controls->GetMousePosition();
 
         // Only the pointer's events snap. Any other event (the "cleared" message and the ratsnest action that follow
         // Esc closing a pour) carries the pointer's position as it was when it was made, and snapping for it would put
         // back the snap guides that cleanup() just cleared, through the corner the pointer has left by then (#788).
-        // Those events, and keys, see the cursor where it was last forced; the first event resolves one regardless
-        if( IsPointerSnapEvent( *evt ) || !lastSnappedPos )
-        {
-            cursorPos =
-                    GetClampedCoords( grid.ResolveSnap( cursorPos, layers, GRID_GRAPHICS ).position, COORDS_PADDING );
-
-            m_controls->ForceCursorPosition( true, cursorPos );
-            lastSnappedPos = cursorPos;
-        }
-        else
-        {
-            cursorPos = *lastSnappedPos;
-        }
+        // Those events, and keys, see the cursor where it was last forced.
+        VECTOR2I cursorPos = pointerSnap.Follow(
+                *evt, *m_controls,
+                [&]()
+                {
+                    return GetClampedCoords( grid.ResolveSnap( pointerPos, layers, GRID_GRAPHICS ).position,
+                                             COORDS_PADDING );
+                } );
 
         polyGeomMgr.SetLeaderMode( angleSnap );
         showPourPrompt( angleSnap );
@@ -4339,7 +4343,7 @@ int DRAWING_TOOL::DrawZone( const TOOL_EVENT& aEvent )
                 cursorPos = last.value();
                 getViewControls()->WarpMouseCursor( cursorPos, true );
                 m_controls->ForceCursorPosition( true, cursorPos );
-                lastSnappedPos = cursorPos;
+                pointerSnap.Remember( cursorPos );
                 polyGeomMgr.SetCursorPosition( cursorPos );
             }
             else

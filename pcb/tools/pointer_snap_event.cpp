@@ -20,6 +20,7 @@
 
 #include <tool/actions.h>
 #include <tool/tool_event.h>
+#include <view/view_controls.h>
 #include <tools/pcb_actions.h>
 
 
@@ -28,4 +29,23 @@ bool IsPointerSnapEvent( const TOOL_EVENT& aEvent )
     return aEvent.IsMouseAction() || aEvent.IsAction( &ACTIONS::cursorClick )
            || aEvent.IsAction( &ACTIONS::cursorDblClick ) || aEvent.IsAction( &ACTIONS::refreshPreview )
            || aEvent.IsAction( &PCB_ACTIONS::closeOutline );
+}
+
+
+bool POINTER_SNAP::DoesSnap( const TOOL_EVENT& aEvent ) const
+{
+    return IsPointerSnapEvent( aEvent ) && ( m_doesRefreshPreviewSnap || !aEvent.IsAction( &ACTIONS::refreshPreview ) );
+}
+
+
+VECTOR2I POINTER_SNAP::Follow( const TOOL_EVENT& aEvent, KIGFX::VIEW_CONTROLS& aControls,
+                               const std::function<VECTOR2I()>& aResolve )
+{
+    if( DoesSnap( aEvent ) )
+    {
+        m_lastSnappedPosition = aResolve();
+        aControls.ForceCursorPosition( true, *m_lastSnappedPosition );
+    }
+
+    return m_lastSnappedPosition ? *m_lastSnappedPosition : VECTOR2I( aControls.GetMousePosition() );
 }
