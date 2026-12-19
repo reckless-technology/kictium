@@ -194,6 +194,7 @@ LIB_TREE_MODEL_ADAPTER::ResetTreeView::~ResetTreeView()
     // AfterReset rebuilds the view from GetParent(), which reports no parents while frozen
     m_adapter.Thaw();
     m_adapter.AfterReset();
+    KIPLATFORM::UI::ResetScrollPosition( m_adapter.m_widget );
 }
 
 
@@ -387,6 +388,7 @@ void LIB_TREE_MODEL_ADAPTER::UpdateSearchString( const wxString& aSearch, bool a
         // AfterReset rebuilds the view from GetParent(), which reports no parents while frozen
         Thaw();
         AfterReset();
+        KIPLATFORM::UI::ResetScrollPosition( m_widget );
 
         // Move showResults inside the update locker to ensure all tree manipulation
         // (including ExpandAncestors) happens while the window is frozen. This prevents

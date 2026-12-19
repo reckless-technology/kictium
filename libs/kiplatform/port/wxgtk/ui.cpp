@@ -1079,6 +1079,45 @@ void KIPLATFORM::UI::CancelPendingScroll( wxDataViewCtrl* aCtrl )
     gtk_tree_view_scroll_to_cell( view, nullptr, column, FALSE, 0.0, 0.0 );
 }
 
+// Where ResetScrollPosition's idle callback goes; the weak pointer clears it if the tree view is destroyed first
+static gboolean scrollToTopOnIdle( gpointer aData )
+{
+    GtkWidget** slot = static_cast<GtkWidget**>( aData );
+
+    if( *slot )
+    {
+        GtkAdjustment* adjustment = gtk_scrollable_get_vadjustment( GTK_SCROLLABLE( *slot ) );
+
+        // A value already 0 raises no change, which is right: the tree is at the top
+        if( adjustment )
+            gtk_adjustment_set_value( adjustment, 0.0 );
+
+        g_object_remove_weak_pointer( G_OBJECT( *slot ), reinterpret_cast<gpointer*>( slot ) );
+    }
+
+    delete slot;
+    return G_SOURCE_REMOVE;
+}
+
+
+void KIPLATFORM::UI::ResetScrollPosition( wxDataViewCtrl* aCtrl )
+{
+    if( !aCtrl )
+        return;
+
+    GtkWidget* widget = aCtrl->GtkGetTreeView();
+
+    if( !widget || !GTK_IS_SCROLLABLE( widget ) )
+        return;
+
+    GtkWidget** slot = new GtkWidget*( widget );
+    g_object_add_weak_pointer( G_OBJECT( widget ), reinterpret_cast<gpointer*>( slot ) );
+
+    // GtkTreeView lays out the new rows in an idle of higher priority than this one, so the adjustment is set once
+    // the rows are in, not before they are
+    g_idle_add_full( G_PRIORITY_DEFAULT_IDLE, scrollToTopOnIdle, slot, nullptr );
+}
+
 //
 // **** Wayland hacks ahead ****
 //

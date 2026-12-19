@@ -481,6 +481,12 @@ void KIPLATFORM::UI::CancelPendingScroll( wxDataViewCtrl* aCtrl [[maybe_unused]]
 }
 
 
+void KIPLATFORM::UI::ResetScrollPosition( wxDataViewCtrl* aCtrl [[maybe_unused]] )
+{
+    // Not needed on this platform; the native control keeps one scroll position.
+}
+
+
 void KIPLATFORM::UI::SetWMClass( wxWindow* aWindow [[maybe_unused]], const wxString& aClass [[maybe_unused]] )
 {
     // Not applicable on macOS; the bundle identifier provides the application identity.
