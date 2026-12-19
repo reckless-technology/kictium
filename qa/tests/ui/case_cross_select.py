@@ -64,7 +64,9 @@ def select( session, editor, name ):
 def properties( session, editor, name ):
     session.activate( editor )
     session.move( *AWAY )
-    session.wait_idle( session.region( 'properties' ) )
+
+    # check_picture waits for the region to stop changing and for the editor to have read the move, and goes on waiting
+    # for a picture that differs, so a wait of the case's own before it only said the same a second time
     session.check_picture( name, session.region( 'properties' ) )
 
 
