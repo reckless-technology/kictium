@@ -30,9 +30,9 @@ resting place. For a point taken back the tool goes on with the item it has, so 
 pointer on the last point when Backspace is pressed and then with the pointer already away from it, and the two
 pictures must be the same. No reference picture is needed.
 
-Registered in CMakeLists.txt: the line, which is drawn by the shape loop of DRAWING_TOOL (drawShape), finished and
-abandoned; it left guides before #792. The other scenarios are what the loops of DRAWING_TOOL were checked with, and
-stay for the next one: run them with --tool and --how.
+Registered in CMakeLists.txt: the line, which is drawn by the shape loop of DRAWING_TOOL (drawShape), and the
+reference image, each finished and abandoned; they left guides before #792 and #796. The other scenarios are what the
+loops of DRAWING_TOOL were checked with, and stay for the next one: run them with --tool and --how.
 """
 
 import os
@@ -53,6 +53,9 @@ THIRD = ( 600, 500 )
 # centered on its point
 MARGIN = 40
 BARCODE_MARGIN = 170
+# the image's selection handles reach further above its point than the line's, its icon being larger
+IMAGE_MARGIN = 60
+MARGINS = { 'barcode': BARCODE_MARGIN, 'image': IMAGE_MARGIN }
 
 
 def item_mask( margin ):
@@ -80,9 +83,9 @@ TOOLS = {
     'text': ( ( 'p', 's' ), ( ( 'dialog', None ), ( 'move', SECOND ), ( 'click', SECOND ) ), 2 ),
     # the barcode is placed where the tool starts, as the dialog that asks for it is accepted
     'barcode': ( ( 'p', 'b', 'c' ), ( ( 'dialog', None ), ), 0 ),
-    # the image is asked for as the tool starts, and then follows the pointer until a click places it. It leaves the
-    # guides of every point it was snapped to on the board, which holding back the tool's own events does not change
-    # (they stay while its grid does: the whole tool)
+    # the image is asked for as the tool starts, and then follows the pointer until a click places it. It left the
+    # guides of every point it was snapped to on the board until the tool exited (#796): its grid lives as long as the
+    # tool, so they are cleared when the image is placed or abandoned
     'image': ( ( 'p', 'b', 'i' ), ( ( 'file', None ), ( 'move', SECOND ), ( 'click', SECOND ) ), 2 ),
     # the table is asked for after its second corner
     'table': ( ( 'p', 'b', 't' ), ( ( 'move', SECOND ), ( 'click', SECOND ), ( 'dialog', None ) ), 1 ),
@@ -134,7 +137,7 @@ def case( session, arguments ):
     session.move( *POINTER )
     session.wait_idle( BOARD_REGION )
 
-    masks = POINTER_MASKS + ( HUD_MASK, item_mask( BARCODE_MARGIN if arguments.tool == 'barcode' else MARGIN ) )
+    masks = POINTER_MASKS + ( HUD_MASK, item_mask( MARGINS.get( arguments.tool, MARGIN ) ) )
     keys, steps, unfinished = TOOLS[ arguments.tool ]
 
     if arguments.how == 'backspace':

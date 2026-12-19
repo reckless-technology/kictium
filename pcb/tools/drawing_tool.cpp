@@ -862,6 +862,7 @@ int DRAWING_TOOL::PlaceReferenceImage( const TOOL_EVENT& aEvent )
 
     bool             immediateMode = image != nullptr;
     PCB_GRID_HELPER  grid( m_toolMgr, m_frame->GetMagneticItemsSettings() );
+    POINTER_SNAP     pointerSnap;
     bool             ignorePrimePosition = false;
     COMMON_SETTINGS* common_settings = Pgm().GetCommonSettings();
 
@@ -903,6 +904,10 @@ int DRAWING_TOOL::PlaceReferenceImage( const TOOL_EVENT& aEvent )
         m_view->RecacheAllItems();
         delete image;
         image = nullptr;
+
+        // Snap guides persist in the grid helper until the tool exits, so abandoning the image must clear
+        // those of the points it snapped to while it followed the pointer, or they linger on screen.
+        grid.FullReset();
     };
 
     Activate();
@@ -935,14 +940,20 @@ int DRAWING_TOOL::PlaceReferenceImage( const TOOL_EVENT& aEvent )
 
         grid.SetSnap( !evt->Modifier( MD_SHIFT ) );
         grid.SetUseGrid( getView()->GetGAL()->GetGridSnapping() && !evt->DisableGridSnapping() );
-        cursorPos = m_controls->GetMousePosition();
 
         // Re-evaluate every iteration: the active layer can be changed mid-tool
         const LSET snapLayers = { m_frame->GetActiveLayer() };
 
-        cursorPos =
-                GetClampedCoords( grid.ResolveSnap( cursorPos, snapLayers, GRID_GRAPHICS ).position, COORDS_PADDING );
-        m_controls->ForceCursorPosition( true, cursorPos );
+        // Only the pointer's events snap: what the tool is sent as the image is placed carries the pointer's position
+        // as it was, and snapping for it would put back the guides cleared with the image (#796)
+        cursorPos = pointerSnap.Follow(
+                *evt, *m_controls,
+                [&]()
+                {
+                    return GetClampedCoords(
+                            grid.ResolveSnap( m_controls->GetMousePosition(), snapLayers, GRID_GRAPHICS ).position,
+                            COORDS_PADDING );
+                } );
 
         if( evt->IsCancelInteractive() || ( image && evt->IsAction( &ACTIONS::undo ) ) )
         {
@@ -1053,6 +1064,9 @@ int DRAWING_TOOL::PlaceReferenceImage( const TOOL_EVENT& aEvent )
                 m_toolMgr->PostAction( ACTIONS::activatePointEditor );
 
                 m_view->ClearPreview();
+
+                // Likewise for the placed image: its guides would stay until the tool exits.
+                grid.FullReset();
 
                 if( immediateMode )
                     break;
