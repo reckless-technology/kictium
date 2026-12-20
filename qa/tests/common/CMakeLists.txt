@@ -98,6 +98,7 @@ set( QA_COMMON_SRCS
     test_panel_followers.cpp
     test_altium_writer_primitives.cpp
     test_document_property_rows.cpp
+    test_library_panel_parts.cpp
     test_document_properties.cpp
     test_row_choice_control.cpp
     test_window_app_fixture.cpp
