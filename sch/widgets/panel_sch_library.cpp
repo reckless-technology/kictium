@@ -28,21 +28,13 @@
 #include <wx/sizer.h>
 #include <wx/stattext.h>
 
-#include <confirm.h>
-#include <kiway_player.h>
-#include <project.h>
-#include <widgets/properties_panel.h>
-#include <frame_type.h>
-#include <kiway.h>
 #include <lib_id.h>
 #include <lib_symbol.h>
-#include <lib_symbol_library_manager.h>
-#include <symbol_edit_frame.h>
 #include <tool/actions.h>
-#include <tool/tool_manager.h>
 #include <tools/sch_actions.h>
-#include <widgets/lib_tree.h>
 #include <widgets/library_panel_parts.h>
+
+#include "sch_library_panel_host.h"
 
 
 /// A list of the symbols, drawn from the panel's rows as it scrolls, so a library of thousands costs no more to show
@@ -79,9 +71,9 @@ private:
 };
 
 
-PANEL_SCH_LIBRARY::PANEL_SCH_LIBRARY( SYMBOL_EDIT_FRAME* aFrame ) :
-        wxPanel( aFrame ),
-        m_frame( aFrame ),
+PANEL_SCH_LIBRARY::PANEL_SCH_LIBRARY( wxWindow* aParent, SCH_LIBRARY_PANEL_HOST& aHost ) :
+        wxPanel( aParent ),
+        m_host( aHost ),
         m_libraryHash( -1 ),
         m_sortColumn( SCH_LIBRARY_COLUMN::DESIGN_ITEM_ID ),
         m_isSortAscending( true ),
@@ -202,17 +194,15 @@ PANEL_SCH_LIBRARY::PANEL_SCH_LIBRARY( SYMBOL_EDIT_FRAME* aFrame ) :
 void PANEL_SCH_LIBRARY::ReloadLibrary()
 {
     std::vector<const LIB_SYMBOL*> symbols;
-    LIB_SYMBOL_LIBRARY_MANAGER&    libraryManager = m_frame->GetLibManager();
 
     m_libraryHash = -1;
 
-    if( !m_library.IsEmpty() && libraryManager.LibraryExists( m_library ) )
+    if( !m_library.IsEmpty() && m_host.LibraryExists( m_library ) )
     {
-        m_libraryHash = libraryManager.GetLibraryHash( m_library );
+        m_libraryHash = m_host.LibraryHash( m_library );
 
         // The library manager's symbols include the ones edited and not yet saved
-        for( LIB_SYMBOL* symbol : libraryManager.EnumerateSymbols( m_library ) )
-            symbols.push_back( symbol );
+        symbols = m_host.LibrarySymbols( m_library );
     }
 
     m_libraryRows = SchLibrarySymbolRows( symbols );
@@ -341,7 +331,7 @@ void PANEL_SCH_LIBRARY::onSymbolSelected( wxListEvent& aEvent )
 
     // The library tree follows, so the editor's own Delete, Properties and the like act on the same symbol
     m_isSyncing = true;
-    m_frame->GetLibTree()->SelectLibId( LIB_ID( m_library, m_selectedName ) );
+    m_host.SelectInLibraryTree( LIB_ID( m_library, m_selectedName ) );
     m_isSyncing = false;
 
     updateButtons();
@@ -366,12 +356,8 @@ void PANEL_SCH_LIBRARY::ShowSelectedProperties()
         return;
 
     // With nothing selected on the canvas, the Properties panel shows the symbol itself
-    m_frame->GetToolManager()->RunAction( ACTIONS::selectionClear );
-
-    PROPERTIES_PANEL* properties = m_frame->GetPropertiesPanel();
-
-    if( properties && !properties->IsShownOnScreen() )
-        m_frame->ToggleProperties();
+    m_host.RunAction( ACTIONS::selectionClear );
+    m_host.ShowPropertiesPanel();
 }
 
 
@@ -380,19 +366,18 @@ bool PANEL_SCH_LIBRARY::loadSelected()
     if( m_selectedName.IsEmpty() || m_library.IsEmpty() )
         return false;
 
-    LIB_ID      wanted( m_library, m_selectedName );
-    LIB_SYMBOL* current = m_frame->GetCurSymbol();
+    LIB_ID wanted( m_library, m_selectedName );
 
-    if( current && current->GetLibId() == wanted && !m_frame->IsSymbolFromSchematic() )
+    if( m_host.IsEditing( wanted ) )
         return true;
 
-    return m_frame->LoadSymbol( wanted, 1, 1 );
+    return m_host.LoadSymbol( wanted );
 }
 
 
 void PANEL_SCH_LIBRARY::FollowEditor()
 {
-    LIB_ID   target = m_frame->GetTargetLibId();
+    LIB_ID   target = m_host.TargetLibId();
     wxString nickname = target.GetLibNickname().wx_str();
     wxString name = target.GetLibItemName().wx_str();
 
@@ -405,8 +390,7 @@ void PANEL_SCH_LIBRARY::FollowEditor()
     }
 
     // A symbol added, deleted, renamed or described anew changes the library's hash
-    if( !m_library.IsEmpty() && m_frame->GetLibManager().LibraryExists( m_library )
-        && m_frame->GetLibManager().GetLibraryHash( m_library ) != m_libraryHash )
+    if( !m_library.IsEmpty() && m_host.LibraryExists( m_library ) && m_host.LibraryHash( m_library ) != m_libraryHash )
     {
         ReloadLibrary();
     }
@@ -430,43 +414,6 @@ bool PANEL_SCH_LIBRARY::canPlace() const
 }
 
 
-bool PANEL_SCH_LIBRARY::openSchematicEditor()
-{
-    KIWAY_PLAYER* schematicEditor = m_frame->Kiway().Player( FRAME_SCH, false );
-
-    if( schematicEditor && schematicEditor->IsShown() )
-        return true;
-
-    schematicEditor = m_frame->Kiway().Player( FRAME_SCH, true );
-
-    if( !schematicEditor )
-        return false;
-
-    // A hidden editor may not have the document loaded, as the project manager knows when it shows one: open the
-    // project's root sheet, made when it does not exist yet as Altium made Sheet1, or with no project the editor's
-    // own new untitled schematic
-    if( !schematicEditor->IsShown() )
-    {
-        wxString schematic =
-                SchLibraryPlaceSchematic( m_frame->Prj().GetProjectFullName(), m_frame->Prj().IsNullProject() );
-
-        if( !schematic.IsEmpty() && !schematicEditor->OpenProjectFiles( { schematic }, KICTL_CREATE ) )
-        {
-            schematicEditor->Destroy();
-            return false;
-        }
-
-        schematicEditor->Show( true );
-    }
-
-    if( schematicEditor->IsIconized() )
-        schematicEditor->Iconize( false );
-
-    schematicEditor->Raise();
-    return true;
-}
-
-
 void PANEL_SCH_LIBRARY::updateButtons()
 {
     UpdateWindowUI( wxUPDATE_UI_RECURSE );
@@ -476,8 +423,8 @@ void PANEL_SCH_LIBRARY::updateButtons()
 void PANEL_SCH_LIBRARY::PlaceSelected()
 {
     // Add Symbol to Schematic places the symbol on the canvas, in the unit and body style shown
-    if( loadSelected() && openSchematicEditor() )
-        m_frame->GetToolManager()->RunAction( SCH_ACTIONS::addSymbolToSchematic );
+    if( loadSelected() && m_host.OpenSchematicEditor() )
+        m_host.RunAction( SCH_ACTIONS::addSymbolToSchematic );
 }
 
 
@@ -487,8 +434,8 @@ void PANEL_SCH_LIBRARY::AddSymbol()
         return;
 
     // The new-symbol command makes it in the library the tree has selected
-    m_frame->GetLibTree()->SelectLibId( LIB_ID( m_library, wxEmptyString ) );
-    m_frame->GetToolManager()->RunAction( SCH_ACTIONS::newSymbol );
+    m_host.SelectInLibraryTree( LIB_ID( m_library, wxEmptyString ) );
+    m_host.RunAction( SCH_ACTIONS::newSymbol );
 }
 
 
@@ -498,16 +445,12 @@ void PANEL_SCH_LIBRARY::DeleteSelected()
         return;
 
     // Altium's "Confirm" box, Yes and No
-    KICAD_MESSAGE_DIALOG confirm( m_frame, SchLibraryDeletePrompt( m_selectedName, m_library ), _( "Confirm" ),
-                                  wxOK | wxCANCEL | wxOK_DEFAULT | wxCENTRE | wxICON_QUESTION );
-    confirm.SetOKCancelLabels( _( "&Yes" ), _( "&No" ) );
-
-    if( confirm.ShowModal() != wxID_OK )
+    if( !m_host.IsDeleteConfirmed( m_selectedName, m_library ) )
         return;
 
     // The editor's Delete Symbol acts on the tree's selection, and keeps the library unsaved until it is saved
-    m_frame->GetLibTree()->SelectLibId( LIB_ID( m_library, m_selectedName ) );
-    m_frame->GetToolManager()->RunAction( SCH_ACTIONS::deleteSymbol );
+    m_host.SelectInLibraryTree( LIB_ID( m_library, m_selectedName ) );
+    m_host.RunAction( SCH_ACTIONS::deleteSymbol );
     ReloadLibrary();
 }
 
@@ -515,5 +458,5 @@ void PANEL_SCH_LIBRARY::DeleteSelected()
 void PANEL_SCH_LIBRARY::EditSelected()
 {
     if( loadSelected() )
-        m_frame->GetToolManager()->RunAction( SCH_ACTIONS::symbolProperties );
+        m_host.RunAction( SCH_ACTIONS::symbolProperties );
 }

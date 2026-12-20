@@ -257,6 +257,7 @@ set( QA_EESCHEMA_SRCS
     test_sch_commit.cpp
     test_shape_corner_radius.cpp
     test_sch_group.cpp
+    test_panel_sch_library.cpp
     test_pin_numbers.cpp
     test_pin_map.cpp
     test_pin_map_roundtrip.cpp
