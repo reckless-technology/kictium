@@ -140,9 +140,17 @@ public:
                                                      int aFileVersion = SEXPR_SCHEMATIC_FILE_VERSION );
     static void                     FormatLibSymbol( LIB_SYMBOL* aPart, OUTPUTFORMATTER& aFormatter );
 
+    /**
+     * The name a sheet file's derived UUIDs are made from (#851): \a aWrittenFileName, the sheet's file name as its
+     * parent schematic writes it, joined to \a aParentFolder, the folder of the parent's own name ("" at the root),
+     * with '\\' read as '/' and "." and "dir/.." collapsed. It is built from the schematics' text alone, never the
+     * filesystem, so a project derives the same UUIDs on every platform and in every folder.
+     */
+    static wxString SheetFileIdentity( const wxString& aParentFolder, const wxString& aWrittenFileName );
+
 private:
     void loadHierarchy( const SCH_SHEET_PATH& aParentSheetPath, SCH_SHEET* aSheet );
-    void loadFile( const wxString& aFileName, SCH_SHEET* aSheet );
+    void loadFile( const wxString& aFileName, const wxString& aIdentity, SCH_SHEET* aSheet );
 
     void saveSymbol( SCH_SYMBOL* aSymbol, const SCHEMATIC& aSchematic, const SCH_SHEET_LIST& aSheetList,
                      bool aForClipboard, const SCH_SHEET_PATH* aRelativePath = nullptr );
@@ -184,8 +192,8 @@ protected:
     SCH_IO_KICAD_SEXPR_LIB_CACHE* m_cache;
     bool                          m_leakCacheAtExit = false;
 
-    /// The root schematic's folder, which a sheet file's identity for its derived UUIDs is relative to (#851)
-    wxString m_rootFolder;
+    /// The folder of each nested sheet's identity (SheetFileIdentity), alongside m_currentPath (#851)
+    std::stack<wxString> m_identityFolders;
 
     /// initialize PLUGIN like a constructor would.
     void init( SCHEMATIC* aSchematic, const std::map<std::string, UTF8>* aProperties = nullptr );
