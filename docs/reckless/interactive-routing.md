@@ -70,7 +70,7 @@ The router is KiCad's push-and-shove router in `pcbnew/router/`. The pieces this
 | Attempt to finish | `pns_router.cpp:ROUTER::Finish` |
 | Tuning patterns as editable objects | `generators/pcb_tuning_pattern.cpp`, `pns_meander_placer.cpp` and its kin |
 | Heads-up routing lines | `router_tool.cpp:ROUTER_TOOL::updateHeadsUpRoute`, `pcb_heads_up_model.h:HEADS_UP_ROUTE` |
-| The Altium-style keys | `common/interaction/altium.hotkeys`, the router's context actions in `tools/pcb_actions.cpp` |
+| The Altium-style keys | `common/interaction/default.hotkeys`, the router's context actions in `tools/pcb_actions.cpp` |
 
 A good deal of Altium-style routing is already in place and is not a gap: the starting mode is Shove; `Space`,
 `Shift+Space`, `Shift+R`, `Backspace`, `Tab`, `1`, `2`, `3`, `4`, `9`, `Shift+W`, `Shift+V`, `Shift+D`, `Shift+G`,

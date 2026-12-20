@@ -54,7 +54,7 @@ Build: <package name and version, commit>   Tester: <name>   Date: <YYYY-MM-DD>
 1.5. Open Preferences > Hotkeys → there is no selector for a way of working; the list shows the Altium-style keys, and
      the Mouse and Touchpad page already shows wheel scroll, `Ctrl`+wheel zoom and middle-drag zoom, with no info bar
      on the first start.
-1.6. With a configuration from before the preset existed (`input.altium_mouse_preset_applied` false in
+1.6. With a configuration from before the preset existed (`input.is_mouse_preset_applied` false in
      `kicad_common.json`, KiCad's own wheel settings), start the application → an info bar says the mouse preset was
      applied once, and Preferences > Mouse and Touchpad shows the preset's values.
 1.7. Restart the application → the layout and the view preset are kept, and the mouse preset is not announced again.

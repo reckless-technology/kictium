@@ -220,7 +220,10 @@ PCBNEW_SETTINGS::PCBNEW_SETTINGS() :
 
     m_params.emplace_back( new PARAM<bool>( "editing.ctrl_click_highlight", &m_CtrlClickHighlight, true ) );
 
-    m_params.emplace_back( new PARAM<bool>( "editing.altium_mouse_preset_applied", &m_IsMousePresetApplied, false ) );
+    // True once the PCB editor's part of the mouse preset was applied; named editing.altium_mouse_preset_applied
+    // before #899
+    m_params.emplace_back( new PARAM<bool>( "editing.is_mouse_preset_applied", &m_IsMousePresetApplied, false ) );
+    registerRenamedKey( "editing.altium_mouse_preset_applied", "editing.is_mouse_preset_applied" );
 
     m_params.emplace_back( new PARAM<int>( "editing.pcb_angle_snap_mode", reinterpret_cast<int*>( &m_AngleSnapMode ),
                                            static_cast<int>( LEADER_MODE::DIRECT ) ) );

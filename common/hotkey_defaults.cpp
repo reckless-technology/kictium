@@ -24,15 +24,21 @@
 
 #include <wx/filename.h>
 
-/// The default table, from common/interaction/altium.hotkeys.
+/// The default table, from common/interaction/default.hotkeys.
 static const char s_defaultHotKeyTable[] =
-#include "altium_hotkeys.h"
+#include "default_hotkeys.h"
         ;
 
 
 wxString UserHotKeyFileName()
 {
-    // Built as text: wxFileName::SetExt() would replace the "altium" of user.altium as an extension
+    // Built as text: wxFileName::SetExt() would replace the "kictium" of user.kictium as an extension
+    return wxString( wxS( "user.kictium." ) ) + wxString( FILEEXT::HotkeyFileExtension );
+}
+
+
+wxString EarlierUserHotKeyFileName()
+{
     return wxString( wxS( "user.altium." ) ) + wxString( FILEEXT::HotkeyFileExtension );
 }
 
@@ -42,6 +48,20 @@ wxString UserHotKeyFilePath( const wxString& aDirectory )
     wxFileName fileName( aDirectory.IsEmpty() ? PATHS::GetUserSettingsPath() : aDirectory, UserHotKeyFileName() );
 
     return fileName.GetFullPath();
+}
+
+
+wxString UserHotKeyFileToRead( const wxString& aDirectory )
+{
+    const wxString present = UserHotKeyFilePath( aDirectory );
+
+    if( wxFileName::FileExists( present ) )
+        return present;
+
+    // The file under its earlier name, until the next save writes it under the present one (#899)
+    wxFileName earlier( wxFileName( present ).GetPath(), EarlierUserHotKeyFileName() );
+
+    return earlier.FileExists() ? earlier.GetFullPath() : present;
 }
 
 

@@ -506,14 +506,14 @@ add_custom_command(
 
 # The default hotkey table, embedded the same way
 add_custom_command(
-    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/altium_hotkeys.h
+    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/default_hotkeys.h
     COMMAND ${CMAKE_COMMAND}
-        -DinputFile=${CMAKE_CURRENT_SOURCE_DIR}/interaction/altium.hotkeys
-        -DoutputFile=${CMAKE_CURRENT_BINARY_DIR}/altium_hotkeys.h
+        -DinputFile=${CMAKE_CURRENT_SOURCE_DIR}/interaction/default.hotkeys
+        -DoutputFile=${CMAKE_CURRENT_BINARY_DIR}/default_hotkeys.h
         -P ${KICAD_CMAKE_MODULE_PATH}/BuildSteps/Text2CString.cmake
-    DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/interaction/altium.hotkeys
+    DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/interaction/default.hotkeys
         ${KICAD_CMAKE_MODULE_PATH}/BuildSteps/Text2CString.cmake
-    COMMENT "Creating altium_hotkeys.h from interaction/altium.hotkeys"
+    COMMENT "Creating default_hotkeys.h from interaction/default.hotkeys"
     )
 
 add_library( kicommon SHARED
@@ -1203,7 +1203,7 @@ list( APPEND COMMON_SRCS
 
 add_library( common STATIC
     ${COMMON_SRCS}
-    ${CMAKE_CURRENT_BINARY_DIR}/altium_hotkeys.h
+    ${CMAKE_CURRENT_BINARY_DIR}/default_hotkeys.h
     $<TARGET_OBJECTS:netlist_reader_obj>
     )
 

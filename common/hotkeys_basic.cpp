@@ -413,6 +413,12 @@ void ReadHotKeyConfig( const wxString& aFileName, std::map<std::string, std::pai
     if( fileName.IsEmpty() )
         fileName = UserHotKeyFilePath();
 
+    // The user file is read under its earlier name while there is none under the present one, by every reader and by a
+    // write, which reads the file first to keep what other editors bound; the write itself goes to the present name
+    // (#899)
+    if( wxFileName( fileName ).GetFullName() == UserHotKeyFileName() )
+        fileName = UserHotKeyFileToRead( wxFileName( fileName ).GetPath() );
+
     if( !wxFile::Exists( fileName ) )
         return;
 
