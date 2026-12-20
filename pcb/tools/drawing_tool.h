@@ -31,6 +31,7 @@
 #include <tool/shape_draw_behavior.h>
 #include <tool/tool_menu.h>
 #include <tools/pcb_selection.h>
+#include <tools/board_session_mark.h>
 #include <tools/pcb_tool_base.h>
 #include <tools/pcb_actions.h>
 #include <zone_settings.h>
@@ -412,8 +413,9 @@ private:
     BOARD*                       m_board;
     PCB_BASE_EDIT_FRAME*         m_frame;
     MODE                         m_mode;
-    bool                         m_inDrawingTool;    // Re-entrancy guard
-    std::optional<ZONE_SETTINGS> m_lastPourSettings; ///< the settings of the last polygon pour placed
+    bool                         m_inDrawingTool;     // Re-entrancy guard
+    std::optional<ZONE_SETTINGS> m_lastPourSettings;  ///< the settings of the last polygon pour placed on this board
+    BOARD_SESSION_MARK           m_pourSettingsBoard; ///< the board m_lastPourSettings belongs to (#831)
 
     PCB_LAYER_ID    m_layer;  // The layer we last drew on
     STROKE_PARAMS   m_stroke; // Current stroke for multi-segment drawing

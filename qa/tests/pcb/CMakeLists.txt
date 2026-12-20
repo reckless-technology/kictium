@@ -218,6 +218,7 @@ set( QA_PCBNEW_SRCS
     test_pcb_grid_menu.cpp
     test_pcb_snap_grid.cpp
     test_pcbnew_settings_kept_keys.cpp
+    test_board_session_mark.cpp
     test_polygon_pours.cpp
     test_pour_fill_properties.cpp
     test_placement_properties_session.cpp

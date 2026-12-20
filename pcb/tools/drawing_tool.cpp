@@ -433,6 +433,10 @@ void DRAWING_TOOL::Reset( RESET_REASON aReason )
     if( aReason == RESET_REASON::SHUTDOWN )
         return;
 
+    // The last pour's settings are this board's: a newly loaded board's first pour takes its own defaults (#831)
+    if( m_pourSettingsBoard.TakeIsNewBoard( m_board ) )
+        m_lastPourSettings.reset();
+
     m_layer = m_frame->GetActiveLayer();
     m_stroke.SetWidth( bds.GetLineThickness( m_layer ) );
     m_stroke.SetLineStyle( LINE_STYLE::DEFAULT );
