@@ -38,6 +38,7 @@
 
 class PANEL_SCH_LIBRARY;
 class PANEL_SYMBOL_MODELS;
+class SCH_LIBRARY_PANEL_HOST;
 class SCH_EDIT_FRAME;
 class LIB_SYMBOL;
 class LIB_TREE_NODE;
@@ -779,16 +780,20 @@ private:
     /// Helper screen used when no symbol is loaded
     SCH_SCREEN* m_dummyScreen;
 
-    LIB_SYMBOL* m_symbol;                   // a symbol I own, it is not in any library, but a copy could be.
-    wxComboBox* m_unitSelectBox;            // a ComboBox to select a unit to edit (if the
-                                            //   symbol has multiple units)
-    wxComboBox* m_bodyStyleSelectBox;       // a ComboBox to select a body style to edit (if the symbol has
-                                            //   multiple body styles)
-    SYMBOL_TREE_PANE*           m_treePane; // symbol search tree widget
-    PANEL_SCH_LIBRARY*          m_schLibraryPanel;
-    PANEL_SYMBOL_MODELS*        m_symbolModelsPanel;
-    LIB_SYMBOL_LIBRARY_MANAGER* m_libMgr;   // manager taking care of temporary modifications
-    SYMBOL_EDITOR_SETTINGS*     m_settings; // Handle to the settings
+    LIB_SYMBOL* m_symbol;             // a symbol I own, it is not in any library, but a copy could be.
+    wxComboBox* m_unitSelectBox;      // a ComboBox to select a unit to edit (if the
+                                      //   symbol has multiple units)
+    wxComboBox* m_bodyStyleSelectBox; // a ComboBox to select a body style to edit (if the symbol has
+                                      //   multiple body styles)
+    SYMBOL_TREE_PANE* m_treePane;     // symbol search tree widget
+    /// What the SCH Library panel asks of the editor (#891). Destroyed before the panel, which goes with the base
+    /// window; the panel asks it only from its commands and its follow, and neither runs once the frame is being
+    /// destroyed (the follow is dropped with the frame)
+    std::unique_ptr<SCH_LIBRARY_PANEL_HOST> m_schLibraryPanelHost;
+    PANEL_SCH_LIBRARY*                      m_schLibraryPanel;
+    PANEL_SYMBOL_MODELS*                    m_symbolModelsPanel;
+    LIB_SYMBOL_LIBRARY_MANAGER*             m_libMgr;   // manager taking care of temporary modifications
+    SYMBOL_EDITOR_SETTINGS*                 m_settings; // Handle to the settings
 
     // Tabbed editing. One context per open symbol, owning a working symbol/screen copy plus its
     // per-tab undo/redo and view/selection snapshot. The active tab lends its objects to the frame
@@ -854,7 +859,8 @@ private:
                                        runPanelsFollow();
                                    } };
 
-    /// Windows other than the frame's panels that follow the editor (AddPanelsFollower), with what they run.
+    /// The windows that follow the editor, with what they run: the SCH Library panel, then the Editor pane, then
+    /// any window added later (AddPanelsFollower)
     PANEL_FOLLOWERS m_panelsFollowers;
     /// True while the Properties panel shows the Library Options rather than the symbol (ShowLibraryOptions).
     bool m_isLibraryOptionsShown;

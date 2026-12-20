@@ -29,7 +29,7 @@
 
 #include "sch_library_model.h"
 
-class SYMBOL_EDIT_FRAME;
+class SCH_LIBRARY_PANEL_HOST;
 class SCH_LIBRARY_LIST;
 class wxButton;
 class wxComboBox;
@@ -46,7 +46,8 @@ class wxListEvent;
 class PANEL_SCH_LIBRARY : public wxPanel
 {
 public:
-    PANEL_SCH_LIBRARY( SYMBOL_EDIT_FRAME* aFrame );
+    /// The panel, in \a aParent, asking \a aHost, which must outlive it, what it needs of the editor
+    PANEL_SCH_LIBRARY( wxWindow* aParent, SCH_LIBRARY_PANEL_HOST& aHost );
 
     /// Read the symbols of the current library again.
     void ReloadLibrary();
@@ -90,9 +91,6 @@ private:
     /// Fill the shown rows from the library's, through the mask and in the order chosen, and rebuild the list.
     void applyMaskAndSort();
 
-    /// Open the schematic editor if it is not open (SchLibraryPlaceSchematic); false when it could not be opened.
-    bool openSchematicEditor();
-
     /// Put the mask in the box's history, most recent first.
     void rememberMask();
 
@@ -113,7 +111,7 @@ private:
      */
     void updateButtons();
 
-    SYMBOL_EDIT_FRAME*                  m_frame;
+    SCH_LIBRARY_PANEL_HOST&             m_host;
     wxString                            m_library;
     int                                 m_libraryHash; ///< the library manager's hash of the library when last read
     wxString                            m_selectedName;

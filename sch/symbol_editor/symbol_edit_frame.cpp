@@ -106,6 +106,118 @@
 #include <i18n_utility.h>
 #include <widgets/panel_sch_library.h>
 #include <widgets/panel_symbol_models.h>
+#include <widgets/sch_library_panel_host.h>
+#include <widgets/sch_library_model.h>
+#include <confirm.h>
+#include <frame_type.h>
+#include <kiway.h>
+#include <kiway_player.h>
+#include <project.h>
+#include <widgets/properties_panel.h>
+
+
+namespace
+{
+/// What the SCH Library panel asks of the symbol editor (#891), answered from the editor's own state
+class SYMBOL_EDITOR_LIBRARY_PANEL_HOST : public SCH_LIBRARY_PANEL_HOST
+{
+public:
+    explicit SYMBOL_EDITOR_LIBRARY_PANEL_HOST( SYMBOL_EDIT_FRAME& aFrame ) :
+            m_frame( aFrame )
+    {
+    }
+
+    bool LibraryExists( const wxString& aNickname ) const override
+    {
+        return m_frame.GetLibManager().LibraryExists( aNickname );
+    }
+
+    int LibraryHash( const wxString& aNickname ) const override
+    {
+        return m_frame.GetLibManager().GetLibraryHash( aNickname );
+    }
+
+    std::vector<const LIB_SYMBOL*> LibrarySymbols( const wxString& aNickname ) const override
+    {
+        std::vector<const LIB_SYMBOL*> symbols;
+
+        for( LIB_SYMBOL* symbol : m_frame.GetLibManager().EnumerateSymbols( aNickname ) )
+            symbols.push_back( symbol );
+
+        return symbols;
+    }
+
+    LIB_ID TargetLibId() const override { return m_frame.GetTargetLibId(); }
+
+    bool IsEditing( const LIB_ID& aId ) const override
+    {
+        LIB_SYMBOL* current = m_frame.GetCurSymbol();
+        return current && current->GetLibId() == aId && !m_frame.IsSymbolFromSchematic();
+    }
+
+    bool LoadSymbol( const LIB_ID& aId ) override { return m_frame.LoadSymbol( aId, 1, 1 ); }
+
+    void SelectInLibraryTree( const LIB_ID& aId ) override { m_frame.GetLibTree()->SelectLibId( aId ); }
+
+    void RunAction( const TOOL_ACTION& aAction ) override { m_frame.GetToolManager()->RunAction( aAction ); }
+
+    void ShowPropertiesPanel() override
+    {
+        PROPERTIES_PANEL* properties = m_frame.GetPropertiesPanel();
+
+        if( properties && !properties->IsShownOnScreen() )
+            m_frame.ToggleProperties();
+    }
+
+    bool OpenSchematicEditor() override
+    {
+        KIWAY_PLAYER* schematicEditor = m_frame.Kiway().Player( FRAME_SCH, false );
+
+        if( schematicEditor && schematicEditor->IsShown() )
+            return true;
+
+        schematicEditor = m_frame.Kiway().Player( FRAME_SCH, true );
+
+        if( !schematicEditor )
+            return false;
+
+        // A hidden editor may not have the document loaded, as the project manager knows when it shows one: open the
+        // project's root sheet, made when it does not exist yet as Altium made Sheet1, or with no project the editor's
+        // own new untitled schematic
+        if( !schematicEditor->IsShown() )
+        {
+            wxString schematic =
+                    SchLibraryPlaceSchematic( m_frame.Prj().GetProjectFullName(), m_frame.Prj().IsNullProject() );
+
+            if( !schematic.IsEmpty() && !schematicEditor->OpenProjectFiles( { schematic }, KICTL_CREATE ) )
+            {
+                schematicEditor->Destroy();
+                return false;
+            }
+
+            schematicEditor->Show( true );
+        }
+
+        if( schematicEditor->IsIconized() )
+            schematicEditor->Iconize( false );
+
+        schematicEditor->Raise();
+        return true;
+    }
+
+    bool IsDeleteConfirmed( const wxString& aSymbol, const wxString& aLibrary ) override
+    {
+        KICAD_MESSAGE_DIALOG confirm( &m_frame, SchLibraryDeletePrompt( aSymbol, aLibrary ), _( "Confirm" ),
+                                      wxOK | wxCANCEL | wxOK_DEFAULT | wxCENTRE | wxICON_QUESTION );
+        confirm.SetOKCancelLabels( _( "&Yes" ), _( "&No" ) );
+
+        return confirm.ShowModal() == wxID_OK;
+    }
+
+private:
+    SYMBOL_EDIT_FRAME& m_frame;
+};
+} // namespace
 
 
 bool SYMBOL_EDIT_FRAME::m_showDeMorgan = false;
@@ -300,7 +412,8 @@ SYMBOL_EDIT_FRAME::SYMBOL_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
                               .BestSize( FromDIP( 250 ), -1 ) );
 
     // Altium's SCH Library panel, under the library tree, which keeps most of the column
-    m_schLibraryPanel = new PANEL_SCH_LIBRARY( this );
+    m_schLibraryPanelHost = std::make_unique<SYMBOL_EDITOR_LIBRARY_PANEL_HOST>( *this );
+    m_schLibraryPanel = new PANEL_SCH_LIBRARY( this, *m_schLibraryPanelHost );
     m_auimgr.AddPane( m_schLibraryPanel, EDA_PANE()
                                                  .Palette()
                                                  .Name( "SchLibrary" )
@@ -327,6 +440,24 @@ SYMBOL_EDIT_FRAME::SYMBOL_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
                                                    .Caption( _( "Editor" ) )
                                                    .MinSize( FromDIP( 300 ), FromDIP( 100 ) )
                                                    .BestSize( -1, FromDIP( 170 ) ) );
+
+    // The two panels follow the editor first, in this order, as the editor called them itself before #891: the SCH
+    // Library panel, then the Editor pane. A window that follows later (the Model Manager adds itself when it opens)
+    // runs after them. The order is deliberate, so that changing it is a decision: no panel reads what another sets
+    // as it follows (the library panel's follow changes only its own list, under its syncing guard), so the order
+    // changes nothing they show.
+    m_panelsFollowers.Add( m_schLibraryPanel,
+                           [this]()
+                           {
+                               if( IsSchLibraryPanelShown() )
+                                   m_schLibraryPanel->FollowEditor();
+                           } );
+    m_panelsFollowers.Add( m_symbolModelsPanel,
+                           [this]()
+                           {
+                               if( IsSymbolModelsPanelShown() )
+                                   m_symbolModelsPanel->FollowEditor();
+                           } );
 
     // The tree's selection event rises to the frame once the tree has had it
     Bind( EVT_LIBITEM_SELECTED, &SYMBOL_EDIT_FRAME::onLibTreeSelected, this );
@@ -1121,7 +1252,7 @@ bool SYMBOL_EDIT_FRAME::IsSymbolModelsPanelShown() const
 
 void SYMBOL_EDIT_FRAME::RequestPanelsFollow()
 {
-    if( !m_schLibraryPanel && !m_symbolModelsPanel && m_panelsFollowers.IsEmpty() )
+    if( m_panelsFollowers.IsEmpty() )
         return;
 
     // Run once the event has returned, when the library manager and the tree hold the change. A pending call is
@@ -1132,13 +1263,8 @@ void SYMBOL_EDIT_FRAME::RequestPanelsFollow()
 
 void SYMBOL_EDIT_FRAME::runPanelsFollow()
 {
-    if( IsSchLibraryPanelShown() )
-        m_schLibraryPanel->FollowEditor();
-
-    if( IsSymbolModelsPanelShown() )
-        m_symbolModelsPanel->FollowEditor();
-
-    // A follower may close its window, and so remove itself or another, as it runs
+    // The two panels, then any window added later (AddPanelsFollower). A follower may close its window, and so remove
+    // itself or another, as it runs
     m_panelsFollowers.RunAll();
 }
 
