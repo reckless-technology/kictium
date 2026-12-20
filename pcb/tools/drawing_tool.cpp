@@ -4150,6 +4150,23 @@ int DRAWING_TOOL::DrawZone( const TOOL_EVENT& aEvent )
             // Paused: a right-click does not close the shape
             continue;
         }
+        else if( isPaused && evt->IsCancel() && !evt->GetCommandId() )
+        {
+            // Paused: a tool reset (a board reload), a document tab switch away from the board or another tool's
+            // cancel sends the tool-cancel event with no command id, where Esc's carries WXK_ESCAPE. The placement
+            // belongs to one board, so these end it, and its rows go off the panel with it (#907)
+            cleanup();
+            isPaused = false;
+            pauseSymbol->Hide();
+            pourProperties.Hide();
+
+            if( isPanelOpenedByPause && pourFrame->PropertiesShown() )
+                pourFrame->ToggleProperties();
+
+            isPanelOpenedByPause = false;
+            evt->SetPassEvent( false );
+            break;
+        }
         else if( isPaused && evt->IsCancelInteractive() )
         {
             // Paused: Esc resumes, as Altium's does, keeping the corners placed so far; it places, cancels and leaves
