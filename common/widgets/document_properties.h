@@ -20,6 +20,7 @@
 #define DOCUMENT_PROPERTIES_H
 
 #include <functional>
+#include <set>
 #include <vector>
 
 #include <wx/arrstr.h>
@@ -151,6 +152,23 @@ struct DOCUMENT_PROPERTY
 };
 
 using DOCUMENT_PROPERTIES = std::vector<DOCUMENT_PROPERTY>;
+
+/**
+ * The panel finds a row by its key, so two rows that share one would read and write each other's values.
+ * @return the first key that more than one of \a aRows uses, or an empty string when every key is unique.
+ */
+inline wxString FirstDuplicateDocumentKey( const DOCUMENT_PROPERTIES& aRows )
+{
+    std::set<wxString> keys;
+
+    for( const DOCUMENT_PROPERTY& row : aRows )
+    {
+        if( !keys.insert( row.key ).second )
+            return row.key;
+    }
+
+    return wxEmptyString;
+}
 
 /**
  * A read-only table the Properties panel shows below the document rows, under its own caption, e.g. the corners of a

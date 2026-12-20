@@ -371,4 +371,15 @@ BOOST_AUTO_TEST_CASE( OutlineVerticesAreNumberedFromOneInTheUsersUnits )
 }
 
 
+BOOST_AUTO_TEST_CASE( EveryRowHasAKeyOfItsOwn )
+{
+    // The panel finds a row by its key (#806); every fill style's rows are in the set, shown or not
+    FIXTURE             fixture;
+    DOCUMENT_PROPERTIES rows = fixture.Rows();
+
+    BOOST_CHECK( !rows.empty() );
+    BOOST_CHECK_EQUAL( FirstDuplicateDocumentKey( rows ), wxString() );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
