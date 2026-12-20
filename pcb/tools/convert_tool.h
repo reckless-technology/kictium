@@ -25,7 +25,10 @@
 #include <tools/pcb_tool_base.h>
 #include <pcbnew_settings.h>
 
+#include <memory>
+
 class CONDITIONAL_MENU;
+class OUTSET_SESSION_VALUES;
 class PCB_SELECTION_TOOL;
 class PCB_BASE_FRAME;
 
@@ -39,7 +42,7 @@ public:
     virtual ~CONVERT_TOOL();
 
     /// @copydoc TOOL_INTERACTIVE::Reset()
-    void Reset( RESET_REASON aReason [[maybe_unused]] ) override {}
+    void Reset( RESET_REASON aReason ) override;
 
     /// @copydoc TOOL_INTERACTIVE::Init()
     bool Init() override;
@@ -109,6 +112,9 @@ private:
     CONDITIONAL_MENU*   m_menu;
     PCB_BASE_FRAME*     m_frame;
     CONVERT_SETTINGS    m_userSettings;
+
+    /// The Outset dialog's parameters, kept on one board and reset for the next (#833)
+    std::unique_ptr<OUTSET_SESSION_VALUES> m_outsetValues;
 };
 
 #endif
