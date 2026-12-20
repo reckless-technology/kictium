@@ -25,11 +25,16 @@
 #include <functional>
 #include <memory>
 
+#include <wx/filename.h>
 #include <wx/string.h>
 
 #include <cli/exit_codes.h>
 #include <jobs/job_export_pcb_pdf.h>
 #include <pcbnew_jobs_handler.h>
+#include <pgm_base.h>
+#include <project.h>
+#include <settings/settings_manager.h>
+#include <wildcards_and_files_ext.h>
 #include <pcb_utils/board_file_utils.h>
 
 
@@ -116,10 +121,24 @@ static std::string plotOneLayerToPdf( const std::string& aBoardFile, PCB_LAYER_I
 {
     PCBNEW_JOBS_HANDLER handler( nullptr );
 
-    const std::filesystem::path boardPath = std::filesystem::path( KI_TEST::GetPcbnewTestDataDir() ) / aBoardFile;
-    BOOST_REQUIRE( std::filesystem::exists( boardPath ) );
+    const std::filesystem::path sourcePath = std::filesystem::path( KI_TEST::GetPcbnewTestDataDir() ) / aBoardFile;
+    BOOST_REQUIRE( std::filesystem::exists( sourcePath ) );
 
     KI_TEST::SCOPED_TEMP_DIR outputRoot( aTag );
+
+    // The job loads the board's project, which takes its lock: on a copy of the board and the files of its project (the
+    // files of the same name: a board may sit in a folder of many), the lock is never in qa/data (#914)
+    const std::filesystem::path boardFolder = outputRoot.Path() / "board";
+    std::filesystem::create_directory( boardFolder );
+
+    for( const std::filesystem::directory_entry& entry :
+         std::filesystem::directory_iterator( sourcePath.parent_path() ) )
+    {
+        if( entry.is_regular_file() && entry.path().stem() == sourcePath.stem() )
+            std::filesystem::copy_file( entry.path(), boardFolder / entry.path().filename() );
+    }
+
+    const std::filesystem::path boardPath = boardFolder / sourcePath.filename();
 
     const std::filesystem::path outputPath = outputRoot.Path() / "out.pdf";
 
@@ -134,7 +153,16 @@ static std::string plotOneLayerToPdf( const std::string& aBoardFile, PCB_LAYER_I
     if( aConfigure )
         aConfigure( pdfJob.get() );
 
-    BOOST_REQUIRE_EQUAL( handler.JobExportPdf( pdfJob.get() ), CLI::EXIT_CODES::OK );
+    const int exitCode = handler.JobExportPdf( pdfJob.get() );
+
+    // The job loaded the board's project and leaves it loaded, holding its lock: unload it while the copy is there
+    wxFileName projectFile( KI_TEST::ToWxPath( boardPath ) );
+    projectFile.SetExt( FILEEXT::ProjectFileExtension );
+
+    if( PROJECT* project = Pgm().GetSettingsManager().GetProject( projectFile.GetFullPath() ) )
+        Pgm().GetSettingsManager().UnloadProject( project, false );
+
+    BOOST_REQUIRE_EQUAL( exitCode, CLI::EXIT_CODES::OK );
     BOOST_REQUIRE( std::filesystem::exists( outputPath ) );
 
     std::string pdf;
