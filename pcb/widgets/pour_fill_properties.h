@@ -19,6 +19,7 @@
 #define POUR_FILL_PROPERTIES_H
 
 #include <functional>
+#include <optional>
 #include <vector>
 
 #include <wx/string.h>
@@ -38,12 +39,12 @@ class ZONE_SETTINGS;
  */
 struct POUR_FILL_STORES
 {
-    ZONE_SETTINGS*                              draft = nullptr; ///< the fill being chosen
-    std::function<void()>                       changed;         ///< after any row changed the draft
-    std::function<wxString( long long )>        formatLength;    ///< a length in board units, in the user's units
-    std::function<wxString( long long )>        formatArea;      ///< an area in board units, in the user's units
-    std::function<long long( const wxString& )> parseArea;
-    std::function<wxString()>                   arcApproximation; ///< the board's, which every pour uses
+    ZONE_SETTINGS*                       draft = nullptr; ///< the fill being chosen
+    std::function<void()>                changed;         ///< after any row changed the draft
+    std::function<wxString( long long )> formatLength;    ///< a length in board units, in the user's units
+    std::function<wxString( long long )> formatArea;      ///< an area in board units, in the user's units
+    std::function<std::optional<long long>( const wxString& )> parseArea;        ///< nothing for a text that is no area
+    std::function<wxString()>                                  arcApproximation; ///< the board's, which every pour uses
 };
 
 /// The rows' keys, which the tests and the UI cases name.

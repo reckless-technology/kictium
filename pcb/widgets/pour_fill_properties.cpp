@@ -122,12 +122,19 @@ DOCUMENT_PROPERTIES BuildPourFillProperties( const wxString& aGroup, const POUR_
                  },
                  [draft, stores, changed]( const wxString& aText )
                  {
-                     if( !stores.parseArea )
+                     std::optional<long long> area = stores.parseArea ? stores.parseArea( aText ) : std::nullopt;
+
+                     if( !area )
                          return;
 
-                     draft->SetMinIslandArea( std::max( 0LL, stores.parseArea( aText ) ) );
+                     draft->SetMinIslandArea( std::max( 0LL, *area ) );
                      changed();
-                 } ),
+                 },
+                 [stores]( const wxString& aText )
+                 {
+                     return stores.parseArea && stores.parseArea( aText ).has_value();
+                 },
+                 _( "Invalid area." ) ),
          isSolid );
 
     add( ROW::Info( aGroup, KEYS::ARC_APPROXIMATION, _( "Arc Approximation" ),

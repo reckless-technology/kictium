@@ -62,6 +62,7 @@
 #include <widgets/pcb_properties_panel.h>
 #include <widgets/placement_properties_session.h>
 #include <widgets/pour_fill_properties.h>
+#include <widgets/document_properties.h>
 #include <widgets/pour_placement_rows.h>
 #include <tools/pause_symbol.h>
 #include <zone_pour_state.h>
@@ -3986,11 +3987,10 @@ int DRAWING_TOOL::DrawZone( const TOOL_EVENT& aEvent )
         {
             return pourFrame->MessageTextFromValue( static_cast<double>( aArea ), true, EDA_DATA_TYPE::AREA );
         };
-        fillStores.parseArea = [&]( const wxString& aText ) -> long long
+        fillStores.parseArea = [&]( const wxString& aText )
         {
-            return static_cast<long long>( EDA_UNIT_UTILS::UI::DoubleValueFromString(
-                    pourFrame->GetIuScale(), pourFrame->GetUnitsFromType( EDA_DATA_TYPE::AREA ), aText,
-                    EDA_DATA_TYPE::AREA ) );
+            return DocumentAreaFromString( pourFrame->GetIuScale(), pourFrame->GetUnitsFromType( EDA_DATA_TYPE::AREA ),
+                                           aText );
         };
         fillStores.arcApproximation = [pourFrame]() -> wxString
         {

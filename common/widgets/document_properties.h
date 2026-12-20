@@ -76,6 +76,11 @@ struct DOCUMENT_PROPERTY
     std::function<wxString()>              getText;
     std::function<void( const wxString& )> setText;
 
+    /// For a TEXT row, whether a text may be set; one that may not is not set, and the info bar shows
+    /// @c invalidTextMessage, as it shows "Invalid length." for a LENGTH row (#883). Empty, every text is set.
+    std::function<bool( const wxString& )> isTextValid;
+    wxString                               invalidTextMessage; ///< translated
+
     /// Whether the row is shown now, read each time the panel refreshes (a paused pour's Fill Style shows only its
     /// own fields); empty for a row always shown
     std::function<bool()> isShown;
@@ -154,6 +159,17 @@ struct DOCUMENT_PROPERTY
         return row;
     }
 
+    /// A TEXT row that sets only a text \a aIsValid accepts, and otherwise shows \a aInvalidMessage
+    static DOCUMENT_PROPERTY Text( const wxString& aGroup, const wxString& aKey, const wxString& aLabel,
+                                   std::function<wxString()> aGet, std::function<void( const wxString& )> aSet,
+                                   std::function<bool( const wxString& )> aIsValid, const wxString& aInvalidMessage )
+    {
+        DOCUMENT_PROPERTY row = Text( aGroup, aKey, aLabel, std::move( aGet ), std::move( aSet ) );
+        row.isTextValid = std::move( aIsValid );
+        row.invalidTextMessage = aInvalidMessage;
+        return row;
+    }
+
     static DOCUMENT_PROPERTY Info( const wxString& aGroup, const wxString& aKey, const wxString& aLabel,
                                    std::function<wxString()> aGet )
     {
@@ -178,6 +194,14 @@ using DOCUMENT_PROPERTIES = std::vector<DOCUMENT_PROPERTY>;
  */
 std::optional<long long> DocumentLengthFromString( const EDA_IU_SCALE& aIuScale, EDA_UNITS aUnits,
                                                    const wxString& aText );
+
+/**
+ * The area a text means, in internal units squared, read as #DocumentLengthFromString reads a length (#883): the
+ * number the text starts with, as an area in \a aUnits squared unless a unit follows it; nothing when the text starts
+ * with no number, and nothing for an area outside the range of a long long, where a zone stores its areas.
+ */
+std::optional<long long> DocumentAreaFromString( const EDA_IU_SCALE& aIuScale, EDA_UNITS aUnits,
+                                                 const wxString& aText );
 
 /**
  * The panel finds a row by its key, so two rows that share one would read and write each other's values.

@@ -78,10 +78,13 @@ struct FIXTURE
         {
             return wxString::Format( wxS( "%lld" ), aArea );
         };
-        stores.parseArea = []( const wxString& aText ) -> long long
+        stores.parseArea = []( const wxString& aText ) -> std::optional<long long>
         {
             long long value = 0;
-            aText.ToLongLong( &value );
+
+            if( !aText.ToLongLong( &value ) )
+                return std::nullopt;
+
             return value;
         };
         stores.arcApproximation = []()
@@ -176,6 +179,15 @@ BOOST_AUTO_TEST_CASE( IslandsNecksDeadCopperAndPourOverAreThePoursOwnSettings )
     row( rows, POUR_FILL_KEYS::REMOVE_ISLANDS ).setBool( true );
     BOOST_CHECK( fixture.settings.GetIslandRemovalMode() == ISLAND_REMOVAL_MODE::AREA );
     row( rows, POUR_FILL_KEYS::ISLAND_AREA ).setText( wxS( "1612900" ) );
+    BOOST_CHECK_EQUAL( fixture.settings.GetMinIslandArea(), 1612900 );
+
+    // A text that is no area is refused with the row's own message, and the area kept (#883)
+    const DOCUMENT_PROPERTY& islandArea = row( rows, POUR_FILL_KEYS::ISLAND_AREA );
+    BOOST_REQUIRE( islandArea.isTextValid );
+    BOOST_CHECK( islandArea.isTextValid( wxS( "2000000" ) ) );
+    BOOST_CHECK( !islandArea.isTextValid( wxS( "abc" ) ) );
+    BOOST_CHECK( islandArea.invalidTextMessage == wxS( "Invalid area." ) );
+    islandArea.setText( wxS( "abc" ) );
     BOOST_CHECK_EQUAL( fixture.settings.GetMinIslandArea(), 1612900 );
 
     // Dead copper removed is KiCad's Always, whatever the islands' box says
