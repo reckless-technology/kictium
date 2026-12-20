@@ -19,6 +19,7 @@
 #
 
 import atexit
+import glob
 import os
 import shutil
 import tempfile
@@ -75,9 +76,13 @@ class KiTestFixture:
     _output_path: Path = None
     _junit_folder: Path = None
     _ci_project_dir: Path = None
+    _project_copy_root: Path = None
+    _project_copies: dict = None
 
-    def __init__( self, config ) -> None:
+    def __init__( self, config, project_copy_root: Path = None ) -> None:
         self._junit = False
+        self._project_copy_root = project_copy_root
+        self._project_copies = {}
 
         env_project_dir = os.getenv( 'CI_PROJECT_DIR' )
         if env_project_dir is not None:
@@ -108,10 +113,44 @@ class KiTestFixture:
         return output_path
 
     def get_data_file_path( self, file: str ) -> Path:
+        """Return the path of a file under qa/data. A file that belongs to a KiCad project (a .kicad_pro with its
+        name sits beside it) is returned inside a copy private to this test: kicad-cli locks the project of a file it
+        opens, even to export it, and parallel workers sharing one source project race on that lock file."""
         current_dir = os.path.dirname(__file__)
         base_data_path = os.path.abspath(os.path.join(current_dir, '../../data'))
 
-        return Path(base_data_path).joinpath(file)
+        return self.copy_project_of( Path(base_data_path).joinpath(file) )
+
+    def copy_project_of( self, path: Path ) -> Path:
+        """Return where path is inside a copy, private to this test, of the project it belongs to, or path itself
+        if no project file named like it sits beside it. The copy is the whole directory when the project owns the
+        directory, and only the files named like it when other projects share the directory (qa/data/pcb)."""
+        path = Path( path )
+
+        if self._project_copy_root is None or not ( path.parent / ( path.stem + '.kicad_pro' ) ).is_file():
+            return path
+
+        source_dir = path.parent
+        is_dedicated_directory = len( list( source_dir.glob( '*.kicad_pro' ) ) ) == 1
+
+        if source_dir not in self._project_copies:
+            copy_dir = self._project_copy_root / f'project-{len( self._project_copies )}-{source_dir.name}'
+
+            if is_dedicated_directory:
+                shutil.copytree( source_dir, copy_dir )
+            else:
+                copy_dir.mkdir( parents=True )
+
+            self._project_copies[source_dir] = copy_dir
+
+        copy_dir = self._project_copies[source_dir]
+
+        if not is_dedicated_directory:
+            for sibling in source_dir.glob( glob.escape( path.stem ) + '.*' ):
+                if sibling.is_file() and not ( copy_dir / sibling.name ).exists():
+                    shutil.copy2( sibling, copy_dir / sibling.name )
+
+        return copy_dir / path.name
 
     def add_attachment( self, path ) -> None:
         """Prints the attachment message line for junit reports"""
@@ -135,8 +174,8 @@ class KiTestFixture:
 
 
 @pytest.fixture
-def kitest( pytestconfig ):
-    kitesthelper = KiTestFixture( pytestconfig )
+def kitest( pytestconfig, tmp_path ):
+    kitesthelper = KiTestFixture( pytestconfig, tmp_path / 'kitest-projects' )
     yield kitesthelper
 
 
