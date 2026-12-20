@@ -23,6 +23,7 @@
 
 #include <gal/gal_display_options.h>
 #include <widgets/document_properties.h>
+#include <widgets/document_property_rows.h>
 #include <units_provider.h>
 
 class PAGE_INFO;
@@ -65,11 +66,12 @@ struct SCH_DOCUMENT_STORES
     std::function<void( bool )> setShowHiddenFields;
 };
 
-/// The row keys, which the tests and the UI cases name.
+/// The row keys, which the tests and the UI cases name; the rows both editors share take theirs from
+/// DOCUMENT_ROW_KEYS (#841).
 namespace SCH_DOCUMENT_KEYS
 {
-inline const wxString FILTER_ALL = wxS( "filter.all" );
-inline const wxString FILTER_LOCKED = wxS( "filter.locked" );
+using DOCUMENT_ROW_KEYS::FILTER_ALL;
+using DOCUMENT_ROW_KEYS::FILTER_LOCKED;
 inline const wxString FILTER_SYMBOLS = wxS( "filter.symbols" );
 inline const wxString FILTER_TEXT = wxS( "filter.text" );
 inline const wxString FILTER_WIRES = wxS( "filter.wires" );
@@ -80,13 +82,13 @@ inline const wxString FILTER_IMAGES = wxS( "filter.images" );
 inline const wxString FILTER_RULE_AREAS = wxS( "filter.ruleAreas" );
 inline const wxString FILTER_OTHER = wxS( "filter.other" );
 inline const wxString UNITS = wxS( "general.units" );
-inline const wxString GRID_CURRENT = wxS( "general.grid" );
-inline const wxString GRID_VISIBLE = wxS( "general.gridVisible" );
-inline const wxString SNAP_GRID = wxS( "general.snapGrid" );
-inline const wxString SNAP_OBJECT_GEOMETRY = wxS( "general.snapObjectGeometry" );
-inline const wxString SNAP_CONSTRUCTION = wxS( "general.snapConstruction" );
-inline const wxString SNAP_TANGENT_NORMAL = wxS( "general.snapTangentNormal" );
-inline const wxString SNAP_ALIGNMENT = wxS( "general.snapAlignment" );
+using DOCUMENT_ROW_KEYS::GRID_CURRENT;
+using DOCUMENT_ROW_KEYS::GRID_VISIBLE;
+using DOCUMENT_ROW_KEYS::SNAP_ALIGNMENT;
+using DOCUMENT_ROW_KEYS::SNAP_CONSTRUCTION;
+using DOCUMENT_ROW_KEYS::SNAP_GRID;
+using DOCUMENT_ROW_KEYS::SNAP_OBJECT_GEOMETRY;
+using DOCUMENT_ROW_KEYS::SNAP_TANGENT_NORMAL;
 inline const wxString SHOW_HIDDEN_PINS = wxS( "general.showHiddenPins" );
 inline const wxString SHOW_HIDDEN_FIELDS = wxS( "general.showHiddenFields" );
 inline const wxString PAGE_SIZE = wxS( "page.size" );

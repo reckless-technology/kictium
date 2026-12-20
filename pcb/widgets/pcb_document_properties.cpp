@@ -18,6 +18,8 @@
 
 #include "pcb_document_properties.h"
 
+#include <vector>
+
 #include <board.h>
 #include <footprint.h>
 #include <i18n_utility.h>
@@ -25,6 +27,7 @@
 #include <page_info.h>
 #include <project/board_project_settings.h>
 #include <dialogs/panel_snapping.h>
+#include <widgets/document_property_rows.h>
 #include <settings/snap_settings.h>
 
 
@@ -32,11 +35,10 @@ namespace
 {
 using namespace PCB_DOCUMENT_KEYS;
 
-const wxString filterGroup = _HKI( "Selection Filter" );
-const wxString snapGroup = _HKI( "Snap Options" );
-const wxString infoGroup = _HKI( "Board Information" );
-const wxString gridGroup = _HKI( "Grid" );
-const wxString otherGroup = _HKI( "Other" );
+const wxString& snapGroup = DOCUMENT_ROW_GROUPS::SNAP;
+const wxString  infoGroup = _HKI( "Board Information" );
+const wxString& gridGroup = DOCUMENT_ROW_GROUPS::GRID;
+const wxString  otherGroup = _HKI( "Other" );
 
 /// The unit choices, in the order the Units row lists them.
 const EDA_UNITS unitChoices[] = { EDA_UNITS::MM, EDA_UNITS::MILS, EDA_UNITS::INCH };
@@ -66,38 +68,9 @@ DOCUMENT_PROPERTIES BuildPcbDocumentProperties( const PCB_DOCUMENT_STORES& aStor
     SNAP_INFERENCE_SETTINGS*      inference = aStores.inference;
     PCB_DOCUMENT_STORES           stores = aStores; // the closures outlive the caller's struct
 
-    // The Selection Filter pane shows the same options, so every edit tells it to redraw its check boxes
-    auto filterChanged = [stores]()
-    {
-        if( stores.filterChanged )
-            stores.filterChanged();
-    };
-
     if( filter )
     {
-        rows.push_back( ROW::Bool(
-                filterGroup, FILTER_ALL, _( "All items" ),
-                [filter]()
-                {
-                    return filter->All();
-                },
-                [filter, filterChanged]( bool aOn )
-                {
-                    // All items does not touch Locked items, as the pane's own All box does
-                    bool locked = filter->lockedItems;
-                    filter->SetAll( aOn );
-                    filter->lockedItems = locked;
-                    filterChanged();
-                } ) );
-
-        struct FILTER_ROW
-        {
-            const wxString& key;
-            wxString        label;
-            bool PCB_SELECTION_FILTER_OPTIONS::* member;
-        };
-
-        const FILTER_ROW filterRows[] = {
+        const std::vector<SELECTION_FILTER_KIND<PCB_SELECTION_FILTER_OPTIONS>> filterKinds = {
             { FILTER_LOCKED, _( "Locked items" ), &PCB_SELECTION_FILTER_OPTIONS::lockedItems },
             { FILTER_FOOTPRINTS, _( "Footprints" ), &PCB_SELECTION_FILTER_OPTIONS::footprints },
             { FILTER_TEXT, _( "Text" ), &PCB_SELECTION_FILTER_OPTIONS::text },
@@ -113,40 +86,12 @@ DOCUMENT_PROPERTIES BuildPcbDocumentProperties( const PCB_DOCUMENT_STORES& aStor
             { FILTER_OTHER, _( "Other items" ), &PCB_SELECTION_FILTER_OPTIONS::otherItems },
         };
 
-        for( const FILTER_ROW& filterRow : filterRows )
-        {
-            auto member = filterRow.member;
-
-            rows.push_back( ROW::Bool(
-                    filterGroup, filterRow.key, filterRow.label,
-                    [filter, member]()
-                    {
-                        return filter->*member;
-                    },
-                    [filter, member, filterChanged]( bool aOn )
-                    {
-                        filter->*member = aOn;
-                        filterChanged();
-                    } ) );
-        }
+        // The Selection Filter pane shows the same options, so every edit tells it to redraw its check boxes
+        AddSelectionFilterRows( rows, filter, filterKinds, stores.filterChanged );
     }
 
     if( aStores.gridSnapping )
-    {
-        KIGFX::GRID_SNAPPING* gridSnapping = aStores.gridSnapping;
-
-        rows.push_back( ROW::Choice(
-                snapGroup, SNAP_GRID, _( "Snap to grid" ), GridSnapLabels(),
-                [gridSnapping]()
-                {
-                    return static_cast<int>( *gridSnapping );
-                },
-                [gridSnapping]( int aIndex )
-                {
-                    if( aIndex >= 0 && aIndex <= static_cast<int>( KIGFX::GRID_SNAPPING::NEVER ) )
-                        *gridSnapping = static_cast<KIGFX::GRID_SNAPPING>( aIndex );
-                } ) );
-    }
+        AddSnapToGridRow( rows, aStores.gridSnapping );
 
     if( magnetic )
     {
@@ -213,48 +158,7 @@ DOCUMENT_PROPERTIES BuildPcbDocumentProperties( const PCB_DOCUMENT_STORES& aStor
     }
 
     if( inference )
-    {
-        rows.push_back( ROW::Bool(
-                snapGroup, SNAP_OBJECT_GEOMETRY, _( "Object geometry" ),
-                [inference]()
-                {
-                    return inference->objectGeometry;
-                },
-                [inference]( bool aOn )
-                {
-                    inference->objectGeometry = aOn;
-                } ) );
-        rows.push_back( ROW::Bool(
-                snapGroup, SNAP_CONSTRUCTION, _( "Construction extensions" ),
-                [inference]()
-                {
-                    return inference->constructionExtensions;
-                },
-                [inference]( bool aOn )
-                {
-                    inference->constructionExtensions = aOn;
-                } ) );
-        rows.push_back( ROW::Bool(
-                snapGroup, SNAP_TANGENT_NORMAL, _( "Tangent and normal contacts" ),
-                [inference]()
-                {
-                    return inference->tangentNormal;
-                },
-                [inference]( bool aOn )
-                {
-                    inference->tangentNormal = aOn;
-                } ) );
-        rows.push_back( ROW::Bool(
-                snapGroup, SNAP_ALIGNMENT, _( "Alignment and equal spacing" ),
-                [inference]()
-                {
-                    return inference->alignmentDistribution;
-                },
-                [inference]( bool aOn )
-                {
-                    inference->alignmentDistribution = aOn;
-                } ) );
-    }
+        AddSnapInferenceRows( rows, inference );
 
     if( BOARD* board = aStores.board )
     {
@@ -313,17 +217,8 @@ DOCUMENT_PROPERTIES BuildPcbDocumentProperties( const PCB_DOCUMENT_STORES& aStor
                                    } ) );
     }
 
-    if( stores.getGridIndex && stores.selectGrid && stores.gridNames )
-    {
-        rows.push_back( ROW::Choice( gridGroup, GRID_CURRENT, _( "Grid" ), stores.gridNames(), stores.getGridIndex,
-                                     stores.selectGrid ) );
-    }
-
-    if( stores.getGridVisible && stores.setGridVisible )
-    {
-        rows.push_back( ROW::Bool( gridGroup, GRID_VISIBLE, _( "Visible grid" ), stores.getGridVisible,
-                                   stores.setGridVisible ) );
-    }
+    AddGridRows( rows, stores.gridNames, stores.getGridIndex, stores.selectGrid, stores.getGridVisible,
+                 stores.setGridVisible );
 
     if( stores.getGridOrigin && stores.setGridOrigin )
     {
