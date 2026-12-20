@@ -200,8 +200,11 @@ jobs:
       # case holds (qa/tests/ui/README.md, "Running in parallel"). 8 is the figure measured clean; the smallest Linux
       # runner has 14 GB for as many editors. Every case starts its own Xvfb, so no outer xvfb-run, and env -u DISPLAY
       # keeps the suite off any display the runner has.
+      # KICAD_UI_NO_SKIP: a case that cannot run here fails rather than skips (#821)
       - name: UI smoke suite
         if: always()
+        env:
+          KICAD_UI_NO_SKIP: 1
         run: |
           env -u DISPLAY -u WAYLAND_DISPLAY ctest --test-dir build -L ui -j 8 \
             --output-on-failure --output-log build/ctest-ui.log

@@ -3,3 +3,4 @@ cairosvg
 pytest-image-diff
 pydantic
 numpy
+python-xlib
