@@ -414,8 +414,8 @@ private:
     PCB_BASE_EDIT_FRAME*         m_frame;
     MODE                         m_mode;
     bool                         m_inDrawingTool;     // Re-entrancy guard
-    std::optional<ZONE_SETTINGS> m_lastPourSettings;  ///< the settings of the last polygon pour placed on this board
-    BOARD_SESSION_MARK           m_pourSettingsBoard; ///< the board m_lastPourSettings belongs to (#831)
+    std::optional<ZONE_SETTINGS> m_lastPourSettings;  ///< the last pour placed since a new board loaded
+    BOARD_SESSION_MARK           m_pourSettingsBoard; ///< the boards seen, so a new one drops them (#831)
 
     PCB_LAYER_ID    m_layer;  // The layer we last drew on
     STROKE_PARAMS   m_stroke; // Current stroke for multi-segment drawing

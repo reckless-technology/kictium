@@ -29,8 +29,9 @@
 #include <optional>
 #include <vector>
 
-// Values a tool remembers from one use to the next last for one board: a newly loaded board starts from its own
-// (#831). A new BOARD object is a new board even when it is the same file loaded again.
+// Values a tool remembers from one use to the next start again when a board is loaded: a newly loaded board starts
+// from its own (#831). A new BOARD object is a new board even when it is the same file loaded again; a board seen
+// before is not, so switching back to a footprint editor tab that is open keeps the values.
 
 namespace
 {
@@ -70,6 +71,12 @@ BOOST_AUTO_TEST_CASE( ANewBoardObjectIsANewBoardEvenFromTheSameFile )
     BOOST_CHECK( mark.TakeIsNewBoard( first.get() ) );
     BOOST_CHECK( !mark.TakeIsNewBoard( first.get() ) ); // the same board, as a rules-only reload sees it
     BOOST_CHECK( mark.TakeIsNewBoard( second.get() ) );
+
+    // Back to the first, the same object, as a switch to a footprint editor tab already open is: not new
+    BOOST_CHECK( !mark.TakeIsNewBoard( first.get() ) );
+    BOOST_CHECK( !mark.TakeIsNewBoard( second.get() ) );
+
+    // The first board's file loaded again is a new object: new
     BOOST_CHECK( mark.TakeIsNewBoard( firstAgain.get() ) );
     BOOST_CHECK( !mark.TakeIsNewBoard( nullptr ) );
     BOOST_CHECK( !mark.TakeIsNewBoard( firstAgain.get() ) );
@@ -160,6 +167,13 @@ BOOST_AUTO_TEST_CASE( EveryEditToolValueIsBackToItsDefaultAfterANewBoard )
     BOOST_CHECK_EQUAL( values.dogboneRadius, V::DOGBONE_RADIUS );
     BOOST_CHECK_EQUAL( values.doesDogboneAddSlots, V::DOES_DOGBONE_ADD_SLOTS );
     BOOST_CHECK_EQUAL( values.chamferSetback, V::CHAMFER_SETBACK );
+
+    // Back to the first board's tab, still open: the values stay as they are now, not as they were on it
+    values.trackFilletRadius = pcbIUScale.mmToIU( 0.6 );
+    values.chamferSetback = pcbIUScale.mmToIU( 0.7 );
+    values.FollowBoard( first.get() );
+    BOOST_CHECK_EQUAL( values.trackFilletRadius, pcbIUScale.mmToIU( 0.6 ) );
+    BOOST_CHECK_EQUAL( values.chamferSetback, pcbIUScale.mmToIU( 0.7 ) );
 }
 
 

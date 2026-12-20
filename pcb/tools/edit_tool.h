@@ -76,7 +76,7 @@ public:
     bool doesDogboneAddSlots = DOES_DOGBONE_ADD_SLOTS;
     int  chamferSetback = CHAMFER_SETBACK;
 
-    /// Every value back to its default when \a aBoard is not the board they were remembered for
+    /// Every value back to its default when \a aBoard is a board not seen before (BOARD_SESSION_MARK)
     void FollowBoard( const BOARD* aBoard )
     {
         if( !m_board.TakeIsNewBoard( aBoard ) )

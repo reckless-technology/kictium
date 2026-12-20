@@ -22,32 +22,26 @@
 #include <board.h>
 #include <kiid.h>
 
-#include <optional>
+#include <set>
 
 /**
- * Which board a tool's remembered values belong to (#831). A tool remembers some values from one use to the next,
- * such as the last pour's settings; they last for one board, and a newly loaded board starts from its own. A new
- * BOARD object counts as a new board even when it is the same file loaded again (File > Revert, or reopening it):
- * every BOARD gets a fresh KIID when it is made, so even a board at the address of one just freed is told apart.
+ * When a tool's remembered values start again (#831). A tool remembers some values from one use to the next, such as
+ * the last pour's settings; a newly loaded board starts from its own. A new BOARD object counts as a new board even
+ * when it is the same file loaded again (File > Revert, or reopening it): every BOARD gets a fresh KIID when it is
+ * made, so even a board at the address of one just freed is told apart. A board seen before is not new: switching
+ * back to a footprint editor tab that is already open keeps the values as they are.
  */
 class BOARD_SESSION_MARK
 {
 public:
     /**
-     * @return true when \a aBoard is not the board seen last (or is the first one seen), which it then remembers;
-     * false for the same board, or for none.
+     * @return true the first time \a aBoard is seen, which it then remembers; false for a board seen before, or for
+     * none.
      */
-    bool TakeIsNewBoard( const BOARD* aBoard )
-    {
-        if( !aBoard || ( m_boardId && *m_boardId == aBoard->m_Uuid ) )
-            return false;
-
-        m_boardId = aBoard->m_Uuid;
-        return true;
-    }
+    bool TakeIsNewBoard( const BOARD* aBoard ) { return aBoard && m_seenBoards.insert( aBoard->m_Uuid ).second; }
 
 private:
-    std::optional<KIID> m_boardId; ///< the board seen last, or none yet
+    std::set<KIID> m_seenBoards; ///< every board seen, by its KIID; one entry a board, for the program's run
 };
 
 #endif // BOARD_SESSION_MARK_H
