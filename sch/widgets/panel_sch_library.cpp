@@ -42,6 +42,7 @@
 #include <tool/tool_manager.h>
 #include <tools/sch_actions.h>
 #include <widgets/lib_tree.h>
+#include <widgets/library_panel_parts.h>
 
 
 /// A list of the symbols, drawn from the panel's rows as it scrolls, so a library of thousands costs no more to show
@@ -87,10 +88,6 @@ PANEL_SCH_LIBRARY::PANEL_SCH_LIBRARY( SYMBOL_EDIT_FRAME* aFrame ) :
         m_maskBox( nullptr ),
         m_maskClearButton( nullptr ),
         m_symbolList( nullptr ),
-        m_placeButton( nullptr ),
-        m_addButton( nullptr ),
-        m_deleteButton( nullptr ),
-        m_editButton( nullptr ),
         m_isSyncing( false )
 {
     wxBoxSizer* outer = new wxBoxSizer( wxVERTICAL );
@@ -130,47 +127,49 @@ PANEL_SCH_LIBRARY::PANEL_SCH_LIBRARY( SYMBOL_EDIT_FRAME* aFrame ) :
     m_symbolList->SetMinSize( wxSize( -1, FromDIP( 60 ) ) );
     outer->Add( m_symbolList, 1, wxEXPAND | wxALL, 4 );
 
-    wxBoxSizer* actionRow = new wxBoxSizer( wxHORIZONTAL );
-    m_placeButton = new wxButton( this, wxID_ANY, _( "Place" ), wxDefaultPosition, wxDefaultSize, wxBU_EXACTFIT );
-    m_addButton = new wxButton( this, wxID_ANY, _( "Add" ), wxDefaultPosition, wxDefaultSize, wxBU_EXACTFIT );
-    m_deleteButton = new wxButton( this, wxID_ANY, _( "Delete" ), wxDefaultPosition, wxDefaultSize, wxBU_EXACTFIT );
-    m_editButton = new wxButton( this, wxID_ANY, _( "Edit" ), wxDefaultPosition, wxDefaultSize, wxBU_EXACTFIT );
-    m_placeButton->SetName( wxS( "SchLibraryPlace" ) );
-    m_addButton->SetName( wxS( "SchLibraryAdd" ) );
-    m_deleteButton->SetName( wxS( "SchLibraryDelete" ) );
-    m_editButton->SetName( wxS( "SchLibraryEdit" ) );
-    m_placeButton->SetToolTip( _( "Place the symbol in the schematic editor" ) );
-    m_addButton->SetToolTip( _( "Add a new symbol to this library" ) );
-    m_deleteButton->SetToolTip( _( "Delete the symbol from this library" ) );
-    m_editButton->SetToolTip( _( "Edit the properties of the symbol" ) );
-    actionRow->Add( m_placeButton, 1, wxRIGHT, 4 );
-    actionRow->Add( m_addButton, 1, wxRIGHT, 4 );
-    actionRow->Add( m_deleteButton, 1, wxRIGHT, 4 );
-    actionRow->Add( m_editButton, 1 );
+    LIBRARY_ACTIONS actions;
+    actions.namePrefix = wxS( "SchLibrary" );
+    actions.placeAction = { _( "Place the symbol in the schematic editor" ),
+                            [this]()
+                            {
+                                PlaceSelected();
+                            },
+                            [this]()
+                            {
+                                return canPlace();
+                            } };
+    actions.addAction = { _( "Add a new symbol to this library" ),
+                          [this]()
+                          {
+                              AddSymbol();
+                          },
+                          [this]()
+                          {
+                              return !m_library.IsEmpty();
+                          } };
+    actions.deleteAction = { _( "Delete the symbol from this library" ),
+                             [this]()
+                             {
+                                 DeleteSelected();
+                             },
+                             [this]()
+                             {
+                                 return hasSelection();
+                             } };
+    actions.editAction = { _( "Edit the properties of the symbol" ),
+                           [this]()
+                           {
+                               EditSelected();
+                           },
+                           [this]()
+                           {
+                               return hasSelection();
+                           } };
+    wxBoxSizer* actionRow = BuildLibraryActionButtons( this, actions );
     outer->Add( actionRow, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 4 );
 
     SetSizer( outer );
 
-    m_placeButton->Bind( wxEVT_BUTTON,
-                         [this]( wxCommandEvent& )
-                         {
-                             PlaceSelected();
-                         } );
-    m_addButton->Bind( wxEVT_BUTTON,
-                       [this]( wxCommandEvent& )
-                       {
-                           AddSymbol();
-                       } );
-    m_deleteButton->Bind( wxEVT_BUTTON,
-                          [this]( wxCommandEvent& )
-                          {
-                              DeleteSelected();
-                          } );
-    m_editButton->Bind( wxEVT_BUTTON,
-                        [this]( wxCommandEvent& )
-                        {
-                            EditSelected();
-                        } );
     m_symbolList->Bind( wxEVT_LIST_ITEM_SELECTED, &PANEL_SCH_LIBRARY::onSymbolSelected, this );
     m_symbolList->Bind( wxEVT_LIST_ITEM_ACTIVATED, &PANEL_SCH_LIBRARY::onSymbolActivated, this );
     m_symbolList->Bind( wxEVT_LIST_COL_CLICK, &PANEL_SCH_LIBRARY::onColumnClicked, this );
@@ -195,28 +194,6 @@ PANEL_SCH_LIBRARY::PANEL_SCH_LIBRARY( SYMBOL_EDIT_FRAME* aFrame ) :
                              {
                                  SetMask( wxS( "*" ) );
                              } );
-
-    // The states come from UpdateUI, which sees the chosen symbol and the library as they are
-    m_placeButton->Bind( wxEVT_UPDATE_UI,
-                         [this]( wxUpdateUIEvent& aEvent )
-                         {
-                             aEvent.Enable( canPlace() );
-                         } );
-    m_addButton->Bind( wxEVT_UPDATE_UI,
-                       [this]( wxUpdateUIEvent& aEvent )
-                       {
-                           aEvent.Enable( !m_library.IsEmpty() );
-                       } );
-    m_deleteButton->Bind( wxEVT_UPDATE_UI,
-                          [this]( wxUpdateUIEvent& aEvent )
-                          {
-                              aEvent.Enable( hasSelection() );
-                          } );
-    m_editButton->Bind( wxEVT_UPDATE_UI,
-                        [this]( wxUpdateUIEvent& aEvent )
-                        {
-                            aEvent.Enable( hasSelection() );
-                        } );
 
     updateButtons();
 }
@@ -309,11 +286,7 @@ void PANEL_SCH_LIBRARY::rebuildList()
     // Keep the chosen symbol chosen when it is still listed
     m_isSyncing = true;
 
-    for( long item = m_symbolList->GetNextItem( -1, wxLIST_NEXT_ALL, wxLIST_STATE_SELECTED ); item >= 0;
-         item = m_symbolList->GetNextItem( -1, wxLIST_NEXT_ALL, wxLIST_STATE_SELECTED ) )
-    {
-        m_symbolList->SetItemState( item, 0, wxLIST_STATE_SELECTED );
-    }
+    ClearListSelection( m_symbolList );
 
     bool isListed = false;
 
@@ -321,9 +294,7 @@ void PANEL_SCH_LIBRARY::rebuildList()
     {
         if( m_rows[ii].m_designItemId == m_selectedName )
         {
-            m_symbolList->SetItemState( static_cast<long>( ii ), wxLIST_STATE_SELECTED | wxLIST_STATE_FOCUSED,
-                                        wxLIST_STATE_SELECTED | wxLIST_STATE_FOCUSED );
-            m_symbolList->EnsureVisible( static_cast<long>( ii ) );
+            SelectListRow( m_symbolList, static_cast<long>( ii ) );
             isListed = true;
         }
     }
@@ -343,9 +314,7 @@ bool PANEL_SCH_LIBRARY::SelectSymbol( const wxString& aName )
     {
         if( m_rows[ii].m_designItemId == aName )
         {
-            m_symbolList->SetItemState( static_cast<long>( ii ), wxLIST_STATE_SELECTED | wxLIST_STATE_FOCUSED,
-                                        wxLIST_STATE_SELECTED | wxLIST_STATE_FOCUSED );
-            m_symbolList->EnsureVisible( static_cast<long>( ii ) );
+            SelectListRow( m_symbolList, static_cast<long>( ii ) );
 
             // The list reports a selection it did not make itself as an event; if none came, take it here
             m_selectedName = aName;
@@ -425,11 +394,12 @@ void PANEL_SCH_LIBRARY::FollowEditor()
 {
     LIB_ID   target = m_frame->GetTargetLibId();
     wxString nickname = target.GetLibNickname().wx_str();
+    wxString name = target.GetLibItemName().wx_str();
 
-    if( nickname != m_library )
+    if( LibraryFollowStep( m_library, m_selectedName, nickname, name ) == LIBRARY_FOLLOW_STEP::SWITCH_LIBRARY )
     {
         m_library = nickname;
-        m_selectedName = target.GetLibItemName().wx_str();
+        m_selectedName = name;
         ReloadLibrary(); // which brings the buttons up to date
         return;
     }
@@ -441,9 +411,8 @@ void PANEL_SCH_LIBRARY::FollowEditor()
         ReloadLibrary();
     }
 
-    wxString name = target.GetLibItemName().wx_str();
-
-    if( !name.IsEmpty() && name != m_selectedName )
+    // The reload may have dropped the chosen symbol, so the step is asked again
+    if( LibraryFollowStep( m_library, m_selectedName, nickname, name ) == LIBRARY_FOLLOW_STEP::SELECT_ITEM )
     {
         m_isSyncing = true;
         SelectSymbol( name );

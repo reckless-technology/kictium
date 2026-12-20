@@ -47,6 +47,7 @@
 #include <tools/pcb_actions.h>
 #include <widgets/footprint_preview_widget.h>
 #include <widgets/lib_tree.h>
+#include <widgets/library_panel_parts.h>
 
 
 /// A list of the footprints, drawn from the panel's rows as it scrolls, so a library of thousands costs no more to show
@@ -113,10 +114,6 @@ PANEL_PCB_LIBRARY::PANEL_PCB_LIBRARY( FOOTPRINT_EDIT_FRAME* aFrame ) :
         m_magnifyButton( nullptr ),
         m_footprintList( nullptr ),
         m_primitiveList( nullptr ),
-        m_placeButton( nullptr ),
-        m_addButton( nullptr ),
-        m_deleteButton( nullptr ),
-        m_editButton( nullptr ),
         m_preview( nullptr ),
         m_isSyncing( false )
 {
@@ -197,23 +194,46 @@ PANEL_PCB_LIBRARY::PANEL_PCB_LIBRARY( FOOTPRINT_EDIT_FRAME* aFrame ) :
     m_footprintList->SetMinSize( wxSize( -1, FromDIP( 60 ) ) );
     outer->Add( m_footprintList, 3, wxEXPAND | wxALL, 4 );
 
-    wxBoxSizer* actionRow = new wxBoxSizer( wxHORIZONTAL );
-    m_placeButton = new wxButton( this, wxID_ANY, _( "Place" ), wxDefaultPosition, wxDefaultSize, wxBU_EXACTFIT );
-    m_addButton = new wxButton( this, wxID_ANY, _( "Add" ), wxDefaultPosition, wxDefaultSize, wxBU_EXACTFIT );
-    m_deleteButton = new wxButton( this, wxID_ANY, _( "Delete" ), wxDefaultPosition, wxDefaultSize, wxBU_EXACTFIT );
-    m_editButton = new wxButton( this, wxID_ANY, _( "Edit" ), wxDefaultPosition, wxDefaultSize, wxBU_EXACTFIT );
-    m_placeButton->SetName( wxS( "PcbLibraryPlace" ) );
-    m_addButton->SetName( wxS( "PcbLibraryAdd" ) );
-    m_deleteButton->SetName( wxS( "PcbLibraryDelete" ) );
-    m_editButton->SetName( wxS( "PcbLibraryEdit" ) );
-    m_placeButton->SetToolTip( _( "Place the footprint in the board editor" ) );
-    m_addButton->SetToolTip( _( "Add a new, empty footprint to this library" ) );
-    m_deleteButton->SetToolTip( _( "Delete the footprint from this library" ) );
-    m_editButton->SetToolTip( _( "Edit the properties of the footprint" ) );
-    actionRow->Add( m_placeButton, 1, wxRIGHT, 4 );
-    actionRow->Add( m_addButton, 1, wxRIGHT, 4 );
-    actionRow->Add( m_deleteButton, 1, wxRIGHT, 4 );
-    actionRow->Add( m_editButton, 1 );
+    // Place also needs the board editor open, which nothing tells the panel, so the states come from UpdateUI
+    LIBRARY_ACTIONS actions;
+    actions.namePrefix = wxS( "PcbLibrary" );
+    actions.placeAction = { _( "Place the footprint in the board editor" ),
+                            [this]()
+                            {
+                                PlaceSelected();
+                            },
+                            [this]()
+                            {
+                                return canPlace();
+                            } };
+    actions.addAction = { _( "Add a new, empty footprint to this library" ),
+                          [this]()
+                          {
+                              AddFootprint();
+                          },
+                          [this]()
+                          {
+                              return !m_library.IsEmpty();
+                          } };
+    actions.deleteAction = { _( "Delete the footprint from this library" ),
+                             [this]()
+                             {
+                                 DeleteSelected();
+                             },
+                             [this]()
+                             {
+                                 return hasSelection();
+                             } };
+    actions.editAction = { _( "Edit the properties of the footprint" ),
+                           [this]()
+                           {
+                               EditSelected();
+                           },
+                           [this]()
+                           {
+                               return hasSelection();
+                           } };
+    wxBoxSizer* actionRow = BuildLibraryActionButtons( this, actions );
     outer->Add( actionRow, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 4 );
 
     // Footprint Primitives
@@ -265,51 +285,9 @@ PANEL_PCB_LIBRARY::PANEL_PCB_LIBRARY( FOOTPRINT_EDIT_FRAME* aFrame ) :
                             applyMask();
                         } );
     m_magnifyButton->Bind( wxEVT_TOGGLEBUTTON, &PANEL_PCB_LIBRARY::onMagnify, this );
-    m_placeButton->Bind( wxEVT_BUTTON,
-                         [this]( wxCommandEvent& )
-                         {
-                             PlaceSelected();
-                         } );
-    m_addButton->Bind( wxEVT_BUTTON,
-                       [this]( wxCommandEvent& )
-                       {
-                           AddFootprint();
-                       } );
-    m_deleteButton->Bind( wxEVT_BUTTON,
-                          [this]( wxCommandEvent& )
-                          {
-                              DeleteSelected();
-                          } );
-    m_editButton->Bind( wxEVT_BUTTON,
-                        [this]( wxCommandEvent& )
-                        {
-                            EditSelected();
-                        } );
     m_footprintList->Bind( wxEVT_LIST_ITEM_SELECTED, &PANEL_PCB_LIBRARY::onFootprintSelected, this );
     m_footprintList->Bind( wxEVT_LIST_ITEM_ACTIVATED, &PANEL_PCB_LIBRARY::onFootprintActivated, this );
     m_primitiveList->Bind( wxEVT_LIST_ITEM_SELECTED, &PANEL_PCB_LIBRARY::onPrimitiveSelected, this );
-
-    // Place also needs the board editor open, which nothing tells the panel, so the states come from UpdateUI
-    m_placeButton->Bind( wxEVT_UPDATE_UI,
-                         [this]( wxUpdateUIEvent& aEvent )
-                         {
-                             aEvent.Enable( canPlace() );
-                         } );
-    m_addButton->Bind( wxEVT_UPDATE_UI,
-                       [this]( wxUpdateUIEvent& aEvent )
-                       {
-                           aEvent.Enable( !m_library.IsEmpty() );
-                       } );
-    m_deleteButton->Bind( wxEVT_UPDATE_UI,
-                          [this]( wxUpdateUIEvent& aEvent )
-                          {
-                              aEvent.Enable( hasSelection() );
-                          } );
-    m_editButton->Bind( wxEVT_UPDATE_UI,
-                        [this]( wxUpdateUIEvent& aEvent )
-                        {
-                            aEvent.Enable( hasSelection() );
-                        } );
 
     updateButtons();
 }
@@ -397,19 +375,13 @@ void PANEL_PCB_LIBRARY::rebuildFootprintList()
     // Keep the chosen footprint chosen when it is still listed
     m_isSyncing = true;
 
-    for( long item = m_footprintList->GetNextItem( -1, wxLIST_NEXT_ALL, wxLIST_STATE_SELECTED ); item >= 0;
-         item = m_footprintList->GetNextItem( -1, wxLIST_NEXT_ALL, wxLIST_STATE_SELECTED ) )
-    {
-        m_footprintList->SetItemState( item, 0, wxLIST_STATE_SELECTED );
-    }
+    ClearListSelection( m_footprintList );
 
     for( size_t ii = 0; ii < m_shown.size(); ++ii )
     {
         if( m_allRows[m_shown[ii]].m_name == m_selectedName )
         {
-            m_footprintList->SetItemState( static_cast<long>( ii ), wxLIST_STATE_SELECTED | wxLIST_STATE_FOCUSED,
-                                           wxLIST_STATE_SELECTED | wxLIST_STATE_FOCUSED );
-            m_footprintList->EnsureVisible( static_cast<long>( ii ) );
+            SelectListRow( m_footprintList, static_cast<long>( ii ) );
         }
     }
 
@@ -517,9 +489,7 @@ bool PANEL_PCB_LIBRARY::SelectFootprint( const wxString& aName )
     {
         if( m_allRows[m_shown[ii]].m_name == aName )
         {
-            m_footprintList->SetItemState( static_cast<long>( ii ), wxLIST_STATE_SELECTED | wxLIST_STATE_FOCUSED,
-                                           wxLIST_STATE_SELECTED | wxLIST_STATE_FOCUSED );
-            m_footprintList->EnsureVisible( static_cast<long>( ii ) );
+            SelectListRow( m_footprintList, static_cast<long>( ii ) );
 
             // The list reports a selection it did not make itself as an event; if none came, take it here
             if( m_selectedName != aName )
@@ -623,13 +593,15 @@ void PANEL_PCB_LIBRARY::onMagnify( wxCommandEvent& aEvent )
 
 void PANEL_PCB_LIBRARY::FollowEditor()
 {
-    LIB_ID   target = m_frame->GetTargetFPID();
-    wxString nickname = target.GetLibNickname().wx_str();
+    LIB_ID              target = m_frame->GetTargetFPID();
+    wxString            nickname = target.GetLibNickname().wx_str();
+    wxString            name = target.GetLibItemName().wx_str();
+    LIBRARY_FOLLOW_STEP step = LibraryFollowStep( m_library, m_selectedName, nickname, name );
 
-    if( nickname != m_library )
+    if( step == LIBRARY_FOLLOW_STEP::SWITCH_LIBRARY )
     {
         m_library = nickname;
-        m_selectedName = target.GetLibItemName().wx_str();
+        m_selectedName = name;
         ReloadLibrary();
 
         if( !m_selectedName.IsEmpty() )
@@ -639,9 +611,7 @@ void PANEL_PCB_LIBRARY::FollowEditor()
         return;
     }
 
-    wxString name = target.GetLibItemName().wx_str();
-
-    if( !name.IsEmpty() && name != m_selectedName )
+    if( step == LIBRARY_FOLLOW_STEP::SELECT_ITEM )
     {
         m_isSyncing = true;
         SelectFootprint( name );

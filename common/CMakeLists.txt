@@ -853,6 +853,7 @@ set( COMMON_WIDGET_SRCS
     widgets/layer_box_selector.cpp
     widgets/layer_presentation.cpp
     widgets/lib_tree.cpp
+    widgets/library_panel_parts.cpp
     widgets/listbox_tricks.cpp
     widgets/mathplot.cpp
     widgets/messages_pane.cpp

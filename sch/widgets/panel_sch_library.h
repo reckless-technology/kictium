@@ -126,11 +126,7 @@ private:
     wxButton*                            m_maskClearButton;
     SCH_LIBRARY_LIST*                    m_symbolList;
     std::unique_ptr<LIST_SORT_INDICATOR> m_sortIndicator; ///< shows the sort in the list's header
-    wxButton*                            m_placeButton;
-    wxButton*                            m_addButton;
-    wxButton*                            m_deleteButton;
-    wxButton*                            m_editButton;
-    bool                                 m_isSyncing; ///< a selection the panel makes itself is not a click
+    bool                                 m_isSyncing;     ///< a selection the panel makes itself is not a click
 };
 
 #endif // PANEL_SCH_LIBRARY_H

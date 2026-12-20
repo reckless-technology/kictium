@@ -30,7 +30,6 @@
 
 class FOOTPRINT_EDIT_FRAME;
 class FOOTPRINT_PREVIEW_WIDGET;
-class wxButton;
 class wxCheckBox;
 class wxChoice;
 class wxListCtrl;
@@ -132,10 +131,6 @@ private:
     wxToggleButton*           m_magnifyButton;
     PCB_LIBRARY_LIST*         m_footprintList;
     wxListCtrl*               m_primitiveList;
-    wxButton*                 m_placeButton;
-    wxButton*                 m_addButton;
-    wxButton*                 m_deleteButton;
-    wxButton*                 m_editButton;
     FOOTPRINT_PREVIEW_WIDGET* m_preview;
     bool                      m_isSyncing; ///< a selection the panel makes itself is not a click
 };
