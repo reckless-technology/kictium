@@ -6,6 +6,12 @@ set( ALTIUM2PCB_SRCS
     altium_parser_pcb.cpp
     altium_pcb.cpp
     altium_pcb_compound_file.cpp
+    altium_pcb_layer_plan.cpp
+    altium_pcb_primitive_writer.cpp
+    altium_pcb_regions.cpp
+    altium_pcb_rule_records.cpp
+    altium_pcb_writing.cpp
+    altium_pcbdoc_writer.cpp
     altium_pcblib_writer.cpp
     altium_rule_transformer.cpp
     pcb_io_altium_circuit_maker.cpp
