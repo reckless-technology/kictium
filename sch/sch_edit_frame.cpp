@@ -301,6 +301,16 @@ SCH_EDIT_FRAME::SCH_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
         return GetCurrentSheet().PathAsString();
     };
 
+    m_sheetTabs->onCloseDocument = [this]()
+    {
+        // After the tab's own handler returns: closing the frame destroys the strip that called it
+        CallAfter(
+                [this]()
+                {
+                    Close( false );
+                } );
+    };
+
     m_sheetTabs->isModified = [this]( const wxString& aKey ) -> bool
     {
         for( const SCH_SHEET_PATH& path : Schematic().Hierarchy() )

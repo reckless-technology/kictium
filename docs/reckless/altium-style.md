@@ -1825,16 +1825,16 @@ in their two windows. The first build has plain tabs: no split, tile, drag-out o
 - **Schematic sheet tabs** (T6, #460). The schematic editor has a tab for each open sheet, the root sheet first and
   always. Every route into a sheet ends in `SCH_EDIT_FRAME::DisplayCurrentSheet()`, which opens or raises its tab (the
   hierarchy navigator, the navigation actions, entering a sheet symbol, find, ERC and the net navigator). A click on a
-  tab changes the sheet through the change-sheet action, so history and the hierarchy panel follow; closing a tab only
-  removes it from the strip. Tabs are named by the sheet (by the path when two share a name) and carry the modified
-  mark of the sheet's screen. The tab set is a model with no window (`SCH_SHEET_TAB_SET`) with its own tests.
+  tab changes the sheet through the change-sheet action, so history and the hierarchy panel follow; closing a sheet's
+  tab only removes it from the strip, and closing the root sheet's tab closes the schematic, with the usual save prompt
+  (#644). Tabs are named by the sheet (by the path when two share a name) and carry the modified mark of the sheet's
+  screen. The tab set is a model with no window (`SCH_SHEET_TAB_SET`) with its own tests.
 - **Ctrl+`** (#495) opens the layer-preset switcher and cycles it; Ctrl+Tab keeps the documents (and still cycles the
   presets inside the Appearance panel).
 
-Left out, each a backlog issue: split, tile and open in a new window (#643); the root sheet's tab draws a close button
-that does nothing (#644); the schematic's `T` `H`, Up/Down Hierarchy (#645). The rules editor stays a dialog, as
-Altium's is modal. The Stackup tab's Apply stays under the pages rather than on a toolbar row (an open question for
-the owner).
+Left out, each a backlog issue: split, tile and open in a new window (#643); the schematic's `T` `H`, Up/Down Hierarchy
+(#645). The rules editor stays a dialog, as Altium's is modal. The Stackup tab's Apply stays under the pages rather than
+on a toolbar row (an open question for the owner).
 
 ### 5.21 The symbol editor (#303, schematic side)
 
