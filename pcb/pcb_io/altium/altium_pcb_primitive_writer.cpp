@@ -67,7 +67,157 @@ using namespace ALTIUM_PCB_WRITING;
 namespace
 {
 
-/// The fixed part of a pad's fifth subrecord from offset 61 on, as Altium writes a pad of a library
+/// A field of a binary record: where it starts, and how many bytes it takes
+struct RECORD_FIELD
+{
+    size_t offset;
+    size_t size;
+};
+
+
+/// Whether the fields are in order of offset, no two overlap, and each ends within a record of \a aLength bytes
+template <size_t COUNT>
+constexpr bool fieldsAreOrderedAndApart( const RECORD_FIELD ( &aFields )[COUNT], size_t aLength )
+{
+    for( size_t ii = 0; ii < COUNT; ++ii )
+    {
+        if( aFields[ii].offset + aFields[ii].size > aLength )
+            return false;
+
+        if( ii > 0 && aFields[ii - 1].offset + aFields[ii - 1].size > aFields[ii].offset )
+            return false;
+    }
+
+    return true;
+}
+
+
+/**
+ * A via's one subrecord, as AVIA6's constructor (altium_parser_pcb.cpp) reads it. Its first 31 bytes, the common
+ * header, the position, the diameter, the hole and the layer span, are written in order; these are the fields after.
+ */
+struct VIA_SUBRECORD
+{
+    static constexpr size_t LENGTH = 213;
+
+    static constexpr size_t THERMAL_RELIEF_AIR_GAP = 32;
+    static constexpr size_t THERMAL_RELIEF_CONDUCTOR_COUNT = 36;
+    static constexpr size_t THERMAL_RELIEF_CONDUCTOR_WIDTH = 38;
+    static constexpr size_t FIRST_UNKNOWN_WIDTH = 42;  ///< the reader skips it; Altium writes 20 mil
+    static constexpr size_t SECOND_UNKNOWN_WIDTH = 46; ///< the reader skips it; Altium writes 20 mil
+    static constexpr size_t MODE = 74;                 ///< simple, top-middle-bottom or full stack
+    static constexpr size_t DIAMETER_BY_LAYER = 75;    ///< 32 diameters, one per copper layer of Altium's
+    static constexpr size_t LAYER_SLOTS = 32;
+
+    static constexpr RECORD_FIELD FIELDS[] = {
+        { THERMAL_RELIEF_AIR_GAP, 4 },         { THERMAL_RELIEF_CONDUCTOR_COUNT, 1 },
+        { THERMAL_RELIEF_CONDUCTOR_WIDTH, 4 }, { FIRST_UNKNOWN_WIDTH, 4 },
+        { SECOND_UNKNOWN_WIDTH, 4 },           { MODE, 1 },
+        { DIAMETER_BY_LAYER, 4 * LAYER_SLOTS }
+    };
+};
+
+static_assert( fieldsAreOrderedAndApart( VIA_SUBRECORD::FIELDS, VIA_SUBRECORD::LENGTH ) );
+
+
+/**
+ * A pad's fifth subrecord, as APAD6's constructor (altium_parser_pcb.cpp) reads it. Its first 61 bytes, the common
+ * header, the position, the sizes, the hole, the shapes, the direction and whether it is plated, are written in order;
+ * PAD_TAIL_TEMPLATE fills the rest, and these are the fields written over it.
+ */
+struct PAD_SUBRECORD_FIVE
+{
+    static constexpr size_t LENGTH = 202;
+    static constexpr size_t TAIL_START = 61; ///< where PAD_TAIL_TEMPLATE starts
+
+    static constexpr size_t MODE = 62; ///< simple, top-middle-bottom or full stack
+    static constexpr size_t PASTE_MASK_EXPANSION = 86;
+    static constexpr size_t SOLDER_MASK_EXPANSION = 90;
+    static constexpr size_t PASTE_MASK_EXPANSION_MODE = 101; ///< by rule, or the manual expansion above
+    static constexpr size_t SOLDER_MASK_EXPANSION_MODE = 102;
+    static constexpr size_t HOLE_ROTATION = 106;
+    static constexpr size_t LAYER_V7 = 114; ///< v7LayerId; the reader takes its first byte as the pad's to-layer
+    static constexpr size_t IDENTITY = 126; ///< 32 bytes, fillIdentity's
+    static constexpr size_t PAD_TO_DIE_LENGTH = 158;
+    static constexpr size_t PAD_TO_DIE_DELAY = 194; ///< seconds, as a double
+
+    static constexpr RECORD_FIELD FIELDS[] = { { MODE, 1 },
+                                               { PASTE_MASK_EXPANSION, 4 },
+                                               { SOLDER_MASK_EXPANSION, 4 },
+                                               { PASTE_MASK_EXPANSION_MODE, 1 },
+                                               { SOLDER_MASK_EXPANSION_MODE, 1 },
+                                               { HOLE_ROTATION, 8 },
+                                               { LAYER_V7, 4 },
+                                               { IDENTITY, 32 },
+                                               { PAD_TO_DIE_LENGTH, 4 },
+                                               { PAD_TO_DIE_DELAY, 8 } };
+};
+
+static_assert( fieldsAreOrderedAndApart( PAD_SUBRECORD_FIVE::FIELDS, PAD_SUBRECORD_FIVE::LENGTH ) );
+static_assert( PAD_SUBRECORD_FIVE::FIELDS[0].offset >= PAD_SUBRECORD_FIVE::TAIL_START );
+
+
+/**
+ * A text record's first subrecord, as ATEXT6's constructor (altium_parser_pcb.cpp) reads it. TEXT_TEMPLATE fills it;
+ * the common header (its first 13 bytes) and these fields are written over the template.
+ */
+struct TEXT_SUBRECORD_ONE
+{
+    static constexpr size_t LENGTH = 252;
+
+    static constexpr size_t POSITION_X = 13;
+    static constexpr size_t POSITION_Y = 17;
+    static constexpr size_t HEIGHT = 21;
+    static constexpr size_t STROKE_FONT_TYPE = 25;
+    static constexpr size_t ROTATION = 27; ///< degrees, as a double
+    static constexpr size_t IS_MIRRORED = 35;
+    static constexpr size_t STROKE_WIDTH = 36;
+    static constexpr size_t IS_COMMENT = 40;
+    static constexpr size_t IS_DESIGNATOR = 41;
+    static constexpr size_t FONT_TYPE = 43;
+    static constexpr size_t IS_BOLD = 44;
+    static constexpr size_t IS_ITALIC = 45;
+    static constexpr size_t WIDE_STRING_INDEX = 115;
+    static constexpr size_t TEXTBOX_RECT_WIDTH = 124;
+    static constexpr size_t TEXTBOX_RECT_HEIGHT = 128;
+    static constexpr size_t TEXTBOX_RECT_JUSTIFICATION = 132;
+    static constexpr size_t BARCODE_SECTION_FONT_TYPE = 160; ///< the font type the reader keeps when it reads this far
+    static constexpr size_t LAYER_V7 = 226;                  ///< v7LayerId
+    static constexpr size_t IS_FRAME = 230;
+    static constexpr size_t IS_OFFSET_BORDER = 231;
+    static constexpr size_t IS_JUSTIFICATION_VALID = 240;
+
+    static constexpr RECORD_FIELD FIELDS[] = { { POSITION_X, 4 },
+                                               { POSITION_Y, 4 },
+                                               { HEIGHT, 4 },
+                                               { STROKE_FONT_TYPE, 2 },
+                                               { ROTATION, 8 },
+                                               { IS_MIRRORED, 1 },
+                                               { STROKE_WIDTH, 4 },
+                                               { IS_COMMENT, 1 },
+                                               { IS_DESIGNATOR, 1 },
+                                               { FONT_TYPE, 1 },
+                                               { IS_BOLD, 1 },
+                                               { IS_ITALIC, 1 },
+                                               { WIDE_STRING_INDEX, 4 },
+                                               { TEXTBOX_RECT_WIDTH, 4 },
+                                               { TEXTBOX_RECT_HEIGHT, 4 },
+                                               { TEXTBOX_RECT_JUSTIFICATION, 1 },
+                                               { BARCODE_SECTION_FONT_TYPE, 1 },
+                                               { LAYER_V7, 4 },
+                                               { IS_FRAME, 1 },
+                                               { IS_OFFSET_BORDER, 1 },
+                                               { IS_JUSTIFICATION_VALID, 1 } };
+};
+
+static_assert( fieldsAreOrderedAndApart( TEXT_SUBRECORD_ONE::FIELDS, TEXT_SUBRECORD_ONE::LENGTH ) );
+
+
+/**
+ * The fixed part of a pad's fifth subrecord, from PAD_SUBRECORD_FIVE::TAIL_START on, as Altium writes a pad of a
+ * library. It comes from AltiumSharp's PcbLib writer (see the license header), brought in with the PcbLib writer in
+ * 06e3cb40cc (#273). PAD_SUBRECORD_FIVE's fields are written over it; the other bytes are written as they are here.
+ */
 const uint8_t PAD_TAIL_TEMPLATE[141] = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xA0, 0x86, 0x01, 0x00, 0x04, 0x00, 0xA0, 0x86, 0x01, 0x00, 0x40,
     0x0D, 0x03, 0x00, 0x40, 0x0D, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40, 0x9C, 0x00, 0x00, 0x00, 0x00, 0x00,
@@ -79,10 +229,13 @@ const uint8_t PAD_TAIL_TEMPLATE[141] = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
 };
 
-constexpr int PAD_TAIL_START = 61;
-constexpr int PAD_FIFTH_SUBRECORD_LENGTH = 202;
+static_assert( PAD_SUBRECORD_FIVE::TAIL_START + sizeof( PAD_TAIL_TEMPLATE ) == PAD_SUBRECORD_FIVE::LENGTH );
 
-/// A text record's first subrecord, as Altium writes a stroke font string; the fields are written over it
+/**
+ * A text record's first subrecord as Altium writes a stroke font string. It comes from AltiumSharp's PcbLib writer
+ * (see the license header), brought in with the PcbLib writer in 06e3cb40cc (#273). The common header and
+ * TEXT_SUBRECORD_ONE's fields are written over it; the other bytes, the font names among them, are written as they are.
+ */
 const uint8_t TEXT_TEMPLATE[252] = {
     0x21, 0x0C, 0x00, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x50,
     0x8E, 0xF4, 0xFF, 0x80, 0x1A, 0x06, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80, 0x46, 0x40, 0x00,
@@ -99,6 +252,8 @@ const uint8_t TEXT_TEMPLATE[252] = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x06, 0x00, 0x03, 0x01, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x80, 0x00, 0x00, 0x00, 0x80, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x50, 0x8E, 0xF4, 0xFF
 };
+
+static_assert( sizeof( TEXT_TEMPLATE ) == TEXT_SUBRECORD_ONE::LENGTH );
 
 
 void putI32( std::vector<uint8_t>& aBytes, size_t aOffset, int32_t aValue )
@@ -492,7 +647,7 @@ void WRITER::writeVia( const PCB_VIA& aVia )
     if( aVia.IsTented( B_Cu ) )
         flags |= FLAG_TENT_BOTTOM;
 
-    std::vector<uint8_t> record( VIA_SUBRECORD_LENGTH, 0 );
+    std::vector<uint8_t> record( VIA_SUBRECORD::LENGTH, 0 );
 
     {
         BYTES head;
@@ -504,15 +659,15 @@ void WRITER::writeVia( const PCB_VIA& aVia )
     }
 
     // What Altium holds in the rest of a via the reader does not look at: the thermal relief to a plane
-    putI32( record, 32, toAltium( 254000 ) ); // air gap, 10 mil
-    record[36] = 4;                           // conductors
-    putI32( record, 38, toAltium( 254000 ) ); // conductor width, 10 mil
-    putI32( record, 42, toAltium( 508000 ) );
-    putI32( record, 46, toAltium( 508000 ) );
-    record[74] = static_cast<uint8_t>( mode );
+    putI32( record, VIA_SUBRECORD::THERMAL_RELIEF_AIR_GAP, toAltium( 254000 ) ); // 10 mil
+    record[VIA_SUBRECORD::THERMAL_RELIEF_CONDUCTOR_COUNT] = 4;
+    putI32( record, VIA_SUBRECORD::THERMAL_RELIEF_CONDUCTOR_WIDTH, toAltium( 254000 ) ); // 10 mil
+    putI32( record, VIA_SUBRECORD::FIRST_UNKNOWN_WIDTH, toAltium( 508000 ) );
+    putI32( record, VIA_SUBRECORD::SECOND_UNKNOWN_WIDTH, toAltium( 508000 ) );
+    record[VIA_SUBRECORD::MODE] = static_cast<uint8_t>( mode );
 
-    for( int slot = 0; slot < 32; slot++ )
-        putI32( record, 75 + 4 * slot, toAltium( lands[slot] ) );
+    for( size_t slot = 0; slot < VIA_SUBRECORD::LAYER_SLOTS; slot++ )
+        putI32( record, VIA_SUBRECORD::DIAMETER_BY_LAYER + 4 * slot, toAltium( lands[slot] ) );
 
     emitRecord( RECORD_VIA, BYTES().U8( RECORD_VIA ).Block( record ).Data() );
 }
@@ -570,7 +725,8 @@ void WRITER::writeCopperExtension( const PAD& aPad )
 namespace
 {
 
-/// The restrictions of a rule area as Altium's keep-out restriction mask holds them: 1 vias, 2 tracks, 4 pours, 0x18 pads
+/// The restrictions of a rule area as Altium's keep-out restriction mask holds them: 1 vias, 2 tracks, 4 pours,
+/// 0x18 pads
 static int ruleAreaRestrictions( const ZONE& aZone )
 {
     int restrictions = 0;
@@ -888,7 +1044,7 @@ void WRITER::writePad( const PAD& aPad )
     record.Block( std::vector<uint8_t>( 1, 0 ) );
 
     // Subrecord five
-    std::vector<uint8_t> five( PAD_FIFTH_SUBRECORD_LENGTH, 0 );
+    std::vector<uint8_t> five( PAD_SUBRECORD_FIVE::LENGTH, 0 );
     {
         BYTES head;
         header( head, layer, flags );
@@ -907,41 +1063,42 @@ void WRITER::writePad( const PAD& aPad )
         head.U8( attribute == PAD_ATTRIB::NPTH ? 0 : 1 );
 
         std::copy( head.Data().begin(), head.Data().end(), five.begin() );
-        std::copy( std::begin( PAD_TAIL_TEMPLATE ), std::end( PAD_TAIL_TEMPLATE ), five.begin() + PAD_TAIL_START );
+        std::copy( std::begin( PAD_TAIL_TEMPLATE ), std::end( PAD_TAIL_TEMPLATE ),
+                   five.begin() + PAD_SUBRECORD_FIVE::TAIL_START );
     }
 
-    five[62] = static_cast<uint8_t>( mode );
+    five[PAD_SUBRECORD_FIVE::MODE] = static_cast<uint8_t>( mode );
 
     if( aPad.GetLocalSolderPasteMargin().has_value() )
     {
-        putI32( five, 86, toAltium( *aPad.GetLocalSolderPasteMargin() ) );
-        five[101] = MODE_MANUAL;
+        putI32( five, PAD_SUBRECORD_FIVE::PASTE_MASK_EXPANSION, toAltium( *aPad.GetLocalSolderPasteMargin() ) );
+        five[PAD_SUBRECORD_FIVE::PASTE_MASK_EXPANSION_MODE] = MODE_MANUAL;
     }
     else
     {
-        five[101] = MODE_RULE;
+        five[PAD_SUBRECORD_FIVE::PASTE_MASK_EXPANSION_MODE] = MODE_RULE;
     }
 
     if( aPad.GetLocalSolderMaskMargin().has_value() )
     {
-        putI32( five, 90, toAltium( *aPad.GetLocalSolderMaskMargin() ) );
-        five[102] = MODE_MANUAL;
+        putI32( five, PAD_SUBRECORD_FIVE::SOLDER_MASK_EXPANSION, toAltium( *aPad.GetLocalSolderMaskMargin() ) );
+        five[PAD_SUBRECORD_FIVE::SOLDER_MASK_EXPANSION_MODE] = MODE_MANUAL;
     }
     else
     {
-        five[102] = MODE_RULE;
+        five[PAD_SUBRECORD_FIVE::SOLDER_MASK_EXPANSION_MODE] = MODE_RULE;
     }
 
-    putF64( five, 106, holeShape == 2 ? slotRotation : 0.0 );
-    putI32( five, 114, static_cast<int32_t>( v7LayerId( layer ) ) );
+    putF64( five, PAD_SUBRECORD_FIVE::HOLE_ROTATION, holeShape == 2 ? slotRotation : 0.0 );
+    putI32( five, PAD_SUBRECORD_FIVE::LAYER_V7, static_cast<int32_t>( v7LayerId( layer ) ) );
 
     std::string seed = m_footprintName + "/" + std::to_string( padIndex );
-    fillIdentity( five.data() + 126, 32, seed );
+    fillIdentity( five.data() + PAD_SUBRECORD_FIVE::IDENTITY, 32, seed );
 
-    putI32( five, 158, toAltium( aPad.GetPadToDieLength() ) );
+    putI32( five, PAD_SUBRECORD_FIVE::PAD_TO_DIE_LENGTH, toAltium( aPad.GetPadToDieLength() ) );
 
     if( aPad.GetPadToDieDelay() != 0 )
-        putF64( five, 194, static_cast<double>( aPad.GetPadToDieDelay() ) / 1e18 );
+        putF64( five, PAD_SUBRECORD_FIVE::PAD_TO_DIE_DELAY, static_cast<double>( aPad.GetPadToDieDelay() ) / 1e18 );
 
     record.Block( five );
 
@@ -1005,8 +1162,8 @@ void WRITER::writePad( const PAD& aPad )
 
 void WRITER::writeShape( const PCB_SHAPE& aShape )
 {
-    // A graphic on copper that KiCad holds on a net is copper of that net: the Fill or Region it becomes carries the net,
-    // or Altium takes it for copper of no net and shorts it against every pad and via it covers
+    // A graphic on copper that KiCad holds on a net is copper of that net: the Fill or Region it becomes carries the
+    // net, or Altium takes it for copper of no net and shorts it against every pad and via it covers
     struct NET_RESTORE
     {
         uint16_t& m_target;
@@ -1300,27 +1457,28 @@ void WRITER::writeText( const BOARD_ITEM& aItem, const EDA_TEXT& aText, int aLay
     }
 
     VECTOR2I altium = altiumPoint( position );
-    putI32( record, 13, altium.x );
-    putI32( record, 17, altium.y );
-    putI32( record, 21, toAltium( height ) );
-    putU16( record, 25, 1 );
-    putF64( record, 27, EDA_ANGLE( isTurned && isRun ? angle + ANGLE_180 : angle ).Normalize().AsDegrees() );
-    record[35] = isMirrored ? 1 : 0;
-    putI32( record, 36, toAltium( strokeWidth ) );
-    record[40] = aIsComment ? 1 : 0;
-    record[41] = aIsDesignator ? 1 : 0;
-    record[43] = 0;
-    record[44] = aText.IsBold() ? 1 : 0;
-    record[45] = aText.IsItalic() ? 1 : 0;
-    putI32( record, 115, static_cast<int32_t>( m_wideStrings.size() ) );
-    putI32( record, 124, toAltium( static_cast<int>( std::lround( rectWidth ) ) ) );
-    putI32( record, 128, toAltium( height ) );
-    record[132] = static_cast<uint8_t>( justification );
-    record[160] = 0;
-    putI32( record, 226, static_cast<int32_t>( v7LayerId( aLayer ) ) );
-    record[230] = 0;
-    record[231] = 0;
-    record[240] = isRun ? 0 : 1;
+    putI32( record, TEXT_SUBRECORD_ONE::POSITION_X, altium.x );
+    putI32( record, TEXT_SUBRECORD_ONE::POSITION_Y, altium.y );
+    putI32( record, TEXT_SUBRECORD_ONE::HEIGHT, toAltium( height ) );
+    putU16( record, TEXT_SUBRECORD_ONE::STROKE_FONT_TYPE, 1 );
+    putF64( record, TEXT_SUBRECORD_ONE::ROTATION,
+            EDA_ANGLE( isTurned && isRun ? angle + ANGLE_180 : angle ).Normalize().AsDegrees() );
+    record[TEXT_SUBRECORD_ONE::IS_MIRRORED] = isMirrored ? 1 : 0;
+    putI32( record, TEXT_SUBRECORD_ONE::STROKE_WIDTH, toAltium( strokeWidth ) );
+    record[TEXT_SUBRECORD_ONE::IS_COMMENT] = aIsComment ? 1 : 0;
+    record[TEXT_SUBRECORD_ONE::IS_DESIGNATOR] = aIsDesignator ? 1 : 0;
+    record[TEXT_SUBRECORD_ONE::FONT_TYPE] = 0;
+    record[TEXT_SUBRECORD_ONE::IS_BOLD] = aText.IsBold() ? 1 : 0;
+    record[TEXT_SUBRECORD_ONE::IS_ITALIC] = aText.IsItalic() ? 1 : 0;
+    putI32( record, TEXT_SUBRECORD_ONE::WIDE_STRING_INDEX, static_cast<int32_t>( m_wideStrings.size() ) );
+    putI32( record, TEXT_SUBRECORD_ONE::TEXTBOX_RECT_WIDTH, toAltium( static_cast<int>( std::lround( rectWidth ) ) ) );
+    putI32( record, TEXT_SUBRECORD_ONE::TEXTBOX_RECT_HEIGHT, toAltium( height ) );
+    record[TEXT_SUBRECORD_ONE::TEXTBOX_RECT_JUSTIFICATION] = static_cast<uint8_t>( justification );
+    record[TEXT_SUBRECORD_ONE::BARCODE_SECTION_FONT_TYPE] = 0;
+    putI32( record, TEXT_SUBRECORD_ONE::LAYER_V7, static_cast<int32_t>( v7LayerId( aLayer ) ) );
+    record[TEXT_SUBRECORD_ONE::IS_FRAME] = 0;
+    record[TEXT_SUBRECORD_ONE::IS_OFFSET_BORDER] = 0;
+    record[TEXT_SUBRECORD_ONE::IS_JUSTIFICATION_VALID] = isRun ? 0 : 1;
 
     m_wideStrings.push_back( text );
 
