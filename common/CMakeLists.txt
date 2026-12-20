@@ -833,6 +833,7 @@ set( COMMON_WIDGET_SRCS
     widgets/coalesced_call.cpp
     widgets/color_swatch.cpp
     widgets/design_block_pane.cpp
+    widgets/document_properties.cpp
     widgets/document_property_rows.cpp
     widgets/filter_combobox.cpp
     widgets/font_choice.cpp
