@@ -559,6 +559,11 @@ SYMBOL_EDIT_FRAME::SYMBOL_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
 
 SYMBOL_EDIT_FRAME::~SYMBOL_EDIT_FRAME()
 {
+    // The SCH Library panel goes with the base window, after the host it asks: it stops asking first, before anything
+    // here can make its list report a choice
+    if( m_schLibraryPanel )
+        m_schLibraryPanel->DetachHost();
+
     // Ensure that teardowns without doCloseWindow() are fully unregistered
     Pgm().DeregisterApiHandler( m_apiHandler.get() );
 

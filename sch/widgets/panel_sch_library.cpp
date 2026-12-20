@@ -73,7 +73,7 @@ private:
 
 PANEL_SCH_LIBRARY::PANEL_SCH_LIBRARY( wxWindow* aParent, SCH_LIBRARY_PANEL_HOST& aHost ) :
         wxPanel( aParent ),
-        m_host( aHost ),
+        m_host( &aHost ),
         m_libraryHash( -1 ),
         m_sortColumn( SCH_LIBRARY_COLUMN::DESIGN_ITEM_ID ),
         m_isSortAscending( true ),
@@ -193,16 +193,19 @@ PANEL_SCH_LIBRARY::PANEL_SCH_LIBRARY( wxWindow* aParent, SCH_LIBRARY_PANEL_HOST&
 
 void PANEL_SCH_LIBRARY::ReloadLibrary()
 {
+    if( !m_host )
+        return;
+
     std::vector<const LIB_SYMBOL*> symbols;
 
     m_libraryHash = -1;
 
-    if( !m_library.IsEmpty() && m_host.LibraryExists( m_library ) )
+    if( !m_library.IsEmpty() && m_host->LibraryExists( m_library ) )
     {
-        m_libraryHash = m_host.LibraryHash( m_library );
+        m_libraryHash = m_host->LibraryHash( m_library );
 
         // The library manager's symbols include the ones edited and not yet saved
-        symbols = m_host.LibrarySymbols( m_library );
+        symbols = m_host->LibrarySymbols( m_library );
     }
 
     m_libraryRows = SchLibrarySymbolRows( symbols );
@@ -319,7 +322,8 @@ bool PANEL_SCH_LIBRARY::SelectSymbol( const wxString& aName )
 
 void PANEL_SCH_LIBRARY::onSymbolSelected( wxListEvent& aEvent )
 {
-    if( m_isSyncing )
+    // Detached, the list may still report a choice as it is cleared or destroyed
+    if( m_isSyncing || !m_host )
         return;
 
     long index = aEvent.GetIndex();
@@ -331,7 +335,7 @@ void PANEL_SCH_LIBRARY::onSymbolSelected( wxListEvent& aEvent )
 
     // The library tree follows, so the editor's own Delete, Properties and the like act on the same symbol
     m_isSyncing = true;
-    m_host.SelectInLibraryTree( LIB_ID( m_library, m_selectedName ) );
+    m_host->SelectInLibraryTree( LIB_ID( m_library, m_selectedName ) );
     m_isSyncing = false;
 
     updateButtons();
@@ -352,32 +356,36 @@ void PANEL_SCH_LIBRARY::onSymbolActivated( wxListEvent& aEvent )
 
 void PANEL_SCH_LIBRARY::ShowSelectedProperties()
 {
+    // False when detached
     if( !loadSelected() )
         return;
 
     // With nothing selected on the canvas, the Properties panel shows the symbol itself
-    m_host.RunAction( ACTIONS::selectionClear );
-    m_host.ShowPropertiesPanel();
+    m_host->RunAction( ACTIONS::selectionClear );
+    m_host->ShowPropertiesPanel();
 }
 
 
 bool PANEL_SCH_LIBRARY::loadSelected()
 {
-    if( m_selectedName.IsEmpty() || m_library.IsEmpty() )
+    if( !m_host || m_selectedName.IsEmpty() || m_library.IsEmpty() )
         return false;
 
     LIB_ID wanted( m_library, m_selectedName );
 
-    if( m_host.IsEditing( wanted ) )
+    if( m_host->IsEditing( wanted ) )
         return true;
 
-    return m_host.LoadSymbol( wanted );
+    return m_host->LoadSymbol( wanted );
 }
 
 
 void PANEL_SCH_LIBRARY::FollowEditor()
 {
-    LIB_ID   target = m_host.TargetLibId();
+    if( !m_host )
+        return;
+
+    LIB_ID   target = m_host->TargetLibId();
     wxString nickname = target.GetLibNickname().wx_str();
     wxString name = target.GetLibItemName().wx_str();
 
@@ -390,7 +398,8 @@ void PANEL_SCH_LIBRARY::FollowEditor()
     }
 
     // A symbol added, deleted, renamed or described anew changes the library's hash
-    if( !m_library.IsEmpty() && m_host.LibraryExists( m_library ) && m_host.LibraryHash( m_library ) != m_libraryHash )
+    if( !m_library.IsEmpty() && m_host->LibraryExists( m_library )
+        && m_host->LibraryHash( m_library ) != m_libraryHash )
     {
         ReloadLibrary();
     }
@@ -422,41 +431,43 @@ void PANEL_SCH_LIBRARY::updateButtons()
 
 void PANEL_SCH_LIBRARY::PlaceSelected()
 {
-    // Add Symbol to Schematic places the symbol on the canvas, in the unit and body style shown
-    if( loadSelected() && m_host.OpenSchematicEditor() )
-        m_host.RunAction( SCH_ACTIONS::addSymbolToSchematic );
+    // Add Symbol to Schematic places the symbol on the canvas, in the unit and body style shown (loadSelected is
+    // false when detached)
+    if( loadSelected() && m_host->OpenSchematicEditor() )
+        m_host->RunAction( SCH_ACTIONS::addSymbolToSchematic );
 }
 
 
 void PANEL_SCH_LIBRARY::AddSymbol()
 {
-    if( m_library.IsEmpty() )
+    if( !m_host || m_library.IsEmpty() )
         return;
 
     // The new-symbol command makes it in the library the tree has selected
-    m_host.SelectInLibraryTree( LIB_ID( m_library, wxEmptyString ) );
-    m_host.RunAction( SCH_ACTIONS::newSymbol );
+    m_host->SelectInLibraryTree( LIB_ID( m_library, wxEmptyString ) );
+    m_host->RunAction( SCH_ACTIONS::newSymbol );
 }
 
 
 void PANEL_SCH_LIBRARY::DeleteSelected()
 {
-    if( m_selectedName.IsEmpty() )
+    if( !m_host || m_selectedName.IsEmpty() )
         return;
 
     // Altium's "Confirm" box, Yes and No
-    if( !m_host.IsDeleteConfirmed( m_selectedName, m_library ) )
+    if( !m_host->IsDeleteConfirmed( m_selectedName, m_library ) )
         return;
 
     // The editor's Delete Symbol acts on the tree's selection, and keeps the library unsaved until it is saved
-    m_host.SelectInLibraryTree( LIB_ID( m_library, m_selectedName ) );
-    m_host.RunAction( SCH_ACTIONS::deleteSymbol );
+    m_host->SelectInLibraryTree( LIB_ID( m_library, m_selectedName ) );
+    m_host->RunAction( SCH_ACTIONS::deleteSymbol );
     ReloadLibrary();
 }
 
 
 void PANEL_SCH_LIBRARY::EditSelected()
 {
+    // False when detached
     if( loadSelected() )
-        m_host.RunAction( SCH_ACTIONS::symbolProperties );
+        m_host->RunAction( SCH_ACTIONS::symbolProperties );
 }

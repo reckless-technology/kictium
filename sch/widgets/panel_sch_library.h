@@ -46,8 +46,15 @@ class wxListEvent;
 class PANEL_SCH_LIBRARY : public wxPanel
 {
 public:
-    /// The panel, in \a aParent, asking \a aHost, which must outlive it, what it needs of the editor
+    /// The panel, in \a aParent, asking \a aHost what it needs of the editor until #DetachHost()
     PANEL_SCH_LIBRARY( wxWindow* aParent, SCH_LIBRARY_PANEL_HOST& aHost );
+
+    /**
+     * Stop asking the host anything, before it goes: the owner calls this first as it is destroyed. Detached, the
+     * panel's follow, commands and list events do nothing, so whatever the list or a later change runs during
+     * teardown cannot reach a destroyed host.
+     */
+    void DetachHost() { m_host = nullptr; }
 
     /// Read the symbols of the current library again.
     void ReloadLibrary();
@@ -111,7 +118,7 @@ private:
      */
     void updateButtons();
 
-    SCH_LIBRARY_PANEL_HOST&             m_host;
+    SCH_LIBRARY_PANEL_HOST*             m_host; ///< null once detached (DetachHost)
     wxString                            m_library;
     int                                 m_libraryHash; ///< the library manager's hash of the library when last read
     wxString                            m_selectedName;
