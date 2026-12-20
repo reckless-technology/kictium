@@ -184,6 +184,9 @@ protected:
     SCH_IO_KICAD_SEXPR_LIB_CACHE* m_cache;
     bool                          m_leakCacheAtExit = false;
 
+    /// The root schematic's folder, which a sheet file's identity for its derived UUIDs is relative to (#851)
+    wxString m_rootFolder;
+
     /// initialize PLUGIN like a constructor would.
     void init( SCHEMATIC* aSchematic, const std::map<std::string, UTF8>* aProperties = nullptr );
 

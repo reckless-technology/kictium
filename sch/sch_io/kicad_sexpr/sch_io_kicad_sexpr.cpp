@@ -149,6 +149,10 @@ SCH_SHEET* SCH_IO_KICAD_SEXPR::LoadSchematicFile( const wxString& aFileName, SCH
     }
 
     m_currentPath.push( m_path );
+
+    // An appended sheet's files are named from where its own tree starts, a loaded schematic's from its root file
+    m_rootFolder = aAppendToMe ? m_path : fn.GetPath();
+
     init( aSchematic, aProperties );
     m_appending = aAppendToMe != nullptr;
 
@@ -343,6 +347,15 @@ void SCH_IO_KICAD_SEXPR::loadFile( const wxString& aFileName, SCH_SHEET* aSheet 
     }
 
     SCH_IO_KICAD_SEXPR_PARSER parser( &reader, m_progressReporter, lineCount, m_rootSheet, m_appending, m_sheetLoad );
+
+    // The file's path from the root schematic's folder, with '/' separators: two sheet files of one name in different
+    // folders are told apart, and a copy of the project in another folder keeps the same names (#851)
+    wxFileName identity( aFileName );
+
+    if( !m_rootFolder.IsEmpty() )
+        identity.MakeRelativeTo( m_rootFolder );
+
+    parser.SetFileIdentity( identity.GetFullPath( wxPATH_UNIX ) );
 
     parser.ParseSchematic( aSheet );
 

@@ -217,6 +217,14 @@ public:
     void UpdatePins();
 
     /**
+     * The UUID of the pin numbered \a aNumber of the symbol whose UUID is \a aSymbol, for a pin that has none of its
+     * own: one the file lists without a UUID, or one made from the library symbol at linking (#851). Derived, never
+     * drawn, so a file loaded twice gives its pins the same UUIDs. \a aOccurrence tells apart pins that share a
+     * number, counted in the symbol's order of pins from 0.
+     */
+    static KIID DerivedPinUuid( const KIID& aSymbol, const wxString& aNumber, size_t aOccurrence );
+
+    /**
      * Return the display name for a given unit \a aUnit.
      *
      * @return the display name of a unit if set, or the ordinal name of the unit otherwise.

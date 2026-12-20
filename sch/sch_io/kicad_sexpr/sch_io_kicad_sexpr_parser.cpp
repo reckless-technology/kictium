@@ -113,6 +113,89 @@ void SCH_IO_KICAD_SEXPR_PARSER::checkpoint()
 }
 
 
+void SCH_IO_KICAD_SEXPR_PARSER::appendParsed( SCH_SCREEN* aScreen, SCH_ITEM* aItem )
+{
+    m_parsedItems.push_back( aItem );
+    aScreen->Append( aItem );
+}
+
+
+KIID SCH_IO_KICAD_SEXPR_PARSER::uniqueUuid( KIID aId )
+{
+    while( m_uuids.count( aId ) )
+        aId.Increment();
+
+    m_uuids.insert( aId );
+    return aId;
+}
+
+
+std::string SCH_IO_KICAD_SEXPR_PARSER::screenUuidName() const
+{
+    wxString identity = m_fileIdentity;
+
+    if( identity.IsEmpty() )
+        identity = wxFileName( CurSource() ).GetFullName();
+
+    return "kicad_sch/" + std::string( identity.utf8_str() );
+}
+
+
+void SCH_IO_KICAD_SEXPR_PARSER::deriveMissingUuids( SCH_SCREEN* aScreen, bool aIsScreenUuidRead )
+{
+    // The screen took its derived UUID as the parse began; no item takes it as well
+    if( !aIsScreenUuidRead )
+        m_uuids.insert( aScreen->m_uuid );
+
+    const std::string screenName = aScreen->m_uuid.AsStdString();
+    size_t            ordinal = 0;
+
+    // Every UUID read from the file is in m_uuids: one that is not was made by a constructor, at random
+    auto derive = [&]( EDA_ITEM* aItem )
+    {
+        if( !m_uuids.count( aItem->m_Uuid ) )
+        {
+            const_cast<KIID&>( aItem->m_Uuid ) =
+                    uniqueUuid( KIID::FromName( screenName + "/" + std::to_string( ordinal++ ) ) );
+        }
+    };
+
+    for( SCH_ITEM* item : m_parsedItems )
+    {
+        derive( item );
+
+        if( item->Type() == SCH_SHEET_T )
+        {
+            for( SCH_SHEET_PIN* pin : static_cast<SCH_SHEET*>( item )->GetPins() )
+                derive( pin );
+        }
+        else if( item->Type() == SCH_SYMBOL_T )
+        {
+            SCH_SYMBOL*                symbol = static_cast<SCH_SYMBOL*>( item );
+            std::map<wxString, size_t> occurrences;
+
+            // A pin the file lists without a UUID takes the one the symbol would give it were it not listed
+            for( const std::unique_ptr<SCH_PIN>& pin : symbol->GetRawPins() )
+            {
+                const size_t occurrence = occurrences[pin->GetNumber()]++;
+
+                if( !m_uuids.count( pin->m_Uuid ) )
+                {
+                    const_cast<KIID&>( pin->m_Uuid ) =
+                            uniqueUuid( SCH_SYMBOL::DerivedPinUuid( symbol->m_Uuid, pin->GetNumber(), occurrence ) );
+                }
+            }
+        }
+    }
+
+    for( GROUP_INFO& groupInfo : m_groupInfos )
+    {
+        if( !m_uuids.count( groupInfo.uuid ) )
+            groupInfo.uuid = uniqueUuid( KIID::FromName( screenName + "/" + std::to_string( ordinal++ ) ) );
+    }
+}
+
+
 KIID SCH_IO_KICAD_SEXPR_PARSER::parseKIID()
 {
     KIID id( FromUTF8() );
@@ -3110,6 +3193,13 @@ void SCH_IO_KICAD_SEXPR_PARSER::ParseSchematic( SCH_SHEET* aSheet, bool aIsCopya
         m_requiredVersion = aFileVersion;
 
     bool fileHasUuid = false;
+    bool isScreenUuidRead = false;
+
+    // A file without a UUID of its own takes one derived from its name, not the screen's random one, and before
+    // anything below reads the screen's: the symbol instances of an older file build their paths from it (#851). A UUID
+    // the file has replaces it
+    if( !aIsCopyableOnly )
+        screen->m_uuid = KIID::FromName( screenUuidName() );
 
     auto checkVersion = [&]()
     {
@@ -3194,6 +3284,7 @@ void SCH_IO_KICAD_SEXPR_PARSER::ParseSchematic( SCH_SHEET* aSheet, bool aIsCopya
         case T_uuid:
             NeedSYMBOL();
             screen->m_uuid = parseKIID();
+            isScreenUuidRead = true;
 
             // Set the root sheet UUID with the schematic file UUID.  Root sheets are virtual
             // and always get a new UUID so this prevents file churn now that the root UUID
@@ -3270,9 +3361,9 @@ void SCH_IO_KICAD_SEXPR_PARSER::ParseSchematic( SCH_SHEET* aSheet, bool aIsCopya
             break;
         }
 
-        case T_symbol: screen->Append( static_cast<SCH_ITEM*>( parseSchematicSymbol() ) ); break;
+        case T_symbol: appendParsed( screen, static_cast<SCH_ITEM*>( parseSchematicSymbol() ) ); break;
 
-        case T_image: screen->Append( static_cast<SCH_ITEM*>( parseImage() ) ); break;
+        case T_image: appendParsed( screen, static_cast<SCH_ITEM*>( parseImage() ) ); break;
 
         case T_sheet:
         {
@@ -3284,15 +3375,15 @@ void SCH_IO_KICAD_SEXPR_PARSER::ParseSchematic( SCH_SHEET* aSheet, bool aIsCopya
             // Complex hierarchies can have multiple copies of a sheet.  This only
             // provides a simple tree to find the root sheet.
             sheet->SetParent( aSheet );
-            screen->Append( sheet );
+            appendParsed( screen, sheet );
             break;
         }
 
-        case T_junction: screen->Append( parseJunction() ); break;
+        case T_junction: appendParsed( screen, parseJunction() ); break;
 
-        case T_no_connect: screen->Append( parseNoConnect() ); break;
+        case T_no_connect: appendParsed( screen, parseNoConnect() ); break;
 
-        case T_bus_entry: screen->Append( parseBusEntry() ); break;
+        case T_bus_entry: appendParsed( screen, parseBusEntry() ); break;
 
         case T_polyline:
         {
@@ -3315,7 +3406,7 @@ void SCH_IO_KICAD_SEXPR_PARSER::ParseSchematic( SCH_SHEET* aSheet, bool aIsCopya
             }
             else if( poly->GetPointCount() > 2 )
             {
-                screen->Append( poly );
+                appendParsed( screen, poly );
             }
             else
             {
@@ -3331,7 +3422,7 @@ void SCH_IO_KICAD_SEXPR_PARSER::ParseSchematic( SCH_SHEET* aSheet, bool aIsCopya
                 line->SetEndEnding( poly->GetEndEnding() );
                 const_cast<KIID&>( line->m_Uuid ) = poly->m_Uuid;
 
-                screen->Append( line );
+                appendParsed( screen, line );
 
                 delete poly;
             }
@@ -3339,21 +3430,21 @@ void SCH_IO_KICAD_SEXPR_PARSER::ParseSchematic( SCH_SHEET* aSheet, bool aIsCopya
         break;
 
         case T_bus:
-        case T_wire: screen->Append( parseLine() ); break;
+        case T_wire: appendParsed( screen, parseLine() ); break;
 
-        case T_arc: screen->Append( parseSchArc() ); break;
+        case T_arc: appendParsed( screen, parseSchArc() ); break;
 
-        case T_circle: screen->Append( parseSchCircle() ); break;
+        case T_circle: appendParsed( screen, parseSchCircle() ); break;
 
-        case T_rectangle: screen->Append( parseSchRectangle() ); break;
+        case T_rectangle: appendParsed( screen, parseSchRectangle() ); break;
 
-        case T_bezier: screen->Append( parseSchBezier() ); break;
+        case T_bezier: appendParsed( screen, parseSchBezier() ); break;
 
-        case T_ellipse: screen->Append( parseSchEllipse() ); break;
+        case T_ellipse: appendParsed( screen, parseSchEllipse() ); break;
 
-        case T_ellipse_arc: screen->Append( parseSchEllipseArc() ); break;
+        case T_ellipse_arc: appendParsed( screen, parseSchEllipseArc() ); break;
 
-        case T_rule_area: screen->Append( parseSchRuleArea() ); break;
+        case T_rule_area: appendParsed( screen, parseSchRuleArea() ); break;
 
         case T_netclass_flag: // present only during early development of 7.0
             KI_FALLTHROUGH;
@@ -3362,13 +3453,13 @@ void SCH_IO_KICAD_SEXPR_PARSER::ParseSchematic( SCH_SHEET* aSheet, bool aIsCopya
         case T_label:
         case T_global_label:
         case T_hierarchical_label:
-        case T_directive_label: screen->Append( parseSchText() ); break;
+        case T_directive_label: appendParsed( screen, parseSchText() ); break;
 
         case T_net_chain: parseSchNetChain(); break;
 
-        case T_text_box: screen->Append( parseSchTextBox() ); break;
+        case T_text_box: appendParsed( screen, parseSchTextBox() ); break;
 
-        case T_table: screen->Append( parseSchTable() ); break;
+        case T_table: appendParsed( screen, parseSchTable() ); break;
 
         case T_sheet_instances: parseSchSheetInstances( aSheet, screen ); break;
 
@@ -3444,7 +3535,10 @@ void SCH_IO_KICAD_SEXPR_PARSER::ParseSchematic( SCH_SHEET* aSheet, bool aIsCopya
         }
     }
 
-    // Older s-expression schematics may not have a UUID so use the one automatically generated
+    // Before the symbols are linked to their library symbols, which makes the pins the file does not list (#851)
+    deriveMissingUuids( screen, isScreenUuidRead );
+
+    // Older s-expression schematics may not have a UUID so use the one derived for the screen
     // as the virtual root sheet UUID.
     if( ( aSheet == m_rootSheet ) && !fileHasUuid )
     {

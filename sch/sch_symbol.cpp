@@ -18,6 +18,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <algorithm>
 #include <atomic>
 
 #include <netclass.h>
@@ -1189,6 +1190,13 @@ wxString SCH_SYMBOL::GetDatasheet() const
 }
 
 
+KIID SCH_SYMBOL::DerivedPinUuid( const KIID& aSymbol, const wxString& aNumber, size_t aOccurrence )
+{
+    return KIID::FromName( aSymbol.AsStdString() + "/pin/" + std::string( aNumber.utf8_str() ) + "/"
+                           + std::to_string( aOccurrence ) );
+}
+
+
 void SCH_SYMBOL::UpdatePins()
 {
     if( SCH_SCREEN* screen = GetParentScreen() )
@@ -1305,8 +1313,17 @@ void SCH_SYMBOL::updatePins()
         }
         else
         {
-            // This is a pin that was not found in the symbol, so create a new one.
+            // This is a pin that was not found in the symbol, so create a new one, with a UUID derived from the
+            // symbol's rather than a random one, so a file that lists no pins loads with the same pin UUIDs each time
+            // (#851)
+            const size_t occurrence = std::count_if( m_pins.begin(), m_pins.end(),
+                                                     [&]( const std::unique_ptr<SCH_PIN>& aPin )
+                                                     {
+                                                         return aPin->GetNumber() == libPin->GetNumber();
+                                                     } );
+
             pin = m_pins.emplace_back( std::make_unique<SCH_PIN>( SCH_PIN( this, libPin ) ) ).get();
+            const_cast<KIID&>( pin->m_Uuid ) = DerivedPinUuid( m_Uuid, libPin->GetNumber(), occurrence );
         }
 
         m_pinMap[libPin] = pin;
