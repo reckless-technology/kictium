@@ -49,7 +49,7 @@ void PCB_EDIT_FRAME::doReCreateMenuBar()
         if( aSlot == PCB_MENU_SLOT::OPEN_RECENT )
         {
             if( !Kiface().IsSingle() )
-                return;
+                return true;
 
             FILE_HISTORY& fileHistory = GetFileHistory();
 
@@ -83,27 +83,16 @@ void PCB_EDIT_FRAME::doReCreateMenuBar()
         {
             aParent.AddQuitOrClose( &Kiface(), _( "PCB Editor" ) );
         }
-        else if( aSlot == PCB_MENU_SLOT::PLUGINS )
-        {
-            ACTION_MENU* plugins = new ACTION_MENU( false, selectionTool );
-            plugins->SetTitle( aNode.m_label );
-            plugins->SetIcon( BITMAPS::puzzle_piece );
-
-            if( Pgm().GetCommonSettings()->m_Api.enable_server && AddApiPluginMenuItems( plugins ) > 0 )
-                plugins->AppendSeparator();
-
-            plugins->Add( ACTIONS::pluginsReload );
-            plugins->Add( ACTIONS::pluginsShowFolder );
-            aParent.Add( plugins );
-        }
-        else if( aSlot == PCB_MENU_SLOT::LANGUAGES )
-        {
-            AddMenuLanguageList( &aParent, selectionTool );
-        }
         else if( aSlot == PCB_MENU_SLOT::DOCUMENT_TABS )
         {
             addDocumentTabMenuItems( aParent );
         }
+        else
+        {
+            return FillCommonMenuSlot( *this, selectionTool, aSlot, aNode, aParent );
+        }
+
+        return true;
     };
 
     WX_MENUBAR* menuBar = BuildMenuBar( PcbMenuBar(), selectionTool, fillSlot );

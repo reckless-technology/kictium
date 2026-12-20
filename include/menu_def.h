@@ -35,6 +35,7 @@
 class ACTION_MENU;
 class TOOL_MANAGER;
 class CONDITIONAL_MENU;
+class EDA_DRAW_FRAME;
 class TOOL_ACTION;
 class TOOL_INTERACTIVE;
 class WX_MENUBAR;
@@ -186,9 +187,27 @@ struct MENU_OMISSION
 /**
  * Fills a slot: adds what the frame makes at run time to \a aParent, in the place the slot has in the tree.
  *
- * It may add nothing.
+ * It may add nothing, as a slot whose entry exists only under a project manager does. @return true when the slot is
+ * one it fills, whether or not it added anything; false for a slot it does not know, which BuildActionMenu() reports
+ * (#838). An editor's filler ends with FillCommonMenuSlot() for the slots every editor has.
  */
-using MENU_SLOT_FILLER = std::function<void( const std::string& aSlot, const MENU_DEF& aNode, ACTION_MENU& aParent )>;
+using MENU_SLOT_FILLER = std::function<bool( const std::string& aSlot, const MENU_DEF& aNode, ACTION_MENU& aParent )>;
+
+
+/// The menu bar slots every editor has, filled by FillCommonMenuSlot(); an editor's slot names alias these
+namespace COMMON_MENU_SLOT
+{
+constexpr const char* PLUGINS = "plugins";
+constexpr const char* LANGUAGES = "languages";
+} // namespace COMMON_MENU_SLOT
+
+
+/**
+ * Fill \a aSlot if it is one of COMMON_MENU_SLOT: External Plugins, with the API plugins of \a aFrame when the API
+ * server is on, or the language list. @return false for any other slot, adding nothing.
+ */
+bool FillCommonMenuSlot( EDA_DRAW_FRAME& aFrame, TOOL_INTERACTIVE* aTool, const std::string& aSlot,
+                         const MENU_DEF& aNode, ACTION_MENU& aParent );
 
 
 /**
@@ -200,7 +219,8 @@ using CONDITIONAL_SLOT_FILLER = std::function<ACTION_MENU*( const MENU_DEF& aSlo
 
 /**
  * Build the menu for a submenu node: its label is the title, its children the entries. Conditions are ignored, because
- * a menu bar has no selection to test (BuildConditionalMenu() keeps them). The caller owns the menu.
+ * a menu bar has no selection to test (BuildConditionalMenu() keeps them). A slot that \a aFillSlot does not fill
+ * adds nothing and fails a wx assertion (#838). The caller owns the menu.
  */
 ACTION_MENU* BuildActionMenu( const MENU_DEF& aSubmenu, TOOL_INTERACTIVE* aTool,
                               const MENU_SLOT_FILLER& aFillSlot = MENU_SLOT_FILLER() );

@@ -687,6 +687,16 @@ public:
      */
     virtual bool CanAcceptApiCommands() { return IsEnabled(); }
 
+    /**
+     * Create a menu list for language choice, and add it as submenu to \a MasterMenu.
+     *
+     * Public because the shared menu filler, FillCommonMenuSlot(), builds the Language entries (#838).
+     *
+     * @param aMasterMenu is the main menu.
+     * @param aControlTool is the tool to associate with the menu.
+     */
+    void AddMenuLanguageList( ACTION_MENU* aMasterMenu, TOOL_INTERACTIVE* aControlTool );
+
 protected:
     /// Default style flags used for wxAUI toolbars.
     static constexpr int KICAD_AUI_TB_STYLE = wxAUI_TB_DEFAULT_STYLE | wxAUI_TB_PLAIN_BACKGROUND;
@@ -812,14 +822,6 @@ protected:
      * Calls DoWithAcceptedFiles() to execute actions on files.
      */
     virtual void OnDropFiles( wxDropFilesEvent& aEvent );
-
-    /**
-     * Create a menu list for language choice, and add it as submenu to \a MasterMenu.
-     *
-     * @param aMasterMenu is the main menu.
-     * @param aControlTool is the tool to associate with the menu.
-     */
-    void AddMenuLanguageList( ACTION_MENU* aMasterMenu, TOOL_INTERACTIVE* aControlTool );
 
     /**
      * An event handler called on a language menu selection.

@@ -46,23 +46,6 @@ void SYMBOL_EDIT_FRAME::doReCreateMenuBar()
         {
             aParent.AddClose( _( "Symbol Editor" ) );
         }
-        else if( aSlot == SYMBOL_MENU_SLOT::PLUGINS )
-        {
-            ACTION_MENU* plugins = new ACTION_MENU( false, selTool );
-            plugins->SetTitle( aNode.m_label );
-            plugins->SetIcon( BITMAPS::puzzle_piece );
-
-            if( Pgm().GetCommonSettings()->m_Api.enable_server && AddApiPluginMenuItems( plugins ) > 0 )
-                plugins->AppendSeparator();
-
-            plugins->Add( ACTIONS::pluginsReload );
-            plugins->Add( ACTIONS::pluginsShowFolder );
-            aParent.Add( plugins );
-        }
-        else if( aSlot == SYMBOL_MENU_SLOT::LANGUAGES )
-        {
-            AddMenuLanguageList( &aParent, selTool );
-        }
         else if( aSlot == SYMBOL_MENU_SLOT::MODES )
         {
             // The symbol's modes, the one shown checked: Normal alone for a symbol with one
@@ -94,6 +77,12 @@ void SYMBOL_EDIT_FRAME::doReCreateMenuBar()
                         return OPT_TOOL_EVENT( event );
                     } );
         }
+        else
+        {
+            return FillCommonMenuSlot( *this, selTool, aSlot, aNode, aParent );
+        }
+
+        return true;
     };
 
     // wxWidgets handles the Mac Application menu behind the scenes, but that means we always have to start from
