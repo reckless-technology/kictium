@@ -60,6 +60,7 @@
 #include <tools/zone_create_helper.h>
 #include <widgets/pcb_heads_up_model.h>
 #include <widgets/pcb_properties_panel.h>
+#include <widgets/placement_properties_session.h>
 #include <widgets/pour_fill_properties.h>
 #include <tools/pause_symbol.h>
 #include <zone_pour_state.h>
@@ -3938,6 +3939,10 @@ int DRAWING_TOOL::DrawZone( const TOOL_EVENT& aEvent )
                              : pourFrame        ? pourFrame->GetBoard()->GetDesignSettings().GetDefaultZoneSettings()
                                                 : ZONE_SETTINGS();
 
+    // The paused pour's rows hold references to everything above, so they leave the panel before any of it goes, on
+    // every path out of this function (#810)
+    PLACEMENT_PROPERTIES_SESSION pourProperties( pourPanel );
+
     auto showPourProperties = [&]()
     {
         BOARD* board = pourFrame->GetBoard();
@@ -4095,7 +4100,7 @@ int DRAWING_TOOL::DrawZone( const TOOL_EVENT& aEvent )
                 },
                 std::move( outlineFormats ) );
 
-        pourPanel->ShowPlacementProperties( _( "Polygon Pour" ), std::move( rows ), std::move( outline ) );
+        pourProperties.Show( _( "Polygon Pour" ), std::move( rows ), std::move( outline ) );
     };
 
     auto pausePlacement = [&]()
@@ -4129,7 +4134,7 @@ int DRAWING_TOOL::DrawZone( const TOOL_EVENT& aEvent )
 
         isPaused = false;
         pauseSymbol->Hide();
-        pourPanel->HidePlacementProperties();
+        pourProperties.Hide();
         m_frame->GetCanvas()->Refresh();
     };
 
@@ -4398,9 +4403,9 @@ int DRAWING_TOOL::DrawZone( const TOOL_EVENT& aEvent )
     if( isPlacedAsPour && editFrame )
         editFrame->SetHeadsUpMove( std::nullopt );
 
-    // The rows hold references into this function
-    if( pourPanel )
-        pourPanel->HidePlacementProperties();
+    // The rows hold references into this function: off the panel here, as before, and by pourProperties on any other
+    // way out
+    pourProperties.Hide();
 
     m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::ARROW );
     m_controls->ForceCursorPosition( false );
