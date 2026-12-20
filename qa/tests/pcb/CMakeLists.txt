@@ -380,6 +380,7 @@ set( QA_PCBNEW_SRCS
     pcb_io/altium/test_altium_pcblib_import.cpp
     pcb_io/altium/test_altium_pcblib_writer.cpp
     pcb_io/altium/test_altium_pcbdoc_writer.cpp
+    pcb_io/altium/test_altium_pcb_losses.cpp
     pcb_io/altium/test_altium_pcb_import.cpp
     pcb_io/altium/test_altium_custom_pad_issue23933.cpp
     pcb_io/altium/test_altium_component_bodies.cpp
