@@ -110,6 +110,13 @@ public:
      * @param aFileVersion The schematic file version to parser.  Defaults to the schematic
      *                     file being parsed when \a aIsCopyableOnly is false.
      */
+    /**
+     * Name the file being parsed for the UUIDs made for what it lists without one (#851): its path relative to the
+     * root schematic's folder, with '/' separators, which a copy of the project in another folder keeps. Unset, the
+     * parsed source's file name is used.
+     */
+    void SetFileIdentity( const wxString& aIdentity ) { m_fileIdentity = aIdentity; }
+
     void ParseSchematic( SCH_SHEET* aSheet, bool aIsCopyableOnly = false,
                          int aFileVersion = SEXPR_SCHEMATIC_FILE_VERSION );
 
@@ -319,6 +326,28 @@ private:
     bool     m_sheetLoad;  ///< Loading a sheet into an already open schematic.
 
     std::set<KIID> m_uuids;
+
+    /// Append \a aItem to \a aScreen, noting it in the order of the file (m_parsedItems).
+    void appendParsed( SCH_SCREEN* aScreen, SCH_ITEM* aItem );
+
+    /**
+     * Give everything the file lists without a UUID one derived from the file and the item, never a random one, so
+     * loading the same file twice gives the same UUIDs and the file saves the same way each time (#851): the screen
+     * took one from the file's identity as the parse began (screenUuidName); the items, the sheets' pins and the
+     * groups take theirs from the screen's UUID
+     * and their place among the items without one, in file order; a symbol's pins, from the symbol's UUID
+     * (SCH_SYMBOL::DerivedPinUuid). A UUID read from the file is kept.
+     */
+    void deriveMissingUuids( SCH_SCREEN* aScreen, bool aIsScreenUuidRead );
+
+    /// \a aId, or the next value after it that no item of the file has, noted as taken.
+    KIID uniqueUuid( KIID aId );
+
+    /// The name a screen's derived UUID is made from: "kicad_sch/" and the file's identity (SetFileIdentity).
+    std::string screenUuidName() const;
+
+    wxString               m_fileIdentity; ///< the file's name for the UUIDs made for it (SetFileIdentity)
+    std::vector<SCH_ITEM*> m_parsedItems;  ///< the schematic's items, in the order of the file
 
     PROGRESS_REPORTER* m_progressReporter; // optional; may be nullptr
     const LINE_READER* m_lineReader;       // for progress reporting

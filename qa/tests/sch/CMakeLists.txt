@@ -332,6 +332,7 @@ set( QA_EESCHEMA_SRCS
     test_ref_suffix.cpp
     test_sch_document_properties.cpp
     test_sch_item_order.cpp
+    test_sch_missing_uuids.cpp
     test_sheet_suffix_properties.cpp
     test_variant_field_resolution.cpp
     test_sch_dynamic_properties.cpp
