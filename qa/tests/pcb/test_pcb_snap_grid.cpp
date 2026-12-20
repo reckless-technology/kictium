@@ -115,7 +115,7 @@ BOOST_AUTO_TEST_CASE( ABadStepChangesNothing )
 
 BOOST_AUTO_TEST_CASE( EveryAltiumStepCanBeSetOnEitherAxis )
 {
-    for( double step : AltiumGridStepsMillimeters() )
+    for( double step : GridStepsMillimeters() )
     {
         for( SNAP_GRID_AXIS axis : { SNAP_GRID_AXIS::X, SNAP_GRID_AXIS::Y } )
         {
@@ -239,7 +239,7 @@ BOOST_AUTO_TEST_CASE( TheMultipliersAreInRange )
 
 BOOST_AUTO_TEST_CASE( SnapGridStepParametersRoundTrip )
 {
-    const int steps = static_cast<int>( AltiumGridStepsMillimeters().size() );
+    const int steps = static_cast<int>( GridStepsMillimeters().size() );
 
     for( int index = 0; index < steps; ++index )
     {

@@ -3492,14 +3492,14 @@ bool PCB_EDIT_FRAME::applyEditorMousePresetOnce()
 {
     PCBNEW_SETTINGS* cfg = GetPcbNewSettings();
 
-    if( !cfg || cfg->m_AltiumMousePresetApplied )
+    if( !cfg || cfg->m_IsMousePresetApplied )
         return false;
 
     // A new configuration already starts with the preset's value: it is marked, and there is nothing to tell
     const bool isChanged = !cfg->m_CtrlClickHighlight;
 
     cfg->m_CtrlClickHighlight = true;
-    cfg->m_AltiumMousePresetApplied = true;
+    cfg->m_IsMousePresetApplied = true;
     return isChanged;
 }
 

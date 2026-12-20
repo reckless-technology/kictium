@@ -234,12 +234,12 @@ BOOST_AUTO_TEST_CASE( TheThemeIsSetOnceAndNeverAgain )
 {
     APP_SETTINGS_BASE settings( "altium_theme_apply_once_test", 0 );
     settings.m_ColorTheme = COLOR_SETTINGS::COLOR_BUILTIN_DEFAULT;
-    settings.m_AltiumColorThemeApplied = false;
+    settings.m_IsColorThemeApplied = false;
 
     // The theme, once
     BOOST_CHECK( ApplyDefaultColorThemeOnce( settings ) );
     BOOST_CHECK_EQUAL( settings.m_ColorTheme, COLOR_SETTINGS::COLOR_BUILTIN_KICTIUM_TRANSPARENT_2D );
-    BOOST_CHECK( settings.m_AltiumColorThemeApplied );
+    BOOST_CHECK( settings.m_IsColorThemeApplied );
 
     // The user picks another theme: it stays
     settings.m_ColorTheme = COLOR_SETTINGS::COLOR_BUILTIN_RECKLESS;
@@ -248,9 +248,9 @@ BOOST_AUTO_TEST_CASE( TheThemeIsSetOnceAndNeverAgain )
 
     // ... and across a restart
     settings.Store();
-    settings.m_AltiumColorThemeApplied = false;
+    settings.m_IsColorThemeApplied = false;
     settings.Load();
-    BOOST_CHECK( settings.m_AltiumColorThemeApplied );
+    BOOST_CHECK( settings.m_IsColorThemeApplied );
 }
 
 
@@ -260,7 +260,7 @@ BOOST_AUTO_TEST_CASE( ANewProjectOpensTransparentUnlessTheSettingSaysOtherwise )
     settings.ResetToDefaults();
 
     // The default is on
-    BOOST_CHECK_EQUAL( settings.m_BoardOpacityProfileLook, 1 );
+    BOOST_CHECK_EQUAL( settings.m_BoardOpacityTransparentLook, 1 );
     BOOST_CHECK( settings.DoesProjectOpenTransparent() );
 
     settings.m_BoardOpacityDefaults.m_PadOpacity = 0.4;
@@ -279,12 +279,12 @@ BOOST_AUTO_TEST_CASE( ANewProjectOpensTransparentUnlessTheSettingSaysOtherwise )
     BOOST_CHECK_EQUAL( look.m_ZoneOpacity, preset.m_ZoneOpacity );
 
     // Off: the user's own project defaults
-    settings.m_BoardOpacityProfileLook = 0;
+    settings.m_BoardOpacityTransparentLook = 0;
     BOOST_CHECK( !settings.DoesProjectOpenTransparent() );
     BOOST_CHECK_EQUAL( settings.GetNewProjectOpacities().m_PadOpacity, 0.4 );
 
     // -1, which older files hold for "follow the profile", is on
-    settings.m_BoardOpacityProfileLook = -1;
+    settings.m_BoardOpacityTransparentLook = -1;
     BOOST_CHECK( settings.DoesProjectOpenTransparent() );
 }
 

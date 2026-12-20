@@ -36,19 +36,19 @@ class EDA_DRAW_FRAME;
  */
 
 /// Altium's grid steps in millimeters, in the menu's order: the mil steps (1, 5, 10, 20, 25, 50, 100), then the mm ones
-const std::vector<double>& AltiumGridStepsMillimeters();
+const std::vector<double>& GridStepsMillimeters();
 
-/// How many of the steps are mil steps, which come first in AltiumGridStepsMillimeters()
+/// How many of the steps are mil steps, which come first in GridStepsMillimeters()
 constexpr int ALTIUM_MIL_GRID_STEP_COUNT = 7;
 
-/// Which step a square grid is: its index in AltiumGridStepsMillimeters(), or -1 when it is none of them
+/// Which step a square grid is: its index in GridStepsMillimeters(), or -1 when it is none of them
 int AltiumGridStepIndex( double aStepMillimeters );
 
 
 /// Where the Snap Grid Y steps start in the parameter of a snap grid step event: X steps are 0 up, Y steps from here
 constexpr int SNAP_GRID_STEP_Y_OFFSET = 100;
 
-/// The parameter of the snap grid step event for step \a aStepIndex of AltiumGridStepsMillimeters() on one axis
+/// The parameter of the snap grid step event for step \a aStepIndex of GridStepsMillimeters() on one axis
 int EncodeSnapGridStep( bool aIsY, int aStepIndex );
 
 class PCB_GRID_MENU : public ACTION_MENU

@@ -650,7 +650,7 @@ BOOST_AUTO_TEST_CASE( AnExistingConfigurationGetsTheMousePresetOnceAndNeverAgain
     input.horizontal_pan = false;
     input.drag_middle = MOUSE_DRAG_ACTION::NONE;
     input.drag_right = MOUSE_DRAG_ACTION::NONE;
-    input.altium_mouse_preset_applied = false;
+    input.is_mouse_preset_applied = false;
 
     // The wheel scrolls, Shift+wheel scrolls sideways, Ctrl+wheel zooms, right-drag pans and middle-drag zooms, and
     // the user is told, which is what a true result means
@@ -662,7 +662,7 @@ BOOST_AUTO_TEST_CASE( AnExistingConfigurationGetsTheMousePresetOnceAndNeverAgain
     BOOST_CHECK( input.horizontal_pan );
     BOOST_CHECK( input.drag_right == MOUSE_DRAG_ACTION::PAN );
     BOOST_CHECK( input.drag_middle == MOUSE_DRAG_ACTION::ZOOM );
-    BOOST_CHECK( input.altium_mouse_preset_applied );
+    BOOST_CHECK( input.is_mouse_preset_applied );
 
     // Never again, and what the user changes afterwards stays changed
     input.scroll_modifier_zoom = 0;
@@ -673,9 +673,9 @@ BOOST_AUTO_TEST_CASE( AnExistingConfigurationGetsTheMousePresetOnceAndNeverAgain
 
     // ... across a restart
     settings.Store();
-    input.altium_mouse_preset_applied = false;
+    input.is_mouse_preset_applied = false;
     settings.Load();
-    BOOST_CHECK( input.altium_mouse_preset_applied );
+    BOOST_CHECK( input.is_mouse_preset_applied );
     BOOST_CHECK( !settings.ApplyMousePresetOnce() );
     BOOST_CHECK_EQUAL( input.scroll_modifier_zoom, 0 );
 }
@@ -698,9 +698,9 @@ BOOST_AUTO_TEST_CASE( AFreshConfigurationStartsWithTheMousePresetAndSaysNothing 
     BOOST_CHECK( input.drag_right == MOUSE_DRAG_ACTION::PAN );
     BOOST_CHECK( input.drag_middle == MOUSE_DRAG_ACTION::ZOOM );
 
-    BOOST_CHECK( !input.altium_mouse_preset_applied );
+    BOOST_CHECK( !input.is_mouse_preset_applied );
     BOOST_CHECK( !settings.ApplyMousePresetOnce() );
-    BOOST_CHECK( input.altium_mouse_preset_applied );
+    BOOST_CHECK( input.is_mouse_preset_applied );
 }
 
 
@@ -713,7 +713,7 @@ BOOST_AUTO_TEST_CASE( AnExistingConfigurationThatHadThePresetIsLeftAlone )
     COMMON_SETTINGS::INPUT& input = settings.m_Input;
 
     // The user took the preset once and then chose their own wheel and buttons
-    input.altium_mouse_preset_applied = true;
+    input.is_mouse_preset_applied = true;
     input.touchpad_mode = TOUCHPAD_MODE::NATIVE_GESTURES;
     input.scroll_modifier_zoom = 0;
     input.drag_middle = MOUSE_DRAG_ACTION::NONE;

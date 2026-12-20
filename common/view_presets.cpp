@@ -28,11 +28,11 @@
 
 bool ApplyDefaultColorThemeOnce( APP_SETTINGS_BASE& aSettings )
 {
-    if( aSettings.m_AltiumColorThemeApplied )
+    if( aSettings.m_IsColorThemeApplied )
         return false;
 
     aSettings.m_ColorTheme = ViewPresetThemeId( VIEW_PRESET_2D::TRANSPARENT_2D );
-    aSettings.m_AltiumColorThemeApplied = true;
+    aSettings.m_IsColorThemeApplied = true;
     return true;
 }
 
