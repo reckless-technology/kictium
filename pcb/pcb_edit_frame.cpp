@@ -256,8 +256,9 @@ public:
 
     void OnDeactivate() override
     {
-        // Leaving the board ends the command in progress, so no tool ever runs against a hidden canvas
-        m_frame->GetToolManager()->RunAction( ACTIONS::cancelInteractive );
+        // Leaving the board ends the command in progress, so no tool ever runs against a hidden canvas. This is the
+        // tool-cancel event a board reload sends, not Esc's action, so a paused pour ends instead of resuming (#907)
+        m_frame->GetToolManager()->DeactivateTool();
     }
 
     bool RequestClose() override
