@@ -263,10 +263,12 @@ BOOST_AUTO_TEST_CASE( UnfoldFromBusIsUpdatedForABusAndNeverForAWire )
     int                  updateCount = 0;
     UPDATE_COUNTING_MENU unfoldMenu( &updateCount );
     unfoldMenu.SetTitle( wxGetTranslation( wxString::FromUTF8( SCH_CONTEXT_SLOT::BUS_UNFOLD ) ) );
+    unfoldMenu.SetSlotName( SCH_CONTEXT_SLOT::BUS_UNFOLD );
 
+    // As the selection tool's filler does, by slot name (#808)
     CONDITIONAL_SLOT_FILLER fillSlot = [&]( const MENU_DEF& aSlot ) -> ACTION_MENU*
     {
-        return aSlot.m_label == unfoldMenu.GetTitle() ? &unfoldMenu : nullptr;
+        return aSlot.m_slot == unfoldMenu.GetSlotName() ? &unfoldMenu : nullptr;
     };
 
     std::unique_ptr<CONDITIONAL_MENU> menu(

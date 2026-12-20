@@ -253,6 +253,7 @@ public:
             ACTION_MENU( true )
     {
         SetTitle( _( "Net Chain..." ) );
+        SetSlotName( SCH_CONTEXT_SLOT::NET_CHAIN );
     }
 
 protected:
@@ -742,21 +743,10 @@ CONDITIONAL_MENU* SCH_SELECTION_TOOL::idleContextMenu()
 
     if( !m_idleContextMenu )
     {
-        // A slot shows the submenu that another tool made for KiCad's own menu, found by its title
+        // A slot shows the submenu that another tool made for KiCad's own menu, found by its slot name
         CONDITIONAL_SLOT_FILLER fillSlot = [this]( const MENU_DEF& aSlot ) -> ACTION_MENU*
         {
-            for( std::shared_ptr<ACTION_MENU>& subMenu : GetToolMenu().GetSubMenus() )
-            {
-                subMenu->UpdateTitle();
-
-                if( subMenu->GetTitle() == aSlot.m_label )
-                    return subMenu.get();
-            }
-
-            // Every slot names a submenu this editor's tools add in Init, so a miss means a title changed
-            wxFAIL_MSG(
-                    wxString::Format( wxS( "No submenu titled '%s' for a right-click menu slot" ), aSlot.m_label ) );
-            return nullptr;
+            return FindSlotSubMenu( GetToolMenu().GetSubMenus(), aSlot );
         };
 
         m_idleContextMenu.reset( BuildConditionalMenu( SchContextMenu( editFrame, this ), this, fillSlot ) );

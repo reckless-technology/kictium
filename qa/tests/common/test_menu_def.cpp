@@ -27,6 +27,10 @@
 
 #include "menu_tree_checks.h"
 
+#include <memory>
+#include <string>
+#include <vector>
+
 // MENU_DEF, its walkers and the builders that turn a tree into menus (Altium-style note, 5.4), on small
 // synthetic trees. The editors' real trees are checked in qa_sch and qa_pcb, where their actions are linked.
 
@@ -464,6 +468,47 @@ BOOST_AUTO_TEST_CASE( TheConditionalMenuKeepsEachEntrysCondition )
     BOOST_CHECK_EQUAL( menu->FindItemByPosition( 1 )->GetId(), ACTIONS::redo.GetUIId() );
     BOOST_CHECK( menu->FindItemByPosition( 2 )->IsSeparator() );
     BOOST_CHECK_EQUAL( menu->FindItemByPosition( 3 )->GetItemLabel(), wxS( "&Other" ) );
+}
+
+
+/**
+ * A right-click slot finds the submenu that fills it by the slot's name, never by the title, which a translation or a
+ * new wording can change (#808). A clone, as a shown menu is, keeps the name.
+ */
+BOOST_AUTO_TEST_CASE( ASlotFindsItsSubmenuByNameNotTitle )
+{
+    KI_TEST::DISPLAY_FOR_WIDGETS display;
+
+    if( !display.IsAvailable() )
+    {
+        BOOST_TEST_MESSAGE( "Skipping test - no display available" );
+        return;
+    }
+
+    using M = MENU_DEF;
+
+    auto unit = std::make_shared<ACTION_MENU>( true );
+    unit->SetTitle( wxS( "Unite du symbole" ) ); // translated: matches neither the slot's label nor its name
+    unit->SetSlotName( "Symbol Unit" );
+
+    auto helpers = std::make_shared<ACTION_MENU>( true );
+    helpers->SetTitle( wxS( "Symbol Unit" ) ); // the slot's label, but no slot name: not the slot's submenu
+
+    std::vector<std::shared_ptr<ACTION_MENU>> subMenus = { helpers, unit };
+
+    BOOST_CHECK( FindSlotSubMenu( subMenus, M::Slot( wxS( "Symbol Unit" ), "Symbol Unit" ) ) == unit.get() );
+
+    std::unique_ptr<ACTION_MENU> clone( unit->Clone() );
+    BOOST_CHECK_EQUAL( clone->GetSlotName(), std::string( "Symbol Unit" ) );
+
+    // No submenu carries the name: nothing is shown, and a build with wx assertions says so
+    M missing = M::Slot( wxS( "Body Style" ), "Body Style" );
+
+#if wxDEBUG_LEVEL > 0
+    CHECK_WX_ASSERT( FindSlotSubMenu( subMenus, missing ) );
+#else
+    BOOST_CHECK( !FindSlotSubMenu( subMenus, missing ) );
+#endif
 }
 
 

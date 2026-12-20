@@ -36,7 +36,8 @@ class PCB_SELECTION_TOOL;
  */
 MENU_DEF PcbContextMenu( PCB_EDIT_FRAME* aFrame, PCB_SELECTION_TOOL* aSelectionTool );
 
-/// The titles of the submenus KiCad's tools build at run time that the tree's slots show, which are the slots' names.
+/// The names of the slots that show submenus KiCad's tools build at run time. Each submenu carries its slot's name
+/// (ACTION_MENU::SetSlotName()), which FindSlotSubMenu() matches; the names are the submenus' untranslated titles.
 namespace PCB_CONTEXT_SLOT
 {
 constexpr const char* NET_CHAINS = "Net Chains...";

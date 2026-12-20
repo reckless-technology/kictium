@@ -23,6 +23,12 @@
 #include <tool/tool_action.h>
 #include <widgets/wx_menubar.h>
 
+#include <memory>
+#include <vector>
+
+#include <wx/debug.h>
+#include <wx/string.h>
+
 
 ACTION_MENU* BuildActionMenu( const MENU_DEF& aSubmenu, TOOL_INTERACTIVE* aTool, const MENU_SLOT_FILLER& aFillSlot )
 {
@@ -104,6 +110,25 @@ CONDITIONAL_MENU* BuildConditionalMenu( const MENU_DEF& aSubmenu, TOOL_INTERACTI
     }
 
     return menu;
+}
+
+
+ACTION_MENU* FindSlotSubMenu( const std::vector<std::shared_ptr<ACTION_MENU>>& aSubMenus, const MENU_DEF& aSlot )
+{
+    ACTION_MENU* found = nullptr;
+
+    for( const std::shared_ptr<ACTION_MENU>& subMenu : aSubMenus )
+    {
+        subMenu->UpdateTitle();
+
+        if( !found && !aSlot.m_slot.empty() && subMenu->GetSlotName() == aSlot.m_slot )
+            found = subMenu.get();
+    }
+
+    // Every slot names a submenu the editor's tools add in Init, so a miss means a menu lost its slot name
+    wxASSERT_MSG( found, wxString::Format( wxS( "No submenu fills the right-click menu slot '%s'" ),
+                                           wxString::FromUTF8( aSlot.m_slot ) ) );
+    return found;
 }
 
 
