@@ -61,10 +61,18 @@ def case( session, arguments ):
     # Ctrl+click highlights the net and dims the rest, and the heads-up display says what it is
     session.click( *SIG_TRACK, modifier = 'ctrl' )
     session.move( *session.position( 'pcb', 'canvas_center' ) )
+
+    # Waited for rather than read once: on a loaded machine the screen can be still before the dimming is drawn. If it
+    # never comes, the board and heads-up display are saved, to show whether the net was highlighted at all (#889)
+    try:
+        harness.wait_for( lambda: luma( session.pixel( *OTHER_TRACK ) ) < luma( copper ) - 10, 15,
+                          'Ctrl+click to dim the other net' )
+    except harness.CaseFailure:
+        session.capture( 'not_dimmed', BOARD_REGION )
+        session.capture( 'not_dimmed_heads_up', HEADS_UP_REGION )
+        raise
+
     session.wait_idle()
-    dimmed = session.pixel( *OTHER_TRACK )
-    session.check( luma( dimmed ) < luma( copper ) - 10,
-                   'the other net did not dim: %s against %s' % ( dimmed, copper ) )
     session.check( luma( session.pixel( *SIG_TRACK ) ) >= luma( copper ), 'the highlighted net dimmed' )
     session.check_picture( 'highlight', BOARD_REGION )
     session.check_picture( 'highlight_heads_up', HEADS_UP_REGION )
