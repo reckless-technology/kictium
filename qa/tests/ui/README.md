@@ -21,6 +21,9 @@ cannot find them skips.
 `Xvfb`, `xdotool` and ImageMagick (`import`, `compare`, `convert`), and Python 3. On Debian or Ubuntu:
 `apt install xvfb xdotool imagemagick`. When any of them is missing, or the platform is not Linux, every case exits
 with code 77, which `ctest` reports as **skipped** (`SKIP_RETURN_CODE`), so a machine without them still passes.
+The cases that close a window (`close_window`) also need python-xlib, which `qa/tests/requirements.txt` installs.
+CI sets `KICAD_UI_NO_SKIP=1`, which turns a skip into a failure: on the gate, a case that cannot run has not passed
+(#821).
 
 ## How a case runs (what makes it deterministic)
 

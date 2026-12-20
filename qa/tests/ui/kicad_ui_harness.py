@@ -22,7 +22,8 @@ A case is a Python script that builds a UiSession, drives the editor with keys a
 either as state (the window title, a saved file, a settings file) or as pixels (a screenshot compared against a stored
 reference). See README.md in this directory.
 
-Exit codes follow ctest: 0 passed, 1 failed, 77 skipped (the SKIP_RETURN_CODE the CMake file sets).
+Exit codes follow ctest: 0 passed, 1 failed, 77 skipped (the SKIP_RETURN_CODE the CMake file sets). With
+KICAD_UI_NO_SKIP=1, as CI sets it, a skip is a failure: the gate must run every case, not pass one it could not run.
 """
 
 import argparse
@@ -1889,6 +1890,10 @@ def run_case( case_function, case_name, extra_arguments = None, demo = 'pic_prog
         with UiSession( full_name, arguments.build_dir, arguments.source_dir, arguments.output_dir, demo ) as session:
             case_function( session, arguments )
     except Skip as reason:
+        if os.environ.get( 'KICAD_UI_NO_SKIP' ) == '1':
+            print( 'FAIL: skipped, and KICAD_UI_NO_SKIP=1 forbids it: %s' % reason )
+            return EXIT_FAIL
+
         print( 'SKIP: %s' % reason )
         return EXIT_SKIP
     except ( CaseFailure, subprocess.TimeoutExpired ) as failure:
