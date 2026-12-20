@@ -39,29 +39,6 @@
 #include <wx/intl.h>
 
 
-// On macOS, wxWidgets moves a Preferences item into the application menu, and the bar has two (Tools and Options). The
-// one at the end of Tools is kept out of the menus there, with its separator, so the one moved is the one in Options
-// and Tools does not end in a separator. It stays in the tree as a key-only entry, so `T` `P` works on every platform.
-static bool isNotMacOS()
-{
-#ifdef __WXMAC__
-    return false;
-#else
-    return true;
-#endif
-}
-
-
-static MENU_DEF keyOnlyOnMacOS( const MENU_DEF& aEntry )
-{
-#ifdef __WXMAC__
-    return aEntry.KeyOnly();
-#else
-    return aEntry;
-#endif
-}
-
-
 MENU_DEF SchPlaceMenu()
 {
     using M = MENU_DEF;
@@ -331,8 +308,8 @@ MENU_DEF SchMenuBar()
                               } ),
               M::Item( _( "Calc&ulator Tools" ), ACTIONS::showCalculatorTools ),
               M::Slot( _( "External Plugins" ), SCH_MENU_SLOT::PLUGINS ),
-              M::Separator().When( isNotMacOS ),
-              keyOnlyOnMacOS( M::Item( _( "&Preferences..." ), ACTIONS::openPreferences ) ) } );
+              M::Separator().When( M::IsNotMacOS ),
+              M::Item( _( "&Preferences..." ), ACTIONS::openPreferences ).KeyOnlyOnMacOS() } );
 
     M reports = M::Submenu( _( "&Reports" ),
                             { M::Item( _( "B&ill of Materials..." ), SCH_ACTIONS::generateBOM ),

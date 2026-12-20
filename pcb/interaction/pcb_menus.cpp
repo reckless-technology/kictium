@@ -42,19 +42,6 @@
 #include <wx/intl.h>
 
 
-// On macOS, wxWidgets moves a Preferences item into the application menu, and the bar has two (Tools and Options). The
-// one at the end of Tools is kept out of the menus there, with its separator, so the one moved is the one in Options
-// and Tools does not end in a separator. It stays in the tree as a key-only entry, so `T` `P` works on every platform.
-static bool isNotMacOS()
-{
-#ifdef __WXMAC__
-    return false;
-#else
-    return true;
-#endif
-}
-
-
 /// The polygon pours of the editor's board and of its selection: what the captions of Tools > Polygon Pours count.
 static POLYGON_POURS::COUNTS poursOf( TOOL_MANAGER* aToolManager )
 {
@@ -116,16 +103,6 @@ static MENU_DEF PolygonPoursMenu()
                         &COUNTS::m_violating ),
               pourItem( _( "Repour M&odified" ), PCB_ACTIONS::zoneFillModified, POLYGON_POURS::RepourModifiedCaption,
                         &COUNTS::m_modified ) } );
-}
-
-
-static MENU_DEF keyOnlyOnMacOS( const MENU_DEF& aEntry )
-{
-#ifdef __WXMAC__
-    return aEntry.KeyOnly();
-#else
-    return aEntry;
-#endif
 }
 
 
@@ -505,14 +482,12 @@ MENU_DEF PcbMenuBar()
     M tools = M::Submenu(
             _( "&Tools" ),
             { M::Item( _( "&Design Rule Check..." ), PCB_ACTIONS::runDRC ),
-              M::Item( _( "Reset Error &Markers" ), PCB_ACTIONS::resetErrorMarkers ),
-              PolygonPoursMenu(),
+              M::Item( _( "Reset Error &Markers" ), PCB_ACTIONS::resetErrorMarkers ), PolygonPoursMenu(),
               M::Item( _( "T&eardrops..." ), PCB_ACTIONS::editTeardrops ),
               M::Item( _( "Re-A&nnotate..." ), PCB_ACTIONS::boardReannotate ),
               M::Item( _( "Via Stitc&hing" ), PCB_ACTIONS::drawViaStitchArea ),
               M::Item( _( "&Cross Probe" ), PCB_ACTIONS::crossProbe ),
-              M::Item( _( "Cross Select Mode" ), ACTIONS::crossSelectMode ),
-              M::Separator(),
+              M::Item( _( "Cross Select Mode" ), ACTIONS::crossSelectMode ), M::Separator(),
               M::Submenu( _( "Edit &Objects" ),
                           { M::Item( _( "Extend &Graphic" ), PCB_ACTIONS::extendGraphic ),
                             M::Item( _( "&Trim Graphic" ), PCB_ACTIONS::trimGraphic ),
@@ -527,14 +502,12 @@ MENU_DEF PcbMenuBar()
                                              M::Item( _( "&Unused Pads..." ), PCB_ACTIONS::removeUnusedPads ),
                                              M::Item( _( "&Graphics..." ), PCB_ACTIONS::cleanupGraphics ),
                                              M::Item( _( "&Repair Board" ), PCB_ACTIONS::repairBoard ) } ),
-              M::Separator(),
-              M::Item( _( "&Footprint Editor" ), ACTIONS::showFootprintEditor ),
+              M::Separator(), M::Item( _( "&Footprint Editor" ), ACTIONS::showFootprintEditor ),
               M::Item( _( "Update Footprints from Librar&y..." ), PCB_ACTIONS::updateFootprints ),
               M::Item( _( "Update From PCB &Libraries..." ), PCB_ACTIONS::updateFromPcbLibraries ),
               M::Item( _( "Migrate &3D Models..." ), PCB_ACTIONS::migrate3DModels ),
               M::Item( _( "Collect 3D Model&s..." ), PCB_ACTIONS::collect3DModels ),
-              M::Item( _( "Dr&ill Groups..." ), PCB_ACTIONS::showDrillGroups ),
-              M::Separator(),
+              M::Item( _( "Dr&ill Groups..." ), PCB_ACTIONS::showDrillGroups ), M::Separator(),
               M::Submenu( _( "Gene&rators" ),
                           { M::Item( _( "&Manager" ), PCB_ACTIONS::generatorsShowManager ),
                             M::Item( _( "Regenerate &All" ), PCB_ACTIONS::regenerateAll ),
@@ -552,8 +525,7 @@ MENU_DEF PcbMenuBar()
                         M::Item( _( "&Repeat Layout..." ), PCB_ACTIONS::repeatLayout ),
                         M::Item( _( "&Update Linked Layouts..." ), PCB_ACTIONS::updateLinkedLayouts ),
                         M::Item( _( "U&nlink Layout" ), PCB_ACTIONS::unlinkLayout ) } ),
-              M::Separator(),
-              M::Item( _( "Schema&tic Editor" ), PCB_ACTIONS::showEeschema ),
+              M::Separator(), M::Item( _( "Schema&tic Editor" ), PCB_ACTIONS::showEeschema ),
               M::Item( _( "Pro&ject Manager" ), ACTIONS::showProjectManager )
                       .When(
                               []()
@@ -562,8 +534,10 @@ MENU_DEF PcbMenuBar()
                               } ),
               M::Item( _( "Calc&ulator Tools" ), ACTIONS::showCalculatorTools ),
               M::Slot( _( "External Plugins" ), PCB_MENU_SLOT::PLUGINS ),
-              M::Separator().When( isNotMacOS ),
-              keyOnlyOnMacOS( M::Item( _( "&Preferences..." ), ACTIONS::openPreferences ) ) } );
+              // The bar has a second Preferences item, in Options: on macOS that one is moved to the application menu,
+              // and this one stays a key-only entry, so `T` `P` works there too
+              M::Separator().When( M::IsNotMacOS ),
+              M::Item( _( "&Preferences..." ), ACTIONS::openPreferences ).KeyOnlyOnMacOS() } );
 
     M route = M::Submenu( _( "Ro&ute" ),
                           { M::Item( _( "Interactive Rou&ting" ), PCB_ACTIONS::routeSingleTrack ),

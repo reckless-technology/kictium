@@ -28,28 +28,6 @@
 #include <wx/intl.h>
 
 
-// On macOS, wxWidgets moves a Preferences item into the application menu: the one at the end of Tools is kept out of
-// the menus there, with its separator, and stays a key-only entry, so the keys work on every platform.
-static bool isNotMacOS()
-{
-#ifdef __WXMAC__
-    return false;
-#else
-    return true;
-#endif
-}
-
-
-static MENU_DEF keyOnlyOnMacOS( const MENU_DEF& aEntry )
-{
-#ifdef __WXMAC__
-    return aEntry.KeyOnly();
-#else
-    return aEntry;
-#endif
-}
-
-
 MENU_DEF FootprintMenuBar()
 {
     using M = MENU_DEF;
@@ -212,8 +190,8 @@ MENU_DEF FootprintMenuBar()
               M::Separator(),
               M::Slot( _( "External Plugins" ), FOOTPRINT_MENU_SLOT::PLUGINS ),
               M::Slot( _( "Language" ), FOOTPRINT_MENU_SLOT::LANGUAGES ),
-              M::Separator().When( isNotMacOS ),
-              keyOnlyOnMacOS( M::Item( _( "&Preferences..." ), ACTIONS::openPreferences ) ) } );
+              M::Separator().When( M::IsNotMacOS ),
+              M::Item( _( "&Preferences..." ), ACTIONS::openPreferences ).KeyOnlyOnMacOS() } );
 
     M reports =
             M::Submenu( _( "&Reports" ), { M::Item( _( "Footprint &Users" ), PCB_ACTIONS::showFootprintUsers ),

@@ -27,28 +27,6 @@
 #include <wx/intl.h>
 
 
-// On macOS, wxWidgets moves a Preferences item into the application menu: the one at the end of Tools is kept out of
-// the menus there, with its separator, and stays a key-only entry, so the keys work on every platform.
-static bool isNotMacOS()
-{
-#ifdef __WXMAC__
-    return false;
-#else
-    return true;
-#endif
-}
-
-
-static MENU_DEF keyOnlyOnMacOS( const MENU_DEF& aEntry )
-{
-#ifdef __WXMAC__
-    return aEntry.KeyOnly();
-#else
-    return aEntry;
-#endif
-}
-
-
 MENU_DEF SymbolMenuBar()
 {
     using M = MENU_DEF;
@@ -194,8 +172,8 @@ MENU_DEF SymbolMenuBar()
               M::Item( _( "Add to Sc&hematic" ), SCH_ACTIONS::addSymbolToSchematic ), M::Separator(),
               M::Item( _( "&Document Options..." ), SCH_ACTIONS::showLibraryOptions ), M::Separator(),
               M::Slot( _( "External Plugins" ), SYMBOL_MENU_SLOT::PLUGINS ),
-              M::Slot( _( "Language" ), SYMBOL_MENU_SLOT::LANGUAGES ), M::Separator().When( isNotMacOS ),
-              keyOnlyOnMacOS( M::Item( _( "&Preferences..." ), ACTIONS::openPreferences ) ) } );
+              M::Slot( _( "Language" ), SYMBOL_MENU_SLOT::LANGUAGES ), M::Separator().When( M::IsNotMacOS ),
+              M::Item( _( "&Preferences..." ), ACTIONS::openPreferences ).KeyOnlyOnMacOS() } );
 
     // Reports: Altium's Component Rule Check is the symbol checker; Show Datasheet is KiCad's own
     M reports = M::Submenu( _( "&Reports" ),
