@@ -57,7 +57,6 @@ constexpr int altiumId( ENUM aId )
 constexpr int RECORD_ARC = altiumId( ALTIUM_RECORD::ARC );
 constexpr int RECORD_PAD = altiumId( ALTIUM_RECORD::PAD );
 constexpr int RECORD_VIA = altiumId( ALTIUM_RECORD::VIA );
-constexpr int VIA_SUBRECORD_LENGTH = 213;
 constexpr int RECORD_TRACK = altiumId( ALTIUM_RECORD::TRACK );
 constexpr int RECORD_TEXT = altiumId( ALTIUM_RECORD::TEXT );
 constexpr int RECORD_FILL = altiumId( ALTIUM_RECORD::FILL );

@@ -85,8 +85,8 @@ public:
 
     /**
      * The number each record starts with, which names its kind: Altium writes it before the property text and
-     * the kinds this writer emits have the numbers its own files give them. BoardOutlineClearance (63) and MinimumSolderMaskSliver (53) were checked
-     * against boards Altium Designer wrote with those rules.
+     * the kinds this writer emits have the numbers its own files give them. BoardOutlineClearance (63) and
+     * MinimumSolderMaskSliver (53) were checked against boards Altium Designer wrote with those rules.
      */
     static uint16_t kindNumber( const std::string& aKind )
     {

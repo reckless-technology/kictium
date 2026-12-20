@@ -76,7 +76,7 @@
 //
 // The streams and the board, net and component records are written from what PCB_IO_ALTIUM_DESIGNER reads and from
 // the public test boards of this repository; AltiumSharp was not consulted for them. The primitives are those of the
-// library writer above.
+// primitive writer, altium_pcb_primitive_writer.cpp.
 // ---------------------------------------------------------------------------------------------------------------
 
 
@@ -452,8 +452,8 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
         style.spoke = zone->GetThermalReliefSpokeWidth();
         zoneSettings.emplace_back( style, zone->GetLocalClearance() );
 
-        // What a polygon holds of them: dead copper removal (islands "always") and the narrowest neck (the zone's minimum
-        // width); not the corner style, nor removal of islands below an area
+        // What a polygon holds of them: dead copper removal (islands "always") and the narrowest neck (the zone's
+        // minimum width); not the corner style, nor removal of islands below an area
         writer.loss( ALTIUM_PCB_LOSS::ZONE_CORNERS_AND_ISLAND_REMOVAL );
 
         const bool isHatched = zone->GetFillMode() == ZONE_FILL_MODE::HATCH_PATTERN;
@@ -919,7 +919,8 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
                            "DifferentNets" );
         }
 
-        // The clearance of a polygon is the one rule that names polygons: the most common of the zones' own, voted above
+        // The clearance of a polygon is the one rule that names polygons: the most common of the zones' own, voted
+        // above
         if( zoneClearance > 0 )
             rules.Add( "Clearance", "InPolygon", clearanceProperties( zoneClearance ), "DifferentNets" );
 
