@@ -154,6 +154,10 @@ jobs:
       # include_file_mtime and include_file_ctime: the configure writes config.h in every run, and ccache otherwise
       # distrusts a header that new (#610)
       CCACHE_SLOPPINESS: pch_defines,time_macros,include_file_mtime,include_file_ctime
+      # Depend mode: no result is keyed by preprocessed text alone. A precompiled header records its inputs' sizes, and
+      # two headers that differ only in a comment preprocess the same, so the default mode served one branch's
+      # precompiled header to another and the first object compiled against it failed (#828)
+      CCACHE_DEPEND: 'true'
     steps:
       - name: Check out
         uses: actions/checkout@v4
@@ -444,6 +448,9 @@ jobs:
       # include_file_mtime and include_file_ctime: the configure writes config.h in every run, and ccache otherwise
       # distrusts a header that new (#610, #635)
       CCACHE_SLOPPINESS: pch_defines,time_macros,include_file_mtime,include_file_ctime
+      # Depend mode: no result is keyed by preprocessed text alone, so a precompiled header built from a header that
+      # differs only in a comment is never served in its place (#828; RECKLESS.md, "CI")
+      CCACHE_DEPEND: 'true'
       HOMEBREW_NO_AUTO_UPDATE: '1'
       HOMEBREW_NO_INSTALL_CLEANUP: '1'
       # Installing what is missing never upgrades what the machine already has, which other repositories' jobs use
