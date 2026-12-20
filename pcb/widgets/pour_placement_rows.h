@@ -77,6 +77,14 @@ struct POUR_PLACEMENT_STORES
 };
 
 /**
+ * Keep what a paused pour has chosen on the board when the board changed under the pause (#906): a chosen net the board
+ * no longer has becomes No Net, and a chosen layer that is no longer one of \a aChoices' copper layers becomes the
+ * first of them. The pour being placed, if any, follows, so it never takes a net or a layer the board does not have.
+ * \a aChoices must be the board's as it is now. Return true when anything changed.
+ */
+bool KeepPourPlacementOnBoard( const POUR_PLACEMENT_CHOICES& aChoices, const POUR_PLACEMENT_STORES& aStores );
+
+/**
  * A paused pour's rows: Net, Layer and Name, then the fill rows. Choosing a net, a layer or a name sets it for the pour
  * being placed, if any, and for the pours after it; choosing a layer also makes it the editor's current layer, as in
  * Altium. A choice index out of range is ignored.

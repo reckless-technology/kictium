@@ -3932,6 +3932,9 @@ int DRAWING_TOOL::DrawZone( const TOOL_EVENT& aEvent )
                              : pourFrame        ? pourFrame->GetBoard()->GetDesignSettings().GetDefaultZoneSettings()
                                                 : ZONE_SETTINGS();
 
+    // Brings the paused pour's net and layer back onto the board as it is (#906): set while paused, run when it resumes
+    std::function<void()> keepPourOnBoard;
+
     // The paused pour's rows hold references to everything above, so they leave the panel before any of it goes, on
     // every path out of this function (#810)
     PLACEMENT_PROPERTIES_SESSION pourProperties( pourPanel );
@@ -3997,7 +4000,21 @@ int DRAWING_TOOL::DrawZone( const TOOL_EVENT& aEvent )
             return pourFrame->MessageTextFromValue( pourFrame->GetBoard()->GetDesignSettings().m_MaxError );
         };
 
-        DOCUMENT_PROPERTIES rows = BuildPourPlacementRows( PourPlacementChoices( *board ), stores );
+        // Built again at each refresh from the frame's board as it is then, so a net or a copper layer added or
+        // removed while the placement is paused (Update PCB from Schematic, Board Setup) shows, and a choice the board
+        // no longer has falls back (#906). The frame's board, not the one at the pause: the pause does not end when the
+        // board is replaced (#907)
+        keepPourOnBoard = [pourFrame, stores]()
+        {
+            KeepPourPlacementOnBoard( PourPlacementChoices( *pourFrame->GetBoard() ), stores );
+        };
+
+        PLACEMENT_ROWS rows = [pourFrame, stores]()
+        {
+            POUR_PLACEMENT_CHOICES choices = PourPlacementChoices( *pourFrame->GetBoard() );
+            KeepPourPlacementOnBoard( choices, stores );
+            return BuildPourPlacementRows( choices, stores );
+        };
 
         // The corners placed so far, which cannot change while placement is paused
         POUR_OUTLINE_FORMATS outlineFormats;
@@ -4057,6 +4074,11 @@ int DRAWING_TOOL::DrawZone( const TOOL_EVENT& aEvent )
             return;
 
         isPaused = false;
+
+        // A board changed since the last refresh of the rows leaves no choice the board does not have (#906)
+        if( keepPourOnBoard )
+            keepPourOnBoard();
+
         pauseSymbol->Hide();
         pourProperties.Hide();
         m_frame->GetCanvas()->Refresh();

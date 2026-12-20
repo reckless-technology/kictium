@@ -75,6 +75,52 @@ int PourPlacementNet( const ZONE* aPourBeingPlaced, const std::optional<int>& aC
 }
 
 
+bool KeepPourPlacementOnBoard( const POUR_PLACEMENT_CHOICES& aChoices, const POUR_PLACEMENT_STORES& aStores )
+{
+    auto hasNet = [&]( int aNet )
+    {
+        return std::find( aChoices.netCodes.begin(), aChoices.netCodes.end(), aNet ) != aChoices.netCodes.end();
+    };
+
+    auto hasLayer = [&]( PCB_LAYER_ID aLayer )
+    {
+        return std::find( aChoices.layers.begin(), aChoices.layers.end(), aLayer ) != aChoices.layers.end();
+    };
+
+    bool isChanged = false;
+
+    if( aStores.chosenNet && aStores.chosenNet->has_value() && !hasNet( **aStores.chosenNet ) )
+    {
+        *aStores.chosenNet = NETINFO_LIST::UNCONNECTED;
+        isChanged = true;
+    }
+
+    // A board always has copper layers; with none listed there is nothing to fall back to
+    if( aStores.layer && !aChoices.layers.empty() && !hasLayer( *aStores.layer ) )
+    {
+        *aStores.layer = aChoices.layers.front();
+        isChanged = true;
+    }
+
+    if( ZONE* zone = aStores.pourBeingPlaced ? aStores.pourBeingPlaced() : nullptr )
+    {
+        if( !hasNet( zone->GetNetCode() ) )
+        {
+            zone->SetNetCode( NETINFO_LIST::UNCONNECTED );
+            isChanged = true;
+        }
+
+        if( !aChoices.layers.empty() && !hasLayer( zone->GetLayer() ) )
+        {
+            zone->SetLayer( aChoices.layers.front() );
+            isChanged = true;
+        }
+    }
+
+    return isChanged;
+}
+
+
 DOCUMENT_PROPERTIES BuildPourPlacementRows( const POUR_PLACEMENT_CHOICES& aChoices,
                                             const POUR_PLACEMENT_STORES&  aStores )
 {

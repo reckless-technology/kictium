@@ -20,6 +20,7 @@
 #include <widgets/placement_properties_session.h>
 
 #include <stdexcept>
+#include <utility>
 #include <vector>
 
 #include <wx/string.h>
@@ -32,29 +33,44 @@ namespace
 struct RECORDING_HOST : public PLACEMENT_PROPERTIES_HOST
 {
     std::vector<wxString> calls;
+    PLACEMENT_ROWS        rows;
     size_t                rowCount = 0;
 
-    void ShowPlacementProperties( const wxString& aTitle, DOCUMENT_PROPERTIES aRows, DOCUMENT_TABLE ) override
+    void ShowPlacementProperties( const wxString& aTitle, PLACEMENT_ROWS aRows, DOCUMENT_TABLE ) override
     {
         calls.push_back( wxS( "show " ) + aTitle );
-        rowCount = aRows.size();
+        rows = std::move( aRows );
+        refresh();
     }
 
     void HidePlacementProperties() override
     {
         calls.push_back( wxS( "hide" ) );
+        rows = nullptr;
         rowCount = 0;
     }
+
+    /// Build the rows again, as the panel does at each refresh
+    void refresh() { rowCount = rows ? rows().size() : 0; }
 };
 
 
-DOCUMENT_PROPERTIES oneRow()
+DOCUMENT_PROPERTY nameRow()
 {
-    return { DOCUMENT_PROPERTY::Info( wxS( "Polygon Pour" ), wxS( "pourName" ), wxS( "Name" ),
-                                      []()
-                                      {
-                                          return wxString( wxS( "GND" ) );
-                                      } ) };
+    return DOCUMENT_PROPERTY::Info( wxS( "Polygon Pour" ), wxS( "pourName" ), wxS( "Name" ),
+                                    []()
+                                    {
+                                        return wxString( wxS( "GND" ) );
+                                    } );
+}
+
+
+PLACEMENT_ROWS oneRow()
+{
+    return []() -> DOCUMENT_PROPERTIES
+    {
+        return { nameRow() };
+    };
 }
 } // namespace
 
@@ -132,6 +148,37 @@ BOOST_AUTO_TEST_CASE( ASecondPauseShowsAgainAndIsTakenOffAtTheEnd )
     std::vector<wxString> expected = { wxS( "show Polygon Pour" ), wxS( "hide" ), wxS( "show Polygon Pour" ),
                                        wxS( "hide" ) };
     BOOST_CHECK_EQUAL_COLLECTIONS( host.calls.begin(), host.calls.end(), expected.begin(), expected.end() );
+}
+
+
+// The panel builds the rows again at each refresh, so they follow what they are built from: a paused pour's nets and
+// layers, which another command may change while it is paused (#906)
+BOOST_AUTO_TEST_CASE( TheRowsAreBuiltAgainAtEachRefresh )
+{
+    RECORDING_HOST host;
+    size_t         rowsNow = 1;
+    int            builds = 0;
+
+    {
+        PLACEMENT_PROPERTIES_SESSION session( &host );
+        session.Show( wxS( "Polygon Pour" ),
+                      [&]()
+                      {
+                          ++builds;
+                          return DOCUMENT_PROPERTIES( rowsNow, nameRow() );
+                      } );
+        BOOST_CHECK_EQUAL( host.rowCount, 1u );
+
+        rowsNow = 3;
+        host.refresh();
+        BOOST_CHECK_EQUAL( host.rowCount, 3u );
+        BOOST_CHECK_EQUAL( builds, 2 );
+    }
+
+    // Off the panel, nothing builds them again
+    host.refresh();
+    BOOST_CHECK_EQUAL( host.rowCount, 0u );
+    BOOST_CHECK_EQUAL( builds, 2 );
 }
 
 

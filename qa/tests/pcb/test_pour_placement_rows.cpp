@@ -24,6 +24,7 @@
 #include <qa_utils/wx_utils/unit_test_utils.h>
 
 #include <board.h>
+#include <lset.h>
 #include <netinfo.h>
 #include <widgets/pour_placement_rows.h>
 #include <zone.h>
@@ -49,7 +50,11 @@ const DOCUMENT_PROPERTY& row( const DOCUMENT_PROPERTIES& aRows, const wxString& 
 
 struct FIXTURE
 {
-    BOARD                 board;
+    BOARD board;
+
+    /// Nets taken off the board, which the caller of BOARD::Remove owns; they outlive the pour that may point at one
+    std::vector<std::unique_ptr<NETINFO_ITEM>> removedNets;
+
     std::unique_ptr<ZONE> pour; ///< the pour under way, once its first corner is placed
     bool                  isPourPlaced = false;
     std::set<int>         highlightedNets;
@@ -85,7 +90,23 @@ struct FIXTURE
         return net->GetNetCode();
     }
 
-    DOCUMENT_PROPERTIES Rows()
+    /// Take the net \a aNetCode off the board, as Update PCB from Schematic does
+    void removeNet( int aNetCode )
+    {
+        NETINFO_ITEM* net = board.FindNet( aNetCode );
+        BOOST_REQUIRE( net );
+        board.Remove( net );
+        removedNets.emplace_back( net );
+    }
+
+    /// Leave the board with \a aCount copper layers, as Board Setup does
+    void setCopperLayers( int aCount )
+    {
+        board.SetCopperLayerCount( aCount );
+        board.SetEnabledLayers( ( board.GetEnabledLayers() & ~LSET::AllCuMask() ) | LSET::AllCuMask( aCount ) );
+    }
+
+    POUR_PLACEMENT_STORES Stores()
     {
         POUR_PLACEMENT_STORES stores;
         stores.pourBeingPlaced = [this]()
@@ -128,8 +149,10 @@ struct FIXTURE
             return wxString( wxS( "0.005 mm" ) );
         };
 
-        return BuildPourPlacementRows( PourPlacementChoices( board ), stores );
+        return stores;
     }
+
+    DOCUMENT_PROPERTIES Rows() { return BuildPourPlacementRows( PourPlacementChoices( board ), Stores() ); }
 };
 
 
@@ -276,6 +299,67 @@ BOOST_AUTO_TEST_CASE( TheNameIsThePoursOnceItIsPlacedElseTheNextPours )
     nameRow.setText( wxS( "Shield" ) );
     BOOST_CHECK( name == wxS( "Shield" ) );
     BOOST_CHECK( pour->GetZoneName() == wxS( "Shield" ) );
+}
+
+
+// A paused pour's rows are built again from the board at each refresh (#906): a net or a copper layer added or removed
+// while paused, by Update PCB from Schematic or Board Setup, shows in the choices
+BOOST_AUTO_TEST_CASE( RowsBuiltAgainFollowTheBoardsNetsAndLayers )
+{
+    const int ground2 = addNet( wxS( "GND2" ) );
+    removeNet( vcc );
+    setCopperLayers( 2 );
+
+    DOCUMENT_PROPERTIES rows = Rows();
+
+    const std::vector<wxString> netNames = { wxS( "No Net" ), wxS( "GND" ), wxS( "GND2" ), wxS( "SIG" ) };
+    BOOST_CHECK( strings( row( rows, POUR_PLACEMENT_KEYS::NET ).choices ) == netNames );
+    BOOST_CHECK_EQUAL( row( rows, POUR_PLACEMENT_KEYS::LAYER ).choices.size(), 2u );
+
+    // A choice picks the net it names in the list as it is now
+    row( rows, POUR_PLACEMENT_KEYS::NET ).setIndex( 2 );
+    BOOST_REQUIRE( chosenNet.has_value() );
+    BOOST_CHECK_EQUAL( *chosenNet, ground2 );
+}
+
+
+// What a paused pour has chosen stays on the board (#906): a net the board no longer has becomes No Net, a layer that
+// is no longer a copper layer becomes the first, and the pour under way follows, so it never takes either
+BOOST_AUTO_TEST_CASE( AChoiceTheBoardNoLongerHasFallsBack )
+{
+    isPourPlaced = true;
+    chosenNet = signal;
+    layer = In1_Cu;
+
+    // Still on the board: nothing changes
+    BOOST_CHECK( !KeepPourPlacementOnBoard( PourPlacementChoices( board ), Stores() ) );
+    BOOST_CHECK_EQUAL( *chosenNet, signal );
+    BOOST_CHECK_EQUAL( layer, In1_Cu );
+    BOOST_CHECK_EQUAL( pour->GetNetCode(), signal );
+    BOOST_CHECK_EQUAL( pour->GetLayer(), In1_Cu );
+
+    // The net goes: No Net, for the next pour and the pour under way; the layer stays
+    removeNet( signal );
+    BOOST_CHECK( KeepPourPlacementOnBoard( PourPlacementChoices( board ), Stores() ) );
+    BOOST_CHECK_EQUAL( *chosenNet, NETINFO_LIST::UNCONNECTED );
+    BOOST_CHECK_EQUAL( pour->GetNetCode(), NETINFO_LIST::UNCONNECTED );
+    BOOST_CHECK_EQUAL( layer, In1_Cu );
+    BOOST_CHECK_EQUAL( pour->GetLayer(), In1_Cu );
+
+    // The inner layers go: the first copper layer, for both
+    setCopperLayers( 2 );
+    BOOST_CHECK( KeepPourPlacementOnBoard( PourPlacementChoices( board ), Stores() ) );
+    BOOST_CHECK_EQUAL( layer, F_Cu );
+    BOOST_CHECK_EQUAL( pour->GetLayer(), F_Cu );
+
+    // Already on the board: nothing more to do
+    BOOST_CHECK( !KeepPourPlacementOnBoard( PourPlacementChoices( board ), Stores() ) );
+
+    // Nothing chosen yet keeps nothing chosen: the net shown then is the highlighted one's, or No Net
+    chosenNet.reset();
+    isPourPlaced = false;
+    BOOST_CHECK( !KeepPourPlacementOnBoard( PourPlacementChoices( board ), Stores() ) );
+    BOOST_CHECK( !chosenNet.has_value() );
 }
 
 

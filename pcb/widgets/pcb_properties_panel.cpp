@@ -896,17 +896,17 @@ SELECTION PCB_PROPERTIES_PANEL::filterOutReadOnlyGenChildren( const SELECTION& a
 
 wxString PCB_PROPERTIES_PANEL::documentTitle()
 {
-    return m_placementRows.empty() ? _( "Board" ) : m_placementTitle;
+    return IsShowingPlacementProperties() ? m_placementTitle : _( "Board" );
 }
 
 
 DOCUMENT_TABLE PCB_PROPERTIES_PANEL::documentTable()
 {
-    return m_placementRows.empty() ? DOCUMENT_TABLE() : m_placementTable;
+    return IsShowingPlacementProperties() ? m_placementTable : DOCUMENT_TABLE();
 }
 
 
-void PCB_PROPERTIES_PANEL::ShowPlacementProperties( const wxString& aTitle, DOCUMENT_PROPERTIES aRows,
+void PCB_PROPERTIES_PANEL::ShowPlacementProperties( const wxString& aTitle, PLACEMENT_ROWS aRows,
                                                     DOCUMENT_TABLE aTable )
 {
     m_placementTitle = aTitle;
@@ -918,10 +918,10 @@ void PCB_PROPERTIES_PANEL::ShowPlacementProperties( const wxString& aTitle, DOCU
 
 void PCB_PROPERTIES_PANEL::HidePlacementProperties()
 {
-    if( m_placementRows.empty() )
+    if( !IsShowingPlacementProperties() )
         return;
 
-    m_placementRows.clear();
+    m_placementRows = nullptr;
     m_placementTable = {};
     UpdateData();
 }
@@ -929,8 +929,9 @@ void PCB_PROPERTIES_PANEL::HidePlacementProperties()
 
 DOCUMENT_PROPERTIES PCB_PROPERTIES_PANEL::documentProperties()
 {
-    if( !m_placementRows.empty() )
-        return m_placementRows;
+    // Built again at each refresh, so a paused placement's choices follow the board (#906)
+    if( IsShowingPlacementProperties() )
+        return m_placementRows();
 
     // Only the board editor has a board of its own to show; the footprint editor falls back to the footprint
     if( !m_frame->IsType( FRAME_PCB_EDITOR ) || !m_frame->GetBoard() || !m_frame->GetToolManager() )
