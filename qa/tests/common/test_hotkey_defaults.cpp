@@ -623,16 +623,14 @@ BOOST_AUTO_TEST_CASE( TheRightClickSettingIsOnUnlessSetExplicitly )
 BOOST_AUTO_TEST_CASE( ShiftCtrlClickAddsANetToTheHighlight )
 {
     // Ctrl+click highlighting on, as the default table's preset sets it
-    BOOST_CHECK( SELECTION_TOOL::IsHighlightAddModifier( true, true, true, true ) );
+    BOOST_CHECK( SELECTION_TOOL::IsHighlightAddModifier( true, true, true ) );
 
-    // Stock KiCad keeps the subtractive selection Shift+Ctrl+click always gave, with the setting on or off
-    BOOST_CHECK( !SELECTION_TOOL::IsHighlightAddModifier( true, true, true, false ) );
-    BOOST_CHECK( !SELECTION_TOOL::IsHighlightAddModifier( true, true, false, false ) );
-    BOOST_CHECK( !SELECTION_TOOL::IsHighlightAddModifier( true, true, false, true ) );
+    // With Ctrl+click highlighting off, Shift+Ctrl+click keeps the subtractive selection it always gave
+    BOOST_CHECK( !SELECTION_TOOL::IsHighlightAddModifier( true, true, false ) );
 
     // Neither Ctrl alone nor Shift alone
-    BOOST_CHECK( !SELECTION_TOOL::IsHighlightAddModifier( true, false, true, true ) );
-    BOOST_CHECK( !SELECTION_TOOL::IsHighlightAddModifier( false, true, true, true ) );
+    BOOST_CHECK( !SELECTION_TOOL::IsHighlightAddModifier( true, false, true ) );
+    BOOST_CHECK( !SELECTION_TOOL::IsHighlightAddModifier( false, true, true ) );
 }
 
 

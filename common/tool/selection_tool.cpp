@@ -44,10 +44,9 @@ SELECTION_TOOL::SELECTION_TOOL( const std::string& aName ) :
 {
 }
 
-bool SELECTION_TOOL::IsHighlightAddModifier( bool aCtrlState, bool aShiftState, bool aIsCtrlClickHighlight,
-                                             bool aIsAltiumProfile )
+bool SELECTION_TOOL::IsHighlightAddModifier( bool aCtrlState, bool aShiftState, bool aIsCtrlClickHighlight )
 {
-    return aIsAltiumProfile && aIsCtrlClickHighlight && aCtrlState && aShiftState;
+    return aIsCtrlClickHighlight && aCtrlState && aShiftState;
 }
 
 
@@ -65,7 +64,7 @@ void SELECTION_TOOL::setModifiersState( bool aShiftState, bool aCtrlState, bool 
     {
         m_exclusive_or = false;
         m_highlight_modifier = aCtrlState && !aShiftState;
-        m_highlight_add_modifier = IsHighlightAddModifier( aCtrlState, aShiftState, true, true );
+        m_highlight_add_modifier = IsHighlightAddModifier( aCtrlState, aShiftState, true );
     }
     else
     {

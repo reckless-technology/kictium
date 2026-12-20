@@ -309,7 +309,7 @@ COMMON_SETTINGS::COMMON_SETTINGS() :
     m_params.emplace_back(
             new PARAM<int>( "input.key_sequence_hint_delay_ms", &m_Input.key_sequence_hint_delay_ms, 300, 0, 5000 ) );
 
-    // 0 is off, 1 is on; -1, which older files hold for "follow the profile", is on as well
+    // 0 is off, 1 is on; -1, which files from when there was an interaction profile hold, is on as well
     m_params.emplace_back( new PARAM<int>( "input.right_click_cancels", &m_Input.right_click_cancels, 1, -1, 1 ) );
 
     m_params.emplace_back(
@@ -420,7 +420,7 @@ COMMON_SETTINGS::COMMON_SETTINGS() :
 
     const BOARD_OPACITY_DEFAULTS defaultOpacity;
 
-    // -1 follows the profile (the transparent 2D look in the Altium-style profile, none in stock), 0 is off, 1 is on
+    // 1 is on, 0 is off; -1, which files from when there was an interaction profile hold, is on as well
     m_params.emplace_back(
             new PARAM<int>( "project_defaults.board_opacity.profile_look", &m_BoardOpacityProfileLook, 1, -1, 1 ) );
 

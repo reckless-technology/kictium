@@ -532,7 +532,7 @@ public:
      */
     bool BeginKeySequence( const TOOL_ACTION& aRoot );
 
-    /// The controller of the key sequences, or null while none has been started (always, with the stock profile).
+    /// The controller of the key sequences, or null until a root action first runs.
     KEY_SEQUENCE_CONTROLLER* GetKeySequenceController() const { return m_keySequence.get(); }
 
     VECTOR2D GetMenuCursorPos() const { return m_menuCursor; }

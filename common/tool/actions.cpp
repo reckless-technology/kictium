@@ -652,7 +652,7 @@ TOOL_ACTION ACTIONS::duplicate( TOOL_ACTION_ARGS()
                                         .Tooltip( _( "Duplicates the selected item(s)" ) )
                                         .Icon( BITMAPS::duplicate ) );
 
-// Nudge: the selection moves one grid step, without the move tool. The stock profile gives them no key
+// Nudge: the selection moves one grid step, without the move tool. Their keys come from the default hotkey table
 TOOL_ACTION ACTIONS::nudgeUp( TOOL_ACTION_ARGS()
                                       .Name( "common.Interactive.nudgeUp" )
                                       .Scope( AS_GLOBAL )
@@ -1824,8 +1824,7 @@ TOOL_ACTION ACTIONS::showProperties( TOOL_ACTION_ARGS()
                                              .ToolbarState( TOOLBAR_STATE::TOGGLE )
                                              .Icon( BITMAPS::tools ) );
 
-// The panel actions of the Altium-style profile (Altium-style note, 5.11). They have no key of their own: the
-// profile table binds them.
+// The panel actions (Altium-style note, 5.11). They have no key of their own: the default hotkey table binds them.
 TOOL_ACTION ACTIONS::showSelectionFilter( TOOL_ACTION_ARGS()
                                                   .Name( "common.Control.showSelectionFilter" )
                                                   .Scope( AS_GLOBAL )

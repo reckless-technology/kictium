@@ -36,8 +36,8 @@ class wxActivateEvent;
  * Runs the key sequences of one tool manager (Altium-style note, 5.3): the state machine, the hint timer, the
  * keys shown in the status bar and the hint popup.
  *
- * The tool manager makes one the first time a root action runs, so with the stock profile (no root has a key) none
- * exists and key dispatch is the stock path.
+ * The tool manager makes one the first time a root action runs; until then none exists and key dispatch is KiCad's
+ * own path.
  */
 class KEY_SEQUENCE_CONTROLLER : public wxEvtHandler
 {

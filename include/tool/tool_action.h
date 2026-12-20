@@ -210,7 +210,7 @@ public:
      * Make the action a context alias: a hotkey that reaches it, while its tool is running, runs \a aTarget instead.
      *
      * An alias lets a key mean one thing idle and another inside a command without changing the target, which is
-     * global. It has no default key, so the stock profile never reaches it.
+     * global. It has no key of its own: the default hotkey table gives it one.
      */
     TOOL_ACTION_ARGS& ForwardTo( const TOOL_ACTION& aTarget )
     {
@@ -412,8 +412,7 @@ public:
     TOOL_ACTION_SCOPE GetScope() const { return m_scope; }
 
     /**
-     * The action a hotkey that reaches this one runs instead (the Altium-style behavior's context aliases), or nullptr
-     * for an ordinary action.
+     * The action a hotkey that reaches this one runs instead (a context alias), or nullptr for an ordinary action.
      */
     const TOOL_ACTION* GetForwardTarget() const { return m_forwardTarget; }
 
