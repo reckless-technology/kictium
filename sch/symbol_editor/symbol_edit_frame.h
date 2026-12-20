@@ -787,8 +787,7 @@ private:
                                       //   multiple body styles)
     SYMBOL_TREE_PANE* m_treePane;     // symbol search tree widget
     /// What the SCH Library panel asks of the editor (#891). Destroyed before the panel, which goes with the base
-    /// window; the panel asks it only from its commands and its follow, and neither runs once the frame is being
-    /// destroyed (the follow is dropped with the frame)
+    /// window, so the destructor detaches the panel from it first (PANEL_SCH_LIBRARY::DetachHost)
     std::unique_ptr<SCH_LIBRARY_PANEL_HOST> m_schLibraryPanelHost;
     PANEL_SCH_LIBRARY*                      m_schLibraryPanel;
     PANEL_SYMBOL_MODELS*                    m_symbolModelsPanel;

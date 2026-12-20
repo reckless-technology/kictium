@@ -32,6 +32,8 @@
 #include <widgets/sch_library_panel_host.h>
 
 #include <wx/frame.h>
+#include <wx/listctrl.h>
+#include <wx/window.h>
 
 // The SCH Library panel driven through a fake host, with no symbol editor (#891): what it lists as it follows the
 // editor, its mask and its choice, and what Delete, Edit and Place ask of the editor.
@@ -65,16 +67,22 @@ public:
         m_hashes[aLibrary]++;
     }
 
-    bool LibraryExists( const wxString& aNickname ) const override { return m_libraries.count( aNickname ) > 0; }
+    bool LibraryExists( const wxString& aNickname ) const override
+    {
+        m_queryCount++;
+        return m_libraries.count( aNickname ) > 0;
+    }
 
     int LibraryHash( const wxString& aNickname ) const override
     {
+        m_queryCount++;
         auto found = m_hashes.find( aNickname );
         return found == m_hashes.end() ? -1 : found->second;
     }
 
     std::vector<const LIB_SYMBOL*> LibrarySymbols( const wxString& aNickname ) const override
     {
+        m_queryCount++;
         std::vector<const LIB_SYMBOL*> symbols;
         auto                           found = m_libraries.find( aNickname );
 
@@ -87,9 +95,17 @@ public:
         return symbols;
     }
 
-    LIB_ID TargetLibId() const override { return m_target; }
+    LIB_ID TargetLibId() const override
+    {
+        m_queryCount++;
+        return m_target;
+    }
 
-    bool IsEditing( const LIB_ID& aId ) const override { return m_isEditingSomething && aId == m_editing; }
+    bool IsEditing( const LIB_ID& aId ) const override
+    {
+        m_queryCount++;
+        return m_isEditingSomething && aId == m_editing;
+    }
 
     bool LoadSymbol( const LIB_ID& aId ) override
     {
@@ -136,6 +152,7 @@ public:
     bool                                                         m_canOpenSchematic = true;
     bool                                                         m_isDeleteConfirmed = true;
     std::vector<wxString>                                        m_calls;
+    mutable int m_queryCount = 0; ///< the questions asked, which change nothing
 };
 
 
@@ -158,6 +175,32 @@ std::vector<wxString> list( std::initializer_list<const wchar_t*> aNames )
         listed.push_back( name );
 
     return listed;
+}
+
+
+/// The panel's symbol list
+wxListCtrl* findListCtrl( wxWindow* aWindow )
+{
+    for( wxWindow* child : aWindow->GetChildren() )
+    {
+        if( wxListCtrl* listCtrl = dynamic_cast<wxListCtrl*>( child ) )
+            return listCtrl;
+
+        if( wxListCtrl* listCtrl = findListCtrl( child ) )
+            return listCtrl;
+    }
+
+    return nullptr;
+}
+
+
+/// Send the list's own event for its row \a aIndex, as the list does when it is clicked, cleared or destroyed
+void sendListEvent( wxListCtrl& aListCtrl, wxEventType aType, long aIndex )
+{
+    wxListEvent event( aType, aListCtrl.GetId() );
+    event.SetEventObject( &aListCtrl );
+    event.m_itemIndex = aIndex;
+    aListCtrl.GetEventHandler()->ProcessEvent( event );
 }
 
 
@@ -337,6 +380,47 @@ BOOST_FIXTURE_TEST_CASE( PlaceOpensTheSchematicEditorThenPlaces, PANEL_FIXTURE )
     m_panel->AddSymbol();
     expected = { wxS( "tree Passives:" ), actionName( SCH_ACTIONS::newSymbol ) };
     BOOST_CHECK( m_host.m_calls == expected );
+}
+
+
+BOOST_FIXTURE_TEST_CASE( ADetachedPanelAsksTheHostNothing, PANEL_FIXTURE )
+{
+    follow( wxS( "Passives" ), wxS( "R" ) );
+
+    wxListCtrl* listCtrl = findListCtrl( m_panel );
+    BOOST_REQUIRE( listCtrl );
+
+    // Attached, the list's selection event reaches the host, so the same event below would too
+    m_host.m_calls.clear();
+    sendListEvent( *listCtrl, wxEVT_LIST_ITEM_SELECTED, 0 );
+    BOOST_CHECK( m_host.m_calls == list( { L"tree Passives:C" } ) );
+
+    // What the symbol editor's destructor does first
+    m_panel->DetachHost();
+    m_host.m_calls.clear();
+    m_host.m_queryCount = 0;
+
+    // The list's own events, as it may send them while it is cleared or destroyed
+    sendListEvent( *listCtrl, wxEVT_LIST_ITEM_SELECTED, 1 );
+    sendListEvent( *listCtrl, wxEVT_LIST_ITEM_ACTIVATED, 1 );
+
+    // A follow, with the target in another library and the library shown changed
+    m_host.m_target = LIB_ID( wxS( "Logic" ), wxS( "74HC125" ) );
+    m_host.AddSymbol( wxS( "Passives" ), wxS( "D" ) );
+    m_panel->FollowEditor();
+    m_panel->ReloadLibrary();
+
+    // Each command
+    m_panel->ShowSelectedProperties();
+    m_panel->PlaceSelected();
+    m_panel->AddSymbol();
+    m_panel->DeleteSelected();
+    m_panel->EditSelected();
+
+    BOOST_CHECK( m_host.m_calls.empty() );
+    BOOST_CHECK_EQUAL( m_host.m_queryCount, 0 );
+    BOOST_CHECK( m_panel->GetLibraryNickname() == wxS( "Passives" ) );
+    BOOST_CHECK( names( *m_panel ) == list( { L"C", L"L", L"R" } ) );
 }
 
 
