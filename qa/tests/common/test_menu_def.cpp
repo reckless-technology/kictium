@@ -279,6 +279,7 @@ BOOST_AUTO_TEST_CASE( TheActionMenuHasTheTreesLabelsSeparatorsAndSubmenus )
                              {
                                  BOOST_CHECK_EQUAL( aSlot, "languages" );
                                  aParent.Append( wxID_ANY, aNode.m_label );
+                                 return true;
                              } ) );
 
     BOOST_CHECK_EQUAL( menu->GetTitle(), wxS( "&Edit" ) );
@@ -306,6 +307,73 @@ BOOST_AUTO_TEST_CASE( TheActionMenuHasTheTreesLabelsSeparatorsAndSubmenus )
 
     // The slot's filler put its entry where the slot stands
     BOOST_CHECK_EQUAL( itemAt( 4 )->GetItemLabel(), wxS( "&Language" ) );
+}
+
+
+// A slot that no filler fills leaves its place empty, which no one would notice in a menu bar: a new slot name the
+// frame does not know yet, or a typo. Building the menu reports it (#838). wxWidgets keeps its assertions in release
+// builds unless wxDEBUG_LEVEL is set to 0, so this fires in every build Kictium makes; the case says so if not.
+BOOST_AUTO_TEST_CASE( ASlotNoFillerFillsIsReported )
+{
+    KI_TEST::DISPLAY_FOR_WIDGETS display;
+
+    if( !display.IsAvailable() )
+    {
+        BOOST_TEST_MESSAGE( "Skipping test - no display available" );
+        return;
+    }
+
+    using M = MENU_DEF;
+
+    ACTION_MANAGER actionManager( nullptr );
+
+    const MENU_DEF menu =
+            M::Submenu( wxS( "&File" ), { M::Item( wxS( "&Undo" ), ACTIONS::undo ), M::Slot( wxS( "&Known" ), "known" ),
+                                          M::Slot( wxS( "&Unknown" ), "unknown" ) } );
+
+    std::vector<std::string> asked;
+
+    MENU_SLOT_FILLER fillKnown = [&]( const std::string& aSlot, const MENU_DEF& aNode, ACTION_MENU& aParent )
+    {
+        asked.push_back( aSlot );
+
+        if( aSlot != "known" )
+            return false;
+
+        aParent.Append( wxID_ANY, aNode.m_label );
+        return true;
+    };
+
+    // Every slot is filled: no report
+    const MENU_DEF               known = M::Submenu( wxS( "&File" ), { M::Slot( wxS( "&Known" ), "known" ) } );
+    std::unique_ptr<ACTION_MENU> filled( BuildActionMenu( known, nullptr, fillKnown ) );
+    BOOST_CHECK_EQUAL( filled->GetMenuItemCount(), 1u );
+
+    asked.clear();
+
+#if wxDEBUG_LEVEL > 0
+    CHECK_WX_ASSERT( delete BuildActionMenu( menu, nullptr, fillKnown ) );
+
+    // No filler at all, on a tree that has slots, is the same mistake
+    CHECK_WX_ASSERT( delete BuildActionMenu( menu, nullptr ) );
+#else
+    BOOST_TEST_MESSAGE( "wx assertions are off in this build: an unfilled slot is only left empty" );
+    std::unique_ptr<ACTION_MENU> partial( BuildActionMenu( menu, nullptr, fillKnown ) );
+    BOOST_CHECK_EQUAL( partial->GetMenuItemCount(), 2u );
+#endif
+
+    // The filler was asked for both slots, in the tree's order
+    BOOST_REQUIRE_GE( asked.size(), 2u );
+    BOOST_CHECK_EQUAL( asked[0], "known" );
+    BOOST_CHECK_EQUAL( asked[1], "unknown" );
+}
+
+
+BOOST_AUTO_TEST_CASE( TheCommonSlotNamesAreThePlainNames )
+{
+    // The four editors' trees name these slots, through their own aliases; FillCommonMenuSlot() fills them
+    BOOST_CHECK_EQUAL( std::string( COMMON_MENU_SLOT::PLUGINS ), "plugins" );
+    BOOST_CHECK_EQUAL( std::string( COMMON_MENU_SLOT::LANGUAGES ), "languages" );
 }
 
 

@@ -44,8 +44,8 @@ const std::vector<std::pair<const TOOL_ACTION*, wxUniChar>>& SymbolSequenceRoots
 namespace SYMBOL_MENU_SLOT
 {
 constexpr const char* CLOSE = "close";
-constexpr const char* PLUGINS = "plugins";
-constexpr const char* LANGUAGES = "languages";
+constexpr const char* PLUGINS = COMMON_MENU_SLOT::PLUGINS;
+constexpr const char* LANGUAGES = COMMON_MENU_SLOT::LANGUAGES;
 constexpr const char* MODES = "modes"; ///< Tools > Mode ▸: the symbol's modes (body styles), built as the menu opens
 } // namespace SYMBOL_MENU_SLOT
 

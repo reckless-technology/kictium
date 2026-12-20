@@ -53,8 +53,8 @@ namespace SCH_MENU_SLOT
 {
 constexpr const char* OPEN_RECENT = "open-recent";
 constexpr const char* EXIT = "exit";
-constexpr const char* PLUGINS = "plugins";
-constexpr const char* LANGUAGES = "languages";
+constexpr const char* PLUGINS = COMMON_MENU_SLOT::PLUGINS;
+constexpr const char* LANGUAGES = COMMON_MENU_SLOT::LANGUAGES;
 } // namespace SCH_MENU_SLOT
 
 #endif // SCH_MENUS_H

@@ -372,7 +372,7 @@ WX_MENUBAR* SCH_EDIT_FRAME::createMenuBar( TOOL_INTERACTIVE* aTool )
         if( aSlot == SCH_MENU_SLOT::OPEN_RECENT )
         {
             if( !Kiface().IsSingle() )
-                return;
+                return true;
 
             FILE_HISTORY& fileHistory = GetFileHistory();
 
@@ -397,23 +397,12 @@ WX_MENUBAR* SCH_EDIT_FRAME::createMenuBar( TOOL_INTERACTIVE* aTool )
         {
             aParent.AddQuitOrClose( &Kiface(), _( "Schematic Editor" ) );
         }
-        else if( aSlot == SCH_MENU_SLOT::PLUGINS )
+        else
         {
-            ACTION_MENU* plugins = new ACTION_MENU( false, aTool );
-            plugins->SetTitle( aNode.m_label );
-            plugins->SetIcon( BITMAPS::puzzle_piece );
-
-            if( Pgm().GetCommonSettings()->m_Api.enable_server && AddApiPluginMenuItems( plugins ) > 0 )
-                plugins->AppendSeparator();
-
-            plugins->Add( ACTIONS::pluginsReload );
-            plugins->Add( ACTIONS::pluginsShowFolder );
-            aParent.Add( plugins );
+            return FillCommonMenuSlot( *this, aTool, aSlot, aNode, aParent );
         }
-        else if( aSlot == SCH_MENU_SLOT::LANGUAGES )
-        {
-            AddMenuLanguageList( &aParent, aTool );
-        }
+
+        return true;
     };
 
     WX_MENUBAR* menuBar = BuildMenuBar( SchMenuBar(), aTool, fillSlot );

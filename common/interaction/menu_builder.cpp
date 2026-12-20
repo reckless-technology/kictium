@@ -18,6 +18,12 @@
 
 #include <menu_def.h>
 
+#include <bitmaps.h>
+#include <eda_draw_frame.h>
+#include <pgm_base.h>
+#include <settings/common_settings.h>
+#include <tool/actions.h>
+
 #include <tool/action_menu.h>
 #include <tool/conditional_menu.h>
 #include <tool/tool_action.h>
@@ -32,7 +38,8 @@
 
 ACTION_MENU* BuildActionMenu( const MENU_DEF& aSubmenu, TOOL_INTERACTIVE* aTool, const MENU_SLOT_FILLER& aFillSlot )
 {
-    ACTION_MENU* menu = new ACTION_MENU( false, aTool );
+    // Held until it is returned, so that a failed assertion, which a test turns into an exception, frees it
+    std::unique_ptr<ACTION_MENU> menu = std::make_unique<ACTION_MENU>( false, aTool );
     menu->SetTitle( aSubmenu.m_label );
 
     for( const MENU_DEF& entry : aSubmenu.m_children )
@@ -46,8 +53,11 @@ ACTION_MENU* BuildActionMenu( const MENU_DEF& aSubmenu, TOOL_INTERACTIVE* aTool,
         }
         else if( entry.IsSlot() )
         {
-            if( aFillSlot )
-                aFillSlot( entry.m_slot, entry, *menu );
+            // A slot no filler knows would leave its place empty with no other sign: a new slot name, or a typo
+            [[maybe_unused]] const bool isFilled = aFillSlot && aFillSlot( entry.m_slot, entry, *menu );
+
+            wxASSERT_MSG( isFilled, wxString::Format( wxS( "No filler fills the menu slot '%s'" ),
+                                                      wxString::FromUTF8( entry.m_slot ) ) );
         }
         else if( entry.IsAction() )
         {
@@ -69,7 +79,35 @@ ACTION_MENU* BuildActionMenu( const MENU_DEF& aSubmenu, TOOL_INTERACTIVE* aTool,
     // popup is already sized, so text added then widens the menu only from its second opening (#755)
     menu->UpdateAll();
 
-    return menu;
+    return menu.release();
+}
+
+
+bool FillCommonMenuSlot( EDA_DRAW_FRAME& aFrame, TOOL_INTERACTIVE* aTool, const std::string& aSlot,
+                         const MENU_DEF& aNode, ACTION_MENU& aParent )
+{
+    if( aSlot == COMMON_MENU_SLOT::PLUGINS )
+    {
+        ACTION_MENU* plugins = new ACTION_MENU( false, aTool );
+        plugins->SetTitle( aNode.m_label );
+        plugins->SetIcon( BITMAPS::puzzle_piece );
+
+        if( Pgm().GetCommonSettings()->m_Api.enable_server && aFrame.AddApiPluginMenuItems( plugins ) > 0 )
+            plugins->AppendSeparator();
+
+        plugins->Add( ACTIONS::pluginsReload );
+        plugins->Add( ACTIONS::pluginsShowFolder );
+        aParent.Add( plugins );
+        return true;
+    }
+
+    if( aSlot == COMMON_MENU_SLOT::LANGUAGES )
+    {
+        aFrame.AddMenuLanguageList( &aParent, aTool );
+        return true;
+    }
+
+    return false;
 }
 
 
