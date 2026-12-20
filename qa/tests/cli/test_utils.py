@@ -21,6 +21,7 @@
 import pytest
 import utils
 import os
+from pathlib import Path
 
 @pytest.mark.parametrize("image1,image2,expected",
                           [
@@ -43,3 +44,24 @@ def test_images_are_equal(image1: str, image2: str, expected: bool):
     image2 = os.path.join( resources_path, image2 )
     assert utils.images_are_equal( image2, image1 ) == expected
     assert utils.images_are_equal( image1, image2 ) == expected
+
+
+def test_project_files_come_from_a_private_copy( kitest, tmp_path ):
+    """kicad-cli locks the project of a file it exports, so parallel workers must not share a source project."""
+    schematic = kitest.get_data_file_path( "cli/basic_test/basic_test.kicad_sch" )
+    board = kitest.get_data_file_path( "cli/basic_test/basic_test.kicad_pcb" )
+    shared = Path( __file__ ).resolve().parents[2] / "data" / "cli" / "basic_test" / "basic_test.kicad_sch"
+
+    assert tmp_path in schematic.parents
+    assert schematic.parent == board.parent
+    assert ( schematic.parent / "basic_test.kicad_pro" ).is_file()
+    assert schematic != shared
+
+    # A flat directory shared by many projects is copied by name, not whole
+    flat = kitest.get_data_file_path( "pcb/issue5830.kicad_pcb" )
+    assert tmp_path in flat.parents
+    assert sorted( path.name for path in flat.parent.iterdir() ) == [ "issue5830.kicad_pcb", "issue5830.kicad_prl",
+                                                                     "issue5830.kicad_pro" ]
+
+    # A file with no project of its own is used where it is
+    assert tmp_path not in kitest.get_data_file_path( "cli/basic_test/basic_test.netlist.pads" ).parents

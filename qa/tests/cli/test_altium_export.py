@@ -27,6 +27,7 @@ Designer itself.
 import os
 import re
 import shutil
+import sys
 from pathlib import Path
 
 import pytest
@@ -35,6 +36,14 @@ from conftest import KiTestFixture
 
 
 DEMO_DIRECTORY = Path( __file__ ).resolve().parents[3] / "demos" / "pic_programmer"
+
+
+@pytest.fixture( autouse=True )
+def private_demo_project( kitest: KiTestFixture, monkeypatch ):
+    """Export from a copy of the demo project that only this test uses: kicad-cli locks the project it exports, and
+    the parallel workers of the other tests here would race on the lock file in the shared source directory."""
+    monkeypatch.setattr( sys.modules[__name__], "DEMO_DIRECTORY",
+                         kitest.copy_project_of( DEMO_DIRECTORY / "pic_programmer.kicad_pro" ).parent )
 
 
 def read_sexpr( text: str ):
