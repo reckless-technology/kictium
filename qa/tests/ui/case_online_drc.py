@@ -218,6 +218,11 @@ def move_about( pointer, area, until ):
 
 def whole_board_case( session ):
     session.demo = LARGE_DEMO
+
+    # This scenario times the interface thread (no move may wait over a limit), and the suite's check of the history
+    # text after every edit (#897) formats this large board whole there after each change, so it is off here. The
+    # other scenarios keep it
+    session.is_history_text_checked = False
     session.env['KICAD_ENABLE_WXTRACE'] = '1'
     session.env['WXTRACE'] = TRACE_MASKS
 
