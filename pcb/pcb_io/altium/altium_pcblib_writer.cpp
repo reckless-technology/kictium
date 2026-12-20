@@ -23,6 +23,7 @@
 
 #include "altium_pcblib_writer.h"
 #include "altium_pcbdoc_writer.h"
+#include "altium_parser_pcb.h"
 #include "altium_pcb_losses.h"
 
 #include <algorithm>
@@ -50,6 +51,7 @@
 #include <netinfo.h>
 #include <font/font.h>
 #include <footprint.h>
+#include <io/altium/altium_writer_primitives.h>
 #include <io/altium/compound_file_writer.h>
 #include <ki_exception.h>
 #include <lseq.h>
@@ -84,14 +86,29 @@ namespace
 /// An Altium coordinate is a tenth of a micro-inch
 constexpr double NANOMETERS_PER_ALTIUM_UNIT = 2.54;
 
-constexpr int RECORD_ARC = 1;
-constexpr int RECORD_PAD = 2;
-constexpr int RECORD_VIA = 3;
+using ALTIUM_WRITING::BYTES;
+using ALTIUM_WRITING::isLatin1;
+using ALTIUM_WRITING::propertyBlock;
+using ALTIUM_WRITING::stringBlock;
+using ALTIUM_WRITING::toShortLatin1;
+using ALTIUM_WRITING::zlibCompress;
+
+/// The value of one of the importer's ids (altium_parser_pcb.h), as the writer puts it in a record: the writer and the
+/// reader take each id from the one enum, so that they cannot disagree (#840)
+template <typename ENUM>
+constexpr int altiumId( ENUM aId )
+{
+    return static_cast<int>( aId );
+}
+
+constexpr int RECORD_ARC = altiumId( ALTIUM_RECORD::ARC );
+constexpr int RECORD_PAD = altiumId( ALTIUM_RECORD::PAD );
+constexpr int RECORD_VIA = altiumId( ALTIUM_RECORD::VIA );
 constexpr int VIA_SUBRECORD_LENGTH = 213;
-constexpr int RECORD_TRACK = 4;
-constexpr int RECORD_TEXT = 5;
-constexpr int RECORD_FILL = 6;
-constexpr int RECORD_REGION = 11;
+constexpr int RECORD_TRACK = altiumId( ALTIUM_RECORD::TRACK );
+constexpr int RECORD_TEXT = altiumId( ALTIUM_RECORD::TEXT );
+constexpr int RECORD_FILL = altiumId( ALTIUM_RECORD::FILL );
+constexpr int RECORD_REGION = altiumId( ALTIUM_RECORD::REGION );
 
 /// Not a record of the file: the poured copper of a polygon, which a board keeps in the stream Regions6
 constexpr int RECORD_POURED_REGION = 0x100 + RECORD_REGION;
@@ -104,32 +121,39 @@ constexpr int POUR_RETREAT = 200;
 /// grown by it as well, so that a chord of the corner never comes nearer the keep-out than the rule
 constexpr int KEEP_OUT_ARC_ERROR = 500;
 
-constexpr int ALTIUM_TOP = 1;
-constexpr int ALTIUM_BOTTOM = 32;
-constexpr int ALTIUM_MULTI_LAYER = 74;
-constexpr int ALTIUM_KEEP_OUT_LAYER = 56;
-constexpr int ALTIUM_FIRST_MECHANICAL = 57;
+constexpr int ALTIUM_TOP = altiumId( ALTIUM_LAYER::TOP_LAYER );
+constexpr int ALTIUM_BOTTOM = altiumId( ALTIUM_LAYER::BOTTOM_LAYER );
+constexpr int ALTIUM_MULTI_LAYER = altiumId( ALTIUM_LAYER::MULTI_LAYER );
+constexpr int ALTIUM_KEEP_OUT_LAYER = altiumId( ALTIUM_LAYER::KEEP_OUT_LAYER );
+constexpr int ALTIUM_FIRST_MECHANICAL = altiumId( ALTIUM_LAYER::MECHANICAL_1 );
 constexpr int MECHANICAL_SLOTS = 16;
 
-constexpr int PAD_SHAPE_CIRCLE = 1;
-constexpr int PAD_SHAPE_RECT = 2;
-constexpr int PAD_SHAPE_OCTAGON = 3;
-constexpr int PAD_SHAPE_ROUND_RECT = 9;
+constexpr int PAD_SHAPE_CIRCLE = altiumId( ALTIUM_PAD_SHAPE::CIRCLE );
+constexpr int PAD_SHAPE_RECT = altiumId( ALTIUM_PAD_SHAPE::RECT );
+constexpr int PAD_SHAPE_OCTAGON = altiumId( ALTIUM_PAD_SHAPE::OCTAGONAL );
+constexpr int PAD_SHAPE_ROUND_RECT = altiumId( ALTIUM_PAD_SHAPE_ALT::ROUNDRECT ); ///< an alternate shape only
 
-constexpr int PAD_MODE_SIMPLE = 0;
-constexpr int PAD_MODE_TOP_MIDDLE_BOTTOM = 1;
-constexpr int PAD_MODE_FULL_STACK = 2;
+constexpr int PAD_MODE_SIMPLE = altiumId( ALTIUM_PAD_MODE::SIMPLE );
+constexpr int PAD_MODE_TOP_MIDDLE_BOTTOM = altiumId( ALTIUM_PAD_MODE::TOP_MIDDLE_BOTTOM );
+constexpr int PAD_MODE_FULL_STACK = altiumId( ALTIUM_PAD_MODE::FULL_STACK );
 
-constexpr int MODE_RULE = 1;
-constexpr int MODE_MANUAL = 2;
+constexpr int MODE_RULE = altiumId( ALTIUM_MODE::RULE );
+constexpr int MODE_MANUAL = altiumId( ALTIUM_MODE::MANUAL );
+
+// The values Altium's files hold, whichever enum gives them: a change to the enums that moved one would change the
+// files the writer makes, and the files it can read back
+static_assert( RECORD_ARC == 1 && RECORD_PAD == 2 && RECORD_VIA == 3 && RECORD_TRACK == 4 && RECORD_TEXT == 5
+               && RECORD_FILL == 6 && RECORD_REGION == 11 );
+static_assert( ALTIUM_TOP == 1 && ALTIUM_BOTTOM == 32 && ALTIUM_MULTI_LAYER == 74 && ALTIUM_KEEP_OUT_LAYER == 56
+               && ALTIUM_FIRST_MECHANICAL == 57 );
+static_assert( PAD_SHAPE_CIRCLE == 1 && PAD_SHAPE_RECT == 2 && PAD_SHAPE_OCTAGON == 3 && PAD_SHAPE_ROUND_RECT == 9 );
+static_assert( PAD_MODE_SIMPLE == 0 && PAD_MODE_TOP_MIDDLE_BOTTOM == 1 && PAD_MODE_FULL_STACK == 2 );
+static_assert( MODE_RULE == 1 && MODE_MANUAL == 2 );
 
 constexpr uint16_t FLAGS_SAVED_UNLOCKED = 0x000C;
 constexpr uint16_t FLAG_TENT_TOP = 0x0020;
 constexpr uint16_t FLAG_TENT_BOTTOM = 0x0040;
 constexpr uint16_t FLAG_KEEPOUT = 0x0200;
-
-constexpr int MAX_STRING_LENGTH = 255;
-
 
 int32_t toAltium( int aNanometers )
 {
@@ -140,128 +164,6 @@ int32_t toAltium( int aNanometers )
 double toAltiumDouble( double aNanometers )
 {
     return aNanometers / NANOMETERS_PER_ALTIUM_UNIT;
-}
-
-
-/// A growing little-endian byte buffer
-class BYTES
-{
-public:
-    BYTES& U8( uint32_t aValue )
-    {
-        m_bytes.push_back( static_cast<uint8_t>( aValue ) );
-        return *this;
-    }
-
-    BYTES& U16( uint32_t aValue )
-    {
-        U8( aValue );
-        U8( aValue >> 8 );
-        return *this;
-    }
-
-    BYTES& U32( uint32_t aValue )
-    {
-        U16( aValue );
-        U16( aValue >> 16 );
-        return *this;
-    }
-
-    BYTES& I32( int32_t aValue ) { return U32( static_cast<uint32_t>( aValue ) ); }
-
-    BYTES& F64( double aValue )
-    {
-        uint64_t bits;
-        std::memcpy( &bits, &aValue, sizeof( bits ) );
-        U32( static_cast<uint32_t>( bits ) );
-        U32( static_cast<uint32_t>( bits >> 32 ) );
-        return *this;
-    }
-
-    BYTES& Raw( const std::vector<uint8_t>& aBytes )
-    {
-        m_bytes.insert( m_bytes.end(), aBytes.begin(), aBytes.end() );
-        return *this;
-    }
-
-    BYTES& Raw( const uint8_t* aBytes, size_t aCount )
-    {
-        m_bytes.insert( m_bytes.end(), aBytes, aBytes + aCount );
-        return *this;
-    }
-
-    BYTES& Zeros( size_t aCount )
-    {
-        m_bytes.insert( m_bytes.end(), aCount, 0 );
-        return *this;
-    }
-
-    /// A subrecord: its length, then its bytes
-    BYTES& Block( const std::vector<uint8_t>& aPayload )
-    {
-        U32( static_cast<uint32_t>( aPayload.size() ) );
-        return Raw( aPayload );
-    }
-
-    size_t Size() const { return m_bytes.size(); }
-
-    const std::vector<uint8_t>& Data() const { return m_bytes; }
-
-private:
-    std::vector<uint8_t> m_bytes;
-};
-
-
-/// The bytes of a string as Altium's single-byte records hold them: Latin-1, anything else a question mark
-std::string latin1( const wxString& aText )
-{
-    std::string text;
-
-    for( wxUniChar character : aText )
-    {
-        unsigned long code = character.GetValue();
-        text.push_back( code < 256 ? static_cast<char>( code ) : '?' );
-
-        if( text.size() >= MAX_STRING_LENGTH )
-            break;
-    }
-
-    return text;
-}
-
-
-bool isLatin1( const wxString& aText )
-{
-    for( wxUniChar character : aText )
-    {
-        if( character.GetValue() > 255 )
-            return false;
-    }
-
-    return true;
-}
-
-
-/// A string block: the length of the block, a length byte and the characters
-std::vector<uint8_t> stringBlock( const wxString& aText )
-{
-    std::string text = latin1( aText );
-    BYTES       block;
-    block.U32( static_cast<uint32_t>( text.size() + 1 ) );
-    block.U8( static_cast<uint32_t>( text.size() ) );
-    block.Raw( reinterpret_cast<const uint8_t*>( text.data() ), text.size() );
-    return block.Data();
-}
-
-
-/// A property block: the length, then the text and a terminating zero
-std::vector<uint8_t> propertyBlock( const std::string& aText )
-{
-    BYTES block;
-    block.U32( static_cast<uint32_t>( aText.size() + 1 ) );
-    block.Raw( reinterpret_cast<const uint8_t*>( aText.data() ), aText.size() );
-    block.U8( 0 );
-    return block.Data();
 }
 
 
@@ -276,15 +178,15 @@ std::string altiumLayerName( int aLayer )
 
     switch( aLayer )
     {
-    case 32: return "BOTTOM";
-    case 33: return "TOPOVERLAY";
-    case 34: return "BOTTOMOVERLAY";
-    case 35: return "TOPPASTE";
-    case 36: return "BOTTOMPASTE";
-    case 37: return "TOPSOLDER";
-    case 38: return "BOTTOMSOLDER";
-    case 56: return "KEEPOUT";
-    case 74: return "MULTILAYER";
+    case altiumId( ALTIUM_LAYER::BOTTOM_LAYER ): return "BOTTOM";
+    case altiumId( ALTIUM_LAYER::TOP_OVERLAY ): return "TOPOVERLAY";
+    case altiumId( ALTIUM_LAYER::BOTTOM_OVERLAY ): return "BOTTOMOVERLAY";
+    case altiumId( ALTIUM_LAYER::TOP_PASTE ): return "TOPPASTE";
+    case altiumId( ALTIUM_LAYER::BOTTOM_PASTE ): return "BOTTOMPASTE";
+    case altiumId( ALTIUM_LAYER::TOP_SOLDER ): return "TOPSOLDER";
+    case altiumId( ALTIUM_LAYER::BOTTOM_SOLDER ): return "BOTTOMSOLDER";
+    case altiumId( ALTIUM_LAYER::KEEP_OUT_LAYER ): return "KEEPOUT";
+    case altiumId( ALTIUM_LAYER::MULTI_LAYER ): return "MULTILAYER";
     default: break;
     }
 
@@ -2192,7 +2094,7 @@ std::string textProperty( const std::string& aKey, const wxString& aValue )
     clean.Replace( wxS( "\r" ), wxS( " " ) );
 
     if( isLatin1( clean ) )
-        return "|" + aKey + "=" + latin1( clean );
+        return "|" + aKey + "=" + toShortLatin1( clean );
 
     return "|%UTF8%" + aKey + "=" + std::string( clean.utf8_str() );
 }
@@ -2201,7 +2103,7 @@ std::string textProperty( const std::string& aKey, const wxString& aValue )
 /// A property the reader reads as a Unicode string: the Latin-1 text, and the character codes if it needs more
 std::string unicodeProperty( const std::string& aKey, const wxString& aValue, bool& aHasUnicode )
 {
-    std::string text = "|" + aKey + "=" + latin1( aValue );
+    std::string text = "|" + aKey + "=" + toShortLatin1( aValue );
 
     if( !isLatin1( aValue ) )
     {
@@ -2454,21 +2356,6 @@ std::string guidText( const std::string& aSeed )
     return text + "}";
 }
 
-
-/// What Altium keeps a model in: the STEP text, compressed with zlib
-std::vector<uint8_t> zlibCompressed( const std::vector<char>& aData )
-{
-    wxMemoryOutputStream sink;
-
-    {
-        wxZlibOutputStream zlibStream( sink );
-        zlibStream.Write( aData.data(), aData.size() );
-    }
-
-    std::vector<uint8_t> result( sink.GetLength() );
-    sink.CopyTo( result.data(), result.size() );
-    return result;
-}
 
 /// The properties that give a polygon or the board its outline: a vertex at a time, a point or an arc
 std::string vertexProperties( const std::vector<OUTLINE_VERTEX>& aVertices )
@@ -3711,9 +3598,9 @@ std::vector<uint8_t> ALTIUM_PCBLIB_WRITER::Serialize( const std::vector<const FO
 
             for( const FOOTPRINT* footprint : aFootprints )
             {
-                table += "Name=" + latin1( footprint->GetFPID().GetLibItemName().wx_str() )
+                table += "Name=" + toShortLatin1( footprint->GetFPID().GetLibItemName().wx_str() )
                          + "|Pad Count=" + std::to_string( footprint->Pads().size() )
-                         + "|Height=0|Description=" + latin1( footprint->GetLibDescription() ) + "\r\n";
+                         + "|Height=0|Description=" + toShortLatin1( footprint->GetLibDescription() ) + "\r\n";
             }
 
             file.AddStorage( "Library/ComponentParamsTOC" );
@@ -3774,7 +3661,7 @@ std::vector<uint8_t> ALTIUM_PCBLIB_WRITER::Serialize( const std::vector<const FO
             file.AddStorage( keys[i] );
             file.AddStream( keys[i] + "/Header", BYTES().U32( static_cast<uint32_t>( count ) ).Data() );
 
-            std::string parameters = "|PATTERN=" + latin1( name ) + "|HEIGHT=0mil";
+            std::string parameters = "|PATTERN=" + toShortLatin1( name ) + "|HEIGHT=0mil";
 
             if( !isLatin1( name ) )
             {
@@ -3787,7 +3674,7 @@ std::vector<uint8_t> ALTIUM_PCBLIB_WRITER::Serialize( const std::vector<const FO
             }
 
             wxString description = footprint.GetLibDescription();
-            parameters += isLatin1( description ) ? "|DESCRIPTION=" + latin1( description )
+            parameters += isLatin1( description ) ? "|DESCRIPTION=" + toShortLatin1( description )
                                                   : "|%UTF8%DESCRIPTION=" + std::string( description.utf8_str() );
             parameters += "|ITEMGUID=|REVISIONGUID=";
             file.AddStream( keys[i] + "/Parameters", propertyBlock( parameters ) );
@@ -3834,7 +3721,7 @@ std::vector<uint8_t> ALTIUM_PCBLIB_WRITER::Serialize( const std::vector<const FO
         file.AddStream( "Library/Models/Data", modelBodies.ModelRecords() );
 
         for( size_t i = 0; i < modelBodies.m_models.size(); i++ )
-            file.AddStream( "Library/Models/" + std::to_string( i ), zlibCompressed( modelBodies.m_models[i].data ) );
+            file.AddStream( "Library/Models/" + std::to_string( i ), zlibCompress( modelBodies.m_models[i].data ) );
 
         return file.ToBuffer();
     }
@@ -4966,7 +4853,7 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
             addStream( "Models", static_cast<uint32_t>( modelBodies.m_models.size() ), modelBodies.ModelRecords() );
 
             for( size_t i = 0; i < modelBodies.m_models.size(); i++ )
-                file.AddStream( "Models/" + std::to_string( i ), zlibCompressed( modelBodies.m_models[i].data ) );
+                file.AddStream( "Models/" + std::to_string( i ), zlibCompress( modelBodies.m_models[i].data ) );
         }
 
         // The streams a board has and this step does not fill, empty as Altium writes them when there is nothing

@@ -51,6 +51,7 @@
 #include <font/font.h>
 #include <font/outline_font.h>
 #include <io/altium/altium_project_file.h>
+#include <io/altium/altium_writer_primitives.h>
 #include <io/altium/compound_file_writer.h>
 #include <ki_exception.h>
 #include <lib_symbol.h>
@@ -210,35 +211,6 @@ inline int lineStyleIndex( LINE_STYLE aStyle )
 }
 
 
-inline std::string toLatin1( const wxString& aText, bool& aIsLossless )
-{
-    std::string result;
-    aIsLossless = true;
-
-    for( wxUniChar ch : aText )
-    {
-        if( ch.GetValue() < 0x100 )
-        {
-            result.push_back( static_cast<char>( ch.GetValue() ) );
-        }
-        else
-        {
-            result.push_back( '?' );
-            aIsLossless = false;
-        }
-    }
-
-    return result;
-}
-
-
-inline void appendLittleEndian( std::vector<uint8_t>& aBytes, uint32_t aValue, int aCount )
-{
-    for( int i = 0; i < aCount; i++ )
-        aBytes.push_back( ( aValue >> ( 8 * i ) ) & 0xFF );
-}
-
-
 /**
  * A text of KiCad's as Altium states it, for the texts whose special strings the importer turns into variables.
  * KiCad's variables become Altium's special strings ("${ALTIUM_VALUE}" is "=VALUE"), the text between them
@@ -395,41 +367,11 @@ public:
     /// An angle in degrees, formatted without regard to the locale
     void AddAngle( const std::string& aKey, double aDegrees ) { AddRaw( aKey, fmt::format( "{:.9f}", aDegrees ) ); }
 
-    std::vector<uint8_t> ToBlock() const
-    {
-        std::vector<uint8_t> block;
-        appendLittleEndian( block, static_cast<uint32_t>( m_text.size() + 1 ), 4 );
-        block.insert( block.end(), m_text.begin(), m_text.end() );
-        block.push_back( 0 );
-        return block;
-    }
+    std::vector<uint8_t> ToBlock() const { return propertyBlock( m_text ); }
 
 private:
     std::string m_text;
 };
-
-
-/// A binary block: three bytes of length and a flag byte of 1
-inline std::vector<uint8_t> binaryBlock( const std::vector<uint8_t>& aPayload )
-{
-    std::vector<uint8_t> block;
-    appendLittleEndian( block, static_cast<uint32_t>( aPayload.size() ) | 0x01000000, 4 );
-    block.insert( block.end(), aPayload.begin(), aPayload.end() );
-    return block;
-}
-
-
-inline void appendShortString( std::vector<uint8_t>& aBytes, const wxString& aText )
-{
-    bool        isLossless = true;
-    std::string latin1 = toLatin1( aText, isLossless );
-
-    if( latin1.size() > 255 )
-        latin1.resize( 255 );
-
-    aBytes.push_back( static_cast<uint8_t>( latin1.size() ) );
-    aBytes.insert( aBytes.end(), latin1.begin(), latin1.end() );
-}
 
 
 /// KiCad's "~{OE}" is Altium's "O\E\": every character struck over is followed by a backslash
@@ -655,21 +597,6 @@ inline FIELD_LAYOUT drawnLayoutOf( const SCH_FIELD& aField )
 inline std::string uniqueIdFor( const std::string& aSeed )
 {
     return ALTIUM_PROJECT_FILE::UniqueId( aSeed );
-}
-
-
-inline std::vector<uint8_t> zlibCompress( const std::vector<uint8_t>& aData )
-{
-    wxMemoryOutputStream memory;
-
-    {
-        wxZlibOutputStream zlib( memory, -1, wxZLIB_ZLIB );
-        zlib.Write( aData.data(), aData.size() );
-    }
-
-    std::vector<uint8_t> result( memory.GetSize() );
-    memory.CopyTo( result.data(), result.size() );
-    return result;
 }
 
 
