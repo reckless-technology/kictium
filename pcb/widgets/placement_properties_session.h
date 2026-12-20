@@ -21,9 +21,17 @@
 
 #include <widgets/document_properties.h>
 
+#include <functional>
 #include <utility>
 
 #include <wx/string.h>
+
+/**
+ * What builds a paused placement's rows, called each time the panel refreshes them, so they follow the board as it is
+ * (a net or a copper layer added or removed while the placement is paused, #906).
+ */
+using PLACEMENT_ROWS = std::function<DOCUMENT_PROPERTIES()>;
+
 
 /**
  * A panel that shows a paused placement's rows in place of its own (Altium's Tab, #298): the PCB editor's Properties
@@ -34,8 +42,8 @@ class PLACEMENT_PROPERTIES_HOST
 public:
     virtual ~PLACEMENT_PROPERTIES_HOST() = default;
 
-    /// Show \a aRows under \a aTitle, and \a aTable below them when it is not empty
-    virtual void ShowPlacementProperties( const wxString& aTitle, DOCUMENT_PROPERTIES aRows,
+    /// Show the rows \a aRows builds under \a aTitle, and \a aTable below them when it is not empty
+    virtual void ShowPlacementProperties( const wxString& aTitle, PLACEMENT_ROWS aRows,
                                           DOCUMENT_TABLE aTable = {} ) = 0;
 
     /// Go back to the panel's own properties
@@ -62,8 +70,9 @@ public:
     PLACEMENT_PROPERTIES_SESSION( const PLACEMENT_PROPERTIES_SESSION& ) = delete;
     PLACEMENT_PROPERTIES_SESSION& operator=( const PLACEMENT_PROPERTIES_SESSION& ) = delete;
 
-    /// Put \a aRows, and \a aTable below them, on the panel under \a aTitle, in place of any shown before
-    void Show( const wxString& aTitle, DOCUMENT_PROPERTIES aRows, DOCUMENT_TABLE aTable = {} )
+    /// Put the rows \a aRows builds, and \a aTable below them, on the panel under \a aTitle, in place of any shown
+    /// before
+    void Show( const wxString& aTitle, PLACEMENT_ROWS aRows, DOCUMENT_TABLE aTable = {} )
     {
         if( !m_host )
             return;
