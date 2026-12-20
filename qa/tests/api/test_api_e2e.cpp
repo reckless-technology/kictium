@@ -646,7 +646,9 @@ BOOST_FIXTURE_TEST_CASE( OpenProjectWithBoardAndSchematic, API_SERVER_E2E_FIXTUR
 {
     BOOST_REQUIRE_MESSAGE( Start(), LastError() );
 
-    wxString testDataDir = wxString::FromUTF8( KI_TEST::GetTestDataRootDir() ) + wxS( "cli/basic_test/" );
+    // A copy: opening the project takes its lock, which must not appear in qa/data (#859)
+    BASIC_TEST_COPY basicTest;
+    wxString        testDataDir = basicTest.Dir();
 
     kiapi::common::types::DocumentSpecifier projectDoc;
 

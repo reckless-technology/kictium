@@ -246,7 +246,10 @@ BOOST_FIXTURE_TEST_CASE( ExportSchematicPng, API_SERVER_E2E_FIXTURE )
 {
     BOOST_REQUIRE_MESSAGE( Start(), LastError() );
 
-    wxString testDataDir = wxString::FromUTF8( KI_TEST::GetTestDataRootDir() ) + wxS( "cli/basic_test/" );
+    // A copy: opening the project takes its lock, which must not appear in qa/data, and every file the case reads
+    // or writes is the copy's (#859)
+    BASIC_TEST_COPY basicTest;
+    wxString        testDataDir = basicTest.Dir();
 
     wxFileName schPath( testDataDir, wxS( "basic_test.kicad_sch" ) );
 
@@ -365,7 +368,10 @@ BOOST_FIXTURE_TEST_CASE( ExportBoardDrill, API_SERVER_E2E_FIXTURE )
 {
     BOOST_REQUIRE_MESSAGE( Start(), LastError() );
 
-    wxString testDataDir = wxString::FromUTF8( KI_TEST::GetTestDataRootDir() ) + wxS( "cli/basic_test/" );
+    // A copy: opening the project takes its lock, which must not appear in qa/data, and every file the case reads
+    // or writes is the copy's (#859)
+    BASIC_TEST_COPY basicTest;
+    wxString        testDataDir = basicTest.Dir();
 
     wxFileName boardPath( testDataDir, wxS( "basic_test.kicad_pcb" ) );
 
@@ -580,7 +586,10 @@ BOOST_FIXTURE_TEST_CASE( ExportSchematicNetlist, API_SERVER_E2E_FIXTURE )
 {
     BOOST_REQUIRE_MESSAGE( Start(), LastError() );
 
-    wxString testDataDir = wxString::FromUTF8( KI_TEST::GetTestDataRootDir() ) + wxS( "cli/basic_test/" );
+    // A copy: opening the project takes its lock, which must not appear in qa/data, and every file the case reads
+    // or writes is the copy's (#859)
+    BASIC_TEST_COPY basicTest;
+    wxString        testDataDir = basicTest.Dir();
 
     wxFileName schPath( testDataDir, wxS( "basic_test.kicad_sch" ) );
 
@@ -705,7 +714,10 @@ BOOST_FIXTURE_TEST_CASE( ExportBoardSpecctraDsn, API_SERVER_E2E_FIXTURE )
 {
     BOOST_REQUIRE_MESSAGE( Start(), LastError() );
 
-    wxString testDataDir = wxString::FromUTF8( KI_TEST::GetTestDataRootDir() ) + wxS( "cli/basic_test/" );
+    // A copy: opening the project takes its lock, which must not appear in qa/data, and every file the case reads
+    // or writes is the copy's (#859)
+    BASIC_TEST_COPY basicTest;
+    wxString        testDataDir = basicTest.Dir();
 
     wxFileName boardPath( testDataDir, wxS( "basic_test.kicad_pcb" ) );
 
@@ -742,7 +754,10 @@ BOOST_FIXTURE_TEST_CASE( ImportSpecctraSessionErrors, API_SERVER_E2E_FIXTURE )
 {
     BOOST_REQUIRE_MESSAGE( Start(), LastError() );
 
-    wxString testDataDir = wxString::FromUTF8( KI_TEST::GetTestDataRootDir() ) + wxS( "cli/basic_test/" );
+    // A copy: opening the project takes its lock, which must not appear in qa/data, and every file the case reads
+    // or writes is the copy's (#859)
+    BASIC_TEST_COPY basicTest;
+    wxString        testDataDir = basicTest.Dir();
 
     wxFileName boardPath( testDataDir, wxS( "basic_test.kicad_pcb" ) );
 
@@ -789,7 +804,10 @@ BOOST_FIXTURE_TEST_CASE( ImportSpecctraSession, API_SERVER_E2E_FIXTURE )
 {
     BOOST_REQUIRE_MESSAGE( Start(), LastError() );
 
-    wxString testDataDir = wxString::FromUTF8( KI_TEST::GetTestDataRootDir() ) + wxS( "cli/basic_test/" );
+    // A copy: opening the project takes its lock, which must not appear in qa/data, and every file the case reads
+    // or writes is the copy's (#859)
+    BASIC_TEST_COPY basicTest;
+    wxString        testDataDir = basicTest.Dir();
 
     wxFileName boardPath( testDataDir, wxS( "basic_test.kicad_pcb" ) );
 
