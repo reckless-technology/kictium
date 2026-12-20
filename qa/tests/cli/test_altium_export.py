@@ -126,7 +126,6 @@ def export_netlist( kitest: KiTestFixture, schematic: Path, output: Path ):
     return netlist_connectivity( output )
 
 
-MULTI_TOP_LEVEL_DIRECTORY = Path( __file__ ).resolve().parents[2] / "data" / "sch" / "issue25198"
 CLI_DATA_DIRECTORY = Path( __file__ ).resolve().parents[2] / "data" / "cli"
 COMPOUND_FILE_MAGIC = bytes.fromhex( "D0CF11E0A1B11AE1" )
 
@@ -280,9 +279,11 @@ class TestAltiumExportTopLevelSheets:
         output = kitest.get_output_path( "cli/altium_export/top_level/" )
         shutil.rmtree( output, ignore_errors = True )
 
+        # A private copy: kicad-cli writes the project's local settings beside it (#914, #922)
+        schematic = kitest.get_data_file_path( "sch/issue25198/SVG-Test.kicad_sch" )
+
         _, stderr, return_code = utils.run_and_capture(
-                [ utils.kicad_cli(), "sch", "export", "altium", "-o", str( output ),
-                  str( MULTI_TOP_LEVEL_DIRECTORY / "SVG-Test.kicad_sch" ) ] )
+                [ utils.kicad_cli(), "sch", "export", "altium", "-o", str( output ), str( schematic ) ] )
         assert return_code == 0, stderr
 
         for name in ( "Toplevel1", "Toplevel2", "Toplevel3" ):

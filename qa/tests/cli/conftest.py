@@ -79,6 +79,9 @@ class KiTestFixture:
     _project_copy_root: Path = None
     _project_copies: dict = None
 
+    # The board files kicad-cli opens as a project of their own when no project file sits beside them
+    BARE_BOARD_SUFFIXES = ( '.kicad_pcb', '.brd' )
+
     def __init__( self, config, project_copy_root: Path = None ) -> None:
         self._junit = False
         self._project_copy_root = project_copy_root
@@ -114,8 +117,9 @@ class KiTestFixture:
 
     def get_data_file_path( self, file: str ) -> Path:
         """Return the path of a file under qa/data. A file that belongs to a KiCad project (a .kicad_pro with its
-        name sits beside it) is returned inside a copy private to this test: kicad-cli locks the project of a file it
-        opens, even to export it, and parallel workers sharing one source project race on that lock file."""
+        name sits beside it), or a board kicad-cli opens as one, is returned inside a copy private to this test:
+        kicad-cli locks the project of a file it opens, even to export it, and parallel workers sharing one source
+        project race on that lock file; and it writes the project's local settings beside it as it exits (#922)."""
         current_dir = os.path.dirname(__file__)
         base_data_path = os.path.abspath(os.path.join(current_dir, '../../data'))
 
@@ -123,17 +127,28 @@ class KiTestFixture:
 
     def copy_project_of( self, path: Path ) -> Path:
         """Return where path is inside a copy, private to this test, of the project it belongs to, or path itself
-        if no project file named like it sits beside it. The copy is the whole directory when the project owns the
-        directory, and only the files named like it when other projects share the directory (qa/data/pcb)."""
+        if it has none. A file has a project when a project file named like it sits beside it, or when it is a board
+        with none, which kicad-cli opens as a new project and whose local settings (a .kicad_prl) it writes beside it
+        (#914, #922). The copy is the whole directory when the project owns the directory, and only the files named
+        like it when other projects share the directory (qa/data/pcb) or the board has no project file."""
         path = Path( path )
 
-        if self._project_copy_root is None or not ( path.parent / ( path.stem + '.kicad_pro' ) ).is_file():
+        if self._project_copy_root is None:
+            return path
+
+        has_project_file = ( path.parent / ( path.stem + '.kicad_pro' ) ).is_file()
+
+        # Not a bare schematic: its sheets may be named otherwise, and a copy by name would leave them behind
+        if not has_project_file and path.suffix.lower() not in self.BARE_BOARD_SUFFIXES:
             return path
 
         source_dir = path.parent
-        is_dedicated_directory = len( list( source_dir.glob( '*.kicad_pro' ) ) ) == 1
+        is_dedicated_directory = has_project_file and len( list( source_dir.glob( '*.kicad_pro' ) ) ) == 1
 
-        if source_dir not in self._project_copies:
+        # A directory may hold a project that owns it and a bare board beside it: the two copies are kept apart
+        copy_key = ( source_dir, is_dedicated_directory )
+
+        if copy_key not in self._project_copies:
             copy_dir = self._project_copy_root / f'project-{len( self._project_copies )}-{source_dir.name}'
 
             if is_dedicated_directory:
@@ -143,9 +158,9 @@ class KiTestFixture:
             else:
                 copy_dir.mkdir( parents=True )
 
-            self._project_copies[source_dir] = copy_dir
+            self._project_copies[copy_key] = copy_dir
 
-        copy_dir = self._project_copies[source_dir]
+        copy_dir = self._project_copies[copy_key]
 
         if not is_dedicated_directory:
             for sibling in source_dir.glob( glob.escape( path.stem ) + '.*' ):

@@ -27,6 +27,10 @@ from typing import List, Tuple
 from conftest import KiTestFixture
 import sys
 
+# The committed files beside a test board: its golden outputs are read here, not from the board's private copy, which
+# holds only the board's own files (#914)
+DATA_DIRECTORY = Path( __file__ ).resolve().parents[2] / "data"
+
 
 @pytest.mark.parametrize("rule", [
     '(rule test (condition "A.intersectsFrontCourtyard(B.Parent)") '
@@ -107,7 +111,7 @@ def test_pcb_export_svg( kitest: KiTestFixture,
 
         run_and_check_export_command( kitest, command, generated_svg_path )
 
-        svg_source_path = str( input_file.with_suffix( "" ) )
+        svg_source_path = str( ( DATA_DIRECTORY / test_file ).with_suffix( "" ) )
         svg_source_path += layer_name_fixed + ".svg"
 
         # This test works only with Python >= 3.9 because it uses a pathlib function only existing
@@ -226,7 +230,7 @@ def test_pcb_export_gerber( kitest: KiTestFixture,
         generated_gerber_path = gerber_files[0]
         kitest.add_attachment( generated_gerber_path )
 
-        gbr_source_path = str( input_file.with_suffix( "" ) )
+        gbr_source_path = str( ( DATA_DIRECTORY / test_file ).with_suffix( "" ) )
         layer_name_fixed = "-" + layer_name.replace( ".", "_" )
         gbr_source_path += layer_name_fixed + ".gbr"
 
