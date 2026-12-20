@@ -25,6 +25,8 @@
 #define __EDIT_TOOL_H
 
 #include <math/vector2d.h>
+#include <base_units.h>
+#include <tools/board_session_mark.h>
 #include <tools/pcb_move_placement.h>
 #include <tools/pcb_tool_base.h>
 #include <tools/pcb_selection_tool.h>
@@ -51,6 +53,49 @@ class RULER_ITEM;
  * Allows one to move, rotate, flip and change properties of items selected using the
  * pcb.InteractiveSelection tool.
  */
+/**
+ * The values the edit tool's commands remember from one use to the next, for one board (#831): a newly loaded board
+ * starts each from its default again.
+ */
+class EDIT_TOOL_SESSION_VALUES
+{
+public:
+    static constexpr int  TRACK_FILLET_RADIUS = 0;                     ///< Fillet Tracks' radius
+    static constexpr int  LINE_FILLET_RADIUS = pcbIUScale.mmToIU( 1 ); ///< Fillet Lines' radius
+    static constexpr int  SIMPLIFY_TOLERANCE = pcbIUScale.mmToIU( 3 ); ///< Simplify Shapes' tolerance
+    static constexpr int  HEAL_TOLERANCE = pcbIUScale.mmToIU( 3 );     ///< Heal Shapes' tolerance
+    static constexpr int  DOGBONE_RADIUS = pcbIUScale.mmToIU( 1 );     ///< Dogbone Corners' arc radius
+    static constexpr bool DOES_DOGBONE_ADD_SLOTS = true;               ///< Dogbone Corners' slots in acute corners
+    static constexpr int  CHAMFER_SETBACK = pcbIUScale.mmToIU( 1 );    ///< Chamfer Lines' setback, the KLC Fab default
+
+    int  trackFilletRadius = TRACK_FILLET_RADIUS;
+    int  lineFilletRadius = LINE_FILLET_RADIUS;
+    int  simplifyTolerance = SIMPLIFY_TOLERANCE;
+    int  healTolerance = HEAL_TOLERANCE;
+    int  dogboneRadius = DOGBONE_RADIUS;
+    bool doesDogboneAddSlots = DOES_DOGBONE_ADD_SLOTS;
+    int  chamferSetback = CHAMFER_SETBACK;
+
+    /// Every value back to its default when \a aBoard is not the board they were remembered for
+    void FollowBoard( const BOARD* aBoard )
+    {
+        if( !m_board.TakeIsNewBoard( aBoard ) )
+            return;
+
+        trackFilletRadius = TRACK_FILLET_RADIUS;
+        lineFilletRadius = LINE_FILLET_RADIUS;
+        simplifyTolerance = SIMPLIFY_TOLERANCE;
+        healTolerance = HEAL_TOLERANCE;
+        dogboneRadius = DOGBONE_RADIUS;
+        doesDogboneAddSlots = DOES_DOGBONE_ADD_SLOTS;
+        chamferSetback = CHAMFER_SETBACK;
+    }
+
+private:
+    BOARD_SESSION_MARK m_board;
+};
+
+
 class EDIT_TOOL : public PCB_TOOL_BASE
 {
 public:
@@ -282,6 +327,9 @@ private:
     std::unique_ptr<STATUS_TEXT_POPUP> m_statusPopup;
 
     static const unsigned int COORDS_PADDING; // Padding from coordinates limits for this tool
+
+    /// What the fillet, chamfer, dogbone, simplify and heal commands remember from one use to the next, for this board
+    EDIT_TOOL_SESSION_VALUES m_sessionValues;
 };
 
 #endif

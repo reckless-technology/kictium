@@ -197,6 +197,9 @@ EDIT_TOOL::EDIT_TOOL() :
 
 void EDIT_TOOL::Reset( RESET_REASON aReason [[maybe_unused]] )
 {
+    // A newly loaded board starts the remembered values from their defaults (#831)
+    m_sessionValues.FollowBoard( board() );
+
     m_dragging = false;
     m_inMoveWithReference = false;
     m_isMovingComponent = false;
@@ -1546,8 +1549,8 @@ int EDIT_TOOL::ChangeTrackLayer( const TOOL_EVENT& aEvent )
 
 int EDIT_TOOL::FilletTracks( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
-    // Store last used fillet radius to allow pressing "enter" if repeat fillet is required
-    static int filletRadius = 0;
+    // The last radius, so that Enter repeats the fillet; for this board only (#831)
+    int& filletRadius = m_sessionValues.trackFilletRadius;
 
     PCB_SELECTION& selection = m_selectionTool->RequestSelection(
             []( const VECTOR2I& aPt [[maybe_unused]], GENERAL_COLLECTOR& aCollector, PCB_SELECTION_TOOL* sTool )
@@ -1764,23 +1767,21 @@ static std::optional<int> GetRadiusParams( PCB_BASE_EDIT_FRAME& aFrame, const wx
 }
 
 
-static std::optional<DOGBONE_CORNER_ROUTINE::PARAMETERS> GetDogboneParams( PCB_BASE_EDIT_FRAME& aFrame )
+static std::optional<DOGBONE_CORNER_ROUTINE::PARAMETERS> GetDogboneParams( PCB_BASE_EDIT_FRAME& aFrame, int& aRadius,
+                                                                           bool& aDoesAddSlots )
 {
-    // Persistent parameters
-    static DOGBONE_CORNER_ROUTINE::PARAMETERS s_dogBoneParams{
-        pcbIUScale.mmToIU( 1 ),
-        true,
-    };
+    // The last parameters, which the dialog offers again; for this board only (#831)
+    DOGBONE_CORNER_ROUTINE::PARAMETERS dogboneParams{ aRadius, aDoesAddSlots };
 
     std::vector<WX_MULTI_ENTRY_DIALOG::ENTRY> entries{
         {
                 _( "Arc radius:" ),
-                WX_MULTI_ENTRY_DIALOG::UNIT_BOUND{ s_dogBoneParams.DogboneRadiusIU },
+                WX_MULTI_ENTRY_DIALOG::UNIT_BOUND{ dogboneParams.DogboneRadiusIU },
                 wxEmptyString,
         },
         {
                 _( "Add slots in acute corners" ),
-                WX_MULTI_ENTRY_DIALOG::CHECKBOX{ s_dogBoneParams.AddSlots },
+                WX_MULTI_ENTRY_DIALOG::CHECKBOX{ dogboneParams.AddSlots },
                 _( "Add slots in acute corners to allow access to a cutter of the given radius" ),
         },
     };
@@ -1795,8 +1796,8 @@ static std::optional<DOGBONE_CORNER_ROUTINE::PARAMETERS> GetDogboneParams( PCB_B
 
     try
     {
-        s_dogBoneParams.DogboneRadiusIU = std::get<long long int>( results[0] );
-        s_dogBoneParams.AddSlots = std::get<bool>( results[1] );
+        dogboneParams.DogboneRadiusIU = std::get<long long int>( results[0] );
+        dogboneParams.AddSlots = std::get<bool>( results[1] );
     }
     catch( const std::bad_variant_access& )
     {
@@ -1804,7 +1805,9 @@ static std::optional<DOGBONE_CORNER_ROUTINE::PARAMETERS> GetDogboneParams( PCB_B
         return std::nullopt;
     }
 
-    return s_dogBoneParams;
+    aRadius = dogboneParams.DogboneRadiusIU;
+    aDoesAddSlots = dogboneParams.AddSlots;
+    return dogboneParams;
 }
 
 /**
@@ -1813,12 +1816,11 @@ static std::optional<DOGBONE_CORNER_ROUTINE::PARAMETERS> GetDogboneParams( PCB_B
  * @param aFrame
  * @return std::optional<int> the chamfer parameters or std::nullopt if no valid fillet specified.
  */
-static std::optional<CHAMFER_PARAMS> GetChamferParams( PCB_BASE_EDIT_FRAME& aFrame )
+static std::optional<CHAMFER_PARAMS> GetChamferParams( PCB_BASE_EDIT_FRAME& aFrame, int& aSetback )
 {
-    // Non-zero and the KLC default for Fab layer chamfers
-    const int default_setback = pcbIUScale.mmToIU( 1 );
-    // Store last used setback to allow pressing "enter" if repeat chamfer is required
-    static CHAMFER_PARAMS params{ default_setback, default_setback };
+    // The last setback, so that Enter repeats the chamfer; for this board only (#831). Its default is non-zero, the
+    // KLC default for Fab layer chamfers (EDIT_TOOL_SESSION_VALUES::CHAMFER_SETBACK)
+    CHAMFER_PARAMS params{ aSetback, aSetback };
 
     WX_UNIT_ENTRY_DIALOG dlg( &aFrame, _( "Chamfer Lines" ), _( "Chamfer setback:" ), params.m_chamfer_setback_a );
 
@@ -1829,6 +1831,7 @@ static std::optional<CHAMFER_PARAMS> GetChamferParams( PCB_BASE_EDIT_FRAME& aFra
     // It's hard to easily specify an asymmetric chamfer (which line gets the longer setback?),
     // so we just use the same setback for each
     params.m_chamfer_setback_b = params.m_chamfer_setback_a;
+    aSetback = params.m_chamfer_setback_a;
 
     return params;
 }
@@ -1998,8 +2001,8 @@ int EDIT_TOOL::ModifyLines( const TOOL_EVENT& aEvent )
 
     if( aEvent.IsAction( &PCB_ACTIONS::filletLines ) )
     {
-        static int         s_filletRadius = pcbIUScale.mmToIU( 1 );
-        std::optional<int> filletRadiusIU = GetRadiusParams( *frame(), _( "Fillet Lines" ), s_filletRadius );
+        std::optional<int> filletRadiusIU =
+                GetRadiusParams( *frame(), _( "Fillet Lines" ), m_sessionValues.lineFilletRadius );
 
         if( filletRadiusIU.has_value() )
         {
@@ -2009,7 +2012,8 @@ int EDIT_TOOL::ModifyLines( const TOOL_EVENT& aEvent )
     }
     else if( aEvent.IsAction( &PCB_ACTIONS::dogboneCorners ) )
     {
-        std::optional<DOGBONE_CORNER_ROUTINE::PARAMETERS> dogboneParams = GetDogboneParams( *frame() );
+        std::optional<DOGBONE_CORNER_ROUTINE::PARAMETERS> dogboneParams =
+                GetDogboneParams( *frame(), m_sessionValues.dogboneRadius, m_sessionValues.doesDogboneAddSlots );
 
         if( dogboneParams.has_value() )
         {
@@ -2019,7 +2023,7 @@ int EDIT_TOOL::ModifyLines( const TOOL_EVENT& aEvent )
     }
     else if( aEvent.IsAction( &PCB_ACTIONS::chamferLines ) )
     {
-        std::optional<CHAMFER_PARAMS> chamfer_params = GetChamferParams( *frame() );
+        std::optional<CHAMFER_PARAMS> chamfer_params = GetChamferParams( *frame(), m_sessionValues.chamferSetback );
 
         if( chamfer_params.has_value() )
         {
@@ -2106,16 +2110,16 @@ int EDIT_TOOL::SimplifyPolygons( const TOOL_EVENT& aEvent [[maybe_unused]] )
     m_selectionTool->ReportFilteredLockedItems();
 
     // Store last used value
-    static int s_toleranceValue = pcbIUScale.mmToIU( 3 );
+    int& toleranceValue = m_sessionValues.simplifyTolerance; // for this board only (#831)
 
-    WX_UNIT_ENTRY_DIALOG dlg( frame(), _( "Simplify Shapes" ), _( "Tolerance value:" ), s_toleranceValue );
+    WX_UNIT_ENTRY_DIALOG dlg( frame(), _( "Simplify Shapes" ), _( "Tolerance value:" ), toleranceValue );
 
     if( dlg.ShowModal() == wxID_CANCEL )
         return 0;
 
-    s_toleranceValue = dlg.GetValue();
+    toleranceValue = dlg.GetValue();
 
-    if( s_toleranceValue <= 0 )
+    if( toleranceValue <= 0 )
         return 0;
 
     BOARD_COMMIT commit{ this };
@@ -2130,14 +2134,14 @@ int EDIT_TOOL::SimplifyPolygons( const TOOL_EVENT& aEvent [[maybe_unused]] )
         {
             SHAPE_POLY_SET& poly = shape->GetPolyShape();
 
-            poly.SimplifyOutlines( s_toleranceValue );
+            poly.SimplifyOutlines( toleranceValue );
         }
 
         if( ZONE* zone = dyn_cast<ZONE*>( item ) )
         {
             SHAPE_POLY_SET* poly = zone->Outline();
 
-            poly->SimplifyOutlines( s_toleranceValue );
+            poly->SimplifyOutlines( toleranceValue );
             zone->HatchBorder();
         }
     }
@@ -2178,16 +2182,16 @@ int EDIT_TOOL::HealShapes( const TOOL_EVENT& aEvent [[maybe_unused]] )
     m_selectionTool->ReportFilteredLockedItems();
 
     // Store last used value
-    static int s_toleranceValue = pcbIUScale.mmToIU( 3 );
+    int& toleranceValue = m_sessionValues.healTolerance; // for this board only (#831)
 
-    WX_UNIT_ENTRY_DIALOG dlg( frame(), _( "Heal Shapes" ), _( "Tolerance value:" ), s_toleranceValue );
+    WX_UNIT_ENTRY_DIALOG dlg( frame(), _( "Heal Shapes" ), _( "Tolerance value:" ), toleranceValue );
 
     if( dlg.ShowModal() == wxID_CANCEL )
         return 0;
 
-    s_toleranceValue = dlg.GetValue();
+    toleranceValue = dlg.GetValue();
 
-    if( s_toleranceValue <= 0 )
+    if( toleranceValue <= 0 )
         return 0;
 
     BOARD_COMMIT commit{ this };
@@ -2203,7 +2207,7 @@ int EDIT_TOOL::HealShapes( const TOOL_EVENT& aEvent [[maybe_unused]] )
         }
     }
 
-    ConnectBoardShapes( shapeList, s_toleranceValue );
+    ConnectBoardShapes( shapeList, toleranceValue );
 
     commit.Push( _( "Heal Shapes" ) );
 
