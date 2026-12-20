@@ -455,6 +455,8 @@ protected:
     void setupUIConditions() override;
     void doReCreateMenuBar() override;
 
+    bool GetKeySequenceSpec( KEY_SEQUENCE_SPEC& aSpec ) const override;
+
     void handleActivateEvent( wxActivateEvent& aEvent ) override;
     void handleIconizeEvent( wxIconizeEvent& aEvent ) override;
 
