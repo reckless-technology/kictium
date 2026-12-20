@@ -36,12 +36,8 @@ that is refilled to be a new one.
     scenario   A, after edit 1   B, after edit 2
     off        left              left
     modified   left              refilled
-    dependent  refilled          left (not checked: #882)
+    dependent  refilled          left
     auto       refilled          refilled
-
-Only the dependent option should leave B alone, and it refills B too (#882: the commit's before-image of B is damaged
-and counted as a dependent pour). The case does not check that cell until #882 is fixed, and does not stand for the
-behavior either way; the edit itself is still checked to have moved B.
 """
 
 import os
@@ -64,9 +60,9 @@ SCENARIOS = {
 }
 
 # What each scenario must do to the pour A (edit 1) and the pour B (edit 2): True is refilled by the option, False is
-# left alone, and None is not checked (#882)
+# left alone
 EXPECTED_A_REFILLED = { 'off': False, 'modified': False, 'dependent': True, 'auto': True }
-EXPECTED_B_REFILLED = { 'off': False, 'modified': True, 'dependent': None, 'auto': True }
+EXPECTED_B_REFILLED = { 'off': False, 'modified': True, 'dependent': False, 'auto': True }
 
 # Window coordinates after zoom-to-fit, 23.6 pixels to the millimeter (the board's corner 100,100 is at 55,150)
 # The first track, vertical at x 123 mm between the pours, and the point on it that is picked up; it is carried 10 mm
@@ -118,10 +114,6 @@ def check_pour( session, name, is_refilled_expected, earlier, edited, repoured )
 
     if name == 'VCC pour':
         session.check( edited[name] != earlier[name], 'the edit did not move %s' % name )
-
-    if is_refilled_expected is None:
-        print( '%s: not checked (#882)' % name )
-        return
 
     option_text = 'refilled by the option' if is_refilled_expected else 'left alone'
 
