@@ -1339,11 +1339,17 @@ BOOST_FIXTURE_TEST_CASE( DestroyingTheWorkerMidRunReturnsWithinTheCancelLatency,
     if( isSanitized() )
         return;
 
+    // The figures go into the failure itself, since CI does not print the messages above: a failure has to carry what
+    // it takes to tell a destroy that waited for the run from a machine that freed slowly (#918)
     BOOST_CHECK_MESSAGE( midRun <= idle + 2.0 * worstCancel + allowance,
                          "destroying mid-run took " << midRun << " ms (least of " << earlyDestroyMs.size()
                                                     << " in the first half of the run) against " << idle
                                                     << " ms for an idle worker (least of " << idleDestroyMs.size()
-                                                    << ") and a worst cancel of " << worstCancel << " ms" );
+                                                    << ") and a worst cancel of " << worstCancel << " ms; a run takes "
+                                                    << runMs << " ms; cancel: " << describe( cancelMs )
+                                                    << "; idle: " << describe( idleDestroyMs ) << "; mid-run, first "
+                                                    << "half: " << describe( earlyDestroyMs )
+                                                    << "; mid-run, all: " << describe( destroyMs ) );
 }
 
 
