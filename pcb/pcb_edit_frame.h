@@ -1002,6 +1002,13 @@ private:
      */
     void checkHistoryTextAgainstFile( const wxString& aFileName );
 
+    /**
+     * In the check mode (ADVANCED_CFG::m_HistoryTextCheckEachEdit), once for each change the kept history text has
+     * caught up with, compare it with a whole-file format of the board now. A difference is printed to stderr on one
+     * line, which the UI suite fails a case for (#897), and the kept text is emptied.
+     */
+    void checkHistoryTextAgainstWholeFormat();
+
     /// The board's file text, kept up to date between local-history saves; one per board.
     std::unique_ptr<BOARD_HISTORY_TEXT> m_historyText;
 
@@ -1013,6 +1020,9 @@ private:
 
     /// Set on a pool thread when the check of an explicit save found the kept text differing from the file.
     std::shared_ptr<std::atomic<bool>> m_isHistoryTextWrong;
+
+    /// The kept history text's change count at the last check of the check mode (checkHistoryTextAgainstWholeFormat)
+    std::optional<uint64_t> m_historyTextCheckedChangeCount;
 
     /// Ctrl+Tab and Ctrl+F4 step through and close the document tabs.
     void onDocumentTabKey( wxKeyEvent& aEvent );

@@ -760,6 +760,77 @@ std::optional<std::string> BOARD_HISTORY_TEXT::GetText()
 }
 
 
+std::optional<BOARD_HISTORY_TEXT::TEXT_DIFFERENCE> BOARD_HISTORY_TEXT::FirstDifference( const std::string& aKept,
+                                                                                        const std::string& aOther )
+{
+    if( aKept == aOther )
+        return std::nullopt;
+
+    const size_t common = std::min( aKept.size(), aOther.size() );
+    const size_t offset = static_cast<size_t>(
+            std::mismatch( aKept.begin(), aKept.begin() + common, aOther.begin() ).first - aKept.begin() );
+
+    return TEXT_DIFFERENCE{ offset, aKept.size(), aOther.size(), EscapedExcerpt( aOther, offset ) };
+}
+
+
+std::string BOARD_HISTORY_TEXT::EscapedExcerpt( const std::string& aText, size_t aOffset )
+{
+    const size_t start = std::min( aText.size(), aOffset > EXCERPT_BYTES / 2 ? aOffset - EXCERPT_BYTES / 2 : 0 );
+    const size_t end = std::min( aText.size(), start + EXCERPT_BYTES );
+    std::string  escaped;
+
+    for( size_t ii = start; ii < end; ++ii )
+    {
+        const unsigned char byte = static_cast<unsigned char>( aText[ii] );
+
+        if( byte == '\\' || byte == '\'' )
+        {
+            escaped += '\\';
+            escaped += static_cast<char>( byte );
+        }
+        else if( byte == '\n' )
+        {
+            escaped += "\\n";
+        }
+        else if( byte == '\t' )
+        {
+            escaped += "\\t";
+        }
+        else if( byte < ' ' || byte > '~' )
+        {
+            static const char digits[] = "0123456789abcdef";
+
+            escaped += "\\x";
+            escaped += digits[byte >> 4];
+            escaped += digits[byte & 0x0f];
+        }
+        else
+        {
+            escaped += static_cast<char>( byte );
+        }
+    }
+
+    return escaped;
+}
+
+
+std::optional<BOARD_HISTORY_TEXT::TEXT_DIFFERENCE> BOARD_HISTORY_TEXT::CompareWithWholeFormat()
+{
+    std::optional<std::string> kept = GetText();
+
+    if( !kept )
+        return std::nullopt;
+
+    // A writer of its own, so the comparison opens the board afresh and shares nothing with the kept texts' writer
+    PCB_IO_KICAD_SEXPR writer;
+    STRING_FORMATTER   whole;
+
+    writer.FormatBoardToFormatter( &whole, &m_board );
+    return FirstDifference( *kept, whole.GetString() );
+}
+
+
 BOARD_ITEM* BOARD_HISTORY_TEXT::topLevelOf( BOARD_ITEM* aItem ) const
 {
     BOARD_ITEM* item = aItem;

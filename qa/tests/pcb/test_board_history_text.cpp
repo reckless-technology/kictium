@@ -2013,4 +2013,120 @@ BOOST_AUTO_TEST_CASE( FirstEditSlicesOfTheLargestBoardStayWithinTheBudget )
 }
 
 
+// The check mode of the UI suite (#897): the kept text against a whole format of the board now, which reports what a
+// notice left out. One item's change is announced while another changes in the same edit with no notice: the catch-all
+// sees a notice and empties nothing, so the kept text is out of date, and only a comparison with the board finds it.
+BOOST_AUTO_TEST_CASE( TheWholeFormatCheckFindsAChangeNoNoticeTold )
+{
+    load( "../../../demos/pic_programmer/pic_programmer", "pic_programmer" );
+
+    // Not started, and so not caught up: nothing to compare
+    BOOST_CHECK( !m_text->CompareWithWholeFormat() );
+
+    m_text->Start();
+    m_text->CatchUpFully();
+    BOOST_CHECK( !m_text->CompareWithWholeFormat() );
+
+    auto           tracks = m_board->Tracks().begin();
+    PCB_TRACK*     announced = *tracks++;
+    PCB_TRACK*     unannounced = *tracks;
+    const VECTOR2I step( pcbIUScale.mmToIU( 1 ), 0 );
+
+    {
+        BOARD_COMMIT commit( &m_toolManager, true, false );
+        commit.Modify( announced );
+        announced->Move( step );
+        push( commit );
+    }
+
+    m_text->OnBoardModified();
+    m_text->CatchUpFully();
+    BOOST_CHECK( !m_text->CompareWithWholeFormat() );
+
+    {
+        BOARD_COMMIT commit( &m_toolManager, true, false );
+        commit.Modify( announced );
+        announced->Move( step );
+        unannounced->Move( step );
+        push( commit );
+    }
+
+    m_text->OnBoardModified();
+    BOOST_CHECK( !m_text->IsEmptied() );
+    m_text->CatchUpFully();
+
+    std::optional<BOARD_HISTORY_TEXT::TEXT_DIFFERENCE> difference = m_text->CompareWithWholeFormat();
+
+    BOOST_REQUIRE( difference );
+    BOOST_CHECK_LT( difference->m_offset, std::min( difference->m_keptSize, difference->m_otherSize ) );
+    BOOST_CHECK_LE( difference->m_near.size(), 4 * BOARD_HISTORY_TEXT::EXCERPT_BYTES );
+
+    // What the editor does on a difference: empty the text, and the next catching up is right again
+    m_text->InvalidateAll();
+    m_text->CatchUpFully();
+    BOOST_CHECK( !m_text->CompareWithWholeFormat() );
+}
+
+BOOST_AUTO_TEST_SUITE_END()
+
+
+BOOST_AUTO_TEST_SUITE( BoardHistoryTextDifference )
+
+
+BOOST_AUTO_TEST_CASE( FirstDifferenceIsWhereTheTextsPartOrNothing )
+{
+    BOOST_CHECK( !BOARD_HISTORY_TEXT::FirstDifference( "", "" ) );
+    BOOST_CHECK( !BOARD_HISTORY_TEXT::FirstDifference( "(kicad_pcb)", "(kicad_pcb)" ) );
+
+    std::optional<BOARD_HISTORY_TEXT::TEXT_DIFFERENCE> midway =
+            BOARD_HISTORY_TEXT::FirstDifference( "(at 1 2)", "(at 1 3)" );
+    BOOST_REQUIRE( midway );
+    BOOST_CHECK_EQUAL( midway->m_offset, 6u );
+    BOOST_CHECK_EQUAL( midway->m_keptSize, 8u );
+    BOOST_CHECK_EQUAL( midway->m_otherSize, 8u );
+    BOOST_CHECK_EQUAL( midway->m_near, "(at 1 3)" );
+
+    // One a beginning of the other: they part where the shorter ends
+    std::optional<BOARD_HISTORY_TEXT::TEXT_DIFFERENCE> longer = BOARD_HISTORY_TEXT::FirstDifference( "(a)", "(a)(b)" );
+    BOOST_REQUIRE( longer );
+    BOOST_CHECK_EQUAL( longer->m_offset, 3u );
+
+    std::optional<BOARD_HISTORY_TEXT::TEXT_DIFFERENCE> shorter = BOARD_HISTORY_TEXT::FirstDifference( "(a)(b)", "(a)" );
+    BOOST_REQUIRE( shorter );
+    BOOST_CHECK_EQUAL( shorter->m_offset, 3u );
+
+    std::optional<BOARD_HISTORY_TEXT::TEXT_DIFFERENCE> empty = BOARD_HISTORY_TEXT::FirstDifference( "", "x" );
+    BOOST_REQUIRE( empty );
+    BOOST_CHECK_EQUAL( empty->m_offset, 0u );
+}
+
+
+BOOST_AUTO_TEST_CASE( TheExcerptIsOneBoundedLineOfPrintableText )
+{
+    // Line breaks, tabs, quotes, backslashes, control bytes and the bytes of a UTF-8 character are escaped
+    BOOST_CHECK_EQUAL( BOARD_HISTORY_TEXT::EscapedExcerpt( "a\nb\tc'd\\e\x01"
+                                                           "f\xc3\xa9",
+                                                           0 ),
+                       "a\\nb\\tc\\'d\\\\e\\x01f\\xc3\\xa9" );
+
+    // At most EXCERPT_BYTES of the text, centered on the offset, clipped at either end
+    std::string text;
+
+    for( int ii = 0; ii < 1000; ++ii )
+        text += static_cast<char>( 'a' + ii % 26 );
+
+    const size_t half = BOARD_HISTORY_TEXT::EXCERPT_BYTES / 2;
+
+    BOOST_CHECK_EQUAL( BOARD_HISTORY_TEXT::EscapedExcerpt( text, 500 ),
+                       text.substr( 500 - half, BOARD_HISTORY_TEXT::EXCERPT_BYTES ) );
+    BOOST_CHECK_EQUAL( BOARD_HISTORY_TEXT::EscapedExcerpt( text, 3 ),
+                       text.substr( 0, BOARD_HISTORY_TEXT::EXCERPT_BYTES ) );
+    BOOST_CHECK_EQUAL( BOARD_HISTORY_TEXT::EscapedExcerpt( text, 1000 ), text.substr( 1000 - half ) );
+    BOOST_CHECK_EQUAL( BOARD_HISTORY_TEXT::EscapedExcerpt( text, 5000 ), "" );
+
+    std::string lines( 1000, '\n' );
+    BOOST_CHECK_EQUAL( BOARD_HISTORY_TEXT::EscapedExcerpt( lines, 500 ).size(), 2 * BOARD_HISTORY_TEXT::EXCERPT_BYTES );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()

@@ -286,6 +286,35 @@ public:
     /// #TakeSnapshot joined into one string.
     std::optional<std::string> GetText();
 
+    /// Where a kept text first differs from another text of the board's file (#897).
+    struct TEXT_DIFFERENCE
+    {
+        size_t      m_offset;    ///< the first byte that differs, or the shorter text's length
+        size_t      m_keptSize;  ///< the kept text's size
+        size_t      m_otherSize; ///< the other text's size
+        std::string m_near;      ///< the other text around #m_offset, as #EscapedExcerpt makes it
+    };
+
+    /// How many bytes of the other text #TEXT_DIFFERENCE::m_near quotes, before and after the difference together.
+    static constexpr size_t EXCERPT_BYTES = 80;
+
+    /// Where \a aKept first differs from \a aOther; nothing when they are equal.
+    static std::optional<TEXT_DIFFERENCE> FirstDifference( const std::string& aKept, const std::string& aOther );
+
+    /**
+     * Up to #EXCERPT_BYTES bytes of \a aText centered on \a aOffset, on one line of printable ASCII: a backslash and
+     * a quote are escaped with a backslash, and so is every other byte outside ' ' to '~' (a line break, a tab, a byte
+     * of a UTF-8 character): a backslash then n, t, or x and two hexadecimal digits.
+     */
+    static std::string EscapedExcerpt( const std::string& aText, size_t aOffset );
+
+    /**
+     * Compare the kept text with a whole-file format of the board now, made by a writer of its own: where they first
+     * differ, or nothing when they are equal or when there is no text to compare (not caught up, or the board state
+     * changed and the cache was emptied).  For the check mode of the UI suite (#897); it formats the whole board.
+     */
+    std::optional<TEXT_DIFFERENCE> CompareWithWholeFormat();
+
     /// Counts every change the cache heard and every time it was emptied; a snapshot records it.
     uint64_t GetChangeCount() const { return m_changeCount; }
 

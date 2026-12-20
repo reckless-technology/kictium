@@ -953,6 +953,17 @@ public:
     int m_HistoryLockStaleTimeout;
 
     /**
+     * Check the PCB editor's kept board text (the local history's text between saves) against a fresh format of the
+     * whole board each time it catches up after a change, and print any difference to stderr. A check mode for the UI
+     * suite, which fails a case whose editor printed one (#897); it formats the whole board on the interface thread.
+     *
+     * Setting name: "HistoryTextCheckEachEdit"
+     * Valid values: 0 or 1
+     * Default value: 0
+     */
+    bool m_HistoryTextCheckEachEdit;
+
+    /**
      * PADS text height scale factor for PCB imports.
      * PADS text height includes leading/descender; multiply by this to get
      * character cell height.

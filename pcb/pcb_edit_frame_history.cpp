@@ -21,8 +21,9 @@
 
 #include <pcb_edit_frame.h>
 
-#include <algorithm>
 #include <chrono>
+#include <cstdio>
+#include <optional>
 #include <string>
 
 #include <wx/debug.h>
@@ -153,6 +154,9 @@ void PCB_EDIT_FRAME::onIdleHistoryText( wxIdleEvent& aEvent )
 
     if( m_historyText->IsCaughtUp() )
     {
+        if( ADVANCED_CFG::GetCfg().m_HistoryTextCheckEachEdit )
+            checkHistoryTextAgainstWholeFormat();
+
         // Caught up: list the items' pieces for the next save now, a slice of its own, so the save need not
         const long long startPrepare = isTraced ? monotonicNanoseconds() : 0;
 
@@ -338,23 +342,51 @@ void PCB_EDIT_FRAME::checkHistoryTextAgainstFile( const wxString& aFileName )
                     return;
                 }
 
-                if( text == saved )
+                std::optional<BOARD_HISTORY_TEXT::TEXT_DIFFERENCE> difference =
+                        BOARD_HISTORY_TEXT::FirstDifference( text, saved );
+
+                if( !difference )
                 {
                     wxLogTrace( traceHistorySlices, wxS( "history-check %lld equal %zu" ), monotonicNanoseconds(),
                                 saved.size() );
                     return;
                 }
 
-                const size_t common = std::min( text.size(), saved.size() );
-                const size_t offset = static_cast<size_t>(
-                        std::mismatch( text.begin(), text.begin() + common, saved.begin() ).first - text.begin() );
-
                 wxLogTrace( traceHistorySlices, wxS( "history-check %lld differs at %zu kept %zu saved %zu near '%s'" ),
-                            monotonicNanoseconds(), offset, text.size(), saved.size(),
-                            wxString::FromUTF8( saved.substr( offset > 80 ? offset - 80 : 0, 160 ) ) );
+                            monotonicNanoseconds(), difference->m_offset, difference->m_keptSize,
+                            difference->m_otherSize, wxString::FromUTF8( difference->m_near ) );
 
                 isWrong->store( true, std::memory_order_release );
             } );
+}
+
+
+void PCB_EDIT_FRAME::checkHistoryTextAgainstWholeFormat()
+{
+    const uint64_t changeCount = m_historyText->GetChangeCount();
+
+    if( m_historyTextCheckedChangeCount == changeCount )
+        return;
+
+    m_historyTextCheckedChangeCount = changeCount;
+
+    std::optional<BOARD_HISTORY_TEXT::TEXT_DIFFERENCE> difference = m_historyText->CompareWithWholeFormat();
+
+    if( !difference )
+        return;
+
+    // One line on stderr, which a release build keeps (a trace would be compiled out): the UI suite fails a case whose
+    // editor printed it (#897). The excerpt is the board's own text, escaped onto one line and bounded in length.
+    std::fprintf( stderr,
+                  "kictium: history text differs from a fresh format at byte %zu (kept %zu, fresh %zu) near '%s'\n",
+                  difference->m_offset, difference->m_keptSize, difference->m_otherSize, difference->m_near.c_str() );
+    std::fflush( stderr );
+
+    m_historyText->InvalidateAll();
+
+#ifdef DEBUG
+    wxFAIL_MSG( wxT( "The local history's kept board text differed from a fresh format (see stderr)" ) );
+#endif
 }
 
 
