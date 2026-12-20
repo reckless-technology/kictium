@@ -312,8 +312,11 @@ COMMON_SETTINGS::COMMON_SETTINGS() :
     // 0 is off, 1 is on; -1, which files from when there was an interaction profile hold, is on as well
     m_params.emplace_back( new PARAM<int>( "input.right_click_cancels", &m_Input.right_click_cancels, 1, -1, 1 ) );
 
+    // True once the mouse preset was applied (ApplyMousePresetOnce); named input.altium_mouse_preset_applied before
+    // #899
     m_params.emplace_back(
-            new PARAM<bool>( "input.altium_mouse_preset_applied", &m_Input.is_mouse_preset_applied, false ) );
+            new PARAM<bool>( "input.is_mouse_preset_applied", &m_Input.is_mouse_preset_applied, false ) );
+    registerRenamedKey( "input.altium_mouse_preset_applied", "input.is_mouse_preset_applied" );
 
     m_params.emplace_back( new PARAM<int>( "input.scroll_modifier_zoom", &m_Input.scroll_modifier_zoom, WXK_CONTROL ) );
 

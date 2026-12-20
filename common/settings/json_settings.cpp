@@ -392,6 +392,36 @@ bool JSON_SETTINGS::LoadFromFile( const wxString& aDirectory )
 }
 
 
+void JSON_SETTINGS::registerRenamedKey( const std::string& aOldPath, const std::string& aNewPath )
+{
+    m_renamedKeys.emplace_back( aOldPath, aNewPath );
+}
+
+
+bool JSON_SETTINGS::applyRenamedKeys( nlohmann::json& aDoc ) const
+{
+    bool isChanged = false;
+
+    for( const auto& [oldPath, newPath] : m_renamedKeys )
+    {
+        const nlohmann::json::json_pointer oldPointer = JSON_SETTINGS_INTERNALS::PointerFromString( oldPath );
+        const nlohmann::json::json_pointer newPointer = JSON_SETTINGS_INTERNALS::PointerFromString( newPath );
+
+        if( !aDoc.contains( oldPointer ) )
+            continue;
+
+        // A file that has the key under its present name too keeps that value
+        if( !aDoc.contains( newPointer ) )
+            aDoc[newPointer] = aDoc.at( oldPointer );
+
+        aDoc.at( oldPointer.parent_pointer() ).erase( oldPointer.back() );
+        isChanged = true;
+    }
+
+    return isChanged;
+}
+
+
 bool JSON_SETTINGS::parseAndMigrate( const std::function<bool( nlohmann::json& )>& aParse, bool& aMigrated,
                                      bool& aParseError )
 {
@@ -406,6 +436,15 @@ bool JSON_SETTINGS::parseAndMigrate( const std::function<bool( nlohmann::json& )
 
         // Save whatever we loaded, before doing any migration etc
         m_internals->m_original = doc;
+
+        // Keys renamed since, before the schema migrations and the parameters read the file (#899)
+        if( applyRenamedKeys( doc ) )
+        {
+            aMigrated = true;
+
+            // A save must not bring back the keys under their earlier names
+            m_internals->m_original = doc;
+        }
 
         // If parse succeeds, check if schema migration is required
         int filever = -1;

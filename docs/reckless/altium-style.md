@@ -300,10 +300,13 @@ that is gone (step 1 of #208). What remains:
   it, and a stored -1 reads as on.
 - The Altium mouse preset (section 5.6) is the default of a new configuration: the input settings' defaults are the
   preset's values, so a fresh configuration is marked as having had it, with no info bar. An existing configuration
-  whose `input.altium_mouse_preset_applied` is false gets the preset once at startup, with its info bar, and the flag
-  is then set. The PCB editor's `Ctrl`+click highlight is part of it and follows the same rule.
-- One user hotkey file, `user.altium.hotkeys`, holds the user's overrides over the table. A `user.hotkeys` left by the
-  retired KiCad profile is not read and not deleted.
+  whose `input.is_mouse_preset_applied` is false gets the preset once at startup, with its info bar, and the flag
+  is then set (it was `input.altium_mouse_preset_applied` until #899, and a file holding that key is migrated on
+  load). The PCB editor's `Ctrl`+click highlight is part of it and follows the same rule.
+- One user hotkey file, `user.kictium.hotkeys`, holds the user's overrides over the table. Until #899 it was
+  `user.altium.hotkeys`: that file is read while there is none under the present name, and the next save writes the
+  present one, leaving the earlier file in place. A `user.hotkeys` left by the retired KiCad profile is not read and not
+  deleted.
 
 Where the code is:
 
@@ -312,7 +315,7 @@ include/hotkey_defaults.h, common/hotkey_defaults.cpp   the layer of hotkey reso
 include/view_presets.h, common/view_presets.cpp         the two 2D view presets, the first-run theme, the dimming step
 include/slow_click.h                                    the slow second click that edits schematic text in place
 include/camera_drag_mode.h                              what a drag does to the 3D viewer's camera
-common/interaction/altium.hotkeys                       the checked-in default table, embedded at build time
+common/interaction/default.hotkeys                      the checked-in default table, embedded at build time
 common/interaction/key_sequence.{h,cpp}                 the sequence state machine (no wx, unit-testable)
 common/interaction/menu_def.{h,cpp}                     declarative menu trees and their builders
 sch/interaction/sch_menus.cpp                      the schematic trees
@@ -496,7 +499,7 @@ running reacts to (tools show their own menus on it, from their loops; the `CMEN
 for them, whose trigger is off once they have shown their menu, and the dispatcher's right-click cancel does not touch it).
 `Tab` left `Next Net Item` (now Edit > Select > Next Net Item, `E S N`; `Shift+Tab` still
 goes to the previous one) and `Skip` (its command's right-click menu). The mouse preset is applied once per
-settings file (`input.altium_mouse_preset_applied`, and `editing.altium_mouse_preset_applied` for the PCB editor's Ctrl+click highlight),
+settings file (`input.is_mouse_preset_applied`, and `editing.is_mouse_preset_applied` for the PCB editor's Ctrl+click highlight),
 when a frame starts or the profile is chosen in Preferences, and announced in the info bar.
 `Shift+Ctrl`+click adds the net under the cursor to the highlighted ones when Ctrl+click highlights (`highlightNetAdd`).
 
@@ -593,7 +596,7 @@ binds them.
   viewer keeps the board's own colors. The script holds the colors as written, not derived, and moves only two:
   the bottom blue to 4.5:1 on the black canvas (the classic pure blue is 1.4:1) and the back overlay likewise. KiCad draws
   a power port in the symbol outline's color, so the "dark-red power ports" are the parts' blue; the labels are dark red.
-  `EDA_DRAW_FRAME::ApplyColorThemeOnce` makes it each editor's theme once (`appearance.altium_color_theme_applied`, a
+  `EDA_DRAW_FRAME::ApplyColorThemeOnce` makes it each editor's theme once (`appearance.is_color_theme_applied`, a
   stored flag like the mouse preset's), from the frame constructors and on the retired profile-changed notification.
 - **Transparent 2D.** Of the two routes (a preset, or the profile supplying the defaults) the second is built:
   `LAYER_PRESET` would have grown opacities it does not hold and a preset would have to be applied and re-applied, where
@@ -1015,7 +1018,7 @@ All by rebinding unless marked new. Target keys are in section 6.4.
   sequences are in section 6.
 - Footprints: in the move loop `Space`/`Shift+Space` rotate and `L` flips to the other side (context aliases).
 
-**As built (step 5).** Nothing here changes the stock profile: every key below is in `altium.hotkeys`, and every new action has no
+**As built (step 5).** Nothing here changes the stock profile: every key below is in `altium.hotkeys` (default.hotkeys since #899), and every new action has no
 key of its own, so it is reached by no key in stock KiCad. A key means one thing idle and another in the router because it is
 bound to an action of the router tool (`pcb.InteractiveRouter.`), which `RunHotKey` prefers while that tool is on the stack,
 and the global action that held the key idle stays where it was.
@@ -1218,7 +1221,7 @@ slow second click on it, opens a borderless single-line box over the text. Nothi
   native OpenGL surface that a child control is not drawn over (seen on Linux/GTK). Font height is the text's on-screen
   height held between 16 and 40 pixels; width covers the text with room for a few more characters; colors are the
   system text-entry colors, replaced by black on white or white on black when their luminance differs by less than 0.45.
-- *Starting.* New action `sch.InteractiveEdit.editTextInPlace`, no stock key, `F2` in `altium.hotkeys` (stock KiCad has
+- *Starting.* New action `sch.InteractiveEdit.editTextInPlace`, no stock key, `F2` in `altium.hotkeys` (default.hotkeys since #899) (stock KiCad has
   `F2` on Zoom Out, which the profile moves to `PgDn`; on macOS it was free). With nothing or several items selected,
   or while another tool runs, it does nothing. The slow second click is `IsSlowSecondClick`: the
   click lands on the only selected item, later than the system double-click time and within 3 s of the click before, the
@@ -1243,7 +1246,7 @@ camera survives, and "live 3D refresh" defaults on. View keys in the viewer: `0`
 (`flipView`), `PgUp`/`PgDn` zoom. Mouse: `Shift`+right-drag orbits and right-drag pans (orbit is hard-coded to
 left-drag in `HIDPI_GL_3D_CANVAS::OnMouseMoveCamera`; add the modifier path and keep left-drag).
 
-**As built (step 10).** Keys, all in `altium.hotkeys`: `3` is `common.Control.show3DViewer` (so it is taken in every editor, including from the
+**As built (step 10).** Keys, all in `altium.hotkeys` (default.hotkeys since #899): `3` is `common.Control.show3DViewer` (so it is taken in every editor, including from the
 PCB editor's length tuner amplitude key, which a context alias gives back, below), and
 in the viewer's own scope `3DViewer.` `2` is `showPcbEditor` (raises the editor that owns the viewer and changes neither
 view), `0` `viewTop`, `9` `rotateZ90`, `8` `viewIsometric` and `Ctrl+F` `flipView`; `PgUp` and `PgDn` zoom the viewer through

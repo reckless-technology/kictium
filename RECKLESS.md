@@ -116,9 +116,9 @@ Kictium is Altium-style only (#133, #208): there is no switch between ways of wo
 gone. The settings that once followed a choice (a -1) default to their Altium-style value, and the Altium mouse preset
 is the default of a new configuration (an existing one that has not had it gets it once at startup, with an info bar).
 The design is `docs/reckless/altium-style.md`. Hotkeys resolve in layers: compiled default, then the legacy file, then
-the table, then the user's file. The table is `common/interaction/altium.hotkeys`, in the `user.hotkeys` format and
+the table, then the user's file. The table is `common/interaction/default.hotkeys`, in the `user.hotkeys` format and
 embedded at build time like the color theme, and a key it binds is taken from every action it does not name, so a
-single-letter default never fights a table key. There is one user file, `user.altium.hotkeys`, and "Reset to defaults"
+single-letter default never fights a table key. There is one user file, `user.kictium.hotkeys`, and "Reset to defaults"
 in the hotkey editor means the table's defaults. The code is `include/hotkey_defaults.h` and
 `common/hotkey_defaults.cpp` (the layer), `include/view_presets.h` (the 2D view presets and the dimming step),
 `include/slow_click.h` and `include/camera_drag_mode.h`. The Altium-style table holds the roots of the key sequences and

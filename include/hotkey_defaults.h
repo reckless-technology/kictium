@@ -36,7 +36,7 @@ using HOTKEY_BINDING_MAP = std::map<std::string, std::pair<int, int>>;
 
 /**
  * The default hotkey table's contribution to hotkey resolution, built once per update from the embedded table
- * (common/interaction/altium.hotkeys).
+ * (common/interaction/default.hotkeys).
  */
 struct DEFAULT_HOTKEY_LAYER
 {
@@ -50,11 +50,22 @@ struct DEFAULT_HOTKEY_LAYER
 };
 
 
-/// The user's hotkey file without its directory: `user.altium.hotkeys`, the one user file.
+/// The user's hotkey file without its directory: `user.kictium.hotkeys`, the one user file.
 wxString UserHotKeyFileName();
 
-/// The user's hotkey file, in \a aDirectory or, when that is empty, the user settings directory.
+/// The user's hotkey file's name before #899, `user.altium.hotkeys`: read until the next save, never written or
+/// removed.
+wxString EarlierUserHotKeyFileName();
+
+/// The user's hotkey file, in \a aDirectory or, when that is empty, the user settings directory: where it is written.
 wxString UserHotKeyFilePath( const wxString& aDirectory = wxEmptyString );
+
+/**
+ * The user's hotkey file to read, in \a aDirectory or, when that is empty, the user settings directory: the file under
+ * its present name when there is one, else the file under its earlier name when there is one (#899), else the present
+ * name. A save writes the present name only, and leaves the earlier file in place, for an earlier build to find.
+ */
+wxString UserHotKeyFileToRead( const wxString& aDirectory = wxEmptyString );
 
 /// The embedded default hotkey table, in the `user.hotkeys` format.
 std::string DefaultHotKeyTableText();

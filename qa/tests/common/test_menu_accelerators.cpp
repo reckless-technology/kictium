@@ -182,7 +182,7 @@ BOOST_AUTO_TEST_CASE( UnderTheProfileTheZoomItemsShowThePageKeys )
     if( !KI_TEST::CanDoDisplayTests() )
         return;
 
-    // altium.hotkeys binds common.Control.zoomIn and zoomOut to PgUp and PgDn
+    // default.hotkeys binds common.Control.zoomIn and zoomOut to PgUp and PgDn
     ZOOM_KEYS        keys( WXK_PAGEUP, WXK_PAGEDOWN );
     const ZOOM_ITEMS items = buildZoomItems();
 

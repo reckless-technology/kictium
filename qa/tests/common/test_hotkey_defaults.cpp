@@ -220,10 +220,13 @@ BOOST_AUTO_TEST_CASE( TheOneUserFileHoldsTheUsersKeysOverTheDefaults )
 {
     TEMP_DIRECTORY directory;
 
-    wxString altiumFile = UserHotKeyFilePath( directory.m_path );
+    wxString userFile = UserHotKeyFilePath( directory.m_path );
 
-    BOOST_CHECK_EQUAL( wxFileName( altiumFile ).GetFullName(), "user.altium.hotkeys" );
-    BOOST_CHECK_EQUAL( UserHotKeyFileName(), "user.altium.hotkeys" );
+    // The name is the literal the user's settings folder holds, so renaming it fails here unless the rename brings its
+    // own migration, as #899 did for the earlier name
+    BOOST_CHECK_EQUAL( wxFileName( userFile ).GetFullName(), "user.kictium.hotkeys" );
+    BOOST_CHECK_EQUAL( UserHotKeyFileName(), "user.kictium.hotkeys" );
+    BOOST_CHECK_EQUAL( EarlierUserHotKeyFileName(), "user.altium.hotkeys" );
 
     DEFAULTS_TEST_ACTIONS     actions;
     std::vector<TOOL_ACTION*> list = actions.List();
@@ -239,14 +242,14 @@ BOOST_AUTO_TEST_CASE( TheOneUserFileHoldsTheUsersKeysOverTheDefaults )
     }
 
     actions.untouched.SetHotKey( 'A', 'B' );
-    WriteUserHotKeyConfig( list, layer, LEGACY_HOTKEY_MAPS(), altiumFile );
+    WriteUserHotKeyConfig( list, layer, LEGACY_HOTKEY_MAPS(), userFile );
 
-    HOTKEY_BINDING_MAP altiumKeys;
-    ReadHotKeyConfig( altiumFile, altiumKeys );
-    BOOST_CHECK( altiumKeys["common.test.untouched"] == KEYS( 'A', 'B' ) );
+    HOTKEY_BINDING_MAP userKeys;
+    ReadHotKeyConfig( userFile, userKeys );
+    BOOST_CHECK( userKeys["common.test.untouched"] == KEYS( 'A', 'B' ) );
 
     // Loading the file into actions reads it over the default table's defaults: the override wins, the rest is the table's
-    ReadHotKeyConfigIntoActions( altiumFile, list );
+    ReadHotKeyConfigIntoActions( userFile, list );
     BOOST_CHECK_EQUAL( actions.untouched.GetHotKey(), 'A' );
     BOOST_CHECK_EQUAL( actions.untouched.GetHotKeyAlt(), 'B' );
     BOOST_CHECK_EQUAL( actions.toggleUnits.GetHotKey(), 'Q' );
@@ -261,6 +264,60 @@ void setToDefaults( DEFAULTS_TEST_ACTIONS& aActions, const DEFAULT_HOTKEY_LAYER&
         KEYS keys = ResolveDefaultHotKeys( *action, aLayer, LEGACY_HOTKEY_MAPS() );
         action->SetHotKey( keys.first, keys.second );
     }
+}
+
+
+// The user's file under its name before #899 is read while there is none under the present name. A save writes the
+// present name, keeping what the earlier file bound for actions the saving editor does not have, and leaves the
+// earlier file in place for an earlier build to find. Once the present file exists, it is the one read.
+BOOST_AUTO_TEST_CASE( TheUserFileUnderItsEarlierNameIsReadUntilASaveWritesThePresentOne )
+{
+    TEMP_DIRECTORY directory;
+    const wxString present = UserHotKeyFilePath( directory.m_path );
+    const wxString earlier = wxFileName( directory.m_path, EarlierUserHotKeyFileName() ).GetFullPath();
+    const wxString earlierText = wxS( "common.test.untouched\tJ\t\npcb.test.elsewhere\tL\t\n" );
+
+    auto readKeys = [&]()
+    {
+        HOTKEY_BINDING_MAP keys;
+        ReadHotKeyConfig( present, keys );
+        return keys;
+    };
+
+    // Neither file: the present name, and nothing to read
+    BOOST_CHECK_EQUAL( UserHotKeyFileToRead( directory.m_path ), present );
+    BOOST_CHECK( readKeys().empty() );
+
+    // The earlier file only: it is read, through the present name and through the default (empty) name alike
+    {
+        wxFFile file( earlier, wxS( "wb" ) );
+        file.Write( earlierText );
+    }
+
+    BOOST_CHECK_EQUAL( UserHotKeyFileToRead( directory.m_path ), earlier );
+    BOOST_CHECK( readKeys()["common.test.untouched"] == KEYS( 'J', 0 ) );
+    BOOST_CHECK( readKeys()["pcb.test.elsewhere"] == KEYS( 'L', 0 ) );
+
+    // A save writes the present file: the change, and what the earlier file bound for another editor's action
+    DEFAULTS_TEST_ACTIONS actions;
+    DEFAULT_HOTKEY_LAYER  layer = BuildDefaultHotKeyLayer();
+
+    setToDefaults( actions, layer );
+    actions.untouched.SetHotKey( 'K', 0 );
+    WriteUserHotKeyConfig( actions.List(), layer, LEGACY_HOTKEY_MAPS(), present );
+
+    BOOST_REQUIRE( wxFileName::FileExists( present ) );
+    BOOST_CHECK_EQUAL( readWholeFile( earlier ), earlierText );
+
+    // Both files: the present one wins
+    BOOST_CHECK_EQUAL( UserHotKeyFileToRead( directory.m_path ), present );
+    BOOST_CHECK( readKeys()["common.test.untouched"] == KEYS( 'K', 0 ) );
+    BOOST_CHECK( readKeys()["pcb.test.elsewhere"] == KEYS( 'L', 0 ) );
+
+    // The present file only
+    wxRemoveFile( earlier );
+    BOOST_CHECK_EQUAL( UserHotKeyFileToRead( directory.m_path ), present );
+    BOOST_CHECK( readKeys()["common.test.untouched"] == KEYS( 'K', 0 ) );
 }
 
 

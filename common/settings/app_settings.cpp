@@ -278,7 +278,10 @@ APP_SETTINGS_BASE::APP_SETTINGS_BASE( const std::string& aFilename, int aSchemaV
     m_params.emplace_back(
             new PARAM<wxString>( "appearance.color_theme", &m_ColorTheme, COLOR_SETTINGS::DefaultBuiltinTheme() ) );
 
-    m_params.emplace_back( new PARAM<bool>( "appearance.altium_color_theme_applied", &m_IsColorThemeApplied, false ) );
+    // True once the house color theme was applied (ApplyDefaultColorThemeOnce). Named
+    // appearance.altium_color_theme_applied before #899, in every program's file
+    m_params.emplace_back( new PARAM<bool>( "appearance.is_color_theme_applied", &m_IsColorThemeApplied, false ) );
+    registerRenamedKey( "appearance.altium_color_theme_applied", "appearance.is_color_theme_applied" );
 
     m_params.emplace_back( new PARAM<bool>( "appearance.custom_toolbars", &m_CustomToolbars, false ) );
 

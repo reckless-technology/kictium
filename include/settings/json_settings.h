@@ -23,7 +23,9 @@
 
 #include <core/wx_stl_compat.h>
 
+#include <string>
 #include <utility>
+#include <vector>
 #include <wx/filename.h>
 #include <wx/string.h>
 
@@ -316,6 +318,16 @@ protected:
     void registerMigration( int aOldSchemaVersion, int aNewSchemaVersion, std::function<bool( void )> aMigrator );
 
     /**
+     * Register a key renamed since an earlier version (#899). On every load, whatever the file's schema version, after
+     * the file is parsed and before the schema migrations and the parameter load: a file with \a aOldPath and no
+     * \a aNewPath has the value moved to \a aNewPath, and one with both keeps \a aNewPath's. The old key is removed
+     * either way, and a file it was removed from counts as migrated, so it is written without it.
+     * @param aOldPath is the earlier key, as a dotted path (key1.key2.key3)
+     * @param aNewPath is the key now, as a dotted path
+     */
+    void registerRenamedKey( const std::string& aOldPath, const std::string& aNewPath );
+
+    /**
      * Translates a legacy wxConfig value to a given JSON pointer value
      * @tparam ValueType is the basic type of the value
      * @param aConfig is the legacy config to read from
@@ -435,6 +447,12 @@ protected:
 
     /// A map of starting schema version to a pair of <ending version, migrator function>
     std::map<int, std::pair<int, std::function<bool()>>> m_migrators;
+
+    /// The keys renamed since an earlier version, earlier path then present path (registerRenamedKey)
+    std::vector<std::pair<std::string, std::string>> m_renamedKeys;
+
+    /// Move every renamed key of \a aDoc to its present path; true when \a aDoc changed.
+    bool applyRenamedKeys( nlohmann::json& aDoc ) const;
 
     std::unique_ptr<JSON_SETTINGS_INTERNALS> m_internals;
 
