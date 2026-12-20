@@ -7,6 +7,8 @@ below that say "the profile" mean the Altium-style behavior; where they describe
 helper functions that decided between the two, read them as history. Section 5.1 says what stands now. Audience: the
 agent (or person) who implements it. Read `RECKLESS.md` first; every rule there applies.
 
+<a id="goal"></a>
+
 ## 1. Goal
 
 A long-time Altium Designer (and Protel) user should be able to sit down at this build and work from finger memory:
@@ -37,6 +39,8 @@ Priorities follow how often the user does a thing, most frequent first:
 - Features with no KiCad function behind them (ActiveRoute, rooms, xSignals, unions, snippets, harnesses, device
   sheets, variants UI, the Situs autorouter) are left out of the menus, not shown disabled.
 
+<a id="studied"></a>
+
 ## 2. What was studied
 
 - Altium Designer 21.7.2, driven live on a 2-layer through-hole board with a small hierarchical schematic.
@@ -52,6 +56,8 @@ Priorities follow how often the user does a thing, most frequent first:
   differential-pair routing. The in-command lists are in 6.7.
 - This tree: the tool framework, both editors, the router and the 3D viewer. File and line references below are to
   `8bc6620158` and will drift; search for the symbol.
+
+<a id="altium-interaction"></a>
 
 ## 3. How Altium's interaction works (the parts that matter)
 
@@ -206,6 +212,8 @@ versioned, so these describe the current product; where the installed 21.7 resou
   until repour.
 - *3D.* Holding `Shift` shows an orbit sphere at the cursor, which sets the pivot; `Shift`+right-drag then rotates.
 
+<a id="kicad-foundations"></a>
+
 ## 4. What KiCad gives us to build on
 
 **4.1 Actions and hotkeys.** Every command is a `TOOL_ACTION` (`include/tool/tool_action.h`) with a dotted name, a
@@ -270,9 +278,13 @@ with `kicad-embed://`), and upstream now has a first-class extruded body, `PCB_3
 source, material), edited in the 3D Models tab of the footprint properties. The Altium importer embeds STEP models,
 and since #206 makes each Altium extruded body a `PCB_3D_BODY` with an outline of its own (RECKLESS.md, 3D bodies).
 
+<a id="architecture"></a>
+
 ## 5. Architecture
 
 Six pieces. The first three carry most of the muscle memory and should land first.
+
+<a id="no-profile-switch"></a>
 
 ### 5.1 There is no profile switch (#208)
 
@@ -312,6 +324,8 @@ needed and never kept in a static.
 
 The owner chose the name "Altium-style" (section 9). This note says "the profile" for the Altium-style behavior as a whole.
 
+<a id="hotkey-layers"></a>
+
 ### 5.2 A profile layer in hotkey resolution
 
 `processHotKey` gains a layer: compiled default → legacy file → profile table → user file. The profile table is a checked-in
@@ -331,6 +345,8 @@ the profile's resolved defaults (compiled, legacy, table), an action the user un
 an action set back to its default not at all, so a later change to the profile's table reaches everything the user never
 changed; `kicad` keeps upstream's whole-set write. The legacy file is read for the schematic and PCB editors' actions only. In the hotkey editor "Reset to defaults" means the profile's
 defaults (`HOTKEY_STORE::ResetAllHotkeysToDefault`), and conflict checks run on the resolved set.
+
+<a id="key-sequences"></a>
 
 ### 5.3 The key-sequence engine
 
@@ -372,6 +388,8 @@ A sequence is a path through a menu tree. The engine is a small state machine ow
 
 `key_sequence.cpp` holds no wx types: it takes key codes and a tree, and returns "consumed", "run this action",
 "show this node" or "not mine". It is tested in `qa_common` without a GUI.
+
+<a id="menus-as-data"></a>
 
 ### 5.4 Menus as data
 
@@ -417,6 +435,8 @@ needs no tool re-initialization). The trees are in section 6.6. Three rules:
 - Menus shown inside a command are not these: a right-click in a command backs out (5.5), and `Shift+F1` shows the
   running tool's own menu, which stays as KiCad builds it.
 
+<a id="in-command-keys"></a>
+
 ### 5.5 In-command keys and command conventions
 
 Most in-command keys are plain rebinding, because `RunHotKey` already prefers the active tool's context actions.
@@ -444,6 +464,8 @@ first tool whose trigger is `CMENU_BUTTON`, so set the trigger on the tool that 
 **Tab.** Bind `Tab` to the properties action (or its context alias) in every placement and move loop: part on the
 cursor, label on the cursor, text. In the router bind it to `CustomTrackViaSize`. KiCad opens a modal dialog where
 Altium pauses and uses a panel; that is acceptable. `nextNetItem` and `skip`, which hold `Tab` today, move.
+
+<a id="mouse"></a>
 
 ### 5.6 Mouse
 
@@ -487,6 +509,8 @@ saved by net name in the project's local settings as `board.nets_without_color_o
 a net has one only when the user gives it one. Ctrl+click highlight and `Shift+C` were already in (above); what was missing is the
 heads-up line, "Highlight NET  Length L  Nodes N", shown while exactly one net is highlighted (length: tracks, vias and pad-to-die
 of the net as the Net Inspector counts them; nodes: its pads). **Not built:** Board Insight's hover display, the second half of #223.
+
+<a id="pcb-views"></a>
 
 ### 5.7 PCB views
 
@@ -954,6 +978,8 @@ have it.
   router's drag. Ctrl, which suspends snapping, suspends it. The guides of Altium's Guides snap are not built.
 - **Not built yet:** the live DRC count while an object is dragged.
 
+<a id="routing"></a>
+
 ### 5.8 Routing
 
 All by rebinding unless marked new. Target keys are in section 6.4.
@@ -1096,6 +1122,8 @@ and the global action that held the key idle stays where it was.
   which `RunHotKey` uses); the session look-ahead against the stored setting. `test_layer_tab_bar_model.cpp` has the layer stepping,
   `test_menu_accelerators.cpp` the tri-state setting and the click, `test_heads_up_model.cpp` the routing line.
 
+<a id="schematic"></a>
+
 ### 5.9 Schematic
 
 - Keys by rebinding: `Space`/`Shift+Space` rotate, `X`/`Y` unchanged, `Tab` properties, `Space` posture while
@@ -1204,6 +1232,8 @@ slow second click on it, opens a borderless single-line box over the text. Nothi
   editing", which writes 0 or 1 only when the user changes it. It gates both ways of starting.
 - *Open.* The action is in no menu. `F2` on a whole symbol does nothing. High-DPI placement was not tried.
 
+<a id="three-d-viewer"></a>
+
 ### 5.10 3D
 
 Step 1, small: `3` in the PCB editor shows the 3D viewer and `2` in the viewer raises the PCB editor (new action
@@ -1251,6 +1281,8 @@ Altium's extruded bodies into `PCB_3D_BODY`s (#206), each with its own polygon, 
 keeps, draws and exports all of its bodies. Decision (owner, 2026-12-12): the outline is a token of its own inside the
 body, so a file that carries one does not open in KiCad; outlines on user layers, which KiCad would open, were the
 alternative. The token is written only when a body has an outline. The 3D Models tab still edits the first body.
+
+<a id="panels-and-toolbars"></a>
 
 ### 5.11 Panels and toolbars
 
@@ -1355,6 +1387,8 @@ component grids (KiCad's grid list is edited in Preferences), Polygon Naming Sch
 Sheet Layer, Board Area and Density, and in the schematic Snap to Electrical Object, Document Font, Sheet Border and
 Sheet Color, and the Parameters tab.
 
+<a id="find-similar"></a>
+
 ### 5.12 Find Similar Objects and the Properties panel with many objects (#244)
 
 `Shift+F` (also `E` `N`) asks for a template object (the status bar says "Choose Template Object") and waits for a
@@ -1412,6 +1446,8 @@ the dialog open, with the count of matches under the options.
 *Properties with many objects selected.* The header reads "Footprint / Footprints (and 12 more)" for one kind and "13
 objects selected" for a mix. A value that differs shows `*` (it was `<...>`). A per-object identifier (a reference, a pad
 number) shows the first object's value, read-only.
+<a id="engineering-change-orders"></a>
+
 ### 5.13 Engineering change orders
 
 Both directions of annotation end in one dialog, Altium's Engineering Change Order, built on `ECO_CHANGE_ORDER`
@@ -1438,6 +1474,8 @@ Both directions of annotation end in one dialog, Altium's Engineering Change Ord
   `Change Component Designator: OldDesignator=C1 NewDesignator=C29`.
 - **What the rows do not cover.** Groups, component classes, variants, unit metadata, zone reconnections, unit and pin
   swaps and the removal of nets nothing uses are made with the other changes and are not rows of their own.
+
+<a id="selection-memories"></a>
 
 ### 5.14 Selection memories (#236)
 
@@ -1466,6 +1504,8 @@ kept by `SELECTION_TOOL` (`include/tool/selection_tool.h`) in a `SELECTION_MEMOR
   Mask dims everything that is not in the recalled memory, in the PCB editor by `PCB_RENDER_SETTINGS::SetItemMask` and in
   the schematic by `SCH_RENDER_SETTINGS::m_IsItemMaskActive`; it stays until a recall without Mask, turning the option off, or
   another document.
+
+<a id="measuring"></a>
 
 ### 5.15 Measuring and Board Information (#302)
 
@@ -1519,6 +1559,8 @@ measuring commands, Board Information.
 - **`Q`** was already `common.Control.toggleUnits` in every editor; the UI case checks that it changes the heads-up
   display, the status bar and the snap readout together.
 
+<a id="cross-probe"></a>
+
 ### 5.16 Cross Probe, Cross Select Mode and the Navigation preferences (#301, #224)
 
 Altium Designer 21.7.2's references are in the two issues. What is built, and where it is:
@@ -1557,6 +1599,8 @@ Altium Designer 21.7.2's references are in the two issues. What is built, and wh
   selection, which stays in the right-click menu as Select on PCB.
 - **Not done:** in Altium an inactive pane's first click only activates it; here the two editors are windows of their own
   and the window system decides what a click on an inactive one does.
+
+<a id="board-shape"></a>
 
 ### 5.17 Board Shape, origin, grids and Board Planning Mode (#292)
 
@@ -1637,6 +1681,8 @@ that the board does not know as anything. Altium's Multi-Layer tab is the layer 
 KiCad has no such layer to make active, and in planning mode these objects are already drawn as ghosts on the board.
 
 
+<a id="footprint-editor"></a>
+
 ### 5.18 The footprint editor (#303, piece 1)
 
 Altium Designer 21.7.2's PcbLib editor, as captured (issue 303). Built here: its menu bar, the Tools entries KiCad can
@@ -1713,6 +1759,8 @@ again and again, and nothing while hidden. Its buttons are brought up to date as
   layer MultiLayer when it is on both outer copper layers. The footprint that is open is listed as it stands, with
   edits not yet saved.
 - *Preview*: KiCad's footprint preview (`FOOTPRINT_PREVIEW_WIDGET`), also used by the footprint chooser.
+
+<a id="ipc-footprint-wizard"></a>
 
 ### 5.19 The IPC Compliant Footprint Wizard (#303, piece 2)
 
@@ -1795,6 +1843,8 @@ its own (decided 2026-12-12; a reader for Altium's templates could sit beside it
 `qa/data/pcb/ipc_batch/sample.csv` is an example. Its first four rows are the wizard's defaults for each family, and
 the tests hold the footprints made from them to the wizard's, pad by pad (`IpcBatch`).
 
+<a id="document-tabs"></a>
+
 ### 5.20 Document tabs, the Stackup tab and the docked 3D view (#443)
 
 Altium opens documents and document-like editors as tabs. Kictium has a strip of tabs inside each editor window, over
@@ -1835,6 +1885,8 @@ in their two windows. The first build has plain tabs: no split, tile, drag-out o
 Left out, each a backlog issue: split, tile and open in a new window (#643); the schematic's `T` `H`, Up/Down Hierarchy
 (#645). The rules editor stays a dialog, as Altium's is modal. The Stackup tab's Apply stays under the pages rather than
 on a toolbar row (an open question for the owner).
+
+<a id="symbol-editor"></a>
 
 ### 5.21 The symbol editor (#303, schematic side)
 
@@ -2124,6 +2176,8 @@ pane under the canvas, captioned Editor as in Altium, shown when the editor open
   - the footprint's description in Description (KiCad would read the footprint library to get it);
   - what Location shows in Altium, and whether Remove asks.
 
+<a id="update-from-pcb-libraries"></a>
+
 ### 5.22 Update From PCB Libraries (#303, PCB side)
 
 Altium's Tools > Update From PCB Libraries (`T` `L`), recorded in Altium Designer 21.7.2 (#303, answers to questions
@@ -2161,6 +2215,8 @@ whose letter was L, is now `T` `B`.
   two libraries hold the same footprint name (here the footprint's own library and name decide); whether locked
   primitives and the comment's position are kept (here texts are kept).
 
+<a id="mapping-tables"></a>
+
 ## 6. Mapping tables
 
 "=" means the KiCad action exists and only its binding or menu place changes. "new" needs code, described in
@@ -2168,6 +2224,8 @@ section 5. "-" is deliberately left out. A name with dots is the action's regist
 `pcbnew.` prefix dropped where the table is for one editor; a bare identifier (`zoomIn`, `gridNext`) is the C++
 member of `ACTIONS`, `SCH_ACTIONS` or `PCB_ACTIONS`, whose registered name is in its definition and sometimes
 differs (`ACTIONS::gridProperties` is `common.Control.editGrids`). The profile's hotkey table uses registered names.
+
+<a id="schematic-sequences"></a>
 
 ### 6.1 Schematic sequences
 
@@ -2235,6 +2293,8 @@ differs (`ACTIONS::gridProperties` is `common.Control.editGrids`). The profile's
 | `O` `G` | Grids | `common.Control.editGrids` | = |
 | `F` `S` / `F` `A` / `F` `P` / `F` `O` | Save, Save As, Print, Open | the common file actions | = |
 
+<a id="schematic-keys"></a>
+
 ### 6.2 Schematic direct and in-command keys
 
 | Key | Where | Function | KiCad action | |
@@ -2269,6 +2329,8 @@ differs (`ACTIONS::gridProperties` is `common.Control.editGrids`). The profile's
 Keys KiCad uses that the profile frees: `A`, `P`, `W`, `B`, `L`, `H`, `S`, `T`, `J`, `Q`, `Z`, `C`, `I`, `M`, `G`,
 `E`, `U`, `V`, `F`, `O`, `R`, `D`, `N`. `V`, `U` and `F` (edit value, reference, footprint) have no Altium key;
 they stay reachable from the right-click "Edit Main Fields" submenu, by double-clicking the field, and by `F2`.
+
+<a id="pcb-sequences"></a>
 
 ### 6.3 PCB sequences
 
@@ -2372,6 +2434,8 @@ they stay reachable from the right-click "Edit Main Fields" submenu, by double-c
 | `R` `R` `R` | Project Reports > Clearance Resolution (the rules' answer for two objects) | `InspectionTool.InspectClearance` | = |
 | `C` `C` / `C` `O` | Compile (the batch check with the saved settings, no dialog) / Project Options | `compileDRC` / `boardSetup` | new (C6) / = |
 
+<a id="pcb-keys"></a>
+
 ### 6.4 PCB direct and in-command keys
 
 | Key | Where | Function | KiCad action | |
@@ -2439,6 +2503,8 @@ Routing, from the list in section 3.4:
 | `5` | cycle the pair's via pattern | - | not built: the pair placer has one via arrangement (5.8) |
 | `L`, `/`, `7`, `8`, `Shift+F`, `Ctrl+W` | switch layer of trace, fanout via, next target, select transition, follow mode, clearance boundaries | - | - |
 
+<a id="three-d-keys"></a>
+
 ### 6.5 3D viewer
 
 | Key | Function | KiCad action | |
@@ -2451,6 +2517,8 @@ Routing, from the list in section 3.4:
 | `PgUp` / `PgDn` | zoom | `zoomIn` / `zoomOut` | = |
 | `Shift`+right-drag / right-drag | orbit / pan | canvas mouse handling | new / = |
 | `L` | view configuration | `showLayersManager` | = |
+
+<a id="right-click-menus"></a>
 
 ### 6.6 Right-click menus
 
@@ -2513,6 +2581,8 @@ swap) and a long one over a component, its text or its pad; with components sele
 To Grid. Its xSignals and Room Actions submenus, and the polygon slice, explode, move and resize items, have no KiCad
 counterpart. Zoom and Grid, which KiCad appends to every context menu, are dropped from both editors' menus: they
 are `Z`, `V` and `G`.
+
+<a id="keys-by-command"></a>
 
 ### 6.7 In-command keys by command
 
@@ -2737,6 +2807,8 @@ drawn red and hatched. 5.7's HUD and 5.8's look-ahead cover these.
 minimum, preferred, maximum), which is Altium's own `3`: the owner decided this on 2026-11-28, closing the question step 4
 (#137) left open. KiCad's sources, the net class, the list and the custom size, are chosen in the width menu (`Shift+W`).
 
+<a id="order-of-work"></a>
+
 ## 7. Order of work
 
 Each step is one issue and one or more `fix/<issue>-<slug>` branches, mergeable alone, with the profile off by
@@ -2763,6 +2835,8 @@ Step 14 is numbered last only so the earlier numbers keep matching their issues;
 right after step 3. Steps 1 to 4 give most of the benefit and have no dependency on the rest. 5 to 8 can go in parallel after 3, as can
 9 and 10.
 
+<a id="testing"></a>
+
 ## 8. Testing
 
 - **Unit, no GUI** (`qa_common`): the sequence state machine (complete, partial, mistyped, `Esc`, timer, nested
@@ -2775,6 +2849,8 @@ right after step 3. Steps 1 to 4 give most of the benefit and have no dependency
 - **By hand, per platform** (Linux first, then Windows, then macOS), a short script per step: the "done when"
   column, typed at speed. Fast typing is the thing unit tests cannot see: check for dropped second keys on GTK.
 - Follow the fork's rules: warnings are errors, upstream code style, 120 columns, American spelling, no pragmas.
+
+<a id="decisions"></a>
 
 ## 9. Decisions
 
@@ -2802,6 +2878,8 @@ re-annotation and a component placement. The Edit menu reads plain "Undo" and "R
 "Nothing to Redo" when redo is grayed. A new action after an undo clears the redo list, as in KiCad; whether Altium
 keeps the undone entries in its history (move, undo, redo, undo, then a new route) is still to be confirmed on screen
 before this is changed.
+
+<a id="risks"></a>
 
 ## 10. Risks
 
