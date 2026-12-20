@@ -73,6 +73,7 @@
 #include <macros.h>
 
 #include "pns_kicad_iface.h"
+#include "pns_clearance_cache_choice.h"
 #include "pns_arc.h"
 #include "pns_sizes_settings.h"
 #include "pns_item.h"
@@ -1188,25 +1189,25 @@ bool PNS_PCBNEW_RULE_RESOLVER::doClearanceRulesReadGeometry()
 
 int PNS_PCBNEW_RULE_RESOLVER::Clearance( const PNS::ITEM* aA, const PNS::ITEM* aB, bool aUseClearanceEpsilon )
 {
-    // The long-lived cache is keyed by address, so it takes only pairs of items that live in a node. Any other pair
-    // goes to the temporary cache, which is keyed by the items' properties (net, layers, kind, board item). A copy
-    // held by an item set or a line is new on every move, so caching it by address would only fill the long-lived
-    // cache with entries that are never used again and never removed. The properties do not describe a copy's
-    // geometry, so when the rules depend on geometry such a copy is not cached at all, as it effectively was not
-    // when it was cached by address.
-    //
-    // A pair with an item in a branch node goes to the temporary cache too, unless a rule depends on geometry: such an
-    // item is a copy the step made, as above, and caching it by address would miss for every copy of every step.
-    const bool doBothLiveInNode = aA && aB && livesInNode( aA ) && livesInNode( aB );
-    const bool isUncacheable =
-            !doBothLiveInNode && ( isHeldCopy( aA ) || isHeldCopy( aB ) ) && hasGeometryDependentRules();
-    const bool isBranchPair =
-            doBothLiveInNode && ( livesInBranch( aA ) || livesInBranch( aB ) ) && !hasGeometryDependentRules();
-    const bool isAddressKeyed = doBothLiveInNode && !isBranchPair;
-    const bool isPropertyKeyed = aA && aB && !isAddressKeyed && !isUncacheable;
-
-    // The temporary cache's key holds an item's geometry only when a clearance rule can read it
-    const bool isGeometryKeyed = doClearanceRulesReadGeometry();
+    // Which cache, and why: ChooseClearanceCache(). The facts that cost a little are found only when it asks for them.
+    const CLEARANCE_CACHE_CHOICE choice = ChooseClearanceCache(
+            aA && aB, aA && aB && livesInNode( aA ) && livesInNode( aB ),
+            [&]()
+            {
+                return isHeldCopy( aA ) || isHeldCopy( aB );
+            },
+            [&]()
+            {
+                return livesInBranch( aA ) || livesInBranch( aB );
+            },
+            [this]()
+            {
+                return hasGeometryDependentRules();
+            },
+            doClearanceRulesReadGeometry() );
+    const bool isAddressKeyed = choice.m_cache == CLEARANCE_CACHE::BY_ADDRESS;
+    const bool isPropertyKeyed = choice.m_cache == CLEARANCE_CACHE::BY_PROPERTIES;
+    const bool isGeometryKeyed = choice.m_isGeometryKeyed;
 
     if( isAddressKeyed )
     {
