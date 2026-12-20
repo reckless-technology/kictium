@@ -20,6 +20,7 @@
 
 #include <filesystem>
 #include <memory>
+#include <vector>
 
 #include <board.h>
 #include <board_design_settings.h>
@@ -556,6 +557,127 @@ BOOST_AUTO_TEST_CASE( VariantKindsAreToldApartByTheirScope )
                  == std::vector<wxString>{ wxS( "silk_to_pad" ) } );
     BOOST_CHECK( namesOf( DRC_RULE_KIND_ID::SILK_TO_SILK_CLEARANCE )
                  == std::vector<wxString>{ wxS( "silk_to_silk" ) } );
+}
+
+
+namespace
+{
+/// The clearance rules' names, best priority first, and the document index of the rule called \a aName
+std::vector<wxString> clearanceOrder( const DRC_RULE_VIEW& aView )
+{
+    std::vector<wxString> names;
+
+    for( int row : aView.RowsOfKind( DRC_RULE_KIND_ID::CLEARANCE ) )
+    {
+        if( aView.Rows()[row].m_source == DRC_RULE_ROW_SOURCE::DOCUMENT_RULE )
+            names.push_back( aView.Rows()[row].m_name );
+    }
+
+    return names;
+}
+
+
+int documentIndexOf( const DRC_RULE_VIEW& aView, const wxString& aName )
+{
+    for( const DRC_RULE_ROW& row : aView.Rows() )
+    {
+        if( row.m_source == DRC_RULE_ROW_SOURCE::DOCUMENT_RULE && row.m_name == aName )
+            return row.m_documentIndex;
+    }
+
+    return -1;
+}
+} // namespace
+
+
+// The Design Rules dialog's Priority column, in the model (#852): a rule moved in the document until it has the
+// priority it was given, past rules of other kinds, with the rows kept current
+BOOST_FIXTURE_TEST_CASE( SetPriorityMovesTheRuleToThePriorityGiven, VIEW_FIXTURE )
+{
+    using STATUS = DRC_PRIORITY_RESULT::STATUS;
+
+    struct STEP
+    {
+        const char*           rule;
+        int                   priority;
+        STATUS                status;
+        std::vector<wxString> order; ///< The clearance rules after, best first
+    };
+
+    // The file has first, second, third and then hole, so third wins (priority 1) and first is last (3)
+    const STEP steps[] = {
+        { "third", 1, STATUS::DONE, { wxS( "third" ), wxS( "second" ), wxS( "first" ) } }, // already there
+        { "third", 3, STATUS::DONE, { wxS( "second" ), wxS( "first" ), wxS( "third" ) } }, // two steps up the file
+        { "third", 1, STATUS::DONE, { wxS( "third" ), wxS( "second" ), wxS( "first" ) } }, // back down
+        { "first", 2, STATUS::DONE, { wxS( "third" ), wxS( "first" ), wxS( "second" ) } }, // one step
+        { "first", 0, STATUS::OUT_OF_RANGE, { wxS( "third" ), wxS( "first" ), wxS( "second" ) } },
+        { "first", 4, STATUS::OUT_OF_RANGE, { wxS( "third" ), wxS( "first" ), wxS( "second" ) } },
+        { "first", -1, STATUS::OUT_OF_RANGE, { wxS( "third" ), wxS( "first" ), wxS( "second" ) } },
+    };
+
+    DRC_RULE_VIEW view( &m_board, &m_document );
+
+    for( const STEP& step : steps )
+    {
+        BOOST_TEST_CONTEXT( step.rule << " to " << step.priority )
+        {
+            const wxString            before = m_document.GetText();
+            const int                 index = documentIndexOf( view, wxString::FromUTF8( step.rule ) );
+            const DRC_PRIORITY_RESULT result = view.SetPriority( index, DRC_RULE_KIND_ID::CLEARANCE, step.priority );
+
+            BOOST_CHECK( result.m_status == step.status );
+            BOOST_CHECK_EQUAL( result.m_ruleCount, 3 );
+
+            const std::vector<wxString> order = clearanceOrder( view );
+            BOOST_CHECK_EQUAL_COLLECTIONS( order.begin(), order.end(), step.order.begin(), step.order.end() );
+
+            if( step.status == STATUS::DONE )
+                BOOST_CHECK_EQUAL( result.m_documentIndex, documentIndexOf( view, wxString::FromUTF8( step.rule ) ) );
+            else
+                BOOST_CHECK_EQUAL( m_document.GetText(), before ); // nothing moved
+        }
+    }
+
+    // The hole rule, of another kind, keeps its place among its own: the only one, priority 1
+    for( int row : view.RowsOfKind( DRC_RULE_KIND_ID::HOLE_SIZE ) )
+    {
+        if( view.Rows()[row].m_source == DRC_RULE_ROW_SOURCE::DOCUMENT_RULE )
+            BOOST_CHECK_EQUAL( view.Rows()[row].m_priority, 1 );
+    }
+}
+
+
+BOOST_FIXTURE_TEST_CASE( SetPriorityFindsNoRuleOfAnotherKindOrIndex, VIEW_FIXTURE )
+{
+    using STATUS = DRC_PRIORITY_RESULT::STATUS;
+
+    DRC_RULE_VIEW  view( &m_board, &m_document );
+    const wxString before = m_document.GetText();
+
+    // The hole rule is not a clearance rule; an index the document does not have is no rule at all
+    BOOST_CHECK( view.SetPriority( documentIndexOf( view, wxS( "hole" ) ), DRC_RULE_KIND_ID::CLEARANCE, 1 ).m_status
+                 == STATUS::NOT_FOUND );
+    BOOST_CHECK( view.SetPriority( -1, DRC_RULE_KIND_ID::CLEARANCE, 1 ).m_status == STATUS::NOT_FOUND );
+    BOOST_CHECK( view.SetPriority( 1000, DRC_RULE_KIND_ID::CLEARANCE, 1 ).m_status == STATUS::NOT_FOUND );
+
+    BOOST_CHECK_EQUAL( m_document.GetText(), before );
+}
+
+
+BOOST_FIXTURE_TEST_CASE( SetPriorityCountsADisabledRuleAsTheDialogShowsIt, VIEW_FIXTURE )
+{
+    // A disabled rule keeps its row and its priority number, so it takes part in the order as the dialog shows it
+    m_document.SetEnabled( documentIndexOf( DRC_RULE_VIEW( &m_board, &m_document ), wxS( "second" ) ), false );
+
+    DRC_RULE_VIEW             view( &m_board, &m_document );
+    const DRC_PRIORITY_RESULT result =
+            view.SetPriority( documentIndexOf( view, wxS( "first" ) ), DRC_RULE_KIND_ID::CLEARANCE, 1 );
+
+    BOOST_CHECK( result.m_status == DRC_PRIORITY_RESULT::STATUS::DONE );
+
+    const std::vector<wxString> order = clearanceOrder( view );
+    const std::vector<wxString> expected = { wxS( "first" ), wxS( "third" ), wxS( "second" ) };
+    BOOST_CHECK_EQUAL_COLLECTIONS( order.begin(), order.end(), expected.begin(), expected.end() );
 }
 
 

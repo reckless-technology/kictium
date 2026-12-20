@@ -371,6 +371,7 @@ set( QA_PCBNEW_SRCS
     drc/test_drc_rule_kinds.cpp
     drc/test_drc_rule_texts.cpp
     drc/test_drc_rule_view.cpp
+    drc/test_drc_rules_import.cpp
     drc/test_rules_page_host.cpp
     drc/test_drc_rule_wizard.cpp
     drc/test_drc_violation_layers_issue24941.cpp

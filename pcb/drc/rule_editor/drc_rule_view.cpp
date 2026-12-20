@@ -1820,3 +1820,83 @@ int DRC_CLEARANCE_MATRIX::CopyCellRules( DRC_RULE_DOCUMENT& aDocument, int aSour
 
     return Write( aDocument, aCopyIndex, {}, &matrix, value );
 }
+
+
+DRC_PRIORITY_RESULT DRC_RULE_VIEW::SetPriority( int aDocumentIndex, DRC_RULE_KIND_ID aKind, int aPriority )
+{
+    DRC_PRIORITY_RESULT result;
+
+    if( !m_document || aDocumentIndex < 0 || aDocumentIndex >= (int) m_document->Entries().size() )
+        return result;
+
+    // The priority the rule has now, as a row of its kind, and the count of the kind's rules
+    auto priorityOf = [this, aKind]( int aIndex )
+    {
+        for( const DRC_RULE_ROW& row : m_rows )
+        {
+            if( row.m_source == DRC_RULE_ROW_SOURCE::DOCUMENT_RULE && row.m_documentIndex == aIndex
+                && row.m_kind == aKind )
+            {
+                return row.m_priority;
+            }
+        }
+
+        return 0;
+    };
+
+    int current = priorityOf( aDocumentIndex );
+
+    if( current == 0 )
+        return result;
+
+    for( int row : RowsOfKind( aKind ) )
+    {
+        if( m_rows[row].m_source == DRC_RULE_ROW_SOURCE::DOCUMENT_RULE )
+            ++result.m_ruleCount;
+    }
+
+    if( aPriority < 1 || aPriority > result.m_ruleCount )
+    {
+        result.m_status = DRC_PRIORITY_RESULT::STATUS::OUT_OF_RANGE;
+        return result;
+    }
+
+    const std::shared_ptr<DRC_RE_BASE_CONSTRAINT_DATA> data = m_document->Entries()[aDocumentIndex].constraintData;
+    const DRC_RULE_EDITOR_CONSTRAINT_NAME              panel = m_document->Entries()[aDocumentIndex].panelType;
+
+    // Priority 1 is the last in the file, so a step to a better priority is a step down the file. Each step moves the
+    // rule a place among the document's rules of its panel, so no walk needs more steps than the document has entries.
+    int       index = aDocumentIndex;
+    const int stepLimit = (int) m_document->Entries().size();
+
+    for( int step = 0; step < stepLimit && current != aPriority; ++step )
+    {
+        int delta = aPriority < current ? 1 : -1;
+
+        if( !m_document->Move( index, delta, panel ) )
+            break;
+
+        // Moving swaps entries, so the rule is found again by its data
+        index = -1;
+
+        for( size_t i = 0; i < m_document->Entries().size(); ++i )
+        {
+            if( m_document->Entries()[i].constraintData == data )
+                index = (int) i;
+        }
+
+        Rebuild();
+
+        if( index < 0 )
+            break;
+
+        current = priorityOf( index );
+
+        if( current == 0 )
+            break;
+    }
+
+    result.m_status = DRC_PRIORITY_RESULT::STATUS::DONE;
+    result.m_documentIndex = index;
+    return result;
+}

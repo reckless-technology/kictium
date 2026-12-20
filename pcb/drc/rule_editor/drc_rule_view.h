@@ -304,6 +304,22 @@ struct DRC_FLOOR_CHANGE
 };
 
 
+/// What DRC_RULE_VIEW::SetPriority() did
+struct DRC_PRIORITY_RESULT
+{
+    enum class STATUS
+    {
+        DONE,         ///< The rule has the priority it was given, or as near as the document allows
+        OUT_OF_RANGE, ///< The priority is not one of the kind's rules': nothing moved
+        NOT_FOUND     ///< No rule of the kind at that index of the document: nothing moved
+    };
+
+    STATUS m_status = STATUS::NOT_FOUND;
+    int    m_ruleCount = 0;      ///< The kind's rules in the document, so the highest priority one can give
+    int    m_documentIndex = -1; ///< Where the rule sits in the document now, for DONE
+};
+
+
 /**
  * The rows the editor shows, built from the rules document, the net classes and the board's defaults, with no GUI.
  *
@@ -348,6 +364,16 @@ public:
      * attribute or a value no larger than zero.
      */
     bool SetValue( int aRow, size_t aAttribute, int aValue );
+
+    /**
+     * Give the rule at \a aDocumentIndex the priority \a aPriority among the kind's rules (1 wins), by moving it in
+     * the document. Rules of other kinds may sit between two of this one in the file, so it is moved a place at a time
+     * until the number is right; the rows are built again at each step and stay current after.
+     *
+     * @return OUT_OF_RANGE, with the kind's rule count, for a priority below 1 or above the count; NOT_FOUND when no
+     *         row of \a aKind is the rule at \a aDocumentIndex.
+     */
+    DRC_PRIORITY_RESULT SetPriority( int aDocumentIndex, DRC_RULE_KIND_ID aKind, int aPriority );
 
 private:
     void addDocumentRows();
