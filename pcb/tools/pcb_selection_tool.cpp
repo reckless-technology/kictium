@@ -211,6 +211,7 @@ public:
             ACTION_MENU( true )
     {
         SetTitle( _( "Net Chains..." ) );
+        SetSlotName( PCB_CONTEXT_SLOT::NET_CHAINS );
         m_replaceMenu = new REPLACE_TERMINAL_PAD_MENU();
         Add( PCB_ACTIONS::highlightNetChain );
         Add( m_replaceMenu );
@@ -240,6 +241,7 @@ public:
             ACTION_MENU( true )
     {
         SetTitle( _( "Violations" ) );
+        SetSlotName( PCB_CONTEXT_SLOT::VIOLATIONS );
     }
 
     OPT_TOOL_EVENT eventHandler( const wxMenuEvent& aEvent ) override
@@ -486,21 +488,10 @@ CONDITIONAL_MENU* PCB_SELECTION_TOOL::idleContextMenu()
 
     if( !m_idleContextMenu )
     {
-        // A slot shows the submenu that another tool made for KiCad's own menu, found by its title
+        // A slot shows the submenu that another tool made for KiCad's own menu, found by its slot name
         CONDITIONAL_SLOT_FILLER fillSlot = [this]( const MENU_DEF& aSlot ) -> ACTION_MENU*
         {
-            for( std::shared_ptr<ACTION_MENU>& subMenu : GetToolMenu().GetSubMenus() )
-            {
-                subMenu->UpdateTitle();
-
-                if( subMenu->GetTitle() == aSlot.m_label )
-                    return subMenu.get();
-            }
-
-            // Every slot names a submenu this editor's tools add in Init, so a miss means a title changed
-            wxFAIL_MSG(
-                    wxString::Format( wxS( "No submenu titled '%s' for a right-click menu slot" ), aSlot.m_label ) );
-            return nullptr;
+            return FindSlotSubMenu( GetToolMenu().GetSubMenus(), aSlot );
         };
 
         m_idleContextMenu.reset( BuildConditionalMenu( PcbContextMenu( editFrame, this ), this, fillSlot ) );

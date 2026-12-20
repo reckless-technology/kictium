@@ -89,6 +89,7 @@
 #include <symbol_library_common.h>
 #include <variant_symbol_utils.h>
 #include <tools/sch_tool_utils.h>
+#include <interaction/sch_context_menu.h>
 #include <interaction/sch_in_place_editor.h>
 #include <interaction/sch_in_place_text.h>
 
@@ -101,6 +102,7 @@ public:
     {
         SetIcon( BITMAPS::component_select_unit );
         SetTitle( _( "Symbol Unit" ) );
+        SetSlotName( SCH_CONTEXT_SLOT::SYMBOL_UNIT );
     }
 
 protected:
@@ -162,6 +164,7 @@ public:
     {
         SetIcon( BITMAPS::body_style );
         SetTitle( _( "Body Style" ) );
+        SetSlotName( SCH_CONTEXT_SLOT::BODY_STYLE );
     }
 
 protected:
@@ -208,6 +211,7 @@ public:
     {
         SetIcon( BITMAPS::component_select_unit );
         SetTitle( _( "Pin Function" ) );
+        SetSlotName( SCH_CONTEXT_SLOT::PIN_FUNCTION );
     }
 
 protected:
@@ -260,6 +264,7 @@ public:
     {
         SetIcon( BITMAPS::pin );
         SetTitle( _( "Pin Helpers" ) );
+        SetSlotName( SCH_CONTEXT_SLOT::PIN_HELPERS );
     }
 
 protected:

@@ -22,6 +22,7 @@
 #include <functional>
 #include <initializer_list>
 #include <list>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -201,6 +202,13 @@ ACTION_MENU* BuildActionMenu( const MENU_DEF& aSubmenu, TOOL_INTERACTIVE* aTool,
  */
 CONDITIONAL_MENU* BuildConditionalMenu( const MENU_DEF& aSubmenu, TOOL_INTERACTIVE* aTool,
                                         const CONDITIONAL_SLOT_FILLER& aFillSlot = CONDITIONAL_SLOT_FILLER() );
+
+/**
+ * The submenu among \a aSubMenus that fills the slot \a aSlot: the one whose slot name (ACTION_MENU::SetSlotName())
+ * is the slot's own name, never its title, which a translation or a new wording can change (#808). Each title is
+ * brought up to date on the way, as before a menu is shown. @return null, failing in a debug build, when there is none.
+ */
+ACTION_MENU* FindSlotSubMenu( const std::vector<std::shared_ptr<ACTION_MENU>>& aSubMenus, const MENU_DEF& aSlot );
 
 /**
  * Build a frame's menu bar: each child of \a aBar is a menu, titled with its label. The frame appends its help menu.

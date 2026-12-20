@@ -862,6 +862,7 @@ void ACTION_MENU::copyFrom( const ACTION_MENU& aMenu )
 {
     m_icon = aMenu.m_icon;
     m_title = aMenu.m_title;
+    m_slotName = aMenu.m_slotName;
     m_titleDisplayed = aMenu.m_titleDisplayed;
     m_selected = -1; // aMenu.m_selected;
     m_tool = aMenu.m_tool;

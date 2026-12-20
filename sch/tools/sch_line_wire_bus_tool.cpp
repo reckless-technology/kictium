@@ -39,6 +39,7 @@
 #include <connectivity/conn_bus.h>
 #include <connectivity/conn_facade.h>
 #include <gal/graphics_abstraction_layer.h>
+#include <interaction/sch_context_menu.h>
 #include <view/view_controls.h>
 #include <tool/actions.h>
 #include <tool/conditional_menu.h>
@@ -82,6 +83,7 @@ public:
     {
         SetIcon( BITMAPS::add_line2bus );
         SetTitle( _( "Unfold from Bus" ) );
+        SetSlotName( SCH_CONTEXT_SLOT::BUS_UNFOLD );
     }
 
     void SetShowTitle() { m_showTitle = true; }

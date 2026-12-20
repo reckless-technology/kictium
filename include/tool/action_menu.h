@@ -25,6 +25,7 @@
 
 #include <map>
 #include <optional>
+#include <string>
 #include <vector>
 #include <list>
 #include <functional>
@@ -63,6 +64,11 @@ public:
 
     // Yes, it hides a non-virtual method in the parent class.
     wxString GetTitle() const { return m_title; }
+
+    /// The untranslated name of the right-click menu slot this menu fills (PCB_CONTEXT_SLOT, SCH_CONTEXT_SLOT), by
+    /// which FindSlotSubMenu() finds it whatever its title reads; empty for a menu that no slot shows
+    void               SetSlotName( const std::string& aName ) { m_slotName = aName; }
+    const std::string& GetSlotName() const { return m_slotName; }
 
     /**
      * Decide whether a title for a pop up menu should be displayed.
@@ -291,6 +297,9 @@ protected:
     /// Menu title.
     wxString m_title;
     wxString m_untranslatedTitle;
+
+    /// The slot this menu fills, untranslated; see SetSlotName()
+    std::string m_slotName;
 
     /// Optional icon.
     BITMAPS m_icon;
