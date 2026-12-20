@@ -87,15 +87,18 @@ public:
     int ToggleLookAhead( const TOOL_EVENT& aEvent );
     int ToggleLoopRemoval( const TOOL_EVENT& aEvent );
 
-    /// Show or hide the net length in the heads-up display, and step the optimizer effort: off, weak, strong (5.8)
+    /// Show or hide the net length in the heads-up display, and step the optimizer effort: off, weak, strong
+    /// (Altium-style note, #routing)
     int ToggleLengthGauge( const TOOL_EVENT& aEvent );
     int CycleGlossEffort( const TOOL_EVENT& aEvent );
 
-    /// Subnet swapping: allow or forbid the change of target, and head for the next nearest unconnected item (5.8)
+    /// Subnet swapping: allow or forbid the change of target, and head for the next nearest unconnected item
+    /// (Altium-style note, #routing)
     int ToggleSubnetSwapping( const TOOL_EVENT& aEvent );
     int SwapTargetSubnet( const TOOL_EVENT& aEvent );
 
-    /// The differential pair's gap alone, and its width and gap together, through the sizes on offer (5.8)
+    /// The differential pair's gap alone, and its width and gap together, through the sizes on offer (Altium-style
+    /// note, #routing)
     int CycleDiffPairGap( const TOOL_EVENT& aEvent );
     int CycleDiffPairSizes( const TOOL_EVENT& aEvent );
 
