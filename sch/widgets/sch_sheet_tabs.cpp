@@ -198,6 +198,16 @@ SCH_SHEET_TABS::SCH_SHEET_TABS( EDITOR_TABS_PANEL* aPanel, const SCH_SHEET_TAB_S
         const wxString key = m_set.Tabs()[aIndex].key;
         wxString       successor;
 
+        // The root sheet is the document: closing its tab closes the schematic, after the frame's save prompt. The
+        // tab itself stays, so a cancelled prompt leaves the strip as it was.
+        if( aIndex == 0 )
+        {
+            if( onCloseDocument )
+                onCloseDocument();
+
+            return false;
+        }
+
         // Only the strip changes: the sheet and its screen are left alone
         if( !m_set.Close( key, &successor ) )
             return false;

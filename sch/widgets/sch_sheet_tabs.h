@@ -131,6 +131,12 @@ public:
     /// The key of the sheet the frame shows now. Set by the frame.
     std::function<wxString()> currentKey;
 
+    /**
+     * The root sheet's tab was closed. The root sheet is the document, so closing its tab closes the schematic: the
+     * frame asks to save what is modified and then closes, and the tab stays until it does. Set by the frame.
+     */
+    std::function<void()> onCloseDocument;
+
     /// The sheet just shown: open or raise its tab.
     void ShowSheet( const SCH_SHEET_TAB_SHEET& aSheet );
 
