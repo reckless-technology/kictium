@@ -119,7 +119,7 @@ struct FIXTURE
         {
             return wxString::Format( wxS( "%lld" ), aArea );
         };
-        stores.fill.parseArea = []( const wxString& ) -> long long
+        stores.fill.parseArea = []( const wxString& ) -> std::optional<long long>
         {
             return 0;
         };

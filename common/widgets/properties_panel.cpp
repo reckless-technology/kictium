@@ -684,7 +684,13 @@ bool PROPERTIES_PANEL::onDocumentValueChanged( wxPropertyGridEvent& aEvent )
         break;
     }
 
-    case DOCUMENT_PROPERTY::KIND::TEXT: edited.setText( value.GetString() ); break;
+    case DOCUMENT_PROPERTY::KIND::TEXT:
+        if( edited.isTextValid && !edited.isTextValid( value.GetString() ) )
+            m_frame->ShowInfoBarError( edited.invalidTextMessage );
+        else
+            edited.setText( value.GetString() );
+
+        break;
 
     case DOCUMENT_PROPERTY::KIND::INFO: break;
     }
