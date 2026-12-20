@@ -24,6 +24,7 @@
 #define PCB_PROPERTIES_PANEL_H
 
 #include <widgets/properties_panel.h>
+#include <widgets/placement_properties_session.h>
 
 class SELECTION;
 class BOARD;
@@ -38,7 +39,7 @@ class PG_FPID_EDITOR;
 class PG_URL_EDITOR;
 class wxButton;
 
-class PCB_PROPERTIES_PANEL : public PROPERTIES_PANEL
+class PCB_PROPERTIES_PANEL : public PROPERTIES_PANEL, public PLACEMENT_PROPERTIES_HOST
 {
 public:
     PCB_PROPERTIES_PANEL( wxWindow* aParent, PCB_BASE_EDIT_FRAME* aFrame );
@@ -56,10 +57,11 @@ public:
      * Tab, #298), with \a aTable below them when it is not empty (a pour's corners, #760). They show while nothing is
      * selected.
      */
-    void ShowPlacementProperties( const wxString& aTitle, DOCUMENT_PROPERTIES aRows, DOCUMENT_TABLE aTable = {} );
+    void ShowPlacementProperties( const wxString& aTitle, DOCUMENT_PROPERTIES aRows,
+                                  DOCUMENT_TABLE aTable = {} ) override;
 
     /// Go back to the board's own properties.
-    void HidePlacementProperties();
+    void HidePlacementProperties() override;
 
     /// True while the placement's properties are shown.
     bool IsShowingPlacementProperties() const { return !m_placementRows.empty(); }

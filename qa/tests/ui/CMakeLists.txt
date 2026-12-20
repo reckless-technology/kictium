@@ -99,6 +99,7 @@ kicad_add_ui_test( ui_messages_panel           case_messages_panel.py )
 kicad_add_ui_test( ui_polygon_pour_placement   case_polygon_pour_placement.py )
 kicad_add_ui_test( ui_polygon_pour_move        case_polygon_pour_move.py )
 kicad_add_ui_test( ui_polygon_pour_tab_pause   case_polygon_pour_tab_pause.py )
+kicad_add_ui_test( ui_polygon_pour_close_paused case_polygon_pour_close_paused.py )
 kicad_add_ui_test( ui_polygon_pour_escape      case_polygon_pour_escape.py )
 kicad_add_ui_test( ui_polygon_pour_keys        case_polygon_pour_keys.py )
 # the shape loop of the drawing tool leaves no snap guides after a line or a reference image is finished or
