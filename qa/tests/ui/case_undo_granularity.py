@@ -36,7 +36,6 @@ J2_PAD = ( 881, 740 )
 J3_PART = ( 527, 267 )
 REANNOTATE_BUTTON = ( 880, 791 )
 REANNOTATE_OK = ( 800, 581 )
-POUR_PROPERTIES_OK = ( 1099, 742 )
 PLACE_MENU = ( 212, 14 )
 PLACE_COMPONENT = ( 261, 95 )
 CHOOSER_OK = ( 820, 658 )
@@ -185,12 +184,11 @@ def case( session, arguments ):
     undo_and_redo( session, 'interactive route', moved, routed )
     end_command( session, idle )
 
-    # A polygon pour: P G asks for its properties at the first click, then the corners, a double click ends it
+    # A polygon pour: P G and the corners, a double click ends it. A polygon pour asks for no properties dialog (its
+    # properties are in the Properties panel), and while it is placed the tool keeps the pointer on the canvas (#876)
     session.key( 'p', 'g' )
     session.wait_idle( BOARD_REGION )
     click_and_settle( session, *POUR_CORNERS[0] )
-    session.click( *POUR_PROPERTIES_OK )
-    session.wait_idle()
 
     for corner in POUR_CORNERS[1:3]:
         click_and_settle( session, *corner )
