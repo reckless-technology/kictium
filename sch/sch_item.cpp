@@ -914,7 +914,20 @@ bool SCH_ITEM::operator<( const SCH_ITEM& aOther ) const
     if( Type() != aOther.Type() )
         return Type() < aOther.Type();
 
-    return ( compare( aOther ) < 0 );
+    // Everything but the unit and the UUID first: what the item is and where, before which object it happens to be
+    if( int order = compare( aOther, ~( COMPARE_FLAGS::UNIT | COMPARE_FLAGS::UUID ) ) )
+        return order < 0;
+
+    // Items alike in all else, such as the same polygon drawn in each unit of a multi-unit symbol, are ordered by
+    // unit and body style before the UUID: a library symbol's items get new random UUIDs at each load, so an order
+    // that fell to them varied from run to run, and every writer that follows the order with it (#846)
+    if( m_unit != aOther.m_unit )
+        return m_unit < aOther.m_unit;
+
+    if( m_bodyStyle != aOther.m_bodyStyle )
+        return m_bodyStyle < aOther.m_bodyStyle;
+
+    return compare( aOther ) < 0;
 }
 
 

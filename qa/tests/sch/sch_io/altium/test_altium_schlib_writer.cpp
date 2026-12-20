@@ -39,6 +39,7 @@
 #include <sch_textbox.h>
 
 #include <wx/dir.h>
+#include <wx/ffile.h>
 #include <wx/filename.h>
 
 #include <algorithm>
@@ -46,8 +47,10 @@
 #include <cstdlib>
 #include <iostream>
 #include <map>
+#include <memory>
 #include <set>
 #include <tuple>
+#include <vector>
 
 
 namespace
@@ -706,6 +709,62 @@ BOOST_AUTO_TEST_CASE( SymbolWithEverything )
     checkOnlyKnownLosses( result );
 
     BOOST_CHECK_EQUAL( reread[0]->GetFootprintField().GetText(), wxS( "Package:SOIC-8" ) );
+}
+
+
+// The same symbol written twice gives the same bytes (#846). A multi-unit symbol whose units draw the same polygon is
+// built afresh each time, so its items have new random UUIDs as a loaded library symbol's do; their order once fell
+// to those UUIDs, and the polygons' OwnerPartId came out in a different order from one export to the next.
+BOOST_AUTO_TEST_CASE( TheSameSymbolWrittenTwiceGivesTheSameBytes )
+{
+    auto quadGate = []()
+    {
+        auto symbol = std::make_unique<LIB_SYMBOL>( wxS( "QuadGate" ) );
+        symbol->SetUnitCount( 4, true );
+
+        for( int unit = 1; unit <= 4; ++unit )
+        {
+            SCH_SHAPE* gate = new SCH_SHAPE( SHAPE_T::POLY, LAYER_DEVICE );
+            gate->AddPoint( VECTOR2I( 0, 0 ) );
+            gate->AddPoint( VECTOR2I( 2540, 1270 ) );
+            gate->AddPoint( VECTOR2I( 0, 2540 ) );
+            gate->AddPoint( VECTOR2I( 0, 0 ) );
+            gate->SetUnit( unit );
+            symbol->AddDrawItem( gate );
+        }
+
+        return symbol;
+    };
+
+    auto bytesOf = []( const wxFileName& aPath )
+    {
+        wxFFile           file( aPath.GetFullPath(), wxS( "rb" ) );
+        std::vector<char> bytes( static_cast<size_t>( file.Length() ) );
+        BOOST_REQUIRE( file.IsOpened() );
+        BOOST_REQUIRE_EQUAL( file.Read( bytes.data(), bytes.size() ), bytes.size() );
+        return bytes;
+    };
+
+    // Eight builds: were the order still left to the UUIDs, all eight would agree by chance once in 24 to the 7th
+    const int         builds = 8;
+    std::vector<char> first;
+
+    for( int build = 0; build < builds; ++build )
+    {
+        std::unique_ptr<LIB_SYMBOL> symbol = quadGate();
+        wxFileName                  path = tempLibrary( wxS( "kictium_twice_" ) + wxString::Format( "%d", build ) );
+
+        ALTIUM_SCHLIB_WRITER().Write( path.GetFullPath(), { symbol.get() } );
+        std::vector<char> bytes = bytesOf( path );
+        removeTemp( path );
+
+        if( build == 0 )
+            first = bytes;
+        else
+            BOOST_CHECK_MESSAGE( bytes == first, "build " << build << " differs from the first" );
+    }
+
+    BOOST_CHECK( !first.empty() );
 }
 
 
