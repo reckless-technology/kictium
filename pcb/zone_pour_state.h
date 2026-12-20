@@ -262,7 +262,8 @@ std::vector<ZONE*> PoursToRepour( const BOARD& aBoard, const std::vector<ZONE*>&
  * modified are repoured. With \a aIsRepouringDependent on, so are the pours that depend on what the edit changed:
  * those \a aDamagedPours names (the pours the edit changed and every pour its copper reaches) that the edit did not
  * itself modify. With both off nothing is. A shelved pour, an outline-only pour and anything that is not a polygon
- * pour is never repoured. The result is in the order of the lists, each pour once.
+ * pour is never repoured. The result is in the order of the lists, each pour once (by UUID: the before-image of a
+ * modified pour is not a dependent pour, #882).
  *
  * @param aModifiedPours the zones the edit modified
  * @param aDamagedPours the zones the edit changed or whose area on a layer it changed

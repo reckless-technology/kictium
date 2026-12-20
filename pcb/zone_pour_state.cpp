@@ -595,12 +595,18 @@ std::vector<ZONE*> PoursToRepourAfterEdit( bool aIsRepouringModified, bool aIsRe
                                            const std::vector<ZONE*>& aDamagedPours )
 {
     std::vector<ZONE*> pours;
-    std::set<ZONE*>    seen;
+
+    // Pours are told apart by their UUID, not their address: a commit damages the before-image of a pour it modifies
+    // too, a copy that shares the pour's UUID and is not the pour (#882)
+    std::set<KIID> seen;
 
     auto add = [&]( ZONE* aZone )
     {
-        if( aZone && IsPour( *aZone ) && !aZone->IsShelved() && !aZone->IsOutlineOnly() && seen.insert( aZone ).second )
+        if( aZone && IsPour( *aZone ) && !aZone->IsShelved() && !aZone->IsOutlineOnly()
+            && seen.insert( aZone->m_Uuid ).second )
+        {
             pours.push_back( aZone );
+        }
     };
 
     if( aIsRepouringModified )
@@ -611,11 +617,17 @@ std::vector<ZONE*> PoursToRepourAfterEdit( bool aIsRepouringModified, bool aIsRe
 
     if( aIsRepouringDependent )
     {
-        const std::set<ZONE*> modified( aModifiedPours.begin(), aModifiedPours.end() );
+        std::set<KIID> modified;
+
+        for( ZONE* zone : aModifiedPours )
+        {
+            if( zone )
+                modified.insert( zone->m_Uuid );
+        }
 
         for( ZONE* zone : aDamagedPours )
         {
-            if( !modified.contains( zone ) )
+            if( zone && !modified.contains( zone->m_Uuid ) )
                 add( zone );
         }
     }

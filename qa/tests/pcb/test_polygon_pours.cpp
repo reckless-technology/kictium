@@ -525,6 +525,33 @@ BOOST_AUTO_TEST_CASE( ThePolygonRebuildOptionsPickThePoursAnEditRepours )
 }
 
 
+// A commit also names the before-image of a modified pour as damaged: a copy with the pour's UUID and another address
+// (#882). It is the pour that was modified, not a pour that depends on it.
+BOOST_AUTO_TEST_CASE( TheBeforeImageOfAModifiedPourIsNotADependentPour )
+{
+    BOARD board;
+    ZONE* edited = addPour( board, F_Cu, 0, true );
+    ZONE* beneath = addPour( board, F_Cu, 2000000, true );
+
+    std::unique_ptr<ZONE> image( static_cast<ZONE*>( edited->Clone() ) );
+
+    BOOST_REQUIRE( image.get() != edited );
+    BOOST_REQUIRE( image->m_Uuid == edited->m_Uuid );
+
+    const std::vector<ZONE*> modified{ edited };
+    const std::vector<ZONE*> damaged{ image.get(), beneath, edited, beneath };
+
+    using POLYGON_POURS::PoursToRepourAfterEdit;
+
+    BOOST_CHECK( PoursToRepourAfterEdit( false, true, modified, damaged ) == std::vector<ZONE*>{ beneath } );
+    BOOST_CHECK( PoursToRepourAfterEdit( true, false, modified, damaged ) == std::vector<ZONE*>{ edited } );
+    BOOST_CHECK( PoursToRepourAfterEdit( true, true, modified, damaged ) == ( std::vector<ZONE*>{ edited, beneath } ) );
+
+    // with no pour modified, the image and the pour it copies are one dependent pour, named once
+    BOOST_CHECK( PoursToRepourAfterEdit( false, true, {}, { image.get(), edited } ).size() == 1 );
+}
+
+
 // What a commit marks for refilling after an edit, by the auto refill and the two Polygon Rebuild options (#871)
 BOOST_AUTO_TEST_CASE( ACommitRefillsByTheAutoRefillElseByThePolygonRebuildOptions )
 {
