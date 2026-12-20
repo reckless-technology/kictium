@@ -44,7 +44,8 @@ with code 77, which `ctest` reports as **skipped** (`SKIP_RETURN_CODE`), so a ma
   (the toolbar button, since Home pans to the cursor) after the "older version" bar is closed, so a
   click at a fixed position lands on the same object every time.
 - **Waits on conditions.** The editor's window by title and size, the screen being the same over three captures
-  half a second apart, a window appearing or going away, a title changing (`*` for modified). There is no bare sleep.
+  half a second apart, a window appearing or going away, a title changing (`*` for modified). A sleep that stands in
+  for one of these is a bug; the sleeps that are left, and why, are listed under "Timing waits" below.
   A panel can fill in a moment after the canvas has stopped moving, which is why one equal pair of captures is not
   enough.
 - **Input the editor has not read yet.** The pointer's moves and the keys wait in the editor's connection to the
@@ -272,6 +273,52 @@ Not on `reckless/main` when the suite was written, so not covered:
 
 - **#193, the Kictium name:** the title, the About box and the window title under the new name (the `ui_startup_*`
   title checks, which look for the project name now, gain the product name).
+
+## Timing waits
+
+The `time.sleep` calls in the cases as of #816 (2026-12-19), by case and line. A new one goes in the list it belongs
+to, or is replaced by a condition.
+
+**Poll intervals.** The pause between two looks at a condition, inside a loop with a deadline; not a wait in itself:
+`case_footprint_editor_menus.py:88`, `case_history_save.py:254`, `case_key_sequence_delay.py:103`,
+`case_move_reroute_drag.py:82`, `case_symbol_editor_menus.py:77`, `case_symbol_models_footprint.py:101` and `:124`,
+`case_update_from_pcb_libraries.py:93`.
+
+**Deliberate timing waits.** The case checks that something does not happen within a time, paces input as a hand
+does, or waits out a clock in the program; no state of the screen says the time has passed:
+
+- `case_board_insight_hover_first_motion.py:47` and `:56`: four hover delays with no box, before and after a
+  same-position motion. An absence has to be waited for.
+- `case_destination_library.py:170`: more than a second, so a file system that keeps whole seconds gives the saved
+  library a new modification time.
+- `case_history_save.py:256` and `:487`: the pointer's pace, one move every few milliseconds, for the history's
+  debounce to see a steady drag.
+- `case_history_save.py:429`: four seconds, to wait out the history's first save and two retries at its one-second
+  cadence; what is checked is the trace of those attempts.
+- `case_key_sequence_delay.py:128`: past the old 300 ms delay, with no popup. An absence.
+- `case_live_net_highlight.py:145`: Shift held for two seconds with live highlighting off, and nothing dims. An
+  absence.
+- `case_online_drc.py:323`: the pointer's pace while the on-line check runs.
+- `case_online_drc.py:638`: the editor watched for an autosave period and a margin after the move back, and must not
+  exit. An absence, polled.
+- `case_preset_switcher_key.py:57`: after the first Ctrl+\`, no highlight and no menu. An absence.
+
+**Sleeps that stand in for a state wait.** Each is a candidate to replace with the condition named, case by case:
+
+- `case_board_insight_hover_first_motion.py:65`: the box after the second real motion; wait for the corner to change.
+- `case_move_placement.py:145`: the part catching up with the pointer before the wiggle; wait for the board region to
+  be still.
+- `case_move_reroute.py:156` and `case_move_reroute_turned.py:171`: Ctrl+E's panel opening; wait for its window.
+- `case_move_reroute.py:158` and `case_move_reroute_turned.py:173`: the Axes box taking the click; wait for the box's
+  pixels to change.
+- `case_preset_switcher_key.py:65`: the second Ctrl+\` changing the view; wait for the board region to change.
+- `case_preset_switcher_key.py:72`: the third going back to All Layers; wait until the region matches the earlier
+  capture.
+- `case_violation_hover.py:82`: the Violations submenu opening on hover; wait for the menu region to change.
+
+The harness's own sleeps (`kicad_ui_harness.py`) are poll intervals (`wait_for`, the load sampler, the picture
+retries), the back-off between attempts to start Xvfb, and input pacing: a key held for `hold_ms`, the pause between a
+carry's or a drag's steps, and `capture`'s optional `settle`.
 
 ## What cannot be made exact
 
