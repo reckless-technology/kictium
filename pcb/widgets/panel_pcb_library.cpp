@@ -34,20 +34,14 @@
 #include <wx/tglbtn.h>
 #include <wx/settings.h>
 
-#include <board.h>
+#include <board_item.h>
 #include <footprint.h>
-#include <footprint_edit_frame.h>
-#include <footprint_library_adapter.h>
-#include <frame_type.h>
-#include <kiface_base.h>
-#include <kiway.h>
-#include <project_pcb.h>
 #include <tool/actions.h>
-#include <tool/tool_manager.h>
 #include <tools/pcb_actions.h>
 #include <widgets/footprint_preview_widget.h>
-#include <widgets/lib_tree.h>
 #include <widgets/library_panel_parts.h>
+
+#include "pcb_library_panel_host.h"
 
 
 /// A list of the footprints, drawn from the panel's rows as it scrolls, so a library of thousands costs no more to show
@@ -102,9 +96,9 @@ private:
 };
 
 
-PANEL_PCB_LIBRARY::PANEL_PCB_LIBRARY( FOOTPRINT_EDIT_FRAME* aFrame ) :
-        wxPanel( aFrame ),
-        m_frame( aFrame ),
+PANEL_PCB_LIBRARY::PANEL_PCB_LIBRARY( wxWindow* aParent, PCB_LIBRARY_PANEL_HOST& aHost ) :
+        wxPanel( aParent ),
+        m_host( &aHost ),
         m_maskMode( MASK_MODE::NORMAL ),
         m_maskBox( nullptr ),
         m_modeChoice( nullptr ),
@@ -256,10 +250,13 @@ PANEL_PCB_LIBRARY::PANEL_PCB_LIBRARY( FOOTPRINT_EDIT_FRAME* aFrame ) :
     outer->Add( m_primitiveList, 2, wxEXPAND | wxALL, 4 );
 
     // The preview
-    m_preview = new FOOTPRINT_PREVIEW_WIDGET( this, m_frame->Kiway() );
-    m_preview->SetMinSize( wxSize( -1, FromDIP( 90 ) ) );
-    m_preview->SetUserUnits( m_frame->GetUserUnits() );
-    outer->Add( m_preview, 2, wxEXPAND | wxALL, 4 );
+    m_preview = m_host->CreatePreview( this );
+
+    if( m_preview )
+    {
+        m_preview->SetMinSize( wxSize( -1, FromDIP( 90 ) ) );
+        outer->Add( m_preview, 2, wxEXPAND | wxALL, 4 );
+    }
 
     SetSizer( outer );
 
@@ -329,23 +326,18 @@ void PANEL_PCB_LIBRARY::applyMask()
 
 void PANEL_PCB_LIBRARY::ReloadLibrary()
 {
+    if( !m_host )
+        return;
+
     m_allRows.clear();
 
     if( !m_library.IsEmpty() )
     {
-        FOOTPRINT_LIBRARY_ADAPTER* adapter = PROJECT_PCB::FootprintLibAdapter( &m_frame->Prj() );
-
-        try
+        // The host gives none for a library it cannot read
+        for( const FOOTPRINT* footprint : m_host->LibraryFootprints( m_library ) )
         {
-            for( FOOTPRINT* footprint : adapter->GetFootprints( m_library, true ) )
-            {
-                if( footprint )
-                    m_allRows.push_back( PcbLibraryFootprintRow( *footprint ) );
-            }
-        }
-        catch( ... )
-        {
-            m_allRows.clear();
+            if( footprint )
+                m_allRows.push_back( PcbLibraryFootprintRow( *footprint ) );
         }
     }
 
@@ -402,31 +394,21 @@ void PANEL_PCB_LIBRARY::rebuildFootprintList()
 
 std::vector<PCB_LIBRARY_PRIMITIVE_ROW> PANEL_PCB_LIBRARY::currentPrimitiveRows() const
 {
-    if( m_selectedName.IsEmpty() || m_library.IsEmpty() )
+    if( !m_host || m_selectedName.IsEmpty() || m_library.IsEmpty() )
         return {};
 
     // The footprint the editor has open is listed as it stands, with edits not yet saved
-    if( BOARD* board = m_frame->GetBoard() )
+    if( const FOOTPRINT* loaded = m_host->EditedFootprint() )
     {
-        FOOTPRINT* loaded = board->GetFirstFootprint();
-        LIB_ID     loadedId = m_frame->GetLoadedFPID();
+        LIB_ID loadedId = m_host->EditedFootprintId();
 
-        if( loaded && loadedId.GetLibNickname().wx_str() == m_library
-            && loadedId.GetLibItemName().wx_str() == m_selectedName )
+        if( loadedId.GetLibNickname().wx_str() == m_library && loadedId.GetLibItemName().wx_str() == m_selectedName )
             return PcbLibraryPrimitiveRows( *loaded );
     }
 
-    try
-    {
-        FOOTPRINT_LIBRARY_ADAPTER* adapter = PROJECT_PCB::FootprintLibAdapter( &m_frame->Prj() );
-        std::unique_ptr<FOOTPRINT> footprint( adapter->LoadFootprint( m_library, m_selectedName, true ) );
-
-        if( footprint )
-            return PcbLibraryPrimitiveRows( *footprint );
-    }
-    catch( ... )
-    {
-    }
+    // The host gives none for a footprint it cannot read
+    if( std::unique_ptr<FOOTPRINT> footprint = m_host->LoadLibraryFootprint( m_library, m_selectedName ) )
+        return PcbLibraryPrimitiveRows( *footprint );
 
     return {};
 }
@@ -465,8 +447,8 @@ void PANEL_PCB_LIBRARY::rebuildPrimitiveList()
         long                             item = m_primitiveList->InsertItem( static_cast<long>( ii ), row.m_type );
 
         m_primitiveList->SetItem( item, 1, row.m_name );
-        m_primitiveList->SetItem( item, 2, m_frame->StringFromValue( row.m_xSize, true ) );
-        m_primitiveList->SetItem( item, 3, m_frame->StringFromValue( row.m_ySize, true ) );
+        m_primitiveList->SetItem( item, 2, m_host->LengthText( row.m_xSize ) );
+        m_primitiveList->SetItem( item, 3, m_host->LengthText( row.m_ySize ) );
         m_primitiveList->SetItem( item, 4, row.m_layer );
     }
 
@@ -517,7 +499,8 @@ bool PANEL_PCB_LIBRARY::SelectFootprint( const wxString& aName )
 
 void PANEL_PCB_LIBRARY::onFootprintSelected( wxListEvent& aEvent )
 {
-    if( m_isSyncing )
+    // Detached, the list may still report a choice as it is cleared or destroyed
+    if( m_isSyncing || !m_host )
         return;
 
     long index = aEvent.GetIndex();
@@ -529,7 +512,7 @@ void PANEL_PCB_LIBRARY::onFootprintSelected( wxListEvent& aEvent )
 
     // The library tree follows, so the editor's own Delete, Properties and the like act on the same footprint
     m_isSyncing = true;
-    m_frame->GetLibTree()->SelectLibId( LIB_ID( m_library, m_selectedName ) );
+    m_host->SelectInLibraryTree( LIB_ID( m_library, m_selectedName ) );
     m_isSyncing = false;
 
     rebuildPrimitiveList();
@@ -541,10 +524,10 @@ void PANEL_PCB_LIBRARY::onFootprintActivated( wxListEvent& aEvent )
 {
     long index = aEvent.GetIndex();
 
-    if( index < 0 || index >= static_cast<long>( m_shown.size() ) )
+    if( !m_host || index < 0 || index >= static_cast<long>( m_shown.size() ) )
         return;
 
-    m_frame->LoadFootprintFromLibrary( LIB_ID( m_library, m_allRows[m_shown[index]].m_name ) );
+    m_host->LoadFootprint( LIB_ID( m_library, m_allRows[m_shown[index]].m_name ) );
 }
 
 
@@ -552,7 +535,7 @@ void PANEL_PCB_LIBRARY::onPrimitiveSelected( wxListEvent& aEvent )
 {
     long index = aEvent.GetIndex();
 
-    if( m_isSyncing || index < 0 || index >= static_cast<long>( m_primitiveRows.size() ) )
+    if( m_isSyncing || !m_host || index < 0 || index >= static_cast<long>( m_primitiveRows.size() ) )
         return;
 
     if( !m_selectBox->GetValue() && !m_zoomBox->GetValue() )
@@ -561,39 +544,36 @@ void PANEL_PCB_LIBRARY::onPrimitiveSelected( wxListEvent& aEvent )
     // The canvas has the footprint being edited: open the chosen one there first
     LIB_ID wanted( m_library, m_selectedName );
 
-    if( m_frame->GetLoadedFPID() != wanted )
-        m_frame->LoadFootprintFromLibrary( wanted );
+    if( m_host->EditedFootprintId() != wanted )
+        m_host->LoadFootprint( wanted );
 
-    BOARD* board = m_frame->GetBoard();
-
-    if( !board )
-        return;
-
-    BOARD_ITEM* item = board->ResolveItem( m_primitiveRows[index].m_uuid, true );
+    BOARD_ITEM* item = m_host->ResolveEditedItem( m_primitiveRows[index].m_uuid );
 
     if( !item )
         return;
 
-    TOOL_MANAGER* toolManager = m_frame->GetToolManager();
-
     if( m_clearExistingBox->GetValue() )
-        toolManager->RunAction( ACTIONS::selectionClear );
+        m_host->RunAction( ACTIONS::selectionClear );
 
     if( m_selectBox->GetValue() )
-        toolManager->RunAction<EDA_ITEM*>( ACTIONS::selectItem, item );
+        m_host->RunActionOnItem( ACTIONS::selectItem, item );
 
     if( m_zoomBox->GetValue() )
     {
         if( !m_selectBox->GetValue() )
-            toolManager->RunAction<EDA_ITEM*>( ACTIONS::selectItem, item );
+            m_host->RunActionOnItem( ACTIONS::selectItem, item );
 
-        toolManager->RunAction( ACTIONS::zoomFitSelection );
+        m_host->RunAction( ACTIONS::zoomFitSelection );
     }
 }
 
 
 void PANEL_PCB_LIBRARY::onMagnify( wxCommandEvent& aEvent )
 {
+    // A host may give no preview (a test's), and then Magnify has nothing to enlarge
+    if( !m_preview )
+        return;
+
     m_preview->SetMinSize( wxSize( -1, FromDIP( aEvent.IsChecked() ? 180 : 90 ) ) );
     Layout();
 }
@@ -601,7 +581,10 @@ void PANEL_PCB_LIBRARY::onMagnify( wxCommandEvent& aEvent )
 
 void PANEL_PCB_LIBRARY::FollowEditor()
 {
-    LIB_ID              target = m_frame->GetTargetFPID();
+    if( !m_host )
+        return;
+
+    LIB_ID              target = m_host->TargetFootprintId();
     wxString            nickname = target.GetLibNickname().wx_str();
     wxString            name = target.GetLibItemName().wx_str();
     LIBRARY_FOLLOW_STEP step = LibraryFollowStep( m_library, m_selectedName, nickname, name );
@@ -640,7 +623,7 @@ void PANEL_PCB_LIBRARY::FollowEditor()
 
 bool PANEL_PCB_LIBRARY::canPlace() const
 {
-    return hasSelection() && m_frame->Kiway().Player( FRAME_PCB_EDITOR, false ) != nullptr;
+    return m_host && hasSelection() && m_host->IsBoardEditorOpen();
 }
 
 
@@ -652,37 +635,38 @@ void PANEL_PCB_LIBRARY::updateButtons()
 
 void PANEL_PCB_LIBRARY::PlaceSelected()
 {
-    if( m_selectedName.IsEmpty() )
+    if( !m_host || m_selectedName.IsEmpty() )
         return;
 
-    m_frame->LoadFootprintFromLibrary( LIB_ID( m_library, m_selectedName ) );
-    m_frame->GetToolManager()->RunAction( PCB_ACTIONS::saveFpToBoard );
+    m_host->LoadFootprint( LIB_ID( m_library, m_selectedName ) );
+    m_host->RunAction( PCB_ACTIONS::saveFpToBoard );
 }
 
 
 void PANEL_PCB_LIBRARY::AddFootprint()
 {
-    if( m_library.IsEmpty() )
+    if( !m_host || m_library.IsEmpty() )
         return;
 
     // The new-footprint command makes it in the library the tree has selected
-    m_frame->GetLibTree()->SelectLibId( LIB_ID( m_library, wxEmptyString ) );
-    m_frame->GetToolManager()->RunAction( PCB_ACTIONS::newFootprint );
+    m_host->SelectInLibraryTree( LIB_ID( m_library, wxEmptyString ) );
+    m_host->RunAction( PCB_ACTIONS::newFootprint );
 }
 
 
 void PANEL_PCB_LIBRARY::DeleteSelected()
 {
-    if( m_selectedName.IsEmpty() )
+    if( !m_host || m_selectedName.IsEmpty() )
         return;
 
     LIB_ID id( m_library, m_selectedName );
 
-    if( m_frame->DeleteFootprintFromLibrary( id, true ) )
+    // The host asks the user first
+    if( m_host->DeleteFromLibrary( id ) )
     {
-        m_frame->CloseFootprintTab( id );
+        m_host->CloseFootprintTab( id );
         m_selectedName.clear();
-        m_frame->SyncLibraryTree( true );
+        m_host->SyncLibraryTree();
         ReloadLibrary();
     }
 }
@@ -690,13 +674,13 @@ void PANEL_PCB_LIBRARY::DeleteSelected()
 
 void PANEL_PCB_LIBRARY::EditSelected()
 {
-    if( m_selectedName.IsEmpty() )
+    if( !m_host || m_selectedName.IsEmpty() )
         return;
 
     LIB_ID id( m_library, m_selectedName );
 
-    if( m_frame->GetLoadedFPID() != id )
-        m_frame->LoadFootprintFromLibrary( id );
+    if( m_host->EditedFootprintId() != id )
+        m_host->LoadFootprint( id );
 
-    m_frame->GetToolManager()->RunAction( PCB_ACTIONS::footprintProperties );
+    m_host->RunAction( PCB_ACTIONS::footprintProperties );
 }
