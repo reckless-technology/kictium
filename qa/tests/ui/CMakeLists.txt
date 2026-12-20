@@ -212,6 +212,7 @@ kicad_add_ui_test( ui_zoom_readout_after_resize case_zoom_readout_after_resize.p
 kicad_add_ui_test( ui_update_from_pcb_libraries case_update_from_pcb_libraries.py )
 kicad_add_ui_test( ui_destination_library      case_destination_library.py )
 kicad_add_ui_test( ui_footprint_editor_panel    case_footprint_editor_panel.py )
+kicad_add_ui_test( ui_pcb_library_mask_choice   case_pcb_library_mask_choice.py )
 kicad_add_ui_test( ui_ipc_footprint_wizard      case_ipc_footprint_wizard.py )
 kicad_add_ui_test( ui_cross_probe             case_cross_probe.py )
 kicad_add_ui_test( ui_cross_select            case_cross_select.py )
