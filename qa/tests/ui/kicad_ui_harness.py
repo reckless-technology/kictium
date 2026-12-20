@@ -436,6 +436,9 @@ class UiSession:
         self.picture_failures = []
         self.picture_checks = {}  # how many times check_picture has checked each name in this case
 
+        # Settings a case adds to the editors' kicad_advanced file, name to value, before it starts an editor
+        self.advanced_settings = {}
+
     # -- lifecycle ------------------------------------------------------------------------------------------------
 
     def __enter__( self ):
@@ -845,6 +848,9 @@ gtk-xft-dpi=98304
 
             if self.is_history_text_checked:
                 handle.write( 'HistoryTextCheckEachEdit=1\n' )
+
+            for name, value in self.advanced_settings.items():
+                handle.write( '%s=%s\n' % ( name, value ) )
 
         # Empty but valid global library tables, or the first-run wizard opens over the editor.
         for table_file, table_type in ( ( 'sym-lib-table', 'sym_lib_table' ), ( 'fp-lib-table', 'fp_lib_table' ),
