@@ -1474,12 +1474,22 @@ gtk-xft-dpi=98304
         Move the pointer to ( x, y ) and return once it is there. This does not use `xdotool mousemove --sync`: that
         waits for the pointer to leave where it was, and a move to where the pointer already is never makes it leave,
         so it returns only when its own 15 s timeout runs out (#786). The pointer is read back instead, which also
-        answers at once when it is there already.
+        answers at once when it is there already. The move is sent again while the pointer is elsewhere: the editor
+        warps the pointer itself (a zoom centers it), and a warp it handles after this move would otherwise keep it
+        away (#854).
         """
-        self._run( [ 'xdotool', 'mousemove', str( x ), str( y ) ] )
         deadline = time.monotonic() + timeout * TIME_SCALE
 
-        while self.pointer() != ( x, y ):
+        while True:
+            self._run( [ 'xdotool', 'mousemove', str( x ), str( y ) ] )
+            resend = time.monotonic() + 0.5
+
+            while self.pointer() != ( x, y ) and time.monotonic() < resend:
+                time.sleep( 0.02 )
+
+            if self.pointer() == ( x, y ):
+                return
+
             if time.monotonic() > deadline:
                 raise CaseFailure( 'the pointer did not reach %d,%d: it is at %d,%d' % ( ( x, y ) + self.pointer() ) )
 

@@ -67,7 +67,10 @@ def case( session, arguments ):
     # pour them all, so that the pours are filled, and zoom out so that there is room beside the big pour
     session.key( 't', 'g', 'a' )
     session.wait_idle( BOARD_REGION )
+    # each zoom warps the pointer to the canvas' center (center on zoom), so the pointer is put back only once the
+    # zooms are drawn, or a late warp takes it away again (#854)
     session.key( 'Next', 'Next' )
+    session.wait_idle( BOARD_REGION )
     session.move( *POINTER )
     session.wait_idle( BOARD_REGION )
     session.wait_for_pixel( OLD_ONLY[0], OLD_ONLY[1], POUR_COLOR, 'the big pour to be filled', tolerance = 6 )
