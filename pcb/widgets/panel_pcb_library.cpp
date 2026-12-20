@@ -377,13 +377,21 @@ void PANEL_PCB_LIBRARY::rebuildFootprintList()
 
     ClearListSelection( m_footprintList );
 
+    bool isListed = false;
+
     for( size_t ii = 0; ii < m_shown.size(); ++ii )
     {
         if( m_allRows[m_shown[ii]].m_name == m_selectedName )
         {
             SelectListRow( m_footprintList, static_cast<long>( ii ) );
+            isListed = true;
         }
     }
+
+    // A footprint the Mask hides is no longer chosen, so Place, Delete and Edit never act on one the list does not
+    // show (#863). In Mask mode every footprint is listed, the unmatched ones grayed, so the choice stays.
+    if( !isListed )
+        m_selectedName.clear();
 
     m_isSyncing = false;
 
