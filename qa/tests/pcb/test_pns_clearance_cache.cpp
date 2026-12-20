@@ -38,6 +38,7 @@
 #include <router/pns_node.h>
 #include <router/pns_router.h>
 #include <router/pns_segment.h>
+#include <router/pns_segment_constraint_cache.h>
 #include <router/pns_via.h>
 #include <zone.h>
 
@@ -213,6 +214,29 @@ BOOST_AUTO_TEST_CASE( LineSharingSegmentsGetsItsOwnClearance )
 
 
 /**
+ * A line clear of the area, asked about against a segment of another net that a shove moves out of the area, gets the
+ * clearance for where the segment is now: the segment keeps its address, but the answers remembered for it held its
+ * old place.
+ */
+BOOST_AUTO_TEST_CASE( LineAgainstMovedSegmentIsEvaluatedAfresh )
+{
+    PNS::LINE    line = makeLine( VECTOR2I( mm( 25 ), mm( -25 ) ) );
+    PNS::SEGMENT other(
+            SHAPE_SEGMENT( SEG( VECTOR2I( mm( 22 ), mm( 22 ) ), VECTOR2I( mm( 28 ), mm( 22 ) ) ), mm( 0.2 ) ),
+            m_nets[1] );
+    other.SetLayer( m_iface.GetPNSLayerFromBoardLayer( F_Cu ) );
+
+    PNS::RULE_RESOLVER* resolver = m_router.GetWorld()->GetRuleResolver();
+
+    BOOST_CHECK_EQUAL( resolver->Clearance( &line, &other, false ), mm( 1 ) );
+
+    other.SetEnds( VECTOR2I( mm( 22 ), mm( -30 ) ), VECTOR2I( mm( 28 ), mm( -30 ) ) );
+
+    BOOST_CHECK_EQUAL( resolver->Clearance( &line, &other, false ), mm( 0.2 ) );
+}
+
+
+/**
  * A segment 0.2 mm wide whose edge passes 0.4 mm from the area gets the default clearance, also after a line wide
  * enough to reach the area at the segment's place was asked about.
  */
@@ -279,6 +303,143 @@ BOOST_AUTO_TEST_CASE( ViaClearanceDoesNotDependOnQueryOrder )
 
     BOOST_CHECK_EQUAL( clearance( outsideArea ), mm( 0.2 ) );
     BOOST_CHECK_EQUAL( clearance( inArea ), mm( 1 ) );
+}
+
+
+BOOST_AUTO_TEST_SUITE_END()
+
+
+/**
+ * The segment cache keeps a rule's answer by context and end points in a flat array that grows to a set capacity and
+ * empties itself when it is three quarters full at that capacity. These cases pin that it finds what it was given and
+ * nothing else, keeps answers apart when only their rule differs, survives its own growth, and stays within its bound.
+ */
+BOOST_AUTO_TEST_SUITE( PnsSegmentConstraintCache )
+
+
+DRC_CONSTRAINT clearanceConstraint( int aMin, DRC_RULE* aRule )
+{
+    DRC_CONSTRAINT constraint( CLEARANCE_CONSTRAINT );
+    constraint.Value().SetMin( aMin );
+    constraint.SetParentRule( aRule );
+    return constraint;
+}
+
+
+VECTOR2I point( int aIndex )
+{
+    return VECTOR2I( aIndex * 1000, aIndex * 7 );
+}
+
+
+BOOST_AUTO_TEST_CASE( FindsOnlyWhatItWasGiven )
+{
+    DRC_RULE                      rule( wxT( "rule" ) );
+    PNS::SEGMENT_CONSTRAINT_CACHE cache( 1024 );
+
+    BOOST_CHECK( !cache.Find( 1, point( 0 ), point( 1 ) ) );
+
+    cache.Insert( 1, point( 0 ), point( 1 ), clearanceConstraint( 5, &rule ) );
+
+    const DRC_CONSTRAINT* found = cache.Find( 1, point( 0 ), point( 1 ) );
+    BOOST_REQUIRE( found );
+    BOOST_CHECK_EQUAL( found->GetValue().Min(), 5 );
+
+    // Another context, the end points the other way round, or another end point is another segment
+    BOOST_CHECK( !cache.Find( 2, point( 0 ), point( 1 ) ) );
+    BOOST_CHECK( !cache.Find( 1, point( 1 ), point( 0 ) ) );
+    BOOST_CHECK( !cache.Find( 1, point( 0 ), point( 2 ) ) );
+}
+
+
+BOOST_AUTO_TEST_CASE( KeepsAnswersOfDifferentRulesApart )
+{
+    DRC_RULE                      first( wxT( "first" ) );
+    DRC_RULE                      second( wxT( "second" ) );
+    PNS::SEGMENT_CONSTRAINT_CACHE cache( 1024 );
+
+    // The same value from two rules: the router reports the rule's name, so the answers must not be merged
+    cache.Insert( 1, point( 0 ), point( 1 ), clearanceConstraint( 5, &first ) );
+    cache.Insert( 1, point( 1 ), point( 2 ), clearanceConstraint( 5, &second ) );
+    cache.Insert( 1, point( 2 ), point( 3 ), clearanceConstraint( 6, &first ) );
+
+    BOOST_REQUIRE( cache.Find( 1, point( 0 ), point( 1 ) ) );
+    BOOST_REQUIRE( cache.Find( 1, point( 1 ), point( 2 ) ) );
+    BOOST_REQUIRE( cache.Find( 1, point( 2 ), point( 3 ) ) );
+    BOOST_CHECK( cache.Find( 1, point( 0 ), point( 1 ) )->GetParentRule() == &first );
+    BOOST_CHECK( cache.Find( 1, point( 1 ), point( 2 ) )->GetParentRule() == &second );
+    BOOST_CHECK_EQUAL( cache.Find( 1, point( 2 ), point( 3 ) )->GetValue().Min(), 6 );
+}
+
+
+BOOST_AUTO_TEST_CASE( FindsEverythingAfterGrowing )
+{
+    DRC_RULE                      rule( wxT( "rule" ) );
+    PNS::SEGMENT_CONSTRAINT_CACHE cache( 1 << 16 );
+    const int                     count = 40000;
+
+    for( int i = 0; i < count; i++ )
+        cache.Insert( static_cast<uint32_t>( i % 7 ), point( i ), point( i + 1 ), clearanceConstraint( i % 3, &rule ) );
+
+    BOOST_CHECK_EQUAL( cache.Size(), static_cast<size_t>( count ) );
+    BOOST_CHECK_EQUAL( cache.Capacity(), static_cast<size_t>( 1 << 16 ) );
+
+    for( int i = 0; i < count; i++ )
+    {
+        const DRC_CONSTRAINT* found = cache.Find( static_cast<uint32_t>( i % 7 ), point( i ), point( i + 1 ) );
+        BOOST_REQUIRE( found );
+        BOOST_CHECK_EQUAL( found->GetValue().Min(), i % 3 );
+    }
+}
+
+
+BOOST_AUTO_TEST_CASE( EmptiesItselfAtItsBound )
+{
+    DRC_RULE                      rule( wxT( "rule" ) );
+    PNS::SEGMENT_CONSTRAINT_CACHE cache( 1024 );
+    const int                     bound = static_cast<int>( cache.MaxSize() );
+
+    BOOST_CHECK_EQUAL( bound, 768 );
+
+    for( int i = 0; i < bound; i++ )
+        cache.Insert( 1, point( i ), point( i + 1 ), clearanceConstraint( 1, &rule ) );
+
+    BOOST_CHECK_EQUAL( cache.Size(), static_cast<size_t>( bound ) );
+    BOOST_CHECK( cache.Find( 1, point( 0 ), point( 1 ) ) );
+
+    // One more than the bound starts again from empty, and the new entry is kept
+    cache.Insert( 1, point( bound ), point( bound + 1 ), clearanceConstraint( 2, &rule ) );
+
+    BOOST_CHECK_EQUAL( cache.Size(), static_cast<size_t>( 1 ) );
+    BOOST_CHECK_EQUAL( cache.Capacity(), static_cast<size_t>( 1024 ) );
+    BOOST_CHECK( !cache.Find( 1, point( 0 ), point( 1 ) ) );
+    BOOST_REQUIRE( cache.Find( 1, point( bound ), point( bound + 1 ) ) );
+    BOOST_CHECK_EQUAL( cache.Find( 1, point( bound ), point( bound + 1 ) )->GetValue().Min(), 2 );
+}
+
+
+BOOST_AUTO_TEST_CASE( ClearKeepsRoomAndReleaseGivesItBack )
+{
+    DRC_RULE                      rule( wxT( "rule" ) );
+    PNS::SEGMENT_CONSTRAINT_CACHE cache( 1 << 12 );
+
+    for( int i = 0; i < 2000; i++ )
+        cache.Insert( 1, point( i ), point( i + 1 ), clearanceConstraint( 1, &rule ) );
+
+    const size_t capacity = cache.Capacity();
+
+    cache.Clear();
+    BOOST_CHECK_EQUAL( cache.Size(), static_cast<size_t>( 0 ) );
+    BOOST_CHECK_EQUAL( cache.Capacity(), capacity );
+    BOOST_CHECK( !cache.Find( 1, point( 0 ), point( 1 ) ) );
+
+    cache.Release();
+    BOOST_CHECK_EQUAL( cache.Capacity(), static_cast<size_t>( 0 ) );
+    BOOST_CHECK( !cache.Find( 1, point( 0 ), point( 1 ) ) );
+
+    cache.Insert( 1, point( 0 ), point( 1 ), clearanceConstraint( 3, &rule ) );
+    BOOST_REQUIRE( cache.Find( 1, point( 0 ), point( 1 ) ) );
+    BOOST_CHECK_EQUAL( cache.Find( 1, point( 0 ), point( 1 ) )->GetValue().Min(), 3 );
 }
 
 

@@ -80,6 +80,7 @@
 #include "pns_line.h"
 #include "pns_solid.h"
 #include "pns_segment.h"
+#include "pns_segment_constraint_cache.h"
 #include "pns_node.h"
 #include "pns_router.h"
 #include "pns_debug_decorator.h"
@@ -315,40 +316,43 @@ struct hash<TEMP_CLEARANCE_CACHE_KEY>
 } // namespace std
 
 
-// Identifies one segment of a line and the item it is evaluated against, for the rules' answer on that segment. When a
-// rule reads geometry, a line's clearance is evaluated segment by segment, and a line the router builds on each move
-// shares all but its last few segments with the line before it, so the segments hit this cache where the whole line
-// misses the temporary clearance cache.
-struct SEGMENT_CONSTRAINT_KEY
+// The segment cache's room in entries: 24 bytes each, and it holds up to three quarters of them
+static constexpr size_t SEGMENT_CACHE_CAPACITY = size_t( 1 ) << 23;
+
+// The most segment contexts numbered before the segment cache is emptied and the numbering starts again
+static constexpr size_t MAX_SEGMENT_CONTEXTS = size_t( 1 ) << 20;
+
+// Everything the rules see of one segment of a line and the item it is evaluated against, but the segment's end
+// points. When a rule reads geometry, a line's clearance is evaluated segment by segment, and a line the router builds
+// on each move shares all but its last few segments with the line before it, so the segments hit the segment cache
+// where the whole line misses the temporary clearance cache. The segment cache knows a context by a number.
+struct SEGMENT_CONTEXT_KEY
 {
     int                                   type;
     int                                   layer;
     const void*                           net;
-    VECTOR2I                              start;
-    VECTOR2I                              end;
     int                                   width;
     bool                                  isSegmentFirst; ///< whether the segment is the rules' first item
     TEMP_CLEARANCE_CACHE_KEY::PARTICIPANT other;
 
-    bool operator==( const SEGMENT_CONSTRAINT_KEY& o ) const
+    bool operator==( const SEGMENT_CONTEXT_KEY& o ) const
     {
-        return type == o.type && layer == o.layer && net == o.net && start == o.start && end == o.end
-               && width == o.width && isSegmentFirst == o.isSegmentFirst && other == o.other;
+        return type == o.type && layer == o.layer && net == o.net && width == o.width
+               && isSegmentFirst == o.isSegmentFirst && other == o.other;
     }
 };
 
 namespace std
 {
 template <>
-struct hash<SEGMENT_CONSTRAINT_KEY>
+struct hash<SEGMENT_CONTEXT_KEY>
 {
-    std::size_t operator()( const SEGMENT_CONSTRAINT_KEY& k ) const noexcept
+    std::size_t operator()( const SEGMENT_CONTEXT_KEY& k ) const noexcept
     {
         size_t                                       retval = 0xBADC0FFEE0DDF00D;
         const TEMP_CLEARANCE_CACHE_KEY::PARTICIPANT& o = k.other;
 
-        hash_combine( retval, k.type, k.layer, hash<const void*>()( k.net ), k.start.x, k.start.y, k.end.x, k.end.y,
-                      k.width, k.isSegmentFirst );
+        hash_combine( retval, k.type, k.layer, hash<const void*>()( k.net ), k.width, k.isSegmentFirst );
         hash_combine( retval, hash<const void*>()( o.boardItem ), hash<const void*>()( o.net ), o.start.x, o.start.y,
                       o.end.x, o.end.y, o.width, o.layerStart, o.layerEnd, o.kind, o.freePad, o.geometry );
         return retval;
@@ -458,8 +462,13 @@ private:
     std::unordered_map<TEMP_CLEARANCE_CACHE_KEY, int>    m_tempClearanceCache;
     std::unordered_map<HULL_CACHE_KEY, SHAPE_LINE_CHAIN> m_hullCache;
 
-    // The rules' answer for one segment of a line against one item; cleared with the temporary clearance cache
-    std::unordered_map<SEGMENT_CONSTRAINT_KEY, DRC_CONSTRAINT> m_segmentConstraintCache;
+    /// The number of a segment's context in the segment cache, given to it the first time it is seen
+    uint32_t segmentContext( const SEGMENT_CONTEXT_KEY& aKey );
+
+    // The rules' answer for one segment of a line against one item, and the numbers of its contexts; cleared with the
+    // temporary clearance cache
+    PNS::SEGMENT_CONSTRAINT_CACHE                     m_segmentConstraintCache{ SEGMENT_CACHE_CAPACITY };
+    std::unordered_map<SEGMENT_CONTEXT_KEY, uint32_t> m_segmentContexts;
 
     // The entries of the long-lived caches each item is in, so that ClearCacheForItems() finds them without scanning
     // the caches: a router step removes items several times, and the caches grow with the routing session. An entry
@@ -780,19 +789,17 @@ bool PNS_PCBNEW_RULE_RESOLVER::QueryConstraint( PNS::CONSTRAINT_TYPE aType, cons
         lineBNeedsSegmentEval = isMultiSegmentLine( aItemB, parentB );
     }
 
-    // The rules' answer for one segment of a line, from the segment cache when it has it. The key holds everything the
-    // rules see of the segment's dummy track and of the other item.
-    auto evaluateSegment = [&]( const SEGMENT_CONSTRAINT_KEY& aKey, BOARD_ITEM* aFirst,
-                                BOARD_ITEM* aSecond ) -> DRC_CONSTRAINT
+    // The rules' answer for one segment of a line, from the segment cache when it has it. The context and the end
+    // points hold everything the rules see of the segment's dummy track and of the other item. The answer is valid
+    // until the next call.
+    auto evaluateSegment = [&]( uint32_t aContext, const VECTOR2I& aStart, const VECTOR2I& aEnd, BOARD_ITEM* aFirst,
+                                BOARD_ITEM* aSecond ) -> const DRC_CONSTRAINT&
     {
-        auto it = m_segmentConstraintCache.find( aKey );
+        if( const DRC_CONSTRAINT* cached = m_segmentConstraintCache.Find( aContext, aStart, aEnd ) )
+            return *cached;
 
-        if( it != m_segmentConstraintCache.end() )
-            return it->second;
-
-        DRC_CONSTRAINT constraint = drcEngine->EvalRules( hostType, aFirst, aSecond, board_layer );
-        m_segmentConstraintCache.emplace( aKey, constraint );
-        return constraint;
+        return m_segmentConstraintCache.Insert( aContext, aStart, aEnd,
+                                                drcEngine->EvalRules( hostType, aFirst, aSecond, board_layer ) );
     };
 
     // Evaluate segments of a multi-segment LINE against a single opposing item.
@@ -810,25 +817,23 @@ bool PNS_PCBNEW_RULE_RESOLVER::QueryConstraint( PNS::CONSTRAINT_TYPE aType, cons
 
         // The opposing item is either its own board item or a dummy getBoardItem() built from it, so its key holds
         // its geometry
-        SEGMENT_CONSTRAINT_KEY key{ static_cast<int>( hostType ),
-                                    static_cast<int>( board_layer ),
-                                    aLineItem->Net(),
-                                    VECTOR2I(),
-                                    VECTOR2I(),
-                                    line->Width(),
-                                    aLineIsFirst,
-                                    aOpposing ? TEMP_CLEARANCE_CACHE_KEY::makeParticipant( aOpposing, true )
-                                              : TEMP_CLEARANCE_CACHE_KEY::PARTICIPANT() };
+        const uint32_t context = segmentContext(
+                SEGMENT_CONTEXT_KEY{ static_cast<int>( hostType ), static_cast<int>( board_layer ), aLineItem->Net(),
+                                     line->Width(), aLineIsFirst,
+                                     aOpposing ? TEMP_CLEARANCE_CACHE_KEY::makeParticipant( aOpposing, true )
+                                               : TEMP_CLEARANCE_CACHE_KEY::PARTICIPANT() } );
 
         for( int i = 0; i < chain.SegmentCount(); i++ )
         {
-            dummyTrack.SetStart( chain.CPoint( i ) );
-            dummyTrack.SetEnd( chain.CPoint( i + 1 ) );
-            key.start = chain.CPoint( i );
-            key.end = chain.CPoint( i + 1 );
+            const VECTOR2I& start = chain.CPoint( i );
+            const VECTOR2I& end = chain.CPoint( i + 1 );
 
-            DRC_CONSTRAINT segConstraint = aLineIsFirst ? evaluateSegment( key, &dummyTrack, aOpposingItem )
-                                                        : evaluateSegment( key, aOpposingItem, &dummyTrack );
+            dummyTrack.SetStart( start );
+            dummyTrack.SetEnd( end );
+
+            const DRC_CONSTRAINT& segConstraint =
+                    aLineIsFirst ? evaluateSegment( context, start, end, &dummyTrack, aOpposingItem )
+                                 : evaluateSegment( context, start, end, aOpposingItem, &dummyTrack );
 
             if( pickSmallerConstraint( bestConstraint, segConstraint ) )
                 break;
@@ -918,16 +923,11 @@ bool PNS_PCBNEW_RULE_RESOLVER::QueryConstraint( PNS::CONSTRAINT_TYPE aType, cons
                     TEMP_CLEARANCE_CACHE_KEY::PARTICIPANT segmentB{
                         nullptr, aItemB->Net(), ptB1, ptB2, lineB->Width(), 0, 0, PNS::ITEM::LINE_T, false, 0
                     };
-                    SEGMENT_CONSTRAINT_KEY key{ static_cast<int>( hostType ),
-                                                static_cast<int>( board_layer ),
-                                                aItemA->Net(),
-                                                ptA1,
-                                                ptA2,
-                                                lineA->Width(),
-                                                true,
-                                                segmentB };
+                    const uint32_t context = segmentContext(
+                            SEGMENT_CONTEXT_KEY{ static_cast<int>( hostType ), static_cast<int>( board_layer ),
+                                                 aItemA->Net(), lineA->Width(), true, segmentB } );
 
-                    DRC_CONSTRAINT segConstraint = evaluateSegment( key, &dummyA, &dummyB );
+                    const DRC_CONSTRAINT& segConstraint = evaluateSegment( context, ptA1, ptA2, &dummyA, &dummyB );
 
                     if( pickSmallerConstraint( hostConstraint, segConstraint ) )
                     {
@@ -1045,7 +1045,8 @@ void PNS_PCBNEW_RULE_RESOLVER::ClearCaches()
 {
     m_clearanceCache.clear();
     m_tempClearanceCache.clear();
-    m_segmentConstraintCache.clear();
+    m_segmentConstraintCache.Release();
+    m_segmentContexts.clear();
     m_hullCache.clear();
     m_clearanceKeysByItem.clear();
     m_hullKeysByItem.clear();
@@ -1058,7 +1059,28 @@ void PNS_PCBNEW_RULE_RESOLVER::ClearCaches()
 void PNS_PCBNEW_RULE_RESOLVER::ClearTemporaryCaches()
 {
     m_tempClearanceCache.clear();
-    m_segmentConstraintCache.clear();
+    m_segmentConstraintCache.Clear();
+    m_segmentContexts.clear();
+}
+
+
+uint32_t PNS_PCBNEW_RULE_RESOLVER::segmentContext( const SEGMENT_CONTEXT_KEY& aKey )
+{
+    auto it = m_segmentContexts.find( aKey );
+
+    if( it != m_segmentContexts.end() )
+        return it->second;
+
+    // A number is reused only after the entries that used it for another context are gone
+    if( m_segmentContexts.size() >= MAX_SEGMENT_CONTEXTS )
+    {
+        m_segmentConstraintCache.Clear();
+        m_segmentContexts.clear();
+    }
+
+    const uint32_t context = static_cast<uint32_t>( m_segmentContexts.size() );
+    m_segmentContexts.emplace( aKey, context );
+    return context;
 }
 
 
