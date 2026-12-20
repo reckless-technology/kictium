@@ -25,6 +25,7 @@
 #include <tool/tool_manager.h>
 #include <zone.h>
 #include <zone_pour_state.h>
+#include <widgets/pour_placement_rows.h>
 #include <pcb_shape.h>
 #include <footprint.h>
 #include <board_commit.h>
@@ -153,7 +154,7 @@ std::unique_ptr<ZONE> ZONE_CREATE_HELPER::createNewZone( bool aKeepout [[maybe_u
             POLYGON_POURS::CopyPourFill( *m_params.m_pourFill, zoneInfo );
 
         zoneInfo.m_Name =
-                board->GetUniqueZoneName( m_params.m_pourName.IsEmpty() ? _( "Polygon Pour" ) : m_params.m_pourName );
+                board->GetUniqueZoneName( m_params.m_pourName.IsEmpty() ? PourDefaultName() : m_params.m_pourName );
     }
     else if( m_params.m_mode != ZONE_MODE::GRAPHIC_POLYGON && m_params.m_mode != ZONE_MODE::STITCH
              && !m_params.m_thieving )

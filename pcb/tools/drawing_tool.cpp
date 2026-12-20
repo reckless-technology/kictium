@@ -62,6 +62,7 @@
 #include <widgets/pcb_properties_panel.h>
 #include <widgets/placement_properties_session.h>
 #include <widgets/pour_fill_properties.h>
+#include <widgets/pour_placement_rows.h>
 #include <tools/pause_symbol.h>
 #include <zone_pour_state.h>
 #include <pcb_base_edit_frame.h>
@@ -3924,19 +3925,6 @@ int DRAWING_TOOL::DrawZone( const TOOL_EVENT& aEvent )
         return zoneTool.GetZone();
     };
 
-    auto currentPourNet = [&]() -> int
-    {
-        if( ZONE* zone = pourBeingPlaced() )
-            return zone->GetNetCode();
-
-        if( params.m_pourNetCode )
-            return *params.m_pourNetCode;
-
-        const std::set<int> highlighted = pourFrame->GetBoard()->GetHighLightNetCodes();
-
-        return highlighted.empty() ? NETINFO_LIST::UNCONNECTED : *highlighted.begin();
-    };
-
     // The fill chosen while paused: from the last pour placed, else the board's defaults, so placement shows the
     // last-used style when it pauses again
     ZONE_SETTINGS pourFill = m_lastPourSettings ? *m_lastPourSettings
@@ -3951,99 +3939,32 @@ int DRAWING_TOOL::DrawZone( const TOOL_EVENT& aEvent )
     {
         BOARD* board = pourFrame->GetBoard();
 
-        // The Net and Layer choices: the net codes and the copper layers in the order of their choices
-        auto          netCodes = std::make_shared<std::vector<int>>();
-        auto          layers = std::make_shared<std::vector<PCB_LAYER_ID>>();
-        wxArrayString netNames;
-        wxArrayString layerNames;
-
-        netCodes->push_back( NETINFO_LIST::UNCONNECTED );
-        netNames.Add( _( "No Net" ) );
-
-        for( NETINFO_ITEM* net : board->GetNetInfo() )
-        {
-            if( net->GetNetCode() == NETINFO_LIST::UNCONNECTED )
-                continue;
-
-            netCodes->push_back( net->GetNetCode() );
-            netNames.Add( net->GetNetname() );
-        }
-
-        for( PCB_LAYER_ID layer : board->GetEnabledLayers().CuStack() )
-        {
-            layers->push_back( layer );
-            layerNames.Add( board->GetLayerName( layer ) );
-        }
-
         // A name is unique among the board's zones, as a new pour's is
         if( params.m_pourName.IsEmpty() )
-            params.m_pourName = board->GetUniqueZoneName( _( "Polygon Pour" ) );
+            params.m_pourName = board->GetUniqueZoneName( PourDefaultName() );
 
-        DOCUMENT_PROPERTIES rows;
-        const wxString      group = wxS( "Polygon Pour" );
-
-        rows.push_back( DOCUMENT_PROPERTY::Choice(
-                group, wxS( "pourNet" ), _( "Net" ), netNames,
-                [&, netCodes]()
-                {
-                    auto found = std::find( netCodes->begin(), netCodes->end(), currentPourNet() );
-                    return found == netCodes->end() ? 0 : static_cast<int>( found - netCodes->begin() );
-                },
-                [&, netCodes]( int aIndex )
-                {
-                    if( aIndex < 0 || aIndex >= static_cast<int>( netCodes->size() ) )
-                        return;
-
-                    params.m_pourNetCode = ( *netCodes )[aIndex];
-
-                    if( ZONE* zone = pourBeingPlaced() )
-                        zone->SetNetCode( *params.m_pourNetCode );
-                } ) );
-
-        // Changing the layer switches the editor's current layer, as it does in Altium
-        rows.push_back( DOCUMENT_PROPERTY::Choice(
-                group, wxS( "pourLayer" ), _( "Layer" ), layerNames,
-                [&, layers]()
-                {
-                    auto found = std::find( layers->begin(), layers->end(), pourFrame->GetActiveLayer() );
-                    return found == layers->end() ? 0 : static_cast<int>( found - layers->begin() );
-                },
-                [&, layers]( int aIndex )
-                {
-                    if( aIndex < 0 || aIndex >= static_cast<int>( layers->size() ) )
-                        return;
-
-                    pourFrame->SetActiveLayer( ( *layers )[aIndex] );
-                    params.m_layer = ( *layers )[aIndex];
-
-                    if( ZONE* zone = pourBeingPlaced() )
-                        zone->SetLayer( ( *layers )[aIndex] );
-                } ) );
-
-        DOCUMENT_PROPERTY name;
-        name.kind = DOCUMENT_PROPERTY::KIND::TEXT;
-        name.group = group;
-        name.key = wxS( "pourName" );
-        name.label = _( "Name" );
-        name.getText = [&]() -> wxString
+        // Net, Layer and Name read and write the pour under way, if any, and what the next pour takes
+        POUR_PLACEMENT_STORES stores;
+        stores.pourBeingPlaced = pourBeingPlaced;
+        stores.highlightedNets = [pourFrame]()
         {
-            if( ZONE* zone = pourBeingPlaced() )
-                return zone->GetZoneName();
-
-            return params.m_pourName;
+            return pourFrame->GetBoard()->GetHighLightNetCodes();
         };
-        name.setText = [&]( const wxString& aName )
+        stores.chosenNet = &params.m_pourNetCode;
+        stores.activeLayer = [pourFrame]()
         {
-            params.m_pourName = aName;
-
-            if( ZONE* zone = pourBeingPlaced() )
-                zone->SetZoneName( aName );
+            return pourFrame->GetActiveLayer();
         };
-        rows.push_back( std::move( name ) );
+        stores.setActiveLayer = [pourFrame]( PCB_LAYER_ID aLayer )
+        {
+            pourFrame->SetActiveLayer( aLayer );
+        };
+        stores.layer = &params.m_layer;
+        stores.name = &params.m_pourName;
 
         // The Fill Style and its fields edit the fill chosen, which the pour under way takes at once, the next pour
         // when it is placed, and the next placement when it pauses
-        POUR_FILL_STORES fillStores;
+        POUR_FILL_STORES& fillStores = stores.fill;
         fillStores.draft = &pourFill;
         fillStores.changed = [&]()
         {
@@ -4076,8 +3997,7 @@ int DRAWING_TOOL::DrawZone( const TOOL_EVENT& aEvent )
             return pourFrame->MessageTextFromValue( pourFrame->GetBoard()->GetDesignSettings().m_MaxError );
         };
 
-        for( DOCUMENT_PROPERTY& row : BuildPourFillProperties( group, fillStores ) )
-            rows.push_back( std::move( row ) );
+        DOCUMENT_PROPERTIES rows = BuildPourPlacementRows( PourPlacementChoices( *board ), stores );
 
         // The corners placed so far, which cannot change while placement is paused
         POUR_OUTLINE_FORMATS outlineFormats;
