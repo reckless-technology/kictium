@@ -21,10 +21,12 @@
  */
 
 #include <algorithm>
+#include <vector>
 
 #include <fmt/format.h>
 #include <magic_enum.hpp>
 
+#include <wx/arrstr.h>
 #include <wx/dir.h>
 #include <wx/log.h>
 #include <wx/mstream.h>
@@ -150,8 +152,8 @@ SCH_SHEET* SCH_IO_KICAD_SEXPR::LoadSchematicFile( const wxString& aFileName, SCH
 
     m_currentPath.push( m_path );
 
-    // An appended sheet's files are named from where its own tree starts, a loaded schematic's from its root file
-    m_rootFolder = aAppendToMe ? m_path : fn.GetPath();
+    // Sheet files are named from the folder the hierarchy is read from, as their paths are resolved from it (#851)
+    m_identityFolders.push( wxEmptyString );
 
     init( aSchematic, aProperties );
     m_appending = aAppendToMe != nullptr;
@@ -191,6 +193,7 @@ SCH_SHEET* SCH_IO_KICAD_SEXPR::LoadSchematicFile( const wxString& aFileName, SCH
     wxASSERT( m_currentPath.size() == 1 ); // only the project path should remain
 
     m_currentPath.pop(); // Clear the path stack for next call to Load
+    m_identityFolders.pop();
 
     return sheet;
 }
@@ -222,6 +225,13 @@ void SCH_IO_KICAD_SEXPR::loadHierarchy( const SCH_SHEET_PATH& aParentSheetPath, 
         wxLogTrace( traceSchPlugin, "Saving path    '%s'", m_currentPath.top() );
         m_currentPath.push( fileName.GetPath() );
         wxLogTrace( traceSchPlugin, "Current path   '%s'", m_currentPath.top() );
+
+        // The file's identity for its derived UUIDs, from its name as written: the top of the hierarchy by its bare
+        // name, whatever folder it is read from, and each sheet by its name from its parent's. A screen reached again
+        // under another spelling is found already loaded above, so it keeps the identity it was first loaded under
+        const wxString written = SheetFileIdentity( m_identityFolders.top(), aSheet->GetFileName() );
+        const wxString identity = aParentSheetPath.empty() ? written.AfterLast( '/' ) : written;
+        m_identityFolders.push( identity.BeforeLast( '/' ) );
         wxLogTrace( traceSchPlugin, "Loading        '%s'", fileName.GetFullPath() );
 
         SCH_SHEET_PATH ancestorSheetPath = aParentSheetPath;
@@ -278,7 +288,7 @@ void SCH_IO_KICAD_SEXPR::loadHierarchy( const SCH_SHEET_PATH& aParentSheetPath, 
 
             try
             {
-                loadFile( fileName.GetFullPath(), aSheet );
+                loadFile( fileName.GetFullPath(), identity, aSheet );
             }
             catch( const IO_ERROR& ioe )
             {
@@ -320,6 +330,7 @@ void SCH_IO_KICAD_SEXPR::loadHierarchy( const SCH_SHEET_PATH& aParentSheetPath, 
         }
 
         m_currentPath.pop();
+        m_identityFolders.pop();
         wxLogTrace( traceSchPlugin, "Restoring path \"%s\"", m_currentPath.top() );
     }
 
@@ -327,7 +338,38 @@ void SCH_IO_KICAD_SEXPR::loadHierarchy( const SCH_SHEET_PATH& aParentSheetPath, 
 }
 
 
-void SCH_IO_KICAD_SEXPR::loadFile( const wxString& aFileName, SCH_SHEET* aSheet )
+wxString SCH_IO_KICAD_SEXPR::SheetFileIdentity( const wxString& aParentFolder, const wxString& aWrittenFileName )
+{
+    wxString written = aWrittenFileName;
+    written.Replace( wxS( "\\" ), wxS( "/" ) );
+
+    // An absolute name, "/x" or "C:/x", stands alone; a relative one is read from the parent's folder
+    const bool     isAbsolute = written.StartsWith( wxS( "/" ) ) || ( written.length() > 1 && written[1] == ':' );
+    const wxString joined = ( isAbsolute || aParentFolder.IsEmpty() ) ? written : aParentFolder + wxS( "/" ) + written;
+
+    std::vector<wxString> parts;
+
+    for( const wxString& part : wxSplit( joined, '/', '\0' ) )
+    {
+        if( part.IsEmpty() || part == wxS( "." ) )
+            continue;
+
+        if( part == wxS( ".." ) && !parts.empty() && parts.back() != wxS( ".." ) )
+            parts.pop_back();
+        else
+            parts.push_back( part );
+    }
+
+    wxString identity = joined.StartsWith( wxS( "/" ) ) ? wxS( "/" ) : wxString();
+
+    for( size_t index = 0; index < parts.size(); index++ )
+        identity += ( index ? wxS( "/" ) : wxEmptyString ) + parts[index];
+
+    return identity;
+}
+
+
+void SCH_IO_KICAD_SEXPR::loadFile( const wxString& aFileName, const wxString& aIdentity, SCH_SHEET* aSheet )
 {
     FILE_LINE_READER reader( aFileName );
 
@@ -348,14 +390,9 @@ void SCH_IO_KICAD_SEXPR::loadFile( const wxString& aFileName, SCH_SHEET* aSheet 
 
     SCH_IO_KICAD_SEXPR_PARSER parser( &reader, m_progressReporter, lineCount, m_rootSheet, m_appending, m_sheetLoad );
 
-    // The file's path from the root schematic's folder, with '/' separators: two sheet files of one name in different
-    // folders are told apart, and a copy of the project in another folder keeps the same names (#851)
-    wxFileName identity( aFileName );
-
-    if( !m_rootFolder.IsEmpty() )
-        identity.MakeRelativeTo( m_rootFolder );
-
-    parser.SetFileIdentity( identity.GetFullPath( wxPATH_UNIX ) );
+    // Two sheet files of one name in different folders are told apart, and a copy of the project in another folder,
+    // or on another platform, keeps the same names (#851)
+    parser.SetFileIdentity( aIdentity );
 
     parser.ParseSchematic( aSheet );
 

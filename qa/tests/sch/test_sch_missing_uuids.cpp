@@ -38,6 +38,7 @@
 #include <sch_symbol.h>
 #include <schematic.h>
 #include <settings/settings_manager.h>
+#include <wx_filename.h>
 
 #include <wx/dir.h>
 #include <wx/ffile.h>
@@ -205,16 +206,33 @@ void writeHierarchy( const TEMP_FOLDER& aFolder )
 std::map<wxString, std::vector<KIID>> relativeUuids( const LOADED& aLoaded, const TEMP_FOLDER& aFolder )
 {
     std::map<wxString, std::vector<KIID>> relative;
-    const wxString                        prefix = wxFileName( aFolder.m_path ).GetFullPath( wxPATH_UNIX ) + "/";
+
+    // Both normalized alike: the loader names its screens in the long form, and on Windows a temporary folder can
+    // come in a short one (RUNNER~1)
+    wxFileName folder = wxFileName::DirName( aFolder.m_path );
+    folder.Normalize( FN_NORMALIZE_FLAGS );
 
     for( const auto& [file, uuids] : aLoaded.uuids() )
     {
-        wxString name = file;
-        name.Replace( prefix, wxEmptyString );
-        relative[name] = uuids;
+        wxFileName name( file );
+        name.Normalize( FN_NORMALIZE_FLAGS );
+        name.MakeRelativeTo( folder.GetPath() );
+        relative[name.GetFullPath( wxPATH_UNIX )] = uuids;
     }
 
     return relative;
+}
+
+
+/// The keys of \a aUuids, for a message when one is missing
+wxString keysOf( const std::map<wxString, std::vector<KIID>>& aUuids )
+{
+    wxString keys;
+
+    for( const auto& [file, uuids] : aUuids )
+        keys += ( keys.IsEmpty() ? wxS( "" ) : wxS( ", " ) ) + file;
+
+    return keys;
 }
 } // namespace
 
@@ -271,8 +289,8 @@ BOOST_AUTO_TEST_CASE( SameNamedSheetsInTwoFoldersGetDistinctUuids )
     std::map<wxString, std::vector<KIID>> uuids = relativeUuids( firstLoad, first );
 
     BOOST_REQUIRE_EQUAL( uuids.size(), 3u );
-    BOOST_REQUIRE( uuids.count( wxS( "a/sub.kicad_sch" ) ) );
-    BOOST_REQUIRE( uuids.count( wxS( "b/sub.kicad_sch" ) ) );
+    BOOST_REQUIRE_MESSAGE( uuids.count( wxS( "a/sub.kicad_sch" ) ), "loaded files: " << keysOf( uuids ) );
+    BOOST_REQUIRE_MESSAGE( uuids.count( wxS( "b/sub.kicad_sch" ) ), "loaded files: " << keysOf( uuids ) );
     BOOST_CHECK_EQUAL( uuids[wxS( "a/sub.kicad_sch" )].size(), 4u ); // the screen, a wire, a junction, a label
 
     std::set<KIID> all;
@@ -292,6 +310,33 @@ BOOST_AUTO_TEST_CASE( SameNamedSheetsInTwoFoldersGetDistinctUuids )
 
     LOADED secondLoad( second.path( wxS( "root.kicad_sch" ) ) );
     BOOST_CHECK( relativeUuids( secondLoad, second ) == uuids );
+}
+
+
+// A sheet file's identity comes from the names the schematics write, never the filesystem: '\\' reads as '/', "." and
+// "dir/.." collapse, letter case is kept, and an absolute name stands alone. The same on every platform
+BOOST_AUTO_TEST_CASE( ASheetFilesIdentityIsTheSameOnEveryPlatform )
+{
+    auto identity = []( const char* aParentFolder, const char* aWritten )
+    {
+        return SCH_IO_KICAD_SEXPR::SheetFileIdentity( wxString::FromUTF8( aParentFolder ),
+                                                      wxString::FromUTF8( aWritten ) );
+    };
+
+    BOOST_CHECK_EQUAL( identity( "", "root.kicad_sch" ), wxString( wxS( "root.kicad_sch" ) ) );
+    BOOST_CHECK_EQUAL( identity( "", "a/sub.kicad_sch" ), wxString( wxS( "a/sub.kicad_sch" ) ) );
+    BOOST_CHECK_EQUAL( identity( "", "a\\Sub.Kicad_Sch" ), wxString( wxS( "a/Sub.Kicad_Sch" ) ) );
+    BOOST_CHECK_EQUAL( identity( "a", "Power\\Supply.kicad_sch" ), wxString( wxS( "a/Power/Supply.kicad_sch" ) ) );
+    BOOST_CHECK_EQUAL( identity( "a", "../b/./Sub.kicad_sch" ), wxString( wxS( "b/Sub.kicad_sch" ) ) );
+    BOOST_CHECK_EQUAL( identity( "a/b", "c\\..\\d.kicad_sch" ), wxString( wxS( "a/b/d.kicad_sch" ) ) );
+    BOOST_CHECK_EQUAL( identity( "", "../shared/x.kicad_sch" ), wxString( wxS( "../shared/x.kicad_sch" ) ) );
+    BOOST_CHECK_EQUAL( identity( "a", "/library/x.kicad_sch" ), wxString( wxS( "/library/x.kicad_sch" ) ) );
+    BOOST_CHECK_EQUAL( identity( "a", "C:\\library\\x.kicad_sch" ), wxString( wxS( "C:/library/x.kicad_sch" ) ) );
+
+    // A name built with this platform's own separator gives the same bytes as one written with '/'
+    const wxString native = wxString( wxS( "a" ) ) + wxFileName::GetPathSeparator() + wxS( "sub.kicad_sch" );
+    BOOST_CHECK_EQUAL( SCH_IO_KICAD_SEXPR::SheetFileIdentity( wxEmptyString, native ),
+                       wxString( wxS( "a/sub.kicad_sch" ) ) );
 }
 
 
