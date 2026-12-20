@@ -533,6 +533,10 @@ or saved to the Actions cache, and each install step installs only what is missi
   kicommon's header and 60 of its objects, hit 91 of 152 calls without them (the header and the 60 missed) and 152 of
   152 with them. Builds at two paths differ in the header's bytes by the build directory's path; the job's never
   changes.
+- `linux` and `macos` run ccache in depend mode (`CCACHE_DEPEND`, #828): every result is keyed by the compile's own
+  dependency file, never by preprocessed text alone. A precompiled header records its inputs' sizes, and two headers
+  that differ only in a comment preprocess the same, so in the default mode a branch got another branch's precompiled
+  header and its first object failed with "has been modified since the precompiled header was built".
 - A run by hand with `fresh` deletes the kept windows and macos build trees first; the caches stay. A kept tree keeps
   its CMake cache, so every configure passes every setting.
 
