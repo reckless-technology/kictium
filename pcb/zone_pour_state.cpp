@@ -624,6 +624,17 @@ std::vector<ZONE*> PoursToRepourAfterEdit( bool aIsRepouringModified, bool aIsRe
 }
 
 
+std::vector<ZONE*> PoursToRefillAfterCommit( const REPOUR_POLICY& aPolicy, const std::vector<ZONE*>& aModifiedPours,
+                                             const std::vector<ZONE*>& aDamagedPours )
+{
+    if( aPolicy.isAutoRefilling )
+        return aDamagedPours;
+
+    return PoursToRepourAfterEdit( aPolicy.isRepouringModified, aPolicy.isRepouringDependent, aModifiedPours,
+                                   aDamagedPours );
+}
+
+
 wxString RepourScopeCaption( REPOUR_SCOPE aScope, int aCount )
 {
     switch( aScope )

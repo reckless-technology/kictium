@@ -525,6 +525,58 @@ BOOST_AUTO_TEST_CASE( ThePolygonRebuildOptionsPickThePoursAnEditRepours )
 }
 
 
+// What a commit marks for refilling after an edit, by the auto refill and the two Polygon Rebuild options (#871)
+BOOST_AUTO_TEST_CASE( ACommitRefillsByTheAutoRefillElseByThePolygonRebuildOptions )
+{
+    BOARD board;
+    ZONE* edited = addPour( board, F_Cu, 0, true );
+    ZONE* beneath = addPour( board, F_Cu, 2000000, true );
+    ZONE* keepout = addPour( board, F_Cu, 4000000, false );
+
+    keepout->SetIsRuleArea( true );
+
+    const std::vector<ZONE*> modified{ edited };
+    const std::vector<ZONE*> damaged{ edited, beneath, keepout, beneath };
+
+    using POLYGON_POURS::PoursToRefillAfterCommit;
+    using POLYGON_POURS::REPOUR_POLICY;
+
+    // All three off: the damage is not even tracked, and nothing is refilled
+    REPOUR_POLICY off;
+    BOOST_CHECK( !off.IsTrackingDamage() );
+    BOOST_CHECK( PoursToRefillAfterCommit( off, modified, damaged ).empty() );
+
+    // The auto refill refills every damaged zone as the commit found them, rule areas and repeats included, and wins
+    // over the two repour options
+    for( bool isRepouringModified : { false, true } )
+    {
+        for( bool isRepouringDependent : { false, true } )
+        {
+            REPOUR_POLICY autoRefill{ true, isRepouringModified, isRepouringDependent };
+            BOOST_CHECK( autoRefill.IsTrackingDamage() );
+            BOOST_CHECK( PoursToRefillAfterCommit( autoRefill, modified, damaged ) == damaged );
+        }
+    }
+
+    // Without it, each repour option tracks the damage, and the pours are PoursToRepourAfterEdit's
+    REPOUR_POLICY afterModification{ false, true, false };
+    REPOUR_POLICY dependent{ false, false, true };
+    REPOUR_POLICY both{ false, true, true };
+
+    BOOST_CHECK( afterModification.IsTrackingDamage() && dependent.IsTrackingDamage() && both.IsTrackingDamage() );
+    BOOST_CHECK( PoursToRefillAfterCommit( afterModification, modified, damaged ) == std::vector<ZONE*>{ edited } );
+    BOOST_CHECK( PoursToRefillAfterCommit( dependent, modified, damaged ) == std::vector<ZONE*>{ beneath } );
+    BOOST_CHECK( ( PoursToRefillAfterCommit( both, modified, damaged ) == std::vector<ZONE*>{ edited, beneath } ) );
+
+    for( const REPOUR_POLICY& policy : { afterModification, dependent, both } )
+    {
+        BOOST_CHECK( PoursToRefillAfterCommit( policy, modified, damaged )
+                     == POLYGON_POURS::PoursToRepourAfterEdit( policy.isRepouringModified, policy.isRepouringDependent,
+                                                               modified, damaged ) );
+    }
+}
+
+
 // The two Polygon Rebuild options are off in a new configuration, as on the captured install, and are saved
 BOOST_AUTO_TEST_CASE( ThePolygonRebuildOptionsAreOffByDefaultAndSaved )
 {

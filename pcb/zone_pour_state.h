@@ -271,6 +271,27 @@ std::vector<ZONE*> PoursToRepourAfterEdit( bool aIsRepouringModified, bool aIsRe
                                            const std::vector<ZONE*>& aModifiedPours,
                                            const std::vector<ZONE*>& aDamagedPours );
 
+/**
+ * What a commit does with the pours its edit damages: the auto refill refills them all; without it, the two Polygon
+ * Rebuild preferences repour some (#PoursToRepourAfterEdit); with all three off, the damage is not even tracked.
+ */
+struct REPOUR_POLICY
+{
+    bool isAutoRefilling = false;      ///< Preferences > Editing Options, refill zones automatically
+    bool isRepouringModified = false;  ///< Polygon Rebuild, repour polygons after modification
+    bool isRepouringDependent = false; ///< Polygon Rebuild, repour all dependent polygons after editing
+
+    /// Whether a commit must find the pours its edit damages
+    bool IsTrackingDamage() const { return isAutoRefilling || isRepouringModified || isRepouringDependent; }
+};
+
+/**
+ * The pours a commit marks for refilling: with the auto refill, every one of \a aDamagedPours, as it is (rule areas
+ * and repeats included); without it, #PoursToRepourAfterEdit's, by the two Polygon Rebuild preferences.
+ */
+std::vector<ZONE*> PoursToRefillAfterCommit( const REPOUR_POLICY& aPolicy, const std::vector<ZONE*>& aModifiedPours,
+                                             const std::vector<ZONE*>& aDamagedPours );
+
 /// The caption of a Repour... entry, with its live count, "Modified Polygons (3)"; the last has none
 wxString RepourScopeCaption( REPOUR_SCOPE aScope, int aCount );
 

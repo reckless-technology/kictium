@@ -45,6 +45,7 @@
 #include <pcb_board_outline.h>
 #include <pcb_drill_map.h>
 #include <pcb_base_frame.h>
+#include <pcbnew_settings.h>
 
 #include <functional>
 #include <unordered_set>
@@ -58,6 +59,17 @@ using namespace std::placeholders;
 static bool isNoGeometryItem( const BOARD_ITEM* aItem )
 {
     return aItem->Type() == PCB_NETINFO_T || aItem->Type() == PCB_CONSTRAINT_T || aItem->Type() == PCB_3D_BODY_T;
+}
+
+
+/// The auto refill and the two Polygon Rebuild preferences, as a commit applies them to the pours its edit damages
+static POLYGON_POURS::REPOUR_POLICY repourPolicyOf( const PCBNEW_SETTINGS& aSettings )
+{
+    POLYGON_POURS::REPOUR_POLICY policy;
+    policy.isAutoRefilling = aSettings.m_AutoRefillZones;
+    policy.isRepouringModified = aSettings.m_RepourAfterModification;
+    policy.isRepouringDependent = aSettings.m_RepourDependentPolygons;
+    return policy;
 }
 
 
@@ -235,17 +247,16 @@ void BOARD_COMMIT::Push( const wxString& aMessage, int aCommitFlags )
     std::unordered_set<EDA_ITEM*> removedItems;
 
     // Dirty flags and lists
-    bool                     solderMaskDirty = false;
-    bool                     autofillZones = false;
-    bool                     isRepouringAfterEdit = false;
-    bool                     updateBoardBoundingBox = false;
-    std::vector<BOARD_ITEM*> staleTeardropPadsAndVias;
-    std::set<PCB_TRACK*>     staleTeardropTracks;
-    std::vector<BOARD_ITEM*> dirtyCopper;
-    std::set<BOARD_ITEM*>    dirtyCopperSeen;
-    std::vector<ZONE*>       staleZonesStorage;
-    std::vector<ZONE*>*      staleZones = nullptr;
-    std::vector<BOX2I>       staleRuleAreas;
+    bool                         solderMaskDirty = false;
+    POLYGON_POURS::REPOUR_POLICY repourPolicy;
+    bool                         updateBoardBoundingBox = false;
+    std::vector<BOARD_ITEM*>     staleTeardropPadsAndVias;
+    std::set<PCB_TRACK*>         staleTeardropTracks;
+    std::vector<BOARD_ITEM*>     dirtyCopper;
+    std::set<BOARD_ITEM*>        dirtyCopperSeen;
+    std::vector<ZONE*>           staleZonesStorage;
+    std::vector<ZONE*>*          staleZones = nullptr;
+    std::vector<BOX2I>           staleRuleAreas;
 
     if( Empty() )
         return;
@@ -294,14 +305,10 @@ void BOARD_COMMIT::Push( const wxString& aMessage, int aCommitFlags )
 
     if( m_isBoardEditor && !( aCommitFlags & ZONE_FILL_OP ) && frame )
     {
-        const PCBNEW_SETTINGS* settings = frame->GetPcbNewSettings();
+        // Read once: nothing the commit does before it ends runs a tool or a dialog that could change the preferences
+        repourPolicy = repourPolicyOf( *frame->GetPcbNewSettings() );
 
-        // The Polygon Rebuild preferences repour some of the pours the edit damages, where the auto refill repours all
-        autofillZones = settings->m_AutoRefillZones;
-        isRepouringAfterEdit =
-                !autofillZones && ( settings->m_RepourAfterModification || settings->m_RepourDependentPolygons );
-
-        if( autofillZones || isRepouringAfterEdit )
+        if( repourPolicy.IsTrackingDamage() )
         {
             staleZones = &staleZonesStorage;
 
@@ -849,19 +856,9 @@ void BOARD_COMMIT::Push( const wxString& aMessage, int aCommitFlags )
     if( itemsDeselected )
         m_toolMgr->PostEvent( EVENTS::UnselectedEvent );
 
-    if( autofillZones )
+    if( repourPolicy.IsTrackingDamage() )
     {
-        ZONE_FILLER_TOOL* zoneFillerTool = m_toolMgr->GetTool<ZONE_FILLER_TOOL>();
-
-        for( ZONE* zone : *staleZones )
-            zoneFillerTool->DirtyZone( zone );
-
-        m_toolMgr->PostAction( PCB_ACTIONS::zoneFillDirty );
-    }
-    else if( isRepouringAfterEdit )
-    {
-        const PCBNEW_SETTINGS* settings = frame->GetPcbNewSettings();
-        std::vector<ZONE*>     modifiedPours;
+        std::vector<ZONE*> modifiedPours;
 
         for( const COMMIT_LINE& entry : m_entries )
         {
@@ -869,14 +866,15 @@ void BOARD_COMMIT::Push( const wxString& aMessage, int aCommitFlags )
                 modifiedPours.push_back( static_cast<ZONE*>( entry.m_item ) );
         }
 
-        std::vector<ZONE*> toRepour = POLYGON_POURS::PoursToRepourAfterEdit(
-                settings->m_RepourAfterModification, settings->m_RepourDependentPolygons, modifiedPours, *staleZones );
+        std::vector<ZONE*> toRefill =
+                POLYGON_POURS::PoursToRefillAfterCommit( repourPolicy, modifiedPours, *staleZones );
 
-        if( !toRepour.empty() )
+        // The auto refill asks for a fill after every commit; the repour only when it has pours to repour
+        if( repourPolicy.isAutoRefilling || !toRefill.empty() )
         {
             ZONE_FILLER_TOOL* zoneFillerTool = m_toolMgr->GetTool<ZONE_FILLER_TOOL>();
 
-            for( ZONE* zone : toRepour )
+            for( ZONE* zone : toRefill )
                 zoneFillerTool->DirtyZone( zone );
 
             m_toolMgr->PostAction( PCB_ACTIONS::zoneFillDirty );
@@ -900,7 +898,7 @@ void BOARD_COMMIT::Push( const wxString& aMessage, int aCommitFlags )
 
         // Ensure the message panel is updated after committing changes.
         // By default (i.e. if no event posted), display the updated board info
-        if( !itemsDeselected && !autofillZones && !isRepouringAfterEdit && !selectedModified )
+        if( !itemsDeselected && !repourPolicy.IsTrackingDamage() && !selectedModified )
         {
             std::vector<MSG_PANEL_ITEM> msg_list;
             board->GetMsgPanelInfo( frame, msg_list );
