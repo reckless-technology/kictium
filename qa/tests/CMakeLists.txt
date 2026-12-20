@@ -65,6 +65,26 @@ add_test( NAME qa_config_unchanged
 set_tests_properties( qa_config_snapshot PROPERTIES FIXTURES_SETUP qa_config_pristine )
 set_tests_properties( qa_config_unchanged PROPERTIES FIXTURES_CLEANUP qa_config_pristine )
 
+# Guard: no test may leave the QA data (qa/data) different from git's, an ignored file included, such as the lock a
+# project loaded in place leaves (#914).  A fixture, like the one above, so the comparison runs after every test that
+# requires it in any subset of tests and at any -j; a test that only depended on the others would run early or not at
+# all when a subset is selected (see check_qa_data_untouched.cmake).
+find_package( Git )
+set( qa_data_snapshot "${CMAKE_CURRENT_BINARY_DIR}/qa_data_snapshot.txt" )
+
+add_test( NAME qa_data_snapshot
+    COMMAND ${CMAKE_COMMAND} -DMODE=snapshot -DSOURCE_DIR=${CMAKE_SOURCE_DIR} -DGIT=${GIT_EXECUTABLE}
+        -DSNAPSHOT_FILE=${qa_data_snapshot} -P ${CMAKE_CURRENT_SOURCE_DIR}/check_qa_data_untouched.cmake
+)
+add_test( NAME qa_data_untouched
+    COMMAND ${CMAKE_COMMAND} -DMODE=verify -DSOURCE_DIR=${CMAKE_SOURCE_DIR} -DGIT=${GIT_EXECUTABLE}
+        -DSNAPSHOT_FILE=${qa_data_snapshot} -P ${CMAKE_CURRENT_SOURCE_DIR}/check_qa_data_untouched.cmake
+)
+set_tests_properties( qa_data_snapshot PROPERTIES FIXTURES_SETUP qa_data_untouched
+                      SKIP_REGULAR_EXPRESSION "QA data check skipped:" )
+set_tests_properties( qa_data_untouched PROPERTIES FIXTURES_CLEANUP qa_data_untouched
+                      SKIP_REGULAR_EXPRESSION "QA data check skipped:" )
+
 if( KICAD_TEST_XML_OUTPUT )
     # To do this, you will need xmlrunner
     set( PYTEST_ARGS_QAPYTHON --junitxml=${CMAKE_CURRENT_BINARY_DIR}/qapython.junit-results.xml )
@@ -130,18 +150,19 @@ setup_qa_env( qa_cli )
 add_custom_target( qa_python_deps
         COMMAND ${PYTHON_EXECUTABLE} -m ensurepip
         COMMAND ${PYTHON_EXECUTABLE} -m pip install -r ${CMAKE_CURRENT_SOURCE_DIR}/requirements.txt )
-# Wrap every test of this directory tree in the qa_config_pristine fixture (defined above), so the snapshot runs first and
-# the comparison last whichever subset of tests is selected.  Setting a property on a test of another directory needs
-# CMake 3.28; with an older one only the tests of this directory are wrapped.
-function( kicad_require_qa_config_fixture aDirectory )
+# Wrap every test of this directory tree in the guards' fixtures (qa_config_pristine and qa_data_untouched, defined
+# above), so the snapshots run first and the comparisons last whichever subset of tests is selected.  Setting a property
+# on a test of another directory needs CMake 3.28; with an older one only the tests of this directory are wrapped.
+function( kicad_require_qa_guard_fixtures aDirectory )
     get_property( directory_tests DIRECTORY "${aDirectory}" PROPERTY TESTS )
 
     foreach( test_name ${directory_tests} )
-        if( NOT test_name MATCHES "^qa_config_(snapshot|unchanged)$" )
+        if( NOT test_name MATCHES "^qa_(config|data)_(snapshot|unchanged|untouched)$" )
             if( CMAKE_VERSION VERSION_GREATER_EQUAL 3.28 )
-                set_property( TEST ${test_name} DIRECTORY "${aDirectory}" APPEND PROPERTY FIXTURES_REQUIRED qa_config_pristine )
+                set_property( TEST ${test_name} DIRECTORY "${aDirectory}" APPEND PROPERTY FIXTURES_REQUIRED
+                              qa_config_pristine qa_data_untouched )
             elseif( aDirectory STREQUAL CMAKE_CURRENT_SOURCE_DIR )
-                set_property( TEST ${test_name} APPEND PROPERTY FIXTURES_REQUIRED qa_config_pristine )
+                set_property( TEST ${test_name} APPEND PROPERTY FIXTURES_REQUIRED qa_config_pristine qa_data_untouched )
             endif()
         endif()
     endforeach()
@@ -149,8 +170,8 @@ function( kicad_require_qa_config_fixture aDirectory )
     get_property( subdirectories DIRECTORY "${aDirectory}" PROPERTY SUBDIRECTORIES )
 
     foreach( subdirectory ${subdirectories} )
-        kicad_require_qa_config_fixture( "${subdirectory}" )
+        kicad_require_qa_guard_fixtures( "${subdirectory}" )
     endforeach()
 endfunction()
 
-kicad_require_qa_config_fixture( "${CMAKE_CURRENT_SOURCE_DIR}" )
+kicad_require_qa_guard_fixtures( "${CMAKE_CURRENT_SOURCE_DIR}" )
