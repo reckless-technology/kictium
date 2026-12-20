@@ -118,7 +118,8 @@ the editor did itself:
   editor printed one, quoting it (#897), so every case's real edits check that no change reaches the file without
   telling the history text. `check_history_text_scan.py` (the `ui_history_text_scan` test) checks that scan. The check
   formats the whole board on the interface thread, so a case that times that thread sets
-  `session.is_history_text_checked = False` before it starts an editor, with its reason: only `ui_history_save` does.
+  `session.is_history_text_checked = False` before it starts an editor, with its reason: `ui_history_save` does, and
+  `ui_online_drc_whole_board`, whose large board made a move wait 1.5 s with the check on.
 
 How many at once: a case is mostly waiting (the wait for a screen to hold still polls twice a second) with bursts of
 work in the editor and in software OpenGL, so about one case per hardware thread keeps a machine busy without starving
