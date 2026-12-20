@@ -230,7 +230,8 @@ BOOST_AUTO_TEST_CASE( AltiumImporterAndExporterKindsAreInTheCatalog )
 {
     const std::filesystem::path root = std::filesystem::path( KI_TEST::GetPcbnewTestDataDir() ) / ".." / ".." / "..";
     const std::filesystem::path importer = root / "pcb" / "pcb_io" / "altium" / "altium_design_rules.cpp";
-    const std::filesystem::path exporter = root / "pcb" / "pcb_io" / "altium" / "altium_pcblib_writer.cpp";
+    // The exporter's RULE_RECORDS, with its kindNumber table, is in the rule records' header since #867
+    const std::filesystem::path exporter = root / "pcb" / "pcb_io" / "altium" / "altium_pcb_rule_records.h";
 
     if( !std::filesystem::exists( importer ) || !std::filesystem::exists( exporter ) )
     {
