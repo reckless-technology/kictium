@@ -28,8 +28,8 @@
 
 #include "pcb_library_model.h"
 
-class FOOTPRINT_EDIT_FRAME;
 class FOOTPRINT_PREVIEW_WIDGET;
+class PCB_LIBRARY_PANEL_HOST;
 class wxCheckBox;
 class wxChoice;
 class wxListCtrl;
@@ -56,7 +56,15 @@ public:
         MASK = 1
     };
 
-    PANEL_PCB_LIBRARY( FOOTPRINT_EDIT_FRAME* aFrame );
+    /// The panel, in \a aParent, asking \a aHost what it needs of the editor until #DetachHost()
+    PANEL_PCB_LIBRARY( wxWindow* aParent, PCB_LIBRARY_PANEL_HOST& aHost );
+
+    /**
+     * Stop asking the host anything, before it goes: the owner calls this first as it is destroyed. Detached, the
+     * panel's follow, commands and list events do nothing, so whatever the lists or a later change run during
+     * teardown cannot reach a destroyed host.
+     */
+    void DetachHost() { m_host = nullptr; }
 
     /// Read the footprints of the current library again (after one was saved, deleted or added).
     void ReloadLibrary();
@@ -113,11 +121,11 @@ private:
     /// The primitives of the chosen footprint: the editor's own, with its unsaved edits, when it is the one loaded.
     std::vector<PCB_LIBRARY_PRIMITIVE_ROW> currentPrimitiveRows() const;
 
-    FOOTPRINT_EDIT_FRAME* m_frame;
-    wxString              m_library;
-    wxString              m_selectedName;
-    wxString              m_mask;
-    MASK_MODE             m_maskMode;
+    PCB_LIBRARY_PANEL_HOST* m_host; ///< null once detached (DetachHost)
+    wxString                m_library;
+    wxString                m_selectedName;
+    wxString                m_mask;
+    MASK_MODE               m_maskMode;
 
     std::vector<PCB_LIBRARY_FOOTPRINT_ROW> m_allRows;
     std::vector<int>                       m_shown; ///< indexes into m_allRows, in the order of the list

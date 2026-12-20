@@ -103,6 +103,103 @@
 #include <wx/hyperlink.h>
 #include <wx/log.h>
 #include <i18n_utility.h>
+#include <frame_type.h>
+#include <widgets/footprint_preview_widget.h>
+#include <widgets/pcb_library_panel_host.h>
+
+
+namespace
+{
+/// What the PCB Library panel asks of the footprint editor (#893), answered from the editor's own state
+class FOOTPRINT_EDITOR_LIBRARY_PANEL_HOST : public PCB_LIBRARY_PANEL_HOST
+{
+public:
+    explicit FOOTPRINT_EDITOR_LIBRARY_PANEL_HOST( FOOTPRINT_EDIT_FRAME& aFrame ) :
+            m_frame( aFrame )
+    {
+    }
+
+    std::vector<const FOOTPRINT*> LibraryFootprints( const wxString& aNickname ) const override
+    {
+        std::vector<const FOOTPRINT*> footprints;
+
+        try
+        {
+            FOOTPRINT_LIBRARY_ADAPTER* adapter = PROJECT_PCB::FootprintLibAdapter( &m_frame.Prj() );
+
+            for( FOOTPRINT* footprint : adapter->GetFootprints( aNickname, true ) )
+                footprints.push_back( footprint );
+        }
+        catch( ... )
+        {
+            footprints.clear();
+        }
+
+        return footprints;
+    }
+
+    std::unique_ptr<FOOTPRINT> LoadLibraryFootprint( const wxString& aNickname, const wxString& aName ) const override
+    {
+        try
+        {
+            FOOTPRINT_LIBRARY_ADAPTER* adapter = PROJECT_PCB::FootprintLibAdapter( &m_frame.Prj() );
+            return std::unique_ptr<FOOTPRINT>( adapter->LoadFootprint( aNickname, aName, true ) );
+        }
+        catch( ... )
+        {
+            return nullptr;
+        }
+    }
+
+    const FOOTPRINT* EditedFootprint() const override
+    {
+        BOARD* board = m_frame.GetBoard();
+        return board ? board->GetFirstFootprint() : nullptr;
+    }
+
+    LIB_ID EditedFootprintId() const override { return m_frame.GetLoadedFPID(); }
+
+    LIB_ID TargetFootprintId() const override { return m_frame.GetTargetFPID(); }
+
+    BOARD_ITEM* ResolveEditedItem( const KIID& aUuid ) const override
+    {
+        BOARD* board = m_frame.GetBoard();
+        return board ? board->ResolveItem( aUuid, true ) : nullptr;
+    }
+
+    wxString LengthText( int aValue ) const override { return m_frame.StringFromValue( aValue, true ); }
+
+    FOOTPRINT_PREVIEW_WIDGET* CreatePreview( wxWindow* aParent ) override
+    {
+        FOOTPRINT_PREVIEW_WIDGET* preview = new FOOTPRINT_PREVIEW_WIDGET( aParent, m_frame.Kiway() );
+        preview->SetUserUnits( m_frame.GetUserUnits() );
+        return preview;
+    }
+
+    bool IsBoardEditorOpen() const override { return m_frame.Kiway().Player( FRAME_PCB_EDITOR, false ) != nullptr; }
+
+    void LoadFootprint( const LIB_ID& aId ) override { m_frame.LoadFootprintFromLibrary( aId ); }
+
+    void SelectInLibraryTree( const LIB_ID& aId ) override { m_frame.GetLibTree()->SelectLibId( aId ); }
+
+    void RunAction( const TOOL_ACTION& aAction ) override { m_frame.GetToolManager()->RunAction( aAction ); }
+
+    void RunActionOnItem( const TOOL_ACTION& aAction, EDA_ITEM* aItem ) override
+    {
+        m_frame.GetToolManager()->RunAction<EDA_ITEM*>( aAction, aItem );
+    }
+
+    bool DeleteFromLibrary( const LIB_ID& aId ) override { return m_frame.DeleteFootprintFromLibrary( aId, true ); }
+
+    void CloseFootprintTab( const LIB_ID& aId ) override { m_frame.CloseFootprintTab( aId ); }
+
+    void SyncLibraryTree() override { m_frame.SyncLibraryTree( true ); }
+
+private:
+    FOOTPRINT_EDIT_FRAME& m_frame;
+};
+} // namespace
+
 
 BEGIN_EVENT_TABLE( FOOTPRINT_EDIT_FRAME, PCB_BASE_FRAME )
 EVT_MENU( wxID_CLOSE, FOOTPRINT_EDIT_FRAME::CloseFootprintEditor )
@@ -265,7 +362,8 @@ FOOTPRINT_EDIT_FRAME::FOOTPRINT_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
                               // Don't use -1 for don't-change-height on a growable panel; it has side-effects.
                               .MinSize( FromDIP( 250 ), FromDIP( 80 ) )
                               .BestSize( FromDIP( 250 ), -1 ) );
-    m_pcbLibraryPanel = new PANEL_PCB_LIBRARY( this );
+    m_pcbLibraryPanelHost = std::make_unique<FOOTPRINT_EDITOR_LIBRARY_PANEL_HOST>( *this );
+    m_pcbLibraryPanel = new PANEL_PCB_LIBRARY( this, *m_pcbLibraryPanelHost );
     m_auimgr.AddPane( m_pcbLibraryPanel, EDA_PANE()
                                                  .Palette()
                                                  .Name( "PcbLibrary" )
@@ -465,6 +563,11 @@ FOOTPRINT_EDIT_FRAME::FOOTPRINT_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
 
 FOOTPRINT_EDIT_FRAME::~FOOTPRINT_EDIT_FRAME()
 {
+    // The PCB Library panel goes with the base window, after the host it asks: it stops asking first, before anything
+    // here can make its lists report a choice
+    if( m_pcbLibraryPanel )
+        m_pcbLibraryPanel->DetachHost();
+
     Pgm().DeregisterApiHandler( m_apiHandler.get() );
 
     if( Kiface().IsSingle() )

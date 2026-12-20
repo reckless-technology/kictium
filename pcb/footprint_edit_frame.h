@@ -37,6 +37,7 @@ class PCB_LAYER_BOX_SELECTOR;
 class FP_LIB_TABLE;
 class FOOTPRINT_TREE_PANE;
 class PANEL_PCB_LIBRARY;
+class PCB_LIBRARY_PANEL_HOST;
 class SYMBOL_LIBRARY_MANAGER;
 class FOOTPRINT_EDITOR_SETTINGS;
 class EDA_LIST_DIALOG;
@@ -611,8 +612,11 @@ private:
     bool activeBoardOwnedByTab() const;
 
     FOOTPRINT_TREE_PANE* m_treePane;
-    PANEL_PCB_LIBRARY*   m_pcbLibraryPanel;
-    LIB_ID               m_centerItemOnIdle;
+    /// What the PCB Library panel asks of the editor (#893). Destroyed before the panel, which goes with the base
+    /// window, so the destructor detaches the panel from it first (PANEL_PCB_LIBRARY::DetachHost)
+    std::unique_ptr<PCB_LIBRARY_PANEL_HOST> m_pcbLibraryPanelHost;
+    PANEL_PCB_LIBRARY*                      m_pcbLibraryPanel;
+    LIB_ID                                  m_centerItemOnIdle;
 
     /// The library panel's follow, run once the event that asked for it (#RequestPcbLibraryPanelFollow()) has
     /// returned (#839)
