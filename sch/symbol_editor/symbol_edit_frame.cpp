@@ -175,7 +175,6 @@ SYMBOL_EDIT_FRAME::SYMBOL_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
     m_treePane = nullptr;
     m_schLibraryPanel = nullptr;
     m_symbolModelsPanel = nullptr;
-    m_isPanelsFollowPending = false;
     m_isLibraryOptionsShown = false;
     m_libMgr = nullptr;
     m_unit = 1;
@@ -1122,30 +1121,25 @@ bool SYMBOL_EDIT_FRAME::IsSymbolModelsPanelShown() const
 
 void SYMBOL_EDIT_FRAME::RequestPanelsFollow()
 {
-    if( ( !m_schLibraryPanel && !m_symbolModelsPanel && m_panelsFollowers.IsEmpty() ) || m_isPanelsFollowPending )
+    if( !m_schLibraryPanel && !m_symbolModelsPanel && m_panelsFollowers.IsEmpty() )
         return;
-
-    m_isPanelsFollowPending = true;
 
     // Run once the event has returned, when the library manager and the tree hold the change. A pending call is
     // dropped with the frame, so the frame and the panel are alive when it runs
-    CallAfter(
-            [this]()
-            {
-                m_isPanelsFollowPending = false;
+    m_panelsFollow.Request();
+}
 
-                if( IsClosing() )
-                    return;
 
-                if( IsSchLibraryPanelShown() )
-                    m_schLibraryPanel->FollowEditor();
+void SYMBOL_EDIT_FRAME::runPanelsFollow()
+{
+    if( IsSchLibraryPanelShown() )
+        m_schLibraryPanel->FollowEditor();
 
-                if( IsSymbolModelsPanelShown() )
-                    m_symbolModelsPanel->FollowEditor();
+    if( IsSymbolModelsPanelShown() )
+        m_symbolModelsPanel->FollowEditor();
 
-                // A follower may close its window, and so remove itself or another, as it runs
-                m_panelsFollowers.RunAll();
-            } );
+    // A follower may close its window, and so remove itself or another, as it runs
+    m_panelsFollowers.RunAll();
 }
 
 

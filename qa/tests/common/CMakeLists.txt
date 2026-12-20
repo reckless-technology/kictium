@@ -94,6 +94,8 @@ set( QA_COMMON_SRCS
     test_eco_change_order.cpp
     test_list_sort_indicator.cpp
     test_menu_def.cpp
+    test_coalesced_call.cpp
+    test_panel_followers.cpp
     test_document_properties.cpp
     test_row_choice_control.cpp
     test_window_app_fixture.cpp

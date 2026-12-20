@@ -125,7 +125,6 @@ FOOTPRINT_EDIT_FRAME::FOOTPRINT_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
         PCB_BASE_EDIT_FRAME( aKiway, aParent, FRAME_FOOTPRINT_EDITOR, _( "Footprint Editor" ), wxDefaultPosition,
                              wxDefaultSize, KICAD_DEFAULT_DRAWFRAME_STYLE, GetFootprintEditorFrameName() ),
         m_pcbLibraryPanel( nullptr ),
-        m_isPcbLibraryFollowPending( false ),
         m_isPcbLibraryReloadPending( false ),
         m_show_layer_manager_tools( true ),
         m_tabsPanel( nullptr ),
@@ -619,30 +618,25 @@ void FOOTPRINT_EDIT_FRAME::RequestPcbLibraryPanelFollow( bool aIsLibraryChanged 
 
     m_isPcbLibraryReloadPending = m_isPcbLibraryReloadPending || aIsLibraryChanged;
 
-    if( m_isPcbLibraryFollowPending )
-        return;
-
-    m_isPcbLibraryFollowPending = true;
-
     // Run once the event has returned, when the board and the tree hold the change. A pending call is dropped with
     // the frame, so the frame and the panel are alive when it runs
-    CallAfter(
-            [this]()
-            {
-                m_isPcbLibraryFollowPending = false;
+    m_pcbLibraryFollow.Request();
+}
 
-                // A hidden panel reads nothing: the reload waits for it to be shown
-                if( IsClosing() || !IsPcbLibraryPanelShown() )
-                    return;
 
-                if( m_isPcbLibraryReloadPending )
-                {
-                    m_isPcbLibraryReloadPending = false;
-                    m_pcbLibraryPanel->ReloadLibrary();
-                }
+void FOOTPRINT_EDIT_FRAME::runPcbLibraryPanelFollow()
+{
+    // A hidden panel reads nothing: the reload waits for it to be shown
+    if( !IsPcbLibraryPanelShown() )
+        return;
 
-                m_pcbLibraryPanel->FollowEditor();
-            } );
+    if( m_isPcbLibraryReloadPending )
+    {
+        m_isPcbLibraryReloadPending = false;
+        m_pcbLibraryPanel->ReloadLibrary();
+    }
+
+    m_pcbLibraryPanel->FollowEditor();
 }
 
 
