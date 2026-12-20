@@ -23,6 +23,8 @@
 #include <settings/snap_settings.h>
 #include <widgets/sch_document_properties.h>
 
+#include <vector>
+
 using namespace SCH_DOCUMENT_KEYS;
 
 namespace
@@ -294,6 +296,57 @@ BOOST_AUTO_TEST_CASE( PageRowsAreReadOnlyAndFollowThePage )
 
     fixture.page = PAGE_INFO( PAGE_SIZE_TYPE::A3 );
     BOOST_CHECK_EQUAL( row( rows, PAGE_SIZE ).getText(), wxString( "A3" ) );
+}
+
+
+// The snap and grid rows carry the board editor's groups and words, as Jonny chose (#841), and the groups come in
+// the board editor's order, Selection Filter, Snap Options, Grid, before the schematic's own General and Page Options
+BOOST_AUTO_TEST_CASE( TheSnapAndGridRowsHaveTheBoardEditorsGroupsAndWords )
+{
+    FIXTURE                   fixture;
+    const DOCUMENT_PROPERTIES rows = fixture.Rows();
+
+    struct EXPECTED
+    {
+        const wxString& key;
+        const wxString& group;
+        wxString        label;
+    };
+
+    const EXPECTED expected[] = {
+        { FILTER_ALL, DOCUMENT_ROW_GROUPS::SELECTION_FILTER, wxS( "All items" ) },
+        { SNAP_GRID, DOCUMENT_ROW_GROUPS::SNAP, wxS( "Snap to grid" ) },
+        { SNAP_OBJECT_GEOMETRY, DOCUMENT_ROW_GROUPS::SNAP, wxS( "Object geometry" ) },
+        { SNAP_CONSTRUCTION, DOCUMENT_ROW_GROUPS::SNAP, wxS( "Construction extensions" ) },
+        { SNAP_TANGENT_NORMAL, DOCUMENT_ROW_GROUPS::SNAP, wxS( "Tangent and normal contacts" ) },
+        { SNAP_ALIGNMENT, DOCUMENT_ROW_GROUPS::SNAP, wxS( "Alignment and equal spacing" ) },
+        { GRID_CURRENT, DOCUMENT_ROW_GROUPS::GRID, wxS( "Grid" ) },
+        { GRID_VISIBLE, DOCUMENT_ROW_GROUPS::GRID, wxS( "Visible grid" ) },
+    };
+
+    for( const EXPECTED& each : expected )
+    {
+        const DOCUMENT_PROPERTY& found = row( rows, each.key );
+        BOOST_CHECK_EQUAL( found.group, each.group );
+        BOOST_CHECK_EQUAL( found.label, each.label );
+    }
+
+    BOOST_CHECK_EQUAL( DOCUMENT_ROW_GROUPS::SELECTION_FILTER, wxS( "Selection Filter" ) );
+    BOOST_CHECK_EQUAL( DOCUMENT_ROW_GROUPS::SNAP, wxS( "Snap Options" ) );
+    BOOST_CHECK_EQUAL( DOCUMENT_ROW_GROUPS::GRID, wxS( "Grid" ) );
+
+    // Each group's rows together, the groups in order
+    std::vector<wxString> groups;
+
+    for( const DOCUMENT_PROPERTY& each : rows )
+    {
+        if( groups.empty() || groups.back() != each.group )
+            groups.push_back( each.group );
+    }
+
+    const std::vector<wxString> order = { wxS( "Selection Filter" ), wxS( "Snap Options" ), wxS( "Grid" ),
+                                          wxS( "General" ), wxS( "Page Options" ) };
+    BOOST_CHECK_EQUAL_COLLECTIONS( groups.begin(), groups.end(), order.begin(), order.end() );
 }
 
 

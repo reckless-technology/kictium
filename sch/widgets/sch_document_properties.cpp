@@ -18,10 +18,12 @@
 
 #include "sch_document_properties.h"
 
-#include <iterator>
+#include <vector>
+
+#include <widgets/document_property_rows.h>
+
 
 #include <base_units.h>
-#include <dialogs/panel_snapping.h>
 #include <i18n_utility.h>
 #include <page_info.h>
 #include <project/sch_project_settings.h>
@@ -32,7 +34,6 @@ namespace
 {
 using namespace SCH_DOCUMENT_KEYS;
 
-const wxString filterGroup = _HKI( "Selection Filter" );
 const wxString generalGroup = _HKI( "General" );
 const wxString pageGroup = _HKI( "Page Options" );
 
@@ -62,38 +63,10 @@ DOCUMENT_PROPERTIES BuildSchDocumentProperties( const SCH_DOCUMENT_STORES& aStor
     SNAP_INFERENCE_SETTINGS*      inference = aStores.inference;
     SCH_DOCUMENT_STORES           stores = aStores; // the closures outlive the caller's struct
 
-    auto filterChanged = [stores]()
-    {
-        if( stores.filterChanged )
-            stores.filterChanged();
-    };
-
     if( filter )
     {
-        rows.push_back( ROW::Bool(
-                filterGroup, FILTER_ALL, _( "All items" ),
-                [filter]()
-                {
-                    return filter->All();
-                },
-                [filter, filterChanged]( bool aOn )
-                {
-                    // All items does not touch Locked items, as the pane's own All box does
-                    bool locked = filter->lockedItems;
-                    filter->SetAll( aOn );
-                    filter->lockedItems = locked;
-                    filterChanged();
-                } ) );
-
-        struct FILTER_ROW
-        {
-            const wxString& key;
-            wxString        label;
-            bool SCH_SELECTION_FILTER_OPTIONS::* member;
-        };
-
         // The symbol editor's pane hides the kinds a symbol has none of, and orders the rest as these
-        const FILTER_ROW symbolLibraryRows[] = {
+        const std::vector<SELECTION_FILTER_KIND<SCH_SELECTION_FILTER_OPTIONS>> symbolLibraryKinds = {
             { FILTER_LOCKED, _( "Locked items" ), &SCH_SELECTION_FILTER_OPTIONS::lockedItems },
             { FILTER_PINS, _( "Pins" ), &SCH_SELECTION_FILTER_OPTIONS::pins },
             { FILTER_TEXT, _( "Text" ), &SCH_SELECTION_FILTER_OPTIONS::text },
@@ -101,7 +74,7 @@ DOCUMENT_PROPERTIES BuildSchDocumentProperties( const SCH_DOCUMENT_STORES& aStor
             { FILTER_OTHER, _( "Other items" ), &SCH_SELECTION_FILTER_OPTIONS::otherItems },
         };
 
-        const FILTER_ROW schematicRows[] = {
+        const std::vector<SELECTION_FILTER_KIND<SCH_SELECTION_FILTER_OPTIONS>> schematicKinds = {
             { FILTER_LOCKED, _( "Locked items" ), &SCH_SELECTION_FILTER_OPTIONS::lockedItems },
             { FILTER_SYMBOLS, _( "Symbols" ), &SCH_SELECTION_FILTER_OPTIONS::symbols },
             { FILTER_TEXT, _( "Text" ), &SCH_SELECTION_FILTER_OPTIONS::text },
@@ -114,27 +87,19 @@ DOCUMENT_PROPERTIES BuildSchDocumentProperties( const SCH_DOCUMENT_STORES& aStor
             { FILTER_OTHER, _( "Other items" ), &SCH_SELECTION_FILTER_OPTIONS::otherItems },
         };
 
-        const FILTER_ROW* first =
-                stores.isSymbolLibrary ? std::begin( symbolLibraryRows ) : std::begin( schematicRows );
-        const FILTER_ROW* last = stores.isSymbolLibrary ? std::end( symbolLibraryRows ) : std::end( schematicRows );
-
-        for( const FILTER_ROW* filterRow = first; filterRow != last; ++filterRow )
-        {
-            auto member = filterRow->member;
-
-            rows.push_back( ROW::Bool(
-                    filterGroup, filterRow->key, filterRow->label,
-                    [filter, member]()
-                    {
-                        return filter->*member;
-                    },
-                    [filter, member, filterChanged]( bool aOn )
-                    {
-                        filter->*member = aOn;
-                        filterChanged();
-                    } ) );
-        }
+        AddSelectionFilterRows( rows, filter, stores.isSymbolLibrary ? symbolLibraryKinds : schematicKinds,
+                                stores.filterChanged );
     }
+
+    // The snap and grid rows are the board editor's, in its groups and words (#841)
+    if( KIGFX::GRID_SNAPPING* gridSnapping = stores.gridSnapping )
+        AddSnapToGridRow( rows, gridSnapping );
+
+    if( inference )
+        AddSnapInferenceRows( rows, inference );
+
+    AddGridRows( rows, stores.gridNames, stores.getGridIndex, stores.selectGrid, stores.getGridVisible,
+                 stores.setGridVisible );
 
     if( stores.getUnits && stores.setUnits )
     {
@@ -153,77 +118,6 @@ DOCUMENT_PROPERTIES BuildSchDocumentProperties( const SCH_DOCUMENT_STORES& aStor
                 {
                     if( aIndex >= 0 && aIndex < 3 )
                         stores.setUnits( unitChoices[aIndex] );
-                } ) );
-    }
-
-    if( stores.getGridIndex && stores.selectGrid && stores.gridNames )
-    {
-        rows.push_back( ROW::Choice( generalGroup, GRID_CURRENT, _( "Grid" ), stores.gridNames(), stores.getGridIndex,
-                                     stores.selectGrid ) );
-    }
-
-    if( stores.getGridVisible && stores.setGridVisible )
-    {
-        rows.push_back( ROW::Bool( generalGroup, GRID_VISIBLE, _( "Visible grid" ), stores.getGridVisible,
-                                   stores.setGridVisible ) );
-    }
-
-    if( KIGFX::GRID_SNAPPING* gridSnapping = stores.gridSnapping )
-    {
-        rows.push_back( ROW::Choice(
-                generalGroup, SNAP_GRID, _( "Snap to grid" ), GridSnapLabels(),
-                [gridSnapping]()
-                {
-                    return static_cast<int>( *gridSnapping );
-                },
-                [gridSnapping]( int aIndex )
-                {
-                    if( aIndex >= 0 && aIndex <= static_cast<int>( KIGFX::GRID_SNAPPING::NEVER ) )
-                        *gridSnapping = static_cast<KIGFX::GRID_SNAPPING>( aIndex );
-                } ) );
-    }
-
-    if( inference )
-    {
-        rows.push_back( ROW::Bool(
-                generalGroup, SNAP_OBJECT_GEOMETRY, _( "Snap to object geometry" ),
-                [inference]()
-                {
-                    return inference->objectGeometry;
-                },
-                [inference]( bool aOn )
-                {
-                    inference->objectGeometry = aOn;
-                } ) );
-        rows.push_back( ROW::Bool(
-                generalGroup, SNAP_CONSTRUCTION, _( "Snap to construction extensions" ),
-                [inference]()
-                {
-                    return inference->constructionExtensions;
-                },
-                [inference]( bool aOn )
-                {
-                    inference->constructionExtensions = aOn;
-                } ) );
-        rows.push_back( ROW::Bool(
-                generalGroup, SNAP_TANGENT_NORMAL, _( "Snap to tangent and normal contacts" ),
-                [inference]()
-                {
-                    return inference->tangentNormal;
-                },
-                [inference]( bool aOn )
-                {
-                    inference->tangentNormal = aOn;
-                } ) );
-        rows.push_back( ROW::Bool(
-                generalGroup, SNAP_ALIGNMENT, _( "Snap to alignment and equal spacing" ),
-                [inference]()
-                {
-                    return inference->alignmentDistribution;
-                },
-                [inference]( bool aOn )
-                {
-                    inference->alignmentDistribution = aOn;
                 } ) );
     }
 

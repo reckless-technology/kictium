@@ -23,6 +23,7 @@
 
 #include <gal/gal_display_options.h>
 #include <widgets/document_properties.h>
+#include <widgets/document_property_rows.h>
 #include <units_provider.h>
 
 class BOARD;
@@ -59,11 +60,12 @@ struct PCB_DOCUMENT_STORES
     std::function<wxString( long long )>   formatLength;  ///< A length in internal units, in the user's units
 };
 
-/// The row keys, which the tests and the UI cases name.
+/// The row keys, which the tests and the UI cases name; the rows both editors share take theirs from
+/// DOCUMENT_ROW_KEYS (#841).
 namespace PCB_DOCUMENT_KEYS
 {
-inline const wxString FILTER_ALL = wxS( "filter.all" );
-inline const wxString FILTER_LOCKED = wxS( "filter.locked" );
+using DOCUMENT_ROW_KEYS::FILTER_ALL;
+using DOCUMENT_ROW_KEYS::FILTER_LOCKED;
 inline const wxString FILTER_FOOTPRINTS = wxS( "filter.footprints" );
 inline const wxString FILTER_TEXT = wxS( "filter.text" );
 inline const wxString FILTER_TRACKS = wxS( "filter.tracks" );
@@ -76,15 +78,15 @@ inline const wxString FILTER_DIMENSIONS = wxS( "filter.dimensions" );
 inline const wxString FILTER_POINTS = wxS( "filter.points" );
 inline const wxString FILTER_GRID_ITEMS = wxS( "filter.gridItems" );
 inline const wxString FILTER_OTHER = wxS( "filter.other" );
-inline const wxString SNAP_GRID = wxS( "snap.grid" );
+using DOCUMENT_ROW_KEYS::SNAP_GRID;
 inline const wxString SNAP_LAYERS = wxS( "snap.layers" );
 inline const wxString SNAP_PADS = wxS( "snap.pads" );
 inline const wxString SNAP_TRACKS = wxS( "snap.tracks" );
 inline const wxString SNAP_GRAPHICS = wxS( "snap.graphics" );
-inline const wxString SNAP_OBJECT_GEOMETRY = wxS( "snap.objectGeometry" );
-inline const wxString SNAP_CONSTRUCTION = wxS( "snap.construction" );
-inline const wxString SNAP_TANGENT_NORMAL = wxS( "snap.tangentNormal" );
-inline const wxString SNAP_ALIGNMENT = wxS( "snap.alignment" );
+using DOCUMENT_ROW_KEYS::SNAP_ALIGNMENT;
+using DOCUMENT_ROW_KEYS::SNAP_CONSTRUCTION;
+using DOCUMENT_ROW_KEYS::SNAP_OBJECT_GEOMETRY;
+using DOCUMENT_ROW_KEYS::SNAP_TANGENT_NORMAL;
 inline const wxString INFO_WIDTH = wxS( "info.width" );
 inline const wxString INFO_HEIGHT = wxS( "info.height" );
 inline const wxString INFO_COMPONENTS = wxS( "info.components" );
@@ -92,8 +94,8 @@ inline const wxString INFO_TOP = wxS( "info.top" );
 inline const wxString INFO_BOTTOM = wxS( "info.bottom" );
 inline const wxString INFO_LAYERS = wxS( "info.layers" );
 inline const wxString INFO_NETS = wxS( "info.nets" );
-inline const wxString GRID_CURRENT = wxS( "grid.current" );
-inline const wxString GRID_VISIBLE = wxS( "grid.visible" );
+using DOCUMENT_ROW_KEYS::GRID_CURRENT;
+using DOCUMENT_ROW_KEYS::GRID_VISIBLE;
 inline const wxString GRID_ORIGIN_X = wxS( "grid.originX" );
 inline const wxString GRID_ORIGIN_Y = wxS( "grid.originY" );
 inline const wxString UNITS = wxS( "other.units" );
