@@ -210,7 +210,7 @@ BOOST_AUTO_TEST_CASE( FirstPrlWriterKeepsUserOpacityDefaults )
         BOARD_OPACITY_DEFAULTS& userDefaults = settingsManager.GetCommonSettings()->m_BoardOpacityDefaults;
 
         // The user turned the transparent 2D look off, so their own defaults apply
-        settingsManager.GetCommonSettings()->m_BoardOpacityProfileLook = 0;
+        settingsManager.GetCommonSettings()->m_BoardOpacityTransparentLook = 0;
         userDefaults.m_TrackOpacity = 0.25;
         userDefaults.m_OutsideGroupOpacity = 0.5;
         writeAndLoadProject( "new_project", prlContent, settingsManager );
@@ -246,7 +246,7 @@ BOOST_AUTO_TEST_CASE( ANewProjectOpensTransparent )
     })";
 
     SETTINGS_MANAGER settingsManager;
-    settingsManager.GetCommonSettings()->m_BoardOpacityProfileLook = -1;
+    settingsManager.GetCommonSettings()->m_BoardOpacityTransparentLook = -1;
     writeAndLoadProject( "new_project", newPrl, settingsManager );
 
     PROJECT_LOCAL_SETTINGS& settings = settingsManager.Prj().GetLocalSettings();
@@ -277,7 +277,7 @@ BOOST_AUTO_TEST_CASE( AProjectThatStoresItsOpacitiesKeepsThem )
     })";
 
     SETTINGS_MANAGER settingsManager;
-    settingsManager.GetCommonSettings()->m_BoardOpacityProfileLook = -1;
+    settingsManager.GetCommonSettings()->m_BoardOpacityTransparentLook = -1;
     writeAndLoadProject( "stored_project", storedPrl, settingsManager );
 
     PROJECT_LOCAL_SETTINGS& settings = settingsManager.Prj().GetLocalSettings();
@@ -300,7 +300,7 @@ BOOST_AUTO_TEST_CASE( TheProfileLookCanBeTurnedOffAndThenTheUsersOwnDefaultsAppl
     SETTINGS_MANAGER settingsManager;
     COMMON_SETTINGS* common = settingsManager.GetCommonSettings();
 
-    common->m_BoardOpacityProfileLook = 0;
+    common->m_BoardOpacityTransparentLook = 0;
     common->m_BoardOpacityDefaults.m_PadOpacity = 0.4;
     writeAndLoadProject( "off_project", newPrl, settingsManager );
 

@@ -135,7 +135,7 @@ public:
         int right_click_cancels;
 
         /// The Altium-style mouse preset has been applied once, and is never applied again
-        bool altium_mouse_preset_applied;
+        bool is_mouse_preset_applied;
 
         int scroll_modifier_zoom;
         int scroll_modifier_pan_h;
@@ -342,7 +342,7 @@ public:
 
     /// A new project opens with the Altium-style transparent 2D look's board opacities in place of
     /// m_BoardOpacityDefaults: 1 is on (the default), 0 is off; -1, from older files, is on as well
-    int m_BoardOpacityProfileLook = 1;
+    int m_BoardOpacityTransparentLook = 1;
 
     /// The opacities of the Altium-style profile's Kictium Transparent 2D look (design note, 5.7).
     static BOARD_OPACITY_DEFAULTS TransparentTwoDOpacities();
@@ -351,7 +351,7 @@ public:
     static BOARD_OPACITY_DEFAULTS StandardTwoDOpacities();
 
     /**
-     * Whether a new project opens with the transparent 2D look's opacities, from m_BoardOpacityProfileLook.
+     * Whether a new project opens with the transparent 2D look's opacities, from m_BoardOpacityTransparentLook.
      */
     bool DoesProjectOpenTransparent() const;
 

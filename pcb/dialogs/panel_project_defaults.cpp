@@ -77,7 +77,7 @@ bool PANEL_PROJECT_DEFAULTS::TransferDataFromWindow()
         if( isChanged )
         {
             cfg->m_BoardOpacityDefaults = opacities;
-            cfg->m_BoardOpacityProfileLook = 0;
+            cfg->m_BoardOpacityTransparentLook = 0;
         }
     }
 

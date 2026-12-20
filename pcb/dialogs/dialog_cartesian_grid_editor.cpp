@@ -227,7 +227,7 @@ wxString DIALOG_CARTESIAN_GRID_EDITOR::multiplierText( int aMultiplier ) const
 
 void DIALOG_CARTESIAN_GRID_EDITOR::fillSteps( wxComboBox* aCombo )
 {
-    for( double stepMillimeters : AltiumGridStepsMillimeters() )
+    for( double stepMillimeters : GridStepsMillimeters() )
     {
         aCombo->Append(
                 EDA_UNIT_UTILS::UI::MessageTextFromValue( m_scale, m_units, m_scale.mmToIU( stepMillimeters ), true ) );

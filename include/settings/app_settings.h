@@ -274,7 +274,7 @@ public:
 
     /// The Altium-style profile's color theme (Kictium Transparent 2D) has been made this application's theme once, and is
     /// never made it again
-    bool m_AltiumColorThemeApplied = false;
+    bool m_IsColorThemeApplied = false;
 
     /// Use custom toolbars
     bool m_CustomToolbars;

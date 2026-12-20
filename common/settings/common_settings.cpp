@@ -313,7 +313,7 @@ COMMON_SETTINGS::COMMON_SETTINGS() :
     m_params.emplace_back( new PARAM<int>( "input.right_click_cancels", &m_Input.right_click_cancels, 1, -1, 1 ) );
 
     m_params.emplace_back(
-            new PARAM<bool>( "input.altium_mouse_preset_applied", &m_Input.altium_mouse_preset_applied, false ) );
+            new PARAM<bool>( "input.altium_mouse_preset_applied", &m_Input.is_mouse_preset_applied, false ) );
 
     m_params.emplace_back( new PARAM<int>( "input.scroll_modifier_zoom", &m_Input.scroll_modifier_zoom, WXK_CONTROL ) );
 
@@ -422,7 +422,7 @@ COMMON_SETTINGS::COMMON_SETTINGS() :
 
     // 1 is on, 0 is off; -1, which files from when there was an interaction profile hold, is on as well
     m_params.emplace_back(
-            new PARAM<int>( "project_defaults.board_opacity.profile_look", &m_BoardOpacityProfileLook, 1, -1, 1 ) );
+            new PARAM<int>( "project_defaults.board_opacity.profile_look", &m_BoardOpacityTransparentLook, 1, -1, 1 ) );
 
     m_params.emplace_back( new PARAM<double>( "project_defaults.board_opacity.tracks",
                                               &m_BoardOpacityDefaults.m_TrackOpacity, defaultOpacity.m_TrackOpacity,
@@ -1176,7 +1176,7 @@ bool COMMON_SETTINGS::ApplyMousePresetOnce()
 {
     INPUT& input = m_Input;
 
-    if( input.altium_mouse_preset_applied )
+    if( input.is_mouse_preset_applied )
         return false;
 
     const INPUT before = input;
@@ -1193,7 +1193,7 @@ bool COMMON_SETTINGS::ApplyMousePresetOnce()
     input.drag_right = MOUSE_DRAG_ACTION::PAN;
     input.drag_middle = MOUSE_DRAG_ACTION::ZOOM;
 
-    input.altium_mouse_preset_applied = true;
+    input.is_mouse_preset_applied = true;
 
     // A new configuration already starts with the preset's values: it is marked, and there is nothing to tell
     return input.touchpad_mode != before.touchpad_mode || input.scroll_modifier_zoom != before.scroll_modifier_zoom
@@ -1239,7 +1239,7 @@ BOARD_OPACITY_DEFAULTS COMMON_SETTINGS::TransparentTwoDOpacities()
 
 bool COMMON_SETTINGS::DoesProjectOpenTransparent() const
 {
-    return m_BoardOpacityProfileLook != 0;
+    return m_BoardOpacityTransparentLook != 0;
 }
 
 

@@ -81,6 +81,7 @@ set( QA_COMMON_SRCS
     test_panel_hotkeys.cpp
     test_menu_bar_chord.cpp
     test_altium_views_settings.cpp
+    test_settings_kept_keys.cpp
     test_assign_netclass_autosave.cpp
     test_hotkey_defaults_actions.cpp
     test_renamed_actions.cpp

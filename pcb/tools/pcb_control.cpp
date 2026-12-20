@@ -914,7 +914,7 @@ int PCB_CONTROL::SetSnapGridStepFromMenu( const TOOL_EVENT& aEvent )
     if( !frame )
         return 0;
 
-    const std::vector<double>& steps = AltiumGridStepsMillimeters();
+    const std::vector<double>& steps = GridStepsMillimeters();
     const int                  parameter = aEvent.Parameter<int>();
     const bool                 isY = parameter >= SNAP_GRID_STEP_Y_OFFSET;
     const int                  index = parameter - ( isY ? SNAP_GRID_STEP_Y_OFFSET : 0 );

@@ -25,7 +25,7 @@ BOOST_AUTO_TEST_SUITE( PcbGridMenu )
 
 BOOST_AUTO_TEST_CASE( TheListIsAltiumsSevenMilAndSevenMillimeterSteps )
 {
-    const std::vector<double>& steps = AltiumGridStepsMillimeters();
+    const std::vector<double>& steps = GridStepsMillimeters();
 
     BOOST_REQUIRE_EQUAL( steps.size(), 14u );
     BOOST_CHECK_EQUAL( ALTIUM_MIL_GRID_STEP_COUNT, 7 );

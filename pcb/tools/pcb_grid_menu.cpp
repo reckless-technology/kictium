@@ -31,7 +31,7 @@
 #include <wx/utils.h>
 
 
-const std::vector<double>& AltiumGridStepsMillimeters()
+const std::vector<double>& GridStepsMillimeters()
 {
     static const std::vector<double> steps = { 0.0254, 0.127, 0.254, 0.508, 0.635, 1.27, 2.54,
                                                0.025,  0.05,  0.1,   0.25,  0.5,   1.0,  2.5 };
@@ -41,7 +41,7 @@ const std::vector<double>& AltiumGridStepsMillimeters()
 
 int AltiumGridStepIndex( double aStepMillimeters )
 {
-    const std::vector<double>& steps = AltiumGridStepsMillimeters();
+    const std::vector<double>& steps = GridStepsMillimeters();
 
     for( size_t index = 0; index < steps.size(); ++index )
     {
@@ -68,7 +68,7 @@ namespace
 /// The menu ids of the Snap Grid X and Y submenus: one run of ids for X, one for Y, a step each
 int snapGridStepIdBase()
 {
-    static const int base = wxIdManager::ReserveId( 2 * static_cast<int>( AltiumGridStepsMillimeters().size() ) );
+    static const int base = wxIdManager::ReserveId( 2 * static_cast<int>( GridStepsMillimeters().size() ) );
     return base;
 }
 
@@ -91,7 +91,7 @@ int EncodeSnapGridStep( bool aIsY, int aStepIndex )
 
 OPT_TOOL_EVENT PCB_GRID_MENU::eventHandler( const wxMenuEvent& aEvent )
 {
-    const int stepCount = static_cast<int>( AltiumGridStepsMillimeters().size() );
+    const int stepCount = static_cast<int>( GridStepsMillimeters().size() );
     const int stepId = aEvent.GetId() - snapGridStepIdBase();
 
     if( stepId >= 0 && stepId < 2 * stepCount )
@@ -192,7 +192,7 @@ void PCB_GRID_MENU::update()
         ACTION_MENU* submenu = new ACTION_MENU( true );
         submenu->SetTitle( isY ? _( "Snap Grid Y" ) : _( "Snap Grid X" ) );
 
-        const std::vector<double>& steps = AltiumGridStepsMillimeters();
+        const std::vector<double>& steps = GridStepsMillimeters();
         const int                  idBase = snapGridStepIdBase() + ( isY ? static_cast<int>( steps.size() ) : 0 );
 
         for( size_t index = 0; index < steps.size(); ++index )
