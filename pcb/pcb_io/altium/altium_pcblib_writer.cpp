@@ -23,6 +23,7 @@
 
 #include "altium_pcblib_writer.h"
 #include "altium_pcbdoc_writer.h"
+#include "altium_pcb_losses.h"
 
 #include <algorithm>
 #include <array>
@@ -814,7 +815,7 @@ public:
     void writeRuleArea( const ZONE& aZone );
     void writeRegion( const SHAPE_POLY_SET& aPolygons, int aLayer, const PAD* aAnchorPad = nullptr,
                       int aKeepoutRestrictions = -1, bool aIsBoardCutout = false, int aRegionKind = 0 );
-    void loss( const wxString& aReason, int aCount = 1 ) { m_losses[aReason] += aCount; }
+    void loss( ALTIUM_PCB_LOSS aKind, int aCount = 1 ) { m_losses[AltiumPcbLossText( aKind )] += aCount; }
 
 private:
     void writeFootprintContent( const FOOTPRINT& aFootprint );
@@ -1069,7 +1070,7 @@ int WRITER::startVertex( const SHAPE_LINE_CHAIN& aOutline, const PAD& aPad ) con
 
     if( best < 0 )
     {
-        const_cast<WRITER*>( this )->loss( wxS( "custom pad outline no vertex of which is nearest to the pad" ) );
+        const_cast<WRITER*>( this )->loss( ALTIUM_PCB_LOSS::CUSTOM_PAD_OUTLINE_WITHOUT_NEAREST_VERTEX );
         return nearest;
     }
 
@@ -1159,12 +1160,12 @@ void WRITER::writeVia( const PCB_VIA& aVia )
 
     if( topAltium == 0 || bottomAltium == 0 )
     {
-        loss( wxS( "via on a layer with no Altium counterpart" ) );
+        loss( ALTIUM_PCB_LOSS::VIA_ON_UNMAPPED_LAYER );
         return;
     }
 
     if( aVia.GetViaType() == VIATYPE::MICROVIA )
-        loss( wxS( "microvia written as a blind via" ) );
+        loss( ALTIUM_PCB_LOSS::MICROVIA_AS_BLIND_VIA );
 
     int mode = PAD_MODE_SIMPLE;
 
@@ -1311,7 +1312,7 @@ void WRITER::writeRuleArea( const ZONE& aZone )
 
     if( copper.none() )
     {
-        loss( wxS( "rule area on no copper layer" ) );
+        loss( ALTIUM_PCB_LOSS::RULE_AREA_ON_NO_COPPER_LAYER );
         return;
     }
 
@@ -1325,11 +1326,11 @@ void WRITER::writeRuleArea( const ZONE& aZone )
     const int restrictions = ruleAreaRestrictions( aZone );
 
     if( aZone.GetDoNotAllowFootprints() )
-        loss( wxS( "rule area that keeps footprints out" ) );
+        loss( ALTIUM_PCB_LOSS::RULE_AREA_KEEPING_FOOTPRINTS_OUT );
 
     if( restrictions == 0 )
     {
-        loss( wxS( "rule area with no restriction Altium holds" ) );
+        loss( ALTIUM_PCB_LOSS::RULE_AREA_WITHOUT_ALTIUM_RESTRICTION );
         return;
     }
 
@@ -1398,7 +1399,7 @@ void WRITER::writePad( const PAD& aPad )
         layer = ALTIUM_BOTTOM;
     else
     {
-        loss( wxS( "pad on no copper layer" ) );
+        loss( ALTIUM_PCB_LOSS::PAD_ON_NO_COPPER_LAYER );
         return;
     }
 
@@ -1519,13 +1520,13 @@ void WRITER::writePad( const PAD& aPad )
                 slotLayer.offset = VECTOR2I( 0, 0 );
             }
 
-            loss( wxS( "pad outline written as a region" ) );
+            loss( ALTIUM_PCB_LOSS::PAD_OUTLINE_AS_REGION );
         }
 
         outline.Simplify();
 
         if( aPad.GetShape( outlineLayer ) == PAD_SHAPE::CUSTOM && ( layer == ALTIUM_MULTI_LAYER ) )
-            loss( wxS( "through-hole custom pad outline written on one outer layer" ) );
+            loss( ALTIUM_PCB_LOSS::THROUGH_HOLE_CUSTOM_PAD_ON_ONE_OUTER_LAYER );
 
         mode = PAD_MODE_SIMPLE;
     }
@@ -1562,7 +1563,7 @@ void WRITER::writePad( const PAD& aPad )
             hole = std::max( drill.x, drill.y );
 
             if( drill.x != drill.y )
-                loss( wxS( "rectangular hole written square" ) );
+                loss( ALTIUM_PCB_LOSS::RECTANGULAR_HOLE_AS_SQUARE );
 
             break;
 
@@ -1720,7 +1721,7 @@ void WRITER::writeShape( const PCB_SHAPE& aShape )
 
     if( layer == 0 )
     {
-        loss( wxS( "graphic on a layer with no Altium counterpart" ) );
+        loss( ALTIUM_PCB_LOSS::GRAPHIC_ON_UNMAPPED_LAYER );
         return;
     }
 
@@ -1729,7 +1730,7 @@ void WRITER::writeShape( const PCB_SHAPE& aShape )
 
     if( aShape.GetStroke().GetLineStyle() != LINE_STYLE::SOLID
         && aShape.GetStroke().GetLineStyle() != LINE_STYLE::DEFAULT )
-        loss( wxS( "dashed line written solid" ) );
+        loss( ALTIUM_PCB_LOSS::DASHED_LINE_AS_SOLID );
 
     switch( aShape.GetShape() )
     {
@@ -1767,7 +1768,7 @@ void WRITER::writeShape( const PCB_SHAPE& aShape )
     case SHAPE_T::POLY:
     case SHAPE_T::BEZIER: break;
 
-    default: loss( wxS( "graphic shape Altium cannot hold" ) ); return;
+    default: loss( ALTIUM_PCB_LOSS::GRAPHIC_SHAPE_UNSUPPORTED ); return;
     }
 
     if( aShape.IsAnyFill() )
@@ -1776,7 +1777,7 @@ void WRITER::writeShape( const PCB_SHAPE& aShape )
         aShape.TransformShapeToPolygon( polygons, aShape.GetLayer(), 0, maxError, ERROR_INSIDE );
 
         if( width > 0 && aShape.GetShape() != SHAPE_T::POLY )
-            loss( wxS( "outline of a filled graphic merged into its fill" ), 0 );
+            loss( ALTIUM_PCB_LOSS::FILLED_GRAPHIC_OUTLINE_MERGED, 0 );
 
         polygons.Simplify();
         writeRegion( polygons, layer );
@@ -1804,7 +1805,7 @@ void WRITER::writeShape( const PCB_SHAPE& aShape )
         }
         else
         {
-            loss( wxS( "graphic shape Altium cannot hold" ) );
+            loss( ALTIUM_PCB_LOSS::GRAPHIC_SHAPE_UNSUPPORTED );
         }
 
         delete effective;
@@ -1920,7 +1921,7 @@ void WRITER::writeText( const BOARD_ITEM& aItem, const EDA_TEXT& aText, int aLay
         double scale = std::clamp( static_cast<double>( size.x ) / height, 0.5, 1.35 );
 
         if( std::abs( scale - static_cast<double>( size.x ) / height ) > 1e-9 )
-            loss( wxS( "text width factor outside Altium's range" ) );
+            loss( ALTIUM_PCB_LOSS::TEXT_WIDTH_FACTOR_OUT_OF_RANGE );
 
         if( centreWidth <= 0 )
             scale = 1.0;
@@ -1986,7 +1987,7 @@ void WRITER::writeText( const BOARD_ITEM& aItem, const EDA_TEXT& aText, int aLay
         justification = column * 3 + row + 1;
 
         if( size.x != size.y )
-            loss( wxS( "text of several lines drawn with equal width and height" ) );
+            loss( ALTIUM_PCB_LOSS::MULTILINE_TEXT_EQUAL_WIDTH_AND_HEIGHT );
     }
 
     // The record
@@ -2090,15 +2091,15 @@ void WRITER::writeFootprintContent( const FOOTPRINT& aFootprint )
             int             layer = m_plan.Altium( text->GetLayer() );
 
             if( !text->IsVisible() )
-                loss( wxS( "hidden text" ) );
+                loss( ALTIUM_PCB_LOSS::HIDDEN_TEXT );
             else if( layer == 0 || text->GetText().IsEmpty() )
-                loss( wxS( "text on a layer with no Altium counterpart" ) );
+                loss( ALTIUM_PCB_LOSS::TEXT_ON_UNMAPPED_LAYER );
             else
                 writeText( *text, *text, layer, false, false );
         }
         else
         {
-            loss( wxS( "graphic item Altium cannot hold" ) );
+            loss( ALTIUM_PCB_LOSS::GRAPHIC_ITEM_UNSUPPORTED );
         }
     }
 
@@ -2109,7 +2110,7 @@ void WRITER::writeFootprintContent( const FOOTPRINT& aFootprint )
         // A board keeps a hidden designator or comment, and says in the component that it is hidden
         if( ( !field->IsVisible() && !m_isBoard ) || layer == 0 || field->GetText().IsEmpty() )
         {
-            loss( wxS( "hidden reference or value" ) );
+            loss( ALTIUM_PCB_LOSS::HIDDEN_REFERENCE_OR_VALUE );
             continue;
         }
 
@@ -2121,7 +2122,7 @@ void WRITER::writeFootprintContent( const FOOTPRINT& aFootprint )
         if( zone->GetIsRuleArea() )
             writeRuleArea( *zone );
         else
-            loss( wxS( "copper or other zone" ) );
+            loss( ALTIUM_PCB_LOSS::FOOTPRINT_ZONE );
     }
 }
 
@@ -3366,10 +3367,10 @@ public:
                 continue;
 
             if( model.m_Scale.x != 1.0 || model.m_Scale.y != 1.0 || model.m_Scale.z != 1.0 )
-                aLosses[wxS( "3D model scale other than 1" )]++;
+                aLosses[AltiumPcbLossText( ALTIUM_PCB_LOSS::MODEL_SCALE_NOT_ONE )]++;
 
             if( !model.m_Show )
-                aLosses[wxS( "hidden 3D model" )]++;
+                aLosses[AltiumPcbLossText( ALTIUM_PCB_LOSS::HIDDEN_MODEL )]++;
 
             std::string modelId;
             wxString    modelName = model.m_Filename;
@@ -3413,7 +3414,7 @@ public:
 
                 if( !isEmbedded )
                 {
-                    aLosses[wxS( "embedded 3D model whose file is missing" )]++;
+                    aLosses[AltiumPcbLossText( ALTIUM_PCB_LOSS::EMBEDDED_MODEL_FILE_MISSING )]++;
                     continue;
                 }
             }
@@ -3944,7 +3945,7 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
 
         if( netNames.size() >= 0xFFFE )
         {
-            m_losses[wxS( "net beyond the 65534 a file holds" )]++;
+            m_losses[AltiumPcbLossText( ALTIUM_PCB_LOSS::NET_BEYOND_FILE_LIMIT )]++;
             continue;
         }
 
@@ -3964,7 +3965,7 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
     {
         if( componentCount >= 0xFFFE )
         {
-            m_losses[wxS( "footprint beyond the 65534 components a file holds" )]++;
+            m_losses[AltiumPcbLossText( ALTIUM_PCB_LOSS::FOOTPRINT_BEYOND_FILE_LIMIT )]++;
             continue;
         }
 
@@ -4023,7 +4024,7 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
             const int      layer = plan.Altium( arc->GetLayer() );
 
             if( layer == 0 )
-                writer.loss( wxS( "track on a layer with no Altium counterpart" ) );
+                writer.loss( ALTIUM_PCB_LOSS::TRACK_ON_UNMAPPED_LAYER );
             else
                 writer.writeArcShape( SHAPE_ARC( arc->GetStart(), arc->GetMid(), arc->GetEnd(), arc->GetWidth() ),
                                       arc->GetWidth(), layer );
@@ -4036,7 +4037,7 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
             const int layer = plan.Altium( track->GetLayer() );
 
             if( layer == 0 )
-                writer.loss( wxS( "track on a layer with no Altium counterpart" ) );
+                writer.loss( ALTIUM_PCB_LOSS::TRACK_ON_UNMAPPED_LAYER );
             else
                 writer.writeTrack( track->GetStart(), track->GetEnd(), track->GetWidth(), layer );
 
@@ -4063,9 +4064,9 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
             int             layer = plan.Altium( text->GetLayer() );
 
             if( !text->IsVisible() )
-                writer.loss( wxS( "hidden text" ) );
+                writer.loss( ALTIUM_PCB_LOSS::HIDDEN_TEXT );
             else if( layer == 0 || text->GetText().IsEmpty() )
-                writer.loss( wxS( "text on a layer with no Altium counterpart" ) );
+                writer.loss( ALTIUM_PCB_LOSS::TEXT_ON_UNMAPPED_LAYER );
             else
                 writer.writeText( *text, *text, layer, false, false );
         }
@@ -4081,7 +4082,7 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
 
             if( record.empty() )
             {
-                writer.loss( wxS( "dimension on a layer with no Altium counterpart" ) );
+                writer.loss( ALTIUM_PCB_LOSS::DIMENSION_ON_UNMAPPED_LAYER );
             }
             else
             {
@@ -4091,11 +4092,11 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
         }
         else if( item->Type() == PCB_DIM_ORTHOGONAL_T || item->Type() == PCB_DIM_LEADER_T )
         {
-            writer.loss( wxS( "orthogonal or leader dimension (the reader has no counterpart for either)" ) );
+            writer.loss( ALTIUM_PCB_LOSS::ORTHOGONAL_OR_LEADER_DIMENSION );
         }
         else
         {
-            writer.loss( wxS( "board graphic item Altium cannot hold (text box, table or other)" ) );
+            writer.loss( ALTIUM_PCB_LOSS::BOARD_GRAPHIC_ITEM_UNSUPPORTED );
         }
     }
 
@@ -4190,7 +4191,7 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
     }
 
     if( lowestPriority > 0 && lowestPriority != std::numeric_limits<unsigned>::max() )
-        m_losses[wxS( "zone priorities (the lowest comes back as 0, the order kept)" )]++;
+        m_losses[AltiumPcbLossText( ALTIUM_PCB_LOSS::ZONE_PRIORITIES )]++;
 
     for( const ZONE* zone : aBoard.Zones() )
     {
@@ -4204,13 +4205,13 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
 
         if( copper.none() )
         {
-            writer.loss( wxS( "zone on no copper layer" ) );
+            writer.loss( ALTIUM_PCB_LOSS::ZONE_ON_NO_COPPER_LAYER );
             continue;
         }
 
         if( zone->IsTeardropArea() )
         {
-            writer.loss( wxS( "teardrop zone" ) );
+            writer.loss( ALTIUM_PCB_LOSS::TEARDROP_ZONE );
             continue;
         }
 
@@ -4224,7 +4225,7 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
         }
 
         if( zone->GetPadConnection() == ZONE_CONNECTION::THT_THERMAL )
-            writer.loss( wxS( "zone that connects through-hole pads only with relief" ) );
+            writer.loss( ALTIUM_PCB_LOSS::ZONE_RELIEF_ONLY_FOR_THROUGH_HOLE_PADS );
 
         style.gap = zone->GetThermalReliefGap();
         style.spoke = zone->GetThermalReliefSpokeWidth();
@@ -4232,7 +4233,7 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
 
         // What a polygon holds of them: dead copper removal (islands "always") and the narrowest neck (the zone's minimum
         // width); not the corner style, nor removal of islands below an area
-        writer.loss( wxS( "zone corner style and removal of islands by area (polygons keep none of them)" ) );
+        writer.loss( ALTIUM_PCB_LOSS::ZONE_CORNERS_AND_ISLAND_REMOVAL );
 
         const bool isHatched = zone->GetFillMode() == ZONE_FILL_MODE::HATCH_PATTERN;
 
@@ -4241,7 +4242,7 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
             const double degrees = std::fmod( std::abs( zone->GetHatchOrientation().AsDegrees() ), 90.0 );
 
             if( degrees > 0.001 && std::abs( degrees - 45.0 ) > 0.001 )
-                writer.loss( wxS( "hatch orientation other than 0 or 45 degrees" ) );
+                writer.loss( ALTIUM_PCB_LOSS::HATCH_ORIENTATION_UNSUPPORTED );
         }
 
         // The reader grows a hatched polygon's outline by half the track, as Altium draws it
@@ -4265,7 +4266,7 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
 
                 if( polygonCount >= 0xFFFE )
                 {
-                    writer.loss( wxS( "polygon beyond the 65534 a file holds" ) );
+                    writer.loss( ALTIUM_PCB_LOSS::POLYGON_BEYOND_FILE_LIMIT );
                     continue;
                 }
 
@@ -4338,7 +4339,7 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
     }
 
     if( !aBoard.Groups().empty() )
-        m_losses[wxS( "group" )] += static_cast<int>( aBoard.Groups().size() );
+        m_losses[AltiumPcbLossText( ALTIUM_PCB_LOSS::GROUP )] += static_cast<int>( aBoard.Groups().size() );
 
     // The outline, and the cutouts inside it
     SHAPE_POLY_SET              outlines;
@@ -4360,7 +4361,7 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
         }
 
         if( outlines.OutlineCount() > 1 )
-            m_losses[wxS( "board outline beyond the first" )] += outlines.OutlineCount() - 1;
+            m_losses[AltiumPcbLossText( ALTIUM_PCB_LOSS::BOARD_OUTLINE_BEYOND_FIRST )] += outlines.OutlineCount() - 1;
 
         for( int holeIndex = 0; holeIndex < outlines.HoleCount( 0 ); holeIndex++ )
         {
@@ -4568,12 +4569,12 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
             classCount++;
 
             if( name.Contains( wxS( "'" ) ) )
-                m_losses[wxS( "net class with an apostrophe in its name (its rules are not written)" )]++;
+                m_losses[AltiumPcbLossText( ALTIUM_PCB_LOSS::NET_CLASS_NAME_WITH_APOSTROPHE )]++;
             else
                 namedClasses.emplace_back( std::string( name.utf8_str() ), netclass );
 
             if( netclass->HasDiffPairWidth() || netclass->HasDiffPairGap() || netclass->HasDiffPairViaGap() )
-                m_losses[wxS( "net class differential pair width or gap" )]++;
+                m_losses[AltiumPcbLossText( ALTIUM_PCB_LOSS::NET_CLASS_DIFFERENTIAL_PAIR_SIZES )]++;
         }
 
         std::map<wxString, std::vector<wxString>> componentClasses;
@@ -4661,7 +4662,7 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
         // The reader sets the board's smallest clearance from the clearance of everything, as it does the default
         // class's
         if( clearance != settings.m_MinClearance )
-            m_losses[wxS( "board minimum clearance other than the default net class clearance" )]++;
+            m_losses[AltiumPcbLossText( ALTIUM_PCB_LOSS::BOARD_MINIMUM_CLEARANCE_DIFFERS )]++;
 
         auto scopeOf = []( const std::string& aName )
         {
@@ -4796,7 +4797,7 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
         rules.Add( "PasteMaskExpansion", "All", "|EXPANSION=" + milText( settings.m_SolderPasteMargin ) );
 
         if( settings.m_SolderPasteMarginRatio != 0.0 )
-            m_losses[wxS( "solder paste margin as a ratio of the pad" )]++;
+            m_losses[AltiumPcbLossText( ALTIUM_PCB_LOSS::SOLDER_PASTE_MARGIN_RATIO )]++;
 
         if( !zoneSettings.empty() )
         {
@@ -4821,14 +4822,14 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
                 if( style.connect != common.connect
                     || ( style.connect == 1 && ( style.gap != common.gap || style.spoke != common.spoke ) ) )
                 {
-                    m_losses[wxS( "zone whose pad connection or thermal relief differs from the common one" )]++;
+                    m_losses[AltiumPcbLossText( ALTIUM_PCB_LOSS::ZONE_PAD_CONNECTION_DIFFERS )]++;
                 }
 
                 if( localClearance && *localClearance > 0 && *localClearance != zoneClearance )
-                    m_losses[wxS( "zone clearance other than the most common one" )]++;
+                    m_losses[AltiumPcbLossText( ALTIUM_PCB_LOSS::ZONE_CLEARANCE_DIFFERS )]++;
 
                 if( !localClearance || *localClearance <= 0 )
-                    m_losses[wxS( "zone with no clearance of its own (it takes the one of the polygon rule)" )]++;
+                    m_losses[AltiumPcbLossText( ALTIUM_PCB_LOSS::ZONE_WITHOUT_OWN_CLEARANCE )]++;
             }
 
             static const char* const styles[3] = { "Direct", "Relief", "NoConnect" };

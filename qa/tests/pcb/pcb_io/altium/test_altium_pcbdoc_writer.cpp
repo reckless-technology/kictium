@@ -35,6 +35,7 @@
 
 #include <pcb/pcb_io/altium/altium_parser_pcb.h>
 #include <pcb/pcb_io/altium/altium_pcb_compound_file.h>
+#include <pcb/pcb_io/altium/altium_pcb_losses.h>
 #include <pcb/pcb_io/altium/altium_pcbdoc_writer.h>
 #include <pcb/pcb_io/altium/pcb_io_altium_designer.h>
 
@@ -2292,7 +2293,7 @@ BOOST_AUTO_TEST_CASE( DimensionKindsHaveTheirKindByte )
 
     for( const auto& [reason, count] : writer.GetLosses() )
     {
-        if( reason.Contains( wxS( "orthogonal or leader dimension" ) ) )
+        if( reason == AltiumPcbLossText( ALTIUM_PCB_LOSS::ORTHOGONAL_OR_LEADER_DIMENSION ) )
             lostDimensions += count;
     }
 
