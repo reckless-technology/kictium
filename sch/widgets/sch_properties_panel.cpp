@@ -545,10 +545,6 @@ void SCH_PROPERTIES_PANEL::valueChanging( wxPropertyGridEvent& aEvent )
     if( m_SuppressGridChangeEvents )
         return;
 
-    // The sheet's own rows have nothing to validate here: a length that does not parse is refused when applied
-    if( m_documentMode )
-        return;
-
     if( !getFrontItem() || !getPropertyFromEvent( aEvent ) )
         return;
 
@@ -601,9 +597,6 @@ void SCH_PROPERTIES_PANEL::valueChanging( wxPropertyGridEvent& aEvent )
 void SCH_PROPERTIES_PANEL::valueChanged( wxPropertyGridEvent& aEvent )
 {
     if( m_SuppressGridChangeEvents )
-        return;
-
-    if( onDocumentValueChanged( aEvent ) )
         return;
 
     SELECTION        fallbackSelection;

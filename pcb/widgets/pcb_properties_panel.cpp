@@ -896,43 +896,12 @@ SELECTION PCB_PROPERTIES_PANEL::filterOutReadOnlyGenChildren( const SELECTION& a
 
 wxString PCB_PROPERTIES_PANEL::documentTitle()
 {
-    return IsShowingPlacementProperties() ? m_placementTitle : _( "Board" );
-}
-
-
-DOCUMENT_TABLE PCB_PROPERTIES_PANEL::documentTable()
-{
-    return IsShowingPlacementProperties() ? m_placementTable : DOCUMENT_TABLE();
-}
-
-
-void PCB_PROPERTIES_PANEL::ShowPlacementProperties( const wxString& aTitle, PLACEMENT_ROWS aRows,
-                                                    DOCUMENT_TABLE aTable )
-{
-    m_placementTitle = aTitle;
-    m_placementRows = std::move( aRows );
-    m_placementTable = std::move( aTable );
-    UpdateData();
-}
-
-
-void PCB_PROPERTIES_PANEL::HidePlacementProperties()
-{
-    if( !IsShowingPlacementProperties() )
-        return;
-
-    m_placementRows = nullptr;
-    m_placementTable = {};
-    UpdateData();
+    return _( "Board" );
 }
 
 
 DOCUMENT_PROPERTIES PCB_PROPERTIES_PANEL::documentProperties()
 {
-    // Built again at each refresh, so a paused placement's choices follow the board (#906)
-    if( IsShowingPlacementProperties() )
-        return m_placementRows();
-
     // Only the board editor has a board of its own to show; the footprint editor falls back to the footprint
     if( !m_frame->IsType( FRAME_PCB_EDITOR ) || !m_frame->GetBoard() || !m_frame->GetToolManager() )
         return {};
@@ -1100,10 +1069,6 @@ void PCB_PROPERTIES_PANEL::valueChanging( wxPropertyGridEvent& aEvent )
     if( m_SuppressGridChangeEvents > 0 )
         return;
 
-    // The board's own rows have nothing to validate here: a length that does not parse is refused when applied
-    if( m_documentMode )
-        return;
-
     EDA_ITEM* item = getFrontItem();
 
     PROPERTY_BASE* property = getPropertyFromEvent( aEvent );
@@ -1209,9 +1174,6 @@ void PCB_PROPERTIES_PANEL::applyConfirmedScale( const wxString& aPropName, const
 void PCB_PROPERTIES_PANEL::valueChanged( wxPropertyGridEvent& aEvent )
 {
     if( m_SuppressGridChangeEvents > 0 )
-        return;
-
-    if( onDocumentValueChanged( aEvent ) )
         return;
 
     SELECTION fallbackSelection;

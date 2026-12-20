@@ -2700,7 +2700,7 @@ F4 or Alt+Down opens its list, and Left and Right step the choice.
 
 Below the rows, the Outline Vertices table lists the corners placed so far, as Altium's: Index from 1, X and Y in the
 user's units from the user's origin, and Arc Angle, 0 for every corner, since placement makes straight corners only.
-It is a document table (`DOCUMENT_TABLE`, `PCB_PROPERTIES_PANEL::ShowPlacementProperties`), read when the panel is
+It is a document table (`DOCUMENT_TABLE`, `PROPERTIES_PANEL::ShowPlacementProperties`), read when the panel is
 built or refreshed in full; the corners cannot change while placement is paused. Not shown, as #760 left them out: the
 "Hide preview" link and the style's illustration.
 
