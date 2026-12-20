@@ -22,11 +22,13 @@
 
 #include <functional>
 #include <memory>
+#include <utility>
 #include <vector>
 
 #include <pcb_base_frame.h>
 #include <pcb_base_edit_frame.h>
 #include <pcb_io/pcb_io_mgr.h>
+#include <widgets/coalesced_call.h>
 #include <widgets/lib_tree.h>
 #include <footprint_tree_pane.h>
 #include <fp_tree_synchronizing_adapter.h>
@@ -502,6 +504,9 @@ protected:
     FOOTPRINT_EDITOR_SETTINGS* m_editorSettings;
 
 private:
+    /// What RequestPcbLibraryPanelFollow() runs: the shown panel reads the library again if it changed, then follows
+    void runPcbLibraryPanelFollow();
+
     friend struct PCB::IFACE;
 
     /**
@@ -609,8 +614,20 @@ private:
     PANEL_PCB_LIBRARY*   m_pcbLibraryPanel;
     LIB_ID               m_centerItemOnIdle;
 
-    /// True while a follow asked for by #RequestPcbLibraryPanelFollow() is waiting to run.
-    bool m_isPcbLibraryFollowPending;
+    /// The library panel's follow, run once the event that asked for it (#RequestPcbLibraryPanelFollow()) has
+    /// returned (#839)
+    COALESCED_CALL m_pcbLibraryFollow{ [this]( std::function<void()> aRun )
+                                       {
+                                           CallAfter( std::move( aRun ) );
+                                       },
+                                       [this]()
+                                       {
+                                           return IsClosing();
+                                       },
+                                       [this]()
+                                       {
+                                           runPcbLibraryPanelFollow();
+                                       } };
 
     /// True when that follow, or the next one while the panel is hidden, reads the library again.
     bool m_isPcbLibraryReloadPending;

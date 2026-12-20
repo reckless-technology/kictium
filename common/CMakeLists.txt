@@ -830,6 +830,7 @@ set( COMMON_WIDGET_SRCS
     widgets/wx_bitmap_combobox.cpp
     widgets/bitmap_toggle.cpp
     widgets/button_row_panel.cpp
+    widgets/coalesced_call.cpp
     widgets/color_swatch.cpp
     widgets/design_block_pane.cpp
     widgets/filter_combobox.cpp
@@ -856,6 +857,7 @@ set( COMMON_WIDGET_SRCS
     widgets/messages_pane.cpp
     widgets/msgpanel.cpp
     widgets/paged_dialog.cpp
+    widgets/panel_followers.cpp
     widgets/panel_design_block_chooser.cpp
     find_similar.cpp
     widgets/properties_panel.cpp

@@ -26,12 +26,14 @@
 
 #include <sch_base_frame.h>
 #include <sch_screen.h>
-#include <symbol_editor/panel_followers.h>
+#include <widgets/panel_followers.h>
 #include <symbol_tree_pane.h>
+#include <widgets/coalesced_call.h>
 #include <widgets/editor_tab_context.h>
 #include <functional>
 #include <memory>
 #include <optional>
+#include <utility>
 #include <vector>
 
 class PANEL_SCH_LIBRARY;
@@ -771,6 +773,9 @@ private:
 
 public:
 private:
+    /// What RequestPanelsFollow() runs: each shown panel, then each follower, follows the editor
+    void runPanelsFollow();
+
     /// Helper screen used when no symbol is loaded
     SCH_SCREEN* m_dummyScreen;
 
@@ -835,8 +840,19 @@ private:
     // table dialog from within an active SyncLibraries call corrupts the library tree.
     bool m_syncLibrariesInProgress;
 
-    /// True while a follow asked for by #RequestPanelsFollow() is waiting to run.
-    bool m_isPanelsFollowPending;
+    /// The panels' follow, run once the event that asked for it (#RequestPanelsFollow()) has returned (#839)
+    COALESCED_CALL m_panelsFollow{ [this]( std::function<void()> aRun )
+                                   {
+                                       CallAfter( std::move( aRun ) );
+                                   },
+                                   [this]()
+                                   {
+                                       return IsClosing();
+                                   },
+                                   [this]()
+                                   {
+                                       runPanelsFollow();
+                                   } };
 
     /// Windows other than the frame's panels that follow the editor (AddPanelsFollower), with what they run.
     PANEL_FOLLOWERS m_panelsFollowers;

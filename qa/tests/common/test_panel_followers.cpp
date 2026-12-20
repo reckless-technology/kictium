@@ -19,7 +19,7 @@
 
 #include <qa_utils/wx_utils/unit_test_utils.h>
 
-#include <symbol_editor/panel_followers.h>
+#include <widgets/panel_followers.h>
 
 
 BOOST_AUTO_TEST_SUITE( PanelFollowers )
