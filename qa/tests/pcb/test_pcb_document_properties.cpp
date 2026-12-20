@@ -265,4 +265,15 @@ BOOST_AUTO_TEST_CASE( BoardInformationIsReadOnly )
 }
 
 
+BOOST_AUTO_TEST_CASE( EveryRowHasAKeyOfItsOwn )
+{
+    // The panel finds a row by its key (#806); the fixture gives every store, so every optional row is built
+    FIXTURE             fixture;
+    DOCUMENT_PROPERTIES rows = fixture.Rows();
+
+    BOOST_CHECK( !rows.empty() );
+    BOOST_CHECK_EQUAL( FirstDuplicateDocumentKey( rows ), wxString() );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()

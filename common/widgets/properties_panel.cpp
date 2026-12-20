@@ -44,6 +44,7 @@
 #include <wx/app.h>
 #include <wx/clipbrd.h>
 #include <wx/dataobj.h>
+#include <wx/debug.h>
 #include <wx/settings.h>
 #include <wx/stattext.h>
 #include <wx/propgrid/advprops.h>
@@ -438,6 +439,10 @@ bool PROPERTIES_PANEL::rebuildDocumentProperties( bool aIncludeInfo )
         m_deferredRebuildTimer.StartOnce( 1 );
         return true;
     }
+
+    // A new shape is a new set of keys; the unit tests over each editor's rows are the real check
+    wxASSERT_MSG( sameShape || FirstDuplicateDocumentKey( rows ).IsEmpty(),
+                  wxS( "Two document rows share the key " ) + FirstDuplicateDocumentKey( rows ) );
 
     m_documentRows = std::move( rows );
     m_caption->SetLabel( documentTitle() );

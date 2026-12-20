@@ -38,7 +38,7 @@ struct FIXTURE
     bool                         gridVisible = true;
     int                          filterNotices = 0;
 
-    DOCUMENT_PROPERTIES Rows()
+    SCH_DOCUMENT_STORES Stores()
     {
         SCH_DOCUMENT_STORES stores;
         stores.getPage = [this]() -> const PAGE_INFO&
@@ -84,8 +84,10 @@ struct FIXTURE
         {
             filterNotices++;
         };
-        return BuildSchDocumentProperties( stores );
+        return stores;
     }
+
+    DOCUMENT_PROPERTIES Rows() { return BuildSchDocumentProperties( Stores() ); }
 };
 
 
@@ -292,6 +294,44 @@ BOOST_AUTO_TEST_CASE( PageRowsAreReadOnlyAndFollowThePage )
 
     fixture.page = PAGE_INFO( PAGE_SIZE_TYPE::A3 );
     BOOST_CHECK_EQUAL( row( rows, PAGE_SIZE ).getText(), wxString( "A3" ) );
+}
+
+
+BOOST_AUTO_TEST_CASE( EveryRowHasAKeyOfItsOwn )
+{
+    // The panel finds a row by its key (#806): the schematic's rows and the symbol editor's, with every optional row
+    FIXTURE fixture;
+    bool    isShown = true;
+
+    for( bool isSymbolLibrary : { false, true } )
+    {
+        SCH_DOCUMENT_STORES stores = fixture.Stores();
+        stores.isSymbolLibrary = isSymbolLibrary;
+        stores.getShowHiddenPins = [&]()
+        {
+            return isShown;
+        };
+        stores.setShowHiddenPins = [&]( bool aShow )
+        {
+            isShown = aShow;
+        };
+        stores.getShowHiddenFields = [&]()
+        {
+            return isShown;
+        };
+        stores.setShowHiddenFields = [&]( bool aShow )
+        {
+            isShown = aShow;
+        };
+
+        DOCUMENT_PROPERTIES rows = BuildSchDocumentProperties( stores );
+
+        BOOST_TEST_CONTEXT( ( isSymbolLibrary ? "symbol library" : "schematic" ) )
+        {
+            BOOST_CHECK( !rows.empty() );
+            BOOST_CHECK_EQUAL( FirstDuplicateDocumentKey( rows ), wxString() );
+        }
+    }
 }
 
 
