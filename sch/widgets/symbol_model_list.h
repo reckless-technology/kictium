@@ -31,7 +31,7 @@ enum class SYMBOL_MODEL_KIND
     SIMULATION
 };
 
-/// One row of the symbol editor's Editor pane (Altium-style note, 5.21): a model the symbol carries.
+/// One row of the symbol editor's Editor pane (Altium-style note, #symbol-editor): a model the symbol carries.
 struct SYMBOL_MODEL_ROW
 {
     SYMBOL_MODEL_KIND m_kind;

@@ -25,8 +25,9 @@
 
 #include "../common/menu_tree_checks.h"
 
-// The schematic editor's menu tree for the Altium-style profile (Altium-style note, 5.4 and 6.1). The rows are
-// the note's table 6.1 rows marked "=", carried by hand: the names are the registered names the table gives.
+// The schematic editor's menu tree for the Altium-style profile (Altium-style note, #menus-as-data and
+// #schematic-sequences). The rows are the note's table 6.1 rows marked "=", carried by hand: the names are the
+// registered names the table gives.
 
 namespace
 {

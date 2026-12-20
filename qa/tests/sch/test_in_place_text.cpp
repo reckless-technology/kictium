@@ -18,8 +18,8 @@
 
 /**
  * @file test_in_place_text.cpp
- * Editing the text of schematic items in place (design note, 5.9, step 11): which items are edited that way, what a
- * commit and a cancel do to a model, the action and its key, and the setting.
+ * Editing the text of schematic items in place (design note, #schematic, step 11): which items are edited that way,
+ * what a commit and a cancel do to a model, the action and its key, and the setting.
  */
 
 #include <qa_utils/wx_utils/unit_test_utils.h>

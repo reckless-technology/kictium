@@ -211,7 +211,8 @@ public:
 
     bool IsLibraryTreeShown() const override;
 
-    /// The PCB Library panel (Altium-style note, 5.11): the footprints of the current library and the primitives of one.
+    /// The PCB Library panel (Altium-style note, #panels-and-toolbars): the footprints of the current library and the
+    /// primitives of one.
     PANEL_PCB_LIBRARY* GetPcbLibraryPanel() const { return m_pcbLibraryPanel; }
     void               TogglePcbLibraryPanel();
     bool               IsPcbLibraryPanelShown() const;

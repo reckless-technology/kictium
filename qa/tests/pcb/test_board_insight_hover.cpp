@@ -18,8 +18,8 @@
 
 /**
  * @file test_board_insight_hover.cpp
- * What Board Insight's hover box says (#223, Altium-style note 5.7), without a window: the lines for a pad, a track
- * with a net, a footprint and an object with a violation, and the settings' defaults.
+ * What Board Insight's hover box says (#223, Altium-style note, #pcb-views), without a window: the lines for a pad, a
+ * track with a net, a footprint and an object with a violation, and the settings' defaults.
  */
 
 #include <qa_utils/wx_utils/unit_test_utils.h>

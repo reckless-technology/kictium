@@ -344,7 +344,7 @@ public:
     /// m_BoardOpacityDefaults: 1 is on (the default), 0 is off; -1, from older files, is on as well
     int m_BoardOpacityTransparentLook = 1;
 
-    /// The opacities of the Altium-style profile's Kictium Transparent 2D look (design note, 5.7).
+    /// The opacities of the Altium-style profile's Kictium Transparent 2D look (design note, #pcb-views).
     static BOARD_OPACITY_DEFAULTS TransparentTwoDOpacities();
 
     /// The opacities of the Kictium Standard 2D look: all opaque.

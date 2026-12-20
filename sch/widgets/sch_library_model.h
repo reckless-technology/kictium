@@ -26,9 +26,9 @@
 class LIB_SYMBOL;
 
 /**
- * What the SCH Library panel of the symbol editor lists (Altium-style note, 5.21): the symbols of a library, each with
- * its Design Item ID (the symbol's name) and its description. The panel asks these and keeps nothing of the answers, so
- * the list is built and tested with no window.
+ * What the SCH Library panel of the symbol editor lists (Altium-style note, #symbol-editor): the symbols of a library,
+ * each with its Design Item ID (the symbol's name) and its description. The panel asks these and keeps nothing of the
+ * answers, so the list is built and tested with no window.
  */
 
 /// One row of the symbols list.

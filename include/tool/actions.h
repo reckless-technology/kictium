@@ -276,8 +276,8 @@ public:
     static TOOL_ACTION selectionTool;
     static TOOL_ACTION measureTool;
 
-    // The roots of the Altium-style key sequences (Altium-style note, 5.3). Each opens one menu of the frame's
-    // Altium-style menu tree; its key is the first letter of every sequence that goes through that menu.
+    // The roots of the Altium-style key sequences (Altium-style note, #key-sequences). Each opens one menu of the
+    // frame's Altium-style menu tree; its key is the first letter of every sequence that goes through that menu.
     static TOOL_ACTION sequencePlace;
     static TOOL_ACTION sequenceEdit;
     static TOOL_ACTION sequenceMove;

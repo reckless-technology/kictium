@@ -32,10 +32,10 @@ class wxListView;
 class wxTextCtrl;
 
 /**
- * Altium's Model Manager (Tools > Model Manager, Altium-style note, 5.21): at the left a Mask and the library's
- * symbols (Component, Description); at the right the chosen symbol's models with Add Footprint, Remove and Edit, and the
- * preview under them, which is the Editor pane's panel; Close at the bottom. Choosing a symbol opens it in the editor,
- * so the models shown and edited are those of the symbol on the canvas.
+ * Altium's Model Manager (Tools > Model Manager, Altium-style note, #symbol-editor): at the left a Mask and the
+ * library's symbols (Component, Description); at the right the chosen symbol's models with Add Footprint, Remove and
+ * Edit, and the preview under them, which is the Editor pane's panel; Close at the bottom. Choosing a symbol opens it
+ * in the editor, so the models shown and edited are those of the symbol on the canvas.
  */
 class DIALOG_MODEL_MANAGER : public DIALOG_SHIM
 {

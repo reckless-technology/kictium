@@ -83,7 +83,7 @@ public:
     int ChangeRouterMode( const TOOL_EVENT& aEvent );
     int CycleRouterMode( const TOOL_EVENT& aEvent );
 
-    /// Flip the look-ahead for the session, and the removal of loops (note 5.8)
+    /// Flip the look-ahead for the session, and the removal of loops (note, #routing)
     int ToggleLookAhead( const TOOL_EVENT& aEvent );
     int ToggleLoopRemoval( const TOOL_EVENT& aEvent );
 

@@ -18,7 +18,7 @@
 
 /**
  * @file test_altium_views.cpp
- * The views of the Altium-style in the PCB editors (design note, 5.7): the actions behind L,
+ * The views of the Altium-style in the PCB editors (design note, #pcb-views): the actions behind L,
  * Ctrl+D, [, ] and G are registered, bound in that profile and in no other; through-hole pads and vias stay visible
  * in the dimmed and hidden single-layer modes under it; net highlight keeps 60 % of the brightness under it, whatever the mask level.
  */

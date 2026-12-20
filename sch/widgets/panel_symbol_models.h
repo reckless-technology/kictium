@@ -38,9 +38,9 @@ class wxStaticText;
 class wxToggleButton;
 
 /**
- * The Editor pane of the symbol editor, under the canvas (Altium-style note, 5.21): the models the symbol carries
- * (Model, Type, Location, Description, from symbol_model_list.h), a 3D preview of its footprint with a 2D toggle, and
- * Add Footprint (with
+ * The Editor pane of the symbol editor, under the canvas (Altium-style note, #symbol-editor): the models the symbol
+ * carries (Model, Type, Location, Description, from symbol_model_list.h), a 3D preview of its footprint with a 2D
+ * toggle, and Add Footprint (with
  * Simulation Model under its arrow), Remove and Edit. A KiCad symbol carries one footprint, so adding a footprint to a
  * symbol that has one replaces it. The editor tells the pane when the symbol changes
  * (SYMBOL_EDIT_FRAME::RequestPanelsFollow()).

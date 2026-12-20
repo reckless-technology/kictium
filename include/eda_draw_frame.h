@@ -196,13 +196,13 @@ public:
     /**
      * Apply the Altium-style mouse preset once, and say so in the info bar when it changed an existing
      * configuration's settings. The preset is recorded as applied in a stored setting, so it is never applied again and never overrides
-     * what the user changes later (Altium-style note, 5.6).
+     * what the user changes later (Altium-style note, #mouse).
      */
     void ApplyMousePresetOnce();
 
     /**
      * Make the Altium-style color theme (Kictium Transparent 2D) this editor's theme once. It is recorded as applied in the editor's stored settings, so it is never applied again and never
-     * overrides a theme the user picks later (Altium-style note, 5.7).
+     * overrides a theme the user picks later (Altium-style note, #pcb-views).
      *
      * @param aReloadColors reload the colors of this frame at once; false where a settings reload is about to follow.
      * @return true when the theme was set by this call.
@@ -460,7 +460,7 @@ public:
 
     /**
      * Show or hide the selection filter pane, on its own. The editors without one do nothing.
-     * The Altium-style profile binds it to F12 (Altium-style note, 5.11).
+     * The Altium-style profile binds it to F12 (Altium-style note, #panels-and-toolbars).
      */
     virtual void ToggleSelectionFilter();
 

@@ -30,8 +30,9 @@
 
 #include "../common/menu_tree_checks.h"
 
-// The footprint editor's menu tree (Altium-style note, 5.4 and 5.11): the menu bar of Altium's PcbLib editor, as
-// captured, and the Tools entries KiCad can do. The rows are the keys of the entries, carried by hand.
+// The footprint editor's menu tree (Altium-style note, #menus-as-data and #panels-and-toolbars): the menu bar of
+// Altium's PcbLib editor, as captured, and the Tools entries KiCad can do. The rows are the keys of the entries,
+// carried by hand.
 
 namespace
 {

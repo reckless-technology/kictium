@@ -25,7 +25,7 @@
 
 #include "../common/toolbar_checks.h"
 
-// The PCB editor's drawing toolbar (Altium-style note, 5.11).
+// The PCB editor's drawing toolbar (Altium-style note, #panels-and-toolbars).
 
 namespace
 {

@@ -526,7 +526,7 @@ public:
     bool DispatchHotKey( const TOOL_EVENT& aEvent );
 
     /**
-     * A key-sequence root action ran (Altium-style note, 5.3): enter the pending state at its menu.
+     * A key-sequence root action ran (Altium-style note, #key-sequences): enter the pending state at its menu.
      *
      * @return false when the frame has no sequence for it.
      */

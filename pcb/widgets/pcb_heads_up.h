@@ -29,7 +29,7 @@
 
 
 /**
- * The heads-up display over the canvas of the PCB and footprint editors (Altium-style note, 5.7).
+ * The heads-up display over the canvas of the PCB and footprint editors (Altium-style note, #pcb-views).
  *
  * It is an item of the view on the general purpose overlay layer, drawn in screen space: it never moves with the
  * board, and it sits on the overlay target the cursor is already drawn on, so a change of what it says redraws that

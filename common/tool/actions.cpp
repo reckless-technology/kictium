@@ -1824,7 +1824,8 @@ TOOL_ACTION ACTIONS::showProperties( TOOL_ACTION_ARGS()
                                              .ToolbarState( TOOLBAR_STATE::TOGGLE )
                                              .Icon( BITMAPS::tools ) );
 
-// The panel actions (Altium-style note, 5.11). They have no key of their own: the default hotkey table binds them.
+// The panel actions (Altium-style note, #panels-and-toolbars). They have no key of their own: the default hotkey table
+// binds them.
 TOOL_ACTION ACTIONS::showSelectionFilter( TOOL_ACTION_ARGS()
                                                   .Name( "common.Control.showSelectionFilter" )
                                                   .Scope( AS_GLOBAL )

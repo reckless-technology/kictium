@@ -30,9 +30,9 @@ class wxTreeListCtrl;
 class wxTreeListEvent;
 
 /**
- * Altium's Destination Library dialog, which Copy Component and Move Component open (Altium-style note, 5.21): the
- * libraries a symbol can go to, under "Schematic Library Documents", with columns Document Name and Document Path. OK
- * stays disabled until a library is chosen.
+ * Altium's Destination Library dialog, which Copy Component and Move Component open (Altium-style note,
+ * #symbol-editor): the libraries a symbol can go to, under "Schematic Library Documents", with columns Document Name
+ * and Document Path. OK stays disabled until a library is chosen.
  */
 class DIALOG_DESTINATION_LIBRARY : public DIALOG_SHIM
 {

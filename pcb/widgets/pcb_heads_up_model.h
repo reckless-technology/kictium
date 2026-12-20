@@ -56,7 +56,7 @@ typedef void* NET_HANDLE;
 } // namespace PNS
 
 /**
- * The decisions behind the heads-up display that need no window (Altium-style note, 5.7): what the display says
+ * The decisions behind the heads-up display that need no window (Altium-style note, #pcb-views): what the display says
  * for a given state of the editor, whether it is shown, and which item is under the cursor. The window asks for the
  * lines on a change of state and keeps nothing of the answers.
  */
@@ -323,7 +323,7 @@ wxString BuildHeadsUpPourPrompt( LEADER_MODE aMode );
 std::optional<std::vector<wxString>> HeadsUpViolationLines( const DRC_VIOLATION_INDEX& aIndex, const BOARD& aBoard,
                                                             const HEADS_UP_ITEM& aItem, EDA_UNITS aUnits );
 
-/// The Board Insight hover mode (Altium-style note, 5.7): the box beside a resting cursor
+/// The Board Insight hover mode (Altium-style note, #pcb-views): the box beside a resting cursor
 constexpr int HOVER_DEFAULT_DELAY_MS = 500;
 constexpr int HOVER_MINIMUM_DELAY_MS = 100;
 constexpr int HOVER_MAXIMUM_DELAY_MS = 5000;
@@ -359,7 +359,7 @@ std::vector<HEADS_UP_LINE> BuildHoverLines( const HEADS_UP_STATE& aState, const 
  */
 bool MayShowHover( const std::optional<wxPoint>& aLastMotion, const wxPoint& aPointer, const wxRect& aCanvas );
 
-/// What the box over the canvas says while an on-line design rule check runs long (Altium-style note, 5.2)
+/// What the box over the canvas says while an on-line design rule check runs long (Altium-style note, #hotkey-layers)
 struct DRC_RUN_BOX_STATE
 {
     int      violations = 0; ///< How many violations the run has found so far

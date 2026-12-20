@@ -25,8 +25,8 @@
 #include <sch_field.h>
 #include <widgets/symbol_model_list.h>
 
-// What the symbol editor's Editor pane lists (#303, Altium-style note 5.21): the models a symbol carries, its footprint
-// and its simulation model, with Model, Type, Location and Description.
+// What the symbol editor's Editor pane lists (#303, Altium-style note, #symbol-editor): the models a symbol carries,
+// its footprint and its simulation model, with Model, Type, Location and Description.
 
 namespace
 {

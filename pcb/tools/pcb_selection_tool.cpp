@@ -800,7 +800,7 @@ int PCB_SELECTION_TOOL::Main( const TOOL_EVENT& aEvent )
         else if( evt->IsClick( BUT_MIDDLE ) && evt->Modifier( MD_CTRL ) && !evt->Modifier( MD_SHIFT )
                  && !evt->Modifier( MD_ALT ) )
         {
-            // Ctrl + middle click launches Board Insight (Altium-style note, 5.7): every object under the cursor
+            // Ctrl + middle click launches Board Insight (Altium-style note, #pcb-views): every object under the cursor
             // in the clarification menu, whose choice is selected. Nothing under the cursor does nothing.
             m_disambiguateTimer.Stop();
 

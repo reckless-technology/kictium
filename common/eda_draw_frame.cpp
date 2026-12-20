@@ -180,7 +180,7 @@ EDA_DRAW_FRAME::EDA_DRAW_FRAME( KIWAY* aKiway, wxWindow* aParent, FRAME_T aFrame
               aEvent.Skip();
           } );
 
-    // The panel focus key and the tracking of the panel last used (Altium-style note, 5.11)
+    // The panel focus key and the tracking of the panel last used (Altium-style note, #panels-and-toolbars)
     Bind( wxEVT_CHAR_HOOK, &EDA_DRAW_FRAME::onPanelFocusKey, this );
     Bind( wxEVT_CHILD_FOCUS, &EDA_DRAW_FRAME::onChildFocus, this );
 

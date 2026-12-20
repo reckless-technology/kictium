@@ -24,8 +24,8 @@
 #include <pcb_text.h>
 #include <widgets/pcb_library_model.h>
 
-// What the PCB Library panel of the footprint editor lists (Altium-style note, 5.11): the Footprints list's pad and
-// primitive counts, the Footprint Primitives table, and the Mask.
+// What the PCB Library panel of the footprint editor lists (Altium-style note, #panels-and-toolbars): the Footprints
+// list's pad and primitive counts, the Footprint Primitives table, and the Mask.
 
 namespace
 {

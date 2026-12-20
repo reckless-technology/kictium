@@ -234,8 +234,8 @@ BOOST_AUTO_TEST_CASE( FirstPrlWriterKeepsUserOpacityDefaults )
 
 
 /**
- * A project with no stored opacities opens with the Altium-style profile's transparent 2D look (design note, 5.7), and
- * one that stores them keeps them.
+ * A project with no stored opacities opens with the Altium-style profile's transparent 2D look (design note,
+ * #pcb-views), and one that stores them keeps them.
  */
 BOOST_AUTO_TEST_CASE( ANewProjectOpensTransparent )
 {
@@ -309,8 +309,8 @@ BOOST_AUTO_TEST_CASE( TheProfileLookCanBeTurnedOffAndThenTheUsersOwnDefaultsAppl
 
 
 /**
- * "Use starting track width" is on unless it was chosen otherwise (note 5.8, step 5): an int that is 1 until then, beside
- * the older switch, which a project saved before the setting existed may still say off.
+ * "Use starting track width" is on unless it was chosen otherwise (note, #routing, step 5): an int that is 1 until
+ * then, beside the older switch, which a project saved before the setting existed may still say off.
  */
 BOOST_AUTO_TEST_CASE( UseStartingTrackWidthIsOnUntilItIsChosenOtherwise )
 {

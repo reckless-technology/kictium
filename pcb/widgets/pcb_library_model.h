@@ -31,9 +31,9 @@ class BOARD_ITEM;
 class FOOTPRINT;
 
 /**
- * What the PCB Library panel of the footprint editor lists (Altium-style note, 5.11): the footprints of a library with
- * their pad and primitive counts, and the primitives of one footprint. The panel asks these and keeps nothing of the
- * answers, so the lists are built and tested with no window.
+ * What the PCB Library panel of the footprint editor lists (Altium-style note, #panels-and-toolbars): the footprints of
+ * a library with their pad and primitive counts, and the primitives of one footprint. The panel asks these and keeps
+ * nothing of the answers, so the lists are built and tested with no window.
  */
 
 /// One row of the Footprints list.

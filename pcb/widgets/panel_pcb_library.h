@@ -39,12 +39,12 @@ class wxToggleButton;
 class PCB_LIBRARY_LIST;
 
 /**
- * The PCB Library panel of the footprint editor (Altium-style note, 5.11), opening with the editor: the Mask controls,
- * the Footprints of the library being edited (Name, Pads, Primitives) with Place, Add, Delete and Edit, the Footprint
- * Primitives of the chosen one, and a preview. It follows the library of the footprint the editor is working on (the
- * library tree's selection, or the loaded footprint); what it lists comes from PCB_LIBRARY_MODEL's functions. The
- * editor tells it when these change (FOOTPRINT_EDIT_FRAME::RequestPcbLibraryPanelFollow()): it reads nothing on a
- * timer.
+ * The PCB Library panel of the footprint editor (Altium-style note, #panels-and-toolbars), opening with the editor: the
+ * Mask controls, the Footprints of the library being edited (Name, Pads, Primitives) with Place, Add, Delete and Edit,
+ * the Footprint Primitives of the chosen one, and a preview. It follows the library of the footprint the editor is
+ * working on (the library tree's selection, or the loaded footprint); what it lists comes from PCB_LIBRARY_MODEL's
+ * functions. The editor tells it when these change (FOOTPRINT_EDIT_FRAME::RequestPcbLibraryPanelFollow()): it reads
+ * nothing on a timer.
  */
 class PANEL_PCB_LIBRARY : public wxPanel
 {

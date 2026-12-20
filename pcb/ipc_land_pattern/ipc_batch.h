@@ -29,7 +29,8 @@
  *
  * The IPC Compliant Footprints Batch Generator's file: a CSV of one footprint a row, each read into the wizard's
  * model, so a batch makes the footprints the wizard would make one at a time (#303). The format is documented in
- * docs/reckless/altium-style.md 5.19; qa/data/pcb/ipc_batch/sample.csv is an example. No board, no window.
+ * docs/reckless/altium-style.md#ipc-footprint-wizard; qa/data/pcb/ipc_batch/sample.csv is an example. No board, no
+ * window.
  */
 
 /// One row of a batch file.

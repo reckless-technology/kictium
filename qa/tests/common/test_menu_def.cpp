@@ -31,7 +31,7 @@
 #include <string>
 #include <vector>
 
-// MENU_DEF, its walkers and the builders that turn a tree into menus (Altium-style note, 5.4), on small
+// MENU_DEF, its walkers and the builders that turn a tree into menus (Altium-style note, #menus-as-data), on small
 // synthetic trees. The editors' real trees are checked in qa_sch and qa_pcb, where their actions are linked.
 
 namespace

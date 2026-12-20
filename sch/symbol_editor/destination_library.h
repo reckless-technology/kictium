@@ -25,9 +25,9 @@
 #include <wx/string.h>
 
 /**
- * What Copy Component and Move Component offer and ask (Altium-style note, 5.21): the libraries a symbol can go to, as
- * the Destination Library dialog lists them, and Move's question. Kept apart from the dialog so it is tested with no
- * window.
+ * What Copy Component and Move Component offer and ask (Altium-style note, #symbol-editor): the libraries a symbol can
+ * go to, as the Destination Library dialog lists them, and Move's question. Kept apart from the dialog so it is tested
+ * with no window.
  */
 
 /// A library the Destination Library dialog lists: Altium's Document Name and Document Path.

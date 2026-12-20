@@ -36,8 +36,8 @@
 #include <wx/filename.h>
 #include <wx/stdpaths.h>
 
-// The default layer of hotkey resolution (docs/reckless/altium-style.md, 5.1 and 5.2) and the one user hotkey file.
-// The tests use the Altium-style table as checked in, which for
+// The default layer of hotkey resolution (docs/reckless/altium-style.md#no-profile-switch and #hotkey-layers) and the
+// one user hotkey file. The tests use the Altium-style table as checked in, which for
 // step 1 binds Q to toggleUnits, Home to zoomCenter and Shift+S to highContrastModeCycle.
 
 namespace
@@ -728,7 +728,7 @@ BOOST_AUTO_TEST_CASE( AnExistingConfigurationThatHadThePresetIsLeftAlone )
 BOOST_AUTO_TEST_CASE( AContextActionKeepsItsKeyWhereARootTakesItAndAGlobalOneLosesIt )
 {
     // F is the root of the File sequences. In a command it is still the router's "finish": a context action of the
-    // active tool wins its letter, which is Altium's rule that in-command keys win (note, 5.3)
+    // active tool wins its letter, which is Altium's rule that in-command keys win (note, #key-sequences)
     DEFAULT_HOTKEY_LAYER layer = BuildHotKeyLayerFromText( "common.Sequence.file\tF\n" );
 
     TOOL_ACTION finish = TOOL_ACTION(
