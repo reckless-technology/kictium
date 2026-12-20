@@ -103,9 +103,12 @@ wxString text( const LIB_ID& aId )
 class FAKE_HOST : public PCB_LIBRARY_PANEL_HOST
 {
 public:
+    /// A footprint saved into \a aLibrary, wherever it was done: the library takes another revision, as the footprint
+    /// library adapter's does
     void AddFootprint( const wxString& aLibrary, const wxString& aName, int aPadCount )
     {
         m_libraries[aLibrary].push_back( makeFootprint( aLibrary, aName, aPadCount ) );
+        m_revisions[aLibrary] = ++m_lastRevision;
     }
 
     const FOOTPRINT* find( const LIB_ID& aId ) const
@@ -133,9 +136,17 @@ public:
         m_editedId = aId;
     }
 
+    LIBRARY_REVISION LibraryRevision( const wxString& aNickname ) const override
+    {
+        m_queryCount++;
+        auto found = m_revisions.find( aNickname );
+        return found == m_revisions.end() ? 0 : found->second;
+    }
+
     std::vector<const FOOTPRINT*> LibraryFootprints( const wxString& aNickname ) const override
     {
         m_queryCount++;
+        m_footprintReads++;
         std::vector<const FOOTPRINT*> footprints;
         auto                          library = m_libraries.find( aNickname );
 
@@ -240,6 +251,7 @@ public:
                        {
                            return aFootprint->GetFPID().GetLibItemName() == aId.GetLibItemName();
                        } );
+        m_revisions[aId.GetLibNickname().wx_str()] = ++m_lastRevision;
         return true;
     }
 
@@ -254,6 +266,9 @@ public:
     bool                                                        m_isDeleteConfirmed = true;
     std::vector<wxString>                                       m_calls;
     mutable int                                                 m_queryCount = 0; ///< questions, which change nothing
+    mutable int                          m_footprintReads = 0;                    ///< reads of a library's footprints
+    std::map<wxString, LIBRARY_REVISION> m_revisions;                             ///< none for a library not loaded
+    LIBRARY_REVISION                     m_lastRevision = 0;
 };
 
 
@@ -490,6 +505,46 @@ BOOST_FIXTURE_TEST_CASE( EditOpensTheFootprintUnlessItIsOpenThenItsProperties, P
     m_host.m_calls.clear();
     m_panel->EditSelected();
     BOOST_CHECK( m_host.m_calls == std::vector<wxString>{ actionName( PCB_ACTIONS::footprintProperties ) } );
+}
+
+
+// The panel learns of a change to its library by the library's revision, wherever the change was made (#864): a
+// footprint saved into it elsewhere is listed at the next follow with no one telling the panel, and a follow with the
+// revision unchanged reads nothing
+BOOST_FIXTURE_TEST_CASE( AFollowReadsTheLibraryAgainOnlyWhenItsRevisionChanged, PANEL_FIXTURE )
+{
+    follow( wxS( "Passives" ), wxS( "R_0603" ) );
+    const int readsAfterSwitch = m_host.m_footprintReads;
+
+    follow( wxS( "Passives" ), wxS( "R_0603" ) );
+    follow( wxS( "Passives" ), wxS( "C_0402" ) );
+    BOOST_CHECK_EQUAL( m_host.m_footprintReads, readsAfterSwitch );
+
+    m_host.AddFootprint( wxS( "Passives" ), wxS( "D_SOD123" ), 2 );
+    follow( wxS( "Passives" ), wxS( "C_0402" ) );
+    BOOST_CHECK( names( *m_panel ) == list( { L"C_0402", L"D_SOD123", L"L_1210", L"R_0603" } ) );
+    BOOST_CHECK( m_panel->GetSelectedFootprintName() == wxS( "C_0402" ) );
+    BOOST_CHECK_EQUAL( m_host.m_footprintReads, readsAfterSwitch + 1 );
+}
+
+
+// A library not yet loaded has revision 0 and no footprints; once it is loaded the next follow reads it, once, and the
+// follows after read nothing more
+BOOST_FIXTURE_TEST_CASE( ALibraryLoadedAfterTheFirstFollowIsReadOnce, PANEL_FIXTURE )
+{
+    follow( wxS( "Later" ), wxS( "U1" ) );
+    BOOST_CHECK( m_panel->GetLibraryNickname() == wxS( "Later" ) );
+    BOOST_CHECK( names( *m_panel ).empty() );
+
+    m_host.AddFootprint( wxS( "Later" ), wxS( "U1" ), 8 );
+    follow( wxS( "Later" ), wxS( "U1" ) );
+    BOOST_CHECK( names( *m_panel ) == list( { L"U1" } ) );
+    BOOST_CHECK( m_panel->GetSelectedFootprintName() == wxS( "U1" ) );
+
+    const int readsOnceLoaded = m_host.m_footprintReads;
+    follow( wxS( "Later" ), wxS( "U1" ) );
+    follow( wxS( "Later" ), wxS( "U1" ) );
+    BOOST_CHECK_EQUAL( m_host.m_footprintReads, readsOnceLoaded );
 }
 
 

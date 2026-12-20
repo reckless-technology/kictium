@@ -19,12 +19,14 @@
 #ifndef PANEL_PCB_LIBRARY_H
 #define PANEL_PCB_LIBRARY_H
 
+#include <optional>
 #include <vector>
 
 #include <wx/panel.h>
 #include <wx/string.h>
 
 #include <lib_id.h>
+#include <libraries/library_revision.h>
 
 #include "pcb_library_model.h"
 
@@ -121,11 +123,12 @@ private:
     /// The primitives of the chosen footprint: the editor's own, with its unsaved edits, when it is the one loaded.
     std::vector<PCB_LIBRARY_PRIMITIVE_ROW> currentPrimitiveRows() const;
 
-    PCB_LIBRARY_PANEL_HOST* m_host; ///< null once detached (DetachHost)
-    wxString                m_library;
-    wxString                m_selectedName;
-    wxString                m_mask;
-    MASK_MODE               m_maskMode;
+    PCB_LIBRARY_PANEL_HOST*         m_host;            ///< null once detached (DetachHost)
+    std::optional<LIBRARY_REVISION> m_libraryRevision; ///< the library's revision when last read; none unread
+    wxString                        m_library;
+    wxString                        m_selectedName;
+    wxString                        m_mask;
+    MASK_MODE                       m_maskMode;
 
     std::vector<PCB_LIBRARY_FOOTPRINT_ROW> m_allRows;
     std::vector<int>                       m_shown; ///< indexes into m_allRows, in the order of the list

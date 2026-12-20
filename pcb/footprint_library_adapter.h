@@ -28,6 +28,7 @@
 #include <lib_id.h>
 #include <core/leak_at_exit.h>
 #include <libraries/library_manager.h>
+#include <libraries/library_revision.h>
 #include <pcb_io/pcb_io.h>
 #include <project.h>
 
@@ -63,6 +64,13 @@ public:
      * @return a list of footprints contained in the given library
      */
     std::vector<FOOTPRINT*> GetFootprints( const wxString& aNickname, bool aBestEfforts = false );
+
+    /**
+     * The revision of what GetFootprints() gives for \a aNickname (#864): it changes whenever that changes, by a save
+     * or a delete through this adapter, or a load or a read again of the library (a change on disk, at a refresh), and
+     * never takes a value it had before. 0 while the library is not loaded.
+     */
+    LIBRARY_REVISION LibraryRevision( const wxString& aNickname ) const;
 
 
     /**
@@ -220,6 +228,14 @@ private:
     /// Filesystem timestamps from when PreloadedFootprints was last populated, guarded by
     /// PreloadedFootprintsMutex.  Static so it shares the lifetime of the cache it describes.
     static LEAK_AT_EXIT<std::map<PRELOAD_KEY, long long>> PreloadedTimestamps;
+
+    /// The revision of each library's entry in PreloadedFootprints (LibraryRevision), guarded by
+    /// PreloadedFootprintsMutex; each change takes the next value of LastPreloadedRevision, so none repeats
+    static LEAK_AT_EXIT<std::map<PRELOAD_KEY, LIBRARY_REVISION>> PreloadedRevisions;
+    static LIBRARY_REVISION                                      LastPreloadedRevision;
+
+    /// Mark the entry of \a aKey in PreloadedFootprints changed. The caller holds PreloadedFootprintsMutex uniquely.
+    static void bumpRevision( const PRELOAD_KEY& aKey );
 };
 
 #endif //FOOTPRINT_LIBRARY_ADAPTER_H

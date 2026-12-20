@@ -73,11 +73,11 @@ public:
         return m_libraries.count( aNickname ) > 0;
     }
 
-    int LibraryHash( const wxString& aNickname ) const override
+    LIBRARY_REVISION LibraryRevision( const wxString& aNickname ) const override
     {
         m_queryCount++;
         auto found = m_hashes.find( aNickname );
-        return found == m_hashes.end() ? -1 : found->second;
+        return found == m_hashes.end() ? 0 : static_cast<LIBRARY_REVISION>( found->second );
     }
 
     std::vector<const LIB_SYMBOL*> LibrarySymbols( const wxString& aNickname ) const override

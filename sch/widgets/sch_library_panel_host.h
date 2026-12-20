@@ -22,6 +22,8 @@
 
 #include <wx/string.h>
 
+#include <libraries/library_revision.h>
+
 class LIB_ID;
 class LIB_SYMBOL;
 class TOOL_ACTION;
@@ -39,8 +41,9 @@ public:
     /// Whether the library manager has the library
     virtual bool LibraryExists( const wxString& aNickname ) const = 0;
 
-    /// The library manager's hash of the library, which changes when a symbol is added, deleted, renamed or edited
-    virtual int LibraryHash( const wxString& aNickname ) const = 0;
+    /// The library's revision (#864): the library manager's hash of it, which changes when a symbol is added, deleted,
+    /// renamed or edited. Compared only for equality
+    virtual LIBRARY_REVISION LibraryRevision( const wxString& aNickname ) const = 0;
 
     /// The symbols of the library as the library manager has them, the ones edited and not yet saved included
     virtual std::vector<const LIB_SYMBOL*> LibrarySymbols( const wxString& aNickname ) const = 0;

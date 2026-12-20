@@ -132,9 +132,10 @@ public:
         return m_frame.GetLibManager().LibraryExists( aNickname );
     }
 
-    int LibraryHash( const wxString& aNickname ) const override
+    LIBRARY_REVISION LibraryRevision( const wxString& aNickname ) const override
     {
-        return m_frame.GetLibManager().GetLibraryHash( aNickname );
+        // The hash as an opaque value: a different hash is a different value
+        return static_cast<LIBRARY_REVISION>( m_frame.GetLibManager().GetLibraryHash( aNickname ) );
     }
 
     std::vector<const LIB_SYMBOL*> LibrarySymbols( const wxString& aNickname ) const override

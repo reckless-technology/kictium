@@ -74,7 +74,6 @@ private:
 PANEL_SCH_LIBRARY::PANEL_SCH_LIBRARY( wxWindow* aParent, SCH_LIBRARY_PANEL_HOST& aHost ) :
         wxPanel( aParent ),
         m_host( &aHost ),
-        m_libraryHash( -1 ),
         m_sortColumn( SCH_LIBRARY_COLUMN::DESIGN_ITEM_ID ),
         m_isSortAscending( true ),
         m_maskBox( nullptr ),
@@ -198,11 +197,12 @@ void PANEL_SCH_LIBRARY::ReloadLibrary()
 
     std::vector<const LIB_SYMBOL*> symbols;
 
-    m_libraryHash = -1;
+    m_libraryRevision.reset();
 
     if( !m_library.IsEmpty() && m_host->LibraryExists( m_library ) )
     {
-        m_libraryHash = m_host->LibraryHash( m_library );
+        // Read before the symbols, so a change while they are read is found at the next follow, never missed
+        m_libraryRevision = m_host->LibraryRevision( m_library );
 
         // The library manager's symbols include the ones edited and not yet saved
         symbols = m_host->LibrarySymbols( m_library );
@@ -397,9 +397,9 @@ void PANEL_SCH_LIBRARY::FollowEditor()
         return;
     }
 
-    // A symbol added, deleted, renamed or described anew changes the library's hash
+    // A symbol added, deleted, renamed or described anew, wherever it was done, changes the library's revision (#864)
     if( !m_library.IsEmpty() && m_host->LibraryExists( m_library )
-        && m_host->LibraryHash( m_library ) != m_libraryHash )
+        && m_host->LibraryRevision( m_library ) != m_libraryRevision )
     {
         ReloadLibrary();
     }
