@@ -49,6 +49,7 @@
 #include <string_utils.h>
 #include <tool/tool_manager.h>
 #include <tools/edit_tool.h>
+#include <tools/outset_session_values.h>
 #include <tools/pcb_actions.h>
 #include <tools/pcb_selection_tool.h>
 #include <tools/pcb_tool_utils.h>
@@ -230,7 +231,8 @@ CONVERT_TOOL::CONVERT_TOOL() :
         PCB_TOOL_BASE( "pcb.Convert" ),
         m_selectionTool( nullptr ),
         m_menu( nullptr ),
-        m_frame( nullptr )
+        m_frame( nullptr ),
+        m_outsetValues( std::make_unique<OUTSET_SESSION_VALUES>() )
 {
     initUserSettings();
 }
@@ -239,6 +241,13 @@ CONVERT_TOOL::CONVERT_TOOL() :
 CONVERT_TOOL::~CONVERT_TOOL()
 {
     delete m_menu;
+}
+
+
+void CONVERT_TOOL::Reset( RESET_REASON aReason [[maybe_unused]] )
+{
+    // A newly loaded board starts the Outset dialog from its defaults, with this board's line width (#833)
+    m_outsetValues->FollowBoard( board(), IsFootprintEditor() );
 }
 
 
@@ -1440,31 +1449,10 @@ int CONVERT_TOOL::OutsetItems( const TOOL_EVENT& aEvent [[maybe_unused]] )
     ITEM_MODIFICATION_ROUTINE::CALLABLE_BASED_HANDLER change_handler( item_creation_handler, item_modification_handler,
                                                                       item_removal_handler );
 
-    // Persistent settings between dialog invocations
-    // Init with some sensible defaults
-    static OUTSET_ROUTINE::PARAMETERS outset_params_fp_edit{
-        pcbIUScale.mmToIU( 0.25 ), // A common outset value
-        false,
-        false,
-        true,
-        F_CrtYd,
-        frame.GetDesignSettings().GetLineThickness( F_CrtYd ),
-        pcbIUScale.mmToIU( 0.01 ),
-        false,
-    };
-
-    static OUTSET_ROUTINE::PARAMETERS outset_params_pcb_edit{
-        pcbIUScale.mmToIU( 1 ),
-        true,
-        true,
-        true,
-        Edge_Cuts, // Outsets often for slots?
-        frame.GetDesignSettings().GetLineThickness( Edge_Cuts ),
-        std::nullopt,
-        false,
-    };
-
-    OUTSET_ROUTINE::PARAMETERS& outset_params = IsFootprintEditor() ? outset_params_fp_edit : outset_params_pcb_edit;
+    // Remembered from one outset to the next on this board (OUTSET_SESSION_VALUES). Reset has normally seen the
+    // board already, when this does nothing; it makes sure the parameters are this board's before the dialog shows.
+    m_outsetValues->FollowBoard( board(), IsFootprintEditor() );
+    OUTSET_ROUTINE::PARAMETERS& outset_params = m_outsetValues->parameters;
 
     {
         DIALOG_OUTSET_ITEMS dlg( frame, outset_params );
