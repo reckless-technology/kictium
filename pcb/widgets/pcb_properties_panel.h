@@ -24,7 +24,6 @@
 #define PCB_PROPERTIES_PANEL_H
 
 #include <widgets/properties_panel.h>
-#include <widgets/placement_properties_session.h>
 
 class SELECTION;
 class BOARD;
@@ -39,7 +38,7 @@ class PG_FPID_EDITOR;
 class PG_URL_EDITOR;
 class wxButton;
 
-class PCB_PROPERTIES_PANEL : public PROPERTIES_PANEL, public PLACEMENT_PROPERTIES_HOST
+class PCB_PROPERTIES_PANEL : public PROPERTIES_PANEL
 {
 public:
     PCB_PROPERTIES_PANEL( wxWindow* aParent, PCB_BASE_EDIT_FRAME* aFrame );
@@ -52,32 +51,11 @@ public:
 
     PCB_BASE_EDIT_FRAME* GetFrame() const { return m_frame; }
 
-    /**
-     * Show the rows \a aRows builds under \a aTitle in place of the board's own properties, while a placement is
-     * paused (Altium's Tab, #298), with \a aTable below them when it is not empty (a pour's corners, #760). They show
-     * while nothing is selected, built again at each refresh (#906).
-     */
-    void ShowPlacementProperties( const wxString& aTitle, PLACEMENT_ROWS aRows, DOCUMENT_TABLE aTable = {} ) override;
-
-    /// Go back to the board's own properties.
-    void HidePlacementProperties() override;
-
-    /// True while the placement's properties are shown.
-    bool IsShowingPlacementProperties() const { return static_cast<bool>( m_placementRows ); }
-
-private:
-    wxString       m_placementTitle;
-    PLACEMENT_ROWS m_placementRows; ///< empty while no placement's properties are shown
-    DOCUMENT_TABLE m_placementTable;
-
 protected:
-    /// The board's own properties, shown while nothing is selected in the board editor
+    /// The board's own properties, shown while nothing is selected in the board editor (a paused placement's take
+    /// their place: PROPERTIES_PANEL::ShowPlacementProperties)
     DOCUMENT_PROPERTIES documentProperties() override;
     wxString            documentTitle() override;
-    DOCUMENT_TABLE      documentTable() override;
-
-    /// A placement's labels are shown whole, with the values given the rest: a paused pour's labels are long
-    bool doesFitLabelColumn() const override { return IsShowingPlacementProperties(); }
 
     void          rebuildProperties( const SELECTION& aSelection ) override;
     wxPGProperty* createPGProperty( const PROPERTY_BASE* aProperty ) const override;

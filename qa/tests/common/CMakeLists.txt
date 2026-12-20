@@ -138,6 +138,7 @@ set( QA_COMMON_SRCS
     test_project_archiver.cpp
     test_property.cpp
     test_properties_panel_edit.cpp
+    test_properties_panel_routing.cpp
     test_svg_plotter.cpp
     test_property_holder.cpp
     test_reporting.cpp

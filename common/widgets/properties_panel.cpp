@@ -255,15 +255,16 @@ PROPERTIES_PANEL::PROPERTIES_PANEL( wxWindow* aParent, EDA_BASE_FRAME* aFrame ) 
     Bind( wxEVT_PG_RIGHT_CLICK, &PROPERTIES_PANEL::onRightClick, this );
 
     Connect( wxEVT_CHAR_HOOK, wxKeyEventHandler( PROPERTIES_PANEL::onCharHook ), nullptr, this );
-    Connect( wxEVT_PG_CHANGED, wxPropertyGridEventHandler( PROPERTIES_PANEL::valueChanged ), nullptr, this );
-    Connect( wxEVT_PG_CHANGING, wxPropertyGridEventHandler( PROPERTIES_PANEL::valueChanging ), nullptr, this );
+    // The panel routes the grid's change events itself, so a subclass's handlers see only a selection's edits (#921)
+    Connect( wxEVT_PG_CHANGED, wxPropertyGridEventHandler( PROPERTIES_PANEL::onGridValueChanged ), nullptr, this );
+    Connect( wxEVT_PG_CHANGING, wxPropertyGridEventHandler( PROPERTIES_PANEL::onGridValueChanging ), nullptr, this );
     Connect( wxEVT_SHOW, wxShowEventHandler( PROPERTIES_PANEL::onShow ), nullptr, this );
 
     Bind( wxEVT_PG_COL_END_DRAG,
           [&]( wxPropertyGridEvent& )
           {
               // A fitted label column is not the user's choice of proportion, to keep for the other rows
-              if( !m_documentMode || !doesFitLabelColumn() )
+              if( !m_documentMode || !doesFitShownLabelColumn() )
                   m_splitter_key_proportion = static_cast<float>( m_grid->GetSplitterPosition() ) / m_grid->GetSize().x;
 
               positionCategoryButtons();
@@ -426,7 +427,7 @@ bool sameDocumentShape( const DOCUMENT_PROPERTIES& aLeft, const DOCUMENT_PROPERT
 
 bool PROPERTIES_PANEL::rebuildDocumentProperties( bool aIncludeInfo )
 {
-    DOCUMENT_PROPERTIES rows = documentProperties();
+    DOCUMENT_PROPERTIES rows = shownDocumentRows();
 
     if( rows.empty() )
         return false;
@@ -445,7 +446,7 @@ bool PROPERTIES_PANEL::rebuildDocumentProperties( bool aIncludeInfo )
                   wxS( "Two document rows share the key " ) + FirstDuplicateDocumentKey( rows ) );
 
     m_documentRows = std::move( rows );
-    m_caption->SetLabel( documentTitle() );
+    m_caption->SetLabel( shownDocumentTitle() );
 
     SUPPRESS_GRID_CHANGED_EVENTS raii( this );
 
@@ -640,6 +641,78 @@ bool PROPERTIES_PANEL::rebuildDocumentProperties( bool aIncludeInfo )
     refreshDocumentTable();
     positionRowControls();
     return true;
+}
+
+
+DOCUMENT_PROPERTIES PROPERTIES_PANEL::shownDocumentRows()
+{
+    // Built again at each refresh, so a paused placement's choices follow the document (#906)
+    return IsShowingPlacementProperties() ? m_placementRows() : documentProperties();
+}
+
+
+wxString PROPERTIES_PANEL::shownDocumentTitle()
+{
+    return IsShowingPlacementProperties() ? m_placementTitle : documentTitle();
+}
+
+
+DOCUMENT_TABLE PROPERTIES_PANEL::shownDocumentTable()
+{
+    return IsShowingPlacementProperties() ? m_placementTable : documentTable();
+}
+
+
+bool PROPERTIES_PANEL::doesFitShownLabelColumn() const
+{
+    // A placement's labels are shown whole, with the values given the rest: a paused pour's labels are long
+    return IsShowingPlacementProperties() || doesFitLabelColumn();
+}
+
+
+void PROPERTIES_PANEL::ShowPlacementProperties( const wxString& aTitle, PLACEMENT_ROWS aRows, DOCUMENT_TABLE aTable )
+{
+    m_placementTitle = aTitle;
+    m_placementRows = std::move( aRows );
+    m_placementTable = std::move( aTable );
+    UpdateData();
+}
+
+
+void PROPERTIES_PANEL::HidePlacementProperties()
+{
+    if( !IsShowingPlacementProperties() )
+        return;
+
+    m_placementRows = nullptr;
+    m_placementTable = {};
+    UpdateData();
+}
+
+
+void PROPERTIES_PANEL::onGridValueChanging( wxPropertyGridEvent& aEvent )
+{
+    // A document row has nothing to validate as it changes: a length that does not parse is refused when applied
+    if( m_documentMode )
+        return;
+
+    valueChanging( aEvent );
+}
+
+
+void PROPERTIES_PANEL::onGridValueChanged( wxPropertyGridEvent& aEvent )
+{
+    if( !m_documentMode )
+    {
+        valueChanged( aEvent );
+        return;
+    }
+
+    // A change the panel makes to its own rows is not an edit
+    if( m_SuppressGridChangeEvents > 0 )
+        return;
+
+    onDocumentValueChanged( aEvent );
 }
 
 
@@ -1452,7 +1525,7 @@ void PROPERTIES_PANEL::onCharHook( wxKeyEvent& aEvent )
 
 void PROPERTIES_PANEL::RecalculateSplitterPos()
 {
-    if( m_documentMode && doesFitLabelColumn() )
+    if( m_documentMode && doesFitShownLabelColumn() )
     {
         // Every label whole, and the values get the rest of the width
         if( int position = static_cast<PROPERTIES_PANEL_GRID*>( m_grid )->LabelColumnFitPosition(); position > 0 )
@@ -1651,7 +1724,7 @@ void PROPERTIES_PANEL::clearRowControls()
 
 void PROPERTIES_PANEL::refreshDocumentTable()
 {
-    DOCUMENT_TABLE table = documentTable();
+    DOCUMENT_TABLE table = shownDocumentTable();
     bool           wasShown = m_table->IsShown();
 
     if( table.IsEmpty() )
