@@ -18,7 +18,7 @@
 
 /**
  * @file test_schematic_behaviors.cpp
- * The schematic behaviors of the Altium-style (design note, 5.9) as the decisions they come down
+ * The schematic behaviors of the Altium-style (design note, #schematic) as the decisions they come down
  * to: the text of the next repeated label and the nudge keys.
  */
 

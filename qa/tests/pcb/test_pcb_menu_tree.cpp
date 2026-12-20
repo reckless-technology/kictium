@@ -32,8 +32,8 @@
 
 #include "../common/menu_tree_checks.h"
 
-// The PCB editor's menu tree for the Altium-style profile (Altium-style note, 5.4 and 6.3). The rows are the
-// note's table 6.3 rows marked "=", carried by hand: the names are the registered names the table gives.
+// The PCB editor's menu tree for the Altium-style profile (Altium-style note, #menus-as-data and #pcb-sequences). The
+// rows are the note's table 6.3 rows marked "=", carried by hand: the names are the registered names the table gives.
 
 namespace
 {

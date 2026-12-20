@@ -28,7 +28,7 @@
 #include <lset.h>
 
 /**
- * The decisions behind the layer tab bar that need no window (Altium-style note, 5.7): which tabs there are and
+ * The decisions behind the layer tab bar that need no window (Altium-style note, #pcb-views): which tabs there are and
  * in what order, whether the bar is shown, and what each right-click command does to the visible layers. The widget
  * asks these on every repaint and keeps nothing of the answers.
  */
@@ -59,7 +59,7 @@ bool IsLayerTabBarShown( int aSetting );
 /// The value to store when the View menu item is chosen: the opposite of what is showing now, stored explicitly.
 int ToggledLayerTabBarSetting( int aSetting );
 
-/// The groups of layers the Hide Layers and Show Layers submenus act on (Altium-style note, 5.7).
+/// The groups of layers the Hide Layers and Show Layers submenus act on (Altium-style note, #pcb-views).
 enum class LAYER_TAB_SET
 {
     COPPER,

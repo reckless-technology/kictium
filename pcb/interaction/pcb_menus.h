@@ -25,8 +25,8 @@
 #include <menu_def.h>
 
 /**
- * The PCB editor's menu bar as a tree (Altium-style note, 5.4 and
- * 6.3). Built on each call, so the labels follow the language.
+ * The PCB editor's menu bar as a tree (Altium-style note, #menus-as-data and
+ * #pcb-sequences). Built on each call, so the labels follow the language.
  */
 MENU_DEF PcbMenuBar();
 

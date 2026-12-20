@@ -18,7 +18,7 @@
 
 /**
  * @file test_in_place_editing.cpp
- * The decisions behind editing schematic text in place (design note, 5.9, step 11) that are plain functions: the
+ * The decisions behind editing schematic text in place (design note, #schematic, step 11) that are plain functions: the
  * slow second click that starts the edit.
  */
 

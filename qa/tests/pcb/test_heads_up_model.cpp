@@ -18,7 +18,7 @@
 
 /**
  * @file test_heads_up_model.cpp
- * The heads-up display of the Altium-style (design note, 5.7) without a window: what it says for a
+ * The heads-up display of the Altium-style (design note, #pcb-views) without a window: what it says for a
  * state, in each unit; its routing line from the router's own settings; the delta after a local origin reset; the item
  * under a point; its setting; and the actions and keys behind Shift+H, Shift+G and Insert.
  */

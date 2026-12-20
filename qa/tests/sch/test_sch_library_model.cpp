@@ -26,8 +26,8 @@
 #include <lib_symbol.h>
 #include <widgets/sch_library_model.h>
 
-// What the symbol editor's SCH Library panel lists (#303, Altium-style note 5.21): a row per symbol with its Design
-// Item ID and description, in the library tree's order.
+// What the symbol editor's SCH Library panel lists (#303, Altium-style note, #symbol-editor): a row per symbol with its
+// Design Item ID and description, in the library tree's order.
 
 namespace
 {

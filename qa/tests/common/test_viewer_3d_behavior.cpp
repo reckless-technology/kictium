@@ -25,8 +25,8 @@
 #include <hotkey_defaults.h>
 #include <tool/tool_event.h>
 
-// The 3D viewer's mouse (docs/reckless/altium-style.md, 5.10, step 10) as a function of the buttons held, and the
-// keys of the default table that belong to it.
+// The 3D viewer's mouse (docs/reckless/altium-style.md#three-d-viewer, step 10) as a function of the buttons held, and
+// the keys of the default table that belong to it.
 
 BOOST_AUTO_TEST_SUITE( Viewer3DBehavior )
 

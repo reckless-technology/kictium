@@ -108,9 +108,9 @@ private:
 
 
 /**
- * The key-sequence hint drawn by the program instead of by the toolkit's native menu (Altium-style note, 5.3),
- * for macOS, whose native menus run a modal loop that gives the key-sequence engine no keys and fire a bare-letter key
- * equivalent anywhere in the menu tree.
+ * The key-sequence hint drawn by the program instead of by the toolkit's native menu (Altium-style note,
+ * #key-sequences), for macOS, whose native menus run a modal loop that gives the key-sequence engine no keys and fire a
+ * bare-letter key equivalent anywhere in the menu tree.
  *
  * It is a popup window that never takes keyboard focus, so keys keep reaching the frame's own key path, where the
  * engine sees them exactly as it does when a sequence is typed fast. A key that does arrive here is handed back to that

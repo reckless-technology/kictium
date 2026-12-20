@@ -25,9 +25,9 @@
 #include <menu_def.h>
 
 /**
- * The footprint editor's menu bar as a tree (Altium-style note, 5.4 and 5.11): Altium's PcbLib editor has File, Edit,
- * View, Project, Place, Tools, Reports, Window and Help, with no Design and no Route menu. The frame adds Help. Built
- * on each call, so the labels follow the language.
+ * The footprint editor's menu bar as a tree (Altium-style note, #menus-as-data and #panels-and-toolbars): Altium's
+ * PcbLib editor has File, Edit, View, Project, Place, Tools, Reports, Window and Help, with no Design and no Route
+ * menu. The frame adds Help. Built on each call, so the labels follow the language.
  */
 MENU_DEF FootprintMenuBar();
 

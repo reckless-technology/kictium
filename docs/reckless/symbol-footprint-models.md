@@ -1,8 +1,8 @@
 # Several footprint models per symbol (design note, #303)
 
 Nothing here is built yet: this note is for deciding. Altium lets one schematic symbol carry several footprint models
-and choose one; Kictium's symbol editor shows a symbol's models in its Editor pane (Altium-style note 5.21). It asks
-what Kictium should store for that, what reads it, and what changes.
+and choose one; Kictium's symbol editor shows a symbol's models in its Editor pane (Altium-style note, #symbol-editor).
+It asks what Kictium should store for that, what reads it, and what changes.
 
 ## What Altium does
 

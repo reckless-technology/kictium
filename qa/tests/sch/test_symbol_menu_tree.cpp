@@ -28,8 +28,8 @@
 
 #include "../common/menu_tree_checks.h"
 
-// The symbol editor's menu tree (Altium-style note, 5.4 and 5.21): the menu bar of Altium's SchLib editor, as captured,
-// and the Tools entries KiCad can do. The rows are the keys of the entries, carried by hand.
+// The symbol editor's menu tree (Altium-style note, #menus-as-data and #symbol-editor): the menu bar of Altium's SchLib
+// editor, as captured, and the Tools entries KiCad can do. The rows are the keys of the entries, carried by hand.
 
 namespace
 {

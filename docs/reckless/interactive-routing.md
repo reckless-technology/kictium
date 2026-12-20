@@ -14,7 +14,8 @@ it. The measure is friction while routing (keystrokes, stops, surprises, waiting
 
 It does not repeat what is already written down:
 
-- the routing keys and what each was bound to: `altium-style.md` 5.8 and 6.7, and #218 for the keys still open;
+- the routing keys and what each was bound to: `altium-style.md#routing` and `#keys-by-command`, and #218 for the keys
+  still open;
 - undo granularity: #300;
 - component placing and moving, including Component Re-route: #205;
 - the interaction profile as a whole: #133.
@@ -74,7 +75,7 @@ The router is KiCad's push-and-shove router in `pcbnew/router/`. The pieces this
 A good deal of Altium-style routing is already in place and is not a gap: the starting mode is Shove; `Space`,
 `Shift+Space`, `Shift+R`, `Backspace`, `Tab`, `1`, `2`, `3`, `4`, `9`, `Shift+W`, `Shift+V`, `Shift+D`, `Shift+G`,
 `Ctrl+Shift+G`, `Shift+A`, `Shift+T`, `Shift+C`, `Shift+B`, `Shift+6`, `Ctrl+L`, the numpad layer keys,
-`Ctrl+Shift`+wheel and `Ctrl`+click all do something sensible (`altium-style.md` 5.8); the heads-up display has two
+`Ctrl+Shift`+wheel and `Ctrl`+click all do something sensible (`altium-style.md#routing`); the heads-up display has two
 routing lines; pick-up of the starting track's width is on; `Shift+F1` lists the keys of the running command.
 
 ## 4. The areas
@@ -126,7 +127,7 @@ display says the mode while dragging (R3).
 
 **Altium.** The heads-up display and the status bar show the conflict mode, corner style, gloss effort, width mode,
 via size mode and via type while routing (D, [interactive]); `Shift+F1` lists the keys of the running command (C,
-seen earlier in the program per `altium-style.md` section 2, not found in the pages read).
+seen earlier in the program per `altium-style.md#studied`, not found in the pages read).
 
 **Kictium now.** `ROUTER_TOOL::updateHeadsUpRoute` fills `HEADS_UP_ROUTE` (mode, corner mode, look-ahead, width and
 its source, via size and its source, the two layers, net name, net length, segment length, the pair's gap) only while
@@ -232,7 +233,7 @@ source follow.
 ### 4.5 Layer changes and vias while routing
 
 **Altium.** Numpad `+` and `-`, `*`, `Ctrl+Shift`+wheel and `Ctrl+L` change layer and add a via sized by the via rule
-(D, [interactive]); `2` adds a via and stays (C; seen earlier, `altium-style.md` 5.8); `6` cycles the via types
+(D, [interactive]); `2` adds a via and stays (C; seen earlier, `altium-style.md#routing`); `6` cycles the via types
 possible for the layer change and `8` lists them (D); clicking a connection line switches to its layer (D).
 
 **Kictium now.** All the layer keys and the wheel are built (`handleLayerSwitch`, `onViaCommand`,
@@ -328,7 +329,7 @@ resized through the global track and via edit dialog, which does not move them t
 **R8. Retrace Selected.** The selected routes take the width the rules give them now (and a pair its gap), pushing
 neighbors as Shove would, as one undo step; what cannot be made legal is left and listed. *Done when:* a router-level
 test widens a track beside a neighbor and the neighbor moves, a blocked case is reported, and the command sits where
-`altium-style.md` 6.3 puts it in the Route menu.
+`altium-style.md#pcb-sequences` puts it in the Route menu.
 
 ### 4.9 Live DRC feedback while routing
 
@@ -377,7 +378,7 @@ and pair skew, as generator objects that stay editable (`generators/pcb_tuning_p
 chamfered corners (`pns_meander.h:MEANDER_STYLE`). The target comes from the length, net chain length and skew
 constraints, in length or in delay, or from the pattern's own settings when the rules are overridden (the block that
 evaluates `LENGTH_CONSTRAINT` and `SKEW_CONSTRAINT` in `pcb_tuning_pattern.cpp`). The amplitude, spacing and miter
-keys are bound (`altium-style.md` 5.8). `Shift+A` in a route finishes it and hands over to the tuner.
+keys are bound (`altium-style.md#routing`). `Shift+A` in a route finishes it and hands over to the tuner.
 
 **Gap.**
 

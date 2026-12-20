@@ -192,7 +192,7 @@ public:
 
     /**
      * Whether high contrast leaves \a aItem undimmed and shown for being a through-hole pad or a through via, which
-     * stays fully visible in the dimmed and hidden single-layer modes, as in Altium (5.7).
+     * stays fully visible in the dimmed and hidden single-layer modes, as in Altium (Altium-style note, #pcb-views).
      */
     bool IsThroughHoleKept( const BOARD_ITEM* aItem ) const;
 

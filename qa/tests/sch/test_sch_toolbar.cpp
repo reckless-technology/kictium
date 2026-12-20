@@ -25,7 +25,7 @@
 
 #include "../common/toolbar_checks.h"
 
-// The schematic editor's drawing toolbar (Active Bar order, note 5.11).
+// The schematic editor's drawing toolbar (Active Bar order, note, #panels-and-toolbars).
 
 namespace
 {

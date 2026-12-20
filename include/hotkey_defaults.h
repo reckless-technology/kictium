@@ -87,8 +87,8 @@ DEFAULT_HOTKEY_LAYER BuildHotKeyLayerFromText( const std::string& aTableText );
  * (a hotkey editor that lists the actions of several).
  *
  * An action of the active tool (\a aIsContextAction) keeps its key where a root takes it, because inside its command
- * it wins: Altium's rule that in-command keys win, which is why the roots are real actions (note, 5.3). Only a table
- * entry for the action itself changes it.
+ * it wins: Altium's rule that in-command keys win, which is why the roots are real actions (note, #key-sequences). Only
+ * a table entry for the action itself changes it.
  */
 std::pair<int, int> ApplyHotKeyLayer( const DEFAULT_HOTKEY_LAYER& aLayer, const std::string& aActionName,
                                       std::pair<int, int> aBaseKeys, const std::string& aEditorScope = std::string(),

@@ -29,7 +29,7 @@
 #include <lset.h>
 
 /**
- * The draw order that follows the board's layer stack (Altium-style note, 5.7), as Altium draws it: the overlays
+ * The draw order that follows the board's layer stack (Altium-style note, #pcb-views), as Altium draws it: the overlays
  * and the solder mask over the copper, the active copper layer over the other copper layers, which follow in stack order
  * from the side being viewed. It needs no window: it says which view layers go in which order, and the canvas applies it.
  */

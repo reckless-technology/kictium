@@ -26,7 +26,7 @@
 #include <wx/colour.h>
 #include <wx/font.h>
 
-// The rows of the key-sequence hint popup (Altium-style note, 5.3), on a small synthetic tree.
+// The rows of the key-sequence hint popup (Altium-style note, #key-sequences), on a small synthetic tree.
 
 namespace
 {

@@ -238,7 +238,7 @@ MENU_DEF PcbMenuBar()
 {
     using M = MENU_DEF;
 
-    // The entries follow the Altium-style note, 6.3: the letter of an entry is the letter that follows the
+    // The entries follow the Altium-style note, #pcb-sequences: the letter of an entry is the letter that follows the
     // menu's own in the note's key sequence, so the key-sequence engine can read this tree.
 
     M file = M::Submenu(
@@ -594,9 +594,9 @@ const std::vector<MENU_OMISSION>& PcbMenuOmissions()
 {
     static const std::vector<MENU_OMISSION> omissions = {
         { "P P", "pcb.PadTool.placePad", "Pad: placed in the footprint editor only" },
-        { "P B, P O, T B", nullptr, "3D bodies: new (note, 5.10)" },
+        { "P B, P O, T B", nullptr, "3D bodies: new (note, #three-d-viewer)" },
         { "U U N, U U C, U U O", nullptr, "Un-Route net, connection, component: new composite actions" },
-        { "G", nullptr, "Snap grid popup: new, small (5.7)" },
+        { "G", nullptr, "Snap grid popup: new, small (note, #pcb-views)" },
         { "O D, Ctrl+D", nullptr, "View Options: new, small" },
         { "S X, S -, Tab, Shift+Tab", nullptr,
           "Select next and Select overlapped: KiCad has no step from the selection to the next connected or overlapped "

@@ -31,7 +31,7 @@ class wxMenu;
 
 
 /**
- * The layer tab bar docked under the canvas of the PCB and footprint editors (Altium-style note, 5.7).
+ * The layer tab bar docked under the canvas of the PCB and footprint editors (Altium-style note, #pcb-views).
  *
  * A swatch in the active layer's color opens the layer presets. After it come one tab per visible layer in stack order,
  * each a color chip and the layer's name; the active tab is bold, drawn on a lighter background and underlined, so it

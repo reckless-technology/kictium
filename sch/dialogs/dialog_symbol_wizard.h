@@ -37,10 +37,10 @@ class wxSpinCtrl;
 class wxSpinEvent;
 
 /**
- * Altium's Symbol Wizard (Tools > Symbol Wizard, Altium-style note 5.21): the Number of Pins and the Layout Style, the
- * pin grid (Position, Group, Display Name, Designator, Electrical Type, Description, Side), Smart Paste (Ctrl+Shift+V),
- * a live preview, and Place with its menu (Place Symbol, Place New Symbol, Place New Part). What it edits is
- * symbol_wizard_model.h's.
+ * Altium's Symbol Wizard (Tools > Symbol Wizard, Altium-style note, #symbol-editor): the Number of Pins and the Layout
+ * Style, the pin grid (Position, Group, Display Name, Designator, Electrical Type, Description, Side), Smart Paste
+ * (Ctrl+Shift+V), a live preview, and Place with its menu (Place Symbol, Place New Symbol, Place New Part). What it
+ * edits is symbol_wizard_model.h's.
  */
 class DIALOG_SYMBOL_WIZARD : public DIALOG_SHIM
 {

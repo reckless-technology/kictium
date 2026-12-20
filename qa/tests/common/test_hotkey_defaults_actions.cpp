@@ -27,7 +27,7 @@
 #include <tool/tool_event.h>
 #include <tool/tool_action.h>
 
-// Every action the default table names is an action this program registers (Altium-style note, section 8). This
+// Every action the default table names is an action this program registers (Altium-style note, #testing). This
 // file is built into each QA executable that links actions, with the action name prefixes that executable owns in
 // HOTKEY_DEFAULTS_QA_PREFIXES: a table also names the other editors' actions, and they are checked where those are
 // linked.

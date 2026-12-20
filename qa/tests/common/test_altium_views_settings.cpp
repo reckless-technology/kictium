@@ -18,8 +18,8 @@
 
 /**
  * @file test_altium_views_settings.cpp
- * The settings side of the Altium-style profile's views (design note, 5.7): the mask level steps and stops at both
- * ends, the two Kictium 2D color themes are built in and carry Altium's colors, Kictium Transparent 2D becomes an
+ * The settings side of the Altium-style profile's views (design note, #pcb-views): the mask level steps and stops at
+ * both ends, the two Kictium 2D color themes are built in and carry Altium's colors, Kictium Transparent 2D becomes an
  * editor's theme once and never again, a retired theme key moves to it, choosing a preset sets a theme and five
  * opacities, and a new project's opacities follow the profile.
  */

@@ -33,7 +33,8 @@
 #include "../common/context_menu_checks.h"
 #include "../common/menu_tree_checks.h"
 
-// The schematic editor's right-click tree for the Altium-style profile (Altium-style note, 5.4 and 6.6)
+// The schematic editor's right-click tree for the Altium-style profile (Altium-style note, #menus-as-data and
+// #right-click-menus)
 
 using namespace CONTEXT_MENU_CHECKS;
 

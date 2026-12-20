@@ -25,9 +25,9 @@
 #include <menu_def.h>
 
 /**
- * The symbol editor's menu bar as a tree (Altium-style note, 5.4 and 5.21): Altium's SchLib editor has the schematic
- * editor's menus without Design and Simulate. The frame adds Help. Built on each call, so the labels follow the
- * language.
+ * The symbol editor's menu bar as a tree (Altium-style note, #menus-as-data and #symbol-editor): Altium's SchLib editor
+ * has the schematic editor's menus without Design and Simulate. The frame adds Help. Built on each call, so the labels
+ * follow the language.
  */
 MENU_DEF SymbolMenuBar();
 

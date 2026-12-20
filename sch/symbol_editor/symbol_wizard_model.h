@@ -31,9 +31,9 @@ class LIB_SYMBOL;
 class SCH_ITEM;
 
 /**
- * What Altium's Symbol Wizard (Tools > Symbol Wizard, Altium-style note 5.21) edits and makes, with no window: a list
- * of pins, a layout style that puts them on the body's sides, Smart Paste from a spreadsheet, and the pins and body it
- * places.
+ * What Altium's Symbol Wizard (Tools > Symbol Wizard, Altium-style note, #symbol-editor) edits and makes, with no
+ * window: a list of pins, a layout style that puts them on the body's sides, Smart Paste from a spreadsheet, and the
+ * pins and body it places.
  */
 
 /// The Layout Style drop-down, in Altium's order.

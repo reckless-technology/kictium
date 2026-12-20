@@ -216,8 +216,9 @@ public:
 
     /**
      * Copy or move the symbol worked on to a library chosen in the Destination Library dialog (Altium's Copy Component
-     * and Move Component, note 5.21). Move saves the destination with the symbol, then removes it from its source,
-     * which is left to be saved; a base symbol of others, or one in a library that cannot be changed, is not moved.
+     * and Move Component, note, #symbol-editor). Move saves the destination with the symbol, then removes it from its
+     * source, which is left to be saved; a base symbol of others, or one in a library that cannot be changed, is not
+     * moved.
      */
     void CopySymbolToLibrary( bool aIsMove );
 
@@ -299,11 +300,12 @@ public:
     void AddPanelsFollower( wxWindow* aOwner, const std::function<void()>& aFollow );
     void RemovePanelsFollower( wxWindow* aOwner );
 
-    /// Tools > Model Manager: the library's symbols and the models of the one chosen (Altium-style note, 5.21).
+    /// Tools > Model Manager: the library's symbols and the models of the one chosen (Altium-style note,
+    /// #symbol-editor).
     void ShowModelManager();
 
     /**
-     * Tools > Document Options: the Properties panel shows the Library Options (Altium-style note, 5.21), the
+     * Tools > Document Options: the Properties panel shows the Library Options (Altium-style note, #symbol-editor), the
      * selection filter, units, grid, snapping and the View options, until something is selected or another symbol is
      * opened.
      */

@@ -35,8 +35,8 @@
 #include <tool/actions.h>
 #include <tool/tool_action.h>
 
-// The 3D viewer's part of the Altium-style profile (docs/reckless/altium-style.md, 5.10, step 10): its actions,
-// their keys under each profile, the camera's two new presets, and the live refresh setting.
+// The 3D viewer's part of the Altium-style profile (docs/reckless/altium-style.md#three-d-viewer, step 10): its
+// actions, their keys under each profile, the camera's two new presets, and the live refresh setting.
 
 namespace
 {

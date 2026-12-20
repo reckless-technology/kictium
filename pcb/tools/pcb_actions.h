@@ -202,7 +202,8 @@ public:
     /// Activation of the edit tool
     static TOOL_ACTION properties;
 
-    /// Context aliases of the Altium-style behavior (note 5.5), as in SCH_ACTIONS: keys for the move and placement loops
+    /// Context aliases of the Altium-style behavior (note, #in-command-keys), as in SCH_ACTIONS: keys for the move and
+    /// placement loops
     static TOOL_ACTION rotateCcwWhileMoving;
     static TOOL_ACTION rotateCwWhileMoving;
     static TOOL_ACTION flipWhileMoving;
@@ -218,7 +219,7 @@ public:
     static TOOL_ACTION rotateCwWhilePlacing;
     static TOOL_ACTION flipWhilePlacing;
 
-    /// Context aliases of the length tuner's keys (note 5.8): the drawing tool runs the tuner
+    /// Context aliases of the length tuner's keys (note, #routing): the drawing tool runs the tuner
     static TOOL_ACTION amplDecreaseWhileTuning;
     static TOOL_ACTION amplIncreaseWhileTuning;
     static TOOL_ACTION spacingDecreaseWhileTuning;
@@ -344,7 +345,7 @@ public:
     static TOOL_ACTION routerContinueFromEnd;
     static TOOL_ACTION routerAttemptFinish;
 
-    /// Router keys of the Altium-style profile (note 5.8): context aliases of the router tool that run the global
+    /// Router keys of the Altium-style profile (note, #routing): context aliases of the router tool that run the global
     /// action they forward to, so that the key means something else idle, and toggles and menus that are new
     static TOOL_ACTION cycleRouterModeWhileRouting;
 
@@ -638,7 +639,7 @@ public:
     static TOOL_ACTION resetErrorMarkers; ///< Tools > Reset Error Markers: delete the DRC markers
     static TOOL_ACTION browseViolations;  ///< Show the Messages panel on the DRC violations
 
-    /// Roots of the Altium-style key sequences that only the PCB editor has (Altium-style note, 5.3)
+    /// Roots of the Altium-style key sequences that only the PCB editor has (Altium-style note, #key-sequences)
     static TOOL_ACTION sequenceRoute;
     static TOOL_ACTION sequenceNets;
     static TOOL_ACTION predefinedSizes;
@@ -659,8 +660,8 @@ public:
     static TOOL_ACTION showLayersManager;
     static TOOL_ACTION showLayerTabBar;
 
-    // Heads-up display (Altium-style note, 5.7). resetHeadsUpDelta gives the Altium-style profile a key of its own
-    // for common.Control.resetLocalCoords, which is common and would take the key in every editor
+    // Heads-up display (Altium-style note, #pcb-views). resetHeadsUpDelta gives the Altium-style profile a key of its
+    // own for common.Control.resetLocalCoords, which is common and would take the key in every editor
     static TOOL_ACTION toggleHeadsUp;
     static TOOL_ACTION toggleHeadsUpFollow;
     static TOOL_ACTION resetHeadsUpDelta;
@@ -711,8 +712,8 @@ public:
     static TOOL_ACTION loadFpFromBoard;
     static TOOL_ACTION saveFpToBoard;
 
-    /// Footprint editor: the PCB Library panel (Altium-style note, 5.11), and the Tools commands of Altium's PcbLib
-    /// editor that KiCad has an equivalent of
+    /// Footprint editor: the PCB Library panel (Altium-style note, #panels-and-toolbars), and the Tools commands of
+    /// Altium's PcbLib editor that KiCad has an equivalent of
     static TOOL_ACTION showPcbLibraryPanel;
     static TOOL_ACTION manage3DBodies;
     static TOOL_ACTION ipcFootprintWizard;
