@@ -412,7 +412,7 @@ prefix.
 
 A vcpkg build finds vcpkg's own interpreter (`<vcpkg_installed>\x64-windows\tools\python3\python.exe`), which has no
 pytest, so `qa_cli` fails with `No module named pytest`. The suite only runs `kictium-cli` and imports nothing from the
-build, so any Python 3 will do, as the hosted `windows` CI job shows with the runner's own:
+build, so any Python 3 will do, as the `windows` CI job shows with the runner's own:
 
 ```
 python -m venv <venv>
@@ -483,51 +483,28 @@ The whole tree is formatted, not only changed lines (#567): every file `.gitattr
 
 ## CI
 
-`.github/workflows/ci.yml` and `weekly.yml`. `ci.yml` runs on the organization's own machines: `linux` on
-`[self-hosted, Linux, X64]` (#581), `windows` on `[self-hosted, Windows, X64]` and `macos` on
-`[self-hosted, macOS, ARM64, mac-0]` (#602), one heavy job per machine, and `changes` and `checks` on the short-job
-runners (`light`). Every weekly job still runs on GitHub's hosted runners. The medians in the first table below were
-measured 2026-12-03 on hosted runners, from the Actions run history (`gh run view --json jobs`, job start to
-completion), and are the baseline for the move.
+`.github/workflows/ci.yml` and `weekly.yml`. Which jobs run on which machines, what runs on a pull request, by hand
+and on a push to `reckless/main`, the documentation-only skip and how runs supersede each other are in `ci.yml`'s
+header, the one place they are kept; this section keeps what the header leaves out.
 
-- **Every pull request:** `checks` (source checks, formatting of the whole tree, metadata) and `linux` (build with
-  warnings as errors, every ctest test except the UI suite, then the UI smoke suite, its cases side by side, each in
-  its own Xvfb).
-- **By hand** (`gh workflow run ci.yml --ref <branch>`): those two plus `windows` and `macos`. Neither of the last two
-  runs on a pull request. An integration batch gets a run by hand on its branch before it lands, so a Windows or macOS
-  break shows before the merge.
-- **A push to `reckless/main` runs nothing** (#613). A batch lands through a pull request as the identical tree its run
-  by hand passed, so a push run would only repeat it. Anything that reaches `reckless/main` another way (the upstream
-  rebase below) gets a run by hand on `reckless/main` afterward.
-- **Documentation or whitespace alone builds nothing** (#563). A first job, `changes`, classifies the change with
-  `.github/scripts/classify-changes.py`; when every file is documentation or a whitespace-only edit, `linux`, `windows`
-  and `macos` are skipped, which counts as passed. Documentation is `docs/`, Markdown outside `calc/`, `pcb/` and `sch/`
-  (whose help text is compiled into headers); not `NOTICE` or `LICENSE*`, which the configure reads into the installer's
-  license text. A whitespace-only edit is a C, C++, Objective-C++ or CMake file whose change is only the amount of
-  whitespace and blank lines, with no quote or backslash on a changed line and no raw string in the file. Python, YAML
-  and data files are always code. `checks` runs every time, and a run by hand builds everything. The script's docstring
-  has the rules, and `.github/scripts/test_classify_changes.py` tests them.
-- **Weekly** (Saturday 03:17 UTC, and by hand): CodeQL, a build with the newest GCC, AddressSanitizer with
-  UndefinedBehaviorSanitizer, ThreadSanitizer and valgrind. Report only.
+- **Documentation or whitespace alone builds nothing** (#563): the rules of what counts are in the docstring of
+  `.github/scripts/classify-changes.py`, and `.github/scripts/test_classify_changes.py` tests them. `NOTICE` and
+  `LICENSE*` are not documentation: the configure reads them into the installer's license text.
+- **Weekly** (`weekly.yml`, Saturday 03:17 UTC, and by hand, on GitHub's hosted runners): CodeQL, a build with the
+  newest GCC, AddressSanitizer with UndefinedBehaviorSanitizer, ThreadSanitizer and valgrind. Report only.
 
-Toolchains:
+What the header does not say about the toolchains:
 
-- `linux`: our Linux machines (Ubuntu 24.04 based), clang 20, ccache, `-g1`. `KICAD_WERROR` defaults on under clang,
-  so warnings are errors.
-- `windows`: our Windows machine (Windows 11), Visual Studio Build Tools 2026 with MSVC 14.52, the same compiler as the
-  hosted `windows-2025-vs2026` image, `/W4` with warnings as errors (the MSVC default); vcpkg in manifest mode at a
-  pinned tool commit (`VCPKG_COMMIT`), its binary archives kept on the machine; ccache. It builds `RelWithDebInfo`'s
-  optimization with no debug information (`CMAKE_MSVC_DEBUG_INFORMATION_FORMAT` empty: no `/Z7` or `/Zi`, no `/DEBUG`
-  link); see "Caches" below.
-- `macos`: our arm64 Mac, which runs a newer macOS than the hosted `macos-15` image. The job sets `DEVELOPER_DIR` to
-  the machine's Xcode for itself (the machine's own `xcode-select` stays on the Command Line Tools, which other
-  repositories' jobs use), so it compiles with Xcode's Apple clang and SDK, newer than the hosted image's, and
-  `KICAD_HOUSE_THEME` finds Xcode's `actool` for the accent color. Homebrew dependencies; ccache; `-g1`. It sets
-  `KICAD_WERROR=ON` explicitly. Its deployment target is still 15.0 (`MACOS_MIN_VERSION`), whatever the machine runs.
-
-Scheduling: a run by hand is never canceled once running. The concurrency group holds one running and one pending
-run per branch, so a newer run by hand replaces a pending one, which ends `cancelled` without starting a job. A new
-pull request run cancels the previous one for the same pull request.
+- `linux`: `KICAD_WERROR` defaults on under clang, so warnings are errors.
+- `windows`: Visual Studio Build Tools 2026 with MSVC 14.52, the same compiler as the hosted `windows-2025-vs2026`
+  image; `/W4` with warnings as errors (the MSVC default); vcpkg at a pinned tool commit (`VCPKG_COMMIT`), its binary
+  archives kept on the machine. It builds `RelWithDebInfo`'s optimization with no debug information
+  (`CMAKE_MSVC_DEBUG_INFORMATION_FORMAT` empty: no `/Z7` or `/Zi`, no `/DEBUG` link); see "Windows debug information"
+  below.
+- `macos`: the job sets `DEVELOPER_DIR` to the machine's Xcode for itself (the machine's own `xcode-select` stays on
+  the Command Line Tools, which other repositories' jobs use), so it compiles with Xcode's Apple clang and SDK, and
+  `KICAD_HOUSE_THEME` finds Xcode's `actool` for the accent color. It sets `KICAD_WERROR=ON` explicitly. Its deployment
+  target is 15.0 (`MACOS_MIN_VERSION`), whatever the machine runs.
 
 Caches: every job keeps everything on the machine that runs it, shared by every branch, so nothing is restored from
 or saved to the Actions cache, and each install step installs only what is missing:
@@ -559,8 +536,8 @@ or saved to the Actions cache, and each install step installs only what is missi
 - A run by hand with `fresh` deletes the kept windows and macos build trees first; the caches stay. A kept tree keeps
   its CMake cache, so every configure passes every setting.
 
-Linux and macOS objects use `-g1`, about a tenth of `-g`'s size. `ci.yml` no longer uses the Actions cache, so it asks
-for no `actions: write` permission; `.github/scripts/prune-caches.sh` is left for a workflow that does.
+`ci.yml` no longer uses the Actions cache, so it asks for no `actions: write` permission;
+`.github/scripts/prune-caches.sh` is left for a workflow that does.
 
 Windows debug information (#426). Until 2026-12-05 the job compiled with `/Zi`, which ccache refuses, so not one
 Windows compile was cached and a cold build ran past its step limit. With `/Z7`, which ccache takes, the object set
@@ -574,13 +551,6 @@ build, not from CI.
 Every Linux job's apt calls retry (`Acquire::Retries=5`, 60-second timeouts), because run 46425132873 failed in
 "Install dependencies" on 503s from the Ubuntu security mirror. The dependencies action installs only the packages
 that are missing, so on our machines, which keep them, it does not touch apt at all.
-
-| Job | Runs measured | Median | Range |
-|---|---|---|---|
-| `linux`, pull requests | last 5 successful | 82.9 min | 77.8 to 106.8 |
-| `checks`, pull requests | last 5 successful | 6.2 min | 3.5 to 9.4 |
-| `windows`, `reckless/main` | last 5 completed | 204.3 min | 132.1 to 204.4 (one passed, four failed) |
-| `macos`, `reckless/main` | last 5 completed | 86.7 min | 76.0 to 92.2 (all failed) |
 
 On our machines (#602, measured 2026-12-10, job start to completion; macOS on a proof branch with `KICAD_HOUSE_THEME`
 off, since the Mac had no Xcode):
