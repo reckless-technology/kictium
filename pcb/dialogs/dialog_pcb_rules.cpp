@@ -52,6 +52,7 @@
 #include <drc/rule_editor/drc_re_numeric_input_constraint_data.h>
 #include <drc/rule_editor/drc_rule_texts.h>
 #include <drc/rule_editor/drc_rule_document.h>
+#include <drc/rule_editor/drc_rules_import.h>
 #include <drc/rule_editor/drc_rule_editor_utils.h>
 #include <drc/rule_editor/drc_rule_wizard.h>
 #include <eda_units.h>
@@ -1455,59 +1456,19 @@ void DIALOG_PCB_RULES::applyPriority( int aGridRow, int aPriority )
     if( index < 0 )
         return;
 
-    const DRC_RULE_ROW&                          row = m_view->Rows()[m_tableRows[aGridRow]];
-    std::shared_ptr<DRC_RE_BASE_CONSTRAINT_DATA> data = m_document->Entries()[index].constraintData;
-    DRC_RULE_EDITOR_CONSTRAINT_NAME              panel = m_document->Entries()[index].panelType;
-    DRC_RULE_KIND_ID                             kind = row.m_kind;
+    const DRC_RULE_ROW&       row = m_view->Rows()[m_tableRows[aGridRow]];
+    const int                 shownPriority = row.m_priority;
+    const DRC_PRIORITY_RESULT result = m_view->SetPriority( index, row.m_kind, aPriority );
 
-    int ruleCount = 0;
-
-    for( int viewRow : m_view->RowsOfKind( kind ) )
-    {
-        if( m_view->Rows()[viewRow].m_source == DRC_RULE_ROW_SOURCE::DOCUMENT_RULE )
-            ++ruleCount;
-    }
-
-    if( aPriority < 1 || aPriority > ruleCount )
-    {
-        setMessage( wxString::Format( _( "The priority of this rule is a number from 1 to %d." ), ruleCount ) );
-        m_grid->SetCellValue( aGridRow, COLUMN_PRIORITY, wxString::Format( wxS( "%d" ), row.m_priority ) );
+    if( result.m_status == DRC_PRIORITY_RESULT::STATUS::NOT_FOUND )
         return;
-    }
 
-    // Priority 1 is the last in the file, so a step to a better priority is a step down the file. Rules of other kinds
-    // may sit between two of this one in the file, so step until the number is right.
-    int current = row.m_priority;
-
-    for( int guard = 0; guard < 1000 && current != aPriority; ++guard )
+    if( result.m_status == DRC_PRIORITY_RESULT::STATUS::OUT_OF_RANGE )
     {
-        int delta = aPriority < current ? 1 : -1;
-
-        if( !m_document->Move( index, delta, panel ) )
-            break;
-
-        // Moving swaps entries, so the rule is found again by its data
-        index = -1;
-
-        for( size_t i = 0; i < m_document->Entries().size(); ++i )
-        {
-            if( m_document->Entries()[i].constraintData == data )
-                index = (int) i;
-        }
-
-        m_view->Rebuild();
-
-        current = 0;
-
-        for( const DRC_RULE_ROW& candidate : m_view->Rows() )
-        {
-            if( candidate.m_source == DRC_RULE_ROW_SOURCE::DOCUMENT_RULE && candidate.m_documentIndex == index
-                && candidate.m_kind == kind )
-                current = candidate.m_priority;
-        }
-
-        if( index < 0 || current == 0 )
-            break;
+        setMessage(
+                wxString::Format( _( "The priority of this rule is a number from 1 to %d." ), result.m_ruleCount ) );
+        m_grid->SetCellValue( aGridRow, COLUMN_PRIORITY, wxString::Format( wxS( "%d" ), shownPriority ) );
+        return;
     }
 
     NODE_KEY key = selectedKey();
@@ -1605,8 +1566,7 @@ void DIALOG_PCB_RULES::onImportSettings()
         }
     } detachGuard{ other, activeProject };
 
-    BOARD_DESIGN_SETTINGS&       boardSettings = m_frame->GetBoard()->GetDesignSettings();
-    const BOARD_DESIGN_SETTINGS& otherSettings = other->GetDesignSettings();
+    BOARD_DESIGN_SETTINGS& boardSettings = m_frame->GetBoard()->GetDesignSettings();
 
     auto builtPanel = [this]( SETTINGS_PAGE aPage ) -> wxWindow*
     {
@@ -1614,11 +1574,20 @@ void DIALOG_PCB_RULES::onImportSettings()
         return it == m_settingsPanels.end() ? nullptr : it->second;
     };
 
-    // The limits and defaults go to the board and the panel showing them reads them again; Cancel puts them back
-    if( importDlg.m_ConstraintsOpt->GetValue() )
-    {
-        PANEL_SETUP_CONSTRAINTS::CopySettings( otherSettings, boardSettings );
+    // What goes straight to the board, in the model (#852); the pages showing it read it again. Cancel puts it back.
+    DRC_RULES_IMPORT_OPTIONS options;
+    options.doesImportBoardMinimums = importDlg.m_ConstraintsOpt->GetValue();
+    options.doesImportMaskAndPaste = importDlg.m_MaskAndPasteOpt->GetValue();
+    options.doesImportSeverities = importDlg.m_SeveritiesOpt->GetValue();
+    options.doesImportCustomRules = importDlg.m_CustomRulesOpt->GetValue();
 
+    const DRC_RULES_IMPORT_RESULT imported = ImportRulesSettings( *other, boardSettings, *m_document, options );
+
+    if( imported.isSettingsChanged )
+        m_settingsChanged = true;
+
+    if( options.doesImportBoardMinimums )
+    {
         if( auto* panel = dynamic_cast<PANEL_SETUP_CONSTRAINTS*>( builtPanel( SETTINGS_PAGE::BOARD_MINIMUMS ) ) )
         {
             PANEL_SETUP_CONSTRAINTS::CopySettings( boardSettings, *m_stagedSettings );
@@ -1626,14 +1595,10 @@ void DIALOG_PCB_RULES::onImportSettings()
             panel->RefreshDefaults();
             m_loadingSettings = false;
         }
-
-        m_settingsChanged = true;
     }
 
-    if( importDlg.m_MaskAndPasteOpt->GetValue() )
+    if( options.doesImportMaskAndPaste )
     {
-        PANEL_SETUP_MASK_AND_PASTE::CopySettings( otherSettings, boardSettings );
-
         if( auto* panel = dynamic_cast<PANEL_SETUP_MASK_AND_PASTE*>( builtPanel( SETTINGS_PAGE::MASK_AND_PASTE ) ) )
         {
             PANEL_SETUP_MASK_AND_PASTE::CopySettings( boardSettings, *m_stagedSettings );
@@ -1641,8 +1606,6 @@ void DIALOG_PCB_RULES::onImportSettings()
             panel->RefreshDefaults();
             m_loadingSettings = false;
         }
-
-        m_settingsChanged = true;
     }
 
     // These pages write to the board on OK and Apply, so the import goes into the page, not the board
@@ -1669,17 +1632,8 @@ void DIALOG_PCB_RULES::onImportSettings()
         m_settingsChanged = true;
     }
 
-    if( importDlg.m_SeveritiesOpt->GetValue() )
-    {
-        boardSettings.m_DRCSeverities = otherSettings.m_DRCSeverities;
-        m_settingsChanged = true;
-    }
-
-    if( importDlg.m_CustomRulesOpt->GetValue() )
-    {
-        m_document->LoadFrom( other->GetDesignRulesPath() );
+    if( imported.isRulesChanged )
         documentChanged( selectedKey() );
-    }
 
     setMessage( _( "Settings imported from the other board. OK or Apply keeps them." ) );
 }

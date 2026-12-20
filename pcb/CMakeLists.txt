@@ -387,6 +387,7 @@ set( PCBNEW_DRC_SRCS
     drc/rule_editor/drc_re_rule_loader.cpp
     drc/rule_editor/drc_re_rule_saver.cpp
     drc/rule_editor/drc_rule_document.cpp
+    drc/rule_editor/drc_rules_import.cpp
     drc/rule_editor/drc_polygon_connect.cpp
     drc/rule_editor/drc_constraint_sections.cpp
     drc/rule_editor/drc_rule_kinds.cpp
