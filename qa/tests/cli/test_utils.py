@@ -69,3 +69,17 @@ def test_project_files_come_from_a_private_copy( kitest, tmp_path ):
 
     # A file with no project of its own is used where it is
     assert tmp_path not in kitest.get_data_file_path( "cli/basic_test/basic_test.netlist.pads" ).parents
+
+
+def test_project_copy_leaves_out_a_lock( kitest, tmp_path ):
+    """Another test holding the source project open leaves its lock there; the copy must not take it (#857)."""
+    source = tmp_path / "locked-source" / "locked"
+    source.mkdir( parents=True )
+
+    for name in ( "locked.kicad_pro", "locked.kicad_sch", "~locked.kicad_pro.lck" ):
+        ( source / name ).write_text( "" )
+
+    copy = kitest.copy_project_of( source / "locked.kicad_sch" )
+
+    assert copy.parent != source
+    assert sorted( path.name for path in copy.parent.iterdir() ) == [ "locked.kicad_pro", "locked.kicad_sch" ]

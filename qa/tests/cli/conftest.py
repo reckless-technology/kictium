@@ -137,7 +137,9 @@ class KiTestFixture:
             copy_dir = self._project_copy_root / f'project-{len( self._project_copies )}-{source_dir.name}'
 
             if is_dedicated_directory:
-                shutil.copytree( source_dir, copy_dir )
+                # Not a project lock: another test (qa_api opens qa/data/cli/basic_test in place) may hold one, which
+                # can vanish while the directory is listed, and a copied lock would make the copy look locked (#857)
+                shutil.copytree( source_dir, copy_dir, ignore=shutil.ignore_patterns( '~*.lck' ) )
             else:
                 copy_dir.mkdir( parents=True )
 
