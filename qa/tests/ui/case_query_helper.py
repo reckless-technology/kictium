@@ -29,7 +29,7 @@ import sys
 sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
 import kicad_ui_harness as harness
-from case_rules_editor import Editor, open_rule, DIALOG_TITLE, FIRST_SCOPE, APPLY, OK
+from ui_common.rules_editor import Editor, open_rule, FIRST_SCOPE, APPLY
 
 RULES = '''(version 1)
 

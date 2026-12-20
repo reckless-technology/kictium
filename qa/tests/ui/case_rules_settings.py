@@ -32,30 +32,14 @@ import sys
 sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
 import kicad_ui_harness as harness
-from case_rules_editor import Editor, DIALOG_TITLE, SEARCH, TREE_X, OK, APPLY, CANCEL
+from ui_common.rules_editor import KEY_NAMES, MINIMUM_CLEARANCE, open_page, Editor, DIALOG_TITLE, OK, CANCEL
 
 BOARD_SETUP_TITLE = r'^Board Setup$'
 
-# The page node is the third row of a tree the search has filtered: the root, the group and the page
-PAGE_ROW = 3
-
-KEY_NAMES = { ' ': 'space', '/': 'slash', '-': 'minus', '.': 'period' }
 
 # The editor's pages, by the text that finds each in the tree's search box
 PAGES = [ ( 'Board Minimums', 'minimums' ), ( 'Mask/Paste', 'mask_and_paste' ), ( 'Pre-defined', 'predefined_sizes' ),
           ( 'Teardrops', 'teardrops' ), ( 'Length-tuning', 'tuning_patterns' ) ]
-
-# Where the first field of the Board Minimums page is, from the dialog's top left corner
-MINIMUM_CLEARANCE = ( 550, 91 )
-
-
-def open_page( editor, search ):
-    """Filter the tree to a page of settings and select it."""
-    editor.click( *SEARCH )
-    editor.press( 'ctrl+a' )
-    editor.session.key( *[ KEY_NAMES.get( c, c ) for c in search ], window = editor.window, refocus = False )
-    editor.session.wait_idle( editor.geometry )
-    editor.click( TREE_X + 40, editor.tree_row( PAGE_ROW ) )
 
 
 def case( session, arguments ):

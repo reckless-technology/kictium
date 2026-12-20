@@ -29,6 +29,7 @@ import sys
 sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
 import kicad_ui_harness as harness
+from ui_common.colors import luma
 
 # Screen positions on the zoomed-to-fit test board in the 1600x1000 window
 RING_PIXEL = ( 528, 408 )        # on the bottom overlay's ring, over the pour
@@ -42,12 +43,6 @@ OVERLAY_ALPHA = 0.85
 # Allowed distance of a drawn luminance from the arithmetic, in levels of 255. Antialiasing and the 8-bit rounding of
 # the pour and the overlay stay within 3; a locked-item shadow (the cause of #232) moved the overlay by more than 40.
 TOLERANCE = 4
-
-
-def luminance( color ):
-    """The Rec. 709 luma of an ( red, green, blue ), 0 to 255. Judged by luminance, never by hue."""
-    red, green, blue = color
-    return 0.2126 * red + 0.7152 * green + 0.0722 * blue
 
 
 def pixels( path, region ):
@@ -73,19 +68,19 @@ def case( session, arguments ):
 
     picture = session.capture( 'overlay', ( 0, 0, 1600, 1000 ) )
     pour = pixels( picture, POUR_PIXEL + ( 1, 1 ) )[0]
-    pour_luminance = luminance( pour )
-    overlay_luminance = luminance( overlay_over( pour ) )
+    pour_luminance = luma( pour )
+    overlay_luminance = luma( overlay_over( pour ) )
 
     # The ring: the theme's arithmetic, not lightened
     ring = pixels( picture, RING_PIXEL + ( 1, 1 ) )[0]
-    session.check( abs( luminance( ring ) - overlay_luminance ) <= TOLERANCE,
+    session.check( abs( luma( ring ) - overlay_luminance ) <= TOLERANCE,
                    'the ring over the pour has luminance %.1f (%s), the theme gives %.1f over a pour of %s'
-                   % ( luminance( ring ), ring, overlay_luminance, pour ) )
+                   % ( luma( ring ), ring, overlay_luminance, pour ) )
 
     # The text: its strokes reach the overlay's luminance, and nothing around them is lighter than the lighter of the
     # pour and the overlay, which a box of background color or a wash would be. The grid's few dots are lighter and
     # darker than both, so a small share is allowed.
-    region = [ luminance( color ) for color in pixels( picture, TEXT_REGION ) ]
+    region = [ luma( color ) for color in pixels( picture, TEXT_REGION ) ]
     lower, upper = sorted( ( pour_luminance, overlay_luminance ) )
     stroke = sum( 1 for value in region if abs( value - overlay_luminance ) <= TOLERANCE )
     session.check( stroke >= 100,

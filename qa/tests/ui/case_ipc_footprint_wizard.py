@@ -29,7 +29,7 @@ import sys
 sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
 import kicad_ui_harness as harness
-import footprint_editor_session as editor
+from ui_common import footprint_editor as editor
 
 WIZARD_TITLE = r'^IPC Compliant Footprint Wizard$'
 NAME = 'SOIC-14_3.9x8.65mm_P1.27mm_Most'

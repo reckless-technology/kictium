@@ -40,6 +40,7 @@ import time
 sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
 import kicad_ui_harness as harness
+from ui_common.colors import luma
 
 # Points on the zoomed-to-fit test board in the 1600x1000 window, as in case_net_color_override.py
 SIG_TRACK = ( 350, 386 )
@@ -57,19 +58,13 @@ RAMP_MARGIN_SECONDS = 2.5
 POLL_SECONDS = 0.05
 
 
-def luminance( color ):
-    """The Rec. 709 luma of an ( red, green, blue ), 0 to 255. Judged by luminance, never by hue."""
-    red, green, blue = color
-    return 0.2126 * red + 0.7152 * green + 0.0722 * blue
-
-
 def column_luminances( session, x, top, height ):
     """The luminance of each pixel of a vertical strip of the screen, top to bottom."""
     text = session._run( [ 'import', '-window', 'root', '-crop', '1x%d+%d+%d' % ( height, x, top ), '+repage',
                            '-depth', '8', 'txt:-' ] ).stdout.decode()
     colors = [ tuple( int( value ) for value in match.groups() )
                for match in re.finditer( r'\( *(\d+), *(\d+), *(\d+)', text ) ]
-    return [ luminance( color ) for color in colors ]
+    return [ luma( color ) for color in colors ]
 
 
 def wait_until_copper( session, copper, description ):
@@ -98,8 +93,8 @@ def sample_until_copper( session, copper, description ):
 
 def is_between( color, first, second ):
     """Whether the luminance of a color is strictly between the luminances of two others, whichever is higher."""
-    low, high = sorted( ( luminance( first ), luminance( second ) ) )
-    return low < luminance( color ) < high
+    low, high = sorted( ( luma( first ), luma( second ) ) )
+    return low < luma( color ) < high
 
 
 def arguments_for( parser ):
@@ -120,11 +115,11 @@ def case( session, arguments ):
     if arguments.scenario == 'always':
         # Hovering alone highlights
         session.move( *SIG_TRACK )
-        harness.wait_for( lambda: luminance( session.pixel( *OTHER_TRACK ) ) < luminance( copper ) - 10, 30,
+        harness.wait_for( lambda: luma( session.pixel( *OTHER_TRACK ) ) < luma( copper ) - 10, 30,
                           'hovering alone to dim the other net', interval = 0.2 )
         session.wait_idle()
         dimmed = session.pixel( *OTHER_TRACK )
-        session.check( 0.45 < luminance( dimmed ) / luminance( copper ) < 0.75,
+        session.check( 0.45 < luma( dimmed ) / luma( copper ) < 0.75,
                        'the dim is not about 60 %%: %s against %s' % ( dimmed, copper ) )
 
         session.move( *session.position( 'pcb', 'canvas_center' ) )
@@ -156,13 +151,13 @@ def case( session, arguments ):
     session._run( [ 'xdotool', 'keydown', 'shift' ] )
 
     try:
-        harness.wait_for( lambda: luminance( session.pixel( *OTHER_TRACK ) ) < luminance( copper ) - 10, 30,
+        harness.wait_for( lambda: luma( session.pixel( *OTHER_TRACK ) ) < luma( copper ) - 10, 30,
                           'Shift over a net to dim the other net', interval = 0.2 )
 
         # The end state of the ramp in: settled, and the same on every capture
         session.wait_idle()
         dimmed = session.pixel( *OTHER_TRACK )
-        ratio = luminance( dimmed ) / luminance( copper )
+        ratio = luma( dimmed ) / luma( copper )
         session.check( 0.45 < ratio < 0.75, 'the dim is not about 60 %%: %s against %s' % ( dimmed, copper ) )
 
         # The outline: a strip across the top edge of the SIG track, away from the cursor's cross hair, whose brightest
@@ -172,9 +167,9 @@ def case( session, arguments ):
         background = column_luminances( session, EDGE_X, EDGE_TOP - 40, 1 )[0]
         outline = max( strip )
         session.check( outline >= 200, 'no pale outline across the edge of the SIG track: strip %s' % strip )
-        session.check( outline - max( luminance( dimmed ), background ) >= 100,
+        session.check( outline - max( luma( dimmed ), background ) >= 100,
                        'the outline (%.0f) does not stand above the dimmed copper (%.0f) and canvas (%.0f)'
-                       % ( outline, luminance( dimmed ), background ) )
+                       % ( outline, luma( dimmed ), background ) )
         session.check( min( strip ) <= 20, 'no dark casing beside the outline: strip %s' % strip )
         session.check_picture( 'highlighted', BOARD_REGION )
     finally:
@@ -188,7 +183,7 @@ def case( session, arguments ):
     print( 'the ramp out was seen finished after %.2f s, in %d samples:' % ( total, len( samples ) ) )
 
     for seconds, color in samples:
-        print( '  %.2f s after the first sample: %s, luminance %.1f' % ( seconds, color, luminance( color ) ) )
+        print( '  %.2f s after the first sample: %s, luminance %.1f' % ( seconds, color, luma( color ) ) )
 
     session.check( any( is_between( color, dimmed, copper ) for _, color in samples ),
                    'the highlight snapped away, with no color between the dimmed %s and the copper %s in %d samples'

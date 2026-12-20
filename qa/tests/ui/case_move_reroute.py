@@ -30,62 +30,12 @@ import time
 sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
 import kicad_ui_harness as harness
+from ui_common.reroute import ( ALIGNED_AT, AXES_BOX, BOARD_REGION, CARRIED_TO, HUD_REGION, PART_POINT, PART_REGION,
+                                REROUTE_ROW, STATUS_REGION, settle_at, toggle_reroute )
 
-# the heads-up display with its move lines, at the canvas's top left
-HUD_REGION = ( 38, 108, 420, 200 )
-# the display's "Moving [Component Re-route : ...]" row, which sits below the push row
-REROUTE_ROW = ( 38, 195, 340, 20 )
-BOARD_REGION = ( 36, 205, 984, 600 )
-# the board around R16, below the heads-up display, where the tracks the part drags are
-PART_REGION = ( 200, 330, 520, 300 )
-PART_POINT = ( 347, 414 )
-CARRIED_TO = ( 358, 419 )
 CARRIED_FURTHER = ( 362, 421 )
-# Ctrl+E's panel opens at the pointer; its Axes box is the third, 78 px right of the pointer and 78 px below it
-AXES_BOX = ( CARRIED_TO[0] + 17, CARRIED_TO[1] + 78 )
-# a pointer that comes within ten pixels of the pads C4 and P3 along its column and its row
-ALIGNED_AT = ( 322, 332 )
-STATUS_REGION = 'pcb_tool_message'
 # WCAG contrast the line must have against the canvas beside it, which is luminance and not hue
 MINIMUM_CONTRAST = 4.5
-
-
-def luminance( rgb ):
-    """WCAG relative luminance of an 8-bit ( red, green, blue )."""
-    def channel( value ):
-        value /= 255.0
-        return value / 12.92 if value <= 0.03928 else ( ( value + 0.055 ) / 1.055 ) ** 2.4
-
-    red, green, blue = ( channel( value ) for value in rgb )
-    return 0.2126 * red + 0.7152 * green + 0.0722 * blue
-
-
-def contrast( first, second ):
-    lighter, darker = sorted( ( luminance( first ), luminance( second ) ), reverse = True )
-    return ( lighter + 0.05 ) / ( darker + 0.05 )
-
-
-def settle_at( session, point ):
-    """Wiggle the pointer one step and back, so the move redraws for this position, and wait for the screen."""
-    session.wiggle( point )
-    session.wait_idle( BOARD_REGION )
-
-
-def toggle_reroute( session, point, row_when_off = None ):
-    """
-    Press Shift+R and wait for the display to say the other thing, then settle the pointer at point. The move that
-    takes the part back from the router's drag starts a moment after the display's text goes (the drag's rows are taken
-    away first), and a pointer move made before it has started is lost, so the part is not snapped to what is under the
-    pointer: when going to Off, wait for the plain move's own row (a picture of it, row_when_off) to be shown.
-    """
-    baseline = session.capture( 'toggle_taken', HUD_REGION )
-    session.key( 'shift+r' )
-    session.wait_for_change( HUD_REGION, baseline )
-
-    if row_when_off:
-        session.wait_for_picture( REROUTE_ROW, row_when_off, 'the plain move to take the part back' )
-
-    settle_at( session, point )
 
 
 def case( session, arguments ):
@@ -172,7 +122,7 @@ def case( session, arguments ):
     for y in range( row_y - 4, row_y + 5 ):
         line = session.pixel( 600, y )
         beside = session.pixel( 600, y + 6 )
-        best = max( best, contrast( line, beside ) )
+        best = max( best, harness.contrast_ratio( line, beside ) )
 
     session.check( best >= MINIMUM_CONTRAST, 'the axis line has contrast %.1f against the canvas, under %.1f'
                    % ( best, MINIMUM_CONTRAST ) )

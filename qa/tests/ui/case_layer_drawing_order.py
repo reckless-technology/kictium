@@ -34,7 +34,7 @@ import sys
 sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
 import kicad_ui_harness as harness
-import layer_tab_menu_steps as steps
+from ui_common import layer_tab_menu as steps
 
 # Where the list and its buttons sit in the Preferences dialog, from the dialog's top left corner. The dialog opens
 # centered in the 1600x1000 window with no window manager, so the corner is the same every time: (271, 67). The list

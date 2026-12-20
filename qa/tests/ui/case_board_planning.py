@@ -40,21 +40,6 @@ OUTSIDE_PIXEL = ( 30, 880 )   # beside the board, on the canvas
 MINIMUM_CONTRAST = 4.5
 
 
-def relative_luminance( color ):
-    """The WCAG relative luminance of an ( red, green, blue ), 0 to 1."""
-    def linear( value ):
-        value /= 255.0
-        return value / 12.92 if value <= 0.04045 else ( ( value + 0.055 ) / 1.055 ) ** 2.4
-
-    red, green, blue = color
-    return 0.2126 * linear( red ) + 0.7152 * linear( green ) + 0.0722 * linear( blue )
-
-
-def contrast( first, second ):
-    one, other = relative_luminance( first ), relative_luminance( second )
-    return ( max( one, other ) + 0.05 ) / ( min( one, other ) + 0.05 )
-
-
 def case( session, arguments ):
     session.start_editor( 'pcb', project_file = 'board_shape.kicad_pcb' )
     layout = session.capture( 'layout', BOARD_REGION )
@@ -75,12 +60,12 @@ def case( session, arguments ):
     session.check_picture( 'planning_tabs', TABS_REGION )
 
     region, ghost, outside = [ session.pixel( *point ) for point in ( REGION_PIXEL, GHOST_PIXEL, OUTSIDE_PIXEL ) ]
-    session.check( contrast( region, outside ) >= MINIMUM_CONTRAST,
+    session.check( harness.contrast_ratio( region, outside ) >= MINIMUM_CONTRAST,
                    'the board region %r is not set apart from the canvas %r by luminance (%.2f)'
-                   % ( region, outside, contrast( region, outside ) ) )
-    session.check( contrast( region, ghost ) >= MINIMUM_CONTRAST,
+                   % ( region, outside, harness.contrast_ratio( region, outside ) ) )
+    session.check( harness.contrast_ratio( region, ghost ) >= MINIMUM_CONTRAST,
                    'the ghosts %r are not set apart from the region %r by luminance (%.2f)'
-                   % ( ghost, region, contrast( region, ghost ) ) )
+                   % ( ghost, region, harness.contrast_ratio( region, ghost ) ) )
 
     # 1 again keeps what the first entry saved
     session.key( '1' )

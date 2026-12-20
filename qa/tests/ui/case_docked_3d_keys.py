@@ -28,9 +28,9 @@ import sys
 sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
 import kicad_ui_harness as harness
-from case_docked_3d import park_pointer, switch
-from case_net_color_override import SIG_TRACK, OTHER_TRACK, NET_COLOR, luminance, pale
-from case_panel_function_keys import TRACKS_CHECK_BOX
+from ui_common.docked_3d import park_pointer, switch
+from ui_common.net_colors import SIG_TRACK, OTHER_TRACK, NET_COLOR, TRACKS_CHECK_BOX
+from ui_common.colors import luma, is_pale
 
 
 def case( session, arguments ):
@@ -43,7 +43,7 @@ def case( session, arguments ):
     session.wait_idle( region )
     copper = session.pixel( *OTHER_TRACK )
     session.check( session.pixel( *SIG_TRACK ) == copper, 'SIG does not draw in the copper color before F5' )
-    session.check( abs( luminance( NET_COLOR ) - luminance( copper ) ) > 40,
+    session.check( abs( luma( NET_COLOR ) - luma( copper ) ) > 40,
                    'the test colors do not differ in luminance' )
     board_2d = session.capture( 'board_2d', region )
 
@@ -68,7 +68,8 @@ def case( session, arguments ):
     session.click( *TRACKS_CHECK_BOX )
     session.wait_idle()
     session.key( 'F5', refocus = False )
-    harness.wait_for( lambda: pale( session.pixel( *SIG_TRACK ), copper ), 15, 'F5 to draw SIG in its own color in 2D' )
+    harness.wait_for( lambda: is_pale( session.pixel( *SIG_TRACK ), copper ), 15,
+                      'F5 to draw SIG in its own color in 2D' )
 
     session.key( 'F5', refocus = False )
     harness.wait_for( lambda: session.pixel( *SIG_TRACK ) == copper, 15, 'the second F5 to take the color off' )

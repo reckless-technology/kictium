@@ -33,8 +33,7 @@ import sys
 sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
 import kicad_ui_harness as harness
-from case_rules_editor import Editor, DIALOG_TITLE, RULES, CANCEL, TREE_X
-from case_rules_settings import open_page
+from ui_common.rules_editor import Editor, DIALOG_TITLE, RULES, CANCEL, TREE_X, open_page
 
 # From the dialog's top left corner
 MASK_EXPANSION_LINK = ( 582, 154 )

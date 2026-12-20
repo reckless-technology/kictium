@@ -27,18 +27,8 @@ import sys
 sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
 import kicad_ui_harness as harness
+from ui_common.pour_placement import BOARD_REGION, CORNERS, HUD_MASK, LAYER_ARROW, LAYER_VALUE, POINTER, POINTER_MASKS
 
-# the board, and the corners of the pour, on the demo board zoomed to fit
-BOARD_REGION = ( 36, 205, 984, 600 )
-CORNERS = ( ( 300, 300 ), ( 600, 300 ), ( 600, 500 ), ( 300, 500 ) )
-# where the pointer rests while the symbol is looked at, and the bands of its snap guides, masked from comparisons
-POINTER = ( 200, 640 )
-POINTER_MASKS = ( ( 0, 425, 984, 30 ), ( 150, 0, 30, 600 ) )
-# a point in the Layer row's value, relative to the panel's top left: right of the label column, which is as wide as
-# the longest label shown
-LAYER_VALUE = ( 480, 110 )
-# its drop-down arrow
-LAYER_ARROW = ( 529, 110 )
 # the list under it: its left edge and width, and how far an item is below the row (the second item)
 LIST_ITEM_STEP = 51
 TOP_ITEM_STEP = 26
@@ -50,8 +40,6 @@ ARROW_X = 9
 ARROW_COLOR = ( 64, 72, 255 )
 TOP_LAYER_ROW_Y = 107
 BOTTOM_LAYER_ROW_Y = 127
-# the heads-up display, at the board picture's top left
-HUD_MASK = ( 0, 0, 400, 130 )
 
 
 def choose_layer( session, panel, set_item_step, item_step, current_row_y, other_row_y ):

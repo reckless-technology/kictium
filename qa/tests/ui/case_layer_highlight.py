@@ -34,7 +34,7 @@ import sys
 sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
 import kicad_ui_harness as harness
-import layer_tab_menu_steps as steps
+from ui_common import layer_tab_menu as steps
 
 MINIMUM_RATIO = 3.0
 

@@ -27,21 +27,21 @@ import sys
 
 sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
-import case_symbol_editor_menus as symbol_editor_menus
+from ui_common import symbol_editor
 import kicad_ui_harness as harness
 
 OPENINGS = 3
 
 
 def case( session, arguments ):
-    symbol_editor_menus.open_symbol_editor( session )
+    symbol_editor.open_symbol_editor( session )
 
     widths = []
     pictures = []
 
     for opening in range( OPENINGS ):
         before = { window[0] for window in session.mapped_windows() }
-        session.click( *symbol_editor_menus.MENUS['tools'] )
+        session.click( *symbol_editor.MENUS['tools'] )
 
         def menu_windows():
             return [ window for window in session.mapped_windows()
@@ -57,7 +57,7 @@ def case( session, arguments ):
                                           ( popup[2], popup[3], popup[4], popup[5] ) ) )
 
         # A second click on the title closes the menu
-        session.click( *symbol_editor_menus.MENUS['tools'] )
+        session.click( *symbol_editor.MENUS['tools'] )
         harness.wait_for( lambda: not menu_windows(), 10, 'the Tools menu to close, opening %d' % ( opening + 1 ) )
         session.wait_idle()
 

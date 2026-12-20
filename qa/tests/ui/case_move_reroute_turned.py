@@ -30,8 +30,8 @@ import time
 sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
 import kicad_ui_harness as harness
-from case_move_reroute import ALIGNED_AT, AXES_BOX, CARRIED_TO, STATUS_REGION, settle_at, toggle_reroute
-from case_move_reroute_drag import BOARD_REGION, PART_POINT, PART_REGION, FIRST_STRETCH, SECOND_STRETCH, undo_and_compare
+from ui_common.reroute import ( ALIGNED_AT, AXES_BOX, BOARD_REGION, CARRIED_TO, FIRST_STRETCH, PART_POINT, PART_REGION,
+                                SECOND_STRETCH, STATUS_REGION, settle_at, toggle_reroute, undo_and_compare )
 
 
 # Component Re-route lasts from one move to the next: whether the next move starts on the router's drag

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # This program source code file is part of Kictium, a free EDA CAD application derived from KiCad.
 #
 # Copyright Reckless Technology.
@@ -20,11 +19,6 @@ Opening the footprint editor for the UI cases: the PCB editor starts on the demo
 project library "footprints" holds four footprints (40tex-Ell600, RV2X4, SolderJumper-2 and TO-92), which the library
 tree and the PCB Library panel list.
 """
-
-import os
-import sys
-
-sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
 import kicad_ui_harness as harness
 

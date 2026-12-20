@@ -28,7 +28,7 @@ import sys
 sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
 import kicad_ui_harness as harness
-from case_layer_stack_manager import Manager, ADD, NAME_X
+from ui_common.layer_stack_manager import Manager, ADD, NAME_X
 
 
 # The heads-up display at the canvas's top left follows the pointer, so it is left out of every comparison

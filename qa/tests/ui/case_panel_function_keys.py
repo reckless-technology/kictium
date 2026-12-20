@@ -27,16 +27,15 @@ import sys
 sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
 import kicad_ui_harness as harness
-from case_net_color_override import SIG_TRACK, OTHER_TRACK, NET_COLOR, luminance, pale
-
-TRACKS_CHECK_BOX = ( 1070, 825 )    # "Tracks" in the selection filter, a control that takes the focus on every platform
+from ui_common.net_colors import TRACKS_CHECK_BOX, SIG_TRACK, OTHER_TRACK, NET_COLOR
+from ui_common.colors import luma, is_pale
 
 
 def case( session, arguments ):
     session.start_editor( 'pcb', project_file = 'net_color_override.kicad_pcb' )
     copper = session.pixel( *OTHER_TRACK )
     session.check( session.pixel( *SIG_TRACK ) == copper, 'SIG does not draw in the copper color before F5' )
-    session.check( abs( luminance( NET_COLOR ) - luminance( copper ) ) > 40, 'the test colors do not differ in luminance' )
+    session.check( abs( luma( NET_COLOR ) - luma( copper ) ) > 40, 'the test colors do not differ in luminance' )
 
     # A click on a check box of the panel puts the focus there, off the canvas. The pointer stays over the panel: over the
     # canvas it would take the focus back.
@@ -44,7 +43,7 @@ def case( session, arguments ):
     session.wait_idle()
 
     session.key( 'F5', refocus = False )
-    harness.wait_for( lambda: pale( session.pixel( *SIG_TRACK ), copper ), 15, 'F5 to draw SIG in its own color' )
+    harness.wait_for( lambda: is_pale( session.pixel( *SIG_TRACK ), copper ), 15, 'F5 to draw SIG in its own color' )
     session.check( session.pixel( *OTHER_TRACK ) == copper, 'OTHER changed color although it has none' )
 
     session.key( 'F5', refocus = False )

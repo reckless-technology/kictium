@@ -29,26 +29,11 @@ import sys
 sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
 import kicad_ui_harness as harness
+from ui_common.colors import luma, is_pale
+from ui_common.net_colors import NET_COLOR, OTHER_TRACK, SIG_TRACK
 
-# Points on the zoomed-to-fit test board in the 1600x1000 window
-SIG_TRACK = ( 350, 386 )      # on the long horizontal track of SIG
-OTHER_TRACK = ( 350, 621 )    # on the track of OTHER
 HEADS_UP_REGION = harness.CanvasTop( 40, 110, 380, 110 )
 BOARD_REGION = ( 35, 105, 985, 800 )
-
-# The color the project gives SIG. The theme draws tracks a little transparent, so a pixel is compared by luminance.
-NET_COLOR = ( 255, 255, 255 )
-
-
-def luminance( color ):
-    """The Rec. 709 luma of an ( red, green, blue ), 0 to 255. Judged by luminance, never by hue."""
-    red, green, blue = color
-    return 0.2126 * red + 0.7152 * green + 0.0722 * blue
-
-
-def pale( color, copper ):
-    """Whether a pixel is clearly lighter than the copper color (the net's own color, white, is)."""
-    return luminance( color ) > luminance( copper ) + 40
 
 
 def case( session, arguments ):
@@ -63,8 +48,8 @@ def case( session, arguments ):
 
     # F5 turns the override on
     session.key( 'F5' )
-    session.check( abs( luminance( NET_COLOR ) - luminance( copper ) ) > 40, 'the test colors do not differ in luminance' )
-    harness.wait_for( lambda: pale( session.pixel( *SIG_TRACK ), copper ), 15, 'F5 to draw SIG in its own color' )
+    session.check( abs( luma( NET_COLOR ) - luma( copper ) ) > 40, 'the test colors do not differ in luminance' )
+    harness.wait_for( lambda: is_pale( session.pixel( *SIG_TRACK ), copper ), 15, 'F5 to draw SIG in its own color' )
     session.check( session.pixel( *OTHER_TRACK ) == copper, 'OTHER changed color although it has none' )
     session.wait_idle()
     session.check_picture( 'on', BOARD_REGION )
@@ -78,8 +63,9 @@ def case( session, arguments ):
     session.move( *session.position( 'pcb', 'canvas_center' ) )
     session.wait_idle()
     dimmed = session.pixel( *OTHER_TRACK )
-    session.check( luminance( dimmed ) < luminance( copper ) - 10, 'the other net did not dim: %s against %s' % ( dimmed, copper ) )
-    session.check( luminance( session.pixel( *SIG_TRACK ) ) >= luminance( copper ), 'the highlighted net dimmed' )
+    session.check( luma( dimmed ) < luma( copper ) - 10,
+                   'the other net did not dim: %s against %s' % ( dimmed, copper ) )
+    session.check( luma( session.pixel( *SIG_TRACK ) ) >= luma( copper ), 'the highlighted net dimmed' )
     session.check_picture( 'highlight', BOARD_REGION )
     session.check_picture( 'highlight_heads_up', HEADS_UP_REGION )
 

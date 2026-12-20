@@ -43,7 +43,7 @@ import sys
 sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
 import kicad_ui_harness as harness
-from case_polygon_pour_tab_pause import BOARD_REGION, HUD_MASK, POINTER, POINTER_MASKS
+from ui_common.pour_placement import BOARD_REGION, HUD_MASK, POINTER, POINTER_MASKS
 
 # corners on the demo board zoomed to fit
 FIRST = ( 300, 300 )

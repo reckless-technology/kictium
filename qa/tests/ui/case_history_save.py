@@ -61,8 +61,8 @@ import time
 sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
 import kicad_ui_harness as harness
-from case_online_drc import Pointer, handled_motions, delays, summary, load_average
-from case_route_keys_two import start_tool
+from ui_common.motion_sampling import Pointer, handled_motions, delays, summary, load_average
+from ui_common.routing import start_tool
 
 LARGE_DEMO = 'jetson-agx-thor-baseboard'
 TRACE_MASKS = 'KICAD_INPUT_TIMES,KICAD_HISTORY_SLICES'

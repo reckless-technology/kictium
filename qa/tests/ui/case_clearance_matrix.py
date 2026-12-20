@@ -32,7 +32,7 @@ import sys
 sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
 import kicad_ui_harness as harness
-import case_rules_editor as editor_case
+from ui_common import rules_editor as editor_case
 
 RULES = '''(version 1)
 

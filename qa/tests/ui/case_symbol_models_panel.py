@@ -29,26 +29,7 @@ import sys
 sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
 import kicad_ui_harness as harness
-from case_symbol_editor_menus import open_symbol_editor
-
-# The left column's width in the 1600 x 1000 window: the Editor pane is right of it, under the canvas
-LEFT_COLUMN_WIDTH = 262
-
-# How much of the pane the pictures hold from its top edge: its caption, the list, the buttons under it and the preview,
-# short of its full height so the message panel under it (zoom, pointer and hint readouts) is never in the picture
-PANE_PICTURE_HEIGHT = 194
-
-# Where the pointer waits, off the canvas so its crosshair is not in the picture
-POINTER_REST = ( 1590, 40 )
-
-
-def bottom_under_canvas( session ):
-    """The Editor pane under the canvas, right of the left column, without the message panel under it."""
-    canvas_x, canvas_y, canvas_width, canvas_height = session.canvas_rectangle()
-    window_width, window_height = session.window_size( session.window_id )
-    top = canvas_y + canvas_height
-
-    return ( LEFT_COLUMN_WIDTH, top, window_width - LEFT_COLUMN_WIDTH, min( PANE_PICTURE_HEIGHT, window_height - top ) )
+from ui_common.symbol_editor import POINTER_REST, bottom_under_canvas, open_symbol_editor
 
 
 def case( session, arguments ):

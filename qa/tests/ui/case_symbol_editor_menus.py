@@ -29,33 +29,10 @@ import time
 sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
 import kicad_ui_harness as harness
+from ui_common.symbol_editor import MENUS, MENU_REGION, TOOLBAR, open_symbol_editor
 
 # The bar has the footprint editor's titles in the same order, so the titles are where they are there
 MENU_BAR = ( 0, 0, 480, 28 )
-MENUS = { 'file': ( 19, 14 ), 'edit': ( 59, 14 ), 'view': ( 103, 14 ), 'project': ( 157, 14 ), 'place': ( 213, 14 ),
-          'tools': ( 262, 14 ), 'reports': ( 320, 14 ), 'window': ( 388, 14 ), 'help': ( 446, 14 ) }
-
-# A menu hangs from its title: its entries are captured from the bar down
-MENU_REGION = ( 120, 28, 520, 440 )
-
-# The top toolbar, which holds the unit list
-TOOLBAR = ( 0, 28, 1600, 44 )
-
-
-def open_symbol_editor( session ):
-    """Start the schematic editor, open U2A's library symbol in the symbol editor, and make its window the case's."""
-    session.start_editor( 'sch' )
-    session.click( *session.position( 'sch', 'symbol_click' ) )
-    session.wait_idle()
-    session.key( 'ctrl+shift+e' )
-
-    window = session.wait_for_window( r'Symbol Editor', 90 )
-    session._run( [ 'xdotool', 'windowsize', str( window ), '1600', '1000' ] )
-    session._run( [ 'xdotool', 'windowmove', str( window ), '0', '0' ] )
-    session.schematic_window = session.window_id
-    session.window_id = window
-    session.raise_window( window )
-    session.wait_idle()
 
 
 def new_windows( session, before, minimum = 300 ):

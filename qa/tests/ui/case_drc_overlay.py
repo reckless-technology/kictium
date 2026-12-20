@@ -31,7 +31,7 @@ import time
 sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
 import kicad_ui_harness as harness
-import case_drc_dialog as checker
+from ui_common import drc_dialog as checker
 
 ZOOM_IN_BUTTON = ( 417, 45 )
 
