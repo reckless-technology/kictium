@@ -100,6 +100,26 @@ MENU_DEF MENU_DEF::KeyOnly() const
 }
 
 
+bool MENU_DEF::IsNotMacOS()
+{
+#ifdef __WXMAC__
+    return false;
+#else
+    return true;
+#endif
+}
+
+
+MENU_DEF MENU_DEF::KeyOnlyOnMacOS() const
+{
+#ifdef __WXMAC__
+    return KeyOnly();
+#else
+    return *this;
+#endif
+}
+
+
 MENU_DEF MENU_DEF::WithCaption( const std::function<wxString( TOOL_MANAGER* )>& aCaption,
                                 const std::function<bool( TOOL_MANAGER* )>&     aIsEnabled ) const
 {

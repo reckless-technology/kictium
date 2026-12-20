@@ -110,6 +110,17 @@ struct MENU_DEF
     /// A copy of this node that only the key-sequence engine sees: no menu is built for it.
     MENU_DEF KeyOnly() const;
 
+    /**
+     * On macOS wxWidgets moves a Preferences item into the application menu, so the one at the end of an editor's Tools
+     * menu, and the separator before it, are kept out of the menus there. False on macOS, true elsewhere: the condition
+     * of that separator (When()).
+     */
+    static bool IsNotMacOS();
+
+    /// A copy of this node that is key-only on macOS (KeyOnly()) and unchanged elsewhere: that Preferences item, whose
+    /// keys work on every platform
+    MENU_DEF KeyOnlyOnMacOS() const;
+
     /// A copy of this leaf whose key sequence runs \a aAction, where its menu entry runs the action it was made with.
     MENU_DEF ByKey( const TOOL_ACTION& aAction ) const;
 

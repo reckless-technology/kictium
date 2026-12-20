@@ -512,4 +512,31 @@ BOOST_AUTO_TEST_CASE( ASlotFindsItsSubmenuByNameNotTitle )
 }
 
 
+/**
+ * The Preferences item at the end of an editor's Tools menu, and the separator before it, are left out of the menus on
+ * macOS, where wxWidgets moves a Preferences item into the application menu; the item stays for its keys (#824).
+ */
+BOOST_AUTO_TEST_CASE( PreferencesAtTheEndOfToolsIsKeyOnlyOnMacOS )
+{
+    using M = MENU_DEF;
+
+    M separator = M::Separator().When( M::IsNotMacOS );
+    M item = M::Slot( wxS( "&Preferences..." ), "preferences" ).KeyOnlyOnMacOS();
+
+#ifdef __WXMAC__
+    BOOST_CHECK( !M::IsNotMacOS() );
+    BOOST_CHECK( !separator.IsAvailable() );
+    BOOST_CHECK( item.m_isKeyOnly );
+#else
+    BOOST_CHECK( M::IsNotMacOS() );
+    BOOST_CHECK( separator.IsAvailable() );
+    BOOST_CHECK( !item.m_isKeyOnly );
+#endif
+
+    // Nothing else about the entry changes
+    BOOST_CHECK_EQUAL( item.m_label, wxS( "&Preferences..." ) );
+    BOOST_CHECK_EQUAL( item.m_slot, std::string( "preferences" ) );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
