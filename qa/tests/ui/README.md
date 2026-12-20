@@ -112,6 +112,13 @@ the editor did itself:
   frame benchmark's `--no-time-limits` does. A drag or a route that ran out of its budget on a busy machine came out
   differently from one that did not, and a case that pictures the result (`ui_move_reroute_drag`'s `followed_board`)
   failed with it (#697).
+- **The PCB editor checks its kept history text after every edit** (`HistoryTextCheckEachEdit` in the same
+  `kicad_advanced` file): each time the text it keeps for the local history has caught up with a change, it compares it
+  with a fresh format of the whole board, and prints a line to its log on a difference. `run_case` fails a case whose
+  editor printed one, quoting it (#897), so every case's real edits check that no change reaches the file without
+  telling the history text. `check_history_text_scan.py` (the `ui_history_text_scan` test) checks that scan. The check
+  formats the whole board on the interface thread, so a case that times that thread sets
+  `session.is_history_text_checked = False` before it starts an editor, with its reason: only `ui_history_save` does.
 
 How many at once: a case is mostly waiting (the wait for a screen to hold still polls twice a second) with bursts of
 work in the editor and in software OpenGL, so about one case per hardware thread keeps a machine busy without starving

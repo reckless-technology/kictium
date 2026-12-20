@@ -555,6 +555,11 @@ def before_case( session ):
 
 
 def case( session, arguments ):
+    # Every scenario times the interface thread's slices and waits, and the suite's check of the history text after
+    # every edit (#897) formats the whole board there, so it is off here; this case checks the text against the saved
+    # file itself
+    session.is_history_text_checked = False
+
     if arguments.scenario == 'retry':
         retry_case( session )
     elif arguments.scenario == 'route':

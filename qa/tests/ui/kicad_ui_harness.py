@@ -68,6 +68,37 @@ class CaseFailure( Exception ):
     """Raised when a check of a case does not hold."""
 
 
+# What the PCB editor prints, in the check mode the suite turns on (HistoryTextCheckEachEdit), when its kept history
+# text differs from a fresh format of the board after an edit (#897)
+HISTORY_TEXT_DIFFERENCE = 'kictium: history text differs from a fresh format'
+
+
+def history_text_differences( log_paths ):
+    """The lines of the editor logs at log_paths that report a history text difference, in order."""
+    lines = []
+
+    for path in log_paths:
+        with open( path, 'r', errors = 'replace' ) as handle:
+            lines += [ line.rstrip( '\n' ) for line in handle if HISTORY_TEXT_DIFFERENCE in line ]
+
+    return lines
+
+
+def check_history_text( work_dir ):
+    """
+    Raise CaseFailure, quoting the first report, when an editor the case started (every one logs to a *.log file in
+    work_dir) found its kept history text differing from a fresh format of the board after an edit: some change to the
+    board reached the file but told the history text nothing (#897).
+    """
+    log_paths = sorted( os.path.join( work_dir, name ) for name in os.listdir( work_dir ) if name.endswith( '.log' ) )
+    differences = history_text_differences( log_paths )
+
+    if differences:
+        more = ' (and %d more)' % ( len( differences ) - 1 ) if len( differences ) > 1 else ''
+        raise CaseFailure( "the PCB editor's kept history text differed from a fresh format of the board after an "
+                           'edit: ' + differences[0] + more )
+
+
 def check_prerequisites():
     """Raise Skip unless this is Linux and every tool the suite needs is on the PATH."""
     if platform.system() != 'Linux':
@@ -394,6 +425,11 @@ class UiSession:
         self.editor = None
         self.window_id = None
         self.display = None
+
+        # The PCB editor checks its kept history text after every edit, and the case fails on a difference (#897). A
+        # case that times the interface thread turns it off before it starts an editor, since the check formats the
+        # whole board there
+        self.is_history_text_checked = True
         self.work_dir = None
         self.env = None
         self.captures = []
@@ -806,6 +842,9 @@ gtk-xft-dpi=98304
 
         with open( os.path.join( version_directory, 'kicad_advanced' ), 'w' ) as handle:
             handle.write( 'PNSProcessClusterTimeout=10000\nFollowBranchTimeoutMs=5000\n' )
+
+            if self.is_history_text_checked:
+                handle.write( 'HistoryTextCheckEachEdit=1\n' )
 
         # Empty but valid global library tables, or the first-run wizard opens over the editor.
         for table_file, table_type in ( ( 'sym-lib-table', 'sym_lib_table' ), ( 'fp-lib-table', 'fp_lib_table' ),
@@ -1899,6 +1938,7 @@ def run_case( case_function, case_name, extra_arguments = None, demo = 'pic_prog
     try:
         with UiSession( full_name, arguments.build_dir, arguments.source_dir, arguments.output_dir, demo ) as session:
             case_function( session, arguments )
+            check_history_text( session.work_dir )
     except Skip as reason:
         if os.environ.get( 'KICAD_UI_NO_SKIP' ) == '1':
             print( 'FAIL: skipped, and KICAD_UI_NO_SKIP=1 forbids it: %s' % reason )
