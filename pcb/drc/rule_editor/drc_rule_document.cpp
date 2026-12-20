@@ -20,7 +20,7 @@
 #include "drc_rule_document.h"
 
 #include <board.h>
-#include <drc/drc_rule_parser.h>
+#include <drc/drc_rule.h>
 #include <kiplatform/io.h>
 #include <string_utils.h>
 #include <algorithm>
@@ -33,6 +33,7 @@
 #include "drc_re_rule_saver.h"
 #include "drc_re_custom_rule_constraint_data.h"
 #include "drc_rule_editor_utils.h"
+#include "drc_rules_parse.h"
 
 
 DRC_RULE_DOCUMENT::DRC_RULE_DOCUMENT( BOARD* aBoard ) :
@@ -200,20 +201,13 @@ std::set<DRC_CONSTRAINT_T> DRC_RULE_DOCUMENT::ConstraintsOf( const DRC_RE_LOADED
     ctx.ruleName = wxS( "rule" );
     ctx.constraintCode = aEntry.constraintData->GetConstraintCode();
 
-    wxString                               ruleText = aEntry.constraintData->GenerateRule( ctx );
-    std::vector<std::shared_ptr<DRC_RULE>> rules;
+    wxString               ruleText = aEntry.constraintData->GenerateRule( ctx );
+    DRC_RULES_PARSE_RESULT parsed = ParseDrcRulesText( ruleText, wxS( "Rule Document" ) );
 
-    try
-    {
-        DRC_RULES_PARSER parser( wxS( "(version 2)\n" ) + ruleText, wxS( "Rule Document" ) );
-        parser.Parse( rules, nullptr );
-    }
-    catch( const IO_ERROR& )
-    {
+    if( !parsed.isParsed )
         return result;
-    }
 
-    for( const std::shared_ptr<DRC_RULE>& rule : rules )
+    for( const std::shared_ptr<DRC_RULE>& rule : parsed.rules )
     {
         for( const DRC_CONSTRAINT& constraint : rule->m_Constraints )
             result.insert( constraint.m_Type );
