@@ -23,24 +23,15 @@ through a second save). F2 and then Esc leave the value unchanged.
 
 import collections
 import os
-import re
 import sys
 
 sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
 import kicad_ui_harness as harness
+from ui_common.in_place_editing import ORIGINAL_VALUE, SUFFIX, field_values, save_and_read
 
 
-VALUE_PATTERN = re.compile( r'\(property\s+"Value"\s+"([^"]*)"' )
-ORIGINAL_VALUE = '74HC125'
-SUFFIX = 'ABC'
 VALUE_REGION = ( 580, 400, 140, 60 )   # around the value of U2B, which the selection highlights
-
-
-def field_values( path ):
-    """The value fields of a schematic file (placed symbols and library symbols) as a count of the texts."""
-    with open( path, 'r' ) as handle:
-        return collections.Counter( VALUE_PATTERN.findall( handle.read() ) )
 
 
 def select_value( session ):
@@ -50,13 +41,6 @@ def select_value( session ):
     session.click( *session.position( 'sch', 'value_click' ) )
     session.wait_for_change( region, before )
     session.wait_idle()
-
-
-def save_and_read( session ):
-    """Press Ctrl+S, wait for the file to settle (the title cannot say, an undo leaves the flag set), and read it."""
-    session.key( 'ctrl+s' )
-    session.wait_no_title( r'^\*', 20 )
-    return field_values( session.project_path )
 
 
 def case( session, arguments ):

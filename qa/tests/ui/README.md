@@ -271,6 +271,13 @@ Then register it in `CMakeLists.txt` with `kicad_add_ui_test( name script.py [ar
 with `KICAD_UI_UPDATE_REFERENCES=1`. A case that is meant to guard a behavior should be shown to fail with the behavior
 broken (a scratch copy of `common/interaction/altium.hotkeys` with a binding changed), and never commit that.
 
+A case imports only the harness and the package `ui_common`, never another case (#856): editing one case must not
+break another. When a second case needs a step, a point or a constant of a first, move it into the `ui_common` module
+for its editor or fixture (`rules_editor`, `symbol_editor`, `pour_placement` and so on) and import it from there in
+both. `check_case_imports.py`, the test `ui_case_imports`, fails on any other import of a module of this directory.
+Colors are compared by luminance: `ui_common.colors.luma` for the Rec. 709 luma of a pixel, and the harness's
+`relative_luminance` and `contrast_ratio` for WCAG contrast.
+
 ## Cases to add when each of these lands
 
 Not on `reckless/main` when the suite was written, so not covered:

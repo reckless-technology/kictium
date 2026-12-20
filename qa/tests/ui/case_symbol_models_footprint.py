@@ -31,8 +31,7 @@ import time
 sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
 import kicad_ui_harness as harness
-from case_symbol_editor_menus import open_symbol_editor
-from case_symbol_models_panel import POINTER_REST, bottom_under_canvas
+from ui_common.symbol_editor import open_symbol_editor, POINTER_REST, bottom_under_canvas
 
 # The footprint the case gives 74LS125, from the project's footprint library that every copy of the demo carries
 FOOTPRINT = 'footprints:TO-92'

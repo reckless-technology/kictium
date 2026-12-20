@@ -37,6 +37,7 @@ import sys
 sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
 import kicad_ui_harness as harness
+from ui_common.layer_stack_manager import ADD, Manager, NAME_X
 
 ROW_DIALOG_TITLE = r'^Modify Layer$'
 PROMPT_TITLE = r'^Apply Changes\?$'
@@ -46,59 +47,17 @@ PROMPT_TITLE = r'^Apply Changes\?$'
 TAB_STACKUP = ( 45, 19 )
 TAB_IMPEDANCE = ( 140, 19 )
 TAB_VIA_TYPES = ( 238, 19 )
-ADD = ( 51, 63 )
 MODIFY = ( 135, 63 )
 DELETE = ( 235, 63 )
 FEATURES = ( 327, 63 )
 FEATURE_ADD_PAIR = ( 380, 165 )
-GRID_FIRST_ROW_Y = 131
-GRID_ROW_HEIGHT = 31
 NUMBER_X = 37
-NAME_X = 90
 APPLY = ( -52, -25 )
 VIA_FIRST_ROW_Y = 90
 
 # The strip's tabs, from the strip's left edge: the board's, then the Stackup tab
 BOARD_TAB = ( 100, 16 )
 STRIP_WIDTH = 700
-
-
-def luminance( rgb ):
-    def linear( channel ):
-        value = channel / 255.0
-        return value / 12.92 if value <= 0.04045 else ( ( value + 0.055 ) / 1.055 ) ** 2.4
-
-    red, green, blue = rgb
-    return 0.2126 * linear( red ) + 0.7152 * linear( green ) + 0.0722 * linear( blue )
-
-
-class Manager:
-    """The open tab: clicks and pictures in the panel's own coordinates."""
-
-    def __init__( self, session, content ):
-        self.session = session
-        self.geometry = content
-        session.wait_idle( content )
-
-    def point( self, x, y ):
-        left, top, width, height = self.geometry
-        return left + ( x if x >= 0 else width + x ), top + ( y if y >= 0 else height + y )
-
-    def click( self, x, y ):
-        self.session.click( *self.point( x, y ) )
-        self.session.wait_idle( self.geometry )
-
-    def row( self, number ):
-        return GRID_FIRST_ROW_Y + ( number - 1 ) * GRID_ROW_HEIGHT
-
-    def picture( self, name ):
-        # The pointer rests on blank ground, so no tool tip or hover is in the picture
-        self.session.move( *self.point( 300, -20 ) )
-        self.session.wait_idle( self.geometry )
-        self.session.check_picture( name, self.geometry )
-
-    def pixel( self, x, y ):
-        return self.session.pixel( *self.point( x, y ) )
 
 
 def case( session, arguments ):
@@ -127,7 +86,8 @@ def case( session, arguments ):
     # The nine rows of a two-layer board: silk, paste, mask, copper, dielectric, copper, mask, paste, silk. Each kind
     # has a shade, and the shades differ in luminance pairwise by at least 0.1.
     kinds = { 'silk': 1, 'paste': 2, 'mask': 3, 'copper': 4, 'dielectric': 5 }
-    shades = { kind: luminance( manager.pixel( NUMBER_X, manager.row( number ) ) ) for kind, number in kinds.items() }
+    shades = { kind: harness.relative_luminance( manager.pixel( NUMBER_X, manager.row( number ) ) )
+               for kind, number in kinds.items() }
     print( 'row luminance', shades )
     names = sorted( shades )
 

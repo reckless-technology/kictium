@@ -26,7 +26,7 @@ import sys
 sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
 import kicad_ui_harness as harness
-from case_symbol_editor_menus import open_symbol_editor
+from ui_common.symbol_editor import open_symbol_editor
 
 # The Properties pane at the right of the 1600 by 1000 window, from its "Properties" caption to its frame's bottom
 PROPERTIES_PANE = ( 1299, 64, 300, 777 )

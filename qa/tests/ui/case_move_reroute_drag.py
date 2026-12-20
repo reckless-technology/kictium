@@ -31,18 +31,13 @@ import re
 import time
 
 import kicad_ui_harness as harness
-from case_online_drc import Pointer
+from ui_common.motion_sampling import Pointer
+from ui_common.reroute import BOARD_REGION, FIRST_STRETCH, PART_POINT, PART_REGION, SECOND_STRETCH, undo_and_compare
 
+# the heads-up display, 20 px taller than ui_common.reroute.HUD_REGION
 HUD_REGION = ( 38, 108, 420, 220 )
-BOARD_REGION = ( 36, 205, 984, 600 )
-# the board around R16, below the heads-up display, with the tracks the part drags
-PART_REGION = ( 200, 330, 520, 300 )
-PART_POINT = ( 347, 414 )
 MOTION_WAIT_SECONDS = 3
 MOTION = re.compile( r'input-motion \d+ (-?\d+) (-?\d+)' )
-# the pointer's path: where the button goes down, a first stretch, a second stretch after Shift+R
-FIRST_STRETCH = ( 349, 434 )
-SECOND_STRETCH = ( 351, 454 )
 
 
 class HandledMotions:
@@ -143,16 +138,6 @@ def left_drag( session, toggles, name ):
     session.move( 800, 500 )
     session.wait_idle( BOARD_REGION )
     return session.capture( name + '_dropped_taken', PART_REGION )
-
-
-def undo_and_compare( session, before, label ):
-    session.key( 'ctrl+z' )
-    session.key( 'Escape' )  # the part stays selected after an undo, which draws it differently
-    session.move( 801, 500 )
-    session.move( 800, 500 )
-    session.wait_idle( BOARD_REGION )
-    session.check( not session.pictures_differ( before, session.capture( 'undone_taken', PART_REGION ) ),
-                   '%s: one undo did not put the part and its tracks back' % label )
 
 
 def case( session, arguments ):

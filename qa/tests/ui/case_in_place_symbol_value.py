@@ -30,7 +30,7 @@ import sys
 
 sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
-import case_in_place_editing as editing
+from ui_common import in_place_editing as editing
 import kicad_ui_harness as harness
 
 # The value field of U2A, the first "74HC125" value of the demo schematic, and where its text effects end

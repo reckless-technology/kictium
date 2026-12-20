@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # This program source code file is part of Kictium, a free EDA CAD application derived from KiCad.
 #
 # Copyright Reckless Technology.
@@ -18,11 +17,6 @@
 Shared steps of the layer tab menu cases (#221, #220): open the right-click menu of a layer tab, walk it with the
 keyboard and find its window.
 """
-
-import os
-import sys
-
-sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
 import kicad_ui_harness as harness
 

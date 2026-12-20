@@ -50,20 +50,6 @@ MINIMUM_BETWEEN_TAGS = 3.0
 MINIMUM_AGAINST_CANVAS = 3.0
 
 
-def luminance( color ):
-    def linear( channel ):
-        value = channel / 255.0
-        return value / 12.92 if value <= 0.04045 else ( ( value + 0.055 ) / 1.055 ) ** 2.4
-
-    red, green, blue = ( linear( channel ) for channel in color )
-    return 0.2126 * red + 0.7152 * green + 0.0722 * blue
-
-
-def contrast( first, second ):
-    one, two = luminance( first ), luminance( second )
-    return ( max( one, two ) + 0.05 ) / ( min( one, two ) + 0.05 )
-
-
 def count_near( path, color, tolerance = 14 ):
     """How many pixels of a picture are within the tolerance, per channel, of a color."""
     raw = subprocess.run( [ 'convert', path, '-depth', '8', 'rgb:-' ], check = True, capture_output = True ).stdout
@@ -153,9 +139,9 @@ def case( session, arguments ):
     line_color = dominant_near( tagged, INK )
     dimension_color = dominant_near( tagged, DISABLED_TEXT )
     session.check( line_color is not None and dimension_color is not None, 'a tag color could not be read' )
-    between = contrast( line_color, dimension_color )
-    against_line = contrast( line_color, canvas_color )
-    against_dimension = contrast( dimension_color, canvas_color )
+    between = harness.contrast_ratio( line_color, dimension_color )
+    against_line = harness.contrast_ratio( line_color, canvas_color )
+    against_dimension = harness.contrast_ratio( dimension_color, canvas_color )
     print( 'tag contrast: line %s, dimensions %s, line:dimensions %.2f, line:canvas %.2f, dimensions:canvas %.2f '
            '(canvas %s)' % ( line_color, dimension_color, between, against_line, against_dimension, canvas_color ) )
     session.check( between >= MINIMUM_BETWEEN_TAGS, 'the two tags differ by %.2f:1 in luminance' % between )

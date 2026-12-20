@@ -27,7 +27,7 @@ import time
 sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
 import kicad_ui_harness as harness
-import footprint_editor_session as editor
+from ui_common import footprint_editor as editor
 
 # A menu hangs from its title: its entries are captured from the bar down
 MENU_REGION = ( 120, 28, 520, 440 )

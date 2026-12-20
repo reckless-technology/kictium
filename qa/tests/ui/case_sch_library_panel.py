@@ -32,11 +32,8 @@ import sys
 sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
 import kicad_ui_harness as harness
-from case_symbol_editor_menus import open_symbol_editor
+from ui_common.symbol_editor import LEFT_COLUMN, open_symbol_editor
 
-# The library tree and the SCH Library panel share the left column of the 1600 x 1000 window, under the toolbar and
-# down to the message panel, which describes the symbol on the canvas rather than the panel and so is left out
-LEFT_COLUMN = ( 0, 72, 262, 865 )
 
 # The middle of the canvas, where the zoomed-to-fit symbol is drawn across its origin: from here to a margin above the
 # canvas's bottom edge, which the Editor pane under the canvas sets
@@ -58,22 +55,6 @@ ARROW_COLUMNS = ( 108, 138 )
 # the title's last letter and the arrow
 MINIMUM_ARROW_CONTRAST = 3.0
 MINIMUM_ARROW_GAP = 4
-
-
-def relative_luminance( color ):
-    """The WCAG relative luminance of an ( red, green, blue ), 0 to 1."""
-    def linear( channel ):
-        value = channel / 255
-        return value / 12.92 if value <= 0.03928 else ( ( value + 0.055 ) / 1.055 ) ** 2.4
-
-    red, green, blue = color
-    return 0.2126 * linear( red ) + 0.7152 * linear( green ) + 0.0722 * linear( blue )
-
-
-def contrast_ratio( first, second ):
-    """The WCAG contrast ratio of two colors, 1 to 21: judged by luminance, never by hue."""
-    high, low = sorted( ( relative_luminance( first ), relative_luminance( second ) ), reverse = True )
-    return ( high + 0.05 ) / ( low + 0.05 )
 
 
 def header_pixels( session ):
@@ -114,8 +95,8 @@ def check_sort_arrow( session, is_ascending ):
     if not arrow:
         raise harness.CaseFailure( 'no sort arrow is drawn to the right of the title of the Design Item ID header' )
 
-    best = max( arrow.values(), key = relative_luminance )
-    ratio = contrast_ratio( best, plate )
+    best = max( arrow.values(), key = harness.relative_luminance )
+    ratio = harness.contrast_ratio( best, plate )
     gap = min( x for x, y in arrow ) - max( title_columns ) - 1
     rows = sorted( { y for x, y in arrow } )
     weight = { y: sum( 1 for ( x, row ) in arrow if row == y ) for y in rows }

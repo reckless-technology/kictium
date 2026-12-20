@@ -27,7 +27,7 @@ import sys
 sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
 import kicad_ui_harness as harness
-from case_polygon_pour_tab_pause import BOARD_REGION, CORNERS, HUD_MASK
+from ui_common.pour_placement import BOARD_REGION, CORNERS, HUD_MASK
 
 # off the grid and off any anchor of the demo board
 PARKED = ( 233, 617 )

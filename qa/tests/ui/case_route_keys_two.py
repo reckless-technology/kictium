@@ -35,6 +35,7 @@ import sys
 sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
 import kicad_ui_harness as harness
+from ui_common.routing import start_tool
 
 # Pixels of the board's pads in the editor's window, from the capture of the board at the start: the pads of the net BUS
 # (the start pad first, then the three it can head for), the pads of the pair, and the long track
@@ -48,15 +49,6 @@ TRACK_OTHER = ( 560, 777 )
 SUBNET_REGION = ( 140, 230, 520, 300 )
 HUD_REGION = ( 38, 110, 520, 190 )
 TUNER_REGION = ( 140, 700, 720, 200 )
-
-
-def start_tool( session, keys ):
-    """Start a routing tool by its key sequence, waiting for the tool's prompt."""
-    session.wait_idle()
-    idle = session.capture( 'idle', session.region( 'pcb_tool_message' ) )
-    session.key( *keys )
-    session.wait_for_change( session.region( 'pcb_tool_message' ), idle )
-    session.wait_idle()
 
 
 def case( session, arguments ):

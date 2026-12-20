@@ -39,48 +39,13 @@ import sys
 sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
 import kicad_ui_harness as harness
+from ui_common.rules_editor import ( APPLY, CANCEL, DIALOG_TITLE, Editor, FIRST_SCOPE, OK, RULES, TREE_X, open_rule,
+                                     rule_names )
 
-DIALOG_TITLE = r'^PCB Rules and Constraints Editor \[(mil|mm|in)\]$'
-
-RULES = '''(version 1)
-
-(rule "Clearance_HV"
-\t(constraint clearance (min 0.5mm))
-\t(condition "A.hasNetclass('HV')"))
-
-(rule "Clearance_Wide"
-\t(constraint clearance (min 0.3mm)))
-
-(rule "Width_Rail"
-\t(constraint track_width (min 0.4mm))
-\t(condition "A.hasNetclass('Power')"))
-
-(rule "Hole_Area"
-\t(constraint hole_clearance (min 0.4mm))
-\t(condition "A.insideArea('Keepout')"))
-
-(rule "Via_Small"
-\t(constraint via_diameter (min 0.6mm))
-\t(constraint hole_size (min 0.3mm)))
-
-(rule "Acute_Tracks"
-\t(constraint track_angle (min 45deg))
-\t(condition "A.Type == 'Track'"))
-
-#@kictium disabled
-# (rule "SilkToSilk"
-#     (constraint silk_clearance (min 0.15mm)))
-'''
 
 # The rules file is the rules as written until something is edited
 RULES_ON_DISK = RULES
 
-# Where things are inside the dialog, from its top left corner (a negative number counts from the right or bottom edge)
-TREE_X = 80
-TREE_ROOT_Y = 60
-TREE_ROW_HEIGHT = 23
-GRID_FIRST_ROW_Y = 52
-GRID_ROW_HEIGHT = 31
 NAME_X = 330
 PRIORITY_X = 499
 ENABLED_X = 563
@@ -91,8 +56,6 @@ DUPLICATE_RULE = ( 551, -67 )
 
 # With a rule selected in the tree its page appears under the buttons: they are then a fixed distance from the top
 PAGE_SHOWN_BUTTONS_Y = 314
-SEARCH = ( 130, 25 )
-FIRST_SCOPE = ( 500, 453 )
 VALUE_WITH_SCOPE_VALUE = ( 519, 684 )
 TEST_QUERIES = ( 1249, 363 )
 COMMENT = ( 810, 363 )
@@ -100,78 +63,14 @@ CLASS_VALUE = ( 388, 570 )
 
 # The editor's properties panel, where a selection is described (screen coordinates)
 SELECTION_REGION = ( 1296, 62, 300, 150 )
-APPLY = ( -245, -24 )
-CANCEL = ( -154, -24 )
-OK = ( -62, -24 )
-
-
-def rule_names( text ):
-    return [ quoted or bare for quoted, bare in re.findall( r'^\(rule (?:"([^"]+)"|(\S+))', text, re.M ) ]
 
 
 def disabled_names( text ):
     return re.findall( r'^#@kictium disabled\n# \(rule "([^"]+)"', text, re.M )
 
 
-class Editor:
-    """The open dialog: clicks and pictures in the dialog's own coordinates."""
-
-    def __init__( self, session ):
-        self.session = session
-        self.window = harness.wait_for( lambda: session.search_windows( DIALOG_TITLE ), 15, 'the rules editor' )[0]
-        session.wait_idle( None )
-        self.geometry = session.window_geometry( self.window )
-
-    def point( self, x, y ):
-        left, top, width, height = self.geometry
-        return left + ( x if x >= 0 else width + x ), top + ( y if y >= 0 else height + y )
-
-    def click( self, x, y ):
-        self.session.click( *self.point( x, y ) )
-        self.session.wait_idle( self.geometry )
-
-    def row( self, number ):
-        return GRID_FIRST_ROW_Y + ( number - 1 ) * GRID_ROW_HEIGHT
-
-    def tree_row( self, number ):
-        return TREE_ROOT_Y + ( number - 1 ) * TREE_ROW_HEIGHT
-
-    def picture( self, name ):
-        # The pointer rests on blank ground, so no tool tip or hover is in the picture
-        self.session.move( *self.point( 900, 285 ) )
-        self.session.wait_idle( self.geometry )
-        self.session.check_picture( name, self.geometry )
-
-    def press( self, *keys ):
-        self.session.key( *keys, window = self.window )
-        self.session.wait_idle( self.geometry )
-
-    def type_text( self, text ):
-        names = { '_': 'underscore', ' ': 'space', '.': 'period' }
-
-        self.session.key( *[ names.get( character, character ) for character in text ], window = self.window,
-                          refocus = False )
-
-    def edit_cell( self, column_x, row, text ):
-        """Select a row, click its cell again to start the in-place editor, replace the text and keep it."""
-        self.click( column_x, self.row( row ) )
-        self.click( column_x, self.row( row ) )
-        self.press( 'ctrl+a' )
-        self.type_text( text )
-        self.press( 'Return' )
-
-
 # The rules in the file after the page edit (a rule edited on its page is written by the editor, the rest as they were)
 RULES_AFTER_PAGES = [ 'Clearance_HV', 'Clearance_Wide', 'Width_Rail', 'Hole_Area', 'Via_Small', 'Acute_Tracks' ]
-
-
-def open_rule( editor, name ):
-    """Filter the tree to a rule and select it: the page of the rule appears."""
-    editor.click( *SEARCH )
-    editor.press( 'ctrl+a' )
-    editor.type_text( name )
-    editor.session.wait_idle( editor.geometry )
-    editor.click( TREE_X + 20, editor.tree_row( 4 ) )
 
 
 def rule_pages( session, saved, minimum_clearance, net_class_clearance ):

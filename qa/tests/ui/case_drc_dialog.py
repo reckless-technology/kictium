@@ -36,73 +36,18 @@ import sys
 sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
 import kicad_ui_harness as harness
+from ui_common.drc_dialog import Checker, DIALOG_TITLE, RUN_CHECK, write_rules
 
-DIALOG_TITLE = r'^Design Rule Checker \[(mil|mm|in)\]$'
 
 # Where things are inside the dialog, from its top left corner (a negative number counts from the right or bottom edge)
 TREE_REPORT_OPTIONS = ( 89, 22 )
 TREE_ELECTRICAL = ( 85, 68 )
-GRID_FIRST_ROW_Y = 52
-GRID_ROW_HEIGHT = 31
 ONLINE_X = 667
 BATCH_X = 737
-RUN_CHECK = ( 101, -25 )
 OK = ( -63, -25 )
 CANCEL = ( -154, -25 )
 CLEARANCE_ROW = 1
 UNROUTED_NET_ROW = 3
-
-# One resistor's neighborhood: a rule on the whole board hits the checker's per-kind limit, and which violations are
-# reported then depends on thread timing
-RULES = ( '(version 1)\n(rule big_clearance\n  (constraint clearance (min 100mil))\n'
-          '  (condition "A.memberOfFootprint(\'R14\') || B.memberOfFootprint(\'R14\')"))\n' )
-
-# For a case whose rule is wider than one resistor's neighborhood: the pours are not refilled, which is slow and flags
-# the pours themselves against the rule
-EDITOR_SETTINGS = { 'DRC': { 'refill_zones': False } }
-
-
-class Checker:
-    """The open dialog: clicks and pictures in the dialog's own coordinates."""
-
-    def __init__( self, session ):
-        self.session = session
-        self.window = harness.wait_for( lambda: session.search_windows( DIALOG_TITLE ), 15, 'the checker' )[0]
-        session.wait_idle( None )
-        self.geometry = session.window_geometry( self.window )
-
-    def point( self, x, y ):
-        left, top, width, height = self.geometry
-        return left + ( x if x >= 0 else width + x ), top + ( y if y >= 0 else height + y )
-
-    def click( self, x, y ):
-        self.session.click( *self.point( x, y ) )
-        self.session.wait_idle( self.geometry )
-
-    def row_y( self, number ):
-        return GRID_FIRST_ROW_Y + ( number - 1 ) * GRID_ROW_HEIGHT
-
-    def picture( self, name ):
-        # The pointer rests on blank ground, so no tool tip or hover is in the picture
-        self.session.move( *self.point( 700, 300 ) )
-        self.session.wait_idle( self.geometry )
-        self.session.check_picture( name, self.geometry )
-
-
-def write_rules( session ):
-    with open( os.path.join( session.project_directory, 'pic_programmer.kicad_dru' ), 'w' ) as rules:
-        rules.write( RULES )
-
-
-def run_check( session ):
-    """T D, then Run Design Rule Check...: the dialog goes, the batch runs, and the Messages panel opens."""
-    session.key( 't', 'd' )
-    checker = Checker( session )
-    checker.click( *RUN_CHECK )
-    harness.wait_for( lambda: not session.search_windows( DIALOG_TITLE ), 20, 'the checker to close' )
-
-    # The run adds its markers while it goes: wait for the screen to hold still for five seconds
-    session.wait_idle( None, timeout = 240, interval = 1.0, equal_captures = 5 )
 
 
 def project_settings( session ):

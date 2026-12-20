@@ -29,7 +29,7 @@ import sys
 sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
 import kicad_ui_harness as harness
-from case_symbol_editor_menus import open_symbol_editor
+from ui_common.symbol_editor import open_symbol_editor
 
 
 def case( session, arguments ):

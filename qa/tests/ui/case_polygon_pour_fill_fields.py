@@ -35,7 +35,7 @@ import sys
 sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
 import kicad_ui_harness as harness
-from case_polygon_pour_tab_pause import LAYER_ARROW, LAYER_VALUE, POINTER
+from ui_common.pour_placement import LAYER_ARROW, LAYER_VALUE, POINTER
 
 # The Fill Style row, two rows below Layer (Layer, Name, Fill Style), relative to the panel's top left. Its buttons
 # span the row, so a point at the row's right end, where Layer's arrow is, is on the last button, None.

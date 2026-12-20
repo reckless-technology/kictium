@@ -63,21 +63,6 @@ def pixel_at( session, point ):
     return session.pixel( BOARD_REGION[0] + point[0], BOARD_REGION[1] + point[1] )
 
 
-def relative_luminance( color ):
-    """WCAG 2 relative luminance of an ( red, green, blue ), 0 to 255."""
-    def linear( channel ):
-        channel /= 255.0
-        return channel / 12.92 if channel <= 0.04045 else ( ( channel + 0.055 ) / 1.055 ) ** 2.4
-
-    red, green, blue = ( linear( channel ) for channel in color )
-    return 0.2126 * red + 0.7152 * green + 0.0722 * blue
-
-
-def contrast_ratio( first, second ):
-    high, low = sorted( ( relative_luminance( first ), relative_luminance( second ) ), reverse = True )
-    return ( high + 0.05 ) / ( low + 0.05 )
-
-
 def case( session, arguments ):
     extra_editor = None
 
@@ -106,8 +91,8 @@ def case( session, arguments ):
     copper = pixel_at( session, TOP_COPPER )
 
     ratios = {
-        'pad ring / pad hole': contrast_ratio( pad_ring, pad_hole ),
-        'via ring / via hole': contrast_ratio( via_ring, via_hole ),
+        'pad ring / pad hole': harness.contrast_ratio( pad_ring, pad_hole ),
+        'via ring / via hole': harness.contrast_ratio( via_ring, via_hole ),
     }
 
     for name, ratio in ratios.items():
@@ -115,8 +100,8 @@ def case( session, arguments ):
         session.check( ratio >= MINIMUM_RATIO, '%s has luminance ratio %.2f, under %.1f' % ( name, ratio, MINIMUM_RATIO ) )
 
     # Against top copper, for the record
-    print( 'contrast pad ring / top copper   %.2f' % contrast_ratio( pad_ring, copper ) )
-    print( 'contrast via ring / top copper   %.2f' % contrast_ratio( via_ring, copper ) )
+    print( 'contrast pad ring / top copper   %.2f' % harness.contrast_ratio( pad_ring, copper ) )
+    print( 'contrast via ring / top copper   %.2f' % harness.contrast_ratio( via_ring, copper ) )
 
 
 if __name__ == '__main__':

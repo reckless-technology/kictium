@@ -32,7 +32,7 @@ import sys
 sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
 import kicad_ui_harness as harness
-from case_docked_3d import HEADS_UP_MASK, park_pointer, switch
+from ui_common.docked_3d import HEADS_UP_MASK, park_pointer, switch
 
 SMALLER = ( 800, 700 )
 

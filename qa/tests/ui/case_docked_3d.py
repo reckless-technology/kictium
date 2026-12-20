@@ -30,15 +30,11 @@ never with a stored one. Nothing here judges how the 3D view looks.
 import os
 import re
 import sys
-import time
 
 sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
 import kicad_ui_harness as harness
-
-# The heads-up display at the 2D canvas's top left, in the canvas picture's own coordinates. It shows where the pointer
-# last was over the canvas, which the canvas reads again when it is shown, so it is no part of the view being kept.
-HEADS_UP_MASK = ( 0, 0, 420, 110 )
+from ui_common.docked_3d import HEADS_UP_MASK, park_pointer, switch
 
 
 def top_level_windows( session ):
@@ -72,27 +68,6 @@ def changed_box( session, first, second ):
 
     width, height, x, y = [ int( group ) for group in match.groups() ]
     return ( x, y, width, height )
-
-
-def park_pointer( session, canvas ):
-    """Put the pointer on the empty end of the tab strip, off both canvases, so neither draws a hover or a cursor."""
-    x, y, width, height = canvas
-    session.move( x + width - 40, y - session.canvas_shift( 'pcb' ) // 2 )
-
-
-def switch( session, key, region, baseline, description ):
-    """Press a mode key and wait for the board's region to change from the baseline and settle."""
-    started = time.monotonic()
-    session.key( key )
-
-    try:
-        session.wait_for_change( region, baseline, timeout = 60 )
-    except harness.CaseFailure:
-        raise harness.CaseFailure( '%s: the board did not change after %s' % ( description, key ) )
-
-    elapsed = time.monotonic() - started
-    session.wait_idle( region )
-    return elapsed
 
 
 def case( session, arguments ):
