@@ -83,3 +83,36 @@ def test_project_copy_leaves_out_a_lock( kitest, tmp_path ):
 
     assert copy.parent != source
     assert sorted( path.name for path in copy.parent.iterdir() ) == [ "locked.kicad_pro", "locked.kicad_sch" ]
+
+
+def test_a_bare_board_comes_from_a_private_copy( kitest, tmp_path ):
+    """kicad-cli opens a board with no project file as a new project and writes its local settings beside it as it
+    exits (#922), so a test must not hand it the one in qa/data (#914)."""
+    source = Path( __file__ ).resolve().parents[2] / "data" / "cli" / "artwork_generation_regressions"
+
+    for name in ( "ZoneFill-4.0.7.kicad_pcb", "ZoneFill-Legacy.brd" ):
+        board = kitest.get_data_file_path( "cli/artwork_generation_regressions/" + name )
+
+        assert tmp_path in board.parents, name
+        assert board.is_file(), name
+        # Copied by name, as in a directory shared by many projects: the gerbers beside it are not its own
+        stem = Path( name ).stem
+        assert sorted( path.name for path in board.parent.iterdir() if path.name.startswith( stem + "." ) ) == sorted(
+                path.name for path in source.glob( stem + ".*" ) if path.is_file() ), name
+        assert not any( path.suffix == ".gbr" for path in board.parent.iterdir() ), name
+
+
+def test_a_bare_board_and_the_project_owning_its_directory_are_copied_apart( kitest, tmp_path ):
+    """A bare board's copy is by name; the copy of a project that owns the directory is the whole directory."""
+    source = tmp_path / "mixed-source" / "mixed"
+    source.mkdir( parents=True )
+
+    for name in ( "owner.kicad_pro", "owner.kicad_sch", "bare.kicad_pcb", "notes.txt" ):
+        ( source / name ).write_text( "" )
+
+    bare = kitest.copy_project_of( source / "bare.kicad_pcb" )
+    owner = kitest.copy_project_of( source / "owner.kicad_sch" )
+
+    assert sorted( path.name for path in bare.parent.iterdir() ) == [ "bare.kicad_pcb" ]
+    assert bare.parent != owner.parent
+    assert sorted( path.name for path in owner.parent.iterdir() ) == sorted( path.name for path in source.iterdir() )

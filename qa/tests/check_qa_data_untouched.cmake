@@ -23,6 +23,10 @@
 # Usage: cmake -DMODE=snapshot|verify -DSOURCE_DIR=<source tree> -DGIT=<git> -DSNAPSHOT_FILE=<file>
 #              -P check_qa_data_untouched.cmake
 
+# A -P script starts with no policies set: without this, an older CMake reads IN_LIST and quoted operands in if() the
+# pre-3.x way and stops with "Unknown arguments specified". The project's own minimum (non-MSVC)
+cmake_minimum_required( VERSION 3.22 )
+
 # Offenders that cannot be fixed yet: a regular expression over the "git status --porcelain" line, and the issue that
 # fixes it. A match does not fail the check but is reported at every run. Keep this empty unless an issue is open.
 set( KNOWN_EXCEPTIONS
