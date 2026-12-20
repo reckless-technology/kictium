@@ -238,11 +238,10 @@ protected:
 
 public:
     /**
-     * Pure decision on whether Shift+Ctrl+click adds the net to the highlighted ones. Only in the Altium-style profile,
-     * with Ctrl+click highlighting: stock KiCad keeps the subtractive selection it has always had there.
+     * Pure decision on whether Shift+Ctrl+click adds the net to the highlighted ones: only while Ctrl+click
+     * highlights, which the default table's preset sets; otherwise Shift+Ctrl+click keeps its subtractive selection.
      */
-    static bool IsHighlightAddModifier( bool aCtrlState, bool aShiftState, bool aIsCtrlClickHighlight,
-                                        bool aIsAltiumProfile );
+    static bool IsHighlightAddModifier( bool aCtrlState, bool aShiftState, bool aIsCtrlClickHighlight );
 
 protected:
     bool doSelectionMenu( COLLECTOR* aCollector );

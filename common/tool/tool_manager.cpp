@@ -899,7 +899,7 @@ bool TOOL_MANAGER::BeginKeySequence( const TOOL_ACTION& aRoot )
 bool TOOL_MANAGER::DispatchHotKey( const TOOL_EVENT& aEvent )
 {
     // A pending key sequence reads the next key before any hotkey does. There is none until a root action has run, so
-    // with the stock profile this is a null test and the path below is the stock one.
+    // until then this is a null test and the path below is KiCad's own.
     if( m_keySequence && m_keySequence->IsPending() && m_keySequence->Handle( aEvent ) )
         return true;
 

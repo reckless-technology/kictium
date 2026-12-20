@@ -356,7 +356,7 @@ public:
     bool DoesProjectOpenTransparent() const;
 
     /**
-     * The board opacities a project with none stored opens with: the profile's transparent 2D look where
+     * The board opacities a project with none stored opens with: the transparent 2D look where
      * DoesProjectOpenTransparent() says so, the user's own project defaults otherwise. A project that stores its
      * opacities keeps them, whatever this says.
      */
