@@ -330,9 +330,13 @@ void PANEL_PCB_LIBRARY::ReloadLibrary()
         return;
 
     m_allRows.clear();
+    m_libraryRevision.reset();
 
     if( !m_library.IsEmpty() )
     {
+        // Read before the footprints, so a change while they are read is found at the next follow, never missed
+        m_libraryRevision = m_host->LibraryRevision( m_library );
+
         // The host gives none for a library it cannot read
         for( const FOOTPRINT* footprint : m_host->LibraryFootprints( m_library ) )
         {
@@ -600,6 +604,14 @@ void PANEL_PCB_LIBRARY::FollowEditor()
 
         updateButtons();
         return;
+    }
+
+    // A footprint saved, added, deleted or renamed, or the library changed on disk, wherever it was done, changes the
+    // library's revision (#864). The reload may drop the chosen footprint, so the step is asked again
+    if( !m_library.IsEmpty() && m_host->LibraryRevision( m_library ) != m_libraryRevision )
+    {
+        ReloadLibrary();
+        step = LibraryFollowStep( m_library, m_selectedName, nickname, name );
     }
 
     if( step == LIBRARY_FOLLOW_STEP::SELECT_ITEM )

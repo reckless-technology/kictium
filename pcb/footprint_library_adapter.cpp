@@ -50,6 +50,31 @@ std::shared_mutex FOOTPRINT_LIBRARY_ADAPTER::PreloadedFootprintsMutex;
 LEAK_AT_EXIT<std::map<FOOTPRINT_LIBRARY_ADAPTER::PRELOAD_KEY, long long>>
         FOOTPRINT_LIBRARY_ADAPTER::PreloadedTimestamps;
 
+LEAK_AT_EXIT<std::map<FOOTPRINT_LIBRARY_ADAPTER::PRELOAD_KEY, LIBRARY_REVISION>>
+        FOOTPRINT_LIBRARY_ADAPTER::PreloadedRevisions;
+
+LIBRARY_REVISION FOOTPRINT_LIBRARY_ADAPTER::LastPreloadedRevision = 0;
+
+
+void FOOTPRINT_LIBRARY_ADAPTER::bumpRevision( const PRELOAD_KEY& aKey )
+{
+    PreloadedRevisions.Get()[aKey] = ++LastPreloadedRevision;
+}
+
+
+LIBRARY_REVISION FOOTPRINT_LIBRARY_ADAPTER::LibraryRevision( const wxString& aNickname ) const
+{
+    std::optional<const LIB_DATA*> lib = fetchIfLoaded( aNickname );
+
+    if( !lib )
+        return 0;
+
+    std::shared_lock lock( PreloadedFootprintsMutex );
+    auto             it = PreloadedRevisions.Get().find( preloadKey( ( *lib )->row ) );
+
+    return it == PreloadedRevisions.Get().end() ? 0 : it->second;
+}
+
 
 FOOTPRINT_LIBRARY_ADAPTER::FOOTPRINT_LIBRARY_ADAPTER( LIBRARY_MANAGER& aManager ) :
         LIBRARY_MANAGER_ADAPTER( aManager )
@@ -127,6 +152,7 @@ void FOOTPRINT_LIBRARY_ADAPTER::enumerateLibrary( LIB_DATA* aLib, const wxString
         std::unique_lock lock( PreloadedFootprintsMutex );
         PreloadedFootprints.Get()[preloadKey( aLib->row )] = std::move( footprints );
         PreloadedTimestamps.Get()[preloadKey( aLib->row )] = timestamp;
+        bumpRevision( preloadKey( aLib->row ) );
 
         // A refresh may read another path than the load did, and a project switch compares against this
         aLib->uri = aUri;
@@ -290,6 +316,7 @@ void FOOTPRINT_LIBRARY_ADAPTER::RefreshLibraryIfChanged( const wxString& aNickna
         std::unique_lock lock( PreloadedFootprintsMutex );
         PreloadedFootprints.Get().erase( preloadKey( lib->row ) );
         PreloadedTimestamps.Get().erase( preloadKey( lib->row ) );
+        bumpRevision( preloadKey( lib->row ) );
         throw;
     }
 }
@@ -521,6 +548,7 @@ FOOTPRINT_LIBRARY_ADAPTER::SaveFootprint( const wxString& aNickname, const FOOTP
                 clone->SetFPID( id );
 
                 it->second.emplace_back( clone );
+                bumpRevision( it->first );
             }
         }
 
@@ -563,6 +591,7 @@ void FOOTPRINT_LIBRARY_ADAPTER::DeleteFootprint( const wxString& aNickname, cons
                                {
                                    return fp->GetFPID().GetLibItemName().wx_str() == aFootprintName;
                                } );
+                bumpRevision( it->first );
             }
         }
     }

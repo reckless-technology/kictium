@@ -239,7 +239,7 @@ void FOOTPRINT_EDIT_FRAME::UpdateLibraryTree( const wxDataViewItem& aTreeItem, F
     }
 
     // A footprint renamed, or described anew by its properties, whether or not it is the one open
-    RequestPcbLibraryPanelFollow( true );
+    RequestPcbLibraryPanelFollow();
 }
 
 

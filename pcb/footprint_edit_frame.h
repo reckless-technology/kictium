@@ -222,10 +222,10 @@ public:
      * Have the PCB Library panel follow the editor once the running event has returned: the library it lists and the
      * footprint it has chosen, and that footprint's primitives. The editor calls it where these change (a footprint
      * loaded or reverted, a tab switched or closed, an edit or undo, the libraries synced, the tree's selection, a
-     * footprint deleted or renamed); calls made before it runs are one. aIsLibraryChanged reads the library again, as
-     * the panel keeps what it read.
+     * footprint deleted or renamed); calls made before it runs are one. The panel reads the library again when its
+     * revision changed (#864), so no caller says whether the library changed.
      */
-    void RequestPcbLibraryPanelFollow( bool aIsLibraryChanged = false );
+    void RequestPcbLibraryPanelFollow();
 
     bool GetKeySequenceSpec( KEY_SEQUENCE_SPEC& aSpec ) const override;
     void ToggleLibraryTree() override;
@@ -506,7 +506,7 @@ protected:
     FOOTPRINT_EDITOR_SETTINGS* m_editorSettings;
 
 private:
-    /// What RequestPcbLibraryPanelFollow() runs: the shown panel reads the library again if it changed, then follows
+    /// What RequestPcbLibraryPanelFollow() runs: the shown panel follows (and reads the library again if it changed)
     void runPcbLibraryPanelFollow();
 
     friend struct PCB::IFACE;
@@ -633,9 +633,6 @@ private:
                                        {
                                            runPcbLibraryPanelFollow();
                                        } };
-
-    /// True when that follow, or the next one while the panel is hidden, reads the library again.
-    bool m_isPcbLibraryReloadPending;
 
     wxObjectDataPtr<LIB_TREE_MODEL_ADAPTER> m_adapter;
 

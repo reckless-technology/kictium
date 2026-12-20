@@ -24,6 +24,9 @@
 #include <wx/string.h>
 
 #include <memory>
+#include <optional>
+
+#include <libraries/library_revision.h>
 
 #include <widgets/list_sort_indicator.h>
 
@@ -120,7 +123,7 @@ private:
 
     SCH_LIBRARY_PANEL_HOST*             m_host; ///< null once detached (DetachHost)
     wxString                            m_library;
-    int                                 m_libraryHash; ///< the library manager's hash of the library when last read
+    std::optional<LIBRARY_REVISION>     m_libraryRevision; ///< the library's revision when last read; none unread
     wxString                            m_selectedName;
     std::vector<SCH_LIBRARY_SYMBOL_ROW> m_libraryRows; ///< every symbol of the library
     std::vector<SCH_LIBRARY_SYMBOL_ROW> m_rows;        ///< the rows shown

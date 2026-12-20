@@ -662,7 +662,7 @@ bool FOOTPRINT_EDIT_FRAME::DeleteFootprintFromLibrary( const LIB_ID& aFPID, bool
     SetStatusText( msg );
 
     // A footprint deleted from the tree's menu, the panel or a rename's overwrite: the library holds one fewer
-    RequestPcbLibraryPanelFollow( true );
+    RequestPcbLibraryPanelFollow();
 
     return true;
 }

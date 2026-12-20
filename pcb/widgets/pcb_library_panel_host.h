@@ -25,6 +25,7 @@
 #include <wx/string.h>
 
 #include <lib_id.h>
+#include <libraries/library_revision.h>
 
 class BOARD_ITEM;
 class EDA_ITEM;
@@ -46,6 +47,10 @@ public:
 
     /// The footprints of the library \a aNickname, as the library holds them; none when it cannot be read.
     virtual std::vector<const FOOTPRINT*> LibraryFootprints( const wxString& aNickname ) const = 0;
+
+    /// The library's revision (#864), which changes whenever what #LibraryFootprints gives for it changes, wherever
+    /// the change was made. Compared only for equality
+    virtual LIBRARY_REVISION LibraryRevision( const wxString& aNickname ) const = 0;
 
     /// A copy of the footprint \a aName of the library \a aNickname, as it was last saved; null when it cannot be read.
     virtual std::unique_ptr<FOOTPRINT> LoadLibraryFootprint( const wxString& aNickname,

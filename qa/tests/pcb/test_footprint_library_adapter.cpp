@@ -433,6 +433,121 @@ BOOST_AUTO_TEST_CASE( RefreshChangedLibrariesSkipsUnchangedLibraries )
 }
 
 
+namespace
+{
+/// A library of one footprint on disk, in a table of its own, for the revision cases (#864)
+struct REVISION_LIBRARY
+{
+    REVISION_LIBRARY( const wxString& aNickname ) :
+            m_library( "kicad_qa_adapter_revision" ),
+            m_table( "kicad_qa_adapter_revision_table" ),
+            m_nickname( aNickname )
+    {
+        m_path = m_library.CreateChildDir( "kicad_qa_adapter_revision.pretty" );
+        m_source = std::filesystem::path( getResistorLibPath().ToStdString() ) / "R_0402_1005Metric.kicad_mod";
+        std::filesystem::copy_file( m_source, m_path / "R_0402_1005Metric.kicad_mod" );
+
+        std::ofstream table( m_table.Path() / "fp-lib-table" );
+        table << "(fp_lib_table\n  (version 7)\n";
+        table << "  (lib (name \"" << m_nickname.ToStdString() << "\")(type \"KiCad\")(uri \"" << m_path.string()
+              << "\")(options \"\")(descr \"\"))\n)\n";
+    }
+
+    KI_TEST::SCOPED_TEMP_DIR m_library;
+    KI_TEST::SCOPED_TEMP_DIR m_table;
+    wxString                 m_nickname;
+    std::filesystem::path    m_path;
+    std::filesystem::path    m_source;
+};
+} // namespace
+
+
+// What the PCB Library panel compares at each follow (#864): the revision of what GetFootprints() gives changes on a
+// save, a delete and a change on disk read at a refresh, and on nothing else; 0 while the library is not loaded
+BOOST_AUTO_TEST_CASE( TheRevisionChangesExactlyWhenTheFootprintsDo )
+{
+    REVISION_LIBRARY library( wxS( "RevisionCheck" ) );
+    LIBRARY_MANAGER  manager;
+    manager.LoadProjectTables( library.m_table.PathStr(), { LIBRARY_TABLE_TYPE::FOOTPRINT } );
+
+    TEST_FOOTPRINT_LIBRARY_ADAPTER adapter( manager );
+    const wxString&                nickname = library.m_nickname;
+
+    BOOST_CHECK_EQUAL( adapter.LibraryRevision( nickname ), 0u );
+
+    adapter.SeedLoadedLibrary( nickname, library.m_path.string() );
+    adapter.RefreshLibraryIfChanged( nickname );
+    BOOST_REQUIRE_EQUAL( adapter.GetFootprints( nickname, true ).size(), 1u );
+
+    std::set<LIBRARY_REVISION> seen;
+    const LIBRARY_REVISION     loaded = adapter.LibraryRevision( nickname );
+    BOOST_CHECK_NE( loaded, 0u );
+    seen.insert( loaded );
+
+    // Reads and a refresh with nothing changed on disk keep it
+    adapter.GetFootprints( nickname, true );
+    adapter.RefreshLibraryIfChanged( nickname );
+    adapter.RefreshChangedLibraries();
+    BOOST_CHECK_EQUAL( adapter.LibraryRevision( nickname ), loaded );
+
+    // A save through the adapter
+    std::unique_ptr<FOOTPRINT> saved(
+            static_cast<FOOTPRINT*>( adapter.GetFootprints( nickname, true ).front()->Clone() ) );
+    saved->SetFPID( LIB_ID( nickname, wxS( "R_Saved" ) ) );
+    BOOST_REQUIRE( adapter.SaveFootprint( nickname, saved.get(), true ) == FOOTPRINT_LIBRARY_ADAPTER::SAVE_OK );
+    BOOST_CHECK_EQUAL( adapter.GetFootprints( nickname, true ).size(), 2u );
+    BOOST_CHECK( seen.insert( adapter.LibraryRevision( nickname ) ).second );
+
+    // A delete through the adapter
+    adapter.DeleteFootprint( nickname, wxS( "R_Saved" ) );
+    BOOST_CHECK_EQUAL( adapter.GetFootprints( nickname, true ).size(), 1u );
+    BOOST_CHECK( seen.insert( adapter.LibraryRevision( nickname ) ).second );
+
+    // A footprint added on disk by another program, read at a refresh
+    std::filesystem::copy_file( library.m_source, library.m_path / "ZZ_Pulled.kicad_mod" );
+    adapter.RefreshLibraryIfChanged( nickname );
+    BOOST_CHECK_EQUAL( adapter.GetFootprints( nickname, true ).size(), 2u );
+    BOOST_CHECK( seen.insert( adapter.LibraryRevision( nickname ) ).second );
+}
+
+
+// A library taken out of the cache after a read again fails, then read again, never takes back a revision it had
+// (#864), so a panel holding the one from before the failure still reads it again
+BOOST_AUTO_TEST_CASE( ARevisionIsNeverTakenAgain )
+{
+    REVISION_LIBRARY library( wxS( "RevisionAgainCheck" ) );
+    LIBRARY_MANAGER  manager;
+    manager.LoadProjectTables( library.m_table.PathStr(), { LIBRARY_TABLE_TYPE::FOOTPRINT } );
+
+    TEST_FOOTPRINT_LIBRARY_ADAPTER adapter( manager );
+    const wxString&                nickname = library.m_nickname;
+
+    adapter.SeedLoadedLibrary( nickname, library.m_path.string() );
+    adapter.RefreshLibraryIfChanged( nickname );
+    const LIBRARY_REVISION loaded = adapter.LibraryRevision( nickname );
+
+    // A file that cannot be read makes the next read fail, and the library leaves the cache
+    {
+        std::ofstream broken( library.m_path / "Broken.kicad_mod" );
+        broken << "(footprint \"Broken\" (layer\n";
+    }
+
+    BOOST_CHECK_THROW( adapter.RefreshLibraryIfChanged( nickname ), IO_ERROR );
+    BOOST_CHECK( adapter.GetFootprints( nickname, true ).empty() );
+    const LIBRARY_REVISION failed = adapter.LibraryRevision( nickname );
+    BOOST_CHECK_NE( failed, loaded );
+
+    // Mended, it is read again under a revision it never had
+    std::filesystem::remove( library.m_path / "Broken.kicad_mod" );
+    adapter.RefreshLibraryIfChanged( nickname );
+    BOOST_CHECK_EQUAL( adapter.GetFootprints( nickname, true ).size(), 1u );
+
+    const LIBRARY_REVISION again = adapter.LibraryRevision( nickname );
+    BOOST_CHECK_NE( again, loaded );
+    BOOST_CHECK_NE( again, failed );
+}
+
+
 /**
  * The footprint editor enumerates a library into the tree, then loads from it with
  * aKeepUUID set.  Serving that load from a cache built with Duplicate() rewrote every

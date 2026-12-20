@@ -119,6 +119,11 @@ public:
     {
     }
 
+    LIBRARY_REVISION LibraryRevision( const wxString& aNickname ) const override
+    {
+        return PROJECT_PCB::FootprintLibAdapter( &m_frame.Prj() )->LibraryRevision( aNickname );
+    }
+
     std::vector<const FOOTPRINT*> LibraryFootprints( const wxString& aNickname ) const override
     {
         std::vector<const FOOTPRINT*> footprints;
@@ -222,7 +227,6 @@ FOOTPRINT_EDIT_FRAME::FOOTPRINT_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
         PCB_BASE_EDIT_FRAME( aKiway, aParent, FRAME_FOOTPRINT_EDITOR, _( "Footprint Editor" ), wxDefaultPosition,
                              wxDefaultSize, KICAD_DEFAULT_DRAWFRAME_STYLE, GetFootprintEditorFrameName() ),
         m_pcbLibraryPanel( nullptr ),
-        m_isPcbLibraryReloadPending( false ),
         m_show_layer_manager_tools( true ),
         m_tabsPanel( nullptr ),
         m_activeTab( nullptr ),
@@ -714,12 +718,10 @@ void FOOTPRINT_EDIT_FRAME::TogglePcbLibraryPanel()
 }
 
 
-void FOOTPRINT_EDIT_FRAME::RequestPcbLibraryPanelFollow( bool aIsLibraryChanged )
+void FOOTPRINT_EDIT_FRAME::RequestPcbLibraryPanelFollow()
 {
     if( !m_pcbLibraryPanel )
         return;
-
-    m_isPcbLibraryReloadPending = m_isPcbLibraryReloadPending || aIsLibraryChanged;
 
     // Run once the event has returned, when the board and the tree hold the change. A pending call is dropped with
     // the frame, so the frame and the panel are alive when it runs
@@ -729,15 +731,9 @@ void FOOTPRINT_EDIT_FRAME::RequestPcbLibraryPanelFollow( bool aIsLibraryChanged 
 
 void FOOTPRINT_EDIT_FRAME::runPcbLibraryPanelFollow()
 {
-    // A hidden panel reads nothing: the reload waits for it to be shown
+    // A hidden panel reads nothing: shown, its next follow finds the library's revision changed and reads it (#864)
     if( !IsPcbLibraryPanelShown() )
         return;
-
-    if( m_isPcbLibraryReloadPending )
-    {
-        m_isPcbLibraryReloadPending = false;
-        m_pcbLibraryPanel->ReloadLibrary();
-    }
 
     m_pcbLibraryPanel->FollowEditor();
 }
@@ -2318,8 +2314,9 @@ void FOOTPRINT_EDIT_FRAME::SyncLibraryTree( [[maybe_unused]] bool aProgress )
         }
     }
 
-    // The footprints the library holds may have changed, including a library changed on disk by another program
-    RequestPcbLibraryPanelFollow( true );
+    // The footprints the library holds may have changed, including a library changed on disk by another program,
+    // which the tree's sync reads again (FOOTPRINT_LIBRARY_ADAPTER::RefreshLibraryIfChanged)
+    RequestPcbLibraryPanelFollow();
 
     wxLogTrace( wxT( "KICAD_TABS_DBG" ), wxT( "FOOTPRINT_EDIT_FRAME::SyncLibraryTree exit" ) );
 }
