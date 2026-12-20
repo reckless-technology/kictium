@@ -125,26 +125,22 @@ DOCUMENT_PROPERTIES BuildPourPlacementRows( const POUR_PLACEMENT_CHOICES& aChoic
                     zone->SetLayer( ( *layers )[aIndex] );
             } ) );
 
-    DOCUMENT_PROPERTY name;
-    name.kind = DOCUMENT_PROPERTY::KIND::TEXT;
-    name.group = group;
-    name.key = POUR_PLACEMENT_KEYS::NAME;
-    name.label = _( "Name" );
-    name.getText = [aStores]() -> wxString
-    {
-        if( ZONE* zone = aStores.pourBeingPlaced() )
-            return zone->GetZoneName();
+    rows.push_back( DOCUMENT_PROPERTY::Text(
+            group, POUR_PLACEMENT_KEYS::NAME, _( "Name" ),
+            [aStores]() -> wxString
+            {
+                if( ZONE* zone = aStores.pourBeingPlaced() )
+                    return zone->GetZoneName();
 
-        return *aStores.name;
-    };
-    name.setText = [aStores]( const wxString& aName )
-    {
-        *aStores.name = aName;
+                return *aStores.name;
+            },
+            [aStores]( const wxString& aName )
+            {
+                *aStores.name = aName;
 
-        if( ZONE* zone = aStores.pourBeingPlaced() )
-            zone->SetZoneName( aName );
-    };
-    rows.push_back( std::move( name ) );
+                if( ZONE* zone = aStores.pourBeingPlaced() )
+                    zone->SetZoneName( aName );
+            } ) );
 
     // The Fill Style and its fields edit the fill chosen, which the pour under way takes at once, the next pour when
     // it is placed, and the next placement when it pauses

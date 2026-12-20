@@ -114,24 +114,21 @@ DOCUMENT_PROPERTIES BuildPourFillProperties( const wxString& aGroup, const POUR_
                  } ),
          isSolid );
 
-    ROW area;
-    area.kind = ROW::KIND::TEXT;
-    area.group = aGroup;
-    area.key = KEYS::ISLAND_AREA;
-    area.label = _( "Island Area" );
-    area.getText = [draft, stores]() -> wxString
-    {
-        return stores.formatArea ? stores.formatArea( draft->GetMinIslandArea() ) : wxString();
-    };
-    area.setText = [draft, stores, changed]( const wxString& aText )
-    {
-        if( !stores.parseArea )
-            return;
+    add( ROW::Text(
+                 aGroup, KEYS::ISLAND_AREA, _( "Island Area" ),
+                 [draft, stores]() -> wxString
+                 {
+                     return stores.formatArea ? stores.formatArea( draft->GetMinIslandArea() ) : wxString();
+                 },
+                 [draft, stores, changed]( const wxString& aText )
+                 {
+                     if( !stores.parseArea )
+                         return;
 
-        draft->SetMinIslandArea( std::max( 0LL, stores.parseArea( aText ) ) );
-        changed();
-    };
-    add( std::move( area ), isSolid );
+                     draft->SetMinIslandArea( std::max( 0LL, stores.parseArea( aText ) ) );
+                     changed();
+                 } ),
+         isSolid );
 
     add( ROW::Info( aGroup, KEYS::ARC_APPROXIMATION, _( "Arc Approximation" ),
                     [stores]() -> wxString

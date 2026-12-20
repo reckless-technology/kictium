@@ -673,7 +673,8 @@ bool PROPERTIES_PANEL::onDocumentValueChanged( wxPropertyGridEvent& aEvent )
 
     case DOCUMENT_PROPERTY::KIND::LENGTH:
     {
-        std::optional<int> parsed = m_frame->OptionalValueFromString( value.GetString() );
+        std::optional<long long> parsed = DocumentLengthFromString(
+                m_frame->GetIuScale(), m_frame->GetUnitsFromType( EDA_DATA_TYPE::DISTANCE ), value.GetString() );
 
         if( parsed )
             edited.setLength( *parsed );

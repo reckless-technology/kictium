@@ -20,11 +20,14 @@
 #define DOCUMENT_PROPERTIES_H
 
 #include <functional>
+#include <optional>
 #include <set>
 #include <vector>
 
 #include <wx/arrstr.h>
 #include <wx/string.h>
+
+#include <eda_units.h>
 
 /**
  * One row of the document-level property set the Properties panel shows when nothing is selected.
@@ -138,6 +141,19 @@ struct DOCUMENT_PROPERTY
         return row;
     }
 
+    static DOCUMENT_PROPERTY Text( const wxString& aGroup, const wxString& aKey, const wxString& aLabel,
+                                   std::function<wxString()> aGet, std::function<void( const wxString& )> aSet )
+    {
+        DOCUMENT_PROPERTY row;
+        row.kind = KIND::TEXT;
+        row.group = aGroup;
+        row.key = aKey;
+        row.label = aLabel;
+        row.getText = std::move( aGet );
+        row.setText = std::move( aSet );
+        return row;
+    }
+
     static DOCUMENT_PROPERTY Info( const wxString& aGroup, const wxString& aKey, const wxString& aLabel,
                                    std::function<wxString()> aGet )
     {
@@ -152,6 +168,16 @@ struct DOCUMENT_PROPERTY
 };
 
 using DOCUMENT_PROPERTIES = std::vector<DOCUMENT_PROPERTY>;
+
+/**
+ * The length a LENGTH row's text means, in internal units, as the panel reads what is typed into the row (#879): the
+ * number the text starts with, in \a aUnits unless a unit follows it, as EDA_UNIT_UTILS::UI::DoubleValueFromString
+ * reads it. Nothing when the text starts with no number (that function reads such a text as 0, so a typo would set
+ * the length to 0), and nothing for a length outside the range of an int, where every LENGTH row stores its value;
+ * the board editor's own length fields refuse such a value too (UNIT_BINDER::Validate) rather than clamp it.
+ */
+std::optional<long long> DocumentLengthFromString( const EDA_IU_SCALE& aIuScale, EDA_UNITS aUnits,
+                                                   const wxString& aText );
 
 /**
  * The panel finds a row by its key, so two rows that share one would read and write each other's values.
