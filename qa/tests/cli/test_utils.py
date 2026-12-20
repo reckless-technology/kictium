@@ -60,8 +60,12 @@ def test_project_files_come_from_a_private_copy( kitest, tmp_path ):
     # A flat directory shared by many projects is copied by name, not whole
     flat = kitest.get_data_file_path( "pcb/issue5830.kicad_pcb" )
     assert tmp_path in flat.parents
-    assert sorted( path.name for path in flat.parent.iterdir() ) == [ "issue5830.kicad_pcb", "issue5830.kicad_prl",
-                                                                     "issue5830.kicad_pro" ]
+    # Exactly the files named like it, whatever a local tree holds beside the tracked ones (a .kicad_prl an editor
+    # wrote, say), and none of the other projects' files
+    source = Path( __file__ ).resolve().parents[2] / "data" / "pcb"
+    assert sorted( path.name for path in flat.parent.iterdir() ) == sorted(
+            path.name for path in source.glob( "issue5830.*" ) if path.is_file() )
+    assert "issue5830.kicad_pro" in { path.name for path in flat.parent.iterdir() }
 
     # A file with no project of its own is used where it is
     assert tmp_path not in kitest.get_data_file_path( "cli/basic_test/basic_test.netlist.pads" ).parents
