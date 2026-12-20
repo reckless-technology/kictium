@@ -21,6 +21,7 @@
 #define QA_API_E2E_UTILS_H
 
 #include <chrono>
+#include <filesystem>
 #include <functional>
 #include <string>
 #include <vector>
@@ -53,6 +54,7 @@
 #include <api/common/types/jobs.pb.h>
 #include <footprint.h>
 #include <pcb_utils/board_file_utils.h>
+#include <qa_utils/file_utils.h>
 #include <qa_utils/wx_utils/unit_test_utils.h>
 #include <wx/log.h>
 
@@ -812,6 +814,41 @@ private:
     wxString    m_stdout;
     wxString    m_stderr;
     mutable int m_exitCode = 0;
+};
+
+
+/**
+ * A copy of qa/data/cli/basic_test in a scratch folder, for a case that opens the project: opening it takes the
+ * project's lock, so a case that opened the source tree's left a lock file in qa/data for as long as it ran, where
+ * other suites reading the same project met it, and a crash would have left it there (#859). The copy, and everything
+ * opened from it, goes when the case ends.
+ */
+class BASIC_TEST_COPY
+{
+public:
+    BASIC_TEST_COPY() :
+            m_dir( wxS( "api_basic_test" ) )
+    {
+        const std::filesystem::path source =
+                std::filesystem::path( KI_TEST::GetTestDataRootDir() ) / "cli" / "basic_test";
+
+        std::filesystem::copy( source, m_dir.Path() / "basic_test", std::filesystem::copy_options::recursive );
+    }
+
+    /// The documents opened from the copy are closed before it goes, so the server holds nothing in a deleted folder
+    ~BASIC_TEST_COPY() { API_SERVER_MANAGER::Instance().Client().CloseAllDocuments(); }
+
+    BASIC_TEST_COPY( const BASIC_TEST_COPY& ) = delete;
+    BASIC_TEST_COPY& operator=( const BASIC_TEST_COPY& ) = delete;
+
+    /// The copy's folder, ending in a separator
+    wxString Dir() const { return KI_TEST::ToWxPath( m_dir.Path() / "basic_test" ) + wxFileName::GetPathSeparator(); }
+
+    /// The file \a aName of the copy
+    wxString Path( const wxString& aName ) const { return Dir() + aName; }
+
+private:
+    KI_TEST::SCOPED_TEMP_DIR m_dir;
 };
 
 
