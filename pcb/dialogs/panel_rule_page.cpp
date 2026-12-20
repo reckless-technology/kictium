@@ -27,7 +27,6 @@
 #include <drc/drc_engine.h>
 #include <drc/drc_rule.h>
 #include <drc/drc_rule_condition.h>
-#include <drc/drc_rule_parser.h>
 #include <drc/rule_editor/drc_re_base_constraint_data.h>
 #include <drc/rule_editor/drc_polygon_connect.h>
 #include <drc/rule_editor/drc_re_custom_rule_constraint_data.h>
@@ -35,6 +34,7 @@
 #include <drc/rule_editor/drc_re_numeric_input_constraint_data.h>
 #include <drc/rule_editor/drc_rule_document.h>
 #include <drc/rule_editor/drc_rule_editor_utils.h>
+#include <drc/rule_editor/drc_rules_parse.h>
 #include <drc/rule_editor/panel_drc_rule_editor.h>
 #include <eda_units.h>
 #include <ki_exception.h>
@@ -758,31 +758,28 @@ void PANEL_RULE_PAGE::onTestQueries()
 
     if( !ruleText.IsEmpty() )
     {
-        try
+        DRC_RULES_PARSE_RESULT parsed = ParseDrcRulesText( ruleText, wxS( "Test Queries" ) );
+
+        if( !parsed.isParsed )
         {
-            std::vector<std::shared_ptr<DRC_RULE>> rules;
-            DRC_RULES_PARSER                       parser( wxS( "(version 2)\n" ) + ruleText, wxS( "Test Queries" ) );
+            doesCompile = false;
+        }
+        else if( !parsed.rules.empty() )
+        {
+            rule = parsed.rules[0];
 
-            parser.Parse( rules, nullptr );
-
-            if( !rules.empty() )
+            try
             {
-                rule = rules[0];
-
                 if( rule->m_Condition && !rule->m_Condition->GetExpression().IsEmpty()
                     && !rule->m_Condition->Compile( nullptr ) )
                 {
                     doesCompile = false;
                 }
             }
-        }
-        catch( const PARSE_ERROR& )
-        {
-            doesCompile = false;
-        }
-        catch( const IO_ERROR& )
-        {
-            doesCompile = false;
+            catch( const IO_ERROR& )
+            {
+                doesCompile = false;
+            }
         }
     }
 

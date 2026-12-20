@@ -28,9 +28,7 @@
 #include <board.h>
 #include <board_design_settings.h>
 #include <drc/drc_rule.h>
-#include <drc/drc_rule_parser.h>
 #include <eda_units.h>
-#include <ki_exception.h>
 #include <i18n_utility.h>
 #include <netclass.h>
 #include <project/net_settings.h>
@@ -40,6 +38,7 @@
 #include "drc_re_numeric_input_constraint_data.h"
 #include "drc_rule_document.h"
 #include "drc_rule_editor_utils.h"
+#include "drc_rules_parse.h"
 
 using KIND_ID = DRC_RULE_KIND_ID;
 
@@ -776,22 +775,13 @@ std::vector<wxString> constraintClauses( const wxString& aRuleText )
 /// The constraint a clause sets, or NULL_CONSTRAINT when it does not parse alone
 DRC_CONSTRAINT_T clauseConstraint( const wxString& aClause )
 {
-    std::vector<std::shared_ptr<DRC_RULE>> rules;
+    DRC_RULES_PARSE_RESULT parsed =
+            ParseDrcRulesText( wxS( "(rule \"clause\" " ) + aClause + wxS( ")\n" ), wxS( "Rule View" ) );
 
-    try
-    {
-        DRC_RULES_PARSER parser( wxS( "(version 2)\n(rule \"clause\" " ) + aClause + wxS( ")\n" ), wxS( "Rule View" ) );
-        parser.Parse( rules, nullptr );
-    }
-    catch( const IO_ERROR& )
-    {
-        return NULL_CONSTRAINT;
-    }
-
-    if( rules.empty() || rules.front()->m_Constraints.empty() )
+    if( !parsed.isParsed || parsed.rules.empty() || parsed.rules.front()->m_Constraints.empty() )
         return NULL_CONSTRAINT;
 
-    return rules.front()->m_Constraints.front().m_Type;
+    return parsed.rules.front()->m_Constraints.front().m_Type;
 }
 
 
@@ -1335,21 +1325,14 @@ bool DRC_RULE_VIEW::SetValue( int aRow, size_t aAttribute, int aValue )
 
 std::optional<int> DRC_RULE_VIEW::MinimumOf( const wxString& aRuleText, DRC_CONSTRAINT_T aConstraint )
 {
-    std::vector<std::shared_ptr<DRC_RULE>> rules;
+    DRC_RULES_PARSE_RESULT parsed = ParseDrcRulesText( aRuleText + wxS( "\n" ), wxS( "Rule View" ) );
 
-    try
-    {
-        DRC_RULES_PARSER parser( wxS( "(version 1)\n" ) + aRuleText + wxS( "\n" ), wxS( "Rule View" ) );
-        parser.Parse( rules, nullptr );
-    }
-    catch( const IO_ERROR& )
-    {
+    if( !parsed.isParsed )
         return std::nullopt;
-    }
 
     std::optional<int> smallest;
 
-    for( const std::shared_ptr<DRC_RULE>& rule : rules )
+    for( const std::shared_ptr<DRC_RULE>& rule : parsed.rules )
     {
         for( const DRC_CONSTRAINT& constraint : rule->m_Constraints )
         {

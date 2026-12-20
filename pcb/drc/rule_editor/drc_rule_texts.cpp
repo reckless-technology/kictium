@@ -21,14 +21,13 @@
 #include <algorithm>
 
 #include <drc/drc_rule.h>
-#include <drc/drc_rule_parser.h>
-#include <ki_exception.h>
 #include <wx/intl.h>
 
 #include "drc_re_loaded_rule.h"
 #include "drc_rule_document.h"
 #include "drc_rule_kinds.h"
 #include "drc_rule_view.h"
+#include "drc_rules_parse.h"
 
 
 namespace
@@ -112,29 +111,10 @@ wxString DRC_RULE_TEXTS::Report( const DRC_RULE_VIEW& aView, const DRC_RULE_DOCU
 
 wxString DRC_RULE_TEXTS::CheckSyntax( const wxString& aText )
 {
-    wxString text = aText;
-
     // The loader supplies the version line a file lacks, so the check does too
-    if( !text.Contains( wxS( "(version" ) ) )
-        text.Prepend( wxS( "(version 2)\n" ) );
+    DRC_RULES_PARSE_RESULT parsed = ParseDrcRulesText( aText, wxS( "Rules Text" ) );
 
-    try
-    {
-        std::vector<std::shared_ptr<DRC_RULE>> rules;
-        DRC_RULES_PARSER                       parser( text, wxS( "Rules Text" ) );
-
-        parser.Parse( rules, nullptr );
-    }
-    catch( const PARSE_ERROR& error )
-    {
-        return error.Problem();
-    }
-    catch( const IO_ERROR& error )
-    {
-        return error.Problem();
-    }
-
-    return wxEmptyString;
+    return parsed.isParsed ? wxString() : parsed.problem;
 }
 
 
