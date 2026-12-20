@@ -27,7 +27,8 @@ anchor before its heading (<a id="symbol-editor"></a>), never by its number: "Al
   - a citation names an anchor the note does not have;
   - the note has an anchor twice.
 
-The note's own references to its sections are its business, and it is not read for citations.
+The note's own references to its sections are its business, and it is not read for citations; nor is this script,
+whose examples cite badly on purpose.
 
 Usage:
     check_design_note_citations.py              check the repository this script is in
@@ -41,6 +42,8 @@ import subprocess
 import sys
 
 NOTE = 'docs/reckless/altium-style.md'
+# This script, whose documentation and self-test hold citations by number and of missing anchors on purpose
+CHECKER = 'tools/reckless/check_design_note_citations.py'
 EXTENSIONS = ( '.cpp', '.h', '.py', '.md', '.txt', '.cmake' )
 
 # Files that may still cite by number, each until a follow-up converts it; empty since #887
@@ -95,7 +98,7 @@ def check( aRoot ):
                             check = True ).stdout.split( '\n' )
 
     for name in names:
-        if not name.endswith( EXTENSIONS ) or name == NOTE:
+        if not name.endswith( EXTENSIONS ) or name in ( NOTE, CHECKER ):
             continue
 
         try:
