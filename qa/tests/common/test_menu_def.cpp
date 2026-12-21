@@ -18,6 +18,7 @@
 
 #include <qa_utils/wx_utils/unit_test_utils.h>
 
+#include <key_sequence.h>
 #include <menu_def.h>
 #include <tool/action_manager.h>
 #include <tool/action_menu.h>
@@ -112,12 +113,12 @@ BOOST_AUTO_TEST_CASE( ASyntheticTreeIsClean )
 {
     MENU_DEF bar = syntheticBar();
 
-    BOOST_CHECK( bar.DuplicateMnemonics().empty() );
+    BOOST_CHECK( bar.DuplicateKeys().empty() );
     BOOST_CHECK( bar.UnresolvedActions( ACTION_MANAGER::GetActionList() ).empty() );
 }
 
 
-BOOST_AUTO_TEST_CASE( AnEntryThatIsNotThereTakesNoMnemonicFromOneThatIs )
+BOOST_AUTO_TEST_CASE( AnEntryThatIsNotThereTakesNoKeyFromOneThatIs )
 {
     using M = MENU_DEF;
 
@@ -138,9 +139,9 @@ BOOST_AUTO_TEST_CASE( AnEntryThatIsNotThereTakesNoMnemonicFromOneThatIs )
                                                                                              return !isPlanning;
                                                                                          } ) } ) } );
 
-    BOOST_CHECK( bar.DuplicateMnemonics().empty() );
+    BOOST_CHECK( bar.DuplicateKeys().empty() );
     isPlanning = true;
-    BOOST_CHECK( bar.DuplicateMnemonics().empty() );
+    BOOST_CHECK( bar.DuplicateKeys().empty() );
 
     // Both there: a clash
     MENU_DEF both = M::Submenu( wxEmptyString,
@@ -152,11 +153,11 @@ BOOST_AUTO_TEST_CASE( AnEntryThatIsNotThereTakesNoMnemonicFromOneThatIs )
                                                                                   } ),
                                                                   M::Item( wxS( "&Rules" ), ACTIONS::redo ) } ) } );
 
-    BOOST_CHECK_EQUAL( both.DuplicateMnemonics().size(), 1u );
+    BOOST_CHECK_EQUAL( both.DuplicateKeys().size(), 1u );
 }
 
 
-BOOST_AUTO_TEST_CASE( ADuplicateMnemonicIsFoundAtEveryLevel )
+BOOST_AUTO_TEST_CASE( ADuplicateKeyIsFoundAtEveryLevel )
 {
     using M = MENU_DEF;
 
@@ -168,7 +169,7 @@ BOOST_AUTO_TEST_CASE( ADuplicateMnemonicIsFoundAtEveryLevel )
                                                                      M::Item( wxS( "Red&u" ), ACTIONS::redo ) } ) } ),
                           M::Submenu( wxS( "&Extra" ), { M::Item( wxS( "&Cut" ), ACTIONS::cut ) } ) } );
 
-    std::vector<wxString> messages = bar.DuplicateMnemonics();
+    std::vector<wxString> messages = bar.DuplicateKeys();
 
     BOOST_REQUIRE_EQUAL( messages.size(), 2u );
 
@@ -225,14 +226,14 @@ BOOST_AUTO_TEST_CASE( AnEmptyOrFaultyTreeFailsTheEditorChecks )
     BOOST_CHECK( empty.Actions().empty() );
     BOOST_CHECK( empty.Slots().empty() );
     BOOST_CHECK( !MENU_TREE_CHECKS::ActionProblems( empty, 1 ).empty() );
-    BOOST_CHECK( !MENU_TREE_CHECKS::MnemonicProblems( empty, 1 ).empty() );
+    BOOST_CHECK( !MENU_TREE_CHECKS::KeyProblems( empty, 1 ).empty() );
     BOOST_CHECK( !MENU_TREE_CHECKS::DisappearanceProblems( empty, {}, {} ).empty() );
 
     // The same checks pass on a clean tree that is large enough
     MENU_DEF bar = syntheticBar();
 
     BOOST_CHECK( MENU_TREE_CHECKS::ActionProblems( bar, 5 ).empty() );
-    BOOST_CHECK( MENU_TREE_CHECKS::MnemonicProblems( bar, 2 ).empty() );
+    BOOST_CHECK( MENU_TREE_CHECKS::KeyProblems( bar, 2 ).empty() );
     BOOST_CHECK_EQUAL( MENU_TREE_CHECKS::ActionProblems( bar, 6 ).size(), 1u ); // one more than it has
 
     // A row whose action is nowhere in the tree and not omitted is a problem, and an omission makes it none
@@ -446,7 +447,7 @@ BOOST_AUTO_TEST_CASE( AKeyOnlyEntryIsInTheTreeAndInNoMenu )
     MENU_DEF twin = M::Submenu(
             wxEmptyString, { M::Submenu( wxS( "&Test" ), { M::Item( wxS( "&Undo" ), ACTIONS::undo ),
                                                            M::Item( wxS( "&Under" ), ACTIONS::redo ).KeyOnly() } ) } );
-    BOOST_CHECK_EQUAL( twin.DuplicateMnemonics().size(), 1u );
+    BOOST_CHECK_EQUAL( twin.DuplicateKeys().size(), 1u );
 
     // An action the key sequence runs must be registered too
     UNREGISTERED_ACTION unregistered;
@@ -608,6 +609,204 @@ BOOST_AUTO_TEST_CASE( PreferencesAtTheEndOfToolsIsKeyOnlyOnMacOS )
     // Nothing else about the entry changes
     BOOST_CHECK_EQUAL( item.m_label, wxS( "&Preferences..." ) );
     BOOST_CHECK_EQUAL( item.m_slot, std::string( "preferences" ) );
+}
+
+
+BOOST_AUTO_TEST_CASE( AnEntrysKeyIsTheOneItGivesElseTheLetterItsLabelMarks )
+{
+    using M = MENU_DEF;
+
+    BOOST_CHECK( M::Item( 'r', wxS( "&Run" ), ACTIONS::undo ).Key() == 'R' ); // given in either case, read upper
+    BOOST_CHECK( M::Item( 'S', wxS( "&Run" ), ACTIONS::undo ).Key() == 'S' ); // the given key wins over the label
+    BOOST_CHECK( M::Item( wxS( "&Run" ), ACTIONS::undo ).Key() == 'R' );      // none given: the label's, for now
+    BOOST_CHECK( M::Item( wxS( "Run" ), ACTIONS::undo ).Key() == 0 );
+    BOOST_CHECK( M::CheckItem( 'V', wxS( "x" ), ACTIONS::copy ).Key() == 'V' );
+    BOOST_CHECK( M::CheckItem( 'V', wxS( "x" ), ACTIONS::copy ).m_isCheck );
+    BOOST_CHECK( M::Submenu( 'F', wxS( "x" ), { M::Item( wxS( "&Undo" ), ACTIONS::undo ) } ).Key() == 'F' );
+    BOOST_CHECK( M::Item( '3', wxS( "x" ), ACTIONS::undo ).Key() == '3' );
+
+    // The copies the tree is made of keep the key
+    BOOST_CHECK( M::Item( 'Q', wxS( "x" ), ACTIONS::undo ).KeyOnly().Key() == 'Q' );
+    BOOST_CHECK( M::Item( 'Q', wxS( "x" ), ACTIONS::undo ).ByKey( ACTIONS::redo ).Key() == 'Q' );
+    BOOST_CHECK( M::Item( 'Q', wxS( "x" ), ACTIONS::undo ).When( M::IsNotMacOS ).Key() == 'Q' );
+}
+
+
+BOOST_AUTO_TEST_CASE( AShownLabelIsMarkedForTheKey )
+{
+    auto marked = []( const wchar_t* aShown, wxUniChar aKey )
+    {
+        return MENU_DEF::MarkLabel( wxString( aShown ), aKey );
+    };
+
+    // A marker already on the key's letter stays, in either case
+    BOOST_CHECK_EQUAL( marked( L"&File", 'F' ), wxS( "&File" ) );
+    BOOST_CHECK_EQUAL( marked( L"&file", 'F' ), wxS( "&file" ) );
+    BOOST_CHECK_EQUAL( marked( L"&File", 'f' ), wxS( "&File" ) );
+    BOOST_CHECK_EQUAL( marked( L"&3D Viewer", '3' ), wxS( "&3D Viewer" ) );
+    BOOST_CHECK_EQUAL( marked( L"Fix &file", 'F' ), wxS( "Fix &file" ) ); // not moved to an earlier word
+
+    // A marker on another letter moves to the first letter that is the key and starts a word
+    BOOST_CHECK_EQUAL( marked( L"Open &File", 'O' ), wxS( "&Open File" ) );
+    BOOST_CHECK_EQUAL( marked( L"&Self Fit", 'F' ), wxS( "Self &Fit" ) );
+    BOOST_CHECK_EQUAL( marked( L"Self fit", 'F' ), wxS( "Self &fit" ) );
+    BOOST_CHECK_EQUAL( marked( L"Zoom (fit)", 'F' ), wxS( "Zoom (&fit)" ) );
+
+    // else to the first letter that is the key, else the key is shown after the text, as translations do
+    BOOST_CHECK_EQUAL( marked( L"&Leaf", 'F' ), wxS( "Lea&f" ) );
+    BOOST_CHECK_EQUAL( marked( L"&Datei", 'F' ), wxS( "Datei (&F)" ) );
+
+    // A literal ampersand is not a marker and not a letter
+    BOOST_CHECK_EQUAL( marked( L"Save && Close", 'C' ), wxS( "Save && &Close" ) );
+    BOOST_CHECK_EQUAL( marked( L"Save && &Close", 'C' ), wxS( "Save && &Close" ) );
+    BOOST_CHECK_EQUAL( marked( L"A && B", 'X' ), wxS( "A && B (&X)" ) );
+
+    // The text after a tab is the menu's right-hand column, never marked even when the key is there
+    BOOST_CHECK_EQUAL( marked( L"&Run\tF", 'F' ), wxS( "Run (&F)\tF" ) );
+    BOOST_CHECK_EQUAL( marked( L"Fi&t\tCtrl+F", 'F' ), wxS( "&Fit\tCtrl+F" ) );
+    BOOST_CHECK_EQUAL( marked( L"&Fit\tCtrl+F", 'F' ), wxS( "&Fit\tCtrl+F" ) );
+
+    // No key: the markers are taken out, a literal ampersand stays
+    BOOST_CHECK_EQUAL( marked( L"&Copy", 0 ), wxS( "Copy" ) );
+    BOOST_CHECK_EQUAL( marked( L"Save && &Close\tS", 0 ), wxS( "Save && Close\tS" ) );
+    BOOST_CHECK_EQUAL( marked( L"", 'F' ), wxS( " (&F)" ) );
+
+    // An entry marks for its own key
+    MENU_DEF translated = MENU_DEF::Item( 'F', wxS( "&Datei" ), ACTIONS::undo );
+
+    BOOST_CHECK_EQUAL( translated.MarkedLabel( translated.m_label ), wxS( "Datei (&F)" ) );
+}
+
+
+BOOST_AUTO_TEST_CASE( TheChecksReadTheKeyNotTheLabel )
+{
+    using M = MENU_DEF;
+
+    // Labels that mark different letters, keys that clash
+    MENU_DEF clash = M::Submenu( wxEmptyString, { M::Submenu( 'E', wxS( "x" ),
+                                                              { M::Item( 'C', wxS( "&Alpha" ), ACTIONS::undo ),
+                                                                M::Item( 'C', wxS( "&Beta" ), ACTIONS::redo ) } ) } );
+
+    BOOST_CHECK_EQUAL( clash.DuplicateKeys().size(), 1u );
+    BOOST_CHECK( clash.EntriesWithoutKey().empty() ); // "x" marks nothing, but the key is given
+
+    // Labels that mark the same letter, keys that differ
+    MENU_DEF distinct =
+            M::Submenu( wxEmptyString, { M::Submenu( 'E', wxS( "&Edit" ),
+                                                     { M::Item( 'A', wxS( "&Same" ), ACTIONS::undo ),
+                                                       M::Item( 'B', wxS( "&Same" ), ACTIONS::redo ) } ) } );
+
+    BOOST_CHECK( distinct.DuplicateKeys().empty() );
+
+    // An entry with neither has no key
+    MENU_DEF keyless = M::Submenu( wxEmptyString,
+                                   { M::Submenu( 'E', wxS( "x" ), { M::Item( wxS( "Plain" ), ACTIONS::undo ) } ) } );
+
+    BOOST_REQUIRE_EQUAL( keyless.EntriesWithoutKey().size(), 1u );
+    BOOST_CHECK( keyless.EntriesWithoutKey()[0].Contains( wxS( "Plain" ) ) );
+}
+
+
+BOOST_AUTO_TEST_CASE( ALabelThatDoesNotMarkItsKeyIsFound )
+{
+    using M = MENU_DEF;
+
+    BOOST_CHECK( syntheticBar().LabelsMarkTheirKeys().empty() );
+
+    MENU_DEF bar = M::Submenu( wxEmptyString,
+                               { M::Submenu( 'E', wxS( "&Edit" ),
+                                             { M::Item( 'U', wxS( "&Undo" ), ACTIONS::undo ),  // marks its key
+                                               M::Item( 'X', wxS( "&Copy" ), ACTIONS::copy ),  // marks another
+                                               M::Item( 'Q', wxS( "Paste" ), ACTIONS::paste ), // lacks the letter
+                                               M::Separator(), M::Slot( wxS( "&Language" ), "languages" ) } ) } );
+
+    std::vector<wxString> messages = bar.LabelsMarkTheirKeys();
+
+    BOOST_REQUIRE_EQUAL( messages.size(), 2u );
+    BOOST_CHECK( messages[0].Contains( wxS( "\"Copy (&X)\"" ) ) );
+    BOOST_CHECK( messages[1].Contains( wxS( "\"Paste (&Q)\"" ) ) );
+    BOOST_CHECK_EQUAL( MENU_TREE_CHECKS::KeyProblems( bar, 1 ).size(), 2u );
+}
+
+
+BOOST_AUTO_TEST_CASE( TheEngineAndTheHintsReadTheKey )
+{
+    using M = MENU_DEF;
+
+    MENU_DEF bar = M::Submenu( wxEmptyString,
+                               { M::Submenu( 'E', wxS( "x" ), { M::Item( 'Q', wxS( "x" ), ACTIONS::undo ) } ) } );
+
+    const MENU_DEF* menu = KEY_SEQUENCE::FindRoot( bar, 'E' );
+
+    BOOST_REQUIRE( menu );
+    BOOST_CHECK( KEY_SEQUENCE::FindChild( *menu, 'Q' ) == &menu->m_children[0] );
+    BOOST_CHECK( KEY_SEQUENCE::FindChild( *menu, 'X' ) == nullptr );
+    BOOST_CHECK( KEY_SEQUENCE::Resolve( bar, { 'E', 'Q' } ) == &menu->m_children[0] );
+
+    BOOST_CHECK_EQUAL( MENU_DEF::WithLetterHints( *menu ).m_children[0].m_label, wxS( "x\tQ" ) );
+}
+
+
+BOOST_AUTO_TEST_CASE( ATreeWithGivenKeysIsTypedAgainWithItsLabelsReplaced )
+{
+    using M = MENU_DEF;
+
+    BOOST_CHECK( !MENU_TREE_CHECKS::HasGivenKeys( syntheticBar() ) );
+
+    MENU_DEF bar = M::Submenu( wxEmptyString, { M::Submenu( 'E', wxS( "&Edit" ),
+                                                            { M::Item( 'U', wxS( "&Undo" ), ACTIONS::undo ),
+                                                              M::Item( wxS( "&Redo" ), ACTIONS::redo ) } ) } );
+
+    BOOST_CHECK( MENU_TREE_CHECKS::HasGivenKeys( bar ) );
+
+    MENU_DEF        replaced = MENU_TREE_CHECKS::WithGivenKeyLabelsReplaced( bar );
+    const MENU_DEF& edit = replaced.m_children[0];
+
+    BOOST_CHECK_EQUAL( edit.m_label, wxS( "x" ) );
+    BOOST_CHECK( edit.Key() == 'E' );
+    BOOST_CHECK_EQUAL( edit.m_children[0].m_label, wxS( "x" ) );
+    BOOST_CHECK( edit.m_children[0].Key() == 'U' );
+    BOOST_CHECK_EQUAL( edit.m_children[1].m_label, wxS( "&Redo" ) ); // its key is still its label's
+
+    // A sequence through given keys runs its action, and runs it again in the replaced tree, where a key read from a
+    // label would select nothing
+    std::vector<MENU_TREE_ROW>       rows( 20, MENU_TREE_ROW{ "E U", "common.Interactive.undo", true } );
+    MENU_TREE_CHECKS::SEQUENCE_ROOTS roots = { { &ACTIONS::sequenceEdit, 'E' } };
+
+    MENU_TREE_CHECKS::ExpectNoProblems( MENU_TREE_CHECKS::SequenceProblems( bar, roots, rows ), "E U runs Undo" );
+}
+
+
+BOOST_AUTO_TEST_CASE( TheMenusShowEachLabelMarkedForItsKey )
+{
+    KI_TEST::DISPLAY_FOR_WIDGETS display;
+
+    if( !display.IsAvailable() )
+    {
+        BOOST_TEST_MESSAGE( "Skipping test - no display available" );
+        return;
+    }
+
+    ACTION_MANAGER actionManager( nullptr ); // gives every action its id, which a menu entry needs
+
+    using M = MENU_DEF;
+
+    // A translation whose markers are elsewhere, or missing: the menus mark the entries' own keys
+    MENU_DEF file = M::Submenu( 'F', wxS( "&Datei" ),
+                                { M::Item( 'U', wxS( "&Zuruck" ), ACTIONS::undo ),
+                                  M::Item( 'H', wxS( "x" ), ACTIONS::redo )
+                                          .WithCaption(
+                                                  []( TOOL_MANAGER* )
+                                                  {
+                                                      return wxString( wxS( "&Shelve 8" ) );
+                                                  } ) } );
+
+    std::unique_ptr<ACTION_MENU> menu( BuildActionMenu( file, nullptr ) );
+
+    BOOST_CHECK_EQUAL( menu->GetTitle(), wxS( "Datei (&F)" ) );
+    BOOST_REQUIRE_EQUAL( menu->GetMenuItemCount(), 2u );
+    BOOST_CHECK_EQUAL( menu->FindItemByPosition( 0 )->GetItemLabel().BeforeFirst( '\t' ), wxS( "Z&uruck" ) );
+    BOOST_CHECK_EQUAL( menu->FindItemByPosition( 1 )->GetItemLabel().BeforeFirst( '\t' ), wxS( "S&helve 8" ) );
 }
 
 

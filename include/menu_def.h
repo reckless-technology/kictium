@@ -49,12 +49,16 @@ class WX_MENUBAR;
  * it can make at run time (the recent files, the language list). The tree holds no wx widgets, so the menu bar and
  * the key-sequence engine can both read it, and a test can walk it without a window.
  *
- * The label carries the `&` mnemonic: the letter after it is the key that selects the entry while the menu is open,
- * and the second key of a sequence in the key-sequence engine. Mnemonics are unique within a menu.
+ * An entry's key (Key()) selects it while the menu is open, and is the second key of a sequence in the key-sequence
+ * engine. Keys are unique within a menu. The key belongs to the entry, not to its label: a translation or a new
+ * wording moves the label's `&` marker but never the key, and the menus show the label with the marker put on the
+ * key's letter (MarkedLabel(), #937). Until every tree gives its keys, an entry without one takes the letter its
+ * label marks.
  */
 struct MENU_DEF
 {
-    wxString              m_label;            ///< translated, with the `&` mnemonic
+    wxString              m_label;            ///< translated; an `&` in it marks a letter, Key() decides which
+    wxUniChar             m_key = 0;          ///< the entry's key; 0: the label's marker (Mnemonic()) for now
     const TOOL_ACTION*    m_action = nullptr; ///< a leaf's action
     std::vector<MENU_DEF> m_children;         ///< a submenu's entries
     /// The selections the entry applies to (right-click menus): in a right-click menu an entry that does not apply is
@@ -64,16 +68,16 @@ struct MENU_DEF
     bool                m_isCheck = false; ///< a leaf shown with a check mark
     std::string         m_slot;            ///< a slot's name: the frame fills it in when the menu is built
 
-    /// An entry that exists for key sequences only: the menu builders leave it out, and the key-sequence engine reads it
-    /// like any other (a second way to type an action, or a popup that has no place in the menu bar).
+    /// An entry that exists for key sequences only: the menu builders leave it out, and the key-sequence engine reads
+    /// it like any other (a second way to type an action, or a popup that has no place in the menu bar).
     bool m_isKeyOnly = false;
 
     /// The action the key-sequence engine runs for this leaf when it differs from the menu's (a menu has no cursor, so
     /// its zoom is about the window center, and the key sequence's is about the cursor). Null: m_action.
     const TOOL_ACTION* m_keyAction = nullptr;
 
-    /// A caption (with its `&` mnemonic) worked out each time the menu is built or opened, from the state of the editor
-    /// (counts in a label, "Shelve 8 Polygon(s)"). Empty: m_label. The mnemonic of m_label is the one that counts.
+    /// A caption worked out each time the menu is built or opened, from the state of the editor (counts in a label,
+    /// "Shelve 8 Polygon(s)"). Empty: m_label. It is shown marked like the label (MarkedLabel()); Key() is the key.
     std::function<wxString( TOOL_MANAGER* )> m_caption;
 
     /// Whether the leaf can be chosen, worked out with the caption. Empty: always.
@@ -86,14 +90,23 @@ struct MENU_DEF
     /// A leaf that runs \a aAction.
     static MENU_DEF Item( const wxString& aLabel, const TOOL_ACTION& aAction );
 
+    /// A leaf that runs \a aAction, selected by \a aKey.
+    static MENU_DEF Item( wxUniChar aKey, const wxString& aLabel, const TOOL_ACTION& aAction );
+
     /// A leaf that runs \a aAction and is shown with a check mark.
     static MENU_DEF CheckItem( const wxString& aLabel, const TOOL_ACTION& aAction );
+
+    /// A leaf that runs \a aAction, is shown with a check mark and is selected by \a aKey.
+    static MENU_DEF CheckItem( wxUniChar aKey, const wxString& aLabel, const TOOL_ACTION& aAction );
 
     /// A leaf that applies only while \a aCondition holds (disabled in place otherwise, in a right-click menu).
     static MENU_DEF Item( const wxString& aLabel, const TOOL_ACTION& aAction, const SELECTION_CONDITION& aCondition );
 
     /// A submenu of \a aChildren.
     static MENU_DEF Submenu( const wxString& aLabel, std::initializer_list<MENU_DEF> aChildren );
+
+    /// A submenu of \a aChildren, opened by \a aKey.
+    static MENU_DEF Submenu( wxUniChar aKey, const wxString& aLabel, std::initializer_list<MENU_DEF> aChildren );
 
     /// A submenu that applies only while \a aCondition holds (disabled in place otherwise, in a right-click menu).
     static MENU_DEF Submenu( const wxString& aLabel, const SELECTION_CONDITION& aCondition,
@@ -128,7 +141,7 @@ struct MENU_DEF
     /// A copy of this leaf whose key sequence runs \a aAction, where its menu entry runs the action it was made with.
     MENU_DEF ByKey( const TOOL_ACTION& aAction ) const;
 
-    /// A copy of \a aNode in which every entry that has a mnemonic shows it in the right-hand column (`Label\tP`), for a
+    /// A copy of \a aNode in which every entry that has a key shows it in the right-hand column (`Label\tP`), for a
     /// popup that has no mnemonics of its own (macOS).
     static MENU_DEF WithLetterHints( const MENU_DEF& aNode );
 
@@ -142,11 +155,31 @@ struct MENU_DEF
     bool IsAction() const { return m_action != nullptr; }
 
     /**
-     * The mnemonic of the label, upper case: the letter after the first `&` that is not part of `&&`.
+     * The letter the label marks, upper case: the letter after the first `&` that is not part of `&&`.
      *
      * @return 0 when the label has none.
      */
     wxUniChar Mnemonic() const;
+
+    /**
+     * The entry's key, upper case: what selects it in its menu and in a key sequence. m_key when it is given, else the
+     * letter the label marks (Mnemonic()), until every tree gives its keys.
+     *
+     * @return 0 for an entry that has no key.
+     */
+    wxUniChar Key() const;
+
+    /**
+     * \a aShown (the label, or a caption) marked for \a aKey, as a menu shows it. Only the text before a tab is
+     * touched; the rest is the menu's right-hand column. An `&` already on a letter that is \a aKey in either case is
+     * kept. Otherwise every single `&` is taken out (`&&`, a literal ampersand, stays) and the marker goes before the
+     * first letter that is \a aKey and starts a word, else before the first that is \a aKey anywhere, else the text
+     * gets " (&K)" after it, as translations do for a key their wording lacks. With no key the markers are taken out.
+     */
+    static wxString MarkLabel( const wxString& aShown, wxUniChar aKey );
+
+    /// \a aShown marked for this entry's key (MarkLabel()).
+    wxString MarkedLabel( const wxString& aShown ) const { return MarkLabel( aShown, Key() ); }
 
     /// Visit every node, parents before children, with the labels of the submenus above it, outermost first.
     void Walk( const std::function<void( const MENU_DEF& aNode, const std::vector<wxString>& aPath )>& aVisitor ) const;
@@ -161,14 +194,21 @@ struct MENU_DEF
     std::vector<std::string> Slots() const;
 
     /**
-     * One message for each pair of entries that share a mnemonic within a menu, at every level.
+     * One message for each pair of entries that share a key within a menu, at every level.
      *
      * The message names the menu and both entries. A menu bar's top-level entries are one menu.
      */
-    std::vector<wxString> DuplicateMnemonics() const;
+    std::vector<wxString> DuplicateKeys() const;
 
-    /// One message for each entry that is not a separator, a slot or a submenu and has no mnemonic.
-    std::vector<wxString> EntriesWithoutMnemonic() const;
+    /// One message for each entry that is not a separator or a slot and has no key.
+    std::vector<wxString> EntriesWithoutKey() const;
+
+    /**
+     * One message for each entry whose label a menu would show changed (MarkedLabel()): its `&` is on a letter other
+     * than its key, its key's letter is not in it, or it has no key and marks a letter. A source label that passes is
+     * shown as written; a translation that fails is still shown with the key marked.
+     */
+    std::vector<wxString> LabelsMarkTheirKeys() const;
 
     /**
      * One message for each leaf whose action is null, has no name, or is not in \a aRegistered, and for each empty

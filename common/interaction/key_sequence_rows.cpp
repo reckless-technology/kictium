@@ -64,7 +64,7 @@ std::vector<KEY_SEQUENCE_ROW> BuildKeySequenceRows( const MENU_DEF& aNode, const
             continue;
         }
 
-        row.m_letter = entry.Mnemonic();
+        row.m_letter = entry.Key();
         row.m_label = StripMnemonicMarkers( entry.m_label );
         row.m_isSubmenu = entry.IsSubmenu();
         row.m_isEnabled = entry.IsAvailable();

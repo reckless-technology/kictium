@@ -38,7 +38,7 @@ struct MENU_TREE_ROW
 {
     const char* m_sequence;   ///< the keys, as the note writes them: "P V N"
     const char* m_actionName; ///< the action's registered name
-    bool        m_isMenuPath; ///< whether the keys name a path of mnemonics through the tree
+    bool        m_isMenuPath; ///< whether the keys name a path of entries' keys through the tree
 };
 
 
@@ -73,7 +73,7 @@ inline std::vector<wxUniChar> SequenceKeys( const std::string& aSequence )
 
 
 /// The entry a sequence of keys selects, by the rule the key-sequence engine uses: the first key names a menu or a
-/// submenu of one, the rest are mnemonics.
+/// submenu of one, the rest are the keys of entries.
 inline const MENU_DEF* ResolveSequence( const MENU_DEF& aBar, const std::string& aSequence )
 {
     return KEY_SEQUENCE::Resolve( aBar, SequenceKeys( aSequence ) );
@@ -115,10 +115,16 @@ inline std::vector<std::string> ActionProblems( const MENU_DEF& aBar, size_t aMi
 }
 
 
-/// No two entries of one menu, at any level, share a mnemonic; every menu and submenu of the bar has one.
-inline std::vector<std::string> MnemonicProblems( const MENU_DEF& aBar, size_t aMinimumMenus )
+/**
+ * No two entries of one menu, at any level, share a key; every menu and submenu of the bar has one; and every label
+ * marks its entry's key, so the menus show the labels as written (MENU_DEF::LabelsMarkTheirKeys()).
+ */
+inline std::vector<std::string> KeyProblems( const MENU_DEF& aBar, size_t aMinimumMenus )
 {
-    std::vector<std::string> problems = ToStrings( aBar.DuplicateMnemonics() );
+    std::vector<std::string> problems = ToStrings( aBar.DuplicateKeys() );
+    std::vector<std::string> labels = ToStrings( aBar.LabelsMarkTheirKeys() );
+
+    problems.insert( problems.end(), labels.begin(), labels.end() );
 
     if( aBar.m_children.size() < aMinimumMenus )
         problems.push_back( "the bar has " + std::to_string( aBar.m_children.size() ) + " menus, expected at least "
@@ -126,14 +132,14 @@ inline std::vector<std::string> MnemonicProblems( const MENU_DEF& aBar, size_t a
 
     for( const MENU_DEF& menu : aBar.m_children )
     {
-        if( !menu.Mnemonic() )
-            problems.push_back( "menu \"" + menu.m_label.ToStdString() + "\" has no mnemonic" );
+        if( !menu.Key() )
+            problems.push_back( "menu \"" + menu.m_label.ToStdString() + "\" has no key" );
 
         for( const MENU_DEF& entry : menu.m_children )
         {
-            if( entry.IsSubmenu() && !entry.Mnemonic() )
+            if( entry.IsSubmenu() && !entry.Key() )
                 problems.push_back( "submenu \"" + entry.m_label.ToStdString() + "\" of \"" + menu.m_label.ToStdString()
-                                    + "\" has no mnemonic" );
+                                    + "\" has no key" );
         }
     }
 
@@ -143,7 +149,7 @@ inline std::vector<std::string> MnemonicProblems( const MENU_DEF& aBar, size_t a
 
 /**
  * Every row of the note's table marked "=" has its action in the tree, or is on the list of deliberate omissions, so
- * nothing disappears without a decision. Rows that name a path of mnemonics also resolve to their action.
+ * nothing disappears without a decision. Rows that name a path of keys also resolve to their action.
  */
 inline std::vector<std::string> DisappearanceProblems( const MENU_DEF&                   aBar,
                                                        const std::vector<MENU_OMISSION>& aOmissions,
@@ -210,13 +216,42 @@ inline std::vector<std::string> DisappearanceProblems( const MENU_DEF&          
 using SEQUENCE_ROOTS = std::vector<std::pair<const TOOL_ACTION*, wxUniChar>>;
 
 
-/**
- * Type each row's sequence into the engine as the program does (the root action first, then one key at a time) and
- * check that the action the note names is the one that runs, and that nothing else does on the way. A row that is not
- * a path of mnemonics is typed too: the engine is the only way to a sequence.
- */
-inline std::vector<std::string> SequenceProblems( const MENU_DEF& aBar, const SEQUENCE_ROOTS& aRoots,
-                                                  const std::vector<MENU_TREE_ROW>& aRows )
+/// Whether any entry of \a aTree gives its own key (MENU_DEF::m_key) rather than taking its label's marker.
+inline bool HasGivenKeys( const MENU_DEF& aTree )
+{
+    bool hasGivenKey = false;
+
+    aTree.Walk(
+            [&]( const MENU_DEF& aNode, const std::vector<wxString>& )
+            {
+                hasGivenKey = hasGivenKey || aNode.m_key != 0;
+            } );
+
+    return hasGivenKey;
+}
+
+
+/// A copy of \a aTree in which every entry that gives its own key is labeled "x", as a translation that shares no
+/// letter with the source would be: the keys of such a tree come from the entries, never from their labels (#937).
+inline MENU_DEF WithGivenKeyLabelsReplaced( const MENU_DEF& aTree )
+{
+    MENU_DEF copy = aTree;
+
+    for( MENU_DEF& child : copy.m_children )
+    {
+        child = WithGivenKeyLabelsReplaced( child );
+
+        if( child.m_key )
+            child.m_label = wxS( "x" );
+    }
+
+    return copy;
+}
+
+
+/// SequenceProblems() for the tree as it is, typed once.
+inline std::vector<std::string> SequenceProblemsOf( const MENU_DEF& aBar, const SEQUENCE_ROOTS& aRoots,
+                                                    const std::vector<MENU_TREE_ROW>& aRows )
 {
     std::vector<std::string> problems;
 
@@ -291,6 +326,27 @@ inline std::vector<std::string> SequenceProblems( const MENU_DEF& aBar, const SE
 
         if( engine.IsPending() )
             problems.push_back( where + "the engine is still waiting for a key" );
+    }
+
+    return problems;
+}
+
+
+/**
+ * Type each row's sequence into the engine as the program does (the root action first, then one key at a time) and
+ * check that the action the note names is the one that runs, and that nothing else does on the way. A row that is not
+ * a path of keys is typed too: the engine is the only way to a sequence. A tree whose entries give their keys is typed
+ * again with those labels replaced (WithGivenKeyLabelsReplaced()), so a key that still comes from a label fails.
+ */
+inline std::vector<std::string> SequenceProblems( const MENU_DEF& aBar, const SEQUENCE_ROOTS& aRoots,
+                                                  const std::vector<MENU_TREE_ROW>& aRows )
+{
+    std::vector<std::string> problems = SequenceProblemsOf( aBar, aRoots, aRows );
+
+    if( HasGivenKeys( aBar ) )
+    {
+        for( const std::string& problem : SequenceProblemsOf( WithGivenKeyLabelsReplaced( aBar ), aRoots, aRows ) )
+            problems.push_back( "with the labels replaced, " + problem );
     }
 
     return problems;

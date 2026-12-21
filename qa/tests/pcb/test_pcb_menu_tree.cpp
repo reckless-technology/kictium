@@ -214,8 +214,8 @@ BOOST_AUTO_TEST_CASE( MnemonicsAreUniqueInEveryMenu )
     MENU_DEF bar = PcbMenuBar();
 
     BOOST_CHECK_GE( bar.m_children.size(), 10u );
-    MENU_TREE_CHECKS::ExpectNoProblems( MENU_TREE_CHECKS::MnemonicProblems( bar, 10 ),
-                                        "a menu has entries that share a mnemonic, or a menu has none" );
+    MENU_TREE_CHECKS::ExpectNoProblems( MENU_TREE_CHECKS::KeyProblems( bar, 10 ),
+                                        "a menu shares a key or lacks one, or a label marks another letter" );
 }
 
 
@@ -427,8 +427,8 @@ BOOST_AUTO_TEST_CASE( BoardPlanningModeTakesDRForRedefineBoardShapeAndGivesItBac
     BOOST_CHECK( actionOf( "D D" ) == &PCB_ACTIONS::editBoardShape );
     BOOST_CHECK( actionOf( "D M" ) == &PCB_ACTIONS::moveBoardShape );
     BOOST_CHECK( actionOf( "D S D" ) == &PCB_ACTIONS::boardShapeFromSelection );
-    MENU_TREE_CHECKS::ExpectNoProblems( MENU_TREE_CHECKS::MnemonicProblems( bar, 10 ),
-                                        "planning mode's Design menu has entries that share a mnemonic" );
+    MENU_TREE_CHECKS::ExpectNoProblems( MENU_TREE_CHECKS::KeyProblems( bar, 10 ),
+                                        "planning mode's Design menu has entries that share a key" );
 
     SetPlanningModeActive( false );
     BOOST_CHECK( actionOf( "D R" ) == &PCB_ACTIONS::rulesEditor );

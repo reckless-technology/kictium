@@ -21,14 +21,14 @@
 #include <wx/defs.h>
 
 
-const MENU_DEF* KEY_SEQUENCE::FindChild( const MENU_DEF& aMenu, wxUniChar aMnemonic )
+const MENU_DEF* KEY_SEQUENCE::FindChild( const MENU_DEF& aMenu, wxUniChar aKey )
 {
-    if( !aMnemonic )
+    if( !aKey )
         return nullptr;
 
     for( const MENU_DEF& child : aMenu.m_children )
     {
-        if( !child.IsSeparator() && !child.IsSlot() && child.IsAvailable() && child.Mnemonic() == aMnemonic )
+        if( !child.IsSeparator() && !child.IsSlot() && child.IsAvailable() && child.Key() == aKey )
             return &child;
     }
 
@@ -36,9 +36,9 @@ const MENU_DEF* KEY_SEQUENCE::FindChild( const MENU_DEF& aMenu, wxUniChar aMnemo
 }
 
 
-const MENU_DEF* KEY_SEQUENCE::FindRoot( const MENU_DEF& aBar, wxUniChar aMnemonic )
+const MENU_DEF* KEY_SEQUENCE::FindRoot( const MENU_DEF& aBar, wxUniChar aKey )
 {
-    if( const MENU_DEF* menu = FindChild( aBar, aMnemonic ) )
+    if( const MENU_DEF* menu = FindChild( aBar, aKey ) )
         return menu;
 
     for( const MENU_DEF& menu : aBar.m_children )
@@ -48,7 +48,7 @@ const MENU_DEF* KEY_SEQUENCE::FindRoot( const MENU_DEF& aBar, wxUniChar aMnemoni
 
         for( const MENU_DEF& submenu : menu.m_children )
         {
-            if( submenu.IsSubmenu() && submenu.IsAvailable() && submenu.Mnemonic() == aMnemonic )
+            if( submenu.IsSubmenu() && submenu.IsAvailable() && submenu.Key() == aKey )
                 return &submenu;
         }
     }
@@ -95,7 +95,7 @@ void KEY_SEQUENCE::Clear()
 }
 
 
-KEY_SEQUENCE::RESULT KEY_SEQUENCE::Enter( wxUniChar aRootMnemonic )
+KEY_SEQUENCE::RESULT KEY_SEQUENCE::Enter( wxUniChar aRootKey )
 {
     Clear();
 
@@ -104,13 +104,13 @@ KEY_SEQUENCE::RESULT KEY_SEQUENCE::Enter( wxUniChar aRootMnemonic )
     if( !m_tree )
         return result;
 
-    const MENU_DEF* root = FindRoot( *m_tree, aRootMnemonic );
+    const MENU_DEF* root = FindRoot( *m_tree, aRootKey );
 
     if( !root || !root->IsSubmenu() )
         return result;
 
     m_node = root;
-    m_typed.push_back( aRootMnemonic );
+    m_typed.push_back( aRootKey );
     result.m_outcome = RESULT::OUTCOME::CONSUMED;
     return result;
 }
@@ -154,7 +154,7 @@ KEY_SEQUENCE::RESULT KEY_SEQUENCE::HandleKey( int aKeyCode, bool aHasCommandModi
     if( child->IsSubmenu() )
     {
         m_node = child;
-        m_typed.push_back( child->Mnemonic() );
+        m_typed.push_back( child->Key() );
         ++m_token;
         result.m_outcome = RESULT::OUTCOME::CONSUMED;
         return result;
