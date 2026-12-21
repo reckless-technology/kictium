@@ -216,7 +216,7 @@ std::vector<uint8_t> ALTIUM_PCBLIB_WRITER::Serialize( const std::vector<const FO
                                            "library" + std::to_string( aFootprints.size() ), hasBodies );
 
             properties += layerStack.Stack();
-            properties += plan.LayerTable( 2, nullptr, hasBodies );
+            properties += plan.LayerTable( 2, nullptr );
             properties += layerStack.Sets();
             properties += "|RECORD=Board|DISPLAYUNIT=1|BOARDVERSION=5.01|VAULTGUID=|FOLDERGUID="
                           "|LIFECYCLEDEFINITIONGUID=|REVISIONNAMINGSCHEMEGUID=";

@@ -50,6 +50,10 @@ constexpr PCB_LAYER_ID USER_LAYERS[MECHANICAL_SLOTS] = { User_1,  User_2,  User_
 const char* mechanicalKind( PCB_LAYER_ID aLayer );
 
 
+/// The name a layer of \a aKind (a mechanicalKind()) has in Altium, or null for a kind with none
+const char* kindLayerName( const char* aKind );
+
+
 /// The layers of the layer table, as Altium numbers them: the 72 of a board, then the ten it keeps beside them
 constexpr int TABLE_LAYER_COUNT = 82;
 
@@ -109,6 +113,22 @@ public:
 
     const std::map<PCB_LAYER_ID, int>& Mechanical() const { return m_mechanical; }
 
+    /// The name Altium gives layer \a aNumber when its user has given none: a mechanical layer that stands for a
+    /// KiCad technical layer is named by its kind (#969)
+    std::string AltiumName( int aNumber ) const
+    {
+        for( const auto& [layer, slot] : m_mechanical )
+        {
+            if( ALTIUM_FIRST_MECHANICAL + slot - 1 == aNumber )
+            {
+                if( const char* name = kindLayerName( mechanicalKind( layer ) ) )
+                    return name;
+            }
+        }
+
+        return defaultLayerName( aNumber );
+    }
+
     /// The Altium layer for \a aLayer, or 0 if the library has no place for it
     int Altium( PCB_LAYER_ID aLayer ) const
     {
@@ -137,8 +157,7 @@ public:
     }
 
     /// The layer table, one entry for each of the 72 layers Altium numbers
-    std::string LayerTable( int aCopperCount = 0, const std::map<int, STACK_LAYER>* aStack = nullptr,
-                            bool aHasBodies = false ) const
+    std::string LayerTable( int aCopperCount = 0, const std::map<int, STACK_LAYER>* aStack = nullptr ) const
     {
         // A board's copper layers are the top, the mid layers it has and the bottom, in that order
         std::map<int, int> next;
@@ -163,9 +182,9 @@ public:
         std::map<int, std::string> kinds;
         std::set<int>              enabled;
 
-        // The 3D bodies are on the first mechanical layer, whatever else is
-        if( aHasBodies )
-            enabled.insert( 1 );
+        // The first mechanical layer is enabled in every board, as in a new board of Altium's (#969); the 3D bodies
+        // are on it
+        enabled.insert( 1 );
 
         for( const auto& [layer, slot] : m_mechanical )
         {
@@ -180,7 +199,7 @@ public:
         for( int number = 1; number <= TABLE_LAYER_COUNT; number++ )
         {
             std::string prefix = "|LAYER" + std::to_string( number );
-            std::string name = defaultLayerName( number );
+            std::string name = AltiumName( number );
 
             STACK_LAYER stack;
 
@@ -346,14 +365,15 @@ public:
         put( text, "LAYERPAIR0DRILLDRAWING", "FALSE" );
         put( text, "LAYERPAIR0SUBSTACK_0", m_stackId );
 
-        // One character a layer of the table: every layer on, except the mechanical layers no primitive is on
+        // One character a layer of the table: every layer on, except the mechanical layers no primitive is on (the
+        // first is enabled in every board, and hidden while nothing is on it, as Altium has it)
         std::string toggles;
 
         for( int number = 1; number <= TABLE_LAYER_COUNT; number++ )
         {
             const bool isMechanical =
                     number >= ALTIUM_FIRST_MECHANICAL && number < ALTIUM_FIRST_MECHANICAL + MECHANICAL_SLOTS;
-            toggles += ( !isMechanical || isSlotEnabled( number - ALTIUM_FIRST_MECHANICAL + 1 ) ) ? '1' : '0';
+            toggles += ( !isMechanical || isSlotShown( number - ALTIUM_FIRST_MECHANICAL + 1 ) ) ? '1' : '0';
         }
 
         put( text, "TOGGLELAYERS", toggles );
@@ -441,7 +461,12 @@ private:
         aText += "|" + aKey + "=" + aValue;
     }
 
-    bool isSlotEnabled( int aSlot ) const
+    /// Whether mechanical layer \a aSlot is enabled: the first in every board, as in a new board of Altium's (#969),
+    /// and every one that is shown
+    bool isSlotEnabled( int aSlot ) const { return aSlot == 1 || isSlotShown( aSlot ); }
+
+    /// Whether mechanical layer \a aSlot is shown: something is on it
+    bool isSlotShown( int aSlot ) const
     {
         if( aSlot == 1 && m_hasBodies )
             return true;
@@ -489,7 +514,8 @@ private:
     std::string nameOf( int aNumber ) const
     {
         auto found = m_stack.find( aNumber );
-        return found != m_stack.end() && !found->second.name.empty() ? found->second.name : defaultLayerName( aNumber );
+        return found != m_stack.end() && !found->second.name.empty() ? found->second.name
+                                                                     : m_plan.AltiumName( aNumber );
     }
 
     ENTRY solder( int aNumber ) const
@@ -515,7 +541,7 @@ private:
     {
         const int number = ALTIUM_FIRST_MECHANICAL + aSlot - 1;
         ENTRY     layer = makeEntry( number, v7LayerId( number ), nameOf( number ) );
-        layer.isUsed = isSlotEnabled( aSlot );
+        layer.isUsed = isSlotShown( aSlot );
         layer.extras.emplace_back( "MECHENABLED", isSlotEnabled( aSlot ) ? "TRUE" : "FALSE" );
 
         for( const auto& [pcbLayer, slot] : m_plan.Mechanical() )
