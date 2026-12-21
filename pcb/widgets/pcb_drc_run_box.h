@@ -28,7 +28,7 @@
 
 
 /**
- * The box over the canvas that a long on-line design rule check shows (Altium-style note, #hotkey-layers): DRC, the
+ * The box over the canvas that a long on-line design rule check shows (Altium-style note, #pcb-views): DRC, the
  * violations so far, what is being checked, a progress bar and Cancel.  It is drawn in screen space like the heads-up
  * display and is a drawing only: Cancel is a button that is drawn, and the run is cancelled by the editor, which sees
  * the click.

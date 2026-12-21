@@ -32,8 +32,8 @@
 
 #include "../common/menu_tree_checks.h"
 
-// The PCB editor's menu tree for the Altium-style profile (Altium-style note, #menus-as-data and #pcb-sequences). The
-// rows are the note's table 6.3 rows marked "=", carried by hand: the names are the registered names the table gives.
+// The PCB editor's menu tree (Altium-style note, #menus-as-data). The rows are those marked "=" in the table at
+// altium-style-history.md#pcb-sequences, carried by hand: the names are the registered names the table gives.
 
 namespace
 {
@@ -237,7 +237,7 @@ BOOST_AUTO_TEST_CASE( EverySequenceTheNoteMarksAsExistingRunsItsActionWhenTyped 
     BOOST_CHECK_GE( engineRows().size(), 90u );
     BOOST_CHECK_EQUAL( tableRows().size() - engineRows().size(), 1u ); // the pad
     MENU_TREE_CHECKS::ExpectNoProblems( MENU_TREE_CHECKS::SequenceProblems( bar, PcbSequenceRoots(), engineRows() ),
-                                        "a sequence of the note's table 6.3 does not run the action the note names" );
+                                        "a sequence of the table does not run the action it names" );
 }
 
 

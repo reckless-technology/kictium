@@ -18,8 +18,8 @@
 
 /**
  * @file test_in_place_editing.cpp
- * The decisions behind editing schematic text in place (design note, #schematic, step 11) that are plain functions: the
- * slow second click that starts the edit.
+ * The decisions behind editing schematic text in place (design note, #schematic; step 11 in
+ * altium-style-history.md#schematic-history) that are plain functions: the slow second click that starts the edit.
  */
 
 #include <boost/test/unit_test.hpp>

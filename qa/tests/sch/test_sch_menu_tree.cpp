@@ -25,9 +25,8 @@
 
 #include "../common/menu_tree_checks.h"
 
-// The schematic editor's menu tree for the Altium-style profile (Altium-style note, #menus-as-data and
-// #schematic-sequences). The rows are the note's table 6.1 rows marked "=", carried by hand: the names are the
-// registered names the table gives.
+// The schematic editor's menu tree (Altium-style note, #menus-as-data). The rows are those marked "=" in the table at
+// altium-style-history.md#schematic-sequences, carried by hand: the names are the registered names the table gives.
 
 namespace
 {
@@ -170,7 +169,7 @@ BOOST_AUTO_TEST_CASE( EverySequenceTheNoteMarksAsExistingRunsItsActionWhenTyped 
 
     BOOST_CHECK_GE( tableRows().size(), 80u );
     MENU_TREE_CHECKS::ExpectNoProblems( MENU_TREE_CHECKS::SequenceProblems( bar, SchSequenceRoots(), tableRows() ),
-                                        "a sequence of the note's table 6.1 does not run the action the note names" );
+                                        "a sequence of the table does not run the action it names" );
 }
 
 

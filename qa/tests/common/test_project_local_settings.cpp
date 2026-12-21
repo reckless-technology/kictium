@@ -309,8 +309,9 @@ BOOST_AUTO_TEST_CASE( TheProfileLookCanBeTurnedOffAndThenTheUsersOwnDefaultsAppl
 
 
 /**
- * "Use starting track width" is on unless it was chosen otherwise (note, #routing, step 5): an int that is 1 until
- * then, beside the older switch, which a project saved before the setting existed may still say off.
+ * "Use starting track width" is on unless it was chosen otherwise (note, #routing; step 5 in
+ * altium-style-history.md#routing-history): an int that is 1 until then, beside the older switch, which a project saved
+ * before the setting existed may still say off.
  */
 BOOST_AUTO_TEST_CASE( UseStartingTrackWidthIsOnUntilItIsChosenOtherwise )
 {

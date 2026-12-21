@@ -25,8 +25,8 @@
 #include <menu_def.h>
 
 /**
- * The schematic editor's menu bar, as a tree (Altium-style note, #menus-as-data and #schematic-sequences). Built on
- * each call, so the labels follow the language.
+ * The schematic editor's menu bar, as a tree (Altium-style note, #menus-as-data; the sequences it was made from are
+ * altium-style-history.md#schematic-sequences). Built on each call, so the labels follow the language.
  */
 MENU_DEF SchMenuBar();
 

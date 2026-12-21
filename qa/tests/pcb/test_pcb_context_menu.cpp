@@ -36,8 +36,7 @@
 #include "../common/context_menu_checks.h"
 #include "../common/menu_tree_checks.h"
 
-// The PCB editor's right-click tree for the Altium-style profile (Altium-style note, #menus-as-data and
-// #right-click-menus)
+// The PCB editor's right-click tree (Altium-style note, #menus-as-data, and altium-style-history.md#right-click-menus)
 
 using namespace CONTEXT_MENU_CHECKS;
 

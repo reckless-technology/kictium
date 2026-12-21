@@ -25,7 +25,8 @@ class SCH_EDIT_FRAME;
 class SCH_SELECTION_TOOL;
 
 /**
- * The schematic editor's idle right-click menu, as a tree (Altium-style note, #menus-as-data and #right-click-menus).
+ * The schematic editor's idle right-click menu, as a tree (Altium-style note, #menus-as-data,
+ * and altium-style-history.md#right-click-menus).
  * Each node's condition is the one the tools' own menus use for the same action. A slot names a submenu that the tools
  * build at run time (the units of a symbol, the pin helpers): the selection tool fills it with that menu.
  *

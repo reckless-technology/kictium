@@ -359,7 +359,7 @@ std::vector<HEADS_UP_LINE> BuildHoverLines( const HEADS_UP_STATE& aState, const 
  */
 bool MayShowHover( const std::optional<wxPoint>& aLastMotion, const wxPoint& aPointer, const wxRect& aCanvas );
 
-/// What the box over the canvas says while an on-line design rule check runs long (Altium-style note, #hotkey-layers)
+/// What the box over the canvas says while an on-line design rule check runs long (Altium-style note, #pcb-views)
 struct DRC_RUN_BOX_STATE
 {
     int      violations = 0; ///< How many violations the run has found so far

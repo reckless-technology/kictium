@@ -94,7 +94,7 @@ public:
     int LayerAlphaInc( const TOOL_EVENT& aEvent );
     int LayerAlphaDec( const TOOL_EVENT& aEvent );
 
-    // Views of the Altium-style profile (5.7 of the design note)
+    // The Altium-style views (Altium-style note, #pcb-views)
     int ShowAppearanceTab( const TOOL_EVENT& aEvent );
     int ChooseViewPreset( const TOOL_EVENT& aEvent );
 

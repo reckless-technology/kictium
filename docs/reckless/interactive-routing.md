@@ -14,8 +14,8 @@ it. The measure is friction while routing (keystrokes, stops, surprises, waiting
 
 It does not repeat what is already written down:
 
-- the routing keys and what each was bound to: `altium-style.md#routing` and `#keys-by-command`, and #218 for the keys
-  still open;
+- the routing keys and what each was bound to: `altium-style.md#routing` and
+  `altium-style-history.md#keys-by-command`, and #218 for the keys still open;
 - undo granularity: #300;
 - component placing and moving, including Component Re-route: #205;
 - the interaction profile as a whole: #133.
@@ -127,7 +127,7 @@ display says the mode while dragging (R3).
 
 **Altium.** The heads-up display and the status bar show the conflict mode, corner style, gloss effort, width mode,
 via size mode and via type while routing (D, [interactive]); `Shift+F1` lists the keys of the running command (C,
-seen earlier in the program per `altium-style.md#studied`, not found in the pages read).
+seen earlier in the program per `altium-style-history.md#studied`, not found in the pages read).
 
 **Kictium now.** `ROUTER_TOOL::updateHeadsUpRoute` fills `HEADS_UP_ROUTE` (mode, corner mode, look-ahead, width and
 its source, via size and its source, the two layers, net name, net length, segment length, the pair's gap) only while
@@ -329,7 +329,7 @@ resized through the global track and via edit dialog, which does not move them t
 **R8. Retrace Selected.** The selected routes take the width the rules give them now (and a pair its gap), pushing
 neighbors as Shove would, as one undo step; what cannot be made legal is left and listed. *Done when:* a router-level
 test widens a track beside a neighbor and the neighbor moves, a blocked case is reported, and the command sits where
-`altium-style.md#pcb-sequences` puts it in the Route menu.
+`altium-style-history.md#pcb-sequences` puts it in the Route menu.
 
 ### 4.9 Live DRC feedback while routing
 
