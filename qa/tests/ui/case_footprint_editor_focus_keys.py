@@ -1,0 +1,120 @@
+#!/usr/bin/env python3
+# This program source code file is part of Kictium, a free EDA CAD application derived from KiCad.
+#
+# Copyright Reckless Technology.
+#
+# This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public
+# License as published by the Free Software Foundation, version 3 of the License.
+#
+# This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied
+# warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+# details.
+#
+# You should have received a copy of the GNU General Public License along with this program.  If not, see
+# <https://www.gnu.org/licenses/>.
+#
+# SPDX-License-Identifier: GPL-3.0-only
+"""
+What a Ctrl chord and a plain letter do in the footprint editor with the focus in the PCB Library panel (#917, route
+B6), pinned as main has them today so that the key router's slice for this editor cannot change them unseen.
+
+The footprint editor binds the tool dispatcher to its own frame, so a key from anywhere in it reaches the dispatcher
+ahead of the frame's other handlers, filtered only by the dispatcher's own test of the focused control. Today:
+
+- With the focus on the Footprints list, the dispatcher does not count the control as one that keeps keys: Ctrl+A
+  reaches the editor's Select All (the Properties panel says "22 objects selected" for the open footprint) and Q
+  reaches Toggle Units (the status bar's unit changes). By the design of #917 the board and schematic editors keep
+  such keys for a grid; this editor's different route is the one intended behavior change of the key router
+  (slice 5), and this case is what that slice's change shows against.
+- With the focus in the Mask box, a text box, the keys are the box's: letters are typed into it, Ctrl+A selects its
+  text and selects nothing on the canvas, and a letter replaces the selected text instead of toggling the units.
+
+The state is read from the Properties panel's heading, the status bar's unit and the Mask box, compared between
+captures of this run: there is no reference picture.
+"""
+
+import os
+import sys
+
+sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
+
+import kicad_ui_harness as harness
+from ui_common import footprint_editor as editor
+
+# The Properties panel's heading (what is selected), the unit in the status bar, and the Mask box
+HEADING = ( 1300, 66, 300, 44 )
+UNIT = ( 1100, 976, 200, 24 )
+MASK_BOX = ( 46, 364, 200, 34 )
+
+# The first two rows of the Footprint Primitives grid, pads 1 and 2: a click on the row already chosen selects nothing
+PRIMITIVE_ROWS = ( editor.FIRST_PRIMITIVE_ROW, ( 60, 796 ) )
+
+# Where the pointer rests while a key is typed, clear of every panel
+POINTER_REST = ( 800, 500 )
+
+
+def case( session, arguments ):
+    editor.open_footprint_editor( session )
+
+    def settled( name, region ):
+        session.wait_input_handled()
+        return session.capture( name, region )
+
+    def click_and_rest( point ):
+        session.click( *point )
+        session.move( *POINTER_REST )
+        session.wait_idle()
+
+    def is_same( first, second ):
+        return not session.pictures_differ( first, second )
+
+    def select_pad( row, name ):
+        # A primitive chosen opens its footprint on the canvas and selects it: the heading says Pad
+        click_and_rest( editor.FOOTPRINT_ROWS['RV2X4'] )
+        click_and_rest( PRIMITIVE_ROWS[row] )
+        return settled( name, HEADING )
+
+    # The focus on the Footprints list, with one pad of RV2X4 selected on the canvas
+    pad = select_pad( 0, 'pad_selected' )
+    click_and_rest( editor.FOOTPRINT_ROWS['RV2X4'] )
+    session.check( is_same( pad, settled( 'list_focused', HEADING ) ), 'a click on the list changed the selection' )
+
+    # A letter reaches the editor's tool: Q toggles the units
+    unit = settled( 'unit_before_letter', UNIT )
+    session.key( 'q', refocus = False )
+    session.wait_for_change( UNIT, unit )
+
+    # A Ctrl chord reaches the editor's tool: Ctrl+A selects everything in the footprint
+    session.key( 'ctrl+a', refocus = False )
+    session.wait_for_change( HEADING, pad )
+    selected_all = settled( 'list_ctrl_a', HEADING )
+
+    # The focus in the Mask box: a pad is selected again first, so that a chord reaching the canvas shows
+    pad = select_pad( 1, 'pad_selected_again' )
+    click_and_rest( editor.PANEL_MASK_BOX )
+    empty = settled( 'mask_empty', MASK_BOX )
+    unit = settled( 'unit_before_box', UNIT )
+    session.key( 'T', 'O', refocus = False )
+    session.wait_for_change( MASK_BOX, empty )
+    typed = settled( 'mask_typed', MASK_BOX )
+    session.check( is_same( unit, settled( 'unit_after_typing', UNIT ) ), 'typing in the Mask box toggled the units' )
+    session.check( is_same( pad, settled( 'pad_after_typing', HEADING ) ),
+                   'typing in the Mask box changed the selection' )
+
+    # Ctrl+A in the box selects its text (the highlight is drawn) and not the footprint's objects
+    session.key( 'ctrl+a', refocus = False )
+    session.wait_for_change( MASK_BOX, typed )
+    session.check( is_same( pad, settled( 'pad_after_box_ctrl_a', HEADING ) ),
+                   'Ctrl+A in the Mask box selected the footprint\'s objects' )
+    highlighted = settled( 'mask_selected', MASK_BOX )
+
+    # A letter replaces the selected text and toggles nothing
+    session.key( 'q', refocus = False )
+    session.wait_for_change( MASK_BOX, highlighted )
+    session.check( is_same( unit, settled( 'unit_after_box_letter', UNIT ) ),
+                   'Q typed in the Mask box toggled the units' )
+    session.check( session.pictures_differ( pad, selected_all ), 'Ctrl+A from the list selected nothing' )
+
+
+if __name__ == '__main__':
+    sys.exit( harness.run_case( case, 'footprint_editor_focus_keys' ) )
