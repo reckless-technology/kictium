@@ -21,10 +21,12 @@
  * The base PROPERTIES_PANEL routes the grid's change events itself (#921): an edit of a document row is applied by the
  * panel and never reaches a subclass's valueChanging() or valueChanged(), which see only a selection's edits; and a
  * paused placement's rows and title take the document's place while one is shown. The panel is built on a frame that
- * is never shown.
+ * is never shown, under the window test's application; the suite skips under GTK, which the test program starts
+ * without a display.
  */
 
 #include <boost/test/unit_test.hpp>
+#include <qa_utils/wx_utils/unit_test_utils.h>
 
 #include <base_units.h>
 #include <eda_base_frame.h>
@@ -43,6 +45,13 @@
 
 namespace
 {
+/// A window can be made: not under GTK, which the test program starts wx without (it skips there)
+bool canRunDisplayTests( boost::unit_test::test_unit_id )
+{
+    return KI_TEST::CanDoDisplayTests();
+}
+
+
 class ROUTING_TEST_ITEM : public EDA_ITEM
 {
 public:
@@ -114,7 +123,8 @@ protected:
 };
 
 
-struct ROUTING_FIXTURE
+/// The window test's application comes first and goes last: its idle processing deletes the destroyed windows
+struct ROUTING_FIXTURE : public KI_TEST::WINDOW_APP_FIXTURE
 {
     ROUTING_FIXTURE() :
             m_frame( new ROUTING_TEST_FRAME() ),
@@ -146,7 +156,8 @@ struct ROUTING_FIXTURE
 } // namespace
 
 
-BOOST_FIXTURE_TEST_SUITE( PropertiesPanelRouting, ROUTING_FIXTURE )
+BOOST_FIXTURE_TEST_SUITE( PropertiesPanelRouting, ROUTING_FIXTURE,
+                          *boost::unit_test::precondition( canRunDisplayTests ) )
 
 
 BOOST_AUTO_TEST_CASE( ADocumentEditIsAppliedByThePanel )
