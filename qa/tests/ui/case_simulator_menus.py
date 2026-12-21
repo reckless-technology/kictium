@@ -20,9 +20,8 @@ opens the simulator, which loads the demo's workbook. Captured: the menu bar and
 Show Grid) is then typed as a key sequence and the View menu is opened again, where Show Grid has lost its check: the
 sequence reached the simulator, a frame with no canvas, through the tree's mnemonics.
 
-Last, R, the simulator's own key for Run Simulation, is pressed, and the plot must change. The Altium-style table binds
-R to the Reports key sequence in every program, and the simulator has no Reports menu: if R runs nothing here, that is
-a bug of its own, older than #901.
+The simulator opens as a small window over the schematic editor, so it is sized and placed first, and every picture is
+inside its rectangle. Whether R runs the simulation is #938's check, not this case's.
 """
 
 import os
@@ -34,16 +33,14 @@ import kicad_ui_harness as harness
 
 SIMULATOR_TITLE = r'Simulator'
 
+# The simulator's window, sized and placed so that its menus have room and nothing of the editor under it is captured
+SIMULATOR_SIZE = ( 1280, 800 )
+
 # Inside the simulator's window: the menu bar, the menu a click on a title opens under it, and the View title (File,
 # View, Simulation, Preferences and Help; File and View are as wide as the Gerber viewer's, measured at 1600 x 1000)
 MENU_BAR = ( 0, 0, 520, 28 )
 MENU_REGION = ( 0, 0, 520, 560 )
 VIEW_TITLE = ( 62, 14 )
-
-# Below the menu bar and the toolbar: the plot, which a run fills
-PLOT_TOP = 80
-
-RUN_SECONDS = 60
 
 
 def case( session, arguments ):
@@ -52,11 +49,22 @@ def case( session, arguments ):
 
     session.key( 't', 's' )
     simulator = session.wait_for_window( SIMULATOR_TITLE )
+
+    session._run( [ 'xdotool', 'windowsize', '--sync', str( simulator ), str( SIMULATOR_SIZE[0] ),
+                    str( SIMULATOR_SIZE[1] ) ] )
+    session._run( [ 'xdotool', 'windowmove', '--sync', str( simulator ), '0', '0' ] )
+    session.raise_window( simulator )
     session.wait_idle()
 
     x, y, width, height = session.window_geometry( simulator )
+    session.check( ( x, y, width, height ) == ( 0, 0 ) + SIMULATOR_SIZE,
+                   'the simulator window is at %r, not at 0, 0 and %d x %d' % ( ( x, y, width, height ),
+                                                                              *SIMULATOR_SIZE ) )
 
     def inside( region ):
+        # Every picture lies within the simulator's window
+        session.check( region[0] + region[2] <= width and region[1] + region[3] <= height,
+                       'the region %r runs past the simulator window' % ( region, ) )
         return ( x + region[0], y + region[1], region[2], region[3] )
 
     def view_title():
@@ -85,24 +93,6 @@ def case( session, arguments ):
 
     session.click( *view_title() )
     session.wait_idle()
-    session.raise_window( simulator )
-    session.wait_idle()
-
-    plot = ( x, y + PLOT_TOP, width, height - PLOT_TOP )
-    baseline = os.path.join( session.work_dir, 'plot_before_run.png' )
-
-    with open( baseline, 'wb' ) as handle:
-        handle.write( session.grab( plot ) )
-
-    session.key( 'r', window = simulator )
-
-    try:
-        session.wait_for_change( plot, baseline, timeout = RUN_SECONDS )
-    except harness.CaseFailure as failure:
-        raise harness.CaseFailure( 'R did not run the simulation: the plot did not change in %d s (%s). Not a #901 '
-                                   'failure: R is likely taken from Run Simulation by common.Sequence.reports in '
-                                   'default.hotkeys, a bug on main to fix apart, with its own check' % ( RUN_SECONDS,
-                                                                                                        failure ) )
 
 
 if __name__ == '__main__':
