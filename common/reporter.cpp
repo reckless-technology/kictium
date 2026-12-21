@@ -21,10 +21,10 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#include <cwchar>
 #include <mutex>
 #include <macros.h>
 #include <reporter.h>
+#include <cli_output.h>
 #include <font/fontconfig.h>
 #include <string_utils.h>
 #include <widgets/kistatusbar.h>
@@ -235,22 +235,12 @@ REPORTER& CLI_REPORTER::Report( const wxString& aMsg, SEVERITY aSeverity )
         wxMessageOutputStderr( target, wxConvUTF8 ).Output( aMsg );
         return *this;
     }
-#else
-    // Tracing can orient the stream for byte output before the first report.
-    if( std::fwide( target, 0 ) < 0 )
-    {
-        wxMessageOutputStderr( target ).Output( aMsg );
-        return *this;
-    }
 #endif
 
-    if( aMsg.EndsWith( wxS( "\n" ) ) )
-        wxFprintf( target, wxS( "%s" ), aMsg );
-    else
-        wxFprintf( target, wxS( "%s" ), aMsg + wxS( "\n" ) );
+    // As bytes off Windows, so a stream that tracing or a library wrote to first loses nothing (#978)
+    CliWrite( target, aMsg.EndsWith( wxS( "\n" ) ) ? aMsg : aMsg + wxS( "\n" ) );
 
-    // Needed  after wxPrintf (or printf) to be sure the message is immediately printed
-    // (i.e. not stored in some i/o buffer)
+    // So the message is printed at once, not kept in a buffer
     fflush( target );
 
     return *this;

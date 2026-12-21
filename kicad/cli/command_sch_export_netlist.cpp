@@ -27,6 +27,7 @@
 #include <wx/crt.h>
 
 #include <macros.h>
+#include <cli_output.h>
 
 #define ARG_FORMAT "--format"
 
@@ -55,7 +56,7 @@ int CLI::SCH_EXPORT_NETLIST_COMMAND::doPerform( KIWAY& aKiway )
 
     if( !wxFile::Exists( netJob->m_filename ) )
     {
-        wxFprintf( stderr, _( "Schematic file does not exist or is not accessible\n" ) );
+        CliPrintf( stderr, _( "Schematic file does not exist or is not accessible\n" ) );
         return EXIT_CODES::ERR_INVALID_INPUT_FILE;
     }
 
@@ -94,7 +95,7 @@ int CLI::SCH_EXPORT_NETLIST_COMMAND::doPerform( KIWAY& aKiway )
     }
     else
     {
-        wxFprintf( stderr, _( "Invalid format\n" ) );
+        CliPrintf( stderr, _( "Invalid format\n" ) );
         return EXIT_CODES::ERR_ARGS;
     }
 

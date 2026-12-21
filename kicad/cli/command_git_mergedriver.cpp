@@ -32,6 +32,7 @@
 #include <wx/filename.h>
 #include <wx/stdpaths.h>
 #include <i18n_utility.h>
+#include <cli_output.h>
 
 
 #define ARG_KIND "--kind"
@@ -103,7 +104,7 @@ int CLI::GIT_MERGEDRIVER_COMMAND::doPerform( KIWAY& aKiway )
     }
     else
     {
-        wxFprintf( stderr, _( "Unknown --kind '%s' (expected pcb, sch, sym, or fp)\n" ),
+        CliPrintf( stderr, _( "Unknown --kind '%s' (expected pcb, sch, sym, or fp)\n" ),
                    wxString::FromUTF8( kindStr ) );
         return EXIT_CODES::ERR_ARGS;
     }
@@ -118,7 +119,7 @@ int CLI::GIT_MERGEDRIVER_COMMAND::doPerform( KIWAY& aKiway )
 
     if( !wxFileName::Mkdir( tmpDir, wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL ) )
     {
-        wxFprintf( stderr, _( "Could not create a temporary directory for the merge.\n" ) );
+        CliPrintf( stderr, _( "Could not create a temporary directory for the merge.\n" ) );
         return EXIT_CODES::ERR_INVALID_OUTPUT_CONFLICT;
     }
 
@@ -138,7 +139,7 @@ int CLI::GIT_MERGEDRIVER_COMMAND::doPerform( KIWAY& aKiway )
     if( !copied )
     {
         wxFileName::Rmdir( tmpDir, wxPATH_RMDIR_RECURSIVE );
-        wxFprintf( stderr, _( "Could not stage merge inputs.\n" ) );
+        CliPrintf( stderr, _( "Could not stage merge inputs.\n" ) );
         return EXIT_CODES::ERR_INVALID_INPUT_FILE;
     }
 
@@ -156,7 +157,7 @@ int CLI::GIT_MERGEDRIVER_COMMAND::doPerform( KIWAY& aKiway )
         if( !wxCopyFile( stagedOut, output ) )
         {
             wxFileName::Rmdir( tmpDir, wxPATH_RMDIR_RECURSIVE );
-            wxFprintf( stderr, _( "Could not write merged output.\n" ) );
+            CliPrintf( stderr, _( "Could not write merged output.\n" ) );
             return EXIT_CODES::ERR_INVALID_OUTPUT_CONFLICT;
         }
     }

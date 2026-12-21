@@ -24,6 +24,7 @@
 #include <wx/crt.h>
 #include <wx/file.h>
 #include <wx/filename.h>
+#include <cli_output.h>
 
 #define ARG_TARGET "--target"
 #define ARG_FORCE "--force"
@@ -87,13 +88,13 @@ int CLI::SCH_DOWNGRADE_COMMAND::doPerform( KIWAY& aKiway )
 
     if( !wxFile::Exists( job->m_filename ) )
     {
-        wxFprintf( stderr, _( "Schematic file does not exist or is not accessible\n" ) );
+        CliPrintf( stderr, _( "Schematic file does not exist or is not accessible\n" ) );
         return EXIT_CODES::ERR_INVALID_INPUT_FILE;
     }
 
     if( !job->m_dryRun && job->m_outputDir.IsEmpty() )
     {
-        wxFprintf( stderr, _( "An output folder is required. Use --output.\n" ) );
+        CliPrintf( stderr, _( "An output folder is required. Use --output.\n" ) );
         return EXIT_CODES::ERR_ARGS;
     }
 
@@ -109,7 +110,7 @@ int CLI::SCH_DOWNGRADE_COMMAND::doPerform( KIWAY& aKiway )
 
         if( outDir.SameAs( inDir ) )
         {
-            wxFprintf( stderr, _( "The output folder must differ from the schematic folder.\n" ) );
+            CliPrintf( stderr, _( "The output folder must differ from the schematic folder.\n" ) );
             return EXIT_CODES::ERR_ARGS;
         }
     }
@@ -119,7 +120,7 @@ int CLI::SCH_DOWNGRADE_COMMAND::doPerform( KIWAY& aKiway )
 
     if( !ValidateDowngradeReportPath( reportPath, reportError ) )
     {
-        wxFprintf( stderr, wxS( "%s\n" ), reportError );
+        CliPrintf( stderr, wxS( "%s\n" ), reportError );
         return EXIT_CODES::ERR_ARGS;
     }
 
@@ -128,7 +129,7 @@ int CLI::SCH_DOWNGRADE_COMMAND::doPerform( KIWAY& aKiway )
     // Written after the run, so a refused export still explains itself
     if( !WriteDowngradeReport( job->m_report, job->m_target, reportPath, reportError ) )
     {
-        wxFprintf( stderr, wxS( "%s\n" ), reportError );
+        CliPrintf( stderr, wxS( "%s\n" ), reportError );
         return EXIT_CODES::ERR_ARGS;
     }
 

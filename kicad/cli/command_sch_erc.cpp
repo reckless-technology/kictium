@@ -28,6 +28,7 @@
 
 #include <macros.h>
 #include <wx/tokenzr.h>
+#include <cli_output.h>
 
 #define ARG_FORMAT "--format"
 #define ARG_UNITS "--units"
@@ -129,7 +130,7 @@ int CLI::SCH_ERC_COMMAND::doPerform( KIWAY& aKiway )
     }
     else if( !units.IsEmpty() )
     {
-        wxFprintf( stderr, _( "Invalid units specified\n" ) );
+        CliPrintf( stderr, _( "Invalid units specified\n" ) );
         return EXIT_CODES::ERR_ARGS;
     }
 
@@ -145,7 +146,7 @@ int CLI::SCH_ERC_COMMAND::doPerform( KIWAY& aKiway )
     }
     else
     {
-        wxFprintf( stderr, _( "Invalid report format\n" ) );
+        CliPrintf( stderr, _( "Invalid report format\n" ) );
         return EXIT_CODES::ERR_ARGS;
     }
 

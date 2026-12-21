@@ -26,6 +26,7 @@
 #include <string_utils.h>
 #include <wx/crt.h>
 #include <wx/file.h>
+#include <cli_output.h>
 
 
 #define ARG_DPI "--dpi"
@@ -135,7 +136,7 @@ int CLI::PCB_EXPORT_PNG_COMMAND::doPerform( KIWAY& aKiway )
 
     if( dpi < MIN_PNG_DPI || dpi > MAX_PNG_DPI )
     {
-        wxFprintf( stderr, _( "DPI must be between %d and %d\n" ), MIN_PNG_DPI, MAX_PNG_DPI );
+        CliPrintf( stderr, _( "DPI must be between %d and %d\n" ), MIN_PNG_DPI, MAX_PNG_DPI );
         return EXIT_CODES::ERR_ARGS;
     }
 
@@ -160,7 +161,7 @@ int CLI::PCB_EXPORT_PNG_COMMAND::doPerform( KIWAY& aKiway )
 
     if( !wxFile::Exists( pngJob->m_filename ) )
     {
-        wxFprintf( stderr, _( "Board file does not exist or is not accessible\n" ) );
+        CliPrintf( stderr, _( "Board file does not exist or is not accessible\n" ) );
         return EXIT_CODES::ERR_INVALID_INPUT_FILE;
     }
 

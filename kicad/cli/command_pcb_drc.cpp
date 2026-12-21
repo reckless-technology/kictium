@@ -28,6 +28,7 @@
 
 #include <macros.h>
 #include <wx/tokenzr.h>
+#include <cli_output.h>
 
 #define ARG_FORMAT "--format"
 #define ARG_ALL_TRACK_ERRORS "--all-track-errors"
@@ -154,7 +155,7 @@ int CLI::PCB_DRC_COMMAND::doPerform( KIWAY& aKiway )
     }
     else if( !units.IsEmpty() )
     {
-        wxFprintf( stderr, _( "Invalid units specified\n" ) );
+        CliPrintf( stderr, _( "Invalid units specified\n" ) );
         return EXIT_CODES::ERR_ARGS;
     }
 
@@ -169,7 +170,7 @@ int CLI::PCB_DRC_COMMAND::doPerform( KIWAY& aKiway )
     }
     else
     {
-        wxFprintf( stderr, _( "Invalid report format\n" ) );
+        CliPrintf( stderr, _( "Invalid report format\n" ) );
         return EXIT_CODES::ERR_ARGS;
     }
 

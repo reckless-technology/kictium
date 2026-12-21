@@ -27,6 +27,7 @@
 #include <wx/dir.h>
 
 #include <macros.h>
+#include <cli_output.h>
 
 #define ARG_FOOTPRINT "--footprint"
 
@@ -90,7 +91,7 @@ int CLI::FP_EXPORT_SVG_COMMAND::doPerform( KIWAY& aKiway )
 
     if( !wxDir::Exists( svgJob->m_libraryPath ) )
     {
-        wxFprintf( stderr, _( "Footprint library does not exist or is not accessible\n" ) );
+        CliPrintf( stderr, _( "Footprint library does not exist or is not accessible\n" ) );
         return EXIT_CODES::ERR_INVALID_INPUT_FILE;
     }
 

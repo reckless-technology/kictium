@@ -23,6 +23,7 @@
 #include <downgrade_copy.h>
 #include <wx/crt.h>
 #include <wx/filename.h>
+#include <cli_output.h>
 
 #define ARG_TARGET "--target"
 #define ARG_FORCE "--force"
@@ -75,7 +76,7 @@ int CLI::SYM_DOWNGRADE_COMMAND::doPerform( KIWAY& aKiway )
 
     if( !wxFileName::Exists( job->m_libraryPath ) )
     {
-        wxFprintf( stderr, _( "The symbol library does not exist or is not accessible\n" ) );
+        CliPrintf( stderr, _( "The symbol library does not exist or is not accessible\n" ) );
         return EXIT_CODES::ERR_INVALID_INPUT_FILE;
     }
 
@@ -83,7 +84,7 @@ int CLI::SYM_DOWNGRADE_COMMAND::doPerform( KIWAY& aKiway )
     {
         if( job->m_outputLibraryPath.IsEmpty() )
         {
-            wxFprintf( stderr, _( "An output library is required. Use --output.\n" ) );
+            CliPrintf( stderr, _( "An output library is required. Use --output.\n" ) );
             return EXIT_CODES::ERR_ARGS;
         }
 
@@ -95,7 +96,7 @@ int CLI::SYM_DOWNGRADE_COMMAND::doPerform( KIWAY& aKiway )
 
         if( output.SameAs( input ) )
         {
-            wxFprintf( stderr, _( "The output must differ from the symbol library.\n" ) );
+            CliPrintf( stderr, _( "The output must differ from the symbol library.\n" ) );
             return EXIT_CODES::ERR_ARGS;
         }
     }
@@ -105,7 +106,7 @@ int CLI::SYM_DOWNGRADE_COMMAND::doPerform( KIWAY& aKiway )
 
     if( !ValidateDowngradeReportPath( reportPath, reportError ) )
     {
-        wxFprintf( stderr, wxS( "%s\n" ), reportError );
+        CliPrintf( stderr, wxS( "%s\n" ), reportError );
         return EXIT_CODES::ERR_ARGS;
     }
 
@@ -114,7 +115,7 @@ int CLI::SYM_DOWNGRADE_COMMAND::doPerform( KIWAY& aKiway )
     // Written after the run, so a refused export still explains itself
     if( !WriteDowngradeReport( job->m_report, job->m_target, reportPath, reportError ) )
     {
-        wxFprintf( stderr, wxS( "%s\n" ), reportError );
+        CliPrintf( stderr, wxS( "%s\n" ), reportError );
         return EXIT_CODES::ERR_ARGS;
     }
 

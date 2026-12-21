@@ -21,6 +21,7 @@
 #include "jobs/job_pcb_upgrade.h"
 #include "cli/exit_codes.h"
 #include <wx/crt.h>
+#include <cli_output.h>
 
 #define ARG_FORCE "--force"
 
@@ -44,7 +45,7 @@ int CLI::PCB_UPGRADE_COMMAND::doPerform( KIWAY& aKiway )
 
     if( !wxFile::Exists( upgradeJob->m_filename ) )
     {
-        wxFprintf( stderr, _( "Board file does not exist or is not accessible\n" ) );
+        CliPrintf( stderr, _( "Board file does not exist or is not accessible\n" ) );
         return EXIT_CODES::ERR_INVALID_INPUT_FILE;
     }
 

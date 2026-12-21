@@ -32,6 +32,7 @@
 #include <wx/tokenzr.h>
 #include "../../3d-viewer/3d_viewer/eda_3d_viewer_settings.h"
 #include <math/vector3.h>
+#include <cli_output.h>
 
 #define ARG_BACKGROUND "--background"
 #define ARG_QUALITY "--quality"
@@ -339,7 +340,7 @@ int CLI::PCB_RENDER_COMMAND::doPerform( KIWAY& aKiway )
 
     if( renderJob->m_appearancePreset == std::string( wxString( LEGACY_PRESET_FLAG ).ToUTF8().data() ) )
     {
-        wxFprintf( stderr, _( "Invalid preset\n" ) );
+        CliPrintf( stderr, _( "Invalid preset\n" ) );
         return EXIT_CODES::ERR_ARGS;
     }
 
@@ -357,49 +358,49 @@ int CLI::PCB_RENDER_COMMAND::doPerform( KIWAY& aKiway )
 
     if( !getToEnum( m_argParser.get<std::string>( ARG_BACKGROUND ), renderJob->m_bgStyle ) )
     {
-        wxFprintf( stderr, _( "Invalid background\n" ) );
+        CliPrintf( stderr, _( "Invalid background\n" ) );
         return EXIT_CODES::ERR_ARGS;
     }
 
     if( !getToVector3( m_argParser.get<std::string>( ARG_ROTATE ), renderJob->m_rotation ) )
     {
-        wxFprintf( stderr, _( "Invalid rotation format\n" ) );
+        CliPrintf( stderr, _( "Invalid rotation format\n" ) );
         return EXIT_CODES::ERR_ARGS;
     }
 
     if( !getToVector3( m_argParser.get<std::string>( ARG_PAN ), renderJob->m_pan ) )
     {
-        wxFprintf( stderr, _( "Invalid pan format\n" ) );
+        CliPrintf( stderr, _( "Invalid pan format\n" ) );
         return EXIT_CODES::ERR_ARGS;
     }
 
     if( !getToVector3( m_argParser.get<std::string>( ARG_PIVOT ), renderJob->m_pivot ) )
     {
-        wxFprintf( stderr, _( "Invalid pivot format\n" ) );
+        CliPrintf( stderr, _( "Invalid pivot format\n" ) );
         return EXIT_CODES::ERR_ARGS;
     }
 
     if( !getColorOrIntensity( m_argParser.get<std::string>( ARG_LIGHT_TOP ), renderJob->m_lightTopIntensity ) )
     {
-        wxFprintf( stderr, _( "Invalid light top intensity format\n" ) );
+        CliPrintf( stderr, _( "Invalid light top intensity format\n" ) );
         return EXIT_CODES::ERR_ARGS;
     }
 
     if( !getColorOrIntensity( m_argParser.get<std::string>( ARG_LIGHT_BOTTOM ), renderJob->m_lightBottomIntensity ) )
     {
-        wxFprintf( stderr, _( "Invalid light bottom intensity format\n" ) );
+        CliPrintf( stderr, _( "Invalid light bottom intensity format\n" ) );
         return EXIT_CODES::ERR_ARGS;
     }
 
     if( !getColorOrIntensity( m_argParser.get<std::string>( ARG_LIGHT_SIDE ), renderJob->m_lightSideIntensity ) )
     {
-        wxFprintf( stderr, _( "Invalid light side intensity format\n" ) );
+        CliPrintf( stderr, _( "Invalid light side intensity format\n" ) );
         return EXIT_CODES::ERR_ARGS;
     }
 
     if( !getColorOrIntensity( m_argParser.get<std::string>( ARG_LIGHT_CAMERA ), renderJob->m_lightCameraIntensity ) )
     {
-        wxFprintf( stderr, _( "Invalid light camera intensity format\n" ) );
+        CliPrintf( stderr, _( "Invalid light camera intensity format\n" ) );
         return EXIT_CODES::ERR_ARGS;
     }
 
@@ -413,7 +414,7 @@ int CLI::PCB_RENDER_COMMAND::doPerform( KIWAY& aKiway )
     }
     else
     {
-        wxFprintf( stderr, _( "Invalid image format\n" ) );
+        CliPrintf( stderr, _( "Invalid image format\n" ) );
         return EXIT_CODES::ERR_ARGS;
     }
 

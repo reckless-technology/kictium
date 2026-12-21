@@ -26,6 +26,7 @@
 #include <wx/crt.h>
 
 #include <macros.h>
+#include <cli_output.h>
 
 
 CLI::SCH_EXPORT_PYTHONBOM_COMMAND::SCH_EXPORT_PYTHONBOM_COMMAND() :
@@ -47,7 +48,7 @@ int CLI::SCH_EXPORT_PYTHONBOM_COMMAND::doPerform( KIWAY& aKiway )
 
     if( !wxFile::Exists( bomJob->m_filename ) )
     {
-        wxFprintf( stderr, _( "Schematic file does not exist or is not accessible\n" ) );
+        CliPrintf( stderr, _( "Schematic file does not exist or is not accessible\n" ) );
         return EXIT_CODES::ERR_INVALID_INPUT_FILE;
     }
 

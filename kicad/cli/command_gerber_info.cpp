@@ -24,6 +24,7 @@
 #include <string_utils.h>
 #include <macros.h>
 #include <wx/crt.h>
+#include <cli_output.h>
 
 
 #define ARG_FORMAT "--format"
@@ -77,7 +78,7 @@ int CLI::GERBER_INFO_COMMAND::doPerform( KIWAY& aKiway )
     }
     else
     {
-        wxFprintf( stderr, _( "Invalid output format: %s\n" ), format );
+        CliPrintf( stderr, _( "Invalid output format: %s\n" ), format );
         return EXIT_CODES::ERR_ARGS;
     }
 
@@ -97,7 +98,7 @@ int CLI::GERBER_INFO_COMMAND::doPerform( KIWAY& aKiway )
     }
     else
     {
-        wxFprintf( stderr, _( "Invalid units: %s\n" ), units );
+        CliPrintf( stderr, _( "Invalid units: %s\n" ), units );
         return EXIT_CODES::ERR_ARGS;
     }
 

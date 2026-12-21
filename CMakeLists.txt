@@ -1347,6 +1347,13 @@ add_test( NAME reckless_check_format_only
 add_test( NAME reckless_add_menu_keys_self_test
     COMMAND ${PYTHON_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/reckless/add_menu_keys.py --self-test )
 
+# The command-line program writes its output through CliPrintf, never a wide write that a byte write before it can
+# make the C library drop (#978)
+add_test( NAME reckless_check_cli_output
+    COMMAND ${PYTHON_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/reckless/check_cli_output.py )
+add_test( NAME reckless_check_cli_output_self_test
+    COMMAND ${PYTHON_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/reckless/check_cli_output.py --self-test )
+
 # Code and documents cite the design note, docs/reckless/altium-style.md and its frozen history beside it, by anchor
 # and never by section number (#887, #925)
 add_test( NAME reckless_design_note_citations

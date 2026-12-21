@@ -27,6 +27,7 @@
 
 #include <macros.h>
 #include <i18n_utility.h>
+#include <cli_output.h>
 
 #define ARG_USE_CONTOURS "--use-contours"
 #define ARG_OUTPUT_UNITS "--output-units"
@@ -139,7 +140,7 @@ int CLI::PCB_EXPORT_DXF_COMMAND::doPerform( KIWAY& aKiway )
 
     if( !wxFile::Exists( dxfJob->m_filename ) )
     {
-        wxFprintf( stderr, _( "Board file does not exist or is not accessible\n" ) );
+        CliPrintf( stderr, _( "Board file does not exist or is not accessible\n" ) );
         return EXIT_CODES::ERR_INVALID_INPUT_FILE;
     }
 
@@ -168,7 +169,7 @@ int CLI::PCB_EXPORT_DXF_COMMAND::doPerform( KIWAY& aKiway )
     }
     else
     {
-        wxFprintf( stderr, _( "Invalid units specified\n" ) );
+        CliPrintf( stderr, _( "Invalid units specified\n" ) );
         return EXIT_CODES::ERR_ARGS;
     }
 
@@ -181,11 +182,11 @@ int CLI::PCB_EXPORT_DXF_COMMAND::doPerform( KIWAY& aKiway )
         dxfJob->m_genMode = JOB_EXPORT_PCB_DXF::GEN_MODE::SINGLE;
     else
     {
-        wxFprintf( stdout, wxT( "\033[33;1m%s\033[0m\n" ),
+        CliPrintf( stdout, wxT( "\033[33;1m%s\033[0m\n" ),
                    _( "This command has deprecated behavior as of KiCad 9.0, the default behavior "
                       "of this command will change in a future release." ) );
 
-        wxFprintf( stdout, wxT( "\033[33;1m%s\033[0m\n" ), _( "The new behavior will match --mode-multi" ) );
+        CliPrintf( stdout, wxT( "\033[33;1m%s\033[0m\n" ), _( "The new behavior will match --mode-multi" ) );
     }
 
     return aKiway.ProcessJob( KIWAY::FACE_PCB, dxfJob.get() );

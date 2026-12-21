@@ -25,6 +25,7 @@
 #include <macros.h>
 #include <wx/crt.h>
 #include <wx/filename.h>
+#include <cli_output.h>
 
 
 #define ARG_FILE_A "file1"
@@ -122,7 +123,7 @@ int CLI::GERBER_DIFF_COMMAND::doPerform( KIWAY& aKiway )
     }
     else
     {
-        wxFprintf( stderr, _( "Invalid output format: %s\n" ), format );
+        CliPrintf( stderr, _( "Invalid output format: %s\n" ), format );
         return EXIT_CODES::ERR_ARGS;
     }
 

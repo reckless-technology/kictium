@@ -36,6 +36,7 @@
 #include <string>
 
 #include <wx/crt.h>
+#include <cli_output.h>
 
 
 namespace CLI
@@ -104,7 +105,7 @@ protected:
 
         if( DiffOutputFormatRequiresOutputPath( job->m_format ) && job->GetConfiguredOutputPath().IsEmpty() )
         {
-            wxFprintf( stderr, _( "--output is required for png/svg formats\n" ) );
+            CliPrintf( stderr, _( "--output is required for png/svg formats\n" ) );
             return EXIT_CODES::ERR_ARGS;
         }
 

@@ -26,6 +26,7 @@
 
 #include <string_utils.h>
 #include <build_version.h>
+#include <cli_output.h>
 
 
 #define ARG_FORMAT "--format"
@@ -48,8 +49,8 @@ CLI::VERSION_COMMAND::VERSION_COMMAND() :
  */
 static void printPlainVersion()
 {
-    wxPrintf( "%s\n", GetKictiumVersion() );
-    wxPrintf( "%s\n", GetBasedOnKiCadNotice() );
+    CliPrintf( stdout, "%s\n", GetKictiumVersion() );
+    CliPrintf( stdout, "%s\n", GetBasedOnKiCadNotice() );
 }
 
 
@@ -74,20 +75,20 @@ int CLI::VERSION_COMMAND::doPerform( KIWAY& aKiway [[maybe_unused]] )
     {
         // The KiCad version this is built from, which the library and settings names go by (KICAD10_SYMBOL_DIR). A
         // Kictium build's plain version is its own, so a script that needs KiCad's reads it here.
-        wxPrintf( "%s\n", GetMajorMinorPatchVersion() );
+        CliPrintf( stdout, "%s\n", GetMajorMinorPatchVersion() );
     }
     else if( format == wxS( "commit" ) )
     {
-        wxPrintf( "%s\n", GetCommitHash() );
+        CliPrintf( stdout, "%s\n", GetCommitHash() );
     }
     else if( format == wxS( "about" ) )
     {
         wxString msg_version = GetVersionInfoData( wxS( KICAD_CLI_PROGRAM ) );
-        wxPrintf( "%s\n", msg_version );
+        CliPrintf( stdout, "%s\n", msg_version );
     }
     else
     {
-        wxFprintf( stderr, _( "Invalid format\n" ) );
+        CliPrintf( stderr, _( "Invalid format\n" ) );
         return EXIT_CODES::ERR_ARGS;
     }
 

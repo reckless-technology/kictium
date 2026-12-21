@@ -27,6 +27,7 @@
 #include <wx/string.h>
 
 #include <string>
+#include <cli_output.h>
 
 
 namespace CLI
@@ -72,7 +73,7 @@ bool DiffOutputFormatRequiresOutputPath( Format aFormat )
 
 inline void ReportInvalidDiffOutputFormat( const std::string& aText )
 {
-    wxFprintf( stderr, _( "Invalid output format '%s' (expected 'json', 'text', 'png', or 'svg')\n" ),
+    CliPrintf( stderr, _( "Invalid output format '%s' (expected 'json', 'text', 'png', or 'svg')\n" ),
                wxString::FromUTF8( aText ) );
 }
 

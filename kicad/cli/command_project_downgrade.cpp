@@ -33,6 +33,7 @@
 #include <wx/filename.h>
 
 #include <downgrade_target.h>
+#include <cli_output.h>
 
 #define ARG_TARGET "--target"
 #define ARG_FORCE "--force"
@@ -99,7 +100,7 @@ int CLI::PROJECT_DOWNGRADE_COMMAND::doPerform( KIWAY& aKiway )
 {
     if( !wxFile::Exists( m_argInput ) )
     {
-        wxFprintf( stderr, _( "Project file does not exist or is not accessible\n" ) );
+        CliPrintf( stderr, _( "Project file does not exist or is not accessible\n" ) );
         return EXIT_CODES::ERR_INVALID_INPUT_FILE;
     }
 
@@ -118,7 +119,7 @@ int CLI::PROJECT_DOWNGRADE_COMMAND::doPerform( KIWAY& aKiway )
 
     if( !target )
     {
-        wxFprintf( stderr, _( "Unknown target version '%s'. Valid targets: %s\n" ), targetName,
+        CliPrintf( stderr, _( "Unknown target version '%s'. Valid targets: %s\n" ), targetName,
                    DowngradeTargetNames() );
         return EXIT_CODES::ERR_ARGS;
     }
@@ -126,7 +127,7 @@ int CLI::PROJECT_DOWNGRADE_COMMAND::doPerform( KIWAY& aKiway )
     // Argument problems surface before the classification runs, not one rerun at a time.
     if( !m_argParser.get<bool>( ARG_DRY_RUN ) && m_argOutput.IsEmpty() )
     {
-        wxFprintf( stderr, _( "An output folder is required. Use --output.\n" ) );
+        CliPrintf( stderr, _( "An output folder is required. Use --output.\n" ) );
         return EXIT_CODES::ERR_ARGS;
     }
 
@@ -135,7 +136,7 @@ int CLI::PROJECT_DOWNGRADE_COMMAND::doPerform( KIWAY& aKiway )
 
     if( !ValidateDowngradeReportPath( reportPath, reportError ) )
     {
-        wxFprintf( stderr, wxS( "%s\n" ), reportError );
+        CliPrintf( stderr, wxS( "%s\n" ), reportError );
         return EXIT_CODES::ERR_ARGS;
     }
 
@@ -159,7 +160,7 @@ int CLI::PROJECT_DOWNGRADE_COMMAND::doPerform( KIWAY& aKiway )
 
             if( sameFile || reportFile.SameAs( wxFileName( source ) ) )
             {
-                wxFprintf( stderr, _( "The report file must differ from the source project files.\n" ) );
+                CliPrintf( stderr, _( "The report file must differ from the source project files.\n" ) );
                 return EXIT_CODES::ERR_ARGS;
             }
         }
@@ -173,7 +174,7 @@ int CLI::PROJECT_DOWNGRADE_COMMAND::doPerform( KIWAY& aKiway )
     if( !ClassifyProjectForDowngrade( aKiway, projectDir, projectName, targetName, report, error, nullptr,
                                       dropInsteadOfApproximate, variant ) )
     {
-        wxFprintf( stderr, wxT( "%s\n" ), error );
+        CliPrintf( stderr, wxT( "%s\n" ), error );
         return EXIT_CODES::ERR_UNKNOWN;
     }
 
@@ -182,7 +183,7 @@ int CLI::PROJECT_DOWNGRADE_COMMAND::doPerform( KIWAY& aKiway )
 
     if( !WriteDowngradeReport( report, targetName, reportPath, reportError ) )
     {
-        wxFprintf( stderr, wxS( "%s\n" ), reportError );
+        CliPrintf( stderr, wxS( "%s\n" ), reportError );
         return EXIT_CODES::ERR_ARGS;
     }
 
@@ -207,7 +208,7 @@ int CLI::PROJECT_DOWNGRADE_COMMAND::doPerform( KIWAY& aKiway )
 
         if( !KIPLATFORM::IO::AtomicWriteFile( jsonPath, text.data(), text.size(), &error ) )
         {
-            wxFprintf( stderr, _( "Could not write the JSON report to '%s'\n" ), jsonPath );
+            CliPrintf( stderr, _( "Could not write the JSON report to '%s'\n" ), jsonPath );
             return EXIT_CODES::ERR_UNKNOWN;
         }
     }
@@ -217,13 +218,13 @@ int CLI::PROJECT_DOWNGRADE_COMMAND::doPerform( KIWAY& aKiway )
 
     if( report.IsBlocked() )
     {
-        wxFprintf( stderr, _( "Cannot export: the project uses features the target cannot represent.\n" ) );
+        CliPrintf( stderr, _( "Cannot export: the project uses features the target cannot represent.\n" ) );
         return EXIT_CODES::ERR_UNKNOWN;
     }
 
     if( report.IsLossy() && !m_argParser.get<bool>( ARG_FORCE ) )
     {
-        wxFprintf( stderr, _( "Export would lose data. Re-run with --force to export anyway.\n" ) );
+        CliPrintf( stderr, _( "Export would lose data. Re-run with --force to export anyway.\n" ) );
         return EXIT_CODES::ERR_UNKNOWN;
     }
 
@@ -233,10 +234,10 @@ int CLI::PROJECT_DOWNGRADE_COMMAND::doPerform( KIWAY& aKiway )
     if( !ExportProjectForDowngrade( aKiway, projectDir, projectName, targetName, outDir.GetPath(), error, variant,
                                     dropInsteadOfApproximate ) )
     {
-        wxFprintf( stderr, wxT( "%s\n" ), error );
+        CliPrintf( stderr, wxT( "%s\n" ), error );
         return EXIT_CODES::ERR_UNKNOWN;
     }
 
-    wxPrintf( _( "Exported to '%s'\n" ), outDir.GetPath() );
+    CliPrintf( stdout, _( "Exported to '%s'\n" ), outDir.GetPath() );
     return EXIT_CODES::OK;
 }

@@ -34,6 +34,7 @@
 #include <wx/crt.h>
 #include <wx/filename.h>
 #include <wx/utils.h>
+#include <cli_output.h>
 
 
 #define ARG_ANCESTOR "ancestor"
@@ -109,7 +110,7 @@ int CLI::MERGETOOL_COMMAND::doPerform( KIWAY& /* aKiway */ )
 
     if( output.IsEmpty() )
     {
-        wxFprintf( stderr, _( "--output is required\n" ) );
+        CliPrintf( stderr, _( "--output is required\n" ) );
         return EXIT_CODES::ERR_ARGS;
     }
 
@@ -117,7 +118,7 @@ int CLI::MERGETOOL_COMMAND::doPerform( KIWAY& /* aKiway */ )
 
     if( !supportsMergetoolKind( kind ) )
     {
-        wxFprintf( stderr,
+        CliPrintf( stderr,
                    _( "Unsupported output file '%s'. "
                       "Expected .kicad_pcb, .kicad_sch, .kicad_sym, or .kicad_mod\n" ),
                    output );
@@ -132,7 +133,7 @@ int CLI::MERGETOOL_COMMAND::doPerform( KIWAY& /* aKiway */ )
 
     if( kicadBinPath.IsEmpty() )
     {
-        wxFprintf( stderr, wxS( "Cannot find the main %s binary alongside %s.\n" ), KICAD_EXE, KICAD_CLI_EXE );
+        CliPrintf( stderr, wxS( "Cannot find the main %s binary alongside %s.\n" ), KICAD_EXE, KICAD_CLI_EXE );
         return 4; // contract code 4 — initialization failure
     }
 
@@ -151,7 +152,7 @@ int CLI::MERGETOOL_COMMAND::doPerform( KIWAY& /* aKiway */ )
 
     if( rc < 0 )
     {
-        wxFprintf( stderr, _( "Failed to launch '%s'\n" ), kicadBinPath );
+        CliPrintf( stderr, _( "Failed to launch '%s'\n" ), kicadBinPath );
         return 4;
     }
 

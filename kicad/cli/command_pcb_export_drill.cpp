@@ -28,6 +28,7 @@
 
 #include <macros.h>
 #include <wx/tokenzr.h>
+#include <cli_output.h>
 
 #define ARG_FORMAT "--format"
 #define ARG_EXCELLON_MIRRORY "--excellon-mirror-y"
@@ -123,7 +124,7 @@ int CLI::PCB_EXPORT_DRILL_COMMAND::doPerform( KIWAY& aKiway )
 
         if( !fn.IsDir() )
         {
-            wxFprintf( stderr, _( "Output must be a directory\n" ) );
+            CliPrintf( stderr, _( "Output must be a directory\n" ) );
             return EXIT_CODES::ERR_ARGS;
         }
     }
@@ -140,7 +141,7 @@ int CLI::PCB_EXPORT_DRILL_COMMAND::doPerform( KIWAY& aKiway )
     }
     else
     {
-        wxFprintf( stderr, _( "Invalid drill format\n" ) );
+        CliPrintf( stderr, _( "Invalid drill format\n" ) );
         return EXIT_CODES::ERR_ARGS;
     }
 
@@ -156,7 +157,7 @@ int CLI::PCB_EXPORT_DRILL_COMMAND::doPerform( KIWAY& aKiway )
     }
     else
     {
-        wxFprintf( stderr, _( "Invalid units specified\n" ) );
+        CliPrintf( stderr, _( "Invalid units specified\n" ) );
         return EXIT_CODES::ERR_ARGS;
     }
 
@@ -180,7 +181,7 @@ int CLI::PCB_EXPORT_DRILL_COMMAND::doPerform( KIWAY& aKiway )
     }
     else
     {
-        wxFprintf( stderr, _( "Invalid zeros format specified\n" ) );
+        CliPrintf( stderr, _( "Invalid zeros format specified\n" ) );
         return EXIT_CODES::ERR_ARGS;
     }
 
@@ -196,7 +197,7 @@ int CLI::PCB_EXPORT_DRILL_COMMAND::doPerform( KIWAY& aKiway )
     }
     else
     {
-        wxFprintf( stderr, _( "Invalid oval drill format specified\n" ) );
+        CliPrintf( stderr, _( "Invalid oval drill format specified\n" ) );
         return EXIT_CODES::ERR_ARGS;
     }
 
@@ -224,7 +225,7 @@ int CLI::PCB_EXPORT_DRILL_COMMAND::doPerform( KIWAY& aKiway )
     }
     else
     {
-        wxFprintf( stderr, _( "Invalid map format specified\n" ) );
+        CliPrintf( stderr, _( "Invalid map format specified\n" ) );
         return EXIT_CODES::ERR_ARGS;
     }
 
@@ -240,7 +241,7 @@ int CLI::PCB_EXPORT_DRILL_COMMAND::doPerform( KIWAY& aKiway )
     }
     else
     {
-        wxFprintf( stderr, _( "Invalid origin mode specified\n" ) );
+        CliPrintf( stderr, _( "Invalid origin mode specified\n" ) );
         return EXIT_CODES::ERR_ARGS;
     }
 
@@ -254,7 +255,7 @@ int CLI::PCB_EXPORT_DRILL_COMMAND::doPerform( KIWAY& aKiway )
 
     if( drillJob->m_gerberPrecision != 5 && drillJob->m_gerberPrecision != 6 )
     {
-        wxFprintf( stderr, _( "Gerber coordinate precision should be either 5 or 6\n" ) );
+        CliPrintf( stderr, _( "Gerber coordinate precision should be either 5 or 6\n" ) );
         return EXIT_CODES::ERR_ARGS;
     }
 
@@ -265,7 +266,7 @@ int CLI::PCB_EXPORT_DRILL_COMMAND::doPerform( KIWAY& aKiway )
     }
     else if( !reportPath.IsEmpty() )
     {
-        wxFprintf( stderr,
+        CliPrintf( stderr,
                    _( "Warning: Report path supplied without --generate-report, no report will be generated\n" ) );
     }
 
