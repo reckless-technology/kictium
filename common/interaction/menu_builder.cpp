@@ -83,6 +83,19 @@ ACTION_MENU* BuildActionMenu( const MENU_DEF& aSubmenu, TOOL_INTERACTIVE* aTool,
 }
 
 
+bool FillCommonMenuSlot( EDA_BASE_FRAME& aFrame, TOOL_INTERACTIVE* aTool, const std::string& aSlot,
+                         const MENU_DEF& aNode [[maybe_unused]], ACTION_MENU& aParent )
+{
+    if( aSlot == COMMON_MENU_SLOT::LANGUAGES )
+    {
+        aFrame.AddMenuLanguageList( &aParent, aTool );
+        return true;
+    }
+
+    return false;
+}
+
+
 bool FillCommonMenuSlot( EDA_DRAW_FRAME& aFrame, TOOL_INTERACTIVE* aTool, const std::string& aSlot,
                          const MENU_DEF& aNode, ACTION_MENU& aParent )
 {
@@ -101,13 +114,7 @@ bool FillCommonMenuSlot( EDA_DRAW_FRAME& aFrame, TOOL_INTERACTIVE* aTool, const 
         return true;
     }
 
-    if( aSlot == COMMON_MENU_SLOT::LANGUAGES )
-    {
-        aFrame.AddMenuLanguageList( &aParent, aTool );
-        return true;
-    }
-
-    return false;
+    return FillCommonMenuSlot( static_cast<EDA_BASE_FRAME&>( aFrame ), aTool, aSlot, aNode, aParent );
 }
 
 

@@ -296,9 +296,10 @@ void KEY_SEQUENCE_CONTROLLER::restoreStatus()
 
 void KEY_SEQUENCE_CONTROLLER::showHint( const MENU_DEF& aNode )
 {
-    TOOLS_HOLDER*     holder = m_toolManager->GetToolHolder();
-    wxWindow*         frame = dynamic_cast<wxWindow*>( holder );
-    TOOL_INTERACTIVE* tool = dynamic_cast<TOOL_INTERACTIVE*>( m_toolManager->FindTool( "common.Control" ) );
+    TOOLS_HOLDER* holder = m_toolManager->GetToolHolder();
+    wxWindow*     frame = dynamic_cast<wxWindow*>( holder );
+    // The tool that takes the roots, which every frame with key sequences has, canvas or none (#901)
+    TOOL_INTERACTIVE* tool = dynamic_cast<TOOL_INTERACTIVE*>( m_toolManager->FindTool( "common.SuiteControl" ) );
 
     if( !frame || !tool )
         return;

@@ -129,6 +129,9 @@ public:
     /**
      * The key sequences this frame has: the menu tree they are read from, and the action that opens each of its menus.
      *
+     * Whether a frame has any is read when its tools are reset (COMMON_CONTROL::Reset()), which then takes the roots or
+     * leaves them, so the answer must not change over the frame's life (#901). The tree may, as the language does.
+     *
      * @return false when the frame has none (the default).
      */
     virtual bool GetKeySequenceSpec( KEY_SEQUENCE_SPEC& aSpec [[maybe_unused]] ) const { return false; }
