@@ -22,6 +22,7 @@
 #include <map>
 
 #include <tool/tool_action.h>
+#include <wx/wxcrt.h>
 
 
 MENU_DEF MENU_DEF::Item( const wxString& aLabel, const TOOL_ACTION& aAction )
