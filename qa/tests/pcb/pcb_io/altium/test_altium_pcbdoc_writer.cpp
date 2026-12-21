@@ -2921,7 +2921,7 @@ const std::regex
 
 /// The layers of the board of two tracks are named, enabled and shown as in Altium's own board: Top Layer, Top Overlay
 /// and the rest where the user named none, and Mechanical 1 enabled but hidden, as in a new board (#969). Left out,
-/// pending the Precision's experiment in Altium (#969, the view configuration): 2DCONFIGTYPE, 2DCONFIGFULLFILENAME,
+/// pending an experiment in Altium (#969, the view configuration): 2DCONFIGTYPE, 2DCONFIGFULLFILENAME,
 /// 2DCONFIGURATION, 3DCONFIGTYPE, 3DCONFIGFULLFILENAME and 3DCONFIGURATION, which the writer does not write yet, and
 /// SHOWSIGNALLAYERSONLY.
 BOOST_AUTO_TEST_CASE( BoardOfTwoTracksHasAltiumsLayersAndView )
