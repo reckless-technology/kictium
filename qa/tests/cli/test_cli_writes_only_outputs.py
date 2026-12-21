@@ -46,8 +46,9 @@ LOCAL_SETTINGS = ( b'{\n  "board": {\n    "active_layer": 0\n  },\n'
 
 
 def files_under( aRoot: Path ) -> dict:
-    """Every file under aRoot, hidden ones included, by its path relative to aRoot: its content's digest"""
-    return { str( path.relative_to( aRoot ) ): hashlib.sha256( path.read_bytes() ).hexdigest()
+    """Every file under aRoot, hidden ones included, by its path relative to aRoot with forward slashes on every
+    platform (so "out/" matches on Windows too): its content's digest"""
+    return { path.relative_to( aRoot ).as_posix(): hashlib.sha256( path.read_bytes() ).hexdigest()
              for path in sorted( aRoot.rglob( "*" ) ) if path.is_file() }
 
 
