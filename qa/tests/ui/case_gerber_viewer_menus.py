@@ -42,6 +42,9 @@ MENU_REGION = ( 0, 0, 520, 520 )
 VIEW_TITLE = ( 62, 14 )
 UNITS_ENTRY = ( 80, 231 )
 
+# The Units submenu's own area, right of the View menu (whose right edge is at 347): only the open submenu changes it
+UNITS_SUBMENU = ( 360, 222, 100, 70 )
+
 
 def case( session, arguments ):
     session.launch( 'gbr' )
@@ -66,7 +69,10 @@ def case( session, arguments ):
 
     session.click( *VIEW_TITLE )
     session.wait_idle()
-    session.click( *UNITS_ENTRY )
+    # The pointer rests on Units, which GTK opens on hover; a click can land after that and close it again (#958)
+    submenu_closed = session.capture( 'units_submenu_closed', UNITS_SUBMENU )
+    session.move( *UNITS_ENTRY )
+    session.wait_for_change( UNITS_SUBMENU, submenu_closed )
     session.wait_idle()
     session.check_picture( 'units_submenu', MENU_REGION )
 
