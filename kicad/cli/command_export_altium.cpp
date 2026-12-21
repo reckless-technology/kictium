@@ -28,6 +28,7 @@
 #include <wx/crt.h>
 #include <wx/filename.h>
 #include <wx/intl.h>
+#include <cli_output.h>
 
 
 CLI::EXPORT_ALTIUM_COMMAND::EXPORT_ALTIUM_COMMAND( SCOPE aScope ) :
@@ -84,7 +85,7 @@ int CLI::EXPORT_ALTIUM_COMMAND::exportLibrary( KIWAY& aKiway )
     if( isSymbols ? ( !wxFileName::FileExists( m_argInput ) && !wxFileName::DirExists( m_argInput ) )
                   : !wxFileName::DirExists( m_argInput ) )
     {
-        wxFprintf( stderr, isSymbols ? _( "Symbol library does not exist or is not accessible\n" )
+        CliPrintf( stderr, isSymbols ? _( "Symbol library does not exist or is not accessible\n" )
                                      : _( "Footprint library does not exist or is not accessible\n" ) );
         return EXIT_CODES::ERR_INVALID_INPUT_FILE;
     }
@@ -99,7 +100,7 @@ int CLI::EXPORT_ALTIUM_COMMAND::exportLibrary( KIWAY& aKiway )
     int exitCode = aKiway.ProcessJob( isSymbols ? KIWAY::FACE_SCH : KIWAY::FACE_PCB, &job );
 
     for( const auto& [reason, count] : job.m_report.m_losses )
-        wxFprintf( stderr, _( "Warning: %d not kept: %s\n" ), count, reason );
+        CliPrintf( stderr, _( "Warning: %d not kept: %s\n" ), count, reason );
 
     return exitCode;
 }
@@ -131,7 +132,7 @@ int CLI::EXPORT_ALTIUM_COMMAND::doPerform( KIWAY& aKiway )
 
     if( !input.FileExists() )
     {
-        wxFprintf( stderr, _( "Input file does not exist or is not accessible: %s\n" ), m_argInput );
+        CliPrintf( stderr, _( "Input file does not exist or is not accessible: %s\n" ), m_argInput );
         return EXIT_CODES::ERR_INVALID_INPUT_FILE;
     }
 
@@ -170,14 +171,14 @@ int CLI::EXPORT_ALTIUM_COMMAND::doPerform( KIWAY& aKiway )
 
     // What could not be kept is a warning, not a failure
     for( const auto& [reason, count] : report.m_losses )
-        wxFprintf( stderr, _( "Warning: %d not kept: %s\n" ), count, reason );
+        CliPrintf( stderr, _( "Warning: %d not kept: %s\n" ), count, reason );
 
     if( exitCode != EXIT_CODES::SUCCESS )
         return exitCode;
 
     if( report.m_filesWritten.empty() )
     {
-        wxFprintf( stderr, _( "The project has no schematic or board file to export\n" ) );
+        CliPrintf( stderr, _( "The project has no schematic or board file to export\n" ) );
         return EXIT_CODES::ERR_INVALID_INPUT_FILE;
     }
 

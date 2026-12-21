@@ -123,6 +123,7 @@
 // a dummy to quiet linking with EDA_BASE_FRAME::config();
 #include <kiface_base.h>
 #include <thread_pool.h>
+#include <cli_output.h>
 
 
 KIFACE_BASE& Kiface()
@@ -130,7 +131,7 @@ KIFACE_BASE& Kiface()
     // This function should never be called.  It is only referenced from
     // EDA_BASE_FRAME::config() and this is only provided to satisfy the linker,
     // not to be actually called.
-    wxFprintf( stderr, wxT( "Unexpected call to Kiface() in kicad/kicad_cli.cpp — a "
+    CliPrintf( stderr, wxT( "Unexpected call to Kiface() in kicad/kicad_cli.cpp — a "
                             "code path is reaching into a kiface stub from the CLI "
                             "process. Re-run with KICAD_TRACE=KICAD for a backtrace.\n" ) );
     std::abort();
@@ -487,7 +488,7 @@ static void printHelp( argparse::ArgumentParser& argParser )
 {
     std::stringstream ss;
     ss << argParser;
-    wxPrintf( From_UTF8( ss.str().c_str() ) );
+    CliPrintf( stdout, From_UTF8( ss.str().c_str() ) );
 }
 
 
@@ -633,7 +634,7 @@ int PGM_KICAD::OnPgmRun()
         }
 
         if( !requestedHelp )
-            wxPrintf( "%s\n", err.what() );
+            CliPrintf( stdout, "%s\n", err.what() );
 
         // find the correct argparser object to output the command usage info
         COMMAND_ENTRY* cliCmd = nullptr;
@@ -662,7 +663,7 @@ int PGM_KICAD::OnPgmRun()
     {
         std::stringstream ss;
         ss << argParser;
-        wxPrintf( From_UTF8( ss.str().c_str() ) );
+        CliPrintf( stdout, From_UTF8( ss.str().c_str() ) );
 
         return 0;
     }

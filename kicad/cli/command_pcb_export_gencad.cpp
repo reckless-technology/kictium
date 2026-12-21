@@ -24,6 +24,7 @@
 #include <kiface_base.h>
 #include <string_utils.h>
 #include <wx/crt.h>
+#include <cli_output.h>
 
 
 CLI::PCB_EXPORT_GENCAD_COMMAND::PCB_EXPORT_GENCAD_COMMAND() :
@@ -69,7 +70,7 @@ int CLI::PCB_EXPORT_GENCAD_COMMAND::doPerform( KIWAY& aKiway )
 
     if( !wxFile::Exists( gencadJob->m_filename ) )
     {
-        wxFprintf( stderr, _( "Board file does not exist or is not accessible\n" ) );
+        CliPrintf( stderr, _( "Board file does not exist or is not accessible\n" ) );
         return EXIT_CODES::ERR_INVALID_INPUT_FILE;
     }
 

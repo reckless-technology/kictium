@@ -26,6 +26,7 @@
 
 #include <macros.h>
 #include <locale_io.h>
+#include <cli_output.h>
 
 #define ARG_COMPRESS "--compression"
 #define ARG_VARIANT_PACKAGING "--variant-packaging"
@@ -75,7 +76,7 @@ int CLI::PCB_EXPORT_ODB_COMMAND::doPerform( KIWAY& aKiway )
 
     if( !wxFile::Exists( job->m_filename ) )
     {
-        wxFprintf( stderr, _( "Board file does not exist or is not accessible\n" ) );
+        CliPrintf( stderr, _( "Board file does not exist or is not accessible\n" ) );
         return EXIT_CODES::ERR_INVALID_INPUT_FILE;
     }
 

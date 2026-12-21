@@ -27,6 +27,7 @@
 #include <wx/msgdlg.h>
 #include <wx/choicdlg.h>
 #include <wx/crt.h>
+#include <cli_output.h>
 /**
  * Flag to enable confirmation dialog debugging output.
  *
@@ -194,7 +195,7 @@ void DisplayError( wxWindow* aParent, const wxString& aText )
 
     if( !wxTheApp->IsGUI() )
     {
-        wxFprintf( stderr, wxS( "%s" ), aText );
+        CliPrintf( stderr, wxS( "%s" ), aText );
         return;
     }
 
@@ -218,7 +219,7 @@ void DisplayErrorMessage( wxWindow* aParent, const wxString& aText, const wxStri
 
     if( !wxTheApp->IsGUI() )
     {
-        wxFprintf( stderr, wxS( "%s" ), aText );
+        CliPrintf( stderr, wxS( "%s" ), aText );
         return;
     }
 
@@ -245,7 +246,7 @@ void DisplayInfoMessage( wxWindow* aParent, const wxString& aMessage, const wxSt
 
     if( !wxTheApp->IsGUI() )
     {
-        wxFprintf( stdout, "%s %s", aMessage, aExtraInfo );
+        CliPrintf( stdout, "%s %s", aMessage, aExtraInfo );
         return;
     }
 

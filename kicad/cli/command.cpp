@@ -25,6 +25,7 @@
 #include <string_utils.h>
 
 #include <sstream>
+#include <cli_output.h>
 
 
 CLI::COMMAND::COMMAND( const std::string& aName ) :
@@ -46,7 +47,7 @@ void CLI::COMMAND::PrintHelp()
 {
     std::stringstream ss;
     ss << m_argParser;
-    wxPrintf( From_UTF8( ss.str().c_str() ) );
+    CliPrintf( stdout, From_UTF8( ss.str().c_str() ) );
 }
 
 
@@ -106,7 +107,7 @@ int CLI::COMMAND::Perform( KIWAY& aKiway )
         {
             if( !m_argOutput.Contains( wxS( "${VARIANT}" ) ) )
             {
-                wxFprintf( stderr, _( "When specifying multiple variants, the output path must contain "
+                CliPrintf( stderr, _( "When specifying multiple variants, the output path must contain "
                                       "${VARIANT} to generate separate output files for each variant.\n" ) );
                 return EXIT_CODES::ERR_ARGS;
             }

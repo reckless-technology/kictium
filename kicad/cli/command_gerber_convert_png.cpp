@@ -25,6 +25,7 @@
 #include <macros.h>
 #include <wx/crt.h>
 #include <wx/filename.h>
+#include <cli_output.h>
 
 
 #define ARG_DPI "--dpi"
@@ -145,7 +146,7 @@ int CLI::GERBER_CONVERT_PNG_COMMAND::doPerform( KIWAY& aKiway )
     }
     else
     {
-        wxFprintf( stderr, _( "Invalid units: %s\n" ), units );
+        CliPrintf( stderr, _( "Invalid units: %s\n" ), units );
         return CLI::EXIT_CODES::ERR_ARGS;
     }
 
@@ -156,7 +157,7 @@ int CLI::GERBER_CONVERT_PNG_COMMAND::doPerform( KIWAY& aKiway )
 
     if( ( pngJob->m_windowWidth > 0.0 ) != ( pngJob->m_windowHeight > 0.0 ) )
     {
-        wxFprintf( stderr, _( "Error: both --window-width and --window-height must be specified together\n" ) );
+        CliPrintf( stderr, _( "Error: both --window-width and --window-height must be specified together\n" ) );
         return CLI::EXIT_CODES::ERR_ARGS;
     }
 

@@ -40,6 +40,7 @@
 #include <optional>
 #include <set>
 #include <vector>
+#include <cli_output.h>
 
 
 #define ARG_LAYER_MAP "--layer-map"
@@ -80,7 +81,7 @@ int CLI::IMPORT_COMMAND::doPerform( KIWAY& aKiway )
 
     if( rawInputs.empty() )
     {
-        wxFprintf( stderr, _( "At least one input file is required\n" ) );
+        CliPrintf( stderr, _( "At least one input file is required\n" ) );
         return EXIT_CODES::ERR_ARGS;
     }
 
@@ -98,7 +99,7 @@ int CLI::IMPORT_COMMAND::doPerform( KIWAY& aKiway )
 
         if( !LoadLayerMapFile( layerMapFile, layerMap, error ) )
         {
-            wxFprintf( stderr, wxS( "%s\n" ), error );
+            CliPrintf( stderr, wxS( "%s\n" ), error );
             return EXIT_CODES::ERR_ARGS;
         }
     }
@@ -125,7 +126,7 @@ int CLI::IMPORT_COMMAND::doPerform( KIWAY& aKiway )
 
     if( !projectFn.DirExists() && !wxFileName::Mkdir( projectFn.GetPath(), wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL ) )
     {
-        wxFprintf( stderr, _( "Could not create output directory: %s\n" ), projectFn.GetPath() );
+        CliPrintf( stderr, _( "Could not create output directory: %s\n" ), projectFn.GetPath() );
         return EXIT_CODES::ERR_INVALID_OUTPUT_CONFLICT;
     }
 
@@ -145,7 +146,7 @@ int CLI::IMPORT_COMMAND::doPerform( KIWAY& aKiway )
 
     if( !project )
     {
-        wxFprintf( stderr, _( "Could not create project: %s\n" ), projectFn.GetFullPath() );
+        CliPrintf( stderr, _( "Could not create project: %s\n" ), projectFn.GetFullPath() );
         return EXIT_CODES::ERR_UNKNOWN;
     }
     REPORTER& reporter = CLI_REPORTER::GetInstance();
@@ -323,14 +324,14 @@ int CLI::IMPORT_COMMAND::doPerform( KIWAY& aKiway )
 
         if( haveBoard && haveSch )
         {
-            wxFprintf( stderr,
+            CliPrintf( stderr,
                        _( "Could not import '%s': a board and a schematic have already "
                           "been imported for this project\n" ),
                        input );
         }
         else
         {
-            wxFprintf( stderr, _( "No board or schematic importer recognizes the file: %s\n" ), input );
+            CliPrintf( stderr, _( "No board or schematic importer recognizes the file: %s\n" ), input );
         }
 
         retCode = EXIT_CODES::ERR_INVALID_INPUT_FILE;
@@ -422,7 +423,7 @@ int CLI::IMPORT_COMMAND::doPerform( KIWAY& aKiway )
 
     if( retCode == EXIT_CODES::SUCCESS && !haveBoard && !haveSch )
     {
-        wxFprintf( stderr, _( "No inputs could be imported\n" ) );
+        CliPrintf( stderr, _( "No inputs could be imported\n" ) );
         retCode = EXIT_CODES::ERR_INVALID_INPUT_FILE;
     }
 
@@ -442,7 +443,7 @@ int CLI::IMPORT_COMMAND::doPerform( KIWAY& aKiway )
         }
         else
         {
-            wxFprintf( stderr, _( "Failed to write project file: %s\n" ), projectFn.GetFullPath() );
+            CliPrintf( stderr, _( "Failed to write project file: %s\n" ), projectFn.GetFullPath() );
             retCode = EXIT_CODES::ERR_INVALID_OUTPUT_CONFLICT;
         }
     }

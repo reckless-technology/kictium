@@ -27,6 +27,7 @@
 #include <wx/dir.h>
 
 #include <macros.h>
+#include <cli_output.h>
 
 
 #define ARG_FORCE "--force"
@@ -58,7 +59,7 @@ int CLI::SYM_UPGRADE_COMMAND::doPerform( KIWAY& aKiway )
 
     if( !inputLibFn.Exists() )
     {
-        wxFprintf( stderr, _( "Symbol library does not exist or is not accessible\n" ) );
+        CliPrintf( stderr, _( "Symbol library does not exist or is not accessible\n" ) );
         return EXIT_CODES::ERR_INVALID_INPUT_FILE;
     }
 

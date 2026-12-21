@@ -26,6 +26,7 @@
 
 #include "command_pcb_export_idf.h"
 #include "jobs/job_export_pcb_idf.h"
+#include <cli_output.h>
 
 #define ARG_UNITS "--units"
 #define ARG_ORIGIN "--origin"
@@ -94,7 +95,7 @@ int CLI::PCB_EXPORT_IDF_COMMAND::doPerform( KIWAY& aKiway )
 
     if( !wxFile::Exists( idfJob->m_filename ) )
     {
-        wxFprintf( stderr, _( "Board file does not exist or is not accessible\n" ) );
+        CliPrintf( stderr, _( "Board file does not exist or is not accessible\n" ) );
         return EXIT_CODES::ERR_INVALID_INPUT_FILE;
     }
 

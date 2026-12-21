@@ -26,6 +26,7 @@
 #include <wx/crt.h>
 
 #include <locale_io.h>
+#include <cli_output.h>
 
 CLI::PCB_EXPORT_IPCD356_COMMAND::PCB_EXPORT_IPCD356_COMMAND() :
         PCB_EXPORT_BASE_COMMAND( "ipcd356" )
@@ -43,7 +44,7 @@ int CLI::PCB_EXPORT_IPCD356_COMMAND::doPerform( KIWAY& aKiway )
 
     if( !wxFile::Exists( ipcd356Job->m_filename ) )
     {
-        wxFprintf( stderr, _( "Board file does not exist or is not accessible\n" ) );
+        CliPrintf( stderr, _( "Board file does not exist or is not accessible\n" ) );
         return EXIT_CODES::ERR_INVALID_INPUT_FILE;
     }
 

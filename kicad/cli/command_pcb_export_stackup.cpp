@@ -24,6 +24,7 @@
 #include <jobs/job_export_pcb_stackup.h>
 #include <string_utils.h>
 #include <wx/crt.h>
+#include <cli_output.h>
 
 #define ARG_FORMAT "--format"
 #define ARG_UNITS "--units"
@@ -86,7 +87,7 @@ int CLI::PCB_EXPORT_STACKUP_COMMAND::doPerform( KIWAY& aKiway )
 
     if( !wxFile::Exists( stackupJob->m_filename ) )
     {
-        wxFprintf( stderr, _( "Board file does not exist or is not accessible\n" ) );
+        CliPrintf( stderr, _( "Board file does not exist or is not accessible\n" ) );
         return CLI::EXIT_CODES::ERR_INVALID_INPUT_FILE;
     }
 
@@ -102,7 +103,7 @@ int CLI::PCB_EXPORT_STACKUP_COMMAND::doPerform( KIWAY& aKiway )
     }
     else
     {
-        wxFprintf( stderr, _( "Invalid format\n" ) );
+        CliPrintf( stderr, _( "Invalid format\n" ) );
         return EXIT_CODES::ERR_ARGS;
     }
 
@@ -118,7 +119,7 @@ int CLI::PCB_EXPORT_STACKUP_COMMAND::doPerform( KIWAY& aKiway )
     }
     else
     {
-        wxFprintf( stderr, _( "Invalid units specified\n" ) );
+        CliPrintf( stderr, _( "Invalid units specified\n" ) );
         return EXIT_CODES::ERR_ARGS;
     }
 

@@ -25,6 +25,7 @@
 
 #include <macros.h>
 #include <string_utils.h>
+#include <cli_output.h>
 
 
 CLI::PCB_EXPORT_GERBER_COMMAND::PCB_EXPORT_GERBER_COMMAND( const std::string& aName, IO_TYPE aOutputType ) :
@@ -130,13 +131,13 @@ int CLI::PCB_EXPORT_GERBER_COMMAND::populateJob( JOB_EXPORT_PCB_GERBER* aJob )
 
     if( !wxFile::Exists( aJob->m_filename ) )
     {
-        wxFprintf( stderr, _( "Board file does not exist or is not accessible\n" ) );
+        CliPrintf( stderr, _( "Board file does not exist or is not accessible\n" ) );
         return EXIT_CODES::ERR_INVALID_INPUT_FILE;
     }
 
     if( aJob->m_precision != 5 && aJob->m_precision != 6 )
     {
-        wxFprintf( stderr, _( "Gerber coordinate precision should be either 5 or 6\n" ) );
+        CliPrintf( stderr, _( "Gerber coordinate precision should be either 5 or 6\n" ) );
         return EXIT_CODES::ERR_ARGS;
     }
 

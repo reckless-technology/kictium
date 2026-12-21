@@ -29,6 +29,7 @@
 #include <macros.h>
 #include <wx/dir.h>
 #include <wx/tokenzr.h>
+#include <cli_output.h>
 
 
 #define ARG_NO_BACKGROUND_COLOR "--no-background-color"
@@ -78,7 +79,7 @@ int CLI::SYM_EXPORT_SVG_COMMAND::doPerform( KIWAY& aKiway )
     // A symbol library may be a single .kicad_sym file or a .kicad_symdir directory.
     if( !wxFile::Exists( svgJob->m_libraryPath ) && !wxDir::Exists( svgJob->m_libraryPath ) )
     {
-        wxFprintf( stderr, _( "Symbol file does not exist or is not accessible\n" ) );
+        CliPrintf( stderr, _( "Symbol file does not exist or is not accessible\n" ) );
         return EXIT_CODES::ERR_INVALID_INPUT_FILE;
     }
 

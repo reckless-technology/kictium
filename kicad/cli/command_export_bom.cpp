@@ -29,6 +29,7 @@
 #include <schematic_settings.h>
 
 #include <macros.h>
+#include <cli_output.h>
 
 
 CLI::EXPORT_BOM_COMMAND::EXPORT_BOM_COMMAND( KIWAY::FACE_T aFaceId ) :
@@ -181,11 +182,11 @@ int CLI::EXPORT_BOM_COMMAND::doPerform( KIWAY& aKiway )
     bomJob->m_excludeDNP = m_argParser.get<bool>( ARG_EXCLUDE_DNP );
 
     if( m_argParser.get<bool>( DEPRECATED_ARG_INCLUDE_EXCLUDED_FROM_BOM ) )
-        wxFprintf( stdout, DEPRECATED_ARG_INCLUDE_EXCLUDED_FROM_BOM_WARNING );
+        CliPrintf( stdout, DEPRECATED_ARG_INCLUDE_EXCLUDED_FROM_BOM_WARNING );
 
     if( !wxFile::Exists( bomJob->m_filename ) )
     {
-        wxFprintf( stderr, _( "Input file does not exist or is not accessible\n" ) );
+        CliPrintf( stderr, _( "Input file does not exist or is not accessible\n" ) );
         return EXIT_CODES::ERR_INVALID_INPUT_FILE;
     }
 

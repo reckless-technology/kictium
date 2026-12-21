@@ -24,6 +24,7 @@
 #include <jobs/job_export_pcb_hyperlynx.h>
 #include <string_utils.h>
 #include <wx/crt.h>
+#include <cli_output.h>
 
 
 CLI::PCB_EXPORT_HYPERLYNX_COMMAND::PCB_EXPORT_HYPERLYNX_COMMAND() :
@@ -45,7 +46,7 @@ int CLI::PCB_EXPORT_HYPERLYNX_COMMAND::doPerform( KIWAY& aKiway )
 
     if( !wxFile::Exists( hyperlynxJob->m_filename ) )
     {
-        wxFprintf( stderr, _( "Board file does not exist or is not accessible\n" ) );
+        CliPrintf( stderr, _( "Board file does not exist or is not accessible\n" ) );
         return EXIT_CODES::ERR_INVALID_INPUT_FILE;
     }
 

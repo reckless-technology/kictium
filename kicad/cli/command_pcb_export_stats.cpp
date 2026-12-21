@@ -23,6 +23,7 @@
 #include <jobs/job_export_pcb_stats.h>
 #include <string_utils.h>
 #include <wx/crt.h>
+#include <cli_output.h>
 
 #define ARG_EXCLUDE_NO_PADS "--exclude-footprints-without-pads"
 #define ARG_SUBTRACT_HOLES "--subtract-holes-from-board"
@@ -65,7 +66,7 @@ int CLI::PCB_EXPORT_STATS_COMMAND::doPerform( KIWAY& aKiway )
 
     if( !wxFile::Exists( statsJob->m_filename ) )
     {
-        wxFprintf( stderr, _( "Board file does not exist or is not accessible\n" ) );
+        CliPrintf( stderr, _( "Board file does not exist or is not accessible\n" ) );
         return CLI::EXIT_CODES::ERR_INVALID_INPUT_FILE;
     }
 
@@ -81,7 +82,7 @@ int CLI::PCB_EXPORT_STATS_COMMAND::doPerform( KIWAY& aKiway )
         statsJob->m_format = JOB_EXPORT_PCB_STATS::OUTPUT_FORMAT::JSON;
     else
     {
-        wxFprintf( stderr, _( "Invalid report format\n" ) );
+        CliPrintf( stderr, _( "Invalid report format\n" ) );
         return EXIT_CODES::ERR_ARGS;
     }
 
@@ -93,7 +94,7 @@ int CLI::PCB_EXPORT_STATS_COMMAND::doPerform( KIWAY& aKiway )
         statsJob->m_units = JOB_EXPORT_PCB_STATS::UNITS::INCH;
     else
     {
-        wxFprintf( stderr, _( "Invalid units specified\n" ) );
+        CliPrintf( stderr, _( "Invalid units specified\n" ) );
         return EXIT_CODES::ERR_ARGS;
     }
 

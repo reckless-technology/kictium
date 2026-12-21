@@ -31,6 +31,7 @@
 
 #include <macros.h>
 #include <wx/tokenzr.h>
+#include <cli_output.h>
 
 #define ARG_EXCLUDE_DRAWING_SHEET "--exclude-drawing-sheet"
 #define ARG_NO_BACKGROUND_COLOR "--no-background-color"
@@ -134,7 +135,7 @@ int CLI::SCH_EXPORT_PLOT_COMMAND::doPerform( KIWAY& aKiway )
 {
     if( m_plotFormat == SCH_PLOT_FORMAT::HPGL )
     {
-        wxFprintf( stderr, _( "Plotting to HPGL is no longer supported as of KiCad 10.0.\n" ) );
+        CliPrintf( stderr, _( "Plotting to HPGL is no longer supported as of KiCad 10.0.\n" ) );
         return EXIT_CODES::ERR_ARGS;
     }
 
@@ -142,7 +143,7 @@ int CLI::SCH_EXPORT_PLOT_COMMAND::doPerform( KIWAY& aKiway )
 
     if( !wxFile::Exists( filename ) )
     {
-        wxFprintf( stderr, _( "Schematic file does not exist or is not accessible\n" ) );
+        CliPrintf( stderr, _( "Schematic file does not exist or is not accessible\n" ) );
         return EXIT_CODES::ERR_INVALID_INPUT_FILE;
     }
 
@@ -205,7 +206,7 @@ int CLI::SCH_EXPORT_PLOT_COMMAND::doPerform( KIWAY& aKiway )
 
         if( dpi < MIN_PNG_DPI || dpi > MAX_PNG_DPI )
         {
-            wxFprintf( stderr, _( "DPI must be between %d and %d\n" ), MIN_PNG_DPI, MAX_PNG_DPI );
+            CliPrintf( stderr, _( "DPI must be between %d and %d\n" ), MIN_PNG_DPI, MAX_PNG_DPI );
             return EXIT_CODES::ERR_ARGS;
         }
 

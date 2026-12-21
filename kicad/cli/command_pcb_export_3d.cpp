@@ -28,6 +28,7 @@
 #include <wx/crt.h>
 
 #include <macros.h>
+#include <cli_output.h>
 
 #define ARG_DRILL_ORIGIN "--drill-origin"
 #define ARG_GRID_ORIGIN "--grid-origin"
@@ -271,7 +272,7 @@ int CLI::PCB_EXPORT_3D_COMMAND::doPerform( KIWAY& aKiway )
             step->m_format = JOB_EXPORT_PCB_3D::FORMAT::PDF;
         else
         {
-            wxFprintf( stderr, _( "Invalid format specified\n" ) );
+            CliPrintf( stderr, _( "Invalid format specified\n" ) );
             return EXIT_CODES::ERR_ARGS;
         }
     }
@@ -290,7 +291,7 @@ int CLI::PCB_EXPORT_3D_COMMAND::doPerform( KIWAY& aKiway )
             step->m_vrmlUnits = JOB_EXPORT_PCB_3D::VRML_UNITS::TENTHS;
         else
         {
-            wxFprintf( stderr, _( "Invalid units specified\n" ) );
+            CliPrintf( stderr, _( "Invalid units specified\n" ) );
             return EXIT_CODES::ERR_ARGS;
         }
 

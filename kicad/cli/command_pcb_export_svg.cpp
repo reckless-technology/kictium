@@ -28,6 +28,7 @@
 #include <regex>
 #include <wx/crt.h>
 #include <i18n_utility.h>
+#include <cli_output.h>
 
 
 #define ARG_EXCLUDE_DRAWING_SHEET "--exclude-drawing-sheet"
@@ -176,7 +177,7 @@ int CLI::PCB_EXPORT_SVG_COMMAND::doPerform( KIWAY& aKiway )
 
     if( !wxFile::Exists( svgJob->m_filename ) )
     {
-        wxFprintf( stderr, _( "Board file does not exist or is not accessible\n" ) );
+        CliPrintf( stderr, _( "Board file does not exist or is not accessible\n" ) );
         return EXIT_CODES::ERR_INVALID_INPUT_FILE;
     }
 
@@ -187,11 +188,11 @@ int CLI::PCB_EXPORT_SVG_COMMAND::doPerform( KIWAY& aKiway )
     else if( svgJob->m_genMode == JOB_EXPORT_PCB_SVG::GEN_MODE::SINGLE )
     {
         // TODO remove this block when changing the default for JOB_EXPORT_PCB_SVG::m_genMode
-        wxFprintf( stdout, wxT( "\033[33;1m%s\033[0m\n" ),
+        CliPrintf( stdout, wxT( "\033[33;1m%s\033[0m\n" ),
                    _( "This command has deprecated behavior as of KiCad 9.0, the default behavior "
                       "of this command will change in a future release." ) );
 
-        wxFprintf( stdout, wxT( "\033[33;1m%s\033[0m\n" ), _( "The new behavior will match --mode-multi" ) );
+        CliPrintf( stdout, wxT( "\033[33;1m%s\033[0m\n" ), _( "The new behavior will match --mode-multi" ) );
     }
 
     return aKiway.ProcessJob( KIWAY::FACE_PCB, svgJob.get() );

@@ -19,6 +19,7 @@
 
 #include <cli_progress_reporter.h>
 #include <wx/crt.h>
+#include <cli_output.h>
 
 
 CLI_PROGRESS_REPORTER& CLI_PROGRESS_REPORTER::GetInstance()
@@ -46,7 +47,7 @@ void CLI_PROGRESS_REPORTER::Report( const wxString& aMessage )
 void CLI_PROGRESS_REPORTER::printLine( const wxString& aMessage )
 {
     if( aMessage.EndsWith( wxS( "\n" ) ) )
-        wxFprintf( stdout, wxS( "%s" ), aMessage );
+        CliPrintf( stdout, wxS( "%s" ), aMessage );
     else
-        wxFprintf( stdout, wxS( "%s" ), aMessage + wxS( "\n" ) );
+        CliPrintf( stdout, wxS( "%s" ), aMessage + wxS( "\n" ) );
 }

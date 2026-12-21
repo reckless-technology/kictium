@@ -24,6 +24,7 @@
 #include <kiface_base.h>
 #include <string_utils.h>
 #include <wx/crt.h>
+#include <cli_output.h>
 
 #define ARG_MODE_SEPARATE "--mode-separate"
 #define ARG_MODE_MULTIPAGE "--mode-multipage"
@@ -141,7 +142,7 @@ int CLI::PCB_EXPORT_PDF_COMMAND::doPerform( KIWAY& aKiway )
 
     if( !wxFile::Exists( pdfJob->m_filename ) )
     {
-        wxFprintf( stderr, _( "Board file does not exist or is not accessible\n" ) );
+        CliPrintf( stderr, _( "Board file does not exist or is not accessible\n" ) );
         return EXIT_CODES::ERR_INVALID_INPUT_FILE;
     }
 
@@ -183,7 +184,7 @@ int CLI::PCB_EXPORT_PDF_COMMAND::doPerform( KIWAY& aKiway )
 
     if( argModeMulti && argModeSeparate )
     {
-        wxFprintf( stderr, _( "Cannot use more than one mode flag\n" ) );
+        CliPrintf( stderr, _( "Cannot use more than one mode flag\n" ) );
         return EXIT_CODES::ERR_ARGS;
     }
 

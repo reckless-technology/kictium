@@ -303,6 +303,7 @@ set( KICOMMON_SRCS
     bitmap_store.cpp
     build_version.cpp
     kictium_update_feed.cpp
+    cli_output.cpp
     cli_progress_reporter.cpp
     common.cpp
     text_var_dependency.cpp

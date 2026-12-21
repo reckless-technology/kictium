@@ -25,6 +25,7 @@
 #include <string_utils.h>
 #include <macros.h>
 #include <wx/crt.h>
+#include <cli_output.h>
 
 
 #define ARG_FORMAT "--format"
@@ -95,7 +96,7 @@ int CLI::SCH_IMPORT_COMMAND::doPerform( KIWAY& aKiway )
         importJob->m_format = JOB_SCH_IMPORT::FORMAT::TARGET3001;
     else
     {
-        wxFprintf( stderr, _( "Invalid format: %s\n" ), format );
+        CliPrintf( stderr, _( "Invalid format: %s\n" ), format );
         return EXIT_CODES::ERR_ARGS;
     }
 
@@ -103,7 +104,7 @@ int CLI::SCH_IMPORT_COMMAND::doPerform( KIWAY& aKiway )
 
     if( !ParseImportReportFormat( reportFormat, importJob->m_reportFormat ) )
     {
-        wxFprintf( stderr, _( "Invalid report format: %s\n" ), reportFormat );
+        CliPrintf( stderr, _( "Invalid report format: %s\n" ), reportFormat );
         return EXIT_CODES::ERR_ARGS;
     }
 

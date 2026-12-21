@@ -38,6 +38,7 @@
 
 #include "command_api_server.h"
 #include <i18n_utility.h>
+#include <cli_output.h>
 
 #define ARG_PATH "path"
 #define ARG_SOCKET "--socket"
@@ -645,7 +646,7 @@ int CLI::API_SERVER_COMMAND::doPerform( KIWAY& aKiway )
 
     if( !server->Running() )
     {
-        wxFprintf( stderr, _( "Failed to start API server\n" ) );
+        CliPrintf( stderr, _( "Failed to start API server\n" ) );
         return EXIT_CODES::ERR_UNKNOWN;
     }
 
@@ -671,7 +672,7 @@ int CLI::API_SERVER_COMMAND::doPerform( KIWAY& aKiway )
 
         if( !preloadResult )
         {
-            wxFprintf( stderr, "%s\n", preloadResult.error().error_message() );
+            CliPrintf( stderr, "%s\n", preloadResult.error().error_message() );
             server->DeregisterHandler( &commonHandler );
             server->DeregisterHandler( &designBlockLibrariesHandler );
             return EXIT_CODES::ERR_ARGS;
@@ -681,7 +682,7 @@ int CLI::API_SERVER_COMMAND::doPerform( KIWAY& aKiway )
     server->SetReadyToReply( true );
 
     wxString listenPath = wxString::FromUTF8( server->SocketPath() );
-    wxFprintf( stdout, "KiCad API server listening at %s\n", listenPath );
+    CliPrintf( stdout, "KiCad API server listening at %s\n", listenPath );
 
     auto oldSigInt = std::signal( SIGINT, apiServerSignalHandler );
 #ifdef SIGTERM
@@ -701,7 +702,7 @@ int CLI::API_SERVER_COMMAND::doPerform( KIWAY& aKiway )
     std::signal( SIGTERM, oldSigTerm );
 #endif
 
-    wxFprintf( stdout, "Shutting down\n" );
+    CliPrintf( stdout, "Shutting down\n" );
 
     commands::CloseAllDocuments closeAllReq;
     closeAllDocuments( closeAllReq );
