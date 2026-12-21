@@ -41,7 +41,23 @@ runs:
       echo "Installing ${#missing[@]} of ${#packages[@]} packages: ${missing[*]}"
       apt_options=(-o Acquire::Retries=5 -o Acquire::http::Timeout=60 -o Acquire::https::Timeout=60
                    -o DPkg::Lock::Timeout=600)
-      sudo apt-get "${apt_options[@]}" update
+      # DPkg::Lock::Timeout makes the install wait for another job's dpkg lock, but update does not wait for the lists
+      # lock: it fails at once while another job on this machine updates (#926). So update is tried again while that
+      # lock is what stops it, for up to the same 600 s, and any other failure fails the step at once
+      deadline=$((SECONDS + 600))
+      until update_log=$(sudo apt-get "${apt_options[@]}" update 2>&1); do
+        echo "$update_log"
+        if ! grep -q 'Could not get lock /var/lib/apt/lists/lock' <<< "$update_log"; then
+          exit 1
+        fi
+        if [ "$SECONDS" -ge "$deadline" ]; then
+          echo "The apt lists lock was still held after 600 s"
+          exit 1
+        fi
+        echo "Another job holds the apt lists lock; trying again in 10 s"
+        sleep 10
+      done
+      echo "$update_log"
       sudo apt-get "${apt_options[@]}" install -y --no-install-recommends "${missing[@]}"
 
   - name: Python environment for qa_cli
