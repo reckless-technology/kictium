@@ -18,10 +18,11 @@
 The simulator's menu bar and keys (#901). The schematic editor opens the rectifier demo, and Tools > Simulator (T S)
 opens the simulator, which loads the demo's workbook. Captured: the menu bar and the View menu, clicked open. V G (View,
 Show Grid) is then typed as a key sequence and the View menu is opened again, where Show Grid has lost its check: the
-sequence reached the simulator, a frame with no canvas, through the tree's mnemonics.
+sequence reached the simulator, a frame with no canvas, through the tree's mnemonics. Last, R runs the simulation and
+the plot changes (#938): the simulator has no Reports root, so R reaches its own Run Simulation.
 
 The simulator opens as a small window over the schematic editor, so it is sized and placed first, and every picture is
-inside its rectangle. Whether R runs the simulation is #938's check, not this case's.
+inside its rectangle.
 """
 
 import os
@@ -41,6 +42,12 @@ SIMULATOR_SIZE = ( 1280, 800 )
 MENU_BAR = ( 0, 0, 520, 28 )
 MENU_REGION = ( 0, 0, 520, 560 )
 VIEW_TITLE = ( 62, 14 )
+
+# Inside the simulator's window: the plot, empty until the workbook's analysis runs (#938)
+PLOT_REGION = ( 40, 90, 760, 480 )
+
+# A transient run of the rectifier takes a few seconds; the plot is unchanged after this long only if R did not run it
+RUN_TIMEOUT = 60
 
 
 def case( session, arguments ):
@@ -93,6 +100,17 @@ def case( session, arguments ):
 
     session.click( *view_title() )
     session.wait_idle()
+
+    # R runs the simulation (#938). The baseline is taken once the window is idle, so only the run can change the plot
+    session.raise_window( simulator )
+    session.wait_idle()
+    plot = inside( PLOT_REGION )
+    baseline = session.capture( 'plot_before_run', plot )
+
+    session.key( 'r', window = simulator )
+    session.wait_for_change( plot, baseline, timeout = RUN_TIMEOUT )
+    session.wait_idle()
+    session.check_picture( 'plot_after_run', plot )
 
 
 if __name__ == '__main__':

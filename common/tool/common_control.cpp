@@ -52,6 +52,7 @@
 #include <i18n_utility.h>
 #include <key_sequence.h>
 
+#include <algorithm>
 #include <vector>
 
 #define URL_DONATE wxS( "https://go.kicad.org/app-donate" )
@@ -86,8 +87,19 @@ void COMMON_CONTROL::Reset( RESET_REASON aReason [[maybe_unused]] )
 {
     m_frame = getEditFrame<EDA_BASE_FRAME>();
 
+    m_keySequenceRoots.clear();
+
     KEY_SEQUENCE_SPEC spec;
-    m_hasKeySequences = m_frame && m_frame->GetKeySequenceSpec( spec );
+
+    if( !m_frame || !m_frame->GetKeySequenceSpec( spec ) )
+        return;
+
+    // The frame's own common roots; an editor's own (sch.Sequence.zoom) are its control tool's
+    for( const auto& [root, mnemonic] : spec.m_roots )
+    {
+        if( std::ranges::find( keySequenceRoots(), root ) != keySequenceRoots().end() )
+            m_keySequenceRoots.push_back( root );
+    }
 }
 
 
@@ -511,11 +523,9 @@ void COMMON_CONTROL::setTransitions()
     Go( &COMMON_CONTROL::ReloadPlugins, ACTIONS::pluginsReload.MakeEvent() );
     Go( &COMMON_CONTROL::ShowPluginFolder, ACTIONS::pluginsShowFolder.MakeEvent() );
 
-    // The roots of the key sequences, in a frame that has them. A transition always counts as handling the key, so a
-    // frame without sequences must have none, or a root's letter would be swallowed there (#901)
-    if( m_hasKeySequences )
-    {
-        for( const TOOL_ACTION* root : keySequenceRoots() )
-            Go( &COMMON_CONTROL::KeySequence, root->MakeEvent() );
-    }
+    // The roots of the frame's own key sequences, and no others. A transition always counts as handling the key, so a
+    // root the frame lacks must have none, or its letter would be swallowed there: in a frame without sequences
+    // (#901), and in one without that root, where the letter is the frame's own (R runs the simulation, #938)
+    for( const TOOL_ACTION* root : m_keySequenceRoots )
+        Go( &COMMON_CONTROL::KeySequence, root->MakeEvent() );
 }

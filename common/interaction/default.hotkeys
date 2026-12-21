@@ -41,6 +41,15 @@ sch.Sequence.zoom	Z
 pcb.Sequence.route	U
 pcb.Sequence.nets	N
 #
+# A frame's own action keeps a root's letter where the frame lacks that root (#938). A frame takes only its own roots,
+# so there the letter goes on to the frame's action; the line is needed because a common.* root's key is otherwise
+# taken from every action, and the resolved key is one for every frame of a program. Each action runs in that one frame.
+# The simulator has no Reports root: R runs the simulation, as KiCad has it.
+sch.Simulation.runSimulation	R
+# The Gerber viewer has no Place or Design root: P sketches polygons and D shows the D-codes, as KiCad has them.
+gbr.Control.polygonsDisplayOutlines	P
+gbr.Control.dcodeDisplay	D
+#
 # Direct keys of both editors (altium-style-history.md#schematic-keys and #pcb-keys)
 common.Control.toggleUnits	Q
 common.Control.zoomCenter	Home

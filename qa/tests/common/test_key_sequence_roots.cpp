@@ -81,7 +81,7 @@ private:
 };
 
 
-/// What running the File root did in a frame with or without key sequences
+/// What running a root did in a frame with or without key sequences
 struct ROOT_OUTCOME
 {
     bool m_isHandled;
@@ -89,7 +89,8 @@ struct ROOT_OUTCOME
 };
 
 
-ROOT_OUTCOME runFileRoot( bool aHasKeySequences )
+/// Run \a aRoot in a frame whose one root, if it has key sequences, is File
+ROOT_OUTCOME runRoot( bool aHasKeySequences, const TOOL_ACTION& aRoot )
 {
     KEY_SEQUENCE_TEST_FRAME* frame = new KEY_SEQUENCE_TEST_FRAME( aHasKeySequences );
     ROOT_OUTCOME             outcome{ false, false };
@@ -100,7 +101,7 @@ ROOT_OUTCOME runFileRoot( bool aHasKeySequences )
         manager.RegisterTool( new COMMON_CONTROL );
         manager.InitTools();
 
-        outcome.m_isHandled = manager.RunAction( ACTIONS::sequenceFile );
+        outcome.m_isHandled = manager.RunAction( aRoot );
 
         if( KEY_SEQUENCE_CONTROLLER* controller = manager.GetKeySequenceController() )
         {
@@ -123,7 +124,7 @@ BOOST_FIXTURE_TEST_SUITE( KeySequenceRoots, KI_TEST::WINDOW_APP_FIXTURE,
 
 BOOST_AUTO_TEST_CASE( AFrameWithKeySequencesStartsOneOnItsRoot )
 {
-    ROOT_OUTCOME outcome = runFileRoot( true );
+    ROOT_OUTCOME outcome = runRoot( true, ACTIONS::sequenceFile );
 
     BOOST_CHECK_MESSAGE( outcome.m_isHandled, "no tool took the File root in a frame that has key sequences" );
     BOOST_CHECK_MESSAGE( outcome.m_isPending, "the File root did not open the File menu's sequence" );
@@ -132,10 +133,22 @@ BOOST_AUTO_TEST_CASE( AFrameWithKeySequencesStartsOneOnItsRoot )
 
 BOOST_AUTO_TEST_CASE( AFrameWithoutKeySequencesLeavesTheRootsKeyUntaken )
 {
-    ROOT_OUTCOME outcome = runFileRoot( false );
+    ROOT_OUTCOME outcome = runRoot( false, ACTIONS::sequenceFile );
 
     BOOST_CHECK_MESSAGE( !outcome.m_isHandled,
                          "a tool took the File root in a frame with no key sequences, so its key is swallowed there" );
+    BOOST_CHECK( !outcome.m_isPending );
+}
+
+
+BOOST_AUTO_TEST_CASE( AFrameLeavesTheKeyOfARootItDoesNotHave )
+{
+    // The simulator has no Reports root, so R must reach its own Run Simulation (#938): no tool may take the root
+    ROOT_OUTCOME outcome = runRoot( true, ACTIONS::sequenceReports );
+
+    BOOST_CHECK_MESSAGE( !outcome.m_isHandled,
+                         "a tool took the Reports root in a frame whose roots do not include it, so its key is "
+                         "swallowed there" );
     BOOST_CHECK( !outcome.m_isPending );
 }
 

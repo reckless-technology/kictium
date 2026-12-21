@@ -16,6 +16,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
+#include <map>
 #include <string>
 #include <vector>
 
@@ -26,6 +27,7 @@
 #include <hotkey_defaults.h>
 #include <interaction/simulator_menus.h>
 #include <key_sequence.h>
+#include <tool/action_manager.h>
 #include <tool/actions.h>
 #include <tools/sch_actions.h>
 
@@ -215,6 +217,30 @@ BOOST_AUTO_TEST_CASE( EveryRootOpensAMenuOnTheKeyTheTableBinds )
         BOOST_CHECK_MESSAGE( binding->second.first == static_cast<int>( mnemonic.GetValue() ),
                              "the root " << action->GetName() << " is bound to a key other than its menu's mnemonic" );
     }
+}
+
+
+BOOST_AUTO_TEST_CASE( RRunsTheSimulationAndStaysTheReportsRoot )
+{
+    // The simulator has no Reports root, so R goes on to Run Simulation there (#938); the editors keep R for Reports.
+    // Resolution is the same in every frame of the program, so both actions hold R
+    const DEFAULT_HOTKEY_LAYER& table = BuildDefaultHotKeyLayer();
+
+    auto keys = [&]( const TOOL_ACTION& aAction )
+    {
+        return ACTION_MANAGER::ResolveHotKey( aAction, std::map<std::string, int>(), table, HOTKEY_BINDING_MAP(),
+                                              "sch." );
+    };
+
+    BOOST_CHECK_EQUAL( keys( SCH_ACTIONS::runSimulation ).first, static_cast<int>( 'R' ) );
+    BOOST_CHECK_EQUAL( keys( ACTIONS::sequenceReports ).first, static_cast<int>( 'R' ) );
+
+    bool hasReportsRoot = false;
+
+    for( const auto& [action, mnemonic] : SimulatorSequenceRoots() )
+        hasReportsRoot = hasReportsRoot || action == &ACTIONS::sequenceReports;
+
+    BOOST_CHECK_MESSAGE( !hasReportsRoot, "the simulator has a Reports root, which would take R from the run" );
 }
 
 BOOST_AUTO_TEST_SUITE_END()
