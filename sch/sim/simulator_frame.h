@@ -187,6 +187,9 @@ public:
 
     void ShowChangedLanguage() override;
 
+    /// The key sequences of the simulator's menu tree (simulator_menus.cpp, #901)
+    bool GetKeySequenceSpec( KEY_SEQUENCE_SPEC& aSpec ) const override;
+
     /**
      * Load plot, signal, cursor, measurement, etc. settings from a file.
      */

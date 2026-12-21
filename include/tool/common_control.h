@@ -33,7 +33,8 @@ class COMMON_CONTROL : public TOOL_INTERACTIVE
 public:
     COMMON_CONTROL() :
             TOOL_INTERACTIVE( "common.SuiteControl" ),
-            m_frame( nullptr )
+            m_frame( nullptr ),
+            m_hasKeySequences( false )
     {
     }
 
@@ -60,6 +61,9 @@ public:
     int ReloadPlugins( const TOOL_EVENT& aEvent );
     int ShowPluginFolder( const TOOL_EVENT& aEvent );
 
+    /// A key-sequence root ran: wait for the sequence's next key (Altium-style note, #key-sequences)
+    int KeySequence( const TOOL_EVENT& aEvent );
+
     /// Sets up handlers for various events.
     void setTransitions() override;
 
@@ -68,6 +72,10 @@ public:
 private:
     /// Pointer to the currently used edit frame.
     EDA_BASE_FRAME* m_frame;
+
+    /// The frame has key sequences (TOOLS_HOLDER::GetKeySequenceSpec()), read at each Reset(). Only then does this tool
+    /// take the roots: where there are none, no tool takes them and the key goes on as if unbound (#901).
+    bool m_hasKeySequences;
 
     static wxString m_bugReportTemplate;
 };

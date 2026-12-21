@@ -35,6 +35,7 @@
 class ACTION_MENU;
 class TOOL_MANAGER;
 class CONDITIONAL_MENU;
+class EDA_BASE_FRAME;
 class EDA_DRAW_FRAME;
 class TOOL_ACTION;
 class TOOL_INTERACTIVE;
@@ -203,8 +204,16 @@ constexpr const char* LANGUAGES = "languages";
 
 
 /**
+ * Fill \a aSlot if it is one of the COMMON_MENU_SLOT a frame without a canvas has: the language list. This is the form
+ * for a frame that is not an EDA_DRAW_FRAME, such as the simulator or the project manager (#901). @return false for
+ * any other slot, External Plugins included, adding nothing.
+ */
+bool FillCommonMenuSlot( EDA_BASE_FRAME& aFrame, TOOL_INTERACTIVE* aTool, const std::string& aSlot,
+                         const MENU_DEF& aNode, ACTION_MENU& aParent );
+
+/**
  * Fill \a aSlot if it is one of COMMON_MENU_SLOT: External Plugins, with the API plugins of \a aFrame when the API
- * server is on, or the language list. @return false for any other slot, adding nothing.
+ * server is on, or what the form for any frame fills. @return false for any other slot, adding nothing.
  */
 bool FillCommonMenuSlot( EDA_DRAW_FRAME& aFrame, TOOL_INTERACTIVE* aTool, const std::string& aSlot,
                          const MENU_DEF& aNode, ACTION_MENU& aParent );

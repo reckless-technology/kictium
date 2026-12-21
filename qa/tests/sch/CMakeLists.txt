@@ -273,6 +273,7 @@ set( QA_EESCHEMA_SRCS
     test_sch_reference_list.cpp
     test_sch_context_menu.cpp
     test_sch_menu_tree.cpp
+    test_simulator_menu_tree.cpp
     test_symbol_menu_tree.cpp
     test_symbol_wizard_model.cpp
     test_destination_library.cpp

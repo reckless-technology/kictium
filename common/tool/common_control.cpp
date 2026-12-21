@@ -50,6 +50,9 @@
 #include <reporter.h>
 #include <widgets/kistatusbar.h>
 #include <i18n_utility.h>
+#include <key_sequence.h>
+
+#include <vector>
 
 #define URL_DONATE wxS( "https://go.kicad.org/app-donate" )
 #define URL_DOCUMENTATION wxS( "https://go.kicad.org/docs/" )
@@ -61,9 +64,42 @@ wxString COMMON_CONTROL::m_bugReportTemplate = wxS( "```\n"
                                                     "```" );
 
 
+namespace
+{
+/// The roots of the key sequences every frame may have; an editor's own (sch.Sequence.zoom, pcb.Sequence.route) are
+/// taken by its own control tool
+const std::vector<const TOOL_ACTION*>& keySequenceRoots()
+{
+    static const std::vector<const TOOL_ACTION*> roots = {
+        &ACTIONS::sequencePlace,    &ACTIONS::sequenceEdit,   &ACTIONS::sequenceMove,  &ACTIONS::sequenceSelect,
+        &ACTIONS::sequenceDeselect, &ACTIONS::sequenceAlign,  &ACTIONS::sequenceJump,  &ACTIONS::sequenceView,
+        &ACTIONS::sequenceProject,  &ACTIONS::sequenceDesign, &ACTIONS::sequenceTools, &ACTIONS::sequenceReports,
+        &ACTIONS::sequenceOptions,  &ACTIONS::sequenceFile
+    };
+
+    return roots;
+}
+} // namespace
+
+
 void COMMON_CONTROL::Reset( RESET_REASON aReason [[maybe_unused]] )
 {
     m_frame = getEditFrame<EDA_BASE_FRAME>();
+
+    KEY_SEQUENCE_SPEC spec;
+    m_hasKeySequences = m_frame && m_frame->GetKeySequenceSpec( spec );
+}
+
+
+int COMMON_CONTROL::KeySequence( const TOOL_EVENT& aEvent )
+{
+    for( const TOOL_ACTION* root : keySequenceRoots() )
+    {
+        if( aEvent.IsAction( root ) )
+            m_toolMgr->BeginKeySequence( *root );
+    }
+
+    return 0;
 }
 
 
@@ -474,4 +510,12 @@ void COMMON_CONTROL::setTransitions()
     Go( &COMMON_CONTROL::About, ACTIONS::about.MakeEvent() );
     Go( &COMMON_CONTROL::ReloadPlugins, ACTIONS::pluginsReload.MakeEvent() );
     Go( &COMMON_CONTROL::ShowPluginFolder, ACTIONS::pluginsShowFolder.MakeEvent() );
+
+    // The roots of the key sequences, in a frame that has them. A transition always counts as handling the key, so a
+    // frame without sequences must have none, or a root's letter would be swallowed there (#901)
+    if( m_hasKeySequences )
+    {
+        for( const TOOL_ACTION* root : keySequenceRoots() )
+            Go( &COMMON_CONTROL::KeySequence, root->MakeEvent() );
+    }
 }

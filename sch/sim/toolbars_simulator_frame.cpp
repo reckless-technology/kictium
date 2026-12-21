@@ -20,6 +20,7 @@
 
 #include <sim/toolbars_simulator_frame.h>
 
+#include <interaction/simulator_menus.h>
 #include <sim/simulator_frame.h>
 #include <tool/action_menu.h>
 #include <tool/action_toolbar.h>
@@ -80,105 +81,27 @@ std::optional<TOOLBAR_CONFIGURATION> SIMULATOR_TOOLBAR_SETTINGS::DefaultToolbarC
 void SIMULATOR_FRAME::doReCreateMenuBar()
 {
     COMMON_CONTROL* tool = m_toolManager->GetTool<COMMON_CONTROL>();
-    EDA_BASE_FRAME* base_frame = dynamic_cast<EDA_BASE_FRAME*>( this );
 
-    // base_frame == nullptr should not happen, but it makes Coverity happy
-    wxCHECK( base_frame, /* void */ );
+    MENU_SLOT_FILLER fillSlot = [&]( const std::string& aSlot, const MENU_DEF& aNode, ACTION_MENU& aParent )
+    {
+        if( aSlot == SIMULATOR_MENU_SLOT::CLOSE )
+        {
+            aParent.AddClose( _( "Simulator" ) );
+            return true;
+        }
 
-    // wxWidgets handles the OSX Application menu behind the scenes, but that means
-    // we always have to start from scratch with a new wxMenuBar.
-    wxMenuBar*  oldMenuBar = base_frame->GetMenuBar();
-    WX_MENUBAR* menuBar = new WX_MENUBAR();
+        // A frame without a canvas: the shared slots it has are the ones of any frame (#901)
+        return FillCommonMenuSlot( *this, tool, aSlot, aNode, aParent );
+    };
 
-    //-- File menu -----------------------------------------------------------
-    //
-    ACTION_MENU* fileMenu = new ACTION_MENU( false, tool );
+    WX_MENUBAR* menuBar = BuildMenuBar( SimulatorMenuBar(), tool, fillSlot );
 
-    fileMenu->Add( SCH_ACTIONS::newAnalysisTab );
+    AddStandardHelpMenu( menuBar );
 
-    fileMenu->AppendSeparator();
-    fileMenu->Add( SCH_ACTIONS::openWorkbook );
-    fileMenu->Add( SCH_ACTIONS::saveWorkbook );
-    fileMenu->Add( SCH_ACTIONS::saveWorkbookAs );
+    // wxWidgets handles the OSX Application menu behind the scenes, but that means we always have to start from scratch
+    // with a new wxMenuBar.
+    wxMenuBar* oldMenuBar = GetMenuBar();
 
-    fileMenu->AppendSeparator();
-    fileMenu->Add( SCH_ACTIONS::exportPlotAsPNG );
-    fileMenu->Add( SCH_ACTIONS::exportPlotAsCSV );
-    fileMenu->AppendSeparator();
-    fileMenu->Add( SCH_ACTIONS::exportPlotToClipboard );
-    fileMenu->Add( SCH_ACTIONS::exportPlotToSchematic );
-
-    fileMenu->AppendSeparator();
-    fileMenu->AddClose( _( "Simulator" ) );
-
-
-    //-- View menu -----------------------------------------------------------
-    //
-    ACTION_MENU* viewMenu = new ACTION_MENU( false, tool );
-    // clang-format off
-    viewMenu->Add( SCH_ACTIONS::toggleSimSidePanel, ACTION_MENU::CHECK );
-    viewMenu->Add( SCH_ACTIONS::toggleSimConsole,   ACTION_MENU::CHECK );
-    // clang-format on
-
-    viewMenu->AppendSeparator();
-    viewMenu->Add( ACTIONS::zoomUndo );
-    viewMenu->Add( ACTIONS::zoomRedo );
-
-    viewMenu->AppendSeparator();
-    viewMenu->Add( ACTIONS::zoomInCenter );
-    viewMenu->Add( ACTIONS::zoomOutCenter );
-    viewMenu->Add( ACTIONS::zoomInHorizontally );
-    viewMenu->Add( ACTIONS::zoomOutHorizontally );
-    viewMenu->Add( ACTIONS::zoomInVertically );
-    viewMenu->Add( ACTIONS::zoomOutVertically );
-    viewMenu->Add( ACTIONS::zoomFitScreen );
-
-    viewMenu->AppendSeparator();
-    viewMenu->Add( ACTIONS::toggleGrid, ACTION_MENU::CHECK );
-    viewMenu->Add( SCH_ACTIONS::toggleLegend, ACTION_MENU::CHECK );
-    viewMenu->Add( SCH_ACTIONS::toggleDottedSecondary, ACTION_MENU::CHECK );
-    viewMenu->Add( SCH_ACTIONS::toggleSmithChart, ACTION_MENU::CHECK );
-    viewMenu->Add( SCH_ACTIONS::toggleDarkModePlots, ACTION_MENU::CHECK );
-    viewMenu->Add( SCH_ACTIONS::toggleTrackCursor, ACTION_MENU::CHECK );
-
-
-    //-- Simulation menu -----------------------------------------------------------
-    //
-    ACTION_MENU* simulationMenu = new ACTION_MENU( false, tool );
-
-    simulationMenu->Add( SCH_ACTIONS::newAnalysisTab );
-    simulationMenu->Add( SCH_ACTIONS::simAnalysisProperties );
-    simulationMenu->Add( SCH_ACTIONS::runSimulation );
-
-    simulationMenu->AppendSeparator();
-    simulationMenu->Add( SCH_ACTIONS::simProbe );
-    simulationMenu->Add( SCH_ACTIONS::simTune );
-
-    simulationMenu->AppendSeparator();
-    simulationMenu->Add( SCH_ACTIONS::editUserDefinedSignals );
-    simulationMenu->Add( SCH_ACTIONS::showNetlist );
-
-
-    //-- Preferences menu -----------------------------------------------
-    //
-    ACTION_MENU* prefsMenu = new ACTION_MENU( false, tool );
-
-    //prefsMenu->Add( ACTIONS::configurePaths );
-    //prefsMenu->Add( SCH_ACTIONS::showSimLibTable );
-    prefsMenu->Add( ACTIONS::openPreferences );
-
-    prefsMenu->AppendSeparator();
-    AddMenuLanguageList( prefsMenu, tool );
-
-
-    //-- Menubar -------------------------------------------------------------
-    //
-    menuBar->Append( fileMenu, _( "&File" ) );
-    menuBar->Append( viewMenu, _( "&View" ) );
-    menuBar->Append( simulationMenu, _( "&Simulation" ) );
-    menuBar->Append( prefsMenu, _( "&Preferences" ) );
-    base_frame->AddStandardHelpMenu( menuBar );
-
-    base_frame->SetMenuBar( menuBar );
+    SetMenuBar( menuBar );
     delete oldMenuBar;
 }
