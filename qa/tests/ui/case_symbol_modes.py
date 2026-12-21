@@ -36,6 +36,10 @@ from ui_common.symbol_editor import MENU_REGION, MENUS, TOOLBAR, open_symbol_edi
 # The Tools menu with its Mode submenu beside it (the submenu's right edge at 558 on CI, with room for a longer name)
 MODE_MENU_REGION = ( 120, 28, 460, 440 )
 
+# The Mode submenu's own area, right of the Tools menu, whose right edge is at 362 in MODE_MENU_REGION: the open
+# submenu is the only thing that changes it, where the Mode row's own highlight changes the whole region at once (#956)
+MODE_SUBMENU_REGION = ( MODE_MENU_REGION[0] + 370, MODE_MENU_REGION[1] + 190, 85, 160 )
+
 # The Mode row of the open Tools menu, on screen: ( 167, 178 ) in the tools_menu picture, whose region starts at
 # MENU_REGION's corner (measured on CI), one menu row (27) lower for Symbol Wizard above it
 MENU_ROW_HEIGHT = 27
@@ -44,14 +48,17 @@ MODE_ROW = ( MENU_REGION[0] + 167, MENU_REGION[1] + 178 + MENU_ROW_HEIGHT )
 
 def mode_menu_picture( session, name ):
     """
-    Open Tools, then Mode by a click on its row, take the picture, and close the menus. A letter typed with a menu open
-    goes to the menu bar's own mnemonics, not to the open menu's entries.
+    Open Tools, then Mode by resting the pointer on its row, take the picture, and close the menus. A letter typed
+    with a menu open goes to the menu bar's own mnemonics, not to the open menu's entries.
     """
     session.click( *MENUS['tools'] )
     session.wait_idle()
-    tools_open = session.capture( name + '_tools_open', MODE_MENU_REGION )
-    session.click( *MODE_ROW )
-    session.wait_for_change( MODE_MENU_REGION, tools_open )
+    session.capture( name + '_tools_open', MODE_MENU_REGION )
+    submenu_closed = session.capture( name + '_submenu_closed', MODE_SUBMENU_REGION )
+    # The submenu is opened by the pointer resting on its row, as GTK opens it on hover: a click races that, and when
+    # the hover has opened it first the click closes it again, leaving the row lit and no submenu (#956)
+    session.move( *MODE_ROW )
+    session.wait_for_change( MODE_SUBMENU_REGION, submenu_closed )
     session.wait_idle()
     session.check_picture( name, MODE_MENU_REGION )
 
