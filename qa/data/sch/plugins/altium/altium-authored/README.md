@@ -7,3 +7,5 @@ itself writes, against which the Altium schematic writer's records are checked (
 - `ref-one-symbol.SchLib`: one symbol, Component_1, with a filled rectangle body, two passive pins (0 and 1), a line,
   a quarter arc and a filled triangle polygon.
 - `ref-one-symbol.SchDoc`: that symbol placed once, and one wire.
+- `ref-two-part-symbol.SchLib`: one symbol, Component_1, in two parts: part A with a rectangle and pin 2, part B
+  with a rectangle and pin 4, and pin 3 in part zero, the part whose pins every part carries.
