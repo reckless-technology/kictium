@@ -108,6 +108,7 @@ const std::vector<MENU_TREE_ROW>& tableRows()
         { "T P", "common.SuiteControl.openPreferences", true },
         { "R R", "sch.InspectionTool.checkSymbol", true },
         { "R D", "common.Control.showDatasheet", true },
+        { "D", "common.Control.showDatasheet", true },
         { "F N", "common.Control.newLibrary", true },
         { "F B", "common.Control.addLibrary", true },
         { "F S", "common.Control.save", true },
@@ -197,8 +198,9 @@ BOOST_AUTO_TEST_CASE( MnemonicsAreUniqueInEveryMenu )
 {
     MENU_DEF bar = SymbolMenuBar();
 
-    BOOST_CHECK_EQUAL( bar.m_children.size(), 9u );
-    MENU_TREE_CHECKS::ExpectNoProblems( MENU_TREE_CHECKS::KeyProblems( bar, 9 ),
+    // Eight menus, the zoom popup and the Show Datasheet entry the Design root's D runs (#952)
+    BOOST_CHECK_EQUAL( bar.m_children.size(), 10u );
+    MENU_TREE_CHECKS::ExpectNoProblems( MENU_TREE_CHECKS::KeyProblems( bar, 10 ),
                                         "a menu shares a key or lacks one, or a label marks another letter" );
     MENU_TREE_CHECKS::ExpectNoProblems( MENU_TREE_CHECKS::ToStrings( bar.EntriesWithoutKey() ), "an entry has no key" );
 }
@@ -339,7 +341,8 @@ BOOST_AUTO_TEST_CASE( EveryRootOpensAMenuAndIsBoundToItsLetterInTheProfileTable 
 {
     MENU_DEF bar = SymbolMenuBar();
 
-    BOOST_CHECK_EQUAL( SymbolSequenceRoots().size(), 11u );
+    // The Design root runs Show Datasheet, the one entry the editor lends its letter to (#952)
+    BOOST_CHECK_EQUAL( SymbolSequenceRoots().size(), 12u );
     MENU_TREE_CHECKS::ExpectNoProblems(
             MENU_TREE_CHECKS::RootProblems( bar, SymbolSequenceRoots(), BuildDefaultHotKeyLayer(), tableRows() ),
             "a root is not registered, opens no menu, or is not bound to its letter" );

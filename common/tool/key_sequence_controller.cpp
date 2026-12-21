@@ -102,7 +102,21 @@ bool KEY_SEQUENCE_CONTROLLER::Begin( const TOOL_ACTION& aRoot )
     // The root's letter is the one of the menu it opens
     m_engine.SetTree( spec.m_tree );
 
-    if( !mnemonic || m_engine.Enter( mnemonic ).m_outcome != KEY_SEQUENCE_RESULT::OUTCOME::CONSUMED )
+    KEY_SEQUENCE_RESULT result;
+
+    if( mnemonic )
+        result = m_engine.Enter( mnemonic );
+
+    if( result.m_outcome == KEY_SEQUENCE_RESULT::OUTCOME::RUN_ACTION )
+    {
+        // The frame lends the root's letter to one entry of its own (#952): it runs, and nothing is pending
+        afterEngineChange();
+        wxLogTrace( kicadTraceKeySequence, wxS( "root %s runs %s" ), aRoot.GetName(), result.m_action->GetName() );
+        m_toolManager->GetActionManager()->RunActionAsHotKey( *result.m_action );
+        return true;
+    }
+
+    if( result.m_outcome != KEY_SEQUENCE_RESULT::OUTCOME::CONSUMED )
     {
         afterEngineChange();
         return false;

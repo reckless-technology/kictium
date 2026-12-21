@@ -112,9 +112,14 @@ action of a running command can claim the same letter.
   an action's resolved key is one for every frame of a program (it is stored on the shared `TOOL_ACTION`). So the
   table names the two cases: `R` runs the simulation in the simulator, which has no Reports root, and `P` (sketch
   polygons) and `D` (show D-codes) are the Gerber viewer's, which has no Place or Design root. The table cannot give
-  back a `common.*` action's letter in one frame of a program and not another: the symbol editor has no Design root,
-  but Show Datasheet's `D` stays lost there, as `D` is the Design root in the schematic editor, whose program it
-  shares (#952: keys resolved per frame, or the loss accepted).
+  back a `common.*` action's letter in one frame of a program and not another, as the symbol editor shares the
+  schematic editor's program, where `D` is the Design root.
+- **A frame lends a common root's letter to one entry of its own** (#952). Where a frame lacks a root, its tree can
+  put an entry of its own at the top level on that letter (key-only, so no menu bar shows it), and the frame lists the
+  root: the root then runs that entry at once (`KEY_SEQUENCE::Enter` gives `RUN_ACTION`), and nothing is pending. The
+  symbol editor has no Design menu, so `D` alone shows the datasheet there, KiCad's stock key, and Reports > Show
+  Datasheet keeps `R` `D`. The data does what the table cannot, per frame, with keys still resolved once per program.
+  The simulator's and the Gerber viewer's lines in the table above (#938) could move to this later.
 - **A tree control gives up only the letters that are roots or hotkeys** (#937). The project manager's file tree is
   not an input control (`KIUI::IsInputControlFocused` lists text entries, lists, choices and the like), so while it
   has the focus a key the frame binds, a root's letter among them, goes to the frame, and every other letter reaches
@@ -551,7 +556,8 @@ Options. The letters are Altium's as recorded; a submenu whose letter is not in 
     count and a layout; *Update Schematics* opens the schematic editor's Update Symbols from Library on the symbol.
   - *Document Options* shows the Properties panel as Library Options (`SYMBOL_EDIT_FRAME::ShowLibraryOptions`): the
     schematic's document rows without the page, and Show hidden pins and fields.
-- **Reports:** Component Rule Check (`R` `R`, the symbol checker, where Altium has it), Show Datasheet.
+- **Reports:** Component Rule Check (`R` `R`, the symbol checker, where Altium has it), Show Datasheet (`R` `D`, and
+  `D` alone, the Design root's letter lent to it: #key-sequences).
 - **The SCH Library panel** (`sch/widgets/panel_sch_library.cpp`, its list in `sch_library_model.cpp`), left and in
   View > Panels (`V` `K` `S`): the symbols of the library worked on, Design Item ID and Description, sortable
   (`SortSchLibraryRows()`), under a mask box (`SchLibraryRowMatchesMask()`: `*` and `?` match the whole name, other text

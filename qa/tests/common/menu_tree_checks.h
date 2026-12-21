@@ -264,9 +264,9 @@ inline std::vector<std::string> SequenceProblemsOf( const MENU_DEF& aBar, const 
         const TOOL_ACTION*     expected = FindRegistered( row.m_actionName );
         std::string            where = std::string( "the keys " ) + row.m_sequence + ": ";
 
-        if( keys.size() < 2 || !expected )
+        if( keys.empty() || !expected )
         {
-            problems.push_back( where + "the row has no second key or names an action nothing registers" );
+            problems.push_back( where + "the row has no keys or names an action nothing registers" );
             continue;
         }
 
@@ -288,15 +288,29 @@ inline std::vector<std::string> SequenceProblemsOf( const MENU_DEF& aBar, const 
 
         engine.SetTree( std::make_shared<const MENU_DEF>( aBar ) );
 
-        if( engine.Enter( keys[0] ).m_outcome != KEY_SEQUENCE_RESULT::OUTCOME::CONSUMED )
+        KEY_SEQUENCE_RESULT entered = engine.Enter( keys[0] );
+        const TOOL_ACTION*  ran = nullptr;
+
+        // A root that is an entry of its own (#952) runs at once, and is a row of one key
+        if( entered.m_outcome == KEY_SEQUENCE_RESULT::OUTCOME::RUN_ACTION )
         {
-            problems.push_back( where + "the root does not open a menu of the tree" );
+            ran = entered.m_action;
+
+            if( keys.size() > 1 )
+                problems.push_back( where + "an action ran before the last key" );
+        }
+        else if( entered.m_outcome != KEY_SEQUENCE_RESULT::OUTCOME::CONSUMED )
+        {
+            problems.push_back( where + "the root does not open a menu of the tree or run an entry of it" );
+            continue;
+        }
+        else if( keys.size() < 2 )
+        {
+            problems.push_back( where + "the root opens a menu, and the row has no second key" );
             continue;
         }
 
-        const TOOL_ACTION* ran = nullptr;
-
-        for( size_t i = 1; i < keys.size(); ++i )
+        for( size_t i = 1; !ran && i < keys.size(); ++i )
         {
             using OUTCOME = KEY_SEQUENCE_RESULT::OUTCOME;
 
@@ -354,8 +368,9 @@ inline std::vector<std::string> SequenceProblems( const MENU_DEF& aBar, const SE
 
 
 /**
- * The roots: every root action is registered, its menu is in the tree, and the profile's table binds it to the letter
- * it opens (so the key the user types is the one the tree reads). Every letter that starts a row has a root.
+ * The roots: every root action is registered, its menu (or the one entry its frame lends the letter to, #952) is in
+ * the tree, and the profile's table binds it to the letter it opens (so the key the user types is the one the tree
+ * reads). Every letter that starts a row has a root.
  */
 inline std::vector<std::string> RootProblems( const MENU_DEF& aBar, const SEQUENCE_ROOTS& aRoots,
                                               const DEFAULT_HOTKEY_LAYER&       aTable,
@@ -376,10 +391,11 @@ inline std::vector<std::string> RootProblems( const MENU_DEF& aBar, const SEQUEN
             continue;
         }
 
+        // A root opens a menu of the tree, or runs the one entry its frame lends the letter to (#952)
         const MENU_DEF* menu = KEY_SEQUENCE::FindRoot( aBar, letter );
 
-        if( !menu || !menu->IsSubmenu() )
-            problems.push_back( "root " + name + " opens no menu of the tree" );
+        if( !menu || ( !menu->IsSubmenu() && !menu->KeyAction() ) )
+            problems.push_back( "root " + name + " opens no menu of the tree and runs no entry of it" );
 
         auto binding = aTable.m_bindings.find( name );
 

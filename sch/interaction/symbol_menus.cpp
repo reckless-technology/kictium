@@ -204,7 +204,11 @@ MENU_DEF SymbolMenuBar()
                            M::Item( 'S', _( "Document (&S)" ), ACTIONS::zoomFitScreen ) } )
                      .KeyOnly();
 
-    return M::Submenu( wxEmptyString, { file, edit, view, project, place, tools, reports, window, zoom } );
+    // D alone shows the datasheet, KiCad's stock key: the editor has no Design menu, so it lends the Design root's
+    // letter to this entry (#952). Reports > Show Datasheet keeps R D.
+    M datasheet = M::Item( 'D', _( "Show &Datasheet" ), ACTIONS::showDatasheet ).KeyOnly();
+
+    return M::Submenu( wxEmptyString, { file, edit, view, project, place, tools, reports, window, zoom, datasheet } );
 }
 
 
@@ -253,7 +257,8 @@ const std::vector<MENU_OMISSION>& SymbolMenuOmissions()
           "no KiCad counterpart: the symbol editor writes no component or library report" },
         { "C (Validate PCB Project and the rest of Altium's Project menu)", nullptr,
           "they work on a project, which a symbol library is not; Compile is Reports > Component Rule Check" },
-        { "the schematic editor's Design and Simulate", nullptr, "Altium's SchLib editor has neither menu" },
+        { "the schematic editor's Design and Simulate", nullptr,
+          "Altium's SchLib editor has neither menu; the Design root's letter D shows the datasheet here" },
     };
 
     return omissions;
@@ -265,8 +270,8 @@ const std::vector<std::pair<const TOOL_ACTION*, wxUniChar>>& SymbolSequenceRoots
     static const std::vector<std::pair<const TOOL_ACTION*, wxUniChar>> roots = {
         { &ACTIONS::sequencePlace, 'P' },   { &ACTIONS::sequenceEdit, 'E' },     { &ACTIONS::sequenceMove, 'M' },
         { &ACTIONS::sequenceSelect, 'S' },  { &ACTIONS::sequenceDeselect, 'X' }, { &ACTIONS::sequenceView, 'V' },
-        { &ACTIONS::sequenceProject, 'C' }, { &ACTIONS::sequenceTools, 'T' },    { &ACTIONS::sequenceReports, 'R' },
-        { &ACTIONS::sequenceFile, 'F' },    { &SCH_ACTIONS::sequenceZoom, 'Z' }
+        { &ACTIONS::sequenceProject, 'C' }, { &ACTIONS::sequenceDesign, 'D' },   { &ACTIONS::sequenceTools, 'T' },
+        { &ACTIONS::sequenceReports, 'R' }, { &ACTIONS::sequenceFile, 'F' },     { &SCH_ACTIONS::sequenceZoom, 'Z' }
     };
 
     return roots;

@@ -337,7 +337,7 @@ BOOST_AUTO_TEST_CASE( ARootIsATopLevelMenuElseASubmenuOfOneAndACanBeKeyOnly )
     BOOST_CHECK( KEY_SEQUENCE::Resolve( *tree, { 'P', 'D', 'X' } ) == nullptr );
     BOOST_CHECK( KEY_SEQUENCE::Resolve( *tree, {} ) == nullptr );
 
-    // The root letter of a leaf, a missing tree or an unknown menu enters nothing
+    // A missing tree or an unknown letter enters nothing
     KEY_SEQUENCE engine;
     BOOST_CHECK( engine.Enter( 'P' ).m_outcome == OUTCOME::NOT_MINE ); // no tree yet
     engine.SetTree( tree );
@@ -345,6 +345,49 @@ BOOST_AUTO_TEST_CASE( ARootIsATopLevelMenuElseASubmenuOfOneAndACanBeKeyOnly )
     BOOST_CHECK( !engine.IsPending() );
     BOOST_CHECK( engine.Enter( 'Z' ).m_outcome == OUTCOME::CONSUMED );
     BOOST_CHECK( engine.HandleKey( 'W', false ).m_action == &ACTIONS::zoomTool );
+}
+
+
+BOOST_AUTO_TEST_CASE( ARootThatIsAnEntryOfItsOwnRunsItAtOnce )
+{
+    using M = MENU_DEF;
+
+    // A frame that lacks a root lends its letter to one entry of its own at the top of its tree (#952)
+    M place = M::Submenu( 'P', wxS( "&Place" ), { M::Item( 'W', wxS( "&Wire" ), ACTIONS::undo ) } );
+    M datasheet = M::Item( 'D', wxS( "Show &Datasheet" ), ACTIONS::find ).KeyOnly();
+    M zoom = M::Item( 'K', wxS( "Zoom &In" ), ACTIONS::zoomInCenter ).ByKey( ACTIONS::zoomIn ).KeyOnly();
+    M hidden = M::Item( 'H', wxS( "&Hidden" ), ACTIONS::copy )
+                       .KeyOnly()
+                       .When(
+                               []()
+                               {
+                                   return false;
+                               } );
+    M language = M::Slot( 'L', wxS( "&Language" ), "languages" );
+
+    KEY_SEQUENCE engine;
+    engine.SetTree( std::make_shared<const MENU_DEF>(
+            M::Submenu( wxEmptyString, { place, datasheet, zoom, hidden, language } ) ) );
+
+    KEY_SEQUENCE_RESULT result = engine.Enter( 'D' );
+
+    BOOST_CHECK( result.m_outcome == OUTCOME::RUN_ACTION );
+    BOOST_CHECK( result.m_action == &ACTIONS::find );
+    BOOST_CHECK( !engine.IsPending() );
+    BOOST_CHECK( engine.KeysTyped().IsEmpty() );
+
+    // The entry's key action, as when it ends a sequence
+    BOOST_CHECK( engine.Enter( 'K' ).m_action == &ACTIONS::zoomIn );
+
+    // An entry that is not available and a slot run nothing
+    BOOST_CHECK( engine.Enter( 'H' ).m_outcome == OUTCOME::NOT_MINE );
+    BOOST_CHECK( engine.Enter( 'L' ).m_outcome == OUTCOME::NOT_MINE );
+    BOOST_CHECK( !engine.IsPending() );
+
+    // A pending sequence is abandoned by it
+    BOOST_CHECK( engine.Enter( 'P' ).m_outcome == OUTCOME::CONSUMED );
+    BOOST_CHECK( engine.Enter( 'D' ).m_action == &ACTIONS::find );
+    BOOST_CHECK( !engine.IsPending() );
 }
 
 

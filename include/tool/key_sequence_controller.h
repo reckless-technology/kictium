@@ -45,7 +45,10 @@ public:
     explicit KEY_SEQUENCE_CONTROLLER( TOOL_MANAGER* aToolManager );
     ~KEY_SEQUENCE_CONTROLLER() override;
 
-    /// A root action ran. False when the frame has no sequence for it, so the key it came from is not consumed.
+    /**
+     * A root action ran: enter the pending state at its menu, or run the entry the frame lends its letter to (#952).
+     * False when the frame has neither, so the key it came from is not consumed.
+     */
     bool Begin( const TOOL_ACTION& aRoot );
 
     bool IsPending() const { return m_engine.IsPending(); }
