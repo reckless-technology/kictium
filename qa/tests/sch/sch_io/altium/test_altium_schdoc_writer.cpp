@@ -306,29 +306,60 @@ SNAPSHOT takeSnapshot( SCHEMATIC& aSchematic )
 
             if( const std::unique_ptr<LIB_SYMBOL>& library = symbol->GetLibSymbolRef() )
             {
+                // Altium has no part for a graphic every part draws: the writer gives each part a copy, and the
+                // importer reads one back for each unit
+                auto unitsOf = [&]( const SCH_ITEM& aItem )
+                {
+                    std::vector<int> units;
+
+                    for( int unit = 1; unit <= std::max( 1, library->GetUnitCount() ); unit++ )
+                    {
+                        if( aItem.GetUnit() == 0 || aItem.GetUnit() == unit )
+                            units.push_back( unit );
+                    }
+
+                    return units;
+                };
+
                 for( const SCH_ITEM& drawn : library->GetDrawItems()[SCH_SHAPE_T] )
                 {
                     const SCH_SHAPE& shape = static_cast<const SCH_SHAPE&>( drawn );
+                    VECTOR2I         start = shape.GetStart();
+                    VECTOR2I         end = shape.GetEnd();
 
-                    std::string text = std::to_string( static_cast<int>( shape.GetShape() ) ) + "|"
-                                       + std::to_string( shape.GetUnit() ) + "|" + pointText( shape.GetStart() ) + "|"
-                                       + pointText( shape.GetEnd() );
+                    // A rectangle is the same rectangle whichever two opposite corners state it
+                    if( shape.GetShape() == SHAPE_T::RECTANGLE )
+                    {
+                        start = VECTOR2I( std::min( shape.GetStart().x, shape.GetEnd().x ),
+                                          std::min( shape.GetStart().y, shape.GetEnd().y ) );
+                        end = VECTOR2I( std::max( shape.GetStart().x, shape.GetEnd().x ),
+                                        std::max( shape.GetStart().y, shape.GetEnd().y ) );
+                    }
 
-                    // An arc that ends where it starts is a whole circle, which the importer reads as a circle
-                    if( shape.GetShape() == SHAPE_T::ARC && shape.GetStart() == shape.GetEnd() )
-                        text = std::to_string( static_cast<int>( SHAPE_T::CIRCLE ) ) + "|"
-                               + std::to_string( shape.GetUnit() );
-                    else if( shape.GetShape() == SHAPE_T::CIRCLE )
-                        text = std::to_string( static_cast<int>( SHAPE_T::CIRCLE ) ) + "|"
-                               + std::to_string( shape.GetUnit() );
+                    for( int unit : unitsOf( shape ) )
+                    {
+                        std::string text = std::to_string( static_cast<int>( shape.GetShape() ) ) + "|"
+                                           + std::to_string( unit ) + "|" + pointText( start ) + "|" + pointText( end );
 
-                    graphics.insert( text );
+                        // An arc that ends where it starts is a whole circle, which the importer reads as a circle
+                        if( shape.GetShape() == SHAPE_T::ARC && shape.GetStart() == shape.GetEnd() )
+                            text = std::to_string( static_cast<int>( SHAPE_T::CIRCLE ) ) + "|" + std::to_string( unit );
+                        else if( shape.GetShape() == SHAPE_T::CIRCLE )
+                            text = std::to_string( static_cast<int>( SHAPE_T::CIRCLE ) ) + "|" + std::to_string( unit );
+
+                        graphics.insert( text );
+                    }
                 }
 
                 for( const SCH_ITEM& drawn : library->GetDrawItems()[SCH_TEXT_T] )
                 {
                     const SCH_TEXT& text = static_cast<const SCH_TEXT&>( drawn );
-                    graphics.insert( "text|" + utf8( text.GetText() ) + "|" + textPointText( text.GetPosition() ) );
+
+                    for( int unit : unitsOf( text ) )
+                    {
+                        graphics.insert( "text|" + std::to_string( unit ) + "|" + utf8( text.GetText() ) + "|"
+                                         + textPointText( text.GetPosition() ) );
+                    }
                 }
             }
 
@@ -436,9 +467,20 @@ SNAPSHOT takeSnapshot( SCHEMATIC& aSchematic )
         for( SCH_ITEM* item : screen->Items().OfType( SCH_SHAPE_T ) )
         {
             SCH_SHAPE* shape = static_cast<SCH_SHAPE*>( item );
+            VECTOR2I   start = shape->GetStart();
+            VECTOR2I   end = shape->GetEnd();
+
+            // A rectangle is the same rectangle whichever two opposite corners state it
+            if( shape->GetShape() == SHAPE_T::RECTANGLE )
+            {
+                start = VECTOR2I( std::min( shape->GetStart().x, shape->GetEnd().x ),
+                                  std::min( shape->GetStart().y, shape->GetEnd().y ) );
+                end = VECTOR2I( std::max( shape->GetStart().x, shape->GetEnd().x ),
+                                std::max( shape->GetStart().y, shape->GetEnd().y ) );
+            }
+
             snapshot.m_items["shape"].insert( sheet + "|" + std::to_string( static_cast<int>( shape->GetShape() ) )
-                                              + "|" + pointText( shape->GetStart() ) + "|"
-                                              + pointText( shape->GetEnd() ) );
+                                              + "|" + pointText( start ) + "|" + pointText( end ) );
         }
     }
 
@@ -2637,6 +2679,262 @@ BOOST_AUTO_TEST_CASE( AnchorSurvivesTheImportGrid )
                                onImportGrid( position ) );
         }
     }
+}
+
+
+/*
+ * Against Altium's own document (#942). Altium Designer 21.7.2 opened the writer's documents, but drew no symbol's
+ * body, and its title block showed special strings by name. Each test below holds one property of the writer's
+ * records to what Altium wrote in a document of its own.
+ */
+
+
+namespace
+{
+
+/// Altium's own document: the symbol of its reference library placed once, and one wire, made in Altium Designer
+/// 21.7.2 from its defaults
+std::vector<SCHDOC_RECORD> altiumReferenceRecords()
+{
+    return recordsOf( wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() )
+                      + wxS( "/plugins/altium/altium-authored/ref-one-symbol.SchDoc" ) );
+}
+
+
+/// True for the records that draw a symbol's body
+bool isGraphic( const SCHDOC_RECORD& aRecord )
+{
+    static const std::set<wxString> graphics = { wxS( "5" ),  wxS( "6" ),  wxS( "7" ),  wxS( "8" ), wxS( "10" ),
+                                                 wxS( "11" ), wxS( "12" ), wxS( "13" ), wxS( "14" ) };
+    return graphics.count( valueOf( aRecord, wxS( "RECORD" ) ) ) > 0;
+}
+
+
+/// The component records of a document, by the index the records they own name them by (the header has none)
+std::map<wxString, const SCHDOC_RECORD*> componentsOf( const std::vector<SCHDOC_RECORD>& aRecords )
+{
+    std::map<wxString, const SCHDOC_RECORD*> components;
+
+    for( size_t i = 1; i < aRecords.size(); i++ )
+    {
+        if( valueOf( aRecords[i], wxS( "RECORD" ) ) == wxS( "1" ) )
+            components[wxString::Format( wxS( "%d" ), static_cast<int>( i ) - 1 )] = &aRecords[i];
+    }
+
+    return components;
+}
+
+
+/// A coordinate with its fraction, in Altium's units
+double coordinateOf( const SCHDOC_RECORD& aRecord, const wxString& aKey )
+{
+    auto number = [&]( const wxString& aName )
+    {
+        wxString text = valueOf( aRecord, aName );
+        return text == wxS( "<none>" ) ? 0.0 : wxAtof( text );
+    };
+
+    return number( aKey ) + number( aKey + wxS( "_FRAC" ) ) / 100000.0;
+}
+
+
+/// The sheet's own parameters, by name in upper case: the parameter records that no record owns
+std::map<wxString, SCHDOC_RECORD> sheetParametersOf( const std::vector<SCHDOC_RECORD>& aRecords )
+{
+    std::map<wxString, SCHDOC_RECORD> parameters;
+
+    for( const SCHDOC_RECORD& record : recordsOfKind( aRecords, 41 ) )
+    {
+        if( valueOf( record, wxS( "OWNERINDEX" ) ) == wxS( "<none>" ) )
+            parameters[valueOf( record, wxS( "NAME" ) ).Upper()] = record;
+    }
+
+    return parameters;
+}
+
+
+/// The names an Altium special string reads: "='Rev: '+REVISION" reads REVISION, a text that is not one none
+std::vector<wxString> specialStringNamesOf( const wxString& aText )
+{
+    std::vector<wxString> names;
+
+    if( !aText.StartsWith( wxS( "=" ) ) )
+        return names;
+
+    bool isQuoted = false;
+
+    for( const wxString& part : wxSplit( aText.Mid( 1 ), '+', '\0' ) )
+    {
+        if( !isQuoted && !part.StartsWith( wxS( "'" ) ) && !part.IsEmpty() )
+            names.push_back( part );
+
+        // A quoted text with a "+" in it is split too: count the quotes to know where it ends
+        if( part.Freq( '\'' ) % 2 == 1 )
+            isQuoted = !isQuoted;
+    }
+
+    return names;
+}
+
+} // namespace
+
+
+/// Every graphic of Altium's placed symbol belongs to part 1, the part it shows. The writer gave a graphic KiCad draws
+/// in every unit an OwnerPartId of -1, which Altium never writes and does not draw.
+BOOST_AUTO_TEST_CASE( ComponentGraphicsBelongToAPartAsAltiumsDo )
+{
+    std::vector<SCHDOC_RECORD>               altium = altiumReferenceRecords();
+    std::map<wxString, const SCHDOC_RECORD*> altiumComponents = componentsOf( altium );
+    std::map<wxString, int>                  altiumParts;
+
+    for( const SCHDOC_RECORD& record : altium )
+    {
+        if( isGraphic( record ) && altiumComponents.count( valueOf( record, wxS( "OWNERINDEX" ) ) ) )
+            altiumParts[valueOf( record, wxS( "OWNERPARTID" ) )]++;
+    }
+
+    BOOST_CHECK( altiumParts == ( std::map<wxString, int>{ { wxS( "1" ), 4 } } ) );
+
+    // The synthetic design's resistor has its body in every unit of one; its circuit, of two units, a polyline in both
+    WRITTEN_DESIGN                           written;
+    std::vector<SCHDOC_RECORD>               records = written.Records( wxS( "synthetic.SchDoc" ) );
+    std::map<wxString, const SCHDOC_RECORD*> components = componentsOf( records );
+    std::map<wxString, std::set<wxString>>   partsByKind;
+    int                                      graphics = 0;
+
+    for( const SCHDOC_RECORD& record : records )
+    {
+        auto owner = components.find( valueOf( record, wxS( "OWNERINDEX" ) ) );
+
+        if( !isGraphic( record ) || owner == components.end() )
+            continue;
+
+        graphics++;
+        wxString part = valueOf( record, wxS( "OWNERPARTID" ) );
+        int      partCount = wxAtoi( valueOf( *owner->second, wxS( "PARTCOUNT" ) ) ) - 1;
+
+        BOOST_CHECK_MESSAGE( wxAtoi( part ) >= 1 && wxAtoi( part ) <= partCount,
+                             "a graphic of " << valueOf( *owner->second, wxS( "LIBREFERENCE" ) ) << " in part "
+                                             << part );
+
+        partsByKind[valueOf( *owner->second, wxS( "LIBREFERENCE" ) ) + wxS( "/" ) + valueOf( record, wxS( "RECORD" ) )]
+                .insert( part );
+    }
+
+    BOOST_CHECK_GT( graphics, 0 );
+    BOOST_CHECK( partsByKind[wxS( "R/14" )] == std::set<wxString>( { wxS( "1" ) } ) );
+    BOOST_CHECK( partsByKind[wxS( "IC/6" )] == std::set<wxString>( { wxS( "1" ), wxS( "2" ) } ) );
+}
+
+
+/// Altium's rectangle runs from its location, the lower left corner, to its corner, the upper right
+BOOST_AUTO_TEST_CASE( ComponentRectanglesRunFromLowerLeftToUpperRightAsAltiumsDo )
+{
+    auto check = []( const std::vector<SCHDOC_RECORD>& aRecords, const std::string& aWho )
+    {
+        std::vector<SCHDOC_RECORD> rectangles = recordsOfKind( aRecords, 14 );
+        BOOST_CHECK_GT( rectangles.size(), 0u );
+
+        for( const SCHDOC_RECORD& rectangle : rectangles )
+        {
+            BOOST_CHECK_MESSAGE( coordinateOf( rectangle, wxS( "LOCATION.X" ) )
+                                                 <= coordinateOf( rectangle, wxS( "CORNER.X" ) )
+                                         && coordinateOf( rectangle, wxS( "LOCATION.Y" ) )
+                                                    <= coordinateOf( rectangle, wxS( "CORNER.Y" ) ),
+                                 aWho << ": a rectangle from " << coordinateOf( rectangle, wxS( "LOCATION.X" ) ) << ","
+                                      << coordinateOf( rectangle, wxS( "LOCATION.Y" ) ) << " to "
+                                      << coordinateOf( rectangle, wxS( "CORNER.X" ) ) << ","
+                                      << coordinateOf( rectangle, wxS( "CORNER.Y" ) ) );
+        }
+    };
+
+    check( altiumReferenceRecords(), "Altium" );
+
+    WRITTEN_DESIGN written;
+    check( written.Records( wxS( "synthetic.SchDoc" ) ), "writer" );
+}
+
+
+/// Every one of the sheet's parameters Altium writes has a text, "*" until it is given a value. The writer left the
+/// text out of one with no value, and Altium showed a special string naming it, "=ORGANIZATION", as it is written.
+BOOST_AUTO_TEST_CASE( SheetParametersAllCarryATextAsAltiumsDo )
+{
+    std::map<wxString, SCHDOC_RECORD> altium = sheetParametersOf( altiumReferenceRecords() );
+    BOOST_CHECK_EQUAL( altium.size(), 27u );
+
+    for( const auto& [name, record] : altium )
+        BOOST_CHECK_MESSAGE( valueOf( record, wxS( "TEXT" ) ) == wxS( "*" ), "Altium's " << name );
+
+    WRITTEN_DESIGN                    written;
+    std::map<wxString, SCHDOC_RECORD> ours = sheetParametersOf( written.Records( wxS( "synthetic.SchDoc" ) ) );
+
+    for( const auto& [name, record] : altium )
+        BOOST_CHECK_MESSAGE( ours.count( name ), "no parameter " << name );
+
+    for( const auto& [name, record] : ours )
+        BOOST_CHECK_MESSAGE( valueOf( record, wxS( "TEXT" ) ) != wxS( "<none>" ), name << " has no text" );
+
+    // Where the title block has no value, the parameter says what Altium's own say
+    const TITLE_BLOCK&                 titleBlock = written.RootScreen().GetTitleBlock();
+    const std::map<wxString, wxString> fields = {
+        { wxS( "ORGANIZATION" ), titleBlock.GetCompany() }, { wxS( "DOCUMENTNUMBER" ), titleBlock.GetComment( 0 ) },
+        { wxS( "ADDRESS1" ), titleBlock.GetComment( 1 ) },  { wxS( "ADDRESS2" ), titleBlock.GetComment( 2 ) },
+        { wxS( "ADDRESS3" ), titleBlock.GetComment( 3 ) },  { wxS( "ADDRESS4" ), titleBlock.GetComment( 4 ) }
+    };
+    int unset = 0;
+
+    for( const auto& [name, value] : fields )
+    {
+        if( !value.IsEmpty() )
+            continue;
+
+        unset++;
+        BOOST_CHECK_EQUAL( valueOf( ours[name], wxS( "TEXT" ) ), valueOf( altium[name], wxS( "TEXT" ) ) );
+    }
+
+    BOOST_CHECK_GT( unset, 0 );
+}
+
+
+/// A title block text is a special string only where the sheet has a parameter for every name in it: Altium showed
+/// "=KICAD_VERSION" as it is written. KiCad's own variables are written as KiCad shows them.
+BOOST_AUTO_TEST_CASE( TitleBlockSpecialStringsNameOnlyTheSheetsParameters )
+{
+    DRAWING_SHEET_GUARD guard;
+    DS_DATA_MODEL::GetTheInstance().SetDefaultLayout(); // KiCad's own, which names ${KICAD_VERSION} and ${PAPER}
+
+    ALTIUM_SCHDOC_WRITER::OPTIONS options;
+    options.m_isDrawingSheetWritten = true;
+
+    WRITTEN_DESIGN                    written( options );
+    std::vector<SCHDOC_RECORD>        records = written.Records( wxS( "synthetic.SchDoc" ) );
+    std::map<wxString, SCHDOC_RECORD> parameters = sheetParametersOf( records );
+
+    BOOST_REQUIRE_EQUAL( recordsOfKind( records, 39 ).size(), 1u );
+
+    int specialStrings = 0;
+    int plainTexts = 0;
+
+    for( const SCHDOC_RECORD& label : recordsOfKind( records, 4 ) )
+    {
+        if( valueOf( label, wxS( "OWNERINDEX" ) ) != wxS( "1" ) )
+            continue;
+
+        wxString              text = valueOf( label, wxS( "TEXT" ) );
+        std::vector<wxString> names = specialStringNamesOf( text );
+
+        if( names.empty() )
+            plainTexts++;
+        else
+            specialStrings++;
+
+        for( const wxString& name : names )
+            BOOST_CHECK_MESSAGE( parameters.count( name.Upper() ), "\"" << text << "\" names no parameter" );
+    }
+
+    // The title, the date and the like stay special strings; the version and the paper size are text
+    BOOST_CHECK_GT( specialStrings, 0 );
+    BOOST_CHECK_GT( plainTexts, 0 );
 }
 
 
