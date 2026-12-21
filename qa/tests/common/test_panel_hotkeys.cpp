@@ -29,7 +29,8 @@
 #include <tool/tool_event.h>
 #include <tool/ui/toolbar_group_collapse.h>
 
-// The panel keys of the Altium-style default table (Altium-style note, #panels-and-toolbars, step 12).
+// The panel keys of the Altium-style default table (Altium-style note, #panels-and-toolbars; step 12 in
+// altium-style-history.md#panels-and-toolbars-history).
 
 BOOST_AUTO_TEST_SUITE( PanelHotkeys )
 

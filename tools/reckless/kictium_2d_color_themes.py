@@ -26,8 +26,9 @@ and shapes) are not part of a theme; they are set beside it when the preset is c
 of the classic sheet (a white sheet, dark-blue wires, blue parts and dark-red labels). Any other theme stays selectable
 in Preferences > Colors.
 
-The mapping of each Altium layer onto KiCad's layers is in docs/reckless/altium-style.md#pcb-views, "As
-built (Kictium 2D presets, #178)", with the places where KiCad has no counterpart.
+The mapping of each Altium layer onto KiCad's layers is board_colors() below, which marks the places where KiCad has
+no counterpart. The presets are described in docs/reckless/altium-style.md#pcb-views, and the mapping as it was first
+written (#178) in docs/reckless/altium-style-history.md#pcb-views-history.
 
     kictium_2d_color_themes.py --json-dir common/settings   # write both themes
     kictium_2d_color_themes.py --check-dir common/settings  # fail if either file is stale

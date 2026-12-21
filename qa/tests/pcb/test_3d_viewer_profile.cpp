@@ -35,8 +35,9 @@
 #include <tool/actions.h>
 #include <tool/tool_action.h>
 
-// The 3D viewer's part of the Altium-style profile (docs/reckless/altium-style.md#three-d-viewer, step 10): its
-// actions, their keys under each profile, the camera's two new presets, and the live refresh setting.
+// The 3D viewer's part of the Altium-style profile (docs/reckless/altium-style.md#three-d-viewer; step 10 in
+// altium-style-history.md#three-d-viewer-history): its actions, their keys under each profile, the camera's two new
+// presets, and the live refresh setting.
 
 namespace
 {
@@ -169,7 +170,7 @@ BOOST_AUTO_TEST_CASE( TheTunerHasItsOwnKeysAndIdleThreeIsTheViewer )
     BOOST_CHECK( ACTIONS::show3DViewer.GetScope() == AS_GLOBAL );
 
     // While tuning, the tuner's keys are context aliases of the drawing tool that runs the tuner, forwarding to the
-    // stock actions (step 5 moved them to the comma and period for the amplitude, and 3 and 4 for the spacing);
+    // stock actions (Kictium moved them to the comma and period for the amplitude, and 3 and 4 for the spacing);
     // RunHotKey prefers a context action of a tool on the stack to a global one
     struct ALIAS
     {

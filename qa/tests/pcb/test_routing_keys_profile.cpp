@@ -35,10 +35,10 @@
 #include <tool/tool_event.h>
 #include <tools/pcb_actions.h>
 
-// The routing keys of the Altium-style profile (docs/reckless/altium-style.md#routing, step 5): the actions that are
-// new, the keys they and the router's and the length tuner's own actions have under each profile, which action a key
-// reaches with the router or the tuner on the tool stack and which with none, and the look-ahead that is a session's
-// choice and not a stored setting.
+// The routing keys of the Altium-style profile (docs/reckless/altium-style.md#routing; step 5 in
+// altium-style-history.md#routing-history): the actions that are new, the keys they and the router's and the length
+// tuner's own actions have under each profile, which action a key reaches with the router or the tuner on the tool
+// stack and which with none, and the look-ahead that is a session's choice and not a stored setting.
 
 namespace
 {

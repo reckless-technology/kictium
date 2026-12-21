@@ -1345,7 +1345,8 @@ add_test( NAME reckless_product_names
 add_test( NAME reckless_check_format_only
     COMMAND ${PYTHON_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/reckless/check_format_only.py --self-test )
 
-# Code and documents cite the design note, docs/reckless/altium-style.md, by anchor and never by section number (#887)
+# Code and documents cite the design note, docs/reckless/altium-style.md and its frozen history beside it, by anchor
+# and never by section number (#887, #925)
 add_test( NAME reckless_design_note_citations
     COMMAND ${PYTHON_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/reckless/check_design_note_citations.py )
 add_test( NAME reckless_design_note_citations_self_test

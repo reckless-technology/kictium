@@ -238,8 +238,8 @@ MENU_DEF PcbMenuBar()
 {
     using M = MENU_DEF;
 
-    // The entries follow the Altium-style note, #pcb-sequences: the letter of an entry is the letter that follows the
-    // menu's own in the note's key sequence, so the key-sequence engine can read this tree.
+    // The entries follow altium-style-history.md#pcb-sequences: the letter of an entry is the letter that follows the
+    // menu's own in the key sequence, so the key-sequence engine can read this tree.
 
     M file = M::Submenu(
             _( "&File" ),

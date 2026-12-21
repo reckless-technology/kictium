@@ -25,11 +25,11 @@ class PCB_EDIT_FRAME;
 class PCB_SELECTION_TOOL;
 
 /**
- * The PCB editor's idle right-click menu, as a tree (Altium-style note,
- * 5.4 and 6.6, as Altium's own menu was captured). It has two forms, told apart by the selection: with nothing under
- * the cursor, routing, Place and the clipboard; over an object, a fixed order of submenus whose entries come and go
- * with the kind of object. Each node's condition is the one KiCad's own menu uses for the same action. A slot names a
- * submenu that the tools build at run time: the selection tool fills it with that menu.
+ * The PCB editor's idle right-click menu, as a tree (Altium-style note, #menus-as-data; Altium's own menu as it was
+ * captured is altium-style-history.md#right-click-menus). It has two forms, told apart by the selection: with nothing
+ * under the cursor, routing, Place and the clipboard; over an object, a fixed order of submenus whose entries come and
+ * go with the kind of object. Each node's condition is the one KiCad's own menu uses for the same action. A slot names
+ * a submenu that the tools build at run time: the selection tool fills it with that menu.
  *
  * Built on each call, so the labels follow the language. Both arguments may be null, as in a test: conditions that read
  * the frame or the tool then answer false.

@@ -1,10 +1,11 @@
 # The Altium-style's hotkeys, in the format of a user.hotkeys file: action name, key, alternate
-# key, separated by tabs. A line that starts with # is a comment. See docs/reckless/altium-style.md, 5.2, 5.3
-# and 6. Names are registered action names.
+# key, separated by tabs. A line that starts with # is a comment. See docs/reckless/altium-style.md#hotkey-layers and
+# #key-sequences; the tables these keys were made from are in altium-style-history.md#mapping-tables-history. Names are
+# registered action names.
 #
 # A key bound here is taken: an action not named here loses it as a compiled default. It is taken in the scope of the
-# action that binds it: a common.* action is in every editor, so its key is taken in every editor, and an eeschema.* or
-# pcbnew.* action takes its key in that editor only. A key that means one thing in the schematic editor and another in
+# action that binds it: a common.* action is in every editor, so its key is taken in every editor, and a sch.* or
+# pcb.* action takes its key in that editor only. A key that means one thing in the schematic editor and another in
 # the PCB editor is therefore bound by two editor-prefixed actions.
 #
 # What is left out, and why:
@@ -13,15 +14,15 @@
 #   - Ctrl+Shift+G: the schematic toggles the visible grid and the PCB editor the grid overrides, the same clash. The
 #     PCB editor's is its stock key; the schematic's is the sequence V G V.
 #   - Right-click and Esc in a command: right-click is the input.right_click_cancels setting, Esc is KiCad's own.
-#   - The in-command keys (Space, Shift+Space, L, X, Y and Tab, and the router's and the length tuner's) are bound below to
-#     context actions and aliases, which act only while the command they belong to runs; with no command running, those keys mean what they mean idle.
-#   - Routing keys that Altium has and KiCad's router has no action for: `6` (via type) and `5` (the differential pair's via
-#     pattern) (5.8, as built).
-#   - Anything that needs a new action and is not built yet: in-place editing.
-#   - Ctrl+Space, the flip of the corner of the wires being dragged: the drag builds its corners as the pointer moves and
-#     keeps no posture to flip (docs/reckless/altium-style.md, 5.9, as built).
+#   - The in-command keys (Space, Shift+Space, L, X, Y and Tab, and the router's and the length tuner's) are bound below
+#     to context actions and aliases, which act only while the command they belong to runs; with no command running,
+#     those keys mean what they mean idle.
+#   - Routing keys that Altium has and KiCad's router has no action for: `6` (via type) and `5` (the differential pair's
+#     via pattern) (altium-style.md#not-built).
+#   - Ctrl+Space, the flip of the corner of the wires being dragged: the drag builds its corners as the pointer moves
+#     and keeps no posture to flip (altium-style.md#not-built).
 #
-# Roots of the key sequences: the letter is typed first, then the letters of the entries it leads to (6.1 and 6.3).
+# Roots of the key sequences: the letter is typed first, then the letters of the entries it leads to (the menu trees).
 common.Sequence.place	P
 common.Sequence.edit	E
 common.Sequence.move	M
@@ -40,7 +41,7 @@ sch.Sequence.zoom	Z
 pcb.Sequence.route	U
 pcb.Sequence.nets	N
 #
-# Direct keys of both editors (6.2 and 6.4)
+# Direct keys of both editors (altium-style-history.md#schematic-keys and #pcb-keys)
 common.Control.toggleUnits	Q
 common.Control.zoomCenter	Home
 common.Control.zoomRedraw	End
@@ -59,8 +60,9 @@ common.Control.cursorDownFast	Shift+Down
 common.Control.cursorLeftFast	Shift+Left
 common.Control.cursorRightFast	Shift+Right
 common.Interactive.duplicate	Ctrl+R
-# Nudge (5.9, step 9): the selection one grid step, Shift+Ctrl ten. They take Ctrl+arrows from the cursor-fast actions
-# (stock Ctrl+arrows), which this table has on Shift+arrows. Schematic, symbol, PCB and footprint editors act on them.
+# Nudge (altium-style.md#schematic): the selection one grid step, Shift+Ctrl ten. They take Ctrl+arrows from the
+# cursor-fast actions (stock Ctrl+arrows), which this table has on Shift+arrows. Schematic, symbol, PCB and footprint
+# editors act on them.
 common.Interactive.nudgeUp	Ctrl+Up
 common.Interactive.nudgeDown	Ctrl+Down
 common.Interactive.nudgeLeft	Ctrl+Left
@@ -75,14 +77,15 @@ common.Control.showProperties	F11
 common.Interactive.search	Shift+F12
 common.Control.highContrastModeCycle	Shift+S
 common.Control.magneticSnapToggle	Shift+E
-# The key list: the context menu of the running command at the cursor, with the keys of its commands (5.5)
+# The key list: the context menu of the running command at the cursor, with the keys of its commands
+# (altium-style.md#in-command-keys)
 common.Control.showToolContextMenu	Shift+F1	`
 #
 # Align, direct keys (#225), as recorded in Altium: Shift+Ctrl+L, R, T, B for the four edges, H and V for distributing.
-# Altium has no direct keys for the centers. The keys were stock KiCad's for Bezier, Orthogonal Dimension, Paste Special and others, which lose
-# them in the PCB editor. Ctrl+H is Select
-# Connected Copper and Ctrl+B Select Board Shape and Contents in the PCB editor; neither does anything alone in
-# the schematic editor, so its Ctrl+H (the hierarchy navigator, stock) is left alone.
+# Altium has no direct keys for the centers. The keys were stock KiCad's for Bezier, Orthogonal Dimension, Paste Special
+# and others, which lose them in the PCB editor. Ctrl+H is Select Connected Copper and Ctrl+B Select Board Shape and
+# Contents in the PCB editor; neither does anything alone in the schematic editor, so its Ctrl+H (the hierarchy
+# navigator, stock) is left alone.
 pcb.AlignAndDistribute.alignLeft	Ctrl+Shift+L
 pcb.AlignAndDistribute.alignRight	Ctrl+Shift+R
 pcb.AlignAndDistribute.alignTop	Ctrl+Shift+T
@@ -96,16 +99,17 @@ pcb.InteractiveSelection.SelectBoard	Ctrl+B
 sch.Align.alignBottom	Ctrl+Shift+B
 sch.AlignToGrid	Ctrl+Shift+D
 #
-# Schematic editor (6.2)
+# Schematic editor (altium-style-history.md#schematic-keys)
 sch.InteractiveDrawingLineWireBus.drawWires	Ctrl+W
 sch.InteractiveDrawingLineWireBus.switchPosture	Space
 sch.EditorControl.clearHighlight	Shift+C
-# Cross Select Mode (#301), Altium's Shift+Ctrl+X in both editors, and its Reposition option (Ctrl+Shift+Y). Shift+Ctrl+X
-# was Place Vias in stock KiCad's PCB editor (Altium has Place > Via on P V, which is on that sequence here).
+# Cross Select Mode (#301), Altium's Shift+Ctrl+X in both editors, and its Reposition option (Ctrl+Shift+Y).
+# Shift+Ctrl+X was Place Vias in stock KiCad's PCB editor (Altium has Place > Via on P V, which is on that sequence
+# here).
 common.Control.crossSelectMode	Ctrl+Shift+X
 common.Control.crossSelectReposition	Ctrl+Shift+Y
-# In-command keys of the placement and move loops: context aliases that forward to the real action (5.5). Where a
-# key is also the root of a sequence (X), the command that is running wins.
+# In-command keys of the placement and move loops: context aliases that forward to the real action
+# (altium-style.md#in-command-keys). Where a key is also the root of a sequence (X), the command that is running wins.
 sch.InteractiveMove.rotateCCWWhileMoving	Space
 sch.InteractiveMove.rotateCWWhileMoving	Shift+Space
 sch.InteractiveMove.mirrorHWhileMoving	X
@@ -119,14 +123,15 @@ sch.InteractiveDrawing.propertiesWhilePlacing	Tab
 # Tab held "next net item" in KiCad; here it is properties, and the command is in Edit > Select (E S N)
 sch.EditorControl.nextNetItem	
 #
-# In-place text editing (5.9, step 11): F2 opens the box over the text of the one selected field, label or text. It was
-# Zoom Out in stock KiCad, which this table has on PgDn, so it is free; it does nothing with nothing selected, with
-# several items, or with an item whose text has a dialog of its own, and the setting input.in_place_editing gates it.
+# In-place text editing (altium-style.md#schematic): F2 opens the box over the text of the one selected field, label or
+# text. It was Zoom Out in stock KiCad, which this table has on PgDn, so it is free; it does nothing with nothing
+# selected, with several items, or with an item whose text has a dialog of its own, and the setting
+# input.in_place_editing gates it.
 sch.InteractiveEdit.editTextInPlace	F2
 # Find Similar Objects (Altium's Shift+F)
 sch.EditorControl.findSimilar	Shift+F
 #
-# PCB editor (6.4)
+# PCB editor (altium-style-history.md#pcb-keys)
 pcb.EditorControl.clearHighlight	Shift+C
 # Find Similar Objects. It was Attempt Finish Selected (autoroute) in stock KiCad, which Altium has on Shift+F only
 # while routing, as follow mode (below)
@@ -135,33 +140,34 @@ pcb.Control.flipBoard	Ctrl+F
 pcb.Control.netColorOverrideToggle	F5
 pcb.Control.layerNext	Num Pad *
 pcb.Control.layerPrev	Shift+Num Pad *
-# Views (5.7). L and Ctrl+D show the Appearance panel with the focus on its Layers or Objects tab; L typed in the panel
-# gives the focus back to the canvas. L is also the in-command flip key below, which wins while a move or a placement
-# runs. [ and ] step the mask level (the high-contrast dimming factor), also the net highlight's. G opens the grid list
-# at the cursor; the common.Control.gridNext above, which also holds G, loses it in the PCB editors (a pcbnew. action
-# takes its key there). Ctrl+D was Duplicate, which is Ctrl+R here.
+# Views (altium-style.md#pcb-views). L and Ctrl+D show the Appearance panel with the focus on its Layers or Objects tab;
+# L typed in the panel gives the focus back to the canvas. L is also the in-command flip key below, which wins while a
+# move or a placement runs. [ and ] step the mask level (the high-contrast dimming factor), also the net highlight's. G
+# opens the grid list at the cursor; the common.Control.gridNext above, which also holds G, loses it in the PCB editors
+# (a pcbnew. action takes its key there). Ctrl+D was Duplicate, which is Ctrl+R here.
 pcb.Control.showAppearanceLayers	L
 pcb.Control.showAppearanceObjects	Ctrl+D
 pcb.Control.maskLevelDown	[
 pcb.Control.maskLevelUp	]
 pcb.Control.showGridMenu	G
-# Browse Violations (design 5.5, piece C6): Shift+V shows the Messages panel on the design rule violations. The key was the
-# layer pair presets' cycle (pcb.Control.layerPairPresetCycle), which loses it; while a route is on the stack the
+# Browse Violations (design 5.5, piece C6): Shift+V shows the Messages panel on the design rule violations. The key was
+# the layer pair presets' cycle (pcb.Control.layerPairPresetCycle), which loses it; while a route is on the stack the
 # router's own ShowViaSizeMenu below still has Shift+V.
 pcb.DRCTool.browseViolations	Shift+V
-# Heads-up display (5.7, step 8). Shift+H shows or hides it and Shift+G makes it follow the cursor, which takes the
-# key from gridPrev in the PCB editors; the schematic keeps it. Insert zeroes the delta through
-# pcb.Control.resetHeadsUpDelta, which runs common.Control.resetLocalCoords. That action is common.*, so binding
-# it here would take Insert in the schematic as well (its Repeat Last Item). Its Space was already lost in the PCB
-# editors to the in-command rotate keys below. The PCB editors lose Insert on Create Corner (the point editor),
-# which stays in its context menu; the in-command Insert of the drawing tools is not a profile key yet (6.7).
+# Heads-up display (altium-style.md#pcb-views). Shift+H shows or hides it and Shift+G makes it follow the cursor, which
+# takes the key from gridPrev in the PCB editors; the schematic keeps it. Insert zeroes the delta through
+# pcb.Control.resetHeadsUpDelta, which runs common.Control.resetLocalCoords. That action is common.*, so binding it here
+# would take Insert in the schematic as well (its Repeat Last Item). Its Space was already lost in the PCB editors to
+# the in-command rotate keys below. The PCB editors lose Insert on Create Corner (the point editor), which stays in its
+# context menu; the in-command Insert of the drawing tools is not bound (altium-style-history.md#keys-by-command).
 pcb.Control.toggleHeadsUp	Shift+H
 pcb.Control.toggleHeadsUpFollow	Shift+G
 pcb.Control.resetHeadsUpDelta	Ins
 # Jump > Absolute Origin and Current Origin, as in Altium; the PCB editor loses Ctrl+Home on Zoom to All Objects (V F)
 pcb.Jump.absoluteOrigin	Ctrl+Home
 pcb.Jump.currentOrigin	Ctrl+End
-# In-command keys of the move and placement loops (5.5), and the router's width and via editor
+# In-command keys of the move and placement loops (altium-style.md#in-command-keys), and the router's width and via
+# editor
 pcb.InteractiveEdit.rotateCcwWhileMoving	Space
 pcb.InteractiveEdit.rotateCwWhileMoving	Shift+Space
 pcb.InteractiveEdit.flipWhileMoving	L
@@ -177,21 +183,22 @@ pcb.InteractiveDrawing.rotateCcwWhilePlacing	Space
 pcb.InteractiveDrawing.rotateCwWhilePlacing	Shift+Space
 pcb.InteractiveDrawing.flipWhilePlacing	L
 pcb.InteractiveDrawing.propertiesWhilePlacing	Tab
-# The length tuner's keys (5.8, step 5): `,` and `.` step the amplitude down and up, `3` and `4` the spacing down and up, and
-# `1` and `2` the miter, which is the corner radius percentage of the meander settings, down and up. The aliases are context
-# actions of the drawing tool, which runs the tuner, and act while it is on the stack; the keys of the stock tuner actions
-# (`1` to `4`, global) are taken by this table and by the router's keys below. Idle, 3 is the 3D viewer.
+# The length tuner's keys (altium-style.md#routing): `,` and `.` step the amplitude down and up, `3` and `4` the spacing
+# down and up, and `1` and `2` the miter, which is the corner radius percentage of the meander settings, down and up.
+# The aliases are context actions of the drawing tool, which runs the tuner, and act while it is on the stack; the keys
+# of the stock tuner actions (`1` to `4`, global) are taken by this table and by the router's keys below. Idle, 3 is the
+# 3D viewer.
 pcb.InteractiveDrawing.amplDecreaseWhileTuning	,
 pcb.InteractiveDrawing.amplIncreaseWhileTuning	.
 pcb.InteractiveDrawing.spacingDecreaseWhileTuning	3
 pcb.InteractiveDrawing.spacingIncreaseWhileTuning	4
 pcb.InteractiveDrawing.miterDecreaseWhileTuning	1
 pcb.InteractiveDrawing.miterIncreaseWhileTuning	2
-# The router's keys while routing (5.8, step 5). The first group is bound to the router's own context actions, which act
-# only while the router is on the stack and so leave the key what it means idle: Space and Shift+Space turn the corner
-# (the posture and the corner mode), 2 places a via and stays on the layer, as Altium's does (the via's other side is not followed; V and Ctrl+L
-# place a via that continues on the paired layer), 9 continues
-# from the other end, and Ctrl+L picks the layer for a via. The second group are aliases of global actions: Shift+R cycles
+# The router's keys while routing (altium-style.md#routing). The first group is bound to the router's own context
+# actions, which act only while the router is on the stack and so leave the key what it means idle: Space and
+# Shift+Space turn the corner (the posture and the corner mode), 2 places a via and stays on the layer, as Altium's does
+# (the via's other side is not followed; V and Ctrl+L place a via that continues on the paired layer), 9 continues from
+# the other end, and Ctrl+L picks the layer for a via. The second group are aliases of global actions: Shift+R cycles
 # the router mode, 3 and 4 step to the next track width and via size, and numpad + and - (and + and -) change layer,
 # inserting a via, where idle they step through every visible layer (below). Backspace (undo the segment), Enter (click)
 # and Tab (the size dialog, above) are the keys KiCad has already, and are not bound here.
@@ -204,17 +211,17 @@ pcb.InteractiveRouter.ToggleLookAhead	1
 pcb.InteractiveRouter.ToggleLoopRemoval	Shift+D
 pcb.InteractiveRouter.ShowTrackWidthMenu	Shift+W
 pcb.InteractiveRouter.ShowViaSizeMenu	Shift+V
-# Shift+G shows or hides the net length in the heads-up display's routing line, Ctrl+Shift+G steps the optimizer effort (off,
-# weak, strong) and Shift+A finishes the route and hands over to the length tuner (5.8). Idle, Shift+G is the heads-up display
-# following the cursor and Ctrl+Shift+G the grid overrides, both bound again below and above: these act only while a route
-# runs, and with the router on the stack and no route they run the idle action themselves
+# Shift+G shows or hides the net length in the heads-up display's routing line, Ctrl+Shift+G steps the optimizer effort
+# (off, weak, strong) and Shift+A finishes the route and hands over to the length tuner. Idle, Shift+G is the heads-up
+# display following the cursor and Ctrl+Shift+G the grid overrides, both bound again below and above: these act only
+# while a route runs, and with the router on the stack and no route they run the idle action themselves
 pcb.InteractiveRouter.ToggleLengthGauge	Shift+G
 pcb.InteractiveRouter.CycleGlossEffort	Ctrl+Shift+G
 pcb.InteractiveRouter.StartAccordion	Shift+A
-# Subnet swapping (5.8, #218 piece 2): Shift+C turns it on and off and Shift+T makes the route head for the next nearest
-# unconnected item of its net. Idle, Shift+C is clear highlight (bound again above) and Shift+T has no meaning, so with the
-# router on the stack and no route running Shift+C does the idle thing. Shift+6 steps the differential pair's gap and
-# Shift+B its width and gap together, while a pair is routed; neither means anything idle
+# Subnet swapping (altium-style.md#routing, #218): Shift+C turns it on and off and Shift+T makes the route head for the
+# next nearest unconnected item of its net. Idle, Shift+C is clear highlight (bound again above) and Shift+T has no
+# meaning, so with the router on the stack and no route running Shift+C does the idle thing. Shift+6 steps the
+# differential pair's gap and Shift+B its width and gap together, while a pair is routed; neither means anything idle
 pcb.InteractiveRouter.ToggleSubnetSwapping	Shift+C
 pcb.InteractiveRouter.SwapTargetSubnet	Shift+T
 pcb.InteractiveRouter.CycleDiffPairGap	Shift+6
@@ -225,35 +232,36 @@ pcb.InteractiveRouter.trackWidthIncWhileRouting	3
 pcb.InteractiveRouter.viaSizeIncWhileRouting	4
 pcb.InteractiveRouter.layerNextWhileRouting	Num Pad +	+
 pcb.InteractiveRouter.layerPrevWhileRouting	Num Pad -	-
-# Idle, + and - (numpad or not) walk every visible layer, copper or not, as the layer tab bar lists them; the numpad * and
-# Shift+* keys above walk the copper layers
+# Idle, + and - (numpad or not) walk every visible layer, copper or not, as the layer tab bar lists them; the numpad *
+# and Shift+* keys above walk the copper layers
 pcb.Control.layerNextVisible	Num Pad +	+
 pcb.Control.layerPrevVisible	Num Pad -	-
-# What the keys above would take from an idle editor stays where it was: a key bound here is taken from every action of the
-# editor that has it, and these are the actions that had Shift+R, Shift+W, Ctrl+L and 9. (Shift+V, the layer pair
-# presets' cycle, goes to Browse Violations above and is not given back. The footprint editor's Ctrl+L, which focuses the
-# library tree search, is taken and not given back.)
+# What the keys above would take from an idle editor stays where it was: a key bound here is taken from every action of
+# the editor that has it, and these are the actions that had Shift+R, Shift+W, Ctrl+L and 9. (Shift+V, the layer pair
+# presets' cycle, goes to Browse Violations above and is not given back. The footprint editor's Ctrl+L, which focuses
+# the library tree search, is taken and not given back.)
 pcb.InteractiveEdit.rotateCw	Shift+R
 pcb.EditorControl.trackWidthDec	Shift+W
 pcb.LengthTuner.Settings	Ctrl+L
 pcb.LengthTuner.TuneDiffPairSkew	9
-# Shift+B was Place Design Block, which keeps it idle while the router's Shift+B (the pair's width and gap) acts only in a route
+# Shift+B was Place Design Block, which keeps it idle while the router's Shift+B (the pair's width and gap) acts only in
+# a route
 pcb.InteractiveDrawing.placeDesignBlock	Shift+B
 pcb.InteractiveRouter.CustomTrackViaSize	Tab
 # Tab held "skip" while moving footprints one by one; it is in that command's right-click menu
 pcb.InteractiveEdit.skip	
 pcb.InteractiveRouter.OptimizeSelected	Ctrl+Alt+G
 pcb.InteractiveRouter.SingleTrack	Ctrl+W
-# Ctrl+W was the router's corner-style switch, which step 5 rebinds; no key until then, so it cannot fight the above
+# Ctrl+W was the router's corner-style switch; the corner mode is Shift+Space above, so this has no key
 pcb.InteractiveRouter.SwitchRounding45	
 #
-# 3D viewer (5.10, step 10; 6.5). 3 shows the viewer from the PCB and the footprint editors, and 2 raises the editor
-# from the viewer. 3 is common.* because the show-3D-viewer action is, so it is taken in every editor, and the router
-# and the length tuner have their own 3 above. The key runs only with no command running
-# (the idle-key condition), so routing and tuning keep theirs. The viewer's own keys are in its own scope,
-# 3DViewer., and are taken there only: 0 top, 9 a quarter turn about Z, 8 isometric, Ctrl+F flip. PgUp and PgDn zoom the
-# viewer too, through common.Control.zoomIn and zoomOut above. Alt+3, the stock key of the 3D viewer, is gone in this
-# profile.
+# 3D viewer (altium-style.md#three-d-viewer; altium-style-history.md#three-d-keys). 3 shows the viewer from the PCB and
+# the footprint editors, and 2 raises the editor from the viewer. 3 is common.* because the show-3D-viewer action is, so
+# it is taken in every editor, and the router and the length tuner have their own 3 above. The key runs only with no
+# command running (the idle-key condition), so routing and tuning keep theirs. The viewer's own keys are in its own
+# scope, 3DViewer., and are taken there only: 0 top, 9 a quarter turn about Z, 8 isometric, Ctrl+F flip. PgUp and PgDn
+# zoom the viewer too, through common.Control.zoomIn and zoomOut above. Alt+3, the stock key of the 3D viewer, is gone
+# in this profile.
 common.Control.show3DViewer	3
 # Board Planning Mode (#292): 1 enters it and 2 goes back to the 2D layout, as in Altium. Both are pcb.Control actions,
 # so they are taken in the PCB editor only, and idle: while routing the router's own 1 (look-ahead) and 2 (via) are
@@ -267,10 +275,11 @@ pcb.Control.layoutMode2D	2
 3DViewer.Control.viewIsometric	8
 3DViewer.Control.flipView	Ctrl+F
 #
-# Panel keys (5.11, step 12). F11 (Properties) and Shift+F12 (Search) are bound with the common keys above. F12 shows or
-# hides the selection filter, F4 hides every panel or shows them again, and Shift+F5 moves the focus between the last
-# panel used and the canvas. All three are common.* actions, so they are taken in every editor; the editors without a
-# panel to act on do nothing. F4 was Center on Cursor, which this table has on Home, and the others were free.
+# Panel keys (altium-style.md#panels-and-toolbars). F11 (Properties) and Shift+F12 (Search) are bound with the common
+# keys above. F12 shows or hides the selection filter, F4 hides every panel or shows them again, and Shift+F5 moves the
+# focus between the last panel used and the canvas. All three are common.* actions, so they are taken in every editor;
+# the editors without a panel to act on do nothing. F4 was Center on Cursor, which this table has on Home, and the
+# others were free.
 common.Control.showSelectionFilter	F12
 common.Control.toggleAllPanes	F4
 common.Control.switchPanelFocus	Shift+F5

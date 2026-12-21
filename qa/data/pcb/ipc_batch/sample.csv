@@ -1,4 +1,4 @@
-# An IPC Compliant Footprints Batch Generator file (docs/reckless/altium-style.md 5.19).
+# An IPC Compliant Footprints Batch Generator file (docs/reckless/altium-style.md#ipc-footprint-wizard).
 # One footprint a row; the first line that is not a comment names the columns. Dimensions in millimeters.
 # The first four rows are the wizard's defaults for each family, which the tests compare with the wizard's own.
 Family,Name,Density,Type,Imperial,Metric,Package,Pins,PinsAcross,PinsDown,e,L_min,L_max,W_min,W_max,T_min,T_max,D_min,D_max,E1_min,E1_max,E_min,E_max,D1_min,D1_max,b_min,b_max,EP,D2,E2
