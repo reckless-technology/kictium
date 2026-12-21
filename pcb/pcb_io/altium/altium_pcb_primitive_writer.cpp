@@ -1300,9 +1300,13 @@ void WRITER::writeText( const BOARD_ITEM& aItem, const EDA_TEXT& aText, int aLay
     // down, and Altium draws such a text upside down, which reads as backwards. Altium places a string by the lower
     // left corner of its box, at the string's rotation: turned half a turn, the string takes the opposite corner of
     // the box for its anchor, and so covers the area it covered.
+    // KiCad also draws a footprint's text that keeps upright (the default) turned half a turn when its angle would
+    // read upside down (PCB_TEXT::GetDrawRotation), on a board and in a library alike. Altium has no such property and
+    // draws the angle in the record, so the record takes the angle KiCad draws.
     const double angleDegrees = EDA_ANGLE( angle ).Normalize().AsDegrees();
-    const bool   isTurned = !m_isBoard && ( aIsDesignator || aIsComment ) && !isMirrored && !isMultiline
-                            && angleDegrees > 90.0 + 1e-6 && angleDegrees <= 270.0 + 1e-6;
+    const bool   isKeptUpright = aText.IsKeepUpright() && aItem.GetParentFootprint();
+    const bool   isTurned = ( ( !m_isBoard && ( aIsDesignator || aIsComment ) ) || isKeptUpright ) && !isMirrored
+                            && !isMultiline && angleDegrees > 90.0 + 1e-6 && angleDegrees <= 270.0 + 1e-6;
 
 
     // KiCad draws the text on its own measure of the glyphs, which the reader copies; so the record is set to
