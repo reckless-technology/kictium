@@ -360,10 +360,15 @@ wxString SCH_IO_KICAD_SEXPR::SheetFileIdentity( const wxString& aParentFolder, c
             parts.push_back( part );
     }
 
-    wxString identity = joined.StartsWith( wxS( "/" ) ) ? wxS( "/" ) : wxString();
+    wxString identity = joined.StartsWith( wxS( "/" ) ) ? wxString( wxS( "/" ) ) : wxString();
 
     for( size_t index = 0; index < parts.size(); index++ )
-        identity += ( index ? wxS( "/" ) : wxEmptyString ) + parts[index];
+    {
+        if( index > 0 )
+            identity += wxS( "/" );
+
+        identity += parts[index];
+    }
 
     return identity;
 }
