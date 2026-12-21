@@ -73,6 +73,7 @@ enum class ALTIUM_PCB_LOSS
     ZONE_PAD_CONNECTION_DIFFERS,
     ZONE_CLEARANCE_DIFFERS,
     ZONE_WITHOUT_OWN_CLEARANCE,
+    BOARD_SHAPE_GENERATED,
     COUNT ///< not a kind: the number of kinds
 };
 
@@ -142,6 +143,8 @@ inline wxString AltiumPcbLossText( ALTIUM_PCB_LOSS aKind )
     case ALTIUM_PCB_LOSS::ZONE_CLEARANCE_DIFFERS: return wxS( "zone clearance other than the most common one" );
     case ALTIUM_PCB_LOSS::ZONE_WITHOUT_OWN_CLEARANCE:
         return wxS( "zone with no clearance of its own (it takes the one of the polygon rule)" );
+    case ALTIUM_PCB_LOSS::BOARD_SHAPE_GENERATED:
+        return wxS( "board with no outline (a board shape was generated: the box of the items and a 2 mm margin)" );
     case ALTIUM_PCB_LOSS::COUNT: break;
     }
 
