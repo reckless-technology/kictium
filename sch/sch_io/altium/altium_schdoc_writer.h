@@ -53,9 +53,9 @@ public:
     struct OPTIONS
     {
         /**
-         * The face every font of the document's font table names. Empty names none: the importer then draws text where
-         * the file says and does not emulate the face's metrics, which is what makes text positions round trip
-         * exactly. Altium's own files always name a face.
+         * The face of the document's fonts. Empty is Altium's system font, Arial: every font of the table is named, as
+         * in Altium's own files, and the writer places text so that the importer, which draws it by the face's
+         * metrics, puts it back where it was.
          */
         wxString m_fontFace;
 

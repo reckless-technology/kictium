@@ -7348,6 +7348,18 @@ CASE_INSENSITIVE_MAP<LIB_SYMBOL*> SCH_IO_ALTIUM::ParseLibFile( const ALTIUM_COMP
                 result["SEQ"] = partSeqSplit[2];
             }
 
+            // Every pin record of Altium's own libraries ends with the pin's default value, a string that is most
+            // often empty. A record that stops short of it is one Altium Designer cannot read ("Error
+            // Reading/Writing", #941), so it is not read here either.
+            try
+            {
+                result["DEFAULTVALUE"] = binreader.ReadShortPascalString();
+            }
+            catch( const std::out_of_range& )
+            {
+                THROW_IO_ERROR( _( "A pin record of the library ends before its default value." ) );
+            }
+
             return result;
         };
 

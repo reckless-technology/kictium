@@ -92,6 +92,12 @@ constexpr int RECORD_IMPLEMENTATION = 45;
 
 constexpr int DEFAULT_ALTIUM_COLOR = 0x000080; // Altium's dark red, the colour of a library body
 
+/// Altium's system font, the face a font that names none of its own is drawn in
+constexpr const char* SYSTEM_FONT_FACE = "Arial";
+
+/// The owner part of an object that belongs to no part of a component: a parameter, or anything on the sheet itself
+constexpr int NO_PART = -1;
+
 
 struct SPLIT_COORDINATE
 {
@@ -685,7 +691,7 @@ public:
     void AddSheetShape( const SCH_SHAPE& aShape )
     {
         for( int mode : modesOf( aShape ) )
-            addShape( aShape, mode );
+            addShape( aShape, mode, NO_PART );
     }
 
     const std::vector<uint8_t>& Data() const { return m_data; }
@@ -734,7 +740,36 @@ private:
         m_recordCount++;
     }
 
-    static int ownerPart( int aUnit ) { return aUnit > 0 ? aUnit : -1; }
+    /**
+     * The parts a graphic or a text of the symbol is written in, one record each. Altium draws a component's graphic
+     * only in the part its OwnerPartId names, and none of its own files gives one an OwnerPartId of -1: a body
+     * written so is not drawn at all (#942). So an item KiCad draws in every unit is written once for each part.
+     */
+    std::vector<int> partsOf( const SCH_ITEM& aItem ) const
+    {
+        if( aItem.GetUnit() > 0 )
+            return { aItem.GetUnit() };
+
+        std::vector<int> parts;
+
+        for( int part = 1; part <= std::max( 1, m_symbol.GetUnitCount() ); part++ )
+            parts.push_back( part );
+
+        return parts;
+    }
+
+    /**
+     * The part a pin is written in. A pin cannot be written once for each part, which would give a part several pins
+     * of one number: one KiCad has in every unit of a symbol with several is in Altium's part zero, the part whose
+     * pins every part carries, and in a symbol with one unit it is in that part.
+     */
+    int pinPartOf( const SCH_PIN& aPin ) const
+    {
+        if( aPin.GetUnit() > 0 )
+            return aPin.GetUnit();
+
+        return m_symbol.GetUnitCount() > 1 ? 0 : 1;
+    }
 
     /// The display modes (body styles, from 0) an item is drawn in
     std::vector<int> modesOf( const SCH_ITEM& aItem ) const
@@ -793,12 +828,12 @@ private:
     /// True where the placement turns the symbol a quarter or three, which stands its text up or lays it down
     bool isQuarterTurned() const { return m_placement && m_placement->m_symbol->GetTransform().x1 == 0; }
 
-    void addOwner( TEXT_RECORD& aRecord, const SCH_ITEM& aItem, int aMode ) const
+    void addOwner( TEXT_RECORD& aRecord, int aPart, int aMode ) const
     {
         if( m_placement )
             aRecord.AddInt( "OwnerIndex", m_placement->m_componentIndex );
 
-        aRecord.AddInt( "OwnerPartId", ownerPart( aItem.GetUnit() ) );
+        aRecord.AddInt( "OwnerPartId", aPart );
 
         if( aMode != 0 )
             aRecord.AddInt( "OwnerPartDisplayMode", aMode );
@@ -809,7 +844,7 @@ private:
         int unitCount = std::max( 1, m_symbol.GetUnitCount() );
 
         TEXT_RECORD record( RECORD_COMPONENT );
-        record.AddString( "LibReference", m_name );
+        record.AddString( "LibReference", m_placement ? m_placement->m_libraryReference : m_name );
 
         wxString description = m_placement ? m_placement->m_symbol->GetField( FIELD_T::DESCRIPTION )->GetText()
                                            : m_symbol.GetDescription();
@@ -834,7 +869,6 @@ private:
             if( !m_placement->m_libraryNickname.IsEmpty() )
                 record.AddString( "SourceLibraryName", m_placement->m_libraryNickname + wxS( ".SchLib" ) );
 
-            record.AddString( "LibReference", m_placement->m_libraryReference );
             record.AddPoint( "Location.X", "Location.Y", place( VECTOR2I( 0, 0 ) ) );
 
             int  turns = 0;
@@ -871,11 +905,11 @@ private:
             const SCH_PIN& pin = static_cast<const SCH_PIN&>( item );
 
             for( int mode : modesOf( pin ) )
-                addPin( pin, mode );
+                addPin( pin, mode, pinPartOf( pin ) );
         }
     }
 
-    void addPin( const SCH_PIN& aPin, int aMode )
+    void addPin( const SCH_PIN& aPin, int aMode, int aPart )
     {
         // Altium's location is the end of the pin at the body; KiCad's the end that connects
         int      length = aPin.GetLength();
@@ -972,7 +1006,7 @@ private:
         {
             // A schematic document's pins are text records, with their fractions in the record
             TEXT_RECORD record( RECORD_PIN );
-            addOwner( record, aPin, aMode );
+            addOwner( record, aPart, aMode );
             record.AddInt( "FormalType", 1 );
 
             if( innerEdge )
@@ -997,7 +1031,7 @@ private:
         std::vector<uint8_t> payload;
         appendLittleEndian( payload, RECORD_PIN, 4 );
         payload.push_back( 0 );
-        appendLittleEndian( payload, static_cast<uint32_t>( ownerPart( aPin.GetUnit() ) ) & 0xFFFF, 2 );
+        appendLittleEndian( payload, static_cast<uint32_t>( aPart ) & 0xFFFF, 2 );
         payload.push_back( static_cast<uint8_t>( aMode ) );
         payload.push_back( static_cast<uint8_t>( innerEdge ) );
         payload.push_back( static_cast<uint8_t>( outerEdge ) );
@@ -1015,6 +1049,11 @@ private:
         appendShortString( payload, pinNumberToAltium( aPin.GetNumber() ) );
         appendShortString( payload, wxEmptyString ); // swap id group
         appendShortString( payload, wxS( "|&|" ) );  // part and sequence
+
+        // The default value, empty: every pin record of Altium's own libraries ends with it (36 bytes for a pin
+        // named and numbered with one character each), and a library whose pins stop short of it is one Altium
+        // Designer fails to load, "Error Reading/Writing" (#941)
+        appendShortString( payload, wxEmptyString );
 
         std::vector<uint8_t> block = binaryBlock( payload );
         m_data.insert( m_data.end(), block.begin(), block.end() );
@@ -1052,21 +1091,31 @@ private:
             const SCH_SHAPE& shape = static_cast<const SCH_SHAPE&>( item );
 
             for( int mode : modesOf( shape ) )
-                addShape( shape, mode );
+            {
+                for( int part : partsOf( shape ) )
+                    addShape( shape, mode, part );
+            }
         }
     }
 
-    void addShape( const SCH_SHAPE& aShape, int aMode )
+    void addShape( const SCH_SHAPE& aShape, int aMode, int aPart )
     {
         switch( aShape.GetShape() )
         {
         case SHAPE_T::RECTANGLE:
         {
             TEXT_RECORD record( RECORD_RECTANGLE );
-            addOwner( record, aShape, aMode );
-            // the importer reads a rectangle's position as Altium's corner and its end as the location
-            record.AddPoint( "Location.X", "Location.Y", place( aShape.GetEnd() ) );
-            record.AddPoint( "Corner.X", "Corner.Y", place( aShape.GetPosition() ) );
+            addOwner( record, aPart, aMode );
+
+            // Altium's rectangle runs from its location, the lower left corner, to its corner, the upper right, in
+            // every file of its own; KiCad's start and end can be any two opposite corners. Altium's y is up, so its
+            // lower edge is KiCad's greater y.
+            VECTOR2I first = place( aShape.GetPosition() );
+            VECTOR2I second = place( aShape.GetEnd() );
+            record.AddPoint( "Location.X", "Location.Y",
+                             VECTOR2I( std::min( first.x, second.x ), std::max( first.y, second.y ) ) );
+            record.AddPoint( "Corner.X", "Corner.Y",
+                             VECTOR2I( std::max( first.x, second.x ), std::min( first.y, second.y ) ) );
             addStrokeAndFill( record, aShape, true );
             addRecord( record );
             break;
@@ -1075,7 +1124,7 @@ private:
         case SHAPE_T::CIRCLE:
         {
             TEXT_RECORD record( RECORD_ELLIPSE );
-            addOwner( record, aShape, aMode );
+            addOwner( record, aPart, aMode );
             record.AddPoint( "Location.X", "Location.Y", place( aShape.GetCenter() ) );
             record.AddCoordinate( "Radius", aShape.GetRadius() );
             record.AddCoordinate( "SecondaryRadius", aShape.GetRadius() );
@@ -1108,7 +1157,7 @@ private:
             };
 
             TEXT_RECORD record( RECORD_ARC );
-            addOwner( record, aShape, aMode );
+            addOwner( record, aPart, aMode );
             record.AddPoint( "Location.X", "Location.Y", center );
             record.AddCoordinate( "Radius", aShape.GetRadius() );
             record.AddAngle( "StartAngle", angleOf( arcEnd ) );
@@ -1141,7 +1190,7 @@ private:
                     points.pop_back();
 
                 TEXT_RECORD record( RECORD_POLYGON );
-                addOwner( record, aShape, aMode );
+                addOwner( record, aPart, aMode );
                 addStrokeAndFill( record, aShape, true );
                 addVertices( record, points );
                 addRecord( record );
@@ -1149,7 +1198,7 @@ private:
             else if( points.size() == 2 )
             {
                 TEXT_RECORD record( RECORD_LINE );
-                addOwner( record, aShape, aMode );
+                addOwner( record, aPart, aMode );
                 record.AddPoint( "Location.X", "Location.Y", points[0] );
                 record.AddPoint( "Corner.X", "Corner.Y", points[1] );
                 addStrokeAndFill( record, aShape, false );
@@ -1159,7 +1208,7 @@ private:
             else
             {
                 TEXT_RECORD record( RECORD_POLYLINE );
-                addOwner( record, aShape, aMode );
+                addOwner( record, aPart, aMode );
                 addStrokeAndFill( record, aShape, false );
                 addLineStyle( record, aShape );
                 addVertices( record, points );
@@ -1172,7 +1221,7 @@ private:
         case SHAPE_T::BEZIER:
         {
             TEXT_RECORD record( RECORD_BEZIER );
-            addOwner( record, aShape, aMode );
+            addOwner( record, aPart, aMode );
             addStrokeAndFill( record, aShape, false );
             addVertices( record, { place( aShape.GetStart() ), place( aShape.GetBezierC1() ),
                                    place( aShape.GetBezierC2() ), place( aShape.GetEnd() ) } );
@@ -1232,35 +1281,42 @@ private:
 
             for( int mode : modesOf( text ) )
             {
-                ALTIUM_TEXT_STYLE style = styleOf( text, m_fonts.DefaultFace() );
-
-                TEXT_RECORD record( RECORD_LABEL );
-                addOwner( record, text, mode );
-                // The importer undoes a face's metrics only for a symbol that is neither turned nor mirrored
-                VECTOR2I anchor = isTurnedOrMirrored() ? textPosition( text )
-                                                       : anchorFor( SCH_IO_ALTIUM::TEXT_KIND::FREE_TEXT, text, style );
-
-                record.AddPoint( "Location.X", "Location.Y", place( anchor ) );
-
-                int orientation = altiumOrientation( text );
-
-                if( isQuarterTurned() )
-                    orientation = 1 - orientation;
-                else if( isHalfTurned() )
-                    orientation = ( orientation + 2 ) % 4; // Altium turns the text with the part and keeps it so
-
-                if( orientation )
-                    record.AddInt( "Orientation", orientation );
-
-                if( altiumJustification( text ) )
-                    record.AddInt( "Justification", altiumJustification( text ) );
-
-                record.AddInt( "Color", colorToAltium( text.GetTextColor() ) );
-                record.AddInt( "FontID", m_fonts.IdFor( style ) );
-                record.AddSpecialText( "Text", text.GetText() );
-                addRecord( record );
+                for( int part : partsOf( text ) )
+                    addText( text, mode, part );
             }
         }
+    }
+
+    void addText( const SCH_TEXT& aText, int aMode, int aPart )
+    {
+        ALTIUM_TEXT_STYLE style = styleOf( aText, m_fonts.DefaultFace() );
+
+        TEXT_RECORD record( RECORD_LABEL );
+        addOwner( record, aPart, aMode );
+
+        // The importer undoes a face's metrics only for a symbol that is neither turned nor mirrored
+        VECTOR2I anchor = isTurnedOrMirrored() ? textPosition( aText )
+                                               : anchorFor( SCH_IO_ALTIUM::TEXT_KIND::FREE_TEXT, aText, style );
+
+        record.AddPoint( "Location.X", "Location.Y", place( anchor ) );
+
+        int orientation = altiumOrientation( aText );
+
+        if( isQuarterTurned() )
+            orientation = 1 - orientation;
+        else if( isHalfTurned() )
+            orientation = ( orientation + 2 ) % 4; // Altium turns the text with the part and keeps it so
+
+        if( orientation )
+            record.AddInt( "Orientation", orientation );
+
+        if( altiumJustification( aText ) )
+            record.AddInt( "Justification", altiumJustification( aText ) );
+
+        record.AddInt( "Color", colorToAltium( aText.GetTextColor() ) );
+        record.AddInt( "FontID", m_fonts.IdFor( style ) );
+        record.AddSpecialText( "Text", aText.GetText() );
+        addRecord( record );
     }
 
     /**

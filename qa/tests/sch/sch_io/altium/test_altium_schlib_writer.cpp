@@ -30,6 +30,9 @@
 #include <sch/sch_io/altium/altium_schlib_writer.h>
 #include <sch/sch_io/altium/sch_io_altium.h>
 
+#include <compoundfilereader.h>
+#include <io/altium/altium_binary_parser.h>
+#include <io/altium/compound_file_writer.h>
 #include <ki_exception.h>
 #include <lib_symbol.h>
 #include <sch_field.h>
@@ -44,7 +47,9 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <cstdlib>
+#include <cstring>
 #include <iostream>
 #include <map>
 #include <memory>
@@ -104,6 +109,37 @@ std::string colorKey( const KIGFX::COLOR4D& aColor )
 }
 
 
+/**
+ * The unit a pin is in, as Altium can say it: one KiCad has in every unit of a symbol with a single unit is in that
+ * unit (Altium's part 1), and in a symbol with several it stays in every unit (Altium's part zero).
+ */
+int pinUnitOf( const SCH_PIN& aPin, const LIB_SYMBOL& aSymbol )
+{
+    if( aPin.GetUnit() == 0 && aSymbol.GetUnitCount() <= 1 )
+        return 1;
+
+    return aPin.GetUnit();
+}
+
+
+/**
+ * The units an item is drawn in: its own, or every unit for one KiCad draws in all of them. Altium has no part for a
+ * graphic that every part draws, so the writer gives each part a copy and the importer reads back one item per unit.
+ */
+std::vector<int> unitsOf( const SCH_ITEM& aItem, const LIB_SYMBOL& aSymbol )
+{
+    if( aItem.GetUnit() > 0 )
+        return { aItem.GetUnit() };
+
+    std::vector<int> units;
+
+    for( int unit = 1; unit <= std::max( 1, aSymbol.GetUnitCount() ); unit++ )
+        units.push_back( unit );
+
+    return units;
+}
+
+
 /// A symbol's pins in an order both sides share
 std::vector<const SCH_PIN*> sortedPins( const LIB_SYMBOL& aSymbol )
 {
@@ -113,11 +149,11 @@ std::vector<const SCH_PIN*> sortedPins( const LIB_SYMBOL& aSymbol )
         pins.push_back( static_cast<const SCH_PIN*>( &item ) );
 
     std::sort( pins.begin(), pins.end(),
-               []( const SCH_PIN* aLeft, const SCH_PIN* aRight )
+               [&]( const SCH_PIN* aLeft, const SCH_PIN* aRight )
                {
-                   return std::make_tuple( aLeft->GetUnit(), aLeft->GetBodyStyle(), aLeft->GetNumber(),
+                   return std::make_tuple( pinUnitOf( *aLeft, aSymbol ), aLeft->GetBodyStyle(), aLeft->GetNumber(),
                                            aLeft->GetPosition().x, aLeft->GetPosition().y, aLeft->GetName() )
-                          < std::make_tuple( aRight->GetUnit(), aRight->GetBodyStyle(), aRight->GetNumber(),
+                          < std::make_tuple( pinUnitOf( *aRight, aSymbol ), aRight->GetBodyStyle(), aRight->GetNumber(),
                                              aRight->GetPosition().x, aRight->GetPosition().y, aRight->GetName() );
                } );
 
@@ -173,7 +209,7 @@ void comparePins( const LIB_SYMBOL& aBefore, const LIB_SYMBOL& aAfter, COMPARISO
         if( ( a.GetNumberTextSize() > 0 ) != ( b.GetNumberTextSize() > 0 ) )
             aResult.Differ( "pin.numberShown" );
 
-        if( a.GetUnit() != b.GetUnit() )
+        if( pinUnitOf( a, aBefore ) != pinUnitOf( b, aAfter ) )
             aResult.Differ( "pin.unit" );
 
         if( a.GetBodyStyle() != b.GetBodyStyle() )
@@ -200,14 +236,22 @@ std::vector<GRAPHIC> graphicsOf( const LIB_SYMBOL& aSymbol )
 {
     std::vector<GRAPHIC> graphics;
 
+    auto addInEachUnit = [&]( GRAPHIC aGraphic, const SCH_ITEM& aItem )
+    {
+        for( int unit : unitsOf( aItem, aSymbol ) )
+        {
+            aGraphic.m_unit = unit;
+            graphics.push_back( aGraphic );
+        }
+    };
+
     for( const SCH_ITEM& item : aSymbol.GetDrawItems() )
     {
-        GRAPHIC graphic;
-        graphic.m_unit = item.GetUnit();
-        graphic.m_bodyStyle = item.GetBodyStyle();
-
         if( item.Type() == SCH_PIN_T )
             continue;
+
+        GRAPHIC graphic;
+        graphic.m_bodyStyle = item.GetBodyStyle();
 
         if( item.Type() == SCH_TEXT_T )
         {
@@ -220,14 +264,14 @@ std::vector<GRAPHIC> graphicsOf( const LIB_SYMBOL& aSymbol )
             graphic.m_style = std::to_string( text.GetHorizJustify() ) + "," + std::to_string( text.GetVertJustify() )
                               + "," + std::to_string( text.GetTextAngle().AsTenthsOfADegree() ) + ","
                               + colorKey( text.GetTextColor() ) + ( text.IsVisible() ? "" : ",hidden" );
-            graphics.push_back( graphic );
+            addInEachUnit( graphic, item );
             continue;
         }
 
         if( item.Type() != SCH_SHAPE_T )
         {
             graphic.m_kind = "other";
-            graphics.push_back( graphic );
+            addInEachUnit( graphic, item );
             continue;
         }
 
@@ -237,9 +281,15 @@ std::vector<GRAPHIC> graphicsOf( const LIB_SYMBOL& aSymbol )
         switch( shape.GetShape() )
         {
         case SHAPE_T::RECTANGLE:
+        {
+            // Two opposite corners: which two, and in which order, does not change the rectangle
+            VECTOR2I start = shape.GetPosition();
+            VECTOR2I end = shape.GetEnd();
             graphic.m_kind = "rectangle";
-            graphic.m_geometry = { shape.GetPosition().x, shape.GetPosition().y, shape.GetEnd().x, shape.GetEnd().y };
+            graphic.m_geometry = { std::min( start.x, end.x ), std::min( start.y, end.y ), std::max( start.x, end.x ),
+                                   std::max( start.y, end.y ) };
             break;
+        }
 
         case SHAPE_T::CIRCLE:
             graphic.m_kind = "circle";
@@ -274,7 +324,7 @@ std::vector<GRAPHIC> graphicsOf( const LIB_SYMBOL& aSymbol )
         graphic.m_style = std::to_string( stroke.GetWidth() ) + "," + colorKey( stroke.GetColor() ) + ","
                           + std::to_string( static_cast<int>( stroke.GetLineStyle() ) ) + ",fill"
                           + ( shape.IsSolidFill() ? "1," + colorKey( shape.GetFillColor() ) : "0" );
-        graphics.push_back( graphic );
+        addInEachUnit( graphic, item );
     }
 
     std::sort( graphics.begin(), graphics.end(),
@@ -654,6 +704,222 @@ void checkOnlyKnownLosses( const COMPARISON& aResult )
         BOOST_CHECK_MESSAGE( KNOWN_LOSSES.count( kind ), "difference " << kind << " x" << count );
 }
 
+
+/// One record of a library's stream: the properties of a text record, keys in upper case, or a binary record's bytes
+struct LIBRARY_RECORD
+{
+    bool                         m_isBinary = false;
+    std::map<wxString, wxString> m_properties;
+    std::string                  m_bytes;
+
+    wxString Value( const wxString& aKey ) const
+    {
+        auto found = m_properties.find( aKey );
+        return found == m_properties.end() ? wxString( wxS( "<none>" ) ) : found->second;
+    }
+
+    bool Has( const wxString& aKey ) const { return m_properties.count( aKey ) > 0; }
+
+    int Record() const { return m_isBinary ? 2 : wxAtoi( Value( wxS( "RECORD" ) ) ); }
+};
+
+
+/// The records of a stream of a compound file, in the file's order, each read as Altium lays it out
+std::vector<LIBRARY_RECORD> streamRecords( const ALTIUM_COMPOUND_FILE& aFile, const std::vector<std::string>& aPath )
+{
+    std::vector<LIBRARY_RECORD>     records;
+    const CFB::COMPOUND_FILE_ENTRY* entry = aFile.FindStream( aPath );
+
+    BOOST_REQUIRE_MESSAGE( entry, "no stream " << aPath.back() );
+
+    const CFB::CompoundFileReader& reader = aFile.GetCompoundFileReader();
+    std::string                    data( static_cast<size_t>( reader.GetStreamSize( entry ) ), '\0' );
+    reader.ReadFile( entry, 0, data.data(), data.size() );
+
+    size_t position = 0;
+
+    while( position + 4 <= data.size() )
+    {
+        uint32_t header = 0;
+        std::memcpy( &header, data.data() + position, 4 );
+
+        size_t length = header & 0xFFFFFF;
+        BOOST_REQUIRE( position + 4 + length <= data.size() );
+
+        LIBRARY_RECORD record;
+        record.m_isBinary = ( header >> 24 ) == 1;
+        record.m_bytes = data.substr( position + 4, length );
+
+        if( !record.m_isBinary )
+        {
+            std::string text = record.m_bytes.substr( 0, record.m_bytes.find( '\0' ) );
+            wxString    properties( text.c_str(), wxConvISO8859_1 );
+
+            for( const wxString& pair : wxSplit( properties, '|', '\0' ) )
+            {
+                if( pair.Contains( wxS( "=" ) ) )
+                    record.m_properties[pair.BeforeFirst( '=' ).Upper()] = pair.AfterFirst( '=' );
+            }
+        }
+
+        records.push_back( record );
+        position += 4 + length;
+    }
+
+    BOOST_CHECK_EQUAL( position, data.size() );
+    return records;
+}
+
+
+/// A binary pin record taken apart where it matters here: its owner part and what follows its part and sequence
+struct BINARY_PIN
+{
+    int         m_ownerPart = 0;
+    std::string m_afterPartAndSequence;
+};
+
+
+BINARY_PIN binaryPinOf( const std::string& aBytes )
+{
+    BINARY_PIN pin;
+    size_t     position = 4 + 1; // the record number, and a byte of nothing
+
+    BOOST_REQUIRE( aBytes.size() >= position + 2 );
+    int16_t ownerPart = 0;
+    std::memcpy( &ownerPart, aBytes.data() + position, 2 );
+    pin.m_ownerPart = ownerPart;
+    position += 2 + 1 + 4; // the owner part, the display mode, the four symbols
+
+    auto skipShortString = [&]()
+    {
+        BOOST_REQUIRE( position < aBytes.size() );
+        position += 1 + static_cast<uint8_t>( aBytes[position] );
+        BOOST_REQUIRE( position <= aBytes.size() );
+    };
+
+    skipShortString();             // description
+    position += 3 + 2 + 2 + 2 + 4; // formal type, electrical type, conglomerate, length, x, y, color
+
+    for( int i = 0; i < 4; i++ )
+        skipShortString(); // name, designator, swap group, part and sequence
+
+    pin.m_afterPartAndSequence = aBytes.substr( position );
+    return pin;
+}
+
+
+std::vector<char> bytesOfFile( const wxString& aPath )
+{
+    wxFFile file( aPath, wxS( "rb" ) );
+    BOOST_REQUIRE( file.IsOpened() );
+
+    std::vector<char> bytes( static_cast<size_t>( file.Length() ) );
+    BOOST_REQUIRE_EQUAL( file.Read( bytes.data(), bytes.size() ), bytes.size() );
+    return bytes;
+}
+
+
+/// Altium's 10 mil unit in KiCad's schematic unit; KiCad's y is down
+constexpr int ALTIUM_UNIT = 2540;
+
+
+VECTOR2I fromAltium( int aX, int aY )
+{
+    return VECTOR2I( aX * ALTIUM_UNIT, -aY * ALTIUM_UNIT );
+}
+
+
+/**
+ * The symbol of the Altium-authored reference library, Component_1, as KiCad holds it: a filled rectangle from
+ * (-10, -10) to (10, 20), two passive pins numbered and named 0 and 1, a line, a quarter arc and a filled triangle,
+ * in Altium's units of 10 mil. The body is in every unit, as KiCad's single-unit symbols usually have it, and the
+ * rectangle is stated from its upper right corner, which KiCad allows and Altium never writes.
+ */
+std::unique_ptr<LIB_SYMBOL> referenceSymbol( int aUnitCount = 1 )
+{
+    auto symbol = std::make_unique<LIB_SYMBOL>( wxS( "Component_1" ) );
+    symbol->SetUnitCount( aUnitCount, true );
+    symbol->GetReferenceField().SetText( wxS( "U" ) );
+    symbol->GetValueField().SetText( wxS( "Component_1" ) );
+
+    SCH_SHAPE* rectangle = new SCH_SHAPE( SHAPE_T::RECTANGLE, LAYER_DEVICE );
+    rectangle->SetPosition( fromAltium( 10, 20 ) );
+    rectangle->SetEnd( fromAltium( -10, -10 ) );
+    rectangle->SetFillMode( FILL_T::FILLED_WITH_COLOR );
+    rectangle->SetFillColor( KIGFX::COLOR4D( 1, 1, 176 / 255.0, 1 ) );
+    symbol->AddDrawItem( rectangle, false );
+
+    for( int i = 0; i < 2; i++ )
+    {
+        SCH_PIN* pin = new SCH_PIN( symbol.get() );
+        pin->SetNumber( wxString::Format( wxS( "%d" ), i ) );
+        pin->SetName( wxString::Format( wxS( "%d" ), i ) );
+        pin->SetType( ELECTRICAL_PINTYPE::PT_PASSIVE );
+        pin->SetLength( 30 * ALTIUM_UNIT );
+        pin->SetOrientation( PIN_ORIENTATION::PIN_RIGHT );
+        pin->SetPosition( fromAltium( -40, 10 - 10 * i ) );
+        pin->SetUnit( 1 );
+        symbol->AddDrawItem( pin, false );
+    }
+
+    SCH_SHAPE* line = new SCH_SHAPE( SHAPE_T::POLY, LAYER_DEVICE );
+    line->AddPoint( fromAltium( -10, -10 ) );
+    line->AddPoint( fromAltium( 10, -10 ) );
+    symbol->AddDrawItem( line, false );
+
+    SCH_SHAPE* arc = new SCH_SHAPE( SHAPE_T::ARC, LAYER_DEVICE );
+    arc->SetCenter( fromAltium( 0, 10 ) );
+    arc->SetStart( fromAltium( 6, 10 ) );
+    arc->SetEnd( fromAltium( 0, 16 ) );
+    symbol->AddDrawItem( arc, false );
+
+    SCH_SHAPE* triangle = new SCH_SHAPE( SHAPE_T::POLY, LAYER_DEVICE );
+    triangle->AddPoint( fromAltium( -10, 0 ) );
+    triangle->AddPoint( fromAltium( 10, 0 ) );
+    triangle->AddPoint( fromAltium( 0, -10 ) );
+    triangle->AddPoint( fromAltium( -10, 0 ) );
+    triangle->SetFillMode( FILL_T::FILLED_WITH_COLOR );
+    triangle->SetFillColor( KIGFX::COLOR4D( 192 / 255.0, 192 / 255.0, 192 / 255.0, 1 ) );
+    symbol->AddDrawItem( triangle, false );
+
+    return symbol;
+}
+
+
+/// Altium's own library: one symbol, Component_1, made in Altium Designer 21.7.2 from its defaults
+struct REFERENCE_LIBRARY
+{
+    REFERENCE_LIBRARY() :
+            m_bytes( bytesOfFile( dataFile( wxS( "altium-authored/ref-one-symbol.SchLib" ) ) ) ),
+            m_file( m_bytes.data(), m_bytes.size() )
+    {
+    }
+
+    std::vector<char>    m_bytes;
+    ALTIUM_COMPOUND_FILE m_file;
+};
+
+
+/// The writer's library of one symbol, as a compound file
+struct WRITTEN_LIBRARY
+{
+    explicit WRITTEN_LIBRARY( const LIB_SYMBOL& aSymbol )
+    {
+        std::vector<uint8_t> bytes = ALTIUM_SCHLIB_WRITER().Serialize( { &aSymbol } );
+        m_file = std::make_unique<ALTIUM_COMPOUND_FILE>( bytes.data(), bytes.size() );
+    }
+
+    std::unique_ptr<ALTIUM_COMPOUND_FILE> m_file;
+};
+
+
+/// True for the records that draw a symbol's body
+bool isGraphic( const LIBRARY_RECORD& aRecord )
+{
+    static const std::set<int> graphics = { 5, 6, 7, 8, 10, 11, 12, 13, 14 };
+    return !aRecord.m_isBinary && graphics.count( aRecord.Record() );
+}
+
 } // namespace
 
 
@@ -920,5 +1186,271 @@ BOOST_AUTO_TEST_CASE( LibrariesInADirectory )
     BOOST_CHECK_EQUAL( unwritable, 0 );
 }
 
+
+/*
+ * Against Altium's own library (#941). Altium Designer 21.7.2 would not load a library the writer made, "Error
+ * Reading/Writing", while the importer read it back without complaint. Each test below writes the reference library's
+ * symbol and holds one property of the result to what Altium wrote for it.
+ */
+
+
+/// Every pin record of Altium's ends with the pin's default value, an empty string: 36 bytes for this symbol's pins.
+/// The writer stopped after the part and sequence, two bytes short for these pins, one past Altium's layout.
+BOOST_AUTO_TEST_CASE( PinRecordsEndWithTheDefaultValueAsAltiumsDo )
+{
+    REFERENCE_LIBRARY           reference;
+    std::vector<LIBRARY_RECORD> altiumRecords = streamRecords( reference.m_file, { "Component_1", "Data" } );
+
+    std::vector<std::string> altiumPins;
+
+    for( const LIBRARY_RECORD& record : altiumRecords )
+    {
+        if( record.m_isBinary )
+            altiumPins.push_back( record.m_bytes );
+    }
+
+    BOOST_REQUIRE_EQUAL( altiumPins.size(), 2u );
+
+    for( const std::string& pin : altiumPins )
+    {
+        BOOST_CHECK_EQUAL( pin.size(), 36u );
+        BOOST_CHECK( binaryPinOf( pin ).m_afterPartAndSequence == std::string( 1, '\0' ) );
+    }
+
+    std::unique_ptr<LIB_SYMBOL> symbol = referenceSymbol();
+    WRITTEN_LIBRARY             written( *symbol );
+    std::vector<std::string>    writtenPins;
+
+    for( const LIBRARY_RECORD& record : streamRecords( *written.m_file, { "Component_1", "Data" } ) )
+    {
+        if( record.m_isBinary )
+            writtenPins.push_back( record.m_bytes );
+    }
+
+    BOOST_REQUIRE_EQUAL( writtenPins.size(), altiumPins.size() );
+
+    for( size_t i = 0; i < writtenPins.size(); i++ )
+    {
+        BOOST_CHECK_EQUAL( writtenPins[i].size(), altiumPins[i].size() );
+        BOOST_CHECK( binaryPinOf( writtenPins[i] ).m_afterPartAndSequence
+                     == binaryPinOf( altiumPins[i] ).m_afterPartAndSequence );
+    }
+}
+
+
+/// Every graphic of Altium's symbol, and every pin, belongs to part 1. The writer gave a graphic KiCad draws in every
+/// unit an OwnerPartId of -1, which Altium never writes and does not draw: the bodies were missing (#942).
+BOOST_AUTO_TEST_CASE( GraphicsBelongToAPartAsAltiumsDo )
+{
+    REFERENCE_LIBRARY  reference;
+    std::set<wxString> altiumParts;
+    int                altiumGraphics = 0;
+
+    for( const LIBRARY_RECORD& record : streamRecords( reference.m_file, { "Component_1", "Data" } ) )
+    {
+        if( isGraphic( record ) )
+        {
+            altiumParts.insert( record.Value( wxS( "OWNERPARTID" ) ) );
+            altiumGraphics++;
+        }
+        else if( record.m_isBinary )
+        {
+            BOOST_CHECK_EQUAL( binaryPinOf( record.m_bytes ).m_ownerPart, 1 );
+        }
+    }
+
+    BOOST_CHECK_EQUAL( altiumGraphics, 4 );
+    BOOST_CHECK( altiumParts == std::set<wxString>( { wxS( "1" ) } ) );
+
+    std::unique_ptr<LIB_SYMBOL> symbol = referenceSymbol();
+    WRITTEN_LIBRARY             written( *symbol );
+    std::set<wxString>          writtenParts;
+    int                         writtenGraphics = 0;
+
+    for( const LIBRARY_RECORD& record : streamRecords( *written.m_file, { "Component_1", "Data" } ) )
+    {
+        if( isGraphic( record ) )
+        {
+            writtenParts.insert( record.Value( wxS( "OWNERPARTID" ) ) );
+            writtenGraphics++;
+        }
+        else if( record.m_isBinary )
+        {
+            BOOST_CHECK_EQUAL( binaryPinOf( record.m_bytes ).m_ownerPart, 1 );
+        }
+    }
+
+    BOOST_CHECK_EQUAL( writtenGraphics, altiumGraphics );
+    BOOST_CHECK( writtenParts == altiumParts );
+
+    // With two units, a graphic of every unit is written once for each: no record is in no part
+    std::unique_ptr<LIB_SYMBOL> twoUnits = referenceSymbol( 2 );
+    WRITTEN_LIBRARY             writtenTwice( *twoUnits );
+    std::map<wxString, int>     graphicsByPart;
+
+    for( const LIBRARY_RECORD& record : streamRecords( *writtenTwice.m_file, { "Component_1", "Data" } ) )
+    {
+        if( isGraphic( record ) )
+            graphicsByPart[record.Value( wxS( "OWNERPARTID" ) )]++;
+    }
+
+    BOOST_CHECK( graphicsByPart == ( std::map<wxString, int>{ { wxS( "1" ), 4 }, { wxS( "2" ), 4 } } ) );
+}
+
+
+/// Altium's rectangle runs from its location, the lower left corner, to its corner, the upper right. The writer
+/// wrote KiCad's start and end as they were, so a rectangle drawn from its upper right came out inside out.
+BOOST_AUTO_TEST_CASE( RectanglesRunFromLowerLeftToUpperRightAsAltiumsDo )
+{
+    auto rectangleOf = []( const std::vector<LIBRARY_RECORD>& aRecords )
+    {
+        for( const LIBRARY_RECORD& record : aRecords )
+        {
+            if( !record.m_isBinary && record.Record() == 14 )
+                return record;
+        }
+
+        BOOST_FAIL( "no rectangle" );
+        return LIBRARY_RECORD();
+    };
+
+    REFERENCE_LIBRARY reference;
+    LIBRARY_RECORD    altium = rectangleOf( streamRecords( reference.m_file, { "Component_1", "Data" } ) );
+
+    // KiCad states a rectangle by any two opposite corners: a drawn one starts where the drag did. Each statement of
+    // the reference's rectangle is written as Altium wrote it.
+    const VECTOR2I upperRight = fromAltium( 10, 20 );
+    const VECTOR2I lowerLeft = fromAltium( -10, -10 );
+    const VECTOR2I upperLeft = fromAltium( -10, 20 );
+    const VECTOR2I lowerRight = fromAltium( 10, -10 );
+
+    for( const auto& [start, end] : std::vector<std::pair<VECTOR2I, VECTOR2I>>{ { upperRight, lowerLeft },
+                                                                                { lowerLeft, upperRight },
+                                                                                { upperLeft, lowerRight },
+                                                                                { lowerRight, upperLeft } } )
+    {
+        std::unique_ptr<LIB_SYMBOL> symbol = referenceSymbol();
+
+        for( SCH_ITEM& item : symbol->GetDrawItems() )
+        {
+            if( item.Type() == SCH_SHAPE_T && static_cast<SCH_SHAPE&>( item ).GetShape() == SHAPE_T::RECTANGLE )
+            {
+                static_cast<SCH_SHAPE&>( item ).SetPosition( start );
+                static_cast<SCH_SHAPE&>( item ).SetEnd( end );
+            }
+        }
+
+        WRITTEN_LIBRARY written( *symbol );
+        LIBRARY_RECORD  ours = rectangleOf( streamRecords( *written.m_file, { "Component_1", "Data" } ) );
+
+        for( const wxString& key : { wxS( "LOCATION.X" ), wxS( "LOCATION.Y" ), wxS( "CORNER.X" ), wxS( "CORNER.Y" ) } )
+        {
+            BOOST_CHECK_MESSAGE( ours.Value( key ) == altium.Value( key ),
+                                 key << ": " << ours.Value( key ) << ", Altium's " << altium.Value( key ) );
+        }
+    }
+}
+
+
+/// Altium's header weight is one more than the records of its symbols. The writer's was the records alone.
+BOOST_AUTO_TEST_CASE( HeaderWeighsAsAltiumsDoes )
+{
+    auto check = []( const ALTIUM_COMPOUND_FILE& aFile, const std::string& aWho )
+    {
+        std::vector<LIBRARY_RECORD> header = streamRecords( aFile, { "FileHeader" } );
+        BOOST_REQUIRE_EQUAL( header.size(), 1u );
+
+        size_t records = streamRecords( aFile, { "Component_1", "Data" } ).size();
+        BOOST_CHECK_MESSAGE(
+                header[0].Value( wxS( "WEIGHT" ) ) == wxString::Format( wxS( "%d" ), static_cast<int>( records ) + 1 ),
+                aWho << ": weight " << header[0].Value( wxS( "WEIGHT" ) ) << " for " << records << " records" );
+    };
+
+    REFERENCE_LIBRARY reference;
+    check( reference.m_file, "Altium" );
+
+    std::unique_ptr<LIB_SYMBOL> symbol = referenceSymbol();
+    WRITTEN_LIBRARY             written( *symbol );
+    check( *written.m_file, "writer" );
+}
+
+
+/// The importer refuses a pin record that stops before its default value, as Altium does: it read the writer's
+/// short records without complaint, which is how they went unnoticed
+BOOST_AUTO_TEST_CASE( ImporterRefusesAPinRecordAltiumCannotRead )
+{
+    std::unique_ptr<LIB_SYMBOL> symbol = referenceSymbol();
+    WRITTEN_LIBRARY             written( *symbol );
+
+    // The same library with each pin record stopping after its part and sequence, as the writer once wrote it
+    auto blockOf = []( const LIBRARY_RECORD& aRecord, size_t aLength )
+    {
+        std::vector<uint8_t> block;
+        uint32_t             header = static_cast<uint32_t>( aLength ) | ( aRecord.m_isBinary ? 1u << 24 : 0u );
+
+        for( int shift = 0; shift < 32; shift += 8 )
+            block.push_back( static_cast<uint8_t>( header >> shift ) );
+
+        block.insert( block.end(), aRecord.m_bytes.begin(), aRecord.m_bytes.begin() + aLength );
+        return block;
+    };
+
+    auto streamOf = [&]( const std::vector<std::string>& aPath, bool aIsShortened )
+    {
+        std::vector<uint8_t> stream;
+
+        for( const LIBRARY_RECORD& record : streamRecords( *written.m_file, aPath ) )
+        {
+            size_t length = record.m_bytes.size();
+
+            if( aIsShortened && record.m_isBinary )
+            {
+                BOOST_REQUIRE( binaryPinOf( record.m_bytes ).m_afterPartAndSequence.size() == 1 );
+                length--;
+            }
+
+            std::vector<uint8_t> block = blockOf( record, length );
+            stream.insert( stream.end(), block.begin(), block.end() );
+        }
+
+        return stream;
+    };
+
+    auto libraryWith = [&]( bool aIsShortened )
+    {
+        COMPOUND_FILE_WRITER file;
+        file.AddStream( "FileHeader", streamOf( { "FileHeader" }, false ) );
+        file.AddStorage( "Component_1" );
+        file.AddStream( "Component_1/Data", streamOf( { "Component_1", "Data" }, aIsShortened ) );
+        file.AddStream( "Storage", streamOf( { "Storage" }, false ) );
+
+        wxFileName path = tempLibrary( aIsShortened ? wxS( "kictium_short_pins" ) : wxS( "kictium_whole_pins" ) );
+        file.Write( path.GetFullPath() );
+        return path;
+    };
+
+    auto isRead = []( const wxFileName& aPath )
+    {
+        SCH_IO_ALTIUM            reader;
+        std::vector<LIB_SYMBOL*> symbols;
+        bool                     isReadable = true;
+
+        try
+        {
+            reader.EnumerateSymbolLib( symbols, aPath.GetFullPath() );
+        }
+        catch( const IO_ERROR& )
+        {
+            isReadable = false;
+        }
+
+        wxRemoveFile( aPath.GetFullPath() );
+        return isReadable && symbols.size() == 1;
+    };
+
+    // Rebuilt as it was, the library reads; with its pins short of their default value, it is refused
+    BOOST_CHECK( isRead( libraryWith( false ) ) );
+    BOOST_CHECK( !isRead( libraryWith( true ) ) );
+}
 
 BOOST_AUTO_TEST_SUITE_END()

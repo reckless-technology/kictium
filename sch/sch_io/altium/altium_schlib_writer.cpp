@@ -60,8 +60,9 @@ std::vector<uint8_t> ALTIUM_SCHLIB_WRITER::Serialize( const std::vector<const LI
         keys.push_back( key );
     }
 
-    // The header: a font table and the components
-    size_t recordTotal = 0;
+    // The header: a font table and the components. Altium's weight is one more than the records of all the
+    // components: 11 for its one-symbol reference library of 10 records, 21 for two symbols of 10 each
+    size_t recordTotal = 1;
 
     for( const std::unique_ptr<SYMBOL_WRITER>& writer : writers )
         recordTotal += writer->RecordCount();

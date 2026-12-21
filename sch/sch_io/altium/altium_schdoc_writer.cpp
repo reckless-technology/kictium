@@ -96,9 +96,6 @@ constexpr STANDARD_SHEET STANDARD_SHEETS[] = {
 /// The style Altium writes for a sheet of its own size, which for a custom one is the last it was based on
 constexpr int CUSTOM_SHEET_STYLE = 12;
 
-/// The face of Altium's system font, in which a text with no font of its own is drawn
-constexpr const char* SYSTEM_FONT_FACE = "Arial";
-
 /// The number of the sheet's system font, the first of its table
 constexpr int SYSTEM_FONT_ID = 1;
 
@@ -109,43 +106,42 @@ constexpr int LEGACY_TEMPLATE_LINE_COLOR = 16711680;
 constexpr int BORDER_MARGIN = 20;
 
 /// The sheet's system parameters in the order Altium writes them, with the KiCad title block field each takes ("" for
-/// none). A parameter that has no value says "*", which Altium fills in itself.
+/// none). A parameter that has no value says "*", as every one of Altium's own does until it is given one.
 struct SHEET_PARAMETER
 {
     const char* m_name;
     const char* m_variable;
-    bool        m_isSystem;              ///< Altium fills it in when the sheet has no value
     bool        m_isProjectOnly = false; ///< the sheet's own value is never written, only "use the project's"
 };
 
 constexpr SHEET_PARAMETER SHEET_PARAMETERS[] = {
-    { "CurrentTime", "", true },
-    { "CurrentDate", "", true },
-    { "Time", "", true },
-    { "Date", "ISSUE_DATE", true },
-    { "DocumentFullPathAndName", "", true },
-    { "DocumentName", "", true },
-    { "ModifiedDate", "", true },
-    { "ApprovedBy", "COMMENT8", true },
-    { "CheckedBy", "COMMENT7", true },
-    { "Author", "", true },
-    { "CompanyName", "COMPANY", true, true },
-    { "DrawnBy", "COMMENT6", true },
-    { "Engineer", "COMMENT9", true },
-    { "Organization", "COMPANY", false },
-    { "Address1", "COMMENT2", false },
-    { "Address2", "COMMENT3", false },
-    { "Address3", "COMMENT4", false },
-    { "Address4", "COMMENT5", false },
-    { "Title", "TITLE", false },
-    { "DocumentNumber", "COMMENT1", false },
-    { "Revision", "REVISION", false },
-    { "SheetNumber", "#", false },
-    { "SheetTotal", "##", false },
-    { "Rule", "", true },
-    { "ImagePath", "", true },
-    { "ProjectName", "", true },
-    { "Application_BuildNumber", "", true },
+    { "CurrentTime", "" },
+    { "CurrentDate", "" },
+    { "Time", "" },
+    { "Date", "ISSUE_DATE" },
+    { "DocumentFullPathAndName", "" },
+    { "DocumentName", "" },
+    { "ModifiedDate", "" },
+    { "ApprovedBy", "COMMENT8" },
+    { "CheckedBy", "COMMENT7" },
+    { "Author", "" },
+    { "CompanyName", "COMPANY", true },
+    { "DrawnBy", "COMMENT6" },
+    { "Engineer", "COMMENT9" },
+    { "Organization", "COMPANY" },
+    { "Address1", "COMMENT2" },
+    { "Address2", "COMMENT3" },
+    { "Address3", "COMMENT4" },
+    { "Address4", "COMMENT5" },
+    { "Title", "TITLE" },
+    { "DocumentNumber", "COMMENT1" },
+    { "Revision", "REVISION" },
+    { "SheetNumber", "#" },
+    { "SheetTotal", "##" },
+    { "Rule", "" },
+    { "ImagePath", "" },
+    { "ProjectName", "" },
+    { "Application_BuildNumber", "" },
 };
 
 /// Altium's name for the special string a KiCad drawing sheet variable stands for
@@ -188,6 +184,45 @@ wxString altiumDrawingSheetText( const wxString& aText )
 
     return altiumSpecialText( result );
 }
+
+/// The names an Altium special string reads: "='Rev: '+REVISION" reads REVISION. A text that is not one reads none.
+std::vector<wxString> specialStringNames( const wxString& aText )
+{
+    std::vector<wxString> names;
+
+    if( !aText.StartsWith( wxS( "=" ) ) )
+        return names;
+
+    wxString name;
+    bool     isQuoted = false;
+
+    for( size_t i = 1; i < aText.length(); i++ )
+    {
+        wxUniChar character = aText[i];
+
+        if( character == '\'' )
+        {
+            isQuoted = !isQuoted;
+        }
+        else if( !isQuoted && character == '+' )
+        {
+            if( !name.empty() )
+                names.push_back( name );
+
+            name.clear();
+        }
+        else if( !isQuoted )
+        {
+            name += character;
+        }
+    }
+
+    if( !name.empty() )
+        names.push_back( name );
+
+    return names;
+}
+
 
 /// Altium's default width of a port, in internal units: the importer takes the port's far end from it
 int portWidthFor( const wxString& aName )
@@ -371,7 +406,11 @@ private:
         return record.ToBlock();
     }
 
-    /// One of the sheet's own parameters: Altium states them with no owner and keeps them hidden
+    /**
+     * One of the sheet's own parameters: Altium states them with no owner and keeps them hidden. One with no value
+     * says "*", as all of Altium's own do until they are given one: a parameter with no text at all is one Altium
+     * does not resolve a special string to, and the title block showed "=ORGANIZATION" and the like (#942).
+     */
     void addSheetParameter( const wxString& aName, const wxString& aText )
     {
         TEXT_RECORD record( RECORD_PARAMETER );
@@ -381,9 +420,7 @@ private:
         record.AddInt( "FontID", 1 );
         record.AddBool( "IsHidden", true );
 
-        if( !aText.IsEmpty() )
-            record.AddString( "Text", aText );
-
+        record.AddString( "Text", aText.IsEmpty() ? wxString( wxS( "*" ) ) : aText );
         record.AddString( "Name", aName );
         record.AddRaw( "ReadOnlyState", "1" );
         addRecord( record );
@@ -459,6 +496,24 @@ private:
         return wxEmptyString;
     }
 
+    /// True where the sheet carries a parameter of the name: one of Altium's own or one of the project's text variables
+    bool isSheetParameter( const wxString& aName ) const
+    {
+        for( const SHEET_PARAMETER& parameter : SHEET_PARAMETERS )
+        {
+            if( aName.CmpNoCase( wxString::FromUTF8( parameter.m_name ) ) == 0 )
+                return true;
+        }
+
+        for( const auto& [name, value] : m_schematic.Project().GetTextVars() )
+        {
+            if( aName.CmpNoCase( name ) == 0 )
+                return true;
+        }
+
+        return false;
+    }
+
     /// Every title block field and text variable of the design as a sheet parameter, as Altium keeps them
     void addTitleBlock()
     {
@@ -470,11 +525,10 @@ private:
             wxString value = titleBlockValue( parameter.m_variable );
             value.Trim( true ).Trim( false );
 
-            // The ones Altium fills in itself say "*" ("use the project's value") until the sheet has a value of its
-            // own. The company is the sheet's Organization: the originals leave CompanyName at "*" even where
-            // Organization is set, so the name is written once, where the title block reads it from.
-            if( ( value.IsEmpty() || parameter.m_isProjectOnly ) && parameter.m_isSystem )
-                value = wxS( "*" );
+            // The company is the sheet's Organization: the originals leave CompanyName at "*" even where
+            // Organization is set, so the name is written once, where the title block reads it from
+            if( parameter.m_isProjectOnly )
+                value.clear();
 
             addSheetParameter( name, value );
             written.insert( name.Upper() );
@@ -784,7 +838,20 @@ private:
             if( source.IsEmpty() )
                 break;
 
-            record.AddSpecialText( "Text", altiumDrawingSheetText( source ) );
+            // Altium resolves a special string against the document's parameters only, and shows one that names
+            // anything else as it is written: the title block showed "=KICAD_VERSION" (#942). A text that names a
+            // variable of KiCad's own with no parameter of the sheet behind it is written as KiCad shows it.
+            wxString special = altiumDrawingSheetText( source );
+            bool     isResolved = true;
+
+            for( const wxString& name : specialStringNames( special ) )
+                isResolved = isResolved && isSheetParameter( name );
+
+            if( isResolved )
+                record.AddSpecialText( "Text", special );
+            else
+                record.AddString( "Text", text.GetText() );
+
             addRecord( record );
             break;
         }
