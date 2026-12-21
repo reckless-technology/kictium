@@ -28,7 +28,6 @@
 #include <kiplatform/policy.h>
 #include <kiway.h>
 #include <local_history.h>
-#include <paths.h>
 #include <policy_keys.h>
 #include <tool/action_manager.h>
 #include <tool/action_toolbar.h>
@@ -37,71 +36,84 @@
 #include <tools/kicad_manager_control.h>
 #include <tools/kicad_manager_actions.h>
 #include "kicad_manager_frame.h"
+#include "kicad_manager_menus.h"
 #include "pgm_kicad.h"
 #include "kicad_id.h"
+#include <key_sequence.h>
 #include <widgets/wx_menubar.h>
-#include <wx/dir.h>
 #include <wx/utils.h>
-#include <local_history.h>
+
+#include <memory>
 
 
 void KICAD_MANAGER_FRAME::doReCreateMenuBar()
 {
     KICAD_MANAGER_CONTROL* controlTool = m_toolManager->GetTool<KICAD_MANAGER_CONTROL>();
-    // wxWidgets handles the Mac Application menu behind the scenes, but that means
-    // we always have to start from scratch with a new wxMenuBar.
-    wxMenuBar*  oldMenuBar = GetMenuBar();
-    WX_MENUBAR* menuBar = new WX_MENUBAR();
-
-    //-- File menu -----------------------------------------------------------
-    //
-    ACTION_MENU*  fileMenu = new ACTION_MENU( false, controlTool );
-    FILE_HISTORY& fileHistory = GetFileHistory();
+    FILE_HISTORY&          fileHistory = GetFileHistory();
 
     fileHistory.SetClearText( _( "Clear Recent Projects" ) );
 
-    static ACTION_MENU* openRecentMenu;
+    // Made once and cloned into each new bar: adding a file to or from the history refreshes the menu
+    static ACTION_MENU* openRecentMenu = nullptr;
 
-    // Create the menu if it does not exist. Adding a file to/from the history
-    // will automatically refresh the menu.
-    if( !openRecentMenu )
+    MENU_SLOT_FILLER fillSlot = [&]( const std::string& aSlot, const MENU_DEF& aNode, ACTION_MENU& aParent )
     {
-        openRecentMenu = new ACTION_MENU( false, controlTool );
-        openRecentMenu->SetIcon( BITMAPS::recent );
+        if( aSlot == KICAD_MANAGER_MENU_SLOT::OPEN_RECENT )
+        {
+            if( !openRecentMenu )
+            {
+                openRecentMenu = new ACTION_MENU( false, controlTool );
+                openRecentMenu->SetIcon( BITMAPS::recent );
 
-        fileHistory.UseMenu( openRecentMenu );
-        fileHistory.AddFilesToMenu();
-    }
+                fileHistory.UseMenu( openRecentMenu );
+                fileHistory.AddFilesToMenu();
+            }
 
-    // Ensure the title is up to date after changing language
-    openRecentMenu->SetTitle( _( "Open Recent" ) );
+            // Ensure the title is up to date after changing language
+            openRecentMenu->SetTitle( aNode.m_label );
 
-    fileMenu->Add( KICAD_MANAGER_ACTIONS::newProject );
+            wxMenuItem*       item = aParent.Add( openRecentMenu->Clone() );
+            ACTION_CONDITIONS cond;
+            cond.Enable( FILE_HISTORY::FileHistoryNotEmpty( fileHistory ) );
+            RegisterUIUpdateHandler( item->GetId(), cond );
+        }
+        else if( aSlot == KICAD_MANAGER_MENU_SLOT::IMPORT_PROJECT )
+        {
+            aParent.Add( buildImportMenu( controlTool, aNode.m_label ) );
+        }
+        else if( aSlot == KICAD_MANAGER_MENU_SLOT::QUIT )
+        {
+            aParent.AddQuitOrClose( nullptr, GetProductName(), true );
+        }
+        else if( aSlot == KICAD_MANAGER_MENU_SLOT::EDIT_ADVANCED_CONFIG )
+        {
+            wxString editCfgEnv;
 
-    if( Pgm().GetCommonSettings() && Pgm().GetCommonSettings()->m_Git.enableGit )
-        fileMenu->Add( KICAD_MANAGER_ACTIONS::newFromRepository );
+            if( wxGetEnv( wxS( "KICAD_EDIT_ADVANCED_CFG" ), &editCfgEnv ); editCfgEnv == wxS( "1" ) )
+                aParent.Add( aNode.m_label, _( "Edit advanced settings" ), ID_EDIT_ADVANCED_CFG, BITMAPS::editor );
+        }
+        else if( aSlot == KICAD_MANAGER_MENU_SLOT::COMPARE_PROJECT_BRANCHES )
+        {
+            aParent.Add( aNode.m_label, _( "Review the file changes between two git refs in the current project" ),
+                         ID_COMPARE_PROJECT_BRANCHES, BITMAPS::change_entry_orient );
+        }
+        else if( aSlot == KICAD_MANAGER_MENU_SLOT::EDIT_LOCAL_FILE )
+        {
+            aParent.Add( aNode.m_label, _( "Edit local file in text editor" ), ID_EDIT_LOCAL_FILE_IN_TEXT_EDITOR,
+                         BITMAPS::editor );
+        }
+        else
+        {
+            // A frame without a canvas: the shared slots it has are the ones of any frame (#901)
+            return FillCommonMenuSlot( *this, controlTool, aSlot, aNode, aParent );
+        }
 
-    if( wxDir::Exists( PATHS::GetStockDemosPath() ) )
-        fileMenu->Add( KICAD_MANAGER_ACTIONS::openDemoProject );
+        return true;
+    };
 
-    fileMenu->Add( KICAD_MANAGER_ACTIONS::openProject );
+    WX_MENUBAR* menuBar = BuildMenuBar( KicadManagerMenuBar(), controlTool, fillSlot );
 
-    wxMenuItem* item = fileMenu->Add( openRecentMenu->Clone() );
-
-    fileMenu->AppendSeparator();
-    fileMenu->Add( KICAD_MANAGER_ACTIONS::newJobsetFile );
-    fileMenu->Add( KICAD_MANAGER_ACTIONS::openJobsetFile );
-
-    // Add the file menu condition here since it needs the item ID for the submenu
-    ACTION_CONDITIONS cond;
-    cond.Enable( FILE_HISTORY::FileHistoryNotEmpty( fileHistory ) );
-    RegisterUIUpdateHandler( item->GetId(), cond );
-
-    fileMenu->AppendSeparator();
-    fileMenu->Add( KICAD_MANAGER_ACTIONS::closeProject );
-
-    fileMenu->AppendSeparator();
-    wxMenuItem*       restoreItem = fileMenu->Add( KICAD_MANAGER_ACTIONS::restoreLocalHistory );
+    // The item's ID is its action's UI ID, as it was when the menu was built by hand
     ACTION_CONDITIONS historyCond;
     historyCond.Enable(
             [&]( const SELECTION& )
@@ -109,23 +121,29 @@ void KICAD_MANAGER_FRAME::doReCreateMenuBar()
                 return Pgm().GetCommonSettings()->AutosaveUsesLocalHistory()
                        && Kiway().LocalHistory().HistoryExists( Prj().GetProjectPath() );
             } );
-    RegisterUIUpdateHandler( restoreItem->GetId(), historyCond );
+    RegisterUIUpdateHandler( KICAD_MANAGER_ACTIONS::restoreLocalHistory.GetUIId(), historyCond );
 
-    fileMenu->AppendSeparator();
-    fileMenu->Add( ACTIONS::saveAs );
-    fileMenu->Add( ACTIONS::exportForOlderVersion );
+    if( KIPLATFORM::POLICY::GetPolicyBool( POLICY_KEY_PCM ) == KIPLATFORM::POLICY::PBOOL::DISABLED )
+    {
+        if( wxMenuItem* pcmMenuItem = menuBar->FindItem( KICAD_MANAGER_ACTIONS::showPluginManager.GetUIId() ) )
+            pcmMenuItem->Enable( false );
+    }
 
-    ACTION_MENU* exportMenu = new ACTION_MENU( false, controlTool );
-    exportMenu->SetTitle( _( "Export" ) );
-    exportMenu->SetIcon( BITMAPS::export_file );
-    exportMenu->Add( ACTIONS::exportToAltium, ACTION_MENU::NORMAL, _( "Altium Designer Project..." ) );
-    fileMenu->Add( exportMenu );
+    AddStandardHelpMenu( menuBar );
 
-    fileMenu->AppendSeparator();
+    // wxWidgets handles the Mac Application menu behind the scenes, but that means we always have to start from
+    // scratch with a new wxMenuBar.
+    wxMenuBar* oldMenuBar = GetMenuBar();
 
-    //Import Sub-menu
-    ACTION_MENU* importMenu = new ACTION_MENU( false, controlTool );
-    importMenu->SetTitle( _( "Import Non-KiCad Project..." ) );
+    SetMenuBar( menuBar );
+    delete oldMenuBar;
+}
+
+
+ACTION_MENU* KICAD_MANAGER_FRAME::buildImportMenu( TOOL_INTERACTIVE* aTool, const wxString& aTitle )
+{
+    ACTION_MENU* importMenu = new ACTION_MENU( false, aTool );
+    importMenu->SetTitle( aTitle );
     importMenu->SetIcon( BITMAPS::import_project );
 
     importMenu->Add( _( "Altium Project..." ), _( "Import Altium Schematic and PCB (*.PrjPcb)" ),
@@ -165,110 +183,13 @@ void KICAD_MANAGER_FRAME::doReCreateMenuBar()
     importMenu->Add( _( "OrCAD Project..." ), _( "Import OrCAD schematic (*.dsn) and optional Allegro board (*.brd)" ),
                      ID_IMPORT_ORCAD_PROJECT, BITMAPS::import_project );
 
-    fileMenu->Add( importMenu );
-
-    fileMenu->AppendSeparator();
-    fileMenu->Add( KICAD_MANAGER_ACTIONS::archiveProject );
-    fileMenu->Add( KICAD_MANAGER_ACTIONS::unarchiveProject );
-
-    fileMenu->AppendSeparator();
-    fileMenu->AddQuitOrClose( nullptr, GetProductName(), true );
-
-    //-- Edit menu -----------------------------------------------------------
-    //
-
-    ACTION_MENU* editMenu = new ACTION_MENU( false, controlTool );
-
-    /*
-     * While we don't presently use these, they need to be here so that cut/copy/paste work
-     * in things like search boxes in file open dialogs.
-     */
-    editMenu->Add( ACTIONS::cut );
-    editMenu->Add( ACTIONS::copy );
-    editMenu->Add( ACTIONS::paste );
-
-    wxString editCfgEnv;
-    if( wxGetEnv( wxS( "KICAD_EDIT_ADVANCED_CFG" ), &editCfgEnv ); editCfgEnv == wxS( "1" ) )
-    {
-        editMenu->Add( _( "Edit Advanced Config..." ), _( "Edit advanced settings" ), ID_EDIT_ADVANCED_CFG,
-                       BITMAPS::editor );
-    }
-
-    //-- View menu -----------------------------------------------------------
-    //
-    ACTION_MENU* viewMenu = new ACTION_MENU( false, controlTool );
-
-    ACTION_MENU* panelsMenu = new ACTION_MENU( false, controlTool );
-    panelsMenu->SetTitle( _( "Panels" ) );
-    panelsMenu->Add( KICAD_MANAGER_ACTIONS::showLocalHistory, ACTION_MENU::CHECK );
-    panelsMenu->Add( ACTIONS::showGitCommitPane, ACTION_MENU::CHECK );
-    viewMenu->Add( panelsMenu );
-
-    viewMenu->AppendSeparator();
-    viewMenu->Add( ACTIONS::zoomRedraw );
-
-    viewMenu->AppendSeparator();
-    viewMenu->Add( KICAD_MANAGER_ACTIONS::openTextEditor );
-    viewMenu->Add( KICAD_MANAGER_ACTIONS::openProjectDirectory );
-
-#ifdef __APPLE__
-    // Add a separator only on macOS because the OS adds menu items to the view menu after ours
-    viewMenu->AppendSeparator();
-#endif
-
-    //-- Tools menu -----------------------------------------------
-    //
-    ACTION_MENU* toolsMenu = new ACTION_MENU( false, controlTool );
-
-    toolsMenu->Add( KICAD_MANAGER_ACTIONS::editSchematic );
-    toolsMenu->Add( KICAD_MANAGER_ACTIONS::editSymbols );
-    toolsMenu->Add( KICAD_MANAGER_ACTIONS::editPCB );
-    toolsMenu->Add( KICAD_MANAGER_ACTIONS::editFootprints );
-
-    toolsMenu->AppendSeparator();
-    toolsMenu->Add( KICAD_MANAGER_ACTIONS::viewGerbers );
-    toolsMenu->Add( KICAD_MANAGER_ACTIONS::showCalculator );
-    toolsMenu->Add( KICAD_MANAGER_ACTIONS::editDrawingSheet );
-
-    wxMenuItem* pcmMenuItem = toolsMenu->Add( KICAD_MANAGER_ACTIONS::showPluginManager );
-
-    if( KIPLATFORM::POLICY::GetPolicyBool( POLICY_KEY_PCM ) == KIPLATFORM::POLICY::PBOOL::DISABLED )
-    {
-        pcmMenuItem->Enable( false );
-    }
-
-    toolsMenu->AppendSeparator();
-    toolsMenu->Add( _( "Compare Project Branches..." ),
-                    _( "Review the file changes between two git refs in the "
-                       "current project" ),
-                    ID_COMPARE_PROJECT_BRANCHES, BITMAPS::change_entry_orient );
-
-    toolsMenu->Add( _( "Edit Local File..." ), _( "Edit local file in text editor" ), ID_EDIT_LOCAL_FILE_IN_TEXT_EDITOR,
-                    BITMAPS::editor );
-
-    //-- Preferences menu -----------------------------------------------
-    //
-    ACTION_MENU* prefsMenu = new ACTION_MENU( false, controlTool );
-
-    prefsMenu->Add( ACTIONS::configurePaths );
-    prefsMenu->Add( ACTIONS::showSymbolLibTable );
-    prefsMenu->Add( ACTIONS::showFootprintLibTable );
-    prefsMenu->Add( ACTIONS::showDesignBlockLibTable );
-    prefsMenu->Add( ACTIONS::openPreferences );
-
-    prefsMenu->AppendSeparator();
-    AddMenuLanguageList( prefsMenu, controlTool );
+    return importMenu;
+}
 
 
-    //-- Menubar -------------------------------------------------------------
-    //
-    menuBar->Append( fileMenu, _( "&File" ) );
-    menuBar->Append( editMenu, _( "&Edit" ) );
-    menuBar->Append( viewMenu, _( "&View" ) );
-    menuBar->Append( toolsMenu, _( "&Tools" ) );
-    menuBar->Append( prefsMenu, _( "&Preferences" ) );
-    AddStandardHelpMenu( menuBar );
-
-    SetMenuBar( menuBar );
-    delete oldMenuBar;
+bool KICAD_MANAGER_FRAME::GetKeySequenceSpec( KEY_SEQUENCE_SPEC& aSpec ) const
+{
+    aSpec.m_tree = std::make_shared<const MENU_DEF>( KicadManagerMenuBar() );
+    aSpec.m_roots = KicadManagerSequenceRoots();
+    return true;
 }
