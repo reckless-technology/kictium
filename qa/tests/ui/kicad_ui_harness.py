@@ -1572,9 +1572,24 @@ gtk-xft-dpi=98304
         self.wait_input_handled()
 
     def pointer( self ):
-        """Where the pointer is, as ( x, y ) screen coordinates."""
-        text = self._run( [ 'xdotool', 'getmouselocation' ] ).stdout.decode()
-        match = re.search( r'x:(-?\d+) y:(-?\d+)', text )
+        """
+        Where the pointer is, as ( x, y ) screen coordinates. xdotool also looks up the window under the pointer, and
+        fails with BadWindow when that window closes between the two requests (a list closing as the editor jumps), so
+        that failure is asked again; any other is a failure of the case (#963).
+        """
+        for attempt in range( 10 ):
+            result = self._run( [ 'xdotool', 'getmouselocation' ], check = False )
+            error = result.stderr.decode( errors = 'replace' ).strip()
+
+            if result.returncode == 0:
+                break
+
+            if 'BadWindow' not in error or attempt == 9:
+                raise CaseFailure( 'xdotool getmouselocation failed (%d): %s' % ( result.returncode, error ) )
+
+            time.sleep( 0.05 )
+
+        match = re.search( r'x:(-?\d+) y:(-?\d+)', result.stdout.decode() )
         return int( match.group( 1 ) ), int( match.group( 2 ) )
 
     def click( self, x, y, button = 1, modifier = None ):
