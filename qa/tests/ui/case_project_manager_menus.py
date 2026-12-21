@@ -44,6 +44,9 @@ MENU_REGION = ( 0, 0, 560, 320 )
 VIEW_TITLE = ( 100, 14 )
 PANELS_ENTRY = ( 140, 42 )
 
+# The Panels submenu's own area, right of the View menu (whose right edge is at 297): only the open submenu changes it
+PANELS_SUBMENU = ( 305, 30, 140, 50 )
+
 PANE_SECONDS = 15
 
 
@@ -96,7 +99,10 @@ def case( session, arguments ):
 
     session.click( *at( VIEW_TITLE ) )
     session.wait_idle()
-    session.click( *at( PANELS_ENTRY ) )
+    # The pointer rests on Panels, which GTK opens on hover; a click can land after that and close it again (#958)
+    submenu_closed = session.capture( 'panels_submenu_closed', inside( PANELS_SUBMENU ) )
+    session.move( *at( PANELS_ENTRY ) )
+    session.wait_for_change( inside( PANELS_SUBMENU ), submenu_closed )
     session.wait_idle()
     session.check_picture( 'panels_submenu', inside( MENU_REGION ) )
 
