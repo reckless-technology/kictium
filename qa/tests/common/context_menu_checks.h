@@ -253,6 +253,128 @@ inline bool HasAction( const wxMenu& aMenu, const TOOL_ACTION& aAction )
     return false;
 }
 
+
+/// The entry of \a aMenu that runs \a aAction, not counting its submenus, or null
+inline const wxMenuItem* ActionItem( const wxMenu& aMenu, const TOOL_ACTION& aAction )
+{
+    for( const wxMenuItem* item : aMenu.GetMenuItems() )
+    {
+        if( item->GetId() == aAction.GetUIId() )
+            return item;
+    }
+
+    return nullptr;
+}
+
+
+/// \a aMenu has an entry that runs \a aAction, and it can be chosen
+inline bool IsEnabledAction( const wxMenu& aMenu, const TOOL_ACTION& aAction )
+{
+    const wxMenuItem* item = ActionItem( aMenu, aAction );
+    return item && item->IsEnabled();
+}
+
+
+/// \a aMenu has an entry that runs \a aAction in its place, disabled because it does not apply (#932)
+inline bool IsDisabledAction( const wxMenu& aMenu, const TOOL_ACTION& aAction )
+{
+    const wxMenuItem* item = ActionItem( aMenu, aAction );
+    return item && !item->IsEnabled();
+}
+
+
+/// The submenu of \a aMenu titled \a aLabel when it can be opened, or null
+inline wxMenu* EnabledSubmenu( const wxMenu& aMenu, const wxString& aLabel )
+{
+    for( const wxMenuItem* item : aMenu.GetMenuItems() )
+    {
+        if( item->IsSubMenu() && item->GetItemLabel() == aLabel )
+            return item->IsEnabled() ? item->GetSubMenu() : nullptr;
+    }
+
+    return nullptr;
+}
+
+
+/// \a aMenu has the entry titled \a aLabel in its place, disabled because it does not apply (#932): a submenu, or a
+/// slot's placeholder with no submenu
+inline bool IsDisabledEntry( const wxMenu& aMenu, const wxString& aLabel )
+{
+    for( const wxMenuItem* item : aMenu.GetMenuItems() )
+    {
+        if( item->GetItemLabel() == aLabel )
+            return !item->IsEnabled();
+    }
+
+    return false;
+}
+
+
+/// A name for an entry: "---" for a separator, an action's registered name, or a submenu's or a placeholder's title
+inline std::string EntryName( const wxMenuItem& aItem, const std::map<int, std::string>& aActionNames )
+{
+    if( aItem.IsSeparator() )
+        return "---";
+
+    auto action = aActionNames.find( aItem.GetId() );
+
+    if( action != aActionNames.end() )
+        return action->second;
+
+    return aItem.GetItemLabel().ToStdString();
+}
+
+
+/**
+ * The top level of the right-click menu built from \a aTree, as names (EntryName()), in the order the tree gives
+ * whatever the selection: every entry is in its place, applying or not (#932). \a aHasSlots: the menu was built with a
+ * slot filler, so the slots are there too.
+ */
+inline std::vector<std::string> TreeEntryNames( const MENU_DEF& aTree, bool aHasSlots )
+{
+    std::vector<std::string> names;
+
+    for( const MENU_DEF& entry : aTree.m_children )
+    {
+        if( !entry.IsAvailable() || entry.m_isKeyOnly )
+            continue;
+
+        if( entry.IsSeparator() )
+            names.push_back( "---" );
+        else if( entry.IsSlot() )
+        {
+            if( aHasSlots )
+                names.push_back( entry.m_label.ToStdString() );
+        }
+        else if( entry.IsAction() )
+            names.push_back( entry.m_action->GetName() );
+        else
+            names.push_back( entry.m_label.ToStdString() );
+    }
+
+    return names;
+}
+
+
+/// The top level of \a aMenu as names (EntryName()), the actions named as in \a aTree
+inline std::vector<std::string> MenuEntryNames( const wxMenu& aMenu, const MENU_DEF& aTree )
+{
+    std::map<int, std::string> actionNames;
+
+    for( const MENU_DEF& entry : aTree.m_children )
+    {
+        if( entry.IsAction() )
+            actionNames[entry.m_action->GetUIId()] = entry.m_action->GetName();
+    }
+
+    std::vector<std::string> names;
+
+    for( const wxMenuItem* item : aMenu.GetMenuItems() )
+        names.push_back( EntryName( *item, actionNames ) );
+
+    return names;
+}
+
 } // namespace CONTEXT_MENU_CHECKS
 
 #endif // CONTEXT_MENU_CHECKS_H

@@ -37,21 +37,26 @@ ACTION_MENU* CONDITIONAL_MENU::create() const
 {
     CONDITIONAL_MENU* clone = new CONDITIONAL_MENU( m_tool );
     clone->m_entries = m_entries;
+
+    // Kictium (#932): a clone copies the items with their IDs, so it keeps the ones disabled in place disabled too
+    clone->m_disabledInPlace = m_disabledInPlace;
     return clone;
 }
 
 
-void CONDITIONAL_MENU::AddItem( const TOOL_ACTION& aAction, const SELECTION_CONDITION& aCondition, int aOrder )
+void CONDITIONAL_MENU::AddItem( const TOOL_ACTION& aAction, const SELECTION_CONDITION& aCondition, int aOrder,
+                                CONDITION_EFFECT aEffect )
 {
     wxASSERT( aAction.GetId() > 0 ); // Check if action was previously registered in ACTION_MANAGER
-    addEntry( ENTRY( &aAction, aCondition, aOrder, false ) );
+    addEntry( ENTRY( &aAction, aCondition, aOrder, false, aEffect ) );
 }
 
 
-void CONDITIONAL_MENU::AddCheckItem( const TOOL_ACTION& aAction, const SELECTION_CONDITION& aCondition, int aOrder )
+void CONDITIONAL_MENU::AddCheckItem( const TOOL_ACTION& aAction, const SELECTION_CONDITION& aCondition, int aOrder,
+                                     CONDITION_EFFECT aEffect )
 {
     wxASSERT( aAction.GetId() > 0 ); // Check if action was previously registered in ACTION_MANAGER
-    addEntry( ENTRY( &aAction, aCondition, aOrder, true ) );
+    addEntry( ENTRY( &aAction, aCondition, aOrder, true, aEffect ) );
 }
 
 
@@ -79,9 +84,10 @@ void CONDITIONAL_MENU::AddCheckItem( int aId, const wxString& aText, const wxStr
 }
 
 
-void CONDITIONAL_MENU::AddMenu( ACTION_MENU* aMenu, const SELECTION_CONDITION& aCondition, int aOrder )
+void CONDITIONAL_MENU::AddMenu( ACTION_MENU* aMenu, const SELECTION_CONDITION& aCondition, int aOrder,
+                                CONDITION_EFFECT aEffect )
 {
-    addEntry( ENTRY( aMenu, aCondition, aOrder ) );
+    addEntry( ENTRY( aMenu, aCondition, aOrder, aEffect ) );
 }
 
 
@@ -119,6 +125,7 @@ void CONDITIONAL_MENU::Resolve()
 void CONDITIONAL_MENU::Evaluate( const SELECTION& aSelection )
 {
     Clear();
+    m_disabledInPlace.clear();
 
     // We try to avoid adding useless separators (when no menuitems between separators)
     int menu_count = 0; // number of menus since the latest separator
@@ -138,19 +145,28 @@ void CONDITIONAL_MENU::Evaluate( const SELECTION& aSelection )
             continue;
         }
 
-        if( !result )
+        // Kictium (#932): an entry whose condition is false is hidden, as in KiCad, unless it is to be disabled in
+        // place. A separator has no disabled state, so it is hidden either way.
+        const bool isDisabledInPlace = !result;
+
+        if( !result && ( entry.Effect() == CONDITION_EFFECT::HIDE || entry.Type() == ENTRY::SEPARATOR ) )
             continue;
 
         switch( entry.Type() )
         {
         case ENTRY::ACTION:
-            Add( *entry.Action(), entry.IsCheckmarkEntry() );
+            menuItem = Add( *entry.Action(), entry.IsCheckmarkEntry() );
             menu_count++;
             break;
 
         case ENTRY::MENU:
             entry.Menu()->UpdateTitle();
-            Add( entry.Menu()->Clone() );
+
+            if( isDisabledInPlace && entry.Effect() == CONDITION_EFFECT::DISABLE_AS_PLACEHOLDER )
+                menuItem = Append( wxID_ANY, entry.Menu()->GetTitle() );
+            else
+                menuItem = Add( entry.Menu()->Clone() );
+
             menu_count++;
             break;
 
@@ -176,6 +192,12 @@ void CONDITIONAL_MENU::Evaluate( const SELECTION& aSelection )
             break;
 
         default: wxASSERT( false ); break;
+        }
+
+        if( isDisabledInPlace && menuItem )
+        {
+            menuItem->Enable( false );
+            m_disabledInPlace.insert( menuItem->GetId() );
         }
     }
 
@@ -231,6 +253,7 @@ CONDITIONAL_MENU::ENTRY::ENTRY( const ENTRY& aEntry )
     m_condition = aEntry.m_condition;
     m_order = aEntry.m_order;
     m_isCheckmarkEntry = aEntry.m_isCheckmarkEntry;
+    m_effect = aEntry.m_effect;
 }
 
 
@@ -238,4 +261,11 @@ CONDITIONAL_MENU::ENTRY::~ENTRY()
 {
     if( WXITEM == m_type )
         delete m_data.wxItem;
+}
+
+
+bool KeepDisabledInPlace( const wxObject* aEventObject, int aId )
+{
+    const CONDITIONAL_MENU* menu = dynamic_cast<const CONDITIONAL_MENU*>( aEventObject );
+    return menu && menu->IsDisabledInPlace( aId );
 }

@@ -44,7 +44,7 @@ MENU_DEF MENU_DEF::CheckItem( const wxString& aLabel, const TOOL_ACTION& aAction
 MENU_DEF MENU_DEF::Item( const wxString& aLabel, const TOOL_ACTION& aAction, const SELECTION_CONDITION& aCondition )
 {
     MENU_DEF def = Item( aLabel, aAction );
-    def.m_show = aCondition;
+    def.m_appliesTo = aCondition;
     return def;
 }
 
@@ -62,7 +62,7 @@ MENU_DEF MENU_DEF::Submenu( const wxString& aLabel, const SELECTION_CONDITION& a
                             std::initializer_list<MENU_DEF> aChildren )
 {
     MENU_DEF def = Submenu( aLabel, aChildren );
-    def.m_show = aCondition;
+    def.m_appliesTo = aCondition;
     return def;
 }
 

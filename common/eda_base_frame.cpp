@@ -61,6 +61,7 @@
 #include <tool/action_toolbar.h>
 #include <tool/actions.h>
 #include <tool/common_control.h>
+#include <tool/conditional_menu.h>
 #include <tool/tool_manager.h>
 #include <tool/tool_dispatcher.h>
 #include <tool/ui/toolbar_configuration.h>
@@ -823,6 +824,10 @@ void EDA_BASE_FRAME::HandleUpdateUIEvent( wxUpdateUIEvent& aEvent, EDA_BASE_FRAM
         else if( dynamic_cast<WX_GRID*>( focus ) )
             enableRes = false; // Must disable menu in order to get command as CharHook event
     }
+
+    // Kictium (#932): an entry a right-click menu disabled in place stays so, whatever its action's conditions say
+    if( KeepDisabledInPlace( aEvent.GetEventObject(), aEvent.GetId() ) )
+        enableRes = false;
 
     aEvent.Enable( enableRes );
     aEvent.Show( showRes );

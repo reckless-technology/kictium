@@ -124,6 +124,12 @@ CONDITIONAL_MENU* BuildConditionalMenu( const MENU_DEF& aSubmenu, TOOL_INTERACTI
     CONDITIONAL_MENU* menu = new CONDITIONAL_MENU( aTool );
     menu->SetTitle( aSubmenu.m_label );
 
+    // An entry that does not apply to the selection is disabled in place, never hidden, so every entry keeps its
+    // position (#932). A slot's submenu is the tool's own, whose update() reads the selection, so a slot that does not
+    // apply is a disabled item with its title and its submenu is not added
+    const int              anyOrder = CONDITIONAL_MENU::ANY_ORDER;
+    const CONDITION_EFFECT disable = CONDITION_EFFECT::DISABLE;
+
     for( const MENU_DEF& entry : aSubmenu.m_children )
     {
         if( !entry.IsAvailable() || entry.m_isKeyOnly )
@@ -131,26 +137,28 @@ CONDITIONAL_MENU* BuildConditionalMenu( const MENU_DEF& aSubmenu, TOOL_INTERACTI
 
         if( entry.IsSeparator() )
         {
-            menu->AddSeparator( entry.m_show );
+            menu->AddSeparator( entry.m_appliesTo );
         }
         else if( entry.IsSlot() )
         {
             if( aFillSlot )
             {
                 if( ACTION_MENU* filled = aFillSlot( entry ) )
-                    menu->AddMenu( filled, entry.m_show );
+                {
+                    menu->AddMenu( filled, entry.m_appliesTo, anyOrder, CONDITION_EFFECT::DISABLE_AS_PLACEHOLDER );
+                }
             }
         }
         else if( entry.IsAction() )
         {
             if( entry.m_isCheck )
-                menu->AddCheckItem( *entry.m_action, entry.m_show );
+                menu->AddCheckItem( *entry.m_action, entry.m_appliesTo, anyOrder, disable );
             else
-                menu->AddItem( *entry.m_action, entry.m_show );
+                menu->AddItem( *entry.m_action, entry.m_appliesTo, anyOrder, disable );
         }
         else
         {
-            menu->AddMenu( BuildConditionalMenu( entry, aTool, aFillSlot ), entry.m_show );
+            menu->AddMenu( BuildConditionalMenu( entry, aTool, aFillSlot ), entry.m_appliesTo, anyOrder, disable );
         }
     }
 

@@ -54,13 +54,15 @@ class WX_MENUBAR;
  */
 struct MENU_DEF
 {
-    wxString              m_label;                                   ///< translated, with the `&` mnemonic
-    const TOOL_ACTION*    m_action = nullptr;                        ///< a leaf's action
-    std::vector<MENU_DEF> m_children;                                ///< a submenu's entries
-    SELECTION_CONDITION   m_show = SELECTION_CONDITIONS::ShowAlways; ///< when the entry is shown (context menus)
-    bool                  m_isSeparator = false;
-    bool                  m_isCheck = false; ///< a leaf shown with a check mark
-    std::string           m_slot;            ///< a slot's name: the frame fills it in when the menu is built
+    wxString              m_label;            ///< translated, with the `&` mnemonic
+    const TOOL_ACTION*    m_action = nullptr; ///< a leaf's action
+    std::vector<MENU_DEF> m_children;         ///< a submenu's entries
+    /// The selections the entry applies to (right-click menus): in a right-click menu an entry that does not apply is
+    /// disabled in place, so every entry keeps its position (#932); the menu bar does not read it
+    SELECTION_CONDITION m_appliesTo = SELECTION_CONDITIONS::ShowAlways;
+    bool                m_isSeparator = false;
+    bool                m_isCheck = false; ///< a leaf shown with a check mark
+    std::string         m_slot;            ///< a slot's name: the frame fills it in when the menu is built
 
     /// An entry that exists for key sequences only: the menu builders leave it out, and the key-sequence engine reads it
     /// like any other (a second way to type an action, or a popup that has no place in the menu bar).
@@ -87,13 +89,13 @@ struct MENU_DEF
     /// A leaf that runs \a aAction and is shown with a check mark.
     static MENU_DEF CheckItem( const wxString& aLabel, const TOOL_ACTION& aAction );
 
-    /// A leaf shown only while \a aCondition holds.
+    /// A leaf that applies only while \a aCondition holds (disabled in place otherwise, in a right-click menu).
     static MENU_DEF Item( const wxString& aLabel, const TOOL_ACTION& aAction, const SELECTION_CONDITION& aCondition );
 
     /// A submenu of \a aChildren.
     static MENU_DEF Submenu( const wxString& aLabel, std::initializer_list<MENU_DEF> aChildren );
 
-    /// A submenu shown only while \a aCondition holds.
+    /// A submenu that applies only while \a aCondition holds (disabled in place otherwise, in a right-click menu).
     static MENU_DEF Submenu( const wxString& aLabel, const SELECTION_CONDITION& aCondition,
                              std::initializer_list<MENU_DEF> aChildren );
 

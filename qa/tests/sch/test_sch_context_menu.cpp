@@ -165,7 +165,7 @@ BOOST_AUTO_TEST_CASE( TheTopLevelFollowsTheNote )
 }
 
 
-BOOST_AUTO_TEST_CASE( TheSubmenusAppearForTheirKindOfObject )
+BOOST_AUTO_TEST_CASE( TheSubmenusOpenForTheirKindOfObject )
 {
     KI_TEST::DISPLAY_FOR_WIDGETS display;
 
@@ -184,64 +184,64 @@ BOOST_AUTO_TEST_CASE( TheSubmenusAppearForTheirKindOfObject )
     SCH_SHEET  sheet;
     SCH_LINE   wire( VECTOR2I( 0, 0 ), LAYER_WIRE );
 
-    // Nothing selected: the base menu, whose entries never move
+    // Nothing selected: every entry in its place, the ones that need a selection disabled (#932)
     SCH_SELECTION selection;
     menu->Evaluate( selection );
 
-    BOOST_CHECK( Submenu( *menu, "Place" ) );
-    BOOST_CHECK( Submenu( *menu, "Part Actions" ) );
-    BOOST_CHECK( Submenu( *menu, "Sheet Actions" ) );
-    BOOST_CHECK( !Submenu( *menu, "Sheet Symbol Actions" ) );
-    BOOST_CHECK( !Submenu( *menu, "Wire Actions" ) );
-    BOOST_CHECK( !Submenu( *menu, "Pin Actions" ) );
-    BOOST_CHECK( !Submenu( *menu, "Align" ) );
-    BOOST_CHECK( !Submenu( *menu, "Unions" ) );
-    BOOST_CHECK( HasAction( *menu, ACTIONS::find ) );
-    BOOST_CHECK( HasAction( *menu, ACTIONS::cut ) );
-    BOOST_CHECK( !HasAction( *menu, SCH_ACTIONS::properties ) );
-    BOOST_CHECK( !HasAction( *menu, SCH_ACTIONS::drawWire ) );
+    BOOST_CHECK( EnabledSubmenu( *menu, "Place" ) );
+    BOOST_CHECK( EnabledSubmenu( *menu, "Part Actions" ) );
+    BOOST_CHECK( EnabledSubmenu( *menu, "Sheet Actions" ) );
+    BOOST_CHECK( IsDisabledEntry( *menu, "Sheet Symbol Actions" ) );
+    BOOST_CHECK( IsDisabledEntry( *menu, "Wire Actions" ) );
+    BOOST_CHECK( IsDisabledEntry( *menu, "Pin Actions" ) );
+    BOOST_CHECK( IsDisabledEntry( *menu, "Align" ) );
+    BOOST_CHECK( IsDisabledEntry( *menu, "Unions" ) );
+    BOOST_CHECK( IsEnabledAction( *menu, ACTIONS::find ) );
+    BOOST_CHECK( IsEnabledAction( *menu, ACTIONS::cut ) );
+    BOOST_CHECK( IsDisabledAction( *menu, SCH_ACTIONS::properties ) );
+    BOOST_CHECK( IsDisabledAction( *menu, SCH_ACTIONS::drawWire ) );
 
     // A symbol: Part Actions has its symbol-only entries
     selection.Add( &symbol );
     menu->Evaluate( selection );
 
-    wxMenu* partActions = Submenu( *menu, "Part Actions" );
+    wxMenu* partActions = EnabledSubmenu( *menu, "Part Actions" );
     BOOST_REQUIRE( partActions );
-    BOOST_CHECK( HasAction( *partActions, SCH_ACTIONS::updateSymbol ) );
-    BOOST_CHECK( HasAction( *partActions, SCH_ACTIONS::editWithLibEdit ) );
-    BOOST_CHECK( HasAction( *menu, SCH_ACTIONS::properties ) );
-    BOOST_CHECK( !Submenu( *menu, "Wire Actions" ) );
+    BOOST_CHECK( IsEnabledAction( *partActions, SCH_ACTIONS::updateSymbol ) );
+    BOOST_CHECK( IsEnabledAction( *partActions, SCH_ACTIONS::editWithLibEdit ) );
+    BOOST_CHECK( IsEnabledAction( *menu, SCH_ACTIONS::properties ) );
+    BOOST_CHECK( IsDisabledEntry( *menu, "Wire Actions" ) );
 
-    // Align and Unions come with any selection, and Align's entries that need two items come with the second
-    BOOST_CHECK( Submenu( *menu, "Align" ) );
-    BOOST_CHECK( Submenu( *menu, "Unions" ) );
-    BOOST_CHECK( !HasAction( *Submenu( *menu, "Align" ), SCH_ACTIONS::alignLeft ) );
-    BOOST_CHECK( HasAction( *Submenu( *menu, "Align" ), SCH_ACTIONS::alignToGrid ) );
+    // Align and Unions open with any selection, and Align's entries that need two items are enabled with the second
+    BOOST_CHECK( EnabledSubmenu( *menu, "Align" ) );
+    BOOST_CHECK( EnabledSubmenu( *menu, "Unions" ) );
+    BOOST_CHECK( IsDisabledAction( *EnabledSubmenu( *menu, "Align" ), SCH_ACTIONS::alignLeft ) );
+    BOOST_CHECK( IsEnabledAction( *EnabledSubmenu( *menu, "Align" ), SCH_ACTIONS::alignToGrid ) );
 
     selection.Add( &otherSymbol );
     menu->Evaluate( selection );
-    BOOST_CHECK( HasAction( *Submenu( *menu, "Align" ), SCH_ACTIONS::alignLeft ) );
+    BOOST_CHECK( IsEnabledAction( *EnabledSubmenu( *menu, "Align" ), SCH_ACTIONS::alignLeft ) );
 
     // A sheet symbol
     SCH_SELECTION sheetSelection;
     sheetSelection.Add( &sheet );
     menu->Evaluate( sheetSelection );
 
-    wxMenu* sheetActions = Submenu( *menu, "Sheet Symbol Actions" );
+    wxMenu* sheetActions = EnabledSubmenu( *menu, "Sheet Symbol Actions" );
     BOOST_REQUIRE( sheetActions );
-    BOOST_CHECK( HasAction( *sheetActions, SCH_ACTIONS::enterSheet ) );
-    BOOST_CHECK( !Submenu( *menu, "Wire Actions" ) );
+    BOOST_CHECK( IsEnabledAction( *sheetActions, SCH_ACTIONS::enterSheet ) );
+    BOOST_CHECK( IsDisabledEntry( *menu, "Wire Actions" ) );
 
     // A wire: Wire Actions, and Altium's Wire entry that starts one there
     SCH_SELECTION wireSelection;
     wireSelection.Add( &wire );
     menu->Evaluate( wireSelection );
 
-    wxMenu* wireActions = Submenu( *menu, "Wire Actions" );
+    wxMenu* wireActions = EnabledSubmenu( *menu, "Wire Actions" );
     BOOST_REQUIRE( wireActions );
-    BOOST_CHECK( HasAction( *wireActions, SCH_ACTIONS::breakWire ) );
-    BOOST_CHECK( HasAction( *menu, SCH_ACTIONS::drawWire ) );
-    BOOST_CHECK( !Submenu( *menu, "Sheet Symbol Actions" ) );
+    BOOST_CHECK( IsEnabledAction( *wireActions, SCH_ACTIONS::breakWire ) );
+    BOOST_CHECK( IsEnabledAction( *menu, SCH_ACTIONS::drawWire ) );
+    BOOST_CHECK( IsDisabledEntry( *menu, "Sheet Symbol Actions" ) );
 }
 
 
@@ -289,10 +289,49 @@ BOOST_AUTO_TEST_CASE( UnfoldFromBusIsUpdatedForABusAndNeverForAWire )
 
     show( wire );
     BOOST_CHECK_EQUAL( updateCount, 0 );
-    BOOST_CHECK( Submenu( *menu, "Wire Actions" ) );
+    BOOST_CHECK( EnabledSubmenu( *menu, "Wire Actions" ) );
 
     show( bus );
     BOOST_CHECK_GT( updateCount, 0 );
+}
+
+
+/// Every entry keeps its position whatever is selected (#932): the top level is the tree's own list each time
+BOOST_AUTO_TEST_CASE( EveryEntryKeepsItsPlaceForEverySelection )
+{
+    KI_TEST::DISPLAY_FOR_WIDGETS display;
+
+    if( !display.IsAvailable() )
+    {
+        BOOST_TEST_MESSAGE( "Skipping test - no display available" );
+        return;
+    }
+
+    ACTION_MANAGER actionManager( nullptr );
+
+    const MENU_DEF                    tree = SchContextMenu( nullptr, nullptr );
+    std::unique_ptr<CONDITIONAL_MENU> menu( BuildConditionalMenu( tree, nullptr ) );
+    const std::vector<std::string>    expected = TreeEntryNames( tree, false );
+
+    SCH_SYMBOL symbol;
+    SCH_SHEET  sheet;
+    SCH_LINE   wire( VECTOR2I( 0, 0 ), LAYER_WIRE );
+
+    SCH_SELECTION nothing;
+    SCH_SELECTION onSymbol;
+    onSymbol.Add( &symbol );
+    SCH_SELECTION onSheet;
+    onSheet.Add( &sheet );
+    SCH_SELECTION onWire;
+    onWire.Add( &wire );
+
+    for( const SCH_SELECTION* selection : { &nothing, &onSymbol, &onSheet, &onWire } )
+    {
+        menu->Evaluate( *selection );
+
+        const std::vector<std::string> actual = MenuEntryNames( *menu, tree );
+        BOOST_CHECK_EQUAL_COLLECTIONS( actual.begin(), actual.end(), expected.begin(), expected.end() );
+    }
 }
 
 

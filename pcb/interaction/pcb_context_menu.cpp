@@ -47,11 +47,11 @@ const std::vector<KICAD_T> crossProbingTypes = { PCB_FOOTPRINT_T, PCB_PAD_T };
 const std::vector<KICAD_T> graphicTypes = { PCB_SHAPE_T, PCB_TEXT_T, PCB_TEXTBOX_T };
 
 
-/// A slot that shows the submenu KiCad's tools build at run time under \a aTitle, while \a aCondition holds
+/// A slot for the submenu KiCad's tools build at run time under \a aTitle, which applies while \a aCondition holds
 M slotOf( const char* aTitle, const SELECTION_CONDITION& aCondition )
 {
     M slot = M::Slot( wxGetTranslation( wxString::FromUTF8( aTitle ) ), aTitle );
-    slot.m_show = aCondition;
+    slot.m_appliesTo = aCondition;
     return slot;
 }
 } // namespace
@@ -106,15 +106,15 @@ MENU_DEF PcbContextMenu( PCB_EDIT_FRAME* aFrame, PCB_SELECTION_TOOL* aSelectionT
     M place = PcbPlaceMenu();
     place.m_label = _( "Place" );
 
-    // Align works on two items or more, so the entries of the shared tree wait for them while the submenu keeps its place
+    // Align works on two items or more, so the entries of the shared tree are disabled until there are two (#932)
     M align = PcbAlignMenu();
     align.m_label = _( "Align" );
-    align.m_show = anything;
+    align.m_appliesTo = anything;
 
     for( M& entry : align.m_children )
     {
         if( entry.IsAction() )
-            entry.m_show = twoItems;
+            entry.m_appliesTo = twoItems;
     }
 
     // The two distributions that KiCad's own menu has and the shared tree does not

@@ -520,22 +520,26 @@ BOOST_AUTO_TEST_CASE( TheConditionalMenuKeepsEachEntrysCondition )
 
     menu->Evaluate( selection );
 
-    // Undo, the separator and the submenu Other: Redo and More fail their conditions. A conditional menu shows each
-    // action under the action's own label, so the entries are told apart by their ids.
-    BOOST_REQUIRE_EQUAL( menu->GetMenuItemCount(), 3u );
+    // Every entry in its place (#932): Redo and More fail their conditions, so they are disabled, not left out. A
+    // conditional menu shows each action under the action's own label, so the entries are told apart by their ids.
+    BOOST_REQUIRE_EQUAL( menu->GetMenuItemCount(), 5u );
     BOOST_CHECK_EQUAL( menu->FindItemByPosition( 0 )->GetId(), ACTIONS::undo.GetUIId() );
-    BOOST_CHECK( menu->FindItemByPosition( 1 )->IsSeparator() );
-    BOOST_CHECK( menu->FindItemByPosition( 2 )->IsSubMenu() );
-    BOOST_CHECK_EQUAL( menu->FindItemByPosition( 2 )->GetItemLabel(), wxS( "&Other" ) );
+    BOOST_CHECK( menu->FindItemByPosition( 0 )->IsEnabled() );
+    BOOST_CHECK_EQUAL( menu->FindItemByPosition( 1 )->GetId(), ACTIONS::redo.GetUIId() );
+    BOOST_CHECK( !menu->FindItemByPosition( 1 )->IsEnabled() );
+    BOOST_CHECK( menu->FindItemByPosition( 2 )->IsSeparator() );
+    BOOST_CHECK_EQUAL( menu->FindItemByPosition( 3 )->GetItemLabel(), wxS( "&More" ) );
+    BOOST_CHECK( !menu->FindItemByPosition( 3 )->IsEnabled() );
+    BOOST_CHECK_EQUAL( menu->FindItemByPosition( 4 )->GetItemLabel(), wxS( "&Other" ) );
+    BOOST_CHECK( menu->FindItemByPosition( 4 )->IsEnabled() );
 
     isRedoShown = true;
     menu->Evaluate( selection );
 
-    BOOST_REQUIRE_EQUAL( menu->GetMenuItemCount(), 4u );
-    BOOST_CHECK_EQUAL( menu->FindItemByPosition( 0 )->GetId(), ACTIONS::undo.GetUIId() );
+    BOOST_REQUIRE_EQUAL( menu->GetMenuItemCount(), 5u );
     BOOST_CHECK_EQUAL( menu->FindItemByPosition( 1 )->GetId(), ACTIONS::redo.GetUIId() );
-    BOOST_CHECK( menu->FindItemByPosition( 2 )->IsSeparator() );
-    BOOST_CHECK_EQUAL( menu->FindItemByPosition( 3 )->GetItemLabel(), wxS( "&Other" ) );
+    BOOST_CHECK( menu->FindItemByPosition( 1 )->IsEnabled() );
+    BOOST_CHECK( !menu->FindItemByPosition( 3 )->IsEnabled() );
 }
 
 
