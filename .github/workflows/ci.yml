@@ -10,7 +10,8 @@
 #   windows  Our Windows machine, MSVC /W4 /WX, vcpkg in manifest mode, ccache.
 #   macos    Our arm64 Mac, Xcode's Apple clang, Homebrew dependencies, ccache, built for macOS 15.0 whatever the
 #            machine runs.
-# changes and checks run on any Linux runner.
+# changes, checks and linux run on any Linux runner; linux-tests and linux-ui ask for `heavy`, since their time limits
+# and the UI shards' eight editors at once do not fit the slower machines.
 # Pull requests run the linux job only. windows and macos run by hand (workflow_dispatch), not on pull requests: the
 # owner's decision of 2026-11-30. A push to reckless/main runs nothing (#613): a batch runs every job on its own
 # branch by hand, then lands the identical tree through a pull request, so a push run would repeat it. A change of
@@ -150,7 +151,7 @@ jobs:
     name: linux-tests
     needs: changes
     if: needs.changes.outputs.build == 'true'
-    runs-on: [self-hosted, Linux, X64]
+    runs-on: [self-hosted, Linux, X64, heavy]
     timeout-minutes: 120
     steps:
       - name: Check out
@@ -188,7 +189,7 @@ jobs:
     name: linux-ui (${{ matrix.shard }} of 3)
     needs: changes
     if: needs.changes.outputs.build == 'true'
-    runs-on: [self-hosted, Linux, X64]
+    runs-on: [self-hosted, Linux, X64, heavy]
     timeout-minutes: 120
     strategy:
       fail-fast: false
