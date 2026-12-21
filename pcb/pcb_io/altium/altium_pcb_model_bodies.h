@@ -28,6 +28,9 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <fstream>
+#include <functional>
+#include <iterator>
 #include <map>
 #include <string>
 #include <utility>
@@ -41,6 +44,7 @@
 #include <math/vector2d.h>
 #include <fmt/format.h>
 
+#include <wx/filename.h>
 #include <wx/string.h>
 
 /// The parts of the Altium PCB writers (altium_pcblib_writer.cpp, altium_pcbdoc_writer.cpp) that more
@@ -60,18 +64,23 @@ struct MODEL_ENTRY
 class MODEL_BODIES
 {
 public:
+    /// Finds the file of a model for a library: the path of a STEP file, or nothing
+    using FILE_FINDER = std::function<wxString( const FOOTPRINT&, const wxString& )>;
+
     /**
      * The bodies of \a aFootprint's models, placed from the footprint where it stands: on a board, with the component
      * \a index it is, and in a library with 0xFFFF and the footprint at the origin, turned to none and not flipped.
      *
      * A model that is linked, not embedded, is written with its link on a board, where Altium's own boards hold
      * their linked bodies the same way, listed in neither Models nor ModelsNoEmbed. In a library Altium lists every
-     * model in Models, a linked one with the file's data beside it; the file is not here to be put there, and a
-     * body that links a model the library does not list opens marked modified and loses every MODEL key on its first
-     * save (#968). With \a aAreLinksKept false a linked model's body is written as an extruded outline of the
-     * footprint, in the form of the extruded bodies of Altium's own libraries, and the loss is counted.
+     * model in Models with the file's data beside it, and a body that links a model the library does not list opens
+     * marked modified and loses every MODEL key on its first save (#968). So with \a aFileFinder (a library's) a
+     * linked model is looked up by it, which returns the path of a STEP file or nothing, and the file is embedded.
+     * A model it finds no file for is written as an extruded outline of the footprint, in the form of the extruded
+     * bodies of Altium's own libraries, and the loss is counted.
      */
-    void Add( const FOOTPRINT* footprint, uint16_t index, std::map<wxString, int>& aLosses, bool aAreLinksKept = true )
+    void Add( const FOOTPRINT* footprint, uint16_t index, std::map<wxString, int>& aLosses,
+              const FILE_FINDER& aFileFinder = FILE_FINDER() )
     {
         const bool     isFlipped = footprint->IsFlipped();
         EDA_ANGLE      orientation = footprint->GetOrientation();
@@ -113,20 +122,7 @@ public:
 
                     if( !copy.decompressedData.empty() )
                     {
-                        const std::string name = std::string( embeddedName.utf8_str() );
-                        const std::string content( copy.decompressedData.begin(), copy.decompressedData.end() );
-                        auto              key = std::make_pair( name, content );
-                        auto              found = m_modelIndex.find( key );
-
-                        if( found == m_modelIndex.end() )
-                        {
-                            const int number = static_cast<int>( m_models.size() );
-                            m_models.push_back( { name, guidText( "model" + name + std::to_string( number ) ),
-                                                  copy.decompressedData } );
-                            found = m_modelIndex.emplace( key, number ).first;
-                        }
-
-                        modelId = m_models[found->second].id;
+                        modelId = registerModel( std::string( embeddedName.utf8_str() ), copy.decompressedData );
                         modelName = embeddedName;
                         isEmbedded = true;
                     }
@@ -138,10 +134,24 @@ public:
                     continue;
                 }
             }
-            else if( !aAreLinksKept )
+            else if( aFileFinder )
             {
-                aLosses[AltiumPcbLossText( ALTIUM_PCB_LOSS::LINKED_MODEL_IN_LIBRARY )]++;
-                isLinkLeftOut = true;
+                // A library: Altium lists a model it links in Library/Models with the file's data beside it, so the
+                // file is found and embedded as one of the footprint's own would be, or the model is left out
+                std::vector<char> content;
+                const wxString    path = aFileFinder( *footprint, model.m_Filename );
+
+                if( !path.IsEmpty() && readFile( path, content ) )
+                {
+                    modelName = wxFileName( path ).GetFullName();
+                    modelId = registerModel( std::string( modelName.utf8_str() ), content );
+                    isEmbedded = true;
+                }
+                else
+                {
+                    aLosses[AltiumPcbLossText( ALTIUM_PCB_LOSS::MODEL_STEP_FILE_NOT_FOUND )]++;
+                    isLinkLeftOut = true;
+                }
             }
 
             // The reader turns the placement of a body into the offset and rotation of a model; this is its inverse
@@ -312,6 +322,34 @@ public:
             std::reverse( points.begin(), points.end() );
 
         return points;
+    }
+
+    /// The model of \a aName with \a aData: the id it has in the list of models, which it joins if it is not there
+    std::string registerModel( const std::string& aName, const std::vector<char>& aData )
+    {
+        auto key = std::make_pair( aName, std::string( aData.begin(), aData.end() ) );
+        auto found = m_modelIndex.find( key );
+
+        if( found == m_modelIndex.end() )
+        {
+            const int number = static_cast<int>( m_models.size() );
+            m_models.push_back( { aName, guidText( "model" + aName + std::to_string( number ) ), aData } );
+            found = m_modelIndex.emplace( key, number ).first;
+        }
+
+        return m_models[found->second].id;
+    }
+
+    /// The bytes of the file at \a aPath
+    static bool readFile( const wxString& aPath, std::vector<char>& aContent )
+    {
+        std::ifstream file( aPath.fn_str(), std::ios::binary );
+
+        if( !file )
+            return false;
+
+        aContent.assign( std::istreambuf_iterator<char>( file ), std::istreambuf_iterator<char>() );
+        return !aContent.empty();
     }
 
     /// The bodies written since the last call, and how many they are

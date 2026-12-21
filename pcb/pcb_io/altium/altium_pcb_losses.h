@@ -74,7 +74,7 @@ enum class ALTIUM_PCB_LOSS
     ZONE_CLEARANCE_DIFFERS,
     ZONE_WITHOUT_OWN_CLEARANCE,
     BOARD_SHAPE_GENERATED,
-    LINKED_MODEL_IN_LIBRARY,
+    MODEL_STEP_FILE_NOT_FOUND,
     COUNT ///< not a kind: the number of kinds
 };
 
@@ -146,9 +146,9 @@ inline wxString AltiumPcbLossText( ALTIUM_PCB_LOSS aKind )
         return wxS( "zone with no clearance of its own (it takes the one of the polygon rule)" );
     case ALTIUM_PCB_LOSS::BOARD_SHAPE_GENERATED:
         return wxS( "board with no outline (a board shape was generated: the box of the items and a 2 mm margin)" );
-    case ALTIUM_PCB_LOSS::LINKED_MODEL_IN_LIBRARY:
-        return wxS( "linked 3D model in a footprint library (its body is written without the link: embed the model "
-                    "to keep it)" );
+    case ALTIUM_PCB_LOSS::MODEL_STEP_FILE_NOT_FOUND:
+        return wxS( "3D model in a footprint library with no STEP file found to embed (its body is written as an "
+                    "outline without the model)" );
     case ALTIUM_PCB_LOSS::COUNT: break;
     }
 

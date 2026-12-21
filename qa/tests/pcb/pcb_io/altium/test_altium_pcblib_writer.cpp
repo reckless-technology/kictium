@@ -29,6 +29,7 @@
 #include <qa_utils/wx_utils/unit_test_utils.h>
 
 #include <common/io/altium/altium_binary_parser.h>
+#include <io/altium/altium_writer_primitives.h>
 #include <compoundfilereader.h>
 #include <pcb/pcb_io/altium/altium_pcb_losses.h>
 #include <pcb/pcb_io/altium/altium_pcblib_writer.h>
@@ -63,6 +64,7 @@
 #include <cmath>
 #include <cstring>
 #include <cstdlib>
+#include <fstream>
 #include <iostream>
 #include <map>
 #include <memory>
@@ -1899,10 +1901,10 @@ static std::string textOf( const std::vector<uint8_t>& aBytes )
 }
 
 
-/// Altium lists every model of a library in Library/Models, a linked one with its file's data beside it, and the
-/// writer has no file to put there. A body that links a model the library does not list opens in Altium already
-/// marked modified, and the first save drops every MODEL key (#968): the body is written as an extruded outline with no
-/// link, and the report says so
+/// Altium lists every model of a library in Library/Models, a linked one with its file's data beside it: a model
+/// whose file is not found has none to put there. A body that links a model the library does not list opens in Altium
+/// already marked modified, and the first save drops every MODEL key (#968): the body is written as an extruded outline
+/// with no link, and the report says so
 BOOST_AUTO_TEST_CASE( LinkedModelIsLeftOutOfTheLibraryAndReported )
 {
     std::unique_ptr<FOOTPRINT> footprint = footprintWithModel( wxS( "LINKED" ) );
@@ -1925,9 +1927,101 @@ BOOST_AUTO_TEST_CASE( LinkedModelIsLeftOutOfTheLibraryAndReported )
     BOOST_CHECK_EQUAL( u32At( streamOf( library, { "Library", "Models", "Header" } ), 0 ), 0u );
     BOOST_CHECK_EQUAL( u32At( streamOf( library, { "Library", "ModelsNoEmbed", "Header" } ), 0 ), 0u );
 
-    const auto loss = writer.GetLosses().find( AltiumPcbLossText( ALTIUM_PCB_LOSS::LINKED_MODEL_IN_LIBRARY ) );
+    const auto loss = writer.GetLosses().find( AltiumPcbLossText( ALTIUM_PCB_LOSS::MODEL_STEP_FILE_NOT_FOUND ) );
     BOOST_REQUIRE( loss != writer.GetLosses().end() );
     BOOST_CHECK_EQUAL( loss->second, 1 );
+}
+
+
+/// A file in the temporary directory that is removed with the object
+struct TEMPORARY_MODEL_FILE
+{
+    TEMPORARY_MODEL_FILE( const wxString& aName, const std::string& aContent ) :
+            m_path( wxFileName( wxFileName::GetTempDir(), aName ).GetFullPath() )
+    {
+        std::ofstream file( m_path.fn_str(), std::ios::binary );
+        file << aContent;
+    }
+
+    ~TEMPORARY_MODEL_FILE() { wxRemoveFile( m_path ); }
+
+    wxString m_path;
+};
+
+
+/// A footprint's linked model whose STEP file is on disk is embedded in the library as a model of the footprint's own
+/// would be: listed in Library/Models with the file's bytes, MODEL.EMBED=TRUE, and not reported (#968)
+BOOST_AUTO_TEST_CASE( LinkedModelWhoseFileExistsIsEmbedded )
+{
+    const std::string          content = "ISO-10303-21;\nHEADER;\nENDSEC;\nDATA;\nENDSEC;\nEND-ISO-10303-21;\n";
+    TEMPORARY_MODEL_FILE       step( wxS( "kictium_968_linked.step" ), content );
+    std::unique_ptr<FOOTPRINT> footprint = makeFootprint( wxS( "ON_DISK" ) );
+
+    FP_3DMODEL model;
+    model.m_Filename = step.m_path;
+    footprint->Add3DModel( &model );
+
+    ALTIUM_PCBLIB_WRITER writer;
+    std::vector<uint8_t> bytes = writer.Serialize( { footprint.get() } );
+    ALTIUM_COMPOUND_FILE library( bytes.data(), bytes.size() );
+
+    const std::string data = textOf( streamOf( library, { "ON_DISK", "Data" } ) );
+    BOOST_CHECK( data.find( "|MODEL.EMBED=TRUE|MODEL.NAME=kictium_968_linked.step|" ) != std::string::npos );
+    BOOST_CHECK( data.find( "|MODEL.MODELTYPE=1|" ) != std::string::npos );
+
+    BOOST_CHECK_EQUAL( u32At( streamOf( library, { "Library", "Models", "Header" } ), 0 ), 1u );
+    BOOST_CHECK( streamOf( library, { "Library", "Models", "0" } )
+                 == ALTIUM_WRITING::zlibCompress( content.data(), content.size() ) );
+    BOOST_CHECK_EQUAL( writer.GetLosses().count( AltiumPcbLossText( ALTIUM_PCB_LOSS::MODEL_STEP_FILE_NOT_FOUND ) ),
+                       0u );
+}
+
+
+/// Altium takes STEP, not VRML: a model named as a .wrl embeds the .step of the same name beside it, and with none
+/// the model is left out and reported
+BOOST_AUTO_TEST_CASE( WrlModelEmbedsItsStepSibling )
+{
+    const std::string    content = "ISO-10303-21;\nHEADER;\nENDSEC;\nDATA;\nENDSEC;\nEND-ISO-10303-21;\n";
+    TEMPORARY_MODEL_FILE sibling( wxS( "kictium_968_both.step" ), content );
+    TEMPORARY_MODEL_FILE wrl( wxS( "kictium_968_both.wrl" ), "#VRML V2.0 utf8\n" );
+    TEMPORARY_MODEL_FILE wrlAlone( wxS( "kictium_968_alone.wrl" ), "#VRML V2.0 utf8\n" );
+
+    std::unique_ptr<FOOTPRINT> footprint = makeFootprint( wxS( "WRL" ) );
+
+    FP_3DMODEL model;
+    model.m_Filename = wrl.m_path;
+    footprint->Add3DModel( &model );
+
+    {
+        ALTIUM_PCBLIB_WRITER writer;
+        std::vector<uint8_t> bytes = writer.Serialize( { footprint.get() } );
+        ALTIUM_COMPOUND_FILE library( bytes.data(), bytes.size() );
+
+        const std::string data = textOf( streamOf( library, { "WRL", "Data" } ) );
+        BOOST_CHECK( data.find( "|MODEL.EMBED=TRUE|MODEL.NAME=kictium_968_both.step|" ) != std::string::npos );
+        BOOST_CHECK( streamOf( library, { "Library", "Models", "0" } )
+                     == ALTIUM_WRITING::zlibCompress( content.data(), content.size() ) );
+        BOOST_CHECK_EQUAL( writer.GetLosses().count( AltiumPcbLossText( ALTIUM_PCB_LOSS::MODEL_STEP_FILE_NOT_FOUND ) ),
+                           0u );
+    }
+
+    {
+        std::unique_ptr<FOOTPRINT> alone = makeFootprint( wxS( "ALONE" ) );
+        FP_3DMODEL                 aloneModel;
+        aloneModel.m_Filename = wrlAlone.m_path;
+        alone->Add3DModel( &aloneModel );
+
+        ALTIUM_PCBLIB_WRITER writer;
+        std::vector<uint8_t> bytes = writer.Serialize( { alone.get() } );
+        ALTIUM_COMPOUND_FILE library( bytes.data(), bytes.size() );
+
+        const std::string data = textOf( streamOf( library, { "ALONE", "Data" } ) );
+        BOOST_CHECK( data.find( "|MODEL.MODELTYPE=0|" ) != std::string::npos );
+        BOOST_CHECK( data.find( "kictium_968_alone" ) == std::string::npos );
+        BOOST_CHECK_EQUAL( u32At( streamOf( library, { "Library", "Models", "Header" } ), 0 ), 0u );
+        BOOST_CHECK_EQUAL( writer.GetLosses().count( AltiumPcbLossText( ALTIUM_PCB_LOSS::MODEL_STEP_FILE_NOT_FOUND ) ),
+                           1u );
+    }
 }
 
 
@@ -1958,7 +2052,8 @@ BOOST_AUTO_TEST_CASE( EmbeddedModelKeepsItsLinkInTheLibrary )
     BOOST_CHECK( data.find( "|MODEL.EMBED=TRUE|MODEL.NAME=body.step|" ) != std::string::npos );
     BOOST_CHECK( data.find( "|MODEL.MODELTYPE=1|" ) != std::string::npos );
     BOOST_CHECK_EQUAL( u32At( streamOf( library, { "Library", "Models", "Header" } ), 0 ), 1u );
-    BOOST_CHECK_EQUAL( writer.GetLosses().count( AltiumPcbLossText( ALTIUM_PCB_LOSS::LINKED_MODEL_IN_LIBRARY ) ), 0u );
+    BOOST_CHECK_EQUAL( writer.GetLosses().count( AltiumPcbLossText( ALTIUM_PCB_LOSS::MODEL_STEP_FILE_NOT_FOUND ) ),
+                       0u );
 }
 
 
