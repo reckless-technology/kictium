@@ -60,7 +60,8 @@ const char* mechanicalKind( PCB_LAYER_ID aLayer )
 
 const char* kindLayerName( const char* aKind )
 {
-    // Altium-style names by kind (#969), until the names Altium Designer 21 gives each layer type are confirmed in it
+    // The names Altium Designer 21 gives a layer of each type (#969): Top and Bottom and the type for a pair of
+    // layers, the type's own name for a single one
     static const std::map<std::string, const char*> names = {
         { "AssemblyTop", "Top Assembly" },
         { "AssemblyBottom", "Bottom Assembly" },

@@ -92,7 +92,7 @@ std::vector<uint8_t> ALTIUM_PCBLIB_WRITER::Serialize( const std::vector<const FO
     std::set<PCB_LAYER_ID> usedLayers;
 
     for( const FOOTPRINT* footprint : aFootprints )
-        collectLayers( *footprint, usedLayers );
+        collectLayers( *footprint, usedLayers, false ); // a library writes no designator or comment
 
     LAYER_PLAN plan( usedLayers );
     WRITER     writer( m_losses, plan );
