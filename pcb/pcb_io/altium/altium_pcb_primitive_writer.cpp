@@ -1589,13 +1589,16 @@ void WRITER::writeFootprintContent( const FOOTPRINT& aFootprint )
 }
 
 
-void collectLayers( const FOOTPRINT& aFootprint, std::set<PCB_LAYER_ID>& aLayers )
+void collectLayers( const FOOTPRINT& aFootprint, std::set<PCB_LAYER_ID>& aLayers, bool aIsReferenceAndValueWritten )
 {
     for( const BOARD_ITEM* item : aFootprint.GraphicalItems() )
         aLayers.insert( item->GetLayer() );
 
-    aLayers.insert( aFootprint.Reference().GetLayer() );
-    aLayers.insert( aFootprint.Value().GetLayer() );
+    if( aIsReferenceAndValueWritten )
+    {
+        aLayers.insert( aFootprint.Reference().GetLayer() );
+        aLayers.insert( aFootprint.Value().GetLayer() );
+    }
 }
 
 

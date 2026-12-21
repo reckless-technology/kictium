@@ -180,7 +180,7 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
     std::set<PCB_LAYER_ID> usedLayers;
 
     for( const FOOTPRINT* footprint : aBoard.Footprints() )
-        collectLayers( *footprint, usedLayers );
+        collectLayers( *footprint, usedLayers, true ); // the designator and the comment
 
     for( const BOARD_ITEM* item : aBoard.Drawings() )
         usedLayers.insert( item->GetLayer() );

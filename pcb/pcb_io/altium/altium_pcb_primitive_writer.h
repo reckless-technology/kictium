@@ -211,7 +211,12 @@ private:
 bool isKeepOutLayerArea( const ZONE& aZone );
 
 
-void collectLayers( const FOOTPRINT& aFootprint, std::set<PCB_LAYER_ID>& aLayers );
+/**
+ * Add the layers \a aFootprint draws on to \a aLayers: its graphical items (its own texts among them), and the layers
+ * of its reference and value when \a aIsReferenceAndValueWritten. A board writes them as the component's designator
+ * and comment; a library writes neither, so a layer only they are on would be an empty one (#969).
+ */
+void collectLayers( const FOOTPRINT& aFootprint, std::set<PCB_LAYER_ID>& aLayers, bool aIsReferenceAndValueWritten );
 
 
 /**
