@@ -775,6 +775,7 @@ std::vector<LIBRARY_RECORD> streamRecords( const ALTIUM_COMPOUND_FILE& aFile, co
 struct BINARY_PIN
 {
     int         m_ownerPart = 0;
+    std::string m_designator;
     std::string m_afterPartAndSequence;
 };
 
@@ -790,18 +791,23 @@ BINARY_PIN binaryPinOf( const std::string& aBytes )
     pin.m_ownerPart = ownerPart;
     position += 2 + 1 + 4; // the owner part, the display mode, the four symbols
 
-    auto skipShortString = [&]()
+    auto readShortString = [&]()
     {
         BOOST_REQUIRE( position < aBytes.size() );
-        position += 1 + static_cast<uint8_t>( aBytes[position] );
-        BOOST_REQUIRE( position <= aBytes.size() );
+        size_t length = static_cast<uint8_t>( aBytes[position] );
+        BOOST_REQUIRE( position + 1 + length <= aBytes.size() );
+        std::string text = aBytes.substr( position + 1, length );
+        position += 1 + length;
+        return text;
     };
 
-    skipShortString();             // description
+    readShortString();             // description
     position += 3 + 2 + 2 + 2 + 4; // formal type, electrical type, conglomerate, length, x, y, color
 
-    for( int i = 0; i < 4; i++ )
-        skipShortString(); // name, designator, swap group, part and sequence
+    readShortString(); // name
+    pin.m_designator = readShortString();
+    readShortString(); // swap group
+    readShortString(); // part and sequence
 
     pin.m_afterPartAndSequence = aBytes.substr( position );
     return pin;
@@ -889,8 +895,8 @@ std::unique_ptr<LIB_SYMBOL> referenceSymbol( int aUnitCount = 1 )
 /// Altium's own library: one symbol, Component_1, made in Altium Designer 21.7.2 from its defaults
 struct REFERENCE_LIBRARY
 {
-    REFERENCE_LIBRARY() :
-            m_bytes( bytesOfFile( dataFile( wxS( "altium-authored/ref-one-symbol.SchLib" ) ) ) ),
+    explicit REFERENCE_LIBRARY( const wxString& aName = wxS( "ref-one-symbol.SchLib" ) ) :
+            m_bytes( bytesOfFile( dataFile( wxS( "altium-authored/" ) + aName ) ) ),
             m_file( m_bytes.data(), m_bytes.size() )
     {
     }
@@ -1372,6 +1378,83 @@ BOOST_AUTO_TEST_CASE( HeaderWeighsAsAltiumsDoes )
     std::unique_ptr<LIB_SYMBOL> symbol = referenceSymbol();
     WRITTEN_LIBRARY             written( *symbol );
     check( *written.m_file, "writer" );
+}
+
+
+/**
+ * A pin KiCad has in every unit of a symbol with several is in Altium's part zero, the part whose pins every part
+ * carries: Altium's two-part reference has pin 2 in part A, pin 4 in part B and pin 3 in part zero.
+ */
+BOOST_AUTO_TEST_CASE( CommonPinsAreInPartZeroAsAltiumsAre )
+{
+    auto pinPartsOf = []( const ALTIUM_COMPOUND_FILE& aFile )
+    {
+        std::map<std::string, std::vector<int>> parts;
+
+        for( const LIBRARY_RECORD& record : streamRecords( aFile, { "Component_1", "Data" } ) )
+        {
+            if( record.m_isBinary )
+            {
+                BINARY_PIN pin = binaryPinOf( record.m_bytes );
+                parts[pin.m_designator].push_back( pin.m_ownerPart );
+            }
+        }
+
+        return parts;
+    };
+
+    auto describe = []( const std::map<std::string, std::vector<int>>& aParts )
+    {
+        std::string text;
+
+        for( const auto& [designator, parts] : aParts )
+        {
+            text += " pin " + designator + " in part";
+
+            for( int part : parts )
+                text += " " + std::to_string( part );
+        }
+
+        return text;
+    };
+
+    // Each pin once, in one part
+    const std::map<std::string, std::vector<int>> expected = { { "2", { 1 } }, { "4", { 2 } }, { "3", { 0 } } };
+
+    REFERENCE_LIBRARY                       reference( wxS( "ref-two-part-symbol.SchLib" ) );
+    std::map<std::string, std::vector<int>> altium = pinPartsOf( reference.m_file );
+    BOOST_CHECK_MESSAGE( altium == expected, "Altium's:" << describe( altium ) );
+
+    // The reference's symbol as KiCad has it: a body and a pin in each unit, and pin 3 in every unit
+    std::unique_ptr<LIB_SYMBOL> symbol = referenceSymbol( 2 );
+    std::vector<SCH_ITEM*>      pins;
+
+    for( SCH_ITEM& item : symbol->GetDrawItems() )
+    {
+        if( item.Type() == SCH_PIN_T )
+            pins.push_back( &item );
+    }
+
+    for( SCH_ITEM* pin : pins )
+        symbol->RemoveDrawItem( pin );
+
+    for( const auto& [number, unit] :
+         std::vector<std::pair<wxString, int>>{ { wxS( "2" ), 1 }, { wxS( "4" ), 2 }, { wxS( "3" ), 0 } } )
+    {
+        SCH_PIN* pin = new SCH_PIN( symbol.get() );
+        pin->SetNumber( number );
+        pin->SetName( number );
+        pin->SetType( ELECTRICAL_PINTYPE::PT_PASSIVE );
+        pin->SetLength( 30 * ALTIUM_UNIT );
+        pin->SetOrientation( PIN_ORIENTATION::PIN_RIGHT );
+        pin->SetPosition( fromAltium( -40, number == wxS( "3" ) ? -10 : 10 ) );
+        pin->SetUnit( unit );
+        symbol->AddDrawItem( pin, false );
+    }
+
+    WRITTEN_LIBRARY                         written( *symbol );
+    std::map<std::string, std::vector<int>> ours = pinPartsOf( *written.m_file );
+    BOOST_CHECK_MESSAGE( ours == altium, "writer's:" << describe( ours ) << "; Altium's:" << describe( altium ) );
 }
 
 
