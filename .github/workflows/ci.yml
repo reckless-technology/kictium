@@ -1,11 +1,12 @@
 # Build and test the Reckless fork (issue #207, docs in RECKLESS.md, section "CI") on the organization's own machines:
 # linux on the Linux machines (#581), windows and macos on the Windows and macOS machines (#602).
 #
-# Three jobs, named for their platform so that a ruleset can require `linux`, `windows` and `macos`:
-#   linux    Our Linux machines (Ubuntu 24.04 based), clang 20, a ccache kept on the machine. Builds with warnings as
-#            errors, runs every ctest test except the UI suite (qa_common, qa_sch, qa_pcb, qa_cli through pytest, the
-#            version and product-name checks), then runs the UI smoke suite (each case in its own Xvfb, side by side)
-#            as a gating step. Runs on every pull request and every run by hand.
+# Jobs named for their platform so that a ruleset can require `linux`, `windows` and `macos`:
+#   linux    Our Linux machines (Ubuntu 24.04 based), clang 20, a ccache kept on the machine, warnings as errors.
+#            Three jobs side by side (#985): linux-tests runs every ctest test except the UI suite (qa_common, qa_sch,
+#            qa_pcb, qa_cli through pytest, the version and product-name checks); linux-ui runs the UI smoke suite in
+#            three shards (each case in its own Xvfb, side by side); and linux, on `light`, passes when they all did.
+#            Runs on every pull request and every run by hand.
 #   windows  Our Windows machine, MSVC /W4 /WX, vcpkg in manifest mode, ccache.
 #   macos    Our arm64 Mac, Xcode's Apple clang, Homebrew dependencies, ccache, built for macOS 15.0 whatever the
 #            machine runs.
@@ -140,24 +141,17 @@ jobs:
           cmake --build build/metadata --target metadata
           ./qa/resources/linux/verifyMetadataFiles.sh ./ ./build/metadata
 
-  linux:
-    name: linux
+  # The Linux work is three jobs side by side (#985): linux-tests builds and runs every test but the UI suite, the
+  # linux-ui shards build and each run a third of the UI suite, and linux, the check the ruleset requires, passes only
+  # when they all did. The UI suite alone was about 27 of the single job's 36 minutes.
+  # Any of our Linux machines: one heavy job at a time each, all its cores and memory. Each job builds with the
+  # machine's ccache, so a warm build is a few minutes.
+  linux-tests:
+    name: linux-tests
     needs: changes
     if: needs.changes.outputs.build == 'true'
-    # Any of our Linux machines: one heavy job at a time each, all its cores and memory
     runs-on: [self-hosted, Linux, X64]
-    timeout-minutes: 360
-    env:
-      CCACHE_BASEDIR: ${{ github.workspace }}
-      # The whole object set of one configuration is about 1 GB at -g1; 20 GB holds several branches' worth
-      CCACHE_MAXSIZE: 20G
-      # include_file_mtime and include_file_ctime: the configure writes config.h in every run, and ccache otherwise
-      # distrusts a header that new (#610)
-      CCACHE_SLOPPINESS: pch_defines,time_macros,include_file_mtime,include_file_ctime
-      # Depend mode: no result is keyed by preprocessed text alone. A precompiled header records its inputs' sizes, and
-      # two headers that differ only in a comment preprocess the same, so the default mode served one branch's
-      # precompiled header to another and the first object compiled against it failed (#828)
-      CCACHE_DEPEND: 'true'
+    timeout-minutes: 120
     steps:
       - name: Check out
         uses: actions/checkout@v4
@@ -165,49 +159,12 @@ jobs:
       - name: Install dependencies
         uses: ./.github/actions/linux-dependencies
 
-      # Kept in the runner's home on each machine, outside the workspace, so the checkout's clean never removes it
-      - name: Use the machine's ccache
-        run: echo "CCACHE_DIR=$HOME/.cache/ccache/kictium" >> "$GITHUB_ENV"
-
-      - name: Configure
-        run: |
-          ccache --zero-stats
-          cmake -S . -B build -G Ninja \
-            -DCMAKE_BUILD_TYPE=RelWithDebInfo \
-            "-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g1 -DNDEBUG" \
-            "-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g1 -DNDEBUG -Xclang -fno-pch-timestamp" \
-            -DKICAD_VERSION_EXTRA=reckless \
-            -DCMAKE_C_COMPILER=clang-20 -DCMAKE_CXX_COMPILER=clang++-20 \
-            -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
-            -DPYTHON_EXECUTABLE="$RUNNER_TEMP/venv/bin/python" \
-            -DKICAD_BUILD_QA_TESTS=ON \
-            -DKICAD_BUILD_PNS_DEBUG_TOOL=ON -DKICAD_BUILD_PEGTL_DEBUG_TOOL=ON
-
-      - name: Build
-        timeout-minutes: 200
-        run: |
-          cmake --build build -- -k 0
-          ccache --show-stats -vv
+      - name: Configure and build
+        uses: ./.github/actions/linux-build
 
       - name: Test
         # qa_kiplatform needs a display connection, so the tests run under Xvfb
         run: xvfb-run -a ctest --test-dir build -LE ui -j "$(nproc)" --output-on-failure --output-log build/ctest.log
-
-      # Gating. The pictures are the same as a desktop's because the harness pins the fonts and the GTK theme and the
-      # dependencies action installs the icon theme and the SVG loader GTK needs to draw it. The differences are
-      # uploaded below when it fails. The references are never regenerated to the runner.
-      # Run side by side, 8 cases at once (#590): a case is mostly waiting for its editor, and holds nothing another
-      # case holds (qa/tests/ui/README.md, "Running in parallel"). 8 is the figure measured clean; the smallest Linux
-      # runner has 14 GB for as many editors. Every case starts its own Xvfb, so no outer xvfb-run, and env -u DISPLAY
-      # keeps the suite off any display the runner has.
-      # KICAD_UI_NO_SKIP: a case that cannot run here fails rather than skips (#821)
-      - name: UI smoke suite
-        if: always()
-        env:
-          KICAD_UI_NO_SKIP: 1
-        run: |
-          env -u DISPLAY -u WAYLAND_DISPLAY ctest --test-dir build -L ui -j 8 \
-            --output-on-failure --output-log build/ctest-ui.log
 
       - name: Upload test logs
         if: always()
@@ -217,17 +174,81 @@ jobs:
           if-no-files-found: ignore
           path: |
             build/ctest.log
-            build/ctest-ui.log
             build/Testing/Temporary/LastTest.log
             build/CMakeFiles/CMakeConfigureLog.yaml
+
+  # Gating. The pictures are the same as a desktop's because the harness pins the fonts and the GTK theme and the
+  # dependencies action installs the icon theme and the SVG loader GTK needs to draw it. The differences are uploaded
+  # below when a case fails. The references are never regenerated to the runner. Each shard runs every third case (ctest
+  # -I start,,stride), 8 at once (#590): a case is mostly waiting for its editor, and holds nothing another case holds
+  # (qa/tests/ui/README.md, "Running in parallel"). 8 is the figure measured clean; the smallest Linux runner has 14 GB
+  # for as many editors. Every case starts its own Xvfb, so no outer xvfb-run, and env -u DISPLAY keeps the suite off
+  # any display the runner has. KICAD_UI_NO_SKIP: a case that cannot run here fails rather than skips (#821)
+  linux-ui:
+    name: linux-ui (${{ matrix.shard }} of 3)
+    needs: changes
+    if: needs.changes.outputs.build == 'true'
+    runs-on: [self-hosted, Linux, X64]
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [ 1, 2, 3 ]
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        uses: ./.github/actions/linux-dependencies
+
+      - name: Configure and build
+        uses: ./.github/actions/linux-build
+
+      - name: UI smoke suite, shard ${{ matrix.shard }} of 3
+        env:
+          KICAD_UI_NO_SKIP: 1
+        run: |
+          env -u DISPLAY -u WAYLAND_DISPLAY ctest --test-dir build -L ui -I ${{ matrix.shard }},,3 -j 8 \
+            --output-on-failure --output-log build/ctest-ui.log
+
+      - name: Upload test logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-ui-${{ matrix.shard }}-test-logs
+          if-no-files-found: ignore
+          path: |
+            build/ctest-ui.log
+            build/Testing/Temporary/LastTest.log
 
       - name: Upload UI differences
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: linux-ui-output
+          name: linux-ui-${{ matrix.shard }}-output
           if-no-files-found: ignore
           path: build/qa/tests/ui/output/
+
+  # The check the ruleset requires: it passes when the build was not needed (a documentation change), or when
+  # linux-tests and every UI shard passed
+  linux:
+    name: linux
+    needs: [ changes, linux-tests, linux-ui ]
+    if: always()
+    runs-on: [light]
+    timeout-minutes: 5
+    steps:
+      - name: Every Linux job passed
+        env:
+          BUILD: ${{ needs.changes.outputs.build }}
+          CHANGES: ${{ needs.changes.result }}
+          TESTS: ${{ needs.linux-tests.result }}
+          UI: ${{ needs.linux-ui.result }}
+        run: |
+          echo "changes: $CHANGES, build needed: $BUILD, linux-tests: $TESTS, linux-ui: $UI"
+          if [ "$CHANGES" != success ]; then exit 1; fi
+          if [ "$BUILD" != true ]; then exit 0; fi
+          [ "$TESTS" = success ] && [ "$UI" = success ]
 
   # On the organization's own Windows machine (#602), which keeps its tools, caches and build tree between runs, so a
   # warm run restores nothing and installs nothing. Everything it keeps is beside the checkout, in the runner's work

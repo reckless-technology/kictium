@@ -1,0 +1,44 @@
+# The Linux build the linux-tests and linux-ui jobs share (ci.yml, #985): the machine's ccache, the configure and the
+# build of every target. The repository must be checked out and the dependencies installed first.
+name: Linux build
+description: Configure and build Kictium with clang 20 and the machine's ccache, warnings as errors
+runs:
+  using: composite
+  steps:
+  # Kept in the runner's home on each machine, outside the workspace, so the checkout's clean never removes it.
+  # CCACHE_MAXSIZE: the whole object set of one configuration is about 1 GB at -g1; 20 GB holds several branches' worth.
+  # include_file_mtime and include_file_ctime: the configure writes config.h in every run, and ccache otherwise
+  # distrusts a header that new (#610). Depend mode: no result is keyed by preprocessed text alone. A precompiled header
+  # records its inputs' sizes, and two headers that differ only in a comment preprocess the same, so the default mode
+  # served one branch's precompiled header to another and the first object compiled against it failed (#828).
+  - name: Use the machine's ccache
+    shell: bash
+    run: |
+      {
+        echo "CCACHE_DIR=$HOME/.cache/ccache/kictium"
+        echo "CCACHE_BASEDIR=$GITHUB_WORKSPACE"
+        echo "CCACHE_MAXSIZE=20G"
+        echo "CCACHE_SLOPPINESS=pch_defines,time_macros,include_file_mtime,include_file_ctime"
+        echo "CCACHE_DEPEND=true"
+      } >> "$GITHUB_ENV"
+
+  - name: Configure
+    shell: bash
+    run: |
+      ccache --zero-stats
+      cmake -S . -B build -G Ninja \
+        -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+        "-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g1 -DNDEBUG" \
+        "-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g1 -DNDEBUG -Xclang -fno-pch-timestamp" \
+        -DKICAD_VERSION_EXTRA=reckless \
+        -DCMAKE_C_COMPILER=clang-20 -DCMAKE_CXX_COMPILER=clang++-20 \
+        -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
+        -DPYTHON_EXECUTABLE="$RUNNER_TEMP/venv/bin/python" \
+        -DKICAD_BUILD_QA_TESTS=ON \
+        -DKICAD_BUILD_PNS_DEBUG_TOOL=ON -DKICAD_BUILD_PEGTL_DEBUG_TOOL=ON
+
+  - name: Build
+    shell: bash
+    run: |
+      cmake --build build -- -k 0
+      ccache --show-stats -vv

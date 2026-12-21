@@ -583,8 +583,9 @@ excludes them, so each runs once; a new case with a time limit is added there, a
 None of the last 50 runs on `reckless/main` passed as a whole, while the Windows test step was `continue-on-error`.
 Since #426 it gates `windows`, as the test step gates `linux`.
 
-The UI smoke suite gates pull requests on Linux: its step has no `continue-on-error`, so a failing picture fails
-`linux`. The differences are uploaded as the `linux-ui-output` artifact.
+The UI smoke suite gates pull requests on Linux. It runs in three shards, the `linux-ui` jobs, each running every third
+case beside `linux-tests` (#985). A failing picture fails its shard, and so `linux`, the required check, which passes
+only when every Linux job did. Each shard uploads its differences as the `linux-ui-<shard>-output` artifact.
 
 To reproduce a CI Linux UI failure locally:
 
