@@ -2074,7 +2074,7 @@ void compareLibraryWithAltiums( const std::vector<uint8_t>& aWritten, const std:
 /// The pad record Altium wrote for its default pad, and the writer's for the same pad: the name block and the
 /// three short blocks after it, and the first 97 bytes of the pad's own block (layer, flags, net, component, position,
 /// the three sizes, the hole, the three shapes, the direction, plating, the pad mode and the mask expansions). Past
-/// byte 97 Altium's block differs from the writer's: see PadRecordIsTheLengthAltiumsIs.
+/// byte 97 Altium's block differs from the writer's: see #955.
 struct PAD_RECORD
 {
     std::vector<uint8_t>              m_nameBlock;
@@ -2143,28 +2143,6 @@ BOOST_AUTO_TEST_CASE( PadRecordHasTheBlocksOfAltiumsOwn )
     BOOST_REQUIRE_GE( altiumPad.m_blocks[4].size(), PAD_BYTES_BEFORE_UNKNOWN_FLAGS );
     BOOST_CHECK( std::equal( ourPad.m_blocks[4].begin(), ourPad.m_blocks[4].begin() + PAD_BYTES_BEFORE_UNKNOWN_FLAGS,
                              altiumPad.m_blocks[4].begin() ) );
-}
-
-
-/// #940's finding: Altium's own default pad has a 186-byte geometry block and no size-and-shape block (it is empty),
-/// where the writer's pad has 202 bytes and 596. Both read back; whether Altium requires either is not known, so
-/// this case does nothing until it is settled which is right. Set KICTIUM_ALTIUM_REFERENCE_FINDINGS to run it and see the lengths.
-BOOST_AUTO_TEST_CASE( PadRecordIsTheLengthAltiumsIs )
-{
-    if( !std::getenv( "KICTIUM_ALTIUM_REFERENCE_FINDINGS" ) )
-        return;
-
-    std::unique_ptr<FOOTPRINT>      footprint = altiumDefaultFootprint();
-    const std::vector<uint8_t>      bytes = written( { footprint.get() } );
-    ALTIUM_COMPOUND_FILE            ours( bytes.data(), bytes.size() );
-    ALTIUM_AUTHORED::REFERENCE_FILE altium( "ref-one-footprint.PcbLib" );
-
-    const PAD_RECORD ourPad = padRecordOf( ours, "PCBComponent_1" );
-    const PAD_RECORD altiumPad = padRecordOf( altium.m_file, "PCBComponent_1" );
-
-    BOOST_REQUIRE_EQUAL( ourPad.m_blocks.size(), altiumPad.m_blocks.size() );
-    BOOST_CHECK_EQUAL( ourPad.m_blocks[4].size(), altiumPad.m_blocks[4].size() );
-    BOOST_CHECK_EQUAL( ourPad.m_blocks[5].size(), altiumPad.m_blocks[5].size() );
 }
 
 

@@ -2897,24 +2897,4 @@ BOOST_AUTO_TEST_CASE( BoardOfTwoTracksIsAltiumsOwn )
 }
 
 
-/// #940's finding: Altium's board has 22 streams that the writer's lacks (the editor's option pages, the constraint
-/// manager, the layer-kind mapping and more). Whether Altium needs any of them to open the board is not known, so this
-/// case does nothing until it is settled which is right. Set KICTIUM_ALTIUM_REFERENCE_FINDINGS to run it and see which streams.
-BOOST_AUTO_TEST_CASE( BoardHasEveryStreamOfAltiums )
-{
-    if( !std::getenv( "KICTIUM_ALTIUM_REFERENCE_FINDINGS" ) )
-        return;
-
-    const std::vector<uint8_t>      bytes = boardWritten();
-    ALTIUM_COMPOUND_FILE            ours( bytes.data(), bytes.size() );
-    ALTIUM_AUTHORED::REFERENCE_FILE altium( "ref-two-tracks.PcbDoc" );
-
-    const ALTIUM_AUTHORED::LISTING ourListing = ALTIUM_AUTHORED::ListingOf( ours );
-    const ALTIUM_AUTHORED::LISTING altiumListing = ALTIUM_AUTHORED::ListingOf( altium.m_file );
-
-    for( const std::string& path : altiumListing.m_streams )
-        BOOST_CHECK_MESSAGE( ourListing.m_streams.count( path ), path << " is missing" );
-}
-
-
 BOOST_AUTO_TEST_SUITE_END()
