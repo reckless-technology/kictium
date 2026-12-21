@@ -38,7 +38,7 @@ MENU_DEF PcbAlignMenu();
 
 /// Edit > DeSelect of the tree (the `X` sequence, and the keys-only copy under `E`), which the footprint editor's tree
 /// shares.
-MENU_DEF PcbDeselectMenu( const wxString& aLabel );
+MENU_DEF PcbDeselectMenu( wxUniChar aKey, const wxString& aLabel );
 
 /// The same entries as Edit > Align under the mnemonic G, for the keys only: Altium's E G
 MENU_DEF PcbAlignKeysMenu();

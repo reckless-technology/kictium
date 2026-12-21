@@ -129,21 +129,26 @@ action of a running command can claim the same letter.
 The menu bar, the sequence engine and the right-click menus read one tree, so they cannot drift. A `MENU_DEF`
 (`include/menu_def.h`) is a leaf (an action), a submenu, a separator or a slot the frame fills at run time (recent
 files, plugins). Its key (`Key()`) is both what picks the entry in an open menu and the next letter of a sequence,
-unique within a menu. The key is the entry's, not its label's (#937): a translation or a new wording moves the label's
-`&` but never the key, and every menu shows a label with the key's letter marked (`MarkLabel()`: the label's own
-marker where it is on that letter, else the first word that starts with it, else the first such letter, else ` (&K)`
-after the text, as translations do; a right-hand column after a tab is left alone). Until every tree gives its keys
-(`M::Item( 'R', _( "&Run Simulation" ), ... )`), an entry without one takes the letter its label marks;
-`tools/reckless/add_menu_keys.py` writes those letters into a tree as its keys, and its `--check` shows nothing else
-changed. An entry may be key-only (`m_isKeyOnly`), may run another action for a key than for a click (`m_keyAction`:
-a sequence zooms about the cursor), and may work out its caption when shown (`m_caption`).
+unique within a menu. The key is the entry's, not its label's (#937): `M::Item( 'R', _( "&Run Simulation" ), ... )`
+gives it, and the label's `&` has no say. A translation or a new wording moves the label's `&` but never the key, and
+every menu shows a label with the key's letter marked (`MarkLabel()`: the label's own marker where it is on that
+letter, else the first word that starts with it, else the first such letter, else ` (&K)` after the text, as
+translations do; a right-hand column after a tab is left alone). A key that is no letter of its label's words is shown
+that way by design: Cross Select Mode is `T` `X` after its `Shift+Ctrl+X`, shown "Cross Select Mode (X)", every
+letter of its name being taken in the PCB editor's Tools menu. Every menu-bar entry has a key but two kinds: an entry
+made from data at run time (`Generated()`: Place > Constraints, one per constraint action) takes none, and a slot
+takes one only to be checked for clashes, since typing does not reach a slot yet (#975, which holds the keys agreed
+for the rest, Document Tabs' `K` among them). Right-click menus carry no keys. `tools/reckless/add_menu_keys.py`
+wrote each tree's keys in from the letters its labels marked, and its `--check` shows nothing else changed. An entry
+may be key-only (`m_isKeyOnly`), may run another action for a key than for a click (`m_keyAction`: a sequence zooms
+about the cursor), and may work out its caption when shown (`m_caption`).
 
 - **Menu bars.** `BuildMenuBar()` makes each editor's bar from its tree (`SchMenuBar()`, `PcbMenuBar()`,
   `FootprintMenuBar()`, `SymbolMenuBar()`, `GerbviewMenuBar()`), built on each call so labels follow the language. They
   follow Altium's grouping, keep only what KiCad can do, and file KiCad-only commands where an Altium user would look
-  (Net Inspector under Design); Preferences is `T` `P`. A test per tree checks that every action exists, keys are
-  unique, every label marks its key, and every row of its key table runs through the engine, a second time with the
-  labels of the entries that give their keys replaced by `x`, so a key read from a label fails
+  (Net Inspector under Design); Preferences is `T` `P`. A test per tree checks that every action exists, every entry
+  has a key and keys are unique, every label marks its key, and every row of its key table runs through the engine, a
+  second time with the labels of the entries that give their keys replaced by `x`, so a key read from a label fails
   (`qa/tests/common/menu_tree_checks.h`).
 - **Right-click menus.** With no command running, the selection tool shows a tree (`SchContextMenu()`,
   `PcbContextMenu()`, built by `BuildConditionalMenu()`) in Altium's fixed order: Find Text, Clear Filter and Find

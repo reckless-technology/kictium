@@ -82,31 +82,32 @@ MENU_DEF SchPlaceMenu()
 
 namespace
 {
-MENU_DEF buildSchAlignMenu( const wxString& aLabel )
+MENU_DEF buildSchAlignMenu( wxUniChar aKey, const wxString& aLabel )
 {
     using M = MENU_DEF;
 
-    return M::Submenu( aLabel, { M::Item( 'L', _( "&Left" ), SCH_ACTIONS::alignLeft ),
-                                 M::Item( 'R', _( "&Right" ), SCH_ACTIONS::alignRight ),
-                                 M::Item( 'T', _( "&Top" ), SCH_ACTIONS::alignTop ),
-                                 M::Item( 'B', _( "&Bottom" ), SCH_ACTIONS::alignBottom ),
-                                 M::Item( 'C', _( "Horizontal &Centers" ), SCH_ACTIONS::alignCenterX ),
-                                 M::Item( 'V', _( "&Vertical Centers" ), SCH_ACTIONS::alignCenterY ),
-                                 M::Item( 'G', _( "To &Grid" ), SCH_ACTIONS::alignToGrid ) } );
+    return M::Submenu( aKey, aLabel,
+                       { M::Item( 'L', _( "&Left" ), SCH_ACTIONS::alignLeft ),
+                         M::Item( 'R', _( "&Right" ), SCH_ACTIONS::alignRight ),
+                         M::Item( 'T', _( "&Top" ), SCH_ACTIONS::alignTop ),
+                         M::Item( 'B', _( "&Bottom" ), SCH_ACTIONS::alignBottom ),
+                         M::Item( 'C', _( "Horizontal &Centers" ), SCH_ACTIONS::alignCenterX ),
+                         M::Item( 'V', _( "&Vertical Centers" ), SCH_ACTIONS::alignCenterY ),
+                         M::Item( 'G', _( "To &Grid" ), SCH_ACTIONS::alignToGrid ) } );
 }
 } // namespace
 
 
 MENU_DEF SchAlignMenu()
 {
-    return buildSchAlignMenu( _( "&Align" ) );
+    return buildSchAlignMenu( 'A', _( "&Align" ) );
 }
 
 
 MENU_DEF SchAlignKeysMenu()
 {
     // Altium's Edit > Align is reached by E G: the same entries again under G, for the keys only
-    return buildSchAlignMenu( _( "Ali&gn" ) ).KeyOnly();
+    return buildSchAlignMenu( 'G', _( "Ali&gn" ) ).KeyOnly();
 }
 
 
@@ -131,7 +132,7 @@ MENU_DEF SchMenuBar()
                               {
                                   return Kiface().IsSingle();
                               } ),
-              M::Slot( _( "Open &Recent" ), SCH_MENU_SLOT::OPEN_RECENT ),
+              M::Slot( 'R', _( "Open &Recent" ), SCH_MENU_SLOT::OPEN_RECENT ),
               M::Separator().When(
                       []()
                       {

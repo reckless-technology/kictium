@@ -71,7 +71,7 @@ public:
 
         aSpec.m_tree = std::make_shared<const MENU_DEF>( M::Submenu(
                 wxEmptyString,
-                { M::Submenu( wxT( "&File" ), { M::Item( wxT( "&Zoom In" ), ACTIONS::zoomInCenter ) } ) } ) );
+                { M::Submenu( 'F', wxT( "&File" ), { M::Item( 'Z', wxT( "&Zoom In" ), ACTIONS::zoomInCenter ) } ) } ) );
         aSpec.m_roots = { { &ACTIONS::sequenceFile, 'F' } };
         return true;
     }

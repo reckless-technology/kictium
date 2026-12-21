@@ -37,36 +37,37 @@ std::shared_ptr<const MENU_DEF> testTree()
 {
     using M = MENU_DEF;
 
-    M place = M::Submenu( wxS( "&Place" ),
-                          { M::Item( wxS( "&Wire" ), ACTIONS::undo ), M::Item( wxS( "&Bus" ), ACTIONS::redo ),
-                            M::Separator(),
-                            M::Submenu( wxS( "&Directives" ),
-                                        { M::Item( wxS( "&No Connect" ), ACTIONS::copy ),
-                                          M::Item( wxS( "&Blanket" ), ACTIONS::paste ),
-                                          M::Submenu( wxS( "&Deep" ), { M::Item( wxS( "&Leaf" ), ACTIONS::cut ) } ) } ),
-                            M::Item( wxS( "&Hidden" ), ACTIONS::find )
-                                    .When(
-                                            []()
-                                            {
-                                                return false;
-                                            } ),
-                            M::Slot( wxS( "&Language" ), "languages" ) } );
+    M place = M::Submenu(
+            'P', wxS( "&Place" ),
+            { M::Item( 'W', wxS( "&Wire" ), ACTIONS::undo ), M::Item( 'B', wxS( "&Bus" ), ACTIONS::redo ),
+              M::Separator(),
+              M::Submenu( 'D', wxS( "&Directives" ),
+                          { M::Item( 'N', wxS( "&No Connect" ), ACTIONS::copy ),
+                            M::Item( 'B', wxS( "&Blanket" ), ACTIONS::paste ),
+                            M::Submenu( 'D', wxS( "&Deep" ), { M::Item( 'L', wxS( "&Leaf" ), ACTIONS::cut ) } ) } ),
+              M::Item( 'H', wxS( "&Hidden" ), ACTIONS::find )
+                      .When(
+                              []()
+                              {
+                                  return false;
+                              } ),
+              M::Slot( 'L', wxS( "&Language" ), "languages" ) } );
 
-    M edit = M::Submenu(
-            wxS( "&Edit" ),
-            { M::Item( wxS( "&Delete" ), ACTIONS::deleteTool ),
-              M::Submenu( wxS( "&Move" ), { M::Item( wxS( "&Move" ), ACTIONS::zoomRedraw ),
-                                            M::Item( wxS( "Move &Selection" ), ACTIONS::zoomRedraw ).KeyOnly(),
-                                            M::Item( wxS( "&Drag" ), ACTIONS::zoomCenter ) } ) } );
+    M edit = M::Submenu( 'E', wxS( "&Edit" ),
+                         { M::Item( 'D', wxS( "&Delete" ), ACTIONS::deleteTool ),
+                           M::Submenu( 'M', wxS( "&Move" ),
+                                       { M::Item( 'M', wxS( "&Move" ), ACTIONS::zoomRedraw ),
+                                         M::Item( 'S', wxS( "Move &Selection" ), ACTIONS::zoomRedraw ).KeyOnly(),
+                                         M::Item( 'D', wxS( "&Drag" ), ACTIONS::zoomCenter ) } ) } );
 
-    M view = M::Submenu( wxS( "&View" ),
-                         { M::Item( wxS( "Zoom &In" ), ACTIONS::zoomInCenter ).ByKey( ACTIONS::zoomIn ),
-                           M::Item( wxS( "Zoom &Out" ), ACTIONS::zoomOutCenter ).ByKey( ACTIONS::zoomOut ) } );
+    M view = M::Submenu( 'V', wxS( "&View" ),
+                         { M::Item( 'I', wxS( "Zoom &In" ), ACTIONS::zoomInCenter ).ByKey( ACTIONS::zoomIn ),
+                           M::Item( 'O', wxS( "Zoom &Out" ), ACTIONS::zoomOutCenter ).ByKey( ACTIONS::zoomOut ) } );
 
-    M zoom = M::Submenu( wxS( "&Zoom" ), { M::Item( wxS( "&Window" ), ACTIONS::zoomTool ) } ).KeyOnly();
+    M zoom = M::Submenu( 'Z', wxS( "&Zoom" ), { M::Item( 'W', wxS( "&Window" ), ACTIONS::zoomTool ) } ).KeyOnly();
 
     // A top-level menu and a submenu of another menu both opened by M: the top-level one is the root
-    M move = M::Submenu( wxS( "&More" ), { M::Item( wxS( "&Alpha" ), ACTIONS::selectAll ) } );
+    M move = M::Submenu( 'M', wxS( "&More" ), { M::Item( 'A', wxS( "&Alpha" ), ACTIONS::selectAll ) } );
 
     return std::make_shared<const MENU_DEF>( M::Submenu( wxEmptyString, { place, edit, view, zoom, move } ) );
 }

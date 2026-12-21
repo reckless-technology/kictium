@@ -109,6 +109,14 @@ MENU_DEF MENU_DEF::Slot( const wxString& aLabel, const std::string& aSlot )
 }
 
 
+MENU_DEF MENU_DEF::Slot( wxUniChar aKey, const wxString& aLabel, const std::string& aSlot )
+{
+    MENU_DEF def = Slot( aLabel, aSlot );
+    def.m_key = aKey;
+    return def;
+}
+
+
 MENU_DEF MENU_DEF::When( const std::function<bool()>& aPredicate ) const
 {
     MENU_DEF def = *this;
@@ -121,6 +129,14 @@ MENU_DEF MENU_DEF::KeyOnly() const
 {
     MENU_DEF def = *this;
     def.m_isKeyOnly = true;
+    return def;
+}
+
+
+MENU_DEF MENU_DEF::Generated() const
+{
+    MENU_DEF def = *this;
+    def.m_isGenerated = true;
     return def;
 }
 
@@ -229,7 +245,7 @@ static wxUniChar upperCase( wxUniChar aLetter )
 
 wxUniChar MENU_DEF::Key() const
 {
-    return m_key ? upperCase( m_key ) : Mnemonic();
+    return m_key ? upperCase( m_key ) : wxUniChar( 0 );
 }
 
 
@@ -448,11 +464,24 @@ std::vector<wxString> MENU_DEF::EntriesWithoutKey() const
     Walk(
             [&]( const MENU_DEF& aNode, const std::vector<wxString>& aPath )
             {
-                if( !aNode.IsSeparator() && !aNode.IsSlot() && !aNode.Key() )
+                if( !aNode.IsSeparator() && !aNode.IsSlot() && !aNode.m_isGenerated && !aNode.Key() )
                     messages.push_back( joinPath( aPath, aNode.m_label ) + wxS( " has no key" ) );
             } );
 
     return messages;
+}
+
+
+/// Whether \a aText has \a aLetter in either case
+static bool hasLetter( const wxString& aText, wxUniChar aLetter )
+{
+    for( const wxUniChar character : aText )
+    {
+        if( upperCase( character ) == upperCase( aLetter ) )
+            return true;
+    }
+
+    return false;
 }
 
 
@@ -468,7 +497,12 @@ std::vector<wxString> MENU_DEF::LabelsMarkTheirKeys() const
 
                 const wxString shown = aNode.MarkedLabel( aNode.m_label );
 
-                if( shown != aNode.m_label )
+                // A label that marks nothing and lacks its key's letter is shown with " (&K)" after it, by design: the
+                // key stands apart from the words (Cross Select Mode, #937)
+                const bool isKeyApart = aNode.Key() && !aNode.Mnemonic()
+                                        && !hasLetter( aNode.m_label.BeforeFirst( '\t' ), aNode.Key() );
+
+                if( shown != aNode.m_label && !isKeyApart )
                     messages.push_back( joinPath( aPath, aNode.m_label ) + wxS( " is shown as \"" ) + shown
                                         + wxS( "\"" ) );
             } );

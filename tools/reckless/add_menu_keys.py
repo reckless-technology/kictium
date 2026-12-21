@@ -17,23 +17,24 @@
 
 """Give the entries of a menu tree the keys their labels mark (#937).
 
-A MENU_DEF entry's key is the entry's own (M::Item( 'R', _( "&Run" ), ... )); an entry given none still takes the
-letter its label marks. This script writes that letter in as the key, so a tree's keys stop depending on its labels
-without any key changing:
+A MENU_DEF entry's key is the entry's own (M::Item( 'R', _( "&Run" ), ... )), and the label's `&` has no say in it.
+This script writes the letter a label marks in as the entry's key, which is how the trees got their keys from their
+labels without any key changing:
 
     M::Item( _( "Zoom &Out" ), a )            ->  M::Item( 'O', _( "Zoom &Out" ), a )
     M::Submenu( _( "&File" ), { ... } )       ->  M::Submenu( 'F', _( "&File" ), { ... } )
 
-It keys M::Item and M::CheckItem calls of two arguments and M::Submenu calls of a label and a child list, whose label
-is one _( "..." ) literal that marks a letter. The key is the marked letter in upper case, which is what
-MENU_DEF::Key() returns for the entry today. Every call it leaves alone is reported with the reason: a label that is
-not a literal or marks no letter, the overloads that take a condition (right-click menus keep no keys), and calls
-already keyed. Run clang-format on the files afterward.
+It keys M::Item, M::CheckItem and M::Slot calls of two arguments and M::Submenu calls of a label and a child list,
+whose label is one _( "..." ), wxS( "..." ) or wxT( "..." ) literal that marks a letter. The key is the marked letter
+in upper case, as MENU_DEF::Mnemonic() reads it. Every call it leaves alone is reported with the reason: a label that
+is not a literal or marks no letter, and the overloads that take a condition (right-click menus keep no keys); calls
+already keyed are counted. Run clang-format on the files afterward.
 
 Usage:
   add_menu_keys.py <file>...                   add the keys, in place, and report the calls left alone
-  add_menu_keys.py --check <commit> <file>...  fail unless each file, its key arguments taken out, is its version at
-                                               <commit> but for formatting, and each key is the letter its label marks
+  add_menu_keys.py --check <commit> <file>...  fail unless each file and its version at <commit>, their key arguments
+                                               taken out of both, are the same but for formatting, and each key is the
+                                               letter its label marks
   add_menu_keys.py --self-test                 check the parser and the rewrite against known cases
 """
 import os
@@ -44,8 +45,8 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from check_format_only import canonical  # noqa: E402  (the same formatting-blind comparison as the reformat check)
 
-FACTORY = re.compile(r"\b(?:M|MENU_DEF)::(Item|CheckItem|Submenu)\s*\(")
-LABEL = re.compile(r'_\(\s*"((?:[^"\\\n]|\\.)*)"\s*\)')
+FACTORY = re.compile(r"\b(?:M|MENU_DEF)::(Item|CheckItem|Submenu|Slot)\s*\(")
+LABEL = re.compile(r'(?:_|wxS|wxT)\(\s*"((?:[^"\\\n]|\\.)*)"\s*\)')
 KEY = re.compile(r"'((?:[^'\\\n]|\\.))'")
 ESCAPES = {'\\"': '"', "\\'": "'", "\\\\": "\\", "\\t": "\t", "\\n": "\n"}
 
@@ -156,7 +157,8 @@ def is_keyed(call):
 
 
 def label_of(call, argument):
-    """The label's text when the argument is one _( "..." ) literal without unusual escapes, else None."""
+    """The label's text when the argument is one _( "..." ), wxS( "..." ) or wxT( "..." ) literal without unusual
+    escapes, else None."""
     match = LABEL.fullmatch(call.argument_texts[argument])
     if match is None:
         return None
@@ -171,11 +173,14 @@ def reason_left_alone(call):
     if call.name == "Submenu":
         if len(call.arguments) != 2 or not call.argument_texts[1].startswith("{"):
             return "the overload with a condition"
+    elif call.name == "Slot":
+        if len(call.arguments) != 2:
+            return "not a slot of a label and a name"
     elif len(call.arguments) != 2:
         return "the overload with a condition"
     label = label_of(call, 0)
     if label is None:
-        return "its label is not one _( \"...\" ) literal"
+        return "its label is not one literal"
     letter = marked_letter(label)
     if letter is None:
         return "its label marks no letter"
@@ -225,13 +230,15 @@ def check(commit, paths):
                                   text=True).stdout
         new_text = open(path, encoding="utf-8").read()
         stripped, key_count, problems = remove_keys(new_text)
+        old_stripped, old_key_count, _ = remove_keys(old_text)
         for problem in problems:
             print(f"{path}: {problem}")
-        is_same = canonical(stripped) == canonical(old_text)
+        is_same = canonical(stripped) == canonical(old_stripped)
         if not is_same:
             print(f"{path}: differs from {commit} by more than its key arguments and formatting")
         failures += len(problems) + (0 if is_same else 1)
-        print(f"{path}: {key_count} keys, {'the same as' if is_same else 'NOT the same as'} {commit} without them",
+        verdict = "the same as" if is_same else "NOT the same as"
+        print(f"{path}: {key_count} keys ({old_key_count} at {commit}), {verdict} {commit} without them",
               file=sys.stderr)
     return 1 if failures else 0
 
@@ -251,6 +258,9 @@ def self_test():
         ('M::Submenu( _( "&Edit" ), cond, { M::Item( _( "&Cut" ), A::cut ) } )',
          "M::Submenu( _( \"&Edit\" ), cond, { M::Item( 'C', _( \"&Cut\" ), A::cut ) } )"),
         ('M::Item( _( "&Run\\tF5" ), A::r )', "M::Item( 'R', _( \"&Run\\tF5\" ), A::r )"),
+        ('M::Slot( _( "Open &Recent" ), SLOT::RECENT )', "M::Slot( 'R', _( \"Open &Recent\" ), SLOT::RECENT )"),
+        ('M::Item( wxS( "&Wire" ), A::w )', "M::Item( 'W', wxS( \"&Wire\" ), A::w )"),
+        ('M::Item( wxT( "Zoom &In" ), A::i )', "M::Item( 'I', wxT( \"Zoom &In\" ), A::i )"),
     ]
     unchanged = [
         ('M::Item( _( "&Cut" ), A::cut, cond )', "the overload with a condition"),
@@ -260,9 +270,10 @@ def self_test():
         ('M::Item( _( "Plain" ), A::p )', "its label marks no letter"),
         ("M::Item( 'R', _( \"&Run\" ), A::r )", "already keyed"),
         ('M::Item( _( "&Run" ) + suffix, A::r )', "its label is not one"),
+        ('M::Item( wxString( "&Run" ), A::r )', "its label is not one"),
         ('// M::Item( _( "&Run" ), A::r )\n', None),
         ('auto s = "M::Item( _( \\"&Run\\" ), A::r )";', None),
-        ('M::Slot( _( "&Recent" ), SLOT::RECENT )', None),
+        ('M::Slot( _( "Quit" ), SLOT::QUIT )', "its label marks no letter"),
     ]
     failures = 0
     for old, expected in keyed:
@@ -307,9 +318,11 @@ def main():
         if new_text != text:
             with open(path, "w", encoding="utf-8") as file:
                 file.write(new_text)
-        print(f"{path}: {key_count} keys added", file=sys.stderr)
+        already_keyed = sum(1 for _, _, reason in left_alone if reason == "already keyed")
+        print(f"{path}: {key_count} keys added, {already_keyed} already keyed", file=sys.stderr)
         for line, name, reason in left_alone:
-            print(f"{path}:{line}: {name} left alone: {reason}")
+            if reason != "already keyed":
+                print(f"{path}:{line}: {name} left alone: {reason}")
     return 0
 
 

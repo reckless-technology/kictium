@@ -34,17 +34,18 @@ MENU_DEF syntheticNode()
 {
     using M = MENU_DEF;
 
-    return M::Submenu(
-            wxS( "&Place" ),
-            { M::Item( wxS( "&Undo" ), ACTIONS::undo ), M::Item( wxS( "Cu&t" ), ACTIONS::cut ), M::Separator(),
-              M::Submenu( wxS( "&More && Less" ), { M::Item( wxS( "&Copy" ), ACTIONS::copy ) } ),
-              M::Item( wxS( "&Hidden" ), ACTIONS::paste ).KeyOnly(), M::Slot( wxS( "&Language" ), "languages" ),
-              M::Item( wxS( "&Redo" ), ACTIONS::redo )
-                      .When(
-                              []()
-                              {
-                                  return false;
-                              } ) } );
+    return M::Submenu( 'P', wxS( "&Place" ),
+                       { M::Item( 'U', wxS( "&Undo" ), ACTIONS::undo ), M::Item( 'T', wxS( "Cu&t" ), ACTIONS::cut ),
+                         M::Separator(),
+                         M::Submenu( 'M', wxS( "&More && Less" ), { M::Item( 'C', wxS( "&Copy" ), ACTIONS::copy ) } ),
+                         M::Item( 'H', wxS( "&Hidden" ), ACTIONS::paste ).KeyOnly(),
+                         M::Slot( 'L', wxS( "&Language" ), "languages" ),
+                         M::Item( 'R', wxS( "&Redo" ), ACTIONS::redo )
+                                 .When(
+                                         []()
+                                         {
+                                             return false;
+                                         } ) } );
 }
 } // namespace
 
