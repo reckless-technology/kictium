@@ -133,9 +133,10 @@ unique within a menu. The key is the entry's, not its label's (#937): a translat
 `&` but never the key, and every menu shows a label with the key's letter marked (`MarkLabel()`: the label's own
 marker where it is on that letter, else the first word that starts with it, else the first such letter, else ` (&K)`
 after the text, as translations do; a right-hand column after a tab is left alone). Until every tree gives its keys
-(`M::Item( 'R', _( "&Run Simulation" ), ... )`), an entry without one takes the letter its label marks. An entry may
-be key-only (`m_isKeyOnly`), may run another action for a key than for a
-click (`m_keyAction`: a sequence zooms about the cursor), and may work out its caption when shown (`m_caption`).
+(`M::Item( 'R', _( "&Run Simulation" ), ... )`), an entry without one takes the letter its label marks;
+`tools/reckless/add_menu_keys.py` writes those letters into a tree as its keys, and its `--check` shows nothing else
+changed. An entry may be key-only (`m_isKeyOnly`), may run another action for a key than for a click (`m_keyAction`:
+a sequence zooms about the cursor), and may work out its caption when shown (`m_caption`).
 
 - **Menu bars.** `BuildMenuBar()` makes each editor's bar from its tree (`SchMenuBar()`, `PcbMenuBar()`,
   `FootprintMenuBar()`, `SymbolMenuBar()`, `GerbviewMenuBar()`), built on each call so labels follow the language. They
