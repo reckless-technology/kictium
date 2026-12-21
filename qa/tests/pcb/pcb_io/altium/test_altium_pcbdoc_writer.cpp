@@ -1498,9 +1498,10 @@ void checkStreamStructure( const std::vector<uint8_t>& aBytes, BOARD& aBoard )
             BOOST_CHECK_EQUAL( properties.at( "V7_LAYER" ), "MECHANICAL1" );
             BOOST_CHECK_EQUAL( properties.at( "SUBPOLYINDEX" ), "-1" );
 
+            // the outline is the footprint's courtyard, or the rectangle of its box without one (#943)
             const size_t   outline = record + 22 + propertyLength;
             const uint32_t points = u32At( data, outline );
-            BOOST_CHECK_EQUAL( points, 4u );
+            BOOST_CHECK_GE( points, 3u );
             BOOST_CHECK_EQUAL( outline + 4 + 16 * static_cast<size_t>( points ), record + length );
 
             at = record + length;
@@ -2679,6 +2680,78 @@ BOOST_AUTO_TEST_CASE( BoardsInADirectory )
         std::cout << "    left out: " << reason << ": " << count << std::endl;
 
     BOOST_CHECK_EQUAL( unwritable, 0 );
+}
+
+
+/// KiCad draws a footprint's designator that keeps upright (the default) turned half a turn where it would read upside
+/// down; Altium has no such property and draws the angle in the record, so on a board the record carries the angle
+/// KiCad draws (#943). A mounting hole's designator at a local 180 degrees showed as "9d" in Altium.
+BOOST_AUTO_TEST_CASE( FootprintTextKeptUprightIsWrittenAsDrawn )
+{
+    std::unique_ptr<BOARD> board = std::make_unique<BOARD>();
+    board->SetCopperLayerCount( 2 );
+    addRectangleOutline( *board );
+
+    struct CASE
+    {
+        const wchar_t* reference;
+        double         footprintDegrees;
+        double         textDegrees;
+        bool           keepUpright;
+    };
+
+    const std::vector<CASE> cases = { { L"P6", 0, 180, true },
+                                      { L"P3", 0, 270, true },
+                                      { L"P4", 90, 180, true },
+                                      { L"P5", 0, 90, true },
+                                      { L"P7", 0, 180, false } };
+
+    for( size_t i = 0; i < cases.size(); i++ )
+    {
+        FOOTPRINT* footprint = addFootprint( *board, cases[i].reference, wxS( "HOLE" ),
+                                             VECTOR2I( static_cast<int>( i ) * 8 * MM, 5 * MM ) );
+        addPad( *footprint, wxS( "1" ), footprint->GetPosition(), PAD_ATTRIB::PTH, PAD_SHAPE::CIRCLE,
+                VECTOR2I( 2 * MM, 2 * MM ), nullptr );
+        footprint->SetOrientationDegrees( cases[i].footprintDegrees );
+        footprint->Reference().SetTextAngleDegrees( cases[i].textDegrees );
+        footprint->Reference().SetKeepUpright( cases[i].keepUpright );
+        footprint->Reference().SetVisible( true );
+        footprint->Value().SetVisible( false );
+    }
+
+    ALTIUM_PCBDOC_WRITER       writer;
+    const std::vector<uint8_t> bytes = writer.Serialize( *board );
+
+    ALTIUM_PCB_COMPOUND_FILE     file( bytes.data(), bytes.size() );
+    std::map<uint32_t, wxString> noStrings;
+    std::map<wxString, double>   written;
+
+    if( const CFB::COMPOUND_FILE_ENTRY* entry = file.FindStream( { "Texts6", "Data" } ) )
+    {
+        ALTIUM_BINARY_PARSER reader( file, entry );
+
+        while( reader.GetRemainingBytes() >= 4 )
+        {
+            ATEXT6 text( reader, noStrings );
+            written[text.text] = text.rotation;
+        }
+    }
+
+    for( FOOTPRINT* footprint : board->Footprints() )
+    {
+        const wxString reference = footprint->GetReference();
+        const double   drawn = EDA_ANGLE( footprint->Reference().GetDrawRotation() ).Normalize().AsDegrees();
+
+        BOOST_REQUIRE_MESSAGE( written.count( reference ), reference << " not written" );
+        BOOST_CHECK_MESSAGE( std::abs( EDA_ANGLE( written[reference], DEGREES_T ).Normalize().AsDegrees() - drawn )
+                                     < 1e-6,
+                             reference << " written at " << written[reference] << ", drawn at " << drawn );
+    }
+
+    // the cases themselves: two read upside down as stored, one is not kept upright
+    BOOST_CHECK_SMALL( EDA_ANGLE( written[wxS( "P6" )], DEGREES_T ).Normalize().AsDegrees(), 1e-6 );
+    BOOST_CHECK_SMALL( EDA_ANGLE( written[wxS( "P3" )], DEGREES_T ).Normalize().AsDegrees() - 90.0, 1e-6 );
+    BOOST_CHECK_SMALL( EDA_ANGLE( written[wxS( "P7" )], DEGREES_T ).Normalize().AsDegrees() - 180.0, 1e-6 );
 }
 
 

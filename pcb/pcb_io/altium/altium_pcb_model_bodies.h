@@ -26,14 +26,18 @@
 
 #include "altium_pcb_losses.h"
 
+#include <algorithm>
 #include <cstdint>
 #include <map>
 #include <string>
 #include <utility>
 #include <vector>
 
+#include <convert_shape_list_to_polygon.h>
 #include <footprint.h>
 #include <geometry/eda_angle.h>
+#include <geometry/shape_poly_set.h>
+#include <pcb_shape.h>
 #include <math/vector2d.h>
 #include <fmt/format.h>
 
@@ -172,32 +176,114 @@ public:
             properties += "|MODEL.3D.DZ=" + milText( pcbIUScale.mmToIU( model.m_Offset.z ) );
             properties += "|MODEL.MODELTYPE=1|MODEL.MODELSOURCE=Undefined";
 
-            // The outline is where the footprint stands, as a rectangle in the order Altium draws one
-            BOX2I outline = footprint->GetBoundingBox( false );
-
-            if( !outline.GetWidth() || !outline.GetHeight() )
-                outline.Inflate( pcbIUScale.mmToIU( 0.5 ) );
-
-            const VECTOR2I outlineLow = altiumPoint( VECTOR2I( outline.GetLeft(), outline.GetBottom() ) );
-            const VECTOR2I outlineHigh = altiumPoint( VECTOR2I( outline.GetRight(), outline.GetTop() ) );
+            const std::vector<VECTOR2I> outline = BodyOutline( footprint );
 
             BYTES body;
             commonHeader( body, ALTIUM_FIRST_MECHANICAL, FLAGS_SAVED_UNLOCKED, 0xFFFF, index );
             body.U8( 0 ).U8( 0 ).U8( 0 ).U8( 0 ).U8( 0 );
             body.Raw( propertyBlock( properties ) );
-            body.U32( 4 );
+            body.U32( static_cast<uint32_t>( outline.size() ) );
 
-            for( const auto& [x, y] : { std::pair<int, int>( outlineHigh.x, outlineLow.y ),
-                                        std::pair<int, int>( outlineHigh.x, outlineHigh.y ),
-                                        std::pair<int, int>( outlineLow.x, outlineHigh.y ),
-                                        std::pair<int, int>( outlineLow.x, outlineLow.y ) } )
-            {
-                body.F64( x ).F64( y );
-            }
+            for( const VECTOR2I& point : outline )
+                body.F64( point.x ).F64( point.y );
 
             m_bodies.U8( 12 ).Block( body.Data() );
             m_bodyCount++;
         }
+    }
+
+    /**
+     * The outline of a body on \a aFootprint, in Altium's coordinates, which Altium draws hatched on the body's
+     * mechanical layer (#943). Altium keeps an outline in the order it was drawn and takes either turn; this one
+     * runs anticlockwise (Altium's y up), as the rectangle this writer wrote before always did.
+     *
+     * It is the largest outline of the courtyard drawn on the footprint's own side, its shapes chained as KiCad
+     * chains a courtyard (arcs as points within 0.005 mm). It is built here rather than taken from
+     * FOOTPRINT::GetCourtyard, which shrinks the courtyard by that 0.005 mm so that touching courtyards pass DRC.
+     * A footprint with no courtyard there takes the rectangle of FOOTPRINT::GetBoundingBox( false ): its pads,
+     * zones and graphic shapes on every layer but the Cmts, Dwgs and Eco user layers, without texts, fields or
+     * dimensions; a box with no width or height is widened by 0.5 mm on each side.
+     */
+    static std::vector<VECTOR2I> BodyOutline( const FOOTPRINT* aFootprint )
+    {
+        std::vector<VECTOR2I> points;
+
+        const PCB_LAYER_ID      side = aFootprint->IsFlipped() ? B_CrtYd : F_CrtYd;
+        std::vector<PCB_SHAPE*> shapes;
+
+        for( BOARD_ITEM* item : aFootprint->GraphicalItems() )
+        {
+            if( item->Type() == PCB_SHAPE_T && item->GetLayer() == side )
+                shapes.push_back( static_cast<PCB_SHAPE*>( item ) );
+        }
+
+        SHAPE_POLY_SET courtyard;
+
+        if( !shapes.empty()
+            && !ConvertOutlineToPolygon( shapes, courtyard, pcbIUScale.mmToIU( 0.005 ), pcbIUScale.mmToIU( 0.02 ), true,
+                                         nullptr ) )
+        {
+            courtyard.RemoveAllContours();
+        }
+
+        int    largest = -1;
+        double largestArea = 0.0;
+
+        for( int i = 0; i < courtyard.OutlineCount(); i++ )
+        {
+            const double area = courtyard.COutline( i ).Area();
+
+            if( courtyard.COutline( i ).PointCount() >= 3 && area > largestArea )
+            {
+                largest = i;
+                largestArea = area;
+            }
+        }
+
+        if( largest >= 0 )
+        {
+            const SHAPE_LINE_CHAIN& chain = courtyard.COutline( largest );
+
+            for( int i = 0; i < chain.PointCount(); i++ )
+            {
+                const VECTOR2I point = altiumPoint( chain.CPoint( i ) );
+
+                if( points.empty() || points.back() != point )
+                    points.push_back( point );
+            }
+
+            if( points.size() > 1 && points.front() == points.back() )
+                points.pop_back();
+        }
+
+        if( points.size() < 3 )
+        {
+            BOX2I box = aFootprint->GetBoundingBox( false );
+
+            if( !box.GetWidth() || !box.GetHeight() )
+                box.Inflate( pcbIUScale.mmToIU( 0.5 ) );
+
+            const VECTOR2I low = altiumPoint( VECTOR2I( box.GetLeft(), box.GetBottom() ) );
+            const VECTOR2I high = altiumPoint( VECTOR2I( box.GetRight(), box.GetTop() ) );
+
+            return { VECTOR2I( high.x, low.y ), VECTOR2I( high.x, high.y ), VECTOR2I( low.x, high.y ),
+                     VECTOR2I( low.x, low.y ) };
+        }
+
+        // anticlockwise with y up: the shoelace sum is positive
+        double twiceArea = 0.0;
+
+        for( size_t i = 0; i < points.size(); i++ )
+        {
+            const VECTOR2I& a = points[i];
+            const VECTOR2I& b = points[( i + 1 ) % points.size()];
+            twiceArea += static_cast<double>( a.x ) * b.y - static_cast<double>( b.x ) * a.y;
+        }
+
+        if( twiceArea < 0 )
+            std::reverse( points.begin(), points.end() );
+
+        return points;
     }
 
     /// The bodies written since the last call, and how many they are

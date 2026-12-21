@@ -65,6 +65,7 @@
 #include <memory>
 #include <set>
 #include <sstream>
+#include <tuple>
 
 
 namespace
@@ -1749,6 +1750,218 @@ BOOST_AUTO_TEST_CASE( LibraryDesignatorReadsTheRightWayUp )
                              "designator at " << boardDegrees << " written at " << written << ", expected "
                                               << libraryDegrees );
     }
+}
+
+
+/// A footprint with one text on the top silkscreen at \a aDegrees and nothing else written but its designator
+static std::unique_ptr<FOOTPRINT> footprintWithText( const wxString& aName, double aDegrees, bool aKeepUpright )
+{
+    const int mm = 1000000;
+
+    auto footprint = std::make_unique<FOOTPRINT>( nullptr );
+    footprint->SetFPID( LIB_ID( wxEmptyString, aName ) );
+    footprint->Reference().SetText( wxS( "U1" ) );
+    footprint->Reference().SetVisible( false );
+    footprint->Value().SetVisible( false );
+    addPad( *footprint, wxS( "1" ), PAD_ATTRIB::SMD, VECTOR2I( 0, 0 ), PAD_SHAPE::RECTANGLE, VECTOR2I( mm, mm ) );
+
+    auto text = std::make_unique<PCB_TEXT>( footprint.get() );
+    text->SetText( wxS( "TOP" ) );
+    text->SetLayer( F_SilkS );
+    text->SetTextSize( VECTOR2I( mm, mm ) );
+    text->SetTextPos( VECTOR2I( 2 * mm, -3 * mm ) );
+    text->SetTextAngleDegrees( aDegrees );
+    text->SetKeepUpright( aKeepUpright );
+    footprint->Add( text.release() );
+    return footprint;
+}
+
+
+/// The drawn angle of the footprint's first text that reads "TOP"
+static double drawnAngleOfTop( const FOOTPRINT& aFootprint )
+{
+    for( BOARD_ITEM* item : aFootprint.GraphicalItems() )
+    {
+        if( item->Type() == PCB_TEXT_T && static_cast<PCB_TEXT*>( item )->GetText() == wxS( "TOP" ) )
+            return EDA_ANGLE( static_cast<PCB_TEXT*>( item )->GetDrawRotation() ).Normalize().AsDegrees();
+    }
+
+    BOOST_FAIL( "no text TOP" );
+    return 0;
+}
+
+
+/// KiCad draws a footprint's text that keeps upright (the default) turned half a turn where it would read upside down;
+/// Altium has no such property, so the record carries the angle KiCad draws, and the text keeps it when read back
+/// (#943)
+BOOST_AUTO_TEST_CASE( FootprintTextKeptUprightIsWrittenAsDrawn )
+{
+    for( const auto& [degrees, keepUpright, expected] :
+         std::vector<std::tuple<double, bool, double>>{ { 0, true, 0 },
+                                                        { 90, true, 90 },
+                                                        { 180, true, 0 },
+                                                        { 270, true, 90 },
+                                                        { 135, true, 315 },
+                                                        { 180, false, 180 },
+                                                        { 270, false, 270 } } )
+    {
+        std::unique_ptr<FOOTPRINT> footprint = footprintWithText( wxS( "TEXT_ANGLE" ), degrees, keepUpright );
+        BOOST_REQUIRE_SMALL( drawnAngleOfTop( *footprint ) - expected, 1e-6 );
+
+        std::vector<uint8_t> bytes = ALTIUM_PCBLIB_WRITER().Serialize( { footprint.get() } );
+        ALTIUM_COMPOUND_FILE library( bytes.data(), bytes.size() );
+        std::vector<double>  angles = textAnglesOf( streamOf( library, { "TEXT_ANGLE", "Data" } ) );
+
+        BOOST_REQUIRE( !angles.empty() );
+        BOOST_CHECK_MESSAGE( std::abs( angles.front() - expected ) < 1e-6,
+                             "text at " << degrees << ( keepUpright ? " kept upright" : "" ) << " written at "
+                                        << angles.front() << ", drawn at " << expected );
+
+        // Read back, the text is drawn where it was: the reader's texts do not keep upright
+        std::vector<const FOOTPRINT*> toWrite = { footprint.get() };
+        wxFileName                    output = tempLibrary( wxS( "kictium_pcblib_upright" ) );
+        ALTIUM_PCBLIB_WRITER().Write( output.GetFullPath(), toWrite );
+
+        std::vector<std::unique_ptr<FOOTPRINT>> reread = loadAll( output.GetFullPath() );
+        removeTemp( output );
+
+        BOOST_REQUIRE_EQUAL( reread.size(), 1u );
+        BOOST_CHECK_MESSAGE( std::abs( drawnAngleOfTop( *reread[0] ) - expected ) < 1e-6,
+                             "text at " << degrees << " read back drawn at " << drawnAngleOfTop( *reread[0] )
+                                        << ", expected " << expected );
+    }
+}
+
+
+/// The outlines of the footprint's 3D bodies (records of kind 12), in Altium's units with y up
+static std::vector<std::vector<VECTOR2D>> bodyOutlinesOf( const std::vector<uint8_t>& aData )
+{
+    std::vector<std::vector<VECTOR2D>> outlines;
+    size_t                             at = 4 + u32At( aData, 0 );
+
+    while( at < aData.size() )
+    {
+        const uint8_t type = aData[at++];
+        const int     blocks = type == 2 ? 6 : type == 5 ? 2 : 1;
+
+        for( int block = 0; block < blocks; block++ )
+        {
+            const uint32_t length = u32At( aData, at );
+
+            if( type == 12 && block == 0 )
+            {
+                // the common header (13 bytes) and 5 of zero, the property block, a count and the points
+                size_t         p = at + 4 + 13 + 5;
+                const uint32_t properties = u32At( aData, p );
+                p += 4 + properties;
+                const uint32_t count = u32At( aData, p );
+                p += 4;
+
+                std::vector<VECTOR2D> outline;
+
+                for( uint32_t i = 0; i < count; i++, p += 16 )
+                {
+                    double x = 0, y = 0;
+                    std::memcpy( &x, aData.data() + p, sizeof( x ) );
+                    std::memcpy( &y, aData.data() + p + 8, sizeof( y ) );
+                    outline.emplace_back( x, y );
+                }
+
+                outlines.push_back( outline );
+            }
+
+            at += 4 + length;
+        }
+    }
+
+    return outlines;
+}
+
+
+/// A footprint with a linked model, so that it is written with one 3D body
+static std::unique_ptr<FOOTPRINT> footprintWithModel( const wxString& aName )
+{
+    std::unique_ptr<FOOTPRINT> footprint = footprintWithText( aName, 0, true );
+    FP_3DMODEL                 model;
+    model.m_Filename = wxS( "${KICAD9_3DMODEL_DIR}/Package/Body.step" );
+    footprint->Add3DModel( &model );
+    return footprint;
+}
+
+
+/// Altium draws a 3D body's outline hatched on its mechanical layer; the outline is the footprint's courtyard where it
+/// has one (#943)
+BOOST_AUTO_TEST_CASE( BodyOutlineIsTheCourtyard )
+{
+    const int mm = 1000000;
+
+    std::unique_ptr<FOOTPRINT> footprint = footprintWithModel( wxS( "BODY_COURTYARD" ) );
+
+    auto courtyard = std::make_unique<PCB_SHAPE>( footprint.get(), SHAPE_T::RECTANGLE );
+    courtyard->SetLayer( F_CrtYd );
+    courtyard->SetStart( VECTOR2I( -1 * mm, -2 * mm ) );
+    courtyard->SetEnd( VECTOR2I( 3 * mm, 1 * mm ) );
+    courtyard->SetWidth( 50000 );
+    footprint->Add( courtyard.release() );
+
+    std::vector<uint8_t> bytes = ALTIUM_PCBLIB_WRITER().Serialize( { footprint.get() } );
+    ALTIUM_COMPOUND_FILE library( bytes.data(), bytes.size() );
+    auto                 outlines = bodyOutlinesOf( streamOf( library, { "BODY_COURTYARD", "Data" } ) );
+
+    BOOST_REQUIRE_EQUAL( outlines.size(), 1u );
+    BOOST_REQUIRE_EQUAL( outlines[0].size(), 4u );
+
+    // Altium's units are 2.54 nm with y up: the corners of the courtyard, anticlockwise
+    // BOX2's "top" is its smaller y, which with y up is the lower edge
+    const double unit = 1.0 / 2.54;
+    BOX2D        box( outlines[0][0], VECTOR2D( 0, 0 ) );
+    double       twiceArea = 0;
+
+    for( size_t i = 0; i < 4; i++ )
+    {
+        const VECTOR2D& a = outlines[0][i];
+        const VECTOR2D& b = outlines[0][( i + 1 ) % 4];
+        twiceArea += a.x * b.y - b.x * a.y;
+        box.Merge( a );
+    }
+
+    BOOST_CHECK_GT( twiceArea, 0 );
+    BOOST_CHECK_SMALL( box.GetLeft() - ( -1 * mm * unit ), 2.0 );
+    BOOST_CHECK_SMALL( box.GetRight() - ( 3 * mm * unit ), 2.0 );
+    BOOST_CHECK_SMALL( box.GetTop() - ( -1 * mm * unit ), 2.0 );
+    BOOST_CHECK_SMALL( box.GetBottom() - ( 2 * mm * unit ), 2.0 );
+}
+
+
+/// Without a courtyard on its side the outline is the box of the footprint without its texts: here the pad's
+BOOST_AUTO_TEST_CASE( BodyOutlineWithoutACourtyardIsTheBoxWithoutTexts )
+{
+    const int mm = 1000000;
+
+    std::unique_ptr<FOOTPRINT> footprint = footprintWithModel( wxS( "BODY_BOX" ) );
+    footprint->Reference().SetVisible( true );
+
+    std::vector<uint8_t> bytes = ALTIUM_PCBLIB_WRITER().Serialize( { footprint.get() } );
+    ALTIUM_COMPOUND_FILE library( bytes.data(), bytes.size() );
+    auto                 outlines = bodyOutlinesOf( streamOf( library, { "BODY_BOX", "Data" } ) );
+
+    BOOST_REQUIRE_EQUAL( outlines.size(), 1u );
+    BOOST_REQUIRE_EQUAL( outlines[0].size(), 4u );
+
+    const double unit = 1.0 / 2.54;
+    BOX2D        box( outlines[0][0], VECTOR2D( 0, 0 ) );
+
+    for( const VECTOR2D& point : outlines[0] )
+        box.Merge( point );
+
+    // the pad is 1 mm square at the origin; the text at (2, -3) mm, 3 mm up in Altium, would reach far beyond it
+    const BOX2I expected = footprint->GetBoundingBox( false );
+    BOOST_CHECK_SMALL( box.GetLeft() - expected.GetLeft() * unit, 2.0 );
+    BOOST_CHECK_SMALL( box.GetRight() - expected.GetRight() * unit, 2.0 );
+    BOOST_CHECK_SMALL( box.GetTop() - ( -expected.GetBottom() * unit ), 2.0 );
+    BOOST_CHECK_SMALL( box.GetBottom() - ( -expected.GetTop() * unit ), 2.0 );
+    BOOST_CHECK_LT( box.GetRight(), 1.5 * mm * unit );
+    BOOST_CHECK_LT( box.GetBottom(), 1.5 * mm * unit );
 }
 
 
