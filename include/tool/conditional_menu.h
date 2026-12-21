@@ -26,12 +26,29 @@
 #include <tool/selection_conditions.h>
 #include <tool/action_menu.h>
 #include <list>
+#include <set>
 
 class PCB_SELECTION_TOOL;
 class TOOL_ACTION;
 class TOOL_INTERACTIVE;
 
 enum class BITMAPS : unsigned int;
+
+
+/**
+ * Kictium (#932): what a false condition does to an entry. KiCad's own menus hide it (the default); a right-click
+ * menu built from a menu tree disables it in place, so every entry keeps its position.
+ */
+enum class CONDITION_EFFECT
+{
+    HIDE,
+    DISABLE,
+
+    /// A submenu that is disabled is shown as a plain disabled item with its title: its contents are not added, so
+    /// its update(), which may read and change the selection (Unfold from Bus), never runs for a selection it does not
+    /// apply to
+    DISABLE_AS_PLACEHOLDER
+};
 
 
 class CONDITIONAL_MENU : public ACTION_MENU
@@ -52,7 +69,8 @@ public:
      * @param aOrder determines location of the added item, higher numbers are put on the bottom.
      *               You may use ANY_ORDER here if you think it does not matter.
      */
-    void AddItem( const TOOL_ACTION& aAction, const SELECTION_CONDITION& aCondition, int aOrder = ANY_ORDER );
+    void AddItem( const TOOL_ACTION& aAction, const SELECTION_CONDITION& aCondition, int aOrder = ANY_ORDER,
+                  CONDITION_EFFECT aEffect = CONDITION_EFFECT::HIDE );
 
     void AddItem( int aId, const wxString& aText, const wxString& aTooltip, BITMAPS aIcon,
                   const SELECTION_CONDITION& aCondition, int aOrder = ANY_ORDER );
@@ -68,7 +86,8 @@ public:
      * @param aOrder determines location of the added item, higher numbers are put on the bottom.
      *               You may use #ANY_ORDER here if you think it does not matter.
      */
-    void AddCheckItem( const TOOL_ACTION& aAction, const SELECTION_CONDITION& aCondition, int aOrder = ANY_ORDER );
+    void AddCheckItem( const TOOL_ACTION& aAction, const SELECTION_CONDITION& aCondition, int aOrder = ANY_ORDER,
+                       CONDITION_EFFECT aEffect = CONDITION_EFFECT::HIDE );
 
     void AddCheckItem( int aId, const wxString& aText, const wxString& aTooltip, BITMAPS aIcon,
                        const SELECTION_CONDITION& aCondition, int aOrder = ANY_ORDER );
@@ -85,7 +104,7 @@ public:
      *               You may use ANY_ORDER here if you think it does not matter.
      */
     void AddMenu( ACTION_MENU* aMenu, const SELECTION_CONDITION& aCondition = SELECTION_CONDITIONS::ShowAlways,
-                  int aOrder = ANY_ORDER );
+                  int aOrder = ANY_ORDER, CONDITION_EFFECT aEffect = CONDITION_EFFECT::HIDE );
 
     /**
      * Add a separator to the menu.
@@ -101,6 +120,9 @@ public:
      */
     void Evaluate( const SELECTION& aSelection );
 
+    /// Kictium (#932): the last Evaluate() disabled the item \a aId in place, because its condition was false
+    bool IsDisabledInPlace( int aId ) const { return m_disabledInPlace.count( aId ) > 0; }
+
     /**
      * Update the initial contents so that wxWidgets doesn't get its knickers tied in a knot
      * over the menu being empty (mainly an issue on GTK, but also on OSX with the preferences
@@ -113,22 +135,26 @@ private:
     class ENTRY
     {
     public:
-        ENTRY( const TOOL_ACTION* aAction, SELECTION_CONDITION aCondition, int aOrder, bool aCheckmark ) :
+        ENTRY( const TOOL_ACTION* aAction, SELECTION_CONDITION aCondition, int aOrder, bool aCheckmark,
+               CONDITION_EFFECT aEffect = CONDITION_EFFECT::HIDE ) :
                 m_type( ACTION ),
                 m_icon( static_cast<BITMAPS>( 0 ) ),
                 m_condition( std::move( aCondition ) ),
                 m_order( aOrder ),
-                m_isCheckmarkEntry( aCheckmark )
+                m_isCheckmarkEntry( aCheckmark ),
+                m_effect( aEffect )
         {
             m_data.action = aAction;
         }
 
-        ENTRY( ACTION_MENU* aMenu, SELECTION_CONDITION aCondition, int aOrder ) :
+        ENTRY( ACTION_MENU* aMenu, SELECTION_CONDITION aCondition, int aOrder,
+               CONDITION_EFFECT aEffect = CONDITION_EFFECT::HIDE ) :
                 m_type( MENU ),
                 m_icon( static_cast<BITMAPS>( 0 ) ),
                 m_condition( std::move( aCondition ) ),
                 m_order( aOrder ),
-                m_isCheckmarkEntry( false )
+                m_isCheckmarkEntry( false ),
+                m_effect( aEffect )
         {
             m_data.menu = aMenu;
         }
@@ -196,6 +222,8 @@ private:
 
         inline int Order() const { return m_order; }
 
+        inline CONDITION_EFFECT Effect() const { return m_effect; }
+
         inline void SetOrder( int aOrder ) { m_order = aOrder; }
 
     private:
@@ -218,6 +246,9 @@ private:
         int m_order;
 
         bool m_isCheckmarkEntry;
+
+        /// Kictium (#932): what a false condition does: hide the entry, or disable it in place
+        CONDITION_EFFECT m_effect = CONDITION_EFFECT::HIDE;
     };
 
     /// Inserts the entry, preserving the requested order.
@@ -225,6 +256,17 @@ private:
 
     /// List of all menu entries.
     std::list<ENTRY> m_entries;
+
+    /// Kictium (#932): the items the last Evaluate() disabled in place, kept disabled by the frame's update-UI handler
+    std::set<int> m_disabledInPlace;
 };
+
+
+/**
+ * Kictium (#932): the update-UI event of the item \a aId comes from a right-click menu that disabled the item in place
+ * (\a aEventObject is the menu whose item it is: wxMenuBase::UpdateUI sets it, a submenu's own for its items), so the
+ * item stays disabled whatever its action's registered conditions say.
+ */
+bool KeepDisabledInPlace( const wxObject* aEventObject, int aId );
 
 #endif /* CONDITIONAL_MENU_H */

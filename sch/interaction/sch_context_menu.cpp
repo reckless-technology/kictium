@@ -53,11 +53,11 @@ const std::vector<KICAD_T> shapeTypes = { SCH_SHAPE_T };
 const std::vector<KICAD_T> pinTypes = { SCH_PIN_T };
 
 
-/// A slot that shows the submenu KiCad's tools build at run time under \a aTitle, while \a aCondition holds
+/// A slot for the submenu KiCad's tools build at run time under \a aTitle, which applies while \a aCondition holds
 M slotOf( const char* aTitle, const SELECTION_CONDITION& aCondition )
 {
     M slot = M::Slot( wxGetTranslation( wxString::FromUTF8( aTitle ) ), aTitle );
-    slot.m_show = aCondition;
+    slot.m_appliesTo = aCondition;
     return slot;
 }
 } // namespace
@@ -104,7 +104,8 @@ MENU_DEF SchContextMenu( SCH_EDIT_FRAME* aFrame, SCH_SELECTION_TOOL* aSelectionT
     const SELECTION_CONDITION lines = S::MoreThan( 0 ) && S::OnlyTypes( { SCH_LINE_T } );
     // The same condition KiCad's own menu puts on Unfold from Bus. It is also what keeps the selection: the submenu
     // looks for a bus under the cursor each time the menu is evaluated, and drops from the selection everything that
-    // is not one, so a submenu shown for a wire emptied the selection and the menu opened as if nothing was there
+    // is not one, so a submenu shown for a wire emptied the selection and the menu opened as if nothing was there. For
+    // anything but a bus the slot is a disabled placeholder, and the submenu is not added (#932)
     const SELECTION_CONDITION bus = S::MoreThan( 0 ) && S::OnlyTypes( { SCH_ITEM_LOCATE_BUS_T } );
     const SELECTION_CONDITION connected = S::MoreThan( 0 ) && S::OnlyTypes( connectedTypes );
     const SELECTION_CONDITION sheet = S::Count( 1 ) && S::OnlyTypes( sheetTypes );
@@ -123,14 +124,14 @@ MENU_DEF SchContextMenu( SCH_EDIT_FRAME* aFrame, SCH_SELECTION_TOOL* aSelectionT
 
     M align = SchAlignMenu();
     align.m_label = _( "Align" );
-    align.m_show = S::NotEmpty;
+    align.m_appliesTo = S::NotEmpty;
 
-    // Align works on two items or more, except to the grid, so the entries wait while the submenu keeps its place
+    // Align works on two items or more, except to the grid, so the entries are disabled until there are two (#932)
     for( M& entry : align.m_children )
-        entry.m_show =
+        entry.m_appliesTo =
                 entry.m_action == &SCH_ACTIONS::alignToGrid ? SELECTION_CONDITION( S::NotEmpty ) : S::MoreThan( 1 );
 
-    // The items are shown by the conditions of the tools' own menus
+    // The items apply by the conditions of the tools' own menus; one that does not apply is disabled in place (#932)
     return M::Submenu(
             wxEmptyString,
             { M::Item( _( "Find Text..." ), ACTIONS::find ),

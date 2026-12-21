@@ -167,7 +167,8 @@ BOOST_AUTO_TEST_CASE( TheFormFollowsWhatIsUnderTheCursor )
 
     ACTION_MANAGER actionManager( nullptr ); // gives every action its id, which a menu entry needs
 
-    std::unique_ptr<CONDITIONAL_MENU> menu( BuildConditionalMenu( PcbContextMenu( nullptr, nullptr ), nullptr ) );
+    const MENU_DEF                    tree = PcbContextMenu( nullptr, nullptr );
+    std::unique_ptr<CONDITIONAL_MENU> menu( BuildConditionalMenu( tree, nullptr ) );
 
     BOARD     board;
     PCB_TRACK track( &board );
@@ -178,56 +179,56 @@ BOOST_AUTO_TEST_CASE( TheFormFollowsWhatIsUnderTheCursor )
     NETINFO_ITEM net( &board, wxT( "GND" ), 1 );
     track.SetNet( &net );
 
-    // Free space: routing, Place and the clipboard
+    // Free space: routing, Place and the clipboard apply; what needs a selection is disabled in its place (#932)
     PCB_SELECTION selection;
     menu->Evaluate( selection );
 
-    BOOST_CHECK( HasAction( *menu, PCB_ACTIONS::findSimilarFromSelection ) );
-    BOOST_CHECK( HasAction( *menu, PCB_ACTIONS::routeSingleTrack ) );
-    BOOST_CHECK( HasAction( *menu, PCB_ACTIONS::tuneSingleTrack ) );
-    BOOST_CHECK( Submenu( *menu, "Place" ) );
-    BOOST_CHECK( HasAction( *menu, ACTIONS::cut ) );
-    BOOST_CHECK( !HasAction( *menu, PCB_ACTIONS::toggleLock ) );
-    BOOST_CHECK( !Submenu( *menu, "Component Actions" ) );
-    BOOST_CHECK( !Submenu( *menu, "Polygon Actions" ) );
-    BOOST_CHECK( !HasAction( *menu, PCB_ACTIONS::properties ) );
+    BOOST_CHECK( IsEnabledAction( *menu, PCB_ACTIONS::findSimilarFromSelection ) );
+    BOOST_CHECK( IsEnabledAction( *menu, PCB_ACTIONS::routeSingleTrack ) );
+    BOOST_CHECK( IsEnabledAction( *menu, PCB_ACTIONS::tuneSingleTrack ) );
+    BOOST_CHECK( EnabledSubmenu( *menu, "Place" ) );
+    BOOST_CHECK( IsEnabledAction( *menu, ACTIONS::cut ) );
+    BOOST_CHECK( IsDisabledAction( *menu, PCB_ACTIONS::toggleLock ) );
+    BOOST_CHECK( IsDisabledEntry( *menu, "Component Actions" ) );
+    BOOST_CHECK( IsDisabledEntry( *menu, "Polygon Actions" ) );
+    BOOST_CHECK( IsDisabledAction( *menu, PCB_ACTIONS::properties ) );
 
-    // A track with no net has no Net Actions
+    // A track with no net has Net Actions disabled
     PCB_TRACK     bareTrack( &board );
     PCB_SELECTION bareTrackSelection;
     bareTrackSelection.Add( &bareTrack );
     menu->Evaluate( bareTrackSelection );
-    BOOST_CHECK( !Submenu( *menu, "Net Actions" ) );
+    BOOST_CHECK( IsDisabledEntry( *menu, "Net Actions" ) );
 
-    // A track on a net: the fixed order, with Component and Polygon Actions in their places, and Net and Track Actions
+    // A track on a net: Component and Polygon Actions in their places, and Net and Track Actions open
     selection.Add( &track );
     menu->Evaluate( selection );
 
-    BOOST_CHECK( !HasAction( *menu, PCB_ACTIONS::routeSingleTrack ) );
-    BOOST_CHECK( HasAction( *menu, PCB_ACTIONS::toggleLock ) );
-    BOOST_CHECK( Submenu( *menu, "Component Actions" ) );
-    BOOST_CHECK( Submenu( *menu, "Polygon Actions" ) );
+    BOOST_CHECK( IsDisabledAction( *menu, PCB_ACTIONS::routeSingleTrack ) );
+    BOOST_CHECK( IsEnabledAction( *menu, PCB_ACTIONS::toggleLock ) );
+    BOOST_CHECK( EnabledSubmenu( *menu, "Component Actions" ) );
+    BOOST_CHECK( EnabledSubmenu( *menu, "Polygon Actions" ) );
 
-    wxMenu* netActions = Submenu( *menu, "Net Actions" );
+    wxMenu* netActions = EnabledSubmenu( *menu, "Net Actions" );
     BOOST_REQUIRE( netActions );
-    BOOST_CHECK( HasAction( *netActions, PCB_ACTIONS::selectNet ) );
+    BOOST_CHECK( IsEnabledAction( *netActions, PCB_ACTIONS::selectNet ) );
 
-    wxMenu* trackActions = Submenu( *menu, "Track Actions" );
+    wxMenu* trackActions = EnabledSubmenu( *menu, "Track Actions" );
     BOOST_REQUIRE( trackActions );
-    BOOST_CHECK( HasAction( *trackActions, PCB_ACTIONS::breakTrack ) );
-    BOOST_CHECK( !Submenu( *menu, "Pad Actions" ) );
-    BOOST_CHECK( HasAction( *menu, PCB_ACTIONS::properties ) );
+    BOOST_CHECK( IsEnabledAction( *trackActions, PCB_ACTIONS::breakTrack ) );
+    BOOST_CHECK( IsDisabledEntry( *menu, "Pad Actions" ) );
+    BOOST_CHECK( IsEnabledAction( *menu, PCB_ACTIONS::properties ) );
 
-    // A pad with no net, such as an unplated hole, gets no Net Actions; on a real net it does
+    // A pad with no net, such as an unplated hole, has Net Actions disabled; on a real net they open
     PAD           bare( &footprint );
     PCB_SELECTION bareSelection;
     bareSelection.Add( &bare );
     menu->Evaluate( bareSelection );
-    BOOST_CHECK( !Submenu( *menu, "Net Actions" ) );
+    BOOST_CHECK( IsDisabledEntry( *menu, "Net Actions" ) );
 
     bare.SetNet( &net );
     menu->Evaluate( bareSelection );
-    BOOST_CHECK( Submenu( *menu, "Net Actions" ) );
+    BOOST_CHECK( EnabledSubmenu( *menu, "Net Actions" ) );
     bare.SetNetCode( 0 );
 
     // A footprint: no net, no track
@@ -235,29 +236,72 @@ BOOST_AUTO_TEST_CASE( TheFormFollowsWhatIsUnderTheCursor )
     footprintSelection.Add( &footprint );
     menu->Evaluate( footprintSelection );
 
-    wxMenu* componentActions = Submenu( *menu, "Component Actions" );
+    wxMenu* componentActions = EnabledSubmenu( *menu, "Component Actions" );
     BOOST_REQUIRE( componentActions );
-    BOOST_CHECK( HasAction( *componentActions, PCB_ACTIONS::updateFootprint ) );
-    BOOST_CHECK( !Submenu( *menu, "Net Actions" ) );
-    BOOST_CHECK( !Submenu( *menu, "Track Actions" ) );
+    BOOST_CHECK( IsEnabledAction( *componentActions, PCB_ACTIONS::updateFootprint ) );
+    BOOST_CHECK( IsDisabledEntry( *menu, "Net Actions" ) );
+    BOOST_CHECK( IsDisabledEntry( *menu, "Track Actions" ) );
 
-    // A zone: Polygon Actions has the entries that need one
+    // A zone: Polygon Actions has the entries that need one; a track has them disabled in their places
     PCB_SELECTION zoneSelection;
     zoneSelection.Add( &zone );
     menu->Evaluate( zoneSelection );
 
-    wxMenu* polygonActions = Submenu( *menu, "Polygon Actions" );
+    wxMenu* polygonActions = EnabledSubmenu( *menu, "Polygon Actions" );
     BOOST_REQUIRE( polygonActions );
-    BOOST_CHECK( HasAction( *polygonActions, PCB_ACTIONS::zoneFill ) );
+    BOOST_CHECK( IsEnabledAction( *polygonActions, PCB_ACTIONS::zoneFill ) );
 
     PCB_SELECTION trackSelection;
     trackSelection.Add( &track );
     menu->Evaluate( trackSelection );
 
-    polygonActions = Submenu( *menu, "Polygon Actions" );
+    polygonActions = EnabledSubmenu( *menu, "Polygon Actions" );
     BOOST_REQUIRE( polygonActions );
-    BOOST_CHECK( !HasAction( *polygonActions, PCB_ACTIONS::zoneFill ) );
-    BOOST_CHECK( HasAction( *polygonActions, PCB_ACTIONS::zoneFillAll ) );
+    BOOST_CHECK( IsDisabledAction( *polygonActions, PCB_ACTIONS::zoneFill ) );
+    BOOST_CHECK( IsEnabledAction( *polygonActions, PCB_ACTIONS::zoneFillAll ) );
+}
+
+
+/// Every entry keeps its position whatever is selected (#932): the top level is the tree's own list each time
+BOOST_AUTO_TEST_CASE( EveryEntryKeepsItsPlaceForEverySelection )
+{
+    KI_TEST::DISPLAY_FOR_WIDGETS display;
+
+    if( !display.IsAvailable() )
+    {
+        BOOST_TEST_MESSAGE( "Skipping test - no display available" );
+        return;
+    }
+
+    ACTION_MANAGER actionManager( nullptr );
+
+    const MENU_DEF                    tree = PcbContextMenu( nullptr, nullptr );
+    std::unique_ptr<CONDITIONAL_MENU> menu( BuildConditionalMenu( tree, nullptr ) );
+    const std::vector<std::string>    expected = TreeEntryNames( tree, false );
+
+    BOARD        board;
+    PCB_TRACK    track( &board );
+    FOOTPRINT    footprint( &board );
+    ZONE         zone( &board );
+    NETINFO_ITEM net( &board, wxT( "GND" ), 1 );
+    track.SetNet( &net );
+
+    PCB_SELECTION nothing;
+    PCB_SELECTION onTrack;
+    onTrack.Add( &track );
+    PCB_SELECTION onFootprint;
+    onFootprint.Add( &footprint );
+    PCB_SELECTION onZoneAndTrack;
+    onZoneAndTrack.Add( &zone );
+    onZoneAndTrack.Add( &track );
+
+    for( const PCB_SELECTION* selection : { &nothing, &onTrack, &onFootprint, &onZoneAndTrack } )
+    {
+        menu->Evaluate( *selection );
+
+        const std::vector<std::string> actual = MenuEntryNames( *menu, tree );
+        BOOST_CHECK_EQUAL_COLLECTIONS( actual.begin(), actual.end(), expected.begin(), expected.end() );
+    }
 }
 
 
