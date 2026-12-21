@@ -886,7 +886,11 @@ gtk-xft-dpi=98304
             return json.load( handle )
 
     def copy_demo( self ):
-        """Copy the demo project into the scratch tree and return its directory. The original is never opened."""
+        """
+        Copy the demo project into the scratch tree and return its directory. The original is never opened. Files an
+        editor leaves beside a project (its local settings, backups, footprint cache and locks) are not copied: none is
+        tracked, so a stray one in a checkout would make a local run differ from CI's (#971).
+        """
         source = os.path.join( self.source_dir, 'demos', self.demo )
 
         if not os.path.isdir( source ):
@@ -894,7 +898,8 @@ gtk-xft-dpi=98304
             source = os.path.join( self.source_dir, 'qa', 'tests', 'ui', 'projects', self.demo )
 
         destination = os.path.join( self.work_dir, 'project', self.demo )
-        shutil.copytree( source, destination )
+        local_files = shutil.ignore_patterns( '*.kicad_prl', '*-backups', 'fp-info-cache', '*.lck' )
+        shutil.copytree( source, destination, ignore = local_files )
         return destination
 
     # -- launching ------------------------------------------------------------------------------------------------
