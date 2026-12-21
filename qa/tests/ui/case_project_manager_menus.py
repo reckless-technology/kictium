@@ -33,7 +33,7 @@ import kicad_ui_harness as harness
 
 # The manager is the program kictium (in the build tree's kicad directory), on the demo's project file; its window's
 # title ends in the version
-harness.UiSession.EDITORS[ 'kicad' ] = ( 'kicad', r'Kictium \d+\.\d+$', 'pic_programmer.kicad_pro' )
+harness.UiSession.EDITORS[ 'kicad' ] = ( 'kicad', r'Kictium [0-9]+\.[0-9]+$', 'pic_programmer.kicad_pro' )
 
 # Inside the manager's window: the menu bar, and the menu a click on a title opens under it
 MENU_BAR = ( 0, 0, 520, 28 )
@@ -59,8 +59,10 @@ def case( session, arguments ):
     def at( point ):
         return ( x + point[0], y + point[1] )
 
-    # Where the Local History pane docks: the left column, under the project tree, which it shares when shown
-    pane_region = ( x + 40, y + height // 2, 220, height // 2 - 40 )
+    # Where the Local History pane docks: the left column, between the project tree and the Version Control pane, which
+    # move apart for it. The region holds its title and column headers (measured on Linux at the fixed 1600x1000
+    # window); before the pane is shown, the same pixels are the tree's empty lower part
+    pane_region = ( x + 35, y + 340, 480, 60 )
 
     session.check_picture( 'menu_bar', inside( MENU_BAR ) )
 

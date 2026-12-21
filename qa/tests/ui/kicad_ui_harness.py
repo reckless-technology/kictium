@@ -1454,7 +1454,15 @@ gtk-xft-dpi=98304
         return result
 
     def search_windows( self, title_pattern ):
-        """Ids of the mapped windows whose title matches the regular expression."""
+        """
+        Ids of the mapped windows whose title matches the regular expression, in xdotool's POSIX extended syntax: it has
+        no Perl classes such as \\d, which never match there, so a pattern with one is refused rather than left to time
+        out (#934).
+        """
+        if re.search( r'\\[dDwWsS]', title_pattern ):
+            raise CaseFailure( 'the window title pattern %r uses a Perl class, which xdotool does not have: '
+                               'use [0-9] and the like' % title_pattern )
+
         result = self._run( [ 'xdotool', 'search', '--onlyvisible', '--name', title_pattern ], check = False )
         return [ int( line ) for line in result.stdout.decode().split() ]
 
