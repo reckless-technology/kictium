@@ -63,8 +63,15 @@ public:
     /**
      * The bodies of \a aFootprint's models, placed from the footprint where it stands: on a board, with the component
      * \a index it is, and in a library with 0xFFFF and the footprint at the origin, turned to none and not flipped.
+     *
+     * A model that is linked, not embedded, is written with its link on a board, where Altium's own boards hold
+     * their linked bodies the same way, listed in neither Models nor ModelsNoEmbed. In a library Altium lists every
+     * model in Models, a linked one with the file's data beside it; the file is not here to be put there, and a
+     * body that links a model the library does not list opens marked modified and loses every MODEL key on its first
+     * save (#968). With \a aAreLinksKept false a linked model's body is written as an extruded outline of the
+     * footprint, in the form of the extruded bodies of Altium's own libraries, and the loss is counted.
      */
-    void Add( const FOOTPRINT* footprint, uint16_t index, std::map<wxString, int>& aLosses )
+    void Add( const FOOTPRINT* footprint, uint16_t index, std::map<wxString, int>& aLosses, bool aAreLinksKept = true )
     {
         const bool     isFlipped = footprint->IsFlipped();
         EDA_ANGLE      orientation = footprint->GetOrientation();
@@ -87,6 +94,7 @@ public:
             std::string modelId;
             wxString    modelName = model.m_Filename;
             bool        isEmbedded = false;
+            bool        isLinkLeftOut = false;
 
             const wxString embedPrefix = wxS( "kicad-embed://" );
 
@@ -130,6 +138,11 @@ public:
                     continue;
                 }
             }
+            else if( !aAreLinksKept )
+            {
+                aLosses[AltiumPcbLossText( ALTIUM_PCB_LOSS::LINKED_MODEL_IN_LIBRARY )]++;
+                isLinkLeftOut = true;
+            }
 
             // The reader turns the placement of a body into the offset and rotation of a model; this is its inverse
             double offsetX = model.m_Offset.x;
@@ -139,8 +152,10 @@ public:
             if( isFlipped )
                 offsetY = -offsetY;
 
-            const VECTOR2I bodyPosition( footprintPosition.x + pcbIUScale.mmToIU( offsetX ),
-                                         footprintPosition.y - pcbIUScale.mmToIU( offsetY ) );
+            const VECTOR2I bodyPosition = isLinkLeftOut
+                                                  ? footprintPosition
+                                                  : VECTOR2I( footprintPosition.x + pcbIUScale.mmToIU( offsetX ),
+                                                              footprintPosition.y - pcbIUScale.mmToIU( offsetY ) );
 
             // The record as Altium writes a 3D body that places a model: the property bag in Altium's order, then
             // the outline of the body, a count and that many points of two doubles in internal units. A body with
@@ -148,6 +163,8 @@ public:
             const double modelRotationZ = orientation.AsDegrees() - model.m_Rotation.z;
 
             std::string identifier;
+
+            if( !isLinkLeftOut )
             {
                 const std::string stem = std::string( modelName.BeforeLast( '.' ).utf8_str() );
 
@@ -162,19 +179,30 @@ public:
                     + "|ARCRESOLUTION=0.5mil|BODYCOLOR3D=8421504|BODYOPACITY3D="
                     + fmt::format( "{:.3f}", model.m_Opacity ) + "|IDENTIFIER=" + identifier
                     + "|TEXTURE=|TEXTURECENTERX=0mil|TEXTURECENTERY=0mil|TEXTURESIZEX=0mil|TEXTURESIZEY=0mil"
-                    + "|TEXTUREROTATION=" + delphiExponent( modelRotationZ ) + "|MODELID="
+                    + "|TEXTUREROTATION=" + delphiExponent( isLinkLeftOut ? 0.0 : modelRotationZ ) + "|MODELID="
                     + ( modelId.empty() ? guidText( "linked" + std::string( modelName.utf8_str() ) ) : modelId )
                     + "|MODEL.CHECKSUM=0|MODEL.EMBED=" + ( isEmbedded ? "TRUE" : "FALSE" )
-                    + textProperty( "MODEL.NAME", modelName );
+                    + ( isLinkLeftOut ? std::string( "|MODEL.NAME=" ) : textProperty( "MODEL.NAME", modelName ) );
 
             properties += "|MODEL.2D.X=" + milText( shiftedX( bodyPosition.x ) )
                           + "|MODEL.2D.Y=" + milText( -shiftedY( bodyPosition.y ) );
             properties += "|MODEL.2D.ROTATION=0.000";
-            properties += "|MODEL.3D.ROTX=" + degreesText( -model.m_Rotation.x );
-            properties += "|MODEL.3D.ROTY=" + degreesText( -model.m_Rotation.y );
-            properties += "|MODEL.3D.ROTZ=" + degreesText( modelRotationZ );
-            properties += "|MODEL.3D.DZ=" + milText( pcbIUScale.mmToIU( model.m_Offset.z ) );
-            properties += "|MODEL.MODELTYPE=1|MODEL.MODELSOURCE=Undefined";
+
+            if( isLinkLeftOut )
+            {
+                // The body as Altium keeps it, an extruded outline (MODELTYPE=0) with no model and no placement
+                properties += "|MODEL.3D.ROTX=0.000|MODEL.3D.ROTY=0.000|MODEL.3D.ROTZ=0.000|MODEL.3D.DZ=0mil"
+                              "|MODEL.MODELTYPE=0|MODEL.EXTRUDED.MINZ=0mil|MODEL.EXTRUDED.MAXZ="
+                              + milText( footprint->GetHeight() );
+            }
+            else
+            {
+                properties += "|MODEL.3D.ROTX=" + degreesText( -model.m_Rotation.x );
+                properties += "|MODEL.3D.ROTY=" + degreesText( -model.m_Rotation.y );
+                properties += "|MODEL.3D.ROTZ=" + degreesText( modelRotationZ );
+                properties += "|MODEL.3D.DZ=" + milText( pcbIUScale.mmToIU( model.m_Offset.z ) );
+                properties += "|MODEL.MODELTYPE=1|MODEL.MODELSOURCE=Undefined";
+            }
 
             const std::vector<VECTOR2I> outline = BodyOutline( footprint );
 
