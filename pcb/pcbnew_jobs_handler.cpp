@@ -2258,6 +2258,13 @@ int PCBNEW_JOBS_HANDLER::JobFpExportAltium( JOB* aJob )
 
     wxFileName outputFile( output );
 
+    // A name given without an extension is still the library file: Altium opens it by the extension
+    if( outputFile.GetExt().IsEmpty() )
+    {
+        outputFile.SetExt( wxS( "PcbLib" ) );
+        output = outputFile.GetFullPath();
+    }
+
     if( !outputFile.GetPath().IsEmpty() && !wxFileName::DirExists( outputFile.GetPath() )
         && !wxFileName::Mkdir( outputFile.GetPath(), wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL ) )
     {

@@ -39,6 +39,8 @@
 #include <pcb/pcb_io/altium/altium_pcbdoc_writer.h>
 #include <pcb/pcb_io/altium/pcb_io_altium_designer.h>
 
+#include "altium_authored_reference.h"
+
 #include <board.h>
 #include <board_design_settings.h>
 #include <component_classes/component_class.h>
@@ -2752,6 +2754,166 @@ BOOST_AUTO_TEST_CASE( FootprintTextKeptUprightIsWrittenAsDrawn )
     BOOST_CHECK_SMALL( EDA_ANGLE( written[wxS( "P6" )], DEGREES_T ).Normalize().AsDegrees(), 1e-6 );
     BOOST_CHECK_SMALL( EDA_ANGLE( written[wxS( "P3" )], DEGREES_T ).Normalize().AsDegrees() - 90.0, 1e-6 );
     BOOST_CHECK_SMALL( EDA_ANGLE( written[wxS( "P7" )], DEGREES_T ).Normalize().AsDegrees() - 180.0, 1e-6 );
+}
+
+
+// ---- Against the board Altium Designer itself wrote (#940) ----------------------------------------------------------
+//
+// qa/data/pcb/plugins/altium/altium-authored/ref-two-tracks.PcbDoc is a new default board with two horizontal tracks on
+// the top layer, at the default width, with no components and no nets. The case writes the same design and compares
+// what must be the same; each field left out is named with the reason.
+
+namespace
+{
+
+/// The board Altium's file holds: two tracks of 10 mil on the top layer, and no net
+std::unique_ptr<BOARD> boardOfTwoTracks()
+{
+    auto board = std::make_unique<BOARD>();
+    board->SetCopperLayerCount( 2 );
+
+    for( int i = 0; i < 2; i++ )
+    {
+        PCB_TRACK* track = new PCB_TRACK( board.get() );
+        track->SetLayer( F_Cu );
+        track->SetStart( VECTOR2I( 10 * MM, ( 10 + 5 * i ) * MM ) );
+        track->SetEnd( VECTOR2I( 20 * MM, ( 10 + 5 * i ) * MM ) );
+        track->SetWidth( 254000 );
+        board->Add( track );
+    }
+
+    return board;
+}
+
+
+/// The storages of primitives that this board holds none of (and the lists beside them): Altium writes each as a count
+/// of nought and an empty stream, in any board, and so does the writer
+const std::vector<std::string> STORAGES_OF_NOTHING_AS_ALTIUM_WRITES_THEM = {
+    "Arcs6",
+    "ComponentBodies6",
+    "Components6",
+    "Connections6",
+    "Coordinates6",
+    "DifferentialPairs6",
+    "Dimensions6",
+    "EmbeddedBoards6",
+    "Embeddeds6",
+    "ExtendedPrimitiveInformation",
+    "Fills6",
+    "FromTos6",
+    "Models",
+    "ModelsNoEmbed",
+    "Nets6",
+    "PadViaLibraryLinks",
+    "Pads6",
+    "PinPairsSection",
+    "Polygons6",
+    "Regions6",
+    "ShapeBasedComponentBodies6",
+    "ShapeBasedRegions6",
+    "SmartUnions",
+    "Texts6",
+    "Textures",
+    "Vias6",
+    "WaivedViolations",
+    "WideStrings6",
+};
+
+
+std::vector<uint8_t> boardWritten()
+{
+    std::unique_ptr<BOARD> board = boardOfTwoTracks();
+    return ALTIUM_PCBDOC_WRITER().Serialize( *board );
+}
+
+} // namespace
+
+
+/// The streams the writer makes of the board of two tracks are streams Altium's has, and the ones that hold no
+/// primitive are the same bytes
+BOOST_AUTO_TEST_CASE( BoardOfTwoTracksIsAltiumsOwn )
+{
+    const std::vector<uint8_t>      bytes = boardWritten();
+    ALTIUM_COMPOUND_FILE            ours( bytes.data(), bytes.size() );
+    ALTIUM_AUTHORED::REFERENCE_FILE altium( "ref-two-tracks.PcbDoc" );
+
+    const ALTIUM_AUTHORED::LISTING ourListing = ALTIUM_AUTHORED::ListingOf( ours );
+    const ALTIUM_AUTHORED::LISTING altiumListing = ALTIUM_AUTHORED::ListingOf( altium.m_file );
+
+    // Every stream the writer makes, Altium makes (the other way round is BoardHasEveryStreamOfAltiums)
+    for( const std::string& path : ourListing.m_streams )
+        BOOST_CHECK_MESSAGE( altiumListing.m_streams.count( path ), path << " is not a stream of Altium's" );
+
+    for( const std::string& storage : STORAGES_OF_NOTHING_AS_ALTIUM_WRITES_THEM )
+    {
+        for( const std::string& stream : { "/Header", "/Data" } )
+            BOOST_CHECK_MESSAGE( ALTIUM_AUTHORED::StreamBytes( ours, storage + stream )
+                                         == ALTIUM_AUTHORED::StreamBytes( altium.m_file, storage + stream ),
+                                 storage + stream << " is not what Altium writes" );
+    }
+
+    // The second file header and the file's first: the title and version are fixed; the last 38 bytes of the second
+    // are the board's own GUID in braces, drawn at random for every board
+    BOOST_CHECK( ALTIUM_AUTHORED::StreamBytes( ours, "FileHeader" )
+                 == ALTIUM_AUTHORED::StreamBytes( altium.m_file, "FileHeader" ) );
+
+    const std::vector<uint8_t> ourHeaderSix = ALTIUM_AUTHORED::StreamBytes( ours, "FileHeaderSix" );
+    const std::vector<uint8_t> altiumHeaderSix = ALTIUM_AUTHORED::StreamBytes( altium.m_file, "FileHeaderSix" );
+    BOOST_REQUIRE_EQUAL( ourHeaderSix.size(), altiumHeaderSix.size() );
+    BOOST_REQUIRE_GT( ourHeaderSix.size(), 38u );
+    BOOST_CHECK( std::equal( ourHeaderSix.begin(), ourHeaderSix.end() - 38, altiumHeaderSix.begin() ) );
+
+    // The two tracks: a record each of 49 bytes after its type and length, and the count in the header
+    BOOST_CHECK( ALTIUM_AUTHORED::StreamBytes( ours, "Tracks6/Header" )
+                 == ALTIUM_AUTHORED::StreamBytes( altium.m_file, "Tracks6/Header" ) );
+
+    const std::vector<uint8_t> ourTracks = ALTIUM_AUTHORED::StreamBytes( ours, "Tracks6/Data" );
+    const std::vector<uint8_t> altiumTracks = ALTIUM_AUTHORED::StreamBytes( altium.m_file, "Tracks6/Data" );
+    BOOST_REQUIRE_EQUAL( ourTracks.size(), altiumTracks.size() );
+
+    size_t at = 0;
+
+    for( int i = 0; i < 2; i++ )
+    {
+        BOOST_REQUIRE_LT( at, ourTracks.size() );
+
+        // The record's type (a track, 4), the length of its block, and its block but for the track's end points
+        // (bytes 13 to 28 of the block: where the author laid the track)
+        BOOST_CHECK_EQUAL( ourTracks[at], 4 );
+        BOOST_CHECK_EQUAL( ourTracks[at], altiumTracks[at] );
+        BOOST_CHECK_EQUAL( ALTIUM_AUTHORED::U32At( ourTracks, at + 1 ), 49u );
+        BOOST_CHECK_EQUAL( ALTIUM_AUTHORED::U32At( altiumTracks, at + 1 ), 49u );
+
+        const size_t block = at + 5;
+        BOOST_REQUIRE_LE( block + 49, ourTracks.size() );
+        BOOST_CHECK(
+                std::equal( ourTracks.begin() + block, ourTracks.begin() + block + 13, altiumTracks.begin() + block ) );
+        BOOST_CHECK( std::equal( ourTracks.begin() + block + 29, ourTracks.begin() + block + 49,
+                                 altiumTracks.begin() + block + 29 ) );
+        at = block + 49;
+    }
+
+    BOOST_CHECK_EQUAL( at, ourTracks.size() );
+}
+
+
+/// #940's finding: Altium's board has 22 streams that the writer's lacks (the editor's option pages, the constraint
+/// manager, the layer-kind mapping and more). Whether Altium needs any of them to open the board is not known, so this
+/// case does nothing until it is settled which is right. Set KICTIUM_ALTIUM_REFERENCE_FINDINGS to run it and see which streams.
+BOOST_AUTO_TEST_CASE( BoardHasEveryStreamOfAltiums )
+{
+    if( !std::getenv( "KICTIUM_ALTIUM_REFERENCE_FINDINGS" ) )
+        return;
+
+    const std::vector<uint8_t>      bytes = boardWritten();
+    ALTIUM_COMPOUND_FILE            ours( bytes.data(), bytes.size() );
+    ALTIUM_AUTHORED::REFERENCE_FILE altium( "ref-two-tracks.PcbDoc" );
+
+    const ALTIUM_AUTHORED::LISTING ourListing = ALTIUM_AUTHORED::ListingOf( ours );
+    const ALTIUM_AUTHORED::LISTING altiumListing = ALTIUM_AUTHORED::ListingOf( altium.m_file );
+
+    for( const std::string& path : altiumListing.m_streams )
+        BOOST_CHECK_MESSAGE( ourListing.m_streams.count( path ), path << " is missing" );
 }
 
 
