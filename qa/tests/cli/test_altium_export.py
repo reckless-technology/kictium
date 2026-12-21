@@ -321,6 +321,33 @@ class TestAltiumLibraryExport:
         assert return_code == 0, stderr
         assert output.read_bytes()[:8] == COMPOUND_FILE_MAGIC
 
+    def test_output_name_without_an_extension_gets_the_library_extension( self, kitest: KiTestFixture ):
+        """`-o name` writes `name.PcbLib` or `name.SchLib`, and an extension the user gave is kept"""
+        output = kitest.get_output_path( "cli/altium_export/extension/" )
+        shutil.rmtree( output, ignore_errors = True )
+        output.mkdir( parents = True )
+
+        symbols = CLI_DATA_DIRECTORY / "sym_lib_test" / "Amplifier_Video.v9.kicad_sym"
+        footprints = CLI_DATA_DIRECTORY / "fp_lib_test" / "Audio_Module.v9.pretty"
+
+        for scope, library, default_extension in ( ( "sym", symbols, ".SchLib" ), ( "fp", footprints, ".PcbLib" ) ):
+            for given, expected in ( ( "bare", "bare" + default_extension ),
+                                     ( "kept.lib", "kept.lib" ),
+                                     ( "given" + default_extension, "given" + default_extension ) ):
+                _, stderr, return_code = utils.run_and_capture(
+                        [ utils.kicad_cli(), scope, "export", "altium", "-o", str( output / scope / given ),
+                          str( library ) ] )
+                assert return_code == 0, stderr
+
+        for scope, default_extension in ( ( "sym", ".SchLib" ), ( "fp", ".PcbLib" ) ):
+            written = sorted( path.name for path in ( output / scope ).iterdir() )
+            assert written == sorted( [ "bare" + default_extension, "kept.lib", "given" + default_extension ] ), \
+                    ( output / scope ).as_posix()
+
+            for name in written:
+                assert ( output / scope / name ).read_bytes()[:8] == COMPOUND_FILE_MAGIC, \
+                        ( output / scope / name ).as_posix()
+
     def test_missing_library_is_an_error( self, kitest: KiTestFixture ):
         output = kitest.get_output_path( "cli/altium_export/missing_lib/" )
 
