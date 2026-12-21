@@ -5,12 +5,12 @@
 #   linux    Our Linux machines (Ubuntu 24.04 based), clang 20, a ccache kept on the machine, warnings as errors.
 #            Three jobs side by side (#985): linux-tests runs every ctest test except the UI suite (qa_common, qa_sch,
 #            qa_pcb, qa_cli through pytest, the version and product-name checks); linux-ui runs the UI smoke suite in
-#            three shards (each case in its own Xvfb, side by side); and linux, on `light`, passes when they all did.
+#            three shards (each case in its own Xvfb, side by side); and linux passes when they all did.
 #            Runs on every pull request and every run by hand.
 #   windows  Our Windows machine, MSVC /W4 /WX, vcpkg in manifest mode, ccache.
 #   macos    Our arm64 Mac, Xcode's Apple clang, Homebrew dependencies, ccache, built for macOS 15.0 whatever the
 #            machine runs.
-# changes and checks run on the short-job runners (`light`).
+# changes and checks run on any Linux runner.
 # Pull requests run the linux job only. windows and macos run by hand (workflow_dispatch), not on pull requests: the
 # owner's decision of 2026-11-30. A push to reckless/main runs nothing (#613): a batch runs every job on its own
 # branch by hand, then lands the identical tree through a pull request, so a push run would repeat it. A change of
@@ -50,7 +50,7 @@ jobs:
   changes:
     name: changes
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
-    runs-on: [light]
+    runs-on: [self-hosted, Linux, X64]
     timeout-minutes: 10
     outputs:
       build: ${{ steps.classify.outputs.build }}
@@ -79,12 +79,12 @@ jobs:
             python3 .github/scripts/classify-changes.py "$base" HEAD
           fi
 
-  # Cheap source checks, ported from upstream's GitLab pipeline: no build, one light job. A failure here is the
+  # Cheap source checks, ported from upstream's GitLab pipeline: no build, one short job. A failure here is the
   # change's.
   checks:
     name: checks
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
-    runs-on: [light]
+    runs-on: [self-hosted, Linux, X64]
     timeout-minutes: 30
     steps:
       - name: Check out
@@ -235,7 +235,7 @@ jobs:
     name: linux
     needs: [ changes, linux-tests, linux-ui ]
     if: always()
-    runs-on: [light]
+    runs-on: [self-hosted, Linux, X64]
     timeout-minutes: 5
     steps:
       - name: Every Linux job passed
