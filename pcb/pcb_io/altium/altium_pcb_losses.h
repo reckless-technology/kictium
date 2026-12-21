@@ -147,8 +147,7 @@ inline wxString AltiumPcbLossText( ALTIUM_PCB_LOSS aKind )
     case ALTIUM_PCB_LOSS::BOARD_SHAPE_GENERATED:
         return wxS( "board with no outline (a board shape was generated: the box of the items and a 2 mm margin)" );
     case ALTIUM_PCB_LOSS::MODEL_STEP_FILE_NOT_FOUND:
-        return wxS( "3D model in a footprint library with no STEP file found to embed (its body is written as an "
-                    "outline without the model)" );
+        return wxS( "3D model with no STEP file found to embed (its body is written as an outline)" );
     case ALTIUM_PCB_LOSS::COUNT: break;
     }
 
