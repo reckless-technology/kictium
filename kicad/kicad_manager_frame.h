@@ -233,6 +233,9 @@ public:
 
     void CreatePCM(); // creates the PLUGIN_CONTENT_MANAGER
 
+    /// The key sequences of the project manager's menu tree (kicad_manager_menus.cpp, #902)
+    bool GetKeySequenceSpec( KEY_SEQUENCE_SPEC& aSpec ) const override;
+
     // Used only on Windows: stores the info message about file watcher
     wxString m_FileWatcherInfo;
 
@@ -242,6 +245,9 @@ protected:
     virtual void setupUIConditions() override;
 
     void doReCreateMenuBar() override;
+
+    /// The Import Non-KiCad Project submenu, titled \a aTitle: its entries are commands, not actions (#902)
+    ACTION_MENU* buildImportMenu( TOOL_INTERACTIVE* aTool, const wxString& aTitle );
 
     void onToolbarSizeChanged();
 

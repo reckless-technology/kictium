@@ -34,6 +34,7 @@ set( KICAD_SRCS
     import_proj.cpp
     import_project.cpp
     kicad_manager_frame.cpp
+    kicad_manager_menus.cpp
     local_history_pane.cpp
     menubar.cpp
     mergetool_frame.cpp
