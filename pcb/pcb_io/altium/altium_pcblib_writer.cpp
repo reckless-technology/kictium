@@ -40,12 +40,14 @@
 #include <vector>
 
 #include <board.h>
+#include <filename_resolver.h>
 #include <footprint.h>
 #include <io/altium/compound_file_writer.h>
 #include <ki_exception.h>
 #include <geometry/eda_angle.h>
 #include <layer_ids.h>
 #include <math/vector2d.h>
+#include <pgm_base.h>
 
 #include <wx/string.h>
 
@@ -99,6 +101,53 @@ std::vector<uint8_t> ALTIUM_PCBLIB_WRITER::Serialize( const std::vector<const FO
 
     COMPOUND_FILE_WRITER file;
     MODEL_BODIES         modelBodies;
+
+    // The file of a footprint's model, found as the STEP exporter finds it; Altium takes STEP, not VRML, so a model
+    // named as a .wrl is looked for as a .step or .stp of the same name (#968)
+    FILENAME_RESOLVER resolver;
+    resolver.Set3DConfigDir( wxT( "" ) );
+    resolver.SetProgramBase( &Pgm() );
+
+    if( !aFootprints.empty() && aFootprints.front()->GetBoard() )
+        resolver.SetProject( aFootprints.front()->GetBoard()->GetProject() );
+
+    const MODEL_BODIES::FILE_FINDER findStepFile = [&resolver]( const FOOTPRINT& aFootprint, const wxString& aName )
+    {
+        std::vector<const EMBEDDED_FILES*> embeddedFilesStack;
+
+        if( aFootprint.GetBoard() )
+            embeddedFilesStack.push_back( aFootprint.GetBoard()->GetEmbeddedFiles() );
+
+        embeddedFilesStack.push_back( aFootprint.GetEmbeddedFiles() );
+
+        std::vector<wxString> candidates;
+        const wxString        extension = aName.AfterLast( '.' ).Lower();
+
+        if( extension == wxS( "wrl" ) || extension == wxS( "wrz" ) )
+        {
+            const wxString stem = aName.BeforeLast( '.' );
+            candidates = { stem + wxS( ".step" ), stem + wxS( ".stp" ) };
+        }
+        else
+        {
+            candidates = { aName };
+        }
+
+        for( const wxString& candidate : candidates )
+        {
+            const wxString candidateExtension = candidate.AfterLast( '.' ).Lower();
+
+            if( candidateExtension != wxS( "step" ) && candidateExtension != wxS( "stp" ) )
+                continue;
+
+            const wxString path = resolver.ResolvePath( candidate, wxEmptyString, embeddedFilesStack );
+
+            if( !path.IsEmpty() && wxFileName::FileExists( path ) )
+                return path;
+        }
+
+        return wxString();
+    };
 
     try
     {
@@ -290,7 +339,7 @@ std::vector<uint8_t> ALTIUM_PCBLIB_WRITER::Serialize( const std::vector<const FO
 
             {
                 int bodyCount = 0;
-                modelBodies.Add( &footprint, 0xFFFF, m_losses, false );
+                modelBodies.Add( &footprint, 0xFFFF, m_losses, findStepFile );
                 std::vector<uint8_t> bodies = modelBodies.TakeBodies( bodyCount );
                 data.insert( data.end(), bodies.begin(), bodies.end() );
                 count += bodyCount;
