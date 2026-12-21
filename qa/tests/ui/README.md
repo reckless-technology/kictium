@@ -280,7 +280,7 @@ session.wait_title( r'^\*' )                     # state, where it can be read
 
 Then register it in `CMakeLists.txt` with `kicad_add_ui_test( name script.py [arguments] )` and make its references
 with `KICAD_UI_UPDATE_REFERENCES=1`. A case that is meant to guard a behavior should be shown to fail with the behavior
-broken (a scratch copy of `common/interaction/altium.hotkeys` with a binding changed), and never commit that.
+broken (a scratch copy of `common/interaction/default.hotkeys` with a binding changed), and never commit that.
 
 A case imports only the harness and the package `ui_common`, never another case (#856): editing one case must not
 break another. When a second case needs a step, a point or a constant of a first, move it into the `ui_common` module
