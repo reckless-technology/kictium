@@ -1344,6 +1344,8 @@ add_test( NAME reckless_product_names
     COMMAND ${PYTHON_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/reckless/product_names.py --check )
 add_test( NAME reckless_check_format_only
     COMMAND ${PYTHON_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/reckless/check_format_only.py --self-test )
+add_test( NAME reckless_add_menu_keys_self_test
+    COMMAND ${PYTHON_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/reckless/add_menu_keys.py --self-test )
 
 # Code and documents cite the design note, docs/reckless/altium-style.md and its frozen history beside it, by anchor
 # and never by section number (#887, #925)
