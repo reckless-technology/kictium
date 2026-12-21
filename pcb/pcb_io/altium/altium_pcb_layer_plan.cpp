@@ -58,12 +58,48 @@ const char* mechanicalKind( PCB_LAYER_ID aLayer )
 }
 
 
+const char* kindLayerName( const char* aKind )
+{
+    // Altium-style names by kind (#969), until the names Altium Designer 21 gives each layer type are confirmed in it
+    static const std::map<std::string, const char*> names = {
+        { "AssemblyTop", "Top Assembly" },
+        { "AssemblyBottom", "Bottom Assembly" },
+        { "CourtyardTop", "Top Courtyard" },
+        { "CourtyardBottom", "Bottom Courtyard" },
+        { "GluePointsTop", "Top Glue Points" },
+        { "GluePointsBottom", "Bottom Glue Points" },
+        { "AssemblyNotes", "Assembly Notes" },
+        { "Dimensions", "Dimensions" },
+        { "Board", "Board" },
+    };
+
+    if( !aKind )
+        return nullptr;
+
+    auto found = names.find( aKind );
+    return found == names.end() ? nullptr : found->second;
+}
+
+
+namespace
+{
+    /// The layer's name if the board's user gave it one, else empty: an Altium name is then written (#969)
+    std::string userLayerName( BOARD& aBoard, PCB_LAYER_ID aLayer )
+    {
+        const wxString name = aBoard.GetLayerName( aLayer );
+
+        return name == BOARD::GetStandardLayerName( aLayer ) ? std::string() : std::string( name.utf8_str() );
+    }
+} // namespace
+
+
 std::map<int, STACK_LAYER> stackLayers( BOARD& aBoard, const LAYER_PLAN& aPlan, int aCopperCount,
                                         const std::vector<int>& aCopperNumbers )
 {
     std::map<int, STACK_LAYER> layers;
 
-    // Names: copper by its place in the stack, the others by their own layers
+    // Names: copper by its place in the stack, the others by their own layers; only the names a user gave, so that a
+    // layer the user left alone has Altium's name, as in a board Altium makes (#969)
     std::vector<PCB_LAYER_ID> copper;
 
     for( int i = 0; i < aCopperCount; i++ )
@@ -77,13 +113,13 @@ std::map<int, STACK_LAYER> stackLayers( BOARD& aBoard, const LAYER_PLAN& aPlan, 
     }
 
     for( size_t i = 0; i < copper.size() && i < aCopperNumbers.size(); i++ )
-        layers[aCopperNumbers[i]].name = std::string( aBoard.GetLayerName( copper[i] ).utf8_str() );
+        layers[aCopperNumbers[i]].name = userLayerName( aBoard, copper[i] );
 
     for( PCB_LAYER_ID layer : { F_SilkS, B_SilkS, F_Paste, B_Paste, F_Mask, B_Mask } )
-        layers[aPlan.Altium( layer )].name = std::string( aBoard.GetLayerName( layer ).utf8_str() );
+        layers[aPlan.Altium( layer )].name = userLayerName( aBoard, layer );
 
     for( const auto& [layer, slot] : aPlan.Mechanical() )
-        layers[ALTIUM_FIRST_MECHANICAL + slot - 1].name = std::string( aBoard.GetLayerName( layer ).utf8_str() );
+        layers[ALTIUM_FIRST_MECHANICAL + slot - 1].name = userLayerName( aBoard, layer );
 
     // The copper and the dielectric under it, down the stack
     const BOARD_STACKUP& stackup = aBoard.GetDesignSettings().GetStackupDescriptor();
