@@ -74,6 +74,7 @@
 #include <iostream>
 #include <map>
 #include <memory>
+#include <regex>
 #include <set>
 #include <sstream>
 
@@ -2894,6 +2895,110 @@ BOOST_AUTO_TEST_CASE( BoardOfTwoTracksIsAltiumsOwn )
     }
 
     BOOST_CHECK_EQUAL( at, ourTracks.size() );
+}
+
+
+namespace
+{
+/// The properties of a board's record (Board6), by key
+std::map<std::string, std::string> boardPropertiesOf( const ALTIUM_COMPOUND_FILE& aFile )
+{
+    const std::vector<uint8_t> data = ALTIUM_AUTHORED::StreamBytes( aFile, "Board6/Data" );
+    size_t                     at = 0;
+
+    return ALTIUM_AUTHORED::PropertiesOf( ALTIUM_AUTHORED::BlocksAt( data, at, 1 ).at( 0 ) );
+}
+
+
+/// The keys of a board's record that say how its layers are named, enabled and shown: each layer's name and whether
+/// a mechanical layer is enabled, in the layer table, the V9 stack and cache and the V8 stack; the toggles; the layer
+/// sets
+const std::regex
+        LAYER_KEYS( R"(LAYER\d+(NAME|MECHENABLED)|V9_(STACK|CACHE)_LAYER\d+_(NAME|MECHENABLED))"
+                    R"(|LAYER_V8_\d+(NAME|MECHENABLED)|TOGGLELAYERS|LAYERSET\d+(NAME|LAYERS|ACTIVELAYER\.7))" );
+} // namespace
+
+
+/// The layers of the board of two tracks are named, enabled and shown as in Altium's own board: Top Layer, Top Overlay
+/// and the rest where the user named none, and Mechanical 1 enabled but hidden, as in a new board (#969). Left out,
+/// pending the Precision's experiment in Altium (#969, the view configuration): 2DCONFIGTYPE, 2DCONFIGFULLFILENAME,
+/// 2DCONFIGURATION, 3DCONFIGTYPE, 3DCONFIGFULLFILENAME and 3DCONFIGURATION, which the writer does not write yet, and
+/// SHOWSIGNALLAYERSONLY.
+BOOST_AUTO_TEST_CASE( BoardOfTwoTracksHasAltiumsLayersAndView )
+{
+    const std::vector<uint8_t>      bytes = boardWritten();
+    ALTIUM_COMPOUND_FILE            file( bytes.data(), bytes.size() );
+    ALTIUM_AUTHORED::REFERENCE_FILE altium( "ref-two-tracks.PcbDoc" );
+
+    const std::map<std::string, std::string> ours = boardPropertiesOf( file );
+    const std::map<std::string, std::string> altiums = boardPropertiesOf( altium.m_file );
+
+    size_t compared = 0;
+
+    for( const auto& [key, value] : altiums )
+    {
+        if( !std::regex_match( key, LAYER_KEYS ) )
+            continue;
+
+        compared++;
+        auto found = ours.find( key );
+        BOOST_CHECK_MESSAGE( found != ours.end() && found->second == value,
+                             key << " is " << ( found == ours.end() ? std::string( "missing" ) : found->second )
+                                 << ", Altium's is " << value );
+    }
+
+    for( const auto& [key, value] : ours )
+    {
+        if( std::regex_match( key, LAYER_KEYS ) )
+            BOOST_CHECK_MESSAGE( altiums.count( key ), key << " is not a key of Altium's" );
+    }
+
+    // The layer table's 82 names, the stack's 9, the cache's and the V8 stack's: enough that the check means something
+    BOOST_CHECK_GT( compared, 300u );
+    BOOST_CHECK_EQUAL( ours.at( "LAYER1NAME" ), "Top Layer" );
+    BOOST_CHECK_EQUAL( ours.at( "LAYER57MECHENABLED" ), "TRUE" );
+}
+
+
+/// A layer the user named keeps that name, the others have Altium's, and a mechanical layer that stands for a KiCad
+/// technical layer is named by its kind (#969)
+BOOST_AUTO_TEST_CASE( AUserNamedLayerKeepsItsNameAndAKindLayerIsNamedByItsKind )
+{
+    std::unique_ptr<BOARD> board = boardOfTwoTracks();
+    board->SetLayerName( F_Cu, wxS( "top_layer" ) );
+
+    PCB_SHAPE* courtyard = new PCB_SHAPE( board.get(), SHAPE_T::SEGMENT );
+    courtyard->SetLayer( F_CrtYd );
+    courtyard->SetStart( VECTOR2I( 10 * MM, 20 * MM ) );
+    courtyard->SetEnd( VECTOR2I( 20 * MM, 20 * MM ) );
+    courtyard->SetWidth( 50000 );
+    board->Add( courtyard );
+
+    const std::vector<uint8_t>               bytes = ALTIUM_PCBDOC_WRITER().Serialize( *board );
+    ALTIUM_COMPOUND_FILE                     file( bytes.data(), bytes.size() );
+    const std::map<std::string, std::string> properties = boardPropertiesOf( file );
+
+    BOOST_CHECK_EQUAL( properties.at( "LAYER1NAME" ), "top_layer" );
+    BOOST_CHECK_EQUAL( properties.at( "LAYER32NAME" ), "Bottom Layer" );
+    BOOST_CHECK_EQUAL( properties.at( "LAYER33NAME" ), "Top Overlay" );
+
+    // The courtyard takes the first mechanical layer that is left, Mechanical 1, which is shown as it is used
+    BOOST_CHECK_EQUAL( properties.at( "LAYER57NAME" ), "Top Courtyard" );
+    BOOST_CHECK_EQUAL( properties.at( "LAYER57MECHKIND" ), "CourtyardTop" );
+    BOOST_CHECK_EQUAL( properties.at( "LAYER57MECHENABLED" ), "TRUE" );
+    BOOST_CHECK_EQUAL( properties.at( "TOGGLELAYERS" ).at( 56 ), '1' );
+
+    // The stack names the same layers the same way
+    std::map<std::string, std::string> stackNames; // by LAYERID
+
+    for( int i = 0; properties.count( "V9_STACK_LAYER" + std::to_string( i ) + "_ID" ); i++ )
+    {
+        const std::string prefix = "V9_STACK_LAYER" + std::to_string( i ) + "_";
+        stackNames[properties.at( prefix + "LAYERID" )] = properties.at( prefix + "NAME" );
+    }
+
+    BOOST_CHECK_EQUAL( stackNames["16777217"], "top_layer" );   // the top layer
+    BOOST_CHECK_EQUAL( stackNames["16973830"], "Top Overlay" ); // the top overlay
 }
 
 

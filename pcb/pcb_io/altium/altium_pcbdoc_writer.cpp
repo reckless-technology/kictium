@@ -795,7 +795,7 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
     }
 
     board += layerStack.Stack();
-    board += plan.LayerTable( copperCount, &stack, hasBodies );
+    board += plan.LayerTable( copperCount, &stack );
     board += layerStack.Sets();
 
     board += vertexProperties( boardVertices );
