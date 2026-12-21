@@ -731,15 +731,18 @@ void PGM_KICAD::OnPgmExit()
     if( m_settings_manager && m_settings_manager->IsOK() )
     {
         SaveCommonSettings();
-        m_settings_manager->Save();
 
         // Unload projects while the kiface DRC/ERC severity tables their PROJECT_FILE serializes
-        // against are still alive; deferring to static teardown crashes
+        // against are still alive; deferring to static teardown crashes.
+        // Kictium (#922): before Save(), and unsaved. Save() writes every project's local settings (the .kicad_prl,
+        // the GUI's view state), and a command line has none to keep: an export must write only its outputs.
         for( const wxString& projectPath : m_settings_manager->GetOpenProjects() )
         {
             if( PROJECT* project = m_settings_manager->GetProject( projectPath ) )
                 m_settings_manager->UnloadProject( project, false );
         }
+
+        m_settings_manager->Save();
     }
 
     Kiway.OnKiwayEnd();
