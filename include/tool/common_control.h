@@ -22,6 +22,8 @@
 
 #include <tool/tool_interactive.h>
 
+#include <vector>
+
 class EDA_BASE_FRAME;
 
 /**
@@ -33,8 +35,7 @@ class COMMON_CONTROL : public TOOL_INTERACTIVE
 public:
     COMMON_CONTROL() :
             TOOL_INTERACTIVE( "common.SuiteControl" ),
-            m_frame( nullptr ),
-            m_hasKeySequences( false )
+            m_frame( nullptr )
     {
     }
 
@@ -73,9 +74,10 @@ private:
     /// Pointer to the currently used edit frame.
     EDA_BASE_FRAME* m_frame;
 
-    /// The frame has key sequences (TOOLS_HOLDER::GetKeySequenceSpec()), read at each Reset(). Only then does this tool
-    /// take the roots: where there are none, no tool takes them and the key goes on as if unbound (#901).
-    bool m_hasKeySequences;
+    /// The common roots of the frame's own key sequences (TOOLS_HOLDER::GetKeySequenceSpec()), read at each Reset().
+    /// This tool takes those roots only: a root the frame lacks is taken by no tool there, so its key goes on to the
+    /// frame's own action on that key or as if unbound (#901, #938).
+    std::vector<const TOOL_ACTION*> m_keySequenceRoots;
 
     static wxString m_bugReportTemplate;
 };

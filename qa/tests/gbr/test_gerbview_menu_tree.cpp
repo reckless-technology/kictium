@@ -17,6 +17,7 @@
  */
 
 #include <algorithm>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -27,6 +28,7 @@
 #include <gerbview_menus.h>
 #include <hotkey_defaults.h>
 #include <key_sequence.h>
+#include <tool/action_manager.h>
 #include <tool/actions.h>
 #include <tools/gerbview_actions.h>
 
@@ -243,6 +245,35 @@ BOOST_AUTO_TEST_CASE( EveryRootOpensAMenu )
     {
         BOOST_CHECK_MESSAGE( KEY_SEQUENCE::FindRoot( bar, mnemonic ),
                              "the root " << action->GetName() << " opens no menu" );
+    }
+}
+
+
+BOOST_AUTO_TEST_CASE( PAndDAreTheViewersOwnKeysAndItsRootsKeepTheirs )
+{
+    // The viewer has no Place or Design root, so P and D go on to its own actions (#938), and F, V and T still open
+    // their menus on the keys the table binds
+    const DEFAULT_HOTKEY_LAYER& table = BuildDefaultHotKeyLayer();
+
+    auto keys = [&]( const TOOL_ACTION& aAction )
+    {
+        return ACTION_MANAGER::ResolveHotKey( aAction, std::map<std::string, int>(), table, HOTKEY_BINDING_MAP(),
+                                              "gbr." );
+    };
+
+    BOOST_CHECK_EQUAL( keys( GERBVIEW_ACTIONS::polygonsDisplayOutlines ).first, static_cast<int>( 'P' ) );
+    BOOST_CHECK_EQUAL( keys( GERBVIEW_ACTIONS::dcodeDisplay ).first, static_cast<int>( 'D' ) );
+
+    MENU_DEF bar = GerbviewMenuBar();
+
+    for( const auto& [action, mnemonic] : GerbviewSequenceRoots() )
+    {
+        BOOST_CHECK_MESSAGE( action != &ACTIONS::sequencePlace && action != &ACTIONS::sequenceDesign,
+                             "the viewer has the root " << action->GetName() << ", which would take its own key" );
+        BOOST_CHECK_MESSAGE( KEY_SEQUENCE::FindRoot( bar, mnemonic ),
+                             "the root " << action->GetName() << " opens no menu" );
+        BOOST_CHECK_MESSAGE( keys( *action ).first == static_cast<int>( mnemonic.GetValue() ),
+                             "the root " << action->GetName() << " is not on its menu's mnemonic" );
     }
 }
 

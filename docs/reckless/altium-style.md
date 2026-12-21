@@ -93,11 +93,11 @@ editor's), so the hotkey editor, the conflict check and user remapping work with
 action of a running command can claim the same letter.
 
 - **Pending.** A root enters the pending state at its menu in the frame's trees (`TOOL_MANAGER::BeginKeySequence`,
-  `TOOLS_HOLDER::GetKeySequenceSpec`: the schematic, PCB, footprint and symbol editors and the Gerber viewer). The next
-  key is looked up among that menu's children by mnemonic before normal dispatch (`TOOL_MANAGER::DispatchHotKey`,
-  `KEY_SEQUENCE_CONTROLLER::Handle`): a leaf runs and ends the sequence, a submenu becomes the node, `Esc` or a mouse
-  button abandons it, and any other key abandons it and is dispatched as usual, so a mistype costs nothing. The keys
-  typed so far show in the status bar's tool field.
+  `TOOLS_HOLDER::GetKeySequenceSpec`: the schematic, PCB, footprint and symbol editors, the Gerber viewer, the simulator
+  and the project manager). The next key is looked up among that menu's children by mnemonic before normal dispatch
+  (`TOOL_MANAGER::DispatchHotKey`, `KEY_SEQUENCE_CONTROLLER::Handle`): a leaf runs and ends the sequence, a submenu
+  becomes the node, `Esc` or a mouse button abandons it, and any other key abandons it and is dispatched as usual, so a
+  mistype costs nothing. The keys typed so far show in the status bar's tool field.
 - **The menu is a hint, not the mechanism.** If the sequence is not complete within `input.key_sequence_hint_delay_ms`
   (300 ms; 0 for at once; Preferences > Common), the node's menu is shown at the cursor: the native popup on Windows
   and GTK, whose mnemonics take the next letter. On macOS a native menu runs a modal loop that gives the engine no keys
@@ -106,6 +106,15 @@ action of a running command can claim the same letter.
   click on an enabled row types its letter. Its rows come from the same tree (`BuildKeySequenceRows()`), disabled ones
   dimmed. `KICAD_KEY_SEQUENCE_POPUP=1` forces the window on any platform, `0` the native menu (`UsesPopupWindow`).
 - **Inside a command,** view sequences still work (`V` `F` while routing): the engine does not cancel the running tool.
+- **A frame takes only its own roots** (#938). `COMMON_CONTROL` has a transition for each root of the frame's spec and
+  no other, so a root the frame lacks passes its letter on to the frame's own action on that key. That action keeps
+  the letter only where `default.hotkeys` names it: a `common.*` root's key is otherwise taken from every action, and
+  an action's resolved key is one for every frame of a program (it is stored on the shared `TOOL_ACTION`). So the
+  table names the two cases: `R` runs the simulation in the simulator, which has no Reports root, and `P` (sketch
+  polygons) and `D` (show D-codes) are the Gerber viewer's, which has no Place or Design root. The table cannot give
+  back a `common.*` action's letter in one frame of a program and not another: the symbol editor has no Design root,
+  but Show Datasheet's `D` stays lost there, as `D` is the Design root in the schematic editor, whose program it
+  shares (#952: keys resolved per frame, or the loss accepted).
 
 <a id="menus-as-data"></a>
 
