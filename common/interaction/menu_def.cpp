@@ -33,10 +33,26 @@ MENU_DEF MENU_DEF::Item( const wxString& aLabel, const TOOL_ACTION& aAction )
 }
 
 
+MENU_DEF MENU_DEF::Item( wxUniChar aKey, const wxString& aLabel, const TOOL_ACTION& aAction )
+{
+    MENU_DEF def = Item( aLabel, aAction );
+    def.m_key = aKey;
+    return def;
+}
+
+
 MENU_DEF MENU_DEF::CheckItem( const wxString& aLabel, const TOOL_ACTION& aAction )
 {
     MENU_DEF def = Item( aLabel, aAction );
     def.m_isCheck = true;
+    return def;
+}
+
+
+MENU_DEF MENU_DEF::CheckItem( wxUniChar aKey, const wxString& aLabel, const TOOL_ACTION& aAction )
+{
+    MENU_DEF def = CheckItem( aLabel, aAction );
+    def.m_key = aKey;
     return def;
 }
 
@@ -54,6 +70,14 @@ MENU_DEF MENU_DEF::Submenu( const wxString& aLabel, std::initializer_list<MENU_D
     MENU_DEF def;
     def.m_label = aLabel;
     def.m_children.assign( aChildren.begin(), aChildren.end() );
+    return def;
+}
+
+
+MENU_DEF MENU_DEF::Submenu( wxUniChar aKey, const wxString& aLabel, std::initializer_list<MENU_DEF> aChildren )
+{
+    MENU_DEF def = Submenu( aLabel, aChildren );
+    def.m_key = aKey;
     return def;
 }
 
@@ -149,9 +173,9 @@ MENU_DEF MENU_DEF::WithLetterHints( const MENU_DEF& aNode )
 
         if( child.IsSubmenu() )
             child = WithLetterHints( child );
-        else if( child.Mnemonic() )
+        else if( child.Key() )
         {
-            const wxString hint = wxS( "\t" ) + wxString( child.Mnemonic() );
+            const wxString hint = wxS( "\t" ) + wxString( child.Key() );
 
             child.m_label += hint;
 
@@ -169,23 +193,106 @@ MENU_DEF MENU_DEF::WithLetterHints( const MENU_DEF& aNode )
 }
 
 
-wxUniChar MENU_DEF::Mnemonic() const
+/// The letter after the first single `&` of \a aText, upper case; 0 when there is none
+static wxUniChar markedLetter( const wxString& aText )
 {
-    for( size_t i = 0; i + 1 < m_label.length(); ++i )
+    for( size_t i = 0; i + 1 < aText.length(); ++i )
     {
-        if( m_label[i] != '&' )
+        if( aText[i] != '&' )
             continue;
 
-        if( m_label[i + 1] == '&' )
+        if( aText[i + 1] == '&' )
         {
             ++i; // an escaped ampersand
             continue;
         }
 
-        return wxUniChar( m_label.Mid( i + 1, 1 ).Upper()[0] );
+        return wxUniChar( aText.Mid( i + 1, 1 ).Upper()[0] );
     }
 
     return 0;
+}
+
+
+wxUniChar MENU_DEF::Mnemonic() const
+{
+    return markedLetter( m_label );
+}
+
+
+static wxUniChar upperCase( wxUniChar aLetter )
+{
+    return wxString( aLetter ).Upper()[0];
+}
+
+
+wxUniChar MENU_DEF::Key() const
+{
+    return m_key ? upperCase( m_key ) : Mnemonic();
+}
+
+
+wxString MENU_DEF::MarkLabel( const wxString& aShown, wxUniChar aKey )
+{
+    // The right-hand column (a hint, an accelerator) is never marked
+    const int       tab = aShown.Find( '\t' );
+    const wxString  text = tab == wxNOT_FOUND ? aShown : aShown.Left( tab );
+    const wxString  column = tab == wxNOT_FOUND ? wxString() : aShown.Mid( tab );
+    const wxUniChar key = aKey ? upperCase( aKey ) : wxUniChar( 0 );
+
+    if( key && markedLetter( text ) == key )
+        return aShown;
+
+    // The text without its single markers; a literal ampersand (`&&`) stays doubled
+    wxString plain;
+
+    for( size_t i = 0; i < text.length(); ++i )
+    {
+        if( text[i] != '&' )
+        {
+            plain += text[i];
+        }
+        else if( i + 1 < text.length() && text[i + 1] == '&' )
+        {
+            plain += wxS( "&&" );
+            ++i;
+        }
+    }
+
+    if( !key )
+        return plain + column;
+
+    // The first letter that is the key and starts a word, else the first that is the key; a doubled ampersand is not
+    // a letter
+    size_t found = wxString::npos;
+
+    for( size_t i = 0; i < plain.length(); ++i )
+    {
+        if( plain[i] == '&' )
+        {
+            ++i;
+            continue;
+        }
+
+        if( upperCase( plain[i] ) != key )
+            continue;
+
+        const bool isWordStart = i == 0 || !wxIsalnum( plain[i - 1] );
+
+        if( isWordStart )
+        {
+            found = i;
+            break;
+        }
+
+        if( found == wxString::npos )
+            found = i;
+    }
+
+    if( found == wxString::npos )
+        return plain + wxS( " (&" ) + wxString( key ) + wxS( ")" ) + column;
+
+    return plain.Left( found ) + wxS( "&" ) + plain.Mid( found ) + column;
 }
 
 
@@ -293,26 +400,26 @@ static void collectMenus( const MENU_DEF& aNode, const std::vector<wxString>& aP
 }
 
 
-std::vector<wxString> MENU_DEF::DuplicateMnemonics() const
+std::vector<wxString> MENU_DEF::DuplicateKeys() const
 {
     std::vector<wxString> messages;
 
     collectMenus( *this, std::vector<wxString>(),
                   [&]( const MENU_DEF& aMenu, const std::vector<wxString>& aPath )
                   {
-                      std::map<wxUniChar, std::vector<wxString>> byMnemonic;
+                      std::map<wxUniChar, std::vector<wxString>> byKey;
 
                       for( const MENU_DEF& entry : aMenu.m_children )
                       {
                           // An entry that is not there in this state (planning mode's Redefine Board Shape against the
-                          // rules editor) takes no mnemonic from the one that is
-                          if( entry.IsSeparator() || !entry.Mnemonic() || !entry.IsAvailable() )
+                          // rules editor) takes no key from the one that is
+                          if( entry.IsSeparator() || !entry.Key() || !entry.IsAvailable() )
                               continue;
 
-                          byMnemonic[entry.Mnemonic()].push_back( entry.m_label );
+                          byKey[entry.Key()].push_back( entry.m_label );
                       }
 
-                      for( const auto& [mnemonic, labels] : byMnemonic )
+                      for( const auto& [key, labels] : byKey )
                       {
                           if( labels.size() < 2 )
                               continue;
@@ -322,10 +429,10 @@ std::vector<wxString> MENU_DEF::DuplicateMnemonics() const
                           for( const wxString& label : labels )
                               names += wxString::Format( wxS( " \"%s\"" ), label );
 
-                          messages.push_back( wxString::Format( wxS( "menu \"%s\": mnemonic %c is shared by%s" ),
+                          messages.push_back( wxString::Format( wxS( "menu \"%s\": key %c is shared by%s" ),
                                                                 aPath.empty() ? wxString( wxS( "(top level)" ) )
                                                                               : joinPath( aPath, wxEmptyString ),
-                                                                mnemonic.GetValue(), names ) );
+                                                                key.GetValue(), names ) );
                       }
                   } );
 
@@ -333,15 +440,36 @@ std::vector<wxString> MENU_DEF::DuplicateMnemonics() const
 }
 
 
-std::vector<wxString> MENU_DEF::EntriesWithoutMnemonic() const
+std::vector<wxString> MENU_DEF::EntriesWithoutKey() const
 {
     std::vector<wxString> messages;
 
     Walk(
             [&]( const MENU_DEF& aNode, const std::vector<wxString>& aPath )
             {
-                if( !aNode.IsSeparator() && !aNode.IsSlot() && !aNode.Mnemonic() )
-                    messages.push_back( joinPath( aPath, aNode.m_label ) + wxS( " has no mnemonic" ) );
+                if( !aNode.IsSeparator() && !aNode.IsSlot() && !aNode.Key() )
+                    messages.push_back( joinPath( aPath, aNode.m_label ) + wxS( " has no key" ) );
+            } );
+
+    return messages;
+}
+
+
+std::vector<wxString> MENU_DEF::LabelsMarkTheirKeys() const
+{
+    std::vector<wxString> messages;
+
+    Walk(
+            [&]( const MENU_DEF& aNode, const std::vector<wxString>& aPath )
+            {
+                if( aNode.IsSeparator() || aNode.IsSlot() )
+                    return;
+
+                const wxString shown = aNode.MarkedLabel( aNode.m_label );
+
+                if( shown != aNode.m_label )
+                    messages.push_back( joinPath( aPath, aNode.m_label ) + wxS( " is shown as \"" ) + shown
+                                        + wxS( "\"" ) );
             } );
 
     return messages;

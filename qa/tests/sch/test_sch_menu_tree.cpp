@@ -147,8 +147,8 @@ BOOST_AUTO_TEST_CASE( MnemonicsAreUniqueInEveryMenu )
     MENU_DEF bar = SchMenuBar();
 
     BOOST_CHECK_GE( bar.m_children.size(), 9u );
-    MENU_TREE_CHECKS::ExpectNoProblems( MENU_TREE_CHECKS::MnemonicProblems( bar, 9 ),
-                                        "a menu has entries that share a mnemonic, or a menu has none" );
+    MENU_TREE_CHECKS::ExpectNoProblems( MENU_TREE_CHECKS::KeyProblems( bar, 9 ),
+                                        "a menu shares a key or lacks one, or a label marks another letter" );
 }
 
 

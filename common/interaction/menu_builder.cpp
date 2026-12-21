@@ -40,7 +40,9 @@ ACTION_MENU* BuildActionMenu( const MENU_DEF& aSubmenu, TOOL_INTERACTIVE* aTool,
 {
     // Held until it is returned, so that a failed assertion, which a test turns into an exception, frees it
     std::unique_ptr<ACTION_MENU> menu = std::make_unique<ACTION_MENU>( false, aTool );
-    menu->SetTitle( aSubmenu.m_label );
+
+    // Every label is shown with its entry's key marked: the key is the entry's, whatever the translation marks (#937)
+    menu->SetTitle( aSubmenu.MarkedLabel( aSubmenu.m_label ) );
 
     for( const MENU_DEF& entry : aSubmenu.m_children )
     {
@@ -61,12 +63,22 @@ ACTION_MENU* BuildActionMenu( const MENU_DEF& aSubmenu, TOOL_INTERACTIVE* aTool,
         }
         else if( entry.IsAction() )
         {
-            wxMenuItem* item = menu->Add( *entry.m_action, entry.m_isCheck, entry.m_label, entry.m_keyAction );
+            wxMenuItem* item = menu->Add( *entry.m_action, entry.m_isCheck, entry.MarkedLabel( entry.m_label ),
+                                          entry.m_keyAction );
 
             if( entry.m_caption || entry.m_isEnabled )
             {
-                menu->SetDynamicItem( item->GetId(), entry.m_caption ? entry.m_caption : nullptr,
-                                      entry.m_isEnabled ? entry.m_isEnabled : nullptr );
+                std::function<wxString( TOOL_MANAGER* )> caption;
+
+                if( entry.m_caption )
+                {
+                    caption = [shown = entry.m_caption, key = entry.Key()]( TOOL_MANAGER* aToolManager )
+                    {
+                        return MENU_DEF::MarkLabel( shown( aToolManager ), key );
+                    };
+                }
+
+                menu->SetDynamicItem( item->GetId(), caption, entry.m_isEnabled ? entry.m_isEnabled : nullptr );
             }
         }
         else
@@ -192,7 +204,7 @@ WX_MENUBAR* BuildMenuBar( const MENU_DEF& aBar, TOOL_INTERACTIVE* aTool, const M
     for( const MENU_DEF& menu : aBar.m_children )
     {
         if( menu.IsAvailable() && !menu.m_isKeyOnly )
-            menuBar->Append( BuildActionMenu( menu, aTool, aFillSlot ), menu.m_label );
+            menuBar->Append( BuildActionMenu( menu, aTool, aFillSlot ), menu.MarkedLabel( menu.m_label ) );
     }
 
     return menuBar;

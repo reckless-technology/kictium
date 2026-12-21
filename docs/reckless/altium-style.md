@@ -94,7 +94,7 @@ action of a running command can claim the same letter.
 
 - **Pending.** A root enters the pending state at its menu in the frame's trees (`TOOL_MANAGER::BeginKeySequence`,
   `TOOLS_HOLDER::GetKeySequenceSpec`: the schematic, PCB, footprint and symbol editors, the Gerber viewer, the simulator
-  and the project manager). The next key is looked up among that menu's children by mnemonic before normal dispatch
+  and the project manager). The next key is looked up among that menu's children by key before normal dispatch
   (`TOOL_MANAGER::DispatchHotKey`, `KEY_SEQUENCE_CONTROLLER::Handle`): a leaf runs and ends the sequence, a submenu
   becomes the node, `Esc` or a mouse button abandons it, and any other key abandons it and is dispatched as usual, so a
   mistype costs nothing. The keys typed so far show in the status bar's tool field.
@@ -115,6 +115,12 @@ action of a running command can claim the same letter.
   back a `common.*` action's letter in one frame of a program and not another: the symbol editor has no Design root,
   but Show Datasheet's `D` stays lost there, as `D` is the Design root in the schematic editor, whose program it
   shares (#952: keys resolved per frame, or the loss accepted).
+- **A tree control gives up only the letters that are roots or hotkeys** (#937). The project manager's file tree is
+  not an input control (`KIUI::IsInputControlFocused` lists text entries, lists, choices and the like), so while it
+  has the focus a key the frame binds, a root's letter among them, goes to the frame, and every other letter reaches
+  the tree's type-to-find. That is how KiCad has always treated hotkeys there, and it is kept: listing the tree as an
+  input control would cost every hotkey while it has the focus, to give type-to-find back the handful of letters that
+  are roots.
 
 <a id="menus-as-data"></a>
 
@@ -122,15 +128,22 @@ action of a running command can claim the same letter.
 
 The menu bar, the sequence engine and the right-click menus read one tree, so they cannot drift. A `MENU_DEF`
 (`include/menu_def.h`) is a leaf (an action), a submenu, a separator or a slot the frame fills at run time (recent
-files, plugins). Its label's `&` mnemonic is both the key that picks the entry in an open menu and the next letter of a
-sequence, unique within a menu. An entry may be key-only (`m_isKeyOnly`), may run another action for a key than for a
+files, plugins). Its key (`Key()`) is both what picks the entry in an open menu and the next letter of a sequence,
+unique within a menu. The key is the entry's, not its label's (#937): a translation or a new wording moves the label's
+`&` but never the key, and every menu shows a label with the key's letter marked (`MarkLabel()`: the label's own
+marker where it is on that letter, else the first word that starts with it, else the first such letter, else ` (&K)`
+after the text, as translations do; a right-hand column after a tab is left alone). Until every tree gives its keys
+(`M::Item( 'R', _( "&Run Simulation" ), ... )`), an entry without one takes the letter its label marks. An entry may
+be key-only (`m_isKeyOnly`), may run another action for a key than for a
 click (`m_keyAction`: a sequence zooms about the cursor), and may work out its caption when shown (`m_caption`).
 
 - **Menu bars.** `BuildMenuBar()` makes each editor's bar from its tree (`SchMenuBar()`, `PcbMenuBar()`,
   `FootprintMenuBar()`, `SymbolMenuBar()`, `GerbviewMenuBar()`), built on each call so labels follow the language. They
   follow Altium's grouping, keep only what KiCad can do, and file KiCad-only commands where an Altium user would look
-  (Net Inspector under Design); Preferences is `T` `P`. A test per tree checks that every action exists, mnemonics are
-  unique and every row of its key table runs through the engine (`qa/tests/common/menu_tree_checks.h`).
+  (Net Inspector under Design); Preferences is `T` `P`. A test per tree checks that every action exists, keys are
+  unique, every label marks its key, and every row of its key table runs through the engine, a second time with the
+  labels of the entries that give their keys replaced by `x`, so a key read from a label fails
+  (`qa/tests/common/menu_tree_checks.h`).
 - **Right-click menus.** With no command running, the selection tool shows a tree (`SchContextMenu()`,
   `PcbContextMenu()`, built by `BuildConditionalMenu()`) in Altium's fixed order: Find Text, Clear Filter and Find
   Similar Objects; Place (the `P` tree); the Actions submenus of the kinds of object; Align, Cross Probe, the clipboard

@@ -169,8 +169,8 @@ BOOST_AUTO_TEST_CASE( MnemonicsAreUniqueInEveryMenu )
     MENU_DEF bar = FootprintMenuBar();
 
     BOOST_CHECK_EQUAL( bar.m_children.size(), 8u );
-    MENU_TREE_CHECKS::ExpectNoProblems( MENU_TREE_CHECKS::MnemonicProblems( bar, 8 ),
-                                        "a menu has entries that share a mnemonic, or a menu has none" );
+    MENU_TREE_CHECKS::ExpectNoProblems( MENU_TREE_CHECKS::KeyProblems( bar, 8 ),
+                                        "a menu shares a key or lacks one, or a label marks another letter" );
 }
 
 

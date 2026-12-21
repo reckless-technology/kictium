@@ -149,10 +149,9 @@ BOOST_AUTO_TEST_CASE( MnemonicsAreUniqueInEveryMenu )
     MENU_DEF bar = SimulatorMenuBar();
 
     BOOST_CHECK_EQUAL( bar.m_children.size(), 4u );
-    MENU_TREE_CHECKS::ExpectNoProblems( MENU_TREE_CHECKS::MnemonicProblems( bar, 4 ),
-                                        "a menu has entries that share a mnemonic, or a menu has none" );
-    MENU_TREE_CHECKS::ExpectNoProblems( MENU_TREE_CHECKS::ToStrings( bar.EntriesWithoutMnemonic() ),
-                                        "an entry has no mnemonic" );
+    MENU_TREE_CHECKS::ExpectNoProblems( MENU_TREE_CHECKS::KeyProblems( bar, 4 ),
+                                        "a menu shares a key or lacks one, or a label marks another letter" );
+    MENU_TREE_CHECKS::ExpectNoProblems( MENU_TREE_CHECKS::ToStrings( bar.EntriesWithoutKey() ), "an entry has no key" );
 }
 
 
