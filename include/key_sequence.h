@@ -84,7 +84,8 @@ public:
 
     /**
      * The menu a sequence's first key opens: a top-level menu with that key, else the first submenu of a top-level
-     * menu that has it (Edit's Move, Select and Align are roots of their own, as in Altium).
+     * menu that has it (Edit's Move, Select and Align are roots of their own, as in Altium). A top-level entry that is
+     * not a menu is found too: Enter() runs it.
      *
      * @return null when there is none.
      */
@@ -102,7 +103,11 @@ public:
     /// Use \a aTree for the sequences that follow. Clears a pending one.
     void SetTree( std::shared_ptr<const MENU_DEF> aTree );
 
-    /// A root action ran: enter the pending state at the menu that \a aRootKey opens. NOT_MINE if it opens none.
+    /**
+     * A root action ran: enter the pending state at the menu that \a aRootKey opens. Where the frame's tree has an
+     * entry of its own on that key at the top level instead (a frame that lacks the root lends its letter to one
+     * entry, #952), RUN_ACTION with that entry's action and nothing pending. NOT_MINE if the key finds neither.
+     */
     RESULT Enter( wxUniChar aRootKey );
 
     /**

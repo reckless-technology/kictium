@@ -526,9 +526,10 @@ public:
     bool DispatchHotKey( const TOOL_EVENT& aEvent );
 
     /**
-     * A key-sequence root action ran (Altium-style note, #key-sequences): enter the pending state at its menu.
+     * A key-sequence root action ran (Altium-style note, #key-sequences): enter the pending state at its menu, or run
+     * the entry the frame lends the root's letter to (#952).
      *
-     * @return false when the frame has no sequence for it.
+     * @return false when the frame has neither.
      */
     bool BeginKeySequence( const TOOL_ACTION& aRoot );
 

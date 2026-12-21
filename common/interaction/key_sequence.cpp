@@ -106,8 +106,20 @@ KEY_SEQUENCE::RESULT KEY_SEQUENCE::Enter( wxUniChar aRootKey )
 
     const MENU_DEF* root = FindRoot( *m_tree, aRootKey );
 
-    if( !root || !root->IsSubmenu() )
+    if( !root )
         return result;
+
+    if( !root->IsSubmenu() )
+    {
+        // A frame lends a root's letter to one entry of its own: the root runs it at once (#952)
+        if( const TOOL_ACTION* action = root->KeyAction() )
+        {
+            result.m_outcome = RESULT::OUTCOME::RUN_ACTION;
+            result.m_action = action;
+        }
+
+        return result;
+    }
 
     m_node = root;
     m_typed.push_back( aRootKey );
