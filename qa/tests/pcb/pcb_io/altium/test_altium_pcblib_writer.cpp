@@ -64,6 +64,7 @@
 #include <cstdlib>
 #include <iostream>
 #include <map>
+#include <regex>
 #include <memory>
 #include <set>
 #include <sstream>
@@ -2113,6 +2114,101 @@ BOOST_AUTO_TEST_CASE( OneFootprintLibraryIsAltiumsOwn )
 {
     std::unique_ptr<FOOTPRINT> footprint = altiumDefaultFootprint();
     compareLibraryWithAltiums( written( { footprint.get() } ), "ref-one-footprint.PcbLib" );
+}
+
+
+/// The library's record names, enables and shows its layers as Altium's own library does: Altium's names, and
+/// Mechanical 1 enabled in the V9 cache though nothing is on it. Altium reads V9_CACHE_LAYER69_MECHENABLED for the
+/// layer tabs; with it FALSE it shows the copper tabs only (#969).
+BOOST_AUTO_TEST_CASE( OneFootprintLibraryHasAltiumsLayers )
+{
+    std::unique_ptr<FOOTPRINT>      footprint = altiumDefaultFootprint();
+    const std::vector<uint8_t>      bytes = written( { footprint.get() } );
+    ALTIUM_COMPOUND_FILE            ours( bytes.data(), bytes.size() );
+    ALTIUM_AUTHORED::REFERENCE_FILE altium( "ref-one-footprint.PcbLib" );
+
+    const auto libraryPropertiesOf = []( const ALTIUM_COMPOUND_FILE& aFile )
+    {
+        const std::vector<uint8_t> data = ALTIUM_AUTHORED::StreamBytes( aFile, "Library/Data" );
+        size_t                     at = 0;
+
+        return ALTIUM_AUTHORED::PropertiesOf( ALTIUM_AUTHORED::BlocksAt( data, at, 1 ).at( 0 ) );
+    };
+
+    const std::map<std::string, std::string> ourProperties = libraryPropertiesOf( ours );
+    const std::map<std::string, std::string> altiumProperties = libraryPropertiesOf( altium.m_file );
+
+    // Each layer's name and whether a mechanical layer is enabled, in the layer table, the V9 stack and cache and the
+    // V8 stack; the toggles; the layer sets
+    const std::regex layerKeys(
+            R"(LAYER\d+(NAME|MECHENABLED)|V9_(STACK|CACHE)_LAYER\d+_(NAME|MECHENABLED))"
+            R"(|LAYER_V8_\d+(NAME|MECHENABLED)|TOGGLELAYERS|LAYERSET\d+(NAME|LAYERS|ACTIVELAYER\.7))" );
+    size_t compared = 0;
+
+    for( const auto& [key, value] : altiumProperties )
+    {
+        if( !std::regex_match( key, layerKeys ) )
+            continue;
+
+        compared++;
+        auto found = ourProperties.find( key );
+        BOOST_CHECK_MESSAGE( found != ourProperties.end() && found->second == value,
+                             key << " is "
+                                 << ( found == ourProperties.end() ? std::string( "missing" ) : found->second )
+                                 << ", Altium's is " << value );
+    }
+
+    BOOST_CHECK_GT( compared, 300u );
+    BOOST_CHECK_EQUAL( ourProperties.at( "V9_CACHE_LAYER69_NAME" ), "Mechanical 1" );
+    BOOST_CHECK_EQUAL( ourProperties.at( "V9_CACHE_LAYER69_MECHENABLED" ), "TRUE" );
+}
+
+
+/// A library has Top Assembly exactly when something is drawn on the fab layer: a footprint's own text there (here
+/// ${REFERENCE}) gives it, as Mechanical 1, shown; the hidden value field on F.Fab that every KiCad footprint has does
+/// not, as a library writes no value (#969)
+BOOST_AUTO_TEST_CASE( TopAssemblyIsThereExactlyWhenSomethingIsDrawnOnTheFabLayer )
+{
+    const auto libraryPropertiesOf = []( const std::vector<uint8_t>& aBytes )
+    {
+        ALTIUM_COMPOUND_FILE       file( aBytes.data(), aBytes.size() );
+        const std::vector<uint8_t> data = ALTIUM_AUTHORED::StreamBytes( file, "Library/Data" );
+        size_t                     at = 0;
+
+        return ALTIUM_AUTHORED::PropertiesOf( ALTIUM_AUTHORED::BlocksAt( data, at, 1 ).at( 0 ) );
+    };
+
+    const auto isTopAssembly = []( const std::map<std::string, std::string>& aProperties )
+    {
+        for( int number = 57; number <= 72; number++ )
+        {
+            auto kind = aProperties.find( "LAYER" + std::to_string( number ) + "MECHKIND" );
+
+            if( kind != aProperties.end() && kind->second == "AssemblyTop" )
+                return true;
+        }
+
+        return false;
+    };
+
+    std::unique_ptr<FOOTPRINT> plain = altiumDefaultFootprint();
+    BOOST_REQUIRE_EQUAL( plain->Value().GetLayer(), F_Fab );
+
+    const std::map<std::string, std::string> plainProperties = libraryPropertiesOf( written( { plain.get() } ) );
+
+    BOOST_CHECK( !isTopAssembly( plainProperties ) );
+    BOOST_CHECK_EQUAL( plainProperties.at( "LAYER57NAME" ), "Mechanical 1" );
+
+    std::unique_ptr<FOOTPRINT> drawn = altiumDefaultFootprint();
+    addText( *drawn, wxS( "${REFERENCE}" ), F_Fab, VECTOR2I( 0, 0 ), 1000000, 0.0 );
+
+    const std::map<std::string, std::string> drawnProperties = libraryPropertiesOf( written( { drawn.get() } ) );
+
+    BOOST_CHECK( isTopAssembly( drawnProperties ) );
+    BOOST_CHECK_EQUAL( drawnProperties.at( "LAYER57NAME" ), "Top Assembly" );
+    BOOST_CHECK_EQUAL( drawnProperties.at( "LAYER57MECHKIND" ), "AssemblyTop" );
+    BOOST_CHECK_EQUAL( drawnProperties.at( "LAYER57MECHENABLED" ), "TRUE" );
+    BOOST_CHECK_EQUAL( drawnProperties.at( "TOGGLELAYERS" ).at( 56 ), '1' );
 }
 
 

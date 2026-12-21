@@ -2920,10 +2920,9 @@ const std::regex
 
 
 /// The layers of the board of two tracks are named, enabled and shown as in Altium's own board: Top Layer, Top Overlay
-/// and the rest where the user named none, and Mechanical 1 enabled but hidden, as in a new board (#969). Left out,
-/// pending an experiment in Altium (#969, the view configuration): 2DCONFIGTYPE, 2DCONFIGFULLFILENAME,
-/// 2DCONFIGURATION, 3DCONFIGTYPE, 3DCONFIGFULLFILENAME and 3DCONFIGURATION, which the writer does not write yet, and
-/// SHOWSIGNALLAYERSONLY.
+/// and the rest where the user named none, and Mechanical 1 enabled but hidden, as in a new board. Altium reads
+/// V9_CACHE_LAYER69_MECHENABLED for the layer tabs: with it FALSE it shows the copper tabs only; the view configuration
+/// (2DCONFIG*, 3DCONFIG*) and SHOWSIGNALLAYERSONLY have no part in them, so the writer writes none (#969).
 BOOST_AUTO_TEST_CASE( BoardOfTwoTracksHasAltiumsLayersAndView )
 {
     const std::vector<uint8_t>      bytes = boardWritten();
@@ -2957,6 +2956,8 @@ BOOST_AUTO_TEST_CASE( BoardOfTwoTracksHasAltiumsLayersAndView )
     BOOST_CHECK_GT( compared, 300u );
     BOOST_CHECK_EQUAL( ours.at( "LAYER1NAME" ), "Top Layer" );
     BOOST_CHECK_EQUAL( ours.at( "LAYER57MECHENABLED" ), "TRUE" );
+    BOOST_CHECK_EQUAL( ours.at( "V9_CACHE_LAYER69_NAME" ), "Mechanical 1" );
+    BOOST_CHECK_EQUAL( ours.at( "V9_CACHE_LAYER69_MECHENABLED" ), "TRUE" );
 }
 
 
@@ -2999,6 +3000,30 @@ BOOST_AUTO_TEST_CASE( AUserNamedLayerKeepsItsNameAndAKindLayerIsNamedByItsKind )
 
     BOOST_CHECK_EQUAL( stackNames["16777217"], "top_layer" );   // the top layer
     BOOST_CHECK_EQUAL( stackNames["16973830"], "Top Overlay" ); // the top overlay
+}
+
+
+/// A board writes a footprint's value as the component's comment, on the value's layer: a value on F.Fab, with nothing
+/// else there, still gives the board Top Assembly (a library, which writes no value, does not claim the layer: #969)
+BOOST_AUTO_TEST_CASE( ABoardsCommentClaimsTheValuesLayer )
+{
+    std::unique_ptr<BOARD> board = boardOfTwoTracks();
+    FOOTPRINT*             footprint = addFootprint( *board, wxS( "U1" ), wxS( "Part" ), VECTOR2I( 30 * MM, 30 * MM ) );
+    BOOST_REQUIRE_EQUAL( footprint->Value().GetLayer(), F_Fab );
+
+    const std::vector<uint8_t>               bytes = ALTIUM_PCBDOC_WRITER().Serialize( *board );
+    ALTIUM_COMPOUND_FILE                     file( bytes.data(), bytes.size() );
+    const std::map<std::string, std::string> properties = boardPropertiesOf( file );
+
+    bool hasTopAssembly = false;
+
+    for( int number = 57; number <= 72; number++ )
+    {
+        auto kind = properties.find( "LAYER" + std::to_string( number ) + "MECHKIND" );
+        hasTopAssembly |= kind != properties.end() && kind->second == "AssemblyTop";
+    }
+
+    BOOST_CHECK( hasTopAssembly );
 }
 
 
