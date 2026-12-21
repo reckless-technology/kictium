@@ -17,7 +17,7 @@
  */
 #include <qa_utils/wx_utils/unit_test_utils.h>
 
-#include <widgets/placement_properties_session.h>
+#include <widgets/placement_properties.h>
 
 #include <stdexcept>
 #include <utility>

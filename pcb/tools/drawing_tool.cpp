@@ -60,7 +60,7 @@
 #include <tools/zone_create_helper.h>
 #include <widgets/pcb_heads_up_model.h>
 #include <widgets/pcb_properties_panel.h>
-#include <widgets/placement_properties_session.h>
+#include <widgets/placement_properties.h>
 #include <widgets/pour_fill_properties.h>
 #include <widgets/document_properties.h>
 #include <widgets/pour_placement_rows.h>

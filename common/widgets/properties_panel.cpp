@@ -33,8 +33,6 @@
 #include <properties/property.h>
 #include <properties/property_mgr.h>
 #include <widgets/bitmap_button.h>
-#include <widgets/row_choice_control.h>
-#include <widgets/wx_grid.h>
 
 #include <algorithm>
 #include <iterator>
@@ -190,18 +188,17 @@ PROPERTIES_PANEL::PROPERTIES_PANEL( wxWindow* aParent, EDA_BASE_FRAME* aFrame ) 
     m_grid->DedicateKey( WXK_UP );
     mainSizer->Add( m_grid, 1, wxEXPAND, 5 );
 
-    // The document's table, below its rows: shown only while documentTable() gives one
-    m_tableCaption = new wxStaticText( this, wxID_ANY, wxEmptyString );
-    m_tableCaption->Hide();
-    mainSizer->Add( m_tableCaption, 0, wxLEFT | wxRIGHT | wxTOP | wxEXPAND, 5 );
-
-    m_table = new WX_GRID( this, wxID_ANY );
-    m_table->CreateGrid( 0, 0 );
-    m_table->EnableEditing( false );
-    m_table->HideRowLabels();
-    m_table->DisableDragRowSize();
-    m_table->Hide();
-    mainSizer->Add( m_table, 0, wxALL | wxEXPAND, 5 );
+    // The document mode: its rows in the grid, and its table below them (#920)
+    m_documentRowsView = std::make_unique<DOCUMENT_ROWS_VIEW>(
+            this, mainSizer, m_grid, m_frame,
+            [this]()
+            {
+                RefreshDocumentProperties();
+            },
+            [this]()
+            {
+                Layout();
+            } );
 
     m_grid->SetCellDisabledTextColour( wxSystemSettings::GetColour( wxSYS_COLOUR_GRAYTEXT ) );
 
@@ -237,16 +234,7 @@ PROPERTIES_PANEL::PROPERTIES_PANEL( wxWindow* aParent, EDA_BASE_FRAME* aFrame ) 
     Bind( wxEVT_PG_SELECTED,
           [this]( wxPropertyGridEvent& aEvent )
           {
-              if( wxPGProperty* row = aEvent.GetProperty(); row && m_documentMode && FindRowControl( row->GetName() ) )
-              {
-                  CallAfter(
-                          [this, key = row->GetName()]()
-                          {
-                              if( ROW_CHOICE_CONTROL* control = FindRowControl( key ); control && control->IsShown() )
-                                  control->SetFocus();
-                          } );
-              }
-
+              m_documentRowsView->OnRowSelected( aEvent.GetProperty() );
               aEvent.Skip();
           } );
 
@@ -264,7 +252,7 @@ PROPERTIES_PANEL::PROPERTIES_PANEL( wxWindow* aParent, EDA_BASE_FRAME* aFrame ) 
           [&]( wxPropertyGridEvent& )
           {
               // A fitted label column is not the user's choice of proportion, to keep for the other rows
-              if( !m_documentMode || !doesFitShownLabelColumn() )
+              if( !m_documentRowsView->IsShown() || !doesFitShownLabelColumn() )
                   m_splitter_key_proportion = static_cast<float>( m_grid->GetSplitterPosition() ) / m_grid->GetSize().x;
 
               positionCategoryButtons();
@@ -299,7 +287,7 @@ PROPERTIES_PANEL::PROPERTIES_PANEL( wxWindow* aParent, EDA_BASE_FRAME* aFrame ) 
     Bind( wxEVT_UPDATE_UI,
           [this]( wxUpdateUIEvent& aEvent )
           {
-              if( m_documentMode && m_SuppressGridChangeEvents == 0 && IsShownOnScreen() )
+              if( m_documentRowsView->IsShown() && m_SuppressGridChangeEvents == 0 && IsShownOnScreen() )
                   RefreshDocumentProperties( false );
 
               aEvent.Skip();
@@ -377,54 +365,6 @@ SUPPRESS_GRID_CHANGED_EVENTS::~SUPPRESS_GRID_CHANGED_EVENTS()
 }
 
 
-namespace
-{
-/// The grid name of a document row's category, which cannot collide with a row's key.
-wxString documentCategoryName( const wxString& aGroup )
-{
-    return wxS( "category:" ) + aGroup;
-}
-} // namespace
-
-
-const DOCUMENT_PROPERTY* PROPERTIES_PANEL::FindDocumentProperty( const wxString& aKey ) const
-{
-    for( const DOCUMENT_PROPERTY& row : m_documentRows )
-    {
-        if( row.key == aKey )
-            return &row;
-    }
-
-    return nullptr;
-}
-
-
-namespace
-{
-/// True when two document sets have the same rows in the same order, so the grid only needs new values.
-bool sameDocumentShape( const DOCUMENT_PROPERTIES& aLeft, const DOCUMENT_PROPERTIES& aRight )
-{
-    if( aLeft.size() != aRight.size() )
-        return false;
-
-    for( size_t ii = 0; ii < aLeft.size(); ++ii )
-    {
-        const DOCUMENT_PROPERTY& left = aLeft[ii];
-        const DOCUMENT_PROPERTY& right = aRight[ii];
-
-        if( left.key != right.key || left.kind != right.kind || left.presentation != right.presentation
-            || left.label != right.label || left.choices != right.choices || left.shortChoices != right.shortChoices
-            || left.IsReadOnly() != right.IsReadOnly() )
-        {
-            return false;
-        }
-    }
-
-    return true;
-}
-} // namespace
-
-
 bool PROPERTIES_PANEL::rebuildDocumentProperties( bool aIncludeInfo )
 {
     DOCUMENT_PROPERTIES rows = shownDocumentRows();
@@ -432,7 +372,8 @@ bool PROPERTIES_PANEL::rebuildDocumentProperties( bool aIncludeInfo )
     if( rows.empty() )
         return false;
 
-    bool sameShape = m_documentMode && sameDocumentShape( rows, m_documentRows );
+    bool sameShape =
+            m_documentRowsView->IsShown() && DOCUMENT_ROWS_VIEW::HasSameShape( rows, m_documentRowsView->Rows() );
 
     // Same message as the selection's rebuild: wxPG keeps the old rows while one of its own events is processed
     if( !sameShape && static_cast<PROPERTIES_PANEL_GRID*>( m_grid )->IsProcessingWxPGEvent() )
@@ -445,94 +386,21 @@ bool PROPERTIES_PANEL::rebuildDocumentProperties( bool aIncludeInfo )
     wxASSERT_MSG( sameShape || FirstDuplicateDocumentKey( rows ).IsEmpty(),
                   wxS( "Two document rows share the key " ) + FirstDuplicateDocumentKey( rows ) );
 
-    m_documentRows = std::move( rows );
     m_caption->SetLabel( shownDocumentTitle() );
 
     SUPPRESS_GRID_CHANGED_EVENTS raii( this );
 
     if( sameShape )
     {
-        // A row being typed into keeps what the user is typing; a check box or a choice that was just
-        // set is not being typed into, and has to follow the setting like every other row
-        wxPGProperty* typedInto = m_grid->IsEditorFocused() ? m_grid->GetSelection() : nullptr;
-        bool          isShownChanged = false;
-
-        for( const DOCUMENT_PROPERTY& row : m_documentRows )
-        {
-            wxPGProperty* pgProp = m_grid->GetPropertyByName( row.key );
-
-            if( pgProp && pgProp->IsVisible() != row.IsShown() )
-            {
-                pgProp->Hide( !row.IsShown() );
-                isShownChanged = true;
-            }
-
-            if( row.IsFullWidth() )
-            {
-                if( ROW_CHOICE_CONTROL* control = FindRowControl( row.key ) )
-                    control->SetSelection( row.getIndex() );
-
-                continue;
-            }
-
-            if( !pgProp
-                || ( pgProp == typedInto
-                     && ( row.kind == DOCUMENT_PROPERTY::KIND::LENGTH || row.kind == DOCUMENT_PROPERTY::KIND::TEXT ) ) )
-            {
-                continue;
-            }
-
-            switch( row.kind )
-            {
-            case DOCUMENT_PROPERTY::KIND::BOOL:
-                if( pgProp->GetValue().GetBool() != row.getBool() )
-                    pgProp->SetValue( row.getBool() );
-
-                break;
-
-            case DOCUMENT_PROPERTY::KIND::CHOICE:
-                if( pgProp->GetValue().GetLong() != row.getIndex() )
-                    pgProp->SetValue( static_cast<long>( row.getIndex() ) );
-
-                break;
-
-            case DOCUMENT_PROPERTY::KIND::LENGTH:
-            {
-                wxString text = m_frame->StringFromValue( static_cast<double>( row.getLength() ), true );
-
-                if( pgProp->GetValueAsString() != text )
-                    pgProp->SetValueFromString( text );
-
-                break;
-            }
-
-            case DOCUMENT_PROPERTY::KIND::INFO:
-                if( !aIncludeInfo )
-                    break;
-
-                KI_FALLTHROUGH;
-
-            case DOCUMENT_PROPERTY::KIND::TEXT:
-            {
-                wxString text = row.getText();
-
-                if( pgProp->GetValueAsString() != text )
-                    pgProp->SetValueFromString( text );
-
-                break;
-            }
-            }
-        }
-
         // A row shown or hidden may be the one with the longest label, and moves the rows below it
-        if( isShownChanged )
+        if( m_documentRowsView->Update( std::move( rows ), aIncludeInfo ) )
         {
             RecalculateSplitterPos();
-            positionRowControls();
+            m_documentRowsView->PositionRowControls();
         }
 
         if( aIncludeInfo )
-            refreshDocumentTable();
+            m_documentRowsView->ShowTable( shownDocumentTable() );
 
         return true;
     }
@@ -540,106 +408,13 @@ bool PROPERTIES_PANEL::rebuildDocumentProperties( bool aIncludeInfo )
     if( m_grid->IsEditorFocused() )
         m_grid->CommitChangesFromEditor();
 
-    clearRowControls();
-    m_grid->Clear();
     m_displayed.clear();
-    m_documentMode = true;
-
-    wxPGProperty* category = nullptr;
-    wxString      currentGroup;
-
-    for( const DOCUMENT_PROPERTY& row : m_documentRows )
-    {
-        if( !category || row.group != currentGroup )
-        {
-            currentGroup = row.group;
-            category = new wxPropertyCategory( wxGetTranslation( row.group ), documentCategoryName( row.group ) );
-            m_grid->Append( category );
-        }
-
-        wxPGProperty* pgProp = nullptr;
-
-        if( row.IsFullWidth() )
-        {
-            // An empty, read-only cell, which the row's own control covers
-            pgProp = new wxStringProperty( row.label, row.key, wxEmptyString );
-            m_grid->AppendIn( category, pgProp );
-            m_grid->SetPropertyReadOnly( pgProp );
-
-            if( !row.IsShown() )
-                pgProp->Hide( true );
-
-            ROW_CHOICE_CONTROL* control =
-                    new ROW_CHOICE_CONTROL( m_grid,
-                                            row.presentation == DOCUMENT_PROPERTY::PRESENTATION::SEGMENTED
-                                                    ? ROW_CHOICE_CONTROL::STYLE::SEGMENTED
-                                                    : ROW_CHOICE_CONTROL::STYLE::DROP_DOWN,
-                                            row.label, row.choices );
-            control->SetShortChoices( row.shortChoices );
-            control->SetSelection( row.getIndex() );
-            control->Enable( !row.IsReadOnly() );
-            control->Hide();
-
-            control->SetLeaveHandler(
-                    [this, key = row.key]( bool aIsDown )
-                    {
-                        leaveRowControl( key, aIsDown );
-                    } );
-
-            control->Bind( wxEVT_CHOICE,
-                           [this, key = row.key]( wxCommandEvent& aEvent )
-                           {
-                               const DOCUMENT_PROPERTY* chosen = FindDocumentProperty( key );
-
-                               if( !chosen || chosen->IsReadOnly() )
-                                   return;
-
-                               // Copy it: applying the choice may rebuild the rows the pointer is into
-                               DOCUMENT_PROPERTY edited = *chosen;
-                               edited.setIndex( aEvent.GetInt() );
-                               RefreshDocumentProperties();
-                           } );
-
-            m_rowControls.push_back( ROW_CONTROL{ .key = row.key, .control = control } );
-            continue;
-        }
-
-        switch( row.kind )
-        {
-        case DOCUMENT_PROPERTY::KIND::BOOL:
-            pgProp = new wxBoolProperty( row.label, row.key, row.getBool() );
-            pgProp->SetAttribute( wxPG_BOOL_USE_CHECKBOX, true );
-            break;
-
-        case DOCUMENT_PROPERTY::KIND::CHOICE:
-        {
-            wxPGChoices choices( row.choices );
-            pgProp = new wxEnumProperty( row.label, row.key, choices, row.getIndex() );
-            break;
-        }
-
-        case DOCUMENT_PROPERTY::KIND::LENGTH:
-            pgProp = new wxStringProperty( row.label, row.key,
-                                           m_frame->StringFromValue( static_cast<double>( row.getLength() ), true ) );
-            break;
-
-        case DOCUMENT_PROPERTY::KIND::TEXT:
-        case DOCUMENT_PROPERTY::KIND::INFO: pgProp = new wxStringProperty( row.label, row.key, row.getText() ); break;
-        }
-
-        m_grid->AppendIn( category, pgProp );
-
-        if( row.IsReadOnly() )
-            m_grid->SetPropertyReadOnly( pgProp );
-
-        if( !row.IsShown() )
-            pgProp->Hide( true );
-    }
+    m_documentRowsView->Build( std::move( rows ) );
 
     RecalculateSplitterPos();
     m_grid->RefreshGrid();
-    refreshDocumentTable();
-    positionRowControls();
+    m_documentRowsView->ShowTable( shownDocumentTable() );
+    m_documentRowsView->PositionRowControls();
     return true;
 }
 
@@ -693,7 +468,7 @@ void PROPERTIES_PANEL::HidePlacementProperties()
 void PROPERTIES_PANEL::onGridValueChanging( wxPropertyGridEvent& aEvent )
 {
     // A document row has nothing to validate as it changes: a length that does not parse is refused when applied
-    if( m_documentMode )
+    if( m_documentRowsView->IsShown() )
         return;
 
     valueChanging( aEvent );
@@ -702,7 +477,7 @@ void PROPERTIES_PANEL::onGridValueChanging( wxPropertyGridEvent& aEvent )
 
 void PROPERTIES_PANEL::onGridValueChanged( wxPropertyGridEvent& aEvent )
 {
-    if( !m_documentMode )
+    if( !m_documentRowsView->IsShown() )
     {
         valueChanged( aEvent );
         return;
@@ -712,65 +487,14 @@ void PROPERTIES_PANEL::onGridValueChanged( wxPropertyGridEvent& aEvent )
     if( m_SuppressGridChangeEvents > 0 )
         return;
 
-    onDocumentValueChanged( aEvent );
+    m_documentRowsView->ApplyEdit( aEvent );
 }
 
 
 void PROPERTIES_PANEL::RefreshDocumentProperties( bool aIncludeInfo )
 {
-    if( m_documentMode )
+    if( m_documentRowsView->IsShown() )
         rebuildDocumentProperties( aIncludeInfo );
-}
-
-
-bool PROPERTIES_PANEL::onDocumentValueChanged( wxPropertyGridEvent& aEvent )
-{
-    if( !m_documentMode )
-        return false;
-
-    const DOCUMENT_PROPERTY* row = FindDocumentProperty( aEvent.GetPropertyName() );
-
-    if( !row || row->IsReadOnly() )
-        return true;
-
-    wxVariant value = aEvent.GetPropertyValue();
-
-    // Copy it: applying the edit may rebuild the rows the pointer is into
-    DOCUMENT_PROPERTY edited = *row;
-
-    switch( edited.kind )
-    {
-    case DOCUMENT_PROPERTY::KIND::BOOL: edited.setBool( value.GetBool() ); break;
-
-    case DOCUMENT_PROPERTY::KIND::CHOICE: edited.setIndex( static_cast<int>( value.GetLong() ) ); break;
-
-    case DOCUMENT_PROPERTY::KIND::LENGTH:
-    {
-        std::optional<long long> parsed = DocumentLengthFromString(
-                m_frame->GetIuScale(), m_frame->GetUnitsFromType( EDA_DATA_TYPE::DISTANCE ), value.GetString() );
-
-        if( parsed )
-            edited.setLength( *parsed );
-        else
-            m_frame->ShowInfoBarError( _( "Invalid length." ) );
-
-        break;
-    }
-
-    case DOCUMENT_PROPERTY::KIND::TEXT:
-        if( edited.isTextValid && !edited.isTextValid( value.GetString() ) )
-            m_frame->ShowInfoBarError( edited.invalidTextMessage );
-        else
-            edited.setText( value.GetString() );
-
-        break;
-
-    case DOCUMENT_PROPERTY::KIND::INFO: break;
-    }
-
-    // The setting may have normalized what was typed, or moved other rows (the All switch of a filter)
-    RefreshDocumentProperties();
-    return true;
 }
 
 
@@ -797,17 +521,10 @@ void PROPERTIES_PANEL::rebuildProperties( const SELECTION& aSelection )
         if( m_grid->IsEditorFocused() )
             m_grid->CommitChangesFromEditor();
 
-        clearRowControls();
+        m_documentRowsView->ClearRowControls();
         m_grid->Clear();
         m_displayed.clear();
-
-        if( m_table->IsShown() )
-        {
-            m_documentTable = {};
-            m_tableCaption->Hide();
-            m_table->Hide();
-            Layout();
-        }
+        m_documentRowsView->HideTable();
     };
 
     if( aSelection.Empty() )
@@ -823,12 +540,11 @@ void PROPERTIES_PANEL::rebuildProperties( const SELECTION& aSelection )
         return;
     }
 
-    if( m_documentMode )
+    if( m_documentRowsView->IsShown() )
     {
         // Leaving the document rows: the selection's rows are built from an empty grid
         reset();
-        m_documentMode = false;
-        m_documentRows.clear();
+        m_documentRowsView->Leave();
     }
 
     if( aSelection.Size() == 1 )
@@ -1525,7 +1241,7 @@ void PROPERTIES_PANEL::onCharHook( wxKeyEvent& aEvent )
 
 void PROPERTIES_PANEL::RecalculateSplitterPos()
 {
-    if( m_documentMode && doesFitShownLabelColumn() )
+    if( m_documentRowsView->IsShown() && doesFitShownLabelColumn() )
     {
         // Every label whole, and the values get the rest of the width
         if( int position = static_cast<PROPERTIES_PANEL_GRID*>( m_grid )->LabelColumnFitPosition(); position > 0 )
@@ -1652,166 +1368,5 @@ void PROPERTIES_PANEL::positionCategoryButtons()
         nextRightEdge = btnX - m_grid->FromDIP( 2 );
     }
 
-    positionRowControls();
-}
-
-
-ROW_CHOICE_CONTROL* PROPERTIES_PANEL::FindRowControl( const wxString& aKey ) const
-{
-    for( const ROW_CONTROL& entry : m_rowControls )
-    {
-        if( entry.key == aKey )
-            return entry.control;
-    }
-
-    return nullptr;
-}
-
-
-void PROPERTIES_PANEL::positionRowControls()
-{
-    const int clientWidth = m_grid->GetClientSize().x;
-    const int clientHeight = m_grid->GetClientSize().y;
-    const int rowHeight = m_grid->GetRowHeight();
-    const int left = m_grid->GetMarginWidth();
-
-    for( ROW_CONTROL& entry : m_rowControls )
-    {
-        wxPGProperty* row = m_grid->GetPropertyByName( entry.key );
-        bool          isVisible = m_documentMode && row && row->IsVisible();
-        int           rowY = 0;
-
-        if( isVisible )
-        {
-            rowY = m_grid->CalcScrolledPosition( wxPoint( 0, row->GetY() ) ).y;
-            isVisible = rowY + rowHeight > 0 && rowY < clientHeight;
-        }
-
-        if( !isVisible )
-        {
-            entry.control->Hide();
-            continue;
-        }
-
-        // Inside the row's grid lines, so the rows above and below keep theirs
-        entry.control->SetBackgroundColour( m_grid->GetCellBackgroundColour() );
-        entry.control->SetForegroundColour( m_grid->GetCellTextColour() );
-        entry.control->SetFont( m_grid->GetFont() );
-        entry.control->SetSize( left + 1, rowY + 1, std::max( 0, clientWidth - left - 2 ),
-                                std::max( 0, rowHeight - 2 ) );
-
-        if( !entry.control->IsShown() )
-            entry.control->Show();
-
-        entry.control->Raise();
-        entry.control->Refresh();
-    }
-}
-
-
-void PROPERTIES_PANEL::clearRowControls()
-{
-    // Not deleted now: the control whose choice caused the rebuild may still be in its own event handler
-    for( ROW_CONTROL& entry : m_rowControls )
-    {
-        entry.control->Hide();
-        wxTheApp->ScheduleForDestruction( entry.control );
-    }
-
-    m_rowControls.clear();
-}
-
-
-void PROPERTIES_PANEL::refreshDocumentTable()
-{
-    DOCUMENT_TABLE table = shownDocumentTable();
-    bool           wasShown = m_table->IsShown();
-
-    if( table.IsEmpty() )
-    {
-        m_documentTable = {};
-
-        if( wasShown )
-        {
-            m_tableCaption->Hide();
-            m_table->Hide();
-            Layout();
-        }
-
-        return;
-    }
-
-    std::vector<std::vector<wxString>> rows = table.getRows ? table.getRows() : std::vector<std::vector<wxString>>();
-    const int                          columnCount = static_cast<int>( table.columns.size() );
-    const int                          rowCount = static_cast<int>( rows.size() );
-    bool isSameShape = wasShown && m_table->GetNumberCols() == columnCount && m_table->GetNumberRows() == rowCount
-                       && m_documentTable.title == table.title && m_documentTable.columns == table.columns;
-
-    if( !isSameShape )
-    {
-        m_table->ClearGrid();
-
-        if( int cols = m_table->GetNumberCols(); cols > columnCount )
-            m_table->DeleteCols( 0, cols - columnCount );
-        else if( cols < columnCount )
-            m_table->AppendCols( columnCount - cols );
-
-        if( int count = m_table->GetNumberRows(); count > rowCount )
-            m_table->DeleteRows( 0, count - rowCount );
-        else if( count < rowCount )
-            m_table->AppendRows( rowCount - count );
-
-        for( int col = 0; col < columnCount; ++col )
-            m_table->SetColLabelValue( col, table.columns[col] );
-    }
-
-    for( int row = 0; row < rowCount; ++row )
-    {
-        for( int col = 0; col < columnCount; ++col )
-        {
-            wxString cell = col < static_cast<int>( rows[row].size() ) ? rows[row][col] : wxString();
-
-            if( m_table->GetCellValue( row, col ) != cell )
-                m_table->SetCellValue( row, col, cell );
-        }
-    }
-
-    m_documentTable = std::move( table );
-
-    if( isSameShape )
-        return;
-
-    m_table->SetName( m_documentTable.key );
-    m_table->AutoSizeColumns( false );
-
-    // Up to eight rows show at once; more scroll inside the table
-    const int shownRows = std::clamp( rowCount, 1, 8 );
-    m_table->SetMinSize( wxSize( -1, m_table->GetColLabelSize() + shownRows * m_table->GetDefaultRowSize() + 2 ) );
-
-    m_tableCaption->SetLabel( m_documentTable.title );
-    m_tableCaption->Show();
-    m_table->Show( true ); // wx 3.3's wxGrid overrides Show( bool ) without the default, hiding Show()
-    Layout();
-}
-
-
-void PROPERTIES_PANEL::leaveRowControl( const wxString& aKey, bool aIsDown )
-{
-    wxPGProperty* from = m_grid->GetPropertyByName( aKey );
-
-    if( !from )
-        return;
-
-    wxPropertyGridIterator it = m_grid->GetIterator( wxPG_ITERATE_VISIBLE, from );
-
-    if( aIsDown )
-        it.Next();
-    else
-        it.Prev();
-
-    if( it.AtEnd() )
-        return;
-
-    m_grid->SetFocus();
-    m_grid->SelectProperty( it.GetProperty(), true );
+    m_documentRowsView->PositionRowControls();
 }
