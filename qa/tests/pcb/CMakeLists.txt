@@ -225,6 +225,7 @@ set( QA_PCBNEW_SRCS
     test_pour_fill_properties.cpp
     test_pour_placement_rows.cpp
     test_placement_properties_session.cpp
+    test_pour_placement_pause.cpp
     test_zone_filler_hatch_extras.cpp
     test_zone_filler_pour_over.cpp
     test_zone_pour_rules.cpp

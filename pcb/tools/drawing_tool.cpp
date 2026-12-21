@@ -65,6 +65,7 @@
 #include <widgets/document_properties.h>
 #include <widgets/pour_placement_rows.h>
 #include <tools/pause_symbol.h>
+#include <tools/pour_placement_pause.h>
 #include <zone_pour_state.h>
 #include <pcb_base_edit_frame.h>
 #include <tools/zone_filler_tool.h>
@@ -3820,6 +3821,53 @@ bool DRAWING_TOOL::getSourceZoneForAction( ZONE_MODE aMode, ZONE** aZone )
 }
 
 
+namespace
+{
+/// What a pour's pause asks of the board editor (#947): its selection, its Properties panel, the pause symbol on its
+/// view and its canvas. Only a pour's placement in the board editor pauses, so the frame is that editor's
+class DRAWING_POUR_PAUSE_HOST : public POUR_PAUSE_HOST
+{
+public:
+    DRAWING_POUR_PAUSE_HOST( PCB_EDIT_FRAME* aFrame, TOOL_MANAGER* aToolManager, KIGFX::VIEW* aView ) :
+            m_frame( aFrame ),
+            m_toolManager( aToolManager ),
+            m_view( aView )
+    {
+    }
+
+    void ClearSelection() override { m_toolManager->RunAction( ACTIONS::selectionClear ); }
+
+    bool IsPropertiesShown() const override { return m_frame->PropertiesShown(); }
+
+    void ToggleProperties() override { m_frame->ToggleProperties(); }
+
+    void ShowPauseSymbol() override
+    {
+        if( !m_symbol )
+            m_symbol = std::make_unique<PAUSE_SYMBOL>( m_view );
+
+        m_symbol->Show();
+    }
+
+    void HidePauseSymbol() override
+    {
+        if( m_symbol )
+            m_symbol->Hide();
+    }
+
+    bool IsOnPauseSymbol( const VECTOR2D& aPoint ) const override { return m_symbol && m_symbol->Contains( aPoint ); }
+
+    void RefreshCanvas() override { m_frame->GetCanvas()->Refresh(); }
+
+private:
+    PCB_EDIT_FRAME*               m_frame;
+    TOOL_MANAGER*                 m_toolManager;
+    KIGFX::VIEW*                  m_view;
+    std::unique_ptr<PAUSE_SYMBOL> m_symbol;
+};
+} // namespace
+
+
 int DRAWING_TOOL::DrawZone( const TOOL_EVENT& aEvent )
 {
     if( m_isFootprintEditor && !m_frame->GetModel() )
@@ -3916,9 +3964,6 @@ int DRAWING_TOOL::DrawZone( const TOOL_EVENT& aEvent )
     PCB_EDIT_FRAME*       pourFrame = isPour ? dynamic_cast<PCB_EDIT_FRAME*>( m_frame ) : nullptr;
     PCB_PROPERTIES_PANEL* pourPanel =
             pourFrame ? dynamic_cast<PCB_PROPERTIES_PANEL*>( pourFrame->GetPropertiesPanel() ) : nullptr;
-    std::unique_ptr<PAUSE_SYMBOL> pauseSymbol;
-    bool                          isPaused = false;
-    bool                          isPanelOpenedByPause = false; ///< the pause showed a hidden Properties panel
 
     // The pour being placed, or null before its first corner
     auto pourBeingPlaced = [&]() -> ZONE*
@@ -3932,12 +3977,11 @@ int DRAWING_TOOL::DrawZone( const TOOL_EVENT& aEvent )
                              : pourFrame        ? pourFrame->GetBoard()->GetDesignSettings().GetDefaultZoneSettings()
                                                 : ZONE_SETTINGS();
 
-    // Brings the paused pour's net and layer back onto the board as it is (#906): set while paused, run when it resumes
-    std::function<void()> keepPourOnBoard;
-
-    // The paused pour's rows hold references to everything above, so they leave the panel before any of it goes, on
-    // every path out of this function (#810)
-    PLACEMENT_PROPERTIES_SESSION pourProperties( pourPanel );
+    // The pause: its state and what it does with each event are POUR_PLACEMENT_PAUSE's (#947). The paused pour's rows
+    // hold references to everything above, so the pause, which owns them, goes before any of it, on every path out of
+    // this function (#810)
+    DRAWING_POUR_PAUSE_HOST pauseHost( pourFrame, m_toolMgr, getView() );
+    POUR_PLACEMENT_PAUSE    pourPause( pauseHost, pourPanel );
 
     auto showPourProperties = [&]()
     {
@@ -4004,10 +4048,12 @@ int DRAWING_TOOL::DrawZone( const TOOL_EVENT& aEvent )
         // removed while the placement is paused (Update PCB from Schematic, Board Setup) shows, and a choice the board
         // no longer has falls back (#906). The frame's board, not the one at the pause: the pause does not end when the
         // board is replaced (#907)
-        keepPourOnBoard = [pourFrame, stores]()
-        {
-            KeepPourPlacementOnBoard( PourPlacementChoices( *pourFrame->GetBoard() ), stores );
-        };
+        // Brings the paused pour's net and layer back onto the board as it is (#906), when the placement resumes
+        pourPause.SetOnResume(
+                [pourFrame, stores]()
+                {
+                    KeepPourPlacementOnBoard( PourPlacementChoices( *pourFrame->GetBoard() ), stores );
+                } );
 
         PLACEMENT_ROWS rows = [pourFrame, stores]()
         {
@@ -4041,47 +4087,7 @@ int DRAWING_TOOL::DrawZone( const TOOL_EVENT& aEvent )
                 },
                 std::move( outlineFormats ) );
 
-        pourProperties.Show( _( "Polygon Pour" ), std::move( rows ), std::move( outline ) );
-    };
-
-    auto pausePlacement = [&]()
-    {
-        if( !pourPanel || isPaused )
-            return;
-
-        isPaused = true;
-
-        // The panel shows the selection when there is one, and the pour just placed is selected
-        m_toolMgr->RunAction( ACTIONS::selectionClear );
-
-        isPanelOpenedByPause = !pourFrame->PropertiesShown();
-
-        if( isPanelOpenedByPause )
-            pourFrame->ToggleProperties();
-
-        showPourProperties();
-
-        if( !pauseSymbol )
-            pauseSymbol = std::make_unique<PAUSE_SYMBOL>( getView() );
-
-        pauseSymbol->Show();
-        m_frame->GetCanvas()->Refresh();
-    };
-
-    auto resumePlacement = [&]()
-    {
-        if( !isPaused )
-            return;
-
-        isPaused = false;
-
-        // A board changed since the last refresh of the rows leaves no choice the board does not have (#906)
-        if( keepPourOnBoard )
-            keepPourOnBoard();
-
-        pauseSymbol->Hide();
-        pourProperties.Hide();
-        m_frame->GetCanvas()->Refresh();
+        pourPause.Rows().Show( _( "Polygon Pour" ), std::move( rows ), std::move( outline ) );
     };
 
     POINTER_SNAP pointerSnap;
@@ -4145,38 +4151,35 @@ int DRAWING_TOOL::DrawZone( const TOOL_EVENT& aEvent )
         polyGeomMgr.SetLeaderMode( angleSnap );
         showPourPrompt( angleSnap );
 
-        if( isPaused && evt->IsCancelFromRightClick() )
+        // What a paused pour does with the event, read in the order of the branches below (#947)
+        const PAUSED_EVENT paused = pourPause.IsPaused()
+                                            ? ClassifyPausedEvent( *evt,
+                                                                   [&pourPause]( const VECTOR2D& aPoint )
+                                                                   {
+                                                                       return pourPause.IsOnSymbol( aPoint );
+                                                                   } )
+                                            : PAUSED_EVENT::UNPAUSED;
+
+        if( paused == PAUSED_EVENT::SWALLOW )
         {
             // Paused: a right-click does not close the shape
             continue;
         }
-        else if( isPaused && evt->IsCancel() && !evt->GetCommandId() )
+        else if( paused == PAUSED_EVENT::END_PLACEMENT )
         {
             // Paused: a tool reset (a board reload), a document tab switch away from the board or another tool's
             // cancel sends the tool-cancel event with no command id, where Esc's carries WXK_ESCAPE. The placement
             // belongs to one board, so these end it, and its rows go off the panel with it (#907)
             cleanup();
-            isPaused = false;
-            pauseSymbol->Hide();
-            pourProperties.Hide();
-
-            if( isPanelOpenedByPause && pourFrame->PropertiesShown() )
-                pourFrame->ToggleProperties();
-
-            isPanelOpenedByPause = false;
+            pourPause.End();
             evt->SetPassEvent( false );
             break;
         }
-        else if( isPaused && evt->IsCancelInteractive() )
+        else if( paused == PAUSED_EVENT::RESUME_CLOSING_PANEL )
         {
             // Paused: Esc resumes, as Altium's does, keeping the corners placed so far; it places, cancels and leaves
             // nothing for Undo. The Properties panel goes if the pause showed it
-            resumePlacement();
-
-            if( isPanelOpenedByPause && pourFrame->PropertiesShown() )
-                pourFrame->ToggleProperties();
-
-            isPanelOpenedByPause = false;
+            pourPause.Resume( true );
             evt->SetPassEvent( false );
             continue;
         }
@@ -4230,28 +4233,25 @@ int DRAWING_TOOL::DrawZone( const TOOL_EVENT& aEvent )
                 m_frame->GetCanvas()->Refresh();
             }
         }
-        else if( isPaused )
+        else if( paused == PAUSED_EVENT::RESUME )
         {
-            // Paused: Tab again or a click on the pause symbol resumes; the placement ignores everything else
-            if( evt->IsAction( &PCB_ACTIONS::properties )
-                || ( evt->IsClick( BUT_LEFT ) && pauseSymbol->Contains( evt->Position() ) ) )
-            {
-                resumePlacement();
-            }
-            else if( evt->IsClick( BUT_LEFT ) || evt->IsDblClick( BUT_LEFT ) || evt->IsClick( BUT_RIGHT )
-                     || evt->IsMotion() || evt->IsDrag( BUT_LEFT ) )
-            {
-                // A click away from the symbol places no corner. The symbol follows the view as it is panned or zoomed
-                m_frame->GetCanvas()->Refresh();
-            }
-            else
-            {
-                evt->SetPassEvent();
-            }
+            // Paused: Tab again or a click on the pause symbol resumes
+            pourPause.Resume( false );
         }
-        else if( pourPanel && evt->IsAction( &PCB_ACTIONS::properties ) )
+        else if( paused == PAUSED_EVENT::REFRESH )
         {
-            pausePlacement();
+            // Paused: a click away from the symbol places no corner. The symbol follows the view as it is panned or
+            // zoomed
+            m_frame->GetCanvas()->Refresh();
+        }
+        else if( paused == PAUSED_EVENT::PASS )
+        {
+            // Paused: the placement ignores everything else
+            evt->SetPassEvent();
+        }
+        else if( pourPause.CanPause() && evt->IsAction( &PCB_ACTIONS::properties ) )
+        {
+            pourPause.Pause( showPourProperties );
         }
         else if( isPlacedAsPour && evt->IsClick( BUT_RIGHT ) )
         {
@@ -4366,9 +4366,9 @@ int DRAWING_TOOL::DrawZone( const TOOL_EVENT& aEvent )
     if( isPlacedAsPour && editFrame )
         editFrame->SetHeadsUpMove( std::nullopt );
 
-    // The rows hold references into this function: off the panel here, as before, and by pourProperties on any other
-    // way out
-    pourProperties.Hide();
+    // The rows hold references into this function: off the panel here, as before, and by the pause on any other way
+    // out
+    pourPause.HideRows();
 
     m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::ARROW );
     m_controls->ForceCursorPosition( false );
