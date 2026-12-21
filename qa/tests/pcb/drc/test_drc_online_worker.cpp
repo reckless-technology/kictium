@@ -1320,12 +1320,17 @@ BOOST_FIXTURE_TEST_CASE( DestroyingTheWorkerMidRunReturnsWithinTheCancelLatency,
     // only adds to that, by 100 ms and more from one sample to the next.  A median of eight is a draw from that
     // noise, and the medians of two sets of eight differ by it: #689 saw 120 ms on a Linux CI machine, with the worst
     // cancel under 8 ms, though a worker destroyed mid-run and one destroyed idle free the same copy (3 ms apart in
-    // the median over 30 runs on a Linux development machine).  So the least of each set is compared, which is the
-    // cost with the least in the way.  The mid-run set is the destroys made in the first half of the run: a destroy
-    // that waited for the run would add its remainder to each, and the least of those is over half a run (600 ms
-    // there), where over the whole run the least is the destroy nearest the end, which waits for almost nothing.
+    // the median over 30 runs on a Linux development machine).  So the mid-run side is its least, the cost with the
+    // least in the way, and the idle side is its median: least against least let the idle set's one luckiest free set
+    // the bar, and failed 1 run in 30 under a parallel build on Windows, an idle least of 320 ms against a median of
+    // 530 (#918).  The mid-run set is the destroys made in the first half of the run: a destroy that waited for the
+    // run would add its remainder to each, and the least of those is over half a run (600 ms there, seconds under
+    // load), where over the whole run the least is the destroy nearest the end, which waits for almost nothing.
+    std::vector<double> idleSorted = idleDestroyMs;
+    std::sort( idleSorted.begin(), idleSorted.end() );
+
     double worstCancel = *std::max_element( cancelMs.begin(), cancelMs.end() );
-    double idle = *std::min_element( idleDestroyMs.begin(), idleDestroyMs.end() );
+    double idle = idleSorted[idleSorted.size() / 2];
     double midRun = *std::min_element( earlyDestroyMs.begin(), earlyDestroyMs.end() );
     double allowance = 100.0;
 
@@ -1344,7 +1349,7 @@ BOOST_FIXTURE_TEST_CASE( DestroyingTheWorkerMidRunReturnsWithinTheCancelLatency,
     BOOST_CHECK_MESSAGE( midRun <= idle + 2.0 * worstCancel + allowance,
                          "destroying mid-run took " << midRun << " ms (least of " << earlyDestroyMs.size()
                                                     << " in the first half of the run) against " << idle
-                                                    << " ms for an idle worker (least of " << idleDestroyMs.size()
+                                                    << " ms for an idle worker (median of " << idleDestroyMs.size()
                                                     << ") and a worst cancel of " << worstCancel << " ms; a run takes "
                                                     << runMs << " ms; cancel: " << describe( cancelMs )
                                                     << "; idle: " << describe( idleDestroyMs ) << "; mid-run, first "
