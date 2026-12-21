@@ -105,6 +105,30 @@ std::string unicodeProperty( const std::string& aKey, const wxString& aValue, bo
     return text;
 }
 
+/// The margin a board shape generated for a board with no outline keeps around the items (#967)
+constexpr int GENERATED_SHAPE_MARGIN = 2000000; // 2 mm, in nanometers
+
+
+/// The box of everything a board holds, whatever its layer's visibility; empty for a board with nothing on it
+BOX2I boxOfItems( const BOARD& aBoard )
+{
+    BOX2I box;
+
+    for( const BOARD_ITEM* item : aBoard.Drawings() )
+        box.Merge( item->GetBoundingBox() );
+
+    for( const FOOTPRINT* footprint : aBoard.Footprints() )
+        box.Merge( footprint->GetBoundingBox( true ) );
+
+    for( const PCB_TRACK* track : aBoard.Tracks() )
+        box.Merge( track->GetBoundingBox() );
+
+    for( const ZONE* zone : aBoard.Zones() )
+        box.Merge( zone->GetBoundingBox() );
+
+    return box;
+}
+
 } // namespace
 
 
@@ -124,6 +148,23 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
 
         if( aBoard.GetBoardPolygonOutlines( centerline, false, nullptr, true ) && centerline.OutlineCount() > 0 )
             boardEdges = centerline.BBox();
+    }
+
+    // A board with no outline opens empty in Altium, whose view and grid follow the board shape and which keeps no
+    // board where the shape is not: it is shifted as a board with an outline is, and given a shape, the box of its
+    // items and a margin (#967)
+    bool isShapeGenerated = false;
+
+    if( boardEdges.GetWidth() == 0 && boardEdges.GetHeight() == 0 )
+    {
+        BOX2I items = boxOfItems( aBoard );
+
+        if( items.GetWidth() > 0 || items.GetHeight() > 0 )
+        {
+            items.Inflate( GENERATED_SHAPE_MARGIN );
+            boardEdges = items;
+            isShapeGenerated = true;
+        }
     }
 
     struct SHIFT_GUARD
@@ -569,7 +610,24 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
     BYTES    boardRegion;
     uint32_t boardRegionCount = 0;
 
-    if( aBoard.GetBoardPolygonOutlines( outlines, false, nullptr, true ) && outlines.OutlineCount() > 0 )
+    if( isShapeGenerated )
+    {
+        SHAPE_LINE_CHAIN rectangle;
+        rectangle.Append( boardEdges.GetLeft(), boardEdges.GetTop() );
+        rectangle.Append( boardEdges.GetRight(), boardEdges.GetTop() );
+        rectangle.Append( boardEdges.GetRight(), boardEdges.GetBottom() );
+        rectangle.Append( boardEdges.GetLeft(), boardEdges.GetBottom() );
+        rectangle.SetClosed( true );
+
+        boardVertices = outlineVertices( rectangle );
+
+        OUTLINE_VERTEX closing;
+        closing.position = boardVertices.front().position;
+        boardVertices.push_back( closing );
+
+        m_losses[AltiumPcbLossText( ALTIUM_PCB_LOSS::BOARD_SHAPE_GENERATED )]++;
+    }
+    else if( aBoard.GetBoardPolygonOutlines( outlines, false, nullptr, true ) && outlines.OutlineCount() > 0 )
     {
         boardVertices = outlineVertices( outlines.COutline( 0 ) );
 

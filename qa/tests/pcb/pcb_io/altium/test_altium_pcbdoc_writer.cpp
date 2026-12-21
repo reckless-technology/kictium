@@ -2897,4 +2897,101 @@ BOOST_AUTO_TEST_CASE( BoardOfTwoTracksIsAltiumsOwn )
 }
 
 
+/// A board with no outline opens empty in Altium, which shows what the board shape holds, and shows a board of
+/// negative coordinates nowhere: the writer shifts it into the positive quadrant as it does a board with an outline,
+/// writes a shape of the items' box and a margin, and says so in its report (#967)
+BOOST_AUTO_TEST_CASE( BoardWithNoOutlineGetsAShapeAndIsShifted )
+{
+    std::unique_ptr<BOARD>     board = boardOfTwoTracks();
+    ALTIUM_PCBDOC_WRITER       writer;
+    const std::vector<uint8_t> bytes = writer.Serialize( *board );
+    ALTIUM_COMPOUND_FILE       file( bytes.data(), bytes.size() );
+
+    // The report says the shape was generated
+    BOOST_CHECK_EQUAL( writer.GetLosses().count( AltiumPcbLossText( ALTIUM_PCB_LOSS::BOARD_SHAPE_GENERATED ) ), 1u );
+
+    // The shape: the four corners and the closing vertex, a thousand mil from the origin at its lower left, and the
+    // items' box (10 to 20 mm wide, 10 to 15 mm high) with 2 mm around it
+    const std::vector<uint8_t> boardData = ALTIUM_AUTHORED::StreamBytes( file, "Board6/Data" );
+    const auto                 shape = propertiesAt( boardData, 4, u32At( boardData, 0 ) );
+
+    BOOST_CHECK_GE( std::stod( shape.at( "SHEETX" ) ), 0.0 );
+    BOOST_CHECK_GE( std::stod( shape.at( "SHEETY" ) ), 0.0 );
+    BOOST_REQUIRE( shape.count( "VX4" ) );
+    BOOST_CHECK( !shape.count( "VX5" ) );
+    BOOST_CHECK_EQUAL( shape.at( "VX0" ), shape.at( "VX4" ) );
+    BOOST_CHECK_EQUAL( shape.at( "VY0" ), shape.at( "VY4" ) );
+
+    double lowX = 1e9, highX = -1e9, lowY = 1e9, highY = -1e9;
+
+    for( int i = 0; i < 4; i++ )
+    {
+        const double x = std::stod( shape.at( "VX" + std::to_string( i ) ) );
+        const double y = std::stod( shape.at( "VY" + std::to_string( i ) ) );
+        lowX = std::min( lowX, x );
+        highX = std::max( highX, x );
+        lowY = std::min( lowY, y );
+        highY = std::max( highY, y );
+    }
+
+    const double mmInMils = 1000.0 / 25.4;
+    BOOST_CHECK_CLOSE( lowX, 1000.0, 0.01 );
+    BOOST_CHECK_CLOSE( lowY, 1000.0, 0.01 );
+    BOOST_CHECK_CLOSE( highX - lowX, ( 10.0 + 2 * 2.0 + 0.254 ) * mmInMils, 0.1 );
+    BOOST_CHECK_CLOSE( highY - lowY, ( 5.0 + 2 * 2.0 + 0.254 ) * mmInMils, 0.1 );
+
+    // Both tracks lie inside the shape, in the positive quadrant: a track's end points are the 32-bit integers at
+    // bytes 13 to 28 of its block, after the type and the length, in a ten-thousandth of a mil
+    const std::vector<uint8_t> tracks = ALTIUM_AUTHORED::StreamBytes( file, "Tracks6/Data" );
+    size_t                     at = 0;
+    int                        seen = 0;
+
+    while( at < tracks.size() )
+    {
+        BOOST_REQUIRE_LE( at + 5 + 29, tracks.size() );
+        const size_t block = at + 5;
+
+        for( size_t corner = 13; corner < 29; corner += 4 )
+        {
+            const double mils = static_cast<int32_t>( ALTIUM_AUTHORED::U32At( tracks, block + corner ) ) / 10000.0;
+
+            BOOST_CHECK_GE( mils, 1000.0 );
+            BOOST_CHECK_LE( mils, corner % 8 == 5 ? highX : highY );
+        }
+
+        at = block + ALTIUM_AUTHORED::U32At( tracks, at + 1 );
+        seen++;
+    }
+
+    BOOST_CHECK_EQUAL( seen, 2 );
+}
+
+
+/// A board with an outline is written as it was, with no shape generated; so is a board with nothing on it
+BOOST_AUTO_TEST_CASE( BoardWithAnOutlineOrNothingGetsNoGeneratedShape )
+{
+    {
+        std::unique_ptr<BOARD> board = boardOfTwoTracks();
+        PCB_SHAPE*             edge = new PCB_SHAPE( board.get(), SHAPE_T::RECTANGLE );
+        edge->SetLayer( Edge_Cuts );
+        edge->SetStart( VECTOR2I( 0, 0 ) );
+        edge->SetEnd( VECTOR2I( 30 * MM, 30 * MM ) );
+        board->Add( edge );
+
+        ALTIUM_PCBDOC_WRITER writer;
+        writer.Serialize( *board );
+        BOOST_CHECK_EQUAL( writer.GetLosses().count( AltiumPcbLossText( ALTIUM_PCB_LOSS::BOARD_SHAPE_GENERATED ) ),
+                           0u );
+    }
+
+    {
+        BOARD                board;
+        ALTIUM_PCBDOC_WRITER writer;
+        writer.Serialize( board );
+        BOOST_CHECK_EQUAL( writer.GetLosses().count( AltiumPcbLossText( ALTIUM_PCB_LOSS::BOARD_SHAPE_GENERATED ) ),
+                           0u );
+    }
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
