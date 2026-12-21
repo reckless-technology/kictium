@@ -184,6 +184,11 @@ include_directories(
 
 kicad_add_boost_test( qa_pns_regressions qa_pns_regressions )
 
+# The QA guards wrap only the tests under qa/tests (kicad_require_qa_guard_fixtures), and this one loads its cases'
+# projects in place from the PCB test data, so it names both fixtures itself (#916). Fixture names are global, and a
+# test's own directory sets them on any CMake version.
+set_property( TEST qa_pns_regressions APPEND PROPERTY FIXTURES_REQUIRED qa_config_pristine qa_data_untouched )
+
 setup_qa_dll_path( qa_pns_regressions )
 
 target_link_libraries( pns_frame_benchmark
