@@ -127,8 +127,9 @@ click (`m_keyAction`: a sequence zooms about the cursor), and may work out its c
   Similar Objects; Place (the `P` tree); the Actions submenus of the kinds of object; Align, Cross Probe, the clipboard
   and Properties last. Each entry's condition is KiCad's own for the same action, and an entry whose condition is false
   is disabled in place, never removed, so every entry keeps its position. Until #932 lands the code still hides such an
-  entry, so the menu shortens (over free space, most of all). KiCad-only commands sit in their object's Actions submenu, and the tests compare the action sets with the tools' own menus
-  (`qa/tests/common/context_menu_checks.h`), so nothing is lost. Altium's captured trees are
+  entry, so the menu shortens (over free space, most of all). KiCad-only commands sit in their object's Actions
+  submenu, and the tests compare the action sets with the tools' own menus (`qa/tests/common/context_menu_checks.h`),
+  so nothing is lost. Altium's captured trees are
   [`altium-style-history.md#right-click-menus`](altium-style-history.md#right-click-menus). A command's own menu is
   not one of these: it is the key list's.
 
