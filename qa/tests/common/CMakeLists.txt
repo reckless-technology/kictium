@@ -100,6 +100,7 @@ set( QA_COMMON_SRCS
     test_document_property_rows.cpp
     test_library_panel_parts.cpp
     test_document_properties.cpp
+    test_document_rows_view.cpp
     test_row_choice_control.cpp
     test_window_app_fixture.cpp
     test_increment.cpp

@@ -26,6 +26,7 @@
 
 #include <tool/selection.h>
 #include <widgets/document_properties.h>
+#include <widgets/document_rows_view.h>
 #include <widgets/placement_properties.h>
 
 #include <bitmaps/bitmaps_list.h>
@@ -40,7 +41,6 @@ class PROPERTY_BASE;
 class BITMAP_BUTTON;
 class wxPropertyGridEvent;
 class ROW_CHOICE_CONTROL;
-class WX_GRID;
 class wxStaticText;
 
 enum class BITMAPS : unsigned int;
@@ -92,16 +92,22 @@ public:
     float SplitterProportion() const { return m_splitter_key_proportion; }
 
     /// @return true while the grid shows the document's own properties because nothing is selected
-    bool ShowsDocumentProperties() const { return m_documentMode; }
+    bool ShowsDocumentProperties() const { return m_documentRowsView->IsShown(); }
 
     /// The document row with this key, as the grid last built it, or nullptr.
-    const DOCUMENT_PROPERTY* FindDocumentProperty( const wxString& aKey ) const;
+    const DOCUMENT_PROPERTY* FindDocumentProperty( const wxString& aKey ) const
+    {
+        return m_documentRowsView->FindDocumentProperty( aKey );
+    }
 
     /// The control over the full-width document row with this key, as the grid last built it, or nullptr.
-    ROW_CHOICE_CONTROL* FindRowControl( const wxString& aKey ) const;
+    ROW_CHOICE_CONTROL* FindRowControl( const wxString& aKey ) const
+    {
+        return m_documentRowsView->FindRowControl( aKey );
+    }
 
     /// The table below the document rows, as the panel last read it; empty when none is shown.
-    const DOCUMENT_TABLE& DocumentTable() const { return m_documentTable; }
+    const DOCUMENT_TABLE& DocumentTable() const { return m_documentRowsView->Table(); }
 
     /**
      * Re-read every document row from the real settings and update the rows that changed; rebuild the grid when
@@ -145,8 +151,6 @@ protected:
     /// Fill the grid from documentProperties(); @return false when there are none.
     bool rebuildDocumentProperties( bool aIncludeInfo = true );
 
-    /// Apply an edit of a document row to the real setting.  @return true when the event was a document edit.
-    bool onDocumentValueChanged( wxPropertyGridEvent& aEvent );
 
     /**
      * Generates the property grid for a given selection of items.
@@ -238,18 +242,6 @@ protected:
 
     void positionCategoryButtons();
 
-    /// Place each full-width row's control over its row, and hide those whose row is hidden or scrolled away.
-    void positionRowControls();
-
-    /// Select the shown row above (or, when \a aIsDown, below) the full-width row \a aKey, and give the grid the keys.
-    void leaveRowControl( const wxString& aKey, bool aIsDown );
-
-    /// Remove the full-width rows' controls, as the rows they cover go.
-    void clearRowControls();
-
-    /// Read the shown table again (shownDocumentTable) and show it, or hide the table when there is none.
-    void refreshDocumentTable();
-
     /// What the grid shows while nothing is selected: a paused placement's rows while one is shown, else the
     /// document's own (documentProperties).
     DOCUMENT_PROPERTIES shownDocumentRows();
@@ -313,24 +305,8 @@ protected:
     /// Key of a freshly-added blank field/custom property awaiting a name from the user.
     wxString m_pendingNewKey;
 
-    /// True while the grid shows documentProperties() rather than the properties of a selection.
-    bool m_documentMode = false;
-
-    /// The rows the grid was last built from (their closures read the real settings).
-    DOCUMENT_PROPERTIES m_documentRows;
-
-    /// A control laid over a full-width document row, whose grid cell under it is empty and read-only.
-    struct ROW_CONTROL
-    {
-        wxString            key; ///< the row's key
-        ROW_CHOICE_CONTROL* control;
-    };
-
-    std::vector<ROW_CONTROL> m_rowControls;
-
-    DOCUMENT_TABLE m_documentTable;
-    wxStaticText*  m_tableCaption = nullptr;
-    WX_GRID*       m_table = nullptr;
+    /// The document mode: the rows shown while nothing is selected, their controls and the table below them (#920)
+    std::unique_ptr<DOCUMENT_ROWS_VIEW> m_documentRowsView;
 
     wxString       m_placementTitle;
     PLACEMENT_ROWS m_placementRows; ///< empty while no paused placement's properties are shown
