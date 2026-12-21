@@ -290,7 +290,7 @@ std::vector<uint8_t> ALTIUM_PCBLIB_WRITER::Serialize( const std::vector<const FO
 
             {
                 int bodyCount = 0;
-                modelBodies.Add( &footprint, 0xFFFF, m_losses );
+                modelBodies.Add( &footprint, 0xFFFF, m_losses, false );
                 std::vector<uint8_t> bodies = modelBodies.TakeBodies( bodyCount );
                 data.insert( data.end(), bodies.begin(), bodies.end() );
                 count += bodyCount;

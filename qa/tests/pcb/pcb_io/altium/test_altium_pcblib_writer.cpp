@@ -30,6 +30,7 @@
 
 #include <common/io/altium/altium_binary_parser.h>
 #include <compoundfilereader.h>
+#include <pcb/pcb_io/altium/altium_pcb_losses.h>
 #include <pcb/pcb_io/altium/altium_pcblib_writer.h>
 #include <pcb/pcb_io/altium/pcb_io_altium_designer.h>
 
@@ -1888,6 +1889,76 @@ static std::unique_ptr<FOOTPRINT> footprintWithModel( const wxString& aName )
     model.m_Filename = wxS( "${KICAD9_3DMODEL_DIR}/Package/Body.step" );
     footprint->Add3DModel( &model );
     return footprint;
+}
+
+
+/// The bytes of a stream as text, to look for a property in
+static std::string textOf( const std::vector<uint8_t>& aBytes )
+{
+    return std::string( aBytes.begin(), aBytes.end() );
+}
+
+
+/// Altium lists every model of a library in Library/Models, a linked one with its file's data beside it, and the
+/// writer has no file to put there. A body that links a model the library does not list opens in Altium already
+/// marked modified, and the first save drops every MODEL key (#968): the body is written as an extruded outline with no
+/// link, and the report says so
+BOOST_AUTO_TEST_CASE( LinkedModelIsLeftOutOfTheLibraryAndReported )
+{
+    std::unique_ptr<FOOTPRINT> footprint = footprintWithModel( wxS( "LINKED" ) );
+
+    ALTIUM_PCBLIB_WRITER writer;
+    std::vector<uint8_t> bytes = writer.Serialize( { footprint.get() } );
+    ALTIUM_COMPOUND_FILE library( bytes.data(), bytes.size() );
+
+    const std::string data = textOf( streamOf( library, { "LINKED", "Data" } ) );
+
+    // The body is still there, with its outline, but names no model
+    BOOST_CHECK( data.find( "|MODELID=" ) != std::string::npos );
+    BOOST_CHECK( data.find( "|MODEL.EMBED=FALSE|MODEL.NAME=|MODEL.2D.X=" ) != std::string::npos );
+    BOOST_CHECK( data.find( "|MODEL.MODELTYPE=0|MODEL.EXTRUDED.MINZ=0mil|MODEL.EXTRUDED.MAXZ=" ) != std::string::npos );
+    BOOST_CHECK( data.find( "Body.step" ) == std::string::npos );
+    BOOST_CHECK( data.find( "MODEL.MODELSOURCE" ) == std::string::npos );
+    BOOST_CHECK_EQUAL( bodyOutlinesOf( streamOf( library, { "LINKED", "Data" } ) ).size(), 1u );
+
+    // No model is listed, as before, and the loss is reported once
+    BOOST_CHECK_EQUAL( u32At( streamOf( library, { "Library", "Models", "Header" } ), 0 ), 0u );
+    BOOST_CHECK_EQUAL( u32At( streamOf( library, { "Library", "ModelsNoEmbed", "Header" } ), 0 ), 0u );
+
+    const auto loss = writer.GetLosses().find( AltiumPcbLossText( ALTIUM_PCB_LOSS::LINKED_MODEL_IN_LIBRARY ) );
+    BOOST_REQUIRE( loss != writer.GetLosses().end() );
+    BOOST_CHECK_EQUAL( loss->second, 1 );
+}
+
+
+/// An embedded model keeps its link in a library, listed in Library/Models, and is not reported
+BOOST_AUTO_TEST_CASE( EmbeddedModelKeepsItsLinkInTheLibrary )
+{
+    std::unique_ptr<FOOTPRINT> footprint = makeFootprint( wxS( "EMBEDDED" ) );
+
+    const std::string content = "ISO-10303-21;\nHEADER;\nENDSEC;\nEND-ISO-10303-21;\n";
+
+    auto embedded = std::make_shared<EMBEDDED_FILES::EMBEDDED_FILE>();
+    embedded->name = wxS( "body.step" );
+    embedded->type = EMBEDDED_FILES::EMBEDDED_FILE::FILE_TYPE::MODEL;
+    embedded->decompressedData.assign( content.begin(), content.end() );
+    embedded->is_valid = true;
+    EMBEDDED_FILES::CompressAndEncode( *embedded );
+    footprint->GetEmbeddedFiles()->AddFile( embedded );
+
+    FP_3DMODEL model;
+    model.m_Filename = wxS( "kicad-embed://body.step" );
+    footprint->Add3DModel( &model );
+
+    ALTIUM_PCBLIB_WRITER writer;
+    std::vector<uint8_t> bytes = writer.Serialize( { footprint.get() } );
+    ALTIUM_COMPOUND_FILE library( bytes.data(), bytes.size() );
+
+    const std::string data = textOf( streamOf( library, { "EMBEDDED", "Data" } ) );
+    BOOST_CHECK( data.find( "|MODEL.EMBED=TRUE|MODEL.NAME=body.step|" ) != std::string::npos );
+    BOOST_CHECK( data.find( "|MODEL.MODELTYPE=1|" ) != std::string::npos );
+    BOOST_CHECK_EQUAL( u32At( streamOf( library, { "Library", "Models", "Header" } ), 0 ), 1u );
+    BOOST_CHECK_EQUAL( writer.GetLosses().count( AltiumPcbLossText( ALTIUM_PCB_LOSS::LINKED_MODEL_IN_LIBRARY ) ), 0u );
 }
 
 
