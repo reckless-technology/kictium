@@ -216,6 +216,7 @@ BOOST_AUTO_TEST_CASE( MnemonicsAreUniqueInEveryMenu )
     BOOST_CHECK_GE( bar.m_children.size(), 10u );
     MENU_TREE_CHECKS::ExpectNoProblems( MENU_TREE_CHECKS::KeyProblems( bar, 10 ),
                                         "a menu shares a key or lacks one, or a label marks another letter" );
+    MENU_TREE_CHECKS::ExpectNoProblems( MENU_TREE_CHECKS::ToStrings( bar.EntriesWithoutKey() ), "an entry has no key" );
 }
 
 

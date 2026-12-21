@@ -54,7 +54,7 @@ MENU_DEF KicadManagerMenuBar()
               M::Item( 'D', _( "Open &Demo Project..." ), KICAD_MANAGER_ACTIONS::openDemoProject )
                       .When( IsDemoMenuEntryShown ),
               M::Item( 'O', _( "&Open Project..." ), KICAD_MANAGER_ACTIONS::openProject ),
-              M::Slot( _( "Open &Recent" ), KICAD_MANAGER_MENU_SLOT::OPEN_RECENT ),
+              M::Slot( 'R', _( "Open &Recent" ), KICAD_MANAGER_MENU_SLOT::OPEN_RECENT ),
               M::Separator(),
               M::Item( 'J', _( "New &Jobset File..." ), KICAD_MANAGER_ACTIONS::newJobsetFile ),
               M::Item( 'B', _( "Open Jo&bset File..." ), KICAD_MANAGER_ACTIONS::openJobsetFile ),
@@ -68,7 +68,7 @@ MENU_DEF KicadManagerMenuBar()
               M::Submenu( 'E', _( "&Export" ),
                           { M::Item( 'A', _( "&Altium Designer Project..." ), ACTIONS::exportToAltium ) } ),
               M::Separator(),
-              M::Slot( _( "&Import Non-KiCad Project..." ), KICAD_MANAGER_MENU_SLOT::IMPORT_PROJECT ),
+              M::Slot( 'I', _( "&Import Non-KiCad Project..." ), KICAD_MANAGER_MENU_SLOT::IMPORT_PROJECT ),
               M::Separator(),
               M::Item( 'H', _( "Arc&hive Project..." ), KICAD_MANAGER_ACTIONS::archiveProject ),
               M::Item( 'U', _( "&Unarchive Project..." ), KICAD_MANAGER_ACTIONS::unarchiveProject ),
@@ -77,16 +77,18 @@ MENU_DEF KicadManagerMenuBar()
 
     // Cut, Copy and Paste are not used by the manager itself: they are there so that the keys work in the text
     // boxes of its file dialogs
-    M edit =
-            M::Submenu( 'E', _( "&Edit" ),
-                        { M::Item( 'T', _( "Cu&t" ), ACTIONS::cut ), M::Item( 'C', _( "&Copy" ), ACTIONS::copy ),
-                          M::Item( 'P', _( "&Paste" ), ACTIONS::paste ),
-                          M::Slot( _( "Edit &Advanced Config..." ), KICAD_MANAGER_MENU_SLOT::EDIT_ADVANCED_CONFIG ) } );
+    M edit = M::Submenu(
+            'E', _( "&Edit" ),
+            { M::Item( 'T', _( "Cu&t" ), ACTIONS::cut ), M::Item( 'C', _( "&Copy" ), ACTIONS::copy ),
+              M::Item( 'P', _( "&Paste" ), ACTIONS::paste ),
+              M::Slot( 'A', _( "Edit &Advanced Config..." ), KICAD_MANAGER_MENU_SLOT::EDIT_ADVANCED_CONFIG ) } );
 
 #ifdef __APPLE__
-    const wxString projectDirectoryLabel = _( "Reveal Project in &Finder" );
+    const wxUniChar projectDirectoryKey = 'F';
+    const wxString  projectDirectoryLabel = _( "Reveal Project in &Finder" );
 #else
-    const wxString projectDirectoryLabel = _( "&Browse Project Files" );
+    const wxUniChar projectDirectoryKey = 'B';
+    const wxString  projectDirectoryLabel = _( "&Browse Project Files" );
 #endif
 
     M view = M::Submenu(
@@ -96,7 +98,7 @@ MENU_DEF KicadManagerMenuBar()
                             M::CheckItem( 'V', _( "&Version Control" ), ACTIONS::showGitCommitPane ) } ),
               M::Separator(), M::Item( 'R', _( "&Refresh" ), ACTIONS::zoomRedraw ), M::Separator(),
               M::Item( 'T', _( "Open &Text Editor" ), KICAD_MANAGER_ACTIONS::openTextEditor ),
-              M::Item( projectDirectoryLabel, KICAD_MANAGER_ACTIONS::openProjectDirectory ),
+              M::Item( projectDirectoryKey, projectDirectoryLabel, KICAD_MANAGER_ACTIONS::openProjectDirectory ),
               // macOS puts its own items into this menu after ours, so the separator is needed there only
               M::Separator().When(
                       []()
@@ -115,8 +117,8 @@ MENU_DEF KicadManagerMenuBar()
               M::Item( 'D', _( "&Drawing Sheet Editor" ), KICAD_MANAGER_ACTIONS::editDrawingSheet ),
               M::Item( 'M', _( "Plugin and Content &Manager" ), KICAD_MANAGER_ACTIONS::showPluginManager ),
               M::Separator(),
-              M::Slot( _( "Compare Project &Branches..." ), KICAD_MANAGER_MENU_SLOT::COMPARE_PROJECT_BRANCHES ),
-              M::Slot( _( "Edit &Local File..." ), KICAD_MANAGER_MENU_SLOT::EDIT_LOCAL_FILE ) } );
+              M::Slot( 'B', _( "Compare Project &Branches..." ), KICAD_MANAGER_MENU_SLOT::COMPARE_PROJECT_BRANCHES ),
+              M::Slot( 'L', _( "Edit &Local File..." ), KICAD_MANAGER_MENU_SLOT::EDIT_LOCAL_FILE ) } );
 
     M preferences =
             M::Submenu( 'P', _( "&Preferences" ),

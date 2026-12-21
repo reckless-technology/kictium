@@ -67,10 +67,10 @@ static POLYGON_POURS::COUNTS poursOf( TOOL_MANAGER* aToolManager )
 
 /// A Tools > Polygon Pours entry whose caption carries \a aCaption's count, and which is greyed while the count of
 /// \a aActsOn is zero.
-static MENU_DEF pourItem( const wxString& aLabel, const TOOL_ACTION&                  aAction,
+static MENU_DEF pourItem( wxUniChar aKey, const wxString& aLabel, const TOOL_ACTION& aAction,
                           wxString ( *aCaption )( const POLYGON_POURS::COUNTS& ), int POLYGON_POURS::COUNTS::* aActsOn )
 {
-    return MENU_DEF::Item( aLabel, aAction )
+    return MENU_DEF::Item( aKey, aLabel, aAction )
             .WithCaption(
                     [aCaption]( TOOL_MANAGER* aMgr )
                     {
@@ -89,20 +89,21 @@ static MENU_DEF PolygonPoursMenu()
     using M = MENU_DEF;
     using COUNTS = POLYGON_POURS::COUNTS;
 
-    return M::Submenu(
-            'G', _( "Poly&gon Pours" ),
-            { M::Item( 'M', _( "Polygon &Manager..." ), PCB_ACTIONS::zonesManager ), M::Separator(),
-              pourItem( _( "S&helve" ), PCB_ACTIONS::zoneShelve, POLYGON_POURS::ShelveCaption, &COUNTS::m_shelvable ),
-              pourItem( _( "R&estore" ), PCB_ACTIONS::zoneRestore, POLYGON_POURS::RestoreCaption, &COUNTS::m_shelved ),
-              M::Separator(),
-              pourItem( _( "&Repour Selected" ), PCB_ACTIONS::zoneFill, POLYGON_POURS::RepourSelectedCaption,
-                        &COUNTS::m_selected ),
-              pourItem( _( "Repour &All" ), PCB_ACTIONS::zoneFillAll, POLYGON_POURS::RepourAllCaption,
-                        &COUNTS::m_shelvable ),
-              pourItem( _( "Repour &Violating" ), PCB_ACTIONS::zoneFillViolating, POLYGON_POURS::RepourViolatingCaption,
-                        &COUNTS::m_violating ),
-              pourItem( _( "Repour M&odified" ), PCB_ACTIONS::zoneFillModified, POLYGON_POURS::RepourModifiedCaption,
-                        &COUNTS::m_modified ) } );
+    return M::Submenu( 'G', _( "Poly&gon Pours" ),
+                       { M::Item( 'M', _( "Polygon &Manager..." ), PCB_ACTIONS::zonesManager ), M::Separator(),
+                         pourItem( 'H', _( "S&helve" ), PCB_ACTIONS::zoneShelve, POLYGON_POURS::ShelveCaption,
+                                   &COUNTS::m_shelvable ),
+                         pourItem( 'E', _( "R&estore" ), PCB_ACTIONS::zoneRestore, POLYGON_POURS::RestoreCaption,
+                                   &COUNTS::m_shelved ),
+                         M::Separator(),
+                         pourItem( 'R', _( "&Repour Selected" ), PCB_ACTIONS::zoneFill,
+                                   POLYGON_POURS::RepourSelectedCaption, &COUNTS::m_selected ),
+                         pourItem( 'A', _( "Repour &All" ), PCB_ACTIONS::zoneFillAll, POLYGON_POURS::RepourAllCaption,
+                                   &COUNTS::m_shelvable ),
+                         pourItem( 'V', _( "Repour &Violating" ), PCB_ACTIONS::zoneFillViolating,
+                                   POLYGON_POURS::RepourViolatingCaption, &COUNTS::m_violating ),
+                         pourItem( 'O', _( "Repour M&odified" ), PCB_ACTIONS::zoneFillModified,
+                                   POLYGON_POURS::RepourModifiedCaption, &COUNTS::m_modified ) } );
 }
 
 
@@ -113,7 +114,7 @@ MENU_DEF PcbPlaceMenu()
     M constraints = M::Submenu( 'N', _( "Co&nstraints" ), {} );
 
     for( const TOOL_ACTION* action : PCB_ACTIONS::ConstraintAddActions() )
-        constraints.m_children.push_back( M::Item( action->GetFriendlyName(), *action ) );
+        constraints.m_children.push_back( M::Item( action->GetFriendlyName(), *action ).Generated() );
 
     constraints.m_children.push_back( M::Separator() );
     constraints.m_children.push_back( M::Item( 'R', _( "&Remove Constraints" ), PCB_ACTIONS::removeConstraints ) );
@@ -182,11 +183,11 @@ MENU_DEF PcbPlaceMenu()
 
 namespace
 {
-MENU_DEF buildPcbAlignMenu( const wxString& aLabel )
+MENU_DEF buildPcbAlignMenu( wxUniChar aKey, const wxString& aLabel )
 {
     using M = MENU_DEF;
 
-    return M::Submenu( aLabel,
+    return M::Submenu( aKey, aLabel,
                        { M::Item( 'L', _( "&Left" ), PCB_ACTIONS::alignLeft ),
                          M::Item( 'R', _( "&Right" ), PCB_ACTIONS::alignRight ),
                          M::Item( 'T', _( "&Top" ), PCB_ACTIONS::alignTop ),
@@ -202,32 +203,33 @@ MENU_DEF buildPcbAlignMenu( const wxString& aLabel )
 namespace
 {
 /// Edit > DeSelect: the menu is reached by X, and its keys-only copy by E (Altium's E E)
-MENU_DEF buildPcbDeselectMenu( const wxString& aLabel )
+MENU_DEF buildPcbDeselectMenu( wxUniChar aKey, const wxString& aLabel )
 {
     using M = MENU_DEF;
 
-    return M::Submenu( aLabel, { M::Item( 'E', _( "Lasso D&eselect" ), PCB_ACTIONS::deselectLasso ),
-                                 M::Item( 'I', _( "&Inside Area" ), PCB_ACTIONS::deselectInsideArea ),
-                                 M::Item( 'O', _( "&Outside Area" ), PCB_ACTIONS::deselectOutsideArea ),
-                                 M::Item( 'L', _( "Touching &Line" ), PCB_ACTIONS::deselectTouchingLine ),
-                                 M::Item( 'R', _( "Touching &Rectangle" ), PCB_ACTIONS::deselectTouchingRectangle ),
-                                 M::Item( 'A', _( "&All" ), ACTIONS::unselectAll ), M::Separator(),
-                                 M::Item( 'Y', _( "All on La&yer" ), PCB_ACTIONS::deselectAllOnLayer ),
-                                 M::Item( 'F', _( "&Free Objects" ), PCB_ACTIONS::deselectFreeObjects ), M::Separator(),
-                                 M::Item( 'T', _( "&Toggle Selection" ), PCB_ACTIONS::toggleSelection ) } );
+    return M::Submenu( aKey, aLabel,
+                       { M::Item( 'E', _( "Lasso D&eselect" ), PCB_ACTIONS::deselectLasso ),
+                         M::Item( 'I', _( "&Inside Area" ), PCB_ACTIONS::deselectInsideArea ),
+                         M::Item( 'O', _( "&Outside Area" ), PCB_ACTIONS::deselectOutsideArea ),
+                         M::Item( 'L', _( "Touching &Line" ), PCB_ACTIONS::deselectTouchingLine ),
+                         M::Item( 'R', _( "Touching &Rectangle" ), PCB_ACTIONS::deselectTouchingRectangle ),
+                         M::Item( 'A', _( "&All" ), ACTIONS::unselectAll ), M::Separator(),
+                         M::Item( 'Y', _( "All on La&yer" ), PCB_ACTIONS::deselectAllOnLayer ),
+                         M::Item( 'F', _( "&Free Objects" ), PCB_ACTIONS::deselectFreeObjects ), M::Separator(),
+                         M::Item( 'T', _( "&Toggle Selection" ), PCB_ACTIONS::toggleSelection ) } );
 }
 } // namespace
 
 
-MENU_DEF PcbDeselectMenu( const wxString& aLabel )
+MENU_DEF PcbDeselectMenu( wxUniChar aKey, const wxString& aLabel )
 {
-    return buildPcbDeselectMenu( aLabel );
+    return buildPcbDeselectMenu( aKey, aLabel );
 }
 
 
 MENU_DEF PcbAlignMenu()
 {
-    return buildPcbAlignMenu( _( "&Align" ) );
+    return buildPcbAlignMenu( 'A', _( "&Align" ) );
 }
 
 
@@ -235,7 +237,7 @@ MENU_DEF PcbAlignKeysMenu()
 {
     // Altium's Edit > Align is reached by E G; the menu is Edit > Align (E A, also the A popup), so this is the same
     // entries again under G, for the keys only
-    return buildPcbAlignMenu( _( "Ali&gn" ) ).KeyOnly();
+    return buildPcbAlignMenu( 'G', _( "Ali&gn" ) ).KeyOnly();
 }
 
 
@@ -260,7 +262,7 @@ MENU_DEF PcbMenuBar()
                               {
                                   return Kiface().IsSingle();
                               } ),
-              M::Slot( _( "Open &Recent" ), PCB_MENU_SLOT::OPEN_RECENT ),
+              M::Slot( 'R', _( "Open &Recent" ), PCB_MENU_SLOT::OPEN_RECENT ),
               M::Item( 'D', _( "Appen&d Board..." ), PCB_ACTIONS::appendBoard ),
               M::Item( 'M', _( "Co&mpare with File..." ), PCB_ACTIONS::compareBoardWithFile ),
               M::Item( 'Y', _( "Compare with Histor&y..." ), PCB_ACTIONS::compareBoardWithHistory ),
@@ -297,7 +299,7 @@ MENU_DEF PcbMenuBar()
                             M::Item( 'T', _( "S&TEP/GLB/BREP/XAO/PLY/STL..." ), PCB_ACTIONS::exportSTEP ),
                             M::Item( 'A', _( "Footprint &Association (.cmp) File..." ), PCB_ACTIONS::exportCmpFile ),
                             M::Item( 'H', _( "&Hyperlynx..." ), PCB_ACTIONS::exportHyperlynx ),
-                            M::Slot( _( "Netli&st..." ), PCB_MENU_SLOT::EXPORT_NETLIST ), M::Separator(),
+                            M::Slot( 'S', _( "Netli&st..." ), PCB_MENU_SLOT::EXPORT_NETLIST ), M::Separator(),
                             M::Item( 'F', _( "&Footprints..." ), PCB_ACTIONS::exportFootprints ) } ),
               M::Submenu( 'F', _( "&Fabrication Outputs" ),
                           { M::Item( 'G', _( "&Gerbers (.gbr)..." ), PCB_ACTIONS::generateGerbers ),
@@ -356,8 +358,8 @@ MENU_DEF PcbMenuBar()
                             M::Item( 'K', _( "All Loc&ked" ), PCB_ACTIONS::selectAllLocked ),
                             M::Item( 'G', _( "Off &Grid Pads" ), PCB_ACTIONS::selectOffGridPads ), M::Separator(),
                             M::Item( 'T', _( "&Toggle Selection" ), PCB_ACTIONS::toggleSelection ) } ),
-              buildPcbDeselectMenu( _( "DeSelect (&X)" ) ),
-              buildPcbDeselectMenu( _( "DeSelect (&E)" ) ).KeyOnly(),
+              buildPcbDeselectMenu( 'X', _( "DeSelect (&X)" ) ),
+              buildPcbDeselectMenu( 'E', _( "DeSelect (&E)" ) ).KeyOnly(),
               PcbAlignMenu(),
               PcbAlignKeysMenu(),
               M::Submenu( 'J', _( "&Jump" ),
@@ -501,7 +503,7 @@ MENU_DEF PcbMenuBar()
               M::Item( 'N', _( "Re-A&nnotate..." ), PCB_ACTIONS::boardReannotate ),
               M::Item( 'H', _( "Via Stitc&hing" ), PCB_ACTIONS::drawViaStitchArea ),
               M::Item( 'C', _( "&Cross Probe" ), PCB_ACTIONS::crossProbe ),
-              M::Item( _( "Cross Select Mode" ), ACTIONS::crossSelectMode ), M::Separator(),
+              M::Item( 'X', _( "Cross Select Mode" ), ACTIONS::crossSelectMode ), M::Separator(),
               M::Submenu( 'O', _( "Edit &Objects" ),
                           { M::Item( 'G', _( "Extend &Graphic" ), PCB_ACTIONS::extendGraphic ),
                             M::Item( 'T', _( "&Trim Graphic" ), PCB_ACTIONS::trimGraphic ),

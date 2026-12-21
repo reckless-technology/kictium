@@ -53,13 +53,14 @@ MENU_DEF syntheticBar()
     using M = MENU_DEF;
 
     return M::Submenu( wxEmptyString,
-                       { M::Submenu( wxS( "&Edit" ),
-                                     { M::Item( wxS( "&Undo" ), ACTIONS::undo ),
-                                       M::Item( wxS( "&Redo" ), ACTIONS::redo ), M::Separator(),
-                                       M::Submenu( wxS( "&More" ), { M::Item( wxS( "Cu&t" ), ACTIONS::cut ),
-                                                                     M::CheckItem( wxS( "&Copy" ), ACTIONS::copy ) } ),
-                                       M::Slot( wxS( "&Language" ), "languages" ) } ),
-                         M::Submenu( wxS( "&View" ), { M::Item( wxS( "Zoom &In" ), ACTIONS::zoomIn ) } ) } );
+                       { M::Submenu( 'E', wxS( "&Edit" ),
+                                     { M::Item( 'U', wxS( "&Undo" ), ACTIONS::undo ),
+                                       M::Item( 'R', wxS( "&Redo" ), ACTIONS::redo ), M::Separator(),
+                                       M::Submenu( 'M', wxS( "&More" ),
+                                                   { M::Item( 'T', wxS( "Cu&t" ), ACTIONS::cut ),
+                                                     M::CheckItem( 'C', wxS( "&Copy" ), ACTIONS::copy ) } ),
+                                       M::Slot( 'L', wxS( "&Language" ), "languages" ) } ),
+                         M::Submenu( 'V', wxS( "&View" ), { M::Item( 'I', wxS( "Zoom &In" ), ACTIONS::zoomIn ) } ) } );
 }
 } // namespace
 
@@ -125,33 +126,33 @@ BOOST_AUTO_TEST_CASE( AnEntryThatIsNotThereTakesNoKeyFromOneThatIs )
     // Rules and Redefine share R, as in Board Planning Mode: one is built at a time, so they do not clash
     bool isPlanning = false;
 
-    MENU_DEF bar =
-            M::Submenu( wxEmptyString, { M::Submenu( wxS( "&Design" ), { M::Item( wxS( "&Redefine" ), ACTIONS::undo )
-                                                                                 .When(
-                                                                                         [&]()
-                                                                                         {
-                                                                                             return isPlanning;
-                                                                                         } ),
-                                                                         M::Item( wxS( "&Rules" ), ACTIONS::redo )
-                                                                                 .When(
-                                                                                         [&]()
-                                                                                         {
-                                                                                             return !isPlanning;
-                                                                                         } ) } ) } );
+    MENU_DEF bar = M::Submenu( wxEmptyString, { M::Submenu( 'D', wxS( "&Design" ),
+                                                            { M::Item( 'R', wxS( "&Redefine" ), ACTIONS::undo )
+                                                                      .When(
+                                                                              [&]()
+                                                                              {
+                                                                                  return isPlanning;
+                                                                              } ),
+                                                              M::Item( 'R', wxS( "&Rules" ), ACTIONS::redo )
+                                                                      .When(
+                                                                              [&]()
+                                                                              {
+                                                                                  return !isPlanning;
+                                                                              } ) } ) } );
 
     BOOST_CHECK( bar.DuplicateKeys().empty() );
     isPlanning = true;
     BOOST_CHECK( bar.DuplicateKeys().empty() );
 
     // Both there: a clash
-    MENU_DEF both = M::Submenu( wxEmptyString,
-                                { M::Submenu( wxS( "&Design" ), { M::Item( wxS( "&Redefine" ), ACTIONS::undo )
-                                                                          .When(
-                                                                                  [&]()
-                                                                                  {
-                                                                                      return true;
-                                                                                  } ),
-                                                                  M::Item( wxS( "&Rules" ), ACTIONS::redo ) } ) } );
+    MENU_DEF both = M::Submenu( wxEmptyString, { M::Submenu( 'D', wxS( "&Design" ),
+                                                             { M::Item( 'R', wxS( "&Redefine" ), ACTIONS::undo )
+                                                                       .When(
+                                                                               [&]()
+                                                                               {
+                                                                                   return true;
+                                                                               } ),
+                                                               M::Item( 'R', wxS( "&Rules" ), ACTIONS::redo ) } ) } );
 
     BOOST_CHECK_EQUAL( both.DuplicateKeys().size(), 1u );
 }
@@ -162,12 +163,12 @@ BOOST_AUTO_TEST_CASE( ADuplicateKeyIsFoundAtEveryLevel )
     using M = MENU_DEF;
 
     // The two entries of the submenu share U, and the two menus of the bar share E
-    MENU_DEF bar =
-            M::Submenu( wxEmptyString,
-                        { M::Submenu( wxS( "&Edit" ),
-                                      { M::Submenu( wxS( "&Sub" ), { M::Item( wxS( "&Undo" ), ACTIONS::undo ),
-                                                                     M::Item( wxS( "Red&u" ), ACTIONS::redo ) } ) } ),
-                          M::Submenu( wxS( "&Extra" ), { M::Item( wxS( "&Cut" ), ACTIONS::cut ) } ) } );
+    MENU_DEF bar = M::Submenu(
+            wxEmptyString, { M::Submenu( 'E', wxS( "&Edit" ),
+                                         { M::Submenu( 'S', wxS( "&Sub" ),
+                                                       { M::Item( 'U', wxS( "&Undo" ), ACTIONS::undo ),
+                                                         M::Item( 'U', wxS( "Red&u" ), ACTIONS::redo ) } ) } ),
+                             M::Submenu( 'E', wxS( "&Extra" ), { M::Item( 'C', wxS( "&Cut" ), ACTIONS::cut ) } ) } );
 
     std::vector<wxString> messages = bar.DuplicateKeys();
 
@@ -193,9 +194,10 @@ BOOST_AUTO_TEST_CASE( AnActionThatIsNotRegisteredIsNamedOrDescribed )
 
     UNREGISTERED_ACTION unregistered;
 
-    MENU_DEF bar = M::Submenu( wxEmptyString, { M::Submenu( wxS( "&Edit" ), { M::Item( wxS( "&Undo" ), ACTIONS::undo ),
-                                                                              M::Item( wxS( "&Ghost" ), unregistered ),
-                                                                              M::Submenu( wxS( "&Empty" ), {} ) } ) } );
+    MENU_DEF bar = M::Submenu( wxEmptyString, { M::Submenu( 'E', wxS( "&Edit" ),
+                                                            { M::Item( 'U', wxS( "&Undo" ), ACTIONS::undo ),
+                                                              M::Item( 'G', wxS( "&Ghost" ), unregistered ),
+                                                              M::Submenu( 'E', wxS( "&Empty" ), {} ) } ) } );
 
     std::vector<wxString> messages = bar.UnresolvedActions( ACTION_MANAGER::GetActionList() );
 
@@ -329,8 +331,9 @@ BOOST_AUTO_TEST_CASE( ASlotNoFillerFillsIsReported )
     ACTION_MANAGER actionManager( nullptr );
 
     const MENU_DEF menu =
-            M::Submenu( wxS( "&File" ), { M::Item( wxS( "&Undo" ), ACTIONS::undo ), M::Slot( wxS( "&Known" ), "known" ),
-                                          M::Slot( wxS( "&Unknown" ), "unknown" ) } );
+            M::Submenu( 'F', wxS( "&File" ),
+                        { M::Item( 'U', wxS( "&Undo" ), ACTIONS::undo ), M::Slot( 'K', wxS( "&Known" ), "known" ),
+                          M::Slot( 'U', wxS( "&Unknown" ), "unknown" ) } );
 
     std::vector<std::string> asked;
 
@@ -346,7 +349,7 @@ BOOST_AUTO_TEST_CASE( ASlotNoFillerFillsIsReported )
     };
 
     // Every slot is filled: no report
-    const MENU_DEF               known = M::Submenu( wxS( "&File" ), { M::Slot( wxS( "&Known" ), "known" ) } );
+    const MENU_DEF known = M::Submenu( 'F', wxS( "&File" ), { M::Slot( 'K', wxS( "&Known" ), "known" ) } );
     std::unique_ptr<ACTION_MENU> filled( BuildActionMenu( known, nullptr, fillKnown ) );
     BOOST_CHECK_EQUAL( filled->GetMenuItemCount(), 1u );
 
@@ -394,13 +397,14 @@ BOOST_AUTO_TEST_CASE( AnEntryThatIsNotAvailableIsLeftOut )
 
     bool isOn = false;
 
-    MENU_DEF menu = M::Submenu( wxS( "&Test" ),
-                                { M::Item( wxS( "&Undo" ), ACTIONS::undo ), M::Item( wxS( "&Redo" ), ACTIONS::redo )
-                                                                                    .When(
-                                                                                            [&]()
-                                                                                            {
-                                                                                                return isOn;
-                                                                                            } ) } );
+    MENU_DEF menu =
+            M::Submenu( 'T', wxS( "&Test" ),
+                        { M::Item( 'U', wxS( "&Undo" ), ACTIONS::undo ), M::Item( 'R', wxS( "&Redo" ), ACTIONS::redo )
+                                                                                 .When(
+                                                                                         [&]()
+                                                                                         {
+                                                                                             return isOn;
+                                                                                         } ) } );
 
     std::unique_ptr<ACTION_MENU> off( BuildActionMenu( menu, nullptr ) );
     BOOST_CHECK_EQUAL( off->GetMenuItemCount(), 1u );
@@ -422,12 +426,13 @@ BOOST_AUTO_TEST_CASE( AKeyOnlyEntryIsInTheTreeAndInNoMenu )
     // The tree: what the engine and the tests read
     MENU_DEF bar = M::Submenu(
             wxEmptyString,
-            { M::Submenu( wxS( "&Test" ),
-                          { M::Item( wxS( "&Undo" ), ACTIONS::undo ),
-                            M::Item( wxS( "&Redo" ), ACTIONS::redo ).KeyOnly(),
-                            M::Submenu( wxS( "&Hidden" ), { M::Item( wxS( "&Cut" ), ACTIONS::cut ) } ).KeyOnly(),
-                            M::Item( wxS( "Zoom &In" ), ACTIONS::zoomInCenter ).ByKey( ACTIONS::zoomIn ) } ),
-              M::Submenu( wxS( "&Popup" ), { M::Item( wxS( "&Find" ), ACTIONS::find ) } ).KeyOnly() } );
+            { M::Submenu(
+                      'T', wxS( "&Test" ),
+                      { M::Item( 'U', wxS( "&Undo" ), ACTIONS::undo ),
+                        M::Item( 'R', wxS( "&Redo" ), ACTIONS::redo ).KeyOnly(),
+                        M::Submenu( 'H', wxS( "&Hidden" ), { M::Item( 'C', wxS( "&Cut" ), ACTIONS::cut ) } ).KeyOnly(),
+                        M::Item( 'I', wxS( "Zoom &In" ), ACTIONS::zoomInCenter ).ByKey( ACTIONS::zoomIn ) } ),
+              M::Submenu( 'P', wxS( "&Popup" ), { M::Item( 'F', wxS( "&Find" ), ACTIONS::find ) } ).KeyOnly() } );
 
     BOOST_CHECK( bar.Contains( ACTIONS::redo ) );
     BOOST_CHECK( bar.Contains( ACTIONS::cut ) );
@@ -444,16 +449,17 @@ BOOST_AUTO_TEST_CASE( AKeyOnlyEntryIsInTheTreeAndInNoMenu )
     BOOST_CHECK( bar.m_children[0].m_children[1].m_isKeyOnly );
 
     // The mnemonic of a key-only entry counts for duplicates, so the engine never has two ways to a letter
-    MENU_DEF twin = M::Submenu(
-            wxEmptyString, { M::Submenu( wxS( "&Test" ), { M::Item( wxS( "&Undo" ), ACTIONS::undo ),
-                                                           M::Item( wxS( "&Under" ), ACTIONS::redo ).KeyOnly() } ) } );
+    MENU_DEF twin =
+            M::Submenu( wxEmptyString, { M::Submenu( 'T', wxS( "&Test" ),
+                                                     { M::Item( 'U', wxS( "&Undo" ), ACTIONS::undo ),
+                                                       M::Item( 'U', wxS( "&Under" ), ACTIONS::redo ).KeyOnly() } ) } );
     BOOST_CHECK_EQUAL( twin.DuplicateKeys().size(), 1u );
 
     // An action the key sequence runs must be registered too
     UNREGISTERED_ACTION unregistered;
     MENU_DEF            faulty = M::Submenu(
-            wxEmptyString,
-            { M::Submenu( wxS( "&Test" ), { M::Item( wxS( "&Undo" ), ACTIONS::undo ).ByKey( unregistered ) } ) } );
+            wxEmptyString, { M::Submenu( 'T', wxS( "&Test" ),
+                                         { M::Item( 'U', wxS( "&Undo" ), ACTIONS::undo ).ByKey( unregistered ) } ) } );
 
     std::vector<wxString> messages = faulty.UnresolvedActions( ACTION_MANAGER::GetActionList() );
 
@@ -500,21 +506,22 @@ BOOST_AUTO_TEST_CASE( TheConditionalMenuKeepsEachEntrysCondition )
 
     bool isRedoShown = false;
 
-    MENU_DEF tree = M::Submenu( wxS( "&Test" ),
-                                { M::Item( wxS( "&Undo" ), ACTIONS::undo ),
-                                  M::Item( wxS( "&Redo" ), ACTIONS::redo,
-                                           [&]( const SELECTION& )
-                                           {
-                                               return isRedoShown;
-                                           } ),
-                                  M::Separator(),
-                                  M::Submenu( wxS( "&More" ),
-                                              []( const SELECTION& )
-                                              {
-                                                  return false;
-                                              },
-                                              { M::Item( wxS( "Cu&t" ), ACTIONS::cut ) } ),
-                                  M::Submenu( wxS( "&Other" ), { M::CheckItem( wxS( "&Copy" ), ACTIONS::copy ) } ) } );
+    MENU_DEF tree = M::Submenu(
+            'T', wxS( "&Test" ),
+            { M::Item( 'U', wxS( "&Undo" ), ACTIONS::undo ),
+              M::Item( wxS( "&Redo" ), ACTIONS::redo,
+                       [&]( const SELECTION& )
+                       {
+                           return isRedoShown;
+                       } ),
+              M::Separator(),
+              M::Submenu( wxS( "&More" ),
+                          []( const SELECTION& )
+                          {
+                              return false;
+                          },
+                          { M::Item( 'T', wxS( "Cu&t" ), ACTIONS::cut ) } ),
+              M::Submenu( 'O', wxS( "&Other" ), { M::CheckItem( 'C', wxS( "&Copy" ), ACTIONS::copy ) } ) } );
 
     std::unique_ptr<CONDITIONAL_MENU> menu( BuildConditionalMenu( tree, nullptr ) );
     SELECTION                         selection;
@@ -594,7 +601,7 @@ BOOST_AUTO_TEST_CASE( PreferencesAtTheEndOfToolsIsKeyOnlyOnMacOS )
     using M = MENU_DEF;
 
     M separator = M::Separator().When( M::IsNotMacOS );
-    M item = M::Slot( wxS( "&Preferences..." ), "preferences" ).KeyOnlyOnMacOS();
+    M item = M::Slot( 'P', wxS( "&Preferences..." ), "preferences" ).KeyOnlyOnMacOS();
 
 #ifdef __WXMAC__
     BOOST_CHECK( !M::IsNotMacOS() );
@@ -612,23 +619,28 @@ BOOST_AUTO_TEST_CASE( PreferencesAtTheEndOfToolsIsKeyOnlyOnMacOS )
 }
 
 
-BOOST_AUTO_TEST_CASE( AnEntrysKeyIsTheOneItGivesElseTheLetterItsLabelMarks )
+BOOST_AUTO_TEST_CASE( AnEntrysKeyIsTheOneItGives )
 {
     using M = MENU_DEF;
 
     BOOST_CHECK( M::Item( 'r', wxS( "&Run" ), ACTIONS::undo ).Key() == 'R' ); // given in either case, read upper
     BOOST_CHECK( M::Item( 'S', wxS( "&Run" ), ACTIONS::undo ).Key() == 'S' ); // the given key wins over the label
-    BOOST_CHECK( M::Item( wxS( "&Run" ), ACTIONS::undo ).Key() == 'R' );      // none given: the label's, for now
+    BOOST_CHECK( M::Item( wxS( "&Run" ), ACTIONS::undo ).Key() == 0 );        // none given: none, whatever it marks
+    BOOST_CHECK( M::Item( wxS( "&Run" ), ACTIONS::undo ).Mnemonic() == 'R' );
     BOOST_CHECK( M::Item( wxS( "Run" ), ACTIONS::undo ).Key() == 0 );
     BOOST_CHECK( M::CheckItem( 'V', wxS( "x" ), ACTIONS::copy ).Key() == 'V' );
     BOOST_CHECK( M::CheckItem( 'V', wxS( "x" ), ACTIONS::copy ).m_isCheck );
-    BOOST_CHECK( M::Submenu( 'F', wxS( "x" ), { M::Item( wxS( "&Undo" ), ACTIONS::undo ) } ).Key() == 'F' );
+    BOOST_CHECK( M::Submenu( 'F', wxS( "x" ), { M::Item( 'U', wxS( "&Undo" ), ACTIONS::undo ) } ).Key() == 'F' );
     BOOST_CHECK( M::Item( '3', wxS( "x" ), ACTIONS::undo ).Key() == '3' );
+    BOOST_CHECK( M::Slot( 'R', wxS( "Open &Recent" ), "recent" ).Key() == 'R' );
+    BOOST_CHECK( M::Slot( 'R', wxS( "Open &Recent" ), "recent" ).IsSlot() );
+    BOOST_CHECK( M::Slot( wxS( "Open &Recent" ), "recent" ).Key() == 0 );
 
     // The copies the tree is made of keep the key
     BOOST_CHECK( M::Item( 'Q', wxS( "x" ), ACTIONS::undo ).KeyOnly().Key() == 'Q' );
     BOOST_CHECK( M::Item( 'Q', wxS( "x" ), ACTIONS::undo ).ByKey( ACTIONS::redo ).Key() == 'Q' );
     BOOST_CHECK( M::Item( 'Q', wxS( "x" ), ACTIONS::undo ).When( M::IsNotMacOS ).Key() == 'Q' );
+    BOOST_CHECK( M::Item( 'Q', wxS( "x" ), ACTIONS::undo ).Generated().Key() == 'Q' );
 }
 
 
@@ -704,6 +716,50 @@ BOOST_AUTO_TEST_CASE( TheChecksReadTheKeyNotTheLabel )
 
     BOOST_REQUIRE_EQUAL( keyless.EntriesWithoutKey().size(), 1u );
     BOOST_CHECK( keyless.EntriesWithoutKey()[0].Contains( wxS( "Plain" ) ) );
+
+    // A label's marker is no key: an entry that marks a letter and gives no key has none
+    MENU_DEF marked = M::Submenu( wxEmptyString,
+                                  { M::Submenu( 'E', wxS( "x" ), { M::Item( wxS( "&Marked" ), ACTIONS::undo ) } ) } );
+
+    BOOST_REQUIRE_EQUAL( marked.EntriesWithoutKey().size(), 1u );
+    BOOST_CHECK( marked.EntriesWithoutKey()[0].Contains( wxS( "Marked" ) ) );
+
+    // A slot with a key clashes like any entry; one without is in no clash
+    MENU_DEF slots = M::Submenu( wxEmptyString, { M::Submenu( 'F', wxS( "x" ),
+                                                              { M::Item( 'R', wxS( "&Revert" ), ACTIONS::undo ),
+                                                                M::Slot( 'R', wxS( "Open &Recent" ), "recent" ),
+                                                                M::Slot( wxS( "&Revisions" ), "revisions" ) } ) } );
+
+    BOOST_REQUIRE_EQUAL( slots.DuplicateKeys().size(), 1u );
+    BOOST_CHECK( slots.DuplicateKeys()[0].Contains( wxS( "Open &Recent" ) ) );
+    BOOST_CHECK( !slots.DuplicateKeys()[0].Contains( wxS( "Revisions" ) ) );
+    BOOST_CHECK( slots.EntriesWithoutKey().empty() ); // a slot without a key waits for #975
+}
+
+
+BOOST_AUTO_TEST_CASE( AGeneratedEntryNeedsNoKey )
+{
+    using M = MENU_DEF;
+
+    // Entries made from data at run time, like Place > Constraints, take no key; the others still need one
+    M constraints = M::Submenu( 'N', wxS( "Co&nstraints" ), {} );
+    constraints.m_children.push_back( M::Item( wxS( "Parallel" ), ACTIONS::undo ).Generated() );
+    constraints.m_children.push_back( M::Item( wxS( "Plain" ), ACTIONS::redo ) );
+
+    MENU_DEF bar = M::Submenu( wxEmptyString, { M::Submenu( 'P', wxS( "&Place" ), { constraints } ) } );
+
+    std::vector<wxString> keyless = bar.EntriesWithoutKey();
+
+    BOOST_REQUIRE_EQUAL( keyless.size(), 1u );
+    BOOST_CHECK( keyless[0].Contains( wxS( "Plain" ) ) );
+
+    // Generated() changes nothing else about the entry
+    const MENU_DEF generated = M::Item( wxS( "Parallel" ), ACTIONS::undo ).Generated();
+
+    BOOST_CHECK( generated.m_isGenerated );
+    BOOST_CHECK( !M::Item( wxS( "Parallel" ), ACTIONS::undo ).m_isGenerated );
+    BOOST_CHECK( generated.m_action == &ACTIONS::undo );
+    BOOST_CHECK_EQUAL( generated.m_label, wxS( "Parallel" ) );
 }
 
 
@@ -715,17 +771,49 @@ BOOST_AUTO_TEST_CASE( ALabelThatDoesNotMarkItsKeyIsFound )
 
     MENU_DEF bar = M::Submenu( wxEmptyString,
                                { M::Submenu( 'E', wxS( "&Edit" ),
-                                             { M::Item( 'U', wxS( "&Undo" ), ACTIONS::undo ),  // marks its key
-                                               M::Item( 'X', wxS( "&Copy" ), ACTIONS::copy ),  // marks another
-                                               M::Item( 'Q', wxS( "Paste" ), ACTIONS::paste ), // lacks the letter
+                                             { M::Item( 'U', wxS( "&Undo" ), ACTIONS::undo ),          // marks its key
+                                               M::Item( 'X', wxS( "&Copy" ), ACTIONS::copy ),          // marks another
+                                               M::Item( 'S', wxS( "Paste Special" ), ACTIONS::paste ), // has it
                                                M::Separator(), M::Slot( wxS( "&Language" ), "languages" ) } ) } );
 
     std::vector<wxString> messages = bar.LabelsMarkTheirKeys();
 
     BOOST_REQUIRE_EQUAL( messages.size(), 2u );
     BOOST_CHECK( messages[0].Contains( wxS( "\"Copy (&X)\"" ) ) );
-    BOOST_CHECK( messages[1].Contains( wxS( "\"Paste (&Q)\"" ) ) );
+    BOOST_CHECK( messages[1].Contains( wxS( "\"Paste &Special\"" ) ) );
     BOOST_CHECK_EQUAL( MENU_TREE_CHECKS::KeyProblems( bar, 1 ).size(), 2u );
+}
+
+
+BOOST_AUTO_TEST_CASE( ALabelThatLacksItsKeysLetterIsShownWithTheKeyApart )
+{
+    using M = MENU_DEF;
+
+    // A key that is no letter of the label's words, like Cross Select Mode's X or Document Tabs' K (#975): the label
+    // marks nothing, and the menus show " (&K)" after it, so the label passes
+    MENU_DEF bar = M::Submenu( wxEmptyString,
+                               { M::Submenu( 'T', wxS( "&Tools" ),
+                                             { M::Item( 'X', wxS( "Cross Select Mode" ), ACTIONS::undo ),
+                                               M::Item( 'K', wxS( "Document Tabs\tCtrl+T" ), ACTIONS::redo ) } ) } );
+
+    BOOST_CHECK( bar.LabelsMarkTheirKeys().empty() );
+    BOOST_CHECK( MENU_TREE_CHECKS::KeyProblems( bar, 1 ).empty() );
+    BOOST_CHECK_EQUAL( bar.m_children[0].m_children[0].MarkedLabel( wxS( "Cross Select Mode" ) ),
+                       wxS( "Cross Select Mode (&X)" ) );
+    BOOST_CHECK_EQUAL( bar.m_children[0].m_children[1].MarkedLabel( wxS( "Document Tabs\tCtrl+T" ) ),
+                       wxS( "Document Tabs (&K)\tCtrl+T" ) );
+
+    // The letter in the label but unmarked, or another letter marked, is still found
+    MENU_DEF wrong =
+            M::Submenu( wxEmptyString, { M::Submenu( 'T', wxS( "&Tools" ),
+                                                     { M::Item( 'S', wxS( "Cross Select Mode" ), ACTIONS::undo ),
+                                                       M::Item( 'K', wxS( "&Document Tabs" ), ACTIONS::redo ) } ) } );
+
+    std::vector<wxString> messages = wrong.LabelsMarkTheirKeys();
+
+    BOOST_REQUIRE_EQUAL( messages.size(), 2u );
+    BOOST_CHECK( messages[0].Contains( wxS( "\"Cross &Select Mode\"" ) ) );
+    BOOST_CHECK( messages[1].Contains( wxS( "\"Document Tabs (&K)\"" ) ) );
 }
 
 
@@ -751,7 +839,8 @@ BOOST_AUTO_TEST_CASE( ATreeWithGivenKeysIsTypedAgainWithItsLabelsReplaced )
 {
     using M = MENU_DEF;
 
-    BOOST_CHECK( !MENU_TREE_CHECKS::HasGivenKeys( syntheticBar() ) );
+    BOOST_CHECK( !MENU_TREE_CHECKS::HasGivenKeys( M::Submenu(
+            wxEmptyString, { M::Submenu( wxS( "&Edit" ), { M::Item( wxS( "&Undo" ), ACTIONS::undo ) } ) } ) ) );
 
     MENU_DEF bar = M::Submenu( wxEmptyString, { M::Submenu( 'E', wxS( "&Edit" ),
                                                             { M::Item( 'U', wxS( "&Undo" ), ACTIONS::undo ),
@@ -766,7 +855,8 @@ BOOST_AUTO_TEST_CASE( ATreeWithGivenKeysIsTypedAgainWithItsLabelsReplaced )
     BOOST_CHECK( edit.Key() == 'E' );
     BOOST_CHECK_EQUAL( edit.m_children[0].m_label, wxS( "x" ) );
     BOOST_CHECK( edit.m_children[0].Key() == 'U' );
-    BOOST_CHECK_EQUAL( edit.m_children[1].m_label, wxS( "&Redo" ) ); // its key is still its label's
+    BOOST_CHECK_EQUAL( edit.m_children[1].m_label, wxS( "&Redo" ) ); // no key given: its label stays
+    BOOST_CHECK( edit.m_children[1].Key() == 0 );
 
     // A sequence through given keys runs its action, and runs it again in the replaced tree, where a key read from a
     // label would select nothing

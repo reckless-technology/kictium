@@ -52,13 +52,14 @@ class WX_MENUBAR;
  * An entry's key (Key()) selects it while the menu is open, and is the second key of a sequence in the key-sequence
  * engine. Keys are unique within a menu. The key belongs to the entry, not to its label: a translation or a new
  * wording moves the label's `&` marker but never the key, and the menus show the label with the marker put on the
- * key's letter (MarkedLabel(), #937). Until every tree gives its keys, an entry without one takes the letter its
- * label marks.
+ * key's letter (MarkedLabel(), #937), or with " (&K)" after the text when the label lacks the letter. Every menu-bar
+ * entry has a key but a generated one (Generated()) and the slots whose keys wait for #975; right-click menus carry
+ * none.
  */
 struct MENU_DEF
 {
     wxString              m_label;            ///< translated; an `&` in it marks a letter, Key() decides which
-    wxUniChar             m_key = 0;          ///< the entry's key; 0: the label's marker (Mnemonic()) for now
+    wxUniChar             m_key = 0;          ///< the entry's key, any case; 0: none
     const TOOL_ACTION*    m_action = nullptr; ///< a leaf's action
     std::vector<MENU_DEF> m_children;         ///< a submenu's entries
     /// The selections the entry applies to (right-click menus): in a right-click menu an entry that does not apply is
@@ -71,6 +72,10 @@ struct MENU_DEF
     /// An entry that exists for key sequences only: the menu builders leave it out, and the key-sequence engine reads
     /// it like any other (a second way to type an action, or a popup that has no place in the menu bar).
     bool m_isKeyOnly = false;
+
+    /// An entry made from data at run time (one per constraint action, say), whose label the tree does not choose: it
+    /// takes no key, and EntriesWithoutKey() leaves it out.
+    bool m_isGenerated = false;
 
     /// The action the key-sequence engine runs for this leaf when it differs from the menu's (a menu has no cursor, so
     /// its zoom is about the window center, and the key sequence's is about the cursor). Null: m_action.
@@ -117,6 +122,9 @@ struct MENU_DEF
     /// A named place the frame fills in. \a aLabel is the title of the submenu a frame may put there.
     static MENU_DEF Slot( const wxString& aLabel, const std::string& aSlot );
 
+    /// A slot with a key. Typing does not reach a slot yet (#975); its key keeps it in DuplicateKeys().
+    static MENU_DEF Slot( wxUniChar aKey, const wxString& aLabel, const std::string& aSlot );
+
     /// A copy of this node that is built only when \a aPredicate answers true.
     MENU_DEF When( const std::function<bool()>& aPredicate ) const;
 
@@ -126,6 +134,9 @@ struct MENU_DEF
 
     /// A copy of this node that only the key-sequence engine sees: no menu is built for it.
     MENU_DEF KeyOnly() const;
+
+    /// A copy of this node marked as made from data at run time (m_isGenerated).
+    MENU_DEF Generated() const;
 
     /**
      * On macOS wxWidgets moves a Preferences item into the application menu, so the one at the end of an editor's Tools
@@ -162,8 +173,8 @@ struct MENU_DEF
     wxUniChar Mnemonic() const;
 
     /**
-     * The entry's key, upper case: what selects it in its menu and in a key sequence. m_key when it is given, else the
-     * letter the label marks (Mnemonic()), until every tree gives its keys.
+     * The entry's key, upper case: what selects it in its menu and in a key sequence (m_key). The label's marker
+     * (Mnemonic()) has no say.
      *
      * @return 0 for an entry that has no key.
      */
@@ -200,13 +211,14 @@ struct MENU_DEF
      */
     std::vector<wxString> DuplicateKeys() const;
 
-    /// One message for each entry that is not a separator or a slot and has no key.
+    /// One message for each entry that is not a separator, a slot or generated (m_isGenerated) and has no key.
     std::vector<wxString> EntriesWithoutKey() const;
 
     /**
      * One message for each entry whose label a menu would show changed (MarkedLabel()): its `&` is on a letter other
-     * than its key, its key's letter is not in it, or it has no key and marks a letter. A source label that passes is
-     * shown as written; a translation that fails is still shown with the key marked.
+     * than its key, its key's letter is in it unmarked, or it has no key and marks a letter. A label that marks nothing
+     * and lacks its key's letter passes: it is shown with " (&K)" after it (Cross Select Mode). Any other label that
+     * passes is shown as written; a translation that fails is still shown with the key marked.
      */
     std::vector<wxString> LabelsMarkTheirKeys() const;
 

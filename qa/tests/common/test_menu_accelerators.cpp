@@ -154,9 +154,10 @@ ZOOM_ITEMS buildZoomItems()
 
     using M = MENU_DEF;
 
-    const MENU_DEF view = M::Submenu(
-            _( "&View" ), { M::Item( _( "Zoom &In" ), ACTIONS::zoomInCenter ).ByKey( ACTIONS::zoomIn ),
-                            M::Item( _( "Zoom &Out" ), ACTIONS::zoomOutCenter ).ByKey( ACTIONS::zoomOut ) } );
+    const MENU_DEF view =
+            M::Submenu( 'V', _( "&View" ),
+                        { M::Item( 'I', _( "Zoom &In" ), ACTIONS::zoomInCenter ).ByKey( ACTIONS::zoomIn ),
+                          M::Item( 'O', _( "Zoom &Out" ), ACTIONS::zoomOutCenter ).ByKey( ACTIONS::zoomOut ) } );
 
     std::unique_ptr<ACTION_MENU> menu( BuildActionMenu( view, tool ) );
     menu->UpdateAll();
@@ -288,9 +289,10 @@ BOOST_AUTO_TEST_CASE( ABuiltMenuAndItsSubmenuAlreadyHoldTheirKeys )
 
     using M = MENU_DEF;
 
-    const MENU_DEF view = M::Submenu(
-            _( "&View" ), { M::Item( _( "Zoom &In" ), ACTIONS::zoomIn ),
-                            M::Submenu( _( "&More" ), { M::Item( _( "Zoom &Out" ), ACTIONS::zoomOut ) } ) } );
+    const MENU_DEF view =
+            M::Submenu( 'V', _( "&View" ),
+                        { M::Item( 'I', _( "Zoom &In" ), ACTIONS::zoomIn ),
+                          M::Submenu( 'M', _( "&More" ), { M::Item( 'O', _( "Zoom &Out" ), ACTIONS::zoomOut ) } ) } );
 
     // No UpdateAll() and no wxEVT_MENU_OPEN: what the menu shows is what it was built with
     std::unique_ptr<ACTION_MENU> menu( BuildActionMenu( view, tool ) );
