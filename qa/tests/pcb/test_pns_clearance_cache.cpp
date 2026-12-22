@@ -64,7 +64,7 @@ int mm( double aMillimetres )
  */
 struct CLEARANCE_CACHE_FIXTURE
 {
-    CLEARANCE_CACHE_FIXTURE()
+    explicit CLEARANCE_CACHE_FIXTURE( const wxString& aMoreRules = wxEmptyString, bool aHasAreaRule = true )
     {
         m_board.SetCopperLayerCount( 2 );
 
@@ -107,9 +107,15 @@ struct CLEARANCE_CACHE_FIXTURE
 
         {
             wxFFile file( m_rulesFile.GetFullPath(), wxS( "w" ) );
-            file.Write( wxS(
-                    "(version 1)\n"
-                    "(rule \"slow\" (constraint clearance (min 1mm)) (condition \"A.intersectsArea('Slow')\"))\n" ) );
+            file.Write( wxS( "(version 1)\n" ) );
+
+            if( aHasAreaRule )
+            {
+                file.Write( wxS( "(rule \"slow\" (constraint clearance (min 1mm))"
+                                 " (condition \"A.intersectsArea('Slow')\"))\n" ) );
+            }
+
+            file.Write( aMoreRules );
         }
 
         settings.m_DRCEngine = std::make_shared<DRC_ENGINE>( &m_board, &settings );
@@ -154,6 +160,61 @@ struct CLEARANCE_CACHE_FIXTURE
     wxFileName                 m_rulesFile;
     PNS_KICAD_IFACE_BASE       m_iface;
     PNS::ROUTER                m_router;
+};
+
+/**
+ * The same board, where the clearance of a hole follows one thing of it that a rule reads: 1.2 mm in the area, 0.8 mm
+ * for a hole of 0.5 mm or more, 0.7 mm in a via of 1 mm or more; the last rule that fits wins
+ */
+struct HOLE_CLEARANCE_FIXTURE : public CLEARANCE_CACHE_FIXTURE
+{
+    HOLE_CLEARANCE_FIXTURE() :
+            CLEARANCE_CACHE_FIXTURE( wxS(
+                    "(rule \"wide via\" (constraint hole_clearance (min 0.7mm)) (condition \"A.Diameter >= 1mm\"))\n"
+                    "(rule \"large hole\" (constraint hole_clearance (min 0.8mm)) (condition \"A.Hole >= 0.5mm\"))\n"
+                    "(rule \"slow hole\" (constraint hole_clearance (min 1.2mm))"
+                    " (condition \"A.intersectsArea('Slow')\"))\n" ) )
+    {
+    }
+
+    /// With other rules, and no rule that reads the area
+    explicit HOLE_CLEARANCE_FIXTURE( const wxString& aRules ) :
+            CLEARANCE_CACHE_FIXTURE( aRules, false )
+    {
+    }
+
+    PNS_LAYER_RANGE layers() const
+    {
+        return PNS_LAYER_RANGE( m_iface.GetPNSLayerFromBoardLayer( F_Cu ), m_iface.GetPNSLayerFromBoardLayer( B_Cu ) );
+    }
+
+    /// A via of net 1 the router made, which has no board item
+    std::unique_ptr<PNS::VIA> makeVia( const VECTOR2I& aPosition, int aDiameter, int aDrill )
+    {
+        return std::make_unique<PNS::VIA>( aPosition, layers(), aDiameter, aDrill, m_nets[0] );
+    }
+
+    /// Check two holes' clearances, asked for in both orders
+    void checkInBothOrders( const PNS::ITEM* aFirst, double aFirstMm, const PNS::ITEM* aSecond, double aSecondMm )
+    {
+        BOOST_CHECK_EQUAL( clearance( *aFirst ), mm( aFirstMm ) );
+        BOOST_CHECK_EQUAL( clearance( *aSecond ), mm( aSecondMm ) );
+
+        m_router.GetWorld()->GetRuleResolver()->ClearCaches();
+
+        BOOST_CHECK_EQUAL( clearance( *aSecond ), mm( aSecondMm ) );
+        BOOST_CHECK_EQUAL( clearance( *aFirst ), mm( aFirstMm ) );
+    }
+};
+
+/// The rules read only the via's width, not an area, so the router remembers a hole's clearance by its properties
+struct VIA_WIDTH_RULE_FIXTURE : public HOLE_CLEARANCE_FIXTURE
+{
+    VIA_WIDTH_RULE_FIXTURE() :
+            HOLE_CLEARANCE_FIXTURE( wxS( "(rule \"wide via\" (constraint hole_clearance (min 0.7mm)) (condition "
+                                         "\"A.Diameter >= 1mm\"))\n" ) )
+    {
+    }
 };
 
 } // namespace
@@ -304,6 +365,71 @@ BOOST_AUTO_TEST_CASE( ViaClearanceDoesNotDependOnQueryOrder )
 
     BOOST_CHECK_EQUAL( clearance( outsideArea ), mm( 0.2 ) );
     BOOST_CHECK_EQUAL( clearance( inArea ), mm( 1 ) );
+}
+
+
+BOOST_AUTO_TEST_SUITE_END()
+
+
+/**
+ * The rules see a hole the router made where it is, with its own size and the width of the via it is in (#717).
+ */
+BOOST_FIXTURE_TEST_SUITE( PnsHoleClearance, HOLE_CLEARANCE_FIXTURE )
+
+
+BOOST_AUTO_TEST_CASE( AHoleIsSeenWhereItIs )
+{
+    std::unique_ptr<PNS::VIA> inArea = makeVia( VECTOR2I( mm( 25 ), mm( 25 ) ), mm( 0.6 ), mm( 0.3 ) );
+    std::unique_ptr<PNS::VIA> outsideArea = makeVia( VECTOR2I( mm( 25 ), mm( -25 ) ), mm( 0.6 ), mm( 0.3 ) );
+    const int                 elsewhere = clearance( *outsideArea->Hole() );
+
+    BOOST_CHECK_LT( elsewhere, mm( 0.7 ) );
+    checkInBothOrders( inArea->Hole(), 1.2, outsideArea->Hole(), pcbIUScale.IUTomm( elsewhere ) );
+}
+
+
+BOOST_AUTO_TEST_CASE( AHoleIsSeenWithItsOwnSize )
+{
+    std::unique_ptr<PNS::VIA> small = makeVia( VECTOR2I( mm( 25 ), mm( -25 ) ), mm( 1 ), mm( 0.3 ) );
+    std::unique_ptr<PNS::VIA> large = makeVia( VECTOR2I( mm( 25 ), mm( -25 ) ), mm( 1 ), mm( 0.5 ) );
+
+    checkInBothOrders( small->Hole(), 0.7, large->Hole(), 0.8 );
+}
+
+
+BOOST_AUTO_TEST_CASE( AHoleIsSeenInItsOwnVia )
+{
+    std::unique_ptr<PNS::VIA> narrow = makeVia( VECTOR2I( mm( 25 ), mm( -25 ) ), mm( 0.6 ), mm( 0.3 ) );
+    std::unique_ptr<PNS::VIA> wide = makeVia( VECTOR2I( mm( 25 ), mm( -25 ) ), mm( 1 ), mm( 0.3 ) );
+    const int                 inNarrow = clearance( *narrow->Hole() );
+
+    BOOST_CHECK_LT( inNarrow, mm( 0.7 ) );
+    checkInBothOrders( wide->Hole(), 0.7, narrow->Hole(), pcbIUScale.IUTomm( inNarrow ) );
+}
+
+
+/// The same where the clearance is remembered: two holes alike but for their vias do not share it
+BOOST_FIXTURE_TEST_CASE( AHolesClearanceIsRememberedWithItsViasWidth, VIA_WIDTH_RULE_FIXTURE )
+{
+    std::unique_ptr<PNS::VIA> narrow = makeVia( VECTOR2I( mm( 25 ), mm( -25 ) ), mm( 0.6 ), mm( 0.3 ) );
+    std::unique_ptr<PNS::VIA> wide = makeVia( VECTOR2I( mm( 25 ), mm( -25 ) ), mm( 1 ), mm( 0.3 ) );
+    const int                 inNarrow = clearance( *narrow->Hole() );
+
+    BOOST_CHECK_LT( inNarrow, mm( 0.7 ) );
+    checkInBothOrders( wide->Hole(), 0.7, narrow->Hole(), pcbIUScale.IUTomm( inNarrow ) );
+}
+
+
+/// A hole in no via is as wide as it is drilled, whatever via was asked about before it
+BOOST_AUTO_TEST_CASE( AHoleInNoViaHasItsOwnWidth )
+{
+    std::unique_ptr<PNS::VIA>  wide = makeVia( VECTOR2I( mm( 25 ), mm( -25 ) ), mm( 1 ), mm( 0.3 ) );
+    std::unique_ptr<PNS::HOLE> alone(
+            PNS::HOLE::MakeCircularHole( VECTOR2I( mm( 25 ), mm( -25 ) ), mm( 0.15 ), layers() ) );
+    alone->SetNet( m_nets[0] );
+
+    BOOST_CHECK_EQUAL( clearance( *wide->Hole() ), mm( 0.7 ) );
+    BOOST_CHECK_LT( clearance( *alone ), mm( 0.7 ) );
 }
 
 

@@ -129,6 +129,15 @@ struct hash<CLEARANCE_CACHE_KEY>
 } // namespace std
 
 
+/// The router's via that a hole is in, or null for any other item and for a hole of a pad
+static const PNS::VIA* getParentVia( const PNS::ITEM* aItem )
+{
+    const PNS::ITEM* parent = aItem->Kind() == PNS::ITEM::HOLE_T ? aItem->ParentPadVia() : nullptr;
+
+    return parent && parent->Kind() == PNS::ITEM::VIA_T ? static_cast<const PNS::VIA*>( parent ) : nullptr;
+}
+
+
 // Identifies a pair of items for the temporary clearance cache by their properties (net, layers,
 // kind) instead of their memory address. Items with the same properties get the same clearance
 // from the rules, so they share one cache entry.
@@ -231,6 +240,14 @@ struct TEMP_CLEARANCE_CACHE_KEY
         {
             const BOX2I box = aItem->Shape( -1 )->BBox();
             hash_combine( retval, box.GetX(), box.GetY(), box.GetWidth(), box.GetHeight() );
+
+            // The rules also see the width of the via the hole is in
+            if( const PNS::VIA* via = getParentVia( aItem ) )
+            {
+                for( int layer : via->UniqueShapeLayers() )
+                    hash_combine( retval, layer, via->Diameter( layer ) );
+            }
+
             break;
         }
 
@@ -682,21 +699,35 @@ BOARD_ITEM* PNS_PCBNEW_RULE_RESOLVER::getBoardItem( const PNS::ITEM* aItem, PCB_
         return &m_dummyArcs[aIdx];
 
     case PNS::ITEM::VIA_T:
-    case PNS::ITEM::HOLE_T:
+    {
+        const PNS::VIA* via = static_cast<const PNS::VIA*>( aItem );
+        int             layer = m_routerIface->GetPNSLayerFromBoardLayer( aBoardLayer );
+
         m_dummyVias[aIdx].SetLayer( aBoardLayer );
         m_dummyVias[aIdx].SetNet( static_cast<NETINFO_ITEM*>( aItem->Net() ) );
         m_dummyVias[aIdx].SetStart( aItem->Anchor( 0 ) );
-
-        if( aItem->Kind() == PNS::ITEM::VIA_T )
-        {
-            const PNS::VIA* via = static_cast<const PNS::VIA*>( aItem );
-            int             layer = m_routerIface->GetPNSLayerFromBoardLayer( aBoardLayer );
-
-            m_dummyVias[aIdx].SetWidth( aBoardLayer, via->Diameter( layer ) );
-            m_dummyVias[aIdx].SetDrill( via->Drill() );
-        }
-
+        m_dummyVias[aIdx].SetWidth( aBoardLayer, via->Diameter( layer ) );
+        m_dummyVias[aIdx].SetDrill( via->Drill() );
         return &m_dummyVias[aIdx];
+    }
+
+    case PNS::ITEM::HOLE_T:
+    {
+        // A hole has no anchor, so its place and size are its shape's. A rule that reads geometry sees the width too,
+        // and the last item to use this dummy left its own: it is the width of the via the hole is in, or else the
+        // hole's size
+        const BOX2I     box = aItem->Shape( -1 )->BBox();
+        const int       drill = static_cast<int>( std::min( box.GetWidth(), box.GetHeight() ) );
+        const PNS::VIA* via = getParentVia( aItem );
+        int             layer = m_routerIface->GetPNSLayerFromBoardLayer( aBoardLayer );
+
+        m_dummyVias[aIdx].SetLayer( aBoardLayer );
+        m_dummyVias[aIdx].SetNet( static_cast<NETINFO_ITEM*>( aItem->Net() ) );
+        m_dummyVias[aIdx].SetStart( box.GetCenter() );
+        m_dummyVias[aIdx].SetWidth( aBoardLayer, via ? via->Diameter( layer ) : drill );
+        m_dummyVias[aIdx].SetDrill( drill );
+        return &m_dummyVias[aIdx];
+    }
 
     case PNS::ITEM::SEGMENT_T:
     case PNS::ITEM::LINE_T:
