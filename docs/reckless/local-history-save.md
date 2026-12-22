@@ -83,7 +83,7 @@ The save itself, the autosave timer's one dispatch on the interface thread that 
 on the board below with the processor near 4 GHz (before #620). At a low clock it has no margin, even after #620 made
 the gathering of the project file's settings shorter: the worst steady save comes to 16.9 ms at 1.1 GHz after an item
 edit, where a frame is 16.7 ms, and to 14.9 ms after Board Setup's OK. The first save of a project with no history
-comes to 17.2 and 14.7 ms.
+comes to 17.2 and 14.7 ms. One save was measured over a frame at about 1.0 GHz, at 17.57 ms.
 
 **Windows 11, 6 cores and 12 threads, MSVC release build, the 89.6 MB board** (2026-12-11, #554). Seven runs, each one
 Board Setup opened and closed with OK (the whole board due again).
@@ -179,7 +179,18 @@ seven. Each figure is the median of the three launches, with their range:
 | Board Setup OK, first save | 19.5 ms (16.3 to 20.3) | 14.7 ms (14.7 to 15.1) | -25% |
 
 Over every steady save, 21 for each build and kind, the median fell by 15% for item edits and by 2% for Board Setup.
-So #620 makes the worst saves shorter and more even, but at a low clock a save still takes about a frame.
+
+As measured on the clock, with no conversion, one steady save after #620 was over a frame: 17.57 ms after Board Setup's
+OK, at 1.0 GHz, 13.33 ms of it the gathering. The longest steady saves in wall time:
+
+| | Before #620 | After |
+|---|---|---|
+| Item edit | 24.10 ms | 7.92 ms |
+| Board Setup OK | 21.13 ms | 17.57 ms |
+
+Every save over 13 ms ran at 0.9 to 1.33 GHz, a clock the processor chose itself. No item edit's save after #620 met so
+low a clock, so its 7.92 ms says nothing about one. So #620 makes the worst saves shorter and more even, but at a low
+clock a save can still miss a frame.
 
 A restore of the autosave taken after the first edit wrote a file identical, byte for byte and with its CRLF line
 endings, to the file File > Save wrote; before the ninth step's changes and after them.
