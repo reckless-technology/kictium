@@ -43,7 +43,7 @@ MENU_DEF SimulatorMenuBar()
                            M::Separator(),
                            M::Item( 'B', _( "Export Current Plot to Clip&board" ), SCH_ACTIONS::exportPlotToClipboard ),
                            M::Item( 'H', _( "Export Current Plot to Sc&hematic" ), SCH_ACTIONS::exportPlotToSchematic ),
-                           M::Separator(), M::Slot( _( "Close" ), SIMULATOR_MENU_SLOT::CLOSE ) } );
+                           M::Separator(), M::Slot( 'L', _( "Close" ), SIMULATOR_MENU_SLOT::CLOSE ) } );
 
     M view = M::Submenu( 'V', _( "&View" ),
                          { M::CheckItem( 'P', _( "Show Simulation Side &Panel" ), SCH_ACTIONS::toggleSimSidePanel ),
@@ -78,7 +78,7 @@ MENU_DEF SimulatorMenuBar()
 
     M preferences = M::Submenu( 'P', _( "&Preferences" ),
                                 { M::Item( 'P', _( "&Preferences..." ), ACTIONS::openPreferences ), M::Separator(),
-                                  M::Slot( _( "Language" ), SIMULATOR_MENU_SLOT::LANGUAGES ) } );
+                                  M::Slot( 'L', _( "Language" ), SIMULATOR_MENU_SLOT::LANGUAGES ) } );
 
     return M::Submenu( wxEmptyString, { file, view, simulation, preferences } );
 }

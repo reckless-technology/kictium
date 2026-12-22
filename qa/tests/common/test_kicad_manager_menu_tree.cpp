@@ -266,4 +266,13 @@ BOOST_AUTO_TEST_CASE( EveryRootOpensAMenuOnTheKeyTheTableBinds )
     }
 }
 
+
+BOOST_AUTO_TEST_CASE( EverySlotIsReachedByItsKeys )
+{
+    // Language is in Preferences, which no root opens here: its key works once that menu is open
+    MENU_TREE_CHECKS::ExpectNoProblems(
+            MENU_TREE_CHECKS::SlotProblems( KicadManagerMenuBar(), KicadManagerSequenceRoots(), 6, 1 ),
+            "a slot's key sequence does not reach it" );
+}
+
 BOOST_AUTO_TEST_SUITE_END()

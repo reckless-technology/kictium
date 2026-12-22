@@ -425,4 +425,11 @@ BOOST_AUTO_TEST_CASE( TheMenusAreTheOnesTheEditorHadBeforeAndNothingIsLost )
         BOOST_CHECK_MESSAGE( bar.Contains( *action ), action->GetName() << " is not in the symbol editor's tree" );
 }
 
+
+BOOST_AUTO_TEST_CASE( EverySlotIsReachedByItsKeys )
+{
+    MENU_TREE_CHECKS::ExpectNoProblems( MENU_TREE_CHECKS::SlotProblems( SymbolMenuBar(), SymbolSequenceRoots(), 3 ),
+                                        "a slot's key sequence does not reach it" );
+}
+
 BOOST_AUTO_TEST_SUITE_END()

@@ -155,14 +155,25 @@ BOOST_AUTO_TEST_CASE( AMistypedKeyClearsAndIsPassedOn )
     // With nothing pending, the next key is not the engine's either: it is dispatched as a hotkey
     BOOST_CHECK( engine.HandleKey( 'W', false ).m_outcome == OUTCOME::NOT_MINE );
 
-    // A separator, a slot and an entry that is not available are not entries to type
-    for( int key : { 'L', 'H' } )
-    {
-        engine = engineAt( 'P' );
-        BOOST_CHECK_MESSAGE( engine.HandleKey( key, false ).m_outcome == OUTCOME::NOT_MINE,
-                             "the key " << key << " selected an entry that is not there" );
-        BOOST_CHECK( !engine.IsPending() );
-    }
+    // An entry that is not available is not one to type
+    engine = engineAt( 'P' );
+    BOOST_CHECK( engine.HandleKey( 'H', false ).m_outcome == OUTCOME::NOT_MINE );
+    BOOST_CHECK( !engine.IsPending() );
+}
+
+
+BOOST_AUTO_TEST_CASE( ASlotsKeyAnswersTheSlotAndClears )
+{
+    KEY_SEQUENCE        engine = engineAt( 'P' );
+    KEY_SEQUENCE_RESULT result = engine.HandleKey( 'l', false );
+
+    // What fills the slot is the frame's, so the engine names it and runs nothing (#975)
+    BOOST_CHECK( result.m_outcome == OUTCOME::RUN_SLOT );
+    BOOST_CHECK( result.m_action == nullptr );
+    BOOST_REQUIRE( result.m_node );
+    BOOST_CHECK_EQUAL( result.m_node->m_slot, "languages" );
+    BOOST_CHECK( !engine.IsPending() );
+    BOOST_CHECK( engine.KeysTyped().IsEmpty() );
 }
 
 

@@ -46,14 +46,31 @@ wxString StripMnemonicMarkers( const wxString& aLabel )
 }
 
 
-std::vector<KEY_SEQUENCE_ROW> BuildKeySequenceRows( const MENU_DEF& aNode, const KEY_SEQUENCE_HOTKEY_TEXT& aHotkeyText )
+std::vector<KEY_SEQUENCE_ROW> BuildKeySequenceRows( const MENU_DEF& aNode, const KEY_SEQUENCE_HOTKEY_TEXT& aHotkeyText,
+                                                    const KEY_SEQUENCE_SLOT_ROW& aSlotRow )
 {
     std::vector<KEY_SEQUENCE_ROW> rows;
 
     for( const MENU_DEF& entry : aNode.m_children )
     {
-        if( entry.m_isKeyOnly || entry.IsSlot() )
+        if( entry.m_isKeyOnly )
             continue;
+
+        if( entry.IsSlot() )
+        {
+            std::optional<KEY_SEQUENCE_ROW> slotRow;
+
+            if( aSlotRow && entry.Key() && entry.IsAvailable() )
+                slotRow = aSlotRow( entry );
+
+            if( slotRow )
+            {
+                slotRow->m_letter = entry.Key();
+                rows.push_back( *slotRow );
+            }
+
+            continue;
+        }
 
         KEY_SEQUENCE_ROW row;
 

@@ -279,6 +279,7 @@ void ACTION_MENU::Clear()
     m_toolActions.clear();
     m_plainLabels.clear();
     m_keyActions.clear();
+    m_slotItems.clear();
     m_submenus.clear();
 
     wxASSERT( GetMenuItemCount() == 0 );
@@ -874,6 +875,31 @@ void ACTION_MENU::copyFrom( const ACTION_MENU& aMenu )
     for( int i = 0; i < (int) aMenu.GetMenuItemCount(); ++i )
     {
         wxMenuItem* item = aMenu.FindItemByPosition( i );
+        appendCopy( item );
+    }
+}
+
+
+std::vector<wxMenuItem*> ACTION_MENU::GetSlotItems( const std::string& aSlot ) const
+{
+    auto found = m_slotItems.find( aSlot );
+    return found == m_slotItems.end() ? std::vector<wxMenuItem*>() : found->second;
+}
+
+
+void ACTION_MENU::AppendCopiesOf( const std::vector<wxMenuItem*>& aItems )
+{
+    for( const wxMenuItem* item : aItems )
+    {
+        if( const ACTION_MENU* source = dynamic_cast<const ACTION_MENU*>( item->GetMenu() ) )
+        {
+            if( auto action = source->m_toolActions.find( item->GetId() ); action != source->m_toolActions.end() )
+                m_toolActions[action->first] = action->second;
+
+            if( auto key = source->m_keyActions.find( item->GetId() ); key != source->m_keyActions.end() )
+                m_keyActions[key->first] = key->second;
+        }
+
         appendCopy( item );
     }
 }

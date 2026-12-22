@@ -140,14 +140,21 @@ every menu shows a label with the key's letter marked (`MarkLabel()`: the label'
 letter, else the first word that starts with it, else the first such letter, else ` (&K)` after the text, as
 translations do; a right-hand column after a tab is left alone). A key that is no letter of its label's words is shown
 that way by design: Cross Select Mode is `T` `X` after its `Shift+Ctrl+X`, shown "Cross Select Mode (X)", every
-letter of its name being taken in the PCB editor's Tools menu. Every menu-bar entry has a key but two kinds: an entry
-made from data at run time (`Generated()`: Place > Constraints, one per constraint action) takes none, and a slot
-takes one only to be checked for clashes, since typing does not reach a slot yet (#975, which holds the keys agreed
-for the rest, Document Tabs' `K` among them). Right-click menus carry no keys. `tools/reckless/add_menu_keys.py`
+letter of its name being taken in the PCB editor's Tools menu. Every menu-bar entry has a key, slots included, but one
+kind: an entry made from data at run time (`Generated()`: Place > Constraints, one per constraint action, and the
+symbol editor's modes) takes none. Right-click menus carry no keys. `tools/reckless/add_menu_keys.py`
 wrote each tree's keys in from the letters its labels marked, and its `--check` shows nothing else changed. An entry
 may be key-only (`m_isKeyOnly`), may run another action for a key than for a click (`m_keyAction`: a sequence zooms
 about the cursor), and may work out its caption when shown (`m_caption`).
 
+- **A slot's key chooses what the frame put there** (#975). `BuildActionMenu()` records the items that fill each slot
+  and marks the slot's key on a single one, whatever label the frame gave it: the Quit slot of an editor under the
+  project manager shows "Close (Q)". The engine answers `RUN_SLOT` with the slot, and the controller finds the live
+  items in the frame's menu bar (`FindSlotItems()`) and brings their state up to date. One item gets the event a click
+  sends; a submenu (Language, Open Recent, External Plugins) is popped up, and so are several items (Document Tabs' and
+  Footprint Tabs' Next and Previous Tab, macOS only). It runs after the key's dispatch, as Quit and Close take the frame
+  and the controller away. An empty slot takes its key and does nothing, and the hints leave it out. View > Layer
+  Preset Switcher (`V` `H`, macOS) finds Control up, so it changes to the other recent preset, as a tap of Ctrl+` does.
 - **Menu bars.** `BuildMenuBar()` makes each editor's bar from its tree (`SchMenuBar()`, `PcbMenuBar()`,
   `FootprintMenuBar()`, `SymbolMenuBar()`, `GerbviewMenuBar()`), built on each call so labels follow the language. They
   follow Altium's grouping, keep only what KiCad can do, and file KiCad-only commands where an Altium user would look

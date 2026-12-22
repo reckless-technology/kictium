@@ -73,7 +73,7 @@ MENU_DEF KicadManagerMenuBar()
               M::Item( 'H', _( "Arc&hive Project..." ), KICAD_MANAGER_ACTIONS::archiveProject ),
               M::Item( 'U', _( "&Unarchive Project..." ), KICAD_MANAGER_ACTIONS::unarchiveProject ),
               M::Separator(),
-              M::Slot( _( "Quit" ), KICAD_MANAGER_MENU_SLOT::QUIT ) } );
+              M::Slot( 'Q', _( "Quit" ), KICAD_MANAGER_MENU_SLOT::QUIT ) } );
 
     // Cut, Copy and Paste are not used by the manager itself: they are there so that the keys work in the text
     // boxes of its file dialogs
@@ -127,7 +127,7 @@ MENU_DEF KicadManagerMenuBar()
                           M::Item( 'F', _( "Manage &Footprint Libraries..." ), ACTIONS::showFootprintLibTable ),
                           M::Item( 'D', _( "Manage &Design Block Libraries..." ), ACTIONS::showDesignBlockLibTable ),
                           M::Item( 'R', _( "P&references..." ), ACTIONS::openPreferences ), M::Separator(),
-                          M::Slot( _( "Language" ), KICAD_MANAGER_MENU_SLOT::LANGUAGES ) } );
+                          M::Slot( 'L', _( "Language" ), KICAD_MANAGER_MENU_SLOT::LANGUAGES ) } );
 
     return M::Submenu( wxEmptyString, { file, edit, view, tools, preferences } );
 }

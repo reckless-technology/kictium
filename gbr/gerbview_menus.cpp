@@ -45,7 +45,7 @@ MENU_DEF GerbviewMenuBar()
                            M::Item( 'L', _( "Re&load All Layers" ), GERBVIEW_ACTIONS::reloadAllLayers ), M::Separator(),
                            M::Item( 'X', _( "E&xport to PCB Editor..." ), GERBVIEW_ACTIONS::exportToPcbnew ),
                            M::Separator(), M::Item( 'P', _( "&Print..." ), ACTIONS::print ), M::Separator(),
-                           M::Slot( _( "Quit" ), GERBVIEW_MENU_SLOT::EXIT ) } );
+                           M::Slot( 'Q', _( "Quit" ), GERBVIEW_MENU_SLOT::EXIT ) } );
 
     M view = M::Submenu(
             'V', _( "&View" ),
@@ -91,7 +91,7 @@ MENU_DEF GerbviewMenuBar()
 
     M preferences = M::Submenu( 'P', _( "&Preferences" ),
                                 { M::Item( 'P', _( "&Preferences..." ), ACTIONS::openPreferences ), M::Separator(),
-                                  M::Slot( _( "Language" ), GERBVIEW_MENU_SLOT::LANGUAGES ) } );
+                                  M::Slot( 'L', _( "Language" ), GERBVIEW_MENU_SLOT::LANGUAGES ) } );
 
     return M::Submenu( wxEmptyString, { file, view, tools, preferences } );
 }

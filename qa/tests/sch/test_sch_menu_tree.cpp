@@ -257,4 +257,11 @@ BOOST_AUTO_TEST_CASE( EverySlotIsOneTheFrameFills )
     }
 }
 
+
+BOOST_AUTO_TEST_CASE( EverySlotIsReachedByItsKeys )
+{
+    MENU_TREE_CHECKS::ExpectNoProblems( MENU_TREE_CHECKS::SlotProblems( SchMenuBar(), SchSequenceRoots(), 4 ),
+                                        "a slot's key sequence does not reach it" );
+}
+
 BOOST_AUTO_TEST_SUITE_END()

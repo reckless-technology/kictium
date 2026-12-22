@@ -54,7 +54,7 @@ MENU_DEF FootprintMenuBar()
               M::Separator(),
               M::Item( 'M', _( "Co&mpare Library with File..." ), PCB_ACTIONS::compareFpLibraryWithFile ),
               M::Separator(), M::Item( 'P', _( "&Print..." ), ACTIONS::print ), M::Separator(),
-              M::Slot( _( "Close" ), FOOTPRINT_MENU_SLOT::CLOSE ) } );
+              M::Slot( 'C', _( "Close" ), FOOTPRINT_MENU_SLOT::CLOSE ) } );
 
     M edit = M::Submenu(
             'E', _( "&Edit" ),
@@ -101,7 +101,7 @@ MENU_DEF FootprintMenuBar()
                            M::CheckItem( 'B', _( "Flip &Board" ), PCB_ACTIONS::flipBoard ),
                            M::Separator(),
                            M::Item( 'S', _( "Full &Screen" ), ACTIONS::fullScreen ),
-                           M::Slot( _( "Footprint Tabs" ), FOOTPRINT_MENU_SLOT::DOCUMENT_TABS ),
+                           M::Slot( 'N', _( "Footprint Tabs" ), FOOTPRINT_MENU_SLOT::DOCUMENT_TABS ),
                            M::Separator(),
                            M::Submenu( 'G', _( "&Grids" ),
                                        { M::Item( 'G', _( "Next &Grid" ), ACTIONS::gridNext ),
@@ -130,7 +130,7 @@ MENU_DEF FootprintMenuBar()
                                        { M::CheckItem( 'H', _( "&High Contrast Mode" ), ACTIONS::highContrastMode ),
                                          M::Item( 'D', _( "&Decrease Layer Opacity" ), PCB_ACTIONS::layerAlphaDec ),
                                          M::Item( 'I', _( "&Increase Layer Opacity" ), PCB_ACTIONS::layerAlphaInc ) } ),
-                           M::Slot( _( "Layer Preset Switcher" ), FOOTPRINT_MENU_SLOT::LAYER_PRESET_SWITCHER ) } );
+                           M::Slot( 'H', _( "Layer Preset Switcher" ), FOOTPRINT_MENU_SLOT::LAYER_PRESET_SWITCHER ) } );
 
     // Project: Altium's Compile and the library tables
     M project = M::Submenu( 'C', _( "Proje&ct" ),
@@ -199,8 +199,8 @@ MENU_DEF FootprintMenuBar()
                             M::Item( 'P', _( "&Pad Table..." ), PCB_ACTIONS::padTable ),
                             M::Item( 'E', _( "&Enumerate Pads" ), PCB_ACTIONS::enumeratePads ) } ),
               M::Separator(),
-              M::Slot( _( "External Plugins" ), FOOTPRINT_MENU_SLOT::PLUGINS ),
-              M::Slot( _( "Language" ), FOOTPRINT_MENU_SLOT::LANGUAGES ),
+              M::Slot( 'X', _( "External Plugins" ), FOOTPRINT_MENU_SLOT::PLUGINS ),
+              M::Slot( 'G', _( "Language" ), FOOTPRINT_MENU_SLOT::LANGUAGES ),
               M::Separator().When( M::IsNotMacOS ),
               M::Item( 'P', _( "&Preferences..." ), ACTIONS::openPreferences ).KeyOnlyOnMacOS() } );
 

@@ -164,7 +164,7 @@ MENU_DEF SchMenuBar()
               M::Separator(), M::Item( 'M', _( "Co&mpare with File..." ), SCH_ACTIONS::compareSchematicWithFile ),
               M::Item( 'Y', _( "Compare with Histor&y..." ), SCH_ACTIONS::compareSchematicWithHistory ), M::Separator(),
               M::Item( 'P', _( "&Print..." ), ACTIONS::print ), M::Item( 'L', _( "P&lot..." ), ACTIONS::plot ),
-              M::Separator(), M::Slot( _( "Quit" ), SCH_MENU_SLOT::EXIT ) } );
+              M::Separator(), M::Slot( 'Q', _( "Quit" ), SCH_MENU_SLOT::EXIT ) } );
 
     M edit = M::Submenu(
             'E', _( "&Edit" ),
@@ -315,7 +315,7 @@ MENU_DEF SchMenuBar()
                                   return !Kiface().IsSingle();
                               } ),
               M::Item( 'U', _( "Calc&ulator Tools" ), ACTIONS::showCalculatorTools ),
-              M::Slot( _( "External Plugins" ), SCH_MENU_SLOT::PLUGINS ),
+              M::Slot( 'X', _( "External Plugins" ), SCH_MENU_SLOT::PLUGINS ),
               M::Separator().When( M::IsNotMacOS ),
               M::Item( 'P', _( "&Preferences..." ), ACTIONS::openPreferences ).KeyOnlyOnMacOS() } );
 
@@ -334,7 +334,7 @@ MENU_DEF SchMenuBar()
                               M::Separator(), M::Item( 'T', _( "Configure Pa&ths..." ), ACTIONS::configurePaths ),
                               M::Item( 'L', _( "Symbol &Libraries..." ), ACTIONS::showSymbolLibTable ),
                               M::Item( 'B', _( "Design &Block Libraries..." ), ACTIONS::showDesignBlockLibTable ),
-                              M::Slot( _( "Language" ), SCH_MENU_SLOT::LANGUAGES ) } );
+                              M::Slot( 'A', _( "Language" ), SCH_MENU_SLOT::LANGUAGES ) } );
 
     // The zoom popup of the key sequences (Z): the same entries as View, to be typed with the cursor where the zoom is
     M zoom = M::Submenu( 'Z', _( "&Zoom" ),

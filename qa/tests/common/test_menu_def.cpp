@@ -733,7 +733,13 @@ BOOST_AUTO_TEST_CASE( TheChecksReadTheKeyNotTheLabel )
     BOOST_REQUIRE_EQUAL( slots.DuplicateKeys().size(), 1u );
     BOOST_CHECK( slots.DuplicateKeys()[0].Contains( wxS( "Open &Recent" ) ) );
     BOOST_CHECK( !slots.DuplicateKeys()[0].Contains( wxS( "Revisions" ) ) );
-    BOOST_CHECK( slots.EntriesWithoutKey().empty() ); // a slot without a key waits for #975
+
+    // A slot needs a key like any entry, unless it is generated (#975)
+    BOOST_REQUIRE_EQUAL( slots.EntriesWithoutKey().size(), 1u );
+    BOOST_CHECK( slots.EntriesWithoutKey()[0].Contains( wxS( "Revisions" ) ) );
+    BOOST_CHECK( M::Submenu( wxEmptyString, { M::Slot( wxS( "Modes" ), "modes" ).Generated() } )
+                         .EntriesWithoutKey()
+                         .empty() );
 }
 
 

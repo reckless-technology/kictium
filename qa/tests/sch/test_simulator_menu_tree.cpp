@@ -242,4 +242,13 @@ BOOST_AUTO_TEST_CASE( RRunsTheSimulationAndStaysTheReportsRoot )
     BOOST_CHECK_MESSAGE( !hasReportsRoot, "the simulator has a Reports root, which would take R from the run" );
 }
 
+
+BOOST_AUTO_TEST_CASE( EverySlotIsReachedByItsKeys )
+{
+    // Language is in Preferences, which no root opens here: its key works once that menu is open
+    MENU_TREE_CHECKS::ExpectNoProblems(
+            MENU_TREE_CHECKS::SlotProblems( SimulatorMenuBar(), SimulatorSequenceRoots(), 1, 1 ),
+            "a slot's key sequence does not reach it" );
+}
+
 BOOST_AUTO_TEST_SUITE_END()

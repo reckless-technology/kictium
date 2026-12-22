@@ -276,4 +276,13 @@ BOOST_AUTO_TEST_CASE( PAndDAreTheViewersOwnKeysAndItsRootsKeepTheirs )
     }
 }
 
+
+BOOST_AUTO_TEST_CASE( EverySlotIsReachedByItsKeys )
+{
+    // Language is in Preferences, which no root opens here: its key works once that menu is open
+    MENU_TREE_CHECKS::ExpectNoProblems(
+            MENU_TREE_CHECKS::SlotProblems( GerbviewMenuBar(), GerbviewSequenceRoots(), 5, 1 ),
+            "a slot's key sequence does not reach it" );
+}
+
 BOOST_AUTO_TEST_SUITE_END()
