@@ -24,9 +24,7 @@
 #include <bit>
 #include <optional>
 
-#include <wx/checkbox.h>
 #include <wx/log.h>
-#include <wx/radiobut.h>
 #include <wx/stc/stc.h>
 #include <wx/settings.h>
 
@@ -752,7 +750,8 @@ void TOOL_DISPATCHER::DispatchWxEvent( wxEvent& aEvent )
 
         if( KIUI::IsInputControlFocused( focus ) )
         {
-            bool enabled = KIUI::IsInputControlEditable( focus );
+            bool                       enabled = KIUI::IsInputControlEditable( focus );
+            const KIUI::CONTROL_TRAITS traits = KIUI::TraitsOf( KIUI::ControlKindOf( focus ) );
 
             // Never process key events for tools when a text entry has focus. A function key types nothing, so it is
             // kept from the tools only by a control that takes text: a check box or a list with the focus does not
@@ -762,10 +761,9 @@ void TOOL_DISPATCHER::DispatchWxEvent( wxEvent& aEvent )
             const bool isKeyTheButtonIgnores = ke->ControlDown()
                                                || ( ke->GetKeyCode() >= 'A' && ke->GetKeyCode() <= 'Z' )
                                                || ( ke->GetKeyCode() >= '0' && ke->GetKeyCode() <= '9' );
-            const bool isButtonFocused = dynamic_cast<wxCheckBox*>( focus ) || dynamic_cast<wxRadioButton*>( focus );
 
-            if( enabled && !( isFunctionKey && !KIUI::IsTextInputFocused( focus ) )
-                && !( isButtonFocused && isKeyTheButtonIgnores ) )
+            if( enabled && !( isFunctionKey && !traits.doesTakeText )
+                && !( traits.doesPassLettersAndChords && isKeyTheButtonIgnores ) )
             {
                 aEvent.Skip();
                 return;

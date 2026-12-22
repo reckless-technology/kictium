@@ -365,6 +365,94 @@ void KIUI::SelectReferenceNumber( wxTextEntry* aTextEntry )
 }
 
 
+KIUI::CONTROL_KIND KIUI::ControlKindOf( const wxWindow* aWindow )
+{
+    if( !aWindow )
+        return CONTROL_KIND::OTHER;
+
+    // Ahead of the text entry and the choice, which a combo box is as well (which of them depends on the platform)
+    if( dynamic_cast<const wxComboBox*>( aWindow ) )
+        return CONTROL_KIND::COMBO_BOX;
+
+    if( dynamic_cast<const wxSpinCtrl*>( aWindow ) || dynamic_cast<const wxSpinCtrlDouble*>( aWindow ) )
+        return CONTROL_KIND::SPIN_BOX;
+
+    if( dynamic_cast<const wxTextEntry*>( aWindow ) || dynamic_cast<const wxStyledTextCtrl*>( aWindow )
+        || dynamic_cast<const wxSearchCtrl*>( aWindow ) )
+    {
+        return CONTROL_KIND::TEXT_BOX;
+    }
+
+    if( dynamic_cast<const wxCheckBox*>( aWindow ) )
+        return CONTROL_KIND::CHECK_BOX;
+
+    if( dynamic_cast<const wxRadioButton*>( aWindow ) )
+        return CONTROL_KIND::RADIO_BUTTON;
+
+    if( dynamic_cast<const wxChoice*>( aWindow ) )
+        return CONTROL_KIND::CHOICE;
+
+    if( dynamic_cast<const wxListBox*>( aWindow ) )
+        return CONTROL_KIND::LIST_BOX;
+
+    if( dynamic_cast<const wxSlider*>( aWindow ) )
+        return CONTROL_KIND::SLIDER;
+
+    if( dynamic_cast<const wxDataViewCtrl*>( aWindow ) )
+        return CONTROL_KIND::DATA_VIEW;
+
+    if( dynamic_cast<const wxListCtrl*>( aWindow ) )
+        return CONTROL_KIND::LIST_CONTROL;
+
+    if( dynamic_cast<const wxTreeCtrl*>( aWindow ) )
+        return CONTROL_KIND::TREE;
+
+    if( dynamic_cast<const wxGrid*>( aWindow ) )
+        return CONTROL_KIND::GRID;
+
+    if( dynamic_cast<const wxPropertyGrid*>( aWindow ) )
+        return CONTROL_KIND::PROPERTY_GRID;
+
+    if( aWindow->GetName() == s_KeyedInputName )
+        return CONTROL_KIND::KEYED_INPUT;
+
+    return CONTROL_KIND::OTHER;
+}
+
+
+KIUI::CONTROL_TRAITS KIUI::TraitsOf( CONTROL_KIND aKind )
+{
+    // clang-format off
+    switch( aKind )
+    {
+    //                                      isInputControl  doesTakeText  doesKeepKeysInside  doesPassLettersAndChords
+    case CONTROL_KIND::OTHER:         return { false,         false,        false,              false };
+    case CONTROL_KIND::TEXT_BOX:      return { true,          true,         false,              false };
+    case CONTROL_KIND::COMBO_BOX:     return { true,          true,         true,               false };
+    case CONTROL_KIND::SPIN_BOX:      return { true,          true,         false,              false };
+    case CONTROL_KIND::CHECK_BOX:     return { true,          false,        false,              true  };
+    case CONTROL_KIND::RADIO_BUTTON:  return { true,          false,        false,              true  };
+    case CONTROL_KIND::CHOICE:        return { true,          false,        true,               false };
+    case CONTROL_KIND::LIST_BOX:      return { true,          false,        true,               false };
+    case CONTROL_KIND::SLIDER:        return { true,          false,        true,               false };
+    case CONTROL_KIND::KEYED_INPUT:   return { true,          false,        false,              false };
+
+    // Only by the window inside it that has the focus: see IsInputControlFocused()
+    case CONTROL_KIND::DATA_VIEW:     return { false,         false,        true,               false };
+
+    case CONTROL_KIND::LIST_CONTROL:  return { false,         false,        true,               false };
+    case CONTROL_KIND::TREE:          return { false,         false,        true,               false };
+    case CONTROL_KIND::GRID:          return { false,         false,        true,               false };
+
+    // For the keys DoesPropertyGridKeepKey() gives it
+    case CONTROL_KIND::PROPERTY_GRID: return { false,         false,        true,               false };
+    }
+    // clang-format on
+
+    return { false, false, false, false };
+}
+
+
 bool KIUI::IsInputControlFocused( wxWindow* aFocus )
 {
     if( aFocus == nullptr )
@@ -377,31 +465,10 @@ bool KIUI::IsInputControlFocused( wxWindow* aFocus )
     if( aFocus->GetName() == s_FocusStealableInputName )
         return false;
 
-    if( aFocus->GetName() == s_KeyedInputName )
-        return true;
-
-    wxTextEntry*      textEntry = dynamic_cast<wxTextEntry*>( aFocus );
-    wxStyledTextCtrl* styledText = dynamic_cast<wxStyledTextCtrl*>( aFocus );
-    wxListBox*        listBox = dynamic_cast<wxListBox*>( aFocus );
-    wxSearchCtrl*     searchCtrl = dynamic_cast<wxSearchCtrl*>( aFocus );
-    wxCheckBox*       checkboxCtrl = dynamic_cast<wxCheckBox*>( aFocus );
-    wxChoice*         choiceCtrl = dynamic_cast<wxChoice*>( aFocus );
-    wxRadioButton*    radioBtn = dynamic_cast<wxRadioButton*>( aFocus );
-    wxSpinCtrl*       spinCtrl = dynamic_cast<wxSpinCtrl*>( aFocus );
-    wxSpinCtrlDouble* spinDblCtrl = dynamic_cast<wxSpinCtrlDouble*>( aFocus );
-    wxSlider*         sliderCtl = dynamic_cast<wxSlider*>( aFocus );
-
-    // Data view control is annoying, the focus is on a "wxDataViewCtrlMainWindow" class that
-    // is not formally exported via the header.
-    wxDataViewCtrl* dataViewCtrl = nullptr;
-
-    wxWindow* parent = aFocus->GetParent();
-
-    if( parent )
-        dataViewCtrl = dynamic_cast<wxDataViewCtrl*>( parent );
-
-    return ( textEntry || styledText || listBox || searchCtrl || checkboxCtrl || choiceCtrl || radioBtn || spinCtrl
-             || spinDblCtrl || sliderCtl || dataViewCtrl );
+    // In a data view drawn by wxWidgets the focus is on its main window, a class that the header does not export. A
+    // native data view (GTK, macOS) has the focus itself, and is not counted.
+    return TraitsOf( ControlKindOf( aFocus ) ).isInputControl
+           || ControlKindOf( aFocus->GetParent() ) == CONTROL_KIND::DATA_VIEW;
 }
 
 
@@ -410,10 +477,7 @@ bool KIUI::IsTextInputFocused( wxWindow* aFocus )
     if( aFocus == nullptr )
         aFocus = wxWindow::FindFocus();
 
-    return aFocus
-           && ( dynamic_cast<wxTextEntry*>( aFocus ) || dynamic_cast<wxStyledTextCtrl*>( aFocus )
-                || dynamic_cast<wxSearchCtrl*>( aFocus ) || dynamic_cast<wxSpinCtrl*>( aFocus )
-                || dynamic_cast<wxSpinCtrlDouble*>( aFocus ) );
+    return TraitsOf( ControlKindOf( aFocus ) ).doesTakeText;
 }
 
 
@@ -447,11 +511,13 @@ bool KIUI::IsKeyConsumerFocused( wxWindow* aFocus, int aKeyCode, int aModifiers 
     // The focus sits on a child of these (a grid's window, a property grid's editor, a data view's main window)
     for( wxWindow* window = aFocus; window && !window->IsTopLevel(); window = window->GetParent() )
     {
-        if( wxPropertyGrid* propertyGrid = dynamic_cast<wxPropertyGrid*>( window ) )
+        const CONTROL_KIND kind = ControlKindOf( window );
+
+        if( kind == CONTROL_KIND::PROPERTY_GRID )
         {
             // Inside the grid (its editor) the grid's controls keep every key. On the grid itself, with no editor
             // open, only the keys the grid binds are its own: Ctrl+Z undoes the document (#480).
-            const bool isEditorFocused = window != aFocus || propertyGrid->IsEditorFocused();
+            const bool isEditorFocused = window != aFocus || static_cast<wxPropertyGrid*>( window )->IsEditorFocused();
 
             if( DoesPropertyGridKeepKey( isEditorFocused, aKeyCode, aModifiers ) )
                 return true;
@@ -459,13 +525,8 @@ bool KIUI::IsKeyConsumerFocused( wxWindow* aFocus, int aKeyCode, int aModifiers 
             continue;
         }
 
-        if( dynamic_cast<wxGrid*>( window ) || dynamic_cast<wxDataViewCtrl*>( window )
-            || dynamic_cast<wxListCtrl*>( window ) || dynamic_cast<wxTreeCtrl*>( window )
-            || dynamic_cast<wxListBox*>( window ) || dynamic_cast<wxChoice*>( window )
-            || dynamic_cast<wxComboBox*>( window ) || dynamic_cast<wxSlider*>( window ) )
-        {
+        if( TraitsOf( kind ).doesKeepKeysInside )
             return true;
-        }
     }
 
     return false;

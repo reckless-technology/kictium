@@ -132,6 +132,29 @@ KEY_PRESS KEY_PRESS::FromEvent( const wxKeyEvent& aEvent )
 }
 
 
+CONTROL_KEEPS KEY_ROUTER::KeysKeptBy( wxWindow* aFocus )
+{
+    if( !aFocus )
+        return CONTROL_KEEPS::NO_KEYS;
+
+    const KIUI::CONTROL_TRAITS traits = KIUI::TraitsOf( KIUI::ControlKindOf( aFocus ) );
+
+    if( traits.doesTakeText )
+        return KIUI::IsInputControlEditable( aFocus ) ? CONTROL_KEEPS::TYPED_TEXT : CONTROL_KEEPS::TEXT_TO_READ;
+
+    if( KIUI::IsKeyConsumerFocused( aFocus ) )
+    {
+        // Of the controls that keep keys, only a property grid with no editor open lets the undo chord go
+        return KIUI::IsKeyConsumerFocused( aFocus, 'Z', wxMOD_CONTROL ) ? CONTROL_KEEPS::NAVIGATION
+                                                                        : CONTROL_KEEPS::PROPERTY_GRID_KEYS;
+    }
+
+    // A control drawn by Kictium: no class tells the panels' test of it, and the tool dispatcher leaves it its keys
+    return traits.isInputControl && !traits.doesPassLettersAndChords ? CONTROL_KEEPS::NAVIGATION
+                                                                     : CONTROL_KEEPS::NO_KEYS;
+}
+
+
 bool KEY_ROUTER::DoesControlKeepKey( CONTROL_KEEPS aControlKeeps, const KEY_PRESS& aKey )
 {
     switch( aControlKeeps )
