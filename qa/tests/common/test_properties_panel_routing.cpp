@@ -79,7 +79,7 @@ public:
 };
 
 
-/// A panel whose document has one switch, recording what reaches its handlers
+/// A panel whose document has one switch, or no rows, recording what reaches its handlers
 class ROUTING_TEST_PANEL : public PROPERTIES_PANEL
 {
 public:
@@ -97,6 +97,7 @@ public:
     wxPGProperty* GridRow( const wxString& aName ) const { return m_grid->GetPropertyByName( aName ); }
 
     SELECTION           m_selection;
+    bool                m_hasDocumentRows = true;
     std::optional<bool> m_documentSwitchSet;
     int                 m_selectionChangingCount = 0;
     int                 m_selectionChangedCount = 0;
@@ -104,6 +105,9 @@ public:
 protected:
     DOCUMENT_PROPERTIES documentProperties() override
     {
+        if( !m_hasDocumentRows )
+            return {};
+
         return { DOCUMENT_PROPERTY::Bool(
                 wxT( "Document" ), wxT( "document.switch" ), wxT( "Switch" ),
                 []()
@@ -191,6 +195,29 @@ BOOST_AUTO_TEST_CASE( ASelectionEditReachesTheSubclass )
     BOOST_CHECK( !m_panel->m_documentSwitchSet );
 
     m_panel->m_selection.Clear();
+}
+
+
+BOOST_AUTO_TEST_CASE( ADocumentWithNoRowsLeavesTheDocumentMode )
+{
+    m_panel->UpdateData();
+    BOOST_REQUIRE( m_panel->ShowsDocumentProperties() );
+    BOOST_REQUIRE( m_panel->GridRow( wxT( "document.switch" ) ) );
+
+    // Nothing is selected, and now the document has nothing to show either
+    m_panel->m_hasDocumentRows = false;
+    m_panel->UpdateData();
+
+    BOOST_CHECK( !m_panel->ShowsDocumentProperties() );
+    BOOST_CHECK( !m_panel->GridRow( wxT( "document.switch" ) ) );
+    BOOST_CHECK( !m_panel->FindDocumentProperty( wxT( "document.switch" ) ) );
+
+    // The rows come back with the document's
+    m_panel->m_hasDocumentRows = true;
+    m_panel->UpdateData();
+
+    BOOST_CHECK( m_panel->ShowsDocumentProperties() );
+    BOOST_CHECK( m_panel->GridRow( wxT( "document.switch" ) ) );
 }
 
 
