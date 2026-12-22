@@ -467,10 +467,10 @@ jobs:
             ${{ env.BUILD_DIR }}/vcpkg-manifest-install.log
             vcpkg-logs/
 
-  # On a macOS runner of the pool (#602), which keeps its tools, caches and build tree between runs. On the runner
-  # that has one they live on a data SSD, since its internal disk is small; the job asks for the macOS set and any
-  # runner may take it. The first step proves the SSD answers: macOS guards an external volume with a privacy
-  # permission, and a process without it waits on a dialog rather than failing.
+  # On any macOS runner of the pool (#602, #1019), which keeps its tools, caches and build tree between runs. A runner
+  # with the data SSD keeps them there, since its internal disk is small; any other keeps them in its home directory,
+  # and its first run builds from nothing. The first step chooses, and proves the SSD answers where there is one: macOS
+  # guards an external volume with a privacy permission, and a process without it waits on a dialog rather than failing.
   macos:
     name: macos
     needs: changes
@@ -478,8 +478,6 @@ jobs:
     runs-on: [self-hosted, macOS, ARM64]
     timeout-minutes: 360
     env:
-      KEPT: /Volumes/reckless-data/kictium-ci
-      CCACHE_DIR: /Volumes/reckless-data/kictium-ci/ccache
       CCACHE_BASEDIR: ${{ github.workspace }}
       # The whole object set is about 1 GB at -g1; 20 GB holds it and several branches' worth more
       CCACHE_MAXSIZE: 20G
@@ -516,9 +514,18 @@ jobs:
       DEVELOPER_DIR: /Applications/Xcode.app/Contents/Developer
       FRESH: ${{ inputs.fresh || false }}
     steps:
-      - name: The data SSD answers
+      - name: Where the kept tree lives
         timeout-minutes: 2
-        run: timeout 60 ls /Volumes/reckless-data
+        run: |
+          if [ -d /Volumes/reckless-data ]; then
+            timeout 60 ls /Volumes/reckless-data > /dev/null
+            kept=/Volumes/reckless-data/kictium-ci
+          else
+            kept="$HOME/kictium-ci"
+          fi
+          echo "Kept tree: $kept"
+          echo "KEPT=$kept" >> "$GITHUB_ENV"
+          echo "CCACHE_DIR=$kept/ccache" >> "$GITHUB_ENV"
 
       - name: Check out
         uses: actions/checkout@v4

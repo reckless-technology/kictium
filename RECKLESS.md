@@ -526,7 +526,8 @@ or saved to the Actions cache, and each install step installs only what is missi
   installed once; the ccache (20 GB cap), the vcpkg binary archives and the build tree beside the checkout, in the
   runner's work directory (`<runner>\_work\kictium\{ccache,vcpkg-archives,build}`), which the machine's antivirus
   does not scan. A failed vcpkg port's logs are in `C:\vb` until the job copies them out.
-- `macos`: on the machine's data SSD, `/Volumes/reckless-data/kictium-ci/`: the ccache (20 GB cap), nng 1.x,
+- `macos`: any macOS runner (#1019). On a runner with the data SSD, in `/Volumes/reckless-data/kictium-ci/`; on any
+  other, in `~/kictium-ci/`, whose first run builds from nothing. Kept there: the ccache (20 GB cap), nng 1.x,
   kicad-mac-builder with its wxWidgets and ngspice, and the build tree. The last two are named for the wxWidgets fork's
   commit, kicad-mac-builder's, the deployment target and Xcode's build number, so a change of any starts new ones and
   deletes the old.
