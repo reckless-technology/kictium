@@ -531,6 +531,9 @@ struct ABOARD6
     // Vertices the file placed outside the representable coordinate range
     int discardedVertices = 0;
 
+    // The mechanical layers Altium exchanges when a component is flipped, top side and bottom side
+    std::vector<std::pair<ALTIUM_LAYER, ALTIUM_LAYER>> mechanicalPairs;
+
     explicit ABOARD6( ALTIUM_BINARY_PARSER& aReader );
 };
 
