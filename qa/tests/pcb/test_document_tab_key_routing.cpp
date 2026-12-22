@@ -25,6 +25,7 @@
 #include <boost/test/unit_test.hpp>
 
 #include <document_tab_key_routing.h>
+#include <key_router.h>
 #include <wx/event.h>
 
 
@@ -47,6 +48,39 @@ BOOST_AUTO_TEST_CASE( FrameWithoutTabsNeverGivesTheKeyAway )
 {
     BOOST_CHECK( !DocumentTabsOwnTabKey( false, false ) );
     BOOST_CHECK( !DocumentTabsOwnTabKey( false, true ) );
+}
+
+
+// The rule is written twice until the frames ask the router (#917), so the two must not drift apart
+BOOST_AUTO_TEST_CASE( TheKeyRouterHasTheSameRule )
+{
+    wxKeyEvent event( wxEVT_CHAR_HOOK );
+    event.m_keyCode = WXK_TAB;
+    event.SetRawControlDown( true );
+    BOOST_REQUIRE( IsDocumentTabModifier( event ) );
+
+    for( const bool hasTabs : { false, true } )
+    {
+        for( const bool isInAppearancePanel : { false, true } )
+        {
+            FRAME_FACTS frame;
+            frame.hasDocumentTabs = hasTabs;
+            frame.canSwitchLayerPresets = true;
+#ifdef __WXMAC__
+            frame.isTabModifierPhysicalCtrl = true;
+#endif
+
+            FOCUS_FACTS focus;
+            focus.isInAppearancePanel = isInAppearancePanel;
+
+            const KEY_ROUTE::TARGET target = KEY_ROUTER::Route( KEY_PRESS::FromEvent( event ), focus, frame ).target;
+
+            BOOST_CHECK_EQUAL( target == KEY_ROUTE::TARGET::NEXT_TAB,
+                               DocumentTabsOwnTabKey( hasTabs, isInAppearancePanel ) );
+            BOOST_CHECK_EQUAL( target == KEY_ROUTE::TARGET::LAYER_PRESET_SWITCHER,
+                               !DocumentTabsOwnTabKey( hasTabs, isInAppearancePanel ) );
+        }
+    }
 }
 
 
