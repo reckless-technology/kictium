@@ -41,6 +41,33 @@ class wxApp;
 class wxAppConsole;
 
 
+/**
+ * Boost's _MESSAGE checks, with the condition evaluated before the message.
+ *
+ * Boost passes both as arguments of one call, which leaves their order to the compiler, and MSVC builds the message
+ * first.  A message that reads what the condition sets, as "failed: " + client.LastError() does, then reports whatever
+ * was there before: in Windows CI one test's failure was printed with another test's error (#1041).
+ */
+#define KI_TEST_MESSAGE_CHECK( aCondition, aMessage, aLevel )                                                          \
+    do                                                                                                                 \
+    {                                                                                                                  \
+        BOOST_TEST_PASSPOINT();                                                                                        \
+        const ::boost::test_tools::assertion_result kiTestConditionResult = ( aCondition );                            \
+        ::boost::test_tools::tt_detail::report_assertion(                                                              \
+                kiTestConditionResult, BOOST_TEST_LAZY_MSG( aMessage ), BOOST_TEST_L( __FILE__ ),                      \
+                static_cast<std::size_t>( __LINE__ ), ::boost::test_tools::tt_detail::aLevel,                          \
+                ::boost::test_tools::tt_detail::CHECK_MSG, 0 );                                                        \
+    } while( 0 )
+
+#undef BOOST_WARN_MESSAGE
+#undef BOOST_CHECK_MESSAGE
+#undef BOOST_REQUIRE_MESSAGE
+
+#define BOOST_WARN_MESSAGE( P, M ) KI_TEST_MESSAGE_CHECK( P, M, WARN )
+#define BOOST_CHECK_MESSAGE( P, M ) KI_TEST_MESSAGE_CHECK( P, M, CHECK )
+#define BOOST_REQUIRE_MESSAGE( P, M ) KI_TEST_MESSAGE_CHECK( P, M, REQUIRE )
+
+
 template <class T>
 struct PRINTABLE_OPT
 {
