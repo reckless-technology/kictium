@@ -119,6 +119,57 @@ KICOMMON_API wxString EllipsizeMenuText( const wxString& aString );
  */
 KICOMMON_API wxString WrapText( wxWindow* aWindow, const wxString& aText, int aWidth );
 
+/// What a control is, to the code that decides whether a key typed in it is its own (#917).
+enum class CONTROL_KIND
+{
+    OTHER,     ///< a button, a tab strip, a panel, a canvas, or no control
+    TEXT_BOX,  ///< a text box, a search box or a code editor
+    COMBO_BOX, ///< a wxComboBox, whether or not its text can be typed
+    SPIN_BOX,
+    CHECK_BOX,
+    RADIO_BUTTON,
+    CHOICE,
+    LIST_BOX,
+    SLIDER,
+    KEYED_INPUT, ///< a control drawn by Kictium that is named #s_KeyedInputName
+    DATA_VIEW,
+    LIST_CONTROL,
+    TREE,
+    GRID,
+    PROPERTY_GRID
+};
+
+
+/**
+ * What each kind of control does with the keys and the focus. This is the one place that says so: the functions below
+ * and the tool dispatcher read it.
+ *
+ * The columns disagree for a list control, a tree, a grid and a property grid: in a panel of the board and schematic
+ * editors they keep their keys (#doesKeepKeysInside), and where the dispatcher alone decides, as in the footprint and
+ * symbol editors, they do not (#isInputControl).
+ */
+struct CONTROL_TRAITS
+{
+    /// It holds the focus when the pointer enters the canvas, and the tool dispatcher leaves it its keys.
+    bool isInputControl;
+
+    /// It takes typed text, so it keeps the function keys too.
+    bool doesTakeText;
+
+    /// It and the windows inside it keep the letters and the Ctrl chords from the canvas. (A control that takes text
+    /// keeps its own whatever this says.)
+    bool doesKeepKeysInside;
+
+    /// It is an input control that uses neither a letter, a digit nor a Ctrl chord, so the dispatcher takes those.
+    bool doesPassLettersAndChords;
+};
+
+
+/// The kind of one window by itself, whatever it is inside. OTHER for null.
+KICOMMON_API CONTROL_KIND ControlKindOf( const wxWindow* aWindow );
+
+KICOMMON_API CONTROL_TRAITS TraitsOf( CONTROL_KIND aKind );
+
 /**
  * Check if a input control has focus.
  *

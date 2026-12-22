@@ -25,6 +25,7 @@
 #include <wx/string.h>
 
 class wxKeyEvent;
+class wxWindow;
 
 
 /**
@@ -154,6 +155,14 @@ public:
      */
     static KEY_ROUTE Route( const KEY_PRESS& aKey, const FOCUS_FACTS& aFocus, const FRAME_FACTS& aFrame,
                             const std::vector<KEY_CLAIM>& aClaims = {} );
+
+    /**
+     * Which keys the control with the focus keeps in a panel, from its kind (KIUI::ControlKindOf) and what it is
+     * inside.
+     *
+     * @param aFocus is the window with the focus; NO_KEYS for null.
+     */
+    static CONTROL_KEEPS KeysKeptBy( wxWindow* aFocus );
 
     /// Whether a control keeps a key for itself.
     static bool DoesControlKeepKey( CONTROL_KEEPS aControlKeeps, const KEY_PRESS& aKey );
