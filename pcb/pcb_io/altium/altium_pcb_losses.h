@@ -43,6 +43,7 @@ enum class ALTIUM_PCB_LOSS
     FILLED_GRAPHIC_OUTLINE_MERGED,
     TEXT_WIDTH_FACTOR_OUT_OF_RANGE,
     MULTILINE_TEXT_EQUAL_WIDTH_AND_HEIGHT,
+    MULTILINE_TEXT_ALIGNMENT,
     HIDDEN_TEXT,
     TEXT_ON_UNMAPPED_LAYER,
     GRAPHIC_ITEM_UNSUPPORTED,
@@ -106,6 +107,8 @@ inline wxString AltiumPcbLossText( ALTIUM_PCB_LOSS aKind )
     case ALTIUM_PCB_LOSS::TEXT_WIDTH_FACTOR_OUT_OF_RANGE: return wxS( "text width factor outside Altium's range" );
     case ALTIUM_PCB_LOSS::MULTILINE_TEXT_EQUAL_WIDTH_AND_HEIGHT:
         return wxS( "text of several lines drawn with equal width and height" );
+    case ALTIUM_PCB_LOSS::MULTILINE_TEXT_ALIGNMENT:
+        return wxS( "text of several lines aligned to the center or the right (comes back aligned to the left)" );
     case ALTIUM_PCB_LOSS::HIDDEN_TEXT: return wxS( "hidden text" );
     case ALTIUM_PCB_LOSS::TEXT_ON_UNMAPPED_LAYER: return wxS( "text on a layer with no Altium counterpart" );
     case ALTIUM_PCB_LOSS::GRAPHIC_ITEM_UNSUPPORTED: return wxS( "graphic item Altium cannot hold" );
