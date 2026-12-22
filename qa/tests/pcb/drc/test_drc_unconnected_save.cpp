@@ -33,9 +33,11 @@
 
 struct DRC_UNCONNECTED_SAVE_FIXTURE
 {
-    DRC_UNCONNECTED_SAVE_FIXTURE() :
-            m_settingsManager( true /* headless */ )
+    DRC_UNCONNECTED_SAVE_FIXTURE()
     {
+        // The unnamed project, which has its settings but no file
+        m_settingsManager.LoadProject( "" );
+
         m_board = std::make_unique<BOARD>();
         m_board->SetProject( &m_settingsManager.Prj() );
     }
