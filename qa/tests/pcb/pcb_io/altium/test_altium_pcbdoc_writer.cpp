@@ -3003,6 +3003,256 @@ BOOST_AUTO_TEST_CASE( AUserNamedLayerKeepsItsNameAndAKindLayerIsNamedByItsKind )
 }
 
 
+namespace
+{
+void addLine( BOARD& aBoard, PCB_LAYER_ID aLayer )
+{
+    PCB_SHAPE* line = new PCB_SHAPE( &aBoard, SHAPE_T::SEGMENT );
+    line->SetLayer( aLayer );
+    line->SetStart( VECTOR2I( 10 * MM, 20 * MM ) );
+    line->SetEnd( VECTOR2I( 20 * MM, 20 * MM ) );
+    line->SetWidth( 50000 );
+    aBoard.Add( line );
+}
+
+
+std::map<std::string, std::string> propertiesWritten( BOARD& aBoard )
+{
+    const std::vector<uint8_t> bytes = ALTIUM_PCBDOC_WRITER().Serialize( aBoard );
+    ALTIUM_COMPOUND_FILE       file( bytes.data(), bytes.size() );
+
+    return boardPropertiesOf( file );
+}
+
+
+/// The kind of the mechanical layer that \a aProperties names "MECHANICAL13"; empty for one with none
+std::string kindOf( const std::map<std::string, std::string>& aProperties, const std::string& aMechanical )
+{
+    const int number = 56 + std::stoi( aMechanical.substr( std::string( "MECHANICAL" ).size() ) );
+    auto      found = aProperties.find( "LAYER" + std::to_string( number ) + "MECHKIND" );
+
+    return found == aProperties.end() ? std::string() : found->second;
+}
+
+
+/// The kinds of each pair of mechanical layers a board declares, front and back
+std::set<std::pair<std::string, std::string>> pairedKinds( const std::map<std::string, std::string>& aProperties )
+{
+    std::set<std::pair<std::string, std::string>> kinds;
+
+    for( int i = 0; aProperties.count( "MECHPAIR" + std::to_string( i ) + "L1" ); i++ )
+    {
+        const std::string prefix = "MECHPAIR" + std::to_string( i );
+        kinds.emplace( kindOf( aProperties, aProperties.at( prefix + "L1" ) ),
+                       kindOf( aProperties, aProperties.at( prefix + "L2" ) ) );
+    }
+
+    return kinds;
+}
+} // namespace
+
+
+/// The two sides of the assembly, courtyard and glue drawing are declared as pairs, as Altium's own board declares
+/// them, so that Altium moves the drawing of a component it flips; one side drawn is enough, and the other is there,
+/// enabled and shown, with nothing on it (#989)
+BOOST_AUTO_TEST_CASE( TheSidesOfADrawingAreALayerPair )
+{
+    using KINDS = std::set<std::pair<std::string, std::string>>;
+
+    const std::string path =
+            KI_TEST::GetPcbnewTestDataDir() + "plugins/altium/issue24847/PCB1.PcbDoc"; // a board made in Altium
+    ALTIUM_COMPOUND_FILE altium( wxString::FromUTF8( path ) );
+
+    BOOST_CHECK( pairedKinds( boardPropertiesOf( altium ) )
+                 == ( KINDS{ { "AssemblyTop", "AssemblyBottom" }, { "CourtyardTop", "CourtyardBottom" } } ) );
+
+    // Nothing drawn: no pair, and no layer for one
+    std::unique_ptr<BOARD> board = boardOfTwoTracks();
+    BOOST_CHECK( !propertiesWritten( *board ).count( "MECHPAIR0L1" ) );
+
+    // One side of each, a front one or a back one
+    addLine( *board, F_Fab );
+    addLine( *board, B_CrtYd );
+    addLine( *board, F_Adhes );
+
+    const std::map<std::string, std::string> properties = propertiesWritten( *board );
+
+    BOOST_CHECK( pairedKinds( properties )
+                 == ( KINDS{ { "AssemblyTop", "AssemblyBottom" },
+                             { "CourtyardTop", "CourtyardBottom" },
+                             { "GluePointsTop", "GluePointsBottom" } } ) );
+
+    size_t used = 0;
+
+    for( int number = 57; number <= 62; number++ )
+    {
+        const std::string layer = std::to_string( number );
+        const std::string cache = "V9_CACHE_LAYER" + std::to_string( number + 12 ); // Mechanical 1 is entry 69
+
+        BOOST_CHECK_EQUAL( properties.at( "LAYER" + layer + "MECHENABLED" ), "TRUE" );
+        BOOST_CHECK_EQUAL( properties.at( "TOGGLELAYERS" ).at( number - 1 ), '1' );
+        BOOST_CHECK_EQUAL( properties.at( cache + "_MECHENABLED" ), "TRUE" );
+        used += properties.at( cache + "_USEDBYPRIMS" ) == "TRUE" ? 1 : 0;
+    }
+
+    BOOST_CHECK_EQUAL( used, 3u ); // the sides something is on
+    BOOST_CHECK_EQUAL( properties.at( "LAYER63MECHENABLED" ), "FALSE" );
+}
+
+
+/// Altium keeps the mechanical pairs right after the copper ones (#989)
+BOOST_AUTO_TEST_CASE( TheMechanicalPairsFollowTheCopperOnes )
+{
+    std::unique_ptr<BOARD> board = boardOfTwoTracks();
+    addLine( *board, F_CrtYd );
+
+    const std::vector<uint8_t> bytes = ALTIUM_PCBDOC_WRITER().Serialize( *board );
+    ALTIUM_COMPOUND_FILE       file( bytes.data(), bytes.size() );
+    const std::vector<uint8_t> data = ALTIUM_AUTHORED::StreamBytes( file, "Board6/Data" );
+    const std::string          text( data.begin(), data.end() );
+    const size_t               pair = text.find( "|MECHPAIR0L1=MECHANICAL1|MECHPAIR0L2=MECHANICAL2|TOGGLELAYERS=" );
+
+    BOOST_REQUIRE( pair != std::string::npos );
+    BOOST_CHECK( text.rfind( "|LAYERPAIR0SUBSTACK_0=", pair ) == text.rfind( '|', pair - 1 ) );
+}
+
+
+/// Two User layers the board pairs are a pair of the mechanical layers of their numbers, whichever is drawn on, and a
+/// layer with a kind leaves the number of the other one free (#989)
+BOOST_AUTO_TEST_CASE( UserLayersTheBoardPairsAreALayerPair )
+{
+    std::unique_ptr<BOARD> board = boardOfTwoTracks();
+    board->SetEnabledLayers( board->GetEnabledLayers() | LSET( { User_1, User_2, User_3 } ) );
+    BOOST_REQUIRE( board->SetLayerType( User_1, LT_FRONT ) );
+    BOOST_REQUIRE( board->SetLayerType( User_2, LT_BACK ) );
+    BOOST_REQUIRE( board->SetLayerName( User_1, wxS( "Front.Glue" ) ) );
+    BOOST_REQUIRE( board->SetLayerName( User_2, wxS( "Back.Glue" ) ) );
+    BOOST_REQUIRE_EQUAL( board->FlipLayer( User_1 ), User_2 );
+
+    addLine( *board, User_2 );
+    addLine( *board, User_3 ); // not one of a pair
+    addLine( *board, Cmts_User );
+
+    const std::map<std::string, std::string> properties = propertiesWritten( *board );
+
+    BOOST_CHECK_EQUAL( properties.at( "MECHPAIR0L1" ), "MECHANICAL1" );
+    BOOST_CHECK_EQUAL( properties.at( "MECHPAIR0L2" ), "MECHANICAL2" );
+    BOOST_CHECK( !properties.count( "MECHPAIR1L1" ) );
+    BOOST_CHECK_EQUAL( properties.at( "LAYER57NAME" ), "Front.Glue" );
+    BOOST_CHECK_EQUAL( properties.at( "LAYER60MECHKIND" ), "AssemblyNotes" );
+}
+
+
+/// With every mechanical layer used there is none for the other side of a pair: the pair is left out, and each layer
+/// something is on keeps one (#989)
+BOOST_AUTO_TEST_CASE( APairThatDoesNotFitIsLeftOutAndMovesNothing )
+{
+    std::unique_ptr<BOARD> board = boardOfTwoTracks();
+    const LSET users( { User_1, User_2, User_3, User_4, User_5, User_6, User_7, User_8, User_9, User_10, User_11,
+                        User_12, User_13, User_14 } );
+
+    board->SetEnabledLayers( board->GetEnabledLayers() | users );
+
+    for( PCB_LAYER_ID layer : users.Seq() )
+        addLine( *board, layer );
+
+    addLine( *board, F_Fab );
+
+    // One is left: it goes to the other side
+    std::map<std::string, std::string> properties = propertiesWritten( *board );
+    BOOST_CHECK_EQUAL( properties.at( "LAYER71MECHKIND" ), "AssemblyTop" );
+    BOOST_CHECK_EQUAL( properties.at( "LAYER72MECHKIND" ), "AssemblyBottom" );
+    BOOST_CHECK_EQUAL( pairedKinds( properties ).size(), 1u );
+
+    const auto undeclared = []( BOARD& aBoard )
+    {
+        ALTIUM_PCBDOC_WRITER writer;
+        writer.Serialize( aBoard );
+
+        auto loss = writer.GetLosses().find( AltiumPcbLossText( ALTIUM_PCB_LOSS::LAYER_PAIR_NOT_DECLARED ) );
+        return loss == writer.GetLosses().end() ? 0 : loss->second;
+    };
+
+    BOOST_CHECK_EQUAL( undeclared( *board ), 0 );
+
+    // The courtyard's drawing takes it, and the pairs of both have no other side
+    addLine( *board, F_CrtYd );
+    properties = propertiesWritten( *board );
+
+    std::set<std::string> kinds;
+
+    for( int number = 57; number <= 72; number++ )
+    {
+        if( properties.count( "LAYER" + std::to_string( number ) + "MECHKIND" ) )
+            kinds.insert( properties.at( "LAYER" + std::to_string( number ) + "MECHKIND" ) );
+    }
+
+    BOOST_CHECK( kinds == ( std::set<std::string>{ "AssemblyTop", "CourtyardTop" } ) );
+    BOOST_CHECK( !properties.count( "MECHPAIR0L1" ) );
+    BOOST_CHECK_EQUAL( undeclared( *board ), 2 ); // reported, one for each pair
+}
+
+
+/// A layer something is on takes the number a User layer's other side would have, when no other is left (#989)
+BOOST_AUTO_TEST_CASE( AUsedLayerComesBeforeTheOtherSideOfAUserLayer )
+{
+    std::unique_ptr<BOARD> board = boardOfTwoTracks();
+    const LSET users( { User_1, User_3, User_4, User_5, User_6, User_7, User_8, User_9, User_10, User_11, User_12,
+                        User_13, User_14, User_15, User_16 } );
+
+    board->SetEnabledLayers( board->GetEnabledLayers() | users | LSET( { User_2 } ) );
+    board->SetLayerType( User_1, LT_FRONT );
+    board->SetLayerType( User_2, LT_BACK );
+    board->SetLayerName( User_1, wxS( "Front.Glue" ) );
+    board->SetLayerName( User_2, wxS( "Back.Glue" ) );
+    BOOST_REQUIRE_EQUAL( board->FlipLayer( User_1 ), User_2 );
+
+    for( PCB_LAYER_ID layer : users.Seq() )
+        addLine( *board, layer );
+
+    addLine( *board, Cmts_User );
+
+    const std::map<std::string, std::string> properties = propertiesWritten( *board );
+
+    BOOST_CHECK_EQUAL( properties.at( "LAYER58MECHKIND" ), "AssemblyNotes" );
+    BOOST_CHECK( !properties.count( "MECHPAIR0L1" ) );
+}
+
+
+/// The pairs come back as the layers they were: KiCad pairs its own technical layers, so nothing drawn moves, and the
+/// other side comes back with nothing on it (#989)
+BOOST_AUTO_TEST_CASE( PairedLayersReadBackWhereTheyWere )
+{
+    // The board of the other round trips, which reads back with no difference
+    std::unique_ptr<BOARD>  board = syntheticBoard();
+    std::unique_ptr<BOARD>  back;
+    std::map<wxString, int> losses;
+
+    addLine( *board, F_Fab );
+    addLine( *board, B_CrtYd );
+    addLine( *board, F_Adhes );
+
+    const auto drawnOn = []( const BOARD& aBoard, PCB_LAYER_ID aLayer )
+    {
+        return std::ranges::count_if( aBoard.Drawings(),
+                                      [&]( const BOARD_ITEM* aItem )
+                                      {
+                                          return aItem->GetLayer() == aLayer;
+                                      } );
+    };
+
+    BOARD_COMPARISON result = roundTripBoard( *board, wxS( "kictium_pcbdoc_pairs" ), &losses, &back );
+    BOOST_CHECK_EQUAL( result.DifferenceCount(), 0 );
+    BOOST_REQUIRE( back );
+
+    for( PCB_LAYER_ID layer : { F_Fab, B_CrtYd, F_Adhes } )
+        BOOST_CHECK_GE( drawnOn( *board, layer ), 1 );
+
+    for( PCB_LAYER_ID layer : { F_Fab, B_Fab, F_CrtYd, B_CrtYd, F_Adhes, B_Adhes } )
+        BOOST_CHECK_EQUAL( drawnOn( *back, layer ), drawnOn( *board, layer ) );
+}
+
+
 /// A board writes a footprint's value as the component's comment, on the value's layer: a value on F.Fab, with nothing
 /// else there, still gives the board Top Assembly (a library, which writes no value, does not claim the layer: #969)
 BOOST_AUTO_TEST_CASE( ABoardsCommentClaimsTheValuesLayer )

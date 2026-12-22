@@ -94,6 +94,22 @@ namespace
 } // namespace
 
 
+std::vector<LAYER_PAIR> userLayerPairs( const BOARD& aBoard )
+{
+    std::vector<LAYER_PAIR> pairs;
+
+    for( PCB_LAYER_ID layer : USER_LAYERS )
+    {
+        const PCB_LAYER_ID back = aBoard.FlipLayer( layer );
+
+        if( back != layer && aBoard.GetLayerType( layer ) == LT_FRONT )
+            pairs.emplace_back( layer, back );
+    }
+
+    return pairs;
+}
+
+
 std::map<int, STACK_LAYER> stackLayers( BOARD& aBoard, const LAYER_PLAN& aPlan, int aCopperCount,
                                         const std::vector<int>& aCopperNumbers )
 {

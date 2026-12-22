@@ -69,47 +69,116 @@ struct STACK_LAYER
 };
 
 
+/// A front layer and the back layer that flipping a footprint exchanges it with
+using LAYER_PAIR = std::pair<PCB_LAYER_ID, PCB_LAYER_ID>;
+
+
+/// The pairs among KiCad's technical layers that are written on mechanical layers
+constexpr LAYER_PAIR TECHNICAL_PAIRS[] = { { F_Fab, B_Fab }, { F_CrtYd, B_CrtYd }, { F_Adhes, B_Adhes } };
+
+
+/// The User layers of \a aBoard that it pairs, each front one with its back one
+std::vector<LAYER_PAIR> userLayerPairs( const BOARD& aBoard );
+
+
 /**
  * Which Altium layer each KiCad layer is written on. The copper and technical layers have fixed numbers;
  * User_n is the nth mechanical layer, which is where the reader looks for it; the courtyard, assembly and
  * other layers with a kind take the mechanical layers that are left, and the layer table says which kind each is.
+ *
+ * Altium moves a flipped component's drawing to the other side only between mechanical layers declared as a pair, so
+ * where one side of a pair is used, the other gets a mechanical layer too, if one is left once every used layer has
+ * its own (#989). A pair with neither side used gets none.
  */
 class LAYER_PLAN
 {
 public:
-    explicit LAYER_PLAN( const std::set<PCB_LAYER_ID>& aUsed )
+    explicit LAYER_PLAN( const std::set<PCB_LAYER_ID>& aUsed, const std::vector<LAYER_PAIR>& aUserPairs = {} )
     {
-        std::set<int> taken;
+        std::vector<LAYER_PAIR> pairs( std::begin( TECHNICAL_PAIRS ), std::end( TECHNICAL_PAIRS ) );
+        std::set<PCB_LAYER_ID>  otherSides;
+        std::set<int>           taken;
+        std::set<int>           wanted; // the slots of the User layers that are the other side of a used one
+
+        pairs.insert( pairs.end(), aUserPairs.begin(), aUserPairs.end() );
+
+        for( const auto& [front, back] : pairs )
+        {
+            if( aUsed.count( front ) != aUsed.count( back ) )
+                otherSides.insert( aUsed.count( front ) ? back : front );
+        }
+
+        auto give = [&]( PCB_LAYER_ID aLayer, int aSlot )
+        {
+            m_mechanical[aLayer] = aSlot;
+            taken.insert( aSlot );
+        };
+
+        // The first slot that is free, one that is not wanted before one that is; 0 when all are taken
+        auto freeSlot = [&]()
+        {
+            for( bool isWantedAllowed : { false, true } )
+            {
+                for( int slot = 1; slot <= MECHANICAL_SLOTS; slot++ )
+                {
+                    if( !taken.count( slot ) && ( isWantedAllowed || !wanted.count( slot ) ) )
+                        return slot;
+                }
+            }
+
+            return 0;
+        };
+
+        for( int slot = 1; slot <= MECHANICAL_SLOTS; slot++ )
+        {
+            if( aUsed.count( USER_LAYERS[slot - 1] ) )
+                give( USER_LAYERS[slot - 1], slot );
+            else if( otherSides.count( USER_LAYERS[slot - 1] ) )
+                wanted.insert( slot );
+        }
 
         for( PCB_LAYER_ID layer : aUsed )
         {
-            for( int slot = 1; slot <= MECHANICAL_SLOTS; slot++ )
+            if( int slot = mechanicalKind( layer ) ? freeSlot() : 0 )
+                give( layer, slot );
+        }
+
+        // The other sides last, so that none takes the place of a layer something is on
+        for( int slot : wanted )
+        {
+            if( !taken.count( slot ) )
             {
-                if( USER_LAYERS[slot - 1] == layer )
-                {
-                    m_mechanical[layer] = slot;
-                    taken.insert( slot );
-                }
+                give( USER_LAYERS[slot - 1], slot );
+                m_reserved.insert( slot );
             }
         }
 
-        int slot = 1;
-
-        for( PCB_LAYER_ID layer : aUsed )
+        for( PCB_LAYER_ID layer : otherSides )
         {
-            if( !mechanicalKind( layer ) )
-                continue;
+            if( int slot = mechanicalKind( layer ) ? freeSlot() : 0 )
+            {
+                give( layer, slot );
+                m_reserved.insert( slot );
+            }
+        }
 
-            while( slot <= MECHANICAL_SLOTS && taken.count( slot ) )
-                slot++;
-
-            if( slot > MECHANICAL_SLOTS )
-                break;
-
-            m_mechanical[layer] = slot;
-            taken.insert( slot );
+        for( const auto& [front, back] : pairs )
+        {
+            if( m_mechanical.count( front ) && m_mechanical.count( back ) )
+                m_pairs.emplace_back( m_mechanical[front], m_mechanical[back] );
+            else if( m_mechanical.count( front ) || m_mechanical.count( back ) )
+                m_undeclaredPairs++;
         }
     }
+
+    /// The mechanical layers that are pairs, front and back, by their numbers from 1
+    const std::vector<std::pair<int, int>>& Pairs() const { return m_pairs; }
+
+    /// How many pairs have one side on a mechanical layer and no layer left for the other
+    int UndeclaredPairs() const { return m_undeclaredPairs; }
+
+    /// Whether mechanical layer \a aSlot is there only as the other side of a used one, with nothing on it
+    bool IsReserved( int aSlot ) const { return m_reserved.count( aSlot ) > 0; }
 
     const std::map<PCB_LAYER_ID, int>& Mechanical() const { return m_mechanical; }
 
@@ -261,7 +330,10 @@ public:
     }
 
 private:
-    std::map<PCB_LAYER_ID, int> m_mechanical;
+    std::map<PCB_LAYER_ID, int>      m_mechanical;
+    std::vector<std::pair<int, int>> m_pairs;
+    std::set<int>                    m_reserved;
+    int                              m_undeclaredPairs = 0;
 };
 
 
@@ -355,15 +427,34 @@ public:
         return text;
     }
 
-    /// The layer pairs, the toggles and the layer sets, which follow the table of layers
-    std::string Sets() const
+    /**
+     * The layer pairs, the toggles and the layer sets, which follow the table of layers.
+     *
+     * Altium keeps the mechanical pairs after the copper ones in a board, and after the layer sets in a library
+     * (\a aIsLibrary).
+     */
+    std::string Sets( bool aIsLibrary ) const
     {
         std::string text;
+        std::string mechanicalPairs;
+
+        for( size_t i = 0; i < m_plan.Pairs().size(); i++ )
+        {
+            const auto& [front, back] = m_plan.Pairs()[i];
+            const std::string prefix = "MECHPAIR" + std::to_string( i );
+
+            put( mechanicalPairs, prefix + "L1", "MECHANICAL" + std::to_string( front ) );
+            put( mechanicalPairs, prefix + "L2", "MECHANICAL" + std::to_string( back ) );
+        }
+
         put( text, "LAYERPAIR0LOW", "TOP" );
         put( text, "LAYERPAIR0HIGH", "BOTTOM" );
         put( text, "LAYERPAIR0DRILLGUIDE", "FALSE" );
         put( text, "LAYERPAIR0DRILLDRAWING", "FALSE" );
         put( text, "LAYERPAIR0SUBSTACK_0", m_stackId );
+
+        if( !aIsLibrary )
+            text += mechanicalPairs;
 
         // One character a layer of the table: every layer on, except the mechanical layers no primitive is on (the
         // first is enabled in every board, and hidden while nothing is on it, as Altium has it)
@@ -442,6 +533,9 @@ public:
             put( text, prefix + "FLIPBOARD", "FALSE" );
         }
 
+        if( aIsLibrary )
+            text += mechanicalPairs;
+
         return text;
     }
 
@@ -465,7 +559,8 @@ private:
     /// and every one that is shown
     bool isSlotEnabled( int aSlot ) const { return aSlot == 1 || isSlotShown( aSlot ); }
 
-    /// Whether mechanical layer \a aSlot is shown: something is on it
+    /// Whether mechanical layer \a aSlot is shown: something is on it, or it is the other side of one that is used, so
+    /// that a component's drawing is still seen when it is flipped (#989)
     bool isSlotShown( int aSlot ) const
     {
         if( aSlot == 1 && m_hasBodies )
@@ -541,7 +636,7 @@ private:
     {
         const int number = ALTIUM_FIRST_MECHANICAL + aSlot - 1;
         ENTRY     layer = makeEntry( number, v7LayerId( number ), nameOf( number ) );
-        layer.isUsed = isSlotShown( aSlot );
+        layer.isUsed = isSlotShown( aSlot ) && !m_plan.IsReserved( aSlot );
         layer.extras.emplace_back( "MECHENABLED", isSlotEnabled( aSlot ) ? "TRUE" : "FALSE" );
 
         for( const auto& [pcbLayer, slot] : m_plan.Mechanical() )
