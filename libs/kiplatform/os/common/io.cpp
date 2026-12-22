@@ -347,13 +347,41 @@ void KIPLATFORM::IO::MAPPED_FILE::readIntoBuffer( const wxString& aFileName )
 }
 
 
+KIPLATFORM::IO::FILE_LOCK::STATE KIPLATFORM::IO::FILE_LOCK::Acquire( const wxString& aPath, bool& aCreated )
+{
+    // Each further try needs another process to have removed the file within the last one
+    constexpr int MAX_TRIES = 10;
+
+    bool hasCreated = false;
+
+    for( int i = 0; i < MAX_TRIES; i++ )
+    {
+        Release();
+
+        const bool wasThere = openAndLock( aPath, aCreated );
+
+        hasCreated |= aCreated;
+
+        if( IsOpen() ? !IsReplaced( aPath ) : wasThere )
+            return m_state;
+    }
+
+    // Not an error: this is for a filesystem whose file identity cannot be trusted, where a file never compares equal
+    // to itself.  There, as on one that cannot lock, only having created the file decides whose it is.
+    aCreated = hasCreated;
+
+    if( m_state == STATE::HELD )
+        m_state = STATE::UNSUPPORTED;
+
+    return m_state;
+}
+
+
 #if !defined( _WIN32 )
 
 
-KIPLATFORM::IO::FILE_LOCK::STATE KIPLATFORM::IO::FILE_LOCK::Acquire( const wxString& aPath, bool& aCreated )
+bool KIPLATFORM::IO::FILE_LOCK::openAndLock( const wxString& aPath, bool& aCreated )
 {
-    Release();
-
     int fd = open( aPath.fn_str(), O_RDWR | O_CREAT | O_EXCL | O_CLOEXEC, 0666 );
 
     aCreated = fd >= 0;
@@ -366,13 +394,15 @@ KIPLATFORM::IO::FILE_LOCK::STATE KIPLATFORM::IO::FILE_LOCK::Acquire( const wxStr
         // Fall back to read-only so we can still report the lock owner
         m_fd = open( aPath.fn_str(), O_RDONLY | O_CLOEXEC );
 
-        if( m_fd >= 0 )
-            m_state = STATE::UNSUPPORTED;
+        if( m_fd < 0 )
+            return errno != ENOENT;
 
-        return m_state;
+        m_state = STATE::UNSUPPORTED;
+        return true;
     }
 
     m_fd = fd;
+    onOpened();
 
     if( flock( fd, LOCK_EX | LOCK_NB ) == 0 )
         m_state = STATE::HELD;
@@ -381,7 +411,22 @@ KIPLATFORM::IO::FILE_LOCK::STATE KIPLATFORM::IO::FILE_LOCK::Acquire( const wxStr
     else
         m_state = STATE::UNSUPPORTED;
 
-    return m_state;
+    return true;
+}
+
+
+bool KIPLATFORM::IO::FILE_LOCK::IsReplaced( const wxString& aPath ) const
+{
+    struct stat ours;
+    struct stat named;
+
+    if( !IsOpen() || fstat( m_fd, &ours ) != 0 )
+        return false;
+
+    if( stat( aPath.fn_str(), &named ) != 0 )
+        return errno == ENOENT;
+
+    return ours.st_dev != named.st_dev || ours.st_ino != named.st_ino;
 }
 
 

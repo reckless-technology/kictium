@@ -99,7 +99,7 @@ namespace IO
         };
 
         FILE_LOCK() = default;
-        ~FILE_LOCK();
+        virtual ~FILE_LOCK();
 
         FILE_LOCK( FILE_LOCK&& aOther ) noexcept;
         FILE_LOCK& operator=( FILE_LOCK&& aOther ) noexcept;
@@ -113,6 +113,10 @@ namespace IO
          *
          * The file stays open whatever the outcome, so the caller can read the contents of a
          * lock another process holds.
+         *
+         * The file is the one @p aPath names once the lock is taken.  Its last holder may have removed it
+         * between our open and our lock, and a lock on a file with no name keeps nobody out, so such a file
+         * is closed and the path opened again (#836).
          *
          * @param aPath      file to open and lock.
          * @param aCreated   set true if this call created the file, false if it existed.
@@ -135,6 +139,12 @@ namespace IO
         bool IsOpen() const;
 
         /**
+         * @return true if @p aPath provably no longer names the file we have open, because that file was
+         *         removed, whether or not another has taken its place.  False when the system cannot tell.
+         */
+        bool IsReplaced( const wxString& aPath ) const;
+
+        /**
          * Read the whole file through the descriptor we hold.
          */
         bool ReadAll( std::string& aContents ) const;
@@ -149,7 +159,21 @@ namespace IO
          */
         void Release();
 
+    protected:
+        /**
+         * Called by Acquire() after it has opened the file and before it tries the lock.  It does nothing and
+         * is here for the unit test alone, which needs another holder to let go at exactly that moment.
+         */
+        virtual void onOpened() {}
+
     private:
+        /**
+         * Open @p aPath, creating it if it does not exist, and try the lock once, setting m_state.
+         *
+         * @return false if the file was there when we tried to create it and gone when we tried to open it.
+         */
+        bool openAndLock( const wxString& aPath, bool& aCreated );
+
 #ifdef _WIN32
         void* m_handle = nullptr;
 #else
