@@ -97,8 +97,8 @@ public:
     {
         std::vector<LAYER_PAIR> pairs( std::begin( TECHNICAL_PAIRS ), std::end( TECHNICAL_PAIRS ) );
         std::set<PCB_LAYER_ID>  otherSides;
-        std::set<int>           taken;
-        std::set<int>           wanted; // the slots of the User layers that are the other side of a used one
+        std::set<PCB_LAYER_ID>  kinds; // the layers with a kind that get a slot
+        std::set<int>           free;
 
         pairs.insert( pairs.end(), aUserPairs.begin(), aUserPairs.end() );
 
@@ -111,56 +111,54 @@ public:
         auto give = [&]( PCB_LAYER_ID aLayer, int aSlot )
         {
             m_mechanical[aLayer] = aSlot;
-            taken.insert( aSlot );
+            free.erase( aSlot );
+
+            if( !aUsed.count( aLayer ) )
+                m_reserved.insert( aSlot );
         };
 
-        // The first slot that is free, one that is not wanted before one that is; 0 when all are taken
-        auto freeSlot = [&]()
-        {
-            for( bool isWantedAllowed : { false, true } )
-            {
-                for( int slot = 1; slot <= MECHANICAL_SLOTS; slot++ )
-                {
-                    if( !taken.count( slot ) && ( isWantedAllowed || !wanted.count( slot ) ) )
-                        return slot;
-                }
-            }
+        for( int slot = 1; slot <= MECHANICAL_SLOTS; slot++ )
+            free.insert( slot );
 
-            return 0;
-        };
-
+        // Which layers get a slot: every used one first, then the other sides, so that none of those takes the place of
+        // a layer something is on. A User layer's slot is its number
         for( int slot = 1; slot <= MECHANICAL_SLOTS; slot++ )
         {
             if( aUsed.count( USER_LAYERS[slot - 1] ) )
                 give( USER_LAYERS[slot - 1], slot );
-            else if( otherSides.count( USER_LAYERS[slot - 1] ) )
-                wanted.insert( slot );
         }
 
-        for( PCB_LAYER_ID layer : aUsed )
+        auto addKinds = [&]( const std::set<PCB_LAYER_ID>& aLayers )
         {
-            if( int slot = mechanicalKind( layer ) ? freeSlot() : 0 )
-                give( layer, slot );
-        }
-
-        // The other sides last, so that none takes the place of a layer something is on
-        for( int slot : wanted )
-        {
-            if( !taken.count( slot ) )
+            for( PCB_LAYER_ID layer : aLayers )
             {
+                if( mechanicalKind( layer ) && kinds.size() < free.size() )
+                    kinds.insert( layer );
+            }
+        };
+
+        addKinds( aUsed );
+
+        for( int slot = 1; slot <= MECHANICAL_SLOTS; slot++ )
+        {
+            if( otherSides.count( USER_LAYERS[slot - 1] ) && kinds.size() < free.size() )
                 give( USER_LAYERS[slot - 1], slot );
-                m_reserved.insert( slot );
+        }
+
+        addKinds( otherSides );
+
+        // Which slot each layer with a kind gets: the front of a pair before its back, as in Altium's own files
+        for( const auto& [front, back] : TECHNICAL_PAIRS )
+        {
+            for( PCB_LAYER_ID layer : { front, back } )
+            {
+                if( kinds.erase( layer ) )
+                    give( layer, *free.begin() );
             }
         }
 
-        for( PCB_LAYER_ID layer : otherSides )
-        {
-            if( int slot = mechanicalKind( layer ) ? freeSlot() : 0 )
-            {
-                give( layer, slot );
-                m_reserved.insert( slot );
-            }
-        }
+        for( PCB_LAYER_ID layer : kinds )
+            give( layer, *free.begin() );
 
         for( const auto& [front, back] : pairs )
         {

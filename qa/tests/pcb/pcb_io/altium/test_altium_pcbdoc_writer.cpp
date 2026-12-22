@@ -3100,6 +3100,46 @@ BOOST_AUTO_TEST_CASE( TheSidesOfADrawingAreALayerPair )
 }
 
 
+/// The front layer of a pair has the lower number, as in every board made in Altium that the test data holds, whichever
+/// side is drawn on and whatever else is (#989)
+BOOST_AUTO_TEST_CASE( TheFrontOfAPairHasTheLowerNumber )
+{
+    const auto numberOf = []( const std::string& aMechanical )
+    {
+        return std::stoi( aMechanical.substr( std::string( "MECHANICAL" ).size() ) );
+    };
+
+    const std::vector<PCB_LAYER_ID> layers = { F_Fab, B_Fab, F_CrtYd, B_CrtYd, F_Adhes, B_Adhes, Cmts_User, User_2 };
+
+    // Every choice of these layers to draw on
+    for( unsigned drawn = 1; drawn < ( 1u << layers.size() ); drawn++ )
+    {
+        std::unique_ptr<BOARD> board = boardOfTwoTracks();
+        size_t                 expected = 0;
+
+        for( size_t i = 0; i < layers.size(); i++ )
+        {
+            if( drawn & ( 1u << i ) )
+                addLine( *board, layers[i] );
+
+            if( i < 6 && i % 2 == 0 && ( drawn & ( 3u << i ) ) )
+                expected++;
+        }
+
+        const std::map<std::string, std::string> properties = propertiesWritten( *board );
+        size_t                                   declared = 0;
+
+        for( ; properties.count( "MECHPAIR" + std::to_string( declared ) + "L1" ); declared++ )
+        {
+            const std::string prefix = "MECHPAIR" + std::to_string( declared );
+            BOOST_CHECK_LT( numberOf( properties.at( prefix + "L1" ) ), numberOf( properties.at( prefix + "L2" ) ) );
+        }
+
+        BOOST_CHECK_EQUAL( declared, expected );
+    }
+}
+
+
 /// Altium keeps the mechanical pairs right after the copper ones (#989)
 BOOST_AUTO_TEST_CASE( TheMechanicalPairsFollowTheCopperOnes )
 {
