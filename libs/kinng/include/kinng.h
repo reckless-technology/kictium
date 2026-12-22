@@ -23,14 +23,27 @@
 
 #include <atomic>
 #include <condition_variable>
+#include <cstdint>
 #include <functional>
 #include <mutex>
+#include <string>
 #include <thread>
+#include <utility>
 
 
+/// Names one received request, unique within the process, so across servers and restarts too; 0 names none
+using KINNG_REQUEST_ID = uint64_t;
+
+
+/**
+ * Receives requests one at a time on a thread of its own, and sends each one the reply made for it.
+ */
 class KINNG_REQUEST_SERVER
 {
 public:
+    /// Called on the listener thread with each request, whose text lasts only as long as the call
+    using REQUEST_CALLBACK = std::function<void( KINNG_REQUEST_ID aRequestId, const std::string& aRequest )>;
+
     KINNG_REQUEST_SERVER( const std::string& aSocketUrl );
 
     ~KINNG_REQUEST_SERVER();
@@ -41,9 +54,13 @@ public:
 
     bool Running() const;
 
-    void SetCallback( std::function<void( std::string* )> aFunc ) { m_callback = aFunc; }
+    void SetCallback( REQUEST_CALLBACK aFunc ) { m_callback = std::move( aFunc ); }
 
-    void Reply( const std::string& aReply );
+    /**
+     * Answer a request, from any thread.  Only the first reply to the request being waited for is sent: a second one,
+     * or one to a request the server has finished with, is dropped, so it can never answer the next request (#1041).
+     */
+    void Reply( KINNG_REQUEST_ID aRequestId, const std::string& aReply );
 
     const std::string& SocketPath() const { return m_socketUrl; }
 
@@ -56,9 +73,10 @@ private:
 
     std::string m_socketUrl;
 
-    std::function<void( std::string* )> m_callback;
+    REQUEST_CALLBACK m_callback;
 
-    std::string m_sharedMessage;
+    /// The request the listener waits to answer, 0 for none; guarded by m_mutex
+    KINNG_REQUEST_ID m_awaitedRequest = 0;
 
     std::string m_pendingReply;
 

@@ -163,9 +163,9 @@ void KICAD_API_SERVER::Start()
 
     m_server = std::make_unique<KINNG_REQUEST_SERVER>( fmt::format( "ipc://{}", socket.GetFullPath().ToStdString() ) );
     m_server->SetCallback(
-            [&]( std::string* aRequest )
+            [&]( KINNG_REQUEST_ID aRequestId, const std::string& aRequest )
             {
-                onApiRequest( aRequest );
+                onApiRequest( aRequestId, aRequest );
             } );
 
     if( !m_server->Start() )
@@ -247,36 +247,30 @@ std::string KICAD_API_SERVER::SocketPath() const
 }
 
 
-void KICAD_API_SERVER::onApiRequest( std::string* aRequest )
+void KICAD_API_SERVER::onApiRequest( uint64_t aRequestId, const std::string& aRequest )
 {
     if( !m_readyToReply.load( std::memory_order_acquire ) )
     {
         ApiResponse notHandled;
         notHandled.mutable_status()->set_status( ApiStatusCode::AS_NOT_READY );
         notHandled.mutable_status()->set_error_message( "KiCad is not ready to reply" );
-        m_server->Reply( notHandled.SerializeAsString() );
+        m_server->Reply( aRequestId, notHandled.SerializeAsString() );
         log( "Got incoming request but was not yet ready to reply." );
         return;
     }
 
-    KICAD_API_REQUEST_EVENT* evt = new KICAD_API_REQUEST_EVENT( API_REQUEST_EVENT );
-
-    // We don't actually need write access to this string, but client data is non-const
-    evt->SetClientData( static_cast<void*>( aRequest ) );
-
-    // Takes ownership and frees the wxCommandEvent
-    QueueEvent( evt );
+    // Takes ownership and frees the event
+    QueueEvent( new KICAD_API_REQUEST_EVENT( API_REQUEST_EVENT, aRequestId, aRequest ) );
 }
 
 
-void KICAD_API_SERVER::handleApiEvent( wxCommandEvent& aEvent )
+void KICAD_API_SERVER::handleApiEvent( KICAD_API_REQUEST_EVENT& aEvent )
 {
-    std::string& requestString = *static_cast<std::string*>( aEvent.GetClientData() );
-    handleApiRequestString( requestString );
+    handleApiRequestString( aEvent.RequestId(), aEvent.Request() );
 }
 
 
-void KICAD_API_SERVER::handleApiRequestString( std::string& aRequestString )
+void KICAD_API_SERVER::handleApiRequestString( uint64_t aRequestId, const std::string& aRequestString )
 {
     ApiRequest request;
 
@@ -286,7 +280,7 @@ void KICAD_API_SERVER::handleApiRequestString( std::string& aRequestString )
         error.mutable_header()->set_kicad_token( m_token );
         error.mutable_status()->set_status( ApiStatusCode::AS_BAD_REQUEST );
         error.mutable_status()->set_error_message( "request could not be parsed" );
-        m_server->Reply( error.SerializeAsString() );
+        m_server->Reply( aRequestId, error.SerializeAsString() );
 
         if( ADVANCED_CFG::GetCfg().m_EnableAPILogging )
             log( "Response (ERROR): " + error.Utf8DebugString() );
@@ -304,7 +298,7 @@ void KICAD_API_SERVER::handleApiRequestString( std::string& aRequestString )
         error.mutable_status()->set_status( ApiStatusCode::AS_TOKEN_MISMATCH );
         error.mutable_status()->set_error_message(
                 "the provided kicad_token did not match this KiCad instance's token" );
-        m_server->Reply( error.SerializeAsString() );
+        m_server->Reply( aRequestId, error.SerializeAsString() );
 
         if( ADVANCED_CFG::GetCfg().m_EnableAPILogging )
             log( "Response (ERROR): " + error.Utf8DebugString() );
@@ -340,7 +334,7 @@ void KICAD_API_SERVER::handleApiRequestString( std::string& aRequestString )
                 error.mutable_status()->set_status( ApiStatusCode::AS_BUSY );
                 error.mutable_status()->set_error_message(
                         "a task is running; only task status and result queries are available until it completes" );
-                m_server->Reply( error.SerializeAsString() );
+                m_server->Reply( aRequestId, error.SerializeAsString() );
 
                 if( ADVANCED_CFG::GetCfg().m_EnableAPILogging )
                     log( "Response (ERROR): " + error.Utf8DebugString() );
@@ -367,12 +361,10 @@ void KICAD_API_SERVER::handleApiRequestString( std::string& aRequestString )
     if( notifyNetSettings )
         NotifyNetSettingsChanged();
 
-    // Note: at the point we call Reply(), we no longer own requestString.
-
     if( result.has_value() )
     {
         result->mutable_header()->set_kicad_token( m_token );
-        m_server->Reply( result->SerializeAsString() );
+        m_server->Reply( aRequestId, result->SerializeAsString() );
 
         if( ADVANCED_CFG::GetCfg().m_EnableAPILogging )
             log( "Response: " + result->Utf8DebugString() );
@@ -394,7 +386,7 @@ void KICAD_API_SERVER::handleApiRequestString( std::string& aRequestString )
             error.mutable_status()->set_error_message( msg );
         }
 
-        m_server->Reply( error.SerializeAsString() );
+        m_server->Reply( aRequestId, error.SerializeAsString() );
 
         if( ADVANCED_CFG::GetCfg().m_EnableAPILogging )
             log( "Response (ERROR): " + error.Utf8DebugString() );

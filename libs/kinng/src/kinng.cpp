@@ -30,6 +30,9 @@
  */
 [[maybe_unused]] static const wxChar TraceNng[] = wxT( "KINNG" );
 
+/// The last request ID given out by any server of this process
+static std::atomic<KINNG_REQUEST_ID> s_lastRequestId{ 0 };
+
 
 KINNG_REQUEST_SERVER::KINNG_REQUEST_SERVER( const std::string& aSocketUrl ) :
         m_socketUrl( aSocketUrl ),
@@ -58,6 +61,7 @@ bool KINNG_REQUEST_SERVER::Start()
     m_shutdown.store( false );
     m_pendingReply.clear();
     m_hasReply = false;
+    m_awaitedRequest = 0;
     m_thread = std::thread(
             [&]()
             {
@@ -83,9 +87,16 @@ void KINNG_REQUEST_SERVER::Stop()
 }
 
 
-void KINNG_REQUEST_SERVER::Reply( const std::string& aReply )
+void KINNG_REQUEST_SERVER::Reply( KINNG_REQUEST_ID aRequestId, const std::string& aReply )
 {
     std::lock_guard<std::mutex> lock( m_mutex );
+
+    if( aRequestId == 0 || aRequestId != m_awaitedRequest || m_hasReply )
+    {
+        wxLogTrace( TraceNng, wxS( "Dropped a reply to a request that is not waiting for one" ) );
+        return;
+    }
+
     m_pendingReply = aReply;
     m_hasReply = true;
     m_replyReady.notify_all();
@@ -149,12 +160,20 @@ void KINNG_REQUEST_SERVER::listenThread()
             break;
         }
 
-        m_sharedMessage.assign( buf, sz );
+        const std::string      request( buf, sz );
+        const KINNG_REQUEST_ID requestId = ++s_lastRequestId;
+
         nng_free( buf, sz );
         buf = nullptr;
 
+        {
+            // Before the callback, which may reply at once
+            std::lock_guard<std::mutex> lock( m_mutex );
+            m_awaitedRequest = requestId;
+        }
+
         if( m_callback )
-            m_callback( &m_sharedMessage );
+            m_callback( requestId, request );
 
         std::unique_lock<std::mutex> lock( m_mutex );
         m_replyReady.wait( lock,
@@ -176,6 +195,7 @@ void KINNG_REQUEST_SERVER::listenThread()
 
         m_pendingReply.clear();
         m_hasReply = false;
+        m_awaitedRequest = 0;
     }
 
     wxLogTrace( TraceNng, wxS( "KINNG_REQUEST_SERVER shutting down" ) );
