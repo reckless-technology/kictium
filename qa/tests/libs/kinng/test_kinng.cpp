@@ -199,3 +199,36 @@ BOOST_AUTO_TEST_CASE( FirstOfTwoRepliesIsSent )
 }
 
 BOOST_AUTO_TEST_SUITE_END()
+
+
+BOOST_AUTO_TEST_SUITE( MessageChecks )
+
+/// The checks of unit_test_utils.h evaluate their condition before their message.  Boost's own leave the order to the
+/// compiler, and under MSVC the message comes first, so there a failed request was printed with an older error (#1041).
+BOOST_AUTO_TEST_CASE( ConditionComesBeforeMessage )
+{
+    std::string lastError = "an older error";
+
+    auto request = [&]()
+    {
+        lastError = "this request's error";
+        return true;
+    };
+
+    std::string reported;
+
+    auto message = [&]()
+    {
+        reported = lastError;
+        return reported;
+    };
+
+    BOOST_CHECK_MESSAGE( request(), message() );
+    BOOST_CHECK_EQUAL( reported, "this request's error" );
+
+    lastError = "an older error";
+    BOOST_REQUIRE_MESSAGE( request(), message() );
+    BOOST_CHECK_EQUAL( reported, "this request's error" );
+}
+
+BOOST_AUTO_TEST_SUITE_END()
