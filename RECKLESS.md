@@ -563,6 +563,12 @@ or saved to the Actions cache, and each install step installs only what is missi
   own run covers Linux, which it must anyway, since the ruleset reads the newest `linux` check on the head. `checks`
   and `linux` are required and a skipped run counts as passing, so their names are expressions: a job skipped by its
   `if` posts the expression's text unevaluated, never `checks` or `linux`, so it cannot mask a red pull-request run.
+- **Which pull requests wait for that run before merging (#1044)**: every one that touches compiled code, CMake
+  outside `qa/tests/ui/`, or a workflow. One that changes only Linux-only UI test files (`qa/tests/ui/`, which its
+  `CMakeLists.txt` leaves out off Linux) or documentation merges on its green pull-request checks and a local Linux run
+  of its cases: neither builds nor runs on Windows or macOS, and the one Windows machine is the queue's bottleneck (the
+  owner's decision, 2026-12-22). While #1041, #1042 and #1043 are open, a Windows run red only in those known failures
+  does not hold a change that cannot touch the code they test; the pull request records which failure it was and why.
 
 `ci.yml` no longer uses the Actions cache, so it asks for no `actions: write` permission;
 `.github/scripts/prune-caches.sh` is left for a workflow that does.
