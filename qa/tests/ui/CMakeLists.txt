@@ -234,6 +234,8 @@ kicad_add_ui_test( ui_symbol_editor_focus_keys  case_symbol_editor_focus_keys.py
 kicad_add_ui_test( ui_menu_close_focus          case_menu_close_focus.py )
 kicad_add_ui_test( ui_properties_tab            case_properties_tab.py )
 kicad_add_ui_test( ui_properties_shift_tab_viewports case_properties_shift_tab_viewports.py )
+kicad_add_ui_test( ui_properties_invalid_length case_properties_invalid_length.py )
+kicad_add_ui_test( ui_pour_invalid_area         case_pour_invalid_area.py )
 kicad_add_ui_test( ui_appearance_focus_keys     case_appearance_focus_keys.py )
 kicad_add_ui_test( ui_library_tree_arrows       case_library_tree_arrows.py )
 kicad_add_ui_test( ui_ipc_footprint_wizard      case_ipc_footprint_wizard.py )
