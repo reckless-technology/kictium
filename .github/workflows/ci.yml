@@ -467,14 +467,15 @@ jobs:
             ${{ env.BUILD_DIR }}/vcpkg-manifest-install.log
             vcpkg-logs/
 
-  # On mac-0 (#602), which keeps its tools, caches and build tree between runs. They live on its data SSD, since its
-  # internal disk is small, so the job names that machine. The first step proves the SSD answers: macOS guards an
-  # external volume with a privacy permission, and a process without it waits on a dialog rather than failing.
+  # On a macOS runner of the pool (#602), which keeps its tools, caches and build tree between runs. On the runner
+  # that has one they live on a data SSD, since its internal disk is small; the job asks for the macOS set and any
+  # runner may take it. The first step proves the SSD answers: macOS guards an external volume with a privacy
+  # permission, and a process without it waits on a dialog rather than failing.
   macos:
     name: macos
     needs: changes
     if: github.event_name != 'pull_request' && needs.changes.outputs.build == 'true'
-    runs-on: [self-hosted, macOS, ARM64, mac-0]
+    runs-on: [self-hosted, macOS, ARM64]
     timeout-minutes: 360
     env:
       KEPT: /Volumes/reckless-data/kictium-ci

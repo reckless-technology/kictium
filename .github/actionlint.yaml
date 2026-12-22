@@ -1,9 +1,3 @@
 # Labels of the organization's self-hosted runners, so actionlint knows them (#581)
 self-hosted-runner:
-  labels:
-    - light-windows
-    - lin-0
-    - lin-1
-    - lin-2
-    - mac-0
-    - mac-pool
+  labels: []
