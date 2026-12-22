@@ -22,6 +22,7 @@
 #include <fstream>
 
 #include <wx/app.h>
+#include <wx/display.h>
 #include <wx/filename.h>
 #include <wx/utils.h>
 
@@ -199,6 +200,10 @@ KI_TEST::DISPLAY_FOR_WIDGETS::DISPLAY_FOR_WIDGETS()
         }
 
         m_isOpenedHere = gdk_display_get_default() != nullptr;
+
+        // wxDisplay keeps the screen it first saw: one from a display an earlier test closed is freed
+        if( m_isOpenedHere )
+            wxDisplay::InvalidateCache();
     }
 
     m_isAvailable = gdk_display_get_default() != nullptr;
@@ -212,6 +217,9 @@ KI_TEST::DISPLAY_FOR_WIDGETS::~DISPLAY_FOR_WIDGETS()
 {
 #ifdef __WXGTK__
     if( m_isOpenedHere && gdk_display_get_default() )
+    {
+        wxDisplay::InvalidateCache();
         gdk_display_close( gdk_display_get_default() );
+    }
 #endif
 }
