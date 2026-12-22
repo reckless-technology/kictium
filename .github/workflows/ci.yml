@@ -69,6 +69,9 @@ jobs:
       - name: Test the classifier
         run: python3 .github/scripts/test_classify_changes.py
 
+      - name: Test the kept build tree's check
+        run: python3 .github/scripts/test_check_kept_tree.py
+
       - name: Classify the change
         id: classify
         run: |
@@ -490,6 +493,12 @@ jobs:
       # Installing what is missing never upgrades what the machine already has, which other repositories' jobs use
       HOMEBREW_NO_INSTALL_UPGRADE: '1'
       HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK: '1'
+      # The dependency list of kicad-mac-builder's ci/src/brew_deps.sh, less what is not needed to build and test, and
+      # less nng: Homebrew's is 2.x, which no longer ships the protocol headers kinng includes, so 1.x is built below.
+      # pkgconf is the hosted image's; this machine needs it named.
+      FORMULAS: >-
+        glew bison opencascade glm boost harfbuzz cairo gettext libgit2 libtool autoconf automake openssl@3
+        unixodbc ninja protobuf zstd libomp glslang spirv-tools spirv-cross sqlite ccache swig pkgconf
       NNG_VERSION: 1.12.5
       # kicad-mac-builder builds KiCad's own wxWidgets fork and ngspice for the house macOS build; it is used here for
       # those two only, at a pinned commit
@@ -513,13 +522,10 @@ jobs:
       - name: Check out
         uses: actions/checkout@v4
 
-      # The dependency list of kicad-mac-builder's ci/src/brew_deps.sh, less what is not needed to build and test, and
-      # less nng: Homebrew's is 2.x, which no longer ships the protocol headers kinng includes, so 1.x is built below.
-      # pkgconf is the hosted image's; this machine needs it named. Only what is missing is installed.
+      # Only what is missing is installed
       - name: Install dependencies
         run: |
-          formulas=(glew bison opencascade glm boost harfbuzz cairo gettext libgit2 libtool autoconf automake openssl@3
-                    unixodbc ninja protobuf zstd libomp glslang spirv-tools spirv-cross sqlite ccache swig pkgconf)
+          read -r -a formulas <<< "$FORMULAS"
           installed=" $(brew list --formula -1 | tr '\n' ' ') "
           missing=()
           for formula in "${formulas[@]}"; do
@@ -617,6 +623,13 @@ jobs:
           python3.13 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install -r qa/tests/requirements.txt pytest-xdist
           echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+
+      # The machine's Homebrew is upgraded between runs. A kept tree built with other versions fails at a library that
+      # is gone, or worse, links its old objects with the new library (#771), so it is deleted; the ccache stays.
+      - name: Check the kept build tree against Homebrew's versions
+        run: |
+          read -r -a formulas <<< "$FORMULAS"
+          python3 .github/scripts/check_kept_tree.py --tree "$BUILD_DIR" "${formulas[@]}"
 
       # Every setting is passed on every configure, because a kept tree keeps its CMake cache
       - name: Configure
