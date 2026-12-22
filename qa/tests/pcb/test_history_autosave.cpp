@@ -24,10 +24,12 @@
 #include <board_commit.h>
 #include <board_design_settings.h>
 #include <board_history_text.h>
+#include <drc/drc_item.h>
 #include <local_history.h>
 #include <pcb_io/kicad_sexpr/pcb_io_kicad_sexpr.h>
 #include <pcb_utils/board_file_utils.h>
 #include <pcb_utils/board_test_utils.h>
+#include <pcb_marker.h>
 #include <pgm_base.h>
 #include <project.h>
 #include <project/project_file.h>
@@ -1014,6 +1016,46 @@ BOOST_AUTO_TEST_CASE( ProjectSnapshotCarriesUnsavedSettings )
 
     BOOST_CHECK_MESSAGE( bytes.find( "History Preset" ) != std::string::npos,
                          "project file snapshot must carry the unsaved via stack preset" );
+}
+
+
+// Excluding a DRC marker, commenting on it and un-excluding it each reach the next snapshot, with no DRC run or save
+// in between (#659)
+BOOST_AUTO_TEST_CASE( ProjectSnapshotFollowsDRCExclusions )
+{
+    SNAPSHOT_PROJECT tc( wxS( "kicad_qa_exclusion_snapshot" ), wxS( "exclusion.kicad_pro" ) );
+    BOARD            board;
+    board.SetProject( &tc.Project() );
+
+    std::shared_ptr<DRC_ITEM> item = DRC_ITEM::Create( DRCE_CLEARANCE );
+    item->SetItems( KIID(), KIID() );
+    const std::string itemId = item->GetMainItemID().AsStdString();
+
+    PCB_MARKER* marker = new PCB_MARKER( item, VECTOR2I( 1000, 1000 ), F_Cu );
+    board.Add( marker );
+
+    auto isInSnapshot = [&]( const std::string& aText )
+    {
+        return snapshotProjectBytes( tc.Project() ).find( aText ) != std::string::npos;
+    };
+
+    BOOST_CHECK( !isInSnapshot( itemId ) );
+
+    board.SetMarkerExcluded( marker, true, wxS( "first reason" ) );
+    BOOST_CHECK( marker->IsExcluded() );
+    BOOST_CHECK( isInSnapshot( itemId ) );
+    BOOST_CHECK( isInSnapshot( "first reason" ) );
+
+    board.SetMarkerExcluded( marker, true, wxS( "second reason" ) );
+    BOOST_CHECK( isInSnapshot( itemId ) );
+    BOOST_CHECK( isInSnapshot( "second reason" ) );
+    BOOST_CHECK( !isInSnapshot( "first reason" ) );
+
+    board.SetMarkerExcluded( marker, false );
+    BOOST_CHECK( !marker->IsExcluded() );
+    BOOST_CHECK( !isInSnapshot( itemId ) );
+
+    board.ClearProject();
 }
 
 

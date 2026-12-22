@@ -844,6 +844,14 @@ public:
     std::vector<PCB_MARKER*> ReloadDRCExclusions( std::vector<PCB_MARKER*>& aStale );
 
     /**
+     * Exclude a marker, or stop excluding it, and record that in the design settings at once.
+     *
+     * The project file holds the same settings object, so a history snapshot or a save taken next has the change
+     * without RecordDRCExclusions().  An exclusion the settings already hold gets the new comment.
+     */
+    void SetMarkerExcluded( PCB_MARKER* aMarker, bool aIsExcluded, const wxString& aComment = wxEmptyString );
+
+    /**
      * Scan existing markers and record data from any that are Excluded.
      */
     void RecordDRCExclusions();

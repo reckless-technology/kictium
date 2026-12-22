@@ -939,12 +939,7 @@ void DIALOG_DRC::OnDRCItemRClick( wxDataViewEvent& aEvent )
             if( !marker || !node )
                 break;
 
-            marker->SetExcluded( true, dlg.GetValue() );
-
-            DRC_EXCLUSION exclusion = DRC_EXCLUSION::FromMarker( *marker );
-            exclusion.SetComment( dlg.GetValue() );
-            bds().m_DrcExclusions.erase( exclusion );
-            bds().m_DrcExclusions.insert( exclusion );
+            m_currentBoard->SetMarkerExcluded( marker, true, dlg.GetValue() );
 
             // Update view
             static_cast<RC_TREE_MODEL*>( aEvent.GetModel() )->ValueChanged( node );
@@ -956,8 +951,7 @@ void DIALOG_DRC::OnDRCItemRClick( wxDataViewEvent& aEvent )
     case ID_REMOVE_EXCLUSION:
         if( PCB_MARKER* marker = currentMarker )
         {
-            marker->SetExcluded( false );
-            bds().m_DrcExclusions.erase( DRC_EXCLUSION::FromMarker( *marker ) );
+            m_currentBoard->SetMarkerExcluded( marker, false );
 
             if( rcItem->GetErrorCode() == DRCE_UNCONNECTED_ITEMS )
             {
@@ -998,11 +992,7 @@ void DIALOG_DRC::OnDRCItemRClick( wxDataViewEvent& aEvent )
                 comment = dlg.GetValue();
             }
 
-            marker->SetExcluded( true, comment );
-
-            DRC_EXCLUSION exclusion = DRC_EXCLUSION::FromMarker( *marker );
-            exclusion.SetComment( comment );
-            bds().m_DrcExclusions.insert( exclusion );
+            m_currentBoard->SetMarkerExcluded( marker, true, comment );
 
             if( rcItem->GetErrorCode() == DRCE_UNCONNECTED_ITEMS )
             {
@@ -1032,8 +1022,7 @@ void DIALOG_DRC::OnDRCItemRClick( wxDataViewEvent& aEvent )
 
             if( candidateDrcItem->GetViolatingRule() == drcItem->GetViolatingRule() )
             {
-                marker->SetExcluded( false );
-                bds().m_DrcExclusions.erase( DRC_EXCLUSION::FromMarker( *marker ) );
+                m_currentBoard->SetMarkerExcluded( marker, false );
             }
         }
 
@@ -1049,8 +1038,7 @@ void DIALOG_DRC::OnDRCItemRClick( wxDataViewEvent& aEvent )
 
             if( candidateDrcItem->GetViolatingRule() == drcItem->GetViolatingRule() )
             {
-                marker->SetExcluded( true );
-                bds().m_DrcExclusions.insert( DRC_EXCLUSION::FromMarker( *marker ) );
+                m_currentBoard->SetMarkerExcluded( marker, true );
             }
         }
 
@@ -1344,8 +1332,7 @@ void DIALOG_DRC::ExcludeMarker()
 
         if( marker && marker->GetSeverity() != RPT_SEVERITY_EXCLUSION )
         {
-            marker->SetExcluded( true );
-            bds().m_DrcExclusions.insert( DRC_EXCLUSION::FromMarker( *marker ) );
+            m_currentBoard->SetMarkerExcluded( marker, true );
             m_frame->GetCanvas()->GetView()->Update( marker );
 
             // Update view
