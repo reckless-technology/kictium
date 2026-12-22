@@ -19,9 +19,12 @@
 #ifndef PNS_SEGMENT_CONSTRAINT_CACHE_H
 #define PNS_SEGMENT_CONSTRAINT_CACHE_H
 
+#include <bit>
 #include <cstddef>
 #include <cstdint>
 #include <vector>
+
+#include <wx/debug.h>
 
 #include <drc/drc_rule.h>
 #include <math/vector2d.h>
@@ -45,12 +48,14 @@ class SEGMENT_CONSTRAINT_CACHE
 {
 public:
     /**
-     * @param aMaxCapacity the most entries the array is given room for, a power of two
+     * @param aMaxCapacity the most entries the array is given room for: a power of two, at least MIN_CAPACITY
      */
     explicit SEGMENT_CONSTRAINT_CACHE( size_t aMaxCapacity ) :
             m_maxCapacity( aMaxCapacity ),
             m_count( 0 )
     {
+        wxASSERT_MSG( std::has_single_bit( aMaxCapacity ) && aMaxCapacity >= MIN_CAPACITY,
+                      wxT( "The capacity must be a power of two, at least MIN_CAPACITY" ) );
     }
 
     /**
@@ -158,7 +163,12 @@ private:
         retval = ( retval ^ pack( aStart ) ) * 0xBF58476D1CE4E5B9ULL;
         retval ^= retval >> 31;
         retval = ( retval ^ pack( aEnd ) ) * 0x94D049BB133111EBULL;
-        retval ^= retval >> 29;
+
+        // A slot is the low bits of the hash, and a product's low bits do not depend on the high bits of its factors.
+        // So the high half is folded onto the low half, spread by one more product, and folded again.
+        retval ^= retval >> 32;
+        retval *= 0xBF58476D1CE4E5B9ULL;
+        retval ^= retval >> 32;
         return static_cast<size_t>( retval );
     }
 

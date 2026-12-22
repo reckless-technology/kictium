@@ -45,6 +45,7 @@
 #include <wx/ffile.h>
 #include <wx/filename.h>
 
+#include <initializer_list>
 #include <memory>
 
 
@@ -415,6 +416,22 @@ BOOST_AUTO_TEST_CASE( EmptiesItselfAtItsBound )
     BOOST_CHECK( !cache.Find( 1, point( 0 ), point( 1 ) ) );
     BOOST_REQUIRE( cache.Find( 1, point( bound ), point( bound + 1 ) ) );
     BOOST_CHECK_EQUAL( cache.Find( 1, point( bound ), point( bound + 1 ) )->GetValue().Min(), 2 );
+}
+
+
+BOOST_AUTO_TEST_CASE( TheCapacityIsAPowerOfTwoAndNotTooSmall )
+{
+    // The array starts at 1024 entries and doubles, so any other bound would be passed, or never met
+    for( size_t capacity : std::initializer_list<size_t>{ 1024, 2048, 1 << 23 } )
+        BOOST_CHECK_NO_THROW( PNS::SEGMENT_CONSTRAINT_CACHE cache( capacity ) );
+
+    for( size_t capacity : std::initializer_list<size_t>{ 0, 1, 512, 1023, 1025, 1536 } )
+    {
+        BOOST_TEST_CONTEXT( "capacity " << capacity )
+        {
+            CHECK_WX_ASSERT( PNS::SEGMENT_CONSTRAINT_CACHE cache( capacity ) );
+        }
+    }
 }
 
 
