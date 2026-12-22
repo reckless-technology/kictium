@@ -718,6 +718,9 @@ void BOARD::SetMarkerExcluded( PCB_MARKER* aMarker, bool aIsExcluded, const wxSt
 
 void BOARD::RecordDRCExclusions()
 {
+    if( m_drcExclusionsHoldCount > 0 )
+        return;
+
     m_designSettings->m_DrcExclusions.clear();
 
     for( PCB_MARKER* marker : m_markers )
