@@ -19,11 +19,13 @@
 #include <qa_utils/wx_utils/unit_test_utils.h>
 
 #include <board.h>
+#include <drc/drc_item.h>
 #include <footprint.h>
 #include <interaction/pcb_context_menu.h>
 #include <interaction/pcb_menus.h>
 #include <netinfo.h>
 #include <pad.h>
+#include <pcb_marker.h>
 #include <pcb_track.h>
 #include <tool/action_manager.h>
 #include <tool/action_menu.h>
@@ -259,6 +261,55 @@ BOOST_AUTO_TEST_CASE( TheFormFollowsWhatIsUnderTheCursor )
     BOOST_REQUIRE( polygonActions );
     BOOST_CHECK( IsDisabledAction( *polygonActions, PCB_ACTIONS::zoneFill ) );
     BOOST_CHECK( IsEnabledAction( *polygonActions, PCB_ACTIONS::zoneFillAll ) );
+}
+
+
+/// Exclude Marker is enabled for a marker that is not excluded, Remove Exclusion for one that is (#1008)
+BOOST_AUTO_TEST_CASE( AMarkersMenuOffersWhatAppliesToIt )
+{
+    KI_TEST::DISPLAY_FOR_WIDGETS display;
+
+    if( !display.IsAvailable() )
+    {
+        BOOST_TEST_MESSAGE( "Skipping test - no display available" );
+        return;
+    }
+
+    ACTION_MANAGER actionManager( nullptr );
+
+    const MENU_DEF                    tree = PcbContextMenu( nullptr, nullptr );
+    std::unique_ptr<CONDITIONAL_MENU> menu( BuildConditionalMenu( tree, nullptr ) );
+
+    PCB_MARKER violation( DRC_ITEM::Create( DRCE_CLEARANCE ), VECTOR2I() );
+    PCB_MARKER excluded( DRC_ITEM::Create( DRCE_CLEARANCE ), VECTOR2I() );
+    excluded.SetExcluded( true );
+
+    PCB_SELECTION selection;
+    selection.Add( &violation );
+    menu->Evaluate( selection );
+
+    wxMenu* violations = EnabledSubmenu( *menu, "Violations" );
+    BOOST_REQUIRE( violations );
+    BOOST_CHECK( IsEnabledAction( *violations, ACTIONS::excludeMarker ) );
+    BOOST_CHECK( IsDisabledAction( *violations, PCB_ACTIONS::removeExclusion ) );
+
+    PCB_SELECTION excludedSelection;
+    excludedSelection.Add( &excluded );
+    menu->Evaluate( excludedSelection );
+
+    violations = EnabledSubmenu( *menu, "Violations" );
+    BOOST_REQUIRE( violations );
+    BOOST_CHECK( IsDisabledAction( *violations, ACTIONS::excludeMarker ) );
+    BOOST_CHECK( IsEnabledAction( *violations, PCB_ACTIONS::removeExclusion ) );
+
+    // One of each: both apply, each to its own
+    selection.Add( &excluded );
+    menu->Evaluate( selection );
+
+    violations = EnabledSubmenu( *menu, "Violations" );
+    BOOST_REQUIRE( violations );
+    BOOST_CHECK( IsEnabledAction( *violations, ACTIONS::excludeMarker ) );
+    BOOST_CHECK( IsEnabledAction( *violations, PCB_ACTIONS::removeExclusion ) );
 }
 
 

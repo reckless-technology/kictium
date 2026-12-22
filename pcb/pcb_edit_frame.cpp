@@ -1811,6 +1811,21 @@ void PCB_EDIT_FRAME::setupUIConditions()
                 return !( tool && tool->IsDRCRunning() );
             };
 
+    auto canExcludeMarker =
+            [isDRCIdle] ( const SELECTION& aSelection )
+            {
+                return isDRCIdle( aSelection ) && !DRC_TOOL::SelectedMarkers( aSelection, false ).empty();
+            };
+
+    auto canRemoveExclusion =
+            [isDRCIdle] ( const SELECTION& aSelection )
+            {
+                return isDRCIdle( aSelection ) && !DRC_TOOL::SelectedMarkers( aSelection, true ).empty();
+            };
+
+    mgr->SetConditions( ACTIONS::excludeMarker,       ENABLE( canExcludeMarker ) );
+    mgr->SetConditions( PCB_ACTIONS::removeExclusion, ENABLE( canRemoveExclusion ) );
+
 #define CURRENT_EDIT_TOOL( action )                                                             \
             mgr->SetConditions( action, ACTION_CONDITIONS().Check( cond.CurrentTool( action ) ) \
                                                            .Enable( isDRCIdle ) )

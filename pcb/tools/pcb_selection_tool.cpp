@@ -62,6 +62,7 @@ using namespace std::placeholders;
 #include <tools/pcb_actions.h>
 #include <tools/pcb_select_scopes.h>
 #include <tools/board_inspection_tool.h>
+#include <tools/drc_tool.h>
 #include <ratsnest/ratsnest_data.h>
 #include <trace_helpers.h>
 #include <geometry/geometry_utils.h>
@@ -233,7 +234,7 @@ enum
 };
 
 /// The violations of what is selected, one entry each (Violation 1 to 9, then Show All Violations...), each opening the
-/// detail box. It fills in when the menu opens, from the violations the board shows.
+/// detail box. It fills in when the menu opens: the violations the board shows, then the excluded ones.
 class VIOLATIONS_MENU : public ACTION_MENU
 {
 public:
@@ -276,39 +277,24 @@ protected:
         PCB_SELECTION_TOOL* selTool = toolMgr->GetTool<PCB_SELECTION_TOOL>();
         PCB_EDIT_FRAME*     frame = dynamic_cast<PCB_EDIT_FRAME*>( toolMgr->GetToolHolder() );
 
-        if( !selTool || !frame || !frame->GetDrcViolationIndex() )
+        if( !selTool || !frame || !frame->GetBoard() )
             return;
 
-        for( EDA_ITEM* selected : selTool->GetSelection() )
+        for( const PCB_MARKER* marker : DRC_TOOL::ViolationsOf( *frame->GetBoard(), selTool->GetSelection() ) )
         {
-            const BOARD_ITEM* item = dynamic_cast<const BOARD_ITEM*>( selected );
+            const int index = static_cast<int>( m_markerIds.size() );
+            m_markerIds.push_back( marker->m_Uuid );
 
-            if( !item || item->Type() == PCB_MARKER_T )
+            if( index >= 9 )
                 continue;
 
-            for( const PCB_MARKER* marker : frame->GetDrcViolationIndex()->MarkersForItem( item ) )
-            {
-                if( std::find( m_markerIds.begin(), m_markerIds.end(), marker->m_Uuid ) == m_markerIds.end() )
-                    m_markerIds.push_back( marker->m_Uuid );
-            }
-        }
+            wxString label = DRC_VIOLATION_TEXT::MenuLabel( *DRC_VIOLATION_INDEX::RecordOf( marker ), index + 1,
+                                                            frame->GetUserUnits() );
 
-        for( size_t i = 0; i < m_markerIds.size() && i < 9; ++i )
-        {
-            for( const PCB_MARKER* marker : frame->GetBoard()->Markers() )
-            {
-                if( marker->m_Uuid != m_markerIds[i] )
-                    continue;
+            if( marker->IsExcluded() )
+                label = wxString::Format( _( "%s (excluded)" ), label );
 
-                if( std::shared_ptr<DRC_ITEM> record = DRC_VIOLATION_INDEX::RecordOf( marker ) )
-                {
-                    Append( ID_VIOLATION_FIRST + static_cast<int>( i ),
-                            DRC_VIOLATION_TEXT::MenuLabel( *record, static_cast<int>( i + 1 ),
-                                                           frame->GetUserUnits() ) );
-                }
-
-                break;
-            }
+            Append( ID_VIOLATION_FIRST + index, label );
         }
 
         if( m_markerIds.size() > 1 )

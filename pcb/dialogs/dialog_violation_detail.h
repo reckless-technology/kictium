@@ -44,8 +44,9 @@ struct VIOLATION_DETAIL_REQUEST
 
 /**
  * The detail box of a violation (design 5.6): the rule that decided it, its kind, what was measured and what was
- * required, the objects and their layers, and Open Rule, which closes the box and says which rule the rules editor is to
- * show. Given several violations it lists them above the detail, and a pick in the list changes the detail.
+ * required, the objects and their layers, Open Rule, which closes the box and says which rule the rules editor is to
+ * show, and a button that excludes the violation or removes its exclusion and leaves the box open. Given several
+ * violations it lists them above the detail, and a pick in the list changes the detail.
  */
 class DIALOG_VIOLATION_DETAIL : public DIALOG_SHIM
 {
@@ -65,6 +66,10 @@ private:
     void showViolation( size_t aIndex );
     void onList( wxCommandEvent& aEvent );
     void onOpenRule( wxCommandEvent& aEvent );
+    void onExclude( wxCommandEvent& aEvent );
+
+    /// The line of the list for a marker, which says so when it is excluded
+    wxString listLine( const PCB_MARKER* aMarker ) const;
 
     /// The marker with this id, or nullptr when it is gone
     PCB_MARKER* findMarker( const KIID& aId ) const;
@@ -75,6 +80,7 @@ private:
     wxListBox*                        m_list;
     wxTextCtrl*                       m_detail;
     wxButton*                         m_openRuleButton;
+    wxButton*                         m_excludeButton; ///< Exclude, or Remove Exclusion for an excluded violation
     std::optional<DRC_RULE_REFERENCE> m_ruleToOpen;
     std::optional<DRC_RULE_REFERENCE> m_shownRule;
 };
