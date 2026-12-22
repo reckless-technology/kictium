@@ -13,8 +13,9 @@
 # The Linux jobs run on any Linux runner: the runners are approximate equals.
 # Pull requests run the linux job only. windows and macos run by hand (workflow_dispatch), not on pull requests: the
 # owner's decision of 2026-11-30. A push to reckless/main runs nothing (#613): a batch runs every job on its own
-# branch by hand, then lands the identical tree through a pull request, so a push run would repeat it. A change of
-# documentation or whitespace alone builds nothing: the changes job classifies it first (#563).
+# branch by hand, then lands the identical tree through a pull request, so a push run would repeat it. A run by hand
+# with `linux` off runs windows and macos alone, for a pull request whose own run already covers Linux (#995). A
+# change of documentation or whitespace alone builds nothing: the changes job classifies it first (#563).
 # Caches (RECKLESS.md, "CI"): every job keeps its caches, and windows and macos their tools and build trees too, on the
 # machine that runs it, shared by every branch, so nothing is restored from or saved to the Actions cache. The Linux
 # and macOS objects are compiled with -g1: line tables and function names, which backtraces and the tests need, and
@@ -32,6 +33,10 @@ on:
         description: Delete the kept windows and macos build trees first (the caches stay)
         type: boolean
         default: false
+      linux:
+        description: Run checks and the Linux jobs too (off when the pull request's own run covers them)
+        type: boolean
+        default: true
 
 # A new pull request run supersedes the previous one for the same branch. A run by hand is never cancelled, so it
 # always finishes; a second one on the same branch waits for it.
@@ -81,9 +86,13 @@ jobs:
 
   # Cheap source checks, ported from upstream's GitLab pipeline: no build, one short job. A failure here is the
   # change's.
+  # checks and linux are required checks, and a skipped run counts as passing, so a run by hand that leaves Linux out
+  # posts them under another name: it must never mask a red pull-request run of the same commit (#995)
   checks:
-    name: checks
-    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    name: ${{ (github.event_name == 'pull_request' || inputs.linux) && 'checks' || 'checks (left out)' }}
+    if: >-
+      github.event_name == 'pull_request' && !github.event.pull_request.draft ||
+      github.event_name != 'pull_request' && inputs.linux
     runs-on: [self-hosted, Linux, X64]
     timeout-minutes: 30
     steps:
@@ -149,7 +158,7 @@ jobs:
   linux-tests:
     name: linux-tests
     needs: changes
-    if: needs.changes.outputs.build == 'true'
+    if: needs.changes.outputs.build == 'true' && (github.event_name == 'pull_request' || inputs.linux)
     runs-on: [self-hosted, Linux, X64]
     timeout-minutes: 120
     steps:
@@ -187,7 +196,7 @@ jobs:
   linux-ui:
     name: linux-ui (${{ matrix.shard }} of 3)
     needs: changes
-    if: needs.changes.outputs.build == 'true'
+    if: needs.changes.outputs.build == 'true' && (github.event_name == 'pull_request' || inputs.linux)
     runs-on: [self-hosted, Linux, X64]
     timeout-minutes: 120
     strategy:
@@ -232,9 +241,9 @@ jobs:
   # The check the ruleset requires: it passes when the build was not needed (a documentation change), or when
   # linux-tests and every UI shard passed
   linux:
-    name: linux
+    name: ${{ (github.event_name == 'pull_request' || inputs.linux) && 'linux' || 'linux (left out)' }}
     needs: [ changes, linux-tests, linux-ui ]
-    if: always()
+    if: always() && (github.event_name == 'pull_request' || inputs.linux)
     runs-on: [self-hosted, Linux, X64]
     timeout-minutes: 5
     steps:
