@@ -23,6 +23,11 @@ Fixes first: the Altium importer faults we met converting our own designs, each 
 (gitlab.com/kicad/code/kicad issues #26126-#26133). Each fix starts on its own `fix/*` branch from `reckless/main`
 and lands as one commit. We don't offer the changes back to KiCad unless KiCad asks for them.
 
+Faults shared with upstream: faults found in our own work whose cause is in KiCad's code too, each with how that was
+established.
+- #676: the router's shove loses a via that it pushed twice, and refuses the move. Established by reading upstream
+  `master` at ba2809a3c4 (2026-12-21), not by running it.
+
 House fonts (#47): our installed build uses Noto Serif for menus, dialogs and panels, and Monaspace Xenon for
 fixed-width text (the custom rules editor, text-variable fields, the scripting console). Two mechanisms, both behind
 the `KICAD_HOUSE_FONTS` option, on when `KICAD_VERSION_EXTRA` is `reckless` and off otherwise, so a build without it is

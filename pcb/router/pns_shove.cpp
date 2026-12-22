@@ -1132,7 +1132,22 @@ SHOVE::SHOVE_STATUS SHOVE::pushOrShoveVia( VIA* aVia, const VECTOR2I& aForce, in
     VIA* v2 = pushedVia.get();
 
     if( !aDontUnwindStack )
+    {
         unwindLineStack( aVia );
+
+        // A line put back on the stack after it was shoved ends with this via but has no link to it, only a copy or a
+        // bare pointer, so the call above misses it. Left there, it would look for the via where it no longer is, and
+        // the shove would fail (#676). Its place stands in for the link: a joint gathers everything of one net at one
+        // place on overlapping layers, so a via found there is this one. Should a board have two vias on top of each
+        // other, the tracks of both are in the joint and follow this push, so their lines are out of date as well.
+        // The lines as they are after the push go on the stack below.
+        std::erase_if( m_lineStack,
+                       [&]( const LINE& aLine )
+                       {
+                           return aLine.EndsWithVia() && aLine.Via().Pos() == p0 && aLine.Via().Net() == aVia->Net()
+                                  && aLine.Via().LayersOverlap( aVia );
+                       } );
+    }
 
     replaceItems( aVia, std::move( pushedVia ) );
 
