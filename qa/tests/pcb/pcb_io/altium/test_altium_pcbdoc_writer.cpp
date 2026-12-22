@@ -3233,6 +3233,64 @@ BOOST_AUTO_TEST_CASE( APairThatDoesNotFitIsLeftOutAndMovesNothing )
 }
 
 
+/// Two User layers the board pairs come back as the same pair, and the board that was read writes that pair again:
+/// by names that match, at any distance and with either one first, and by being next to each other (#991)
+BOOST_AUTO_TEST_CASE( PairedUserLayersReadBackPaired )
+{
+    struct CASE
+    {
+        PCB_LAYER_ID m_front;
+        PCB_LAYER_ID m_back;
+        wxString     m_frontName;
+        wxString     m_backName;
+    };
+
+    const std::vector<CASE> cases = {
+        { User_2, User_7, wxS( "Front.Glue" ), wxS( "Back.Glue" ) },
+        { User_7, User_2, wxS( "Front.Glue" ), wxS( "Back.Glue" ) },
+        { User_4, User_5, wxS( "Glue Top" ), wxS( "Glue Bottom" ) },
+    };
+
+    const auto pairOf = []( BOARD& aBoard )
+    {
+        const std::map<std::string, std::string> properties = propertiesWritten( aBoard );
+        BOOST_CHECK( !properties.count( "MECHPAIR1L1" ) );
+        return properties.count( "MECHPAIR0L1" ) ? properties.at( "MECHPAIR0L1" ) + " " + properties.at( "MECHPAIR0L2" )
+                                                 : std::string( "none" );
+    };
+
+    for( const CASE& testCase : cases )
+    {
+        BOOST_TEST_CONTEXT( testCase.m_frontName << " on " << LSET::Name( testCase.m_front ) )
+        {
+            std::unique_ptr<BOARD> board = boardOfTwoTracks();
+            board->SetEnabledLayers( board->GetEnabledLayers() | LSET( { testCase.m_front, testCase.m_back } ) );
+            board->SetLayerType( testCase.m_front, LT_FRONT );
+            board->SetLayerType( testCase.m_back, LT_BACK );
+            board->SetLayerName( testCase.m_front, testCase.m_frontName );
+            board->SetLayerName( testCase.m_back, testCase.m_backName );
+            BOOST_REQUIRE_EQUAL( board->FlipLayer( testCase.m_front ), testCase.m_back );
+            addLine( *board, testCase.m_front ); // one side drawn is enough
+
+            std::unique_ptr<BOARD>  back;
+            std::map<wxString, int> losses;
+            roundTripBoard( *board, wxS( "kictium_pcbdoc_user_pair" ), &losses, &back );
+            BOOST_REQUIRE( back );
+
+            BOOST_CHECK_EQUAL( back->FlipLayer( testCase.m_front ), testCase.m_back );
+            BOOST_CHECK_EQUAL( back->FlipLayer( testCase.m_back ), testCase.m_front );
+            BOOST_CHECK( back->GetLayerType( testCase.m_front ) == LT_FRONT );
+            BOOST_CHECK( back->GetLayerType( testCase.m_back ) == LT_BACK );
+            BOOST_CHECK_EQUAL( back->GetLayerName( testCase.m_front ), testCase.m_frontName );
+            BOOST_CHECK_EQUAL( back->GetLayerName( testCase.m_back ), testCase.m_backName );
+
+            BOOST_CHECK( pairOf( *board ) != "none" );
+            BOOST_CHECK_EQUAL( pairOf( *back ), pairOf( *board ) );
+        }
+    }
+}
+
+
 /// A layer something is on takes the number a User layer's other side would have, when no other is left (#989)
 BOOST_AUTO_TEST_CASE( AUsedLayerComesBeforeTheOtherSideOfAUserLayer )
 {
