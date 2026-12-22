@@ -163,7 +163,32 @@ public:
      */
     void CrossProbe( const PCB_MARKER* aMarker );
 
+    /// Exclude the selected markers that are not excluded yet
     int ExcludeMarker( const TOOL_EVENT& aEvent );
+
+    /// Make the selected excluded markers violations again
+    int RemoveExclusion( const TOOL_EVENT& aEvent );
+
+    /// The DRC markers of \a aSelection that are excluded, or those that are not
+    static std::vector<PCB_MARKER*> SelectedMarkers( const SELECTION& aSelection, bool aIsExcluded );
+
+    /**
+     * The violations the right-click menu lists for the objects of \a aSelection, each once: first those the board
+     * shows, then the excluded ones, so that an exclusion can be removed.  Empty while DRC errors are hidden.
+     */
+    static std::vector<PCB_MARKER*> ViolationsOf( const BOARD& aBoard, const SELECTION& aSelection );
+
+    /**
+     * Exclude markers of \a aBoard, or make them violations again, in the design settings too.  A marker already in
+     * the state asked for is left alone, so an exclusion keeps its comment.
+     *
+     * @return the markers that changed
+     */
+    static std::vector<PCB_MARKER*> ChangeExclusions( BOARD& aBoard, const std::vector<PCB_MARKER*>& aMarkers,
+                                                      bool aIsExcluded );
+
+    /// #ChangeExclusions on the editor's board, with the canvas and the Messages panel following.  Not an undo step.
+    void SetViolationsExcluded( const std::vector<PCB_MARKER*>& aMarkers, bool aIsExcluded );
 
     wxString FixDRCErrorMenuText( const std::shared_ptr<RC_ITEM>& aDRCItem );
     void     FixDRCError( const std::shared_ptr<RC_ITEM>& aDRCItem );

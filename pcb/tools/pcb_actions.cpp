@@ -872,8 +872,14 @@ TOOL_ACTION PCB_ACTIONS::resetErrorMarkers( TOOL_ACTION_ARGS()
         .Name( "pcb.DRCTool.resetErrorMarkers" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Reset Error Markers" ) )
-        .Tooltip( _( "Delete the design rule check's violations from the board; waived violations stay" ) )
+        .Tooltip( _( "Delete the design rule check's violations from the board; excluded violations stay" ) )
         .Icon( BITMAPS::delete_cursor ) );
+
+TOOL_ACTION PCB_ACTIONS::removeExclusion( TOOL_ACTION_ARGS()
+        .Name( "pcb.DRCTool.removeExclusion" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Remove Exclusion" ) )
+        .Tooltip( _( "Make the selected excluded violation a violation again" ) ) );
 
 TOOL_ACTION PCB_ACTIONS::browseViolations( TOOL_ACTION_ARGS()
         .Name( "pcb.DRCTool.browseViolations" )

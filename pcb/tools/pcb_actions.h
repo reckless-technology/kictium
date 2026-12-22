@@ -637,6 +637,7 @@ public:
     static TOOL_ACTION runDRC;
     static TOOL_ACTION compileDRC;        ///< Project > Compile: the batch check with the saved settings, no dialog
     static TOOL_ACTION resetErrorMarkers; ///< Tools > Reset Error Markers: delete the DRC markers
+    static TOOL_ACTION removeExclusion;   ///< Make the selected excluded DRC markers violations again
     static TOOL_ACTION browseViolations;  ///< Show the Messages panel on the DRC violations
 
     /// Roots of the Altium-style key sequences that only the PCB editor has (Altium-style note, #key-sequences)

@@ -59,6 +59,7 @@
 #include <progress_reporter.h>
 #include <drc/drc_engine.h>
 #include <drc/drc_item.h>
+#include <drc/drc_violation_index.h>
 #include <netlist_reader/pcb_netlist.h>
 #include <macros.h>
 #include <dialog_exchange_footprints.h>
@@ -505,10 +506,125 @@ void DRC_TOOL::CrossProbe( const PCB_MARKER* aMarker )
 
 int DRC_TOOL::ExcludeMarker( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
-    if( m_drcDialog )
-        m_drcDialog->ExcludeMarker();
-
+    SetViolationsExcluded( SelectedMarkers( m_toolMgr->GetTool<PCB_SELECTION_TOOL>()->GetSelection(), false ), true );
     return 0;
+}
+
+
+int DRC_TOOL::RemoveExclusion( const TOOL_EVENT& aEvent [[maybe_unused]] )
+{
+    SetViolationsExcluded( SelectedMarkers( m_toolMgr->GetTool<PCB_SELECTION_TOOL>()->GetSelection(), true ), false );
+    return 0;
+}
+
+
+std::vector<PCB_MARKER*> DRC_TOOL::SelectedMarkers( const SELECTION& aSelection, bool aIsExcluded )
+{
+    std::vector<PCB_MARKER*> markers;
+
+    for( EDA_ITEM* item : aSelection )
+    {
+        if( !item || item->Type() != PCB_MARKER_T )
+            continue;
+
+        PCB_MARKER* marker = static_cast<PCB_MARKER*>( item );
+
+        if( DRC_VIOLATION_INDEX::RecordOf( marker ) && marker->IsExcluded() == aIsExcluded )
+            markers.push_back( marker );
+    }
+
+    return markers;
+}
+
+
+std::vector<PCB_MARKER*> DRC_TOOL::ViolationsOf( const BOARD& aBoard, const SELECTION& aSelection )
+{
+    std::vector<PCB_MARKER*> markers;
+
+    if( !aBoard.IsElementVisible( LAYER_DRC_ERROR ) )
+        return markers;
+
+    const DRC_VIOLATION_INDEX index( &aBoard, true );
+
+    for( const EDA_ITEM* selected : aSelection )
+    {
+        const BOARD_ITEM* item = dynamic_cast<const BOARD_ITEM*>( selected );
+
+        if( !item || item->Type() == PCB_MARKER_T )
+            continue;
+
+        for( PCB_MARKER* marker : index.MarkersForItem( item ) )
+        {
+            if( std::find( markers.begin(), markers.end(), marker ) == markers.end() )
+                markers.push_back( marker );
+        }
+    }
+
+    std::stable_partition( markers.begin(), markers.end(),
+                           []( const PCB_MARKER* aMarker )
+                           {
+                               return !aMarker->IsExcluded();
+                           } );
+
+    return markers;
+}
+
+
+std::vector<PCB_MARKER*> DRC_TOOL::ChangeExclusions( BOARD& aBoard, const std::vector<PCB_MARKER*>& aMarkers,
+                                                     bool aIsExcluded )
+{
+    std::vector<PCB_MARKER*> changed;
+    bool                     isRatsnestChanged = false;
+
+    for( PCB_MARKER* marker : aMarkers )
+    {
+        if( marker->IsExcluded() == aIsExcluded )
+            continue;
+
+        aBoard.SetMarkerExcluded( marker, aIsExcluded );
+        changed.push_back( marker );
+        isRatsnestChanged = isRatsnestChanged || marker->GetMarkerType() == MARKER_BASE::MARKER_RATSNEST;
+    }
+
+    // The line of an excluded missing connection is not drawn
+    if( isRatsnestChanged )
+        aBoard.UpdateRatsnestExclusions();
+
+    return changed;
+}
+
+
+void DRC_TOOL::SetViolationsExcluded( const std::vector<PCB_MARKER*>& aMarkers, bool aIsExcluded )
+{
+    BOARD*                         board = m_editFrame->GetBoard();
+    const std::vector<PCB_MARKER*> changed = ChangeExclusions( *board, aMarkers, aIsExcluded );
+
+    if( changed.empty() )
+        return;
+
+    PCB_SELECTION_TOOL* selectionTool = m_toolMgr->GetTool<PCB_SELECTION_TOOL>();
+
+    for( PCB_MARKER* marker : changed )
+    {
+        if( marker->GetMarkerType() == MARKER_BASE::MARKER_RATSNEST )
+            continue;
+
+        // An excluded marker is hidden unless DRC Exclusions are shown, and what is hidden must not stay selected
+        if( marker->IsSelected() && !board->IsElementVisible( marker->GetColorLayer() ) )
+            selectionTool->RemoveItemFromSel( marker );
+
+        // The marker moves to another layer
+        m_editFrame->GetCanvas()->GetView()->Update( marker );
+    }
+
+    m_editFrame->GetCanvas()->RedrawRatsnest();
+    m_editFrame->UpdateDrcOverlay();
+
+    if( PCB_MESSAGES_SOURCE* source = m_editFrame->GetMessagesSource() )
+        source->Refresh();
+
+    m_editFrame->GetCanvas()->Refresh();
+    m_editFrame->OnModify();
 }
 
 
@@ -1368,6 +1484,7 @@ void DRC_TOOL::setTransitions()
     Go( &DRC_TOOL::PrevMarker, ACTIONS::prevMarker.MakeEvent() );
     Go( &DRC_TOOL::NextMarker, ACTIONS::nextMarker.MakeEvent() );
     Go( &DRC_TOOL::ExcludeMarker, ACTIONS::excludeMarker.MakeEvent() );
+    Go( &DRC_TOOL::RemoveExclusion, PCB_ACTIONS::removeExclusion.MakeEvent() );
     Go( &DRC_TOOL::CrossProbe, EVENTS::PointSelectedEvent );
     Go( &DRC_TOOL::CrossProbe, EVENTS::SelectedEvent );
 }

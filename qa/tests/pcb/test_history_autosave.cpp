@@ -30,6 +30,7 @@
 #include <pcb_utils/board_file_utils.h>
 #include <pcb_utils/board_test_utils.h>
 #include <pcb_marker.h>
+#include <pcb_track.h>
 #include <pgm_base.h>
 #include <project.h>
 #include <project/project_file.h>
@@ -37,6 +38,8 @@
 #include <settings/common_settings.h>
 #include <settings/settings_manager.h>
 #include <tool/tool_manager.h>
+#include <tools/drc_tool.h>
+#include <tools/pcb_selection.h>
 #include <zone.h>
 #include <zone_filler.h>
 
@@ -1056,6 +1059,98 @@ BOOST_AUTO_TEST_CASE( ProjectSnapshotFollowsDRCExclusions )
     BOOST_CHECK( !isInSnapshot( itemId ) );
 
     board.ClearProject();
+}
+
+
+// What Exclude Marker, Remove Exclusion and the violation detail box do to the board: the exclusion is in the saved
+// project, a board that loads it has the violation excluded, and removing it there takes it out again (#1008)
+BOOST_AUTO_TEST_CASE( ChangedExclusionsSurviveASaveAndReload )
+{
+    SNAPSHOT_PROJECT tc( wxS( "kicad_qa_exclusion_reload" ), wxS( "reload.kicad_pro" ) );
+
+    // The violating objects, with the same ids on the board that is loaded later
+    const KIID firstId;
+    const KIID secondId;
+
+    auto addTracks = [&]( BOARD& aBoard ) -> PCB_TRACK*
+    {
+        PCB_TRACK* first = new PCB_TRACK( &aBoard );
+        PCB_TRACK* second = new PCB_TRACK( &aBoard );
+        const_cast<KIID&>( first->m_Uuid ) = firstId;
+        const_cast<KIID&>( second->m_Uuid ) = secondId;
+        aBoard.Add( first );
+        aBoard.Add( second );
+        return first;
+    };
+
+    std::string saved;
+
+    {
+        BOARD board;
+        board.SetProject( &tc.Project() );
+        PCB_TRACK* track = addTracks( board );
+
+        std::shared_ptr<DRC_ITEM> item = DRC_ITEM::Create( DRCE_CLEARANCE );
+        item->SetItems( firstId, secondId );
+        PCB_MARKER* marker = new PCB_MARKER( item, VECTOR2I( 1000, 1000 ), F_Cu );
+        board.Add( marker );
+
+        std::shared_ptr<DRC_ITEM> otherItem = DRC_ITEM::Create( DRCE_CLEARANCE );
+        otherItem->SetItems( firstId );
+        PCB_MARKER* otherMarker = new PCB_MARKER( otherItem, VECTOR2I( 2000, 2000 ), F_Cu );
+        board.Add( otherMarker );
+
+        BOOST_CHECK_EQUAL( DRC_TOOL::ChangeExclusions( board, { marker }, true ).size(), 1u );
+        BOOST_CHECK( marker->IsExcluded() );
+        BOOST_CHECK( !otherMarker->IsExcluded() );
+
+        // An exclusion that is there keeps its comment
+        board.SetMarkerExcluded( marker, true, wxS( "the reason" ) );
+        BOOST_CHECK( DRC_TOOL::ChangeExclusions( board, { marker }, true ).empty() );
+        BOOST_CHECK_EQUAL( marker->GetComment(), wxString( wxS( "the reason" ) ) );
+
+        // The object's menu lists the violation that is shown first, then the excluded one
+        PCB_SELECTION onTrack;
+        onTrack.Add( track );
+        const std::vector<PCB_MARKER*> listed = DRC_TOOL::ViolationsOf( board, onTrack );
+        BOOST_REQUIRE_EQUAL( listed.size(), 2u );
+        BOOST_CHECK( listed[0] == otherMarker );
+        BOOST_CHECK( listed[1] == marker );
+
+        BOOST_REQUIRE( tc.m_mgr.SaveProject() );
+        saved = readTextFile( tc.m_proPath );
+        board.ClearProject();
+    }
+
+    BOOST_CHECK( saved.find( firstId.AsStdString() ) != std::string::npos );
+    BOOST_CHECK( saved.find( "the reason" ) != std::string::npos );
+
+    // Closed here, so that the project opened again is not locked
+    tc.m_project.reset();
+
+    {
+        SETTINGS_MANAGER manager;
+        BOOST_REQUIRE( manager.LoadProject( tc.m_proPath ) );
+
+        BOARD board;
+        addTracks( board );
+        board.SetProject( &manager.Prj() );
+
+        for( PCB_MARKER* marker : board.ResolveDRCExclusions( true ) )
+            board.Add( marker );
+
+        BOOST_REQUIRE_EQUAL( board.Markers().size(), 1u );
+        PCB_MARKER* marker = board.Markers().front();
+        BOOST_CHECK( marker->IsExcluded() );
+        BOOST_CHECK_EQUAL( marker->GetComment(), wxString( wxS( "the reason" ) ) );
+
+        BOOST_CHECK_EQUAL( DRC_TOOL::ChangeExclusions( board, { marker }, false ).size(), 1u );
+        BOOST_CHECK( !marker->IsExcluded() );
+        BOOST_REQUIRE( manager.SaveProject() );
+        board.ClearProject();
+    }
+
+    BOOST_CHECK( readTextFile( tc.m_proPath ).find( firstId.AsStdString() ) == std::string::npos );
 }
 
 

@@ -1077,7 +1077,7 @@ TOOL_ACTION ACTIONS::excludeMarker( TOOL_ACTION_ARGS()
                                             .Name( "common.Checker.excludeMarker" )
                                             .Scope( AS_GLOBAL )
                                             .FriendlyName( _( "Exclude Marker" ) )
-                                            .Tooltip( _( "Mark current violation in Checker window as an exclusion" ) )
+                                            .Tooltip( _( "Mark the selected violation as an exclusion" ) )
                                             .Icon( BITMAPS::marker_exclude ) );
 
 // View Controls
