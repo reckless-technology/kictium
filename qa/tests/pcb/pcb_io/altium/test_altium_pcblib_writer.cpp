@@ -1474,6 +1474,46 @@ BOOST_AUTO_TEST_CASE( LibraryHasWhatAltiumsOwnLibrariesHave )
 }
 
 
+/// Altium gives a library it opens a new identifier, and marks it modified, when a library already open has the same
+/// one. Every library was written with one fixed identifier, so a second library of ours opened beside the first
+/// opened modified (#983). Each library now has its own, made from its footprints: the same footprints give the same
+/// identifier, any other footprint, or the same name drawn otherwise, a different one.
+BOOST_AUTO_TEST_CASE( EachLibraryHasItsOwnIdentifier )
+{
+    auto identifierOf = []( const std::vector<const FOOTPRINT*>& aFootprints )
+    {
+        std::vector<uint8_t>       buffer = ALTIUM_PCBLIB_WRITER().Serialize( aFootprints );
+        ALTIUM_COMPOUND_FILE       file( buffer.data(), buffer.size() );
+        const std::vector<uint8_t> header = streamOf( file, { "FileHeader" } );
+        const size_t               identifierAt = 4 + 1 + header[4] + 8;
+
+        BOOST_REQUIRE_EQUAL( header.size(), identifierAt + 5 + header[identifierAt + 4] );
+        return std::string( header.begin() + identifierAt + 5, header.end() );
+    };
+
+    std::unique_ptr<FOOTPRINT> first = makeFootprint( wxS( "FIRST" ) );
+    std::unique_ptr<FOOTPRINT> second = makeFootprint( wxS( "SECOND" ) );
+    std::unique_ptr<FOOTPRINT> redrawn = makeFootprint( wxS( "FIRST" ) );
+    redrawn->Pads().front()->SetPosition( VECTOR2I( 0, 0 ) );
+
+    const std::string ofFirst = identifierOf( { first.get() } );
+
+    BOOST_CHECK_EQUAL( ofFirst.size(), 8u );
+    BOOST_CHECK( std::all_of( ofFirst.begin(), ofFirst.end(),
+                              []( char aCharacter )
+                              {
+                                  return aCharacter >= 'A' && aCharacter <= 'Z';
+                              } ) );
+
+    BOOST_CHECK_EQUAL( identifierOf( { first.get() } ), ofFirst );
+
+    const std::set<std::string> identifiers = { ofFirst, identifierOf( { second.get() } ),
+                                                identifierOf( { redrawn.get() } ),
+                                                identifierOf( { first.get(), second.get() } ) };
+    BOOST_CHECK_EQUAL( identifiers.size(), 4u );
+}
+
+
 /// A footprint placed on a board is written as it was drawn: about its own origin and not turned, whatever the board
 /// does with it, so the library of a board has the same footprint as the library it came from
 BOOST_AUTO_TEST_CASE( PlacedFootprintIsWrittenAboutItsOwnOrigin )

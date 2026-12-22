@@ -154,21 +154,6 @@ std::vector<uint8_t> ALTIUM_PCBLIB_WRITER::Serialize( const std::vector<const FO
 
     try
     {
-        // FileHeader: the title, the format's version and the library's own identifier
-        {
-            BYTES header;
-            header.U32( 27 ).U8( 27 );
-            const std::string title = "PCB 6.0 Binary Library File";
-            header.Raw( reinterpret_cast<const uint8_t*>( title.data() ), title.size() );
-            header.F64( 5.01 );
-            std::string identifier = "RKTCTNLB";
-            // Altium writes the length of the text here, as it does before the title, and not the length of the block
-            header.U32( static_cast<uint32_t>( identifier.size() ) );
-            header.U8( static_cast<uint32_t>( identifier.size() ) );
-            header.Raw( reinterpret_cast<const uint8_t*>( identifier.data() ), identifier.size() );
-            file.AddStream( "FileHeader", header.Data() );
-        }
-
         // FileVersionInfo: the versions of the format whose files carry a message for the older and newer editor.
         // Every library Altium writes has it, with the same five versions.
         {
@@ -329,7 +314,9 @@ std::vector<uint8_t> ALTIUM_PCBLIB_WRITER::Serialize( const std::vector<const FO
             file.AddStream( std::string( storage ) + "/Data", std::vector<uint8_t>() );
         }
 
-        // The footprints
+        // The footprints, whose names and records also seed the library's identifier
+        std::string identitySeed = "library";
+
         for( size_t i = 0; i < aFootprints.size(); i++ )
         {
             const FOOTPRINT& footprint = *aFootprints[i];
@@ -404,6 +391,7 @@ std::vector<uint8_t> ALTIUM_PCBLIB_WRITER::Serialize( const std::vector<const FO
             }
 
             file.AddStream( keys[i] + "/Data", data );
+            identitySeed += "/" + keys[i] + "/" + std::string( data.begin(), data.end() );
         }
 
         file.AddStorage( "Library/Models" );
@@ -413,6 +401,23 @@ std::vector<uint8_t> ALTIUM_PCBLIB_WRITER::Serialize( const std::vector<const FO
 
         for( size_t i = 0; i < modelBodies.m_models.size(); i++ )
             file.AddStream( "Library/Models/" + std::to_string( i ), zlibCompress( modelBodies.m_models[i].data ) );
+
+        // FileHeader: the title, the format's version and the library's own identifier. Altium gives a library it
+        // opens a new identifier, and marks it modified, when one already open has the same, so each library needs
+        // its own: it is made from the footprints, and only a library with the same footprints gets the same (#983)
+        {
+            BYTES header;
+            header.U32( 27 ).U8( 27 );
+            const std::string title = "PCB 6.0 Binary Library File";
+            header.Raw( reinterpret_cast<const uint8_t*>( title.data() ), title.size() );
+            header.F64( 5.01 );
+            const std::string identifier = uniqueIdText( identitySeed );
+            // Altium writes the length of the text here, as it does before the title, and not the length of the block
+            header.U32( static_cast<uint32_t>( identifier.size() ) );
+            header.U8( static_cast<uint32_t>( identifier.size() ) );
+            header.Raw( reinterpret_cast<const uint8_t*>( identifier.data() ), identifier.size() );
+            file.AddStream( "FileHeader", header.Data() );
+        }
 
         return file.ToBuffer();
     }
