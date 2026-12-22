@@ -545,8 +545,8 @@ or saved to the Actions cache, and each install step installs only what is missi
   its CMake cache, so every configure passes every setting.
 - A run by hand with `linux` off runs `changes`, `windows` and `macos` alone (#995): use it for a pull request whose
   own run covers Linux, which it must anyway, since the ruleset reads the newest `linux` check on the head. `checks`
-  and `linux` are required and a skipped run counts as passing, so that run posts them as `checks (left out)` and
-  `linux (left out)`, never under the names the ruleset reads.
+  and `linux` are required and a skipped run counts as passing, so their names are expressions: a job skipped by its
+  `if` posts the expression's text unevaluated, never `checks` or `linux`, so it cannot mask a red pull-request run.
 
 `ci.yml` no longer uses the Actions cache, so it asks for no `actions: write` permission;
 `.github/scripts/prune-caches.sh` is left for a workflow that does.

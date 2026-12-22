@@ -87,7 +87,8 @@ jobs:
   # Cheap source checks, ported from upstream's GitLab pipeline: no build, one short job. A failure here is the
   # change's.
   # checks and linux are required checks, and a skipped run counts as passing, so a run by hand that leaves Linux out
-  # posts them under another name: it must never mask a red pull-request run of the same commit (#995)
+  # must not post them under those names, or it would mask a red pull-request run of the same commit (#995). A job
+  # skipped by its `if` posts its name expression's text unevaluated, which is never `checks` or `linux`.
   checks:
     name: ${{ (github.event_name == 'pull_request' || inputs.linux) && 'checks' || 'checks (left out)' }}
     if: >-
