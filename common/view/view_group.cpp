@@ -151,6 +151,13 @@ void VIEW_GROUP::ViewDraw( int aLayer [[maybe_unused]], VIEW* aView ) const
 
     GAL_SCOPED_ATTRS scopedAttrs( *gal, GAL_SCOPED_ATTRS::LAYER_DEPTH );
 
+    // Each layer goes in front of the one before, and the whole group stays inside the 1.0 of depth between its own
+    // layer and the next: a selection of many layers would otherwise come out in front of the overlays above it, such
+    // as the heads-up display (#849).  A painter may advance the depth by 0.1 for its own marks, and twice for one item
+    // at most: the "exclude from simulation" marks of a symbol and of a sheet in sch_painter.cpp.  So the furthest
+    // anything of the group gets is 0.7 + 0.2.
+    const double step = std::min( 0.1, 0.7 / layers.size() );
+
     for( int layer : layers )
     {
         bool draw = aView->IsLayerVisible( layer );
@@ -191,7 +198,7 @@ void VIEW_GROUP::ViewDraw( int aLayer [[maybe_unused]], VIEW* aView ) const
 
         if( draw )
         {
-            gal->AdvanceDepth();
+            gal->AdvanceDepth( step );
 
             // Net names dominate a large selection, so they follow the zoom level as when not selected.
             // A GAL with stroke LOD tests each name's threshold at draw time so zooming need not rebuild.

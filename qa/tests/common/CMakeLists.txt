@@ -233,6 +233,7 @@ set( QA_COMMON_SRCS
     test_kigit_orphan_registry.cpp
     test_throttle.cpp
     view/test_zoom_controller.cpp
+    view/test_view_group_depth.cpp
     view/test_view_null_safety.cpp
     widgets/test_file_checklist_ctrl.cpp
 
