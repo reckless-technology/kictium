@@ -72,8 +72,11 @@ shares nothing with another:
   servers started in the same instant can pick the same display number.
 - **Files**: `HOME`, the XDG directories, `KICAD_CONFIG_HOME`, `KICAD_DOCUMENTS_HOME`, `KICAD_CACHE_HOME` and `TMPDIR`
   are all inside the case's own scratch directory, and so is its copy of the demo project (and of the build tree's
-  root, for the cases that stage one). Nothing is written to the source tree or the build tree except the pictures and
-  logs of a failure, in `<build>/qa/tests/ui/output/`, named for the case (each case has a name of its own).
+  root, for the cases that stage one). The editors' and Xvfb's logs are in a second scratch directory of the case's,
+  on `/dev/shm` where the machine has one (#998): the editor traces from its interface thread, and a disk busy with
+  another job's writes can hold a write for seconds. Nothing is written to the source tree or the build tree except
+  the pictures and logs of a failure, in `<build>/qa/tests/ui/output/`, named for the case (each case has a name of
+  its own).
 - **Ports and sockets**: Xvfb listens on a Unix socket of its own (`-nolisten tcp`), and no case opens a port. No
   session bus either: `DBUS_SESSION_BUS_ADDRESS` names a socket that does not exist, so GTK launches no `dbus-daemon`
   that would outlive the case.
