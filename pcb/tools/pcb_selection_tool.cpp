@@ -694,7 +694,8 @@ int PCB_SELECTION_TOOL::Main( const TOOL_EVENT& aEvent )
 
             if( m_selection.Empty() )
             {
-                selectPoint( evt->Position(), false, &selectionCancelled );
+                // The menu is for the same item every time, however often this spot was clicked before
+                selectPoint( evt->Position(), false, &selectionCancelled, nullptr, false );
                 m_selection.SetIsHover( true );
             }
 
@@ -1225,7 +1226,7 @@ bool PCB_SELECTION_TOOL::ctrlClickHighlights()
 
 
 bool PCB_SELECTION_TOOL::selectPoint( const VECTOR2I& aWhere, bool aOnDrag, bool* aSelectionCancelledFlag,
-                                      CLIENT_SELECTION_FILTER aClientFilter )
+                                      CLIENT_SELECTION_FILTER aClientFilter, bool aDoesCycle )
 {
     GENERAL_COLLECTOR            collector;
     PCB_SELECTION_FILTER_OPTIONS rejected;
@@ -1266,13 +1267,14 @@ bool PCB_SELECTION_TOOL::selectPoint( const VECTOR2I& aWhere, bool aOnDrag, bool
 
     if( collector.GetCount() == 0 )
     {
-        m_clickCycle.Reset();
+        if( aDoesCycle )
+            m_clickCycle.Reset();
     }
     else if( collector.GetCount() > 1 && !m_skip_heuristics )
     {
         // Several items lie under the click, ordered with the active layer's first. A plain click at one
-        // spot steps down them; a click that extends the selection, a drag, or a tool's own pick takes the
-        // first and leaves the cycle where it was. There is no menu: Altium has none on a click.
+        // spot steps down them; a click that extends the selection, a drag, a right click, or a tool's own pick takes
+        // the first and leaves the cycle where it was. There is no menu: Altium has none on a click.
         std::vector<BOARD_ITEM*> ordered;
 
         for( int i = 0; i < collector.GetCount(); ++i )
@@ -1281,7 +1283,7 @@ bool PCB_SELECTION_TOOL::selectPoint( const VECTOR2I& aWhere, bool aOnDrag, bool
         const bool  isPlainClick = !aOnDrag && !aClientFilter && !m_additive && !m_subtractive && !m_exclusive_or;
         BOARD_ITEM* taken = ordered.front();
 
-        if( isPlainClick )
+        if( isPlainClick && aDoesCycle )
         {
             int slop = 3 * KiROUND( collector.GetGuide()->OnePixelInIU() );
             taken = m_clickCycle.Next( aWhere, ordered, slop );
@@ -1290,7 +1292,7 @@ bool PCB_SELECTION_TOOL::selectPoint( const VECTOR2I& aWhere, bool aOnDrag, bool
         collector.Empty();
         collector.Append( taken );
     }
-    else
+    else if( aDoesCycle )
     {
         m_clickCycle.Reset();
     }

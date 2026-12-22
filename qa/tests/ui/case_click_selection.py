@@ -19,8 +19,10 @@ Click selection in the PCB editor (#233): a click takes the active layer's item 
 down through the items under it with no menu, and Shift+click toggles. On the demo board a spot over the ground pour
 (B.Cu) also holds a piece of top silkscreen text, which belongs to a part: a part's primitives are locked to it, so a
 click on them selects the part. With the B.Cu tab active a click selects the pour, a second click the part, a third
-wraps to the pour. With the F.Cu tab active the first click takes the part, since nothing there is on F.Cu. Shift+click
-on the selected part takes it out of the selection and again puts it back; Shift+click on another part adds it. The Properties panel is what is compared.
+wraps to the pour. A right click there opens the menu for the pour every time and leaves the left clicks' turn as it
+was (#1010). With the F.Cu tab active the first click takes the part, since nothing there is on F.Cu. Shift+click
+on the selected part takes it out of the selection and again puts it back; Shift+click on another part adds it.
+The Properties panel is what is compared.
 """
 
 import os
@@ -42,6 +44,27 @@ def case( session, arguments ):
         session.click( *point, modifier = modifier )
         session.wait_idle( properties )
 
+    def right_click_and_capture( name ):
+        """Right-click the spot, return the Properties panel as it is while the menu is open, and select nothing."""
+        known = [ window[0] for window in session.mapped_windows() ]
+        session.click( *OVERLAP_POINT, button = 3 )
+        session.wait_for_popup( known )
+        session.wait_idle( properties )
+        picture = session.capture( name, properties )
+        session.key( 'Escape', refocus = False )
+        session.wait_for_popup_gone( known )
+        select_nothing()
+        return picture
+
+    def select_nothing():
+        # a right click keeps a selection that is there, so it proves something only when nothing is selected
+        session.key( 'Escape' )
+        session.wait_idle( properties )
+        session.check( not session.pictures_differ( nothing, session.capture( 'deselected', properties ) ),
+                       'Escape did not empty the selection' )
+
+    nothing = session.capture( 'nothing', properties )
+
     # B.Cu active: the pour (the active layer's item) first, then the part, then back to the pour
     session.click( *session.position( 'pcb', 'bottom_copper_tab' ) )
     session.move( *session.position( 'pcb', 'canvas_center' ) )
@@ -59,6 +82,18 @@ def case( session, arguments ):
     click_and_settle( OVERLAP_POINT )
     third = session.capture( 'third', properties )
     session.check( not session.pictures_differ( first, third ), 'the third click did not wrap back to the first item' )
+
+    # A right click takes the pour each time, though the next left click is due to take the part, and still does
+    select_nothing()
+    first_menu = right_click_and_capture( 'first_menu' )
+    session.check( not session.pictures_differ( first, first_menu ), 'a right click did not take the first item' )
+    second_menu = right_click_and_capture( 'second_menu' )
+    session.check( not session.pictures_differ( first, second_menu ),
+                   'a second right click at the same spot did not take the first item' )
+
+    click_and_settle( OVERLAP_POINT )
+    fourth = session.capture( 'fourth', properties )
+    session.check( not session.pictures_differ( second, fourth ), 'the right clicks changed what a left click selects' )
 
     # F.Cu active: nothing there is on F.Cu, so the kinds decide and the part comes before the pour
     session.click( *session.position( 'pcb', 'front_copper_tab' ) )
