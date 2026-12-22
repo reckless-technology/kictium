@@ -276,6 +276,10 @@ std::vector<PRIMITIVE> textsOf( const FOOTPRINT& aFootprint )
     {
         BOX2I ink = aText.GetEffectiveTextShape()->BBox();
 
+        // A text of several lines comes back aligned to the left (#970), which KiCad boxes wider than the same lines
+        // aligned otherwise: its right edge is not compared
+        const bool isSeveralLines = aText.GetText().Contains( wxS( "\n" ) );
+
         std::string kind = aKind + ":" + std::string( aText.GetText().utf8_str() ) + ":"
                            + ( aText.IsMirrored() ? "m" : "-" ) + ( aText.IsItalic() ? "i" : "-" );
 
@@ -287,13 +291,13 @@ std::vector<PRIMITIVE> textsOf( const FOOTPRINT& aFootprint )
                       << aText.GetTextThickness() << " font " << ( aText.GetFont() ? "set" : "default" ) << std::endl;
         }
 
-        result.push_back(
-                { kind,
-                  static_cast<int>( aItem.GetLayer() ),
-                  { double( aText.GetTextSize().y ), double( aText.GetEffectiveTextPenWidth() ),
-                    double( ink.GetLeft() ), double( ink.GetTop() ), double( ink.GetRight() ),
-                    double( ink.GetBottom() ), double( aText.GetTextSize().x ), double( aText.GetTextThickness() ) },
-                  TEXT_TOLERANCE } );
+        result.push_back( { kind,
+                            static_cast<int>( aItem.GetLayer() ),
+                            { double( aText.GetTextSize().y ), double( aText.GetEffectiveTextPenWidth() ),
+                              double( ink.GetLeft() ), double( ink.GetTop() ),
+                              double( isSeveralLines ? ink.GetLeft() : ink.GetRight() ), double( ink.GetBottom() ),
+                              double( aText.GetTextSize().x ), double( aText.GetTextThickness() ) },
+                            TEXT_TOLERANCE } );
     };
 
     for( const BOARD_ITEM* item : aFootprint.GraphicalItems() )
@@ -2575,6 +2579,112 @@ BOOST_AUTO_TEST_CASE( TurnedTextAndBodyLibraryIsAltiumsOwn )
     // The body's record is not compared further: Altium's is an extruded outline (MODELTYPE=0) and the writer's is
     // the footprint's linked model (MODELTYPE=1), so their properties and lengths are of two kinds of body.
     BOOST_CHECK_EQUAL( ourRecords[2].m_type, 12 );
+}
+
+
+/// Byte 240 of a text record says whether Altium places the text from its location (bytes 244 to 251) and its
+/// justification. Altium Designer 21.7.2 moved a string whose location was patched, and one whose justification was,
+/// when the flag was set; with it clear it kept the position (bytes 13 to 20) and wrote the location as a copy of it.
+/// A string of one line is written with the flag clear, so it stays where the writer put it, and its location is the
+/// copy of its position Altium would write, not the template's point, which would move the text there if the flag
+/// were set (#970)
+BOOST_AUTO_TEST_CASE( StringOfOneLineHasItsPositionForItsLocation )
+{
+    for( double degrees : { 0.0, 90.0, 180.0, 270.0 } )
+    {
+        std::unique_ptr<FOOTPRINT> footprint = footprintWithText( wxS( "LOCATED" ), degrees, false );
+        const std::vector<uint8_t> bytes = written( { footprint.get() } );
+        ALTIUM_COMPOUND_FILE       file( bytes.data(), bytes.size() );
+        const std::vector<RECORD>  records = recordsOf( file, "LOCATED" );
+
+        int strings = 0;
+
+        for( const RECORD& record : records )
+        {
+            if( record.m_type != 5 )
+                continue;
+
+            const std::vector<uint8_t>& text = record.m_blocks[0];
+            BOOST_REQUIRE_EQUAL( text.size(), 252u );
+            BOOST_CHECK_EQUAL( text[240], 0 );
+            BOOST_CHECK_MESSAGE( std::equal( text.begin() + 13, text.begin() + 21, text.begin() + 244 ),
+                                 "the location is not the position at " << degrees << " degrees" );
+            strings++;
+        }
+
+        BOOST_CHECK_EQUAL( strings, 1 );
+    }
+}
+
+
+/// A text of several lines was written with byte 240 set and the template's location, and Altium Designer 21.7.2 moved
+/// every such text to that point, about (0, -75 mil), where they lay on top of each other. It is now written as a
+/// string of one line is, flag clear and its position for its location, so Altium leaves it where it is. The reader
+/// takes the justification only when the flag is set, so the text comes back justified to the left, which is
+/// reported. Pinned as it is today: a text frame would keep the justification (#1022).
+BOOST_AUTO_TEST_CASE( TextOfSeveralLinesStaysWhereItIsAndLosesItsAlignment )
+{
+    std::unique_ptr<FOOTPRINT> footprint = footprintWithText( wxS( "LINES" ), 0.0, false );
+    PCB_TEXT*                  text = nullptr;
+
+    for( BOARD_ITEM* item : footprint->GraphicalItems() )
+    {
+        if( item->Type() == PCB_TEXT_T )
+            text = static_cast<PCB_TEXT*>( item );
+    }
+
+    BOOST_REQUIRE( text );
+    text->SetText( wxS( "TWO\nLINES" ) );
+    text->SetHorizJustify( GR_TEXT_H_ALIGN_CENTER );
+    text->SetTextThickness( 125000 ); // the reader's text has its pen set, which KiCad boxes apart from the default
+    const BOX2I ink = text->GetEffectiveTextShape()->BBox();
+
+    ALTIUM_PCBLIB_WRITER       writer;
+    const std::vector<uint8_t> bytes = writer.Serialize( { footprint.get() } );
+    ALTIUM_COMPOUND_FILE       file( bytes.data(), bytes.size() );
+
+    for( const RECORD& record : recordsOf( file, "LINES" ) )
+    {
+        if( record.m_type != 5 )
+            continue;
+
+        const std::vector<uint8_t>& textBytes = record.m_blocks[0];
+        BOOST_REQUIRE_EQUAL( textBytes.size(), 252u );
+        BOOST_CHECK_EQUAL( textBytes[240], 0 );
+        BOOST_CHECK( std::equal( textBytes.begin() + 13, textBytes.begin() + 21, textBytes.begin() + 244 ) );
+    }
+
+    const auto found = writer.GetLosses().find(
+            wxS( "text of several lines aligned to the center or the right (comes back aligned to the left)" ) );
+    BOOST_REQUIRE( found != writer.GetLosses().end() );
+    BOOST_CHECK_EQUAL( found->second, 1 );
+
+    std::vector<std::unique_ptr<FOOTPRINT>> footprints;
+    footprints.push_back( std::move( footprint ) );
+    std::vector<std::unique_ptr<FOOTPRINT>> reread = throughTheReader( footprints );
+    BOOST_REQUIRE_EQUAL( reread.size(), 1u );
+
+    int texts = 0;
+
+    for( BOARD_ITEM* item : reread[0]->GraphicalItems() )
+    {
+        const EDA_TEXT* readText = dynamic_cast<const EDA_TEXT*>( item );
+
+        if( readText && readText->GetText().Contains( wxS( "LINES" ) ) )
+        {
+            BOOST_CHECK_EQUAL( readText->GetHorizJustify(), GR_TEXT_H_ALIGN_LEFT );
+
+            // The block is where it was: its left edge, top and bottom. Its right edge is not compared: KiCad boxes the
+            // lines aligned to the left wider than the same lines centered
+            const BOX2I readInk = readText->GetEffectiveTextShape()->BBox();
+            BOOST_CHECK_LE( std::abs( readInk.GetLeft() - ink.GetLeft() ), TEXT_TOLERANCE );
+            BOOST_CHECK_LE( std::abs( readInk.GetTop() - ink.GetTop() ), TEXT_TOLERANCE );
+            BOOST_CHECK_LE( std::abs( readInk.GetBottom() - ink.GetBottom() ), TEXT_TOLERANCE );
+            texts++;
+        }
+    }
+
+    BOOST_CHECK_EQUAL( texts, 1 );
 }
 
 

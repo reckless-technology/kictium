@@ -185,7 +185,11 @@ struct TEXT_SUBRECORD_ONE
     static constexpr size_t LAYER_V7 = 226;                  ///< v7LayerId
     static constexpr size_t IS_FRAME = 230;
     static constexpr size_t IS_OFFSET_BORDER = 231;
+    /// 1: Altium places the text from LOCATION and TEXTBOX_RECT_JUSTIFICATION, and works out POSITION from them when
+    /// it opens the file; 0: it keeps POSITION and copies it to LOCATION. Altium writes 1 (#970).
     static constexpr size_t IS_JUSTIFICATION_VALID = 240;
+    static constexpr size_t LOCATION_X = 244; ///< the point the text is justified about, as Altium's panel shows it
+    static constexpr size_t LOCATION_Y = 248;
 
     static constexpr RECORD_FIELD FIELDS[] = { { POSITION_X, 4 },
                                                { POSITION_Y, 4 },
@@ -207,7 +211,9 @@ struct TEXT_SUBRECORD_ONE
                                                { LAYER_V7, 4 },
                                                { IS_FRAME, 1 },
                                                { IS_OFFSET_BORDER, 1 },
-                                               { IS_JUSTIFICATION_VALID, 1 } };
+                                               { IS_JUSTIFICATION_VALID, 1 },
+                                               { LOCATION_X, 4 },
+                                               { LOCATION_Y, 4 } };
 };
 
 static_assert( fieldsAreOrderedAndApart( TEXT_SUBRECORD_ONE::FIELDS, TEXT_SUBRECORD_ONE::LENGTH ) );
@@ -235,6 +241,10 @@ static_assert( PAD_SUBRECORD_FIVE::TAIL_START + sizeof( PAD_TAIL_TEMPLATE ) == P
  * A text record's first subrecord as Altium writes a stroke font string. It comes from AltiumSharp's PcbLib writer
  * (see the license header), brought in with the PcbLib writer in 06e3cb40cc (#273). The common header and
  * TEXT_SUBRECORD_ONE's fields are written over it; the other bytes, the font names among them, are written as they are.
+ *
+ * Past the end of the two font names (bytes 56 to 109 and 172 to 224) Altium's own records hold bytes that differ
+ * from one string to the next, in six strings Altium Designer 21.7.2 made: what was in its name buffers, not fields.
+ * They are written as zeros here (#970).
  */
 const uint8_t TEXT_TEMPLATE[252] = {
     0x21, 0x0C, 0x00, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x50,
@@ -1328,7 +1338,9 @@ void WRITER::writeText( const BOARD_ITEM& aItem, const EDA_TEXT& aText, int aLay
     double   rectWidth = 0;
 
     TEXT_ATTRIBUTES original = measure->GetAttributes();
-    int justification = 8 + 1; // left bottom, Altium's 9 positions run from 1 (left top) to 9 (right bottom)
+    // Left bottom (ALTIUM_TEXT_POSITION::LEFT_BOTTOM), what the position is the corner of; with byte 240 clear
+    // neither Altium nor the reader reads it (#970)
+    const int justification = 3;
 
     // The reader falls back to justifying the text in a box when its glyph run has no width inside its pen
     bool isRun = !isMultiline;
@@ -1409,43 +1421,29 @@ void WRITER::writeText( const BOARD_ITEM& aItem, const EDA_TEXT& aText, int aLay
     }
     else
     {
-        // The reader justifies a text of several lines inside the box of its square run
+        // A text of several lines, measured at the square size the reader gives it
         measure->SetTextSize( VECTOR2I( height, height ) );
         measure->SetTextAngle( ANGLE_0 );
         measure->SetMirrored( isMirrored );
 
-        int measured = measure->GetTextBox( nullptr ).GetWidth() - 3 * measure->GetEffectiveTextPenWidth();
+        // With byte 240 clear the reader places the lines from their left bottom, so the anchor is moved to where the
+        // left bottom of the same lines is: the block keeps its place and only its lines' alignment is lost (#970)
+        measure->SetTextPos( VECTOR2I( 0, 0 ) );
+        const BOX2I ownInk = measure->GetEffectiveTextShape()->BBox();
 
-        if( isMirrored )
-            measured = -measured;
+        measure->SetHorizJustify( GR_TEXT_H_ALIGN_LEFT );
+        measure->SetVertJustify( GR_TEXT_V_ALIGN_BOTTOM );
+        const BOX2I leftBottomInk = measure->GetEffectiveTextShape()->BBox();
 
-        VECTOR2I          offset( 0, 0 );
-        GR_TEXT_H_ALIGN_T horizontal = aText.GetHorizJustify();
-        GR_TEXT_V_ALIGN_T vertical = aText.GetVertJustify();
+        measure->SetAttributes( original );
 
-        if( horizontal == GR_TEXT_H_ALIGN_CENTER )
-            offset.x += measured / 2;
-        else if( horizontal == GR_TEXT_H_ALIGN_RIGHT )
-            offset.x += measured;
+        VECTOR2I shift = ownInk.GetOrigin() - leftBottomInk.GetOrigin();
+        RotatePoint( shift, angle );
 
-        if( vertical == GR_TEXT_V_ALIGN_TOP )
-            offset.y -= height;
-        else if( vertical == GR_TEXT_V_ALIGN_CENTER )
-            offset.y -= height / 2;
-
-        if( vertical == GR_TEXT_V_ALIGN_TOP )
-            offset.y -= static_cast<int>( height * 0.0407 );
-        else if( vertical == GR_TEXT_V_ALIGN_CENTER )
-            offset.y += static_cast<int>( height * 0.0355 );
-        else
-            offset.y += static_cast<int>( height * 0.1225 );
-
-        RotatePoint( offset, angle );
-        position = aText.GetTextPos() - offset;
-
-        int row = vertical == GR_TEXT_V_ALIGN_TOP ? 0 : vertical == GR_TEXT_V_ALIGN_CENTER ? 1 : 2;
-        int column = horizontal == GR_TEXT_H_ALIGN_LEFT ? 0 : horizontal == GR_TEXT_H_ALIGN_CENTER ? 1 : 2;
-        justification = column * 3 + row + 1;
+        // The reader moves a stroke text justified to the bottom down by 0.1225 of its height (altium_pcb.cpp)
+        VECTOR2I baseline( 0, static_cast<int>( height * 0.1225 ) );
+        RotatePoint( baseline, angle );
+        position = aText.GetTextPos() + shift - baseline;
 
         if( size.x != size.y )
             loss( ALTIUM_PCB_LOSS::MULTILINE_TEXT_EQUAL_WIDTH_AND_HEIGHT );
@@ -1482,7 +1480,17 @@ void WRITER::writeText( const BOARD_ITEM& aItem, const EDA_TEXT& aText, int aLay
     putI32( record, TEXT_SUBRECORD_ONE::LAYER_V7, static_cast<int32_t>( v7LayerId( aLayer ) ) );
     record[TEXT_SUBRECORD_ONE::IS_FRAME] = 0;
     record[TEXT_SUBRECORD_ONE::IS_OFFSET_BORDER] = 0;
-    record[TEXT_SUBRECORD_ONE::IS_JUSTIFICATION_VALID] = isRun ? 0 : 1;
+
+    // Every text is placed by its position: with the flag clear Altium keeps it and copies it to the location, which
+    // is what this writes. With the flag set Altium places the text from the location and the justification, and the
+    // writer does not work out Altium's location, so a text of several lines is written with it clear as well, and
+    // comes back from the reader justified to the left (#970; a text frame would keep it, #1022)
+    record[TEXT_SUBRECORD_ONE::IS_JUSTIFICATION_VALID] = 0;
+    putI32( record, TEXT_SUBRECORD_ONE::LOCATION_X, altium.x );
+    putI32( record, TEXT_SUBRECORD_ONE::LOCATION_Y, altium.y );
+
+    if( !isRun && aText.GetHorizJustify() != GR_TEXT_H_ALIGN_LEFT )
+        loss( ALTIUM_PCB_LOSS::MULTILINE_TEXT_ALIGNMENT );
 
     m_wideStrings.push_back( text );
 
