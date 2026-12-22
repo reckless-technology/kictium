@@ -429,8 +429,9 @@ private:
     /**
      * Select an item pointed by the parameter \a aWhere.
      *
-     * If there is more than one item at that place, there is a menu displayed that allows
-     * one to choose the item.
+     * If there is more than one item at that place, a plain click takes the first in click order, and a repeated
+     * one at the same spot takes the next down. A menu to choose from is displayed only when m_skip_heuristics asks
+     * for one.
      *
      * @param aWhere is the place where the item should be selected.
      * @param aOnDrag indicates whether a drag operation is being performed.
@@ -438,10 +439,12 @@ private:
      *                                was canceled (for instance, by clicking outside of the
      *                                disambiguation menu).
      * @param aClientFilter a callback to allow tool- or action-specific filtering.
+     * @param aDoesCycle true when the click takes its turn in stepping down the items at one spot. When false, it
+     *                   takes the first item and leaves the cycle as it was.
      * @return whether or not the selection is empty.
      */
     bool selectPoint( const VECTOR2I& aWhere, bool aOnDrag = false, bool* aSelectionCancelledFlag = nullptr,
-                      CLIENT_SELECTION_FILTER aClientFilter = nullptr );
+                      CLIENT_SELECTION_FILTER aClientFilter = nullptr, bool aDoesCycle = true );
 
     /// What one point collection needs beyond the point, and the one count it reports back.
     struct POINT_COLLECT

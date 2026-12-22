@@ -272,7 +272,7 @@ const GENERAL_COLLECTORS_GUIDE PCB_SELECTION_TOOL::getCollectorsGuide() const
 }
 
 
-bool PCB_SELECTION_TOOL::selectPoint( const VECTOR2I&, bool, bool*, CLIENT_SELECTION_FILTER )
+bool PCB_SELECTION_TOOL::selectPoint( const VECTOR2I&, bool, bool*, CLIENT_SELECTION_FILTER, bool )
 {
     return false;
 }
