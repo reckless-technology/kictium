@@ -1074,6 +1074,7 @@ set( COMMON_SRCS
     hotkey_store.cpp
     hotkeys_basic.cpp
     hotkey_defaults.cpp
+    key_router.cpp
     inspectable.cpp
     interaction/key_sequence.cpp
     interaction/key_sequence_rows.cpp

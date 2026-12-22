@@ -79,6 +79,7 @@ set( QA_COMMON_SRCS
     test_action_menu_dynamic_list.cpp
     test_menu_accelerators.cpp
     test_panel_hotkeys.cpp
+    test_key_router.cpp
     test_menu_bar_chord.cpp
     test_altium_views_settings.cpp
     test_settings_kept_keys.cpp
