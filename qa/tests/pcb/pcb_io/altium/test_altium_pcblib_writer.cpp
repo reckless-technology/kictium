@@ -2375,6 +2375,30 @@ BOOST_AUTO_TEST_CASE( TopAssemblyIsThereExactlyWhenSomethingIsDrawnOnTheFabLayer
     BOOST_CHECK_EQUAL( drawnProperties.at( "LAYER57MECHKIND" ), "AssemblyTop" );
     BOOST_CHECK_EQUAL( drawnProperties.at( "LAYER57MECHENABLED" ), "TRUE" );
     BOOST_CHECK_EQUAL( drawnProperties.at( "TOGGLELAYERS" ).at( 56 ), '1' );
+
+    // Its other side is there and paired with it, so that Altium moves the text of a component it flips (#989); a
+    // library with nothing on either side has no pair
+    BOOST_CHECK_EQUAL( drawnProperties.at( "LAYER58MECHKIND" ), "AssemblyBottom" );
+    BOOST_CHECK_EQUAL( drawnProperties.at( "MECHPAIR0L1" ), "MECHANICAL1" );
+    BOOST_CHECK_EQUAL( drawnProperties.at( "MECHPAIR0L2" ), "MECHANICAL2" );
+    BOOST_CHECK( !drawnProperties.count( "MECHPAIR1L1" ) );
+    BOOST_CHECK( !plainProperties.count( "MECHPAIR0L1" ) );
+}
+
+
+/// Altium keeps a library's mechanical pairs after its layer sets, where a board has them after the copper pairs (#989)
+BOOST_AUTO_TEST_CASE( ALibrarysPairsFollowItsLayerSets )
+{
+    std::unique_ptr<FOOTPRINT> drawn = altiumDefaultFootprint();
+    addText( *drawn, wxS( "${REFERENCE}" ), F_Fab, VECTOR2I( 0, 0 ), 1000000, 0.0 );
+
+    const std::vector<uint8_t> bytes = written( { drawn.get() } );
+    ALTIUM_COMPOUND_FILE       file( bytes.data(), bytes.size() );
+    const std::vector<uint8_t> data = ALTIUM_AUTHORED::StreamBytes( file, "Library/Data" );
+    const std::string          text( data.begin(), data.end() );
+
+    BOOST_CHECK( text.find( "|LAYERSET5FLIPBOARD=FALSE|MECHPAIR0L1=MECHANICAL1|MECHPAIR0L2=MECHANICAL2|RECORD=Board" )
+                 != std::string::npos );
 }
 
 

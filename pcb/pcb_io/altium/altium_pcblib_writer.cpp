@@ -99,6 +99,9 @@ std::vector<uint8_t> ALTIUM_PCBLIB_WRITER::Serialize( const std::vector<const FO
     LAYER_PLAN plan( usedLayers );
     WRITER     writer( m_losses, plan );
 
+    if( plan.UndeclaredPairs() > 0 )
+        m_losses[AltiumPcbLossText( ALTIUM_PCB_LOSS::LAYER_PAIR_NOT_DECLARED )] += plan.UndeclaredPairs();
+
     COMPOUND_FILE_WRITER file;
     MODEL_BODIES         modelBodies;
 
@@ -266,7 +269,7 @@ std::vector<uint8_t> ALTIUM_PCBLIB_WRITER::Serialize( const std::vector<const FO
 
             properties += layerStack.Stack();
             properties += plan.LayerTable( 2, nullptr );
-            properties += layerStack.Sets();
+            properties += layerStack.Sets( true );
             properties += "|RECORD=Board|DISPLAYUNIT=1|BOARDVERSION=5.01|VAULTGUID=|FOLDERGUID="
                           "|LIFECYCLEDEFINITIONGUID=|REVISIONNAMINGSCHEMEGUID=";
 

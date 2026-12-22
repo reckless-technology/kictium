@@ -187,8 +187,11 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
 
     usedLayers.erase( Edge_Cuts ); // the outline is the board's, not a layer of primitives
 
-    LAYER_PLAN plan( usedLayers );
+    LAYER_PLAN plan( usedLayers, userLayerPairs( aBoard ) );
     WRITER     writer( m_losses, plan );
+
+    if( plan.UndeclaredPairs() > 0 )
+        m_losses[AltiumPcbLossText( ALTIUM_PCB_LOSS::LAYER_PAIR_NOT_DECLARED )] += plan.UndeclaredPairs();
 
     // The nets, by their place in the table
     std::map<int, int>    netIndex;
@@ -796,7 +799,7 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
 
     board += layerStack.Stack();
     board += plan.LayerTable( copperCount, &stack );
-    board += layerStack.Sets();
+    board += layerStack.Sets( false );
 
     board += vertexProperties( boardVertices );
 

@@ -75,6 +75,7 @@ enum class ALTIUM_PCB_LOSS
     ZONE_WITHOUT_OWN_CLEARANCE,
     BOARD_SHAPE_GENERATED,
     MODEL_STEP_FILE_NOT_FOUND,
+    LAYER_PAIR_NOT_DECLARED,
     COUNT ///< not a kind: the number of kinds
 };
 
@@ -148,6 +149,9 @@ inline wxString AltiumPcbLossText( ALTIUM_PCB_LOSS aKind )
         return wxS( "board with no outline (a board shape was generated: the box of the items and a 2 mm margin)" );
     case ALTIUM_PCB_LOSS::MODEL_STEP_FILE_NOT_FOUND:
         return wxS( "3D model with no STEP file found to embed (its body is written as an outline)" );
+    case ALTIUM_PCB_LOSS::LAYER_PAIR_NOT_DECLARED:
+        return wxS(
+                "layer pair not declared (no free mechanical layer; a flipped part keeps its drawing on one side)" );
     case ALTIUM_PCB_LOSS::COUNT: break;
     }
 
