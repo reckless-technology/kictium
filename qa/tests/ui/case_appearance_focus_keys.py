@@ -16,23 +16,22 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """
 The keys of `showAppearanceLayers` (L, in `common/interaction/default.hotkeys`) and `showAppearanceObjects` (Ctrl+D)
-from the canvas and from inside the Appearance panel (#917, route E3), pinned as main has them today.
+after a click in the Appearance panel (#917, route E3), pinned as main has them today.
 
-After a click on one of the panel's tabs the focus is on the canvas: `APPEARANCE_CONTROLS` hands it back once the page
-has changed. With the Objects tab chosen that way, the keys reach the editor's own actions:
+The panel gives the focus back to the canvas after a click on one of its tabs (once the page has changed) and after a
+click in the list on its Nets tab (`APPEARANCE_CONTROLS::OnSetFocus`: wxGrid passes its window's focus events on to
+the grid). The keys typed next therefore reach the editor's own actions, whichever tab is shown:
 
-- L shows the Layers tab, and a Right arrow after it changes nothing in the panel (it does not step to the Objects tab).
-- Ctrl+D shows the Objects tab again.
+- With the Objects tab chosen by a click, L shows the Layers tab, and a Right arrow after it changes nothing in the
+  panel (it does not step to the Objects tab). Ctrl+D shows the Objects tab again.
+- After a click on a net's name in the Nets tab's list, Ctrl+D shows the Objects tab, and L the Layers tab at once. Had
+  the list kept the focus, L would leave the Nets tab shown and only give the focus back.
 
-The list on the Nets tab does keep the focus after a click, so a key typed there goes to the panel first, and
-`APPEARANCE_CONTROLS::onCharHook` (E3) takes these two:
-
-- Ctrl+D shows the Objects tab.
-- L leaves the Nets tab shown and gives the focus back to the canvas, so a second L shows the Layers tab.
-
-No key changes the board. The pointer rests off the canvas while the keys are typed: the canvas takes the focus from the
-list when the pointer enters it (#1032). The tabs are compared by the pixels of their strip and of what they list,
-between captures of this run; the Layers tab as L shows it is also a reference.
+No key changes the board. This does not reach the panel's own handler of the two keys,
+`APPEARANCE_CONTROLS::onCharHook`. The pointer rests off the canvas while the keys are typed, because the canvas takes
+the focus from a list when the pointer enters it (#1032), so it is the panel that gave the focus back. The tabs are
+compared by the pixels of their strip and of what they list, between captures of this run; the Layers tab as L shows it
+is also a reference.
 """
 
 import os
@@ -63,8 +62,8 @@ def case( session, arguments ):
     def is_same( first, second ):
         return not session.pictures_differ( first, second )
 
-    def focus_nets_list( name ):
-        # The Nets tab, then a net's name in its list, which takes the focus
+    def click_nets_list( name ):
+        # The Nets tab, then a net's name in its list, which gives the focus back to the canvas
         before = session.capture( name + '_before', TABS )
         session.click( *NETS_TAB )
         session.wait_for_change( TABS, before )
@@ -96,25 +95,21 @@ def case( session, arguments ):
     session.check( is_same( objects_strip, session.capture( 'objects_strip_again', TABS ) ),
                    'Ctrl+D did not show the Objects tab' )
 
-    # From the Nets list, Ctrl+D shows the Objects tab
-    nets_strip = focus_nets_list( 'nets_strip' )
+    # After a click in the Nets list, Ctrl+D shows the Objects tab
+    nets_strip = click_nets_list( 'nets_strip' )
     session.key( 'ctrl+d', refocus = False )
     session.wait_for_change( TABS, nets_strip )
     session.wait_input_handled()
     session.check( is_same( objects_strip, session.capture( 'objects_strip_from_list', TABS ) ),
-                   'Ctrl+D in the Nets list did not show the Objects tab' )
+                   'Ctrl+D after a click in the Nets list did not show the Objects tab' )
 
-    # From the Nets list, L leaves the tab as it is and gives the canvas the focus, so L again shows the Layers tab
-    nets_strip = focus_nets_list( 'nets_strip_again' )
-    session.key( 'l', refocus = False )
-    session.wait_input_handled()
-    session.check( is_same( nets_strip, session.capture( 'nets_strip_after_l', TABS ) ),
-                   'L in the Nets list changed the tab' )
+    # And one L shows the Layers tab, as it does from the canvas
+    nets_strip = click_nets_list( 'nets_strip_again' )
     session.key( 'l', refocus = False )
     session.wait_for_change( TABS, nets_strip )
     session.wait_input_handled()
-    session.check( is_same( layers_strip, session.capture( 'layers_strip_after_second_l', TABS ) ),
-                   'the second L did not show the Layers tab' )
+    session.check( is_same( layers_strip, session.capture( 'layers_strip_from_list', TABS ) ),
+                   'L after a click in the Nets list did not show the Layers tab' )
 
     session.check( '*' not in session.window_title(), 'a focus key of the Appearance panel modified the board' )
 
