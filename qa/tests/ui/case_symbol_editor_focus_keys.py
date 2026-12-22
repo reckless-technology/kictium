@@ -25,7 +25,12 @@ control. Today, with the demo's 74LS125 open:
 - With the focus in the mask box, the keys are the box's: Ctrl+A selects its text and selects nothing on the canvas,
   and Q replaces that text instead of toggling the units.
 - With the focus on the symbol list, the dispatcher does not count the control as one that keeps keys: Q reaches Toggle
-  Units (the status bar changes) and Ctrl+A reaches the editor's Select All (the Properties panel's heading changes).
+  Units (the status bar changes), Ctrl+A reaches the editor's Select All (the Properties panel's heading changes) and
+  Left moves the editor's cursor (the status bar's coordinates change). Left is the key that pins the route: Q and
+  Ctrl+A are menu accelerators too, so they arrive without it.
+
+The pointer rests off the canvas while the keys are typed: the canvas takes the focus from a list when the pointer
+enters it (#1032).
 
 The box comes first, while nothing is selected on the canvas, so that a chord that reached the canvas would show; the
 list then shows that the same two keys do change what the case watches. The state is compared between captures of this
@@ -38,7 +43,7 @@ import sys
 sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
 import kicad_ui_harness as harness
-from ui_common.symbol_editor import open_symbol_editor
+from ui_common.symbol_editor import POINTER_REST, open_symbol_editor
 
 # The Properties panel's heading (what is selected), and the status bar's coordinates, grid and units, which Q changes
 HEADING = ( 1300, 66, 300, 44 )
@@ -49,9 +54,6 @@ MASK_BOX = ( 110, 684 )
 MASK_TEXT = ( 6, 672, 180, 30 )
 MASK_RESET = ( 238, 687 )
 SYMBOL_ROW = ( 60, 770 )
-
-# Where the pointer rests while a key is typed, clear of every panel
-POINTER_REST = ( 800, 300 )
 
 
 def case( session, arguments ):
@@ -102,6 +104,12 @@ def case( session, arguments ):
     heading = settled( 'heading_before_list_ctrl_a', HEADING )
     session.key( 'ctrl+a', refocus = False )
     session.wait_for_change( HEADING, heading )
+
+    # Left, which is in no menu, reaches the editor's tool by the frame's own route and moves the cursor. It comes last:
+    # it also moves the pointer onto the canvas, which then takes the focus
+    status = settled( 'status_before_left', STATUS )
+    session.key( 'Left', refocus = False )
+    session.wait_for_change( STATUS, status )
 
 
 if __name__ == '__main__':
