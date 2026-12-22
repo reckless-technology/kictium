@@ -480,8 +480,8 @@ void DIALOG_DRC::OnRunDRCClick( wxCommandEvent& aEvent [[maybe_unused]] )
     m_footprintTestsRun = false;
     m_cancelled = false;
 
-    m_frame->GetBoard()->RecordDRCExclusions();
-    deleteAllMarkers( true );
+    // The markers go before the check puts new ones on the board, and a save may come between
+    DRC_EXCLUSIONS_HOLD exclusionsHold( *m_frame->GetBoard() );
 
     // This is not the time to have stale or buggy rules.  Ensure they're up-to-date
     // and that they at least parse.
@@ -507,6 +507,9 @@ void DIALOG_DRC::OnRunDRCClick( wxCommandEvent& aEvent [[maybe_unused]] )
         KIPLATFORM::UI::SetFloatLevel( this );
         return;
     }
+
+    // Only now that there will be a run: the exclusions of markers deleted without one would not be saved
+    deleteAllMarkers( true );
 
     std::vector<std::reference_wrapper<RC_ITEM>> violations = DRC_ITEM::GetItemsWithSeverities();
     m_ignoredList->DeleteAllItems();

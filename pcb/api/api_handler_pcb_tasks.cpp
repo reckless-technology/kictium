@@ -253,7 +253,8 @@ public:
                     m_violationMarkers.push_back( marker );
                 } );
 
-        m_board->RecordDRCExclusions();
+        // The reporter lets events through, and a save among them must not find the exclusions gone with the markers
+        DRC_EXCLUSIONS_HOLD exclusionsHold( *m_board );
         m_board->DeleteMARKERs( true, true );
 
         std::unique_ptr<API_TASK_GUI_PROGRESS_REPORTER> reporter;
@@ -309,6 +310,7 @@ public:
             m_commit.reset();
             m_violationMarkers.clear();
             m_netlist.reset();
+            restoreExcludedMarkers();
             throw;
         }
 
@@ -334,18 +336,7 @@ public:
             m_commit->Revert();
             m_commit.reset();
 
-            std::unique_ptr<COMMIT> exclusionCommit = m_handler->createCommit();
-
-            for( PCB_MARKER* marker : m_board->ResolveDRCExclusions( true ) )
-            {
-                if( frame && marker->GetMarkerType() == MARKER_BASE::MARKER_DRAWING_SHEET )
-                    marker->GetRCItem()->SetItems( frame->GetCanvas()->GetDrawingSheet() );
-
-                exclusionCommit->Add( marker );
-            }
-
-            exclusionCommit->Push( _( "DRC (cancelled)" ), SKIP_UNDO | SKIP_SET_DIRTY );
-            m_board->UpdateRatsnestExclusions();
+            restoreExcludedMarkers();
 
             m_state = TS_CANCELLED;
             m_errorMessage = "DRC cancelled by user";
@@ -390,6 +381,24 @@ public:
     DrcTaskResult Result() const { return m_result; }
 
 private:
+    /// Put the excluded violations' markers back after a run that did not finish.
+    void restoreExcludedMarkers()
+    {
+        PCB_EDIT_FRAME*         frame = m_handler->frame();
+        std::unique_ptr<COMMIT> exclusionCommit = m_handler->createCommit();
+
+        for( PCB_MARKER* marker : m_board->ResolveDRCExclusions( true ) )
+        {
+            if( frame && marker->GetMarkerType() == MARKER_BASE::MARKER_DRAWING_SHEET )
+                marker->GetRCItem()->SetItems( frame->GetCanvas()->GetDrawingSheet() );
+
+            exclusionCommit->Add( marker );
+        }
+
+        exclusionCommit->Push( _( "DRC (cancelled)" ), SKIP_UNDO | SKIP_SET_DIRTY );
+        m_board->UpdateRatsnestExclusions();
+    }
+
     bool checkZonesFilled()
     {
         for( const ZONE* zone : m_board->Zones() )

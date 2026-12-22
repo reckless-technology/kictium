@@ -853,6 +853,8 @@ public:
 
     /**
      * Scan existing markers and record data from any that are Excluded.
+     *
+     * Does nothing while a DRC_EXCLUSIONS_HOLD is alive: the markers are not a full account of them then.
      */
     void RecordDRCExclusions();
 
@@ -1896,6 +1898,7 @@ private:
     std::vector<BOARD_ITEM*> collectOwnedItems() const;
 
     friend class PCB_EDIT_FRAME;
+    friend class DRC_EXCLUSIONS_HOLD;
 
 private:
     /// the max distance between 2 end point to see them connected when building the board outlines
@@ -1985,6 +1988,9 @@ private:
      */
     std::shared_ptr<BOARD_DESIGN_SETTINGS> m_designSettings;
 
+    /// How many DRC_EXCLUSIONS_HOLD are alive.
+    int m_drcExclusionsHoldCount = 0;
+
     /**
      * Teardrops in 7.0 were applied as a post-processing step (rather than from pad and via
      * properties).  If this flag is set, then auto-teardrop-generation will be disabled.
@@ -2007,4 +2013,31 @@ private:
     // Reactive text-variable dependency adapter. Installed as a listener during BOARD construction;
     // destructor order ensures it outlives no listener calls.
     std::unique_ptr<BOARD_TEXT_VAR_ADAPTER> m_textVarAdapter;
+};
+
+
+/**
+ * Keeps a board's DRC exclusions in its design settings while its markers are deleted and made again.
+ *
+ * The exclusions are recorded as the hold is made.  Until it ends, BOARD::RecordDRCExclusions() leaves them alone, so
+ * that a save during a design rule check does not write the exclusions of a board without markers, which are none.
+ * Resolve the exclusions before the hold ends.  Holds can nest.
+ */
+class DRC_EXCLUSIONS_HOLD
+{
+public:
+    explicit DRC_EXCLUSIONS_HOLD( BOARD& aBoard ) :
+            m_board( aBoard )
+    {
+        m_board.RecordDRCExclusions();
+        ++m_board.m_drcExclusionsHoldCount;
+    }
+
+    ~DRC_EXCLUSIONS_HOLD() { --m_board.m_drcExclusionsHoldCount; }
+
+    DRC_EXCLUSIONS_HOLD( const DRC_EXCLUSIONS_HOLD& ) = delete;
+    DRC_EXCLUSIONS_HOLD& operator=( const DRC_EXCLUSIONS_HOLD& ) = delete;
+
+private:
+    BOARD& m_board;
 };
