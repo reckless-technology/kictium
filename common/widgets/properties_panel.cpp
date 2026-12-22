@@ -537,6 +537,7 @@ void PROPERTIES_PANEL::rebuildProperties( const SELECTION& aSelection )
 
         m_caption->SetLabel( _( "No objects selected" ) );
         reset();
+        m_documentRowsView->Leave();
         return;
     }
 
