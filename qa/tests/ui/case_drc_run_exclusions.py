@@ -33,7 +33,7 @@ import sys
 sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
 import kicad_ui_harness as harness
-from case_exclude_violation import OBJECT_IDS, add_exclusion, project_file
+from ui_common.drc_exclusion import OBJECT_IDS, add_exclusion, project_file
 
 PLOT_TITLE = r'^Plot$'
 CHECKER_TITLE = r'^Design Rules Checker$'

@@ -33,6 +33,7 @@ import sys
 sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
 import kicad_ui_harness as harness
+from ui_common.drc_exclusion import OBJECT_IDS, add_exclusion, project_file
 
 ZOOM_IN_BUTTON = ( 417, 45 )
 DETAIL_TITLE = r'^Violation Details'
@@ -40,8 +41,6 @@ DETAIL_TITLE = r'^Violation Details'
 # The track that runs down beside R14 at the nearer zoom, clicked between the boxes of R14 and R8: where a part is under
 # the pointer too, a second click at the same spot selects the part
 TRACK = ( 298, 456 )
-# The two objects of the exclusion: that track, and pad 1 of R14
-OBJECT_IDS = [ '9da27a3c-3a0f-4e9b-be25-4698c7b3039d', 'd39fad1c-34ae-4e8c-bf85-59d1cd790931' ]
 
 # The right-click menu opened at the track: its Violations entry, and the first entry of the submenu beside it, as in
 # case_violation_hover.py
@@ -56,32 +55,6 @@ EXCLUDE_BUTTON = ( 570, 604 )
 # From the marker's tip into its body
 INTO_MARKER = 6
 
-# What the editor shows by default, and the excluded markers, so that one can be clicked
-VISIBLE_ITEMS = [ 'vias', 'footprint_text', 'footprint_anchors', 'ratsnest', 'grid', 'footprints_front',
-                  'footprints_back', 'footprint_values', 'footprint_references', 'tracks', 'drc_errors',
-                  'drawing_sheet', 'bitmaps', 'pads', 'zones', 'drc_warnings', 'drc_exclusions',
-                  'locked_item_shadows', 'conflict_shadows', 'shapes' ]
-
-
-def project_file( directory, extension ):
-    return os.path.join( directory, 'pic_programmer.' + extension )
-
-
-def add_exclusion( directory ):
-    """Write the exclusion as the editor does: a position of 0, 0 is left empty."""
-    with open( project_file( directory, 'kicad_pro' ), encoding = 'utf-8' ) as handle:
-        project = json.load( handle )
-
-    project['board']['design_settings']['drc_exclusions'] = [ {
-        'marker': { 'error_type': 'DRCET_CLEARANCE', 'marker_type': 'MT_DRC', 'position': {},
-                    'items': [ { 'value': item } for item in OBJECT_IDS ] } } ]
-
-    with open( project_file( directory, 'kicad_pro' ), 'w', encoding = 'utf-8' ) as handle:
-        json.dump( project, handle, indent = 2 )
-
-    with open( project_file( directory, 'kicad_prl' ), 'w', encoding = 'utf-8' ) as handle:
-        json.dump( { 'board': { 'visible_items': VISIBLE_ITEMS },
-                     'meta': { 'filename': 'pic_programmer.kicad_prl', 'version': 7 } }, handle, indent = 2 )
 
 
 def saved_exclusions( session ):
