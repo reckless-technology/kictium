@@ -643,8 +643,10 @@ public:
      *
      * If you do this, you should consider using a GAL_SCOPED_ATTR to ensure the depth
      * is reset to the original value.
+     *
+     * @param aStep is how much nearer to go.  Two layers of a VIEW are 1.0 apart.
      */
-    inline void AdvanceDepth() { SetLayerDepth( m_layerDepth - 0.1 ); }
+    inline void AdvanceDepth( double aStep = 0.1 ) { SetLayerDepth( m_layerDepth - aStep ); }
 
     // ----
     // Text
