@@ -40,7 +40,7 @@ MENU_DEF SymbolMenuBar()
             'F', _( "&File" ),
             { M::Item( 'N', _( "&New Library..." ), ACTIONS::newLibrary ),
               M::Item( 'B', _( "Add Li&brary..." ), ACTIONS::addLibrary ),
-              M::Slot( _( "Close" ), SYMBOL_MENU_SLOT::CLOSE ), M::Separator(),
+              M::Slot( 'C', _( "Close" ), SYMBOL_MENU_SLOT::CLOSE ), M::Separator(),
               M::Item( 'S', _( "&Save" ), ACTIONS::save ),
               M::Item( 'A', _( "Save &As..." ), SCH_ACTIONS::saveSymbolAs ),
               M::Item( 'Y', _( "Save Cop&y As..." ), SCH_ACTIONS::saveSymbolCopyAs ),
@@ -170,7 +170,7 @@ MENU_DEF SymbolMenuBar()
                             M::Item( 'R', _( "&Rename..." ), SCH_ACTIONS::renameBodyStyle ), M::Separator(),
                             M::Item( 'A', _( "&Add" ), SCH_ACTIONS::addBodyStyle ),
                             M::Item( 'M', _( "Re&move" ), SCH_ACTIONS::removeBodyStyle ), M::Separator(),
-                            M::Slot( _( "Modes" ), SYMBOL_MENU_SLOT::MODES ) } ),
+                            M::Slot( _( "Modes" ), SYMBOL_MENU_SLOT::MODES ).Generated() } ),
               M::Separator(), M::Item( 'A', _( "Model M&anager..." ), SCH_ACTIONS::showModelManager ),
               M::Item( 'U', _( "&Update Schematics" ), SCH_ACTIONS::updateSchematicsFromSymbol ), M::Separator(),
               M::Item( 'V', _( "Deri&ve Component..." ), SCH_ACTIONS::deriveFromExistingSymbol ),
@@ -179,8 +179,8 @@ MENU_DEF SymbolMenuBar()
               M::Item( 'F', _( "&Flatten Component" ), SCH_ACTIONS::flattenSymbol ),
               M::Item( 'H', _( "Add to Sc&hematic" ), SCH_ACTIONS::addSymbolToSchematic ), M::Separator(),
               M::Item( 'D', _( "&Document Options..." ), SCH_ACTIONS::showLibraryOptions ), M::Separator(),
-              M::Slot( _( "External Plugins" ), SYMBOL_MENU_SLOT::PLUGINS ),
-              M::Slot( _( "Language" ), SYMBOL_MENU_SLOT::LANGUAGES ), M::Separator().When( M::IsNotMacOS ),
+              M::Slot( 'X', _( "External Plugins" ), SYMBOL_MENU_SLOT::PLUGINS ),
+              M::Slot( 'G', _( "Language" ), SYMBOL_MENU_SLOT::LANGUAGES ), M::Separator().When( M::IsNotMacOS ),
               M::Item( 'P', _( "&Preferences..." ), ACTIONS::openPreferences ).KeyOnlyOnMacOS() } );
 
     // Reports: Altium's Component Rule Check is the symbol checker; Show Datasheet is KiCad's own

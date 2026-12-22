@@ -189,6 +189,17 @@ bool KEY_SEQUENCE_CONTROLLER::applyResult( const KEY_SEQUENCE_RESULT& aResult, i
         m_toolManager->GetActionManager()->RunActionAsHotKey( *aResult.m_action );
         return true;
 
+    case OUTCOME::RUN_SLOT:
+        wxLogTrace( kicadTraceKeySequence, wxS( "key %d chooses the slot %s" ), aKeyCode, aResult.m_node->m_slot );
+
+        // Not from inside the key's own dispatch: Quit and Close close the frame, and a submenu is a modal loop
+        CallAfter(
+                [this, slot = aResult.m_node->m_slot]()
+                {
+                    runSlot( slot );
+                } );
+        return true;
+
     case OUTCOME::CONSUMED: return true;
 
     case OUTCOME::SHOW_NODE:
@@ -198,6 +209,62 @@ bool KEY_SEQUENCE_CONTROLLER::applyResult( const KEY_SEQUENCE_RESULT& aResult, i
     }
 
     return false;
+}
+
+
+std::vector<wxMenuItem*> KEY_SEQUENCE_CONTROLLER::slotItems( const std::string& aSlot ) const
+{
+    wxFrame*   frame = dynamic_cast<wxFrame*>( m_toolManager->GetToolHolder() );
+    wxMenuBar* menuBar = frame ? frame->GetMenuBar() : nullptr;
+
+    if( !menuBar )
+        return {};
+
+    std::vector<wxMenuItem*> items = FindSlotItems( *menuBar, aSlot );
+
+    if( !items.empty() )
+        items[0]->GetMenu()->UpdateUI( frame->GetEventHandler() );
+
+    return items;
+}
+
+
+void KEY_SEQUENCE_CONTROLLER::runSlot( const std::string& aSlot )
+{
+    std::vector<wxMenuItem*> items = slotItems( aSlot );
+
+    if( items.empty() || ( items.size() == 1 && !items[0]->IsEnabled() ) )
+        return;
+
+    if( items.size() == 1 && !items[0]->IsSubMenu() )
+    {
+        items[0]->GetMenu()->SendEvent( items[0]->GetId() );
+        return; // the frame may be gone, and this with it
+    }
+
+    std::unique_ptr<ACTION_MENU> menu;
+
+    if( items.size() == 1 )
+    {
+        if( ACTION_MENU* submenu = dynamic_cast<ACTION_MENU*>( items[0]->GetSubMenu() ) )
+            menu.reset( submenu->Clone() );
+    }
+    else
+    {
+        menu = std::make_unique<ACTION_MENU>(
+                false, dynamic_cast<TOOL_INTERACTIVE*>( m_toolManager->FindTool( "common.SuiteControl" ) ) );
+        menu->AppendCopiesOf( items );
+    }
+
+    if( menu )
+        popUpMenu( *menu );
+}
+
+
+void KEY_SEQUENCE_CONTROLLER::popUpMenu( ACTION_MENU& aMenu )
+{
+    if( wxWindow* frame = dynamic_cast<wxWindow*>( m_toolManager->GetToolHolder() ) )
+        frame->PopupMenu( &aMenu, frame->ScreenToClient( KIPLATFORM::UI::GetMousePosition() ) );
 }
 
 
@@ -326,9 +393,16 @@ void KEY_SEQUENCE_CONTROLLER::showHint( const MENU_DEF& aNode )
     hinted = MENU_DEF::WithLetterHints( aNode );
 #endif
 
-    std::unique_ptr<ACTION_MENU> menu( BuildActionMenu( hinted, tool ) );
+    // A slot shows what the menu bar has there; an empty one adds nothing
+    MENU_SLOT_FILLER fillSlot = [this]( const std::string& aSlot, const MENU_DEF&, ACTION_MENU& aParent )
+    {
+        aParent.AppendCopiesOf( slotItems( aSlot ) );
+        return true;
+    };
 
-    frame->PopupMenu( menu.get(), frame->ScreenToClient( KIPLATFORM::UI::GetMousePosition() ) );
+    std::unique_ptr<ACTION_MENU> menu( BuildActionMenu( hinted, tool, fillSlot ) );
+
+    popUpMenu( *menu );
 }
 
 
@@ -372,7 +446,24 @@ void KEY_SEQUENCE_CONTROLLER::showPopup( const MENU_DEF& aNode )
         return hotkey ? KeyNameFromKeyCode( hotkey ) : wxString();
     };
 
-    m_popup->ShowRows( StripMnemonicMarkers( aNode.m_label ), BuildKeySequenceRows( aNode, hotkeyText ),
+    auto slotRow = [this]( const MENU_DEF& aSlot ) -> std::optional<KEY_SEQUENCE_ROW>
+    {
+        std::vector<wxMenuItem*> items = slotItems( aSlot.m_slot );
+
+        if( items.empty() )
+            return std::nullopt;
+
+        // Several items open as a menu named by the slot
+        KEY_SEQUENCE_ROW row;
+        const bool       isOneItem = items.size() == 1;
+
+        row.m_label = StripMnemonicMarkers( isOneItem ? items[0]->GetItemLabel() : aSlot.m_label );
+        row.m_isSubmenu = !isOneItem || items[0]->IsSubMenu();
+        row.m_isEnabled = !isOneItem || items[0]->IsEnabled();
+        return row;
+    };
+
+    m_popup->ShowRows( StripMnemonicMarkers( aNode.m_label ), BuildKeySequenceRows( aNode, hotkeyText, slotRow ),
                        KIPLATFORM::UI::GetMousePosition() );
 }
 

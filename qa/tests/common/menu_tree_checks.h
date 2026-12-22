@@ -22,6 +22,8 @@
 #include <boost/test/unit_test.hpp>
 
 #include <algorithm>
+#include <functional>
+#include <memory>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -418,6 +420,77 @@ inline std::vector<std::string> RootProblems( const MENU_DEF& aBar, const SEQUEN
         if( !hasRoot )
             problems.push_back( std::string( "the row " ) + row.m_sequence + " starts with a letter no root has" );
     }
+
+    return problems;
+}
+
+
+/**
+ * Every slot of the bar is reached by its keys: typed from the root that opens its top-level menu, they answer the slot
+ * and nothing before it (#975). A generated slot has no key. A slot in a menu no root opens is typed only once that
+ * menu is open; \a aUnrooted is how many of those there are.
+ */
+inline std::vector<std::string> SlotProblems( const MENU_DEF& aBar, const SEQUENCE_ROOTS& aRoots, size_t aSlotCount,
+                                              size_t aUnrooted = 0 )
+{
+    using OUTCOME = KEY_SEQUENCE_RESULT::OUTCOME;
+
+    std::vector<std::string> problems;
+    size_t                   typed = 0;
+    size_t                   unrooted = 0;
+    auto                     tree = std::make_shared<const MENU_DEF>( aBar );
+
+    std::function<void( const MENU_DEF&, const std::vector<wxUniChar>& )> visit =
+            [&]( const MENU_DEF& aMenu, const std::vector<wxUniChar>& aKeys )
+    {
+        for( const MENU_DEF& entry : aMenu.m_children )
+        {
+            if( entry.IsSeparator() || entry.m_isGenerated )
+                continue;
+
+            std::vector<wxUniChar> keys = aKeys;
+            keys.push_back( entry.Key() );
+
+            if( !entry.IsSlot() )
+            {
+                visit( entry, keys );
+                continue;
+            }
+
+            const bool hasRoot = std::any_of( aRoots.begin(), aRoots.end(),
+                                              [&]( const auto& aRoot )
+                                              {
+                                                  return aRoot.second == keys[0];
+                                              } );
+
+            if( !hasRoot )
+            {
+                unrooted++;
+                continue;
+            }
+
+            KEY_SEQUENCE        engine;
+            KEY_SEQUENCE_RESULT result;
+
+            engine.SetTree( tree );
+            result = engine.Enter( keys[0] );
+
+            for( size_t i = 1; i < keys.size() && result.m_outcome == OUTCOME::CONSUMED; ++i )
+                result = engine.HandleKey( static_cast<int>( keys[i].GetValue() ), false );
+
+            if( result.m_outcome != OUTCOME::RUN_SLOT || !result.m_node || result.m_node->m_slot != entry.m_slot )
+                problems.push_back( "the keys of the slot " + entry.m_slot + " do not reach it" );
+
+            typed++;
+        }
+    };
+
+    visit( aBar, {} );
+
+    if( typed != aSlotCount || unrooted != aUnrooted )
+        problems.push_back( std::to_string( typed ) + " slots were typed and " + std::to_string( unrooted )
+                            + " have no root, expected " + std::to_string( aSlotCount ) + " and "
+                            + std::to_string( aUnrooted ) );
 
     return problems;
 }

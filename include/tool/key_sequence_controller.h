@@ -25,11 +25,13 @@
 #include <wx/timer.h>
 #include <wx/weakref.h>
 
+class ACTION_MENU;
 class TOOL_ACTION;
 class TOOL_EVENT;
 class TOOL_MANAGER;
 class KEY_SEQUENCE_POPUP;
 class wxActivateEvent;
+class wxMenuItem;
 
 
 /**
@@ -79,6 +81,10 @@ public:
      */
     static bool UsesPopupWindow();
 
+protected:
+    /// Show \a aMenu at the cursor and wait until it closes. A test replaces it: a native menu is a modal loop.
+    virtual void popUpMenu( ACTION_MENU& aMenu );
+
 private:
     void onTimer( wxTimerEvent& aEvent );
     void onHintDue( unsigned aToken );
@@ -92,6 +98,17 @@ private:
 
     /// Act on what the engine answered to a key (typed, or clicked in the popup): run the action, or note the rest.
     bool applyResult( const KEY_SEQUENCE_RESULT& aResult, int aKeyCode );
+
+    /// The items the frame's menu bar has for the slot \a aSlot, with their state brought up to date as opening the
+    /// menu does
+    std::vector<wxMenuItem*> slotItems( const std::string& aSlot ) const;
+
+    /**
+     * Choose what fills the slot \a aSlot (#975): send its one item's own event, as a click does, or show its submenu,
+     * or its items when there are several. An empty slot and a disabled item do nothing. The event can close the frame
+     * and this controller with it, so nothing may follow it.
+     */
+    void runSlot( const std::string& aSlot );
 
     /// A row of the popup was clicked: the same as typing its letter.
     void typeLetter( wxUniChar aLetter );

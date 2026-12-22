@@ -28,7 +28,7 @@ const MENU_DEF* KEY_SEQUENCE::FindChild( const MENU_DEF& aMenu, wxUniChar aKey )
 
     for( const MENU_DEF& child : aMenu.m_children )
     {
-        if( !child.IsSeparator() && !child.IsSlot() && child.IsAvailable() && child.Key() == aKey )
+        if( !child.IsSeparator() && child.IsAvailable() && child.Key() == aKey )
             return &child;
     }
 
@@ -169,6 +169,15 @@ KEY_SEQUENCE::RESULT KEY_SEQUENCE::HandleKey( int aKeyCode, bool aHasCommandModi
         m_typed.push_back( child->Key() );
         ++m_token;
         result.m_outcome = RESULT::OUTCOME::CONSUMED;
+        return result;
+    }
+
+    if( child->IsSlot() )
+    {
+        // What fills a slot is the frame's: the owner finds it in the frame's menu bar (#975)
+        Clear();
+        result.m_outcome = RESULT::OUTCOME::RUN_SLOT;
+        result.m_node = child;
         return result;
     }
 

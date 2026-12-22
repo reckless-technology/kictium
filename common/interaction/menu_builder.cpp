@@ -55,9 +55,23 @@ ACTION_MENU* BuildActionMenu( const MENU_DEF& aSubmenu, TOOL_INTERACTIVE* aTool,
         }
         else if( entry.IsSlot() )
         {
-            // A slot no filler knows would leave its place empty with no other sign: a new slot name, or a typo
+            const size_t                countBefore = menu->GetMenuItemCount();
             [[maybe_unused]] const bool isFilled = aFillSlot && aFillSlot( entry.m_slot, entry, *menu );
+            std::vector<wxMenuItem*>    items;
 
+            for( size_t i = countBefore; i < menu->GetMenuItemCount(); ++i )
+            {
+                if( wxMenuItem* item = menu->FindItemByPosition( i ); !item->IsSeparator() )
+                    items.push_back( item );
+            }
+
+            // The slot's key selects its one item, whatever label the frame gave it (Close where the tree says Quit)
+            if( items.size() == 1 && entry.Key() )
+                items[0]->SetItemLabel( entry.MarkedLabel( items[0]->GetItemLabel() ) );
+
+            menu->SetSlotItems( entry.m_slot, items );
+
+            // A slot no filler knows would leave its place empty with no other sign: a new slot name, or a typo
             wxASSERT_MSG( isFilled, wxString::Format( wxS( "No filler fills the menu slot '%s'" ),
                                                       wxString::FromUTF8( entry.m_slot ) ) );
         }
@@ -194,6 +208,40 @@ ACTION_MENU* FindSlotSubMenu( const std::vector<std::shared_ptr<ACTION_MENU>>& a
     wxASSERT_MSG( found, wxString::Format( wxS( "No submenu fills the right-click menu slot '%s'" ),
                                            wxString::FromUTF8( aSlot.m_slot ) ) );
     return found;
+}
+
+
+/// The items of the slot \a aSlot in \a aMenu or a submenu of it; empty when it has none
+static std::vector<wxMenuItem*> findSlotItems( const wxMenu& aMenu, const std::string& aSlot )
+{
+    if( const ACTION_MENU* menu = dynamic_cast<const ACTION_MENU*>( &aMenu ) )
+    {
+        if( std::vector<wxMenuItem*> items = menu->GetSlotItems( aSlot ); !items.empty() )
+            return items;
+    }
+
+    for( const wxMenuItem* item : aMenu.GetMenuItems() )
+    {
+        if( const wxMenu* submenu = item->GetSubMenu() )
+        {
+            if( std::vector<wxMenuItem*> items = findSlotItems( *submenu, aSlot ); !items.empty() )
+                return items;
+        }
+    }
+
+    return {};
+}
+
+
+std::vector<wxMenuItem*> FindSlotItems( const wxMenuBar& aMenuBar, const std::string& aSlot )
+{
+    for( size_t i = 0; i < aMenuBar.GetMenuCount(); ++i )
+    {
+        if( std::vector<wxMenuItem*> items = findSlotItems( *aMenuBar.GetMenu( i ), aSlot ); !items.empty() )
+            return items;
+    }
+
+    return {};
 }
 
 

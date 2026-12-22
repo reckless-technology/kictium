@@ -40,6 +40,8 @@ class EDA_DRAW_FRAME;
 class TOOL_ACTION;
 class TOOL_INTERACTIVE;
 class WX_MENUBAR;
+class wxMenuBar;
+class wxMenuItem;
 
 
 /**
@@ -53,8 +55,7 @@ class WX_MENUBAR;
  * engine. Keys are unique within a menu. The key belongs to the entry, not to its label: a translation or a new
  * wording moves the label's `&` marker but never the key, and the menus show the label with the marker put on the
  * key's letter (MarkedLabel(), #937), or with " (&K)" after the text when the label lacks the letter. Every menu-bar
- * entry has a key but a generated one (Generated()) and the slots whose keys wait for #975; right-click menus carry
- * none.
+ * entry has a key, slots included (#975), but a generated one (Generated()); right-click menus carry none.
  */
 struct MENU_DEF
 {
@@ -73,8 +74,8 @@ struct MENU_DEF
     /// it like any other (a second way to type an action, or a popup that has no place in the menu bar).
     bool m_isKeyOnly = false;
 
-    /// An entry made from data at run time (one per constraint action, say), whose label the tree does not choose: it
-    /// takes no key, and EntriesWithoutKey() leaves it out.
+    /// An entry made from data at run time (one per constraint action, say, or a slot that is a list), whose label the
+    /// tree does not choose: it takes no key, and EntriesWithoutKey() leaves it out.
     bool m_isGenerated = false;
 
     /// The action the key-sequence engine runs for this leaf when it differs from the menu's (a menu has no cursor, so
@@ -122,7 +123,8 @@ struct MENU_DEF
     /// A named place the frame fills in. \a aLabel is the title of the submenu a frame may put there.
     static MENU_DEF Slot( const wxString& aLabel, const std::string& aSlot );
 
-    /// A slot with a key. Typing does not reach a slot yet (#975); its key keeps it in DuplicateKeys().
+    /// A slot with a key: typing it does what choosing the item the frame put there does, or opens the submenu, or the
+    /// items when there are several (#975). BuildActionMenu() marks the key on a slot's one item, whatever its label.
     static MENU_DEF Slot( wxUniChar aKey, const wxString& aLabel, const std::string& aSlot );
 
     /// A copy of this node that is built only when \a aPredicate answers true.
@@ -211,7 +213,7 @@ struct MENU_DEF
      */
     std::vector<wxString> DuplicateKeys() const;
 
-    /// One message for each entry that is not a separator, a slot or generated (m_isGenerated) and has no key.
+    /// One message for each entry that is not a separator or generated (m_isGenerated) and has no key.
     std::vector<wxString> EntriesWithoutKey() const;
 
     /**
@@ -310,5 +312,12 @@ ACTION_MENU* FindSlotSubMenu( const std::vector<std::shared_ptr<ACTION_MENU>>& a
  */
 WX_MENUBAR* BuildMenuBar( const MENU_DEF& aBar, TOOL_INTERACTIVE* aTool,
                           const MENU_SLOT_FILLER& aFillSlot = MENU_SLOT_FILLER() );
+
+/**
+ * The items that fill the slot \a aSlot in \a aMenuBar, as BuildActionMenu() recorded them, separators left out: the
+ * live items, with the state and the submenus they have now. Empty when the frame put nothing there (a slot of another
+ * platform, or one that depends on a setting) or no menu of the bar has the slot.
+ */
+std::vector<wxMenuItem*> FindSlotItems( const wxMenuBar& aMenuBar, const std::string& aSlot );
 
 #endif // MENU_DEF_H

@@ -92,6 +92,7 @@ set( QA_COMMON_SRCS
     test_selection_memory.cpp
     test_key_sequence_rows.cpp
     test_key_sequence_roots.cpp
+    test_key_sequence_slots.cpp
     test_eco_change_order.cpp
     test_list_sort_indicator.cpp
     test_menu_def.cpp

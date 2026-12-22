@@ -464,7 +464,7 @@ std::vector<wxString> MENU_DEF::EntriesWithoutKey() const
     Walk(
             [&]( const MENU_DEF& aNode, const std::vector<wxString>& aPath )
             {
-                if( !aNode.IsSeparator() && !aNode.IsSlot() && !aNode.m_isGenerated && !aNode.Key() )
+                if( !aNode.IsSeparator() && !aNode.m_isGenerated && !aNode.Key() )
                     messages.push_back( joinPath( aPath, aNode.m_label ) + wxS( " has no key" ) );
             } );
 

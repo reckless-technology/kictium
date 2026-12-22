@@ -40,12 +40,13 @@ struct KEY_SEQUENCE_RESULT
         NOT_MINE,   ///< not the engine's: dispatch the key as usual (the engine is idle again)
         CONSUMED,   ///< the engine took it; nothing to run yet
         RUN_ACTION, ///< a sequence is complete: run m_action (the engine is idle again)
+        RUN_SLOT,   ///< a sequence is complete: choose what fills the slot m_node (the engine is idle again)
         SHOW_NODE   ///< the hint timer fired: show m_node's menu (the engine is idle again, the menu takes over)
     };
 
     OUTCOME            m_outcome = OUTCOME::NOT_MINE;
     const TOOL_ACTION* m_action = nullptr; ///< RUN_ACTION
-    const MENU_DEF*    m_node = nullptr;   ///< SHOW_NODE: valid until the next call that changes the tree
+    const MENU_DEF*    m_node = nullptr;   ///< SHOW_NODE, RUN_SLOT: valid until the next call that changes the tree
 };
 
 
@@ -91,7 +92,7 @@ public:
      */
     static const MENU_DEF* FindRoot( const MENU_DEF& aBar, wxUniChar aKey );
 
-    /// The available child of \a aMenu that \a aKey selects, or null. Separators and slots have none.
+    /// The available child of \a aMenu that \a aKey selects, or null. Separators have none.
     static const MENU_DEF* FindChild( const MENU_DEF& aMenu, wxUniChar aKey );
 
     /// The entry a whole sequence selects, a menu level per key, or null (for tests and tools that list sequences).

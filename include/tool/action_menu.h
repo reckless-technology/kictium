@@ -70,6 +70,19 @@ public:
     void               SetSlotName( const std::string& aName ) { m_slotName = aName; }
     const std::string& GetSlotName() const { return m_slotName; }
 
+    /// The items a frame put in this menu for the menu-bar slot \a aSlot (BuildActionMenu()), by which a key sequence
+    /// finds them (FindSlotItems()). A clone does not carry them.
+    void SetSlotItems( const std::string& aSlot, const std::vector<wxMenuItem*>& aItems )
+    {
+        m_slotItems[aSlot] = aItems;
+    }
+
+    /// The items of the slot \a aSlot; empty for one that is empty or not in this menu.
+    std::vector<wxMenuItem*> GetSlotItems( const std::string& aSlot ) const;
+
+    /// Append a copy of each of \a aItems, items of another ACTION_MENU, which do here what they do there.
+    void AppendCopiesOf( const std::vector<wxMenuItem*>& aItems );
+
     /**
      * Decide whether a title for a pop up menu should be displayed.
      */
@@ -300,6 +313,9 @@ protected:
 
     /// The slot this menu fills, untranslated; see SetSlotName()
     std::string m_slotName;
+
+    /// The items that fill each menu-bar slot of this menu, by slot name; see SetSlotItems(). Non-owning.
+    std::map<std::string, std::vector<wxMenuItem*>> m_slotItems;
 
     /// Optional icon.
     BITMAPS m_icon;

@@ -94,6 +94,40 @@ BOOST_AUTO_TEST_CASE( KeyOnlyEntriesAndSlotsAreSkipped )
 }
 
 
+BOOST_AUTO_TEST_CASE( ASlotIsTheRowItsProviderGivesAndAnEmptyOneIsLeftOut )
+{
+    bool isFilled = true;
+
+    KEY_SEQUENCE_SLOT_ROW provider = [&]( const MENU_DEF& aSlot ) -> std::optional<KEY_SEQUENCE_ROW>
+    {
+        BOOST_CHECK_EQUAL( aSlot.m_slot, "languages" );
+
+        if( !isFilled )
+            return std::nullopt;
+
+        KEY_SEQUENCE_ROW row;
+        row.m_label = wxS( "Set Language" );
+        row.m_isSubmenu = true;
+        return row;
+    };
+
+    std::vector<KEY_SEQUENCE_ROW> rows = BuildKeySequenceRows( syntheticNode(), {}, provider );
+
+    BOOST_REQUIRE_EQUAL( rows.size(), 6u );
+    BOOST_CHECK( rows[4].m_letter == 'L' ); // the slot's key, in the slot's place
+    BOOST_CHECK_EQUAL( rows[4].m_label, wxS( "Set Language" ) );
+    BOOST_CHECK( rows[4].m_isSubmenu );
+
+    isFilled = false;
+    BOOST_CHECK_EQUAL( BuildKeySequenceRows( syntheticNode(), {}, provider ).size(), 5u );
+
+    // A slot with no key has no letter to type
+    MENU_DEF node = MENU_DEF::Submenu( wxS( "x" ), { MENU_DEF::Slot( wxS( "Modes" ), "languages" ) } );
+    isFilled = true;
+    BOOST_CHECK( BuildKeySequenceRows( node, {}, provider ).empty() );
+}
+
+
 BOOST_AUTO_TEST_CASE( HotkeyTextComesFromTheProviderForActionsOnly )
 {
     KEY_SEQUENCE_HOTKEY_TEXT provider = []( const TOOL_ACTION& aAction ) -> wxString

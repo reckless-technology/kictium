@@ -315,7 +315,7 @@ MENU_DEF PcbMenuBar()
               M::Item( 'P', _( "&Print..." ), ACTIONS::print ),
               M::Item( 'L', _( "P&lot..." ), ACTIONS::plot ),
               M::Separator(),
-              M::Slot( _( "Quit" ), PCB_MENU_SLOT::EXIT ) } );
+              M::Slot( 'Q', _( "Quit" ), PCB_MENU_SLOT::EXIT ) } );
 
     M edit = M::Submenu(
             'E', _( "&Edit" ),
@@ -390,7 +390,7 @@ MENU_DEF PcbMenuBar()
               M::Item( '3', _( "&3D Layout Mode" ), ACTIONS::show3DViewer ),
               M::Separator(),
               M::Item( 'S', _( "Full &Screen" ), ACTIONS::fullScreen ),
-              M::Slot( _( "Document Tabs" ), PCB_MENU_SLOT::DOCUMENT_TABS ),
+              M::Slot( 'K', _( "Document Tabs" ), PCB_MENU_SLOT::DOCUMENT_TABS ),
               M::Separator(),
               M::Submenu( 'G', _( "&Grids" ),
                           { M::Item( 'G', _( "Next &Grid" ), ACTIONS::gridNext ),
@@ -461,7 +461,7 @@ MENU_DEF PcbMenuBar()
                           { M::CheckItem( 'H', _( "&High Contrast Mode" ), ACTIONS::highContrastMode ),
                             M::Item( 'D', _( "&Decrease Layer Opacity" ), PCB_ACTIONS::layerAlphaDec ),
                             M::Item( 'I', _( "&Increase Layer Opacity" ), PCB_ACTIONS::layerAlphaInc ) } ),
-              M::Slot( _( "Layer Preset Switcher" ), PCB_MENU_SLOT::LAYER_PRESET_SWITCHER ) } );
+              M::Slot( 'H', _( "Layer Preset Switcher" ), PCB_MENU_SLOT::LAYER_PRESET_SWITCHER ) } );
 
     M project = M::Submenu( 'C', _( "Proje&ct" ),
                             { M::Item( 'C', _( "&Compile" ), PCB_ACTIONS::compileDRC ),
@@ -550,7 +550,7 @@ MENU_DEF PcbMenuBar()
                                   return !Kiface().IsSingle();
                               } ),
               M::Item( 'U', _( "Calc&ulator Tools" ), ACTIONS::showCalculatorTools ),
-              M::Slot( _( "External Plugins" ), PCB_MENU_SLOT::PLUGINS ),
+              M::Slot( 'W', _( "External Plugins" ), PCB_MENU_SLOT::PLUGINS ),
               // The bar has a second Preferences item, in Options: on macOS that one is moved to the application menu,
               // and this one stays a key-only entry, so `T` `P` works there too
               M::Separator().When( M::IsNotMacOS ),
@@ -603,7 +603,7 @@ MENU_DEF PcbMenuBar()
                                           {
                                               return ADVANCED_CFG::GetCfg().m_EnablePcbDesignBlocks;
                                           } ),
-                          M::Slot( _( "Language" ), PCB_MENU_SLOT::LANGUAGES ) } );
+                          M::Slot( 'L', _( "Language" ), PCB_MENU_SLOT::LANGUAGES ) } );
 
     return M::Submenu( wxEmptyString, { file, edit, view, project, place, design, tools, route, reports, options } );
 }
