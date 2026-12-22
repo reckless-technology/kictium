@@ -37,8 +37,10 @@ import kicad_ui_harness as harness
 ZOOM_IN_BUTTON = ( 417, 45 )
 DETAIL_TITLE = r'^Violation Details'
 
-# The track that runs down beside R14 at the nearer zoom, and pad 1 of R14: the two objects of the exclusion
-TRACK = ( 301, 480 )
+# The track that runs down beside R14 at the nearer zoom, clicked between the boxes of R14 and R8: where a part is under
+# the pointer too, a second click at the same spot selects the part
+TRACK = ( 298, 456 )
+# The two objects of the exclusion: that track, and pad 1 of R14
 OBJECT_IDS = [ '9da27a3c-3a0f-4e9b-be25-4698c7b3039d', 'd39fad1c-34ae-4e8c-bf85-59d1cd790931' ]
 
 # The right-click menu opened at the track: its Violations entry, and the first entry of the submenu beside it, as in
