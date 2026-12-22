@@ -26,7 +26,9 @@
 #include <utility>
 #include <math/util.h>
 
+#include <exception>
 #include <optional>
+#include <wx/log.h>
 #include <json_common.h>
 #include <gal/color4d.h>
 #include <settings/json_settings.h>
@@ -390,8 +392,9 @@ public:
             {
                 aSettings->Set<ValueType>( m_path, std::move( current ) );
             }
-            catch( ... )
+            catch( const std::exception& e )
             {
+                wxLogTrace( traceSettings, wxT( "param '%s' store err: %s" ), m_path, e.what() );
             }
 
             return matches;
