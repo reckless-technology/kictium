@@ -46,11 +46,13 @@ DISPLAY_MODES = { 'normal': 0, 'mask': 1, 'dim': 2 }
 # them hold the cursor's coordinates and its distance from the last click, which the clicks of this case change
 TEXT_ROWS = ( 8, 46, 360, 50 )
 
-# Where the middle of the hole goes, so that the hole (about 180 pixels across) lies under those rows
-HOLE_PLACE = ( 100, 71 )
+# Where the middle of the hole goes, so that the hole (about 180 pixels across) lies under those rows while the
+# footprint's anchor in its middle, a cross with arms of 5 pixels, is clear below the display. Behind the text the
+# cross shows through the text's soft edges, and Mask and Dim fade it
+HOLE_PLACE = ( 100, 115 )
 
 # A part of the hole below the display, where the selection must show
-HOLE_BELOW_DISPLAY = ( 70, 112, 60, 25 )
+HOLE_BELOW_DISPLAY = ( 70, 156, 60, 25 )
 
 # A point of the canvas clear of the hole and the board's edge, where the pointer rests for every picture
 RESTING_PLACE = ( 700, 650 )
