@@ -167,7 +167,8 @@ public:
         // process could adopt a lock we are abandoning never opens
         if( m_owned && stillOwnLock() )
         {
-            if( m_removeOnRelease )
+            // The path can name another holder's file by now, if ours was removed from under us
+            if( m_removeOnRelease && !m_lock.IsReplaced( m_lockFilename ) )
                 wxRemoveFile( m_lockFilename );
 
             m_owned = false;
@@ -187,7 +188,17 @@ public:
         wxLogTrace( traceLockFile, "Overriding lock on %s", m_lockFilename );
 
         if( !m_owned && m_lock.IsOpen() )
+        {
+            // The user may have taken minutes to answer, and the holder let go and removed the file we have open since.
+            // A claim written there would keep nobody out (#836).
+            if( m_lock.IsReplaced( m_lockFilename ) )
+            {
+                bool created = false;
+                m_lock.Acquire( m_lockFilename, created );
+            }
+
             claim();
+        }
 
         m_removeOnRelease = aRemoveOnRelease;
 

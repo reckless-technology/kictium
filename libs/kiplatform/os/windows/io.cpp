@@ -597,10 +597,8 @@ KIPLATFORM::IO::MAPPED_FILE::~MAPPED_FILE()
 static constexpr DWORD LOCK_BYTE_OFFSET = 0x40000000;
 
 
-KIPLATFORM::IO::FILE_LOCK::STATE KIPLATFORM::IO::FILE_LOCK::Acquire( const wxString& aPath, bool& aCreated )
+bool KIPLATFORM::IO::FILE_LOCK::openAndLock( const wxString& aPath, bool& aCreated )
 {
-    Release();
-
     // FILE_SHARE_DELETE lets the owner remove the lock file while we still hold it open
     auto openFile = [&]( DWORD aAccess, DWORD aDisposition )
     {
@@ -620,16 +618,16 @@ KIPLATFORM::IO::FILE_LOCK::STATE KIPLATFORM::IO::FILE_LOCK::Acquire( const wxStr
         // Fall back to read-only so we can still report the lock owner
         handle = openFile( GENERIC_READ, OPEN_EXISTING );
 
-        if( handle != INVALID_HANDLE_VALUE )
-        {
-            m_handle = handle;
-            m_state = STATE::UNSUPPORTED;
-        }
+        if( handle == INVALID_HANDLE_VALUE )
+            return GetLastError() != ERROR_FILE_NOT_FOUND;
 
-        return m_state;
+        m_handle = handle;
+        m_state = STATE::UNSUPPORTED;
+        return true;
     }
 
     m_handle = handle;
+    onOpened();
 
     OVERLAPPED overlapped = {};
     overlapped.Offset = LOCK_BYTE_OFFSET;
@@ -647,7 +645,44 @@ KIPLATFORM::IO::FILE_LOCK::STATE KIPLATFORM::IO::FILE_LOCK::Acquire( const wxStr
         m_state = STATE::UNSUPPORTED;
     }
 
-    return m_state;
+    return true;
+}
+
+
+bool KIPLATFORM::IO::FILE_LOCK::IsReplaced( const wxString& aPath ) const
+{
+    if( !IsOpen() )
+        return false;
+
+    // A removed file can keep its name until its last handle closes, and cannot be opened by it meanwhile
+    FILE_STANDARD_INFO standard = {};
+
+    if( GetFileInformationByHandleEx( m_handle, FileStandardInfo, &standard, sizeof( standard ) )
+        && standard.DeletePending )
+    {
+        return true;
+    }
+
+    BY_HANDLE_FILE_INFORMATION ours = {};
+
+    if( !GetFileInformationByHandle( m_handle, &ours ) )
+        return false;
+
+    // No access rights are asked for: reading a file's identity needs none
+    HANDLE handle = CreateFileW( aPath.wc_str(), 0, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr,
+                                 OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr );
+
+    if( handle == INVALID_HANDLE_VALUE )
+        return GetLastError() == ERROR_FILE_NOT_FOUND;
+
+    BY_HANDLE_FILE_INFORMATION named = {};
+    const bool                 isKnown = GetFileInformationByHandle( handle, &named );
+
+    CloseHandle( handle );
+
+    return isKnown
+           && ( ours.dwVolumeSerialNumber != named.dwVolumeSerialNumber || ours.nFileIndexHigh != named.nFileIndexHigh
+                || ours.nFileIndexLow != named.nFileIndexLow );
 }
 
 

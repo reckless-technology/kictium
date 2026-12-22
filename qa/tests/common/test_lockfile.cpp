@@ -28,6 +28,9 @@
 #include <wx/filename.h>
 #include <wx/utils.h>
 
+#include <functional>
+#include <optional>
+
 #if !defined( __WINDOWS__ )
 #include <unistd.h>
 #endif
@@ -92,6 +95,29 @@ FILE_LOCK holdLockOn( const wxString& aLockPath )
 
     return holder;
 }
+
+
+/// A lock whose every try is held up between its open and its lock while something else happens
+class INTERRUPTED_LOCK : public FILE_LOCK
+{
+public:
+    explicit INTERRUPTED_LOCK( std::function<void()> aInterruption ) :
+            m_interruption( std::move( aInterruption ) )
+    {
+    }
+
+    int m_openCount = 0;
+
+protected:
+    void onOpened() override
+    {
+        m_openCount++;
+        m_interruption();
+    }
+
+private:
+    std::function<void()> m_interruption;
+};
 
 
 // Root ignores directory permissions, so the read-only cases can't be tested as root
@@ -319,6 +345,132 @@ BOOST_AUTO_TEST_CASE( LiveLockCanBeOverridden )
 
     if( wxFileName::FileExists( lockPath ) )
         wxRemoveFile( lockPath );
+}
+
+
+// A holder that removes the lock file and lets go between another's open and its lock must not leave that other
+// holding a file with no name, which would keep nobody else out (#836)
+BOOST_AUTO_TEST_CASE( LockIsNeverLeftOnARemovedFile )
+{
+    wxString target = makeTempTargetPath( wxT( "removed" ) );
+    wxString lockPath = LOCKFILE::LockPathFor( target );
+
+    std::optional<LOCKFILE> first( std::in_place, target );
+    BOOST_REQUIRE( first->Valid() );
+
+    INTERRUPTED_LOCK second(
+            [&]()
+            {
+                first.reset();
+            } );
+    bool created = false;
+
+    BOOST_CHECK( second.Acquire( lockPath, created ) == FILE_LOCK::STATE::HELD );
+    BOOST_CHECK( created );
+    BOOST_CHECK_EQUAL( second.m_openCount, 2 );
+    BOOST_CHECK( wxFileName::FileExists( lockPath ) );
+    BOOST_CHECK( !second.IsReplaced( lockPath ) );
+
+    LOCKFILE third( target );
+    BOOST_CHECK( !third.Locked() );
+    BOOST_CHECK( !third.Valid() );
+
+    second.Release();
+    wxRemoveFile( lockPath );
+}
+
+
+// The same, when a third holder has made a new lock file in the meantime: theirs is the one that counts
+BOOST_AUTO_TEST_CASE( LockIsNotTakenBesideANewHolders )
+{
+    wxString target = makeTempTargetPath( wxT( "remade" ) );
+    wxString lockPath = LOCKFILE::LockPathFor( target );
+
+    std::optional<LOCKFILE> first( std::in_place, target );
+    std::optional<LOCKFILE> third;
+    BOOST_REQUIRE( first->Valid() );
+
+    INTERRUPTED_LOCK second(
+            [&]()
+            {
+                first.reset();
+
+                if( !third )
+                    third.emplace( target );
+            } );
+    bool created = false;
+
+    BOOST_CHECK( second.Acquire( lockPath, created ) == FILE_LOCK::STATE::BUSY );
+    BOOST_CHECK( !created );
+    BOOST_REQUIRE( third );
+    BOOST_CHECK( third->Locked() );
+}
+
+
+// Where a file never compares equal to itself the tries end, and the filesystem counts as one that cannot lock
+BOOST_AUTO_TEST_CASE( AFileAlwaysReplacedIsNotHeld )
+{
+    wxString target = makeTempTargetPath( wxT( "always" ) );
+    wxString lockPath = LOCKFILE::LockPathFor( target );
+
+    INTERRUPTED_LOCK lock(
+            [&]()
+            {
+                wxRemoveFile( lockPath );
+            } );
+    bool created = false;
+
+    BOOST_CHECK( lock.Acquire( lockPath, created ) == FILE_LOCK::STATE::UNSUPPORTED );
+    BOOST_CHECK( created );
+    BOOST_CHECK( lock.IsOpen() );
+    BOOST_CHECK_EQUAL( lock.m_openCount, 10 );
+}
+
+
+// The holder can let go while the user is being asked about overriding its lock (#836)
+BOOST_AUTO_TEST_CASE( OverrideAfterTheHolderLetGoKeepsOthersOut )
+{
+    wxString target = makeTempTargetPath( wxT( "late-override" ) );
+    wxString lockPath = LOCKFILE::LockPathFor( target );
+
+    std::optional<LOCKFILE> first( std::in_place, target );
+    BOOST_REQUIRE( first->Valid() );
+
+    {
+        LOCKFILE second( target );
+        BOOST_REQUIRE( !second.Valid() );
+
+        first.reset();
+        BOOST_REQUIRE( !wxFileName::FileExists( lockPath ) );
+
+        BOOST_CHECK( second.OverrideLock() );
+        BOOST_CHECK( second.Locked() );
+        BOOST_CHECK( wxFileName::FileExists( lockPath ) );
+
+        LOCKFILE third( target );
+        BOOST_CHECK( !third.Locked() );
+        BOOST_CHECK( !third.Valid() );
+    }
+
+    BOOST_CHECK( !wxFileName::FileExists( lockPath ) );
+}
+
+
+// A holder whose lock file was removed from under it must not remove the one another has made since
+BOOST_AUTO_TEST_CASE( ReplacedLockFileIsNotRemovedOnRelease )
+{
+    wxString target = makeTempTargetPath( wxT( "not-ours" ) );
+    wxString lockPath = LOCKFILE::LockPathFor( target );
+
+    std::optional<LOCKFILE> first( std::in_place, target );
+    BOOST_REQUIRE( first->Valid() );
+    BOOST_REQUIRE( wxRemoveFile( lockPath ) );
+
+    LOCKFILE second( target );
+    BOOST_REQUIRE( second.Locked() );
+
+    first.reset();
+    BOOST_CHECK( wxFileName::FileExists( lockPath ) );
 }
 
 
