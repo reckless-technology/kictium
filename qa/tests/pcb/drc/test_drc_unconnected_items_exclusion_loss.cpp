@@ -486,3 +486,63 @@ BOOST_FIXTURE_TEST_CASE( DRCExclusionsSurviveProjectRoundTrip, DRC_EXCLUSION_REG
                              "exclusion lost for " << markerKey( marker ) );
     }
 }
+
+
+BOOST_FIXTURE_TEST_CASE( RecordingDuringACheckKeepsTheExclusions, DRC_EXCLUSION_REGRESSION_FIXTURE )
+{
+    // A check deletes the markers before it makes new ones (#1006). Closing the editor and saving a copy record the
+    // exclusions and then save the project, which is what this does; a plain save records nothing.
+    const int initialExclusions = 10;
+    wxString  boardPath, projectPath, stem;
+
+    loadBoardAndVerifyInitialExclusions( stageBoard( "issue17429", m_tempFileCleaner ), initialExclusions );
+    createAndVerifyInitialExclusionMarkers();
+
+    const std::set<DRC_EXCLUSION, DRC_EXCLUSION_COMPARE>& exclusions = m_board->GetDesignSettings().m_DrcExclusions;
+
+    {
+        DRC_EXCLUSIONS_HOLD hold( *m_board );
+        m_board->DeleteMARKERs( true, true );
+
+        {
+            DRC_EXCLUSIONS_HOLD inner( *m_board );
+            BOOST_CHECK_EQUAL( exclusions.size(), initialExclusions );
+        }
+
+        // The end of the inner hold does not end the outer one
+        m_board->RecordDRCExclusions();
+        BOOST_CHECK_EQUAL( exclusions.size(), initialExclusions );
+
+        saveBoardAndProjectToTempFiles( "issue17429", m_tempFileCleaner, boardPath, projectPath, stem );
+    }
+
+    reloadBoardAndVerifyExclusions( stem, initialExclusions );
+}
+
+
+BOOST_FIXTURE_TEST_CASE( AHoldKeepsTheMarkersOfItsStartUntilItEnds, DRC_EXCLUSION_SAVE_FIXTURE )
+{
+    std::shared_ptr<DRC_ITEM> item = DRC_ITEM::Create( DRCE_UNCONNECTED_ITEMS );
+    item->SetItems( KIID(), KIID() );
+
+    PCB_MARKER* marker = new PCB_MARKER( item, VECTOR2I( 1000, 1000 ) );
+    marker->SetExcluded( true, wxS( "Checked by hand" ) );
+    m_board->Add( marker );
+
+    const std::set<DRC_EXCLUSION, DRC_EXCLUSION_COMPARE>& exclusions = m_board->GetDesignSettings().m_DrcExclusions;
+
+    {
+        // The marker's exclusion is not in the settings yet: the hold records it
+        BOOST_REQUIRE( exclusions.empty() );
+        DRC_EXCLUSIONS_HOLD hold( *m_board );
+        m_board->DeleteMARKERs( true, true );
+        m_board->RecordDRCExclusions();
+
+        BOOST_REQUIRE_EQUAL( exclusions.size(), 1 );
+        BOOST_CHECK_EQUAL( exclusions.begin()->GetComment(), wxString( wxS( "Checked by hand" ) ) );
+    }
+
+    // The markers count again: there are none, so there are no exclusions
+    m_board->RecordDRCExclusions();
+    BOOST_CHECK( exclusions.empty() );
+}

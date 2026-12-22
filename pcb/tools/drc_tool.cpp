@@ -1298,7 +1298,8 @@ void DRC_TOOL::RunBatch( const DRC_BATCH_OPTIONS& aOptions )
         return;
     }
 
-    board->RecordDRCExclusions();
+    // The markers go before the check puts new ones on the board: until then the exclusions are not recorded from them
+    DRC_EXCLUSIONS_HOLD exclusionsHold( *board );
 
     // This is not the time to have stale or buggy rules.  Ensure they're up-to-date and that they at least parse.
     try
