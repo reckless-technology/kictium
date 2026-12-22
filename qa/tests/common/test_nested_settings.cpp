@@ -731,7 +731,8 @@ BOOST_AUTO_TEST_CASE( StoreAndCompareMakesAJsonValueOnce )
 }
 
 
-// A file with a plain value where the setting's parent should be: the value cannot be stored, and still counts as changed
+// A file with a plain value where the setting's parent should be: the value cannot be stored, and still counts as
+// changed
 BOOST_AUTO_TEST_CASE( StoreAndCompareReportsAValueThatCannotBeStored )
 {
     COUNTING_JSON_SETTINGS inTwoSteps( nlohmann::json(), true );
