@@ -39,9 +39,10 @@ after every edit. On an 89.6 MB `.kicad_pcb` (27,137 items) the pause was 1.9 to
   board as saved to the history only when the commit has been stored. A hand-over whose commit was dropped or failed
   is offered again at the next save.
 
-## Next, if a save still misses a frame at a low clock
+## Next: a save that keeps clear of a frame at a low clock
 
-Not built. What is left of the gathering after #620 is the settings' own getters, and copying and merging two JSON
+Not built. After #620 the worst steady save after an item edit still takes about a frame at 1.1 GHz ("What to expect").
+What is left of the gathering after #620 is the settings' own getters, and copying and merging two JSON
 documents (the project file as it was loaded, and the settings' store) into the one that is laid out as text. The merge
 can go to the pool thread too:
 
@@ -79,9 +80,10 @@ in slices of about 4 ms; the longest measured is under 8 ms, half of one frame a
 catches up a few seconds after an edit, the save waits for it, and the commit follows on a pool thread.
 
 The save itself, the autosave timer's one dispatch on the interface thread that takes the snapshot, takes 3.3 to 4.2 ms
-on the board below with the processor near 4 GHz. At a low clock it is under a frame with almost no margin: the worst
-steady save measured was 16.49 ms at 1.15 GHz. The first save of a project with no history is over a frame once:
-18.49 ms at 1.21 GHz. Most of that is gathering the project file's settings, which #620 has since made shorter.
+on the board below with the processor near 4 GHz (before #620). At a low clock it has no margin, even after #620 made
+the gathering of the project file's settings shorter: the worst steady save comes to 16.9 ms at 1.1 GHz after an item
+edit, where a frame is 16.7 ms, and to 14.9 ms after Board Setup's OK. The first save of a project with no history
+comes to 17.2 and 14.7 ms.
 
 **Windows 11, 6 cores and 12 threads, MSVC release build, the 89.6 MB board** (2026-12-11, #554). Seven runs, each one
 Board Setup opened and closed with OK (the whole board due again).
@@ -159,7 +161,25 @@ wait for a core than about the work, so the shortest gathering of each run is gi
 
 An earlier prototype that also merged on the pool thread (the next section), run on the same machine that day in six
 rounds beside other work: 0.827 to 0.856 ms before, 0.507 to 0.530 ms with the two changes above, and 0.416 to 0.429 ms
-with the merge moved as well. The Windows save at a low clock has not been measured again since #620.
+with the merge moved as well.
+
+**The whole save on a Windows 11 laptop, before and after #620** (2026-12-22, MSVC, RelWithDebInfo, the Jetson demo's
+board, online DRC on). Three pairs of launches for each kind of edit, before and after in alternating order, with eight
+saves in each launch. The clock was left free, and the interface thread's core cycles were counted over each save. The
+table gives those cycles as time at 1.1 GHz, which takes a save's work to be the same number of cycles at any clock.
+The steady saves at 1.0 to 1.5 GHz took about as many cycles as those at 2.5 GHz, or more, so the times are not
+pessimistic. The first save is a launch's first, with no history yet; the worst steady one is the largest of the other
+seven. Each figure is the median of the three launches, with their range:
+
+| | Before #620 | After | Change |
+|---|---|---|---|
+| Item edit, worst steady save | 23.1 ms (19.4 to 25.8) | 16.9 ms (16.5 to 17.6) | -27% |
+| Board Setup OK, worst steady save | 17.3 ms (16.9 to 18.3) | 14.9 ms (14.6 to 15.0) | -14% |
+| Item edit, first save | 23.1 ms (19.2 to 24.1) | 17.2 ms (16.0 to 18.7) | -25% |
+| Board Setup OK, first save | 19.5 ms (16.3 to 20.3) | 14.7 ms (14.7 to 15.1) | -25% |
+
+Over every steady save, 21 for each build and kind, the median fell by 15% for item edits and by 2% for Board Setup.
+So #620 makes the worst saves shorter and more even, but at a low clock a save still takes about a frame.
 
 A restore of the autosave taken after the first edit wrote a file identical, byte for byte and with its CRLF line
 endings, to the file File > Save wrote; before the ninth step's changes and after them.
