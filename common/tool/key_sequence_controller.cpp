@@ -37,6 +37,7 @@
 
 #include <menu_def.h>
 
+#include <wx/frame.h>
 #include <wx/log.h>
 #include <wx/utils.h>
 #include <wx/menu.h>
