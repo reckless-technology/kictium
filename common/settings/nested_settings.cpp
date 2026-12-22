@@ -174,10 +174,10 @@ bool NESTED_SETTINGS::SaveToFile( const wxString& aDirectory [[maybe_unused]], b
         // Diff our still-loaded internals against the parent's copy before Store() materializes
         // params. Comparing here keeps default-fill of params absent from an older file from
         // counting as a change and churning the parent on editor close (see #24402).
-        auto jsonObjectInParent = m_parent->GetJson( m_path );
+        const nlohmann::json* jsonObjectInParent = m_parent->FindJson( m_path );
 
         bool modified =
-                !jsonObjectInParent || !nlohmann::json::diff( *m_internals, jsonObjectInParent.value() ).empty();
+                !jsonObjectInParent || static_cast<const nlohmann::json&>( *m_internals ) != *jsonObjectInParent;
 
         // Store() additionally reports user edits to registered params, not yet reflected above.
         modified |= Store();

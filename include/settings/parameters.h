@@ -70,6 +70,20 @@ public:
     virtual bool MatchesFile( const JSON_SETTINGS& aSettings ) const = 0;
 
     /**
+     * #MatchesFile, then #Store.  A parameter whose value is costly to make overrides it to make the value once for
+     * both, as the local history gathers the whole project file on the interface thread (#620).
+     * @param aSettings is the JSON_SETTINGS object to compare with and store into.
+     * @return true if the parameter in memory matched its value in the file before it was stored
+     */
+    virtual bool StoreAndCompare( JSON_SETTINGS* aSettings ) const
+    {
+        const bool matches = MatchesFile( *aSettings );
+
+        Store( aSettings );
+        return matches;
+    }
+
+    /**
      * @return the path name of the parameter used to store it in the json file
      * mainly useful in error messages
      */
@@ -355,6 +369,37 @@ public:
             return current.empty() && ( m_default.is_null() || m_default.empty() );
 
         return false;
+    }
+
+    /// Makes a JSON value once, where #MatchesFile and #Store make it once each
+    bool StoreAndCompare( JSON_SETTINGS* aSettings ) const override
+    {
+        if constexpr( std::is_same_v<ValueType, nlohmann::json> )
+        {
+            ValueType current = m_getter();
+            bool      matches = false;
+
+            // The rules of MatchesFile
+            if( const ValueType* stored = aSettings->FindJson( m_path ) )
+                matches = *stored == current;
+            else if( aSettings->ResetsParamsIfMissing() )
+                matches = current == m_default || ( current.empty() && ( m_default.is_null() || m_default.empty() ) );
+
+            // As in Store: a value that cannot be stored is left out, and the comparison still counts
+            try
+            {
+                aSettings->Set<ValueType>( m_path, std::move( current ) );
+            }
+            catch( ... )
+            {
+            }
+
+            return matches;
+        }
+        else
+        {
+            return PARAM_BASE::StoreAndCompare( aSettings );
+        }
     }
 
 private:
