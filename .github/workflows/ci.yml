@@ -498,6 +498,9 @@ jobs:
       FORMULAS: >-
         glew bison opencascade glm boost harfbuzz cairo gettext libgit2 libtool autoconf automake openssl@3
         unixodbc ninja protobuf zstd libomp glslang spirv-tools spirv-cross sqlite ccache swig pkgconf
+      # Tools the job runs but the build does not link, so a new version of one keeps the kept tree (#771): the test
+      # environment's Python, which a runner other than the one the job first ran on may lack (#1019)
+      TOOL_FORMULAS: python@3.13
       NNG_VERSION: 1.12.5
       # kicad-mac-builder builds KiCad's own wxWidgets fork and ngspice for the house macOS build; it is used here for
       # those two only, at a pinned commit
@@ -533,7 +536,7 @@ jobs:
       # Only what is missing is installed
       - name: Install dependencies
         run: |
-          read -r -a names <<< "$FORMULAS"
+          read -r -a names <<< "$FORMULAS $TOOL_FORMULAS"
           installed=" $(brew list --formula -1 | tr '\n' ' ') "
           missing=()
           for formula in "${names[@]}"; do
