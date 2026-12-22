@@ -245,7 +245,7 @@ def case( session, arguments ):
     project_file = os.path.join( session.project_directory, 'pic_programmer.kicad_pcb' )
 
     trace_file, command = run.trace( 'pcb', [ executable, project_file ] )
-    log = open( os.path.join( session.work_dir, 'pcb.log' ), 'wb' )
+    log = open( os.path.join( session.log_dir, 'pcb.log' ), 'wb' )
     # strace's --kill-on-exit takes the editor with it, so strace dying with the harness is enough
     session.editor = subprocess.Popen( command, env = session.env, stdin = subprocess.DEVNULL, stdout = log,
                                        stderr = subprocess.STDOUT, cwd = session.project_directory,
