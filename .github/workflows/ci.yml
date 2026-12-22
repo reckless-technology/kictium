@@ -525,16 +525,16 @@ jobs:
       # Only what is missing is installed
       - name: Install dependencies
         run: |
-          read -r -a formulas <<< "$FORMULAS"
+          read -r -a names <<< "$FORMULAS"
           installed=" $(brew list --formula -1 | tr '\n' ' ') "
           missing=()
-          for formula in "${formulas[@]}"; do
+          for formula in "${names[@]}"; do
             [[ "$installed" == *" $formula "* ]] || missing+=("$formula")
           done
           if [ "${#missing[@]}" -eq 0 ]; then
-            echo "All ${#formulas[@]} formulas are already installed"
+            echo "All ${#names[@]} formulas are already installed"
           else
-            echo "Installing ${#missing[@]} of ${#formulas[@]} formulas: ${missing[*]}"
+            echo "Installing ${#missing[@]} of ${#names[@]} formulas: ${missing[*]}"
             brew install "${missing[@]}"
           fi
           mkdir -p "$KEPT" "$CCACHE_DIR"
@@ -628,8 +628,8 @@ jobs:
       # is gone, or worse, links its old objects with the new library (#771), so it is deleted; the ccache stays.
       - name: Check the kept build tree against Homebrew's versions
         run: |
-          read -r -a formulas <<< "$FORMULAS"
-          python3 .github/scripts/check_kept_tree.py --tree "$BUILD_DIR" "${formulas[@]}"
+          read -r -a names <<< "$FORMULAS"
+          python3 .github/scripts/check_kept_tree.py --tree "$BUILD_DIR" "${names[@]}"
 
       # Every setting is passed on every configure, because a kept tree keeps its CMake cache
       - name: Configure
