@@ -325,6 +325,12 @@ which KiCad would open. The downgrade export to KiCad 10 and 9 drops 3D bodies a
 the IPC API's `Body3D` (no outline field), the IDF export and the footprint properties' 3D Models tab (both still the
 first body).
 
+DRC exclusions (#1008): a violation is excluded or made a violation again from the object's right-click Violations
+submenu, which also lists the object's excluded violations, from the violation detail box's Exclude or Remove
+Exclusion button, and from a selected marker's Exclude Marker or Remove Exclusion. Upstream does this only in the
+older checker dialog, which `T` `D` no longer opens. **The word is "exclude"**, as in KiCad, not Altium's "waive": the
+owner's choice on 2026-12-22, so that the commands match the rest of the interface and KiCad's documentation.
+
 ## Keeping up with upstream
 
 `reckless/main` is rebased onto upstream `master` only when the owner asks, never on a schedule, so a rebase never
