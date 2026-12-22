@@ -153,6 +153,21 @@ void ApplyAltiumNetclassRules( const std::map<ALTIUM_RULE_KIND, std::vector<ARUL
                                NET_SETTINGS& aNetSettings, std::vector<const ARULE6*>* aUnresolved = nullptr );
 
 
+/**
+ * Make each of \a aPairs, a front layer and a back one, a pair of \a aBoard, so that flipping a footprint exchanges
+ * them (#991).
+ *
+ * Two User layers get the types front and back, which the board pairs only where the names match after the first dot,
+ * or where the back one comes right after the front one and both have names of their own. Where neither holds, or the
+ * board would pair one of them with a layer of another pair, both are left as ordinary layers. Technical layers are
+ * pairs already or cannot be. The order of \a aPairs has no part in the result.
+ *
+ * @return the pairs that are not pairs of the board, by the front layer.
+ */
+std::vector<std::pair<PCB_LAYER_ID, PCB_LAYER_ID>>
+PairUserLayers( BOARD& aBoard, std::vector<std::pair<PCB_LAYER_ID, PCB_LAYER_ID>> aPairs );
+
+
 // type declaration required for a helper method
 class ALTIUM_PCB;
 typedef std::function<void( const ALTIUM_PCB_COMPOUND_FILE&, const CFB::COMPOUND_FILE_ENTRY* )>
@@ -389,6 +404,12 @@ private:
     void HelperParsePad6NonCopper( const APAD6& aElem, PCB_LAYER_ID aLayer, PCB_SHAPE* aShape );
 
     void HelperFillMechanicalLayerAssignments( const std::vector<ABOARD6_LAYER_STACKUP>& aStackup );
+
+    /**
+     * Make the layers that Altium's pairs of mechanical layers landed on pairs here too (PairUserLayers()), and report
+     * each pair that is not one here. The board's layers have their names by now, as they decide what can be paired.
+     */
+    void HelperPairLayers( const std::vector<std::pair<ALTIUM_LAYER, ALTIUM_LAYER>>& aPairs );
 
     void HelperCreateBoardOutline( const std::vector<ALTIUM_VERTICE>& aVertices );
     void HelperCreateBoardOutline( const SHAPE_LINE_CHAIN& aOutline );

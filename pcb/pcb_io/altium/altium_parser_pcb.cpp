@@ -663,6 +663,18 @@ ABOARD6::ABOARD6( ALTIUM_BINARY_PARSER& aReader )
         }
     }
 
+    for( int ii = 0;; ii++ )
+    {
+        const wxString pair = wxString::Format( wxT( "MECHPAIR%d" ), ii );
+
+        if( !props.contains( pair + wxT( "L1" ) ) || !props.contains( pair + wxT( "L2" ) ) )
+            break;
+
+        mechanicalPairs.emplace_back(
+                altium_layer_from_name( ALTIUM_PROPS_UTILS::ReadString( props, pair + wxT( "L1" ), wxT( "" ) ) ),
+                altium_layer_from_name( ALTIUM_PROPS_UTILS::ReadString( props, pair + wxT( "L2" ), wxT( "" ) ) ) );
+    }
+
     if( aReader.HasParsingError() )
         THROW_IO_ERROR( wxT( "Board6 stream was not parsed correctly!" ) );
 }

@@ -1948,6 +1948,8 @@ void ALTIUM_PCB::ParseBoard6Data( const ALTIUM_PCB_COMPOUND_FILE& aAltiumPcbFile
         }
     }
 
+    HelperPairLayers( elem.mechanicalPairs );
+
     if( elem.discardedVertices > 0 && m_reporter )
     {
         m_reporter->Report( wxString::Format( _( "Board outline has %d vertices outside the "
@@ -2198,6 +2200,93 @@ void ALTIUM_PCB::remapUnsureLayers( std::vector<ABOARD6_LAYER_STACKUP>& aStackup
 
     m_board->SetEnabledLayers( enabledLayers );
     m_board->SetVisibleLayers( enabledLayers );
+}
+
+
+std::vector<std::pair<PCB_LAYER_ID, PCB_LAYER_ID>>
+PairUserLayers( BOARD& aBoard, std::vector<std::pair<PCB_LAYER_ID, PCB_LAYER_ID>> aPairs )
+{
+    using PAIR = std::pair<PCB_LAYER_ID, PCB_LAYER_ID>;
+
+    std::vector<PAIR>      paired;
+    std::vector<PAIR>      unpaired;
+    std::set<PCB_LAYER_ID> taken;
+
+    // The file lists the pairs in no order; a board gives the same result and the same report whatever it is
+    std::sort( aPairs.begin(), aPairs.end() );
+    aPairs.erase( std::unique( aPairs.begin(), aPairs.end() ), aPairs.end() );
+
+    auto isUserLayer = [&]( PCB_LAYER_ID aLayer )
+    {
+        return LSET::UserDefinedLayersMask().Contains( aLayer ) && aBoard.IsLayerEnabled( aLayer );
+    };
+
+    for( const PAIR& pair : aPairs )
+    {
+        const auto& [front, back] = pair;
+
+        // One layer stays where it is, and the two sides of a technical layer are a pair already
+        if( front == back || aBoard.FlipLayer( front ) == back )
+            continue;
+
+        if( !isUserLayer( front ) || !isUserLayer( back ) || taken.count( front ) || taken.count( back ) )
+        {
+            unpaired.push_back( pair );
+            continue;
+        }
+
+        aBoard.SetLayerType( front, LT_FRONT );
+        aBoard.SetLayerType( back, LT_BACK );
+        taken.insert( { front, back } );
+        paired.push_back( pair );
+    }
+
+    // The board pairs front and back layers by their names, else a front one with a back one right after it, so it may
+    // have paired none of these, or two of different pairs. A wrong pair is worse than none: the first that does not
+    // hold is taken back, and the rest are looked at again, as that can change what the board pairs
+    auto isWrong = [&]( const PAIR& aPair )
+    {
+        return aBoard.FlipLayer( aPair.first ) != aPair.second || aBoard.FlipLayer( aPair.second ) != aPair.first;
+    };
+
+    for( auto wrong = std::find_if( paired.begin(), paired.end(), isWrong ); wrong != paired.end();
+         wrong = std::find_if( paired.begin(), paired.end(), isWrong ) )
+    {
+        aBoard.SetLayerType( wrong->first, LT_AUX );
+        aBoard.SetLayerType( wrong->second, LT_AUX );
+        unpaired.push_back( *wrong );
+        paired.erase( wrong );
+    }
+
+    std::sort( unpaired.begin(), unpaired.end() );
+    return unpaired;
+}
+
+
+void ALTIUM_PCB::HelperPairLayers( const std::vector<std::pair<ALTIUM_LAYER, ALTIUM_LAYER>>& aPairs )
+{
+    std::vector<std::pair<PCB_LAYER_ID, PCB_LAYER_ID>> pairs;
+
+    for( const auto& [top, bottom] : aPairs )
+    {
+        const PCB_LAYER_ID front = GetKicadLayer( top );
+        const PCB_LAYER_ID back = GetKicadLayer( bottom );
+
+        // A layer that is not imported has nothing on it to flip
+        if( front != UNDEFINED_LAYER && back != UNDEFINED_LAYER )
+            pairs.emplace_back( front, back );
+    }
+
+    for( const auto& [front, back] : PairUserLayers( *m_board, pairs ) )
+    {
+        if( m_reporter )
+        {
+            m_reporter->Report( wxString::Format( _( "Layers '%s' and '%s' are a pair in Altium but not here: flipping "
+                                                     "a footprint leaves drawings on them where they are." ),
+                                                  m_board->GetLayerName( front ), m_board->GetLayerName( back ) ),
+                                RPT_SEVERITY_WARNING );
+        }
+    }
 }
 
 
