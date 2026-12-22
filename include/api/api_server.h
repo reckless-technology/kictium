@@ -22,10 +22,12 @@
 #define KICAD_API_SERVER_H
 
 #include <atomic>
+#include <cstdint>
 #include <functional>
 #include <memory>
 #include <set>
 #include <string>
+#include <utility>
 
 #include <wx/event.h>
 #include <wx/filename.h>
@@ -37,18 +39,34 @@ class API_HANDLER;
 class KINNG_REQUEST_SERVER;
 class wxEvtHandler;
 
-/// Event carrying an incoming API request from the listener thread to the main thread.
+/**
+ * Event carrying an incoming API request from the listener thread to the main thread.  It holds its own copy of the
+ * request, so one still queued when the server stops refers to nothing the server owned.
+ */
 class KICOMMON_API KICAD_API_REQUEST_EVENT : public wxCommandEvent
 {
 public:
-    KICAD_API_REQUEST_EVENT( wxEventType aEventType = wxEVT_NULL ) :
-            wxCommandEvent( aEventType )
+    KICAD_API_REQUEST_EVENT( wxEventType aEventType = wxEVT_NULL, uint64_t aRequestId = 0,
+                             std::string aRequest = std::string() ) :
+            wxCommandEvent( aEventType ),
+            m_requestId( aRequestId ),
+            m_request( std::move( aRequest ) )
     {
     }
+
+    /// The KINNG_REQUEST_ID the reply must name
+    uint64_t RequestId() const { return m_requestId; }
+
+    /// The bytes that came in over the wire
+    const std::string& Request() const { return m_request; }
 
     wxEvent* Clone() const override { return new KICAD_API_REQUEST_EVENT( *this ); }
 
     wxEventCategory GetEventCategory() const override { return wxEVT_CATEGORY_THREAD; }
+
+private:
+    uint64_t    m_requestId;
+    std::string m_request;
 };
 
 wxDECLARE_EVENT( API_REQUEST_EVENT, KICAD_API_REQUEST_EVENT );
@@ -130,20 +148,20 @@ public:
 private:
     /**
      * Callback that executes on the server thread and generates an event that will be handled by
-     * the wxWidgets event loop to process an incoming request.  Temporarily takes ownership of the
-     * request pointer so that it can be passed through the event system.
+     * the wxWidgets event loop to process an incoming request.
      *
-     * @param aRequest is a pointer to a string containing bytes that came in over the wire
+     * @param aRequestId names the request, for its reply
+     * @param aRequest is the bytes that came in over the wire
      */
-    void onApiRequest( std::string* aRequest );
+    void onApiRequest( uint64_t aRequestId, const std::string& aRequest );
 
     /**
      * Event handler that receives the event on the main thread sent by onApiRequest
-     * @param aEvent will contain a pointer to an incoming API request string in the client data
+     * @param aEvent carries the request and its ID
      */
-    void handleApiEvent( wxCommandEvent& aEvent );
+    void handleApiEvent( KICAD_API_REQUEST_EVENT& aEvent );
 
-    void handleApiRequestString( std::string& aRequestString );
+    void handleApiRequestString( uint64_t aRequestId, const std::string& aRequestString );
 
     void log( const std::string& aOutput );
 
