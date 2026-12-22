@@ -543,6 +543,10 @@ or saved to the Actions cache, and each install step installs only what is missi
   header and its first object failed with "has been modified since the precompiled header was built".
 - A run by hand with `fresh` deletes the kept windows and macos build trees first; the caches stay. A kept tree keeps
   its CMake cache, so every configure passes every setting.
+- A run by hand with `linux` off runs `changes`, `windows` and `macos` alone (#995): use it for a pull request whose
+  own run covers Linux, which it must anyway, since the ruleset reads the newest `linux` check on the head. `checks`
+  and `linux` are required and a skipped run counts as passing, so that run posts them as `checks (left out)` and
+  `linux (left out)`, never under the names the ruleset reads.
 
 `ci.yml` no longer uses the Actions cache, so it asks for no `actions: write` permission;
 `.github/scripts/prune-caches.sh` is left for a workflow that does.
