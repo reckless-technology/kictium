@@ -65,7 +65,9 @@
 #include <algorithm>
 #include <cmath>
 #include <cstring>
+#include <filesystem>
 #include <map>
+#include <memory>
 #include <set>
 #include <string>
 #include <vector>
@@ -2464,5 +2466,209 @@ BOOST_AUTO_TEST_CASE( NetclassMergesIntoExistingClass )
                        referenceSettings->GetNetclassPatternAssignments().size() );
 }
 
+
+namespace
+{
+using LAYER_PAIRS = std::vector<std::pair<PCB_LAYER_ID, PCB_LAYER_ID>>;
+
+
+/// A board with User layers of the given names, in the order of their numbers from 1
+std::unique_ptr<BOARD> boardWithUserLayers( const std::vector<wxString>& aNames )
+{
+    auto board = std::make_unique<BOARD>();
+    LSET layers = board->GetEnabledLayers();
+
+    for( size_t i = 0; i < aNames.size(); i++ )
+        layers.set( static_cast<PCB_LAYER_ID>( User_1 + 2 * static_cast<int>( i ) ) );
+
+    board->SetEnabledLayers( layers );
+
+    for( size_t i = 0; i < aNames.size(); i++ )
+        board->SetLayerName( static_cast<PCB_LAYER_ID>( User_1 + 2 * static_cast<int>( i ) ), aNames[i] );
+
+    return board;
+}
+
+
+void checkPaired( const BOARD& aBoard, PCB_LAYER_ID aFront, PCB_LAYER_ID aBack )
+{
+    BOOST_CHECK_EQUAL( aBoard.FlipLayer( aFront ), aBack );
+    BOOST_CHECK_EQUAL( aBoard.FlipLayer( aBack ), aFront );
+    BOOST_CHECK( aBoard.GetLayerType( aFront ) == LT_FRONT );
+    BOOST_CHECK( aBoard.GetLayerType( aBack ) == LT_BACK );
+}
+
+
+void checkOnItsOwn( const BOARD& aBoard, PCB_LAYER_ID aLayer )
+{
+    BOOST_CHECK_EQUAL( aBoard.FlipLayer( aLayer ), aLayer );
+
+    // Neither side: an ordinary layer is auxiliary, and undefined once it has been saved and loaded
+    const LAYER_T type = aBoard.GetLayerType( aLayer );
+    BOOST_CHECK( type != LT_FRONT && type != LT_BACK );
+}
+} // namespace
+
+
+/// The pairs of mechanical layers of boards made in Altium are pairs of User layers here, after a save and a load too;
+/// a pair the board cannot hold is reported, once (#991)
+BOOST_AUTO_TEST_CASE( MechanicalPairsAreFrontAndBackUserLayers )
+{
+    struct CASE
+    {
+        std::string           m_file;
+        LAYER_PAIRS           m_paired;
+        std::vector<wxString> m_reported; ///< the name of the front layer of each pair that is not one
+    };
+
+    const std::vector<CASE> cases = {
+        // Pairs with no kind, each next to its other side
+        { "issue25362/OpenRex_V1I1_PCB_reduced.PcbDoc", { { User_29, User_30 } }, {} },
+        { "issue13750/altium2kicad_region_soldermask_expansion.PcbDoc",
+          { { User_9, User_10 }, { User_13, User_14 } },
+          {} },
+        // Courtyard and 3D Body: the first is KiCad's own pair, the second has no layer of its own here
+        { "issue24654/PCB1.PcbDoc", { { User_4, User_5 } }, {} },
+        // Mechanical 13 and 23, far apart and named differently
+        { "issue24456/Fastino_Ground_Isolator.PcbDoc", {}, { wxS( "Top 3D Body" ) } },
+        // No pairs at all
+        { "HiFive/HiFive1.B01.PcbDoc", {}, {} },
+    };
+
+    for( const CASE& testCase : cases )
+    {
+        BOOST_TEST_CONTEXT( testCase.m_file )
+        {
+            KI_TEST::CAPTURING_REPORTER reporter;
+            m_altiumPlugin.SetReporter( &reporter );
+            std::unique_ptr<BOARD> board = m_altiumPlugin.LoadBoard(
+                    KI_TEST::GetPcbnewTestDataDir() + "plugins/altium/" + testCase.m_file, nullptr );
+            m_altiumPlugin.SetReporter( nullptr );
+            BOOST_REQUIRE( board );
+
+            std::vector<wxString> reported;
+
+            for( const KI_TEST::CAPTURING_REPORTER::MESSAGE& message : reporter.GetMessages() )
+            {
+                if( message.text.Contains( wxS( "are a pair in Altium" ) ) )
+                    reported.push_back( message.text );
+            }
+
+            BOOST_REQUIRE_EQUAL( reported.size(), testCase.m_reported.size() );
+
+            for( size_t i = 0; i < reported.size(); i++ )
+                BOOST_CHECK( reported[i].Contains( wxS( "'" ) + testCase.m_reported[i] + wxS( "'" ) ) );
+
+            const std::filesystem::path path =
+                    std::filesystem::temp_directory_path() / "kictium_altium_layer_pairs.kicad_pcb";
+            KI_TEST::DumpBoardToFile( *board, path.string() );
+            std::unique_ptr<BOARD> loaded = KI_TEST::ReadBoardFromFile( path );
+            std::filesystem::remove( path );
+            BOOST_REQUIRE( loaded );
+
+            for( const BOARD* checked : { board.get(), loaded.get() } )
+            {
+                std::set<PCB_LAYER_ID> inPairs;
+
+                for( const auto& [front, back] : testCase.m_paired )
+                {
+                    checkPaired( *checked, front, back );
+                    inPairs.insert( { front, back } );
+                }
+
+                for( PCB_LAYER_ID layer : LSET( LSET::UserDefinedLayersMask() & checked->GetEnabledLayers() ).Seq() )
+                {
+                    if( !inPairs.count( layer ) )
+                        checkOnItsOwn( *checked, layer );
+                }
+
+                BOOST_CHECK_EQUAL( checked->FlipLayer( F_CrtYd ), B_CrtYd );
+                BOOST_CHECK_EQUAL( checked->FlipLayer( F_Fab ), B_Fab );
+            }
+        }
+    }
+}
+
+
+/// Names that match after the first dot pair two layers wherever they are (#991)
+BOOST_AUTO_TEST_CASE( LayersWhoseNamesMatchPairAtAnyDistance )
+{
+    std::unique_ptr<BOARD> board =
+            boardWithUserLayers( { wxS( "Back.Glue" ), wxS( "x" ), wxS( "y" ), wxS( "Front.Glue" ) } );
+
+    BOOST_CHECK( PairUserLayers( *board, { { User_4, User_1 } } ).empty() );
+    checkPaired( *board, User_4, User_1 );
+    checkOnItsOwn( *board, User_2 );
+    checkOnItsOwn( *board, User_3 );
+}
+
+
+/// A front layer whose own back is out of reach is not paired with the back of another pair that comes after it (#991)
+BOOST_AUTO_TEST_CASE( ALayerIsNeverPairedWithAStranger )
+{
+    // 1 and 4 are a pair, and so are 5 and 2: the board would pair 1 with 2, which are next to each other
+    std::unique_ptr<BOARD> board =
+            boardWithUserLayers( { wxS( "Top A" ), wxS( "Bottom B" ), wxS( "z" ), wxS( "Bottom A" ), wxS( "Top B" ) } );
+
+    board->SetLayerType( User_1, LT_FRONT );
+    board->SetLayerType( User_2, LT_BACK );
+    BOOST_REQUIRE_EQUAL( board->FlipLayer( User_1 ), User_2 );
+    board->SetLayerType( User_1, LT_AUX );
+    board->SetLayerType( User_2, LT_AUX );
+
+    const LAYER_PAIRS unpaired = PairUserLayers( *board, { { User_5, User_2 }, { User_1, User_4 } } );
+
+    BOOST_CHECK( unpaired == ( LAYER_PAIRS{ { User_1, User_4 }, { User_5, User_2 } } ) );
+
+    for( PCB_LAYER_ID layer : { User_1, User_2, User_3, User_4, User_5 } )
+        checkOnItsOwn( *board, layer );
+}
+
+
+/// The result is the same for every order of the pairs: the wrong ones are taken back by their front layer, and one
+/// that holds once another is gone is kept (#991)
+BOOST_AUTO_TEST_CASE( TheOrderOfThePairsHasNoPartInTheResult )
+{
+    // The first four have one name after the dot, so the board pairs 1 with 3 and 2 with 4, neither of which is asked
+    // for. With 1 and 4 taken back, 2 and 3 are left to each other
+    LAYER_PAIRS pairs = { { User_1, User_4 }, { User_2, User_3 }, { User_5, User_6 }, { User_7, User_9 } };
+
+    do
+    {
+        std::unique_ptr<BOARD> board =
+                boardWithUserLayers( { wxS( "a.Glue" ), wxS( "b.Glue" ), wxS( "c.Glue" ), wxS( "d.Glue" ), wxS( "Top" ),
+                                       wxS( "Bottom" ), wxS( "p" ), wxS( "q" ), wxS( "r" ) } );
+
+        BOOST_CHECK( PairUserLayers( *board, pairs ) == ( LAYER_PAIRS{ { User_1, User_4 }, { User_7, User_9 } } ) );
+        checkPaired( *board, User_2, User_3 );
+        checkPaired( *board, User_5, User_6 );
+
+        for( PCB_LAYER_ID layer : { User_1, User_4, User_7, User_8, User_9 } )
+            checkOnItsOwn( *board, layer );
+    } while( std::next_permutation( pairs.begin(), pairs.end() ) );
+}
+
+
+/// What is no pair of User layers: a technical pair is one already, a layer paired with itself is nothing to report,
+/// and a User layer cannot be the other side of a technical one, nor of two layers (#991)
+BOOST_AUTO_TEST_CASE( OnlyUserLayersArePaired )
+{
+    std::unique_ptr<BOARD> board = boardWithUserLayers( { wxS( "one" ), wxS( "two" ), wxS( "three" ) } );
+
+    BOOST_CHECK( PairUserLayers( *board, { { F_Fab, B_Fab }, { User_3, User_3 }, { User_1, User_2 } } ).empty() );
+    checkPaired( *board, User_1, User_2 );
+    checkOnItsOwn( *board, User_3 );
+
+    board = boardWithUserLayers( { wxS( "one" ), wxS( "two" ), wxS( "three" ) } );
+    const LAYER_T fabType = board->GetLayerType( F_Fab );
+    BOOST_CHECK( PairUserLayers( *board, { { F_Fab, User_1 } } ) == ( LAYER_PAIRS{ { F_Fab, User_1 } } ) );
+    BOOST_CHECK( board->GetLayerType( F_Fab ) == fabType ); // left as it was
+    checkOnItsOwn( *board, User_1 );
+    BOOST_CHECK_EQUAL( board->FlipLayer( F_Fab ), B_Fab );
+
+    BOOST_CHECK( PairUserLayers( *board, { { User_1, User_2 }, { User_3, User_2 } } )
+                 == ( LAYER_PAIRS{ { User_3, User_2 } } ) );
+    checkPaired( *board, User_1, User_2 );
+}
 
 BOOST_AUTO_TEST_SUITE_END()
