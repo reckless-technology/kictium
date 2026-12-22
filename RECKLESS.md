@@ -531,6 +531,11 @@ or saved to the Actions cache, and each install step installs only what is missi
   commit, kicad-mac-builder's, the deployment target and Xcode's build number, so a change of any starts new ones and
   deletes the old.
   Homebrew installs only formulas that are missing and never upgrades one (other repositories' jobs use them).
+  The machine's maintenance does upgrade them, so the build tree records the version of each formula in the job's
+  `FORMULAS` and of all they depend on, and `.github/scripts/check_kept_tree.py` deletes a tree whose record differs or
+  is missing (#771). CMake caches some libraries by a versioned path, which an upgrade removes. The rest are worse:
+  their paths stay, and Homebrew's headers carry the time they were packaged, so ninja keeps the objects built with the
+  old ones.
   The precompiled header is linux's fault too, and has linux's fix (#635): `-Xclang -fno-pch-timestamp` in the job's
   `CMAKE_CXX_FLAGS_RELWITHDEBINFO`, and `include_file_mtime` and `include_file_ctime` in its `CCACHE_SLOPPINESS`.
   Without them the Build step hit 0 to 0.5 % of its calls. Two builds from nothing at one commit and one path, of
