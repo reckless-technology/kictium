@@ -698,6 +698,24 @@ void BOARD::UpdateRatsnestExclusions()
 }
 
 
+void BOARD::SetMarkerExcluded( PCB_MARKER* aMarker, bool aIsExcluded, const wxString& aComment )
+{
+    aMarker->SetExcluded( aIsExcluded, aComment );
+
+    // DRC_EXCLUSION::FromMarker() dereferences the RC_ITEM
+    if( !aMarker->GetRCItem() )
+        return;
+
+    const DRC_EXCLUSION exclusion = DRC_EXCLUSION::FromMarker( *aMarker );
+
+    // Exclusions compare equal whatever their comments, so one with an old comment goes first
+    m_designSettings->m_DrcExclusions.erase( exclusion );
+
+    if( aIsExcluded )
+        m_designSettings->m_DrcExclusions.insert( exclusion );
+}
+
+
 void BOARD::RecordDRCExclusions()
 {
     m_designSettings->m_DrcExclusions.clear();
