@@ -84,13 +84,13 @@ def history_text_differences( log_paths ):
     return lines
 
 
-def check_history_text( work_dir ):
+def check_history_text( log_dir ):
     """
     Raise CaseFailure, quoting the first report, when an editor the case started (every one logs to a *.log file in
-    work_dir) found its kept history text differing from a fresh format of the board after an edit: some change to the
+    log_dir) found its kept history text differing from a fresh format of the board after an edit: some change to the
     board reached the file but told the history text nothing (#897).
     """
-    log_paths = sorted( os.path.join( work_dir, name ) for name in os.listdir( work_dir ) if name.endswith( '.log' ) )
+    log_paths = sorted( os.path.join( log_dir, name ) for name in os.listdir( log_dir ) if name.endswith( '.log' ) )
     differences = history_text_differences( log_paths )
 
     if differences:
@@ -431,6 +431,7 @@ class UiSession:
         # whole board there
         self.is_history_text_checked = True
         self.work_dir = None
+        self.log_dir = None
         self.env = None
         self.captures = []
         self.picture_failures = []
@@ -445,6 +446,16 @@ class UiSession:
         check_prerequisites()
         os.makedirs( self.output_dir, exist_ok = True )
         self.work_dir = tempfile.mkdtemp( prefix = 'kicad-ui-%s-' % self.case_name )
+
+        # The editors' and the X server's logs go to memory where the machine has it (#998). The editor writes a trace
+        # line every few milliseconds from its interface thread, and on a disk another job fills with writes the kernel
+        # holds a writer for up to seconds (dirty-page throttling): the timing cases then measured their own tracing.
+        # The project, its history and the settings stay on the disk, so what the editor itself writes still meets it
+        self.log_dir = self.work_dir
+
+        if os.path.isdir( '/dev/shm' ) and os.access( '/dev/shm', os.W_OK ):
+            self.log_dir = tempfile.mkdtemp( prefix = 'kicad-ui-%s-logs-' % self.case_name, dir = '/dev/shm' )
+
         self._start_xvfb()
         self._build_environment()
         return self
@@ -467,8 +478,9 @@ class UiSession:
         self.editor = None
         self.xvfb = None
 
-        if self.work_dir and os.path.isdir( self.work_dir ):
-            shutil.rmtree( self.work_dir, ignore_errors = True )
+        for directory in ( self.log_dir, self.work_dir ):
+            if directory and os.path.isdir( directory ):
+                shutil.rmtree( directory, ignore_errors = True )
 
     def _start_xvfb( self ):
         """
@@ -499,7 +511,7 @@ class UiSession:
 
     def _xvfb_log_tail( self ):
         try:
-            with open( os.path.join( self.work_dir, 'xvfb.log' ), 'r', errors = 'replace' ) as handle:
+            with open( os.path.join( self.log_dir, 'xvfb.log' ), 'r', errors = 'replace' ) as handle:
                 return ' | '.join( line.strip() for line in handle.read().splitlines()[-3:] )
         except OSError:
             return ''
@@ -512,7 +524,7 @@ class UiSession:
 
         self.xvfb = subprocess.Popen( command, pass_fds = ( write_end, ), stdin = subprocess.DEVNULL,
                                       preexec_fn = die_with_harness(), stdout = subprocess.DEVNULL,
-                                      stderr = open( os.path.join( self.work_dir, 'xvfb.log' ), 'ab' ) )
+                                      stderr = open( os.path.join( self.log_dir, 'xvfb.log' ), 'ab' ) )
         os.close( write_end )
 
         try:
@@ -978,7 +990,7 @@ gtk-xft-dpi=98304
         # An editor that dies before it has a window because it could not reach the display (a loaded machine) is
         # started again, up to three times; any other early exit is a failure.
         for attempt in range( 3 ):
-            log = open( os.path.join( self.work_dir, editor + '.log' ), 'wb' )
+            log = open( os.path.join( self.log_dir, editor + '.log' ), 'wb' )
             self.editor = subprocess.Popen( [ executable, self.project_path ], env = self.env, stdin = subprocess.DEVNULL,
                                             stdout = log, stderr = subprocess.STDOUT, cwd = self.project_directory,
                                             preexec_fn = die_with_harness() )
@@ -1272,7 +1284,7 @@ gtk-xft-dpi=98304
         if mutate:
             mutate( self.project_directory )
 
-        log = open( os.path.join( self.work_dir, 'kicad.log' ), 'wb' )
+        log = open( os.path.join( self.log_dir, 'kicad.log' ), 'wb' )
         self.editor = subprocess.Popen( [ manager, self.project_path ], env = self.env, stdin = subprocess.DEVNULL,
                                         stdout = log, stderr = subprocess.STDOUT, cwd = self.project_directory,
                                         preexec_fn = die_with_harness() )
@@ -1972,7 +1984,7 @@ def run_case( case_function, case_name, extra_arguments = None, demo = 'pic_prog
     try:
         with UiSession( full_name, arguments.build_dir, arguments.source_dir, arguments.output_dir, demo ) as session:
             case_function( session, arguments )
-            check_history_text( session.work_dir )
+            check_history_text( session.log_dir )
     except Skip as reason:
         if os.environ.get( 'KICAD_UI_NO_SKIP' ) == '1':
             print( 'FAIL: skipped, and KICAD_UI_NO_SKIP=1 forbids it: %s' % reason )
