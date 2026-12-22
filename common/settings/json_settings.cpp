@@ -529,8 +529,7 @@ bool JSON_SETTINGS::Store()
     {
         try
         {
-            m_modified |= !param->MatchesFile( *this );
-            param->Store( this );
+            m_modified |= !param->StoreAndCompare( this );
         }
         catch( const std::exception& e )
         {
@@ -783,6 +782,15 @@ bool JSON_SETTINGS::LoadFromRawFile( const wxString& aPath )
     // Now that we have new data in the JSON structure, load the params again
     Load();
     return true;
+}
+
+
+const nlohmann::json* JSON_SETTINGS::FindJson( const std::string& aPath ) const
+{
+    const nlohmann::json&        store = *m_internals;
+    nlohmann::json::json_pointer ptr = JSON_SETTINGS_INTERNALS::PointerFromString( aPath );
+
+    return store.contains( ptr ) ? &store.at( ptr ) : nullptr;
 }
 
 

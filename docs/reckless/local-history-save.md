@@ -27,6 +27,8 @@ after every edit. On an 89.6 MB `.kicad_pcb` (27,137 items) the pause was 1.9 to
 - **The project file's settings are gathered on the interface thread; its text is laid out on a pool thread.** The
   net class assignments, the one setting whose map only the net settings themselves can write, are kept as JSON
   between changes; every write to that map, a load among them, makes it stale.
+  Each JSON setting is made once, for both the comparison with the store and the store itself, and values are compared
+  where they lie in the store, not copied out first (#620).
 - **A new project's history is created on a pool thread.** The first save of a project with no history checks only
   that its folder is a project's; the pool thread creates the repository before the first commit. A read of the
   history asked for before that commit lands waits for it.
@@ -36,6 +38,27 @@ after every edit. On an 89.6 MB `.kicad_pcb` (27,137 items) the pause was 1.9 to
 - **The commit is a hand-over that counts only once stored.** The editor records what it handed over, and counts the
   board as saved to the history only when the commit has been stored. A hand-over whose commit was dropped or failed
   is offered again at the next save.
+
+## Next, if a save still misses a frame at a low clock
+
+Not built. What is left of the gathering after #620 is the settings' own getters, and copying and merging two JSON
+documents (the project file as it was loaded, and the settings' store) into the one that is laid out as text. The merge
+can go to the pool thread too:
+
+- `JSON_SETTINGS::formatFileContentsLater()` would hand over two immutable shared copies, of the loaded document and of
+  the store, and the list of paths to clear. The copies are kept between saves, and made again only when the live
+  document differs from them. An explicit save would go on merging directly, and keep nothing.
+- **It stays consistent.** Every setting is still read in one uninterrupted pass on the interface thread, at every save.
+  The pool thread sees only documents that nothing writes once they are made: a changed setting makes a new copy, and
+  an earlier task keeps its own. No signal says that something changed, so nothing depends on one being sent.
+- **The comparison must be stricter than JSON's own `==`**, which takes 1 for 1.0 and 0.0 for -0.0, though they are
+  laid out as different text. It must compare the types, and the sign of a zero.
+- A merge that throws on the pool thread falls back to the file on disk, as a failed layout does now.
+- **The cost** is two JSON documents kept in memory for each project, and a comparison and a copy at the first save
+  after a change, which has not been timed.
+
+A prototype took a further 0.09 to 0.11 ms off a gathering that began at 0.83 to 0.86 ms ("What to expect" has the
+figures).
 
 ## What arms a round
 
@@ -58,7 +81,7 @@ catches up a few seconds after an edit, the save waits for it, and the commit fo
 The save itself, the autosave timer's one dispatch on the interface thread that takes the snapshot, takes 3.3 to 4.2 ms
 on the board below with the processor near 4 GHz. At a low clock it is under a frame with almost no margin: the worst
 steady save measured was 16.49 ms at 1.15 GHz. The first save of a project with no history is over a frame once:
-18.49 ms at 1.21 GHz. Most of what remains is gathering the project file's settings (#620).
+18.49 ms at 1.21 GHz. Most of that is gathering the project file's settings, which #620 has since made shorter.
 
 **Windows 11, 6 cores and 12 threads, MSVC release build, the 89.6 MB board** (2026-12-11, #554). Seven runs, each one
 Board Setup opened and closed with OK (the whole board due again).
@@ -121,7 +144,22 @@ of a project with no history comes once per project; it took 28 ms before the re
 24 ms of it creating the repository. Scaling the saves linearly to 4.0 GHz gives 3.1 to 4.8 ms, but overstates those
 that ran at a low clock: the lower a save's clock, the higher its scaled time, because waits on memory do not shrink
 with the clock. What remains is the gathering of the project file's settings, spread over many settings with no one
-of them dominant; #620 tracks it.
+of them dominant; #620 took about two fifths off it (below).
+
+**The gathering alone, on an Apple M1 Pro** (2026-12-22, #620): the project file of the Jetson demo (47 KB), gathered
+over and over with no setting changed and no editor window, in a RelWithDebInfo build. Before and after ran in turn,
+in eight pairs at normal priority and six under the background policy, which keeps a process to the slow cores. The
+clock was not read. Each figure is the range over the runs; under the background policy the medians say more about the
+wait for a core than about the work, so the shortest gathering of each run is given.
+
+| | Before #620 | Each JSON setting made once, compared in place |
+|---|---|---|
+| Normal priority, median | 0.752 to 0.760 ms | 0.469 to 0.471 ms |
+| Slow cores, shortest | 2.207 to 2.213 ms | 1.342 to 1.352 ms |
+
+An earlier prototype that also merged on the pool thread (the next section), run on the same machine that day in six
+rounds beside other work: 0.827 to 0.856 ms before, 0.507 to 0.530 ms with the two changes above, and 0.416 to 0.429 ms
+with the merge moved as well. The Windows save at a low clock has not been measured again since #620.
 
 A restore of the autosave taken after the first edit wrote a file identical, byte for byte and with its CRLF line
 endings, to the file File > Save wrote; before the ninth step's changes and after them.

@@ -31,11 +31,15 @@
 #include <pcb_utils/board_test_utils.h>
 #include <pcb_marker.h>
 #include <pcb_track.h>
+#include <netclass.h>
 #include <pgm_base.h>
 #include <project.h>
+#include <project/net_settings.h>
 #include <project/project_file.h>
 #include <scoped_set_reset.h>
 #include <settings/common_settings.h>
+#include <settings/nested_settings.h>
+#include <settings/parameters.h>
 #include <settings/settings_manager.h>
 #include <tool/tool_manager.h>
 #include <tools/drc_tool.h>
@@ -47,6 +51,8 @@
 
 #include <algorithm>
 #include <atomic>
+#include <filesystem>
+#include <functional>
 #include <memory>
 #include <optional>
 #include <vector>
@@ -1414,6 +1420,99 @@ BOOST_AUTO_TEST_CASE( AKeptSnapshotCommitsTheSavedFileWhileTheBoardChanges )
 
     history.UnregisterSaver( &saverKeys[0] );
     history.UnregisterSaver( &saverKeys[1] );
+}
+
+
+/// Reaches the parameters and nested settings that a JSON_SETTINGS keeps to itself
+struct SETTINGS_ACCESS : public JSON_SETTINGS
+{
+    static const std::vector<PARAM_BASE*>& Params( const JSON_SETTINGS& aSettings )
+    {
+        return aSettings.*( &SETTINGS_ACCESS::m_params );
+    }
+
+    static const std::vector<NESTED_SETTINGS*>& Nested( const JSON_SETTINGS& aSettings )
+    {
+        return aSettings.*( &SETTINGS_ACCESS::m_nested_settings );
+    }
+};
+
+
+/**
+ * The history compares and stores each of the project's settings in one step (#620).  On a large project's file, every
+ * parameter must report and store what the two steps did.  What it stores is compared as text, as the file would hold
+ * it.
+ */
+BOOST_AUTO_TEST_CASE( EveryProjectSettingIsStoredInOneStepAsInTwo )
+{
+    const std::filesystem::path source = std::filesystem::path( KI_TEST::GetPcbnewTestDataDir() ) / ".." / ".." / ".."
+                                         / "demos" / "jetson-agx-thor-baseboard"
+                                         / "jetson-agx-thor-baseboard.kicad_pro";
+
+    KI_TEST::SCOPED_TEMP_DIR tempDir( wxS( "kicad_qa_history_one_step" ) );
+    const wxString           projectPath = tempDir.ChildPathStr( wxS( "p.kicad_pro" ) );
+
+    writeTextFile( projectPath, readTextFile( wxString::FromUTF8( source.string() ) ) );
+
+    SETTINGS_MANAGER    settingsManager;
+    SCOPED_PROJECT_LOAD project( settingsManager, projectPath );
+    BOARD               board;
+    board.SetProject( &settingsManager.Prj() );
+
+    PROJECT_FILE& projectFile = settingsManager.Prj().GetProjectFile();
+    int           compared = 0;
+    int           changed = 0;
+
+    std::function<void( JSON_SETTINGS& )> compareAll = [&]( JSON_SETTINGS& aSettings )
+    {
+        for( NESTED_SETTINGS* nested : SETTINGS_ACCESS::Nested( aSettings ) )
+            compareAll( *nested );
+
+        for( const PARAM_BASE* param : SETTINGS_ACCESS::Params( aSettings ) )
+        {
+            const std::string&                  path = param->GetJsonPath();
+            const std::optional<nlohmann::json> before = aSettings.GetJson( path );
+
+            const bool matchesFile = param->MatchesFile( aSettings );
+            param->Store( &aSettings );
+            const std::optional<nlohmann::json> inTwoSteps = aSettings.GetJson( path );
+
+            // A key the file did not have cannot be taken out again, so only its stored value is compared
+            if( before )
+                aSettings.Set<nlohmann::json>( path, *before );
+
+            const bool                          matched = param->StoreAndCompare( &aSettings );
+            const std::optional<nlohmann::json> inOneStep = aSettings.GetJson( path );
+
+            BOOST_TEST_CONTEXT( aSettings.GetFilename() << " " << path )
+            {
+                if( before )
+                    BOOST_CHECK_EQUAL( matched, matchesFile );
+
+                BOOST_REQUIRE_EQUAL( inOneStep.has_value(), inTwoSteps.has_value() );
+
+                if( inOneStep )
+                    BOOST_CHECK_EQUAL( inOneStep->dump(), inTwoSteps->dump() );
+            }
+
+            compared++;
+            changed += matchesFile ? 0 : 1;
+        }
+    };
+
+    compareAll( projectFile );
+    BOOST_CHECK_GT( compared, 100 );
+
+    // Again with settings that differ from the store: a net class and the board's rules
+    projectFile.NetSettings()->GetDefaultNetclass()->SetClearance( 123456 );
+    board.GetDesignSettings().m_MinClearance += 1000;
+    addViaStackPreset( board.GetDesignSettings(), wxS( "one step" ) );
+
+    changed = 0;
+    compareAll( projectFile );
+    BOOST_CHECK_GE( changed, 3 );
+
+    board.ClearProject();
 }
 
 BOOST_AUTO_TEST_SUITE_END()

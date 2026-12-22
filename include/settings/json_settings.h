@@ -206,6 +206,13 @@ public:
     std::optional<nlohmann::json> GetJson( const std::string& aPath ) const;
 
     /**
+     * #GetJson without the copy, for a value that is only looked at.
+     * @param aPath is a string containing one or more keys separated by '.'
+     * @return the object within this one, or nullptr if there is none.  Any change to these settings may end it.
+     */
+    const nlohmann::json* FindJson( const std::string& aPath ) const;
+
+    /**
      * Fetches a value from within the JSON document.
      * Will return an empty optional if the value is not found or a mismatching type.
      * @tparam ValueType is the type to cast to

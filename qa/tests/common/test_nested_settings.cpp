@@ -39,6 +39,7 @@
 #include <clocale>
 #include <fstream>
 #include <functional>
+#include <iterator>
 #include <string>
 #include <thread>
 
@@ -641,6 +642,136 @@ BOOST_AUTO_TEST_CASE( TextMadeLaterIsTheTextOfItsMoment )
     }
 
     std::setlocale( LC_NUMERIC, previous.c_str() );
+}
+
+
+// One JSON setting, whose getter counts its calls
+class COUNTING_JSON_SETTINGS : public JSON_SETTINGS
+{
+public:
+    COUNTING_JSON_SETTINGS( const nlohmann::json& aDefault, bool aResetIfMissing ) :
+            JSON_SETTINGS( "counting", SETTINGS_LOC::NONE, 0, false, false, false )
+    {
+        m_resetParamsIfMissing = aResetIfMissing;
+
+        m_params.emplace_back( new PARAM_LAMBDA<nlohmann::json>(
+                "group.value",
+                [this]()
+                {
+                    m_getterCalls++;
+                    return m_value;
+                },
+                [this]( const nlohmann::json& aJson )
+                {
+                    m_value = aJson;
+                },
+                aDefault ) );
+    }
+
+    /// The last one, as the base class registers its own first
+    const PARAM_BASE& Param() const { return *m_params.back(); }
+
+    nlohmann::json m_value;
+    int            m_getterCalls = 0;
+};
+
+
+// Comparing and storing in one step makes the value once, and otherwise does what MatchesFile and Store do (#620)
+BOOST_AUTO_TEST_CASE( StoreAndCompareMakesAJsonValueOnce )
+{
+    const nlohmann::json null;
+    const nlohmann::json emptyArray = nlohmann::json::array();
+    const nlohmann::json emptyObject = nlohmann::json::object();
+    const nlohmann::json list = { 1, 2.5, "three" };
+    const nlohmann::json otherList = { 1, 2.5, "four" };
+    const nlohmann::json map = { { "name", "power" }, { "clearance", 0.1524 } };
+
+    const nlohmann::json values[] = { null, emptyArray, emptyObject, list, otherList, map };
+
+    for( bool resetIfMissing : { false, true } )
+    {
+        for( const nlohmann::json& defaultValue : values )
+        {
+            for( const nlohmann::json& current : values )
+            {
+                // Each value in the file, and none
+                for( size_t stored = 0; stored <= std::size( values ); ++stored )
+                {
+                    COUNTING_JSON_SETTINGS inTwoSteps( defaultValue, resetIfMissing );
+                    COUNTING_JSON_SETTINGS inOneStep( defaultValue, resetIfMissing );
+
+                    for( COUNTING_JSON_SETTINGS* settings : { &inTwoSteps, &inOneStep } )
+                    {
+                        settings->m_value = current;
+
+                        if( stored < std::size( values ) )
+                            settings->Set<nlohmann::json>( "group.value", values[stored] );
+                    }
+
+                    const bool matchesFile = inTwoSteps.Param().MatchesFile( inTwoSteps );
+                    inTwoSteps.Param().Store( &inTwoSteps );
+
+                    BOOST_TEST_CONTEXT( "default " << defaultValue.dump() << ", current " << current.dump()
+                                                   << ", stored " << stored << ", reset " << resetIfMissing )
+                    {
+                        BOOST_CHECK_EQUAL( inOneStep.Param().StoreAndCompare( &inOneStep ), matchesFile );
+                        BOOST_CHECK_EQUAL( inOneStep.m_getterCalls, 1 );
+
+                        // Not FormatAsString, which stores again
+                        const nlohmann::json* storedInOneStep = inOneStep.FindJson( "group.value" );
+                        const nlohmann::json* storedInTwoSteps = inTwoSteps.FindJson( "group.value" );
+
+                        BOOST_REQUIRE( storedInOneStep && storedInTwoSteps );
+                        BOOST_CHECK_EQUAL( storedInOneStep->dump(), storedInTwoSteps->dump() );
+                    }
+                }
+            }
+        }
+    }
+}
+
+
+// A file with a plain value where the setting's parent should be: the value cannot be stored, and still counts as changed
+BOOST_AUTO_TEST_CASE( StoreAndCompareReportsAValueThatCannotBeStored )
+{
+    COUNTING_JSON_SETTINGS inTwoSteps( nlohmann::json(), true );
+    COUNTING_JSON_SETTINGS inOneStep( nlohmann::json(), true );
+
+    for( COUNTING_JSON_SETTINGS* settings : { &inTwoSteps, &inOneStep } )
+    {
+        settings->m_value = { 1, 2 };
+        settings->Set( "group", 5 );
+    }
+
+    BOOST_CHECK( !inTwoSteps.Param().MatchesFile( inTwoSteps ) );
+    BOOST_CHECK_NO_THROW( inTwoSteps.Param().Store( &inTwoSteps ) );
+
+    bool matches = true;
+    BOOST_CHECK_NO_THROW( matches = inOneStep.Param().StoreAndCompare( &inOneStep ) );
+    BOOST_CHECK( !matches );
+
+    for( const COUNTING_JSON_SETTINGS* settings : { &inTwoSteps, &inOneStep } )
+    {
+        const nlohmann::json* group = settings->FindJson( "group" );
+
+        BOOST_REQUIRE( group );
+        BOOST_CHECK_EQUAL( group->dump(), "5" );
+    }
+}
+
+
+BOOST_AUTO_TEST_CASE( FindJsonIsTheValueInTheStore )
+{
+    TEST_JSON_SETTINGS settings;
+    settings.Set<nlohmann::json>( "group.list", { 1, 2, 3 } );
+
+    const nlohmann::json* found = settings.FindJson( "group.list" );
+
+    BOOST_REQUIRE( found );
+    BOOST_CHECK( *found == *settings.GetJson( "group.list" ) );
+    BOOST_CHECK_EQUAL( found, settings.FindJson( "group.list" ) );
+    BOOST_CHECK( !settings.FindJson( "group.none" ) );
+    BOOST_CHECK( !settings.FindJson( "none.list" ) );
 }
 
 
