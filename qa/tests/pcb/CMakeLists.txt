@@ -200,6 +200,7 @@ set( QA_PCBNEW_SRCS
     test_pns_route_commit.cpp
     test_pns_clearance_cache.cpp
     test_pns_clearance_cache_choice.cpp
+    test_pns_shove_lost_via.cpp
     test_pns_sync_rules.cpp
     test_pns_via_layer_span.cpp
     test_variant.cpp
