@@ -328,6 +328,7 @@ set( QA_PCBNEW_SRCS
     drc/test_drc_skew_arc.cpp
     drc/test_drc_linewidth.cpp
     drc/test_drc_unconnected_items_exclusion_loss.cpp
+    drc/test_drc_unconnected_save.cpp
     drc/test_drc_via_dangling.cpp
     drc/test_drc_keepout_disallow.cpp
     drc/test_drc_netclass_literal.cpp
