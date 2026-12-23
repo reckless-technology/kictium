@@ -30,6 +30,7 @@
 
 #include <common/io/altium/altium_binary_parser.h>
 #include <io/altium/altium_writer_primitives.h>
+#include <io/altium/compound_file_writer.h>
 #include <compoundfilereader.h>
 #include <pcb/pcb_io/altium/altium_pcb_losses.h>
 #include <pcb/pcb_io/altium/altium_pcblib_writer.h>
@@ -65,6 +66,7 @@
 #include <cstring>
 #include <cstdlib>
 #include <fstream>
+#include <functional>
 #include <iostream>
 #include <map>
 #include <regex>
@@ -2617,74 +2619,321 @@ BOOST_AUTO_TEST_CASE( StringOfOneLineHasItsPositionForItsLocation )
 }
 
 
-/// A text of several lines was written with byte 240 set and the template's location, and Altium Designer 21.7.2 moved
-/// every such text to that point, about (0, -75 mil), where they lay on top of each other. It is now written as a
-/// string of one line is, flag clear and its position for its location, so Altium leaves it where it is. The reader
-/// takes the justification only when the flag is set, so the text comes back justified to the left, which is
-/// reported. Pinned as it is today: a text frame would keep the justification (#1022).
-BOOST_AUTO_TEST_CASE( TextOfSeveralLinesStaysWhereItIsAndLosesItsAlignment )
+/// A footprint named LINES whose one text reads \a aText, justified as given, at \a aDegrees
+static std::unique_ptr<FOOTPRINT> footprintWithLines( GR_TEXT_H_ALIGN_T aHorizontal, GR_TEXT_V_ALIGN_T aVertical,
+                                                      double aDegrees, const wxString& aText = wxS( "TWO\nLINES" ) )
 {
-    std::unique_ptr<FOOTPRINT> footprint = footprintWithText( wxS( "LINES" ), 0.0, false );
-    PCB_TEXT*                  text = nullptr;
+    std::unique_ptr<FOOTPRINT> footprint = footprintWithText( wxS( "LINES" ), aDegrees, false );
 
     for( BOARD_ITEM* item : footprint->GraphicalItems() )
     {
-        if( item->Type() == PCB_TEXT_T )
-            text = static_cast<PCB_TEXT*>( item );
-    }
-
-    BOOST_REQUIRE( text );
-    text->SetText( wxS( "TWO\nLINES" ) );
-    text->SetHorizJustify( GR_TEXT_H_ALIGN_CENTER );
-    text->SetTextThickness( 125000 ); // the reader's text has its pen set, which KiCad boxes apart from the default
-    const BOX2I ink = text->GetEffectiveTextShape()->BBox();
-
-    ALTIUM_PCBLIB_WRITER       writer;
-    const std::vector<uint8_t> bytes = writer.Serialize( { footprint.get() } );
-    ALTIUM_COMPOUND_FILE       file( bytes.data(), bytes.size() );
-
-    for( const RECORD& record : recordsOf( file, "LINES" ) )
-    {
-        if( record.m_type != 5 )
+        if( item->Type() != PCB_TEXT_T )
             continue;
 
-        const std::vector<uint8_t>& textBytes = record.m_blocks[0];
-        BOOST_REQUIRE_EQUAL( textBytes.size(), 252u );
-        BOOST_CHECK_EQUAL( textBytes[240], 0 );
-        BOOST_CHECK( std::equal( textBytes.begin() + 13, textBytes.begin() + 21, textBytes.begin() + 244 ) );
+        PCB_TEXT* text = static_cast<PCB_TEXT*>( item );
+        text->SetText( aText );
+        text->SetHorizJustify( aHorizontal );
+        text->SetVertJustify( aVertical );
+        text->SetTextThickness( 125000 );
     }
 
-    const auto found = writer.GetLosses().find(
-            wxS( "text of several lines aligned to the center or the right (comes back aligned to the left)" ) );
-    BOOST_REQUIRE( found != writer.GetLosses().end() );
-    BOOST_CHECK_EQUAL( found->second, 1 );
+    return footprint;
+}
 
-    std::vector<std::unique_ptr<FOOTPRINT>> footprints;
-    footprints.push_back( std::move( footprint ) );
-    std::vector<std::unique_ptr<FOOTPRINT>> reread = throughTheReader( footprints );
-    BOOST_REQUIRE_EQUAL( reread.size(), 1u );
 
-    int texts = 0;
+/// The library \a aLibrary with the first block of each text record of footprint \a aFootprint passed through
+/// \a aPatch, written as a new compound file
+static std::vector<uint8_t> withTextRecords( const std::vector<uint8_t>& aLibrary, const std::string& aFootprint,
+                                             const std::function<void( std::vector<uint8_t>& )>& aPatch )
+{
+    ALTIUM_COMPOUND_FILE           file( aLibrary.data(), aLibrary.size() );
+    const ALTIUM_AUTHORED::LISTING listing = ALTIUM_AUTHORED::ListingOf( file );
+    COMPOUND_FILE_WRITER           out;
 
-    for( BOARD_ITEM* item : reread[0]->GraphicalItems() )
+    for( const std::string& storage : listing.m_storages )
+        out.AddStorage( storage );
+
+    for( const std::string& stream : listing.m_streams )
     {
-        const EDA_TEXT* readText = dynamic_cast<const EDA_TEXT*>( item );
+        std::vector<uint8_t> bytes = ALTIUM_AUTHORED::StreamBytes( file, stream );
 
-        if( readText && readText->GetText().Contains( wxS( "LINES" ) ) )
+        if( stream == aFootprint + "/Data" )
         {
-            BOOST_CHECK_EQUAL( readText->GetHorizJustify(), GR_TEXT_H_ALIGN_LEFT );
+            std::vector<uint8_t> patched;
+            size_t               at = 0;
+            auto                 copyBlocks = [&]( int aCount, bool aIsText )
+            {
+                for( int i = 0; i < aCount; i++ )
+                {
+                    uint32_t             size = ALTIUM_AUTHORED::U32At( bytes, at );
+                    std::vector<uint8_t> block( bytes.begin() + at + 4, bytes.begin() + at + 4 + size );
+                    at += 4 + size;
 
-            // The block is where it was: its left edge, top and bottom. Its right edge is not compared: KiCad boxes the
-            // lines aligned to the left wider than the same lines centered
-            const BOX2I readInk = readText->GetEffectiveTextShape()->BBox();
-            BOOST_CHECK_LE( std::abs( readInk.GetLeft() - ink.GetLeft() ), TEXT_TOLERANCE );
-            BOOST_CHECK_LE( std::abs( readInk.GetTop() - ink.GetTop() ), TEXT_TOLERANCE );
-            BOOST_CHECK_LE( std::abs( readInk.GetBottom() - ink.GetBottom() ), TEXT_TOLERANCE );
-            texts++;
+                    if( aIsText && i == 0 )
+                        aPatch( block );
+
+                    for( int shift = 0; shift < 32; shift += 8 )
+                        patched.push_back( static_cast<uint8_t>( block.size() >> shift ) );
+
+                    patched.insert( patched.end(), block.begin(), block.end() );
+                }
+            };
+
+            copyBlocks( 1, false ); // the name
+
+            while( at < bytes.size() )
+            {
+                const int type = bytes[at++];
+                patched.push_back( static_cast<uint8_t>( type ) );
+                copyBlocks( type == 2 ? 6 : type == 5 ? 2 : 1, type == 5 );
+            }
+
+            bytes = patched;
+        }
+
+        out.AddStream( stream, bytes );
+    }
+
+    return out.ToBuffer();
+}
+
+
+/// The footprints of the library \a aBytes, read by the reader from a file
+static std::vector<std::unique_ptr<FOOTPRINT>> readLibrary( const std::vector<uint8_t>& aBytes, const wxString& aStem )
+{
+    wxFileName output = tempLibrary( aStem );
+
+    {
+        std::ofstream stream( output.GetFullPath().ToStdString(), std::ios::binary );
+        stream.write( reinterpret_cast<const char*>( aBytes.data() ), static_cast<std::streamsize>( aBytes.size() ) );
+    }
+
+    std::vector<std::unique_ptr<FOOTPRINT>> result = loadAll( output.GetFullPath() );
+    removeTemp( output );
+    return result;
+}
+
+
+/// The kinds of the texts of the one footprint of \a aFootprints that hold \a aPart, and the first of them
+static std::pair<std::vector<KICAD_T>, const BOARD_ITEM*>
+linesOf( const std::vector<std::unique_ptr<FOOTPRINT>>& aFootprints, const wxString& aPart = wxS( "LINES" ) )
+{
+    std::vector<KICAD_T> kinds;
+    const BOARD_ITEM*    first = nullptr;
+
+    BOOST_REQUIRE_EQUAL( aFootprints.size(), 1u );
+
+    for( BOARD_ITEM* item : aFootprints[0]->GraphicalItems() )
+    {
+        const EDA_TEXT* text = dynamic_cast<const EDA_TEXT*>( item );
+
+        if( text && text->GetText().Contains( aPart ) )
+        {
+            kinds.push_back( item->Type() );
+
+            if( !first )
+                first = item;
         }
     }
 
-    BOOST_CHECK_EQUAL( texts, 1 );
+    return { kinds, first };
+}
+
+
+/// Altium draws a string's line break as nothing, so a text of several lines came out on one row. Altium holds such a
+/// text as a text frame, which it makes of any string with a line break: byte 230 set, its lines broken by a carriage
+/// return and a line feed, its width and height those of its lines, its justification at 132 with byte 240 set, and
+/// its location the point of the frame the justification names (Altium Designer 21.7.2, #1022). The text is written
+/// so, and the reader makes a text of it again: its kind, lines, alignment, anchor and angle come back.
+BOOST_AUTO_TEST_CASE( TextOfSeveralLinesIsAFrameAndComesBackAsItWas )
+{
+    for( double degrees : { 0.0, 90.0 } )
+    {
+        for( GR_TEXT_H_ALIGN_T horizontal : { GR_TEXT_H_ALIGN_LEFT, GR_TEXT_H_ALIGN_CENTER, GR_TEXT_H_ALIGN_RIGHT } )
+        {
+            for( GR_TEXT_V_ALIGN_T vertical : { GR_TEXT_V_ALIGN_TOP, GR_TEXT_V_ALIGN_CENTER, GR_TEXT_V_ALIGN_BOTTOM } )
+            {
+                BOOST_TEST_CONTEXT( "horizontal " << static_cast<int>( horizontal ) << ", vertical "
+                                                  << static_cast<int>( vertical ) << ", " << degrees << " degrees" )
+                {
+                    std::unique_ptr<FOOTPRINT> footprint = footprintWithLines( horizontal, vertical, degrees );
+                    const PCB_TEXT*            text = nullptr;
+
+                    for( BOARD_ITEM* item : footprint->GraphicalItems() )
+                    {
+                        if( item->Type() == PCB_TEXT_T )
+                            text = static_cast<const PCB_TEXT*>( item );
+                    }
+
+                    BOOST_REQUIRE( text );
+
+                    // ALTIUM_TEXT_POSITION: left top 1 to right bottom 9, by column then row
+                    const int column = horizontal == GR_TEXT_H_ALIGN_LEFT     ? 0
+                                       : horizontal == GR_TEXT_H_ALIGN_CENTER ? 1
+                                                                              : 2;
+                    const int row = vertical == GR_TEXT_V_ALIGN_TOP ? 0 : vertical == GR_TEXT_V_ALIGN_CENTER ? 1 : 2;
+
+                    ALTIUM_PCBLIB_WRITER       writer;
+                    const std::vector<uint8_t> bytes = writer.Serialize( { footprint.get() } );
+                    ALTIUM_COMPOUND_FILE       file( bytes.data(), bytes.size() );
+                    int                        frames = 0;
+
+                    for( const RECORD& record : recordsOf( file, "LINES" ) )
+                    {
+                        if( record.m_type != 5 )
+                            continue;
+
+                        const std::vector<uint8_t>& frame = record.m_blocks[0];
+                        BOOST_REQUIRE_EQUAL( frame.size(), 252u );
+                        BOOST_CHECK_EQUAL( frame[230], 1 );
+                        BOOST_CHECK_EQUAL( frame[240], 1 );
+                        BOOST_CHECK_EQUAL( frame[132], 1 + 3 * column + row );
+                        BOOST_CHECK( textOf( record.m_blocks[1] ).find( "TWO\r\nLINES" ) != std::string::npos );
+                        frames++;
+                    }
+
+                    BOOST_CHECK_EQUAL( frames, 1 );
+                    BOOST_CHECK( textOf( ALTIUM_AUTHORED::StreamBytes( file, "LINES/WideStrings" ) )
+                                         .find( "=84,87,79,13,10,76" )
+                                 != std::string::npos );
+
+                    // The footprint's hidden reference and value are its only losses
+                    for( const auto& [reason, count] : writer.GetLosses() )
+                        BOOST_CHECK_EQUAL( reason, wxS( "hidden reference or value" ) );
+
+                    std::vector<std::unique_ptr<FOOTPRINT>> footprints;
+                    footprints.push_back( std::move( footprint ) );
+                    const std::vector<std::unique_ptr<FOOTPRINT>> reread = throughTheReader( footprints );
+                    auto [kinds, item] = linesOf( reread );
+                    const EDA_TEXT* back = dynamic_cast<const EDA_TEXT*>( item );
+
+                    BOOST_REQUIRE_EQUAL( kinds.size(), 1u );
+                    BOOST_CHECK_EQUAL( kinds[0], PCB_TEXT_T );
+                    BOOST_REQUIRE( back );
+                    BOOST_CHECK( back->GetText() == wxS( "TWO\nLINES" ) );
+                    BOOST_CHECK_EQUAL( back->GetHorizJustify(), horizontal );
+                    BOOST_CHECK_EQUAL( back->GetVertJustify(), vertical );
+                    BOOST_CHECK_EQUAL( back->GetTextAngle().AsDegrees(), degrees );
+
+                    BOOST_CHECK_MESSAGE( ( back->GetTextPos() - text->GetTextPos() ).EuclideanNorm() <= TEXT_TOLERANCE,
+                                         "anchor " << back->GetTextPos() << ", was " << text->GetTextPos() );
+                }
+            }
+        }
+    }
+}
+
+
+/// A frame is read as a text only when it is what Altium makes of a string with a line break: lines, no border, not
+/// inverted, and sized to its lines. Altium's own frame of "ALPHA\r\nBETA" at 62.992 mil (stroke 7.874 mil, serif) is
+/// 312.65 by 173.20 mil (21.7.2, #1022); one written with those numbers is read as a text. A frame twice the size of
+/// its lines, one with a margin, and a frame of one line were drawn by their author and stay text boxes. An inverted
+/// frame was never a text box (a text box cannot be knocked out) and is still read as a knocked-out text.
+BOOST_AUTO_TEST_CASE( OnlyAFrameOfTextLinesIsReadAsText )
+{
+    std::unique_ptr<FOOTPRINT> footprint = footprintWithLines( GR_TEXT_H_ALIGN_LEFT, GR_TEXT_V_ALIGN_CENTER, 0.0 );
+    const std::vector<uint8_t> bytes = ALTIUM_PCBLIB_WRITER().Serialize( { footprint.get() } );
+
+    auto putI32 = []( std::vector<uint8_t>& aBlock, size_t aAt, int32_t aValue )
+    {
+        for( int i = 0; i < 4; i++ )
+            aBlock[aAt + i] = static_cast<uint8_t>( static_cast<uint32_t>( aValue ) >> ( 8 * i ) );
+    };
+
+    auto i32At = []( const std::vector<uint8_t>& aBlock, size_t aAt )
+    {
+        return static_cast<int32_t>( ALTIUM_AUTHORED::U32At( aBlock, aAt ) );
+    };
+
+    struct VARIANT
+    {
+        const char*                                  m_name;
+        std::function<void( std::vector<uint8_t>& )> m_patch;
+        KICAD_T                                      m_kind;
+    };
+
+    // Altium's own frame of the same lines, in its units of 0.0001 mil
+    {
+        std::unique_ptr<FOOTPRINT> altiums =
+                footprintWithLines( GR_TEXT_H_ALIGN_LEFT, GR_TEXT_V_ALIGN_CENTER, 0.0, wxS( "ALPHA\nBETA" ) );
+        const std::vector<uint8_t> altiumBytes = ALTIUM_PCBLIB_WRITER().Serialize( { altiums.get() } );
+
+        const std::vector<std::unique_ptr<FOOTPRINT>> read =
+                readLibrary( withTextRecords( altiumBytes, "LINES",
+                                              [&]( std::vector<uint8_t>& aBlock )
+                                              {
+                                                  putI32( aBlock, 21, 629921 ); // height
+                                                  aBlock[25] = 3;               // serif
+                                                  putI32( aBlock, 36, 78740 );  // stroke
+                                                  putI32( aBlock, 124, 3126472 );
+                                                  putI32( aBlock, 128, 1731985 );
+                                              } ),
+                             wxS( "kictium_pcblib_frames" ) );
+        auto [kinds, item] = linesOf( read, wxS( "BETA" ) );
+
+        BOOST_REQUIRE_EQUAL( kinds.size(), 1u );
+        BOOST_CHECK_EQUAL( kinds[0], PCB_TEXT_T );
+    }
+
+    const VARIANT variants[] = { { "twice its lines",
+                                   [&]( std::vector<uint8_t>& aBlock )
+                                   {
+                                       putI32( aBlock, 124, 2 * i32At( aBlock, 124 ) );
+                                       putI32( aBlock, 128, 2 * i32At( aBlock, 128 ) );
+                                   },
+                                   PCB_TEXTBOX_T },
+                                 { "a margin",
+                                   [&]( std::vector<uint8_t>& aBlock )
+                                   {
+                                       putI32( aBlock, 111, 100000 ); // 10 mil
+                                   },
+                                   PCB_TEXTBOX_T },
+                                 { "inverted",
+                                   [&]( std::vector<uint8_t>& aBlock )
+                                   {
+                                       aBlock[43] = 1;  // TrueType, at both places the reader reads it: it
+                                       aBlock[160] = 1; // drops a stroke text's inversion, as Altium does
+                                       aBlock[110] = 1; // inverted
+                                   },
+                                   PCB_TEXT_T } };
+
+    for( const VARIANT& variant : variants )
+    {
+        BOOST_TEST_CONTEXT( variant.m_name )
+        {
+            const std::vector<std::unique_ptr<FOOTPRINT>> read =
+                    readLibrary( withTextRecords( bytes, "LINES", variant.m_patch ), wxS( "kictium_pcblib_frames" ) );
+            auto [kinds, item] = linesOf( read );
+
+            BOOST_REQUIRE_EQUAL( kinds.size(), 1u );
+            BOOST_CHECK_EQUAL( kinds[0], variant.m_kind );
+
+            if( std::string( variant.m_name ) == "inverted" )
+                BOOST_CHECK( item->IsKnockout() );
+        }
+    }
+
+    // A frame of one line
+    std::unique_ptr<FOOTPRINT> single = footprintWithText( wxS( "LINES" ), 0.0, false );
+
+    for( BOARD_ITEM* item : single->GraphicalItems() )
+    {
+        if( item->Type() == PCB_TEXT_T )
+            static_cast<PCB_TEXT*>( item )->SetText( wxS( "ONE LINES" ) );
+    }
+
+    const std::vector<uint8_t>                    singleBytes = ALTIUM_PCBLIB_WRITER().Serialize( { single.get() } );
+    const std::vector<std::unique_ptr<FOOTPRINT>> read =
+            readLibrary( withTextRecords( singleBytes, "LINES",
+                                          []( std::vector<uint8_t>& aBlock )
+                                          {
+                                              aBlock[230] = 1;
+                                          } ),
+                         wxS( "kictium_pcblib_frames" ) );
+    auto [kinds, item] = linesOf( read );
+
+    BOOST_REQUIRE_EQUAL( kinds.size(), 1u );
+    BOOST_CHECK_EQUAL( kinds[0], PCB_TEXTBOX_T );
 }
 
 
