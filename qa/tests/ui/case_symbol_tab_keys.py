@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+# This program source code file is part of Kictium, a free EDA CAD application derived from KiCad.
+#
+# Copyright Reckless Technology.
+#
+# This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public
+# License as published by the Free Software Foundation, version 3 of the License.
+#
+# This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied
+# warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+# details.
+#
+# You should have received a copy of the GNU General Public License along with this program.  If not, see
+# <https://www.gnu.org/licenses/>.
+#
+# SPDX-License-Identifier: GPL-3.0-only
+"""
+The symbol editor's tab keys (#1052), pinned ahead of #1028 and of #917's slice for this editor. Three symbols are open,
+each in a tab of its own: 74LS125, BC237 and BC307, the last one active. Ctrl+Tab goes to the tab used last (BC237), and
+pressed again comes back to BC307. Ctrl+Shift+Tab goes the other way round the order of use, to 74LS125. Ctrl+W then
+closes that tab, and the two left still step.
+
+It takes three tabs: with two, both keys go to the other tab, so neither a lost Shift nor swapped directions would show.
+With three, only the tab used last comes back on a second press, and only the other direction finds the third tab.
+
+A symbol opened from the SCH Library panel takes over the tab of the one opened before it until that tab is made
+permanent, by a double-click on it: its name turns from italic to upright. The window's title does not name the symbol,
+so the tab strip shows which tab is active. It is compared between captures of this run: there is no reference picture.
+"""
+
+import os
+import sys
+
+sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
+
+import kicad_ui_harness as harness
+from ui_common.symbol_editor import POINTER_REST, open_symbol_editor
+
+# The tab strip: the rows just above the canvas, as in the schematic editor, and wide enough for the three tabs
+STRIP_HEIGHT = 32
+STRIP_WIDTH = 480
+
+# On the names of the first two tabs, from the strip's left end and top edge
+FIRST_TAB = ( 40, 17 )
+SECOND_TAB = ( 128, 17 )
+
+# In the SCH Library panel: the rows of the symbols to open beside 74LS125, which the editor opens with
+BC237_ROW = ( 60, 820 )
+BC307_ROW = ( 60, 845 )
+
+
+def case( session, arguments ):
+    open_symbol_editor( session )
+
+    canvas_x, canvas_y, _, _ = session.canvas_rectangle()
+    strip_x, strip_y = canvas_x, canvas_y - STRIP_HEIGHT
+    strip = ( strip_x, strip_y, STRIP_WIDTH, STRIP_HEIGHT )
+
+    def settled( name ):
+        # A tab under the pointer is drawn differently
+        session.move( *POINTER_REST )
+        session.wait_input_handled()
+        return session.capture( name, strip )
+
+    def open_symbol( row, name ):
+        before = settled( 'before_' + name )
+        session.click( *row )
+        session.wait_for_change( strip, before )
+        return settled( name + '_open' )
+
+    def make_permanent( tab ):
+        session.double_click( strip_x + tab[0], strip_y + tab[1] )
+        session.move( *POINTER_REST )
+        session.wait_idle()
+
+    def press( key, name ):
+        before = settled( 'before_' + name )
+        session.key( key )
+        session.wait_for_change( strip, before )
+        return settled( name )
+
+    def is_same( first, second ):
+        return not session.pictures_differ( first, second )
+
+    make_permanent( FIRST_TAB )
+    preview = open_symbol( BC237_ROW, 'bc237' )
+    make_permanent( SECOND_TAB )
+    session.wait_for_change( strip, preview )
+    third = open_symbol( BC307_ROW, 'bc307' )
+
+    # Ctrl+Tab goes to the tab used last, so a second press comes back
+    second = press( 'ctrl+Tab', 'after_ctrl_tab' )
+    session.check( is_same( third, press( 'ctrl+Tab', 'after_second_ctrl_tab' ) ),
+                   'Ctrl+Tab twice did not come back to the tab it started from' )
+
+    # Ctrl+Shift+Tab goes the other way round, to the tab used longest ago
+    first = press( 'ctrl+shift+Tab', 'after_ctrl_shift_tab' )
+    session.check( not is_same( first, second ), 'Ctrl+Shift+Tab went to the same tab as Ctrl+Tab' )
+
+    # Ctrl+W closes the active tab, and the two left step to and fro
+    closed = press( 'ctrl+w', 'after_ctrl_w' )
+    session.check( not any( is_same( closed, before ) for before in ( first, second, third ) ),
+                   'Ctrl+W left the three tabs open' )
+    press( 'ctrl+Tab', 'after_close_ctrl_tab' )
+    session.check( is_same( closed, press( 'ctrl+Tab', 'after_close_second_ctrl_tab' ) ),
+                   'with two tabs left, Ctrl+Tab twice did not come back to the tab it started from' )
+
+
+if __name__ == '__main__':
+    sys.exit( harness.run_case( case, 'symbol_tab_keys' ) )
