@@ -15,10 +15,14 @@
 #
 # SPDX-License-Identifier: GPL-3.0-only
 """
-Ctrl chords and letters act with the focus off the canvas (#480), as in Altium, whose shortcuts work wherever the focus
-is in the document window. With the focus on a tab of the Appearance panel, Ctrl+Z undoes an alignment and the
+Ctrl chords and letters act after a click off the canvas (#480), as in Altium, whose shortcuts work wherever the focus
+is in the document window. After a click on a tab of the Appearance panel, Ctrl+Z undoes an alignment and the
 E G R sequence aligns again; with the focus on the document's tab, Ctrl+Z undoes it once more. Typed into the Search
 panel's text box, a letter stays the box's: Q fills it and does not toggle the units.
+
+The Appearance panel gives the focus back to the canvas after that click (#1032), so its keys are typed on the canvas,
+and Ctrl+Z and Ctrl+B are menu accelerators, which act wherever the focus is. The letters that need the frame's own key
+handler are in ui_tab_strip_keys (#1054).
 """
 
 import os
@@ -28,7 +32,7 @@ sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
 import kicad_ui_harness as harness
 
-APPEARANCE_TAB = ( 1100, 145 )    # the Layers tab of the Appearance panel, a control that takes the focus without changing anything
+APPEARANCE_TAB = ( 1100, 145 )    # the Layers tab of the Appearance panel, the one already shown
 
 
 # The message line at the board's top left names the selected item, which an undo deselects
@@ -65,7 +69,7 @@ def case( session, arguments ):
     session.wait_for_change( board, aligned )
     undone = board_picture_cleared( 'undone_on_canvas' )
 
-    # The same again with the focus on a tab of the Appearance panel, off the canvas; the pointer stays over the panel
+    # The same again after a click on a tab of the Appearance panel; the pointer stays over the panel
     session.key( 'ctrl+b' )
     session.key( 'ctrl+shift+l' )
     aligned = board_picture( 'aligned_again' )
