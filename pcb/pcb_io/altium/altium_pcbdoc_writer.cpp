@@ -1148,11 +1148,14 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
                             return header.Data();
                         }() );
 
+        // The seed of the board's identifiers
+        const std::string boardSeed =
+                "board" + std::to_string( netNames.size() ) + "/" + std::to_string( componentCount );
+
         {
             BYTES             header;
             const std::string title = "PCB 6.0 Binary File";
-            const std::string guid =
-                    guidText( "board" + std::to_string( netNames.size() ) + "/" + std::to_string( componentCount ) );
+            const std::string guid = guidText( boardSeed );
             header.U32( 19 ).U8( 19 );
             header.Raw( reinterpret_cast<const uint8_t*>( title.data() ), title.size() );
             header.F64( 5.01 );
@@ -1269,11 +1272,12 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
         addStream( "UnionNames", 1, BYTES().U32( 0 ).Data() );
         addStream( "BoardRegions", boardRegionCount, boardRegion.Data() );
 
+        // The pad and via library and its cache: Altium names each <Local> and gives each a GUID of its own
         for( const char* name : { "PadViaLibrary", "PadViaLibraryCache" } )
         {
             addStream( name, 0,
-                       propertyBlock( "|PADVIALIBRARY.LIBRARYID={00000000-0000-0000-0000-000000000000}"
-                                      "|PADVIALIBRARY.LIBRARYNAME=|PADVIALIBRARY.DISPLAYUNITS=1" ) );
+                       propertyBlock( "|PADVIALIBRARY.LIBRARYID=" + guidText( boardSeed + "/" + name )
+                                      + "|PADVIALIBRARY.LIBRARYNAME=<Local>|PADVIALIBRARY.DISPLAYUNITS=1" ) );
         }
 
         return file.ToBuffer();
