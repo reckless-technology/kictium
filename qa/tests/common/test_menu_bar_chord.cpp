@@ -73,7 +73,7 @@ BOOST_AUTO_TEST_CASE( AChordGoesWhereATypedOneDoes )
 
     const ROW rows[] = {
         { "nothing, or a button", CONTROL_KEEPS::NO_KEYS, TARGET::CANVAS_TOOLS, TARGET::CANVAS_TOOLS },
-        { "a list", CONTROL_KEEPS::NAVIGATION, TARGET::CONTROL, TARGET::CONTROL },
+        { "a list", CONTROL_KEEPS::LIST_KEYS, TARGET::CONTROL, TARGET::CONTROL },
         { "a text box", CONTROL_KEEPS::TYPED_TEXT, TARGET::CONTROL, TARGET::CONTROL },
         { "the property grid", CONTROL_KEEPS::PROPERTY_GRID_KEYS, TARGET::CANVAS_TOOLS, TARGET::CONTROL },
     };

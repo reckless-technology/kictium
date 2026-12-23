@@ -144,9 +144,8 @@ enum class CONTROL_KIND
  * What each kind of control does with the keys and the focus. This is the one place that says so: the functions below
  * and the tool dispatcher read it.
  *
- * The columns disagree for a list control, a tree, a grid and a property grid: in a panel of the board and schematic
- * editors they keep their keys (#doesKeepKeysInside), and where the dispatcher alone decides, as in the footprint and
- * symbol editors, they do not (#isInputControl).
+ * The columns disagree for a list control, a tree, a grid and a property grid: the key router leaves them their keys
+ * (#doesKeepKeysInside), and where the tool dispatcher alone decides they do not keep them (#isInputControl).
  */
 struct CONTROL_TRAITS
 {

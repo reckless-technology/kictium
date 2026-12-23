@@ -15,26 +15,22 @@
 #
 # SPDX-License-Identifier: GPL-3.0-only
 """
-What a Ctrl chord and a plain letter do in the footprint editor with the focus in the PCB Library panel (#917, route
-B6), pinned as main has them today so that the key router's slice for this editor cannot change them unseen.
+What the keys do in the footprint editor with the focus in the PCB Library panel (#917, route B6). The key router
+decides, as in the board and schematic editors:
 
-The footprint editor binds the tool dispatcher to its own frame, so a key from anywhere in it reaches the dispatcher
-ahead of the frame's other handlers, filtered only by the dispatcher's own test of the focused control. Today:
-
-- With the focus on the Footprints list, the dispatcher does not count the control as one that keeps keys: Left moves
-  the editor's cursor (the status bar's coordinates change), Ctrl+A reaches the editor's Select All (the Properties
-  panel says "22 objects selected" for the open footprint) and Q reaches Toggle Units (the status bar's unit changes).
-  Left is the key that pins the route: Q and Ctrl+A are menu accelerators too, so they arrive without it. By the design
-  of #917 the board and schematic editors keep such keys for a grid; this editor's different route is the one intended
-  behavior change of the key router (slice 5), and this case is what that slice's change shows against.
+- With the focus on the Footprints list, the list keeps the keys that move in it: Left does not move the editor's cursor
+  (the status bar's coordinates do not change), and Down chooses the next footprint. Left is the key that pins the
+  route: until #917 the editor bound the tool dispatcher to its own frame, which took it.
+- Q still reaches Toggle Units (the status bar's unit changes) and Ctrl+A the editor's Select All (the Properties panel
+  says "22 objects selected" for the open footprint): both are menu accelerators.
 - With the focus in the Mask box, a text box, the keys are the box's: letters are typed into it, Ctrl+A selects its
   text and selects nothing on the canvas, and a letter replaces the selected text instead of toggling the units.
 
 The pointer rests off the canvas while the keys are typed: the canvas takes the focus from a list when the pointer
 enters it (#1032).
 
-The state is read from the Properties panel's heading, the status bar's coordinates and unit and the Mask box, compared
-between captures of this run: there is no reference picture.
+The state is read from the Properties panel's heading, the status bar's coordinates and unit, the Footprints list and
+the Mask box, compared between captures of this run: there is no reference picture.
 """
 
 import os
@@ -52,6 +48,9 @@ HEADING = ( 1300, 66, 300, 44 )
 COORDINATES = ( 500, 976, 250, 24 )
 UNIT = ( 1100, 976, 200, 24 )
 MASK_BOX = ( 46, 364, 200, 34 )
+
+# The four rows of the Footprints list
+LIST_ROWS = ( 0, 556, 252, 100 )
 
 # The first two rows of the Footprint Primitives grid, pads 1 and 2: a click on the row already chosen selects nothing
 PRIMITIVE_ROWS = ( editor.FIRST_PRIMITIVE_ROW, ( 60, 796 ) )
@@ -93,11 +92,17 @@ def case( session, arguments ):
     session.wait_for_change( HEADING, pad )
     selected_all = settled( 'list_ctrl_a', HEADING )
 
-    # Left, which is in no menu, reaches the editor's tool by the frame's own route and moves the cursor. It comes last:
-    # it also moves the pointer onto the canvas, which then takes the focus
+    # Left and Down, which are in no menu, are the list's: the cursor stays, and Down chooses the next footprint. Down
+    # comes second, so that its change also shows that the list still has the focus after Left
     coordinates = settled( 'coordinates_before_left', COORDINATES )
+    rows = settled( 'rows_before_down', LIST_ROWS )
     session.key( 'Left', refocus = False )
-    session.wait_for_change( COORDINATES, coordinates )
+    session.check( is_same( coordinates, settled( 'coordinates_after_left', COORDINATES ) ),
+                   'Left on the Footprints list moved the cursor' )
+    session.key( 'Down', refocus = False )
+    session.wait_for_change( LIST_ROWS, rows )
+    session.check( is_same( coordinates, settled( 'coordinates_after_down', COORDINATES ) ),
+                   'Down on the Footprints list moved the cursor' )
 
     # The focus in the Mask box: a pad is selected again first, so that a chord reaching the canvas shows
     pad = select_pad( 1, 'pad_selected_again' )

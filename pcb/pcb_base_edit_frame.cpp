@@ -339,7 +339,7 @@ bool PCB_BASE_EDIT_FRAME::TryBefore( wxEvent& aEvent )
     {
         // Ctrl+Tab and Ctrl+Shift+Tab belong to the document (or footprint) tabs in a frame that has them, whatever the
         // frame's active state or the timing of the key-state query: only the Appearance panel keeps them, for its
-        // layer-preset cycle. The tabs' own key hooks run after this, so leave the event alone for them. Frames
+        // layer-preset cycle. The key router steps the tabs after this, so leave the event alone for it. Frames
         // without tabs keep the layer-preset and viewport switchers as before.
         if( DocumentTabsOwnTabKey( ownsDocumentTabKeys(), isFocusInAppearancePanel() )
             && wxGetKeyState( PRESET_SWITCH_KEY ) )

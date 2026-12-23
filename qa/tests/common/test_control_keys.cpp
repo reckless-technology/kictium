@@ -209,9 +209,9 @@ BOOST_FIXTURE_TEST_CASE( EachControlIsOfItsKind, CONTROLS_FIXTURE,
 
             // These keep their keys in a panel, but neither the focus against the canvas nor the dispatcher's keys
             { "list control", new wxListCtrl( panel, wxID_ANY ), KIND::LIST_CONTROL, false, false, true,
-              KEEPS::NAVIGATION },
-            { "tree", new wxTreeCtrl( panel, wxID_ANY ), KIND::TREE, false, false, true, KEEPS::NAVIGATION },
-            { "grid", new wxGrid( panel, wxID_ANY ), KIND::GRID, false, false, true, KEEPS::NAVIGATION },
+              KEEPS::LIST_KEYS },
+            { "tree", new wxTreeCtrl( panel, wxID_ANY ), KIND::TREE, false, false, true, KEEPS::LIST_KEYS },
+            { "grid", new wxGrid( panel, wxID_ANY ), KIND::GRID, false, false, true, KEEPS::LIST_KEYS },
             { "data view", new wxDataViewCtrl( panel, wxID_ANY ), KIND::DATA_VIEW, false, false, true,
               KEEPS::NAVIGATION },
             { "property grid", propertyGrid, KIND::PROPERTY_GRID, false, false, true, KEEPS::PROPERTY_GRID_KEYS },
@@ -230,13 +230,16 @@ BOOST_FIXTURE_TEST_CASE( AWindowInsideAControlIsJudgedByBoth, CONTROLS_FIXTURE,
     using KEEPS = CONTROL_KEEPS;
 
     check( {
-            { "a grid's own window", grid->GetGridWindow(), KIND::OTHER, false, false, true, KEEPS::NAVIGATION },
+            { "a grid's own window", grid->GetGridWindow(), KIND::OTHER, false, false, true, KEEPS::LIST_KEYS },
             { "a grid's text editor", new wxTextCtrl( grid, wxID_ANY ), KIND::TEXT_BOX, true, true, true,
               KEEPS::TYPED_TEXT },
 
             // Alone it passes the letters on; in a grid they are the grid's
             { "a grid's check box", new wxCheckBox( grid, wxID_ANY, wxS( "C" ) ), KIND::CHECK_BOX, true, false, true,
-              KEEPS::NAVIGATION },
+              KEEPS::LIST_KEYS },
+
+            // A letter chooses one of its entries, so it is not passed on where a list's is
+            { "a grid's choice", new wxChoice( grid, wxID_ANY ), KIND::CHOICE, true, false, true, KEEPS::NAVIGATION },
 
             // As the main window of a data view that wxWidgets draws
             { "a window in a data view", new wxWindow( dataView, wxID_ANY ), KIND::OTHER, true, false, true,

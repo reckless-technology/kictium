@@ -490,13 +490,11 @@ protected:
 
     void centerItemIdleHandler( wxIdleEvent& aEvent );
 
-    /**
-     * Cycle footprint tabs from the CHAR_HOOK stream, since GTK cannot register WXK_TAB as a menu
-     * accelerator.
-     *
-     * Yields to the appearance panel's preset cycle when that panel holds focus.
-     */
-    void OnTabCharHook( wxKeyEvent& aEvent );
+    TOOLS_HOLDER* GetShownToolsHolder() const override;
+
+    void addTabKeyFacts( FRAME_FACTS& aFacts ) const override;
+    bool doListsPassLetters() const override { return true; }
+    void doTabKey( const KEY_ROUTE& aRoute ) override;
 
     bool ownsDocumentTabKeys() const override { return m_tabsPanel != nullptr; }
 

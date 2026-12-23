@@ -1616,7 +1616,13 @@ void EDA_DRAW_FRAME::onRoutedKey( wxKeyEvent& aEvent )
     FRAME_FACTS frame;
     frame.panelFocusHotKey = ACTIONS::switchPanelFocus.GetHotKey();
     frame.hasShownViewTools = shownView && shownView->GetToolDispatcher();
-    frame.isDrawingCanvasShown = m_toolDispatcher && GetCanvas() && GetCanvas()->IsShownOnScreen();
+    frame.isDrawingCanvasShown = m_toolDispatcher && shownView == this;
+    frame.doListsPassLetters = doListsPassLetters();
+
+#ifdef __WXMAC__
+    frame.isTabModifierPhysicalCtrl = true;
+#endif
+
     addTabKeyFacts( frame );
 
     const KEY_ROUTE route = KEY_ROUTER::Route( KEY_PRESS::FromEvent( aEvent ), focus, frame );

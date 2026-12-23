@@ -27,6 +27,7 @@
 #include <sch_render_settings.h>
 #include <symbol_edit_frame.h>
 
+#include <key_router.h>
 #include <kidialog.h>
 #include <lib_symbol.h>
 #include <lib_symbol_library_manager.h>
@@ -233,33 +234,33 @@ void SYMBOL_EDIT_FRAME::activateSymbolTab( SYMBOL_EDITOR_TAB_CONTEXT* aContext )
 }
 
 
-void SYMBOL_EDIT_FRAME::OnTabCharHook( wxKeyEvent& aEvent )
+TOOLS_HOLDER* SYMBOL_EDIT_FRAME::GetShownToolsHolder() const
 {
-    // Only plain Ctrl+Tab and Ctrl+Shift+Tab are ours; anything else falls through.
-    const bool isTab = aEvent.GetKeyCode() == WXK_TAB;
-    const bool ctrlOnly = aEvent.ControlDown() && !aEvent.AltDown() && !aEvent.MetaDown();
+    // The canvas is hidden while no symbol is open, and New Symbol, say, works then too
+    return const_cast<SYMBOL_EDIT_FRAME*>( this );
+}
 
-    // Ctrl+W closes the active tab while tabs are open, else falls through to close-window.  The
-    // keycode arrives as 'W' or the control char 0x17 depending on platform, so accept both.
-    const int  keyCode = aEvent.GetKeyCode();
-    const bool isCtrlW = ctrlOnly && !aEvent.ShiftDown() && ( keyCode == 'W' || keyCode == ( 'W' - '@' ) );
 
-    if( isCtrlW && m_tabsPanel->Model().Entries().size() >= 1 )
-    {
-        // Route through CloseTab so the unsaved-changes prompt still runs.
+void SYMBOL_EDIT_FRAME::addTabKeyFacts( FRAME_FACTS& aFacts ) const
+{
+    if( !m_tabsPanel )
+        return;
+
+    aFacts.hasDocumentTabs = true;
+
+    // With no tab open, Ctrl+W is File > Close
+    if( !m_tabsPanel->Model().Entries().empty() )
+        aFacts.closeTabKey = CLOSE_TAB_KEY::CTRL_W;
+}
+
+
+void SYMBOL_EDIT_FRAME::doTabKey( const KEY_ROUTE& aRoute )
+{
+    // Through CloseTab, so that the unsaved-changes prompt runs
+    if( aRoute.target == KEY_ROUTE::TARGET::CLOSE_TAB )
         m_tabsPanel->CloseTab( m_tabsPanel->GetActiveTab() );
-        return;
-    }
-
-    if( !isTab || !ctrlOnly )
-    {
-        aEvent.Skip();
-        return;
-    }
-
-    stepDocumentTab( !aEvent.ShiftDown() );
-
-    // Consume the event so GTK's default Tab focus-traversal does not also run.
+    else
+        stepDocumentTab( aRoute.target == KEY_ROUTE::TARGET::NEXT_TAB );
 }
 
 

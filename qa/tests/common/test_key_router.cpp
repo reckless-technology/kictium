@@ -121,8 +121,18 @@ FRAME_FACTS symbolEditor()
 {
     FRAME_FACTS frame = boardEditor();
     frame.closeTabKey = CLOSE_TAB_KEY::CTRL_W;
+    frame.doListsPassLetters = true;
     frame.canSwitchLayerPresets = false;
     frame.canSwitchViewports = false;
+    return frame;
+}
+
+
+FRAME_FACTS footprintEditor()
+{
+    FRAME_FACTS frame = boardEditor();
+    frame.closeTabKey = CLOSE_TAB_KEY::CTRL_W;
+    frame.doListsPassLetters = true;
     return frame;
 }
 
@@ -253,10 +263,18 @@ BOOST_AUTO_TEST_CASE( EachEditorHasItsOwnKeyToCloseATab )
     BOOST_TEST( targetOf( press( 'W' ), inPanel(), symbolEditor() ) == TARGET::CANVAS_TOOLS );
     BOOST_TEST( targetOf( press( WXK_F4, "C" ), inPanel(), symbolEditor() ) == TARGET::SHOWN_VIEW_TOOLS );
 
-    // With no tab open the key closes nothing
-    FRAME_FACTS withoutTab = symbolEditor();
-    withoutTab.closeTabKey = CLOSE_TAB_KEY::NO_KEY;
-    BOOST_TEST( targetOf( press( 'W', "C" ), onCanvas(), withoutTab ) == TARGET::NOT_ROUTED );
+    BOOST_TEST( targetOf( press( 'W', "C" ), inPanel( CONTROL_KEEPS::TYPED_TEXT ), footprintEditor() )
+                == TARGET::CLOSE_TAB );
+    BOOST_TEST( targetOf( press( 'W', "C" ), inAppearancePanel(), footprintEditor() ) == TARGET::CLOSE_TAB );
+
+    // With no tab open the key closes no tab, and is left to File > Close
+    for( FRAME_FACTS withoutTab : { symbolEditor(), footprintEditor() } )
+    {
+        withoutTab.closeTabKey = CLOSE_TAB_KEY::NO_KEY;
+        BOOST_TEST( targetOf( press( 'W', "C" ), onCanvas(), withoutTab ) == TARGET::NOT_ROUTED );
+        BOOST_TEST( targetOf( press( 'W', "C" ), inPanel( CONTROL_KEEPS::NAVIGATION ), withoutTab )
+                    == TARGET::CONTROL );
+    }
 }
 
 
@@ -337,6 +355,7 @@ BOOST_AUTO_TEST_CASE( EachKindOfControlKeepsItsKeys )
         { CONTROL_KEEPS::TYPED_TEXT, TARGET::CONTROL, TARGET::CONTROL, TARGET::CONTROL, TARGET::CONTROL },
         { CONTROL_KEEPS::TEXT_TO_READ, TARGET::CONTROL, TARGET::CONTROL, TARGET::CONTROL, TARGET::SHOWN_VIEW_TOOLS },
         { CONTROL_KEEPS::NAVIGATION, TARGET::CONTROL, TARGET::CONTROL, TARGET::CONTROL, TARGET::SHOWN_VIEW_TOOLS },
+        { CONTROL_KEEPS::LIST_KEYS, TARGET::CONTROL, TARGET::CONTROL, TARGET::CONTROL, TARGET::SHOWN_VIEW_TOOLS },
         { CONTROL_KEEPS::PROPERTY_GRID_KEYS, TARGET::CONTROL, TARGET::CANVAS_TOOLS, TARGET::CONTROL,
           TARGET::SHOWN_VIEW_TOOLS },
     };
@@ -351,6 +370,55 @@ BOOST_AUTO_TEST_CASE( EachKindOfControlKeepsItsKeys )
             BOOST_TEST( targetOf( press( 'Z', "C" ), focus, boardEditor() ) == row.undo );
             BOOST_TEST( targetOf( press( 'C', "C" ), focus, boardEditor() ) == row.copy );
             BOOST_TEST( targetOf( press( WXK_F5 ), focus, boardEditor() ) == row.functionKey );
+        }
+    }
+}
+
+
+BOOST_AUTO_TEST_CASE( AListKeepsTheKeysThatMoveInIt )
+{
+    // The library lists of the footprint and symbol editors: these keys moved the canvas cursor, or deleted or canceled
+    // on the canvas, before the editors asked the router (#917)
+    for( const FRAME_FACTS& frame : { boardEditor(), footprintEditor(), symbolEditor() } )
+    {
+        for( int keyCode : { WXK_LEFT, WXK_RIGHT, WXK_UP, WXK_DOWN, WXK_DELETE, WXK_ESCAPE, WXK_RETURN } )
+        {
+            BOOST_TEST_CONTEXT( "key " << keyCode )
+            {
+                BOOST_TEST( targetOf( press( keyCode ), inPanel( CONTROL_KEEPS::LIST_KEYS ), frame )
+                            == TARGET::CONTROL );
+            }
+        }
+    }
+}
+
+
+// Jonny's decision of 2026-12-23 (#917): T Z starts from a library list, as it always has
+BOOST_AUTO_TEST_CASE( AListPassesLettersOnlyInTheFootprintAndSymbolEditors )
+{
+    const FOCUS_FACTS inList = inPanel( CONTROL_KEEPS::LIST_KEYS );
+
+    for( int keyCode : { 'T', 'Z', '0', '9' } )
+    {
+        BOOST_TEST_CONTEXT( "key " << keyCode )
+        {
+            BOOST_TEST( targetOf( press( keyCode ), inList, footprintEditor() ) == TARGET::CANVAS_TOOLS );
+            BOOST_TEST( targetOf( press( keyCode ), inList, symbolEditor() ) == TARGET::CANVAS_TOOLS );
+            BOOST_TEST( targetOf( press( keyCode ), inList, boardEditor() ) == TARGET::CONTROL );
+        }
+    }
+
+    for( const FRAME_FACTS& frame : { footprintEditor(), symbolEditor() } )
+    {
+        // Only a plain one
+        for( const char* modifiers : { "S", "C", "A", "M", "P" } )
+            BOOST_TEST( targetOf( press( 'T', modifiers ), inList, frame ) == TARGET::CONTROL );
+
+        // Only from a list: a choice, a text box and the property grid use the letters themselves
+        for( CONTROL_KEEPS keeps : { CONTROL_KEEPS::NAVIGATION, CONTROL_KEEPS::TYPED_TEXT, CONTROL_KEEPS::TEXT_TO_READ,
+                                     CONTROL_KEEPS::PROPERTY_GRID_KEYS } )
+        {
+            BOOST_TEST( targetOf( press( 'T' ), inPanel( keeps ), frame ) == TARGET::CONTROL );
         }
     }
 }
@@ -372,9 +440,8 @@ BOOST_AUTO_TEST_CASE( OnMacTheTabKeysUseThePhysicalControlKey )
     BOOST_TEST( targetOf( press( WXK_F4, "C" ), onCanvas(), frame ) == TARGET::CLOSE_TAB );
     BOOST_TEST( targetOf( press( WXK_F4, "P" ), onCanvas(), frame ) == TARGET::NOT_ROUTED );
 
-    // The symbol editor's own hook still asks for Command, which macOS keeps for itself: there the keys are its View
-    // menu's (EDA_DRAW_FRAME::addDocumentTabMenuItems)
-    BOOST_TEST( targetOf( press( WXK_TAB, "P" ), onCanvas(), symbolEditor() ) == TARGET::NOT_ROUTED );
+    // Command+Tab is the system's as well
+    BOOST_TEST( targetOf( press( WXK_TAB, "C" ), onCanvas(), frame ) == TARGET::NOT_ROUTED );
 }
 
 

@@ -15,19 +15,15 @@
 #
 # SPDX-License-Identifier: GPL-3.0-only
 """
-What a Ctrl chord and a plain letter do in the symbol editor with the focus in the SCH Library panel (#1027, for #917
-route B6), pinned as main has them today so that the key router's slice for this editor cannot change them unseen.
-
-The symbol editor binds the tool dispatcher to its own frame, as the footprint editor does, so a key from anywhere in it
-reaches the dispatcher ahead of the frame's other handlers, filtered only by the dispatcher's own test of the focused
-control. Today, with the demo's 74LS125 open:
+What the keys do in the symbol editor with the focus in the SCH Library panel (#1027, for #917 route B6). The key router
+decides, as in the board and schematic editors. With the demo's 74LS125 open:
 
 - With the focus in the mask box, the keys are the box's: Ctrl+A selects its text and selects nothing on the canvas,
   and Q replaces that text instead of toggling the units.
-- With the focus on the symbol list, the dispatcher does not count the control as one that keeps keys: Q reaches Toggle
-  Units (the status bar changes), Ctrl+A reaches the editor's Select All (the Properties panel's heading changes) and
-  Left moves the editor's cursor (the status bar's coordinates change). Left is the key that pins the route: Q and
-  Ctrl+A are menu accelerators too, so they arrive without it.
+- With the focus on the symbol list, Q reaches Toggle Units (the status bar changes) and Ctrl+A the editor's Select All
+  (the Properties panel's heading changes): both are menu accelerators. The list keeps the keys that move in it: Left
+  does not move the editor's cursor (the status bar's coordinates do not change), and Down chooses the next symbol. Left
+  is the key that pins the route: until #917 the editor bound the tool dispatcher to its own frame, which took it.
 
 The pointer rests off the canvas while the keys are typed: the canvas takes the focus from a list when the pointer
 enters it (#1032).
@@ -54,6 +50,9 @@ MASK_BOX = ( 110, 684 )
 MASK_TEXT = ( 6, 672, 180, 30 )
 MASK_RESET = ( 238, 687 )
 SYMBOL_ROW = ( 60, 770 )
+
+# That row and the next in the symbol list
+LIST_ROWS = ( 0, 758, 252, 50 )
 
 
 def case( session, arguments ):
@@ -105,11 +104,15 @@ def case( session, arguments ):
     session.key( 'ctrl+a', refocus = False )
     session.wait_for_change( HEADING, heading )
 
-    # Left, which is in no menu, reaches the editor's tool by the frame's own route and moves the cursor. It comes last:
-    # it also moves the pointer onto the canvas, which then takes the focus
+    # Left and Down, which are in no menu, are the list's: the cursor stays, and Down chooses the next symbol. Down
+    # comes last: its change also shows that the list still had the focus after Left
     status = settled( 'status_before_left', STATUS )
+    rows = settled( 'rows_before_down', LIST_ROWS )
     session.key( 'Left', refocus = False )
-    session.wait_for_change( STATUS, status )
+    session.check( is_same( status, settled( 'status_after_left', STATUS ) ),
+                   'Left on the symbol list moved the cursor' )
+    session.key( 'Down', refocus = False )
+    session.wait_for_change( LIST_ROWS, rows )
 
 
 if __name__ == '__main__':
