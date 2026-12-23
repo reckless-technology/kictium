@@ -50,6 +50,7 @@ namespace PNS
 {
 class ITEM_SET;
 class NODE;
+class ROUTER;
 class ROUTING_SETTINGS;
 class SIZES_SETTINGS;
 typedef void* NET_HANDLE;
@@ -205,6 +206,78 @@ HEADS_UP_ROUTE HeadsUpRouteFromRouter( const PNS::ROUTING_SETTINGS& aSettings, c
                                        const wxString& aLayerTo, const wxString& aNetName, long long aRoutedNetLength,
                                        const HEADS_UP_ROUTE_LENGTHS& aLengths, bool aIsLengthGaugeShown );
 
+/// What a drag of the router's has hold of
+enum class HEADS_UP_DRAG_ITEM
+{
+    TRACK,  ///< a segment, slid with its neighbors keeping their angles
+    CORNER, ///< the corner between two segments
+    ARC,
+    VIA,
+    SEVERAL ///< several segments at once, or a block of the selection
+};
+
+/// Whether the drag, as it is now, can be put down
+enum class HEADS_UP_DRAG_RESULT
+{
+    LEGAL,    ///< a click puts it down where it is
+    HELD,     ///< the router cannot resolve the cursor's place and keeps the last legal one, which a click puts down
+    VIOLATION ///< it breaks the rules where it is, and a plain click does not put it down
+};
+
+/// A drag of the router's in progress, as the display's drag lines show it. Read from the router, never kept beside it.
+struct HEADS_UP_DRAG
+{
+    HEADS_UP_DRAG_ITEM   item = HEADS_UP_DRAG_ITEM::TRACK;
+    bool                 isFreeAngle = false;                      ///< a free-angle drag, not a 45 degree one
+    HEADS_UP_ROUTER_MODE routerMode = HEADS_UP_ROUTER_MODE::SHOVE; ///< how this drag treats what is in its way
+    HEADS_UP_DRAG_RESULT result = HEADS_UP_DRAG_RESULT::LEGAL;
+    wxString             netName;                   ///< the net being dragged
+    long long            netLength = 0;             ///< internal units: the net as the drag has it now
+    bool                 isLengthGaugeShown = true; ///< the net length is said (Shift+G toggles it, as in a route)
+
+    bool operator==( const HEADS_UP_DRAG& aOther ) const = default;
+};
+
+/**
+ * What a dragger has hold of, from its mode once it has started (PNS::DRAG_ALGO::Mode()).
+ */
+HEADS_UP_DRAG_ITEM HeadsUpDragItem( int aDragMode );
+
+/**
+ * How a drag treats what is in its way. A free-angle drag, and a drag that could not resolve collisions where it was
+ * grabbed, only highlight them whatever the router's mode (PNS::DRAGGER::Drag).
+ *
+ * @param aIsOnlyHighlighting the dragger was forced to highlight collisions (DRAG_ALGO::GetForceMarkObstaclesMode).
+ */
+HEADS_UP_ROUTER_MODE HeadsUpDragRouterMode( PNS::PNS_MODE aMode, bool aIsFreeAngle, bool aIsOnlyHighlighting );
+
+/**
+ * Whether a drag can be put down where it is.
+ *
+ * @param aIsDragLegal the dragger's last step left nothing colliding (the drag status of
+ *                     DRAG_ALGO::GetForceMarkObstaclesMode).
+ * @param aMode how the drag treats what is in its way (HeadsUpDragRouterMode): one that only highlights collisions
+ *              shows them where the cursor is, while shoving and walking around keep the last legal place.
+ */
+HEADS_UP_DRAG_RESULT HeadsUpDragResult( bool aIsDragLegal, HEADS_UP_ROUTER_MODE aMode );
+
+/**
+ * Build the drag lines' state from the router while it drags.
+ *
+ * @param aRouter a router with a drag in progress; nothing when it has none.
+ * @param aIsFreeAngle the drag was started free-angle (PNS::DM_FREE_ANGLE).
+ * @param aBoardNetLength the length of the dragged net on the board before the drag, internal units; what the drag has
+ *                        added or taken away is added to it (HeadsUpFixedRouteLength).
+ * @param aIsLengthGaugeShown whether the net length is said.
+ */
+std::optional<HEADS_UP_DRAG> HeadsUpDragFromRouter( PNS::ROUTER& aRouter, bool aIsFreeAngle, long long aBoardNetLength,
+                                                    bool aIsLengthGaugeShown );
+
+/**
+ * The drag lines: what is dragged and how, and whether it can be put down; then the dragged net and its length.
+ */
+std::vector<wxString> BuildHeadsUpDragLines( const HEADS_UP_DRAG& aDrag, EDA_UNITS aUnits );
+
 /**
  * A move in progress, as the display's move lines show it. Only what a move has today: the count, the offset, the
  * rotation and the side, and how the net lines are shown. The push and re-route fields come with the features they
@@ -270,6 +343,7 @@ struct HEADS_UP_STATE
     std::optional<std::vector<wxString>> violationLines;
 
     std::optional<HEADS_UP_ROUTE>   route;
+    std::optional<HEADS_UP_DRAG>    drag;
     std::optional<HEADS_UP_MOVE>    move;
     std::optional<HEADS_UP_MEASURE> measure; ///< a measuring command's prompt and the distance it is showing
 
@@ -299,7 +373,8 @@ std::vector<wxString> WrapAtCommas( const wxString& aLine, int aMaxCharacters );
 
 /**
  * The lines the display says, top to bottom. The routing line comes last, and only while there is a route; it is as
- * wide as the router's state needs, so it is wrapped at commas into rows that fit the canvas.
+ * wide as the router's state needs, so it is wrapped at commas into rows that fit the canvas. The drag lines come in
+ * the same place while the router drags.
  */
 std::vector<HEADS_UP_LINE> BuildHeadsUpLines( const HEADS_UP_STATE& aState );
 

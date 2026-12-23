@@ -361,6 +361,9 @@ public:
     /// The router's state for the display's routing line, or nothing when no route is being laid.
     void SetHeadsUpRoute( const std::optional<HEADS_UP_ROUTE>& aRoute );
 
+    /// The router's drag for the display's drag lines, or nothing when no track, corner or via is being dragged.
+    void SetHeadsUpDrag( const std::optional<HEADS_UP_DRAG>& aDrag );
+
     /// The move in progress for the display's move lines, or nothing when none is.
     void SetHeadsUpMove( const std::optional<HEADS_UP_MOVE>& aMove );
 
@@ -436,6 +439,7 @@ protected:
     KIGFX::COLOR4D                         m_drcOverlayColor; ///< the DRC color the violators were last drawn in
     bool                                   m_isDrcOverlayColorSet = false;
     std::optional<HEADS_UP_ROUTE>          m_headsUpRoute;
+    std::optional<HEADS_UP_DRAG>           m_headsUpDrag;
     std::optional<HEADS_UP_MOVE>           m_headsUpMove;
     std::optional<HEADS_UP_MEASURE>        m_headsUpMeasure;
     NET_LINE_CONNECT_MODE                  m_netLineConnectMode = NET_LINE_CONNECT_MODE::PAD_TO_PAD;
