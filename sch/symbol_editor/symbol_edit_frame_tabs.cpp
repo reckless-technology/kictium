@@ -257,9 +257,16 @@ void SYMBOL_EDIT_FRAME::OnTabCharHook( wxKeyEvent& aEvent )
         return;
     }
 
-    m_tabsPanel->AdvanceTab( !aEvent.ShiftDown() );
+    stepDocumentTab( !aEvent.ShiftDown() );
 
     // Consume the event so GTK's default Tab focus-traversal does not also run.
+}
+
+
+void SYMBOL_EDIT_FRAME::stepDocumentTab( bool aForward )
+{
+    if( m_tabsPanel )
+        m_tabsPanel->AdvanceTab( aForward );
 }
 
 

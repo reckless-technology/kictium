@@ -57,6 +57,10 @@ enum main_id
     ID_FILE_LIST_EMPTY,
     ID_FILE_LIST_CLEAR,
 
+    // View > Next Tab and Previous Tab, made on macOS only (EDA_DRAW_FRAME::addDocumentTabMenuItems)
+    ID_NEXT_DOCUMENT_TAB,
+    ID_PREVIOUS_DOCUMENT_TAB,
+
     ID_PREFERENCES_RESET_PANEL,
 
     ID_LANGUAGE_CHOICE,

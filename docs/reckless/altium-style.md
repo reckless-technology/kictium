@@ -151,10 +151,12 @@ about the cursor), and may work out its caption when shown (`m_caption`).
   and marks the slot's key on a single one, whatever label the frame gave it: the Quit slot of an editor under the
   project manager shows "Close (Q)". The engine answers `RUN_SLOT` with the slot, and the controller finds the live
   items in the frame's menu bar (`FindSlotItems()`) and brings their state up to date. One item gets the event a click
-  sends; a submenu (Language, Open Recent, External Plugins) is popped up, and so are several items (Document Tabs' and
-  Footprint Tabs' Next and Previous Tab, macOS only). It runs after the key's dispatch, as Quit and Close take the frame
-  and the controller away. An empty slot takes its key and does nothing, and the hints leave it out. View > Layer
+  sends; a submenu (Language, Open Recent, External Plugins) is popped up, and so are several items (View > Next Tab and
+  Previous Tab in the four editors with tabs, macOS only). It runs after the key's dispatch, as Quit and Close take the
+  frame and the controller away. An empty slot takes its key and does nothing, and the hints leave it out. View > Layer
   Preset Switcher (`V` `H`, macOS) finds Control up, so it changes to the other recent preset, as a tap of Ctrl+` does.
+  On macOS the symbol and footprint editors show Next Tab in View as well as in Window: a tool action's hotkey cannot
+  name the physical Control key, so View's two items carry Control+Tab (#1028).
 - **Menu bars.** `BuildMenuBar()` makes each editor's bar from its tree (`SchMenuBar()`, `PcbMenuBar()`,
   `FootprintMenuBar()`, `SymbolMenuBar()`, `GerbviewMenuBar()`), built on each call so labels follow the language. They
   follow Altium's grouping, keep only what KiCad can do, and file KiCad-only commands where an Altium user would look

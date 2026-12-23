@@ -108,6 +108,7 @@ MENU_DEF SymbolMenuBar()
               M::Item( 'R', _( "&Redraw" ), ACTIONS::zoomRedraw ),
               M::Separator(),
               M::Item( 'S', _( "Full &Screen" ), ACTIONS::fullScreen ),
+              M::Slot( 'N', _( "Symbol Tabs" ), SYMBOL_MENU_SLOT::DOCUMENT_TABS ),
               M::Separator(),
               M::Submenu( 'K', _( "Panels (&K)" ),
                           { M::CheckItem( 'P', _( "&Properties" ), ACTIONS::showProperties ),

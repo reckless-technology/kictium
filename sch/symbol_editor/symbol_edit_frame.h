@@ -127,6 +127,8 @@ public:
      */
     void OnTabCharHook( wxKeyEvent& aEvent );
 
+    void stepDocumentTab( bool aForward ) override;
+
     /**
      * Clear the unsaved-edits flag on every tab in a saved library so its dirty indicator clears.
      */

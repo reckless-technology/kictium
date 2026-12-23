@@ -762,6 +762,19 @@ protected:
     /// Steps to the next or previous document tab or closes the active one, as the key router decided (#917)
     virtual void doTabKey( const KEY_ROUTE& aRoute );
 
+    /// Step the frame's tabs, forward or back; a frame with tabs overrides it.
+    virtual void stepDocumentTab( bool ) {}
+
+    /**
+     * Add View > Next Tab and Previous Tab, with Control+Tab and Control+Shift+Tab as their key equivalents, on macOS
+     * only; elsewhere add nothing (#493).
+     *
+     * Cocoa takes Control+Tab for its key-view loop before wxWidgets makes a key event of it, so the frames' char
+     * hooks never see the Tab there. A menu key equivalent is matched first. On Linux and Windows the char hooks keep
+     * the keys, and GTK refuses WXK_TAB as a menu accelerator anyway.
+     */
+    void addDocumentTabMenuItems( ACTION_MENU& aParent );
+
     /// True when the keyboard focus is in the Appearance panel or one of its children.
     virtual bool isFocusInAppearancePanel() const { return false; }
 
@@ -777,6 +790,9 @@ private:
 
     /// Asks the key router where a key goes, and sends it there (#917). The view switchers' keys are taken earlier.
     void onRoutedKey( wxKeyEvent& aEvent );
+
+    /// View > Next Tab and Previous Tab (macOS)
+    void onDocumentTabMenu( wxCommandEvent& aEvent );
 
     /// Sends Ctrl+\a aKey, which the menu loop took (#MenuBarChordKey), where a chord typed with the same focus goes
     void forwardMenuBarChord( int aKey, bool aIsShiftDown );

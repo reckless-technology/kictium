@@ -2017,9 +2017,12 @@ void SCH_EDIT_FRAME::addTabKeyFacts( FRAME_FACTS& aFacts ) const
     if( !m_sheetTabsPanel )
         return;
 
-    // The modifier stays the shortcut one on macOS too, where the system keeps Command+Tab for itself (#1028)
     aFacts.hasDocumentTabs = true;
     aFacts.closeTabKey = CLOSE_TAB_KEY::CTRL_F4;
+
+#ifdef __WXMAC__
+    aFacts.isTabModifierPhysicalCtrl = true;
+#endif
 }
 
 
@@ -2028,7 +2031,14 @@ void SCH_EDIT_FRAME::doTabKey( const KEY_ROUTE& aRoute )
     if( aRoute.target == KEY_ROUTE::TARGET::CLOSE_TAB )
         m_sheetTabsPanel->CloseTab( m_sheetTabsPanel->GetActiveTab() );
     else
-        m_sheetTabsPanel->AdvanceTab( aRoute.target == KEY_ROUTE::TARGET::NEXT_TAB );
+        stepDocumentTab( aRoute.target == KEY_ROUTE::TARGET::NEXT_TAB );
+}
+
+
+void SCH_EDIT_FRAME::stepDocumentTab( bool aForward )
+{
+    if( m_sheetTabsPanel )
+        m_sheetTabsPanel->AdvanceTab( aForward );
 }
 
 

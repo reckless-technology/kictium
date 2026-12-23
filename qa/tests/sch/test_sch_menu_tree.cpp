@@ -247,12 +247,13 @@ BOOST_AUTO_TEST_CASE( EverySlotIsOneTheFrameFills )
 {
     std::vector<std::string> slots = SchMenuBar().Slots();
 
-    BOOST_REQUIRE_EQUAL( slots.size(), 4u );
+    BOOST_REQUIRE_EQUAL( slots.size(), 5u );
 
     for( const std::string& slot : slots )
     {
         BOOST_CHECK_MESSAGE( slot == SCH_MENU_SLOT::OPEN_RECENT || slot == SCH_MENU_SLOT::EXIT
-                                     || slot == SCH_MENU_SLOT::PLUGINS || slot == SCH_MENU_SLOT::LANGUAGES,
+                                     || slot == SCH_MENU_SLOT::PLUGINS || slot == SCH_MENU_SLOT::LANGUAGES
+                                     || slot == SCH_MENU_SLOT::DOCUMENT_TABS,
                              "the frame does not fill the slot " << slot );
     }
 }
@@ -260,7 +261,7 @@ BOOST_AUTO_TEST_CASE( EverySlotIsOneTheFrameFills )
 
 BOOST_AUTO_TEST_CASE( EverySlotIsReachedByItsKeys )
 {
-    MENU_TREE_CHECKS::ExpectNoProblems( MENU_TREE_CHECKS::SlotProblems( SchMenuBar(), SchSequenceRoots(), 4 ),
+    MENU_TREE_CHECKS::ExpectNoProblems( MENU_TREE_CHECKS::SlotProblems( SchMenuBar(), SchSequenceRoots(), 5 ),
                                         "a slot's key sequence does not reach it" );
 }
 
