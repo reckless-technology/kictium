@@ -303,6 +303,10 @@ bool PCB_BASE_EDIT_FRAME::OpenViewSwitcher( bool aIsViewport, int aStepKey )
 
 bool PCB_BASE_EDIT_FRAME::TryBefore( wxEvent& aEvent )
 {
+    // A panel's own keys come before the switchers': Shift+Tab steps between the properties in the Properties panel
+    if( aEvent.GetEventType() == wxEVT_CHAR_HOOK && takeClaimedKey( static_cast<wxKeyEvent&>( aEvent ) ) )
+        return true;
+
     // Ctrl+` (the physical Control key on macOS) opens the layer-preset switcher and cycles it while the modifier is
     // held, from any frame, whatever the document tabs and the Appearance panel's focus. The event carries the
     // modifier, so unlike Ctrl+Tab below no key-state query decides whether it applies.

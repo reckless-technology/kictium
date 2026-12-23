@@ -37,6 +37,8 @@ class SCH_EDIT_FRAME;
 class SCH_SHEET_PATH;
 
 class HIERARCHY_PANE;
+struct FOCUS_FACTS;
+struct KEY_PRESS;
 
 
 /**
@@ -67,6 +69,17 @@ private:
 class HIERARCHY_PANE : public WX_PANEL
 {
 public:
+    /// What a key does with the focus in the pane.
+    enum class TREE_KEY
+    {
+        NONE, ///< not a key of the pane's
+        EXPAND_ALL,
+        COLLAPSE_ALL
+    };
+
+    /// The keys of Expand All and Collapse All act on the pane's tree. A key typed into a sheet's name is the name's.
+    static TREE_KEY TreeKeyOf( const KEY_PRESS& aKey, const FOCUS_FACTS& aFocus );
+
     enum ContextMenuAction
     {
         EDIT_PAGE_NUMBER = wxID_HIGHEST + 1,
@@ -133,7 +146,6 @@ private:
     void resyncAfterTopLevelSheetChange( const SCH_SHEET_PATH& aPreviousSheet );
 
     void onContextMenu( wxContextMenuEvent& aEvent );
-    void onCharHook( wxKeyEvent& aKeyStroke );
     void onTreeRightClick( wxTreeEvent& event );
     void onTreeEditFinished( wxTreeEvent& event );
 

@@ -98,7 +98,7 @@ struct FRAME_FACTS
 
 
 /**
- * A key that a panel takes for itself, while the focus is in it.
+ * A key that a panel takes for itself, while the focus is in it. A panel makes one with EDA_DRAW_FRAME::AddKeyClaim.
  */
 struct KEY_CLAIM
 {
@@ -134,16 +134,17 @@ struct KEY_ROUTE
  * The one decision of where a key goes in an editor frame (#917).
  *
  * It is a pure function, so that a unit test can pin every route with no window. EDA_DRAW_FRAME::onRoutedKey asks
- * it for every editor. The view switchers, the panels' own handlers, and the footprint and symbol editors' tab keys are
- * still handled ahead of it, and are moved onto it one step at a time.
+ * it for every editor, and EDA_DRAW_FRAME::takeClaimedKey asks it earlier for the panels' claims. The view switchers
+ * and the footprint and symbol editors' tab keys are still handled between the two, and are moved onto it one step at a
+ * time.
  */
 class KEY_ROUTER
 {
 public:
     /**
      * Decide where a key goes. In order:
-     *  1. a claim of the panel that has the focus. A panel's handler sees a key before the frame's, so Shift+Tab steps
-     *     between the properties in the Properties panel, and does not open the viewport switcher;
+     *  1. a claim of the panel that has the focus. It comes before the frame's own keys, so Shift+Tab steps between the
+     *     properties in the Properties panel, and does not open the viewport switcher;
      *  2. the view switchers;
      *  3. the document tabs;
      *  4. the key that leaves a panel;

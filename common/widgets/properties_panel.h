@@ -37,6 +37,7 @@
 
 class EDA_BASE_FRAME;
 class EDA_ITEM;
+struct KEY_PRESS;
 class PROPERTY_BASE;
 class BITMAP_BUTTON;
 class wxPropertyGridEvent;
@@ -170,7 +171,17 @@ protected:
     virtual void valueChanging( wxPropertyGridEvent& aEvent ) { aEvent.Skip(); }
     virtual void valueChanged( wxPropertyGridEvent& aEvent ) { aEvent.Skip(); }
     void         onCharHook( wxKeyEvent& aEvent );
-    void         onShow( wxShowEvent& aEvent );
+
+    /// Whether the panel takes a key for itself: Tab or Shift+Tab, with a row to step to
+    bool doesClaimKey( const KEY_PRESS& aKey ) const;
+
+    /// Commits a pending edit, then selects the next row that can be edited, or the one before
+    void stepRow( bool aIsForward );
+
+    /// The row #stepRow goes to, wrapping around at the ends; nullptr with no row that can be edited
+    wxPGProperty* rowToStepTo( bool aIsForward ) const;
+
+    void onShow( wxShowEvent& aEvent );
 
     virtual void OnLanguageChanged( wxCommandEvent& aEvent );
 

@@ -31,6 +31,7 @@
 #include <tools/sch_actions.h>
 #include <hierarchy_pane.h>
 #include <project/project_local_settings.h>
+#include <key_router.h>
 #include <kiface_base.h>
 #include <wx/object.h>
 #include <wx/generic/textdlgg.h>
@@ -100,7 +101,21 @@ HIERARCHY_PANE::HIERARCHY_PANE( SCH_EDIT_FRAME* aParent ) :
     Bind( wxEVT_TREE_ITEM_ACTIVATED, &HIERARCHY_PANE::onSelectSheetPath, this );
     Bind( wxEVT_TREE_SEL_CHANGED, &HIERARCHY_PANE::onSelectSheetPath, this );
     Bind( wxEVT_TREE_ITEM_RIGHT_CLICK, &HIERARCHY_PANE::onTreeItemRightClick, this );
-    Bind( wxEVT_CHAR_HOOK, &HIERARCHY_PANE::onCharHook, this );
+
+    m_frame->AddKeyClaim(
+            this,
+            []( const KEY_PRESS& aKey, const FOCUS_FACTS& aFocus )
+            {
+                return TreeKeyOf( aKey, aFocus ) != TREE_KEY::NONE;
+            },
+            [this]( const KEY_PRESS& aKey )
+            {
+                if( TreeKeyOf( aKey, FOCUS_FACTS() ) == TREE_KEY::EXPAND_ALL )
+                    m_tree->ExpandAll();
+                else
+                    m_tree->CollapseAll();
+            } );
+
     m_tree->Bind( wxEVT_TREE_END_LABEL_EDIT, &HIERARCHY_PANE::onTreeEditFinished, this );
     m_tree->Bind( wxEVT_CONTEXT_MENU, &HIERARCHY_PANE::onContextMenu, this );
     m_events_bound = true;
@@ -118,7 +133,6 @@ HIERARCHY_PANE::~HIERARCHY_PANE()
     Unbind( wxEVT_TREE_ITEM_ACTIVATED, &HIERARCHY_PANE::onSelectSheetPath, this );
     Unbind( wxEVT_TREE_SEL_CHANGED, &HIERARCHY_PANE::onSelectSheetPath, this );
     Unbind( wxEVT_TREE_ITEM_RIGHT_CLICK, &HIERARCHY_PANE::onTreeItemRightClick, this );
-    Unbind( wxEVT_CHAR_HOOK, &HIERARCHY_PANE::onCharHook, this );
     m_tree->Unbind( wxEVT_TREE_END_LABEL_EDIT, &HIERARCHY_PANE::onTreeEditFinished, this );
     m_tree->Unbind( wxEVT_CONTEXT_MENU, &HIERARCHY_PANE::onContextMenu, this );
 }
@@ -763,54 +777,33 @@ void HIERARCHY_PANE::renameSheet( const SCH_SHEET_PATH& aPath, const wxString& a
 }
 
 
-void HIERARCHY_PANE::onCharHook( wxKeyEvent& aKeyStroke )
+HIERARCHY_PANE::TREE_KEY HIERARCHY_PANE::TreeKeyOf( const KEY_PRESS& aKey, const FOCUS_FACTS& aFocus )
 {
-    int hotkey = aKeyStroke.GetKeyCode();
+    // An action with no hotkey has 0, and so has a typed character with no key code
+    if( aKey.keyCode == 0 || aFocus.controlKeeps == CONTROL_KEEPS::TYPED_TEXT )
+        return TREE_KEY::NONE;
 
-    int mods = aKeyStroke.GetModifiers();
+    int hotkey = aKey.keyCode;
 
-    // the flag wxMOD_ALTGR is defined in wxWidgets as wxMOD_CONTROL|wxMOD_ALT
-    // So AltGr key cannot used as modifier key because it is the same as Alt key + Ctrl key.
-#if CAN_USE_ALTGR_KEY
-    if( wxmods & wxMOD_ALTGR )
-        mods |= MD_ALTGR;
-    else
-#endif
-    {
-        if( mods & wxMOD_CONTROL )
-            hotkey += MD_CTRL;
+    if( aKey.isCtrlDown )
+        hotkey += MD_CTRL;
 
-        if( mods & wxMOD_ALT )
-            hotkey += MD_ALT;
-    }
+    if( aKey.isAltDown )
+        hotkey += MD_ALT;
 
-    if( mods & wxMOD_SHIFT )
+    if( aKey.isShiftDown )
         hotkey += MD_SHIFT;
 
-#ifdef wxMOD_META
-    if( mods & wxMOD_META )
+    if( aKey.isMetaDown )
         hotkey += MD_META;
-#endif
-
-#ifdef wxMOD_WIN
-    if( mods & wxMOD_WIN )
-        hotkey += MD_SUPER;
-#endif
 
     if( hotkey == ACTIONS::expandAll.GetHotKey() || hotkey == ACTIONS::expandAll.GetHotKeyAlt() )
-    {
-        m_tree->ExpandAll();
-        return;
-    }
-    else if( hotkey == ACTIONS::collapseAll.GetHotKey() || hotkey == ACTIONS::collapseAll.GetHotKeyAlt() )
-    {
-        m_tree->CollapseAll();
-        return;
-    }
-    else
-    {
-        aKeyStroke.Skip();
-    }
+        return TREE_KEY::EXPAND_ALL;
+
+    if( hotkey == ACTIONS::collapseAll.GetHotKey() || hotkey == ACTIONS::collapseAll.GetHotKeyAlt() )
+        return TREE_KEY::COLLAPSE_ALL;
+
+    return TREE_KEY::NONE;
 }
 
 

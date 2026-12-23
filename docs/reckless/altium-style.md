@@ -220,7 +220,7 @@ The view keys are actions of `PCB_CONTROL` (`pcb/tools/pcb_control.cpp`), in the
 
 - **`L` and `Ctrl+D`** (`pcb.Control.showAppearanceLayers`, `showAppearanceObjects`) show the Appearance panel, select
   its Layers or Objects tab and focus it; `L` typed in the panel gives the focus back to the canvas
-  (`APPEARANCE_CONTROLS::onCharHook`). Inside a move `L` is still the flip, the alias winning.
+  (`APPEARANCE_CONTROLS::FocusKeyOf`). Inside a move `L` is still the flip, the alias winning.
 - **Single-layer mode.** `Shift+S` (`highContrastModeCycle`) cycles Normal, Dimmed and Hidden; through-hole pads and
   vias stay fully drawn (`PCB_RENDER_SETTINGS::IsThroughHoleKept`). `[` and `]` (`maskLevelDown`, `maskLevelUp`) step
   `appearance.hicontrast_dimming_factor` by a tenth (`SteppedDimmingFactor()`). The magnetic snap toggle is `Shift+E`.

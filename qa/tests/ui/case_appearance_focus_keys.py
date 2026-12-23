@@ -27,8 +27,8 @@ the grid). The keys typed next therefore reach the editor's own actions, whichev
 - After a click on a net's name in the Nets tab's list, Ctrl+D shows the Objects tab, and L the Layers tab at once. Had
   the list kept the focus, L would leave the Nets tab shown and only give the focus back.
 
-No key changes the board. This does not reach the panel's own handler of the two keys,
-`APPEARANCE_CONTROLS::onCharHook`. The pointer rests off the canvas while the keys are typed, because the canvas takes
+No key changes the board. This does not reach the panel's own claim on the two keys,
+`APPEARANCE_CONTROLS::FocusKeyOf`. The pointer rests off the canvas while the keys are typed, because the canvas takes
 the focus from a list when the pointer enters it (#1032), so it is the panel that gave the focus back. The tabs are
 compared by the pixels of their strip and of what they list, between captures of this run; the Layers tab as L shows it
 is also a reference.
