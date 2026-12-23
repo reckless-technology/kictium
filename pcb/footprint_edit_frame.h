@@ -493,7 +493,6 @@ protected:
     TOOLS_HOLDER* GetShownToolsHolder() const override;
 
     void addTabKeyFacts( FRAME_FACTS& aFacts ) const override;
-    bool doListsPassLetters() const override { return true; }
     void doTabKey( const KEY_ROUTE& aRoute ) override;
 
     bool ownsDocumentTabKeys() const override { return m_tabsPanel != nullptr; }

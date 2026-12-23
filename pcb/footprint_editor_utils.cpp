@@ -178,7 +178,7 @@ void FOOTPRINT_EDIT_FRAME::centerItemIdleHandler( wxIdleEvent& aEvent [[maybe_un
 TOOLS_HOLDER* FOOTPRINT_EDIT_FRAME::GetShownToolsHolder() const
 {
     // The canvas is hidden while no footprint is open, and New Footprint, say, works then too
-    return const_cast<FOOTPRINT_EDIT_FRAME*>( this );
+    return EDA_DRAW_FRAME::GetShownToolsHolder();
 }
 
 
@@ -190,8 +190,7 @@ void FOOTPRINT_EDIT_FRAME::addTabKeyFacts( FRAME_FACTS& aFacts ) const
     aFacts.hasDocumentTabs = true;
 
     // With no tab open, Ctrl+W is File > Close
-    if( !m_tabsPanel->Model().Entries().empty() )
-        aFacts.closeTabKey = CLOSE_TAB_KEY::CTRL_W;
+    aFacts.closeTabKey = CLOSE_TAB_KEY::CTRL_W;
 }
 
 
