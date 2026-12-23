@@ -11,11 +11,13 @@
 #   macos    Our arm64 Mac, Xcode's Apple clang, Homebrew dependencies, ccache, built for macOS 15.0 whatever the
 #            machine runs.
 # The Linux jobs run on any Linux runner: the runners are approximate equals.
-# Pull requests run the linux job only. windows and macos run by hand (workflow_dispatch), not on pull requests: the
-# owner's decision of 2026-11-30. A push to reckless/main runs nothing (#613): a batch runs every job on its own
-# branch by hand, then lands the identical tree through a pull request, so a push run would repeat it. A run by hand
-# with `linux` off runs windows and macos alone, for a pull request whose own run already covers Linux (#995). A
-# change of documentation or whitespace alone builds nothing: the changes job classifies it first (#563).
+# Pull requests run the linux job only. macos runs by hand (workflow_dispatch), not on pull requests: the owner's
+# decision of 2026-11-30. windows runs once a night on reckless/main, and by hand only when asked for: the owner's
+# decision of 2026-12-22 (#1061), since per-pull-request Windows runs took most of the one Windows machine's time. A
+# push to reckless/main runs nothing (#613): a batch runs every job on its own branch by hand, then lands the identical
+# tree through a pull request, so a push run would repeat it. A run by hand with `linux` off runs macos (and windows,
+# if asked for) alone, for a pull request whose own run already covers Linux (#995). A change of documentation or
+# whitespace alone builds nothing: the changes job classifies it first (#563).
 # Caches (RECKLESS.md, "CI"): every job keeps its caches, and windows and macos their tools and build trees too, on the
 # machine that runs it, shared by every branch, so nothing is restored from or saved to the Actions cache. The Linux
 # and macOS objects are compiled with -g1: line tables and function names, which backtraces and the tests need, and
@@ -27,6 +29,9 @@ on:
   pull_request:
     branches: [ reckless/main ]
     types: [ opened, synchronize, reopened, ready_for_review ]
+  # Windows, once a night on reckless/main, the default branch (#1061): 10:00 UTC is 02:00 in California
+  schedule:
+    - cron: '0 10 * * *'
   workflow_dispatch:
     inputs:
       fresh:
@@ -37,6 +42,10 @@ on:
         description: Run checks and the Linux jobs too (off when the pull request's own run covers them)
         type: boolean
         default: true
+      windows:
+        description: Run the windows job too (it runs nightly on reckless/main; by hand to prove a fix for a red night)
+        type: boolean
+        default: false
 
 # A new pull request run supersedes the previous one for the same branch. A run by hand is never cancelled, so it
 # always finishes; a second one on the same branch waits for it.
@@ -269,7 +278,8 @@ jobs:
   windows:
     name: windows
     needs: changes
-    if: github.event_name != 'pull_request' && needs.changes.outputs.build == 'true'
+    # Nightly, or by hand when asked for (#1061)
+    if: (github.event_name == 'schedule' || inputs.windows) && needs.changes.outputs.build == 'true'
     # The full Windows runner: one heavy job at a time, with all the machine's cores and memory
     runs-on: [self-hosted, Windows, X64]
     timeout-minutes: 360
@@ -474,7 +484,8 @@ jobs:
   macos:
     name: macos
     needs: changes
-    if: github.event_name != 'pull_request' && needs.changes.outputs.build == 'true'
+    # By hand; the nightly run is Windows alone (#1061)
+    if: github.event_name == 'workflow_dispatch' && needs.changes.outputs.build == 'true'
     runs-on: [self-hosted, macOS, ARM64]
     timeout-minutes: 360
     env:

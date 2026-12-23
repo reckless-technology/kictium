@@ -560,16 +560,20 @@ or saved to the Actions cache, and each install step installs only what is missi
   header and its first object failed with "has been modified since the precompiled header was built".
 - A run by hand with `fresh` deletes the kept windows and macos build trees first; the caches stay. A kept tree keeps
   its CMake cache, so every configure passes every setting.
-- A run by hand with `linux` off runs `changes`, `windows` and `macos` alone (#995): use it for a pull request whose
-  own run covers Linux, which it must anyway, since the ruleset reads the newest `linux` check on the head. `checks`
-  and `linux` are required and a skipped run counts as passing, so their names are expressions: a job skipped by its
-  `if` posts the expression's text unevaluated, never `checks` or `linux`, so it cannot mask a red pull-request run.
-- **Which pull requests wait for that run before merging (#1044)**: every one that touches compiled code, CMake
+- A run by hand with `linux` off runs `changes` and `macos` alone (#995), and `windows` too when `windows` is on: use
+  it for a pull request whose own run covers Linux, which it must anyway, since the ruleset reads the newest `linux`
+  check on the head. `checks` and `linux` are required and a skipped run counts as passing, so their names are
+  expressions: a job skipped by its `if` posts the expression's text unevaluated, never `checks` or `linux`, so it
+  cannot mask a red pull-request run.
+- **`windows` runs once a night on `reckless/main`, not per pull request (#1061)**, at 02:00 in California. It is off
+  in a run by hand unless asked for. Per-pull-request Windows runs took 1,258 of the 1,776 minutes the one Windows CI
+  machine worked on 2026-12-22, and other repositories' Windows jobs waited up to three hours behind them (the owner's
+  decision, 2026-12-22). No pull request waits for a Windows run. A red nightly run gets an issue the same day, and
+  its fix goes ahead of other work; `windows` by hand is for proving that fix on its branch.
+- **Which pull requests wait for the `macos` run before merging (#1044)**: every one that touches compiled code, CMake
   outside `qa/tests/ui/`, or a workflow. One that changes only Linux-only UI test files (`qa/tests/ui/`, which its
   `CMakeLists.txt` leaves out off Linux) or documentation merges on its green pull-request checks and a local Linux run
-  of its cases: neither builds nor runs on Windows or macOS, and the one Windows machine is the queue's bottleneck (the
-  owner's decision, 2026-12-22). While #1041, #1042 and #1043 are open, a Windows run red only in those known failures
-  does not hold a change that cannot touch the code they test; the pull request records which failure it was and why.
+  of its cases: neither builds nor runs on Windows or macOS.
 
 `ci.yml` no longer uses the Actions cache, so it asks for no `actions: write` permission;
 `.github/scripts/prune-caches.sh` is left for a workflow that does.
