@@ -17,8 +17,8 @@
 """
 Shift+Tab in the Properties panel of a board with saved viewports (#1027, for #917 routes E1 and A2), pinned as main has
 it today. Outside macOS the key is two things: the panel's step back to the property before
-(`PROPERTIES_PANEL::onCharHook`), and the frame's viewport switcher (`PCB_BASE_EDIT_FRAME::TryBefore`), which opens only
-when a viewport has been saved. The panel has it first, as its hook sees a key before the frame does.
+(`PROPERTIES_PANEL::stepRow`), and the frame's viewport switcher (`PCB_BASE_EDIT_FRAME::TryBefore`), which opens only
+when a viewport has been saved. The panel has it first, as the frame asks for the panels' claims before its own keys.
 
 The case saves two viewports in its copy of the project. With the Properties grid's editor open, Tab and then Shift+Tab
 come back to the row they started from, no window opens, and the board stays where it was. Then the control: Shift+Tab

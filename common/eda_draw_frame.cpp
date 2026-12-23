@@ -1535,22 +1535,82 @@ void EDA_DRAW_FRAME::onDocumentTabMenu( wxCommandEvent& aEvent )
 }
 
 
-void EDA_DRAW_FRAME::onRoutedKey( wxKeyEvent& aEvent )
+FOCUS_FACTS EDA_DRAW_FRAME::focusFactsOf( wxWindow* aFocused )
 {
-    using TARGET = KEY_ROUTE::TARGET;
-
-    wxWindow*     focused = wxWindow::FindFocus();
     TOOLS_HOLDER* shownView = GetShownToolsHolder(); // null with another document's content shown
 
     FOCUS_FACTS focus;
 
     // A key typed in a canvas reaches its dispatcher by the canvas's own handler
-    focus.isOnShownCanvas = focused == GetCanvas() || ( shownView && focused == shownView->GetToolCanvas() );
+    focus.isOnShownCanvas = aFocused == GetCanvas() || ( shownView && aFocused == shownView->GetToolCanvas() );
     focus.isInAppearancePanel = isFocusInAppearancePanel();
-    focus.controlKeeps = KEY_ROUTER::KeysKeptBy( focused );
+    focus.controlKeeps = KEY_ROUTER::KeysKeptBy( aFocused );
 
-    if( const wxAuiPaneInfo* pane = panelPaneContaining( focused ) )
+    if( const wxAuiPaneInfo* pane = panelPaneContaining( aFocused ) )
         focus.panel = pane->name;
+
+    return focus;
+}
+
+
+bool EDA_DRAW_FRAME::TryBefore( wxEvent& aEvent )
+{
+    // Every event of the frame comes through here
+    if( aEvent.GetEventType() != wxEVT_CHAR_HOOK )
+        return KIWAY_PLAYER::TryBefore( aEvent );
+
+    return takeClaimedKey( static_cast<wxKeyEvent&>( aEvent ) ) || KIWAY_PLAYER::TryBefore( aEvent );
+}
+
+
+void EDA_DRAW_FRAME::AddKeyClaim( wxWindow*                                                   aPanel,
+                                  std::function<bool( const KEY_PRESS&, const FOCUS_FACTS& )> aTakesKey,
+                                  std::function<void( const KEY_PRESS& )>                     aAct )
+{
+    m_keyClaims.push_back( { aPanel, std::move( aTakesKey ), std::move( aAct ) } );
+}
+
+
+bool EDA_DRAW_FRAME::takeClaimedKey( wxKeyEvent& aEvent )
+{
+    wxWindow* focused = wxWindow::FindFocus();
+
+    if( !focused || m_keyClaims.empty() )
+        return false;
+
+    const FOCUS_FACTS focus = focusFactsOf( focused );
+
+    if( focus.panel.IsEmpty() )
+        return false;
+
+    // The router matches a claim by the pane with the focus
+    std::vector<KEY_CLAIM> claims;
+
+    for( const PANEL_KEY_CLAIM& claim : m_keyClaims )
+    {
+        wxASSERT_MSG( claim.panel, wxS( "a panel that claims keys lives as long as its frame" ) );
+
+        const bool hasFocus = claim.panel && ( claim.panel == focused || claim.panel->IsDescendant( focused ) );
+        claims.push_back( { hasFocus ? focus.panel : wxString(), claim.takesKey } );
+    }
+
+    const KEY_PRESS key = KEY_PRESS::FromEvent( aEvent );
+    const KEY_ROUTE route = KEY_ROUTER::Route( key, focus, FRAME_FACTS(), claims );
+
+    if( route.target != KEY_ROUTE::TARGET::CLAIM )
+        return false;
+
+    m_keyClaims[route.claim].act( key );
+    return true;
+}
+
+
+void EDA_DRAW_FRAME::onRoutedKey( wxKeyEvent& aEvent )
+{
+    using TARGET = KEY_ROUTE::TARGET;
+
+    TOOLS_HOLDER*     shownView = GetShownToolsHolder(); // null with another document's content shown
+    const FOCUS_FACTS focus = focusFactsOf( wxWindow::FindFocus() );
 
     // Whether a view switcher can open is left out: PCB_BASE_EDIT_FRAME::TryBefore takes their keys ahead of here
     FRAME_FACTS frame;
@@ -1574,7 +1634,7 @@ void EDA_DRAW_FRAME::onRoutedKey( wxKeyEvent& aEvent )
     case TARGET::SHOWN_VIEW_TOOLS: shownView->GetToolDispatcher()->DispatchWxEvent( aEvent ); break;
     case TARGET::CANVAS_TOOLS: m_toolDispatcher->DispatchWxEvent( aEvent ); break;
 
-    // No panel makes a claim yet
+    // The claims and the view switchers' keys were taken in TryBefore
     case TARGET::CLAIM:
     case TARGET::LAYER_PRESET_SWITCHER:
     case TARGET::VIEWPORT_SWITCHER:

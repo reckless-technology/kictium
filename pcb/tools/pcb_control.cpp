@@ -702,8 +702,8 @@ int PCB_CONTROL::ShowAppearanceTab( const TOOL_EVENT& aEvent )
 
     const bool isObjectsKey = aEvent.IsAction( &PCB_ACTIONS::showAppearanceObjects );
 
-    // The Layers key typed while the panel has the focus gives it back to the canvas; the panel's own key handler does
-    // that when the key reaches it first, and this covers a key that reaches the canvas anyway
+    // The Layers key typed while the panel has the focus gives it back to the canvas; the panel's key claim does that
+    // (APPEARANCE_CONTROLS::FocusKeyOf), and this covers a key that reaches the canvas anyway
     if( !isObjectsKey && panel->HasKeyboardFocus() )
         panel->ReturnFocusToCanvas();
     else

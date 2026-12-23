@@ -34,12 +34,15 @@
 #include <lib_id.h>
 #include <tool/arc_draw_mode.h>
 
+#include <functional>
 #include <set>
 #include <wx/weakref.h>
 #include <vector>
 
 struct EDA_SEARCH_DATA;
+struct FOCUS_FACTS;
 struct FRAME_FACTS;
+struct KEY_PRESS;
 struct KEY_ROUTE;
 struct PLUGIN_ACTION;
 class LIB_TREE;
@@ -512,6 +515,22 @@ public:
      */
     static bool IsHotKeyPress( int aHotKey, int aKeyCode, bool aIsShiftDown, bool aIsCtrlDown, bool aIsAltDown );
 
+    /// Takes the keys the panels claim (#AddKeyClaim), ahead of every key handler of the frame
+    bool TryBefore( wxEvent& aEvent ) override;
+
+    /**
+     * Claim keys for a panel while the focus is in it, ahead of the frame's own keys (#917).
+     *
+     * There is no way to take a claim back: a panel is made once and lives as long as its frame. A claim whose panel is
+     * gone all the same is never asked, and asserts in a debug build.
+     *
+     * @param aPanel is the panel's window, in one of the frame's panes.
+     * @param aTakesKey says whether the panel takes a key. It changes nothing, as it may be asked twice for one key.
+     * @param aAct acts on a key the panel takes. The key goes nowhere else.
+     */
+    void AddKeyClaim( wxWindow* aPanel, std::function<bool( const KEY_PRESS&, const FOCUS_FACTS& )> aTakesKey,
+                      std::function<void( const KEY_PRESS& )> aAct );
+
     static const wxString PropertiesPaneName() { return wxS( "PropertiesManager" ); }
 
     static const wxString NetInspectorPanelName() { return wxS( "NetInspector" ); }
@@ -775,6 +794,9 @@ protected:
      */
     void addDocumentTabMenuItems( ACTION_MENU& aParent );
 
+    /// Gives a key to the panel with the focus if it claims it (#AddKeyClaim)
+    bool takeClaimedKey( wxKeyEvent& aEvent );
+
     /// True when the keyboard focus is in the Appearance panel or one of its children.
     virtual bool isFocusInAppearancePanel() const { return false; }
 
@@ -788,7 +810,11 @@ private:
     /// Notes the panel and the control in it that take the focus, for #SwitchPanelFocus
     void onChildFocus( wxChildFocusEvent& aEvent );
 
-    /// Asks the key router where a key goes, and sends it there (#917). The view switchers' keys are taken earlier.
+    /// What the key router asks about the window with the focus (#917)
+    FOCUS_FACTS focusFactsOf( wxWindow* aFocused );
+
+    /// Asks the key router where a key goes, and sends it there (#917). The keys that panels claim and the view
+    /// switchers' keys are taken earlier.
     void onRoutedKey( wxKeyEvent& aEvent );
 
     /// View > Next Tab and Previous Tab (macOS)
@@ -808,6 +834,16 @@ private:
     std::set<wxString>  m_panesHiddenByToggle; ///< the panels the last #ToggleAllPanes hid, by pane name
     wxString            m_lastFocusedPaneName; ///< the panel that last had the focus
     wxWeakRef<wxWindow> m_lastFocusedControl;  ///< the control in it that had the focus
+
+    /// The keys a panel claims (#AddKeyClaim). A KEY_CLAIM names the panel's pane, known only once the panel is docked.
+    struct PANEL_KEY_CLAIM
+    {
+        wxWeakRef<wxWindow>                                         panel;
+        std::function<bool( const KEY_PRESS&, const FOCUS_FACTS& )> takesKey;
+        std::function<void( const KEY_PRESS& )>                     act;
+    };
+
+    std::vector<PANEL_KEY_CLAIM> m_keyClaims;
 };
 
 #endif // DRAW_FRAME_H_

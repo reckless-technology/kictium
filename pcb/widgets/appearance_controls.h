@@ -37,6 +37,8 @@ class COLOR_SWATCH;
 class INDICATOR_ICON;
 class PCB_BASE_FRAME;
 class PCB_LAYER_TAB_BAR;
+struct FOCUS_FACTS;
+struct KEY_PRESS;
 class PCBNEW_SETTINGS;
 class ROW_ICON_PROVIDER;
 class GRID_BITMAP_TOGGLE_RENDERER;
@@ -243,6 +245,20 @@ public:
     /// Show \a aTab and put the keyboard focus in the panel's notebook. The pane must be shown by the caller.
     void FocusTab( TAB aTab );
 
+    /// What a key does with the focus in the panel.
+    enum class FOCUS_KEY
+    {
+        NONE,             ///< not a key of the panel's
+        RETURN_TO_CANVAS, ///< the Layers key gives the focus back to the canvas
+        OBJECTS_TAB       ///< the Objects key shows the Objects tab
+    };
+
+    /**
+     * The keys of the appearance actions work in the panel too (5.7 of the design note), whatever they are bound to. A
+     * key typed into a text box or a list is that control's.
+     */
+    static FOCUS_KEY FocusKeyOf( const KEY_PRESS& aKey, const FOCUS_FACTS& aFocus );
+
     /// Whether the keyboard focus is in this panel or in a control of it.
     bool HasKeyboardFocus() const;
 
@@ -335,10 +351,6 @@ protected:
     void OnNetGridRightClick( wxGridEvent& event ) override;
     void OnNetGridMouseEvent( wxMouseEvent& aEvent );
     void OnLanguageChanged( wxCommandEvent& aEvent );
-
-    /// A key typed while the panel has the focus: the keys of the appearance actions work here too (5.7 of the design
-    /// note), the Layers key giving the focus back to the canvas.
-    void onCharHook( wxKeyEvent& aEvent );
 
 private:
     void createControls();

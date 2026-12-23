@@ -22,10 +22,11 @@
 #include "properties_panel.h"
 #include <bitmaps.h>
 #include <tool/selection.h>
-#include <eda_base_frame.h>
+#include <eda_draw_frame.h>
 #include <eda_item.h>
 #include <i18n_utility.h>
 #include <import_export.h>
+#include <key_router.h>
 #include <macros.h>
 #include <pgm_base.h>
 #include <properties/pg_cell_renderer.h>
@@ -243,6 +244,23 @@ PROPERTIES_PANEL::PROPERTIES_PANEL( wxWindow* aParent, EDA_BASE_FRAME* aFrame ) 
     Bind( wxEVT_PG_RIGHT_CLICK, &PROPERTIES_PANEL::onRightClick, this );
 
     Connect( wxEVT_CHAR_HOOK, wxKeyEventHandler( PROPERTIES_PANEL::onCharHook ), nullptr, this );
+
+    // wxPropertyGrid hard-codes Tab to focus the current editor and then navigate out of the grid, so it never steps
+    // between properties
+    if( EDA_DRAW_FRAME* drawFrame = dynamic_cast<EDA_DRAW_FRAME*>( m_frame ) )
+    {
+        drawFrame->AddKeyClaim(
+                this,
+                [this]( const KEY_PRESS& aKey, const FOCUS_FACTS& )
+                {
+                    return doesClaimKey( aKey );
+                },
+                [this]( const KEY_PRESS& aKey )
+                {
+                    stepRow( !aKey.isShiftDown );
+                } );
+    }
+
     // The panel routes the grid's change events itself, so a subclass's handlers see only a selection's edits (#921)
     Connect( wxEVT_PG_CHANGED, wxPropertyGridEventHandler( PROPERTIES_PANEL::onGridValueChanged ), nullptr, this );
     Connect( wxEVT_PG_CHANGING, wxPropertyGridEventHandler( PROPERTIES_PANEL::onGridValueChanging ), nullptr, this );
@@ -1116,78 +1134,75 @@ void PROPERTIES_PANEL::beginLabelEdit( const wxString& aKey, bool aStartBlank )
 }
 
 
-void PROPERTIES_PANEL::onCharHook( wxKeyEvent& aEvent )
+bool PROPERTIES_PANEL::doesClaimKey( const KEY_PRESS& aKey ) const
 {
-    if( aEvent.GetKeyCode() == WXK_TAB
-        && ( aEvent.GetModifiers() == wxMOD_NONE || aEvent.GetModifiers() == wxMOD_SHIFT ) )
+    if( aKey.keyCode != WXK_TAB || aKey.isCtrlDown || aKey.isAltDown || aKey.isMetaDown || aKey.isPhysicalCtrlDown )
+        return false;
+
+    return rowToStepTo( !aKey.isShiftDown ) != nullptr;
+}
+
+
+wxPGProperty* PROPERTIES_PANEL::rowToStepTo( bool aIsForward ) const
+{
+    auto isTabStop = []( wxPGProperty* aProp )
     {
-        // wxPropertyGrid hard-codes Tab to focus the current editor and then navigate out of
-        // the grid, so it never steps between properties.  Intercept Tab here to commit any
-        // pending edit and move selection to the next (or previous, with Shift) editable
-        // property, wrapping around at the ends.
+        return aProp && !aProp->IsCategory() && aProp->IsVisible() && aProp->IsEnabled()
+               && !aProp->HasFlag( PG_PROP_READONLY ) && aProp->GetEditorClass();
+    };
 
-        // wxPropertyGrid::PerformValidation() fails to return true when the event is vetoed
-        // (though the code looks like it does it).  Anyway, for now make sure that we catch
-        // it.
-        m_ValueChangeVetoed = false;
-
-        if( !m_grid->CommitChangesFromEditor() || m_ValueChangeVetoed )
-            return;
-
-        const bool forward = !aEvent.ShiftDown();
-
-        auto isTabStop = []( wxPGProperty* aProp )
-        {
-            return aProp && !aProp->IsCategory() && aProp->IsVisible() && aProp->IsEnabled()
-                   && !aProp->HasFlag( PG_PROP_READONLY ) && aProp->GetEditorClass();
-        };
-
-        auto findTarget = [&]( wxPropertyGridIterator aIt )
-        {
-            while( !aIt.AtEnd() )
-            {
-                if( isTabStop( aIt.GetProperty() ) )
-                    return aIt.GetProperty();
-
-                if( forward )
-                    aIt.Next();
-                else
-                    aIt.Prev();
-            }
-
-            return static_cast<wxPGProperty*>( nullptr );
-        };
-
-        wxPGProperty* current = m_grid->GetSelectedProperty();
-        wxPGProperty* target = nullptr;
-
-        if( current )
-        {
-            wxPropertyGridIterator it = m_grid->GetIterator( wxPG_ITERATE_VISIBLE, current );
-
-            if( forward )
-                it.Next();
-            else
-                it.Prev();
-
-            target = findTarget( it );
-        }
-
-        // Wrap around (or pick a starting property if nothing is selected)
-        if( !target )
-        {
-            wxPropertyGridIterator it = m_grid->GetIterator( wxPG_ITERATE_VISIBLE, forward ? wxTOP : wxBOTTOM );
-            target = findTarget( it );
-        }
-
-        if( target )
-            m_grid->SelectProperty( target, true );
+    auto step = [aIsForward]( wxPropertyGridIterator& aIt )
+    {
+        if( aIsForward )
+            aIt.Next();
         else
-            aEvent.Skip();
+            aIt.Prev();
+    };
 
-        return;
+    auto findTarget = [&]( wxPropertyGridIterator aIt )
+    {
+        while( !aIt.AtEnd() )
+        {
+            if( isTabStop( aIt.GetProperty() ) )
+                return aIt.GetProperty();
+
+            step( aIt );
+        }
+
+        return static_cast<wxPGProperty*>( nullptr );
+    };
+
+    if( wxPGProperty* current = m_grid->GetSelectedProperty() )
+    {
+        wxPropertyGridIterator it = m_grid->GetIterator( wxPG_ITERATE_VISIBLE, current );
+        step( it );
+
+        if( wxPGProperty* target = findTarget( it ) )
+            return target;
     }
 
+    // Wrap around (or pick a starting property if nothing is selected)
+    return findTarget( m_grid->GetIterator( wxPG_ITERATE_VISIBLE, aIsForward ? wxTOP : wxBOTTOM ) );
+}
+
+
+void PROPERTIES_PANEL::stepRow( bool aIsForward )
+{
+    // wxPropertyGrid::PerformValidation() fails to return true when the event is vetoed (though the code looks like it
+    // does it).  Anyway, for now make sure that we catch it.
+    m_ValueChangeVetoed = false;
+
+    if( !m_grid->CommitChangesFromEditor() || m_ValueChangeVetoed )
+        return;
+
+    // Asked again after the commit, which may have changed the rows
+    if( wxPGProperty* target = rowToStepTo( aIsForward ) )
+        m_grid->SelectProperty( target, true );
+}
+
+
+void PROPERTIES_PANEL::onCharHook( wxKeyEvent& aEvent )
+{
     if( aEvent.GetKeyCode() == 'C' && aEvent.GetModifiers() == wxMOD_CONTROL )
     {
         // Let an open editor run it's own internal copy action

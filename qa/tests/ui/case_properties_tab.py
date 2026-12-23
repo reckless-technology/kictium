@@ -17,10 +17,10 @@
 """
 Tab and Shift+Tab in the Properties panel (#917, route E1), pinned as main has them today. With a footprint selected in
 the PCB editor and the Properties grid's own editor open on its Reference row, Tab moves the selection to the next
-editable property and Shift+Tab back to the one before, committing an edit on the way (`PROPERTIES_PANEL::onCharHook`);
-the grid hard-codes Tab to leave the grid, so without that hook it would never step. The key goes to the panel, not to
-the canvas or the document tabs: the board is not changed (the title stays unmodified) and the grid keeps the focus, so
-a second Tab steps on again.
+editable property and Shift+Tab back to the one before, committing an edit on the way (`PROPERTIES_PANEL::stepRow`);
+the grid hard-codes Tab to leave the grid, so without the panel's claim on the key it would never step. The key goes to
+the panel, not to the canvas or the document tabs: the board is not changed (the title stays unmodified) and the grid
+keeps the focus, so a second Tab steps on again.
 
 The rows are compared by their pixels between captures of this run (the selected row is drawn differently): Tab gives
 a picture that differs from the first, a second Tab one that differs from both, and Shift+Tab twice gives the first

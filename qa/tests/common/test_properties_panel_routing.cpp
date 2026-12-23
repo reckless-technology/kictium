@@ -20,9 +20,9 @@
  * @file
  * The base PROPERTIES_PANEL routes the grid's change events itself (#921): an edit of a document row is applied by the
  * panel and never reaches a subclass's valueChanging() or valueChanged(), which see only a selection's edits; and a
- * paused placement's rows and title take the document's place while one is shown. The panel is built on a frame that
- * is never shown, under the window test's application; the suite skips under GTK, which the test program starts
- * without a display.
+ * paused placement's rows and title take the document's place while one is shown. Tab and Shift+Tab step between the
+ * rows (#917). The panel is built on a frame that is never shown, under the window test's application; the suite skips
+ * under GTK, which the test program starts without a display.
  */
 
 #include <boost/test/unit_test.hpp>
@@ -32,6 +32,7 @@
 #include <eda_base_frame.h>
 #include <eda_item.h>
 #include <frame_type.h>
+#include <key_router.h>
 #include <tool/selection.h>
 #include <widgets/document_properties.h>
 #include <widgets/placement_properties.h>
@@ -95,6 +96,16 @@ public:
     wxString CaptionText() const { return m_caption->GetLabel(); }
 
     wxPGProperty* GridRow( const wxString& aName ) const { return m_grid->GetPropertyByName( aName ); }
+
+    using PROPERTIES_PANEL::doesClaimKey;
+    using PROPERTIES_PANEL::stepRow;
+
+    void     SelectRow( const wxString& aName ) { m_grid->SelectProperty( GridRow( aName ) ); }
+    void     SelectNoRow() { m_grid->ClearSelection(); }
+    wxString SelectedRow() const
+    {
+        return m_grid->GetSelectedProperty() ? m_grid->GetSelectedProperty()->GetName() : wxString();
+    }
 
     SELECTION           m_selection;
     bool                m_hasDocumentRows = true;
@@ -254,6 +265,97 @@ BOOST_AUTO_TEST_CASE( APlacementTakesTheDocumentsPlace )
     BOOST_CHECK_EQUAL( m_panel->CaptionText(), wxString( wxT( "Document" ) ) );
     BOOST_CHECK( m_panel->FindDocumentProperty( wxT( "document.switch" ) ) );
     BOOST_CHECK( !m_panel->FindDocumentProperty( wxT( "placement.info" ) ) );
+}
+
+
+/**
+ * Three switches, with a row to read only ahead of the last one.
+ */
+DOCUMENT_PROPERTIES rowsToStep()
+{
+    const auto aSwitch = []( const wxString& aId )
+    {
+        return DOCUMENT_PROPERTY::Bool(
+                wxT( "Rows" ), aId, aId,
+                []()
+                {
+                    return false;
+                },
+                []( bool )
+                {
+                } );
+    };
+
+    return { aSwitch( wxT( "rows.first" ) ), aSwitch( wxT( "rows.second" ) ),
+             DOCUMENT_PROPERTY::Info( wxT( "Rows" ), wxT( "rows.info" ), wxT( "Corners" ),
+                                      []()
+                                      {
+                                          return wxString( wxT( "4" ) );
+                                      } ),
+             aSwitch( wxT( "rows.last" ) ) };
+}
+
+
+const KEY_PRESS TAB_KEY = { .keyCode = WXK_TAB };
+const KEY_PRESS SHIFT_TAB_KEY = { .keyCode = WXK_TAB, .isShiftDown = true };
+
+
+BOOST_AUTO_TEST_CASE( TabStepsBetweenTheRowsAndWrapsAround )
+{
+    m_panel->ShowPlacementProperties( wxT( "Rows" ), rowsToStep );
+    BOOST_REQUIRE( m_panel->GridRow( wxT( "rows.last" ) ) );
+
+    // With no row selected, each key starts at its end
+    m_panel->SelectNoRow();
+    BOOST_CHECK( m_panel->doesClaimKey( TAB_KEY ) );
+    m_panel->stepRow( true );
+    BOOST_CHECK_EQUAL( m_panel->SelectedRow(), wxString( wxT( "rows.first" ) ) );
+
+    m_panel->SelectNoRow();
+    m_panel->stepRow( false );
+    BOOST_CHECK_EQUAL( m_panel->SelectedRow(), wxString( wxT( "rows.last" ) ) );
+
+    // Past the row that is only read, both ways
+    m_panel->SelectRow( wxT( "rows.second" ) );
+    m_panel->stepRow( true );
+    BOOST_CHECK_EQUAL( m_panel->SelectedRow(), wxString( wxT( "rows.last" ) ) );
+    m_panel->stepRow( false );
+    BOOST_CHECK_EQUAL( m_panel->SelectedRow(), wxString( wxT( "rows.second" ) ) );
+
+    // Tab on the last row goes to the first, and Shift+Tab on the first to the last
+    m_panel->SelectRow( wxT( "rows.last" ) );
+    BOOST_CHECK( m_panel->doesClaimKey( TAB_KEY ) );
+    m_panel->stepRow( true );
+    BOOST_CHECK_EQUAL( m_panel->SelectedRow(), wxString( wxT( "rows.first" ) ) );
+
+    BOOST_CHECK( m_panel->doesClaimKey( SHIFT_TAB_KEY ) );
+    m_panel->stepRow( false );
+    BOOST_CHECK_EQUAL( m_panel->SelectedRow(), wxString( wxT( "rows.last" ) ) );
+}
+
+
+BOOST_AUTO_TEST_CASE( ThePanelClaimsOnlyTabAndOnlyWithARowToStepTo )
+{
+    m_panel->UpdateData();
+    BOOST_REQUIRE( m_panel->GridRow( wxT( "document.switch" ) ) );
+
+    BOOST_CHECK( m_panel->doesClaimKey( TAB_KEY ) );
+    BOOST_CHECK( m_panel->doesClaimKey( SHIFT_TAB_KEY ) );
+
+    for( const KEY_PRESS& key :
+         { KEY_PRESS{ .keyCode = WXK_TAB, .isCtrlDown = true }, KEY_PRESS{ .keyCode = WXK_TAB, .isAltDown = true },
+           KEY_PRESS{ .keyCode = WXK_TAB, .isPhysicalCtrlDown = true }, KEY_PRESS{ .keyCode = WXK_RETURN },
+           KEY_PRESS{ .keyCode = WXK_DOWN } } )
+    {
+        BOOST_CHECK( !m_panel->doesClaimKey( key ) );
+    }
+
+    // An empty grid leaves both keys to the frame
+    m_panel->m_hasDocumentRows = false;
+    m_panel->UpdateData();
+
+    BOOST_CHECK( !m_panel->doesClaimKey( TAB_KEY ) );
+    BOOST_CHECK( !m_panel->doesClaimKey( SHIFT_TAB_KEY ) );
 }
 
 

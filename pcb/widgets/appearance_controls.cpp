@@ -37,6 +37,7 @@
 #include <pcbnew_settings.h>
 #include <footprint_editor_settings.h>
 #include <gal/graphics_abstraction_layer.h>
+#include <key_router.h>
 #include <math/util.h>
 #include <project.h>
 #include <project/project_local_settings.h>
@@ -646,7 +647,21 @@ APPEARANCE_CONTROLS::APPEARANCE_CONTROLS( PCB_BASE_FRAME* aParent, wxWindow* aFo
 
     Bind( wxEVT_COMMAND_MENU_SELECTED, &APPEARANCE_CONTROLS::OnLayerContextMenu, this, ID_CHANGE_COLOR, ID_LAST_VALUE );
 
-    Bind( wxEVT_CHAR_HOOK, &APPEARANCE_CONTROLS::onCharHook, this );
+    // FocusKeyOf() leaves the key to the control when the focus is in one that uses it
+    m_frame->AddKeyClaim(
+            this,
+            []( const KEY_PRESS& aKey, const FOCUS_FACTS& aFocus )
+            {
+                return FocusKeyOf( aKey, aFocus ) != FOCUS_KEY::NONE;
+            },
+            [this]( const KEY_PRESS& aKey )
+            {
+                if( FocusKeyOf( aKey, FOCUS_FACTS() ) == FOCUS_KEY::OBJECTS_TAB )
+                    FocusTab( TAB::OBJECTS );
+                else
+                    passOnFocus();
+            } );
+
     m_frame->Bind( EDA_LANG_CHANGED, &APPEARANCE_CONTROLS::OnLanguageChanged, this );
 }
 
@@ -898,35 +913,21 @@ bool APPEARANCE_CONTROLS::HasKeyboardFocus() const
 }
 
 
-void APPEARANCE_CONTROLS::onCharHook( wxKeyEvent& aEvent )
+APPEARANCE_CONTROLS::FOCUS_KEY APPEARANCE_CONTROLS::FocusKeyOf( const KEY_PRESS& aKey, const FOCUS_FACTS& aFocus )
 {
-    // A key typed into a text box or a list is that control's
-    if( KIUI::IsInputControlFocused() )
+    if( aFocus.controlKeeps != CONTROL_KEEPS::NO_KEYS )
+        return FOCUS_KEY::NONE;
+
+    const auto isKeyOf = [&aKey]( const TOOL_ACTION& aAction )
     {
-        aEvent.Skip();
-        return;
-    }
+        return EDA_DRAW_FRAME::IsHotKeyPress( aAction.GetHotKey(), aKey.keyCode, aKey.isShiftDown, aKey.isCtrlDown,
+                                              aKey.isAltDown );
+    };
 
-    int modifiers = 0;
+    if( isKeyOf( PCB_ACTIONS::showAppearanceLayers ) )
+        return FOCUS_KEY::RETURN_TO_CANVAS;
 
-    if( aEvent.ShiftDown() )
-        modifiers |= MD_SHIFT;
-
-    if( aEvent.ControlDown() )
-        modifiers |= MD_CTRL;
-
-    if( aEvent.AltDown() )
-        modifiers |= MD_ALT;
-
-    const int key = aEvent.GetKeyCode() | modifiers;
-
-    // An unbound action's key is 0
-    if( key != 0 && key == PCB_ACTIONS::showAppearanceLayers.GetHotKey() )
-        passOnFocus();
-    else if( key != 0 && key == PCB_ACTIONS::showAppearanceObjects.GetHotKey() )
-        FocusTab( TAB::OBJECTS );
-    else
-        aEvent.Skip();
+    return isKeyOf( PCB_ACTIONS::showAppearanceObjects ) ? FOCUS_KEY::OBJECTS_TAB : FOCUS_KEY::NONE;
 }
 
 
