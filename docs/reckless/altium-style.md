@@ -253,7 +253,9 @@ The view keys are actions of `PCB_CONTROL` (`pcb/tools/pcb_control.cpp`), in the
   (`aui.layer_tab_name_length`), layer numbers and Flipped. View > Panels shows or hides it.
 - **The heads-up display** (`pcb/widgets/pcb_heads_up_model.cpp`; a view item on `LAYER_GP_OVERLAY` in screen pixels):
   cursor, delta from the local origin, active layer, grid and snap, and the net and reference under the cursor,
-  repainted only when a value changes. It adds the router's lines while routing (`HeadsUpRouteFromRouter`), the move
+  repainted only when a value changes. It adds the router's lines while routing (`HeadsUpRouteFromRouter`), the drag
+  lines while the router slides a track, corner or via (`HeadsUpDragFromRouter`: what it holds, 45 degree or free
+  angle, how it treats collisions, whether it can be put down, and the net's length as the drag has it; #514), the move
   lines while moving (`BuildHeadsUpMoveLines`), and a highlighted net's length and nodes. `Shift+H` shows it
   (`aui.heads_up_display`), `Shift+G` makes it follow the cursor, `Insert` zeroes the delta
   (`pcb.Control.resetHeadsUpDelta`). Board Insight's hover box is the same display beside a resting cursor, with the

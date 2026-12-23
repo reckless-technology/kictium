@@ -47,8 +47,10 @@
 #include <router/pns_routing_settings.h>
 #include <router/pns_itemset.h>
 #include <router/pns_arc.h>
+#include <router/pns_drag_algo.h>
 #include <router/pns_line.h>
 #include <router/pns_node.h>
+#include <router/pns_router.h>
 #include <router/pns_segment.h>
 #include <router/pns_sizes_settings.h>
 #include <wx/intl.h>
@@ -233,6 +235,75 @@ HEADS_UP_ROUTE HeadsUpRouteFromRouter( const PNS::ROUTING_SETTINGS& aSettings, c
 }
 
 
+HEADS_UP_DRAG_ITEM HeadsUpDragItem( int aDragMode )
+{
+    // Once started, a single item's dragger says which kind of item it took; the free-angle flag may be with it
+    switch( aDragMode & ~PNS::DM_FREE_ANGLE )
+    {
+    case PNS::DM_SEGMENT: return HEADS_UP_DRAG_ITEM::TRACK;
+    case PNS::DM_CORNER: return HEADS_UP_DRAG_ITEM::CORNER;
+    case PNS::DM_ARC: return HEADS_UP_DRAG_ITEM::ARC;
+    case PNS::DM_VIA: return HEADS_UP_DRAG_ITEM::VIA;
+    default: return HEADS_UP_DRAG_ITEM::SEVERAL;
+    }
+}
+
+
+HEADS_UP_ROUTER_MODE HeadsUpDragRouterMode( PNS::PNS_MODE aMode, bool aIsFreeAngle, bool aIsOnlyHighlighting )
+{
+    if( aIsFreeAngle || aIsOnlyHighlighting )
+        return HEADS_UP_ROUTER_MODE::HIGHLIGHT_COLLISIONS;
+
+    switch( aMode )
+    {
+    case PNS::PNS_MODE::RM_MarkObstacles: return HEADS_UP_ROUTER_MODE::HIGHLIGHT_COLLISIONS;
+    case PNS::PNS_MODE::RM_Walkaround: return HEADS_UP_ROUTER_MODE::WALK_AROUND;
+    default: return HEADS_UP_ROUTER_MODE::SHOVE;
+    }
+}
+
+
+HEADS_UP_DRAG_RESULT HeadsUpDragResult( bool aIsDragLegal, HEADS_UP_ROUTER_MODE aMode )
+{
+    if( aIsDragLegal )
+        return HEADS_UP_DRAG_RESULT::LEGAL;
+
+    return aMode == HEADS_UP_ROUTER_MODE::HIGHLIGHT_COLLISIONS ? HEADS_UP_DRAG_RESULT::VIOLATION
+                                                               : HEADS_UP_DRAG_RESULT::HELD;
+}
+
+
+std::optional<HEADS_UP_DRAG> HeadsUpDragFromRouter( PNS::ROUTER& aRouter, bool aIsFreeAngle, long long aBoardNetLength,
+                                                    bool aIsLengthGaugeShown )
+{
+    PNS::DRAG_ALGO* dragger = aRouter.GetDragger();
+
+    if( !dragger || aRouter.GetState() != PNS::ROUTER::DRAG_SEGMENT )
+        return std::nullopt;
+
+    bool       isDragLegal = false;
+    const bool isOnlyHighlighting = dragger->GetForceMarkObstaclesMode( &isDragLegal );
+
+    HEADS_UP_DRAG drag;
+    drag.item = HeadsUpDragItem( dragger->Mode() );
+    drag.isFreeAngle = aIsFreeAngle;
+    drag.routerMode = HeadsUpDragRouterMode( aRouter.Settings().Mode(), aIsFreeAngle, isOnlyHighlighting );
+    drag.result = HeadsUpDragResult( isDragLegal, drag.routerMode );
+    drag.isLengthGaugeShown = aIsLengthGaugeShown;
+    drag.netLength = aBoardNetLength;
+
+    const std::vector<PNS::NET_HANDLE> nets = dragger->CurrentNets();
+
+    if( !nets.empty() && nets[0] )
+    {
+        drag.netName = static_cast<NETINFO_ITEM*>( nets[0] )->GetNetname();
+        drag.netLength += HeadsUpFixedRouteLength( dragger->CurrentNode(), nets[0] );
+    }
+
+    return drag;
+}
+
+
 namespace
 {
 wxString formatDistance( EDA_UNITS aUnits, double aValue, bool aAddUnitLabel )
@@ -345,6 +416,58 @@ std::vector<wxString> BuildHeadsUpRouteLines( const HEADS_UP_ROUTE& aRoute, EDA_
     rows.push_back( lengths );
 
     return rows;
+}
+
+
+std::vector<wxString> BuildHeadsUpDragLines( const HEADS_UP_DRAG& aDrag, EDA_UNITS aUnits )
+{
+    wxString item;
+
+    switch( aDrag.item )
+    {
+    case HEADS_UP_DRAG_ITEM::TRACK: item = _( "Track" ); break;
+    case HEADS_UP_DRAG_ITEM::CORNER: item = _( "Corner" ); break;
+    case HEADS_UP_DRAG_ITEM::ARC: item = _( "Arc" ); break;
+    case HEADS_UP_DRAG_ITEM::VIA: item = _( "Via" ); break;
+    case HEADS_UP_DRAG_ITEM::SEVERAL: item = _( "Tracks" ); break;
+    }
+
+    wxString mode;
+
+    switch( aDrag.routerMode )
+    {
+    case HEADS_UP_ROUTER_MODE::WALK_AROUND: mode = _( "Walk around" ); break;
+    case HEADS_UP_ROUTER_MODE::SHOVE: mode = _( "Shove" ); break;
+    case HEADS_UP_ROUTER_MODE::HIGHLIGHT_COLLISIONS: mode = _( "Highlight collisions" ); break;
+    }
+
+    wxString result;
+
+    switch( aDrag.result )
+    {
+    case HEADS_UP_DRAG_RESULT::LEGAL: result = _( "Legal" ); break;
+    case HEADS_UP_DRAG_RESULT::HELD: result = _( "Held at the last legal place" ); break;
+    case HEADS_UP_DRAG_RESULT::VIOLATION: result = _( "Violates DRC" ); break;
+    }
+
+    // The routing line's words for the kind and the mode, so a slide reads as the route that laid the track
+    const wxString kind = aDrag.isFreeAngle ? _( "Free-angle" ) : _( "45-degree" );
+    const wxString how = wxString::Format( _( "Drag %s %s:%s, %s" ), item, kind, mode, result );
+
+    const wxString net = aDrag.netName.IsEmpty() ? wxString( wxS( "-" ) ) : aDrag.netName;
+    wxString       length;
+
+    if( aDrag.isLengthGaugeShown )
+    {
+        length = wxString::Format( _( "Net Length(%s) = %s" ), net,
+                                   formatDistance( aUnits, static_cast<double>( aDrag.netLength ), true ) );
+    }
+    else
+    {
+        length = wxString::Format( _( "Net(%s)" ), net );
+    }
+
+    return { how, length };
 }
 
 
@@ -524,6 +647,12 @@ std::vector<HEADS_UP_LINE> BuildHeadsUpLines( const HEADS_UP_STATE& aState )
     if( aState.route )
     {
         for( const wxString& row : BuildHeadsUpRouteLines( *aState.route, aState.units ) )
+            lines.push_back( { row, false } );
+    }
+
+    if( aState.drag )
+    {
+        for( const wxString& row : BuildHeadsUpDragLines( *aState.drag, aState.units ) )
             lines.push_back( { row, false } );
     }
 

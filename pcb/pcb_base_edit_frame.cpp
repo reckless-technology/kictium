@@ -660,7 +660,7 @@ void PCB_BASE_EDIT_FRAME::ShowHoverNow()
         return;
 
     // Not while a tool has an interactive action going (routing, moving, dragging, drawing), or a button is down
-    if( !ToolStackIsEmpty() || m_headsUpRoute || m_headsUpMove )
+    if( !ToolStackIsEmpty() || m_headsUpRoute || m_headsUpDrag || m_headsUpMove )
         return;
 
     const wxMouseState mouse = wxGetMouseState();
@@ -854,6 +854,16 @@ void PCB_BASE_EDIT_FRAME::SetHeadsUpRoute( const std::optional<HEADS_UP_ROUTE>& 
 }
 
 
+void PCB_BASE_EDIT_FRAME::SetHeadsUpDrag( const std::optional<HEADS_UP_DRAG>& aDrag )
+{
+    if( aDrag == m_headsUpDrag )
+        return;
+
+    m_headsUpDrag = aDrag;
+    UpdateHeadsUp();
+}
+
+
 std::optional<MOVE_HAND_OVER> PCB_BASE_EDIT_FRAME::TakeMoveHandOver()
 {
     std::optional<MOVE_HAND_OVER> handOver = m_moveHandOver;
@@ -975,6 +985,7 @@ HEADS_UP_STATE PCB_BASE_EDIT_FRAME::buildHeadsUpState()
     }
 
     state.route = m_headsUpRoute;
+    state.drag = m_headsUpDrag;
     state.move = m_headsUpMove;
     state.measure = m_headsUpMeasure;
 

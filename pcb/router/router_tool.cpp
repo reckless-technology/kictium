@@ -3132,6 +3132,11 @@ void ROUTER_TOOL::performDragging( int aMode )
     m_gridHelper->SetAuxAxes( true, m_startSnapPoint );
     frame()->UndoRedoBlock( true );
 
+    // The drag line, from the start: what the drag holds and the net as it is on the board
+    const bool isFreeAngle = aMode & PNS::DM_FREE_ANGLE;
+    m_draggedNet = nullptr;
+    updateHeadsUpDrag( isFreeAngle );
+
     UI_UPDATE_INTERVAL_GUARD uiGuard( 200 );
 
     while( TOOL_EVENT* evt = Wait() )
@@ -3146,6 +3151,7 @@ void ROUTER_TOOL::performDragging( int aMode )
         {
             updateEndItem( *evt );
             m_router->Move( m_endSnapPoint, m_endItem );
+            updateHeadsUpDrag( isFreeAngle );
 
             if( PNS::DRAG_ALGO* dragger = m_router->GetDragger() )
             {
@@ -3232,6 +3238,9 @@ void ROUTER_TOOL::performDragging( int aMode )
 
     if( m_router->RoutingInProgress() )
         m_router->StopRouting();
+
+    // The drag is over, so the display says nothing of it
+    updateHeadsUpDrag( isFreeAngle );
 
     m_startItem = nullptr;
 
@@ -3778,6 +3787,11 @@ int ROUTER_TOOL::InlineDrag( const TOOL_EVENT& aEvent )
     // Send an initial movement to prime the collision detection
     m_router->Move( p, nullptr );
 
+    // The drag line for a track, corner or via (the router's drag state; a part's drag has the move lines)
+    const bool isFreeAngleDrag = dragMode & PNS::DM_FREE_ANGLE;
+    m_draggedNet = nullptr;
+    updateHeadsUpDrag( isFreeAngleDrag );
+
     UI_UPDATE_INTERVAL_GUARD uiGuard( 200 );
 
     // A drag handed over from a move that has not moved yet waits for the mouse, as the move did
@@ -3841,6 +3855,7 @@ int ROUTER_TOOL::InlineDrag( const TOOL_EVENT& aEvent )
                 m_endSnapPoint = axisAlignment->Align( m_endSnapPoint );
 
             m_router->Move( m_endSnapPoint, m_endItem );
+            updateHeadsUpDrag( isFreeAngleDrag );
 
             if( handOver )
             {
@@ -4058,6 +4073,9 @@ int ROUTER_TOOL::InlineDrag( const TOOL_EVENT& aEvent )
 
     if( m_router->RoutingInProgress() )
         m_router->StopRouting();
+
+    // The drag is over, so the display says nothing of it
+    updateHeadsUpDrag( isFreeAngleDrag );
 
     // Turned for this drag and not committed (Esc, or handed back): the parts are as they were picked up
     if( !committed )
@@ -4308,6 +4326,39 @@ void ROUTER_TOOL::updateHeadsUpRoute()
             board()->GetLayerName( m_iface->GetBoardLayerFromPNSLayer( currentLayer ) ),
             board()->GetLayerName( m_iface->GetBoardLayerFromPNSLayer( otherLayer ) ), netName, routedNetLength,
             HeadsUpRouteLengths( m_router->Placer()->Traces() ), m_isLengthGaugeShown ) );
+}
+
+
+void ROUTER_TOOL::updateHeadsUpDrag( bool aIsFreeAngle )
+{
+    PNS::DRAG_ALGO* dragger = m_router->GetDragger();
+
+    if( !dragger || m_router->GetState() != PNS::ROUTER::DRAG_SEGMENT )
+    {
+        m_draggedNet = nullptr;
+        frame()->SetHeadsUpDrag( std::nullopt );
+        return;
+    }
+
+    // The net as it is on the board, measured once per drag: a move of the cursor must not walk every track of the net
+    // again. What the drag has added or taken away is added to it.
+    const std::vector<PNS::NET_HANDLE> nets = dragger->CurrentNets();
+    NETINFO_ITEM*                      net = nets.empty() ? nullptr : static_cast<NETINFO_ITEM*>( nets[0] );
+
+    if( net != m_draggedNet )
+    {
+        m_draggedNet = net;
+        m_draggedNetLength = 0;
+
+        if( net )
+        {
+            if( std::optional<HEADS_UP_HIGHLIGHT> measured = HeadsUpHighlight( *board(), net->GetNetCode() ) )
+                m_draggedNetLength = measured->length;
+        }
+    }
+
+    frame()->SetHeadsUpDrag(
+            HeadsUpDragFromRouter( *m_router, aIsFreeAngle, m_draggedNetLength, m_isLengthGaugeShown ) );
 }
 
 

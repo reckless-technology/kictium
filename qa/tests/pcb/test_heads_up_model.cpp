@@ -58,6 +58,7 @@
 
 #include <router/pns_itemset.h>
 #include <router/pns_line.h>
+#include <router/pns_router.h>
 #include <router/pns_routing_settings.h>
 #include <router/pns_sizes_settings.h>
 
@@ -174,6 +175,98 @@ BOOST_AUTO_TEST_CASE( TheRoutingLinesComeLastAndOnlyWhileRouting )
         BOOST_CHECK_LE( static_cast<int>( rows[row].length() ), HEADS_UP_ROUTE_ROW_CHARACTERS );
 
     BOOST_CHECK( rows.back().StartsWith( wxS( "Net Length(" ) ) );
+}
+
+
+BOOST_AUTO_TEST_CASE( TheDragLinesSayWhatIsDraggedHowWhetherItIsLegalAndTheNetsLength )
+{
+    HEADS_UP_DRAG drag;
+    drag.netName = wxS( "SIG" );
+    drag.netLength = pcbIUScale.mmToIU( 31.5 );
+
+    BOOST_CHECK_EQUAL( BuildHeadsUpDragLines( drag, EDA_UNITS::MM )[0], wxS( "Drag Track 45-degree:Shove, Legal" ) );
+    BOOST_CHECK_EQUAL( BuildHeadsUpDragLines( drag, EDA_UNITS::MM )[1], wxS( "Net Length(SIG) = 31.5000 mm" ) );
+
+    drag.item = HEADS_UP_DRAG_ITEM::CORNER;
+    drag.routerMode = HEADS_UP_ROUTER_MODE::WALK_AROUND;
+    drag.result = HEADS_UP_DRAG_RESULT::HELD;
+    BOOST_CHECK_EQUAL( BuildHeadsUpDragLines( drag, EDA_UNITS::MM )[0],
+                       wxS( "Drag Corner 45-degree:Walk around, Held at the last legal place" ) );
+
+    drag.item = HEADS_UP_DRAG_ITEM::VIA;
+    drag.isFreeAngle = true;
+    drag.routerMode = HEADS_UP_ROUTER_MODE::HIGHLIGHT_COLLISIONS;
+    drag.result = HEADS_UP_DRAG_RESULT::VIOLATION;
+    BOOST_CHECK_EQUAL( BuildHeadsUpDragLines( drag, EDA_UNITS::MM )[0],
+                       wxS( "Drag Via Free-angle:Highlight collisions, Violates DRC" ) );
+
+    drag.item = HEADS_UP_DRAG_ITEM::ARC;
+    BOOST_CHECK( BuildHeadsUpDragLines( drag, EDA_UNITS::MM )[0].StartsWith( wxS( "Drag Arc " ) ) );
+
+    drag.item = HEADS_UP_DRAG_ITEM::SEVERAL;
+    BOOST_CHECK( BuildHeadsUpDragLines( drag, EDA_UNITS::MM )[0].StartsWith( wxS( "Drag Tracks " ) ) );
+
+    // In the user's units, and the length gauge (Shift+G) hides the length and keeps the net
+    BOOST_CHECK_EQUAL( BuildHeadsUpDragLines( drag, EDA_UNITS::MILS )[1], wxS( "Net Length(SIG) = 1240.16 mils" ) );
+
+    drag.isLengthGaugeShown = false;
+    BOOST_CHECK_EQUAL( BuildHeadsUpDragLines( drag, EDA_UNITS::MM )[1], wxS( "Net(SIG)" ) );
+
+    drag.netName.clear();
+    BOOST_CHECK_EQUAL( BuildHeadsUpDragLines( drag, EDA_UNITS::MM )[1], wxS( "Net(-)" ) );
+}
+
+
+BOOST_AUTO_TEST_CASE( TheDragLinesComeLastAndOnlyWhileDragging )
+{
+    HEADS_UP_STATE state = sampleState( EDA_UNITS::MM );
+
+    BOOST_CHECK_EQUAL( BuildHeadsUpLines( state ).size(), 5u );
+
+    state.drag = HEADS_UP_DRAG();
+
+    const std::vector<HEADS_UP_LINE> lines = BuildHeadsUpLines( state );
+    const std::vector<wxString>      rows = BuildHeadsUpDragLines( *state.drag, EDA_UNITS::MM );
+
+    BOOST_REQUIRE_EQUAL( rows.size(), 2u );
+    BOOST_REQUIRE_EQUAL( lines.size(), 7u );
+    BOOST_CHECK_EQUAL( lines[5].text, rows[0] );
+    BOOST_CHECK_EQUAL( lines[6].text, rows[1] );
+
+    // A different drag is a different state, so the window repaints for it
+    HEADS_UP_STATE moved = state;
+    moved.drag->netLength += 1;
+    BOOST_CHECK( !( moved == state ) );
+
+    state.drag.reset();
+    BOOST_CHECK_EQUAL( BuildHeadsUpLines( state ).size(), 5u );
+}
+
+
+BOOST_AUTO_TEST_CASE( TheDragSaysWhatItHoldsHowItTreatsCollisionsAndWhetherItCanBePutDown )
+{
+    // What the dragger took, with or without the free-angle flag
+    BOOST_CHECK( HeadsUpDragItem( PNS::DM_SEGMENT ) == HEADS_UP_DRAG_ITEM::TRACK );
+    BOOST_CHECK( HeadsUpDragItem( PNS::DM_CORNER | PNS::DM_FREE_ANGLE ) == HEADS_UP_DRAG_ITEM::CORNER );
+    BOOST_CHECK( HeadsUpDragItem( PNS::DM_ARC ) == HEADS_UP_DRAG_ITEM::ARC );
+    BOOST_CHECK( HeadsUpDragItem( PNS::DM_VIA ) == HEADS_UP_DRAG_ITEM::VIA );
+    BOOST_CHECK( HeadsUpDragItem( PNS::DM_ANY ) == HEADS_UP_DRAG_ITEM::SEVERAL );
+
+    // The router's mode, unless the drag is free-angle or was forced to highlight collisions
+    BOOST_CHECK( HeadsUpDragRouterMode( PNS::RM_Shove, false, false ) == HEADS_UP_ROUTER_MODE::SHOVE );
+    BOOST_CHECK( HeadsUpDragRouterMode( PNS::RM_Walkaround, false, false ) == HEADS_UP_ROUTER_MODE::WALK_AROUND );
+    BOOST_CHECK( HeadsUpDragRouterMode( PNS::RM_MarkObstacles, false, false )
+                 == HEADS_UP_ROUTER_MODE::HIGHLIGHT_COLLISIONS );
+    BOOST_CHECK( HeadsUpDragRouterMode( PNS::RM_Shove, true, false ) == HEADS_UP_ROUTER_MODE::HIGHLIGHT_COLLISIONS );
+    BOOST_CHECK( HeadsUpDragRouterMode( PNS::RM_Walkaround, false, true )
+                 == HEADS_UP_ROUTER_MODE::HIGHLIGHT_COLLISIONS );
+
+    // Shoving and walking around keep the last legal place; highlighting shows the violation where the cursor is
+    BOOST_CHECK( HeadsUpDragResult( true, HEADS_UP_ROUTER_MODE::SHOVE ) == HEADS_UP_DRAG_RESULT::LEGAL );
+    BOOST_CHECK( HeadsUpDragResult( false, HEADS_UP_ROUTER_MODE::SHOVE ) == HEADS_UP_DRAG_RESULT::HELD );
+    BOOST_CHECK( HeadsUpDragResult( false, HEADS_UP_ROUTER_MODE::WALK_AROUND ) == HEADS_UP_DRAG_RESULT::HELD );
+    BOOST_CHECK( HeadsUpDragResult( false, HEADS_UP_ROUTER_MODE::HIGHLIGHT_COLLISIONS )
+                 == HEADS_UP_DRAG_RESULT::VIOLATION );
 }
 
 

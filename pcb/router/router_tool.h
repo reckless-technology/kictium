@@ -137,6 +137,14 @@ private:
     /// route is over. Reads the router and keeps nothing of it.
     void updateHeadsUpRoute();
 
+    /**
+     * Tell the heads-up display what the router's drag is doing: what it holds, its kind and mode, whether it can be
+     * put down, and the dragged net's length as the drag has it now; or nothing when the router is not dragging.
+     *
+     * @param aIsFreeAngle the drag was started free-angle.
+     */
+    void updateHeadsUpDrag( bool aIsFreeAngle );
+
     /// Show the half of the track width menu that \a aPart (a TRACK_WIDTH_MENU::PART) names, at the cursor.
     void showTrackViaSizePopup( int aPart );
 
@@ -195,6 +203,10 @@ private:
     /// The net the heads-up display last measured, and its length before this route: found once per net, not per move
     NETINFO_ITEM* m_measuredNet = nullptr;
     long long     m_measuredNetLength = 0;
+
+    /// The net a drag holds and its length on the board before the drag, for the drag line: found once per drag
+    NETINFO_ITEM* m_draggedNet = nullptr;
+    long long     m_draggedNetLength = 0;
 
     /// Shift+A while routing: the route is finished as laid and the length tuner is started when the loop is left
     bool m_isHandingOverToTuner = false;
