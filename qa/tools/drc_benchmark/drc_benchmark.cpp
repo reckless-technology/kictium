@@ -1143,7 +1143,9 @@ int main( int argc, char** argv )
     }
 
     SetPgm( &g_program );
-    Pgm().InitPgm( true, true );
+
+    // The pool runs as it does in the editor, whose work this measures
+    Pgm().InitPgm( true, true, POOL_PRIORITY::YIELDS_TO_INTERFACE );
 
     PROPERTY_MANAGER& propMgr = PROPERTY_MANAGER::Instance();
     propMgr.Rebuild();

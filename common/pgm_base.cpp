@@ -390,7 +390,7 @@ wxString PGM_BASE::DesktopAppIdForProgram( const wxString& aProgramName [[maybe_
 }
 
 
-bool PGM_BASE::InitPgm( bool aHeadless, bool aIsUnitTest )
+bool PGM_BASE::InitPgm( bool aHeadless, bool aIsUnitTest, POOL_PRIORITY aHeadlessPoolPriority )
 {
 #if defined( __WXMAC__ )
     // Set the application locale to the system default
@@ -409,7 +409,7 @@ bool PGM_BASE::InitPgm( bool aHeadless, bool aIsUnitTest )
     APP_MONITOR::SENTRY::Instance()->Init();
 
     // Initialize the singleton instance
-    m_singleton.Init();
+    m_singleton.Init( aHeadless ? aHeadlessPoolPriority : POOL_PRIORITY::YIELDS_TO_INTERFACE );
 
     wxString pgm_name;
 

@@ -20,6 +20,8 @@
 #ifndef KICAD_SINGLETON_H
 #define KICAD_SINGLETON_H
 
+#include <kicommon.h>
+
 #include <cstdint>
 
 class GL_CONTEXT_MANAGER;
@@ -31,7 +33,15 @@ class thread_pool;
 using priority_thread_pool = thread_pool<1>;
 } // namespace BS
 
-class KICAD_SINGLETON
+/// The priority of the shared thread pool's threads
+enum class POOL_PRIORITY
+{
+    NORMAL,             ///< the same as the rest of the process
+    YIELDS_TO_INTERFACE ///< below normal, so that the pool's work does not slow the interface's thread
+};
+
+
+class KICOMMON_API KICAD_SINGLETON
 {
 public:
     KICAD_SINGLETON() :
@@ -51,7 +61,7 @@ public:
      */
     void Shutdown();
 
-    void Init();
+    void Init( POOL_PRIORITY aPoolPriority );
 
 public:
     BS::priority_thread_pool* m_ThreadPool;

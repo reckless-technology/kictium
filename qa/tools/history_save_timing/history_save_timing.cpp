@@ -907,7 +907,9 @@ int main( int argc, char** argv )
     std::setvbuf( stdout, nullptr, _IOLBF, 0 );
 
     SetPgm( &g_program );
-    Pgm().InitPgm( true, true );
+
+    // The pool runs as it does in the editor, whose work this measures
+    Pgm().InitPgm( true, true, POOL_PRIORITY::YIELDS_TO_INTERFACE );
     PROPERTY_MANAGER::Instance().Rebuild();
 
     // A commit reads the board editor's settings, as the editor's own tests register them

@@ -60,14 +60,17 @@ void KICAD_SINGLETON::Shutdown()
 }
 
 
-void KICAD_SINGLETON::Init()
+void KICAD_SINGLETON::Init( POOL_PRIORITY aPoolPriority )
 {
     int num_threads = std::max( 0, ADVANCED_CFG::GetCfg().m_MaximumThreads );
 
     m_ThreadPool = new BS::priority_thread_pool( num_threads,
-                                                 []
+                                                 [aPoolPriority]
                                                  {
-                                                     // Reduce worker threadpriority to reduce lag in main (UI) thread
+                                                     if( aPoolPriority != POOL_PRIORITY::YIELDS_TO_INTERFACE )
+                                                         return;
+
+                                                     // Reduce worker thread priority to reduce lag in main (UI) thread
                                                      BS::this_thread::set_os_thread_priority(
                                                              BS::os_thread_priority::below_normal );
                                                  } );
