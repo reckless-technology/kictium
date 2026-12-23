@@ -27,7 +27,8 @@
  * A frame with document or footprint tabs gives the keys to the tabs, except while the keyboard focus is inside the
  * Appearance panel, where they cycle the layer presets as they always did. A frame without tabs never gives them
  * away. The rule is a pure function so a unit test pins it without a display or a key state: the frame's key hooks
- * (PCB_BASE_EDIT_FRAME::TryBefore, PCB_EDIT_FRAME::onDocumentTabKey, FOOTPRINT_EDIT_FRAME::OnTabCharHook) all ask it.
+ * (PCB_BASE_EDIT_FRAME::TryBefore, FOOTPRINT_EDIT_FRAME::OnTabCharHook) ask it. The PCB editor's tabs ask KEY_ROUTER,
+ * which has the same rule (#917).
  *
  * @param aFrameHasTabs is true when the frame has document or footprint tabs.
  * @param aIsFocusInAppearancePanel is true when the keyboard focus is in the Appearance panel or one of its children.

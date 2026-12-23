@@ -133,8 +133,9 @@ struct KEY_ROUTE
 /**
  * The one decision of where a key goes in an editor frame (#917).
  *
- * It is a pure function, so that a unit test can pin every route with no window. No frame asks it yet: the frames'
- * own handlers are moved onto it one step at a time.
+ * It is a pure function, so that a unit test can pin every route with no window. EDA_DRAW_FRAME::onRoutedKey asks
+ * it for every editor. The view switchers, the panels' own handlers, and the footprint and symbol editors' tab keys are
+ * still handled ahead of it, and are moved onto it one step at a time.
  */
 class KEY_ROUTER
 {

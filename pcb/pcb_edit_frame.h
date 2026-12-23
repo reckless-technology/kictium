@@ -1025,7 +1025,8 @@ private:
     std::optional<uint64_t> m_historyTextCheckedChangeCount;
 
     /// Ctrl+Tab and Ctrl+F4 step through and close the document tabs.
-    void onDocumentTabKey( wxKeyEvent& aEvent );
+    void addTabKeyFacts( FRAME_FACTS& aFacts ) const override;
+    void doTabKey( const KEY_ROUTE& aRoute ) override;
 
     bool ownsDocumentTabKeys() const override { return m_documentHost != nullptr; }
 

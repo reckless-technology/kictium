@@ -731,7 +731,7 @@ void TOOL_DISPATCHER::DispatchWxEvent( wxEvent& aEvent )
         // key from wxEVT_CHAR.
         // See https://gitlab.com/kicad/code/kicad/-/issues/1809
         // A function key has no shifted translation, and the canvas is not the only place such a key is dispatched
-        // from (EDA_DRAW_FRAME::onPanelFocusKey), where no wxEVT_CHAR follows a skipped hook.
+        // from (EDA_DRAW_FRAME::onRoutedKey), where no wxEVT_CHAR follows a skipped hook.
         const bool isFunctionKey = ke->GetKeyCode() >= WXK_F1 && ke->GetKeyCode() <= WXK_F24;
 
         if( type == wxEVT_CHAR_HOOK && ke->GetModifiers() == wxMOD_SHIFT && !isFunctionKey )
@@ -757,7 +757,7 @@ void TOOL_DISPATCHER::DispatchWxEvent( wxEvent& aEvent )
             // kept from the tools only by a control that takes text: a check box or a list with the focus does not
             // stop F5 reaching its action.
             // A check box or a radio button uses neither a letter nor a Ctrl chord, so those reach the actions with the
-            // focus there (EDA_DRAW_FRAME::onPanelFocusKey sends them from a panel).
+            // focus there (EDA_DRAW_FRAME::onRoutedKey sends them from a panel).
             const bool isKeyTheButtonIgnores = ke->ControlDown()
                                                || ( ke->GetKeyCode() >= 'A' && ke->GetKeyCode() <= 'Z' )
                                                || ( ke->GetKeyCode() >= '0' && ke->GetKeyCode() <= '9' );
