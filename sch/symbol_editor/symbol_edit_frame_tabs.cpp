@@ -237,7 +237,7 @@ void SYMBOL_EDIT_FRAME::activateSymbolTab( SYMBOL_EDITOR_TAB_CONTEXT* aContext )
 TOOLS_HOLDER* SYMBOL_EDIT_FRAME::GetShownToolsHolder() const
 {
     // The canvas is hidden while no symbol is open, and New Symbol, say, works then too
-    return const_cast<SYMBOL_EDIT_FRAME*>( this );
+    return EDA_DRAW_FRAME::GetShownToolsHolder();
 }
 
 
