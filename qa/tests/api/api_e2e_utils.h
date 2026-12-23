@@ -528,11 +528,16 @@ public:
 
     /**
      * Kill the current server and reset state so EnsureReady() will start fresh.
+     *
+     * @return false, with the reason in @a aError, if the server process was still running when Reset() gave up
+     *         waiting for it to exit.
      */
-    void Reset()
+    bool Reset( wxString* aError = nullptr )
     {
         m_ready = false;
         m_client.Disconnect();
+
+        bool hasExited = true;
 
         if( m_pid != 0 && isProcessAlive() )
         {
@@ -545,8 +550,25 @@ public:
             int status = 0;
             waitpid( static_cast<pid_t>( m_pid ), &status, 0 );
 #else
+            // wxProcess::Kill() calls TerminateProcess(), which only starts the termination, and then waits half a
+            // second for it, which a loaded machine can miss.  Hold a handle across the kill and wait on it, so the
+            // process is gone once Reset() returns.
+            HANDLE process = OpenProcess( SYNCHRONIZE, FALSE, static_cast<DWORD>( m_pid ) );
+
             wxProcess::Kill( m_pid, wxSIGKILL, wxKILL_CHILDREN );
+
+            if( process )
+            {
+                hasExited = WaitForSingleObject( process, SERVER_EXIT_TIMEOUT_MS ) == WAIT_OBJECT_0;
+                CloseHandle( process );
+            }
 #endif
+        }
+
+        if( !hasExited && aError )
+        {
+            *aError = wxString::Format( wxS( "The api-server (pid %ld) was still running %d s after it was killed" ),
+                                        m_pid, SERVER_EXIT_TIMEOUT_MS / 1000 );
         }
 
         m_pid = 0;
@@ -554,6 +576,8 @@ public:
 
         if( wxFileName::Exists( m_socketPath ) )
             wxRemoveFile( m_socketPath );
+
+        return hasExited;
     }
 
     /// The pid of the running api-server, or 0 when none is running
@@ -802,6 +826,9 @@ private:
         return wxProcess::Exists( m_pid );
     }
 
+    /// How long Reset() waits for a killed api-server to exit
+    static constexpr int SERVER_EXIT_TIMEOUT_MS = 30000;
+
     bool                m_ready = false;
     API_TEST_CLIENT     m_client;
     API_SERVER_PROCESS* m_process = nullptr;
@@ -879,7 +906,8 @@ public:
             return true;
 
         // First attempt failed. The server may have crashed during a previous test.
-        manager.Reset();
+        if( !manager.Reset( &m_lastError ) )
+            return false;
 
         return manager.EnsureReady( cliPath, &m_lastError );
     }
