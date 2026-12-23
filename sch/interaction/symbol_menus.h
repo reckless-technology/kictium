@@ -47,6 +47,8 @@ constexpr const char* CLOSE = "close";
 constexpr const char* PLUGINS = COMMON_MENU_SLOT::PLUGINS;
 constexpr const char* LANGUAGES = COMMON_MENU_SLOT::LANGUAGES;
 constexpr const char* MODES = "modes"; ///< Tools > Mode ▸: the symbol's modes (body styles), built as the menu opens
+/// View > Next Tab and Previous Tab, which the frame makes on macOS only (#1028)
+constexpr const char* DOCUMENT_TABS = "document-tabs";
 } // namespace SYMBOL_MENU_SLOT
 
 #endif // SYMBOL_MENUS_H

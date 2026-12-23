@@ -428,7 +428,7 @@ BOOST_AUTO_TEST_CASE( TheMenusAreTheOnesTheEditorHadBeforeAndNothingIsLost )
 
 BOOST_AUTO_TEST_CASE( EverySlotIsReachedByItsKeys )
 {
-    MENU_TREE_CHECKS::ExpectNoProblems( MENU_TREE_CHECKS::SlotProblems( SymbolMenuBar(), SymbolSequenceRoots(), 3 ),
+    MENU_TREE_CHECKS::ExpectNoProblems( MENU_TREE_CHECKS::SlotProblems( SymbolMenuBar(), SymbolSequenceRoots(), 4 ),
                                         "a slot's key sequence does not reach it" );
 }
 

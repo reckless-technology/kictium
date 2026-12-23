@@ -54,6 +54,7 @@
 #include <title_block.h>
 #include <tool/actions.h>
 #include <tool/tool_event.h>
+#include <tool/action_menu.h>
 #include <tool/action_toolbar.h>
 #include <tool/common_tools.h>
 #include <tool/grid_helper.h>
@@ -185,6 +186,10 @@ EDA_DRAW_FRAME::EDA_DRAW_FRAME( KIWAY* aKiway, wxWindow* aParent, FRAME_T aFrame
     // #panels-and-toolbars)
     Bind( wxEVT_CHAR_HOOK, &EDA_DRAW_FRAME::onRoutedKey, this );
     Bind( wxEVT_CHILD_FOCUS, &EDA_DRAW_FRAME::onChildFocus, this );
+
+#ifdef __WXMAC__
+    Bind( wxEVT_MENU, &EDA_DRAW_FRAME::onDocumentTabMenu, this, ID_NEXT_DOCUMENT_TAB, ID_PREVIOUS_DOCUMENT_TAB );
+#endif
 
     // A menu closing leaves the focus on the frame or on nothing (on Windows, on the menu bar), where a Ctrl chord would
     // otherwise have to wait for a click on the canvas (#480). Give it to the canvas, but never take it from a control.
@@ -1506,6 +1511,27 @@ void EDA_DRAW_FRAME::addTabKeyFacts( FRAME_FACTS& ) const
 
 void EDA_DRAW_FRAME::doTabKey( const KEY_ROUTE& )
 {
+}
+
+
+void EDA_DRAW_FRAME::addDocumentTabMenuItems( ACTION_MENU& aParent )
+{
+#ifdef __WXMAC__
+    aParent.Add( _( "Next Tab" ) + wxS( "\tRawCtrl+Tab" ), _( "Switch to the next tab" ), ID_NEXT_DOCUMENT_TAB,
+                 BITMAPS::INVALID_BITMAP );
+    aParent.Add( _( "Previous Tab" ) + wxS( "\tRawCtrl+Shift+Tab" ), _( "Switch to the previous tab" ),
+                 ID_PREVIOUS_DOCUMENT_TAB, BITMAPS::INVALID_BITMAP );
+#else
+    wxUnusedVar( aParent );
+#endif
+}
+
+
+void EDA_DRAW_FRAME::onDocumentTabMenu( wxCommandEvent& aEvent )
+{
+    // The Appearance panel keeps the keys while it has the focus, as the key router has it (KEY_ROUTER::Route)
+    if( !isFocusInAppearancePanel() )
+        stepDocumentTab( aEvent.GetId() == ID_NEXT_DOCUMENT_TAB );
 }
 
 

@@ -46,6 +46,10 @@ void SYMBOL_EDIT_FRAME::doReCreateMenuBar()
         {
             aParent.AddClose( _( "Symbol Editor" ) );
         }
+        else if( aSlot == SYMBOL_MENU_SLOT::DOCUMENT_TABS )
+        {
+            addDocumentTabMenuItems( aParent );
+        }
         else if( aSlot == SYMBOL_MENU_SLOT::MODES )
         {
             // The symbol's modes, the one shown checked: Normal alone for a symbol with one

@@ -55,6 +55,8 @@ constexpr const char* OPEN_RECENT = "open-recent";
 constexpr const char* EXIT = "exit";
 constexpr const char* PLUGINS = COMMON_MENU_SLOT::PLUGINS;
 constexpr const char* LANGUAGES = COMMON_MENU_SLOT::LANGUAGES;
+/// View > Next Tab and Previous Tab, which the frame makes on macOS only (#1028)
+constexpr const char* DOCUMENT_TABS = "document-tabs";
 } // namespace SCH_MENU_SLOT
 
 #endif // SCH_MENUS_H

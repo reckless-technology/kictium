@@ -372,7 +372,8 @@ BOOST_AUTO_TEST_CASE( OnMacTheTabKeysUseThePhysicalControlKey )
     BOOST_TEST( targetOf( press( WXK_F4, "C" ), onCanvas(), frame ) == TARGET::CLOSE_TAB );
     BOOST_TEST( targetOf( press( WXK_F4, "P" ), onCanvas(), frame ) == TARGET::NOT_ROUTED );
 
-    // The symbol and schematic editors ask for Command there, which macOS keeps for itself (#1028)
+    // The symbol editor's own hook still asks for Command, which macOS keeps for itself: there the keys are its View
+    // menu's (EDA_DRAW_FRAME::addDocumentTabMenuItems)
     BOOST_TEST( targetOf( press( WXK_TAB, "P" ), onCanvas(), symbolEditor() ) == TARGET::NOT_ROUTED );
 }
 

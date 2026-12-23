@@ -223,7 +223,8 @@ MENU_DEF SchMenuBar()
               M::Item( 'I', _( "Zoom &In" ), ACTIONS::zoomInCenter ).ByKey( ACTIONS::zoomIn ),
               M::Item( 'O', _( "Zoom &Out" ), ACTIONS::zoomOutCenter ).ByKey( ACTIONS::zoomOut ),
               M::Item( 'Z', _( "&Zoom Last" ), ACTIONS::zoomUndo ), M::Item( 'R', _( "&Redraw" ), ACTIONS::zoomRedraw ),
-              M::Separator(), M::Item( 'S', _( "Full &Screen" ), ACTIONS::fullScreen ), M::Separator(),
+              M::Separator(), M::Item( 'S', _( "Full &Screen" ), ACTIONS::fullScreen ),
+              M::Slot( 'K', _( "Sheet Tabs" ), SCH_MENU_SLOT::DOCUMENT_TABS ), M::Separator(),
               M::Submenu( 'G', _( "&Grids" ),
                           { M::Item( 'G', _( "Next &Grid" ), ACTIONS::gridNext ),
                             M::Item( 'R', _( "&Reverse Grid" ), ACTIONS::gridPrev ),
@@ -405,6 +406,10 @@ WX_MENUBAR* SCH_EDIT_FRAME::createMenuBar( TOOL_INTERACTIVE* aTool )
         else if( aSlot == SCH_MENU_SLOT::EXIT )
         {
             aParent.AddQuitOrClose( &Kiface(), _( "Schematic Editor" ) );
+        }
+        else if( aSlot == SCH_MENU_SLOT::DOCUMENT_TABS )
+        {
+            addDocumentTabMenuItems( aParent );
         }
         else
         {
