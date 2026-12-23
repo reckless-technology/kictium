@@ -367,6 +367,23 @@ private:
     void ConvertBarcodes6ToBoardItemOnLayer( const ATEXT6& aElem, PCB_LAYER_ID aLayer );
     void ConvertBarcodes6ToFootprintItemOnLayer( FOOTPRINT* aFootprint, const ATEXT6& aElem, PCB_LAYER_ID aLayer );
     void ConvertTexts6ToEdaTextSettings( const ATEXT6& aElem, EDA_TEXT& aEdaText );
+
+    /**
+     * Altium makes a text frame of any string with a line break, sized to its lines (#1022).  Such a frame is read as
+     * a text, so a text of several lines keeps its kind through a round trip.  A frame of one line, with a border,
+     * inverted, or not within FRAME_OF_TEXT_LINES_TOLERANCE of its lines' extent is a frame its author drew, and is
+     * read as a text box.
+     */
+    bool IsFrameOfTextLines( const ATEXT6& aElem, const wxString& aKicadText, PCB_LAYER_ID aLayer );
+
+    /**
+     * How far a frame's width and height may be from its lines' extent for it to be read as text, as a fraction of the
+     * extent: its width against Altium's advances of its widest line (a stroke frame), its height against KiCad's box
+     * of its lines.  Altium sizes such a frame to its lines itself; KiCad's box of two lines is about 15 % higher than
+     * Altium's and the advances are within a few percent of Altium's widths, and the writer adds a tenth to the width.
+     * A frame its author drew bigger than its lines is outside it.
+     */
+    static constexpr double FRAME_OF_TEXT_LINES_TOLERANCE = 0.25;
     void ParseFills6Data( const ALTIUM_PCB_COMPOUND_FILE& aAltiumPcbFile, const CFB::COMPOUND_FILE_ENTRY* aEntry );
     void ConvertFills6ToBoardItem( const AFILL6& aElem );
     void ConvertFills6ToFootprintItem( FOOTPRINT* aFootprint, const AFILL6& aElem, const bool aIsBoardImport );

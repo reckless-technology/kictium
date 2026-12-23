@@ -22,6 +22,7 @@
  */
 
 #include "altium_pcb_primitive_writer.h"
+#include "altium_stroke_advances.h"
 
 #include "altium_pcb_writing.h"
 #include "altium_pcb_losses.h"
@@ -57,6 +58,7 @@
 #include <layer_ids.h>
 #include <math/vector2d.h>
 
+#include <wx/arrstr.h>
 #include <wx/string.h>
 
 
@@ -1335,12 +1337,14 @@ void WRITER::writeText( const BOARD_ITEM& aItem, const EDA_TEXT& aText, int aLay
     measure->SetBoldFlag( false );
 
     VECTOR2I position;
+    VECTOR2I location;
     double   rectWidth = 0;
+    int      rectHeight = height;
 
     TEXT_ATTRIBUTES original = measure->GetAttributes();
     // Left bottom (ALTIUM_TEXT_POSITION::LEFT_BOTTOM), what the position is the corner of; with byte 240 clear
-    // neither Altium nor the reader reads it (#970)
-    const int justification = 3;
+    // neither Altium nor the reader reads it (#970). A frame's is its own.
+    int justification = 3;
 
     // The reader falls back to justifying the text in a box when its glyph run has no width inside its pen
     bool isRun = !isMultiline;
@@ -1421,29 +1425,77 @@ void WRITER::writeText( const BOARD_ITEM& aItem, const EDA_TEXT& aText, int aLay
     }
     else
     {
-        // A text of several lines, measured at the square size the reader gives it
+        // A text of several lines is a text frame, as Altium makes of a string with a line break: Altium draws its
+        // lines on rows only in a frame (byte 230), and aligns them in it by the justification (#1022). The frame is
+        // as high as the box KiCad draws the lines in, at the square size the reader gives them, turned to no angle.
         measure->SetTextSize( VECTOR2I( height, height ) );
         measure->SetTextAngle( ANGLE_0 );
-        measure->SetMirrored( isMirrored );
-
-        // With byte 240 clear the reader places the lines from their left bottom, so the anchor is moved to where the
-        // left bottom of the same lines is: the block keeps its place and only its lines' alignment is lost (#970)
+        measure->SetMirrored( false );
         measure->SetTextPos( VECTOR2I( 0, 0 ) );
-        const BOX2I ownInk = measure->GetEffectiveTextShape()->BBox();
-
-        measure->SetHorizJustify( GR_TEXT_H_ALIGN_LEFT );
-        measure->SetVertJustify( GR_TEXT_V_ALIGN_BOTTOM );
-        const BOX2I leftBottomInk = measure->GetEffectiveTextShape()->BBox();
-
+        const BOX2I box = measure->GetTextBox( nullptr );
         measure->SetAttributes( original );
 
-        VECTOR2I shift = ownInk.GetOrigin() - leftBottomInk.GetOrigin();
-        RotatePoint( shift, angle );
+        rectHeight = std::max( static_cast<int>( box.GetHeight() ), 1 );
 
-        // The reader moves a stroke text justified to the bottom down by 0.1225 of its height (altium_pcb.cpp)
-        VECTOR2I baseline( 0, static_cast<int>( height * 0.1225 ) );
-        RotatePoint( baseline, angle );
-        position = aText.GetTextPos() + shift - baseline;
+        // Altium wraps a line wider than its frame, so the frame is as wide as Altium draws the widest line in its
+        // default stroke font, with a tenth to spare for the advances' error (a few percent); the justification's
+        // point of the frame is its anchor, so a wider frame moves no line
+        double widest = 0.0;
+
+        for( const wxString& line : wxSplit( text, '\n', '\0' ) )
+            widest = std::max( widest, AltiumStrokeRunWidth( line, ATEXT6::STROKE_FONT_TYPE::DEFAULT ) );
+
+        rectWidth = ( widest * height + strokeWidth ) * 1.1;
+
+        // The point of the frame the justification names, as a fraction of its width and height from the lower left
+        int    column = 0;
+        double across = 0.0;
+
+        switch( aText.GetHorizJustify() )
+        {
+        case GR_TEXT_H_ALIGN_CENTER:
+            column = 1;
+            across = 0.5;
+            break;
+        case GR_TEXT_H_ALIGN_RIGHT:
+            column = 2;
+            across = 1.0;
+            break;
+        default: break;
+        }
+
+        int    row = 2;
+        double up = 0.0;
+
+        switch( aText.GetVertJustify() )
+        {
+        case GR_TEXT_V_ALIGN_TOP:
+            row = 0;
+            up = 1.0;
+            break;
+        case GR_TEXT_V_ALIGN_CENTER:
+            row = 1;
+            up = 0.5;
+            break;
+        default: break;
+        }
+
+        // ALTIUM_TEXT_POSITION: left top 1 to right bottom 9, by column then row
+        justification = 1 + 3 * column + row;
+
+        // Altium places the frame's lower left (the position) so that this point of it is the location. The reader
+        // puts the text's anchor there, and then moves it by KiCad's baseline offset of the text's vertical
+        // justification (altium_pcb.cpp, HelperSetTextAlignmentAndPos), so the position is the anchor less both.
+        const double sign = isMirrored ? -1.0 : 1.0;
+        const double baselines[3] = { -0.0407, 0.0355, 0.1225 };
+
+        VECTOR2I toLocation( KiROUND( sign * across * rectWidth ), -KiROUND( up * rectHeight ) );
+        VECTOR2I toAnchor = toLocation + VECTOR2I( 0, KiROUND( height * baselines[row] ) );
+        RotatePoint( toLocation, angle );
+        RotatePoint( toAnchor, angle );
+
+        position = aText.GetTextPos() - toAnchor;
+        location = position + toLocation;
 
         if( size.x != size.y )
             loss( ALTIUM_PCB_LOSS::MULTILINE_TEXT_EQUAL_WIDTH_AND_HEIGHT );
@@ -1474,23 +1526,25 @@ void WRITER::writeText( const BOARD_ITEM& aItem, const EDA_TEXT& aText, int aLay
     record[TEXT_SUBRECORD_ONE::IS_ITALIC] = aText.IsItalic() ? 1 : 0;
     putI32( record, TEXT_SUBRECORD_ONE::WIDE_STRING_INDEX, static_cast<int32_t>( m_wideStrings.size() ) );
     putI32( record, TEXT_SUBRECORD_ONE::TEXTBOX_RECT_WIDTH, toAltium( static_cast<int>( std::lround( rectWidth ) ) ) );
-    putI32( record, TEXT_SUBRECORD_ONE::TEXTBOX_RECT_HEIGHT, toAltium( height ) );
+    putI32( record, TEXT_SUBRECORD_ONE::TEXTBOX_RECT_HEIGHT, toAltium( rectHeight ) );
     record[TEXT_SUBRECORD_ONE::TEXTBOX_RECT_JUSTIFICATION] = static_cast<uint8_t>( justification );
     record[TEXT_SUBRECORD_ONE::BARCODE_SECTION_FONT_TYPE] = 0;
     putI32( record, TEXT_SUBRECORD_ONE::LAYER_V7, static_cast<int32_t>( v7LayerId( aLayer ) ) );
-    record[TEXT_SUBRECORD_ONE::IS_FRAME] = 0;
+    record[TEXT_SUBRECORD_ONE::IS_FRAME] = isMultiline ? 1 : 0;
     record[TEXT_SUBRECORD_ONE::IS_OFFSET_BORDER] = 0;
 
-    // Every text is placed by its position: with the flag clear Altium keeps it and copies it to the location, which
-    // is what this writes. With the flag set Altium places the text from the location and the justification, and the
-    // writer does not work out Altium's location, so a text of several lines is written with it clear as well, and
-    // comes back from the reader justified to the left (#970; a text frame would keep it, #1022)
-    record[TEXT_SUBRECORD_ONE::IS_JUSTIFICATION_VALID] = 0;
-    putI32( record, TEXT_SUBRECORD_ONE::LOCATION_X, altium.x );
-    putI32( record, TEXT_SUBRECORD_ONE::LOCATION_Y, altium.y );
+    // A string is placed by its position: with the flag clear Altium keeps it and copies it to the location, which is
+    // what this writes, for the writer does not work out Altium's location of a string (#970). A frame's location is
+    // a point of its own box, worked out above, and with the flag set Altium places the frame from it.
+    VECTOR2I altiumLocation = isMultiline ? altiumPoint( location ) : altium;
+    record[TEXT_SUBRECORD_ONE::IS_JUSTIFICATION_VALID] = isMultiline ? 1 : 0;
+    putI32( record, TEXT_SUBRECORD_ONE::LOCATION_X, altiumLocation.x );
+    putI32( record, TEXT_SUBRECORD_ONE::LOCATION_Y, altiumLocation.y );
 
-    if( !isRun && aText.GetHorizJustify() != GR_TEXT_H_ALIGN_LEFT )
-        loss( ALTIUM_PCB_LOSS::MULTILINE_TEXT_ALIGNMENT );
+    // Altium breaks a line with a carriage return and a line feed, in the record's string and in its wide string
+    // alike; the reader takes either
+    if( isMultiline )
+        text.Replace( wxS( "\n" ), wxS( "\r\n" ) );
 
     m_wideStrings.push_back( text );
 
