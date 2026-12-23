@@ -874,6 +874,10 @@ Taken for the owner, each reversible.
 
 ## 7. Questions for the owner
 
+Answered by the owner on 2026-12-22, each as recommended, so the plan's order stands: single tracks before pairs and
+matched lengths; 45 degree corners as the working style, with R15, R19 and R22 in the last group; and bus routing's
+stage 1 (R17) built in its turn, with stage 2 judged after using it. The questions as they were put:
+
 1. **What do your boards need first: single tracks, or pairs and matched lengths?** Recommendation: single tracks
    first, as the plan has it, with pairs and tuning limited to the small items (R11, R16) until the every-route list
    is done. If that is wrong, R18 and R21 are late and a board with many pairs stays slower to route than it should.
