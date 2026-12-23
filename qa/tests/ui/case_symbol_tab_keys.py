@@ -24,10 +24,12 @@ It takes three tabs: with two, both keys go to the other tab, so neither a lost 
 With three, only the tab used last comes back on a second press, and only the other direction finds the third tab.
 
 A double-click on a row of the SCH Library panel opens its symbol, in the tab of the one opened before it until that tab
-is made permanent, by a double-click on it: its name turns from italic to upright. The window's title does not name the
-symbol, so the tab strip shows which tab is active. It is compared between captures of this run: there is no reference
-picture. The active tab has a dotted ring while the strip has the focus, so the canvas has it for every capture; a ring
-that came or went would otherwise pass for a tab that changed.
+is made permanent, by a double-click on it. That turns its name from italic to upright, which does not show here: the
+harness's fonts have no italic face. BC307 opening in a third place on the strip shows it instead.
+
+The window's title does not name the symbol, so the tab strip shows which tab is active. It is compared between captures
+of this run: there is no reference picture. The active tab has a dotted ring while the strip has the focus, so the
+canvas has it for every capture; a ring that came or went would otherwise pass for a tab that changed.
 """
 
 import os
@@ -46,6 +48,11 @@ STRIP_WIDTH = 480
 FIRST_TAB = ( 40, 17 )
 SECOND_TAB = ( 128, 17 )
 
+# From the strip's left end: a stretch inside the third tab, clear of the second, and one of bare strip to compare
+THIRD_TAB_LEFT = 210
+BARE_STRIP_LEFT = 400
+STRETCH_WIDTH = 40
+
 # In the SCH Library panel: the rows of the symbols to open beside 74LS125, which the editor opens with
 BC237_ROW = ( 60, 820 )
 BC307_ROW = ( 60, 845 )
@@ -58,14 +65,17 @@ def case( session, arguments ):
     strip_x, strip_y = canvas_x, canvas_y - STRIP_HEIGHT
     strip = ( strip_x, strip_y, STRIP_WIDTH, STRIP_HEIGHT )
 
-    def settled( name ):
+    def stretch( left ):
+        return ( strip_x + left, strip_y, STRETCH_WIDTH, STRIP_HEIGHT )
+
+    def settled( name, region = strip ):
         # The canvas takes the focus when the pointer enters it, and keeps it. The pointer then rests off the strip,
         # where a tab under it is drawn differently
         session.move( canvas_x + 40, canvas_y + canvas_height - 40 )
         session.wait_input_handled()
         session.move( *POINTER_REST )
         session.wait_input_handled()
-        return session.capture( name, strip )
+        return session.capture( name, region )
 
     def open_symbol( row, name ):
         before = settled( 'before_' + name )
@@ -87,11 +97,14 @@ def case( session, arguments ):
         return not session.pictures_differ( first, second )
 
     make_permanent( FIRST_TAB )
-    preview = open_symbol( BC237_ROW, 'bc237' )
+    open_symbol( BC237_ROW, 'bc237' )
     make_permanent( SECOND_TAB )
-    session.check( not is_same( preview, settled( 'bc237_permanent' ) ),
-                   'the double-click did not make the tab of BC237 permanent' )
+    third_place = settled( 'third_place_bare', stretch( THIRD_TAB_LEFT ) )
+    session.check( is_same( third_place, settled( 'bare_strip', stretch( BARE_STRIP_LEFT ) ) ),
+                   'the strip is not bare where the third tab should open' )
     third = open_symbol( BC307_ROW, 'bc307' )
+    session.check( not is_same( third_place, settled( 'third_place_taken', stretch( THIRD_TAB_LEFT ) ) ),
+                   'BC307 took over the tab of BC237 instead of opening a third one' )
 
     # Ctrl+Tab goes to the tab used last, so a second press comes back
     second = press( 'ctrl+Tab', 'after_ctrl_tab' )
