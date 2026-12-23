@@ -170,8 +170,9 @@ BOOST_FIXTURE_TEST_CASE( ResetLeavesNoServerProcess, API_SERVER_E2E_FIXTURE )
     BOOST_REQUIRE( serverPid != 0 );
     BOOST_REQUIRE( wxProcess::Exists( serverPid ) );
 
-    wxString error;
-    BOOST_REQUIRE_MESSAGE( API_SERVER_MANAGER::Instance().Reset( &error ), error );
+    wxString   error;
+    const bool hasExited = API_SERVER_MANAGER::Instance().Reset( &error );
+    BOOST_REQUIRE_MESSAGE( hasExited, error );
 
     BOOST_CHECK_EQUAL( API_SERVER_MANAGER::Instance().ServerPid(), 0 );
     BOOST_CHECK_MESSAGE( !wxProcess::Exists( serverPid ), "The api-server process outlived Reset()" );
