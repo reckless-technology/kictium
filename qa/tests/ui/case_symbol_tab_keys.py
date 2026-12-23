@@ -23,9 +23,11 @@ closes that tab, and the two left still step.
 It takes three tabs: with two, both keys go to the other tab, so neither a lost Shift nor swapped directions would show.
 With three, only the tab used last comes back on a second press, and only the other direction finds the third tab.
 
-A symbol opened from the SCH Library panel takes over the tab of the one opened before it until that tab is made
-permanent, by a double-click on it: its name turns from italic to upright. The window's title does not name the symbol,
-so the tab strip shows which tab is active. It is compared between captures of this run: there is no reference picture.
+A double-click on a row of the SCH Library panel opens its symbol, in the tab of the one opened before it until that tab
+is made permanent, by a double-click on it: its name turns from italic to upright. The window's title does not name the
+symbol, so the tab strip shows which tab is active. It is compared between captures of this run: there is no reference
+picture. The active tab has a dotted ring while the strip has the focus, so the canvas has it for every capture; a ring
+that came or went would otherwise pass for a tab that changed.
 """
 
 import os
@@ -52,26 +54,28 @@ BC307_ROW = ( 60, 845 )
 def case( session, arguments ):
     open_symbol_editor( session )
 
-    canvas_x, canvas_y, _, _ = session.canvas_rectangle()
+    canvas_x, canvas_y, _, canvas_height = session.canvas_rectangle()
     strip_x, strip_y = canvas_x, canvas_y - STRIP_HEIGHT
     strip = ( strip_x, strip_y, STRIP_WIDTH, STRIP_HEIGHT )
 
     def settled( name ):
-        # A tab under the pointer is drawn differently
+        # The canvas takes the focus when the pointer enters it, and keeps it. The pointer then rests off the strip,
+        # where a tab under it is drawn differently
+        session.move( canvas_x + 40, canvas_y + canvas_height - 40 )
+        session.wait_input_handled()
         session.move( *POINTER_REST )
         session.wait_input_handled()
         return session.capture( name, strip )
 
     def open_symbol( row, name ):
         before = settled( 'before_' + name )
-        session.click( *row )
+        session.double_click( *row )
         session.wait_for_change( strip, before )
         return settled( name + '_open' )
 
     def make_permanent( tab ):
         session.double_click( strip_x + tab[0], strip_y + tab[1] )
-        session.move( *POINTER_REST )
-        session.wait_idle()
+        session.wait_editor_quiet()
 
     def press( key, name ):
         before = settled( 'before_' + name )
@@ -85,7 +89,8 @@ def case( session, arguments ):
     make_permanent( FIRST_TAB )
     preview = open_symbol( BC237_ROW, 'bc237' )
     make_permanent( SECOND_TAB )
-    session.wait_for_change( strip, preview )
+    session.check( not is_same( preview, settled( 'bc237_permanent' ) ),
+                   'the double-click did not make the tab of BC237 permanent' )
     third = open_symbol( BC307_ROW, 'bc307' )
 
     # Ctrl+Tab goes to the tab used last, so a second press comes back
