@@ -202,6 +202,13 @@ struct ONLINE_WORKER_FIXTURE
     int                                      m_resultsPublished = 0;
     int                                      m_rulesEdits = 0;
 
+    // Each case says when it starts and ends (ctest gives the group the message log level), so a run that times out
+    // shows which case it was in (#1043)
+    ONLINE_WORKER_FIXTURE()
+    {
+        BOOST_TEST_MESSAGE( "case start: " << boost::unit_test::framework::current_test_case().p_name.get() );
+    }
+
     ~ONLINE_WORKER_FIXTURE()
     {
         m_worker.reset();
@@ -211,6 +218,8 @@ struct ONLINE_WORKER_FIXTURE
 
         for( const wxFileName& file : m_tempFiles )
             wxRemoveFile( file.GetFullPath() );
+
+        BOOST_TEST_MESSAGE( "case end: " << boost::unit_test::framework::current_test_case().p_name.get() );
     }
 
     DRC_ENGINE& engine() { return *m_board->GetDesignSettings().m_DRCEngine; }
@@ -252,10 +261,16 @@ struct ONLINE_WORKER_FIXTURE
         m_board->AddListener( &m_recorder );
     }
 
-    void startWorker()
+    /// The worker's runs at normal priority, unless \a aIsAtProductPriority: at the lowest, the product's, a busy
+    /// machine starves them, and a suite that took 83 s took 45 minutes beside twelve busy threads (#1043)
+    void startWorker( bool aIsAtProductPriority = false )
     {
         DRC_ONLINE_WORKER::OPTIONS options;
         options.m_violationLimit = 10000000;
+
+        if( !aIsAtProductPriority )
+            options.m_poolPriority = BS::os_thread_priority::normal;
+
         m_worker = DRC_ONLINE_WORKER::Start( *m_board, m_rulesPath, options );
     }
 
@@ -716,6 +731,39 @@ BOOST_AUTO_TEST_CASE( TheProgressFractionStaysFromZeroToOneWhateverIsReported )
             }
         }
     }
+}
+
+
+/// On-line DRC yields to everything else on the machine: a worker made as the editor makes it runs its pool's threads
+/// at the lowest priority.  The suite's own workers run theirs at normal priority (startWorker()), and this pins that
+/// only they do (#1043).
+BOOST_FIXTURE_TEST_CASE( AWorkerAsTheEditorMakesItRunsAtTheLowestPriority, ONLINE_WORKER_FIXTURE )
+{
+    load( "../../../demos/complex_hierarchy/complex_hierarchy", false );
+
+    auto prioritiesOfARun = [&]( bool aIsAtProductPriority )
+    {
+        startWorker( aIsAtProductPriority );
+        requestWholeBoard();
+        BOOST_REQUIRE( m_worker->WaitUntilSettled( std::chrono::minutes( 5 ) ) );
+        m_worker->TakeResult();
+
+        std::vector<std::optional<BS::os_thread_priority>> priorities = m_worker->GetPoolThreadPriorities();
+        m_worker.reset();
+        return priorities;
+    };
+
+    const std::vector<std::optional<BS::os_thread_priority>> product = prioritiesOfARun( true );
+    const std::vector<std::optional<BS::os_thread_priority>> suite = prioritiesOfARun( false );
+
+    BOOST_REQUIRE( !product.empty() );
+    BOOST_REQUIRE( !suite.empty() );
+
+    for( const std::optional<BS::os_thread_priority>& priority : product )
+        BOOST_CHECK( priority == BS::os_thread_priority::lowest );
+
+    for( const std::optional<BS::os_thread_priority>& priority : suite )
+        BOOST_CHECK( priority == BS::os_thread_priority::normal );
 }
 
 
@@ -1221,12 +1269,15 @@ BOOST_FIXTURE_TEST_CASE( DestroyingTheWorkerMidRunReturnsWithinTheCancelLatency,
         return std::chrono::microseconds( static_cast<long long>( runMs * 1000.0 * ( aSample + 0.5 ) / samples ) );
     };
 
-    // The person's cancel at points spread over the run: from Cancel() to the run's end
-    for( int ii = 0; ii < samples; ++ii )
+    // The person's cancel at points spread over the run: from Cancel() to the run's end.  A cancel counts only if the
+    // run was still going when it was made: on a loaded machine a run can finish before the point comes (#1043).  So
+    // runs are made until there are enough samples, up to a limit, and each round after the first waits half as long
+    // as the one before, so the points come early enough for a slow run.
+    for( int ii = 0; ii < 4 * samples && static_cast<int>( cancelMs.size() ) < samples; ++ii )
     {
         requestWholeBoard();
         waitWhile( isNotRunning, std::chrono::minutes( 5 ) );
-        std::this_thread::sleep_for( pointOf( ii ) );
+        std::this_thread::sleep_for( pointOf( ii % samples ) / ( 1 << ( ii / samples ) ) );
 
         if( isRunning() )
         {

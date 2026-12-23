@@ -194,6 +194,7 @@ DRC_ONLINE_WORKER::DRC_ONLINE_WORKER( std::unique_ptr<DRC_CHECK_BOARD_SETTINGS> 
         m_initialSettings( std::move( aSettings ) ),
         m_initialItems( std::move( aItems ) ),
         m_violationLimit( aOptions.m_violationLimit ),
+        m_poolPriority( aOptions.m_poolPriority ),
         m_units( aOptions.m_units )
 {
     m_thread = std::thread(
@@ -210,6 +211,13 @@ std::unique_ptr<DRC_ONLINE_WORKER> DRC_ONLINE_WORKER::Start( BOARD& aBoard, cons
 {
     return std::make_unique<DRC_ONLINE_WORKER>( DRC_CHECK_BOARD_SETTINGS::Capture( aBoard, aRulesPath ),
                                                 DRC_CHECK_BOARD_CHANGES::CaptureAll( aBoard ), aOptions );
+}
+
+
+std::vector<std::optional<BS::os_thread_priority>> DRC_ONLINE_WORKER::GetPoolThreadPriorities() const
+{
+    std::lock_guard<std::mutex> lock( m_mutex );
+    return m_poolThreadPriorities;
 }
 
 
@@ -570,16 +578,21 @@ std::unique_ptr<DRC_ONLINE_WORKER_RESULT> DRC_ONLINE_WORKER::runOnce( DRC_CHECK_
 
 void DRC_ONLINE_WORKER::threadMain()
 {
-    // The runs' own pool, of half the machine's threads at the lowest priority: a run on every core slows the
-    // interface thread and the renderer down severalfold however low its priority, for they share the cores' caches,
-    // memory and, on most machines, the cores themselves (hyperthreads).  Made first and freed last, after the copy.
+    // The runs' own pool, of half the machine's threads at the lowest priority (OPTIONS::m_poolPriority, which only
+    // the tests change): a run on every core slows the interface thread and the renderer down severalfold however low
+    // its priority, for they share the cores' caches, memory and, on most machines, the cores themselves
+    // (hyperthreads).  Made first and freed last, after the copy.  Each thread notes the priority it then reads back.
     const unsigned int hardwareThreads = std::max( 1u, std::thread::hardware_concurrency() );
     const unsigned int runThreads = std::max( 1u, hardwareThreads / 2 );
 
     thread_pool pool( runThreads,
-                      []
+                      [this]
                       {
-                          BS::this_thread::set_os_thread_priority( BS::os_thread_priority::lowest );
+                          BS::this_thread::set_os_thread_priority( m_poolPriority );
+
+                          std::optional<BS::os_thread_priority> priority = BS::this_thread::get_os_thread_priority();
+                          std::lock_guard<std::mutex>           lock( m_mutex );
+                          m_poolThreadPriorities.push_back( priority );
                       } );
 
     std::unique_ptr<DRC_CHECK_BOARD> check;
