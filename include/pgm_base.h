@@ -291,9 +291,12 @@ public:
      * @param aHeadless If true, run in headless mode (e.g. for unit tests)
      * Useful in application that do not use python, to disable python dependency at run time
      * @param aIsUnitTest indicates whether or not the running application is a unit test.
+     * @param aHeadlessPoolPriority the thread pool's priority in headless mode, where there is no interface to yield
+     * to.  Only a tool that measures what an editor does should ask for the editor's, YIELDS_TO_INTERFACE.
      * @return true if success, false if failure and program is to terminate.
      */
-    bool InitPgm( bool aHeadless = false, bool aIsUnitTest = false );
+    bool InitPgm( bool aHeadless = false, bool aIsUnitTest = false,
+                  POOL_PRIORITY aHeadlessPoolPriority = POOL_PRIORITY::NORMAL );
 
     /**
      * Map a program name (argv[0] basename, lowercased) to the freedesktop application id of
