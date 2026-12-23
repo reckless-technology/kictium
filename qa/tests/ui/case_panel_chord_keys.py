@@ -21,8 +21,8 @@ E G R sequence aligns again; with the focus on the document's tab, Ctrl+Z undoes
 panel's text box, a letter stays the box's: Q fills it and does not toggle the units.
 
 The Appearance panel gives the focus back to the canvas after that click (#1032), so its keys are typed on the canvas,
-and Ctrl+Z and Ctrl+B are menu accelerators, which act wherever the focus is. The letters that need the frame's own key
-handler are in ui_tab_strip_keys (#1054).
+and Ctrl+Z and Ctrl+B are menu accelerators, which act wherever the focus is. A letter that needs the frame's own key
+handler is in ui_tab_strip_keys (#1054).
 """
 
 import os
