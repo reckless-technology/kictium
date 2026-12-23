@@ -39,6 +39,8 @@
 #include <vector>
 
 struct EDA_SEARCH_DATA;
+struct FRAME_FACTS;
+struct KEY_ROUTE;
 struct PLUGIN_ACTION;
 class LIB_TREE;
 class EDA_ITEM;
@@ -488,6 +490,9 @@ public:
      */
     static int MenuBarChordKey( int aMenuChar, bool aIsPopupOpen, bool aIsControlDown, bool aIsAltDown );
 
+    /// The key press of Ctrl+\a aKey, for a chord the menu loop took (#MenuBarChordKey)
+    static wxKeyEvent MenuBarChordEvent( int aKey, bool aIsShiftDown );
+
     /**
      * Whether a pane is one of the panels #ToggleAllPanes hides and #SwitchPanelFocus visits: not a toolbar, the
      * canvas or the message panel, and with a window.
@@ -751,6 +756,15 @@ protected:
     /// The current canvas type.
     EDA_DRAW_PANEL_GAL::GAL_TYPE m_canvasType;
 
+    /// Adds what the key router asks about this editor's document tabs (#917); a frame without tabs adds nothing
+    virtual void addTabKeyFacts( FRAME_FACTS& aFacts ) const;
+
+    /// Steps to the next or previous document tab or closes the active one, as the key router decided (#917)
+    virtual void doTabKey( const KEY_ROUTE& aRoute );
+
+    /// True when the keyboard focus is in the Appearance panel or one of its children.
+    virtual bool isFocusInAppearancePanel() const { return false; }
+
     /** The canvases that have failed in any EDA_DRAW_FRAME this session */
     static std::set<EDA_DRAW_PANEL_GAL::GAL_TYPE> m_failedCanvases;
 
@@ -761,8 +775,8 @@ private:
     /// Notes the panel and the control in it that take the focus, for #SwitchPanelFocus
     void onChildFocus( wxChildFocusEvent& aEvent );
 
-    /// Takes the key of #SwitchPanelFocus while a panel has the focus, where a text box would keep it from the tools
-    void onPanelFocusKey( wxKeyEvent& aEvent );
+    /// Asks the key router where a key goes, and sends it there (#917). The view switchers' keys are taken earlier.
+    void onRoutedKey( wxKeyEvent& aEvent );
 
     /// Sends Ctrl+\a aKey, which the menu loop took (#MenuBarChordKey), where a chord typed with the same focus goes
     void forwardMenuBarChord( int aKey, bool aIsShiftDown );

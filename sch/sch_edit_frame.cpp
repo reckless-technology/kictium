@@ -50,6 +50,7 @@
 #include <gestfich.h>
 #include <dialogs/html_message_box.h>
 #include <string_utils.h>
+#include <key_router.h>
 #include <kiface_base.h>
 #include <kiplatform/app.h>
 #include <kiplatform/ui.h>
@@ -323,9 +324,6 @@ SCH_EDIT_FRAME::SCH_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
     };
 
     m_auimgr.AddPane( m_sheetTabsPanel, EDA_PANE().Canvas().Name( wxS( "DrawFrame" ) ).Center() );
-
-    // GTK rejects WXK_TAB as a menu accelerator, so Ctrl+Tab is taken from the key stream
-    Bind( wxEVT_CHAR_HOOK, &SCH_EDIT_FRAME::onSheetTabKey, this );
 
     m_auimgr.AddPane( m_searchPane, EDA_PANE()
                                             .Name( SearchPaneName() )
@@ -2014,23 +2012,23 @@ void SCH_EDIT_FRAME::syncSheetTabs( bool aShowCurrentSheet )
 }
 
 
-void SCH_EDIT_FRAME::onSheetTabKey( wxKeyEvent& aEvent )
+void SCH_EDIT_FRAME::addTabKeyFacts( FRAME_FACTS& aFacts ) const
 {
-    const int  keyCode = aEvent.GetKeyCode();
-    const bool isControlOnly = aEvent.ControlDown() && !aEvent.AltDown() && !aEvent.MetaDown();
-
-    if( !m_sheetTabsPanel || !isControlOnly || ( keyCode != WXK_TAB && keyCode != WXK_F4 ) )
-    {
-        aEvent.Skip();
+    if( !m_sheetTabsPanel )
         return;
-    }
 
-    if( keyCode == WXK_F4 )
+    // The modifier stays the shortcut one on macOS too, where the system keeps Command+Tab for itself (#1028)
+    aFacts.hasDocumentTabs = true;
+    aFacts.closeTabKey = CLOSE_TAB_KEY::CTRL_F4;
+}
+
+
+void SCH_EDIT_FRAME::doTabKey( const KEY_ROUTE& aRoute )
+{
+    if( aRoute.target == KEY_ROUTE::TARGET::CLOSE_TAB )
         m_sheetTabsPanel->CloseTab( m_sheetTabsPanel->GetActiveTab() );
     else
-        m_sheetTabsPanel->AdvanceTab( !aEvent.ShiftDown() );
-
-    // Not skipped, so the default focus traversal on Tab does not also run
+        m_sheetTabsPanel->AdvanceTab( aRoute.target == KEY_ROUTE::TARGET::NEXT_TAB );
 }
 
 

@@ -43,7 +43,7 @@
 #include <view_presets.h>
 #include <pgm_base.h>
 #include <executable_names.h>
-#include <document_tab_key_routing.h>
+#include <key_router.h>
 #include <pcb_edit_frame.h>
 #include <widgets/pcb_document.h>
 #include <widgets/pcb_document_host.h>
@@ -491,10 +491,6 @@ PCB_EDIT_FRAME::PCB_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
 
     // The local history's kept text is brought up to date while the editor is at rest
     Bind( wxEVT_IDLE, &PCB_EDIT_FRAME::onIdleHistoryText, this );
-
-    // GTK rejects WXK_TAB as a menu accelerator, so Ctrl+Tab is taken from the key stream. Bound after the panel
-    // focus handler, so it runs first and can take the keys it needs ahead of it.
-    Bind( wxEVT_CHAR_HOOK, &PCB_EDIT_FRAME::onDocumentTabKey, this );
 
     m_auimgr.AddPane( m_documentHost, EDA_PANE().Canvas().Name( wxS( "DrawFrame" ) ).Center() );
 
@@ -3146,36 +3142,26 @@ void PCB_EDIT_FRAME::stepDocumentTab( bool aForward )
 }
 
 
-void PCB_EDIT_FRAME::onDocumentTabKey( wxKeyEvent& aEvent )
+void PCB_EDIT_FRAME::addTabKeyFacts( FRAME_FACTS& aFacts ) const
 {
-    const int  keyCode = aEvent.GetKeyCode();
-    const bool isControlOnly = aEvent.ControlDown() && !aEvent.AltDown() && !aEvent.MetaDown();
-
-    // Tab uses the tab modifier (Ctrl, the physical Control key on macOS); Ctrl+F4 keeps the shortcut modifier
-    const bool isTabKey = keyCode == WXK_TAB && IsDocumentTabModifier( aEvent );
-
-    if( !m_documentHost || !( isTabKey || ( isControlOnly && keyCode == WXK_F4 ) ) )
-    {
-        aEvent.Skip();
+    if( !m_documentHost )
         return;
-    }
 
-    if( keyCode == WXK_F4 )
-    {
+    aFacts.hasDocumentTabs = true;
+    aFacts.closeTabKey = CLOSE_TAB_KEY::CTRL_F4;
+
+#ifdef __WXMAC__
+    aFacts.isTabModifierPhysicalCtrl = true;
+#endif
+}
+
+
+void PCB_EDIT_FRAME::doTabKey( const KEY_ROUTE& aRoute )
+{
+    if( aRoute.target == KEY_ROUTE::TARGET::CLOSE_TAB )
         m_documentHost->CloseActiveDocument();
-        return;
-    }
-
-    // The Appearance panel uses Ctrl+Tab to cycle its presets while it has the focus
-    if( !DocumentTabsOwnTabKey( ownsDocumentTabKeys(), isFocusInAppearancePanel() ) )
-    {
-        aEvent.Skip();
-        return;
-    }
-
-    m_documentHost->AdvanceDocument( !aEvent.ShiftDown() );
-
-    // Not skipped, so the default focus traversal on Tab does not also run
+    else
+        stepDocumentTab( aRoute.target == KEY_ROUTE::TARGET::NEXT_TAB );
 }
 
 

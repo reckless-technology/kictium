@@ -83,8 +83,7 @@ public:
     /// DocumentTabsOwnTabKey()); the layer-preset and viewport switchers keep the keys only in a frame without tabs.
     virtual bool ownsDocumentTabKeys() const { return false; }
 
-    /// True when the keyboard focus is in the Appearance panel or one of its children.
-    bool isFocusInAppearancePanel() const;
+    bool isFocusInAppearancePanel() const override;
 
     /**
      * Add View > Layer Preset Switcher, with Control+` as its key equivalent, on macOS only; elsewhere add nothing (#497).

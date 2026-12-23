@@ -1137,7 +1137,8 @@ private:
     void navigateToSheetTab( const wxString& aKey );
 
     /// Ctrl+Tab and Ctrl+Shift+Tab step through the sheet tabs, and Ctrl+F4 closes the active one.
-    void onSheetTabKey( wxKeyEvent& aEvent );
+    void addTabKeyFacts( FRAME_FACTS& aFacts ) const override;
+    void doTabKey( const KEY_ROUTE& aRoute ) override;
 
     /**
      * Initialize the zoom value of the current screen and mark the screen as zoom-initialized.

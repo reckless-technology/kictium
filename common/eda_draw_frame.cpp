@@ -35,6 +35,7 @@
 #include <file_history.h>
 #include <gal/graphics_abstraction_layer.h>
 #include <id.h>
+#include <key_router.h>
 #include <kiface_base.h>
 #include <kiplatform/ui.h>
 #include <lockfile.h>
@@ -180,8 +181,9 @@ EDA_DRAW_FRAME::EDA_DRAW_FRAME( KIWAY* aKiway, wxWindow* aParent, FRAME_T aFrame
               aEvent.Skip();
           } );
 
-    // The panel focus key and the tracking of the panel last used (Altium-style note, #panels-and-toolbars)
-    Bind( wxEVT_CHAR_HOOK, &EDA_DRAW_FRAME::onPanelFocusKey, this );
+    // The keys that the canvas does not get itself, and the tracking of the panel last used (Altium-style note,
+    // #panels-and-toolbars)
+    Bind( wxEVT_CHAR_HOOK, &EDA_DRAW_FRAME::onRoutedKey, this );
     Bind( wxEVT_CHILD_FOCUS, &EDA_DRAW_FRAME::onChildFocus, this );
 
     // A menu closing leaves the focus on the frame or on nothing (on Windows, on the menu bar), where a Ctrl chord would
@@ -1497,58 +1499,62 @@ TOOLS_HOLDER* EDA_DRAW_FRAME::GetShownToolsHolder() const
 }
 
 
-void EDA_DRAW_FRAME::onPanelFocusKey( wxKeyEvent& aEvent )
+void EDA_DRAW_FRAME::addTabKeyFacts( FRAME_FACTS& ) const
 {
-    // A text box in a panel keeps the keys from the tools, so the key that leaves a panel is taken here, ahead of them.
-    // On the canvas the key reaches the action in the usual way.
-    wxWindow* focused = wxWindow::FindFocus();
+}
 
-    if( focused && focused != GetCanvas() && panelPaneContaining( focused )
-        && IsHotKeyPress( ACTIONS::switchPanelFocus.GetHotKey(), aEvent.GetKeyCode(), aEvent.ShiftDown(),
-                          aEvent.ControlDown(), aEvent.AltDown() ) )
+
+void EDA_DRAW_FRAME::doTabKey( const KEY_ROUTE& )
+{
+}
+
+
+void EDA_DRAW_FRAME::onRoutedKey( wxKeyEvent& aEvent )
+{
+    using TARGET = KEY_ROUTE::TARGET;
+
+    wxWindow*     focused = wxWindow::FindFocus();
+    TOOLS_HOLDER* shownView = GetShownToolsHolder(); // null with another document's content shown
+
+    FOCUS_FACTS focus;
+
+    // A key typed in a canvas reaches its dispatcher by the canvas's own handler
+    focus.isOnShownCanvas = focused == GetCanvas() || ( shownView && focused == shownView->GetToolCanvas() );
+    focus.isInAppearancePanel = isFocusInAppearancePanel();
+    focus.controlKeeps = KEY_ROUTER::KeysKeptBy( focused );
+
+    if( const wxAuiPaneInfo* pane = panelPaneContaining( focused ) )
+        focus.panel = pane->name;
+
+    // Whether a view switcher can open is left out: PCB_BASE_EDIT_FRAME::TryBefore takes their keys ahead of here
+    FRAME_FACTS frame;
+    frame.panelFocusHotKey = ACTIONS::switchPanelFocus.GetHotKey();
+    frame.hasShownViewTools = shownView && shownView->GetToolDispatcher();
+    frame.isDrawingCanvasShown = m_toolDispatcher && GetCanvas() && GetCanvas()->IsShownOnScreen();
+    addTabKeyFacts( frame );
+
+    const KEY_ROUTE route = KEY_ROUTER::Route( KEY_PRESS::FromEvent( aEvent ), focus, frame );
+
+    // A key that is taken is not skipped, so the default focus traversal on Tab does not also run
+    switch( route.target )
     {
-        SwitchPanelFocus();
-        return;
+    case TARGET::NEXT_TAB:
+    case TARGET::PREVIOUS_TAB:
+    case TARGET::CLOSE_TAB: doTabKey( route ); break;
+
+    case TARGET::PANEL_FOCUS: SwitchPanelFocus(); break;
+
+    // The dispatcher lets a key through that no action takes
+    case TARGET::SHOWN_VIEW_TOOLS: shownView->GetToolDispatcher()->DispatchWxEvent( aEvent ); break;
+    case TARGET::CANVAS_TOOLS: m_toolDispatcher->DispatchWxEvent( aEvent ); break;
+
+    // No panel makes a claim yet
+    case TARGET::CLAIM:
+    case TARGET::LAYER_PRESET_SWITCHER:
+    case TARGET::VIEWPORT_SWITCHER:
+    case TARGET::CONTROL:
+    case TARGET::NOT_ROUTED: aEvent.Skip(); break;
     }
-
-    // The tool dispatcher listens to the canvas alone, so a function key pressed with the focus anywhere else in the
-    // frame (a panel, the toolbar, nothing in particular) never reached the actions bound to it: only the menu items'
-    // accelerators did. No panel control has a use for a function key bar the few it keeps for itself, and
-    // DispatchWxEvent() lets a key through that no action takes and one typed into an editable control.
-    const int keyCode = aEvent.GetKeyCode();
-
-    // The tools only act on what the person can see: with another document's content shown instead, the key keeps
-    // its menu meaning. With the 3D view shown in place of the canvas the key goes to the 3D view's tools, not the 2D
-    // ones, which would act on a board that is not on screen.
-    if( focused != GetCanvas() && keyCode >= WXK_F1 && keyCode <= WXK_F24 )
-    {
-        TOOLS_HOLDER* holder = GetShownToolsHolder();
-
-        // A key typed in a canvas of the holder reaches its dispatcher by the canvas's own handler
-        if( holder && holder->GetToolDispatcher() && focused != holder->GetToolCanvas() )
-        {
-            holder->GetToolDispatcher()->DispatchWxEvent( aEvent );
-            return;
-        }
-    }
-
-    // A Ctrl chord (Ctrl+Z) and a plain letter or digit (the first key of E G R) act wherever the focus is in the
-    // document window, as in Altium: on a panel, the tab strip, the toolbar, or nothing after a menu closed (#480). A
-    // control that uses them itself (a text box, a list, a grid, the Properties editors) keeps them, and the canvas is
-    // left to the dispatcher bound to it, so the key is not run twice. Tab is the focus traversal key, and Ctrl+Tab
-    // and Ctrl+F4 are taken ahead of here by the editor.
-    const bool isChord = aEvent.ControlDown() && !aEvent.AltDown() && keyCode != WXK_TAB;
-    const bool isPlainCharacter = aEvent.GetModifiers() == wxMOD_NONE
-                                  && ( ( keyCode >= 'A' && keyCode <= 'Z' ) || ( keyCode >= '0' && keyCode <= '9' ) );
-
-    if( focused != GetCanvas() && ( isChord || isPlainCharacter ) && m_toolDispatcher && GetCanvas()
-        && GetCanvas()->IsShownOnScreen() && !KIUI::IsKeyConsumerFocused( focused, keyCode, aEvent.GetModifiers() ) )
-    {
-        m_toolDispatcher->DispatchWxEvent( aEvent );
-        return;
-    }
-
-    aEvent.Skip();
 }
 
 
@@ -1564,7 +1570,7 @@ int EDA_DRAW_FRAME::MenuBarChordKey( int aMenuChar, bool aIsPopupOpen, bool aIsC
 }
 
 
-void EDA_DRAW_FRAME::forwardMenuBarChord( int aKey, bool aIsShiftDown )
+wxKeyEvent EDA_DRAW_FRAME::MenuBarChordEvent( int aKey, bool aIsShiftDown )
 {
     wxKeyEvent keyEvent( wxEVT_CHAR_HOOK );
     keyEvent.m_keyCode = aKey;
@@ -1572,6 +1578,14 @@ void EDA_DRAW_FRAME::forwardMenuBarChord( int aKey, bool aIsShiftDown )
     keyEvent.m_uniChar = static_cast<wxChar>( aKey );
     keyEvent.SetControlDown( true );
     keyEvent.SetShiftDown( aIsShiftDown );
+
+    return keyEvent;
+}
+
+
+void EDA_DRAW_FRAME::forwardMenuBarChord( int aKey, bool aIsShiftDown )
+{
+    wxKeyEvent keyEvent = MenuBarChordEvent( aKey, aIsShiftDown );
 
     wxWindow* focused = wxWindow::FindFocus();
     keyEvent.SetEventObject( focused ? focused : this );
@@ -1585,7 +1599,7 @@ void EDA_DRAW_FRAME::forwardMenuBarChord( int aKey, bool aIsShiftDown )
     }
     else
     {
-        onPanelFocusKey( keyEvent );
+        onRoutedKey( keyEvent );
     }
 }
 
