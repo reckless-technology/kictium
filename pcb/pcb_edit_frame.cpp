@@ -3149,10 +3149,6 @@ void PCB_EDIT_FRAME::addTabKeyFacts( FRAME_FACTS& aFacts ) const
 
     aFacts.hasDocumentTabs = true;
     aFacts.closeTabKey = CLOSE_TAB_KEY::CTRL_F4;
-
-#ifdef __WXMAC__
-    aFacts.isTabModifierPhysicalCtrl = true;
-#endif
 }
 
 

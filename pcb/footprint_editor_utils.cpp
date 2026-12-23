@@ -20,12 +20,12 @@
 #include <board_commit.h>
 #include <confirm.h>
 #include <dialog_footprint_properties_fp_editor.h>
-#include <document_tab_key_routing.h>
 #include <footprint_edit_frame.h>
 #include <footprint_info.h>
 #include <footprint_tree_pane.h>
 #include <footprint_library_adapter.h>
 #include <functional>
+#include <key_router.h>
 #include <kiway_mail.h>
 #include <pcb_group.h>
 #include <pcb_marker.h>
@@ -175,37 +175,32 @@ void FOOTPRINT_EDIT_FRAME::centerItemIdleHandler( wxIdleEvent& aEvent [[maybe_un
 }
 
 
-void FOOTPRINT_EDIT_FRAME::OnTabCharHook( wxKeyEvent& aEvent )
+TOOLS_HOLDER* FOOTPRINT_EDIT_FRAME::GetShownToolsHolder() const
 {
-    const bool isTab = aEvent.GetKeyCode() == WXK_TAB;
-    const bool ctrlOnly = aEvent.ControlDown() && !aEvent.AltDown() && !aEvent.MetaDown();
+    // The canvas is hidden while no footprint is open, and New Footprint, say, works then too
+    return const_cast<FOOTPRINT_EDIT_FRAME*>( this );
+}
 
-    // Ctrl+W arrives as 'W' or the control char depending on platform, so accept both.
-    const int  keyCode = aEvent.GetKeyCode();
-    const bool isCtrlW = ctrlOnly && !aEvent.ShiftDown() && ( keyCode == 'W' || keyCode == ( 'W' - '@' ) );
 
-    if( isCtrlW && m_tabsPanel && m_tabsPanel->Model().Entries().size() >= 1 )
-    {
+void FOOTPRINT_EDIT_FRAME::addTabKeyFacts( FRAME_FACTS& aFacts ) const
+{
+    if( !m_tabsPanel )
+        return;
+
+    aFacts.hasDocumentTabs = true;
+
+    // With no tab open, Ctrl+W is File > Close
+    if( !m_tabsPanel->Model().Entries().empty() )
+        aFacts.closeTabKey = CLOSE_TAB_KEY::CTRL_W;
+}
+
+
+void FOOTPRINT_EDIT_FRAME::doTabKey( const KEY_ROUTE& aRoute )
+{
+    if( aRoute.target == KEY_ROUTE::TARGET::CLOSE_TAB )
         CloseActiveFootprintTab();
-        return;
-    }
-
-    if( !isTab || !IsDocumentTabModifier( aEvent ) || !m_tabsPanel )
-    {
-        aEvent.Skip();
-        return;
-    }
-
-    // The appearance panel owns Ctrl+Tab for its layer-preset cycle while focused, so defer to it.
-    if( !DocumentTabsOwnTabKey( ownsDocumentTabKeys(), isFocusInAppearancePanel() ) )
-    {
-        aEvent.Skip();
-        return;
-    }
-
-    AdvanceFootprintTab( !aEvent.ShiftDown() );
-
-    // Do not Skip, so the GTK default Tab focus-traversal does not also run.
+    else
+        stepDocumentTab( aRoute.target == KEY_ROUTE::TARGET::NEXT_TAB );
 }
 
 

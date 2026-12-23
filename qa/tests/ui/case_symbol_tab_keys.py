@@ -20,6 +20,10 @@ each in a tab of its own: 74LS125, BC237 and BC307, the last one active. Ctrl+Ta
 pressed again comes back to BC307. Ctrl+Shift+Tab goes the other way round the order of use, to 74LS125. Ctrl+W then
 closes that tab, and the two left still step.
 
+Ctrl+W closes the two tabs left as well, and the editor stays open. The canvas is hidden then, so the focus is put on
+the SCH Library panel's symbol list for the rest. T B typed there opens the Symbol Wizard, which needs no open symbol.
+With no tab to close, Ctrl+W goes on to File > Close, whose key it is too, and closes the editor's window.
+
 It takes three tabs: with two, both keys go to the other tab, so neither a lost Shift nor swapped directions would show.
 With three, only the tab used last comes back on a second press, and only the other direction finds the third tab.
 
@@ -122,6 +126,34 @@ def case( session, arguments ):
     press( 'ctrl+Tab', 'after_close_ctrl_tab' )
     session.check( is_same( closed, press( 'ctrl+Tab', 'after_close_second_ctrl_tab' ) ),
                    'with two tabs left, Ctrl+Tab twice did not come back to the tab it started from' )
+
+    # Ctrl+W closes the last two tabs too, and not the editor
+    window = session.window_id
+
+    def is_editor_open():
+        return window in session.search_windows( 'Symbol Editor' )
+
+    last = press( 'ctrl+w', 'after_second_ctrl_w' )
+    session.key( 'ctrl+w' )
+    session.wait_for_change( strip, last )
+    session.wait_idle()
+    session.check( is_editor_open(), 'Ctrl+W closed the editor with its last tab' )
+
+    # With no symbol open the canvas is hidden, and the list still passes the letters of a key sequence on
+    session.click( *BC237_ROW )
+    session.wait_idle()
+    session.key( 't', 'b', refocus = False )
+    wizard = session.wait_for_window( r'^Symbol Wizard$' )
+    session.key( 'Escape', window = wizard )
+    session.key( 'alt+n', window = session.wait_for_window( r'^Confirm$' ) )
+    harness.wait_for( lambda: session.find_window( r'^Symbol Wizard$' ) is None, 10 * harness.TIME_SCALE,
+                      'No to close the Symbol Wizard' )
+
+    # With no tab left, Ctrl+W is File > Close
+    session.click( *BC237_ROW )
+    session.wait_idle()
+    session.key( 'ctrl+w', refocus = False )
+    harness.wait_for( lambda: not is_editor_open(), 30, 'Ctrl+W with no tab open to close the editor' )
 
 
 if __name__ == '__main__':

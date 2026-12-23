@@ -590,7 +590,8 @@ public:
     /**
      * The holder of the tools that act on what the person can see in the frame's document area, or nullptr when none
      * do (another document's content is shown). It is the frame itself while its canvas is shown; a frame that can
-     * show something else in the canvas's place (the PCB editor's 3D view) names that view.
+     * show something else in the canvas's place (the PCB editor's 3D view) names that view. The footprint and symbol
+     * editors, which hide the canvas while nothing is open, name themselves then too.
      */
     virtual TOOLS_HOLDER* GetShownToolsHolder() const;
 
@@ -777,6 +778,9 @@ protected:
 
     /// Adds what the key router asks about this editor's document tabs (#917); a frame without tabs adds nothing
     virtual void addTabKeyFacts( FRAME_FACTS& aFacts ) const;
+
+    /// Whether a list in this editor passes plain letters on to the commands (FRAME_FACTS::doListsPassLetters)
+    virtual bool doListsPassLetters() const { return false; }
 
     /// Steps to the next or previous document tab or closes the active one, as the key router decided (#917)
     virtual void doTabKey( const KEY_ROUTE& aRoute );

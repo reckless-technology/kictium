@@ -91,16 +91,40 @@ KEY_ROUTE::TARGET tabActionFor( const KEY_PRESS& aKey, const FOCUS_FACTS& aFocus
 }
 
 
+bool isPlainLetterOrDigit( const KEY_PRESS& aKey )
+{
+    if( aKey.isShiftDown || aKey.isCtrlDown || aKey.isAltDown || aKey.isMetaDown || aKey.isPhysicalCtrlDown )
+        return false;
+
+    return ( aKey.keyCode >= 'A' && aKey.keyCode <= 'Z' ) || ( aKey.keyCode >= '0' && aKey.keyCode <= '9' );
+}
+
+
 /// Whether a key acts on the drawing canvas from elsewhere in the frame: a Ctrl chord, or a plain letter or digit.
 bool isCanvasKey( const KEY_PRESS& aKey )
 {
     if( aKey.isCtrlDown )
         return !aKey.isAltDown && aKey.keyCode != WXK_TAB; // Ctrl+Alt is AltGr, which types a character
 
-    if( aKey.isShiftDown || aKey.isAltDown || aKey.isMetaDown || aKey.isPhysicalCtrlDown )
-        return false;
+    return isPlainLetterOrDigit( aKey );
+}
 
-    return ( aKey.keyCode >= 'A' && aKey.keyCode <= 'Z' ) || ( aKey.keyCode >= '0' && aKey.keyCode <= '9' );
+
+/// Whether the window is a list control, a tree or a grid, or is inside one.
+bool isInListTreeOrGrid( const wxWindow* aWindow )
+{
+    for( const wxWindow* window = aWindow; window && !window->IsTopLevel(); window = window->GetParent() )
+    {
+        switch( KIUI::ControlKindOf( window ) )
+        {
+        case KIUI::CONTROL_KIND::LIST_CONTROL:
+        case KIUI::CONTROL_KIND::TREE:
+        case KIUI::CONTROL_KIND::GRID: return true;
+        default: break;
+        }
+    }
+
+    return false;
 }
 
 
@@ -142,16 +166,21 @@ CONTROL_KEEPS KEY_ROUTER::KeysKeptBy( wxWindow* aFocus )
     if( traits.doesTakeText )
         return KIUI::IsInputControlEditable( aFocus ) ? CONTROL_KEEPS::TYPED_TEXT : CONTROL_KEEPS::TEXT_TO_READ;
 
+    // A control drawn by Kictium is one that the panels' test does not know, and the tool dispatcher leaves it its keys
+    const bool doesUseLetters = traits.isInputControl && !traits.doesPassLettersAndChords;
+
     if( KIUI::IsKeyConsumerFocused( aFocus ) )
     {
+        // Not a choice that is open in a grid's cell
+        if( !doesUseLetters && isInListTreeOrGrid( aFocus ) )
+            return CONTROL_KEEPS::LIST_KEYS;
+
         // Of the controls that keep keys, only a property grid with no editor open lets the undo chord go
         return KIUI::IsKeyConsumerFocused( aFocus, 'Z', wxMOD_CONTROL ) ? CONTROL_KEEPS::NAVIGATION
                                                                         : CONTROL_KEEPS::PROPERTY_GRID_KEYS;
     }
 
-    // A control drawn by Kictium: no class tells the panels' test of it, and the tool dispatcher leaves it its keys
-    return traits.isInputControl && !traits.doesPassLettersAndChords ? CONTROL_KEEPS::NAVIGATION
-                                                                     : CONTROL_KEEPS::NO_KEYS;
+    return doesUseLetters ? CONTROL_KEEPS::NAVIGATION : CONTROL_KEEPS::NO_KEYS;
 }
 
 
@@ -162,7 +191,8 @@ bool KEY_ROUTER::DoesControlKeepKey( CONTROL_KEEPS aControlKeeps, const KEY_PRES
     case CONTROL_KEEPS::NO_KEYS: return false;
     case CONTROL_KEEPS::TYPED_TEXT: return true;
     case CONTROL_KEEPS::TEXT_TO_READ:
-    case CONTROL_KEEPS::NAVIGATION: return !isFunctionKey( aKey );
+    case CONTROL_KEEPS::NAVIGATION:
+    case CONTROL_KEEPS::LIST_KEYS: return !isFunctionKey( aKey );
     case CONTROL_KEEPS::PROPERTY_GRID_KEYS:
         return !isFunctionKey( aKey ) && KIUI::DoesPropertyGridKeepKey( false, aKey.keyCode, modifierFlags( aKey ) );
     }
@@ -201,7 +231,10 @@ KEY_ROUTE KEY_ROUTER::Route( const KEY_PRESS& aKey, const FOCUS_FACTS& aFocus, c
         return { TARGET::PANEL_FOCUS };
     }
 
-    if( DoesControlKeepKey( aFocus.controlKeeps, aKey ) )
+    const bool doesListPassKey = aFrame.doListsPassLetters && aFocus.controlKeeps == CONTROL_KEEPS::LIST_KEYS
+                                 && isPlainLetterOrDigit( aKey );
+
+    if( !doesListPassKey && DoesControlKeepKey( aFocus.controlKeeps, aKey ) )
         return { TARGET::CONTROL };
 
     if( isFunctionKey( aKey ) )

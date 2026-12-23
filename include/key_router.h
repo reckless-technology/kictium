@@ -52,7 +52,8 @@ enum class CONTROL_KEEPS
     NO_KEYS,           ///< a button, a check box, a tab strip, the frame, or no control
     TYPED_TEXT,        ///< every key: a text box, a search box, a code editor, a spin box
     TEXT_TO_READ,      ///< every key but the function keys: a read-only text box
-    NAVIGATION,        ///< every key but the function keys: a list, a tree, a grid, a choice, a slider
+    NAVIGATION,        ///< every key but the function keys: a choice, a slider, a list box, the library tree
+    LIST_KEYS,         ///< a list control, a tree, a grid: as NAVIGATION, but see FRAME_FACTS::doListsPassLetters
     PROPERTY_GRID_KEYS ///< a property grid with no editor open (KIUI::DoesPropertyGridKeepKey)
 };
 
@@ -93,7 +94,13 @@ struct FRAME_FACTS
 
     int  panelFocusHotKey = 0;         ///< the hotkey of ACTIONS::switchPanelFocus, 0 when it has none
     bool hasShownViewTools = false;    ///< the view that is shown (the canvas or the 3D view) has tools
-    bool isDrawingCanvasShown = false; ///< the drawing canvas is on screen
+    bool isDrawingCanvasShown = false; ///< the canvas is on screen, or is hidden only because nothing is open in it
+
+    /// A list control, a tree or a grid passes a plain letter or digit on to the canvas's tools, and keeps the rest:
+    /// the arrows, Delete, Esc, Enter and the chords. Only the footprint and symbol editors set it: the focus is often
+    /// in a library list there, and a key sequence such as T Z has always started from it. Jonny's decision of
+    /// 2026-12-23 (#917).
+    bool doListsPassLetters = false;
 };
 
 
@@ -135,8 +142,7 @@ struct KEY_ROUTE
  *
  * It is a pure function, so that a unit test can pin every route with no window. EDA_DRAW_FRAME::onRoutedKey asks
  * it for every editor, and EDA_DRAW_FRAME::takeClaimedKey asks it earlier for the panels' claims. The view switchers
- * and the footprint and symbol editors' tab keys are still handled between the two, and are moved onto it one step at a
- * time.
+ * are still handled between the two (PCB_BASE_EDIT_FRAME::TryBefore).
  */
 class KEY_ROUTER
 {
@@ -166,7 +172,7 @@ public:
      */
     static CONTROL_KEEPS KeysKeptBy( wxWindow* aFocus );
 
-    /// Whether a control keeps a key for itself.
+    /// Whether a control keeps a key for itself, in a frame where the lists do not pass letters.
     static bool DoesControlKeepKey( CONTROL_KEEPS aControlKeeps, const KEY_PRESS& aKey );
 };
 

@@ -131,8 +131,8 @@ BOOST_AUTO_TEST_CASE( AControlThatUsesKeysKeepsThem )
 {
     SCOPED_HOTKEYS layers( PCB_ACTIONS::showAppearanceLayers, 'L' );
 
-    for( const CONTROL_KEEPS keeps :
-         { CONTROL_KEEPS::TYPED_TEXT, CONTROL_KEEPS::TEXT_TO_READ, CONTROL_KEEPS::NAVIGATION } )
+    for( const CONTROL_KEEPS keeps : { CONTROL_KEEPS::TYPED_TEXT, CONTROL_KEEPS::TEXT_TO_READ,
+                                       CONTROL_KEEPS::NAVIGATION, CONTROL_KEEPS::LIST_KEYS } )
     {
         BOOST_CHECK( focusKeyOf( LETTER_L, keeps ) == FOCUS_KEY::NONE );
     }

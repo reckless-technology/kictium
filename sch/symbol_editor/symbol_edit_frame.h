@@ -122,11 +122,11 @@ public:
      */
     EDITOR_TABS_PANEL* GetTabsPanel() const { return m_tabsPanel; }
 
-    /**
-     * Cycle symbol tabs from the char hook, since GTK cannot register WXK_TAB as an accelerator.
-     */
-    void OnTabCharHook( wxKeyEvent& aEvent );
+    TOOLS_HOLDER* GetShownToolsHolder() const override;
 
+    void addTabKeyFacts( FRAME_FACTS& aFacts ) const override;
+    bool doListsPassLetters() const override { return true; }
+    void doTabKey( const KEY_ROUTE& aRoute ) override;
     void stepDocumentTab( bool aForward ) override;
 
     /**
