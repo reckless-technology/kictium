@@ -28,22 +28,13 @@
 
 KICAD_API_CLIENT::KICAD_API_CLIENT( int aTimeoutMs, bool aBlock ) :
         m_socket(),
+        m_sendTimeoutMs( aTimeoutMs ),
+        m_receiveTimeoutMs( aTimeoutMs ),
         m_isOpen( false ),
         m_isConnected( false ),
         m_block( aBlock )
 {
-    int ret = nng_req0_open( &m_socket );
-
-    if( ret == 0 )
-    {
-        m_isOpen = true;
-        nng_socket_set_ms( m_socket, NNG_OPT_RECVTIMEO, aTimeoutMs );
-        nng_socket_set_ms( m_socket, NNG_OPT_SENDTIMEO, aTimeoutMs );
-    }
-    else
-    {
-        m_lastError = wxString::Format( wxS( "nng_req0_open failed: %s" ), wxString::FromUTF8( nng_strerror( ret ) ) );
-    }
+    openSocket();
 }
 
 
@@ -83,14 +74,33 @@ void KICAD_API_CLIENT::Disconnect()
         m_isOpen = false;
         m_isConnected = false;
 
-        int ret = nng_req0_open( &m_socket );
+        openSocket();
+    }
+}
 
-        if( ret == 0 )
-        {
-            m_isOpen = true;
-            nng_socket_set_ms( m_socket, NNG_OPT_RECVTIMEO, 10000 );
-            nng_socket_set_ms( m_socket, NNG_OPT_SENDTIMEO, 10000 );
-        }
+
+void KICAD_API_CLIENT::SetReceiveTimeout( int aTimeoutMs )
+{
+    m_receiveTimeoutMs = aTimeoutMs;
+
+    if( m_isOpen )
+        nng_socket_set_ms( m_socket, NNG_OPT_RECVTIMEO, m_receiveTimeoutMs );
+}
+
+
+void KICAD_API_CLIENT::openSocket()
+{
+    int ret = nng_req0_open( &m_socket );
+
+    if( ret == 0 )
+    {
+        m_isOpen = true;
+        nng_socket_set_ms( m_socket, NNG_OPT_RECVTIMEO, m_receiveTimeoutMs );
+        nng_socket_set_ms( m_socket, NNG_OPT_SENDTIMEO, m_sendTimeoutMs );
+    }
+    else
+    {
+        m_lastError = wxString::Format( wxS( "nng_req0_open failed: %s" ), wxString::FromUTF8( nng_strerror( ret ) ) );
     }
 }
 

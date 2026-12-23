@@ -115,7 +115,7 @@ class API_TEST_CLIENT
 {
 public:
     API_TEST_CLIENT() :
-            m_client( 10000 )
+            m_client( REPLY_TIMEOUT_MS )
     {
     }
 
@@ -427,14 +427,19 @@ public:
     }
 
     /**
-     * Send an arbitrary job request and receive a RunJobResponse.
+     * Send an arbitrary job request and receive a RunJobResponse.  A job has no fixed length: an export of under a
+     * second has taken far more than ten on a busy machine (#1046).  So its reply is waited for longer than any other.
      */
     template <typename T>
     bool RunJob( const T& aJobRequest, kiapi::common::types::RunJobResponse* aResponse )
     {
         kiapi::common::ApiResponse apiResponse;
 
-        if( !send( aJobRequest, apiResponse ) )
+        m_client.SetReceiveTimeout( JOB_TIMEOUT_MS );
+        const bool isAnswered = send( aJobRequest, apiResponse );
+        m_client.SetReceiveTimeout( REPLY_TIMEOUT_MS );
+
+        if( !isAnswered )
             return false;
 
         if( apiResponse.status().status() != kiapi::common::AS_OK )
@@ -469,6 +474,9 @@ private:
 
         return true;
     }
+
+    static constexpr int REPLY_TIMEOUT_MS = 10000;
+    static constexpr int JOB_TIMEOUT_MS = 60000;
 
     KICAD_API_CLIENT m_client;
     wxString         m_lastError;
