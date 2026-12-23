@@ -233,6 +233,7 @@ kicad_add_ui_test( ui_pcb_library_mask_choice   case_pcb_library_mask_choice.py 
 kicad_add_ui_test( ui_footprint_editor_focus_keys case_footprint_editor_focus_keys.py )
 kicad_add_ui_test( ui_symbol_editor_focus_keys  case_symbol_editor_focus_keys.py )
 kicad_add_ui_test( ui_symbol_tab_keys           case_symbol_tab_keys.py )
+kicad_add_ui_test( ui_footprint_tab_keys        case_footprint_tab_keys.py )
 kicad_add_ui_test( ui_menu_close_focus          case_menu_close_focus.py )
 kicad_add_ui_test( ui_properties_tab            case_properties_tab.py )
 kicad_add_ui_test( ui_properties_shift_tab_viewports case_properties_shift_tab_viewports.py )
