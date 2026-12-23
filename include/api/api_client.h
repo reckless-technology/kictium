@@ -40,6 +40,11 @@ public:
     bool Connect( const wxString& aSocketUrl );
     void Disconnect();
 
+    /**
+     * Set how long Send() waits for a reply, in milliseconds.  The constructor sets it to the timeout it is given.
+     */
+    void SetReceiveTimeout( int aTimeoutMs );
+
     bool IsConnected() const { return m_isOpen && m_isConnected; }
 
     /**
@@ -56,7 +61,14 @@ public:
     const wxString& GetLastError() const { return m_lastError; }
 
 private:
+    /**
+     * Open the socket, with this client's timeouts.
+     */
+    void openSocket();
+
     nng_socket m_socket;
+    int        m_sendTimeoutMs;
+    int        m_receiveTimeoutMs;
     bool       m_isOpen;
     bool       m_isConnected;
     wxString   m_lastError;
