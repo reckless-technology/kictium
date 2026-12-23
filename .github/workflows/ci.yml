@@ -280,6 +280,11 @@ jobs:
     needs: changes
     # Nightly, or by hand when asked for (#1061)
     if: (github.event_name == 'schedule' || inputs.windows) && needs.changes.outputs.build == 'true'
+    # One at a time across every branch: the runners on one machine share C:\vcpkg and C:\ci-tools, which the job
+    # checks out and installs into. A second waits; a third replaces the second, which is rare with one a night.
+    concurrency:
+      group: kictium-windows
+      cancel-in-progress: false
     # The full Windows runner: one heavy job at a time, with all the machine's cores and memory
     runs-on: [self-hosted, Windows, X64]
     timeout-minutes: 360
