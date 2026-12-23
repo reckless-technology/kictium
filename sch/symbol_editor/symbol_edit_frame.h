@@ -125,7 +125,6 @@ public:
     TOOLS_HOLDER* GetShownToolsHolder() const override;
 
     void addTabKeyFacts( FRAME_FACTS& aFacts ) const override;
-    bool doListsPassLetters() const override { return true; }
     void doTabKey( const KEY_ROUTE& aRoute ) override;
     void stepDocumentTab( bool aForward ) override;
 
