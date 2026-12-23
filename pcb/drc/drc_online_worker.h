@@ -36,6 +36,8 @@
 #include <wx/filename.h>
 #include <wx/string.h>
 
+#include <thread_pool.h>
+
 #include <drc/drc_constraint_types.h>
 #include <drc/drc_online_check.h>
 #include <eda_units.h>
@@ -203,6 +205,10 @@ public:
     {
         EDA_UNITS          m_units = EDA_UNITS::MM;
         std::optional<int> m_violationLimit; ///< as DRC_ENGINE::SetViolationLimit(); the engine's default when none
+
+        /// The priority of the run pool's threads: the lowest, so on-line DRC yields to everything else on the
+        /// machine.  Only the tests ask for another, so a busy machine does not starve them (#1043).
+        BS::os_thread_priority m_poolPriority = BS::os_thread_priority::lowest;
     };
 
     /**
@@ -304,6 +310,10 @@ public:
      */
     bool WaitUntilSettled( std::chrono::milliseconds aTimeout ) const;
 
+    /// The priority each of the run pool's threads read back once it had set its own (none where it could not be
+    /// read), for tests.  Each thread adds its own when it starts.
+    std::vector<std::optional<BS::os_thread_priority>> GetPoolThreadPriorities() const;
+
 private:
     struct INBOX_ENTRY
     {
@@ -325,6 +335,7 @@ private:
     std::unique_ptr<DRC_CHECK_BOARD_SETTINGS> m_initialSettings;
     std::unique_ptr<DRC_CHECK_BOARD_CHANGES>  m_initialItems;
     std::optional<int>                        m_violationLimit;
+    BS::os_thread_priority                    m_poolPriority;
 
     // Shared by the two threads, guarded by m_mutex
     mutable std::mutex                                    m_mutex;
@@ -341,6 +352,7 @@ private:
     bool                                                  m_isCancelledByPerson = false;
     int                                                   m_runsStarted = 0;
     int                                                   m_runsSuperseded = 0;
+    std::vector<std::optional<BS::os_thread_priority>>    m_poolThreadPriorities;
 
     // The interface thread's own
     uint64_t         m_submittedGeneration = 0;

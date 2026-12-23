@@ -566,13 +566,22 @@ if( NOT KICAD_BUILD_QA_TESTS )
 endif()
 
 # Helper to register one PCB editor test group
+# add_pcb_test_group( <group> <filter> [<log level>] ): the log level, when given, is the human-readable log's, so a
+# group whose cases log messages can say which case it is in when it times out
 function( add_pcb_test_group GROUP_NAME FILTER )
     set( TEST_NAME "qa_pcb_${GROUP_NAME}" )
     set( BOOST_PARAMS "" )
+    set( LOG_LEVEL "${ARGV2}" )
 
     if( KICAD_TEST_XML_OUTPUT )
+        if( NOT LOG_LEVEL )
+            set( LOG_LEVEL message )
+        endif()
+
         set( BOOST_PARAMS
-            --logger=JUNIT,warning,${TEST_NAME}.boost-results.xml:HRF,message )
+            --logger=JUNIT,warning,${TEST_NAME}.boost-results.xml:HRF,${LOG_LEVEL} )
+    elseif( LOG_LEVEL )
+        set( BOOST_PARAMS --log_level=${LOG_LEVEL} )
     endif()
 
     add_test( NAME ${TEST_NAME}
@@ -679,8 +688,10 @@ add_pcb_test_group( constraints "${PCBNEW_CONSTRAINTS_TESTS}" )
 # On-line DRC's check board compared with the board through every kind of edit, each with a full DRC of both
 add_pcb_test_group( drc_check_board "DRCCheckBoard" )
 
-# On-line DRC's worker thread: edits during runs, publishing, cancel, and destroying a worker on the largest demo
-add_pcb_test_group( drc_online_worker "DRCOnlineWorker" )
+# On-line DRC's worker thread: edits during runs, publishing, cancel, and destroying a worker on the largest demo.  Its
+# cases log their start and end as messages, so a run that times out says which case it was in (#1043); the
+# test_suite level would say it too, but with a line for each of the hundreds of cases the filter leaves out
+add_pcb_test_group( drc_online_worker "DRCOnlineWorker" message )
 
 # Cases that assert a processor-time budget.  The limits are tight enough (the editor's first-edit slices hold 10 ms)
 # that beside every other test program, with every hardware thread busy, the neighbors' shared caches and memory
