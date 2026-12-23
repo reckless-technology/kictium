@@ -1709,6 +1709,39 @@ BOOST_AUTO_TEST_CASE( StreamStructure )
 }
 
 
+/// Altium names a board's pad and via library and its cache <Local> and gives each a GUID of its own; the writer wrote
+/// zero GUIDs and no names, which Altium keeps on a save (#970)
+BOOST_AUTO_TEST_CASE( PadViaLibraryAndCacheAreLocalWithGuidsOfTheirOwn )
+{
+    std::unique_ptr<BOARD>     board = syntheticBoard();
+    const std::vector<uint8_t> bytes = ALTIUM_PCBDOC_WRITER().Serialize( *board );
+    ALTIUM_PCB_COMPOUND_FILE   file( bytes.data(), bytes.size() );
+
+    std::vector<std::string> guids;
+
+    for( const char* name : { "PadViaLibrary", "PadViaLibraryCache" } )
+    {
+        const std::vector<uint8_t> data = streamBytes( file, name, "Data" );
+        const std::string          record( data.begin(), data.end() );
+        const std::string          key = "|PADVIALIBRARY.LIBRARYID=";
+        const size_t               at = record.find( key );
+
+        BOOST_TEST_CONTEXT( name )
+        {
+            BOOST_REQUIRE( at != std::string::npos );
+            BOOST_CHECK( record.find( "|PADVIALIBRARY.LIBRARYNAME=<Local>|" ) != std::string::npos );
+
+            guids.push_back( record.substr( at + key.size(), 38 ) );
+            BOOST_CHECK_EQUAL( guids.back().front(), '{' );
+            BOOST_CHECK_EQUAL( guids.back().back(), '}' );
+            BOOST_CHECK_NE( guids.back(), "{00000000-0000-0000-0000-000000000000}" );
+        }
+    }
+
+    BOOST_CHECK_NE( guids[0], guids[1] );
+}
+
+
 /// A custom clearance rule between pads that lie against each other becomes a pad class and a rule that names it
 BOOST_AUTO_TEST_CASE( PadClassRule )
 {

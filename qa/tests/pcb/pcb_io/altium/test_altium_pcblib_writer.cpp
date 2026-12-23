@@ -1478,29 +1478,31 @@ BOOST_AUTO_TEST_CASE( LibraryHasWhatAltiumsOwnLibrariesHave )
 }
 
 
+/// The identifier in a library's FileHeader
+static std::string libraryIdentifierOf( const std::vector<const FOOTPRINT*>& aFootprints )
+{
+    std::vector<uint8_t>       buffer = ALTIUM_PCBLIB_WRITER().Serialize( aFootprints );
+    ALTIUM_COMPOUND_FILE       file( buffer.data(), buffer.size() );
+    const std::vector<uint8_t> header = streamOf( file, { "FileHeader" } );
+    const size_t               identifierAt = 4 + 1 + header[4] + 8;
+
+    BOOST_REQUIRE_EQUAL( header.size(), identifierAt + 5 + header[identifierAt + 4] );
+    return std::string( header.begin() + identifierAt + 5, header.end() );
+}
+
+
 /// Altium gives a library it opens a new identifier, and marks it modified, when a library already open has the same
 /// one. Every library was written with one fixed identifier, so a second library of ours opened beside the first
 /// opened modified (#983). Each library now has its own, made from its footprints: the same footprints give the same
 /// identifier, any other footprint, or the same name drawn otherwise, a different one.
 BOOST_AUTO_TEST_CASE( EachLibraryHasItsOwnIdentifier )
 {
-    auto identifierOf = []( const std::vector<const FOOTPRINT*>& aFootprints )
-    {
-        std::vector<uint8_t>       buffer = ALTIUM_PCBLIB_WRITER().Serialize( aFootprints );
-        ALTIUM_COMPOUND_FILE       file( buffer.data(), buffer.size() );
-        const std::vector<uint8_t> header = streamOf( file, { "FileHeader" } );
-        const size_t               identifierAt = 4 + 1 + header[4] + 8;
-
-        BOOST_REQUIRE_EQUAL( header.size(), identifierAt + 5 + header[identifierAt + 4] );
-        return std::string( header.begin() + identifierAt + 5, header.end() );
-    };
-
     std::unique_ptr<FOOTPRINT> first = makeFootprint( wxS( "FIRST" ) );
     std::unique_ptr<FOOTPRINT> second = makeFootprint( wxS( "SECOND" ) );
     std::unique_ptr<FOOTPRINT> redrawn = makeFootprint( wxS( "FIRST" ) );
     redrawn->Pads().front()->SetPosition( VECTOR2I( 0, 0 ) );
 
-    const std::string ofFirst = identifierOf( { first.get() } );
+    const std::string ofFirst = libraryIdentifierOf( { first.get() } );
 
     BOOST_CHECK_EQUAL( ofFirst.size(), 8u );
     BOOST_CHECK( std::all_of( ofFirst.begin(), ofFirst.end(),
@@ -1509,11 +1511,11 @@ BOOST_AUTO_TEST_CASE( EachLibraryHasItsOwnIdentifier )
                                   return aCharacter >= 'A' && aCharacter <= 'Z';
                               } ) );
 
-    BOOST_CHECK_EQUAL( identifierOf( { first.get() } ), ofFirst );
+    BOOST_CHECK_EQUAL( libraryIdentifierOf( { first.get() } ), ofFirst );
 
-    const std::set<std::string> identifiers = { ofFirst, identifierOf( { second.get() } ),
-                                                identifierOf( { redrawn.get() } ),
-                                                identifierOf( { first.get(), second.get() } ) };
+    const std::set<std::string> identifiers = { ofFirst, libraryIdentifierOf( { second.get() } ),
+                                                libraryIdentifierOf( { redrawn.get() } ),
+                                                libraryIdentifierOf( { first.get(), second.get() } ) };
     BOOST_CHECK_EQUAL( identifiers.size(), 4u );
 }
 
@@ -2685,6 +2687,90 @@ BOOST_AUTO_TEST_CASE( TextOfSeveralLinesStaysWhereItIsAndLosesItsAlignment )
     }
 
     BOOST_CHECK_EQUAL( texts, 1 );
+}
+
+
+/// A footprint with one embedded STEP model holding the text given
+static std::unique_ptr<FOOTPRINT> footprintWithEmbeddedModel( const wxString& aName, const std::string& aContent )
+{
+    std::unique_ptr<FOOTPRINT> footprint = makeFootprint( aName );
+
+    auto embedded = std::make_shared<EMBEDDED_FILES::EMBEDDED_FILE>();
+    embedded->name = wxS( "body.step" );
+    embedded->type = EMBEDDED_FILES::EMBEDDED_FILE::FILE_TYPE::MODEL;
+    embedded->decompressedData.assign( aContent.begin(), aContent.end() );
+    embedded->is_valid = true;
+    EMBEDDED_FILES::CompressAndEncode( *embedded );
+    footprint->GetEmbeddedFiles()->AddFile( embedded );
+
+    FP_3DMODEL model;
+    model.m_Filename = wxS( "kicad-embed://body.step" );
+    footprint->Add3DModel( &model );
+    return footprint;
+}
+
+
+/// Two libraries whose footprints are the same and whose embedded models differ are two libraries, so the models
+/// seed the identifier too: with the footprints alone, Altium would open the second beside the first modified (#983)
+BOOST_AUTO_TEST_CASE( ModelsSeedTheLibraryIdentifier )
+{
+    const std::string cube = "ISO-10303-21;\nHEADER;\n/* cube */\nENDSEC;\nEND-ISO-10303-21;\n";
+    const std::string block = "ISO-10303-21;\nHEADER;\n/* block */\nENDSEC;\nEND-ISO-10303-21;\n";
+
+    std::unique_ptr<FOOTPRINT> withCube = footprintWithEmbeddedModel( wxS( "BODY" ), cube );
+    std::unique_ptr<FOOTPRINT> withBlock = footprintWithEmbeddedModel( wxS( "BODY" ), block );
+    std::unique_ptr<FOOTPRINT> withCubeAgain = footprintWithEmbeddedModel( wxS( "BODY" ), cube );
+
+    // The footprints' own records are the same: only the model differs
+    {
+        std::vector<uint8_t> cubeBytes = ALTIUM_PCBLIB_WRITER().Serialize( { withCube.get() } );
+        std::vector<uint8_t> blockBytes = ALTIUM_PCBLIB_WRITER().Serialize( { withBlock.get() } );
+        ALTIUM_COMPOUND_FILE cubeFile( cubeBytes.data(), cubeBytes.size() );
+        ALTIUM_COMPOUND_FILE blockFile( blockBytes.data(), blockBytes.size() );
+
+        BOOST_CHECK( streamOf( cubeFile, { "BODY", "Data" } ) == streamOf( blockFile, { "BODY", "Data" } ) );
+    }
+
+    BOOST_CHECK_NE( libraryIdentifierOf( { withCube.get() } ), libraryIdentifierOf( { withBlock.get() } ) );
+    BOOST_CHECK_EQUAL( libraryIdentifierOf( { withCube.get() } ), libraryIdentifierOf( { withCubeAgain.get() } ) );
+}
+
+
+/// Altium names the pad and via library of every library it writes <Local> and gives it a GUID of its own. The
+/// writer wrote a zero GUID and no name, which Altium keeps on a save (#970). Its GUID comes from the same seed as the
+/// library's identifier.
+BOOST_AUTO_TEST_CASE( PadViaLibraryIsLocalWithAGuidOfItsOwn )
+{
+    auto padViaLibraryOf = []( const std::vector<const FOOTPRINT*>& aFootprints )
+    {
+        std::vector<uint8_t> buffer = ALTIUM_PCBLIB_WRITER().Serialize( aFootprints );
+        ALTIUM_COMPOUND_FILE file( buffer.data(), buffer.size() );
+        return textOf( streamOf( file, { "Library", "PadViaLibrary", "Data" } ) );
+    };
+
+    auto guidIn = []( const std::string& aRecord )
+    {
+        const std::string key = "|PADVIALIBRARY.LIBRARYID=";
+        const size_t      at = aRecord.find( key );
+
+        BOOST_REQUIRE( at != std::string::npos );
+        return aRecord.substr( at + key.size(), 38 );
+    };
+
+    std::unique_ptr<FOOTPRINT> first = makeFootprint( wxS( "FIRST" ) );
+    std::unique_ptr<FOOTPRINT> second = makeFootprint( wxS( "SECOND" ) );
+
+    const std::string ofFirst = padViaLibraryOf( { first.get() } );
+    const std::string guid = guidIn( ofFirst );
+
+    BOOST_CHECK( ofFirst.find( "|PADVIALIBRARY.LIBRARYNAME=<Local>|" ) != std::string::npos );
+    BOOST_CHECK( ofFirst.find( "|PADVIALIBRARY.DISPLAYUNITS=1" ) != std::string::npos );
+    BOOST_CHECK_EQUAL( guid.front(), '{' );
+    BOOST_CHECK_EQUAL( guid.back(), '}' );
+    BOOST_CHECK_NE( guid, "{00000000-0000-0000-0000-000000000000}" );
+
+    BOOST_CHECK_EQUAL( guidIn( padViaLibraryOf( { first.get() } ) ), guid );
+    BOOST_CHECK_NE( guidIn( padViaLibraryOf( { second.get() } ) ), guid );
 }
 
 

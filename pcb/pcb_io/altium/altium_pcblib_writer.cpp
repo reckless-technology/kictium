@@ -299,12 +299,6 @@ std::vector<uint8_t> ALTIUM_PCBLIB_WRITER::Serialize( const std::vector<const FO
             file.AddStream( "Library/LayerKindMapping/Data", mapping.Data() );
         }
 
-        file.AddStorage( "Library/PadViaLibrary" );
-        file.AddStream( "Library/PadViaLibrary/Header", BYTES().U32( 0 ).Data() );
-        file.AddStream( "Library/PadViaLibrary/Data",
-                        propertyBlock( "|PADVIALIBRARY.LIBRARYID={00000000-0000-0000-0000-000000000000}"
-                                       "|PADVIALIBRARY.LIBRARYNAME=|PADVIALIBRARY.DISPLAYUNITS=1" ) );
-
         file.AddStream( "Library/EmbeddedFonts", BYTES().U32( 0 ).Data() );
 
         for( const char* storage : { "Library/ModelsNoEmbed", "Library/Textures" } )
@@ -314,7 +308,7 @@ std::vector<uint8_t> ALTIUM_PCBLIB_WRITER::Serialize( const std::vector<const FO
             file.AddStream( std::string( storage ) + "/Data", std::vector<uint8_t>() );
         }
 
-        // The footprints, whose names and records also seed the library's identifier
+        // The footprints and models, whose names, records and contents also seed the library's identifiers
         std::string identitySeed = "library";
 
         for( size_t i = 0; i < aFootprints.size(); i++ )
@@ -400,11 +394,23 @@ std::vector<uint8_t> ALTIUM_PCBLIB_WRITER::Serialize( const std::vector<const FO
         file.AddStream( "Library/Models/Data", modelBodies.ModelRecords() );
 
         for( size_t i = 0; i < modelBodies.m_models.size(); i++ )
-            file.AddStream( "Library/Models/" + std::to_string( i ), zlibCompress( modelBodies.m_models[i].data ) );
+        {
+            const MODEL_ENTRY& model = modelBodies.m_models[i];
+
+            file.AddStream( "Library/Models/" + std::to_string( i ), zlibCompress( model.data ) );
+            identitySeed += "/model/" + model.name + "/" + std::string( model.data.begin(), model.data.end() );
+        }
+
+        // The pad and via library: Altium names it <Local> and gives every library a GUID of its own
+        file.AddStorage( "Library/PadViaLibrary" );
+        file.AddStream( "Library/PadViaLibrary/Header", BYTES().U32( 0 ).Data() );
+        file.AddStream( "Library/PadViaLibrary/Data",
+                        propertyBlock( "|PADVIALIBRARY.LIBRARYID=" + guidText( identitySeed + "/padvialibrary" )
+                                       + "|PADVIALIBRARY.LIBRARYNAME=<Local>|PADVIALIBRARY.DISPLAYUNITS=1" ) );
 
         // FileHeader: the title, the format's version and the library's own identifier. Altium gives a library it
         // opens a new identifier, and marks it modified, when one already open has the same, so each library needs
-        // its own: it is made from the footprints, and only a library with the same footprints gets the same (#983)
+        // its own: it is made from the footprints and models, and only a library with the same gets the same (#983)
         {
             BYTES header;
             header.U32( 27 ).U8( 27 );
