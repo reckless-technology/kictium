@@ -273,7 +273,7 @@ HEADS_UP_ROUTER_MODE HeadsUpDragRouterMode( PNS::PNS_MODE aMode, bool aIsFreeAng
  *
  * @param aIsDragLegal the dragger's status after its last step (DRAG_ALGO::GetForceMarkObstaclesMode).
  * @param aIsColliding the dragged copper collides where it is: a dragger whose status is legal commits it all the same
- *                     (the router allows violations, or several segments only highlight what they collide with).
+ *                     (the router allows violations).
  * @param aIsForced the dragger was forced to highlight collisions.
  * @param aMode how the drag treats what is in its way (HeadsUpDragRouterMode).
  * @param aAreViolationsAllowed the router allows violations (ROUTING_SETTINGS::AllowDRCViolations).
