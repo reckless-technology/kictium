@@ -586,6 +586,11 @@ bool clipToOtherLine( NODE* aNode, const LINE& aRef, LINE& aClipped )
         }
     }
 
+    // A line that collides along all its length is left whole: clipped to nothing, its copper would be deleted when the
+    // drag is put down (#1072). Its collision is the drag's to report.
+    if( tightest.PointCount() == 0 )
+        return false;
+
     aClipped.SetShape( tightest );
 
     return didClip;
@@ -835,7 +840,9 @@ bool MULTI_DRAGGER::multidragMarkObstacles( std::vector<MDRAG_LINE>& aCompletedL
     m_lastNode = m_world->Branch();
 
 
-    for( int l1 = 0; l1 < (int) aCompletedLines.size(); l1++ )
+    // Only the free ends a corner drag carries may run into each other, and only they are trimmed: a line dragged by
+    // its middle has both ends on the board, and a clip there would leave its net open (#1072)
+    for( int l1 = 0; m_dragMode == DM_CORNER && l1 < (int) aCompletedLines.size(); l1++ )
     {
         for( int l2 = l1 + 1; l2 < (int) aCompletedLines.size(); l2++ )
         {
