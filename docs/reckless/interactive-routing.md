@@ -852,6 +852,15 @@ as it was, and a step started inside another keeps the outer step's deadline.
 **R20. `Tab` widens a selected track to its run, then its net.** *Done when:* the key is in the profile with a key
 test and a selection test.
 
+*Built (#521).* `Tab` idle is `pcb.InteractiveSelection.WidenSelection` (`altium-style.md#in-command-keys`
+says how it sits beside each command's own `Tab`). The binding rests on what was seen: Altium's key table names `Tab`
+Select Next, "Selects next topology connected" (`PLPCB:NextTopologySelection`), and in the round-4 capture two presses
+from a selected part ended with a whole connected run selected. The stages are Kictium's own, not Altium's: a press
+widens to the junctions, then the pads, then the whole net, the first that adds to the selection, as Select/Expand
+Connection does. Altium's first press, and a press from a selected track, have not been seen; that check is item 8 of
+section 8. Tests: `WidenSelection` (`qa/tests/pcb/test_widen_selection.cpp`) and the key case
+`TabWidensTheSelectionIdleAndIsTheCommandsOwnInOne` (`test_routing_keys_profile.cpp`).
+
 ## 5. The ordered plan
 
 Frictions met on every route first, then every board, then the occasional; within each, smallest first. R13 is
@@ -934,6 +943,7 @@ In the order the plan needs them:
 5. What `Ctrl+W` draws while routing: the route's own boundary, the obstacles', or both (R7).
 6. What `Space` and the middle handle do while dragging a segment (R9).
 7. Retrace Selected: what it changes and what it leaves (R8).
-8. `Tab` on a selected track (R20).
+8. `Tab` on a selected track (R20): what the first press selects, and how many presses reach the whole net. Built to
+   without it (#521); open, not yet checked on screen.
 9. The fanout commands, their options and what they leave on the board (R12).
 10. The names of the five corner styles, and the multi-routing spacing keys (R15, R17).

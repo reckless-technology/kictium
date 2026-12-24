@@ -143,6 +143,9 @@ Use only the keyboard and the mouse button, no menus and no toolbar.
       violation (Inspect > Design Rules Checker, no new errors).
 5.11. With no command running, press `Insert` → the delta in the display zeroes at the cursor; `Shift`+`G` toggles
       the display following the cursor.
+5.12. With no command running, click a track and press `Tab` → the selection widens along the track to its junctions;
+      `Tab` again → past them as far as the pads; again → the whole net; again → nothing changes. With nothing
+      selected `Tab` does nothing, and the canvas keeps the keyboard focus.
 
 *By design:* the routing line's look-ahead toggle (`1`) is for the session and does not change the stored setting.
 

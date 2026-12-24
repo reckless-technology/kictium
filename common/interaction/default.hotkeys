@@ -104,6 +104,10 @@ pcb.AlignAndDistribute.distributeVerticallyGaps	Ctrl+Shift+V
 # The router's Place Via Stack had Ctrl+Shift+V while routing; distributing vertically takes it
 pcb.InteractiveRouter.PlaceViaStack	
 pcb.InteractiveSelection.SelectConnectedCopper	Ctrl+H
+# Tab with copper selected widens it to its junctions, its pads, then its whole net, as Altium's Tab steps out along
+# connected copper (R20). Idle only: in a command Tab is that command's (the sizes while routing or dragging, the
+# properties while moving or placing), since those are context actions
+pcb.InteractiveSelection.WidenSelection	Tab
 pcb.InteractiveSelection.SelectBoard	Ctrl+B
 sch.Align.alignBottom	Ctrl+Shift+B
 sch.AlignToGrid	Ctrl+Shift+D

@@ -314,6 +314,15 @@ public:
                                    STOP_CONDITION                            aStopCondition );
 
     /**
+     * Widen the selected copper by one stage (R20, #521): to its junctions, then its pads, then its whole net, each
+     * press the first of those that adds to the selection. Nothing is taken from the selection, nothing is picked at
+     * the cursor, and with no copper selected nothing happens.
+     *
+     * @return true if the selection grew.
+     */
+    bool WidenSelectedCopper();
+
+    /**
      * In the PCB editor strip out any locked items unless the OverrideLocks checkbox is set.
      */
     void FilterCollectorForLockedItems( GENERAL_COLLECTOR& aCollector );
@@ -546,6 +555,21 @@ private:
      * Expand the current connected-item selection to the next boundary (junctions, pads, or all)
      */
     int expandConnection( const TOOL_EVENT& aEvent );
+
+    /// Widen Selection: WidenSelectedCopper()
+    int widenSelection( const TOOL_EVENT& aEvent );
+
+    /**
+     * Widen the selection's copper to the first boundary that adds to it: its junctions, then its pads, then its whole
+     * net. Nothing is taken from the selection.
+     *
+     * @param aInitialCount the number of selected items a stage must exceed to count.
+     * @return true if the selection grew.
+     */
+    bool widenConnection( unsigned aInitialCount );
+
+    /// How many selected items are copper or footprints, which a widening starts from
+    unsigned selectedConnectedCount() const;
 
     /**
      * Unroute the selected board connected items.
