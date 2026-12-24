@@ -341,7 +341,10 @@ def default_case( session ):
             snapshots = [ at for at, how, _ in saves_after( read_trace( session ), edited ) if how == 'snapshot' ]
             return bool( snapshots ) and time.monotonic_ns() >= snapshots[0] + AFTER_SAVE_NS
 
-        moves = move_pointer( session, MOVE_SECONDS, is_saved )
+        # What the editor's threads were doing, for the slowest move (#998)
+        with harness.ThreadStates( session.editor.pid ) as states:
+            moves = move_pointer( session, MOVE_SECONDS, is_saved )
+
         session.move( *REST_POINT )
         session.wait_editor_quiet( timeout = 120 )
 
@@ -366,6 +369,23 @@ def default_case( session ):
     print( 'longest waits, so reduced (ms, at ms from the save): %s'
            % worst_moves( moves, excess, saves[0][0] if saves else edited ) )
 
+    # The slowest move after the edit's own work, so reduced, and what the threads did while it waited
+    first_slice = slices[0][0] if slices else edited
+    history_moves = [ ( wait, move ) for move, wait, raw in zip( moves, excess, waits )
+                      if wait is not None and raw is not None and move[0] >= first_slice ]
+    slowest_threads = 'no move'
+
+    if history_moves:
+        slowest_wait, slowest_move = max( history_moves, key = lambda entry: entry[0] )
+        raw = waits[moves.index( slowest_move )]
+        slowest_threads = 'the slowest move, %.1f ms so reduced, %.1f ms as waited: %s' % (
+                slowest_wait, raw, states.report( slowest_move[0], slowest_move[0] + raw * 1e6 ) )
+
+    # The items the slices waited on, which the editor names when it traces the slices (history-slow-item)
+    slow_items = re.findall( r'history-slow-item [^\n]*', text )
+    slowest_threads += '; slow items: %s' % ( '; '.join( slow_items ) if slow_items else 'none' )
+    print( slowest_threads )
+
     session.check( slices and slices[-1][6] == 1, 'the kept text did not catch up: %s' % report_slices( slices ) )
     session.check( all( entry[2] >= 0 for entry in slices ), 'a slice has no processor time' )
     longest = max( entry[2] for entry in slices )
@@ -388,8 +408,9 @@ def default_case( session ):
     history_waits = during_slices + around_save + other
     session.check( history_waits and max( history_waits ) <= MAXIMUM_DELAY_MS,
                    'a move after the edit\'s own work waited %.1f ms, less the time the editor, the X server and the '
-                   'sender spent waiting for a processor, and the longest its drawing threads did (at most %.0f): %s'
-                   % ( max( history_waits or [ -1 ] ), MAXIMUM_DELAY_MS, summary( history_waits ) ) )
+                   'sender spent waiting for a processor, and the longest its drawing threads did (at most %.0f): %s; '
+                   '%s' % ( max( history_waits or [ -1 ] ), MAXIMUM_DELAY_MS, summary( history_waits ),
+                            slowest_threads ) )
     session.check( around_save, 'no move was sent around the save' )
 
     # The explicit save: the history takes the saved file, and the kept text is checked against it
