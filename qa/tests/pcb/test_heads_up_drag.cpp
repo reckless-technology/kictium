@@ -26,7 +26,9 @@
 
 #include <qa_utils/wx_utils/unit_test_utils.h>
 
+#include <map>
 #include <memory>
+#include <tuple>
 #include <optional>
 #include <set>
 
@@ -39,6 +41,7 @@
 #include <widgets/pcb_heads_up_model.h>
 
 #include <router/pns_arc.h>
+#include <router/pns_conflict_mode.h>
 #include <router/pns_drag_algo.h>
 #include <router/pns_item.h>
 #include <router/pns_kicad_iface.h>
@@ -497,6 +500,187 @@ BOOST_AUTO_TEST_CASE( TheLineSaysTheModeTheDragIsIn )
     startDrag( PNS::RM_MarkObstacles, PNS::DM_ANY );
     m_settings.SetAllowDRCViolations( true );
     BOOST_CHECK( moveTo( VECTOR2I( mm( 20 ), mm( 13 ) ) ).routerMode == HEADS_UP_ROUTER_MODE::IGNORE_OBSTACLES );
+}
+
+
+BOOST_AUTO_TEST_SUITE_END()
+
+
+namespace
+{
+/// A segment of copper, by its two ends' coordinates in order, so that sets of them compare by place
+using COPPER = std::tuple<int, int, int, int, int>;
+
+
+/// The copper a drag in hand has put down: the dragger's changes to the board, each segment by its ends and layer
+std::set<COPPER> draggedCopper( PNS::ROUTER& aRouter )
+{
+    std::set<COPPER> copper;
+
+    if( !aRouter.GetDragger() || !aRouter.GetDragger()->CurrentNode() )
+        return copper;
+
+    PNS::NODE::ITEM_VECTOR removed;
+    PNS::NODE::ITEM_VECTOR added;
+    aRouter.GetDragger()->CurrentNode()->GetUpdatedItems( removed, added );
+
+    for( const PNS::ITEM* item : added )
+    {
+        if( const PNS::SEGMENT* segment = dynamic_cast<const PNS::SEGMENT*>( item ) )
+        {
+            VECTOR2I a = segment->Seg().A;
+            VECTOR2I b = segment->Seg().B;
+
+            if( std::tie( b.x, b.y ) < std::tie( a.x, a.y ) )
+                std::swap( a, b );
+
+            copper.insert( { a.x, a.y, b.x, b.y, segment->Layer() } );
+        }
+    }
+
+    return copper;
+}
+
+
+const char* modeName( PNS::CONFLICT_MODE aMode )
+{
+    switch( aMode )
+    {
+    case PNS::CONFLICT_MODE::IGNORE_OBSTACLES: return "ignore";
+    case PNS::CONFLICT_MODE::WALK_AROUND: return "walk around";
+    case PNS::CONFLICT_MODE::SHOVE: return "shove";
+    case PNS::CONFLICT_MODE::STOP: return "stop";
+    }
+
+    return "?";
+}
+} // namespace
+
+
+BOOST_FIXTURE_TEST_SUITE( PnsModeCycleWhileDragging, HEADS_UP_DRAG_FIXTURE )
+
+
+/**
+ * R2 (#517): Shift+R while sliding a track starts the drag again from where it was started, in the next mode, and takes
+ * it back to the cursor: what it puts down is what a drag started in that mode puts down at the same point.
+ */
+BOOST_AUTO_TEST_CASE( ADragSwitchedToAModeEqualsADragStartedInIt )
+{
+    const VECTOR2I grab( mm( 20 ), mm( 10 ) );
+    const VECTOR2I cursor( mm( 20 ), mm( 16 ) ); // onto the OTHER track at 16 mm
+
+    auto startIn = [&]( PNS::CONFLICT_MODE aMode )
+    {
+        if( m_router.RoutingInProgress() )
+            m_router.StopRouting();
+
+        PNS::SetConflictMode( m_settings, aMode );
+        m_router.ClearWorld();
+        m_router.SyncWorld();
+
+        PNS::ITEM* segment = m_router.GetWorld()->FindItemByParent( m_track );
+        BOOST_REQUIRE( segment );
+        BOOST_REQUIRE( m_router.StartDragging( grab, segment, PNS::DM_ANY ) );
+        m_router.Move( cursor, nullptr );
+    };
+
+    std::map<PNS::CONFLICT_MODE, std::set<COPPER>> startedIn;
+
+    for( PNS::CONFLICT_MODE mode : PNS::CONFLICT_MODE_CYCLE )
+    {
+        startIn( mode );
+        startedIn[mode] = draggedCopper( m_router );
+    }
+
+    // The modes put down different copper here, so the comparisons below can tell them apart
+    BOOST_REQUIRE( startedIn[PNS::CONFLICT_MODE::SHOVE] != startedIn[PNS::CONFLICT_MODE::WALK_AROUND] );
+    BOOST_REQUIRE( startedIn[PNS::CONFLICT_MODE::SHOVE] != startedIn[PNS::CONFLICT_MODE::IGNORE_OBSTACLES] );
+
+    for( PNS::CONFLICT_MODE from : PNS::CONFLICT_MODE_CYCLE )
+    {
+        startIn( from );
+
+        // Round the whole cycle, each press against the drag a drag started in that mode would be
+        for( size_t press = 0; press < PNS::CONFLICT_MODE_CYCLE.size(); press++ )
+        {
+            const PNS::CONFLICT_MODE now = PNS::CycleConflictMode( m_router, cursor, nullptr );
+
+            BOOST_TEST_INFO( "from " << modeName( from ) << " to " << modeName( now ) );
+            BOOST_REQUIRE( m_router.RoutingInProgress() );
+            BOOST_CHECK( m_router.GetDragger()->CurrentMode() == m_settings.Mode() );
+            BOOST_CHECK( draggedCopper( m_router ) == startedIn[now] );
+        }
+    }
+}
+
+
+/// A corner drag is started again from the corner it held: the point it was started from says which end moves
+BOOST_AUTO_TEST_CASE( ACornerDragStartsAgainFromTheCornerItHeld )
+{
+    NETINFO_ITEM* bent = new NETINFO_ITEM( m_board.get(), wxT( "BENT" ), 6 );
+    m_board->Add( bent );
+
+    PCB_TRACK* first = addTrack( VECTOR2I( mm( 100 ), mm( 30 ) ), VECTOR2I( mm( 110 ), mm( 30 ) ), bent );
+    addTrack( VECTOR2I( mm( 110 ), mm( 30 ) ), VECTOR2I( mm( 110 ), mm( 40 ) ), bent );
+
+    const VECTOR2I corner( mm( 110 ), mm( 30 ) );
+    const VECTOR2I cursor( mm( 113 ), mm( 27 ) );
+
+    auto startIn = [&]( PNS::CONFLICT_MODE aMode )
+    {
+        if( m_router.RoutingInProgress() )
+            m_router.StopRouting();
+
+        PNS::SetConflictMode( m_settings, aMode );
+        m_router.ClearWorld();
+        m_router.SyncWorld();
+
+        PNS::ITEM* segment = m_router.GetWorld()->FindItemByParent( first );
+        BOOST_REQUIRE( segment );
+        BOOST_REQUIRE( m_router.StartDragging( corner, segment, PNS::DM_CORNER ) );
+        m_router.Move( cursor, nullptr );
+    };
+
+    startIn( PNS::CONFLICT_MODE::WALK_AROUND );
+    const std::set<COPPER> startedInWalkAround = draggedCopper( m_router );
+
+    // The corner went to the cursor, and the far ends stayed
+    BOOST_REQUIRE( !startedInWalkAround.empty() );
+
+    startIn( PNS::CONFLICT_MODE::SHOVE );
+
+    for( int press = 0; press < 3; press++ )
+        PNS::CycleConflictMode( m_router, cursor, nullptr );
+
+    BOOST_REQUIRE( PNS::ConflictModeOf( m_settings ) == PNS::CONFLICT_MODE::WALK_AROUND );
+    BOOST_CHECK( draggedCopper( m_router ) == startedInWalkAround );
+}
+
+
+/// The drag started again keeps hold of the same track at the same place: the drag line says the new mode (R3)
+BOOST_AUTO_TEST_CASE( TheDragLineSaysTheModeAfterAPress )
+{
+    startDrag( PNS::PNS_MODE::RM_Shove, PNS::DM_ANY );
+    moveTo( VECTOR2I( mm( 20 ), mm( 16 ) ) );
+
+    PNS::CycleConflictMode( m_router, VECTOR2I( mm( 20 ), mm( 16 ) ), nullptr );
+
+    std::optional<HEADS_UP_DRAG> drag = HeadsUpDragFromRouter( m_router, false, boardLength(), true );
+
+    BOOST_REQUIRE( drag );
+    BOOST_CHECK( PNS::ConflictModeOf( m_settings ) == PNS::CONFLICT_MODE::STOP );
+    BOOST_CHECK( m_router.GetDragger()->CurrentMode() == m_settings.Mode() );
+    BOOST_CHECK( drag->item == HEADS_UP_DRAG_ITEM::TRACK );
+    BOOST_CHECK( drag->routerMode == HEADS_UP_ROUTER_MODE::HIGHLIGHT_COLLISIONS );
+
+    // and on round to Ignore, then Walk around
+    PNS::CycleConflictMode( m_router, VECTOR2I( mm( 20 ), mm( 16 ) ), nullptr );
+    BOOST_CHECK( HeadsUpDragFromRouter( m_router, false, boardLength(), true )->routerMode
+                 == HEADS_UP_ROUTER_MODE::IGNORE_OBSTACLES );
+
+    PNS::CycleConflictMode( m_router, VECTOR2I( mm( 20 ), mm( 16 ) ), nullptr );
+    BOOST_CHECK( HeadsUpDragFromRouter( m_router, false, boardLength(), true )->routerMode
+                 == HEADS_UP_ROUTER_MODE::WALK_AROUND );
 }
 
 
