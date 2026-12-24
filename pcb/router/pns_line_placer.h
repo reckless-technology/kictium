@@ -425,6 +425,7 @@ private:
         VECTOR2I                m_currentEnd;
         LINE                    m_currentTrace;
         MOUSE_TRAIL_TRACER      m_mouseTrailTracer;
+        bool                    m_isForgettingUnfixedPart; ///< a step taken back asks again (ForgetUnfixedPart)
     };
 
     std::optional<STEP> m_step;

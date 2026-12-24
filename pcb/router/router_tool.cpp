@@ -2288,6 +2288,9 @@ int ROUTER_TOOL::ChangeRouterMode( const TOOL_EVENT& aEvent )
     PNS::ROUTING_SETTINGS& settings = m_router->Settings();
 
     settings.SetMode( mode );
+
+    // A route in hand is laid again in the new mode where the cursor is, as Shift+R lays it (#515)
+    m_router->LayRouteAgain( m_endSnapPoint, m_endItem );
     UpdateMessagePanel();
 
     return 0;

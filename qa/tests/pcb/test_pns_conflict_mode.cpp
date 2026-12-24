@@ -46,6 +46,7 @@
 #include <router/pns_arc.h>
 #include <router/pns_item.h>
 #include <router/pns_kicad_iface.h>
+#include <router/pns_line_placer.h>
 #include <router/pns_line.h>
 #include <router/pns_node.h>
 #include <router/pns_placement_algo.h>
@@ -677,6 +678,37 @@ BOOST_AUTO_TEST_CASE( EachPressLaysAPairInHandAgainWhereTheCursorIs )
 
     m_router.StopRouting();
     m_router.SetMode( PNS::PNS_MODE_ROUTE_SINGLE );
+}
+
+
+/**
+ * A press's request to lay the route again survives a move whose step is taken back (an anytime move out of time): the
+ * next move still lays it from the fixed node in the new mode, not from the node a shove left.
+ */
+BOOST_AUTO_TEST_CASE( APressSurvivesAStepTakenBack )
+{
+    const VECTOR2I cursor( mm( 30 ), mm( 10 ) );
+
+    routeTo( PNS::CONFLICT_MODE::STOP, cursor );
+    const std::vector<VECTOR2I> expected = laid();
+
+    // Laid in Shove, the neighbor pushed aside; then Stop, and the press's move taken back
+    routeTo( PNS::CONFLICT_MODE::SHOVE, cursor );
+    BOOST_REQUIRE( laid() != expected );
+
+    PNS::SetConflictMode( m_settings, PNS::CONFLICT_MODE::STOP );
+
+    PNS::LINE_PLACER* placer = dynamic_cast<PNS::LINE_PLACER*>( m_router.Placer() );
+    BOOST_REQUIRE( placer );
+
+    placer->ForgetUnfixedPart();
+    placer->BeginStep();
+    placer->Move( cursor, nullptr );
+    placer->RollbackStep();
+
+    // The next move, in a step of its own, lays it as a route laid in Stop
+    placer->Move( cursor, nullptr );
+    BOOST_CHECK( laid() == expected );
 }
 
 
