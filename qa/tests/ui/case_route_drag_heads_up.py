@@ -151,4 +151,4 @@ def case( session, arguments ):
 
 
 if __name__ == '__main__':
-    sys.exit( harness.run_case( case, 'route_drag_heads_up' ) )
+    sys.exit( harness.run_case( case, 'route_drag_heads_up', demo = 'route_keys_two' ) )
