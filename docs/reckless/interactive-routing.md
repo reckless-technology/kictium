@@ -343,8 +343,8 @@ changes and marks violations on the board (D, [drc]). It obeys the clearance, wi
 
 **Kictium now.** In Shove and Walk around the router is legal by construction for clearance, width and holes; in
 Highlight collisions it marks what it hits. The clearance outline of the route in hand is a display option
-(`pns_kicad_iface.cpp`, the `m_Display.m_TrackClearance` switch), not on a key; in the profile `Ctrl+W` starts
-routing and has no meaning inside a route. An online check runs after each committed edit when switched on
+(`pns_kicad_iface.cpp`, the `m_Display.m_TrackClearance` switch); in the profile `Ctrl+W` starts routing, and inside a
+route it now shows or hides that outline (R7 stage 1, below), where before it fixed the route as a click does. An online check runs after each committed edit when switched on
 (`PCBNEW_SETTINGS::m_OnlineDrc`, off by default) and the heads-up display can show violation lines
 (`HEADS_UP_STATE::violationLines`).
 
@@ -358,7 +358,10 @@ routing and has no meaning inside a route. An online check runs after each commi
 **R7. `Ctrl+W` shows clearance boundaries while routing.** Stage 1: toggles the outline of the route in hand for
 the session. Stage 2: draws the clearance boundary of the obstacles near the cursor for the net being routed.
 *Done when:* stage 1 has a key test and a view test; stage 2 has a test of the boundary set for a fixture and its
-redraw time on a large board is measured and stated.
+redraw time on a large board is measured and stated. Stage 1 is built (#516): `Ctrl+W` in a route flips, for the rest
+of the session, whether the route in hand (its tracks and vias) shows its clearance outline, starting from what the
+display option shows; items being dragged keep to the option (`ShowsClearance`). The view test is qa_pcb's
+`RouteClearanceKey`, the key test the UI case `ui_route_clearance_key`.
 
 **R14. A live count for the rules the router does not enforce.** While routing, the heads-up display shows the
 violations the route in hand would add for the rules enabled for the online check, at the pace of the check, not of

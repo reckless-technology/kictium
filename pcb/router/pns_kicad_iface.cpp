@@ -2878,7 +2878,6 @@ void PNS_KICAD_IFACE::DisplayItem( const PNS::ITEM* aItem, int aClearance, bool 
 
     // Note: SEGMENT_T is used for placed tracks; LINE_T is used for the routing head
     static int tracks = PNS::ITEM::SEGMENT_T | PNS::ITEM::ARC_T | PNS::ITEM::LINE_T;
-    static int tracksOrVias = tracks | PNS::ITEM::VIA_T;
 
     bool showClearance = false;
 
@@ -2886,17 +2885,8 @@ void PNS_KICAD_IFACE::DisplayItem( const PNS::ITEM* aItem, int aClearance, bool 
     {
         PCBNEW_SETTINGS* settings = static_cast<PCBNEW_SETTINGS*>( m_tool->GetManager()->GetSettings() );
 
-        switch( settings->m_Display.m_TrackClearance )
-        {
-        case SHOW_WITH_VIA_ALWAYS:
-        case SHOW_WITH_VIA_WHILE_ROUTING_OR_DRAGGING: showClearance = aItem->OfKind( tracksOrVias ); break;
-
-        case SHOW_WITH_VIA_WHILE_ROUTING: showClearance = aItem->OfKind( tracksOrVias ) && !aEdit; break;
-
-        case SHOW_WHILE_ROUTING: showClearance = aItem->OfKind( tracks ) && !aEdit; break;
-
-        default: break;
-        }
+        showClearance = ShowsClearance( settings->m_Display.m_TrackClearance, m_isRouteClearanceShown,
+                                        aItem->OfKind( tracks ), aItem->OfKind( PNS::ITEM::VIA_T ), aEdit );
     }
 
     ROUTER_PREVIEW_ITEM* pitem = new ROUTER_PREVIEW_ITEM( aItem, this, m_view, aFlags, ROUTER_PREVIEW_ITEM::DM_SHAPE );
@@ -3140,6 +3130,27 @@ void PNS_KICAD_IFACE::UpdateItem( PNS::ITEM* aItem )
 
 void PNS_KICAD_IFACE_BASE::AddItem( PNS::ITEM* aItem [[maybe_unused]] )
 {
+}
+
+
+bool ShowsClearance( int aOption, std::optional<bool> aRouteChoice, bool aIsTrack, bool aIsVia, bool aIsEdit )
+{
+    bool isShown = false;
+
+    switch( aOption )
+    {
+    case SHOW_WITH_VIA_ALWAYS:
+    case SHOW_WITH_VIA_WHILE_ROUTING_OR_DRAGGING: isShown = aIsTrack || aIsVia; break;
+    case SHOW_WITH_VIA_WHILE_ROUTING: isShown = ( aIsTrack || aIsVia ) && !aIsEdit; break;
+    case SHOW_WHILE_ROUTING: isShown = aIsTrack && !aIsEdit; break;
+    default: break;
+    }
+
+    // The route in hand follows Ctrl+W once it has been pressed
+    if( aRouteChoice && !aIsEdit && ( aIsTrack || aIsVia ) )
+        isShown = *aRouteChoice;
+
+    return isShown;
 }
 
 
