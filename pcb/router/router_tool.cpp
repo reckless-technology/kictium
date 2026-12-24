@@ -3151,7 +3151,6 @@ void ROUTER_TOOL::performDragging( int aMode )
         {
             updateEndItem( *evt );
             m_router->Move( m_endSnapPoint, m_endItem );
-            updateHeadsUpDrag( isFreeAngle );
 
             if( PNS::DRAG_ALGO* dragger = m_router->GetDragger() )
             {
@@ -3238,6 +3237,9 @@ void ROUTER_TOOL::performDragging( int aMode )
 
     if( m_router->RoutingInProgress() )
         m_router->StopRouting();
+
+    // The drag is over, so the display says nothing of it
+    updateHeadsUpDrag( isFreeAngle );
 
     m_startItem = nullptr;
 
