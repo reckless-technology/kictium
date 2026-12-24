@@ -50,6 +50,7 @@
 #include <settings/json_settings_internals.h>
 #include <tool/action_manager.h>
 #include <tool/actions.h>
+#include <hotkeys_basic.h>
 #include <tool/tool_event.h>
 #include <tools/pcb_actions.h>
 #include <view/view.h>
@@ -200,6 +201,18 @@ BOOST_AUTO_TEST_CASE( TheDragLinesSayWhatIsDraggedHowWhetherItIsLegalAndTheNetsL
     BOOST_CHECK_EQUAL( BuildHeadsUpDragLines( drag, EDA_UNITS::MM )[0],
                        wxS( "Drag Via Free-angle:Highlight collisions, Violates DRC" ) );
 
+    drag.result = HEADS_UP_DRAG_RESULT::BLOCKED;
+    BOOST_CHECK( BuildHeadsUpDragLines( drag, EDA_UNITS::MM )[0].EndsWith( wxS( ", Cannot be put down here" ) ) );
+
+    drag.result = HEADS_UP_DRAG_RESULT::VIOLATION_FORCIBLE;
+    BOOST_CHECK_EQUAL( BuildHeadsUpDragLines( drag, EDA_UNITS::MM )[0],
+                       wxS( "Drag Via Free-angle:Highlight collisions, Violates DRC, " )
+                               + KeyNameFromKeyCode( MD_CTRL + PSEUDO_WXK_CLICK ) + wxS( " puts it down" ) );
+
+    drag.result = HEADS_UP_DRAG_RESULT::VIOLATION_PUT_DOWN;
+    BOOST_CHECK(
+            BuildHeadsUpDragLines( drag, EDA_UNITS::MM )[0].EndsWith( wxS( ", Violates DRC, a click puts it down" ) ) );
+
     drag.item = HEADS_UP_DRAG_ITEM::ARC;
     BOOST_CHECK( BuildHeadsUpDragLines( drag, EDA_UNITS::MM )[0].StartsWith( wxS( "Drag Arc " ) ) );
 
@@ -261,12 +274,30 @@ BOOST_AUTO_TEST_CASE( TheDragSaysWhatItHoldsHowItTreatsCollisionsAndWhetherItCan
     BOOST_CHECK( HeadsUpDragRouterMode( PNS::RM_Walkaround, false, true )
                  == HEADS_UP_ROUTER_MODE::HIGHLIGHT_COLLISIONS );
 
-    // Shoving and walking around keep the last legal place; highlighting shows the violation where the cursor is
-    BOOST_CHECK( HeadsUpDragResult( true, HEADS_UP_ROUTER_MODE::SHOVE ) == HEADS_UP_DRAG_RESULT::LEGAL );
-    BOOST_CHECK( HeadsUpDragResult( false, HEADS_UP_ROUTER_MODE::SHOVE ) == HEADS_UP_DRAG_RESULT::HELD );
-    BOOST_CHECK( HeadsUpDragResult( false, HEADS_UP_ROUTER_MODE::WALK_AROUND ) == HEADS_UP_DRAG_RESULT::HELD );
-    BOOST_CHECK( HeadsUpDragResult( false, HEADS_UP_ROUTER_MODE::HIGHLIGHT_COLLISIONS )
-                 == HEADS_UP_DRAG_RESULT::VIOLATION );
+    // What a click does, as each dragger's FixRoute decides it
+    using R = HEADS_UP_DRAG_RESULT;
+    const HEADS_UP_DRAGGER     one = HEADS_UP_DRAGGER::SINGLE;
+    const HEADS_UP_DRAGGER     several = HEADS_UP_DRAGGER::SEVERAL;
+    const HEADS_UP_ROUTER_MODE shove = HEADS_UP_ROUTER_MODE::SHOVE;
+    const HEADS_UP_ROUTER_MODE walk = HEADS_UP_ROUTER_MODE::WALK_AROUND;
+    const HEADS_UP_ROUTER_MODE highlight = HEADS_UP_ROUTER_MODE::HIGHLIGHT_COLLISIONS;
+
+    // A legal step is put down where it is, by either dragger; with a collision, the router is allowing a violation
+    BOOST_CHECK( HeadsUpDragResult( one, true, false, false, shove, false ) == R::LEGAL );
+    BOOST_CHECK( HeadsUpDragResult( several, true, false, false, walk, false ) == R::LEGAL );
+    BOOST_CHECK( HeadsUpDragResult( one, true, true, false, highlight, true ) == R::VIOLATION_PUT_DOWN );
+
+    // One item: forced, only Ctrl+click; highlighting, nothing; shoving or walking around, the last legal place
+    BOOST_CHECK( HeadsUpDragResult( one, false, false, true, highlight, false ) == R::VIOLATION_FORCIBLE );
+    BOOST_CHECK( HeadsUpDragResult( one, false, false, false, highlight, false ) == R::VIOLATION );
+    BOOST_CHECK( HeadsUpDragResult( one, false, false, false, shove, false ) == R::HELD );
+    BOOST_CHECK( HeadsUpDragResult( one, false, false, false, walk, false ) == R::HELD );
+
+    // Several segments: nothing unless violations are allowed
+    BOOST_CHECK( HeadsUpDragResult( several, false, false, false, highlight, false ) == R::VIOLATION );
+    BOOST_CHECK( HeadsUpDragResult( several, false, false, false, highlight, true ) == R::VIOLATION_PUT_DOWN );
+    BOOST_CHECK( HeadsUpDragResult( several, false, false, false, shove, false ) == R::BLOCKED );
+    BOOST_CHECK( HeadsUpDragResult( several, false, false, false, walk, false ) == R::BLOCKED );
 }
 
 

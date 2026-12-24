@@ -213,15 +213,26 @@ enum class HEADS_UP_DRAG_ITEM
     CORNER, ///< the corner between two segments
     ARC,
     VIA,
-    SEVERAL ///< several segments at once, or a block of the selection
+    SEVERAL ///< several segments at once (PNS::MULTI_DRAGGER)
 };
 
-/// Whether the drag, as it is now, can be put down
+/// Which of the router's draggers a drag is in: what a click does depends on it
+enum class HEADS_UP_DRAGGER
+{
+    SINGLE, ///< one track, corner, arc or via (PNS::DRAGGER)
+    SEVERAL ///< several segments at once (PNS::MULTI_DRAGGER)
+};
+
+/// What the drag is, as it stands now, and what a click does with it (the dragger's FixRoute)
 enum class HEADS_UP_DRAG_RESULT
 {
-    LEGAL,    ///< a click puts it down where it is
-    HELD,     ///< the router cannot resolve the cursor's place and keeps the last legal one, which a click puts down
-    VIOLATION ///< it breaks the rules where it is, and a plain click does not put it down
+    LEGAL,              ///< clear of the rules where it is, and a click puts it down there
+    HELD,               ///< the router cannot resolve the cursor's place and shows the last legal one, which a click
+                        ///< puts down
+    BLOCKED,            ///< the router cannot resolve the cursor's place, and a click puts nothing down
+    VIOLATION,          ///< it breaks the rules where it is, and a click puts nothing down
+    VIOLATION_FORCIBLE, ///< it breaks the rules where it is, and only Ctrl+click puts it down
+    VIOLATION_PUT_DOWN  ///< it breaks the rules where it is, and a click puts it down all the same
 };
 
 /// A drag of the router's in progress, as the display's drag lines show it. Read from the router, never kept beside it.
@@ -244,28 +255,38 @@ struct HEADS_UP_DRAG
 HEADS_UP_DRAG_ITEM HeadsUpDragItem( int aDragMode );
 
 /**
- * How a drag treats what is in its way. A free-angle drag, and a drag that could not resolve collisions where it was
- * grabbed, only highlight them whatever the router's mode (PNS::DRAGGER::Drag).
+ * How a drag treats what is in its way. A free-angle drag of one item, and one that could not resolve collisions where
+ * it was grabbed, only highlight them whatever the router's mode (PNS::DRAGGER::Drag).
  *
  * @param aIsOnlyHighlighting the dragger was forced to highlight collisions (DRAG_ALGO::GetForceMarkObstaclesMode).
  */
 HEADS_UP_ROUTER_MODE HeadsUpDragRouterMode( PNS::PNS_MODE aMode, bool aIsFreeAngle, bool aIsOnlyHighlighting );
 
 /**
- * Whether a drag can be put down where it is.
+ * What a drag is where it stands, and what a click does with it: each dragger's FixRoute, read without running it.
  *
- * @param aIsDragLegal the dragger's last step left nothing colliding (the drag status of
- *                     DRAG_ALGO::GetForceMarkObstaclesMode).
- * @param aMode how the drag treats what is in its way (HeadsUpDragRouterMode): one that only highlights collisions
- *              shows them where the cursor is, while shoving and walking around keep the last legal place.
+ * - One item (PNS::DRAGGER): a legal step is put down where it is. Otherwise a drag forced to highlight collisions is
+ *   put down only by Ctrl+click; one that highlights them by its mode is not put down; and one that shoves or walks
+ *   around is put down at the last place it reached legally.
+ * - Several segments (PNS::MULTI_DRAGGER): a legal step is put down where it is, and so is any step when the router
+ *   allows violations; otherwise nothing is put down.
+ *
+ * @param aIsDragLegal the dragger's status after its last step (DRAG_ALGO::GetForceMarkObstaclesMode).
+ * @param aIsColliding the dragged copper collides where it is: a dragger whose status is legal commits it all the same
+ *                     (the router allows violations, or several segments only highlight what they collide with).
+ * @param aIsForced the dragger was forced to highlight collisions.
+ * @param aMode how the drag treats what is in its way (HeadsUpDragRouterMode).
+ * @param aAreViolationsAllowed the router allows violations (ROUTING_SETTINGS::AllowDRCViolations).
  */
-HEADS_UP_DRAG_RESULT HeadsUpDragResult( bool aIsDragLegal, HEADS_UP_ROUTER_MODE aMode );
+HEADS_UP_DRAG_RESULT HeadsUpDragResult( HEADS_UP_DRAGGER aDragger, bool aIsDragLegal, bool aIsColliding, bool aIsForced,
+                                        HEADS_UP_ROUTER_MODE aMode, bool aAreViolationsAllowed );
 
 /**
  * Build the drag lines' state from the router while it drags.
  *
  * @param aRouter a router with a drag in progress; nothing when it has none.
- * @param aIsFreeAngle the drag was started free-angle (PNS::DM_FREE_ANGLE).
+ * @param aIsFreeAngle the drag was started free-angle (PNS::DM_FREE_ANGLE); several segments are dragged at 45 degrees
+ *                     whatever it says.
  * @param aBoardNetLength the length of the dragged net on the board before the drag, internal units; what the drag has
  *                        added or taken away is added to it (HeadsUpFixedRouteLength).
  * @param aIsLengthGaugeShown whether the net length is said.

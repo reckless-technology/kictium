@@ -76,8 +76,12 @@ long long netCopperLength( PNS::NODE* aNode, PNS::NET_HANDLE aNet )
 
 
 /**
- * A track of net SIG straight between two pads, a track of another net below it, and a pad of that net further down,
- * with a router on the board ready to drag.
+ * A router on a board ready to drag, with three places to drag in:
+ *
+ * - a track of net SIG straight between two pads, a track of net OTHER below it, and a pad of OTHER further down;
+ * - two parallel tracks of nets BUS0 and BUS1 between pads, dragged together, with a track and a pad of OTHER below
+ *   them as before;
+ * - a track of net CROSSED between pads that a track of OTHER crosses.
  */
 struct HEADS_UP_DRAG_FIXTURE
 {
@@ -99,6 +103,27 @@ struct HEADS_UP_DRAG_FIXTURE
 
         addTrack( VECTOR2I( mm( 15 ), mm( 16 ) ), VECTOR2I( mm( 25 ), mm( 16 ) ), other );
         addPad( wxT( "J3" ), VECTOR2I( mm( 20 ), mm( 22 ) ), other );
+
+        for( int bus = 0; bus < 2; bus++ )
+        {
+            NETINFO_ITEM* net = new NETINFO_ITEM( m_board.get(), wxString::Format( wxT( "BUS%d" ), bus ), 3 + bus );
+            m_board->Add( net );
+
+            const int y = mm( 40 + 4 * bus );
+            addPad( wxString::Format( wxT( "B%d" ), 2 * bus ), VECTOR2I( mm( 5 ), y ), net );
+            addPad( wxString::Format( wxT( "B%d" ), 2 * bus + 1 ), VECTOR2I( mm( 35 ), y ), net );
+            m_busTracks.push_back( addTrack( VECTOR2I( mm( 5 ), y ), VECTOR2I( mm( 35 ), y ), net ) );
+        }
+
+        addTrack( VECTOR2I( mm( 15 ), mm( 50 ) ), VECTOR2I( mm( 25 ), mm( 50 ) ), other );
+        addPad( wxT( "J4" ), VECTOR2I( mm( 20 ), mm( 56 ) ), other );
+
+        m_crossedNet = new NETINFO_ITEM( m_board.get(), wxT( "CROSSED" ), 5 );
+        m_board->Add( m_crossedNet );
+        addPad( wxT( "C1" ), VECTOR2I( mm( 50 ), mm( 10 ) ), m_crossedNet );
+        addPad( wxT( "C2" ), VECTOR2I( mm( 80 ), mm( 10 ) ), m_crossedNet );
+        m_crossedTrack = addTrack( VECTOR2I( mm( 50 ), mm( 10 ) ), VECTOR2I( mm( 80 ), mm( 10 ) ), m_crossedNet );
+        addTrack( VECTOR2I( mm( 65 ), mm( 4 ) ), VECTOR2I( mm( 65 ), mm( 16 ) ), other );
 
         m_iface.SetBoard( m_board.get() );
         m_router.SetInterface( &m_iface );
@@ -139,17 +164,35 @@ struct HEADS_UP_DRAG_FIXTURE
     /// Start dragging the middle of the SIG track, as the router tool does
     void startDrag( PNS::PNS_MODE aMode, int aDragMode )
     {
-        m_settings.SetMode( aMode );
-
-        PNS::ITEM* segment = m_router.GetWorld()->FindItemByParent( m_track );
-        BOOST_REQUIRE( segment );
-        BOOST_REQUIRE( m_router.StartDragging( VECTOR2I( mm( 20 ), mm( 10 ) ), segment, aDragMode ) );
+        startDragOf( { m_track }, VECTOR2I( mm( 20 ), mm( 10 ) ), aMode, aDragMode );
     }
 
-    /// The board's length of the net before the drag, as the router tool measures it once per drag
+    /// Start dragging the tracks from the point, on the board as it is (an earlier drag's commit is forgotten)
+    void startDragOf( const std::vector<PCB_TRACK*>& aTracks, const VECTOR2I& aGrab, PNS::PNS_MODE aMode, int aDragMode,
+                      bool aAreViolationsAllowed = false )
+    {
+        m_settings.SetMode( aMode );
+        m_settings.SetAllowDRCViolations( aAreViolationsAllowed );
+        m_router.ClearWorld();
+        m_router.SyncWorld();
+
+        PNS::ITEM_SET items;
+
+        for( PCB_TRACK* track : aTracks )
+        {
+            PNS::ITEM* segment = m_router.GetWorld()->FindItemByParent( track );
+            BOOST_REQUIRE( segment );
+            items.Add( segment );
+        }
+
+        m_draggedNet = aTracks.front()->GetNet();
+        BOOST_REQUIRE( m_router.StartDragging( aGrab, items, aDragMode ) );
+    }
+
+    /// The board's length of the dragged net before the drag, as the router tool measures it once per drag
     long long boardLength() const
     {
-        std::optional<HEADS_UP_HIGHLIGHT> highlight = HeadsUpHighlight( *m_board, m_net->GetNetCode() );
+        std::optional<HEADS_UP_HIGHLIGHT> highlight = HeadsUpHighlight( *m_board, m_draggedNet->GetNetCode() );
         BOOST_REQUIRE( highlight );
         return highlight->length;
     }
@@ -163,13 +206,17 @@ struct HEADS_UP_DRAG_FIXTURE
         return *drag;
     }
 
-    SETTINGS_MANAGER       m_settingsManager;
-    std::unique_ptr<BOARD> m_board;
-    NETINFO_ITEM*          m_net = nullptr;
-    PCB_TRACK*             m_track = nullptr;
-    PNS_KICAD_IFACE_BASE   m_iface;
-    PNS::ROUTING_SETTINGS  m_settings;
-    PNS::ROUTER            m_router;
+    SETTINGS_MANAGER        m_settingsManager;
+    std::unique_ptr<BOARD>  m_board;
+    NETINFO_ITEM*           m_net = nullptr;
+    PCB_TRACK*              m_track = nullptr;
+    std::vector<PCB_TRACK*> m_busTracks;
+    NETINFO_ITEM*           m_crossedNet = nullptr;
+    PCB_TRACK*              m_crossedTrack = nullptr;
+    NETINFO_ITEM*           m_draggedNet = nullptr;
+    PNS_KICAD_IFACE_BASE    m_iface;
+    PNS::ROUTING_SETTINGS   m_settings;
+    PNS::ROUTER             m_router;
 };
 } // namespace
 
@@ -191,11 +238,12 @@ BOOST_AUTO_TEST_CASE( NoLineWhenTheRouterIsNotDragging )
 
 BOOST_AUTO_TEST_CASE( TheLengthFollowsTheDragAndIsWhatTheDragPutsDown )
 {
+    // The world and the board as they are when the drag starts, before anything is put down
+    startDrag( PNS::RM_Shove, PNS::DM_ANY );
+
     const PNS::NET_HANDLE net = m_router.GetWorld()->FindItemByParent( m_track )->Net();
     const long long       worldBefore = netCopperLength( m_router.GetWorld(), net );
     const long long       before = boardLength();
-
-    startDrag( PNS::RM_Shove, PNS::DM_ANY );
 
     const HEADS_UP_DRAG drag = moveTo( VECTOR2I( mm( 20 ), mm( 13 ) ) );
 
@@ -273,6 +321,130 @@ BOOST_AUTO_TEST_CASE( AFreeAngleDragOnlyHighlightsCollisions )
     BOOST_CHECK( drag.result == HEADS_UP_DRAG_RESULT::VIOLATION );
     BOOST_CHECK_EQUAL( BuildHeadsUpDragLines( drag, EDA_UNITS::MM )[0],
                        wxS( "Drag Corner Free-angle:Highlight collisions, Violates DRC" ) );
+}
+
+
+BOOST_AUTO_TEST_CASE( SeveralTracksAreTracksDraggedAt45Degrees )
+{
+    // Asked free-angle, the dragger of several segments drags them at 45 degrees all the same
+    startDragOf( m_busTracks, VECTOR2I( mm( 20 ), mm( 40 ) ), PNS::RM_Shove, PNS::DM_ANY | PNS::DM_FREE_ANGLE );
+
+    const HEADS_UP_DRAG drag = moveTo( VECTOR2I( mm( 20 ), mm( 43 ) ), true );
+    BOOST_CHECK( drag.item == HEADS_UP_DRAG_ITEM::SEVERAL );
+    BOOST_CHECK( !drag.isFreeAngle );
+    BOOST_CHECK_EQUAL( BuildHeadsUpDragLines( drag, EDA_UNITS::MM )[0], wxS( "Drag Tracks 45-degree:Shove, Legal" ) );
+}
+
+
+/**
+ * What the line says a click does is what a click does, for each dragger the router drags tracks with: one track, two
+ * together, and one that another net's track crosses; in each router mode, with and without violations
+ * allowed, 45 degree and free angle, at places on and off what is in the way. The click is the router tool's (a plain
+ * click, and a Ctrl+click where the plain one put nothing down).
+ */
+BOOST_AUTO_TEST_CASE( AClickDoesWhatTheLineSaysItDoes )
+{
+    struct PLACE
+    {
+        const char*             name;
+        std::vector<PCB_TRACK*> tracks;
+        VECTOR2I                grab;
+        std::vector<int>        pullsTo; ///< millimeters down the board, from the grab straight down
+    };
+
+    const std::vector<PLACE> places = {
+        { "one track", { m_track }, VECTOR2I( mm( 20 ), mm( 10 ) ), { 13, 16, 18, 21, 22, 23, 26 } },
+        { "two tracks", m_busTracks, VECTOR2I( mm( 20 ), mm( 40 ) ), { 43, 46, 48, 50, 52, 55, 56, 57, 60 } },
+        { "a crossed track", { m_crossedTrack }, VECTOR2I( mm( 60 ), mm( 10 ) ), { 11, 12, 13, 16 } }
+    };
+
+    const struct
+    {
+        PNS::PNS_MODE mode;
+        bool          areViolationsAllowed;
+    } modes[] = { { PNS::RM_Shove, false },
+                  { PNS::RM_Walkaround, false },
+                  { PNS::RM_MarkObstacles, false },
+                  { PNS::RM_MarkObstacles, true } };
+
+    std::set<HEADS_UP_DRAG_RESULT> seen;
+
+    for( const PLACE& place : places )
+    {
+        for( const auto& mode : modes )
+        {
+            for( bool isFreeAngle : { false, true } )
+            {
+                for( int pull : place.pullsTo )
+                {
+                    const VECTOR2I point( place.grab.x, mm( pull ) );
+
+                    startDragOf( place.tracks, place.grab, mode.mode,
+                                 PNS::DM_ANY | ( isFreeAngle ? PNS::DM_FREE_ANGLE : 0 ), mode.areViolationsAllowed );
+
+                    const HEADS_UP_DRAG drag = moveTo( point, isFreeAngle );
+                    const wxString      said = BuildHeadsUpDragLines( drag, EDA_UNITS::MM )[0];
+
+                    // Whether the copper the drag shows collides, read before the click
+                    bool          isColliding = false;
+                    PNS::ITEM_SET shown = m_router.GetDragger()->Traces();
+
+                    for( PNS::ITEM* item : shown.Items() )
+                        isColliding |= m_router.GetDragger()->CurrentNode()->CheckColliding( item ).has_value();
+
+                    const bool isPutDown = m_router.FixRoute( point, nullptr, false, false );
+                    const bool isPutDownByCtrl = !isPutDown && m_router.FixRoute( point, nullptr, false, true );
+
+                    if( m_router.RoutingInProgress() )
+                        m_router.StopRouting();
+
+                    seen.insert( drag.result );
+
+                    BOOST_TEST_CONTEXT( place.name << ", mode " << static_cast<int>( mode.mode )
+                                                   << ( mode.areViolationsAllowed ? " allowing violations" : "" )
+                                                   << ( isFreeAngle ? ", free angle" : "" ) << ", pulled to " << pull
+                                                   << " mm: \"" << said << "\"" )
+                    {
+                        // What it says of the rules: legal and held copper collides with nothing, a violation does
+                        const bool isSaidToViolate = drag.result == HEADS_UP_DRAG_RESULT::VIOLATION
+                                                     || drag.result == HEADS_UP_DRAG_RESULT::VIOLATION_FORCIBLE
+                                                     || drag.result == HEADS_UP_DRAG_RESULT::VIOLATION_PUT_DOWN;
+
+                        if( drag.result != HEADS_UP_DRAG_RESULT::BLOCKED )
+                            BOOST_CHECK_EQUAL( isColliding, isSaidToViolate );
+
+                        // and what it says of a click
+                        switch( drag.result )
+                        {
+                        case HEADS_UP_DRAG_RESULT::LEGAL:
+                        case HEADS_UP_DRAG_RESULT::HELD:
+                        case HEADS_UP_DRAG_RESULT::VIOLATION_PUT_DOWN: BOOST_CHECK( isPutDown ); break;
+
+                        case HEADS_UP_DRAG_RESULT::VIOLATION_FORCIBLE:
+                            BOOST_CHECK( !isPutDown );
+                            BOOST_CHECK( isPutDownByCtrl );
+                            break;
+
+                        case HEADS_UP_DRAG_RESULT::BLOCKED:
+                        case HEADS_UP_DRAG_RESULT::VIOLATION:
+                            BOOST_CHECK( !isPutDown );
+                            BOOST_CHECK( !isPutDownByCtrl );
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // The places reach these. A drag forced to highlight collisions (only Ctrl+click puts it down) and several segments
+    // that can neither shove nor walk around (nothing is put down) are not reached on this board: those two are the
+    // model's test alone (HeadsUpModel)
+    for( HEADS_UP_DRAG_RESULT result : { HEADS_UP_DRAG_RESULT::LEGAL, HEADS_UP_DRAG_RESULT::HELD,
+                                         HEADS_UP_DRAG_RESULT::VIOLATION, HEADS_UP_DRAG_RESULT::VIOLATION_PUT_DOWN } )
+    {
+        BOOST_CHECK_MESSAGE( seen.count( result ), "no place gave result " << static_cast<int>( result ) );
+    }
 }
 
 
