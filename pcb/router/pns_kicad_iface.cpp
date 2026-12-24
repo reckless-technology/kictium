@@ -2885,8 +2885,12 @@ void PNS_KICAD_IFACE::DisplayItem( const PNS::ITEM* aItem, int aClearance, bool 
     {
         PCBNEW_SETTINGS* settings = static_cast<PCBNEW_SETTINGS*>( m_tool->GetManager()->GetSettings() );
 
-        showClearance = ShowsClearance( settings->m_Display.m_TrackClearance, m_isRouteClearanceShown,
-                                        aItem->OfKind( tracks ), aItem->OfKind( PNS::ITEM::VIA_T ), aEdit );
+        // Ctrl+W's choice is the session's, kept with the routing settings, which outlive this interface
+        const std::optional<bool> choice =
+                settings->m_PnsSettings ? settings->m_PnsSettings->RouteClearanceChoice() : std::nullopt;
+
+        showClearance = ShowsClearance( settings->m_Display.m_TrackClearance, choice, aItem->OfKind( tracks ),
+                                        aItem->OfKind( PNS::ITEM::VIA_T ), aEdit );
     }
 
     ROUTER_PREVIEW_ITEM* pitem = new ROUTER_PREVIEW_ITEM( aItem, this, m_view, aFlags, ROUTER_PREVIEW_ITEM::DM_SHAPE );
@@ -3151,6 +3155,18 @@ bool ShowsClearance( int aOption, std::optional<bool> aRouteChoice, bool aIsTrac
         isShown = *aRouteChoice;
 
     return isShown;
+}
+
+
+std::optional<bool> NextRouteClearanceChoice( int aOption, std::optional<bool> aRouteChoice )
+{
+    const bool isOptionShown = ShowsClearance( aOption, std::nullopt, true, false, false );
+    const bool isShown = aRouteChoice.value_or( isOptionShown );
+
+    if( !isShown == isOptionShown )
+        return std::nullopt;
+
+    return !isShown;
 }
 
 

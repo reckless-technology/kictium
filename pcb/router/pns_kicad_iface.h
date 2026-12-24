@@ -182,6 +182,12 @@ protected:
  */
 bool ShowsClearance( int aOption, std::optional<bool> aRouteChoice, bool aIsTrack, bool aIsVia, bool aIsEdit );
 
+/**
+ * Ctrl+W's choice after a press: the route in hand's outline the other way from how it shows now. A press that lands
+ * back on what the option shows for a track clears the choice instead, so that the option decides again, for vias too.
+ */
+std::optional<bool> NextRouteClearanceChoice( int aOption, std::optional<bool> aRouteChoice );
+
 
 class PNS_KICAD_IFACE : public PNS_KICAD_IFACE_BASE
 {
@@ -222,13 +228,6 @@ public:
      * the undo step keeps in place of how the router found it. Consumed by Commit().
      */
     void SetFootprintUndoImages( std::map<FOOTPRINT*, std::unique_ptr<FOOTPRINT>> aImages );
-
-    /**
-     * Ctrl+W in a route (R7, #516): the clearance outline of the route in hand shown or not for the rest of the
-     * session, whatever the display option says. Unset, the option decides.
-     */
-    void                SetRouteClearanceShown( std::optional<bool> aIsShown ) { m_isRouteClearanceShown = aIsShown; }
-    std::optional<bool> IsRouteClearanceShown() const { return m_isRouteClearanceShown; }
 
     /**
      * A net's length and delay as DRC will measure them once the route in hand is committed (#519): \a aBoardItems,
@@ -275,7 +274,6 @@ protected:
 
     PCB_TOOL_BASE*                m_tool;
     std::unique_ptr<BOARD_COMMIT> m_commit;
-    std::optional<bool>           m_isRouteClearanceShown; ///< SetRouteClearanceShown()
     int                           m_commitFlags;
 };
 
