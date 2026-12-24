@@ -214,6 +214,7 @@ set( QA_PCBNEW_SRCS
     test_pcb_stack_draw_order.cpp
     test_heads_up_model.cpp
     test_heads_up_drag.cpp
+    test_pns_multi_drag_connectivity.cpp
     test_live_highlight_ramp.cpp
     test_board_insight_hover.cpp
     test_net_color_override.cpp
