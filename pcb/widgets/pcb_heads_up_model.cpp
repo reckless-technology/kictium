@@ -241,6 +241,19 @@ HEADS_UP_ROUTE HeadsUpRouteFromRouter( const PNS::ROUTING_SETTINGS& aSettings, c
 }
 
 
+FINISH_REFUSAL_SAYING SayFinishRefusal( const wxString& aReason, bool aIsHeadsUpShown )
+{
+    FINISH_REFUSAL_SAYING saying;
+
+    if( aIsHeadsUpShown )
+        saying.routeNotice = aReason;
+    else
+        saying.infoBar = aReason;
+
+    return saying;
+}
+
+
 HEADS_UP_LIMITS HeadsUpLimits( const MINOPTMAX<int>& aLimits )
 {
     HEADS_UP_LIMITS limits;

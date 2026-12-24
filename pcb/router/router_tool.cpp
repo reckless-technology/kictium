@@ -2081,8 +2081,21 @@ void ROUTER_TOOL::performRouting( VECTOR2D aStartPosition )
                     m_iface->SetCommitFlags( 0 );
                 }
 
-                // The route is as it was, and the routing line says why (R4, #518); the pointer stays where it is
-                m_routeNotice = m_router->FailureReason();
+                // The route is as it was, and the routing line says why (R4, #518), or the info bar when the
+                // heads-up display is off; the pointer stays where the person has it
+                const FINISH_REFUSAL_SAYING saying =
+                        SayFinishRefusal( m_router->FailureReason(), frame()->IsHeadsUpShown() );
+
+                m_routeNotice = saying.routeNotice;
+
+                if( !saying.infoBar.IsEmpty() )
+                    frame()->ShowInfoBarError( saying.infoBar, true );
+
+                // A route the autorouter could not finish waits for the person, so the pointer goes to its end, as
+                // it did before: it may be anywhere, the menu's place included
+                if( autoRouted != nullptr )
+                    controls()->WarpMouseCursor( m_router->Placer()->CurrentEnd(), true, true );
+
                 updateHeadsUpRoute();
             }
         }

@@ -140,6 +140,16 @@ PNS::PNS_OPTIMIZATION_EFFORT NextGlossEffort( PNS::PNS_OPTIMIZATION_EFFORT aEffo
  */
 HEADS_UP_WIDTH_SOURCE HeadsUpWidthSource( bool aIsCustomSizeInUse, bool aIsNetClassWidthInUse );
 
+/// Where a refused Ctrl+click's reason is said: exactly one of the two is set (#518)
+struct FINISH_REFUSAL_SAYING
+{
+    wxString routeNotice; ///< on the routing line, while the heads-up display is shown
+    wxString infoBar;     ///< in the info bar, while it is not: there is no other answer
+};
+
+/// Say a refused Ctrl+click's reason on the routing line when the heads-up display is shown, else in the info bar
+FINISH_REFUSAL_SAYING SayFinishRefusal( const wxString& aReason, bool aIsHeadsUpShown );
+
 /// A rule's limits, as the routing line says them; each absent where the rule sets none
 struct HEADS_UP_LIMITS
 {

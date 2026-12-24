@@ -180,9 +180,13 @@ and both postures, whatever the current mode, and commits the shortest legal pat
 the heads-up display and leaves the route as it was. *Done when:* router-level tests on fixture boards (a target
 behind one obstacle, behind two, on the far side of a pad row, on another layer) pass, the last with a clear
 refusal, and the time for an attempt is measured and stated in the pull request. Built so (#518): `ROUTER::Finish`
-lays the route to the target from its last fixed point in the mode in force (unless it only marks obstacles) and in
-Walk around, which tries both sides, each in both postures, and fixes the shortest that reaches it; with none, the
-route is laid back as it was and the routing line says why. What the tests found: in Shove and Walk around the old
+lays the route to the target from its last fixed point in the mode in force, in both postures, and fixes the shorter
+that reaches it; only if neither does, or the mode only marks obstacles, does it try Walk around, which tries both
+sides, in both postures. This departs on purpose from "the shortest, whatever the mode" above: the person chose the
+mode, and a Shove that reaches the target is not replaced by a longer or shorter walk round it; Shove also keeps near
+its old time. The whole search starts no new way after 300 ms; a way started in time runs to its end. With no way,
+the route is laid back as it was and the reason is said on the routing line, or in the info bar when the heads-up
+display is off. What the tests found: in Shove and Walk around the old
 attempt already reached these fixture targets, since Shove walks round pads by itself; the gap was in Highlight
 collisions, where the old attempt went straight through the obstacle (Ignore) or failed (Stop). On the large demo
 board with a net's tracks taken out, Stop's old attempt failed on two of five nets that the new one finishes; an

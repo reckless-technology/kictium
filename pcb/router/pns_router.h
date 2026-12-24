@@ -24,6 +24,7 @@
 
 #include <list>
 #include <memory>
+#include <chrono>
 #include <optional>
 #include <math/box2.h>
 
@@ -207,10 +208,26 @@ public:
     bool LayRouteAgain( const VECTOR2I& aP, ITEM* aEndItem );
     /**
      * Ctrl+click: finish the route at its target, by a way round what is in the way if one is needed (R4, #518). On
-     * failure the route is as it was and FailureReason() says why.
+     * failure the route is as it was and FailureReason() says why, one of FinishRefusal()'s texts.
      */
     bool Finish();
-    bool ContinueFromEnd( ITEM** aNewStartItem );
+
+    /// Why a Ctrl+click did not finish the route
+    enum class FINISH_REFUSAL
+    {
+        NO_TARGET,   ///< the net has nothing left to connect
+        OTHER_LAYER, ///< the target is not on the layer being routed
+        NO_WAY,      ///< every way was laid and none reached the target
+        OUT_OF_TIME, ///< the search ran out of time before a way reached it
+        NOT_FIXED    ///< a way reached it, and fixing it failed
+    };
+
+    /// The text said for each refusal, short enough for one row of the routing line
+    static wxString FinishRefusal( FINISH_REFUSAL aWhy );
+
+    /// How long Ctrl+click's search may run before it starts no more ways
+    static constexpr std::chrono::milliseconds FINISH_TIME_LIMIT{ 300 };
+    bool                                       ContinueFromEnd( ITEM** aNewStartItem );
     bool FixRoute( const VECTOR2I& aP, ITEM* aItem, bool aForceFinish, bool aForceCommit );
     void BreakSegmentOrArc( ITEM* aItem, const VECTOR2I& aP );
 

@@ -682,14 +682,14 @@ bool ROUTER::Finish()
     // Get the anchor nearest to the end of the trace the user is routing
     if( !GetNearestRatnestAnchor( otherEnd, otherEndLayers, otherEndItem ) )
     {
-        SetFailureReason( _( "Nothing left to finish: the net has no unrouted target." ) );
+        SetFailureReason( FinishRefusal( FINISH_REFUSAL::NO_TARGET ) );
         return false;
     }
 
     // As in Altium, Ctrl+click finishes on the layer being routed only
     if( !otherEndLayers.Overlaps( GetCurrentLayer() ) )
     {
-        SetFailureReason( _( "The target is on another layer: Ctrl+click finishes on this layer only." ) );
+        SetFailureReason( FinishRefusal( FINISH_REFUSAL::OTHER_LAYER ) );
         return false;
     }
 
@@ -697,18 +697,35 @@ bool ROUTER::Finish()
 }
 
 
+wxString ROUTER::FinishRefusal( FINISH_REFUSAL aWhy )
+{
+    // Each fits one row of the routing line (HEADS_UP_ROUTE_ROW_CHARACTERS), which is where it is said
+    switch( aWhy )
+    {
+    case FINISH_REFUSAL::NO_TARGET: return _( "Nothing to finish: no target is left on the net." );
+    case FINISH_REFUSAL::OTHER_LAYER: return _( "The target is on another layer: finish on this one." );
+    case FINISH_REFUSAL::NO_WAY: return _( "No legal way to the target on this layer." );
+    case FINISH_REFUSAL::OUT_OF_TIME: return _( "No way to the target was found in time." );
+    case FINISH_REFUSAL::NOT_FIXED: return _( "The way to the target could not be fixed." );
+    }
+
+    return wxEmptyString;
+}
+
+
 bool ROUTER::finishByWayRound( const VECTOR2I& aTarget, ITEM* aTargetItem )
 {
-    // R4 (#518): the route is laid to the target in each of a few ways, each from the last fixed point: the mode in
-    // force (unless it only marks obstacles) and Walk around, which tries both sides of what is in the way, each in
-    // both postures; the shortest that reaches the target is laid again and fixed. With none, the route is laid back
-    // to where it was. The search stops trying new ways once its time is up.
+    // R4 (#518): the route is laid to the target from its last fixed point in the mode in force, in both postures; if
+    // neither reaches it, or the mode only marks obstacles, in Walk around, which tries both sides of what is in the
+    // way, in both postures. The shortest way that reaches the target is fixed. The mode in force goes first and Walk
+    // around is not tried once it has reached the target: the person chose the mode. With no way, the route is laid
+    // back to where it was. No way is started once the search has run for FINISH_TIME_LIMIT; a way started in time
+    // runs to its end.
     PLACEMENT_ALGO*   placer = Placer();
     ROUTING_SETTINGS& settings = Settings();
     const PNS_MODE    mode = settings.Mode();
     const VECTOR2I    wasAt = placer->CurrentEnd();
     const auto        started = std::chrono::steady_clock::now();
-    constexpr auto    TIME_LIMIT = std::chrono::milliseconds( 500 );
 
     struct WAY
     {
@@ -723,6 +740,8 @@ bool ROUTER::finishByWayRound( const VECTOR2I& aTarget, ITEM* aTargetItem )
         ways.push_back( { mode, false } );
         ways.push_back( { mode, true } );
     }
+
+    const size_t inForce = ways.size();
 
     ways.push_back( { RM_Walkaround, false } );
     ways.push_back( { RM_Walkaround, true } );
@@ -765,26 +784,37 @@ bool ROUTER::finishByWayRound( const VECTOR2I& aTarget, ITEM* aTargetItem )
         return length;
     };
 
-    std::optional<WAY>       best;
+    std::optional<size_t>    best;
     std::optional<long long> bestLength;
+    std::optional<size_t>    lastLaid;
+    bool                     isOutOfTime = false;
 
-    for( const WAY& way : ways )
+    for( size_t ii = 0; ii < ways.size(); ii++ )
     {
-        if( best && std::chrono::steady_clock::now() - started > TIME_LIMIT )
+        // Walk around only if the mode in force did not get there
+        if( ii == inForce && best )
             break;
 
-        const std::optional<long long> length = layTo( way );
+        if( std::chrono::steady_clock::now() - started > FINISH_TIME_LIMIT )
+        {
+            isOutOfTime = true;
+            break;
+        }
+
+        const std::optional<long long> length = layTo( ways[ii] );
+        lastLaid = ii;
 
         if( length && ( !bestLength || *length < *bestLength ) )
         {
-            best = way;
+            best = ii;
             bestLength = length;
         }
     }
 
     bool isFixed = false;
 
-    if( best && layTo( *best ) )
+    // The way laid last is in hand already
+    if( best && ( best == lastLaid || layTo( ways[*best] ) ) )
         isFixed = FixRoute( aTarget, aTargetItem, false, false );
 
     if( !isFixed )
@@ -795,8 +825,9 @@ bool ROUTER::finishByWayRound( const VECTOR2I& aTarget, ITEM* aTargetItem )
         placer->ForgetUnfixedPart();
         Move( wasAt, nullptr );
 
-        SetFailureReason( best ? _( "The way found to the target could not be fixed." )
-                               : _( "No legal way to the target on this layer was found." ) );
+        SetFailureReason( FinishRefusal( best          ? FINISH_REFUSAL::NOT_FIXED
+                                         : isOutOfTime ? FINISH_REFUSAL::OUT_OF_TIME
+                                                       : FINISH_REFUSAL::NO_WAY ) );
     }
 
     settings.SetMode( mode );
