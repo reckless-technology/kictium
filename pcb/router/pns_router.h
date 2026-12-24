@@ -225,6 +225,9 @@ public:
     /// The text said for each refusal, short enough for one row of the routing line
     static wxString FinishRefusal( FINISH_REFUSAL aWhy );
 
+    /// How many ways the last Ctrl+click laid (each way laid again to be fixed counted too)
+    int FinishWaysLaid() const { return m_finishWaysLaid; }
+
     /// How long Ctrl+click's search may run before it starts no more ways
     static constexpr std::chrono::milliseconds FINISH_TIME_LIMIT{ 300 };
     bool                                       ContinueFromEnd( ITEM** aNewStartItem );
@@ -378,6 +381,7 @@ private:
     std::vector<PNS::ITEM*>         m_leaderSegments;
 
     /// Where the drag in hand was started, what it holds and how, so that it can be started again (#517)
+    int      m_finishWaysLaid = 0; ///< FinishWaysLaid()
     VECTOR2I m_dragOrigin;
     ITEM_SET m_dragItems;
     int      m_dragMode = 0;
