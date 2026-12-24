@@ -199,6 +199,7 @@ set( QA_PCBNEW_SRCS
     test_pns_diff_pair_tuning_width.cpp
     test_pns_loop_removal.cpp
     test_pns_route_commit.cpp
+    test_pns_conflict_mode.cpp
     test_pns_clearance_cache.cpp
     test_pns_clearance_cache_choice.cpp
     test_pns_shove_lost_via.cpp

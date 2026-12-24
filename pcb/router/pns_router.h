@@ -198,6 +198,12 @@ public:
     bool RoutingInProgress() const;
     bool StartRouting( const VECTOR2I& aP, ITEM* aItem, int aLayer, const ITEM_SET& aAuxItems = ITEM_SET() );
     bool Move( const VECTOR2I& aP, ITEM* aItem );
+
+    /**
+     * Lay the route in hand again for the point, from its last fixed point, as a route started there would be: for a
+     * change of mode to show without a mouse move (#515). Nothing while no route is being laid.
+     */
+    bool LayRouteAgain( const VECTOR2I& aP, ITEM* aEndItem );
     bool Finish();
     bool ContinueFromEnd( ITEM** aNewStartItem );
     bool FixRoute( const VECTOR2I& aP, ITEM* aItem, bool aForceFinish, bool aForceCommit );

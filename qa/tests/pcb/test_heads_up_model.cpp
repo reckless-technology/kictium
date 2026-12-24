@@ -482,6 +482,12 @@ BOOST_AUTO_TEST_CASE( TheRoutingLinesFollowEachModeSourceViaAndGloss )
     BOOST_CHECK( joinedModesLine( route ).Contains( wxS( "[Width From: Custom]" ) ) );
     BOOST_CHECK( joinedModesLine( route ).Contains( wxS( "[Blind F.Cu:B.Cu]" ) ) );
     BOOST_CHECK( joinedModesLine( route ).EndsWith( wxS( "Gloss: Weak" ) ) );
+
+    // Highlighting collisions with violations allowed is Shift+R's Ignore, and the line names it (R1)
+    settings.SetAllowDRCViolations( true );
+    route = routeFrom( settings, sizes, true, HEADS_UP_WIDTH_SOURCE::CUSTOM, HEADS_UP_WIDTH_SOURCE::CUSTOM );
+    BOOST_CHECK( route.routerMode == HEADS_UP_ROUTER_MODE::IGNORE_OBSTACLES );
+    BOOST_CHECK( joinedModesLine( route ).StartsWith( wxS( "Track Free-angle:Ignore obstacles," ) ) );
 }
 
 

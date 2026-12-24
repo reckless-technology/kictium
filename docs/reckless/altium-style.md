@@ -284,7 +284,9 @@ it is on the stack, so the global action holding a key idle keeps it. The table'
 `qa/tests/pcb/test_routing_keys_profile.cpp` are the full list.
 
 - **In a route:** `Space` posture, `Shift+Space` corner mode (`SwitchRoundingToNext`), `Shift+R` conflict mode
-  (`cycleRouterModeWhileRouting`, stored), `Backspace` undoes a segment, `Enter` clicks, `Tab` the size dialog, `9`
+  (`cycleRouterModeWhileRouting`, stored): Ignore obstacles, Walk around, Shove, Stop (Highlight collisions) and round
+  again, the route in hand laid again at once (`PNS::CycleConflictMode`, `CONFLICT_MODE_CYCLE`; #515), `Backspace`
+  undoes a segment, `Enter` clicks, `Tab` the size dialog, `9`
   continues from the other end, `Ctrl`+click attempts to finish (`isFinishClick`). `1` (`ToggleLookAhead`) flips
   look-ahead for the session: off, the owner's way, a click fixes everything up to the cursor
   (`PNS::ROUTING_SETTINGS::GetFixAllSegments`). `Shift+D` (`ToggleLoopRemoval`) flips the stored `remove_loops`.

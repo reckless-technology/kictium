@@ -91,6 +91,7 @@ enum class HEADS_UP_CORNER_MODE
 /// How the router treats what is in the way
 enum class HEADS_UP_ROUTER_MODE
 {
+    IGNORE_OBSTACLES, ///< Highlight collisions with violations allowed (Shift+R's Ignore)
     WALK_AROUND,
     SHOVE,
     HIGHLIGHT_COLLISIONS

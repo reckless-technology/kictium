@@ -201,7 +201,10 @@ HEADS_UP_ROUTE HeadsUpRouteFromRouter( const PNS::ROUTING_SETTINGS& aSettings, c
 
     switch( aSettings.Mode() )
     {
-    case PNS::PNS_MODE::RM_MarkObstacles: route.routerMode = HEADS_UP_ROUTER_MODE::HIGHLIGHT_COLLISIONS; break;
+    case PNS::PNS_MODE::RM_MarkObstacles:
+        route.routerMode = aSettings.AllowDRCViolations() ? HEADS_UP_ROUTER_MODE::IGNORE_OBSTACLES
+                                                          : HEADS_UP_ROUTER_MODE::HIGHLIGHT_COLLISIONS;
+        break;
     case PNS::PNS_MODE::RM_Walkaround: route.routerMode = HEADS_UP_ROUTER_MODE::WALK_AROUND; break;
     case PNS::PNS_MODE::RM_Shove: route.routerMode = HEADS_UP_ROUTER_MODE::SHOVE; break;
     default: break;
@@ -384,6 +387,7 @@ std::vector<wxString> BuildHeadsUpRouteLines( const HEADS_UP_ROUTE& aRoute, EDA_
     case HEADS_UP_ROUTER_MODE::WALK_AROUND: mode = _( "Walk around" ); break;
     case HEADS_UP_ROUTER_MODE::SHOVE: mode = _( "Shove" ); break;
     case HEADS_UP_ROUTER_MODE::HIGHLIGHT_COLLISIONS: mode = _( "Highlight collisions" ); break;
+    case HEADS_UP_ROUTER_MODE::IGNORE_OBSTACLES: mode = _( "Ignore obstacles" ); break;
     }
 
     auto sourceName = []( HEADS_UP_WIDTH_SOURCE aSource )

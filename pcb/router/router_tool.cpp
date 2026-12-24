@@ -104,6 +104,7 @@ using namespace std::placeholders;
 #include "pns_optimizer.h"
 #include "pns_placement_algo.h"
 #include "pns_segment.h"
+#include "pns_conflict_mode.h"
 #include "pns_drag_algo.h"
 #include "pns_kicad_iface.h"
 
@@ -2295,17 +2296,8 @@ int ROUTER_TOOL::ChangeRouterMode( const TOOL_EVENT& aEvent )
 
 int ROUTER_TOOL::CycleRouterMode( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
-    PNS::ROUTING_SETTINGS& settings = m_router->Settings();
-    PNS::PNS_MODE          mode = settings.Mode();
-
-    switch( mode )
-    {
-    case PNS::RM_MarkObstacles: mode = PNS::RM_Shove; break;
-    case PNS::RM_Shove: mode = PNS::RM_Walkaround; break;
-    case PNS::RM_Walkaround: mode = PNS::RM_MarkObstacles; break;
-    }
-
-    settings.SetMode( mode );
+    // Ignore, Walk around, Shove, Stop and round again (R1); a route in hand is laid again where the cursor is
+    PNS::CycleConflictMode( *m_router, m_endSnapPoint, m_endItem );
     UpdateMessagePanel();
 
     return 0;
