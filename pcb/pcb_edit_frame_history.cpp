@@ -171,6 +171,9 @@ void PCB_EDIT_FRAME::onIdleHistoryText( wxIdleEvent& aEvent )
         return;
     }
 
+    // Each item is timed too while the slices are traced, so that a slice that waited names what it was formatting
+    m_historyText->SetProcessorClock( isTraced ? &threadProcessorNanoseconds : nullptr );
+
     const long long                     startWall = isTraced ? monotonicNanoseconds() : 0;
     const long long                     startProcessor = isTraced ? threadProcessorNanoseconds() : 0;
     const BOARD_HISTORY_TEXT::COUNTERS  before = m_historyText->GetCounters();
@@ -189,6 +192,12 @@ void PCB_EDIT_FRAME::onIdleHistoryText( wxIdleEvent& aEvent )
                     static_cast<unsigned long long>( after.m_itemsFormatted - before.m_itemsFormatted ),
                     static_cast<unsigned long long>( after.m_footprintSteps - before.m_footprintSteps ),
                     m_historyText->GetDirtyCount(), isCaughtUp ? 1 : 0 );
+
+        for( const BOARD_HISTORY_TEXT::SLOW_ITEM& slow : m_historyText->TakeSlowItems() )
+        {
+            wxLogTrace( traceHistorySlices, wxS( "history-slow-item %s wall %lld cpu %lld fill-points %d" ),
+                        slow.m_class, slow.m_wallNs / 1000, slow.m_processorNs / 1000, slow.m_fillPoints );
+        }
     }
 
     // Caught up, the next idle event prepares the snapshot

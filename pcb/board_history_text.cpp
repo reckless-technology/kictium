@@ -379,6 +379,37 @@ std::vector<const BOARD_ITEM*> BOARD_HISTORY_TEXT::GetDirtyItems() const
 }
 
 
+void BOARD_HISTORY_TEXT::keepIfSlow( const BOARD_ITEM* aItem, std::chrono::steady_clock::time_point aStart,
+                                     long long aProcessorStart )
+{
+    const long long wall =
+            std::chrono::duration_cast<std::chrono::nanoseconds>( std::chrono::steady_clock::now() - aStart ).count();
+    const long long processor = m_processorClock() - aProcessorStart;
+
+    if( processor < 0 || wall - processor <= std::chrono::nanoseconds( SLOW_ITEM_WAIT ).count() )
+        return;
+
+    SLOW_ITEM slow;
+    slow.m_class = aItem->GetClass();
+    slow.m_wallNs = wall;
+    slow.m_processorNs = processor;
+
+    // A zone's fills are copied whole when it is formatted, so their size says whether a copy could be what waited
+    if( aItem->Type() == PCB_ZONE_T )
+    {
+        const ZONE* zone = static_cast<const ZONE*>( aItem );
+
+        for( PCB_LAYER_ID layer : zone->GetLayerSet().Seq() )
+        {
+            if( std::shared_ptr<SHAPE_POLY_SET> fill = zone->GetFilledPolysList( layer ) )
+                slow.m_fillPoints += fill->FullPointCount();
+        }
+    }
+
+    m_slowItems.push_back( std::move( slow ) );
+}
+
+
 bool BOARD_HISTORY_TEXT::CatchUp( std::chrono::microseconds aBudget )
 {
     if( !m_isStarted )
@@ -430,16 +461,24 @@ bool BOARD_HISTORY_TEXT::CatchUp( std::chrono::microseconds aBudget )
             if( !next )
                 break;
 
+            // Timed only while someone traces the slices (SetProcessorClock)
+            const bool              isTimed = m_processorClock != nullptr;
+            const CLOCK::time_point itemStart = isTimed ? CLOCK::now() : CLOCK::time_point();
+            const long long         processorStart = isTimed ? m_processorClock() : 0;
+            BOARD_ITEM* const       item = next->m_item;
+            bool                    isWhole = true;
+
             if( isFormattedInParts( *next ) )
-            {
-                // Not whole means the budget is spent
-                if( !formatFootprintPart( *next, start, aBudget ) )
-                    break;
-            }
+                isWhole = formatFootprintPart( *next, start, aBudget );
             else
-            {
                 formatAndPlace( *next );
-            }
+
+            if( isTimed )
+                keepIfSlow( item, itemStart, processorStart );
+
+            // Not whole means the budget is spent
+            if( !isWhole )
+                break;
         }
 
         if( CLOCK::now() - start >= aBudget )
