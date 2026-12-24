@@ -131,6 +131,13 @@ public:
     virtual void FlipPosture() {}
 
     /**
+     * Keep the posture as it is now, and put it back: for a search that flips the posture to try both (#518), where a
+     * flip marks the posture as chosen by hand and a second flip does not undo that.
+     */
+    virtual void KeepPosture() {}
+    virtual void RestorePosture() {}
+
+    /**
      * Forget how the part of the route that is not fixed was laid, so that the next Move() lays it again from the last
      * fixed point as a route started there would be laid: a change of the router's mode then shows at once (#515).
      */

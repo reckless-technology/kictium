@@ -144,6 +144,9 @@ private:
     /// route is over. Reads the router and keeps nothing of it.
     void updateHeadsUpRoute();
 
+    /// Why the last Ctrl+click did not finish the route, for the routing line until the route moves on (#518)
+    wxString m_routeNotice;
+
     /// Shift+R's cycle, or a conflict mode picked from the menu
     static bool isModeChange( const TOOL_EVENT& aEvent );
 

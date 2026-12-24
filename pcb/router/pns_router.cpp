@@ -19,6 +19,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <chrono>
 #include <cstdio>
 #include <limits>
 #include <memory>
@@ -680,29 +681,126 @@ bool ROUTER::Finish()
 
     // Get the anchor nearest to the end of the trace the user is routing
     if( !GetNearestRatnestAnchor( otherEnd, otherEndLayers, otherEndItem ) )
+    {
+        SetFailureReason( _( "Nothing left to finish: the net has no unrouted target." ) );
         return false;
-
-    // Keep moving until we don't change position or hit the limit
-    int      triesLeft = 5;
-    VECTOR2I moveResultPoint;
-
-    do
-    {
-        moveResultPoint = placer->CurrentEnd();
-        Move( otherEnd, otherEndItem );
-        triesLeft--;
-    } while( placer->CurrentEnd() != moveResultPoint && triesLeft );
-
-    // If we've made it, fix the route and we're done
-    if( placer->CurrentEnd() == otherEnd && otherEndLayers.Overlaps( GetCurrentLayer() ) )
-    {
-        bool forceFinish = false;
-        bool allowViolations = false;
-
-        return FixRoute( otherEnd, otherEndItem, forceFinish, allowViolations );
     }
 
-    return false;
+    // As in Altium, Ctrl+click finishes on the layer being routed only
+    if( !otherEndLayers.Overlaps( GetCurrentLayer() ) )
+    {
+        SetFailureReason( _( "The target is on another layer: Ctrl+click finishes on this layer only." ) );
+        return false;
+    }
+
+    return finishByWayRound( otherEnd, otherEndItem );
+}
+
+
+bool ROUTER::finishByWayRound( const VECTOR2I& aTarget, ITEM* aTargetItem )
+{
+    // R4 (#518): the route is laid to the target in each of a few ways, each from the last fixed point: the mode in
+    // force (unless it only marks obstacles) and Walk around, which tries both sides of what is in the way, each in
+    // both postures; the shortest that reaches the target is laid again and fixed. With none, the route is laid back
+    // to where it was. The search stops trying new ways once its time is up.
+    PLACEMENT_ALGO*   placer = Placer();
+    ROUTING_SETTINGS& settings = Settings();
+    const PNS_MODE    mode = settings.Mode();
+    const VECTOR2I    wasAt = placer->CurrentEnd();
+    const auto        started = std::chrono::steady_clock::now();
+    constexpr auto    TIME_LIMIT = std::chrono::milliseconds( 500 );
+
+    struct WAY
+    {
+        PNS_MODE mode;
+        bool     isFlipped;
+    };
+
+    std::vector<WAY> ways;
+
+    if( mode != RM_MarkObstacles && mode != RM_Walkaround )
+    {
+        ways.push_back( { mode, false } );
+        ways.push_back( { mode, true } );
+    }
+
+    ways.push_back( { RM_Walkaround, false } );
+    ways.push_back( { RM_Walkaround, true } );
+
+    placer->KeepPosture();
+
+    // Lay the route to the target in one way; its length if it got there
+    auto layTo = [&]( const WAY& aWay ) -> std::optional<long long>
+    {
+        settings.SetMode( aWay.mode );
+        placer->RestorePosture();
+
+        if( aWay.isFlipped )
+            placer->FlipPosture();
+
+        placer->ForgetUnfixedPart();
+
+        // Keep moving until we don't change position or hit the limit
+        int      triesLeft = 5;
+        VECTOR2I moveResultPoint;
+
+        do
+        {
+            moveResultPoint = placer->CurrentEnd();
+            Move( aTarget, aTargetItem );
+            triesLeft--;
+        } while( placer->CurrentEnd() != moveResultPoint && triesLeft );
+
+        if( placer->CurrentEnd() != aTarget )
+            return std::nullopt;
+
+        long long length = 0;
+
+        for( ITEM* item : placer->Traces().CItems() )
+        {
+            if( const LINE* line = dynamic_cast<const LINE*>( item ) )
+                length += line->CLine().Length();
+        }
+
+        return length;
+    };
+
+    std::optional<WAY>       best;
+    std::optional<long long> bestLength;
+
+    for( const WAY& way : ways )
+    {
+        if( best && std::chrono::steady_clock::now() - started > TIME_LIMIT )
+            break;
+
+        const std::optional<long long> length = layTo( way );
+
+        if( length && ( !bestLength || *length < *bestLength ) )
+        {
+            best = way;
+            bestLength = length;
+        }
+    }
+
+    bool isFixed = false;
+
+    if( best && layTo( *best ) )
+        isFixed = FixRoute( aTarget, aTargetItem, false, false );
+
+    if( !isFixed )
+    {
+        // Back as it was: the mode in force, the posture as it was, laid to where the route had got to
+        settings.SetMode( mode );
+        placer->RestorePosture();
+        placer->ForgetUnfixedPart();
+        Move( wasAt, nullptr );
+
+        SetFailureReason( best ? _( "The way found to the target could not be fixed." )
+                               : _( "No legal way to the target on this layer was found." ) );
+    }
+
+    settings.SetMode( mode );
+    return isFixed;
 }
 
 

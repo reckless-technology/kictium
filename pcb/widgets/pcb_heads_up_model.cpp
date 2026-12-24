@@ -636,6 +636,13 @@ std::vector<wxString> BuildHeadsUpRouteLines( const HEADS_UP_ROUTE& aRoute, EDA_
     for( const wxString& row : WrapAtParts( lengths, HEADS_UP_ROUTE_ROW_CHARACTERS ) )
         rows.push_back( row );
 
+    // A refused Ctrl+click says why, below the lengths (#518)
+    if( !aRoute.notice.IsEmpty() )
+    {
+        for( const wxString& row : WrapAtParts( aRoute.notice, HEADS_UP_ROUTE_ROW_CHARACTERS ) )
+            rows.push_back( row );
+    }
+
     return rows;
 }
 

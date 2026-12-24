@@ -220,6 +220,14 @@ public:
      */
     void FlipPosture() override;
 
+    void KeepPosture() override { m_keptTrailTracer = m_mouseTrailTracer; }
+
+    void RestorePosture() override
+    {
+        if( m_keptTrailTracer )
+            m_mouseTrailTracer = *m_keptTrailTracer;
+    }
+
     /// The next Move() lays the part that is not fixed again from the last fixed point (PLACEMENT_ALGO)
     void ForgetUnfixedPart() override { m_isForgettingUnfixedPart = !m_idle; }
 
@@ -410,6 +418,8 @@ private:
 
     FIXED_TAIL         m_fixedTail;
     MOUSE_TRAIL_TRACER m_mouseTrailTracer;
+
+    std::optional<MOUSE_TRAIL_TRACER> m_keptTrailTracer; ///< KeepPosture()
 
     /// What a Move() changes, saved by BeginStep() so the step can be taken back
     struct STEP

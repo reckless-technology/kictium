@@ -179,7 +179,14 @@ ends by itself when a click lands on an item of its own net (`LINE_PLACER::FixRo
 and both postures, whatever the current mode, and commits the shortest legal path; when none exists it says why in
 the heads-up display and leaves the route as it was. *Done when:* router-level tests on fixture boards (a target
 behind one obstacle, behind two, on the far side of a pad row, on another layer) pass, the last with a clear
-refusal, and the time for an attempt is measured and stated in the pull request.
+refusal, and the time for an attempt is measured and stated in the pull request. Built so (#518): `ROUTER::Finish`
+lays the route to the target from its last fixed point in the mode in force (unless it only marks obstacles) and in
+Walk around, which tries both sides, each in both postures, and fixes the shortest that reaches it; with none, the
+route is laid back as it was and the routing line says why. What the tests found: in Shove and Walk around the old
+attempt already reached these fixture targets, since Shove walks round pads by itself; the gap was in Highlight
+collisions, where the old attempt went straight through the obstacle (Ignore) or failed (Stop). On the large demo
+board with a net's tracks taken out, Stop's old attempt failed on two of five nets that the new one finishes; an
+attempt there takes 4 to 420 ms (the old one, where it worked, 2 to 200 ms), and a refusal on a fixture 85 ms.
 
 **R5. Loop removal: say what it covers, then cover the rest.** Tests for a reroute that closes a loop on one layer,
 through a via pair, and across a width change; whatever fails becomes its own fix. *Done when:* the three tests exist
