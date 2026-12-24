@@ -138,6 +138,9 @@ public:
     void KeepPosture() override { m_keptStartDiagonal = m_startDiagonal; }
     void RestorePosture() override { m_startDiagonal = m_keptStartDiagonal; }
 
+    /// Whether the pair starts with a diagonal: its posture, which FlipPosture() turns
+    bool IsStartDiagonal() const { return m_startDiagonal; }
+
     /**
      * The pair is laid from its last fixed pair on every move already; what a press of Shift+R must forget is the
      * node a shove left it on, so that the next move in another mode starts from the board as the fixes left it (#515).

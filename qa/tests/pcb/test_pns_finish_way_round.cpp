@@ -36,6 +36,7 @@
 #include <pad.h>
 #include <pcb_track.h>
 #include <router/pns_conflict_mode.h>
+#include <router/pns_diff_pair_placer.h>
 #include <router/pns_item.h>
 #include <router/pns_kicad_iface.h>
 #include <router/pns_line.h>
@@ -277,7 +278,7 @@ BOOST_AUTO_TEST_CASE( ATargetOnAnotherLayerIsRefusedAndTheRouteLeftAsItWas )
     BOOST_CHECK( m_router.RoutingInProgress() );
     BOOST_CHECK( m_router.Placer()->CurrentEnd() == before );
     BOOST_CHECK_EQUAL( m_router.GetCurrentLayer(), layer );
-    BOOST_CHECK( m_router.FailureReason().Contains( wxT( "another layer" ) ) );
+    BOOST_CHECK( m_router.FailureReason() == PNS::ROUTER::FinishRefusal( PNS::ROUTER::FINISH_REFUSAL::OTHER_LAYER ) );
 }
 
 
@@ -309,7 +310,113 @@ BOOST_AUTO_TEST_CASE( NoWayLeavesTheRouteAsItWasAndSaysWhy )
 BOOST_AUTO_TEST_SUITE_END()
 
 
+BOOST_FIXTURE_TEST_SUITE( PnsFinishWayRoundPair, FINISH_FIXTURE )
+
+
+BOOST_AUTO_TEST_CASE( APairFinishesBehindAnObstacleAndARefusalKeepsItsPosture )
+{
+    std::vector<PAD*> starts;
+
+    for( int side = 0; side < 2; side++ )
+    {
+        NETINFO_ITEM* net = new NETINFO_ITEM( &m_board, side ? wxT( "D_N" ) : wxT( "D_P" ), 3 + side );
+        m_board.Add( net );
+        starts.push_back(
+                addPad( net, VECTOR2I( mm( 5 ), mm( 40 + 0.5 * side ) ), VECTOR2I( mm( 0.3 ), mm( 0.3 ) ), F_Cu ) );
+        addPad( net, VECTOR2I( mm( 30 ), mm( 40 + 0.5 * side ) ), VECTOR2I( mm( 0.3 ), mm( 0.3 ) ), F_Cu );
+    }
+
+    addPad( m_other, VECTOR2I( mm( 17 ), mm( 40.25 ) ), VECTOR2I( mm( 3 ), mm( 3 ) ), F_Cu );
+
+    auto startPair = [&]()
+    {
+        m_board.BuildConnectivity();
+        m_iface.SetBoard( &m_board );
+        m_router.SetInterface( &m_iface );
+
+        if( m_router.RoutingInProgress() )
+            m_router.StopRouting();
+
+        PNS::SetConflictMode( m_settings, PNS::CONFLICT_MODE::SHOVE );
+        m_router.LoadSettings( &m_settings );
+        m_router.ClearWorld();
+        m_router.SyncWorld();
+        m_router.SetMode( PNS::PNS_MODE_ROUTE_DIFF_PAIR );
+
+        PNS::ITEM*          start = m_router.GetWorld()->FindItemByParent( starts[0] );
+        PNS::SIZES_SETTINGS sizes( m_router.Sizes() );
+        sizes.SetDiffPairWidth( mm( 0.2 ) );
+        sizes.SetDiffPairGap( mm( 0.3 ) );
+        sizes.SetTrackWidth( mm( 0.2 ) );
+        m_router.UpdateSizes( sizes );
+        BOOST_REQUIRE_MESSAGE(
+                m_router.StartRouting( starts[0]->GetPosition(), start, m_iface.GetPNSLayerFromBoardLayer( F_Cu ) ),
+                m_router.FailureReason() );
+        m_router.Move( VECTOR2I( mm( 9 ), mm( 40.25 ) ), nullptr );
+    };
+
+    // Behind the obstacle: finished
+    startPair();
+    BOOST_CHECK( finish() );
+
+    // Walled in on the far side as well: refused, the pair's posture as it was
+    for( int side = 0; side < 2; side++ )
+    {
+        addPad( m_other, VECTOR2I( mm( 30 + ( side ? 2 : -2 ) ), mm( 40.25 ) ), VECTOR2I( mm( 1 ), mm( 6 ) ), F_Cu );
+        addPad( m_other, VECTOR2I( mm( 30 ), mm( 40.25 + ( side ? 2.5 : -2.5 ) ) ), VECTOR2I( mm( 5 ), mm( 1 ) ),
+                F_Cu );
+    }
+
+    startPair();
+
+    PNS::DIFF_PAIR_PLACER* placer = dynamic_cast<PNS::DIFF_PAIR_PLACER*>( m_router.Placer() );
+    BOOST_REQUIRE( placer );
+
+    const bool isDiagonal = placer->IsStartDiagonal();
+
+    BOOST_CHECK( !finish() );
+    BOOST_CHECK( m_router.RoutingInProgress() );
+    BOOST_CHECK_EQUAL( placer->IsStartDiagonal(), isDiagonal );
+    BOOST_CHECK( PNS::ConflictModeOf( m_settings ) == PNS::CONFLICT_MODE::SHOVE );
+}
+
+
+BOOST_AUTO_TEST_SUITE_END()
+
+
 BOOST_AUTO_TEST_SUITE( HeadsUpFinishNotice )
+
+
+/// Every reason a refused Ctrl+click can give fits one row of the routing line, so it is never cut
+BOOST_AUTO_TEST_CASE( EveryRefusalFitsARow )
+{
+    using WHY = PNS::ROUTER::FINISH_REFUSAL;
+
+    for( WHY why : { WHY::NO_TARGET, WHY::OTHER_LAYER, WHY::NO_WAY, WHY::OUT_OF_TIME, WHY::NOT_FIXED } )
+    {
+        const wxString reason = PNS::ROUTER::FinishRefusal( why );
+
+        BOOST_TEST_INFO( reason );
+        BOOST_CHECK( !reason.IsEmpty() );
+        BOOST_CHECK_LE( static_cast<int>( reason.length() ), HEADS_UP_ROUTE_ROW_CHARACTERS );
+        BOOST_CHECK_EQUAL( WrapAtParts( reason, HEADS_UP_ROUTE_ROW_CHARACTERS ).size(), 1u );
+    }
+}
+
+
+/// A refusal is said on the routing line while the display is shown, else in the info bar: always one, never both
+BOOST_AUTO_TEST_CASE( ARefusalIsSaidInExactlyOnePlace )
+{
+    const wxString reason = PNS::ROUTER::FinishRefusal( PNS::ROUTER::FINISH_REFUSAL::NO_WAY );
+
+    const FINISH_REFUSAL_SAYING shown = SayFinishRefusal( reason, true );
+    BOOST_CHECK( shown.routeNotice == reason );
+    BOOST_CHECK( shown.infoBar.IsEmpty() );
+
+    const FINISH_REFUSAL_SAYING hidden = SayFinishRefusal( reason, false );
+    BOOST_CHECK( hidden.routeNotice.IsEmpty() );
+    BOOST_CHECK( hidden.infoBar == reason );
+}
 
 
 /// The routing line says why a Ctrl+click did not finish, below the lengths, and nothing when there is no notice
