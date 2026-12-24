@@ -1313,6 +1313,7 @@ bool LINE_PLACER::SetLayer( int aLayer )
 bool LINE_PLACER::Start( const VECTOR2I& aP, ITEM* aStartItem )
 {
     m_placementCorrect = false;
+    m_isForgettingUnfixedPart = false;
     m_currentStart = VECTOR2I( aP );
     m_fixStart = VECTOR2I( aP );
     m_currentEnd = VECTOR2I( aP );
@@ -1369,8 +1370,18 @@ bool LINE_PLACER::Start( const VECTOR2I& aP, ITEM* aStartItem )
         n = m_currentNode;
 
     m_fixedTail.AddStage( m_fixStart, m_currentLayer, m_placingVia, m_direction, n );
+    keepFixStart();
+    m_stageBases = { m_nodeAtFixStart };
 
     return true;
+}
+
+
+void LINE_PLACER::keepFixStart()
+{
+    m_directionAtFixStart = m_direction;
+    m_trailAtFixStart = m_mouseTrailTracer;
+    m_nodeAtFixStart = m_currentNode;
 }
 
 
@@ -1486,13 +1497,17 @@ bool LINE_PLACER::Move( const VECTOR2I& aP, ITEM* aEndItem )
     if( isOwnStep )
         BeginStep();
 
-    // Inside the step, so that a step taken back puts the route back as it was laid before (as SetLayer() lays it again)
+    // Inside the step, so a step taken back puts the route back as it was (as SetLayer() lays it again)
     if( m_isForgettingUnfixedPart )
     {
         m_isForgettingUnfixedPart = false;
         m_p_start = m_currentStart;
-        m_direction = m_initial_direction;
-        m_mouseTrailTracer.Clear();
+        m_direction = m_directionAtFixStart;
+        m_mouseTrailTracer = m_trailAtFixStart;
+
+        // From the node the fixed part left, not one a shove of the unfixed part made: shoving sets the current node to
+        // the shove's, and the other modes would lay the route beside copper it had pushed aside
+        m_currentNode = m_nodeAtFixStart;
         m_head.Line().Clear();
         m_tail.Line().Clear();
         m_head.RemoveVia();
@@ -1607,7 +1622,8 @@ bool LINE_PLACER::FixRoute( const VECTOR2I& aP [[maybe_unused]], ITEM* aEndItem,
 
     if( !Settings().AllowDRCViolations() )
     {
-        NODE*                   checkNode = ( Settings().Mode() == RM_Shove ) ? m_shove->CurrentNode() : m_world;
+        // The node the route is laid on: the board as the parts fixed so far left it, whichever mode laid them
+        NODE*                   checkNode = ( Settings().Mode() == RM_Shove ) ? m_shove->CurrentNode() : m_currentNode;
         std::optional<OBSTACLE> obs = checkNode->CheckColliding( &pl );
 
         if( obs )
@@ -1773,6 +1789,8 @@ bool LINE_PLACER::FixRoute( const VECTOR2I& aP [[maybe_unused]], ITEM* aEndItem,
         m_mouseTrailTracer.SetTolerance( m_head.Width() );
         m_mouseTrailTracer.AddTrailPoint( m_currentStart );
         m_mouseTrailTracer.SetDefaultDirections( lastSegDir, lastSegDir );
+        keepFixStart();
+        m_stageBases.push_back( m_nodeAtFixStart );
 
         m_placementCorrect = true;
     }
@@ -1791,9 +1809,24 @@ std::optional<VECTOR2I> LINE_PLACER::UnfixRoute()
 {
     FIXED_TAIL::STAGE       st;
     std::optional<VECTOR2I> ret;
+    const int               stagesBefore = m_fixedTail.StageCount();
 
     if( !m_fixedTail.PopStage( st ) )
         return ret;
+
+    // The node the part taken back began from: the base the fix before it left (the last base is the one this part's
+    // own fix left, which goes with it). Its commit node is the shove's when it was laid in Shove and this base
+    // otherwise, and the mode may have changed since (Shift+R), so the base is kept for each stage
+    const bool isPopped = m_fixedTail.StageCount() < stagesBefore && m_stageBases.size() > 1;
+    NODE*      leftByFix = nullptr;
+
+    if( isPopped )
+    {
+        leftByFix = m_stageBases.back();
+        m_stageBases.pop_back();
+    }
+
+    NODE* base = m_stageBases.back();
 
     if( m_head.Line().PointCount() )
         ret = m_head.Line().CPoint( 0 );
@@ -1817,14 +1850,32 @@ std::optional<VECTOR2I> LINE_PLACER::UnfixRoute()
     m_mouseTrailTracer.SetDefaultDirections( m_initial_direction, m_direction );
     m_mouseTrailTracer.AddTrailPoint( m_p_start );
 
-    m_shove->RewindSpringbackTo( m_currentNode );
-    m_shove->UnlockSpringbackNode( m_currentNode );
+    if( st.commit != base )
+    {
+        // Laid in Shove: the shove's nodes from the stage's commit on are dropped, which leaves the base below them
+        m_shove->RewindSpringbackTo( st.commit );
+        m_shove->UnlockSpringbackNode( st.commit );
+    }
+    else if( leftByFix )
+    {
+        // Laid without shoving: the node its fix left, locked on the shove's stack, goes with whatever a shove pushed
+        // above it since (a Shift+R into Shove), which leaves the base below them
+        m_shove->RewindSpringbackTo( leftByFix );
+    }
 
     if( Settings().Mode() == PNS::RM_Shove )
     {
         m_currentNode = m_shove->CurrentNode();
         m_currentNode->KillChildren();
     }
+    else
+    {
+        // The other modes lay from the base, where nothing the stage taken back shoved is left
+        m_currentNode = base;
+    }
+
+    keepFixStart();
+    m_nodeAtFixStart = base;
 
     m_lastNode = m_currentNode->Branch();
 

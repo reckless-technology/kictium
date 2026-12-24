@@ -118,6 +118,9 @@ public:
 
     virtual bool GetForceMarkObstaclesMode( bool* aDragStatus ) const = 0;
 
+    /// The conflict mode the drag is made in: the router's as it is now, unless the dragger keeps its own
+    virtual PNS_MODE CurrentMode() const { return Settings().Mode(); }
+
     virtual std::vector<PNS::ITEM*> GetLastCommittedLeaderSegments() { return std::vector<PNS::ITEM*>(); };
 
 protected:

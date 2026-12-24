@@ -1346,6 +1346,18 @@ bool DIFF_PAIR_PLACER::FixRoute( const VECTOR2I& aP [[maybe_unused]], ITEM* aEnd
 }
 
 
+void DIFF_PAIR_PLACER::ForgetUnfixedPart()
+{
+    if( m_idle || !m_world )
+        return;
+
+    // Back to the placement's own root, which each fix commits to and begins again from (initPlacement()), with a fresh
+    // shove on it, as FixRoute() gives one. Nothing is deleted: the shove's old nodes go when the root's children do.
+    m_currentNode = m_world;
+    m_shove = std::make_unique<SHOVE>( m_currentNode, Router() );
+}
+
+
 bool DIFF_PAIR_PLACER::AbortPlacement()
 {
     m_world->KillChildren();

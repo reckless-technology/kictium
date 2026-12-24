@@ -259,9 +259,13 @@ HEADS_UP_DRAG_ITEM HeadsUpDragItem( int aDragMode );
  * How a drag treats what is in its way. A free-angle drag of one item, and one that could not resolve collisions where
  * it was grabbed, only highlight them whatever the router's mode (PNS::DRAGGER::Drag).
  *
+ * @param aMode the mode the dragger drags in (DRAG_ALGO::CurrentMode()), which a drag keeps from its start.
  * @param aIsOnlyHighlighting the dragger was forced to highlight collisions (DRAG_ALGO::GetForceMarkObstaclesMode).
+ * @param aAreViolationsAllowed the router allows violations (ROUTING_SETTINGS::AllowDRCViolations): highlighting them,
+ *                              the drag is Shift+R's Ignore obstacles.
  */
-HEADS_UP_ROUTER_MODE HeadsUpDragRouterMode( PNS::PNS_MODE aMode, bool aIsFreeAngle, bool aIsOnlyHighlighting );
+HEADS_UP_ROUTER_MODE HeadsUpDragRouterMode( PNS::PNS_MODE aMode, bool aIsFreeAngle, bool aIsOnlyHighlighting,
+                                            bool aAreViolationsAllowed = false );
 
 /**
  * What a drag is where it stands, and what a click does with it: each dragger's FixRoute, read without running it.
