@@ -22,9 +22,9 @@
 #ifndef __PNS_ROUTER_H
 #define __PNS_ROUTER_H
 
+#include <chrono>
 #include <list>
 #include <memory>
-#include <chrono>
 #include <optional>
 #include <math/box2.h>
 
@@ -380,8 +380,9 @@ private:
     std::unique_ptr<SHOVE>          m_shove;
     std::vector<PNS::ITEM*>         m_leaderSegments;
 
+    int m_finishWaysLaid = 0; ///< FinishWaysLaid()
+
     /// Where the drag in hand was started, what it holds and how, so that it can be started again (#517)
-    int      m_finishWaysLaid = 0; ///< FinishWaysLaid()
     VECTOR2I m_dragOrigin;
     ITEM_SET m_dragItems;
     int      m_dragMode = 0;
