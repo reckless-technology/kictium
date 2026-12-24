@@ -275,7 +275,7 @@ HEADS_UP_LENGTH_RULE HeadsUpLengthRule( const MINOPTMAX<int>& aLimits, bool aIsT
 
 
 HEADS_UP_PAIR_SKEW HeadsUpPairSkew( long long aPositive, long long aNegative, bool aIsTimeDomain,
-                                    const std::optional<MINOPTMAX<int>>& aSkewLimits )
+                                    const std::optional<MINOPTMAX<int>>& aSkewLimits, bool aIsBetweenMembers )
 {
     HEADS_UP_PAIR_SKEW pair;
 
@@ -290,7 +290,10 @@ HEADS_UP_PAIR_SKEW HeadsUpPairSkew( long long aPositive, long long aNegative, bo
     if( aSkewLimits )
     {
         pair.limits = HeadsUpLimits( *aSkewLimits );
-        pair.judgment = JudgeSkew( *aSkewLimits, static_cast<int>( pair.skew ), false );
+        pair.isJudged = aIsBetweenMembers;
+
+        if( pair.isJudged )
+            pair.judgment = JudgeSkew( *aSkewLimits, static_cast<int>( pair.skew ), false );
     }
 
     return pair;
@@ -588,7 +591,12 @@ std::vector<wxString> BuildHeadsUpRouteLines( const HEADS_UP_ROUTE& aRoute, EDA_
                                       formatFigure( aUnits, pair.negative, pair.isTimeDomain ),
                                       formatFigure( aUnits, pair.skew, pair.isTimeDomain ) );
 
-            if( pair.limits )
+            if( pair.limits && !pair.isJudged )
+            {
+                // DRC measures this skew against the longest net the rule covers, which the line does not know
+                rule += wxString::Format( wxS( " %s" ), formatLimits( aUnits, *pair.limits, pair.isTimeDomain ) );
+            }
+            else if( pair.limits )
             {
                 wxString judgment;
 
@@ -604,6 +612,17 @@ std::vector<wxString> BuildHeadsUpRouteLines( const HEADS_UP_ROUTE& aRoute, EDA_
             }
 
             rule += wxS( "  " );
+        }
+
+        // A pair's other member is judged by its own length rule too, and named when it is out of range
+        if( aRoute.coupledLengthRule && aRoute.coupledLengthRule->judgment != LENGTH_JUDGMENT::IN_RANGE )
+        {
+            const HEADS_UP_LENGTH_RULE& coupled = *aRoute.coupledLengthRule;
+
+            rule += wxString::Format( _( "%s %s %s, as %s  " ), aRoute.coupledNetName,
+                                      formatLimits( aUnits, coupled.limits, coupled.isTimeDomain ),
+                                      coupled.judgment == LENGTH_JUDGMENT::SHORT ? _( "Short" ) : _( "Long" ),
+                                      coupled.isJudgedOnRouted ? _( "routed" ) : _( "estimated" ) );
         }
 
         lengths = wxString::Format( _( "Net Length(%s) = %s  " ),

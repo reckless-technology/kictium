@@ -3175,7 +3175,8 @@ LENGTH_DELAY_STATS PNS_KICAD_IFACE::MeasureNetWithRoute( const std::vector<BOARD
         if( aItem->Net() != aNet || !aItem->OfKind( PNS::ITEM::SEGMENT_T | PNS::ITEM::ARC_T | PNS::ITEM::VIA_T ) )
             return;
 
-        BOARD_CONNECTED_ITEM* boardItem = createBoardItem( aItem );
+        // Built only: the commit's bookkeeping (the group a new item goes in) is not touched by a measure
+        BOARD_CONNECTED_ITEM* boardItem = makeBoardItem( aItem );
 
         if( !boardItem )
             return;
@@ -3221,7 +3222,7 @@ LENGTH_DELAY_STATS PNS_KICAD_IFACE::MeasureNetWithRoute( const std::vector<BOARD
 }
 
 
-BOARD_CONNECTED_ITEM* PNS_KICAD_IFACE::createBoardItem( PNS::ITEM* aItem )
+BOARD_CONNECTED_ITEM* PNS_KICAD_IFACE::makeBoardItem( PNS::ITEM* aItem ) const
 {
     BOARD_CONNECTED_ITEM* newBoardItem = nullptr;
     NETINFO_ITEM*         net = static_cast<NETINFO_ITEM*>( aItem->Net() );
@@ -3313,17 +3314,37 @@ BOARD_CONNECTED_ITEM* PNS_KICAD_IFACE::createBoardItem( PNS::ITEM* aItem )
         break;
     }
 
-    case PNS::ITEM::SOLID_T:
-    {
-        PAD*     pad = static_cast<PAD*>( aItem->Parent() );
-        VECTOR2I pos = static_cast<PNS::SOLID*>( aItem )->Pos();
+    default: return nullptr;
+    }
 
-        m_fpOffsets[pad].p_new = pos;
+    if( aItem->IsLocked() )
+        newBoardItem->SetLocked( true );
+
+    return newBoardItem;
+}
+
+
+BOARD_CONNECTED_ITEM* PNS_KICAD_IFACE::createBoardItem( PNS::ITEM* aItem )
+{
+    // A pad the route moved is not made again: its footprint is moved at the commit
+    if( aItem->Kind() == PNS::ITEM::SOLID_T )
+    {
+        PAD* pad = static_cast<PAD*>( aItem->Parent() );
+
+        m_fpOffsets[pad].p_new = static_cast<PNS::SOLID*>( aItem )->Pos();
         return nullptr;
     }
 
-    default: return nullptr;
-    }
+    // The item, and then what the commit needs to know of it: the group it goes in
+    BOARD_CONNECTED_ITEM* newBoardItem = makeBoardItem( aItem );
+
+    if( !newBoardItem )
+        return nullptr;
+
+    NETINFO_ITEM* net = static_cast<NETINFO_ITEM*>( aItem->Net() );
+
+    if( !net )
+        net = NETINFO_LIST::OrphanedItem();
 
     if( net->GetNetCode() <= 0 )
     {
@@ -3335,9 +3356,6 @@ BOARD_CONNECTED_ITEM* PNS_KICAD_IFACE::createBoardItem( PNS::ITEM* aItem )
 
     if( newBoardItem )
     {
-        if( aItem->IsLocked() )
-            newBoardItem->SetLocked( true );
-
         BOARD_ITEM* src = aItem->GetSourceItem();
 
         // A new route may borrow its start track as source for solder mask only, which does not

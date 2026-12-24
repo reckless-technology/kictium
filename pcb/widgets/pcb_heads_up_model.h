@@ -185,14 +185,20 @@ struct HEADS_UP_PAIR_SKEW
     long long                      skew = 0;             ///< as DRC computes it: the shorter member less the longer
     bool                           isTimeDomain = false; ///< the figures and limits are delays, not lengths
     std::optional<HEADS_UP_LIMITS> limits;               ///< the skew rule's, absent with none
-    SKEW_JUDGMENT                  judgment = SKEW_JUDGMENT::IN_RANGE;
+    bool          isJudged = false; ///< DRC measures this skew between the two members, so the line gives its verdict
+    SKEW_JUDGMENT judgment = SKEW_JUDGMENT::IN_RANGE;
 
     bool operator==( const HEADS_UP_PAIR_SKEW& aOther ) const = default;
 };
 
-/// A pair's members judged as DRC's skew check judges the shorter against the longer, its reference (#519)
+/**
+ * A pair's members judged as DRC's skew check judges the shorter against the longer, its reference (#519).
+ *
+ * @param aIsBetweenMembers DRC measures the skew between the pair's two members; where it measures it against a
+ *                          longer net of the rule's, the limits are shown with no verdict.
+ */
 HEADS_UP_PAIR_SKEW HeadsUpPairSkew( long long aPositive, long long aNegative, bool aIsTimeDomain,
-                                    const std::optional<MINOPTMAX<int>>& aSkewLimits );
+                                    const std::optional<MINOPTMAX<int>>& aSkewLimits, bool aIsBetweenMembers );
 
 /// What the router is doing, as the display's routing line shows it. Read from the router, never kept beside it.
 struct HEADS_UP_ROUTE
@@ -216,8 +222,10 @@ struct HEADS_UP_ROUTE
     bool                  isDiffPair = false;        ///< a differential pair is being routed, which adds its gap
     int                   diffPairGap = 0;           ///< internal units: the gap between the pair's tracks
     HEADS_UP_WIDTH_SOURCE gapSource = HEADS_UP_WIDTH_SOURCE::NET_CLASS; ///< where the pair's gap came from
-    std::optional<HEADS_UP_LENGTH_RULE> lengthRule; ///< the net's length rule, when one applies (#519)
-    std::optional<HEADS_UP_PAIR_SKEW>   pairSkew;   ///< a pair's two members and their skew (#519)
+    std::optional<HEADS_UP_LENGTH_RULE> lengthRule;        ///< the net's length rule, when one applies (#519)
+    std::optional<HEADS_UP_PAIR_SKEW>   pairSkew;          ///< a pair's two members and their skew (#519)
+    std::optional<HEADS_UP_LENGTH_RULE> coupledLengthRule; ///< a pair's other member against its own length rule
+    wxString                            coupledNetName;    ///< that member's net
 
     bool operator==( const HEADS_UP_ROUTE& aOther ) const = default;
 };
