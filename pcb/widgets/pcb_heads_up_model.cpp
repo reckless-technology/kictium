@@ -28,6 +28,8 @@
 #include <board.h>
 #include <board_item.h>
 #include <eda_units.h>
+#include <hotkeys_basic.h>
+#include <tool/tool_event.h>
 #include <layer_ids.h>
 #include <geometry/shape_line_chain.h>
 #include <math/util.h>
@@ -48,6 +50,7 @@
 #include <router/pns_itemset.h>
 #include <router/pns_arc.h>
 #include <router/pns_drag_algo.h>
+#include <router/pns_multi_dragger.h>
 #include <router/pns_line.h>
 #include <router/pns_node.h>
 #include <router/pns_router.h>
@@ -263,13 +266,30 @@ HEADS_UP_ROUTER_MODE HeadsUpDragRouterMode( PNS::PNS_MODE aMode, bool aIsFreeAng
 }
 
 
-HEADS_UP_DRAG_RESULT HeadsUpDragResult( bool aIsDragLegal, HEADS_UP_ROUTER_MODE aMode )
+HEADS_UP_DRAG_RESULT HeadsUpDragResult( HEADS_UP_DRAGGER aDragger, bool aIsDragLegal, bool aIsColliding, bool aIsForced,
+                                        HEADS_UP_ROUTER_MODE aMode, bool aAreViolationsAllowed )
 {
-    if( aIsDragLegal )
-        return HEADS_UP_DRAG_RESULT::LEGAL;
+    const bool isOnlyHighlighting = aMode == HEADS_UP_ROUTER_MODE::HIGHLIGHT_COLLISIONS;
 
-    return aMode == HEADS_UP_ROUTER_MODE::HIGHLIGHT_COLLISIONS ? HEADS_UP_DRAG_RESULT::VIOLATION
-                                                               : HEADS_UP_DRAG_RESULT::HELD;
+    // A legal status is committed where it is, colliding or not
+    if( aIsDragLegal )
+        return aIsColliding ? HEADS_UP_DRAG_RESULT::VIOLATION_PUT_DOWN : HEADS_UP_DRAG_RESULT::LEGAL;
+
+    if( aDragger == HEADS_UP_DRAGGER::SINGLE )
+    {
+        // DRAGGER::FixRoute: forced, only with Ctrl; highlighting, the step at the cursor again, which collides; shoving
+        // or walking around, the last place it reached legally
+        if( aIsForced )
+            return HEADS_UP_DRAG_RESULT::VIOLATION_FORCIBLE;
+
+        return isOnlyHighlighting ? HEADS_UP_DRAG_RESULT::VIOLATION : HEADS_UP_DRAG_RESULT::HELD;
+    }
+
+    // MULTI_DRAGGER::FixRoute commits a step that failed only when the router allows violations
+    if( aAreViolationsAllowed )
+        return HEADS_UP_DRAG_RESULT::VIOLATION_PUT_DOWN;
+
+    return isOnlyHighlighting ? HEADS_UP_DRAG_RESULT::VIOLATION : HEADS_UP_DRAG_RESULT::BLOCKED;
 }
 
 
@@ -281,14 +301,32 @@ std::optional<HEADS_UP_DRAG> HeadsUpDragFromRouter( PNS::ROUTER& aRouter, bool a
     if( !dragger || aRouter.GetState() != PNS::ROUTER::DRAG_SEGMENT )
         return std::nullopt;
 
+    // Several segments are one dragger of their own, which says nothing of the items it holds in its mode and drags at
+    // 45 degrees whatever it was asked
+    const bool isSeveral = dynamic_cast<PNS::MULTI_DRAGGER*>( dragger ) != nullptr;
+
     bool       isDragLegal = false;
-    const bool isOnlyHighlighting = dragger->GetForceMarkObstaclesMode( &isDragLegal );
+    const bool isForced = dragger->GetForceMarkObstaclesMode( &isDragLegal );
 
     HEADS_UP_DRAG drag;
-    drag.item = HeadsUpDragItem( dragger->Mode() );
-    drag.isFreeAngle = aIsFreeAngle;
-    drag.routerMode = HeadsUpDragRouterMode( aRouter.Settings().Mode(), aIsFreeAngle, isOnlyHighlighting );
-    drag.result = HeadsUpDragResult( isDragLegal, drag.routerMode );
+    drag.item = isSeveral ? HEADS_UP_DRAG_ITEM::SEVERAL : HeadsUpDragItem( dragger->Mode() );
+    drag.isFreeAngle = aIsFreeAngle && !isSeveral;
+    drag.routerMode = HeadsUpDragRouterMode( aRouter.Settings().Mode(), drag.isFreeAngle, isForced );
+
+    // Whether the copper drawn collides: asked only of a legal status, which is committed whether it collides or not
+    bool isColliding = false;
+
+    if( isDragLegal )
+    {
+        PNS::NODE*    node = dragger->CurrentNode();
+        PNS::ITEM_SET traces = dragger->Traces();
+
+        for( PNS::ITEM* item : traces.Items() )
+            isColliding |= node && node->CheckColliding( item ).has_value();
+    }
+
+    drag.result = HeadsUpDragResult( isSeveral ? HEADS_UP_DRAGGER::SEVERAL : HEADS_UP_DRAGGER::SINGLE, isDragLegal,
+                                     isColliding, isForced, drag.routerMode, aRouter.Settings().AllowDRCViolations() );
     drag.isLengthGaugeShown = aIsLengthGaugeShown;
     drag.netLength = aBoardNetLength;
 
@@ -447,7 +485,13 @@ std::vector<wxString> BuildHeadsUpDragLines( const HEADS_UP_DRAG& aDrag, EDA_UNI
     {
     case HEADS_UP_DRAG_RESULT::LEGAL: result = _( "Legal" ); break;
     case HEADS_UP_DRAG_RESULT::HELD: result = _( "Held at the last legal place" ); break;
+    case HEADS_UP_DRAG_RESULT::BLOCKED: result = _( "Cannot be put down here" ); break;
     case HEADS_UP_DRAG_RESULT::VIOLATION: result = _( "Violates DRC" ); break;
+    case HEADS_UP_DRAG_RESULT::VIOLATION_FORCIBLE:
+        result = wxString::Format( _( "Violates DRC, %s puts it down" ),
+                                   KeyNameFromKeyCode( MD_CTRL + PSEUDO_WXK_CLICK ) );
+        break;
+    case HEADS_UP_DRAG_RESULT::VIOLATION_PUT_DOWN: result = _( "Violates DRC, a click puts it down" ); break;
     }
 
     // The routing line's words for the kind and the mode, so a slide reads as the route that laid the track
