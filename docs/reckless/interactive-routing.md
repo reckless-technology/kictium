@@ -384,16 +384,23 @@ keys are bound (`altium-style.md#routing`). `Shift+A` in a route finishes it and
 
 - The routing line says a length and not whether it is in range. *Every route on a net with a length rule; small*:
   the tuner already shows how to ask the rules.
-- The heads-up length and the tuner's disagreed in a check recorded in #218 (49.94 mm against 46.13 mm). *A bug;
-  small.* It belongs to #218 and is listed in the plan so that it is not lost.
+- The heads-up length and the tuner's disagreed in a check recorded in #218 (49.94 mm against 46.13 mm). Not a bug:
+  the heads-up measured the whole net and the tuner one path through it, and the difference was exactly a 3.81 mm
+  stub off the path (#218, measured on the board of that check).
 - Target from another net. *Occasionally; small.*
 - Trombone and sawtooth. *Occasionally; large each.* No issue proposed until a board needs one.
 
 **R11. The routing line shows length against its target.** When a length or skew rule applies to the net, the line
 shows minimum, target and maximum beside the routed and estimated lengths, and says short, in range or long; for a
-pair it shows both members and their difference against the allowed skew. *Done when:* the heads-up model has unit
-tests for the three states and the pair, and the same figures as the tuner are shown for the same net (a test that
-compares the two on a fixture, which also closes the disagreement above).
+pair it shows both members and their difference against the allowed skew. The line says what DRC will say: it
+measures the net as DRC's length check does, the route's own copper included as the commit will make it, and judges
+it with DRC's own functions; its limits are the tuner's, from the same block of code. It judges on the estimate (the
+routed length and the straight line on to the pad the route is heading for) until the route reaches that pad, and on
+the routed length from then on, and says which. *Done when:* the heads-up model has unit tests for the three states
+either side of each limit and at it, and for the pair; the line just before a route's commit equals DRC's measure just
+after it on a two-pad net, a branched net, a net with vias (and a via joining two of four layers), a pad-to-die length
+and a pair; and the line equals the tuner on a two-pad net. On a branched net the line and the tuner rightly differ by
+the branches, as in #218. (#519)
 
 **R16. Tuning target from a picked net or pair.** *Done when:* the tuner's settings take a target from a clicked
 net and a test covers it.

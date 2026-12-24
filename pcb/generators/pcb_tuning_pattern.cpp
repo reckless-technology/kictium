@@ -500,7 +500,6 @@ PCB_TUNING_PATTERN* PCB_TUNING_PATTERN::CreateNew( GENERATOR_TOOL*       aTool [
 {
     BOARD*                 board = aStartItem->GetBoard();
     BOARD_DESIGN_SETTINGS& bds = board->GetDesignSettings();
-    DRC_CONSTRAINT         constraint;
     PCB_LAYER_ID           layer = aStartItem->GetLayer();
 
     PCB_TUNING_PATTERN* pattern = new PCB_TUNING_PATTERN( board, layer, aMode );
@@ -514,6 +513,70 @@ PCB_TUNING_PATTERN* PCB_TUNING_PATTERN::CreateNew( GENERATOR_TOOL*       aTool [
     pattern->m_settings.m_targetLengthDelay = unconstrained.m_targetLengthDelay;
     pattern->m_settings.m_targetSkew = unconstrained.m_targetSkew;
     pattern->m_settings.m_targetSkewDelay = unconstrained.m_targetSkewDelay;
+
+    const RULE_TARGET target =
+            EvaluateRuleTarget( aStartItem, aMode,
+                                [pattern, board]( const wxString& aNetChain, double* aDelayOut )
+                                {
+                                    return pattern->GetCachedBridgingLength( board, aNetChain, aDelayOut );
+                                } );
+
+    pattern->m_hasRuleTarget = target.hasRuleTarget;
+
+    if( target.signal )
+    {
+        if( target.isSignalTimeDomain )
+            pattern->m_settings.SetTargetSignalLengthDelay( *target.signal );
+        else
+            pattern->m_settings.SetTargetSignalLength( *target.signal );
+    }
+
+    if( target.length )
+    {
+        if( *target.isTimeDomain )
+        {
+            pattern->m_settings.SetTargetLengthDelay( *target.length );
+            pattern->m_settings.SetTargetLength( MINOPTMAX<int>() );
+        }
+        else
+        {
+            pattern->m_settings.SetTargetLength( *target.length );
+            pattern->m_settings.SetTargetLengthDelay( MINOPTMAX<int>() );
+        }
+    }
+
+    if( target.skew )
+    {
+        if( *target.isTimeDomain )
+        {
+            pattern->m_settings.SetTargetSkew( MINOPTMAX<int>() );
+            pattern->m_settings.SetTargetSkewDelay( *target.skew );
+        }
+        else
+        {
+            pattern->m_settings.SetTargetSkew( *target.skew );
+            pattern->m_settings.SetTargetSkewDelay( MINOPTMAX<int>() );
+        }
+    }
+
+    if( target.isTimeDomain )
+        pattern->m_settings.m_isTimeDomain = *target.isTimeDomain;
+
+    pattern->SetFlags( IS_NEW );
+    pattern->m_settings.m_netClass = aStartItem->GetEffectiveNetClass();
+
+    return pattern;
+}
+
+
+PCB_TUNING_PATTERN::RULE_TARGET PCB_TUNING_PATTERN::EvaluateRuleTarget( BOARD_CONNECTED_ITEM* aStartItem,
+                                                                        LENGTH_TUNING_MODE    aMode,
+                                                                        const BRIDGING&       aBridging )
+{
+    BOARD*                 board = aStartItem->GetBoard();
+    BOARD_DESIGN_SETTINGS& bds = board->GetDesignSettings();
+    PCB_LAYER_ID           layer = aStartItem->GetLayer();
+    RULE_TARGET            target;
 
     if( aMode == SINGLE || aMode == DIFF_PAIR )
     {
@@ -538,7 +601,7 @@ PCB_TUNING_PATTERN* PCB_TUNING_PATTERN::CreateNew( GENERATOR_TOOL*       aTool [
         // Store chain-level target; Move() derives the per-net budget from it.
         if( !chainConstraint.IsNull() && chainConstraint.GetSeverity() != RPT_SEVERITY_IGNORE )
         {
-            NETINFO_ITEM* netInfo = static_cast<BOARD_CONNECTED_ITEM*>( aStartItem )->GetNet();
+            NETINFO_ITEM* netInfo = aStartItem->GetNet();
             wxString      chainName = netInfo ? netInfo->GetNetChain() : wxString();
 
             if( !chainName.IsEmpty() )
@@ -548,7 +611,7 @@ PCB_TUNING_PATTERN* PCB_TUNING_PATTERN::CreateNew( GENERATOR_TOOL*       aTool [
                 // Subtract bridging so the copper-only budget aligns with the DRC check.
                 MINOPTMAX<int> adjustedTarget = chainConstraint.GetValue();
                 double         bridgingDelayIU = 0.0;
-                long long      bridging = pattern->GetCachedBridgingLength( board, chainName, &bridgingDelayIU );
+                long long      bridging = aBridging( chainName, &bridgingDelayIU );
 
                 if( bridging > 0 )
                 {
@@ -564,41 +627,23 @@ PCB_TUNING_PATTERN* PCB_TUNING_PATTERN::CreateNew( GENERATOR_TOOL*       aTool [
                         adjustedTarget.SetMax( SubtractBridgingClamped( adjustedTarget.Max(), bridgingIU ) );
                 }
 
-                pattern->m_hasRuleTarget = true;
-
-                if( isTimeDomain )
-                {
-                    pattern->m_settings.SetTargetSignalLengthDelay( adjustedTarget );
-                }
-                else
-                {
-                    pattern->m_settings.SetTargetSignalLength( adjustedTarget );
-                }
+                target.hasRuleTarget = true;
+                target.signal = adjustedTarget;
+                target.isSignalTimeDomain = isTimeDomain;
             }
         }
 
         if( hasConstraint )
         {
-            pattern->m_hasRuleTarget = true;
-            constraint = netConstraint.IsNull() ? chainConstraint : netConstraint;
-
-            if( isTimeDomain )
-            {
-                pattern->m_settings.SetTargetLengthDelay( effectiveTarget );
-                pattern->m_settings.SetTargetLength( MINOPTMAX<int>() );
-                pattern->m_settings.m_isTimeDomain = true;
-            }
-            else
-            {
-                pattern->m_settings.SetTargetLength( effectiveTarget );
-                pattern->m_settings.SetTargetLengthDelay( MINOPTMAX<int>() );
-                pattern->m_settings.m_isTimeDomain = false;
-            }
+            target.hasRuleTarget = true;
+            target.constraint = netConstraint;
+            target.length = effectiveTarget;
+            target.isTimeDomain = isTimeDomain;
         }
         else if( isTimeDomain )
         {
             // Chain-only (no per-net rule): set time-domain flag, let Move() derive targets.
-            pattern->m_settings.m_isTimeDomain = true;
+            target.isTimeDomain = true;
         }
         else if( aStartItem->GetEffectiveNetClass()->HasTuningProfile() )
         {
@@ -609,36 +654,22 @@ PCB_TUNING_PATTERN* PCB_TUNING_PATTERN::CreateNew( GENERATOR_TOOL*       aTool [
                     tuningParams->GetTuningProfile( aStartItem->GetEffectiveNetClass()->GetTuningProfile() );
 
             if( profile.m_EnableTimeDomainTuning )
-                pattern->m_settings.m_isTimeDomain = true;
+                target.isTimeDomain = true;
         }
     }
     else
     {
-        constraint = bds.m_DRCEngine->EvalRules( SKEW_CONSTRAINT, aStartItem, nullptr, layer );
+        target.constraint = bds.m_DRCEngine->EvalRules( SKEW_CONSTRAINT, aStartItem, nullptr, layer );
 
-        if( !constraint.IsNull() )
+        if( !target.constraint.IsNull() )
         {
-            pattern->m_hasRuleTarget = true;
-
-            if( constraint.GetOption( DRC_CONSTRAINT::OPTIONS::TIME_DOMAIN ) )
-            {
-                pattern->m_settings.SetTargetSkew( MINOPTMAX<int>() );
-                pattern->m_settings.SetTargetSkewDelay( constraint.GetValue() );
-                pattern->m_settings.m_isTimeDomain = true;
-            }
-            else
-            {
-                pattern->m_settings.SetTargetSkew( constraint.GetValue() );
-                pattern->m_settings.SetTargetSkewDelay( MINOPTMAX<int>() );
-                pattern->m_settings.m_isTimeDomain = false;
-            }
+            target.hasRuleTarget = true;
+            target.skew = target.constraint.GetValue();
+            target.isTimeDomain = target.constraint.GetOption( DRC_CONSTRAINT::OPTIONS::TIME_DOMAIN );
         }
     }
 
-    pattern->SetFlags( IS_NEW );
-    pattern->m_settings.m_netClass = aStartItem->GetEffectiveNetClass();
-
-    return pattern;
+    return target;
 }
 
 

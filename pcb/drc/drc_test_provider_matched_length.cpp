@@ -30,6 +30,7 @@
 #include <drc/drc_length_report.h>
 #include <drc/drc_chain_topology.h>
 #include <length_delay_calculation/length_delay_calculation.h>
+#include <length_delay_calculation/length_judgment.h>
 #include <lset.h>
 #include <net_chain_bridging.h>
 #include <geometry/shape_poly_set.h>
@@ -107,31 +108,19 @@ void DRC_TEST_PROVIDER_MATCHED_LENGTH::checkLengths( const DRC_CONSTRAINT&      
         const bool          isTimeDomain = aConstraint.GetOption( DRC_CONSTRAINT::OPTIONS::TIME_DOMAIN );
         const EDA_DATA_TYPE dataType = isTimeDomain ? EDA_DATA_TYPE::TIME : EDA_DATA_TYPE::DISTANCE;
 
-        if( !isTimeDomain )
+        // The routing line judges a net with the same function (#519)
+        const LENGTH_JUDGMENT judgment =
+                JudgeLength( aConstraint.GetValue(), isTimeDomain ? ent.totalDelay : ent.total );
+
+        if( judgment == LENGTH_JUDGMENT::SHORT )
         {
-            if( aConstraint.GetValue().HasMin() && ent.total < aConstraint.GetValue().Min() )
-            {
-                minViolation = true;
-                minLen = aConstraint.GetValue().Min();
-            }
-            else if( aConstraint.GetValue().HasMax() && ent.total > aConstraint.GetValue().Max() )
-            {
-                maxViolation = true;
-                maxLen = aConstraint.GetValue().Max();
-            }
+            minViolation = true;
+            minLen = aConstraint.GetValue().Min();
         }
-        else
+        else if( judgment == LENGTH_JUDGMENT::LONG )
         {
-            if( aConstraint.GetValue().HasMin() && ent.totalDelay < aConstraint.GetValue().Min() )
-            {
-                minViolation = true;
-                minLen = aConstraint.GetValue().Min();
-            }
-            else if( aConstraint.GetValue().HasMax() && ent.totalDelay > aConstraint.GetValue().Max() )
-            {
-                maxViolation = true;
-                maxLen = aConstraint.GetValue().Max();
-            }
+            maxViolation = true;
+            maxLen = aConstraint.GetValue().Max();
         }
 
         if( ( minViolation || maxViolation ) )
@@ -208,16 +197,11 @@ void DRC_TEST_PROVIDER_MATCHED_LENGTH::checkSkews( const DRC_CONSTRAINT&        
 
         for( const DRC_LENGTH_REPORT::ENTRY& ent : connections )
         {
-            int skew = isTimeDomain ? KiROUND( ent.totalDelay - maxLength ) : KiROUND( ent.total - maxLength );
-
-            bool fail_min = false;
-            bool fail_max = false;
-
-            if( aConstraint.GetValue().HasMax() && abs( skew ) > aConstraint.GetValue().Max() )
-                fail_max = true;
-            else if( aConstraint.GetValue().HasMin() && &ent != referenceEntry
-                     && abs( skew ) < aConstraint.GetValue().Min() )
-                fail_min = true;
+            // The routing line computes and judges a pair's skew with the same functions (#519)
+            const int           skew = SkewAgainstLongest( isTimeDomain ? ent.totalDelay : ent.total, maxLength );
+            const SKEW_JUDGMENT judgment = JudgeSkew( aConstraint.GetValue(), skew, &ent == referenceEntry );
+            const bool          fail_min = judgment == SKEW_JUDGMENT::TOO_SMALL;
+            const bool          fail_max = judgment == SKEW_JUDGMENT::TOO_LARGE;
 
             if( fail_min || fail_max )
             {
@@ -431,12 +415,8 @@ bool DRC_TEST_PROVIDER_MATCHED_LENGTH::runInternal( bool aDelayReportMode )
                     lengthItems.emplace_back( lengthItem );
             }
 
-            constexpr PATH_OPTIMISATIONS opts = {
-                .OptimiseVias = true, .MergeTracks = true, .OptimiseTracesInPads = true, .InferViaInPad = false
-            };
-            LENGTH_DELAY_STATS details = calc->CalculateLengthDetails( lengthItems, opts, nullptr, nullptr,
-                                                                       LENGTH_DELAY_LAYER_OPT::NO_LAYER_DETAIL,
-                                                                       LENGTH_DELAY_DOMAIN_OPT::WITH_DELAY_DETAIL );
+            // The routing line measures a net with the same call (#519)
+            LENGTH_DELAY_STATS details = calc->CalculateNetLength( lengthItems );
             ent.viaCount = details.NumVias;
             ent.totalVia = details.ViaLength;
             ent.totalViaDelay = details.ViaDelay;

@@ -241,6 +241,62 @@ HEADS_UP_ROUTE HeadsUpRouteFromRouter( const PNS::ROUTING_SETTINGS& aSettings, c
 }
 
 
+HEADS_UP_LIMITS HeadsUpLimits( const MINOPTMAX<int>& aLimits )
+{
+    HEADS_UP_LIMITS limits;
+
+    if( aLimits.HasMin() )
+        limits.minimum = aLimits.Min();
+
+    if( aLimits.HasOpt() )
+        limits.target = aLimits.Opt();
+
+    if( aLimits.HasMax() )
+        limits.maximum = aLimits.Max();
+
+    return limits;
+}
+
+
+HEADS_UP_LENGTH_RULE HeadsUpLengthRule( const MINOPTMAX<int>& aLimits, bool aIsTimeDomain, long long aRouted,
+                                        std::optional<long long> aToTarget )
+{
+    HEADS_UP_LENGTH_RULE rule;
+
+    rule.limits = HeadsUpLimits( aLimits );
+    rule.isTimeDomain = aIsTimeDomain;
+    rule.routed = aRouted;
+    rule.estimated = aRouted + aToTarget.value_or( 0 );
+    rule.isJudgedOnRouted = aToTarget.value_or( 0 ) == 0;
+    rule.judgment = JudgeLength( aLimits, static_cast<double>( rule.isJudgedOnRouted ? rule.routed : rule.estimated ) );
+
+    return rule;
+}
+
+
+HEADS_UP_PAIR_SKEW HeadsUpPairSkew( long long aPositive, long long aNegative, bool aIsTimeDomain,
+                                    const std::optional<MINOPTMAX<int>>& aSkewLimits )
+{
+    HEADS_UP_PAIR_SKEW pair;
+
+    pair.positive = aPositive;
+    pair.negative = aNegative;
+    pair.isTimeDomain = aIsTimeDomain;
+
+    // DRC measures each net against the longer, its reference, which the minimum is never applied to
+    pair.skew = SkewAgainstLongest( static_cast<double>( std::min( aPositive, aNegative ) ),
+                                    static_cast<double>( std::max( aPositive, aNegative ) ) );
+
+    if( aSkewLimits )
+    {
+        pair.limits = HeadsUpLimits( *aSkewLimits );
+        pair.judgment = JudgeSkew( *aSkewLimits, static_cast<int>( pair.skew ), false );
+    }
+
+    return pair;
+}
+
+
 HEADS_UP_DRAG_ITEM HeadsUpDragItem( int aDragMode )
 {
     // Once started, a single item's dragger says which kind of item it took; the free-angle flag may be with it
@@ -359,6 +415,42 @@ wxString formatDistance( EDA_UNITS aUnits, double aValue, bool aAddUnitLabel )
 {
     return EDA_UNIT_UTILS::UI::MessageTextFromValue( pcbIUScale, aUnits, aValue, aAddUnitLabel );
 }
+
+
+/// A length in the user's units, or a delay in picoseconds
+wxString formatFigure( EDA_UNITS aUnits, long long aValue, bool aIsTimeDomain )
+{
+    if( aIsTimeDomain )
+    {
+        return EDA_UNIT_UTILS::UI::MessageTextFromValue( pcbIUScale, EDA_UNITS::PS, static_cast<double>( aValue ), true,
+                                                         EDA_DATA_TYPE::TIME );
+    }
+
+    return formatDistance( aUnits, static_cast<double>( aValue ), true );
+}
+
+
+/// A rule's limits as "[Min a, Target b, Max c]", leaving out what the rule does not set
+wxString formatLimits( EDA_UNITS aUnits, const HEADS_UP_LIMITS& aLimits, bool aIsTimeDomain )
+{
+    std::vector<wxString> parts;
+
+    if( aLimits.minimum )
+        parts.push_back( wxString::Format( _( "Min %s" ), formatFigure( aUnits, *aLimits.minimum, aIsTimeDomain ) ) );
+
+    if( aLimits.target )
+        parts.push_back( wxString::Format( _( "Target %s" ), formatFigure( aUnits, *aLimits.target, aIsTimeDomain ) ) );
+
+    if( aLimits.maximum )
+        parts.push_back( wxString::Format( _( "Max %s" ), formatFigure( aUnits, *aLimits.maximum, aIsTimeDomain ) ) );
+
+    wxString text = wxS( "[" );
+
+    for( size_t ii = 0; ii < parts.size(); ++ii )
+        text += ( ii ? wxS( ", " ) : wxS( "" ) ) + parts[ii];
+
+    return text + wxS( "]" );
+}
 } // namespace
 
 
@@ -456,10 +548,68 @@ std::vector<wxString> BuildHeadsUpRouteLines( const HEADS_UP_ROUTE& aRoute, EDA_
 
     if( aRoute.isLengthGaugeShown )
     {
+        // The net's length rule and a pair's skew, judged as DRC will judge them (#519)
+        wxString rule;
+
+        if( aRoute.lengthRule )
+        {
+            const HEADS_UP_LENGTH_RULE& length = *aRoute.lengthRule;
+            wxString                    judgment;
+
+            switch( length.judgment )
+            {
+            case LENGTH_JUDGMENT::SHORT: judgment = _( "Short" ); break;
+            case LENGTH_JUDGMENT::IN_RANGE: judgment = _( "In range" ); break;
+            case LENGTH_JUDGMENT::LONG: judgment = _( "Long" ); break;
+            }
+
+            if( length.isTimeDomain )
+                rule += wxString::Format( _( "Delay %s  " ), formatFigure( aUnits, length.routed, true ) );
+
+            if( length.isJudgedOnRouted )
+            {
+                rule += wxString::Format( _( "%s %s, as routed  " ),
+                                          formatLimits( aUnits, length.limits, length.isTimeDomain ), judgment );
+            }
+            else
+            {
+                rule += wxString::Format( _( "Estimated %s %s %s, as estimated  " ),
+                                          formatFigure( aUnits, length.estimated, length.isTimeDomain ),
+                                          formatLimits( aUnits, length.limits, length.isTimeDomain ), judgment );
+            }
+        }
+
+        if( aRoute.pairSkew )
+        {
+            const HEADS_UP_PAIR_SKEW& pair = *aRoute.pairSkew;
+
+            rule += wxString::Format( _( "Pair %s / %s, Skew %s" ),
+                                      formatFigure( aUnits, pair.positive, pair.isTimeDomain ),
+                                      formatFigure( aUnits, pair.negative, pair.isTimeDomain ),
+                                      formatFigure( aUnits, pair.skew, pair.isTimeDomain ) );
+
+            if( pair.limits )
+            {
+                wxString judgment;
+
+                switch( pair.judgment )
+                {
+                case SKEW_JUDGMENT::TOO_SMALL: judgment = _( "Too small" ); break;
+                case SKEW_JUDGMENT::IN_RANGE: judgment = _( "In range" ); break;
+                case SKEW_JUDGMENT::TOO_LARGE: judgment = _( "Too large" ); break;
+                }
+
+                rule += wxString::Format( wxS( " %s %s" ), formatLimits( aUnits, *pair.limits, pair.isTimeDomain ),
+                                          judgment );
+            }
+
+            rule += wxS( "  " );
+        }
+
         lengths = wxString::Format( _( "Net Length(%s) = %s  " ),
                                     aRoute.netName.IsEmpty() ? wxString( wxS( "-" ) ) : aRoute.netName,
                                     formatDistance( aUnits, static_cast<double>( aRoute.netLength ), true ) )
-                  + lengths;
+                  + rule + lengths;
     }
 
     std::vector<wxString> rows = WrapAtCommas( modes, HEADS_UP_ROUTE_ROW_CHARACTERS );
@@ -822,11 +972,8 @@ std::optional<HEADS_UP_HIGHLIGHT> HeadsUpHighlight( const BOARD& aBoard, int aNe
         }
     }
 
-    constexpr PATH_OPTIMISATIONS optimisations = {
-        .OptimiseVias = true, .MergeTracks = true, .OptimiseTracesInPads = true, .InferViaInPad = false
-    };
-
-    const LENGTH_DELAY_STATS stats = calculation->CalculateLengthDetails( items, optimisations );
+    // As DRC's length check measures the net (#519)
+    const LENGTH_DELAY_STATS stats = calculation->CalculateNetLength( items );
 
     HEADS_UP_HIGHLIGHT highlight;
 
