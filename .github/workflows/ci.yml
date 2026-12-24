@@ -332,22 +332,32 @@ jobs:
           $installation = & $vswhere -latest -products * `
             -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
           "Visual Studio: $installation"
+          # Only what vcvars adds or changes is exported: every exported variable is printed in each later step's
+          # log, which is public, and the runner's own (its name, its account's folders) belong to the machine (#1087)
+          $before = @{}
+          Get-ChildItem env: | ForEach-Object { $before[$_.Name] = $_.Value }
+          $neverExported = '^(COMPUTERNAME|USER.*|.*APPDATA.*|TEMP|TMP|RUNNER_.*|GITHUB_.*|' +
+            'VCPKG_ROOT|__VSCMD_PREINIT_PATH)$'
           $environmentDump = cmd /c "`"$installation\VC\Auxiliary\Build\vcvars64.bat`" >nul && set"
+          $exported = 0
           foreach ($line in $environmentDump) {
             if ($line -match '^([^=]+)=(.*)$') {
               $name = $Matches[1]; $value = $Matches[2]
-              if ($name -ieq 'VCPKG_ROOT') {
-                # Visual Studio's own vcpkg, which would replace the job's (VCPKG_ROOT above)
+              if ($name -imatch $neverExported) {
+                # VCPKG_ROOT: Visual Studio's own vcpkg, which would replace the job's (VCPKG_ROOT above); and
+                # __VSCMD_PREINIT_PATH: a copy of the runner's whole PATH from before vcvars
               } elseif ($name -ieq 'PATH') {
                 # only the entries vcvars adds, so the order of the runner's own tools is not disturbed
                 $existing = $env:PATH -split ';'
                 $value -split ';' | Where-Object { $_ -and ($existing -notcontains $_) } |
                   ForEach-Object { $_ | Out-File -Append -Encoding utf8 $env:GITHUB_PATH }
-              } else {
+              } elseif (-not $before.ContainsKey($name) -or $before[$name] -cne $value) {
                 "$name=$value" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+                $exported++
               }
             }
           }
+          "Exported $exported variables that vcvars set"
 
       # Installed once into a folder named for its version, from ccache's own release, checked against its digest
       - name: Set up ccache
