@@ -59,6 +59,18 @@
 
 namespace
 {
+/// The routing line's rows, joined: its lengths are said across as many rows as they need
+wxString allRows( const HEADS_UP_ROUTE& aRoute )
+{
+    wxString text;
+
+    for( const wxString& row : BuildHeadsUpRouteLines( aRoute, EDA_UNITS::MM ) )
+        text += ( text.IsEmpty() ? wxString() : wxString( wxS( " " ) ) ) + row;
+
+    return text;
+}
+
+
 int mm( double aMillimeters )
 {
     return pcbIUScale.mmToIU( aMillimeters );
@@ -450,7 +462,7 @@ BOOST_AUTO_TEST_CASE( TheLineSaysTheLimitsTheVerdictAndWhatItJudged )
     route.netLength = mm( 30 );
     route.lengthRule = HeadsUpLengthRule( limits( mm( 40 ), mm( 45 ), mm( 50 ) ), false, mm( 30 ), mm( 25 ) );
 
-    wxString text = BuildHeadsUpRouteLines( route, EDA_UNITS::MM ).back();
+    wxString text = allRows( route );
 
     BOOST_TEST_MESSAGE( text );
     BOOST_CHECK( text.Contains( wxT( "Estimated 55" ) ) );
@@ -460,7 +472,7 @@ BOOST_AUTO_TEST_CASE( TheLineSaysTheLimitsTheVerdictAndWhatItJudged )
     BOOST_CHECK( text.Contains( wxT( "Long, as estimated" ) ) );
 
     route.lengthRule = HeadsUpLengthRule( limits( mm( 40 ), mm( 45 ), mm( 50 ) ), false, mm( 30 ), std::nullopt );
-    text = BuildHeadsUpRouteLines( route, EDA_UNITS::MM ).back();
+    text = allRows( route );
 
     BOOST_CHECK( !text.Contains( wxT( "Estimated" ) ) );
     BOOST_CHECK( text.Contains( wxT( "Short, as routed" ) ) );
@@ -470,7 +482,7 @@ BOOST_AUTO_TEST_CASE( TheLineSaysTheLimitsTheVerdictAndWhatItJudged )
     skewRule.SetMax( mm( 0.1 ) );
     route.lengthRule.reset();
     route.pairSkew = HeadsUpPairSkew( mm( 20 ), mm( 20.5 ), false, skewRule, true );
-    text = BuildHeadsUpRouteLines( route, EDA_UNITS::MM ).back();
+    text = allRows( route );
 
     BOOST_TEST_MESSAGE( text );
     BOOST_CHECK( text.Contains( wxT( "Pair 20" ) ) );
@@ -479,7 +491,7 @@ BOOST_AUTO_TEST_CASE( TheLineSaysTheLimitsTheVerdictAndWhatItJudged )
 
     // Where DRC measures the skew against another net of the rule's, the limits are shown with no verdict
     route.pairSkew = HeadsUpPairSkew( mm( 20 ), mm( 20.5 ), false, skewRule, false );
-    text = BuildHeadsUpRouteLines( route, EDA_UNITS::MM ).back();
+    text = allRows( route );
 
     BOOST_CHECK( text.Contains( wxT( "[Max 0.1" ) ) );
     BOOST_CHECK( !text.Contains( wxT( "Too large" ) ) );
@@ -489,7 +501,7 @@ BOOST_AUTO_TEST_CASE( TheLineSaysTheLimitsTheVerdictAndWhatItJudged )
     route.coupledNetName = wxT( "D_N" );
     route.coupledLengthRule =
             HeadsUpLengthRule( limits( mm( 30 ), mm( 35 ), mm( 40 ) ), false, mm( 20 ), std::nullopt );
-    text = BuildHeadsUpRouteLines( route, EDA_UNITS::MM ).back();
+    text = allRows( route );
 
     BOOST_TEST_MESSAGE( text );
     BOOST_CHECK( text.Contains( wxT( "D_N [Min 30" ) ) );
@@ -497,11 +509,59 @@ BOOST_AUTO_TEST_CASE( TheLineSaysTheLimitsTheVerdictAndWhatItJudged )
 
     route.coupledLengthRule =
             HeadsUpLengthRule( limits( mm( 10 ), mm( 15 ), mm( 30 ) ), false, mm( 20 ), std::nullopt );
-    BOOST_CHECK( !BuildHeadsUpRouteLines( route, EDA_UNITS::MM ).back().Contains( wxT( "D_N" ) ) );
+    BOOST_CHECK( !allRows( route ).Contains( wxT( "D_N" ) ) );
 
     // Shift+G hides the gauge, the rule with it
     route.isLengthGaugeShown = false;
-    BOOST_CHECK( !BuildHeadsUpRouteLines( route, EDA_UNITS::MM ).back().Contains( wxT( "Skew" ) ) );
+    BOOST_CHECK( !allRows( route ).Contains( wxT( "Skew" ) ) );
+}
+
+
+/// The longest lengths row (#517): a pair with a skew rule, a length rule judged on the estimate in the time domain and
+/// the other member out of its own range, on long net names, wraps as the routing row above it does
+BOOST_AUTO_TEST_CASE( TheLongestLengthsRowWrapsAtTheRoutingRowsWidth )
+{
+    HEADS_UP_ROUTE route;
+    route.netName = wxT( "/Expansion connector/PCIE_TX0_P" );
+    route.netLength = mm( 123.4567 );
+    route.trackWidth = mm( 0.1 );
+    route.segmentLength = mm( 12.3456 );
+    route.lengthRule = HeadsUpLengthRule( limits( 900000, 1000000, 1100000 ), true, 950000, 400000 );
+
+    MINOPTMAX<int> skewRule;
+    skewRule.SetMin( mm( 0.01 ) );
+    skewRule.SetMax( mm( 0.1 ) );
+    route.pairSkew = HeadsUpPairSkew( mm( 123.4567 ), mm( 122.3456 ), false, skewRule, true );
+    route.coupledNetName = wxT( "/Expansion connector/PCIE_TX0_N" );
+    route.coupledLengthRule =
+            HeadsUpLengthRule( limits( mm( 130 ), mm( 135 ), mm( 140 ) ), false, mm( 122.3456 ), std::nullopt );
+
+    const std::vector<wxString> rows = BuildHeadsUpRouteLines( route, EDA_UNITS::MM );
+
+    for( const wxString& row : rows )
+    {
+        BOOST_TEST_MESSAGE( row );
+        BOOST_CHECK_LE( static_cast<int>( row.length() ), HEADS_UP_ROUTE_ROW_CHARACTERS );
+    }
+
+    // Nothing is lost in the wrapping
+    const wxString text = allRows( route );
+
+    for( const wxChar* piece : { wxT( "Net Length(/Expansion connector/PCIE_TX0_P) = 123.4567 mm" ), wxT( "Delay" ),
+                                 wxT( "Estimated" ), wxT( "as estimated" ), wxT( "Pair 123.4567 mm / 122.3456 mm" ),
+                                 wxT( "Skew -1.1111 mm" ), wxT( "Too large" ), wxT( "/Expansion connector/PCIE_TX0_N" ),
+                                 wxT( "Short, as routed" ), wxT( "Track[0.1000 mm x 12.3456 mm]" ) } )
+    {
+        BOOST_CHECK_MESSAGE( text.Contains( piece ), "missing: " << piece );
+    }
+
+    // A short row is left as one
+    HEADS_UP_ROUTE single;
+    single.netName = wxT( "SIG" );
+    BOOST_CHECK_EQUAL( WrapAtParts( wxT( "Net Length(SIG) = 1.0000 mm  Track[0.2500 mm x 1.0000 mm]" ),
+                                    HEADS_UP_ROUTE_ROW_CHARACTERS )
+                               .size(),
+                       1u );
 }
 
 

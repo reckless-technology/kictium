@@ -632,7 +632,9 @@ std::vector<wxString> BuildHeadsUpRouteLines( const HEADS_UP_ROUTE& aRoute, EDA_
     }
 
     std::vector<wxString> rows = WrapAtCommas( modes, HEADS_UP_ROUTE_ROW_CHARACTERS );
-    rows.push_back( lengths );
+
+    for( const wxString& row : WrapAtParts( lengths, HEADS_UP_ROUTE_ROW_CHARACTERS ) )
+        rows.push_back( row );
 
     return rows;
 }
@@ -802,6 +804,49 @@ std::vector<wxString> WrapAtCommas( const wxString& aLine, int aMaxCharacters )
 
     if( !row.IsEmpty() )
         rows.push_back( row.Trim() );
+
+    return rows;
+}
+
+
+std::vector<wxString> WrapAtParts( const wxString& aLine, int aMaxCharacters )
+{
+    std::vector<wxString> rows;
+    wxString              row;
+    size_t                start = 0;
+
+    auto addRow = [&]( const wxString& aRow )
+    {
+        // A part longer than a row is broken at its own commas
+        for( const wxString& piece : WrapAtCommas( aRow, aMaxCharacters ) )
+            rows.push_back( piece );
+    };
+
+    while( start < aLine.length() )
+    {
+        size_t end = aLine.find( wxS( "  " ), start );
+        end = end == wxString::npos ? aLine.length() : end;
+
+        const wxString part = aLine.substr( start, end - start ).Trim().Trim( false );
+
+        // past the two spaces, and any more
+        start = aLine.find_first_not_of( wxS( ' ' ), end );
+        start = start == wxString::npos ? aLine.length() : start;
+
+        if( part.IsEmpty() )
+            continue;
+
+        if( !row.IsEmpty() && static_cast<int>( row.length() + 2 + part.length() ) > aMaxCharacters )
+        {
+            addRow( row );
+            row.clear();
+        }
+
+        row += ( row.IsEmpty() ? wxString() : wxString( wxS( "  " ) ) ) + part;
+    }
+
+    if( !row.IsEmpty() )
+        addRow( row );
 
     return rows;
 }
