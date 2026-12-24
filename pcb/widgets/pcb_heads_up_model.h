@@ -225,7 +225,8 @@ struct HEADS_UP_ROUTE
     std::optional<HEADS_UP_LENGTH_RULE> lengthRule;        ///< the net's length rule, when one applies (#519)
     std::optional<HEADS_UP_PAIR_SKEW>   pairSkew;          ///< a pair's two members and their skew (#519)
     std::optional<HEADS_UP_LENGTH_RULE> coupledLengthRule; ///< a pair's other member against its own length rule
-    wxString                            coupledNetName;    ///< that member's net
+    wxString notice;         ///< why the last Ctrl+click did not finish the route (#518), until the route moves on
+    wxString coupledNetName; ///< that member's net
 
     bool operator==( const HEADS_UP_ROUTE& aOther ) const = default;
 };

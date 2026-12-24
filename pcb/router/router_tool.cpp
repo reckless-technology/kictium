@@ -2011,6 +2011,8 @@ void ROUTER_TOOL::performRouting( VECTOR2D aStartPosition )
 
     bool handsOverToPairTuner = false;
 
+    m_routeNotice.clear();
+
     while( TOOL_EVENT* evt = Wait() )
     {
         // Snapping uses ViewGetLOD(), which uses the layerVisibilityCache.  Catch any visibility
@@ -2032,6 +2034,10 @@ void ROUTER_TOOL::performRouting( VECTOR2D aStartPosition )
 
         if( evt->IsMotion() || evt->IsAction( &ACTIONS::refreshPreview ) )
         {
+            // A refused Ctrl+click's reason is said until the route moves on
+            if( evt->IsMotion() )
+                m_routeNotice.clear();
+
             updateEndItem( *evt );
             m_router->Move( m_endSnapPoint, m_endItem );
             updateHeadsUpRoute();
@@ -2075,8 +2081,9 @@ void ROUTER_TOOL::performRouting( VECTOR2D aStartPosition )
                     m_iface->SetCommitFlags( 0 );
                 }
 
-                // Warp the mouse so the user is at the point we managed to route to
-                controls()->WarpMouseCursor( m_router->Placer()->CurrentEnd(), true, true );
+                // The route is as it was, and the routing line says why (R4, #518); the pointer stays where it is
+                m_routeNotice = m_router->FailureReason();
+                updateHeadsUpRoute();
             }
         }
         else if( evt->IsAction( &PCB_ACTIONS::routerStartAccordion ) )
@@ -4452,6 +4459,7 @@ void ROUTER_TOOL::updateHeadsUpRoute()
     route.lengthRule = lengthRule;
     route.pairSkew = pairSkew;
     route.coupledLengthRule = coupledLengthRule;
+    route.notice = m_routeNotice;
     route.coupledNetName = coupledNetName;
 
     frame()->SetHeadsUpRoute( route );

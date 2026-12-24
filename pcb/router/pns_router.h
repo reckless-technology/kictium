@@ -205,6 +205,10 @@ public:
      * started, in the mode now set, and taken to the point (#517). Nothing while neither is in hand.
      */
     bool LayRouteAgain( const VECTOR2I& aP, ITEM* aEndItem );
+    /**
+     * Ctrl+click: finish the route at its target, by a way round what is in the way if one is needed (R4, #518). On
+     * failure the route is as it was and FailureReason() says why.
+     */
     bool Finish();
     bool ContinueFromEnd( ITEM** aNewStartItem );
     bool FixRoute( const VECTOR2I& aP, ITEM* aItem, bool aForceFinish, bool aForceCommit );
@@ -329,6 +333,9 @@ private:
 
     bool movePlacing( const VECTOR2I& aP, ITEM* aItem );
     bool moveDragging( const VECTOR2I& aP, ITEM* aItem );
+
+    /// Finish()'s search: the shortest of a few ways to the target that reach it, fixed; else the route as it was
+    bool finishByWayRound( const VECTOR2I& aTarget, ITEM* aTargetItem );
 
     void updateView( NODE* aNode, ITEM_SET& aCurrent, bool aDragging = false );
 

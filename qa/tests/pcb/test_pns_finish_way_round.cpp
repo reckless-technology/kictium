@@ -1,0 +1,332 @@
+/*
+ * This program source code file is part of Kictium, a free EDA CAD application derived from KiCad.
+ *
+ * Copyright Reckless Technology.
+ *
+ * This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public
+ * License as published by the Free Software Foundation, version 3 of the License.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied
+ * warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+ * details.
+ *
+ * You should have received a copy of the GNU General Public License along with this program.  If not, see
+ * <https://www.gnu.org/licenses/>.
+ *
+ * SPDX-License-Identifier: GPL-3.0-only
+ */
+
+/**
+ * @file
+ * R4 (#518): Ctrl+click finds a way round. ROUTER::Finish lays the route to its target in a few ways (the mode in
+ * force and Walk around, each in both postures), fixes the shortest that reaches it, and otherwise leaves the route as
+ * it was and says why.
+ */
+
+#include <qa_utils/wx_utils/unit_test_utils.h>
+
+#include <chrono>
+#include <memory>
+#include <set>
+#include <vector>
+
+#include <board.h>
+#include <footprint.h>
+#include <netinfo.h>
+#include <pad.h>
+#include <pcb_track.h>
+#include <router/pns_conflict_mode.h>
+#include <router/pns_item.h>
+#include <router/pns_kicad_iface.h>
+#include <router/pns_line.h>
+#include <router/pns_node.h>
+#include <router/pns_placement_algo.h>
+#include <router/pns_router.h>
+#include <router/pns_routing_settings.h>
+#include <router/pns_segment.h>
+#include <router/pns_sizes_settings.h>
+#include <settings/settings_manager.h>
+#include <widgets/pcb_heads_up_model.h>
+
+namespace
+{
+int mm( double aMillimeters )
+{
+    return pcbIUScale.mmToIU( aMillimeters );
+}
+
+
+/// The router's interface as the tests have it, with net codes as the editor's interface gives them: the target of a
+/// finish is found by net, and the base interface gives none
+class NET_CODE_IFACE : public PNS_KICAD_IFACE_BASE
+{
+public:
+    int GetNetCode( PNS::NET_HANDLE aNet ) const override
+    {
+        return aNet ? static_cast<NETINFO_ITEM*>( aNet )->GetNetCode() : -1;
+    }
+};
+
+
+struct FINISH_FIXTURE
+{
+    FINISH_FIXTURE() :
+            m_settings( nullptr, "" )
+    {
+        m_board.SetCopperLayerCount( 2 );
+
+        m_net = new NETINFO_ITEM( &m_board, wxT( "SIG" ), 1 );
+        m_board.Add( m_net );
+        m_other = new NETINFO_ITEM( &m_board, wxT( "OTHER" ), 2 );
+        m_board.Add( m_other );
+
+        m_start = addPad( m_net, VECTOR2I( mm( 5 ), mm( 10 ) ), VECTOR2I( mm( 1.5 ), mm( 1.5 ) ), F_Cu );
+    }
+
+    PAD* addPad( NETINFO_ITEM* aNet, const VECTOR2I& aPosition, const VECTOR2I& aSize, PCB_LAYER_ID aLayer )
+    {
+        FOOTPRINT* footprint = new FOOTPRINT( &m_board );
+        footprint->SetPosition( aPosition );
+        m_board.Add( footprint );
+
+        PAD* pad = new PAD( footprint );
+        pad->SetAttribute( PAD_ATTRIB::SMD );
+        pad->SetShape( F_Cu, PAD_SHAPE::RECTANGLE );
+        pad->SetSize( F_Cu, aSize );
+        pad->SetLayerSet( aLayer == F_Cu ? PAD::SMDMask() : LSET( { B_Cu, B_Mask, B_Paste } ) );
+        pad->SetNet( aNet );
+        pad->SetPosition( aPosition );
+        footprint->Add( pad );
+        return pad;
+    }
+
+    /// Start the route at the start pad in the conflict mode, and lay it a little way towards the target
+    void startRoute( PNS::CONFLICT_MODE aMode = PNS::CONFLICT_MODE::SHOVE )
+    {
+        m_board.BuildConnectivity();
+        m_iface.SetBoard( &m_board );
+        m_router.SetInterface( &m_iface );
+        if( m_router.RoutingInProgress() )
+            m_router.StopRouting();
+
+        PNS::SetConflictMode( m_settings, aMode );
+        m_router.LoadSettings( &m_settings );
+        m_router.SetMode( PNS::PNS_MODE_ROUTE_SINGLE );
+        m_router.ClearWorld();
+        m_router.SyncWorld();
+
+        PNS::ITEM*          start = m_router.GetWorld()->FindItemByParent( m_start );
+        PNS::SIZES_SETTINGS sizes( m_router.Sizes() );
+        m_iface.SetStartLayerFromPCBNew( F_Cu );
+        BOOST_REQUIRE( m_iface.ImportSizes( sizes, start, nullptr, m_start->GetPosition() ) );
+        sizes.SetTrackWidth( mm( 0.25 ) );
+        sizes.SetClearance( mm( 0.2 ) );
+        m_router.UpdateSizes( sizes );
+        BOOST_REQUIRE(
+                m_router.StartRouting( m_start->GetPosition(), start, m_iface.GetPNSLayerFromBoardLayer( F_Cu ) ) );
+        m_router.Move( VECTOR2I( mm( 8 ), mm( 10 ) ), nullptr );
+    }
+
+    /// Ctrl+click: the router's attempt to finish, timed
+    bool finish()
+    {
+        const auto started = std::chrono::steady_clock::now();
+        const bool isFinished = m_router.Finish();
+        const auto took = std::chrono::steady_clock::now() - started;
+
+        m_milliseconds = std::chrono::duration<double, std::milli>( took ).count();
+
+        // The router tool commits the route once its loop has ended on a finish
+        if( isFinished && m_router.RoutingInProgress() )
+            m_router.CommitRouting();
+
+        BOOST_TEST_MESSAGE( "the attempt took " << m_milliseconds << " ms; " << ( isFinished ? "finished" : "refused" )
+                                                << ( isFinished ? "" : ": " ) << m_router.FailureReason() );
+        return isFinished;
+    }
+
+    /// The net's copper in the router's world now: whether it reaches the target, and whether any of it collides
+    void checkRoutedLegallyTo( const PAD* aTarget )
+    {
+        BOOST_CHECK( !m_router.RoutingInProgress() );
+
+        // The committed route is in the router's world (this interface writes nothing to the board)
+        bool                 isAtTarget = false;
+        int                  segments = 0;
+        std::set<PNS::ITEM*> items;
+
+        m_router.GetWorld()->AllItemsInNet( m_net, items );
+
+        for( PNS::ITEM* item : items )
+        {
+            if( const PNS::SEGMENT* segment = dynamic_cast<const PNS::SEGMENT*>( item ) )
+            {
+                segments++;
+                isAtTarget |= segment->Seg().A == aTarget->GetPosition() || segment->Seg().B == aTarget->GetPosition();
+                BOOST_CHECK_MESSAGE( !m_router.GetWorld()->CheckColliding( segment ),
+                                     "the route's segment collides with another net" );
+            }
+        }
+
+        BOOST_CHECK_GT( segments, 0 );
+        BOOST_CHECK( isAtTarget );
+    }
+
+    SETTINGS_MANAGER      m_settingsManager;
+    BOARD                 m_board;
+    PNS::ROUTING_SETTINGS m_settings;
+    NET_CODE_IFACE        m_iface;
+    PNS::ROUTER           m_router;
+    NETINFO_ITEM*         m_net = nullptr;
+    NETINFO_ITEM*         m_other = nullptr;
+    PAD*                  m_start = nullptr;
+    double                m_milliseconds = 0;
+};
+} // namespace
+
+
+BOOST_FIXTURE_TEST_SUITE( PnsFinishWayRound, FINISH_FIXTURE )
+
+
+BOOST_AUTO_TEST_CASE( ATargetBehindOneObstacle )
+{
+    const PAD* target = addPad( m_net, VECTOR2I( mm( 35 ), mm( 10 ) ), VECTOR2I( mm( 1.5 ), mm( 1.5 ) ), F_Cu );
+    addPad( m_other, VECTOR2I( mm( 20 ), mm( 10 ) ), VECTOR2I( mm( 4 ), mm( 4 ) ), F_Cu );
+
+    // In every mode: Ctrl+click finds the way round whatever the mode in force
+    for( PNS::CONFLICT_MODE mode : PNS::CONFLICT_MODE_CYCLE )
+    {
+        BOOST_TEST_INFO( "mode " << static_cast<int>( mode ) );
+        startRoute( mode );
+        BOOST_REQUIRE( finish() );
+        checkRoutedLegallyTo( target );
+        BOOST_CHECK( PNS::ConflictModeOf( m_settings ) == mode );
+    }
+}
+
+
+BOOST_AUTO_TEST_CASE( ATargetBehindTwoObstacles )
+{
+    const PAD* target = addPad( m_net, VECTOR2I( mm( 40 ), mm( 10 ) ), VECTOR2I( mm( 1.5 ), mm( 1.5 ) ), F_Cu );
+    addPad( m_other, VECTOR2I( mm( 18 ), mm( 9 ) ), VECTOR2I( mm( 4 ), mm( 6 ) ), F_Cu );
+    addPad( m_other, VECTOR2I( mm( 28 ), mm( 11 ) ), VECTOR2I( mm( 4 ), mm( 6 ) ), F_Cu );
+
+    // In every mode: Ctrl+click finds the way round whatever the mode in force
+    for( PNS::CONFLICT_MODE mode : PNS::CONFLICT_MODE_CYCLE )
+    {
+        BOOST_TEST_INFO( "mode " << static_cast<int>( mode ) );
+        startRoute( mode );
+        BOOST_REQUIRE( finish() );
+        checkRoutedLegallyTo( target );
+        BOOST_CHECK( PNS::ConflictModeOf( m_settings ) == mode );
+    }
+}
+
+
+BOOST_AUTO_TEST_CASE( ATargetOnTheFarSideOfAPadRow )
+{
+    const PAD* target = addPad( m_net, VECTOR2I( mm( 30 ), mm( 10 ) ), VECTOR2I( mm( 1.5 ), mm( 1.5 ) ), F_Cu );
+
+    // A row of pads across the way, one of another net every 1.27 mm, too close for a track between them
+    for( int pin = -6; pin <= 6; pin++ )
+        addPad( m_other, VECTOR2I( mm( 18 ), mm( 10 + 1.27 * pin ) ), VECTOR2I( mm( 1 ), mm( 1 ) ), F_Cu );
+
+    // In every mode: Ctrl+click finds the way round whatever the mode in force
+    for( PNS::CONFLICT_MODE mode : PNS::CONFLICT_MODE_CYCLE )
+    {
+        BOOST_TEST_INFO( "mode " << static_cast<int>( mode ) );
+        startRoute( mode );
+        BOOST_REQUIRE( finish() );
+        checkRoutedLegallyTo( target );
+        BOOST_CHECK( PNS::ConflictModeOf( m_settings ) == mode );
+    }
+}
+
+
+BOOST_AUTO_TEST_CASE( ATargetInAPocketOpenOnTheFarSide )
+{
+    // The target inside a C of pads of another net, open away from the route: it is reached only from beyond it
+    const PAD* target = addPad( m_net, VECTOR2I( mm( 30 ), mm( 10 ) ), VECTOR2I( mm( 1 ), mm( 1 ) ), F_Cu );
+
+    addPad( m_other, VECTOR2I( mm( 27 ), mm( 10 ) ), VECTOR2I( mm( 1 ), mm( 9 ) ), F_Cu );   // the back of the C
+    addPad( m_other, VECTOR2I( mm( 30.5 ), mm( 6 ) ), VECTOR2I( mm( 8 ), mm( 1 ) ), F_Cu );  // its upper arm
+    addPad( m_other, VECTOR2I( mm( 30.5 ), mm( 14 ) ), VECTOR2I( mm( 8 ), mm( 1 ) ), F_Cu ); // its lower arm
+
+    // In every mode: Ctrl+click finds the way round whatever the mode in force
+    for( PNS::CONFLICT_MODE mode : PNS::CONFLICT_MODE_CYCLE )
+    {
+        BOOST_TEST_INFO( "mode " << static_cast<int>( mode ) );
+        startRoute( mode );
+        BOOST_REQUIRE( finish() );
+        checkRoutedLegallyTo( target );
+        BOOST_CHECK( PNS::ConflictModeOf( m_settings ) == mode );
+    }
+}
+
+
+BOOST_AUTO_TEST_CASE( ATargetOnAnotherLayerIsRefusedAndTheRouteLeftAsItWas )
+{
+    addPad( m_net, VECTOR2I( mm( 35 ), mm( 10 ) ), VECTOR2I( mm( 1.5 ), mm( 1.5 ) ), B_Cu );
+
+    startRoute();
+
+    const VECTOR2I before = m_router.Placer()->CurrentEnd();
+    const int      layer = m_router.GetCurrentLayer();
+
+    BOOST_CHECK( !finish() );
+    BOOST_CHECK( m_router.RoutingInProgress() );
+    BOOST_CHECK( m_router.Placer()->CurrentEnd() == before );
+    BOOST_CHECK_EQUAL( m_router.GetCurrentLayer(), layer );
+    BOOST_CHECK( m_router.FailureReason().Contains( wxT( "another layer" ) ) );
+}
+
+
+BOOST_AUTO_TEST_CASE( NoWayLeavesTheRouteAsItWasAndSaysWhy )
+{
+    // The target walled in by pads of another net on every side
+    addPad( m_net, VECTOR2I( mm( 35 ), mm( 10 ) ), VECTOR2I( mm( 1.5 ), mm( 1.5 ) ), F_Cu );
+
+    for( int side = 0; side < 4; side++ )
+    {
+        const VECTOR2I offset = side < 2 ? VECTOR2I( mm( side ? 3 : -3 ), 0 ) : VECTOR2I( 0, mm( side == 2 ? 3 : -3 ) );
+        const VECTOR2I size = side < 2 ? VECTOR2I( mm( 1 ), mm( 8 ) ) : VECTOR2I( mm( 8 ), mm( 1 ) );
+        addPad( m_other, VECTOR2I( mm( 35 ), mm( 10 ) ) + offset, size, F_Cu );
+    }
+
+    startRoute();
+
+    const VECTOR2I      before = m_router.Placer()->CurrentEnd();
+    const PNS::PNS_MODE mode = m_settings.Mode();
+
+    BOOST_CHECK( !finish() );
+    BOOST_CHECK( m_router.RoutingInProgress() );
+    BOOST_CHECK( m_router.Placer()->CurrentEnd() == before );
+    BOOST_CHECK( m_settings.Mode() == mode );
+    BOOST_CHECK( !m_router.FailureReason().IsEmpty() );
+}
+
+
+BOOST_AUTO_TEST_SUITE_END()
+
+
+BOOST_AUTO_TEST_SUITE( HeadsUpFinishNotice )
+
+
+/// The routing line says why a Ctrl+click did not finish, below the lengths, and nothing when there is no notice
+BOOST_AUTO_TEST_CASE( TheRoutingLineSaysWhyAFinishWasRefused )
+{
+    HEADS_UP_ROUTE route;
+    route.netName = wxT( "SIG" );
+
+    const size_t rowsWithout = BuildHeadsUpRouteLines( route, EDA_UNITS::MM ).size();
+
+    route.notice = wxT( "No legal way to the target on this layer was found." );
+
+    const std::vector<wxString> rows = BuildHeadsUpRouteLines( route, EDA_UNITS::MM );
+
+    BOOST_CHECK_EQUAL( rows.size(), rowsWithout + 1 );
+    BOOST_CHECK( rows.back() == route.notice );
+}
+
+
+BOOST_AUTO_TEST_SUITE_END()
