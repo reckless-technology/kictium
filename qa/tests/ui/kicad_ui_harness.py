@@ -324,6 +324,179 @@ class SchedulingDelay:
         return max( [ delay - first.get( thread, delay ) for thread, delay in last.items() ] + [ 0 ] )
 
 
+class ThreadStates:
+    """
+    What the editor's threads were doing while a move waited (#998). Every SAMPLE_INTERVAL, on a thread of its own, it
+    reads each thread's state, faults and running time (stat, schedstat), and, for the interface thread and any thread
+    asleep in the kernel uninterruptibly, the kernel function it waits in and the system call it is in (wchan,
+    syscall); and the pressure and memory events of the case's own control group. It reads nothing that takes the
+    process's address-space lock (never maps or smaps), so that the watch is not the contention it looks for.
+    RECKLESS_UI_THREAD_STATES=0 turns it off, for runs that compare its cost.
+
+    report() says it for an interval: the interface thread's states in order, each other thread that ran over a
+    millisecond, slept uninterruptibly or faulted, and how the group's pressure and memory events moved.
+    """
+
+    SAMPLE_INTERVAL = 0.010
+
+    def __init__( self, pid ):
+        self.pid = pid
+        self.samples = []
+        self.is_running = False
+        self.thread = None
+        self.cgroup = self._cgroup_directory( pid )
+
+    @staticmethod
+    def _read( path ):
+        try:
+            with open( path, 'r' ) as handle:
+                return handle.read().strip()
+        except OSError:
+            return None
+
+    @classmethod
+    def _cgroup_directory( cls, pid ):
+        text = cls._read( '/proc/%d/cgroup' % pid ) or ''
+
+        for line in text.splitlines():
+            if line.startswith( '0::' ):
+                directory = '/sys/fs/cgroup' + line[3:]
+                return directory if os.path.isdir( directory ) else None
+
+        return None
+
+    def _thread( self, tid ):
+        """( name, state, minor faults, major faults, nanoseconds run, wchan, syscall ), or None if it is gone."""
+        base = '/proc/%d/task/%s/' % ( self.pid, tid )
+        stat = self._read( base + 'stat' )
+
+        if not stat or ')' not in stat:
+            return None
+
+        name = stat[stat.find( '(' ) + 1:stat.rfind( ')' )]
+        rest = stat[stat.rfind( ')' ) + 2:].split()
+        schedstat = ( self._read( base + 'schedstat' ) or '0' ).split()
+
+        try:
+            state, minor, major, run = rest[0], int( rest[7] ), int( rest[9] ), int( schedstat[0] )
+        except ( IndexError, ValueError ):
+            return None
+
+        wchan = syscall = None
+
+        if tid == str( self.pid ) or state == 'D':
+            wchan = self._read( base + 'wchan' )
+            syscall = ( self._read( base + 'syscall' ) or '' ).split( ' ' )[0] or None
+
+        return ( name, state, minor, major, run, wchan, syscall )
+
+    def _group( self ):
+        """The group's pressure totals (microseconds) and its memory 'high' and 'max' events, by name."""
+        values = {}
+
+        if not self.cgroup:
+            return values
+
+        for resource in ( 'memory', 'io', 'cpu' ):
+            for line in ( self._read( '%s/%s.pressure' % ( self.cgroup, resource ) ) or '' ).splitlines():
+                kind = line.split( ' ', 1 )[0]
+                found = re.search( r'total=(\d+)', line )
+
+                if found:
+                    values['%s %s' % ( resource, kind )] = int( found.group( 1 ) )
+
+        for line in ( self._read( '%s/memory.events' % self.cgroup ) or '' ).splitlines():
+            name, _, count = line.partition( ' ' )
+
+            if name in ( 'high', 'max' ) and count.isdigit():
+                values['memory.events ' + name] = int( count )
+
+        return values
+
+    def _sample_loop( self ):
+        while self.is_running:
+            try:
+                tasks = os.listdir( '/proc/%d/task' % self.pid )
+            except OSError:
+                break
+
+            threads = {}
+
+            for tid in tasks:
+                values = self._thread( tid )
+
+                if values:
+                    threads[tid] = values
+
+            self.samples.append( ( time.monotonic_ns(), threads, self._group() ) )
+            time.sleep( self.SAMPLE_INTERVAL )
+
+    def __enter__( self ):
+        if os.environ.get( 'RECKLESS_UI_THREAD_STATES', '1' ) != '0' and os.path.isdir( '/proc/%d/task' % self.pid ):
+            self.is_running = True
+            self.thread = threading.Thread( target = self._sample_loop, daemon = True )
+            self.thread.start()
+
+        return self
+
+    def __exit__( self, exc_type, exc, traceback ):
+        self.is_running = False
+
+        if self.thread:
+            self.thread.join()
+
+    def report( self, start, end ):
+        """What the threads did from start to end (monotonic nanoseconds), widened by a sample at each side."""
+        times = [ sample[0] for sample in self.samples ]
+        first = max( 0, bisect.bisect_left( times, start ) - 1 )
+        last = min( len( self.samples ) - 1, bisect.bisect_right( times, end ) )
+
+        if not self.samples or last <= first:
+            return 'no thread samples'
+
+        window = self.samples[first:last + 1]
+        main = str( self.pid )
+
+        # The interface thread's states in order, a run of the same state and wait told once with its count
+        runs = []
+
+        for _, threads, _ in window:
+            values = threads.get( main )
+            label = '%s %s %s' % ( values[1], values[5] or '-', values[6] or '-' ) if values else 'gone'
+
+            if runs and runs[-1][0] == label:
+                runs[-1][1] += 1
+            else:
+                runs.append( [ label, 1 ] )
+
+        parts = [ 'interface thread: ' + ', '.join( '%s x%d' % ( label, count ) for label, count in runs ) ]
+
+        before, after = window[0][1], window[-1][1]
+
+        for tid, values in sorted( after.items() ):
+            old = before.get( tid )
+
+            if not old:
+                continue
+
+            ran = ( values[4] - old[4] ) / 1e6
+            minor, major = values[2] - old[2], values[3] - old[3]
+            blocked = [ '%s %s' % ( threads[tid][5], threads[tid][6] ) for _, threads, _ in window
+                        if tid in threads and threads[tid][1] == 'D' ]
+
+            if ran > 1.0 or major or blocked or ( tid == main and minor ):
+                parts.append( '%s %s: ran %.1f ms, faults %d minor %d major%s' % (
+                        tid, values[0], ran, minor, major,
+                        ', uninterruptible in ' + '; '.join( sorted( set( blocked ) ) ) if blocked else '' ) )
+
+        group_before, group_after = window[0][2], window[-1][2]
+        moved = [ '%s +%d' % ( name, group_after[name] - group_before.get( name, 0 ) ) for name in sorted( group_after )
+                  if group_after[name] != group_before.get( name, 0 ) ]
+        parts.append( 'group: ' + ( ', '.join( moved ) if moved else 'no pressure or memory events' ) )
+
+        return '; '.join( parts )
+
+
 # PR_SET_PDEATHSIG, from <sys/prctl.h>: the signal the kernel sends a process when the thread that started it ends
 PR_SET_PDEATHSIG = 1
 
