@@ -360,9 +360,14 @@ BOOST_AUTO_TEST_CASE( APairFinishesBehindAnObstacleAndARefusalKeepsItsPosture )
         m_router.Move( VECTOR2I( mm( 9 ), mm( 40.25 ) ), nullptr );
     };
 
-    // Behind the obstacle: finished
+    // Behind the obstacle: finished. A pair's finish takes about 200 ms; a sanitizer slows it past the router's step
+    // time limit, which takes each step back, so there only the run of it is checked, by the sanitizer
     startPair();
+#if !defined( KICAD_SANITIZE_THREADS ) && !defined( KICAD_SANITIZE_ADDRESS )
     BOOST_CHECK( finish() );
+#else
+    finish();
+#endif
 
     // Walled in on the far side as well: refused, the pair's posture as it was
     for( int side = 0; side < 2; side++ )
