@@ -125,6 +125,7 @@ struct HEADS_UP_DRAG_FIXTURE
         m_crossedTrack = addTrack( VECTOR2I( mm( 50 ), mm( 10 ) ), VECTOR2I( mm( 80 ), mm( 10 ) ), m_crossedNet );
         addTrack( VECTOR2I( mm( 65 ), mm( 4 ) ), VECTOR2I( mm( 65 ), mm( 16 ) ), other );
 
+
         m_iface.SetBoard( m_board.get() );
         m_router.SetInterface( &m_iface );
         m_router.ClearWorld();
@@ -445,6 +446,34 @@ BOOST_AUTO_TEST_CASE( AClickDoesWhatTheLineSaysItDoes )
     {
         BOOST_CHECK_MESSAGE( seen.count( result ), "no place gave result " << static_cast<int>( result ) );
     }
+}
+
+
+/**
+ * Two tracks dragged together onto another net's track in Highlight collisions mode are not put down, as one track is
+ * not, and the line says so (#1071: they were put down, and the line said a click would).
+ */
+BOOST_AUTO_TEST_CASE( TwoTracksHighlightingACollisionAreNotPutDown )
+{
+    startDragOf( m_busTracks, VECTOR2I( mm( 20 ), mm( 40 ) ), PNS::RM_MarkObstacles, PNS::DM_ANY );
+
+    const PNS::NET_HANDLE net = m_router.GetWorld()->FindItemByParent( m_busTracks[1] )->Net();
+    const long long       worldBefore = netCopperLength( m_router.GetWorld(), net );
+
+    // The lower of the two onto the other net's track
+    const VECTOR2I      point( mm( 20 ), mm( 46 ) );
+    const HEADS_UP_DRAG drag = moveTo( point );
+    BOOST_CHECK( drag.item == HEADS_UP_DRAG_ITEM::SEVERAL );
+    BOOST_CHECK( drag.result == HEADS_UP_DRAG_RESULT::VIOLATION );
+
+    BOOST_CHECK( !m_router.FixRoute( point, nullptr, false, false ) );
+    BOOST_CHECK( !m_router.FixRoute( point, nullptr, false, true ) );
+    BOOST_CHECK_EQUAL( netCopperLength( m_router.GetWorld(), net ), worldBefore );
+
+    // and allowed, they are put down where they collide
+    startDragOf( m_busTracks, VECTOR2I( mm( 20 ), mm( 40 ) ), PNS::RM_MarkObstacles, PNS::DM_ANY, true );
+    BOOST_CHECK( moveTo( point ).result == HEADS_UP_DRAG_RESULT::VIOLATION_PUT_DOWN );
+    BOOST_CHECK( m_router.FixRoute( point, nullptr, false, false ) );
 }
 
 

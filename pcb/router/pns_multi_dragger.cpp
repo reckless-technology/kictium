@@ -613,7 +613,8 @@ bool MULTI_DRAGGER::FixRoute( bool aForceCommit [[maybe_unused]] )
 
     if( node )
     {
-        // last drag status is OK?
+        // last drag status is OK? There is no forced commit, as for one track in Highlight collisions mode: after a
+        // failed shove the current node no longer holds the dragged lines, so forcing it would delete them.
         if( !m_dragStatus && !Settings().AllowDRCViolations() )
             return false;
 
@@ -855,7 +856,9 @@ bool MULTI_DRAGGER::multidragMarkObstacles( std::vector<MDRAG_LINE>& aCompletedL
 
     restoreLeaderSegments( aCompletedLines );
 
-    return true;
+    // As for one track (DRAGGER::dragMarkObstacles): the drag is legal only where the dragged lines collide with
+    // nothing, each other included, unless violations are allowed. FixRoute puts down only a legal drag (#1071).
+    return Settings().AllowDRCViolations() || !m_lastNode->CheckColliding( m_draggedItems );
 }
 
 bool MULTI_DRAGGER::multidragShove( std::vector<MDRAG_LINE>& aCompletedLines )
