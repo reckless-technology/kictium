@@ -1379,6 +1379,9 @@ bool LINE_PLACER::Start( const VECTOR2I& aP, ITEM* aStartItem )
 
 void LINE_PLACER::keepFixStart()
 {
+    // A fixed point is where the unfixed part begins anyway: nothing is left to lay again
+    m_isForgettingUnfixedPart = false;
+
     m_directionAtFixStart = m_direction;
     m_trailAtFixStart = m_mouseTrailTracer;
     m_nodeAtFixStart = m_currentNode;
@@ -1437,8 +1440,8 @@ void LINE_PLACER::BeginStep()
 {
     wxCHECK_RET( !m_step, wxT( "BeginStep() inside a step" ) );
 
-    m_step = STEP{ m_head,     m_tail,    m_direction,  m_p_start,      m_last_p_end,      m_currentNode,
-                   m_lastNode, m_endItem, m_currentEnd, m_currentTrace, m_mouseTrailTracer };
+    m_step = STEP{ m_head,     m_tail,    m_direction,  m_p_start,      m_last_p_end,       m_currentNode,
+                   m_lastNode, m_endItem, m_currentEnd, m_currentTrace, m_mouseTrailTracer, m_isForgettingUnfixedPart };
 
     // The step's own node replaces this one; it is kept until the step is committed, in case it is taken back
     m_lastNode = nullptr;
@@ -1482,6 +1485,7 @@ void LINE_PLACER::RollbackStep()
     m_currentEnd = step.m_currentEnd;
     m_currentTrace = std::move( step.m_currentTrace );
     m_mouseTrailTracer = std::move( step.m_mouseTrailTracer );
+    m_isForgettingUnfixedPart = step.m_isForgettingUnfixedPart;
 
     if( m_shove )
         m_shove->RollbackStep();
