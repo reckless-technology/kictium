@@ -3032,16 +3032,7 @@ int PCB_SELECTION_TOOL::expandConnection( const TOOL_EVENT& aEvent [[maybe_unuse
     // expandConnection will get called no matter whether the user selected a connected item or a
     // non-connected shape (graphic on a non-copper layer). The algorithm for expanding to connected
     // items is different from graphics, so they need to be handled separately.
-    unsigned initialCount = 0;
-
-    for( const EDA_ITEM* item : m_selection.GetItems() )
-    {
-        if( item->Type() == PCB_FOOTPRINT_T || item->Type() == PCB_GENERATOR_T
-            || ( static_cast<const BOARD_ITEM*>( item )->IsConnected() ) )
-        {
-            initialCount++;
-        }
-    }
+    unsigned initialCount = selectedConnectedCount();
 
     if( initialCount == 0 )
     {
@@ -3063,6 +3054,57 @@ int PCB_SELECTION_TOOL::expandConnection( const TOOL_EVENT& aEvent [[maybe_unuse
 
     m_frame->SetStatusText( _( "Select/Expand Connection..." ) );
 
+    widenConnection( initialCount );
+
+    m_frame->SetStatusText( wxEmptyString );
+
+    // Inform other potentially interested tools
+    m_toolMgr->ProcessEvent( EVENTS::SelectedEvent );
+
+    return 0;
+}
+
+
+int PCB_SELECTION_TOOL::widenSelection( const TOOL_EVENT& aEvent [[maybe_unused]] )
+{
+    if( WidenSelectedCopper() )
+        m_toolMgr->ProcessEvent( EVENTS::SelectedEvent );
+
+    return 0;
+}
+
+
+bool PCB_SELECTION_TOOL::WidenSelectedCopper()
+{
+    // Unlike Select/Expand Connection, nothing is picked at the cursor: with no copper selected there is nothing to
+    // widen, and the key does nothing. A stage counts only if it adds to the whole selection, so text or graphics
+    // selected with the copper do not stop it at the first.
+    if( selectedConnectedCount() == 0 )
+        return false;
+
+    return widenConnection( static_cast<unsigned>( m_selection.GetSize() ) );
+}
+
+
+unsigned PCB_SELECTION_TOOL::selectedConnectedCount() const
+{
+    unsigned count = 0;
+
+    for( const EDA_ITEM* item : m_selection.GetItems() )
+    {
+        if( item->Type() == PCB_FOOTPRINT_T || item->Type() == PCB_GENERATOR_T
+            || ( static_cast<const BOARD_ITEM*>( item )->IsConnected() ) )
+        {
+            count++;
+        }
+    }
+
+    return count;
+}
+
+
+bool PCB_SELECTION_TOOL::widenConnection( unsigned aInitialCount )
+{
     for( STOP_CONDITION stopCondition : { STOP_AT_JUNCTION, STOP_AT_PAD, STOP_NEVER } )
     {
         std::deque<EDA_ITEM*> selectedItems = m_selection.GetItems();
@@ -3097,16 +3139,11 @@ int PCB_SELECTION_TOOL::expandConnection( const TOOL_EVENT& aEvent [[maybe_unuse
 
         selectAllConnectedTracks( startItems, stopCondition );
 
-        if( m_selection.GetItems().size() > initialCount )
-            break;
+        if( m_selection.GetItems().size() > aInitialCount )
+            return true;
     }
 
-    m_frame->SetStatusText( wxEmptyString );
-
-    // Inform other potentially interested tools
-    m_toolMgr->ProcessEvent( EVENTS::SelectedEvent );
-
-    return 0;
+    return false;
 }
 
 
@@ -6358,6 +6395,7 @@ void PCB_SELECTION_TOOL::setTransitions()
 
     Go( &PCB_SELECTION_TOOL::filterSelection, PCB_ACTIONS::filterSelection.MakeEvent() );
     Go( &PCB_SELECTION_TOOL::expandConnection, PCB_ACTIONS::selectConnection.MakeEvent() );
+    Go( &PCB_SELECTION_TOOL::widenSelection, PCB_ACTIONS::widenSelection.MakeEvent() );
 
     for( const SCOPE_COMMAND& command : scopeCommands() )
         Go( &PCB_SELECTION_TOOL::selectByScope, command.m_action->MakeEvent() );

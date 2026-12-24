@@ -71,6 +71,9 @@ public:
     /// Select tracks between junctions or expands an existing selection to pads or the
     /// entire connection.
     static TOOL_ACTION selectConnection;
+
+    /// R20 (#521): widens a selection of copper as selectConnection does, and with nothing selected does nothing
+    static TOOL_ACTION widenSelection;
     static TOOL_ACTION selectBoard;
 
     /// Edit > Select (E S ...): the commands that pick by rule or by pointing, after Altium's
