@@ -3239,9 +3239,6 @@ void ROUTER_TOOL::performDragging( int aMode )
     if( m_router->RoutingInProgress() )
         m_router->StopRouting();
 
-    // The drag is over, so the display says nothing of it
-    updateHeadsUpDrag( isFreeAngle );
-
     m_startItem = nullptr;
 
     m_gridHelper->SetAuxAxes( false );
