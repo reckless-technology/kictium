@@ -15,9 +15,9 @@
 #
 # SPDX-License-Identifier: GPL-3.0-only
 """
-The heads-up display's drag line while the router slides a track (#514). In Route Single Track with no route running,
-`M` `D` (Drag) on the long track of route_keys_two's board starts the router's drag (ROUTER_TOOL::performDragging), and
-the pointer pulls the track off its line:
+The heads-up display's drag line while the router slides a track (#514). In Route Single Track with no route running
+(its key starts one, which Esc ends), `M` `D` (Drag) on the long track of route_keys_two's board starts the router's
+drag (ROUTER_TOOL::performDragging), and the pointer pulls the track off its line:
 
 - while dragging, the display's text reaches at least one and a half rows lower than with the pointer at the same place
   and no drag: the net the drag highlights adds one row, so only the two drag lines can do that;
@@ -101,9 +101,16 @@ def rest_at( session, point, name ):
 def case( session, arguments ):
     session.start_editor( 'pcb', project_file = 'route_keys_two.kicad_pcb' )
 
-    # The tool is started away from the track, so that its key does not start a route on it
+    # The tool is started away from the track. Its key starts a route where the pointer rests, and Esc ends that route
+    # and leaves the tool running (performRouting), whose display then has no routing lines
     session.move( 700, 990 )
     start_tool( session )
+    routing = session.capture( 'routing', HUD_REGION )
+    session.key( 'Escape' )
+    session.wait_idle( HUD_REGION )
+    session.check( text_bottom( session, session.capture( 'not_routing', HUD_REGION ) )
+                   < text_bottom( session, routing ) - 1.5 * ROW_PIXELS,
+                   'Esc did not end the route the tool started' )
 
     plain_first = rest_at( session, FIRST_PULL, 'plain_first' )
     plain_second = rest_at( session, SECOND_PULL, 'plain_second' )
