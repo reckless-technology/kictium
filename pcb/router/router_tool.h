@@ -144,22 +144,6 @@ private:
     /// route is over. Reads the router and keeps nothing of it.
     void updateHeadsUpRoute();
 
-    /// Shift+R's cycle, or a conflict mode picked from the menu
-    static bool isModeChange( const TOOL_EVENT& aEvent );
-
-    /// Change the conflict mode as the event asks: a route in hand is laid again where the cursor is, and a drag of a
-    /// track or via is started again from its origin and taken to the cursor (#515, #517)
-    void applyModeChange( const TOOL_EVENT& aEvent );
-
-    /**
-     * Change the mode during a drag of a track or via, with the drag line and the sign of a rule broken. False when
-     * the drag could not start again, which the caller ends as Esc ends it.
-     */
-    bool changeModeWhileDragging( const TOOL_EVENT& aEvent, bool aIsFreeAngle );
-
-    /// Show the sign of a drag that breaks a rule in a mode that marks obstacles, as each move of the drag does
-    void addDragViolationSign();
-
     /// Find the net's items on the board and the rules the tuner would take for it, and for a pair its other net (#519)
     void measureNetForHeadsUp( NETINFO_ITEM* aNet, bool aIsDiffPair );
 
