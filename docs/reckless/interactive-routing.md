@@ -400,7 +400,13 @@ the routed length from then on, and says which. *Done when:* the heads-up model 
 either side of each limit and at it, and for the pair; the line just before a route's commit equals DRC's measure just
 after it on a two-pad net, a branched net, a net with vias (and a via joining two of four layers), a pad-to-die length
 and a pair; and the line equals the tuner on a two-pad net. On a branched net the line and the tuner rightly differ by
-the branches, as in #218. (#519)
+the branches, as in #218. Each rule is judged in its own domain, as DRC judges it, even where the tuner takes a chain
+rule's; a pair's members are each judged by their own length rule, and the line names the other member when it is out
+of range; a skew is judged only where DRC compares the pair's two members (the rule says within_diff_pairs, or covers
+no other net), and otherwise shown with its limits and no verdict; a skew rule DRC ignores gives none. Two things the
+line does not see: copper that the commit's loop removal takes away (a path being replaced, a stub left dangling) is
+counted until the commit, and a rule on a net chain alone shows no verdict, since the tuner derives each net's share
+of it only while tuning. (#519)
 
 **R16. Tuning target from a picked net or pair.** *Done when:* the tuner's settings take a target from a clicked
 net and a test covers it.

@@ -221,7 +221,11 @@ public:
                                             const PNS::ITEM_SET& aTraces, PNS::NET_HANDLE aNet );
 
 protected:
+    /// Make the board item for a router item and note what the commit needs of it (the group it belongs in)
     BOARD_CONNECTED_ITEM* createBoardItem( PNS::ITEM* aItem );
+
+    /// Make the board item for a router's segment, arc or via, and nothing else: the caller owns it (#519)
+    BOARD_CONNECTED_ITEM* makeBoardItem( PNS::ITEM* aItem ) const;
     void                  modifyBoardItem( PNS::ITEM* aItem, BOARD_COMMIT& aCommit );
 
     void clearPreviewItems();

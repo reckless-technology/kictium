@@ -25,15 +25,21 @@
 #include <qa_utils/wx_utils/unit_test_utils.h>
 
 #include <memory>
+#include <set>
 #include <vector>
 
 #include <board.h>
 #include <board_design_settings.h>
+#include <drc/drc_engine.h>
+#include <generators/pcb_tuning_pattern.h>
 #include <footprint.h>
 #include <length_delay_calculation/length_delay_calculation.h>
 #include <netinfo.h>
 #include <pad.h>
+#include <pcb_group.h>
 #include <pcb_track.h>
+#include <tool/tool_manager.h>
+#include <tools/pcb_tool_base.h>
 #include <router/pns_item.h>
 #include <router/pns_kicad_iface.h>
 #include <router/pns_line.h>
@@ -44,8 +50,12 @@
 #include <router/pns_segment.h>
 #include <router/pns_sizes_settings.h>
 #include <router/pns_solid.h>
+#include <router/route_length_rules.h>
 #include <settings/settings_manager.h>
 #include <widgets/pcb_heads_up_model.h>
+
+#include <wx/ffile.h>
+#include <wx/filename.h>
 
 namespace
 {
@@ -65,8 +75,60 @@ MINOPTMAX<int> limits( int aMinimum, int aTarget, int aMaximum )
 }
 
 
+/// The editor's router interface with nothing drawn, and the size of what it keeps for the commit's groups
+class VIEWLESS_IFACE : public PNS_KICAD_IFACE
+{
+public:
+    // No view: nothing is drawn
+    void EraseView() override {}
+    bool IsAnyLayerVisible( const PNS_LAYER_RANGE& aLayer [[maybe_unused]] ) const override { return true; }
+    bool IsItemVisible( const PNS::ITEM* aItem [[maybe_unused]] ) const override { return true; }
+    void HideItem( PNS::ITEM* aItem [[maybe_unused]] ) override {}
+
+    void DisplayItem( const PNS::ITEM* aItem [[maybe_unused]], int aClearance [[maybe_unused]],
+                      bool aEdit [[maybe_unused]] = false, int aFlags [[maybe_unused]] = 0 ) override
+    {
+    }
+
+    void DisplayPathLine( const SHAPE_LINE_CHAIN& aLine [[maybe_unused]], int aImportance [[maybe_unused]] ) override {}
+
+    void DisplayRatline( const SHAPE_LINE_CHAIN& aRatline [[maybe_unused]],
+                         PNS::NET_HANDLE         aNet [[maybe_unused]] ) override
+    {
+    }
+
+    void      UpdateNet( PNS::NET_HANDLE aNet [[maybe_unused]] ) override {}
+    EDA_UNITS GetUnits() const override { return EDA_UNITS::MM; }
+
+
+    /// The items the commit will place in groups, and the items whose group it has noted
+    size_t BookkeepingSize() const
+    {
+        size_t size = m_itemGroups.size();
+
+        for( const auto& [source, items] : m_replacementMap )
+            size += items.size();
+
+        return size;
+    }
+};
+
+
+/// A host tool for the interface's commit
+class HOST_TOOL : public PCB_TOOL_BASE
+{
+public:
+    HOST_TOOL() :
+            PCB_TOOL_BASE( "kictium.test.routerHost" )
+    {
+    }
+
+    void Reset( RESET_REASON aReason [[maybe_unused]] ) override {}
+};
+
+
 /// The router's interface, writing what a route commits straight into the board, as the editor's commit would
-class BOARD_WRITING_IFACE : public PNS_KICAD_IFACE
+class BOARD_WRITING_IFACE : public VIEWLESS_IFACE
 {
 public:
     void AddItem( PNS::ITEM* aItem ) override
@@ -100,27 +162,6 @@ public:
     }
 
     void Commit() override {}
-
-    // No view: nothing is drawn
-    void EraseView() override {}
-    bool IsAnyLayerVisible( const PNS_LAYER_RANGE& aLayer [[maybe_unused]] ) const override { return true; }
-    bool IsItemVisible( const PNS::ITEM* aItem [[maybe_unused]] ) const override { return true; }
-    void HideItem( PNS::ITEM* aItem [[maybe_unused]] ) override {}
-
-    void DisplayItem( const PNS::ITEM* aItem [[maybe_unused]], int aClearance [[maybe_unused]],
-                      bool aEdit [[maybe_unused]] = false, int aFlags [[maybe_unused]] = 0 ) override
-    {
-    }
-
-    void DisplayPathLine( const SHAPE_LINE_CHAIN& aLine [[maybe_unused]], int aImportance [[maybe_unused]] ) override {}
-
-    void DisplayRatline( const SHAPE_LINE_CHAIN& aRatline [[maybe_unused]],
-                         PNS::NET_HANDLE         aNet [[maybe_unused]] ) override
-    {
-    }
-
-    void      UpdateNet( PNS::NET_HANDLE aNet [[maybe_unused]] ) override {}
-    EDA_UNITS GetUnits() const override { return EDA_UNITS::MM; }
 
 private:
     std::vector<std::unique_ptr<BOARD_ITEM>> m_removed;
@@ -179,6 +220,25 @@ struct LENGTH_RULE_FIXTURE
         track->SetLayer( F_Cu );
         track->SetNet( aNet );
         m_board.Add( track );
+    }
+
+    /// Give the board these design rules, as a project's rules file would
+    void loadRules( const wxString& aRules )
+    {
+        wxFileName path( wxFileName::CreateTempFileName( wxT( "kictium-519-" ) ) );
+        path.SetExt( wxT( "kicad_dru" ) );
+
+        {
+            wxFFile file( path.GetFullPath(), wxT( "w" ) );
+            BOOST_REQUIRE( file.IsOpened() );
+            file.Write( aRules );
+        }
+
+        BOARD_DESIGN_SETTINGS&      settings = m_board.GetDesignSettings();
+        std::shared_ptr<DRC_ENGINE> engine = std::make_shared<DRC_ENGINE>( &m_board, &settings );
+        engine->InitEngine( path );
+        settings.m_DRCEngine = engine;
+        wxRemoveFile( path.GetFullPath() );
     }
 
     /// The net's items on the board, as the routing tool finds them once per net
@@ -366,7 +426,7 @@ BOOST_AUTO_TEST_CASE( APairsSkewIsTheShorterLessTheLongerJudgedAsDrcJudges )
             const long long          base = mm( 20 );
             const long long          positive = longer ? base + entry.difference : base;
             const long long          negative = longer ? base : base + entry.difference;
-            const HEADS_UP_PAIR_SKEW pair = HeadsUpPairSkew( positive, negative, false, skewRule );
+            const HEADS_UP_PAIR_SKEW pair = HeadsUpPairSkew( positive, negative, false, skewRule, true );
 
             BOOST_TEST_INFO( "difference " << entry.difference << ", positive longer " << longer );
             BOOST_CHECK_EQUAL( pair.skew, -entry.difference );
@@ -379,7 +439,7 @@ BOOST_AUTO_TEST_CASE( APairsSkewIsTheShorterLessTheLongerJudgedAsDrcJudges )
         }
     }
 
-    BOOST_CHECK( !HeadsUpPairSkew( mm( 1 ), mm( 2 ), false, std::nullopt ).limits );
+    BOOST_CHECK( !HeadsUpPairSkew( mm( 1 ), mm( 2 ), false, std::nullopt, true ).limits );
 }
 
 
@@ -409,7 +469,7 @@ BOOST_AUTO_TEST_CASE( TheLineSaysTheLimitsTheVerdictAndWhatItJudged )
     MINOPTMAX<int> skewRule;
     skewRule.SetMax( mm( 0.1 ) );
     route.lengthRule.reset();
-    route.pairSkew = HeadsUpPairSkew( mm( 20 ), mm( 20.5 ), false, skewRule );
+    route.pairSkew = HeadsUpPairSkew( mm( 20 ), mm( 20.5 ), false, skewRule, true );
     text = BuildHeadsUpRouteLines( route, EDA_UNITS::MM ).back();
 
     BOOST_TEST_MESSAGE( text );
@@ -417,9 +477,137 @@ BOOST_AUTO_TEST_CASE( TheLineSaysTheLimitsTheVerdictAndWhatItJudged )
     BOOST_CHECK( text.Contains( wxT( "Skew -0.5" ) ) );
     BOOST_CHECK( text.Contains( wxT( "Too large" ) ) );
 
+    // Where DRC measures the skew against another net of the rule's, the limits are shown with no verdict
+    route.pairSkew = HeadsUpPairSkew( mm( 20 ), mm( 20.5 ), false, skewRule, false );
+    text = BuildHeadsUpRouteLines( route, EDA_UNITS::MM ).back();
+
+    BOOST_CHECK( text.Contains( wxT( "[Max 0.1" ) ) );
+    BOOST_CHECK( !text.Contains( wxT( "Too large" ) ) );
+    BOOST_CHECK( !text.Contains( wxT( "In range" ) ) );
+
+    // A pair's other member out of its own length range is named
+    route.coupledNetName = wxT( "D_N" );
+    route.coupledLengthRule =
+            HeadsUpLengthRule( limits( mm( 30 ), mm( 35 ), mm( 40 ) ), false, mm( 20 ), std::nullopt );
+    text = BuildHeadsUpRouteLines( route, EDA_UNITS::MM ).back();
+
+    BOOST_TEST_MESSAGE( text );
+    BOOST_CHECK( text.Contains( wxT( "D_N [Min 30" ) ) );
+    BOOST_CHECK( text.Contains( wxT( "Short, as routed" ) ) );
+
+    route.coupledLengthRule =
+            HeadsUpLengthRule( limits( mm( 10 ), mm( 15 ), mm( 30 ) ), false, mm( 20 ), std::nullopt );
+    BOOST_CHECK( !BuildHeadsUpRouteLines( route, EDA_UNITS::MM ).back().Contains( wxT( "D_N" ) ) );
+
     // Shift+G hides the gauge, the rule with it
     route.isLengthGaugeShown = false;
     BOOST_CHECK( !BuildHeadsUpRouteLines( route, EDA_UNITS::MM ).back().Contains( wxT( "Skew" ) ) );
+}
+
+
+BOOST_AUTO_TEST_SUITE_END()
+
+
+BOOST_FIXTURE_TEST_SUITE( HeadsUpLengthRulesAsDrcHasThem, LENGTH_RULE_FIXTURE )
+
+
+BOOST_AUTO_TEST_CASE( ANetRuleIsJudgedInItsOwnDomainBesideATimeDomainChainRule )
+{
+    m_net->SetNetChain( wxT( "CHAIN" ) );
+    loadRules( wxT( "(version 1)\n"
+                    "(rule net (condition \"A.NetName == 'SIG'\") (constraint length (min 40mm) (max 50mm)))\n"
+                    "(rule chain (condition \"A.NetName == 'SIG'\") (constraint net_chain_length (max 1000ps)))\n" ) );
+
+    const ROUTE_LENGTH_RULES rules = RouteLengthRules( m_start, nullptr );
+
+    BOOST_REQUIRE( rules.length );
+    BOOST_CHECK( !rules.isLengthTimeDomain );
+    BOOST_CHECK_EQUAL( rules.length->Min(), mm( 40 ) );
+
+    // The line's verdict on a 30 mm net is DRC's: DRC judges the net's rule as a length
+    const DRC_CONSTRAINT drcRule =
+            m_board.GetDesignSettings().m_DRCEngine->EvalRules( LENGTH_CONSTRAINT, m_start, nullptr, F_Cu );
+
+    BOOST_REQUIRE( !drcRule.IsNull() );
+    BOOST_CHECK( !drcRule.GetOption( DRC_CONSTRAINT::OPTIONS::TIME_DOMAIN ) );
+
+    const LENGTH_JUDGMENT drcVerdict = JudgeLength( drcRule.GetValue(), mm( 30 ) );
+    const LENGTH_JUDGMENT lineVerdict =
+            HeadsUpLengthRule( *rules.length, rules.isLengthTimeDomain, mm( 30 ), std::nullopt ).judgment;
+
+    BOOST_CHECK( drcVerdict == LENGTH_JUDGMENT::SHORT );
+    BOOST_CHECK( lineVerdict == drcVerdict );
+
+    // The tuner takes the chain rule's domain for the net's limits: a defect of its own, left as it is here
+    const PCB_TUNING_PATTERN::RULE_TARGET tuner =
+            PCB_TUNING_PATTERN::EvaluateRuleTarget( m_start, LENGTH_TUNING_MODE::SINGLE,
+                                                    []( const wxString&, double* aDelay )
+                                                    {
+                                                        *aDelay = 0;
+                                                        return 0LL;
+                                                    } );
+
+    BOOST_TEST_MESSAGE( "the tuner's domain for the net's 40 to 50 mm rule: "
+                        << ( tuner.isTimeDomain.value_or( false ) ? "time" : "length" ) );
+}
+
+
+BOOST_AUTO_TEST_CASE( APairsSkewIsJudgedOnlyWhereDrcComparesItsMembers )
+{
+    // A third net of a pair, which a skew rule may cover too
+    NETINFO_ITEM* third = new NETINFO_ITEM( &m_board, wxT( "E_P" ), 4 );
+    m_board.Add( third );
+    addPad( third, VECTOR2I( mm( 5 ), mm( 60 ) ), true );
+
+    const wxString members = wxT( "A.NetName == 'D_P' || A.NetName == 'D_N'" );
+    const wxString all = members + wxT( " || A.NetName == 'E_P'" );
+
+    const struct
+    {
+        wxString condition;
+        wxString options;
+        bool     isBetweenMembers;
+    } cases[] = { { all, wxT( " (within_diff_pairs)" ), true },
+                  { members, wxT( "" ), true },
+                  { all, wxT( "" ), false } };
+
+    for( const auto& entry : cases )
+    {
+        loadRules( wxT( "(version 1)\n(rule skew (condition \"" ) + entry.condition
+                   + wxT( "\") (constraint skew (max 0.1mm)" ) + entry.options + wxT( "))\n" ) );
+
+        const ROUTE_LENGTH_RULES rules = RouteLengthRules( m_pairStarts[0], m_pairStarts[1] );
+
+        BOOST_TEST_INFO( entry.condition << entry.options );
+        BOOST_REQUIRE( rules.skew );
+        BOOST_CHECK_EQUAL( rules.skew->Max(), mm( 0.1 ) );
+        BOOST_CHECK_EQUAL( rules.isSkewBetweenMembers, entry.isBetweenMembers );
+    }
+}
+
+
+BOOST_AUTO_TEST_CASE( AnIgnoredSkewRuleGivesNoVerdict )
+{
+    loadRules( wxT( "(version 1)\n"
+                    "(rule skew (severity ignore) (condition \"A.NetName == 'D_P' || A.NetName == 'D_N'\")"
+                    " (constraint skew (max 0.1mm)))\n" ) );
+
+    BOOST_CHECK( !RouteLengthRules( m_pairStarts[0], m_pairStarts[1] ).skew );
+}
+
+
+BOOST_AUTO_TEST_CASE( EachMemberOfAPairHasItsOwnLengthRule )
+{
+    loadRules( wxT( "(version 1)\n"
+                    "(rule p (condition \"A.NetName == 'D_P'\") (constraint length (min 10mm) (max 50mm)))\n"
+                    "(rule n (condition \"A.NetName == 'D_N'\") (constraint length (min 30mm) (max 40mm)))\n" ) );
+
+    const ROUTE_LENGTH_RULES rules = RouteLengthRules( m_pairStarts[0], m_pairStarts[1] );
+
+    BOOST_REQUIRE( rules.length );
+    BOOST_REQUIRE( rules.coupledLength );
+    BOOST_CHECK_EQUAL( rules.length->Min(), mm( 10 ) );
+    BOOST_CHECK_EQUAL( rules.coupledLength->Min(), mm( 30 ) );
 }
 
 
@@ -445,6 +633,100 @@ BOOST_AUTO_TEST_CASE( ATwoPadNet )
     BOOST_CHECK_GT( drc.TotalLength(), mm( 20 ) );
     BOOST_CHECK_EQUAL( line.TotalLength(), drc.TotalLength() );
     BOOST_CHECK_EQUAL( line.TotalDelay(), drc.TotalDelay() );
+}
+
+
+BOOST_AUTO_TEST_CASE( AMeasureLeavesTheCommitsBookkeepingAlone )
+{
+    const std::vector<BOARD_CONNECTED_ITEM*> before = itemsOf( m_net );
+
+    startRoute( m_start, PNS::PNS_MODE_ROUTE_SINGLE );
+    m_router.Move( VECTOR2I( mm( 15 ), mm( 20 ) ), nullptr );
+    m_router.FixRoute( VECTOR2I( mm( 15 ), mm( 20 ) ), nullptr, false, false );
+    m_router.Move( m_end->GetPosition(), m_router.GetWorld()->FindItemByParent( m_end ) );
+
+    const size_t bookkeeping = m_iface.BookkeepingSize();
+
+    // Each move of the cursor measures the net again
+    for( int move = 0; move < 5; move++ )
+        lineMeasure( before, m_net );
+
+    BOOST_CHECK_EQUAL( m_iface.BookkeepingSize(), bookkeeping );
+}
+
+
+BOOST_AUTO_TEST_CASE( AGroupedTrackSplitByTheRouteCommitsIntoItsGroup )
+{
+    // A track in a group, which the route splits by starting from its middle: both halves are the group's after the
+    // commit, and nothing the line measured on the way is
+    addTrack( m_start->GetPosition(), VECTOR2I( mm( 15 ), mm( 10 ) ), m_net );
+    PCB_TRACK* grouped = m_board.Tracks().back();
+    PCB_GROUP* group = new PCB_GROUP( &m_board );
+    m_board.Add( group );
+    group->AddItem( grouped );
+
+    const std::vector<BOARD_CONNECTED_ITEM*> before = itemsOf( m_net );
+
+    TOOL_MANAGER toolManager;
+    toolManager.SetEnvironment( &m_board, nullptr, nullptr, nullptr, nullptr );
+    HOST_TOOL* host = new HOST_TOOL();
+    toolManager.RegisterTool( host );
+
+    VIEWLESS_IFACE iface;
+    iface.SetBoard( &m_board );
+    iface.SetHostTool( host );
+
+    m_settings.SetRemoveLoops( false );
+
+    PNS::ROUTER router;
+    router.SetInterface( &iface );
+    router.LoadSettings( &m_settings );
+    router.SetMode( PNS::PNS_MODE_ROUTE_SINGLE );
+    router.ClearWorld();
+    router.SyncWorld();
+
+    const VECTOR2I      middle( mm( 10 ), mm( 10 ) );
+    PNS::ITEM*          start = router.GetWorld()->FindItemByParent( grouped );
+    PNS::SIZES_SETTINGS sizes( router.Sizes() );
+
+    BOOST_REQUIRE( start );
+    iface.SetStartLayerFromPCBNew( F_Cu );
+    BOOST_REQUIRE( iface.ImportSizes( sizes, start, nullptr, middle ) );
+    router.UpdateSizes( sizes );
+    BOOST_REQUIRE( router.StartRouting( middle, start, iface.GetPNSLayerFromBoardLayer( F_Cu ) ) );
+
+    auto measure = [&]()
+    {
+        for( int move = 0; move < 3; move++ )
+            iface.MeasureNetWithRoute( before, router.Placer()->CurrentNode(), router.Placer()->Traces(), m_net );
+    };
+
+    router.Move( VECTOR2I( mm( 10 ), mm( 20 ) ), nullptr );
+    measure();
+    router.FixRoute( VECTOR2I( mm( 10 ), mm( 20 ) ), nullptr, false, false );
+
+    PNS::ITEM* end = router.GetWorld()->FindItemByParent( m_end );
+    router.Move( m_end->GetPosition(), end );
+    measure();
+    router.FixRoute( m_end->GetPosition(), end, true, false );
+
+    if( router.RoutingInProgress() )
+        router.CommitRouting();
+
+    std::set<const BOARD_ITEM*> onBoard( m_board.Tracks().begin(), m_board.Tracks().end() );
+    int                         halves = 0;
+
+    for( EDA_ITEM* member : group->GetItems() )
+    {
+        BOOST_CHECK_MESSAGE( onBoard.count( static_cast<BOARD_ITEM*>( member ) ),
+                             "the group holds an item that is not on the board" );
+
+        if( onBoard.count( static_cast<BOARD_ITEM*>( member ) ) )
+            halves++;
+    }
+
+    BOOST_CHECK_EQUAL( halves, 2 );
+    BOOST_CHECK_EQUAL( group->GetItems().size(), 2 );
 }
 
 

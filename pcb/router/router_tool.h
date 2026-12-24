@@ -30,6 +30,8 @@
 #include <board_design_settings.h>
 #include <core/minoptmax.h>
 
+#include "route_length_rules.h"
+
 class BOARD_CONNECTED_ITEM;
 class NETINFO_ITEM;
 class PCB_SELECTION_TOOL;
@@ -213,12 +215,9 @@ private:
     NETINFO_ITEM*                      m_measuredNet = nullptr;
     std::vector<BOARD_CONNECTED_ITEM*> m_measuredNetItems;
     long long                          m_measuredNetLength = 0; ///< the net on the board, as DRC measures it
-    std::optional<MINOPTMAX<int>>      m_measuredLengthLimits;
-    bool                               m_isMeasuredLengthTimeDomain = false;
+    ROUTE_LENGTH_RULES                 m_measuredRules;
     NETINFO_ITEM*                      m_measuredCoupledNet = nullptr;
     std::vector<BOARD_CONNECTED_ITEM*> m_measuredCoupledItems;
-    std::optional<MINOPTMAX<int>>      m_measuredSkewLimits;
-    bool                               m_isMeasuredSkewTimeDomain = false;
 
     /// The net a drag holds and its length on the board before the drag, for the drag line: found once per drag
     NETINFO_ITEM* m_draggedNet = nullptr;
