@@ -31,6 +31,7 @@
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
+#include <utility>
 #include <vector>
 
 #include <io/kicad/kicad_io_utils.h>
@@ -264,6 +265,28 @@ public:
      */
     bool CatchUp( std::chrono::microseconds aBudget );
 
+    /// An item a slice spent far longer on than the processor did (#998): the trace of the slices names it.
+    struct SLOW_ITEM
+    {
+        wxString  m_class;           ///< the item's class name
+        long long m_wallNs = 0;      ///< the time formatting it took
+        long long m_processorNs = 0; ///< the interface thread's processor time for it
+        int       m_fillPoints = 0;  ///< a zone's points in its fills, over its layers; 0 for anything else
+    };
+
+    /// An item whose wall time exceeds its processor time by more than this is kept as slow
+    static constexpr std::chrono::milliseconds SLOW_ITEM_WAIT{ 20 };
+
+    /**
+     * Time each item CatchUp() formats by this clock of the calling thread's processor time, in nanoseconds, and keep
+     * the slow ones (TakeSlowItems()). nullptr, the default, times nothing, so that a slice does no extra work while
+     * nobody traces it.
+     */
+    void SetProcessorClock( long long ( *aClock )() ) { m_processorClock = aClock; }
+
+    /// The slow items since the last call, which are then forgotten
+    std::vector<SLOW_ITEM> TakeSlowItems() { return std::exchange( m_slowItems, {} ); }
+
     /// Catch up with no budget.
     void CatchUpFully();
 
@@ -467,6 +490,12 @@ private:
     BOARD_STATE m_boardState;
     uint64_t    m_changeCount = 0;
     COUNTERS    m_counters;
+
+    /// Keep \a aItem as slow if formatting it, from \a aStart and \a aProcessorStart, waited over SLOW_ITEM_WAIT
+    void keepIfSlow( const BOARD_ITEM* aItem, std::chrono::steady_clock::time_point aStart, long long aProcessorStart );
+
+    long long ( *m_processorClock )() = nullptr; ///< SetProcessorClock()
+    std::vector<SLOW_ITEM> m_slowItems;          ///< TakeSlowItems()
 
     /// Moves whenever an item enters or leaves its place in a section, the only ways the items' pieces change
     uint64_t m_placementCount = 0;
