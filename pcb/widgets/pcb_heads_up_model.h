@@ -464,6 +464,13 @@ constexpr int HEADS_UP_ROUTE_ROW_CHARACTERS = 60;
 std::vector<wxString> WrapAtCommas( const wxString& aLine, int aMaxCharacters );
 
 /**
+ * Break a line of parts separated by two spaces into rows of at most @a aMaxCharacters, between parts where they fit
+ * and, for a part longer than a row, after its commas as WrapAtCommas() does. The routing line's lengths row is so
+ * broken, so that a pair with its skew and length rules does not run across the board (#517).
+ */
+std::vector<wxString> WrapAtParts( const wxString& aLine, int aMaxCharacters );
+
+/**
  * The lines the display says, top to bottom. The routing line comes last, and only while there is a route; it is as
  * wide as the router's state needs, so it is wrapped at commas into rows that fit the canvas. The drag lines come in
  * the same place while the router drags.

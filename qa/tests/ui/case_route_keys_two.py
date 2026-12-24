@@ -47,7 +47,8 @@ TRACK_POINT = ( 300, 811 )
 TRACK_OTHER = ( 560, 777 )
 
 SUBNET_REGION = ( 140, 230, 520, 300 )
-HUD_REGION = ( 38, 110, 520, 190 )
+# The whole heads-up box: a pair's lengths row wraps onto rows of its own below the routing row (#517)
+HUD_REGION = ( 38, 110, 560, 250 )
 TUNER_REGION = ( 140, 700, 720, 200 )
 
 

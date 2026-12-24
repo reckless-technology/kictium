@@ -2284,24 +2284,72 @@ int ROUTER_TOOL::SettingsDialog( const TOOL_EVENT& aEvent [[maybe_unused]] )
 
 int ROUTER_TOOL::ChangeRouterMode( const TOOL_EVENT& aEvent )
 {
-    PNS::PNS_MODE          mode = aEvent.Parameter<PNS::PNS_MODE>();
-    PNS::ROUTING_SETTINGS& settings = m_router->Settings();
-
-    settings.SetMode( mode );
-
-    // A route in hand is laid again in the new mode where the cursor is, as Shift+R lays it (#515)
-    m_router->LayRouteAgain( m_endSnapPoint, m_endItem );
-    UpdateMessagePanel();
-
+    applyModeChange( aEvent );
     return 0;
 }
 
 
-int ROUTER_TOOL::CycleRouterMode( const TOOL_EVENT& aEvent [[maybe_unused]] )
+bool ROUTER_TOOL::isModeChange( const TOOL_EVENT& aEvent )
+{
+    return aEvent.IsAction( &PCB_ACTIONS::cycleRouterMode ) || aEvent.IsAction( &PCB_ACTIONS::routerHighlightMode )
+           || aEvent.IsAction( &PCB_ACTIONS::routerShoveMode ) || aEvent.IsAction( &PCB_ACTIONS::routerWalkaroundMode );
+}
+
+
+void ROUTER_TOOL::applyModeChange( const TOOL_EVENT& aEvent )
+{
+    if( aEvent.IsAction( &PCB_ACTIONS::cycleRouterMode ) )
+    {
+        PNS::CycleConflictMode( *m_router, m_endSnapPoint, m_endItem );
+    }
+    else
+    {
+        m_router->Settings().SetMode( aEvent.Parameter<PNS::PNS_MODE>() );
+        m_router->LayRouteAgain( m_endSnapPoint, m_endItem );
+    }
+
+    UpdateMessagePanel();
+    updateHeadsUpRoute();
+}
+
+
+bool ROUTER_TOOL::changeModeWhileDragging( const TOOL_EVENT& aEvent, bool aIsFreeAngle )
+{
+    applyModeChange( aEvent );
+    updateHeadsUpDrag( aIsFreeAngle );
+
+    if( !m_router->RoutingInProgress() )
+        return false;
+
+    view()->ClearPreview();
+    addDragViolationSign();
+    return true;
+}
+
+
+void ROUTER_TOOL::addDragViolationSign()
+{
+    PNS::DRAG_ALGO* dragger = m_router->GetDragger();
+    bool            isLegal = true;
+
+    if( !dragger || !dragger->GetForceMarkObstaclesMode( &isLegal ) || isLegal )
+        return;
+
+    wxString hint;
+    hint.Printf( _( "(%s to commit anyway.)" ), KeyNameFromKeyCode( MD_CTRL + PSEUDO_WXK_CLICK ) );
+
+    ROUTER_STATUS_VIEW_ITEM* statusItem = new ROUTER_STATUS_VIEW_ITEM();
+    statusItem->SetMessage( _( "Track violates DRC." ) );
+    statusItem->SetHint( hint );
+    statusItem->SetPosition( frame()->GetToolManager()->GetMousePosition() );
+    view()->AddToPreview( statusItem );
+}
+
+
+int ROUTER_TOOL::CycleRouterMode( const TOOL_EVENT& aEvent )
 {
     // Ignore, Walk around, Shove, Stop and round again (R1); a route in hand is laid again where the cursor is
-    PNS::CycleConflictMode( *m_router, m_endSnapPoint, m_endItem );
-    UpdateMessagePanel();
+    applyModeChange( aEvent );
 
     return 0;
 }
@@ -3112,6 +3160,10 @@ void ROUTER_TOOL::performDragging( int aMode )
 
     bool dragStarted = m_router->StartDragging( m_startSnapPoint, m_startItem, aMode );
 
+    // Until the mouse moves, the drag is where it started: a mode change before then starts it again there
+    m_endSnapPoint = m_startSnapPoint;
+    m_endItem = nullptr;
+
     if( !dragStarted )
     {
         if( !m_router->FailureReason().IsEmpty() )
@@ -3148,27 +3200,9 @@ void ROUTER_TOOL::performDragging( int aMode )
             m_router->Move( m_endSnapPoint, m_endItem );
             updateHeadsUpDrag( isFreeAngle );
 
-            if( PNS::DRAG_ALGO* dragger = m_router->GetDragger() )
-            {
-                bool dragStatus;
-
-                if( dragger->GetForceMarkObstaclesMode( &dragStatus ) )
-                {
-                    view()->ClearPreview();
-
-                    if( !dragStatus )
-                    {
-                        wxString hint;
-                        hint.Printf( _( "(%s to commit anyway.)" ), KeyNameFromKeyCode( MD_CTRL + PSEUDO_WXK_CLICK ) );
-
-                        ROUTER_STATUS_VIEW_ITEM* statusItem = new ROUTER_STATUS_VIEW_ITEM();
-                        statusItem->SetMessage( _( "Track violates DRC." ) );
-                        statusItem->SetHint( hint );
-                        statusItem->SetPosition( frame()->GetToolManager()->GetMousePosition() );
-                        view()->AddToPreview( statusItem );
-                    }
-                }
-            }
+            // The sign of a drag that breaks a rule, as a mode change shows it too
+            view()->ClearPreview();
+            addDragViolationSign();
         }
         else if( evt->IsClick( BUT_LEFT ) || evt->IsAction( &ACTIONS::cursorClick ) )
         {
@@ -3182,17 +3216,12 @@ void ROUTER_TOOL::performDragging( int aMode )
         {
             m_menu->ShowContextMenu( selection() );
         }
-        else if( evt->IsAction( &PCB_ACTIONS::cycleRouterMode ) )
+        else if( isModeChange( *evt ) )
         {
-            // Shift+R while sliding: the drag starts again from where it was started, in the next mode, and comes
-            // back to the cursor (R2, #517)
-            PNS::CycleConflictMode( *m_router, m_endSnapPoint, m_endItem );
-            UpdateMessagePanel();
-
-            if( !m_router->RoutingInProgress() )
+            // Shift+R or a mode from the menu while sliding: the drag starts again from where it was started, in the
+            // new mode, and comes back to the cursor (R2, #517); one that cannot start again ends as Esc ends it
+            if( !changeModeWhileDragging( *evt, isFreeAngle ) )
                 break;
-
-            updateHeadsUpDrag( isFreeAngle );
         }
         else if( evt->IsCancelInteractive() || evt->IsAction( &PCB_ACTIONS::cancelCurrentItem ) || evt->IsActivate() )
         {
@@ -3791,7 +3820,10 @@ int ROUTER_TOOL::InlineDrag( const TOOL_EVENT& aEvent )
     BOX2D viewAreaD = getView()->GetGAL()->GetVisibleWorldExtents();
     m_router->SetVisibleViewArea( BOX2ISafe( viewAreaD ) );
 
-    // Send an initial movement to prime the collision detection
+    // Send an initial movement to prime the collision detection. Until the mouse moves the drag is there, so a mode
+    // change before then starts it again there
+    m_endSnapPoint = p;
+    m_endItem = nullptr;
     m_router->Move( p, nullptr );
 
     // The drag line for a track, corner or via (the router's drag state; a part's drag has the move lines)
@@ -3942,24 +3974,22 @@ int ROUTER_TOOL::InlineDrag( const TOOL_EVENT& aEvent )
             for( PAD* pad : freePads )
                 view()->Hide( pad, true );
 
-            if( PNS::DRAG_ALGO* dragger = m_router->GetDragger() )
+            // The sign of a drag that breaks a rule, as a mode change shows it too; a move carried on has none
+            if( !handOver )
+                addDragViolationSign();
+        }
+        else if( !handOver && footprints.empty() && !blockDrag && isModeChange( *evt ) )
+        {
+            // Shift+R or a mode from the menu while sliding a track or via: the drag starts again from where it was
+            // started, in the new mode, and comes back to the cursor (R2, #517); one that cannot start again ends as
+            // Esc ends it. A move carried on keeps Shift+R's own meaning (below), and a part's drag is left as it is.
+            if( !changeModeWhileDragging( *evt, isFreeAngleDrag ) )
             {
-                bool dragStatus;
+                if( wasLocked )
+                    item->SetLocked( true );
 
-                if( dragger->GetForceMarkObstaclesMode( &dragStatus ) )
-                {
-                    if( !dragStatus && !handOver )
-                    {
-                        wxString hint;
-                        hint.Printf( _( "(%s to commit anyway.)" ), KeyNameFromKeyCode( MD_CTRL + PSEUDO_WXK_CLICK ) );
-
-                        ROUTER_STATUS_VIEW_ITEM* statusItem = new ROUTER_STATUS_VIEW_ITEM();
-                        statusItem->SetMessage( _( "Track violates DRC." ) );
-                        statusItem->SetHint( hint );
-                        statusItem->SetPosition( frame()->GetToolManager()->GetMousePosition() );
-                        view()->AddToPreview( statusItem );
-                    }
-                }
+                hasMultidragCancelled = true;
+                break;
             }
         }
         else if( hasMouseMoved

@@ -66,6 +66,7 @@ foreach( scenario subnet pair miter )
     kicad_add_ui_test( ui_route_keys_two_${scenario} case_route_keys_two.py --scenario ${scenario} )
 endforeach()
 kicad_add_ui_test( ui_route_drag_heads_up     case_route_drag_heads_up.py )
+kicad_add_ui_test( ui_route_inline_drag_mode  case_route_inline_drag_mode.py )
 kicad_add_ui_test( ui_positional_reannotate    case_positional_reannotate.py )
 kicad_add_ui_test( ui_rules_editor             case_rules_editor.py )
 # the rules editor case opens the editor twice and drives forty steps, one more than a case of one dialog does

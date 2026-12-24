@@ -45,6 +45,7 @@
 #include <router/pns_drag_algo.h>
 #include <router/pns_item.h>
 #include <router/pns_kicad_iface.h>
+#include <router/pns_multi_dragger.h>
 #include <router/pns_node.h>
 #include <router/pns_router.h>
 #include <router/pns_routing_settings.h>
@@ -557,19 +558,13 @@ const char* modeName( PNS::CONFLICT_MODE aMode )
 } // namespace
 
 
-BOOST_FIXTURE_TEST_SUITE( PnsModeCycleWhileDragging, HEADS_UP_DRAG_FIXTURE )
-
-
-/**
- * R2 (#517): Shift+R while sliding a track starts the drag again from where it was started, in the next mode, and takes
- * it back to the cursor: what it puts down is what a drag started in that mode puts down at the same point.
- */
-BOOST_AUTO_TEST_CASE( ADragSwitchedToAModeEqualsADragStartedInIt )
+namespace
 {
-    const VECTOR2I grab( mm( 20 ), mm( 10 ) );
-    const VECTOR2I cursor( mm( 20 ), mm( 16 ) ); // onto the OTHER track at 16 mm
-
-    auto startIn = [&]( PNS::CONFLICT_MODE aMode )
+struct MODE_CYCLE_FIXTURE : public HEADS_UP_DRAG_FIXTURE
+{
+    /// Start a drag of the board items from the grab point in the mode, and take it to the cursor
+    void startIn( PNS::CONFLICT_MODE aMode, const std::vector<BOARD_ITEM*>& aItems, const VECTOR2I& aGrab,
+                  int aDragMode, const VECTOR2I& aCursor )
     {
         if( m_router.RoutingInProgress() )
             m_router.StopRouting();
@@ -578,39 +573,130 @@ BOOST_AUTO_TEST_CASE( ADragSwitchedToAModeEqualsADragStartedInIt )
         m_router.ClearWorld();
         m_router.SyncWorld();
 
-        PNS::ITEM* segment = m_router.GetWorld()->FindItemByParent( m_track );
-        BOOST_REQUIRE( segment );
-        BOOST_REQUIRE( m_router.StartDragging( grab, segment, PNS::DM_ANY ) );
-        m_router.Move( cursor, nullptr );
-    };
+        PNS::ITEM_SET items;
 
-    std::map<PNS::CONFLICT_MODE, std::set<COPPER>> startedIn;
+        for( BOARD_ITEM* item : aItems )
+        {
+            PNS::ITEM* routerItem = m_router.GetWorld()->FindItemByParent( item );
+            BOOST_REQUIRE( routerItem );
+            items.Add( routerItem );
+        }
 
-    for( PNS::CONFLICT_MODE mode : PNS::CONFLICT_MODE_CYCLE )
-    {
-        startIn( mode );
-        startedIn[mode] = draggedCopper( m_router );
+        BOOST_REQUIRE( m_router.StartDragging( aGrab, items, aDragMode ) );
+        m_router.Move( aCursor, nullptr );
     }
 
-    // The modes put down different copper here, so the comparisons below can tell them apart
-    BOOST_REQUIRE( startedIn[PNS::CONFLICT_MODE::SHOVE] != startedIn[PNS::CONFLICT_MODE::WALK_AROUND] );
-    BOOST_REQUIRE( startedIn[PNS::CONFLICT_MODE::SHOVE] != startedIn[PNS::CONFLICT_MODE::IGNORE_OBSTACLES] );
-
-    for( PNS::CONFLICT_MODE from : PNS::CONFLICT_MODE_CYCLE )
+    /**
+     * Round the whole cycle from each mode: each press must put down what a drag started in that mode puts down, with
+     * the dragger in the mode set. The modes named in @a aDiffering must put down different copper here, so that the
+     * comparisons can tell them apart.
+     */
+    void checkEachPress( const std::vector<BOARD_ITEM*>& aItems, const VECTOR2I& aGrab, int aDragMode,
+                         const VECTOR2I& aCursor, const std::vector<PNS::CONFLICT_MODE>& aDiffering )
     {
-        startIn( from );
+        std::map<PNS::CONFLICT_MODE, std::set<COPPER>> startedIn;
 
-        // Round the whole cycle, each press against the drag a drag started in that mode would be
-        for( size_t press = 0; press < PNS::CONFLICT_MODE_CYCLE.size(); press++ )
+        for( PNS::CONFLICT_MODE mode : PNS::CONFLICT_MODE_CYCLE )
         {
-            const PNS::CONFLICT_MODE now = PNS::CycleConflictMode( m_router, cursor, nullptr );
+            startIn( mode, aItems, aGrab, aDragMode, aCursor );
+            startedIn[mode] = draggedCopper( m_router );
+        }
 
-            BOOST_TEST_INFO( "from " << modeName( from ) << " to " << modeName( now ) );
-            BOOST_REQUIRE( m_router.RoutingInProgress() );
-            BOOST_CHECK( m_router.GetDragger()->CurrentMode() == m_settings.Mode() );
-            BOOST_CHECK( draggedCopper( m_router ) == startedIn[now] );
+        for( size_t ii = 0; ii < aDiffering.size(); ii++ )
+        {
+            for( size_t jj = ii + 1; jj < aDiffering.size(); jj++ )
+            {
+                BOOST_TEST_INFO( modeName( aDiffering[ii] ) << " against " << modeName( aDiffering[jj] ) );
+                BOOST_REQUIRE( startedIn[aDiffering[ii]] != startedIn[aDiffering[jj]] );
+            }
+        }
+
+        for( PNS::CONFLICT_MODE from : PNS::CONFLICT_MODE_CYCLE )
+        {
+            startIn( from, aItems, aGrab, aDragMode, aCursor );
+
+            for( size_t press = 0; press < PNS::CONFLICT_MODE_CYCLE.size(); press++ )
+            {
+                const PNS::CONFLICT_MODE now = PNS::CycleConflictMode( m_router, aCursor, nullptr );
+
+                BOOST_TEST_INFO( "from " << modeName( from ) << " to " << modeName( now ) );
+                BOOST_REQUIRE( m_router.RoutingInProgress() );
+                BOOST_CHECK( m_router.GetDragger()->CurrentMode() == m_settings.Mode() );
+                BOOST_CHECK( draggedCopper( m_router ) == startedIn[now] );
+            }
         }
     }
+};
+} // namespace
+
+
+BOOST_FIXTURE_TEST_SUITE( PnsModeCycleWhileDragging, MODE_CYCLE_FIXTURE )
+
+
+/**
+ * R2 (#517): Shift+R while sliding a track starts the drag again from where it was started, in the next mode, and takes
+ * it back to the cursor: what it puts down is what a drag started in that mode puts down at the same point.
+ */
+BOOST_AUTO_TEST_CASE( ADragSwitchedToAModeEqualsADragStartedInIt )
+{
+    // Onto the OTHER track at 16 mm
+    checkEachPress(
+            { m_track }, VECTOR2I( mm( 20 ), mm( 10 ) ), PNS::DM_ANY, VECTOR2I( mm( 20 ), mm( 16 ) ),
+            { PNS::CONFLICT_MODE::IGNORE_OBSTACLES, PNS::CONFLICT_MODE::WALK_AROUND, PNS::CONFLICT_MODE::SHOVE } );
+}
+
+
+/// A via dragged onto another net's track
+BOOST_AUTO_TEST_CASE( AViaDragSwitchedToAModeEqualsAViaDragStartedInIt )
+{
+    NETINFO_ITEM* net = new NETINFO_ITEM( m_board.get(), wxT( "THROUGH" ), 7 );
+    m_board->Add( net );
+
+    addTrack( VECTOR2I( mm( 100 ), mm( 70 ) ), VECTOR2I( mm( 120 ), mm( 70 ) ), net );
+
+    PCB_TRACK* back = addTrack( VECTOR2I( mm( 120 ), mm( 70 ) ), VECTOR2I( mm( 140 ), mm( 70 ) ), net );
+    back->SetLayer( B_Cu );
+
+    PCB_VIA* via = new PCB_VIA( m_board.get() );
+    via->SetPosition( VECTOR2I( mm( 120 ), mm( 70 ) ) );
+    via->SetLayerPair( F_Cu, B_Cu );
+    via->SetWidth( PADSTACK::ALL_LAYERS, mm( 0.6 ) );
+    via->SetDrill( mm( 0.3 ) );
+    via->SetNet( net );
+    m_board->Add( via );
+
+    addTrack( VECTOR2I( mm( 125 ), mm( 60 ) ), VECTOR2I( mm( 125 ), mm( 80 ) ), m_board->FindNet( wxT( "OTHER" ) ) );
+
+    checkEachPress( { via }, via->GetPosition(), PNS::DM_VIA, VECTOR2I( mm( 125 ), mm( 72 ) ),
+                    { PNS::CONFLICT_MODE::IGNORE_OBSTACLES, PNS::CONFLICT_MODE::SHOVE } );
+}
+
+
+/// Both tracks of a coupled pair, which the router drags together (MULTI_DRAGGER), onto another net's track
+BOOST_AUTO_TEST_CASE( ACoupledPairsDragSwitchedToAModeEqualsOneStartedInIt )
+{
+    std::vector<BOARD_ITEM*> tracks;
+
+    for( int side = 0; side < 2; side++ )
+    {
+        NETINFO_ITEM* net = new NETINFO_ITEM( m_board.get(), side ? wxT( "CPL_N" ) : wxT( "CPL_P" ), 8 + side );
+        m_board->Add( net );
+
+        PCB_TRACK* track = addTrack( VECTOR2I( mm( 100 ), mm( 90 + 0.5 * side ) ),
+                                     VECTOR2I( mm( 140 ), mm( 90 + 0.5 * side ) ), net );
+        track->SetWidth( mm( 0.2 ) );
+        tracks.push_back( track );
+    }
+
+    addTrack( VECTOR2I( mm( 110 ), mm( 95 ) ), VECTOR2I( mm( 130 ), mm( 95 ) ), m_board->FindNet( wxT( "OTHER" ) ) );
+    m_settings.SetKeepDPCouplingWhenDragging( true );
+
+    startIn( PNS::CONFLICT_MODE::SHOVE, { tracks.front() }, VECTOR2I( mm( 120 ), mm( 90 ) ), PNS::DM_ANY,
+             VECTOR2I( mm( 120 ), mm( 95 ) ) );
+    BOOST_REQUIRE( dynamic_cast<PNS::MULTI_DRAGGER*>( m_router.GetDragger() ) );
+
+    checkEachPress( { tracks.front() }, VECTOR2I( mm( 120 ), mm( 90 ) ), PNS::DM_ANY, VECTOR2I( mm( 120 ), mm( 95 ) ),
+                    { PNS::CONFLICT_MODE::IGNORE_OBSTACLES, PNS::CONFLICT_MODE::SHOVE } );
 }
 
 
@@ -626,28 +712,14 @@ BOOST_AUTO_TEST_CASE( ACornerDragStartsAgainFromTheCornerItHeld )
     const VECTOR2I corner( mm( 110 ), mm( 30 ) );
     const VECTOR2I cursor( mm( 113 ), mm( 27 ) );
 
-    auto startIn = [&]( PNS::CONFLICT_MODE aMode )
-    {
-        if( m_router.RoutingInProgress() )
-            m_router.StopRouting();
 
-        PNS::SetConflictMode( m_settings, aMode );
-        m_router.ClearWorld();
-        m_router.SyncWorld();
-
-        PNS::ITEM* segment = m_router.GetWorld()->FindItemByParent( first );
-        BOOST_REQUIRE( segment );
-        BOOST_REQUIRE( m_router.StartDragging( corner, segment, PNS::DM_CORNER ) );
-        m_router.Move( cursor, nullptr );
-    };
-
-    startIn( PNS::CONFLICT_MODE::WALK_AROUND );
+    startIn( PNS::CONFLICT_MODE::WALK_AROUND, { first }, corner, PNS::DM_CORNER, cursor );
     const std::set<COPPER> startedInWalkAround = draggedCopper( m_router );
 
     // The corner went to the cursor, and the far ends stayed
     BOOST_REQUIRE( !startedInWalkAround.empty() );
 
-    startIn( PNS::CONFLICT_MODE::SHOVE );
+    startIn( PNS::CONFLICT_MODE::SHOVE, { first }, corner, PNS::DM_CORNER, cursor );
 
     for( int press = 0; press < 3; press++ )
         PNS::CycleConflictMode( m_router, cursor, nullptr );
