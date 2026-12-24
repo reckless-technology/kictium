@@ -748,9 +748,12 @@ bool ROUTER::finishByWayRound( const VECTOR2I& aTarget, ITEM* aTargetItem )
 
     placer->KeepPosture();
 
+    m_finishWaysLaid = 0;
+
     // Lay the route to the target in one way; its length if it got there
     auto layTo = [&]( const WAY& aWay ) -> std::optional<long long>
     {
+        m_finishWaysLaid++;
         settings.SetMode( aWay.mode );
         placer->RestorePosture();
 

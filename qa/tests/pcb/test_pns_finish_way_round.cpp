@@ -200,6 +200,11 @@ BOOST_AUTO_TEST_CASE( ATargetBehindOneObstacle )
         BOOST_TEST_INFO( "mode " << static_cast<int>( mode ) );
         startRoute( mode );
         BOOST_REQUIRE( finish() );
+
+        // Shove and Walk around reach it in their own mode, so no other way is tried
+        if( mode == PNS::CONFLICT_MODE::SHOVE || mode == PNS::CONFLICT_MODE::WALK_AROUND )
+            BOOST_CHECK_LE( m_router.FinishWaysLaid(), 3 ); // its two postures, and one laid again to be fixed
+
         checkRoutedLegallyTo( target );
         BOOST_CHECK( PNS::ConflictModeOf( m_settings ) == mode );
     }
