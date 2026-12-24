@@ -360,8 +360,11 @@ the session. Stage 2: draws the clearance boundary of the obstacles near the cur
 *Done when:* stage 1 has a key test and a view test; stage 2 has a test of the boundary set for a fixture and its
 redraw time on a large board is measured and stated. Stage 1 is built (#516): `Ctrl+W` in a route flips, for the rest
 of the session, whether the route in hand (its tracks and vias) shows its clearance outline, starting from what the
-display option shows; items being dragged keep to the option (`ShowsClearance`). The view test is qa_pcb's
-`RouteClearanceKey`, the key test the UI case `ui_route_clearance_key`.
+display option shows; items being dragged keep to the option (`ShowsClearance`). A press that lands back on what the
+option shows clears the choice, so the option decides again. The choice is kept with the routing settings' session
+choices, since the router's interface is made anew each time the tool starts. `P` `T` and the toolbar's button run
+the same action, so in a route they flip the outline too. The view test is qa_pcb's `RouteClearanceKey`, the key test
+the UI case `ui_route_clearance_key`.
 
 **R14. A live count for the rules the router does not enforce.** While routing, the heads-up display shows the
 violations the route in hand would add for the rules enabled for the online check, at the pace of the check, not of

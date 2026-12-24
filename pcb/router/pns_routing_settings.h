@@ -182,6 +182,14 @@ public:
     /// Whether GetFixAllSegments() is a choice made for this session and not the stored setting.
     bool IsFixAllSegmentsSessionChoice() const { return m_sessionFixAllSegments.has_value(); }
 
+    /**
+     * Ctrl+W in a route (R7, #516): whether the route in hand shows its clearance outline, for the rest of the
+     * session; unset, the display option decides. Kept here, beside the look-ahead's session choice, because the
+     * router's interface is made anew each time the router tool starts, and nothing is stored.
+     */
+    std::optional<bool> RouteClearanceChoice() const { return m_sessionRouteClearance; }
+    void                SetRouteClearanceChoice( std::optional<bool> aChoice ) { m_sessionRouteClearance = aChoice; }
+
     bool GetRestrictAngles() const { return m_restrictAngles; }
     void SetRestrictAngles( bool aEnable ) { m_restrictAngles = aEnable; }
 
@@ -219,6 +227,7 @@ private:
 
     /// Not a parameter: never stored, never loaded
     std::optional<bool> m_sessionFixAllSegments;
+    std::optional<bool> m_sessionRouteClearance; ///< RouteClearanceChoice()
     bool                m_restrictAngles;
     bool                m_keepDPCouplingWhenDragging;
 

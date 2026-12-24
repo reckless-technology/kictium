@@ -28,6 +28,8 @@
 
 #include <pcbnew_settings.h>
 #include <router/pns_kicad_iface.h>
+#include <router/pns_router.h>
+#include <router/pns_routing_settings.h>
 
 BOOST_AUTO_TEST_SUITE( RouteClearanceKey )
 
@@ -83,17 +85,51 @@ BOOST_AUTO_TEST_CASE( TheKeysChoiceDecidesForTheRouteInHandOnly )
 }
 
 
-BOOST_AUTO_TEST_CASE( TheInterfaceKeepsTheChoiceForTheSession )
+BOOST_AUTO_TEST_CASE( APressFlipsTheRouteAndTwoPressesGiveTheOptionBack )
 {
-    PNS_KICAD_IFACE iface;
+    for( int option = DO_NOT_SHOW_CLEARANCE; option <= SHOW_WITH_VIA_ALWAYS; option++ )
+    {
+        BOOST_TEST_INFO( "option " << option );
 
-    BOOST_CHECK( !iface.IsRouteClearanceShown() );
+        const std::optional<bool> once = NextRouteClearanceChoice( option, std::nullopt );
+        const std::optional<bool> twice = NextRouteClearanceChoice( option, once );
 
-    iface.SetRouteClearanceShown( false );
-    BOOST_CHECK( iface.IsRouteClearanceShown() == std::optional<bool>( false ) );
+        // One press: the route's track the other way from the option
+        BOOST_CHECK_EQUAL( ShowsClearance( option, once, true, false, false ),
+                           !ShowsClearance( option, std::nullopt, true, false, false ) );
 
-    iface.SetRouteClearanceShown( true );
-    BOOST_CHECK( iface.IsRouteClearanceShown() == std::optional<bool>( true ) );
+        // Two: the option decides again, for a track and for a via, routed or dragged
+        BOOST_CHECK( !twice );
+
+        for( bool isVia : { false, true } )
+        {
+            for( bool isEdit : { false, true } )
+            {
+                BOOST_CHECK_EQUAL( ShowsClearance( option, twice, !isVia, isVia, isEdit ),
+                                   ShowsClearance( option, std::nullopt, !isVia, isVia, isEdit ) );
+            }
+        }
+    }
+}
+
+
+/// The choice is kept with the routing settings, which the router tool's Reset loads into the router it makes anew
+BOOST_AUTO_TEST_CASE( TheChoiceOutlivesTheRouterMadeAnew )
+{
+    PNS::ROUTING_SETTINGS settings( nullptr, "" );
+
+    {
+        PNS::ROUTER first;
+        first.LoadSettings( &settings );
+        first.Settings().SetRouteClearanceChoice(
+                NextRouteClearanceChoice( SHOW_WHILE_ROUTING, first.Settings().RouteClearanceChoice() ) );
+    }
+
+    PNS::ROUTER second;
+    second.LoadSettings( &settings );
+
+    BOOST_CHECK( second.Settings().RouteClearanceChoice() == std::optional<bool>( false ) );
+    BOOST_CHECK( !ShowsClearance( SHOW_WHILE_ROUTING, second.Settings().RouteClearanceChoice(), true, false, false ) );
 }
 
 

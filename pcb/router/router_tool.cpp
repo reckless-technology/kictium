@@ -2114,10 +2114,11 @@ void ROUTER_TOOL::performRouting( VECTOR2D aStartPosition )
         {
             // Ctrl+W in the route, as in Altium: the clearance outline of the route in hand on or off for the session
             // (R7, #516), from whatever the display option showed. It no longer fixes the route as a click does.
-            const bool isShown = m_iface->IsRouteClearanceShown().value_or( ShowsClearance(
-                    frame()->GetPcbNewSettings()->m_Display.m_TrackClearance, std::nullopt, true, false, false ) );
+            // P T and the toolbar's button run the same action, so in a route they flip the outline too.
+            PNS::ROUTING_SETTINGS& settings = m_router->Settings();
 
-            m_iface->SetRouteClearanceShown( !isShown );
+            settings.SetRouteClearanceChoice( NextRouteClearanceChoice(
+                    frame()->GetPcbNewSettings()->m_Display.m_TrackClearance, settings.RouteClearanceChoice() ) );
             m_router->Move( m_endSnapPoint, m_endItem );
         }
         else if( evt->IsClick( BUT_LEFT ) || evt->IsAction( &ACTIONS::cursorClick ) || evt->IsDrag( BUT_LEFT ) )
