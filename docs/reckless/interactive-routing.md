@@ -121,7 +121,10 @@ hand is placed again on each press (a test on the router with a fixed cursor).
 **R2. The mode cycle works while sliding.** `Shift+R` during a drag of a track or via restarts the drag from its
 origin in the new mode with the cursor where it is. *Done when:* a drag started in Shove and switched to Walk around
 gives the same result as a drag started in Walk around to the same point (a router-level test), and the heads-up
-display says the mode while dragging (R3).
+display says the mode while dragging (R3). Built so (#517): the router keeps where a drag of a track or via started,
+what it holds and how, and a press stops the drag, with nothing of it committed, starts it again there in the new mode
+and takes it to the cursor; the test goes round the whole cycle from each mode and checks each press against a drag
+started in that mode. A drag of a footprint or block is not started again.
 
 ### 4.2 The heads-up display and the in-route keys
 
@@ -406,7 +409,9 @@ of range; a skew is judged only where DRC compares the pair's two members (the r
 no other net), and otherwise shown with its limits and no verdict; a skew rule DRC ignores gives none. Two things the
 line does not see: copper that the commit's loop removal takes away (a path being replaced, a stub left dangling) is
 counted until the commit, and a rule on a net chain alone shows no verdict, since the tuner derives each net's share
-of it only while tuning. (#519)
+of it only while tuning. Two approximations, both small: a pair's estimate to its pad takes the straight line from the
+first member's head for both members, and in looking for a third net under a skew rule one item stands for each net.
+(#519)
 
 **R16. Tuning target from a picked net or pair.** *Done when:* the tuner's settings take a target from a clicked
 net and a test covers it.

@@ -3182,6 +3182,18 @@ void ROUTER_TOOL::performDragging( int aMode )
         {
             m_menu->ShowContextMenu( selection() );
         }
+        else if( evt->IsAction( &PCB_ACTIONS::cycleRouterMode ) )
+        {
+            // Shift+R while sliding: the drag starts again from where it was started, in the next mode, and comes
+            // back to the cursor (R2, #517)
+            PNS::CycleConflictMode( *m_router, m_endSnapPoint, m_endItem );
+            UpdateMessagePanel();
+
+            if( !m_router->RoutingInProgress() )
+                break;
+
+            updateHeadsUpDrag( isFreeAngle );
+        }
         else if( evt->IsCancelInteractive() || evt->IsAction( &PCB_ACTIONS::cancelCurrentItem ) || evt->IsActivate() )
         {
             if( evt->IsCancelInteractive() && !m_startItem )

@@ -332,6 +332,9 @@ bool ROUTER::StartDragging( const VECTOR2I& aP, ITEM_SET aStartItems, int aDragM
 
     if( m_dragger->Start( aP, aStartItems ) )
     {
+        m_dragOrigin = aP;
+        m_dragItems = aStartItems;
+        m_dragMode = aDragMode;
         return true;
     }
     else
@@ -561,6 +564,22 @@ bool ROUTER::StartRouting( const VECTOR2I& aP, ITEM* aStartItem, int aLayer, con
 
 bool ROUTER::LayRouteAgain( const VECTOR2I& aP, ITEM* aEndItem )
 {
+    if( m_state == DRAG_SEGMENT && m_dragger )
+    {
+        // The dragger takes its mode when it starts, so the drag starts again from its origin, with nothing of it
+        // committed, and comes back to the point in the mode now set: as a drag started in that mode would be
+        const VECTOR2I origin = m_dragOrigin;
+        const ITEM_SET items = m_dragItems;
+        const int      mode = m_dragMode;
+
+        StopRouting();
+
+        if( !StartDragging( origin, items, mode ) )
+            return false;
+
+        return Move( aP, aEndItem );
+    }
+
     if( m_state != ROUTE_TRACK || !m_placer )
         return false;
 

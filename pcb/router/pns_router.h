@@ -201,7 +201,8 @@ public:
 
     /**
      * Lay the route in hand again for the point, from its last fixed point, as a route started there would be: for a
-     * change of mode to show without a mouse move (#515). Nothing while no route is being laid.
+     * change of mode to show without a mouse move (#515). A drag of a track or via is started again from where it was
+     * started, in the mode now set, and taken to the point (#517). Nothing while neither is in hand.
      */
     bool LayRouteAgain( const VECTOR2I& aP, ITEM* aEndItem );
     bool Finish();
@@ -351,6 +352,11 @@ private:
     std::unique_ptr<DRAG_ALGO>      m_dragger;
     std::unique_ptr<SHOVE>          m_shove;
     std::vector<PNS::ITEM*>         m_leaderSegments;
+
+    /// Where the drag in hand was started, what it holds and how, so that it can be started again (#517)
+    VECTOR2I m_dragOrigin;
+    ITEM_SET m_dragItems;
+    int      m_dragMode = 0;
 
     ROUTER_IFACE* m_iface;
 
