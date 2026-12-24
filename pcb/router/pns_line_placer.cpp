@@ -1486,6 +1486,19 @@ bool LINE_PLACER::Move( const VECTOR2I& aP, ITEM* aEndItem )
     if( isOwnStep )
         BeginStep();
 
+    // Inside the step, so that a step taken back puts the route back as it was laid before (as SetLayer() lays it again)
+    if( m_isForgettingUnfixedPart )
+    {
+        m_isForgettingUnfixedPart = false;
+        m_p_start = m_currentStart;
+        m_direction = m_initial_direction;
+        m_mouseTrailTracer.Clear();
+        m_head.Line().Clear();
+        m_tail.Line().Clear();
+        m_head.RemoveVia();
+        m_tail.RemoveVia();
+    }
+
     LINE current;
     int  eiDepth = -1;
 

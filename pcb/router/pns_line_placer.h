@@ -220,6 +220,9 @@ public:
      */
     void FlipPosture() override;
 
+    /// The next Move() lays the part that is not fixed again from the last fixed point (PLACEMENT_ALGO)
+    void ForgetUnfixedPart() override { m_isForgettingUnfixedPart = !m_idle && !m_chainedPlacement; }
+
     /**
      * Perform on-the-fly update of the width, via diameter & drill size from a settings class.
      *
@@ -391,6 +394,7 @@ private:
 
     bool m_idle;
     bool m_chainedPlacement;
+    bool m_isForgettingUnfixedPart = false; ///< the next Move() lays the unfixed part again (ForgetUnfixedPart)
     bool m_orthoMode;
     bool m_placementCorrect;
 

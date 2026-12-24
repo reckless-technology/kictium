@@ -559,6 +559,16 @@ bool ROUTER::StartRouting( const VECTOR2I& aP, ITEM* aStartItem, int aLayer, con
 }
 
 
+bool ROUTER::LayRouteAgain( const VECTOR2I& aP, ITEM* aEndItem )
+{
+    if( m_state != ROUTE_TRACK || !m_placer )
+        return false;
+
+    m_placer->ForgetUnfixedPart();
+    return Move( aP, aEndItem );
+}
+
+
 bool ROUTER::Move( const VECTOR2I& aP, ITEM* endItem )
 {
     MOVE_DEADLINE::SCOPE step = startStep();

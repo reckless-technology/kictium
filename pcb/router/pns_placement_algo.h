@@ -131,6 +131,12 @@ public:
     virtual void FlipPosture() {}
 
     /**
+     * Forget how the part of the route that is not fixed was laid, so that the next Move() lays it again from the last
+     * fixed point as a route started there would be laid: a change of the router's mode then shows at once (#515).
+     */
+    virtual void ForgetUnfixedPart() {}
+
+    /**
      * Perform on-the-fly update of the width, via diameter & drill size from
      * a settings class. Used to dynamically change these parameters as
      * the track is routed.
