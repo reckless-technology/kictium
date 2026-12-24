@@ -326,124 +326,53 @@ class SchedulingDelay:
 
 class ThreadStates:
     """
-    What the editor's threads were doing while a move waited (#998). Every SAMPLE_INTERVAL, on a thread of its own, it
-    reads each thread's state, faults and running time (stat, schedstat), and, for the interface thread and any thread
-    asleep in the kernel uninterruptibly, the kernel function it waits in and the system call it is in (wchan,
-    syscall); and the pressure and memory events of the case's own control group. It reads nothing that takes the
-    process's address-space lock (never maps or smaps), so that the watch is not the contention it looks for.
-    RECKLESS_UI_THREAD_STATES=0 turns it off, for runs that compare its cost.
+    What the editor's threads were doing while a move waited (#998). thread_states.py samples them every 10 ms as a
+    process of its own, so that its reads never hold this interpreter's lock while the harness sends the moves whose
+    waits it measures: each thread's state, faults and running time, the kernel function and system call the interface
+    thread (and any thread asleep uninterruptibly) waits in, and the pressure and memory events of the editor's control
+    group. It reads nothing that takes the editor's address-space lock. The sampler is ended by its own handle when the
+    block ends, however it ends, and hands its samples back then. RECKLESS_UI_THREAD_STATES=0 turns it off.
 
-    report() says it for an interval: the interface thread's states in order, each other thread that ran over a
-    millisecond, slept uninterruptibly or faulted, and how the group's pressure and memory events moved.
+    report() says it for an interval: the interface thread's states in order, then each other thread that ran over a
+    millisecond, slept uninterruptibly or faulted, with those that began or ended within the interval marked so.
     """
-
-    SAMPLE_INTERVAL = 0.010
 
     def __init__( self, pid ):
         self.pid = pid
         self.samples = []
-        self.is_running = False
-        self.thread = None
-        self.cgroup = self._cgroup_directory( pid )
-
-    @staticmethod
-    def _read( path ):
-        try:
-            with open( path, 'r' ) as handle:
-                return handle.read().strip()
-        except OSError:
-            return None
-
-    @classmethod
-    def _cgroup_directory( cls, pid ):
-        text = cls._read( '/proc/%d/cgroup' % pid ) or ''
-
-        for line in text.splitlines():
-            if line.startswith( '0::' ):
-                directory = '/sys/fs/cgroup' + line[3:]
-                return directory if os.path.isdir( directory ) else None
-
-        return None
-
-    def _thread( self, tid ):
-        """( name, state, minor faults, major faults, nanoseconds run, wchan, syscall ), or None if it is gone."""
-        base = '/proc/%d/task/%s/' % ( self.pid, tid )
-        stat = self._read( base + 'stat' )
-
-        if not stat or ')' not in stat:
-            return None
-
-        name = stat[stat.find( '(' ) + 1:stat.rfind( ')' )]
-        rest = stat[stat.rfind( ')' ) + 2:].split()
-        schedstat = ( self._read( base + 'schedstat' ) or '0' ).split()
-
-        try:
-            state, minor, major, run = rest[0], int( rest[7] ), int( rest[9] ), int( schedstat[0] )
-        except ( IndexError, ValueError ):
-            return None
-
-        wchan = syscall = None
-
-        if tid == str( self.pid ) or state == 'D':
-            wchan = self._read( base + 'wchan' )
-            syscall = ( self._read( base + 'syscall' ) or '' ).split( ' ' )[0] or None
-
-        return ( name, state, minor, major, run, wchan, syscall )
-
-    def _group( self ):
-        """The group's pressure totals (microseconds) and its memory 'high' and 'max' events, by name."""
-        values = {}
-
-        if not self.cgroup:
-            return values
-
-        for resource in ( 'memory', 'io', 'cpu' ):
-            for line in ( self._read( '%s/%s.pressure' % ( self.cgroup, resource ) ) or '' ).splitlines():
-                kind = line.split( ' ', 1 )[0]
-                found = re.search( r'total=(\d+)', line )
-
-                if found:
-                    values['%s %s' % ( resource, kind )] = int( found.group( 1 ) )
-
-        for line in ( self._read( '%s/memory.events' % self.cgroup ) or '' ).splitlines():
-            name, _, count = line.partition( ' ' )
-
-            if name in ( 'high', 'max' ) and count.isdigit():
-                values['memory.events ' + name] = int( count )
-
-        return values
-
-    def _sample_loop( self ):
-        while self.is_running:
-            try:
-                tasks = os.listdir( '/proc/%d/task' % self.pid )
-            except OSError:
-                break
-
-            threads = {}
-
-            for tid in tasks:
-                values = self._thread( tid )
-
-                if values:
-                    threads[tid] = values
-
-            self.samples.append( ( time.monotonic_ns(), threads, self._group() ) )
-            time.sleep( self.SAMPLE_INTERVAL )
+        self.process = None
+        self.output = None
 
     def __enter__( self ):
-        if os.environ.get( 'RECKLESS_UI_THREAD_STATES', '1' ) != '0' and os.path.isdir( '/proc/%d/task' % self.pid ):
-            self.is_running = True
-            self.thread = threading.Thread( target = self._sample_loop, daemon = True )
-            self.thread.start()
+        if os.environ.get( 'RECKLESS_UI_THREAD_STATES', '1' ) == '0' or not os.path.isdir( '/proc/%d/task' % self.pid ):
+            return self
 
+        handle, self.output = tempfile.mkstemp( prefix = 'thread-states-', suffix = '.json' )
+        os.close( handle )
+        sampler = os.path.join( os.path.dirname( os.path.abspath( __file__ ) ), 'thread_states.py' )
+        self.process = subprocess.Popen( [ sys.executable, sampler, str( self.pid ), self.output ],
+                                         preexec_fn = die_with_harness() )
         return self
 
     def __exit__( self, exc_type, exc, traceback ):
-        self.is_running = False
+        if not self.process:
+            return
 
-        if self.thread:
-            self.thread.join()
+        try:
+            self.process.terminate()
+            self.process.wait( 10 )
+
+            with open( self.output, 'r' ) as handle:
+                self.samples = json.load( handle )
+        except ( subprocess.TimeoutExpired, OSError, ValueError ):
+            self.samples = []
+        finally:
+            _stop_process( self.process )
+
+            try:
+                os.unlink( self.output )
+            except OSError:
+                pass
 
     def report( self, start, end ):
         """What the threads did from start to end (monotonic nanoseconds), widened by a sample at each side."""
@@ -471,22 +400,29 @@ class ThreadStates:
 
         parts = [ 'interface thread: ' + ', '.join( '%s x%d' % ( label, count ) for label, count in runs ) ]
 
-        before, after = window[0][1], window[-1][1]
+        # Every thread seen in the window, from its first sample in it to its last: one that was not in the first
+        # sample began within it (its figures count from its start), one that is not in the last ended within it
+        seen = {}
 
-        for tid, values in sorted( after.items() ):
-            old = before.get( tid )
+        for _, threads, _ in window:
+            for tid, values in threads.items():
+                seen.setdefault( tid, [ values, values, [] ] )[1] = values
 
-            if not old:
-                continue
+                if values[1] == 'D':
+                    seen[tid][2].append( '%s %s' % ( values[5], values[6] ) )
 
-            ran = ( values[4] - old[4] ) / 1e6
-            minor, major = values[2] - old[2], values[3] - old[3]
-            blocked = [ '%s %s' % ( threads[tid][5], threads[tid][6] ) for _, threads, _ in window
-                        if tid in threads and threads[tid][1] == 'D' ]
+        for tid, ( earliest, latest, blocked ) in sorted( seen.items(), key = lambda entry: int( entry[0] ) ):
+            began = tid not in window[0][1]
+            ended = tid not in window[-1][1]
+            base = [ 0 ] * 5 if began else earliest
+            ran = ( latest[4] - base[4] ) / 1e6
+            minor, major = latest[2] - base[2], latest[3] - base[3]
 
-            if ran > 1.0 or major or blocked or ( tid == main and minor ):
-                parts.append( '%s %s: ran %.1f ms, faults %d minor %d major%s' % (
-                        tid, values[0], ran, minor, major,
+            if ran > 1.0 or major or blocked or began or ended or ( tid == main and minor ):
+                when = ' (began and ended in it)' if began and ended else ' (began in it)' if began else \
+                       ' (ended in it, last figures)' if ended else ''
+                parts.append( '%s %s%s: ran %.1f ms, faults %d minor %d major%s' % (
+                        tid, latest[0], when, ran, minor, major,
                         ', uninterruptible in ' + '; '.join( sorted( set( blocked ) ) ) if blocked else '' ) )
 
         group_before, group_after = window[0][2], window[-1][2]
