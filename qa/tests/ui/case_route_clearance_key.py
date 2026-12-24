@@ -31,11 +31,12 @@ sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
 import kicad_ui_harness as harness
 
-START = ( 700, 990 )
-HEAD = ( 780, 990 )
+# Free canvas between the board's pads and its long track (the track is at y 811, the canvas ends near y 870)
+START = ( 450, 760 )
+HEAD = ( 560, 760 )
 # The route's head and the space round it, where its outline is drawn
-HEAD_REGION = ( 660, 950, 170, 80 )
-BOARD_REGION = ( 600, 900, 300, 180 )
+HEAD_REGION = ( 410, 725, 200, 70 )
+BOARD_REGION = ( 300, 700, 450, 160 )
 
 
 def start_route( session ):
