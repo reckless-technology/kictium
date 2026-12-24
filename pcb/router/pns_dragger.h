@@ -134,6 +134,9 @@ public:
 
     PNS::DRAG_MODE Mode() const override;
 
+    /// The mode read when the drag started: a drag of one item keeps it to its end
+    PNS_MODE CurrentMode() const override { return m_currentMode; }
+
     bool GetForceMarkObstaclesMode( bool* aDragStatus ) const override
     {
         *aDragStatus = m_dragStatus;

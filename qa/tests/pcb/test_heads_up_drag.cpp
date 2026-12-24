@@ -477,4 +477,27 @@ BOOST_AUTO_TEST_CASE( TwoTracksHighlightingACollisionAreNotPutDown )
 }
 
 
+/**
+ * Shift+R during a drag stores another mode, which a drag of one track keeps out of until the next drag (#517), while
+ * a drag of several reads it at its next step: the line says the mode each drag is in, not the one stored (#515).
+ */
+BOOST_AUTO_TEST_CASE( TheLineSaysTheModeTheDragIsIn )
+{
+    startDrag( PNS::RM_Shove, PNS::DM_ANY );
+    m_settings.SetMode( PNS::RM_Walkaround );
+    BOOST_CHECK( moveTo( VECTOR2I( mm( 20 ), mm( 13 ) ) ).routerMode == HEADS_UP_ROUTER_MODE::SHOVE );
+    m_router.StopRouting();
+
+    startDragOf( m_busTracks, VECTOR2I( mm( 20 ), mm( 40 ) ), PNS::RM_Shove, PNS::DM_ANY );
+    m_settings.SetMode( PNS::RM_Walkaround );
+    BOOST_CHECK( moveTo( VECTOR2I( mm( 20 ), mm( 43 ) ) ).routerMode == HEADS_UP_ROUTER_MODE::WALK_AROUND );
+    m_router.StopRouting();
+
+    // Highlighting with violations allowed is Ignore obstacles
+    startDrag( PNS::RM_MarkObstacles, PNS::DM_ANY );
+    m_settings.SetAllowDRCViolations( true );
+    BOOST_CHECK( moveTo( VECTOR2I( mm( 20 ), mm( 13 ) ) ).routerMode == HEADS_UP_ROUTER_MODE::IGNORE_OBSTACLES );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()

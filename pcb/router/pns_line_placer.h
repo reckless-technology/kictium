@@ -221,7 +221,7 @@ public:
     void FlipPosture() override;
 
     /// The next Move() lays the part that is not fixed again from the last fixed point (PLACEMENT_ALGO)
-    void ForgetUnfixedPart() override { m_isForgettingUnfixedPart = !m_idle && !m_chainedPlacement; }
+    void ForgetUnfixedPart() override { m_isForgettingUnfixedPart = !m_idle; }
 
     /**
      * Perform on-the-fly update of the width, via diameter & drill size from a settings class.
@@ -395,8 +395,18 @@ private:
     bool m_idle;
     bool m_chainedPlacement;
     bool m_isForgettingUnfixedPart = false; ///< the next Move() lays the unfixed part again (ForgetUnfixedPart)
-    bool m_orthoMode;
-    bool m_placementCorrect;
+
+    /// The direction, the mouse trail and the node as Start(), FixRoute() and UnfixRoute() leave them at the last
+    /// fixed point, which ForgetUnfixedPart() lays the unfixed part again from
+    void               keepFixStart();
+    DIRECTION_45       m_directionAtFixStart;
+    MOUSE_TRAIL_TRACER m_trailAtFixStart;
+    NODE*              m_nodeAtFixStart = nullptr;
+
+    /// The node each fixed stage began from (m_fixedTail's stages, in order): what a Backspace returns to, in any mode
+    std::vector<NODE*> m_stageBases;
+    bool               m_orthoMode;
+    bool               m_placementCorrect;
 
     FIXED_TAIL         m_fixedTail;
     MOUSE_TRAIL_TRACER m_mouseTrailTracer;

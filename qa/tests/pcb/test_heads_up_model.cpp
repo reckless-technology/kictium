@@ -267,6 +267,15 @@ BOOST_AUTO_TEST_CASE( TheDragSaysWhatItHoldsHowItTreatsCollisionsAndWhetherItCan
 
     // The router's mode, unless the drag is free-angle or was forced to highlight collisions
     BOOST_CHECK( HeadsUpDragRouterMode( PNS::RM_Shove, false, false ) == HEADS_UP_ROUTER_MODE::SHOVE );
+
+    // Highlighting by its mode with violations allowed is Ignore obstacles, free angle or not; the flag means nothing
+    // to the other modes, nor to a drag forced to highlight in them
+    BOOST_CHECK( HeadsUpDragRouterMode( PNS::RM_MarkObstacles, false, false, true )
+                 == HEADS_UP_ROUTER_MODE::IGNORE_OBSTACLES );
+    BOOST_CHECK( HeadsUpDragRouterMode( PNS::RM_MarkObstacles, true, false, true )
+                 == HEADS_UP_ROUTER_MODE::IGNORE_OBSTACLES );
+    BOOST_CHECK( HeadsUpDragRouterMode( PNS::RM_Shove, false, true, true )
+                 == HEADS_UP_ROUTER_MODE::HIGHLIGHT_COLLISIONS );
     BOOST_CHECK( HeadsUpDragRouterMode( PNS::RM_Walkaround, false, false ) == HEADS_UP_ROUTER_MODE::WALK_AROUND );
     BOOST_CHECK( HeadsUpDragRouterMode( PNS::RM_MarkObstacles, false, false )
                  == HEADS_UP_ROUTER_MODE::HIGHLIGHT_COLLISIONS );

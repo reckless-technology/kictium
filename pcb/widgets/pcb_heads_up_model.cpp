@@ -255,8 +255,13 @@ HEADS_UP_DRAG_ITEM HeadsUpDragItem( int aDragMode )
 }
 
 
-HEADS_UP_ROUTER_MODE HeadsUpDragRouterMode( PNS::PNS_MODE aMode, bool aIsFreeAngle, bool aIsOnlyHighlighting )
+HEADS_UP_ROUTER_MODE HeadsUpDragRouterMode( PNS::PNS_MODE aMode, bool aIsFreeAngle, bool aIsOnlyHighlighting,
+                                            bool aAreViolationsAllowed )
 {
+    // Violations are allowed only to highlighting by its mode, and then the drag goes down where it collides
+    if( aMode == PNS::RM_MarkObstacles && aAreViolationsAllowed )
+        return HEADS_UP_ROUTER_MODE::IGNORE_OBSTACLES;
+
     if( aIsFreeAngle || aIsOnlyHighlighting )
         return HEADS_UP_ROUTER_MODE::HIGHLIGHT_COLLISIONS;
 
@@ -272,7 +277,8 @@ HEADS_UP_ROUTER_MODE HeadsUpDragRouterMode( PNS::PNS_MODE aMode, bool aIsFreeAng
 HEADS_UP_DRAG_RESULT HeadsUpDragResult( HEADS_UP_DRAGGER aDragger, bool aIsDragLegal, bool aIsColliding, bool aIsForced,
                                         HEADS_UP_ROUTER_MODE aMode, bool aAreViolationsAllowed )
 {
-    const bool isOnlyHighlighting = aMode == HEADS_UP_ROUTER_MODE::HIGHLIGHT_COLLISIONS;
+    const bool isOnlyHighlighting =
+            aMode == HEADS_UP_ROUTER_MODE::HIGHLIGHT_COLLISIONS || aMode == HEADS_UP_ROUTER_MODE::IGNORE_OBSTACLES;
 
     // A legal status is committed where it is, colliding or not
     if( aIsDragLegal )
@@ -314,7 +320,9 @@ std::optional<HEADS_UP_DRAG> HeadsUpDragFromRouter( PNS::ROUTER& aRouter, bool a
     HEADS_UP_DRAG drag;
     drag.item = isSeveral ? HEADS_UP_DRAG_ITEM::SEVERAL : HeadsUpDragItem( dragger->Mode() );
     drag.isFreeAngle = aIsFreeAngle && !isSeveral;
-    drag.routerMode = HeadsUpDragRouterMode( aRouter.Settings().Mode(), drag.isFreeAngle, isForced );
+    // The dragger's own mode: one track's drag keeps the mode it started in when Shift+R stores another (R2)
+    drag.routerMode = HeadsUpDragRouterMode( dragger->CurrentMode(), drag.isFreeAngle, isForced,
+                                             aRouter.Settings().AllowDRCViolations() );
 
     // Whether the copper drawn collides: asked only of a legal status, which is committed whether it collides or not
     bool isColliding = false;
@@ -481,6 +489,7 @@ std::vector<wxString> BuildHeadsUpDragLines( const HEADS_UP_DRAG& aDrag, EDA_UNI
     case HEADS_UP_ROUTER_MODE::WALK_AROUND: mode = _( "Walk around" ); break;
     case HEADS_UP_ROUTER_MODE::SHOVE: mode = _( "Shove" ); break;
     case HEADS_UP_ROUTER_MODE::HIGHLIGHT_COLLISIONS: mode = _( "Highlight collisions" ); break;
+    case HEADS_UP_ROUTER_MODE::IGNORE_OBSTACLES: mode = _( "Ignore obstacles" ); break;
     }
 
     wxString result;
