@@ -778,7 +778,10 @@ bool ROUTER::finishByWayRound( const VECTOR2I& aTarget, ITEM* aTargetItem )
 
         long long length = 0;
 
-        for( ITEM* item : placer->Traces().CItems() )
+        // Traces() gives a set by value: it is held here, since a range-for would free it before its first item
+        const ITEM_SET traces = placer->Traces();
+
+        for( ITEM* item : traces.CItems() )
         {
             if( const LINE* line = dynamic_cast<const LINE*>( item ) )
                 length += line->CLine().Length();
