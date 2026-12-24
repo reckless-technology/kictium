@@ -24,6 +24,7 @@
 
 #include <map>
 #include <memory>
+#include <optional>
 #include <set>
 #include <unordered_set>
 #include <unordered_map>
@@ -171,6 +172,17 @@ protected:
     int        m_startLayer; // The starting layer, in PNS layer coordinates
 };
 
+/**
+ * Whether the router draws an item's clearance outline (R7, #516): as the display option says, except that the route in
+ * hand (its tracks and vias, not items being dragged) follows Ctrl+W's choice once one is made.
+ *
+ * @param aOption the display option, a TRACK_CLEARANCE_MODE.
+ * @param aRouteChoice Ctrl+W's choice for the session, unset until the key is first pressed.
+ * @param aIsEdit the item is being dragged, not routed.
+ */
+bool ShowsClearance( int aOption, std::optional<bool> aRouteChoice, bool aIsTrack, bool aIsVia, bool aIsEdit );
+
+
 class PNS_KICAD_IFACE : public PNS_KICAD_IFACE_BASE
 {
 public:
@@ -210,6 +222,13 @@ public:
      * the undo step keeps in place of how the router found it. Consumed by Commit().
      */
     void SetFootprintUndoImages( std::map<FOOTPRINT*, std::unique_ptr<FOOTPRINT>> aImages );
+
+    /**
+     * Ctrl+W in a route (R7, #516): the clearance outline of the route in hand shown or not for the rest of the
+     * session, whatever the display option says. Unset, the option decides.
+     */
+    void                SetRouteClearanceShown( std::optional<bool> aIsShown ) { m_isRouteClearanceShown = aIsShown; }
+    std::optional<bool> IsRouteClearanceShown() const { return m_isRouteClearanceShown; }
 
     /**
      * A net's length and delay as DRC will measure them once the route in hand is committed (#519): \a aBoardItems,
@@ -256,6 +275,7 @@ protected:
 
     PCB_TOOL_BASE*                m_tool;
     std::unique_ptr<BOARD_COMMIT> m_commit;
+    std::optional<bool>           m_isRouteClearanceShown; ///< SetRouteClearanceShown()
     int                           m_commitFlags;
 };
 

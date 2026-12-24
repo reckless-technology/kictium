@@ -35,6 +35,7 @@ using namespace std::placeholders;
 #include <tool/action_manager.h>
 #include <board.h>
 #include <board_design_settings.h>
+#include <pcbnew_settings.h>
 #include <board_item.h>
 #include <netclass.h>
 #include <netinfo.h>
@@ -2109,8 +2110,17 @@ void ROUTER_TOOL::performRouting( VECTOR2D aStartPosition )
                 frame()->ShowInfoBarError( m_router->FailureReason(), true );
             }
         }
-        else if( evt->IsClick( BUT_LEFT ) || evt->IsAction( &ACTIONS::cursorClick ) || evt->IsDrag( BUT_LEFT )
-                 || evt->IsAction( &PCB_ACTIONS::routeSingleTrack ) )
+        else if( evt->IsAction( &PCB_ACTIONS::routeSingleTrack ) )
+        {
+            // Ctrl+W in the route, as in Altium: the clearance outline of the route in hand on or off for the session
+            // (R7, #516), from whatever the display option showed. It no longer fixes the route as a click does.
+            const bool isShown = m_iface->IsRouteClearanceShown().value_or( ShowsClearance(
+                    frame()->GetPcbNewSettings()->m_Display.m_TrackClearance, std::nullopt, true, false, false ) );
+
+            m_iface->SetRouteClearanceShown( !isShown );
+            m_router->Move( m_endSnapPoint, m_endItem );
+        }
+        else if( evt->IsClick( BUT_LEFT ) || evt->IsAction( &ACTIONS::cursorClick ) || evt->IsDrag( BUT_LEFT ) )
         {
             updateEndItem( *evt );
             bool       needLayerSwitch = m_router->IsPlacingVia();
