@@ -52,17 +52,22 @@ HUD_REGION = ( 38, 110, 620, 240 )
 # (pcb/widgets/pcb_heads_up.cpp)
 ROW_PIXELS = 16.3
 
+# Every line of the display starts at its left edge, so its text is measured in a strip that wide, clear of the board
+# beside the panel (whose pads are as light as the text)
+TEXT_STRIP = 100
+
 TRIMMED = re.compile( r' (\d+)x(\d+) \d+x\d+\+(\d+)\+(\d+) ' )
 
 
 def text_bottom( session, picture ):
     """
     How far down the picture of the display its text reaches, in pixels: the lowest row of the text, which is light on
-    a dark panel over a dark canvas and dark on a light one.
+    a dark panel over a dark canvas and dark on a light one, in the strip at the panel's left where every line starts.
     """
     corner = float( session._run( [ 'convert', picture, '-crop', '4x4+2+2', '-colorspace', 'gray', '-format',
                                     '%[fx:mean]', 'info:' ] ).stdout.decode().strip() )
-    command = [ 'convert', picture, '-colorspace', 'gray' ]
+    command = [ 'convert', picture, '-crop', '%dx%d+0+0' % ( TEXT_STRIP, HUD_REGION[3] ), '+repage', '-colorspace',
+                'gray' ]
 
     if corner > 0.5:
         command.append( '-negate' )
