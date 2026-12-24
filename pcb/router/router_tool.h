@@ -23,9 +23,14 @@
 #ifndef __ROUTER_TOOL_H
 #define __ROUTER_TOOL_H
 
+#include <optional>
+#include <vector>
+
 #include "pns_tool_base.h"
 #include <board_design_settings.h>
+#include <core/minoptmax.h>
 
+class BOARD_CONNECTED_ITEM;
 class NETINFO_ITEM;
 class PCB_SELECTION_TOOL;
 class PCB_VIA;
@@ -137,6 +142,9 @@ private:
     /// route is over. Reads the router and keeps nothing of it.
     void updateHeadsUpRoute();
 
+    /// Find the net's items on the board and the rules the tuner would take for it, and for a pair its other net (#519)
+    void measureNetForHeadsUp( NETINFO_ITEM* aNet, bool aIsDiffPair );
+
     /**
      * Tell the heads-up display what the router's drag is doing: what it holds, its kind and mode, whether it can be
      * put down, and the dragged net's length as the drag has it now; or nothing when the router is not dragging.
@@ -200,9 +208,17 @@ private:
     /// The net length is said in the heads-up display's routing line; Shift+G while routing flips it, for the session
     bool m_isLengthGaugeShown = true;
 
-    /// The net the heads-up display last measured, and its length before this route: found once per net, not per move
-    NETINFO_ITEM* m_measuredNet = nullptr;
-    long long     m_measuredNetLength = 0;
+    /// The net the heads-up display last measured, its items on the board and its rules: found once per net, not per
+    /// move. A pair's other net and its items, and the pair's skew rule, beside it (#519).
+    NETINFO_ITEM*                      m_measuredNet = nullptr;
+    std::vector<BOARD_CONNECTED_ITEM*> m_measuredNetItems;
+    long long                          m_measuredNetLength = 0; ///< the net on the board, as DRC measures it
+    std::optional<MINOPTMAX<int>>      m_measuredLengthLimits;
+    bool                               m_isMeasuredLengthTimeDomain = false;
+    NETINFO_ITEM*                      m_measuredCoupledNet = nullptr;
+    std::vector<BOARD_CONNECTED_ITEM*> m_measuredCoupledItems;
+    std::optional<MINOPTMAX<int>>      m_measuredSkewLimits;
+    bool                               m_isMeasuredSkewTimeDomain = false;
 
     /// The net a drag holds and its length on the board before the drag, for the drag line: found once per drag
     NETINFO_ITEM* m_draggedNet = nullptr;

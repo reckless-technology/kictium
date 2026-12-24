@@ -192,6 +192,24 @@ public:
                             LENGTH_DELAY_DOMAIN_OPT    aDomain = LENGTH_DELAY_DOMAIN_OPT::NO_DELAY_DETAIL,
                             LENGTH_DELAY_ITEM_DETAILS* aPerItemLengthDelays = nullptr ) const;
 
+    /// How DRC's length check measures a net, and so how the routing line does too (#519)
+    static constexpr PATH_OPTIMISATIONS NET_LENGTH_OPTIMISATIONS = { .OptimiseVias = true,
+                                                                     .MergeTracks = true,
+                                                                     .OptimiseTracesInPads = true,
+                                                                     .InferViaInPad = false };
+
+    /**
+     * A net's length and delay as DRC's length check measures them: every one of \a aItems, whatever its branches,
+     * with NET_LENGTH_OPTIMISATIONS and the delay worked out.  TotalLength() and TotalDelay() of the result are the
+     * figures DRC judges against a length rule.
+     */
+    LENGTH_DELAY_STATS CalculateNetLength( std::vector<LENGTH_DELAY_CALCULATION_ITEM>& aItems ) const
+    {
+        return CalculateLengthDetails( aItems, NET_LENGTH_OPTIMISATIONS, nullptr, nullptr,
+                                       LENGTH_DELAY_LAYER_OPT::NO_LAYER_DETAIL,
+                                       LENGTH_DELAY_DOMAIN_OPT::WITH_DELAY_DETAIL );
+    }
+
     /**
   * Gets the propagation delay for the given shape line chain
   *

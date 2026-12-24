@@ -3143,6 +3143,84 @@ void PNS_KICAD_IFACE_BASE::AddItem( PNS::ITEM* aItem [[maybe_unused]] )
 }
 
 
+LENGTH_DELAY_STATS PNS_KICAD_IFACE::MeasureNetWithRoute( const std::vector<BOARD_CONNECTED_ITEM*>& aBoardItems,
+                                                         PNS::NODE* aNode, const PNS::ITEM_SET& aTraces,
+                                                         PNS::NET_HANDLE aNet )
+{
+    LENGTH_DELAY_CALCULATION*                  calculation = m_board->GetLengthCalculation();
+    std::vector<LENGTH_DELAY_CALCULATION_ITEM> items;
+    std::vector<std::unique_ptr<BOARD_ITEM>>   made;
+    std::set<const BOARD_ITEM*>                removedParents;
+    PNS::NODE::ITEM_VECTOR                     removed;
+    PNS::NODE::ITEM_VECTOR                     added;
+
+    if( aNode )
+        aNode->GetUpdatedItems( removed, added );
+
+    for( const PNS::ITEM* item : removed )
+    {
+        if( item->Parent() )
+            removedParents.insert( item->Parent() );
+    }
+
+    for( BOARD_CONNECTED_ITEM* item : aBoardItems )
+    {
+        if( !removedParents.count( item ) )
+            items.push_back( calculation->GetLengthCalculationItem( item ) );
+    }
+
+    // The route's copper as the commit will make it
+    auto measureAsBoardItem = [&]( PNS::ITEM* aItem )
+    {
+        if( aItem->Net() != aNet || !aItem->OfKind( PNS::ITEM::SEGMENT_T | PNS::ITEM::ARC_T | PNS::ITEM::VIA_T ) )
+            return;
+
+        BOARD_CONNECTED_ITEM* boardItem = createBoardItem( aItem );
+
+        if( !boardItem )
+            return;
+
+        // A via's span is taken from the lines that meet it, here as in DRC, so it needs no connectivity
+        made.emplace_back( boardItem );
+        items.push_back( calculation->GetLengthCalculationItem( boardItem ) );
+    };
+
+    for( PNS::ITEM* item : added )
+        measureAsBoardItem( item );
+
+    for( PNS::ITEM* item : aTraces.CItems() )
+    {
+        PNS::LINE* line = dynamic_cast<PNS::LINE*>( item );
+
+        if( !line || line->Net() != aNet )
+            continue;
+
+        for( int ii = 0; ii < line->CLine().SegmentCount(); ++ii )
+        {
+            // Each straight run of the trace, as the commit makes a segment of it; arcs come whole
+            if( line->CLine().IsArcSegment( ii ) )
+                continue;
+
+            PNS::SEGMENT segment( *line, line->CLine().CSegment( ii ) );
+            measureAsBoardItem( &segment );
+        }
+
+        for( size_t ii = 0; ii < line->CLine().ArcCount(); ++ii )
+        {
+            PNS::ARC arc( line->CLine().Arc( ii ), aNet );
+            arc.SetWidth( line->Width() );
+            arc.SetLayer( line->Layer() );
+            measureAsBoardItem( &arc );
+        }
+
+        if( line->EndsWithVia() )
+            measureAsBoardItem( &line->Via() );
+    }
+
+    return calculation->CalculateNetLength( items );
+}
+
+
 BOARD_CONNECTED_ITEM* PNS_KICAD_IFACE::createBoardItem( PNS::ITEM* aItem )
 {
     BOARD_CONNECTED_ITEM* newBoardItem = nullptr;

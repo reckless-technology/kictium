@@ -79,7 +79,9 @@ using namespace std::placeholders;
 #include <tools/pcb_actions.h>
 #include <tools/pcb_selection_tool.h>
 #include <board_commit.h>
+#include <generators/pcb_tuning_pattern.h>
 #include <generators/pcb_via_stack.h>
+#include <net_chain_bridging.h>
 #include <tools/drawing_tool.h>
 #include <tools/pcb_grid_helper.h>
 #include <tools/drc_tool.h>
@@ -4282,45 +4284,190 @@ void ROUTER_TOOL::updateHeadsUpRoute()
     else if( currentLayer == sizes.GetLayerBottom() )
         otherLayer = sizes.GetLayerTop();
 
-    // The net as it is on the board, measured once when the net is first seen: a move of the cursor must not walk
-    // every track of the net again. What the route has fixed or moved since it began, and the trace being laid, are
-    // added to it (#218).
-    wxString  netName;
-    long long routedNetLength = 0;
+    // The net's items on the board and its rules, found once when the net is first seen: a move of the cursor must not
+    // walk the board again. Each move measures them with what the route has fixed or moved and the trace being laid,
+    // as DRC will measure the net once the route is committed (#218, #519).
+    wxString                            netName;
+    long long                           routedNetLength = 0;
+    std::optional<HEADS_UP_LENGTH_RULE> lengthRule;
+    std::optional<HEADS_UP_PAIR_SKEW>   pairSkew;
+    const bool                          isDiffPair = m_router->Mode() == PNS::ROUTER_MODE::PNS_MODE_ROUTE_DIFF_PAIR;
 
     if( !m_router->GetCurrentNets().empty() )
     {
         NETINFO_ITEM* net = static_cast<NETINFO_ITEM*>( m_router->GetCurrentNets()[0] );
 
         if( net != m_measuredNet )
-        {
-            m_measuredNet = net;
-            m_measuredNetLength = 0;
+            measureNetForHeadsUp( net, isDiffPair );
 
-            if( std::optional<HEADS_UP_HIGHLIGHT> measured = HeadsUpHighlight( *board(), net->GetNetCode() ) )
-                m_measuredNetLength = measured->length;
-        }
+        PNS::NODE*           node = m_router->Placer()->CurrentNode();
+        const PNS::ITEM_SET& traces = m_router->Placer()->Traces();
+        LENGTH_DELAY_STATS   stats;
 
         netName = net->GetNetname();
-        routedNetLength = m_measuredNetLength
-                          + HeadsUpFixedRouteLength( m_router->Placer()->CurrentNode(), m_router->GetCurrentNets()[0] );
+
+        // Measuring the whole net as DRC does costs about 10 us an item each move (2.5 ms for a 216-item signal net on
+        // the large demo board, 117 ms for its ground), so it is done where a verdict or a pair needs it. Elsewhere the
+        // board's part, measured once, has the route's own copper added to it.
+        if( m_measuredLengthLimits || ( isDiffPair && m_measuredCoupledNet ) )
+        {
+            stats = m_iface->MeasureNetWithRoute( m_measuredNetItems, node, traces, net );
+            routedNetLength = stats.TotalLength();
+        }
+        else
+        {
+            routedNetLength =
+                    m_measuredNetLength + HeadsUpFixedRouteLength( node, net ) + HeadsUpRouteLengths( traces ).laid;
+        }
+
+        if( m_measuredLengthLimits )
+        {
+            // Until the route reaches the pad it is heading for, it is judged on the straight line on to that pad
+            std::optional<long long> toTarget;
+            VECTOR2I                 otherEnd;
+            PNS_LAYER_RANGE          otherEndLayers;
+            PNS::ITEM*               otherEndItem = nullptr;
+            const PNS::LINE*         trace = traces.Size() ? dynamic_cast<const PNS::LINE*>( traces[0] ) : nullptr;
+
+            if( trace && trace->PointCount() > 0
+                && m_router->GetNearestRatnestAnchor( otherEnd, otherEndLayers, otherEndItem ) )
+            {
+                const VECTOR2I head = trace->CPoint( -1 );
+
+                if( m_isMeasuredLengthTimeDomain )
+                {
+                    TUNING_PROFILE_GEOMETRY_CONTEXT context;
+                    context.NetClass = net->GetNetClass();
+                    context.Layer = m_iface->GetBoardLayerFromPNSLayer( trace->Layer() );
+                    context.Width = trace->Width();
+
+                    toTarget = board()->GetLengthCalculation()->CalculatePropagationDelayForShapeLineChain(
+                            SHAPE_LINE_CHAIN( { head, otherEnd } ), context );
+                }
+                else
+                {
+                    toTarget = KiROUND( ( otherEnd - head ).EuclideanNorm() );
+                }
+            }
+
+            lengthRule = HeadsUpLengthRule( *m_measuredLengthLimits, m_isMeasuredLengthTimeDomain,
+                                            m_isMeasuredLengthTimeDomain ? stats.TotalDelay() : stats.TotalLength(),
+                                            toTarget );
+        }
+
+        if( isDiffPair && m_measuredCoupledNet )
+        {
+            const LENGTH_DELAY_STATS coupled =
+                    m_iface->MeasureNetWithRoute( m_measuredCoupledItems, node, traces, m_measuredCoupledNet );
+            const bool isTimeDomain = m_measuredSkewLimits && m_isMeasuredSkewTimeDomain;
+
+            pairSkew = HeadsUpPairSkew( isTimeDomain ? stats.TotalDelay() : stats.TotalLength(),
+                                        isTimeDomain ? coupled.TotalDelay() : coupled.TotalLength(), isTimeDomain,
+                                        m_measuredSkewLimits );
+        }
     }
 
     const BOARD_DESIGN_SETTINGS& bds = board()->GetDesignSettings();
-
-    const bool isDiffPair = m_router->Mode() == PNS::ROUTER_MODE::PNS_MODE_ROUTE_DIFF_PAIR;
 
     // A pair's width and gap come from its own sizes: the net class, the list or the custom pair
     const HEADS_UP_WIDTH_SOURCE widthSource =
             isDiffPair ? HeadsUpWidthSource( bds.UseCustomDiffPairDimensions(), bds.UseNetClassDiffPair() )
                        : HeadsUpWidthSource( bds.UseCustomTrackViaSize(), bds.UseNetClassTrack() );
 
-    frame()->SetHeadsUpRoute( HeadsUpRouteFromRouter(
-            m_router->Settings(), sizes, isDiffPair, widthSource,
-            HeadsUpWidthSource( bds.UseCustomTrackViaSize(), bds.UseNetClassVia() ),
-            board()->GetLayerName( m_iface->GetBoardLayerFromPNSLayer( currentLayer ) ),
-            board()->GetLayerName( m_iface->GetBoardLayerFromPNSLayer( otherLayer ) ), netName, routedNetLength,
-            HeadsUpRouteLengths( m_router->Placer()->Traces() ), m_isLengthGaugeShown ) );
+    HEADS_UP_ROUTE route =
+            HeadsUpRouteFromRouter( m_router->Settings(), sizes, isDiffPair, widthSource,
+                                    HeadsUpWidthSource( bds.UseCustomTrackViaSize(), bds.UseNetClassVia() ),
+                                    board()->GetLayerName( m_iface->GetBoardLayerFromPNSLayer( currentLayer ) ),
+                                    board()->GetLayerName( m_iface->GetBoardLayerFromPNSLayer( otherLayer ) ), netName,
+                                    0, HeadsUpRouteLengths( m_router->Placer()->Traces() ), m_isLengthGaugeShown );
+
+    // Either measure already holds the trace being laid
+    route.netLength = routedNetLength;
+    route.lengthRule = lengthRule;
+    route.pairSkew = pairSkew;
+
+    frame()->SetHeadsUpRoute( route );
+}
+
+
+void ROUTER_TOOL::measureNetForHeadsUp( NETINFO_ITEM* aNet, bool aIsDiffPair )
+{
+    auto itemsOf = [this]( const NETINFO_ITEM* aOfNet )
+    {
+        std::vector<BOARD_CONNECTED_ITEM*> items;
+
+        for( PCB_TRACK* track : board()->Tracks() )
+        {
+            if( track->GetNet() == aOfNet )
+                items.push_back( track );
+        }
+
+        for( FOOTPRINT* footprint : board()->Footprints() )
+        {
+            for( PAD* pad : footprint->Pads() )
+            {
+                if( pad->GetNet() == aOfNet )
+                    items.push_back( pad );
+            }
+        }
+
+        return items;
+    };
+
+    auto bridging = [this]( const wxString& aNetChain, double* aDelayOut ) -> long long
+    {
+        auto [length, delay] = BoardChainBridging( board(), aNetChain );
+
+        if( aDelayOut )
+            *aDelayOut = delay;
+
+        return static_cast<long long>( length );
+    };
+
+    m_measuredNet = aNet;
+    m_measuredNetItems = itemsOf( aNet );
+    m_measuredNetLength = 0;
+
+    if( std::optional<HEADS_UP_HIGHLIGHT> measured = HeadsUpHighlight( *board(), aNet->GetNetCode() ) )
+        m_measuredNetLength = measured->length;
+
+    m_measuredLengthLimits.reset();
+    m_isMeasuredLengthTimeDomain = false;
+    m_measuredCoupledNet = nullptr;
+    m_measuredCoupledItems.clear();
+    m_measuredSkewLimits.reset();
+    m_isMeasuredSkewTimeDomain = false;
+
+    // The rules as the tuner takes them, from an item of the net as a new tuning pattern would
+    if( m_measuredNetItems.empty() )
+        return;
+
+    const PCB_TUNING_PATTERN::RULE_TARGET target = PCB_TUNING_PATTERN::EvaluateRuleTarget(
+            m_measuredNetItems.front(), aIsDiffPair ? LENGTH_TUNING_MODE::DIFF_PAIR : LENGTH_TUNING_MODE::SINGLE,
+            bridging );
+
+    if( target.length )
+    {
+        m_measuredLengthLimits = target.length;
+        m_isMeasuredLengthTimeDomain = target.isTimeDomain.value_or( false );
+    }
+
+    if( !aIsDiffPair )
+        return;
+
+    m_measuredCoupledNet = board()->DpCoupledNet( aNet );
+
+    if( m_measuredCoupledNet )
+        m_measuredCoupledItems = itemsOf( m_measuredCoupledNet );
+
+    const PCB_TUNING_PATTERN::RULE_TARGET skew = PCB_TUNING_PATTERN::EvaluateRuleTarget(
+            m_measuredNetItems.front(), LENGTH_TUNING_MODE::DIFF_PAIR_SKEW, bridging );
+
+    if( skew.skew )
+    {
+        m_measuredSkewLimits = skew.skew;
+        m_isMeasuredSkewTimeDomain = skew.isTimeDomain.value_or( false );
+    }
 }
 
 

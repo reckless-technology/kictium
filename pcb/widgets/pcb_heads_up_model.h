@@ -26,8 +26,10 @@
 #include <wx/gdicmn.h>
 #include <wx/string.h>
 
+#include <core/minoptmax.h>
 #include <eda_units.h>
 #include <kiid.h>
+#include <length_delay_calculation/length_judgment.h>
 #include <gal/color4d.h>
 #include <geometry/geometry_utils.h>
 #include <layer_ids.h>
@@ -138,6 +140,60 @@ PNS::PNS_OPTIMIZATION_EFFORT NextGlossEffort( PNS::PNS_OPTIMIZATION_EFFORT aEffo
  */
 HEADS_UP_WIDTH_SOURCE HeadsUpWidthSource( bool aIsCustomSizeInUse, bool aIsNetClassWidthInUse );
 
+/// A rule's limits, as the routing line says them; each absent where the rule sets none
+struct HEADS_UP_LIMITS
+{
+    std::optional<long long> minimum;
+    std::optional<long long> target;
+    std::optional<long long> maximum;
+
+    bool operator==( const HEADS_UP_LIMITS& aOther ) const = default;
+};
+
+/// A rule's limits in the routing line's terms
+HEADS_UP_LIMITS HeadsUpLimits( const MINOPTMAX<int>& aLimits );
+
+/// Where the route's net stands against its length rule (#519)
+struct HEADS_UP_LENGTH_RULE
+{
+    HEADS_UP_LIMITS limits;                   ///< as the tuner takes them from the rules
+    bool            isTimeDomain = false;     ///< the limits and the figures are delays, not lengths
+    long long       routed = 0;               ///< the net as routed, with what is being laid
+    long long       estimated = 0;            ///< routed, and the straight line on to the pad the route is heading for
+    bool            isJudgedOnRouted = false; ///< the route has reached that pad, or has none left to reach
+    LENGTH_JUDGMENT judgment = LENGTH_JUDGMENT::IN_RANGE; ///< as DRC judges, on routed or on the estimate
+
+    bool operator==( const HEADS_UP_LENGTH_RULE& aOther ) const = default;
+};
+
+/**
+ * Judge a route's net against its length rule as DRC will, on the estimate until the route has reached the pad it is
+ * heading for, and on what is routed from then on (#519).
+ *
+ * @param aRouted the net as routed, with what is being laid: a length, or a delay when \a aIsTimeDomain.
+ * @param aToTarget the straight line from the route's end to the pad it is heading for, in the same terms; absent or
+ *                  zero once there is no such pad or the route is on it.
+ */
+HEADS_UP_LENGTH_RULE HeadsUpLengthRule( const MINOPTMAX<int>& aLimits, bool aIsTimeDomain, long long aRouted,
+                                        std::optional<long long> aToTarget );
+
+/// A differential pair's two members and their skew, as the routing line says them (#519)
+struct HEADS_UP_PAIR_SKEW
+{
+    long long                      positive = 0;         ///< the positive member as routed, with what is being laid
+    long long                      negative = 0;         ///< the negative member, likewise
+    long long                      skew = 0;             ///< as DRC computes it: the shorter member less the longer
+    bool                           isTimeDomain = false; ///< the figures and limits are delays, not lengths
+    std::optional<HEADS_UP_LIMITS> limits;               ///< the skew rule's, absent with none
+    SKEW_JUDGMENT                  judgment = SKEW_JUDGMENT::IN_RANGE;
+
+    bool operator==( const HEADS_UP_PAIR_SKEW& aOther ) const = default;
+};
+
+/// A pair's members judged as DRC's skew check judges the shorter against the longer, its reference (#519)
+HEADS_UP_PAIR_SKEW HeadsUpPairSkew( long long aPositive, long long aNegative, bool aIsTimeDomain,
+                                    const std::optional<MINOPTMAX<int>>& aSkewLimits );
+
 /// What the router is doing, as the display's routing line shows it. Read from the router, never kept beside it.
 struct HEADS_UP_ROUTE
 {
@@ -160,6 +216,8 @@ struct HEADS_UP_ROUTE
     bool                  isDiffPair = false;        ///< a differential pair is being routed, which adds its gap
     int                   diffPairGap = 0;           ///< internal units: the gap between the pair's tracks
     HEADS_UP_WIDTH_SOURCE gapSource = HEADS_UP_WIDTH_SOURCE::NET_CLASS; ///< where the pair's gap came from
+    std::optional<HEADS_UP_LENGTH_RULE> lengthRule; ///< the net's length rule, when one applies (#519)
+    std::optional<HEADS_UP_PAIR_SKEW>   pairSkew;   ///< a pair's two members and their skew (#519)
 
     bool operator==( const HEADS_UP_ROUTE& aOther ) const = default;
 };

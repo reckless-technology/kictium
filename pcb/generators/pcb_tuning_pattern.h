@@ -20,8 +20,12 @@
 
 #pragma once
 
+#include <functional>
+#include <optional>
+
 #include <bitmaps.h>
 #include <board.h>
+#include <drc/drc_rule.h>
 #include <pcb_generator.h>
 #include <pcb_track.h>
 #include <geometry/geometry_utils.h>
@@ -144,6 +148,36 @@ public:
 
     static PCB_TUNING_PATTERN* CreateNew( GENERATOR_TOOL* aTool, PCB_BASE_EDIT_FRAME* aFrame,
                                           BOARD_CONNECTED_ITEM* aStartItem, LENGTH_TUNING_MODE aMode );
+
+    /// The targets the design rules set for tuning an item, as a new pattern takes them (#519)
+    struct RULE_TARGET
+    {
+        bool           hasRuleTarget = false; ///< a rule sets a target
+        DRC_CONSTRAINT constraint;            ///< the rule the pattern keeps: the net's length rule, or the skew rule
+
+        /// The net's length limits, in the domain isTimeDomain says (a length or skew mode with a net rule)
+        std::optional<MINOPTMAX<int>> length;
+
+        /// The net chain's limits less its bridging, as delay when isSignalTimeDomain, else as length
+        std::optional<MINOPTMAX<int>> signal;
+        bool                          isSignalTimeDomain = false;
+
+        /// A pair's skew limits (the skew mode), in the domain isTimeDomain says
+        std::optional<MINOPTMAX<int>> skew;
+
+        /// Whether the pattern tunes in the time domain; unset leaves the pattern's default
+        std::optional<bool> isTimeDomain;
+    };
+
+    /// A net chain's bridging length, and through the pointer its delay in internal units
+    using BRIDGING = std::function<long long( const wxString& aNetChain, double* aDelayOut )>;
+
+    /**
+     * The targets the design rules set for tuning \a aStartItem in \a aMode: the block a new pattern applies, which
+     * the routing line shares so that it shows the tuner's target (#519).
+     */
+    static RULE_TARGET EvaluateRuleTarget( BOARD_CONNECTED_ITEM* aStartItem, LENGTH_TUNING_MODE aMode,
+                                           const BRIDGING& aBridging );
 
     void EditStart( GENERATOR_TOOL* aTool, BOARD* aBoard, BOARD_COMMIT* aCommit ) override;
     bool Update( GENERATOR_TOOL* aTool, BOARD* aBoard, BOARD_COMMIT* aCommit ) override;

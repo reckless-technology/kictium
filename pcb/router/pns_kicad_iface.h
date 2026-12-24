@@ -31,6 +31,8 @@
 
 #include "pns_router.h"
 
+#include <length_delay_calculation/length_delay_calculation.h>
+
 class PNS_PCBNEW_RULE_RESOLVER;
 class PNS_PCBNEW_DEBUG_DECORATOR;
 class ROUTER_PREVIEW_ITEM;
@@ -208,6 +210,15 @@ public:
      * the undo step keeps in place of how the router found it. Consumed by Commit().
      */
     void SetFootprintUndoImages( std::map<FOOTPRINT*, std::unique_ptr<FOOTPRINT>> aImages );
+
+    /**
+     * A net's length and delay as DRC will measure them once the route in hand is committed (#519): \a aBoardItems,
+     * the net as it is on the board, less what \a aNode has removed from it, with what the node has added and the
+     * traces being laid. The route's copper is made into board items for the measure, as the commit would make it,
+     * so that it is measured exactly as DRC will measure it.
+     */
+    LENGTH_DELAY_STATS MeasureNetWithRoute( const std::vector<BOARD_CONNECTED_ITEM*>& aBoardItems, PNS::NODE* aNode,
+                                            const PNS::ITEM_SET& aTraces, PNS::NET_HANDLE aNet );
 
 protected:
     BOARD_CONNECTED_ITEM* createBoardItem( PNS::ITEM* aItem );
