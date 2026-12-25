@@ -24,8 +24,10 @@
 #include <wx/ffile.h>
 #include <wx/filename.h>
 #include <wx/log.h>
+#include <wx/utils.h>
 
 #include <atomic>
+#include <filesystem>
 #include <set>
 #include <thread>
 #include <vector>
@@ -150,6 +152,117 @@ BOOST_AUTO_TEST_CASE( DirectoryCleanupLeavesSymlinkTargetAlone )
     BOOST_CHECK_EQUAL( text.ToStdString(), "keep this directory" );
 }
 #endif
+
+
+#ifdef __WINDOWS__
+// A junction needs no privilege to make, unlike a symbolic link, and is what a Windows user is likely to leave behind
+BOOST_AUTO_TEST_CASE( DirectoryCleanupLeavesJunctionTargetAlone )
+{
+    SCOPED_TEMP_PATH outside;
+    BOOST_REQUIRE( outside.MakeDirectory( wxS( "kicad_qa_scoped" ) ) );
+    const wxString sentinel = wxFileName( outside.Path(), wxS( "sentinel" ) ).GetFullPath();
+
+    {
+        wxFFile content( sentinel, wxS( "w" ) );
+        BOOST_REQUIRE( content.IsOpened() );
+        BOOST_REQUIRE( content.Write( wxS( "keep this directory" ) ) );
+    }
+
+    wxString scratchPath;
+    wxString link;
+
+    {
+        SCOPED_TEMP_PATH scratch;
+        BOOST_REQUIRE( scratch.MakeDirectory( wxS( "kicad_qa_scoped" ) ) );
+        scratchPath = scratch.Path();
+        link = wxFileName( scratchPath, wxS( "outside" ) ).GetFullPath();
+
+        const wxString command = wxString::Format( wxS( "cmd /c mklink /J \"%s\" \"%s\"" ), link, outside.Path() );
+        BOOST_REQUIRE_EQUAL( wxExecute( command, wxEXEC_SYNC | wxEXEC_HIDE_CONSOLE ), 0 );
+        BOOST_REQUIRE( wxFileName::FileExists( wxFileName( link, wxS( "sentinel" ) ).GetFullPath() ) );
+    }
+
+    BOOST_CHECK( !wxFileName::Exists( scratchPath, wxFILE_EXISTS_ANY | wxFILE_EXISTS_NO_FOLLOW ) );
+    BOOST_CHECK( wxFileName::DirExists( outside.Path() ) );
+    wxFFile  content( sentinel, wxS( "r" ) );
+    wxString text;
+    BOOST_REQUIRE( content.IsOpened() );
+    BOOST_REQUIRE( content.ReadAll( &text ) );
+    BOOST_CHECK_EQUAL( text.ToStdString(), "keep this directory" );
+}
+#endif
+
+
+// A Git repository's object files are read-only, and a temporary directory may hold one
+BOOST_AUTO_TEST_CASE( RemovesReadOnlyFilesInATreeAndOnItsOwn )
+{
+    namespace fs = std::filesystem;
+
+    wxString directory;
+    wxString file;
+
+    {
+        SCOPED_TEMP_PATH tempDirectory;
+        SCOPED_TEMP_PATH tempFile;
+        BOOST_REQUIRE( tempDirectory.MakeDirectory( wxS( "kicad_qa_scoped" ) ) );
+        BOOST_REQUIRE( tempFile.MakeFile( wxS( "kicad_qa_scoped" ) ) );
+        directory = tempDirectory.Path();
+        file = tempFile.Path();
+
+        const wxString objects = directory + wxS( "/.git/objects/ab" );
+        BOOST_REQUIRE( wxFileName::Mkdir( objects, wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL ) );
+
+        for( const wxString& readOnly : { wxFileName( objects, wxS( "cdef" ) ).GetFullPath(),
+                                          wxFileName( directory, wxS( "top" ) ).GetFullPath(), file } )
+        {
+            {
+                wxFFile content( readOnly, wxS( "w" ) );
+                BOOST_REQUIRE( content.IsOpened() );
+                BOOST_REQUIRE( content.Write( wxS( "read only" ) ) );
+            }
+
+            fs::permissions( ToFsPath( readOnly ),
+                             fs::perms::owner_write | fs::perms::group_write | fs::perms::others_write,
+                             fs::perm_options::remove );
+            BOOST_REQUIRE( !wxFileName::IsFileWritable( readOnly ) );
+        }
+    }
+
+    BOOST_CHECK( !wxFileName::DirExists( directory ) );
+    BOOST_CHECK( !wxFileName::FileExists( file ) );
+}
+
+
+// A path that was never made is empty, and removing it must not reach the working directory or anything else
+BOOST_AUTO_TEST_CASE( NothingMadeRemovesNothing )
+{
+    SCOPED_TEMP_PATH workingDirectory;
+    BOOST_REQUIRE( workingDirectory.MakeDirectory( wxS( "kicad_qa_scoped" ) ) );
+    const wxString sentinel = wxFileName( workingDirectory.Path(), wxS( "sentinel" ) ).GetFullPath();
+
+    {
+        wxFFile content( sentinel, wxS( "w" ) );
+        BOOST_REQUIRE( content.IsOpened() );
+    }
+
+    const wxString previousDirectory = wxGetCwd();
+    BOOST_REQUIRE( wxSetWorkingDirectory( workingDirectory.Path() ) );
+
+    {
+        SCOPED_TEMP_PATH neverMade;
+        BOOST_CHECK( neverMade.Path().IsEmpty() );
+    }
+
+    {
+        wxLogNull        noLog;
+        SCOPED_TEMP_PATH failed;
+        BOOST_CHECK( !failed.MakeDirectory( workingDirectory.Path() + wxS( "/missing/scratch_" ) ) );
+        BOOST_CHECK( failed.Path().IsEmpty() );
+    }
+
+    wxSetWorkingDirectory( previousDirectory );
+    BOOST_CHECK( wxFileName::FileExists( sentinel ) );
+}
 
 
 namespace
