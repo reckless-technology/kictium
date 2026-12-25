@@ -146,6 +146,10 @@ Use only the keyboard and the mouse button, no menus and no toolbar.
 5.12. With no command running, click a track and press `Tab` → the selection widens along the track to its junctions;
       `Tab` again → past them as far as the pads; again → the whole net; again → nothing changes. With nothing
       selected `Tab` does nothing, and the canvas keeps the keyboard focus.
+5.13. Select a 0.2 mm track running close beside a track of another net, where the netclass gives 0.4 mm, and choose
+      Route > Retrace Selected (`U`, `C`) → the track is 0.4 mm and its neighbor has moved aside; one `Ctrl`+`Z`
+      puts both back. Lock the neighbor and retrace again → the track is left as it was and selected, and the info
+      bar says there is no room to push its neighbors aside.
 
 *By design:* the routing line's look-ahead toggle (`1`) is for the session and does not change the stored setting.
 
@@ -281,7 +285,7 @@ See [`rules-editor.md`](rules-editor.md).
 | 2. Mouse and trackpad feel | 8 |
 | 3. Native menus and key equivalents | 8 |
 | 4. Key sequences | 7 |
-| 5. Routing with the keys only (PCB editor, `pic_programmer`) | 11 |
+| 5. Routing with the keys only (PCB editor, `pic_programmer`) | 13 |
 | 6. Views, layers and draw order (PCB editor) | 8 |
 | 7. In-place editing (schematic editor) | 7 |
 | 8. 3D viewer | 8 |
@@ -290,4 +294,4 @@ See [`rules-editor.md`](rules-editor.md).
 | 11. Packaging and installing beside KiCad (*Kictium*) | 6 |
 | 12. About box, notices and version strings (*Kictium*) | 6 |
 | 13. Rules and the design rule check (PCB editor, `pic_programmer`) | 7 |
-| **Total** | **89** |
+| **Total** | **91** |

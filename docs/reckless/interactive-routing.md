@@ -345,6 +345,28 @@ neighbors as Shove would, as one undo step; what cannot be made legal is left an
 test widens a track beside a neighbor and the neighbor moves, a blocked case is reported, and the command sits where
 `altium-style-history.md#pcb-sequences` puts it in the Route menu.
 
+*Built (#522), for single tracks.* Route > Retrace Selected (`U` `C`, `pcb.InteractiveRouter.RetraceSelected`, and in
+the track's right-click menu beside Gloss) is `ROUTER::RetraceSegments`:
+- **What changes.** Each selected segment takes the width the rules give it where it lies, so a rule area or a layer
+  rule gives each part of a track its own width. The width narrows as well as widens. Only the selected segments
+  change.
+- **How.** Consecutive selected segments of one track that take the same width are laid again as one run, with the
+  shove pushing neighbors aside. A run is kept only if the shove leaves it where it was, it still meets what it met
+  at each end, and nothing it laid or moved collides. All kept runs are one commit, one undo step; nothing is
+  committed when nothing changed.
+- **What is left and listed.** These stay as they were and are left selected, and the info bar gives the reason:
+  locked segments, locked neighbors (never pushed), arcs, a run with no room, a run that an earlier run's shove moved
+  (run Retrace Selected again to retrace it where it is now), and a differential pair's members ("part of a
+  differential pair: not retraced"). A pair's width and gap need a re-lay of both members from the center line,
+  which is #1094, with R21.
+
+Checked in Altium Designer 21.7.2 on Windows, 2026-12-24: Retrace Selected is on its Route menu under Gloss Selected,
+with C underlined (`U` `C`). It sets a selected segment to the width rule's preferred width, changes only the selected
+segments, and leaves a segment that cannot fit as it was, with no message. Whether it shoves movable neighbors was not
+seen: the blockers in the check were vias. Kictium shoves them, and selects and explains what it leaves.
+
+Tests: `PnsRetrace` (router level) and the menu tree's `U` `C` row; manual checklist 5.13.
+
 ### 4.9 Live DRC feedback while routing
 
 **Altium.** The router does not let a route cross a clearance boundary in the obstacle-avoiding modes; `Ctrl+W`
@@ -942,7 +964,8 @@ In the order the plan needs them:
 4. The sub-options for loops with vias, antennas and keeping the wider route (R5; the code part is answered, see R5).
 5. What `Ctrl+W` draws while routing: the route's own boundary, the obstacles', or both (R7).
 6. What `Space` and the middle handle do while dragging a segment (R9).
-7. Retrace Selected: what it changes and what it leaves (R8).
+7. Retrace Selected: what it changes and what it leaves (R8), and its letter in the Route menu. Checked 2026-12-24
+   (see R8); whether it shoves movable neighbors is still open.
 8. `Tab` on a selected track (R20): what the first press selects, and how many presses reach the whole net. Built to
    without it (#521); open, not yet checked on screen.
 9. The fanout commands, their options and what they leave on the board (R12).

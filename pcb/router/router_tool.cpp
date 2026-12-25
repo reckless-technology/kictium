@@ -29,6 +29,7 @@
 
 #include <functional>
 #include <iomanip>
+#include <map>
 #include <sstream>
 
 using namespace std::placeholders;
@@ -775,6 +776,7 @@ bool ROUTER_TOOL::Init()
                                                                          } ) );
     menu.AddItem( PCB_ACTIONS::routerAutorouteSelected, notRoutingCond && SELECTION_CONDITIONS::NotEmpty );
     menu.AddItem( PCB_ACTIONS::routerOptimizeSelected, notRoutingCond && SELECTION_CONDITIONS::NotEmpty );
+    menu.AddItem( PCB_ACTIONS::routerRetraceSelected, notRoutingCond && SELECTION_CONDITIONS::NotEmpty );
     menu.AddItem( PCB_ACTIONS::breakTrack, notRoutingCond );
 
     menu.AddItem( PCB_ACTIONS::drag45Degree, notRoutingCond );
@@ -2803,6 +2805,71 @@ int ROUTER_TOOL::OptimizeSelected( const TOOL_EVENT& aEvent [[maybe_unused]] )
 }
 
 
+int ROUTER_TOOL::RetraceSelected( const TOOL_EVENT& aEvent [[maybe_unused]] )
+{
+    PCB_EDIT_FRAME*          frame = getEditFrame<PCB_EDIT_FRAME>();
+    const PCB_SELECTION&     selection = m_toolMgr->GetTool<PCB_SELECTION_TOOL>()->GetSelection();
+    std::vector<BOARD_ITEM*> tracks;
+
+    for( EDA_ITEM* item : selection.GetItemsSortedBySelectionOrder() )
+    {
+        if( item->Type() == PCB_TRACE_T || item->Type() == PCB_ARC_T )
+            tracks.push_back( static_cast<BOARD_ITEM*>( item ) );
+    }
+
+    if( tracks.empty() )
+        return 0;
+
+    m_toolMgr->RunAction( ACTIONS::selectionClear );
+    Activate();
+
+    PNS::NODE*                     world = m_router->GetWorld();
+    std::vector<PNS::LINKED_ITEM*> segments;
+
+    for( BOARD_ITEM* track : tracks )
+    {
+        PNS::ITEM* item = world->FindItemByParent( track );
+
+        if( item && item->OfKind( PNS::ITEM::SEGMENT_T | PNS::ITEM::ARC_T ) )
+            segments.push_back( static_cast<PNS::LINKED_ITEM*>( item ) );
+    }
+
+    const PNS::RETRACE_RESULT result = m_router->RetraceSegments( segments );
+
+    // What could not be made legal is left as it was, and selected, so it can be seen and dealt with by hand; the
+    // info bar says why, by reason
+    using REFUSAL = PNS::RETRACE_RESULT::REFUSAL;
+    std::map<REFUSAL, int> counts;
+
+    for( const auto& [item, why] : result.refused )
+    {
+        m_toolMgr->RunAction<EDA_ITEM*>( ACTIONS::selectItem, item );
+        counts[why]++;
+    }
+
+    if( !counts.empty() )
+    {
+        const std::map<REFUSAL, wxString> reasons = {
+            { REFUSAL::LOCKED, _( "locked" ) },
+            { REFUSAL::ARC, _( "an arc, or in a track with one: not retraced" ) },
+            { REFUSAL::PAIR_MEMBER, _( "part of a differential pair: not retraced" ) },
+            { REFUSAL::MOVED, _( "moved by the retrace of another: run Retrace Selected again" ) },
+            { REFUSAL::NO_ROOM, _( "no room to push their neighbors aside" ) }
+        };
+
+        wxString message = _( "Left as they were and selected:" );
+
+        for( const auto& [why, count] : counts )
+            message += wxString::Format( wxS( " %d %s;" ), count, reasons.at( why ) );
+
+        message.RemoveLast();
+        frame->ShowInfoBarWarning( message + wxS( "." ) );
+    }
+
+    return 0;
+}
+
+
 int ROUTER_TOOL::onSpreadTracksSetDistance( const TOOL_EVENT& aEvent )
 {
     int                     value = m_router->Settings().GetSpreadTracksDistance();
@@ -4698,6 +4765,7 @@ void ROUTER_TOOL::setTransitions()
     Go( &ROUTER_TOOL::RouteSelected, PCB_ACTIONS::routerRouteSelectedFromEnd.MakeEvent() );
     Go( &ROUTER_TOOL::RouteSelected, PCB_ACTIONS::routerAutorouteSelected.MakeEvent() );
     Go( &ROUTER_TOOL::OptimizeSelected, PCB_ACTIONS::routerOptimizeSelected.MakeEvent() );
+    Go( &ROUTER_TOOL::RetraceSelected, PCB_ACTIONS::routerRetraceSelected.MakeEvent() );
     Go( &ROUTER_TOOL::DpDimensionsDialog, PCB_ACTIONS::routerDiffPairDialog.MakeEvent() );
     Go( &ROUTER_TOOL::SettingsDialog, PCB_ACTIONS::routerSettingsDialog.MakeEvent() );
     Go( &ROUTER_TOOL::ChangeRouterMode, PCB_ACTIONS::routerHighlightMode.MakeEvent() );

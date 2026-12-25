@@ -564,7 +564,8 @@ MENU_DEF PcbMenuBar()
               M::Item( 'P', _( "Length Tuning (Differential &Pair)" ), PCB_ACTIONS::tuneDiffPair ),
               M::Item( 'K', _( "S&kew Tuning (Differential Pair)" ), PCB_ACTIONS::tuneSkew ), M::Separator(),
               M::Item( 'L', _( "G&loss Selected" ), PCB_ACTIONS::routerOptimizeSelected ),
-              M::Item( 'C', _( "Spread Tra&cks" ), PCB_ACTIONS::routerSpreadTracks ),
+              M::Item( 'C', _( "Retra&ce Selected" ), PCB_ACTIONS::routerRetraceSelected ),
+              M::Item( 'S', _( "&Spread Tracks" ), PCB_ACTIONS::routerSpreadTracks ),
               M::Submenu( 'U', _( "&Un-Route" ), { M::Item( 'A', _( "&All..." ), PCB_ACTIONS::globalDeletions ) } ),
               M::Separator(), M::Item( 'E', _( "Select Lay&er Pair..." ), PCB_ACTIONS::selectLayerPair ),
               M::Item( 'N', _( "Routing Setti&ngs..." ), PCB_ACTIONS::routerSettingsDialog ) } );

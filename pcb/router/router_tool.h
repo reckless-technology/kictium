@@ -78,6 +78,9 @@ public:
     int MainLoop( const TOOL_EVENT& aEvent );
     int RouteSelected( const TOOL_EVENT& aEvent );
     int OptimizeSelected( const TOOL_EVENT& aEvent );
+
+    /// Retrace Selected (R8, #522): ROUTER::RetraceSegments on the selected tracks, the refused ones left selected
+    int RetraceSelected( const TOOL_EVENT& aEvent );
     int SpreadTracks( const TOOL_EVENT& aEvent );
 
     int  InlineBreakTrack( const TOOL_EVENT& aEvent );

@@ -258,6 +258,7 @@ static std::shared_ptr<CONDITIONAL_MENU> makeRoutingToolsMenu( TOOL_INTERACTIVE*
 
     const SELECTION_CONDITION isOptimizable = SELECTION_CONDITIONS::HasTypes( trackTypes ) && notMovingCondition;
     menu->AddItem( PCB_ACTIONS::routerOptimizeSelected, isOptimizable );
+    menu->AddItem( PCB_ACTIONS::routerRetraceSelected, isOptimizable );
 
     return menu;
 }
