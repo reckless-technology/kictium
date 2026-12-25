@@ -46,6 +46,7 @@ const std::vector<MENU_TREE_ROW>& tableRows()
         { "U R", "pcb.LengthTuner.TuneSingleTrack", true },
         { "U P", "pcb.LengthTuner.TuneDiffPair", true },
         { "U L", "pcb.InteractiveRouter.OptimizeSelected", true },
+        { "U C", "pcb.InteractiveRouter.RetraceSelected", true },
         { "U U A", "pcb.GlobalEdit.globalDeletions", true },
         { "P V", "pcb.InteractiveDrawing.via", true },
         { "P C", "pcb.EditorControl.placeFootprint", true },

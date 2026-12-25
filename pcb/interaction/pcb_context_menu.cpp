@@ -234,6 +234,7 @@ MENU_DEF PcbContextMenu( PCB_EDIT_FRAME* aFrame, PCB_SELECTION_TOOL* aSelectionT
                             M::Item( _( "Route Selected from Other End" ), A::routerRouteSelectedFromEnd ),
                             M::Item( _( "Autoroute Selected" ), A::routerAutorouteSelected ),
                             M::Item( _( "Optimize Selected" ), A::routerOptimizeSelected ),
+                            M::Item( _( "Retrace Selected" ), A::routerRetraceSelected ),
                             M::Item( _( "Regenerate Tuning" ), A::regenerateAllTuning ) } ),
               M::Submenu( _( "Locking" ), anything,
                           { M::Item( _( "Lock" ), A::lock, P::HasUnlockedItems ),

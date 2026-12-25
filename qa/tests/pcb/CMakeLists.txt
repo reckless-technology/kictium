@@ -203,6 +203,7 @@ set( QA_PCBNEW_SRCS
     test_heads_up_length_rule.cpp
     test_route_clearance_key.cpp
     test_pns_finish_way_round.cpp
+    test_pns_retrace.cpp
     test_pns_clearance_cache.cpp
     test_pns_clearance_cache_choice.cpp
     test_pns_shove_lost_via.cpp

@@ -375,6 +375,9 @@ public:
     static TOOL_ACTION routerRouteSelectedFromEnd;
     static TOOL_ACTION routerAutorouteSelected;
     static TOOL_ACTION routerOptimizeSelected;
+
+    /// R8 (#522): the selected tracks laid again at the width the rules give them now, pushing neighbors aside
+    static TOOL_ACTION routerRetraceSelected;
     static TOOL_ACTION routerSpreadTracks;
 
     static TOOL_ACTION cancelCurrentItem;

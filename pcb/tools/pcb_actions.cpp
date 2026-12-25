@@ -4077,6 +4077,15 @@ TOOL_ACTION PCB_ACTIONS::routerOptimizeSelected( TOOL_ACTION_ARGS()
         .Flags( AF_ACTIVATE )
         .Parameter( PNS::PNS_MODE_ROUTE_SINGLE ) );
 
+// No stock key: the Altium-style Route menu reaches it with U C
+TOOL_ACTION PCB_ACTIONS::routerRetraceSelected( TOOL_ACTION_ARGS()
+        .Name( "pcb.InteractiveRouter.RetraceSelected" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Retrace Selected" ) )
+        .Tooltip( _( "Lay the selected tracks again at the width the rules give them now, pushing neighbors aside" ) )
+        .Flags( AF_ACTIVATE )
+        .Parameter( PNS::PNS_MODE_ROUTE_SINGLE ) );
+
 TOOL_ACTION PCB_ACTIONS::cancelCurrentItem( TOOL_ACTION_ARGS()
         .Name( "pcb.InteractiveRouter.CancelCurrentItem" )
         .Scope( AS_GLOBAL )

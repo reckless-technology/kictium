@@ -168,6 +168,29 @@ public:
     }
 };
 
+/// What ROUTER::RetraceSegments did with the segments it was given (R8, #522)
+struct RETRACE_RESULT
+{
+    /// Why a segment was left as it was
+    enum class REFUSAL
+    {
+        LOCKED,      ///< it is locked
+        ARC,         ///< it is an arc, or in a line with one: no arc-aware shove of a widened line yet
+        PAIR_MEMBER, ///< part of a differential pair, whose gap is the pair's (#1094)
+        MOVED,       ///< an earlier run's shove moved it, so it is not the segment that was given; run it again
+        NO_ROOM      ///< no shove made the run legal where it is
+    };
+
+    int retracedRuns = 0;  ///< runs laid again at the width the rules give them
+    int unchangedRuns = 0; ///< runs already at that width
+
+    /// The board items of the segments left as they were, and why.  Board items, not the router's: a router item may
+    /// be replaced by the commit, a board item is updated.
+    std::vector<std::pair<BOARD_ITEM*, REFUSAL>> refused;
+
+    bool HasChanges() const { return retracedRuns > 0; }
+};
+
 class ROUTER
 {
 public:
@@ -233,6 +256,17 @@ public:
     bool                                       ContinueFromEnd( ITEM** aNewStartItem );
     bool FixRoute( const VECTOR2I& aP, ITEM* aItem, bool aForceFinish, bool aForceCommit );
     void BreakSegmentOrArc( ITEM* aItem, const VECTOR2I& aP );
+
+    /**
+     * Retrace Selected (R8, #522): lay @a aSegments again at the width the rules give each of them now, shoving the
+     * neighbors as the shove mode does.  Consecutive given segments of one line that take the same width are one run;
+     * a segment that was not given keeps its width.  Each run is tried on its own branch and kept only if the shove
+     * succeeds, leaves the run where it was, keeps it meeting what it met at each end, and leaves nothing it changed
+     * colliding; a run that fails changes nothing, and a run an earlier run's shove moved is refused as moved.
+     * Locked segments, arcs and a differential pair's members are refused.  Every kept run goes into one commit, one
+     * undo step; with none kept, nothing is committed.  Only while nothing is being routed or dragged.
+     */
+    RETRACE_RESULT RetraceSegments( const std::vector<LINKED_ITEM*>& aSegments );
 
     std::optional<VECTOR2I> UndoLastSegment();
     void                    CommitRouting();

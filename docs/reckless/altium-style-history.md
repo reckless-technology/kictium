@@ -2355,6 +2355,7 @@ they stay reachable from the right-click "Edit Main Fields" submenu, by double-c
 | `U` `I` | Interactive Differential Pair Routing | `InteractiveRouter.DiffPair` | = |
 | `U` `R` / `U` `P` | Interactive Length Tuning / diff pair | `LengthTuner.TuneSingleTrack` / `TuneDiffPair` | = |
 | `U` `L` | Gloss Selected | `InteractiveRouter.OptimizeSelected` | = |
+| `U` `C` | Retrace Selected | `InteractiveRouter.RetraceSelected` | new (#522); Altium's letter, checked on screen; Kictium's Spread Tracks, which Altium lacks, moves to `U` `S` |
 | `U` `U` `A` | Un-Route All | `GlobalEdit.globalDeletions` | = (dialog) |
 | `U` `U` `N` / `C` / `O` | Un-Route net, connection, component | `SelectNet` or `SelectConnection`, then `unrouteSelected` | new (three small composite actions) |
 | `P` `V` | Via | `InteractiveDrawing.via` | = |
