@@ -590,7 +590,9 @@ function( add_pcb_test_group GROUP_NAME FILTER )
         set( BOOST_PARAMS
             --logger=JUNIT,warning,${TEST_NAME}.boost-results.xml:HRF,${LOG_LEVEL} )
     elseif( LOG_LEVEL )
-        set( BOOST_PARAMS --log_level=${LOG_LEVEL} )
+        # To stderr, which is not buffered: a test that runs out its time is killed, and what stdout still held would
+        # be lost, so the last line printed is the case it was in (#1089)
+        set( BOOST_PARAMS --log_level=${LOG_LEVEL} --log_sink=stderr )
     endif()
 
     add_test( NAME ${TEST_NAME}
@@ -702,6 +704,14 @@ add_pcb_test_group( drc_check_board "DRCCheckBoard" )
 # test_suite level would say it too, but with a line for each of the hundreds of cases the filter leaves out
 add_pcb_test_group( drc_online_worker "DRCOnlineWorker" message )
 
+# The board's history text over every demo board: about half of "other" alone and two thirds beside the rest, which
+# took "other" past its time on Windows (#1089).  Its own entry runs beside the rest; its timing case runs alone below.
+set( PCBNEW_BOARD_HISTORY_TEXT_TESTS
+    "BoardHistoryText\
+:!BoardHistoryText/FirstEditSlicesOfTheLargestBoardStayWithinTheBudget" )
+
+add_pcb_test_group( board_history_text "${PCBNEW_BOARD_HISTORY_TEXT_TESTS}" test_suite )
+
 # Cases that assert a processor-time budget.  The limits are tight enough (the editor's first-edit slices hold 10 ms)
 # that beside every other test program, with every hardware thread busy, the neighbors' shared caches and memory
 # bandwidth make the case measure them (#617).  Each is its own entry with RUN_SERIAL, so ctest runs it alone, and is
@@ -789,11 +799,12 @@ set( PCBNEW_EXCLUDED_FROM_OTHER
 :!ConstraintSolver*\
 :!DRCCheckBoard\
 :!DRCOnlineWorker\
-:!BoardHistoryText/FirstEditSlicesOfTheLargestBoardStayWithinTheBudget\
+:!BoardHistoryText\
 :!ConstraintSystem2D/BoundedParameterHandlingP95StaysWithinThirtyMilliseconds\
 :!SnapInference/CandidateDensityP95StaysWithinFourMilliseconds" )
 
-add_pcb_test_group( other "${PCBNEW_EXCLUDED_FROM_OTHER}" )
+# Each case's name is logged, so a run that times out says which case it was in (#1089)
+add_pcb_test_group( other "${PCBNEW_EXCLUDED_FROM_OTHER}" test_suite )
 
 # The action names this executable links, for the Altium-style behavior's table check
 set_property( SOURCE ${CMAKE_SOURCE_DIR}/qa/tests/common/test_hotkey_defaults_actions.cpp APPEND PROPERTY
