@@ -26,6 +26,8 @@
 
 #include <functional>
 #include <memory>
+#include <set>
+#include <vector>
 
 #include <tool/actions.h>
 #include <math/vector2d.h>
@@ -314,13 +316,16 @@ public:
                                    STOP_CONDITION                            aStopCondition );
 
     /**
-     * Widen the selected copper by one stage (R20, #521): to its junctions, then its pads, then its whole net, each
-     * press the first of those that adds to the selection. Nothing is taken from the selection, nothing is picked at
-     * the cursor, and with no copper selected nothing happens.
+     * Select Next, Tab idle in the Altium-style keys (R20, #521, #1095): one press a stage, in a cycle, as Altium's
+     * Select Next does. From the copper selected when the cycle began, the first press selects its whole routed
+     * connection (tabConnectionStop() says how far), the second adds the pads at the connection's ends, and the third
+     * returns to the selection the cycle began with. A stage that changes nothing is passed over. A selection changed
+     * between presses begins a new cycle from it. Nothing is picked at the cursor, and with no copper selected nothing
+     * happens. The whole net is Select/Expand Connection's last stage, not this.
      *
-     * @return true if the selection grew.
+     * @return true if the selection changed.
      */
-    bool WidenSelectedCopper();
+    bool SelectNextConnected();
 
     /**
      * In the PCB editor strip out any locked items unless the OverrideLocks checkbox is set.
@@ -556,8 +561,22 @@ private:
      */
     int expandConnection( const TOOL_EVENT& aEvent );
 
-    /// Widen Selection: WidenSelectedCopper()
-    int widenSelection( const TOOL_EVENT& aEvent );
+    /// Select Next: SelectNextConnected()
+    int selectNext( const TOOL_EVENT& aEvent );
+
+    /**
+     * How far Select Next's first press takes a selected track: through junctions and vias to the pads, the whole
+     * routed connection, as Select/Expand Connection's pad stage does. In Altium a press from a segment of a route
+     * with no junction took the route from pad to pad; what it does at a T junction has not been seen (#1095), and if
+     * it stops there, this is the one place to change, to STOP_AT_JUNCTION.
+     */
+    static STOP_CONDITION tabConnectionStop() { return STOP_AT_PAD; }
+
+    /// Select Next's stages, one a press: the connection, its end pads, and back to where the cycle began
+    bool selectNextStage( int aStage );
+
+    /// The selected items' ids, which tell Select Next whether the selection changed since its last press
+    std::set<KIID> selectedIds() const;
 
     /**
      * Widen the selection's copper to the first boundary that adds to it: its junctions, then its pads, then its whole
@@ -567,6 +586,10 @@ private:
      * @return true if the selection grew.
      */
     bool widenConnection( unsigned aInitialCount );
+
+    /// The copper a widening or Select Next starts from: each selected connected item, a footprint's pads and a
+    /// generator's copper, with their walk flags cleared
+    std::vector<BOARD_CONNECTED_ITEM*> connectedStartItems();
 
     /// How many selected items are copper or footprints, which a widening starts from
     unsigned selectedConnectedCount() const;
@@ -742,6 +765,17 @@ private:
     bool m_lockedItemsFiltered;
 
     PCB_TABLECELL* m_previousFirstCell; ///< Anchor cell for shift+click range selection in a PCB_TABLE.
+
+    /// Select Next's cycle: the selection it began with, the stage its last press reached (0 before the first), and
+    /// the selection that press left, so a selection changed in between begins a new cycle
+    struct SELECT_NEXT_CYCLE
+    {
+        std::vector<KIID> start;
+        int               stage = 0;
+        std::set<KIID>    left;
+    };
+
+    SELECT_NEXT_CYCLE m_selectNextCycle;
 
     class PRIV; ///< Private state (opaque pointer/compilation firewall)
     std::unique_ptr<PRIV> m_priv;

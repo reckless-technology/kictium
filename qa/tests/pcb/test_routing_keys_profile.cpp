@@ -575,19 +575,19 @@ BOOST_AUTO_TEST_CASE( CtrlShiftWheelStepsTheLayersIdleAndWhileRouting )
 }
 
 
-BOOST_AUTO_TEST_CASE( TabWidensTheSelectionIdleAndIsTheCommandsOwnInOne )
+BOOST_AUTO_TEST_CASE( TabIsSelectNextIdleAndIsTheCommandsOwnInOne )
 {
-    // R20 (#521): under the profile Tab is Widen Selection, which has no stock key; Select/Expand Connection keeps U
+    // R20 (#521): under the profile Tab is Select Next (#1095), which has no stock key; Select/Expand Connection keeps U
     const DEFAULT_HOTKEY_LAYER altium = BuildDefaultHotKeyLayer();
     const DEFAULT_HOTKEY_LAYER stock;
 
-    BOOST_CHECK( findRegistered( PCB_ACTIONS::widenSelection.GetName() ) == &PCB_ACTIONS::widenSelection );
-    BOOST_CHECK( PCB_ACTIONS::widenSelection.GetScope() == AS_GLOBAL );
-    BOOST_CHECK_EQUAL( PCB_ACTIONS::widenSelection.GetDefaultHotKey(), 0 );
-    BOOST_CHECK( ACTION_MANAGER::ResolveHotKey( PCB_ACTIONS::widenSelection, std::map<std::string, int>(), altium,
+    BOOST_CHECK( findRegistered( PCB_ACTIONS::selectNext.GetName() ) == &PCB_ACTIONS::selectNext );
+    BOOST_CHECK( PCB_ACTIONS::selectNext.GetScope() == AS_GLOBAL );
+    BOOST_CHECK_EQUAL( PCB_ACTIONS::selectNext.GetDefaultHotKey(), 0 );
+    BOOST_CHECK( ACTION_MANAGER::ResolveHotKey( PCB_ACTIONS::selectNext, std::map<std::string, int>(), altium,
                                                 HOTKEY_BINDING_MAP(), SCOPE )
                  == std::make_pair( static_cast<int>( WXK_TAB ), 0 ) );
-    BOOST_CHECK( ACTION_MANAGER::ResolveHotKey( PCB_ACTIONS::widenSelection, std::map<std::string, int>(), stock,
+    BOOST_CHECK( ACTION_MANAGER::ResolveHotKey( PCB_ACTIONS::selectNext, std::map<std::string, int>(), stock,
                                                 HOTKEY_BINDING_MAP(), SCOPE )
                  == std::make_pair( 0, 0 ) );
     BOOST_CHECK( ACTION_MANAGER::ResolveHotKey( PCB_ACTIONS::selectConnection, std::map<std::string, int>(), stock,
@@ -595,12 +595,12 @@ BOOST_AUTO_TEST_CASE( TabWidensTheSelectionIdleAndIsTheCommandsOwnInOne )
                          .first
                  == 'U' );
 
-    // Idle under the profile, Widen Selection is the one action Tab reaches
+    // Idle under the profile, Select Next is the one action Tab reaches
     const auto       byKey = keysOfPcbEditor( altium );
     const KEY_RESULT idle = pressKey( byKey, WXK_TAB, {} );
 
     BOOST_CHECK( idle.contextAction.empty() );
-    BOOST_CHECK( idle.globalActions == std::vector<std::string>( { PCB_ACTIONS::widenSelection.GetName() } ) );
+    BOOST_CHECK( idle.globalActions == std::vector<std::string>( { PCB_ACTIONS::selectNext.GetName() } ) );
 
     // In a command Tab is the command's: the sizes while routing or dragging (the router's tool runs both), the
     // properties while moving or placing
@@ -622,16 +622,16 @@ BOOST_AUTO_TEST_CASE( TabWidensTheSelectionIdleAndIsTheCommandsOwnInOne )
         }
     }
 
-    // In stock Tab does not reach Widen Selection, idle or in a command
+    // In stock Tab does not reach Select Next, idle or in a command
     const auto stockByKey = keysOfPcbEditor( stock );
 
     for( const std::vector<std::string>& stack : std::vector<std::vector<std::string>>( { {}, { ROUTER } } ) )
     {
         const KEY_RESULT stockTab = pressKey( stockByKey, WXK_TAB, stack );
 
-        BOOST_CHECK( stockTab.contextAction != PCB_ACTIONS::widenSelection.GetName() );
+        BOOST_CHECK( stockTab.contextAction != PCB_ACTIONS::selectNext.GetName() );
         BOOST_CHECK( std::find( stockTab.globalActions.begin(), stockTab.globalActions.end(),
-                                PCB_ACTIONS::widenSelection.GetName() )
+                                PCB_ACTIONS::selectNext.GetName() )
                      == stockTab.globalActions.end() );
     }
 }

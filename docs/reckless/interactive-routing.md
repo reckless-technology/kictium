@@ -871,17 +871,26 @@ regression suite and the PNS unit tests pass; four new tests show a stage starti
 the optimizer leaves the line as it was, the walk around stops without walking, the shove fails and leaves the world
 as it was, and a step started inside another keeps the outer step's deadline.
 
-**R20. `Tab` widens a selected track to its run, then its net.** *Done when:* the key is in the profile with a key
-test and a selection test.
+**R20. `Tab` on a selected track selects its connection, then its pads, as Altium's does.** *Done when:* the key is
+in the profile with a key test and a selection test.
 
-*Built (#521).* `Tab` idle is `pcb.InteractiveSelection.WidenSelection` (`altium-style.md#in-command-keys`
-says how it sits beside each command's own `Tab`). The binding rests on what was seen: Altium's key table names `Tab`
-Select Next, "Selects next topology connected" (`PLPCB:NextTopologySelection`), and in the round-4 capture two presses
-from a selected part ended with a whole connected run selected. The stages are Kictium's own, not Altium's: a press
-widens to the junctions, then the pads, then the whole net, the first that adds to the selection, as Select/Expand
-Connection does. Altium's first press, and a press from a selected track, have not been seen; that check is item 8 of
-section 8. Tests: `WidenSelection` (`qa/tests/pcb/test_widen_selection.cpp`) and the key case
-`TabWidensTheSelectionIdleAndIsTheCommandsOwnInOne` (`test_routing_keys_profile.cpp`).
+*Built (#521, then #1095).* `Tab` idle is Select Next, `pcb.InteractiveSelection.SelectNext`
+(`altium-style.md#in-command-keys` says how it sits beside each command's own `Tab`), as Altium's key table names it:
+Select Next, "Selects next topology connected" (`PLPCB:NextTopologySelection`). Checked in Altium Designer 21.7.2 on
+Windows, 2026-12-24, with one segment of a routed connection selected: the first press selected the whole connection's
+tracks from one end to the other, the second added the pads at its ends, and the third returned to the one segment, so
+the presses cycle. No press selected the whole net, though the net had four nodes. Kictium's Select Next does the same:
+- **The cycle.** From the selection the cycle began with, the first press selects its whole routed connection, the
+  second adds the pads at the connection's ends, and the third returns to where the cycle began. A stage that changes
+  nothing is passed over, and a selection changed between presses begins a new cycle from it.
+- **At a T junction: not yet seen in Altium.** The first press goes through junctions and vias to the pads, as
+  Select/Expand Connection's pad stage does (`PCB_SELECTION_TOOL::tabConnectionStop`). Whether Altium's stops at a
+  junction has not been checked on screen; if it does, that function is the one place to change.
+- **The whole net** is not a stage of `Tab`, as in Altium: it is Select All Tracks in Net (`S` `N`), and the last stage
+  of Select/Expand Connection (stock `U`).
+
+Tests: `SelectNext` (`qa/tests/pcb/test_select_next.cpp`) and the key case
+`TabIsSelectNextIdleAndIsTheCommandsOwnInOne` (`test_routing_keys_profile.cpp`).
 
 ## 5. The ordered plan
 
@@ -898,7 +907,7 @@ first because every later claim about speed needs its baseline.
 | 6 | R4 | `Ctrl`+click finishes only easy targets | every route | medium |
 | 7 | R11 | Length shown without its target; heads-up and tuner disagree | every board | small |
 | 8 | R5 | What loop removal covers is unknown | every board | small |
-| 9 | R20 | `Tab` does not widen a selected track to its run | every board | small |
+| 9 | R20 | `Tab` does not select a selected track's connection and pads | every board | small |
 | 10 | R8 | No Retrace Selected | every board | medium |
 | 11 | R9 | Adding a corner needs three commands | every board | medium |
 | 12 | R12 | No component fanout | every board | medium |
@@ -966,7 +975,7 @@ In the order the plan needs them:
 6. What `Space` and the middle handle do while dragging a segment (R9).
 7. Retrace Selected: what it changes and what it leaves (R8), and its letter in the Route menu. Checked 2026-12-24
    (see R8); whether it shoves movable neighbors is still open.
-8. `Tab` on a selected track (R20): what the first press selects, and how many presses reach the whole net. Built to
-   without it (#521); open, not yet checked on screen.
+8. `Tab` on a selected track (R20): what each press selects. Checked 2026-12-24 (see R20): the connection, then its
+   end pads, then back to the segment; built to it (#1095). Still open: what the first press does at a T junction.
 9. The fanout commands, their options and what they leave on the board (R12).
 10. The names of the five corner styles, and the multi-routing spacing keys (R15, R17).

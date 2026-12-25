@@ -3411,11 +3411,11 @@ TOOL_ACTION PCB_ACTIONS::selectConnection( TOOL_ACTION_ARGS()
         .Icon( BITMAPS::add_tracks ) );
 
 // No stock key: the Altium-style table gives it Tab. It is in no menu, where GTK would refuse Tab as an accelerator.
-TOOL_ACTION PCB_ACTIONS::widenSelection( TOOL_ACTION_ARGS()
-        .Name( "pcb.InteractiveSelection.WidenSelection" )
+TOOL_ACTION PCB_ACTIONS::selectNext( TOOL_ACTION_ARGS()
+        .Name( "pcb.InteractiveSelection.SelectNext" )
         .Scope( AS_GLOBAL )
-        .FriendlyName( _( "Widen Selection" ) )
-        .Tooltip( _( "Widens the selected copper to its junctions, then to its pads, then to its whole net" ) )
+        .FriendlyName( _( "Select Next" ) )
+        .Tooltip( _( "Selects the selected track's whole connection, then its end pads, then the track again" ) )
         .Icon( BITMAPS::add_tracks ) );
 
 TOOL_ACTION PCB_ACTIONS::unrouteSelected( TOOL_ACTION_ARGS()

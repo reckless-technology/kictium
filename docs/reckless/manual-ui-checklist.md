@@ -143,9 +143,9 @@ Use only the keyboard and the mouse button, no menus and no toolbar.
       violation (Inspect > Design Rules Checker, no new errors).
 5.11. With no command running, press `Insert` → the delta in the display zeroes at the cursor; `Shift`+`G` toggles
       the display following the cursor.
-5.12. With no command running, click a track and press `Tab` → the selection widens along the track to its junctions;
-      `Tab` again → past them as far as the pads; again → the whole net; again → nothing changes. With nothing
-      selected `Tab` does nothing, and the canvas keeps the keyboard focus.
+5.12. With no command running, click a track and press `Tab` → its whole routed connection is selected, as far as the
+      pads; `Tab` again → the pads at its ends are added; again → back to the one track; again → the connection.
+      With nothing selected `Tab` does nothing, and the canvas keeps the keyboard focus.
 5.13. Select a 0.2 mm track running close beside a track of another net, where the netclass gives 0.4 mm, and choose
       Route > Retrace Selected (`U`, `C`) → the track is 0.4 mm and its neighbor has moved aside; one `Ctrl`+`Z`
       puts both back. Lock the neighbor and retrace again → the track is left as it was and selected, and the info

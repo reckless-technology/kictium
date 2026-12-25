@@ -3065,24 +3065,105 @@ int PCB_SELECTION_TOOL::expandConnection( const TOOL_EVENT& aEvent [[maybe_unuse
 }
 
 
-int PCB_SELECTION_TOOL::widenSelection( const TOOL_EVENT& aEvent [[maybe_unused]] )
+int PCB_SELECTION_TOOL::selectNext( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
-    if( WidenSelectedCopper() )
+    if( SelectNextConnected() )
         m_toolMgr->ProcessEvent( EVENTS::SelectedEvent );
 
     return 0;
 }
 
 
-bool PCB_SELECTION_TOOL::WidenSelectedCopper()
+bool PCB_SELECTION_TOOL::SelectNextConnected()
 {
     // Unlike Select/Expand Connection, nothing is picked at the cursor: with no copper selected there is nothing to
-    // widen, and the key does nothing. A stage counts only if it adds to the whole selection, so text or graphics
-    // selected with the copper do not stop it at the first.
+    // start from, and the key does nothing
     if( selectedConnectedCount() == 0 )
+    {
+        m_selectNextCycle = SELECT_NEXT_CYCLE();
         return false;
+    }
 
-    return widenConnection( static_cast<unsigned>( m_selection.GetSize() ) );
+    // A selection that is not the one the last press left begins a new cycle, from itself
+    if( m_selectNextCycle.stage == 0 || selectedIds() != m_selectNextCycle.left )
+    {
+        m_selectNextCycle = SELECT_NEXT_CYCLE();
+
+        for( EDA_ITEM* item : m_selection.GetItems() )
+            m_selectNextCycle.start.push_back( item->m_Uuid );
+    }
+
+    // The next stage that changes the selection; after all three in turn, none can
+    for( int tries = 0; tries < 3; ++tries )
+    {
+        m_selectNextCycle.stage = m_selectNextCycle.stage % 3 + 1;
+
+        if( selectNextStage( m_selectNextCycle.stage ) )
+        {
+            m_selectNextCycle.left = selectedIds();
+            return true;
+        }
+    }
+
+    m_selectNextCycle.left = selectedIds();
+    return false;
+}
+
+
+bool PCB_SELECTION_TOOL::selectNextStage( int aStage )
+{
+    const std::set<KIID> before = selectedIds();
+
+    if( aStage == 1 )
+    {
+        // The whole routed connection of the copper the cycle began with
+        selectAllConnectedTracks( connectedStartItems(), tabConnectionStop() );
+    }
+    else if( aStage == 2 )
+    {
+        // The pads at the selected copper's ends
+        std::shared_ptr<CONNECTIVITY_DATA> connectivity = board()->GetConnectivity();
+        std::set<PAD*>                     pads;
+
+        for( EDA_ITEM* item : m_selection.GetItems() )
+        {
+            if( item->IsType( { PCB_TRACE_T, PCB_ARC_T, PCB_VIA_T } ) )
+                connectivity->GetConnectedPads( static_cast<BOARD_CONNECTED_ITEM*>( item ), &pads );
+        }
+
+        for( PAD* pad : pads )
+        {
+            if( !pad->IsSelected() && itemPassesFilter( pad, true )
+                && itemIsSelectableAsConnected( *pad, m_enteredGroup, m_isFootprintEditor ) )
+            {
+                select( pad );
+            }
+        }
+    }
+    else
+    {
+        // Back to the selection the cycle began with, of what is still on the board
+        ClearSelection( true );
+
+        for( const KIID& id : m_selectNextCycle.start )
+        {
+            if( BOARD_ITEM* item = board()->ResolveItem( id, true ) )
+                select( item );
+        }
+    }
+
+    return selectedIds() != before;
+}
+
+
+std::set<KIID> PCB_SELECTION_TOOL::selectedIds() const
+{
+    std::set<KIID> ids;
+
+    for( const EDA_ITEM* item : m_selection.GetItems() )
+        ids.insert( item->m_Uuid );
+
+    return ids;
 }
 
 
@@ -3107,43 +3188,49 @@ bool PCB_SELECTION_TOOL::widenConnection( unsigned aInitialCount )
 {
     for( STOP_CONDITION stopCondition : { STOP_AT_JUNCTION, STOP_AT_PAD, STOP_NEVER } )
     {
-        std::deque<EDA_ITEM*> selectedItems = m_selection.GetItems();
-
-        for( EDA_ITEM* item : selectedItems )
-            item->ClearTempFlags();
-
-        std::vector<BOARD_CONNECTED_ITEM*> startItems;
-
-        for( EDA_ITEM* item : selectedItems )
-        {
-            if( item->Type() == PCB_FOOTPRINT_T )
-            {
-                FOOTPRINT* footprint = static_cast<FOOTPRINT*>( item );
-
-                for( PAD* pad : footprint->Pads() )
-                    startItems.push_back( pad );
-            }
-            else if( item->Type() == PCB_GENERATOR_T )
-            {
-                for( BOARD_ITEM* generatedItem : static_cast<PCB_GENERATOR*>( item )->GetBoardItems() )
-                {
-                    if( BOARD_CONNECTED_ITEM::ClassOf( generatedItem ) )
-                        startItems.push_back( static_cast<BOARD_CONNECTED_ITEM*>( generatedItem ) );
-                }
-            }
-            else if( BOARD_CONNECTED_ITEM::ClassOf( item ) )
-            {
-                startItems.push_back( static_cast<BOARD_CONNECTED_ITEM*>( item ) );
-            }
-        }
-
-        selectAllConnectedTracks( startItems, stopCondition );
+        selectAllConnectedTracks( connectedStartItems(), stopCondition );
 
         if( m_selection.GetItems().size() > aInitialCount )
             return true;
     }
 
     return false;
+}
+
+
+std::vector<BOARD_CONNECTED_ITEM*> PCB_SELECTION_TOOL::connectedStartItems()
+{
+    std::deque<EDA_ITEM*> selectedItems = m_selection.GetItems();
+
+    for( EDA_ITEM* item : selectedItems )
+        item->ClearTempFlags();
+
+    std::vector<BOARD_CONNECTED_ITEM*> startItems;
+
+    for( EDA_ITEM* item : selectedItems )
+    {
+        if( item->Type() == PCB_FOOTPRINT_T )
+        {
+            FOOTPRINT* footprint = static_cast<FOOTPRINT*>( item );
+
+            for( PAD* pad : footprint->Pads() )
+                startItems.push_back( pad );
+        }
+        else if( item->Type() == PCB_GENERATOR_T )
+        {
+            for( BOARD_ITEM* generatedItem : static_cast<PCB_GENERATOR*>( item )->GetBoardItems() )
+            {
+                if( BOARD_CONNECTED_ITEM::ClassOf( generatedItem ) )
+                    startItems.push_back( static_cast<BOARD_CONNECTED_ITEM*>( generatedItem ) );
+            }
+        }
+        else if( BOARD_CONNECTED_ITEM::ClassOf( item ) )
+        {
+            startItems.push_back( static_cast<BOARD_CONNECTED_ITEM*>( item ) );
+        }
+    }
+
+    return startItems;
 }
 
 
@@ -6395,7 +6482,7 @@ void PCB_SELECTION_TOOL::setTransitions()
 
     Go( &PCB_SELECTION_TOOL::filterSelection, PCB_ACTIONS::filterSelection.MakeEvent() );
     Go( &PCB_SELECTION_TOOL::expandConnection, PCB_ACTIONS::selectConnection.MakeEvent() );
-    Go( &PCB_SELECTION_TOOL::widenSelection, PCB_ACTIONS::widenSelection.MakeEvent() );
+    Go( &PCB_SELECTION_TOOL::selectNext, PCB_ACTIONS::selectNext.MakeEvent() );
 
     for( const SCOPE_COMMAND& command : scopeCommands() )
         Go( &PCB_SELECTION_TOOL::selectByScope, command.m_action->MakeEvent() );

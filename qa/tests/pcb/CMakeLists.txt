@@ -448,7 +448,7 @@ set( QA_PCBNEW_SRCS
     group_saveload.cpp
     test_via_stack_saveload.cpp
     test_via_stack_selection.cpp
-    test_widen_selection.cpp
+    test_select_next.cpp
 
     # Geometric constraint solver (planegcs adapter)
     constraints/test_planegcs_smoke.cpp
