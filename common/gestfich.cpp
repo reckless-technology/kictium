@@ -1006,10 +1006,22 @@ wxString FromFsPath( const std::filesystem::path& aPath )
 
 SCOPED_TEMP_PATH::~SCOPED_TEMP_PATH()
 {
-    if( wxDirExists( m_path ) )
-        wxFileName::Rmdir( m_path, wxPATH_RMDIR_RECURSIVE );
-    else if( wxFileExists( m_path ) )
-        wxRemoveFile( m_path );
+    // Nothing was made (an empty path): nothing is removed
+    if( m_path.IsEmpty() )
+        return;
+
+    // Removed here rather than by wxFileName::Rmdir, which on Windows goes through the shell at some 150 ms a call
+    // (#1088). remove_all removes a file, a link or a junction itself, never what a link points to, and on Windows
+    // removes read-only files as well. A destructor must not throw, so the path's conversion and any allocation are
+    // caught too.
+    try
+    {
+        std::error_code error;
+        std::filesystem::remove_all( ToFsPath( m_path ), error );
+    }
+    catch( ... )
+    {
+    }
 }
 
 
