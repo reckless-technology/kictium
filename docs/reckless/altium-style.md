@@ -196,12 +196,14 @@ whose loop runs that forwards to the real action (`TOOL_ACTION_ARGS::ForwardTo()
   panel shows the pour's Net, Layer, Name and fill rows (`PROPERTIES_PANEL::ShowPlacementProperties`,
   `BuildPourFillProperties()`) under a pause symbol (`PAUSE_SYMBOL`) until `Tab`, `Esc` or a click on it. KiCad's Next
   Net Item, which held `Tab`, is `E` `S` `N`.
-- **`Tab` idle in the PCB editor widens the selected copper** (`pcb.InteractiveSelection.WidenSelection`, R20 in
-  [`interactive-routing.md`](interactive-routing.md), #521): a stage a press, to its junctions, then its pads, then its
-  whole net (`PCB_SELECTION_TOOL::WidenSelectedCopper`, the stages of Select/Expand Connection, which keeps stock `U`
-  and the menu entry `S` `C`). Unlike that command it picks nothing at the cursor: with no copper selected `Tab` does
-  nothing. It is a global action, so every command's own `Tab` above wins while that command runs. It has no stock key
-  and is in no menu (GTK refuses `Tab` as a menu accelerator).
+- **`Tab` idle in the PCB editor is Select Next** (`pcb.InteractiveSelection.SelectNext`, R20 in
+  [`interactive-routing.md`](interactive-routing.md), #521, #1095), a stage a press in a cycle, as Altium's is: the
+  selected track's whole routed connection, then the pads at its ends, then the selection the cycle began with
+  (`PCB_SELECTION_TOOL::SelectNextConnected`). A selection changed between presses begins a new cycle. It picks nothing
+  at the cursor: with no copper selected `Tab` does nothing. The whole net is not a stage of it: it is Select All Tracks
+  in Net (`S` `N`) and the last stage of Select/Expand Connection (stock `U`, `S` `C`). It is a global action, so every
+  command's own `Tab` above wins while that command runs. It has no stock key and is in no menu (GTK refuses `Tab` as
+  a menu accelerator).
 - Altium's own in-command lists, command by command, are in
   [`altium-style-history.md#keys-by-command`](altium-style-history.md#keys-by-command).
 
