@@ -18,7 +18,8 @@
 
 /**
  * Retrace Selected (R8, #522): ROUTER::RetraceSegments lays the given segments again at the width the rules give
- * them now, shoving neighbors, in one commit; what it cannot make legal it leaves, and lists.
+ * them now, shoving neighbors, in one commit; what it cannot make legal it leaves, and lists.  A differential pair's
+ * member lays its whole pair again at the pair's width and gap (#1094).
  */
 
 #include <qa_utils/wx_utils/unit_test_utils.h>
@@ -36,8 +37,10 @@
 #include <router/pns_kicad_iface.h>
 #include <router/pns_line.h>
 #include <router/pns_node.h>
+#include <router/pns_pair_relay.h>
 #include <router/pns_router.h>
 #include <router/pns_routing_settings.h>
+#include <router/pns_utils.h>
 #include <router/pns_segment.h>
 #include <router/pns_via.h>
 #include <zone.h>
@@ -46,7 +49,10 @@
 #include <wx/filename.h>
 
 #include <algorithm>
+#include <cmath>
 #include <map>
+#include <memory>
+#include <optional>
 #include <set>
 #include <tuple>
 #include <utility>
@@ -415,53 +421,6 @@ BOOST_AUTO_TEST_CASE( ALockedSegmentInALineIsRefusedAndTheRestRetraced )
 }
 
 
-// A differential pair's member is refused: its gap is the pair's, and laying one member alone would break it
-BOOST_AUTO_TEST_CASE( APairMemberIsRefused )
-{
-    NETINFO_ITEM* positive = new NETINFO_ITEM( &m_board, wxT( "D_P" ), 4 );
-    NETINFO_ITEM* negative = new NETINFO_ITEM( &m_board, wxT( "D_N" ), 5 );
-    m_board.Add( positive );
-    m_board.Add( negative );
-
-    PCB_TRACK* member = addTrack( positive, { 0, 0 }, { mm( 10 ), 0 }, 0.2 );
-    addTrack( negative, { 0, mm( 0.4 ) }, { mm( 10 ), mm( 0.4 ) }, 0.2 );
-    syncWorld();
-
-    PNS::RETRACE_RESULT result = retrace( { member } );
-
-    BOOST_CHECK_EQUAL( result.retracedRuns, 0 );
-    BOOST_REQUIRE_EQUAL( result.refused.size(), 1u );
-    BOOST_CHECK( result.refused.front() == std::make_pair( static_cast<BOARD_ITEM*>( member ), REFUSAL::PAIR_MEMBER ) );
-    BOOST_CHECK_EQUAL( m_iface.m_commits, 0 );
-}
-
-
-// Singles and a pair's member selected together: the singles are retraced in one commit, the member is listed
-BOOST_AUTO_TEST_CASE( SinglesAreRetracedBesideARefusedPairMember )
-{
-    NETINFO_ITEM* positive = new NETINFO_ITEM( &m_board, wxT( "D_P" ), 4 );
-    NETINFO_ITEM* negative = new NETINFO_ITEM( &m_board, wxT( "D_N" ), 5 );
-    m_board.Add( positive );
-    m_board.Add( negative );
-
-    PCB_TRACK* first = addTrack( m_net, { 0, mm( 10 ) }, { mm( 10 ), mm( 10 ) }, 0.2 );
-    PCB_TRACK* second = addTrack( m_other, { 0, mm( 20 ) }, { mm( 10 ), mm( 20 ) }, 0.2 );
-    PCB_TRACK* member = addTrack( positive, { 0, 0 }, { mm( 10 ), 0 }, 0.2 );
-    addTrack( negative, { 0, mm( 0.4 ) }, { mm( 10 ), mm( 0.4 ) }, 0.2 );
-    syncWorld();
-
-    PNS::RETRACE_RESULT result = retrace( { first, member, second } );
-
-    BOOST_CHECK_EQUAL( result.retracedRuns, 2 );
-    BOOST_REQUIRE_EQUAL( result.refused.size(), 1u );
-    BOOST_CHECK( result.refused.front() == std::make_pair( static_cast<BOARD_ITEM*>( member ), REFUSAL::PAIR_MEMBER ) );
-    BOOST_CHECK_EQUAL( m_iface.m_commits, 1 );
-    BOOST_CHECK_EQUAL( item( first )->Width(), mm( 0.4 ) );
-    BOOST_CHECK_EQUAL( item( second )->Width(), mm( 0.4 ) );
-    BOOST_CHECK_EQUAL( item( member )->Width(), mm( 0.2 ) );
-}
-
-
 // Only the given segments change: the middle of three is widened, the two either side keep their width
 BOOST_AUTO_TEST_CASE( OnlyTheGivenSegmentsChange )
 {
@@ -655,6 +614,462 @@ BOOST_AUTO_TEST_CASE( ARunEndingOnAViaStaysJoinedToIt )
     BOOST_CHECK_MESSAGE( danglingEnds( m_net ) == 1, "the track is cut: " << danglingEnds( m_net ) << " free ends" );
     BOOST_CHECK( !isAnyColliding() );
     BOOST_CHECK_EQUAL( result.retracedRuns + static_cast<int>( result.refused.size() ), 1 );
+}
+
+BOOST_AUTO_TEST_SUITE_END()
+
+
+namespace
+{
+
+/// A pair member along @a aCenterMm (millimeters), @a aOffsetMm to the side of each segment's (y, -x) normal, each
+/// corner mitered so that both its segments stand that far from the center line's
+std::vector<VECTOR2I> offsetLine( const std::vector<VECTOR2D>& aCenterMm, double aOffsetMm )
+{
+    auto normal = []( const VECTOR2D& aFrom, const VECTOR2D& aTo )
+    {
+        const VECTOR2D along = ( aTo - aFrom ) / ( aTo - aFrom ).EuclideanNorm();
+        return VECTOR2D( along.y, -along.x );
+    };
+
+    std::vector<VECTOR2I> points;
+
+    for( size_t index = 0; index < aCenterMm.size(); ++index )
+    {
+        VECTOR2D offset;
+
+        if( index == 0 )
+        {
+            offset = normal( aCenterMm[0], aCenterMm[1] );
+        }
+        else if( index + 1 == aCenterMm.size() )
+        {
+            offset = normal( aCenterMm[index - 1], aCenterMm[index] );
+        }
+        else
+        {
+            const VECTOR2D before = normal( aCenterMm[index - 1], aCenterMm[index] );
+            const VECTOR2D after = normal( aCenterMm[index], aCenterMm[index + 1] );
+            offset = ( before + after ) / ( 1.0 + before.Dot( after ) );
+        }
+
+        const VECTOR2D point = aCenterMm[index] + offset * aOffsetMm;
+        points.emplace_back( mm( point.x ), mm( point.y ) );
+    }
+
+    return points;
+}
+
+
+/// The netclass gives a pair 0.25 mm members 0.3 mm apart, a pitch of 0.55 mm
+struct PAIR_FIXTURE : RETRACE_FIXTURE
+{
+    PAIR_FIXTURE()
+    {
+        m_positive = new NETINFO_ITEM( &m_board, wxT( "D_P" ), 4 );
+        m_negative = new NETINFO_ITEM( &m_board, wxT( "D_N" ), 5 );
+        m_board.Add( m_positive );
+        m_board.Add( m_negative );
+
+        const std::shared_ptr<NETCLASS>& netclass = m_board.GetDesignSettings().m_NetSettings->GetDefaultNetclass();
+        netclass->SetDiffPairWidth( mm( 0.25 ) );
+        netclass->SetDiffPairGap( mm( 0.3 ) );
+    }
+
+    /// Tracks of @a aNet along @a aPoints, one per stretch
+    std::vector<PCB_TRACK*> addPolyline( NETINFO_ITEM* aNet, const std::vector<VECTOR2I>& aPoints, double aWidthMm )
+    {
+        std::vector<PCB_TRACK*> tracks;
+
+        for( size_t index = 1; index < aPoints.size(); ++index )
+            tracks.push_back( addTrack( aNet, aPoints[index - 1], aPoints[index], aWidthMm ) );
+
+        return tracks;
+    }
+
+    /**
+     * A pair that jogs: coupled along a straight, a 45-degree stretch and a straight, centered on y = 0 and y = 4 mm,
+     * with a 45-degree fanout away from the other member at each end, where the members end.
+     */
+    void addJogPair( double aWidthMm = 0.2, double aPitchMm = 0.4 )
+    {
+        const std::vector<VECTOR2D> center = { { 2, 0 }, { 10, 0 }, { 14, 4 }, { 20, 4 } };
+        std::vector<VECTOR2I>       p = offsetLine( center, aPitchMm / 2 );
+        std::vector<VECTOR2I>       n = offsetLine( center, -aPitchMm / 2 );
+
+        p.insert( p.begin(), p.front() + VECTOR2I( mm( -0.5 ), mm( -0.5 ) ) );
+        p.push_back( p.back() + VECTOR2I( mm( 0.5 ), mm( -0.5 ) ) );
+        n.insert( n.begin(), n.front() + VECTOR2I( mm( -0.5 ), mm( 0.5 ) ) );
+        n.push_back( n.back() + VECTOR2I( mm( 0.5 ), mm( 0.5 ) ) );
+
+        m_tracksP = addPolyline( m_positive, p, aWidthMm );
+        m_tracksN = addPolyline( m_negative, n, aWidthMm );
+        m_ends = { p.front(), p.back(), n.front(), n.back() };
+    }
+
+    /// The net's segments in the router's world
+    std::vector<const PNS::SEGMENT*> segments( NETINFO_ITEM* aNet )
+    {
+        std::set<PNS::ITEM*> items;
+        m_router.GetWorld()->AllItemsInNet( aNet, items, PNS::ITEM::SEGMENT_T );
+
+        std::vector<const PNS::SEGMENT*> result;
+
+        for( PNS::ITEM* each : items )
+            result.push_back( static_cast<const PNS::SEGMENT*>( each ) );
+
+        return result;
+    }
+
+    /// The distances apart, center to center, of every segment of one member beside a parallel one of the other,
+    /// closer than 1 mm: the pair's coupled stretches
+    std::vector<double> coupledPitches()
+    {
+        std::vector<double> pitches;
+
+        for( const PNS::SEGMENT* segmentP : segments( m_positive ) )
+        {
+            for( const PNS::SEGMENT* segmentN : segments( m_negative ) )
+            {
+                const SEG& seg = segmentP->Seg();
+                const SEG& other = segmentN->Seg();
+                SEG        clipP, clipN;
+
+                if( !seg.ApproxParallel( other, 10 ) || !PNS::commonParallelProjection( seg, other, clipP, clipN ) )
+                    continue;
+
+                const VECTOR2D along = VECTOR2D( seg.B - seg.A ) / VECTOR2D( seg.B - seg.A ).EuclideanNorm();
+                const double   distance = std::abs( along.Cross( VECTOR2D( other.A - seg.A ) ) );
+
+                if( distance < mm( 1 ) )
+                    pitches.push_back( distance );
+            }
+        }
+
+        return pitches;
+    }
+
+    /// The y of the net's segment that crosses x = @a aXMm along a straight, or nothing
+    std::optional<int> straightYAt( NETINFO_ITEM* aNet, double aXMm )
+    {
+        for( const PNS::SEGMENT* segment : segments( aNet ) )
+        {
+            const SEG& seg = segment->Seg();
+
+            if( seg.A.y == seg.B.y && std::min( seg.A.x, seg.B.x ) < mm( aXMm )
+                && std::max( seg.A.x, seg.B.x ) > mm( aXMm ) )
+            {
+                return seg.A.y;
+            }
+        }
+
+        return std::nullopt;
+    }
+
+    /// Whether a segment of either member ends at @a aPoint
+    bool isAnEnd( const VECTOR2I& aPoint )
+    {
+        for( NETINFO_ITEM* net : { m_positive, m_negative } )
+        {
+            for( const PNS::SEGMENT* segment : segments( net ) )
+            {
+                if( segment->Seg().A == aPoint || segment->Seg().B == aPoint )
+                    return true;
+            }
+        }
+
+        return false;
+    }
+
+    NETINFO_ITEM*           m_positive = nullptr;
+    NETINFO_ITEM*           m_negative = nullptr;
+    std::vector<PCB_TRACK*> m_tracksP;
+    std::vector<PCB_TRACK*> m_tracksN;
+    std::vector<VECTOR2I>   m_ends;
+};
+
+} // namespace
+
+
+BOOST_FIXTURE_TEST_SUITE( PnsRetracePairs, PAIR_FIXTURE )
+
+
+// One member's segment given: both members are laid again, whole, at 0.25 mm and 0.3 mm apart, in one commit.  The
+// coupling holds through both corners, the pair's center line stays, and the fanouts keep their outer ends.
+BOOST_AUTO_TEST_CASE( APairIsLaidAgainWholeAtTheRulesWidthAndGap )
+{
+    addJogPair();
+    syncWorld();
+
+    PNS::RETRACE_RESULT result = retrace( { m_tracksP[1] } );
+
+    BOOST_CHECK_EQUAL( result.retracedPairs, 1 );
+    BOOST_CHECK_EQUAL( result.retracedRuns, 0 );
+    BOOST_CHECK( result.refused.empty() );
+    BOOST_CHECK_EQUAL( m_iface.m_commits, 1 );
+
+    for( NETINFO_ITEM* net : { m_positive, m_negative } )
+    {
+        for( const PNS::SEGMENT* segment : segments( net ) )
+            BOOST_CHECK_EQUAL( segment->Width(), mm( 0.25 ) );
+
+        BOOST_CHECK_EQUAL( danglingEnds( net ), 2 );
+    }
+
+    // Both straights and the 45-degree stretch between them
+    const std::vector<double> pitches = coupledPitches();
+    BOOST_REQUIRE_EQUAL( pitches.size(), 3u );
+
+    for( double pitch : pitches )
+        BOOST_CHECK_SMALL( pitch - mm( 0.55 ), 2.0 );
+
+    BOOST_CHECK( straightYAt( m_positive, 5 ) == mm( -0.275 ) );
+    BOOST_CHECK( straightYAt( m_negative, 5 ) == mm( 0.275 ) );
+    BOOST_CHECK( straightYAt( m_positive, 17 ) == mm( 4 - 0.275 ) );
+    BOOST_CHECK( straightYAt( m_negative, 17 ) == mm( 4 + 0.275 ) );
+
+    for( const VECTOR2I& end : m_ends )
+        BOOST_CHECK( isAnEnd( end ) );
+
+    BOOST_CHECK( !isAnyColliding() );
+}
+
+
+// Every segment of both members given: the pair is laid again once
+BOOST_AUTO_TEST_CASE( GivingBothMembersLaysThePairOnce )
+{
+    addJogPair();
+    syncWorld();
+
+    std::vector<PCB_TRACK*> all( m_tracksP );
+    all.insert( all.end(), m_tracksN.begin(), m_tracksN.end() );
+
+    PNS::RETRACE_RESULT result = retrace( all );
+
+    BOOST_CHECK_EQUAL( result.retracedPairs, 1 );
+    BOOST_CHECK( result.refused.empty() );
+    BOOST_CHECK_EQUAL( m_iface.m_commits, 1 );
+}
+
+
+// A track beside the negative member, legal before, is in the way of the wider pair: it is pushed aside, and the pair
+// keeps its coupling
+BOOST_AUTO_TEST_CASE( ANeighborBesideThePairIsPushedAside )
+{
+    addJogPair();
+    PCB_TRACK* neighbor = addTrack( m_other, { mm( 4 ), mm( 0.62 ) }, { mm( 8 ), mm( 0.62 ) }, 0.2 );
+    syncWorld();
+
+    BOOST_REQUIRE( !isAnyColliding() );
+
+    PNS::RETRACE_RESULT result = retrace( { m_tracksN[1] } );
+
+    BOOST_CHECK_EQUAL( result.retracedPairs, 1 );
+    BOOST_CHECK( result.refused.empty() );
+    BOOST_CHECK_EQUAL( m_iface.m_commits, 1 );
+    BOOST_CHECK( !isAnyColliding() );
+
+    for( double pitch : coupledPitches() )
+        BOOST_CHECK_SMALL( pitch - mm( 0.55 ), 2.0 );
+
+    // The neighbor was pushed: its track is not where it was
+    bool                 isWhereItWas = false;
+    std::set<PNS::ITEM*> items;
+    m_router.GetWorld()->AllItemsInNet( m_other, items, PNS::ITEM::SEGMENT_T );
+
+    for( PNS::ITEM* each : items )
+        isWhereItWas |= static_cast<PNS::SEGMENT*>( each )->Seg() == SEG( neighbor->GetStart(), neighbor->GetEnd() );
+
+    BOOST_CHECK( !isWhereItWas );
+}
+
+
+// The same neighbor locked: the pair cannot be laid wider, so it is left whole, both members, and nothing is committed
+BOOST_AUTO_TEST_CASE( ABlockedPairIsRefusedWhole )
+{
+    addJogPair();
+    PCB_TRACK* neighbor = addTrack( m_other, { mm( 4 ), mm( 0.62 ) }, { mm( 8 ), mm( 0.62 ) }, 0.2 );
+    neighbor->SetLocked( true );
+    syncWorld();
+
+    const std::multiset<SEGMENT_STATE> before = worldState();
+
+    PNS::RETRACE_RESULT result = retrace( { m_tracksP[1], m_tracksN[3] } );
+
+    BOOST_CHECK_EQUAL( result.retracedPairs, 0 );
+    BOOST_REQUIRE_EQUAL( result.refused.size(), 2u );
+
+    for( const auto& [item, why] : result.refused )
+        BOOST_CHECK( why == REFUSAL::NO_ROOM );
+
+    BOOST_CHECK_EQUAL( m_iface.m_commits, 0 );
+    BOOST_CHECK( worldState() == before );
+}
+
+
+// A pair already at its width and gap is counted and left, and nothing is committed
+BOOST_AUTO_TEST_CASE( APairAtItsRulesIsLeftUnchanged )
+{
+    addJogPair( 0.25, 0.55 );
+    syncWorld();
+
+    PNS::RETRACE_RESULT result = retrace( { m_tracksP[2] } );
+
+    BOOST_CHECK_EQUAL( result.unchangedPairs, 1 );
+    BOOST_CHECK_EQUAL( result.retracedPairs, 0 );
+    BOOST_CHECK( result.refused.empty() );
+    BOOST_CHECK_EQUAL( m_iface.m_commits, 0 );
+}
+
+
+// A 2 mm gap would turn the inner member's short 45-degree stretch round: the pair is left whole, as one that folds
+BOOST_AUTO_TEST_CASE( APairThatWouldFoldIsRefused )
+{
+    m_board.GetDesignSettings().m_NetSettings->GetDefaultNetclass()->SetDiffPairGap( mm( 2 ) );
+
+    const std::vector<VECTOR2D> center = { { 2, 0 }, { 10, 0 }, { 10.5, 0.5 }, { 10.5, 6 } };
+    m_tracksP = addPolyline( m_positive, offsetLine( center, 0.2 ), 0.2 );
+    m_tracksN = addPolyline( m_negative, offsetLine( center, -0.2 ), 0.2 );
+    syncWorld();
+
+    const std::multiset<SEGMENT_STATE> before = worldState();
+
+    PNS::RETRACE_RESULT result = retrace( { m_tracksP[0] } );
+
+    BOOST_CHECK_EQUAL( result.retracedPairs, 0 );
+    BOOST_REQUIRE_EQUAL( result.refused.size(), 1u );
+    BOOST_CHECK( result.refused.front()
+                 == std::make_pair( static_cast<BOARD_ITEM*>( m_tracksP[0] ), REFUSAL::PAIR_FOLDS ) );
+    BOOST_CHECK_EQUAL( m_iface.m_commits, 0 );
+    BOOST_CHECK( worldState() == before );
+}
+
+
+// Members coupled right to their ends, 0.5 mm apart so that the wider members still clear each other there: each end
+// stays where it is, and the member reaches the new pitch through a 45-degree jog there
+BOOST_AUTO_TEST_CASE( ACoupledEndKeepsItsPointAndJogsToTheNewPitch )
+{
+    PCB_TRACK* member = addTrack( m_positive, { 0, 0 }, { mm( 10 ), 0 }, 0.2 );
+    addTrack( m_negative, { 0, mm( 0.5 ) }, { mm( 10 ), mm( 0.5 ) }, 0.2 );
+    m_ends = { { 0, 0 }, { mm( 10 ), 0 }, { 0, mm( 0.5 ) }, { mm( 10 ), mm( 0.5 ) } };
+    syncWorld();
+
+    PNS::RETRACE_RESULT result = retrace( { member } );
+
+    BOOST_CHECK_EQUAL( result.retracedPairs, 1 );
+    BOOST_CHECK_EQUAL( m_iface.m_commits, 1 );
+
+    for( const VECTOR2I& end : m_ends )
+        BOOST_CHECK( isAnEnd( end ) );
+
+    BOOST_CHECK( straightYAt( m_positive, 5 ) == mm( 0.25 - 0.275 ) );
+    BOOST_CHECK( straightYAt( m_negative, 5 ) == mm( 0.25 + 0.275 ) );
+    BOOST_CHECK_EQUAL( danglingEnds( m_positive ), 2 );
+    BOOST_CHECK_EQUAL( danglingEnds( m_negative ), 2 );
+    BOOST_CHECK( !isAnyColliding() );
+}
+
+
+// The same members 0.4 mm apart: at their ends, which stay, the wider members would be 0.15 mm apart, closer than the
+// 0.2 mm clearance, so the pair is left whole
+BOOST_AUTO_TEST_CASE( MembersThatWouldNotClearEachOtherAtTheirEndsAreLeft )
+{
+    PCB_TRACK* member = addTrack( m_positive, { 0, 0 }, { mm( 10 ), 0 }, 0.2 );
+    addTrack( m_negative, { 0, mm( 0.4 ) }, { mm( 10 ), mm( 0.4 ) }, 0.2 );
+    syncWorld();
+
+    const std::multiset<SEGMENT_STATE> before = worldState();
+
+    PNS::RETRACE_RESULT result = retrace( { member } );
+
+    BOOST_CHECK_EQUAL( result.retracedPairs, 0 );
+    BOOST_REQUIRE_EQUAL( result.refused.size(), 1u );
+    BOOST_CHECK( result.refused.front() == std::make_pair( static_cast<BOARD_ITEM*>( member ), REFUSAL::NO_ROOM ) );
+    BOOST_CHECK_EQUAL( m_iface.m_commits, 0 );
+    BOOST_CHECK( worldState() == before );
+}
+
+
+// Singles and a pair's member selected together: the singles and the pair are laid again in one commit
+BOOST_AUTO_TEST_CASE( SinglesAndAPairAreRetracedInOneCommit )
+{
+    PCB_TRACK* first = addTrack( m_net, { 0, mm( 10 ) }, { mm( 10 ), mm( 10 ) }, 0.2 );
+    PCB_TRACK* second = addTrack( m_other, { 0, mm( 20 ) }, { mm( 10 ), mm( 20 ) }, 0.2 );
+    addJogPair();
+    syncWorld();
+
+    PNS::RETRACE_RESULT result = retrace( { first, m_tracksP[1], second } );
+
+    BOOST_CHECK_EQUAL( result.retracedRuns, 2 );
+    BOOST_CHECK_EQUAL( result.retracedPairs, 1 );
+    BOOST_CHECK( result.refused.empty() );
+    BOOST_CHECK_EQUAL( m_iface.m_commits, 1 );
+    BOOST_CHECK_EQUAL( item( first )->Width(), mm( 0.4 ) );
+    BOOST_CHECK_EQUAL( item( second )->Width(), mm( 0.4 ) );
+}
+
+BOOST_AUTO_TEST_SUITE_END()
+
+
+// The geometry alone: PNS::RelayPair and PNS::PairPitch
+BOOST_AUTO_TEST_SUITE( PnsPairRelay )
+
+
+// A straight pair 0.4 mm apart widened to 0.6 mm: each member moves 0.1 mm out, its ends kept, through a 45-degree
+// jog at each
+BOOST_AUTO_TEST_CASE( AStraightPairWidensWithAJogAtEachEnd )
+{
+    const SHAPE_LINE_CHAIN p( { VECTOR2I( 0, 0 ), VECTOR2I( mm( 10 ), 0 ) } );
+    const SHAPE_LINE_CHAIN n( { VECTOR2I( 0, mm( 0.4 ) ), VECTOR2I( mm( 10 ), mm( 0.4 ) ) } );
+
+    const std::optional<PNS::RELAID_PAIR> relaid = PNS::RelayPair( p, n, mm( 0.4 ), mm( 0.6 ) );
+    BOOST_REQUIRE( relaid );
+
+    const SHAPE_LINE_CHAIN expectedP( { VECTOR2I( 0, 0 ), VECTOR2I( mm( 0.1 ), mm( -0.1 ) ),
+                                        VECTOR2I( mm( 9.9 ), mm( -0.1 ) ), VECTOR2I( mm( 10 ), 0 ) } );
+    const SHAPE_LINE_CHAIN expectedN( { VECTOR2I( 0, mm( 0.4 ) ), VECTOR2I( mm( 0.1 ), mm( 0.5 ) ),
+                                        VECTOR2I( mm( 9.9 ), mm( 0.5 ) ), VECTOR2I( mm( 10 ), mm( 0.4 ) ) } );
+
+    BOOST_CHECK( relaid->p.CompareGeometry( expectedP ) );
+    BOOST_CHECK( relaid->n.CompareGeometry( expectedN ) );
+}
+
+
+// Narrowed to 0.3 mm, each member moves 0.05 mm in
+BOOST_AUTO_TEST_CASE( AStraightPairNarrowsInward )
+{
+    const SHAPE_LINE_CHAIN p( { VECTOR2I( 0, 0 ), VECTOR2I( mm( 10 ), 0 ) } );
+    const SHAPE_LINE_CHAIN n( { VECTOR2I( 0, mm( 0.4 ) ), VECTOR2I( mm( 10 ), mm( 0.4 ) ) } );
+
+    const std::optional<PNS::RELAID_PAIR> relaid = PNS::RelayPair( p, n, mm( 0.4 ), mm( 0.3 ) );
+    BOOST_REQUIRE( relaid );
+
+    const SHAPE_LINE_CHAIN expectedP( { VECTOR2I( 0, 0 ), VECTOR2I( mm( 0.05 ), mm( 0.05 ) ),
+                                        VECTOR2I( mm( 9.95 ), mm( 0.05 ) ), VECTOR2I( mm( 10 ), 0 ) } );
+
+    BOOST_CHECK( relaid->p.CompareGeometry( expectedP ) );
+}
+
+
+// A jog longer than the member it is on folds it: nothing is returned
+BOOST_AUTO_TEST_CASE( AJogLongerThanTheMemberFolds )
+{
+    const SHAPE_LINE_CHAIN p( { VECTOR2I( 0, 0 ), VECTOR2I( mm( 1 ), 0 ) } );
+    const SHAPE_LINE_CHAIN n( { VECTOR2I( 0, mm( 0.4 ) ), VECTOR2I( mm( 1 ), mm( 0.4 ) ) } );
+
+    BOOST_CHECK( !PNS::RelayPair( p, n, mm( 0.4 ), mm( 1.6 ) ) );
+}
+
+
+// The pitch is the least distance between parallel segments beside each other: the coupled one, not the fanout's
+BOOST_AUTO_TEST_CASE( ThePitchIsTheCoupledDistance )
+{
+    const SHAPE_LINE_CHAIN p( { VECTOR2I( 0, mm( -1 ) ), VECTOR2I( mm( 1 ), 0 ), VECTOR2I( mm( 10 ), 0 ) } );
+    const SHAPE_LINE_CHAIN n(
+            { VECTOR2I( 0, mm( 1.4 ) ), VECTOR2I( mm( 1 ), mm( 0.4 ) ), VECTOR2I( mm( 10 ), mm( 0.4 ) ) } );
+
+    BOOST_CHECK( PNS::PairPitch( p, n ) == mm( 0.4 ) );
+    BOOST_CHECK( !PNS::PairPitch( p, SHAPE_LINE_CHAIN( { VECTOR2I( 0, mm( 5 ) ), VECTOR2I( mm( 1 ), mm( 6 ) ) } ) ) );
 }
 
 BOOST_AUTO_TEST_SUITE_END()

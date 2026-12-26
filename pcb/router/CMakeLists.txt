@@ -47,6 +47,7 @@ set( PCBNEW_PNS_SRCS
     pns_optimizer.cpp
     pns_router.cpp
     pns_retrace.cpp
+    pns_pair_relay.cpp
     pns_conflict_mode.cpp
     pns_routing_settings.cpp
     pns_shove.cpp
@@ -93,6 +94,7 @@ set( PCBNEW_PNS_QA_SRCS
     pns_optimizer.cpp
     pns_router.cpp
     pns_retrace.cpp
+    pns_pair_relay.cpp
     pns_conflict_mode.cpp
     pns_routing_settings.cpp
     pns_shove.cpp
