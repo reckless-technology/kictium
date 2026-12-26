@@ -598,7 +598,8 @@ BOOST_AUTO_TEST_CASE( ANetRuleIsJudgedInItsOwnDomainBesideATimeDomainChainRule )
     BOOST_CHECK( drcVerdict == LENGTH_JUDGMENT::SHORT );
     BOOST_CHECK( lineVerdict == drcVerdict );
 
-    // The tuner takes the chain rule's domain for the net's limits: a defect of its own, left as it is here
+    // The tuner applies the net's limits in the net rule's own domain, as DRC judges them, whatever the chain rule's
+    // domain (#1077), and keeps the chain rule's domain for the chain's budget
     const PCB_TUNING_PATTERN::RULE_TARGET tuner =
             PCB_TUNING_PATTERN::EvaluateRuleTarget( m_start, LENGTH_TUNING_MODE::SINGLE,
                                                     []( const wxString&, double* aDelay )
@@ -607,8 +608,13 @@ BOOST_AUTO_TEST_CASE( ANetRuleIsJudgedInItsOwnDomainBesideATimeDomainChainRule )
                                                         return 0LL;
                                                     } );
 
-    BOOST_TEST_MESSAGE( "the tuner's domain for the net's 40 to 50 mm rule: "
-                        << ( tuner.isTimeDomain.value_or( false ) ? "time" : "length" ) );
+    BOOST_REQUIRE( tuner.length );
+    BOOST_REQUIRE( tuner.isTimeDomain );
+    BOOST_CHECK( !*tuner.isTimeDomain );
+    BOOST_CHECK_EQUAL( tuner.length->Min(), mm( 40 ) );
+    BOOST_CHECK_EQUAL( tuner.length->Max(), mm( 50 ) );
+    BOOST_REQUIRE( tuner.signal );
+    BOOST_CHECK( tuner.isSignalTimeDomain );
 }
 
 
