@@ -2852,7 +2852,7 @@ int ROUTER_TOOL::RetraceSelected( const TOOL_EVENT& aEvent [[maybe_unused]] )
         const std::map<REFUSAL, wxString> reasons = {
             { REFUSAL::LOCKED, _( "locked" ) },
             { REFUSAL::ARC, _( "an arc, or in a track with one: not retraced" ) },
-            { REFUSAL::PAIR_MEMBER, _( "part of a differential pair: not retraced" ) },
+            { REFUSAL::PAIR_FOLDS, _( "in a differential pair that would fold at its new width and gap" ) },
             { REFUSAL::MOVED, _( "moved by the retrace of another: run Retrace Selected again" ) },
             { REFUSAL::NO_ROOM, _( "no room to push their neighbors aside" ) }
         };

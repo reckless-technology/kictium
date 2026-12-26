@@ -372,7 +372,7 @@ neighbors as Shove would, as one undo step; what cannot be made legal is left an
 test widens a track beside a neighbor and the neighbor moves, a blocked case is reported, and the command sits where
 `altium-style-history.md#pcb-sequences` puts it in the Route menu.
 
-*Built (#522), for single tracks.* Route > Retrace Selected (`U` `C`, `pcb.InteractiveRouter.RetraceSelected`, and in
+*Built (#522), for single tracks; pairs since #1094.* Route > Retrace Selected (`U` `C`, `pcb.InteractiveRouter.RetraceSelected`, and in
 the track's right-click menu beside Gloss) is `ROUTER::RetraceSegments`:
 - **What changes.** Each selected segment takes the width the rules give it where it lies, so a rule area or a layer
   rule gives each part of a track its own width. The width narrows as well as widens. Only the selected segments
@@ -382,10 +382,19 @@ the track's right-click menu beside Gloss) is `ROUTER::RetraceSegments`:
   at each end, and nothing it laid or moved collides. All kept runs are one commit, one undo step; nothing is
   committed when nothing changed.
 - **What is left and listed.** These stay as they were and are left selected, and the info bar gives the reason:
-  locked segments, locked neighbors (never pushed), arcs, a run with no room, a run that an earlier run's shove moved
-  (run Retrace Selected again to retrace it where it is now), and a differential pair's members ("part of a
-  differential pair: not retraced"). A pair's width and gap need a re-lay of both members from the center line,
-  which is #1094, with R21.
+  locked segments, locked neighbors (never pushed), arcs, a run with no room, and a run that an earlier run's shove
+  moved (run Retrace Selected again to retrace it where it is now).
+- **A differential pair (#1094).** A selected segment of either member lays the whole pair again, both members from
+  pad to pad (or via), at the width and gap the rules give the pair where it starts (`PNS::RelayPair`). Each coupled
+  segment moves away from its partner, or toward it, by half the change in pitch, so the pair's center line stays and
+  the coupling holds through every corner: a corner's new point is where its two moved segments meet. Where a member
+  leaves the pair for its pad, the segment keeps its line and its end slides along it. A member coupled right to its
+  end keeps that end and reaches the new pitch through a 45° jog there. The two members are shoved as two heads at
+  once and kept only if neither moves, both still meet what they met, and nothing collides, the members with each
+  other included. A pair is laid again whole or left whole: a blocked pair is listed as having no room, and one whose
+  members would fold at the new gap (a short inner 45° stretch turned round) as "in a differential pair that would
+  fold at its new width and gap". A member with no partner coupled beside it is retraced as a single track. Pairs
+  with arcs are left, as single tracks with arcs are.
 
 Checked in Altium Designer 21.7.2 on Windows, 2026-12-24: Retrace Selected is on its Route menu under Gloss Selected,
 with C underlined (`U` `C`). It sets a selected segment to the width rule's preferred width, changes only the selected

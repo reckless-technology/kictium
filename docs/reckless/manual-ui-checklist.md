@@ -150,6 +150,10 @@ Use only the keyboard and the mouse button, no menus and no toolbar.
       Route > Retrace Selected (`U`, `C`) → the track is 0.4 mm and its neighbor has moved aside; one `Ctrl`+`Z`
       puts both back. Lock the neighbor and retrace again → the track is left as it was and selected, and the info
       bar says there is no room to push its neighbors aside.
+5.14. Route a differential pair at 0.2 mm, 0.2 mm apart, with a 45° turn, where the netclass gives 0.25 mm and a
+      0.3 mm gap. Select one segment of one member and choose Route > Retrace Selected → both members are 0.25 mm,
+      0.3 mm apart along the whole pair and through the turn, each still on its pads; one `Ctrl`+`Z` puts the pair
+      back.
 
 *By design:* the routing line's look-ahead toggle (`1`) is for the session and does not change the stored setting.
 

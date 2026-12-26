@@ -17,7 +17,8 @@
  */
 
 /**
- * Retrace Selected (R8, #522): the selected segments laid again at the width the rules give them now.
+ * Retrace Selected (R8, #522): the selected segments laid again at the width the rules give them now, and a
+ * differential pair's members at the pair's width and gap (#1094).
  */
 
 #include <algorithm>
@@ -25,10 +26,13 @@
 #include <set>
 #include <vector>
 
+#include "pns_diff_pair.h"
 #include "pns_line.h"
 #include "pns_node.h"
+#include "pns_pair_relay.h"
 #include "pns_router.h"
 #include "pns_shove.h"
+#include "pns_topology.h"
 
 namespace PNS
 {
@@ -84,6 +88,178 @@ namespace
 } // namespace
 
 
+bool ROUTER::retracePair( LINKED_ITEM* aSegment, NODE*& aTop, const std::set<LINKED_ITEM*>& aGiven,
+                          std::set<LINKED_ITEM*>& aHandled, RETRACE_RESULT& aResult )
+{
+    using REFUSAL = RETRACE_RESULT::REFUSAL;
+
+    TOPOLOGY  topology( aTop );
+    DIFF_PAIR pair;
+
+    if( !topology.AssembleDiffPair( aSegment, pair ) )
+        return false;
+
+    LINE&                    lineP = pair.PLine();
+    LINE&                    lineN = pair.NLine();
+    const std::optional<int> oldPitch = PairPitch( lineP.CLine(), lineN.CLine() );
+
+    if( !oldPitch || lineP.Links().empty() || lineN.Links().empty() )
+        return false;
+
+    std::vector<LINKED_ITEM*> links( lineP.Links().begin(), lineP.Links().end() );
+    links.insert( links.end(), lineN.Links().begin(), lineN.Links().end() );
+
+    for( LINKED_ITEM* link : links )
+        aHandled.insert( link );
+
+    // The pair is laid again whole or not at all: what was given of it is listed as left
+    auto leave = [&]( REFUSAL aWhy )
+    {
+        for( LINKED_ITEM* link : links )
+        {
+            if( aGiven.count( link ) && link->BoardItem() )
+                aResult.refused.emplace_back( link->BoardItem(), aWhy );
+        }
+    };
+
+    for( LINKED_ITEM* link : links )
+    {
+        if( !link->OfKind( ITEM::SEGMENT_T ) )
+        {
+            leave( REFUSAL::ARC );
+            return true;
+        }
+
+        if( link->IsLocked() )
+        {
+            leave( REFUSAL::LOCKED );
+            return true;
+        }
+    }
+
+    // The widths and the gap the rules give the pair where it starts, each kept as it is where no rule gives one
+    const int oldWidthP = lineP.Width();
+    const int oldWidthN = lineN.Width();
+    const int oldGap = *oldPitch - ( oldWidthP + oldWidthN ) / 2;
+    const int widthP =
+            ruleWidth( aTop, lineP.Links().front() ) > 0 ? ruleWidth( aTop, lineP.Links().front() ) : oldWidthP;
+    const int widthN =
+            ruleWidth( aTop, lineN.Links().front() ) > 0 ? ruleWidth( aTop, lineN.Links().front() ) : oldWidthN;
+    int gap = oldGap;
+
+    RULE_RESOLVER* resolver = aTop->GetRuleResolver();
+    CONSTRAINT     constraint;
+
+    if( resolver
+        && resolver->QueryConstraint( CONSTRAINT_TYPE::CT_DIFF_PAIR_GAP, lineP.Links().front(), lineN.Links().front(),
+                                      lineP.Layer(), &constraint ) )
+    {
+        gap = std::max( constraint.m_Value.PinnedOpt(), 0 );
+    }
+
+    const int newPitch = gap + ( widthP + widthN ) / 2;
+
+    if( widthP == oldWidthP && widthN == oldWidthN && std::abs( newPitch - *oldPitch ) <= 1 )
+    {
+        aResult.unchangedPairs++;
+        return true;
+    }
+
+    const std::optional<RELAID_PAIR> relaid = RelayPair( lineP.CLine(), lineN.CLine(), *oldPitch, newPitch );
+
+    if( !relaid )
+    {
+        leave( REFUSAL::PAIR_FOLDS );
+        return true;
+    }
+
+    LINE headP( lineP, relaid->p );
+    LINE headN( lineN, relaid->n );
+    headP.SetWidth( widthP );
+    headN.SetWidth( widthN );
+    headP.ClearLinks();
+    headN.ClearLinks();
+
+    NODE* attempt = aTop->Branch();
+
+    for( LINKED_ITEM* link : links )
+        attempt->Remove( link );
+
+    bool  isKept = false;
+    NODE* laid = nullptr;
+
+    {
+        MOVE_DEADLINE::SCOPE step = startStep();
+        SHOVE                shove( attempt, this );
+        shove.SetDefaultShovePolicy( SHOVE::SHP_SHOVE );
+        shove.AddHeads( headP, SHOVE::SHP_SHOVE );
+        shove.AddHeads( headN, SHOVE::SHP_SHOVE );
+
+        // The members do not shove each other: their gap is the pair's, checked below with everything else
+        const NET_HANDLE netP = lineP.Net();
+        const NET_HANDLE netN = lineN.Net();
+
+        shove.SetCollisionFilter(
+                [netP, netN]( const ITEM* aItem, const ITEM* aReference [[maybe_unused]] )
+                {
+                    return aItem->Net() != netP && aItem->Net() != netN;
+                } );
+
+        // The pair stays where it is: a shove that had to move it would be a reroute, not a retrace
+        const auto isWhereItWas = [&]( int aIndex, const LINE& aHead )
+        {
+            return !shove.HeadsModified( aIndex )
+                   || shove.GetModifiedHead( aIndex ).CLine().CompareGeometry( aHead.CLine() );
+        };
+
+        if( shove.Run() == SHOVE::SH_OK && isWhereItWas( 0, headP ) && isWhereItWas( 1, headN ) )
+        {
+            laid = shove.CurrentNode()->Branch();
+            laid->Add( headP );
+            laid->Add( headN );
+            isKept = true;
+
+            // Each member still meets what it met at each end, a pad or a via
+            for( const LINE* head : { &headP, &headN } )
+            {
+                for( const VECTOR2I& end : { head->CPoint( 0 ), head->CLastPoint() } )
+                {
+                    const JOINT* before = aTop->FindJoint( end, head->Layer(), head->Net() );
+                    const JOINT* after = laid->FindJoint( end, head->Layer(), head->Net() );
+
+                    if( before && ( !after || after->LinkCount() < before->LinkCount() ) )
+                        isKept = false;
+                }
+            }
+
+            // Nothing the pair laid or moved may collide, the members with each other and the pushed neighbors included
+            for( ITEM* item : addedSince( laid, aTop ) )
+            {
+                if( laid->CheckColliding( item ) )
+                {
+                    isKept = false;
+                    break;
+                }
+            }
+        }
+    }
+
+    if( isKept )
+    {
+        aTop = laid;
+        aResult.retracedPairs++;
+    }
+    else
+    {
+        attempt->KillChildren();
+        delete attempt;
+        leave( REFUSAL::NO_ROOM );
+    }
+
+    return true;
+}
+
+
 RETRACE_RESULT ROUTER::RetraceSegments( const std::vector<LINKED_ITEM*>& aSegments )
 {
     RETRACE_RESULT result;
@@ -111,8 +287,7 @@ RETRACE_RESULT ROUTER::RetraceSegments( const std::vector<LINKED_ITEM*>& aSegmen
         if( handled.count( segment ) )
             continue;
 
-        // An earlier run's shove may have moved it: it is not the segment that was given any more.  A pair's member is
-        // refused: its gap is the pair's, and laying one member alone would break it.
+        // An earlier run's shove may have moved it: it is not the segment that was given any more
         RULE_RESOLVER* resolver = top->GetRuleResolver();
 
         std::optional<RETRACE_RESULT::REFUSAL> why;
@@ -123,12 +298,17 @@ RETRACE_RESULT ROUTER::RetraceSegments( const std::vector<LINKED_ITEM*>& aSegmen
             why = RETRACE_RESULT::REFUSAL::ARC;
         else if( segment->IsLocked() )
             why = RETRACE_RESULT::REFUSAL::LOCKED;
-        else if( resolver && resolver->DpCoupledNet( segment->Net() ) )
-            why = RETRACE_RESULT::REFUSAL::PAIR_MEMBER;
 
         if( why )
         {
             refuse( segment, *why );
+            continue;
+        }
+
+        // A pair's member: its gap is the pair's, so laying one member alone would break it.  The pair is laid whole.
+        if( resolver && resolver->DpCoupledNet( segment->Net() )
+            && retracePair( segment, top, given, handled, result ) )
+        {
             continue;
         }
 

@@ -26,6 +26,7 @@
 #include <list>
 #include <memory>
 #include <optional>
+#include <set>
 #include <math/box2.h>
 
 #include "pns_move_deadline.h"
@@ -174,21 +175,23 @@ struct RETRACE_RESULT
     /// Why a segment was left as it was
     enum class REFUSAL
     {
-        LOCKED,      ///< it is locked
-        ARC,         ///< it is an arc, or in a line with one: no arc-aware shove of a widened line yet
-        PAIR_MEMBER, ///< part of a differential pair, whose gap is the pair's (#1094)
-        MOVED,       ///< an earlier run's shove moved it, so it is not the segment that was given; run it again
-        NO_ROOM      ///< no shove made the run legal where it is
+        LOCKED,     ///< it is locked
+        ARC,        ///< it is an arc, or in a line with one: no arc-aware shove of a widened line yet
+        PAIR_FOLDS, ///< in a differential pair whose members would fold at its new width and gap (#1094)
+        MOVED,      ///< an earlier run's shove moved it, so it is not the segment that was given; run it again
+        NO_ROOM     ///< no shove made the run legal where it is
     };
 
-    int retracedRuns = 0;  ///< runs laid again at the width the rules give them
-    int unchangedRuns = 0; ///< runs already at that width
+    int retracedRuns = 0;   ///< runs laid again at the width the rules give them
+    int unchangedRuns = 0;  ///< runs already at that width
+    int retracedPairs = 0;  ///< differential pairs laid again at the width and gap the rules give them (#1094)
+    int unchangedPairs = 0; ///< differential pairs already at them
 
     /// The board items of the segments left as they were, and why.  Board items, not the router's: a router item may
     /// be replaced by the commit, a board item is updated.
     std::vector<std::pair<BOARD_ITEM*, REFUSAL>> refused;
 
-    bool HasChanges() const { return retracedRuns > 0; }
+    bool HasChanges() const { return retracedRuns > 0 || retracedPairs > 0; }
 };
 
 class ROUTER
@@ -263,7 +266,8 @@ public:
      * a segment that was not given keeps its width.  Each run is tried on its own branch and kept only if the shove
      * succeeds, leaves the run where it was, keeps it meeting what it met at each end, and leaves nothing it changed
      * colliding; a run that fails changes nothing, and a run an earlier run's shove moved is refused as moved.
-     * Locked segments, arcs and a differential pair's members are refused.  Every kept run goes into one commit, one
+     * Locked segments and arcs are refused.  A differential pair's member lays its whole pair again, both members at
+     * the width and gap the rules give them (#1094, retracePair()).  Every kept run and pair goes into one commit, one
      * undo step; with none kept, nothing is committed.  Only while nothing is being routed or dragged.
      */
     RETRACE_RESULT RetraceSegments( const std::vector<LINKED_ITEM*>& aSegments );
@@ -384,6 +388,17 @@ private:
 
     bool areWeLengthTuning() const;
     bool hasDiffPairMembers( const ITEM_SET& aItems ) const;
+
+    /**
+     * RetraceSegments()'s differential pair (#1094): both members of @a aSegment's pair laid again, whole, at the width
+     * and gap the rules give them now, on a branch of @a aTop that becomes the new @a aTop; or, when that cannot be
+     * made legal, the pair's given segments listed in @a aResult as left.  The members' segments go into @a aHandled.
+     *
+     * @return false when @a aSegment has no partner coupled beside it, so there is no gap to keep and it is retraced as
+     *         a single track
+     */
+    bool retracePair( LINKED_ITEM* aSegment, NODE*& aTop, const std::set<LINKED_ITEM*>& aGiven,
+                      std::set<LINKED_ITEM*>& aHandled, RETRACE_RESULT& aResult );
 
     bool movePlacing( const VECTOR2I& aP, ITEM* aItem );
     bool moveDragging( const VECTOR2I& aP, ITEM* aItem );
