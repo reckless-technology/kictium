@@ -317,10 +317,37 @@ drag loop handles motion, click, cancel and undo and passes everything else on: 
 - Adding a corner means leaving the drag, running Break Track, and dragging again. *Every board; medium.*
 - Otherwise the slide is as capable as Altium's, and for several segments at once more so.
 
-**R9. Break and bend in one gesture.** While dragging a segment, a key (proposed `Space`, to be checked against
-Altium on screen) splits it at the cursor and carries on dragging the new corner; idle, a drag that starts on the
-middle handle of a selected segment does the same. *Done when:* a router-level test splits and drags in one drag
-session with one undo step.
+**R9. Breaking a segment, sliding it, and the vertex actions, as Altium's are.** *Rewritten 2026-12-25: Kictium
+copies Altium here (Jonny, 2026-12-25), which replaces the earlier proposal of a split on `Space`.* What Altium does,
+checked in Altium Designer 21.7.2 on Windows on 2026-12-25, on a long horizontal segment between two 45-degree
+corners, zoomed well in, each gesture twice, and what Altium's published page,
+[Interactive Routing (modifying existing routes), version 21][altium-modify], says:
+
+- **A press and drag on the center handle of a selected segment breaks it.** The segment's two ends stay where they
+  were; between them a middle piece follows the cursor, joined to them by two new 45-degree segments, so the straight
+  run becomes a step out of line, and the middle piece shortens the further it goes. It does not hug or push: dragged
+  over a pad it showed a clearance violation. One undo restores the straight segment. The page calls this breaking a
+  track segment: select it, then drag on its center vertex, which adds new segments.
+- **A press and drag anywhere else on the selected segment slides it**, as the page describes sliding: the segment
+  moves parallel to itself, its neighbors keep their directions and change length, and where it meets a pad it hugs
+  round it (the run is broken there) and pushes a neighboring track aside. One undo restores it.
+- **`Space` during a drag is Change Vertex Action**, as the drag's key list (`Shift+F1`) names it, beside Change
+  Hugging Style on `Shift+Space`. The page names the actions Deform, Scale and Smooth and applies them when a vertex
+  is dragged, not a segment; during segment slides five presses changed nothing, as that implies. Dragging the corner
+  where a 45-degree segment from a pad meets the long segment, with each action set in turn as the default in
+  Preferences (PCB Editor, Interactive Routing, Vertex Action; a key cannot be sent here while a mouse button is
+  held), hugging style Mixed:
+  - outward, away from the inside of the corner, the three did the same: the corner and the segment moved, hugging and
+    pushing as a slide does;
+  - inward, **Deform** rebuilt the corner from short 45-degree and straight pieces at the cursor, **Scale** kept the
+    corner's shape and moved it along the segment, the 45-degree piece shrinking into the pad, and **Smooth** made the
+    corner an arc. The page adds that Smooth also makes arcs outward in Rounded; Rounded was not tried.
+
+What Kictium does today, and what #523 builds of this, is settled in #523: #1086 says the slide is
+`ROUTER_TOOL::InlineDrag`'s already; the break on the center handle and the three vertex actions are measured against
+Kictium's dragger first.
+
+[altium-modify]: https://www.altium.com/documentation/altium-designer/modifying-existing-routes-pcb?version=21
 
 ### 4.8 Glossing, optimization and retracing
 
@@ -883,9 +910,18 @@ the presses cycle. No press selected the whole net, though the net had four node
 - **The cycle.** From the selection the cycle began with, the first press selects its whole routed connection, the
   second adds the pads at the connection's ends, and the third returns to where the cycle began. A stage that changes
   nothing is passed over, and a selection changed between presses begins a new cycle from it.
-- **At a T junction: not yet seen in Altium.** The first press goes through junctions and vias to the pads, as
-  Select/Expand Connection's pad stage does (`PCB_SELECTION_TOOL::tabConnectionStop`). Whether Altium's stops at a
-  junction has not been checked on screen; if it does, that function is the one place to change.
+- **At a T junction: it does not stop there, as Kictium does not.** Checked in Altium Designer 21.7.2 on Windows,
+  2026-12-25, with a stub routed off the middle of a segment and one segment beside the junction selected: the first
+  press selected the tracks on all three sides of the junction, tracks only; the second added the pads. Kictium's
+  first press goes through junctions and vias to the pads, as Select/Expand Connection's pad stage does
+  (`PCB_SELECTION_TOOL::tabConnectionStop`, `STOP_AT_PAD`), so the junction needs no change.
+- **Through pads in a row, Altium's first press goes on.** Checked twice on 2026-12-25 on a route that runs from pad
+  to pad through five through-hole pads in a row and on to a two-pin connector, with one segment in the middle
+  selected: the first press selected every track of the route, through all five pads, from its far end (a thinner
+  track leading into a copper pour) to the connector, tracks only; the second added the pads and the pour the route
+  leads into; the third dropped the pour, leaving the tracks and pads; the fourth returned to the one segment. Both
+  runs were the same. Kictium's first press stops at the first pad (`STOP_AT_PAD`), and its cycle has no pour stage;
+  that difference is its own issue, not changed here.
 - **The whole net** is not a stage of `Tab`, as in Altium: it is Select All Tracks in Net (`S` `N`), and the last stage
   of Select/Expand Connection (stock `U`).
 
@@ -972,10 +1008,13 @@ In the order the plan needs them:
 3. When `Ctrl`+click succeeds and what it does when it cannot (R4).
 4. The sub-options for loops with vias, antennas and keeping the wider route (R5; the code part is answered, see R5).
 5. What `Ctrl+W` draws while routing: the route's own boundary, the obstacles', or both (R7).
-6. What `Space` and the middle handle do while dragging a segment (R9).
+6. What `Space` and the middle handle do while dragging a segment (R9). Checked 2026-12-25 (see R9): the center handle
+   breaks the segment, a drag elsewhere on it slides it, and `Space` changes the vertex action (Deform, Scale,
+   Smooth), which acts on a dragged corner. Still open: Smooth in the Rounded hugging style.
 7. Retrace Selected: what it changes and what it leaves (R8), and its letter in the Route menu. Checked 2026-12-24
    (see R8); whether it shoves movable neighbors is still open.
-8. `Tab` on a selected track (R20): what each press selects. Checked 2026-12-24 (see R20): the connection, then its
-   end pads, then back to the segment; built to it (#1095). Still open: what the first press does at a T junction.
+8. `Tab` on a selected track (R20): what each press selects. Checked 2026-12-24 and 2026-12-25 (see R20): the
+   connection's tracks through junctions and through pads in a row, then its pads (and a pour it leads into, which the
+   next press drops), then back to the segment; built to the first and last (#1095).
 9. The fanout commands, their options and what they leave on the board (R12).
 10. The names of the five corner styles, and the multi-routing spacing keys (R15, R17).
