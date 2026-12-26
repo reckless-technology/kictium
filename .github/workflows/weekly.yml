@@ -228,13 +228,9 @@ jobs:
           xvfb-run -a ctest --test-dir build -R '^(qa_common|qa_kimath|qa_sexpr|qa_sch|qa_pcb_[a-z0-9_]+)$' \
             --timeout 3600 --output-on-failure --output-log build/ctest.log
 
-      # Report only, as in ci.yml: the editors start sanitized, so their start-up paths run
-      - name: UI smoke suite (report only)
-        if: always()
-        continue-on-error: true
-        run: xvfb-run -a ctest --test-dir build -L ui --timeout 1800 --output-on-failure --output-log build/ctest-ui.log
-
-      - name: Upload sanitizer logs
+      # Uploaded before the UI step: twice (2026-12-19 and 12-26) the hosted machine was lost in that step, taking the
+      # unit tests' logs with it (#1103)
+      - name: Upload the unit tests' sanitizer logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -243,7 +239,45 @@ jobs:
           path: |
             sanitizer-logs/
             build/ctest.log
+
+      # The UI step runs under a memory cap (#1103). Shown here on every run: a program asking for more than its cap is
+      # ended, and the step goes on. sudo -E keeps the job's environment; the scope runs the program as the job's user.
+      - name: The memory cap ends a program that takes too much
+        run: |
+          status=0
+          sudo -E env "PATH=$PATH" systemd-run --scope --quiet -p MemoryMax=256M -p MemorySwapMax=0 \
+            --uid="$(id -u)" --gid="$(id -g)" \
+            python3 -c 'b = bytearray(1024 * 1024 * 1024); b[::4096] = b"x" * len(b[::4096])' || status=$?
+          if [ "$status" -eq 0 ]; then echo "::error::the memory cap let a 1 GB program run under 256 MB"; exit 1; fi
+          echo "the memory cap ended a 1 GB program under 256 MB (status $status)"
+
+      # Report only, as in ci.yml: the editors start sanitized, so their start-up paths run. The tests run under a cap
+      # of 12 GB of the machine's 16, so that a case that runs away is ended alone, with its own log, and the runner
+      # keeps room of its own; the machine's free memory goes to the job's live log and to a file every 5 s (#1103).
+      - name: UI smoke suite (report only)
+        if: always()
+        continue-on-error: true
+        run: |
+          ( while true; do
+              echo "memory $(date -u +%FT%TZ) $(free -m | awk 'NR == 2 { print "used", $3, "available", $7, "MB" }')"
+              sleep 5
+            done ) | tee -a build/memory-ui.log &
+          status=0
+          xvfb-run -a sudo -E env "PATH=$PATH" systemd-run --scope --quiet -p MemoryMax=12G -p MemorySwapMax=0 \
+            --uid="$(id -u)" --gid="$(id -g)" \
+            ctest --test-dir build -L ui --timeout 1800 --output-on-failure --output-log build/ctest-ui.log || status=$?
+          exit "$status"
+
+      - name: Upload the UI step's logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: asan-ubsan-ui-logs
+          if-no-files-found: ignore
+          path: |
+            sanitizer-logs/
             build/ctest-ui.log
+            build/memory-ui.log
             build/qa/tests/ui/output/
 
   tsan:
