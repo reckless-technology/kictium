@@ -588,7 +588,8 @@ PCB_TUNING_PATTERN::RULE_TARGET PCB_TUNING_PATTERN::EvaluateRuleTarget( BOARD_CO
         // Compute effective per-net target from both constraints
         MINOPTMAX<int> effectiveTarget;
         bool           hasConstraint = false;
-        bool           isTimeDomain = false;
+        bool           isTimeDomain = false;      // the net rule's own domain, which its limits are applied in
+        bool           isChainTimeDomain = false; // the chain rule's, for the chain's budget alone (#1077)
 
         // Start with per-net constraint as baseline
         if( !netConstraint.IsNull() && netConstraint.GetSeverity() != RPT_SEVERITY_IGNORE )
@@ -606,7 +607,7 @@ PCB_TUNING_PATTERN::RULE_TARGET PCB_TUNING_PATTERN::EvaluateRuleTarget( BOARD_CO
 
             if( !chainName.IsEmpty() )
             {
-                isTimeDomain = chainConstraint.GetOption( DRC_CONSTRAINT::OPTIONS::TIME_DOMAIN );
+                isChainTimeDomain = chainConstraint.GetOption( DRC_CONSTRAINT::OPTIONS::TIME_DOMAIN );
 
                 // Subtract bridging so the copper-only budget aligns with the DRC check.
                 MINOPTMAX<int> adjustedTarget = chainConstraint.GetValue();
@@ -615,7 +616,7 @@ PCB_TUNING_PATTERN::RULE_TARGET PCB_TUNING_PATTERN::EvaluateRuleTarget( BOARD_CO
 
                 if( bridging > 0 )
                 {
-                    long long bridgingIU = isTimeDomain ? static_cast<long long>( bridgingDelayIU ) : bridging;
+                    long long bridgingIU = isChainTimeDomain ? static_cast<long long>( bridgingDelayIU ) : bridging;
 
                     if( adjustedTarget.HasMin() )
                         adjustedTarget.SetMin( SubtractBridgingClamped( adjustedTarget.Min(), bridgingIU ) );
@@ -629,7 +630,7 @@ PCB_TUNING_PATTERN::RULE_TARGET PCB_TUNING_PATTERN::EvaluateRuleTarget( BOARD_CO
 
                 target.hasRuleTarget = true;
                 target.signal = adjustedTarget;
-                target.isSignalTimeDomain = isTimeDomain;
+                target.isSignalTimeDomain = isChainTimeDomain;
             }
         }
 
@@ -640,7 +641,7 @@ PCB_TUNING_PATTERN::RULE_TARGET PCB_TUNING_PATTERN::EvaluateRuleTarget( BOARD_CO
             target.length = effectiveTarget;
             target.isTimeDomain = isTimeDomain;
         }
-        else if( isTimeDomain )
+        else if( isChainTimeDomain )
         {
             // Chain-only (no per-net rule): set time-domain flag, let Move() derive targets.
             target.isTimeDomain = true;
