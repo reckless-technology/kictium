@@ -23,6 +23,7 @@
 #include <geometry/rtree/dynamic_rtree_cow.h>
 
 #include <algorithm>
+#include <optional>
 #include <random>
 #include <set>
 #include <vector>
@@ -1272,6 +1273,123 @@ BOOST_AUTO_TEST_CASE( RemoveFindsItemOutsideGivenBox )
 
     BOOST_CHECK( !cloneItems.count( 42 ) );
     BOOST_CHECK( parentItems.count( 42 ) );
+}
+
+
+// The router's pattern (#1112): a board's items bulk-loaded into the world's tree, then many moves, each cloning the world
+// and, in a chain of clones as a shove branches, removing items and inserting them moved. Each split must go to its
+// parent: before, every split of a leaf other than the root wrapped the whole tree in a new root, so the tree grew a
+// level a split and every query walked that far down.
+BOOST_AUTO_TEST_CASE( TheRoutersCloneRemoveAndInsertKeepTheTreeShallow )
+{
+    using TREE = COW_RTREE<intptr_t, int, 2>;
+
+    struct BOX
+    {
+        int min[2];
+        int max[2];
+    };
+
+    TREE                          world;
+    std::vector<BOX>              boxes;
+    std::vector<TREE::BULK_ENTRY> entries;
+
+    for( intptr_t i = 0; i < 4096; ++i )
+    {
+        int x = static_cast<int>( i % 64 ) * 100;
+        int y = static_cast<int>( i / 64 ) * 100;
+        boxes.push_back( { { x, y }, { x + 50, y + 50 } } );
+        entries.push_back( { { x, y }, { x + 50, y + 50 }, i } );
+    }
+
+    world.BulkLoad( entries );
+
+    std::mt19937                       random( 1112 );
+    std::uniform_int_distribution<int> anyItem( 0, 4095 );
+    std::uniform_int_distribution<int> step( -300, 300 );
+    int                                deepest = world.Height();
+
+    for( int move = 0; move < 200; ++move )
+    {
+        // What the deepest clone holds: each item's box, or none once removed
+        std::vector<std::optional<BOX>> model( boxes.begin(), boxes.end() );
+        std::vector<BOX>                added;
+        TREE                            branch = world.Clone();
+
+        for( int depth = 0; depth < 3; ++depth )
+        {
+            TREE deeper = branch.Clone();
+
+            for( int change = 0; change < 40; ++change )
+            {
+                const int item = anyItem( random );
+
+                if( !model[item] )
+                    continue;
+
+                BOOST_REQUIRE( deeper.Remove( model[item]->min, model[item]->max, item ) );
+
+                BOX       moved = *model[item];
+                const int dx = step( random ), dy = step( random );
+
+                for( int d = 0; d < 2; ++d )
+                {
+                    moved.min[d] += d ? dy : dx;
+                    moved.max[d] += d ? dy : dx;
+                }
+
+                const intptr_t id = 4096 + static_cast<intptr_t>( added.size() );
+                deeper.Insert( moved.min, moved.max, id );
+                added.push_back( moved );
+                model[item].reset();
+            }
+
+            deepest = std::max( deepest, deeper.Height() );
+            branch = std::move( deeper );
+        }
+
+        // The deepest clone finds exactly what a walk over the model finds
+        for( int query = 0; query < 8; ++query )
+        {
+            const int x = anyItem( random ) % 64 * 100, y = anyItem( random ) % 64 * 100;
+            const int min[2] = { x - 150, y - 150 }, max[2] = { x + 150, y + 150 };
+
+            auto overlaps = [&]( const BOX& aBox )
+            {
+                return aBox.min[0] <= max[0] && aBox.max[0] >= min[0] && aBox.min[1] <= max[1] && aBox.max[1] >= min[1];
+            };
+
+            std::set<intptr_t> expected, found;
+
+            for( size_t i = 0; i < model.size(); ++i )
+            {
+                if( model[i] && overlaps( *model[i] ) )
+                    expected.insert( static_cast<intptr_t>( i ) );
+            }
+
+            for( size_t i = 0; i < added.size(); ++i )
+            {
+                if( overlaps( added[i] ) )
+                    expected.insert( 4096 + static_cast<intptr_t>( i ) );
+            }
+
+            auto collect = [&]( intptr_t aValue )
+            {
+                found.insert( aValue );
+                return true;
+            };
+
+            branch.Search( min, max, collect );
+
+            BOOST_REQUIRE( found == expected );
+        }
+
+        // The world itself is never changed by its clones
+        BOOST_REQUIRE_EQUAL( world.size(), 4096 );
+    }
+
+    BOOST_TEST_MESSAGE( "deepest tree " << deepest << " levels" );
+    BOOST_CHECK_LE( deepest, 5 );
 }
 
 
