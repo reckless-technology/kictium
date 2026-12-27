@@ -24,7 +24,28 @@
 #include <layer_ids.h>
 #include <pcb_track_types.h>
 
+class BOARD;
 class BOARD_STACKUP;
+class NETINFO_ITEM;
+
+
+/// The layer change a via on the cursor makes: set where the via is put on the cursor, and read by `6` and `8`
+struct VIA_LAYER_CHANGE
+{
+    PCB_LAYER_ID routeLayer = UNDEFINED_LAYER; ///< the layer the route is on
+    PCB_LAYER_ID from = UNDEFINED_LAYER;       ///< the via's first layer, which its size rules are judged on
+    PCB_LAYER_ID to = UNDEFINED_LAYER;         ///< the via's other layer
+};
+
+
+/// A via's diameter and drill, in internal units
+struct VIA_SIZES
+{
+    int diameter = 0; ///< the pad's diameter
+    int drill = 0;    ///< the hole's diameter
+
+    bool operator==( const VIA_SIZES& aOther ) const = default;
+};
 
 /**
  * The via types a route can change layer through, while a via is on the cursor (R10, #528): what `6` steps through and
@@ -41,6 +62,36 @@ class BOARD_STACKUP;
  * @return the possible types, through first
  */
 std::vector<VIATYPE> PossibleViaTypes( const BOARD_STACKUP& aStackup, PCB_LAYER_ID aFrom, PCB_LAYER_ID aTo );
+
+
+/**
+ * The via types `6` and `8` offer for a via on the cursor.
+ *
+ * Through only when the via keeps the route on its layer, or when the via's two layers do not include the layer the
+ * route is on (the router falls back to the layer pair when it has no other end to aim for, and a blind or micro via
+ * between the pair's layers would not reach the route); otherwise PossibleViaTypes() between the via's layers.
+ *
+ * @param aStackup the board's stackup, or its default one
+ * @param aChange where the route is and the layers the via was set up between
+ * @param aStaysOnLayer whether the via keeps the route on its layer (`2`)
+ * @return the types offered, through first
+ */
+std::vector<VIATYPE> ViaTypeChoices( const BOARD_STACKUP& aStackup, const VIA_LAYER_CHANGE& aChange,
+                                     bool aStaysOnLayer );
+
+
+/**
+ * The diameter and drill a via of @a aType takes: the rules' when the net class gives via sizes or the via is a micro
+ * via, else the current via size.  The rules are judged on the via's first layer, the same layer whichever type is
+ * asked for, so stepping `6` all the way round gives the via back the sizes it began with.
+ *
+ * @param aBoard the board, its design settings and rules
+ * @param aType the via's type
+ * @param aChange the layers the via was set up between
+ * @param aNet the net being routed, or nullptr
+ * @return the sizes
+ */
+VIA_SIZES ViaSizesForType( BOARD& aBoard, VIATYPE aType, const VIA_LAYER_CHANGE& aChange, NETINFO_ITEM* aNet );
 
 
 /**
