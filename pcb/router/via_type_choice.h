@@ -19,6 +19,7 @@
 #ifndef VIA_TYPE_CHOICE_H
 #define VIA_TYPE_CHOICE_H
 
+#include <optional>
 #include <vector>
 
 #include <layer_ids.h>
@@ -92,6 +93,42 @@ std::vector<VIATYPE> ViaTypeChoices( const BOARD_STACKUP& aStackup, const VIA_LA
  * @return the sizes
  */
 VIA_SIZES ViaSizesForType( BOARD& aBoard, VIATYPE aType, const VIA_LAYER_CHANGE& aChange, NETINFO_ITEM* aNet );
+
+
+/**
+ * ViaSizesForType(), worked out again only when what it depends on changes: the type, the layers, the net or the
+ * board's via size settings.  The routing line asks for the next via's sizes on every cursor move, and the rules it
+ * evaluates cost too much for that (#1108).  Clear() it when the board or its rules change.
+ */
+class VIA_SIZES_CACHE
+{
+public:
+    VIA_SIZES Get( BOARD& aBoard, VIATYPE aType, const VIA_LAYER_CHANGE& aChange, NETINFO_ITEM* aNet );
+
+    void Clear() { m_key.reset(); }
+
+    /// How many times the sizes were worked out, for the tests
+    int Evaluations() const { return m_evaluations; }
+
+private:
+    struct KEY
+    {
+        const BOARD*        board = nullptr; ///< compared only, never read through
+        VIATYPE             type = VIATYPE::THROUGH;
+        PCB_LAYER_ID        from = UNDEFINED_LAYER;
+        PCB_LAYER_ID        to = UNDEFINED_LAYER;
+        const NETINFO_ITEM* net = nullptr; ///< compared only, never read through
+        bool                isNetClassVia = false;
+        int                 currentDiameter = 0;
+        int                 currentDrill = 0;
+
+        bool operator==( const KEY& aOther ) const = default;
+    };
+
+    std::optional<KEY> m_key;
+    VIA_SIZES          m_sizes;
+    int                m_evaluations = 0;
+};
 
 
 /**

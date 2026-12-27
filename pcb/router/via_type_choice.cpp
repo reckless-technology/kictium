@@ -156,3 +156,26 @@ VIATYPE NextViaType( const std::vector<VIATYPE>& aTypes, VIATYPE aCurrent )
 
     return *std::next( found );
 }
+
+
+VIA_SIZES VIA_SIZES_CACHE::Get( BOARD& aBoard, VIATYPE aType, const VIA_LAYER_CHANGE& aChange, NETINFO_ITEM* aNet )
+{
+    BOARD_DESIGN_SETTINGS& bds = aBoard.GetDesignSettings();
+    const KEY              key{ &aBoard,
+                                aType,
+                                aChange.from,
+                                aChange.to,
+                                aNet,
+                                bds.UseNetClassVia(),
+                                bds.GetCurrentViaSize(),
+                                bds.GetCurrentViaDrill() };
+
+    if( m_key != key )
+    {
+        m_sizes = ViaSizesForType( aBoard, aType, aChange, aNet );
+        m_key = key;
+        m_evaluations++;
+    }
+
+    return m_sizes;
+}
