@@ -175,6 +175,36 @@ long long HeadsUpFixedRouteLength( PNS::NODE* aNode, PNS::NET_HANDLE aNet )
 }
 
 
+VIATYPE HeadsUpViaType( VIATYPE aSizesViaType, bool aIsPlacingVia )
+{
+    return aIsPlacingVia ? aSizesViaType : VIATYPE::THROUGH;
+}
+
+
+void HeadsUpShowNextVia( PNS::SIZES_SETTINGS& aSizes, bool aIsPlacingVia,
+                         const std::function<std::pair<int, int>( VIATYPE )>& aSizesForType )
+{
+    if( aIsPlacingVia )
+        return;
+
+    const VIATYPE type = HeadsUpViaType( aSizes.ViaType(), aIsPlacingVia );
+    const auto [diameter, drill] = aSizesForType( type );
+
+    aSizes.SetViaType( type );
+    aSizes.SetViaDiameter( diameter );
+    aSizes.SetViaDrill( drill );
+}
+
+
+HEADS_UP_WIDTH_SOURCE HeadsUpViaSizeSource( VIATYPE aType, bool aIsCustomSizeInUse, bool aIsNetClassViaInUse )
+{
+    if( aType == VIATYPE::MICROVIA )
+        return HEADS_UP_WIDTH_SOURCE::NET_CLASS;
+
+    return HeadsUpWidthSource( aIsCustomSizeInUse, aIsNetClassViaInUse );
+}
+
+
 HEADS_UP_ROUTE HeadsUpRouteFromRouter( const PNS::ROUTING_SETTINGS& aSettings, const PNS::SIZES_SETTINGS& aSizes,
                                        bool aIsDiffPair, HEADS_UP_WIDTH_SOURCE aWidthSource,
                                        HEADS_UP_WIDTH_SOURCE aViaSizeSource, const wxString& aLayerFrom,

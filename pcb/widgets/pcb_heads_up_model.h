@@ -20,7 +20,9 @@
 #define PCB_HEADS_UP_MODEL_H
 
 #include <cstdint>
+#include <functional>
 #include <optional>
+#include <utility>
 #include <vector>
 
 #include <wx/gdicmn.h>
@@ -34,6 +36,7 @@
 #include <geometry/geometry_utils.h>
 #include <layer_ids.h>
 #include <math/vector2d.h>
+#include <pcb_track_types.h>
 #include <tools/pcb_measure_model.h>
 #include <router/pns_routing_settings.h>
 #include <tools/pcb_move_modes.h>
@@ -268,6 +271,32 @@ HEADS_UP_ROUTE_LENGTHS HeadsUpRouteLengths( const PNS::ITEM_SET& aTraces );
  * @return the added length less the removed, in internal units; negative when the route has shortened the net.
  */
 long long HeadsUpFixedRouteLength( PNS::NODE* aNode, PNS::NET_HANDLE aNet );
+
+/**
+ * The via type the routing line names. Every via command sets its own type when it puts its via on the cursor, and
+ * nothing puts the router's sizes back once that via is placed, toggled off or left behind by the route's end, so
+ * between vias the line names the type the next via starts with: through (#1108). Its diameter and drill are then the
+ * ones that type takes, not the last via's.
+ *
+ * @param aSizesViaType the type in the router's sizes.
+ * @param aIsPlacingVia whether a via is on the cursor now.
+ */
+VIATYPE HeadsUpViaType( VIATYPE aSizesViaType, bool aIsPlacingVia );
+
+/**
+ * Make @a aSizes, a copy of the router's, say the via the routing line names: the via on the cursor as it is, or with
+ * none there, a via of HeadsUpViaType() with the diameter and drill @a aSizesForType gives that type (#1108).
+ *
+ * @param aSizesForType the diameter and drill a via of the given type takes between the layers the line shows.
+ */
+void HeadsUpShowNextVia( PNS::SIZES_SETTINGS& aSizes, bool aIsPlacingVia,
+                         const std::function<std::pair<int, int>( VIATYPE )>& aSizesForType );
+
+/**
+ * Where a via of @a aType takes its diameter and drill from, as ViaSizesForType() takes them: a micro via always from
+ * the rules, any other from the custom size, the net class or the size list, as a track's width.
+ */
+HEADS_UP_WIDTH_SOURCE HeadsUpViaSizeSource( VIATYPE aType, bool aIsCustomSizeInUse, bool aIsNetClassViaInUse );
 
 /**
  * Build the routing lines' state from the router's own settings.

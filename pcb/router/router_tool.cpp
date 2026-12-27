@@ -869,6 +869,9 @@ bool ROUTER_TOOL::Init()
 
 void ROUTER_TOOL::Reset( RESET_REASON aReason )
 {
+    // The board or its rules may be new
+    m_headsUpViaSizes.Clear();
+
     // The view or the board may be new: the center handle is added again at the next selection
     if( m_centerBreakHandle && getView() )
         getView()->Remove( m_centerBreakHandle.get() );
@@ -1861,6 +1864,9 @@ bool ROUTER_TOOL::prepareInteractive( VECTOR2D aStartPosition )
 {
     PCB_EDIT_FRAME* editFrame = getEditFrame<PCB_EDIT_FRAME>();
     PCB_LAYER_ID    pcbLayer = getStartLayer( m_startItem );
+
+    // Each route works out the next via's sizes afresh, from the rules and net classes as they are now (#1108)
+    m_headsUpViaSizes.Clear();
 
     // The stack handoff names the resume layer so snapping does not guess it from nearby copper.
     if( m_viaStackResumeLayer != UNDEFINED_LAYER )
@@ -4554,14 +4560,27 @@ void ROUTER_TOOL::updateHeadsUpRoute()
         return;
     }
 
-    const PNS::SIZES_SETTINGS sizes( m_router->Sizes() );
-    const int                 currentLayer = m_router->GetCurrentLayer();
-    int                       otherLayer = sizes.GetLayerBottom();
+    PNS::SIZES_SETTINGS sizes( m_router->Sizes() );
+    const int           currentLayer = m_router->GetCurrentLayer();
+    int                 otherLayer = sizes.GetLayerBottom();
 
     if( std::optional<int> paired = PNS::SIZES_SETTINGS( sizes ).PairedLayer( currentLayer ) )
         otherLayer = *paired;
     else if( currentLayer == sizes.GetLayerBottom() )
         otherLayer = sizes.GetLayerTop();
+
+    // The router's own sizes keep the last via's type, diameter and drill after that via is gone. With no via on the
+    // cursor the line names the via the next one starts as, with the sizes that type takes between the layers shown,
+    // worked out again only when one of those changes (#1108).
+    const PCB_LAYER_ID     from = m_iface->GetBoardLayerFromPNSLayer( currentLayer );
+    const VIA_LAYER_CHANGE change{ from, from, m_iface->GetBoardLayerFromPNSLayer( otherLayer ) };
+
+    HeadsUpShowNextVia( sizes, m_router->IsPlacingVia(),
+                        [&]( VIATYPE aType )
+                        {
+                            const VIA_SIZES next = m_headsUpViaSizes.Get( *board(), aType, change, routeNet() );
+                            return std::pair<int, int>( next.diameter, next.drill );
+                        } );
 
     // The net's items on the board and its rules, found once when the net is first seen: a move of the cursor must not
     // walk the board again. Each move measures them with what the route has fixed or moved and the trace being laid,
@@ -4668,12 +4687,12 @@ void ROUTER_TOOL::updateHeadsUpRoute()
             isDiffPair ? HeadsUpWidthSource( bds.UseCustomDiffPairDimensions(), bds.UseNetClassDiffPair() )
                        : HeadsUpWidthSource( bds.UseCustomTrackViaSize(), bds.UseNetClassTrack() );
 
-    HEADS_UP_ROUTE route =
-            HeadsUpRouteFromRouter( m_router->Settings(), sizes, isDiffPair, widthSource,
-                                    HeadsUpWidthSource( bds.UseCustomTrackViaSize(), bds.UseNetClassVia() ),
-                                    board()->GetLayerName( m_iface->GetBoardLayerFromPNSLayer( currentLayer ) ),
-                                    board()->GetLayerName( m_iface->GetBoardLayerFromPNSLayer( otherLayer ) ), netName,
-                                    0, HeadsUpRouteLengths( m_router->Placer()->Traces() ), m_isLengthGaugeShown );
+    HEADS_UP_ROUTE route = HeadsUpRouteFromRouter(
+            m_router->Settings(), sizes, isDiffPair, widthSource,
+            HeadsUpViaSizeSource( sizes.ViaType(), bds.UseCustomTrackViaSize(), bds.UseNetClassVia() ),
+            board()->GetLayerName( m_iface->GetBoardLayerFromPNSLayer( currentLayer ) ),
+            board()->GetLayerName( m_iface->GetBoardLayerFromPNSLayer( otherLayer ) ), netName, 0,
+            HeadsUpRouteLengths( m_router->Placer()->Traces() ), m_isLengthGaugeShown );
 
     // Either measure already holds the trace being laid
     route.netLength = routedNetLength;
