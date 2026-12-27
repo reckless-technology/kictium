@@ -613,8 +613,8 @@ cannot be read is a mismatch.
 One `Ctrl+Z` undoes each of these as a whole, and `Ctrl+Y` redoes it: a component move, an interactive route from the
 first click to its end (the router commits once, in `LINE_PLACER::CommitPlacement`), a Repour All, a pour placement, a
 re-annotation and a component placement. The Edit menu says plain "Undo" and "Redo", and "Nothing to Redo" when redo
-is grayed (`EDA_BASE_FRAME`). A new action after an undo clears the redo list, as in KiCad; whether Altium keeps the
-undone entries is open (#300), to be confirmed on screen before anything changes.
+is grayed (`EDA_BASE_FRAME`). A new action after an undo clears the redo list, as in KiCad and as Altium does: checked
+in Altium Designer 21.7.2 on Windows on 2026-12-13, an undo enabled Redo and the next action grayed it again (#300).
 
 <a id="testing"></a>
 
