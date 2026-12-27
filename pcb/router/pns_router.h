@@ -88,7 +88,10 @@ enum DRAG_MODE
     DM_ARC = 0x10,
     DM_ANY = 0x17,
     DM_COMPONENT = 0x20,
-    DM_BLOCK = 0x40
+    DM_BLOCK = 0x40,
+    /// With DM_SEGMENT: a press on the center handle of a straight segment breaks it (Altium's "Break a track
+    /// segment"): its ends stay, and a middle piece follows the cursor on two new 45-degree joints.
+    DM_BREAK = 0x80
 };
 /**
  * ROUTER

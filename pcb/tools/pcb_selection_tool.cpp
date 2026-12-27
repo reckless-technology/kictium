@@ -908,6 +908,10 @@ int PCB_SELECTION_TOOL::Main( const TOOL_EVENT& aEvent )
                 // See if we can drag before falling back to SelectRectArea()
                 bool doDrag = false;
 
+                // Where the button went down on a selection made before the press: a track's center handle was showing
+                // there, and the drag breaks the track if the press was on it (#1086)
+                std::optional<VECTOR2I> chosenPress;
+
                 if( evt->HasPosition() )
                 {
                     if( m_selection.Empty() && selectPoint( evt->DragOrigin(), false, nullptr, zoneFilledAreaFilter ) )
@@ -919,6 +923,9 @@ int PCB_SELECTION_TOOL::Main( const TOOL_EVENT& aEvent )
                     else if( evt->HasPosition() && SelectionContains( evt->DragOrigin() ) )
                     {
                         doDrag = true;
+
+                        if( !m_selection.IsHover() )
+                            chosenPress = VECTOR2I( evt->DragOrigin() );
                     }
                 }
 
@@ -957,12 +964,25 @@ int PCB_SELECTION_TOOL::Main( const TOOL_EVENT& aEvent )
                         }
                     }
 
-                    if( routable && trackDragAction == TRACK_DRAG_ACTION::DRAG )
-                        m_toolMgr->RunAction( PCB_ACTIONS::drag45Degree );
-                    else if( routable && trackDragAction == TRACK_DRAG_ACTION::DRAG_FREE_ANGLE )
-                        m_toolMgr->RunAction( PCB_ACTIONS::dragFreeAngle );
+                    const bool isRouterDrag = routable
+                                              && ( trackDragAction == TRACK_DRAG_ACTION::DRAG
+                                                   || trackDragAction == TRACK_DRAG_ACTION::DRAG_FREE_ANGLE );
+
+                    if( isRouterDrag )
+                    {
+                        const TOOL_ACTION& drag = trackDragAction == TRACK_DRAG_ACTION::DRAG
+                                                          ? PCB_ACTIONS::drag45Degree
+                                                          : PCB_ACTIONS::dragFreeAngle;
+
+                        if( chosenPress )
+                            m_toolMgr->RunAction( drag, *chosenPress );
+                        else
+                            m_toolMgr->RunAction( drag );
+                    }
                     else
+                    {
                         m_toolMgr->RunAction( PCB_ACTIONS::move );
+                    }
                 }
                 else
                 {

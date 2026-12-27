@@ -23,6 +23,7 @@
 #ifndef __ROUTER_TOOL_H
 #define __ROUTER_TOOL_H
 
+#include <memory>
 #include <optional>
 #include <vector>
 
@@ -34,10 +35,24 @@
 
 #include "via_type_choice.h"
 
+class CENTER_BREAK_HANDLE_ITEM;
+
 class BOARD_CONNECTED_ITEM;
 class NETINFO_ITEM;
 class PCB_SELECTION_TOOL;
 class PCB_VIA;
+
+
+/**
+ * What PCB_ACTIONS::routerInlineDrag carries, in place of its int mode, when the mouse pressed on a selection made
+ * before the press: a press there on a track's center handle breaks the track (#1086). Every other drag carries the
+ * mode alone and slides: a key, a menu, or a press that itself selected the track.
+ */
+struct INLINE_DRAG_PRESS
+{
+    int      m_Mode;  ///< PNS::DRAG_MODE flags
+    VECTOR2I m_Press; ///< where the button went down, in board units, not where the pointer is now
+};
 
 
 // A stacked drop armed during a route, expanded into a stack when the route finishes.
@@ -229,6 +244,9 @@ private:
 
     int onTrackViaSizeChanged( const TOOL_EVENT& aEvent );
 
+    /// Shows the center handle of the one selected track, or of none, after the selection changed (#1086)
+    int updateCenterBreakHandle( const TOOL_EVENT& aEvent );
+
     bool prepareInteractive( VECTOR2D aStartPosition );
     bool finishInteractive();
     void saveRouterDebugLog();
@@ -251,6 +269,9 @@ private:
 
     /// The net length is said in the heads-up display's routing line; Shift+G while routing flips it, for the session
     bool m_isLengthGaugeShown = true;
+
+    /// The dot on the center handle of the one selected straight track, where a press breaks it (#1086)
+    std::unique_ptr<CENTER_BREAK_HANDLE_ITEM> m_centerBreakHandle;
 
     /// The net the heads-up display last measured, its items on the board and its rules: found once per net, not per
     /// move. A pair's other net and its items, and the pair's skew rule, beside it (#519).

@@ -61,6 +61,7 @@ set( PCBNEW_PNS_SRCS
     pns_walkaround.cpp
     pns_multi_dragger.cpp
     pns_tracks_spreader.cpp
+    center_break_handle.cpp
     router_preview_item.cpp
     router_status_view_item.cpp
     router_tool.cpp
