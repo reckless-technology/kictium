@@ -158,6 +158,8 @@ BOOST_AUTO_TEST_CASE( EveryNewActionIsRegisteredBoundUnderTheProfileAndUnboundIn
         { PCB_ACTIONS::routerToggleLoopRemoval, MD_SHIFT + 'D', 0 },
         { PCB_ACTIONS::routerShowTrackWidthMenu, MD_SHIFT + 'W', 0 },
         { PCB_ACTIONS::routerShowViaSizeMenu, MD_SHIFT + 'V', 0 },
+        { PCB_ACTIONS::routerCycleViaType, '6', 0 },
+        { PCB_ACTIONS::routerShowViaTypeMenu, '8', 0 },
         { PCB_ACTIONS::routerToggleLengthGauge, MD_SHIFT + 'G', 0 },
         { PCB_ACTIONS::routerCycleGloss, MD_CTRL + MD_SHIFT + 'G', 0 },
         { PCB_ACTIONS::routerStartAccordion, MD_SHIFT + 'A', 0 },
@@ -276,6 +278,8 @@ BOOST_AUTO_TEST_CASE( EachRoutingKeyReachesItsActionWhileTheRouterIsOnTheStack )
                  { '2', "pcb.InteractiveRouter.PlaceViaStayOnLayer" },
                  { MD_SHIFT + 'W', "pcb.InteractiveRouter.ShowTrackWidthMenu" },
                  { MD_SHIFT + 'V', "pcb.InteractiveRouter.ShowViaSizeMenu" },
+                 { '6', "pcb.InteractiveRouter.CycleViaType" },
+                 { '8', "pcb.InteractiveRouter.ShowViaTypeMenu" },
                  { MD_SHIFT + 'G', "pcb.InteractiveRouter.ToggleLengthGauge" },
                  { MD_CTRL + MD_SHIFT + 'G', "pcb.InteractiveRouter.CycleGlossEffort" },
                  { MD_SHIFT + 'A', "pcb.InteractiveRouter.StartAccordion" },
@@ -356,6 +360,12 @@ BOOST_AUTO_TEST_CASE( EachRoutingKeyIsWhatItWasIdleWithNoCommandRunning )
     BOOST_CHECK( isAmong( idleGlobals( MD_SHIFT + 'V' ), PCB_ACTIONS::browseViolations.GetName() ) );
     BOOST_CHECK( isAmong( idleGlobals( MD_CTRL + 'L' ), PCB_ACTIONS::lengthTunerSettings.GetName() ) );
     BOOST_CHECK( isAmong( idleGlobals( '9' ), PCB_ACTIONS::tuneSkew.GetName() ) );
+
+    // 6 and 8, the via type's keys in a route (#528), route a differential pair and tune one idle, as they did
+    BOOST_CHECK( isAmong( idleGlobals( '6' ), PCB_ACTIONS::routeDiffPair.GetName() ) );
+    BOOST_CHECK( idleGlobals( '6' ).contextAction.empty() );
+    BOOST_CHECK( isAmong( idleGlobals( '8' ), PCB_ACTIONS::tuneDiffPair.GetName() ) );
+    BOOST_CHECK( idleGlobals( '8' ).contextAction.empty() );
 
     // 1 and 2 are Board Planning Mode and the 2D layout idle (#292); while routing they are the router's, below
     KEY_RESULT one = idleGlobals( '1' );

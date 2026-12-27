@@ -302,7 +302,9 @@ it is on the stack, so the global action holding a key idle keeps it. The table'
   and via lists at the cursor (`ShowTrackWidthMenu`, `ShowViaSizeMenu`), where the width's source is chosen: starting
   track (on unless the project says otherwise, `board.auto_track_width_mode`), net class or custom. `2` places a through
   via and stays on the layer, as Altium's does (`PlaceViaStayOnLayer`, `VIA_ACTION_FLAGS::STAY_ON_LAYER`); `Ctrl+L`
-  (`SelLayerAndPlaceVia`) and numpad `+`, `-`, `*` continue on the other layer.
+  (`SelLayerAndPlaceVia`) and numpad `+`, `-`, `*` continue on the other layer. With a via on the cursor `6` steps its
+  type through those the layer change allows and `8` lists them at the cursor (`CycleViaType`, `ShowViaTypeMenu`;
+  #528); idle they still route and tune a differential pair.
 - **Layers.** Idle, `+` and `-` (numpad too) step through the visible layers in the tab bar's order
   (`layerNextVisible`, `SteppedVisibleLayer()`) and numpad `*` and `Shift+*` the copper layers; while routing `+` and
   `-` are `layerNext` and `layerPrev`, which insert a via.
@@ -318,9 +320,9 @@ it is on the stack, so the global action holding a key idle keeps it. The table'
 - **Differential pairs.** `Shift+B` steps the pair's dimensions (`CycleDiffPairSizes`), `Shift+6` its gap alone
   (`CycleDiffPairGap`). **Length tuning**, the drawing tool's: `,` and `.` amplitude, `3` and `4` spacing, `1` and `2`
   the corner radius in steps of ten points (`PNS::SteppedCornerRadiusPercentage`).
-- **Keys given back.** The keys the router takes from idle editing (`Shift+R`, `Shift+W`, `Shift+V`, `Ctrl+L`, `9`)
-  are bound again to their idle actions. Not given back: the footprint editor's `Ctrl+L` (library search) and KiCad's
-  tuner keys `1` to `4`. Dragging a track uses `editing.track_drag_action`, 45-degree by default.
+- **Keys given back.** The keys the router takes from idle editing (`Shift+R`, `Shift+W`, `Shift+V`, `Ctrl+L`, `9`,
+  `6`, `8`) are bound again to their idle actions. Not given back: the footprint editor's `Ctrl+L` (library search) and
+  KiCad's tuner keys `1` to `4`. Dragging a track uses `editing.track_drag_action`, 45-degree by default.
 
 <a id="schematic"></a>
 
@@ -638,7 +640,7 @@ undone entries is open (#300), to be confirmed on screen before anything changes
 Each is a decision recorded in its issue, or a backlog issue.
 
 - `Ctrl+Space` flipping the corner of wires being dragged: the drag keeps no posture to flip (#184).
-- `5`, the differential pair's via pattern, and `6`, the via type: KiCad's router has nothing to cycle (#218).
+- `5`, the differential pair's via pattern: KiCad's router has nothing to cycle (#218).
 - Growing the accordion from the live end of an unfinished route; `Shift+A` hands over instead (#218).
 - The live DRC count while an object is dragged (#205); Altium's Guides snap (#295).
 - Board regions: Create Board Region, Slice Board Region and Define Board Shape from a 3D body (#292).

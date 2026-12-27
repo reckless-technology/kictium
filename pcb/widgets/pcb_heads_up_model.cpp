@@ -217,7 +217,8 @@ HEADS_UP_ROUTE HeadsUpRouteFromRouter( const PNS::ROUTING_SETTINGS& aSettings, c
 
     switch( aSizes.ViaType() )
     {
-    case VIATYPE::BLIND: route.viaType = HEADS_UP_VIA_TYPE::BLIND_BURIED; break;
+    case VIATYPE::BLIND: route.viaType = HEADS_UP_VIA_TYPE::BLIND; break;
+    case VIATYPE::BURIED: route.viaType = HEADS_UP_VIA_TYPE::BURIED; break;
     case VIATYPE::MICROVIA: route.viaType = HEADS_UP_VIA_TYPE::MICRO; break;
     default: route.viaType = HEADS_UP_VIA_TYPE::THROUGH; break;
     }
@@ -523,7 +524,8 @@ std::vector<wxString> BuildHeadsUpRouteLines( const HEADS_UP_ROUTE& aRoute, EDA_
     switch( aRoute.viaType )
     {
     case HEADS_UP_VIA_TYPE::THROUGH: viaType = _( "Thru" ); break;
-    case HEADS_UP_VIA_TYPE::BLIND_BURIED: viaType = _( "Blind" ); break;
+    case HEADS_UP_VIA_TYPE::BLIND: viaType = _( "Blind" ); break;
+    case HEADS_UP_VIA_TYPE::BURIED: viaType = _( "Buried" ); break;
     case HEADS_UP_VIA_TYPE::MICRO: viaType = _( "Micro" ); break;
     }
 

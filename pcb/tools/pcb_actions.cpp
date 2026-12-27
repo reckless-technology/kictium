@@ -4041,6 +4041,19 @@ TOOL_ACTION PCB_ACTIONS::routerShowViaSizeMenu( TOOL_ACTION_ARGS()
         .FriendlyName( _( "Choose Via Size..." ) )
         .Tooltip( _( "Show the list of via sizes at the cursor" ) ) );
 
+TOOL_ACTION PCB_ACTIONS::routerCycleViaType( TOOL_ACTION_ARGS()
+        .Name( "pcb.InteractiveRouter.CycleViaType" )
+        .Scope( AS_CONTEXT )
+        .FriendlyName( _( "Cycle Via Type" ) )
+        .Tooltip( _( "Step the via on the cursor through the via types its layer change allows: through, blind or "
+                     "buried, micro" ) ) );
+
+TOOL_ACTION PCB_ACTIONS::routerShowViaTypeMenu( TOOL_ACTION_ARGS()
+        .Name( "pcb.InteractiveRouter.ShowViaTypeMenu" )
+        .Scope( AS_CONTEXT )
+        .FriendlyName( _( "Choose Via Type..." ) )
+        .Tooltip( _( "Show the via types the layer change allows at the cursor" ) ) );
+
 TOOL_ACTION PCB_ACTIONS::routerRouteSelected( TOOL_ACTION_ARGS()
         .Name( "pcb.InteractiveRouter.RouteSelected" )
         .Scope( AS_GLOBAL )

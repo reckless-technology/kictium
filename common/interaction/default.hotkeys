@@ -224,6 +224,11 @@ pcb.InteractiveRouter.ToggleLookAhead	1
 pcb.InteractiveRouter.ToggleLoopRemoval	Shift+D
 pcb.InteractiveRouter.ShowTrackWidthMenu	Shift+W
 pcb.InteractiveRouter.ShowViaSizeMenu	Shift+V
+# With a via on the cursor, 6 steps it through the via types its layer change allows and 8 lists them at the cursor
+# (#528). Idle, 6 routes a differential pair and 8 tunes one, both bound again below; with the router on the stack and
+# no route running these run the idle action themselves, and in a route with no via on the cursor they do nothing
+pcb.InteractiveRouter.CycleViaType	6
+pcb.InteractiveRouter.ShowViaTypeMenu	8
 # Shift+G shows or hides the net length in the heads-up display's routing line, Ctrl+Shift+G steps the optimizer effort
 # (off, weak, strong) and Shift+A finishes the route and hands over to the length tuner. Idle, Shift+G is the heads-up
 # display following the cursor and Ctrl+Shift+G the grid overrides, both bound again below and above: these act only
@@ -250,13 +255,15 @@ pcb.InteractiveRouter.layerPrevWhileRouting	Num Pad -	-
 pcb.Control.layerNextVisible	Num Pad +	+
 pcb.Control.layerPrevVisible	Num Pad -	-
 # What the keys above would take from an idle editor stays where it was: a key bound here is taken from every action of
-# the editor that has it, and these are the actions that had Shift+R, Shift+W, Ctrl+L and 9. (Shift+V, the layer pair
-# presets' cycle, goes to Browse Violations above and is not given back. The footprint editor's Ctrl+L, which focuses
-# the library tree search, is taken and not given back.)
+# the editor that has it, and these are the actions that had Shift+R, Shift+W, Ctrl+L, 9, 6 and 8. (Shift+V, the layer
+# pair presets' cycle, goes to Browse Violations above and is not given back. The footprint editor's Ctrl+L, which
+# focuses the library tree search, is taken and not given back.)
 pcb.InteractiveEdit.rotateCw	Shift+R
 pcb.EditorControl.trackWidthDec	Shift+W
 pcb.LengthTuner.Settings	Ctrl+L
 pcb.LengthTuner.TuneDiffPairSkew	9
+pcb.InteractiveRouter.DiffPair	6
+pcb.LengthTuner.TuneDiffPair	8
 # Shift+B was Place Design Block, which keeps it idle while the router's Shift+B (the pair's width and gap) acts only in
 # a route
 pcb.InteractiveDrawing.placeDesignBlock	Shift+B

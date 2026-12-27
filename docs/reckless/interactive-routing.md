@@ -263,6 +263,18 @@ stackup allows each for the pending layer change; `8` shows them as a menu at th
 type. *Done when:* the keys are bound in the profile with a key test, and a unit test covers which types are offered
 for a layer pair.
 
+*Built (#528).* With a via on the cursor, `6` (`pcb.InteractiveRouter.CycleViaType`) steps it through the types its
+layer change allows and `8` (`ShowViaTypeMenu`) lists them in a menu at the cursor, the current one ticked
+(`PossibleViaTypes`, `pcb/router/via_type_choice.h`). A through via always; a blind via when one of the two layers is
+outside and the other inside, a buried via when both are inside, nothing more between the two outside layers; a micro
+via when the stackup puts exactly one dielectric between the two layers and it is not core, as DRC's micro via checks
+have it. A via that keeps the route on its layer (`2`) is through only. The via takes the sizes the rules give its
+new type, and the heads-up line names it (Thru, Blind, Buried, Micro; a buried via was named Thru before). In a route
+with no via on the cursor both keys do nothing, as Altium's page has it; with no route they route and tune a pair,
+as they did idle. Altium's page also offers a stack of vias where suitable types stack to make the change; KiCad's
+router places one via, so no stack is offered. Whether Altium keeps the chosen type for the next layer change the page
+does not say: here the next via starts from the type its own command gives, as before.
+
 ### 4.6 Posture, corners, arcs and angles
 
 **Altium.** `Space` flips the corner direction and `Shift+Space` cycles five corner styles, among them 45 degree, 45

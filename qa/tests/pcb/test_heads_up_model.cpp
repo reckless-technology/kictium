@@ -500,6 +500,27 @@ BOOST_AUTO_TEST_CASE( TheRoutingLinesFollowEachModeSourceViaAndGloss )
 }
 
 
+// A blind via and a buried one are named apart, as `6` steps between them (#528): a buried via is not a through one
+BOOST_AUTO_TEST_CASE( BlindAndBuriedViasAreNamedApart )
+{
+    PNS::ROUTING_SETTINGS settings( nullptr, "" );
+    PNS::SIZES_SETTINGS   sizes;
+
+    sizes.SetViaType( VIATYPE::BLIND );
+    HEADS_UP_ROUTE blind = routeFrom( settings, sizes, false, HEADS_UP_WIDTH_SOURCE::USER, HEADS_UP_WIDTH_SOURCE::USER,
+                                      wxS( "In1.Cu" ) );
+
+    sizes.SetViaType( VIATYPE::BURIED );
+    HEADS_UP_ROUTE buried = routeFrom( settings, sizes, false, HEADS_UP_WIDTH_SOURCE::USER, HEADS_UP_WIDTH_SOURCE::USER,
+                                       wxS( "In1.Cu" ) );
+
+    BOOST_CHECK( blind.viaType == HEADS_UP_VIA_TYPE::BLIND );
+    BOOST_CHECK( buried.viaType == HEADS_UP_VIA_TYPE::BURIED );
+    BOOST_CHECK( joinedModesLine( blind ).Contains( wxS( "[Blind F.Cu:In1.Cu]" ) ) );
+    BOOST_CHECK( joinedModesLine( buried ).Contains( wxS( "[Buried F.Cu:In1.Cu]" ) ) );
+}
+
+
 BOOST_AUTO_TEST_CASE( TheGlossKeyStepsTheOptimizerEffortOffWeakStrongAndRound )
 {
     PNS::PNS_OPTIMIZATION_EFFORT effort = PNS::OE_LOW;
