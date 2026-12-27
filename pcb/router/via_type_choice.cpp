@@ -24,8 +24,13 @@
 
 #include <algorithm>
 
+#include <board.h>
+#include <board_design_settings.h>
 #include <board_stackup_manager/board_stackup.h>
 #include <board_stackup_manager/stackup_predefined_prms.h>
+#include <drc/drc_engine.h>
+#include <netinfo.h>
+#include <pcb_track.h>
 
 namespace
 {
@@ -97,6 +102,45 @@ std::vector<VIATYPE> PossibleViaTypes( const BOARD_STACKUP& aStackup, PCB_LAYER_
         types.push_back( VIATYPE::MICROVIA );
 
     return types;
+}
+
+
+std::vector<VIATYPE> ViaTypeChoices( const BOARD_STACKUP& aStackup, const VIA_LAYER_CHANGE& aChange,
+                                     bool aStaysOnLayer )
+{
+    if( aStaysOnLayer || ( aChange.routeLayer != aChange.from && aChange.routeLayer != aChange.to ) )
+        return { VIATYPE::THROUGH };
+
+    return PossibleViaTypes( aStackup, aChange.from, aChange.to );
+}
+
+
+VIA_SIZES ViaSizesForType( BOARD& aBoard, VIATYPE aType, const VIA_LAYER_CHANGE& aChange, NETINFO_ITEM* aNet )
+{
+    BOARD_DESIGN_SETTINGS& bds = aBoard.GetDesignSettings();
+    VIA_SIZES              sizes{ bds.m_ViasMinSize, bds.m_MinThroughDrill };
+
+    if( !bds.UseNetClassVia() && aType != VIATYPE::MICROVIA )
+        return { bds.GetCurrentViaSize(), bds.GetCurrentViaDrill() };
+
+    PCB_VIA dummyVia( &aBoard );
+    dummyVia.SetViaType( aType );
+    dummyVia.SetLayerPair( aChange.from, aChange.to );
+
+    if( aNet )
+        dummyVia.SetNet( aNet );
+
+    DRC_CONSTRAINT constraint = bds.m_DRCEngine->EvalRules( VIA_DIAMETER_CONSTRAINT, &dummyVia, nullptr, aChange.from );
+
+    if( !constraint.IsNull() )
+        sizes.diameter = constraint.m_Value.PinnedOpt();
+
+    constraint = bds.m_DRCEngine->EvalRules( HOLE_SIZE_CONSTRAINT, &dummyVia, nullptr, aChange.from );
+
+    if( !constraint.IsNull() )
+        sizes.drill = constraint.m_Value.PinnedOpt();
+
+    return sizes;
 }
 
 

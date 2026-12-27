@@ -22,10 +22,18 @@
 
 #include <qa_utils/wx_utils/unit_test_utils.h>
 
+#include <base_units.h>
+#include <board.h>
+#include <board_design_settings.h>
 #include <board_stackup_manager/board_stackup.h>
 #include <board_stackup_manager/stackup_predefined_prms.h>
+#include <drc/drc_engine.h>
 #include <router/via_type_choice.h>
 
+#include <wx/ffile.h>
+#include <wx/filename.h>
+
+#include <memory>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -135,5 +143,107 @@ BOOST_AUTO_TEST_CASE( SixStepsRound )
     BOOST_CHECK( NextViaType( types, VIATYPE::BURIED ) == VIATYPE::THROUGH );
     BOOST_CHECK( NextViaType( TYPES( { VIATYPE::THROUGH } ), VIATYPE::THROUGH ) == VIATYPE::THROUGH );
 }
+
+// The router's layer pair stands in when it has no other end to aim for, and the pair may not include the route's own
+// layer: a blind or micro via between the pair's layers would not reach the route, so only a through via is offered
+BOOST_AUTO_TEST_CASE( APairAwayFromTheRouteOffersThroughOnly )
+{
+    BOOST_CHECK( ViaTypeChoices( m_stackup, { In2_Cu, F_Cu, In1_Cu }, false ) == TYPES( { VIATYPE::THROUGH } ) );
+    BOOST_CHECK( ViaTypeChoices( m_stackup, { F_Cu, F_Cu, In1_Cu }, false )
+                 == TYPES( { VIATYPE::THROUGH, VIATYPE::BLIND, VIATYPE::MICROVIA } ) );
+    BOOST_CHECK( ViaTypeChoices( m_stackup, { In1_Cu, F_Cu, In1_Cu }, false )
+                 == TYPES( { VIATYPE::THROUGH, VIATYPE::BLIND, VIATYPE::MICROVIA } ) );
+}
+
+
+// A via that keeps the route on its layer is through only, whatever its layers
+BOOST_AUTO_TEST_CASE( StayingOnTheLayerOffersThroughOnly )
+{
+    BOOST_CHECK( ViaTypeChoices( m_stackup, { F_Cu, F_Cu, In1_Cu }, true ) == TYPES( { VIATYPE::THROUGH } ) );
+}
+
+BOOST_AUTO_TEST_SUITE_END()
+
+
+namespace
+{
+
+/// A four-layer board whose rules give a via on In2.Cu and a micro via their own sizes
+struct SIZED_BOARD
+{
+    SIZED_BOARD()
+    {
+        m_board.SetCopperLayerCount( 4 );
+
+        BOARD_DESIGN_SETTINGS& bds = m_board.GetDesignSettings();
+        bds.m_DRCEngine = std::make_shared<DRC_ENGINE>( &m_board, &bds );
+
+        m_rulesFile = wxFileName( wxFileName::CreateTempFileName( wxS( "via_type_choice" ) ) );
+
+        {
+            wxFFile file( m_rulesFile.GetFullPath(), wxS( "w" ) );
+            file.Write( wxS( "(version 1)\n"
+                             "(rule micro (condition \"A.Via_Type == 'Micro'\")\n"
+                             "  (constraint via_diameter (opt 0.3mm)) (constraint hole_size (opt 0.15mm)))\n"
+                             "(rule inner (layer \"In2.Cu\") (condition \"A.Via_Type != 'Micro'\")\n"
+                             "  (constraint via_diameter (opt 0.9mm)) (constraint hole_size (opt 0.5mm)))\n" ) );
+        }
+
+        bds.m_DRCEngine->InitEngine( m_rulesFile );
+    }
+
+    ~SIZED_BOARD()
+    {
+        if( m_rulesFile.FileExists() )
+            wxRemoveFile( m_rulesFile.GetFullPath() );
+    }
+
+    BOARD      m_board;
+    wxFileName m_rulesFile;
+};
+
+
+int mm( double aMillimeters )
+{
+    return pcbIUScale.mmToIU( aMillimeters );
+}
+
+} // namespace
+
+
+BOOST_FIXTURE_TEST_SUITE( ViaTypeSizes, SIZED_BOARD )
+
+
+// A route on In2.Cu going down to B.Cu: the rules are judged on In2.Cu for every type, so the through via takes the
+// inner layer's sizes, the micro via its own, and a full round of 6 gives the via back the sizes it began with
+BOOST_AUTO_TEST_CASE( AFullRoundOfSixRestoresTheSizes )
+{
+    const VIA_LAYER_CHANGE change{ In2_Cu, In2_Cu, B_Cu };
+    const TYPES            types = { VIATYPE::THROUGH, VIATYPE::BLIND, VIATYPE::MICROVIA };
+
+    const VIA_SIZES start = ViaSizesForType( m_board, VIATYPE::THROUGH, change, nullptr );
+
+    BOOST_CHECK_EQUAL( start.diameter, mm( 0.9 ) );
+    BOOST_CHECK_EQUAL( start.drill, mm( 0.5 ) );
+
+    VIATYPE   type = VIATYPE::THROUGH;
+    VIA_SIZES sizes = start;
+
+    for( size_t step = 0; step < types.size(); ++step )
+    {
+        type = NextViaType( types, type );
+        sizes = ViaSizesForType( m_board, type, change, nullptr );
+
+        if( type == VIATYPE::MICROVIA )
+        {
+            BOOST_CHECK_EQUAL( sizes.diameter, mm( 0.3 ) );
+            BOOST_CHECK_EQUAL( sizes.drill, mm( 0.15 ) );
+        }
+    }
+
+    BOOST_CHECK( type == VIATYPE::THROUGH );
+    BOOST_CHECK( sizes == start );
+}
+
 
 BOOST_AUTO_TEST_SUITE_END()

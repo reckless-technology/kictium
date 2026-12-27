@@ -1285,39 +1285,11 @@ int ROUTER_TOOL::onLayerCommand( const TOOL_EVENT& aEvent )
 }
 
 
-void ROUTER_TOOL::setViaSizesForType( PNS::SIZES_SETTINGS& aSizes, VIATYPE aType, PCB_LAYER_ID aFrom, PCB_LAYER_ID aTo )
+NETINFO_ITEM* ROUTER_TOOL::routeNet() const
 {
-    BOARD_DESIGN_SETTINGS& bds = board()->GetDesignSettings();
+    const std::vector<PNS::NET_HANDLE> nets = m_router->GetCurrentNets();
 
-    aSizes.SetViaDiameter( bds.m_ViasMinSize );
-    aSizes.SetViaDrill( bds.m_MinThroughDrill );
-
-    if( bds.UseNetClassVia() || aType == VIATYPE::MICROVIA )
-    {
-        PCB_VIA dummyVia( board() );
-        dummyVia.SetViaType( aType );
-        dummyVia.SetLayerPair( aFrom, aTo );
-
-        if( !m_router->GetCurrentNets().empty() )
-            dummyVia.SetNet( static_cast<NETINFO_ITEM*>( m_router->GetCurrentNets()[0] ) );
-
-        DRC_CONSTRAINT constraint;
-
-        constraint = bds.m_DRCEngine->EvalRules( VIA_DIAMETER_CONSTRAINT, &dummyVia, nullptr, aFrom );
-
-        if( !constraint.IsNull() )
-            aSizes.SetViaDiameter( constraint.m_Value.PinnedOpt() );
-
-        constraint = bds.m_DRCEngine->EvalRules( HOLE_SIZE_CONSTRAINT, &dummyVia, nullptr, aFrom );
-
-        if( !constraint.IsNull() )
-            aSizes.SetViaDrill( constraint.m_Value.PinnedOpt() );
-    }
-    else
-    {
-        aSizes.SetViaDiameter( bds.GetCurrentViaSize() );
-        aSizes.SetViaDrill( bds.GetCurrentViaDrill() );
-    }
+    return nets.empty() ? nullptr : static_cast<NETINFO_ITEM*>( nets[0] );
 }
 
 
@@ -1555,8 +1527,9 @@ int ROUTER_TOOL::handleLayerSwitch( const TOOL_EVENT& aEvent, bool aForceVia )
     LSEQ   layers = enabledLayers.UIOrder();
 
     // These layers are in Board Layer UI order not PNS layer order
-    PCB_LAYER_ID currentLayer = m_iface->GetBoardLayerFromPNSLayer( m_router->GetCurrentLayer() );
-    PCB_LAYER_ID targetLayer = UNDEFINED_LAYER;
+    PCB_LAYER_ID       currentLayer = m_iface->GetBoardLayerFromPNSLayer( m_router->GetCurrentLayer() );
+    PCB_LAYER_ID       targetLayer = UNDEFINED_LAYER;
+    const PCB_LAYER_ID routeLayer = currentLayer; // currentLayer may become the layer pair's below
 
     if( aEvent.IsAction( &PCB_ACTIONS::layerNext ) )
     {
@@ -1817,7 +1790,12 @@ int ROUTER_TOOL::handleLayerSwitch( const TOOL_EVENT& aEvent, bool aForceVia )
         }
     }
 
-    setViaSizesForType( sizes, viaType, currentLayer, targetLayer );
+    // 6 and 8 judge the via's types and sizes from this same change, so a full round of 6 restores these sizes
+    m_viaLayerChange = VIA_LAYER_CHANGE{ routeLayer, currentLayer, targetLayer };
+
+    const VIA_SIZES viaSizes = ViaSizesForType( *board(), viaType, *m_viaLayerChange, routeNet() );
+    sizes.SetViaDiameter( viaSizes.diameter );
+    sizes.SetViaDrill( viaSizes.drill );
     sizes.SetViaType( viaType );
     sizes.AddLayerPair( m_iface->GetPNSLayerFromBoardLayer( currentLayer ),
                         m_iface->GetPNSLayerFromBoardLayer( targetLayer ) );
@@ -2552,14 +2530,11 @@ wxString viaTypeName( VIATYPE aType )
 
 std::vector<VIATYPE> ROUTER_TOOL::possibleViaTypes() const
 {
-    // A via that keeps the route on its layer has no span to choose
-    if( m_viaStaysOnLayer )
-        return { VIATYPE::THROUGH };
+    // A via put on the cursor without a layer change known to this tool is left as it is
+    if( !m_viaLayerChange )
+        return { m_router->Sizes().ViaType() };
 
-    const PNS::SIZES_SETTINGS& sizes = m_router->Sizes();
-
-    return PossibleViaTypes( board()->GetStackupOrDefault(), m_iface->GetBoardLayerFromPNSLayer( sizes.GetLayerTop() ),
-                             m_iface->GetBoardLayerFromPNSLayer( sizes.GetLayerBottom() ) );
+    return ViaTypeChoices( board()->GetStackupOrDefault(), *m_viaLayerChange, m_viaStaysOnLayer );
 }
 
 
@@ -2567,12 +2542,14 @@ void ROUTER_TOOL::setViaType( VIATYPE aType, const TOOL_EVENT& aEvent )
 {
     PNS::SIZES_SETTINGS sizes = m_router->Sizes();
 
-    if( sizes.ViaType() == aType )
+    if( sizes.ViaType() == aType || !m_viaLayerChange )
         return;
 
-    // A micro via, and a via under the net class's rules, take the sizes the rules give that type
-    setViaSizesForType( sizes, aType, m_iface->GetBoardLayerFromPNSLayer( sizes.GetLayerTop() ),
-                        m_iface->GetBoardLayerFromPNSLayer( sizes.GetLayerBottom() ) );
+    // A micro via, and a via under the net class's rules, take the sizes the rules give that type, judged on the same
+    // layer as when the via was put on the cursor
+    const VIA_SIZES viaSizes = ViaSizesForType( *board(), aType, *m_viaLayerChange, routeNet() );
+    sizes.SetViaDiameter( viaSizes.diameter );
+    sizes.SetViaDrill( viaSizes.drill );
     sizes.SetViaType( aType );
     m_router->UpdateSizes( sizes );
 

@@ -32,7 +32,7 @@
 
 #include "route_length_rules.h"
 
-#include <pcb_track_types.h>
+#include "via_type_choice.h"
 
 class BOARD_CONNECTED_ITEM;
 class NETINFO_ITEM;
@@ -194,8 +194,8 @@ private:
     /// The via on the cursor made @a aType, with the sizes the rules give that type, and the route laid again
     void setViaType( VIATYPE aType, const TOOL_EVENT& aEvent );
 
-    /// The via diameter and drill the rules give a via of @a aType from @a aFrom to @a aTo, set in @a aSizes
-    void setViaSizesForType( PNS::SIZES_SETTINGS& aSizes, VIATYPE aType, PCB_LAYER_ID aFrom, PCB_LAYER_ID aTo );
+    /// The net being routed, or nullptr
+    NETINFO_ITEM* routeNet() const;
 
     /// Whether \a aEvent is the click that attempts to finish the route (Ctrl+click under the Altium-style profile).
     bool isFinishClick( const TOOL_EVENT& aEvent ) const;
@@ -245,6 +245,9 @@ private:
 
     /// The via on the cursor is Altium's key 2 via: the next click places it and the route stays on its layer
     bool m_viaStaysOnLayer;
+
+    /// The layer change of the via last put on the cursor, for `6` and `8` (#528)
+    std::optional<VIA_LAYER_CHANGE> m_viaLayerChange;
 
     /// The net length is said in the heads-up display's routing line; Shift+G while routing flips it, for the session
     bool m_isLengthGaugeShown = true;
