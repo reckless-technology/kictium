@@ -184,7 +184,7 @@ Detail in section 4. The names:
   6).
 - **Code identifiers: the `KICAD_` CMake options and C++ macros, class names such as `KICAD_MANAGER_FRAME`,
   `kicommon`, namespaces.** Why: This is a product rename, not a code rename: renaming would touch thousands of files
-  and make every upstream rebase conflict. The `RECKLESS.md` rebase workflow depends on a small diff.
+  and make every fix taken from upstream conflict.
 - **Documentation links (`docs.kicad.org`, `go.kicad.org`).** Why: They are correct for the base version.
 
 ## 4. Settings isolation
@@ -273,7 +273,7 @@ them apart, and it must be applied in both directions (5.3).
 
 ### 5.3 Where it plugs into CMake
 
-1. `cmake/KiCadVersion.cmake:36` stays as it is: the base version, which an upstream rebase updates.
+1. `cmake/KiCadVersion.cmake:36` stays as it is: the version of KiCad that Kictium started from.
 2. New `cmake/KictiumVersion.cmake`, included from `cmake/BuildSteps/WriteVersionHeader.cmake` after
    `KiCadFullVersion.cmake`. It runs the `git describe` above through the same
    `execute_process` pattern as `cmake/CreateGitVersionHeader.cmake:20-60` and sets `KICTIUM_VERSION_MAJOR`,
@@ -290,18 +290,15 @@ them apart, and it must be applied in both directions (5.3).
    Kictium the full string reads `Kictium 1.0.57 (based on KiCad 10.99.0-7145-g61340fa14e)`, and the `-reckless`
    suffix is
    no longer needed for identity.
-6. The Windows resource macros are 16-bit per field (65,535). `BUILD` is far below that, but upstream rebases add
-   commits, so the count grows by the number of upstream commits taken each time.
+6. The Windows resource macros are 16-bit per field (65,535). `BUILD` is far below that.
 
 ### 5.4 Tags
 
 - A mark is an annotated tag `vMAJOR.MINOR` (`v1.0`) on `reckless/main`; the release workflow adds `vX.Y.Z`.
   No prefix is used, since upstream's tags have none (section 8, decision 3).
-- **A rebase breaks a tag.** `reckless/main` is rebased onto upstream (`RECKLESS.md`, "Keeping up with upstream"; the
-  `pre-rebase/2026-11-23` tag exists for the last one). A mark on a commit that is later rebased is no longer an
-  ancestor of the new head, so `git describe` stops finding it and the build number resets. Therefore a release is cut
-  from a release branch (`kictium/1.0`) that is **not** rebased, or the fork stops rebasing across a release.
-  Decided: no rebasing after the first release (section 8, decision 1).
+- **A rebase breaks a tag.** A mark on a commit that is later rebased is no longer an ancestor of the new head, so
+  `git describe` stops finding it and the build number resets. `reckless/main` is therefore never rebased onto
+  upstream (section 8, decision 1); the `pre-rebase/2026-11-23` tag is from an earlier rebase.
 - `v1.0` on the head gives `1.0.0`; the count of commits since a mark is only meaningful on a linear history, which
   the repository's rebase-only rule provides.
 
@@ -402,9 +399,9 @@ contains a literal product name.
 
 ## 8. Decisions (owner, 2026-11-28)
 
-1. **No rebasing after the first release.** `reckless/main` is never rebased onto upstream again once `v1.0` is
-   tagged, so a release tag and the commit count that follows it stay valid. Anything wanted from upstream after
-   that is merged or cherry-picked.
+1. **No rebasing.** `reckless/main` is never rebased onto upstream, so a release tag and the commit count that follows
+   it stay valid. Selected upstream fixes are taken one at a time (`RECKLESS.md`, "Keeping up with upstream"). As
+   decided on 2026-11-28 this began at `v1.0`; the owner made it hold from 2026-11-29.
 2. **Every executable is renamed** with a `kictium` prefix: `kictium` (the project manager), `kictium-cli`, and the
    editors, which take a short name (issue #450, owner, 2026-12-05): `kictium-sch` (schematic editor),
    `kictium-pcb` (PCB editor), `kictium-gbr` (Gerber viewer), `kictium-dws` (drawing sheet editor), `kictium-calc`

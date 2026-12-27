@@ -3,11 +3,13 @@
 This is a modified version of [KiCad](https://www.kicad.org), maintained by Reckless Technology
 (github.com/reckless-technology/kictium). It is not an official KiCad release and is not endorsed by the KiCad project.
 
-- **Based on:** KiCad's development line (upstream `master`, gitlab.com/kicad/code/kicad), which becomes KiCad 11.
+- **Based on:** KiCad's development line (upstream `master`, gitlab.com/kicad/code/kicad) as it was on 2026-11-25
+  (commit 7549969955), on the way to KiCad 11.
   Files it saves use the KiCad 11 development format, which KiCad 10 cannot open. One exception: a board or footprint
   that carries a 3D body with an outline of its own (below, #206) does not open in KiCad at all.
-- **Modified:** from 2026-11-22. Branch `reckless/main` is upstream `master` plus our changes, rebased onto upstream
-  only when we choose to; every change is a separate commit, listed by `git log upstream/master..reckless/main`.
+- **Modified:** from 2026-11-22. Branch `reckless/main` is that base plus our changes and selected upstream fixes
+  ("Keeping up with upstream" below). It is not rebased onto upstream. Every change is a separate commit, listed by
+  `git log upstream/master..reckless/main`.
 - **License:** GNU GPL version 3 only (`GPL-3.0-only`; see `LICENSE` and `LICENSE.README`). Kictium as a whole is
   distributed under version 3 of the License only, never "or later". Files that come from KiCad, or are split or
   adapted from a KiCad file, keep their authors' notices unchanged (the GPL requires existing notices to be kept, and
@@ -338,30 +340,21 @@ owner's choice on 2026-12-22, so that the commands match the rest of the interfa
 
 ## Keeping up with upstream
 
-`reckless/main` is rebased onto upstream `master` only when the owner asks, never on a schedule, so a rebase never
-lands in the middle of fixes in progress (#24). When it is:
+Kictium is its own product, with its own backlog and goals (owner, 2026-11-29). `reckless/main` is never rebased onto
+upstream, and upstream is never merged into it. **We take selected fixes only** (owner, 2026-12-27, #1116), and no
+KiCad feature unless the owner asks for it.
 
-1. `git fetch upstream master`. If `reckless/main` already sits on it, there's nothing to do.
-2. Tag the current head `pre-rebase/YYYY-MM-DD` and push the tag. A rebase rewrites every commit of ours, and the
-   tag keeps the old SHAs reachable for anything that cites them.
-3. Rebase on a branch `rebase/YYYY-MM-DD`. If a conflict can't be resolved mechanically, abort, open a `bug` issue
-   naming the files and commits, and stop. Nothing is pushed.
-4. Build with clang-20 and run the Altium import suites (`qa_sch` and `qa_pcb`, `Altium*`). Compare the
-   warning count with the previous build.
-5. The ruleset on `reckless/main` refuses a push whose head has not passed the `checks` and `linux` checks, and a
-   rebased head is all new commits (#622). So push `rebase/YYYY-MM-DD` first and run CI on it by hand
-   (`gh workflow run ci.yml --ref rebase/YYYY-MM-DD`; a push runs nothing, #613). Once both checks pass, push that
-   same commit: `git push --force-with-lease=reckless/main:<old head> origin rebase/YYYY-MM-DD:reckless/main`. The
-   checks belong to the commit, so the push meets the rule. Then rebase any open `fix/*` branches onto the new
-   `reckless/main`.
-
-   If GitHub still refuses the push, switch the ruleset's enforcement off for that one push and straight back on
-   (the owner's standing approval): `gh api -X PUT repos/reckless-technology/kictium/rulesets/<id> -f
-   enforcement=disabled`, push, then the same call with `enforcement=active`. Check it reads `active` again
-   (`gh api repos/reckless-technology/kictium/rulesets/<id> --jq .enforcement`), and say in the rebase's issue that
-   it was switched off and for how long.
-6. Install. Comment on the rebase's issue with the old and new upstream base, the number of our commits and the test
-   results.
+- **The monthly look.** About once a month, read what upstream changed since the last look (`git fetch upstream master`,
+  then `git log <last commit looked at>..upstream/master`) for crashes, lost data, wrong results and file format
+  changes. Record the last commit looked at and the candidates in an issue; #1115 is the first, for the router.
+- **Take a fix only if our code has the same fault**, shown by a test that fails without the fix. If no test can show
+  it, the pull request says how the fault was established.
+- **One commit of ours for each of upstream's**, with the upstream commit and its author named in the message. Where our
+  code has moved on, write the fix for our code; the message then says what differs.
+- **It is reviewed and tested like any change of ours**: it has an issue, a pull request and the same checks. A routing
+  change is compared with the regression checksums too.
+- **File formats.** Kictium refuses a file whose format version is newer than its own. Whether to follow KiCad's format
+  is an open decision (#1117).
 
 ## Building
 
@@ -465,8 +458,8 @@ It is ON by default with Clang and MSVC and OFF with other compilers; `-DKICAD_W
 `thirdparty/` keeps its own flags. The warnings are upstream's set (`-Wall` and the extras in `cmake/Warnings.cmake`)
 plus `-Wextra` and `-Wpedantic` (#6), applied once at the top level to all of KiCad's own C, C++ and Objective-C++
 (#46), so `qa/`, `3d-viewer/`, `calc/` and the libraries are checked too. A warning is fixed at its cause,
-not silenced with a pragma or a `-Wno-` flag. Upstream changes can introduce a warning when `reckless/main` is
-rebased: fix it in that rebase.
+not silenced with a pragma or a `-Wno-` flag. A fix taken from upstream can bring a warning with it: cure it in the
+same commit.
 
 MSVC builds KiCad's own C++ at `/W4 /permissive-` (#43). Upstream's `/Wall` and its list of 37 `/wd` exceptions are
 gone, and there is one exception left, `/wd4251`. C4251 ("needs to have dll-interface") warns when an exported class
@@ -493,8 +486,8 @@ The whole tree is formatted, not only changed lines (#567): every file `.gitattr
 - **Format whole files**: `clang-format -i --style=file <file>...` on each file a change touches.
 - **A branch from before the reformat** crosses it in three steps: format the files it changes with the same binary and
   commit that alone, rebase onto the reformat, and the formatting commit falls away where it matches. A reformat of
-  another tree, such as an upstream tip before a rebase onto it, is checked with `tools/reckless/check_format_only.py
-  <before> <after>`, which finds any file whose tokens changed.
+  another tree is checked with `tools/reckless/check_format_only.py <before> <after>`, which finds any file whose
+  tokens changed.
 
 ## CI
 
