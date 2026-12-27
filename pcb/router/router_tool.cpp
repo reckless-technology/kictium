@@ -1464,6 +1464,10 @@ int ROUTER_TOOL::onViaStackCommand( const TOOL_EVENT& aEvent )
 
     m_viaStaysOnLayer = false;
 
+    // A stack's via is the preset's, and its pending expansion expects that micro via: 6 and 8 leave it as it is
+    // (#528), which they do for a via whose layer change this tool did not record
+    m_viaLayerChange.reset();
+
     if( m_router->RoutingInProgress() )
     {
         updateEndItem( aEvent );
