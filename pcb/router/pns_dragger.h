@@ -143,21 +143,38 @@ public:
         return m_forceMarkObstaclesMode;
     }
 
+    /// Whether this drag breaks the segment it began on (DM_BREAK), rather than sliding it
+    bool IsBreak() const { return m_isBreak; }
+
+    /**
+     * Where a broken segment is split, as a share of its length from each end: the two points a quarter of the way
+     * in. Measured from the screen in Altium Designer 21.7.2 on 2026-12-25, where the joints began at 23% and 27% of
+     * the segment's length, a quarter within the reading's error.
+     */
+    static constexpr double BREAK_POINT_FRACTION = 0.25;
+
 private:
     const ITEM_SET findViaFanoutByHandle( NODE* aNode, const VIA_HANDLE& handle );
 
-    bool  dragMarkObstacles( const VECTOR2I& aP );
-    bool  dragShove( const VECTOR2I& aP );
-    bool  dragWalkaround( const VECTOR2I& aP );
-    bool  startDragSegment( const VECTOR2D& aP, SEGMENT* aSeg );
-    bool  startDragArc( const VECTOR2D& aP, ARC* aArc );
-    bool  startDragVia( VIA* aVia );
-    bool  dragViaMarkObstacles( const VIA_HANDLE& aHandle, NODE* aNode, const VECTOR2I& aP );
-    bool  dragViaWalkaround( const VIA_HANDLE& aHandle, NODE* aNode, const VECTOR2I& aP );
-    void  optimizeAndUpdateDraggedLine( LINE& aDragged, const LINE& aOrig, const VECTOR2I& aP );
-    bool  propagateViaForces( NODE* node, std::set<VIA*>& vias );
-    bool  tryWalkaround( NODE* aNode, LINE& aOrig, LINE& aWalk );
-    VVIA* checkVirtualVia( const VECTOR2D& aP, SEGMENT* aSeg );
+    bool dragMarkObstacles( const VECTOR2I& aP );
+    bool dragShove( const VECTOR2I& aP );
+    bool dragWalkaround( const VECTOR2I& aP );
+    bool startDragSegment( const VECTOR2D& aP, SEGMENT* aSeg );
+
+    /// Splits the segment of the dragged line at BREAK_POINT_FRACTION from each end and drags the middle piece
+    bool startBreakSegment( SEGMENT* aSeg );
+
+    /// The cursor's offset from the broken segment's line, held short of making the middle piece vanish: the point
+    /// the middle piece is dragged to, or none while the cursor is on the line
+    std::optional<VECTOR2I> breakTarget( const VECTOR2I& aP ) const;
+    bool                    startDragArc( const VECTOR2D& aP, ARC* aArc );
+    bool                    startDragVia( VIA* aVia );
+    bool                    dragViaMarkObstacles( const VIA_HANDLE& aHandle, NODE* aNode, const VECTOR2I& aP );
+    bool                    dragViaWalkaround( const VIA_HANDLE& aHandle, NODE* aNode, const VECTOR2I& aP );
+    void                    optimizeAndUpdateDraggedLine( LINE& aDragged, const LINE& aOrig, const VECTOR2I& aP );
+    bool                    propagateViaForces( NODE* node, std::set<VIA*>& vias );
+    bool                    tryWalkaround( NODE* aNode, LINE& aOrig, LINE& aWalk );
+    VVIA*                   checkVirtualVia( const VECTOR2D& aP, SEGMENT* aSeg );
 
     /// Drags to aP in the router's mode: shove, walk around, or highlight collisions.
     bool dragInMode( const VECTOR2I& aP );
@@ -197,6 +214,8 @@ private:
     /// If true, moves the connection lines without maintaining 45 degrees corners
     bool               m_freeAngleMode;
     bool               m_forceMarkObstaclesMode;
+    bool               m_isBreak;      ///< Breaking the segment on its center handle (DM_BREAK)
+    LINE               m_unbrokenLine; ///< The broken segment's line as it was, for a drag back onto it
     MOUSE_TRAIL_TRACER m_mouseTrailTracer;
 
     /// The drag as it was before the step under way, to take the step back

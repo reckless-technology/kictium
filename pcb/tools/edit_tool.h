@@ -290,7 +290,8 @@ private:
     /// selected items.
     bool updateModificationPoint( PCB_SELECTION& aSelection );
 
-    bool invokeInlineRouter( int aDragMode );
+    /// Starts the router's drag; aChosenPress is where the button went down on a selection made before the press
+    bool invokeInlineRouter( int aDragMode, const std::optional<VECTOR2I>& aChosenPress = std::nullopt );
     bool isRouterActive() const;
 
     VECTOR2I getSafeMovement( const VECTOR2I& aMovement, const BOX2I& aSourceBBox, const VECTOR2D& aBBoxOffset );

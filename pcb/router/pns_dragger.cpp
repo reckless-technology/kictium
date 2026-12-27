@@ -55,6 +55,7 @@ DRAGGER::DRAGGER( ROUTER* aRouter ) :
     m_currentMode = RM_MarkObstacles;
     m_freeAngleMode = false;
     m_forceMarkObstaclesMode = false;
+    m_isBreak = false;
 }
 
 
@@ -121,6 +122,9 @@ VVIA* DRAGGER::checkVirtualVia( const VECTOR2D& aP, SEGMENT* aSeg )
 
 bool DRAGGER::startDragSegment( const VECTOR2D& aP, SEGMENT* aSeg )
 {
+    if( m_mode & DM_BREAK )
+        return startBreakSegment( aSeg );
+
     int w2 = aSeg->Width() / 2;
 
     m_draggedLine = m_world->AssembleLine( aSeg, &m_draggedSegmentIndex );
@@ -152,6 +156,64 @@ bool DRAGGER::startDragSegment( const VECTOR2D& aP, SEGMENT* aSeg )
     }
 
     return true;
+}
+
+
+bool DRAGGER::startBreakSegment( SEGMENT* aSeg )
+{
+    m_draggedLine = m_world->AssembleLine( aSeg, &m_draggedSegmentIndex );
+    m_unbrokenLine = m_draggedLine;
+
+    SHAPE_LINE_CHAIN path( m_draggedLine.CLine() );
+    const int        index = m_draggedSegmentIndex;
+
+    if( index < 0 || index >= path.SegmentCount() || path.IsArcSegment( index ) )
+        return false;
+
+    const VECTOR2I start = path.CPoint( index );
+    const VECTOR2I end = path.CPoint( index + 1 );
+    const VECTOR2D along = VECTOR2D( end - start ) * BREAK_POINT_FRACTION;
+    const VECTOR2I first = start + KiROUND( along );
+    const VECTOR2I second = end - KiROUND( along );
+
+    if( first == start || second == end || first == second )
+        return false;
+
+    path.Insert( index + 1, second );
+    path.Insert( index + 1, first );
+    m_draggedLine.SetShape( path );
+    m_draggedSegmentIndex = index + 1;
+    m_lastDragSolution = m_draggedLine;
+
+    // The break neither hugs nor pushes: obstacles are highlighted, as in the highlight-collisions mode
+    m_mode = DM_SEGMENT;
+    m_freeAngleMode = false;
+    m_isBreak = true;
+    m_forceMarkObstaclesMode = true;
+    return true;
+}
+
+
+std::optional<VECTOR2I> DRAGGER::breakTarget( const VECTOR2I& aP ) const
+{
+    const SEG      middle = m_draggedLine.CLine().CSegment( m_draggedSegmentIndex );
+    const VECTOR2I onLine = middle.LineProject( aP );
+    VECTOR2I       offset = aP - onLine;
+
+    if( offset.x == 0 && offset.y == 0 )
+        return std::nullopt;
+
+    // Each 45-degree joint takes as much of the middle piece's length as the piece is moved, so the piece stays at
+    // least a track width long
+    const double reach = ( middle.Length() - m_draggedLine.Width() ) / 2.0;
+
+    if( reach <= 0.0 )
+        return std::nullopt;
+
+    if( offset.EuclideanNorm() > reach )
+        offset = offset.Resize( KiROUND( reach ) );
+
+    return onLine + offset;
 }
 
 
@@ -317,6 +379,7 @@ bool DRAGGER::Start( const VECTOR2I& aP, ITEM_SET& aPrimitives )
     m_currentMode = Settings().Mode();
     m_freeAngleMode = ( m_mode & DM_FREE_ANGLE );
     m_forceMarkObstaclesMode = false;
+    m_isBreak = false;
     m_grabPoint = aP;
     m_lastValidPoint = aP;
 
@@ -408,6 +471,33 @@ const std::vector<NET_HANDLE> DRAGGER::CurrentNets() const
 bool DRAGGER::dragMarkObstacles( const VECTOR2I& aP )
 {
     m_lastNode = m_preDragNode->Branch();
+
+    if( m_isBreak )
+    {
+        const std::optional<VECTOR2I> target = breakTarget( aP );
+
+        m_draggedItems.Clear();
+
+        if( !target )
+        {
+            // Back on its line, the segment is whole and nothing is changed
+            m_draggedItems.Add( m_unbrokenLine );
+            m_dragStatus = true;
+            return true;
+        }
+
+        LINE origLine( m_unbrokenLine );
+        LINE dragged( m_draggedLine );
+        dragged.ClearLinks();
+        dragged.DragSegment( *target, m_draggedSegmentIndex );
+
+        m_lastNode->Remove( origLine );
+        m_lastNode->Add( dragged );
+        m_draggedItems.Add( dragged );
+
+        m_dragStatus = Settings().AllowDRCViolations() || !m_lastNode->CheckColliding( m_draggedItems );
+        return true;
+    }
 
     switch( m_mode )
     {
@@ -1105,7 +1195,7 @@ bool DRAGGER::Drag( const VECTOR2I& aP )
     // there, the rest of the drag only highlights collisions.
     bool isFirstDrag = m_step->m_lastNode == nullptr;
 
-    if( isFirstDrag && !m_freeAngleMode && m_currentMode != RM_MarkObstacles && !canDragAtGrabPoint() )
+    if( isFirstDrag && !m_freeAngleMode && !m_isBreak && m_currentMode != RM_MarkObstacles && !canDragAtGrabPoint() )
         m_forceMarkObstaclesMode = true;
 
     bool ret = m_freeAngleMode || m_forceMarkObstaclesMode ? dragMarkObstacles( aP ) : dragInMode( aP );

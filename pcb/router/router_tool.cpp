@@ -95,6 +95,7 @@ using namespace std::placeholders;
 #include <io/io_utils.h>
 
 #include "router_tool.h"
+#include "center_break_handle.h"
 #include "via_type_choice.h"
 #include "router_status_view_item.h"
 #include "pns_block_dragger.h"
@@ -868,8 +869,39 @@ bool ROUTER_TOOL::Init()
 
 void ROUTER_TOOL::Reset( RESET_REASON aReason )
 {
+    // The view or the board may be new: the center handle is added again at the next selection
+    if( m_centerBreakHandle && getView() )
+        getView()->Remove( m_centerBreakHandle.get() );
+
     if( aReason == RUN )
         TOOL_BASE::Reset( aReason );
+}
+
+
+int ROUTER_TOOL::updateCenterBreakHandle( const TOOL_EVENT& aEvent [[maybe_unused]] )
+{
+    KIGFX::VIEW* view = getView();
+
+    if( !view )
+        return 0;
+
+    if( !m_centerBreakHandle )
+        m_centerBreakHandle = std::make_unique<CENTER_BREAK_HANDLE_ITEM>();
+
+    view->Remove( m_centerBreakHandle.get() );
+
+    const PCB_SELECTION& selection = m_toolMgr->GetTool<PCB_SELECTION_TOOL>()->GetSelection();
+    KIID                 track = niluuid;
+
+    if( selection.Size() == 1 && selection.Front()->Type() == PCB_TRACE_T )
+        track = selection.Front()->m_Uuid;
+
+    m_centerBreakHandle->SetTrack( board(), track, &selection );
+
+    if( track != niluuid )
+        view->Add( m_centerBreakHandle.get() );
+
+    return 0;
 }
 
 // Saves the complete event log and the dump of the PCB, allowing us to
@@ -3937,10 +3969,30 @@ int ROUTER_TOOL::InlineDrag( const TOOL_EVENT& aEvent )
     if( handOver )
         p = controls()->GetCursorPosition() - handOver->offset;
 
-    int dragMode = aEvent.Parameter<int>();
+    const std::optional<INLINE_DRAG_PRESS> chosenPress = aEvent.ParameterIf<INLINE_DRAG_PRESS>();
+    int                                    dragMode = chosenPress ? chosenPress->m_Mode : aEvent.Parameter<int>();
 
     if( !footprints.empty() || !freePads.empty() || blockDrag )
         dragMode &= ~PNS::DM_FREE_ANGLE;
+
+    // A press on the center handle of the one selected straight track breaks it, as Altium's does (#1086); the
+    // handle is drawn by the same rule, so the press breaks exactly where the dot is shown. Only where the dot was
+    // showing: on a track selected before the press (not one the press itself selected) and not locked, since a locked
+    // track shows no dot even when its lock is overridden for the drag. The press is judged where the button went
+    // down: the pointer is already past the drag threshold, off the handle, by now.
+    std::optional<VECTOR2I> press;
+
+    if( chosenPress )
+        press = chosenPress->m_Press;
+
+    if( ( dragMode & PNS::DM_SEGMENT ) && footprints.empty() && freePads.empty() && !blockDrag && !handOver
+        && itemsToDrag.Count() == 1 && itemsToDrag[0]->Kind() == PNS::ITEM::SEGMENT_T && item->Type() == PCB_TRACE_T
+        && CENTER_BREAK::BreaksOnPress( *static_cast<PCB_TRACK*>( item ), press, getView()->ToWorld( 1.0 ),
+                                        wasLocked ) )
+    {
+        dragMode = PNS::DM_SEGMENT | PNS::DM_BREAK;
+        p = ( static_cast<PCB_TRACK*>( item )->GetStart() + static_cast<PCB_TRACK*>( item )->GetEnd() ) / 2;
+    }
 
     if( blockDrag )
         dragMode |= PNS::DM_BLOCK;
@@ -4847,6 +4899,13 @@ void ROUTER_TOOL::UpdateMessagePanel()
 void ROUTER_TOOL::setTransitions()
 {
     Go( &ROUTER_TOOL::SelectCopperLayerPair, PCB_ACTIONS::selectLayerPair.MakeEvent() );
+
+    Go( &ROUTER_TOOL::updateCenterBreakHandle, EVENTS::PointSelectedEvent );
+    Go( &ROUTER_TOOL::updateCenterBreakHandle, EVENTS::SelectedEvent );
+    Go( &ROUTER_TOOL::updateCenterBreakHandle, EVENTS::UnselectedEvent );
+    Go( &ROUTER_TOOL::updateCenterBreakHandle, EVENTS::ClearedEvent );
+    Go( &ROUTER_TOOL::updateCenterBreakHandle, EVENTS::SelectedItemsModified );
+    Go( &ROUTER_TOOL::updateCenterBreakHandle, EVENTS::SelectedItemsMoved );
 
     Go( &ROUTER_TOOL::MainLoop, PCB_ACTIONS::routeSingleTrack.MakeEvent() );
     Go( &ROUTER_TOOL::MainLoop, PCB_ACTIONS::routeDiffPair.MakeEvent() );

@@ -1133,7 +1133,7 @@ int EDIT_TOOL::MoveComponent( const TOOL_EVENT& aEvent )
 }
 
 
-bool EDIT_TOOL::invokeInlineRouter( int aDragMode )
+bool EDIT_TOOL::invokeInlineRouter( int aDragMode, const std::optional<VECTOR2I>& aChosenPress )
 {
     ROUTER_TOOL* theRouter = m_toolMgr->GetTool<ROUTER_TOOL>();
 
@@ -1154,7 +1154,14 @@ bool EDIT_TOOL::invokeInlineRouter( int aDragMode )
 
     if( theRouter->CanInlineDrag() )
     {
-        m_toolMgr->RunAction( PCB_ACTIONS::routerInlineDrag, aDragMode );
+        if( aChosenPress )
+        {
+            m_toolMgr->RunAction( PCB_ACTIONS::routerInlineDrag, INLINE_DRAG_PRESS{ aDragMode, *aChosenPress } );
+        }
+        else
+        {
+            m_toolMgr->RunAction( PCB_ACTIONS::routerInlineDrag, aDragMode );
+        }
         return true;
     }
 
@@ -1332,7 +1339,8 @@ int EDIT_TOOL::Drag( const TOOL_EVENT& aEvent )
     if( !routerHasWork( selection ) )
         return Move( aEvent );
 
-    invokeInlineRouter( mode );
+    // The selection tool sends the press with a drag of a selection made before it (#1086); a key or a menu sends none
+    invokeInlineRouter( mode, aEvent.ParameterIf<VECTOR2I>() );
 
     return 0;
 }

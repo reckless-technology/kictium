@@ -359,11 +359,54 @@ corners, zoomed well in, each gesture twice, and what Altium's published page,
     pushing as a slide does;
   - inward, **Deform** rebuilt the corner from short 45-degree and straight pieces at the cursor, **Scale** kept the
     corner's shape and moved it along the segment, the 45-degree piece shrinking into the pad, and **Smooth** made the
-    corner an arc. The page adds that Smooth also makes arcs outward in Rounded; Rounded was not tried.
+    corner an arc. The page adds that Smooth also makes arcs outward in Rounded.
+- **Seen again at four depths, 2026-12-26** (25, 50, 75 and 100 mil inward, then past the pad at the 45-degree
+  segment's far end, the action changed with `Space` in mid-drag): **Deform** takes the corner to the cursor, the
+  45-degree segment cut at the cursor's height, a straight piece to the cursor and a 45-degree piece back to the run;
+  past the pad, the route leaves the pad straight at the pad's height, then turns 45 degrees. **Scale** keeps the
+  corner's angle and slides it along the 45-degree segment while the run moves parallel to follow the cursor, pushing
+  neighbors. **Smooth** puts an arc tangent to both segments, which do not move; its radius grows with depth and it
+  does not pass through the cursor; past the pad it starts at the pad and hardly changes.
+- **Smooth in the other hugging styles, 2026-12-26** (`Shift+Space` in mid-drag): one press from Mixed gave straight
+  45-degree steps, the same shape as Deform; two gave an arc much like Mixed's; three were back at Mixed. The names
+  were not shown on screen: by the page's list (Mixed, Rounded, 45 Degrees), the stepped one is *inferred* to be
+  45 Degrees and the arc one Rounded.
 
-What Kictium does today, and what #523 builds of this, is settled in #523: #1086 says the slide is
-`ROUTER_TOOL::InlineDrag`'s already; the break on the center handle and the three vertex actions are measured against
-Kictium's dragger first.
+*Built: the slide and the break (#1086).* A press within half a track's width of a segment's end drags the corner
+(`PNS::DRAGGER::startDragSegment`, `DM_CORNER`), and a press anywhere else on it slides it (`DM_SEGMENT`), as
+Altium's do; a slide keeps the joints at the segment's ends, so a lone segment with free ends slides as three. A press
+on the center handle of the one selected straight track breaks it:
+
+- **Where.** A straight, unlocked track of no differential pair, at least 48 screen pixels long, selected before the
+  press, pressed within 6 screen pixels of its exact center (`CENTER_BREAK::BreaksOnPress`,
+  `pcb/router/center_break_handle.h`). A shorter segment, an arc, a pair's track or a locked one slides or drags as
+  before, and so does a track the press itself selects. A locked track dragged with its lock overridden slides too: it
+  showed no handle.
+- **The press point.** The rule judges where the button went down, not where the pointer is when the drag starts, which
+  is past the drag threshold and so off the handle. The selection tool knows the point, and knows whether the selection
+  was made before the press: only then does it send the point with the drag action. `EDIT_TOOL::Drag` passes it on to
+  the router's drag as `INLINE_DRAG_PRESS`. A drag from a key or a menu carries none, and slides.
+- **An unselected track** slides only with the left button set to drag any item. With the default, drag selected items,
+  the same motion draws a selection box, as before.
+- **The dot.** The handle is drawn on the center of the one selected track that a press there would break
+  (`CENTER_BREAK_HANDLE_ITEM`), and not for a hover selection: a right-click on an unselected track selects it for its
+  menu, and that track was not selected by choice. A light dot 5 pixels across in the point editor's handle color,
+  inside a ring 2 pixels wide, #1a1a1a around a light dot (Jonny, 2026-12-26: "Darken the ring"), so the whole mark is
+  9 pixels across. On a light background the dot is inverted to dark and its ring is white (#ffffff), by calculation
+  3.3:1 against the dark look's selected-track colors; every theme the program ships has a dark board, so no shipped
+  theme shows that ring.
+- **The break.** `ROUTER_TOOL::InlineDrag` passes `DM_BREAK`; the dragger splits the segment at a quarter of its length
+  from each end (`DRAGGER::BREAK_POINT_FRACTION`, measured from Altium's screen) and drags the middle piece, which
+  `LINE::dragSegment45` joins to the fixed ends at 45 degrees. The middle piece is held at least a track width long
+  however far it is dragged, and a drag back onto the line leaves the one segment and puts down nothing.
+- **Obstacles: Kictium's highlight mode, where Altium differs.** The break neither hugs nor pushes. Colliding items are
+  highlighted while dragging, up to the release; a release over a collision is not put down (the segment springs back
+  whole) unless the routing settings allow DRC violations. Altium put it down with the violation showing.
+- **Undo and cancel.** The break is one commit, one undo step; a canceled drag leaves the segment whole.
+
+Tests: `PnsCenterBreak` (`qa/tests/pcb/test_pns_center_break.cpp`), which also holds the start-point choice, and the
+UI case `case_route_center_break.py` (`ui_route_center_break_selected` and `_unselected`), from real presses. The
+vertex actions on `Space` are #523, at their place in the plan.
 
 [altium-modify]: https://www.altium.com/documentation/altium-designer/modifying-existing-routes-pcb?version=21
 
@@ -1035,9 +1078,10 @@ In the order the plan needs them:
 3. When `Ctrl`+click succeeds and what it does when it cannot (R4).
 4. The sub-options for loops with vias, antennas and keeping the wider route (R5; the code part is answered, see R5).
 5. What `Ctrl+W` draws while routing: the route's own boundary, the obstacles', or both (R7).
-6. What `Space` and the middle handle do while dragging a segment (R9). Checked 2026-12-25 (see R9): the center handle
-   breaks the segment, a drag elsewhere on it slides it, and `Space` changes the vertex action (Deform, Scale,
-   Smooth), which acts on a dragged corner. Still open: Smooth in the Rounded hugging style.
+6. What `Space` and the middle handle do while dragging a segment (R9). Checked 2026-12-25 and 2026-12-26 (see R9):
+   the center handle breaks the segment, a drag elsewhere on it slides it, and `Space` changes the vertex action
+   (Deform, Scale, Smooth), which acts on a dragged corner, seen at four depths. Smooth in the other hugging styles is
+   seen too, the style names inferred. Closed.
 7. Retrace Selected: what it changes and what it leaves (R8), and its letter in the Route menu. Checked 2026-12-24
    (see R8); whether it shoves movable neighbors is still open.
 8. `Tab` on a selected track (R20): what each press selects. Checked 2026-12-24 and 2026-12-25 (see R20): the
