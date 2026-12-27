@@ -154,6 +154,12 @@ Use only the keyboard and the mouse button, no menus and no toolbar.
       0.3 mm gap. Select one segment of one member and choose Route > Retrace Selected → both members are 0.25 mm,
       0.3 mm apart along the whole pair and through the turn, each still on its pads; one `Ctrl`+`Z` puts the pair
       back.
+5.15. On a four-layer board whose stackup puts prepreg between F.Cu and In1.Cu, start a route on F.Cu, press
+      `Ctrl`+`L` and choose In1.Cu, so a via is on the cursor. Press `6` → the heads-up line steps Thru,
+      Blind, Micro and back, and the via drawn on the cursor changes size where the rules give micro vias their own;
+      press `8` → a menu at the cursor lists the same three, the current one ticked, and choosing one sets it. With
+      no via on the cursor `6` and `8` do nothing; with no route `6` starts a differential pair and `8` the pair
+      tuner.
 
 *By design:* the routing line's look-ahead toggle (`1`) is for the session and does not change the stored setting.
 

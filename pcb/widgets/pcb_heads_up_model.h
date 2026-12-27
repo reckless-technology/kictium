@@ -119,7 +119,8 @@ enum class HEADS_UP_GLOSS
 enum class HEADS_UP_VIA_TYPE
 {
     THROUGH,
-    BLIND_BURIED,
+    BLIND,  ///< from an outside layer to an inside one
+    BURIED, ///< between two inside layers
     MICRO
 };
 

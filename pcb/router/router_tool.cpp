@@ -95,6 +95,7 @@ using namespace std::placeholders;
 #include <io/io_utils.h>
 
 #include "router_tool.h"
+#include "via_type_choice.h"
 #include "router_status_view_item.h"
 #include "pns_block_dragger.h"
 #include "pns_router.h"
@@ -1284,6 +1285,42 @@ int ROUTER_TOOL::onLayerCommand( const TOOL_EVENT& aEvent )
 }
 
 
+void ROUTER_TOOL::setViaSizesForType( PNS::SIZES_SETTINGS& aSizes, VIATYPE aType, PCB_LAYER_ID aFrom, PCB_LAYER_ID aTo )
+{
+    BOARD_DESIGN_SETTINGS& bds = board()->GetDesignSettings();
+
+    aSizes.SetViaDiameter( bds.m_ViasMinSize );
+    aSizes.SetViaDrill( bds.m_MinThroughDrill );
+
+    if( bds.UseNetClassVia() || aType == VIATYPE::MICROVIA )
+    {
+        PCB_VIA dummyVia( board() );
+        dummyVia.SetViaType( aType );
+        dummyVia.SetLayerPair( aFrom, aTo );
+
+        if( !m_router->GetCurrentNets().empty() )
+            dummyVia.SetNet( static_cast<NETINFO_ITEM*>( m_router->GetCurrentNets()[0] ) );
+
+        DRC_CONSTRAINT constraint;
+
+        constraint = bds.m_DRCEngine->EvalRules( VIA_DIAMETER_CONSTRAINT, &dummyVia, nullptr, aFrom );
+
+        if( !constraint.IsNull() )
+            aSizes.SetViaDiameter( constraint.m_Value.PinnedOpt() );
+
+        constraint = bds.m_DRCEngine->EvalRules( HOLE_SIZE_CONSTRAINT, &dummyVia, nullptr, aFrom );
+
+        if( !constraint.IsNull() )
+            aSizes.SetViaDrill( constraint.m_Value.PinnedOpt() );
+    }
+    else
+    {
+        aSizes.SetViaDiameter( bds.GetCurrentViaSize() );
+        aSizes.SetViaDrill( bds.GetCurrentViaDrill() );
+    }
+}
+
+
 int ROUTER_TOOL::onViaCommand( const TOOL_EVENT& aEvent )
 {
     if( !m_router->IsPlacingVia() )
@@ -1626,8 +1663,6 @@ int ROUTER_TOOL::handleLayerSwitch( const TOOL_EVENT& aEvent, bool aForceVia )
         }
     }
 
-    BOARD_DESIGN_SETTINGS& bds = board()->GetDesignSettings();
-
     PCB_LAYER_ID pairTop = frame()->GetScreen()->m_Route_Layer_TOP;
     PCB_LAYER_ID pairBottom = frame()->GetScreen()->m_Route_Layer_BOTTOM;
 
@@ -1782,36 +1817,7 @@ int ROUTER_TOOL::handleLayerSwitch( const TOOL_EVENT& aEvent, bool aForceVia )
         }
     }
 
-    sizes.SetViaDiameter( bds.m_ViasMinSize );
-    sizes.SetViaDrill( bds.m_MinThroughDrill );
-
-    if( bds.UseNetClassVia() || viaType == VIATYPE::MICROVIA )
-    {
-        PCB_VIA dummyVia( board() );
-        dummyVia.SetViaType( viaType );
-        dummyVia.SetLayerPair( currentLayer, targetLayer );
-
-        if( !m_router->GetCurrentNets().empty() )
-            dummyVia.SetNet( static_cast<NETINFO_ITEM*>( m_router->GetCurrentNets()[0] ) );
-
-        DRC_CONSTRAINT constraint;
-
-        constraint = bds.m_DRCEngine->EvalRules( VIA_DIAMETER_CONSTRAINT, &dummyVia, nullptr, currentLayer );
-
-        if( !constraint.IsNull() )
-            sizes.SetViaDiameter( constraint.m_Value.PinnedOpt() );
-
-        constraint = bds.m_DRCEngine->EvalRules( HOLE_SIZE_CONSTRAINT, &dummyVia, nullptr, currentLayer );
-
-        if( !constraint.IsNull() )
-            sizes.SetViaDrill( constraint.m_Value.PinnedOpt() );
-    }
-    else
-    {
-        sizes.SetViaDiameter( bds.GetCurrentViaSize() );
-        sizes.SetViaDrill( bds.GetCurrentViaDrill() );
-    }
-
+    setViaSizesForType( sizes, viaType, currentLayer, targetLayer );
     sizes.SetViaType( viaType );
     sizes.AddLayerPair( m_iface->GetPNSLayerFromBoardLayer( currentLayer ),
                         m_iface->GetPNSLayerFromBoardLayer( targetLayer ) );
@@ -2522,6 +2528,108 @@ int ROUTER_TOOL::ShowTrackWidthMenu( const TOOL_EVENT& aEvent [[maybe_unused]] )
 int ROUTER_TOOL::ShowViaSizeMenu( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
     showTrackViaSizePopup( static_cast<int>( TRACK_WIDTH_MENU::PART::VIA_SIZES ) );
+    return 0;
+}
+
+
+namespace
+{
+
+/// A via type's name, as the type menu and the heads-up line give it
+wxString viaTypeName( VIATYPE aType )
+{
+    switch( aType )
+    {
+    case VIATYPE::BLIND: return _( "Blind" );
+    case VIATYPE::BURIED: return _( "Buried" );
+    case VIATYPE::MICROVIA: return _( "Micro" );
+    default: return _( "Through" );
+    }
+}
+
+} // namespace
+
+
+std::vector<VIATYPE> ROUTER_TOOL::possibleViaTypes() const
+{
+    // A via that keeps the route on its layer has no span to choose
+    if( m_viaStaysOnLayer )
+        return { VIATYPE::THROUGH };
+
+    const PNS::SIZES_SETTINGS& sizes = m_router->Sizes();
+
+    return PossibleViaTypes( board()->GetStackupOrDefault(), m_iface->GetBoardLayerFromPNSLayer( sizes.GetLayerTop() ),
+                             m_iface->GetBoardLayerFromPNSLayer( sizes.GetLayerBottom() ) );
+}
+
+
+void ROUTER_TOOL::setViaType( VIATYPE aType, const TOOL_EVENT& aEvent )
+{
+    PNS::SIZES_SETTINGS sizes = m_router->Sizes();
+
+    if( sizes.ViaType() == aType )
+        return;
+
+    // A micro via, and a via under the net class's rules, take the sizes the rules give that type
+    setViaSizesForType( sizes, aType, m_iface->GetBoardLayerFromPNSLayer( sizes.GetLayerTop() ),
+                        m_iface->GetBoardLayerFromPNSLayer( sizes.GetLayerBottom() ) );
+    sizes.SetViaType( aType );
+    m_router->UpdateSizes( sizes );
+
+    updateEndItem( aEvent );
+    m_router->Move( m_endSnapPoint, m_endItem );
+    UpdateMessagePanel();
+    updateHeadsUpRoute();
+}
+
+
+int ROUTER_TOOL::CycleViaType( const TOOL_EVENT& aEvent )
+{
+    // Idle, the key routes a differential pair, and the router is on the tool stack with no route running too
+    if( !m_router->RoutingInProgress() )
+    {
+        m_toolMgr->RunAction( PCB_ACTIONS::routeDiffPair );
+        return 0;
+    }
+
+    // As in Altium, only a via on the cursor has a type to choose
+    if( !m_router->IsPlacingVia() )
+        return 0;
+
+    setViaType( NextViaType( possibleViaTypes(), m_router->Sizes().ViaType() ), aEvent );
+    return 0;
+}
+
+
+int ROUTER_TOOL::ShowViaTypeMenu( const TOOL_EVENT& aEvent )
+{
+    // Idle, the key tunes a differential pair, and the router is on the tool stack with no route running too
+    if( !m_router->RoutingInProgress() )
+    {
+        m_toolMgr->RunAction( PCB_ACTIONS::tuneDiffPair );
+        return 0;
+    }
+
+    if( !m_router->IsPlacingVia() )
+        return 0;
+
+    const std::vector<VIATYPE> types = possibleViaTypes();
+    wxMenu                     menu;
+
+    for( size_t index = 0; index < types.size(); ++index )
+    {
+        menu.AppendCheckItem( static_cast<int>( ID_POPUP_PCB_SELECT_VIASIZE1 + index ), viaTypeName( types[index] ) );
+        menu.Check( static_cast<int>( ID_POPUP_PCB_SELECT_VIASIZE1 + index ),
+                    types[index] == m_router->Sizes().ViaType() );
+    }
+
+    const int chosen = frame()->GetPopupMenuSelectionFromUser(
+            menu, frame()->ScreenToClient( KIPLATFORM::UI::GetMousePosition() ) );
+    const int index = chosen - ID_POPUP_PCB_SELECT_VIASIZE1;
+
+    if( chosen != wxID_NONE && index >= 0 && index < static_cast<int>( types.size() ) )
+        setViaType( types[index], aEvent );
+
     return 0;
 }
 
@@ -4782,6 +4890,8 @@ void ROUTER_TOOL::setTransitions()
     Go( &ROUTER_TOOL::CycleDiffPairSizes, PCB_ACTIONS::routerCycleDiffPairSizes.MakeEvent() );
     Go( &ROUTER_TOOL::ShowTrackWidthMenu, PCB_ACTIONS::routerShowTrackWidthMenu.MakeEvent() );
     Go( &ROUTER_TOOL::ShowViaSizeMenu, PCB_ACTIONS::routerShowViaSizeMenu.MakeEvent() );
+    Go( &ROUTER_TOOL::CycleViaType, PCB_ACTIONS::routerCycleViaType.MakeEvent() );
+    Go( &ROUTER_TOOL::ShowViaTypeMenu, PCB_ACTIONS::routerShowViaTypeMenu.MakeEvent() );
     Go( &ROUTER_TOOL::InlineDrag, PCB_ACTIONS::routerInlineDrag.MakeEvent() );
     Go( &ROUTER_TOOL::InlineBreakTrack, PCB_ACTIONS::breakTrack.MakeEvent() );
     Go( &ROUTER_TOOL::SpreadTracks, PCB_ACTIONS::routerSpreadTracks.MakeEvent() );

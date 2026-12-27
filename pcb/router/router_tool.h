@@ -32,6 +32,8 @@
 
 #include "route_length_rules.h"
 
+#include <pcb_track_types.h>
+
 class BOARD_CONNECTED_ITEM;
 class NETINFO_ITEM;
 class PCB_SELECTION_TOOL;
@@ -115,6 +117,12 @@ public:
     /// Pop up the track widths or the via sizes at the cursor
     int ShowTrackWidthMenu( const TOOL_EVENT& aEvent );
     int ShowViaSizeMenu( const TOOL_EVENT& aEvent );
+
+    /// `6` (#528): the via on the cursor steps to the next via type its layer change allows; idle, a pair is routed
+    int CycleViaType( const TOOL_EVENT& aEvent );
+
+    /// `8` (#528): the via types the layer change allows, as a menu at the cursor; idle, a pair is tuned
+    int ShowViaTypeMenu( const TOOL_EVENT& aEvent );
     int CustomTrackWidthDialog( const TOOL_EVENT& aEvent );
 
     PNS::PNS_MODE GetRouterMode();
@@ -179,6 +187,15 @@ private:
 
     /// Show the half of the track width menu that \a aPart (a TRACK_WIDTH_MENU::PART) names, at the cursor.
     void showTrackViaSizePopup( int aPart );
+
+    /// The via types the via on the cursor can take for its layer change (#528, PossibleViaTypes())
+    std::vector<VIATYPE> possibleViaTypes() const;
+
+    /// The via on the cursor made @a aType, with the sizes the rules give that type, and the route laid again
+    void setViaType( VIATYPE aType, const TOOL_EVENT& aEvent );
+
+    /// The via diameter and drill the rules give a via of @a aType from @a aFrom to @a aTo, set in @a aSizes
+    void setViaSizesForType( PNS::SIZES_SETTINGS& aSizes, VIATYPE aType, PCB_LAYER_ID aFrom, PCB_LAYER_ID aTo );
 
     /// Whether \a aEvent is the click that attempts to finish the route (Ctrl+click under the Altium-style profile).
     bool isFinishClick( const TOOL_EVENT& aEvent ) const;

@@ -371,6 +371,8 @@ public:
     static TOOL_ACTION routerCycleDiffPairSizes;
     static TOOL_ACTION routerShowTrackWidthMenu;
     static TOOL_ACTION routerShowViaSizeMenu;
+    static TOOL_ACTION routerCycleViaType;    ///< `6`: the via on the cursor steps to the next possible type (#528)
+    static TOOL_ACTION routerShowViaTypeMenu; ///< `8`: the possible via types as a menu at the cursor (#528)
     static TOOL_ACTION routerRouteSelected;
     static TOOL_ACTION routerRouteSelectedFromEnd;
     static TOOL_ACTION routerAutorouteSelected;
