@@ -1659,6 +1659,12 @@ bool PNS_KICAD_IFACE_BASE::ImportSizes( PNS::SIZES_SETTINGS& aSizes, PNS::ITEM* 
             if( diffPairGap == constraint.m_Value.Opt() )
                 aSizes.SetDiffPairGapSource( constraint.m_RuleName );
         }
+
+        if( coupledNet )
+        {
+            diffPairViaGap =
+                    std::max( diffPairViaGap, DiffPairViaClearance( aSizes, m_startLayer, net, coupledNet, place ) );
+        }
     }
     else
     {
@@ -1728,6 +1734,21 @@ bool PNS_KICAD_IFACE_BASE::ImportRouteSizes( PNS::ROUTER& aRouter, PNS::SIZES_SE
 
     // A start item's own anchor is the place asked about, and the connected width is picked as it always was
     return ImportSizes( aSizes, aStartItem, nets[0], aStartItem ? VECTOR2I() : aPosition );
+}
+
+
+int PNS_KICAD_IFACE_BASE::DiffPairViaClearance( const PNS::SIZES_SETTINGS& aSizes, int aPNSLayer, PNS::NET_HANDLE aNetP,
+                                                PNS::NET_HANDLE aNetN, const VECTOR2I& aPosition ) const
+{
+    const PNS_LAYER_RANGE layer( aPNSLayer );
+    const PNS::VIA        viaP( aPosition, layer, aSizes.ViaDiameter(), aSizes.ViaDrill(), aNetP, aSizes.ViaType() );
+    const PNS::VIA        viaN( aPosition, layer, aSizes.ViaDiameter(), aSizes.ViaDrill(), aNetN, aSizes.ViaType() );
+    PNS::CONSTRAINT       constraint;
+
+    if( m_ruleResolver->QueryConstraint( PNS::CONSTRAINT_TYPE::CT_CLEARANCE, &viaP, &viaN, aPNSLayer, &constraint ) )
+        return constraint.m_Value.Min();
+
+    return 0;
 }
 
 
