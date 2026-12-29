@@ -139,4 +139,44 @@ BOOST_AUTO_TEST_CASE( CacheRefreshClearsReciprocalLinks )
 }
 
 
+/**
+ * An item taken off the screen but kept, as the undo list keeps it, must be unlinked by the refresh: the area
+ * forgets it there, and would later be destroyed without telling it.
+ */
+BOOST_AUTO_TEST_CASE( CacheRefreshUnlinksItemsHeldOffTheScreen )
+{
+    SCHEMATIC  schematic( nullptr );
+    SCH_SCREEN screen( &schematic );
+    auto*      ruleArea = new SCH_RULE_AREA();
+    auto       line = std::make_unique<SCH_LINE>( VECTOR2I( 0, 0 ), LAYER_WIRE );
+    auto       directive = std::make_unique<SCH_DIRECTIVE_LABEL>( VECTOR2I( 1000, 1000 ) );
+
+    ruleArea->_GetContainedItems().insert( line.get() );
+    line->AddRuleAreaToCache( ruleArea );
+    ruleArea->_GetContainedDirectives().insert( directive.get() );
+    directive->AddConnectedRuleArea( ruleArea );
+
+    screen.Append( ruleArea );
+
+    std::unordered_set<SCH_SCREEN*> screens = { &screen };
+    SCH_RULE_AREA::UpdateRuleAreasInScreens( screens, nullptr );
+
+    BOOST_CHECK( line->GetRuleAreaCache().empty() );
+    BOOST_CHECK( directive->GetConnectedRuleAreas().empty() );
+
+    // The other way round: the area is held off the screen and the item is refreshed on it
+    screen.Remove( ruleArea );
+    ruleArea->_GetContainedItems().insert( line.get() );
+    line->AddRuleAreaToCache( ruleArea );
+    screen.Append( line.get() );
+    SCH_RULE_AREA::UpdateRuleAreasInScreens( screens, nullptr );
+
+    BOOST_CHECK( ruleArea->_GetContainedItems().empty() );
+    screen.Remove( line.get() );
+
+    // The order an editor closing with an undo list destroys them in
+    delete ruleArea;
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()

@@ -45,6 +45,12 @@
 
 SCH_RULE_AREA::~SCH_RULE_AREA()
 {
+    removeReciprocalLinks();
+}
+
+
+void SCH_RULE_AREA::removeReciprocalLinks()
+{
     // Break bidirectional references so that items destroyed after this rule area
     // don't try to call RemoveItem() on freed memory.
     for( SCH_ITEM* item : m_items )
@@ -510,7 +516,7 @@ void SCH_RULE_AREA::RefreshContainedItemsAndDirectives( SCH_SCREEN* screen )
         assert( labelConnectionPoints.size() == 1 );
 
         if( GetPolyShape().CollideEdge( labelConnectionPoints[0], nullptr, 5 ) )
-            addDirective( label );
+            AddDirective( label );
     }
 
     // Next find any connectable items which lie within the rule area
@@ -579,7 +585,12 @@ SCH_RULE_AREA::UpdateRuleAreasInScreens( std::unordered_set<SCH_SCREEN*>& screen
         for( SCH_ITEM* item : screen->Items() )
         {
             if( item->Type() == SCH_RULE_AREA_T )
-                static_cast<SCH_RULE_AREA*>( item )->resetCaches();
+            {
+                // Items the undo list holds are not on the screen to be cleared below
+                SCH_RULE_AREA* ruleArea = static_cast<SCH_RULE_AREA*>( item );
+                ruleArea->removeReciprocalLinks();
+                ruleArea->resetCaches();
+            }
 
             if( item->Type() == SCH_DIRECTIVE_LABEL_T )
             {
@@ -688,7 +699,7 @@ void SCH_RULE_AREA::GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame, std::vector<MSG_PAN
 }
 
 
-void SCH_RULE_AREA::addDirective( SCH_DIRECTIVE_LABEL* label )
+void SCH_RULE_AREA::AddDirective( SCH_DIRECTIVE_LABEL* label )
 {
     label->AddConnectedRuleArea( this );
     m_directives.insert( label );

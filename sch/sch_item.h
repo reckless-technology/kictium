@@ -749,7 +749,7 @@ public:
     /**
      * Reset the cache of rule areas (called prior to schematic connectivity computation)
      */
-    void ClearRuleAreasCache() { m_rule_areas_cache.clear(); }
+    void ClearRuleAreasCache();
 
     /**
      * Add a rule area to the item's cache.
