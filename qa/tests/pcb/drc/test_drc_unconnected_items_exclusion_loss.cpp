@@ -31,6 +31,7 @@
 #include <drc/drc_engine.h>
 #include <drc/drc_item.h>
 #include <footprint.h>
+#include <netinfo.h>
 #include <pad.h>
 #include <pcb_edit_frame.h>
 #include <pcb_io/kicad_sexpr/pcb_io_kicad_sexpr.h>
@@ -39,6 +40,7 @@
 #include <pcb_marker.h>
 #include <api/board/board_rules.pb.h>
 #include <pcb_track.h>
+#include <zone.h>
 #include <pcb_utils/board_file_utils.h>
 #include <pcb_utils/board_test_utils.h>
 #include <project.h>
@@ -403,6 +405,48 @@ static bool isCourtyardOverlap( PCB_MARKER* aMarker )
 }
 
 
+// A via just clear of a zone on two layers fails once on each, and the two markers serialize to
+// one key.  It is added after each load, well away from the board.
+static void addViaBesideTwoLayerZone( BOARD& aBoard )
+{
+    const VECTOR2I origin( pcbIUScale.mmToIU( 500 ), pcbIUScale.mmToIU( 500 ) );
+    const int      mm = pcbIUScale.mmToIU( 1 );
+
+    NETINFO_ITEM* net = new NETINFO_ITEM( &aBoard, wxS( "beside_via" ) );
+    aBoard.Add( net );
+
+    ZONE* zone = new ZONE( &aBoard );
+    zone->SetLayerSet( LSET( { F_Cu, B_Cu } ) );
+    zone->SetNet( net );
+    const_cast<KIID&>( zone->m_Uuid ) = KIID( "5b7e3c10-9a43-4f57-9a8d-2f4e6a1c0b01" );
+
+    std::vector<VECTOR2I> corners = { origin, origin + VECTOR2I( 2 * mm, 0 ), origin + VECTOR2I( 2 * mm, 2 * mm ),
+                                      origin + VECTOR2I( 0, 2 * mm ) };
+    zone->AddPolygon( corners );
+
+    for( PCB_LAYER_ID layer : { F_Cu, B_Cu } )
+    {
+        SHAPE_POLY_SET fill;
+        fill.NewOutline();
+
+        for( const VECTOR2I& corner : corners )
+            fill.Append( corner );
+
+        zone->SetFilledPolysList( layer, fill );
+    }
+
+    zone->SetIsFilled( true );
+    aBoard.Add( zone );
+
+    PCB_VIA* via = new PCB_VIA( &aBoard );
+    via->SetPosition( origin + VECTOR2I( -pcbIUScale.mmToIU( 0.35 ), mm ) );
+    via->SetWidth( PADSTACK::ALL_LAYERS, pcbIUScale.mmToIU( 0.6 ) );
+    via->SetDrill( pcbIUScale.mmToIU( 0.3 ) );
+    const_cast<KIID&>( via->m_Uuid ) = KIID( "5b7e3c10-9a43-4f57-9a8d-2f4e6a1c0b02" );
+    aBoard.Add( via );
+}
+
+
 BOOST_FIXTURE_TEST_CASE( DRCExclusionsSurviveProjectRoundTrip, DRC_EXCLUSION_REGRESSION_FIXTURE )
 {
     // Exclude every violation on the board, write the exclusions to the project file, then load
@@ -415,6 +459,7 @@ BOOST_FIXTURE_TEST_CASE( DRCExclusionsSurviveProjectRoundTrip, DRC_EXCLUSION_REG
     KI_TEST::LoadBoard( m_settingsManager, stageBoard( "issue25101", tempFileCleaner ), m_board );
     BOOST_REQUIRE( m_board );
 
+    addViaBesideTwoLayerZone( *m_board );
     runDrcAndCreateMarkers( m_board.get() );
 
     auto markerKey = []( const PCB_MARKER* aMarker ) -> std::string
@@ -460,6 +505,7 @@ BOOST_FIXTURE_TEST_CASE( DRCExclusionsSurviveProjectRoundTrip, DRC_EXCLUSION_REG
     BOARD_DESIGN_SETTINGS& reloadedBds = m_board->GetDesignSettings();
     BOOST_REQUIRE_EQUAL( reloadedBds.m_DrcExclusions.size(), keyCounts.size() );
 
+    addViaBesideTwoLayerZone( *m_board );
     runDrcAndCreateMarkers( m_board.get() );
 
     // Violations have to be reported against the same items, at the same place, and just as

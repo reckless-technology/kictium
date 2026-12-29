@@ -50,13 +50,11 @@
  * short-circuited. Both directions are tested, the second by swapping the
  * two pads' UUIDs, and each test asserts the order it relies on.
  *
- * Expected in both directions: 2 DRCE_HOLE_CLEARANCE violations (one per
- * shared copper layer; per-layer pad violation behavior is intentional in
- * DRC_TEST_PROVIDER_COPPER_CLEARANCE::testPadClearances).
+ * Expected in both directions: 1 DRCE_HOLE_CLEARANCE violation, the pair being reported once however many
+ * copper layers it shares (#1171).
  *
- * Pre-fix: 0 violations with the NPTH pad as the iterator (the only direction
- * tested gets short-circuited); 2 with the PTH pad as the iterator.
- * Post-fix: 2 violations in both directions.
+ * Without the fix for issue 24355: none with the NPTH pad as the iterator, the only direction tested being
+ * short-circuited.
  */
 
 #include <qa_utils/wx_utils/unit_test_utils.h>
@@ -158,8 +156,8 @@ BOOST_FIXTURE_TEST_CASE( HoleClearanceIssue24355, DRC_HOLE_CLEARANCE_FIXTURE )
     // testPadClearances keeps the pair from the pad with the lower UUID
     BOOST_REQUIRE_MESSAGE( npth->m_Uuid < pth->m_Uuid, "Fixture UUIDs changed: expected the NPTH pad's to be lower." );
 
-    // One violation per shared copper layer (F.Cu, B.Cu) for a 2-layer board.
-    BOOST_CHECK_EQUAL( countHoleClearanceViolations( *m_board ), 2 );
+    // The pair is reported once, though its pads share F.Cu and B.Cu.
+    BOOST_CHECK_EQUAL( countHoleClearanceViolations( *m_board ), 1 );
 }
 
 
@@ -174,5 +172,5 @@ BOOST_FIXTURE_TEST_CASE( HoleClearanceIssue24355PthIterated, DRC_HOLE_CLEARANCE_
 
     BOOST_REQUIRE_MESSAGE( pth->m_Uuid < npth->m_Uuid, "Swapping the UUIDs did not put the PTH pad's lower." );
 
-    BOOST_CHECK_EQUAL( countHoleClearanceViolations( *m_board ), 2 );
+    BOOST_CHECK_EQUAL( countHoleClearanceViolations( *m_board ), 1 );
 }
