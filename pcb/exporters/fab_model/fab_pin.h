@@ -66,3 +66,7 @@ FAB_PIN MakeFabPin( const PAD& aPad, size_t aIndexInFootprint );
 
 /// Explicit fabrication properties take precedence over the unnumbered NPTH fallback
 FAB_PAD_ROLE GetFabPadRole( const PAD& aPad );
+
+/// Whether a pad is only a paste or mask opening: an SMD pad without copper, which is no pin. A non-plated hole
+/// without copper is a mechanical hole, which is one.
+bool IsFabAperture( const PAD& aPad );

@@ -2608,7 +2608,7 @@ void PCB_IO_IPC2581::addPad( wxXmlNode* aContentNode, const PAD* aPad, PCB_LAYER
     addLocationNode( padNode, *aPad, false, aLayer );
     addShape( padNode, *aPad, aLayer );
 
-    if( fp )
+    if( fp && !IsFabAperture( *aPad ) )
     {
         wxXmlNode* pinRefNode = appendNode( padNode, "PinRef" );
 
@@ -3590,7 +3590,15 @@ wxXmlNode* PCB_IO_IPC2581::addPackage( wxXmlNode* aContentNode, FOOTPRINT* aFp )
 
     for( size_t ii = 0; ii < fp->Pads().size(); ++ii )
     {
-        PAD*       pad = fp->Pads()[ii];
+        PAD* pad = fp->Pads()[ii];
+        // A paste or mask opening is no pin of the package, though its padstack is still wanted
+        if( IsFabAperture( *pad ) )
+        {
+            wxXmlNode unused;
+            addPadStack( &unused, pad );
+            continue;
+        }
+
         FAB_PIN    fabPin = MakeFabPin( *pad, ii );
         wxString   pin_name = sanitizeId( fabPin.m_name );
         wxXmlNode* pinNode = nullptr;
