@@ -91,4 +91,24 @@ BOOST_AUTO_TEST_CASE( TrianglePadIsFlashedInTheGerber )
 }
 
 
+BOOST_AUTO_TEST_CASE( ClearanceReachesEveryTipOfAFullyChamferedPad )
+{
+    BOARD board;
+    PAD*  pad = addTrianglePad( board );
+
+    SHAPE_POLY_SET outline;
+    pad->TransformShapeToPolygon( outline, F_Cu, pcbIUScale.mmToIU( 0.2 ), pcbIUScale.mmToIU( 0.001 ), ERROR_OUTSIDE );
+
+    // 0.15 mm beyond each tip is within 0.2 mm of the copper
+    const VECTOR2I center = pad->GetPosition();
+    const int      half = pcbIUScale.mmToIU( 0.5 );
+    const int      step = pcbIUScale.mmToIU( 0.15 );
+
+    BOOST_CHECK( outline.Collide( center + VECTOR2I( half + step, -half ) ) );
+    BOOST_CHECK( outline.Collide( center + VECTOR2I( half, -half - step ) ) );
+    BOOST_CHECK( outline.Collide( center + VECTOR2I( -half - step, half ) ) );
+    BOOST_CHECK( outline.Collide( center + VECTOR2I( -half, half + step ) ) );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
