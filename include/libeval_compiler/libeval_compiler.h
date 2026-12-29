@@ -510,6 +510,12 @@ public:
 
     virtual FUNC_CALL_REF CreateFuncCall( const wxString& name [[maybe_unused]] ) { return nullptr; }
 
+    /// Nothing when the function table does not say how many arguments a function takes
+    virtual std::optional<size_t> GetFuncArgCount( const wxString& aName [[maybe_unused]] ) const
+    {
+        return std::nullopt;
+    }
+
 protected:
     std::vector<UOP*> m_ucode;
     bool              m_hasJumps = false; // any short-circuit jumps? lets Run() skip the jump loop

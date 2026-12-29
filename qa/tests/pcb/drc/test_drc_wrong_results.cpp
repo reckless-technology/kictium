@@ -334,4 +334,24 @@ BOOST_AUTO_TEST_CASE( EnclosedByAreaLooksAtTheLayerAsked )
 }
 
 
+BOOST_AUTO_TEST_CASE( BrokenRuleExpressionsDoNotCompile )
+{
+    for( const char* expression : { "A.isPlatd()", "A.intersectsArea('one', 'two') == 1", "A.isPlated('x')" } )
+    {
+        DRC_RULE_CONDITION condition( wxString::FromUTF8( expression ) );
+        BOOST_CHECK_MESSAGE( !condition.Compile( nullptr ), expression << " compiled" );
+    }
+
+    // A number without units is only worth a warning
+    DRC_RULE_CONDITION unitless( wxS( "A.Width > 0" ) );
+    BOOST_CHECK( unitless.Compile( nullptr ) );
+
+    SMALL_BOARD b;
+    b.Track( b.Net( wxS( "A" ) ), at( 0, 0 ), at( 5, 0 ), 0.25 );
+
+    // Its rules are refused, as for a condition with the same typo, and not reported as satisfied
+    BOOST_CHECK_THROW( b.Check( "(rule typo (constraint assertion \"A.isPlatd()\"))" ), PARSE_ERROR );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()

@@ -667,6 +667,12 @@ LIBEVAL::VALUE* PCBEXPR_TYPE_REF::GetValue( LIBEVAL::CONTEXT* aCtx )
 }
 
 
+std::optional<size_t> PCBEXPR_UCODE::GetFuncArgCount( const wxString& aName ) const
+{
+    return PCBEXPR_BUILTIN_FUNCTIONS::Instance().GetArgCount( aName.Lower() );
+}
+
+
 LIBEVAL::FUNC_CALL_REF PCBEXPR_UCODE::CreateFuncCall( const wxString& aName )
 {
     wxString nameLower = aName.Lower();
