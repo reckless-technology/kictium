@@ -1004,6 +1004,11 @@ static void enclosedByAreaFunc( LIBEVAL::CONTEXT* aCtx, void* self )
                             {
                                 if( !( aArea->GetLayerSet() & item->GetLayerSet() ).any() )
                                     return false;
+
+                                // On a layer the item is on, the area has to be there too.  Silk clearance asks on
+                                // the paired layer, which keeps the test of any shared layer.
+                                if( IsPcbLayer( layer ) && item->IsOnLayer( layer ) && !aArea->IsOnLayer( layer ) )
+                                    return false;
                             }
 
                             if( !aArea->GetBoundingBox().Intersects( itemBBox ) )
