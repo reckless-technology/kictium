@@ -859,7 +859,7 @@ int PCB_SELECTION_TOOL::Main( const TOOL_EVENT& aEvent )
                     m_toolMgr->RunAction( PCB_ACTIONS::move );
                 }
             }
-            else if( ( hasModifier() || dragAction == MOUSE_DRAG_ACTION::SELECT )
+            else if( ( hasModifier() || DoesLeftDragSelect( dragAction ) )
                      || ( m_selection.Empty() && dragAction != MOUSE_DRAG_ACTION::DRAG_ANY ) )
             {
                 if( m_selectionMode == SELECTION_MODE::INSIDE_RECTANGLE
@@ -964,9 +964,7 @@ int PCB_SELECTION_TOOL::Main( const TOOL_EVENT& aEvent )
                         }
                     }
 
-                    const bool isRouterDrag = routable
-                                              && ( trackDragAction == TRACK_DRAG_ACTION::DRAG
-                                                   || trackDragAction == TRACK_DRAG_ACTION::DRAG_FREE_ANGLE );
+                    const bool isRouterDrag = routable && DoesTrackDragRoute( dragAction, trackDragAction );
 
                     if( isRouterDrag )
                     {
