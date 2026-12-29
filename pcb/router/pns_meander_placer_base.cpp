@@ -70,9 +70,8 @@ void MEANDER_PLACER_BASE::initChainExtras()
     {
         m_chainExtrasLength = extraLen;
         m_chainExtrasDelay = extraDelay;
+        m_chainExtrasValid = true;
     }
-
-    m_chainExtrasValid = true;
 }
 
 
