@@ -88,6 +88,12 @@ public:
      */
     static const char* PropBuffering;
 
+    /**
+     * The property that gives the file reference to write for one sheet in place of its live one,
+     * so a copy can point at its own files without touching the open schematic.
+     */
+    static std::string PropSheetFileName( const KIID& aSheet );
+
     int GetModifyHash() const override;
 
     SCH_SHEET* LoadSchematicFile( const wxString& aFileName, SCHEMATIC* aSchematic, SCH_SHEET* aAppendToMe = nullptr,
@@ -174,11 +180,12 @@ private:
     bool isBuffering( const std::map<std::string, UTF8>* aProperties );
 
 protected:
-    int      m_version;   ///< Version of file being loaded.
-    bool     m_appending; ///< Schematic load append status.
-    bool     m_sheetLoad; ///< Loading a sheet into an open schematic.
-    wxString m_error;     ///< For throwing exceptions or errors on partial
-                          ///<  loads.
+    int      m_version;                        ///< Version of file being loaded.
+    bool     m_appending;                      ///< Schematic load append status.
+    bool     m_sheetLoad;                      ///< Loading a sheet into an open schematic.
+    wxString m_error;                          ///< For throwing exceptions or errors on partial
+                                               ///<  loads.
+    std::map<KIID, wxString> m_sheetFileNames; ///< Sheet file references to save instead of the live ones.
 
     wxString                m_path;             ///< Root project path for loading child sheets.
     std::stack<wxString>    m_currentPath;      ///< Stack to maintain nested sheet paths
