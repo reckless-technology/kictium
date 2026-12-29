@@ -102,11 +102,11 @@ public:
 
             if( !logFile.Load( wxString( aTestData->GetDataPath() ), m_logger.m_Reporter, boardFilename ) )
             {
-                // Missing board or stale hash; don't fail QA for this
-                BOOST_TEST_MESSAGE( "Failed to load test " << aTestData->GetName() << " from "
-                                                           << aTestData->GetDataPath() << ", will skip" );
-                BOOST_CHECK( true );
-                return true;
+                // A case that cannot be loaded tests nothing, so it must not count as passed
+                BOOST_TEST_ERROR( "Failed to load test " << aTestData->GetName() << " from " << aTestData->GetDataPath()
+                                                         << " (board hash " << hash.value_or( wxS( "none" ) )
+                                                         << "; see KICAD_PNS_VERBOSE=1)" );
+                return false;
             }
 
             player.SetReporter( m_logger.m_Reporter );
