@@ -3008,6 +3008,95 @@ BOOST_FIXTURE_TEST_CASE( PNSMoveDeadlineStopsTheWalkaround, PNS_TEST_FIXTURE )
 }
 
 
+/// Add a 0.2 mm track of net 2 or higher to a node, for the walk-around tests below.
+static void addWalkTestTrack( PNS::NODE& aWorld, const VECTOR2I& aStart, const VECTOR2I& aEnd, int aNet )
+{
+    PNS::SEGMENT* track = new PNS::SEGMENT( SEG( aStart, aEnd ), reinterpret_cast<PNS::NET_HANDLE>( aNet ) );
+    track->SetWidth( 200000 );
+    track->SetLayers( PNS_LAYER_RANGE( F_Cu ) );
+    aWorld.AddRaw( track );
+}
+
+
+/// The mock rules with DRC's allowance of 500 nm taken off when a search asks for it, as the board's rules do.
+class EPSILON_RULE_RESOLVER : public MOCK_RULE_RESOLVER
+{
+public:
+    int Clearance( const PNS::ITEM* aA, const PNS::ITEM* aB, bool aUseClearanceEpsilon = true ) override
+    {
+        const int clearance = MOCK_RULE_RESOLVER::Clearance( aA, aB, aUseClearanceEpsilon );
+
+        return aUseClearanceEpsilon && clearance > 0 ? std::max( 0, clearance - 500 ) : clearance;
+    }
+};
+
+
+// A line in a corridor that just fits it, between two tracks. The first track is 1 nm off 45 degrees, so the line is a
+// nanometer inside its hull. The walk round that hull put the line inside the other's, and the walk round the other put
+// it back, until the iteration limit, so a drag there was refused (issue #1122, from KiCad's walk-with-teardrops case).
+BOOST_FIXTURE_TEST_CASE( PNSWalkaroundEndsInACorridorThatJustFits, PNS_TEST_FIXTURE )
+{
+    PNS::ROUTING_SETTINGS settings( nullptr, "" );
+    m_router->LoadSettings( &settings );
+
+    EPSILON_RULE_RESOLVER resolver;
+    PNS::NODE             world;
+    world.SetMaxClearance( 10000000 );
+    world.SetRuleResolver( &resolver );
+    BOOST_REQUIRE_EQUAL( resolver.m_defaultClearance, 200000 );
+
+    addWalkTestTrack( world, VECTOR2I( 52581371, 34200000 ), VECTOR2I( 58500000, 40118628 ), 2 );
+    addWalkTestTrack( world, VECTOR2I( 50612742, 31100000 ), VECTOR2I( 59300000, 39787258 ), 3 );
+
+    PNS::LINE path = makeDeadlineTestLine( { VECTOR2I( 58900000, 41812663 ), VECTOR2I( 58900000, 39952944 ),
+                                             VECTOR2I( 50447056, 31500000 ), VECTOR2I( 46250000, 31500000 ) } );
+    path.SetWidth( 200000 );
+
+    PNS::WALKAROUND walkaround( &world, m_router );
+    walkaround.SetLengthLimit( true, 30.0 );
+    walkaround.SetAllowedPolicies( { PNS::WALKAROUND::WP_SHORTEST } );
+
+    PNS::WALKAROUND::RESULT result = walkaround.Route( path );
+    BOOST_CHECK( result.status[PNS::WALKAROUND::WP_SHORTEST] == PNS::WALKAROUND::ST_DONE );
+    BOOST_CHECK( result.lines[PNS::WALKAROUND::WP_SHORTEST].CLine().CompareGeometry( path.CLine() ) );
+}
+
+
+// The tolerance for hull rounding is exact and small, and a search that does not ask for it has none.
+BOOST_FIXTURE_TEST_CASE( PNSHullRoundingToleranceIsBounded, PNS_TEST_FIXTURE )
+{
+    PNS::ROUTING_SETTINGS settings( nullptr, "" );
+    m_router->LoadSettings( &settings );
+
+    PNS::NODE world;
+    world.SetMaxClearance( 10000000 );
+    world.SetRuleResolver( &m_ruleResolver );
+    addWalkTestTrack( world, VECTOR2I( 0, 0 ), VECTOR2I( 10000000, 0 ), 2 );
+
+    // Clearance and both half widths: 0.2 + 0.1 + 0.1 mm between the center lines
+    auto isObstacleAt = [&]( int aInside, int aTolerance )
+    {
+        PNS::LINE path =
+                makeDeadlineTestLine( { VECTOR2I( 0, 400000 - aInside ), VECTOR2I( 10000000, 400000 - aInside ) } );
+        path.SetWidth( 200000 );
+
+        PNS::COLLISION_SEARCH_OPTIONS options;
+        options.m_hullRoundingTolerance = aTolerance;
+        return world.NearestObstacle( &path, options ).has_value();
+    };
+
+    const int tolerance = PNS::WALKAROUND::HULL_ROUNDING_TOLERANCE_IU;
+    BOOST_CHECK_LT( tolerance, 10 );
+
+    BOOST_CHECK( !isObstacleAt( tolerance, tolerance ) );
+    BOOST_CHECK( isObstacleAt( tolerance + 1, tolerance ) );
+
+    // Without it, a search allows the one that every collision test does
+    BOOST_CHECK( !isObstacleAt( 1, 0 ) );
+    BOOST_CHECK( isObstacleAt( 2, 0 ) );
+}
+
+
 BOOST_FIXTURE_TEST_CASE( PNSMoveDeadlineStopsTheShove, PNS_TEST_FIXTURE )
 {
     PNS::ROUTING_SETTINGS settings( nullptr, "" );

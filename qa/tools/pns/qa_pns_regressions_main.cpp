@@ -47,10 +47,7 @@ static bool                  g_updateGolden = false;
 
 // Cases that are not run, each with the reason and its issue. They are reported as skipped, never as passed, and
 // every other case must load and hold events.
-static const std::map<wxString, wxString> g_skippedCases = {
-    { wxS( "walk-with-teardrops" ),
-      wxS( "its log has no events, and KiCad's recorded drag is refused here (#1122)" ) }
-};
+static const std::map<wxString, wxString> g_skippedCases = {};
 
 struct PNS_TEST_CASE
 {

@@ -47,6 +47,10 @@ const SHAPE_LINE_CHAIN OctagonalHull( const VECTOR2I& aP0, const VECTOR2I& aSize
 
 const SHAPE_LINE_CHAIN SegmentHull( const SHAPE_SEGMENT& aSeg, int aClearance, int aWalkaroundThickness );
 
+/// True if SegmentHull() builds this segment's hull from the segment as it is. A segment no longer than a tenth of the
+/// clearance is straightened first, so its hull can lie further from it than rounding accounts for.
+bool SegmentHullUsesNormalBranch( const SHAPE_SEGMENT& aSeg, int aClearance );
+
 /**
  * Function ConvexHull()
  *

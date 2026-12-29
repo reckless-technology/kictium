@@ -146,6 +146,10 @@ struct COLLISION_SEARCH_OPTIONS
     /// Apply m_overrideClearance even to pairs the resolver exempts, such as same-net items
     bool m_overrideExemptPairs = false;
 
+    /// How far inside the clearance, in IU, a segment may pass another before the two collide. A hull's corners are
+    /// rounded to whole IU, so a line laid along a hull can end up this close. Zero means none.
+    int m_hullRoundingTolerance = 0;
+
     int m_layer = -1;
 
     void SetFixedClearanceOverride( int aClearance )

@@ -23,6 +23,7 @@
 #include "pns_item.h"
 #include "pns_line.h"
 #include "pns_router.h"
+#include "pns_utils.h"
 
 #include <atomic>
 
@@ -241,6 +242,16 @@ bool ITEM::collideSimple( const ITEM* aHead, const NODE* aNode, int aLayer, COLL
         if( !shapeI || !shapeH )
             return false;
 
+        int collisionClearance = clearance;
+
+        if( aCtx && aCtx->options.m_hullRoundingTolerance > 0 && m_kind == SEGMENT_T && aHead->m_kind == SEGMENT_T
+            && shapeI->Type() == SH_SEGMENT && shapeH->Type() == SH_SEGMENT
+            && SegmentHullUsesNormalBranch( *static_cast<const SHAPE_SEGMENT*>( shapeI ), clearance ) )
+        {
+            // The "1" makes up for the one the test below takes off, so the tolerance is the whole allowance
+            collisionClearance = std::max( 0, clearance - aCtx->options.m_hullRoundingTolerance + 1 );
+        }
+
         if( checkCastellation || checkNetTie )
         {
             // Slow method
@@ -283,7 +294,7 @@ bool ITEM::collideSimple( const ITEM* aHead, const NODE* aNode, int aLayer, COLL
             // The extra "1" here is to account for the fact that the hulls are built to exactly
             // the clearance distance, so we need to allow for no collision when exactly at the
             // clearance distance.
-            if( shapeH->Collide( shapeI, clearance + lineWidthH + lineWidthI - 1 ) )
+            if( shapeH->Collide( shapeI, collisionClearance + lineWidthH + lineWidthI - 1 ) )
             {
                 if( aCtx )
                 {

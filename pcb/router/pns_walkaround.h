@@ -39,6 +39,10 @@ class WALKAROUND : public ALGO_BASE
     static constexpr int MaxWalkPolicies = 3;
 
 public:
+    /// How far inside the clearance the walk leaves a line that rounding put there, in IU (nanometers), instead of
+    /// walking it round the same hull again. It is far below the DRC's own tolerance (500 by default).
+    static constexpr int HULL_ROUNDING_TOLERANCE_IU = 5;
+
     WALKAROUND( NODE* aWorld, ROUTER* aRouter ) :
             ALGO_BASE( aRouter ),
             m_world( aWorld )
