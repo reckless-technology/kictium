@@ -170,7 +170,7 @@ void checkLockedMiddle( bool aIsArc )
  */
 struct T_JUNCTION_FIXTURE
 {
-    explicit T_JUNCTION_FIXTURE( bool aIsArcStem, double aLeftWidth = TRACK_WIDTH_MM ) :
+    explicit T_JUNCTION_FIXTURE( bool aIsArcStem, double aLeftWidth = TRACK_WIDTH_MM, bool aIsStemLocked = false ) :
             m_settings( nullptr, "" )
     {
         m_board.SetCopperLayerCount( 2 );
@@ -215,7 +215,7 @@ struct T_JUNCTION_FIXTURE
         }
         else
         {
-            addTrack( junction(), at( 20, 30 ), m_netA );
+            addTrack( junction(), at( 20, 30 ), m_netA )->SetLocked( aIsStemLocked );
         }
 
         addTrack( at( 12, 16 ), at( 14, 18 ), m_netB );
@@ -531,6 +531,33 @@ void checkPushes( bool aDoesShoveVias )
         }
     }
 }
+
+
+/**
+ * With the T's stem locked, which the pushing line never meets, a push into the junction moves neither it nor the
+ * junction, and net B keeps clear.
+ */
+void checkLockedJunction( bool aDoesShoveVias )
+{
+    T_JUNCTION_FIXTURE fixture( false, TRACK_WIDTH_MM, true );
+    fixture.setShoveVias( aDoesShoveVias );
+    fixture.drag( at( 20, 19.9 ) );
+
+    const auto netA = fixture.ends( fixture.m_netA );
+    const auto locked = std::make_pair( T_JUNCTION_FIXTURE::junction(), at( 20, 30 ) );
+
+    BOOST_CHECK_MESSAGE( std::count( netA.begin(), netA.end(), locked ) == 1, "the locked stem moved" );
+    checkWhole( fixture );
+
+    for( const auto& [startA, endA] : netA )
+    {
+        for( const auto& [startB, endB] : fixture.ends( fixture.m_netB ) )
+        {
+            BOOST_CHECK_GE( SEG( startA, endA ).Distance( SEG( startB, endB ) ),
+                            mm( TRACK_WIDTH_MM + CLEARANCE_MM ) - 1000 );
+        }
+    }
+}
 } // namespace
 
 
@@ -552,6 +579,19 @@ BOOST_AUTO_TEST_CASE( AShovedTJunctionWithAnArcStaysOnePoint )
 BOOST_AUTO_TEST_CASE( ATJunctionGivesWayToAPushAsFarAsItGoes )
 {
     checkPushes( true );
+}
+
+
+BOOST_AUTO_TEST_CASE( ShoveViasOffLeavesATJunctionFreeToGiveWay )
+{
+    checkPushes( false );
+}
+
+
+BOOST_AUTO_TEST_CASE( ALockedTJunctionHoldsAgainstAPush )
+{
+    checkLockedJunction( true );
+    checkLockedJunction( false );
 }
 
 
