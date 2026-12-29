@@ -3141,3 +3141,60 @@ BOOST_FIXTURE_TEST_CASE( PNSMoveDeadlineStopsTheShove, PNS_TEST_FIXTURE )
 
     world->KillChildren();
 }
+
+
+// Hulls around a head's arc segments are a tolerance wider; the tolerance does not add up along the head
+BOOST_FIXTURE_TEST_CASE( PNSShoveClearanceDoesNotGrowAlongArcs, PNS_TEST_FIXTURE )
+{
+    PNS::ROUTING_SETTINGS settings( nullptr, "" );
+    m_router->LoadSettings( &settings );
+
+    std::unique_ptr<PNS::NODE> world = std::make_unique<PNS::NODE>();
+    world->SetMaxClearance( 10000000 );
+    world->SetRuleResolver( &m_ruleResolver );
+
+    // A track of another net along the straight end of the head, too close to it
+    PNS::SEGMENT* track = new PNS::SEGMENT( SEG( VECTOR2I( 9000000, 300000 ), VECTOR2I( 15000000, 300000 ) ),
+                                            reinterpret_cast<PNS::NET_HANDLE>( 2 ) );
+    track->SetWidth( 200000 );
+    track->SetLayers( PNS_LAYER_RANGE( F_Cu ) );
+    world->AddRaw( track );
+
+    // A quarter circle of 5 mm radius, which is some twenty segments, then a straight run
+    SHAPE_LINE_CHAIN path;
+    path.Append( SHAPE_ARC( VECTOR2I( 0, -5000000 ), VECTOR2I( 1464466, -1464466 ), VECTOR2I( 5000000, 0 ), 0 ) );
+    path.Append( VECTOR2I( 20000000, 0 ) );
+
+    PNS::LINE head = makeDeadlineTestLine( {} );
+    head.SetShape( path );
+    head.SetWidth( 200000 );
+
+    PNS::SHOVE shove( world->Branch(), m_router );
+    shove.AddHeads( head, PNS::SHOVE::SHP_SHOVE );
+    BOOST_REQUIRE_EQUAL( shove.Run(), PNS::SHOVE::SH_OK );
+
+    PNS::NODE::ITEM_VECTOR removed, added;
+    shove.CurrentNode()->GetUpdatedItems( removed, added );
+
+    // Where the pushed track now runs beside the straight run of the head
+    int pushedTo = 0;
+
+    for( const PNS::ITEM* item : added )
+    {
+        if( item->Net() == track->Net() && item->OfKind( PNS::ITEM::SEGMENT_T ) )
+        {
+            const SEG seg = static_cast<const PNS::SEGMENT*>( item )->Seg();
+
+            if( seg.A.y == seg.B.y )
+                pushedTo = std::max( pushedTo, seg.A.y );
+        }
+    }
+
+    // Both half widths and the clearance, then no more than the one arc tolerance and the hull's own rounding
+    const int legal = 100000 + 100000 + m_ruleResolver.m_defaultClearance;
+
+    BOOST_CHECK_GE( pushedTo, legal );
+    BOOST_CHECK_LE( pushedTo, legal + SHAPE_ARC::DefaultAccuracyForPCB() + 100 );
+
+    world->KillChildren();
+}
