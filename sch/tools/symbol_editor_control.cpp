@@ -724,6 +724,10 @@ int SYMBOL_EDITOR_CONTROL::RenameSymbol( const TOOL_EVENT& aEvent [[maybe_unused
     {
         // Overwriting the current symbol also need to update the open symbol
         LIB_SYMBOL* const overwrittenSymbol = libMgr.GetBufferedSymbol( newName, libName );
+
+        if( !overwrittenSymbol )
+            return 0;
+
         overwritingCurrentSymbol = editFrame->IsCurrentSymbol( overwrittenSymbol->GetLibId() );
         libMgr.RemoveSymbol( newName, libName );
     }
@@ -1057,7 +1061,11 @@ int SYMBOL_EDITOR_CONTROL::FlattenSymbol( const TOOL_EVENT& aEvent [[maybe_unuse
         return 0;
     }
 
-    const LIB_SYMBOL*           symbol = libMgr.GetBufferedSymbol( symId.GetLibItemName(), symId.GetLibNickname() );
+    const LIB_SYMBOL* symbol = libMgr.GetBufferedSymbol( symId.GetLibItemName(), symId.GetLibNickname() );
+
+    if( !symbol )
+        return 0;
+
     std::unique_ptr<LIB_SYMBOL> flatSymbol = symbol->Flatten();
     wxCHECK_MSG( flatSymbol, 0, _( "Failed to flatten symbol" ) );
 
