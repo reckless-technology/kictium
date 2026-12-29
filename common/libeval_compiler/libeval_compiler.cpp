@@ -453,6 +453,7 @@ bool COMPILER::lexDefault( T_TOKEN& aToken )
     {
         bool      haveSeparator = false;
         bool      haveDigit = false;
+        double    scale = 1.0;
         wxUniChar ch = m_tokenizer.GetChar();
 
         auto isDecimalSeparator = [&]( wxUniChar c ) -> bool
@@ -469,22 +470,41 @@ bool COMPILER::lexDefault( T_TOKEN& aToken )
 
         do
         {
-            if( isDecimalSeparator( ch ) && haveSeparator )
-                break;
-
-            current.append( 1, ch );
-
             if( isDecimalSeparator( ch ) )
+            {
+                if( haveSeparator )
+                    break;
+
                 haveSeparator = true;
+
+                // "4k7": the marker stands for the decimal point and scales the number
+                if( NUMERIC_EVALUATOR::IsOldSchoolDecimalSeparator( ch, &scale ) )
+                    ch = '.';
+
+                current.append( 1, ch );
+            }
             else
+            {
                 haveDigit = true;
+                current.append( 1, ch );
+            }
 
             m_tokenizer.NextChar();
             ch = m_tokenizer.GetChar();
         } while( isdigit( ch ) || isDecimalSeparator( ch ) );
 
-        // Ensure that the systems decimal separator is used.  Keep infix for now, as we'll need it later
-        // to scale the number.
+        double value = 0.0;
+
+        if( scale != 1.0 )
+        {
+            wxString plain = current;
+            plain.Replace( wxS( "," ), wxS( "." ) );
+
+            if( plain.ToCDouble( &value ) )
+                current = wxString::FromCDouble( value * scale, 18 );
+        }
+
+        // Ensure that the systems decimal separator is used
         for( int i = current.length(); i; i-- )
         {
             if( current[i - 1] == '.' || current[i - 1] == ',' )
