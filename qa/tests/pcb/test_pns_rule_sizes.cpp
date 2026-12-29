@@ -191,7 +191,54 @@ struct RULE_SIZES_FIXTURE
     PNS_KICAD_IFACE_BASE  m_iface;
     PNS::ROUTER           m_router;
 };
+
+
+const wxChar* const LAYER_WIDTHS = wxT( "(rule front (layer F.Cu) (constraint track_width (opt 0.3mm)))\n"
+                                        "(rule back (layer B.Cu) (constraint track_width (opt 0.4mm)))\n" );
+
+const wxChar* const LAYER_PAIRS =
+        wxT( "(rule front (layer F.Cu) (constraint track_width (opt 0.21mm)) (constraint diff_pair_gap (opt 0.26mm))"
+             " (condition \"A.inDiffPair('*')\"))\n"
+             "(rule back (layer B.Cu) (constraint track_width (opt 0.35mm)) (constraint diff_pair_gap (opt 0.4mm))"
+             " (condition \"A.inDiffPair('*')\"))\n" );
 } // namespace
+
+
+BOOST_FIXTURE_TEST_CASE( PNSRuleSizesWidthOfTheLayerBeingRouted, RULE_SIZES_FIXTURE )
+{
+    load( LAYER_WIDTHS );
+    startRoute( m_signalPad );
+    BOOST_CHECK_EQUAL( m_router.Sizes().TrackWidth(), mm( 0.3 ) );
+
+    BOOST_REQUIRE( m_router.SwitchLayer( layer( B_Cu ) ) );
+    BOOST_CHECK_EQUAL( resize( item( m_signalPad ) ).TrackWidth(), mm( 0.4 ) );
+}
+
+
+BOOST_FIXTURE_TEST_CASE( PNSRuleSizesPairOfTheLayerBeingRouted, RULE_SIZES_FIXTURE )
+{
+    load( LAYER_PAIRS, PNS::PNS_MODE_ROUTE_DIFF_PAIR );
+    startRoute( m_positivePad );
+    BOOST_CHECK_EQUAL( m_router.Sizes().DiffPairWidth(), mm( 0.21 ) );
+    BOOST_CHECK_EQUAL( m_router.Sizes().DiffPairGap(), mm( 0.26 ) );
+
+    // A pair changes layer only at vias: put them down, which fixes the first segment, and go on from the back
+    PNS::SIZES_SETTINGS viaSizes( m_router.Sizes() );
+    viaSizes.ClearLayerPairs();
+    viaSizes.AddLayerPair( layer( F_Cu ), layer( B_Cu ) );
+    m_router.UpdateSizes( viaSizes );
+    m_router.ToggleViaPlacement();
+
+    const VECTOR2I corner( mm( 20 ), mm( 20 ) );
+    BOOST_REQUIRE( m_router.Move( corner, nullptr ) );
+    m_router.FixRoute( corner, nullptr, false, false );
+    BOOST_REQUIRE( m_router.RoutingInProgress() );
+    BOOST_REQUIRE( m_router.SwitchLayer( layer( B_Cu ) ) );
+
+    const PNS::SIZES_SETTINGS sizes = resize( nullptr );
+    BOOST_CHECK_EQUAL( sizes.DiffPairWidth(), mm( 0.35 ) );
+    BOOST_CHECK_EQUAL( sizes.DiffPairGap(), mm( 0.4 ) );
+}
 
 
 BOOST_FIXTURE_TEST_CASE( PNSRuleSizesFromEmptySpace, RULE_SIZES_FIXTURE )

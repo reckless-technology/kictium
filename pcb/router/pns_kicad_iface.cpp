@@ -1723,6 +1723,9 @@ bool PNS_KICAD_IFACE_BASE::ImportRouteSizes( PNS::ROUTER& aRouter, PNS::SIZES_SE
     if( nets.empty() )
         return false;
 
+    // The layer the route is on now, which a layer change has moved on from the one it started on
+    SetStartLayerFromPNS( aRouter.GetCurrentLayer() );
+
     // A start item's own anchor is the place asked about, and the connected width is picked as it always was
     return ImportSizes( aSizes, aStartItem, nets[0], aStartItem ? VECTOR2I() : aPosition );
 }
