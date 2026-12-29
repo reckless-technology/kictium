@@ -31,6 +31,7 @@
 #include <font/font.h>
 #include <geometry/shape_segment.h>
 #include <stroke_params.h>
+#include <map>
 #include <memory>
 #include "odb_entity.h"
 
@@ -50,6 +51,13 @@ class SHAPE_POLY_SET;
 class SHAPE_SEGMENT;
 class EDA_DATA;
 class ZONE;
+
+
+/// Orders vias by the padstack they were made from, not by pointer
+struct VIA_PADSTACK_LESS
+{
+    bool operator()( const PCB_VIA* aLeft, const PCB_VIA* aRight ) const;
+};
 
 
 class PCB_IO_ODBPP : public PCB_IO
@@ -94,6 +102,14 @@ public:
     const ODB_FORMAT&      GetFormat() const { return m_format; }
     const FAB_STACKUP&     GetFabStackup() const { return *m_fabStackup; }
     const FAB_DRILL_MODEL& GetFabDrillModel();
+
+    /**
+     * The name of the padstack a via was made from, for the `.geometry` attribute.
+     *
+     * ODB++Design 8.1 Update 4, page 227, defines `.geometry` as the name of the padstack that created the feature:
+     * every feature of one padstack carries one name, and two padstacks never share one.
+     */
+    const wxString& GetViaGeometryName( const PCB_VIA* aVia ) const { return m_viaGeometryNames.at( aVia ); }
 
     uint32_t NewUid() { return ++m_maxUid; }
     uint32_t MaxUid() const { return m_maxUid; }
@@ -151,6 +167,7 @@ public:
     std::shared_ptr<ODB_TREE_WRITER> m_writer;
 
     bool GenerateFiles( ODB_TREE_WRITER& writer );
+    void buildViaGeometryNames();
     bool ExportODB( const wxString& aFileName );
     void CreateEntity();
 
@@ -195,9 +212,12 @@ private:
     std::map<std::pair<const BOARD_ITEM*, PCB_LAYER_ID>, std::pair<wxString, size_t>> m_netTieFeatures;
 
     // The entities hold pointers into the snapshot and must be destroyed first
-    std::unique_ptr<FAB_STACKUP>                  m_fabStackup;
-    std::unique_ptr<FAB_DRILL_MODEL>              m_fabDrillModel;
-    std::vector<std::shared_ptr<ODB_ENTITY_BASE>> m_entities;
+    std::unique_ptr<FAB_STACKUP>     m_fabStackup;
+    std::unique_ptr<FAB_DRILL_MODEL> m_fabDrillModel;
+
+    /// Keyed by padstack, so any via of a padstack finds its name
+    std::map<const PCB_VIA*, wxString, VIA_PADSTACK_LESS> m_viaGeometryNames;
+    std::vector<std::shared_ptr<ODB_ENTITY_BASE>>         m_entities;
 };
 
 #endif // _PCB_IO_ODBPP_H_

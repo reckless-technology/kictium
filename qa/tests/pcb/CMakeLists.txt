@@ -162,6 +162,7 @@ set( QA_PCBNEW_SRCS
     test_gerber_generator_text.cpp
     test_plot_pad_mask.cpp
     test_fab_output_drill.cpp
+    test_fab_output_exchange.cpp
     test_fab_output_mask.cpp
     test_fab_output_pad_shape.cpp
     test_fab_output_position.cpp
