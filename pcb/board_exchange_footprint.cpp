@@ -257,18 +257,16 @@ void BOARD::ExchangeFootprint( FOOTPRINT* aExisting, FOOTPRINT* aNew, BOARD_COMM
         newPads.push_back( pad );
 
     std::vector<std::pair<PAD*, PAD*>> padMatches = matchItemsBySimilarity( oldPads, newPads );
-    std::unordered_set<PAD*>           matchedNewPads;
+    std::unordered_map<PAD*, PAD*>     matchedNewPads;
 
     for( const std::pair<PAD*, PAD*>& match : padMatches )
     {
         PAD* oldPad = match.first;
         PAD* newPad = match.second;
 
-        matchedNewPads.insert( newPad );
+        matchedNewPads[newPad] = oldPad;
         newPad->SetUuid( oldPad->m_Uuid );
         newPad->SetLocalRatsnestVisible( oldPad->GetLocalRatsnestVisible() );
-        newPad->SetPinFunction( oldPad->GetPinFunction() );
-        newPad->SetPinType( oldPad->GetPinType() );
 
         if( !aResetClearanceOverrides )
         {
@@ -286,20 +284,33 @@ void BOARD::ExchangeFootprint( FOOTPRINT* aExisting, FOOTPRINT* aNew, BOARD_COMM
                         newPad->Padstack().ThermalGap( layer ) = oldPad->Padstack().ThermalGap( layer );
                     } );
         }
-
-        if( newPad->IsOnCopperLayer() )
-            newPad->SetNetCode( oldPad->GetNetCode() );
-        else
-            newPad->SetNetCode( NETINFO_LIST::UNCONNECTED );
     }
 
     for( PAD* newPad : aNew->Pads() )
     {
-        if( matchedNewPads.find( newPad ) != matchedNewPads.end() )
-            continue;
+        const auto match = matchedNewPads.find( newPad );
+        const PAD* oldPad = match != matchedNewPads.end() ? match->second : nullptr;
 
-        newPad->ResetUuid();
-        newPad->SetNetCode( NETINFO_LIST::UNCONNECTED );
+        if( !oldPad )
+            newPad->ResetUuid();
+
+        // The closest pad may be another pin, or none may be left, but pads sharing a number are one pin
+        if( !newPad->GetNumber().IsEmpty() && ( !oldPad || oldPad->GetNumber() != newPad->GetNumber() ) )
+        {
+            if( const PAD* samePin = aExisting->FindPadByNumber( newPad->GetNumber() ) )
+                oldPad = samePin;
+        }
+
+        if( oldPad )
+        {
+            newPad->SetPinFunction( oldPad->GetPinFunction() );
+            newPad->SetPinType( oldPad->GetPinType() );
+        }
+
+        if( oldPad && newPad->IsOnCopperLayer() )
+            newPad->SetNetCode( oldPad->GetNetCode() );
+        else
+            newPad->SetNetCode( NETINFO_LIST::UNCONNECTED );
     }
 
     std::vector<BOARD_ITEM*> oldDrawings;

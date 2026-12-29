@@ -29,6 +29,7 @@
 #include <embedded_files.h>
 #include <geometry/shape_utils.h>
 #include <footprint.h>
+#include <netinfo.h>
 #include <mmh3_hash.h>
 #include <pad.h>
 #include <pcb_field.h>
@@ -473,6 +474,55 @@ BOOST_AUTO_TEST_CASE( ExchangeFootprintPadOverridesFollowResetOption )
 
     BOOST_CHECK( !reset->GetLocalClearance().has_value() );
     BOOST_CHECK( reset->GetLocalZoneConnection( PADSTACK::TEMP_ALL_LAYERS ) == ZONE_CONNECTION::INHERITED );
+}
+
+
+// The pad that takes over a net is the one with the same number.  Position only decides for unnumbered and renumbered pads
+BOOST_AUTO_TEST_CASE( ExchangeFootprintPairsPadsByNumber )
+{
+    BOARD        board;
+    TOOL_MANAGER mgr;
+    mgr.SetEnvironment( &board, nullptr, nullptr, nullptr, nullptr );
+    KI_TEST::DUMMY_TOOL* dummyTool = new KI_TEST::DUMMY_TOOL();
+    mgr.RegisterTool( dummyTool );
+
+    NETINFO_ITEM* netA = new NETINFO_ITEM( &board, wxT( "A" ), 1 );
+    NETINFO_ITEM* netB = new NETINFO_ITEM( &board, wxT( "B" ), 2 );
+    board.Add( netA );
+    board.Add( netB );
+
+    auto addPad = []( FOOTPRINT* aFootprint, const wxString& aNumber, double aX ) -> PAD*
+    {
+        PAD* pad = new PAD( aFootprint );
+        pad->SetNumber( aNumber );
+        pad->SetAttribute( PAD_ATTRIB::SMD );
+        pad->SetLayerSet( PAD::SMDMask() );
+        pad->SetSize( PADSTACK::ALL_LAYERS, VECTOR2I( pcbIUScale.mmToIU( 1 ), pcbIUScale.mmToIU( 1 ) ) );
+        pad->SetPosition( VECTOR2I( pcbIUScale.mmToIU( aX ), 0 ) );
+        aFootprint->Add( pad );
+        return pad;
+    };
+
+    FOOTPRINT* existing = new FOOTPRINT( &board );
+    addPad( existing, wxT( "1" ), 0 )->SetNet( netA );
+    addPad( existing, wxT( "2" ), 5 )->SetNet( netB );
+    board.Add( existing );
+    board.BuildConnectivity();
+
+    // The pins change places, and pin 1 gains a second pad far from both
+    FOOTPRINT* fromLibrary = new FOOTPRINT( &board );
+    PAD*       newTwo = addPad( fromLibrary, wxT( "2" ), 0 );
+    PAD*       newOne = addPad( fromLibrary, wxT( "1" ), 5 );
+    PAD*       extraOne = addPad( fromLibrary, wxT( "1" ), 10 );
+
+    BOARD_COMMIT commit( dummyTool );
+    board.ExchangeFootprint( existing, fromLibrary, commit, FLIP_DIRECTION::TOP_BOTTOM, false, false, false, false,
+                             false, false, false, false, false, false );
+    commit.Push( wxT( "Update Footprint" ) );
+
+    BOOST_CHECK_EQUAL( newOne->GetNetname(), wxT( "A" ) );
+    BOOST_CHECK_EQUAL( newTwo->GetNetname(), wxT( "B" ) );
+    BOOST_CHECK_EQUAL( extraOne->GetNetname(), wxT( "A" ) );
 }
 
 
