@@ -2802,8 +2802,8 @@ void CREEPAGE_GRAPH::GeneratePaths( double aMaxWeight, PCB_LAYER_ID aLayer, cons
                         {
                             VECTOR2I pos1 = gn1->m_parent->GetPos();
                             VECTOR2I pos2 = gn2->m_parent->GetPos();
-                            int      r1 = gn1->m_parent->GetRadius();
-                            int      r2 = gn2->m_parent->GetRadius();
+                            int      r1 = gn1->m_parent->GetBoundingRadius();
+                            int      r2 = gn2->m_parent->GetBoundingRadius();
 
                             int64_t centerDistSq = ( pos1 - pos2 ).SquaredEuclideanNorm();
                             double  threshold = aMaxWeight + r1 + r2;
@@ -2884,8 +2884,8 @@ void CREEPAGE_GRAPH::GeneratePaths( double aMaxWeight, PCB_LAYER_ID aLayer, cons
 
                 VECTOR2I pos1 = gn1->m_parent->GetPos();
                 VECTOR2I pos2 = gn2->m_parent->GetPos();
-                int      r1 = gn1->m_parent->GetRadius();
-                int      r2 = gn2->m_parent->GetRadius();
+                int      r1 = gn1->m_parent->GetBoundingRadius();
+                int      r2 = gn2->m_parent->GetBoundingRadius();
 
                 int64_t centerDistSq = ( pos1 - pos2 ).SquaredEuclideanNorm();
                 double  threshold = aMaxWeight + r1 + r2;
