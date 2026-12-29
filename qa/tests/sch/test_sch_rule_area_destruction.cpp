@@ -179,4 +179,18 @@ BOOST_AUTO_TEST_CASE( CacheRefreshUnlinksItemsHeldOffTheScreen )
 }
 
 
+/// Undo asks this to decide whether to work out the net classes again
+BOOST_AUTO_TEST_CASE( AMovedOutlineIsAConnectivityChange )
+{
+    SCH_RULE_AREA area;
+    area.SetPolyPoints( { VECTOR2I( 0, 0 ), VECTOR2I( 1000, 0 ), VECTOR2I( 1000, 1000 ) } );
+
+    std::unique_ptr<SCH_ITEM> before( static_cast<SCH_ITEM*>( area.Clone() ) );
+    BOOST_CHECK( !area.HasConnectivityChanges( before.get() ) );
+
+    area.Move( VECTOR2I( 5000, 0 ) );
+    BOOST_CHECK( area.HasConnectivityChanges( before.get() ) );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
