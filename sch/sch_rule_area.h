@@ -88,6 +88,9 @@ public:
 
     virtual ~SCH_RULE_AREA();
 
+    /// The outline decides what the area covers, so moving it is a change to the net classes
+    bool HasConnectivityChanges( const SCH_ITEM* aItem, const SCH_SHEET_PATH* aInstance = nullptr ) const override;
+
     void Serialize( google::protobuf::Any& aContainer ) const override;
     bool Deserialize( const google::protobuf::Any& aContainer ) override;
 

@@ -61,6 +61,33 @@ void SCH_RULE_AREA::removeReciprocalLinks()
 }
 
 
+bool SCH_RULE_AREA::HasConnectivityChanges( const SCH_ITEM*       aItem,
+                                            const SCH_SHEET_PATH* aInstance [[maybe_unused]] ) const
+{
+    // Do not compare to ourself.
+    if( aItem == this )
+        return false;
+
+    const SCH_RULE_AREA* other = dynamic_cast<const SCH_RULE_AREA*>( aItem );
+
+    wxCHECK( other, false );
+
+    const SHAPE_POLY_SET& outline = GetPolyShape();
+    const SHAPE_POLY_SET& otherOutline = other->GetPolyShape();
+
+    if( outline.OutlineCount() != otherOutline.OutlineCount() )
+        return true;
+
+    for( int ii = 0; ii < outline.OutlineCount(); ++ii )
+    {
+        if( !outline.COutline( ii ).CompareGeometry( otherOutline.COutline( ii ) ) )
+            return true;
+    }
+
+    return false;
+}
+
+
 wxString SCH_RULE_AREA::GetClass() const
 {
     return wxT( "SCH_RULE_AREA" );
