@@ -20,6 +20,8 @@
 #include <qa_utils/wx_utils/unit_test_utils.h>
 
 #include <board.h>
+#include <board_design_settings.h>
+#include <drc/drc_engine.h>
 #include <pad.h>
 #include <pcb_track.h>
 #include <pcb_utils/board_test_utils.h>
@@ -29,6 +31,9 @@
 #include <router/pns_item.h>
 #include <router/pns_kicad_iface.h>
 #include <router/pns_line.h>
+#include <router/pns_meander.h>
+#include <router/pns_meander_placer_base.h>
+#include <router/pns_node.h>
 #include <router/pns_placement_algo.h>
 #include <router/pns_router.h>
 #include <router/pns_routing_settings.h>
@@ -159,4 +164,95 @@ BOOST_FIXTURE_TEST_CASE( DiffPairThroughViaSpansFullStack, DIFF_PAIR_TUNING_WIDT
     router.StopRouting();
 
     BOOST_REQUIRE_EQUAL( viasChecked, 2 );
+}
+
+
+// Two straight tracks of a differential pair on a board built here, 0.2 mm wide and 0.2 mm apart, each 20 mm long
+struct STRAIGHT_PAIR
+{
+    STRAIGHT_PAIR()
+    {
+        NETINFO_ITEM* positive = new NETINFO_ITEM( &m_board, wxT( "D_P" ), 1 );
+        NETINFO_ITEM* negative = new NETINFO_ITEM( &m_board, wxT( "D_N" ), 2 );
+        m_board.Add( positive );
+        m_board.Add( negative );
+
+        const int  mm = pcbIUScale.mmToIU( 1 );
+        const int  y = pcbIUScale.mmToIU( 0.4 );
+        const auto add = [&]( const VECTOR2I& aStart, const VECTOR2I& aEnd, NETINFO_ITEM* aNet )
+        {
+            PCB_TRACK* track = new PCB_TRACK( &m_board );
+            track->SetStart( aStart );
+            track->SetEnd( aEnd );
+            track->SetWidth( pcbIUScale.mmToIU( 0.2 ) );
+            track->SetLayer( F_Cu );
+            track->SetNet( aNet );
+            m_board.Add( track );
+            return track;
+        };
+
+        add( { 0, 0 }, { 20 * mm, 0 }, positive );
+        m_negative = add( { 0, y }, { 20 * mm, y }, negative );
+
+        m_board.BuildConnectivity();
+
+        // The meander placer asks the board's rules for the clearance between its own turns
+        BOARD_DESIGN_SETTINGS& bds = m_board.GetDesignSettings();
+
+        bds.m_DRCEngine = std::make_shared<DRC_ENGINE>( &m_board, &bds );
+        bds.m_DRCEngine->InitEngine( wxFileName() );
+    }
+
+    BOARD      m_board;
+    PCB_TRACK* m_negative = nullptr;
+};
+
+
+// Tunes aPair from x = 4 mm to x = 18 mm on its negative track and returns how much longer the tuned result is
+static long long tuneStraightPair( STRAIGHT_PAIR& aPair, PNS::ROUTER_MODE aMode, long long aTargetLength )
+{
+    PNS::ROUTING_SETTINGS settings( nullptr, "" );
+    PNS_KICAD_IFACE_BASE  iface;
+    PNS::ROUTER           router;
+
+    iface.SetBoard( &aPair.m_board );
+    router.SetInterface( &iface );
+    router.ClearWorld();
+    router.SyncWorld();
+    router.LoadSettings( &settings );
+    router.SetMode( aMode );
+
+    PNS::ITEM* startItem = router.GetWorld()->FindItemByParent( aPair.m_negative );
+    BOOST_REQUIRE( startItem );
+
+    const int y = pcbIUScale.mmToIU( 0.4 );
+
+    BOOST_REQUIRE_MESSAGE( router.StartRouting( VECTOR2I( pcbIUScale.mmToIU( 4 ), y ), startItem,
+                                                iface.GetPNSLayerFromBoardLayer( F_Cu ) ),
+                           router.FailureReason() );
+
+    PNS::MEANDER_PLACER_BASE* placer = static_cast<PNS::MEANDER_PLACER_BASE*>( router.Placer() );
+    PNS::MEANDER_SETTINGS     meanders = placer->MeanderSettings();
+
+    // The tuning pattern hands the placer the track's net class in its settings
+    meanders.m_netClass = aPair.m_negative->GetEffectiveNetClass();
+    meanders.SetTargetLength( aTargetLength );
+    placer->UpdateSettings( meanders );
+    router.Move( VECTOR2I( pcbIUScale.mmToIU( 18 ), y ), nullptr );
+
+    const long long delta = placer->TuningLengthDelta();
+
+    router.StopRouting();
+
+    return delta;
+}
+
+
+// The router meanders a pair only where it sees the two tracks running side by side at the pair's gap
+BOOST_AUTO_TEST_CASE( DiffPairLengthTuningAddsMeanders )
+{
+    STRAIGHT_PAIR pair;
+
+    BOOST_CHECK_GT( tuneStraightPair( pair, PNS::PNS_MODE_TUNE_DIFF_PAIR, pcbIUScale.mmToIU( 25 ) ),
+                    pcbIUScale.mmToIU( 1 ) );
 }
