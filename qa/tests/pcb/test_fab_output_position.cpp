@@ -95,4 +95,19 @@ BOOST_AUTO_TEST_CASE( FlippedBottomCoordinatesComeWithFlippedRotations )
 }
 
 
+BOOST_AUTO_TEST_CASE( FieldTextCannotBreakARowOrAColumn )
+{
+    BOARD      board;
+    FOOTPRINT* footprint = addPart( board, wxT( "R1" ), F_Cu, 0.0 );
+    footprint->SetValue( wxT( "1\"\tpin\r\nheader" ) );
+
+    // A CSV quote is doubled inside its quoted field; tabs and line breaks become spaces in both formats
+    const std::string csv = positions( board, true, false );
+    BOOST_CHECK_MESSAGE( csv.find( "\n\"R1\",\"1\"\" pin header\",\"\"," ) != std::string::npos, csv );
+
+    const std::string text = positions( board, false, false );
+    BOOST_CHECK_MESSAGE( text.find( "\nR1        1\"_pin_header  " ) != std::string::npos, text );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
