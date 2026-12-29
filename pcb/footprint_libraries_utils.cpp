@@ -26,6 +26,7 @@
 #include <kidialog.h>
 #include <macros.h>
 #include <string_utils.h>
+#include <board_commit.h>
 #include <pcb_edit_frame.h>
 #include <eda_list_dialog.h>
 #include <filter_reader.h>
@@ -702,6 +703,9 @@ void PCB_EDIT_FRAME::ExportFootprintsToLibrary( bool aStoreInNewLib )
 
     prj.SetRString( PROJECT::PCB_LIB_NICKNAME, nickname );
 
+    // The new links are an edit of the board like any other: undoable, and a reason to save
+    BOARD_COMMIT commit( this );
+
     for( FOOTPRINT* footprint : GetBoard()->Footprints() )
     {
         bool saved = false;
@@ -737,9 +741,13 @@ void PCB_EDIT_FRAME::ExportFootprintsToLibrary( bool aStoreInNewLib )
         {
             LIB_ID id = footprint->GetFPID();
             id.SetLibNickname( nickname );
+            commit.Modify( footprint );
             footprint->SetFPID( id );
         }
     }
+
+    if( !commit.Empty() )
+        commit.Push( _( "Update Library Identifiers" ), SKIP_TEARDROPS );
 }
 
 

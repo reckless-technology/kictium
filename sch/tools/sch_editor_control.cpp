@@ -726,7 +726,7 @@ int SCH_EDITOR_CONTROL::ExportSymbolsToLibrary( const TOOL_EVENT& aEvent [[maybe
             msg.Printf( _( "Error saving symbol %s to library '%s'." ), newSymName, row->Nickname() );
             msg += wxS( "\n\n" ) + ioe.What();
             wxLogWarning( msg );
-            return 0;
+            break; // the symbols already relinked still have to be committed
         }
 
         if( map )
