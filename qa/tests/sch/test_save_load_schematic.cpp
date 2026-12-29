@@ -27,7 +27,9 @@
 
 #include <iterator>
 
+#include <lib_symbol.h>
 #include <sch_io/kicad_sexpr/sch_io_kicad_sexpr.h>
+#include <sch_rule_area.h>
 #include <sch_shape.h>
 #include <sch_screen.h>
 #include <sch_sheet.h>
@@ -267,9 +269,8 @@ BOOST_AUTO_TEST_CASE( TestSaveLoadHatchedPolygonPreservesClosingEdge )
     polygon->AddPoint( VECTOR2I( schIUScale.MilsToIU( 1000 ), schIUScale.MilsToIU( 0 ) ) );
     polygon->AddPoint( VECTOR2I( schIUScale.MilsToIU( 500 ), schIUScale.MilsToIU( 1000 ) ) );
 
-    // Emulate the polygon tool's double-click closure artifact: the final point duplicates the
-    // previous one rather than the first.  Reload should normalize that back into an explicit
-    // closing segment while keeping the stored outline open.
+    // The old polygon tool left the final point duplicating the previous one rather than
+    // the first. Reload should turn that back into a closed outline.
     polygon->AddPoint( VECTOR2I( schIUScale.MilsToIU( 500 ), schIUScale.MilsToIU( 1000 ) ) );
 
     screen->Append( polygon.release() );
@@ -304,10 +305,9 @@ BOOST_AUTO_TEST_CASE( TestSaveLoadHatchedPolygonPreservesClosingEdge )
     BOOST_REQUIRE( loadedPolygon != nullptr );
 
     const SHAPE_LINE_CHAIN& outline = loadedPolygon->GetPolyShape().COutline( 0 );
-    BOOST_REQUIRE_EQUAL( outline.PointCount(), 4 );
-    BOOST_CHECK_EQUAL( outline.CLastPoint(), outline.CPoint( 0 ) );
-    BOOST_CHECK_NE( outline.CLastPoint(), outline.CPoint( outline.PointCount() - 2 ) );
-    BOOST_CHECK( !outline.IsClosed() );
+    BOOST_REQUIRE_EQUAL( outline.PointCount(), 3 );
+    BOOST_CHECK_NE( outline.CLastPoint(), outline.CPoint( 0 ) );
+    BOOST_CHECK( outline.IsClosed() );
 
     loadedPolygon->UpdateHatching();
     BOOST_CHECK( !loadedPolygon->GetHatchLines().empty() );
@@ -322,11 +322,176 @@ BOOST_AUTO_TEST_CASE( TestSaveLoadHatchedPolygonPreservesClosingEdge )
     BOOST_REQUIRE_EQUAL( segments.size(), 3 );
 
     const SEG& closingSeg = static_cast<SHAPE_SEGMENT*>( segments.back() )->GetSeg();
-    BOOST_CHECK_EQUAL( closingSeg.A, outline.CPoint( outline.PointCount() - 2 ) );
+    BOOST_CHECK_EQUAL( closingSeg.A, outline.CLastPoint() );
     BOOST_CHECK_EQUAL( closingSeg.B, outline.CPoint( 0 ) );
 
     for( SHAPE* segment : segments )
         delete segment;
+}
+
+
+/// A triangle's three corners, as a polygon with its outline closed or, with the first corner repeated, left open.
+static void addTriangle( SCH_SHAPE& aPolygon, bool aRepeatsFirstPoint )
+{
+    aPolygon.SetStroke( STROKE_PARAMS( schIUScale.MilsToIU( 10 ), LINE_STYLE::SOLID ) );
+    aPolygon.AddPoint( VECTOR2I( 0, 0 ) );
+    aPolygon.AddPoint( VECTOR2I( schIUScale.MilsToIU( 1000 ), 0 ) );
+    aPolygon.AddPoint( VECTOR2I( schIUScale.MilsToIU( 500 ), schIUScale.MilsToIU( 1000 ) ) );
+
+    if( aRepeatsFirstPoint )
+        aPolygon.AddPoint( VECTOR2I( 0, 0 ) );
+    else
+        aPolygon.GetPolyShape().Outline( 0 ).SetClosed( true );
+}
+
+
+/// The three corners once each, and all three edges.
+static void checkClosedTriangle( const SCH_SHAPE& aPolygon )
+{
+    const SHAPE_LINE_CHAIN& outline = aPolygon.GetPolyShape().COutline( 0 );
+    BOOST_CHECK_EQUAL( outline.PointCount(), 3 );
+    BOOST_CHECK( outline.IsClosed() );
+
+    std::vector<SHAPE*> segments = aPolygon.MakeEffectiveShapes( true );
+    BOOST_CHECK_EQUAL( segments.size(), 3 );
+
+    for( SHAPE* segment : segments )
+        delete segment;
+}
+
+
+/// Write a rule area's first point once more at the end of its outline, which the writer itself never does.
+static void repeatFirstRuleAreaPoint( const wxString& aFileName )
+{
+    wxFFile  file( aFileName, wxS( "rb" ) );
+    wxString content;
+    BOOST_REQUIRE( file.ReadAll( &content ) );
+    file.Close();
+
+    size_t area = content.find( wxS( "(rule_area" ) );
+    BOOST_REQUIRE( area != wxString::npos );
+    size_t first = content.find( wxS( "(xy " ), area );
+    BOOST_REQUIRE( first != wxString::npos );
+    wxString firstPoint = content.substr( first, content.find( wxS( ")" ), first ) - first + 1 );
+    size_t   end = content.find( wxS( "(stroke" ), first );
+    BOOST_REQUIRE( end != wxString::npos );
+    end = content.rfind( wxS( ")" ), end ); // closes the point list
+    content.insert( end, firstPoint );
+
+    wxFFile output( aFileName, wxS( "wb" ) );
+    BOOST_REQUIRE( output.Write( content ) );
+}
+
+
+/**
+ * A closed polygon keeps its last edge through a save and a load, and one that a file writes by repeating the first
+ * point, as KiCad's libraries do, comes back without two corners on one another.
+ */
+BOOST_AUTO_TEST_CASE( TestSaveLoadClosedPolygons )
+{
+    for( bool repeatsFirstPoint : { false, true } )
+    {
+        BOOST_TEST_CONTEXT( "schematic polygon and rule area, repeated first point " << repeatsFirstPoint )
+        {
+            m_schematic->Reset();
+            m_schematic->CreateDefaultScreens();
+
+            std::vector<SCH_SHEET*> topSheets = m_schematic->GetTopLevelSheets();
+            BOOST_REQUIRE( !topSheets.empty() );
+            SCH_SCREEN* screen = topSheets[0]->GetScreen();
+            screen->SetFileName( "closed_polygon_test.kicad_sch" );
+
+            std::unique_ptr<SCH_SHAPE> polygon = std::make_unique<SCH_SHAPE>( SHAPE_T::POLY );
+            addTriangle( *polygon, repeatsFirstPoint );
+            screen->Append( polygon.release() );
+
+            SCH_SHAPE areaOutline( SHAPE_T::POLY );
+            addTriangle( areaOutline, repeatsFirstPoint );
+            areaOutline.GetPolyShape().Outline( 0 ).SetClosed( true );
+
+            std::unique_ptr<SCH_RULE_AREA> area = std::make_unique<SCH_RULE_AREA>();
+            area->SetPolyShape( areaOutline.GetPolyShape() );
+            screen->Append( area.release() );
+
+            wxString fileName = GetTempFileName( "test_closed_polygon" );
+            fileName += ".kicad_sch";
+            m_tempFiles.push_back( fileName );
+
+            SCH_IO_KICAD_SEXPR io;
+            BOOST_REQUIRE_NO_THROW( io.SaveSchematicFile( fileName, topSheets[0], m_schematic.get() ) );
+
+            if( repeatsFirstPoint )
+                repeatFirstRuleAreaPoint( fileName );
+
+            m_schematic->Reset();
+            SCH_SHEET* loadedSheet = nullptr;
+            BOOST_REQUIRE_NO_THROW( loadedSheet = io.LoadSchematicFile( fileName, m_schematic.get() ) );
+            BOOST_REQUIRE( loadedSheet != nullptr );
+
+            int polygons = 0;
+            int areas = 0;
+
+            for( SCH_ITEM* item : loadedSheet->GetScreen()->Items() )
+            {
+                if( item->Type() == SCH_SHAPE_T )
+                {
+                    BOOST_TEST_CONTEXT( "polygon" )
+                    {
+                        checkClosedTriangle( *static_cast<SCH_SHAPE*>( item ) );
+                    }
+
+                    polygons++;
+                }
+                else if( item->Type() == SCH_RULE_AREA_T )
+                {
+                    BOOST_TEST_CONTEXT( "rule area" )
+                    {
+                        checkClosedTriangle( *static_cast<SCH_RULE_AREA*>( item ) );
+                    }
+
+                    areas++;
+                }
+            }
+
+            BOOST_CHECK_EQUAL( polygons, 1 );
+            BOOST_CHECK_EQUAL( areas, 1 );
+        }
+
+        BOOST_TEST_CONTEXT( "symbol polygon, repeated first point " << repeatsFirstPoint )
+        {
+            wxString libraryName = GetTempFileName( "test_closed_polygon_library" ) + ".kicad_sym";
+            m_tempFiles.push_back( libraryName );
+
+            LIB_SYMBOL symbol( wxS( "ClosedPolygon" ) );
+            SCH_SHAPE* polygon = new SCH_SHAPE( SHAPE_T::POLY, LAYER_DEVICE );
+            addTriangle( *polygon, repeatsFirstPoint );
+            symbol.AddDrawItem( polygon, false );
+
+            {
+                SCH_IO_KICAD_SEXPR io;
+                io.CreateLibrary( libraryName );
+                io.SaveSymbol( libraryName, std::make_unique<LIB_SYMBOL>( symbol ) );
+                io.SaveLibrary( libraryName );
+            }
+
+            SCH_IO_KICAD_SEXPR reader;
+            LIB_SYMBOL*        loaded = reader.LoadSymbol( libraryName, symbol.GetName() );
+            BOOST_REQUIRE( loaded );
+
+            int polygons = 0;
+
+            for( SCH_ITEM& item : loaded->GetDrawItems() )
+            {
+                if( item.Type() == SCH_SHAPE_T )
+                {
+                    checkClosedTriangle( static_cast<SCH_SHAPE&>( item ) );
+                    polygons++;
+                }
+            }
+
+            BOOST_CHECK_EQUAL( polygons, 1 );
+        }
+    }
 }
 
 
