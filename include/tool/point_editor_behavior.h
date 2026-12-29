@@ -31,6 +31,19 @@
 class COMMIT;
 class REFERENCE_IMAGE;
 class SHAPE_POLY_SET;
+class TOOL_EVENT;
+
+/**
+ * Return true for a pan, a zoom or a cursor step, which a point drag passes on to the tools which handle them.
+ */
+bool IsPointDragNavigation( const TOOL_EVENT& aEvent );
+
+/**
+ * Return true if a command leaves the document alone, and so may run while a point drag holds its uncommitted change.
+ * Any other command would record the half-dragged geometry as the state its own undo returns to, and can delete or
+ * rebuild the dragged item under the drag.
+ */
+bool IsAllowedDuringPointDrag( const TOOL_EVENT& aEvent );
 
 /**
  * A helper class interface to manage the edit points for a single item.

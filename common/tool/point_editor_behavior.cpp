@@ -26,6 +26,70 @@
 #include <geometry/shape_poly_set.h>
 #include <math/util.h>
 #include <reference_image.h>
+#include <tool/actions.h>
+#include <tool/tool_event.h>
+
+
+bool IsPointDragNavigation( const TOOL_EVENT& aEvent )
+{
+    static const TOOL_ACTION* const navigation[] = {
+        &ACTIONS::panUp,        &ACTIONS::panDown,        &ACTIONS::panLeft,        &ACTIONS::panRight,
+        &ACTIONS::cursorUp,     &ACTIONS::cursorDown,     &ACTIONS::cursorLeft,     &ACTIONS::cursorRight,
+        &ACTIONS::cursorUpFast, &ACTIONS::cursorDownFast, &ACTIONS::cursorLeftFast, &ACTIONS::cursorRightFast,
+        &ACTIONS::zoomIn,       &ACTIONS::zoomOut,        &ACTIONS::zoomInCenter,   &ACTIONS::zoomOutCenter,
+        &ACTIONS::zoomCenter,   &ACTIONS::zoomFitScreen,  &ACTIONS::zoomFitObjects
+    };
+
+    return std::ranges::any_of( navigation,
+                                [&]( const TOOL_ACTION* aAction )
+                                {
+                                    return aEvent.IsAction( aAction );
+                                } );
+}
+
+
+bool IsAllowedDuringPointDrag( const TOOL_EVENT& aEvent )
+{
+    // Commands which only change how the drag is shown, snapped or constrained
+    static const TOOL_ACTION* const settings[] = { &ACTIONS::updateMenu,
+                                                   &ACTIONS::refreshPreview,
+                                                   &ACTIONS::zoomRedraw,
+                                                   &ACTIONS::zoomFitSelection,
+                                                   &ACTIONS::zoomPreset,
+                                                   &ACTIONS::cursorClick,
+                                                   &ACTIONS::gridFast1,
+                                                   &ACTIONS::gridFast2,
+                                                   &ACTIONS::gridFastCycle,
+                                                   &ACTIONS::gridNext,
+                                                   &ACTIONS::gridPrev,
+                                                   &ACTIONS::gridPreset,
+                                                   &ACTIONS::toggleGrid,
+                                                   &ACTIONS::toggleGridOverrides,
+                                                   &ACTIONS::toggleCursor,
+                                                   &ACTIONS::cursorSmallCrosshairs,
+                                                   &ACTIONS::cursorFullCrosshairs,
+                                                   &ACTIONS::cursor45Crosshairs,
+                                                   &ACTIONS::togglePolarCoords,
+                                                   &ACTIONS::resetLocalCoords,
+                                                   &ACTIONS::toggleUnits,
+                                                   &ACTIONS::inchesUnits,
+                                                   &ACTIONS::milsUnits,
+                                                   &ACTIONS::millimetersUnits,
+                                                   &ACTIONS::updateUnits,
+                                                   &ACTIONS::highContrastMode,
+                                                   &ACTIONS::highContrastModeCycle,
+                                                   &ACTIONS::pointEditorArcKeepCenter,
+                                                   &ACTIONS::pointEditorArcKeepEndpoint,
+                                                   &ACTIONS::pointEditorArcKeepRadius,
+                                                   &ACTIONS::cycleArcEditMode };
+
+    return aEvent.IsCancelInteractive() || aEvent.IsActivate() || IsPointDragNavigation( aEvent )
+           || std::ranges::any_of( settings,
+                                   [&]( const TOOL_ACTION* aAction )
+                                   {
+                                       return aEvent.IsAction( aAction );
+                                   } );
+}
 
 
 void POLYGON_POINT_EDIT_BEHAVIOR::BuildForPolyOutline( EDIT_POINTS& aPoints, const SHAPE_POLY_SET& aOutline )

@@ -1146,6 +1146,13 @@ int SCH_POINT_EDITOR::Main( const TOOL_EVENT& aEvent )
         if( !m_editPoints || evt->IsSelectionEvent() )
             break;
 
+        // The drag holds an uncommitted change: a command which edits now would record the half-dragged geometry
+        if( inDrag && evt->Category() == TC_COMMAND && !IsAllowedDuringPointDrag( *evt ) )
+        {
+            wxBell();
+            continue;
+        }
+
         if( !inDrag )
             updateEditedPoint( *evt );
 
