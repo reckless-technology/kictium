@@ -170,13 +170,8 @@ BOOST_AUTO_TEST_CASE( BackdrillCamOutputs )
     BOOST_CHECK( excellonContents.Contains( wxT( "; Backdrill" ) ) );
     BOOST_CHECK( excellonContents.Contains( wxT( "post-machining" ) ) );
 
-    wxFileName layerPairFile( tempDir.PathStr(), wxT( "backdrill_board-front-in3-backdrill.drl" ) );
-    BOOST_REQUIRE( layerPairFile.FileExists() );
-
-    wxFFile  layerPairStream( layerPairFile.GetFullPath(), wxT( "rb" ) );
-    wxString layerPairContents;
-    BOOST_REQUIRE( layerPairStream.ReadAll( &layerPairContents ) );
-    BOOST_CHECK( layerPairContents.Contains( wxT( "; backdrill" ) ) );
+    // One span is drilled from one file: a second file with the same holes would drill them twice
+    BOOST_CHECK( !wxFileName( tempDir.PathStr(), wxT( "backdrill_board-front-in3-backdrill.drl" ) ).FileExists() );
 
     wxFileName pthFile( tempDir.PathStr(), wxT( "backdrill_board-PTH.drl" ) );
     BOOST_REQUIRE( pthFile.FileExists() );
@@ -201,14 +196,7 @@ BOOST_AUTO_TEST_CASE( BackdrillCamOutputs )
     BOOST_CHECK( gerberContents.Contains( wxT( "%TA.AperFunction,BackDrill*%" ) ) );
     BOOST_CHECK( gerberContents.Contains( wxT( "%TF.FileFunction,NonPlated,1,4,Blind,Drill*%" ) ) );
 
-    wxFileName gerberLayerPairFile( tempDir.PathStr(), wxT( "backdrill_board-front-in3-backdrill-drl.gbr" ) );
-    BOOST_REQUIRE( gerberLayerPairFile.FileExists() );
-
-    wxFFile  gerberLayerPairStream( gerberLayerPairFile.GetFullPath(), wxT( "rb" ) );
-    wxString gerberLayerPairContents;
-    BOOST_REQUIRE( gerberLayerPairStream.ReadAll( &gerberLayerPairContents ) );
-    BOOST_CHECK( gerberLayerPairContents.Contains( wxT( "%TF.FileFunction,NonPlated,1,4,Blind,Drill*%" ) ) );
-    BOOST_CHECK( gerberLayerPairContents.Contains( wxT( "%TA.AperFunction,BackDrill*%" ) ) );
+    BOOST_CHECK( !wxFileName( tempDir.PathStr(), wxT( "backdrill_board-front-in3-backdrill-drl.gbr" ) ).FileExists() );
 
     wxFileName odbRoot( tempDir.PathStr(), wxEmptyString );
     odbRoot.AppendDir( wxT( "odb_out" ) );
@@ -249,9 +237,7 @@ BOOST_AUTO_TEST_CASE( BackdrillCamOutputs )
     matrixStream.Close();
     toolsStream.Close();
     gerberStream.Close();
-    gerberLayerPairStream.Close();
     excellonStream.Close();
-    layerPairStream.Close();
     pthStream.Close();
 }
 
