@@ -673,4 +673,45 @@ BOOST_AUTO_TEST_CASE( AZeroLengthTrackCrossesNothing )
 }
 
 
+BOOST_AUTO_TEST_CASE( ASecondDrcJobSeesTheRulesAsTheyAreThen )
+{
+    KI_TEST::SCOPED_TEMP_DIR    directory( "drc_job_rules" );
+    const std::filesystem::path boardPath = directory.Path() / "small.kicad_pcb";
+    const std::filesystem::path rulesPath = directory.Path() / "small.kicad_dru";
+
+    {
+        SMALL_BOARD b;
+        b.Track( b.Net( wxS( "A" ) ), at( 100, 100 ), at( 105, 100 ), 0.25 );
+        KI_TEST::DumpBoardToFile( *b.board, boardPath.string() );
+    }
+
+    // One handler, as a job set has: it keeps the board it loaded
+    PCBNEW_JOBS_HANDLER handler( nullptr );
+    handler.SetReporter( &NULL_REPORTER::GetInstance() );
+
+    auto runJob = [&]( const char* aReport )
+    {
+        const std::filesystem::path reportPath = directory.Path() / aReport;
+        JOB_PCB_DRC                 job;
+
+        job.m_filename = KI_TEST::ToWxPath( boardPath );
+        job.m_parity = false;
+        job.m_exitCodeViolations = false;
+        job.m_format = JOB_PCB_DRC::OUTPUT_FORMAT::JSON;
+        job.SetConfiguredOutputPath( KI_TEST::ToWxPath( reportPath ) );
+
+        BOOST_REQUIRE_EQUAL( handler.JobExportDrc( &job ), CLI::EXIT_CODES::OK );
+
+        std::ifstream report( reportPath );
+        return std::string( std::istreambuf_iterator<char>( report ), std::istreambuf_iterator<char>() );
+    };
+
+    BOOST_CHECK( runJob( "first.json" ).find( "track_width" ) == std::string::npos );
+
+    std::ofstream( rulesPath ) << "(version 1)\n(rule wide (constraint track_width (min 1mm)))\n";
+
+    BOOST_CHECK( runJob( "second.json" ).find( "track_width" ) != std::string::npos );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
