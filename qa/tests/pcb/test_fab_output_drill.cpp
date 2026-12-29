@@ -128,4 +128,29 @@ BOOST_FIXTURE_TEST_CASE( PadBackdrillIsInBothDrillFormats, DRILL_BOARD )
 }
 
 
+BOOST_FIXTURE_TEST_CASE( BackdrillSpanIsWrittenToOneFile, DRILL_BOARD )
+{
+    PCB_VIA* via = new PCB_VIA( &m_board );
+    via->SetLayerPair( F_Cu, B_Cu );
+    via->SetPosition( VECTOR2I( pcbIUScale.mmToIU( 10 ), pcbIUScale.mmToIU( 10 ) ) );
+    via->SetWidth( PADSTACK::ALL_LAYERS, pcbIUScale.mmToIU( 0.8 ) );
+    via->SetDrill( pcbIUScale.mmToIU( 0.4 ) );
+    Backdrill( via->Padstack(), 0.6 );
+    m_board.Add( via );
+
+    for( bool gerberFormat : { false, true } )
+    {
+        std::vector<wxString> backdrillFiles;
+
+        for( const auto& [name, text] : Write( gerberFormat ) )
+        {
+            if( text.find( gerberFormat ? "C,0.600000*%" : "\nT1C0.600\n" ) != std::string::npos )
+                backdrillFiles.push_back( name );
+        }
+
+        BOOST_CHECK_EQUAL( backdrillFiles.size(), 1 );
+    }
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
