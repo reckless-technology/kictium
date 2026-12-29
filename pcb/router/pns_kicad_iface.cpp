@@ -154,13 +154,14 @@ struct TEMP_CLEARANCE_CACHE_KEY
         int         layerEnd;
         int         kind;
         bool        freePad;
+        int         viaType; ///< A rule can ask for it; 0 for what is not a via or its hole
         size_t      geometry;
 
         bool operator==( const PARTICIPANT& o ) const
         {
             return boardItem == o.boardItem && net == o.net && start == o.start && end == o.end && width == o.width
                    && layerStart == o.layerStart && layerEnd == o.layerEnd && kind == o.kind && freePad == o.freePad
-                   && geometry == o.geometry;
+                   && viaType == o.viaType && geometry == o.geometry;
         }
 
         bool operator<( const PARTICIPANT& o ) const
@@ -191,6 +192,9 @@ struct TEMP_CLEARANCE_CACHE_KEY
 
             if( freePad != o.freePad )
                 return freePad < o.freePad;
+
+            if( viaType != o.viaType )
+                return viaType < o.viaType;
 
             return geometry < o.geometry;
         }
@@ -276,6 +280,9 @@ struct TEMP_CLEARANCE_CACHE_KEY
         else if( aItem->OfKind( PNS::ITEM::SEGMENT_T | PNS::ITEM::ARC_T ) )
             width = static_cast<const PNS::LINKED_ITEM*>( aItem )->Width();
 
+        const PNS::VIA* via =
+                aItem->Kind() == PNS::ITEM::VIA_T ? static_cast<const PNS::VIA*>( aItem ) : getParentVia( aItem );
+
         return PARTICIPANT{ (const void*) aItem->BoardItem(),
                             (const void*) aItem->Net(),
                             shape ? shape->GetStart() : VECTOR2I(),
@@ -285,6 +292,7 @@ struct TEMP_CLEARANCE_CACHE_KEY
                             aItem->Layers().End(),
                             (int) aItem->Kind(),
                             aItem->IsFreePad(),
+                            via ? static_cast<int>( via->ViaType() ) + 1 : 0,
                             aIsGeometryKeyed ? hashGeometry( aItem ) : 0 };
     }
 
@@ -372,7 +380,7 @@ struct hash<SEGMENT_CONTEXT_KEY>
 
         hash_combine( retval, k.type, k.layer, hash<const void*>()( k.net ), k.width, k.isSegmentFirst );
         hash_combine( retval, hash<const void*>()( o.boardItem ), hash<const void*>()( o.net ), o.start.x, o.start.y,
-                      o.end.x, o.end.y, o.width, o.layerStart, o.layerEnd, o.kind, o.freePad, o.geometry );
+                      o.end.x, o.end.y, o.width, o.layerStart, o.layerEnd, o.kind, o.freePad, o.viaType, o.geometry );
         return retval;
     }
 };
@@ -703,6 +711,8 @@ BOARD_ITEM* PNS_PCBNEW_RULE_RESOLVER::getBoardItem( const PNS::ITEM* aItem, PCB_
         const PNS::VIA* via = static_cast<const PNS::VIA*>( aItem );
         int             layer = m_routerIface->GetPNSLayerFromBoardLayer( aBoardLayer );
 
+        // Rules can ask for the type, and the last item to use this dummy left its own
+        m_dummyVias[aIdx].SetViaType( via->ViaType() );
         m_dummyVias[aIdx].SetLayer( aBoardLayer );
         m_dummyVias[aIdx].SetNet( static_cast<NETINFO_ITEM*>( aItem->Net() ) );
         m_dummyVias[aIdx].SetStart( aItem->Anchor( 0 ) );
@@ -721,6 +731,7 @@ BOARD_ITEM* PNS_PCBNEW_RULE_RESOLVER::getBoardItem( const PNS::ITEM* aItem, PCB_
         const PNS::VIA* via = getParentVia( aItem );
         int             layer = m_routerIface->GetPNSLayerFromBoardLayer( aBoardLayer );
 
+        m_dummyVias[aIdx].SetViaType( via ? via->ViaType() : VIATYPE::THROUGH );
         m_dummyVias[aIdx].SetLayer( aBoardLayer );
         m_dummyVias[aIdx].SetNet( static_cast<NETINFO_ITEM*>( aItem->Net() ) );
         m_dummyVias[aIdx].SetStart( box.GetCenter() );
@@ -953,7 +964,7 @@ bool PNS_PCBNEW_RULE_RESOLVER::QueryConstraint( PNS::CONSTRAINT_TYPE aType, cons
                     dummyB.SetEnd( ptB2 );
 
                     TEMP_CLEARANCE_CACHE_KEY::PARTICIPANT segmentB{
-                        nullptr, aItemB->Net(), ptB1, ptB2, lineB->Width(), 0, 0, PNS::ITEM::LINE_T, false, 0
+                        nullptr, aItemB->Net(), ptB1, ptB2, lineB->Width(), 0, 0, PNS::ITEM::LINE_T, false, 0, 0
                     };
                     const uint32_t context = segmentContext(
                             SEGMENT_CONTEXT_KEY{ static_cast<int>( hostType ), static_cast<int>( board_layer ),
@@ -1589,8 +1600,11 @@ bool PNS_KICAD_IFACE_BASE::ImportSizes( PNS::SIZES_SETTINGS& aSizes, PNS::ITEM* 
 
     PNS::VIA dummyVia, coupledVia;
 
+    // The rules for a via size can ask for the type of via
+    dummyVia.SetViaType( aSizes.ViaType() );
     dummyVia.SetPos( place );
     dummyVia.SetNet( net );
+    coupledVia.SetViaType( aSizes.ViaType() );
     coupledVia.SetPos( place );
     coupledVia.SetNet( m_ruleResolver->DpCoupledNet( net ) );
 
