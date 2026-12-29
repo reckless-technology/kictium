@@ -175,19 +175,19 @@ long long HeadsUpFixedRouteLength( PNS::NODE* aNode, PNS::NET_HANDLE aNet )
 }
 
 
-VIATYPE HeadsUpViaType( VIATYPE aSizesViaType, bool aIsPlacingVia )
+VIATYPE HeadsUpViaType( VIATYPE aSizesViaType, bool aIsPlacingVia, VIATYPE aNextViaType )
 {
-    return aIsPlacingVia ? aSizesViaType : VIATYPE::THROUGH;
+    return aIsPlacingVia ? aSizesViaType : aNextViaType;
 }
 
 
-void HeadsUpShowNextVia( PNS::SIZES_SETTINGS& aSizes, bool aIsPlacingVia,
+void HeadsUpShowNextVia( PNS::SIZES_SETTINGS& aSizes, bool aIsPlacingVia, VIATYPE aNextViaType,
                          const std::function<std::pair<int, int>( VIATYPE )>& aSizesForType )
 {
     if( aIsPlacingVia )
         return;
 
-    const VIATYPE type = HeadsUpViaType( aSizes.ViaType(), aIsPlacingVia );
+    const VIATYPE type = HeadsUpViaType( aSizes.ViaType(), aIsPlacingVia, aNextViaType );
     const auto [diameter, drill] = aSizesForType( type );
 
     aSizes.SetViaType( type );

@@ -45,6 +45,9 @@
 #include <wx/ffile.h>
 #include <wx/filename.h>
 
+#include <tuple>
+#include <vector>
+
 namespace
 {
 int mm( double aMillimeters )
@@ -183,14 +186,14 @@ struct VIA_TYPE_FIXTURE
     int layer( PCB_LAYER_ID aLayer ) { return m_iface.GetPNSLayerFromBoardLayer( aLayer ); }
 
     /// The type the routing line names now
-    VIATYPE shownType() { return HeadsUpViaType( m_router.Sizes().ViaType(), m_router.IsPlacingVia() ); }
+    VIATYPE shownType() { return HeadsUpViaType( m_router.Sizes().ViaType(), m_router.IsPlacingVia(), m_nextType ); }
 
     /// The routing line, built as the routing tool builds it
     HEADS_UP_ROUTE line()
     {
         PNS::SIZES_SETTINGS sizes( m_router.Sizes() );
 
-        HeadsUpShowNextVia( sizes, m_router.IsPlacingVia(),
+        HeadsUpShowNextVia( sizes, m_router.IsPlacingVia(), m_nextType,
                             [&]( VIATYPE aType )
                             {
                                 const VIA_SIZES next = m_viaSizes.Get( m_board, aType, change(), m_net );
@@ -226,6 +229,7 @@ struct VIA_TYPE_FIXTURE
     VIEWLESS_IFACE        m_iface;
     PNS::ROUTER           m_router;
     VIA_SIZES_CACHE       m_viaSizes;
+    VIATYPE               m_nextType = VIATYPE::THROUGH; ///< what the next layer change would give
     NETINFO_ITEM*         m_net = nullptr;
     PAD*                  m_pad = nullptr;
 };
@@ -235,13 +239,16 @@ struct VIA_TYPE_FIXTURE
 BOOST_AUTO_TEST_SUITE( HeadsUpNextVia )
 
 
-BOOST_AUTO_TEST_CASE( TheViaOnTheCursorIsNamedByItsTypeAndNoViaIsThrough )
+BOOST_AUTO_TEST_CASE( TheViaOnTheCursorIsNamedByItsTypeAndNoViaByTheNextOne )
 {
     for( VIATYPE type : { VIATYPE::THROUGH, VIATYPE::BLIND, VIATYPE::BURIED, VIATYPE::MICROVIA } )
     {
         BOOST_TEST_INFO( "type " << static_cast<int>( type ) );
-        BOOST_CHECK( HeadsUpViaType( type, true ) == type );
-        BOOST_CHECK( HeadsUpViaType( type, false ) == VIATYPE::THROUGH );
+        for( VIATYPE next : { VIATYPE::THROUGH, VIATYPE::BLIND, VIATYPE::BURIED, VIATYPE::MICROVIA } )
+        {
+            BOOST_CHECK( HeadsUpViaType( type, true, next ) == type );
+            BOOST_CHECK( HeadsUpViaType( type, false, next ) == next );
+        }
     }
 }
 
@@ -365,6 +372,32 @@ BOOST_FIXTURE_TEST_CASE( AfterAMicroViaUnderTheNetClassTheLineShowsTheNetClassTh
     BOOST_CHECK_EQUAL( shown.viaDiameter, mm( 0.8 ) );
     BOOST_CHECK_EQUAL( shown.viaDrill, mm( 0.4 ) );
     BOOST_CHECK( shown.viaSizeSource == HEADS_UP_WIDTH_SOURCE::NET_CLASS );
+}
+
+
+BOOST_FIXTURE_TEST_CASE( BetweenViasTheLineShowsTheNextViasTypeAndItsSizes, VIA_TYPE_FIXTURE )
+{
+    chooseListedViaSize();
+    startRoute();
+
+    // The sizes of each type between the layers shown: a micro via's from the rules, any other's from the list here
+    const std::vector<std::tuple<VIATYPE, HEADS_UP_VIA_TYPE, int, int>> expected = {
+        { VIATYPE::THROUGH, HEADS_UP_VIA_TYPE::THROUGH, mm( 1.0 ), mm( 0.5 ) },
+        { VIATYPE::BLIND, HEADS_UP_VIA_TYPE::BLIND, mm( 1.0 ), mm( 0.5 ) },
+        { VIATYPE::BURIED, HEADS_UP_VIA_TYPE::BURIED, mm( 1.0 ), mm( 0.5 ) },
+        { VIATYPE::MICROVIA, HEADS_UP_VIA_TYPE::MICRO, mm( 0.3 ), mm( 0.1 ) }
+    };
+
+    for( const auto& [type, name, diameter, drill] : expected )
+    {
+        BOOST_TEST_INFO( "type " << static_cast<int>( type ) );
+        m_nextType = type;
+
+        const HEADS_UP_ROUTE shown = line();
+        BOOST_CHECK( shown.viaType == name );
+        BOOST_CHECK_EQUAL( shown.viaDiameter, diameter );
+        BOOST_CHECK_EQUAL( shown.viaDrill, drill );
+    }
 }
 
 

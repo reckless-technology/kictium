@@ -275,21 +275,24 @@ long long HeadsUpFixedRouteLength( PNS::NODE* aNode, PNS::NET_HANDLE aNet );
 /**
  * The via type the routing line names. Every via command sets its own type when it puts its via on the cursor, and
  * nothing puts the router's sizes back once that via is placed, toggled off or left behind by the route's end, so
- * between vias the line names the type the next via starts with: through (#1108). Its diameter and drill are then the
- * ones that type takes, not the last via's.
+ * between vias the line names the type the next layer change would give (#1108): through, or the type chosen with `6`
+ * or `8` where that change allows it (#1109). Its diameter and drill are then the ones that type takes, not the last
+ * via's.
  *
  * @param aSizesViaType the type in the router's sizes.
  * @param aIsPlacingVia whether a via is on the cursor now.
+ * @param aNextViaType the type the next layer change would give.
  */
-VIATYPE HeadsUpViaType( VIATYPE aSizesViaType, bool aIsPlacingVia );
+VIATYPE HeadsUpViaType( VIATYPE aSizesViaType, bool aIsPlacingVia, VIATYPE aNextViaType );
 
 /**
  * Make @a aSizes, a copy of the router's, say the via the routing line names: the via on the cursor as it is, or with
  * none there, a via of HeadsUpViaType() with the diameter and drill @a aSizesForType gives that type (#1108).
  *
+ * @param aNextViaType the type the next layer change would give.
  * @param aSizesForType the diameter and drill a via of the given type takes between the layers the line shows.
  */
-void HeadsUpShowNextVia( PNS::SIZES_SETTINGS& aSizes, bool aIsPlacingVia,
+void HeadsUpShowNextVia( PNS::SIZES_SETTINGS& aSizes, bool aIsPlacingVia, VIATYPE aNextViaType,
                          const std::function<std::pair<int, int>( VIATYPE )>& aSizesForType );
 
 /**

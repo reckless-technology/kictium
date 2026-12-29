@@ -267,6 +267,9 @@ private:
     /// The layer change of the via last put on the cursor, for `6` and `8` (#528)
     std::optional<VIA_LAYER_CHANGE> m_viaLayerChange;
 
+    /// The via type last chosen with `6` or `8`, for this board's later layer changes (#1109)
+    VIA_TYPE_MEMORY m_chosenViaType;
+
     /// The next via's sizes the routing line names while no via is on the cursor (#1108)
     VIA_SIZES_CACHE m_headsUpViaSizes;
 

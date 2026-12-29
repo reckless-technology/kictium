@@ -162,6 +162,89 @@ BOOST_AUTO_TEST_CASE( StayingOnTheLayerOffersThroughOnly )
     BOOST_CHECK( ViaTypeChoices( m_stackup, { F_Cu, F_Cu, In1_Cu }, true ) == TYPES( { VIATYPE::THROUGH } ) );
 }
 
+// A layer change while routing names no type: it takes the one chosen with `6` or `8` (#1109)
+
+BOOST_AUTO_TEST_CASE( TheChosenTypeCarriesToEveryLayerChangeThatAllowsIt )
+{
+    const VIA_LAYER_CHANGE outerToInner{ F_Cu, F_Cu, In1_Cu };
+
+    for( VIATYPE chosen : { VIATYPE::THROUGH, VIATYPE::BLIND, VIATYPE::MICROVIA } )
+    {
+        BOOST_TEST_INFO( "chosen " << static_cast<int>( chosen ) );
+        BOOST_CHECK( ViaTypeForLayerChange( m_stackup, outerToInner, std::nullopt, chosen ) == chosen );
+    }
+}
+
+
+BOOST_AUTO_TEST_CASE( WithNoChoiceALayerChangeIsThroughAsBefore )
+{
+    BOOST_CHECK( ViaTypeForLayerChange( m_stackup, { F_Cu, F_Cu, In1_Cu }, std::nullopt, std::nullopt )
+                 == VIATYPE::THROUGH );
+}
+
+
+BOOST_AUTO_TEST_CASE( AChangeThatDoesNotAllowTheTypeGivesThroughAndTheChoiceComesBack )
+{
+    VIA_TYPE_MEMORY memory;
+    BOARD           board;
+    memory.Choose( board, VIATYPE::BLIND );
+
+    BOOST_CHECK( ViaTypeForLayerChange( m_stackup, { F_Cu, F_Cu, B_Cu }, std::nullopt, memory.Chosen( board ) )
+                 == VIATYPE::THROUGH );
+    BOOST_CHECK( ViaTypeForLayerChange( m_stackup, { F_Cu, F_Cu, In1_Cu }, std::nullopt, memory.Chosen( board ) )
+                 == VIATYPE::BLIND );
+
+    // A micro via through the core is none either
+    BOOST_CHECK( ViaTypeForLayerChange( m_stackup, { F_Cu, F_Cu, In2_Cu }, std::nullopt, VIATYPE::MICROVIA )
+                 == VIATYPE::THROUGH );
+}
+
+
+BOOST_AUTO_TEST_CASE( BlindAndBuriedAreOneChoiceNamedByTheLayers )
+{
+    const VIA_LAYER_CHANGE innerToInner{ In1_Cu, In1_Cu, In2_Cu };
+    const VIA_LAYER_CHANGE outerToInner{ F_Cu, F_Cu, In1_Cu };
+
+    BOOST_CHECK( ViaTypeForLayerChange( m_stackup, innerToInner, std::nullopt, VIATYPE::BLIND ) == VIATYPE::BURIED );
+    BOOST_CHECK( ViaTypeForLayerChange( m_stackup, outerToInner, std::nullopt, VIATYPE::BURIED ) == VIATYPE::BLIND );
+}
+
+
+BOOST_AUTO_TEST_CASE( ACommandThatNamesATypeKeepsItAndLeavesTheChoiceAlone )
+{
+    VIA_TYPE_MEMORY memory;
+    BOARD           board;
+    memory.Choose( board, VIATYPE::BLIND );
+
+    for( VIATYPE named : { VIATYPE::THROUGH, VIATYPE::BLIND, VIATYPE::BURIED, VIATYPE::MICROVIA } )
+    {
+        BOOST_TEST_INFO( "named " << static_cast<int>( named ) );
+        BOOST_CHECK( ViaTypeForLayerChange( m_stackup, { F_Cu, F_Cu, In1_Cu }, named, memory.Chosen( board ) )
+                     == named );
+    }
+
+    BOOST_CHECK( memory.Chosen( board ) == VIATYPE::BLIND );
+}
+
+
+BOOST_AUTO_TEST_CASE( AChoiceLastsAsLongAsItsBoardAndAnotherStartsWithoutOne )
+{
+    VIA_TYPE_MEMORY memory;
+    BOARD           board;
+    BOARD           other;
+
+    BOOST_CHECK( !memory.Chosen( board ) );
+
+    memory.Choose( board, VIATYPE::MICROVIA );
+    BOOST_CHECK( memory.Chosen( board ) == VIATYPE::MICROVIA );
+    BOOST_CHECK( !memory.Chosen( other ) );
+
+    // Going back to through is a choice like any other
+    memory.Choose( board, VIATYPE::THROUGH );
+    BOOST_CHECK( memory.Chosen( board ) == VIATYPE::THROUGH );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
 
 
