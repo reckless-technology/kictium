@@ -31,6 +31,7 @@
 #include <netinfo.h>
 #include <pad.h>
 #include <project/net_settings.h>
+#include <zone.h>
 
 #include <router/pns_kicad_iface.h>
 #include <router/pns_node.h>
@@ -134,6 +135,21 @@ struct RULE_SIZES_FIXTURE
         m_router.SyncWorld();
     }
 
+    /// A rule area named @a aName over the rectangle between two corners, on every copper layer
+    void addArea( const wxString& aName, const VECTOR2I& aTopLeft, const VECTOR2I& aBottomRight )
+    {
+        ZONE* area = new ZONE( &m_board );
+        area->SetIsRuleArea( true );
+        area->SetZoneName( aName );
+        area->SetLayerSet( LSET::AllCuMask( 4 ) );
+        area->Outline()->NewOutline();
+        area->Outline()->Append( aTopLeft );
+        area->Outline()->Append( { aBottomRight.x, aTopLeft.y } );
+        area->Outline()->Append( aBottomRight );
+        area->Outline()->Append( { aTopLeft.x, aBottomRight.y } );
+        m_board.Add( area );
+    }
+
     int layer( PCB_LAYER_ID aLayer ) { return m_iface.GetPNSLayerFromBoardLayer( aLayer ); }
 
     PNS::ITEM* item( const PAD* aPad ) { return m_router.GetWorld()->FindItemByParent( aPad ); }
@@ -176,6 +192,48 @@ struct RULE_SIZES_FIXTURE
     PNS::ROUTER           m_router;
 };
 } // namespace
+
+
+BOOST_FIXTURE_TEST_CASE( PNSRuleSizesFromEmptySpace, RULE_SIZES_FIXTURE )
+{
+    load( wxT( "(rule back (layer B.Cu) (constraint track_width (opt 0.4mm)) (constraint via_diameter (opt 0.9mm))"
+               " (constraint hole_size (opt 0.5mm)) (constraint clearance (min 0.3mm)))\n" ) );
+
+    const PNS::SIZES_SETTINGS sizes = startSizes( nullptr, B_Cu, { mm( 30 ), mm( 10 ) } );
+    BOOST_CHECK_EQUAL( sizes.TrackWidth(), mm( 0.4 ) );
+    BOOST_CHECK_EQUAL( sizes.ViaDiameter(), mm( 0.9 ) );
+    BOOST_CHECK_EQUAL( sizes.ViaDrill(), mm( 0.5 ) );
+    BOOST_CHECK_EQUAL( sizes.Clearance(), mm( 0.3 ) );
+}
+
+
+BOOST_FIXTURE_TEST_CASE( PNSRuleSizesFromEmptySpaceInARuleArea, RULE_SIZES_FIXTURE )
+{
+    addArea( wxT( "dense" ), { mm( 28 ), mm( 8 ) }, { mm( 32 ), mm( 12 ) } );
+    load( wxT( "(rule dense (constraint track_width (opt 0.22mm)) (constraint via_diameter (opt 0.55mm))"
+               " (condition \"A.intersectsArea('dense')\"))\n" ) );
+
+    const PNS::SIZES_SETTINGS inside = startSizes( nullptr, F_Cu, { mm( 30 ), mm( 10 ) } );
+    BOOST_CHECK_EQUAL( inside.TrackWidth(), mm( 0.22 ) );
+    BOOST_CHECK_EQUAL( inside.ViaDiameter(), mm( 0.55 ) );
+
+    const PNS::SIZES_SETTINGS outside = startSizes( nullptr, F_Cu, { mm( 40 ), mm( 10 ) } );
+    BOOST_CHECK_EQUAL( outside.TrackWidth(), mm( 0.25 ) );
+    BOOST_CHECK_EQUAL( outside.ViaDiameter(), mm( 0.6 ) );
+}
+
+
+// Without rules of the board's own, a route started in empty space keeps the default net class's sizes
+BOOST_FIXTURE_TEST_CASE( PNSRuleSizesFromEmptySpaceWithoutRules, RULE_SIZES_FIXTURE )
+{
+    load( wxEmptyString );
+
+    const PNS::SIZES_SETTINGS sizes = startSizes( nullptr, B_Cu, { mm( 30 ), mm( 10 ) } );
+    BOOST_CHECK_EQUAL( sizes.TrackWidth(), mm( 0.25 ) );
+    BOOST_CHECK_EQUAL( sizes.ViaDiameter(), mm( 0.6 ) );
+    BOOST_CHECK_EQUAL( sizes.ViaDrill(), mm( 0.3 ) );
+    BOOST_CHECK_EQUAL( sizes.Clearance(), mm( 0.2 ) );
+}
 
 
 BOOST_FIXTURE_TEST_CASE( PNSRuleSizesAfterTheFirstSegment, RULE_SIZES_FIXTURE )
