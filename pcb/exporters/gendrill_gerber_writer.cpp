@@ -403,6 +403,12 @@ int GERBER_WRITER::createDrillFile( wxString& aFullFilename, bool aIsNpth, const
                 // What the hole does outranks what kind of pad it is in
                 gbr_metadata.SetApertureAttrib( GBR_APERTURE_METADATA::GBR_APERTURE_ATTRIB_BACKDRILL );
             }
+            else if( pad->GetAttribute() == PAD_ATTRIB::NPTH )
+            {
+                gbr_metadata.SetApertureAttrib(
+                        hole_descr.m_IsSlot ? GBR_APERTURE_METADATA::GBR_APERTURE_ATTRIB_MECHANICAL_OBLONG_DRILL
+                                            : GBR_APERTURE_METADATA::GBR_APERTURE_ATTRIB_MECHANICAL_DRILL );
+            }
             else if( pad->GetProperty() == PAD_PROP::CASTELLATED )
             {
                 gbr_metadata.SetApertureAttrib( GBR_APERTURE_METADATA::GBR_APERTURE_ATTRIB_CASTELLATEDDRILL );
