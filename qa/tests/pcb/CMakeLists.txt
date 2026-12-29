@@ -163,6 +163,7 @@ set( QA_PCBNEW_SRCS
     test_plot_pad_mask.cpp
     test_fab_output_drill.cpp
     test_fab_output_mask.cpp
+    test_fab_output_pad_shape.cpp
     test_plot_footprint_scaled_text.cpp
     test_pcb_textbox.cpp
     test_prettifier.cpp
