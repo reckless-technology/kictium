@@ -1,0 +1,133 @@
+(kicad_sch
+	(version 20261113)
+	(generator "eeschema")
+	(generator_version "10.99")
+	(uuid "00000000-0000-0000-0000-000000000001")
+	(paper "A4")
+	(lib_symbols)
+	(sheet
+		(at 203.2 50.8)
+		(size 50.8 50.8)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid "00000000-0000-0000-0000-000000000002")
+		(property "Sheetname" "Child"
+			(at 203.2 50.1 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "child.kicad_sch"
+			(at 203.2 102.2 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "sch_lost_work"
+				(path "/00000000-0000-0000-0000-000000000001"
+					(page "2")
+				)
+			)
+		)
+	)
+	(global_label "D0"
+		(shape input)
+		(at 50.8 50.8 0)
+		(effects
+			(font
+				(size 5.08 5.08)
+			)
+			(justify left)
+		)
+		(uuid "00000000-0000-0000-0000-000000000010")
+	)
+	(global_label "GA"
+		(shape input)
+		(at 50.8 76.2 0)
+		(effects
+			(font
+				(size 5.08 5.08)
+			)
+			(justify left)
+		)
+		(uuid "00000000-0000-0000-0000-000000000011")
+	)
+	(global_label "GB"
+		(shape input)
+		(at 101.6 76.2 0)
+		(effects
+			(font
+				(size 5.08 5.08)
+			)
+			(justify left)
+		)
+		(uuid "00000000-0000-0000-0000-000000000012")
+	)
+	(group "PAIR"
+		(uuid "00000000-0000-0000-0000-000000000013")
+		(members "00000000-0000-0000-0000-000000000011" "00000000-0000-0000-0000-000000000012")
+	)
+	(wire
+		(pts
+			(xy 50.8 127) (xy 101.6 127)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "00000000-0000-0000-0000-000000000020")
+	)
+	(wire
+		(pts
+			(xy 50.8 152.4) (xy 101.6 152.4)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "00000000-0000-0000-0000-000000000031")
+	)
+	(global_label "NET"
+		(shape input)
+		(at 101.6 152.4 0)
+		(effects
+			(font
+				(size 5.08 5.08)
+			)
+			(justify left)
+		)
+		(uuid "00000000-0000-0000-0000-000000000030")
+	)
+	(global_label "TAG"
+		(shape input)
+		(at 127 152.4 0)
+		(effects
+			(font
+				(size 5.08 5.08)
+			)
+			(justify left)
+		)
+		(uuid "00000000-0000-0000-0000-000000000033")
+	)
+	(group "TAGGED"
+		(uuid "00000000-0000-0000-0000-000000000032")
+		(members "00000000-0000-0000-0000-000000000030" "00000000-0000-0000-0000-000000000033")
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+)
