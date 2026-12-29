@@ -511,8 +511,8 @@ void TransformRoundChamferedRectToPolygon( SHAPE_POLY_SET& aBuffer, const VECTOR
             pos++;
         }
 
-        if( chamferCnt > 1 && 2 * chamfer >= shorterSide )
-            CornerListRemoveDuplicates( corners );
+        // A full chamfer ends on the next corner, and a zero length edge there has no direction to inflate along
+        CornerListRemoveDuplicates( corners );
     }
 
     CornerListToPolygon( outline, corners, aInflate, aError, aErrorLoc );
