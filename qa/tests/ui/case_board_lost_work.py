@@ -15,9 +15,9 @@
 #
 # SPDX-License-Identifier: GPL-3.0-only
 """
-Board edits made through dialogs can be undone (#1163): a global change to the vias' annular rings, and linking the
-board's footprints to the library they were exported to.  Each scenario edits the board_lost_work project and reads
-what it saved.
+Edits made through the board editor's dialogs must not be lost (#1163): a global change to the vias' annular rings and
+the linking of the board's footprints to the library they were exported to can be undone, and a sublayer's specification
+frequency is saved to that sublayer.  Each scenario edits the board_lost_work project and reads what it saved.
 """
 
 import os
@@ -36,6 +36,13 @@ APPLY_AND_CLOSE = ( 976, 789 )
 LIBRARY_ROW = ( 560, 382 )
 UPDATE_LINKS = ( 510, 632 )
 EXPORT_OK = ( 1051, 670 )
+
+# In "Board Setup"
+PHYSICAL_STACKUP_PAGE = ( 411, 276 )
+STACKUP_SCROLL_FROM = ( 780, 718 )
+STACKUP_SCROLL_TO = ( 1320, 718 )
+SECOND_SUBLAYER_FREQUENCY = ( 1060, 497 )
+BOARD_SETUP_OK = ( 1272, 799 )
 
 
 def save( session ):
@@ -87,7 +94,25 @@ def export_relink( session ):
     session.check( after.count( '(footprint "Test:Pad"' ) == 3, 'undo did not restore the links' )
 
 
-SCENARIOS = { 'annular_rings': annular_rings, 'export_relink': export_relink }
+def sublayer_frequency( session ):
+    """A specification frequency typed in Hz into a sublayer's row is that sublayer's, not the first one's."""
+    session.key( 'F8' )
+    session.wait_idle()
+    session.click( *PHYSICAL_STACKUP_PAGE )
+    session.wait_idle()
+    # The frequency column is right of what the dialog shows at first
+    session.drag( *STACKUP_SCROLL_FROM, *STACKUP_SCROLL_TO )
+    session.wait_idle()
+    session.click( *SECOND_SUBLAYER_FREQUENCY )
+    session.key( 'ctrl+a', '7', '0', '0', refocus = False )
+    session.click( *BOARD_SETUP_OK )
+    session.wait_idle()
+    frequencies = re.findall( r'\(spec_frequency ([^)]+)\)', save( session ) )
+    session.check( frequencies == [ '500', '700' ], 'the sublayers saved the frequencies %s' % frequencies )
+
+
+SCENARIOS = { 'annular_rings': annular_rings, 'export_relink': export_relink,
+              'sublayer_frequency': sublayer_frequency }
 
 
 def extra_arguments( parser ):
@@ -100,7 +125,8 @@ def case( session, arguments ):
     os.makedirs( os.path.dirname( keys ), exist_ok = True )
 
     with open( keys, 'w' ) as handle:
-        handle.write( 'pcb.GlobalEdit.editTracksAndVias\tF6\npcb.EditorControl.exportFootprints\tF7\n' )
+        handle.write( 'pcb.GlobalEdit.editTracksAndVias\tF6\npcb.EditorControl.exportFootprints\tF7\n'
+                      'pcb.EditorControl.boardSetup\tF8\n' )
 
     session.start_editor( 'pcb', project_file = 'board_lost_work.kicad_pcb' )
     SCENARIOS[arguments.scenario]( session )
