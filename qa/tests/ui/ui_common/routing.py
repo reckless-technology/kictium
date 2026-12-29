@@ -14,8 +14,17 @@
 #
 # SPDX-License-Identifier: GPL-3.0-only
 """
-Starting a routing tool by its key sequence, for the routing cases.
+Starting a routing tool by its key sequence, and a short route on the demo board, for the routing cases.
 """
+
+# The left pad of C2 (a through-hole pad, so any layer starts there), and the points in the free band below C2 that the
+# route goes through: a click at the first fixes the first segment, so that the route has left its start pad (a layer
+# change at the pad itself needs no via), a via is at the second and the route ends at the third
+START_PAD = ( 119, 504 )
+FIRST_POINT = ( 150, 535 )
+VIA_POINT = ( 200, 535 )
+END_POINT = ( 245, 535 )
+
 
 def start_tool( session, keys ):
     """Start a routing tool by its key sequence, waiting for the tool's prompt."""
