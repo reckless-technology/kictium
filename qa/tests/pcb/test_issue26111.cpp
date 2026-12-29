@@ -24,6 +24,7 @@
 #include <board_commit.h>
 #include <footprint.h>
 #include <pcb_group.h>
+#include <pcb_shape.h>
 #include <settings/settings_manager.h>
 #include <tool/tool_manager.h>
 #include <undo_group_state.h>
@@ -124,4 +125,27 @@ BOOST_AUTO_TEST_CASE( Issue26111_UpdatedFootprintStaysGroupedThroughUndoRedo )
             {
                 delete aItem;
             } );
+}
+
+
+// Undoing a footprint change swaps its children with the undo image's, and an older step then points at an item
+// which has since been deleted.  A build that watches memory fails here if the freed item is read
+BOOST_AUTO_TEST_CASE( UndoGroupStateDoesNotReadADeletedItem )
+{
+    BOARD      board;
+    PCB_SHAPE* replaced = new PCB_SHAPE( &board );
+    board.Add( replaced );
+
+    PICKED_ITEMS_LIST list;
+    list.PushItem( ITEM_PICKER( nullptr, replaced, UNDO_REDO::CHANGED ) );
+
+    PCB_SHAPE* replacement = static_cast<PCB_SHAPE*>( replaced->Clone() );
+    board.Remove( replaced );
+    delete replaced;
+    board.Add( replacement );
+
+    UNDO_GROUP_STATE state( board, list );
+    state.Restore( list );
+
+    BOOST_CHECK_EQUAL( list.GetCount(), 1u );
 }
