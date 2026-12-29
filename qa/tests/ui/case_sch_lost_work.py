@@ -106,8 +106,26 @@ def drop_can_be_undone( session ):
                    'undo did not put the dropped label back: %s became %s' % ( before, labels( root ).get( 'D0' ) ) )
 
 
+def group_moves_whole( session ):
+    before = labels( read( session, 'sch_lost_work.kicad_sch' ) )
+    move( session, GA_POINT, SHEET_POINT )
+    root, child = save( session )
+    session.check( set( labels( child ) ) >= { 'GA', 'GB' }, 'the members of the group did not go with it: %s'
+                   % sorted( labels( child ) ) )
+    session.check( not { 'GA', 'GB' } & set( labels( root ) ), 'members of the group were left on the root sheet' )
+    session.check( group_members( child, 'PAIR' ) == 2, 'the group on the child sheet does not hold both labels' )
+    session.key( 'ctrl+z' )
+    session.wait_idle()
+    session.key( 'ctrl+s' )
+    session.wait_no_title( r'^\*', 15 )
+    root = read( session, 'sch_lost_work.kicad_sch' )
+    session.check( labels( root ) == before, 'undo did not put the group back: %s became %s' % ( before, labels( root ) ) )
+    session.check( group_members( root, 'PAIR' ) == 2, 'undo did not restore the group' )
+
+
 SCENARIOS = {
     'drop_can_be_undone': drop_can_be_undone,
+    'group_moves_whole': group_moves_whole,
 }
 
 
