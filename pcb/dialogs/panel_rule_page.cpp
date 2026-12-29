@@ -286,11 +286,12 @@ void PANEL_RULE_PAGE::buildDocumentRulePage()
     if( m_row.m_kind == DRC_RULE_KIND_ID::CLEARANCE && entry.panelType == MINIMUM_CLEARANCE && !isText
         && !DRC_CLEARANCE_MATRIX::IsCellRuleName( entry.ruleName ) )
     {
-        bool hasCells = false;
-
         m_matrixValue = draftClearance();
         m_matrix = new PANEL_CLEARANCE_MATRIX( this, m_frame->GetUserUnits() );
-        m_matrix->SetMatrix( DRC_CLEARANCE_MATRIX::Read( *m_document, m_index, m_matrixValue, &hasCells ), hasCells );
+
+        std::optional<DRC_CLEARANCE_MATRIX> cells = DRC_CLEARANCE_MATRIX::Read( *m_document, m_index, m_matrixValue );
+
+        m_matrix->SetMatrix( cells.value_or( DRC_CLEARANCE_MATRIX( m_matrixValue ) ), cells.has_value() );
         m_matrix->SetChangeCallback(
                 [this]()
                 {

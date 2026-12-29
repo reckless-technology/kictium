@@ -213,13 +213,16 @@ public:
 
     /**
      * The matrix of the rule at aBaseIndex as the document holds it: every cell the rule's value, except those the
-     * cell rules set.
+     * cell rules set. Nothing when the document holds no cell rule for it (the rule is Simple).
+     *
+     * Whether there are cells is part of what is returned, not an out parameter: a flag set by this call and passed to
+     * the same function as its result was read before it was set by compilers that evaluate arguments right to left
+     * (#1132), and the rule then showed as Simple and lost its cells at the next Apply.
      *
      * @param aBaseValue is the rule's clearance in internal units.
-     * @param aHasCellRules is set to whether the document holds any cell rule for it.
      */
-    static DRC_CLEARANCE_MATRIX Read( const DRC_RULE_DOCUMENT& aDocument, int aBaseIndex, int aBaseValue,
-                                      bool* aHasCellRules = nullptr );
+    static std::optional<DRC_CLEARANCE_MATRIX> Read( const DRC_RULE_DOCUMENT& aDocument, int aBaseIndex,
+                                                     int aBaseValue );
 
     /**
      * Replace the cell rules of the rule at aBaseIndex with those of aMatrix, straight after the rule. Call it after

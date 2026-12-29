@@ -1691,14 +1691,14 @@ std::vector<int> DRC_CLEARANCE_MATRIX::FindRules( const DRC_RULE_DOCUMENT& aDocu
 }
 
 
-DRC_CLEARANCE_MATRIX DRC_CLEARANCE_MATRIX::Read( const DRC_RULE_DOCUMENT& aDocument, int aBaseIndex, int aBaseValue,
-                                                 bool* aHasCellRules )
+std::optional<DRC_CLEARANCE_MATRIX> DRC_CLEARANCE_MATRIX::Read( const DRC_RULE_DOCUMENT& aDocument, int aBaseIndex,
+                                                                int aBaseValue )
 {
     DRC_CLEARANCE_MATRIX matrix( aBaseValue );
     std::vector<int>     rules = FindRules( aDocument, aBaseIndex );
 
-    if( aHasCellRules )
-        *aHasCellRules = !rules.empty();
+    if( rules.empty() )
+        return std::nullopt;
 
     const std::vector<DRC_RE_LOADED_PANEL_ENTRY>& entries = aDocument.Entries();
 
@@ -1741,9 +1741,28 @@ int DRC_CLEARANCE_MATRIX::Write( DRC_RULE_DOCUMENT& aDocument, int aBaseIndex, c
     int number = 0;
     int at = aBaseIndex + 1;
 
+    // A rule that has a cell's name and was not removed above is the user's own (one whose condition was edited by
+    // hand): it stays, and no cell rule is given its name
+    auto isNameTaken = [&aDocument]( const wxString& aName )
+    {
+        const std::vector<DRC_RE_LOADED_PANEL_ENTRY>& entries = aDocument.Entries();
+
+        return std::any_of( entries.begin(), entries.end(),
+                            [&aName]( const DRC_RE_LOADED_PANEL_ENTRY& aEntry )
+                            {
+                                return aEntry.ruleName == aName;
+                            } );
+    };
+
     for( const GROUP& group : aMatrix->Groups( aBaseValue ) )
     {
-        wxString name = wxString::Format( wxS( "%s%s%d)" ), base.ruleName, CELL_RULE_MIDDLE, ++number );
+        wxString name;
+
+        do
+        {
+            name = wxString::Format( wxS( "%s%s%d)" ), base.ruleName, CELL_RULE_MIDDLE, ++number );
+        } while( isNameTaken( name ) );
+
         wxString condition = cellRuleCondition( base.condition, group );
 
         DRC_RE_BASE_CONSTRAINT_DATA                  identity( aDocument.NextId(), name );
@@ -1794,14 +1813,13 @@ int DRC_CLEARANCE_MATRIX::ValueOf( const DRC_RULE_DOCUMENT& aDocument, int aInde
 
 int DRC_CLEARANCE_MATRIX::CopyCellRules( DRC_RULE_DOCUMENT& aDocument, int aSourceIndex, int aCopyIndex )
 {
-    bool                 hasCells = false;
-    int                  value = ValueOf( aDocument, aSourceIndex );
-    DRC_CLEARANCE_MATRIX matrix = Read( aDocument, aSourceIndex, value, &hasCells );
+    int                                 value = ValueOf( aDocument, aSourceIndex );
+    std::optional<DRC_CLEARANCE_MATRIX> matrix = Read( aDocument, aSourceIndex, value );
 
-    if( !hasCells )
+    if( !matrix )
         return aCopyIndex;
 
-    return Write( aDocument, aCopyIndex, {}, &matrix, value );
+    return Write( aDocument, aCopyIndex, {}, &*matrix, value );
 }
 
 
