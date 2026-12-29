@@ -364,4 +364,19 @@ BOOST_AUTO_TEST_CASE( AStrayArgumentListDoesNotCompile )
 }
 
 
+BOOST_AUTO_TEST_CASE( AScaleMarkerInsideANumberScalesIt )
+{
+    SMALL_BOARD b;
+    PCB_TRACK*  track = b.Track( b.Net( wxS( "A" ) ), at( 0, 0 ), at( 5, 0 ), 0.25 );
+
+    for( const char* expression : { "1k0 == 1000", "4k7 == 4700", "2R2 == 2.2", "1m5 == 0.0015" } )
+    {
+        DRC_RULE_CONDITION condition( wxString::FromUTF8( expression ) );
+
+        BOOST_REQUIRE_MESSAGE( condition.Compile( nullptr ), expression );
+        BOOST_CHECK_MESSAGE( condition.EvaluateFor( track, nullptr, 0, F_Cu ), expression << " is false" );
+    }
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
