@@ -324,19 +324,94 @@ BOOST_FIXTURE_TEST_CASE( PNSRuleSizesViaGapWithoutRules, RULE_SIZES_FIXTURE )
 }
 
 
-// What the routing tool asks for at a layer change
-BOOST_FIXTURE_TEST_CASE( PNSRuleSizesViaClearanceOfEachLayer, RULE_SIZES_FIXTURE )
+// A through via of the pair crosses every copper layer, so a rule of any of them holds between the two vias, not only
+// a rule of the layer being routed
+BOOST_FIXTURE_TEST_CASE( PNSRuleSizesViaGapOfAnInnerLayer, RULE_SIZES_FIXTURE )
 {
-    load( wxT( "(rule vias (layer B.Cu) (constraint clearance (min 0.55mm))"
+    load( wxT( "(rule vias (layer In2.Cu) (constraint clearance (min 0.55mm))"
                " (condition \"A.Type == 'Via' && B.Type == 'Via'\"))\n" ),
           PNS::PNS_MODE_ROUTE_DIFF_PAIR );
 
     const PNS::SIZES_SETTINGS sizes = startSizes( item( m_positivePad ), F_Cu, m_positivePad->GetPosition() );
-    const VECTOR2I            position = m_positivePad->GetPosition();
+    BOOST_CHECK_EQUAL( sizes.EffectiveDiffPairViaGap(), mm( 0.55 ) );
+}
 
-    BOOST_CHECK_EQUAL( sizes.DiffPairViaGap(), mm( 0.25 ) );
-    BOOST_CHECK_EQUAL( m_iface.DiffPairViaClearance( sizes, layer( B_Cu ), m_positive, m_negative, position ),
-                       mm( 0.55 ) );
+
+BOOST_FIXTURE_TEST_CASE( PNSRuleSizesViaGapOfTheFarSide, RULE_SIZES_FIXTURE )
+{
+    load( wxT( "(rule vias (layer B.Cu) (constraint clearance (min 0.6mm))"
+               " (condition \"A.Type == 'Via' && B.Type == 'Via'\"))\n" ),
+          PNS::PNS_MODE_ROUTE_DIFF_PAIR );
+
+    const PNS::SIZES_SETTINGS sizes = startSizes( item( m_positivePad ), F_Cu, m_positivePad->GetPosition() );
+    BOOST_CHECK_EQUAL( sizes.EffectiveDiffPairViaGap(), mm( 0.6 ) );
+}
+
+
+// The gap follows the via on the cursor: a blind via that stops above the rule's layer does not take the rule
+BOOST_FIXTURE_TEST_CASE( PNSRuleSizesViaGapOfTheViaOnTheCursor, RULE_SIZES_FIXTURE )
+{
+    load( wxT( "(rule vias (layer In2.Cu) (constraint clearance (min 0.55mm))"
+               " (condition \"A.Type == 'Via' && B.Type == 'Via'\"))\n" ),
+          PNS::PNS_MODE_ROUTE_DIFF_PAIR );
+    startRoute( m_positivePad );
+
+    auto gapWithVia = [&]( VIATYPE aType, PCB_LAYER_ID aBottom )
+    {
+        PNS::SIZES_SETTINGS sizes( m_router.Sizes() );
+        sizes.ClearLayerPairs();
+        sizes.AddLayerPair( layer( F_Cu ), layer( aBottom ) );
+        sizes.SetViaType( aType );
+        m_router.UpdateSizes( sizes );
+        return m_router.Sizes().EffectiveDiffPairViaGap();
+    };
+
+    BOOST_CHECK_EQUAL( gapWithVia( VIATYPE::BLIND, In1_Cu ), mm( 0.25 ) );
+    BOOST_CHECK_EQUAL( gapWithVia( VIATYPE::BLIND, In2_Cu ), mm( 0.55 ) );
+    BOOST_CHECK_EQUAL( gapWithVia( VIATYPE::BLIND, In1_Cu ), mm( 0.25 ) );
+    BOOST_CHECK_EQUAL( gapWithVia( VIATYPE::THROUGH, B_Cu ), mm( 0.55 ) );
+}
+
+
+// The vias the router puts down stand as far apart as the rule asks, so the design rules check has nothing to report
+BOOST_FIXTURE_TEST_CASE( PNSRuleSizesRoutedPairViasKeepTheClearance, RULE_SIZES_FIXTURE )
+{
+    load( wxT( "(rule vias (layer In2.Cu) (constraint clearance (min 0.55mm))"
+               " (condition \"A.Type == 'Via' && B.Type == 'Via'\"))\n" ),
+          PNS::PNS_MODE_ROUTE_DIFF_PAIR );
+    startRoute( m_positivePad );
+
+    PNS::SIZES_SETTINGS viaSizes( m_router.Sizes() );
+    viaSizes.ClearLayerPairs();
+    viaSizes.AddLayerPair( layer( F_Cu ), layer( B_Cu ) );
+    m_router.UpdateSizes( viaSizes );
+    m_router.ToggleViaPlacement();
+    BOOST_REQUIRE( m_router.Move( { mm( 20 ), mm( 21 ) }, nullptr ) );
+
+    const PNS::ITEM_SET traces = m_router.Placer()->Traces();
+    BOOST_REQUIRE_EQUAL( traces.Size(), 2 );
+
+    const PNS::LINE* positive = static_cast<const PNS::LINE*>( traces[0] );
+    const PNS::LINE* negative = static_cast<const PNS::LINE*>( traces[1] );
+    BOOST_REQUIRE( positive->EndsWithVia() );
+    BOOST_REQUIRE( negative->EndsWithVia() );
+
+    const double between = ( positive->Via().Pos() - negative->Via().Pos() ).EuclideanNorm() - mm( 0.6 );
+
+    // Within the rounding of two via positions
+    BOOST_CHECK_GE( between, mm( 0.55 ) - 2 );
+}
+
+
+// A change of layer leaves the gap of the net class where no rule asks for more
+BOOST_FIXTURE_TEST_CASE( PNSRuleSizesViaGapOfALayerWithoutARule, RULE_SIZES_FIXTURE )
+{
+    load( wxT( "(rule inner (layer In1.Cu) (constraint clearance (min 0.55mm))"
+               " (condition \"A.Type == 'Track' && B.Type == 'Via'\"))\n" ),
+          PNS::PNS_MODE_ROUTE_DIFF_PAIR );
+
+    const PNS::SIZES_SETTINGS sizes = startSizes( item( m_positivePad ), F_Cu, m_positivePad->GetPosition() );
+    BOOST_CHECK_EQUAL( sizes.EffectiveDiffPairViaGap(), mm( 0.25 ) );
 }
 
 
