@@ -877,6 +877,12 @@ protected:
      */
     void splitArc( ssize_t aPtIndex, bool aCoincident = false );
 
+    /**
+     * Check that \p aPiece of \p aArc keeps the points from \p aFrom to its far end, walking by
+     * \p aStep, about as close as \p aArc did.
+     */
+    bool pieceHoldsPoints( const SHAPE_ARC& aArc, const SHAPE_ARC& aPiece, ssize_t aFrom, int aStep ) const;
+
     void amendArc( size_t aArcIndex, const VECTOR2I& aNewStart, const VECTOR2I& aNewEnd );
 
     void amendArcStart( size_t aArcIndex, const VECTOR2I& aNewStart )
@@ -915,6 +921,11 @@ protected:
      * Merge the first and last point if they are the same and this chain is closed.
      */
     void mergeFirstLastPointIfNeeded();
+
+    /**
+     * Convert the closing arc of a closed chain to points once index 0 no longer ends it.
+     */
+    void fixClosingArc();
 
 private:
     static const ssize_t SHAPE_IS_PT;
