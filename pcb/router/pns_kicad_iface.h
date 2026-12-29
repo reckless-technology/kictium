@@ -111,13 +111,9 @@ public:
     bool ImportRouteSizes( PNS::ROUTER& aRouter, PNS::SIZES_SETTINGS& aSizes, PNS::ITEM* aStartItem,
                            const VECTOR2I& aPosition );
 
-    /**
-     * The clearance the rules ask between the two vias of a differential pair, of the sizes in @a aSizes, on
-     * @a aPNSLayer at @a aPosition: the pair's own vias are not checked against each other while routing, so their gap
-     * is the only place a clearance rule reaches them. 0 when no rule answers.
-     */
-    int DiffPairViaClearance( const PNS::SIZES_SETTINGS& aSizes, int aPNSLayer, PNS::NET_HANDLE aNetP,
-                              PNS::NET_HANDLE aNetN, const VECTOR2I& aPosition ) const;
+    /// Asked only while the pair's sizes come from the net class: a gap chosen by hand is kept as chosen
+    int DiffPairViaClearance( const PNS::SIZES_SETTINGS& aSizes, PNS::NET_HANDLE aNetP, PNS::NET_HANDLE aNetN,
+                              const VECTOR2I& aPosition ) const override;
 
     int StackupHeight( int aFirstLayer, int aSecondLayer ) const override;
 

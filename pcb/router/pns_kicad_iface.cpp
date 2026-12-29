@@ -1635,6 +1635,7 @@ bool PNS_KICAD_IFACE_BASE::ImportSizes( PNS::SIZES_SETTINGS& aSizes, PNS::ITEM* 
     int diffPairGap = bds.m_MinClearance;
     int diffPairViaGap = bds.m_MinClearance;
 
+    aSizes.SetDiffPairViaClearance( 0 );
     aSizes.SetDiffPairWidthSource( _( "board minimum track width" ) );
     aSizes.SetDiffPairGapSource( _( "board minimum clearance" ) );
 
@@ -1675,10 +1676,7 @@ bool PNS_KICAD_IFACE_BASE::ImportSizes( PNS::SIZES_SETTINGS& aSizes, PNS::ITEM* 
         }
 
         if( coupledNet )
-        {
-            diffPairViaGap =
-                    std::max( diffPairViaGap, DiffPairViaClearance( aSizes, m_startLayer, net, coupledNet, place ) );
-        }
+            aSizes.SetDiffPairViaClearance( DiffPairViaClearance( aSizes, net, coupledNet, place ) );
     }
     else
     {
@@ -1751,18 +1749,25 @@ bool PNS_KICAD_IFACE_BASE::ImportRouteSizes( PNS::ROUTER& aRouter, PNS::SIZES_SE
 }
 
 
-int PNS_KICAD_IFACE_BASE::DiffPairViaClearance( const PNS::SIZES_SETTINGS& aSizes, int aPNSLayer, PNS::NET_HANDLE aNetP,
+int PNS_KICAD_IFACE_BASE::DiffPairViaClearance( const PNS::SIZES_SETTINGS& aSizes, PNS::NET_HANDLE aNetP,
                                                 PNS::NET_HANDLE aNetN, const VECTOR2I& aPosition ) const
 {
-    const PNS_LAYER_RANGE layer( aPNSLayer );
-    const PNS::VIA        viaP( aPosition, layer, aSizes.ViaDiameter(), aSizes.ViaDrill(), aNetP, aSizes.ViaType() );
-    const PNS::VIA        viaN( aPosition, layer, aSizes.ViaDiameter(), aSizes.ViaDrill(), aNetN, aSizes.ViaType() );
+    if( !m_board->GetDesignSettings().UseNetClassDiffPair() )
+        return 0;
+
+    const PNS_LAYER_RANGE layers = GetViaLayerRange( aSizes );
+    const PNS::VIA        viaP( aPosition, layers, aSizes.ViaDiameter(), aSizes.ViaDrill(), aNetP, aSizes.ViaType() );
+    const PNS::VIA        viaN( aPosition, layers, aSizes.ViaDiameter(), aSizes.ViaDrill(), aNetN, aSizes.ViaType() );
     PNS::CONSTRAINT       constraint;
+    int                   clearance = 0;
 
-    if( m_ruleResolver->QueryConstraint( PNS::CONSTRAINT_TYPE::CT_CLEARANCE, &viaP, &viaN, aPNSLayer, &constraint ) )
-        return constraint.m_Value.Min();
+    for( int layer = layers.Start(); layer <= layers.End(); ++layer )
+    {
+        if( m_ruleResolver->QueryConstraint( PNS::CONSTRAINT_TYPE::CT_CLEARANCE, &viaP, &viaN, layer, &constraint ) )
+            clearance = std::max( clearance, constraint.m_Value.Min() );
+    }
 
-    return 0;
+    return clearance;
 }
 
 

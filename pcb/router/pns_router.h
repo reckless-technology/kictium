@@ -121,8 +121,21 @@ public:
     virtual void Commit() = 0;
     virtual bool ImportSizes( SIZES_SETTINGS& aSizes, ITEM* aStartItem, NET_HANDLE aNet, VECTOR2D aStartPosition ) = 0;
     virtual int  StackupHeight( int aFirstLayer, int aSecondLayer ) const = 0;
-    virtual void EraseView() = 0;
-    virtual int  GetNetCode( NET_HANDLE aNet ) const = 0;
+
+    /**
+     * The clearance the rules ask between the two vias of a differential pair, of the via type and layers in
+     * @a aSizes, at @a aPosition: the largest on any layer the vias cross. The pair's own vias are not checked
+     * against each other while routing, so their gap is the only place a clearance rule reaches them. 0 when no
+     * rule answers.
+     */
+    virtual int DiffPairViaClearance( const SIZES_SETTINGS& aSizes [[maybe_unused]], NET_HANDLE aNetP [[maybe_unused]],
+                                      NET_HANDLE      aNetN [[maybe_unused]],
+                                      const VECTOR2I& aPosition [[maybe_unused]] ) const
+    {
+        return 0;
+    }
+    virtual void       EraseView() = 0;
+    virtual int        GetNetCode( NET_HANDLE aNet ) const = 0;
     virtual wxString   GetNetName( PNS::NET_HANDLE aNet ) const = 0;
     virtual void       UpdateNet( NET_HANDLE aNet ) = 0;
     virtual NET_HANDLE GetOrphanedNetHandle() = 0;

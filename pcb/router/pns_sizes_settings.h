@@ -56,7 +56,8 @@ public:
             m_diffPairViaGapSameAsTraceGap( true ),
             m_holeToHole( 0 ),
             m_diffPairHoleToHole( 0 ),
-            m_diffPairCopperToHole( 0 ) {};
+            m_diffPairCopperToHole( 0 ),
+            m_diffPairViaClearance( 0 ) {};
 
     ~SIZES_SETTINGS() {};
 
@@ -84,7 +85,13 @@ public:
     int DiffPairWidth() const { return m_diffPairWidth; }
     int DiffPairGap() const { return m_diffPairGap; }
 
-    int DiffPairViaGap() const { return m_diffPairViaGapSameAsTraceGap ? m_diffPairGap : m_diffPairViaGap; }
+    /// The gap asked of the pair's vias: what the gap rules or the user choose, and no less than the clearance rules
+    /// ask between the two vias
+    int DiffPairViaGap() const
+    {
+        const int gap = m_diffPairViaGapSameAsTraceGap ? m_diffPairGap : m_diffPairViaGap;
+        return std::max( gap, m_diffPairViaClearance );
+    }
 
     bool DiffPairViaGapSameAsTraceGap() const { return m_diffPairViaGapSameAsTraceGap; }
 
@@ -135,6 +142,11 @@ public:
     void SetDiffPairCopperToHole( int aCopperToHole ) { m_diffPairCopperToHole = aCopperToHole; }
     int  GetDiffPairCopperToHole() const { return m_diffPairCopperToHole; }
 
+    /// The largest clearance the rules ask between the pair's two vias on any layer they cross. It goes with the via
+    /// type and layers it was asked for.
+    void SetDiffPairViaClearance( int aClearance ) { m_diffPairViaClearance = aClearance; }
+    int  GetDiffPairViaClearance() const { return m_diffPairViaClearance; }
+
     // Copper-edge-to-copper-edge gap between diff pair vias, accounting for hole-to-hole and
     // copper-to-hole clearance in addition to the plain copper-to-copper gap.
     int EffectiveDiffPairViaGap() const
@@ -164,6 +176,7 @@ private:
     int m_holeToHole;
     int m_diffPairHoleToHole;
     int m_diffPairCopperToHole;
+    int m_diffPairViaClearance;
 
     std::map<int, int> m_layerPairs;
 

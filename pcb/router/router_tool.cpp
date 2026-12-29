@@ -1304,7 +1304,8 @@ void ROUTER_TOOL::updateSizesAfterRouterEvent( int aTargetLayer, const VECTOR2I&
                 sizes.SetDiffPairGapSource( _( "board minimum clearance" ) );
         }
 
-        // The pair's vias follow the layer too: the gap's rule and the clearance rules of the layer now routed on
+        // The pair's vias follow the layer too: the gap rule of the layer now routed on. UpdateSizes() asks the
+        // clearance rules of every layer the via crosses.
         if( bds.UseNetClassDiffPair() )
         {
             int viaGap = bds.m_MinClearance;
@@ -1312,7 +1313,6 @@ void ROUTER_TOOL::updateSizesAfterRouterEvent( int aTargetLayer, const VECTOR2I&
             if( !constraint.IsNull() )
                 viaGap = std::max( viaGap, constraint.m_Value.PinnedOpt() );
 
-            viaGap = std::max( viaGap, m_iface->DiffPairViaClearance( sizes, aTargetLayer, nets[0], nets[1], aPos ) );
             sizes.SetDiffPairViaGap( viaGap );
         }
     }

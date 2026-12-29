@@ -1019,6 +1019,16 @@ void ROUTER::UpdateSizes( const SIZES_SETTINGS& aSizes )
 
     m_sizes = aSizes;
 
+    // A pair's via gap goes with the via: its type and the layers it crosses may have changed
+    if( m_state == ROUTE_TRACK && m_mode == PNS_MODE_ROUTE_DIFF_PAIR )
+    {
+        const std::vector<NET_HANDLE> nets = m_placer->CurrentNets();
+
+        if( nets.size() == 2 )
+            m_sizes.SetDiffPairViaClearance(
+                    m_iface->DiffPairViaClearance( m_sizes, nets[0], nets[1], m_placer->CurrentEnd() ) );
+    }
+
     // Change track/via size settings
     if( m_state == ROUTE_TRACK )
         m_placer->UpdateSizes( m_sizes );
