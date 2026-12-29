@@ -498,4 +498,31 @@ BOOST_AUTO_TEST_CASE( APadInTwoNetTieGroupsIsReported )
 }
 
 
+BOOST_AUTO_TEST_CASE( CourtyardAnswerDependsOnTheLayerNotOnWhoAskedFirst )
+{
+    SMALL_BOARD b( 4 );
+    FOOTPRINT*  footprint = b.Footprint( at( 0, 0 ) );
+    footprint->SetReference( wxS( "U1" ) );
+
+    PCB_SHAPE* courtyard = new PCB_SHAPE( footprint, SHAPE_T::RECTANGLE );
+    courtyard->SetLayer( F_CrtYd );
+    courtyard->SetStart( at( -1, -1 ) );
+    courtyard->SetEnd( at( 1, 1 ) );
+    courtyard->SetWidth( mm( 0.05 ) );
+    footprint->Add( courtyard );
+    footprint->BuildCourtyardCaches();
+
+    // The ring reaches into the courtyard and the hole does not; the inner layers have no ring
+    PCB_VIA* via = b.Via( b.Net( wxS( "A" ) ), at( 1.4, 0 ), 1.2, 0.2 );
+    via->Padstack().SetUnconnectedLayerMode( UNCONNECTED_LAYER_MODE::REMOVE_EXCEPT_START_AND_END );
+    b.board->BuildConnectivity();
+
+    DRC_RULE_CONDITION condition( wxS( "A.intersectsCourtyard('U1')" ) );
+    BOOST_REQUIRE( condition.Compile( nullptr ) );
+
+    BOOST_CHECK( condition.EvaluateFor( via, nullptr, 0, F_Cu ) );
+    BOOST_CHECK( !condition.EvaluateFor( via, nullptr, 0, In1_Cu ) );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
