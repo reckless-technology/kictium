@@ -15,9 +15,10 @@
 #
 # SPDX-License-Identifier: GPL-3.0-only
 """
-Edits made through the board editor's dialogs must not be lost (#1163): a global change to the vias' annular rings and
-the linking of the board's footprints to the library they were exported to can be undone, and a sublayer's specification
-frequency is saved to that sublayer.  Each scenario edits the board_lost_work project and reads what it saved.
+Edits made in the board editor must not be lost (#1163): a global change to the vias' annular rings, the linking of the
+board's footprints to the library they were exported to and a chamfer which trims a line and then removes it can all be
+undone, and a sublayer's specification frequency is saved to that sublayer.  Each scenario edits the board_lost_work
+project and reads what it saved.
 """
 
 import os
@@ -37,6 +38,12 @@ LIBRARY_ROW = ( 560, 382 )
 UPDATE_LINKS = ( 510, 632 )
 EXPORT_OK = ( 1051, 670 )
 
+# The three lines of the group "U": the top one, and a box around them all.  The middle side is the short one
+MIDDLE_SIDE = '00000000-0000-0000-0000-000000000402'
+U_SHAPE_TOP = ( 300, 669 )
+U_SHAPE_BOX_FROM = ( 225, 645 )
+U_SHAPE_BOX_TO = ( 410, 740 )
+
 # In "Board Setup"
 PHYSICAL_STACKUP_PAGE = ( 411, 276 )
 STACKUP_SCROLL_FROM = ( 780, 718 )
@@ -46,10 +53,16 @@ BOARD_SETUP_OK = ( 1272, 799 )
 
 
 def save( session ):
+    """Save the board and return the text of the file written."""
+    path = os.path.join( session.project_directory, 'board_lost_work.kicad_pcb' )
+    # The save renames a new file into place.  The title alone does not show it: an unchanged board has no '*' to lose
+    replaced = os.stat( path ).st_ino, os.stat( path ).st_mtime_ns
     session.key( 'ctrl+s' )
+    harness.wait_for( lambda: ( os.stat( path ).st_ino, os.stat( path ).st_mtime_ns ) != replaced, 30,
+                      'the board to be saved' )
     session.wait_no_title( r'^\*', 15 )
 
-    with open( os.path.join( session.project_directory, 'board_lost_work.kicad_pcb' ), 'r' ) as handle:
+    with open( path, 'r' ) as handle:
         return handle.read()
 
 
@@ -111,8 +124,48 @@ def sublayer_frequency( session ):
     session.check( frequencies == [ '500', '700' ], 'the sublayers saved the frequencies %s' % frequencies )
 
 
+def drawn_lines( text ):
+    """The board's drawn lines, with their geometry and net, and the members of its group."""
+    lines = sorted( re.findall( r'\(gr_line\s.*?\(uuid "[^"]+"\)', text, re.DOTALL ),
+                    key = lambda block: block[-40:] )
+    members = re.search( r'\(group "U".*?\(members([^)]*)\)', text, re.DOTALL ).group( 1 )
+    return lines, sorted( re.findall( r'"([^"]+)"', members ) )
+
+
+def edit_then_remove( session ):
+    """
+    Chamfering all three sides of a U, whose short middle side is as long as two setbacks, trims that side at one corner
+    and then removes it at the other, in one step.  Undo must bring it back as it was before the trim.
+    """
+    before = drawn_lines( save( session ) )
+    session.double_click( *U_SHAPE_TOP )
+    session.wait_idle()
+    session.drag( *U_SHAPE_BOX_FROM, *U_SHAPE_BOX_TO )
+    session.wait_idle()
+    session.key( 'F9' )
+    session.wait_idle()
+    # The dialog offers the default setback of 1 mm
+    session.key( 'Return', refocus = False )
+    session.wait_idle()
+    chamfered = drawn_lines( save( session ) )
+    session.check( len( chamfered[0] ) == 4 and MIDDLE_SIDE not in chamfered[1],
+                   'the chamfer did not consume the middle side: %s' % ( chamfered, ) )
+    session.key( 'ctrl+z' )
+    session.wait_idle()
+    undone = drawn_lines( save( session ) )
+    session.check( undone == before, 'undo did not restore the lines: %s became %s' % ( before, undone ) )
+    session.key( 'ctrl+y' )
+    session.wait_idle()
+    redone = drawn_lines( save( session ) )
+    session.check( redone == chamfered, 'redo did not repeat the chamfer: %s became %s' % ( chamfered, redone ) )
+    session.key( 'ctrl+z' )
+    session.wait_idle()
+    again = drawn_lines( save( session ) )
+    session.check( again == before, 'the second undo did not restore the lines: %s became %s' % ( before, again ) )
+
+
 SCENARIOS = { 'annular_rings': annular_rings, 'export_relink': export_relink,
-              'sublayer_frequency': sublayer_frequency }
+              'sublayer_frequency': sublayer_frequency, 'edit_then_remove': edit_then_remove }
 
 
 def extra_arguments( parser ):
@@ -126,7 +179,7 @@ def case( session, arguments ):
 
     with open( keys, 'w' ) as handle:
         handle.write( 'pcb.GlobalEdit.editTracksAndVias\tF6\npcb.EditorControl.exportFootprints\tF7\n'
-                      'pcb.EditorControl.boardSetup\tF8\n' )
+                      'pcb.EditorControl.boardSetup\tF8\npcb.InteractiveEdit.chamferLines\tF9\n' )
 
     session.start_editor( 'pcb', project_file = 'board_lost_work.kicad_pcb' )
     SCENARIOS[arguments.scenario]( session )
