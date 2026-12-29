@@ -37,7 +37,7 @@ sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
 import kicad_ui_harness as harness
 
-# The left pad of C2, and the points of the route below it (as in case_route_via_keys.py): a click at the first fixes the
+# The left pad of C2, and the points of the route below it (as in ui_common/routing.py): a click at the first fixes the
 # first segment, and the cursor rests at the second
 START_PAD = ( 119, 504 )
 FIRST_POINT = ( 150, 535 )

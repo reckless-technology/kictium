@@ -35,14 +35,7 @@ import sys
 sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
 import kicad_ui_harness as harness
-
-# The left pad of C2 (a through-hole pad, so any layer starts there), and the points in the free band below C2 that the
-# route goes through: a click at the first fixes the first segment, so that the route has left its start pad (a layer
-# change at the pad itself needs no via), the via is at the second and the route ends at the third
-START_PAD = ( 119, 504 )
-FIRST_POINT = ( 150, 535 )
-VIA_POINT = ( 200, 535 )
-END_POINT = ( 245, 535 )
+from ui_common.routing import END_POINT, FIRST_POINT, START_PAD, VIA_POINT
 
 # The part of the board the route is made in
 ROUTE_REGION = ( 40, 440, 300, 200 )

@@ -28,8 +28,7 @@ import sys
 sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
 import kicad_ui_harness as harness
-
-from case_route_via_keys import END_POINT, FIRST_POINT, START_PAD, VIA_POINT
+from ui_common.routing import END_POINT, FIRST_POINT, START_PAD, VIA_POINT
 
 RULES = '(version 1)\n(rule all (constraint track_width (opt 0.3mm)))\n'
 
