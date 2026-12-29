@@ -418,4 +418,49 @@ BOOST_AUTO_TEST_CASE( CreepageReachesTheOuterEdgeOfAnArcTrack )
 }
 
 
+BOOST_AUTO_TEST_CASE( CreepageGoesAroundAnEllipticalSlot )
+{
+    SMALL_BOARD   b;
+    NETINFO_ITEM* first = b.Net( wxS( "A" ) );
+    NETINFO_ITEM* second = b.Net( wxS( "B" ) );
+    addOutline( *b.board, at( 110, 55 ), at( 145, 75 ) );
+
+    auto edge = [&]( SHAPE_T aType )
+    {
+        PCB_SHAPE* shape = new PCB_SHAPE( b.board.get(), aType );
+        shape->SetLayer( Edge_Cuts );
+        b.board->Add( shape );
+        return shape;
+    };
+
+    // An elliptical arc closed by a chord, overlapping a rectangular slot, between the two tracks
+    PCB_SHAPE* ellipse = edge( SHAPE_T::ELLIPSE_ARC );
+    ellipse->SetEllipseCenter( at( 121.087612, 63.891353 ) );
+    ellipse->SetEllipseMajorRadius( mm( 1.19 ) );
+    ellipse->SetEllipseMinorRadius( mm( 0.325 ) );
+    ellipse->SetEllipseStartAngle( EDA_ANGLE( 93.638, DEGREES_T ) );
+    ellipse->SetEllipseEndAngle( EDA_ANGLE( 399.940, DEGREES_T ) );
+
+    PCB_SHAPE* chord = edge( SHAPE_T::SEGMENT );
+    chord->SetStart( at( 121.012103, 64.215698 ) );
+    chord->SetEnd( at( 122, 64.1 ) );
+
+    PCB_SHAPE* slot = edge( SHAPE_T::RECTANGLE );
+    slot->SetStart( at( 121.68, 63.4 ) );
+    slot->SetEnd( at( 139.25, 64.4 ) );
+
+    b.Track( first, at( 121.42, 62.137349 ), at( 121.62, 62.137349 ), 0.2 );
+    b.Track( second, at( 121.42, 65.637349 ), at( 121.62, 65.637349 ), 0.2 );
+    b.board->BuildConnectivity();
+
+    CREEPAGE_ENGINE                engine( *b.board );
+    std::optional<CREEPAGE_RESULT> result =
+            engine.SolveNetPairWholeBoard( first->GetNetCode(), second->GetNetCode(), F_Cu, mm( 20 ) );
+
+    // Straight across is 3.3mm; around the end of the ellipse is over 4mm
+    BOOST_REQUIRE( result );
+    BOOST_CHECK_GT( result->m_distance, mm( 4 ) );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
