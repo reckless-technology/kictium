@@ -147,10 +147,20 @@ def member_leaves_group( session ):
                    % group_members( root, 'PAIR' ) )
 
 
+def group_keeps_wires( session ):
+    drag( session, NET_POINT, ( NET_POINT[0], NET_POINT[1] + 66 ) )
+    root, _ = save( session )
+    anchor = labels( root )['NET']
+    ends = [ wire[0:2] for wire in wires( root ) ] + [ wire[2:4] for wire in wires( root ) ]
+    session.check( anchor != ( 101.6, 152.4 ), 'the group did not move' )
+    session.check( anchor in ends, 'the wire attached to the group was left behind: %s not in %s' % ( anchor, ends ) )
+
+
 SCENARIOS = {
     'drop_can_be_undone': drop_can_be_undone,
     'group_moves_whole': group_moves_whole,
     'member_leaves_group': member_leaves_group,
+    'group_keeps_wires': group_keeps_wires,
 }
 
 
