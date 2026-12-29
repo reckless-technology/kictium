@@ -99,6 +99,7 @@ using namespace std::placeholders;
 #include "via_type_choice.h"
 #include "router_status_view_item.h"
 #include "pns_block_dragger.h"
+#include "pns_diff_pair_placer.h"
 #include "pns_router.h"
 #include "pns_itemset.h"
 #include "pns_line.h"
@@ -2057,6 +2058,12 @@ void ROUTER_TOOL::performRouting( VECTOR2D aStartPosition )
     // iteration and its cost dominates at interactive frame rates.
     UI_UPDATE_INTERVAL_GUARD uiGuard( 200 );
 
+    auto isPairPartlyCommitted = [&]()
+    {
+        return m_router->Mode() == PNS::ROUTER_MODE::PNS_MODE_ROUTE_DIFF_PAIR
+               && static_cast<PNS::DIFF_PAIR_PLACER*>( m_router->Placer() )->HasFixedAnything();
+    };
+
     bool handsOverToPairTuner = false;
 
     m_routeNotice.clear();
@@ -2159,7 +2166,8 @@ void ROUTER_TOOL::performRouting( VECTOR2D aStartPosition )
         }
         else if( evt->IsAction( &PCB_ACTIONS::routerContinueFromEnd ) )
         {
-            bool needsAppend = m_router->Placer()->HasPlacedAnything();
+            // Asked before the route is committed, which ends the placer
+            bool needsAppend = m_router->Placer()->HasPlacedAnything() || isPairPartlyCommitted();
 
             if( m_router->ContinueFromEnd( &m_startItem ) )
             {
@@ -2200,6 +2208,11 @@ void ROUTER_TOOL::performRouting( VECTOR2D aStartPosition )
 
             if( m_router->FixRoute( m_endSnapPoint, m_endItem, false, forceCommit ) )
                 break;
+
+            // A pair is committed at each click: the commits that follow join the first, so that the whole route is one
+            // undo step, as a single track's is (#1137)
+            if( isPairPartlyCommitted() )
+                m_iface->SetCommitFlags( APPEND_UNDO );
 
             if( !m_router->IsPlacingVia() )
             {
