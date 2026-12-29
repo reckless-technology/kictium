@@ -1554,4 +1554,42 @@ BOOST_AUTO_TEST_CASE( DropKeepsParentOfDeletedAncestor )
 }
 
 
+// A renamed base symbol keeps its derived symbols attached to it: they are written naming the new parent
+BOOST_AUTO_TEST_CASE( RenamedBaseKeepsDerivedSymbols )
+{
+    wxString dir = wxFileName::CreateTempFileName( wxS( "kicad_test_" ) );
+    wxRemoveFile( dir );
+    wxFileName::Mkdir( dir );
+
+    wxString path = wxFileName( dir, wxS( "4xxx.kicad_sym" ) ).GetFullPath();
+    BOOST_REQUIRE( wxCopyFile( KI_TEST::GetEeschemaTestDataDir() + "/libs/4xxx.kicad_sym", path ) );
+
+    LIB_BUFFER libBuffer( wxS( "4xxx" ) );
+
+    {
+        IO_RELEASER<SCH_IO>      plugin( SCH_IO_MGR::FindPlugin( SCH_IO_MGR::SCH_KICAD ) );
+        std::vector<LIB_SYMBOL*> symbols;
+        plugin->EnumerateSymbolLib( symbols, path );
+        libBuffer.BufferOriginals( symbols );
+    }
+
+    std::shared_ptr<SYMBOL_BUFFER> base = libBuffer.GetBuffer( wxS( "4016" ) );
+    BOOST_REQUIRE( base );
+
+    renameBuffer( libBuffer, *base, wxS( "4016_Renamed" ) );
+
+    std::shared_ptr<SYMBOL_BUFFER> child = libBuffer.GetBuffer( wxS( "4066" ) );
+    BOOST_REQUIRE( child );
+
+    // What a copy of the derived symbol, for the clipboard or another library, is written from
+    STRING_FORMATTER formatter;
+    SCH_IO_KICAD_SEXPR::FormatLibSymbol( &child->GetSymbol(), formatter );
+
+    BOOST_CHECK_EQUAL( child->GetSymbol().GetParentName(), wxS( "4016_Renamed" ) );
+    BOOST_CHECK( formatter.GetString().find( "(extends \"4016_Renamed\")" ) != std::string::npos );
+
+    wxFileName::Rmdir( dir, wxPATH_RMDIR_RECURSIVE );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
