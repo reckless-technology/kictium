@@ -779,6 +779,13 @@ void DIALOG_PAGES_SETTINGS::OnWksFileSelection( wxCommandEvent& event [[maybe_un
     {
         fn.Assign( fileName );
         EMBEDDED_FILES::EMBEDDED_FILE* result = m_embeddedFiles->AddFile( fn, true );
+
+        if( !result )
+        {
+            DisplayErrorMessage( this, wxString::Format( _( "Error embedding drawing sheet '%s'." ), fileName ) );
+            return;
+        }
+
         shortFileName = result->GetLink();
         newEmbeddedName = result->name;
         fileName = m_embeddedFiles->GetTemporaryFileName( result->name ).GetFullPath();

@@ -432,4 +432,34 @@ BOOST_AUTO_TEST_CASE( AddFileReturnsTheStoredEntry )
 }
 
 
+BOOST_AUTO_TEST_CASE( AddFile_OverwritePreservesOnFailure )
+{
+    const wxString    path = wxFileName::CreateTempFileName( wxS( "kicad_qa_embed" ) );
+    const std::string original = "Original content that should be preserved";
+
+    {
+        wxFFileOutputStream out( path );
+        BOOST_REQUIRE( out.IsOk() );
+        out.Write( original.data(), original.size() );
+    }
+
+    EMBEDDED_FILES                 files;
+    const wxFileName               embedded( path );
+    EMBEDDED_FILES::EMBEDDED_FILE* first = files.AddFile( embedded, false );
+    BOOST_REQUIRE( first != nullptr );
+    const std::string originalHash = first->data_hash;
+
+    // Overwrite with a file of the same name that is not there
+    wxFileName missing( wxS( "/nonexistent/path/file.txt" ) );
+    missing.SetFullName( embedded.GetFullName() );
+    BOOST_CHECK( files.AddFile( missing, true ) == nullptr );
+
+    BOOST_CHECK_EQUAL( files.EmbeddedFileMap().size(), 1 );
+    BOOST_REQUIRE( files.HasFile( embedded.GetFullName() ) );
+    BOOST_CHECK_EQUAL( files.GetEmbeddedFile( embedded.GetFullName() )->data_hash, originalHash );
+
+    wxRemoveFile( path );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
