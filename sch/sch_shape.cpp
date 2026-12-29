@@ -692,6 +692,27 @@ void SCH_SHAPE::AddPoint( const VECTOR2I& aPosition )
 }
 
 
+void SCH_SHAPE::NormalizeClosedPolygon()
+{
+    if( GetShape() != SHAPE_T::POLY || GetPolyShape().OutlineCount() == 0 )
+        return;
+
+    // A shape with line endings is an open polyline, and closing it would drop them.
+    if( GetStartEnding().GetStyle() != LINE_ENDING_STYLE::NONE || GetEndEnding().GetStyle() != LINE_ENDING_STYLE::NONE )
+    {
+        return;
+    }
+
+    SHAPE_LINE_CHAIN& outline = GetPolyShape().Outline( 0 );
+
+    if( outline.PointCount() >= 4 && outline.CLastPoint() == outline.CPoint( 0 ) )
+    {
+        outline.Remove( outline.PointCount() - 1 );
+        outline.SetClosed( true );
+    }
+}
+
+
 bool SCH_SHAPE::operator==( const SCH_ITEM& aOther ) const
 {
     if( aOther.Type() != Type() )

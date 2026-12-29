@@ -372,6 +372,8 @@ namespace
         {
             for( const SOURCE_POINT& point : aGraphic.points )
                 shape->AddPoint( convert( point ) );
+
+            shape->NormalizeClosedPolygon();
         }
 
         shape->SetStroke( STROKE_PARAMS( toIU( aGraphic.strokeWidth ), lineStyle( aGraphic.lineStyle ) ) );

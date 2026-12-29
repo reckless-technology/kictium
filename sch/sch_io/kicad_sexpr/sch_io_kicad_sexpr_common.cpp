@@ -304,8 +304,17 @@ void formatPoly( OUTPUTFORMATTER* aFormatter, EDA_SHAPE* aPolyLine, bool aIsPriv
     }
     else
     {
-        for( const VECTOR2I& pt : aPolyLine->GetPolyShape().Outline( 0 ).CPoints() )
+        const SHAPE_LINE_CHAIN& outline = aPolySet.Outline( 0 );
+
+        for( const VECTOR2I& pt : outline.CPoints() )
             aFormatter->Print( "(xy %s)", formatIU( pt, aInvertY ).c_str() );
+
+        // The file says a polygon is closed by repeating its first point. A rule area is closed by its own token.
+        if( aPolyLine->AsEdaItem()->Type() != SCH_RULE_AREA_T && outline.IsClosed() && outline.PointCount() > 1
+            && outline.CPoint( -1 ) != outline.CPoint( 0 ) )
+        {
+            aFormatter->Print( "(xy %s)", formatIU( outline.CPoint( 0 ), aInvertY ).c_str() );
+        }
     }
 
     aFormatter->Print( ")" ); // Closes pts token

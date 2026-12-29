@@ -49,6 +49,9 @@
 #include <settings/settings_manager.h>
 #include <lib_symbol.h>
 #include <sch_file_versions.h>
+#include <sch_io/kicad_sexpr/sch_io_kicad_sexpr.h>
+#include <sch_io/kicad_sexpr/writers/sch_writer_v9.h>
+#include <sch_io/kicad_sexpr/writers/sch_writer_v10.h>
 #include <downgrade/sch_downgrade.h>
 #include <downgrade_target.h>
 #include <qa_utils/downgrade_oracle_utils.h>
@@ -81,6 +84,51 @@ BOOST_AUTO_TEST_CASE( LibSymbolJumperPinsDroppedForKicad9 )
     DowngradeLibSymbolInPlace( &sym, kicad9 );
 
     BOOST_CHECK( !sym.GetDuplicatePinNumbersAreJumpers() );
+}
+
+
+// KiCad 9 and 10 read a closed polygon by its first point repeated at the end, so the writers for them put it there.
+BOOST_AUTO_TEST_CASE( ClosedPolygonKeepsItsLastEdge )
+{
+    LIB_SYMBOL symbol( wxT( "ClosedPolygon" ) );
+    SCH_SHAPE* polygon = new SCH_SHAPE( SHAPE_T::POLY, LAYER_DEVICE );
+    polygon->AddPoint( VECTOR2I( 0, 0 ) );
+    polygon->AddPoint( VECTOR2I( 1000000, 0 ) );
+    polygon->AddPoint( VECTOR2I( 500000, 1000000 ) );
+    polygon->GetPolyShape().Outline( 0 ).SetClosed( true );
+    symbol.AddDrawItem( polygon, false );
+
+    for( int version : { 9, 10 } )
+    {
+        BOOST_TEST_CONTEXT( "KiCad " << version )
+        {
+            wxString path = wxFileName::CreateTempFileName( wxS( "kicad_qa_closed_polygon" ) );
+
+            if( version == 9 )
+                SCH_WRITER_V9().SaveSymbolLibrary( path, { &symbol } );
+            else
+                SCH_WRITER_V10().SaveSymbolLibrary( path, { &symbol } );
+
+            SCH_IO_KICAD_SEXPR reader;
+            LIB_SYMBOL*        loaded = reader.LoadSymbol( path, symbol.GetName() );
+            BOOST_REQUIRE( loaded );
+            int polygons = 0;
+
+            for( SCH_ITEM& item : loaded->GetDrawItems() )
+            {
+                if( item.Type() == SCH_SHAPE_T )
+                {
+                    SHAPE_POLY_SET& shape = static_cast<SCH_SHAPE&>( item ).GetPolyShape();
+                    BOOST_CHECK_EQUAL( shape.Outline( 0 ).PointCount(), 3 );
+                    BOOST_CHECK( shape.Outline( 0 ).IsClosed() );
+                    polygons++;
+                }
+            }
+
+            BOOST_CHECK_EQUAL( polygons, 1 );
+            wxRemoveFile( path );
+        }
+    }
 }
 
 
