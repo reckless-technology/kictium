@@ -24,6 +24,7 @@ Each case runs one scenario (--scenario), in an editor of its own:
 - `undo_picking`: `Ctrl+Z` before the track is picked, with a deleted line to undo: the line comes back, and the tracks
   can still be picked and spread.
 - `undo_spreading`: `Ctrl+Z` while the tracks are being spread does nothing; the spread goes on.
+- `fill`: `B` (fill all zones) while the tracks are being spread is refused; the spread goes on.
 """
 
 import os
@@ -46,7 +47,7 @@ LINE_POINT = ( 527, 256 )
 
 SEGMENT = re.compile( r'\(segment\s+\(start ([-\d.]+) ([-\d.]+)\)\s+\(end ([-\d.]+) ([-\d.]+)\)' )
 
-SCENARIOS = [ 'undo_picking', 'undo_spreading' ]
+SCENARIOS = [ 'undo_picking', 'undo_spreading', 'fill' ]
 
 
 def read_board( session ):
@@ -107,6 +108,8 @@ def case( session, arguments ):
 
     if scenario == 'undo_spreading':
         session.key( 'ctrl+z' )
+    elif scenario == 'fill':
+        session.key( 'b' )
 
     session.carry( SPREAD_TO, SPREAD_ON )
     alive( session, 'as the spread went on' )
@@ -124,6 +127,8 @@ def case( session, arguments ):
     elif scenario == 'undo_spreading':
         session.check( 'Dwgs.User' not in re.findall( r'\(gr_line.*?\(layer "([^"]+)"', text, re.S ),
                        'Ctrl+Z undid in the middle of the spread' )
+    elif scenario == 'fill':
+        session.check( '(filled_polygon' not in text, 'the zones were filled in the middle of the spread' )
 
 
 if __name__ == '__main__':
