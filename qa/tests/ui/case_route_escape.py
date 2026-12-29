@@ -28,7 +28,7 @@ Each case runs one scenario (--scenario), in an editor of its own:
   placed with two clicks and the pointer is put on the far pad, where loop removal would take the first track out. Esc
   keeps the first track, as the loop was never made.
 - `via_placed`, `via_on_cursor`: a via placed with a click stays, one only on the cursor does not.
-- `pair`: a differential pair keeps what was placed.
+- `pair`: a differential pair keeps what was placed, and one undo takes all of it away.
 - `tool`: starting another tool keeps what was placed.
 - `untouched`: Esc before any click, or after every placed segment was taken back, leaves the board unmodified.
 """
@@ -299,6 +299,10 @@ def pair( session ):
         session.check( 118.0 < reach < 123.5, '%s reaches x = %.2f, not the second click' % ( net, reach ) )
 
     check_tune( session, segments )
+
+    segments, _ = undo_once( session )
+    left = of_net( segments, 'DP+' ) + of_net( segments, 'DP-' )
+    session.check( not left, 'one undo left %r' % left )
 
 
 def tool( session ):

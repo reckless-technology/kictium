@@ -89,6 +89,9 @@ public:
     /// @copydoc PLACEMENT_ALGO::HasPlacedAnything()
     bool HasPlacedAnything() const override;
 
+    /// Whether a fix of this route has committed part of the pair to the board, as each one does.
+    bool HasFixedAnything() const { return m_hasFixedAnything; }
+
     /**
      * Enable/disable a via at the end of currently routed trace.
      */
