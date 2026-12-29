@@ -2978,10 +2978,8 @@ void PAD::ImportSettingsFrom( const PAD& aMasterPad )
 
     // copy also local settings:
     SetLocalClearance( aMasterPad.GetLocalClearance() );
-    SetLocalSolderMaskMargin( aMasterPad.GetLocalSolderMaskMargin() );
-    SetLocalSolderPasteMargin( aMasterPad.GetLocalSolderPasteMargin() );
-    SetLocalSolderPasteMarginRatio( aMasterPad.GetLocalSolderPasteMarginRatio() );
 
+    // The mask and paste margins came with the padstack, each side its own
     Padstack().ForEachUniqueLayer(
             [&]( PCB_LAYER_ID layer )
             {
