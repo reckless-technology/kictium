@@ -354,4 +354,14 @@ BOOST_AUTO_TEST_CASE( BrokenRuleExpressionsDoNotCompile )
 }
 
 
+BOOST_AUTO_TEST_CASE( AStrayArgumentListDoesNotCompile )
+{
+    for( const char* expression : { "1mm, 2mm", "A.Type == 'Via', 'Pad'", "(1mm, 2mm) == 1mm" } )
+    {
+        DRC_RULE_CONDITION condition( wxString::FromUTF8( expression ) );
+        BOOST_CHECK_MESSAGE( !condition.Compile( nullptr ), expression << " compiled" );
+    }
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()

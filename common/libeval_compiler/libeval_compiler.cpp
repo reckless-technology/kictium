@@ -1186,6 +1186,16 @@ bool COMPILER::generateUCode( UCODE* aCode, CONTEXT* aPreflightContext )
             break;
         }
 
+        case TR_ARG_LIST:
+            // A list which a function call consumed never gets here: a bare one would leave every operand on the
+            // evaluation stack
+            reportError( CST_CODEGEN, _( "Unexpected argument list outside a function call" ), node->srcPos );
+            node->SetUop( TR_UOP_PUSH_VALUE, 0.0, EDA_UNITS::UNSCALED );
+            node->leaf[0]->isVisited = true;
+            node->leaf[1]->isVisited = true;
+            node->isTerminal = true;
+            break;
+
         default:
             node->SetUop( node->op );
             node->isTerminal =
