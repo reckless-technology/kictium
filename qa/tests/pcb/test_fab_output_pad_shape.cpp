@@ -70,4 +70,25 @@ BOOST_AUTO_TEST_CASE( OvalPadWithEqualSidesIsRoundInTheNetlist )
 }
 
 
+BOOST_AUTO_TEST_CASE( TrianglePadIsFlashedInTheGerber )
+{
+    BOARD board;
+    addTrianglePad( board );
+
+    const std::string gerber = FAB_TEST::PlotGerber( board, F_Cu, true );
+
+    // The three corners about the pad's center, then the rotation
+    BOOST_CHECK_MESSAGE( gerber.find( "%AMOutline3P*" ) != std::string::npos, gerber );
+    BOOST_CHECK_MESSAGE( gerber.find( "Outline3P,-0.500000X-0.500000X0.500000X0.500000X0.500000X-0.500000X0.000000" )
+                                 != std::string::npos,
+                         gerber );
+    BOOST_CHECK( gerber.find( "X10000000Y-10000000D03*" ) != std::string::npos );
+
+    // A chamfered pad that is no triangle does not bring the triangle's macro with it
+    BOARD chamfered;
+    addTrianglePad( chamfered )->SetChamferRectRatio( PADSTACK::ALL_LAYERS, 0.25 );
+    BOOST_CHECK( FAB_TEST::PlotGerber( chamfered, F_Cu, true ).find( "Outline3P" ) == std::string::npos );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()

@@ -30,6 +30,7 @@
 #include <math/util.h> // for KiROUND
 #include <trigo.h>
 #include <wx/log.h>
+#include <algorithm>
 #include <cstdio>
 #include <fmt/format.h>
 
@@ -355,6 +356,16 @@ bool GERBER_PLOTTER::EndPlot()
 
                 if( m_hasApertureChamferedRect )
                 {
+                    // Only when used, so that a board without a triangular pad gives the same file as before
+                    if( std::any_of( m_apertures.begin(), m_apertures.end(),
+                                     []( const APERTURE& aAperture )
+                                     {
+                                         return aAperture.m_Type == APERTURE::APER_MACRO_OUTLINE3P;
+                                     } ) )
+                    {
+                        fmt::print( m_outputFile, APER_MACRO_OUTLINE3P_HEADER );
+                    }
+
                     fmt::print( m_outputFile, APER_MACRO_OUTLINE5P_HEADER );
                     fmt::print( m_outputFile, APER_MACRO_OUTLINE6P_HEADER );
                     fmt::print( m_outputFile, APER_MACRO_OUTLINE7P_HEADER );
@@ -695,6 +706,7 @@ void GERBER_PLOTTER::writeApertureList()
                           tool.m_Size.y * fscale, tool.m_Rotation.AsDegrees() );
             break;
 
+        case APERTURE::APER_MACRO_OUTLINE3P: // Aperture macro for triangular pads
         case APERTURE::APER_MACRO_OUTLINE4P: // Aperture macro for trapezoid pads
         case APERTURE::APER_MACRO_OUTLINE5P: // Aperture macro for chamfered rect pads
         case APERTURE::APER_MACRO_OUTLINE6P: // Aperture macro for chamfered rect pads
@@ -702,6 +714,7 @@ void GERBER_PLOTTER::writeApertureList()
         case APERTURE::APER_MACRO_OUTLINE8P: // Aperture macro for chamfered rect pads
             switch( tool.m_Type )
             {
+            case APERTURE::APER_MACRO_OUTLINE3P: fmt::print( m_outputFile, APER_MACRO_OUTLINE3P_NAME ); break;
             case APERTURE::APER_MACRO_OUTLINE4P: fmt::print( m_outputFile, APER_MACRO_OUTLINE4P_NAME ); break;
             case APERTURE::APER_MACRO_OUTLINE5P: fmt::print( m_outputFile, APER_MACRO_OUTLINE5P_NAME ); break;
             case APERTURE::APER_MACRO_OUTLINE6P: fmt::print( m_outputFile, APER_MACRO_OUTLINE6P_NAME ); break;
@@ -1607,12 +1620,18 @@ void GERBER_PLOTTER::FlashPadChamferRoundRect( const VECTOR2I& aShapePos, const 
     // Build the corner list
     const SHAPE_LINE_CHAIN& corners = outline.Outline( 0 );
 
-    // Generate the polygon (4 to 8 corners )
+    // Generate the polygon (3 to 8 corners )
     for( int ii = 0; ii < corners.PointCount(); ii++ )
         cornerList.emplace_back( corners.CPoint( ii ).x, corners.CPoint( ii ).y );
 
     switch( cornerList.size() )
     {
+    case 3:
+        m_hasApertureChamferedRect = true;
+        selectAperture( cornerList, aPadOrient, APERTURE::APER_MACRO_OUTLINE3P, gbr_metadata.GetApertureAttrib(),
+                        gbr_metadata.GetCustomAttribute() );
+        break;
+
     case 4:
         m_hasApertureOutline4P = true;
         selectAperture( cornerList, aPadOrient, APERTURE::APER_MACRO_OUTLINE4P, gbr_metadata.GetApertureAttrib(),
