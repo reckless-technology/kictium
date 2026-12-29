@@ -118,4 +118,79 @@ BOOST_AUTO_TEST_CASE( OdbViasOfDifferentPadstacksHaveDifferentGeometryNames )
 }
 
 
+/// A footprint with two SMD pads and, between them, a paste opening that has no copper and no number
+static void addPartWithPasteOpening( BOARD& aBoard )
+{
+    FOOTPRINT* footprint = new FOOTPRINT( &aBoard );
+    footprint->SetReference( wxT( "U1" ) );
+    footprint->SetFPID( LIB_ID( wxT( "lib" ), wxT( "part" ) ) );
+    aBoard.Add( footprint );
+
+    auto addPad = [&]( const wxString& aNumber, double aX, const LSET& aLayers )
+    {
+        PAD* pad = new PAD( footprint );
+        pad->SetNumber( aNumber );
+        pad->SetAttribute( PAD_ATTRIB::SMD );
+        pad->SetLayerSet( aLayers );
+        pad->SetSize( PADSTACK::ALL_LAYERS, VECTOR2I( pcbIUScale.mmToIU( 1 ), pcbIUScale.mmToIU( 1 ) ) );
+        pad->SetPosition( VECTOR2I( pcbIUScale.mmToIU( aX ), 0 ) );
+        footprint->Add( pad );
+    };
+
+    addPad( wxT( "1" ), 0.0, PAD::SMDMask() );
+    addPad( wxEmptyString, 2.0, LSET( { F_Paste } ) );
+    addPad( wxT( "2" ), 5.0, PAD::SMDMask() );
+}
+
+
+BOOST_AUTO_TEST_CASE( PasteOpeningIsNoPin )
+{
+    BOARD board;
+    addPartWithPasteOpening( board );
+
+    KI_TEST::SCOPED_TEMP_DIR    dir( wxT( "kicad_fab_odb" ) );
+    const std::filesystem::path root = ExportOdb( board, dir.Path() );
+
+    int  pins = 0;
+    bool isPitchFiveMm = false;
+
+    for( const std::filesystem::directory_entry& entry : std::filesystem::recursive_directory_iterator( root ) )
+    {
+        if( entry.path().filename() != "data" || entry.path().parent_path().filename() != "eda" )
+            continue;
+
+        for( const std::string& line : ReadLines( entry.path() ) )
+        {
+            const std::vector<std::string> fields = ReadLineFields( line );
+
+            if( line.rfind( "PIN ", 0 ) == 0 )
+                pins++;
+            else if( line.rfind( "PKG ", 0 ) == 0 && fields.size() > 2 )
+                isPitchFiveMm = std::stod( fields[2] ) > 4.99;
+        }
+    }
+
+    BOOST_CHECK_EQUAL( pins, 2 );
+    BOOST_CHECK( isPitchFiveMm );
+
+    // The opening is still on the paste layer
+    const wxString paste = ODB_PRODUCT( root ).LayerFile( wxS( "f.paste" ), wxS( "features" ) );
+    int            flashes = 0;
+
+    for( const std::string& line : ReadLines( std::filesystem::path( paste.ToStdString() ) ) )
+        flashes += line.rfind( "P ", 0 ) == 0 ? 1 : 0;
+
+    BOOST_CHECK_EQUAL( flashes, 3 );
+
+    const std::string xml = ipc2581( board );
+    size_t            pinElements = 0;
+
+    for( size_t at = xml.find( "<Pin number" ); at != std::string::npos; at = xml.find( "<Pin number", at + 1 ) )
+        pinElements++;
+
+    BOOST_CHECK_EQUAL( pinElements, 2 );
+    BOOST_CHECK( xml.find( "pin=\"PAD1\"" ) == std::string::npos );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
