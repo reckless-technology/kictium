@@ -239,6 +239,7 @@ kicad_add_ui_test( ui_board_lost_work_edit_then_remove case_board_lost_work.py -
 kicad_add_ui_test( ui_point_drag_pcb_table_cancel case_point_drag.py --editor pcb --scenario table_cancel )
 kicad_add_ui_test( ui_point_drag_pcb_add_corner case_point_drag.py --editor pcb --scenario add_corner )
 kicad_add_ui_test( ui_point_drag_pcb_delete case_point_drag.py --editor pcb --scenario delete )
+kicad_add_ui_test( ui_point_drag_sch_table_cancel case_point_drag.py --editor sch --scenario table_cancel )
 kicad_add_ui_test( ui_point_drag_sch_add_corner case_point_drag.py --editor sch --scenario add_corner )
 kicad_add_ui_test( ui_point_drag_sch_delete case_point_drag.py --editor sch --scenario delete )
 kicad_add_ui_test( ui_board_planning           case_board_planning.py )
