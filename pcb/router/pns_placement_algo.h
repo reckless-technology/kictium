@@ -77,6 +77,12 @@ public:
 
     virtual bool AbortPlacement() { return false; };
 
+    /**
+     * Drop what only the part of the route that is not fixed did to the node CommitPlacement() takes, such as a loop it
+     * would have removed, so that a route left with the pointer in hand commits what was fixed and no more (#1137).
+     */
+    virtual void DropUnfixedPart() {}
+
     virtual bool HasPlacedAnything() const { return false; }
 
     /**

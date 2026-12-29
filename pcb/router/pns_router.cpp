@@ -1368,10 +1368,10 @@ void ROUTER::BreakSegmentOrArc( ITEM* aItem, const VECTOR2I& aP )
 }
 
 
-void ROUTER::AbortPlacement()
+void ROUTER::DropUnfixedPart()
 {
     if( m_placer )
-        m_placer->AbortPlacement();
+        m_placer->DropUnfixedPart();
 }
 
 } // namespace PNS
