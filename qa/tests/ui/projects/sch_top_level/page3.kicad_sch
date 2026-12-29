@@ -1,0 +1,19 @@
+(kicad_sch
+	(version 20261113)
+	(generator "eeschema")
+	(generator_version "10.99")
+	(uuid "00000000-0000-0000-0000-0000000000a3")
+	(paper "A4")
+	(lib_symbols)
+	(text "PAGE3"
+		(exclude_from_sim no)
+		(at 177.8 165.1 0)
+		(effects
+			(font
+				(size 5.08 5.08)
+			)
+			(justify left bottom)
+		)
+		(uuid "00000000-0000-0000-0000-0000000000a3")
+	)
+)

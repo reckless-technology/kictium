@@ -137,6 +137,12 @@ public:
 
     const std::vector<TOP_LEVEL_SHEET_INFO>& GetTopLevelSheets() const { return m_topLevelSheets; }
 
+    /// The first listed top-level sheet that is on disk, as an absolute path, or empty when the list resolves to none
+    wxString FirstExistingTopLevelSheetFile() const;
+
+    /// The listed top-level sheet that aFilePath names, or nullptr if the list does not name it
+    const TOP_LEVEL_SHEET_INFO* FindTopLevelSheet( const wxString& aFilePath ) const;
+
     /// True when the last read of the file replaced a top-level sheet list held from before it
     bool TopLevelSheetsChangedOnLoad() const { return m_topLevelSheetsChanged; }
 

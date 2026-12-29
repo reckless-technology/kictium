@@ -36,6 +36,7 @@
 #include <vector>
 #include <wx/dcclient.h>
 
+#include <project/project_file.h>
 #include <wildcards_and_files_ext.h>
 #include <widgets/std_bitmap_button.h>
 #include <widgets/wx_grid.h>
@@ -927,6 +928,11 @@ void PANEL_JOBSET::EnsurePcbSchFramesOpen()
 
         wxFileName schFn = project.GetProjectFullName();
         schFn.SetExt( FILEEXT::KiCadSchematicFileExtension );
+
+        wxString firstSheet = project.GetProjectFile().FirstExistingTopLevelSheetFile();
+
+        if( !firstSheet.IsEmpty() )
+            schFn = firstSheet;
 
         wxEventBlocker blocker( this );
 

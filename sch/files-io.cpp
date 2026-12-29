@@ -263,8 +263,12 @@ bool SCH_EDIT_FRAME::OpenProjectFiles( const std::vector<wxString>& aFileSet, in
     WX_STRING_REPORTER       loadReporter;
     LOAD_INFO_REPORTER_SCOPE loadReporterScope( &loadReporter );
 
-    // A revert reloads the open project, whose first top-level sheet need not share its name
-    bool differentProject = !( aCtl & KICTL_REVERT ) && pro.GetFullPath() != Prj().GetProjectFullName();
+    // The open project owns a file it lists that has no project file of its own.  So does a revert, which reloads the
+    // open project, whose first top-level sheet need not share its name.
+    bool ownedByOpenProject = !is_new && !pro.Exists() && Prj().GetProjectFile().FindTopLevelSheet( fullFileName );
+
+    bool differentProject =
+            !( aCtl & KICTL_REVERT ) && pro.GetFullPath() != Prj().GetProjectFullName() && !ownedByOpenProject;
 
     // This is for handling standalone mode schematic changes
     if( differentProject )
@@ -405,7 +409,9 @@ bool SCH_EDIT_FRAME::OpenProjectFiles( const std::vector<wxString>& aFileSet, in
 
                         if( !wxFileName::FileExists( sheetPath ) )
                         {
-                            wxLogWarning( wxT( "Top-level sheet file not found: %s" ), sheetPath );
+                            loadReporter.Report(
+                                    wxString::Format( _( "Top-level sheet file '%s' not found." ), sheetPath ),
+                                    RPT_SEVERITY_WARNING );
                             continue;
                         }
 
@@ -889,6 +895,31 @@ bool SCH_EDIT_FRAME::OpenProjectFiles( const std::vector<wxString>& aFileSet, in
         m_infoBar->AddCloseButton();
         m_infoBar->ShowMessage( _( "Schematic is read only." ), wxICON_WARNING,
                                 WX_INFOBAR::MESSAGE_TYPE::OUTDATED_SAVE );
+    }
+    else if( !m_infoBar->IsShown() )
+    {
+        // Saving rewrites the list from the sheets that loaded.  The type clears this on a save.
+        std::vector<TOP_LEVEL_SHEET_INFO> unresolved = Schematic().UnresolvedTopLevelSheets();
+
+        if( !unresolved.empty() )
+        {
+            if( unresolved.size() == 1 )
+            {
+                msg.Printf( _( "The project lists a top-level sheet, '%s', that was not loaded.  Saving the project "
+                               "will drop it from the list." ),
+                            unresolved.front().filename );
+            }
+            else
+            {
+                msg.Printf( _( "The project lists %zu top-level sheets that were not loaded.  Saving the project will "
+                               "drop them from the list." ),
+                            unresolved.size() );
+            }
+
+            m_infoBar->RemoveAllButtons();
+            m_infoBar->AddCloseButton();
+            m_infoBar->ShowMessage( msg, wxICON_WARNING, WX_INFOBAR::MESSAGE_TYPE::OUTDATED_SAVE );
+        }
     }
 
 #ifdef PROFILE

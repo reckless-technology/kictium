@@ -810,6 +810,44 @@ bool PROJECT_FILE::MigrateFromLegacy( wxConfigBase* aCfg )
 }
 
 
+wxString PROJECT_FILE::FirstExistingTopLevelSheetFile() const
+{
+    if( !m_project )
+        return wxString();
+
+    for( const TOP_LEVEL_SHEET_INFO& info : m_topLevelSheets )
+    {
+        wxFileName sheetFile( info.filename );
+        sheetFile.MakeAbsolute( m_project->GetProjectPath() );
+
+        if( sheetFile.FileExists() )
+            return sheetFile.GetFullPath();
+    }
+
+    return wxString();
+}
+
+
+const TOP_LEVEL_SHEET_INFO* PROJECT_FILE::FindTopLevelSheet( const wxString& aFilePath ) const
+{
+    if( !m_project || aFilePath.IsEmpty() )
+        return nullptr;
+
+    wxFileName file( aFilePath );
+
+    for( const TOP_LEVEL_SHEET_INFO& info : m_topLevelSheets )
+    {
+        wxFileName sheetFile( info.filename );
+        sheetFile.MakeAbsolute( m_project->GetProjectPath() );
+
+        if( sheetFile.SameAs( file ) )
+            return &info;
+    }
+
+    return nullptr;
+}
+
+
 bool PROJECT_FILE::LoadFromFile( const wxString& aDirectory )
 {
     std::vector<TOP_LEVEL_SHEET_INFO> previousSheets = m_topLevelSheets;
