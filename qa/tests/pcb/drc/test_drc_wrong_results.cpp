@@ -312,4 +312,26 @@ BOOST_AUTO_TEST_CASE( LayerRulesReachThroughViasAndPads )
 }
 
 
+BOOST_AUTO_TEST_CASE( EnclosedByAreaLooksAtTheLayerAsked )
+{
+    SMALL_BOARD   b;
+    NETINFO_ITEM* net = b.Net( wxS( "A" ) );
+    PCB_VIA*      via = b.Via( net, at( 5, 5 ), 0.6, 0.3 );
+
+    ZONE* area = new ZONE( b.board.get() );
+    area->SetIsRuleArea( true );
+    area->SetZoneName( wxS( "frontArea" ) );
+    area->SetLayer( F_Cu );
+    std::vector<VECTOR2I> corners = { at( 0, 0 ), at( 10, 0 ), at( 10, 10 ), at( 0, 10 ) };
+    area->AddPolygon( corners );
+    b.board->Add( area );
+
+    DRC_RULE_CONDITION condition( wxS( "A.enclosedByArea('frontArea')" ) );
+
+    BOOST_REQUIRE( condition.Compile( nullptr ) );
+    BOOST_CHECK( condition.EvaluateFor( via, nullptr, 0, F_Cu ) );
+    BOOST_CHECK( !condition.EvaluateFor( via, nullptr, 0, B_Cu ) );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
