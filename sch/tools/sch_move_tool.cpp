@@ -79,6 +79,32 @@ static bool isGraphicItemForDrop( const SCH_ITEM* aItem )
 }
 
 
+/// The selected items and, for each selected group, everything in it: what a drop on a sheet takes along
+static std::vector<SCH_ITEM*> collectDropItems( const SCH_SELECTION& aSelection )
+{
+    std::vector<SCH_ITEM*> items;
+
+    for( EDA_ITEM* edaItem : aSelection )
+    {
+        SCH_ITEM* schItem = static_cast<SCH_ITEM*>( edaItem );
+
+        items.push_back( schItem );
+
+        if( schItem->Type() == SCH_GROUP_T )
+        {
+            schItem->RunOnChildren(
+                    [&]( SCH_ITEM* aChild )
+                    {
+                        items.push_back( aChild );
+                    },
+                    RECURSE_MODE::RECURSE );
+        }
+    }
+
+    return items;
+}
+
+
 // Distance of a point along a sheet border, clockwise from the top-left corner.
 static long long sheetBorderArc( const SCH_SHEET* aSheet, SHEET_SIDE aSide, const VECTOR2I& aPos )
 {
@@ -1169,16 +1195,14 @@ void SCH_MOVE_TOOL::refreshSelectionTraits( const SCH_SELECTION& aSelection, boo
     aHasGraphicItems = false;
     aHasNonGraphicItems = false;
 
-    for( EDA_ITEM* edaItem : aSelection )
+    for( SCH_ITEM* schItem : collectDropItems( aSelection ) )
     {
-        SCH_ITEM* schItem = static_cast<SCH_ITEM*>( edaItem );
-
         if( schItem->Type() == SCH_SHEET_PIN_T )
             aHasSheetPins = true;
 
         if( isGraphicItemForDrop( schItem ) )
             aHasGraphicItems = true;
-        else if( schItem->Type() != SCH_SHEET_T )
+        else if( schItem->Type() != SCH_SHEET_T && schItem->Type() != SCH_GROUP_T )
             aHasNonGraphicItems = true;
     }
 
@@ -1485,8 +1509,10 @@ void SCH_MOVE_TOOL::startMoveOperation( SCH_SELECTION& aSelection, SCH_COMMIT* a
 SCH_SHEET* SCH_MOVE_TOOL::findTargetSheet( const SCH_SELECTION& aSelection, const VECTOR2I& aCursorPos,
                                            bool aHasSheetPins, bool aIsGraphicsOnly, bool aCtrlDown )
 {
+    std::vector<SCH_ITEM*> dropItems = collectDropItems( aSelection );
+
     // Fields are children of their parent item and must not be dropped into a sheet
-    for( EDA_ITEM* it : aSelection )
+    for( SCH_ITEM* it : dropItems )
     {
         if( it->Type() == SCH_FIELD_T )
             return nullptr;
@@ -1495,19 +1521,17 @@ SCH_SHEET* SCH_MOVE_TOOL::findTargetSheet( const SCH_SELECTION& aSelection, cons
     // Determine potential target sheet
     SCH_SHEET* sheet = dynamic_cast<SCH_SHEET*>( m_frame->GetScreen()->GetItem( aCursorPos, 0, SCH_SHEET_T ) );
 
-    if( sheet && ( sheet->IsSelected() || sheet->HasFlag( IS_MOVING ) ) )
-        sheet = nullptr; // Never target a selected sheet
+    // Don't target a moving sheet
+    if( sheet && ( sheet->IsSelected() || sheet->HasFlag( IS_MOVING ) || sheet->HasSelectedAncestorGroup() ) )
+        sheet = nullptr;
 
     if( !sheet )
     {
         // Build current selection bounding box in its (already moved) position
         BOX2I selBBox;
 
-        for( EDA_ITEM* it : aSelection )
-        {
-            if( SCH_ITEM* schIt = dynamic_cast<SCH_ITEM*>( it ) )
-                selBBox.Merge( schIt->GetBoundingBox() );
-        }
+        for( SCH_ITEM* it : dropItems )
+            selBBox.Merge( it->GetBoundingBox() );
 
         if( selBBox.GetWidth() > 0 && selBBox.GetHeight() > 0 )
         {
@@ -1519,8 +1543,11 @@ SCH_SHEET* SCH_MOVE_TOOL::findTargetSheet( const SCH_SELECTION& aSelection, cons
             {
                 SCH_SHEET* candidate = static_cast<SCH_SHEET*>( it );
 
-                if( candidate->IsSelected() || candidate->IsTopLevelSheet() || candidate->HasFlag( IS_MOVING ) )
+                if( candidate->IsSelected() || candidate->IsTopLevelSheet() || candidate->HasFlag( IS_MOVING )
+                    || candidate->HasSelectedAncestorGroup() )
+                {
                     continue;
+                }
 
                 BOX2I body = candidate->GetBodyBoundingBox();
 
@@ -1537,13 +1564,8 @@ SCH_SHEET* SCH_MOVE_TOOL::findTargetSheet( const SCH_SELECTION& aSelection, cons
     // This indicates the user is trying to connect to the pin, not drop into the sheet.
     if( sheet )
     {
-        for( EDA_ITEM* it : aSelection )
+        for( SCH_ITEM* schItem : dropItems )
         {
-            SCH_ITEM* schItem = dynamic_cast<SCH_ITEM*>( it );
-
-            if( !schItem )
-                continue;
-
             for( const VECTOR2I& pt : schItem->GetConnectionPoints() )
             {
                 if( sheet->GetPin( pt ) )
@@ -1580,7 +1602,7 @@ bool SCH_MOVE_TOOL::dropWouldRecurse( const SCH_SELECTION& aSelection, const SCH
 
     std::vector<SCH_SHEET*> movedSheets;
 
-    for( EDA_ITEM* item : aSelection )
+    for( SCH_ITEM* item : collectDropItems( aSelection ) )
     {
         if( item->Type() == SCH_SHEET_T )
             movedSheets.push_back( static_cast<SCH_SHEET*>( item ) );
@@ -2242,23 +2264,55 @@ void SCH_MOVE_TOOL::moveSelectionToSheet( SCH_SELECTION& aSelection, SCH_SHEET* 
         SCH_ITEM* schItem = static_cast<SCH_ITEM*>( item );
 
         // The destination sheet gets a copy and the undo list keeps the original, which it owns: it must not hold
-        // the item that lives on, nor one already moved to the other sheet's coordinates
-        SCH_ITEM* relocated = static_cast<SCH_ITEM*>( schItem->Clone() );
-        relocated->ClearFlags();
+        // the item that lives on, nor one already moved to the other sheet's coordinates.  A group takes its members.
+        std::vector<SCH_ITEM*> originals = { schItem };
+        std::vector<SCH_ITEM*> copies;
+        SCH_ITEM*              relocated = nullptr;
 
-        // Remove from current screen and view manually
-        m_frame->RemoveFromScreen( schItem, srcScreen );
+        if( schItem->Type() == SCH_GROUP_T )
+        {
+            relocated = static_cast<SCH_GROUP*>( schItem )->DeepClone();
 
-        // Move the item
+            schItem->RunOnChildren(
+                    [&]( SCH_ITEM* aChild )
+                    {
+                        originals.push_back( aChild );
+                    },
+                    RECURSE_MODE::RECURSE );
+
+            relocated->RunOnChildren(
+                    [&]( SCH_ITEM* aChild )
+                    {
+                        copies.push_back( aChild );
+                    },
+                    RECURSE_MODE::RECURSE );
+        }
+        else
+        {
+            relocated = static_cast<SCH_ITEM*>( schItem->Clone() );
+        }
+
+        copies.push_back( relocated );
+
+        for( SCH_ITEM* copy : copies )
+            copy->ClearFlags();
+
+        // Moving a group moves its members
         relocated->Move( offset );
 
-        // Add to destination screen manually (won't add to view since it's not current)
-        destScreen->Append( relocated );
+        // The removal keeps where an item was before the move, so that undo puts it back there.  Removals and
+        // additions are recorded as done, to bypass automatic screen/view operations
+        for( SCH_ITEM* original : originals )
+        {
+            m_frame->RemoveFromScreen( original, srcScreen );
+            aCommit->RemovedForCleanup( original, srcScreen );
+        }
 
-        // The removal keeps where the item was before the move, so that undo puts it back there.  Both are recorded
-        // as done, to bypass automatic screen/view operations
-        aCommit->RemovedForCleanup( schItem, srcScreen );
-        aCommit->Stage( relocated, CHT_ADD | CHT_DONE, destScreen );
+        for( SCH_ITEM* copy : copies )
+        {
+            destScreen->Append( copy );
+            aCommit->Stage( copy, CHT_ADD | CHT_DONE, destScreen );
+        }
     }
 }
 
