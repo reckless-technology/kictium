@@ -286,11 +286,14 @@ bool SHOVE::shoveLineFromLoneVia( const LINE& aCurLine, const LINE& aObstacleLin
     int        obstacleLineWidth = aObstacleLine.Width();
     const VIA& via = aCurLine.Via();
     int        clearance = getClearance( &via, &aObstacleLine );
-    HOLE*      viaHole = via.Hole();
-    int        holeClearance = getClearance( viaHole, &aObstacleLine );
 
-    if( holeClearance + via.Drill() / 2 > clearance + via.Diameter( aObstacleLine.Layer() ) / 2 )
-        clearance = holeClearance + via.Drill() / 2 - via.Diameter( aObstacleLine.Layer() ) / 2;
+    if( via.HasHole() )
+    {
+        int holeClearance = getClearance( via.Hole(), &aObstacleLine );
+
+        if( holeClearance + via.Drill() / 2 > clearance + via.Diameter( aObstacleLine.Layer() ) / 2 )
+            clearance = holeClearance + via.Drill() / 2 - via.Diameter( aObstacleLine.Layer() ) / 2;
+    }
 
     SHAPE_LINE_CHAIN hull = aCurLine.Via().Hull( clearance, obstacleLineWidth, aCurLine.Layer() );
     SHAPE_LINE_CHAIN path_cw;
@@ -610,13 +613,14 @@ bool SHOVE::ShoveObstacleLine( const LINE& aCurLine, const LINE& aObstacleLine, 
             {
                 const VIA& via = aCurLine.Via();
                 int        viaClearance = getClearance( &via, &obstacleLine );
-                HOLE*      viaHole = via.Hole();
-                int        holeClearance = getClearance( viaHole, &obstacleLine );
                 int        layer = aObstacleLine.Layer();
 
-                if( holeClearance + via.Drill() / 2 > viaClearance + via.Diameter( layer ) / 2 )
+                if( via.HasHole() )
                 {
-                    viaClearance = holeClearance + via.Drill() / 2 - via.Diameter( layer ) / 2;
+                    int holeClearance = getClearance( via.Hole(), &obstacleLine );
+
+                    if( holeClearance + via.Drill() / 2 > viaClearance + via.Diameter( layer ) / 2 )
+                        viaClearance = holeClearance + via.Drill() / 2 - via.Diameter( layer ) / 2;
                 }
 
                 hulls.push_back( aCurLine.Via().Hull( viaClearance, obstacleLineWidth, layer ) );
@@ -1283,8 +1287,10 @@ SHOVE::SHOVE_STATUS SHOVE::onCollidingVia( ITEM* aCurrent, VIA* aObstacleVia, OB
         PNS_DBG( Dbg(), Message, wxT( "collidee-is-hole" ) );
         solidCollision = aCurrent->Shape( -1 )->Collide( aObstacleVia->Shape( -1 ), clearance, &mtvSolid );
 
-        if( const HOLE* viaHole = aObstacleVia->Hole() )
+        if( aObstacleVia->HasHole() )
         {
+            const HOLE* viaHole = aObstacleVia->Hole();
+
             VECTOR2I mtvHole;
             int      holeToHoleClearance = getClearance( aCurrent, viaHole );
 

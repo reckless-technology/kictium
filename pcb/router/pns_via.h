@@ -316,7 +316,8 @@ public:
         m_hole->SetLayers( m_holeLayers );
     }
 
-    virtual bool  HasHole() const override { return true; }
+    /// A virtual via has no hole: it stands for a joint of tracks.  So do its copies, which the shove puts in the node
+    virtual bool  HasHole() const override { return !m_isVirtual; }
     virtual HOLE* Hole() const override { return m_hole; }
 
     virtual const std::string Format() const override;
@@ -352,8 +353,6 @@ public:
     {
         m_isVirtual = true;
     }
-
-    bool HasHole() const override { return false; }
 };
 
 } // namespace PNS

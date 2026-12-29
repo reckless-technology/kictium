@@ -82,6 +82,7 @@ PNS::NET_HANDLE testNet()
 
 constexpr double TRACK_WIDTH_MM = 0.25;
 constexpr double CLEARANCE_MM = 0.2;
+constexpr double HOLE_CLEARANCE_MM = 0.25; ///< a new board's
 
 
 std::unique_ptr<PNS::SEGMENT> segment( const VECTOR2I& aStart, const VECTOR2I& aEnd, bool aIsLocked = false )
@@ -170,7 +171,8 @@ void checkLockedMiddle( bool aIsArc )
  */
 struct T_JUNCTION_FIXTURE
 {
-    explicit T_JUNCTION_FIXTURE( bool aIsArcStem, double aLeftWidth = TRACK_WIDTH_MM, bool aIsStemLocked = false ) :
+    explicit T_JUNCTION_FIXTURE( bool aIsArcStem, double aLeftWidth = TRACK_WIDTH_MM, bool aIsStemLocked = false,
+                                 double aHoleClearance = HOLE_CLEARANCE_MM ) :
             m_settings( nullptr, "" )
     {
         m_board.SetCopperLayerCount( 2 );
@@ -181,6 +183,8 @@ struct T_JUNCTION_FIXTURE
             bds.m_NetSettings = std::make_shared<NET_SETTINGS>( nullptr, "" );
 
         bds.m_NetSettings->GetDefaultNetclass()->SetClearance( mm( CLEARANCE_MM ) );
+
+        bds.m_HoleClearance = mm( aHoleClearance );
 
         m_rulesFile = wxFileName( wxFileName::GetTempDir(), wxS( "pns_virtual_vias.kicad_dru" ) );
 
@@ -558,6 +562,38 @@ void checkLockedJunction( bool aDoesShoveVias )
         }
     }
 }
+/**
+ * A shoved T has no hole, whatever the board's hole clearance: net B pushed past it leaves the junction at copper
+ * clearance, where a push that far needs it, and no further.
+ */
+void checkPushedJunctionHasNoHole( double aHoleClearance, double aLeftWidth, double aTarget )
+{
+    T_JUNCTION_FIXTURE fixture( false, aLeftWidth, false, aHoleClearance );
+    checkPushedJunction( fixture, aTarget );
+
+    std::map<std::pair<int, int>, int> tracksAt;
+
+    for( const auto& [start, end] : fixture.ends( fixture.m_netA ) )
+    {
+        tracksAt[{ start.x, start.y }]++;
+        tracksAt[{ end.x, end.y }]++;
+    }
+
+    int junctionCount = 0;
+
+    for( const auto& [point, count] : tracksAt )
+    {
+        if( count != 3 )
+            continue;
+
+        junctionCount++;
+        // Half of the wider track and of net B's, and the copper clearance, to within a micrometer
+        const int expected = mm( ( aLeftWidth + TRACK_WIDTH_MM ) / 2 + CLEARANCE_MM );
+        BOOST_CHECK_LE( std::abs( point.second - mm( aTarget ) - expected ), 1000 );
+    }
+
+    BOOST_CHECK_EQUAL( junctionCount, 1 );
+}
 } // namespace
 
 
@@ -592,6 +628,25 @@ BOOST_AUTO_TEST_CASE( ALockedTJunctionHoldsAgainstAPush )
 {
     checkLockedJunction( true );
     checkLockedJunction( false );
+}
+
+
+BOOST_AUTO_TEST_CASE( AShovedTJunctionHasNoHole )
+{
+    for( double holeClearance : { HOLE_CLEARANCE_MM, 0.5 } )
+    {
+        for( double width : { TRACK_WIDTH_MM, 0.3 } )
+        {
+            for( double target : { 20.5, 22.0 } )
+            {
+                BOOST_TEST_CONTEXT( "hole clearance " << holeClearance << ", left track " << width
+                                                      << " mm wide, pushed to y = " << target )
+                {
+                    checkPushedJunctionHasNoHole( holeClearance, width, target );
+                }
+            }
+        }
+    }
 }
 
 
