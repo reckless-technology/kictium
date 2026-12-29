@@ -1,0 +1,268 @@
+/*
+ * This program source code file is part of Kictium, a free EDA CAD application derived from KiCad.
+ *
+ * Copyright Reckless Technology.
+ *
+ * This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public
+ * License as published by the Free Software Foundation, version 3 of the License.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied
+ * warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+ * details.
+ *
+ * You should have received a copy of the GNU General Public License along with this program.  If not, see
+ * <https://www.gnu.org/licenses/>.
+ *
+ * SPDX-License-Identifier: GPL-3.0-only
+ */
+
+/**
+ * @file test_drc_wrong_results.cpp
+ *
+ * Small boards on which the design rules check once missed an error, reported a false one or answered differently
+ * from one run to the next (#1171).
+ */
+
+#include <qa_utils/file_utils.h>
+#include <qa_utils/wx_utils/unit_test_utils.h>
+#include <pcb_utils/board_file_utils.h>
+#include <pcb_utils/board_test_utils.h>
+
+#include <algorithm>
+#include <fstream>
+#include <memory>
+#include <string>
+#include <vector>
+
+#include <board.h>
+#include <board_design_settings.h>
+#include <cli/exit_codes.h>
+#include <drc/drc_creepage_engine.h>
+#include <drc/drc_engine.h>
+#include <drc/drc_item.h>
+#include <drc/drc_rule_condition.h>
+#include <footprint.h>
+#include <footprint_utils.h>
+#include <jobs/job_pcb_drc.h>
+#include <ki_exception.h>
+#include <netinfo.h>
+#include <pad.h>
+#include <pcb_marker.h>
+#include <pcb_shape.h>
+#include <pcb_track.h>
+#include <pcbnew_jobs_handler.h>
+#include <reporter.h>
+#include <settings/settings_manager.h>
+#include <zone.h>
+
+
+namespace
+{
+
+int mm( double aValue )
+{
+    return pcbIUScale.mmToIU( aValue );
+}
+
+
+VECTOR2I at( double aX, double aY )
+{
+    return VECTOR2I( mm( aX ), mm( aY ) );
+}
+
+
+struct FOUND
+{
+    int               code = 0;
+    std::vector<KIID> ids;
+    int               layer = 0;
+    VECTOR2I          position;
+
+    bool Names( const BOARD_ITEM* aItem ) const { return std::count( ids.begin(), ids.end(), aItem->m_Uuid ) > 0; }
+};
+
+
+/// A board built in code, checked against its board setup and the given custom rules
+struct SMALL_BOARD
+{
+    explicit SMALL_BOARD( int aCopperLayers = 2 )
+    {
+        board = std::make_unique<BOARD>();
+        board->SetCopperLayerCount( aCopperLayers );
+        board->SetEnabledLayers( board->GetEnabledLayers() | LSET::AllCuMask( aCopperLayers ) );
+    }
+
+    NETINFO_ITEM* Net( const wxString& aName )
+    {
+        NETINFO_ITEM* net = new NETINFO_ITEM( board.get(), aName, static_cast<int>( board->GetNetCount() ) );
+        board->Add( net );
+        return net;
+    }
+
+    PCB_TRACK* Track( NETINFO_ITEM* aNet, const VECTOR2I& aStart, const VECTOR2I& aEnd, double aWidth,
+                      PCB_LAYER_ID aLayer = F_Cu )
+    {
+        PCB_TRACK* track = new PCB_TRACK( board.get() );
+        track->SetLayer( aLayer );
+        track->SetStart( aStart );
+        track->SetEnd( aEnd );
+        track->SetWidth( mm( aWidth ) );
+        track->SetNet( aNet );
+        board->Add( track );
+        return track;
+    }
+
+    PCB_VIA* Via( NETINFO_ITEM* aNet, const VECTOR2I& aPosition, double aWidth, double aDrill )
+    {
+        PCB_VIA* via = new PCB_VIA( board.get() );
+        via->SetViaType( VIATYPE::THROUGH );
+        via->SetPosition( aPosition );
+        via->SetWidth( PADSTACK::ALL_LAYERS, mm( aWidth ) );
+        via->SetDrill( mm( aDrill ) );
+        via->SetNet( aNet );
+        board->Add( via );
+        return via;
+    }
+
+    FOOTPRINT* Footprint( const VECTOR2I& aPosition )
+    {
+        FOOTPRINT* footprint = new FOOTPRINT( board.get() );
+        footprint->SetPosition( aPosition );
+        board->Add( footprint );
+        return footprint;
+    }
+
+    /// A round pad: through hole with a drill, on the front copper only without one
+    PAD* Pad( NETINFO_ITEM* aNet, const VECTOR2I& aPosition, double aSize, double aDrill,
+              const wxString& aNumber = wxS( "1" ) )
+    {
+        FOOTPRINT* footprint = Footprint( aPosition );
+        PAD*       pad = new PAD( footprint );
+        pad->SetPadstackMode( PADSTACK::MODE::NORMAL );
+        pad->SetNumber( aNumber );
+        pad->SetShape( PADSTACK::ALL_LAYERS, PAD_SHAPE::CIRCLE );
+        pad->SetSize( PADSTACK::ALL_LAYERS, at( aSize, aSize ) );
+
+        if( aDrill > 0 )
+        {
+            pad->SetAttribute( PAD_ATTRIB::PTH );
+            pad->SetLayerSet( PAD::PTHMask() );
+            pad->SetDrillSize( at( aDrill, aDrill ) );
+        }
+        else
+        {
+            pad->SetAttribute( PAD_ATTRIB::SMD );
+            pad->SetLayerSet( PAD::SMDMask() );
+        }
+
+        pad->SetPosition( aPosition );
+        pad->SetNet( aNet );
+        footprint->Add( pad );
+        return pad;
+    }
+
+    /// Checks the board against the rules, the version line not included, and returns what it reports
+    std::vector<FOUND> Check( const std::string& aRules = std::string() )
+    {
+        KI_TEST::SCOPED_TEMP_DIR    directory( "drc_wrong_results" );
+        const std::filesystem::path path = directory.Path() / "rules.kicad_dru";
+
+        std::ofstream( path ) << "(version 1)\n" << aRules << "\n";
+
+        BOARD_DESIGN_SETTINGS& settings = board->GetDesignSettings();
+
+        if( !settings.m_DRCEngine )
+            settings.m_DRCEngine = std::make_shared<DRC_ENGINE>( board.get(), &settings );
+
+        board->BuildConnectivity();
+
+        settings.m_DRCEngine->InitEngine( wxFileName( KI_TEST::ToWxPath( path ) ) );
+
+        std::vector<FOUND> found;
+
+        settings.m_DRCEngine->SetViolationHandler(
+                [&]( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPosition, int aLayer,
+                     const std::function<void( PCB_MARKER* )>& )
+                {
+                    found.push_back( { aItem->GetErrorCode(), aItem->GetIDs(), aLayer, aPosition } );
+                } );
+
+        settings.m_DRCEngine->RunTests( EDA_UNITS::MM, true, false );
+        settings.m_DRCEngine->ClearViolationHandler();
+        return found;
+    }
+
+    std::unique_ptr<BOARD> board;
+};
+
+
+int count( const std::vector<FOUND>& aFound, int aCode, const BOARD_ITEM* aItem, const BOARD_ITEM* aOther = nullptr )
+{
+    return static_cast<int>( std::count_if( aFound.begin(), aFound.end(),
+                                            [&]( const FOUND& aViolation )
+                                            {
+                                                return aViolation.code == aCode && aViolation.Names( aItem )
+                                                       && ( !aOther || aViolation.Names( aOther ) );
+                                            } ) );
+}
+
+} // namespace
+
+
+BOOST_AUTO_TEST_SUITE( DrcWrongResults )
+
+
+BOOST_AUTO_TEST_CASE( ZoneFillNestedInAnotherNetsFill )
+{
+    SMALL_BOARD   b;
+    NETINFO_ITEM* ground = b.Net( wxS( "GND" ) );
+    NETINFO_ITEM* power = b.Net( wxS( "PWR" ) );
+
+    auto square = []( double aLow, double aHigh, SHAPE_POLY_SET& aPoly )
+    {
+        aPoly.NewOutline();
+        aPoly.Append( at( aLow, aLow ) );
+        aPoly.Append( at( aHigh, aLow ) );
+        aPoly.Append( at( aHigh, aHigh ) );
+        aPoly.Append( at( aLow, aHigh ) );
+    };
+
+    auto zone = [&]( NETINFO_ITEM* aNet, double aLow, double aHigh, const SHAPE_POLY_SET& aFill )
+    {
+        ZONE* added = new ZONE( b.board.get() );
+        added->SetLayer( F_Cu );
+        added->SetNet( aNet );
+        std::vector<VECTOR2I> corners = { at( aLow, aLow ), at( aHigh, aLow ), at( aHigh, aHigh ), at( aLow, aHigh ) };
+        added->AddPolygon( corners );
+        added->SetFilledPolysList( F_Cu, aFill );
+        added->SetIsFilled( true );
+        added->SetNeedRefill( false );
+        b.board->Add( added );
+        return added;
+    };
+
+    // The outer fill has a hole, in which the third zone sits well clear of it
+    SHAPE_POLY_SET outerFill;
+    square( 0, 30, outerFill );
+    outerFill.NewHole();
+
+    for( const VECTOR2I& corner : { at( 16, 16 ), at( 26, 16 ), at( 26, 26 ), at( 16, 26 ) } )
+        outerFill.Append( corner, 0, 0 );
+
+    SHAPE_POLY_SET nestedFill;
+    square( 4, 8, nestedFill );
+    SHAPE_POLY_SET inHoleFill;
+    square( 19, 23, inHoleFill );
+
+    ZONE* outer = zone( ground, 0, 30, outerFill );
+    ZONE* nested = zone( power, 4, 8, nestedFill );
+    ZONE* inHole = zone( power, 19, 23, inHoleFill );
+
+    const std::vector<FOUND> found = b.Check();
+
+    BOOST_CHECK_EQUAL( count( found, DRCE_CLEARANCE, outer, nested ), 1 );
+    BOOST_CHECK_EQUAL( count( found, DRCE_CLEARANCE, outer, inHole ), 0 );
+}
+
+
+BOOST_AUTO_TEST_SUITE_END()

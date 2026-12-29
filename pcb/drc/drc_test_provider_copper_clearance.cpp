@@ -1663,6 +1663,35 @@ void DRC_TEST_PROVIDER_COPPER_CLEARANCE::testTeardropClearances()
 }
 
 
+/**
+ * A vertex of an outline of @a aInner which lies in the copper of @a aOuter.  With no edge of one fill within the
+ * clearance of an edge of the other, one vertex inside means the whole outline is inside.
+ */
+static std::optional<VECTOR2I> nestedOutlineVertex( const SHAPE_POLY_SET& aInner, const SHAPE_POLY_SET& aOuter,
+                                                    const DRC_ENGINE& aEngine )
+{
+    for( int ii = 0; ii < aInner.OutlineCount(); ++ii )
+    {
+        if( aEngine.IsCancelled() )
+            return std::nullopt;
+
+        const SHAPE_LINE_CHAIN& inner = aInner.COutline( ii );
+
+        // A stored fill can hold degenerate outlines with no copper
+        if( inner.PointCount() < 3 )
+            continue;
+
+        for( int jj = 0; jj < aOuter.OutlineCount(); ++jj )
+        {
+            if( aOuter.COutline( jj ).BBox().Contains( inner.BBox() ) && aOuter.Contains( inner.CPoint( 0 ), jj ) )
+                return inner.CPoint( 0 );
+        }
+    }
+
+    return std::nullopt;
+}
+
+
 void DRC_TEST_PROVIDER_COPPER_CLEARANCE::testZonesToZones()
 {
     using SEG_RTREE = KIRTREE::PACKED_RTREE<size_t, int, 2>;
@@ -1767,6 +1796,21 @@ void DRC_TEST_PROVIDER_COPPER_CLEARANCE::testZonesToZones()
                         return;
                     }
                 }
+            }
+
+            // Edges clear of each other can still nest one fill inside the other
+            const SHAPE_POLY_SET&   fillA = *zoneA->GetFill( layer );
+            const SHAPE_POLY_SET&   fillB = *zoneB->GetFill( layer );
+            std::optional<VECTOR2I> nested = nestedOutlineVertex( fillA, fillB, *m_drcEngine );
+
+            if( !nested )
+                nested = nestedOutlineVertex( fillB, fillA, *m_drcEngine );
+
+            if( nested )
+            {
+                done.fetch_add( 1 );
+                reportZoneZoneViolation( zoneA, zoneB, *nested, *nested, 0, constraint, layer );
+                return;
             }
         }
 

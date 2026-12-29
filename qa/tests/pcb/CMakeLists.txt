@@ -292,6 +292,7 @@ set( QA_PCBNEW_SRCS
     drc/test_drc_hole_pair_symmetric.cpp
     drc/test_drc_check_settings.cpp
     drc/test_drc_error_limit.cpp
+    drc/test_drc_wrong_results.cpp
     drc/test_drc_online_check.cpp
     drc/test_drc_violation_record.cpp
     drc/test_drc_scoped_run.cpp
