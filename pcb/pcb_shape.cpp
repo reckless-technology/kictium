@@ -516,6 +516,9 @@ LSET PCB_SHAPE::GetLayerSet() const
 
 void PCB_SHAPE::SetLayerSet( const LSET& aLayerSet )
 {
+    // Only a mask layer in the set opens the mask, so a set without one closes it
+    SetHasSolderMask( false );
+
     aLayerSet.RunOnLayers(
             [&]( PCB_LAYER_ID layer )
             {

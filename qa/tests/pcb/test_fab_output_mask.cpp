@@ -201,4 +201,28 @@ BOOST_AUTO_TEST_CASE( RuleEditorWritesMaskAndPasteExpansionThatApplies )
 }
 
 
+BOOST_AUTO_TEST_CASE( RemovingAMaskLayerClosesItsOpeningsOnCopper )
+{
+    BOARD board;
+    board.GetDesignSettings().m_SolderMaskMinWidth = 0;
+
+    PCB_TRACK* track = addExposedTrack( board, 10 );
+
+    PCB_SHAPE* line = new PCB_SHAPE( &board, SHAPE_T::SEGMENT );
+    line->SetStart( VECTOR2I( pcbIUScale.mmToIU( 10 ), pcbIUScale.mmToIU( 20 ) ) );
+    line->SetEnd( VECTOR2I( pcbIUScale.mmToIU( 20 ), pcbIUScale.mmToIU( 20 ) ) );
+    line->SetWidth( pcbIUScale.mmToIU( 0.4 ) );
+    line->SetLayer( F_Cu );
+    line->SetHasSolderMask( true );
+    board.Add( line );
+
+    board.RemoveAllItemsOnLayer( F_Mask );
+
+    BOOST_CHECK( !track->HasSolderMask() );
+    BOOST_CHECK( !line->HasSolderMask() );
+    BOOST_CHECK( track->GetLayerSet() == LSET( { F_Cu } ) );
+    BOOST_CHECK( line->GetLayerSet() == LSET( { F_Cu } ) );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()

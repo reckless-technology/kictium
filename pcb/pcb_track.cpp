@@ -1892,6 +1892,9 @@ void PCB_VIA::SetLayer( PCB_LAYER_ID aLayer )
 
 void PCB_TRACK::SetLayerSet( const LSET& aLayerSet )
 {
+    // Only a mask layer in the set opens the mask, so a set without one closes it
+    SetHasSolderMask( false );
+
     aLayerSet.RunOnLayers(
             [&]( PCB_LAYER_ID layer )
             {
