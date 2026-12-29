@@ -156,6 +156,30 @@ def group_keeps_wires( session ):
     session.check( anchor in ends, 'the wire attached to the group was left behind: %s not in %s' % ( anchor, ends ) )
 
 
+def undo_restores_trim( session ):
+    """
+    Break a wire with free ends, place the piece and break again: the finished piece is trimmed as a stub, and undo
+    must bring the whole wire back as it was.
+    """
+    before = sorted( wires( read( session, 'sch_lost_work.kicad_sch' ) ) )
+    first = ( WIRE_MIDDLE[0], WIRE_MIDDLE[1] + 50 )
+    second = ( WIRE_MIDDLE[0] + 100, WIRE_MIDDLE[1] - 100 )
+    pick_up( session, 'F9', WIRE_MIDDLE, first )
+    session.click( *first )
+    session.wait_idle()
+    session.carry( first, second )
+    session.double_click( *second )
+    session.wait_idle()
+    session.key( 'Escape' )
+    session.wait_idle()
+    session.key( 'ctrl+z' )
+    session.wait_idle()
+    session.key( 'ctrl+s' )
+    session.wait_no_title( r'^\*', 15 )
+    after = sorted( wires( read( session, 'sch_lost_work.kicad_sch' ) ) )
+    session.check( after == before, 'undo did not restore the wires: %s became %s' % ( before, after ) )
+
+
 def escape_undoes_increment( session ):
     """An increment key pressed during a move belongs to the move: Esc leaves the document unchanged."""
     pick_up( session, 'F7', LONE_POINT, EMPTY_POINT )
@@ -198,6 +222,7 @@ SCENARIOS = {
     'group_moves_whole': group_moves_whole,
     'member_leaves_group': member_leaves_group,
     'group_keeps_wires': group_keeps_wires,
+    'undo_restores_trim': undo_restores_trim,
     'escape_undoes_increment': escape_undoes_increment,
     'delete_does_not_drop': delete_does_not_drop,
 }
