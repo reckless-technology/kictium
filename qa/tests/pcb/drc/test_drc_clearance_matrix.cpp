@@ -212,7 +212,10 @@ BOOST_FIXTURE_TEST_CASE( ACellEditMakesARuleWhoseConditionTargetsThePair, MATRIX
     BOOST_REQUIRE_EQUAL( m_document.Entries().size(), 1u );
     BOOST_REQUIRE( m_document.Entries()[0].panelType == MINIMUM_CLEARANCE );
 
-    DRC_CLEARANCE_MATRIX matrix = DRC_CLEARANCE_MATRIX::Read( m_document, 0, mm( 0.3 ) );
+    // No cell rule yet: nothing to read
+    BOOST_CHECK( !DRC_CLEARANCE_MATRIX::Read( m_document, 0, mm( 0.3 ) ) );
+
+    DRC_CLEARANCE_MATRIX matrix( mm( 0.3 ) );
 
     matrix.Set( OBJECT::TRACK, OBJECT::VIA, mm( 0.5 ) );
     write( matrix );
@@ -274,10 +277,12 @@ BOOST_FIXTURE_TEST_CASE( AMatrixReadsBackAsTheCellsThatWereWritten, MATRIX_FIXTU
 
     reopened.SetText( m_document.GetText() );
 
-    bool                 hasCells = false;
-    DRC_CLEARANCE_MATRIX readBack = DRC_CLEARANCE_MATRIX::Read( reopened, 0, mm( 0.3 ), &hasCells );
+    std::optional<DRC_CLEARANCE_MATRIX> cells = DRC_CLEARANCE_MATRIX::Read( reopened, 0, mm( 0.3 ) );
 
-    BOOST_CHECK( hasCells );
+    BOOST_REQUIRE( cells );
+
+    const DRC_CLEARANCE_MATRIX& readBack = *cells;
+
     BOOST_CHECK( readBack == matrix );
     BOOST_CHECK_EQUAL( readBack.Get( OBJECT::VIA, OBJECT::TRACK ), mm( 0.5 ) );
     BOOST_CHECK_EQUAL( readBack.Get( OBJECT::SMD_PAD, OBJECT::SMD_PAD ), mm( 0.25 ) );
@@ -288,8 +293,7 @@ BOOST_FIXTURE_TEST_CASE( AMatrixReadsBackAsTheCellsThatWereWritten, MATRIX_FIXTU
     DRC_RULE_DOCUMENT plain( &m_board );
 
     plain.SetText( BASE_RULE );
-    DRC_CLEARANCE_MATRIX::Read( plain, 0, mm( 0.3 ), &hasCells );
-    BOOST_CHECK( !hasCells );
+    BOOST_CHECK( !DRC_CLEARANCE_MATRIX::Read( plain, 0, mm( 0.3 ) ) );
 }
 
 
@@ -361,11 +365,10 @@ BOOST_FIXTURE_TEST_CASE( ACellRuleKeepsTheRulesScopeAndLayer, MATRIX_FIXTURE )
 
     reopened.SetText( m_document.GetText() );
 
-    bool                 hasCells = false;
-    DRC_CLEARANCE_MATRIX readBack = DRC_CLEARANCE_MATRIX::Read( reopened, 0, mm( 0.3 ), &hasCells );
+    std::optional<DRC_CLEARANCE_MATRIX> readBack = DRC_CLEARANCE_MATRIX::Read( reopened, 0, mm( 0.3 ) );
 
-    BOOST_CHECK( hasCells );
-    BOOST_CHECK( readBack == matrix );
+    BOOST_REQUIRE( readBack );
+    BOOST_CHECK( *readBack == matrix );
 }
 
 
@@ -416,15 +419,68 @@ BOOST_FIXTURE_TEST_CASE( ARuleOfTheUsersOwnIsNotACellRule, MATRIX_FIXTURE )
                              "\t(constraint clearance (min 0.9mm))\n"
                              "\t(condition \"A.Type == 'Track'\"))\n" ) );
 
-    bool hasCells = true;
-
-    DRC_CLEARANCE_MATRIX::Read( m_document, 0, mm( 0.3 ), &hasCells );
-
     // Named like a cell, but its condition is not a group of pairs
-    BOOST_CHECK( !hasCells );
+    BOOST_CHECK( !DRC_CLEARANCE_MATRIX::Read( m_document, 0, mm( 0.3 ) ) );
     BOOST_CHECK( DRC_CLEARANCE_MATRIX::IsCellRuleName( wxS( "Clearance_Base (matrix 1)" ) ) );
     BOOST_CHECK( !DRC_CLEARANCE_MATRIX::IsCellRuleName( wxS( "Clearance_Base" ) ) );
     BOOST_CHECK( !DRC_CLEARANCE_MATRIX::IsCellRuleName( wxS( "Clearance (matrix)" ) ) );
+}
+
+
+BOOST_FIXTURE_TEST_CASE( WritingTheMatrixKeepsACellRuleEditedByHandAndItsName, MATRIX_FIXTURE )
+{
+    // The first was a cell rule until its user added a net to it; the second is one still
+    m_document.SetText( wxS( "(version 1)\n"
+                             "(rule \"Clearance_Base\"\n"
+                             "\t(constraint clearance (min 0.3mm)))\n"
+                             "(rule \"Clearance_Base (matrix 1)\"\n"
+                             "\t(constraint clearance (min 0.9mm))\n"
+                             "\t(condition \"((A.Type == 'Track' && B.Type == 'Via')) && A.NetName == 'N1'\"))\n"
+                             "(rule \"Clearance_Base (matrix 2)\"\n"
+                             "\t(constraint clearance (min 0.5mm))\n"
+                             "\t(condition \"((A.Type == 'Text' && B.Type == 'Text'))\"))\n" ) );
+
+    BOOST_REQUIRE_EQUAL( m_document.Entries().size(), 3u );
+
+    const wxString handCondition = m_document.Entries()[1].condition;
+
+    auto handRules = [&]()
+    {
+        int count = 0;
+
+        for( const DRC_RE_LOADED_PANEL_ENTRY& entry : m_document.Entries() )
+        {
+            if( entry.ruleName == wxS( "Clearance_Base (matrix 1)" ) )
+            {
+                BOOST_CHECK_EQUAL( entry.condition, handCondition );
+                ++count;
+            }
+        }
+
+        return count;
+    };
+
+    std::optional<DRC_CLEARANCE_MATRIX> cells = DRC_CLEARANCE_MATRIX::Read( m_document, 0, mm( 0.3 ) );
+
+    BOOST_REQUIRE( cells );
+    cells->Set( OBJECT::SMD_PAD, OBJECT::SMD_PAD, mm( 0.25 ) );
+    write( *cells );
+
+    // The user's rule is the only one of its name, and the two cell values have names of their own
+    BOOST_CHECK_EQUAL( handRules(), 1 );
+    BOOST_REQUIRE_EQUAL( m_document.Entries().size(), 4u );
+    BOOST_CHECK_EQUAL( m_document.Entries()[1].ruleName, wxS( "Clearance_Base (matrix 2)" ) );
+    BOOST_CHECK_EQUAL( m_document.Entries()[2].ruleName, wxS( "Clearance_Base (matrix 3)" ) );
+
+    wxString text = m_document.GetText();
+
+    BOOST_CHECK_MESSAGE( text.Contains( wxS( "(min 0.9mm)" ) ) && text.Contains( wxS( "A.NetName == 'N1'" ) ), text );
+
+    // Simple removes the cell rules and nothing else
+    DRC_CLEARANCE_MATRIX::Write( m_document, 0, DRC_CLEARANCE_MATRIX::FindRules( m_document, 0 ), nullptr, mm( 0.3 ) );
+
+    BOOST_CHECK_EQUAL( handRules(), 1 );
+    BOOST_CHECK_EQUAL( m_document.Entries().size(), 2u );
 }
 
 
