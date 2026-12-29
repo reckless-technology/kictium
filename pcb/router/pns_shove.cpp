@@ -2595,6 +2595,21 @@ SHOVE::SHOVE_STATUS SHOVE::Run()
     m_lineStack.clear();
     m_optimizerQueue.clear();
 
+    // While the shove runs, the virtual via of a joint keeps the clearance of its net, so that the joint is pushed as far
+    // from the pushing line as its tracks are, and is not taken for copper a line may run along
+    struct VIRTUAL_VIA_CLEARANCE_SCOPE
+    {
+        explicit VIRTUAL_VIA_CLEARANCE_SCOPE( NODE* aNode ) :
+                m_node( aNode )
+        {
+            m_node->SetKeepsVirtualViaClearance( true );
+        }
+
+        ~VIRTUAL_VIA_CLEARANCE_SCOPE() { m_node->SetKeepsVirtualViaClearance( false ); }
+
+        NODE* m_node;
+    } virtualViaClearance( m_root );
+
     // An ITEM_SET does not free what it holds, so the copies of the heads are kept here
     std::vector<std::unique_ptr<ITEM>> heads;
     ITEM_SET                           headSet;

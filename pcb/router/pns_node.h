@@ -293,6 +293,13 @@ public:
     int GetClearance( const ITEM* aA, const ITEM* aB, bool aUseClearanceEpsilon = true,
                       const COLLISION_SEARCH_OPTIONS& aOpts = COLLISION_SEARCH_OPTIONS() ) const;
 
+    /**
+     * Give virtual vias the clearance of their net, in every node of this node's tree.  Otherwise a virtual via keeps
+     * none, so copper may touch it.  The shove turns this on while it runs: there the virtual via is what holds the
+     * joint it stands for, and pushes it.
+     */
+    void SetKeepsVirtualViaClearance( bool aDoesKeep ) { m_root->m_doesKeepVirtualViaClearance = aDoesKeep; }
+
     /// Return the pre-set worst case clearance between any pair of items.
     int GetMaxClearance() const { return m_maxClearance; }
 
@@ -599,11 +606,12 @@ private:
     std::unordered_set<ITEM*> m_override; ///< hash of root's items that have been changed
                                           ///< in this node
 
-    int            m_maxClearance; ///< worst case item-item clearance
-    RULE_RESOLVER* m_ruleResolver; ///< Design rules resolver
-    INDEX*         m_index;        ///< Geometric/Net index of the items
-    int            m_depth;        ///< depth of the node (number of parent nodes in the
-                                   ///< inheritance chain)
+    int            m_maxClearance;                        ///< worst case item-item clearance
+    bool           m_doesKeepVirtualViaClearance = false; ///< SetKeepsVirtualViaClearance(), read on the root
+    RULE_RESOLVER* m_ruleResolver;                        ///< Design rules resolver
+    INDEX*         m_index;                               ///< Geometric/Net index of the items
+    int            m_depth;                               ///< depth of the node (number of parent nodes in the
+                                                          ///< inheritance chain)
 
     std::vector<std::unique_ptr<SHAPE>> m_edgeExclusions;
 
