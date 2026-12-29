@@ -1881,7 +1881,7 @@ bool SYMBOL_EDIT_FRAME::saveLibrary( const wxString& aLibrary, SAVE_LIBRARY_AS a
     else
     {
         bool     resyncLibTree = false;
-        wxString originalLibNickname = getTargetLib();
+        wxString originalLibNickname = aLibrary;
         wxString forceRefresh;
 
         switch( type )

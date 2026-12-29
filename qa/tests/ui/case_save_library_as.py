@@ -22,6 +22,8 @@ library as it was, byte for byte. The library of U2A (pic_programmer, a project 
 --scenario folder: the library is made a folder library (one file per symbol) first, and the folder dialog is used.
 --scenario add-project: "Add new project library table entry". The project table gets one row for the new file, of
 type KiCad, under a nickname no row has yet: a row whose library is missing already holds the file's own name.
+--scenario update-row: "Update existing library table entry", with a global row of the same nickname as the project's.
+The project's row, which is the one in use, points at the new file afterwards, and the global row is as it was.
 """
 
 import os
@@ -37,7 +39,10 @@ LIBRARY = 'pic_programmer'
 DIALOG_TITLE = r'^Save Library .* As\.\.\.'
 
 # The dialog's choices of what to do with the library tables, from its window's top left corner
-TABLE_CHOICES = { 'add-project': ( 740, 752 ) }
+TABLE_CHOICES = { 'add-project': ( 740, 752 ), 'update-row': ( 236, 752 ) }
+
+# A global row under the project library's nickname, which the project's own row shadows
+GLOBAL_ROW = ( LIBRARY, 'KiCad', '${KIPRJMOD}/pic_programmer.kicad_sym' )
 
 # The row that already holds the new file's name, for a library that is not there
 MISSING_ROW = ( 'copied', 'KiCad', '${KIPRJMOD}/missing.kicad_sym' )
@@ -164,6 +169,9 @@ def case( session, arguments ):
             make_folder_library( directory )
         elif scenario == 'add-project':
             add_row( os.path.join( directory, 'sym-lib-table' ), MISSING_ROW )
+        elif scenario == 'update-row':
+            add_row( os.path.join( session.env['KICAD_CONFIG_HOME'], session._version_directory(), 'sym-lib-table' ),
+                     GLOBAL_ROW )
 
         return directory
 
@@ -224,6 +232,12 @@ def case( session, arguments ):
         # The row is written after the library, once the dialog has closed
         harness.wait_for( lambda: library_rows( project_table ) != original_rows[0], 15, 'the new table row' )
         session.wait_idle()
+    elif scenario == 'update-row':
+        expected_project_rows = [ ( LIBRARY, 'KiCad', '${KIPRJMOD}/copied.kicad_sym' ) ]
+
+        harness.wait_for( lambda: ( library_rows( project_table ), library_rows( global_table ) ) != original_rows, 15,
+                          'a table row to change' )
+        session.wait_idle()
 
     project_rows = library_rows( project_table )
     global_rows = library_rows( global_table )
@@ -234,7 +248,7 @@ def case( session, arguments ):
 
 
 def add_arguments( parser ):
-    parser.add_argument( '--scenario', choices = ( 'copy', 'folder', 'add-project' ), default = 'copy' )
+    parser.add_argument( '--scenario', choices = ( 'copy', 'folder', 'add-project', 'update-row' ), default = 'copy' )
 
 
 if __name__ == '__main__':

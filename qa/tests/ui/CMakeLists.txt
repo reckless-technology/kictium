@@ -240,7 +240,7 @@ kicad_add_ui_test( ui_pcb_library_mask_choice   case_pcb_library_mask_choice.py 
 kicad_add_ui_test( ui_footprint_editor_focus_keys case_footprint_editor_focus_keys.py )
 kicad_add_ui_test( ui_symbol_editor_focus_keys  case_symbol_editor_focus_keys.py )
 kicad_add_ui_test( ui_symbol_tab_keys           case_symbol_tab_keys.py )
-foreach( scenario copy folder add-project )
+foreach( scenario copy folder add-project update-row )
     kicad_add_ui_test( ui_save_library_as_${scenario} case_save_library_as.py --scenario ${scenario} )
 endforeach()
 kicad_add_ui_test( ui_footprint_tab_keys        case_footprint_tab_keys.py )
