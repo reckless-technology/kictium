@@ -236,6 +236,7 @@ kicad_add_ui_test( ui_board_lost_work_annular_rings case_board_lost_work.py --sc
 kicad_add_ui_test( ui_board_lost_work_export_relink case_board_lost_work.py --scenario export_relink )
 kicad_add_ui_test( ui_board_lost_work_sublayer_frequency case_board_lost_work.py --scenario sublayer_frequency )
 kicad_add_ui_test( ui_board_lost_work_edit_then_remove case_board_lost_work.py --scenario edit_then_remove )
+kicad_add_ui_test( ui_point_drag_pcb_table_cancel case_point_drag.py --editor pcb --scenario table_cancel )
 kicad_add_ui_test( ui_point_drag_pcb_add_corner case_point_drag.py --editor pcb --scenario add_corner )
 kicad_add_ui_test( ui_point_drag_pcb_delete case_point_drag.py --editor pcb --scenario delete )
 kicad_add_ui_test( ui_point_drag_sch_add_corner case_point_drag.py --editor sch --scenario add_corner )
