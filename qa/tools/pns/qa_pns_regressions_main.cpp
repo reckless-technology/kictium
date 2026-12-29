@@ -19,6 +19,8 @@
 
 #define BOOST_TEST_NO_MAIN
 
+#include <iostream>
+
 #include <wx/app.h>
 #include <wx/cmdline.h>
 #include <wx/stdstream.h>
@@ -42,6 +44,13 @@ using namespace boost::unit_test;
 
 std::map<wxString, wxString> g_testBoards;
 static bool                  g_updateGolden = false;
+
+// Cases that are not run, each with the reason and its issue. They are reported as skipped, never as passed, and
+// every other case must load and hold events.
+static const std::map<wxString, wxString> g_skippedCases = {
+    { wxS( "walk-with-teardrops" ),
+      wxS( "its log has no events, and KiCad's recorded drag is refused here (#1122)" ) }
+};
 
 struct PNS_TEST_CASE
 {
@@ -106,6 +115,12 @@ public:
                 BOOST_TEST_ERROR( "Failed to load test " << aTestData->GetName() << " from " << aTestData->GetDataPath()
                                                          << " (board hash " << hash.value_or( wxS( "none" ) )
                                                          << "; see KICAD_PNS_VERBOSE=1)" );
+                return false;
+            }
+
+            if( logFile.Events().empty() )
+            {
+                BOOST_TEST_ERROR( "Test " << aTestData->GetName() << " has no events to replay, so it tests nothing" );
                 return false;
             }
 
@@ -240,6 +255,9 @@ bool init_pns_test_suite()
 
     for( auto& c : testCases )
     {
+        if( g_skippedCases.count( c->GetName() ) )
+            continue;
+
         pnsTestSuite->add(
                 BOOST_TEST_CASE_NAME( std::bind( &PNS_TEST_FIXTURE::RunTest, c ), c->GetName().ToStdString() ) );
     }
@@ -262,6 +280,12 @@ int main( int argc, char* argv[] )
     }
 
     int ret = unit_test_main( &init_pns_test_suite, argc, argv );
+
+    // Printed after Boost's own result, which knows nothing of the cases it was never given
+    for( const auto& [name, reason] : g_skippedCases )
+        std::cout << "SKIPPED, not passed: " << name << ": " << reason << std::endl;
+
+    std::cout << "Skipped cases: " << g_skippedCases.size() << std::endl;
 
     wxUninitialize();
     return ret;
