@@ -1274,7 +1274,6 @@ void NODE::FixupVirtualVias()
         uint64_t   m_firstLinkSerialNumber;
     };
 
-    const SEGMENT*                 locked_seg = nullptr;
     std::vector<VIRTUAL_VIA_PLACE> places;
 
     for( auto& jointPair : m_joints )
@@ -1292,7 +1291,7 @@ void NODE::FixupVirtualVias()
         std::optional<int> prev_mask_margin;
         int                max_w = -1;
         bool               is_width_change = false;
-        bool               is_locked = false;
+        const LINKED_ITEM* locked = nullptr;
         uint64_t           firstLinkSerialNumber = UINT64_MAX;
 
         for( const ITEM* item : joint.LinkList() )
@@ -1307,8 +1306,18 @@ void NODE::FixupVirtualVias()
             {
                 n_solid++;
             }
+            else if( const auto a = dyn_cast<const PNS::ARC*>( item ) )
+            {
+                n_seg++;
+                max_w = std::max( a->Width(), max_w );
+
+                if( a->IsLocked() )
+                    locked = a;
+            }
             else if( const auto t = dyn_cast<const PNS::SEGMENT*>( item ) )
             {
+                n_seg++;
+
                 int                w = t->Width();
                 bool               mask = false;
                 std::optional<int> mask_margin;
@@ -1333,12 +1342,13 @@ void NODE::FixupVirtualVias()
                 max_w = std::max( w, max_w );
                 prev_w = w;
 
-                is_locked = t->IsLocked();
-                locked_seg = t;
+                // Kept once found: a later unlocked track at the joint must not take the lock away
+                if( t->IsLocked() )
+                    locked = t;
             }
         }
 
-        if( ( is_width_change || n_seg >= 3 || is_locked ) && n_solid == 0 && n_vias == 0 )
+        if( ( is_width_change || n_seg >= 3 || locked ) && n_solid == 0 && n_vias == 0 )
         {
             // fixme: the hull margin here is an ugly temporary workaround. The real fix
             // is to use octagons for via force propagation.
@@ -1346,10 +1356,10 @@ void NODE::FixupVirtualVias()
                                 firstLinkSerialNumber } );
         }
 
-        if( is_locked )
+        if( locked )
         {
-            const VECTOR2I& secondPos =
-                    ( locked_seg->Seg().A == joint.Pos() ) ? locked_seg->Seg().B : locked_seg->Seg().A;
+            // The far end of the locked segment or arc
+            const VECTOR2I secondPos = locked->Anchor( 0 ) == joint.Pos() ? locked->Anchor( 1 ) : locked->Anchor( 0 );
 
             places.push_back( { secondPos, joint.Layers().Start(), max_w + 2 * PNS_HULL_MARGIN, joint.Net(),
                                 firstLinkSerialNumber } );
