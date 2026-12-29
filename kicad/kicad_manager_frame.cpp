@@ -628,9 +628,20 @@ const wxString KICAD_MANAGER_FRAME::GetProjectFileName() const
 
 const wxString KICAD_MANAGER_FRAME::SchFileName()
 {
-    wxFileName fn( GetProjectFileName() );
+    const wxString projectFile = GetProjectFileName();
+    wxFileName     fn( projectFile );
 
     fn.SetExt( FILEEXT::KiCadSchematicFileExtension );
+
+    // None of a project's top-level sheets need be named after it: its list says where to start
+    if( !projectFile.IsEmpty() )
+    {
+        wxString firstSheet = Prj().GetProjectFile().FirstExistingTopLevelSheetFile();
+
+        if( !firstSheet.IsEmpty() )
+            return firstSheet;
+    }
+
     return fn.GetFullPath();
 }
 

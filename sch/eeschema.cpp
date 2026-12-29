@@ -71,6 +71,7 @@
 #include <netlist_exporters/netlist_exporter_kicad.h>
 #include <wx/ffile.h>
 #include <wx/tokenzr.h>
+#include <project/project_file.h>
 #include <wildcards_and_files_ext.h>
 
 #include <schematic.h>
@@ -1196,6 +1197,11 @@ bool IFACE::HandleApiOpenDocument( const DOCUMENT_SPEC& aSpec, KICAD_API_SERVER*
 
     wxFileName schPath( projectPath );
     schPath.SetExt( FILEEXT::KiCadSchematicFileExtension );
+
+    wxString firstSheet = project->GetProjectFile().FirstExistingTopLevelSheetFile();
+
+    if( !firstSheet.IsEmpty() )
+        schPath = firstSheet;
 
     if( !schPath.FileExists() )
     {
