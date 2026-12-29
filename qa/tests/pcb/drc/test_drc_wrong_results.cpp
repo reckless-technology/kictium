@@ -525,4 +525,35 @@ BOOST_AUTO_TEST_CASE( CourtyardAnswerDependsOnTheLayerNotOnWhoAskedFirst )
 }
 
 
+BOOST_AUTO_TEST_CASE( MirroredTextOnAHiddenLayerIsReported )
+{
+    SETTINGS_MANAGER       settingsManager;
+    std::unique_ptr<BOARD> board;
+
+    KI_TEST::LoadBoard( settingsManager, "incorrect_text_mirroring_drc", board );
+
+    // Which layers the editor shows must not change what the check finds
+    board->SetVisibleLayers( LSET() );
+
+    DRC_ENGINE& engine = *board->GetDesignSettings().m_DRCEngine;
+    int         found = 0;
+
+    engine.SetViolationHandler(
+            [&]( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I&, int,
+                 const std::function<void( PCB_MARKER* )>& )
+            {
+                if( aItem->GetErrorCode() == DRCE_MIRRORED_TEXT_ON_FRONT_LAYER
+                    || aItem->GetErrorCode() == DRCE_UNMIRRORED_TEXT_ON_BACK_LAYER )
+                {
+                    found++;
+                }
+            } );
+
+    engine.RunTests( EDA_UNITS::MM, true, false );
+    engine.ClearViolationHandler();
+
+    BOOST_CHECK_EQUAL( found, 8 );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()

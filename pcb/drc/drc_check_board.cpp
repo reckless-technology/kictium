@@ -69,7 +69,7 @@ public:
 
     PROJECT_FILE& GetProjectFile() const override { return *m_file; }
 
-    /// The visible layers and items, which a check of mirrored text reads (BOARD::IsLayerVisible())
+    /// The visible layers and items, which a footprint's bounding box reads (BOARD::IsLayerVisible())
     PROJECT_LOCAL_SETTINGS& GetLocalSettings() const override { return *m_localSettings; }
 
     std::map<wxString, wxString>& GetTextVars() const override { return m_file->m_TextVars; }
