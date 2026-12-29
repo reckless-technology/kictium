@@ -5438,6 +5438,11 @@ int PCB_POINT_EDITOR::OnSelectionChange( const TOOL_EVENT& aEvent )
             // Re-create the points for items which can have different behavior on different layers
             if( m_editPoints && item->Type() == PCB_PAD_T && m_isFootprintEditor )
             {
+                // The layer can change by a notification, which the gate on commands does not see, and the rebuild
+                // below deletes the dragged handle
+                if( inDrag )
+                    cancelDrag();
+
                 if( getView()->HasItem( m_editPoints.get() ) )
                     getView()->Remove( m_editPoints.get() );
 
