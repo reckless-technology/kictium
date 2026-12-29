@@ -1075,7 +1075,9 @@ SHOVE::SHOVE_STATUS SHOVE::pushOrShoveVia( VIA* aVia, const VECTOR2I& aForce, in
         return SH_INCOMPLETE;
     }
 
-    if( Settings().ShoveVias() == false || aVia->IsLocked() )
+    // "Shove vias" is about the board's vias.  A virtual via stands for a joint of tracks, which are shoved whatever it
+    // says; a locked track at the joint still holds it, as the line it is on cannot be dragged (below)
+    if( ( !Settings().ShoveVias() && !aVia->IsVirtual() ) || aVia->IsLocked() )
         return SH_TRY_WALK;
 
     if( jt->IsLocked() )
