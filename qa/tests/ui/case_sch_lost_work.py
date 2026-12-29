@@ -242,10 +242,7 @@ def case( session, arguments ):
                       'sch.InteractiveEdit.breakWire\tF9\n' )
 
     session.start_editor( 'sch', is_infobar_shown = False, project_file = 'sch_lost_work.kicad_sch' )
-    try:
-        SCENARIOS[arguments.scenario]( session )
-    finally:
-        session.capture( 'dbg_' + arguments.scenario )
+    SCENARIOS[arguments.scenario]( session )
 
 
 if __name__ == '__main__':
