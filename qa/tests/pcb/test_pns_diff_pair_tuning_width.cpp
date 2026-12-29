@@ -167,10 +167,11 @@ BOOST_FIXTURE_TEST_CASE( DiffPairThroughViaSpansFullStack, DIFF_PAIR_TUNING_WIDT
 }
 
 
-// Two straight tracks of a differential pair on a board built here, 0.2 mm wide and 0.2 mm apart, each 20 mm long
+// Two straight tracks of a differential pair in no net chain, on a board built here: 0.2 mm wide, 0.2 mm apart. The
+// positive net is 20 mm long; the negative one is aNegativeLength, with a 3 mm stub off it if aStub says so.
 struct STRAIGHT_PAIR
 {
-    STRAIGHT_PAIR()
+    STRAIGHT_PAIR( int aNegativeLength, bool aStub )
     {
         NETINFO_ITEM* positive = new NETINFO_ITEM( &m_board, wxT( "D_P" ), 1 );
         NETINFO_ITEM* negative = new NETINFO_ITEM( &m_board, wxT( "D_N" ), 2 );
@@ -192,7 +193,17 @@ struct STRAIGHT_PAIR
         };
 
         add( { 0, 0 }, { 20 * mm, 0 }, positive );
-        m_negative = add( { 0, y }, { 20 * mm, y }, negative );
+
+        if( aStub )
+        {
+            add( { 0, y }, { 2 * mm, y }, negative );
+            add( { 2 * mm, y }, { 2 * mm, y + 3 * mm }, negative );
+            m_negative = add( { 2 * mm, y }, { aNegativeLength, y }, negative );
+        }
+        else
+        {
+            m_negative = add( { 0, y }, { aNegativeLength, y }, negative );
+        }
 
         m_board.BuildConnectivity();
 
@@ -208,7 +219,8 @@ struct STRAIGHT_PAIR
 };
 
 
-// Tunes aPair from x = 4 mm to x = 18 mm on its negative track and returns how much longer the tuned result is
+// Tunes aPair from x = 4 mm to x = 18 mm on its negative track and returns how much longer the tuned result is. A
+// target length of zero leaves the settings' own targets, as skew tuning needs.
 static long long tuneStraightPair( STRAIGHT_PAIR& aPair, PNS::ROUTER_MODE aMode, long long aTargetLength )
 {
     PNS::ROUTING_SETTINGS settings( nullptr, "" );
@@ -236,7 +248,10 @@ static long long tuneStraightPair( STRAIGHT_PAIR& aPair, PNS::ROUTER_MODE aMode,
 
     // The tuning pattern hands the placer the track's net class in its settings
     meanders.m_netClass = aPair.m_negative->GetEffectiveNetClass();
-    meanders.SetTargetLength( aTargetLength );
+
+    if( aTargetLength )
+        meanders.SetTargetLength( aTargetLength );
+
     placer->UpdateSettings( meanders );
     router.Move( VECTOR2I( pcbIUScale.mmToIU( 18 ), y ), nullptr );
 
@@ -251,8 +266,21 @@ static long long tuneStraightPair( STRAIGHT_PAIR& aPair, PNS::ROUTER_MODE aMode,
 // The router meanders a pair only where it sees the two tracks running side by side at the pair's gap
 BOOST_AUTO_TEST_CASE( DiffPairLengthTuningAddsMeanders )
 {
-    STRAIGHT_PAIR pair;
+    STRAIGHT_PAIR pair( pcbIUScale.mmToIU( 20 ), false );
 
     BOOST_CHECK_GT( tuneStraightPair( pair, PNS::PNS_MODE_TUNE_DIFF_PAIR, pcbIUScale.mmToIU( 25 ) ),
                     pcbIUScale.mmToIU( 1 ) );
+}
+
+
+// A pair in no net chain has no other net's length, nor a stub's, to take off its skew target. The path tuning
+// measures on the negative net stops where the stub leaves it, 17 mm against the positive net's 20 mm.
+BOOST_AUTO_TEST_CASE( SkewTuningOfAPairInNoChainIgnoresAStub )
+{
+    STRAIGHT_PAIR pair( pcbIUScale.mmToIU( 19 ), true );
+
+    const long long delta = tuneStraightPair( pair, PNS::PNS_MODE_TUNE_DIFF_PAIR_SKEW, 0 );
+
+    BOOST_CHECK_GT( delta, pcbIUScale.mmToIU( 2.9 ) );
+    BOOST_CHECK_LT( delta, pcbIUScale.mmToIU( 3.1 ) );
 }
