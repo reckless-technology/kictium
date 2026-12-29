@@ -203,7 +203,7 @@ struct T_JUNCTION_FIXTURE
         for( const VECTOR2I& position : { at( 12, 16 ), at( 28, 16 ) } )
             addPad( position, m_netB );
 
-        addTrack( at( 10, 20 ), junction(), m_netA );
+        m_leftTrack = addTrack( at( 10, 20 ), junction(), m_netA );
         addTrack( junction(), at( 30, 20 ), m_netA );
 
         if( aIsArcStem )
@@ -318,6 +318,7 @@ struct T_JUNCTION_FIXTURE
     NETINFO_ITEM*         m_netA = nullptr;
     NETINFO_ITEM*         m_netB = nullptr;
     PCB_TRACK*            m_dragged = nullptr;
+    PCB_TRACK*            m_leftTrack = nullptr;
 };
 
 
@@ -396,6 +397,68 @@ void checkShovedJunction( bool aIsArcStem )
 
     BOOST_CHECK_EQUAL( reached.size(), netA.size() );
 }
+
+
+/**
+ * Grab the T's left track at the junction and drag it up and to the right: the junction goes along, and net A keeps
+ * all three pads on one tree with no loose end.
+ */
+void checkDraggedJunction( PNS::PNS_MODE aMode, int aDragMode )
+{
+    T_JUNCTION_FIXTURE fixture( false );
+    fixture.m_settings.SetMode( aMode );
+
+    PNS::ITEM_SET items;
+    items.Add( fixture.m_router.GetWorld()->FindItemByParent( fixture.m_leftTrack ) );
+
+    const VECTOR2I grab = T_JUNCTION_FIXTURE::junction(), target = at( 21, 19 );
+
+    BOOST_REQUIRE( fixture.m_router.StartDragging( grab, items, aDragMode ) );
+    fixture.m_router.Move( target, nullptr );
+    fixture.m_router.FixRoute( target, nullptr, false, false );
+
+    if( fixture.m_router.RoutingInProgress() )
+        fixture.m_router.StopRouting();
+
+    std::map<std::pair<int, int>, std::vector<std::pair<int, int>>> neighbors;
+
+    for( const auto& [start, end] : fixture.ends( fixture.m_netA ) )
+    {
+        neighbors[{ start.x, start.y }].emplace_back( end.x, end.y );
+        neighbors[{ end.x, end.y }].emplace_back( start.x, start.y );
+    }
+
+    std::set<std::pair<int, int>> pads;
+
+    for( const VECTOR2I& pad : T_JUNCTION_FIXTURE::padsA() )
+        pads.insert( { pad.x, pad.y } );
+
+    for( const auto& [point, others] : neighbors )
+        BOOST_CHECK_MESSAGE( others.size() > 1 || pads.count( point ),
+                             "a track ends loose at " << point.first << "," << point.second );
+
+    std::set<std::pair<int, int>>    reached = { *pads.begin() };
+    std::vector<std::pair<int, int>> pending = { *pads.begin() };
+
+    while( !pending.empty() )
+    {
+        const std::pair<int, int> current = pending.back();
+        pending.pop_back();
+
+        for( const std::pair<int, int>& next : neighbors[current] )
+        {
+            if( reached.insert( next ).second )
+                pending.push_back( next );
+        }
+    }
+
+    for( const std::pair<int, int>& pad : pads )
+        BOOST_CHECK_MESSAGE( reached.count( pad ), "the pad at " << pad.first << "," << pad.second << " is cut off" );
+
+    const std::pair<int, int> dragged( target.x, target.y );
+
+    BOOST_CHECK_MESSAGE( neighbors.count( dragged ), "nothing was dragged to the target" );
+}
 } // namespace
 
 
@@ -411,6 +474,23 @@ BOOST_AUTO_TEST_CASE( AShovedTJunctionStaysOnePoint )
 BOOST_AUTO_TEST_CASE( AShovedTJunctionWithAnArcStaysOnePoint )
 {
     checkShovedJunction( true );
+}
+
+
+BOOST_AUTO_TEST_CASE( ADraggedTJunctionKeepsItsNet )
+{
+    const std::pair<PNS::PNS_MODE, int> modes[] = { { PNS::RM_Shove, PNS::DM_ANY },
+                                                    { PNS::RM_Walkaround, PNS::DM_ANY },
+                                                    { PNS::RM_MarkObstacles, PNS::DM_ANY },
+                                                    { PNS::RM_Shove, PNS::DM_ANY | PNS::DM_FREE_ANGLE } };
+
+    for( const auto& [mode, dragMode] : modes )
+    {
+        BOOST_TEST_CONTEXT( "router mode " << mode << ", drag mode " << dragMode )
+        {
+            checkDraggedJunction( mode, dragMode );
+        }
+    }
 }
 
 
