@@ -153,8 +153,11 @@ void IPC356D_WRITER::appendPadRecords( BOARD* aPcb, const std::vector<FAB_TEST_P
         PCB_LAYER_ID accessLayer = footprint->IsFlipped() ? B_Cu : F_Cu;
         rk.x_size = pad->GetSize( accessLayer ).x;
 
-        // Rule: round pads have y = 0
-        if( pad->GetShape( accessLayer ) == PAD_SHAPE::CIRCLE )
+        const PAD_SHAPE shape = pad->GetShape( accessLayer );
+        const VECTOR2I  size = pad->GetSize( accessLayer );
+
+        // Rule: round pads have y = 0, and an oval with equal sides is round
+        if( shape == PAD_SHAPE::CIRCLE || ( shape == PAD_SHAPE::OVAL && size.x == size.y ) )
             rk.y_size = 0;
         else
             rk.y_size = pad->GetSize( accessLayer ).y;
