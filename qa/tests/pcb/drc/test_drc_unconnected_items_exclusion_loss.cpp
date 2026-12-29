@@ -546,3 +546,20 @@ BOOST_FIXTURE_TEST_CASE( AHoldKeepsTheMarkersOfItsStartUntilItEnds, DRC_EXCLUSIO
     m_board->RecordDRCExclusions();
     BOOST_CHECK( exclusions.empty() );
 }
+
+
+// A length or skew violation names every track of the net, and its exclusion only matches again with all of them
+BOOST_AUTO_TEST_CASE( MarkerFromExclusionKeepsEveryItem )
+{
+    std::shared_ptr<DRC_ITEM> item = DRC_ITEM::Create( DRCE_SKEW_OUT_OF_RANGE );
+    std::vector<KIID>         ids( 7 );
+    item->SetItems( ids );
+
+    PCB_MARKER              source( item, VECTOR2I( 0, 0 ) );
+    kiapi::board::DrcMarker message;
+    PCB_MARKER::ToProto( message, source );
+
+    std::unique_ptr<PCB_MARKER> restored( PCB_MARKER::FromProto( message ) );
+    BOOST_REQUIRE( restored );
+    BOOST_CHECK( restored->GetRCItem()->GetIDs() == ids );
+}
