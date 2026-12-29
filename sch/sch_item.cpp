@@ -106,6 +106,16 @@ SCH_ITEM& SCH_ITEM::operator=( const SCH_ITEM& aItem )
 }
 
 
+void SCH_ITEM::ClearRuleAreasCache()
+{
+    // An area off the screen, held by the undo list, must not keep a pointer this item will not know to clear
+    for( SCH_RULE_AREA* ruleArea : m_rule_areas_cache )
+        ruleArea->ForgetItem( this );
+
+    m_rule_areas_cache.clear();
+}
+
+
 SCH_ITEM::~SCH_ITEM()
 {
     for( const std::weak_ptr<CONNECTION_GRAPH_LIFETIME>& weakOwner : m_connectivityOwners )

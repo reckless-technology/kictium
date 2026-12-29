@@ -2119,6 +2119,9 @@ void SCH_DIRECTIVE_LABEL::AddConnectedRuleArea( SCH_RULE_AREA* aRuleArea )
 
 void SCH_DIRECTIVE_LABEL::ClearConnectedRuleAreas()
 {
+    for( SCH_RULE_AREA* ruleArea : m_connected_rule_areas )
+        ruleArea->ForgetDirective( this );
+
     m_connected_rule_areas.clear();
 }
 

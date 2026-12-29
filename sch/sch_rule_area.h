@@ -216,6 +216,13 @@ public:
     /// Remove a directive label from this rule area's caches (called when the label is deleted).
     void RemoveDirective( SCH_DIRECTIVE_LABEL* aLabel );
 
+    /// Link a directive label and this rule area to each other.
+    void AddDirective( SCH_DIRECTIVE_LABEL* aLabel );
+
+    /// Drop this area's side of a link which the item or label is dropping, keeping what it held before the last refresh.
+    void ForgetItem( SCH_ITEM* aItem ) { m_items.erase( aItem ); }
+    void ForgetDirective( SCH_DIRECTIVE_LABEL* aLabel ) { m_directives.erase( aLabel ); }
+
     const std::vector<SCH_RULE_AREA_INSTANCE>& GetInstances() const { return m_instances; }
 
     /// Add an instance, replacing any existing instance with the same path.
@@ -244,7 +251,8 @@ public:
 
 protected:
     /// Add a directive label which applies to items within ths rule area.
-    void addDirective( SCH_DIRECTIVE_LABEL* label );
+    /// Take every item and directive off this rule area, on both sides of each link.
+    void removeReciprocalLinks();
 
     /// Add an item to the list of items which this rule area affects.
     void addContainedItem( SCH_ITEM* item );
