@@ -74,6 +74,13 @@ public:
     {
         scheduleReload();
     }
+    // A commit, such as a global edit, reports its changes only here
+    void OnBoardCompositeUpdate( BOARD& aBoard [[maybe_unused]], std::vector<BOARD_ITEM*>& aAdded [[maybe_unused]],
+                                 std::vector<BOARD_ITEM*>& aRemoved [[maybe_unused]],
+                                 std::vector<BOARD_ITEM*>& aChanged [[maybe_unused]] ) override
+    {
+        scheduleReload();
+    }
 
 private:
     void onFreezeChanged( wxCommandEvent& aEvent ) override;
