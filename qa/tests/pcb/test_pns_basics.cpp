@@ -3240,3 +3240,20 @@ BOOST_AUTO_TEST_CASE( PNSWalkaroundDoesNotDoubleBackAlongAHullEdge )
             BOOST_CHECK_NE( walked.CPoint( i ), walked.CPoint( j ) );
     }
 }
+
+
+// A path ending inside an obstacle's hull is walked around it until the hull gets no nearer to the cursor. The
+// distances are squared, so past 46 um they need 64 bits.
+BOOST_AUTO_TEST_CASE( PNSWalkaroundEndsNearestACursorInsideALargeHull )
+{
+    PNS::LINE path = makeDeadlineTestLine( { VECTOR2I( -500000, 500000 ), VECTOR2I( 800000, 300000 ) } );
+
+    SHAPE_LINE_CHAIN hull( std::vector<VECTOR2I>{ { 0, 0 }, { 1000000, 0 }, { 1000000, 1000000 }, { 0, 1000000 } } );
+    hull.SetClosed( true );
+
+    SHAPE_LINE_CHAIN walked;
+    BOOST_REQUIRE( path.Walkaround( hull, walked, true ) );
+
+    // The hull's point nearest the cursor, 0.2 mm from it, not one 0.3 mm away on another side
+    BOOST_CHECK_EQUAL( walked.CLastPoint(), VECTOR2I( 1000000, 300000 ) );
+}
