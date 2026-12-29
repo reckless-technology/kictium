@@ -3098,6 +3098,8 @@ int ROUTER_TOOL::SpreadTracks( const TOOL_EVENT& aEvent )
 
     auto loadTrackItems = [&]()
     {
+        trackItems.Clear();
+
         for( EDA_ITEM* item : curSelection.GetItemsSortedBySelectionOrder() )
         {
             if( item->Type() == PCB_TRACE_T || item->Type() == PCB_ARC_T )
@@ -3144,8 +3146,10 @@ int ROUTER_TOOL::SpreadTracks( const TOOL_EVENT& aEvent )
         }
         else if( evt->Action() == TA_UNDO_REDO_PRE )
         {
+            // The world's items go with it; loadTrackItems() finds them again in the world synced after the undo
             m_router->ClearWorld();
-            loadTrackItems();
+            trackItems.Clear();
+            m_startItem = nullptr;
         }
         else if( evt->Action() == TA_UNDO_REDO_POST || evt->Action() == TA_MODEL_CHANGE )
         {
@@ -3182,6 +3186,9 @@ int ROUTER_TOOL::SpreadTracks( const TOOL_EVENT& aEvent )
                     m_cancelled = true;
                     break;
                 }
+
+                // The spread holds the world's items until it ends
+                frame->UndoRedoBlock( true );
             }
         }
         else if( evt->IsClick( BUT_RIGHT ) )
@@ -3234,6 +3241,7 @@ int ROUTER_TOOL::SpreadTracks( const TOOL_EVENT& aEvent )
 
     m_startItem = nullptr;
 
+    frame->UndoRedoBlock( false );
     setSelectableItemMask( PNS::ITEM::ANY_T );
     controls->ForceCursorPosition( false );
     highlightNets( false );
