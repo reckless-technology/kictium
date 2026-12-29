@@ -23,6 +23,7 @@
 
 #pragma once
 
+#include <algorithm>
 #include <set>
 #include <vector>
 #include <wx/string.h>
@@ -175,6 +176,19 @@ protected:
         m_changedItems.clear();
         m_deletedItems.clear();
         m_entries.clear();
+    }
+
+    /**
+     * Put the removals from \a aCheckpoint on ahead of the other lines, so that a revert has its removed
+     * items back in the model before it restores what they held.
+     */
+    void revertRemovalsFirst( int aCheckpoint )
+    {
+        std::stable_partition( m_entries.begin() + aCheckpoint, m_entries.end(),
+                               []( const COMMIT_LINE& aLine )
+                               {
+                                   return ( aLine.m_type & CHT_TYPE ) == CHT_REMOVE;
+                               } );
     }
 
     void dropEntriesAfter( int aCheckpoint )

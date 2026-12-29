@@ -657,10 +657,16 @@ void BOARD_COMMIT::Push( const wxString& aMessage, int aCommitFlags )
                 undoList.PushItem( itemWrapper );
             }
 
+            // An item the commit also removes is edited only for the undo list: its removal takes it out
+            // of connectivity, the view and the listeners' sight
+            const bool isAlsoRemoved = IsRemoved( boardItem, entry.m_screen );
+
             if( !( aCommitFlags & SKIP_CONNECTIVITY ) && !isNoGeometryItem( boardItem ) )
             {
                 connectivity->MarkItemNetAsDirty( boardItemCopy );
-                connectivity->Update( boardItem );
+
+                if( !isAlsoRemoved )
+                    connectivity->Update( boardItem );
             }
 
             if( boardItem->Type() != PCB_MARKER_T )
@@ -668,6 +674,9 @@ void BOARD_COMMIT::Push( const wxString& aMessage, int aCommitFlags )
                 propagateDamage( boardItemCopy, staleZones, staleRuleAreas ); // before
                 propagateDamage( boardItem, staleZones, staleRuleAreas );     // after
             }
+
+            if( isAlsoRemoved )
+                break;
 
             updateComponentClasses( boardItem );
 
@@ -684,6 +693,10 @@ void BOARD_COMMIT::Push( const wxString& aMessage, int aCommitFlags )
         // Delete any copies we still have ownership of
         delete entry.m_copy;
         entry.m_copy = nullptr;
+
+        // The removal line of an item still to come reads its flags
+        if( changeType == CHT_MODIFY && IsRemoved( boardItem, entry.m_screen ) )
+            continue;
 
         boardItem->ClearEditFlags();
         boardItem->RunOnChildren(
@@ -862,7 +875,8 @@ void BOARD_COMMIT::Push( const wxString& aMessage, int aCommitFlags )
 
         for( const COMMIT_LINE& entry : m_entries )
         {
-            if( ( entry.m_type & CHT_TYPE ) == CHT_MODIFY && entry.m_item && entry.m_item->Type() == PCB_ZONE_T )
+            if( ( entry.m_type & CHT_TYPE ) == CHT_MODIFY && entry.m_item && entry.m_item->Type() == PCB_ZONE_T
+                && !IsRemoved( entry.m_item, entry.m_screen ) )
                 modifiedPours.push_back( static_cast<ZONE*>( entry.m_item ) );
         }
 
@@ -979,6 +993,8 @@ void BOARD_COMMIT::RevertToCheckpoint( int aCheckpoint )
     std::vector<BOARD_ITEM*> itemsChanged;
     std::vector<BOARD_ITEM*> itemsToDelete;
     bool                     containsDrillMap = false;
+
+    revertRemovalsFirst( aCheckpoint );
 
     for( int ii = aCheckpoint; ii < (int) m_entries.size(); ++ii )
     {

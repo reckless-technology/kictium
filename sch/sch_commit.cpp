@@ -130,22 +130,6 @@ COMMIT& SCH_COMMIT::Stage( std::vector<EDA_ITEM*>& container, CHANGE_TYPE aChang
 }
 
 
-void SCH_COMMIT::RemovedForCleanup( SCH_ITEM* aItem, SCH_SCREEN* aScreen )
-{
-    wxASSERT( !aScreen->CheckIfOnDrawList( aItem ) );
-
-    if( COMMIT_LINE* entry = findEntry( aItem, aScreen ); entry && ( entry->m_type & CHT_TYPE ) == CHT_MODIFY )
-    {
-        // Staging REMOVE discards MODIFY, so preserve the original geometry on the removed item
-        // before its image is discarded. Cleanup must still skip it until the commit is processed.
-        aItem->SwapItemData( static_cast<SCH_ITEM*>( entry->m_copy ) );
-        aItem->SetFlags( STRUCT_DELETED );
-    }
-
-    Removed( aItem, aScreen );
-}
-
-
 void SCH_COMMIT::pushLibEdit( const wxString& aMessage, int aCommitFlags )
 {
     // Symbol editor just saves copies of the whole symbol, so grab the first and discard the rest
@@ -529,6 +513,10 @@ void SCH_COMMIT::pushSchEdit( const wxString& aMessage, int aCommitFlags )
                 undoList.PushItem( itemWrapper );
             }
 
+            // An item the commit also removes is edited only for the undo list
+            if( IsRemoved( schItem, screen ) )
+                break;
+
             if( frame && screen == currentScreen )
                 frame->UpdateItem( schItem, false, true );
             else if( screen )
@@ -544,6 +532,10 @@ void SCH_COMMIT::pushSchEdit( const wxString& aMessage, int aCommitFlags )
         // Delete any copies we still have ownership of
         delete entry.m_copy;
         entry.m_copy = nullptr;
+
+        // The removal line of an item still to come reads its flags
+        if( changeType == CHT_MODIFY && IsRemoved( schItem, screen ) )
+            continue;
 
         // Clear all flags but SELECTED and others used to move and rotate commands,
         // after edition (selected items must keep their selection flag).
@@ -738,6 +730,8 @@ void SCH_COMMIT::RevertToCheckpoint( int aCheckpoint )
     std::vector<SCH_ITEM*> bulkAddedItems;
     std::vector<SCH_ITEM*> bulkRemovedItems;
     std::vector<SCH_ITEM*> itemsChanged;
+
+    revertRemovalsFirst( aCheckpoint );
 
     // Detach added groups before restoring any saved group memberships.
     for( int ii = aCheckpoint; ii < (int) m_entries.size(); ++ii )

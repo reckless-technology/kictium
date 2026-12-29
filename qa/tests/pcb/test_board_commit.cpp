@@ -92,6 +92,64 @@ BOOST_AUTO_TEST_CASE( RemovedFootprintChildLeavesConnectivity )
 }
 
 
+// An item edited and then removed by one commit keeps both records, so that the pre-edit state is not lost
+BOOST_AUTO_TEST_CASE( RevertRestoresAnItemEditedThenRemoved )
+{
+    BOARD        board;
+    TOOL_MANAGER mgr;
+    mgr.SetEnvironment( &board, nullptr, nullptr, nullptr, nullptr );
+    KI_TEST::DUMMY_TOOL* dummyTool = new KI_TEST::DUMMY_TOOL();
+    mgr.RegisterTool( dummyTool );
+
+    PCB_SHAPE* shape = new PCB_SHAPE( &board, SHAPE_T::SEGMENT );
+    shape->SetLayer( F_SilkS );
+    shape->SetStart( VECTOR2I( 0, 0 ) );
+    shape->SetEnd( VECTOR2I( 1000, 0 ) );
+    board.Add( shape );
+
+    // A removal still pending when the commit is reverted, and one the caller has already applied
+    for( bool isApplied : { false, true } )
+    {
+        BOOST_TEST_CONTEXT( "removal applied: " << isApplied )
+        {
+            BOARD_COMMIT commit( dummyTool );
+            commit.Modify( shape );
+            shape->SetEnd( VECTOR2I( 5000, 0 ) );
+
+            if( isApplied )
+            {
+                board.Remove( shape );
+                commit.Removed( shape );
+            }
+            else
+            {
+                commit.Remove( shape );
+            }
+
+            BOOST_CHECK_EQUAL( commit.GetStatus( shape ) & CHT_TYPE, CHT_REMOVE );
+
+            commit.Revert();
+
+            BOOST_CHECK_EQUAL( board.Drawings().size(), 1u );
+            BOOST_CHECK_EQUAL( shape->GetEnd().x, 1000 );
+        }
+    }
+
+    // Editing an item again cancels its removal and keeps the first pre-edit state
+    BOARD_COMMIT commit( dummyTool );
+    commit.Modify( shape );
+    shape->SetEnd( VECTOR2I( 2000, 0 ) );
+    commit.Remove( shape );
+    commit.Modify( shape );
+    shape->SetEnd( VECTOR2I( 3000, 0 ) );
+    BOOST_CHECK_EQUAL( commit.GetStatus( shape ), CHT_MODIFY );
+    commit.Revert();
+
+    BOOST_CHECK_EQUAL( board.Drawings().size(), 1u );
+    BOOST_CHECK_EQUAL( shape->GetEnd().x, 1000 );
+}
+
+
 BOOST_AUTO_TEST_CASE( MakeImageCreatesTransientCopy )
 {
     PCB_SHAPE shape( nullptr, SHAPE_T::SEGMENT );

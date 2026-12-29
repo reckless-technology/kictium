@@ -21,6 +21,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <ranges>
 #include <core/kicad_algo.h>
 #include <commit.h>
 #include <eda_item.h>
@@ -101,11 +102,8 @@ COMMIT& COMMIT::Stage( EDA_ITEM* aItem, CHANGE_TYPE aChangeType, BASE_SCREEN* aS
             return *this;
         }
 
-        // Generator children can be inserted as CHT_MODIFY but then removed by the generator
-        // itself as part of its property-changed listener.
-        if( m_changedItems.erase( { aItem, aScreen } ) )
-            removeExistingLinesMatchingType( CHT_MODIFY );
-
+        // A modify line made earlier stays.  It holds the only copy of the item from before the commit, and
+        // undo reinserts the removed item itself, then puts that state back on it.
         makeEntry( aItem, CHT_REMOVE | flags, makeImage( aItem ), aScreen );
 
         if( EDA_GROUP* parentGroup = aItem->GetParentGroup() )
@@ -120,11 +118,12 @@ COMMIT& COMMIT::Stage( EDA_ITEM* aItem, CHANGE_TYPE aChangeType, BASE_SCREEN* aS
         if( m_addedItems.find( { aItem, aScreen } ) != m_addedItems.end() )
             break;
 
-        if( m_changedItems.find( { undoItem, aScreen } ) != m_changedItems.end() )
-            break;
-
+        // Editing an item cancels its removal
         if( m_deletedItems.erase( { aItem, aScreen } ) )
             removeExistingLinesMatchingType( CHT_REMOVE );
+
+        if( m_changedItems.find( { undoItem, aScreen } ) != m_changedItems.end() )
+            break;
 
         makeEntry( undoItem, CHT_MODIFY | flags, makeImage( undoItem ), aScreen );
         break;
@@ -264,7 +263,8 @@ void COMMIT::makeEntry( EDA_ITEM* aItem, CHANGE_TYPE aType, EDA_ITEM* aCopy, BAS
 
 COMMIT::COMMIT_LINE* COMMIT::findEntry( EDA_ITEM* aItem, BASE_SCREEN* aScreen )
 {
-    for( COMMIT_LINE& entry : m_entries )
+    // An item edited and then removed has two lines, and the later one says what became of it
+    for( COMMIT_LINE& entry : std::views::reverse( m_entries ) )
     {
         if( entry.m_item == aItem && entry.m_screen == aScreen )
             return &entry;

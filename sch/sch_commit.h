@@ -72,9 +72,6 @@ public:
 
     EDA_ITEM* ResolveItem( KIID& aID ) override;
 
-    /** Retain the pre-edit state of an item already removed from its screen by cleanup. */
-    void RemovedForCleanup( SCH_ITEM* aItem, SCH_SCREEN* aScreen );
-
 protected:
     EDA_ITEM* undoLevelItem( EDA_ITEM* aItem ) const override;
 
