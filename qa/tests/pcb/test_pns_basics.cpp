@@ -17,6 +17,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <cstdint>
 #include <qa_utils/wx_utils/unit_test_utils.h>
 #include <settings/settings_manager.h>
 #include <functional>
@@ -3009,7 +3010,7 @@ BOOST_FIXTURE_TEST_CASE( PNSMoveDeadlineStopsTheWalkaround, PNS_TEST_FIXTURE )
 
 
 /// Add a 0.2 mm track of net 2 or higher to a node, for the walk-around tests below.
-static void addWalkTestTrack( PNS::NODE& aWorld, const VECTOR2I& aStart, const VECTOR2I& aEnd, int aNet )
+static void addWalkTestTrack( PNS::NODE& aWorld, const VECTOR2I& aStart, const VECTOR2I& aEnd, intptr_t aNet )
 {
     PNS::SEGMENT* track = new PNS::SEGMENT( SEG( aStart, aEnd ), reinterpret_cast<PNS::NET_HANDLE>( aNet ) );
     track->SetWidth( 200000 );
