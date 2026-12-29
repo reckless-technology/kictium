@@ -1734,10 +1734,17 @@ void SCH_IO_KICAD_LEGACY_LIB_CACHE::savePolyLine( SCH_SHAPE* aPolyLine, OUTPUTFO
 {
     wxCHECK_RET( aPolyLine && !aPolyLine->GetPolyShape().IsEmpty(), "Invalid POLY object." );
 
-    aFormatter.Print( 0, "P %d %d %d %d", (int) aPolyLine->GetPolyShape().Outline( 0 ).GetPointCount(),
-                      aPolyLine->GetUnit(), aPolyLine->GetBodyStyle(), schIUScale.IUToMils( aPolyLine->GetWidth() ) );
+    const SHAPE_LINE_CHAIN& outline = aPolyLine->GetPolyShape().Outline( 0 );
+    std::vector<VECTOR2I>   points( outline.CPoints().begin(), outline.CPoints().end() );
 
-    for( const VECTOR2I& pt : aPolyLine->GetPolyShape().Outline( 0 ).CPoints() )
+    // The format says a polygon is closed by repeating its first point
+    if( outline.IsClosed() && points.size() > 1 && points.front() != points.back() )
+        points.push_back( points.front() );
+
+    aFormatter.Print( 0, "P %d %d %d %d", (int) points.size(), aPolyLine->GetUnit(), aPolyLine->GetBodyStyle(),
+                      schIUScale.IUToMils( aPolyLine->GetWidth() ) );
+
+    for( const VECTOR2I& pt : points )
         aFormatter.Print( 0, " %d %d", schIUScale.IUToMils( pt.x ), -schIUScale.IUToMils( pt.y ) );
 
     aFormatter.Print( 0, " %c\n", fill_tab[static_cast<int>( aPolyLine->GetFillMode() ) - 1] );

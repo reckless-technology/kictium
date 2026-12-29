@@ -24,9 +24,13 @@
 #include <boost/test/unit_test.hpp>
 
 #include <plotters/plotters_pslike.h>
+#include <richio.h>
+#include <sch_item.h>
+#include <sch_io/kicad_legacy/sch_io_kicad_legacy_lib_cache.h>
 #include <sch_plotter.h>
 #include <sch_render_settings.h>
 #include <sch_shape.h>
+#include <lib_symbol.h>
 
 
 namespace
@@ -77,6 +81,18 @@ BOOST_AUTO_TEST_CASE( PlotDrawsTheClosingEdge )
     BOOST_REQUIRE_EQUAL( plotter.m_lines.size(), 1 );
     BOOST_REQUIRE_EQUAL( plotter.m_lines[0].size(), 4 );
     BOOST_CHECK( plotter.m_lines[0].front() == plotter.m_lines[0].back() );
+}
+
+
+BOOST_AUTO_TEST_CASE( LegacyLibraryWritesTheClosingEdge )
+{
+    LIB_SYMBOL symbol( wxS( "triangle" ) );
+    symbol.AddDrawItem( makeTriangle() );
+
+    STRING_FORMATTER formatter;
+    SCH_IO_KICAD_LEGACY_LIB_CACHE::SaveSymbol( &symbol, formatter );
+
+    BOOST_CHECK_MESSAGE( formatter.GetString().find( "\nP 4 " ) != std::string::npos, formatter.GetString() );
 }
 
 

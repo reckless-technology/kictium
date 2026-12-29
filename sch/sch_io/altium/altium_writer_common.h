@@ -1182,7 +1182,9 @@ private:
             if( points.size() < 2 )
                 break;
 
-            bool isClosed = points.size() > 2 && points.front() == points.back();
+            // A closed outline need not repeat its first point
+            bool isClosed = points.size() > 2
+                            && ( aShape.GetPolyShape().COutline( 0 ).IsClosed() || points.front() == points.back() );
 
             if( isClosed || aShape.IsSolidFill() )
             {

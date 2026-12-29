@@ -1304,6 +1304,32 @@ BOOST_AUTO_TEST_CASE( GraphicsBelongToAPartAsAltiumsDo )
 }
 
 
+/// A closed polygon has no repeated point, and one with no fill is still Altium's polygon, not an open line
+BOOST_AUTO_TEST_CASE( ClosedOutlineWithoutFillIsAPolygon )
+{
+    std::unique_ptr<LIB_SYMBOL> symbol = std::make_unique<LIB_SYMBOL>( wxS( "Triangle" ) );
+    SCH_SHAPE*                  triangle = new SCH_SHAPE( SHAPE_T::POLY, LAYER_DEVICE );
+
+    for( const VECTOR2I& point :
+         { VECTOR2I( 0, 0 ), VECTOR2I( 25400, 0 ), VECTOR2I( 25400, 25400 ), VECTOR2I( 0, 0 ) } )
+        triangle->AddPoint( point );
+
+    triangle->NormalizeClosedPolygon();
+    symbol->AddDrawItem( triangle, false );
+
+    WRITTEN_LIBRARY written( *symbol );
+    int             polygons = 0;
+
+    for( const LIBRARY_RECORD& record : streamRecords( *written.m_file, { "Triangle", "Data" } ) )
+    {
+        if( record.Record() == 7 && record.Value( wxS( "LOCATIONCOUNT" ) ) == wxS( "3" ) )
+            polygons++;
+    }
+
+    BOOST_CHECK_EQUAL( polygons, 1 );
+}
+
+
 /// Altium's rectangle runs from its location, the lower left corner, to its corner, the upper right. The writer
 /// wrote KiCad's start and end as they were, so a rectangle drawn from its upper right came out inside out.
 BOOST_AUTO_TEST_CASE( RectanglesRunFromLowerLeftToUpperRightAsAltiumsDo )
