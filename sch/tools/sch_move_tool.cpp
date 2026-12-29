@@ -2241,18 +2241,24 @@ void SCH_MOVE_TOOL::moveSelectionToSheet( SCH_SELECTION& aSelection, SCH_SHEET* 
     {
         SCH_ITEM* schItem = static_cast<SCH_ITEM*>( item );
 
+        // The destination sheet gets a copy and the undo list keeps the original, which it owns: it must not hold
+        // the item that lives on, nor one already moved to the other sheet's coordinates
+        SCH_ITEM* relocated = static_cast<SCH_ITEM*>( schItem->Clone() );
+        relocated->ClearFlags();
+
         // Remove from current screen and view manually
         m_frame->RemoveFromScreen( schItem, srcScreen );
 
         // Move the item
-        schItem->Move( offset );
+        relocated->Move( offset );
 
         // Add to destination screen manually (won't add to view since it's not current)
-        destScreen->Append( schItem );
+        destScreen->Append( relocated );
 
-        // Record in commit with CHT_DONE flag to bypass automatic screen/view operations
-        aCommit->Stage( schItem, CHT_REMOVE | CHT_DONE, srcScreen );
-        aCommit->Stage( schItem, CHT_ADD | CHT_DONE, destScreen );
+        // The removal keeps where the item was before the move, so that undo puts it back there.  Both are recorded
+        // as done, to bypass automatic screen/view operations
+        aCommit->RemovedForCleanup( schItem, srcScreen );
+        aCommit->Stage( relocated, CHT_ADD | CHT_DONE, destScreen );
     }
 }
 
