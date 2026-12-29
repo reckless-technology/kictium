@@ -25,6 +25,8 @@ Each case runs one scenario (--scenario), in an editor of its own:
   can still be picked and spread.
 - `undo_spreading`: `Ctrl+Z` while the tracks are being spread does nothing; the spread goes on.
 - `fill`: `B` (fill all zones) while the tracks are being spread is refused; the spread goes on.
+- `shift_click`: Shift turns snapping off, so a click on the track takes the grid point beside it as the start;
+  nothing can be spread from there, and the pointer carried on changes nothing.
 """
 
 import os
@@ -47,7 +49,7 @@ LINE_POINT = ( 527, 256 )
 
 SEGMENT = re.compile( r'\(segment\s+\(start ([-\d.]+) ([-\d.]+)\)\s+\(end ([-\d.]+) ([-\d.]+)\)' )
 
-SCENARIOS = [ 'undo_picking', 'undo_spreading', 'fill' ]
+SCENARIOS = [ 'undo_picking', 'undo_spreading', 'fill', 'shift_click' ]
 
 
 def read_board( session ):
@@ -101,7 +103,22 @@ def case( session, arguments ):
     session.move( *PICK )
     session.wait_idle()
 
-    session.click( *PICK )
+    if scenario == 'shift_click':
+        # The tracks are off the grid: with Shift held as the pointer comes, the start is the grid point beside the track
+        session._run( [ 'xdotool', 'keydown', 'shift' ] )
+
+        try:
+            session.move( PICK[0] + 12, PICK[1] )
+            session.move( *PICK )
+            session.wait_idle()
+            session.click( *PICK )
+        finally:
+            session._run( [ 'xdotool', 'keyup', 'shift' ] )
+
+        alive( session, 'at the Shift click' )
+    else:
+        session.click( *PICK )
+
     session.wait_idle()
     session.carry( PICK, SPREAD_TO )
     alive( session, 'as the pointer was carried on' )
@@ -117,6 +134,12 @@ def case( session, arguments ):
     session.click( *SPREAD_ON )
     alive( session, 'at the click that ends the spread' )
     session.wait_idle()
+
+    if scenario == 'shift_click':
+        session.key( 'Escape' )
+        session.wait_idle()
+        session.check( not re.search( r'^\*', session.window_title() ), 'a click beside the track changed the board' )
+        return
 
     text, segments = save( session )
     session.check( segments != untouched, 'the spread moved nothing' )
