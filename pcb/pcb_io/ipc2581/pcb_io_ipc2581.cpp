@@ -129,6 +129,43 @@ static size_t ipcPadstackHash( const PCB_VIA* aVia, const DRILL_OPERATION* aOper
 }
 
 
+// XML 1.0 cannot carry the C0 controls other than tab, line feed and carriage return, not even as character
+// references. Surrogates pass, because a UTF-16 build iterates them as separate units.
+static wxString stripInvalidXmlChars( const wxString& aText )
+{
+    wxString out;
+    out.reserve( aText.length() );
+
+    for( wxUniChar c : aText )
+    {
+        const wxUint32 value = c.GetValue();
+
+        if( value == 0x9 || value == 0xA || value == 0xD || ( value >= 0x20 && value <= 0xFFFD )
+            || ( value >= 0x10000 && value <= 0x10FFFF ) )
+        {
+            out += c;
+        }
+    }
+
+    return out;
+}
+
+
+static void sanitizeXmlTree( wxXmlNode* aNode )
+{
+    for( ; aNode; aNode = aNode->GetNext() )
+    {
+        for( wxXmlAttribute* attribute = aNode->GetAttributes(); attribute; attribute = attribute->GetNext() )
+            attribute->SetValue( stripInvalidXmlChars( attribute->GetValue() ) );
+
+        if( aNode->GetType() == wxXML_TEXT_NODE || aNode->GetType() == wxXML_CDATA_SECTION_NODE )
+            aNode->SetContent( stripInvalidXmlChars( aNode->GetContent() ) );
+
+        sanitizeXmlTree( aNode->GetChildren() );
+    }
+}
+
+
 static size_t ipcPadstackHash( const PAD* aPad )
 {
     size_t hash = hash_fp_item( aPad, 0 );
@@ -321,7 +358,8 @@ wxString PCB_IO_IPC2581::sanitizeId( const wxString& aStr ) const
 
     if( m_revision == IPC2581::REVISION::C )
     {
-        str = aStr;
+        // Names are matched against each other, so they are stripped before that and not only on saving
+        str = stripInvalidXmlChars( aStr );
         str.Replace( wxT( ":" ), wxT( "_" ) );
     }
     else
@@ -4855,6 +4893,8 @@ void PCB_IO_IPC2581::SaveBoard( const wxString& aFileName, BOARD& aBoard,
     // wxXmlDocument writes a small number of bytes at a time
     // An unbuffered stream then makes millions of small writes
     wxBufferedOutputStream buffered_stream( out_stream, 1 << 20 );
+
+    sanitizeXmlTree( m_xml_doc->GetRoot() );
 
     if( !m_xml_doc->Save( buffered_stream ) )
         THROW_IO_ERROR( _( "Failed to save IPC-2581 data to buffer." ) );

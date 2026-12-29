@@ -193,4 +193,27 @@ BOOST_AUTO_TEST_CASE( PasteOpeningIsNoPin )
 }
 
 
+BOOST_AUTO_TEST_CASE( ControlCharactersInTextLeaveTheXmlWellFormed )
+{
+    BOARD board;
+    addPartWithPasteOpening( board );
+    board.Footprints().front()->SetValue( wxString::FromUTF8( "10k\x01 1%\x0c"
+                                                              "0603" ) );
+    board.Footprints().front()->SetLibDescription( wxString::FromUTF8( "resistor\x02" ) );
+
+    const std::string xml = ipc2581( board );
+
+    const wxString path = wxFileName::CreateTempFileName( wxT( "kicad_fab_xml" ) );
+    {
+        wxFFile file( path, wxT( "wb" ) );
+        BOOST_REQUIRE( file.Write( xml.data(), xml.size() ) == xml.size() );
+    }
+
+    wxXmlDocument document;
+    BOOST_CHECK( document.Load( path ) );
+    wxRemoveFile( path );
+    BOOST_CHECK( xml.find( "10k 1%0603" ) != std::string::npos );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
