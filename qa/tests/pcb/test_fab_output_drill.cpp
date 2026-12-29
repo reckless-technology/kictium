@@ -153,4 +153,17 @@ BOOST_FIXTURE_TEST_CASE( BackdrillSpanIsWrittenToOneFile, DRILL_BOARD )
 }
 
 
+BOOST_FIXTURE_TEST_CASE( PadBackdrillIsTaggedAsABackdrill, DRILL_BOARD )
+{
+    PAD* pad = AddPad( PAD_ATTRIB::PTH, 10, 0.8 );
+    pad->SetProperty( PAD_PROP::PRESSFIT );
+    Backdrill( pad->Padstack(), 1.2 );
+
+    std::map<wxString, std::string> gerber = Write( true );
+    const std::string&              x2 = gerber[wxT( "drill_Backdrills_Drill_1_2-drl.gbr" )];
+    BOOST_CHECK( x2.find( "%TA.AperFunction,BackDrill*%" ) != std::string::npos );
+    BOOST_CHECK( x2.find( "PressFit" ) == std::string::npos );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
