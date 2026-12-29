@@ -379,4 +379,43 @@ BOOST_AUTO_TEST_CASE( AScaleMarkerInsideANumberScalesIt )
 }
 
 
+/// Board outline well clear of the copper, for the creepage graph
+static void addOutline( BOARD& aBoard, const VECTOR2I& aStart, const VECTOR2I& aEnd )
+{
+    PCB_SHAPE* outline = new PCB_SHAPE( &aBoard, SHAPE_T::RECTANGLE );
+    outline->SetLayer( Edge_Cuts );
+    outline->SetStart( aStart );
+    outline->SetEnd( aEnd );
+    aBoard.Add( outline );
+}
+
+
+BOOST_AUTO_TEST_CASE( CreepageReachesTheOuterEdgeOfAnArcTrack )
+{
+    SMALL_BOARD   b;
+    NETINFO_ITEM* first = b.Net( wxS( "A" ) );
+    NETINFO_ITEM* second = b.Net( wxS( "B" ) );
+    addOutline( *b.board, at( -20, -20 ), at( 20, 20 ) );
+
+    // A wide arc of radius 5mm, and a via 1mm beyond its outer edge
+    PCB_ARC* arc = new PCB_ARC( b.board.get() );
+    arc->SetLayer( F_Cu );
+    arc->SetStart( at( 3.535534, -3.535534 ) );
+    arc->SetMid( at( 5, 0 ) );
+    arc->SetEnd( at( 3.535534, 3.535534 ) );
+    arc->SetWidth( mm( 4 ) );
+    arc->SetNet( first );
+    b.board->Add( arc );
+    b.Via( second, at( 8.3, 0 ), 0.6, 0.3 );
+    b.board->BuildConnectivity();
+
+    CREEPAGE_ENGINE                engine( *b.board );
+    std::optional<CREEPAGE_RESULT> result =
+            engine.SolveNetPairWholeBoard( first->GetNetCode(), second->GetNetCode(), F_Cu, mm( 2 ) );
+
+    BOOST_REQUIRE( result );
+    BOOST_CHECK_CLOSE( static_cast<double>( result->m_distance ), static_cast<double>( mm( 1 ) ), 2.0 );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
