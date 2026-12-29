@@ -1251,7 +1251,7 @@ bool ZONE_FILLER::Fill( const std::vector<ZONE*>& aRequestedZones, bool aCheck, 
     }
 
     connectivity->SetProgressReporter( m_progressReporter );
-    connectivity->FillIsolatedIslandsMap( isolatedIslandsMap );
+    connectivity->FillIsolatedIslandsMap( isolatedIslandsMap, false, m_commit );
     connectivity->SetProgressReporter( nullptr );
 
     if( m_progressReporter && m_progressReporter->IsCancelled() )
@@ -1602,7 +1602,7 @@ bool ZONE_FILLER::Fill( const std::vector<ZONE*>& aRequestedZones, bool aCheck, 
                 refillIslandsMap[zone][layer] = ISOLATED_ISLANDS();
             }
 
-            connectivity->FillIsolatedIslandsMap( refillIslandsMap );
+            connectivity->FillIsolatedIslandsMap( refillIslandsMap, false, m_commit );
 
             for( const auto& [zone, zoneIslands] : refillIslandsMap )
             {
