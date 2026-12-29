@@ -111,6 +111,13 @@ private:
 
     void testTrackClearances();
 
+    /**
+     * The net each free pad takes: that of the track, arc or via with the lowest UUID among those of another
+     * net which touch it.  The whole board is asked, so that neither the order of the tests nor their scope
+     * changes the answer.
+     */
+    std::map<const BOARD_ITEM*, int> findFreePadNets() const;
+
     bool testPadAgainstItem( PAD* pad, const std::shared_ptr<SHAPE>& padShape, PCB_LAYER_ID layer, BOARD_ITEM* other,
                              SHAPE* aPreparedOther, REPORTED_PAIRS* aReported = nullptr );
 
@@ -833,12 +840,57 @@ void DRC_TEST_PROVIDER_COPPER_CLEARANCE::testKnockoutTextAgainstZone( BOARD_ITEM
 }
 
 
+std::map<const BOARD_ITEM*, int> DRC_TEST_PROVIDER_COPPER_CLEARANCE::findFreePadNets() const
+{
+    std::map<const BOARD_ITEM*, int> nets;
+    const LSET                       copperLayers = LSET::AllCuMask( m_board->GetCopperLayerCount() );
+
+    for( FOOTPRINT* footprint : m_board->Footprints() )
+    {
+        for( PAD* pad : footprint->Pads() )
+        {
+            if( !pad->IsFreePad() )
+                continue;
+
+            const BOARD_ITEM* first = nullptr;
+
+            for( PCB_LAYER_ID layer : LSET( pad->GetLayerSet() & copperLayers ) )
+            {
+                std::shared_ptr<SHAPE> padShape = pad->GetEffectiveShape( layer );
+
+                m_board->m_CopperItemRTreeCache->QueryCollidingPreparedCopper(
+                        pad, padShape, layer,
+                        [&]( BOARD_ITEM* other ) -> bool
+                        {
+                            const KICAD_T type = other->Type();
+
+                            return ( type == PCB_TRACE_T || type == PCB_ARC_T || type == PCB_VIA_T )
+                                   && static_cast<PCB_TRACK*>( other )->GetNetCode() != pad->GetNetCode();
+                        },
+                        [&]( BOARD_ITEM* other, const std::shared_ptr<SHAPE>& ) -> bool
+                        {
+                            if( !first || other->m_Uuid < first->m_Uuid )
+                            {
+                                first = other;
+                                nets[pad] = static_cast<PCB_TRACK*>( other )->GetNetCode();
+                            }
+
+                            return true;
+                        },
+                        0, true );
+            }
+        }
+    }
+
+    return nets;
+}
+
+
 void DRC_TEST_PROVIDER_COPPER_CLEARANCE::testTrackClearances()
 {
-    std::map<BOARD_ITEM*, int> freePadsUsageMap;
-    std::mutex                 freePadsUsageMapMutex;
-    std::atomic<size_t>        done( 0 );
-    std::vector<PCB_TRACK*>    tracks;
+    const std::map<const BOARD_ITEM*, int> freePadNets = findFreePadNets();
+    std::atomic<size_t>                    done( 0 );
+    std::vector<PCB_TRACK*>                tracks;
 
     for( PCB_TRACK* track : m_board->Tracks() )
     {
@@ -904,23 +956,11 @@ void DRC_TEST_PROVIDER_COPPER_CLEARANCE::testTrackClearances()
                         if( m_drcEngine->IsCancelled() )
                             return false;
 
-                        if( other->Type() == PCB_PAD_T && static_cast<PAD*>( other )->IsFreePad() )
+                        // A free pad is of the net which takes it, for all of that net's copper
+                        if( auto it = freePadNets.find( other );
+                            it != freePadNets.end() && it->second == track->GetNetCode() )
                         {
-                            if( aPreparedOther->Collide( trackShape.get() ) )
-                            {
-                                std::lock_guard<std::mutex> lock( freePadsUsageMapMutex );
-                                auto                        it = freePadsUsageMap.find( other );
-
-                                if( it == freePadsUsageMap.end() )
-                                {
-                                    freePadsUsageMap[other] = track->GetNetCode();
-                                    return true; // Continue colliding tests
-                                }
-                                else if( it->second == track->GetNetCode() )
-                                {
-                                    return true; // Continue colliding tests
-                                }
-                            }
+                            return true;
                         }
 
                         const bool isViaPair = track->Type() == PCB_VIA_T

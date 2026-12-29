@@ -590,4 +590,65 @@ BOOST_AUTO_TEST_CASE( AViaHoleTooCloseToAPadIsReportedOnce )
 }
 
 
+BOOST_AUTO_TEST_CASE( FreePadTakesOneNetForTheWholeNet )
+{
+    SMALL_BOARD   b;
+    NETINFO_ITEM* none = b.Net( wxS( "unconnected-(U1-Pad1)" ) );
+    NETINFO_ITEM* mine = b.Net( wxS( "A" ) );
+    NETINFO_ITEM* other = b.Net( wxS( "B" ) );
+    PAD*          pad = b.Pad( none, at( 0, 0 ), 1.0, 0 );
+    pad->SetPinType( wxS( "free" ) );
+    BOOST_REQUIRE( pad->IsFreePad() );
+
+    // The first track runs into the pad, the second passes it closer than the clearance without touching
+    b.Track( mine, at( -3, 0 ), at( 0, 0 ), 0.25 );
+    PCB_TRACK* passing = b.Track( mine, at( -3, 0.7 ), at( 3, 0.7 ), 0.25 );
+    PCB_TRACK* stranger = b.Track( other, at( -3, -0.7 ), at( 3, -0.7 ), 0.25 );
+
+    const std::vector<FOUND> found = b.Check();
+
+    BOOST_CHECK_EQUAL( count( found, DRCE_CLEARANCE, pad, passing ), 0 );
+    BOOST_CHECK_EQUAL( count( found, DRCE_CLEARANCE, pad, stranger ), 1 );
+}
+
+
+BOOST_AUTO_TEST_CASE( FreePadTakesTheSameNetInAnyOrder )
+{
+    for( bool isStrangerFirst : { false, true } )
+    {
+        SMALL_BOARD   b;
+        NETINFO_ITEM* none = b.Net( wxS( "unconnected-(U1-Pad1)" ) );
+        NETINFO_ITEM* mine = b.Net( wxS( "A" ) );
+        NETINFO_ITEM* other = b.Net( wxS( "B" ) );
+        PAD*          pad = b.Pad( none, at( 0, 0 ), 1.0, 0 );
+        pad->SetPinType( wxS( "free" ) );
+
+        // Two tracks of two nets run into the pad: it takes the net of the one with the lower identifier
+        auto add = [&]( NETINFO_ITEM* aNet, double aEndX, const char* aId )
+        {
+            PCB_TRACK* track = b.Track( aNet, at( aEndX, 0 ), at( 0, 0 ), 0.25 );
+            track->SetUuidDirect( KIID( wxString::FromUTF8( aId ) ) );
+            return track;
+        };
+
+        const char* lower = "00000000-0000-4000-8000-000000000001";
+        const char* higher = "00000000-0000-4000-8000-000000000002";
+        PCB_TRACK*  stranger = isStrangerFirst ? add( other, 3, higher ) : nullptr;
+        PCB_TRACK*  own = add( mine, -3, lower );
+
+        if( !stranger )
+            stranger = add( other, 3, higher );
+
+        // A pad at the far end of each track keeps the connectivity from giving them one net
+        b.Pad( mine, at( -3, 0 ), 0.5, 0 );
+        b.Pad( other, at( 3, 0 ), 0.5, 0 );
+
+        const std::vector<FOUND> found = b.Check();
+
+        BOOST_CHECK_EQUAL( count( found, DRCE_SHORTING_ITEMS, pad, own ), 0 );
+        BOOST_CHECK_EQUAL( count( found, DRCE_SHORTING_ITEMS, pad, stranger ), 1 );
+    }
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
